@@ -4,6 +4,26 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-11-28 (725) — PINGU-Claude (1489 — Mis partidas › Torneos en el móvil)
+
+**Hecho** (PINGU, con la captura de un usuario, Redmi Note 11S, 2400×1080:
+«fallo de CSS con los textos» y «fallo de overflow-x con los botones de
+administrar el torneo»; lo de Alakazam lo mete PINGU a mano):
+- En la tarjeta abierta de un torneo apuntado, cada ronda llevaba en UNA fila
+  el número, los sprites, el rival, la V/D/E, el marcador y Editar/Borrar: al
+  nombre le quedaban 60 px y, como no encogía por debajo de su palabra más
+  larga, se montaba sobre la letra del resultado. En el móvil Editar y Borrar
+  bajan a su línea (a la derecha) y el nombre parte donde haga falta.
+- «Compartir · + Añadir ronda · Editar torneo · Cerrar torneo · Borrar» no
+  saltaba de fila y se salía por la derecha: ahora salta.
+
+**Ficheros**: `css/partidas.css`, `normas/jugar.md`.
+
+**Pruebas** (rama `pruebas`): nueva `test-tanda-1489-pantalla.mjs` (393 y 360);
+1477, 628, partidas-pagina, 899, 1070 y 312 en verde.
+
+**Pendiente**: nada. Sin migración.
+
 ## 2026-11-27 (724) — PINGU-Claude (1488 — El correo de los lunes, visual y con la mascota)
 
 **Hecho** (PINGU: «solo pone temas del foro, es mucho texto, pocas imágenes…

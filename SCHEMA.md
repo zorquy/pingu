@@ -55231,6 +55231,13 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1489 — Mis partidas › Torneos en el móvil
+
+Sin cambios de esquema. css/partidas.css: `.partidas-ronda-rival > span:last-child`
+con `min-width: 0; overflow-wrap: anywhere`; `.partidas-torneo-acciones` con
+`flex-wrap: wrap`; con `max-width: 600px`, `.partidas-torneo-rondas li` salta
+de línea y `.partidas-ronda-acciones` va a `flex-basis: 100%` a la derecha.
+
 ## Tanda 1488 — El correo de los lunes, visual
 
 Sin cambios de esquema. El `preview` del `weekly_digest` (JSON) lleva además

@@ -139,6 +139,11 @@
   nuevo «de un vistazo» va ahí; las gráficas, en Estadísticas. «Contra quién»
   pide 3 partidas o más (un 100 % de una partida no dice nada). La franja de
   arriba (838) ya no existe: no la vuelvas a poner encima de las pestañas.
+- **Una fila de ronda de un torneo apuntado cabe en 360 px** (1489, un
+  usuario con un Redmi de 393: el rival se montaba sobre la V y «Editar
+  torneo» se salía): en el móvil Editar/Borrar bajan a su línea, el nombre
+  parte donde haga falta y los botones del torneo saltan de fila. Algo nuevo
+  en esa fila se mide a 360 (`test-tanda-1489-pantalla.mjs`).
 - **Estadísticas de Mis partidas es UNA pantalla** (1477, PINGU:
   «demasiadísimo scroll… y demasiado filtro»): a la vista solo el periodo en
   chips y «Tu mazo»; lo demás va en «Filtros», plegado. Cuatro losas, tus mazos
