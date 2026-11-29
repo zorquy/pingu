@@ -55231,6 +55231,18 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1491 — Los correos del ciclo
+
+Sin cambios de esquema. `email_outbox` recibe cuatro tipos nuevos con su
+contenido en JSON en `preview` y una llave de una vez en `thread_key`:
+`bienvenida` (`bienvenida:<id>`, `{ nombre }`), `bienvenida_racha`
+(`racha:<id>`), `vuelve` (`vuelve:<id>:<día>`, `{ cambio, valor, bajadas[],
+guias, guia, lanzamiento }`) y `tu_mes` (`mes:<AAAA-MM>`, `{ mes, valor, cambio,
+pct, nuevas, estrella, expansion }`). Los encola `netlify/functions/correos-ciclo.mjs`
+y los pinta `renderFilaDeCola`. Estado en `scrydex_estado` clave `correos_ciclo`
+(`ultimaPasada`, `encolados`, `ultimoError`). Apagar: `vuelve` y `tu_mes` en
+`notification_email_disabled` (el de los tres días mira también `vuelve`).
+
 ## Tanda 1490 — El dibujo de un mazo Mega
 
 Sin cambios de esquema. js/torneos/sprites-pokemon.js exporta `idDeArte(dex)`:

@@ -132,6 +132,12 @@ export const TEXTOS_POR_TIPO = {
   torneo_aviso: { cta: 'Ver el torneo', pie: 'Recibes este correo porque estás inscrito en este torneo.' },
   torneo_jornada: { cta: 'Ver la liga', pie: 'Recibes este correo porque estás inscrito en esta liga.' },
 
+  // El ciclo (1491–1493): bienvenida, su recordatorio, la vuelta y el mes.
+  bienvenida: { cta: 'Jugar el reto de hoy', pie: 'Recibes este correo porque acabas de crear tu cuenta en PokeDoc.' },
+  bienvenida_racha: { cta: 'Jugar el reto de hoy', pie: 'Recibes este correo porque creaste tu cuenta hace unos días. Solo te lo mandamos una vez.' },
+  vuelve: { cta: 'Volver a PokeDoc', pie: 'Recibes este correo porque llevas unas semanas sin entrar. Como mucho, uno cada dos meses.' },
+  tu_mes: { cta: 'Ver mi colección', pie: 'Recibes este correo una vez al mes porque tienes tu colección en PokeDoc.' },
+
   // Tiendas (1067): van a un email sin cuenta, desde tienda-decidir.
   tienda_aceptada: { cta: 'Crear la cuenta de la tienda', pie: 'Recibes este correo porque pediste acceso para tu tienda en PokeDoc.' },
   tienda_rechazada: { cta: 'Ir a PokeDoc', pie: 'Recibes este correo porque pediste acceso para tu tienda en PokeDoc.' },
@@ -166,6 +172,10 @@ export const FAMILIA_POR_TIPO = {
   guide_approved: 'guias',
   guide_rejected: 'guias',
   weekly_digest: 'resumen',
+  bienvenida: 'resumen',
+  bienvenida_racha: 'resumen',
+  vuelve: 'resumen',
+  tu_mes: 'resumen',
   torneo_apertura: 'torneos',
   torneo_recordatorio: 'torneos',
   torneo_cancelado: 'torneos',
@@ -620,6 +630,257 @@ export function renderResumenSemanal({ temas = [], guia = null, noticias = [], l
   return { subject: asunto, html: envoltorio({ preheader, contenido, ancho: 600 }), text }
 }
 
+// ────────────────────────────────────────────────────────────
+// Los correos del CICLO (tandas 1491–1493, PINGU con la propuesta «Más gente
+// en PokeDoc»: «el bloque 1 de correos con la misma pinta que el de los
+// lunes, para adelante»)
+// ────────────────────────────────────────────────────────────
+//
+// La bienvenida al crear la cuenta (y su «tu primera racha» a los tres días
+// si no ha vuelto), «Te echamos de menos» a las tres semanas sin entrar y «Tu
+// mes en cartas» el día 1. Los encola netlify/functions/correos-ciclo.mjs con
+// su contenido en JSON en `preview`, como el resumen; aquí se pintan con las
+// mismas piezas que él: la mascota animada en la cabecera, losas, cartas con
+// su foto y un botón. Lo que dicen las imágenes va también en texto.
+const GIF_CICLO = {
+  bienvenida: '/assets/correo/mascota-saludar.gif',
+  bienvenida_racha: '/assets/correo/mascota-saludar.gif',
+  vuelve: '/assets/correo/mascota-triste.gif',
+  tu_mes: '/assets/correo/mascota-bailar.gif',
+}
+// La cabecera de «Tu mes» va en el oro de Colección (el GIF se sacó sobre él).
+const FONDO_CICLO = { tu_mes: '#6b4404' }
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
+export const nombreDeMes = (mes) => MESES[Number(String(mes || '').slice(5, 7)) - 1] || ''
+const pctTexto = (n) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(Math.round(Number(n) || 0))} %`
+const nombreCorto = (n) => sanitizeHeader(n, 40)
+
+function cabeceraCiclo({ siteUrl, tipo, titulo, sub }) {
+  const F = FUENTE
+  const gif = absoluteUrl(siteUrl, GIF_CICLO[tipo])
+  return `<tr>
+        <td style="background-color:${FONDO_CICLO[tipo] || '#1e5175'};border-radius:12px 12px 0 0;padding:20px 0 0 24px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+            <td valign="top" style="padding:0 8px 20px 0;">
+              <span style="font-family:${F};font-size:20px;font-weight:800;color:#ffffff;">Poke</span><span style="font-family:${F};font-size:20px;font-weight:800;color:#8fc4e0;">Doc</span>
+              <h1 style="margin:14px 0 6px;font-family:${F};font-size:26px;line-height:1.15;font-weight:800;color:#ffffff;">${escapeHtml(titulo)}</h1>
+              <p style="margin:0;font-family:${F};font-size:14px;line-height:1.45;color:#e2ebf2;">${escapeHtml(sub)}</p>
+            </td>
+            ${gif ? `<td width="150" valign="bottom" style="width:150px;padding:0;"><img src="${escapeHtml(gif)}" width="150" height="192" alt="La mascota de PokeDoc" style="display:block;width:150px;height:192px;border:0;" /></td>` : ''}
+          </tr></table>
+        </td>
+      </tr>`
+}
+const rotuloCiclo = (t) => `<tr><td style="padding:22px 24px 8px;font-family:${FUENTE};font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#5b6f7c;">${escapeHtml(t)}</td></tr>`
+
+function losasCiclo(siteUrl, losas) {
+  if (!losas.length) return ''
+  return `<tr><td style="padding:16px 16px 0;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="8" border="0" style="border-collapse:separate;border-spacing:8px 0;"><tr>
+            ${losas.map((l) => `<td width="${Math.floor(100 / losas.length)}%" valign="top" align="center" style="background-color:#e7eff5;border-radius:12px;padding:12px 8px;">
+              <a href="${escapeHtml(absoluteUrl(siteUrl, l.ruta) || '')}" style="display:block;text-decoration:none;text-align:center;font-family:${FUENTE};">
+                <span style="display:block;font-size:22px;font-weight:800;color:${l.color || '#0d1b2a'};line-height:1.2;">${escapeHtml(l.cifra)}</span>
+                <span style="display:block;font-size:12px;color:#5b6f7c;line-height:1.3;">${escapeHtml(l.texto)}</span>
+              </a>
+            </td>`).join('')}
+          </tr></table>
+        </td></tr>`
+}
+
+// Hasta tres cartas con su foto (PNG: el Outlook de escritorio no pinta WebP).
+function cartasCiclo(siteUrl, cartas) {
+  const buenas = (cartas || []).filter((c) => c?.imagen && /^https:\/\//.test(c.imagen)).slice(0, 3)
+  if (!buenas.length) return ''
+  return `<tr><td style="padding:0 18px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+          ${buenas.map((c) => `<td width="33%" valign="top" align="center" style="padding:0 6px;font-family:${FUENTE};">
+            <a href="${escapeHtml(absoluteUrl(siteUrl, c.ruta || '/cartas') || '')}" style="text-decoration:none;"><img src="${escapeHtml(c.imagen)}" width="172" alt="${escapeHtml(nombreCorto(c.nombre))}" style="display:block;width:100%;max-width:172px;height:auto;border:0;border-radius:8px;" />
+            <span style="display:block;margin-top:6px;font-size:13px;font-weight:700;color:#0d1b2a;">${escapeHtml(nombreCorto(c.nombre))}</span>
+            ${Number.isFinite(Number(c.pct)) && Number(c.pct) !== 0 ? `<span style="display:block;font-size:13px;font-weight:800;color:${Number(c.pct) < 0 ? '#0f7f55' : '#0f7f55'};">${escapeHtml(pctTexto(c.pct))}</span>` : ''}</a>
+          </td>`).join('')}
+          ${buenas.length < 3 ? '<td width="' + (33 * (3 - buenas.length)) + '%"></td>' : ''}
+        </tr></table>
+      </td></tr>`
+}
+
+function pasosCiclo(siteUrl, pasos) {
+  return pasos.map((p) => `<tr><td style="padding:0 24px 8px;">
+        <a href="${escapeHtml(absoluteUrl(siteUrl, p.ruta) || '')}" style="display:block;text-decoration:none;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#e7eff5;border-radius:12px;"><tr>
+          <td width="44" valign="middle" style="width:44px;padding:12px 0 12px 12px;"><span style="display:block;width:36px;height:36px;line-height:36px;border-radius:10px;background-color:${p.color};color:#ffffff;text-align:center;font-family:${FUENTE};font-size:16px;font-weight:800;">${escapeHtml(p.n)}</span></td>
+          <td valign="middle" style="padding:12px;font-family:${FUENTE};"><span style="display:block;font-size:15px;font-weight:800;color:#0d1b2a;">${escapeHtml(p.titulo)}</span><span style="display:block;font-size:13px;line-height:1.4;color:#5b6f7c;">${escapeHtml(p.texto)}</span></td>
+        </tr></table></a>
+      </td></tr>`).join('')
+}
+
+function botonCiclo(url, texto) {
+  if (!url) return ''
+  return `<tr><td align="center" style="padding:22px 24px 4px;">
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td style="background-color:#1e5175;border-radius:999px;"><a href="${escapeHtml(url)}" style="display:inline-block;padding:13px 28px;color:#ffffff;text-decoration:none;font-family:${FUENTE};font-weight:700;font-size:15px;">${escapeHtml(texto)}</a></td></tr></table>
+      </td></tr>
+      <tr><td align="center" style="padding:6px 24px 0;font-family:${FUENTE};font-size:12px;line-height:1.5;color:#6b7280;">Si el botón no te funciona: <a href="${escapeHtml(url)}" style="color:#1e5175;text-decoration:underline;word-break:break-all;">${escapeHtml(url)}</a></td></tr>`
+}
+
+function pieCiclo(pie, unsubscribeUrl, siteUrl) {
+  const ajustes = absoluteUrl(siteUrl, '/perfil.html')
+  return `<tr>
+        <td style="padding:22px 24px 24px;">
+          <div style="border-top:1px solid #e3e9ee;padding-top:16px;font-family:${FUENTE};font-size:12px;line-height:1.6;color:#6b7280;">
+            ${escapeHtml(pie)}<br />
+            ${ajustes ? `<a href="${escapeHtml(ajustes)}" style="color:#6b7280;text-decoration:underline;">Elegir qué avisos quieres</a>` : ''}${ajustes && unsubscribeUrl ? ' · ' : ''}${unsubscribeUrl ? `<a href="${escapeHtml(unsubscribeUrl)}" style="color:#6b7280;text-decoration:underline;">Dejar de recibir estos</a>` : ''}
+          </div>
+        </td>
+      </tr>`
+}
+
+function textoCiclo({ asunto, lineas, url, verbo, pie, unsubscribeUrl }) {
+  return `${asunto}\n\n${lineas.filter(Boolean).map((l) => `· ${l}`).join('\n')}\n\n${url ? `${verbo}: ${url}\n\n` : ''}${pie}${unsubscribeUrl ? `\n\nPara dejar de recibir estos correos: ${unsubscribeUrl}` : ''}`
+}
+
+// ── 1491: la bienvenida y «tu primera racha» ──
+export const asuntoDeBienvenida = (nombre) => (nombre ? `Te damos la bienvenida a PokeDoc, ${nombreCorto(nombre)}` : 'Te damos la bienvenida a PokeDoc')
+export const asuntoDeRacha = (nombre) => (nombre ? `${nombreCorto(nombre)}, tu primera racha te espera` : 'Tu primera racha te espera')
+
+// Los tres pasos del primer día: lo que más engancha de cada sección.
+export const PASOS_DE_BIENVENIDA = [
+  { n: '1', color: '#0f7f55', titulo: 'Juega el reto de hoy', texto: 'Seis retos nuevos cada día: dos minutos y sumas tu primera XP.', ruta: '/retos' },
+  { n: '2', color: '#9a5f06', titulo: 'Apunta tus cartas', texto: 'Escanéalas con el móvil y mira cuánto vale tu colección.', ruta: '/mi-coleccion' },
+  { n: '3', color: '#5f43d9', titulo: 'Aprende o mejora', texto: 'Guías y cursos jugables, desde cero hasta torneo.', ruta: '/aprender' },
+]
+
+export function renderBienvenida({ nombre = '', siteUrl, unsubscribeUrl, propio = null }) {
+  const tipo = 'bienvenida'
+  const asunto = sanitizeHeader(asuntoConPropio(asuntoDeBienvenida(nombre), propio))
+  const { cta: verbo, pie } = textosDeTipo(tipo, propio)
+  const url = absoluteUrl(siteUrl, '/retos')
+  const intro = limpiarPropio(propio).intro
+  const contenido = `${cabeceraCiclo({ siteUrl, tipo, titulo: '¡Ya eres de los nuestros!', sub: 'Tres cosas para tu primer día en PokeDoc' })}
+      ${intro ? `<tr><td style="padding:20px 24px 0;font-family:${FUENTE};font-size:15px;line-height:1.55;color:#374151;">${escapeHtml(intro)}</td></tr>` : ''}
+      ${rotuloCiclo('Para empezar')}
+      ${pasosCiclo(siteUrl, PASOS_DE_BIENVENIDA)}
+      ${botonCiclo(url, verbo)}
+      ${pieCiclo(pie, unsubscribeUrl, siteUrl)}`
+  const text = textoCiclo({ asunto, lineas: PASOS_DE_BIENVENIDA.map((p) => `${p.titulo}: ${absoluteUrl(siteUrl, p.ruta)}`), url, verbo, pie, unsubscribeUrl })
+  return { subject: asunto, html: envoltorio({ preheader: 'Tres cosas para tu primer día: el reto, tus cartas y aprender a jugar.', contenido, ancho: 600 }), text }
+}
+
+export function renderRacha({ nombre = '', siteUrl, unsubscribeUrl, propio = null }) {
+  const tipo = 'bienvenida_racha'
+  const asunto = sanitizeHeader(asuntoConPropio(asuntoDeRacha(nombre), propio))
+  const { cta: verbo, pie } = textosDeTipo(tipo, propio)
+  const url = absoluteUrl(siteUrl, '/retos')
+  const intro = limpiarPropio(propio).intro || 'Cada día que entras suma a tu racha, y cada semana seguida te da un protector para no perderla. El mejor motivo para entrar: seis retos nuevos cada día, de adivinar la carta, el precio o el Pokémon.'
+  const contenido = `${cabeceraCiclo({ siteUrl, tipo, titulo: 'Tu primera racha te espera', sub: 'Cada día que entras cuenta' })}
+      <tr><td style="padding:20px 24px 0;font-family:${FUENTE};font-size:15px;line-height:1.55;color:#374151;">${escapeHtml(intro)}</td></tr>
+      ${pasosCiclo(siteUrl, [PASOS_DE_BIENVENIDA[0]])}
+      ${botonCiclo(url, verbo)}
+      ${pieCiclo(pie, unsubscribeUrl, siteUrl)}`
+  const text = textoCiclo({ asunto, lineas: [intro], url, verbo, pie, unsubscribeUrl })
+  return { subject: asunto, html: envoltorio({ preheader: 'Cada día que entras suma, y hoy hay seis retos nuevos.', contenido, ancho: 600 }), text }
+}
+
+// ── 1492: «Te echamos de menos» ──
+// Lo TUYO primero (lo que ha subido tu colección, los deseos que han bajado);
+// lo nuevo de la web después. Quien encola no lo manda sin algo tuyo.
+export function asuntoDeVuelta({ cambio = 0, bajadas = [] } = {}) {
+  if (Number(cambio) >= 1) return `Tu colección ha subido ${eurosDe(cambio)} mientras no estabas`
+  const n = (bajadas || []).length
+  if (n === 1) return 'Una carta de tu lista ha bajado de precio'
+  if (n > 1) return `${n} cartas de tu lista han bajado de precio`
+  return 'Te echamos de menos en PokeDoc'
+}
+
+export function renderVuelve({ cambio = null, valor = null, bajadas = [], guias = 0, guia = null, lanzamiento = null, siteUrl, unsubscribeUrl, propio = null }) {
+  const tipo = 'vuelve'
+  const asunto = sanitizeHeader(asuntoConPropio(asuntoDeVuelta({ cambio, bajadas }), propio))
+  const { cta: verbo, pie } = textosDeTipo(tipo, propio)
+  const url = absoluteUrl(siteUrl, '/')
+  const losas = []
+  if (Number(cambio) >= 1) losas.push({ cifra: `+${eurosDe(cambio)}`, color: '#0f7f55', texto: Number(valor) > 0 ? `tu colección (${eurosDe(valor)})` : 'tu colección', ruta: '/mi-coleccion' })
+  if (bajadas.length) losas.push({ cifra: String(bajadas.length), texto: bajadas.length === 1 ? 'deseo ha bajado' : 'deseos han bajado', ruta: '/mi-coleccion?ver=mercado' })
+  const nuevo = []
+  if (Number(guias) > 0) nuevo.push({ texto: guia?.titulo ? `${guias === 1 ? 'Guía nueva' : `${guias} guías nuevas`}: ${sanitizeHeader(guia.titulo, 120)}${guias > 1 ? ' y más' : ''}` : `${guias} ${guias === 1 ? 'guía nueva' : 'guías nuevas'}`, ruta: guia?.slug ? `/guia/${encodeURIComponent(guia.slug)}` : '/aprender' })
+  if (lanzamiento?.nombre) nuevo.push({ texto: `Sale pronto: ${sanitizeHeader(lanzamiento.nombre, 80)}`, ruta: '/lanzamientos' })
+  const intro = limpiarPropio(propio).intro
+  const contenido = `${cabeceraCiclo({ siteUrl, tipo, titulo: 'Te echamos de menos', sub: 'Esto ha pasado desde tu última visita' })}
+      ${intro ? `<tr><td style="padding:20px 24px 0;font-family:${FUENTE};font-size:15px;line-height:1.55;color:#374151;">${escapeHtml(intro)}</td></tr>` : ''}
+      ${losasCiclo(siteUrl, losas)}
+      ${bajadas.length ? `${rotuloCiclo('Han bajado de tu lista')}${cartasCiclo(siteUrl, bajadas)}` : ''}
+      ${nuevo.length ? `${rotuloCiclo('Lo nuevo en PokeDoc')}${nuevo.map((l) => `<tr><td style="padding:0 24px 8px;font-family:${FUENTE};font-size:14px;"><a href="${escapeHtml(absoluteUrl(siteUrl, l.ruta) || '')}" style="color:#1e5175;font-weight:700;text-decoration:none;">${escapeHtml(l.texto)}</a></td></tr>`).join('')}` : ''}
+      ${botonCiclo(url, verbo)}
+      ${pieCiclo(pie, unsubscribeUrl, siteUrl)}`
+  const lineas = [
+    Number(cambio) >= 1 ? `Tu colección ha subido ${eurosDe(cambio)}${Number(valor) > 0 ? ` y vale ${eurosDe(valor)}` : ''}` : null,
+    ...bajadas.map((c) => `Ha bajado ${pctTexto(c.pct)}: ${nombreCorto(c.nombre)}`),
+    ...nuevo.map((l) => l.texto),
+  ]
+  const text = textoCiclo({ asunto, lineas, url, verbo, pie, unsubscribeUrl })
+  return { subject: asunto, html: envoltorio({ preheader: lineas.filter(Boolean)[0] || 'Esto ha pasado desde tu última visita.', contenido, ancho: 600 }), text }
+}
+
+// ── 1493: «Tu mes en cartas» ──
+export function asuntoDelMes({ mes = '', valor = 0, nuevas = 0 } = {}) {
+  const m = nombreDeMes(mes)
+  const partes = [Number(valor) > 0 ? eurosDe(valor) : null, Number(nuevas) > 0 ? `${nuevas} ${nuevas === 1 ? 'carta nueva' : 'cartas nuevas'}` : null].filter(Boolean)
+  return partes.length ? `Tu ${m}: ${partes.join(' y ')}` : `Tu ${m} en cartas`
+}
+
+export function renderTuMes({ mes = '', valor = 0, cambio = null, pct = null, nuevas = 0, estrella = null, expansion = null, siteUrl, unsubscribeUrl, propio = null }) {
+  const tipo = 'tu_mes'
+  const asunto = sanitizeHeader(asuntoConPropio(asuntoDelMes({ mes, valor, nuevas }), propio))
+  const { cta: verbo, pie } = textosDeTipo(tipo, propio)
+  const url = absoluteUrl(siteUrl, '/mi-coleccion')
+  const m = nombreDeMes(mes)
+  const losas = [{ cifra: eurosDe(valor), texto: Number.isFinite(Number(pct)) && pct !== null && Number(pct) !== 0 ? `${pctTexto(pct)} este mes` : 'tu colección', color: Number(pct) > 0 ? '#0d1b2a' : '#0d1b2a', ruta: '/mi-coleccion' }]
+  if (Number(nuevas) > 0) losas.push({ cifra: String(nuevas), texto: nuevas === 1 ? 'carta nueva' : 'cartas nuevas', ruta: '/mi-coleccion' })
+  const est = estrella?.imagen && /^https:\/\//.test(estrella.imagen) ? estrella : null
+  const bloqueEstrella = est ? `${rotuloCiclo('Tu estrella del mes')}
+      <tr><td style="padding:0 24px;">
+        <a href="${escapeHtml(absoluteUrl(siteUrl, est.ruta || '/mi-coleccion') || '')}" style="display:block;text-decoration:none;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#fbf4e6;border-radius:12px;"><tr>
+          <td width="110" valign="middle" style="width:110px;padding:12px;"><img src="${escapeHtml(est.imagen)}" width="98" alt="${escapeHtml(nombreCorto(est.nombre))}" style="display:block;width:98px;height:auto;border:0;border-radius:6px;" /></td>
+          <td valign="middle" style="padding:12px 12px 12px 0;font-family:${FUENTE};">
+            <span style="display:block;font-size:16px;font-weight:800;color:#0d1b2a;line-height:1.25;">${escapeHtml(nombreCorto(est.nombre))}</span>
+            <span style="display:block;font-size:26px;font-weight:800;color:#0f7f55;">${escapeHtml(pctTexto(est.pct))}</span>
+            <span style="display:block;font-size:13px;color:#5b6f7c;">la que más sube de tu colección${Number(est.precio) > 0 ? ` · ${eurosDe(est.precio)}` : ''}</span>
+          </td>
+        </tr></table></a>
+      </td></tr>` : ''
+  const exp = expansion?.nombre && Number(expansion.total) > 0 ? expansion : null
+  const pctExp = exp ? Math.min(100, Math.round((Number(exp.tengo) / Number(exp.total)) * 100)) : 0
+  const bloqueExp = exp ? `${rotuloCiclo('Tu expansión más avanzada')}
+      <tr><td style="padding:0 24px;font-family:${FUENTE};">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+          <td style="font-size:15px;font-weight:800;color:#0d1b2a;">${escapeHtml(sanitizeHeader(exp.nombre, 80))}</td>
+          <td align="right" style="font-size:13px;color:#5b6f7c;">${pctExp} % · ${Number(exp.tengo)} de ${Number(exp.total)}</td>
+        </tr></table>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:8px;background-color:#e3e9ee;border-radius:5px;"><tr>
+          <td width="${pctExp}%" style="width:${pctExp}%;height:10px;line-height:10px;font-size:0;background-color:#9a5f06;border-radius:5px;">&nbsp;</td>
+          ${pctExp < 100 ? `<td style="height:10px;line-height:10px;font-size:0;">&nbsp;</td>` : ''}
+        </tr></table>
+      </td></tr>` : ''
+  const intro = limpiarPropio(propio).intro
+  const contenido = `${cabeceraCiclo({ siteUrl, tipo, titulo: `Tu ${m} en cartas`, sub: 'Lo que ha pasado en tu colección este mes' })}
+      ${intro ? `<tr><td style="padding:20px 24px 0;font-family:${FUENTE};font-size:15px;line-height:1.55;color:#374151;">${escapeHtml(intro)}</td></tr>` : ''}
+      ${losasCiclo(siteUrl, losas)}
+      ${bloqueEstrella}
+      ${bloqueExp}
+      ${botonCiclo(url, verbo)}
+      ${pieCiclo(pie, unsubscribeUrl, siteUrl)}`
+  const lineas = [
+    `Tu colección vale ${eurosDe(valor)}${Number.isFinite(Number(cambio)) && cambio !== null && Math.round(Number(cambio)) !== 0 ? ` (${Number(cambio) > 0 ? '+' : '−'}${eurosDe(Math.abs(cambio))} este mes)` : ''}`,
+    Number(nuevas) > 0 ? `${nuevas} ${nuevas === 1 ? 'carta nueva' : 'cartas nuevas'}` : null,
+    est ? `Tu estrella del mes: ${nombreCorto(est.nombre)}, ${pctTexto(est.pct)}` : null,
+    exp ? `${exp.nombre}: ${exp.tengo} de ${exp.total} (${pctExp} %)` : null,
+  ]
+  const text = textoCiclo({ asunto, lineas, url, verbo, pie, unsubscribeUrl })
+  return { subject: asunto, html: envoltorio({ preheader: lineas.filter(Boolean).slice(0, 2).join(' · '), contenido, ancho: 600 }), text }
+}
+
+// Qué pinta cada tipo del ciclo, con su JSON de `preview`.
+const PINTA_CICLO = { bienvenida: renderBienvenida, bienvenida_racha: renderRacha, vuelve: renderVuelve, tu_mes: renderTuMes }
+export const TIPOS_DEL_CICLO = Object.keys(PINTA_CICLO)
+
 // Cada fila de la cola con su pintura. El resumen semanal guarda en
 // `preview` un JSON con los temas y la guía (lo encola
 // resumen-semanal.mjs); si no parsea — filas antiguas de antes de este
@@ -634,6 +895,13 @@ export function renderFilaDeCola(fila, { siteUrl, unsubscribeUrl, textos = null 
       if (carga && Array.isArray(carga.temas)) {
         return renderResumenSemanal({ temas: carga.temas, guia: carga.guia || null, noticias: carga.noticias || [], lanzamientos: carga.lanzamientos || [], suben: carga.suben || [], semana: carga.semana || null, tu: carga.tu || null, siteUrl, unsubscribeUrl, propio })
       }
+    } catch {}
+  }
+  // Los del ciclo (1491–1493): su JSON; si no parsea, el genérico.
+  if (PINTA_CICLO[fila?.type]) {
+    try {
+      const carga = JSON.parse(fila.preview)
+      if (carga && typeof carga === 'object') return PINTA_CICLO[fila.type]({ ...carga, siteUrl, unsubscribeUrl, propio })
     } catch {}
   }
   return renderEmail({ subject: fila.subject, preview: fila.preview, link: fila.link, siteUrl, unsubscribeUrl, tipo: fila.type, propio })
@@ -820,6 +1088,53 @@ export const EJEMPLOS_DE_CORREO = [
       ],
       lanzamientos: [{ nombre: 'Ascended Heroes', fecha: '2026-11-28' }],
       semana: { desde: '2026-11-20', hasta: '2026-11-26' },
+    }),
+  },
+  // El ciclo (1491–1493): los encola correos-ciclo.mjs con su JSON en `preview`.
+  {
+    type: 'bienvenida',
+    donde: 'Función programada (netlify/functions/correos-ciclo.mjs), cada hora: al crear la cuenta',
+    subject: 'Te damos la bienvenida a PokeDoc, Ana',
+    link: '/retos',
+    preview: JSON.stringify({ nombre: 'Ana' }),
+  },
+  {
+    type: 'bienvenida_racha',
+    donde: 'Función programada (netlify/functions/correos-ciclo.mjs): a los tres días, si no ha vuelto',
+    subject: 'Ana, tu primera racha te espera',
+    link: '/retos',
+    preview: JSON.stringify({ nombre: 'Ana' }),
+  },
+  {
+    type: 'vuelve',
+    donde: 'Función programada (netlify/functions/correos-ciclo.mjs): a las tres semanas sin entrar, uno cada 60 días',
+    subject: 'Tu colección ha subido 18 € mientras no estabas',
+    link: '/',
+    preview: JSON.stringify({
+      cambio: 18.4,
+      valor: 531.6,
+      bajadas: [
+        { nombre: 'Umbreon ex', ruta: '/carta/sv08.5-161', imagen: 'https://assets.tcgdex.net/en/sv/sv08.5/161/low.png', pct: -12 },
+        { nombre: 'Charizard ex', ruta: '/carta/sv04.5-234', imagen: 'https://assets.tcgdex.net/en/sv/sv04.5/234/low.png', pct: -8 },
+      ],
+      guias: 2,
+      guia: { titulo: 'Cómo montar tu primer mazo', slug: 'como-montar-tu-primer-mazo' },
+      lanzamiento: { nombre: 'Ascended Heroes' },
+    }),
+  },
+  {
+    type: 'tu_mes',
+    donde: 'Función programada (netlify/functions/correos-ciclo.mjs): los días 1 a 5 de cada mes',
+    subject: 'Tu noviembre: 1.284 € y 47 cartas nuevas',
+    link: '/mi-coleccion',
+    preview: JSON.stringify({
+      mes: '2026-11',
+      valor: 1284,
+      cambio: 72,
+      pct: 6,
+      nuevas: 47,
+      estrella: { nombre: 'Charizard ex', ruta: '/carta/sv03.5-199', imagen: 'https://assets.tcgdex.net/en/sv/sv03.5/199/low.png', pct: 32, precio: 118 },
+      expansion: { nombre: 'Mega Evolución', tengo: 154, total: 188 },
     }),
   },
 ]

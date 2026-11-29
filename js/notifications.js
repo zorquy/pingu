@@ -110,6 +110,10 @@ export const EMAIL_TYPES = {
   guide_approved: 'Cuando se aprueba tu guía',
   guide_rejected: 'Cuando tu guía necesita cambios',
   weekly_digest: 'El resumen semanal de la comunidad',
+  // El ciclo (1492, 1493): la bienvenida no lleva casilla (sale una vez, al
+  // crear la cuenta); su recordatorio de los tres días va con «vuelve».
+  vuelve: 'Si llevas semanas sin entrar, lo que te has perdido',
+  tu_mes: 'Tu mes en cartas, el día 1 de cada mes',
   // Torneos (tanda 223). Hasta ahora estos avisos salían SOLO por push,
   // que en un iPhone sin la web instalada como app no existe: quien se
   // apuntaba a un torneo podía no enterarse ni de que su ronda había

@@ -4,6 +4,36 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-11-29 (727) — PINGU-Claude (1491 — Los correos del ciclo: bienvenida, vuelta y mes)
+
+**Hecho** (PINGU con la propuesta «Más gente en PokeDoc»: «el bloque 1 de
+correos con la misma pinta que el de los lunes, para adelante, súbelo»):
+- Nueva función programada `correos-ciclo.mjs` (cada hora, a los 23) que
+  ENCOLA en `email_outbox`; envía send-emails como siempre:
+  - `bienvenida`: a la cuenta nueva (72 h) en cuanto confirma su correo;
+  - `bienvenida_racha`: a los 3 días, si no ha vuelto (18 h de Madrid);
+  - `vuelve`: a las 3 semanas sin entrar (ventana 21–28 días), solo con algo
+    SUYO (sube su colección o bajan sus deseos), uno cada 60 días;
+  - `tu_mes`: días 1 a 5, de 9 a 22 h, 15 personas por pasada con tope de
+    18 s: valor, cambio, cartas nuevas, su estrella y su expansión.
+  Deduplica por `thread_key` en la propia cola; lo que falla va a
+  `scrydex_estado.correos_ciclo` (semáforo de /admin).
+- `js/email-plantilla.js`: `renderBienvenida`, `renderRacha`, `renderVuelve`,
+  `renderTuMes` con la mascota animada (GIF nuevos: saludar, triste, bailar),
+  sus asuntos, textos por tipo y ejemplos en /admin → Correos.
+- Ajustes: casillas «Si llevas semanas sin entrar…» y «Tu mes en cartas»;
+  la baja de un clic conoce los cuatro.
+
+**Ficheros**: `netlify/functions/correos-ciclo.mjs`, `js/email-plantilla.js`,
+`js/notifications.js`, `js/avisos-prefs.js`, `netlify/functions/baja-correo.mjs`,
+`admin/js/semaforo.js`, `assets/correo/mascota-{saludar,triste,bailar}.gif`,
+`normas/comunidad.md`.
+
+**Pruebas** (rama `pruebas`): nueva `test-tanda-1491.mjs`; test-correos y la
+817 al día; 350, 1488, 1122 (sin PostgreSQL aquí), 1149 e imports en verde.
+
+**Pendiente**: nada. Sin migración (los tipos de la cola son texto libre).
+
 ## 2026-11-29 (726) — PINGU-Claude (1490 — El dibujo de un mazo Mega)
 
 **Hecho** (lo destapó el carrusel de Mis partidas: PINGU pidió mazos de esta

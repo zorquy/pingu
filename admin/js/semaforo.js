@@ -47,6 +47,8 @@ export const PASADAS = [
   ['colores_cartas', 'Colores de las ilustraciones'],
   // Los arquetipos de Limitless, al día cada mañana (1466).
   ['arquetipos_limitless', 'Arquetipos de Limitless'],
+  // Bienvenida, «Te echamos de menos» y «Tu mes» (1491).
+  ['correos_ciclo', 'Correos de bienvenida, vuelta y mes'],
 ]
 
 const DIA_MS = 24 * 60 * 60 * 1000

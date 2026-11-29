@@ -453,6 +453,17 @@
   El asunto lo da `asuntoDelResumen` (lo tuyo que más tira y lo que sale). Un
   GIF nuevo se saca del 3D con la herramienta de la rama `pruebas` y pesa
   menos de 250 KB; Outlook de escritorio enseña el primer fotograma.
+- **Los correos del ciclo los encola UNA función: `correos-ciclo.mjs`** (tanda
+  1491, PINGU: «el bloque 1 de correos… para adelante»): bienvenida (al
+  confirmar la cuenta), «tu primera racha» (a los tres días, si no ha vuelto),
+  «Te echamos de menos» (21–28 días sin entrar, SOLO con algo suyo, uno cada 60
+  días) y «Tu mes en cartas» (días 1 a 5, por tandas de 15). Se deduplican por
+  `thread_key` en la propia cola y se pintan con las piezas del resumen
+  (`cabeceraCiclo`, `losasCiclo`, `cartasCiclo`…). Un correo nuevo de este tipo
+  es una pasada más ahí, su `render…` en `PINTA_CICLO`, su texto en
+  `TEXTOS_POR_TIPO`, su ejemplo, su nombre en baja-correo y, si se puede
+  apagar, su casilla en `EMAIL_TYPES` y su fila en `SECCIONES_AVISOS`. Nunca
+  se le escribe a quien no tiene nada que contar.
 - **Silenciar y banear llevan motivo y duración** (tanda 1121): se hace por
   `admin_moderar` / `admin_moderar_quitar` (registro en `moderaciones`) y lo
   vencido lo levanta `moderacion_al_dia()` cada hora. Lo que se CUMPLE sigue

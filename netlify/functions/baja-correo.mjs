@@ -59,6 +59,11 @@ const NOMBRES = {
   // Faltaban (1306): sin ellos, darse de baja de uno apagaba TODOS los correos.
   torneo_aviso: 'los avisos del organizador de un torneo',
   torneo_jornada: 'los avisos de la víspera de cada jornada de tu liga',
+  // El ciclo (1491–1493): cada uno se apaga solo, sin tocar los demás.
+  bienvenida: 'los correos de bienvenida',
+  bienvenida_racha: 'el recordatorio de tu primera racha',
+  vuelve: 'los correos de cuando llevas tiempo sin entrar',
+  tu_mes: 'el correo de tu mes en cartas',
 }
 const TIPOS = Object.keys(NOMBRES)
 

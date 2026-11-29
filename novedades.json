@@ -33,6 +33,7 @@
     }
   ],
   "entradas": [
+    { "fecha": "2026-11-29", "tipo": "nuevo", "texto": "Correos nuevos con la mascota: la bienvenida al crear tu cuenta, lo que te has perdido si llevas semanas sin entrar y, el día 1, tu mes en cartas: lo que vale tu colección, tu estrella y tu expansión más avanzada. Se eligen en Ajustes.", "enlace": "/ajustes" },
     { "fecha": "2026-11-29", "tipo": "arreglo", "texto": "Los mazos Mega (Mega Lucario, Mega Absol, Mega Lopunny…) ya salen con su dibujo en tus estadísticas, en tus mazos y en tus torneos, en vez de una losa vacía.", "enlace": "/mis-partidas" },
     { "fecha": "2026-11-28", "tipo": "arreglo", "texto": "En el móvil, las rondas de un torneo apuntado en Mis partidas ya no montan el nombre del rival sobre el resultado, y los botones del torneo no se salen de la tarjeta.", "enlace": "/mis-partidas" },
     { "fecha": "2026-11-27", "tipo": "mejora", "texto": "El correo de los lunes se renueva: la mascota de cartero te entrega tu semana, con fotos de la noticia, de las cartas que más suben y de la guía nueva.", "enlace": "/ajustes" },
