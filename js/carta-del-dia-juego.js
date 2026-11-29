@@ -23,6 +23,7 @@ import { estadisticas, misNumeros } from './retos-datos.js'
 import { partida } from './reto-arbitro.js'
 import { showToast } from './toast.js'
 import { premiosHtml, repartoHtml, cuentaAtras, genteHtml, salidasHtml, avisoLibreHtml } from './retos-ui.js'
+import { llegadaDeReta, caraACaraHtml, engancharReta } from './reta-amigo.js'
 import { hechoHoy } from './retos-siguiente.js'
 import { libreDeDireccion, claveLibre } from './retos-libre.js'
 import { hoyISO } from './reto-diario.js'
@@ -217,14 +218,18 @@ function pintarFinal() {
   const n = estado.intentos.length
   const nombre = nombreDeCarta(respuesta)
   final.className = `cd-final rj-final${estado.acertada ? '' : ' fallado'}`
+  // «Reta a un amigo» (1493): tu marcador, para el cara a cara y el enlace.
+  const marcador = { p: estado.acertada ? estado.intentos.length : null }
+  marcador.cuenta = `${marcador.p ?? 'X'}/${INTENTOS}`
   final.innerHTML = `
     <p class="rj-final-titulo cd-final-titulo">${estado.acertada ? `¡Acertada en ${n}!` : `Era ${escapeHtml(nombre)}`}</p>
     <p class="subtext cd-final-sub">${escapeHtml(nombre)} · ${escapeHtml(nombreDeSet(respuesta.tcg_sets) || respuesta.set_id)} · ${escapeHtml(respuesta.local_id || '')}<span id="cdGente"></span> · toca la carta para ver su ficha</p>
-    <div id="cdPremios"></div>
+    ${libre ? '' : caraACaraHtml({ juego: 'carta', dia, ...marcador })}<div id="cdPremios"></div>
     <div id="cdReparto"></div>
-    ${salidasHtml({ juego: 'carta', ruta: '/carta-del-dia', dia: hoy, libre, compartirId: 'cdCompartir', cuentaId: 'cdCuenta' })}`
+    ${salidasHtml({ juego: 'carta', ruta: '/carta-del-dia', dia: hoy, libre, compartirId: 'cdCompartir', cuentaId: 'cdCuenta' , reta: true })}`
   final.classList.remove('hidden')
   $('cdCompartir')?.addEventListener('click', compartir)
+  if (!libre) engancharReta(final, { juego: 'carta', ruta: '/carta-del-dia', dia, titulo: '¿Qué carta es?', ...marcador })
   pararCuenta()
   pararCuenta = cuentaAtras($('cdCuenta'), 'Mañana, otra:')
   if (libre) return
@@ -492,6 +497,7 @@ async function init() {
     return
   }
   if (libre) $('cdSub').insertAdjacentHTML('afterend', avisoLibreHtml(hechoHoy(hoy)('carta'), '/carta-del-dia'))
+  else llegadaDeReta({ juego: 'carta', dia, titulo: '¿Qué carta es?', antesDe: $('cdSub') })
   // La carta resuelta se toca y abre su ficha (988: sin botón «Ver la carta»).
   const abrirFicha = () => { if (terminado() && respuesta) location.href = rutaDeCarta(respuesta) }
   $('cdRecorte').addEventListener('click', abrirFicha)

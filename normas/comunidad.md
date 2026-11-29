@@ -201,6 +201,15 @@
   del día. Y la hoja de compartir es Instagram (Historia 1080×1920 y
   Publicación) y X, sin pestaña de texto: una pantalla le da la vertical de
   1080×1350 y la apaisada, y la historia la monta la hoja (`historiaDe`).
+- **Retar a un amigo es UN enlace al mismo reto** (tanda 1493, PINGU: «atraer a
+  que tus amigos entren jugando»): `?reta=<tú>&p=&c=&d=` (`js/reta-puro.js`), con
+  la llegada, el cara a cara y el botón en `js/reta-amigo.js`, que NO importa
+  retos-ui (lo baja la portada). Un reto nuevo pasa `reta: true` a
+  `salidasHtml`, su `marcador` (`p` y `cuenta`, como el de su imagen) y su
+  clave en `MEJOR`. El premio de invitar (un protector para cada uno al primer
+  reto del invitado) lo da la base (`premio_de_padrino`, migración 1493), nunca
+  el navegador; y un protector regalado puede pasar de 2 (tope 3): ganar el de
+  la semana no lo baja.
 - **«¿Quién es ese Pokémon?» se aclara con cada fallo** (tanda 991): el
   primer intento va borroso (`data-intento` en la escena y su `blur` en
   `css/quien-es.css`), el segundo menos y el tercero es la silueta nítida; la

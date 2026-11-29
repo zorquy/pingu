@@ -20,6 +20,7 @@ import { estadisticas, misNumeros } from './retos-datos.js'
 import { partida } from './reto-arbitro.js'
 import { showToast } from './toast.js'
 import { premiosHtml, cuentaAtras, salidasHtml, avisoLibreHtml } from './retos-ui.js'
+import { llegadaDeReta, caraACaraHtml, engancharReta } from './reta-amigo.js'
 import { hechoHoy } from './retos-siguiente.js'
 import { rachaDeDias } from './reto-compartir.js'
 import { libreDeDireccion, claveLibre } from './retos-libre.js'
@@ -96,14 +97,18 @@ function pintarFinal() {
   if (!terminado()) { f.classList.add('hidden'); return }
   const m = estado.movimientos
   f.className = 'pa-final rj-final'
+  // «Reta a un amigo» (1493): tu marcador, para el cara a cara y el enlace.
+  const marcador = { p: estado.movimientos }
+  marcador.cuenta = `${estado.movimientos} mov.`
   f.innerHTML = `
     <p class="rj-final-titulo">¡Hecho en ${m} movimientos!</p>
     <p class="subtext" style="margin:0">${m <= PAREJAS ? 'Sin fallar ni una' : `${m - PAREJAS} de más`} · toca una carta para ver su ficha<span id="paGente"></span></p>
     <ul class="pa-repaso" aria-label="Las seis cartas">${cartas.map((c) => `<li><a href="${escapeHtml(rutaDeCarta(c))}" title="${escapeHtml(nombreDeCarta(c))}">${fotoHtml(c, 'lazy')}<span>${escapeHtml(nombreDeCarta(c))}</span></a></li>`).join('')}</ul>
-    <div id="paPremios"></div>
-    ${salidasHtml({ juego: 'parejas', ruta: '/parejas', dia: hoy, libre, compartirId: 'paCompartir', cuentaId: 'paCuenta' })}`
+    ${libre ? '' : caraACaraHtml({ juego: 'parejas', dia, ...marcador })}<div id="paPremios"></div>
+    ${salidasHtml({ juego: 'parejas', ruta: '/parejas', dia: hoy, libre, compartirId: 'paCompartir', cuentaId: 'paCuenta' , reta: true })}`
   f.classList.remove('hidden')
   $('paCompartir')?.addEventListener('click', compartir)
+  if (!libre) engancharReta(f, { juego: 'parejas', ruta: '/parejas', dia, titulo: 'Parejas', ...marcador })
   cuentaAtras($('paCuenta'), 'Mañana, otras:')
   // La partida de «Jugar otra vez» se pide ya, por detrás: al tocar, sus
   // cartas salen de la caché del navegador en vez de esperar a elegirlas.
@@ -248,6 +253,7 @@ async function init() {
   sesion = await cuenta
   $('paMesa').removeAttribute('aria-busy')
   if (libre) $('paSub').insertAdjacentHTML('afterend', avisoLibreHtml(hechoHoy(hoy)('parejas'), '/parejas'))
+  else llegadaDeReta({ juego: 'parejas', dia, titulo: 'Parejas', antesDe: $('paSub') })
   pintarTodo()
   $('paMesa').addEventListener('click', (e) => {
     const b = e.target.closest('[data-hueco]')

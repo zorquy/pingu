@@ -13,6 +13,7 @@ import { partida } from './reto-arbitro.js'
 import { traerRetoConFotos } from './reto-fotos.js'
 import { showToast } from './toast.js'
 import { premiosHtml, cuentaAtras, genteHtml, salidasHtml, avisoLibreHtml } from './retos-ui.js'
+import { llegadaDeReta, caraACaraHtml, engancharReta } from './reta-amigo.js'
 import { hechoHoy } from './retos-siguiente.js'
 import { rachaDeDias } from './reto-compartir.js'
 import { libreDeDireccion, claveLibre } from './retos-libre.js'
@@ -96,13 +97,17 @@ function pintarFinal() {
   if (!terminado() || !buena) { f.classList.add('hidden'); return }
   const n = fallos().length + 1
   f.className = `qe-final rj-final${estado.acertada ? '' : ' fallado'}`
+  // «Reta a un amigo» (1493): tu marcador, para el cara a cara y el enlace.
+  const marcador = { p: estado.acertada ? fallos().length + 1 : null }
+  marcador.cuenta = `${marcador.p ?? 'X'}/${INTENTOS}`
   f.innerHTML = `
     <p class="rj-final-titulo">${estado.acertada ? `¡Es ${escapeHtml(nombre(buena))}!` : `Era ${escapeHtml(nombre(buena))}`}</p>
     <p class="subtext" style="margin:0">${estado.acertada ? `Acertado ${n === 1 ? 'a la primera' : `en ${n} intentos`}` : 'Esta vez no'} · n.º ${buena} de la Pokédex · <a href="/mi-coleccion?ver=pokedex&amp;dex=${buena}">sus cartas</a><span id="qeGente"></span></p>
-    <div id="qePremios"></div>
-    ${salidasHtml({ juego: 'silueta', ruta: '/quien-es', dia: hoy, libre, compartirId: 'qeCompartir', cuentaId: 'qeCuenta' })}`
+    ${libre ? '' : caraACaraHtml({ juego: 'silueta', dia, ...marcador })}<div id="qePremios"></div>
+    ${salidasHtml({ juego: 'silueta', ruta: '/quien-es', dia: hoy, libre, compartirId: 'qeCompartir', cuentaId: 'qeCuenta' , reta: true })}`
   f.classList.remove('hidden')
   $('qeCompartir')?.addEventListener('click', compartir)
+  if (!libre) engancharReta(f, { juego: 'silueta', ruta: '/quien-es', dia, titulo: '¿Quién es ese Pokémon?', ...marcador })
   cuentaAtras($('qeCuenta'), 'Mañana, otro:')
   if (libre) return
   pintarPremios()
@@ -191,6 +196,7 @@ async function init() {
   }
   sesion = await getSession().catch(() => null)
   if (libre) $('qeSub').insertAdjacentHTML('afterend', avisoLibreHtml(hechoHoy(hoy)('silueta'), '/quien-es'))
+  else llegadaDeReta({ juego: 'silueta', dia, titulo: '¿Quién es ese Pokémon?', antesDe: $('qeSub') })
   pintarTodo()
   $('qeOpciones').addEventListener('click', (e) => {
     const b = e.target.closest('[data-dex]')

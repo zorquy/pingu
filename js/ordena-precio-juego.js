@@ -18,6 +18,7 @@ import { estadisticas, misNumeros } from './retos-datos.js'
 import { partida } from './reto-arbitro.js'
 import { showToast } from './toast.js'
 import { premiosHtml, cuentaAtras, genteHtml, salidasHtml, avisoLibreHtml } from './retos-ui.js'
+import { llegadaDeReta, caraACaraHtml, engancharReta } from './reta-amigo.js'
 import { hechoHoy } from './retos-siguiente.js'
 import { rachaDeDias } from './reto-compartir.js'
 import { libreDeDireccion, claveLibre } from './retos-libre.js'
@@ -118,13 +119,17 @@ function pintarFinal() {
   if (!terminado()) { f.classList.add('hidden'); return }
   const n = estado.intentos.length
   f.className = `op-final rj-final${estado.acertada ? '' : ' fallado'}`
+  // «Reta a un amigo» (1493): tu marcador, para el cara a cara y el enlace.
+  const marcador = { p: estado.acertada ? estado.intentos.length : null }
+  marcador.cuenta = `${marcador.p ?? 'X'}/${INTENTOS}`
   f.innerHTML = `
     <p class="rj-final-titulo">${estado.acertada ? (n === 1 ? '¡A la primera!' : `¡Ordenadas en ${n}!`) : 'Esta vez no'}</p>
     <p class="subtext" style="margin:0">De la más barata a la más cara, con su precio de hoy<span id="opGente"></span></p>
-    <div id="opPremios"></div>
-    ${salidasHtml({ juego: 'ordena', ruta: '/ordena-precio', dia: hoy, libre, compartirId: 'opCompartir', cuentaId: 'opCuenta' })}`
+    ${libre ? '' : caraACaraHtml({ juego: 'ordena', dia, ...marcador })}<div id="opPremios"></div>
+    ${salidasHtml({ juego: 'ordena', ruta: '/ordena-precio', dia: hoy, libre, compartirId: 'opCompartir', cuentaId: 'opCuenta' , reta: true })}`
   f.classList.remove('hidden')
   $('opCompartir')?.addEventListener('click', compartir)
+  if (!libre) engancharReta(f, { juego: 'ordena', ruta: '/ordena-precio', dia, titulo: 'Ordena por precio', ...marcador })
   cuentaAtras($('opCuenta'), 'Mañana, otras:')
   if (libre) return
   pintarPremios()
@@ -236,6 +241,7 @@ async function init() {
     return
   }
   if (libre) $('opSub').insertAdjacentHTML('afterend', avisoLibreHtml(hechoHoy(hoy)('ordena'), '/ordena-precio'))
+  else llegadaDeReta({ juego: 'ordena', dia, titulo: 'Ordena por precio', antesDe: $('opSub') })
   sesion = await getSession().catch(() => null)
   empezarIntento()
   pintarTodo()

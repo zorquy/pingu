@@ -15,6 +15,7 @@ import { xpDe, mejorQue } from './retos-xp.js'
 import { estadisticas, misNumeros } from './retos-datos.js'
 import { partida } from './reto-arbitro.js'
 import { premiosHtml, cuentaAtras, salidasHtml, avisoLibreHtml } from './retos-ui.js'
+import { llegadaDeReta, caraACaraHtml, engancharReta } from './reta-amigo.js'
 import { hechoHoy } from './retos-siguiente.js'
 import { rachaDeDias } from './reto-compartir.js'
 import { libreDeDireccion, claveLibre } from './retos-libre.js'
@@ -100,14 +101,18 @@ function pintarFinal() {
   const t = tira()
   const aciertos = t.filter(Boolean).length
   f.className = `qx-final rj-final${aciertos >= 3 ? '' : ' fallado'}`
+  // «Reta a un amigo» (1493): tu marcador, para el cara a cara y el enlace.
+  const marcador = { p: aciertos }
+  marcador.cuenta = `${aciertos}/${RONDAS}`
   f.innerHTML = `
     <p class="rj-final-titulo">${aciertos === RONDAS ? '¡Las cinco!' : `${aciertos} de ${RONDAS}`}</p>
     <p class="subtext" style="margin:0" id="qxGente">${libre ? 'Partida libre' : `Reto #${numeroDelDia(dia)}`}</p>
     <ol class="qx-repaso">${rondas.map((r, i) => `<li class="${t[i] ? 'si' : ''}"><span class="qx-mini">${fotoHtml(r)}</span><span>${t[i] ? icons.checkCircle(14) : icons.xCircle(14)} ${escapeHtml(nombreBueno(i))}</span></li>`).join('')}</ol>
-    <div id="qxPremios"></div>
-    ${salidasHtml({ juego: 'expansion', ruta: '/que-expansion', dia: hoy, libre, compartirId: 'qxCompartir', cuentaId: 'qxCuenta' })}`
+    ${libre ? '' : caraACaraHtml({ juego: 'expansion', dia, ...marcador })}<div id="qxPremios"></div>
+    ${salidasHtml({ juego: 'expansion', ruta: '/que-expansion', dia: hoy, libre, compartirId: 'qxCompartir', cuentaId: 'qxCuenta' , reta: true })}`
   f.classList.remove('hidden')
   $('qxCompartir')?.addEventListener('click', compartir)
+  if (!libre) engancharReta(f, { juego: 'expansion', ruta: '/que-expansion', dia, titulo: '¿De qué expansión es?', ...marcador })
   cuentaAtras($('qxCuenta'), 'Mañana, otras:')
   if (libre) return
   pintarPremios()
@@ -241,6 +246,7 @@ async function init() {
     return
   }
   if (libre) $('qxSub').insertAdjacentHTML('afterend', avisoLibreHtml(hechoHoy(hoy)('expansion'), '/que-expansion'))
+  else llegadaDeReta({ juego: 'expansion', dia, titulo: '¿De qué expansión es?', antesDe: $('qxSub') })
   sesion = await getSession().catch(() => null)
   pintarTodo()
   if (sesion && !libre) ponerCambiarCarta()

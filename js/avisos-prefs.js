@@ -93,6 +93,7 @@ export const SECCIONES_AVISOS = [
   { id: 'gente', titulo: 'Gente', filas: [
     { id: 'seguidores', titulo: 'Nuevos seguidores', tipos: ['new_follower'] },
     { id: 'seguidos', titulo: 'Guías nuevas de quien sigues', tipos: ['followed_guide_published'] },
+    { id: 'invitados', titulo: 'Cuando alguien que invitaste juega su primer reto', tipos: ['invitado_premio'] },
   ] },
   { id: 'torneos', titulo: 'Torneos', filas: [
     { id: 'torneo', titulo: 'Tu torneo: la ronda, tu partida, la plaza, la jornada de tu liga y el final', tipos: ['torneo_ronda', 'torneo_partida', 'torneo_final', 'torneo_cancelado', 'torneo_recordatorio', 'torneo_plaza', 'torneo_jornada'] },

@@ -75,7 +75,9 @@ export function genteHtml(stats, texto = 'lo ha acertado') {
 // no se comparte (la de hoy es la misma para todos; una libre no la compara
 // nadie), y si la de hoy no está hecha, el botón grande lleva a ella.
 // `dia` es el de HOY de verdad, también en una libre.
-export function salidasHtml({ juego, ruta, dia, libre = null, compartirId = '', cuentaId = '', numerosHoy = null }) {
+// `reta` (1493): «Retar a un amigo», debajo del siguiente. Lo engancha
+// reta-amigo.js, que no baja la portada.
+export function salidasHtml({ juego, ruta, dia, libre = null, compartirId = '', cuentaId = '', numerosHoy = null, reta = false }) {
   const hecho = hechoHoy(dia, numerosHoy)
   const siguiente = siguienteReto(juego, hecho)
   const principal = libre && !hecho(juego)
@@ -85,7 +87,8 @@ export function salidasHtml({ juego, ruta, dia, libre = null, compartirId = '', 
       : '<a class="btn-primary rj-siguiente" href="/retos">Todos hechos por hoy · Volver a los retos</a>'
   const compartir = libre ? '' : `<button type="button" class="btn-secondary" id="${escapeHtml(compartirId)}">${icons.share(16)} Compartir</button>`
   const otra = `<a class="btn-secondary rj-otra" href="${escapeHtml(rutaLibre(ruta, otraLibre(libre)))}">${icons.refreshCw(16)} ${libre ? 'Otra más' : 'Jugar otra vez'}</a>`
-  return `<div class="rj-salidas">${principal}<div class="rj-salidas-fila">${compartir}${otra}</div>${cuentaId ? `<span class="rj-cuenta" id="${escapeHtml(cuentaId)}"></span>` : ''}</div>`
+  const retar = reta && !libre ? `<button type="button" class="btn-secondary rj-reta" data-reta>${icons.users(16)} Retar a un amigo</button>` : ''
+  return `<div class="rj-salidas">${principal}${retar}<div class="rj-salidas-fila">${compartir}${otra}</div>${cuentaId ? `<span class="rj-cuenta" id="${escapeHtml(cuentaId)}"></span>` : ''}</div>`
 }
 
 // El aviso de arriba en una partida libre: que no da XP, y si la de hoy no

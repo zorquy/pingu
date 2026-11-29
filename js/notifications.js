@@ -66,6 +66,9 @@ export const NOTIFICATION_TYPES = {
   aviso_equipo: 'Novedades y avisos del equipo de PokeDoc',
   // La víspera de un evento al que vas (1415): quién allí da lo que buscas.
   evento_vispera: 'La víspera de un evento al que vas: quién lleva lo que buscas',
+  // El premio de invitar (1493): tu invitado juega su primer reto y os lleváis
+  // un protector cada uno. Lo escribe la base (migración 1493).
+  invitado_premio: 'Cuando alguien que invitaste juega su primer reto',
 }
 
 // De qué se avisa TAMBIÉN por correo.

@@ -319,3 +319,61 @@
     font-size: var(--t-2xl);
   }
 }
+
+/* «Reta a un amigo» (1493). La llegada, el cara a cara y la hoja del enlace.
+   En el violeta de Jugar a pares (`--indigo`), que se lee en los dos temas. */
+.rj-reta-llega {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e-sm);
+  margin: var(--e-sm) 0 0;
+  padding: var(--e-sm) var(--e-md);
+  border: 1px solid var(--indigo);
+  border-radius: var(--radius-md);
+  background: var(--indigo-bg);
+  color: var(--text);
+  font-size: var(--t-sm);
+}
+.rj-reta-llega svg { flex: none; margin-top: 2px; color: var(--indigo); }
+.rj-reta-llega span { display: grid; gap: 2px; min-width: 0; }
+.rj-reta-llega small { color: var(--text-mid); }
+
+.rj-duelo {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--e-sm);
+  max-width: 440px;
+  width: 100%;
+  text-align: center;
+}
+.rj-duelo-lado {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--e-sm);
+  border-radius: var(--radius-md);
+  background: var(--ice);
+}
+.rj-duelo-lado b { font-family: var(--font-display, inherit); font-size: var(--t-2xl); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.rj-duelo-lado small { overflow: hidden; color: var(--text-mid); font-size: var(--t-sm); text-overflow: ellipsis; white-space: nowrap; }
+.rj-duelo-lado.gana { outline: 2px solid var(--success); }
+.rj-duelo em { color: var(--text-dim); font-size: var(--t-sm); font-style: normal; font-weight: 800; }
+.rj-duelo-titulo { grid-column: 1 / -1; margin: 0; font-size: var(--t-lg); font-weight: 800; }
+
+.rj-reta-hoja {
+  width: min(440px, calc(100vw - 2 * var(--e-md)));
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--white);
+  color: var(--text);
+}
+.rj-reta-hoja::backdrop { background: rgba(0, 0, 0, 0.5); }
+.rj-reta-caja { display: grid; gap: var(--e-sm); padding: var(--e-md); }
+.rj-reta-cab { display: flex; align-items: center; justify-content: space-between; gap: var(--e-sm); }
+.rj-reta-cab h2 { margin: 0; font-size: var(--t-lg); }
+.rj-reta-cerrar { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: var(--text-mid); cursor: pointer; }
+.rj-reta-enlace { display: flex; gap: var(--e-sm); }
+.rj-reta-enlace input { flex: 1; min-width: 0; padding: var(--e-sm); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg); color: var(--text-mid); font-size: var(--t-sm); }
+.rj-reta-caja .btn-primary { display: flex; justify-content: center; min-height: 44px; align-items: center; }

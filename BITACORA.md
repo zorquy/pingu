@@ -4,6 +4,36 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-11-29 (729) — PINGU-Claude (1493 — Reta a un amigo, y un protector para los dos)
+
+**Hecho** (PINGU con la propuesta «Más gente en PokeDoc»: «el bloque 2,
+atraer a que tus amigos entren jugando… para adelante», con el premio
+recomendado):
+- Al acabar cualquiera de los seis retos, «Retar a un amigo»: un enlace al
+  MISMO reto con tu marcador (`?reta=<tú>&p=&c=&d=`), por la hoja del móvil o,
+  sin ella, una ventana con Copiar y WhatsApp (`js/reta-amigo.js`, lo puro en
+  `js/reta-puro.js`; el botón lo pone `salidasHtml` con `reta: true`).
+- Quien llega con el enlace ve «Ana ha hecho 4/5 hoy. ¿Le ganas?», juega sin
+  cuenta y al acabar sale el cara a cara (`caraACaraHtml`) con «Retar» para
+  devolvérselo. Queda Ana como padrino para cuando cree la cuenta.
+- El premio, en la base (migración 1493): cuando alguien que llegó invitado
+  guarda su PRIMER reto, un protector de racha para cada uno (tope 3) y su
+  aviso en la campanita (`invitado_premio`, con casilla en Ajustes). Por el
+  disparador de `retos_resultados` o por `poner_padrino` si el reto ya estaba.
+- `gamification.js`: ganar el protector de la semana ya no baja a 2 a quien
+  tenía 3 por un regalo.
+
+**Ficheros**: `js/reta-puro.js`, `js/reta-amigo.js`, `js/retos-ui.js`, los seis
+`js/*-juego.js` de los retos, `css/retos-juego.css`, `js/gamification.js`,
+`js/notifications.js`, `js/avisos-prefs.js`,
+`supabase-migration-1493-reta-premio.sql`, `normas/comunidad.md`.
+
+**Pruebas** (rama `pruebas`): nueva `test-tanda-1493.mjs` (con la migración
+contra PostgreSQL); la 871 al día; 1268, 1298, 1327, 1424, 1487 y 1149 en verde.
+
+**Pendiente**: que PINGU ejecute `supabase-migration-1493-reta-premio.sql`.
+Sin ella el reto a un amigo funciona igual; solo falta el protector.
+
 ## 2026-11-29 (728) — PINGU-Claude (1492 — El pie vuelve a llevar a Colabora)
 
 **Hecho**: la 1486 rehízo el pie y se dejó el enlace a /colabora: desde

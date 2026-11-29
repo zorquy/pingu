@@ -318,7 +318,9 @@ export async function checkDailyStreak(userId) {
 
   // Cada semana completa de racha, un protector nuevo (tope 2: guardar
   // un cajón de escudos convertiría la racha en algo sin riesgo).
-  if (!sinProtector && newStreak > 0 && newStreak % 7 === 0) escudos = Math.min(escudos + 1, 2)
+  // Un protector REGALADO puede dejarte en 3 (el de invitar, 1493): ganar el
+  // de la semana nunca te quita uno.
+  if (!sinProtector && newStreak > 0 && newStreak % 7 === 0) escudos = Math.max(escudos, Math.min(escudos + 1, 2))
 
   const cambios = sinProtector
     ? { current_streak: newStreak, last_active_date: today }

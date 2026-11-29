@@ -55231,6 +55231,19 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1493 — Reta a un amigo y el premio de invitar
+
+Migración `supabase-migration-1493-reta-premio.sql`: `user_privado.premio_padrino_at
+timestamptz` (el premio, una vez por invitado); `premio_de_padrino(p_user)`
+(security definer, sin permiso para nadie: un protector más, tope 3, a la
+persona y a su `referred_by` si ya tiene algún `retos_resultados`, y dos
+`user_notifications` de tipo `invitado_premio` salvo a quien lo apagó en
+`notification_prefs_disabled`); el disparador `trg_premio_padrino` AFTER INSERT
+en `retos_resultados` (se traga cualquier fallo); y `poner_padrino` redefinida
+igual que antes más la llamada al premio. En la web, el enlace de un reto
+lleva `?reta=<usuario>&p=<marcador>&c=<cómo se lee>&d=<día>` y
+`sessionStorage['pd-reta-<juego>']` guarda la llegada.
+
 ## Tanda 1492 — El pie vuelve a llevar a Colabora
 
 Sin cambios de esquema. `.footer-links` de las 51 páginas: `<a href="/colabora">Colabora</a>`
