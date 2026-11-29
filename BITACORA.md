@@ -4,6 +4,19 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-11-29 (728) — PINGU-Claude (1492 — El pie vuelve a llevar a Colabora)
+
+**Hecho**: la 1486 rehízo el pie y se dejó el enlace a /colabora: desde
+entonces ninguna página llevaba a ella (lo cazó `test-tanda-361`). Vuelve
+como «Colabora» en la fila de abajo del pie, detrás de «Qué es PokeDoc», en las
+51 páginas.
+
+**Ficheros**: las 51 páginas `.html` con pie.
+
+**Pruebas**: 361 y 312 en verde.
+
+**Pendiente**: nada. Sin migración.
+
 ## 2026-11-29 (727) — PINGU-Claude (1491 — Los correos del ciclo: bienvenida, vuelta y mes)
 
 **Hecho** (PINGU con la propuesta «Más gente en PokeDoc»: «el bloque 1 de

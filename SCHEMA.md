@@ -55231,6 +55231,11 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1492 — El pie vuelve a llevar a Colabora
+
+Sin cambios de esquema. `.footer-links` de las 51 páginas: `<a href="/colabora">Colabora</a>`
+detrás de «Qué es PokeDoc».
+
 ## Tanda 1491 — Los correos del ciclo
 
 Sin cambios de esquema. `email_outbox` recibe cuatro tipos nuevos con su
