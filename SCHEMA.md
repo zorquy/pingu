@@ -55231,6 +55231,14 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1490 — El dibujo de un mazo Mega
+
+Sin cambios de esquema. js/torneos/sprites-pokemon.js exporta `idDeArte(dex)`:
+de 1 a 19999 lo devuelve tal cual (especies y formas con número de PokeAPI);
+desde 20000 (megas, número sintético) da `MEGAS_POKEAPI` por su slug y, sin él,
+`BASE_DE_FORMA`. Los siete sitios que llaman a `artePokemonHtml` con un número
+de `dexesDeNombre` o `dexesDeMazoGuardado` le pasan `idDeArte(dex)`.
+
 ## Tanda 1489 — Mis partidas › Torneos en el móvil
 
 Sin cambios de esquema. css/partidas.css: `.partidas-ronda-rival > span:last-child`

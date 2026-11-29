@@ -7,6 +7,7 @@ import { escapeHtml } from './html.js'
 import { porGrupo, rachas, ultimas, porDiaDeLaSemana, cuenta, esFecha, sumarDias } from './estadisticas-partidas.js'
 import { cifrasDeJuegos } from './partidas-juegos.js'
 import { dexesDeNombre } from './torneos/arquetipos.js'
+import { idDeArte } from './torneos/sprites-pokemon.js'
 import { artePokemonHtml } from './arte-pokemon.js'
 
 const pctTexto = (c) => (c.pct == null ? '—' : `${Math.round(c.pct * 100)}%`)
@@ -60,7 +61,7 @@ export function mazosHtml(jugadas, { sprites = () => '', elegido = '' } = {}) {
     const dex = dexesDeNombre(g.nombre || '')[0]
     const on = g.clave === elegido
     return `<button type="button" class="pe-mazo${on ? ' pe-on' : ''}" data-pe-mazo="${escapeHtml(g.clave)}" aria-pressed="${on}">
-      ${dex ? artePokemonHtml(dex, 'pe-mazo-arte') : `<span class="pe-mazo-sprites">${sprites(g.nombre, g.clave)}</span>`}
+      ${dex ? artePokemonHtml(idDeArte(dex), 'pe-mazo-arte') : `<span class="pe-mazo-sprites">${sprites(g.nombre, g.clave)}</span>`}
       <span class="pe-mazo-nombre">${escapeHtml(g.nombre)}</span>
       <span class="pe-mazo-cifra"><b>${pctTexto(g)}</b><small>${g.total} ${g.total === 1 ? 'partida' : 'partidas'} · ${vde(g)}</small></span>
       <span class="pe-barra"><i class="pe-bv" style="width:${g.total ? (g.ganadas / g.total) * 100 : 0}%"></i><i class="pe-be" style="width:${g.total ? (g.empatadas / g.total) * 100 : 0}%"></i><i class="pe-bd" style="width:${g.total ? (g.perdidas / g.total) * 100 : 0}%"></i></span>

@@ -11,6 +11,7 @@
 import { cuenta, porGrupo, rachas, ultimas, fechaCorta } from './estadisticas-partidas.js'
 import { artePokemonHtml } from './arte-pokemon.js'
 import { dexesDeNombre } from './torneos/arquetipos.js'
+import { idDeArte } from './torneos/sprites-pokemon.js'
 import { escapeHtml } from './html.js'
 
 const LETRA = { win: 'V', loss: 'D', draw: 'E' }
@@ -59,7 +60,7 @@ const RACHA = { win: ['victoria', 'victorias'], loss: ['derrota', 'derrotas'], d
 // si el nombre no dice ninguna, sus cartas pequeñas en grande.
 function arteDeMazo(e, sprites) {
   const dex = dexesDeNombre(e.nombre || '')[0]
-  return dex ? artePokemonHtml(dex, 'pr-estrella-arte') : `<span class="pr-estrella-sprites">${sprites(e.nombre, e.clave)}</span>`
+  return dex ? artePokemonHtml(idDeArte(dex), 'pr-estrella-arte') : `<span class="pr-estrella-sprites">${sprites(e.nombre, e.clave)}</span>`
 }
 
 const filaRival = (g, sprites, clase) => `

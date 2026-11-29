@@ -12,6 +12,7 @@ import { achievementIconHtml } from './app.js'
 import { getAllAchievements } from './gamification.js'
 import { esLogroDeTorneo, siguienteHito } from './torneos/palmares.js'
 import { arquetipoDeMazo, claveDeArquetipo, dexesDeNombre } from './torneos/arquetipos.js'
+import { idDeArte } from './torneos/sprites-pokemon.js'
 import { artePokemonHtml } from './arte-pokemon.js'
 
 const vacio = (propia) =>
@@ -166,7 +167,7 @@ async function pintarMazoDeTorneo(hueco, userId, jugados, propia) {
     const mazo = mazoMasJugado(listas, catalogo || [])
     if (!mazo) return
     const dex = dexesDeNombre(mazo.iconos?.[0]?.nombre || mazo.nombre)[0]
-    hueco.innerHTML = `${dex ? artePokemonHtml(dex, 'perfil-vitrina-arte') : ''}
+    hueco.innerHTML = `${dex ? artePokemonHtml(idDeArte(dex), 'perfil-vitrina-arte') : ''}
       <span><small>${propia ? 'TU MAZO DE TORNEO' : 'SU MAZO DE TORNEO'}</small><b>${escapeHtml(mazo.nombre)}</b><em>${mazo.veces} ${mazo.veces === 1 ? 'torneo' : 'torneos'}</em></span>`
     hueco.hidden = false
   } catch {}

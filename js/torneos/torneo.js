@@ -55,6 +55,7 @@ import { textoDeRepite, proximasDeSerie } from './agenda-puro.js'
 import { atributosDeRango, COLUMNAS_RANGO } from '../rangos.js'
 import { artePokemonHtml } from '../arte-pokemon.js'
 import { dexesDeNombre } from './arquetipos.js'
+import { idDeArte } from './sprites-pokemon.js'
 
 // El módulo de las rondas, cuando llega (1011): antes, nada que leer de él.
 let ronda = null
@@ -1644,7 +1645,7 @@ async function abrirMazosGuardados() {
         // el dibujo de su Pokémon si el nombre lo dice.
         const dex = dexesDeNombre(m.name || '')[0]
         return `<li><button type="button" class="torneo-mazo-opcion${dex ? ' con-arte' : ''}" data-mazo="${escapeHtml(m.id)}">
-          ${dex ? artePokemonHtml(dex, 'torneo-mazo-arte') : ''}
+          ${dex ? artePokemonHtml(idDeArte(dex), 'torneo-mazo-arte') : ''}
           <strong>${escapeHtml(m.name)}</strong>
           <span class="subtext${n === 60 ? '' : ' torneo-cuenta-mal'}">${n}/60 cartas · ${formatos[m.format] || 'Estándar'} · ${fechaBonita(m.updated_at)}</span>
         </button></li>`

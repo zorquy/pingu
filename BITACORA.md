@@ -4,6 +4,27 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-11-29 (726) — PINGU-Claude (1490 — El dibujo de un mazo Mega)
+
+**Hecho** (lo destapó el carrusel de Mis partidas: PINGU pidió mazos de esta
+temporada y la losa de «Mega Lucario ex» salió vacía):
+- Una mega lleva un número INVENTADO (20000 + la base) y el dibujo oficial se
+  pedía con él: PokeAPI no lo tiene, la imagen daba 404 y se quitaba. Pasaba en
+  todos los sitios que pintan el dibujo de un mazo: Estadísticas › Tus mazos,
+  el mazo estrella del Resumen, la tarjeta de un torneo apuntado, /mazos, la
+  vitrina y el resumen del perfil y el elegir mazo de un torneo. Nuevo
+  `idDeArte(dex)` en `js/torneos/sprites-pokemon.js`: la mega pasa a su número
+  de PokeAPI (la tabla de la 511), y si no lo tiene (Zygarde) a su especie.
+
+**Ficheros**: `js/torneos/sprites-pokemon.js`, `js/partidas-estadisticas.js`,
+`js/partidas-resumen.js`, `js/mis-partidas.js`, `js/perfil-resumen.js`,
+`js/perfil-torneos.js`, `js/torneos/torneo.js`, `js/mazos.js`, `normas/jugar.md`.
+
+**Pruebas** (rama `pruebas`): nueva `test-tanda-1490.mjs`; 1477, 1390 e
+imports en verde. Y `herramientas/carrusel-partidas/` (el carrusel).
+
+**Pendiente**: nada. Sin migración.
+
 ## 2026-11-28 (725) — PINGU-Claude (1489 — Mis partidas › Torneos en el móvil)
 
 **Hecho** (PINGU, con la captura de un usuario, Redmi Note 11S, 2400×1080:

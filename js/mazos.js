@@ -18,6 +18,7 @@ import { nombreVisible, esEnergiaBasica, imagenDeEnergiaBasica, seccionesDelMazo
 import { marcasLegales, nombresConReimpresionLegal } from './carta-legalidad.js'
 import { tipoDelMazo, reparto, estadoDelMazo, textoDeRecord, ordenarMazos } from './mazos-nucleo.js'
 import { spritesDeMazoGuardado, spritesHtml, dexesDeMazoGuardado } from './sprites-de-mazo.js'
+import { idDeArte } from './torneos/sprites-pokemon.js'
 import { artePokemonHtml } from './arte-pokemon.js'
 
 const $ = (id) => document.getElementById(id)
@@ -104,7 +105,7 @@ function tarjetaHtml(m) {
   const r = costes.get(m.id)
   const sprites = spritesDelMazo(m)
   const dexes = dexesDelMazo(m)
-  const caras = dexes.length ? dexes.map((d) => artePokemonHtml(d, 'mz-portada-sprite mz-portada-arte')).join('') : spritesHtml(sprites, 'mz-portada-sprite')
+  const caras = dexes.length ? dexes.map((d) => artePokemonHtml(idDeArte(d), 'mz-portada-sprite mz-portada-arte')).join('') : spritesHtml(sprites, 'mz-portada-sprite')
   // Cada mazo un póster con UN botón (1398, «PokeDoc en modo app»): «Probar»
   // a lo ancho; Editar y «A un torneo» van al «⋯». Tocar el mazo (la portada
   // o el nombre) ya abre el constructor.

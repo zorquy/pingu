@@ -18,7 +18,7 @@ import { supabase } from './supabase.js'
 import { escapeHtml, getSession } from './app.js'
 import { showToast } from './toast.js'
 import { arquetipoDeMazo, claveDeArquetipo, claveCanonicaDeMazo, dexesDeNombre } from './torneos/arquetipos.js'
-import { urlDeSprite, spriteDeCarta, spriteDeObjeto, atributosDeRespaldo } from './torneos/sprites-pokemon.js'
+import { urlDeSprite, spriteDeCarta, spriteDeObjeto, atributosDeRespaldo, idDeArte } from './torneos/sprites-pokemon.js'
 import { porcentaje, miResultado, filtrarTorneos, pestaniaConAlgo, rotuloDeRonda, ordenDeRondas } from './matriz-partidas.js'
 import { montarSelectorMazo, opcionDeArquetipo } from './torneos/selector-mazo.js'
 import {
@@ -616,7 +616,7 @@ function tarjetaTorneoHtml(t) {
 // Sin dibujo, '' y quien llama pone los sprites.
 function arteDeTorneoHtml(t, clase) {
   const dex = dexesDeNombre(t.mazo || '')[0]
-  return dex ? artePokemonHtml(dex, clase) : ''
+  return dex ? artePokemonHtml(idDeArte(dex), clase) : ''
 }
 
 // «Tu último torneo» (1394, la propuesta «Torneos en modo juego»): el puesto

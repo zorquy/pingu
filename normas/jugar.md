@@ -144,6 +144,11 @@
   torneo» se salía): en el móvil Editar/Borrar bajan a su línea, el nombre
   parte donde haga falta y los botones del torneo saltan de fila. Algo nuevo
   en esa fila se mide a 360 (`test-tanda-1489-pantalla.mjs`).
+- **El dibujo oficial de un mazo se pide con `idDeArte(dex)`** (1490): una
+  mega lleva un número inventado (20000 + la base) que PokeAPI no tiene, y
+  pedido tal cual daba 404 y una losa vacía en medio meta. Un sitio nuevo que
+  pinte `artePokemonHtml` con un número de `dexesDeNombre` lo pasa antes por
+  ahí (`test-tanda-1490.mjs` vigila los que hay).
 - **Estadísticas de Mis partidas es UNA pantalla** (1477, PINGU:
   «demasiadísimo scroll… y demasiado filtro»): a la vista solo el periodo en
   chips y «Tu mazo»; lo demás va en «Filtros», plegado. Cuatro losas, tus mazos

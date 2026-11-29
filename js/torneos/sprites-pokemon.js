@@ -527,6 +527,20 @@ const MEGAS_POKEAPI = new Map(
     .map(([slug, id]) => [slug, Number(id)])
 )
 
+// El número del DIBUJO OFICIAL (el de PokeAPI, `official-artwork`) de uno de
+// nuestros números (tanda 1490). Una mega lleva un número INVENTADO (20000 +
+// la base) que PokeAPI no tiene: pedir su dibujo daba 404, la <img> se quitaba
+// y la losa de un mazo de Mega Lucario o Mega Absol salía vacía en Tus mazos,
+// en /mazos o en el Resumen —medio meta de la temporada—. Con su número en
+// PokeAPI sale la mega; sin él (la Zygarde), la especie, que es mejor que un
+// hueco. Las formas de 10000 a 19999 ya son de PokeAPI y pasan tal cual.
+export function idDeArte(dex) {
+  const n = Number(dex)
+  if (!Number.isInteger(n) || n <= 0) return null
+  if (n < 20000) return n
+  return MEGAS_POKEAPI.get(SLUG_POR_DEX.get(n)) || BASE_DE_FORMA.get(n) || null
+}
+
 const RESPALDO_POR_URL = new Map()
 // Lo que va DESPUÉS del último sitio de una mega en PokeAPI: la especie
 // base en Limitless, que sigue siendo mejor que nada.

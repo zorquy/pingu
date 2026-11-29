@@ -17,6 +17,7 @@ import { achievementIconHtml } from './app.js'
 import { fotosDe, imgDeFoto, engancharCadena } from './fotos-cadena.js'
 import { mazoMasJugado } from './perfil-torneos.js'
 import { dexesDeNombre } from './torneos/arquetipos.js'
+import { idDeArte } from './torneos/sprites-pokemon.js'
 import { artePokemonHtml } from './arte-pokemon.js'
 
 // El «Ver» de cada bloque es un BOTÓN en pastilla que dice adónde lleva (1299,
@@ -111,7 +112,7 @@ async function ponerArteDelTorneo(caja, torneo, userId) {
     const dex = mazo ? dexesDeNombre(mazo.iconos?.[0]?.nombre || mazo.nombre)[0] : null
     const hueco = caja.querySelector('[data-pr-torneo-arte]')
     if (!dex || !hueco) return
-    hueco.innerHTML = artePokemonHtml(dex, 'pr-torneo-arte-img')
+    hueco.innerHTML = artePokemonHtml(idDeArte(dex), 'pr-torneo-arte-img')
     hueco.title = mazo.nombre
     hueco.hidden = false
   } catch {}
