@@ -22,7 +22,8 @@ const pct = (x) => `${Math.round(x * 100)} %`
 
 const DATOS = await (await fetch('/carrusel-arte/datos.json')).json()
 const ART = {}
-for (const n of ['dragapult', 'gardevoir', 'charizard', 'ragingbolt', 'lugia', 'gholdengo', 'terapagos']) ART[n] = await cargar(`/carrusel-arte/${n}.png`)
+// Mazos de la temporada de ahora (tras la rotación de 2026), cartas de TCGdex.
+for (const n of ['dragapult', 'lucario', 'alakazam', 'ragingbolt', 'zoroark', 'garchomp', 'absol']) ART[n] = await cargar(`/carrusel-arte/${n}.webp`)
 const PANTALLA = {}
 for (const n of ['apuntar', 'sueltas', 'stats', 'cruces', 'torneo']) PANTALLA[n] = await cargar(`/carrusel-arte/pantalla-${n}.png`)
 const rival = (clave) => DATOS.rivales.find((r) => r.clave === clave)
@@ -102,8 +103,8 @@ const PIEZAS = [
       const cw = Math.min(330, k.h * 0.52 * 245 / 342)
       const cx = k.x + k.w / 2, y = k.y + 30
       halo(ctx, cx, y + cw * 0.8, k.w * 0.6, VIOLETA, 0.4)
-      carta(ctx, ART.gardevoir, { x: cx - cw / 2 - cw * 0.78, y: y + 40, w: cw, angulo: -12 })
-      carta(ctx, ART.charizard, { x: cx - cw / 2 + cw * 0.78, y: y + 40, w: cw, angulo: 12 })
+      carta(ctx, ART.lucario, { x: cx - cw / 2 - cw * 0.78, y: y + 40, w: cw, angulo: -12 })
+      carta(ctx, ART.alakazam, { x: cx - cw / 2 + cw * 0.78, y: y + 40, w: cw, angulo: 12 })
       const h = carta(ctx, ART.dragapult, { x: cx - cw / 2, y, w: cw })
       // Las tres cifras de la pestaña Estadísticas, debajo del abanico.
       const yl = y + h + 70, gap = 24, lw = (k.w - gap * 2) / 3, lh = Math.min(170, k.y + k.h - yl - 10)
@@ -129,7 +130,7 @@ const PIEZAS = [
       movil(ctx, PANTALLA.stats, { x: k.x, y: k.y + (k.h - h) / 2, w, angulo: -3 })
       // A la derecha, tus mazos con su porcentaje (porGrupo por mazo propio).
       const x = k.x + w + 50, ww = k.x + k.w - x
-      const ART_DE = { 'd:dragapult ex': ART.dragapult, 'd:gardevoir ex': ART.gardevoir, 'd:charizard ex|pidgeot ex': ART.charizard }
+      const ART_DE = { 'd:dragapult ex|dusknoir': ART.dragapult, 'd:mega lucario ex': ART.lucario, 'd:alakazam|dusknoir': ART.alakazam }
       const fh = Math.min(220, (k.h - 40) / 3 - 20)
       DATOS.mios.forEach((m, i) => {
         const y = k.y + 20 + i * (fh + 24)
@@ -146,13 +147,13 @@ const PIEZAS = [
   { nombre: 'partidas-4', chapaPie: `4/${TOTAL}`,
     titulo: 'Contra cada mazo, *en color*', entradilla: 'Verde si le ganas, rojo si te gana. Y te marca tu mejor cruce y el mazo que más te sale.',
     pieza: async (ctx, k) => {
-      const lugia = rival('d:lugia vstar'), bolt = DATOS.rivales[0], pult = rival('d:dragapult ex')
+      const zoro = rival("d:n's zoroark ex"), bolt = DATOS.rivales[0], pult = rival('d:dragapult ex|dusknoir')
       const filas = [
-        [ART.lugia, lugia, 'Tu mejor cruce', VERDE],
+        [ART.zoroark, zoro, 'Tu mejor cruce', VERDE],
         [ART.dragapult, pult, null, VERDE],
         [ART.ragingbolt, bolt, 'El que más sale', VIOLETA],
       ]
-      const gap = 30, cw = Math.min((k.w - gap * 2) / 3, (k.h - 230) * 245 / 342)
+      const gap = 30, cw = Math.min((k.w - gap * 2) / 3, (k.h - 270) * 245 / 342)
       const x0 = k.x + (k.w - (cw * 3 + gap * 2)) / 2, y = k.y + 60
       halo(ctx, k.x + k.w / 2, y + cw * 0.7, k.w * 0.6, VERDE, 0.2)
       filas.forEach(([img, g, chapa, color], i) => {
@@ -161,7 +162,8 @@ const PIEZAS = [
         if (chapa) pildora(ctx, chapa, { x: x + cw / 2, y: y - 44, cuerpo: 24, alinear: 'center', fondo: color })
         const color2 = g.pct >= 0.6 ? VERDE : g.pct <= 0.4 ? ROJO : '#9fb3bd'
         texto(ctx, pct(g.pct), x + cw / 2, y + h + 96, { cuerpo: 80, peso: 800, fuente: TITULAR, alinear: 'center', color: color2 })
-        texto(ctx, `${g.nombre} · ${g.ganadas}-${g.perdidas}${g.empatadas ? `-${g.empatadas}` : ''}`, x + cw / 2, y + h + 144, { cuerpo: 26, peso: 700, alinear: 'center', color: '#cfe3f1' })
+        texto(ctx, g.nombre, x + cw / 2, y + h + 142, { cuerpo: 26, peso: 700, alinear: 'center', color: '#cfe3f1' })
+        texto(ctx, `${g.ganadas}-${g.perdidas}${g.empatadas ? `-${g.empatadas}` : ''}`, x + cw / 2, y + h + 178, { cuerpo: 24, peso: 600, alinear: 'center', color: '#9fb3bd' })
       })
     } },
   { nombre: 'partidas-5', chapaPie: `5/${TOTAL}`,
@@ -172,7 +174,7 @@ const PIEZAS = [
       movil(ctx, PANTALLA.torneo, { x: k.x + k.w - w - 10, y: k.y + (k.h - h) / 2, w, angulo: 3 })
       const lw = k.w - w - 70, gap = 26, lh = Math.min(230, (k.h - 80 - gap * 2) / 3), y0 = k.y + (k.h - lh * 3 - gap * 2) / 2
       losa(ctx, { x: k.x, y: y0, w: lw, h: lh, cifra: `${T.puesto}.º de ${T.jugadores}`, que: 'Copa de la tienda' })
-      losa(ctx, { x: k.x, y: y0 + lh + gap, w: lw, h: lh, cifra: `${T.ganadas}-${T.perdidas}`, que: `${T.total} rondas con Dragapult ex`, color: VERDE })
+      losa(ctx, { x: k.x, y: y0 + lh + gap, w: lw, h: lh, cifra: `${T.ganadas}-${T.perdidas}`, que: `${T.total} rondas con Dragapult Dusknoir`, color: VERDE })
       losa(ctx, { x: k.x, y: y0 + (lh + gap) * 2, w: lw, h: lh, cifra: pct(T.pct), que: 'de victorias en el torneo', color: VERDE })
     } },
   { nombre: 'partidas-6', chapaPie: `6/${TOTAL}`,
@@ -195,7 +197,7 @@ const PIEZAS = [
         texto(ctx, s, k.x + 160, y + alto / 2 + 40, { cuerpo: 28, peso: 500, color: '#cfe3f1' })
       })
       const yA = k.y + 10 + 3 * (alto + 18) + 10, cw = Math.min(170, (k.y + k.h - yA) * 245 / 342 - 10)
-      if (cw > 80) [['gardevoir', -12, -1], ['dragapult', 0, 0], ['charizard', 12, 1]].forEach(([n, ang, i]) => carta(ctx, ART[n], { x: k.x + k.w / 2 - cw / 2 + i * cw * 0.72, y: yA + Math.abs(i) * 14, w: cw, angulo: ang }))
+      if (cw > 80) [['lucario', -12, -1], ['dragapult', 0, 0], ['alakazam', 12, 1]].forEach(([n, ang, i]) => carta(ctx, ART[n], { x: k.x + k.w / 2 - cw / 2 + i * cw * 0.72, y: yA + Math.abs(i) * 14, w: cw, angulo: ang }))
     } },
 ]
 
