@@ -118,7 +118,7 @@ console.log('── 1. La hoja desde un reto (móvil) ──')
   console.log('── 2. El final: tres salidas, sin «Compartir mi día» (988) ──')
   check('ya no hay «Compartir mi día» al acabar', (await page.locator('#mcrFinal .rj-mi-dia, #mcrFinal [data-mi-dia]').count()) === 0)
   const salidas = await page.locator('#mcrFinal .rj-salidas a, #mcrFinal .rj-salidas button').evaluateAll((es) => es.map((e) => e.innerText.trim()))
-  check('  …el siguiente, Compartir y Jugar otra vez', salidas.length === 3 && /^Siguiente: /.test(salidas[0]) && salidas[1] === 'Compartir' && salidas[2] === 'Jugar otra vez', JSON.stringify(salidas))
+  check('  …el siguiente, «Retar a un amigo» (1493), Compartir y Jugar otra vez', salidas.length === 4 && /^Siguiente: /.test(salidas[0]) && salidas[1] === 'Retar a un amigo' && salidas[2] === 'Compartir' && salidas[3] === 'Jugar otra vez', JSON.stringify(salidas))
   await ctx.close()
 }
 
