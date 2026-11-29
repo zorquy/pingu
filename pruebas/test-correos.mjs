@@ -175,6 +175,10 @@ console.log('\n── 11. Las listas de tipos siguen cuadrando ──')
   // abría— pero el tipo SIGUE en la baja, para que el enlace de un
   // correo ya enviado no apague todo lo demás de esa persona.
   const YA_NO_SE_MANDAN = new Set(['torneo_apertura'])
+  // Y los del ciclo sin casilla propia (1491): la bienvenida sale una vez, y
+  // su recordatorio de los tres días se apaga con «vuelve». Su enlace de baja
+  // apaga SOLO ese tipo, así que la baja los conoce.
+  for (const t of ['bienvenida', 'bienvenida_racha']) YA_NO_SE_MANDAN.add(t)
   const faltanEnBaja = [...ui].filter((t) => !baja.has(t))
   const sobranEnBaja = [...baja].filter((t) => !ui.has(t) && !YA_NO_SE_MANDAN.has(t))
   const sinTexto = [...ui].filter((t) => t !== 'weekly_digest' && !conTexto.has(t))
