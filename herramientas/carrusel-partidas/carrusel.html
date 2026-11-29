@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<link rel="stylesheet" href="/css/style.css">
+<title>Carrusel partidas</title></head>
+<body style="background:#0b1219">
+<script type="module">
+// El carrusel de «Mis partidas» (PINGU: «hazme un carrusel sobre el apuntar
+// partidas en pokedoc»). Molde de carrusel-armonia: el marco de las redes en el
+// color de Jugar, ilustraciones de verdad y capturas de la web funcionando
+// (capturas.mjs). Los números salen de js/estadisticas-partidas.js sobre las
+// mismas partidas de las capturas (datos.mjs → datos.json), no están a mano.
+import { pintarMarco, prepararMarco, TITULAR, TEXTO, acentoDe } from '/js/redes-marco.js'
+import { redondeado } from '/js/imagen-compartir.js'
+
+const VIOLETA = acentoDe('jugar')
+const VERDE = '#34d399', ROJO = '#f87171'
+const TOTAL = 6
+const ENLACE = 'pokedoc.es/mis-partidas'
+const alfa = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})` }
+const cargar = async (src) => { const i = new Image(); i.src = src; await i.decode(); return i }
+const pct = (x) => `${Math.round(x * 100)} %`
+
+const DATOS = await (await fetch('/carrusel-arte/datos.json')).json()
+const ART = {}
+for (const n of ['dragapult', 'gardevoir', 'charizard', 'ragingbolt', 'lugia', 'gholdengo', 'terapagos']) ART[n] = await cargar(`/carrusel-arte/${n}.png`)
+const PANTALLA = {}
+for (const n of ['apuntar', 'sueltas', 'stats', 'cruces', 'torneo']) PANTALLA[n] = await cargar(`/carrusel-arte/pantalla-${n}.png`)
+const rival = (clave) => DATOS.rivales.find((r) => r.clave === clave)
+
+function texto(ctx, t, x, y, { cuerpo = 24, peso = 600, color = '#e8f1f7', fuente = TEXTO, alinear = 'left', base = 'alphabetic' } = {}) {
+  ctx.save(); ctx.font = `${peso} ${cuerpo}px ${fuente}`; ctx.fillStyle = color; ctx.textAlign = alinear; ctx.textBaseline = base
+  ctx.fillText(t, x, y); const w = ctx.measureText(t).width; ctx.restore(); return w
+}
+function halo(ctx, cx, cy, r, color = VIOLETA, a = 0.35) {
+  const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r)
+  g.addColorStop(0, alfa(color, a)); g.addColorStop(1, alfa(color, 0))
+  ctx.fillStyle = g; ctx.fillRect(cx - r, cy - r, r * 2, r * 2)
+}
+function pildora(ctx, t, { x, y, cuerpo, fondo = VIOLETA, color = '#0b1219', alinear = 'left', peso = 800 }) {
+  ctx.save(); ctx.font = `${peso} ${cuerpo}px ${TITULAR}`
+  const w = ctx.measureText(t).width + cuerpo * 1.4, h = cuerpo * 1.9
+  const x0 = alinear === 'center' ? x - w / 2 : alinear === 'right' ? x - w : x
+  ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = cuerpo; ctx.shadowOffsetY = cuerpo * 0.3
+  ctx.fillStyle = fondo; redondeado(ctx, x0, y, w, h, h / 2); ctx.fill()
+  ctx.shadowColor = 'transparent'
+  ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, x0 + w / 2, y + h / 2 + 1)
+  ctx.restore(); return { w, h, x0 }
+}
+function carta(ctx, img, { x, y, w, angulo = 0, sombra = true, brillo = true }) {
+  const h = w * img.height / img.width, r = w * 0.045
+  ctx.save()
+  ctx.translate(x + w / 2, y + h / 2); ctx.rotate((angulo * Math.PI) / 180)
+  if (sombra) { ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = w * 0.14; ctx.shadowOffsetY = w * 0.06 }
+  ctx.fillStyle = '#0b1219'; redondeado(ctx, -w / 2, -h / 2, w, h, r); ctx.fill()
+  ctx.shadowColor = 'transparent'
+  ctx.save(); redondeado(ctx, -w / 2, -h / 2, w, h, r); ctx.clip()
+  ctx.drawImage(img, -w / 2, -h / 2, w, h)
+  if (brillo) {
+    const g = ctx.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2)
+    g.addColorStop(0.35, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(255,255,255,0.18)'); g.addColorStop(0.62, 'rgba(255,255,255,0)')
+    ctx.fillStyle = g; ctx.fillRect(-w / 2, -h / 2, w, h)
+  }
+  ctx.restore(); ctx.restore()
+  return h
+}
+// Un móvil con una captura dentro (390 de ancho, bajo una barra con la hora).
+function movil(ctx, img, { x, y, w, angulo = 0 }) {
+  const esc = w / 430, sw = 390, sh = 844, h = 930 * esc
+  ctx.save()
+  ctx.translate(x + w / 2, y + h / 2); ctx.rotate((angulo * Math.PI) / 180)
+  ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 70 * esc; ctx.shadowOffsetY = 34 * esc
+  ctx.fillStyle = '#05090d'; redondeado(ctx, -w / 2, -h / 2, w, h, 64 * esc); ctx.fill()
+  ctx.shadowColor = 'transparent'
+  ctx.strokeStyle = '#3a4c5c'; ctx.lineWidth = 3 * esc; ctx.stroke()
+  const bx = -w / 2 + 20 * esc, by = -h / 2 + 43 * esc
+  ctx.save(); redondeado(ctx, bx, by, sw * esc, sh * esc, 46 * esc); ctx.clip()
+  ctx.fillStyle = '#0f1a24'; ctx.fillRect(bx, by, sw * esc, sh * esc)
+  const est = 47 * esc
+  ctx.drawImage(img, bx, by + est, sw * esc, (sw * img.height / img.width) * esc)
+  ctx.fillStyle = '#0f1a24'; ctx.fillRect(bx, by, sw * esc, est)
+  texto(ctx, '9:41', bx + 34 * esc, by + 32 * esc, { cuerpo: 16 * esc, peso: 700, color: '#ffffff' })
+  ctx.restore()
+  ctx.fillStyle = '#05090d'; redondeado(ctx, -55 * esc, -h / 2 + 52 * esc, 110 * esc, 30 * esc, 15 * esc); ctx.fill()
+  ctx.restore()
+  return h
+}
+// Una losa de cifra: el número grande y lo que es debajo.
+function losa(ctx, { x, y, w, h, cifra, que, color = '#ffffff' }) {
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 12
+  ctx.fillStyle = '#16212c'; redondeado(ctx, x, y, w, h, 28); ctx.fill(); ctx.restore()
+  ctx.save(); ctx.strokeStyle = alfa(color === '#ffffff' ? VIOLETA : color, 0.55); ctx.lineWidth = 3; redondeado(ctx, x, y, w, h, 28); ctx.stroke(); ctx.restore()
+  texto(ctx, cifra, x + 30, y + h * 0.56, { cuerpo: Math.min(84, h * 0.5), peso: 800, fuente: TITULAR, color })
+  texto(ctx, que, x + 30, y + h - 26, { cuerpo: 26, peso: 600, color: '#cfe3f1' })
+}
+
+const BASE = { seccion: 'jugar', chapa: 'Jugar · Mis partidas', enlace: ENLACE }
+const C = DATOS.cuenta, R = DATOS.rachas, T = DATOS.torneo
+const PIEZAS = [
+  { nombre: 'partidas-1', chapaPie: `1/${TOTAL}`,
+    titulo: 'Apunta tus partidas y *mira contra qué ganas*', entradilla: 'Tu mazo, el del rival y el resultado. PokeDoc hace las cuentas por ti.',
+    pieza: async (ctx, k) => {
+      const cw = Math.min(330, k.h * 0.52 * 245 / 342)
+      const cx = k.x + k.w / 2, y = k.y + 30
+      halo(ctx, cx, y + cw * 0.8, k.w * 0.6, VIOLETA, 0.4)
+      carta(ctx, ART.gardevoir, { x: cx - cw / 2 - cw * 0.78, y: y + 40, w: cw, angulo: -12 })
+      carta(ctx, ART.charizard, { x: cx - cw / 2 + cw * 0.78, y: y + 40, w: cw, angulo: 12 })
+      const h = carta(ctx, ART.dragapult, { x: cx - cw / 2, y, w: cw })
+      // Las tres cifras de la pestaña Estadísticas, debajo del abanico.
+      const yl = y + h + 70, gap = 24, lw = (k.w - gap * 2) / 3, lh = Math.min(170, k.y + k.h - yl - 10)
+      losa(ctx, { x: k.x, y: yl, w: lw, h: lh, cifra: pct(C.pct), que: 'de victorias', color: VERDE })
+      losa(ctx, { x: k.x + lw + gap, y: yl, w: lw, h: lh, cifra: String(C.total), que: 'partidas' })
+      losa(ctx, { x: k.x + (lw + gap) * 2, y: yl, w: lw, h: lh, cifra: String(R.actual.n), que: R.actual.resultado === 'win' ? 'ganadas seguidas' : 'de racha' })
+    } },
+  { nombre: 'partidas-2', chapaPie: `2/${TOTAL}`,
+    titulo: 'Apuntarla, *en un momento*', entradilla: 'Toca «+», escribe tu mazo y el del rival y marca Ganada, Perdida o Empate. Al Bo1 o al Bo3.',
+    pieza: async (ctx, k) => {
+      const w = Math.min(400, Math.floor(k.h * 430 / 930))
+      const h = 930 * w / 430
+      halo(ctx, k.x + k.w * 0.3, k.y + k.h * 0.5, 420, VIOLETA, 0.32)
+      halo(ctx, k.x + k.w * 0.75, k.y + k.h * 0.45, 400, VERDE, 0.18)
+      movil(ctx, PANTALLA.apuntar, { x: k.x + 10, y: k.y + (k.h - h) / 2 + 20, w, angulo: -5 })
+      movil(ctx, PANTALLA.sueltas, { x: k.x + k.w - w - 10, y: k.y + (k.h - h) / 2 - 10, w, angulo: 4 })
+    } },
+  { nombre: 'partidas-3', chapaPie: `3/${TOTAL}`,
+    titulo: 'Tus *estadísticas*, solas', entradilla: 'Porcentaje, racha y cómo va cada uno de tus mazos. Un empate cuenta medio, como en el juego.',
+    pieza: async (ctx, k) => {
+      const w = Math.min(400, Math.floor(k.h * 430 / 930)), h = 930 * w / 430
+      halo(ctx, k.x + w / 2, k.y + k.h / 2, 420, VIOLETA, 0.32)
+      movil(ctx, PANTALLA.stats, { x: k.x, y: k.y + (k.h - h) / 2, w, angulo: -3 })
+      // A la derecha, tus mazos con su porcentaje (porGrupo por mazo propio).
+      const x = k.x + w + 50, ww = k.x + k.w - x
+      const ART_DE = { 'd:dragapult ex': ART.dragapult, 'd:gardevoir ex': ART.gardevoir, 'd:charizard ex|pidgeot ex': ART.charizard }
+      const fh = Math.min(220, (k.h - 40) / 3 - 20)
+      DATOS.mios.forEach((m, i) => {
+        const y = k.y + 20 + i * (fh + 24)
+        ctx.save(); ctx.fillStyle = '#16212c'; redondeado(ctx, x, y, ww, fh, 26); ctx.fill()
+        ctx.strokeStyle = 'rgba(255,255,255,0.1)'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore()
+        const cw = (fh - 36) * 245 / 342
+        carta(ctx, ART_DE[m.clave], { x: x + 18, y: y + 18, w: cw, sombra: false })
+        const tx = x + cw + 40
+        texto(ctx, pct(m.pct), tx, y + fh * 0.42, { cuerpo: 60, peso: 800, fuente: TITULAR, color: m.pct >= 0.6 ? VERDE : '#ffffff' })
+        texto(ctx, m.nombre, tx, y + fh * 0.64, { cuerpo: 27, peso: 700, color: '#ffffff' })
+        texto(ctx, `${m.total} partidas`, tx, y + fh * 0.84, { cuerpo: 24, peso: 500, color: '#9fb3bd' })
+      })
+    } },
+  { nombre: 'partidas-4', chapaPie: `4/${TOTAL}`,
+    titulo: 'Contra cada mazo, *en color*', entradilla: 'Verde si le ganas, rojo si te gana. Y te marca tu mejor cruce y el mazo que más te sale.',
+    pieza: async (ctx, k) => {
+      const lugia = rival('d:lugia vstar'), bolt = DATOS.rivales[0], pult = rival('d:dragapult ex')
+      const filas = [
+        [ART.lugia, lugia, 'Tu mejor cruce', VERDE],
+        [ART.dragapult, pult, null, VERDE],
+        [ART.ragingbolt, bolt, 'El que más sale', VIOLETA],
+      ]
+      const gap = 30, cw = Math.min((k.w - gap * 2) / 3, (k.h - 230) * 245 / 342)
+      const x0 = k.x + (k.w - (cw * 3 + gap * 2)) / 2, y = k.y + 60
+      halo(ctx, k.x + k.w / 2, y + cw * 0.7, k.w * 0.6, VERDE, 0.2)
+      filas.forEach(([img, g, chapa, color], i) => {
+        const x = x0 + i * (cw + gap)
+        const h = carta(ctx, img, { x, y, w: cw, angulo: (i - 1) * 3 })
+        if (chapa) pildora(ctx, chapa, { x: x + cw / 2, y: y - 44, cuerpo: 24, alinear: 'center', fondo: color })
+        const color2 = g.pct >= 0.6 ? VERDE : g.pct <= 0.4 ? ROJO : '#9fb3bd'
+        texto(ctx, pct(g.pct), x + cw / 2, y + h + 96, { cuerpo: 80, peso: 800, fuente: TITULAR, alinear: 'center', color: color2 })
+        texto(ctx, `${g.nombre} · ${g.ganadas}-${g.perdidas}${g.empatadas ? `-${g.empatadas}` : ''}`, x + cw / 2, y + h + 144, { cuerpo: 26, peso: 700, alinear: 'center', color: '#cfe3f1' })
+      })
+    } },
+  { nombre: 'partidas-5', chapaPie: `5/${TOTAL}`,
+    titulo: 'Tus *torneos*, ronda a ronda', entradilla: 'Apunta cada ronda del torneo de tu tienda y guárdalo con tu puesto. Y compártelo en una imagen.',
+    pieza: async (ctx, k) => {
+      const w = Math.min(400, Math.floor(k.h * 430 / 930)), h = 930 * w / 430
+      halo(ctx, k.x + k.w * 0.68, k.y + k.h / 2, 440, VIOLETA, 0.34)
+      movil(ctx, PANTALLA.torneo, { x: k.x + k.w - w - 10, y: k.y + (k.h - h) / 2, w, angulo: 3 })
+      const lw = k.w - w - 70, gap = 26, lh = Math.min(230, (k.h - 80 - gap * 2) / 3), y0 = k.y + (k.h - lh * 3 - gap * 2) / 2
+      losa(ctx, { x: k.x, y: y0, w: lw, h: lh, cifra: `${T.puesto}.º de ${T.jugadores}`, que: 'Copa de la tienda' })
+      losa(ctx, { x: k.x, y: y0 + lh + gap, w: lw, h: lh, cifra: `${T.ganadas}-${T.perdidas}`, que: `${T.total} rondas con Dragapult ex`, color: VERDE })
+      losa(ctx, { x: k.x, y: y0 + (lh + gap) * 2, w: lw, h: lh, cifra: pct(T.pct), que: 'de victorias en el torneo', color: VERDE })
+    } },
+  { nombre: 'partidas-6', chapaPie: `6/${TOTAL}`,
+    titulo: 'Pruébalo con *tu próxima partida*', entradilla: 'Gratis, desde el móvil y sin hojas de cálculo.',
+    pieza: async (ctx, k) => {
+      halo(ctx, k.x + k.w / 2, k.y + k.h / 2, k.w * 0.6, VIOLETA, 0.3)
+      const pasos = [
+        ['1', 'Entra en Partidas', 'Jugar › Partidas'],
+        ['2', 'Toca «+»', 'tu mazo, el del rival y el resultado'],
+        ['3', 'Mira tus números', 'en la pestaña Estadísticas'],
+      ]
+      const alto = Math.min(140, (k.h - 300) / 3)
+      pasos.forEach(([n, t, s], i) => {
+        const y = k.y + 10 + i * (alto + 18)
+        ctx.save(); ctx.fillStyle = 'rgba(255,255,255,0.07)'; redondeado(ctx, k.x, y, k.w, alto, 30); ctx.fill()
+        ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore()
+        ctx.save(); ctx.fillStyle = VIOLETA; ctx.beginPath(); ctx.arc(k.x + 80, y + alto / 2, 46, 0, Math.PI * 2); ctx.fill(); ctx.restore()
+        texto(ctx, n, k.x + 80, y + alto / 2 + 2, { cuerpo: 54, peso: 800, fuente: TITULAR, alinear: 'center', base: 'middle', color: '#0b1219' })
+        texto(ctx, t, k.x + 160, y + alto / 2 - 8, { cuerpo: 46, peso: 800, fuente: TITULAR, color: '#ffffff' })
+        texto(ctx, s, k.x + 160, y + alto / 2 + 40, { cuerpo: 28, peso: 500, color: '#cfe3f1' })
+      })
+      const yA = k.y + 10 + 3 * (alto + 18) + 10, cw = Math.min(170, (k.y + k.h - yA) * 245 / 342 - 10)
+      if (cw > 80) [['gardevoir', -12, -1], ['dragapult', 0, 0], ['charizard', 12, 1]].forEach(([n, ang, i]) => carta(ctx, ART[n], { x: k.x + k.w / 2 - cw / 2 + i * cw * 0.72, y: yA + Math.abs(i) * 14, w: cw, angulo: ang }))
+    } },
+]
+
+await prepararMarco()
+const salida = {}
+for (const p of PIEZAS) {
+  const lienzo = document.createElement('canvas')
+  const { ctx, caja } = pintarMarco(lienzo, { ...BASE, formato: 'historia', titulo: p.titulo, entradilla: p.entradilla, chapaPie: p.chapaPie || '' })
+  await p.pieza(ctx, caja)
+  salida[p.nombre] = lienzo.toDataURL('image/png')
+}
+window.__carrusel = salida
+</script>
+</body></html>
