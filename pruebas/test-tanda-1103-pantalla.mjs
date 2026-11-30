@@ -202,7 +202,7 @@ check('aceptado por certificado, con las dos direcciones', tablas.trade_offers[0
   await page.route(/\/mensajes\.html/, (r) => r.continue())
   await ir(page, `/mensajes.html?c=${o.conversacion}`)
   const ultima = page.locator('#threadMessages .msg-propuesta').last()
-  check('en Mensajes, la tarjeta «Enviado»', (await ultima.locator('b').innerText()) === 'Enviado' && /por certificado/.test(await texto(ultima)))
+  check('en Mensajes, la línea «Admin te lo ha enviado por certificado» (1497)', (await ultima.locator('b').innerText()) === 'Admin te lo ha enviado por certificado', await texto(ultima))
   if (OUT) await page.screenshot({ path: `${OUT}/env-mensaje.jpg`, type: 'jpeg', quality: 72 })
   await ctx.close()
 }

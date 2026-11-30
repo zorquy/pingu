@@ -233,7 +233,7 @@ console.log('── 4. Sin guardada: Admin la pone después ──')
     await page.route(/\/mensajes\.html/, (r) => r.continue())
     await ir(page, `/mensajes.html?c=${o.conversacion}`)
     const titulos = await page.locator('#threadMessages .msg-propuesta b').allInnerTexts()
-    check('en Mensajes, la tarjeta «Dirección lista»', titulos.at(-1) === 'Dirección lista', titulos.join('|'))
+    check('en Mensajes, la línea «Admin ha puesto su dirección» (1497)', titulos.at(-1) === 'Admin ha puesto su dirección', titulos.join('|'))
     await ctx.close()
   }
 }

@@ -134,7 +134,10 @@ for (const sin of [false, true]) {
   const tarjeta = page.locator('#threadMessages .msg-propuesta').first()
   const t = (await tarjeta.innerText().catch(() => '')).replace(/\s+/g, ' ')
   // Desde la 1269 es UNA LÍNEA (el trato vivo está entero arriba): título, lo que lleva y «Ver».
-  check('el mensaje es una línea: «Propuesta de cambio», lo que lleva y «Ver»', /Propuesta de cambio/.test(t) && /doy 1 carta y recibo 1 carta/.test(t) && /Ver/.test(t), t)
+  // Desde la 1497, una línea contada como una persona («Admin te ha mandado una
+  // propuesta», con su hora); lo que lleva sigue en su `title` y la línea entera
+  // es el enlace.
+  check('el mensaje es una línea: «Admin te ha mandado una propuesta», con su hora y lo que lleva en el title', /Admin te ha mandado una propuesta/.test(t) && /\d\d:\d\d/.test(t) && /doy 1 carta y recibo 1 carta/.test(await tarjeta.getAttribute('title')), t)
   check('  …sin el texto plano debajo', (await page.locator('#threadMessages .msg-burbuja.con-propuesta p').count()) === 0)
   check(`  …y el botón lleva ${sin ? 'a «En curso»' : 'a ese trato en «En curso»'}`, (await tarjeta.locator('.msg-propuesta-ver').getAttribute('href')) === (sin ? '/mi-coleccion?ver=cambios' : `/mi-coleccion?ver=cambios#oferta-${o.id}`))
   if (!sin && OUT) await page.screenshot({ path: `${OUT}/msg-propuesta.jpg`, type: 'jpeg', quality: 72 })
@@ -153,7 +156,7 @@ for (const sin of [false, true]) {
     await y.page.route(/\/mensajes\.html/, (q) => q.continue())
     await ir(y.page, `/mensajes.html?c=${o.conversacion}`)
     const titulos = await y.page.locator('#threadMessages .msg-propuesta b').allInnerTexts()
-    check('al aceptarla, la siguiente dice «Propuesta aceptada»', titulos.join('|') === 'Propuesta de cambio|Propuesta aceptada', titulos.join('|'))
+    check('al aceptarla, la siguiente dice «Lucía ha aceptado la propuesta»', titulos.join('|') === 'Has mandado una propuesta|Lucía ha aceptado la propuesta', titulos.join('|'))
     if (OUT) await y.page.screenshot({ path: `${OUT}/msg-aceptada.jpg`, type: 'jpeg', quality: 72 })
     await y.ctx.close()
   }
