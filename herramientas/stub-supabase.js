@@ -2569,6 +2569,18 @@ export const supabase = {
         if (o.estado === 'aceptada') avisar(o, yo, otro, 'cambio_direccion', 'Ya tienes su dirección', 'Ya tienes mi dirección para el envío.')
         return { data: null, error: null }
       }
+      // 1500: «Algo va mal»: a moderación y, aceptado, en revisión.
+      if (nombre === 'cambio_problema') {
+        const que = { no_llega: 'no me ha llegado', no_es: 'no es la carta que era', estado: 'está peor de lo que se dijo', no_paga: 'no me ha pagado', otro: 'otra cosa' }[args.p_motivo]
+        if (!(o.estado === 'aceptada' || o.estado === 'hecha')) return mal('Solo se puede avisar de un trato en marcha o hecho hace menos de dos semanas.')
+        if (!que) return mal('Elige qué pasa.')
+        if (o.estado === 'aceptada' && o.problema_at) return mal('Ya está avisado: lo estamos mirando.')
+        T.content_reports ||= []
+        T.content_reports.push({ id: nuevoId(), reporter_id: yo, content_type: 'trade_offer', content_id: o.id, reason: que[0].toUpperCase() + que.slice(1) + (args.p_texto ? `: ${args.p_texto}` : ''), status: 'pending', created_at: ahora() })
+        if (o.estado === 'aceptada') Object.assign(o, { problema_at: ahora(), problema_de: yo })
+        avisar(o, yo, otro, 'cambio_problema', 'Hay un problema con el trato', `He avisado a PokeDoc de un problema con el trato: ${que}.${o.estado === 'aceptada' ? ' Mientras lo miran, no se puede cerrar.' : ''}`)
+        return { data: { ...o }, error: null }
+      }
       // 1498: «Recuérdaselo», tras dos días quieto y una vez al día.
       if (nombre === 'cambio_toque') {
         if (typeof window !== 'undefined' && window.__SIN_1498__) return { data: null, error: { code: 'PGRST202', message: 'Could not find the function public.cambio_toque' } }
