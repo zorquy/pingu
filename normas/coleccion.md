@@ -144,6 +144,10 @@
   PayPal no deja al comprador a ciegas: quien cobra lo elige después
   (`cambio_cobro_poner` con `p_como`). Y la ayuda nunca promete un botón que la
   tarjeta no tiene: un paso nuevo cambia los dos.
+- **Recordar un trato no lo mueve** (tanda 1498, «Dale un toque»):
+  `cambio_toque` y `cambios_recordar` no tocan `updated_at`, porque es lo que
+  mide cuánto lleva parado. Una columna nueva del trato que solo apunte un
+  aviso, igual. El aviso automático es una vez por parada (`recordado_at`).
 - **«Ya te he pagado» avisa; no da el pago por hecho** (tanda 1496, PINGU:
   «si le doy ya he pagado y pasa al siguiente paso sin confirmar que el pago
   está hecho, ¿qué?»). En una venta por correo, quien vende COMPRUEBA el pago

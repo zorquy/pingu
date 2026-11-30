@@ -292,7 +292,7 @@ function fotosHtml(adjuntos, urls) {
 
 // El icono de la tarjeta de un cambio: la dirección lleva su paquete (1102)
 // y lo enviado, el avión de papel (1103); los datos de pago, las monedas (1107).
-const ICONO_DE_EVENTO = { cambio_direccion: icons.package, cambio_enviado: icons.send, cambio_cobro: icons.coins, cambio_pagado: icons.coins }
+const ICONO_DE_EVENTO = { cambio_direccion: icons.package, cambio_enviado: icons.send, cambio_cobro: icons.coins, cambio_pagado: icons.coins, cambio_toque: icons.bell }
 
 // La cita de una respuesta (1141): tocarla lleva al mensaje original.
 const citaHtml = (cita) =>

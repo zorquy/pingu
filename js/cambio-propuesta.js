@@ -28,7 +28,7 @@ import {
   estadoDe, estaViva, loQueSeMueve, itemsParaRpc, queRecibe, textoDeRecibido, loQueEs,
   ENVIOS, envioDe, tipoDe, tituloDe, pagaElEnvio, repartirTotal, totalRedondo, enviosDe, ORDINARIO_HASTA, necesitaDireccion, faltaDireccion, vaPorCorreo, direccionCorta, lineasDeDireccion,
   sabeEnvios, enviadoDe, seguimientoDe, COMOS_CON_DATO, quienCobra, datoBonito,
-  loQuePaga, sabePagos, pagadoDe, faltaComoCobrar, pasosDelTrato, cuandoCorto, faltaPagar, faltaMandar, faltaCobro, esperaPago,
+  loQuePaga, sabePagos, pagadoDe, faltaComoCobrar, pasosDelTrato, cuandoCorto, faltaPagar, faltaMandar, faltaCobro, esperaPago, sabeToques, puedeRecordar, diasQuieto, miToque, DIA_MS,
 } from './cambio-propuesta-puro.js'
 import { confirmacionesPorId, miValoracion, valorarHtml, engancharValorar } from './cambios-hechos.js'
 import { haceCuanto } from './foro-comun.js'
@@ -919,6 +919,15 @@ function reciboHtml({ das, recibes, dasDinero, recibesDinero, cartaDe }) {
       <div class="cp-t-cambia cp-t-otro"><small>${otro.titulo}</small>${abanicoHtml(otro.items, cartaDe, 4)}${ficha(otro.dinero)}${otro.items.length ? `<span class="cp-t-cambia-tot">${escapeHtml(otro.tot)}</span>` : ''}${!otro.items.length && !(otro.dinero > 0) ? '<span class="cp-t-cambia-tot">Nada</span>' : ''}</div>
     </div>`
 }
+// «Recuérdaselo» (1498): solo cuando esperas y lleva dos días quieto; hecho,
+// «Se lo has recordado». Va en pequeño: no es lo que te toca, es esperar.
+function toqueHtml(o, yo, nombre) {
+  if (!sabeToques(o)) return ''
+  if (puedeRecordar(o, yo)) return `<div class="cp-t-toque"><span>Lleva ${diasQuieto(o)} días sin moverse.</span><button type="button" class="btn-secondary" data-cp-accion="toque" data-oferta="${escapeHtml(o.id)}">${icons.bell(14)} Recuérdaselo</button></div>`
+  const t = miToque(o, yo)
+  return t && Date.now() - new Date(t).getTime() < DIA_MS ? `<p class="cp-t-envio-info cp-t-toque-hecho">${icons.bell(13)} Se lo has recordado a ${escapeHtml(nombre)}. Mañana se lo puedes volver a recordar.</p>` : ''
+}
+
 // Los pasos, en una barra con el de ahora («Pagar · paso 3 de 6»); al
 // tocarla se abren en vertical, con quién y cuándo (1495).
 function pasosHtml(o, yo, nombre) {
@@ -988,6 +997,7 @@ export function tarjetaHtml(o, { yo, otro, cartaDe, miDir = null, misCobros = nu
   let ahoraHtml = `${rotulo ? `<p class="cp-t-ahora-rot">${escapeHtml(rotulo)}</p>` : ''}
     <h3 class="cp-t-ahora-tit">${escapeHtml(titulo)}</h3>
     ${frase && frase !== titulo ? `<p class="cp-t-ayuda">${escapeHtml(frase)}</p>` : ''}
+    ${est.tono === 'espera' ? toqueHtml(o, yo, nombre) : ''}
     ${envioHtml}
     ${direccionEnTarjetaHtml(o, { yo, nombre, miDir })}
     ${cobroEnTarjetaHtml(o, { yo, nombre, misCobros })}
@@ -1202,6 +1212,7 @@ function engancharAcciones(caja, contexto, recargar) {
       const envioElegido = b.closest('.cp-tarjeta')?.querySelector('[data-cp-envio-elegir][aria-checked="true"]')?.dataset.cpEnvioElegir || null
       const rpc = accion === 'lo-tengo' ? ['cambio_lo_tengo', { p_oferta: o.id }]
         : accion === 'pagado' ? ['cambio_pagado', { p_oferta: o.id }]
+        : accion === 'toque' ? ['cambio_toque', { p_oferta: o.id }]
         : accion === 'enviado' ? ['cambio_enviado', { p_oferta: o.id, p_seguimiento: b.closest('.cp-tarjeta')?.querySelector('[data-cp-seguimiento]')?.value.trim() || null }]
         : accion === 'deshacer' ? ['cambio_deshacer', { p_oferta: o.id }]
           : accion === 'aceptar' && o.envio ? ['cambio_aceptar', { p_oferta: o.id, p_envio: envioElegido }]
@@ -1224,7 +1235,7 @@ function engancharAcciones(caja, contexto, recargar) {
           } },
         })
       } else {
-        showToast({ aceptar: 'Aceptada. Ahora os mandáis las cartas.', rechazar: 'Rechazada.', anular: 'Anulada.', 'lo-tengo': 'Apuntado. Cuando lo confirme la otra persona, se mueven las cartas.', enviado: `Apuntado: a ${nombreDePersona(otro)} le llega el aviso de que va en camino.`, pagado: `Apuntado: a ${nombreDePersona(otro)} le llega el aviso de que ya le has pagado.`, deshacer: 'Deshecho: las cartas vuelven a donde estaban.' }[accion] || 'Hecho.', 'success')
+        showToast({ aceptar: 'Aceptada. Ahora os mandáis las cartas.', rechazar: 'Rechazada.', anular: 'Anulada.', 'lo-tengo': 'Apuntado. Cuando lo confirme la otra persona, se mueven las cartas.', enviado: `Apuntado: a ${nombreDePersona(otro)} le llega el aviso de que va en camino.`, pagado: `Apuntado: a ${nombreDePersona(otro)} le llega el aviso de que ya le has pagado.`, toque: `Hecho: a ${nombreDePersona(otro)} le llega que se lo recuerdas.`, deshacer: 'Deshecho: las cartas vuelven a donde estaban.' }[accion] || 'Hecho.', 'success')
       }
       recargar()
     }

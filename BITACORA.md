@@ -4,6 +4,32 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-11-30 (734) — PINGU-Claude (1498 — «Dale un toque»)
+
+**Hecho** (la mejora 1 de «Los tratos en Mensajes», recomendada):
+- Si llevas dos días esperando a la otra persona, en el trato sale «Lleva N
+  días sin moverse» con «Recuérdaselo»: le llega un aviso y una línea en la
+  conversación («Pingu te recuerda el trato»). Una vez al día; una propuesta
+  sin contestar solo la recuerda quien la mandó. El toque no cuenta como
+  movimiento (no toca `updated_at`).
+- A los cinco días parado, PokeDoc avisa solo: a quien no ha contestado una
+  propuesta, o a quien todavía no ha cerrado un trato aceptado. Una vez por
+  parada, de 10 a 21 de Madrid (`cambios_recordar`, que llama cada hora
+  `avisos-recordatorio`).
+- Sin la migración no sale nada (ni el botón ni el aviso, y la función lo
+  apunta como «falta ejecutar»): se puede subir antes de ejecutarla.
+
+**Ficheros**: `supabase-migration-1498-cambio-toque.sql`,
+`js/cambio-propuesta-puro.js`, `js/cambio-propuesta.js`, `js/mensajes-puro.js`,
+`js/mensajes.js`, `css/cambio-propuesta.css`,
+`netlify/functions/avisos-recordatorio.mjs`, `normas/coleccion.md`.
+
+**Pruebas** (rama `pruebas`): nueva `test-tanda-1498.mjs` (la regla, la
+función de cada hora, el botón y la migración contra PostgreSQL, dos veces);
+la 1415 al día con las llamadas de cada hora; el doble aprende `cambio_toque`.
+
+**Pendiente**: que PINGU ejecute `supabase-migration-1498-cambio-toque.sql`.
+
 ## 2026-11-30 (733) — PINGU-Claude (1497 — Los tratos en Mensajes, como líneas)
 
 **Hecho** (PINGU, con una captura de su conversación con Lauyks: «buah, esto

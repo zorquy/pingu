@@ -528,6 +528,22 @@ export function cuandoCorto(iso, ahora = new Date()) {
   return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', ...(d.getFullYear() !== ahora.getFullYear() ? { year: 'numeric' } : {}) })
 }
 
+// DALE UN TOQUE (1498, PINGU eligió lo recomendado): si la otra persona lleva
+// dos días sin mover el trato, quien espera se lo puede recordar, una vez al
+// día (`cambio_toque`; el toque no cuenta como movimiento). Una propuesta sin
+// contestar solo la recuerda quien la mandó.
+export const DIA_MS = 86400000
+export const sabeToques = (o) => Boolean(o) && 'toque_de_at' in o
+export const diasQuieto = (o, ahora = Date.now()) => Math.max(0, Math.floor((ahora - new Date(o?.updated_at || o?.created_at).getTime()) / DIA_MS))
+export const miToque = (o, yo) => (yo === o?.de ? o?.toque_de_at : o?.toque_para_at) || null
+export function puedeRecordar(o, yo, ahora = Date.now()) {
+  if (!sabeToques(o) || !(o.estado === 'enviada' || o.estado === 'aceptada')) return false
+  if (o.estado === 'enviada' && o.de !== yo) return false
+  if (diasQuieto(o, ahora) < 2) return false
+  const t = miToque(o, yo)
+  return !(t && ahora - new Date(t).getTime() < DIA_MS)
+}
+
 // Viva = lo que todavía pide algo a alguien (o se puede deshacer).
 // Un trato HECHO ya no está en curso aunque aún se pueda deshacer (1225,
 // PINGU: «ya lo he recibido… debería ponerse en acabados»): pasa al Historial

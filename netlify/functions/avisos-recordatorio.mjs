@@ -1,4 +1,5 @@
 // La campanita de los avisos del equipo que no sale al pulsar «Publicar»
+// (y, desde la 1498, los tratos parados cinco días: `cambios_recordar()`)
 // (tanda 1260): los PROGRAMADOS cuando les llega la hora, y el «se acaba
 // pronto» cuando a uno con «Recordar» le faltan menos de 30 horas. Desde la
 // 1415, también la víspera de un evento (`eventos_vispera`). Lo hace
@@ -53,6 +54,19 @@ export async function procesar({ env = process.env, fetchImpl = fetch, ahora = n
       return String(e?.message || e).slice(0, 160)
     }
   }
+  // Los tratos parados (1498): a los cinco días sin moverse, un aviso a quien
+  // todavía no lo ha cerrado. Igual: la base decide y avisa una vez por parada.
+  const losParados = async () => {
+    try {
+      const r = await fetchImpl(`${SUPABASE_URL}/rest/v1/rpc/cambios_recordar`, { method: 'POST', headers: cabeceras, body: '{}' })
+      const t = await r.text()
+      if (!r.ok) return /PGRST202|Could not find/.test(t) ? 'falta ejecutar supabase-migration-1498-cambio-toque.sql' : `Supabase ${r.status}: ${t.slice(0, 160)}`
+      const v = Number(JSON.parse(t))
+      return Number.isFinite(v) ? v : 0
+    } catch (e) {
+      return String(e?.message || e).slice(0, 160)
+    }
+  }
   try {
     const res = await fetchImpl(`${SUPABASE_URL}/rest/v1/rpc/avisos_al_dia`, { method: 'POST', headers: cabeceras, body: '{}' })
     const texto = await res.text()
@@ -70,8 +84,9 @@ export async function procesar({ env = process.env, fetchImpl = fetch, ahora = n
     const avisadas = Number.isFinite(n) ? n : 0
     const vispera = await laVispera()
     const planes = await losPlanes()
-    await apuntar({ hecho: true, avisadas, vispera, planes })
-    return { ok: true, avisadas, vispera, planes }
+    const parados = await losParados()
+    await apuntar({ hecho: true, avisadas, vispera, planes, parados })
+    return { ok: true, avisadas, vispera, planes, parados }
   } catch (e) {
     const error = String(e?.message || e)
     await apuntar({ ultimoError: { error, fecha: ahora.toISOString() } })

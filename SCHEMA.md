@@ -55231,6 +55231,22 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1498 — «Dale un toque»
+
+Migración `supabase-migration-1498-cambio-toque.sql`: `trade_offers.toque_de_at`,
+`toque_para_at` y `recordado_at` (timestamptz). `cambio_toque(p_oferta)` (vivo,
+dos días sin `updated_at`, el tuyo de hace más de un día; una propuesta enviada
+solo la recuerda `de`): pone su columna sin tocar `updated_at` y `cambio_avisar`
+con `cambio_toque`, «Te recuerdo nuestro trato: falta lo tuyo para seguir.».
+`cambios_recordar()` (solo el servicio; de 10 a 21 de Madrid): los vivos con
+`updated_at` de hace más de cinco días y sin `recordado_at` posterior, hasta 200;
+pone `recordado_at` y avisa (`cambio_parado`) a `para` si es una propuesta, o a
+quien tenga `recibido_*_at` vacío si está aceptado. La llama
+`avisos-recordatorio` cada hora (`parados` en su estado). En la web,
+`puedeRecordar`, `diasQuieto`, `miToque` y `sabeToques` (cambio-propuesta-puro.js)
+y `toqueHtml` («Recuérdaselo», `data-cp-accion="toque"`); en Mensajes,
+`cambio_toque` con su frase y la campana.
+
 ## Tanda 1497 — Los tratos en Mensajes, como líneas
 
 Sin migración. `fraseDeEvento(evento, { mia, nombre, texto })` (mensajes-puro.js)
