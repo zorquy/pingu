@@ -135,7 +135,8 @@ for (const movil of [true, false]) {
   await page.waitForTimeout(800)
   const tarjeta = page.locator('#msgPropuestas details.cp-trato')
   const t = (await tarjeta.innerText().catch(() => '')).replace(/\s+/g, ' ')
-  check('arriba, la tarjeta del trato con «Te toca» y lo de cada lado', (await tarjeta.count()) === 1 && /Te toca/i.test(t) && /das/i.test(t) && /recibes/i.test(t), t)
+  // Desde la 1496 es una fila: «Te toca» y, a la derecha, lo que recibes (aquí, los 38 €).
+  check('arriba, la fila del trato con «Te toca» y lo que recibes', (await tarjeta.count()) === 1 && /Te toca/i.test(t) && /38,00 €/.test(t) && (await tarjeta.locator('.cp-trato-lados .cp-trato-lado').count()) === 1, t)
   check('  …sin su cara ni su nombre (ya se sabe con quién)', !(await tarjeta.locator('.cp-trato-cab .mini-avatar').isVisible()))
   check('sin «Ya nos cambiamos» en ningún sitio', !(await page.locator('body').innerText()).includes('Ya nos cambiamos') && (await page.locator('[data-cambio]').count()) === 0)
   check('sin «Proponer cambio» ni la caja del cruce con un trato vivo', !(await page.locator('#msgProponer').isVisible()) && !(await page.locator('#msgCruce').isVisible()))

@@ -202,7 +202,8 @@ console.log('\n── 3. Lucía, en Mensajes ──')
   // su total: 38 € del Mew y 600 € por Bizum.
   check('  …desde su lado: da 696,90 € (Umbreon y Pikachu) y recibe 638,00 € (el Mew y 600 € por Bizum)', /Das · 696,90 €/.test(t3) && /Recibes · 638,00 €/.test(t3) && /600,00 € · Bizum/.test(t3) && /«Te la mando certificada»/.test(t3), t3)
   // «Cambiar algo» es «Contraoferta» desde la 1099.
-  check('  …con Aceptar, Contraoferta y Rechazar', (await caja.locator('[data-cp-accion]').allInnerTexts()).join() === 'Aceptar,Contraoferta,Rechazar', (await caja.locator('[data-cp-accion]').allInnerTexts()).join())
+  // Desde la 1496 «Aceptar» va en la barra fija de abajo, la última.
+  check('  …con Aceptar, Contraoferta y Rechazar', (await caja.locator('[data-cp-accion]').allInnerTexts()).join() === 'Contraoferta,Rechazar,Aceptar', (await caja.locator('[data-cp-accion]').allInnerTexts()).join())
   await caja.locator('[data-cp-accion="aceptar"]').click()
   await page.waitForTimeout(1500)
   tablas = await foto(page)

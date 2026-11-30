@@ -215,7 +215,8 @@ console.log('── 4. Un cambio en el que cobra quien propone, sin dato guardad
   check('a Admin le toca: «pon tu Bizum para que Lucía te pague»', await linea.evaluate((d) => d.open) && /pon tu Bizum para que Lucía te pague/i.test(await texto(linea)))
   const caja = linea.locator('[data-cp-cobro-poner]')
   await caja.locator('[data-cobro]').fill('600 99 88 77')
-  await caja.locator('[data-cp-accion="cobro"]').click()
+  // Desde la 1496 el botón principal va en la barra fija de abajo (`.cp-t-pie`).
+  await linea.locator('.cp-t-pie [data-cp-accion="cobro"]').click()
   await page.waitForTimeout(1800)
   const t5 = await foto(page)
   check('puesto, y a Lucía le llega «Ya tienes mi Bizum para pagarme.»', t5.trade_offer_cobros.some((c) => c.quien === 'admin-1' && c.dato === '600998877') && t5.private_messages.at(-1).adjuntos[0].evento === 'cambio_cobro')

@@ -144,12 +144,13 @@ for (const movil of [false, true]) {
   const m = await page.$$eval('#mcMisCambios details.cp-trato', (ts) => ts.map((t) => {
     const r = (s) => t.querySelector(s)?.getBoundingClientRect()
     // El lado con más cartas: sus miniaturas, en una sola fila.
-    const abanicos = [...t.querySelectorAll('.cp-trato-abanico')].map((a) => [...a.querySelectorAll('.cp-mini')].map((x) => Math.round(x.getBoundingClientRect().top)))
+    const abanicos = [...t.querySelectorAll('.cp-trato-abanico')].map((a) => [...a.querySelectorAll('.cp-mini')].filter((x) => x.getClientRects().length).map((x) => Math.round(x.getBoundingClientRect().top)))
     const minis = abanicos.sort((a, b) => b.length - a.length)[0] || []
     return { lados: Math.round(r('.cp-trato-lados').height), pieAbajo: Math.round(r('.cp-trato-pie').bottom - t.getBoundingClientRect().top), alto: Math.round(t.getBoundingClientRect().height), minis: minis.length, filas: new Set(minis.map((y) => Math.round(y / 12))).size }
   }))
   if (CAPS) await page.screenshot({ path: `${CAPS}/1238-tarjetas-${movil ? 'm' : 'pc'}.png` })
-  const tres = m.find((x) => x.minis === 3)
+  // Desde la 1496 son filas: en el PC, las tres en abanico; en el móvil, solo la primera.
+  const tres = m.find((x) => x.minis === (movil ? 1 : 3) && x.filas === 1) && m.find((x) => x.minis === (movil ? 1 : 3))
   check(`[${movil ? 'móvil' : 'PC'}] la de tres cartas, en una fila (abanico)`, tres && tres.filas === 1, JSON.stringify(m))
   check(`[${movil ? 'móvil' : 'PC'}]   …y la caja de las cartas del mismo alto en todas`, m.length === 2 && new Set(m.map((x) => x.lados)).size === 1, JSON.stringify(m))
   if (!movil) check('[PC]   …y el pie en la misma línea (las tarjetas, del mismo alto)', new Set(m.map((x) => x.pieAbajo)).size === 1 && new Set(m.map((x) => x.alto)).size === 1, JSON.stringify(m))

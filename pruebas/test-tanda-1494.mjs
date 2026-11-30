@@ -41,9 +41,10 @@ console.log('\n── 1. Lo puro ──')
   check('su estado: «Te toca: págale 57,06 € a Eva y pulsa «Ya te he pagado»»', est.tono === 'toca' && est.frase === 'Te toca: págale 57,06 € a Eva y pulsa «Ya te he pagado».', est.frase)
   check('sin Bizum ni PayPal elegido, a quien vende le toca decir cómo cobrar', P.faltaComoCobrar(o, 'eva-1') && P.estadoDe(o, 'eva-1', 'Pingu').frase === 'Te toca: dile a Pingu cómo te paga (Bizum o PayPal).', P.estadoDe(o, 'eva-1', 'Pingu').frase)
   const conCobro = { ...base(), cobros: { 'eva-1': { como: 'bizum', dato: '600112233' } } }
-  check('con su Bizum puesto, a quien vende le toca mandarlo', /^Te toca: mándaselo a Pingu/.test(P.estadoDe(conCobro, 'eva-1', 'Pingu').frase))
+  // Desde la 1496 quien vende espera el pago y lo comprueba antes de mandarlo.
+  check('con su Bizum puesto, quien vende espera a que le pague', /^Pingu tiene que pagarte 57,06 €/.test(P.estadoDe(conCobro, 'eva-1', 'Pingu').frase) && P.estadoDe(conCobro, 'eva-1', 'Pingu').tono === 'espera', P.estadoDe(conCobro, 'eva-1', 'Pingu').frase)
   const pagado = { ...conCobro, pagado_para_at: '2026-11-30T10:00:00Z' }
-  check('pagado: ya no le toca pagar, y a quien vende le dice que compruebe y mande', !P.faltaPagar(pagado, 'pingu-1') && /^Pingu dice que ya te ha pagado: compruébalo, mándaselo/.test(P.estadoDe(pagado, 'eva-1', 'Pingu').frase), P.estadoDe(pagado, 'eva-1', 'Pingu').frase)
+  check('pagado: ya no le toca pagar, y a quien vende le dice que compruebe y mande', !P.faltaPagar(pagado, 'pingu-1') && /^Pingu dice que ya te ha pagado 57,06 €\..*«Dinero recibido»; luego se lo mandas/.test(P.estadoDe(pagado, 'eva-1', 'Pingu').frase), P.estadoDe(pagado, 'eva-1', 'Pingu').frase)
   check('  …y a quien compra, esperar lo suyo', !/págale/.test(P.estadoDe(pagado, 'pingu-1', 'Eva').frase))
   check('en mano no hay «pagar y decirlo» (se paga al quedar)', !P.faltaPagar({ ...base(), envio_tipo: 'mano' }, 'pingu-1') && !P.faltaComoCobrar({ ...base(), envio_tipo: 'mano' }, 'eva-1'))
   check('sin la migración (sin la columna) no se pide nada nuevo', !P.faltaPagar((({ pagado_de_at, pagado_para_at, ...x }) => x)(base()), 'pingu-1'))
@@ -90,7 +91,8 @@ const PINGU = { id: 'pingu-1', username: 'pingu', display_name: 'Pingu' }
   check('  …con «Ya te he pagado» y «Cartas recibidas»', r.botones.includes('Ya te he pagado') && r.botones.includes('Cartas recibidas'), JSON.stringify(r.botones))
   const v = await pintar(base(), 'eva-1', PINGU)
   check('quien vende: «¿Cómo te paga Pingu?» con Bizum (con su número guardado) o PayPal', /¿Cómo te paga Pingu\?/.test(v.texto) && v.campos.join() === 'bizum:visible,paypal:oculto' && v.botones.includes('Poner cómo te paga') && v.botones.includes('Bizum') && v.botones.includes('PayPal'), JSON.stringify(v))
-  check('  …y sigue teniendo «Ya lo he enviado» y «Dinero recibido»', v.botones.includes('Ya lo he enviado') && v.botones.includes('Dinero recibido'), JSON.stringify(v.botones))
+  // Desde la 1496, «Ya lo he enviado» sale cuando ha comprobado el pago.
+  check('  …con «Dinero recibido» y todavía sin «Ya lo he enviado»', !v.botones.includes('Ya lo he enviado') && v.botones.includes('Dinero recibido'), JSON.stringify(v.botones))
   const conBizum = { ...base(), dinero_como: 'bizum', cobros: { 'eva-1': { como: 'bizum', dato: '600112233' } } }
   const c = await pintar(conBizum, 'pingu-1', EVA)
   check('con su Bizum: «Págale 57,06 € por Bizum», el número, Copiar y «Ya te he pagado»', /Págale 57,06 € por Bizum/.test(c.texto) && /600 11 22 33/.test(c.texto) && c.botones.includes('Copiar') && c.botones.includes('Ya te he pagado'), c.texto.slice(0, 300))

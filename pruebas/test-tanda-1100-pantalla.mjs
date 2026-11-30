@@ -150,8 +150,9 @@ let tablas
   await lineas.first().locator('summary').click()
   await page.waitForTimeout(300)
   // Desde la 1223 abierta NO crece: el trato sale en su pop-up centrado.
-  const abierta = await lineas.first().evaluate((l) => { const d = l.querySelector('dialog.cp-trato-dialogo'); return { open: l.open, modal: Boolean(d?.matches(':modal')), ancho: Math.round(l.getBoundingClientRect().width), fila: Math.round(l.parentElement.getBoundingClientRect().width), tarjeta: Boolean(d?.querySelector('.cp-tarjeta')) } })
-  check('  …y al abrirla enseña el trato en su pop-up, sin crecer', abierta.open && abierta.modal && abierta.ancho < abierta.fila && abierta.tarjeta, JSON.stringify(abierta))
+  // Desde la 1496 es una fila de la columna: no crece de alto.
+  const abierta = await lineas.first().evaluate((l) => { const d = l.querySelector('dialog.cp-trato-dialogo'); return { open: l.open, modal: Boolean(d?.matches(':modal')), ancho: Math.round(l.getBoundingClientRect().width), fila: Math.round(l.parentElement.getBoundingClientRect().width), alto: Math.round(l.getBoundingClientRect().height), tarjeta: Boolean(d?.querySelector('.cp-tarjeta')) } })
+  check('  …y al abrirla enseña el trato en su pop-up, sin crecer', abierta.open && abierta.modal && abierta.ancho <= abierta.fila && abierta.alto < 120 && abierta.tarjeta, JSON.stringify(abierta))
   await page.keyboard.press('Escape')
   await page.waitForTimeout(300)
   check('  …y Esc lo cierra', !(await lineas.first().evaluate((l) => l.open)))

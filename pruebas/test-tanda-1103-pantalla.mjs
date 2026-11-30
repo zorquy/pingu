@@ -159,10 +159,11 @@ check('aceptado por certificado, con las dos direcciones', tablas.trade_offers[0
   const linea = page.locator('#mcMisCambios details.cp-linea').first()
   check('a Lucía le toca: «mándaselo y pulsa Ya lo he enviado»', await linea.evaluate((d) => d.open) && /mándaselo a Admin y pulsa «Ya lo he enviado»/i.test(await texto(linea)))
   const envia = linea.locator('.cp-t-envia')
-  check('debajo de la dirección, el número y el botón', (await envia.locator('[data-cp-seguimiento]').count()) === 1 && (await envia.locator('[data-cp-accion="enviado"]').count()) === 1)
+  // Desde la 1496 el botón principal va en la barra fija de abajo (`.cp-t-pie`).
+  check('debajo de la dirección, el número; y el botón, abajo', (await envia.locator('[data-cp-seguimiento]').count()) === 1 && (await linea.locator('.cp-t-pie [data-cp-accion="enviado"]').count()) === 1)
   await envia.locator('[data-cp-seguimiento]').fill('  PK123456789ES ')
   if (OUT) await page.screenshot({ path: `${OUT}/env-poner.jpg`, type: 'jpeg', quality: 72, fullPage: true })
-  await envia.locator('[data-cp-accion="enviado"]').click()
+  await linea.locator('.cp-t-pie [data-cp-accion="enviado"]').click()
   await page.waitForTimeout(1800)
   tablas = await foto(page)
   const o = tablas.trade_offers[0]
@@ -214,7 +215,7 @@ console.log('── 3. Por correo ordinario, sin número ──')
   await ir(page, '/mi-coleccion.html?ver=cambios')
   await abrirEnCurso(page)
   const envia = page.locator('#mcMisCambios .cp-t-envia').first()
-  check('«Ya lo he enviado» sin campo de número', (await envia.locator('[data-cp-accion="enviado"]').count()) === 1 && (await envia.locator('[data-cp-seguimiento]').count()) === 0)
+  check('«Ya lo he enviado» sin campo de número', (await page.locator('#mcMisCambios .cp-t-pie [data-cp-accion="enviado"]').count()) === 1 && (await envia.locator('[data-cp-seguimiento]').count()) === 0)
   await ctx.close()
 }
 

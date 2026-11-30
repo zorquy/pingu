@@ -2569,6 +2569,15 @@ export const supabase = {
         if (o.estado === 'aceptada') avisar(o, yo, otro, 'cambio_direccion', 'Ya tienes su dirección', 'Ya tienes mi dirección para el envío.')
         return { data: null, error: null }
       }
+      // 1494: quien paga dice que ya ha pagado (solo avisa; confirma quien cobra).
+      if (nombre === 'cambio_pagado') {
+        if (o.estado !== 'aceptada') return mal('Ese trato no está aceptado.')
+        if (o.envio !== 'correo' || o.envio_tipo === 'mano') return mal('Ese trato no va por correo: el pago es en mano.')
+        if (yo === o.de) o.pagado_de_at = o.pagado_de_at || ahora()
+        else o.pagado_para_at = o.pagado_para_at || ahora()
+        avisar(o, yo, otro, 'cambio_pagado', 'Te ha pagado', 'Ya te he pagado. Cuando te llegue, confírmalo.')
+        return { data: { ...o }, error: null }
+      }
       if (nombre === 'cambio_enviado') {
         if (typeof window !== 'undefined' && window.__SIN_1103__) return { data: null, error: { code: 'PGRST202', message: 'Could not find the function public.cambio_enviado' } }
         if (o.estado !== 'aceptada') return mal('Ese trato no está aceptado.')
