@@ -527,3 +527,15 @@
   /admin). Siempre con icono y texto: quien no distingue el verde del azul lee
   igual. Lo que se pulsa sigue siendo `--acento`. Un tipo nuevo entra en
   `TIPOS_DE_TORNEO` y en las dos fichas; no se pinta a mano.
+- **La franja del teléfono va del color de la cabecera, y el arranque del
+  iPhone se GENERA** (tanda 1502, PINGU eligió lo recomendado de «PokeDoc, más
+  app en el móvil»). Cada página lleva DOS `theme-color` (blanco en claro,
+  `#0b1219` en oscuro, con su `media`), y `seguirElTema` (js/barra-movil.js)
+  los pone al tema elegido en la web y los sigue al cambiarlo: si cambias el
+  fondo de `.navbar`, cambia `COLOR_DE_FRANJA` y las dos etiquetas. Una página
+  nueva que se abra como app (`apple-mobile-web-app-capable`) pasa por `node
+  herramientas/generar-arranque.mjs`, que pinta las imágenes de arranque (una
+  por tamaño de iPhone, a 128 colores: a color verdadero eran 2,6 MB cada una)
+  y escribe sus `<link>` entre `<!-- arranque -->` y `<!-- /arranque -->`; no
+  se tocan a mano (lo vigila `test-tanda-1502-pantalla.mjs`). La sección puesta
+  de la barra de abajo lleva su pastilla (`movil.css`), no solo su color.

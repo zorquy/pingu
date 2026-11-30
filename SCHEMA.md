@@ -55231,6 +55231,24 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1502 — PokeDoc, más app en el móvil (1, 2 y 3)
+
+Sin migración. Las 60 páginas con `theme-color` llevan dos (`#ffffff` con
+`media="(prefers-color-scheme: light)"` y `#0b1219` con la de oscuro): antes
+era `#1e5175` siempre, y en Android la franja de la hora salía azul encima de
+una cabecera blanca u oscura. `seguirElTema(doc)` (js/barra-movil.js, solo
+móvil, fuera de la portada) quita los `media`, pone `COLOR_DE_FRANJA` del tema
+de `<html data-theme>` y lo sigue con un `MutationObserver`. La pastilla:
+`.bm > a[aria-current='page'] svg` con `padding: 4px 16px`, `--radius-pill` y
+el acento al 20 % (movil.css). El arranque: `herramientas/generar-arranque.mjs`
+(`IPHONES`: 11 tamaños del 8 al 16 Pro Max; `nombreDe`, `enlacesHtml`,
+`conArranque`) pinta con Playwright el icono y «PokeDoc» en Outfit sobre el
+degradado de la marca, lo pasa a 128 colores con ImageMagick (~300 KB cada
+una, 2,7 MB en total en `assets/arranque/`) y escribe los `<link
+rel="apple-touch-startup-image">` en las 57 páginas con
+`apple-mobile-web-app-capable`. Solo los pide un iPhone al abrirla instalada.
+La portada: 154,2 KB gzip (+0,4).
+
 ## Tanda 1501 — Los torneos cancelados
 
 Sin migración. `rondas-jornada.js`: `hastaDondeSeJugo(t, rondas)` →

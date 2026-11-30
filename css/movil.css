@@ -465,6 +465,15 @@
   .bm > a {
     position: relative;
   }
+  /* 1502: la sección en la que estás lleva su pastilla detrás del icono, del
+     color de la sección (SCHEMA 1502). */
+  .bm > a { gap: var(--e-xs); }
+  .bm > a[aria-current='page'] svg {
+    box-sizing: content-box;
+    padding: 4px var(--e-lg);
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--acento) 20%, transparent);
+  }
   .bm .sec-num {
     position: absolute;
     top: var(--e-xs);

@@ -4,6 +4,29 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-11-30 (738) — PINGU-Claude (1502 — Más app en el móvil)
+
+**Hecho** (la 1, la 2 y la 3 de «PokeDoc, más app en el móvil», las
+recomendadas):
+- La franja del teléfono (la hora, la batería) toma el color de la cabecera
+  en cada tema, también si lo eliges en la web y si lo cambias (antes, azul
+  marino siempre).
+- La sección en la que estás lleva su pastilla en la barra de abajo.
+- Pantalla de arranque en el iPhone instalada: el icono y «PokeDoc» sobre el
+  azul de la web en vez de un segundo en blanco. Las imágenes y sus enlaces
+  los hace `herramientas/generar-arranque.mjs` (11 iPhones, ~300 KB cada una).
+
+**Ficheros**: las 60 páginas con `theme-color` (y 57 con los arranques),
+`js/barra-movil.js`, `css/movil.css`, `herramientas/generar-arranque.mjs`,
+`assets/arranque/` (11 PNG), `normas/interfaz.md`.
+
+**Pruebas** (rama `pruebas`): nueva `test-tanda-1502-pantalla.mjs`. Pasan la
+753 y la 1023; la 299, la 981 (/mi-coleccion), la 1135 y la 1315 siguen con
+los rojos que tenían antes (comprobado sin el cambio). Portada: 154,2 KB.
+
+**Pendiente**: un iPhone que ya la tuviera instalada puede necesitar quitarla
+y volver a añadirla para ver el arranque.
+
 ## 2026-11-30 (737) — PINGU-Claude (1501 — Los torneos cancelados)
 
 **Hecho** (la A de «Torneos cancelados», recomendada; PINGU: «los terminados

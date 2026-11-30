@@ -430,6 +430,25 @@ export function montarCabeceraDetalle({ doc = document, win = window, seccion, c
   return cab
 }
 
+// LA FRANJA DEL TELÉFONO, DEL COLOR DE LA CABECERA (1502, PINGU eligió lo
+// recomendado de «PokeDoc, más app en el móvil»). Cada página trae dos
+// `theme-color`, uno por tema del SISTEMA; si has elegido otro en la web (la
+// luna, Ajustes, la hoja «Tú»), se mandan los dos al tuyo y lo siguen al
+// cambiarlo. Son los fondos de `.navbar` en style.css (--navbar-bg, sin su
+// transparencia).
+export const COLOR_DE_FRANJA = { light: '#ffffff', dark: '#0b1219' }
+export function seguirElTema(doc = document) {
+  const poner = () => {
+    const color = COLOR_DE_FRANJA[doc.documentElement.dataset.theme === 'dark' ? 'dark' : 'light']
+    for (const m of doc.querySelectorAll('meta[name="theme-color"]')) {
+      m.removeAttribute('media')
+      m.setAttribute('content', color)
+    }
+  }
+  poner()
+  if (typeof MutationObserver === 'function') new MutationObserver(poner).observe(doc.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
+}
+
 // Las secciones, la activa, la lupa y si es una página de detalle se pueden
 // dar desde fuera (1071): la web de una tienda tiene las suyas, que no están
 // en la barra de arriba (js/tienda-marco.js).
@@ -441,6 +460,7 @@ export function montarBarraMovil({ conSesion = false, doc = document, clave = cl
   if (!doc.getElementById('navbar') || doc.documentElement.dataset.bmMontada) return null
   doc.documentElement.dataset.bmMontada = '1'
   hojaInyectada('css/movil.css')
+  seguirElTema(doc)
   const secciones = dadas || seccionesDeLaBarra(doc)
   const actual = dada !== undefined ? dada : seccionActual(secciones, clave)
   doc.documentElement.classList.add('con-barra-movil')
