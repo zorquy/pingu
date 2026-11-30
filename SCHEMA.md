@@ -55231,6 +55231,21 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1505 — Todas las hojas se arrastran y la pantalla encendida en tu mesa
+
+Sin migración. `js/hoja-arrastre.js`: `hojaDe(nodo)` busca primero en `HOJAS`
+y, si no, el `dialog[open]` que lo contiene, si no casa con `NO_SE_ARRASTRAN`
+(`[data-sin-arrastre]`, `.celebra`, `.nv-historias`, `.mc-escaner`,
+`.evento-grande`, `.rep-ver`) y es `esHojaDeAbajo(rect, alto, ancho)` (abajo
+±2 px, de lado a lado y con más de 24 px arriba). La ficha rápida, el trato y
+las hojas de mensajes y torneos se cierran así sin apuntarlas.
+`js/torneos/pantalla-encendida.js`: `pantallaEncendida(jugando)` pide
+`navigator.wakeLock.request('screen')` (y otra vez al volver a la pestaña),
+pinta `#torneoPantalla` (`.torneo-pantalla`, tras `#torneoBarraViva`) solo
+con el cerrojo dado, y lo suelta al dejar de jugar o con «Quitar»
+(`pd-pantalla-libre`). ronda.js la llama por `import()` al pintar la barra
+viva y al esconderla.
+
 ## Tanda 1504 — Lo último que has visto, en Buscar
 
 Sin migración. `js/vistos.js`: `conVisto(lista, item)` (puro: arriba, sin

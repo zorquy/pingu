@@ -4,6 +4,26 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-11-30 (741) — PINGU-Claude (1505 — Hojas y pantalla encendida)
+
+**Hecho** (la 3 y la 4 de «Más app, segunda tanda», recomendadas):
+- En el móvil, cualquier hoja que sube desde abajo se cierra tirando hacia
+  abajo (antes solo las de la lista: la ficha rápida, el trato, las de
+  mensajes o torneos no).
+- Con tu mesa en juego, la pantalla no se apaga; una línea lo dice con
+  «Quitar».
+
+**Ficheros**: `js/hoja-arrastre.js`, `js/torneos/pantalla-encendida.js`
+(nuevo), `js/torneos/ronda.js`, `css/torneos.css`, `normas/interfaz.md`,
+`normas/jugar.md`.
+
+**Pruebas** (rama `pruebas`): nueva `test-tanda-1505-pantalla.mjs` (el dedo
+arrastra la ficha rápida; el cerrojo, simulado con y sin Wake Lock). Pasan la
+1352 y la 1043; la 804 (ancho en el ordenador) y la 1473 (la imagen del
+torneo) siguen con sus rojos de antes.
+
+**Pendiente**: nada.
+
 ## 2026-11-30 (740) — PINGU-Claude (1504 — Lo último que has visto)
 
 **Hecho** (la 2 de «Más app, segunda tanda», recomendada): al abrir Buscar,

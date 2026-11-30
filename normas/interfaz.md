@@ -539,3 +539,10 @@
   y escribe sus `<link>` entre `<!-- arranque -->` y `<!-- /arranque -->`; no
   se tocan a mano (lo vigila `test-tanda-1502-pantalla.mjs`). La sección puesta
   de la barra de abajo lleva su pastilla (`movil.css`), no solo su color.
+- **Toda hoja de abajo se cierra arrastrando** (tanda 1505, PINGU eligió lo
+  recomendado de «Más app, segunda tanda»). Además de `HOJAS`,
+  `js/hoja-arrastre.js` trata como hoja cualquier `dialog` abierto que en el
+  móvil esté pegado abajo, a lo ancho y con aire arriba (`esHojaDeAbajo`): una
+  hoja nueva no hay que apuntarla. La que no deba cerrarse así (pantalla
+  entera, un momento que se celebra, el escáner) va en `NO_SE_ARRASTRAN` o
+  lleva `data-sin-arrastre` en el propio diálogo.

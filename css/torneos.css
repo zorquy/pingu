@@ -1068,6 +1068,10 @@ button.torneo-cal-dia.elegido { box-shadow: 0 0 0 2px var(--white), 0 0 0 4px va
 /* El anillo: el mismo tiempo, pero dibujado. Se vacía según avanza la
    ronda, así que de un vistazo se sabe si queda mucho sin leer los
    números. `--vuelta` va de 1 a 0 y lo pone el tictac de arrancarReloj. */
+/* 1505: «La pantalla no se apaga mientras juegas», debajo de la barra de tu mesa. */
+.torneo-pantalla { display: flex; align-items: center; gap: var(--e-sm); width: fit-content; max-width: 100%; margin: var(--e-sm) 0 var(--e-md); padding: var(--e-xs) var(--e-xs) var(--e-xs) var(--e-md); border-radius: var(--radius-pill); background: var(--ice); color: var(--text-mid); font-size: var(--t-sm); }
+.torneo-pantalla > svg { flex: none; color: var(--acento); }
+.torneo-pantalla .link-btn { font-size: var(--t-sm); }
 .torneo-viva-anillo {
   --vuelta: 1;
   position: relative;

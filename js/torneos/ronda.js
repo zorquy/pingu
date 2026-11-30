@@ -1565,6 +1565,8 @@ function pintarBarraViva(ronda) {
   const html = `${rotulo}|${titular}|${der}|${mesasHtml}|${estadoHtml}`
   caja.classList.remove('hidden')
   caja.classList.toggle('con-mia', Boolean(mia && mia.status !== 'bye' && !TERMINALES.has(mia.status)))
+  // Con tu mesa en juego, que la pantalla no se apague (1505).
+  import('./pantalla-encendida.js').then((m) => m.pantallaEncendida(caja.classList.contains('con-mia'))).catch(() => {})
   // MIENTRAS JUEGAS, LA RONDA PRIMERO (748, J2): la cabecera se queda en el
   // nombre y lo de inscribirse —formato, plazas, calendario— se aparta,
   // para que tu mesa salga en la primera pantalla y no dos más abajo.
@@ -1731,6 +1733,7 @@ function arrancarReloj(ronda) {
     if (ctx.torneo.status === 'in_progress') pintarBarraEntreRondas()
     else {
       $('torneoBarraViva')?.classList.add('hidden')
+      import('./pantalla-encendida.js').then((m) => m.pantallaEncendida(false)).catch(() => {})
       document.documentElement.classList.remove('torneo-jugando')
     }
     return

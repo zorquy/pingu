@@ -13,6 +13,24 @@
 
 // Las hojas: la «Tú» y los diálogos que en el móvil suben desde abajo.
 export const HOJAS = '#navUserDropdown:not(.hidden), dialog[open].mc-bandeja, dialog[open].mc-panel-filtros, dialog[open].mc-editor, dialog[open].mc-dlg-adorno, dialog[open].foro-elegir, dialog[open].aviso-pop'
+// Y desde la 1505 (PINGU eligió lo recomendado de «Más app, segunda
+// tanda»: «todas las hojas igual»), cualquier otro `dialog` abierto que en el
+// móvil sea una HOJA: pegado abajo y a todo lo ancho, con aire arriba. Así no
+// hace falta apuntarlas una a una (la ficha rápida, el trato, las de mensajes
+// y torneos…). Lo que ocupa la pantalla entera o no se debe cerrar así va en
+// NO_SE_ARRASTRAN, o lleva `data-sin-arrastre` en el propio diálogo.
+const NO_SE_ARRASTRAN = '[data-sin-arrastre], .celebra, .nv-historias, .mc-escaner, .evento-grande, .rep-ver'
+export function esHojaDeAbajo(caja, alto, ancho) {
+  return Boolean(caja) && caja.bottom >= alto - 2 && caja.top > 24 && caja.left <= 2 && caja.right >= ancho - 2
+}
+function hojaDe(nodo, win) {
+  const hoja = nodo.closest?.(HOJAS)
+  if (hoja) return hoja
+  const d = nodo.closest?.('dialog[open]')
+  if (!d || d.matches(NO_SE_ARRASTRAN)) return null
+  return esHojaDeAbajo(d.getBoundingClientRect(), win.innerHeight, win.innerWidth) ? d : null
+}
+
 // Lo que el dedo usa para otra cosa.
 const SUYO = 'input[type="range"], textarea, select, [contenteditable="true"], [data-sin-arrastre]'
 
@@ -58,7 +76,7 @@ export function montarArrastreDeHojas({ doc = document, win = window } = {}) {
   doc.addEventListener('touchstart', (e) => {
     g = null
     if (e.touches.length !== 1) return
-    const hoja = e.target.closest?.(HOJAS)
+    const hoja = hojaDe(e.target, win)
     if (!hoja || e.target.closest(SUYO)) return
     const t = e.touches[0]
     g = { hoja, x: t.clientX, y: t.clientY, dy: 0, arrastrando: false, ultimo: { y: t.clientY, t: e.timeStamp }, velocidad: 0 }

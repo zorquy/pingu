@@ -666,3 +666,10 @@ lista y de la cabecera las de la 1454, 1460, 1463, 1464, 1468 y 1375:
   después de pintar la lista) y no se guarda. Y en Terminados solo va un
   cancelado en el que se jugó algo (`hastaDondeSeJugo`); el que no empezó lo
   ven solo quien lo organizó y quien estaba apuntado.
+- **Con tu mesa en juego, la pantalla no se apaga** (tanda 1505): ronda.js
+  llama a `pantallaEncendida(con-mia)` (`js/torneos/pantalla-encendida.js`,
+  Wake Lock) cada vez que pinta la barra viva, y con la barra escondida, a
+  `false`. La línea «La pantalla no se apaga mientras juegas · Quitar» sale
+  solo si el navegador dio el cerrojo; «Quitar» se recuerda en el navegador
+  (`pd-pantalla-libre`). Otra pantalla de juego que lo necesite llama a la
+  misma función, no pide otro cerrojo.
