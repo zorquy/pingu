@@ -2,6 +2,7 @@ import { supabase } from './supabase.js'
 import { icons } from './icons.js'
 import { anotarEnPestania } from './pestania.js'
 import { avisosSinSeccion, avisosDeEstaPagina } from './numeros-seccion.js'
+import { esqueletoFilas } from './html.js'
 
 // La dirección con la que se llegó, antes de que la pantalla la reescriba al
 // arrancar (Mi colección cambia `?ver=` por su pestaña): con ella se sabe qué
@@ -243,7 +244,7 @@ export async function renderNotificationBell(session) {
         <strong>Notificaciones</strong>
         <button type="button" id="navBellMarkAll">Marcar todas como leídas</button>
       </div>
-      <div id="navBellList"><p class="empty-state" style="padding:16px;">Cargando…</p></div>
+      <div id="navBellList">${esqueletoFilas(3)}</div>
       <a class="nav-bell-pie" href="/avisos">Ver todos los avisos</a>
     </div>`
   navRight.insertBefore(wrap, navUser)

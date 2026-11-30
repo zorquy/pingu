@@ -553,3 +553,10 @@
   direcciones que existen (lo comprueba `test-tanda-1507-pantalla.mjs`); lo
   que pide cuenta lleva `cuenta: true` y sin ella no sale. Una sección nueva
   de la barra lleva sus atajos ahí.
+- **Lo que se espera se dibuja, no se escribe** (tanda 1508): mientras llega
+  algo, `esqueletoFilas(n)` de `js/html.js` (filas `.skeleton` de 44 px con
+  su «Cargando» para el lector de pantalla), nunca un «Cargando…» suelto. Lo
+  vigila `test-tanda-1508-pantalla.mjs`; un texto que luego cambia a otro
+  aviso (el de Google Play en Ajustes) o un botón de «cargar más» no son
+  esperas. Y el bloque de «menos movimiento» va en varias líneas, con su `}`
+  solo al final: el barrido de la 313 no ve la versión de una línea.

@@ -4,6 +4,26 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-11-30 (744) — PINGU-Claude (1508 — Esqueletos)
+
+**Hecho** (la 5 de «Más app, tercera tanda»): los «Cargando…» de espera son
+ahora filas grises con la forma de lo que llega (campana, sobre, Mensajes,
+Ajustes, panel de tienda, chat de jueces). Y arreglo de la 1506/1507: su
+«menos movimiento» se escribe como lo lee el barrido de la 313.
+
+**Ficheros**: `js/html.js`, `css/style.css`, `js/notifications.js`,
+`js/nav-messages.js`, `js/mensajes.js`, `js/ajustes.js`,
+`js/ajustes-seguridad.js`, `js/tienda-lotes.js`, `js/tienda-por-poner.js`,
+`js/torneos/jueces.js`, `tienda.html`, `css/atajos-barra.css`,
+`css/carta-menu.css`, `normas/interfaz.md`.
+
+**Pruebas** (rama `pruebas`): nueva `test-tanda-1508-pantalla.mjs`; pasan la
+1162, 270, 314, 730 y 912; la 895 (peso de mi-coleccion.js, ya 133 KB antes de
+hoy) y la 313 (celebra.css y la chapa de tipo) siguen con sus rojos de antes.
+Portada: 155,3 KB.
+
+**Pendiente**: nada.
+
 ## 2026-11-30 (743) — PINGU-Claude (1507 — Atajos de la barra)
 
 **Hecho** (la 4 de «Más app, tercera tanda»): mantener el dedo en una sección

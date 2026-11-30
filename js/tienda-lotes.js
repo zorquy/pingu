@@ -10,7 +10,7 @@
 // enganchada en js/tienda-mostrador.js) y `/tienda?lotes=1`. Sin la migración
 // 1277 la tabla no existe y la hoja lo dice (no es «no hay lotes»).
 import { supabase } from './supabase.js'
-import { escapeHtml } from './html.js'
+import { escapeHtml, esqueletoFilas } from './html.js'
 import { hojaInyectada } from './hoja.js'
 import { icons } from './icons.js'
 import { euros } from './cardmarket.js'
@@ -67,7 +67,7 @@ function filaHtml(l) {
 
 async function pintar() {
   const cuerpo = dialogo.querySelector('#tdlCuerpo')
-  cuerpo.innerHTML = '<p class="tdv-nada">Cargando…</p>'
+  cuerpo.innerHTML = esqueletoFilas(3)
   const r = await lotesPorDesglosar()
   if (r.error) {
     const sin = r.error.code === '42P01' || /tienda_lotes/.test(r.error.message || '')

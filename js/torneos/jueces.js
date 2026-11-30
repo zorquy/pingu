@@ -16,6 +16,7 @@ import { sinCheckin, cierreDeCheckin } from './mesas.js'
 import { pintarDecklistVisual } from './cartas-decklist.js'
 import { botonesExportarHtml, engancharExportar } from './decklist-export.js'
 import { pintarSiCambia } from './pintar.js'
+import { esqueletoFilas } from '../html.js'
 
 let ctx = null // { torneo, session, perfil, inscripciones, esJuez, recargarFicha }
 let solicitudes = []
@@ -426,7 +427,7 @@ if (typeof document !== 'undefined') {
 function montarChat(marcador, { tabla, columna, id, titulo, cerrado, abierto = false, desplegado = false }) {
   const cuerpo = `
       <div class="torneo-chat-cuerpo">
-        <div class="torneo-chat-mensajes"><p class="subtext">Cargando…</p></div>
+        <div class="torneo-chat-mensajes">${esqueletoFilas(2)}</div>
         ${cerrado
           ? '<p class="subtext">Conversación cerrada: queda como registro.</p>'
           : '<div class="torneo-chat-envio"><input type="text" maxlength="2000" placeholder="Escribe…" /><button type="button" class="btn-secondary">Enviar</button></div>'}

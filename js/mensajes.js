@@ -25,6 +25,7 @@ import { perfilesMencionados, enlazarMenciones, porNombre } from './menciones.js
 import { atributosDeRango } from './rangos.js'
 import { showToast } from './toast.js'
 import { agruparPorDia, horaDe, ultimoVisto, resumenDeUltimo, adjuntosDe, cartasDe, propuestaDe, cabenAdjuntos, enterEnvia, MAX_FOTOS, estaArchivada, REACCIONES_MENSAJE, reaccionesDeMensaje, citaDe, ofertaTiendaDe, ultimosDeOfertas, fotosTiendaDe, esOtraVistaDeMensajes, lineasDelHilo } from './mensajes-puro.js'
+import { esqueletoFilas } from './html.js'
 
 const root = document.getElementById('messagesRoot')
 // `let`: cambiar de conversación sin recargar (1267) vuelve a leer la dirección.
@@ -1202,7 +1203,7 @@ async function pintarDireccion(session) {
   }
 
   if (withUserId) {
-    root.innerHTML = `<p class="empty-state">Cargando…</p>`
+    root.innerHTML = esqueletoFilas(4)
     const newConversationId = await findOrCreateConversation(session.user.id, withUserId)
     window.history.replaceState({}, '', `/mensajes.html?c=${newConversationId}`)
     await renderThread(session, newConversationId)

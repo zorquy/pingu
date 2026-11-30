@@ -19,6 +19,7 @@ import { FIESTAS_CON_DECORACION } from './fiestas-puro.js'
 import { LLAVE_SIN_GLOSARIO, glosarioApagado } from './glosario-ajuste.js'
 import { MONEDAS, LLAVE_MONEDA, monedaElegida, cambioGuardado, enMoneda } from './moneda.js'
 import { preferenciaMascota, guardarPreferenciaMascota } from './mascota.js'
+import { esqueletoFilas } from './html.js'
 
 const APARTADOS = [
   { id: 'avisos', nombre: 'Avisos', sub: 'Campanita, correo y push', icono: 'bell' },
@@ -330,10 +331,10 @@ const direccionHtml = () => `
     <h2>Envío y pagos</h2>
     <h3>Dirección de envío</h3>
     <p class="aj-nota">Para los cambios y las ventas por correo: sale ya puesta al aceptar un trato. No sale en tu perfil ni en los mensajes; solo la ve quien te manda cartas en un trato por correo aceptado, y solo para ese trato.</p>
-    <div id="ajDireccion"><p class="aj-nota">Cargando…</p></div>
+    <div id="ajDireccion">${esqueletoFilas(2)}</div>
     <h3>Para cobrar</h3>
     <p class="aj-nota">Cuando te paguen un trato por Bizum o PayPal, sale ya puesto. Solo lo ve quien te paga, en ese trato.</p>
-    <div id="ajCobro"><p class="aj-nota">Cargando…</p></div>`
+    <div id="ajCobro">${esqueletoFilas(1)}</div>`
 
 async function montarDireccion(panel) {
   hojaInyectada('css/cambio-propuesta.css')
@@ -629,7 +630,7 @@ function montarDatos(panel) {
 const fechaLarga = (iso) => new Date(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })
 const borrarHtml = () => `
     <h2>Borrar mi cuenta</h2>
-    <div id="ajBorrarCaja"><p class="aj-nota">Cargando…</p></div>`
+    <div id="ajBorrarCaja">${esqueletoFilas(2)}</div>`
 
 async function montarBorrar(panel) {
   const caja = panel.querySelector('#ajBorrarCaja')
@@ -709,14 +710,14 @@ const SECCIONES = {
   cuenta: [cuentaHtml, montarCuenta],
   direccion: [direccionHtml, montarDireccion],
   // Seguridad (1307) entra por import(): solo la baja quien la abre.
-  seguridad: [() => '<h2>Seguridad</h2><p class="aj-nota">Cargando…</p>', (panel) => import('./ajustes-seguridad.js').then((m) => { panel.innerHTML = m.seguridadHtml(); m.montarSeguridad(panel) }).catch(() => { panel.innerHTML = '<h2>Seguridad</h2><p class="aj-nota">No se ha podido cargar. Recarga la página.</p>' })],
+  seguridad: [() => `<h2>Seguridad</h2>${esqueletoFilas(3)}`, (panel) => import('./ajustes-seguridad.js').then((m) => { panel.innerHTML = m.seguridadHtml(); m.montarSeguridad(panel) }).catch(() => { panel.innerHTML = '<h2>Seguridad</h2><p class="aj-nota">No se ha podido cargar. Recarga la página.</p>' })],
   privacidad: [privacidadHtml, montarPrivacidad],
   apariencia: [aparienciaHtml, montarApariencia],
   datos: [datosHtml, montarDatos],
   // Calendario (1321): js/ajustes-calendario.js, solo para quien lo abre.
-  calendario: [() => '<h2>Calendario</h2><p class="aj-nota">Cargando…</p>', (panel) => import('./ajustes-calendario.js').then((m) => m.montarCalendario(panel)).catch(() => { panel.innerHTML = '<h2>Calendario</h2><p class="aj-nota">No se ha podido cargar. Recarga la página.</p>' })],
+  calendario: [() => `<h2>Calendario</h2>${esqueletoFilas(3)}`, (panel) => import('./ajustes-calendario.js').then((m) => m.montarCalendario(panel)).catch(() => { panel.innerHTML = '<h2>Calendario</h2><p class="aj-nota">No se ha podido cargar. Recarga la página.</p>' })],
   // Instalar (1317): js/ajustes-instalar.js, que solo baja quien lo abre.
-  instalar: [() => '<h2>Instalar PokeDoc</h2><p class="aj-nota">Cargando…</p>', (panel) => import('./ajustes-instalar.js').then((m) => { panel.innerHTML = m.instalarHtml(); m.montarInstalarEnAjustes(panel) }).catch(() => { panel.innerHTML = '<h2>Instalar PokeDoc</h2><p class="aj-nota">No se ha podido cargar. Recarga la página.</p>' })],
+  instalar: [() => `<h2>Instalar PokeDoc</h2>${esqueletoFilas(3)}`, (panel) => import('./ajustes-instalar.js').then((m) => { panel.innerHTML = m.instalarHtml(); m.montarInstalarEnAjustes(panel) }).catch(() => { panel.innerHTML = '<h2>Instalar PokeDoc</h2><p class="aj-nota">No se ha podido cargar. Recarga la página.</p>' })],
   invitar: [invitarHtml, montarInvitar],
   borrar: [borrarHtml, montarBorrar],
 }

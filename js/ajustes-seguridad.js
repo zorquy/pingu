@@ -7,7 +7,7 @@
 // 'others' })`, que Supabase trae de serie. Sin la migración 1307 no hay lista
 // de sesiones, pero «Cerrar las demás» funciona igual.
 import { supabase } from './supabase.js'
-import { escapeHtml } from './html.js'
+import { escapeHtml, esqueletoFilas } from './html.js'
 import { icons } from './icons.js'
 import { showToast } from './toast.js'
 import { estadoMfa, empezarAlta, verificar, quitar, textoDeError, limpiarCodigo, pedirCodigo, nombreDeNavegador } from './doble-factor.js'
@@ -29,7 +29,7 @@ export function seguridadHtml() {
     <div id="ajDobleFactor" class="aj-seg-caja"><p class="aj-nota">Mirando cómo está…</p></div>
     <h3>Tus sesiones</h3>
     <p class="aj-nota">Dónde tienes PokeDoc abierto. Si ves uno que no es tuyo, ciérralo y cambia la contraseña.</p>
-    <div id="ajSesiones" class="aj-seg-caja"><p class="aj-nota">Cargando…</p></div>`
+    <div id="ajSesiones" class="aj-seg-caja">${esqueletoFilas(2)}</div>`
 }
 
 async function pintarDobleFactor(caja) {

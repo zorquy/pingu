@@ -1351,6 +1351,10 @@ button.btn-block {
   animation: shimmer 1.4s infinite;
   border-radius: var(--radius-md);
 }
+/* 1508: filas de espera (`esqueletoFilas`, js/html.js) en vez de «Cargando…». */
+.esq-filas { display: grid; gap: var(--e-sm); padding: var(--e-md); }
+.esq-fila { height: 44px; }
+.esq-fila:nth-child(2n) { width: 82%; }
 
 @keyframes shimmer {
   0% {

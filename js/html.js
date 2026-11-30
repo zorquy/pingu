@@ -34,3 +34,10 @@ export function urlParaCss(url) {
   if (!/^(https:\/\/|blob:https:\/\/|\/(?!\/))/i.test(s)) return ''
   return s.replace(/[\s"'()\\<>&`]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0')}`)
 }
+
+// FILAS DE ESPERA (1508, PINGU eligió «esqueletos en vez de "Cargando…"»):
+// la forma de lo que llega, en gris, con su «Cargando» para un lector de
+// pantalla. `etiqueta` es la del contenedor (div o li).
+export function esqueletoFilas(n = 3, { etiqueta = 'div' } = {}) {
+  return `<${etiqueta} class="esq-filas" role="status" aria-busy="true"><span class="sr-only">Cargando</span>${'<span class="skeleton esq-fila"></span>'.repeat(n)}</${etiqueta}>`
+}

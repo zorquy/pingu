@@ -55231,6 +55231,19 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1508 — Esqueletos en vez de «Cargando…»
+
+Sin migración. `esqueletoFilas(n, { etiqueta })` en js/html.js (`.esq-filas`
+con `role="status"`, `aria-busy` y n `.skeleton.esq-fila`; CSS de tres líneas
+junto a `.skeleton` en style.css, que ya se para con «menos movimiento»). Se
+usa en la campana y el sobre, Mensajes al abrir una conversación nueva,
+Ajustes (dirección, cobro, borrar cuenta, sesiones y los paneles de
+Seguridad, Calendario e Instalar), el panel de tienda (lotes, por poner,
+`#tdCargando` escrito en tienda.html) y el chat de jueces. Se quedan a
+propósito `#ajPlayAviso` (cambia a otro aviso), el «Cargando…» del botón de
+/meta y un comentario. Y las hojas de la 1506 y la 1507 escriben su bloque de
+«menos movimiento» en varias líneas (el barrido de la 313 no veía el de una).
+
 ## Tanda 1507 — Los atajos de cada sección de la barra
 
 Sin migración. `js/atajos-barra.js`: `ATAJOS` (Inicio, Aprender, Colección,

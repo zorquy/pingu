@@ -3,6 +3,7 @@ import { listConversations } from './messages.js'
 import { resumenDeUltimo } from './mensajes-puro.js'
 import { icons } from './icons.js'
 import { anotarEnPestania } from './pestania.js'
+import { esqueletoFilas } from './html.js'
 
 function timeAgo(iso) {
   const diffMs = Date.now() - new Date(iso).getTime()
@@ -48,7 +49,7 @@ export async function renderNavMessages(sesion) {
         <strong>Conversaciones</strong>
         <a href="/mensajes.html">Ver todo…</a>
       </div>
-      <div id="navMsgList"><p class="empty-state" style="padding:16px;">Cargando…</p></div>
+      <div id="navMsgList">${esqueletoFilas(3)}</div>
       <div class="nav-bell-header" style="border-top:1px solid var(--border); border-bottom:none;">
         <a href="/mensajes.html?new=1" style="display:flex; align-items:center; gap:6px;">${icons.edit(14)} Iniciar una nueva conversación</a>
       </div>

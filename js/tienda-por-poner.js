@@ -9,7 +9,7 @@
 // pastilla «N por poner a la venta»). Sin la migración 1255 la columna no
 // existe (42703): no hay ninguna y no sale nada.
 import { supabase } from './supabase.js'
-import { escapeHtml } from './html.js'
+import { escapeHtml, esqueletoFilas } from './html.js'
 import { showToast } from './toast.js'
 import { hojaInyectada } from './hoja.js'
 import { euros } from './cardmarket.js'
@@ -72,7 +72,7 @@ const $ = (sel) => dialogo?.querySelector(sel)
 
 async function pintar() {
   const lista = $('#tdppLista')
-  lista.innerHTML = '<li class="tdv-nada">Cargando…</li>'
+  lista.innerHTML = esqueletoFilas(3, { etiqueta: 'li' })
   try {
     const filas = await lineasPorPoner()
     lista.innerHTML = filas.length ? filas.map(filaHtml).join('') : '<li class="tdv-nada">No tienes nada por poner a la venta. Lo que compres en el Mostrador espera aquí.</li>'

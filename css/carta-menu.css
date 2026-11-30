@@ -15,4 +15,6 @@
   .cmenu-carta { display: none; }
 }
 @keyframes cmenu-sale { from { opacity: 0; scale: 0.96; } }
-@media (prefers-reduced-motion: reduce) { .cmenu-caja { animation: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .cmenu-caja { animation: none; }
+}
