@@ -339,29 +339,29 @@ export function estadoDe(oferta, yo, nombreOtro = 'la otra persona') {
   switch (oferta?.estado) {
     case 'enviada':
       return mia
-        ? { texto: `Esperando a ${nombreOtro}`, tono: 'espera', acciones: ['editar', 'anular'], frase: oferta?.envio === 'correo' ? `Esperando a que ${nombreOtro} elija el envío y acepte.` : `Esperando a que ${nombreOtro} acepte.` }
-        : { texto: 'Te toca', tono: 'toca', acciones: ['aceptar', 'editar', 'rechazar'], frase: oferta?.envio === 'correo' ? (oferta?.direcciones && necesitaDireccion(oferta, yo) ? 'Te toca: elige el envío, pon tu dirección y acepta, o haz una contraoferta.' : 'Te toca: elige el envío y acepta, o haz una contraoferta.') : 'Te toca: acepta o haz una contraoferta.' }
+        ? { texto: `Esperando a ${nombreOtro}`, tono: 'espera', acciones: ['editar', 'anular'], corto: `Esperando a que ${nombreOtro} acepte`, frase: oferta?.envio === 'correo' ? `Esperando a que ${nombreOtro} elija el envío y acepte.` : `Esperando a que ${nombreOtro} acepte.` }
+        : { texto: 'Te toca', tono: 'toca', acciones: ['aceptar', 'editar', 'rechazar'], corto: oferta?.envio === 'correo' ? 'Elige el envío y acepta' : 'Acepta o haz una contraoferta', frase: oferta?.envio === 'correo' ? (oferta?.direcciones && necesitaDireccion(oferta, yo) ? 'Te toca: elige el envío, pon tu dirección y acepta, o haz una contraoferta.' : 'Te toca: elige el envío y acepta, o haz una contraoferta.') : 'Te toca: acepta o haz una contraoferta.' }
     case 'aceptada':
       // Por correo, sin tu dirección no te lo pueden mandar (1102).
-      if (!yaLoTengo && faltaDireccion(oferta, yo)) return { texto: 'Te toca', tono: 'toca', acciones: ['anular'], frase: `Te toca: pon tu dirección para que ${nombreOtro} te lo envíe.` }
+      if (!yaLoTengo && faltaDireccion(oferta, yo)) return { texto: 'Te toca', tono: 'toca', acciones: ['anular'], corto: 'Pon tu dirección', frase: `Te toca: pon tu dirección para que ${nombreOtro} te lo envíe.` }
       // Por Bizum o PayPal, sin tu dato no te pueden pagar (1107).
-      if (faltaCobro(oferta, yo)) return { texto: 'Te toca', tono: 'toca', acciones: yaLoTengo ? ['anular'] : ['lo-tengo', 'anular'], frase: `Te toca: pon tu ${COMOS_CON_DATO[oferta.dinero_como].nombre} para que ${nombreOtro} te pague.` }
-      if (!loTieneEl && faltaComoCobrar(oferta, yo) && !pagadoDe(oferta, otro)) return { texto: 'Te toca', tono: 'toca', acciones: yaLoTengo ? ['anular'] : ['lo-tengo', 'anular'], frase: `Te toca: dile a ${nombreOtro} cómo te paga (Bizum o PayPal).` }
-      if (!loTieneEl && faltaCobro(oferta, otro)) return { texto: `Falta su ${COMOS_CON_DATO[oferta.dinero_como].nombre}`, tono: 'espera', acciones: yaLoTengo ? ['anular'] : ['lo-tengo', 'anular'], frase: `Esperando a que ${nombreOtro} ponga su ${COMOS_CON_DATO[oferta.dinero_como].nombre} para pagarle.` }
-      if (!loTieneEl && faltaDireccion(oferta, otro)) return { texto: 'Falta su dirección', tono: 'espera', acciones: yaLoTengo ? ['anular'] : ['lo-tengo', 'anular'], frase: `Esperando a que ${nombreOtro} ponga su dirección para mandárselo.` }
+      if (faltaCobro(oferta, yo)) return { texto: 'Te toca', tono: 'toca', acciones: yaLoTengo ? ['anular'] : ['lo-tengo', 'anular'], corto: `Pon tu ${COMOS_CON_DATO[oferta.dinero_como].nombre}`, frase: `Te toca: pon tu ${COMOS_CON_DATO[oferta.dinero_como].nombre} para que ${nombreOtro} te pague.` }
+      if (!loTieneEl && faltaComoCobrar(oferta, yo) && !pagadoDe(oferta, otro)) return { texto: 'Te toca', tono: 'toca', acciones: yaLoTengo ? ['anular'] : ['lo-tengo', 'anular'], corto: 'Dile cómo te paga', frase: `Te toca: dile a ${nombreOtro} cómo te paga (Bizum o PayPal).` }
+      if (!loTieneEl && faltaCobro(oferta, otro)) return { texto: `Falta su ${COMOS_CON_DATO[oferta.dinero_como].nombre}`, tono: 'espera', acciones: yaLoTengo ? ['anular'] : ['lo-tengo', 'anular'], corto: `Falta su ${COMOS_CON_DATO[oferta.dinero_como].nombre}`, frase: `Esperando a que ${nombreOtro} ponga su ${COMOS_CON_DATO[oferta.dinero_como].nombre} para pagarle.` }
+      if (!loTieneEl && faltaDireccion(oferta, otro)) return { texto: 'Falta su dirección', tono: 'espera', acciones: yaLoTengo ? ['anular'] : ['lo-tengo', 'anular'], corto: 'Falta su dirección', frase: `Esperando a que ${nombreOtro} ponga su dirección para mandárselo.` }
       // Con su dirección, te toca mandarlo y decirlo (1103).
-      if (faltaMandar(oferta, yo)) return { texto: 'Te toca', tono: 'toca', acciones: yaLoTengo ? ['anular'] : ['lo-tengo', 'anular'], frase: pagadoDe(oferta, otro) ? `${nombreOtro} dice que ya te ha pagado: compruébalo, mándaselo y pulsa «Ya lo he enviado».` : `Te toca: mándaselo a ${nombreOtro} y pulsa «Ya lo he enviado».` }
+      if (faltaMandar(oferta, yo)) return { texto: 'Te toca', tono: 'toca', acciones: yaLoTengo ? ['anular'] : ['lo-tengo', 'anular'], corto: 'Mándaselo', frase: pagadoDe(oferta, otro) ? `${nombreOtro} dice que ya te ha pagado: compruébalo, mándaselo y pulsa «Ya lo he enviado».` : `Te toca: mándaselo a ${nombreOtro} y pulsa «Ya lo he enviado».` }
       // Y quien paga, que pague y lo diga (1494).
-      if (faltaPagar(oferta, yo)) return { texto: 'Te toca', tono: 'toca', acciones: yaLoTengo ? ['anular'] : ['lo-tengo', 'anular'], frase: `Te toca: págale ${euros(loQuePaga(oferta, yo))} a ${nombreOtro} y pulsa «Ya te he pagado».` }
+      if (faltaPagar(oferta, yo)) return { texto: 'Te toca', tono: 'toca', acciones: yaLoTengo ? ['anular'] : ['lo-tengo', 'anular'], corto: `Págale ${euros(loQuePaga(oferta, yo))}`, frase: `Te toca: págale ${euros(loQuePaga(oferta, yo))} a ${nombreOtro} y pulsa «Ya te he pagado».` }
       if (!yaLoTengo && enviadoDe(oferta, otro)) {
         const seg = seguimientoDe(oferta, otro)
-        return { texto: 'En camino', tono: 'toca', acciones: ['lo-tengo', 'anular'], frase: `${nombreOtro} ya te lo ha enviado${seg ? ` (seguimiento ${seg})` : ''}. Cuando te llegue, confírmalo.` }
+        return { texto: 'En camino', tono: 'toca', acciones: ['lo-tengo', 'anular'], corto: 'Ya te lo ha enviado', frase: `${nombreOtro} ya te lo ha enviado${seg ? ` (seguimiento ${seg})` : ''}. Cuando te llegue, confírmalo.` }
       }
-      if (!yaLoTengo) return { texto: loTieneEl ? `${nombreOtro} ya tiene lo tuyo` : 'Aceptado', tono: 'toca', acciones: ['lo-tengo', 'anular'], frase: loTieneEl ? `${nombreOtro} ya tiene lo tuyo. Cuando te llegue lo suyo, confírmalo.` : 'Aceptado: mandaos lo vuestro y confírmalo cuando te llegue.' }
-      return { texto: `Esperando a que ${nombreOtro} lo confirme`, tono: 'espera', acciones: ['anular'], frase: `Esperando a que a ${nombreOtro} le llegue lo tuyo y lo confirme.` }
+      if (!yaLoTengo) return { texto: loTieneEl ? `${nombreOtro} ya tiene lo tuyo` : 'Aceptado', tono: 'toca', acciones: ['lo-tengo', 'anular'], corto: !vaPorCorreo(oferta) && !loTieneEl ? 'Quedad y dáoslo' : 'Cuando te llegue, confírmalo', frase: loTieneEl ? `${nombreOtro} ya tiene lo tuyo. Cuando te llegue lo suyo, confírmalo.` : vaPorCorreo(oferta) ? 'Aceptado: mandaos lo vuestro y confírmalo cuando te llegue.' : 'Quedad y cambiaos las cartas; cuando tengas lo suyo, púlsalo. Cuando lo pulséis los dos, las cartas cambian de colección solas.' }
+      return { texto: `Esperando a que ${nombreOtro} lo confirme`, tono: 'espera', acciones: ['anular'], corto: `Esperando a que ${nombreOtro} lo confirme`, frase: `Esperando a que a ${nombreOtro} le llegue lo tuyo y lo confirme.` }
     case 'hecha':
       // Lo hecho se dice como lo que fue (1225): una venta no es un cambio.
-      return { texto: { vendo: 'Venta hecha', compro: 'Compra hecha' }[tipoDe(oferta?.items || [], yo)] || 'Cambio hecho', tono: 'hecho', acciones: oferta?.deshacer_hasta && new Date(oferta.deshacer_hasta) > new Date() ? ['deshacer'] : [], frase: 'Hecho: las cartas ya están en la colección de cada uno.' }
+      return { texto: { vendo: 'Venta hecha', compro: 'Compra hecha' }[tipoDe(oferta?.items || [], yo)] || 'Cambio hecho', tono: 'hecho', acciones: oferta?.deshacer_hasta && new Date(oferta.deshacer_hasta) > new Date() ? ['deshacer'] : [], corto: 'Hecho', frase: 'Hecho: las cartas ya están en la colección de cada uno.' }
     case 'rechazada':
       return { texto: 'Rechazada', tono: 'fin', acciones: [] }
     case 'anulada':
@@ -394,6 +394,112 @@ export function pasosDe(o) {
   if (faltaDireccion(o, o.de) || faltaDireccion(o, o.para)) return { nombres, paso: 2 }
   if (conEnvio && !faltaMandar(o, o.de) && !faltaMandar(o, o.para)) return { nombres, paso: 4 }
   return { nombres, paso: 3 }
+}
+
+// LOS PASOS DE TU TRATO (1495, PINGU: «los pasos a seguir más claros,
+// dependiendo si es una venta, un cambio o una compra»; eligió lo
+// recomendado). En vertical, desde quien mira, con quién hace cada uno y
+// cuándo lo hizo: una compra es Pagar › Te lo envía › Te llega; una venta,
+// Te paga › Enviar › Le llega; un cambio, Os lo enviáis › Os llega; en mano,
+// Os veis y os lo dais. Lo que hacen los dos va en un paso («Los dos»).
+// Cada paso: { id, titulo, quien, estado ('si' | 'ahora' | 'no'), cuando
+// (ISO, si está hecho) }. «Ahora» es lo que ya se puede hacer: lo que hace
+// cada uno no espera a lo del otro si no le hace falta (quien vende puede
+// mandarlo antes de que le paguen), así que puede haber dos a la vez.
+export function pasosDelTrato(o, yo, nombre = 'la otra persona') {
+  if (!o) return []
+  const otro = o.de === yo ? o.para : o.de
+  const recibido = (q) => (q === o.de ? o.recibido_de_at : o.recibido_para_at) || null
+  const hecha = o.estado === 'hecha'
+  const viva = o.estado === 'enviada' || o.estado === 'aceptada'
+  const aceptada = hecha || o.estado === 'aceptada' || Boolean(o.aceptada_at)
+  const quienEs = (q) => (q === yo ? 'Tú' : nombre)
+  const items = o.items || []
+  const manda = (q) => items.some((it) => it.quien === q)
+  const pasos = []
+  // Cada paso por persona; si los dos hacen lo mismo, uno solo de «Los dos».
+  const unoODos = (id, gente, { titulo, ya, hecho, cuando, tras = [] }) => {
+    if (!gente.length) return
+    if (gente.length === 2) {
+      const [a, b] = gente
+      const si = gente.filter(hecho)
+      pasos.push({ id, titulo: titulo.dos, quien: si.length === 1 ? `${ya(si[0])}; ${si[0] === yo ? `falta ${nombre}` : 'faltas tú'}` : 'Los dos', hecho: hecho(a) && hecho(b), cuando: [cuando(a), cuando(b)].filter(Boolean).sort().at(-1) || null, tras })
+      return
+    }
+    const q = gente[0]
+    pasos.push({ id, titulo: q === yo ? titulo.yo : titulo.otro, quien: quienEs(q), hecho: hecho(q), cuando: cuando(q), tras })
+  }
+  const yoAcepto = o.para === yo
+  pasos.push({ id: 'aceptar', titulo: aceptada ? 'Aceptada' : yoAcepto ? 'Aceptar' : 'La acepta', quien: aceptada ? '' : quienEs(o.para), hecho: aceptada, cuando: o.aceptada_at || null, tras: [] })
+  const porCorreo = vaPorCorreo(o)
+  if (!porCorreo) {
+    // En mano: quedáis y cada uno confirma lo suyo.
+    pasos.push({ id: 'mano', titulo: 'Os veis y os lo dais', quien: recibido(yo) && !recibido(otro) ? `Tú ya lo tienes; falta ${nombre}` : recibido(otro) && !recibido(yo) ? `${nombre} ya lo tiene; faltas tú` : 'Los dos', hecho: hecha, cuando: o.hecha_at || null, tras: ['aceptar'] })
+  } else {
+    const gente = [o.de, o.para]
+    // Quien recibe cartas pone su dirección (1102), si se sabe de direcciones.
+    if (o.direcciones) {
+      unoODos('direccion', gente.filter((q) => necesitaDireccion(o, q)), {
+        titulo: { yo: 'Poner tu dirección', otro: 'Pone su dirección', dos: 'Las direcciones' },
+        ya: (q) => (q === yo ? 'Tú ya la has puesto' : `${nombre} ya la ha puesto`),
+        hecho: (q) => hecha || Boolean(o.direcciones[q]) || Boolean(recibido(q)) || Boolean(enviadoDe(o, q === o.de ? o.para : o.de)),
+        cuando: () => null,
+        tras: ['aceptar'],
+      })
+    }
+    // Quien paga (1494): el dinero suyo y el envío si es una venta.
+    const pagadores = gente.filter((q) => loQuePaga(o, q) > 0)
+    unoODos('pagar', pagadores, {
+      titulo: { yo: 'Pagar', otro: 'Te paga', dos: 'Os pagáis' },
+      ya: (q) => (q === yo ? 'Tú ya has pagado' : `${nombre} ya ha pagado`),
+      hecho: (q) => hecha || Boolean(pagadoDe(o, q)) || Boolean(recibido(q === o.de ? o.para : o.de)),
+      cuando: (q) => pagadoDe(o, q),
+      tras: ['aceptar'],
+    })
+    // Quien manda cartas y lo dice (1103), si se sabe de envíos.
+    const mandan = gente.filter(manda)
+    if (sabeEnvios(o)) {
+      unoODos('enviar', mandan, {
+        titulo: { yo: 'Enviar', otro: 'Te lo envía', dos: 'Os lo enviáis' },
+        ya: (q) => (q === yo ? 'Tú ya lo has enviado' : `${nombre} ya lo ha enviado`),
+        hecho: (q) => hecha || Boolean(enviadoDe(o, q)) || Boolean(recibido(q === o.de ? o.para : o.de)),
+        cuando: (q) => enviadoDe(o, q),
+        tras: ['aceptar', 'direccion'],
+      })
+    }
+    // Y quien recibe cartas lo confirma al llegarle.
+    unoODos('llega', gente.filter((q) => mandan.some((m) => m !== q)), {
+      titulo: { yo: 'Te llega', otro: 'Le llega', dos: 'Os llega' },
+      ya: (q) => (q === yo ? 'A ti ya te ha llegado' : `A ${nombre} ya le ha llegado`),
+      hecho: (q) => hecha || Boolean(recibido(q)),
+      cuando: (q) => recibido(q),
+      tras: sabeEnvios(o) ? ['enviar'] : ['aceptar', 'direccion'],
+    })
+  }
+  // Lo último es confirmar: quien solo recibe dinero lo hace con «Dinero recibido».
+  const faltan = o.estado === 'aceptada' ? [yo, otro].filter((q) => !recibido(q)) : []
+  const queFalta = faltan.length === 1 ? (faltan[0] === yo ? 'Falta que lo confirmes tú' : `Falta que lo confirme ${nombre}`) : 'Las cartas cambian de colección solas'
+  pasos.push({ id: 'hecho', titulo: 'Hecho', quien: hecha ? '' : queFalta, hecho: hecha, cuando: o.hecha_at || null, tras: pasos.map((p) => p.id) })
+  const hechoId = new Set(pasos.filter((p) => p.hecho).map((p) => p.id))
+  return pasos.map(({ hecho, tras, ...p }) => ({
+    ...p,
+    estado: hecho ? 'si' : viva && tras.every((t) => hechoId.has(t) || !pasos.some((x) => x.id === t)) ? 'ahora' : 'no',
+    cuando: hecho ? p.cuando : null,
+  }))
+}
+
+// «Hoy, 10:12», «Ayer, 18:40», «El lunes» o «3 nov.»: cuándo se hizo un paso.
+export function cuandoCorto(iso, ahora = new Date()) {
+  if (!iso) return ''
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return ''
+  const dia = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime()
+  const dias = Math.round((dia(ahora) - dia(d)) / 86400000)
+  const hora = d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
+  if (dias <= 0) return `Hoy, ${hora}`
+  if (dias === 1) return `Ayer, ${hora}`
+  if (dias < 7) return `El ${d.toLocaleDateString('es-ES', { weekday: 'long' })}`
+  return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', ...(d.getFullYear() !== ahora.getFullYear() ? { year: 'numeric' } : {}) })
 }
 
 // Viva = lo que todavía pide algo a alguien (o se puede deshacer).

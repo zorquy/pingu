@@ -144,6 +144,15 @@
   PayPal no deja al comprador a ciegas: quien cobra lo elige después
   (`cambio_cobro_poner` con `p_como`). Y la ayuda nunca promete un botón que la
   tarjeta no tiene: un paso nuevo cambia los dos.
+- **Un trato abierto dice primero lo que te toca, y los pasos son los de ESE
+  trato** (tanda 1495, PINGU: «los pasos a seguir más claros, dependiendo si es
+  una venta, un cambio o una compra»). Arriba, «Ahora te toca» con el `corto` de
+  `estadoDe` y UN botón grande: si hay que pagar, mandar o poner un dato, ese
+  manda y «Recibido» va en pequeño. Los pasos salen de `pasosDelTrato` (compra,
+  venta, cambio, en mano) con quién y cuándo; un paso nuevo del trato se añade
+  ahí, no en la tarjeta. Cambiarla y Anular van en «⋯», que es un BOTÓN con su
+  menú: un `details` dentro del `details` del trato le da dos `summary` y las
+  pruebas que abren la tarjeta por su `summary` dejan de saber cuál pulsar.
 - **Cómo funciona un trato se cuenta en UN sitio: `js/cambio-ayuda.js`**
   (tanda 1238, PINGU: «me ha dicho: ¿cómo funciona esto? Soy nuevo»): los
   cuatro pasos de ESE trato (`pasosDeAyuda`, por tipo, envío y quién mira), el

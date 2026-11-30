@@ -33,10 +33,12 @@ export function pasosDeAyuda({ tipo = 'cambio', correo = null, propones = false,
     : `Por correo, cada uno pone su dirección${cobro}. Mandas ${mandas} y pulsas «Ya lo he enviado».`
   const enMano = `En mano, quedáis y os dais ${tipo === 'cambio' ? 'las cartas' : 'las cartas y el dinero'}.`
   const tercero = correo === true ? porCorreo : correo === false ? enMano : `${enMano} ${porCorreo}`
+  // El nombre del paso, el mismo que en los pasos del trato (1495).
+  const mandar = correo === false ? 'Os veis y os lo dais' : correo === true ? { compro: 'Pagas y te lo envía', vendo: 'Te paga y lo envías', cambio: 'Os lo enviáis' }[tipo] || 'Os lo mandáis' : 'Os lo mandáis'
   return [
     { titulo: propones ? 'Propones' : 'Te hacen una propuesta', texto: `${primero} Nada se mueve todavía.`, icono: 'edit' },
     { titulo: propones ? `${nombre || 'Te'} acepta` : 'Aceptas', texto: propones ? `${Otro} elige en mano o por correo y acepta, te propone otra cosa o la rechaza. Te llega un aviso.` : 'Eliges en mano o por correo y aceptas. Si algo no te cuadra, «Cambiar algo» le manda otra versión; o la rechazas.', icono: 'check' },
-    { titulo: 'Os lo mandáis', texto: tercero, icono: 'package' },
+    { titulo: mandar, texto: tercero, icono: 'package' },
     { titulo: 'Confirmáis y listo', texto: 'Cuando a cada uno le llega lo suyo, lo confirma. Las cartas cambian de colección solas y os podéis valorar.', icono: 'star' },
   ]
 }

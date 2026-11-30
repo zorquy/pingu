@@ -231,12 +231,73 @@ html:has(.cp-dialogo[open]) { overflow: hidden; }
 .cp-quien li { display: flex; justify-content: space-between; gap: var(--e-sm); }
 .cp-quien li span:last-child { color: var(--text-mid); font-weight: 700; white-space: nowrap; }
 .cp-quien .cp-ya { color: var(--success); }
-.cp-pasos { display: flex; margin: 0; padding: 0; list-style: none; color: var(--text-mid); font-size: var(--t-2xs); text-align: center; }
-.cp-pasos li { position: relative; flex: 1; padding-top: var(--e-md); }
-.cp-pasos li::before { content: ''; position: absolute; top: 0; left: 50%; width: 12px; height: 12px; transform: translateX(-50%); border-radius: 50%; background: var(--border-strong); }
+
+/* TRATOS MÁS SENCILLOS (1495, PINGU eligió lo recomendado). El color dice el
+   tipo: compra azul, venta verde, cambio oro; los mismos tonos que los tipos
+   de torneo (1462), que ya traen su par claro y oscuro. */
+.cp-tipo-compro { --cp-tipo: var(--tipo-online); }
+.cp-tipo-vendo { --cp-tipo: var(--tipo-persona); }
+.cp-tipo-cambio { --cp-tipo: var(--tipo-oficial); }
+
+/* «Ahora te toca»: lo único que tienes que hacer, en grande y con su botón. */
+.cp-t-ahora { display: grid; gap: var(--e-sm); padding: var(--e-md); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--bg); }
+.cp-t-ahora.tono-toca { border: 2px solid var(--cp-tipo, var(--acento)); background: color-mix(in srgb, var(--cp-tipo, var(--acento)) 8%, var(--white)); }
+.cp-t-ahora.tono-hecho { border-color: var(--success); }
+.cp-t-ahora-rot { margin: 0; color: var(--text-mid); font-size: var(--t-2xs); font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; }
+.cp-t-ahora.tono-toca .cp-t-ahora-rot { color: var(--cp-tipo, var(--acento)); }
+.cp-t-ahora-tit { margin: 0; font-family: var(--font-display); font-size: var(--t-xl); line-height: 1.2; text-wrap: balance; }
+.cp-t-ahora .cp-t-ayuda { color: var(--text-mid); font-size: var(--t-sm); }
+.cp-t-ahora .cp-t-acciones { justify-content: flex-start; align-items: center; }
+.cp-t-ahora .cp-t-acciones .btn-primary { min-height: 44px; padding-inline: var(--e-lg); }
+
+/* Lo que os cambiáis, de un vistazo: abanico ⇄ abanico, el dinero en ficha. */
+.cp-t-cambian { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--e-sm); padding: var(--e-md); border-radius: var(--radius-lg); background: var(--ice); }
+.cp-t-cambia { display: grid; justify-items: center; gap: var(--e-xs); min-width: 0; text-align: center; }
+.cp-t-cambia > small { color: var(--text-mid); font-size: var(--t-2xs); font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+.cp-t-abanico { display: flex; align-items: center; }
+.cp-t-abanico .cp-mini { width: 52px; box-shadow: var(--shadow-sm); }
+.cp-t-abanico .cp-mini + .cp-mini { margin-left: -22px; }
+.cp-t-abanico-mas { margin-left: var(--e-xs); color: var(--text-mid); font-size: var(--t-xs); font-weight: 700; }
+.cp-t-ficha { padding: var(--e-xs) var(--e-sm); border-radius: var(--radius-md); background: var(--warning-bg); color: var(--warning); font-family: var(--font-marca); font-size: var(--t-lg); font-variant-numeric: tabular-nums; }
+.cp-t-cambia-tot { color: var(--text-mid); font-size: var(--t-xs); font-weight: 700; }
+.cp-t-cambia-flecha { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--white); color: var(--cp-tipo, var(--acento)); }
+
+/* Los pasos de ESTE trato, en vertical: lo hecho en verde con su cuándo, lo
+   que toca en el color del tipo y lo que falta en gris, con quién lo hace. */
+.cp-pasos { display: grid; margin: 0; padding: 0; list-style: none; }
+.cp-pasos li { position: relative; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: var(--e-sm); align-items: start; padding-bottom: var(--e-md); }
+.cp-pasos li::before { content: ''; position: absolute; top: 28px; bottom: 0; left: 13px; width: 2px; background: var(--border); }
+.cp-pasos li:last-child { padding-bottom: 0; }
+.cp-pasos li:last-child::before { display: none; }
 .cp-pasos li.hecho::before { background: var(--success); }
-.cp-pasos li.ahora { color: var(--text); font-weight: 700; }
-.cp-pasos li.ahora::before { background: var(--navy-solid); box-shadow: 0 0 0 3px var(--ice); }
+.cp-paso-bola { display: grid; place-items: center; width: 28px; height: 28px; border: 2px solid var(--border-strong); border-radius: 50%; background: var(--white); color: var(--text-dim); }
+.cp-pasos li.hecho .cp-paso-bola { border-color: var(--success); background: var(--success); color: var(--blanco-fijo); }
+.cp-pasos li.ahora .cp-paso-bola { border-color: var(--cp-tipo, var(--acento)); background: var(--cp-tipo, var(--acento)); color: var(--white); box-shadow: 0 0 0 4px color-mix(in srgb, var(--cp-tipo, var(--acento)) 22%, transparent); }
+.cp-paso-txt { display: grid; min-width: 0; padding-top: 3px; line-height: 1.3; }
+.cp-paso-txt b { font-size: var(--t-sm); }
+.cp-paso-txt small { color: var(--text-mid); font-size: var(--t-xs); }
+.cp-pasos li:not(.hecho, .ahora) .cp-paso-txt b { color: var(--text-mid); font-weight: 600; }
+
+/* «⋯»: Cambiarla, Anular y escribirle, sin competir con lo importante. */
+.cp-t-mas { position: relative; flex-shrink: 0; }
+.cp-t-mas-menu[hidden] { display: none; }
+.cp-t-acciones .cp-t-mas { margin-left: auto; }
+.cp-t-mas-menu { position: absolute; top: calc(100% + var(--e-xs)); right: 0; z-index: 3; display: grid; min-width: 220px; padding: var(--e-xs); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); background: var(--white); box-shadow: var(--shadow-lg); }
+.cp-t-acciones .cp-t-mas-menu { top: auto; bottom: calc(100% + var(--e-xs)); }
+.cp-t-mas-menu > * { display: flex; align-items: center; gap: var(--e-sm); min-height: 44px; padding: 0 var(--e-md); border: 0; border-radius: var(--radius-md); background: transparent; color: var(--text); font: inherit; font-size: var(--t-sm); font-weight: 600; text-align: left; text-decoration: none; cursor: pointer; }
+.cp-t-mas-menu > :hover { background: var(--ice); }
+.cp-t-mas-menu svg { flex: none; color: var(--text-mid); }
+.cp-t-mas-menu .cp-t-mas-peligro, .cp-t-mas-menu .cp-t-mas-peligro svg { color: var(--danger); }
+
+/* Las dos columnas solo existen en el pop-up ancho; si no, cada pieza va en
+   su orden: lo que te toca, lo que os cambiáis, los pasos y el detalle. */
+.cp-t-col { display: contents; }
+.cp-t-ahora { order: 1; }
+.cp-t-cambian { order: 2; }
+.cp-pasos { order: 3; }
+.cp-quien { order: 4; }
+.cp-t-lados { order: 5; }
+.cp-t-nota { order: 6; }
 
 .cp-proponer-fila { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-sm); }
 .cp-caja { display: grid; gap: var(--e-sm); margin-bottom: var(--e-md); }
@@ -439,7 +500,7 @@ html:has(.cp-dialogo[open]) { overflow: hidden; }
   position: absolute;
   inset: 0 0 auto;
   height: 2px;
-  background: linear-gradient(90deg, var(--acento), transparent 80%);
+  background: linear-gradient(90deg, var(--cp-tipo, var(--acento)), transparent 80%);
 }
 .cp-trato > summary {
   display: grid;
@@ -456,8 +517,8 @@ html:has(.cp-dialogo[open]) { overflow: hidden; }
   flex-shrink: 0;
   padding: 2px var(--e-sm);
   border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--acento) 18%, transparent);
-  color: var(--text);
+  background: color-mix(in srgb, var(--cp-tipo, var(--acento)) 16%, transparent);
+  color: var(--cp-tipo, var(--text));
   font-size: var(--t-2xs);
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -490,9 +551,11 @@ html:has(.cp-dialogo[open]) { overflow: hidden; }
 }
 .cp-trato-pasos { display: grid; grid-auto-columns: 1fr; grid-auto-flow: column; gap: var(--e-xs); }
 .cp-trato-pasos i { height: 4px; border-radius: var(--radius-pill); background: var(--border); }
-.cp-trato-pasos i.hecho { background: var(--acento); }
+.cp-trato-pasos i.hecho { background: var(--success); }
+.cp-trato-pasos i.ahora { background: var(--cp-tipo, var(--acento)); }
 .cp-trato-pie { display: flex; align-items: center; justify-content: space-between; gap: var(--e-sm); }
 .cp-trato-pie small { color: var(--text-mid); font-size: var(--t-xs); line-height: 1.35; }
+.cp-trato-pie small b { color: var(--cp-tipo, var(--acento)); }
 .cp-trato .cp-linea-ver {
   flex-shrink: 0;
   min-height: 36px;
@@ -500,7 +563,7 @@ html:has(.cp-dialogo[open]) { overflow: hidden; }
   background: var(--acento);
   color: var(--acento-texto);
 }
-.cp-trato.cp-toca { border-color: color-mix(in srgb, var(--acento) 60%, var(--border)); }
+.cp-trato.cp-toca { border-color: color-mix(in srgb, var(--cp-tipo, var(--acento)) 60%, var(--border)); }
 .cp-sin-tratos {
   display: flex;
   align-items: center;
@@ -568,7 +631,6 @@ html:has(.cp-dialogo[open]) { overflow: hidden; }
    va, escribirle y cerrar), los pasos, lo que das y recibes UNA vez y la caja
    «Ahora te toca» con lo único pendiente. Contraoferta, Rechazar y Anular,
    como texto. Fuera del pop-up, `.cp-t-ahora` no pinta nada. */
-.cp-t-ahora { display: contents; }
 .cp-trato-dialogo {
   inset: 0;
   width: min(560px, calc(100% - 32px));
@@ -621,16 +683,15 @@ html:has(.cp-trato-dialogo[open]) { overflow: hidden; }
 .cp-dlg-ico:hover { color: var(--text); }
 .cp-trato-dialogo .cp-tarjeta { gap: var(--e-md); padding: var(--e-md); border: 0; border-radius: 0; background: transparent; }
 .cp-trato-dialogo .cp-t-cab { display: none; }
-.cp-trato-dialogo .cp-t-ahora:has(> *) {
-  display: grid;
-  gap: var(--e-sm);
-  padding: var(--e-md);
-  border: 1px solid var(--acento);
-  border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--acento) 10%, var(--white));
-}
-.cp-trato-dialogo .cp-t-ahora > .cp-t-ayuda:first-child { margin: 0; color: var(--text); font-weight: 600; }
 .cp-trato-dialogo .cp-t-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-xs) var(--e-md); }
+/* En el PC (1495), a dos columnas: lo que te toca y los pasos a la
+   izquierda, lo que os cambiáis con cada carta y su precio a la derecha. */
+@media (min-width: 900px) {
+  .cp-trato-dialogo { width: min(880px, calc(100% - 32px)); }
+  .cp-trato-dialogo .cp-tarjeta { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: start; gap: var(--e-lg); padding: var(--e-lg); }
+  .cp-trato-dialogo .cp-t-col { display: grid; gap: var(--e-md); align-content: start; min-width: 0; }
+  .cp-trato-dialogo .cp-t-lados { grid-template-columns: minmax(0, 1fr); }
+}
 .cp-trato-dialogo .cp-t-acciones .btn-primary { min-height: 44px; padding-inline: var(--e-lg); }
 .cp-trato-dialogo .cp-t-acciones .btn-secondary {
   min-height: 44px;

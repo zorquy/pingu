@@ -4,6 +4,42 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-11-30 (731) — PINGU-Claude (1495 — Tratos más sencillos)
+
+**Hecho** (PINGU: «¿podemos modernizar un poquito más el apartado de cambios,
+compras y ventas? Los pasos a seguir más claros, dependiendo si es una venta,
+un cambio o una compra. Más sencillo, más visual»; de la propuesta con
+imágenes eligió lo recomendado):
+- El trato abierto empieza por **«Ahora te toca»**: en grande lo único que
+  tienes que hacer («Págale 57,06 €», «Mándaselo», «Quedad y dáoslo», «Elige el
+  envío y acepta»), su frase y UN botón grande; si lo tuyo es pagar o mandar,
+  «Cartas recibidas» queda en pequeño.
+- **Los pasos de TU trato**, en vertical, con quién hace cada uno y cuándo lo
+  hizo (`pasosDelTrato`): una compra es Pagar › Te lo envía › Te llega; una
+  venta, Te paga › Enviar › Le llega; un cambio por correo, Os lo enviáis › Os
+  llega; en mano, Os veis y os lo dais. Sustituyen a los seis puntos iguales
+  para todo (`pasosDe` sigue para la ayuda vieja y las pruebas).
+- **Lo que os cambiáis, de un vistazo**: abanico ⇄ abanico con el dinero en
+  ficha; debajo sigue el detalle carta a carta con su precio.
+- Cada tipo con su color (compra azul, venta verde, cambio oro), en el chip,
+  la barra y la caja. En el PC, el pop-up a dos columnas.
+- Cambiarla (la tuya), Anular y Escribirle van en **«⋯»** (un botón con su
+  menú: el trato ya es un `details`); Contraoferta y Rechazar siguen a la vista.
+- «En curso» y la tarjeta de Mensajes: lo que te toca primero, la barra de los
+  pasos de ese trato y «Te toca: págale 57,06 €». La ayuda «Cómo funciona»
+  llama al tercer paso como el trato («Pagas y te lo envía»…).
+- Sin migración.
+
+**Ficheros**: `js/cambio-propuesta-puro.js`, `js/cambio-propuesta.js`,
+`js/cambio-ayuda.js`, `css/cambio-propuesta.css`, `normas/coleccion.md`.
+
+**Pruebas** (rama `pruebas`): nueva `test-tanda-1495-pantalla.mjs` (compra,
+venta, cambio en mano y una recibida, en PC, móvil y Mensajes; `PD_OSCURO=1`
+para el oscuro); 942, 1102, 1103 y 1107 al día (los pasos nuevos y la frase con
+mayúscula); 942, 1098–1110, 1146, 1238, 1241, 1269, 1493 y 1494 en verde.
+
+**Pendiente**: el formulario de proponer (el editor) no entra en esta tanda.
+
 ## 2026-11-30 (730) — PINGU-Claude (1494 — El pago de un trato: «Ya te he pagado» y a dónde pagar)
 
 **Hecho** (PINGU, comprando por correo: «a mí solo me sale el botón de cartas

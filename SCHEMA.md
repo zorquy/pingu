@@ -55231,6 +55231,26 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1495 — Tratos más sencillos
+
+Sin migración. `pasosDelTrato(o, yo, nombre)` (cambio-propuesta-puro.js) da los
+pasos de un trato desde quien mira: `{ id, titulo, quien, estado ('si' | 'ahora'
+| 'no'), cuando }` con `id` en `aceptar`, `direccion`, `pagar`, `enviar`, `llega`,
+`mano` y `hecho`; lo que hacen los dos va en un paso («Los dos», o «Tú ya lo has
+enviado; falta X»). «Ahora» es lo que ya se puede hacer (cada paso dice tras qué
+va), así que puede haber dos a la vez: quien vende puede mandarlo antes de que le
+paguen. `cuandoCorto(iso)` dice «Hoy, 10:12», «Ayer, 18:40», «El lunes» o «3 nov».
+`estadoDe` gana `corto`, el título de «Ahora te toca». En cambio-propuesta.js,
+`tarjetaHtml(o, { …, masFuera })` pinta `.cp-t-ahora` (rótulo, título, frase, lo
+de antes y las acciones), `.cp-t-cambian` (abanico ⇄ abanico, `.cp-t-ficha`),
+`ol.cp-pasos` en vertical (`li.hecho` / `li.ahora` con `data-paso`), `.cp-quien`
+y `.cp-t-lados`, repartidos en `.cp-t-col-a` y `.cp-t-col-b` (dos columnas solo
+en el pop-up desde 900 px; si no, `display: contents` y `order`). `masHtml` es el
+«⋯» (`[data-cp-mas]` y `.cp-t-mas-menu[hidden]`, lo abre y cierra
+`engancharAcciones`) con Escribir, Cambiarla y Anular. El tipo da el color con
+`cp-tipo-{compro,vendo,cambio}` → `--cp-tipo` (los tonos de `--tipo-online`,
+`--tipo-persona` y `--tipo-oficial`).
+
 ## Tanda 1494 — El pago de un trato
 
 Migración `supabase-migration-1494-cambio-pagado.sql`: `trade_offers.pagado_de_at`
