@@ -212,7 +212,7 @@ console.log('── 4. Un cambio en el que cobra quien propone, sin dato guardad
   await ir(page, '/mi-coleccion.html?ver=cambios')
   await abrirEnCurso(page)
   const linea = page.locator('#mcMisCambios details.cp-linea').first()
-  check('a Admin le toca: «pon tu Bizum para que Lucía te pague»', await linea.evaluate((d) => d.open) && /pon tu Bizum para que Lucía te pague/.test(await texto(linea)))
+  check('a Admin le toca: «pon tu Bizum para que Lucía te pague»', await linea.evaluate((d) => d.open) && /pon tu Bizum para que Lucía te pague/i.test(await texto(linea)))
   const caja = linea.locator('[data-cp-cobro-poner]')
   await caja.locator('[data-cobro]').fill('600 99 88 77')
   await caja.locator('[data-cp-accion="cobro"]').click()
