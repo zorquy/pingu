@@ -4,6 +4,42 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-11-30 (732) — PINGU-Claude (1496 — Tratos: filas, recibo y el pago comprobado)
+
+**Hecho** (PINGU, de la propuesta con capturas «Tratos: otras formas»: «dale
+con lo recomendado»; y «si yo le doy ya he pagado y pasa al siguiente paso sin
+confirmar que el pago está hecho, ¿qué?»):
+- **«En curso» en filas** (la 2): «Te toca · N» y «Esperando · N», una fila por
+  trato con un anillo alrededor de la cara (cuánto va, en el color del tipo),
+  el tipo, «Te toca: …» y lo que recibes a la derecha. En Mensajes, la misma
+  fila sin rótulos; encogida, las cartas y «Ver y responder».
+- **El trato como un recibo** (la D): arriba las cartas en grande (lo que
+  recibes, o lo que das si no te llegan cartas) y el otro lado en una píldora;
+  una barra con el paso de ahora («Pagar · Paso 3 de 6») que se abre a los
+  pasos enteros; «Ahora te toca»; el detalle; y EL botón en una barra fija
+  abajo (`.cp-t-pie`). Ya no hay dos columnas en el PC: el pop-up es de 560.
+- **El pago se comprueba** (`esperaPago`): en una venta por correo, «Ya te he
+  pagado» solo avisa; quien vende ve «Esperando a que te pague» y, dicho,
+  «Comprueba el pago» con «Dinero recibido» como botón grande; «Ya lo he
+  enviado» no sale hasta entonces. Quien compra, «Esperando a que confirme tu
+  pago» y luego «…a que te lo envíe». El paso «Pagar» se da por hecho cuando
+  lo CONFIRMA quien cobra, y «Te lo envía» va tras él. La ayuda lo cuenta igual.
+- Sin migración.
+
+**Ficheros**: `js/cambio-propuesta-puro.js`, `js/cambio-propuesta.js`,
+`js/cambio-ayuda.js`, `css/cambio-propuesta.css`, `css/mensajes.css`,
+`normas/coleccion.md`.
+
+**Pruebas** (rama `pruebas`): nueva `test-tanda-1496-pantalla.mjs` (el pago
+comprobado, las filas, el recibo con su botón fijo, el móvil y Mensajes); la
+1495 se queda con sus pasos, al día con el pago; el doble de Supabase aprende
+`cambio_pagado`. Al día con las filas, el botón abajo y el pago comprobado:
+942, 1100, 1102, 1103, 1107, 1238, 1269 y 1494. En verde además 1098, 1099,
+1101, 1105, 1108–1110, 1146, 1241 y 1493; la 1217 sigue con sus tres rojos de
+torneos, de antes.
+
+**Pendiente**: nada; el editor de proponer sigue fuera.
+
 ## 2026-11-30 (731) — PINGU-Claude (1495 — Tratos más sencillos)
 
 **Hecho** (PINGU: «¿podemos modernizar un poquito más el apartado de cambios,

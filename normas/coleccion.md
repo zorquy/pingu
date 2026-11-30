@@ -144,6 +144,17 @@
   PayPal no deja al comprador a ciegas: quien cobra lo elige después
   (`cambio_cobro_poner` con `p_como`). Y la ayuda nunca promete un botón que la
   tarjeta no tiene: un paso nuevo cambia los dos.
+- **«Ya te he pagado» avisa; no da el pago por hecho** (tanda 1496, PINGU:
+  «si le doy ya he pagado y pasa al siguiente paso sin confirmar que el pago
+  está hecho, ¿qué?»). En una venta por correo, quien vende COMPRUEBA el pago
+  («Dinero recibido») antes de que le salga «Ya lo he enviado» (`esperaPago`),
+  y el paso «Pagar» solo se marca con la confirmación de quien cobra. Nada se
+  mueve de colección hasta que confirman los dos.
+- **El botón principal de un trato va en la barra fija de abajo** (1496,
+  `.cp-t-pie`): se saca el PRIMER `.btn-primary` de lo de ahora y se deja
+  dentro de `.cp-tarjeta`, porque los oyentes buscan ahí la dirección, el
+  seguimiento o el Bizum. Un botón nuevo que lea un campo lo busca por
+  `.cp-tarjeta`, nunca por su sección.
 - **Un trato abierto dice primero lo que te toca, y los pasos son los de ESE
   trato** (tanda 1495, PINGU: «los pasos a seguir más claros, dependiendo si es
   una venta, un cambio o una compra»). Arriba, «Ahora te toca» con el `corto` de

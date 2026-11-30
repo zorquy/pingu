@@ -28,9 +28,12 @@ export function pasosDeAyuda({ tipo = 'cambio', correo = null, propones = false,
   const cobro = tipo === 'vendo' ? ' y tú tu Bizum o PayPal para cobrar' : tipo === 'compro' ? '; tú le pagas por Bizum o PayPal' : ''
   // Quien compra paga y lo dice con «Ya te he pagado» (1494): antes se le
   // prometía «Ya lo he enviado», que solo existe para las cartas.
+  // Y en una venta, primero se comprueba el pago y luego se manda (1496).
   const porCorreo = tipo === 'compro'
-    ? 'Por correo, tú pones tu dirección y le pagas por Bizum o PayPal; cuando lo hayas hecho, pulsas «Ya te he pagado».'
-    : `Por correo, cada uno pone su dirección${cobro}. Mandas ${mandas} y pulsas «Ya lo he enviado».`
+    ? `Por correo, tú pones tu dirección y le pagas por Bizum o PayPal; cuando lo hayas hecho, pulsas «Ya te he pagado». En cuanto ${otro} lo compruebe, te lo manda.`
+    : tipo === 'vendo'
+      ? `Por correo, ${otro} pone su dirección y tú tu Bizum o PayPal. Cuando te diga que te ha pagado, lo compruebas («Dinero recibido»), le mandas tus cartas y pulsas «Ya lo he enviado».`
+      : `Por correo, cada uno pone su dirección${cobro}. Mandas ${mandas} y pulsas «Ya lo he enviado».`
   const enMano = `En mano, quedáis y os dais ${tipo === 'cambio' ? 'las cartas' : 'las cartas y el dinero'}.`
   const tercero = correo === true ? porCorreo : correo === false ? enMano : `${enMano} ${porCorreo}`
   // El nombre del paso, el mismo que en los pasos del trato (1495).

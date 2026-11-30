@@ -55231,6 +55231,25 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1496 — Tratos: filas, recibo y el pago comprobado
+
+Sin migración. `esperaPago(o, quien)` (cambio-propuesta-puro.js): en una venta por
+correo (quien paga no manda cartas), a quien cobra le falta «Dinero recibido»;
+`estadoDe` le da «Esperando a que te pague» (espera) o, con `pagado_*_at`,
+«Comprueba el pago» (toca, `lo-tengo`), y a quien paga «Esperando a que confirme
+tu pago» y «…a que te lo envíe». En `pasosDelTrato`, «Pagar» está hecho con el
+`recibido_*_at` de quien cobra (su `cuando`), y en una venta «Enviar» va tras
+«Pagar». `enviadoHtml` no sale mientras `esperaPago`. En cambio-propuesta.js,
+`tarjetaHtml` pinta `reciboHtml` (`.cp-t-cambian` con `.cp-t-grande` y
+`.cp-t-otro`), `pasosHtml` (`[data-cp-pasos]` con `.cp-t-barra`, que abre el
+`ol.cp-pasos[hidden]`; lo abre `engancharAcciones`), `.cp-t-ahora`, `.cp-t-lados`,
+`.cp-quien` y `.cp-t-pie`, a donde baja el PRIMER `.btn-primary` de lo de ahora
+(sigue dentro de `.cp-tarjeta`, donde los oyentes buscan sus datos). La lista
+(`tratosEnTarjetasHtml`) pinta filas: `.cp-trato-anillo` (`--p`, hechos/pasos),
+`.cp-trato-cab`, `.cp-trato-pie`, un solo `.cp-trato-lado` (lo que recibes) y
+`.cp-trato-ir`; `.cp-trato-pasos` sigue en el DOM, escondida; en Cruces, con
+`p.cp-tratos-rot` («Te toca · N», «Esperando · N»).
+
 ## Tanda 1495 — Tratos más sencillos
 
 Sin migración. `pasosDelTrato(o, yo, nombre)` (cambio-propuesta-puro.js) da los
