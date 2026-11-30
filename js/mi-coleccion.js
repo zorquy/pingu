@@ -89,6 +89,7 @@ import { albumesDeLaLateral, albumesHtml, engancharArrastre } from './mi-colecci
 import { encolar, vaciarCola, copiaDeColeccion, guardarCopia } from './mi-coleccion/cola.js'
 import * as sinRed from './mi-coleccion/sin-red.js'
 import * as enNavegador from './coleccion-local.js'
+import { apuntarVisto } from './vistos.js'
 
 const $ = (id) => document.getElementById(id)
 const params = new URLSearchParams(location.search)
@@ -2397,6 +2398,8 @@ function pintarPasosDeLaFicha() {
 // TU copia de esa versión o, si no la tienes, la ficha EN esa versión —con
 // «Añadir» de esa—; antes abría la que tuvieras y el «+» sumaba otra de esa.
 function abrirCarta(cardId, carta = null, variante = null) {
+  // Para «Lo último que has visto» de /buscar (1504).
+  apuntarVisto({ tipo: 'carta', id: cardId })
   // La carta puede no estar en `cartas`: ese mapa es el de TU colección,
   // y aquí se abre cualquiera. Se busca donde esté a la vista —la
   // colección abierta o la especie abierta— y se guarda, que es lo que

@@ -17,6 +17,7 @@ import { montarSugerencia, creditosHtml } from './guide-suggestions.js'
 import { laVeLaGente, estadoDeGuia } from './guia-estado.js'
 import { atributosDeRango, COLUMNAS_RANGO } from './rangos.js'
 import { portadaDeArticuloHtml, importanteHtml, minutosQueQuedan, numerarApartados, indiceHtml } from './articulo-cabecera.js'
+import { apuntarVisto } from './vistos.js'
 
 
 const slug = slugDeArticuloEnLaUrl()
@@ -246,6 +247,7 @@ async function init() {
   }
 
   document.title = `${guide.title} — PokeDoc`
+  apuntarVisto({ tipo: 'guia', id: guide.id, titulo: guide.title, href: location.pathname, noticia: guide.kind === 'news' })
   supabase.from('guides').update({ view_count: (guide.view_count || 0) + 1 }).eq('id', guide.id)
 
   // Una NOTICIA no la firma nadie (tanda 289).

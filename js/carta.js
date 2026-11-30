@@ -40,6 +40,7 @@ import {
   COLUMNAS_FICHA,
 } from './carta-nucleo.js'
 import { mercadoDeRuta, elegirCartaDeRuta } from './carta-ruta.js'
+import { apuntarVisto } from './vistos.js'
 
 // El catálogo lo dice la carta (986): /carta abría solo las occidentales, y
 // «Ficha completa» de una japonesa daba «Carta no encontrada».
@@ -203,6 +204,8 @@ async function conDetalleDeTCGdex(carta, idiomas = undefined) {
 }
 
 function pintar(carta, set, play = null, legalidad = null, repintarIgual = false) {
+  // Para «Lo último que has visto» de /buscar (1504).
+  apuntarVisto({ tipo: 'carta', id: carta.id })
   document.title = `${nombreDeCarta(carta)} — ${nombreDeSet(set) || 'Pokémon TCG'} — PokeDoc`
 
   const miga = $('migaColeccion')

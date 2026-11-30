@@ -56,6 +56,7 @@ import { atributosDeRango, COLUMNAS_RANGO } from '../rangos.js'
 import { artePokemonHtml } from '../arte-pokemon.js'
 import { dexesDeNombre } from './arquetipos.js'
 import { idDeArte } from './sprites-pokemon.js'
+import { apuntarVisto } from '../vistos.js'
 
 // El módulo de las rondas, cuando llega (1011): antes, nada que leer de él.
 let ronda = null
@@ -279,6 +280,7 @@ function pintarFicha() {
   // La barra pegada del móvil (858) ya no hace falta (1341): la cabecera es
   // una línea y lo que se queda arriba al bajar son las pestañas.
   document.title = `${torneo.name} — PokeDoc`
+  apuntarVisto({ tipo: 'torneo', id: torneo.id, titulo: torneo.name, href: `/torneo?slug=${encodeURIComponent(torneo.slug)}` })
   // El banner (tanda 242): solo si lo hay; si no carga, se esconde —
   // nunca el icono roto del navegador presidiendo la ficha.
   const banner = $('torneoBanner')

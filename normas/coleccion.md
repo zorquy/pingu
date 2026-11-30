@@ -631,3 +631,13 @@
   alias por carta, de 40 en 40: nada de una petición por carta. Y «lo que te
   falta de tus colecciones» son las expansiones que TÚ marcas (Ibai: «todas
   las empezadas no creo que sea lo correcto»), nunca todas por defecto.
+- **Lo que abres se apunta para «Lo último que has visto»** (tanda 1504,
+  PINGU eligió lo recomendado de «Más app, segunda tanda»): `apuntarVisto` de
+  `js/vistos.js`, en ESTE navegador (`pd-vistos`, como mucho 16, sin la base).
+  La apuntan la ficha (/carta), la ficha rápida, el `abrirCarta` de Mi
+  colección (que cubre /cartas), el hilo, el torneo y la guía o noticia. Una
+  pantalla nueva que abra una de esas cosas la apunta igual; un tipo nuevo
+  lleva su icono y su nombre en `ICONO_VISTO`/`QUE_ES` de `js/search.js`. Una
+  carta se guarda por su id y /buscar la pide con su precio de hoy
+  (`cartasConPrecio` de `js/buscar-antes.js`); lo demás, con el título y la
+  dirección de cuando se vio.

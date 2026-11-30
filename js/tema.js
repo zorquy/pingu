@@ -34,6 +34,7 @@ import { engancharCompartir } from './compartir.js'
 import { cargarEncuesta, encuestaHtml, engancharEncuesta } from './encuesta.js'
 import { engancharAutocompletarMenciones } from './mencion-autocompletar.js'
 import { citaDeMensaje, enriquecerCitas } from './foro-citas.js'
+import { apuntarVisto } from './vistos.js'
 
 // Un tema del foro.
 //
@@ -171,6 +172,7 @@ async function cargar() {
     : { data: null }
 
   document.title = `${tema.title} — Foro de PokeDoc`
+  apuntarVisto({ tipo: 'hilo', id: tema.id, titulo: tema.title, href: location.pathname })
   elMigas.innerHTML = migasHtml(
     [
       { texto: 'Inicio', url: '/' },

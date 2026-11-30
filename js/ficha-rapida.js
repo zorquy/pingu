@@ -19,6 +19,7 @@ import { COLUMNAS_FICHA, nucleoDeCarta } from './carta-nucleo.js'
 import { candidatosDeRuta, mercadoDeRuta, elegirCartaDeRuta, rutaDeCarta } from './carta-ruta.js'
 import { legalidadDeCarta } from './carta-legalidad.js'
 import { pintarMercado } from './carta-mercado.js'
+import { apuntarVisto } from './vistos.js'
 
 // La carta a la que lleva una dirección: `/carta/<nombre>-<id>?catalogo=`
 // o `/cartas?…&carta=<id>&catalogo=` (la de la lupa, 998). Null si la
@@ -102,6 +103,7 @@ export async function abrirCartaDeEnlace(url) {
   if (mio !== turno) return true
   vaciar(d)
   document.getElementById('cartaNucleo').innerHTML = nucleoDeCarta(carta, carta.tcg_sets || null, null, ley)
+  apuntarVisto({ tipo: 'carta', id: carta.id })
   if (d.open) d.scrollTop = 0
   else d.showModal()
   pintarMercado(carta).catch((err) => showToast(err?.message || 'No se ha podido cargar el precio.', 'error'))

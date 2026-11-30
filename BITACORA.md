@@ -4,6 +4,24 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-11-30 (740) — PINGU-Claude (1504 — Lo último que has visto)
+
+**Hecho** (la 2 de «Más app, segunda tanda», recomendada): al abrir Buscar,
+antes de escribir, «Lo último que has visto»: las cartas con su precio de hoy
+y los hilos, torneos y guías que abriste, con «Borrar». Se guarda en el
+navegador, no en la base.
+
+**Ficheros**: `js/vistos.js` (nuevo), `js/search.js`, `js/buscar-antes.js`,
+`css/buscador.css`, y la línea que apunta en `js/carta.js`,
+`js/ficha-rapida.js`, `js/mi-coleccion.js`, `js/tema.js`, `js/guia.js`,
+`js/torneos/torneo.js`; `normas/coleccion.md`.
+
+**Pruebas** (rama `pruebas`): nueva `test-tanda-1504-pantalla.mjs`; pasan la
+1147 y la 972 (la 909 con el aviso de transición del navegador de pruebas, de
+antes).
+
+**Pendiente**: nada.
+
 ## 2026-11-30 (739) — PINGU-Claude (1503 — El aviso que baja)
 
 **Hecho** (la 1 de «Más app, segunda tanda», con «mensajes, tratos y tu

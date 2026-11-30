@@ -33,6 +33,7 @@
     }
   ],
   "entradas": [
+    { "fecha": "2026-11-30", "tipo": "nuevo", "texto": "Al abrir Buscar, antes de escribir, tienes lo último que has visto: las cartas (con su precio de hoy), los hilos, los torneos y las guías, para volver de un toque.", "enlace": "/buscar" },
     { "fecha": "2026-11-30", "tipo": "nuevo", "texto": "Si te escriben, te aceptan un trato o empieza tu ronda mientras estás en otra página, ahora te baja un aviso arriba (en el ordenador, en la esquina): tócalo para ir o deslízalo para quitarlo.", "enlace": "/mensajes" },
     { "fecha": "2026-11-30", "tipo": "mejora", "texto": "En el móvil, PokeDoc se ve más como una app: la franja de arriba del teléfono toma el color de la web, la sección en la que estás lleva su pastilla en la barra de abajo y, instalada en el iPhone, al abrirla sale el logo en vez de una pantalla en blanco.", "enlace": "/ajustes" },
     { "fecha": "2026-11-30", "tipo": "mejora", "texto": "Los torneos cancelados ya no se mezclan con los terminados: uno que no llegó a empezar sale de la lista, y uno que se quedó a medias dice hasta dónde se jugó, quién iba primero y cómo iba la clasificación.", "enlace": "/torneos#terminados" },

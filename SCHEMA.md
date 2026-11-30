@@ -55231,6 +55231,20 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1504 — Lo último que has visto, en Buscar
+
+Sin migración. `js/vistos.js`: `conVisto(lista, item)` (puro: arriba, sin
+repetir por tipo+id, tope `TOPE` = 16), `leerVistos`, `apuntarVisto`,
+`olvidarVistos` sobre `localStorage['pd-vistos']` (todo en try). Se apunta en
+`pintar` de carta.js, `abrirFichaRapida` (tras el núcleo), `abrirCarta` de
+mi-coleccion.js, tema.js (al poner el título), guia.js (`noticia` si
+`kind = 'news'`) y torneo.js. En /buscar (search.js) `vistosHtml` pinta
+`#bsVistos` tras «Lo que buscaste»: las cartas (6 como mucho, 3 en el móvil
+por la regla de `.bs-rejilla`) en `#bsVistosCartas` con `baldosaDe` cuando
+llega `cartasConPrecio(ids)` (sacada de `ultimosDeseos`, buscar-antes.js), y
+hilos, torneos y guías (4 como mucho) en `.bs-visto`; «Borrar»
+(`#bsOlvidarVistos`) lo vacía. CSS en buscador.css.
+
 ## Tanda 1503 — El aviso que baja desde arriba
 
 Sin migración. `js/aviso-baja.js` (por `import()`, fuera de la portada) con

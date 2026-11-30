@@ -23,8 +23,13 @@ export async function ultimosDeseos(userId, n = 3) {
   if (!userId) return null
   const { data: deseos, error } = await supabase.from('user_wants').select('card_id, created_at').eq('user_id', userId).order('created_at', { ascending: false }).limit(n * 3)
   if (error) return null
-  const ids = [...new Set((deseos || []).map((d) => d.card_id))].slice(0, n)
-  if (!ids.length) return []
+  return cartasConPrecio([...new Set((deseos || []).map((d) => d.card_id))].slice(0, n))
+}
+
+// Unas cartas por su id, en ese orden y con su precio de hoy (las de «La
+// quiero» y, desde la 1504, las últimas que has abierto). null si no se puede.
+export async function cartasConPrecio(ids) {
+  if (!ids?.length) return []
   const { data: cartas, error: e2 } = await supabase.from('tcg_cards').select(COLUMNAS_CARTA).in('id', ids)
   if (e2) return null
   const { data: precios } = await supabase.from('tcg_card_prices').select('*').in('card_id', ids)

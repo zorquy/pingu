@@ -5,7 +5,8 @@
 import { icons } from './icons.js'
 import { escapeHtml } from './html.js'
 import { GRUPOS, buscarTodo, todoVacio, recordarBusqueda, leerRecientes, olvidarRecientes, olvidarReciente } from './buscador.js'
-import { loQueAcabaDeSalir, ultimosDeseos } from './buscar-antes.js'
+import { loQueAcabaDeSalir, ultimosDeseos, cartasConPrecio } from './buscar-antes.js'
+import { leerVistos, olvidarVistos } from './vistos.js'
 import { destinoDe, interiorDe, engancharFotos, baldosaDe } from './buscador-filas.js'
 import { cuentaDeGrupo, esPersona, sugerenciasDeNombres, trozosDeSugerencia, EJEMPLOS_DE_BUSQUEDA } from './buscador-puro.js'
 import { supabase } from './supabase.js'
@@ -54,14 +55,25 @@ function pintarRecientes() {
   const v = ++antesVersion
   if (input.value.trim()) { recientes.innerHTML = ''; return }
   const lista = leerRecientes()
+  const vistos = leerVistos()
   recientes.innerHTML = `<div class="bs-antes">
     ${lista.length ? `<section class="bs-antes-bloque"><p class="bs-seccion">Lo que buscaste<button type="button" class="bs-borrar" id="bsOlvidar">Borrar</button></p>
       <div class="bs-antes-chips">${lista.map((t) => `<span class="bs-reciente-chip"><button type="button" class="bs-reciente" data-reciente="${escapeHtml(t)}">${icons.clock(14)}<span>${escapeHtml(t)}</span></button><button type="button" class="bs-reciente-x" data-quitar="${escapeHtml(t)}" aria-label="Quitar «${escapeHtml(t)}»">${icons.x(14)}</button></span>`).join('')}</div></section>` : ''}
+    ${vistosHtml(vistos)}
     <section class="bs-antes-bloque" id="bsAcaba" hidden></section>
     <section class="bs-antes-bloque"><p class="bs-seccion">Prueba con</p>
       <div class="bs-antes-chips">${EJEMPLOS_DE_BUSQUEDA.map((t) => `<button type="button" class="chip-filtro bs-ejemplo" data-ejemplo="${escapeHtml(t)}">${escapeHtml(t)}</button>`).join('')}</div></section>
     <section class="bs-antes-bloque" id="bsDeseos" hidden></section>
   </div>`
+  // Las cartas de «Lo último que has visto» llegan con su precio de hoy.
+  const idsVistos = vistos.filter((x) => x.tipo === 'carta').slice(0, CARTAS_VISTAS).map((x) => x.id)
+  if (idsVistos.length) cartasConPrecio(idsVistos).then((cartas) => {
+    const caja = $('bsVistosCartas')
+    if (v !== antesVersion || !caja || !cartas?.length) return
+    caja.innerHTML = cartas.map((c) => baldosaDe(c)).join('')
+    caja.hidden = false
+    import('./marcas-carta.js').then((m) => m.marcarCartas(caja)).catch(() => {})
+  }).catch(() => {})
   loQueAcabaDeSalir().then((set) => {
     const caja = $('bsAcaba')
     if (v !== antesVersion || !caja || !set) return
@@ -75,6 +87,24 @@ function pintarRecientes() {
     caja.hidden = false
     import('./marcas-carta.js').then((m) => m.marcarCartas(caja)).catch(() => {})
   }).catch(() => {})
+}
+
+// LO ÚLTIMO QUE HAS VISTO (1504): lo que abriste en este navegador
+// (js/vistos.js). Las cartas, en baldosas con su precio de hoy (llegan
+// después, en su hueco); los hilos, torneos y guías, en filas.
+const CARTAS_VISTAS = 6
+const FILAS_VISTAS = 4
+const ICONO_VISTO = { hilo: () => icons.messageSquare(18), torneo: () => icons.trophy(18), guia: () => icons.bookOpen(18) }
+const QUE_ES = { hilo: 'Hilo', torneo: 'Torneo', guia: 'Guía' }
+function vistosHtml(vistos) {
+  if (!vistos.length) return ''
+  const cartas = vistos.some((x) => x.tipo === 'carta')
+  const filas = vistos.filter((x) => x.tipo !== 'carta' && ICONO_VISTO[x.tipo] && x.href && x.titulo).slice(0, FILAS_VISTAS)
+  if (!cartas && !filas.length) return ''
+  return `<section class="bs-antes-bloque" id="bsVistos"><p class="bs-seccion">Lo último que has visto<button type="button" class="bs-borrar" id="bsOlvidarVistos">Borrar</button></p>
+    ${cartas ? '<div class="bs-rejilla" id="bsVistosCartas" hidden></div>' : ''}
+    ${filas.length ? `<div class="bs-vistos">${filas.map((x) => `<a class="bs-visto" href="${escapeHtml(x.href)}"><span class="bs-visto-ico" aria-hidden="true">${ICONO_VISTO[x.tipo]()}</span><span class="bs-visto-txt"><b>${escapeHtml(x.titulo)}</b><small>${x.tipo === 'guia' && x.noticia ? 'Noticia' : QUE_ES[x.tipo]}</small></span></a>`).join('')}</div>` : ''}
+  </section>`
 }
 
 // TE LO COMPLETA (B3, 1147): encima de los resultados, los nombres de carta
@@ -250,6 +280,11 @@ $('bsChips').addEventListener('click', (e) => {
 recientes.addEventListener('click', (e) => {
   if (e.target.closest('#bsOlvidar')) {
     olvidarRecientes()
+    pintarRecientes()
+    return
+  }
+  if (e.target.closest('#bsOlvidarVistos')) {
+    olvidarVistos()
     pintarRecientes()
     return
   }
