@@ -36,7 +36,7 @@ export function cartaDeDireccion(url) {
   return null
 }
 
-async function pedirCarta({ ids, mercado }) {
+export async function pedirCarta({ ids, mercado }) {
   const { data, error } = await supabase.from('tcg_cards').select(COLUMNAS_FICHA).in('id', ids).limit(10)
   if (error) throw error
   return elegirCartaDeRuta(data || [], mercado)
@@ -83,7 +83,9 @@ let turno = 0
 
 // Abre la carta de `url` en el pop-up. Devuelve false si no ha podido (y
 // quien llama navega a la ficha completa, que es lo de antes).
-export async function abrirCartaDeEnlace(url) {
+// `luego: 'anadir'` (1506, el menú de mantener pulsada una carta) abre además
+// la hoja de «Añadir a mi colección» cuando la ficha está pintada.
+export async function abrirCartaDeEnlace(url, { luego = null } = {}) {
   const cual = cartaDeDireccion(url)
   if (!cual) return false
   const mio = ++turno
@@ -106,6 +108,8 @@ export async function abrirCartaDeEnlace(url) {
   apuntarVisto({ tipo: 'carta', id: carta.id })
   if (d.open) d.scrollTop = 0
   else d.showModal()
-  pintarMercado(carta).catch((err) => showToast(err?.message || 'No se ha podido cargar el precio.', 'error'))
+  pintarMercado(carta)
+    .then(() => { if (luego === 'anadir' && mio === turno) document.getElementById('cmAnadir')?.click() })
+    .catch((err) => showToast(err?.message || 'No se ha podido cargar el precio.', 'error'))
   return true
 }

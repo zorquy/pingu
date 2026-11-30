@@ -133,6 +133,7 @@ function colocarPrecioAlLado(caja) {
   pc.addEventListener('change', colocar)
 }
 
+let dobleToqueMontado = false
 export async function pintarMercado(carta) {
   const caja = $('cartaMercado')
   if (!caja || !carta?.id) return
@@ -344,6 +345,17 @@ function montarAcciones(carta, sesion, { idiomas, variantes, seSabe = true, esta
     }
     laQuiero.pintarLoseta(b, carta.id, deseos)
   })
+  // Dos toques sobre la carta grande = el corazón (1506). Una vez por página:
+  // el `#cmQuiero` que pulsa es el de la ficha abierta.
+  if (!dobleToqueMontado) {
+    dobleToqueMontado = true
+    import('./doble-toque.js').then(({ dobleToque, corazonEn }) => dobleToque(document, '.carta-scan', (el, x, y) => {
+      const q = document.getElementById('cmQuiero')
+      if (!q || q.classList.contains('hidden')) return
+      corazonEn(x, y)
+      if (q.getAttribute('aria-pressed') !== 'true') q.click()
+    }, { tambienFotos: true })).catch(() => {})
+  }
   // Añadirla desde aquí cuando la tenías en «La quiero» la saca de la lista
   // (1063, lo tacha `anadir`): el corazón lo dice sin recargar. Un oyente por
   // ficha pintada: el de la anterior se va.

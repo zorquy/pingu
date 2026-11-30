@@ -641,3 +641,16 @@
   carta se guarda por su id y /buscar la pide con su precio de hoy
   (`cartasConPrecio` de `js/buscar-antes.js`); lo demás, con el título y la
   dirección de cuando se vio.
+- **Mantener pulsada una carta saca su menú, y dos toques sobre la grande son
+  «La quiero»** (tanda 1506, PINGU: «todas menos la 1» de «Más app, tercera
+  tanda»). `engancharMenuDeCarta` (app.js) mira cualquier enlace a una carta
+  (`enlaceDeCarta`: /carta/… o /cartas?…carta=) FUERA de Mi colección y /cartas
+  (con `window.pokedocAbrirCarta` puesto, mantener es seleccionar): el dedo
+  quieto 550 ms o el botón derecho abren `js/carta-menu.js` (Añadir, La quiero,
+  Compartir, Ver la ficha). Cada acción hace lo de siempre: «Añadir» es la
+  ficha rápida con `luego: 'anadir'`, «La quiero» es `laQuiero.alternar`, y lo
+  de la lupa (`?ver=buscar`) se abre en Cartas › Buscar. El doble toque
+  (`js/doble-toque.js`) pulsa el `#cmQuiero` de la ficha abierta si no está
+  puesto; por eso la foto en grande de `.carta-scan` espera 280 ms antes de
+  abrirse (lightbox.js) y no se abre si llega el segundo toque. Una acción
+  nueva del menú hace lo que hace su botón de la ficha, no otra copia.

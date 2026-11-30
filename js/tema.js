@@ -54,6 +54,15 @@ const paginaPedida = Math.max(1, Number(params.get('p') || 1))
 const elMigas = document.getElementById('temaMigas')
 const elCabecera = document.getElementById('temaCabecera')
 const elMensajes = document.getElementById('temaMensajes')
+// Dos toques con el dedo sobre un mensaje ajeno le dan tu ❤ (1506): pulsa su
+// botón de «me encanta», si aún no lo tiene. En el PC no (dos clics sobre un
+// texto es seleccionar una palabra).
+import('./doble-toque.js').then(({ dobleToque, corazonEn }) => elMensajes && dobleToque(elMensajes, '.foro-mensaje-cuerpo', (el, x, y) => {
+  const b = el.closest('.foro-mensaje')?.querySelector('[data-reaccion][data-kind="love"]')
+  if (!b) return
+  corazonEn(x, y)
+  if (b.getAttribute('aria-pressed') !== 'true') b.click()
+}, { soloDedo: true })).catch(() => {})
 const elPaginacion = document.getElementById('temaPaginacion')
 const elPaginacionArriba = document.getElementById('temaPaginacionArriba')
 const elResponder = document.getElementById('temaResponder')

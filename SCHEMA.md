@@ -55231,6 +55231,25 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1506 — Mantener pulsada una carta y el doble toque
+
+Sin migración. app.js: `enlaceDeCarta(nodo)` y `engancharMenuDeCarta()`
+(touchstart con reloj de 550 ms que se cancela al moverse 10 px; `contextmenu`
+para el botón derecho y el largo de Android; tras abrir con el dedo se traga el
+clic que suelta, y a los 600 ms se olvida). `js/carta-menu.js`
+(`abrirMenuDeCarta(enlace, {x, y})`, `cerrarMenuDeCarta`) con
+`css/carta-menu.css`: velo, la carta y la lista en el móvil; en el PC, la lista
+donde está el ratón. «La quiero» lee `deseosDeCarta` y se rotula «Quitar de «La
+quiero»» si ya está. `ficha-rapida.js` exporta `pedirCarta` y
+`abrirCartaDeEnlace(url, { luego: 'anadir' })` pulsa `#cmAnadir` al acabar
+`pintarMercado`. `js/doble-toque.js`: `esDobleToque` (puro: 300 ms, 30 px, el
+mismo elemento), `dobleToque(raiz, selector, alHacer, { soloDedo, tambienFotos
+})` sobre `click` en captura (apunta `window.__pdDobleToqueEn`) y `corazonEn(x,
+y)` (Web Animations; quieto con «menos movimiento», se quita con temporizador).
+carta-mercado.js lo monta una vez sobre `.carta-scan` → `#cmQuiero`; tema.js
+sobre `.foro-mensaje-cuerpo` → `[data-kind="love"]`, solo dedo. lightbox.js
+espera 280 ms en la carta de una ficha con «La quiero».
+
 ## Tanda 1505 — Todas las hojas se arrastran y la pantalla encendida en tu mesa
 
 Sin migración. `js/hoja-arrastre.js`: `hojaDe(nodo)` busca primero en `HOJAS`

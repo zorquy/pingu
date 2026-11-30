@@ -4,6 +4,28 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-11-30 (742) — PINGU-Claude (1506 — Mantener pulsada y doble toque)
+
+**Hecho** (la 2 y la 3 de «Más app, tercera tanda»; PINGU: «todas menos la
+1»):
+- Mantener pulsada una carta en cualquier sitio fuera de Mi colección y
+  /cartas (o el botón derecho en el PC): Añadir a mi colección, La quiero (o
+  Quitar), Compartir y Ver la ficha.
+- Dos toques sobre la carta grande de una ficha: «La quiero» (con su pregunta
+  de idioma). Un toque sigue abriendo la foto en grande.
+- Dos toques con el dedo sobre un mensaje ajeno del foro: tu ❤.
+
+**Ficheros**: `js/carta-menu.js`, `css/carta-menu.css`, `js/doble-toque.js`
+(nuevos), `js/app.js`, `js/ficha-rapida.js`, `js/carta-mercado.js`,
+`js/lightbox.js`, `js/tema.js`, `normas/coleccion.md`, `normas/comunidad.md`.
+
+**Pruebas** (rama `pruebas`): nueva `test-tanda-1506-pantalla.mjs` (el dedo
+largo en Buscar, el botón derecho en el PC sin tragarse el clic siguiente, el
+doble toque en la carta y en el foro, y el toque solo que sigue abriendo la
+foto). Portada: 154,9 KB.
+
+**Pendiente**: nada.
+
 ## 2026-11-30 (741) — PINGU-Claude (1505 — Hojas y pantalla encendida)
 
 **Hecho** (la 3 y la 4 de «Más app, segunda tanda», recomendadas):

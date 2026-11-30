@@ -105,6 +105,15 @@ export function engancharLightbox() {
     const img = e.target instanceof Element ? e.target.closest('img') : null
     if (!img || !elegible(img)) return
     e.preventDefault()
+    // La carta grande de una ficha con «La quiero» admite el doble toque
+    // (1506, js/doble-toque.js): se espera un instante por si llega el
+    // segundo, que no debe abrir la foto.
+    if (img.closest('.carta-scan') && document.getElementById('cmQuiero') && !document.getElementById('cmQuiero').classList.contains('hidden')) {
+      if (Date.now() - (window.__pdDobleToqueEn || 0) < 400) return
+      const cuando = Date.now()
+      setTimeout(() => { if ((window.__pdDobleToqueEn || 0) < cuando) abrir(img) }, 280)
+      return
+    }
     abrir(img)
   })
   document.addEventListener('keydown', (e) => {

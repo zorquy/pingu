@@ -581,3 +581,8 @@
   nueva. Lo que enseña el aviso sale SIEMPRE de la base, nunca del toque: un
   toque falso no enseña nada. Uno a la vez, seis segundos (quieto con el ratón
   encima), fuera con la X o deslizando hacia arriba.
+- **Dos toques con el DEDO sobre un mensaje ajeno del foro le dan tu ❤**
+  (tanda 1506): `dobleToque(elMensajes, '.foro-mensaje-cuerpo', …, { soloDedo:
+  true })` en tema.js pulsa su botón de «me encanta» si no está puesto. Con el
+  ratón no (dos clics sobre un texto es seleccionar una palabra), y no sobre
+  enlaces, botones, imágenes ni palabras del glosario, que tienen su toque.

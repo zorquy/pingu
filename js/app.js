@@ -738,6 +738,7 @@ export async function initNavbar() {
   // Una carta se abre en el pop-up y no en otra página (SCHEMA 1043). Va
   // ANTES que la barra de progreso: si el clic se queda aquí, no navega.
   document.addEventListener('click', abrirCartaEnPopup)
+  engancharMenuDeCarta()
   // Las fiestas (SCHEMA 1134, 1286 y 1287): solo si la cabecera ha dicho que toca.
   const { temporada, fiesta } = document.documentElement.dataset
   if (temporada || fiesta) import('./fiestas.js').then((m) => m.montarFiestas()).catch(() => {})
@@ -893,6 +894,52 @@ initNavbar()
 // su pop-up (js/ficha-rapida.js) en vez de irse (1043). Con Ctrl, Cmd o la
 // rueda, lo de siempre: otra pestaña. «Ver ficha completa» lleva
 // `data-ficha-completa`, y en /carta (ya es la ficha) no se toca nada.
+// MANTENER PULSADA UNA CARTA (1506): el dedo quieto medio segundo (o el botón
+// derecho) en un enlace a una carta saca su menú (js/carta-menu.js, que se baja
+// entonces). Fuera de Mi colección y /cartas, donde mantener es seleccionar.
+function enlaceDeCarta(nodo) {
+  const a = nodo?.closest?.('a[href]')
+  if (!a || typeof window.pokedocAbrirCarta === 'function') return null
+  const url = new URL(a.href, location.href)
+  if (url.origin !== location.origin) return null
+  return /^\/carta\//.test(url.pathname) || (/^\/cartas(\.html)?$/.test(url.pathname) && url.searchParams.has('carta')) ? a : null
+}
+function engancharMenuDeCarta() {
+  let reloj = null
+  let desde = null
+  let tragarClic = false
+  // Con el dedo, el toque que lo suelta no abre también la carta (y si no
+  // llega ninguno, a los 600 ms se olvida); con el ratón no hay nada que tragar.
+  const abrir = (a, p, porDedo) => {
+    tragarClic = porDedo
+    if (porDedo) { navigator.vibrate?.(10); setTimeout(() => { tragarClic = false }, 600) }
+    import('./carta-menu.js').then((m) => m.abrirMenuDeCarta(a, p)).catch(() => {})
+  }
+  const parar = () => { clearTimeout(reloj); reloj = null }
+  document.addEventListener('touchstart', (e) => {
+    const a = e.touches.length === 1 ? enlaceDeCarta(e.target) : null
+    if (!a) return
+    a.style.webkitTouchCallout = 'none'
+    desde = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() }
+    parar()
+    reloj = setTimeout(() => { reloj = null; abrir(a, {}, true) }, 550)
+  }, { passive: true })
+  document.addEventListener('touchmove', (e) => { if (reloj && Math.hypot(e.touches[0].clientX - desde.x, e.touches[0].clientY - desde.y) > 10) parar() }, { passive: true })
+  document.addEventListener('touchend', parar, { passive: true })
+  document.addEventListener('touchcancel', parar, { passive: true })
+  // El botón derecho en el PC; en Android, mantener pulsado también lo lanza.
+  document.addEventListener('contextmenu', (e) => {
+    const a = enlaceDeCarta(e.target)
+    if (!a) return
+    e.preventDefault()
+    const porDedo = Boolean(desde && Date.now() - desde.t < 1500)
+    if (porDedo && !reloj) return
+    parar()
+    abrir(a, { x: e.clientX, y: e.clientY }, porDedo)
+  })
+  document.addEventListener('click', (e) => { if (tragarClic && enlaceDeCarta(e.target)) { tragarClic = false; e.preventDefault(); e.stopImmediatePropagation() } }, true)
+}
+
 function abrirCartaEnPopup(e) {
   if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
   const a = e.target.closest?.('a[href]')
