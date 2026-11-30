@@ -546,3 +546,10 @@
   hoja nueva no hay que apuntarla. La que no deba cerrarse así (pantalla
   entera, un momento que se celebra, el escáner) va en `NO_SE_ARRASTRAN` o
   lleva `data-sin-arrastre` en el propio diálogo.
+- **Mantener el dedo en una sección de la barra de abajo saca sus atajos**
+  (tanda 1507): `montarAtajosDeSeccion` (js/barra-movil.js, medio segundo
+  quieto; el toque que suelta no navega) baja `js/atajos-barra.js`. Los
+  atajos son `ATAJOS` por el nombre que se lee en la barra, y solo
+  direcciones que existen (lo comprueba `test-tanda-1507-pantalla.mjs`); lo
+  que pide cuenta lleva `cuenta: true` y sin ella no sale. Una sección nueva
+  de la barra lleva sus atajos ahí.

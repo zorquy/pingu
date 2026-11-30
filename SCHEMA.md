@@ -55231,6 +55231,18 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1507 — Los atajos de cada sección de la barra
+
+Sin migración. `js/atajos-barra.js`: `ATAJOS` (Inicio, Aprender, Colección,
+Comunidad, Jugar: `{ texto, sub, href, cuenta? }`), `atajosDe(nombre,
+conSesion)` (puro), `abrirAtajos(enlace, { conSesion })` y `cerrarAtajos`, con
+`css/atajos-barra.css` (`.bm-atajos`, z-index 120 para que el velo tape
+también la barra de arriba; la caja encima de la sección, sin salirse de
+lado). barra-movil.js: `montarAtajosDeSeccion(barra, …)` con touchstart de
+500 ms (cancelado al moverse 10 px), `contextmenu` callado y el clic que
+suelta tragado 700 ms. movil.css: `.bm > a` sin el menú del navegador
+(`-webkit-touch-callout: none`) ni selección.
+
 ## Tanda 1506 — Mantener pulsada una carta y el doble toque
 
 Sin migración. app.js: `enlaceDeCarta(nodo)` y `engancharMenuDeCarta()`

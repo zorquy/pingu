@@ -4,6 +4,22 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-11-30 (743) — PINGU-Claude (1507 — Atajos de la barra)
+
+**Hecho** (la 4 de «Más app, tercera tanda»): mantener el dedo en una sección
+de la barra de abajo saca sus atajos (Colección: Añadir una carta, La quiero,
+Tus cambios, Tus álbumes; Jugar: Torneos, Tus partidas, Mazos; etc.). Sin
+cuenta, solo lo que no la pide.
+
+**Ficheros**: `js/atajos-barra.js`, `css/atajos-barra.css` (nuevos),
+`js/barra-movil.js`, `css/movil.css`, `normas/interfaz.md`.
+
+**Pruebas** (rama `pruebas`): nueva `test-tanda-1507-pantalla.mjs`; pasan la
+753, la 1023 y la 1502.
+
+**Pendiente**: «Escanear» y «Escribir en el foro» no tienen dirección que los
+abra; si se quieren como atajo, primero esa dirección.
+
 ## 2026-11-30 (742) — PINGU-Claude (1506 — Mantener pulsada y doble toque)
 
 **Hecho** (la 2 y la 3 de «Más app, tercera tanda»; PINGU: «todas menos la

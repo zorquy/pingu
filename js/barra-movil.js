@@ -430,6 +430,36 @@ export function montarCabeceraDetalle({ doc = document, win = window, seccion, c
   return cab
 }
 
+// MANTENER EL DEDO EN UNA SECCIÓN SACA SUS ATAJOS (1507, js/atajos-barra.js,
+// que se baja entonces). Medio segundo quieto; el toque que suelta el dedo no
+// navega. Con la sección pulsada como siempre, nada cambia.
+function montarAtajosDeSeccion(barra, { doc, win, conSesion }) {
+  let reloj = null
+  let desde = null
+  let tragar = false
+  const parar = () => { win.clearTimeout(reloj); reloj = null }
+  barra.addEventListener('touchstart', (e) => {
+    const a = e.touches.length === 1 ? e.target.closest('a') : null
+    if (!a || a.dataset.ver) return
+    desde = { x: e.touches[0].clientX, y: e.touches[0].clientY }
+    parar()
+    reloj = win.setTimeout(() => {
+      reloj = null
+      import('./atajos-barra.js').then((m) => m.abrirAtajos(a, { conSesion, doc, win })).then((ok) => {
+        if (!ok) return
+        tragar = true
+        win.navigator.vibrate?.(10)
+        win.setTimeout(() => { tragar = false }, 700)
+      }).catch(() => {})
+    }, 500)
+  }, { passive: true })
+  barra.addEventListener('touchmove', (e) => { if (reloj && Math.hypot(e.touches[0].clientX - desde.x, e.touches[0].clientY - desde.y) > 10) parar() }, { passive: true })
+  barra.addEventListener('touchend', parar, { passive: true })
+  barra.addEventListener('touchcancel', parar, { passive: true })
+  barra.addEventListener('contextmenu', (e) => { if (e.target.closest('a')) e.preventDefault() })
+  barra.addEventListener('click', (e) => { if (tragar) { tragar = false; e.preventDefault(); e.stopImmediatePropagation() } }, true)
+}
+
 // LA FRANJA DEL TELÉFONO, DEL COLOR DE LA CABECERA (1502, PINGU eligió lo
 // recomendado de «PokeDoc, más app en el móvil»). Cada página trae dos
 // `theme-color`, uno por tema del SISTEMA; si has elegido otro en la web (la
@@ -507,6 +537,7 @@ export function montarBarraMovil({ conSesion = false, doc = document, clave = cl
     ev.preventDefault()
     window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
   })
+  montarAtajosDeSeccion(barra, { doc, win: window, conSesion })
   vigilarBajada(doc, window)
   recordarPosicion(doc, window)
   vigilarVisor(doc, window)

@@ -467,7 +467,8 @@
   }
   /* 1502: la sección en la que estás lleva su pastilla detrás del icono, del
      color de la sección (SCHEMA 1502). */
-  .bm > a { gap: var(--e-xs); }
+  /* 1507: mantener el dedo saca los atajos; sin el menú del navegador encima. */
+  .bm > a { gap: var(--e-xs); -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
   .bm > a[aria-current='page'] svg {
     box-sizing: content-box;
     padding: 4px var(--e-lg);

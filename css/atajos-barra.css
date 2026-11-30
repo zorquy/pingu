@@ -1,0 +1,12 @@
+/* Los atajos de cada sección de la barra de abajo (tanda 1507, SCHEMA 1507). */
+.bm-atajos { position: fixed; inset: 0; z-index: 120; }
+.bm-atajos-velo { position: absolute; inset: 0; background: rgb(5 9 13 / 50%); }
+.bm-atajos-caja { position: absolute; display: grid; width: 260px; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--white); box-shadow: 0 18px 40px rgb(0 0 0 / 40%); animation: bm-atajos-sube 0.18s var(--ease) both; }
+.bm-atajos-rotulo { padding: var(--e-sm) var(--e-lg); font-size: var(--t-xs); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-mid); }
+.bm-atajo { display: grid; gap: 2px; min-height: 48px; padding: var(--e-md) var(--e-lg); border-top: 1px solid var(--border); color: var(--text); text-decoration: none; }
+.bm-atajo b { font-size: var(--t-md); }
+.bm-atajo small { font-size: var(--t-xs); color: var(--text-mid); }
+.bm-atajo:active { background: var(--ice); transform: none; }
+.bm > a.bm-mantenida { background: var(--ice); }
+@keyframes bm-atajos-sube { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .bm-atajos-caja { animation: none; } }
