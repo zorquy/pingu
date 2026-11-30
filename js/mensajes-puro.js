@@ -138,6 +138,85 @@ export function propuestaDe(mensaje) {
   }
 }
 
+// LOS PASOS DE UN TRATO EN LA CONVERSACIÓN, COMO LÍNEAS (1497, PINGU: «buah,
+// esto es una locura… es horrible»; eligió lo recomendado). Cada paso es una
+// línea gris contada como lo diría una persona («Lauyks ha aceptado la
+// propuesta»), no un globo con «Propuesta aceptada · He aceptado tu propuesta.
+// Cuando te llegue lo mío…». `fraseDeEvento` da la frase con quién la hace y la
+// misma sin él, para juntar lo que una persona hace seguido.
+const DINERO = /(\d+(?:[.,]\d+)? €)/
+export function fraseDeEvento(evento, { mia = false, nombre = 'La otra persona', texto = '' } = {}) {
+  const n = nombre
+  const euros = (DINERO.exec(texto) || [])[1] || ''
+  const como = /PayPal/.test(texto) ? 'PayPal' : 'Bizum'
+  const por = /certificado/.test(texto) ? ' por certificado' : ''
+  const tabla = {
+    cambio_propuesta: mia ? ['Has mandado una propuesta', 'has mandado una propuesta'] : [`${n} te ha mandado una propuesta`, 'te ha mandado una propuesta'],
+    cambio_contraoferta: mia ? ['Has cambiado la propuesta', 'has cambiado la propuesta'] : [`${n} ha cambiado la propuesta`, 'ha cambiado la propuesta'],
+    cambio_aceptado: mia ? ['Has aceptado la propuesta', 'has aceptado la propuesta'] : [`${n} ha aceptado la propuesta`, 'ha aceptado la propuesta'],
+    cambio_rechazado: mia ? ['Has rechazado la propuesta', 'has rechazado la propuesta'] : [`${n} ha rechazado la propuesta`, 'ha rechazado la propuesta'],
+    cambio_anulado: mia ? ['Has anulado la propuesta', 'has anulado la propuesta'] : [`${n} ha anulado la propuesta`, 'ha anulado la propuesta'],
+    cambio_direccion: mia ? ['Has puesto tu dirección', 'has puesto tu dirección'] : [`${n} ha puesto su dirección`, 'ha puesto su dirección'],
+    cambio_cobro: mia ? [`Has puesto tu ${como}`, `has puesto tu ${como}`] : [`${n} ha puesto su ${como}`, `ha puesto su ${como}`],
+    // Que ha pagado lo DICE quien paga: lo confirma quien cobra (1496).
+    cambio_pagado: mia ? [`Has pagado ${euros}`.trim(), `has pagado ${euros}`.trim()] : [`${n} dice que te ha pagado ${euros}`.trim(), `dice que te ha pagado ${euros}`.trim()],
+    cambio_enviado: mia ? [`Lo has enviado${por}`, `lo has enviado${por}`] : [`${n} te lo ha enviado${por}`, `te lo ha enviado${por}`],
+    cambio_recibido: mia ? ['Has confirmado que te ha llegado', 'has confirmado que te ha llegado'] : [`${n} ya tiene lo tuyo`, 'ya tiene lo tuyo'],
+    cambio_hecho: ['Trato hecho', 'trato hecho'],
+    cambio_deshecho: mia ? ['Has deshecho el trato', 'has deshecho el trato'] : [`${n} ha deshecho el trato`, 'ha deshecho el trato'],
+  }
+  return tabla[evento] || [TITULO_DE_EVENTO[evento] || 'Propuesta de cambio', '']
+}
+
+// Lo que cierra una propuesta: de ella queda UNA línea.
+const CIERRAN = new Set(['cambio_anulado', 'cambio_rechazado', 'cambio_hecho', 'cambio_deshecho'])
+const TITULO_DE_PASADA = { cambio_anulado: 'Propuesta anulada', cambio_rechazado: 'Propuesta rechazada', cambio_hecho: 'Trato hecho', cambio_deshecho: 'Trato deshecho' }
+const JUNTAR_MS = 10 * 60 * 1000
+
+// Cómo se pinta cada mensaje de un trato del hilo: `Map(id → { titulo,
+// extra: [...], pasada, oculta })`. Una propuesta pasada (anulada, rechazada,
+// hecha, deshecha o cambiada por una contraoferta posterior) se queda en su
+// última línea («Propuesta anulada»); lo que una misma persona hace seguido de
+// un mismo trato (en diez minutos, sin nada en medio) va en una línea:
+// «Lauyks ha aceptado la propuesta · ha puesto su Bizum».
+export function lineasDelHilo(mensajes = [], miId = null, nombre = 'La otra persona') {
+  const lista = mensajes.filter((m) => !m?.deleted_at)
+  const evs = lista.map((m, i) => ({ m, i, p: propuestaDe(m) })).filter((x) => x.p)
+  const clave = (x) => x.p.oferta || `sin-${x.m.id}`
+  const ultimo = new Map()
+  for (const x of evs) ultimo.set(clave(x), x)
+  const pasada = (k) => {
+    const u = ultimo.get(k)
+    if (CIERRAN.has(u.p.evento)) return true
+    // Una contraoferta posterior de otra propuesta la sustituye.
+    return evs.some((y) => y.i > u.i && y.p.evento === 'cambio_contraoferta' && clave(y) !== k)
+  }
+  const out = new Map()
+  let previa = null
+  for (const x of evs) {
+    const k = clave(x)
+    const mia = x.m.sender_id === miId
+    if (pasada(k)) {
+      const u = ultimo.get(k)
+      if (u !== x) out.set(x.m.id, { oculta: true })
+      else out.set(x.m.id, { titulo: TITULO_DE_PASADA[x.p.evento] || 'Propuesta cambiada por otra', extra: [], pasada: true })
+      previa = null
+      continue
+    }
+    const [con, sin] = fraseDeEvento(x.p.evento, { mia, nombre, texto: x.p.texto })
+    const pegada = previa && previa.i === x.i - 1 && clave(previa) === k && previa.m.sender_id === x.m.sender_id && new Date(x.m.created_at) - new Date(previa.m.created_at) <= JUNTAR_MS
+    if (pegada && sin) {
+      out.get(previa.m.id).extra.push(sin)
+      out.set(x.m.id, { oculta: true, en: previa.m.id })
+      previa = { ...x, m: previa.m, i: x.i }
+      continue
+    }
+    out.set(x.m.id, { titulo: con, extra: [], pasada: false })
+    previa = x
+  }
+  return out
+}
+
 // El adjunto de una línea del escaparate: solo lo que hace falta para
 // pintarla y para que la tienda la encuentre (`stock_id`), nada del coste.
 export function adjuntoDeCarta(linea, tiendaId) {

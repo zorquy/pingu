@@ -480,6 +480,9 @@ html:has(.cp-dialogo[open]) { overflow: hidden; }
 .cp-t-enviado b { color: var(--text); font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
 .cp-t-enviado { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; }
 .cp-t-enviado svg { margin-top: 2px; }
+/* Copiar y «Ver en Correos» (1497), juntos a la derecha. */
+.cp-t-enviado-botones { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--e-xs) var(--e-md); }
+.cp-correos { white-space: nowrap; }
 /* Con seis pasos no caben las seis palabras en un móvil: solo la del paso en
    que está (las demás siguen ahí para el lector de pantalla). */
 @media (max-width: 560px) {

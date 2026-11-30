@@ -887,10 +887,19 @@
   display: none;
 }
 
-/* «Te toca» va en su sitio también en el móvil (cambio-propuesta.css lo
-   esconde en las filas de la lista, donde la frase ya lo dice). */
-.msg-trato .cp-trato-cab .cp-estado {
-  display: inline-block;
+/* El estado, en el PC; en el móvil lo dice la frase de debajo (1497: se
+   montaba encima de la carta). */
+.msg-trato .cp-trato-cab {
+  overflow: hidden;
+}
+
+@media (min-width: 600px) {
+  .msg-trato .cp-trato-cab .cp-estado {
+    display: inline-block;
+    overflow: hidden;
+    min-width: 0;
+    text-overflow: ellipsis;
+  }
 }
 
 .msg-trato .cp-trato > summary {
@@ -903,22 +912,28 @@
 }
 
 .msg-trato-encogida .cp-trato > summary {
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   grid-template-rows: auto;
-  grid-template-areas: 'lados pie';
+  grid-template-areas: 'lados pie ir';
   align-items: center;
 }
 
-/* Encogida, la fila de la 1496 se queda en las cartas y «Ver y responder». */
-.msg-trato-encogida .cp-trato .cp-linea-ver {
-  display: inline-flex;
+/* Encogida, una tira con la carta y lo que toca (1497): antes se quedaba en
+   una carta y «Ver la propuesta», sin decir qué pasaba. */
+.msg-trato-encogida .cp-trato-pie {
+  align-self: center;
+}
+
+.msg-trato-encogida .cp-trato-pie small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .msg-trato-encogida .cp-trato-anillo,
-.msg-trato-encogida .cp-trato-ir,
 .msg-trato-encogida .cp-trato-cab,
 .msg-trato-encogida .cp-trato-pasos,
-.msg-trato-encogida .cp-trato-pie small,
 .msg-trato-encogida .cp-trato-lado > small {
   display: none;
 }
@@ -1027,6 +1042,61 @@
   justify-content: center;
   padding: 0 var(--e-xs);
   color: var(--text-dim);
+}
+
+/* LOS PASOS DE UN TRATO, COMO LÍNEAS (1497, PINGU eligió la A de «Los tratos
+   en Mensajes»): grises y centradas, sin globo ni bandera ni papelera, con su
+   hora al lado. La burbuja no pinta nada: antes asomaba en rosa debajo. */
+.msg-burbuja.msg-trato-linea {
+  align-self: center;
+  max-width: 100%;
+  min-width: 0;
+  margin-block: 2px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Lo tuyo también: `.msg-burbuja.mia` (más abajo) le daría el rosa. */
+.msg-burbuja.msg-trato-linea.mia {
+  border-radius: 0;
+  background: transparent;
+}
+
+.msg-trato-linea .msg-propuesta {
+  justify-content: center;
+  padding: 2px var(--e-sm);
+  background: transparent;
+  text-align: center;
+}
+
+.msg-burbuja.msg-trato-linea .msg-propuesta a.msg-propuesta-texto {
+  flex-shrink: 1;
+  overflow: visible;
+  color: var(--text-mid);
+  font-weight: 400;
+  text-decoration: none;
+  white-space: normal;
+}
+
+.msg-trato-linea .msg-propuesta-texto b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.msg-trato-linea .msg-propuesta-mas {
+  color: var(--navy);
+  font-weight: 700;
+}
+
+.msg-trato-linea time {
+  flex-shrink: 0;
+  color: var(--text-dim);
+}
+
+.msg-trato-linea.pasada .msg-propuesta {
+  opacity: 0.8;
 }
 
 /* ── Mandar una carta desde el clip (1140, js/mensajes-carta-elegir.js) ── */

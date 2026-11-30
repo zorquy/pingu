@@ -4,6 +4,36 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-11-30 (733) — PINGU-Claude (1497 — Los tratos en Mensajes, como líneas)
+
+**Hecho** (PINGU, con una captura de su conversación con Lauyks: «buah, esto
+es una locura… es horrible»; de la propuesta «Los tratos en Mensajes» eligió lo
+recomendado: la A y la mejora 2):
+- Cada paso de un trato en la conversación es UNA línea gris, centrada, sin
+  globo, bandera ni papelera, contada como una persona («Lauyks ha aceptado la
+  propuesta · ha puesto su Bizum 12:11», «Has pagado 57,06 €»), y la línea
+  entera lleva al trato (`lineasDelHilo`, `fraseDeEvento` en mensajes-puro.js).
+  Lo que una persona hace seguido (diez minutos, sin nada en medio) va junto.
+- Cada propuesta pasada (anulada, rechazada, hecha, deshecha o cambiada por una
+  contraoferta) se queda en su última línea: «Propuesta anulada · Ver».
+- Fuera el bloque rosa que asomaba debajo de lo tuyo (la burbuja de
+  `.msg-burbuja.mia`).
+- La tarjeta de arriba: encogida dice lo que toca (antes una carta y «Ver la
+  propuesta»); en el móvil, el estado ya no se monta encima de la carta.
+- «Ver en Correos» junto al número de seguimiento: abre su localizador y copia
+  el número. No se le pasa en la dirección: www.correos.es no se puede abrir
+  desde aquí para comprobar cómo lo lee.
+- Sin migración.
+
+**Ficheros**: `js/mensajes-puro.js`, `js/mensajes.js`, `css/mensajes.css`,
+`js/cambio-propuesta.js`, `css/cambio-propuesta.css`, `normas/comunidad.md`.
+
+**Pruebas** (rama `pruebas`): nueva `test-tanda-1497-pantalla.mjs` (la
+conversación de la captura, PC y móvil, y «Ver en Correos»); 1101, 1102 y 1103
+al día con las frases; 1140, 1141, 1146, 1250, 1251 y 1269 en verde.
+
+**Pendiente**: la 1498, «Dale un toque» (con migración).
+
 ## 2026-11-30 (732) — PINGU-Claude (1496 — Tratos: filas, recibo y el pago comprobado)
 
 **Hecho** (PINGU, de la propuesta con capturas «Tratos: otras formas»: «dale

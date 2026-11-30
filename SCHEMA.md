@@ -55231,6 +55231,22 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1497 — Los tratos en Mensajes, como líneas
+
+Sin migración. `fraseDeEvento(evento, { mia, nombre, texto })` (mensajes-puro.js)
+da `[con quién, sin quién]` («Lauyks ha aceptado la propuesta», «ha aceptado la
+propuesta»); el dinero, el Bizum o PayPal y «por certificado» salen del texto
+del aviso. `lineasDelHilo(mensajes, miId, nombre)` da `Map(id → { titulo, extra,
+pasada, oculta, en })`: una propuesta es pasada si su último aviso la cierra
+(anulada, rechazada, hecha, deshecha) o si después llega una contraoferta de
+otra; de ella solo se pinta la última línea. Los avisos seguidos de la misma
+persona y propuesta en diez minutos van en una (`extra`; el resto, `oculta` con
+`en` = la que los lleva, a donde va su «Visto»). mensajes.js filtra las ocultas
+antes de `agruparPorDia` y pinta `.msg-burbuja.msg-trato-linea` (`.pasada`, sin
+`.msg-meta`) con `a.msg-propuesta-texto.msg-propuesta-ver[data-trato-ver]`.
+cambio-propuesta.js: `correosHtml(seg)` («Ver en Correos», `[data-cp-correos]`,
+al localizador de www.correos.es en otra pestaña, y copia el número).
+
 ## Tanda 1496 — Tratos: filas, recibo y el pago comprobado
 
 Sin migración. `esperaPago(o, quien)` (cambio-propuesta-puro.js): en una venta por

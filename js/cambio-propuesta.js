@@ -782,7 +782,7 @@ function direccionEnTarjetaHtml(o, { yo, nombre, miDir }) {
     // Lo que te ha dicho que mandó, con su número para seguirlo (1103).
     const seg = seguimientoDe(o, otroId)
     partes.push(enviadoDe(o, otroId)
-      ? `<p class="cp-t-envio-info cp-t-enviado">${icons.send(13)}<span>${escapeHtml(nombre)} te lo ha enviado a ${escapeHtml(direccionCorta(mia))}.${seg ? ` Seguimiento: <b>${escapeHtml(seg)}</b>` : ''}</span>${seg ? `<button type="button" class="link-btn" data-cp-copiar="${escapeHtml(seg)}" data-cp-copiado="Número copiado.">Copiar</button>` : ''}</p>`
+      ? `<p class="cp-t-envio-info cp-t-enviado">${icons.send(13)}<span>${escapeHtml(nombre)} te lo ha enviado a ${escapeHtml(direccionCorta(mia))}.${seg ? ` Seguimiento: <b>${escapeHtml(seg)}</b>` : ''}</span>${seg ? `<span class="cp-t-enviado-botones"><button type="button" class="link-btn" data-cp-copiar="${escapeHtml(seg)}" data-cp-copiado="Número copiado.">Copiar</button>${correosHtml(seg)}</span>` : ''}</p>`
       : `<p class="cp-t-envio-info">Te lo manda a: ${escapeHtml(direccionCorta(mia))}.</p>`)
   }
   return partes.join('')
@@ -798,13 +798,19 @@ function miEnvio(o, yo) {
     : e
 }
 
+// «Ver en Correos» (1497): abre su localizador y copia el número a la vez,
+// para pegarlo allí. No se le pasa el número en la dirección: no está
+// comprobado cómo lo lee su web, y un enlace roto es peor que pegarlo.
+const LOCALIZADOR_CORREOS = 'https://www.correos.es/es/es/herramientas/localizador/envios'
+const correosHtml = (seg) => `<a class="link-btn cp-correos" href="${LOCALIZADOR_CORREOS}" target="_blank" rel="noopener" data-cp-correos="${escapeHtml(seg)}">Ver en Correos</a>`
+
 // «Ya lo he enviado» con el número de seguimiento si es certificado (1103);
 // dicho, lo que dijiste. Sin la migración, nada.
 function enviadoHtml(o, { yo }) {
   if (!sabeEnvios(o) || o.estado !== 'aceptada') return ''
   if (enviadoDe(o, yo)) {
     const seg = seguimientoDe(o, yo)
-    return `<p class="cp-t-envio-info cp-t-enviado">${icons.checkCircle(13)}<span>Enviado${seg ? ` · seguimiento <b>${escapeHtml(seg)}</b>` : ''}</span></p>`
+    return `<p class="cp-t-envio-info cp-t-enviado">${icons.checkCircle(13)}<span>Enviado${seg ? ` · seguimiento <b>${escapeHtml(seg)}</b>` : ''}</span>${seg ? correosHtml(seg) : ''}</p>`
   }
   if ((o.de === yo ? o.recibido_para_at : o.recibido_de_at)) return ''
   // En una venta, primero se comprueba el pago (1496).
@@ -1092,6 +1098,12 @@ function engancharAcciones(caja, contexto, recargar) {
     }
     const cambiar = e.target.closest('[data-cp-dir-cambiar]')
     if (cambiar && caja.contains(cambiar)) return abrirFormulario(cambiar)
+    // «Ver en Correos»: el enlace se abre solo; aquí se copia el número.
+    const correos = e.target.closest('[data-cp-correos]')
+    if (correos && caja.contains(correos)) {
+      navigator.clipboard?.writeText(correos.dataset.cpCorreos).then(() => showToast('Número copiado: pégalo en Correos.', 'success')).catch(() => {})
+      return
+    }
     const copiar = e.target.closest('[data-cp-copiar]')
     if (copiar && caja.contains(copiar)) {
       try {

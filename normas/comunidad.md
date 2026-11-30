@@ -161,6 +161,13 @@
   hace `pushState` y `popstate` hace lo mismo. Lo que el hilo engancha FUERA de
   su caja (ventana, documento, sondeo, vivo) lleva el `signal` del hilo o va en
   `alSoltar`, o seguirá vivo en la conversación siguiente.
+- **Un trato no llena la conversación** (tanda 1497, PINGU con su captura:
+  «buah, esto es una locura… es horrible»). Cada aviso de un trato es una
+  línea gris contada como una persona (`fraseDeEvento`), lo seguido de una
+  persona va junto y cada propuesta pasada se queda en una línea
+  (`lineasDelHilo`). Un aviso nuevo de trato añade su frase ahí; nunca vuelve
+  a ser un globo con su texto entero. Y una regla de `.msg-burbuja.mia` pinta
+  rosa todo lo tuyo: lo que no es un globo lo anula con la misma especificidad.
 - **Las fotos de los mensajes privados van en un cubo PRIVADO y se piden
   FIRMADAS** (tanda 891). `mensajes-adjuntos` no es público: una carpeta
   por conversación y `mensajes_adjunto_es_mio(name)` en las tres políticas;

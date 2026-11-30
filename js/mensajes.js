@@ -24,7 +24,7 @@ import { conVueltaAtras, terminoParaFiltro } from './busqueda.js'
 import { perfilesMencionados, enlazarMenciones, porNombre } from './menciones.js'
 import { atributosDeRango } from './rangos.js'
 import { showToast } from './toast.js'
-import { agruparPorDia, horaDe, ultimoVisto, resumenDeUltimo, adjuntosDe, cartasDe, propuestaDe, cabenAdjuntos, enterEnvia, MAX_FOTOS, estaArchivada, REACCIONES_MENSAJE, reaccionesDeMensaje, citaDe, ofertaTiendaDe, ultimosDeOfertas, fotosTiendaDe, esOtraVistaDeMensajes } from './mensajes-puro.js'
+import { agruparPorDia, horaDe, ultimoVisto, resumenDeUltimo, adjuntosDe, cartasDe, propuestaDe, cabenAdjuntos, enterEnvia, MAX_FOTOS, estaArchivada, REACCIONES_MENSAJE, reaccionesDeMensaje, citaDe, ofertaTiendaDe, ultimosDeOfertas, fotosTiendaDe, esOtraVistaDeMensajes, lineasDelHilo } from './mensajes-puro.js'
 
 const root = document.getElementById('messagesRoot')
 // `let`: cambiar de conversación sin recargar (1267) vuelve a leer la dirección.
@@ -313,7 +313,23 @@ function reaccionesHtml(m, reac, mia) {
     .join('')}</span>`
 }
 
-function burbujaHtml(m, { mia, mencionados, urls, visto, miId, carta, cita = null, reac = null, con1141 = false, oferta = null, ultimas = null }) {
+function burbujaHtml(m, { mia, mencionados, urls, visto, miId, carta, cita = null, reac = null, con1141 = false, oferta = null, ultimas = null, linea = null }) {
+  // Un paso de un trato (1497): una línea gris, sin globo, sin bandera ni
+  // papelera (lo escribe PokeDoc, no la persona), contada como lo diría una
+  // persona; la de una propuesta pasada, «Propuesta anulada» con su «Ver».
+  // Lo que se juntó en la línea de antes no se pinta (`oculta`).
+  const prop0 = !m.deleted_at && linea ? propuestaDe(m) : null
+  if (prop0) {
+    if (linea.oculta) return visto ? `<span class="msg-visto">${icons.checkCircle(12)} Visto${visto === true ? '' : ` ${visto}`}</span>` : ''
+    const icono = (ICONO_DE_EVENTO[prop0.evento] || icons.refreshCw)(13)
+    return `<div class="msg-burbuja msg-trato-linea${linea.pasada ? ' pasada' : ''}${mia ? ' mia' : ''}" data-id="${m.id}" id="msg-${m.id}">
+      <div class="msg-propuesta" data-evento="${escapeHtml(prop0.evento)}" title="${escapeHtml(prop0.texto)}">
+        <span class="msg-propuesta-icono" aria-hidden="true">${icono}</span>
+        <a class="msg-propuesta-texto msg-propuesta-ver" href="${escapeHtml(prop0.enlace)}" data-trato-ver><b>${escapeHtml(linea.titulo)}</b>${linea.extra.map((x) => ` · ${escapeHtml(x)}`).join('')}${linea.pasada ? ' <span class="msg-propuesta-mas">Ver</span>' : ''}</a>
+        <time datetime="${escapeHtml(m.created_at)}">${horaDe(m.created_at)}</time>
+      </div>
+    </div>${visto ? `<span class="msg-visto">${icons.checkCircle(12)} Visto${visto === true ? '' : ` ${visto}`}</span>` : ''}`
+  }
   if (m.deleted_at) {
     return `<div class="msg-burbuja msg-eliminado${mia ? ' mia' : ''}" data-id="${m.id}" id="msg-${m.id}">Mensaje eliminado</div>`
   }
@@ -608,10 +624,15 @@ async function renderThread(session, conversationId) {
     if (!pintado) return
     const { messages, mencionados, urls, vistoId, otroLeyoHasta } = pintado
     const porId = new Map(messages.map((m) => [m.id, m]))
+    const lineas = lineasDelHilo(messages, miId, name)
+    // Lo que va dentro de otra línea no se pinta (ni deja un día vacío); su
+    // «Visto», en la línea que lo lleva.
+    const visibles = messages.filter((m) => !lineas.get(m.id)?.oculta)
+    const vistoEn = lineas.get(vistoId)?.en || vistoId
     el.innerHTML =
       messages.length === 0
         ? `<p class="empty-state">Todavía no hay mensajes. ¡Escribe el primero!</p>`
-        : agruparPorDia(messages)
+        : agruparPorDia(visibles)
             .map(
               (dia) => `<div class="msg-dia"><span>${escapeHtml(dia.etiqueta)}</span></div>${dia.mensajes
                 .map((m) =>
@@ -619,7 +640,7 @@ async function renderThread(session, conversationId) {
                     mia: m.sender_id === miId,
                     mencionados,
                     urls,
-                    visto: m.id === vistoId ? horaDe(otroLeyoHasta) : null,
+                    visto: m.id === vistoEn ? horaDe(otroLeyoHasta) : null,
                     miId,
                     carta: cartaMod,
                     cita: m.reply_to_id ? citaDe(porId.get(m.reply_to_id), nombreDe) : null,
@@ -627,6 +648,7 @@ async function renderThread(session, conversationId) {
                     con1141,
                     oferta: ofertaMod,
                     ultimas: ultimasOfertas,
+                    linea: lineas.get(m.id) || null,
                   })
                 )
                 .join('')}`
