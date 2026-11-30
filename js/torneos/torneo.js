@@ -269,7 +269,7 @@ function pintarArenaCabecera() {
   }
   $('torneoCabecera')?.setAttribute('data-tipo-torneo', tipoPrincipal(torneo))
   const campeon = inscripciones.find((i) => i.user_id === torneo.champion_id)?.perfil?.username || ''
-  pintarSiCambia($('torneoDatos'), datosDeFichaHtml(datosDeFicha(torneo, { ronda: ronda?.rondaDeAhora?.() || null, rondas: jornadas?.rondas || null, activos: activos(), campeon })))
+  pintarSiCambia($('torneoDatos'), datosDeFichaHtml(datosDeFicha(torneo, { ronda: ronda?.rondaDeAhora?.() || null, rondas: jornadas?.rondas || null, todas: ronda?.rondasDelTorneo?.() || null, activos: activos(), campeon })))
 }
 
 function pintarFicha() {

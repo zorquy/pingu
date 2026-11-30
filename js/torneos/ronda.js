@@ -34,7 +34,7 @@ import { TERMINALES, progresoDeMesas, mesasQueFaltan, fraseDeMesas } from './mes
 import { celebrarRonda, celebrarFinal, yaCelebrada, entrarEnRonda, MINUTOS_DE_ENTRADA } from './celebrar.js'
 import { apuntarEnTablon } from './tablon.js'
 import { misJornadas, listaAnterior, enviarListaJornada, cargarJornadas, quienesJuegan, jornadaCerrada, jornadaEmpezada, publicarListasJornada, cerrarJornada, esRondaSaltada, rondasPorJornada, numJornadas, jornadaDeRonda, rondaEnJornada, nombreDeRondaDeLiga, entreJornadas, proximaJornada } from './jornadas.js'
-import { cuandoLaCita, snapshotDeJornada } from './rondas-jornada.js'
+import { cuandoLaCita, snapshotDeJornada, hastaDondeSeJugo, textoDeCancelado } from './rondas-jornada.js'
 import { guardarListaEnMisMazos, enlaceParaEntrar } from '../guardar-lista.js'
 import { enlaceConstructor } from '../meta/nucleo.js'
 import { agruparMeta, metaHtml, ordenFinal } from './meta-torneo.js'
@@ -268,6 +268,7 @@ async function cargarPorConsultas() {
 }
 
 async function despuesDeCargar() {
+  rondasCargadas = true
   // OJO: el historial de cruces (pairing_history) NO se pide aquí.
   // Solo lo usa el pareo suizo, que es un botón del organizador, y
   // pedirlo en cada refresco era una consulta cada diez segundos para
@@ -3752,6 +3753,14 @@ function tablaArrancaHtml() {
 function pintarClasificacion() {
   const caja = $('torneoClasificacionCaja')
   const hayPuntos = partidas.some((m) => TERMINALES.has(m.status))
+  // UN CANCELADO (1501) no tiene corte ni premios que repartir: la tabla es
+  // «así iba» y arriba se dice hasta dónde se jugó. Si no se jugó nada, el
+  // vacío lo dice en vez de «arranca cuando acabe la primera ronda».
+  const cancelado = ctx.torneo.status === 'cancelled'
+  const vacio = caja.parentElement?.querySelector('.torneo-panel-vacio')
+  if (vacio) vacio.textContent = cancelado ? `${ctx.torneo.format === 'league' ? 'Esta liga se canceló' : 'Este torneo se canceló'} antes de empezar: no se jugó ninguna ronda.` : 'La clasificación arranca cuando acabe la primera ronda.'
+  const titulo = caja.querySelector('h3')
+  if (titulo) titulo.textContent = cancelado ? 'Así iba al cancelarse' : 'Clasificación'
   if (!hayPuntos) {
     caja.classList.add('hidden')
     return
@@ -3788,7 +3797,7 @@ function pintarClasificacion() {
   // Fuera la columna de TCG Live (1448): para quien juega está en su mesa, con
   // «Copiar», y en la tabla ensanchaba cada fila para nadie.
   const verTcgLive = false
-  const corte = ctx.torneo.top_cut_size || 0
+  const corte = cancelado ? 0 : ctx.torneo.top_cut_size || 0
   const antes = general ? puestosAntes() : null
   const corto = Math.max(CLASIF_CORTA, corte)
   const recortar = general && !clasifTodos && tabla.length > corto + 2
@@ -3862,9 +3871,14 @@ function pintarClasificacion() {
       : ctx.torneo.status === 'in_progress' && tabla.length >= 3 && !rondas.some((r) => r.status === 'finished' && r.phase !== 'top_cut' && !rondaSaltada(r))
         ? tablaArrancaHtml()
         : ''
+  const hasta = cancelado ? hastaDondeSeJugo(ctx.torneo, rondas) : null
+  const avisoCancelado = hasta?.jugada
+    ? `<div class="torneo-aviso-cancelado" role="note">${icons.info?.(18) || ''}<span><b>${ctx.torneo.format === 'league' ? 'Esta liga' : 'Este torneo'} se canceló ${hasta.corte ? textoDeCancelado(hasta, { corto: false, top: ctx.torneo.top_cut_size }) : textoDeCancelado(hasta, { corto: false }).replace(/^en /, 'después de ')}</b>La clasificación, los resultados y las listas se quedan como estaban. No hay campeón ni cuenta para el palmarés.</span></div>`
+    : ''
   const htmlClasif = `
+    ${avisoCancelado}
     ${banner}
-    ${general ? repartoDePremiosHtml() : ''}
+    ${general && !cancelado ? repartoDePremiosHtml() : ''}
     ${general ? bracketHtml() : ''}
     ${chips}
     ${general ? '' : `<p class="subtext">Solo cuentan las mesas de la jornada ${vistaClasificacion}.</p>`}
@@ -4305,6 +4319,11 @@ export function aplicarCambio({ t, op, fila } = {}) {
 // exactamente como se reparten los premios de verdad.
 // La ronda de ahora (la última creada), para el reloj y las rayitas de la
 // cabecera (1375): la cabecera vive en torneo.js y las rondas, aquí.
+// Todas las rondas, para decir hasta dónde se jugó un cancelado (1501); null
+// hasta que se cargan, que una lista vacía diría «no llegó a empezar».
+let rondasCargadas = false
+export const rondasDelTorneo = () => (rondasCargadas ? rondas : null)
+
 export function rondaDeAhora() {
   return rondas.length ? [...rondas].sort((a, b) => a.round_number - b.round_number).at(-1) : null
 }

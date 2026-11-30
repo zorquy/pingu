@@ -4,6 +4,35 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-11-30 (737) — PINGU-Claude (1501 — Los torneos cancelados)
+
+**Hecho** (la A de «Torneos cancelados», recomendada; PINGU: «los terminados
+no son cancelados»):
+- Terminados solo lleva los cancelados en los que se jugó algo. La Liga FDN
+  (7 de 10 jornadas) sigue ahí con «Cancelada en la J7 de 10» en naranja,
+  quién iba primero en el sitio del campeón y en el mes de su última jornada.
+  Uno que no llegó a empezar sale de la lista: lo ven solo quien lo organizó
+  y quien estaba apuntado («Cancelado · no empezó»). La cuenta de la pestaña
+  ya no los cuenta.
+- La ficha de un cancelado: «Cancelada · en la jornada 7 de 10» (o «no llegó
+  a empezar», con «apuntados» en vez de «jugaron»); la tabla se llama «Así iba
+  al cancelarse», con un aviso arriba y sin corte del Top ni reparto de
+  premios; si no se jugó nada, el vacío lo dice.
+- Quién iba primero se CALCULA, no se guarda en `podium` (lo leen el perfil,
+  Mis partidas, el palmarés y la XP): norma nueva en `normas/jugar.md`.
+
+**Ficheros**: `js/torneos/rondas-jornada.js`, `js/torneos/torneos.js`,
+`js/torneos/arena-lista.js`, `js/torneos/arena-ficha.js`,
+`js/torneos/ronda.js`, `js/torneos/torneo.js`, `css/torneos.css`,
+`normas/jugar.md`.
+
+**Pruebas** (rama `pruebas`): nueva `test-tanda-1501-pantalla.mjs`. Las de
+torneos de antes, igual que antes (1472 y 1473 con sus rojos de antes: la
+imagen del torneo y la fecha con «sáb»; torneos-15/16/18 por tiempo y 17/1406
+sin `web-push`, también sin este cambio).
+
+**Pendiente**: nada (sin migración).
+
 ## 2026-11-30 (736) — PINGU-Claude (1500 — «Algo va mal»)
 
 **Hecho** (la 1 de «Tratos: más mejoras», recomendada):

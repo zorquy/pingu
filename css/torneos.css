@@ -5339,6 +5339,10 @@ button.torneo-tj { cursor: pointer; }
    cierra una ronda, el aviso en vez del podio. Y mientras juegas o esperas
    la siguiente ronda, Hoy no te pide la lista de la jornada que viene. ══ */
 .torneo-tabla-arranca { display: flex; align-items: center; gap: var(--e-md); margin: 0 0 var(--e-md); padding: var(--e-md) var(--e-lg); border-radius: var(--radius-lg); background: var(--ice); color: var(--text); font-size: var(--t-sm); }
+/* Un cancelado a medias (1501): hasta dónde se jugó, encima de «Así iba al cancelarse». */
+.torneo-aviso-cancelado { display: flex; align-items: flex-start; gap: var(--e-md); margin: 0 0 var(--e-lg); padding: var(--e-md) var(--e-lg); border-radius: var(--radius-lg); background: var(--warning-bg); border: 1px solid color-mix(in srgb, var(--warning) 35%, transparent); font-size: var(--t-md); line-height: 1.5; }
+.torneo-aviso-cancelado > svg { flex: none; margin-top: 2px; color: var(--warning); }
+.torneo-aviso-cancelado b { display: block; font-size: var(--t-lg); }
 .torneo-tabla-arranca svg { flex: none; color: var(--navy); }
 .torneo-tabla-arranca b { color: var(--navy); }
 .torneo-panel[data-panel='jugar']:has(#miPartidaContenido .torneo-entre) > #torneoMazoCaja { display: none; }
@@ -6264,6 +6268,8 @@ a.t-campeon-tu:hover { color: var(--acento); }
 .tf-nota b { color: var(--acento); }
 .tf-chapa { display: inline-flex; align-items: center; gap: var(--e-xs); padding: 2px 8px; border-radius: var(--radius-pill); font-size: var(--t-2xs); font-weight: 800; white-space: nowrap; }
 .tf-chapa.suave { background: var(--ice); color: var(--text-mid); }
+.tf-chapa.medias { background: var(--warning-bg); color: var(--warning); }
+.tf-iba .tf-campeon-cara .torneo-cara { box-shadow: 0 0 0 2px var(--border-strong); }
 .tf-chapa.tuya { background: color-mix(in srgb, var(--acento) 16%, transparent); color: var(--acento); }
 .tf-chapa.oro { background: color-mix(in srgb, var(--tipo-oficial) 18%, transparent); color: var(--tipo-oficial); }
 .tf-gente { display: flex; align-items: center; gap: var(--e-sm); flex: none; }

@@ -4,7 +4,7 @@
 // mismos y en el mismo orden: cuándo, formato, jugadores y cómo va. Lo que
 // antes iba en la pastilla de la cuenta y en las rayitas, va aquí. Puro.
 import { escapeHtml } from '../html.js'
-import { numJornadas, rondasPorJornada } from './rondas-jornada.js'
+import { numJornadas, rondasPorJornada, hastaDondeSeJugo, textoDeCancelado } from './rondas-jornada.js'
 import { jornadasDeLiga } from './liga-en-curso.js'
 import { cuentaDeCabecera } from './cabecera.js'
 
@@ -12,8 +12,10 @@ const DIA = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb']
 const hora = (d) => d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
 
 // [{ b, s, clase }] × 4. `ronda`: la viva (o la última); `rondas`: las de la
-// liga; `activos`: los inscritos que siguen; `campeon`: su nombre, si lo hay.
-export function datosDeFicha(t, { ronda = null, rondas = null, activos = 0, campeon = '', ahora = Date.now() } = {}) {
+// liga; `activos`: los inscritos que siguen; `campeon`: su nombre, si lo hay;
+// `todas`: todas las rondas del torneo (para un cancelado, 1501: hasta dónde
+// se jugó; sin ellas, «Cancelado» a secas).
+export function datosDeFicha(t, { ronda = null, rondas = null, todas = null, activos = 0, campeon = '', ahora = Date.now() } = {}) {
   const inicio = new Date(t.start_at)
   const liga = t.format === 'league'
   const fin = ['finished', 'cancelled'].includes(t.status)
@@ -27,12 +29,14 @@ export function datosDeFicha(t, { ronda = null, rondas = null, activos = 0, camp
   const formato = liga
     ? { b: `${numJornadas(t)} jornadas`, s: `${rondasPorJornada(t) > 1 ? `${rondasPorJornada(t)} rondas · ` : ''}BO${t.swiss_bo ?? 1}` }
     : { b: `${t.swiss_rounds}${t.top_cut_size ? ` + top ${t.top_cut_size}` : ' rondas'}`, s: `suizo · BO${t.swiss_bo ?? 1}${t.round_time_minutes ? ` · ${t.round_time_minutes} min` : ''}` }
+  // Un cancelado que no empezó no «jugó»: estaban apuntados (1501).
+  const hasta = t.status === 'cancelled' ? hastaDondeSeJugo(t, todas) : null
   const jugadores = {
     b: `${activos}${t.max_players && !fin && !enJuego ? `/${t.max_players}` : ''}`,
-    s: fin ? 'jugaron' : enJuego ? 'jugando' : t.max_players ? (t.max_players - activos > 0 ? `plazas · quedan ${t.max_players - activos}` : 'plazas · completo') : 'apuntados',
+    s: hasta?.jugada === false ? 'apuntados' : fin ? 'jugaron' : enJuego ? 'jugando' : t.max_players ? (t.max_players - activos > 0 ? `plazas · quedan ${t.max_players - activos}` : 'plazas · completo') : 'apuntados',
   }
   let estado
-  if (t.status === 'cancelled') estado = { b: 'Cancelado', s: '', clase: 'suave' }
+  if (t.status === 'cancelled') estado = { b: liga ? 'Cancelada' : 'Cancelado', s: textoDeCancelado(hasta, { corto: false, top: t.top_cut_size }), clase: 'suave' }
   else if (fin) estado = { b: 'Terminado', s: campeon ? `ganó ${campeon}` : 'resultados', clase: 'oro' }
   else if (enJuego && liga && Array.isArray(rondas)) {
     const { siguiente, total } = jornadasDeLiga(t, rondas)

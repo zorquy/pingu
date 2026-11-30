@@ -15,9 +15,9 @@ import { showToast } from '../toast.js'
 import { icons } from '../icons.js'
 import { ESTADOS, estadoDeTorneo, fechaBonita, puedeBorrarTorneo, colorDeNombre, hayPremios, resumenDePremios } from './comun.js'
 import { borrarTorneo, anunciarBorrado, textoConfirmarBorrado } from './borrar.js'
-import { numJornadas, rondasPorJornada } from './rondas-jornada.js'
+import { numJornadas, rondasPorJornada, hastaDondeSeJugo, textoDeCancelado } from './rondas-jornada.js'
 import { ligaCartelHtml, completarLiga, conJornadas } from './ligas-franja.js'
-import { jornadasDeLiga } from './liga-en-curso.js'
+import { jornadasDeLiga, clasificacionDeLiga } from './liga-en-curso.js'
 import { esTorneoDeTienda, textoDePrecio } from './torneo-tienda.js'
 import { pintarAvisosDeTorneos } from './avisos-huerfanos.js'
 import { chapaTipoHtml, tipoPrincipal } from '../chapa-tipo.js'
@@ -556,7 +556,8 @@ function cuerpoArenaHechos() {
   const lista = filtrados(agenda.hechos)
   let quedan = verTodosLosTerminados ? Infinity : TERMINADOS_DE_GOLPE
   const partes = []
-  for (const g of porMeses(lista, { recientes: true })) {
+  // Por `agenda.cuando`: un cancelado a medias, en el mes de su última ronda (1501).
+  for (const g of porMeses(lista, { recientes: true, cuando: agenda.cuando })) {
     if (quedan <= 0) break
     const filas = g.torneos.slice(0, quedan)
     quedan -= filas.length
@@ -882,6 +883,10 @@ async function cargarLista(session, perfil = null) {
   // Arena limpia: las rondas de TODO lo que está en juego (no solo de las
   // ligas), para que su fila diga «R3 de 5» en la pestaña En juego.
   const ligasEnJuego = torneos.filter((t) => t.status === 'in_progress').map((t) => t.id)
+  // Y las de los CANCELADOS (1501), en la misma consulta: hasta dónde se jugó
+  // decide si van en Terminados y qué dice su fila.
+  const cancelados = torneos.filter((t) => t.status === 'cancelled').map((t) => t.id)
+  const conRondas = [...ligasEnJuego, ...cancelados]
 
   // UNA consulta de perfiles para dos cosas: quién de los creadores es
   // admin del sitio (→ torneos oficiales) y la cara y el nombre de quien
@@ -907,8 +912,8 @@ async function cargarLista(session, perfil = null) {
   // Las rondas de las ligas y los perfiles salen de lo ya traído y no
   // dependen una de otra: a la vez (894, R3).
   const [rondasRes, perfilesRes] = await Promise.all([
-    ligasEnJuego.length
-      ? supabase.from('rounds').select('id, tournament_id, round_number, status, phase, started_at, closed_at, ends_at').in('tournament_id', ligasEnJuego)
+    conRondas.length
+      ? supabase.from('rounds').select('id, tournament_id, round_number, status, phase, started_at, closed_at, ends_at').in('tournament_id', conRondas)
       : Promise.resolve(null),
     quienes.size
       ? supabase
@@ -921,7 +926,7 @@ async function cargarLista(session, perfil = null) {
       : Promise.resolve(null),
   ])
   if (rondasRes && !rondasRes.error) {
-    for (const id of ligasEnJuego) rondasDe[id] = []
+    for (const id of conRondas) rondasDe[id] = []
     for (const r of rondasRes.data || []) rondasDe[r.tournament_id].push(r)
   }
   const enPausa = (t) => Boolean(estadoDeTorneo(t, rondasDe[t.id] || null).pausa)
@@ -989,7 +994,18 @@ async function cargarLista(session, perfil = null) {
     cuando: (t) => siguienteDe.get(String(t.id))?.fecha || t.start_at,
     enJuego: (t) => t.status === 'in_progress' && (enCartelDeLiga.has(String(t.id)) ? siguienteDe.get(String(t.id))?.estado === 'en_juego' : !enPausa(t)),
   })
-  const acabados = torneos.filter((t) => ['finished', 'cancelled'].includes(t.status))
+  // TERMINADOS (1501): los que acabaron y los cancelados en los que se jugó
+  // algo (la Liga FDN, 7 jornadas: su clasificación, resultados y listas). Uno
+  // cancelado sin jugar ninguna ronda no tiene nada que mirar: solo lo siguen
+  // viendo quien lo organizó (para duplicarlo o borrarlo) y quien estaba
+  // apuntado. Si no se sabe hasta dónde se jugó (falló la consulta de rondas),
+  // va como siempre.
+  const hastaDe = (t) => (t.status === 'cancelled' ? hastaDondeSeJugo(t, rondasDe[t.id] || null) : null)
+  const esMio = (t) => Boolean(miEstado[t.id]) || (Boolean(yo) && t.admin_id === yo)
+  const acabados = torneos.filter((t) => t.status === 'finished' || (t.status === 'cancelled' && (hastaDe(t)?.jugada !== false || esMio(t))))
+  // Quién iba primero en cada cancelado a medias (se rellena después de
+  // pintar: hacen falta sus mesas y resultados).
+  const liderDe = {}
   const franja = $('torneosLigas')
   if (franja) { franja.hidden = true; franja.innerHTML = '' }
 
@@ -1036,7 +1052,7 @@ async function cargarLista(session, perfil = null) {
     torneos.filter((t) => ['registration_open', 'registration_closed'].includes(t.status) || (t.status === 'in_progress' && !vivos.includes(t))),
     { cuando: (t) => siguienteDeLiga(t)?.fecha || t.start_at, enJuego: () => false }
   )
-  const cuandoDe = (t) => siguienteDeLiga(t)?.fecha || t.start_at
+  const cuandoDe = (t) => (t.status === 'cancelled' && hastaDe(t)?.cuando) || siguienteDeLiga(t)?.fecha || t.start_at
   const rondaViva = (t) => (rondasDe[t.id] || []).filter((r) => r.status === 'active').sort((a, b) => b.round_number - a.round_number)[0] || null
   const filaArena = (t) => {
     const hecho = ['finished', 'cancelled'].includes(t.status)
@@ -1093,6 +1109,9 @@ async function cargarLista(session, perfil = null) {
       cuando: cuandoDe(t),
       nota: viva ? (mio ? '<b>Juegas</b>' : '') : '',
       organiza: esOficial(t) ? 'Organiza PokeDoc' : gente[t.admin_id]?.username ? `Organiza ${gente[t.admin_id].username}` : '',
+      cancelado: t.status === 'cancelled' ? textoDeCancelado(hastaDe(t), { top: t.top_cut_size }) : '',
+      aMedias: Boolean(hastaDe(t)?.jugada),
+      lider: gente[liderDe[t.id]] ? { nombre: gente[liderDe[t.id]].username, cara: caraHtml(gente[liderDe[t.id]]) } : null,
     })
   }
   const destacadoArena = (t, motivo) => {
@@ -1157,6 +1176,39 @@ async function cargarLista(session, perfil = null) {
     },
     conSesion: Boolean(session),
   })
+  // QUIÉN IBA PRIMERO en cada cancelado a medias (1501), con la clasificación
+  // de la ficha (la del motor). Después de pintar, que no retrase la lista: si
+  // se está viendo Terminados, se repinta con el nombre. NO se guarda en
+  // `podium`: ese lo leen el perfil, Mis partidas, el palmarés y la XP de los
+  // torneos, y un cancelado no tiene podio.
+  const aMedias = torneos.filter((t) => hastaDe(t)?.jugada)
+  const lideres = aMedias.length
+    ? (async () => {
+        const idsRondas = aMedias.flatMap((t) => rondasDe[t.id].map((r) => r.id))
+        const { data: mesas, error: errMesas } = await supabase.from('tournament_matches').select('id, round_id, table_number, player_a_id, player_b_id, status, finished_at').in('round_id', idsRondas)
+        if (errMesas || !mesas?.length) return
+        const { data: resultados, error: errRes } = await supabase.from('match_results').select('match_id, result').in('match_id', mesas.map((m) => m.id))
+        if (errRes) return
+        const faltan = new Set()
+        for (const t of aMedias) {
+          const suyas = new Set(rondasDe[t.id].map((r) => r.id))
+          const primero = clasificacionDeLiga(t, {
+            inscripciones: (inscripciones || []).filter((i) => i.tournament_id === t.id),
+            rondas: rondasDe[t.id],
+            partidas: mesas.filter((m) => suyas.has(m.round_id)),
+            resultados: resultados || [],
+          })[0]
+          if (!primero || primero.matchPoints <= 0) continue
+          liderDe[t.id] = primero.playerId
+          if (!gente[primero.playerId]) faltan.add(primero.playerId)
+        }
+        if (faltan.size) {
+          const { data: mas } = await supabase.from('user_profiles').select('id, username, avatar_url, is_admin, tipo').in('id', [...faltan])
+          for (const p of mas || []) gente[p.id] = p
+        }
+        if (Object.keys(liderDe).length && vistaLista === 'hechos') pintarCuerpoAgenda()
+      })().catch(() => {})
+    : null
   // Tu temporada (1468): después de pintar, que no retrase la lista.
   const misIds = Object.keys(miEstado)
   const temporada = yo && misIds.length
@@ -1174,6 +1226,7 @@ async function cargarLista(session, perfil = null) {
   // lleguen la barra del torneo en juego y los sprites del meta.
   guardar()
   if (temporada) temporada.then(guardar)
+  if (lideres) lideres.then(guardar)
   Promise.resolve(vivoListo).then(guardar, () => {})
   // Los torneos sin imagen llevan los sprites del meta (796, SI4).
   // Y los terminados, el mazo de su campeón (1216), encima de los del meta.

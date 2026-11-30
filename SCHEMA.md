@@ -55231,6 +55231,25 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1501 — Los torneos cancelados
+
+Sin migración. `rondas-jornada.js`: `hastaDondeSeJugo(t, rondas)` →
+`{ jugada, liga, corte, n, total, cuando }` (null sin rondas: no se sabe) y
+`textoDeCancelado(c, { corto, top })` («Cancelada en la J7 de 10» / «en la
+jornada 7 de 10», «Cancelado · no empezó» / «no llegó a empezar»).
+`/torneos`: la consulta de `rounds` trae también las de los cancelados;
+Terminados = terminados + cancelados con algo jugado (+ los que no empezaron,
+solo a quien los organizó o estaba apuntado); un cancelado va en el mes de su
+última ronda (`cuandoDe`, y `cuerpoArenaHechos` agrupa por `agenda.cuando`).
+`filaArenaHtml` aprende `cancelado`, `aMedias` (chapa `.tf-chapa.medias`) y
+`lider` (`.tf-iba`, «Iba primero»): después de pintar, `tournament_matches` y
+`match_results` de esas rondas y `clasificacionDeLiga`; NO se escribe `podium`.
+Ficha: `datosDeFicha` recibe `todas` (`ronda.rondasDelTorneo()`, null hasta
+que cargan) y dice «Cancelada · en la jornada 7 de 10» y «apuntados» si no se
+jugó; la clasificación de un cancelado se titula «Así iba al cancelarse», con
+`.torneo-aviso-cancelado` arriba, sin corte ni reparto de premios, y su vacío
+dice que se canceló antes de empezar.
+
 ## Tanda 1500 — «Algo va mal»
 
 Migración `supabase-migration-1500-cambio-problema.sql`: `trade_offers.problema_at`

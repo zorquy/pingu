@@ -65,9 +65,10 @@ const carasHtml = (caras = []) => (caras.length ? `<span class="tf-caras" aria-h
 // `d` lo prepara torneos.js: { tipo, ocupadas, caras, viva, enPausa,
 // rotuloVivo, accion, inscrito, organiza, oficial, privado, precio, premio,
 // estructura, ciudad, repite, campeon:{nombre,cara}, puesto, soyCampeon,
-// jugaste, jugaron, masMenu, cuando, nota }
+// jugaste, jugaron, masMenu, cuando, nota, cancelado (su texto), aMedias,
+// lider:{nombre,cara} }
 export function filaArenaHtml(t, d = {}) {
-  const { tipo = tipoPrincipal(t), ocupadas = 0, caras = [], viva = false, rotuloVivo = '', accion = null, inscrito = false, oficial = false, privado = '', precio = '', premio = '', estructura = '', ciudad = '', repite = '', campeon = null, puesto = null, soyCampeon = false, jugaste = false, jugaron = 0, masMenu = '', cuando = t.start_at, nota = '', mia = false, organiza = '' } = d
+  const { tipo = tipoPrincipal(t), ocupadas = 0, caras = [], viva = false, rotuloVivo = '', accion = null, inscrito = false, oficial = false, privado = '', precio = '', premio = '', estructura = '', ciudad = '', repite = '', campeon = null, puesto = null, soyCampeon = false, jugaste = false, jugaron = 0, masMenu = '', cuando = t.start_at, nota = '', mia = false, organiza = '', cancelado = '', aMedias = false, lider = null } = d
   const hecho = ['finished', 'cancelled'].includes(t.status)
   const f = new Date(cuando)
   const url = `/torneo?slug=${encodeURIComponent(t.slug)}`
@@ -94,7 +95,8 @@ export function filaArenaHtml(t, d = {}) {
     oficial ? chapaTipoHtml('oficial') : '',
     !hecho && repite ? chapaTipoHtml('repite', { texto: repite }) : '',
     privado,
-    t.status === 'cancelled' ? '<span class="tf-chapa suave">Cancelado</span>' : '',
+    // Un cancelado dice hasta dónde se jugó (1501): a medias, en naranja.
+    t.status === 'cancelled' ? `<span class="tf-chapa ${aMedias ? 'medias' : 'suave'}">${escapeHtml(cancelado || 'Cancelado')}</span>` : '',
     t.status === 'registration_closed' ? '<span class="tf-chapa suave">Inscripción cerrada</span>' : '',
     t.status === 'draft' ? '<span class="tf-chapa suave">Borrador</span>' : '',
     hecho && soyCampeon ? `<span class="tf-chapa oro">${icons.trophy(11)} Campeón</span>` : hecho && puesto ? `<span class="tf-chapa tuya">Quedaste ${puesto}.º</span>` : hecho && jugaste ? '<span class="tf-chapa suave">Jugaste</span>' : '',
@@ -106,7 +108,10 @@ export function filaArenaHtml(t, d = {}) {
   const gente = hecho
     ? campeon
       ? `<span class="tf-campeon"><span class="tf-campeon-cara">${campeon.cara}</span><span class="tf-campeon-texto"><b>${escapeHtml(campeon.nombre)}</b><small data-mazo-de="${escapeHtml(String(t.id))}">Campeón</small></span><span class="tf-campeon-mazo torneo-arte con-meta" data-torneo="${escapeHtml(String(t.id))}"></span></span>`
-      : ''
+      : lider
+        // Un cancelado a medias no tiene campeón: quién iba primero (1501).
+        ? `<span class="tf-campeon tf-iba"><span class="tf-campeon-cara">${lider.cara}</span><span class="tf-campeon-texto"><b>${escapeHtml(lider.nombre)}</b><small>Iba primero</small></span></span>`
+        : ''
     : `${carasHtml(caras)}<span class="tf-plazas${apurada ? ' apurada' : ''}"><b class="torneo-ocupacion-cifra">${ocupadas}${sinLimite ? '' : `/${t.max_players}`}</b><small>${viva ? 'jugando' : sinLimite ? 'apuntados' : t.max_players - ocupadas > 0 ? `quedan ${t.max_players - ocupadas}` : 'completo'}</small></span>`
   const boton = inscrito
     ? `<a class="tf-inscrito torneo-pie-accion" href="${url}" aria-label="Estás inscrito: ver ${escapeHtml(t.name)}">${icons.checkCircle(14)}<span>Inscrito</span></a>`

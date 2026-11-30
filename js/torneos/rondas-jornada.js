@@ -43,6 +43,45 @@ export function proximaJornada(t, rondas) {
   return { n, fecha: fechas[n - 1] || null }
 }
 
+// HASTA DÓNDE SE JUGÓ un cancelado (1501). PINGU: «los terminados no son
+// cancelados… la gente en los terminados mira cómo ha quedado la gente, las
+// listas». Uno que no llegó a jugar ninguna ronda no tiene nada que mirar; la
+// Liga FDN se canceló con 7 jornadas y sí. `rondas` son filas de `rounds`;
+// sin ellas (la consulta falló) es null: no se sabe, y se pinta como siempre.
+// `cuando` es el cierre de la última ronda jugada: la liga va en Terminados
+// en el mes en que se dejó de jugar, no en el de su primera jornada.
+export function hastaDondeSeJugo(t, rondas) {
+  if (!Array.isArray(rondas)) return null
+  const liga = t?.format === 'league'
+  const hechas = rondas.filter((r) => r.status === 'finished')
+  if (!hechas.length) return { jugada: false, liga }
+  const ultima = ultimaSuiza(hechas)
+  const cierre = Math.max(...hechas.map((r) => Date.parse(r.closed_at || r.started_at || '') || 0))
+  return {
+    jugada: true,
+    liga,
+    corte: hechas.some((r) => r.phase === 'top_cut'),
+    n: liga ? jornadaDeRonda(t, ultima) : ultima,
+    total: liga ? numJornadas(t) : Number(t?.swiss_rounds) || 0,
+    cuando: cierre ? new Date(cierre).toISOString() : null,
+  }
+}
+
+// Lo que se dice de un cancelado: corto para la chapa de la fila («Cancelada
+// en la J7 de 10») y largo debajo de «Cancelada» en la ficha («en la jornada
+// 7 de 10»). Sin saber hasta dónde (`c` null), solo «Cancelado».
+export function textoDeCancelado(c, { corto = true, top = 0 } = {}) {
+  const palabra = c?.liga ? 'Cancelada' : 'Cancelado'
+  if (!c) return corto ? palabra : ''
+  if (!c.jugada) return corto ? `${palabra} · no empezó` : 'no llegó a empezar'
+  const donde = c.corte
+    ? `el top ${top || ''}`.trim()
+    : c.liga
+      ? corto ? `la J${c.n} de ${c.total}` : `la jornada ${c.n} de ${c.total}`
+      : corto ? `la R${c.n} de ${c.total}` : `la ronda ${c.n} de ${c.total}`
+  return corto ? `${palabra} en ${donde}` : `en ${donde}`
+}
+
 // LA PRÓXIMA CITA de un torneo (879). PINGU: «en el panel de siguiente
 // torneo no sale el de hoy, es la jornada 2 de una liga, debería decir que
 // hoy hay torneo». Para un torneo normal la cita es `start_at`; para una

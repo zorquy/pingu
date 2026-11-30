@@ -659,3 +659,10 @@ lista y de la cabecera las de la 1454, 1460, 1463, 1464, 1468 y 1375:
   tiene que decirse arriba, sustituye a uno, no se añade un quinto.
 - **Tu mesa no es una pestaña**: es la barra viva (`#torneoBarraViva.con-mia`)
   encima de las pestañas y la de entrada si juegas.
+- **Un cancelado NO lleva podio** (1501). `podium` lo leen el perfil, Mis
+  partidas, el palmarés, Inicio y la XP de los torneos (el barredor), y varios
+  sin mirar el estado: un `podium` en un cancelado sería un «Quedaste 1.º» de
+  algo que no acabó. Quién iba primero se CALCULA (`clasificacionDeLiga`,
+  después de pintar la lista) y no se guarda. Y en Terminados solo va un
+  cancelado en el que se jugó algo (`hastaDondeSeJugo`); el que no empezó lo
+  ven solo quien lo organizó y quien estaba apuntado.
