@@ -144,6 +144,10 @@
   PayPal no deja al comprador a ciegas: quien cobra lo elige después
   (`cambio_cobro_poner` con `p_como`). Y la ayuda nunca promete un botón que la
   tarjeta no tiene: un paso nuevo cambia los dos.
+- **Un trato en revisión no se cierra, y eso lo frena la BASE** (tanda 1500,
+  «Algo va mal»): el disparador `trg_cambio_congelado` impide pasar a `hecha`
+  con `problema_at`, venga de `cambio_lo_tengo` o de donde sea. No se fía de
+  que la web esconda el botón. Lo quita solo `cambio_problema_resolver` (admin).
 - **Recordar un trato no lo mueve** (tanda 1498, «Dale un toque»):
   `cambio_toque` y `cambios_recordar` no tocan `updated_at`, porque es lo que
   mide cuánto lleva parado. Una columna nueva del trato que solo apunte un

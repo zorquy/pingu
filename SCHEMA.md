@@ -55231,6 +55231,22 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1500 — «Algo va mal»
+
+Migración `supabase-migration-1500-cambio-problema.sql`: `trade_offers.problema_at`
+y `problema_de`; `content_reports` admite `trade_offer` (la restricción se rehace
+`not valid`); política `trade_offers_admin_reportados` (el admin lee solo los
+tratos reportados). `cambio_problema(p_oferta, p_motivo, p_texto)` (aceptado o
+hecho hace menos de 14 días; motivo en no_llega, no_es, estado, no_paga, otro;
+hasta 500 letras): inserta el reporte, en un aceptado pone `problema_at` y avisa
+al otro con `cambio_problema`. `cambio_problema_resolver(p_oferta)` (solo
+`is_admin()`): lo quita y marca revisados sus reportes. El disparador
+`trg_cambio_congelado` (`cambio_congelado`) no deja pasar a `hecha` un trato con
+`problema_at`. En la web, `MOTIVOS_DE_PROBLEMA`, `sabeProblemas`,
+`puedeAvisarProblema` y el estado «En revisión» de `estadoDe`; `abrirProblema`
+(`dialog#cpProblema`) desde `[data-cp-problema]` del «⋯»; en /admin, la fila
+«Trato» con «Quitar la revisión» (`[data-trato-resolver]`).
+
 ## Tanda 1499 — El precio de mercado, a la vista
 
 Sin migración. `mercadoDe(items, cmDe)` → `{ total, faltan }`, `diferencia(precio,

@@ -107,6 +107,7 @@ const EVENTOS_POR_TEXTO = [
   [/^Ya tienes mi (Bizum|PayPal)/, 'cambio_cobro'],
   [/^Ya te he pagado/, 'cambio_pagado'],
   [/^Te recuerdo nuestro trato/, 'cambio_toque'],
+  [/^He avisado a PokeDoc de un problema/, 'cambio_problema'],
 ]
 export const TITULO_DE_EVENTO = {
   cambio_propuesta: 'Propuesta de cambio',
@@ -122,6 +123,7 @@ export const TITULO_DE_EVENTO = {
   cambio_cobro: 'Datos de pago',
   cambio_pagado: 'Pagado',
   cambio_toque: 'Recordatorio',
+  cambio_problema: 'Problema avisado',
 }
 export function propuestaDe(mensaje) {
   const texto = String(mensaje?.body || '').trim()
@@ -165,6 +167,7 @@ export function fraseDeEvento(evento, { mia = false, nombre = 'La otra persona',
     cambio_enviado: mia ? [`Lo has enviado${por}`, `lo has enviado${por}`] : [`${n} te lo ha enviado${por}`, `te lo ha enviado${por}`],
     cambio_recibido: mia ? ['Has confirmado que te ha llegado', 'has confirmado que te ha llegado'] : [`${n} ya tiene lo tuyo`, 'ya tiene lo tuyo'],
     cambio_hecho: ['Trato hecho', 'trato hecho'],
+    cambio_problema: mia ? ['Has avisado a PokeDoc de un problema', 'has avisado a PokeDoc de un problema'] : [`${n} ha avisado a PokeDoc de un problema`, 'ha avisado a PokeDoc de un problema'],
     cambio_toque: mia ? ['Le has recordado el trato', 'le has recordado el trato'] : [`${n} te recuerda el trato`, 'te recuerda el trato'],
     cambio_deshecho: mia ? ['Has deshecho el trato', 'has deshecho el trato'] : [`${n} ha deshecho el trato`, 'ha deshecho el trato'],
   }

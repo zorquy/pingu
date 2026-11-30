@@ -344,6 +344,11 @@ export function estadoDe(oferta, yo, nombreOtro = 'la otra persona') {
   const otro = mia ? oferta?.para : oferta?.de
   const yaLoTengo = mia ? oferta?.recibido_de_at : oferta?.recibido_para_at
   const loTieneEl = mia ? oferta?.recibido_para_at : oferta?.recibido_de_at
+  // En revisión (1500): lo de cada paso espera a que lo mire moderación.
+  if (oferta?.estado === 'aceptada' && oferta?.problema_at) {
+    const lo = oferta.problema_de === yo ? 'Nos has avisado de un problema' : `${nombreOtro} nos ha avisado de un problema`
+    return { texto: 'En revisión', tono: 'espera', acciones: ['anular'], corto: 'En revisión', frase: `${lo} con este trato y lo estamos mirando. Mientras, no se puede cerrar; os escribimos por aquí.` }
+  }
   switch (oferta?.estado) {
     case 'enviada':
       return mia
@@ -579,6 +584,24 @@ export function fraseDeMercado({ tipo, das = [], recibes = [], dinero = 0, cmDe 
   const mr = mercadoDe(recibes, cmDe)
   if (!(md.total > 0) && !(mr.total > 0)) return null
   return `En Cardmarket, lo que das vale ${euros(md.total)}${sin(md)} y lo que recibes, ${euros(mr.total)}${sin(mr)}.`
+}
+
+// ALGO VA MAL (1500, PINGU eligió lo recomendado): desde el «⋯» de un trato
+// aceptado, o hecho hace menos de dos semanas, se avisa a moderación
+// (`cambio_problema`). Aceptado, queda en revisión (`problema_at`) y la base
+// no lo deja cerrar hasta que lo mire un admin.
+export const MOTIVOS_DE_PROBLEMA = [
+  ['no_llega', 'No me ha llegado'],
+  ['no_es', 'No es la carta que era'],
+  ['estado', 'Está peor de lo que se dijo'],
+  ['no_paga', 'No me ha pagado'],
+  ['otro', 'Otra cosa'],
+]
+export const sabeProblemas = (o) => Boolean(o) && 'problema_at' in o
+export function puedeAvisarProblema(o, ahora = Date.now()) {
+  if (!sabeProblemas(o)) return false
+  if (o.estado === 'aceptada') return !o.problema_at
+  return o.estado === 'hecha' && Boolean(o.hecha_at) && ahora - new Date(o.hecha_at).getTime() < 14 * 86400000
 }
 
 // Viva = lo que todavía pide algo a alguien (o se puede deshacer).

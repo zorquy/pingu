@@ -4,6 +4,31 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-11-30 (736) — PINGU-Claude (1500 — «Algo va mal»)
+
+**Hecho** (la 1 de «Tratos: más mejoras», recomendada):
+- En el «⋯» de un trato aceptado (o hecho hace menos de 14 días), «Algo va
+  mal»: una hoja con el motivo (no me ha llegado, no es la carta que era, está
+  peor de lo que se dijo, no me ha pagado, otra cosa) y una línea opcional.
+- Llega a moderación como reporte `trade_offer` (/admin → Reportes, con quién
+  y en qué está), al otro le llega en la conversación y el trato aceptado
+  queda «En revisión»: la base NO lo deja pasar a hecho (disparador
+  `trg_cambio_congelado`) hasta que un admin pulsa «Quitar la revisión»
+  (`cambio_problema_resolver`). Anular sí se puede.
+- Sin la migración no sale la opción.
+
+**Ficheros**: `supabase-migration-1500-cambio-problema.sql`,
+`js/cambio-propuesta-puro.js`, `js/cambio-propuesta.js`, `js/mensajes-puro.js`,
+`js/mensajes.js`, `css/cambio-propuesta.css`, `admin/js/admin.js`,
+`normas/coleccion.md`.
+
+**Pruebas** (rama `pruebas`): nueva `test-tanda-1500.mjs` (la regla, la hoja,
+el reporte y la migración contra PostgreSQL, dos veces, con el congelado y el
+admin); el doble aprende `cambio_problema`. `test-migraciones` sigue con su
+rojo de antes (la 1124 nombra `public.nivel_de_xp`).
+
+**Pendiente**: que PINGU ejecute `supabase-migration-1500-cambio-problema.sql`.
+
 ## 2026-11-30 (735) — PINGU-Claude (1499 — El precio de mercado, a la vista)
 
 **Hecho** (la 2 de «Tratos: más mejoras», recomendada): en el trato abierto,

@@ -793,6 +793,7 @@ const REPORT_TYPE_LABELS = {
   guide_comment: `${icons.messageSquare(14)} Comentario de guía`,
   profile_review: `${icons.star(14)} Reseña de perfil`,
   private_message: `${icons.mail(14)} Mensaje privado`,
+  trade_offer: `${icons.triangleAlert(14)} Trato`,
 }
 
 function snippet(text, len = 90) {
@@ -856,6 +857,18 @@ async function loadContentPreviews(reports) {
     ;(reviews || []).forEach((r) => {
       const p = profileById[r.profile_id]
       previews[r.id] = { text: `${'★'.repeat(r.rating)} ${snippet(r.body)}`, url: p ? profileUrl(p) : null }
+    })
+  }
+
+  // Un trato con «Algo va mal» (1500): quién con quién, en qué está y si sigue
+  // en revisión (la política deja leer al admin solo los tratos reportados).
+  if (idsByType.trade_offer?.length > 0) {
+    const { data: tratos } = await supabase.from('trade_offers').select('id, de, para, estado, problema_at, dinero').in('id', idsByType.trade_offer)
+    const gente = [...new Set((tratos || []).flatMap((t) => [t.de, t.para]))]
+    const { data: perfiles } = gente.length > 0 ? await supabase.from('user_profiles').select('id, display_name, username').in('id', gente) : { data: [] }
+    const nombre = (id) => { const p = (perfiles || []).find((x) => x.id === id); return p?.display_name || p?.username || 'Usuario' }
+    ;(tratos || []).forEach((t) => {
+      previews[t.id] = { text: `${nombre(t.de)} con ${nombre(t.para)} · ${t.estado === 'hecha' ? 'hecho' : t.estado}${Number(t.dinero) > 0 ? ` · ${Number(t.dinero).toFixed(2).replace('.', ',')} €` : ''}${t.problema_at ? ' · en revisión' : ''}`, url: null, enRevision: Boolean(t.problema_at) }
     })
   }
 
@@ -1095,6 +1108,7 @@ async function loadReports() {
             <td>${escapeHtml(reporterName)}</td>
             <td>${new Date(r.created_at).toLocaleDateString('es-ES')}</td>
             <td class="admin-row-actions">
+              ${r.content_type === 'trade_offer' && preview?.enRevision ? `<button data-trato-resolver="${r.content_id}" title="Lo vuelve a dejar cerrar y marca revisados sus reportes">Quitar la revisión</button>` : ''}
               <button data-report-reviewed="${r.id}">Marcar revisado</button>
               <button data-report-dismiss="${r.id}">Descartar</button>
             </td>
@@ -1107,6 +1121,15 @@ async function loadReports() {
   container.querySelectorAll('[data-report-reviewed]').forEach((btn) =>
     btn.addEventListener('click', async () => {
       await supabase.from('content_reports').update({ status: 'reviewed' }).eq('id', btn.dataset.reportReviewed)
+      loadReports()
+    })
+  )
+  // Sacar un trato de revisión (1500): ya se puede cerrar.
+  container.querySelectorAll('[data-trato-resolver]').forEach((btn) =>
+    btn.addEventListener('click', async () => {
+      const { error } = await supabase.rpc('cambio_problema_resolver', { p_oferta: btn.dataset.tratoResolver })
+      if (error) return showToast('No se ha podido: ' + error.message)
+      showToast('Trato fuera de revisión.', 'success')
       loadReports()
     })
   )

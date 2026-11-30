@@ -28,7 +28,7 @@ import {
   estadoDe, estaViva, loQueSeMueve, itemsParaRpc, queRecibe, textoDeRecibido, loQueEs,
   ENVIOS, envioDe, tipoDe, tituloDe, pagaElEnvio, repartirTotal, totalRedondo, enviosDe, ORDINARIO_HASTA, necesitaDireccion, faltaDireccion, vaPorCorreo, direccionCorta, lineasDeDireccion,
   sabeEnvios, enviadoDe, seguimientoDe, COMOS_CON_DATO, quienCobra, datoBonito,
-  loQuePaga, sabePagos, pagadoDe, faltaComoCobrar, pasosDelTrato, cuandoCorto, faltaPagar, faltaMandar, faltaCobro, esperaPago, fraseDeMercado, sabeToques, puedeRecordar, diasQuieto, miToque, DIA_MS,
+  loQuePaga, sabePagos, pagadoDe, faltaComoCobrar, pasosDelTrato, cuandoCorto, faltaPagar, faltaMandar, faltaCobro, esperaPago, fraseDeMercado, puedeAvisarProblema, MOTIVOS_DE_PROBLEMA, sabeToques, puedeRecordar, diasQuieto, miToque, DIA_MS,
 } from './cambio-propuesta-puro.js'
 import { confirmacionesPorId, miValoracion, valorarHtml, engancharValorar } from './cambios-hechos.js'
 import { haceCuanto } from './foro-comun.js'
@@ -894,6 +894,8 @@ export function masHtml(o, yo, nombre) {
     ...est.acciones.filter((a) => vaEnMas(o, yo, a)).map((a) => (a === 'editar'
       ? `<button type="button" role="menuitem" data-cp-accion="editar" data-oferta="${id}">${icons.edit(16)}<span>Cambiarla</span></button>`
       : `<button type="button" role="menuitem" class="cp-t-mas-peligro" data-cp-accion="anular" data-oferta="${id}">${icons.xCircle(16)}<span>Anular</span></button>`)),
+    // «Algo va mal» (1500): a moderación, con el trato entero.
+    puedeAvisarProblema(o) ? `<button type="button" role="menuitem" data-cp-problema="${id}">${icons.triangleAlert(16)}<span>Algo va mal</span></button>` : '',
   ].filter(Boolean)
   if (!items.length) return ''
   // Un botón y su menú, no un `details`: el trato ya es un `details` y su
@@ -1026,6 +1028,38 @@ export function tarjetaHtml(o, { yo, otro, cartaDe, miDir = null, misCobros = nu
   </article>`
 }
 
+// La hoja de «Algo va mal» (1500): qué pasa, una línea y «Avisar». Va en un
+// `dialog` del documento (no dentro del pop-up del trato, que se cerraría).
+function abrirProblema(o, nombre, recargar) {
+  hojaInyectada('css/cambio-propuesta.css')
+  let d = $('cpProblema')
+  if (!d) {
+    d = document.createElement('dialog')
+    d.id = 'cpProblema'
+    d.className = 'cp-confirmar cp-problema'
+    document.body.appendChild(d)
+  }
+  d.innerHTML = `<h2>Algo va mal con ${escapeHtml(nombre)}</h2>
+    <p class="subtext">Nos llega a moderación con el trato entero.${o.estado === 'aceptada' ? ' Mientras lo miramos, nadie lo puede cerrar.' : ''} A ${escapeHtml(nombre)} le decimos que nos has avisado.</p>
+    <div class="cp-problema-motivos" role="radiogroup" aria-label="Qué pasa">${MOTIVOS_DE_PROBLEMA.map(([k, t], n) => `<label class="cp-problema-motivo"><input type="radio" name="cpMotivo" value="${k}"${n ? '' : ' checked'}><span>${escapeHtml(t)}</span></label>`).join('')}</div>
+    <label class="cp-campo"><span>Cuéntanos qué ha pasado <small>(opcional)</small></span><textarea data-cp-problema-texto maxlength="500" rows="3"></textarea></label>
+    <div class="cp-pie"><button type="button" class="btn-secondary" data-r="no">Cancelar</button><button type="button" class="btn-primary" data-r="si">Avisar</button></div>`
+  d.onclick = async (e) => {
+    const r = e.target.closest('[data-r]')?.dataset.r || (e.target === d ? 'no' : null)
+    if (!r) return
+    if (r === 'no') return d.close()
+    const b = e.target.closest('[data-r]')
+    b.disabled = true
+    const { error } = await supabase.rpc('cambio_problema', { p_oferta: o.id, p_motivo: d.querySelector('input[name="cpMotivo"]:checked')?.value || 'otro', p_texto: d.querySelector('[data-cp-problema-texto]').value.trim() || null })
+    b.disabled = false
+    if (error) return showToast(mensajeDe(error), 'error')
+    d.close()
+    showToast('Avisado. Lo miramos y os escribimos por la conversación.', 'success')
+    recargar()
+  }
+  d.showModal()
+}
+
 // Lo que va a pasar al cerrarlo, antes de hacerlo.
 function confirmarCierre(o, { yo, otro, cartaDe }) {
   return new Promise((resolver) => {
@@ -1076,6 +1110,16 @@ function engancharAcciones(caja, contexto, recargar) {
         m.hidden = true
         m.parentElement.querySelector('[data-cp-mas]')?.setAttribute('aria-expanded', 'false')
       }
+    }
+    // «Algo va mal» (1500): su hoja, fuera de la caja.
+    const problema = e.target.closest('[data-cp-problema]')
+    if (problema && caja.contains(problema)) {
+      const { contexto, recargar } = contextosDeCaja.get(caja)
+      const ctx = contexto()
+      const o = ctx.ofertas.find((x) => x.id === problema.dataset.cpProblema)
+      const otro = o && (ctx.perfiles.get(o.de === ctx.yo ? o.para : o.de) || { id: o.de === ctx.yo ? o.para : o.de })
+      if (o) abrirProblema(o, nombreDePersona(otro), recargar)
+      return
     }
     // La barra de los pasos se abre a la lista entera (1496).
     const verPasos = e.target.closest('[data-cp-pasos]')

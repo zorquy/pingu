@@ -283,6 +283,12 @@ html:has(.cp-dialogo[open]) { overflow: hidden; }
 .cp-t-barra i.ahora { background: var(--cp-tipo, var(--acento)); }
 .cp-pasos[hidden] { display: none; }
 
+/* «Algo va mal» (1500): los motivos, uno por fila. */
+.cp-problema-motivos { display: grid; gap: var(--e-xs); margin: var(--e-md) 0; }
+.cp-problema-motivo { display: flex; align-items: center; gap: var(--e-sm); min-height: 44px; padding: 0 var(--e-md); border: 1px solid var(--border); border-radius: var(--radius-md); cursor: pointer; }
+.cp-problema-motivo:has(input:checked) { border-color: var(--acento); background: color-mix(in srgb, var(--acento) 8%, transparent); }
+.cp-problema textarea { width: 100%; font: inherit; }
+
 /* Lo que vale hoy en Cardmarket (1499), debajo del detalle: solo el dato. */
 .cp-t-mercado { display: flex; align-items: flex-start; gap: var(--e-xs); margin: 0; padding: var(--e-sm) var(--e-md); border-radius: var(--radius-md); background: var(--bg); color: var(--text-mid); font-size: var(--t-sm); }
 .cp-t-mercado svg { flex: none; margin-top: 2px; color: var(--navy); }
