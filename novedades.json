@@ -33,6 +33,7 @@
     }
   ],
   "entradas": [
+    { "fecha": "2026-11-30", "tipo": "mejora", "texto": "Al abrir un trato ves lo que vale hoy cada carta en Cardmarket y cómo queda lo que pagas: «Pagas 50,00 € · en Cardmarket, 46,10 €».", "enlace": "/mi-coleccion?ver=cambios" },
     { "fecha": "2026-11-30", "tipo": "nuevo", "texto": "Si en un trato llevas dos días esperando a la otra persona, ya puedes recordárselo con un toque. Y si un trato lleva cinco días parado, te avisamos para que no se quede olvidado.", "enlace": "/mi-coleccion?ver=cambios" },
     { "fecha": "2026-11-30", "tipo": "mejora", "texto": "En Mensajes, los pasos de un trato ya no llenan la conversación: cada uno es una línea pequeña («Lauyks ha aceptado la propuesta»), las propuestas anuladas se quedan en una sola y arriba siempre ves lo que toca. Y el número de seguimiento trae «Ver en Correos».", "enlace": "/mensajes" },
     { "fecha": "2026-11-30", "tipo": "mejora", "texto": "Tus tratos en curso, en filas: lo que te toca arriba y un anillo que dice cuánto va cada uno. Al abrir uno ves las cartas en grande, en qué paso vais y el botón siempre abajo. Y en una venta, quien vende comprueba el pago antes de mandar las cartas.", "enlace": "/mi-coleccion?ver=cambios" },

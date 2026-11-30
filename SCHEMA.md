@@ -55231,6 +55231,15 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1499 — El precio de mercado, a la vista
+
+Sin migración. `mercadoDe(items, cmDe)` → `{ total, faltan }`, `diferencia(precio,
+mercado)` («un 8 % más», «un 5 % menos», «casi lo mismo» a ±2 puntos) y
+`fraseDeMercado({ tipo, das, recibes, dinero, cmDe })` (cambio-propuesta-puro.js;
+sin porcentaje si `faltan`). `tarjetaHtml(…, { precios })`: `ladoHtml` añade
+«Cardmarket hoy» a cada carta y `.cp-t-mercado` lleva la frase. Los precios los
+cargan `pintarMisCambios` y `pintarPropuestasCon` con `preciosDe` (solo vivos).
+
 ## Tanda 1498 — «Dale un toque»
 
 Migración `supabase-migration-1498-cambio-toque.sql`: `trade_offers.toque_de_at`,

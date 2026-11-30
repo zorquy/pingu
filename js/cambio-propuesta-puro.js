@@ -544,6 +544,43 @@ export function puedeRecordar(o, yo, ahora = Date.now()) {
   return !(t && ahora - new Date(t).getTime() < DIA_MS)
 }
 
+// EL PRECIO DE MERCADO, A LA VISTA (1499, PINGU eligió lo recomendado): lo
+// que vale hoy en Cardmarket lo que os cambiáis, al lado de lo que pagáis.
+// Sin juicios: solo el dato. `cmDe(item)` da el precio de UNA copia (o null).
+export function mercadoDe(items = [], cmDe = () => null) {
+  let total = 0
+  let faltan = 0
+  for (const it of items) {
+    const v = Number(cmDe(it))
+    if (Number.isFinite(v) && v > 0) total += v * (Number(it.cantidad) || 1)
+    else faltan += 1
+  }
+  return { total: Math.round(total * 100) / 100, faltan }
+}
+// «un 8 % más», «un 5 % menos» o «casi lo mismo» (a 2 puntos o menos).
+export function diferencia(precio, mercado) {
+  if (!(precio > 0) || !(mercado > 0)) return ''
+  const pct = Math.round(((precio - mercado) / mercado) * 100)
+  if (Math.abs(pct) <= 2) return 'casi lo mismo'
+  return `un ${Math.abs(pct)} % ${pct > 0 ? 'más' : 'menos'}`
+}
+// La frase de debajo del detalle, desde quien mira. `dinero`: lo que paga o
+// cobra por las cartas (sin el envío). Null si no hay precios que comparar.
+export function fraseDeMercado({ tipo, das = [], recibes = [], dinero = 0, cmDe }) {
+  const sin = (m) => (m.faltan ? ` (sin precio para ${m.faltan} ${m.faltan === 1 ? 'carta' : 'cartas'})` : '')
+  if (tipo === 'compro' || tipo === 'vendo') {
+    const m = mercadoDe(tipo === 'compro' ? recibes : das, cmDe)
+    if (!(m.total > 0)) return null
+    // Con alguna sin precio, el porcentaje engañaría: solo el total.
+    const d = m.faltan ? '' : diferencia(Number(dinero) || 0, m.total)
+    return `${tipo === 'compro' ? 'Pagas' : 'Te pagan'} ${euros(dinero)} · en Cardmarket, ${euros(m.total)}${sin(m)}${d ? `: ${d}` : ''}.`
+  }
+  const md = mercadoDe(das, cmDe)
+  const mr = mercadoDe(recibes, cmDe)
+  if (!(md.total > 0) && !(mr.total > 0)) return null
+  return `En Cardmarket, lo que das vale ${euros(md.total)}${sin(md)} y lo que recibes, ${euros(mr.total)}${sin(mr)}.`
+}
+
 // Viva = lo que todavía pide algo a alguien (o se puede deshacer).
 // Un trato HECHO ya no está en curso aunque aún se pueda deshacer (1225,
 // PINGU: «ya lo he recibido… debería ponerse en acabados»): pasa al Historial

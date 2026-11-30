@@ -28,7 +28,7 @@ import {
   estadoDe, estaViva, loQueSeMueve, itemsParaRpc, queRecibe, textoDeRecibido, loQueEs,
   ENVIOS, envioDe, tipoDe, tituloDe, pagaElEnvio, repartirTotal, totalRedondo, enviosDe, ORDINARIO_HASTA, necesitaDireccion, faltaDireccion, vaPorCorreo, direccionCorta, lineasDeDireccion,
   sabeEnvios, enviadoDe, seguimientoDe, COMOS_CON_DATO, quienCobra, datoBonito,
-  loQuePaga, sabePagos, pagadoDe, faltaComoCobrar, pasosDelTrato, cuandoCorto, faltaPagar, faltaMandar, faltaCobro, esperaPago, sabeToques, puedeRecordar, diasQuieto, miToque, DIA_MS,
+  loQuePaga, sabePagos, pagadoDe, faltaComoCobrar, pasosDelTrato, cuandoCorto, faltaPagar, faltaMandar, faltaCobro, esperaPago, fraseDeMercado, sabeToques, puedeRecordar, diasQuieto, miToque, DIA_MS,
 } from './cambio-propuesta-puro.js'
 import { confirmacionesPorId, miValoracion, valorarHtml, engancharValorar } from './cambios-hechos.js'
 import { haceCuanto } from './foro-comun.js'
@@ -734,14 +734,14 @@ export async function cargarOfertas(yo, { con = null, limite = 60 } = {}) {
 // aparte, una venta decía «Recibes · 0,00 € — Nada» encima de «te paga 20 €».
 const dineroEnLado = ({ cantidad, como, envio = 0 }) => `<p class="cp-t-dinero">${icons.zap ? icons.zap(14) : ''}<span>${escapeHtml(euros(cantidad))}${envio ? ` + ${escapeHtml(euros(envio))} de envío` : ''}${como ? ` · ${escapeHtml(nombreDeComo(como))}` : ''}</span></p>`
 
-function ladoHtml(titulo, items, cartaDe, vacio, dinero = null) {
+function ladoHtml(titulo, items, cartaDe, vacio, dinero = null, cmDe = null) {
   return `<div class="cp-t-lado"><h4>${escapeHtml(titulo)}</h4>
     ${dinero && !items.length ? '' : items.length
       // Con su nombre y su precio (1100): «ver qué cartas son sin abrir nada».
       ? `<ul class="cp-minis cp-t-cartas">${items.map((it) => {
           const c = cartaDe(it)
           const nombre = c ? nombreDeCarta(c) : it.card_id
-          return `<li>${miniHtml(c, it, `${nombre} · ${senasDe(it)}${it.cantidad > 1 ? ` · ×${it.cantidad}` : ''}${it.pedida && !it.linea ? ' · se la pides' : ''}`)}<span class="cp-t-carta"><b>${escapeHtml(nombre)}${it.cantidad > 1 ? ` ×${it.cantidad}` : ''}</b><small>${escapeHtml(senasDe(it))}${it.pedida && !it.linea ? ' · se la pides' : ''}</small></span>${it.precio != null ? `<span class="cp-t-precio">${escapeHtml(euros(Number(it.precio) * (it.cantidad || 1)))}</span>` : ''}</li>`
+          return `<li>${miniHtml(c, it, `${nombre} · ${senasDe(it)}${it.cantidad > 1 ? ` · ×${it.cantidad}` : ''}${it.pedida && !it.linea ? ' · se la pides' : ''}`)}<span class="cp-t-carta"><b>${escapeHtml(nombre)}${it.cantidad > 1 ? ` ×${it.cantidad}` : ''}</b><small>${escapeHtml(senasDe(it))}${it.pedida && !it.linea ? ' · se la pides' : ''}${cmDe && cmDe(it) != null ? ` · Cardmarket hoy ${escapeHtml(euros(cmDe(it)))}` : ''}</small></span>${it.precio != null ? `<span class="cp-t-precio">${escapeHtml(euros(Number(it.precio) * (it.cantidad || 1)))}</span>` : ''}</li>`
         }).join('')}</ul>`
       : `<p class="subtext">${vacio}</p>`}
     ${dinero ? dineroEnLado(dinero) : ''}
@@ -941,7 +941,7 @@ function pasosHtml(o, yo, nombre) {
   }).join('')}</ol>`
   return `<div class="cp-t-pasos"><button type="button" class="cp-t-pasos-cab" data-cp-pasos aria-expanded="false"><b>${escapeHtml(cab[0])}</b><span>${escapeHtml(cab[1])}</span><span class="cp-t-pasos-ver">Ver los pasos</span><span class="cp-t-barra" aria-hidden="true">${pasos.map((p) => `<i class="${p.estado === 'si' ? 'si' : p.estado}"></i>`).join('')}</span></button>${lista}</div>`
 }
-export function tarjetaHtml(o, { yo, otro, cartaDe, miDir = null, misCobros = null, masFuera = false }) {
+export function tarjetaHtml(o, { yo, otro, cartaDe, miDir = null, misCobros = null, masFuera = false, precios = null }) {
   const nombre = nombreDePersona(otro)
   const das = o.items.filter((it) => it.quien === yo)
   const recibes = o.items.filter((it) => it.quien !== yo)
@@ -982,6 +982,9 @@ export function tarjetaHtml(o, { yo, otro, cartaDe, miDir = null, misCobros = nu
   const yaEl = o.de === yo ? o.recibido_para_at : o.recibido_de_at
   const filaQuien = (quien, que, ya) => `<li><span>${quien} · ${escapeHtml(loQueEs(que))}</span><span class="${ya ? 'cp-ya' : ''}">${que.cartas || que.dinero ? (ya ? `${escapeHtml(textoDeRecibido(que))} ✓` : 'Pendiente') : 'Nada que confirmar'}</span></li>`
   const conPasos = o.estado === 'enviada' || o.estado === 'aceptada' || o.estado === 'hecha'
+  // Lo que vale hoy en Cardmarket (1499): cada carta y, debajo, el total.
+  const cmDe = precios ? (it) => valorDeCopia(precios, it) : null
+  const mercado = cmDe ? fraseDeMercado({ tipo, das, recibes, dinero: dinero.cantidad || 0, cmDe }) : null
   const frase = fraseSuelta(est.frase)
   const rotulo = est.tono === 'toca' && o.estado === 'aceptada' && !vaPorCorreo(o) && !yaYo && !yaEl ? 'Ahora os toca' : ROTULO_DE_TONO[est.tono] || ''
   const titulo = est.corto || est.texto
@@ -1013,9 +1016,10 @@ export function tarjetaHtml(o, { yo, otro, cartaDe, miDir = null, misCobros = nu
     ${ahoraHtml}
     </div>
     <div class="cp-t-lados">
-      ${ladoHtml(`Das · ${euros(sumaDe(das) + (dinero.pagaYo ? dinero.cantidad : 0) + (pagoYo ? envioP : 0))}`, das, cartaDe, 'Nada', dinero.cantidad && dinero.pagaYo ? { ...dinero, envio: pagoYo ? envioP : 0 } : null)}
-      ${ladoHtml(`Recibes · ${euros(sumaDe(recibes) + (dinero.cantidad && !dinero.pagaYo ? dinero.cantidad : 0) + (pagaEnvio && !pagoYo ? envioP : 0))}`, recibes, cartaDe, 'Nada', dinero.cantidad && !dinero.pagaYo ? { ...dinero, envio: pagaEnvio && !pagoYo ? envioP : 0 } : null)}
+      ${ladoHtml(`Das · ${euros(sumaDe(das) + (dinero.pagaYo ? dinero.cantidad : 0) + (pagoYo ? envioP : 0))}`, das, cartaDe, 'Nada', dinero.cantidad && dinero.pagaYo ? { ...dinero, envio: pagoYo ? envioP : 0 } : null, cmDe)}
+      ${ladoHtml(`Recibes · ${euros(sumaDe(recibes) + (dinero.cantidad && !dinero.pagaYo ? dinero.cantidad : 0) + (pagaEnvio && !pagoYo ? envioP : 0))}`, recibes, cartaDe, 'Nada', dinero.cantidad && !dinero.pagaYo ? { ...dinero, envio: pagaEnvio && !pagoYo ? envioP : 0 } : null, cmDe)}
     </div>
+    ${mercado ? `<p class="cp-t-mercado">${icons.trendingUp(14)}<span>${escapeHtml(mercado)}</span></p>` : ''}
     ${o.estado === 'aceptada' ? `<ul class="cp-quien" aria-label="Quién confirma qué">${filaQuien(escapeHtml(nombre), recibeEl, yaEl)}${filaQuien('Tú', recibo, yaYo)}</ul>` : ''}
     ${o.nota ? `<p class="cp-t-nota">«${escapeHtml(o.nota)}»</p>` : ''}
     ${principal ? `<div class="cp-t-pie">${principal}</div>` : ''}
@@ -1275,10 +1279,11 @@ export async function pintarPropuestasCon(caja, { sesion, otro } = {}) {
     caja.classList.remove('cp-caja-tira')
     return
   }
-  ;[estado.cartaDe, estado.miDir, estado.misCobros] = await Promise.all([
+  ;[estado.cartaDe, estado.miDir, estado.misCobros, estado.precios] = await Promise.all([
     fichasDe(vivas.flatMap((o) => o.items)),
     vivas.some((o) => o.direcciones && vaPorCorreo(o)) ? miDireccion(yo) : null,
     vivas.some((o) => o.cobros && quienCobra(o) === yo) ? miCobro(yo) : null,
+    preciosDe(vivas.flatMap((o) => o.items.map((it) => it.card_id))).catch(() => null),
   ])
   const abiertos = new Set([...caja.querySelectorAll('details.cp-trato[open]')].map((d) => d.id))
   const avisos = caja.querySelector('.toast-container')
@@ -1339,7 +1344,7 @@ function tratosEnTarjetasHtml(vivas, pasadas, { yo, estado, otroDe, toca, primer
           <button type="button" class="cp-dlg-ico" data-cp-cerrar aria-label="Cerrar">${icons.x(18)}</button>
         </header>
         ${primeraVez && estaViva(o) ? franjaHtml({ recibida: o.estado === 'enviada' && o.de !== yo, frase: 'Arriba, lo que os cambiáis; debajo, en qué paso vais (tócalo para verlos todos) y lo que te toca, con su botón abajo. El «?» te lo cuenta entero.', paso: pasoDeAyuda(o, yo) }) : ''}
-        ${tarjetaHtml(o, { yo, otro: p, cartaDe: estado.cartaDe, miDir: estado.miDir, misCobros: estado.misCobros, masFuera: true })}
+        ${tarjetaHtml(o, { yo, otro: p, cartaDe: estado.cartaDe, miDir: estado.miDir, misCobros: estado.misCobros, masFuera: true, precios: estado.precios })}
       </dialog>`
   const tarjeta = (o) => {
     const p = otroDe(o)
@@ -1498,11 +1503,13 @@ export async function pintarMisCambios(caja, { sesion, tarjetas = false } = {}) 
   const pasadas = ofertas.filter((o) => !estaViva(o))
   // Cuántos tratos siguen vivos, para la banda de Cruces (1213).
   caja.dataset.vivas = String(vivas.length)
-  ;[estado.cartaDe, estado.miDir, estado.misCobros] = await Promise.all([
+  ;[estado.cartaDe, estado.miDir, estado.misCobros, estado.precios] = await Promise.all([
     // Las del historial también llevan sus miniaturas (1223): las 40 últimas.
     fichasDe([...vivas, ...(tarjetas ? pasadas.slice(0, 40) : [])].flatMap((o) => o.items)),
     vivas.some((o) => o.direcciones && vaPorCorreo(o)) ? miDireccion(yo) : null,
     vivas.some((o) => o.cobros && quienCobra(o) === yo) ? miCobro(yo) : null,
+    // Lo que vale hoy en Cardmarket (1499), solo de los vivos.
+    preciosDe(vivas.flatMap((o) => o.items.map((it) => it.card_id))).catch(() => null),
   ])
   const otroDe = (o) => estado.perfiles.get(o.de === yo ? o.para : o.de) || { id: o.de === yo ? o.para : o.de }
   caja.hidden = false
@@ -1528,7 +1535,7 @@ export async function pintarMisCambios(caja, { sesion, tarjetas = false } = {}) 
       const est = estadoDe(o, yo, nombreDePersona(p))
       return `<details class="cp-linea${toca(o) ? ' cp-toca' : ''}" id="oferta-${escapeHtml(o.id)}"${toca(o) ? ' open' : ''}>
         <summary>${avatarHtml(p)}<span class="cp-linea-texto"><b>${escapeHtml(tituloDe(o, yo, nombreDePersona(p)))}</b><small>${escapeHtml(resumenDe(o, yo))}</small>${est.frase ? `<small class="cp-linea-frase">${escapeHtml(est.frase)}</small>` : ''}</span><span class="cp-estado tono-${est.tono}">${escapeHtml(est.texto)}</span><span class="cp-linea-ver" aria-hidden="true">Ver</span></summary>
-        <div class="cp-con"><a class="cp-con-quien" href="${escapeHtml(profileUrl(p))}">${avatarHtml(p)}<span>${escapeHtml(nombreDePersona(p))}</span></a>${o.conversacion ? `<a class="link-btn" href="/mensajes.html?c=${escapeHtml(o.conversacion)}">Escribirle</a>` : ''}</div>${tarjetaHtml(o, { yo, otro: p, cartaDe: estado.cartaDe, miDir: estado.miDir, misCobros: estado.misCobros })}
+        <div class="cp-con"><a class="cp-con-quien" href="${escapeHtml(profileUrl(p))}">${avatarHtml(p)}<span>${escapeHtml(nombreDePersona(p))}</span></a>${o.conversacion ? `<a class="link-btn" href="/mensajes.html?c=${escapeHtml(o.conversacion)}">Escribirle</a>` : ''}</div>${tarjetaHtml(o, { yo, otro: p, cartaDe: estado.cartaDe, miDir: estado.miDir, misCobros: estado.misCobros, precios: estado.precios })}
       </details>`
     }).join('')}
     ${pasadas.length ? `<details class="cp-pasadas"${pasadas.some((o) => o.porValorar) ? ' open' : ''}><summary>Los anteriores · ${pasadas.length}</summary><ul>${pasadas.map((o) => {

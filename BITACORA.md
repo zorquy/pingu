@@ -4,6 +4,22 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-11-30 (735) — PINGU-Claude (1499 — El precio de mercado, a la vista)
+
+**Hecho** (la 2 de «Tratos: más mejoras», recomendada): en el trato abierto,
+al lado de cada carta del detalle, «Cardmarket hoy 32,40 €» (el mínimo en su
+idioma, `valorDeCopia`, como el editor), y debajo la frase: «Pagas 50,00 € ·
+en Cardmarket, 46,10 €: un 8 % más» (`fraseDeMercado`); en un cambio, lo que
+vale cada lado. Si falta el precio de alguna carta se dice y no se da el
+porcentaje, que engañaría. Sin juicios ni colores de alarma. Sin migración.
+
+**Ficheros**: `js/cambio-propuesta-puro.js`, `js/cambio-propuesta.js`,
+`css/cambio-propuesta.css`.
+
+**Pruebas** (rama `pruebas`): nueva `test-tanda-1499-pantalla.mjs`.
+
+**Pendiente**: la 1500, «Algo va mal» (con migración).
+
 ## 2026-11-30 (734) — PINGU-Claude (1498 — «Dale un toque»)
 
 **Hecho** (la mejora 1 de «Los tratos en Mensajes», recomendada):
