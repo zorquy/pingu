@@ -2569,6 +2569,18 @@ export const supabase = {
         if (o.estado === 'aceptada') avisar(o, yo, otro, 'cambio_direccion', 'Ya tienes su dirección', 'Ya tienes mi dirección para el envío.')
         return { data: null, error: null }
       }
+      // 1498: «Recuérdaselo», tras dos días quieto y una vez al día.
+      if (nombre === 'cambio_toque') {
+        if (typeof window !== 'undefined' && window.__SIN_1498__) return { data: null, error: { code: 'PGRST202', message: 'Could not find the function public.cambio_toque' } }
+        if (!['enviada', 'aceptada'].includes(o.estado)) return mal('Ese trato ya no está en marcha.')
+        if (o.estado === 'enviada' && o.de !== yo) return mal('Esa propuesta te toca contestarla a ti.')
+        if (Date.now() - new Date(o.updated_at).getTime() < 2 * 86400000) return mal('Se puede recordar cuando lleve dos días sin moverse.')
+        const campo = yo === o.de ? 'toque_de_at' : 'toque_para_at'
+        if (o[campo] && Date.now() - new Date(o[campo]).getTime() < 86400000) return mal('Ya se lo has recordado hoy.')
+        o[campo] = ahora()
+        avisar(o, yo, otro, 'cambio_toque', 'Te recuerda vuestro trato', 'Te recuerdo nuestro trato: falta lo tuyo para seguir.')
+        return { data: { ...o }, error: null }
+      }
       // 1494: quien paga dice que ya ha pagado (solo avisa; confirma quien cobra).
       if (nombre === 'cambio_pagado') {
         if (o.estado !== 'aceptada') return mal('Ese trato no está aceptado.')

@@ -23,7 +23,8 @@ console.log('── la función programada ──')
     return { r, rutas }
   }
   const bien = await llamar(() => new Response('3'))
-  check('cada hora llama también a la víspera y apunta cuántos', bien.rutas.join() === 'avisos_al_dia,eventos_vispera,scrydex_estado' && bien.r.vispera === 3, JSON.stringify(bien))
+  // Desde la 1429 y la 1498 llama además a los planes y a los tratos parados.
+  check('cada hora llama también a la víspera y apunta cuántos', /^avisos_al_dia,eventos_vispera,.*scrydex_estado$/.test(bien.rutas.join()) && bien.r.vispera === 3, JSON.stringify(bien))
   const sin = await llamar(() => new Response('{"code":"PGRST202"}', { status: 404 }))
   check('sin la migración, lo dice sin fallar lo demás', sin.r.ok && sin.r.avisadas === 1 && /1415/.test(sin.r.vispera), JSON.stringify(sin.r))
 }
