@@ -28,6 +28,7 @@ import {
   estadoDe, estaViva, loQueSeMueve, itemsParaRpc, queRecibe, textoDeRecibido, loQueEs,
   ENVIOS, envioDe, tipoDe, tituloDe, pagaElEnvio, repartirTotal, totalRedondo, enviosDe, ORDINARIO_HASTA, pasosDe, necesitaDireccion, faltaDireccion, vaPorCorreo, direccionCorta, lineasDeDireccion,
   sabeEnvios, enviadoDe, seguimientoDe, COMOS_CON_DATO, quienCobra, datoBonito,
+  loQuePaga, sabePagos, pagadoDe, faltaComoCobrar,
 } from './cambio-propuesta-puro.js'
 import { confirmacionesPorId, miValoracion, valorarHtml, engancharValorar } from './cambios-hechos.js'
 import { haceCuanto } from './foro-comun.js'
@@ -723,7 +724,8 @@ export async function cargarOfertas(yo, { con = null, limite = 60 } = {}) {
   // Y el Bizum o PayPal de los que se pagan así (1107); null si no se sabe.
   const [dirs, cobros] = await Promise.all([
     direccionesDe(ofertas.filter((o) => o.envio === 'correo').map((o) => o.id)),
-    cobrosDe(ofertas.filter((o) => Number(o.dinero) > 0 && COMOS_CON_DATO[o.dinero_como]).map((o) => o.id)),
+    // Todos los que llevan dinero: desde la 1494, quien cobra puede elegir Bizum o PayPal ya aceptado.
+    cobrosDe(ofertas.filter((o) => Number(o.dinero) > 0).map((o) => o.id)),
   ])
   return ofertas.map((o) => ({ ...o, items: porOferta.get(o.id) || [], direcciones: dirs ? dirs[o.id] || {} : null, cobros: cobros ? cobros[o.id] || {} : null }))
 }
@@ -813,29 +815,48 @@ function enviadoHtml(o, { yo }) {
 // o PayPal; ya aceptado, quien paga lo ve para copiarlo, con lo que paga.
 function cobroEnTarjetaHtml(o, { yo, nombre, misCobros }) {
   const c = COMOS_CON_DATO[o.dinero_como]
-  if (!o.cobros || !c || !(Number(o.dinero) > 0)) return ''
+  if (!o.cobros || !(Number(o.dinero) > 0)) return ''
   const id = escapeHtml(o.id)
   const otroId = o.de === yo ? o.para : o.de
   const cobra = quienCobra(o)
   const mio = o.cobros[yo]
   const suyo = o.cobros[otroId]
   if (o.estado === 'enviada') {
+    if (!c) return ''
     if (o.para === yo && cobra === yo) return `<section class="cp-t-dir" data-cp-cobro-aceptar><h4>¿A qué ${o.dinero_como === 'bizum' ? 'número te hace el Bizum' : 'PayPal te paga'}?</h4>${cobroElegirHtml(o.dinero_como, mio?.dato || misCobros?.[o.dinero_como])}</section>`
     if (o.de === yo && cobra === yo && mio) return `<p class="cp-t-envio-info">Tu ${escapeHtml(c.nombre)} va con la propuesta (${escapeHtml(datoBonito(mio.como, mio.dato))}). ${escapeHtml(nombre)} lo verá si acepta.</p>`
     return ''
   }
   if (o.estado !== 'aceptada') return ''
   if (cobra === yo) {
-    return mio
-      ? `<p class="cp-t-envio-info">${escapeHtml(nombre)} te paga por ${escapeHtml(c.nombre)}: ${escapeHtml(datoBonito(mio.como, mio.dato))}.</p>`
-      : `<section class="cp-t-dir cp-t-dir-falta" data-cp-cobro-poner><h4>Pon tu ${escapeHtml(c.nombre)} para que ${escapeHtml(nombre)} te pague</h4>${cobroElegirHtml(o.dinero_como, misCobros?.[o.dinero_como])}
+    const pagado = sabePagos(o) && pagadoDe(o, otroId) ? ` ${escapeHtml(nombre)} dice que ya te ha pagado: cuando lo veas, pulsa «Dinero recibido».` : ''
+    if (mio) return `<p class="cp-t-envio-info">${escapeHtml(nombre)} te paga por ${escapeHtml(COMOS_CON_DATO[mio.como]?.nombre || '')}: ${escapeHtml(datoBonito(mio.como, mio.dato))}.${pagado}</p>`
+    if (c) {
+      return `<section class="cp-t-dir cp-t-dir-falta" data-cp-cobro-poner><h4>Pon tu ${escapeHtml(c.nombre)} para que ${escapeHtml(nombre)} te pague</h4>${cobroElegirHtml(o.dinero_como, misCobros?.[o.dinero_como])}
         <button type="button" class="btn-primary" data-cp-accion="cobro" data-oferta="${id}">Poner mi ${escapeHtml(c.nombre)}</button></section>`
+    }
+    // Aceptado por correo sin Bizum ni PayPal (1494): lo eliges ahora.
+    if (!faltaComoCobrar(o, yo)) return pagado ? `<p class="cp-t-envio-info">${pagado.trim()}</p>` : ''
+    return `<section class="cp-t-dir cp-t-dir-falta" data-cp-cobro-poner><h4>¿Cómo te paga ${escapeHtml(nombre)}?</h4>
+        <div class="cp-chips" role="radiogroup" aria-label="Cómo te paga">${['bizum', 'paypal'].map((k, n) => `<button type="button" class="cp-chip" role="radio" data-cp-cobro-como="${k}" aria-checked="${n === 0}">${escapeHtml(COMOS_CON_DATO[k].nombre)}</button>`).join('')}</div>
+        ${['bizum', 'paypal'].map((k, n) => cobroElegirHtml(k, misCobros?.[k]).replace('<div class="cp-dir"', `<div class="cp-dir"${n ? ' hidden' : ''}`)).join('')}
+        <button type="button" class="btn-primary" data-cp-accion="cobro" data-oferta="${id}">Poner cómo te paga</button>${pagado ? `<p class="subtext">${pagado.trim()}</p>` : ''}</section>`
   }
-  if (cobra !== otroId) return ''
-  if (!suyo) return `<p class="cp-t-envio-info">${escapeHtml(nombre)} todavía no ha puesto su ${escapeHtml(c.nombre)}: en cuanto lo ponga, te sale aquí.</p>`
-  // Lo que pagas: el dinero y, en una venta, el envío.
-  const total = Number(o.dinero) + (pagaElEnvio(o) === yo ? Number(o.envio_precio) || 0 : 0)
-  return `<section class="cp-t-dir cp-t-envia cp-t-paga"><h4>Págale ${escapeHtml(euros(total))} por ${escapeHtml(c.nombre)}</h4><div class="cp-t-envia-fila"><span class="cp-dir-texto"><b>${escapeHtml(datoBonito(suyo.como, suyo.dato))}</b></span><button type="button" class="btn-secondary cp-copiar" data-cp-copiar="${escapeHtml(suyo.dato)}" data-cp-copiado="${o.dinero_como === 'bizum' ? 'Número copiado.' : 'PayPal copiado.'}">Copiar</button></div></section>`
+  // Quien PAGA (1494): cuánto, a dónde y «Ya te he pagado». En mano se paga al quedar.
+  // En mano el Bizum o PayPal también se enseña; «Ya te he pagado» es del correo.
+  const paga = loQuePaga(o, yo)
+  if (!(paga > 0)) return ''
+  const porCorreo = vaPorCorreo(o)
+  if (porCorreo && sabePagos(o) && pagadoDe(o, yo)) return `<p class="cp-t-envio-info cp-t-enviado">${icons.checkCircle(13)}<span>Pagado · ${escapeHtml(euros(paga))}. Cuando le llegue, ${escapeHtml(nombre)} lo confirmará.</span></p>`
+  const yaLoTiene = o.de === yo ? o.recibido_para_at : o.recibido_de_at
+  const boton = porCorreo && sabePagos(o) && !yaLoTiene ? `<button type="button" class="btn-primary" data-cp-accion="pagado" data-oferta="${id}">Ya te he pagado</button>` : ''
+  const como = suyo ? COMOS_CON_DATO[suyo.como] : null
+  if (como) {
+    return `<section class="cp-t-dir cp-t-envia cp-t-paga"><h4>Págale ${escapeHtml(euros(paga))} por ${escapeHtml(como.nombre)}</h4><div class="cp-t-envia-fila"><span class="cp-dir-texto"><b>${escapeHtml(datoBonito(suyo.como, suyo.dato))}</b></span><button type="button" class="btn-secondary cp-copiar" data-cp-copiar="${escapeHtml(suyo.dato)}" data-cp-copiado="${suyo.como === 'bizum' ? 'Número copiado.' : 'PayPal copiado.'}">Copiar</button></div>${boton}</section>`
+  }
+  if (c) return `<p class="cp-t-envio-info">${escapeHtml(nombre)} todavía no ha puesto su ${escapeHtml(c.nombre)}: en cuanto lo ponga, te sale aquí con lo que le pagas (${escapeHtml(euros(paga))}).</p>`
+  if (!porCorreo) return ''
+  return `<section class="cp-t-dir cp-t-paga"><h4>Págale ${escapeHtml(euros(paga))}</h4><p class="cp-t-envio-info">${escapeHtml(nombre)} todavía no ha dicho cómo cobrar: en cuanto ponga su Bizum o PayPal, te sale aquí. Si ya lo habéis hablado por mensaje, págale como hayáis quedado.</p>${boton}</section>`
 }
 
 // Desde la 1223 los pasos van arriba, debajo del título, y lo que te toca
@@ -957,6 +978,14 @@ function engancharAcciones(caja, contexto, recargar) {
       t.querySelector('[data-cp-dir-aceptar]')?.toggleAttribute('hidden', chip.dataset.cpEnvioElegir === 'mano')
       return
     }
+    // Bizum o PayPal, ya aceptado (1494): se ve el campo del elegido.
+    const como = e.target.closest('[data-cp-cobro-como]')
+    if (como && caja.contains(como)) {
+      const sec = como.closest('[data-cp-cobro-poner]')
+      for (const x of sec.querySelectorAll('[data-cp-cobro-como]')) x.setAttribute('aria-checked', String(x === como))
+      for (const d of sec.querySelectorAll('[data-cp-cobro]')) d.hidden = d.dataset.cpCobro !== como.dataset.cpCobroComo
+      return
+    }
     const cambiar = e.target.closest('[data-cp-dir-cambiar]')
     if (cambiar && caja.contains(cambiar)) return abrirFormulario(cambiar)
     const copiar = e.target.closest('[data-cp-copiar]')
@@ -1037,13 +1066,13 @@ function engancharAcciones(caja, contexto, recargar) {
       const cajaCobro = accion === 'aceptar' ? b.closest('.cp-tarjeta')?.querySelector('[data-cp-cobro-aceptar]')
         : accion === 'cobro' ? b.closest('.cp-tarjeta')?.querySelector('[data-cp-cobro-poner]') : null
       if (cajaCobro) {
-        const elegido = leerCobro(cajaCobro)
+        const elegido = leerCobro(cajaCobro.querySelector('[data-cp-cobro]:not([hidden])') || cajaCobro)
         if (elegido.error) { b.disabled = false; return }
         b.disabled = true
-        const errCobro = await ponerCobroEnTrato(o.id, elegido.dato)
+        const errCobro = await ponerCobroEnTrato(o.id, elegido.dato, COMOS_CON_DATO[o.dinero_como] ? null : elegido.como)
         if (errCobro && !(accion === 'aceptar' && faltaLaMigracion(errCobro))) {
           b.disabled = false
-          showToast(faltaLaMigracion(errCobro) ? 'El Bizum y el PayPal todavía no se pueden guardar (falta la migración 1107).' : `No se ha guardado: ${errCobro.message || ''}`, 'error')
+          showToast(faltaLaMigracion(errCobro) ? `El Bizum y el PayPal todavía no se pueden guardar (falta la migración ${COMOS_CON_DATO[o.dinero_como] ? '1107' : '1494'}).` : `No se ha guardado: ${errCobro.message || ''}`, 'error')
           return
         }
         if (elegido.guardar) await guardarMiCobro(ctx.yo, { [elegido.como]: elegido.dato })
@@ -1056,6 +1085,7 @@ function engancharAcciones(caja, contexto, recargar) {
       // Aceptar con el envío elegido (1099); las de antes, como siempre.
       const envioElegido = b.closest('.cp-tarjeta')?.querySelector('[data-cp-envio-elegir][aria-checked="true"]')?.dataset.cpEnvioElegir || null
       const rpc = accion === 'lo-tengo' ? ['cambio_lo_tengo', { p_oferta: o.id }]
+        : accion === 'pagado' ? ['cambio_pagado', { p_oferta: o.id }]
         : accion === 'enviado' ? ['cambio_enviado', { p_oferta: o.id, p_seguimiento: b.closest('.cp-tarjeta')?.querySelector('[data-cp-seguimiento]')?.value.trim() || null }]
         : accion === 'deshacer' ? ['cambio_deshacer', { p_oferta: o.id }]
           : accion === 'aceptar' && o.envio ? ['cambio_aceptar', { p_oferta: o.id, p_envio: envioElegido }]
@@ -1078,7 +1108,7 @@ function engancharAcciones(caja, contexto, recargar) {
           } },
         })
       } else {
-        showToast({ aceptar: 'Aceptada. Ahora os mandáis las cartas.', rechazar: 'Rechazada.', anular: 'Anulada.', 'lo-tengo': 'Apuntado. Cuando lo confirme la otra persona, se mueven las cartas.', enviado: `Apuntado: a ${nombreDePersona(otro)} le llega el aviso de que va en camino.`, deshacer: 'Deshecho: las cartas vuelven a donde estaban.' }[accion] || 'Hecho.', 'success')
+        showToast({ aceptar: 'Aceptada. Ahora os mandáis las cartas.', rechazar: 'Rechazada.', anular: 'Anulada.', 'lo-tengo': 'Apuntado. Cuando lo confirme la otra persona, se mueven las cartas.', enviado: `Apuntado: a ${nombreDePersona(otro)} le llega el aviso de que va en camino.`, pagado: `Apuntado: a ${nombreDePersona(otro)} le llega el aviso de que ya le has pagado.`, deshacer: 'Deshecho: las cartas vuelven a donde estaban.' }[accion] || 'Hecho.', 'success')
       }
       recargar()
     }

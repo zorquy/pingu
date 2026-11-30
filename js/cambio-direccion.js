@@ -126,8 +126,10 @@ export async function guardarMiCobro(yo, campos) {
   return error || null
 }
 
-export async function ponerCobroEnTrato(oferta, dato) {
-  const { error } = await supabase.rpc('cambio_cobro_poner', { p_oferta: oferta, p_dato: dato })
+// `como` solo si el trato no lo tenía (aceptado sin Bizum ni PayPal, 1494): la
+// función de antes de esa migración no lo conoce.
+export async function ponerCobroEnTrato(oferta, dato, como = null) {
+  const { error } = await supabase.rpc('cambio_cobro_poner', { p_oferta: oferta, p_dato: dato, ...(como ? { p_como: como } : {}) })
   return error || null
 }
 

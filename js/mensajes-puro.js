@@ -105,6 +105,7 @@ const EVENTOS_POR_TEXTO = [
   [/^Ya tienes mi dirección/, 'cambio_direccion'],
   [/^Te lo he mandado/, 'cambio_enviado'],
   [/^Ya tienes mi (Bizum|PayPal)/, 'cambio_cobro'],
+  [/^Ya te he pagado/, 'cambio_pagado'],
 ]
 export const TITULO_DE_EVENTO = {
   cambio_propuesta: 'Propuesta de cambio',
@@ -118,6 +119,7 @@ export const TITULO_DE_EVENTO = {
   cambio_direccion: 'Dirección lista',
   cambio_enviado: 'Enviado',
   cambio_cobro: 'Datos de pago',
+  cambio_pagado: 'Pagado',
 }
 export function propuestaDe(mensaje) {
   const texto = String(mensaje?.body || '').trim()

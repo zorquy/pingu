@@ -135,6 +135,15 @@
   `sinLoDeTratosVivos` (tablon.js): `intercambios_quien_busca` no lo descuenta. La etiqueta del sobre (1110) es
   `js/cambio-etiqueta.js` (por `import()`), con lo que ya trae el trato: nada
   de la dirección sale de ahí a otro sitio.
+- **Quien paga también tiene su paso: «Ya te he pagado»** (tanda 1494, PINGU
+  comprando por correo: «no me sale el botón de he pagado, ni a dónde puedo
+  pagar»). Por correo, quien paga (el dinero, y el envío si lo paga él:
+  `loQuePaga`) ve «Págale N €» con el Bizum o PayPal del otro si lo hay, y lo
+  dice con `cambio_pagado`, como las cartas con «Ya lo he enviado»; confirma
+  quien recibe el dinero, con «Dinero recibido». Un trato aceptado sin Bizum ni
+  PayPal no deja al comprador a ciegas: quien cobra lo elige después
+  (`cambio_cobro_poner` con `p_como`). Y la ayuda nunca promete un botón que la
+  tarjeta no tiene: un paso nuevo cambia los dos.
 - **Cómo funciona un trato se cuenta en UN sitio: `js/cambio-ayuda.js`**
   (tanda 1238, PINGU: «me ha dicho: ¿cómo funciona esto? Soy nuevo»): los
   cuatro pasos de ESE trato (`pasosDeAyuda`, por tipo, envío y quién mira), el

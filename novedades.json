@@ -33,6 +33,7 @@
     }
   ],
   "entradas": [
+    { "fecha": "2026-11-30", "tipo": "arreglo", "texto": "En una compra por correo ya ves cuánto tienes que pagar y a dónde, y tienes el botón «Ya te he pagado» para avisar a quien vende. Si el trato se aceptó sin Bizum ni PayPal, quien vende puede ponerlo después.", "enlace": "/mi-coleccion?ver=cambios" },
     { "fecha": "2026-11-29", "tipo": "nuevo", "texto": "Reta a un amigo: al acabar un reto, mándale el enlace y jugará el mismo reto que tú, sin cuenta, con vuestro cara a cara al final. Si se crea la cuenta y juega su primer reto, os lleváis un protector de racha cada uno.", "enlace": "/retos" },
     { "fecha": "2026-11-29", "tipo": "nuevo", "texto": "Correos nuevos con la mascota: la bienvenida al crear tu cuenta, lo que te has perdido si llevas semanas sin entrar y, el día 1, tu mes en cartas: lo que vale tu colección, tu estrella y tu expansión más avanzada. Se eligen en Ajustes.", "enlace": "/ajustes" },
     { "fecha": "2026-11-29", "tipo": "arreglo", "texto": "Los mazos Mega (Mega Lucario, Mega Absol, Mega Lopunny…) ya salen con su dibujo en tus estadísticas, en tus mazos y en tus torneos, en vez de una losa vacía.", "enlace": "/mis-partidas" },

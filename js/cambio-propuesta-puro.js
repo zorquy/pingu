@@ -306,6 +306,30 @@ export function faltaMandar(o, quien) {
   return !(quien === o.de ? o.recibido_para_at : o.recibido_de_at)
 }
 
+// EL PAGO (1494, PINGU comprando por correo: «a mí solo me sale el botón de
+// cartas recibidas, no me sale el de he pagado, ni a dónde puedo pagar»).
+// Quien paga el dinero apuntado, y lo que paga cada uno: el dinero si es
+// suyo y el envío si lo paga él (una venta). Lo dice con «Ya te he pagado»
+// (`cambio_pagado`), como las cartas con «Ya lo he enviado»; confirma quien
+// lo recibe, con «Dinero recibido».
+export const quienPaga = (o) => (Number(o?.dinero) > 0 ? (o.dinero_paga === 'de' ? o.de : o.dinero_paga === 'para' ? o.para : null) : null)
+export function loQuePaga(o, quien) {
+  const dinero = quienPaga(o) === quien ? Number(o.dinero) || 0 : 0
+  const envio = Number(o?.envio_precio) > 0 && pagaElEnvio(o) === quien ? Number(o.envio_precio) : 0
+  return Math.round((dinero + envio) * 100) / 100
+}
+export const sabePagos = (o) => Boolean(o) && 'pagado_de_at' in o
+export const pagadoDe = (o, quien) => (quien === o?.de ? o?.pagado_de_at : o?.pagado_para_at) || null
+// Le falta pagar (por correo: en mano se paga al quedar): ni lo ha dicho ni
+// el otro ha confirmado lo suyo.
+export function faltaPagar(o, quien) {
+  if (!sabePagos(o) || !vaPorCorreo(o) || pagadoDe(o, quien) || !(loQuePaga(o, quien) > 0)) return false
+  return !(quien === o.de ? o.recibido_para_at : o.recibido_de_at)
+}
+// Por correo y aceptado sin Bizum ni PayPal (sin elegir, En mano u Otro): quien
+// cobra elige uno y pone su dato (1494), o el comprador no sabe a dónde pagar.
+export const faltaComoCobrar = (o, quien) => o?.estado === 'aceptada' && Boolean(o?.cobros) && vaPorCorreo(o) && !COMOS_CON_DATO[o?.dinero_como] && quienCobra(o) === quien && !o.cobros[quien]
+
 // Lo que dice una propuesta de su estado, a quien mira, y qué puede hacer.
 export function estadoDe(oferta, yo, nombreOtro = 'la otra persona') {
   const mia = oferta?.de === yo
@@ -322,10 +346,13 @@ export function estadoDe(oferta, yo, nombreOtro = 'la otra persona') {
       if (!yaLoTengo && faltaDireccion(oferta, yo)) return { texto: 'Te toca', tono: 'toca', acciones: ['anular'], frase: `Te toca: pon tu dirección para que ${nombreOtro} te lo envíe.` }
       // Por Bizum o PayPal, sin tu dato no te pueden pagar (1107).
       if (faltaCobro(oferta, yo)) return { texto: 'Te toca', tono: 'toca', acciones: yaLoTengo ? ['anular'] : ['lo-tengo', 'anular'], frase: `Te toca: pon tu ${COMOS_CON_DATO[oferta.dinero_como].nombre} para que ${nombreOtro} te pague.` }
+      if (!loTieneEl && faltaComoCobrar(oferta, yo) && !pagadoDe(oferta, otro)) return { texto: 'Te toca', tono: 'toca', acciones: yaLoTengo ? ['anular'] : ['lo-tengo', 'anular'], frase: `Te toca: dile a ${nombreOtro} cómo te paga (Bizum o PayPal).` }
       if (!loTieneEl && faltaCobro(oferta, otro)) return { texto: `Falta su ${COMOS_CON_DATO[oferta.dinero_como].nombre}`, tono: 'espera', acciones: yaLoTengo ? ['anular'] : ['lo-tengo', 'anular'], frase: `Esperando a que ${nombreOtro} ponga su ${COMOS_CON_DATO[oferta.dinero_como].nombre} para pagarle.` }
       if (!loTieneEl && faltaDireccion(oferta, otro)) return { texto: 'Falta su dirección', tono: 'espera', acciones: yaLoTengo ? ['anular'] : ['lo-tengo', 'anular'], frase: `Esperando a que ${nombreOtro} ponga su dirección para mandárselo.` }
       // Con su dirección, te toca mandarlo y decirlo (1103).
-      if (faltaMandar(oferta, yo)) return { texto: 'Te toca', tono: 'toca', acciones: yaLoTengo ? ['anular'] : ['lo-tengo', 'anular'], frase: `Te toca: mándaselo a ${nombreOtro} y pulsa «Ya lo he enviado».` }
+      if (faltaMandar(oferta, yo)) return { texto: 'Te toca', tono: 'toca', acciones: yaLoTengo ? ['anular'] : ['lo-tengo', 'anular'], frase: pagadoDe(oferta, otro) ? `${nombreOtro} dice que ya te ha pagado: compruébalo, mándaselo y pulsa «Ya lo he enviado».` : `Te toca: mándaselo a ${nombreOtro} y pulsa «Ya lo he enviado».` }
+      // Y quien paga, que pague y lo diga (1494).
+      if (faltaPagar(oferta, yo)) return { texto: 'Te toca', tono: 'toca', acciones: yaLoTengo ? ['anular'] : ['lo-tengo', 'anular'], frase: `Te toca: págale ${euros(loQuePaga(oferta, yo))} a ${nombreOtro} y pulsa «Ya te he pagado».` }
       if (!yaLoTengo && enviadoDe(oferta, otro)) {
         const seg = seguimientoDe(oferta, otro)
         return { texto: 'En camino', tono: 'toca', acciones: ['lo-tengo', 'anular'], frase: `${nombreOtro} ya te lo ha enviado${seg ? ` (seguimiento ${seg})` : ''}. Cuando te llegue, confírmalo.` }

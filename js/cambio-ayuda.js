@@ -26,7 +26,11 @@ export function pasosDeAyuda({ tipo = 'cambio', correo = null, propones = false,
   }[tipo] || ''
   const mandas = tipo === 'compro' ? 'el dinero' : tipo === 'vendo' ? 'tus cartas' : 'tus cartas'
   const cobro = tipo === 'vendo' ? ' y tú tu Bizum o PayPal para cobrar' : tipo === 'compro' ? '; tú le pagas por Bizum o PayPal' : ''
-  const porCorreo = `Por correo, cada uno pone su dirección${cobro}. Mandas ${mandas} y pulsas «Ya lo he enviado».`
+  // Quien compra paga y lo dice con «Ya te he pagado» (1494): antes se le
+  // prometía «Ya lo he enviado», que solo existe para las cartas.
+  const porCorreo = tipo === 'compro'
+    ? 'Por correo, tú pones tu dirección y le pagas por Bizum o PayPal; cuando lo hayas hecho, pulsas «Ya te he pagado».'
+    : `Por correo, cada uno pone su dirección${cobro}. Mandas ${mandas} y pulsas «Ya lo he enviado».`
   const enMano = `En mano, quedáis y os dais ${tipo === 'cambio' ? 'las cartas' : 'las cartas y el dinero'}.`
   const tercero = correo === true ? porCorreo : correo === false ? enMano : `${enMano} ${porCorreo}`
   return [

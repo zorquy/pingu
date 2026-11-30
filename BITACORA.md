@@ -4,6 +4,33 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-11-30 (730) — PINGU-Claude (1494 — El pago de un trato: «Ya te he pagado» y a dónde pagar)
+
+**Hecho** (PINGU, comprando por correo: «a mí solo me sale el botón de cartas
+recibidas, no me sale el botón de he pagado, ni a dónde puedo pagar»):
+- No existía el paso de pagar: quien compra solo tenía «Cartas recibidas», y la
+  ayuda le prometía «Ya lo he enviado», que solo existe para las cartas. Ahora,
+  por correo, quien paga ve «Págale 57,06 €» (el dinero más el envío si lo paga
+  él) y «Ya te he pagado» (`cambio_pagado`, que avisa al otro en la
+  conversación); ya pagado, «Pagado · 57,06 €», y quien cobra lee «dice que ya
+  te ha pagado» y confirma con «Dinero recibido» como siempre.
+- Un trato aceptado por correo sin Bizum ni PayPal (sin elegir, En mano u Otro)
+  dejaba al comprador sin saber a dónde pagar: quien cobra ve «¿Cómo te paga…?»
+  con Bizum o PayPal y su dato (`cambio_cobro_poner` con `p_como`).
+- En mano, el Bizum o PayPal se sigue enseñando; el botón es solo del correo.
+
+**Ficheros**: `js/cambio-propuesta-puro.js`, `js/cambio-propuesta.js`,
+`js/cambio-direccion.js`, `js/cambio-ayuda.js`, `js/mensajes-puro.js`,
+`js/mensajes.js`, `css/cambio-propuesta.css`,
+`supabase-migration-1494-cambio-pagado.sql`, `normas/coleccion.md`.
+
+**Pruebas** (rama `pruebas`): nueva `test-tanda-1494.mjs` (con la migración
+contra PostgreSQL); 942, 1098–1109, 1238 y 1269 en verde.
+
+**Pendiente**: que PINGU ejecute `supabase-migration-1494-cambio-pagado.sql`.
+Sin ella, «Págale» y «¿Cómo te paga?» salen, pero no el botón «Ya te he
+pagado», y elegir Bizum ya aceptado dice que falta la migración.
+
 ## 2026-11-29 (729) — PINGU-Claude (1493 — Reta a un amigo, y un protector para los dos)
 
 **Hecho** (PINGU con la propuesta «Más gente en PokeDoc»: «el bloque 2,

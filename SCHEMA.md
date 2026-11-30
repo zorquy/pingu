@@ -55231,6 +55231,17 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1494 — El pago de un trato
+
+Migración `supabase-migration-1494-cambio-pagado.sql`: `trade_offers.pagado_de_at`
+y `pagado_para_at` (timestamptz); `cambio_pagado(p_oferta)` (quien paga dinero o el
+envío de una venta, aceptado y por correo: pone su columna y `cambio_avisar` con
+`cambio_pagado`, «Ya te he pagado N €…»); y `cambio_cobro_poner(p_oferta, p_dato,
+p_como default null)`, que sustituye a la de dos argumentos: con el trato aceptado
+por correo y sin Bizum ni PayPal, quien cobra elige uno y se guarda en
+`dinero_como`. En la web, `quienPaga`, `loQuePaga`, `faltaPagar`, `faltaComoCobrar`
+(cambio-propuesta-puro.js) y el adjunto `cambio_pagado` en Mensajes.
+
 ## Tanda 1493 — Reta a un amigo y el premio de invitar
 
 Migración `supabase-migration-1493-reta-premio.sql`: `user_privado.premio_padrino_at
