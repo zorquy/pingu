@@ -1,0 +1,36 @@
+/* El aviso que baja desde arriba (tanda 1503, SCHEMA 1503). */
+.aviso-baja {
+  position: fixed;
+  z-index: 400;
+  top: calc(var(--e-sm) + env(safe-area-inset-top, 0px));
+  left: var(--e-sm);
+  right: var(--e-sm);
+  display: flex;
+  align-items: center;
+  gap: var(--e-md);
+  padding: var(--e-md) var(--e-sm) var(--e-md) var(--e-md);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--white) 94%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 30%);
+  animation: aviso-baja-entra 0.28s var(--ease) both;
+  touch-action: pan-x;
+}
+.aviso-baja.se-va { animation: aviso-baja-sale 0.24s var(--ease) both; }
+.aviso-baja-icono { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: color-mix(in srgb, var(--acento) 18%, transparent); color: var(--acento); }
+.aviso-baja-texto { flex: 1; min-width: 0; display: grid; gap: 2px; color: var(--text); text-decoration: none; }
+.aviso-baja-texto b { font-size: var(--t-md); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.aviso-baja-texto span { font-size: var(--t-sm); color: var(--text-mid); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.aviso-baja-x { flex: none; display: grid; place-items: center; min-width: 44px; min-height: 44px; border: 0; border-radius: 50%; background: transparent; color: var(--text-mid); cursor: pointer; }
+.aviso-baja-texto:active { transform: none; }
+/* En el PC, en la esquina, debajo de la barra. */
+@media (min-width: 901px) {
+  .aviso-baja { top: 80px; left: auto; right: var(--e-xl); width: 380px; }
+}
+@keyframes aviso-baja-entra { from { opacity: 0; transform: translateY(-24px); } }
+@keyframes aviso-baja-sale { to { opacity: 0; transform: translateY(-24px); } }
+@media (prefers-reduced-motion: reduce) {
+  .aviso-baja, .aviso-baja.se-va { animation: none; }
+}

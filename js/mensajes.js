@@ -1082,6 +1082,8 @@ async function renderThread(session, conversationId) {
 
   // ── Enviar ──
   let sending = false
+  // El buzón de la otra persona (1503): se abre más abajo, con el tiempo real.
+  let buzon = null
   async function enviar() {
     if (sending) return
     const body = caja.value.trim()
@@ -1099,6 +1101,7 @@ async function renderThread(session, conversationId) {
         )
       }
       await sendMessage(conversationId, miId, body, cartaPendiente ? [cartaPendiente, ...subidas] : subidas, respondiendoA)
+      buzon?.enviar({})
       dejarRespuesta()
       cartaPendiente = null
       pintarCartaPendiente()
@@ -1154,6 +1157,13 @@ async function renderThread(session, conversationId) {
   })
   alSoltar.push(() => difusion.parar?.())
   alSoltar.push(() => clearTimeout(apagarEscribe))
+  // El TOQUE al buzón de la otra persona (1503): al mandarle algo, su web (en
+  // cualquier página) pide sus conversaciones y, si hay algo nuevo, le baja el
+  // aviso. Sin texto: quien lo recibe lo lee de la base, así que un toque
+  // falso no enseña nada que no esté.
+  buzon = difundir({ tema: `buzon-${otherProfile.id}`, evento: 'nuevo' })
+  const soltarBuzon = buzon
+  alSoltar.push(() => soltarBuzon.parar?.())
   let ultimaSenal = 0
   caja.addEventListener('input', () => {
     if (!caja.value.trim() || Date.now() - ultimaSenal < 2500) return

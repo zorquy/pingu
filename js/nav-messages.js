@@ -93,5 +93,32 @@ export async function renderNavMessages(sesion) {
     if (e.key === 'Escape') document.getElementById('navMsgDropdown')?.classList.add('hidden')
   })
 
-  updateBadge(await loadConversations())
+  let vistas = await loadConversations()
+  updateBadge(vistas)
+  // EL AVISO QUE BAJA (1503): quien te escribe desde Mensajes da un toque a tu
+  // buzón (`buzon-<tú>`), y aquí se piden tus conversaciones a la base: si hay
+  // un mensaje nuevo que no es tuyo y no tienes esa conversación abierta, baja
+  // el aviso. Lo que se enseña sale de la base, nunca del toque.
+  const yo = session.user.id
+  let espera = null
+  import('./vivo.js').then(({ difundir }) => difundir({
+    tema: `buzon-${yo}`,
+    evento: 'nuevo',
+    alRecibir: () => {
+      if (espera) return
+      espera = setTimeout(async () => {
+        espera = null
+        const antes = new Map(vistas.map((c) => [c.conversationId, c.lastMessage?.id]))
+        vistas = await loadConversations()
+        updateBadge(vistas)
+        const nueva = vistas.find((c) => c.unread && c.lastMessage && c.lastMessage.sender_id !== yo && antes.get(c.conversationId) !== c.lastMessage.id)
+        const abierta = /^\/mensajes/.test(location.pathname) && new URLSearchParams(location.search).get('c') === String(nueva?.conversationId)
+        if (!nueva || abierta) return
+        const quien = nueva.otherProfile?.display_name || nueva.otherProfile?.username || 'Alguien'
+        import('./aviso-baja.js')
+          .then((m) => m.bajarAviso({ type: 'private_message', title: `${quien} te ha escrito`, body: resumenDeUltimo(nueva.lastMessage, false).texto.slice(0, 90), link: `/mensajes?c=${nueva.conversationId}` }))
+          .catch(() => {})
+      }, 600)
+    },
+  })).catch(() => {})
 }

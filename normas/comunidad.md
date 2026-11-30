@@ -569,3 +569,15 @@
   ponía «Ver los 1»): «Ver el logro», no «Ver los 1». Y el detalle del torneo
   de Inicio pasa por `subDeTorneo` (js/hoy.js), que no repite la jornada que
   ya trae el nombre de una liga («· jornada 3 · jornada 3 de 3»).
+- **El aviso que BAJA es solo de mensajes, tratos y tu ronda** (tanda 1503,
+  PINGU eligió lo recomendado de «Más app, segunda tanda»): `bajaElTipo` de
+  `js/aviso-baja.js` (`private_message`, `cambio_*`, `torneo_ronda`,
+  `torneo_partida`). Un tipo nuevo que deba bajar va ahí, no en otra tarjeta. Lo
+  de la campana baja cuando llega en vivo (`alCambiar` de notifications.js) y
+  lo que apunta a la página en la que estás no baja (ya se ha leído). Los
+  mensajes privados no tienen fila de aviso: quien escribe da un TOQUE sin
+  texto al buzón de la otra persona (`difundir` `buzon-<id>`, desde mensajes.js)
+  y el sobre (nav-messages.js) pide las conversaciones a la base y baja la
+  nueva. Lo que enseña el aviso sale SIEMPRE de la base, nunca del toque: un
+  toque falso no enseña nada. Uno a la vez, seis segundos (quieto con el ratón
+  encima), fuera con la X o deslizando hacia arriba.

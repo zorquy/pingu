@@ -4,6 +4,28 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-11-30 (739) — PINGU-Claude (1503 — El aviso que baja)
+
+**Hecho** (la 1 de «Más app, segunda tanda», con «mensajes, tratos y tu
+ronda», lo recomendado):
+- Si te escriben, te aceptan un trato o empieza tu ronda mientras estás en
+  otra página, baja una tarjeta arriba (en el PC, en la esquina) unos
+  segundos; tocarla te lleva, la X o deslizarla hacia arriba la quitan. Si ya
+  estás en esa conversación o ese trato, no baja.
+- Los mensajes no pasaban por la campana: ahora quien escribe da un toque sin
+  texto al buzón de la otra persona y su web pregunta a la base qué hay.
+
+**Ficheros**: `js/aviso-baja.js` y `css/aviso-baja.css` (nuevos),
+`js/notifications.js`, `js/nav-messages.js`, `js/mensajes.js`,
+`normas/comunidad.md`.
+
+**Pruebas** (rama `pruebas`): nueva `test-tanda-1503-pantalla.mjs`; pasan la
+1497, la 1496 y la 1267; la 1168 sigue con sus rojos de antes. Portada:
+154,2 KB (el sobre crece unas líneas).
+
+**Pendiente**: el toque de los mensajes solo llega si la otra persona tiene
+PokeDoc abierto (si no, le llega el correo o el push de siempre).
+
 ## 2026-11-30 (738) — PINGU-Claude (1502 — Más app en el móvil)
 
 **Hecho** (la 1, la 2 y la 3 de «PokeDoc, más app en el móvil», las

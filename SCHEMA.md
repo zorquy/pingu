@@ -55231,6 +55231,23 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1503 — El aviso que baja desde arriba
+
+Sin migración. `js/aviso-baja.js` (por `import()`, fuera de la portada) con
+`css/aviso-baja.css` (`hojaInyectada`): `bajaElTipo`, `elQueBaja(antes,
+ahora)` (el más nuevo de lo recién llegado que baja y sin leer),
+`avisoBajaHtml` y `bajarAviso(n)`: `.aviso-baja` fija arriba (en el PC, a
+80 px y en la esquina, 380 de ancho), `role="status"`, seis segundos (se para
+con el ratón encima o el dedo), X y deslizar hacia arriba; uno a la vez.
+Tocarlo marca leído (si tiene `id`) y quita de `window.__pdAvisos` con
+`pd-avisos-cambiados`. La campana (`alCambiar` de notifications.js) se guarda
+los ids de antes, refresca y, si hay algo nuevo, baja el módulo. Mensajes:
+`buzon` en `renderThread` (mensajes.js) es un `difundir` a `buzon-<la otra
+persona>` y `enviar` le manda `{}` tras `sendMessage`; nav-messages.js abre
+`buzon-<tú>`, y con cada toque (agrupados a 600 ms) pide `listConversations`,
+repinta el sobre y baja la conversación nueva no tuya si no la tienes
+abierta (`?c=`), con el resumen de `resumenDeUltimo`.
+
 ## Tanda 1502 — PokeDoc, más app en el móvil (1, 2 y 3)
 
 Sin migración. Las 60 páginas con `theme-color` llevan dos (`#ffffff` con

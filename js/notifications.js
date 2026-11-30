@@ -378,6 +378,12 @@ export async function renderNotificationBell(session) {
     tablas: [
       { tabla: 'user_notifications', filtro: `recipient_id=eq.${session.user.id}`, evento: 'INSERT' },
     ],
-    alCambiar: () => refresh(),
+    // Y si lo que llega es un mensaje, un trato o tu ronda, baja un aviso
+    // arriba (1503, js/aviso-baja.js, que solo se baja entonces).
+    alCambiar: async () => {
+      const antes = (window.__pdAvisos || []).map((n) => n.id)
+      await refresh()
+      if ((window.__pdAvisos || []).some((n) => !antes.includes(n.id))) import('./aviso-baja.js').then((m) => m.bajarAviso(m.elQueBaja(antes, window.__pdAvisos))).catch(() => {})
+    },
   })
 }
