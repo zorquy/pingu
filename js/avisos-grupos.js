@@ -31,6 +31,7 @@ const TITULOS = {
   new_follower: (n) => `Te siguen ${n} personas nuevas`,
   trade_match: (n) => `${n} personas dan cartas que buscas`,
   trade_match_seguido: (n) => `${n} personas que sigues dan cartas que buscas`,
+  trade_busca: (n) => `${n} personas buscan cartas que das`,
   torneo_partida: (n) => `${n} avisos de tu partida`,
 }
 

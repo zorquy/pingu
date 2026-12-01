@@ -90,7 +90,7 @@
   cambios, cruces, alertas de precio y «la tiene una tienda», 1142; lo que se
   habla con una tienda —ofertas, fotos— es de Mensajes, 1264: llega con su
   mensaje, lo cuenta el sobre y no suma en ninguna otra parte; y Deseos y
-  cambios cuenta solo `cambio_*` y `trade_match*`), y en una fila de
+  cambios cuenta solo `cambio_*` y `trade_*`), y en una fila de
   `SECCIONES_AVISOS` (`js/avisos-prefs.js`, 1149: la tabla de Ajustes; sin
   fila cae en «Otros»). Un aviso se cuenta en UN
   sitio (1142, PINGU: «la campana… ¿tiene sentido?»): la campana y el avatar
@@ -99,6 +99,15 @@
   aviso se da por LEÍDO al abrir la página a la que apunta
   (`casaConLaPagina`: misma ruta y sus parámetros, el ancla no cuenta, la
   portada nunca): un tipo nuevo de aviso lleva un `link` a donde se lee. Y
+  lo que se lee así NO se va sin decir qué era (1510, PINGU: «entro y no sé
+  qué es lo nuevo»): sale en la franja «Lo nuevo desde tu última visita»
+  (`js/lo-nuevo.js`, por `import()` desde `leerLasDeAqui`), queda en
+  `window.__pdLoNuevo` y se anuncia con `pd-lo-nuevo` para que la página lo
+  marque. El `link` de un aviso nuevo lleva un ANCLA a lo que señala (`#oferta-`,
+  `#cruce-<id>`): sin ella la línea no lleva «Ver». La página que se repinta
+  entera pone su `[data-lo-nuevo-sitio]` y lanza `pd-lo-nuevo-sitio` al
+  repintar; lo que «Ver» busca lleva ese `id` o `data-ancla`. El foro y los
+  torneos no salen en la franja (`entraEnLoNuevo`): ya enseñan lo suyo. Y
   también al cambiar de vista SIN recargar (1262: un trato anulado dejaba el
   número porque Cruces se abre desde Mercado con `replaceState`): lo que cambie
   la dirección así lanza `pd-ruta-cambiada` después. Y

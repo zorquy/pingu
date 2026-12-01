@@ -1,0 +1,114 @@
+/* LO NUEVO DESDE TU ÚLTIMA VISITA (1510, js/lo-nuevo.js): la franja de los
+   avisos que se acaban de dar por leídos en esta página. Va con el color de
+   la sección (--acento), una línea por aviso y «Ver» a su sitio. */
+.lo-nuevo {
+  display: grid;
+  gap: var(--e-sm);
+  margin-block: 0 var(--e-md);
+  padding: var(--e-md) var(--e-lg);
+  border: 1px solid color-mix(in srgb, var(--acento) 55%, transparent);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--acento) 9%, var(--white));
+}
+
+.lo-nuevo-cab {
+  display: flex;
+  align-items: center;
+  gap: var(--e-sm);
+  color: var(--text);
+}
+
+.lo-nuevo-cab svg { flex: none; color: var(--acento); }
+
+.lo-nuevo-cab h2 {
+  margin: 0;
+  font-size: var(--t-sm);
+  font-weight: 700;
+}
+
+.lo-nuevo-vale {
+  margin-left: auto;
+  padding: var(--e-xs) var(--e-sm);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--text-mid);
+  font: inherit;
+  font-size: var(--t-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lo-nuevo-vale:hover { color: var(--text); }
+
+.lo-nuevo-lista {
+  display: grid;
+  gap: var(--e-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lo-nuevo-lista li {
+  display: flex;
+  align-items: center;
+  gap: var(--e-sm);
+  min-width: 0;
+  color: var(--text-mid);
+  font-size: var(--t-sm);
+}
+
+.lo-nuevo-lista b { color: var(--text); }
+
+.lo-nuevo-punto {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--acento);
+}
+
+.lo-nuevo-texto {
+  flex: 1;
+  min-width: 0;
+}
+
+.lo-nuevo-ver {
+  flex: none;
+  padding: var(--e-xs) var(--e-md);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--acento);
+  color: var(--acento-texto);
+  font: inherit;
+  font-size: var(--t-xs);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Al dedo, 44 (como todo botón en el móvil). */
+@media (pointer: coarse) {
+  .lo-nuevo-ver,
+  .lo-nuevo-vale {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+/* Lo que señala «Ver», iluminado un momento. */
+.lo-nuevo-luz {
+  outline: 2px solid var(--acento);
+  outline-offset: 4px;
+  animation: lo-nuevo-luz 2.4s var(--ease) forwards;
+}
+
+@keyframes lo-nuevo-luz {
+  0%, 60% { outline-color: var(--acento); }
+  100% { outline-color: transparent; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lo-nuevo-luz {
+    animation: none;
+  }
+}

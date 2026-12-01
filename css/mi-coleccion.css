@@ -16272,3 +16272,51 @@ html.con-barra-movil .mc-prod-banda { display: none; }
   padding-block: var(--e-xs);
   text-align: left;
 }
+
+/* LO NUEVO EN CRUCES (1510, js/mi-coleccion/cruces-nuevos.js): la persona
+   con algo nuevo lleva el borde del color de la sección y «Nuevo» junto al
+   nombre; la carta concreta, «Nueva» encima de su foto. */
+.mc-cruce-t.es-nuevo {
+  border-color: var(--acento);
+  box-shadow: 0 0 0 1px var(--acento), var(--shadow-sm);
+}
+
+.mc-cruce-nuevo {
+  display: inline-block;
+  margin-left: var(--e-xs);
+  padding: 0 var(--e-sm);
+  border-radius: var(--radius-pill);
+  background: var(--acento);
+  color: var(--acento-texto);
+  font-size: var(--t-2xs);
+  font-style: normal;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  vertical-align: 2px;
+}
+
+.mc-cruce-carta.es-nueva {
+  overflow: visible;
+  box-shadow: 0 0 0 2px var(--acento);
+}
+
+/* Sin el recorte de la caja (la chapa asoma), la foto se redondea sola. */
+.mc-cruce-carta.es-nueva img { border-radius: 4px; }
+
+.mc-carta-nueva {
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  z-index: 2;
+  padding: 0 var(--e-xs);
+  border-radius: var(--radius-pill);
+  background: var(--acento);
+  color: var(--acento-texto);
+  font-size: var(--t-2xs);
+  font-style: normal;
+  font-weight: 800;
+  line-height: 1.4;
+  transform: translateX(-50%);
+  box-shadow: var(--shadow-sm);
+}

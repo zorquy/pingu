@@ -55231,6 +55231,44 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1510 — Lo nuevo, marcado
+
+Migración `supabase-migration-1510-cruces-con-nombre.sql`:
+`intercambios_avisar()` reescrita (título `@usuario da una carta que buscas`,
+o `…, a quien sigues, …`; enlace `/mi-coleccion?ver=cambios#cruce-<id de quien
+la da>`) y `deseos_avisar()` nueva, disparador `AFTER INSERT` en `user_wants`:
+avisa `trade_busca` («@usuario busca una carta que das», cuerpo el nombre de la
+carta, enlace `#cruce-<id de quien busca>`) a quien tiene esa carta con
+`cambio > 0` y casa idioma y versión, sin baneados ni la propia, uno por carta
+mientras no se lea, respetando `notification_prefs_disabled`, 25 como mucho.
+Las dos con `exception when others then return new`: nunca tumban la escritura.
+
+Cliente. `leerLasDeAqui` (notifications.js) deja lo leído en
+`window.__pdLoNuevo`, lanza `pd-lo-nuevo` (`detail`: los avisos) y, si alguno
+`entraEnLoNuevo` (numeros-seccion.js: fuera `forum_`, `torneo_`,
+`tournament_` y `private_message`), pide `js/lo-nuevo.js` →
+`ensenarLoNuevo(avisos)`: una `section.lo-nuevo` (`franjaHtml`, `filaHtml`,
+`lineaHtml` con el `@nombre` en negrita, `anclaDe`) en el primer
+`[data-lo-nuevo-sitio]` o arriba del `main`; vuelve a su sitio con
+`pd-lo-nuevo-sitio`. «Ver» busca `#id` o `[data-ancla]`; si no se ve, pone el
+ancla en la dirección (la página abre lo suyo) y lo busca 10 veces cada 150 ms;
+lo encontrado se abre si es `details`, se centra y lleva `.lo-nuevo-luz` 2,6 s.
+`css/lo-nuevo.css`, con el color de la sección.
+
+Cruces: `js/mi-coleccion/cruces-nuevos.js` (puro) — `claveDeFila(lado, f)`
+(`da|busca:card:idioma:variante`), `fotoDeCruces`, `nuevosDesde(gente,
+antes)`, `cruceDelEnlace`, `nuevosPorAvisos(gente, avisos, nombreDeFila)` y
+`marcarNuevos(gente, ...mapas)` (`nuevo`, `nuevas`, lo nuevo delante en cada
+lado y arriba entre la gente, sin cambiar el orden de siempre). deseos.js lee
+`pd-cruces-vistos:<cuenta>` UNA vez por página y lo reescribe en cada
+`pintarCambios`; pone `<div data-lo-nuevo-sitio>` tras la banda, lanza
+`pd-lo-nuevo-sitio`, repinta con `pd-lo-nuevo` si llega uno de cruces y
+`#cruce-` vuelve a Todos. tablon.js: `.es-nuevo` + `data-ancla="cruce-<id>"`
+en la tarjeta, `.mc-cruce-nuevo` junto al nombre y `.mc-cruce-carta.es-nueva`
+con `.mc-carta-nueva`. `trade_busca` en `seccionDeAviso` (`trade_`), en la
+campana (`TITULOS`), en `NOTIFICATION_TYPES` y en Ajustes (`cambios-buscan`).
+Y la Guía de estilo de /admin enseña la franja (`lo-nuevo`).
+
 ## Tanda 1509 — El doble toque en Mensajes
 
 Sin migración. En `js/mensajes.js`, junto a las reacciones de la 1141:

@@ -35,6 +35,7 @@ import { listaLocalHtml, catalogoDe, elegirCatalogo, catalogoDelClic, catalogoAL
 import { hojaInyectada } from '../hoja.js'
 import { bandaSeccionHtml, abanicoHtml } from '../banda-seccion.js'
 import { bandaDeDeseosHtml, miles } from './banda-deseos.js'
+import { fotoDeCruces, nuevosDesde, nuevosPorAvisos, marcarNuevos } from './cruces-nuevos.js'
 
 const $ = (id) => document.getElementById(id)
 
@@ -139,6 +140,23 @@ async function tratosVivos(yo) {
 // los cruces; «Gente que sigo» se fue). Llegar con `#oferta-<id>` abre «En
 // curso».
 let crucesFiltro = location.hash.startsWith('#oferta-') ? 'curso' : 'todos'
+
+// LO NUEVO (1510, `cruces-nuevos.js`): lo que viste la última vez se lee UNA
+// vez por página (así «Nuevo» no se va al repintar, que pasa a cada cambio) y
+// se reescribe con lo de ahora en cada pintada. En este navegador y por cuenta.
+let crucesAntes
+const claveDeVistos = () => `pd-cruces-vistos:${ctx.sesion?.user?.id || 'anon'}`
+function vistosDeAntes() {
+  if (crucesAntes === undefined) {
+    try { crucesAntes = JSON.parse(localStorage.getItem(claveDeVistos()) || 'null') } catch { crucesAntes = null }
+  }
+  return crucesAntes
+}
+function apuntarVistos(gente) {
+  try { localStorage.setItem(claveDeVistos(), JSON.stringify(fotoDeCruces(gente))) } catch {}
+}
+// El nombre de una carta tal como lo escribe el aviso (`coalesce(name_es, name)`).
+const nombreDeFila = (f) => { const c = ctx.cartas.get(f.card_id); return c ? c.name_es || c.name || '' : '' }
 async function pintarCambios() {
   const caja = $('mcCambiosPanel')
   const doy = ctx.loQueDoy()
@@ -169,7 +187,9 @@ async function pintarCambios() {
   // Las cifras de la banda cuentan (1214); en las demás páginas lo pide app.js.
   import('../cifras-cuentan.js').catch(() => {})
   const vacio = !doy.length && !ctx.deseos.length
-  const gente = tablon.cruzarPorPersona(tiene, busca)
+  const cruda = tablon.cruzarPorPersona(tiene, busca)
+  const gente = marcarNuevos(cruda, nuevosDesde(cruda, vistosDeAntes()), nuevosPorAvisos(cruda, window.__pdLoNuevo || [], nombreDeFila))
+  apuntarVistos(cruda)
   const perfectos = gente.filter((p) => p.perfecto).length
   const visibles = gente.filter((p) => (crucesFiltro === 'perfectos' ? p.perfecto : true))
   const curso = crucesFiltro === 'curso'
@@ -201,7 +221,7 @@ async function pintarCambios() {
     // La banda sale también sin nadie (1216): lo que buscas, lo que das y los
     // tratos en curso no dependen de que alguien encaje. Las cuentas de antes
     // quedan solo si no hay banda (no debería pasar).
-    return `${bandaDeCruces([], 0, d) || `<div class="mc-quiero-cabeza">${cuentas}</div>`}${chips}${curso ? '<div data-curso-sitio></div>' : `<div class="mc-cruces-vacio"><p class="empty-state">${frase}</p><div class="mc-cruces-salidas">${salidas}</div></div>`}`
+    return `${bandaDeCruces([], 0, d) || `<div class="mc-quiero-cabeza">${cuentas}</div>`}<div data-lo-nuevo-sitio></div>${chips}${curso ? '<div data-curso-sitio></div>' : `<div class="mc-cruces-vacio"><p class="empty-state">${frase}</p><div class="mc-cruces-salidas">${salidas}</div></div>`}`
   }
   // «En curso» vive en `#mcMisCambios`, que se pinta una vez y se MUEVE a su
   // sitio en cada repintado (con sus botones ya enganchados): se saca antes
@@ -217,6 +237,7 @@ async function pintarCambios() {
          <li><span class="mc-cambio-paso">3</span><div><strong>Aquí sale con quién encajas</strong><p class="subtext">Y le escribes desde aquí, sin salir de PokeDoc.</p></div></li>
        </ol>`
     : !gente.length ? sinNadie() : `${bandaDeCruces(gente, perfectos, doy.length)}
+       <div data-lo-nuevo-sitio></div>
        ${chips}
        ${curso ? '<div data-curso-sitio></div>' : visibles.length
          ? `<div class="mc-cruces-rejilla en-cascada">${visibles.map((p) => tablon.cruceTarjetaHtml(p, { cartas: ctx.cartas, valor, euros })).join('')}</div>`
@@ -229,6 +250,8 @@ async function pintarCambios() {
     mis.hidden = sitio ? false : !(vacio && Number(mis.dataset.vivas || 0) > 0)
   }
   engancharCambios()
+  // La franja de lo nuevo (js/lo-nuevo.js) vuelve a su sitio: el innerHTML se la ha llevado.
+  window.dispatchEvent(new Event('pd-lo-nuevo-sitio'))
   void pintarMisCambiosArriba()
   // «12 cambios · todos bien» al lado de cada persona (798, NU4).
   import('../cambios-hechos.js').then((m) => m.ponerConfianza(document.querySelector('.mc-cruces-rejilla'))).catch(() => {})
@@ -351,9 +374,21 @@ function engancharCambios() {
   cambiosEnganchados = true
   // Un aviso de un trato con la página abierta (`#oferta-<id>`) abre «En curso».
   window.addEventListener('hashchange', () => {
+    // «Ver» de la franja de lo nuevo (1510) con la persona escondida por un
+    // filtro: se vuelve a Todos, que es donde está.
+    if (location.hash.startsWith('#cruce-') && crucesFiltro !== 'todos') {
+      crucesFiltro = 'todos'
+      return void pintarCambios()
+    }
     if (!location.hash.startsWith('#oferta-') || crucesFiltro === 'curso') return
     crucesFiltro = 'curso'
     void pintarCambios()
+  })
+  // Un aviso de cruces que se da por leído con Cruces abierto (llega en
+  // vivo, o la página tardó en pintar): se repinta con su «Nuevo».
+  window.addEventListener('pd-lo-nuevo', (e) => {
+    if (!(e.detail || []).some((a) => /^trade_/.test(a?.type || ''))) return
+    if (caja.isConnected && caja.offsetParent) void pintarCambios()
   })
   caja.addEventListener('click', async (e) => {
     const escribir = e.target.closest('[data-escribir]')

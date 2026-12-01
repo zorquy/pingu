@@ -14,6 +14,7 @@ import { chapaDeVersionHtml } from '../../js/mi-coleccion/iconos-version.js'
 import { banderaHtml } from '../../js/precio-vista.js'
 import { atributosDeRango } from '../../js/rangos.js'
 import { vacioHtml } from '../../js/vacio.js'
+import { franjaHtml, filaHtml } from '../../js/lo-nuevo.js'
 import { chapaTipoHtml, TIPOS_DE_TORNEO } from '../../js/chapa-tipo.js'
 import { showToast } from '../../js/toast.js'
 
@@ -56,6 +57,7 @@ export const APARTADOS = [
   { id: 'juego', titulo: 'El panel de juego', donde: '`.panel-juego` y las fichas `--juego-*` (1404): SOLO el escenario de Jugar (el cara a cara, «Tu combate», las pantallas que celebran); lo de alrededor, con las tarjetas del tema' },
   { id: 'vacio', titulo: 'Una pantalla vacía', donde: 'js/vacio.js, `vacioHtml` (1325)' },
   { id: 'avisos', titulo: 'Avisos y pop-ups', donde: 'js/toast.js, `showToast`; `.modal-overlay` en components.css' },
+  { id: 'lo-nuevo', titulo: 'Lo nuevo desde tu última visita', donde: 'js/lo-nuevo.js (1510): la ponen solos los avisos que se leen al llegar; una página la coloca con `data-lo-nuevo-sitio` y señala con `data-ancla`' },
   { id: 'iconos', titulo: 'Iconos', donde: 'js/icons.js: nunca un emoji suelto' },
 ]
 
@@ -139,6 +141,13 @@ const avisosHtml = () => `<div class="gde-fila-libre">
   <div class="modal-actions"><button type="button" class="btn-secondary" data-gde-cerrar>Cancelar</button><button type="button" class="btn-primary" data-gde-cerrar>Vale</button></div></div>
 </div>`
 
+// La franja de lo nuevo (1510), con dos avisos de ejemplo: uno con «Ver» (su
+// enlace lleva ancla) y otro sin.
+const loNuevoHtml = () => `<link rel="stylesheet" href="/css/lo-nuevo.css"><section class="lo-nuevo" aria-label="Ejemplo">${franjaHtml([
+  { title: '@iker da una carta que buscas', body: 'Umbreon VMAX', link: '/mi-coleccion?ver=cambios#cruce-x' },
+  { title: 'Han aceptado tu cambio', body: 'Lucía acepta: 2 cartas por 1', link: '' },
+].map(filaHtml).join(''))}</section>`
+
 const iconosHtml = () => `<div class="gde-iconos">${Object.entries(icons).filter(([, f]) => typeof f === 'function').map(([n, f]) => `<div class="gde-icono" title="${escapeHtml(n)}">${f(20)}<code>${escapeHtml(n)}</code></div>`).join('')}</div>`
 
 export function guiaHtml(tokens) {
@@ -157,6 +166,7 @@ export function guiaHtml(tokens) {
     juego: juegoHtml(de('juego')),
     vacio: vacioDemo(),
     avisos: avisosHtml(),
+    'lo-nuevo': loNuevoHtml(),
     iconos: iconosHtml(),
   }
   const indice = APARTADOS.map((a) => `<a href="#gde-${a.id}">${escapeHtml(a.titulo)}</a>`).join('')

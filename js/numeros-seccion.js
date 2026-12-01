@@ -23,7 +23,7 @@ export function seccionDeAviso(tipo = '') {
   const t = String(tipo || '')
   if (t.startsWith('forum_')) return 'Comunidad'
   if (t.startsWith('torneo_') || t.startsWith('tournament_')) return 'Jugar'
-  if (t.startsWith('cambio_') || t.startsWith('trade_match') || t === 'aviso_precio' || t === 'tienda_la_tiene' || t === 'tienda_novedad') return 'Colección'
+  if (t.startsWith('cambio_') || t.startsWith('trade_') || t === 'aviso_precio' || t === 'tienda_la_tiene' || t === 'tienda_novedad') return 'Colección'
   // Lo que se habla con una tienda (una oferta, unas fotos) va por privado
   // (1264, PINGU: «no debería marcarse en Deseos y cambios, solo por mensaje»):
   // cada aviso llega con su mensaje, que ya cuenta el sobre.
@@ -34,7 +34,7 @@ export function seccionDeAviso(tipo = '') {
 // Deseos y cambios (y su Cruces) cuentan solo los tratos entre personas y los
 // cruces (1264): una alerta de precio o «la tiene una tienda» llevan a otra
 // parte y su número ahí no se iría nunca.
-const esDeDeseosYCambios = (tipo = '') => /^(cambio_|trade_match)/.test(String(tipo || ''))
+const esDeDeseosYCambios = (tipo = '') => /^(cambio_|trade_)/.test(String(tipo || ''))
 
 // Lo que cuenta la campana (A2): lo sin leer que no lleva número en otra parte.
 export const avisosSinSeccion = (avisos = []) => (avisos || []).filter((a) => a && !a.read_at && !seccionDeAviso(a.type))
@@ -84,6 +84,12 @@ export function casaConLaPagina(link, loc) {
 }
 export const avisosDeEstaPagina = (avisos, ...sitios) =>
   (avisos || []).filter((a) => a && !a.read_at && sitios.some((loc) => casaConLaPagina(a.link, loc)))
+
+// Lo que sale en la franja de lo nuevo al darse por leído aquí (1510,
+// js/lo-nuevo.js). El foro y los torneos no: el tema marca lo nuevo desde tu
+// última visita y /torneos enseña sus avisos en su caja («Tienes 1 aviso de
+// torneos»); la franja lo diría dos veces. Los privados van por el sobre.
+export const entraEnLoNuevo = (a) => Boolean(a) && !/^(forum_|torneo_|tournament_|private_message)/.test(String(a.type || ''))
 
 // «9+» del sobre vale diez: más de nueve, que es lo que se pinta igual.
 const numeroDeChapa = (texto) => {

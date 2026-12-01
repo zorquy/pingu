@@ -1,7 +1,7 @@
 import { supabase } from './supabase.js'
 import { icons } from './icons.js'
 import { anotarEnPestania } from './pestania.js'
-import { avisosSinSeccion, avisosDeEstaPagina } from './numeros-seccion.js'
+import { avisosSinSeccion, avisosDeEstaPagina, entraEnLoNuevo } from './numeros-seccion.js'
 import { esqueletoFilas } from './html.js'
 
 // La dirección con la que se llegó, antes de que la pantalla la reescriba al
@@ -53,6 +53,8 @@ export const NOTIFICATION_TYPES = {
   // el que hace que la gente apague TODOS.
   trade_match: 'Cuando alguien da una carta que buscas',
   trade_match_seguido: 'Cuando alguien a quien sigues da una carta que buscas',
+  // El otro lado (1510): alguien apunta en «La quiero» una carta que das.
+  trade_busca: 'Cuando alguien busca una carta que das',
   // Lo manda una tienda desde su Panel (1089), uno por carta y tienda.
   tienda_la_tiene: 'Cuando una tienda tiene una carta que buscas',
   // Lo que cuenta una tienda que sigues (1432), una por semana como mucho.
@@ -283,6 +285,12 @@ export async function renderNotificationBell(session) {
       .update({ read_at: new Date().toISOString() })
       .in('id', [...ids])
       .then(({ error }) => { if (error) console.warn('No se han podido marcar los avisos de esta página:', error.message) })
+    // Y no se van sin decir qué eran (1510, PINGU: «no sé a qué tengo que
+    // mirar»): la página puede marcarlos (Cruces) y la franja de lo nuevo los
+    // enseña arriba, por `import()` y solo si hay algo que enseñar.
+    window.__pdLoNuevo = [...(window.__pdLoNuevo || []), ...deAqui]
+    window.dispatchEvent(new CustomEvent('pd-lo-nuevo', { detail: deAqui }))
+    if (deAqui.some(entraEnLoNuevo)) import('./lo-nuevo.js').then((m) => m.ensenarLoNuevo(deAqui)).catch(() => {})
     return notifications.filter((n) => !ids.has(n.id))
   }
 

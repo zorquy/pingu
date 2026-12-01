@@ -17,6 +17,7 @@ import { rutaDeCarta } from '../carta-ruta.js'
 import { cadenaDeEscaneo, atributosDeEscaneo } from '../escaneo-carta.js'
 import { atributosDeRango } from '../rangos.js'
 import { nombreDeCarta } from '../catalogo-series.js'
+import { claveDeFila } from './cruces-nuevos.js'
 
 const nombreDe = (c) => nombreDeCarta(c) || '—'
 // El borrador del mensaje vive aparte (887): lo usa también el cruce del perfil.
@@ -231,11 +232,12 @@ export function cruceFilaHtml(p, op) {
 export function cruceTarjetaHtml(p, op) {
   const nombre = p.display_name || p.username || 'Alguien'
   const encajan = p.teDa.length + p.leDas.length
-  return `<article class="mc-cruce mc-cruce-t${p.perfecto ? ' perfecto' : ''}" data-cruce="${escapeHtml(p.user_id)}">
+  // `data-ancla`: a donde lleva el «Ver» de la franja de lo nuevo (1510).
+  return `<article class="mc-cruce mc-cruce-t${p.perfecto ? ' perfecto' : ''}${p.nuevo ? ' es-nuevo' : ''}" data-cruce="${escapeHtml(p.user_id)}" data-ancla="cruce-${escapeHtml(p.user_id)}">
     <header class="mc-cruce-cabeza">
       ${avatarDe(p, nombre)}
       <div class="mc-cruce-quien">
-        <a href="${escapeHtml(profileUrl(p))}"${atributosDeRango(p)}>${escapeHtml(nombre)}</a>
+        <a href="${escapeHtml(profileUrl(p))}"${atributosDeRango(p)}>${escapeHtml(nombre)}</a>${p.nuevo ? '<em class="mc-cruce-nuevo">Nuevo</em>' : ''}
         <p class="subtext">${p.perfecto ? 'Las dos listas encajan' : p.teDa.length ? 'Tiene lo que buscas' : 'Busca lo que das'}</p>
         <p class="mc-confianza" data-confianza="${escapeHtml(p.user_id)}"></p>
       </div>
@@ -257,14 +259,15 @@ export function cruceTarjetaHtml(p, op) {
 // etiqueta de la foto (se lee al pasar y con el lector), no escrito al lado.
 // Debajo, una línea: «Unos 46 € por lado» si los dos lados se parecen, o la
 // balanza fina de la 1042 con quién pone más.
-function fotosHtml(filas, { cartas, valor, euros }, max = 4) {
+function fotosHtml(filas, { cartas, valor, euros }, max = 4, { lado = '', nuevas = null } = {}) {
   return `<ul class="mc-cruce-fotos">${filas.slice(0, max).map((f) => {
+    const nueva = Boolean(nuevas?.has(claveDeFila(lado, f)))
     const c = cartas.get(f.card_id)
     const escaneo = atributosDeEscaneo(cadenaDeEscaneo(c))
     const nombre = nombreDe(c)
     const v = valor(f)
     const etiqueta = [nombre, senasDe(f), v ? euros(v) : ''].filter(Boolean).join(' · ')
-    return `<li><a class="mc-cruce-carta" href="${c ? escapeHtml(rutaDeCarta(c)) : '#'}"${c ? ` data-carta="${escapeHtml(c.id)}"` : ''} title="${escapeHtml(etiqueta)}" aria-label="${escapeHtml(etiqueta)}"><span class="mc-carta-sinfoto">${escapeHtml(nombre)}</span>${escaneo ? `<img ${escaneo} alt="" width="245" height="342" loading="lazy" />` : ''}${chapaDeVersionHtml(f.variante || 'normal', { nombre: false })}</a>${v ? `<small class="mc-cruce-precio">${escapeHtml(euros(v))}</small>` : ''}</li>`
+    return `<li><a class="mc-cruce-carta${nueva ? ' es-nueva' : ''}" href="${c ? escapeHtml(rutaDeCarta(c)) : '#'}"${c ? ` data-carta="${escapeHtml(c.id)}"` : ''} title="${escapeHtml(etiqueta)}" aria-label="${escapeHtml(nueva ? `${etiqueta} · nueva` : etiqueta)}"><span class="mc-carta-sinfoto">${escapeHtml(nombre)}</span>${escaneo ? `<img ${escaneo} alt="" width="245" height="342" loading="lazy" />` : ''}${chapaDeVersionHtml(f.variante || 'normal', { nombre: false })}${nueva ? '<i class="mc-carta-nueva" aria-hidden="true">Nueva</i>' : ''}</a>${v ? `<small class="mc-cruce-precio">${escapeHtml(euros(v))}</small>` : ''}</li>`
   }).join('')}${filas.length > max ? `<li class="mc-cruce-mas">+${filas.length - max}</li>` : ''}</ul>`
 }
 
@@ -283,7 +286,7 @@ function ladosEnFotosHtml(p, op) {
   const das = suma(p.leDas)
   const lado = (titulo, filas, total, vacio, modo) => `<div class="mc-cruce-lado" data-cruce-lado="${modo}">
       <p class="mc-cruce-titulo">${titulo}${filas.length ? ` <span>${filas.length}</span>` : ''}${total ? `<b>≈ ${escapeHtml(op.euros(total))}</b>` : ''}</p>
-      ${filas.length ? fotosHtml(filas, op, filas.length > 3 ? 2 : 3) : `<p class="subtext mc-cruce-nada">${vacio}</p>`}
+      ${filas.length ? fotosHtml(filas, op, filas.length > 3 ? 2 : 3, { lado: modo, nuevas: p.nuevas }) : `<p class="subtext mc-cruce-nada">${vacio}</p>`}
     </div>`
   const igual = porLado(recibes, das, op.euros)
   const b = igual ? null : balanzaDe(recibes, das, op.euros)

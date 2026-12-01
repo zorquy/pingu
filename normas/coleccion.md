@@ -654,3 +654,14 @@
   puesto; por eso la foto en grande de `.carta-scan` espera 280 ms antes de
   abrirse (lightbox.js) y no se abre si llega el segundo toque. Una acción
   nueva del menú hace lo que hace su botón de la ficha, no otra copia.
+- **En Cruces, lo nuevo lleva «Nuevo»** (tanda 1510, PINGU: «no sé a qué tengo
+  que mirar»): la persona con algo nuevo sube arriba con el borde de la sección
+  y su chapa, y la carta concreta lleva «Nueva» (`js/mi-coleccion/cruces-nuevos.js`).
+  Lo marcan el aviso que te trajo (`trade_match*` y `trade_busca`, con
+  `#cruce-<id>` desde la 1510) y lo que no estaba la última vez que abriste
+  Cruces en ESTE navegador (`pd-cruces-vistos:<cuenta>`, leído una vez por
+  página para que repintar no lo borre). La primera vez no se marca nada. Un
+  lado enseña tres cartas: lo nuevo va delante o se esconde en el «+N». Los
+  avisos de cruces dicen QUIÉN (`@iker da una carta que buscas`) y hay el del
+  otro lado, «busca una carta que das» (`deseos_avisar`, uno por carta sin
+  leer); un aviso de cruces nuevo sigue esa forma y lleva su ancla.

@@ -4,6 +4,32 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-01 (746) — PINGU-Claude (1510 — Lo nuevo, marcado)
+
+**Hecho** (lo recomendado de «Lo nuevo, marcado»: A, B y C, con el aviso nuevo
+encendido): (A) los avisos que se dan por leídos al llegar a su página salen
+en la franja «Lo nuevo desde tu última visita», con «Ver» si llevan ancla; el
+foro y los torneos no, que ya lo enseñan. (B) En Cruces, la persona con algo
+nuevo sube con «Nuevo» y su carta con «Nueva», por el aviso o por lo que no
+estaba la última vez en ese navegador. (C) Migración 1510: el aviso de cruces
+dice quién y lleva `#cruce-<id>`, y hay uno nuevo, `trade_busca` («busca una
+carta que das»), que se apaga en Ajustes.
+
+**Ficheros**: `supabase-migration-1510-cruces-con-nombre.sql` (NUEVA),
+`js/lo-nuevo.js` y `css/lo-nuevo.css` (nuevos),
+`js/mi-coleccion/cruces-nuevos.js` (nuevo), `js/mi-coleccion/deseos.js`,
+`js/mi-coleccion/tablon.js`, `css/mi-coleccion.css`, `js/notifications.js`,
+`js/numeros-seccion.js`, `js/avisos-grupos.js`, `js/avisos-prefs.js`,
+`admin/js/guia-estilo.js`, `normas/comunidad.md`, `normas/coleccion.md`.
+
+**Pruebas** (rama `pruebas`): nueva `test-tanda-1510-pantalla.mjs` (con la
+migración contra PostgreSQL); pasan la 1139, 1142, 868, 1120, 1208, 1216,
+1241, 1262, 1264, 1326, 1326b, 1432, 1503 y 631. Siguen sus rojos de antes la
+1217, 1168, 299, 313 y 305 (comprobado sin el cambio). Portada: 155,3 KB.
+
+**Pendiente**: que PINGU ejecute la migración 1510 tras el push (sin ella la
+web va igual: el aviso de siempre sin nombre y sin el nuevo).
+
 ## 2026-12-01 (745) — PINGU-Claude (1509 — Doble toque en Mensajes)
 
 **Hecho** (la 5 de «Más app, cuarta tanda», la única que entra): dos toques
