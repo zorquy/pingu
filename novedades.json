@@ -33,6 +33,7 @@
     }
   ],
   "entradas": [
+    { "fecha": "2026-12-01", "tipo": "nuevo", "texto": "En el móvil, dos toques sobre un mensaje privado que te mandan le dan tu ❤, igual que en el foro.", "enlace": "/mensajes" },
     { "fecha": "2026-11-30", "tipo": "mejora", "texto": "Mientras se carga algo (la campana, los mensajes, partes de Ajustes, el panel de tienda), ahora ves la forma de lo que va a llegar en vez de «Cargando…».", "enlace": "/ajustes" },
     { "fecha": "2026-11-30", "tipo": "nuevo", "texto": "En el móvil, mantén el dedo en una sección de la barra de abajo para ir directo a lo que más se hace allí: añadir una carta, La quiero, tus cambios, tus partidas, los retos de hoy…", "enlace": "/" },
     { "fecha": "2026-11-30", "tipo": "nuevo", "texto": "Mantén pulsada una carta (o botón derecho en el ordenador) para añadirla, apuntarla en «La quiero», compartirla o abrir su ficha sin entrar. Y dos toques sobre la carta grande la meten en «La quiero»; dos toques sobre un mensaje del foro le dan tu ❤.", "enlace": "/buscar" },

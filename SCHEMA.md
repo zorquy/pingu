@@ -55231,6 +55231,17 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1509 — El doble toque en Mensajes
+
+Sin migración. En `js/mensajes.js`, junto a las reacciones de la 1141:
+`dobleToque(el, '.msg-burbuja:not(.mia):not(.msg-eliminado)', …, { soloDedo:
+true })` (js/doble-toque.js, de la 1506) saca el corazón con `corazonEn` y
+llama a `cambiarReaccion(id, 'love')` solo si tu reacción no es ya `love`
+(cambiarReaccion alterna: con la misma, la quitaría). Sin las reacciones
+cargadas (`reacciones` null, sin la migración 1141) no hace nada. `el` es el
+`#threadMessages` que se pinta de nuevo al abrir cada conversación, así que
+la escucha no se acumula.
+
 ## Tanda 1508 — Esqueletos en vez de «Cargando…»
 
 Sin migración. `esqueletoFilas(n, { etiqueta })` en js/html.js (`.esq-filas`

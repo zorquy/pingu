@@ -4,6 +4,20 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-01 (745) — PINGU-Claude (1509 — Doble toque en Mensajes)
+
+**Hecho** (la 5 de «Más app, cuarta tanda», la única que entra): dos toques
+con el dedo sobre un mensaje privado que te mandan le dan tu ❤, como en el
+foro (1506). No quita la que ya hay, no vale en los tuyos ni en los
+eliminados, ni con el ratón, ni sobre fotos, enlaces o botones.
+
+**Ficheros**: `js/mensajes.js`, `normas/comunidad.md`.
+
+**Pruebas** (rama `pruebas`): nueva `test-tanda-1509-pantalla.mjs`; pasan la
+1141 de pantalla, la 1503 y la 1506.
+
+**Pendiente**: nada.
+
 ## 2026-11-30 (744) — PINGU-Claude (1508 — Esqueletos)
 
 **Hecho** (la 5 de «Más app, tercera tanda»): los «Cargando…» de espera son

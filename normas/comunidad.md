@@ -586,3 +586,7 @@
   true })` en tema.js pulsa su botón de «me encanta» si no está puesto. Con el
   ratón no (dos clics sobre un texto es seleccionar una palabra), y no sobre
   enlaces, botones, imágenes ni palabras del glosario, que tienen su toque.
+- **Y en Mensajes, igual** (tanda 1509): dos toques con el dedo sobre un
+  mensaje ajeno (no eliminado) le dan tu ❤. El atajo PONE, nunca quita:
+  `cambiarReaccion` alterna, así que solo se llama si tu reacción no es ya
+  `love` (si era otra, la cambia por el ❤, como el selector).

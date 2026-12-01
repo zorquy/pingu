@@ -26,6 +26,7 @@ import { atributosDeRango } from './rangos.js'
 import { showToast } from './toast.js'
 import { agruparPorDia, horaDe, ultimoVisto, resumenDeUltimo, adjuntosDe, cartasDe, propuestaDe, cabenAdjuntos, enterEnvia, MAX_FOTOS, estaArchivada, REACCIONES_MENSAJE, reaccionesDeMensaje, citaDe, ofertaTiendaDe, ultimosDeOfertas, fotosTiendaDe, esOtraVistaDeMensajes, lineasDelHilo } from './mensajes-puro.js'
 import { esqueletoFilas } from './html.js'
+import { dobleToque, corazonEn } from './doble-toque.js'
 
 const root = document.getElementById('messagesRoot')
 // `let`: cambiar de conversación sin recargar (1267) vuelve a leer la dirección.
@@ -842,6 +843,17 @@ async function renderThread(session, conversationId) {
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') cerrarSelector()
   }, { signal: sig })
+  // EL DOBLE TOQUE (1509, PINGU: «solo lo del doble toque en mensajes»): dos
+  // toques sobre un mensaje que te mandan le dan tu ❤, como en el foro (1506).
+  // Si ya era tu ❤, se queda (el atajo pone, no quita: quitarla es su chapa).
+  // Solo con el dedo (en el PC, dos clics es seleccionar una palabra), sobre
+  // las fotos no (se abren en grande) y sin las reacciones cargadas, nada.
+  dobleToque(el, '.msg-burbuja:not(.mia):not(.msg-eliminado)', (burbuja, x, y) => {
+    const id = burbuja.dataset.id
+    if (!reacciones || !id) return
+    corazonEn(x, y)
+    if (reaccionesDeMensaje(reacciones, id, miId).mia !== 'love') cambiarReaccion(id, 'love')
+  }, { soloDedo: true })
   // Deslizar a la derecha para responder (el móvil): a partir de 60 px. Si
   // el dedo va más en vertical, es un scroll y se suelta.
   let toque = null
