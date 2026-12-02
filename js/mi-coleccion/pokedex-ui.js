@@ -12,7 +12,7 @@ import * as datos from './datos.js'
 import { FILTROS_CATALOGO, filtrosCatalogoVacios, valoresDeCartas, pasaFiltrosDeCarta } from './filtros.js'
 import { variantesDeCarta, pegarVersiones } from './variantes.js'
 import { porNumero } from './orden.js'
-import { rangoDeCarta } from '../rareza-escala.js'
+import { ordenarLista, rotuloDeOrden } from './orden-hoja.js'
 import { hojaInyectada } from '../hoja.js'
 import { meterEnLaHoja } from './hoja-filtros.js'
 import { montarFilaDeFiltros } from './fila-filtros.js'
@@ -153,24 +153,12 @@ const filtrosEspecie = filtrosCatalogoVacios()
 let textoEspecie = ''
 // Cómo se ordenan las cartas de una especie (1370): se queda al pasar de un
 // Pokémon a otro, como el de una expansión.
-let ordenEspecie = 'nuevas'
-const fechaDe = (c) => String(c.tcg_sets?.release_date || '')
+let ordenEspecie = 'salida'
+// Los órdenes de Dex, igual que en una expansión y en Buscar (1521); `null`
+// es el sentido útil de cada uno (Fecha de salida: las más nuevas).
+let sentidoEspecie = null
 function ordenarEspecie(lista) {
-  const l = [...lista]
-  if (ordenEspecie === 'antiguas') return l.sort((a, b) => fechaDe(a).localeCompare(fechaDe(b)) || porNumero(a, b))
-  if (ordenEspecie === 'rareza') {
-    // Las que no se saben, al final (la regla de `ordenar`, 427).
-    return l.sort((a, b) => {
-      const ra = rangoDeCarta(a)
-      const rb = rangoDeCarta(b)
-      if (ra === null && rb === null) return porSetYNumero(a, b)
-      if (ra === null) return 1
-      if (rb === null) return -1
-      return rb - ra || porSetYNumero(a, b)
-    })
-  }
-  if (ordenEspecie === 'nombre') return l.sort((a, b) => ctx.nombreDe(a).localeCompare(ctx.nombreDe(b), 'es') || porSetYNumero(a, b))
-  return l.sort(porSetYNumero)
+  return ordenarLista(lista, ordenEspecie, sentidoEspecie, { tengo: (id) => ctx.tengoDe(id), nombre: (c) => ctx.nombreDe(c), precio: (c) => ctx.precioDeCarta(c) })
 }
 
 // Repinta la especie abierta con los filtros puestos. Las cartas no se
@@ -213,7 +201,7 @@ function pintarEspecieFiltrada() {
   // de antes.
   const hueco = $('mcPdxGrupos')
   const tuya = ctx.esMia && ctx.sesion
-  meterEnLaHoja(hueco, ctx.pokedex.gruposDeEspecieHtml(grupos, filtrosEspecie, { idioma: ctx.pdxIdioma, idiomas: tuya ? ctx.idiomasDeLaVista() : [], que: ctx.pdxSoloFaltan ? 'faltan' : soloTengo ? 'tengo' : 'todas', conMostrar: tuya, orden: ordenEspecie }))
+  meterEnLaHoja(hueco, ctx.pokedex.gruposDeEspecieHtml(grupos, filtrosEspecie, { idioma: ctx.pdxIdioma, idiomas: tuya ? ctx.idiomasDeLaVista() : [], que: ctx.pdxSoloFaltan ? 'faltan' : soloTengo ? 'tengo' : 'todas', conMostrar: tuya, orden: ordenEspecie, sentido: sentidoEspecie }))
   ctx.rotularVer('mcPdxFiltrosVer', lista.length)
   // La barra de una especie se repinta entera: sus botones se montan cada vez
   // (la hoja, una sola; fila-filtros.js).
@@ -222,8 +210,7 @@ function pintarEspecieFiltrada() {
     panel: $('mcPdxPanelFiltros'),
     botones: ['orden', 'mostrar', 'rareza', 'tipo', 'version'],
     rotuloDeOrden: () => {
-      const o = ctx.pokedex.ORDENES_DE_ESPECIE.find(([v]) => v === ordenEspecie) || ctx.pokedex.ORDENES_DE_ESPECIE[0]
-      return { texto: o[1], sentido: ordenEspecie === 'antiguas' || ordenEspecie === 'nombre' ? 'asc' : 'desc' }
+      return rotuloDeOrden(ordenEspecie, sentidoEspecie)
     },
   }).actualizar())
   caja.innerHTML = ctx.pokedex.especieHtml({
@@ -393,8 +380,12 @@ function enganchar() {
     }
     // El orden de una especie (1370).
     const ordenE = e.target.closest('[data-pdx-orden]')
-    if (ordenE) {
-      ordenEspecie = ordenE.dataset.pdxOrden
+    const sentidoE = e.target.closest('[data-pdx-sentido]')
+    if (ordenE || sentidoE) {
+      if (sentidoE) sentidoEspecie = sentidoE.dataset.pdxSentido
+      else if (ordenE.dataset.pdxOrden !== ordenEspecie) { ordenEspecie = ordenE.dataset.pdxOrden; sentidoEspecie = null }
+      // Por precio, los precios de sus cartas primero (1521).
+      if (ordenEspecie === 'precio') return void ctx.cargarPreciosDe((cartasDeLaEspecie || []).map((c) => c.id)).then(() => pintarEspecieFiltrada())
       return pintarEspecieFiltrada()
     }
     // Todas / Tengo / Faltan (1054; era «Solo las que me faltan», 577), en la

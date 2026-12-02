@@ -24,6 +24,7 @@ import { escapeHtml } from '../html.js'
 import { bandaSeccionHtml } from '../banda-seccion.js'
 import { chapaDeVersionHtml } from './iconos-version.js'
 import { dibujoDeOpcion, filaDeOpcionHtml, EN_FILAS } from './iconos-filtro.js'
+import { ordenGrupoHtml } from './orden-hoja.js'
 import { rangoDeRareza } from '../rareza-escala.js'
 import { migasHtml } from './migas.js'
 import { diapoHtml, tiraHtml } from './diapos.js'
@@ -451,15 +452,13 @@ function mostrarDeEspecieHtml(que) {
 // Ordenar (1370): más nuevas (lo de siempre), más antiguas, las más raras y
 // por nombre. «Más caras» no está: los precios de las cartas de una especie
 // no se piden (serían cientos) y el orden mentiría con las que no lo tienen.
-export const ORDENES_DE_ESPECIE = [['nuevas', 'Más nuevas primero'], ['antiguas', 'Más antiguas primero'], ['rareza', 'Las más raras primero'], ['nombre', 'Por nombre']]
-function ordenDeEspecieHtml(orden) {
-  return `<div class="mc-grupo-filtro" data-hoja="orden"><h3>${tituloEnLaHoja('orden')}</h3><div class="mc-chips-filtro" role="radiogroup" aria-label="Cómo se ordenan">${ORDENES_DE_ESPECIE
-    .map(([id, t]) => `<button type="button" class="chip-filtro${orden === id ? ' activa' : ''}" role="radio" data-pdx-orden="${id}" aria-checked="${orden === id}">${t}</button>`)
-    .join('')}</div></div>`
+// Ordenar, como en una expansión y en Buscar (1521): ordenGrupoHtml.
+function ordenDeEspecieHtml(orden, sentido) {
+  return `<div class="mc-grupo-filtro" data-hoja="orden">${ordenGrupoHtml({ orden, sentido, attr: 'pdx' })}</div>`
 }
 
-export function gruposDeEspecieHtml(grupos, puestos, { idioma = '', idiomas = [], que = 'todas', conMostrar = false, orden = 'nuevas' } = {}) {
-  const mostrar = (conMostrar ? mostrarDeEspecieHtml(que) : '') + ordenDeEspecieHtml(orden)
+export function gruposDeEspecieHtml(grupos, puestos, { idioma = '', idiomas = [], que = 'todas', conMostrar = false, orden = 'salida', sentido = null } = {}) {
+  const mostrar = (conMostrar ? mostrarDeEspecieHtml(que) : '') + ordenDeEspecieHtml(orden, sentido)
   const chips = mostrar + grupos
     .map((g) => {
       const energia = claveEnLaHoja(g.id) === 'energia'

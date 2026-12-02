@@ -62,7 +62,7 @@ import * as albumes from './mi-coleccion/albumes.js'
 import { gruposDeEstanteria } from './mi-coleccion/estanteria.js'
 import { migasHtml } from './mi-coleccion/migas.js'
 import { ordenar, porNumero, rangoDeRareza, ORDENES_DEX, ordenDex, sentidoDe } from './mi-coleccion/orden.js'
-import { ORDENES_COLECCION, GRUPOS_FILTRO, ordenarLineas, pasaLosFiltros, filtrosVacios, sentidoNatural, FILTROS_CATALOGO, ORDENES_CATALOGO, filtrosCatalogoVacios, cuantosFiltrosCatalogo, ordenarCartas, valoresDeCartas, pasaFiltrosDeCarta, pasaFiltrosCrudos } from './mi-coleccion/filtros.js'
+import { ORDENES_COLECCION, GRUPOS_FILTRO, ordenarLineas, pasaLosFiltros, filtrosVacios, sentidoNatural, FILTROS_CATALOGO, filtrosCatalogoVacios, cuantosFiltrosCatalogo, valoresDeCartas, pasaFiltrosDeCarta, pasaFiltrosCrudos } from './mi-coleccion/filtros.js'
 import { meterEnLaHoja, claveEnLaHoja, tituloEnLaHoja } from './mi-coleccion/hoja-filtros.js'
 import { balanceDeCompra } from './mi-coleccion/balance.js'
 import { textoDeLoQueFalta } from './mi-coleccion/lo-que-falta.js'
@@ -76,7 +76,8 @@ import { gradeoHtml, engancharGradeo } from './gradeo-elegir.js'
 import { chapaDeEstadoHtml } from './estado-chapa.js'
 import { segmentar, elegidosDe } from './mi-coleccion/segmentado.js'
 import { montarFilaDeFiltros } from './mi-coleccion/fila-filtros.js'
-import { dibujoDeCategoria, dibujoDeOrden, dibujoDeOpcion, filaDeOpcionHtml, EN_FILAS } from './mi-coleccion/iconos-filtro.js'
+import { dibujoDeCategoria, dibujoDeOrden, dibujoDeOpcion, dibujoDeEntrenador, filaDeOpcionHtml, EN_FILAS } from './mi-coleccion/iconos-filtro.js'
+import { ordenGrupoHtml, ordenarLista, rotuloDeOrden, ordenPorExpansion } from './mi-coleccion/orden-hoja.js'
 import { simboloDeTipoHtml } from './mi-coleccion/energias.js'
 import { comoDeshacer, avisoConDeshacer } from './mi-coleccion/deshacer.js'
 import { progresoDeSet, barrasDeSet, porcentaje } from './mi-coleccion/progreso-set.js'
@@ -2954,6 +2955,11 @@ function pintarSentidoDelAlbum() {
   }
   filaDelAlbum?.actualizar()
 }
+// Lo mismo en Buscar (1521): ordenada por precio, el suyo encima.
+function precioDeResultadoHtml(c, variante = 'normal') {
+  const p = precioDeCartaDelAlbum(c, variante || 'normal')
+  return p ? `<span class="mc-precio-casilla">${escapeHtml(euros(p))}</span>` : ''
+}
 // Ordenada por precio, cada casilla lleva el suyo encima (1512).
 function precioEnCasillaHtml(c, variante) {
   if (($('mcAlbumOrden')?.value || '') !== 'precio') return ''
@@ -4396,6 +4402,16 @@ function rangoDelAlbum() {
   if (desde !== null && hasta !== null && desde > hasta) [desde, hasta] = [hasta, desde]
   return { desde, hasta, puesto: desde !== null || hasta !== null }
 }
+// Los precios guardados de unas cartas que aún no estén (1521: Buscar y un
+// Pokémon, al ordenar por precio).
+async function cargarPreciosDe(ids) {
+  const faltan = [...new Set(ids)].filter((id) => !guardados.has(id))
+  if (!faltan.length) return
+  try {
+    const mapa = await datos.preciosGuardados(faltan)
+    for (const [id, fila] of mapa) if (!guardados.has(id)) guardados.set(id, fila)
+  } catch { /* sin precios, «Precio» deja lo que no se sabe al final */ }
+}
 async function cargarPreciosDelAlbum(setId) {
   const faltan = (album.cartas || []).map((c) => c.id).filter((id) => !guardados.has(id))
   if (!faltan.length) return
@@ -4991,8 +5007,11 @@ let turnoBuscarTodo = 0
 // así que sin esto la ficha se abriría vacía.
 let ultimaBusqueda = []
 const filtrosCatalogo = filtrosCatalogoVacios()
-let ordenCatalogo = 'nombre'
-let sentidoCatalogo = sentidoNatural('nombre')
+// Los órdenes de Dex también aquí (1521, `ORDENES_LISTA` de orden-hoja.js);
+// `null` es el sentido útil de cada uno. Por defecto, Fecha de salida: es lo
+// que Buscar hacía siempre (por expansión, de la más nueva a la más vieja).
+let ordenCatalogo = 'salida'
+let sentidoCatalogo = null
 
 // Los chips del catálogo salen de los mapas de traducción, que es donde ya
 // están escritos y traducidos. En tu colección salen de lo que TIENES;
@@ -5045,12 +5064,9 @@ function pintarCuentaDeBuscar() {
 function pintarBandejaCatalogo() {
   const caja = $('mcBuscarOrdenChips')
   if (!caja) return
-  caja.innerHTML = ORDENES_CATALOGO.map((o) => {
-    const puesto = o.id === ordenCatalogo
-    const flecha = puesto ? (sentidoCatalogo === 'desc' ? ' ↓' : ' ↑') : ''
-    const dice = puesto ? `${o.nombre}, ${sentidoCatalogo === 'desc' ? 'de mayor a menor' : 'de menor a mayor'}; pulsa para darle la vuelta` : o.nombre
-    return `<button type="button" data-borden="${escapeHtml(o.id)}" aria-pressed="${puesto}" aria-label="${escapeHtml(dice)}">${escapeHtml(o.nombre)}${flecha}</button>`
-  }).join('')
+  // Los de una expansión, con el sentido en palabras (1521): Número es aquí
+  // expansión y número, y hay uno más, Fecha de salida.
+  caja.innerHTML = ordenGrupoHtml({ orden: ordenCatalogo, sentido: sentidoCatalogo, attr: 'bus' })
 }
 
 // Antes de escribir (1217): lo último que abriste desde aquí y los sets de
@@ -5118,13 +5134,11 @@ async function buscarEnTodo({ variantes = null } = {}) {
   // (1257): la clave de la fecha de salida con su desempate de siempre (set y
   // número), los dos en el sentido elegido. Por el nombre del set no era orden
   // de nada, y los grupos de abajo lo deshacían.
-  const ordenReal = ordenCatalogo === 'coleccion' ? 'salida' : ordenCatalogo
-  lista = ordenarCartas(lista, ordenReal, sentidoCatalogo, {
-    nombre: (c) => nombreDe(c),
-    valor: () => null,
-    rango: rangoDeRareza,
-    porNumero,
-  })
+  // Por precio hacen falta los precios de lo que ha vuelto (1521): una
+  // consulta de hasta 120, y solo si se ordena así.
+  if (ordenCatalogo === 'precio') await cargarPreciosDe(lista.map((c) => c.id))
+  if (mio !== turnoBuscarTodo) return
+  lista = ordenarLista(lista, ordenCatalogo, sentidoCatalogo, { tengo: (id) => tengoDe(id), nombre: (c) => nombreDe(c), precio: (c) => precioDeCartaDelAlbum(c) })
   if (cuenta) {
     const cuantas = lista.length ? `${lista.length} ${lista.length === 1 ? 'carta' : 'cartas'}` : ''
     const tope = lista.length >= TOPE ? ' · hay más, afina la búsqueda' : ''
@@ -5177,7 +5191,7 @@ function resultadoHtml(c, v = null) {
           <span class="mc-resultado-foto">
             <span class="mc-carta-sinfoto">${escapeHtml(nombreDe(c))}</span>
             ${escaneo ? `<img ${escaneo} alt="" width="245" height="342" loading="lazy" />` : ''}
-            ${v ? `${veloDeVariante(v.nuestro)}${chapaDeVarianteHtml(v.nuestro)}` : ''}${marcas}
+            ${v ? `${veloDeVariante(v.nuestro)}${chapaDeVarianteHtml(v.nuestro)}` : ''}${marcas}${ordenCatalogo === 'precio' ? precioDeResultadoHtml(c, v?.nuestro) : ''}
           </span>
           <span class="mc-resultado-nombre">${escapeHtml(nombreDe(c))}</span>
           <span class="mc-resultado-set">${escapeHtml(nombreDeSet(c.tcg_sets) || c.set_id)} · ${escapeHtml(c.local_id)}</span>
@@ -5222,10 +5236,15 @@ function pintarResultadosBuscar() {
   const sets = new Map((todosLosSets || []).map((x) => [x.id, x]))
   // El orden se llamaba 'fecha' aquí y 'salida' en la lista de órdenes: los
   // grupos no seguían nunca al sentido (1257).
-  const grupos = gruposPorExpansion(lista, { enOrden: ordenCatalogo === 'salida' || ordenCatalogo === 'coleccion' })
+  // Por expansión solo si el orden es de expansión (1521): por precio o por
+  // rareza la lista va entera, o la más cara de la segunda expansión saldría
+  // detrás de la más barata de la primera.
+  const porExpansion = ordenPorExpansion(ordenCatalogo)
+  const grupos = porExpansion ? gruposPorExpansion(lista, { enOrden: true }) : [{ set: null, cartas: lista }]
   // Separadas, como en una expansión (1004): una casilla por versión AUNQUE
   // sea la única, con su chapa (la Holo de una Rara Doble).
   caja.innerHTML = grupos.map((g) => {
+    if (!g.set) return g.cartas.map((c) => (album.split ? variantesConLasTuyas(c).map((v) => resultadoHtml(c, v)).join('') : resultadoHtml(c))).join('')
     const set = sets.get(g.set.id) || g.set
     const logos = contexto.logosDeSet(set)
     const tengoDeSet = new Set(lineas.filter((l) => cartas.get(l.card_id)?.set_id === g.set.id).map((l) => l.card_id)).size
@@ -5760,7 +5779,7 @@ const ctxPokedex = {
   get esMia() { return esMia },
   get sesion() { return sesion },
   params, AYUDAS,
-  rotularVer, idiomasDeLaVista, masHtml, nombreDe, tengoDe, versionesQueTienes, marcaDeTengoHtml, quieroHtml, laQuieres, pintarVistas, pintarIconos, irA, corregirConVersiones, subirNivel, pintarVistaVariantes,
+  rotularVer, idiomasDeLaVista, masHtml, nombreDe, tengoDe, precioDeCarta: precioDeCartaDelAlbum, cargarPreciosDe, versionesQueTienes, marcaDeTengoHtml, quieroHtml, laQuieres, pintarVistas, pintarIconos, irA, corregirConVersiones, subirNivel, pintarVistaVariantes,
 }
 let pdxMod = null
 const pokedexModulo = () => pdxMod ? Promise.resolve(pdxMod) : import('./mi-coleccion/pokedex-ui.js').then((m) => { m.montar(ctxPokedex); pdxMod = m; return m })
@@ -6667,14 +6686,17 @@ function enganchar() {
   // El orden, en la hoja (1369): el chip puesto da la vuelta; otro se pone
   // con su sentido de siempre (`sentidoNatural`).
   $('mcBuscarOrdenChips')?.addEventListener('click', (e) => {
-    const criterio = e.target.closest('[data-borden]')
-    if (!criterio) return
-    if (criterio.dataset.borden === ordenCatalogo) sentidoCatalogo = sentidoCatalogo === 'desc' ? 'asc' : 'desc'
-    else {
-      ordenCatalogo = criterio.dataset.borden
-      sentidoCatalogo = sentidoNatural(ordenCatalogo)
+    const sentido = e.target.closest('[data-bus-sentido]')
+    const criterio = e.target.closest('[data-bus-orden]')
+    if (!sentido && !criterio) return
+    if (sentido) sentidoCatalogo = sentido.dataset.busSentido
+    else if (criterio.dataset.busOrden !== ordenCatalogo) {
+      // Un orden nuevo empieza en su sentido útil: Precio, las más caras.
+      ordenCatalogo = criterio.dataset.busOrden
+      sentidoCatalogo = null
     }
     pintarBandejaCatalogo()
+    filaDeBuscar?.actualizar()
     void buscarEnTodo()
   })
   $('mcBuscarAbrirFiltros')?.addEventListener('click', () => {
@@ -6688,10 +6710,7 @@ function enganchar() {
     panel: $('mcBuscarPanelFiltros'),
     botones: ['orden', 'mostrar', 'rareza', 'tipo'],
     preparar: () => { pintarGruposDelCatalogo(); pintarBandejaCatalogo() },
-    rotuloDeOrden: () => {
-      const o = ORDENES_CATALOGO.find((x) => x.id === ordenCatalogo) || ORDENES_CATALOGO[0]
-      return { texto: o.nombre, sentido: sentidoCatalogo, frase: `${o.nombre}, ${sentidoCatalogo === 'desc' ? 'de mayor a menor' : 'de menor a mayor'}` }
-    },
+    rotuloDeOrden: () => rotuloDeOrden(ordenCatalogo, sentidoCatalogo),
   })
   $('mcBuscarFiltrosCerrar')?.addEventListener('click', () => $('mcBuscarPanelFiltros').close())
   $('mcBuscarFiltrosVer')?.addEventListener('click', () => $('mcBuscarPanelFiltros').close())
@@ -6915,7 +6934,7 @@ function enganchar() {
   segmentar($('mcAlbumIdioma'), { etiqueta: 'Idioma en que cuentan tus copias', chips: true })
   segmentar($('mcAlbumEnergia'), { etiqueta: 'Tipo de energía', chips: true, dibujo: (o) => (o.value ? simboloDeTipoHtml(o.value, { tam: 22 }) : ''), cuenta: cuantasCon((c) => (Array.isArray(c.types) ? c.types.map(tipoEs) : [])) })
   segmentar($('mcAlbumFase'), { etiqueta: 'Fase', chips: true, cuenta: cuantasCon((c) => [c.stage ? faseEs(c.stage) : null]) })
-  segmentar($('mcAlbumEntrenador'), { etiqueta: 'Tipo de entrenador', chips: true, cuenta: cuantasCon((c) => [c.trainer_type ? entrenadorEs(c.trainer_type) : null]) })
+  segmentar($('mcAlbumEntrenador'), { etiqueta: 'Tipo de entrenador', lista: true, dibujo: (o) => dibujoDeEntrenador(o.value), cuenta: cuantasCon((c) => [c.trainer_type ? entrenadorEs(c.trainer_type) : null]) })
   segmentar($('mcAlbumOrden'), { etiqueta: 'Por', lista: true, dibujo: (o) => dibujoDeOrden(o.value) })
   segmentar($('mcAlbumVersion'), { etiqueta: 'Versión', lista: true, dibujo: (o) => chapaDeVersionHtml(o.value, { nombre: false, enLinea: true }), cuenta: (o) => album.cartas.filter((c) => variantesDeCarta(c).some((v) => v.nuestro === o.value)).length })
   // El sentido del orden (1512): sus dos frases cambian con el orden.

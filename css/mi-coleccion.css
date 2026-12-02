@@ -16663,3 +16663,51 @@ dialog[data-unico] [data-hoja] > h3 { display: none; }
   .mc-ajena-vistas { flex: 1 1 100%; margin-left: 0; }
   .mc-ajena-vistas .seg-btn { flex: 1 1 0; justify-content: center; }
 }
+
+/* ── 1521: Mostrar en filas con su dibujo y su redondel, como Dex; cada idioma
+   con su bandera (los viste vestirHoja, iconos-filtro.js) ── */
+.mc-panel-filtros .mc-mostrar-filas :is(.mc-seg, .mc-chips-filtro, .mc-mercado-mostrar, .mc-deseos-chips) {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--e-xs);
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.mc-panel-filtros .mc-mostrar-filas button {
+  display: flex;
+  gap: var(--e-sm);
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--e-md);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  color: var(--text);
+  font-weight: 600;
+  text-align: left;
+}
+.mc-panel-filtros .mc-mostrar-filas button.hidden { display: none; }
+.mc-panel-filtros .mc-mostrar-filas button:is([aria-pressed='true'], [aria-checked='true'], .activa, .activo) {
+  border: 2px solid var(--acento);
+  background: var(--bg);
+  color: var(--text);
+}
+.mc-mostrar-filas .mc-seg-ico { display: inline-flex; color: var(--acento); }
+.mc-mostrar-filas .mc-seg-casilla {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-left: auto;
+  border: 2px solid var(--border-strong);
+  border-radius: 50%;
+}
+.mc-mostrar-filas button:is([aria-pressed='true'], [aria-checked='true'], .activa, .activo) .mc-seg-casilla {
+  border: 6px solid var(--acento);
+}
+.mc-mostrar-filas .mc-deseos-n:not(:empty) { margin-left: var(--e-xs); }
+.mc-idioma-chip { display: inline-flex; gap: var(--e-xs); align-items: center; }
+.mc-idioma-chip .pv-bandera { flex: none; }

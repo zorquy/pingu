@@ -22,6 +22,11 @@ import { join, resolve, dirname, relative } from 'node:path'
 const RAIZ = dirname(new URL(import.meta.url).pathname)
 const INICIO = '<!-- precargas: las escribe generar-precargas.mjs (1315) -->'
 const FIN = '<!-- /precargas -->'
+// El inicio lleva «(1315)», y en una RegExp los paréntesis son un grupo: sin
+// escaparlo no casaba NUNCA, el bloque viejo no se quitaba y cada pasada metía
+// uno nuevo detrás (1521; cartas.html llevaba siete).
+const aRegex = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const BLOQUE = new RegExp(`  ${aRegex(INICIO)}[\\s\\S]*${aRegex(FIN)}\\n`)
 
 const sinComentarios = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`\\])\/\/.*$/gm, '$1')
 const FIJOS = /(?:^|[;\s}])(?:import|export)\s+(?:[^'"`;]*?\sfrom\s*)?['"](\.{1,2}\/[^'"]+)['"]/gm
@@ -65,16 +70,17 @@ export function modulosDe(html, pagina) {
 }
 
 export function bloqueDe(html, pagina) {
-  const yaEstan = new Set([...html.replace(new RegExp(`${INICIO}[\\s\\S]*?${FIN}\\n?`), '').matchAll(/<link rel="modulepreload" href="([^"]+)"/g)].map((m) => m[1]))
+  const yaEstan = new Set([...html.replace(BLOQUE, '').matchAll(/<link rel="modulepreload" href="([^"]+)"/g)].map((m) => m[1]))
   const lista = modulosDe(html, pagina).filter((r) => !yaEstan.has(r))
   if (!lista.length) return ''
   return `  ${INICIO}\n${lista.map((r) => `  <link rel="modulepreload" href="${r}" />`).join('\n')}\n  ${FIN}\n`
 }
 
 // Pone (o rehace) el bloque: detrás del último modulepreload a mano, o antes
-// de la primera hoja si no hay ninguno.
+// de la primera hoja si no hay ninguno. Se quita del PRIMER inicio al ÚLTIMO
+// fin, por los bloques que ya se habían quedado uno dentro de otro.
 export function conPrecargas(html, pagina) {
-  const sin = html.replace(new RegExp(`  ${INICIO}[\\s\\S]*?${FIN}\\n`), '')
+  const sin = html.replace(BLOQUE, '')
   const bloque = bloqueDe(sin, pagina)
   if (!bloque) return sin
   const manos = [...sin.matchAll(/^.*<link rel="modulepreload"[^\n]*\n/gm)]

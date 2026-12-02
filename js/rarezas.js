@@ -32,7 +32,26 @@ const DOS = `<path class="uno" d="${ESTRELLA_IZQ}" /><path class="dos" d="${ESTR
 // negro»): una estrella de cuatro puntas dorada con el corazón negro.
 const CUATRO = '<path class="uno" d="M12 1.5 14.6 9.4 22.5 12 14.6 14.6 12 22.5 9.4 14.6 1.5 12 9.4 9.4Z" /><path class="dos" d="M12 6.8 13.4 10.6 17.2 12 13.4 13.4 12 17.2 10.6 13.4 6.8 12 10.6 10.6Z" />'
 
+// LAS DE JAPÓN LLEVAN SUS LETRAS (1521, PINGU: «Art Rare no tiene icono,
+// Special Art Rare no tiene icono… sería una AR negra»): en la carta japonesa
+// la rareza va impresa en letras, y así se pinta, en su recuadro; las de oro
+// (SAR, CSR, SSR) en el acabado de oro. `vista` es el ancho del dibujo.
+const letras = (t) => {
+  const ancho = 10 + t.length * 9
+  return { forma: `<rect x="1" y="3" width="${ancho - 2}" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><text x="${ancho / 2}" y="16.2" text-anchor="middle" font-family="Outfit, Inter, sans-serif" font-weight="800" font-size="12" fill="currentColor">${t}</text>`, vista: `0 0 ${ancho} 24`, letras: t.length }
+}
+// La Estrella dorada (Gold Star, época ex): la estrella dentro de su círculo.
+const ESTRELLA_DORADA = `<circle cx="12" cy="12" r="10.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 5.2 13.9 9.6 18.6 10 15 13.1 16.1 17.7 12 15.3 7.9 17.7 9 13.1 5.4 10 10.1 9.6Z"/>`
+
 const MARCAS = {
+  'Art Rare': { ...letras('AR'), acabado: 'negro' },
+  'Character Rare': { ...letras('CHR'), acabado: 'negro' },
+  'Super Rare': { ...letras('SR'), acabado: 'negro' },
+  'Triple Rare': { ...letras('RRR'), acabado: 'negro' },
+  'Special Art Rare': { ...letras('SAR'), acabado: 'oro' },
+  'Character Super Rare': { ...letras('CSR'), acabado: 'oro' },
+  'Shiny Super Rare': { ...letras('SSR'), acabado: 'oro' },
+  'Rara Estrella Dorada': { forma: ESTRELLA_DORADA, acabado: 'oro' },
   Común: { forma: CIRCULO, acabado: 'negro' },
   Infrecuente: { forma: DIAMANTE, acabado: 'negro' },
   Rara: { forma: UNA, acabado: 'negro' },
@@ -63,8 +82,8 @@ export function marcaDeRarezaHtml(valor, { clase = 'rareza-marca', familia = fal
   const m = MARCAS[rarezaEs(valor)] || (familia ? marcaDeFamilia(rarezaEs(valor)) : null)
   if (!m) return ''
   return (
-    `<span class="${clase}" data-acabado="${m.acabado}" aria-hidden="true">` +
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">${m.forma}</svg>` +
+    `<span class="${clase}" data-acabado="${m.acabado}"${m.letras ? ` data-letras="${m.letras}"` : ''} aria-hidden="true">` +
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${m.vista || '0 0 24 24'}" fill="currentColor">${m.forma}</svg>` +
     '</span>'
   )
 }

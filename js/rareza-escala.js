@@ -31,6 +31,17 @@ const ESCALA = {
   // Una promo no es un escalón de rareza: es de dónde salió la carta. Va
   // la primera para no partir la escala por la mitad.
   Promo: 0,
+  // Las de Japón (1521): AR, SAR, SR, CHR, CSR, SSR y RRR, en inglés tal cual
+  // (no tienen nombre oficial en español), y la Estrella dorada de la época ex.
+  'Art Rare': 8,
+  'Character Rare': 8,
+  'Super Rare': 7,
+  'Triple Rare': 7,
+  'Shiny Super Rare': 9,
+  'Special Art Rare': 10,
+  'Character Super Rare': 10,
+  'Rara Estrella Dorada': 9,
+  'Rare Holo Star': 9,
 }
 
 // De más específico a menos: «special illustration» tiene que ganarle a

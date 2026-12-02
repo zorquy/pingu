@@ -4,6 +4,29 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-02 (754) — PINGU-Claude (1521 — Ordenar igual en todo buscador, y los dibujos que faltaban)
+
+**Hecho** (PINGU repasando los filtros en el PC y en Buscar): Ordenar de Buscar
+y de un Pokémon con los diez de Dex y el sentido en palabras (por precio, con
+el precio en cada carta y sin partir por expansión); Mostrar en filas con su
+dibujo y su redondel y cada idioma con su bandera, en todas las hojas; el tipo
+de entrenador con su dibujo; y los sellos que faltaban: AR, SAR y las demás
+japonesas en letras, y la Estrella dorada. De paso, `generar-precargas.mjs`
+ya quita el bloque viejo (no escapaba el «(1315)» y apilaba uno por pasada):
+las 58 páginas con un bloque solo.
+
+**Ficheros**: `js/mi-coleccion/orden-hoja.js` (nuevo),
+`js/mi-coleccion/iconos-filtro.js`, `fila-filtros.js`, `pokedex.js`,
+`pokedex-ui.js`, `js/mi-coleccion.js`, `mi-coleccion.html` (y `cartas.html`),
+`js/rarezas.js`, `js/rarezas-nombres.js`, `js/rareza-escala.js`,
+`css/mi-coleccion.css`, `css/carta-holo.css`, `generar-precargas.mjs` (y las
+páginas), `normas/coleccion.md`.
+
+**Pruebas** (rama `pruebas`): nueva `test-tanda-1521-pantalla.mjs`; 1369 y
+1370 al día (el Ordenar nuevo). La 1315 vuelve a verde.
+
+**Pendiente**: la 1517 («Tu 2026») sigue apartada y vuelve después.
+
 ## 2026-12-02 (753) — PINGU-Claude (1520 — La hoja de un botón de filtro, en Safari; URGENTE)
 
 **Hecho** (PINGU, con la captura de su iPhone: «cuando abres el menú de un

@@ -55231,6 +55231,50 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1521 — Ordenar igual en todo buscador de cartas, y lo que faltaba de dibujo
+
+Sin migración. PINGU, con Buscar delante: «falta el precio, falta un montón de
+cosas que sí están en los sets… tiene que ser para todo»; y repasando en el PC:
+«mostrar se ve horrible», los idiomas sin bandera, el tipo de entrenador sin
+icono y rarezas sin sello (la Gold Star de Unseen Forces, la AR y la SAR de los
+sets japoneses).
+
+- **Ordenar** (`js/mi-coleccion/orden-hoja.js`): `ORDENES_LISTA` son los de una
+  expansión (`ORDENES_DEX`) con «Número» como expansión y número y uno más,
+  «Fecha de salida»; `ordenGrupoHtml` pinta el grupo (el sentido en palabras,
+  el útil delante, y los órdenes en filas con su dibujo) y `ordenarLista`
+  ordena una lista de varias expansiones (lo de siempre de `ordenar`: lo que no
+  se sabe, al final). Lo usan **Buscar** (`data-bus-orden`/`-sentido`; por
+  precio pide los precios de lo que ha vuelto con `cargarPreciosDe`, pinta el
+  precio en cada carta y la lista va ENTERA: los grupos por expansión solo con
+  un orden de expansión, `ordenPorExpansion`; por defecto Fecha de salida,
+  que es lo que hacía siempre: por expansión, la más nueva primero) y **un
+  Pokémon**
+  (`data-pdx-orden`/`-sentido`, por defecto Fecha de salida). El botón Ordenar
+  dice el puesto (`rotuloDeOrden`).
+- **Mostrar e Idioma** (`vestirHoja`, iconos-filtro.js, que llama
+  fila-filtros.js cada vez que la hoja se repinta o se abre): Mostrar en filas a
+  lo ancho con su dibujo y su redondel, como Dex, en todas las pantallas; cada
+  idioma con su bandera (`banderaHtml`) y «todos» con el mundo.
+- **El tipo de entrenador** con su dibujo (`dibujoDeEntrenador`: partidario,
+  objeto, herramienta, estadio, ACE SPEC, máquina, fósil) y en filas
+  (`EN_FILAS`, y `lista` en la expansión).
+- **Las rarezas que faltaban** (`js/rarezas.js`): las de Japón llevan sus
+  letras en su recuadro (AR, CHR, SR y RRR en negro; SAR, CSR y SSR de oro),
+  con su nombre en inglés tal cual (no tienen nombre oficial en español), y la
+  Estrella dorada (`Rare Holo Star` → «Rara Estrella Dorada») su estrella en
+  un círculo. Las de Japón entran en su escalón (`rareza-escala.js`: la AR como
+  una ilustración, la SAR como una especial).
+
+- **De paso, las precargas** (`generar-precargas.mjs`): el inicio del bloque
+  lleva «(1315)» y en la RegExp los paréntesis eran un grupo, así que el
+  bloque viejo no se quitaba NUNCA y cada pasada metía otro detrás (cartas.html
+  llevaba siete, y meta-torneo precargaba cinco módulos que ya no usa). Ahora
+  se escapa y se quita del primer inicio al último fin: un bloque por página.
+
+Prueba: `test-tanda-1521-pantalla.mjs` (y al día 1369 y 1370, que esperaban el
+Ordenar de antes).
+
 ## Tanda 1520 — La hoja de un botón de filtro, también en Safari (urgente)
 
 Sin migración. PINGU, con la captura de su iPhone: al abrir un botón de filtro

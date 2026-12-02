@@ -348,6 +348,14 @@
   orden y con el nombre de `js/mi-coleccion/hoja-filtros.js` (lo que pinta
   la pantalla entra con `meterEnLaHoja`), lo propio detrás de la raya, y
   abajo «Limpiar» y «Ver N cartas».
+- **Ordenar es el MISMO en toda lista de cartas** (tanda 1521, PINGU: «tiene
+  que ser para todo»): una expansión con `ORDENES_DEX`; lo que mezcla
+  expansiones (Buscar, un Pokémon) con `ORDENES_LISTA` y `ordenGrupoHtml` de
+  `js/mi-coleccion/orden-hoja.js`. Un buscador de cartas nuevo usa esa pieza,
+  no otra lista de órdenes; si ordena por precio, pide antes los precios y
+  enseña el de cada carta, y por un orden que no es de expansión no agrupa por
+  expansión. Mostrar e Idioma los viste `vestirHoja` (filas con dibujo y
+  banderas): un botón nuevo de Mostrar lleva su palabra en `MOSTRAR`.
 - **Cada opción de un filtro lleva su dibujo** (tanda 1512, PINGU: «las
   rarezas no tienen el sello de cada rareza… el tipo de carta… la versión
   también tendría que tener algún icono»): la rareza su sello

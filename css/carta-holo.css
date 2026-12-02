@@ -362,6 +362,10 @@
   height: 100%;
 }
 
+/* Las de Japón, en letras (1521): el recuadro es más ancho que alto. */
+.rareza-marca[data-letras='2'] { width: 1.35em; }
+.rareza-marca[data-letras='3'] { width: 1.7em; }
+
 /* Tornasol (holo y ultra), oro (ilustración e híper) y rosa-y-verde
    (ataque mega y brillante). Son los tres acabados que se distinguen a
    simple vista en la esquina de una carta. */

@@ -14,6 +14,7 @@
 // una vez y cada fila nueva solo engancha sus botones.
 import { icons } from '../icons.js'
 import { escapeHtml } from '../html.js'
+import { vestirHoja } from './iconos-filtro.js'
 
 export const BOTONES_DE_FILTRO = {
   orden: { texto: 'Ordenar', titulo: 'Ordenar', grupos: ['orden'] },
@@ -66,7 +67,11 @@ function hojaDe(panel) {
   const visible = (g) => !g.classList.contains('hidden') && !g.hidden
   hoja.gruposDe = gruposDe
   hoja.visible = visible
-  hoja.actualizarTodas = () => { for (const f of hoja.filas) if (f.caja.isConnected) f.actualizar(); else hoja.filas.delete(f) }
+  // Mostrar e Idioma con su dibujo (1521): cada vez que la hoja se repinta.
+  hoja.actualizarTodas = () => {
+    vestirHoja(panel)
+    for (const f of hoja.filas) if (f.caja.isConnected) f.actualizar(); else hoja.filas.delete(f)
+  }
 
   hoja.colocar = (chip) => {
     const r = chip.getBoundingClientRect()
@@ -77,6 +82,7 @@ function hojaDe(panel) {
   hoja.abrir = (id, chip, fila) => {
     if (panel.open) panel.close()
     fila.preparar?.()
+    vestirHoja(panel)
     hoja.abierto = { id, chip }
     panel.dataset.boton = id
     const suyos = BOTONES_DE_FILTRO[id].grupos
@@ -191,6 +197,7 @@ export function montarFilaDeFiltros({ caja, panel, botones, rotuloDeOrden = null
   hoja.filas.add(fila)
   caja.__fila = fila
   actualizar({ conPreparar: true })
+  vestirHoja(panel)
   fila.abrir = (id) => { const chip = caja.querySelector(`[data-boton="${id}"]`); if (chip) hoja.abrir(id, chip, fila) }
   return fila
 }

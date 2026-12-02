@@ -43,6 +43,7 @@
   <link rel="modulepreload" href="/js/mi-coleccion.js" />
   <link rel="modulepreload" href="/js/content-icon.js" />
   <link rel="modulepreload" href="/js/html.js" />
+  <link rel="modulepreload" href="/js/avatar.js" />
   <link rel="modulepreload" href="/js/tienda-puertas.js" />
   <link rel="modulepreload" href="/js/arte-de.js" />
   <link rel="modulepreload" href="/js/ultima-vista.js" />
@@ -81,6 +82,9 @@
   <link rel="modulepreload" href="/js/gradeo-elegir.js" />
   <link rel="modulepreload" href="/js/estado-chapa.js" />
   <link rel="modulepreload" href="/js/mi-coleccion/segmentado.js" />
+  <link rel="modulepreload" href="/js/mi-coleccion/fila-filtros.js" />
+  <link rel="modulepreload" href="/js/mi-coleccion/iconos-filtro.js" />
+  <link rel="modulepreload" href="/js/mi-coleccion/orden-hoja.js" />
   <link rel="modulepreload" href="/js/mi-coleccion/energias.js" />
   <link rel="modulepreload" href="/js/mi-coleccion/deshacer.js" />
   <link rel="modulepreload" href="/js/mi-coleccion/progreso-set.js" />
@@ -93,11 +97,16 @@
   <link rel="modulepreload" href="/js/buscar-cartas.js" />
   <link rel="modulepreload" href="/js/mi-coleccion/arrastrar-a-album.js" />
   <link rel="modulepreload" href="/js/mi-coleccion/cola.js" />
+  <link rel="modulepreload" href="/js/mi-coleccion/sin-red.js" />
+  <link rel="modulepreload" href="/js/coleccion-local.js" />
+  <link rel="modulepreload" href="/js/vistos.js" />
   <link rel="modulepreload" href="/js/espera-prerender.js" />
   <link rel="modulepreload" href="/js/carta-detalle.js" />
   <link rel="modulepreload" href="/js/catalogo-tcgdex.js" />
   <link rel="modulepreload" href="/js/rarezas.js" />
+  <link rel="modulepreload" href="/js/moneda.js" />
   <link rel="modulepreload" href="/js/cardmarket-marca.js" />
+  <link rel="modulepreload" href="/js/exito.js" />
   <link rel="modulepreload" href="/js/mi-coleccion/cambios.js" />
   <link rel="modulepreload" href="/js/deseo-idiomas.js" />
   <link rel="modulepreload" href="/js/deseo-version.js" />
@@ -108,21 +117,6 @@
   <link rel="modulepreload" href="/js/rareza-escala.js" />
   <link rel="modulepreload" href="/js/rarezas-nombres.js" />
   <link rel="modulepreload" href="/js/mi-coleccion/album-forma.js" />
-  <!-- precargas: las escribe generar-precargas.mjs (1315) -->
-  <link rel="modulepreload" href="/js/exito.js" />
-  <!-- precargas: las escribe generar-precargas.mjs (1315) -->
-  <link rel="modulepreload" href="/js/mi-coleccion/sin-red.js" />
-  <!-- precargas: las escribe generar-precargas.mjs (1315) -->
-  <link rel="modulepreload" href="/js/coleccion-local.js" />
-  <!-- precargas: las escribe generar-precargas.mjs (1315) -->
-  <link rel="modulepreload" href="/js/moneda.js" />
-  <!-- precargas: las escribe generar-precargas.mjs (1315) -->
-  <link rel="modulepreload" href="/js/avatar.js" />
-  <!-- /precargas -->
-  <!-- /precargas -->
-  <!-- /precargas -->
-  <!-- /precargas -->
-  <!-- /precargas -->
   <!-- /precargas -->
   <link rel="stylesheet" href="/css/style.css" />
   <link rel="stylesheet" href="/css/components.css" />
@@ -1593,10 +1587,8 @@
                   <button type="button" data-bus-que="faltan" aria-pressed="false">Las que me faltan</button>
                 </div>
               </div>
-              <div class="mc-grupo-filtro" data-hoja="orden">
-                <h3>Ordenar</h3>
-                <div class="mc-seg mc-seg-chips mc-seg-sueltas" id="mcBuscarOrdenChips" role="group" aria-label="Cómo se ordenan"></div>
-              </div>
+              <!-- Ordenar, como en una expansión (1521): lo pinta ordenGrupoHtml. -->
+              <div class="mc-grupo-filtro" data-hoja="orden" id="mcBuscarOrdenChips"></div>
               <hr class="mc-hoja-raya" data-hoja="raya" />
               <div class="mc-grupo-filtro hidden" id="mcBuscarGrupoSerie" data-hoja="serie">
                 <h3>Serie</h3>

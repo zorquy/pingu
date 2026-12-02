@@ -112,6 +112,11 @@ const OTRAS_FORMAS = {
 // se completa con lo que de verdad hay y no con lo que me imagino.
 const RAREZAS_SCRYDEX = {
   'Rare Rainbow': 'Rara Arcoíris',
+  // La Estrella dorada de la época ex (1521, PINGU en Unseen Forces: «existe
+  // la rareza Rare Holo Star, pero es Gold Star»): la estrella junto al nombre.
+  'Rare Holo Star': 'Rara Estrella Dorada',
+  'Rare Gold Star': 'Rara Estrella Dorada',
+  'Gold Star': 'Rara Estrella Dorada',
   'Rare Secret': 'Rara Secreta',
   'Rare Shiny': 'Rara Brillante',
   // Y «Shiny Rare», con las dos palabras al revés (tanda 527). No es una
