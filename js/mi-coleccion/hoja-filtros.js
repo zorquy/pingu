@@ -11,7 +11,7 @@
 // barra, que se quedó en una fila, y son lo primero que se toca al abrir.
 export const ORDEN_DE_LA_HOJA = [
   'mostrar', 'orden',
-  'energia', 'rareza', 'tipo', 'entrenador', 'version', 'precio', 'idioma',
+  'energia', 'rareza', 'tipo', 'fase', 'entrenador', 'version', 'precio', 'idioma',
   'raya',
   'expansion', 'serie', 'set', 'estado', 'ilustrador', 'gradeo', 'notas',
 ]
@@ -19,9 +19,10 @@ export const ORDEN_DE_LA_HOJA = [
 export const TITULO_DE_LA_HOJA = {
   mostrar: 'Mostrar',
   orden: 'Ordenar',
-  energia: 'Tipo',
+  energia: 'Tipo de energía',
   rareza: 'Rareza',
   tipo: 'Tipo de carta',
+  fase: 'Fase',
   entrenador: 'Tipo de entrenador',
   version: 'Versión',
   precio: 'Precio',

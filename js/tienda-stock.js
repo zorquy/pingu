@@ -449,7 +449,7 @@ function pintarPie() {
 function dibujoDe(grupo, v) {
   if (grupo === 'idioma') return banderaHtml(v)
   if (grupo === 'catalogo') return v === 'sellado' ? icons.package(14) : banderaHtml(v === 'JP' ? 'ja' : 'en')
-  if (grupo === 'rareza') return marcaDeRarezaHtml(v)
+  if (grupo === 'rareza') return marcaDeRarezaHtml(v, { familia: true })
   if (grupo === 'variante') return `<span class="tds-pill-icono">${iconoDeVersion(v, 14)}</span>`
   if (grupo === 'estado') return `<i class="tds-estado" data-estado="${escapeHtml(v)}" aria-hidden="true"></i>`
   return ''

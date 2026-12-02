@@ -16,6 +16,30 @@ export const ORDENES = [
   { id: 'falta', nombre: 'Lo que te falta primero' },
 ]
 
+// ── ORDENAR COMO DEX (tanda 1512, PINGU: «el ordenar debería ir fuera… mira
+// cómo es en Dex») ──
+//
+// Cada orden tiene su sentido NATURAL (el útil sin tocar nada: al pedir
+// Precio salen las más caras arriba) y dos frases, una por sentido, que dicen
+// lo que hacen en vez de «Ascendente / Descendente». `corto` es lo que dice el
+// botón de la fila. El orden de la lista es el de la hoja de Ordenar.
+export const ORDENES_DEX = [
+  { id: 'numero', nombre: 'Número', natural: 'asc', frases: { asc: 'Del 1 al último', desc: 'Del último al 1' }, corto: { asc: 'Número', desc: 'Número' } },
+  { id: 'precio', nombre: 'Precio', natural: 'desc', frases: { desc: 'Más caras primero', asc: 'Más baratas primero' }, corto: { desc: 'Más caras', asc: 'Más baratas' } },
+  { id: 'rareza', nombre: 'Rareza', natural: 'desc', frases: { desc: 'Las más raras primero', asc: 'Las más comunes primero' }, corto: { desc: 'Más raras', asc: 'Más comunes' } },
+  { id: 'nombre', nombre: 'Nombre', natural: 'asc', frases: { asc: 'De la A a la Z', desc: 'De la Z a la A' }, corto: { asc: 'Nombre', desc: 'Nombre' } },
+  { id: 'copias', nombre: 'Copias que tengo', natural: 'desc', frases: { desc: 'Las que más tienes', asc: 'Las que menos tienes' }, corto: { desc: 'Más copias', asc: 'Menos copias' } },
+  { id: 'falta', nombre: 'Lo que te falta', natural: 'asc', frases: { asc: 'Lo que te falta primero', desc: 'Lo que tienes primero' }, corto: { asc: 'Faltan primero', desc: 'Tengo primero' } },
+  { id: 'tipo', nombre: 'Tipo de energía', natural: 'asc', frases: { asc: 'Planta, Fuego, Agua…', desc: 'Al revés' }, corto: { asc: 'Tipo', desc: 'Tipo' } },
+  { id: 'dex', nombre: 'Nº de Pokédex', natural: 'asc', frases: { asc: 'Del 1 en adelante', desc: 'Del último al 1' }, corto: { asc: 'Pokédex', desc: 'Pokédex' } },
+  { id: 'ilustrador', nombre: 'Ilustrador', natural: 'asc', frases: { asc: 'De la A a la Z', desc: 'De la Z a la A' }, corto: { asc: 'Ilustrador', desc: 'Ilustrador' } },
+]
+export const ordenDex = (id) => ORDENES_DEX.find((o) => o.id === id) || ORDENES_DEX[0]
+export const sentidoDe = (id, sentido) => (sentido === 'asc' || sentido === 'desc' ? sentido : ordenDex(id).natural)
+
+// El orden de las energías, el de la Pokédex y el de los juegos.
+const ORDEN_DE_TIPOS = ['Grass', 'Fire', 'Water', 'Lightning', 'Psychic', 'Fighting', 'Darkness', 'Metal', 'Fairy', 'Dragon', 'Colorless']
+
 // El número impreso ordena «como en el álbum»: 2 antes que 10, los que
 // llevan letras (TG12, SV045) detrás de los numéricos, y los que llevan
 // BARRA («B/RGB», «R/RGB»: los Mew de la Classic del 30 aniversario) los
@@ -48,33 +72,37 @@ export { rangoDeRareza }
 // Ordena SIN tocar la lista que le dan: `sort` muta, y `album.cartas` es
 // la lista buena del set — ordenarla en el sitio dejaría el «por número»
 // dependiendo de lo último que hubieras elegido.
-export function ordenar(cartas, orden, { tengo, nombre } = {}) {
+export function ordenar(cartas, orden, { tengo, nombre, precio, sentido = null } = {}) {
   const lista = [...cartas]
   const cuantas = (c) => (tengo ? Number(tengo(c.id)) || 0 : 0)
   const comoSeLlama = (c) => (nombre ? nombre(c) : c?.name || '')
-  if (orden === 'nombre') {
-    return lista.sort((a, b) => comoSeLlama(a).localeCompare(comoSeLlama(b), 'es') || porNumero(a, b))
-  }
-  if (orden === 'rareza') {
-    return lista.sort((a, b) => {
-      // De la CARTA y no de `rarity` (tanda 624): manda `rarity_en`, como en
-      // los chips y el rótulo desde la 523.
-      const ra = rangoDeCarta(a)
-      const rb = rangoDeCarta(b)
-      // Las que no se saben van SIEMPRE al final, se ordene como se
-      // ordene: en «de más a menos», ponerlas arriba diría que son las más
-      // raras del set, que es exactamente lo que no se sabe.
-      if (ra === null && rb === null) return porNumero(a, b)
-      if (ra === null) return 1
-      if (rb === null) return -1
-      return rb - ra || porNumero(a, b)
-    })
-  }
-  if (orden === 'falta') {
-    // Las que te faltan primero, y dentro de cada grupo por número: si no,
-    // «lo que te falta» sería una lista desordenada de la que no se puede
-    // ir leyendo números para buscarlos en una tienda.
-    return lista.sort((a, b) => (cuantas(a) ? 1 : 0) - (cuantas(b) ? 1 : 0) || porNumero(a, b))
-  }
-  return lista.sort(porNumero)
+  const dir = sentidoDe(orden, sentido)
+  const signo = dir === ordenDex(orden).natural ? 1 : -1
+  // Lo que no se sabe (sin precio, sin rareza, sin tipo) va SIEMPRE al final,
+  // se ordene como se ordene: arriba diría que es lo más caro o lo más raro,
+  // que es justo lo que no se sabe (la regla de la 427 con la rareza).
+  const porClave = (clave, compara) => lista.sort((a, b) => {
+    const ka = clave(a)
+    const kb = clave(b)
+    if (ka == null && kb == null) return porNumero(a, b)
+    if (ka == null) return 1
+    if (kb == null) return -1
+    return signo * compara(ka, kb) || porNumero(a, b)
+  })
+  const numeros = (x, y) => x - y
+  const textos = (x, y) => String(x).localeCompare(String(y), 'es')
+  if (orden === 'nombre') return porClave(comoSeLlama, textos)
+  // De la CARTA y no de `rarity` (tanda 624): manda `rarity_en`, como en
+  // los chips y el rótulo desde la 523. Más rara = rango más alto.
+  if (orden === 'rareza') return porClave(rangoDeCarta, (x, y) => y - x)
+  if (orden === 'precio') return porClave((c) => (precio ? precio(c) : null), (x, y) => y - x)
+  if (orden === 'copias') return porClave(cuantas, (x, y) => y - x)
+  // Las que te faltan primero, y dentro de cada grupo por número: si no,
+  // «lo que te falta» sería una lista desordenada de la que no se puede
+  // ir leyendo números para buscarlos en una tienda.
+  if (orden === 'falta') return porClave((c) => (cuantas(c) ? 1 : 0), numeros)
+  if (orden === 'tipo') return porClave((c) => { const i = ORDEN_DE_TIPOS.indexOf(Array.isArray(c.types) ? c.types[0] : ''); return i < 0 ? null : i }, numeros)
+  if (orden === 'dex') return porClave((c) => (Array.isArray(c.dex_ids) && c.dex_ids.length ? Number(c.dex_ids[0]) : null), numeros)
+  if (orden === 'ilustrador') return porClave((c) => c.illustrator || null, textos)
+  return signo === 1 ? lista.sort(porNumero) : lista.sort((a, b) => porNumero(b, a))
 }

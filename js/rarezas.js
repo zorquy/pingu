@@ -28,6 +28,9 @@ const CIRCULO = '<circle cx="12" cy="12" r="5.6" />'
 const DIAMANTE = '<path d="M12 5.2 18.8 12 12 18.8 5.2 12Z" />'
 const UNA = `<path d="${ESTRELLA}" />`
 const DOS = `<path class="uno" d="${ESTRELLA_IZQ}" /><path class="dos" d="${ESTRELLA_DER}" />`
+// La Híper Mega (1512, PINGU con su captura de Dex: «esa estrella dorada con
+// negro»): una estrella de cuatro puntas dorada con el corazón negro.
+const CUATRO = '<path class="uno" d="M12 1.5 14.6 9.4 22.5 12 14.6 14.6 12 22.5 9.4 14.6 1.5 12 9.4 9.4Z" /><path class="dos" d="M12 6.8 13.4 10.6 17.2 12 13.4 13.4 12 17.2 10.6 13.4 6.8 12 10.6 10.6Z" />'
 
 const MARCAS = {
   Común: { forma: CIRCULO, acabado: 'negro' },
@@ -44,7 +47,7 @@ const MARCAS = {
   // el nombre, que es justo lo que se estaba perdiendo.
   'Rara Arcoíris': { forma: DIAMANTE, acabado: 'oro' },
   'Rara Secreta': { forma: DIAMANTE, acabado: 'oro' },
-  'Rara Híper Mega': { forma: DIAMANTE, acabado: 'oro' },
+  'Rara Híper Mega': { forma: CUATRO, acabado: 'megahiper' },
   'Rara Ataque Mega': { forma: DOS, acabado: 'mega' },
   'Rara Brillante': { forma: UNA, acabado: 'mega' },
   'Rara Brillante Ultra': { forma: DOS, acabado: 'mega' },
@@ -56,14 +59,26 @@ const MARCAS = {
 // La marca de una rareza, o cadena vacía si no le toca ninguna. El vacío
 // es una RESPUESTA y no un olvido: una promo no lleva marca de rareza
 // impresa, y dibujarle una estrella sería decir que es rara.
-export function marcaDeRarezaHtml(valor, { clase = 'rareza-marca' } = {}) {
-  const m = MARCAS[rarezaEs(valor)]
+export function marcaDeRarezaHtml(valor, { clase = 'rareza-marca', familia = false } = {}) {
+  const m = MARCAS[rarezaEs(valor)] || (familia ? marcaDeFamilia(rarezaEs(valor)) : null)
   if (!m) return ''
   return (
     `<span class="${clase}" data-acabado="${m.acabado}" aria-hidden="true">` +
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">${m.forma}</svg>` +
     '</span>'
   )
+}
+
+// Las de Scrydex con apellido («Rara Holo VSTAR», «Rara Ultra GX») llevan la
+// marca de su familia (1512, `familia: true`): en los filtros de una
+// expansión salían sin dibujo, entre chips que sí lo tenían. La familia es la
+// clave más larga de la tabla por la que empieza el nombre. Es el ÚLTIMO
+// recurso: en una carta manda antes la gruesa (la GX es «Ultra Rare», no una
+// Holo cualquiera; la 525).
+function marcaDeFamilia(nombre) {
+  const n = String(nombre || '')
+  const clave = Object.keys(MARCAS).filter((k) => n.startsWith(`${k} `)).sort((a, b) => b.length - a.length)[0]
+  return clave ? MARCAS[clave] : null
 }
 
 // ── LA MARCA DE UNA CARTA, QUE NO ES LA DE UNA CADENA (tanda 525) ──
@@ -82,7 +97,8 @@ export function marcaDeRarezaHtml(valor, { clase = 'rareza-marca' } = {}) {
 // preciso. Lo único que baja un peldaño es el dibujo, que en estas dos
 // rarezas es el mismo de todas formas.
 export function marcaDeCartaHtml(carta, opciones) {
-  return marcaDeRarezaHtml(carta?.rarity_en, opciones) || marcaDeRarezaHtml(carta?.rarity, opciones)
+  return marcaDeRarezaHtml(carta?.rarity_en, opciones) || marcaDeRarezaHtml(carta?.rarity, opciones) ||
+    marcaDeRarezaHtml(carta?.rarity_en, { ...opciones, familia: true }) || marcaDeRarezaHtml(carta?.rarity, { ...opciones, familia: true })
 }
 
 // Para pruebas y para quien quiera recorrerlas.

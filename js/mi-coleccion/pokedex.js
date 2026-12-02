@@ -177,7 +177,7 @@ function filaHtml(f) {
   const etiqueta = `${f.nombre}, número ${f.dex}${f.tengo ? `, tienes ${f.tengo} ${f.tengo === 1 ? 'carta' : 'cartas'}` : ', te falta'}${hay}`
   return `
     <button type="button" class="pdx-especie${f.tengo ? ' tengo' : ''}${completo ? ' completo' : ''}${f.tipo ? ` tipo-${f.tipo}` : ''}" data-dex="${f.dex}" aria-label="${escapeHtml(etiqueta)}" title="${escapeHtml(f.nombre)}">
-      ${simbolo && nombreDeTipo ? `<img class="pdx-energia" src="/assets/energias/${simbolo}.svg" alt="" title="${escapeHtml(nombreDeTipo)}" width="16" height="16" />` : ''}
+      ${simbolo && nombreDeTipo ? `<img class="pdx-energia" src="/assets/energias-redondas/${simbolo}.svg" alt="" title="${escapeHtml(nombreDeTipo)}" width="16" height="16" />` : ''}
       <span class="pdx-num">#${String(f.dex).padStart(3, '0')}</span>
       <span class="pdx-sprite">${
         sprite ? `<img src="${escapeHtml(sprite)}" alt="" width="68" height="56" loading="lazy" decoding="async"${atributosDeRespaldo(sprite)} />` : ''

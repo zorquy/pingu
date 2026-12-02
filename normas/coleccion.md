@@ -311,9 +311,19 @@
   barra de búsqueda más pequeñita y que no se expanda»): `.mc-una-fila` con
   el buscador pequeño, el catálogo como SLIDE de dos banderas (1381), vista · Apilar ·
   Filtros · Seleccionar · ✕, con las piezas que tengan sentido y en ese
-  orden. Todas/Tengo/Faltan y el orden NO van en la barra: son «Mostrar» y
-  «Ordenar», los dos primeros grupos de la hoja de Filtros, y Filtros se pinta
-  en color (`.mc-filtros-puestos`) cuando hay algo puesto. Un mando nuevo de
+  orden. **Desde la 1512 la barra son los BOTONES DE DEX** (PINGU: «el
+  ordenar debería ir fuera… los botones más finos… los filtros desplazables
+  hacia un lado»): el buscador fino en su fila (con Seleccionar al lado; en el
+  PC, en la línea del nombre) y debajo una fila que se desliza con los iconos
+  (vista, Apilar, la rueda) y Ordenar · Mostrar · Rareza · Tipo · Versión ·
+  Precio, 36 px a la vista, de `montarFilaDeFiltros`
+  (`js/mi-coleccion/fila-filtros.js`). Cada botón abre la hoja de Filtros con
+  SOLO sus grupos (`BOTONES_DE_FILTRO`): hoja de abajo en el móvil, desplegable
+  colgado del botón en el PC; dice cuántas cosas lleva puestas, y Ordenar dice
+  el orden puesto («↓ Más caras»). La rueda abre la hoja entera con Limpiar, y
+  se pinta en color con algo puesto. Un botón nuevo entra en
+  `BOTONES_DE_FILTRO` con sus grupos; un grupo nuevo, en la hoja común, y
+  algún botón lo enseña. Un mando nuevo de
   una lista de cartas entra en la hoja, no en la fila; si de verdad se toca a
   cada momento, va a la fila como icono y se mira que en un móvil de 360 px
   siga cabiendo. La Pokédex (1370) lleva la misma fila con «Kanto ▾» (la
@@ -326,6 +336,20 @@
   orden y con el nombre de `js/mi-coleccion/hoja-filtros.js` (lo que pinta
   la pantalla entra con `meterEnLaHoja`), lo propio detrás de la raya, y
   abajo «Limpiar» y «Ver N cartas».
+- **Cada opción de un filtro lleva su dibujo** (tanda 1512, PINGU: «las
+  rarezas no tienen el sello de cada rareza… el tipo de carta… la versión
+  también tendría que tener algún icono»): la rareza su sello
+  (`marcaDeRarezaHtml`; las de Scrydex con apellido, el de su familia con
+  `familia: true`, que en una carta va DETRÁS de la gruesa), la
+  energía su símbolo REDONDO (`simboloDeTipoHtml`, `assets/energias-redondas/`;
+  su grupo se llama «Tipo de energía», no «Tipo»: está dentro del botón Tipo)
+  y su nombre, el tipo de carta el suyo (`iconos-filtro.js`) y la versión la
+  chapa de la web (la 1047c). Rareza, tipo de carta y versión van en FILAS con
+  su cuenta y su casilla (`segmentar` con `lista`), la rareza de la más común a
+  la más rara, y se marcan VARIAS (`<select multiple>`, `elegidosDe`); lo que
+  limpie por código avisa con `pd-repintar`. Ordenar lleva el sentido en
+  palabras (`ORDENES_DEX`, «Más caras primero / Más baratas primero») y lo que
+  no se sabe va siempre al final.
 - **El interruptor «Los dos · Occidental · Japonés» va en UNA fila en el
   móvil** (1481, PINGU con la captura: «ocupa demasiado»). Con cuentas de tres
   cifras partía Japonés a otra fila: en el móvil lleva letra `--t-xs` y 8 px de

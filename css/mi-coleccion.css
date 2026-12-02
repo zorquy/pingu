@@ -16320,3 +16320,253 @@ html.con-barra-movil .mc-prod-banda { display: none; }
   transform: translateX(-50%);
   box-shadow: var(--shadow-sm);
 }
+
+/* ── 1512: los filtros como Dex (fila-filtros.js; el porqué, en SCHEMA 1512) ── */
+.mc-botones-filtro { display: contents; }
+.mc-boton-filtro {
+  display: inline-flex;
+  flex: none;
+  gap: var(--e-xs);
+  align-items: center;
+  min-height: 36px;
+  padding: 0 var(--e-sm) 0 var(--e-md);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--white);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--t-sm);
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.mc-boton-filtro[hidden] { display: none; }
+.mc-boton-filtro:hover { border-color: var(--border-strong); }
+.mc-boton-ico { display: inline-flex; color: var(--acento); }
+.mc-boton-ico .rareza-marca { font-size: var(--t-md); }
+.mc-boton-v { opacity: 0.55; }
+.mc-boton-filtro.mc-boton-puesto,
+.mc-boton-filtro[aria-expanded='true'] {
+  border-color: var(--acento);
+  background: color-mix(in srgb, var(--acento) 14%, var(--white));
+}
+.mc-boton-cuenta {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 var(--e-xs);
+  border-radius: var(--radius-pill);
+  background: var(--acento);
+  color: var(--acento-texto);
+  font-size: var(--t-2xs);
+}
+.mc-boton-cuenta[hidden] { display: none; }
+.mc-fila-raya {
+  flex: none;
+  align-self: stretch;
+  width: 1px;
+  margin-block: var(--e-sm);
+  background: var(--border);
+}
+
+/* La fila de la expansión: arriba el buscador fino con Seleccionar, y debajo
+   los botones, que se deslizan; los de siempre, igual de finos. Vista, Apilar
+   y la rueda son su icono: en el móvil delante (la 1053, y como Dex), en el PC
+   detrás de la raya. */
+.mc-album-busca > #mcMarcarAbrir { flex: none; }
+.mc-album-busca.mc-una-fila > .mc-mandos {
+  flex: 1 1 100%;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.mc-album-busca.mc-una-fila > .mc-mandos::-webkit-scrollbar { display: none; }
+#mcAlbumFiltros > .mc-chip-icono-movil { justify-content: center; min-width: 40px; padding: 0 var(--e-sm); }
+#mcAlbumFiltros > .mc-chip-icono-movil .mc-chip-texto,
+.mc-album-busca > .mc-chip-icono-movil .mc-chip-texto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.mc-album-busca > .mc-chip-icono-movil { justify-content: center; min-width: 40px; padding: 0 var(--e-sm); }
+#mcAlbumFiltros > .mc-fila-raya { order: -1; }
+@media (min-width: 701px) {
+  #mcAlbumFiltros .mc-boton-filtro { order: -2; }
+}
+.mc-album-busca > .mc-buscador { flex: 1 1 0; }
+.mc-album-busca .mc-buscador input { min-height: 40px; }
+#mcAlbumFiltros > .mc-chip-mando {
+  min-height: 36px;
+  border-color: var(--border);
+  background: var(--white);
+  font-weight: 700;
+}
+#mcAlbumFiltros > .mc-chip-mando.activo,
+#mcAlbumFiltros > .mc-chip-mando[aria-pressed='true'] {
+  border-color: var(--acento);
+  background: color-mix(in srgb, var(--acento) 14%, var(--white));
+  color: var(--text);
+}
+#mcAlbumFiltros > .mc-rueda-filtros .mc-chip-texto { display: none; }
+#mcAlbumFiltros > .mc-rueda-filtros { padding: 0 var(--e-sm); }
+
+/* La hoja de un botón: solo sus grupos. */
+.mc-panel-filtros .mc-fuera-del-boton { display: none; }
+.mc-panel-filtros[data-boton] .mc-hoja-raya { display: none; }
+.mc-panel-filtros[data-unico] .mc-panel-cuerpo > [data-hoja] > h3 { display: none; }
+/* En Tipo, el tipo de carta va primero, como en Dex. */
+.mc-panel-filtros[data-boton] .mc-panel-cuerpo { display: flex; flex-direction: column; }
+.mc-panel-filtros[data-boton='tipo'] .mc-panel-cuerpo > [data-hoja='tipo'] { order: -1; }
+.mc-panel-filtros .mc-seg-chips button { display: inline-flex; gap: var(--e-xs); align-items: center; }
+@media (max-width: 900px) {
+  .mc-panel-filtros[data-boton][open] { height: fit-content; }
+}
+
+/* El sentido del orden, en palabras, y la lista «Por» como Dex. */
+.mc-orden-sentido {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--e-xs);
+  padding: var(--e-xs);
+  border-radius: var(--radius-pill);
+  background: var(--bg);
+}
+.mc-orden-sentido button {
+  min-height: 40px;
+  padding: 0 var(--e-sm);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-mid);
+  font: inherit;
+  font-size: var(--t-sm);
+  font-weight: 700;
+  cursor: pointer;
+}
+.mc-orden-sentido button[aria-checked='true'] {
+  background: var(--acento);
+  color: var(--acento-texto);
+}
+.mc-orden-por {
+  margin: var(--e-md) 0 var(--e-sm);
+  color: var(--text-mid);
+  font-size: var(--t-sm);
+  font-weight: 700;
+}
+.mc-seg-lista {
+  display: grid;
+  gap: var(--e-xs);
+}
+.mc-seg-lista > button {
+  display: flex;
+  gap: var(--e-md);
+  align-items: center;
+  min-height: 48px;
+  padding: 0 var(--e-md);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.mc-seg-lista > button[aria-checked='true'] { border: 2px solid var(--acento); }
+.mc-seg-ico {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  color: var(--acento);
+}
+.mc-seg-ico .rareza-marca { font-size: var(--t-xl); }
+.mc-seg-ico .rareza-marca[data-acabado='negro'] { color: var(--text); }
+.mc-seg-ico .mc-chapa-variante { margin: 0; }
+.mc-ico-texto { font-size: var(--t-sm); font-weight: 800; }
+.mc-seg-txt { flex: 1 1 auto; min-width: 0; }
+.mc-seg-cuenta {
+  color: var(--text-mid);
+  font-size: var(--t-xs);
+  font-style: normal;
+  font-weight: 600;
+}
+.mc-seg-chips .mc-seg-cuenta { margin-left: var(--e-xs); }
+.mc-seg-casilla {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--border-strong);
+  border-radius: 50%;
+}
+.mc-seg-lista > button[role='radio'] .mc-seg-casilla { border: 0; }
+.mc-seg-lista > button[aria-checked='true'] .mc-seg-casilla {
+  border: 0;
+  background: var(--acento) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12 4 4 8-8'/%3E%3C/svg%3E") center / 14px no-repeat;
+}
+/* Las energías, redondas y con su nombre (como Dex), no solo el dibujo. */
+.mc-panel-filtros .mc-seg-chips button .mc-energia { margin-right: var(--e-xs); border-radius: 50%; }
+
+/* Ordenada por precio, el precio de cada carta encima (1512). */
+.mc-precio-casilla {
+  position: absolute;
+  top: var(--e-xs);
+  left: var(--e-xs);
+  z-index: 2;
+  padding: 0 var(--e-sm);
+  border-radius: var(--radius-pill);
+  background: rgb(11 18 25 / 82%);
+  line-height: 1.7;
+  color: var(--blanco-fijo);
+  font-size: var(--t-2xs);
+  font-weight: 800;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* EN EL PC, UN DESPLEGABLE colgado de su botón (fila-filtros.js lo coloca):
+   la rejilla se ve cambiar mientras tocas. La rueda sigue abriendo el cajón. */
+@media (min-width: 901px) {
+  .mc-panel-filtros.mc-panel-pop[open] {
+    position: fixed;
+    inset: auto;
+    z-index: 40;
+    width: 360px;
+    height: auto;
+    max-height: min(560px, calc(100vh - 120px));
+    margin: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+  }
+  .mc-panel-pop .mc-panel-cuerpo {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .mc-panel-pop .mc-panel-cerrar,
+  .mc-panel-pop .mc-panel-pie { display: none; }
+  .mc-panel-pop .mc-panel-cabecera { border-bottom: 0; padding-bottom: 0; }
+  /* El buscador sube a la línea del nombre (colocarBuscadorDelAlbum). */
+  .mc-album-barra > .mc-buscador { flex: 0 1 300px; min-width: 0; margin: 0; }
+  .mc-album-barra > #mcMarcarAbrir { flex: none; }
+}
+
+/* EN EL MÓVIL, ARRIBA SOLO EL LOGO, PEQUEÑO Y EN MEDIO (1512, PINGU: «mantener
+   simplemente el logo en pequeñito arriba»): el nombre se queda para el lector. */
+@media (max-width: 699px) {
+  #mcArchivadorZona .mc-album-barra.con-logo .mc-album-nombre { justify-content: center; }
+  #mcArchivadorZona .mc-album-barra.con-logo .mc-album-nombre-texto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  #mcArchivadorZona .mc-album-barra.con-logo .mc-album-logo img { max-height: 34px; }
+  .mc-album-busca { row-gap: var(--e-sm); }
+  #mcAlbumFiltros { gap: var(--e-xs); }
+}

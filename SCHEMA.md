@@ -55231,6 +55231,65 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1512 — Los filtros de una expansión, como Dex
+
+Sin migración. PINGU aprobó lo recomendado de «Filtros de una expansión»
+(segunda vuelta, «más como Dex, más minimalista»). Lo que hay:
+
+- **La fila** (`js/mi-coleccion/fila-filtros.js`, `montarFilaDeFiltros`):
+  botones finos (36 px, 44 al dedo con la franja de movil.css) Ordenar,
+  Mostrar, Rareza, Tipo, Versión y Precio (`BOTONES_DE_FILTRO`, con los grupos
+  `data-hoja` de cada uno). Cada botón abre LA hoja de Filtros de la pantalla
+  con solo sus grupos (`.mc-fuera-del-boton`, `data-boton`, `data-unico` quita
+  el rótulo repetido): en el móvil la hoja de abajo a su medida (`height:
+  fit-content`: un `dialog` modal con `height: auto` se estira entre sus dos
+  bordes); en el PC (≥ 901 px) un desplegable `show()` sin modal colgado del
+  botón (`.mc-panel-pop`, `position: fixed`), que se cierra fuera, con Esc (en
+  CAPTURA y con `preventDefault`: Esc es también `subirNivel`, salir de la
+  expansión) y si el botón se va de la vista. La cuenta de cada botón la lee
+  del propio panel (`puestosEn`: lo marcado que no es «todas»). La rueda
+  (`#mcAlbumAbrirFiltros`, ahora solo icono) sigue abriendo la hoja entera
+  con Limpiar. En el móvil la fila es iconos (vista, Apilar, rueda: la 1053) ·
+  raya · botones, y se desliza (`.mc-album-busca.mc-una-fila > .mc-mandos`:
+  la regla de la 1369 no recortaba y la fila ensanchaba la página a 803 px);
+  en el PC, botones · raya · iconos. Seleccionar va al lado del buscador, y en
+  el PC el buscador y Seleccionar suben a la línea del nombre
+  (`colocarBuscadorDelAlbum`, se MUEVEN y siguen al ancho). En el móvil, con
+  logo, arriba solo el logo pequeño en medio (el nombre, para el lector).
+- **Ordenar** (`ORDENES_DEX` en `orden.js`): Número, Precio, Rareza, Nombre,
+  Copias que tengo, Lo que te falta, Tipo de energía, Nº de Pokédex e
+  Ilustrador, cada uno con su sentido natural y sus dos frases («Más caras
+  primero / Más baratas primero»), que pinta `#mcAlbumSentido` con el útil
+  delante. `ordenar(…, { precio, sentido })`: lo que no se sabe va SIEMPRE al
+  final. El botón dice el orden puesto («↓ Más caras»), ordenada por precio
+  cada casilla lleva el suyo (`.mc-precio-casilla`), y el orden se recuerda en
+  el navegador (`pd-orden-expansion`).
+- **Las opciones con dibujo** (`segmentar` con `lista`, `cuenta` y `<select
+  multiple>`; `elegidosDe`; `pd-repintar` para lo puesto por código): Rareza
+  en filas con su sello y cuántas hay, de la más común a la más rara; Tipo con
+  el tipo de carta primero (Poké Ball, persona, rayo: `iconos-filtro.js`), las
+  energías con su símbolo REDONDO y su nombre, Fase y Tipo de entrenador
+  (nuevos aquí); Versión con la chapa de la web (`chapaDeVersionHtml` en
+  línea, la norma 1047c). Rareza, tipo de carta, energía, fase, entrenador y
+  versión se marcan VARIOS. La energía vuelve a llamarse «Tipo de energía» en
+  la hoja común (la 1055 la dejó en «Tipo»): el botón Tipo junta tipo de
+  carta, energía, fase y entrenador, y «Tipo» dentro de «Tipo» no decía cuál.
+- **Los sellos** (`js/rarezas.js`): la Rara Híper Mega es una estrella de
+  cuatro puntas dorada con el corazón negro (`CUATRO`, acabado `megahiper`,
+  como en Dex, un quinto acabado a propósito); las de Scrydex con apellido
+  («Rara Holo VSTAR») llevan en los FILTROS la marca de su familia
+  (`marcaDeRarezaHtml(v, { familia: true })`); en una carta es el último
+  recurso, porque antes manda la gruesa (la GX es «Ultra Rare», la 525).
+- **Las energías redondas** (`assets/energias-redondas/*.svg`, el círculo de
+  las cartas de energía sin la carta): `simboloDeTipoHtml`, el icono de cada
+  especie de la Pokédex y Dragón, Incolora y Hada en la ficha (carta.css).
+- **Las cartas de una expansión traen** `types,stage,trainer_type,illustrator,
+  dex_ids` (`COLUMNAS_CARTA_DE_SET`, columnas que ya existen): sin `types` el
+  filtro de energía no salía nunca con datos de verdad. El buscador de la
+  expansión busca también por ilustrador («Nombre, número o ilustrador»).
+
+Prueba: `test-tanda-1512-pantalla.mjs`.
+
 ## Tanda 1511 — Los «⋯» de las filas de torneos se ven
 
 Sin cambios de esquema. `css/torneos.css`: la fila `.tf` recorta

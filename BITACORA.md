@@ -4,6 +4,34 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-02 (748) — PINGU-Claude (1512 — Los filtros de una expansión, como Dex)
+
+**Hecho** (PINGU aprobó lo recomendado de «Filtros de una expansión», segunda
+vuelta, «más como Dex, más minimalista»): dentro de una expansión, una fila de
+botones finos (Ordenar, Mostrar, Rareza, Tipo, Versión, Precio) que se desliza,
+cada uno con su trozo de la hoja (abajo en el móvil, desplegable en el PC); la
+rueda sigue con la hoja entera. Ordenar por precio, copias, tipo, Pokédex e
+ilustrador, con el sentido en palabras, el precio en la casilla y memoria.
+Rareza con su sello, tipo de carta con icono, versión con su chapa, energías
+redondas (en toda la web), Fase y Tipo de entrenador, y varias a la vez. La
+Híper Mega es la estrella de cuatro puntas de Dex. El buscador busca también
+por ilustrador; en el PC sube a la línea del nombre, y en el móvil arriba solo
+va el logo.
+
+**Ficheros**: `js/mi-coleccion/fila-filtros.js` e `iconos-filtro.js` (nuevos),
+`assets/energias-redondas/` (nuevos), `js/mi-coleccion.js`, `orden.js`,
+`segmentado.js`, `hoja-filtros.js`, `columnas-set.js`, `energias.js`,
+`pokedex.js`, `js/rarezas.js`, `js/tienda-stock.js`, `mi-coleccion.html` (y `cartas.html`
+generado), `css/mi-coleccion.css`, `css/movil.css`, `css/carta.css`,
+`css/carta-holo.css`, `normas/coleccion.md`.
+
+**Pruebas** (rama `pruebas`): nueva `test-tanda-1512-pantalla.mjs`; puestas al
+día las que esperaban la barra, los nombres o los dibujos de antes: 463, 473,
+475, 525, 626, 711, 714, 919, 927, 1053, 1055, 1369 y 1381. Las demás que
+fallaban en este contenedor fallan igual sin la 1512.
+
+**Pendiente**: la misma fila en Cartas, Buscar, la Pokédex y el Mercado (1513).
+
 ## 2026-12-02 (747) — PINGU-Claude (1511 — Los «⋯» de los torneos se ven)
 
 **Hecho** (PINGU, con captura: «en los torneos pasados, le doy a los 3

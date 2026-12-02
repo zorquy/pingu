@@ -381,6 +381,15 @@
   fill: #1f9c5e;
 }
 
+/* La Híper Mega (1512): oro con el corazón negro, en los dos temas. */
+.rareza-marca[data-acabado='megahiper'] .uno {
+  fill: #e0b040;
+}
+
+.rareza-marca[data-acabado='megahiper'] .dos {
+  fill: #111;
+}
+
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) .rareza-marca[data-acabado='holo'] {
     color: #9ecbe4;

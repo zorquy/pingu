@@ -693,8 +693,14 @@
           <div class="mc-album-busca mc-una-fila">
           <div class="mc-buscador mc-buscador-ancho">
             <span class="mc-buscador-lupa" data-icono="search" aria-hidden="true"></span>
-            <input type="search" enterkeyhint="search" id="mcAlbumBuscar" placeholder="Busca" aria-label="Buscar en esta colección por nombre o número" />
+            <input type="search" enterkeyhint="search" id="mcAlbumBuscar" placeholder="Nombre, número o ilustrador" aria-label="Buscar en esta colección por nombre, número o ilustrador" />
           </div>
+          <!-- SELECCIONAR (1053, PINGU: «el de marcar varias cartas lo
+               sacaría fuera… sin que rompa la estructura»). Era «Marcar
+               varias cartas» dentro del ⋯; en el móvil, solo el check. -->
+          <button type="button" class="mc-chip-mando mc-chip-icono-movil" id="mcMarcarAbrir" data-seleccionar data-icono="checkSquare" aria-pressed="false">
+            <span class="mc-chip-texto">Seleccionar</span>
+          </button>
           <!-- LOS MANDOS, EN UNA TIRA (tanda 459). PINGU, con la pantalla
                de una expansión en el móvil: «se ve fatal». Eran cuatro
                filas de controles —264 px— entre el buscador y la primera
@@ -727,6 +733,10 @@
                salir de la hoja de filtros, donde las metió la 919: son lo
                que se toca cada dos por tres. -->
           <div class="mc-album-filtros mc-mandos" id="mcAlbumFiltros">
+            <!-- LOS BOTONES DE DEX (1512): Ordenar, Mostrar, Rareza, Tipo,
+                 Versión y Precio, cada uno con su trozo de la hoja de Filtros
+                 (js/mi-coleccion/fila-filtros.js). -->
+            <span class="mc-botones-filtro" id="mcAlbumBotones"></span>
             <button type="button" class="mc-chip-mando mc-chip-desplegable mc-chip-icono-movil" id="mcAlbumVista" data-icono="image" aria-haspopup="dialog">
               <span class="mc-chip-texto" id="mcAlbumVistaRotulo">Cuadrícula</span>
             </button>
@@ -737,15 +747,11 @@
             <button type="button" class="mc-chip-mando mc-chip-icono-movil" id="mcVistaVariantes" aria-pressed="true" data-icono="cards">
               <span class="mc-chip-texto" id="mcVistaVariantesRotulo">Apilar</span>
             </button>
-            <button type="button" class="mc-chip-mando mc-chip-icono-movil" id="mcAlbumAbrirFiltros" data-icono="settings" aria-haspopup="dialog">
+            <!-- La rueda abre la hoja ENTERA, con «Limpiar» (1512). -->
+            <button type="button" class="mc-chip-mando mc-chip-icono-movil mc-rueda-filtros" id="mcAlbumAbrirFiltros" data-icono="settings" aria-haspopup="dialog" aria-label="Todos los filtros" title="Todos los filtros">
               <span class="mc-chip-texto">Filtros</span><span class="mc-filtros-cuenta hidden" id="mcAlbumFiltrosCuenta"></span>
             </button>
-            <!-- SELECCIONAR (1053, PINGU: «el de marcar varias cartas lo
-                 sacaría fuera… sin que rompa la estructura»). Era «Marcar
-                 varias cartas» dentro del ⋯; en el móvil, solo el check. -->
-            <button type="button" class="mc-chip-mando mc-chip-icono-movil" id="mcMarcarAbrir" data-seleccionar data-icono="checkSquare" aria-pressed="false">
-              <span class="mc-chip-texto">Seleccionar</span>
-            </button>
+            <span class="mc-fila-raya" aria-hidden="true"></span>
             <!-- UN SOLO BOTÓN, Y DICE EL ESTADO (tanda 473). Eran dos chapas
                  en un grupo, «Juntar variantes» y «Separar variantes», y una
                  de las dos siempre estaba de adorno. El rótulo dice cómo
@@ -826,24 +832,39 @@
               </div>
               <div class="mc-grupo-filtro" id="mcAlbumGrupoOrden" data-hoja="orden">
                 <h3>Ordenar</h3>
+                <!-- El sentido, con lo que hace en palabras (1512, como Dex). -->
+                <div class="mc-seg mc-orden-sentido" id="mcAlbumSentido" role="radiogroup" aria-label="En qué sentido">
+                  <button type="button" role="radio" data-sentido="desc" aria-checked="false"></button>
+                  <button type="button" role="radio" data-sentido="asc" aria-checked="false"></button>
+                </div>
+                <h4 class="mc-orden-por">Por</h4>
                 <select id="mcAlbumOrden" aria-label="Cómo se ordenan las cartas"></select>
               </div>
               <div class="mc-grupo-filtro" id="mcAlbumGrupoEnergia" data-hoja="energia">
-                <h3>Tipo</h3>
-                <select id="mcAlbumEnergia" aria-label="Filtrar por tipo de energía"></select>
+                <h3>Tipo de energía</h3>
+                <select id="mcAlbumEnergia" multiple aria-label="Filtrar por tipo de energía"></select>
               </div>
               <div class="mc-grupo-filtro" id="mcAlbumGrupoRareza" data-hoja="rareza">
                 <h3>Rareza</h3>
-                <select id="mcAlbumRareza" aria-label="Filtrar por rareza"></select>
+                <select id="mcAlbumRareza" multiple aria-label="Filtrar por rareza"></select>
               </div>
               <div class="mc-grupo-filtro" id="mcAlbumGrupoTipo" data-hoja="tipo">
                 <h3>Tipo de carta</h3>
-                <select id="mcAlbumTipo" aria-label="Filtrar por tipo de carta"></select>
+                <select id="mcAlbumTipo" multiple aria-label="Filtrar por tipo de carta"></select>
+              </div>
+              <!-- La fase y el tipo de entrenador (1512): van en el botón Tipo. -->
+              <div class="mc-grupo-filtro hidden" id="mcAlbumGrupoFase" data-hoja="fase">
+                <h3>Fase</h3>
+                <select id="mcAlbumFase" multiple aria-label="Filtrar por fase"></select>
+              </div>
+              <div class="mc-grupo-filtro hidden" id="mcAlbumGrupoEntrenador" data-hoja="entrenador">
+                <h3>Tipo de entrenador</h3>
+                <select id="mcAlbumEntrenador" multiple aria-label="Filtrar por tipo de entrenador"></select>
               </div>
               <!-- La versión (927): con «Tengo» o «Faltan», en ESA versión. -->
               <div class="mc-grupo-filtro" id="mcAlbumGrupoVersion" data-hoja="version">
                 <h3>Versión</h3>
-                <select id="mcAlbumVersion" aria-label="Filtrar por versión"></select>
+                <select id="mcAlbumVersion" multiple aria-label="Filtrar por versión"></select>
               </div>
               <!-- El precio de cada carta (750, K6): sus precios se piden al
                    abrir la expansión (`cargarPreciosDelAlbum`). -->

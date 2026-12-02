@@ -376,9 +376,9 @@
 .carta-energia[data-tipo='Fighting'] { --icono-energia: url('/assets/iconos-energia/F.png'); }
 .carta-energia[data-tipo='Darkness'] { --icono-energia: url('/assets/iconos-energia/D.png'); }
 .carta-energia[data-tipo='Metal'] { --icono-energia: url('/assets/iconos-energia/M.png'); }
-.carta-energia[data-tipo='Dragon'] { --icono-energia: url('/assets/energias/N.svg'); }
-.carta-energia[data-tipo='Colorless'] { --icono-energia: url('/assets/energias/C.svg'); }
-.carta-energia[data-tipo='Fairy'] { --icono-energia: url('/assets/energias/Y.svg'); }
+.carta-energia[data-tipo='Dragon'] { --icono-energia: url('/assets/energias-redondas/N.svg'); }
+.carta-energia[data-tipo='Colorless'] { --icono-energia: url('/assets/energias-redondas/C.svg'); }
+.carta-energia[data-tipo='Fairy'] { --icono-energia: url('/assets/energias-redondas/Y.svg'); }
 
 .carta-energia:is([data-tipo='Grass'], [data-tipo='Fire'], [data-tipo='Water'], [data-tipo='Lightning'], [data-tipo='Psychic'], [data-tipo='Fighting'], [data-tipo='Darkness'], [data-tipo='Metal'], [data-tipo='Dragon'], [data-tipo='Colorless'], [data-tipo='Fairy']) {
   background-image: var(--icono-energia);

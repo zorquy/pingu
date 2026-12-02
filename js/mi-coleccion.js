@@ -32,7 +32,7 @@ import { cadenaDeEscaneo, atributosDeEscaneo } from './escaneo-carta.js'
 // y el barrido de la 299 sigue los imports —así que importarlo por una
 // rareza dejaba seis clases de `carta.css` huérfanas en esta página, que
 // no carga esa hoja.
-import { rarezaEs, rarezaDeCarta, rarezaCrudaDeCarta, marcaDeCartaHtml, categoriaEs, tipoEs, entrenadorEs, familiaDeBrillo, formasDeRareza, marcaDeRarezaHtml, CATEGORIAS_ES, TIPOS_ES, ENTRENADORES_ES, RAREZAS_ES } from './carta-traducciones.js'
+import { rarezaEs, rarezaDeCarta, rarezaCrudaDeCarta, marcaDeCartaHtml, categoriaEs, tipoEs, entrenadorEs, faseEs, familiaDeBrillo, formasDeRareza, marcaDeRarezaHtml, CATEGORIAS_ES, TIPOS_ES, ENTRENADORES_ES, RAREZAS_ES } from './carta-traducciones.js'
 import { esDelTCG, padreDeColeccion, idsDeColeccion, plegarHermanos, registrarEpisodios, variacionSemanal, eraDeSet, nombreDeSet, nombreDeCarta, nombresDeCartaParaBuscar, logosDePago, deSetVisible } from './catalogo-series.js'
 import {
   IDIOMAS,
@@ -61,7 +61,7 @@ import { preguntarIdioma } from './idioma-deseo.js'
 import * as albumes from './mi-coleccion/albumes.js'
 import { gruposDeEstanteria } from './mi-coleccion/estanteria.js'
 import { migasHtml } from './mi-coleccion/migas.js'
-import { ORDENES, ordenar, porNumero, rangoDeRareza } from './mi-coleccion/orden.js'
+import { ordenar, porNumero, rangoDeRareza, ORDENES_DEX, ordenDex, sentidoDe } from './mi-coleccion/orden.js'
 import { ORDENES_COLECCION, GRUPOS_FILTRO, ordenarLineas, pasaLosFiltros, filtrosVacios, sentidoNatural, FILTROS_CATALOGO, ORDENES_CATALOGO, filtrosCatalogoVacios, cuantosFiltrosCatalogo, ordenarCartas, valoresDeCartas, pasaFiltrosDeCarta, pasaFiltrosCrudos } from './mi-coleccion/filtros.js'
 import { meterEnLaHoja, claveEnLaHoja, tituloEnLaHoja } from './mi-coleccion/hoja-filtros.js'
 import { balanceDeCompra } from './mi-coleccion/balance.js'
@@ -74,7 +74,9 @@ import { iconoDeVersion, chapaDeVersionHtml } from './mi-coleccion/iconos-versio
 import { CASAS, OTRA, notasDeCasa, escribirGradeo, leerGradeo } from './mi-coleccion/gradeo.js'
 import { gradeoHtml, engancharGradeo } from './gradeo-elegir.js'
 import { chapaDeEstadoHtml } from './estado-chapa.js'
-import { segmentar } from './mi-coleccion/segmentado.js'
+import { segmentar, elegidosDe } from './mi-coleccion/segmentado.js'
+import { montarFilaDeFiltros } from './mi-coleccion/fila-filtros.js'
+import { dibujoDeCategoria, dibujoDeOrden } from './mi-coleccion/iconos-filtro.js'
 import { simboloDeTipoHtml } from './mi-coleccion/energias.js'
 import { comoDeshacer, avisoConDeshacer } from './mi-coleccion/deshacer.js'
 import { progresoDeSet, barrasDeSet, porcentaje } from './mi-coleccion/progreso-set.js'
@@ -2902,7 +2904,42 @@ async function guardarEditor({ retardo = 0 } = {}) {
 // pantalla ancha (como al abrirlo) y de una en una en el móvil.
 // Lo último que pintó pintarAlbum, para compartirlo (873).
 let albumResumen = null
-let album = { set: null, cartas: [], pagina: 0, soloFaltan: false, soloTengo: false, paraCambio: false, split: false, vista: 'cuadricula', idioma: '' }
+let album = { set: null, cartas: [], pagina: 0, soloFaltan: false, soloTengo: false, paraCambio: false, split: false, vista: 'cuadricula', idioma: '', sentido: null }
+// La fila de botones de Dex (1512) y su memoria: el orden que pones en una
+// expansión es el de la siguiente que abras (en este navegador).
+let filaDelAlbum = null
+const CLAVE_ORDEN = 'pd-orden-expansion'
+function ordenRecordado() {
+  try {
+    const r = JSON.parse(localStorage.getItem(CLAVE_ORDEN) || 'null')
+    if (r && ORDENES_DEX.some((o) => o.id === r.orden)) return { orden: r.orden, sentido: r.sentido === 'asc' || r.sentido === 'desc' ? r.sentido : null }
+  } catch {}
+  return { orden: 'numero', sentido: null }
+}
+function recordarOrden() {
+  try { localStorage.setItem(CLAVE_ORDEN, JSON.stringify({ orden: $('mcAlbumOrden')?.value || 'numero', sentido: album.sentido })) } catch {}
+}
+// Las dos frases del sentido son las del orden puesto («Más caras primero /
+// Más baratas primero»), y la marcada es la que manda.
+function pintarSentidoDelAlbum() {
+  const id = $('mcAlbumOrden')?.value || 'numero'
+  const o = ordenDex(id)
+  const sentido = sentidoDe(id, album.sentido)
+  const caja = $('mcAlbumSentido')
+  for (const b of caja ? [...caja.querySelectorAll('[data-sentido]')] : []) {
+    b.textContent = o.frases[b.dataset.sentido]
+    b.setAttribute('aria-checked', b.dataset.sentido === sentido ? 'true' : 'false')
+    // El sentido útil de ese orden va delante («Más caras primero»).
+    if (b.dataset.sentido === o.natural) caja.prepend(b)
+  }
+  filaDelAlbum?.actualizar()
+}
+// Ordenada por precio, cada casilla lleva el suyo encima (1512).
+function precioEnCasillaHtml(c, variante) {
+  if (($('mcAlbumOrden')?.value || '') !== 'precio') return ''
+  const p = precioDeCartaDelAlbum(c, variante)
+  return p ? `<span class="mc-precio-casilla">${escapeHtml(euros(p))}</span>` : ''
+}
 
 // ── LAS TRES FORMAS DE VER UNA EXPANSIÓN (tanda 478) ──
 //
@@ -4176,6 +4213,7 @@ function bolsilloDeVariante(c, v) {
     ${marcaDeTengoHtml(n)}
     ${quieroHtml(c.id, n)}
     ${chapaDeVarianteHtml(v.nuestro)}
+    ${precioEnCasillaHtml(c, v.nuestro)}
     ${masHtml(c, nombre, v.nuestro)}`
   // Su precio al pasar el ratón (929): el de ESA versión.
   const precio = precioDeCartaDelAlbum(c, v.nuestro)
@@ -4210,6 +4248,7 @@ function bolsilloHtml(c) {
     <span class="mc-bolsillo-num">${escapeHtml(c.local_id)}</span>
     ${marcaDeTengoHtml(n, vs)}
     ${quieroHtml(c.id, n)}
+    ${precioEnCasillaHtml(c)}
     ${masHtml(c, nombre)}`
   // La marca lleva la versión DE LA CARTA por lo mismo que el «+» (tanda
   // 564): de esta clave sale lo que `guardarMarcadas` escribe en la base,
@@ -4252,7 +4291,11 @@ function pintarFiltrosDeAlbum() {
   // no se toca al cambiar de set: repintarlo le borraría lo elegido.
   const orden = $('mcAlbumOrden')
   if (orden && !orden.options.length) {
-    orden.innerHTML = ORDENES.map((o) => `<option value="${escapeHtml(o.id)}">${escapeHtml(o.nombre)}</option>`).join('')
+    // Los de Dex (1512), y el que recuerdas puesto.
+    orden.innerHTML = ORDENES_DEX.map((o) => `<option value="${escapeHtml(o.id)}">${escapeHtml(o.nombre)}</option>`).join('')
+    orden.value = ordenRecordado().orden
+    album.sentido = ordenRecordado().sentido
+    pintarSentidoDelAlbum()
   }
   // El idioma en que cuentan tus copias (tanda 577). Los del catálogo que
   // se mira, y «cualquiera» el primero. Se rellena una vez por catálogo.
@@ -4268,8 +4311,24 @@ function pintarFiltrosDeAlbum() {
   // quedaban vacías para siempre, con los tres grupos escondidos.
   const llave = `${album.set}|${album.cartas.length}`
   if (rareza.dataset.set !== llave) {
-    rareza.innerHTML = opcionesDe((c) => rarezaDeCarta(c), 'Cualquier rareza')
+    // Las rarezas de la más común a la más rara (1512), como en Dex: por
+    // orden alfabético, «Rara Ultra» salía antes que «Rara Doble».
+    const rarezas = [...new Set(album.cartas.map((c) => rarezaDeCarta(c)).filter(Boolean))]
+    const rango = (r) => rangoDeRareza(r) ?? 999
+    rarezas.sort((a, b) => rango(a) - rango(b) || a.localeCompare(b, 'es'))
+    rareza.innerHTML = '<option value="" selected>Cualquier rareza</option>' + rarezas.map((r) => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join('')
     tipo.innerHTML = opcionesDe((c) => (c.category ? categoriaEs(c.category) : null), 'Cualquier categoría')
+    // La fase y el tipo de entrenador (1512), de lo que hay en el set.
+    const fase = $('mcAlbumFase')
+    if (fase) {
+      fase.innerHTML = opcionesDe((c) => (c.stage ? faseEs(c.stage) : null), 'Cualquier fase')
+      $('mcAlbumGrupoFase')?.classList.toggle('hidden', fase.options.length <= 2)
+    }
+    const entrenador = $('mcAlbumEntrenador')
+    if (entrenador) {
+      entrenador.innerHTML = opcionesDe((c) => (c.trainer_type ? entrenadorEs(c.trainer_type) : null), 'Cualquiera')
+      $('mcAlbumGrupoEntrenador')?.classList.toggle('hidden', entrenador.options.length <= 2)
+    }
     // El tipo de energía (748): una carta puede tener dos, así que se
     // cuentan todas.
     const energia = $('mcAlbumEnergia')
@@ -4292,9 +4351,9 @@ function pintarFiltrosDeAlbum() {
     if (version) {
       const hay = []
       for (const c of album.cartas) for (const v of variantesDeCarta(c)) if (!hay.some((x) => x.nuestro === v.nuestro)) hay.push(v)
-      const antes = version.value
+      const antes = elegidosDe(version)
       version.innerHTML = '<option value="">Todas</option>' + hay.map((v) => `<option value="${escapeHtml(v.nuestro)}">${escapeHtml(v.nombre)}</option>`).join('')
-      version.value = hay.some((v) => v.nuestro === antes) ? antes : ''
+      for (const o of version.options) o.selected = o.value ? antes.includes(o.value) : !antes.some((v) => hay.some((x) => x.nuestro === v))
       $('mcAlbumGrupoVersion')?.classList.toggle('hidden', hay.length < 2)
     }
   }
@@ -4372,9 +4431,12 @@ function cartasDelAlbumFiltradas() {
   // El idioma en que cuentan tus copias se lee AQUÍ, al filtrar, y no en
   // un oyente aparte: así `tengoEnAlbum` lo ve en cuanto cambia (577).
   album.idioma = $('mcAlbumIdioma')?.value || ''
-  const rareza = $('mcAlbumRareza').value
-  const tipo = $('mcAlbumTipo').value
-  const energia = $('mcAlbumEnergia')?.value || ''
+  // Varios de cada grupo a la vez (1512): pasa la carta que case con UNO.
+  const rareza = elegidosDe($('mcAlbumRareza'))
+  const tipo = elegidosDe($('mcAlbumTipo'))
+  const energia = elegidosDe($('mcAlbumEnergia'))
+  const fase = elegidosDe($('mcAlbumFase'))
+  const entrenador = elegidosDe($('mcAlbumEntrenador'))
   // Por nombre O por número (tanda 417): en Dex se busca «por nombre de
   // carta, número o ilustrador», y el número es como se busca una carta
   // dentro de un set — «la 102» —, que es justo lo que no se podía.
@@ -4382,20 +4444,23 @@ function cartasDelAlbumFiltradas() {
   const rango = rangoDelAlbum()
   // Con una VERSIÓN puesta (927), «la tengo» es tenerla en ESA versión, y
   // solo salen las cartas que existen en ella (o que tienes en ella).
-  const version = $('mcAlbumVersion')?.value || ''
-  const cuantas = (c) => tengoEnAlbum(c.id, version || null)
+  const versiones = elegidosDe($('mcAlbumVersion'))
+  const cuantas = (c) => (versiones.length ? Math.max(...versiones.map((v) => tengoEnAlbum(c.id, v))) : tengoEnAlbum(c.id, null))
   // «Para cambio» (propuesta de noviembre; antes «Repetidas», 927): las de
   // esta expansión de las que das alguna copia. Lo que sobra lo decides tú.
   const doyEnAlbum = album.paraCambio ? new Set(loQueDoy().map((l) => l.card_id)) : new Set()
   const encajan = album.cartas.filter((c) => {
-    if (version && !cuantas(c) && !variantesDeCarta(c).some((v) => v.nuestro === version)) return false
+    if (versiones.length && !cuantas(c) && !variantesDeCarta(c).some((v) => versiones.includes(v.nuestro))) return false
     if (album.soloFaltan && cuantas(c)) return false
     if (album.soloTengo && !cuantas(c)) return false
     if (album.paraCambio && !doyEnAlbum.has(c.id)) return false
-    if (rareza && rarezaDeCarta(c) !== rareza) return false
-    if (tipo && (!c.category || categoriaEs(c.category) !== tipo)) return false
-    if (energia && !(Array.isArray(c.types) && c.types.map(tipoEs).includes(energia))) return false
-    if (texto && !normalizeSearch(`${nombreDe(c)} ${c.local_id || ''}`).includes(texto)) return false
+    if (rareza.length && !rareza.includes(rarezaDeCarta(c))) return false
+    if (tipo.length && (!c.category || !tipo.includes(categoriaEs(c.category)))) return false
+    if (energia.length && !(Array.isArray(c.types) && c.types.map(tipoEs).some((t) => energia.includes(t)))) return false
+    if (fase.length && (!c.stage || !fase.includes(faseEs(c.stage)))) return false
+    if (entrenador.length && (!c.trainer_type || !entrenador.includes(entrenadorEs(c.trainer_type)))) return false
+    // Nombre, número o ilustrador (1512), como el buscador de Dex.
+    if (texto && !normalizeSearch(`${nombreDe(c)} ${c.local_id || ''} ${c.illustrator || ''}`).includes(texto)) return false
     if (rango.puesto) {
       // Una carta sin precio no cumple ningún rango: «no se sabe» no es
       // «menos de 2 €» (la misma regla que en Cartas, 714).
@@ -4408,12 +4473,12 @@ function cartasDelAlbumFiltradas() {
   // lista buena del set, y ordenarla en el sitio dejaría «por número»
   // dependiendo de lo último que hubieras elegido.
   const orden = $('mcAlbumOrden')?.value || 'numero'
-  const ordenadas = ordenar(encajan, orden, { tengo: tengoDe, nombre: nombreDe })
+  const ordenadas = ordenar(encajan, orden, { tengo: tengoDe, nombre: nombreDe, precio: (c) => precioDeCartaDelAlbum(c), sentido: album.sentido })
   // Una expansión PLEGADA por número va BLOQUE a bloque (649): el 001 de
   // la Classic no se cuela entre el 001 y el 002 del Celebration. Solo en
   // «por número», que es el orden del set; los demás son de la carta.
   const ids = idsDeColeccion(album.set)
-  if (orden !== 'numero' || ids.length < 2) return ordenadas
+  if (orden !== 'numero' || sentidoDe('numero', album.sentido) !== 'asc' || ids.length < 2) return ordenadas
   const bloque = (c) => Math.max(0, ids.indexOf(String(c.set_id || '').toLowerCase()))
   return ordenadas.sort((a, b) => bloque(a) - bloque(b))
 }
@@ -4489,13 +4554,15 @@ function pintarVistaVariantes() {
 // dentro de un panel que hay que abrir para mirar, eso pasa el doble.
 // Misma pieza que la de la pestaña «Cartas» (`cuantosFiltros`).
 function cuantosFiltrosDeAlbum() {
-  return ($('mcAlbumRareza')?.value ? 1 : 0) +
-    ($('mcAlbumTipo')?.value ? 1 : 0) +
-    ($('mcAlbumEnergia')?.value ? 1 : 0) +
+  return elegidosDe($('mcAlbumRareza')).length +
+    elegidosDe($('mcAlbumTipo')).length +
+    elegidosDe($('mcAlbumEnergia')).length +
+    elegidosDe($('mcAlbumFase')).length +
+    elegidosDe($('mcAlbumEntrenador')).length +
     (album.soloFaltan ? 1 : 0) +
     (album.soloTengo ? 1 : 0) +
     (album.paraCambio ? 1 : 0) +
-    ($('mcAlbumVersion')?.value ? 1 : 0) +
+    elegidosDe($('mcAlbumVersion')).length +
     (album.idioma ? 1 : 0) +
     (rangoDelAlbum().puesto ? 1 : 0)
   // El orden no cuenta: ordenar no esconde ninguna carta.
@@ -4519,11 +4586,11 @@ function limpiarFiltrosDeAlbum() {
   if ($('mcAlbumPrecioDesde')) $('mcAlbumPrecioDesde').value = ''
   if ($('mcAlbumPrecioHasta')) $('mcAlbumPrecioHasta').value = ''
   pintarTiradoresDelAlbum()
-  if ($('mcAlbumRareza')) $('mcAlbumRareza').value = ''
-  if ($('mcAlbumTipo')) $('mcAlbumTipo').value = ''
-  if ($('mcAlbumEnergia')) $('mcAlbumEnergia').value = ''
-  if ($('mcAlbumIdioma')) $('mcAlbumIdioma').value = ''
-  if ($('mcAlbumVersion')) $('mcAlbumVersion').value = ''
+  for (const id of ['mcAlbumRareza', 'mcAlbumTipo', 'mcAlbumEnergia', 'mcAlbumFase', 'mcAlbumEntrenador', 'mcAlbumIdioma', 'mcAlbumVersion']) {
+    if (!$(id)) continue
+    $(id).value = ''
+    $(id).dispatchEvent(new Event('pd-repintar'))
+  }
   album.idioma = ''
   album.soloFaltan = false
   album.soloTengo = false
@@ -4660,9 +4727,9 @@ function pintarAlbum() {
   // En «una por versión» cada carta se abre en tantas casillas como
   // versiones tenga. Se hace AQUÍ y no en el filtro para que la cuenta
   // de arriba siga siendo la del set y no la de lo que se ve.
-  const version = $('mcAlbumVersion')?.value || ''
+  const versiones = elegidosDe($('mcAlbumVersion'))
   const paraPintar = album.split
-    ? lista.flatMap((c) => variantesConLasTuyas(c).filter((v) => !version || v.nuestro === version).map((v) => ({ ...c, __variante: v })))
+    ? lista.flatMap((c) => variantesConLasTuyas(c).filter((v) => !versiones.length || versiones.includes(v.nuestro)).map((v) => ({ ...c, __variante: v })))
     : lista
   // Una rejilla y no un archivador (tanda 417): una expansión ya viene
   // ordenada y lo que se quiere es verla entera. El archivador —pliegos,
@@ -4685,6 +4752,7 @@ function pintarAlbum() {
   // comparar tamaños diría «filtrando» sin que haya ningún filtro—.
   album.filtrando = filtrando
   pintarBotonDeFaltan(filtrando)
+  filaDelAlbum?.actualizar()
 }
 
 // ── Lo que me falta, para pegarlo en un chat (tanda 430) ──
@@ -6729,7 +6797,7 @@ function enganchar() {
   // La Pokédex (381 → 1011) la engancha su módulo al llegar.
   // El orden vive en la hoja de Filtros desde la 1369 (salió de su chip y su
   // hoja, los de la 1053): se elige como un filtro más y la hoja sigue abierta.
-  for (const id of ['mcAlbumRareza', 'mcAlbumTipo', 'mcAlbumEnergia', 'mcAlbumOrden', 'mcAlbumIdioma', 'mcAlbumVersion']) {
+  for (const id of ['mcAlbumRareza', 'mcAlbumTipo', 'mcAlbumEnergia', 'mcAlbumFase', 'mcAlbumEntrenador', 'mcAlbumOrden', 'mcAlbumIdioma', 'mcAlbumVersion']) {
     // Con `?.`: una página que no lleve uno de ellos (una copia vieja de
     // cartas.html en caché) no puede quedarse sin JavaScript por él.
     $(id)?.addEventListener('change', () => {
@@ -6773,12 +6841,66 @@ function enganchar() {
   // Rareza, categoría e idioma de un toque (714), con el mismo componente
   // que la hoja de añadir: el select sigue mandando.
   segmentar($('mcFiltroIdioma'), { etiqueta: 'Idioma de tus copias', chips: true })
-  segmentar($('mcAlbumRareza'), { etiqueta: 'Rareza', chips: true })
-  segmentar($('mcAlbumTipo'), { etiqueta: 'Tipo de carta', chips: true })
+  // Desde la 1512, como Dex: cada opción con su dibujo y cuántas hay, y se
+  // marcan varias. Rareza, tipo de carta y versión en filas; energías, fase y
+  // entrenador en pastillas.
+  const cuantasCon = (saca) => (o) => album.cartas.filter((c) => saca(c).includes(o.value)).length
+  segmentar($('mcAlbumRareza'), { etiqueta: 'Rareza', lista: true, dibujo: (o) => marcaDeRarezaHtml(o.value, { familia: true }), cuenta: cuantasCon((c) => [rarezaDeCarta(c)]) })
+  segmentar($('mcAlbumTipo'), { etiqueta: 'Tipo de carta', lista: true, dibujo: (o) => dibujoDeCategoria(o.value), cuenta: cuantasCon((c) => [c.category ? categoriaEs(c.category) : null]) })
   segmentar($('mcAlbumIdioma'), { etiqueta: 'Idioma en que cuentan tus copias', chips: true })
-  segmentar($('mcAlbumEnergia'), { etiqueta: 'Tipo de energía', chips: true, dibujo: (o) => (o.value ? simboloDeTipoHtml(o.value, { tam: 28 }) : ''), soloDibujo: true })
-  segmentar($('mcAlbumOrden'), { etiqueta: 'Cómo se ordenan', chips: true })
-  segmentar($('mcAlbumVersion'), { etiqueta: 'Versión', chips: true })
+  segmentar($('mcAlbumEnergia'), { etiqueta: 'Tipo de energía', chips: true, dibujo: (o) => (o.value ? simboloDeTipoHtml(o.value, { tam: 22 }) : ''), cuenta: cuantasCon((c) => (Array.isArray(c.types) ? c.types.map(tipoEs) : [])) })
+  segmentar($('mcAlbumFase'), { etiqueta: 'Fase', chips: true, cuenta: cuantasCon((c) => [c.stage ? faseEs(c.stage) : null]) })
+  segmentar($('mcAlbumEntrenador'), { etiqueta: 'Tipo de entrenador', chips: true, cuenta: cuantasCon((c) => [c.trainer_type ? entrenadorEs(c.trainer_type) : null]) })
+  segmentar($('mcAlbumOrden'), { etiqueta: 'Por', lista: true, dibujo: (o) => dibujoDeOrden(o.value) })
+  segmentar($('mcAlbumVersion'), { etiqueta: 'Versión', lista: true, dibujo: (o) => chapaDeVersionHtml(o.value, { nombre: false, enLinea: true }), cuenta: (o) => album.cartas.filter((c) => variantesDeCarta(c).some((v) => v.nuestro === o.value)).length })
+  // El sentido del orden (1512): sus dos frases cambian con el orden.
+  $('mcAlbumSentido')?.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-sentido]')
+    if (!b) return
+    album.sentido = b.dataset.sentido
+    recordarOrden()
+    pintarSentidoDelAlbum()
+    album.pagina = 0
+    pintarAlbum()
+  })
+  $('mcAlbumOrden')?.addEventListener('change', () => {
+    // Un orden nuevo empieza en su sentido útil: Precio, las más caras.
+    album.sentido = null
+    recordarOrden()
+    pintarSentidoDelAlbum()
+  })
+  filaDelAlbum = montarFilaDeFiltros({
+    caja: $('mcAlbumBotones'),
+    panel: $('mcAlbumPanelFiltros'),
+    botones: ['orden', 'mostrar', 'rareza', 'tipo', 'version', 'precio'],
+    rotuloDeOrden: () => {
+      const id = $('mcAlbumOrden')?.value || 'numero'
+      const o = ordenDex(id)
+      const sentido = sentidoDe(id, album.sentido)
+      return { texto: o.corto[sentido], sentido, frase: o.frases[sentido] }
+    },
+  })
+  // En el PC el buscador sube a la línea del nombre, con Seleccionar (1512);
+  // en el móvil vuelve a su fila. Se MUEVE con sus oyentes, no se copia (893),
+  // y también si la ventana cambia de ancho (1340).
+  const pcAncho = window.matchMedia('(min-width: 901px)')
+  const colocarBuscadorDelAlbum = () => {
+    const barra = document.querySelector('#mcArchivadorZona .mc-album-barra')
+    const fila = document.querySelector('.mc-album-busca')
+    const buscador = $('mcAlbumBuscar')?.closest('.mc-buscador')
+    const sel = $('mcMarcarAbrir')
+    const menu = $('mcAlbumMenu')
+    if (!barra || !fila || !buscador || !sel || !menu) return
+    if (pcAncho.matches) {
+      barra.insertBefore(buscador, menu)
+      barra.insertBefore(sel, menu)
+    } else {
+      fila.prepend(sel)
+      fila.prepend(buscador)
+    }
+  }
+  colocarBuscadorDelAlbum()
+  pcAncho.addEventListener?.('change', colocarBuscadorDelAlbum)
 
   // ── El panel de filtros de una expansión (tanda 473) ──
   //
@@ -7794,7 +7916,7 @@ async function cambiarVista(nuevo) {
   erasAMano = null
   // La vista y «separar variantes» son TUYAS, no del catálogo (779): antes
   // se volvían a «juntas» y a ninguna vista al cambiar de catálogo.
-  album = { set: null, cartas: [], pagina: 0, soloFaltan: false, split: album.split, vista: album.vista, idioma: '' }
+  album = { set: null, cartas: [], pagina: 0, soloFaltan: false, split: album.split, vista: album.vista, idioma: '', sentido: album.sentido }
   pokedex = null
   pokedexCargada = false
   especieAbierta = null

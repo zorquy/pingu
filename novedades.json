@@ -33,6 +33,7 @@
     }
   ],
   "entradas": [
+    { "fecha": "2026-12-02", "tipo": "mejora", "texto": "Dentro de una expansión, los filtros van como en Dex: una fila de botones finos (Ordenar, Mostrar, Rareza, Tipo, Versión y Precio), cada uno con lo suyo. Ya puedes ordenar por precio para ver la carta más cara del set, cada rareza lleva su sello, cada energía su símbolo y puedes marcar varias rarezas a la vez.", "enlace": "/cartas" },
     { "fecha": "2026-12-02", "tipo": "arreglo", "texto": "En los torneos terminados, el menú de los tres puntos (Duplicar, Borrar) ya se ve entero: antes se abría hacia arriba y se quedaba escondido detrás.", "enlace": "/torneos#terminados" },
     { "fecha": "2026-12-01", "tipo": "nuevo", "texto": "Cuando entras desde un aviso, arriba te sale «Lo nuevo desde tu última visita» con lo que era y un «Ver» para ir directo. En Cruces, además, la persona y la carta nuevas llevan «Nuevo».", "enlace": "/mi-coleccion?ver=cambios" },
     { "fecha": "2026-12-01", "tipo": "nuevo", "texto": "Ahora te avisamos cuando alguien apunta en «La quiero» una carta que tú das, y los avisos de cruces dicen quién es. Si no lo quieres, se apaga en Ajustes.", "enlace": "/mi-coleccion?ver=cambios" },
