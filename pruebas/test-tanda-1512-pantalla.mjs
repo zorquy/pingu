@@ -99,8 +99,8 @@ for (const movil of [true, false]) {
   })
   const botones = fila.orden.filter((x) => ['orden', 'mostrar', 'rareza', 'tipo', 'version', 'precio'].includes(x))
   check(`${quien}: los seis botones, en su orden`, botones.join() === 'orden,mostrar,rareza,tipo,version,precio', fila.orden.join())
-  if (movil) check('móvil: vista, Apilar y la rueda delante de los botones (1053)', fila.orden.indexOf('mcAlbumVista') < fila.orden.indexOf('orden') && fila.orden.indexOf('mcAlbumAbrirFiltros') < fila.orden.indexOf('orden'), fila.orden.join())
-  else check('PC: los botones delante y los iconos detrás', fila.orden.indexOf('precio') < fila.orden.indexOf('mcAlbumVista'), fila.orden.join())
+  // Desde la 1523, igual en el móvil y en el PC: vista y Apilar delante, sin rueda.
+  check(`${quien}: vista y Apilar delante de los botones, sin rueda (1053, 1523)`, fila.orden.indexOf('mcAlbumVista') < fila.orden.indexOf('orden') && fila.orden.indexOf('mcVistaVariantes') < fila.orden.indexOf('orden') && !fila.orden.includes('mcAlbumAbrirFiltros'), fila.orden.join())
   check(`${quien}: nada ensancha la página y la fila se desliza`, fila.ancho <= fila.pantalla + 1 && fila.desliza === 'auto', JSON.stringify(fila))
   const alto = await chip(page, 'rareza').evaluate((b) => b.getBoundingClientRect().height)
   check(`${quien}: los botones son finos (36 px)`, Math.round(alto) === 36, alto)
@@ -142,16 +142,10 @@ for (const movil of [true, false]) {
     check('PC: tocar fuera cierra el desplegable', !(await page.$eval(panel, (p) => p.open)))
   }
   await page.waitForTimeout(300)
-  // La rueda: la hoja entera, con Limpiar.
-  await page.click('#mcAlbumAbrirFiltros')
+  // Sin rueda (1523): «Limpiar», al final de la fila, lo quita todo.
+  await page.click('#mcAlbumBotones [data-limpiar]')
   await page.waitForTimeout(400)
-  const todos = await gruposVisibles(page)
-  check(`${quien}: la rueda abre la hoja entera`, todos.includes('rareza') && todos.includes('mostrar') && todos.includes('precio') && (await page.textContent(`${panel} .mc-panel-cabecera h2`)).trim() === 'Filtros', todos.join())
-  await page.click('#mcAlbumFiltrosLimpiar')
-  await page.waitForTimeout(300)
-  check(`${quien}: Limpiar quita las dos rarezas`, (await ids(page)).length === antes && !(await chip(page, 'rareza').getAttribute('class')).includes('mc-boton-puesto'))
-  await page.evaluate(() => document.querySelector('#mcAlbumPanelFiltros').close())
-  await page.waitForTimeout(300)
+  check(`${quien}: «Limpiar» de la fila quita las dos rarezas`, (await ids(page)).length === antes && !(await chip(page, 'rareza').getAttribute('class')).includes('mc-boton-puesto'))
 
   // Tipo: tipo de carta primero, energías redondas con nombre, fase y entrenador.
   await chip(page, 'tipo').click()

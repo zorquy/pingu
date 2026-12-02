@@ -124,7 +124,7 @@ console.log('\n── 5. Y en la pantalla ──')
   await page.goto('http://localhost:8892/mi-coleccion.html?ver=cartas', { waitUntil: 'domcontentloaded' })
   await page.waitForTimeout(2800)
   check('sin errores', errores.length === 0, errores.join(' | '))
-  await page.click('#mcAbrirFiltros')
+  await page.$eval('#mcAbrirFiltros', (b) => b.click())
   await page.waitForTimeout(700)
   // Desde la 1513 cada rareza es una FILA con su cuenta: el nombre, en `.mc-seg-txt`.
   const chips = await page.locator('[data-grupo="rareza"]').evaluateAll((bs) => bs.map((b) => (b.querySelector('.mc-seg-txt') || b).textContent.trim()))

@@ -33,7 +33,7 @@ console.log('── 0. Lo estático ──')
   const panel = html.slice(html.indexOf('id="mcAlbumPanelFiltros"'), html.indexOf('id="mcAlbumFiltrosVer"'))
   check('la vista y Apilar ya NO están en la hoja de filtros', !/id="mcAlbumVista"/.test(panel) && !/id="mcVistaVariantes"/.test(panel))
   const fila = html.slice(html.indexOf('class="mc-album-busca'), html.indexOf('id="mcAlbumQuitar"'))
-  check('  …van en la fila del buscador, en su orden: buscar, vista, apilar, filtros', /id="mcAlbumBuscar"[\s\S]*id="mcAlbumVista"[\s\S]*id="mcVistaVariantes"[\s\S]*id="mcAlbumAbrirFiltros"/.test(fila))
+  check('  …van en la fila del buscador, en su orden: buscar, vista, apilar y los botones de filtro (sin rueda desde la 1523)', /id="mcAlbumBuscar"[\s\S]*id="mcAlbumVista"[\s\S]*id="mcVistaVariantes"[\s\S]*id="mcAlbumBotones"/.test(fila) && !/mcAlbumAbrirFiltros/.test(fila))
   check('«Para cambio» y «Versión» en los filtros', /id="mcAlbumCambio"/.test(panel) && /id="mcAlbumVersion"/.test(panel))
   check('los ajustes del archivador en la hoja de la vista', /id="mcAlbumVistaHoja"[\s\S]{0,2400}id="mcAlbumBolsillos"[\s\S]{0,800}id="mcAlbumPrimera"[\s\S]{0,800}id="mcAlbumArchivadorAplicar"/.test(html))
   check('cartas.html sale del generador con lo mismo', /id="mcAlbumBolsillos"/.test(readFileSync(join(RAIZ, 'cartas.html'), 'utf8')))
@@ -116,8 +116,8 @@ console.log('── 2. Una fila: buscar, vista, apilar y filtros ──')
 {
   const { page } = pc
   const r = await page.evaluate(() => {
-    const caja = (id) => { const b = document.getElementById(id).getBoundingClientRect(); return { t: Math.round(b.top), b: Math.round(b.bottom), l: Math.round(b.left), r: Math.round(b.right), h: Math.round(b.height) } }
-    return { buscar: caja('mcAlbumBuscar'), vista: caja('mcAlbumVista'), apilar: caja('mcVistaVariantes'), filtros: caja('mcAlbumAbrirFiltros') }
+    const caja = (id) => { const b = (document.getElementById(id) || document.querySelector(id)).getBoundingClientRect(); return { t: Math.round(b.top), b: Math.round(b.bottom), l: Math.round(b.left), r: Math.round(b.right), h: Math.round(b.height) } }
+    return { buscar: caja('mcAlbumBuscar'), vista: caja('mcAlbumVista'), apilar: caja('mcVistaVariantes'), filtros: caja('#mcAlbumBotones [data-boton]') }
   })
   const misma = (a, b) => Math.abs((a.t + a.b) / 2 - (b.t + b.b) / 2) < 6
   // Desde la 1053 el buscador va en su fila y los mandos debajo, también en
@@ -158,12 +158,12 @@ console.log('── 4. Apilar ──')
 console.log('── 3. La vista ──')
 {
   const { page } = pc
+  // Desde la 1523 la vista CAMBIA al tocarla (Cuadrícula → Lista →
+  // Archivador), sin menú; lo del archivador va en «Páginas».
+  const antes = await page.evaluate(() => ({ t: document.getElementById('mcAlbumVistaRotulo').textContent.trim(), a: document.getElementById('mcAlbumVista').getAttribute('aria-label') }))
+  check('la cuadrícula puesta, y el botón dice a cuál pasa', antes.t === 'Cuadrícula' && /lista/i.test(antes.a), JSON.stringify(antes))
+  check('  …sin «Páginas» con la cuadrícula puesta', await page.evaluate(() => !document.getElementById('mcAlbumPaginas').offsetParent))
   await page.click('#mcAlbumVista')
-  await page.waitForTimeout(300)
-  const menu = await page.evaluate(() => [...document.querySelectorAll('#mcAlbumVistaMenu [data-vista]')].map((b) => ({ id: b.dataset.vista, t: b.innerText.replace(/\s+/g, ' ').trim(), sel: b.getAttribute('aria-checked') })))
-  check('tres vistas, cada una con su explicación, y la puesta marcada', menu.map((m) => m.id).join() === 'cuadricula,lista,archivador' && menu.every((m) => m.t.split(' ').length > 3) && menu[0].sel === 'true', JSON.stringify(menu))
-  check('  …sin los ajustes del archivador con la cuadrícula puesta', await page.evaluate(() => document.getElementById('mcAlbumArchivadorAjustes').getBoundingClientRect().height === 0))
-  await page.click('#mcAlbumVistaMenu [data-vista="lista"]')
   await page.waitForTimeout(300)
   const l = await page.evaluate(() => {
     const fila = (n) => document.querySelector(`#mcAlbum .mc-album-fila[data-carta="sv8-${n}"]`)
@@ -181,7 +181,7 @@ console.log('── 3. La vista ──')
 
   await page.click('#mcAlbumVista')
   await page.waitForTimeout(300)
-  await page.click('#mcAlbumVistaMenu [data-vista="archivador"]')
+  await page.click('#mcAlbumPaginas')
   await page.waitForTimeout(400)
   const a = await page.evaluate(() => ({
     abierta: document.getElementById('mcAlbumVistaHoja').open,
@@ -240,14 +240,13 @@ console.log('── 5. Para cambio y Versión ──')
   const { page } = pc
   // De vuelta a la cuadrícula para contar casillas.
   await page.click('#mcAlbumVista')
-  await page.click('#mcAlbumVistaMenu [data-vista="cuadricula"]')
   await page.waitForTimeout(300)
-  await page.click('#mcAlbumAbrirFiltros')
+  await page.evaluate(() => { const d = document.getElementById('mcAlbumPanelFiltros'); if (!d.open) d.showModal() })
   await page.waitForTimeout(300)
   check('la hoja de filtros ya no lleva «Cómo se ven»', await page.evaluate(() => !document.querySelector('#mcAlbumPanelFiltros #mcAlbumVista') && !/Cómo se ven/.test(document.getElementById('mcAlbumPanelFiltros').textContent)))
   await page.click('#mcAlbumCambio')
   await page.waitForTimeout(300)
-  const rep = await page.evaluate(() => ({ ids: [...document.querySelectorAll('#mcAlbum [data-carta]')].map((a) => a.dataset.carta).join(), cuenta: document.getElementById('mcAlbumFiltrosCuenta').textContent.trim(), todas: document.getElementById('mcAlbumTodas').getAttribute('aria-pressed') }))
+  const rep = await page.evaluate(() => ({ ids: [...document.querySelectorAll('#mcAlbum [data-carta]')].map((a) => a.dataset.carta).join(), cuenta: document.querySelector('#mcAlbumBotones [data-limpiar]').getAttribute('aria-label').match(/\((\d+)\)/)?.[1], todas: document.getElementById('mcAlbumTodas').getAttribute('aria-pressed') }))
   check('«Para cambio»: las que das para cambio (la 2 y la 5)', rep.ids === 'sv8-2,sv8-5' && rep.cuenta === '1' && rep.todas === 'false', JSON.stringify(rep))
   await page.click('#mcAlbumTodas')
   await page.waitForTimeout(200)
@@ -276,8 +275,8 @@ console.log('── 6. En el móvil ──')
   const { page } = m
   const r = await page.evaluate(() => {
     // La franja del ::after (1038) cuenta para el dedo: 36 a la vista, 44 al tocar.
-    const caja = (id) => { const e = document.getElementById(id); const b = e.getBoundingClientRect(); const a = getComputedStyle(e, '::after'); const f = a.position === 'absolute' ? (-parseFloat(a.top) || 0) : 0; return { t: Math.round(b.top - f), b: Math.round(b.bottom + f), l: Math.round(b.left), r: Math.round(b.right) } }
-    return { buscar: caja('mcAlbumBuscar'), vista: caja('mcAlbumVista'), apilar: caja('mcVistaVariantes'), filtros: caja('mcAlbumAbrirFiltros'), ancho: innerWidth, desborda: document.documentElement.scrollWidth > innerWidth }
+    const caja = (id) => { const e = document.getElementById(id) || document.querySelector(id); const b = e.getBoundingClientRect(); const a = getComputedStyle(e, '::after'); const f = a.position === 'absolute' ? (-parseFloat(a.top) || 0) : 0; return { t: Math.round(b.top - f), b: Math.round(b.bottom + f), l: Math.round(b.left), r: Math.round(b.right) } }
+    return { buscar: caja('mcAlbumBuscar'), vista: caja('mcAlbumVista'), apilar: caja('mcVistaVariantes'), filtros: caja('#mcAlbumBotones [data-boton]'), ancho: innerWidth, desborda: document.documentElement.scrollWidth > innerWidth }
   })
   // Desde la 1512, el buscador en su fila y los tres mandos en la de abajo.
   check('el buscador encima y los tres mandos en una fila (1512)', r.buscar.b <= r.vista.t && Math.abs(r.vista.t - r.apilar.t) < 4 && Math.abs(r.apilar.t - r.filtros.t) < 4 && !r.desborda, JSON.stringify(r))
@@ -286,7 +285,9 @@ console.log('── 6. En el móvil ──')
   check('  …y con el dedo miden 44 de alto', [r.vista, r.apilar, r.filtros].every((x) => x.b - x.t >= 44), JSON.stringify(r))
   await page.click('#mcAlbumVista')
   await page.waitForTimeout(300)
-  await page.click('#mcAlbumVistaMenu [data-vista="archivador"]')
+  await page.click('#mcAlbumVista')
+  await page.waitForTimeout(300)
+  await page.click('#mcAlbumPaginas')
   await page.waitForTimeout(300)
   await page.click('#mcAlbumArchivadorAplicar')
   await page.waitForTimeout(300)

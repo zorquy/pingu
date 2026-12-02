@@ -104,8 +104,9 @@ console.log('── B. Idioma y Orden del Mercado (en la hoja desde la 1372) ─
   await ir(page, '/mi-coleccion.html?ver=mercado')
   // Desde la 1372 (Cambios en una fila) Idioma y Orden ya no son chapas de
   // la barra: son grupos de la hoja de Filtros, en botones, y lo que se
-  // «rellenaba» con un filtro puesto ahora es el botón Filtros en color.
-  await page.click('#mcMercadoAbrirFiltros')
+  // «rellenaba» con un filtro puesto ahora es el botón Filtros en color —y,
+  // sin rueda (1523), el botón Mostrar, que es el que lleva el idioma—.
+  await page.evaluate(() => { const d = document.getElementById('mcMercadoHoja'); if (!d.open) d.showModal() })
   await page.waitForTimeout(400)
   const c = await page.evaluate(() => [...document.querySelectorAll('#mcMercadoHoja .mc-grupo-filtro')].filter((g) => g.querySelector('select')).map((g) => ({
     et: g.querySelector('h3')?.textContent.trim(),
@@ -114,13 +115,13 @@ console.log('── B. Idioma y Orden del Mercado (en la hoja desde la 1372) ─
   })))
   check('Ordenar e Idioma en la hoja, con «Más recientes» y «Todos» puestos', c.length === 2 && c[0].et === 'Ordenar' && c[0].puesto === 'Más recientes' && c[1].et === 'Idioma' && c[1].puesto === 'Todos', JSON.stringify(c))
   check('  …los órdenes dicen qué hacen', c[0]?.opciones.join('|') === 'Más recientes|Más gente la da|Más caras', c[0]?.opciones.join('|'))
-  check('  …y Filtros sin rellenar', !(await page.$eval('#mcMercadoAbrirFiltros', (e) => e.classList.contains('mc-filtros-puestos'))))
+  check('  …y Mostrar sin rellenar', !(await page.$eval('#mcMercadoBotones [data-boton="mostrar"]', (e) => e.classList.contains('mc-boton-puesto'))))
   await page.click('#mcMercadoHoja [data-hoja="idioma"] [data-valor="es"]')
   await page.waitForTimeout(600)
-  check('elegir «Español» pinta Filtros en color (y deja el orden como estaba)', (await page.$eval('#mcMercadoAbrirFiltros', (e) => e.classList.contains('mc-filtros-puestos'))) && (await page.$eval('#mcMercadoOrden', (s) => s.value)) === 'nuevo')
+  check('elegir «Español» pinta Mostrar en color (y deja el orden como estaba)', (await page.$eval('#mcMercadoBotones [data-boton="mostrar"]', (e) => e.classList.contains('mc-boton-puesto'))) && (await page.$eval('#mcMercadoOrden', (s) => s.value)) === 'nuevo')
   await page.click('#mcMercadoHoja [data-hoja="idioma"] [data-valor=""]')
   await page.waitForTimeout(400)
-  check('  …y volver a «Todos» lo apaga', !(await page.$eval('#mcMercadoAbrirFiltros', (e) => e.classList.contains('mc-filtros-puestos'))))
+  check('  …y volver a «Todos» lo apaga', !(await page.$eval('#mcMercadoBotones [data-boton="mostrar"]', (e) => e.classList.contains('mc-boton-puesto'))))
   await page.click('#mcMercadoHojaCerrar')
   check('sin errores', errores.length === 0, errores.join(' | '))
   await ctx.close()

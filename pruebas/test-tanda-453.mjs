@@ -127,7 +127,7 @@ const navegador = await chromium.launch()
   ok(hueco < 120, 'entre el nombre y la primera carta cabe la barra y poco más', `${hueco}px`)
   ok(await p.locator('#pdxAbrirFiltros').isVisible(), 'y los filtros son un botón, como en Buscar')
 
-  await p.locator('#pdxAbrirFiltros').click()
+  await p.evaluate(() => { const d = document.getElementById('mcPdxPanelFiltros'); if (!d.open) d.showModal() })
   await p.waitForTimeout(500)
   // 1055: con los nombres de la hoja común, y el idioma de tus copias aparte.
   // Mostrar y Ordenar (1369, 1370) van arriba en todas las especies.

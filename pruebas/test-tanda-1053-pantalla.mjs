@@ -72,7 +72,8 @@ const barra = (page) => page.evaluate(() => {
   // · raya · Vista · Apilar · rueda, y Seleccionar va al lado del buscador,
   // que en el PC sube a la línea del nombre.
   const x = (id) => b.hijos.find((h) => h.id === id)?.x ?? -1
-  check('la fila del PC: los botones, y luego Vista · Apilar · rueda (1512)', x('mcAlbumBotones') >= 0 && x('mcAlbumBotones') < x('mcAlbumVista') && x('mcAlbumVista') < x('mcVistaVariantes') && x('mcVistaVariantes') < x('mcAlbumAbrirFiltros'), ids.join())
+  // Desde la 1523 (sin rueda): Vista · Apilar · raya · los botones, también en el PC.
+  check('la fila del PC: Vista · Apilar y luego los botones, sin rueda (1523)', x('mcAlbumVista') >= 0 && x('mcAlbumVista') < x('mcVistaVariantes') && x('mcVistaVariantes') < x('mcAlbumBotones') && x('mcAlbumAbrirFiltros') === -1, ids.join())
   check('  …en una sola línea (1512)', b.hijos.every((h) => Math.abs(h.y + h.h / 2 - (b.hijos[0].y + b.hijos[0].h / 2)) <= 4), JSON.stringify(b))
   check('  …y la fila cabe entera, sin cortar el último', b.fila.scroll <= b.fila.w, JSON.stringify(b.fila))
   const sel = await page.evaluate(() => { const r = (e) => e.getBoundingClientRect(); const s = r(document.getElementById('mcMarcarAbrir')); const c = r(document.getElementById('mcAlbumBuscar').closest('.mc-buscador')); return { texto: document.getElementById('mcMarcarAbrir').textContent.trim(), dy: Math.abs(s.y + s.height / 2 - (c.y + c.height / 2)) } })
@@ -88,7 +89,7 @@ const barra = (page) => page.evaluate(() => {
   const b = await barra(page)
   const ids = b.hijos.map((h) => h.id)
   const x = (id) => b.hijos.find((h) => h.id === id)?.x ?? -1
-  check('en el móvil, Vista, Apilar y la rueda como icono y delante de los botones (1512, la 1053)', ['mcAlbumVista', 'mcVistaVariantes', 'mcAlbumAbrirFiltros'].every((id) => x(id) >= 0 && x(id) < x('mcAlbumBotones')), JSON.stringify(b.hijos.map((h) => [h.id, h.x])))
+  check('en el móvil, Vista y Apilar delante de los botones, y sin rueda (1512, 1523)', ['mcAlbumVista', 'mcVistaVariantes'].every((id) => x(id) >= 0 && x(id) < x('mcAlbumBotones')) && x('mcAlbumAbrirFiltros') === -1, JSON.stringify(b.hijos.map((h) => [h.id, h.x])))
   check('  …en una sola línea que se desliza (1512)', b.hijos.every((h) => Math.abs(h.y + h.h / 2 - (b.hijos[0].y + b.hijos[0].h / 2)) <= 6) && b.fila.overflow === 'auto', JSON.stringify(b.fila))
   check('  …y la página no se ensancha', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   check('  …y cada mando mide 36 a la vista (44 al dedo, movil.css)', b.hijos.filter((h) => h.id).every((h) => h.h >= 34), JSON.stringify(b.hijos.map((h) => [h.id, h.h])))

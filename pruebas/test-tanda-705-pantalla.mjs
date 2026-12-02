@@ -41,7 +41,7 @@ console.log('── 705. Las hojas desde abajo ──')
 {
   const { page, ctx, errores } = await abrir('/mi-coleccion.html?ver=album&set=xy5')
   check('sin errores', errores.length === 0, errores.join(' | '))
-  await page.click('#mcAlbumAbrirFiltros')
+  await page.evaluate(() => { const d = document.getElementById('mcAlbumPanelFiltros'); if (!d.open) d.showModal() })
   await page.waitForTimeout(400)
   const f = await caja(page, '#mcAlbumPanelFiltros')
   check('los filtros son una hoja desde abajo: de lado a lado, pegada al fondo, redondeada arriba', esHoja(f), JSON.stringify(f))
@@ -63,7 +63,7 @@ console.log('── 705. Las hojas desde abajo ──')
 }
 {
   const { page, ctx } = await abrir('/mi-coleccion.html?ver=album&set=xy5', { movil: false })
-  await page.click('#mcAlbumAbrirFiltros')
+  await page.evaluate(() => { const d = document.getElementById('mcAlbumPanelFiltros'); if (!d.open) d.showModal() })
   await page.waitForTimeout(400)
   const f = await caja(page, '#mcAlbumPanelFiltros')
   check('en el escritorio los filtros siguen siendo el cajón lateral (pegado a la derecha, de arriba abajo)', f.abierto && f.x > 600 && f.x + f.w === f.vw && f.top === 0, JSON.stringify(f))

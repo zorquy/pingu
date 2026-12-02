@@ -179,14 +179,18 @@ console.log('\n── 5. La barra de buscar, más pequeña y con chapas ──')
   check('  …y lleva su lupa dentro',
     buscadores >= 3 && (await page.locator('.mc-buscador > .mc-buscador-lupa > svg').count()) === buscadores,
     `${buscadores} buscadores`)
-  check('el botón de filtros es una chapa',
-    await page.locator('#mcAbrirFiltros.mc-chip-mando').count() === 1)
+  // Desde la 1523, la misma pieza que los botones de la fila.
+  check('el botón de filtros es la pieza común',
+    await page.locator('#mcAbrirFiltros.mc-boton-filtro').count() === 1)
 
+  // Desde la 1523 el ✕ es «Limpiar», al final de la fila de botones; en el
+  // PC ancho (esta prueba, a 1280) la fila no se ve y el ✕ sigue.
   // El ✕ solo cuando hay algo que quitar, y quita TAMBIÉN el texto: si no
   // lo quitara, la lista seguiría recortada y parecería que no hace nada.
   check('el ✕ no está si no hay nada puesto',
     (await page.locator('#mcFiltrosQuitar').isVisible()) === false)
   await page.fill('#mcBuscar', 'zzzznohay')
+  await page.evaluate(() => document.activeElement?.blur())
   await page.waitForTimeout(400)
   check('  …y sale al escribir', await page.locator('#mcFiltrosQuitar').isVisible())
   await page.locator('#mcFiltrosQuitar').click()

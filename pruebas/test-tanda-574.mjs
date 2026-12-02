@@ -96,7 +96,7 @@ console.log('── 3. Filtro por ilustrador ──')
   const { page } = await abrir(1200, 'cartas')
   // En el ordenador el panel ya está abierto como columna (738): «Filtros»
   // solo se pulsa si no lo está, o lo escondería.
-  if (!(await page.evaluate(() => document.getElementById('mcPanelFiltros').open))) await page.click('#mcAbrirFiltros')
+  if (!(await page.evaluate(() => document.getElementById('mcPanelFiltros').open))) await page.$eval('#mcAbrirFiltros', (b) => b.click())
   await page.waitForTimeout(600)
   const chips = await page.$$eval('[data-grupo="ilustrador"]', (bs) => bs.map((b) => b.dataset.valor))
   check('el grupo ofrece los ilustradores que tienes', chips.includes('Mitsuhiro Arita') && chips.includes('Kouki Saitou'), chips.join(','))

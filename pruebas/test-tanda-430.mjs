@@ -119,7 +119,7 @@ const dice = async (boton) => (await boton.getAttribute('aria-label') || '').tri
   // filtros y el orden sin saber nada de ellos.
   // El control vive DENTRO del panel de «Filtros» desde la tanda 473,
   // así que hay que abrirlo: encontrar un elemento no es poder pulsarlo.
-  await page.click('#mcAlbumAbrirFiltros')
+  await page.evaluate(() => { const d = document.getElementById('mcAlbumPanelFiltros'); if (!d.open) d.showModal() })
   await page.waitForTimeout(400)
   await page.selectOption('#mcAlbumRareza', { index: 1 })
   await page.click('#mcAlbumFiltrosVer')

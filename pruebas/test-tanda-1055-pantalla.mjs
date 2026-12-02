@@ -92,7 +92,7 @@ const comun = (nombre, h) => {
 // 1. Cartas (móvil)
 {
   const { ctx, page, errores } = await abrir('/mi-coleccion.html?ver=cartas')
-  await page.click('#mcAbrirFiltros')
+  await page.$eval('#mcAbrirFiltros', (b) => b.click())
   await page.waitForTimeout(500)
   const h = await hoja(page, 'mcPanelFiltros')
   comun('Cartas', h)
@@ -129,7 +129,7 @@ const comun = (nombre, h) => {
 // 3. Una expansión
 {
   const { ctx, page, errores } = await abrir('/mi-coleccion.html?ver=album&set=sv8')
-  await page.click('#mcAlbumAbrirFiltros')
+  await page.evaluate(() => { const d = document.getElementById('mcAlbumPanelFiltros'); if (!d.open) d.showModal() })
   await page.waitForTimeout(500)
   const h = await hoja(page, 'mcAlbumPanelFiltros')
   comun('Expansión', h)
@@ -141,9 +141,9 @@ const comun = (nombre, h) => {
 // 4. Una especie de la Pokédex
 {
   const { ctx, page, errores } = await abrir('/mi-coleccion.html?ver=pokedex&dex=25')
-  await page.waitForSelector('#pdxAbrirFiltros', { timeout: 6000 }).catch(() => {})
+  await page.waitForSelector('#pdxEspecieBotones [data-boton]', { timeout: 6000 }).catch(() => {})
   check('Pokédex: el idioma ya no está en la barra', (await page.locator('#pdxIdioma').count()) === 0)
-  await page.click('#pdxAbrirFiltros')
+  await page.evaluate(() => { const d = document.getElementById('mcPdxPanelFiltros'); if (!d.open) d.showModal() })
   await page.waitForTimeout(500)
   const h = await hoja(page, 'mcPdxPanelFiltros')
   comun('Pokédex', h)
@@ -155,7 +155,8 @@ const comun = (nombre, h) => {
   await page.waitForTimeout(500)
   const enEs = await tengo()
   check('Pokédex: con «Español», la inglesa deja de contar como «Tengo»', antes === 3 && enEs === 2 && (await page.getAttribute('#mcPdxGrupos [data-pdx-idioma="es"]', 'aria-checked')) === 'true', `${antes} → ${enEs}`)
-  check('  …y la chapa de «Filtros» lo cuenta', (await page.textContent('#pdxAbrirFiltros .mc-filtros-cuenta')).trim() === '1')
+  await page.waitForTimeout(200)
+  check('  …y la chapa de «Mostrar» lo cuenta (la rueda se fue en la 1523)', (await page.textContent('#pdxEspecieBotones [data-boton="mostrar"] .mc-boton-cuenta')).trim() === '1')
   await page.click('#mcPdxFiltrosLimpiar')
   await page.waitForTimeout(500)
   check('Pokédex: «Limpiar» vuelve a cualquier idioma', (await tengo()) === antes)
@@ -171,7 +172,7 @@ const comun = (nombre, h) => {
   const enBarra = await page.evaluate(() => ['mcBuscarSerie', 'mcBuscarSet'].map((id) => !!document.getElementById(id)?.closest('#mcBuscarBarra')))
   check('Buscar: la serie y la expansión ya no están en la barra', enBarra.every((x) => !x), JSON.stringify(enBarra))
   check('Buscar: «Apilar» en la barra', await page.locator('#mcBuscarVariantes').isVisible() && (await page.textContent('#mcBuscarVariantes')).trim() === 'Apilar')
-  await page.click('#mcBuscarAbrirFiltros')
+  await page.evaluate(() => { const d = document.getElementById('mcBuscarPanelFiltros'); if (!d.open) d.showModal() })
   await page.waitForTimeout(500)
   const h = await hoja(page, 'mcBuscarPanelFiltros')
   comun('Buscar', h)
@@ -183,7 +184,8 @@ const comun = (nombre, h) => {
   await page.waitForTimeout(500)
   const despues = await res()
   check('Buscar: la expansión de la hoja filtra', antes.length === 8 && despues.length === 2 && despues.every((id) => id.startsWith('base1')), `${antes.length} → ${despues.join()}`)
-  check('  …la chapa de «Filtros» la cuenta y «Ver» dice cuántas', (await page.textContent('#mcBuscarFiltrosCuenta')).trim() === '1' && (await page.textContent('#mcBuscarFiltrosVer')).trim() === 'Ver 2 cartas', await page.textContent('#mcBuscarFiltrosVer'))
+  await page.waitForTimeout(200)
+  check('  …el botón «Expansión» la cuenta (sin rueda desde la 1523) y «Ver» dice cuántas', (await page.textContent('#mcBuscarBotones [data-boton="expansion"] .mc-boton-cuenta')).trim() === '1' && (await page.textContent('#mcBuscarFiltrosVer')).trim() === 'Ver 2 cartas', await page.textContent('#mcBuscarFiltrosVer'))
   await page.click('#mcBuscarFiltrosLimpiar')
   await page.waitForTimeout(1500)
   check('Buscar: «Limpiar» quita también la expansión', (await res()).length === 8 && (await page.inputValue('#mcBuscarSet')) === '', (await res()).length)

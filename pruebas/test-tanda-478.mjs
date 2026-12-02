@@ -52,21 +52,16 @@ const abrir = async (ancho = 390) => {
   return { page, errores }
 }
 
-const abierta = (page) => page.locator('#mcAlbumVistaHoja').evaluate((n) => n.open)
-
-// Se ASEGURA de abrirla en vez de pulsar el botón a ciegas: si ya estaba
-// abierta, el clic se lo come el fondo y lo que falla después es el clic
-// de dentro, con un error que parece de la opción y es de la apertura.
+// Desde la 1523 la vista CAMBIA al tocarla (Cuadrícula → Lista →
+// Archivador), sin menú: se toca hasta que dice la que se pide.
+const NOMBRE = { cuadricula: 'Cuadrícula', lista: 'Lista', archivador: 'Archivador' }
 const elegir = async (page, vista) => {
-  if (!(await abierta(page))) {
-    // Desde la 927 el botón vuelve a la barra, al lado del buscador.
+  // Escribiendo, el móvil esconde la fila de mandos (1369): primero se sale del buscador.
+  await page.evaluate(() => document.activeElement?.blur())
+  for (let i = 0; i < 3 && (await page.locator('#mcAlbumVistaRotulo').textContent()).trim() !== NOMBRE[vista]; i++) {
     await page.click('#mcAlbumVista')
-    await page.waitForTimeout(300)
+    await page.waitForTimeout(600)
   }
-  await page.click(`[data-vista="${vista}"]`)
-  await page.waitForTimeout(800)
-  // El archivador deja la hoja abierta con sus ajustes (927).
-  if (await abierta(page)) { await page.click('#mcAlbumArchivadorAplicar'); await page.waitForTimeout(300) }
 }
 
 const { page, errores } = await abrir()
@@ -81,33 +76,21 @@ check('empieza en «Cuadrícula»', (await page.locator('#mcAlbumVistaRotulo').t
 check('y lo dice también para quien no lo ve',
   /Cuadrícula/.test(await page.locator('#mcAlbumVista').getAttribute('aria-label')),
   await page.locator('#mcAlbumVista').getAttribute('aria-label'))
+// Desde la 1523 no hay menú: un toque, la siguiente, con su dibujo.
 await page.click('#mcAlbumVista')
-await page.waitForTimeout(400)
-const opciones = await page.locator('#mcAlbumVistaMenu [data-vista]').evaluateAll((ns) =>
-  ns.map((n) => ({ id: n.dataset.vista, texto: n.querySelector('.mc-menu-nombre')?.textContent.trim(), marcada: n.getAttribute('aria-checked'), svg: Boolean(n.querySelector('svg')) })))
-check('el menú trae las tres', opciones.length === 3, JSON.stringify(opciones.map((o) => o.id)))
-check('  …con su nombre', opciones.map((o) => o.texto).join(',') === 'Cuadrícula,Lista,Archivador', JSON.stringify(opciones.map((o) => o.texto)))
-// El icono no es adorno: es lo único que distingue tres renglones de menú
-// que dicen tres palabras parecidas.
-check('  …y su dibujo', opciones.every((o) => o.svg), JSON.stringify(opciones))
-// `menuitemradio` y no tres botones sueltos: son UNA pregunta con tres
-// respuestas, y tres botones la cuentan como tres.
-check('  …marcada la puesta y solo esa',
-  opciones.filter((o) => o.marcada === 'true').map((o) => o.id).join(',') === 'cuadricula',
-  JSON.stringify(opciones.map((o) => `${o.id}:${o.marcada}`)))
-// Y se cierra con su ✕, que es lo que hay.
-await page.click('#mcAlbumVistaCerrar')
-await page.waitForTimeout(300)
+await page.waitForTimeout(500)
+const tras = await page.evaluate(() => ({ t: document.getElementById('mcAlbumVistaRotulo').textContent.trim(), icono: document.getElementById('mcAlbumVista').dataset.icono, svg: Boolean(document.querySelector('#mcAlbumVista svg')) }))
+check('un toque pasa a «Lista», con su dibujo', tras.t === 'Lista' && tras.icono === 'alignLeft' && tras.svg, JSON.stringify(tras))
+check('  …sin abrir nada', !(await page.$('dialog[open]')))
+await elegir(page, 'cuadricula')
 
-// Y LA HOJA NO CUELGA DE LA TIRA (la trampa de la 459): una tira recorta
-// lo que se sale de ella, así que un panel colgado de una chapa de dentro
-// sale cortado — y sin dar ningún error. Lo intenté primero con un
-// `<details>` y por eso está escrito aquí.
-check('la hoja vive FUERA de la tira de mandos',
+// LA HOJA DE «PÁGINAS» NO CUELGA DE LA TIRA (la trampa de la 459): una tira
+// recorta lo que se sale de ella, así que un panel colgado de una chapa de
+// dentro sale cortado — y sin dar ningún error.
+check('la hoja de «Páginas» vive FUERA de la tira de mandos',
   await page.evaluate(() => !document.getElementById('mcAlbumFiltros').contains(document.getElementById('mcAlbumVistaHoja'))))
 check('  …y es un diálogo, que no se recorta',
   await page.evaluate(() => document.getElementById('mcAlbumVistaHoja')?.tagName) === 'DIALOG')
-check('  …que al cerrarse deja de verse', (await page.locator('#mcAlbumVistaHoja').isHidden()))
 
 console.log('\n── 2. La cuadrícula: los bolsillos de siempre (927) ──')
 {

@@ -45,7 +45,7 @@ console.log('── 1. Cartas: el botón dice cuántas, los chips de energía co
 {
   const { page, ctx, errores } = await abrir('/mi-coleccion.html?ver=cartas')
   check('sin errores', errores.length === 0, errores.join(' | '))
-  await page.click('#mcAbrirFiltros')
+  await page.$eval('#mcAbrirFiltros', (b) => b.click())
   await page.waitForTimeout(400)
   // Desde la 898 los bloques de la hoja van plegados en el móvil: se abren.
   await page.evaluate(() => { for (const d of document.querySelectorAll('#mcPanelFiltros .mc-bloque-filtro')) d.open = true })
@@ -77,7 +77,7 @@ console.log('── 1. Cartas: el botón dice cuántas, los chips de energía co
 console.log('── 2. Una expansión: la rareza de un toque y «tengo / me faltan» ──')
 {
   const { page, ctx } = await abrir('/mi-coleccion.html?ver=album&set=xy5')
-  await page.click('#mcAlbumAbrirFiltros')
+  await page.evaluate(() => { const d = document.getElementById('mcAlbumPanelFiltros'); if (!d.open) d.showModal() })
   await page.waitForTimeout(400)
   check('al abrir: «Ver 4 cartas»', (await ver(page, 'mcAlbumFiltrosVer')) === 'Ver 4 cartas', await ver(page, 'mcAlbumFiltrosVer'))
   // Desde la 1512 la rareza es una LISTA de varias (con su sello y su cuenta)

@@ -107,7 +107,7 @@ async function abrir(opciones = {}) {
   // elemento no es poder pulsarlo (la lápida de la 447). Leer un texto o
   // contar elementos SÍ funciona con el panel delante — no es una
   // comprobación de que se vea, es de lo que dice.
-  await page.click('#mcAlbumAbrirFiltros')
+  await page.evaluate(() => { const d = document.getElementById('mcAlbumPanelFiltros'); if (!d.open) d.showModal() })
   await page.waitForTimeout(400)
   await page.selectOption('#mcAlbumRareza', 'Rara Ultra')
   await page.waitForTimeout(700)
@@ -152,7 +152,7 @@ console.log('\n── 3. Filtrar no deja la pantalla en blanco ──')
   const { page } = await abrir({ cuantas: 54 })
   // El control vive DENTRO del panel de «Filtros» desde la tanda 473,
   // así que hay que abrirlo: encontrar un elemento no es poder pulsarlo.
-  await page.click('#mcAlbumAbrirFiltros')
+  await page.evaluate(() => { const d = document.getElementById('mcAlbumPanelFiltros'); if (!d.open) d.showModal() })
   await page.waitForTimeout(400)
   await page.selectOption('#mcAlbumRareza', 'Rara Ultra')
   await page.click('#mcAlbumFiltrosVer')

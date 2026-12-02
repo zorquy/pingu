@@ -33,9 +33,15 @@ const medir = (page, sel) => page.evaluate((sel) => {
   if (!fila) return null
   const vis = [...fila.querySelectorAll(':scope > *, :scope > .mc-mandos > *')].filter((e) => !e.classList.contains('mc-mandos') && e.getBoundingClientRect().width > 2 && getComputedStyle(e).display !== 'none')
   const rs = vis.map((e) => e.getBoundingClientRect())
-  return { ids: vis.map((e) => e.id || String(e.className).split(' ')[0]), centros: rs.map((r) => Math.round(r.top + r.height / 2)), derecha: Math.round(Math.max(...rs.map((r) => r.right))), ancho: document.documentElement.clientWidth }
+  // Desde la 1523 cada mando lleva su palabra y la fila SE DESLIZA, como en
+  // Dex: que se pase del ancho vale si la fila se desliza y la página no se
+  // ensancha. Los botones de Dex van en una caja `display: contents`.
+  const mandos = fila.matches('.mc-mandos') ? fila : fila.querySelector('.mc-mandos') || vis[1]?.closest('.mc-mandos')
+  const desliza = !!mandos && /auto|scroll/.test(getComputedStyle(mandos).overflowX)
+  const botones = [...fila.querySelectorAll('.mc-botones-filtro > [data-boton]')].filter((e) => e.getBoundingClientRect().width > 2).map((e) => e.dataset.boton)
+  return { ids: vis.map((e) => e.id || String(e.className).split(' ')[0]), botones, centros: rs.map((r) => Math.round(r.top + r.height / 2)), derecha: Math.round(Math.max(...rs.map((r) => r.right))), ancho: document.documentElement.clientWidth, desliza, pagina: document.documentElement.scrollWidth }
 }, sel)
-const unaFila = (m) => m && m.centros.length && Math.max(...m.centros) - Math.min(...m.centros) <= 4 && m.derecha <= m.ancho + 1
+const unaFila = (m) => m && m.centros.length && Math.max(...m.centros) - Math.min(...m.centros) <= 4 && (m.derecha <= m.ancho + 1 || m.desliza) && m.pagina <= m.ancho + 1
 const vista = async (page, v) => { await page.click(`[data-deseos-vista="${v}"]:visible`); await page.waitForTimeout(1200) }
 
 for (const movil of [true, false]) {
@@ -47,9 +53,9 @@ for (const movil of [true, false]) {
     // Desde la 1513 (los botones de Dex) el buscador va encima y los mandos en
     // su fila, que se desliza.
     const mandos = m && { ...m, centros: m.centros.slice(1) }
-    check(`${quien} · Mercado: buscar encima y Filtros · Seleccionar en una fila que cabe (1513)`, m.ids[0] === 'mc-buscador' && m.centros[0] < m.centros[1] && unaFila(mandos) && m.ids.includes('mcMercadoAbrirFiltros') && m.ids.includes('mcMercadoSeleccionar'), JSON.stringify(m))
+    check(`${quien} · Mercado: buscar encima y los botones · Seleccionar en una fila que cabe (1513; sin rueda desde la 1523)`, m.ids[0] === 'mc-buscador' && m.centros[0] < m.centros[1] && unaFila(mandos) && m.botones.join() === 'orden,mostrar' && !m.ids.includes('mcMercadoAbrirFiltros') && m.ids.includes('mcMercadoSeleccionar'), JSON.stringify(m))
     check(`${quien} · Mercado: ni Idioma ni Orden ni «Lo que busco» en la barra`, !(await page.isVisible('#mcMercadoIdioma, #mcMercadoOrden')) && !(await page.$eval('.mc-mercado-barra', (f) => /Lo que busco|Idioma/.test(f.textContent))))
-    await page.click('#mcMercadoAbrirFiltros')
+    await page.evaluate(() => { const d = document.getElementById('mcMercadoHoja'); if (!d.open) d.showModal() })
     await page.waitForTimeout(400)
     const titulos = await page.$$eval('#mcMercadoHoja[open] .mc-grupo-filtro:not(.hidden) > h3', (hs) => hs.map((h) => h.textContent.trim()))
     check(`${quien} · Mercado: la hoja lleva Mostrar, Ordenar e Idioma`, titulos.join() === 'Mostrar,Ordenar,Idioma', titulos)
@@ -61,12 +67,12 @@ for (const movil of [true, false]) {
     check(`${quien} · Mercado: Ordenar e Idioma mueven los de siempre`, (await page.$eval('#mcMercadoOrden', (s) => s.value)) === 'caro' && (await page.$eval('#mcMercadoIdioma', (s) => s.value)) === 'ja')
     await page.click('#mcMercadoHojaVer')
     await page.waitForTimeout(300)
-    check(`${quien} · Mercado: Filtros en color y cuenta 2`, await page.$eval('#mcMercadoAbrirFiltros', (e) => e.classList.contains('mc-filtros-puestos') && e.querySelector('.mc-filtros-cuenta').textContent.trim() === '2') && !(await page.$('#mcMercadoHoja[open]')))
-    await page.click('#mcMercadoAbrirFiltros')
+    check(`${quien} · Mercado: Mostrar en color (el idioma) y «Limpiar» en la fila (1523; el orden lo dice su rótulo)`, await page.$eval('#mcMercadoBotones', (f) => f.querySelector('[data-boton="mostrar"]').classList.contains('mc-boton-puesto') && !f.querySelector('[data-limpiar]').hidden) && !(await page.$('#mcMercadoHoja[open]')))
+    await page.evaluate(() => { const d = document.getElementById('mcMercadoHoja'); if (!d.open) d.showModal() })
     await page.waitForTimeout(300)
     await page.click('#mcMercadoHojaLimpiar')
     await page.waitForTimeout(600)
-    check(`${quien} · Mercado: Limpiar lo deja como estaba`, (await page.$eval('#mcMercadoOrden', (s) => s.value)) === 'nuevo' && (await page.$eval('#mcMercadoIdioma', (s) => s.value)) === '' && !(await page.$eval('#mcMercadoAbrirFiltros', (e) => e.classList.contains('mc-filtros-puestos'))) && (await page.getAttribute('#mcMercadoHoja [data-hoja="orden"] [data-valor="nuevo"]', 'aria-checked')) === 'true')
+    check(`${quien} · Mercado: Limpiar lo deja como estaba`, (await page.$eval('#mcMercadoOrden', (s) => s.value)) === 'nuevo' && (await page.$eval('#mcMercadoIdioma', (s) => s.value)) === '' && (await page.$eval('#mcMercadoBotones [data-limpiar]', (e) => e.hidden)) && (await page.getAttribute('#mcMercadoHoja [data-hoja="orden"] [data-valor="nuevo"]', 'aria-checked')) === 'true')
     check(`${quien} · Mercado: sin errores`, errores.length === 0, errores.join(' | '))
     await ctx.close()
   }

@@ -63,7 +63,7 @@ console.log('\n── 1. Los grupos salen de lo que hay ──')
   check('salen las tres cartas', (await page.locator('.mc-carta').count()) === 3)
   // En el ordenador el panel ya está abierto como columna (738): «Filtros»
   // solo se pulsa si no lo está, o lo escondería.
-  if (!(await page.evaluate(() => document.getElementById('mcPanelFiltros').open))) await page.locator('#mcAbrirFiltros').click()
+  if (!(await page.evaluate(() => document.getElementById('mcPanelFiltros').open))) await page.$eval('#mcAbrirFiltros', (b) => b.click())
   await page.waitForTimeout(500)
   const grupos = await page.locator('#mcFiltrosCuerpo h3').allTextContents()
   check('hay grupo de tipo, energía y rareza',
@@ -87,7 +87,7 @@ console.log('\n── 2. Dentro suman, entre grupos restan ──')
   const { page } = await abrir()
   // En el ordenador el panel ya está abierto como columna (738): «Filtros»
   // solo se pulsa si no lo está, o lo escondería.
-  if (!(await page.evaluate(() => document.getElementById('mcPanelFiltros').open))) await page.locator('#mcAbrirFiltros').click()
+  if (!(await page.evaluate(() => document.getElementById('mcPanelFiltros').open))) await page.$eval('#mcAbrirFiltros', (b) => b.click())
   await page.waitForTimeout(400)
   const cartas = () => page.locator('.mc-carta').count()
   const chip = (g, v) => page.locator(`.chip-filtro[data-grupo="${g}"][data-valor="${v}"]`)

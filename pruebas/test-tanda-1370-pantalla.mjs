@@ -28,7 +28,7 @@ async function abrir(movil, ruta) {
 }
 const especies = (page) => page.$$eval('#mcPokedexPanel [data-dex]', (bs) => bs.map((x) => Number(x.dataset.dex)))
 const enHoja = async (page, sel) => {
-  await page.click('#mcPdxAbrirFiltros')
+  await page.evaluate(() => { const d = document.getElementById('mcPdxPanelFiltros'); if (!d.open) d.showModal() })
   await page.waitForTimeout(300)
   await page.click(sel)
   await page.waitForTimeout(500)
@@ -47,7 +47,7 @@ for (const movil of [true, false]) {
       const rs = vis.map((e) => e.getBoundingClientRect())
       return { ids: vis.map((e) => e.id || String(e.className).split(' ')[0]), centros: rs.map((r) => Math.round(r.top + r.height / 2)), derecha: Math.max(...rs.map((r) => r.right)), ancho: document.documentElement.clientWidth, regiones: Boolean(document.querySelector('#mcPokedexPanel .pdx-regiones')) }
     })
-    check(`${quien}: buscar · bandera · región · Filtros en una fila que cabe`, ['mcPdxRegionAbrir', 'mcPdxAbrirFiltros', 'mc-chapa-select'].every((i) => fila.ids.includes(i)) && Math.max(...fila.centros) - Math.min(...fila.centros) <= 4 && fila.derecha <= fila.ancho + 1, JSON.stringify(fila))
+    check(`${quien}: buscar encima (1513) y bandera · región en una fila que cabe, sin rueda (1523)`, ['mcPdxRegionAbrir', 'mc-chapa-select'].every((i) => fila.ids.includes(i)) && !fila.ids.includes('mcPdxAbrirFiltros') && Math.max(...fila.centros.slice(1)) - Math.min(...fila.centros.slice(1)) <= 4 && fila.centros[0] < fila.centros[1] && fila.derecha <= fila.ancho + 1, JSON.stringify(fila))
     check(`${quien}: sin la fila de regiones ni «Tengo» ni el desplegable de orden en la página`, !fila.regiones && !(await page.$('#mcPdxSoloMios, #mcPdxOrden')))
     check(`${quien}: el botón dice la región`, (await page.textContent('#mcPdxRegionRotulo')).trim() === 'Kanto')
     const kanto = await especies(page)
@@ -60,14 +60,14 @@ for (const movil of [true, false]) {
     const johto = await especies(page)
     check(`${quien}: elegir Johto cierra la hoja y cambia la rejilla y el botón`, !(await page.$('#mcPdxRegionHoja[open]')) && johto[0] === 152 && kanto[0] === 1 && (await page.textContent('#mcPdxRegionRotulo')).trim() === 'Johto', `${kanto[0]} → ${johto[0]}`)
     // Filtros
-    await page.click('#mcPdxAbrirFiltros')
+    await page.evaluate(() => { const d = document.getElementById('mcPdxPanelFiltros'); if (!d.open) d.showModal() })
     await page.waitForTimeout(400)
     const titulos = await page.$$eval('#mcPdxGrupos > .mc-grupo-filtro > h3', (hs) => hs.map((h) => h.textContent.trim()))
-    check(`${quien}: la hoja lleva Mostrar, Ordenar y Tipo`, titulos.join() === 'Mostrar,Ordenar,Tipo', titulos)
+    check(`${quien}: la hoja lleva Mostrar, Ordenar y Tipo (de energía)`, /^Mostrar,Ordenar,Tipo( de energía)?$/.test(titulos.join()), titulos)
     await page.click('#mcPdxFiltrosCerrar')
     await enHoja(page, '[data-pdxl-mostrar="tengo"]')
     const tengo = await page.$$eval('#mcPokedexPanel [data-dex]', (bs) => bs.every((x) => x.classList.contains('tengo')) && bs.length)
-    check(`${quien}: «Los que tengo» deja solo los tuyos, y Filtros en color`, tengo > 0 && (await page.$eval('#mcPdxAbrirFiltros', (e) => e.classList.contains('mc-filtros-puestos'))), tengo)
+    check(`${quien}: «Los que tengo» deja solo los tuyos, y Mostrar en color (sin rueda desde la 1523)`, tengo > 0 && (await page.$eval('#mcPdxBotones [data-boton="mostrar"]', (e) => e.classList.contains('mc-boton-puesto'))), tengo)
     await enHoja(page, '[data-pdxl-mostrar="faltan"]')
     const faltan = await page.$$eval('#mcPokedexPanel [data-dex]', (bs) => bs.every((x) => !x.classList.contains('tengo')) && bs.length)
     check(`${quien}: «Los que me faltan» deja solo los que no tienes`, faltan > 0, faltan)
@@ -88,9 +88,9 @@ for (const movil of [true, false]) {
   // Un Pokémon, ordenado desde su hoja
   {
     const { ctx, page, errores } = await abrir(movil, '/mi-coleccion?ver=pokedex&dex=6')
-    await page.waitForSelector('#pdxAbrirFiltros', { timeout: 15000 }).catch(() => {})
+    await page.waitForSelector('#pdxEspecieBotones [data-boton]', { timeout: 15000 }).catch(() => {})
     await page.waitForTimeout(1200)
-    await page.click('#pdxAbrirFiltros')
+    await page.evaluate(() => { const d = document.getElementById('mcPdxPanelFiltros'); if (!d.open) d.showModal() })
     await page.waitForTimeout(400)
     const ordenes = await page.$$eval('#mcPdxGrupos [data-pdx-orden]', (bs) => bs.map((x) => `${x.dataset.pdxOrden}:${x.getAttribute('aria-checked')}`))
     // Desde la 1521, los órdenes de Dex y Fecha de salida (la puesta), con el

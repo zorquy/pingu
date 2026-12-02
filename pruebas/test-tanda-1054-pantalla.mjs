@@ -79,13 +79,13 @@ const tarjetas = (page, zona) => page.$$eval(`${zona} a[data-carta]`, (as) => as
   const p = await page.evaluate(() => [...document.getElementById('pdxVariantes').parentElement.children].filter((e) => e.getBoundingClientRect().width > 0).map((e) => e.id || (e.matches('.mc-mercado') ? 'catalogo' : e.tagName)).join(','))
   // Desde la 1369 Todas/Tengo/Faltan es «Mostrar», en la hoja de Filtros.
   // Desde la 1513 detrás van la raya y los botones de Dex (`display: contents`).
-  check('Pokédex: Apilar · Filtros · Seleccionar y el catálogo (Mostrar, en la hoja desde la 1369)', /^pdxVariantes,pdxAbrirFiltros,pdxSeleccionar,catalogo(,SPAN)?$/.test(p), p)
+  check('Pokédex: Apilar · Seleccionar y el catálogo (Mostrar, en la hoja desde la 1369; sin rueda desde la 1523)', /^pdxVariantes,pdxSeleccionar,catalogo(,SPAN)?$/.test(p), p)
   check('  …y los botones de Dex (1513)', (await page.locator('#pdxEspecieBotones [data-boton]:visible').count()) >= 2)
   check('  …ya sin «Solo las que me faltan» ni «Variantes juntas»', !(await page.locator('#pdxSoloFaltan').count()) && !/Variantes (juntas|separadas)/.test(await page.textContent('#mcPokedexPanel')))
   const todas = (await tarjetas(page, '#mcPokedexPanel')).length
   // Mostrar se elige en la hoja (1369): se abre, se pulsa y se cierra.
   const mostrar = async (v) => {
-    await page.click('#pdxAbrirFiltros')
+    await page.evaluate(() => { const d = document.getElementById('mcPdxPanelFiltros'); if (!d.open) d.showModal() })
     await page.waitForTimeout(300)
     await page.click(`#mcPdxGrupos [data-pdx-que="${v}"]`)
     await page.waitForTimeout(400)
@@ -126,12 +126,12 @@ const tarjetas = (page, zona) => page.$$eval(`${zona} a[data-carta]`, (as) => as
   await page.fill('#mcBuscarTodo', 'pikachu')
   await page.waitForTimeout(1500)
   const p = await page.evaluate(() => [...document.querySelector('#mcBuscarBarra .mc-mandos').children].filter((e) => e.getBoundingClientRect().width > 0).map((e) => e.id || (e.matches('.mc-mercado') ? 'catalogo' : e.tagName)).join(','))
-  check('Buscar: Apilar · Filtros · Seleccionar · catálogo (Mostrar y Ordenar, en la hoja desde la 1369)', /^mcBuscarVariantes,mcBuscarAbrirFiltros,mcBuscarSeleccionar,catalogo(,SPAN)?$/.test(p), p)
+  check('Buscar: Apilar · Seleccionar · catálogo (Mostrar y Ordenar, en la hoja desde la 1369; sin rueda desde la 1523)', /^mcBuscarVariantes,mcBuscarSeleccionar,catalogo(,SPAN)?$/.test(p), p)
   check('  …y los botones de Dex (1513)', (await page.locator('#mcBuscarBotones [data-boton]:visible').count()) >= 2)
   check('  …y «Solo las que tengo» ya no está', !(await page.locator('#mcBuscarSoloMias').count()))
   const todas = (await tarjetas(page, '#mcBuscarResultados')).length
   const mostrar = async (v) => {
-    await page.click('#mcBuscarAbrirFiltros')
+    await page.evaluate(() => { const d = document.getElementById('mcBuscarPanelFiltros'); if (!d.open) d.showModal() })
     await page.waitForTimeout(300)
     await page.click(`[data-bus-que="${v}"]`)
     await page.waitForTimeout(400)
@@ -158,12 +158,13 @@ const tarjetas = (page, zona) => page.$$eval(`${zona} a[data-carta]`, (as) => as
   await ctx.close()
 }
 
-// 4. Móvil: los iconos delante
+// 4. Móvil: desde la 1523 cada mando lleva su icono Y su palabra, en una fila
+// que se desliza (como en Dex), y la rueda ya no está.
 {
   const { ctx, page, errores } = await abrir('/mi-coleccion.html?ver=pokedex&dex=25', { movil: true })
   await page.waitForSelector('#pdxVariantes', { timeout: 6000 }).catch(() => {})
   const x = await page.evaluate(() => Object.fromEntries(['pdxVariantes', 'pdxSeleccionar', 'pdxAbrirFiltros'].map((id) => { const e = document.getElementById(id); const r = e?.getBoundingClientRect(); return [id, r ? { x: Math.round(r.x), fin: Math.round(r.right), texto: getComputedStyle(e.querySelector('.mc-chip-texto')).clipPath } : null] })))
-  check('en el móvil, Apilar, Filtros y Seleccionar como icono y a la vista (1369)', Object.values(x).every((v) => v && v.x >= 0 && v.fin <= 390 && v.texto !== 'none'), JSON.stringify(x))
+  check('en el móvil, Apilar y Seleccionar con su palabra, sin rueda y sin ensanchar la página (1523)', x.pdxAbrirFiltros === null && [x.pdxVariantes, x.pdxSeleccionar].every((v) => v && v.texto === 'none') && (await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)), JSON.stringify(x))
   check('sin errores (móvil)', !errores.length, errores.join(' | '))
   await ctx.close()
 }

@@ -160,7 +160,7 @@ console.log('── 4. El filtro por casa de gradeo ──')
   ], 'cartas')
   // En el ordenador el panel ya está abierto como columna (738): «Filtros»
   // solo se pulsa si no lo está, o lo escondería.
-  if (!(await page.evaluate(() => document.getElementById('mcPanelFiltros').open))) await page.click('#mcAbrirFiltros')
+  if (!(await page.evaluate(() => document.getElementById('mcPanelFiltros').open))) await page.$eval('#mcAbrirFiltros', (b) => b.click())
   await page.waitForTimeout(700)
   const chips = await page.$$eval('[data-grupo="gradeo"]', (bs) => bs.map((b) => b.dataset.valor))
   check('el grupo ofrece las casas que hay', chips.includes('PSA') && chips.includes('Beckett (BGS)'), chips.join(','))

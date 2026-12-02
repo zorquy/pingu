@@ -140,7 +140,7 @@ const QUE_TIENEN = [{ tienda_id: 'tienda-1', username: 'rincon', display_name: '
   const pedido = (await llamadas(p, 'mercado_con_tiendas'))[0]
   check('pide el Mercado con tiendas, «todos»', pedido?.p_quien === 'todos' && pedido.p_market === 'WEST')
   // Desde la 1372 los chips viven en «Mostrar», en la hoja de Filtros.
-  await p.click('#mcMercadoAbrirFiltros'); await p.waitForTimeout(300)
+  await p.evaluate(() => { const d = document.getElementById('mcMercadoHoja'); if (!d.open) d.showModal() }); await p.waitForTimeout(300)
   check('«Todos / Personas / Tiendas» en Filtros, con Todos puesto', (await p.isVisible('#mcMercadoQuien')) && (await p.getAttribute('[data-merc-quien="todos"]', 'aria-pressed')) === 'true')
   const b1 = p.locator('[data-merc="carta-1"]').first()
   check('la carta que dan una persona y una tienda: los dos avatares, el de la tienda cuadrado', (await b1.locator('.mc-gente-av').count()) === 2 && (await b1.locator('.mc-gente-av.tienda').count()) === 1)

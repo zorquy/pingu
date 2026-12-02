@@ -71,7 +71,8 @@ const enLaBarra = await page.evaluate(() =>
 // Desde la 1512 (los botones de Dex) la fila son los botones de filtro
 // (Ordenar, Mostrar, Rareza…), la raya, la vista, Apilar y la rueda; Seleccionar
 // se fue al lado del buscador.
-check('la fila (1512): botones, raya, vista, Apilar y la rueda', enLaBarra.join(',') === 'mcAlbumBotones,mcAlbumVista,mcVistaVariantes,mcAlbumAbrirFiltros,SPAN', enLaBarra.join(','))
+// Desde la 1523 (sin rueda) la vista y Apilar van delante, la raya y los botones.
+check('la fila (1523): vista, Apilar, raya y los botones, sin rueda', enLaBarra.join(',') === 'mcAlbumVista,mcVistaVariantes,SPAN,mcAlbumBotones', enLaBarra.join(','))
 check('y ninguno de los dos dentro de la hoja',
   await page.evaluate(() => ['mcVistaVariantes', 'mcAlbumVista'].every((id) => !document.getElementById(id)?.closest('dialog'))),
   enLaBarra.join(','))
@@ -119,18 +120,18 @@ check('y vuelve', (await variantes.getAttribute('aria-pressed')) === 'true')
 
 console.log('\n── 3. El panel abre y cierra por los cuatro caminos ──')
 const panel = page.locator('#mcAlbumPanelFiltros')
-await page.click('#mcAlbumAbrirFiltros')
+await page.evaluate(() => { const d = document.getElementById('mcAlbumPanelFiltros'); if (!d.open) d.showModal() })
 await page.waitForTimeout(400)
 check('abre con el botón', await panel.isVisible())
 await page.click('#mcAlbumFiltrosCerrar')
 await page.waitForTimeout(300)
 check('cierra con la ✕', !(await panel.isVisible()))
-await page.click('#mcAlbumAbrirFiltros')
+await page.evaluate(() => { const d = document.getElementById('mcAlbumPanelFiltros'); if (!d.open) d.showModal() })
 await page.waitForTimeout(300)
 await page.click('#mcAlbumFiltrosVer')
 await page.waitForTimeout(300)
 check('cierra con «Ver resultados»', !(await panel.isVisible()))
-await page.click('#mcAlbumAbrirFiltros')
+await page.evaluate(() => { const d = document.getElementById('mcAlbumPanelFiltros'); if (!d.open) d.showModal() })
 await page.waitForTimeout(300)
 // El clic en el FONDO. Se distingue del de dentro porque `e.target` es el
 // propio <dialog>: su caja ocupa la pantalla y el contenido va en hijos.
@@ -143,7 +144,7 @@ console.log('\n── 4. El pie va PEGADO AL FONDO del cajón ──')
 // hay algo que desplazar: con cuatro filtros dentro se quedaba pegado al
 // último grupo y debajo colgaba media pantalla en blanco. Lo arregla que el
 // cajón sea una columna flexible.
-await page.click('#mcAlbumAbrirFiltros')
+await page.evaluate(() => { const d = document.getElementById('mcAlbumPanelFiltros'); if (!d.open) d.showModal() })
 await page.waitForTimeout(400)
 const hueco = await page.evaluate(() => {
   const d = document.getElementById('mcAlbumPanelFiltros')
@@ -157,9 +158,11 @@ await page.click('#mcAlbumFiltrosVer')
 await page.waitForTimeout(300)
 
 console.log('\n── 5. Los filtros filtran, y la chapa los cuenta ──')
-const cuenta = page.locator('#mcAlbumFiltrosCuenta')
+// Sin rueda (1523), lo puesto lo cuenta «Limpiar», al final de la fila.
+const limpiarFila = page.locator('#mcAlbumBotones [data-limpiar]')
+const cuenta = { isHidden: () => limpiarFila.isHidden(), textContent: async () => (await limpiarFila.getAttribute('aria-label')).match(/\((\d+)\)/)?.[1] || '' }
 check('la chapa empieza escondida', await cuenta.isHidden())
-await page.click('#mcAlbumAbrirFiltros')
+await page.evaluate(() => { const d = document.getElementById('mcAlbumPanelFiltros'); if (!d.open) d.showModal() })
 await page.waitForTimeout(300)
 await page.selectOption('#mcAlbumRareza', { index: 1 })
 await page.waitForTimeout(600)
@@ -177,8 +180,8 @@ check('y vuelven las 12', (await page.locator('.mc-bolsillo').count()) === 12,
 await page.click('#mcAlbumFiltrosVer')
 await page.waitForTimeout(300)
 
-console.log('\n── 6. La ✕ de la barra quita también lo escrito ──')
-const equis = page.locator('#mcAlbumQuitar')
+console.log('\n── 6. La ✕ de la barra (desde la 1523, «Limpiar») quita también lo escrito ──')
+const equis = limpiarFila
 check('empieza escondida', await equis.isHidden())
 await page.fill('#mcAlbumBuscar', 'Bulbasaur 3')
 await page.waitForTimeout(600)
@@ -199,7 +202,7 @@ console.log('\n── 8. Sin rarezas guardadas, se esconde el GRUPO entero ─�
 // sobre nada.
 {
   const { page: p2, errores: e2 } = await abrir({ conRareza: false })
-  await p2.click('#mcAlbumAbrirFiltros')
+  await p2.evaluate(() => { const d = document.getElementById('mcAlbumPanelFiltros'); if (!d.open) d.showModal() })
   await p2.waitForTimeout(500)
   check('el grupo de rareza no se ve', await p2.locator('#mcAlbumGrupoRareza').isHidden())
   check('ni el de categoría', await p2.locator('#mcAlbumGrupoTipo').isHidden())

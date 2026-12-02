@@ -28,7 +28,8 @@ console.log('── 0. Lo estático ──')
   const panel = html.slice(html.indexOf('id="mcAlbumPanelFiltros"'), html.indexOf('id="mcAlbumFiltrosVer"'))
   // La 927 (Dex) los sacó otra vez a la fila del buscador: lo comprueba la 927.
   check('la vista y Apilar ya no viven dentro de la hoja de filtros (927)', !/id="mcAlbumVista"/.test(panel) && !/id="mcVistaVariantes"/.test(panel))
-  check('  …y el buscador y «Filtros» van en una fila', /<div class="mc-album-busca[^"]*">[\s\S]*id="mcAlbumBuscar"[\s\S]*id="mcAlbumAbrirFiltros"/.test(html))
+  // Sin rueda desde la 1523: lo que sigue al buscador son los botones de filtro.
+  check('  …y el buscador y los botones de filtro van en una fila', /<div class="mc-album-busca[^"]*">[\s\S]*id="mcAlbumBuscar"[\s\S]*id="mcAlbumBotones"/.test(html) && !/id="mcAlbumAbrirFiltros"/.test(html))
   check('las cifras del set van dentro del «⋯»', /id="mcAlbumMenu"[\s\S]{0,1200}id="mcAlbumCifras"/.test(html))
   const js = readFileSync(join(RAIZ, 'js/mi-coleccion.js'), 'utf8')
   check('la expansión ya no pinta el carrusel de tarjetas', !/diapoHtml\('Conjunto completo'/.test(js) && /mc-avance-barra/.test(js))
@@ -68,7 +69,7 @@ console.log('── 1–4. En el móvil ──')
     const titulo = document.getElementById('mcAlbumTitulo')
     const menu = document.querySelector('#mcAlbumMenu > summary')
     const busca = document.getElementById('mcAlbumBuscar')
-    const filtros = document.getElementById('mcAlbumAbrirFiltros')
+    const filtros = document.querySelector('#mcAlbumBotones [data-boton]')
     const centro = (e) => r(e).top + r(e).height / 2
     return {
       fila: [volver, titulo, menu].every(Boolean) && Math.abs(centro(volver) - centro(titulo)) < 16 && Math.abs(centro(menu) - centro(titulo)) < 16,
@@ -87,7 +88,7 @@ console.log('── 1–4. En el móvil ──')
   check('  …volver es un icono de 44 que sigue diciendo adónde (para quien no ve)', r.volver && r.volver.ancho >= 44 && r.volver.ancho <= 52 && r.volver.alto >= 44 && /Expansiones/.test(r.volver.nombre), JSON.stringify(r.volver))
   // Desde la 1512 (los botones de Dex) el buscador va encima (en el PC, en la
   // línea del nombre) y la vista y la rueda en la fila de los botones.
-  check('la vista y la rueda en la fila de los botones, el buscador aparte (1512)', !r.filtrosAlLado && r.vistaEnFila, JSON.stringify(r))
+  check('la vista en la fila de los botones, el buscador aparte (1512; sin rueda desde la 1523)', !r.filtrosAlLado && r.vistaEnFila, JSON.stringify(r))
   check('una barra de progreso: «4 de 18 · 22 %» y lo que vale lo tuyo', /^4 de 18 · 22 %/.test(r.linea) && /€/.test(r.linea) && r.barra === '22' && r.relleno === '22%', JSON.stringify(r))
   check('  …y sin el carrusel ni sus puntos', r.carrusel === 0, String(r.carrusel))
 
@@ -106,7 +107,8 @@ console.log('── 1–4. En el móvil ──')
   check('  …y Apilar sigue funcionando: quitado, separa las versiones', tras.pulsado === 'false' && tras.cuantas > antes, JSON.stringify({ antes, tras }))
   await page.click('#mcAlbumVista')
   await page.waitForTimeout(500)
-  check('  …y la vista abre su hoja', await page.evaluate(() => document.getElementById('mcAlbumVistaHoja')?.open === true))
+  // Desde la 1523 la vista CAMBIA al tocarla, sin abrir nada.
+  check('  …y la vista cambia al tocarla, sin abrir hoja', await page.evaluate(() => document.getElementById('mcAlbumVistaRotulo').textContent.trim() === 'Lista' && !document.getElementById('mcAlbumVistaHoja')?.open))
   await ctx.close()
 }
 

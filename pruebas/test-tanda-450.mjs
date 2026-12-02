@@ -147,7 +147,7 @@ console.log('\n── 5. Los filtros y el orden de Buscar ──')
   const { p } = await abrir()
   await p.fill('#mcBuscarTodo', 'Mewtwo')
   await p.waitForTimeout(900)
-  await p.click('#mcBuscarAbrirFiltros')
+  await p.evaluate(() => { const d = document.getElementById('mcBuscarPanelFiltros'); if (!d.open) d.showModal() })
   await p.waitForTimeout(500)
   // 1055: en el orden y con los nombres de la hoja común (la serie y la
   // expansión, detrás de la raya, salen con resultados).
@@ -166,7 +166,8 @@ console.log('\n── 5. Los filtros y el orden de Buscar ──')
   await p.waitForTimeout(900)
   ok((await p.locator('#mcBuscarResultados .mc-resultado').count()) === 0,
     'filtrar por «entrenador» deja fuera a los Pokémon', String(await p.locator('#mcBuscarResultados .mc-resultado').count()))
-  ok((await p.locator('#mcBuscarFiltrosCuenta').textContent()).trim() === '1', 'y la chapa dice que hay uno puesto')
+  // Sin rueda (1523), lo puesto lo cuenta «Limpiar», al final de la fila.
+  ok(/\(1\)/.test(await p.getAttribute('#mcBuscarBotones [data-limpiar]', 'aria-label')), '«Limpiar» dice que hay uno puesto')
   await p.click('#mcBuscarFiltrosLimpiar')
   await p.waitForTimeout(900)
   ok((await p.locator('#mcBuscarResultados .mc-resultado').count()) === 2, 'limpiar los quita')

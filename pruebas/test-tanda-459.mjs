@@ -155,7 +155,8 @@ console.log('\n── 4. Los mandos, en UNA fila que se desliza ──')
   // Y desde la 1053, la barra común: Todas/Tengo/Faltan delante y el orden
   // y «Seleccionar» detrás de «Filtros» (el buscador va en su fila).
   const ids = await page.evaluate(() => [...document.querySelectorAll('#mcAlbumFiltros > :not(.hidden)')].map((e) => e.id).join())
-  check('  …con la vista, «Apilar» y «Filtros» en ese orden (927 → 1053)', /mcAlbumVista,mcVistaVariantes,(mcAlbumAbrirOrden,)?mcAlbumAbrirFiltros/.test(ids), ids)
+  // Y desde la 1523, sin rueda: la vista, «Apilar», la raya y los botones.
+  check('  …con la vista, «Apilar» y los botones en ese orden (927 → 1523)', /mcAlbumVista,mcVistaVariantes,[^,]*,mcAlbumBotones/.test(ids) && !/mcAlbumAbrirFiltros/.test(ids), ids)
   // Lo que se midió: antes de la 459 había 920 px entre el borde de arriba
   // y la primera carta, de los cuales 264 eran cuatro filas de controles.
   const hasta = await page.evaluate(() => {
@@ -177,7 +178,7 @@ console.log('\n── 5. «Solo las que me faltan» FILTRA, no solo se enciende 
   // que hay que abrirlo: encontrar un elemento no es poder pulsarlo (la
   // lápida de la 447). Lo que esta prueba vigila sigue siendo lo mismo —
   // que la chapa FILTRE y no solo se encienda.
-  await page.click('#mcAlbumAbrirFiltros')
+  await page.evaluate(() => { const d = document.getElementById('mcAlbumPanelFiltros'); if (!d.open) d.showModal() })
   await page.waitForTimeout(400)
   await page.locator('#mcAlbumSoloFaltan').click()
   await page.waitForTimeout(600)
@@ -187,7 +188,7 @@ console.log('\n── 5. «Solo las que me faltan» FILTRA, no solo se enciende 
   check('  …con la chapa marcada como pulsada',
     (await page.locator('#mcAlbumSoloFaltan').getAttribute('aria-pressed')) === 'true')
   // Y para apagarla, otra vez por el panel: es donde vive.
-  await page.click('#mcAlbumAbrirFiltros')
+  await page.evaluate(() => { const d = document.getElementById('mcAlbumPanelFiltros'); if (!d.open) d.showModal() })
   await page.waitForTimeout(400)
   await page.locator('#mcAlbumSoloFaltan').click()
   await page.waitForTimeout(600)

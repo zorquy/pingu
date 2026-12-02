@@ -13,6 +13,10 @@ import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs'
 import {
   ORDENES_COLECCION, GRUPOS_FILTRO, ordenarLineas, pasaLosFiltros, filtrosVacios, sentidoNatural,
 } from '/home/user/pingu/js/mi-coleccion/filtros.js'
+// Desde la 1523 la flecha del orden es el dibujo de la fila de Dex, no «↓»:
+// se compara su trazo.
+import { FLECHA } from '/home/user/pingu/js/mi-coleccion/fila-filtros.js'
+const trazo = (svg) => svg.match(/ d="([^"]+)"/)?.[1]
 
 let fallos = 0
 const ok = (b, msg, extra = '') => {
@@ -171,7 +175,7 @@ const navegador = await chromium.launch()
   // no lo enseña obliga a abrirlo para saber qué pusiste.
   ok((await p.locator('#mcOrdenRotulo').textContent()).trim() === 'Precio', 'el botón dice el orden puesto',
     await p.locator('#mcOrdenRotulo').textContent())
-  ok((await p.locator('#mcOrdenFlecha').textContent()).trim() === '↓', '  …y la flecha, el sentido')
+  ok(trazo(await p.locator('#mcOrdenFlecha').innerHTML()) === trazo(FLECHA.desc), '  …y la flecha, el sentido')
 
   await p.click('#mcAbrirOrden')
   await p.waitForTimeout(400)
@@ -193,7 +197,7 @@ const navegador = await chromium.launch()
   ok((await p.locator('#mcHojaOrden').evaluate((n) => n.open)) === false, 'elegir un criterio cierra la bandeja')
   ok((await p.locator('#mcOrdenRotulo').textContent()).trim() === 'Número de Pokédex', 'y el botón lo dice')
   // El sentido NATURAL del criterio nuevo, no el que arrastrara el viejo.
-  ok((await p.locator('#mcOrdenFlecha').textContent()).trim() === '↑', '  …con su sentido natural, no el anterior')
+  ok(trazo(await p.locator('#mcOrdenFlecha').innerHTML()) === trazo(FLECHA.asc), '  …con su sentido natural, no el anterior')
   const orden = () => p.locator('#mcCartas [data-linea]').evaluateAll((ns) => ns.map((n) => n.dataset.linea).join(','))
   ok((await orden()) === 'l2,l1,l3', 'y ordena: Bulbasaur (1), Zapdos (145) y la que no tiene, al final', await orden())
 
@@ -209,7 +213,7 @@ const navegador = await chromium.launch()
 
   // Y los grupos de chips salen de lo que HAY: con un solo entrenador el
   // grupo no se pinta, porque un filtro con una opción no filtra nada.
-  await p.click('#mcAbrirFiltros')
+  await p.$eval('#mcAbrirFiltros', (b) => b.click())
   await p.waitForTimeout(500)
   // Desde la 898 los grupos van en dos bloques plegables («Rareza y tipo» e
   // «Idioma y estado»), y en el móvil salen plegados: se abren para tocar.
