@@ -29,6 +29,8 @@ REESCRITURAS = [
     # La ficha de un torneo del meta (1422) y la de un mazo (364).
     (re.compile(r'^/meta/torneo/[^/]+$'), '/meta-torneo.html'),
     (re.compile(r'^/meta/[^/]+$'), '/mazo-meta.html'),
+    # Tu 2026 (1517) y su enlace público (1518).
+    (re.compile(r'^/tu-2026(/[^/]+)?$'), '/tu-anio.html'),
 ]
 
 # Y las REDIRECCIONES (302) de netlify.toml (tanda 591): los enlaces cortos.
