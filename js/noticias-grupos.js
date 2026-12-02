@@ -1,6 +1,7 @@
 // Las noticias por semanas (tanda 1152, D1). Puro: sin red ni documento,
 // para que se pruebe en Node (noticias.js pinta al importarse).
 import { escapeHtml } from './html.js'
+import { icons } from './icons.js'
 
 // POR SEMANAS (1152, D1). En el móvil cada noticia era una tarjeta de
 // 340 px y para llegar a la de hace una semana había que bajar cinco
@@ -31,7 +32,9 @@ export function tarjetasPorGrupo(noticias, anterior = null, pintar = () => '', a
   for (const n of noticias) {
     const g = agrupar(n.published_at, ahora)
     if (g && g.clave !== ultimo) {
-      html += `<h2 class="noticias-grupo" data-grupo="${g.clave}">${escapeHtml(g.rotulo)}</h2>`
+      // Con su reloj en un cuadrado del color de la sección (1514): se ve dónde
+      // empieza cada semana al bajar con el dedo.
+      html += `<h2 class="noticias-grupo" data-grupo="${g.clave}"><span class="tramo-ico" aria-hidden="true">${icons.clock(16)}</span>${escapeHtml(g.rotulo)}</h2>`
       ultimo = g.clave
     }
     html += pintar(n, g)

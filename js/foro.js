@@ -2,6 +2,8 @@ import { supabase } from './supabase.js'
 import { COLUMNAS_RANGO } from './rangos.js'
 import { getSession, escapeHtml } from './app.js'
 import { icons } from './icons.js'
+import { migasHtml } from './migas.js'
+import { iconoDeSala } from './foro-salas.js'
 import { paginacionHtml } from './paginacion.js'
 import { showToast } from './toast.js'
 import {
@@ -87,15 +89,6 @@ let pokedocEn = new Set()
 // Lo de arriba, cuando ha llegado (983): el índice pide lo suyo sin esperarlo.
 let lecturas = Promise.resolve()
 
-function migasHtml(trozos) {
-  return trozos
-    .map((t, i) =>
-      i === trozos.length - 1
-        ? `<span aria-current="page">${escapeHtml(t.texto)}</span>`
-        : `<a href="${t.url}">${escapeHtml(t.texto)}</a>`
-    )
-    .join('<span class="foro-migas-sep" aria-hidden="true">›</span>')
-}
 
 // Si la base no contesta (o no tiene el foro), se dice que no se ha podido
 // cargar, con salida (la 1149): «el foro todavía no está activado» era una
@@ -220,7 +213,7 @@ async function loUltimo(idsForosVisibles = null, foros = []) {
   const nombreForo = Object.fromEntries(foros.map((f) => [f.id, f.name]))
   const ultimo = ultimos.length
     ? `<section class="foro-panel foro-lou" aria-labelledby="foroLouTitulo">
-        <h3 id="foroLouTitulo">Lo último</h3>
+        <h3 id="foroLouTitulo"><span class="tramo-ico" aria-hidden="true">${icons.clock(16)}</span>Lo último</h3>
         <ol class="foro-lou-lista">${ultimos
           .map((m) => {
             const nuevo = estaSinLeer(m.tema, leido)
@@ -310,7 +303,7 @@ async function pintarIndice() {
     <div class="foro-fila ${nuevos ? 'foro-fila-nueva' : marcas?.hayDatos ? 'foro-fila-leida' : ''}" data-tono="${tonoDe.get(f.id) ?? 0}" data-foro="${escapeHtml(String(f.id))}">
       <div class="foro-fila-icono" aria-hidden="true">${
         nuevos ? `<span class="foro-punto-nuevo" title="Con mensajes nuevos"></span>` : ''
-      }${icons.messageSquare(18)}</div>
+      }${icons[iconoDeSala(f)](18)}</div>
       <div class="foro-fila-cuerpo">
         <h3>
           <a href="${urlForo(f.slug)}">${escapeHtml(f.name)}</a>
@@ -624,7 +617,8 @@ async function pintarForo() {
     return
   }
 
-  document.getElementById('foroTitulo').textContent = foro.name
+  // El nombre de la sala con su dibujo (1514), el mismo que en el índice.
+  document.getElementById('foroTitulo').innerHTML = `<span class="tramo-ico" aria-hidden="true">${icons[iconoDeSala(foro)](16)}</span>${escapeHtml(foro.name)}`
   document.getElementById('foroSubtitulo').textContent = foro.description || ''
   document.title = `${foro.name} — Foro de PokeDoc`
 
@@ -639,9 +633,9 @@ async function pintarForo() {
     [
       { texto: 'Inicio', url: '/' },
       { texto: 'Foro', url: '/foro.html' },
-      seccion ? { texto: seccion.name, url: '/foro.html' } : null,
-      padre ? { texto: padre.name, url: urlForo(padre.slug) } : null,
-      { texto: foro.name },
+      seccion ? { texto: seccion.name, url: '/foro.html', icono: 'layers' } : null,
+      padre ? { texto: padre.name, url: urlForo(padre.slug), icono: iconoDeSala(padre) } : null,
+      { texto: foro.name, icono: iconoDeSala(foro) },
     ].filter(Boolean)
   )
 
@@ -796,7 +790,7 @@ async function pintarListaDeTemas(foro) {
          <div class="foro-fila ${nuevosPorForo[s.id] ? 'foro-fila-nueva' : marcas?.hayDatos ? 'foro-fila-leida' : ''}" data-foro="${escapeHtml(String(s.id))}">
            <div class="foro-fila-icono" aria-hidden="true">${
              nuevosPorForo[s.id] ? `<span class="foro-punto-nuevo" title="Con mensajes nuevos"></span>` : ''
-           }${icons.messageSquare(18)}</div>
+           }${icons[iconoDeSala(s)](18)}</div>
            <div class="foro-fila-cuerpo">
              <h3><a href="${urlForo(s.slug)}">${escapeHtml(s.name)}</a> ${chapaNuevosHtml(nuevosPorForo[s.id])}</h3>
              ${s.description ? `<p class="subtext">${escapeHtml(s.description)}</p>` : ''}

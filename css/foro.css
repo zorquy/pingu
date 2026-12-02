@@ -2947,3 +2947,32 @@ html:has(#temaResponder) {
   .foro-en-indice .foro-lateral { display: flex; margin-top: var(--e-lg); }
   .foro-en-indice .foro-lateral > :not(.foro-lou) { display: none; }
 }
+
+/* ── 1514: las migas en botones con icono (PC) y el dibujo de la sala ── */
+@media (min-width: 900px) {
+  .foro-migas a,
+  .foro-migas [aria-current] {
+    display: inline-flex;
+    gap: var(--e-xs);
+    align-items: center;
+    min-height: 32px;
+    padding: 0 var(--e-md);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    background: var(--white);
+    color: var(--text);
+    font-weight: 600;
+  }
+  .foro-migas a:hover { border-color: var(--border-strong); color: var(--text); }
+  .foro-migas [aria-current] {
+    max-width: 40ch;
+    overflow: hidden;
+    border-color: transparent;
+    background: transparent;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+#foroTitulo .tramo-ico { width: 32px; height: 32px; }
+#foroTitulo .tramo-ico svg { width: 18px; height: 18px; }

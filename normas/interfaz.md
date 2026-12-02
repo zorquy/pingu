@@ -507,6 +507,18 @@
   fuera, con Esc (y el foco vuelve al «⋯») y al abrir otro igual; en el foro
   lo hace `atarMenusDelForo` (`js/tema.js`), un solo escuchador en el
   documento. Un «⋯» nuevo hace lo mismo.
+- **Para moverse, cada cosa con su dibujo** (tanda 1514, PINGU: «facilitar la
+  navegación, que sea más visual añadiendo iconos»). Una fila de pestañas o
+  chips que cambia de vista lleva su icono: `.seg-iconos` (1366) si el nombre
+  puede esconderse en el móvil, `.seg-ico-chico` si no; desde el HTML con
+  `data-seg-icono` (lo pinta `pestanas-iconos.js`) y desde JS con
+  `icons[…](16)`. Un dato suelto (tema, nivel, minutos, curso, fecha) va con
+  `datoHtml` (el nivel, con `barrasDeNivel`); el título de un tramo, con
+  `.tramo-ico`; unas migas, con `migasHtml` o, si están en el HTML, las viste
+  `vestirMigas`; una sala nueva del foro, en `SALAS` de `js/foro-salas.js` si
+  ninguna palabra la casa. Antes de un dibujo nuevo, /admin → Guía de estilo,
+  «Iconos para moverse». Y se mide a 360: una pestaña con icono que parta su
+  nombre la parte en TODAS (torneos.css, la 1514).
 - **Un menú dentro de una tarjeta que recorta no se ve** (tanda 1511, PINGU:
   «se abre hacia arriba, pero no se ve»). La fila `.tf` de /torneos lleva
   `overflow: hidden` para su banner, y el «⋯» salía cortado. Si una tarjeta

@@ -148,8 +148,10 @@ async function pintarAgenda(sesion) {
   const provincias = [...new Set(todos.map((e) => e.provincia || e.ciudad).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'))
   const pintar = () => {
     const { proximos, pasados } = separar(filtrar(todos, estado), ahora)
+    // Cada tipo con su dibujo (1514, «Navegar más fácil»).
+    const ICO_TIPO = { '': 'layoutGrid', card_show: 'cards', trade_day: 'arrowLeftRight', trade_night: 'moon', quedada: 'users', torneo: 'trophy' }
     const chips = [['', 'Todos'], ...tipos.map((t) => [t, TIPOS[t]])]
-      .map(([t, n]) => `<button type="button" class="chip-filtro" data-tipo="${t}" aria-pressed="${estado.tipo === t}">${escapeHtml(n)}</button>`).join('')
+      .map(([t, n]) => `<button type="button" class="chip-filtro" data-tipo="${t}" aria-pressed="${estado.tipo === t}">${ic(ICO_TIPO[t] || 'calendar', 14)} ${escapeHtml(n)}</button>`).join('')
     const prov = provincias.length > 1
       ? `<select class="ev-provincia" id="evProvincia" aria-label="Provincia"><option value="">Toda España</option>${provincias.map((p) => `<option${estado.provincia === p ? ' selected' : ''}>${escapeHtml(p)}</option>`).join('')}</select>`
       : ''

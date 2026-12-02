@@ -4,6 +4,29 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-02 (751) — PINGU-Claude (1514 — Navegar más fácil y más visual)
+
+**Hecho** (PINGU: «dale con lo recomendado» de «Navegar más fácil»): iconos en
+las pestañas y chips de Deseos y cambios, Cruces, Tiendas, Torneos y Eventos;
+un dibujo por sala del foro (también en su título y sus migas) y el reloj en
+«Lo último»; los datos de las guías con iconito y el nivel en tres barras;
+títulos de tramo con icono en Lanzamientos y Noticias; en el PC, las migas son
+botones con icono (las del foro, un tema y las del HTML); y el pie con el icono
+de cada sección. Piezas comunes nuevas, en la Guía de estilo.
+
+**Ficheros**: `js/foro-salas.js`, `js/migas.js`, `js/datos-icono.js`,
+`js/pie-iconos.js` (nuevos), `js/app.js`, `js/foro.js`, `js/tema.js`,
+`js/guia-fila.js`, `js/guia-tarjeta.js`, `js/noticias-grupos.js`,
+`js/eventos.js`, `js/torneos/torneos.js`, `js/mi-coleccion/deseos.js`,
+`mi-coleccion.html` (y `cartas.html`), `tiendas.html`, `torneos.html`,
+`lanzamientos.html`, `css/components.css`, `css/foro.css`, `css/torneos.css`,
+`admin/js/guia-estilo.js`, `normas/interfaz.md`.
+
+**Pruebas** (rama `pruebas`): nueva `test-tanda-1514-pantalla.mjs`.
+
+**Pendiente**: los datos con icono en noticias, torneos y perfiles (hoy solo
+guías); el dibujo de la sala elegible desde /admin pediría una migración.
+
 ## 2026-12-02 (750) — PINGU-Claude (1515 — Desde una colección ajena, el menú lleva a la tuya)
 
 **Hecho** (PINGU, con capturas de la colección de PokeGordonsTCG): mirando la

@@ -755,6 +755,9 @@ export async function initNavbar() {
   import('./filas-deslizan.js').then((m) => m.vigilarFilas()).catch(() => {})
   // Los iconos de las pestañas de Mazos y Partidas (SCHEMA 1366).
   if (document.querySelector('[data-seg-icono]')) import('./pestanas-iconos.js').catch(() => {})
+  // El icono de cada columna del pie y de cada escalón de las migas (1514).
+  if (document.querySelector('.pie-titulo')) import('./pie-iconos.js').catch(() => {})
+  if (document.querySelector('.breadcrumb a')) import('./migas.js').then((m) => m.vestirMigas()).catch(() => {})
   // Precarga al posar el dedo (SCHEMA 723).
   import('./precarga.js').then((m) => m.montarPrecarga()).catch(() => {})
   // El aviso de «sin conexión» (SCHEMA 745): se baja con red y se queda escuchando.

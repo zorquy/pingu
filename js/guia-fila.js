@@ -12,6 +12,7 @@ import { energiaDeTexto } from './energia-de-texto.js'
 import { rutaDeArticulo } from './articulos.js'
 import { NIVELES } from './guia-tarjeta.js'
 import { hojaInyectada } from './hoja.js'
+import { datoHtml, barrasDeNivel } from './datos-icono.js'
 
 export const hoja = typeof document !== 'undefined' ? hojaInyectada('css/guia-fila.css') : Promise.resolve()
 
@@ -29,9 +30,14 @@ export function estadoDeGuia(g, progreso) {
 export function filaDeGuia(g, { progreso = null, tema = null } = {}) {
   const { hecha, leida, pct } = estadoDeGuia(g, progreso)
   const nombreTema = tema?.nombre || g.categories?.name || ''
-  const meta = [g.kind === 'news' ? '' : nombreTema, g.kind === 'news' ? 'Noticia' : NIVELES[g.level], g.estimated_mins ? `${g.estimated_mins} min` : '', guideHasCourse(g) ? 'Con curso' : '']
-    .filter(Boolean)
-    .join(' · ')
+  // Cada dato con su dibujo (1514): el tema con la brújula, el nivel con sus
+  // tres barras, los minutos con el reloj y el curso con el birrete.
+  const meta = [
+    g.kind === 'news' ? '' : datoHtml('compass', nombreTema),
+    g.kind === 'news' ? datoHtml('newspaper', 'Noticia') : datoHtml('', NIVELES[g.level], { dibujo: barrasDeNivel(g.level) }),
+    g.estimated_mins ? datoHtml('clock', `${g.estimated_mins} min`) : '',
+    guideHasCourse(g) ? datoHtml('graduationCap', 'Con curso') : '',
+  ].join('')
   const energia = g.cover_image ? null : energiaDeTexto(`${g.title || ''} ${g.description || ''}`)
   return `
   <a class="guia-fila" href="${rutaDeArticulo(g.kind, g.slug)}">
@@ -40,7 +46,7 @@ export function filaDeGuia(g, { progreso = null, tema = null } = {}) {
     }</span>
     <span class="guia-fila-texto">
       <strong>${escapeHtml(g.title)}</strong>
-      <small>${escapeHtml(meta)}${leida ? `${meta ? ' · ' : ''}<span class="guia-fila-hecha">✓ ${hecha ? 'hecha' : 'leída'}</span>` : ''}</small>
+      <small class="datos">${meta}${leida ? `<span class="guia-fila-hecha">✓ ${hecha ? 'hecha' : 'leída'}</span>` : ''}</small>
       ${!leida && pct > 0 ? `<span class="guia-fila-barra" role="img" aria-label="${pct} % leído"><i style="width:${pct}%"></i></span>` : ''}
     </span>
   </a>`

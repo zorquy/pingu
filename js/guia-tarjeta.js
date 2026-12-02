@@ -16,6 +16,8 @@ import { guideHasCourse } from './guia-contenido.js'
 import { energiaDeTexto } from './energia-de-texto.js'
 import { contentIconHtml } from './content-icon.js'
 import { rutaDeArticulo } from './articulos.js'
+import { barrasDeNivel } from './datos-icono.js'
+import { icons } from './icons.js'
 
 export const NIVELES = { beginner: 'Principiante', intermediate: 'Intermedio', advanced: 'Avanzado' }
 export const RAREZAS = { bronze: 'Bronce', silver: 'Plata', gold: 'Oro', platinum: 'Platino' }
@@ -83,7 +85,7 @@ export function tarjetaDeGuia(g, { progreso = null, categoria = '', tema = null,
         ${g.cover_image ? `<img src="${escapeHtml(g.cover_image)}" alt="" loading="lazy" onerror="this.style.display='none'" />` : ''}
         <span class="guia-arte-info">
           ${!t?.slug && (categoria || t?.nombre) ? `<span class="guia-chapa-cat">${iconoCat}${escapeHtml(categoria || t.nombre)}</span>` : '<span></span>'}
-          ${g.estimated_mins ? `<span class="guia-chapa-min">${g.estimated_mins} min</span>` : ''}
+          ${g.estimated_mins ? `<span class="guia-chapa-min">${icons.clock(12)}${g.estimated_mins} min</span>` : ''}
         </span>
       </span>
       <span class="guia-cuerpo">
@@ -91,8 +93,8 @@ export function tarjetaDeGuia(g, { progreso = null, categoria = '', tema = null,
         ${g.description ? `<span class="guia-desc">${escapeHtml(g.description)}</span>` : ''}
         <span class="guia-etiquetas">
           ${g.kind === 'news' ? '<span class="guia-etiqueta">Noticia</span>' : ''}
-          ${nivel ? `<span class="guia-etiqueta">${nivel}</span>` : ''}
-          ${guideHasCourse(g) ? '<span class="guia-etiqueta">Con curso</span>' : ''}
+          ${nivel ? `<span class="guia-etiqueta">${barrasDeNivel(g.level)}${nivel}</span>` : ''}
+          ${guideHasCourse(g) ? `<span class="guia-etiqueta"><span class="dato-ico" aria-hidden="true">${icons.graduationCap(13)}</span>Con curso</span>` : ''}
           ${rareza ? `<span class="guia-etiqueta guia-rareza rareza-${escapeHtml(rareza)}">${RAREZAS[rareza]}</span>` : ''}
         </span>
         ${

@@ -1,6 +1,8 @@
 import { supabase } from './supabase.js'
 import { getSession, escapeHtml } from './app.js'
 import { icons } from './icons.js'
+import { migasHtml } from './migas.js'
+import { iconoDeSala } from './foro-salas.js'
 import { paginacionHtml } from './paginacion.js'
 import { showToast } from './toast.js'
 import { reportButtonHtml, wireReportButtons } from './report.js'
@@ -81,15 +83,6 @@ let barraTema = null
 let barraPedida = false
 
 // ─────────────────────────────────────────────────────────────
-function migasHtml(trozos) {
-  return trozos
-    .map((t, i) =>
-      i === trozos.length - 1
-        ? `<span aria-current="page">${escapeHtml(t.texto)}</span>`
-        : `<a href="${t.url}">${escapeHtml(t.texto)}</a>`
-    )
-    .join('<span class="foro-migas-sep" aria-hidden="true">›</span>')
-}
 
 // Las etiquetas de debajo del nombre. Antes era UNA sola con un orden de
 // mando (título de admin > colaborador > nivel), y salía el efecto raro
@@ -186,8 +179,8 @@ async function cargar() {
     [
       { texto: 'Inicio', url: '/' },
       { texto: 'Foro', url: '/foro.html' },
-      seccion ? { texto: seccion.name, url: '/foro.html' } : null,
-      foro ? { texto: foro.name, url: urlForo(foro.slug) } : null,
+      seccion ? { texto: seccion.name, url: '/foro.html', icono: 'layers' } : null,
+      foro ? { texto: foro.name, url: urlForo(foro.slug), icono: iconoDeSala(foro) } : null,
       { texto: tema.title },
     ].filter(Boolean)
   )

@@ -55231,6 +55231,39 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1514 — Navegar más fácil y más visual
+
+Sin migración. PINGU eligió todo lo recomendado de «Navegar más fácil» (A–F, el
+nivel con tres barras y el dibujo de cada sala fijo por su nombre):
+
+- **A · Pestañas y chips con icono**, sin esconder el nombre (`.seg-ico-chico`,
+  16 px; el `.seg-iconos` de la 1366 esconde el de las de al lado en el móvil):
+  Deseos y cambios (Mercado, Quiero, Doy, Cruces, en sus tres copias de
+  mi-coleccion.html, por `data-seg-icono`), Cruces (Todos, Perfectos, En
+  curso), Tiendas, Torneos (Todos; Próximos, En juego y Terminados, que en el
+  móvil llevan el icono ENCIMA para que las tres midan igual: «Terminados 1»
+  no cabía), la vista Lista/Calendario y los tipos de Eventos.
+- **B · Cada sala del foro con su dibujo**: `iconoDeSala` (`js/foro-salas.js`)
+  por palabras del slug y el nombre, en el índice, los subforos, el título de
+  la sala y sus migas. «Lo último» lleva su reloj.
+- **C · Los datos con su iconito**: `datoHtml` y `barrasDeNivel`
+  (`js/datos-icono.js`). La fila de una guía (portada, /aprender, /guardados):
+  tema con la brújula, nivel con tres barras, minutos con el reloj, curso con
+  el birrete; la tarjeta: nivel con sus barras, curso con el birrete y los
+  minutos con el reloj.
+- **D · Títulos de tramo con icono** (`.tramo-ico`, un cuadrado del color de la
+  sección): Lanzamientos («Lo que viene», «Ya en tiendas») y cada semana de
+  Noticias.
+- **E · Las migas, botones con icono en el PC** (≥ 900 px): `migasHtml` de
+  `js/migas.js` (el foro y un tema, que tenían cada uno su copia) y
+  `vestirMigas` para las que ya vienen en el HTML (`.breadcrumb`: torneo,
+  perfil, los retos…), que app.js carga por `import()` si hay. En el móvil
+  sigue la flecha de volver.
+- **F · El pie con el icono de cada sección** (`js/pie-iconos.js`, por
+  `import()` desde app.js): el de la lateral, en el color de la sección.
+
+La portada sube 0,7 KB (quedan 14,0). Prueba: `test-tanda-1514-pantalla.mjs`.
+
 ## Tanda 1515 — Desde la colección de otra persona, el menú lleva a la tuya
 
 Sin migración. PINGU: «entro al perfil de PokeGordons, voy a ver su colección…

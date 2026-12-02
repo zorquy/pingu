@@ -196,9 +196,9 @@ async function pintarCambios() {
   // Los tres chips; el número de «En curso» lo pone `pintarMisCambiosArriba`.
   const vivas = $('mcMisCambios')?.dataset.vivas
   const chips = `<div class="mc-cruces-filtros" role="group" aria-label="Qué enseñar">
-       <button type="button" class="seg-btn" data-cruces-filtro="todos" aria-pressed="${crucesFiltro === 'todos'}">Todos <span class="mc-deseos-n">${gente.length}</span></button>
-       <button type="button" class="seg-btn" data-cruces-filtro="perfectos" aria-pressed="${crucesFiltro === 'perfectos'}">Perfectos <span class="mc-deseos-n">${perfectos}</span></button>
-       <button type="button" class="seg-btn" data-cruces-filtro="curso" aria-pressed="${curso}">En curso <span class="mc-deseos-n" data-curso-n>${vivas ?? ''}</span></button>
+       <button type="button" class="seg-btn" data-cruces-filtro="todos" aria-pressed="${crucesFiltro === 'todos'}"><span class="seg-ico seg-ico-chico" aria-hidden="true">${icons.layoutGrid(16)}</span>Todos <span class="mc-deseos-n">${gente.length}</span></button>
+       <button type="button" class="seg-btn" data-cruces-filtro="perfectos" aria-pressed="${crucesFiltro === 'perfectos'}"><span class="seg-ico seg-ico-chico" aria-hidden="true">${icons.sparkles(16)}</span>Perfectos <span class="mc-deseos-n">${perfectos}</span></button>
+       <button type="button" class="seg-btn" data-cruces-filtro="curso" aria-pressed="${curso}"><span class="seg-ico seg-ico-chico" aria-hidden="true">${icons.clock(16)}</span>En curso <span class="mc-deseos-n" data-curso-n>${vivas ?? ''}</span></button>
      </div>`
   const valor = (f) => ctx.precioDeDeseo({ card_id: f.card_id, idioma: f.idioma })
   // Cruces nunca vacío (1166, C2): con algo apuntado y nadie enfrente, tus

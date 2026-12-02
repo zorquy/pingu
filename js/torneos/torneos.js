@@ -495,7 +495,7 @@ function chipsDeFiltroHtml() {
   const cuenta = (n) => ` <span class="torneo-pestana-cuenta">${n}</span>`
   const chip = (id, texto, n, tipo = '') => `<button type="button" class="chip-filtro${filtroLista === id ? ' activa' : ''}"${tipo ? ` data-tipo-torneo="${tipo}"` : ''} data-filtro-lista="${id}" aria-pressed="${filtroLista === id}">${texto}${cuenta(n)}</button>`
   return `
-    ${chip('todos', 'Todos', base.length)}
+    ${chip('todos', `${icons.layoutGrid(14)} Todos`, base.length)}
     ${chip('online', `${icons.globe(14)} Online`, base.length - nPersona, 'online')}
     <details class="torneos-ciudad">
       <summary class="chip-filtro${persona ? ' activa' : ''}" data-tipo-torneo="persona" data-filtro-lista="persona">${icons.mapPin(14)} En persona${persona && ciudadLista ? ` · ${escapeHtml(ciudadLista)}` : ''}${cuenta(nPersona)} <span class="torneos-ciudad-flecha" aria-hidden="true">▾</span></summary>
@@ -518,7 +518,9 @@ const tramoHtml = (titulo, filas, { extra = '', clase = '' } = {}) =>
 // ── Arena limpia: las pestañas y los tres cuerpos ──
 function segHtml() {
   const n = { proximos: agenda.proximos.length, vivo: agenda.vivos.length, hechos: agenda.hechos.length }
-  const b = (id, texto) => `<button type="button" role="tab" class="tseg-btn${vistaLista === id ? ' activa' : ''}" aria-selected="${vistaLista === id}" data-vista-lista="${id}">${id === 'vivo' && n.vivo ? '<span class="tseg-punto" aria-hidden="true"></span>' : ''}<span>${texto}</span><span class="tseg-n">${n[id]}</span></button>`
+  // Cada pestaña con su dibujo (1514, «Navegar más fácil»).
+  const ICO = { proximos: 'calendar', vivo: 'zap', hechos: 'checkCircle' }
+  const b = (id, texto) => `<button type="button" role="tab" class="tseg-btn${vistaLista === id ? ' activa' : ''}" aria-selected="${vistaLista === id}" data-vista-lista="${id}">${id === 'vivo' && n.vivo ? '<span class="tseg-punto" aria-hidden="true"></span>' : `<span class="seg-ico seg-ico-chico" aria-hidden="true">${icons[ICO[id]](16)}</span>`}<span>${texto}</span><span class="tseg-n">${n[id]}</span></button>`
   return `${b('proximos', 'Próximos')}${b('vivo', 'En juego')}${b('hechos', 'Terminados')}`
 }
 

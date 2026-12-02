@@ -17,6 +17,8 @@ import { vacioHtml } from '../../js/vacio.js'
 import { franjaHtml, filaHtml } from '../../js/lo-nuevo.js'
 import { chapaTipoHtml, TIPOS_DE_TORNEO } from '../../js/chapa-tipo.js'
 import { showToast } from '../../js/toast.js'
+import { datoHtml, barrasDeNivel } from '../../js/datos-icono.js'
+import { migasHtml } from '../../js/migas.js'
 
 // ── Lo puro: los tokens de la hoja ──
 
@@ -51,6 +53,7 @@ export const APARTADOS = [
   { id: 'sombras', titulo: 'Sombras y foco', donde: '`--shadow-*`; el anillo de foco es `--shadow-ring` (737)' },
   { id: 'botones', titulo: 'Botones', donde: 'style.css (917, 1225): tres clases, en pastilla' },
   { id: 'chips', titulo: 'Chips, segmentos y pestañas', donde: 'components.css: `.chip-filtro`, `.seg`, `.tabs`; con icono, `.seg-iconos` (1366: Cartas, Mazos, Partidas)' },
+  { id: 'navegar', titulo: 'Iconos para moverse', donde: '1514: el icono de un chip que sigue diciendo su nombre (`.seg-ico-chico`), el título de un tramo (`.tramo-ico`), los datos (`datoHtml`, `barrasDeNivel` de js/datos-icono.js), las migas (`migasHtml`, js/migas.js), la sala del foro (`iconoDeSala`) y el pie (js/pie-iconos.js)' },
   { id: 'chapas', titulo: 'Chapas de una carta', donde: 'estado, gradeo, versión e idioma: sus funciones, en toda la web' },
   { id: 'tipos', titulo: 'Tipos de torneo', donde: 'js/chapa-tipo.js, `chapaTipoHtml` (1462): un color por tipo (`--tipo-*`), siempre con icono y texto; lo que se pulsa sigue en `--acento`' },
   { id: 'nombres', titulo: 'Nombres con rango', donde: 'js/rangos.js, `atributosDeRango`' },
@@ -108,6 +111,11 @@ const chipsHtml = () => `<div class="gde-fila-libre">
 <div class="gde-fila-libre"><div class="seg seg-iconos" role="group"><button type="button" class="seg-btn activa" aria-pressed="true"><span class="seg-ico" aria-hidden="true">${icons.trendingUp(18)}</span><span class="seg-txt">Meta</span></button><button type="button" class="seg-btn" aria-pressed="false"><span class="seg-ico" aria-hidden="true">${icons.package(18)}</span><span class="seg-txt">Los míos</span></button><button type="button" class="seg-btn" aria-pressed="false"><span class="seg-ico" aria-hidden="true">${icons.lightbulb(18)}</span><span class="seg-txt">Probar</span></button></div></div>
 <div class="tabs" role="tablist"><button type="button" class="tab-btn active" role="tab" aria-selected="true">Resumen</button><button type="button" class="tab-btn" role="tab" aria-selected="false">Colección</button><button type="button" class="tab-btn" role="tab" aria-selected="false">Cambios</button></div>`
 
+const navegarHtml = () => `<div class="gde-fila-libre"><div class="seg" role="group"><button type="button" class="seg-btn" aria-pressed="true"><span class="seg-ico seg-ico-chico" aria-hidden="true">${icons.store(16)}</span>Mercado</button><button type="button" class="seg-btn" aria-pressed="false"><span class="seg-ico seg-ico-chico" aria-hidden="true">${icons.heart(16)}</span>Quiero</button><button type="button" class="seg-btn" aria-pressed="false"><span class="seg-ico seg-ico-chico" aria-hidden="true">${icons.gift(16)}</span>Doy</button></div></div>
+<h3 class="section-title"><span class="tramo-ico" aria-hidden="true">${icons.calendar(16)}</span>Lo que viene</h3>
+<p class="datos">${datoHtml('compass', 'Empezar')}${datoHtml('', 'Intermedio', { dibujo: barrasDeNivel('intermediate') })}${datoHtml('clock', '8 min')}${datoHtml('graduationCap', 'Con curso')}</p>
+<nav class="breadcrumb" aria-label="Ejemplo">${migasHtml([{ texto: 'Inicio', url: '/' }, { texto: 'Foro', url: '/foro.html' }, { texto: 'Competitivo', url: '/foro/competitivo', icono: 'trophy' }, { texto: 'Un tema' }])}</nav>`
+
 const VERSIONES = ['normal', 'holo', 'reverse', 'primera', 'unlimited', 'shadowless', 'cosmos', 'sello', 'estrella']
 const IDIOMAS = ['es', 'en', 'de', 'fr', 'it', 'pt', 'nl', 'ja', 'ko', 'zh']
 
@@ -160,6 +168,7 @@ export function guiaHtml(tokens) {
     sombras: sombrasHtml(de('sombras')),
     botones: botonesHtml(),
     chips: chipsHtml(),
+    navegar: navegarHtml(),
     chapas: chapasHtml(),
     tipos: `<div class="gde-filas"><div class="gde-fila"><code>chapaTipoHtml(tipo)</code><span class="gde-fila-libre">${Object.keys(TIPOS_DE_TORNEO).map((t) => chapaTipoHtml(t)).join(' ')}</span></div><div class="gde-fila"><code>{ llena: true }</code><span class="gde-fila-libre">${Object.keys(TIPOS_DE_TORNEO).map((t) => chapaTipoHtml(t, { llena: true })).join(' ')}</span></div></div>`,
     nombres: nombresHtml(),

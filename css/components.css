@@ -3155,3 +3155,98 @@ body.portada-compacta .page-content {
 .chapa-tipo-punto { width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: chapa-late 1.6s ease-in-out infinite; }
 @keyframes chapa-late { 50% { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { .chapa-tipo-punto { animation: none; } }
+
+/* ── 1514: navegar más visual (SCHEMA) ── */
+/* El icono pequeño de un chip o una pestaña que SIGUE diciendo su nombre (el
+   `.seg-ico` de la 1366 esconde el texto de las de al lado en el móvil). */
+.seg-ico-chico,
+.seg-ico-chico svg {
+  width: 16px;
+  height: 16px;
+}
+/* El título de un tramo de página, con su icono en un cuadrado del color de
+   la sección. */
+.tramo-ico {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin-right: var(--e-sm);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--acento) 16%, transparent);
+  color: var(--acento);
+  vertical-align: middle;
+}
+.tramo-ico svg {
+  width: 16px;
+  height: 16px;
+}
+/* Los datos de una guía (o lo que sea), cada uno con su dibujo. */
+.datos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--e-md);
+  align-items: center;
+}
+.dato {
+  display: inline-flex;
+  gap: var(--e-xs);
+  align-items: center;
+}
+.dato-ico { display: inline-flex; color: var(--acento); }
+.dato-nivel {
+  display: inline-flex;
+  gap: 2px;
+  align-items: flex-end;
+  height: 12px;
+}
+.dato-nivel i {
+  display: block;
+  width: 4px;
+  height: 6px;
+  border-radius: 2px;
+  background: var(--border-strong);
+}
+.dato-nivel i:nth-child(2) { height: 9px; }
+.dato-nivel i:nth-child(3) { height: 12px; }
+.dato-nivel[data-nivel='1'] i:nth-child(1),
+.dato-nivel[data-nivel='2'] i:nth-child(-n + 2),
+.dato-nivel[data-nivel='3'] i { background: var(--acento); }
+/* Las migas en el PC: un botón por escalón, con su icono. */
+.miga-ico { display: inline-flex; color: var(--acento); }
+@media (min-width: 900px) {
+  .breadcrumb a,
+  .breadcrumb > span:last-child {
+    display: inline-flex;
+    gap: var(--e-xs);
+    align-items: center;
+    min-height: 32px;
+    padding: 0 var(--e-md);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    background: var(--white);
+    color: var(--text);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .breadcrumb a:hover { border-color: var(--border-strong); }
+  .breadcrumb > span:last-child {
+    border-color: transparent;
+    background: transparent;
+    font-weight: 700;
+  }
+}
+/* En la tarjeta de una guía, el nivel y el curso con su dibujo. */
+.guia-etiqueta:has(.dato-nivel, .dato-ico) {
+  display: inline-flex;
+  gap: var(--e-xs);
+  align-items: center;
+}
+/* El pie: el icono de la sección de cada columna. */
+.pie-ico {
+  display: inline-flex;
+  margin-right: var(--e-xs);
+  color: var(--acento);
+  vertical-align: -2px;
+}

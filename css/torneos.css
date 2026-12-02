@@ -6336,6 +6336,18 @@ a.t-campeon-tu:hover { color: var(--acento); }
   /* Con muchos (Terminados 94) el número baja a otra línea: nada se sale. */
   .tseg-btn { font-size: var(--t-xs); gap: 2px var(--e-xs); padding: var(--e-xs); flex-wrap: wrap; line-height: 1.2; }
   .tseg-btn > span:not(.tseg-n) { min-width: 0; text-align: center; overflow-wrap: anywhere; }
+  /* Con su icono (1514) no cabía «Terminados 1» en una línea y solo esa se
+     partía: el icono (o el punto de En juego) va ENCIMA y el nombre con su
+     número debajo, igual en las tres. */
+  .tseg-btn:has(.seg-ico-chico, .tseg-punto) {
+    display: grid;
+    grid-template-columns: auto auto;
+    align-content: center;
+    justify-content: center;
+    gap: 2px var(--e-xs);
+    padding-block: var(--e-xs);
+  }
+  .tseg-btn > :is(.seg-ico-chico, .tseg-punto) { grid-column: 1 / -1; justify-self: center; }
   .tseg-n { min-width: 0; padding: 1px 6px; }
   .tseg-punto { width: 6px; height: 6px; box-shadow: none; }
   .tf.torneo-tarjeta { gap: var(--e-sm); min-height: 72px; padding: var(--e-sm); }

@@ -33,6 +33,7 @@
     }
   ],
   "entradas": [
+    { "fecha": "2026-12-02", "tipo": "mejora", "texto": "La web se lee más con dibujos: las pestañas de Deseos y cambios, Tiendas y Torneos llevan su icono, cada sala del foro tiene el suyo, las guías dicen su nivel con tres barritas y en el ordenador el camino de arriba son botones con icono.", "enlace": "/foro" },
     { "fecha": "2026-12-02", "tipo": "arreglo", "texto": "Si estabas mirando la colección de otra persona y tocabas Panel o Cartas en el menú, seguías viendo la suya. Ahora el menú te lleva siempre a la tuya.", "enlace": "/mi-coleccion" },
     { "fecha": "2026-12-02", "tipo": "mejora", "texto": "Los botones de filtro de las expansiones llegan a Cartas, Buscar, la Pokédex, la ficha de cada Pokémon y el Mercado: Rareza, Tipo, Versión o Precio a un toque, cada uno con sus dibujos, y la fila se desliza con el dedo.", "enlace": "/mi-coleccion?ver=buscar" },
     { "fecha": "2026-12-02", "tipo": "mejora", "texto": "Dentro de una expansión, los filtros van como en Dex: una fila de botones finos (Ordenar, Mostrar, Rareza, Tipo, Versión y Precio), cada uno con lo suyo. Ya puedes ordenar por precio para ver la carta más cara del set, cada rareza lleva su sello, cada energía su símbolo y puedes marcar varias rarezas a la vez.", "enlace": "/cartas" },
