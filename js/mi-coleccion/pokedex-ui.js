@@ -15,6 +15,7 @@ import { porNumero } from './orden.js'
 import { rangoDeCarta } from '../rareza-escala.js'
 import { hojaInyectada } from '../hoja.js'
 import { meterEnLaHoja } from './hoja-filtros.js'
+import { montarFilaDeFiltros } from './fila-filtros.js'
 
 const $ = (id) => document.getElementById(id)
 
@@ -126,6 +127,16 @@ export function pintarPokedex() {
     cuenta.classList.toggle('hidden', !puestos)
   }
   $('mcPdxAbrirFiltros')?.classList.toggle('mc-filtros-puestos', puestos > 0)
+  // Los botones de Dex (1513): Ordenar, Mostrar y Tipo, cada uno con lo suyo.
+  montarFilaDeFiltros({
+    caja: $('mcPdxBotones'),
+    panel: $('mcPdxPanelFiltros'),
+    botones: ['orden', 'mostrar', 'tipo'],
+    rotuloDeOrden: () => {
+      const o = ctx.pokedex.ORDENES_DE_POKEDEX.find(([v]) => v === pdxOrden) || ctx.pokedex.ORDENES_DE_POKEDEX[0]
+      return { texto: o[1], sentido: pdxOrden === 'mas' || pdxOrden === 'cerca' ? 'desc' : 'asc' }
+    },
+  }).actualizar()
   // El contador de arriba cuenta especies DISTINTAS, no cartas: es una
   // Pokédex, y lo que se llena son huecos de Pokémon.
   // Lo dice el anillo de arriba (748): aquí solo para quien lee en voz alta.
@@ -204,6 +215,17 @@ function pintarEspecieFiltrada() {
   const tuya = ctx.esMia && ctx.sesion
   meterEnLaHoja(hueco, ctx.pokedex.gruposDeEspecieHtml(grupos, filtrosEspecie, { idioma: ctx.pdxIdioma, idiomas: tuya ? ctx.idiomasDeLaVista() : [], que: ctx.pdxSoloFaltan ? 'faltan' : soloTengo ? 'tengo' : 'todas', conMostrar: tuya, orden: ordenEspecie }))
   ctx.rotularVer('mcPdxFiltrosVer', lista.length)
+  // La barra de una especie se repinta entera: sus botones se montan cada vez
+  // (la hoja, una sola; fila-filtros.js).
+  requestAnimationFrame(() => montarFilaDeFiltros({
+    caja: $('pdxEspecieBotones'),
+    panel: $('mcPdxPanelFiltros'),
+    botones: ['orden', 'mostrar', 'rareza', 'tipo', 'version'],
+    rotuloDeOrden: () => {
+      const o = ctx.pokedex.ORDENES_DE_ESPECIE.find(([v]) => v === ordenEspecie) || ctx.pokedex.ORDENES_DE_ESPECIE[0]
+      return { texto: o[1], sentido: ordenEspecie === 'antiguas' || ordenEspecie === 'nombre' ? 'asc' : 'desc' }
+    },
+  }).actualizar())
   caja.innerHTML = ctx.pokedex.especieHtml({
     dex: ctx.especieAbierta,
     cartas: ordenarEspecie(lista),

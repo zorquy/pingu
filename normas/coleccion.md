@@ -323,7 +323,13 @@
   el orden puesto («↓ Más caras»). La rueda abre la hoja entera con Limpiar, y
   se pinta en color con algo puesto. Un botón nuevo entra en
   `BOTONES_DE_FILTRO` con sus grupos; un grupo nuevo, en la hoja común, y
-  algún botón lo enseña. Un mando nuevo de
+  algún botón lo enseña. **Y la fila es la de TODA lista de cartas** (1513):
+  Cartas, Buscar, la Pokédex, un Pokémon y el Mercado la llevan; una lista
+  nueva la monta con `montarFilaDeFiltros` y sus grupos con `data-hoja`. Si
+  los grupos se pintan al abrir la hoja, pasa `preparar`, y vuelve a contar
+  cuando lleguen los datos (si no, los botones salen escondidos). Con
+  botones, la fila de mandos va debajo del buscador y se DESLIZA: se mide
+  que la página no se ensanche a 390. Un mando nuevo de
   una lista de cartas entra en la hoja, no en la fila; si de verdad se toca a
   cada momento, va a la fila como icono y se mira que en un móvil de 360 px
   siga cabiendo. La Pokédex (1370) lleva la misma fila con «Kanto ▾» (la

@@ -76,7 +76,7 @@ import { gradeoHtml, engancharGradeo } from './gradeo-elegir.js'
 import { chapaDeEstadoHtml } from './estado-chapa.js'
 import { segmentar, elegidosDe } from './mi-coleccion/segmentado.js'
 import { montarFilaDeFiltros } from './mi-coleccion/fila-filtros.js'
-import { dibujoDeCategoria, dibujoDeOrden } from './mi-coleccion/iconos-filtro.js'
+import { dibujoDeCategoria, dibujoDeOrden, dibujoDeOpcion, filaDeOpcionHtml, EN_FILAS } from './mi-coleccion/iconos-filtro.js'
 import { simboloDeTipoHtml } from './mi-coleccion/energias.js'
 import { comoDeshacer, avisoConDeshacer } from './mi-coleccion/deshacer.js'
 import { progresoDeSet, barrasDeSet, porcentaje } from './mi-coleccion/progreso-set.js'
@@ -2057,11 +2057,24 @@ function grupoDeChipsHtml(g) {
   {
     const valores = valoresDeGrupo(g)
     if (valores.length < 2) return ''
+    // Rareza, tipo de carta y versión en FILAS con su dibujo y cuántas tienes
+    // (1513, como en una expansión); las energías con su nombre al lado.
+    const clave = claveEnLaHoja(g.id)
+    if (EN_FILAS.has(clave)) {
+      const cuantas = (v) => lineas.filter((l) => g.de(l, cartas.get(l.card_id), AYUDAS).includes(v)).length
+      const lista = clave === 'rareza' ? [...valores].sort((a, b) => (rangoDeRareza(a) ?? 999) - (rangoDeRareza(b) ?? 999) || a.localeCompare(b, 'es')) : valores
+      return `<div class="mc-grupo-filtro" data-hoja="${clave}"><h3>${escapeHtml(tituloEnLaHoja(g.id, g.nombre))}</h3><div class="mc-chips-filtro mc-seg-lista">${lista
+        .map((v) => {
+          const puesto = filtros[g.id].has(v)
+          return filaDeOpcionHtml({ dibujo: dibujoDeOpcion(clave, v), nombre: v, cuenta: cuantas(v), puesto, atributos: `data-grupo="${g.id}" data-valor="${escapeHtml(v)}" aria-pressed="${puesto ? 'true' : 'false'}"` })
+        })
+        .join('')}</div></div>`
+    }
     if (g.id === 'energia') {
       return `<div class="mc-grupo-filtro" data-hoja="energia"><h3>${tituloEnLaHoja('energia')}</h3><div class="mc-chips-filtro mc-chips-energia">${valores
         .map((v) => {
           const puesto = filtros[g.id].has(v)
-          return `<button type="button" class="chip-filtro chip-energia${puesto ? ' activa' : ''}" data-grupo="${g.id}" data-valor="${escapeHtml(v)}" aria-pressed="${puesto ? 'true' : 'false'}" aria-label="${escapeHtml(v)}" title="${escapeHtml(v)}">${simboloDeTipoHtml(v, { tam: 28 }) || escapeHtml(v)}</button>`
+          return `<button type="button" class="chip-filtro chip-energia-nombre${puesto ? ' activa' : ''}" data-grupo="${g.id}" data-valor="${escapeHtml(v)}" aria-pressed="${puesto ? 'true' : 'false'}">${simboloDeTipoHtml(v, { tam: 22 })}${escapeHtml(v)}</button>`
         })
         .join('')}</div></div>`
     }
@@ -2074,7 +2087,7 @@ function grupoDeChipsHtml(g) {
         // comprobar que lo que dice la web es lo que tienes en la mano.
         // Y el SÍMBOLO de la energía delante de su tipo (714): se reconoce
         // antes que la palabra, igual que la marca de una rareza.
-        const marca = g.id === 'rareza' ? marcaDeRarezaHtml(v) : g.id === 'energia' ? simboloDeTipoHtml(v) : ''
+        const marca = g.id === 'rareza' ? marcaDeRarezaHtml(v, { familia: true }) : g.id === 'energia' ? simboloDeTipoHtml(v) : ''
         return `<button type="button" class="chip-filtro${puesto ? ' activa' : ''}" data-grupo="${g.id}" data-valor="${escapeHtml(v)}" aria-pressed="${puesto ? 'true' : 'false'}">${marca}${escapeHtml(v)}</button>`
       })
       .join('')}</div></div>`
@@ -2178,6 +2191,7 @@ function pintarCuentaDeFiltros() {
   // La chapa de quitarlo todo cuenta también el texto buscado: para quien
   // mira, «lo que estoy filtrando» incluye lo que ha escrito.
   $('mcFiltrosQuitar')?.classList.toggle('hidden', n === 0 && !$('mcBuscar')?.value)
+  filaDeCartas?.actualizar({ conPreparar: true })
 }
 
 function lineasFiltradas() {
@@ -2304,6 +2318,9 @@ function pintarFiltros() {
   const actual = $('mcFiltroSet').value
   $('mcFiltroSet').innerHTML = '<option value="">Todas las colecciones</option>' + [...sets].sort((a, b) => a[1].localeCompare(b[1], 'es')).map(([id, n]) => `<option value="${escapeHtml(id)}"${id === actual ? ' selected' : ''}>${escapeHtml(n)}</option>`).join('')
   pintarColumnaSets()
+  // Con la colección ya aquí, los botones de la fila saben qué enseñar
+  // (1513): al montarse aún no había cartas y Rareza, Tipo y Versión no salían.
+  filaDeCartas?.actualizar({ conPreparar: true })
 }
 
 // «Tus expansiones» (740, D2): la misma elección que el desplegable, en una
@@ -2908,6 +2925,9 @@ let album = { set: null, cartas: [], pagina: 0, soloFaltan: false, soloTengo: fa
 // La fila de botones de Dex (1512) y su memoria: el orden que pones en una
 // expansión es el de la siguiente que abras (en este navegador).
 let filaDelAlbum = null
+// Y las de Cartas y Buscar (1513), con la misma pieza.
+let filaDeCartas = null
+let filaDeBuscar = null
 const CLAVE_ORDEN = 'pd-orden-expansion'
 function ordenRecordado() {
   try {
@@ -4987,14 +5007,18 @@ function pintarGruposDelCatalogo() {
   meterEnLaHoja(cuerpo, FILTROS_CATALOGO.map((g) => {
     const mapa = MAPAS[g.mapa] || {}
     const energia = claveEnLaHoja(g.id) === 'energia'
-    return `<div class="mc-grupo-filtro" data-hoja="${claveEnLaHoja(g.id)}"><h3>${escapeHtml(tituloEnLaHoja(g.id, g.nombre))}</h3><div class="mc-chips-filtro${energia ? ' mc-chips-energia' : ''}">${Object.entries(mapa)
+    // Como en Cartas y en una expansión (1513): rareza y tipo de carta en
+    // filas con su dibujo; las energías, redondas y con su nombre.
+    const filas = EN_FILAS.has(g.id)
+    const entradas = Object.entries(mapa)
+    if (g.id === 'rarity') entradas.sort((a, b) => (rangoDeRareza(a[0]) ?? 999) - (rangoDeRareza(b[0]) ?? 999))
+    return `<div class="mc-grupo-filtro" data-hoja="${claveEnLaHoja(g.id)}"><h3>${escapeHtml(tituloEnLaHoja(g.id, g.nombre))}</h3><div class="mc-chips-filtro${filas ? ' mc-seg-lista' : ''}">${entradas
       .map(([clave, rotulo]) => {
         const puesto = filtrosCatalogo[g.id].has(clave)
         const pulsado = `data-cgrupo="${g.id}" data-cvalor="${escapeHtml(clave)}" aria-pressed="${puesto ? 'true' : 'false'}"`
-        const simbolo = energia ? simboloDeTipoHtml(clave, { tam: 28 }) : ''
-        if (simbolo) return `<button type="button" class="chip-filtro chip-energia${puesto ? ' activa' : ''}" ${pulsado} aria-label="${escapeHtml(rotulo)}" title="${escapeHtml(rotulo)}">${simbolo}</button>`
-        const marca = g.id === 'rarity' ? marcaDeRarezaHtml(clave) : ''
-        return `<button type="button" class="chip-filtro${puesto ? ' activa' : ''}" ${pulsado}>${marca}${escapeHtml(rotulo)}</button>`
+        if (filas) return filaDeOpcionHtml({ dibujo: dibujoDeOpcion(g.id, clave), nombre: rotulo, puesto, atributos: pulsado })
+        const simbolo = energia ? simboloDeTipoHtml(clave, { tam: 22 }) : ''
+        return `<button type="button" class="chip-filtro${energia ? ' chip-energia-nombre' : ''}${puesto ? ' activa' : ''}" ${pulsado}>${simbolo}${escapeHtml(rotulo)}</button>`
       })
       .join('')}</div></div>`
   }).join(''))
@@ -5012,6 +5036,7 @@ function pintarCuentaDeBuscar() {
   }
   // En el color de la sección con algo puesto (1369), como en una expansión.
   $('mcBuscarAbrirFiltros')?.classList.toggle('mc-filtros-puestos', n > 0)
+  filaDeBuscar?.actualizar()
 }
 
 // El orden de Buscar, en la hoja de Filtros desde la 1369 (antes, la bandeja
@@ -6369,6 +6394,14 @@ function enganchar() {
     $('mcFiltroSet').dispatchEvent(new Event('change'))
   })
   $('mcFiltroSet').addEventListener('change', pintarColumnaSets)
+  // Los botones de Dex en Cartas (1513): su Ordenar de siempre sigue
+  // delante, con su hoja; estos abren cada uno su trozo de la de Filtros.
+  filaDeCartas = montarFilaDeFiltros({
+    caja: $('mcCartasBotones'),
+    panel: $('mcPanelFiltros'),
+    botones: ['rareza', 'tipo', 'version', 'precio'],
+    preparar: () => { pintarGruposDeChips(); pintarTiradores() },
+  })
   // En el ordenador, el panel es una columna fija junto a la rejilla (738).
   columnaFiltros = montarColumnaFiltros({ seccion: $('mcPanelCartas'), panel: $('mcPanelFiltros'), boton: $('mcAbrirFiltros'), cerrar: $('mcFiltrosCerrar'), alAbrir: () => { pintarGruposDeChips(); pintarTiradores() } })
   // El ✕ de la barra limpia ADEMÁS el texto, porque es lo que se ve a su
@@ -6627,6 +6660,18 @@ function enganchar() {
   $('mcBuscarAbrirFiltros')?.addEventListener('click', () => {
     pintarGruposDelCatalogo()
     $('mcBuscarPanelFiltros').showModal()
+  })
+  // Los botones de Dex en Buscar (1513). El orden vive en la hoja (1369) y
+  // ahora tiene su botón, que dice el puesto.
+  filaDeBuscar = montarFilaDeFiltros({
+    caja: $('mcBuscarBotones'),
+    panel: $('mcBuscarPanelFiltros'),
+    botones: ['orden', 'mostrar', 'rareza', 'tipo'],
+    preparar: () => { pintarGruposDelCatalogo(); pintarBandejaCatalogo() },
+    rotuloDeOrden: () => {
+      const o = ORDENES_CATALOGO.find((x) => x.id === ordenCatalogo) || ORDENES_CATALOGO[0]
+      return { texto: o.nombre, sentido: sentidoCatalogo, frase: `${o.nombre}, ${sentidoCatalogo === 'desc' ? 'de mayor a menor' : 'de menor a mayor'}` }
+    },
   })
   $('mcBuscarFiltrosCerrar')?.addEventListener('click', () => $('mcBuscarPanelFiltros').close())
   $('mcBuscarFiltrosVer')?.addEventListener('click', () => $('mcBuscarPanelFiltros').close())

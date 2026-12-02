@@ -1,15 +1,17 @@
-// LA FILA DE FILTROS, COMO DEX (tanda 1512). PINGU, con Dex delante: «los
-// botones son más finos, más pequeños… y después los filtros desplazables
-// hacia un lado». Cada botón (Ordenar, Mostrar, Rareza, Tipo, Versión,
-// Precio) abre la MISMA hoja de Filtros de la pantalla enseñando solo sus
-// grupos (`data-hoja`, los de hoja-filtros.js): en el móvil, la hoja de
-// abajo de siempre; en el PC, un desplegable colgado del botón (`show()`, sin
-// modal: la rejilla se ve cambiar mientras tocas). La rueda de la fila la
-// sigue abriendo entera, con «Limpiar».
+// LA FILA DE FILTROS, COMO DEX (tanda 1512; para toda lista de cartas desde
+// la 1513). PINGU, con Dex delante: «los botones son más finos, más
+// pequeños… y después los filtros desplazables hacia un lado». Cada botón
+// (Ordenar, Mostrar, Rareza, Tipo, Versión, Precio) abre la MISMA hoja de
+// Filtros de la pantalla enseñando solo sus grupos (`data-hoja`, los de
+// hoja-filtros.js): en el móvil, la hoja de abajo de siempre; en el PC, un
+// desplegable colgado del botón (`show()`, sin modal: la rejilla se ve
+// cambiar mientras tocas). La rueda de la fila la sigue abriendo entera.
 //
 // La pieza no sabe de cartas: los grupos y lo que hay puesto los lee del
-// propio panel (lo marcado lleva `aria-checked`/`aria-pressed`, como en
-// segmentado.js), y el rótulo de Ordenar se lo da la pantalla.
+// propio panel (lo marcado lleva `aria-checked`/`aria-pressed`), y el rótulo
+// de Ordenar se lo da la pantalla. Una hoja puede tener VARIAS filas (la de la
+// Pokédex y la de un Pokémon, que se repinta entera): lo de la hoja se engancha
+// una vez y cada fila nueva solo engancha sus botones.
 import { icons } from '../icons.js'
 import { escapeHtml } from '../html.js'
 
@@ -28,29 +30,113 @@ const FLECHA = {
 }
 const BAJAR = '<svg class="mc-boton-v" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>'
 
-// Cuántas cosas hay puestas en unos grupos: lo marcado que no es «todas»
-// (la opción vacía) ni el primero de Mostrar («Todas»), y un precio escrito.
-// Ordenar no cuenta: ordenar no esconde ninguna carta.
+// Cuántas cosas hay puestas en unos grupos: lo marcado que no es «todas».
+// En un grupo de UNA respuesta (radios, y Mostrar) la primera es «Todas» o
+// «Cualquiera» y no cuenta; la opción vacía de un select hecho botones
+// (`data-valor=""`), tampoco; y un precio escrito cuenta uno. Ordenar no
+// cuenta: ordenar no esconde ninguna carta.
 export function puestosEn(grupos) {
   let n = 0
   for (const g of grupos) {
     if (g.dataset.hoja === 'orden') continue
-    n += g.querySelectorAll('[aria-checked="true"][data-valor]:not([data-valor=""])').length
-    n += [...g.querySelectorAll('[aria-pressed="true"]')].filter((b) => b.parentElement?.firstElementChild !== b && !b.closest('.mc-precio-atajos')).length
+    const contados = new Set()
+    for (const b of g.querySelectorAll('[aria-checked="true"], [aria-pressed="true"]')) {
+      if (b.closest('.mc-precio-atajos') || b.matches('[data-valor=""]')) continue
+      const deUna = b.getAttribute('role') === 'radio' || g.dataset.hoja === 'mostrar'
+      if (deUna && b.parentElement?.firstElementChild === b) continue
+      contados.add(b)
+    }
+    n += contados.size
     if ([...g.querySelectorAll('input[type="number"]')].some((i) => i.value)) n += 1
   }
   return n
 }
 
 const enPc = () => window.matchMedia?.('(min-width: 901px)').matches
+const HOJAS = new WeakMap()
 
-export function montarFilaDeFiltros({ caja, panel, botones, rotuloDeOrden = null }) {
-  if (!caja || !panel || caja.dataset.montada) return { actualizar() {} }
-  caja.dataset.montada = '1'
-  const cuerpo = panel.querySelector('.mc-panel-cuerpo')
+// Lo de la hoja, una vez por hoja: abrir un trozo, cerrar y dejarla como era.
+function hojaDe(panel) {
+  if (HOJAS.has(panel)) return HOJAS.get(panel)
+  const cuerpoDe = () => panel.querySelector('.mc-hoja-grupos, #mcPdxGrupos') || panel.querySelector('.mc-panel-cuerpo')
   const titulo = panel.querySelector('.mc-panel-cabecera h2')
   const tituloDeSiempre = titulo?.textContent || 'Filtros'
-  let abierto = null
+  const hoja = { abierto: null, filas: new Set() }
+  const gruposDe = (id) => [...cuerpoDe().querySelectorAll(':scope > [data-hoja]')].filter((g) => BOTONES_DE_FILTRO[id].grupos.includes(g.dataset.hoja))
+  const visible = (g) => !g.classList.contains('hidden') && !g.hidden
+  hoja.gruposDe = gruposDe
+  hoja.visible = visible
+  hoja.actualizarTodas = () => { for (const f of hoja.filas) if (f.caja.isConnected) f.actualizar(); else hoja.filas.delete(f) }
+
+  hoja.colocar = (chip) => {
+    const r = chip.getBoundingClientRect()
+    const ancho = panel.offsetWidth || 340
+    panel.style.top = `${Math.round(r.bottom + 8)}px`
+    panel.style.left = `${Math.round(Math.max(16, Math.min(r.left, window.innerWidth - ancho - 16)))}px`
+  }
+  hoja.abrir = (id, chip, fila) => {
+    if (panel.open) panel.close()
+    fila.preparar?.()
+    hoja.abierto = { id, chip }
+    panel.dataset.boton = id
+    const suyos = BOTONES_DE_FILTRO[id].grupos
+    for (const g of cuerpoDe().querySelectorAll(':scope > [data-hoja]')) g.classList.toggle('mc-fuera-del-boton', !suyos.includes(g.dataset.hoja))
+    // Con un solo grupo, su rótulo repetiría el título de la hoja.
+    panel.toggleAttribute('data-unico', gruposDe(id).filter(visible).length === 1)
+    if (titulo) titulo.textContent = BOTONES_DE_FILTRO[id].titulo
+    chip.setAttribute('aria-expanded', 'true')
+    if (enPc()) {
+      panel.classList.add('mc-panel-pop')
+      panel.show()
+      hoja.colocar(chip)
+    } else {
+      panel.showModal()
+    }
+  }
+  // Al cerrarse, por donde sea, vuelve a ser la hoja entera de siempre.
+  panel.addEventListener('close', () => {
+    panel.classList.remove('mc-panel-pop')
+    panel.style.top = panel.style.left = ''
+    delete panel.dataset.boton
+    panel.removeAttribute('data-unico')
+    for (const g of panel.querySelectorAll('.mc-fuera-del-boton')) g.classList.remove('mc-fuera-del-boton')
+    if (titulo) titulo.textContent = tituloDeSiempre
+    hoja.abierto?.chip.setAttribute('aria-expanded', 'false')
+    hoja.abierto = null
+    hoja.actualizarTodas()
+  })
+  // Lo que se toca dentro cambia la cuenta de su botón al momento.
+  for (const ev of ['click', 'input', 'change']) panel.addEventListener(ev, () => requestAnimationFrame(hoja.actualizarTodas))
+  // El desplegable del PC se cierra al tocar fuera y con Esc (el foco vuelve a
+  // su botón), como un «⋯» (la 1400); en CAPTURA y marcado como hecho, porque
+  // Esc también es «subir un nivel» en Mi colección (salir de la expansión).
+  // Y sigue a su botón si la página se mueve, o se cierra si se va de la vista.
+  const esPop = () => panel.open && panel.classList.contains('mc-panel-pop')
+  document.addEventListener('pointerdown', (e) => {
+    if (!esPop() || panel.contains(e.target) || hoja.abierto?.chip.contains(e.target)) return
+    panel.close()
+  })
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !esPop()) return
+    e.preventDefault()
+    const chip = hoja.abierto?.chip
+    panel.close()
+    chip?.focus()
+  }, true)
+  window.addEventListener('scroll', () => {
+    if (!esPop() || !hoja.abierto) return
+    const r = hoja.abierto.chip.getBoundingClientRect()
+    if (r.bottom < 0 || r.top > window.innerHeight) panel.close()
+    else hoja.colocar(hoja.abierto.chip)
+  }, { passive: true })
+  HOJAS.set(panel, hoja)
+  return hoja
+}
+
+export function montarFilaDeFiltros({ caja, panel, botones, rotuloDeOrden = null, preparar = null }) {
+  if (!caja || !panel) return { actualizar() {} }
+  if (caja.__fila) return caja.__fila
+  const hoja = hojaDe(panel)
 
   caja.innerHTML = botones
     .map((id) => {
@@ -60,15 +146,15 @@ export function montarFilaDeFiltros({ caja, panel, botones, rotuloDeOrden = null
     })
     .join('')
 
-  const gruposDe = (id) => [...cuerpo.querySelectorAll(':scope > [data-hoja]')].filter((g) => BOTONES_DE_FILTRO[id].grupos.includes(g.dataset.hoja))
-  const visible = (g) => !g.classList.contains('hidden') && !g.hidden
-
-  function actualizar() {
+  // `preparar` pinta los grupos que la pantalla mete en la hoja al abrirla
+  // (Cartas, Buscar): sin ellos el botón no sabría si tiene algo que enseñar.
+  function actualizar({ conPreparar = false } = {}) {
+    if (conPreparar) preparar?.()
     for (const chip of caja.querySelectorAll('[data-boton]')) {
       const id = chip.dataset.boton
-      const grupos = gruposDe(id)
+      const grupos = hoja.gruposDe(id)
       // Un botón sin nada que enseñar (un set con una sola versión) no sale.
-      chip.hidden = !grupos.some(visible)
+      chip.hidden = !grupos.some(hoja.visible)
       if (id === 'orden') {
         const r = rotuloDeOrden?.() || null
         if (r) {
@@ -78,7 +164,7 @@ export function montarFilaDeFiltros({ caja, panel, botones, rotuloDeOrden = null
         }
         continue
       }
-      const n = puestosEn(grupos.filter(visible))
+      const n = puestosEn(grupos.filter(hoja.visible))
       const cuenta = chip.querySelector('.mc-boton-cuenta')
       cuenta.textContent = n ? String(n) : ''
       cuenta.hidden = !n
@@ -86,82 +172,25 @@ export function montarFilaDeFiltros({ caja, panel, botones, rotuloDeOrden = null
       chip.setAttribute('aria-label', n ? `${BOTONES_DE_FILTRO[id].texto}: ${n} puesto${n === 1 ? '' : 's'}` : BOTONES_DE_FILTRO[id].texto)
     }
   }
-
-  function colocar(chip) {
-    const r = chip.getBoundingClientRect()
-    const ancho = panel.offsetWidth || 340
-    panel.style.top = `${Math.round(r.bottom + 8)}px`
-    panel.style.left = `${Math.round(Math.max(16, Math.min(r.left, window.innerWidth - ancho - 16)))}px`
-  }
-
-  function abrir(id, chip) {
-    if (panel.open) panel.close()
-    abierto = { id, chip }
-    panel.dataset.boton = id
-    const suyos = BOTONES_DE_FILTRO[id].grupos
-    for (const g of cuerpo.querySelectorAll(':scope > [data-hoja]')) g.classList.toggle('mc-fuera-del-boton', !suyos.includes(g.dataset.hoja))
-    // Con un solo grupo, su rótulo repetiría el título de la hoja.
-    panel.toggleAttribute('data-unico', gruposDe(id).filter(visible).length === 1)
-    if (titulo) titulo.textContent = BOTONES_DE_FILTRO[id].titulo
-    chip.setAttribute('aria-expanded', 'true')
-    if (enPc()) {
-      panel.classList.add('mc-panel-pop')
-      panel.show()
-      colocar(chip)
-    } else {
-      panel.showModal()
-    }
-  }
-
-  // Al cerrarse, por donde sea, vuelve a ser la hoja entera de siempre.
-  panel.addEventListener('close', () => {
-    panel.classList.remove('mc-panel-pop')
-    panel.style.top = panel.style.left = ''
-    delete panel.dataset.boton
-    panel.removeAttribute('data-unico')
-    for (const g of cuerpo.querySelectorAll('.mc-fuera-del-boton')) g.classList.remove('mc-fuera-del-boton')
-    if (titulo) titulo.textContent = tituloDeSiempre
-    abierto?.chip.setAttribute('aria-expanded', 'false')
-    abierto = null
-    actualizar()
-  })
-  // Lo que se toca dentro cambia la cuenta de su botón al momento.
-  panel.addEventListener('click', () => requestAnimationFrame(actualizar))
-  panel.addEventListener('input', () => requestAnimationFrame(actualizar))
-  panel.addEventListener('change', () => requestAnimationFrame(actualizar))
+  const fila = { caja, preparar, actualizar }
 
   caja.addEventListener('click', (e) => {
     const chip = e.target.closest('[data-boton]')
     if (!chip) return
+    // En la columna del PC ancho (Cartas, filtros-columna.js) la hoja ya está
+    // a la vista: el botón lleva hasta su grupo en vez de abrir otra cosa.
+    if (panel.open && !panel.matches(':modal') && !panel.classList.contains('mc-panel-pop')) {
+      hoja.gruposDe(chip.dataset.boton).find(hoja.visible)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+      return
+    }
     // Pulsar el botón del que ya cuelga el desplegable lo cierra.
-    if (abierto?.chip === chip && panel.open) return panel.close()
-    abrir(chip.dataset.boton, chip)
+    if (hoja.abierto?.chip === chip && panel.open) return panel.close()
+    hoja.abrir(chip.dataset.boton, chip, fila)
   })
-  // El desplegable del PC se cierra al tocar fuera y con Esc (el foco vuelve
-  // a su botón), como un «⋯» (la 1400); y sigue a su botón si la página se
-  // mueve, o se cierra si el botón se va de la vista.
-  document.addEventListener('pointerdown', (e) => {
-    if (!panel.open || !panel.classList.contains('mc-panel-pop')) return
-    if (panel.contains(e.target) || abierto?.chip.contains(e.target)) return
-    panel.close()
-  })
-  // En captura y marcado como hecho: Esc también es «subir un nivel» en Mi
-  // colección (salir de la expansión), y con el desplegable abierto solo
-  // debe cerrarlo.
-  document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape' || !panel.open || !panel.classList.contains('mc-panel-pop')) return
-    e.preventDefault()
-    const chip = abierto?.chip
-    panel.close()
-    chip?.focus()
-  }, true)
-  window.addEventListener('scroll', () => {
-    if (!panel.open || !panel.classList.contains('mc-panel-pop') || !abierto) return
-    const r = abierto.chip.getBoundingClientRect()
-    if (r.bottom < 0 || r.top > window.innerHeight) panel.close()
-    else colocar(abierto.chip)
-  }, { passive: true })
 
-  actualizar()
-  return { actualizar, abrir: (id) => { const chip = caja.querySelector(`[data-boton="${id}"]`); if (chip) abrir(id, chip) } }
+  hoja.filas.add(fila)
+  caja.__fila = fila
+  actualizar({ conPreparar: true })
+  fila.abrir = (id) => { const chip = caja.querySelector(`[data-boton="${id}"]`); if (chip) hoja.abrir(id, chip, fila) }
+  return fila
 }

@@ -335,7 +335,10 @@
             <span class="mc-chip-texto" id="mcOrdenRotulo">Precio</span>
             <span class="mc-orden-flecha" id="mcOrdenFlecha" aria-hidden="true">↓</span>
           </button>
-          <button type="button" class="mc-chip-mando" id="mcAbrirFiltros" data-icono="settings" aria-haspopup="dialog">
+          <!-- Los botones de Dex (1513, como en una expansión): cada uno con su
+               trozo de la hoja. La rueda sigue con la hoja entera. -->
+          <span class="mc-botones-filtro" id="mcCartasBotones"></span>
+          <button type="button" class="mc-chip-mando mc-chip-icono-movil mc-rueda-filtros" id="mcAbrirFiltros" data-icono="settings" aria-haspopup="dialog" aria-label="Todos los filtros" title="Todos los filtros">
             <span class="mc-chip-texto">Filtros</span><span class="mc-filtros-cuenta hidden" id="mcFiltrosCuenta"></span>
           </button>
           <button type="button" class="mc-chip-mando mc-chip-icono-movil" id="mcCartasSeleccionar" data-seleccionar data-icono="checkSquare" aria-pressed="false">
@@ -1161,7 +1164,9 @@
               <input type="search" enterkeyhint="search" id="mcMercadoBuscar" placeholder="Busca" autocomplete="off" aria-label="Busca en lo que da la gente" />
             </div>
             <div class="mc-mercado-mandos mc-mandos">
-              <button type="button" class="mc-chip-mando mc-chip-icono-movil" id="mcMercadoAbrirFiltros" data-icono="settings" aria-haspopup="dialog">
+              <!-- Los botones de Dex (1513), como en una expansión. -->
+              <span class="mc-botones-filtro" id="mcMercadoBotones"></span>
+              <button type="button" class="mc-chip-mando mc-chip-icono-movil mc-rueda-filtros" id="mcMercadoAbrirFiltros" data-icono="settings" aria-haspopup="dialog" aria-label="Todos los filtros" title="Todos los filtros">
                 <span class="mc-chip-texto">Filtros</span><span class="mc-filtros-cuenta hidden" id="mcMercadoFiltrosCuenta"></span>
               </button>
               <button type="button" class="mc-chip-mando mc-chip-icono-movil hidden" id="mcMercadoSeleccionar" data-icono="checkSquare" aria-pressed="false"><span class="mc-chip-texto">Seleccionar</span></button>
@@ -1523,7 +1528,9 @@
             <button type="button" class="mc-chip-mando mc-chip-icono-movil hidden" id="mcBuscarVariantes" data-icono="cards" aria-pressed="true">
               <span class="mc-chip-texto" id="mcBuscarVariantesRotulo">Apilar</span>
             </button>
-            <button type="button" class="mc-chip-mando mc-chip-icono-movil" id="mcBuscarAbrirFiltros" data-icono="settings" aria-haspopup="dialog">
+            <!-- Los botones de Dex (1513), como en una expansión. -->
+            <span class="mc-botones-filtro" id="mcBuscarBotones"></span>
+            <button type="button" class="mc-chip-mando mc-chip-icono-movil mc-rueda-filtros" id="mcBuscarAbrirFiltros" data-icono="settings" aria-haspopup="dialog" aria-label="Todos los filtros" title="Todos los filtros">
               <span class="mc-chip-texto">Filtros</span><span class="mc-filtros-cuenta hidden" id="mcBuscarFiltrosCuenta"></span>
             </button>
             <button type="button" class="mc-chip-mando mc-chip-icono-movil" id="mcBuscarSeleccionar" data-seleccionar data-icono="checkSquare" aria-pressed="false">
@@ -1670,7 +1677,9 @@
             <button type="button" class="mc-chip-mando mc-chip-desplegable" id="mcPdxRegionAbrir" aria-haspopup="dialog" aria-label="Región: Kanto">
               <span id="mcPdxRegionRotulo">Kanto</span><small class="pdx-region-cuenta-fila" id="mcPdxRegionCuenta"></small>
             </button>
-            <button type="button" class="mc-chip-mando mc-chip-icono-movil" id="mcPdxAbrirFiltros" data-icono="settings" aria-haspopup="dialog">
+            <!-- Los botones de Dex (1513), como en una expansión. -->
+            <span class="mc-botones-filtro" id="mcPdxBotones"></span>
+            <button type="button" class="mc-chip-mando mc-chip-icono-movil mc-rueda-filtros" id="mcPdxAbrirFiltros" data-icono="settings" aria-haspopup="dialog" aria-label="Todos los filtros" title="Todos los filtros">
               <span class="mc-chip-texto">Filtros</span><span class="mc-filtros-cuenta hidden" id="mcPdxFiltrosCuenta"></span>
             </button>
           </div>

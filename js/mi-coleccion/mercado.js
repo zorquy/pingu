@@ -40,6 +40,7 @@ import { senasDe, borradorDe } from './tablon.js'
 import { bandaDeDeseosHtml, miles } from './banda-deseos.js'
 import { hojaInyectada } from '../hoja.js'
 import { showToast } from '../toast.js'
+import { montarFilaDeFiltros } from './fila-filtros.js'
 import * as listasDeseo from './listas-deseo.js'
 import { lineaDeSetHtml } from './linea-set.js'
 import { segmentar } from './segmentado.js'
@@ -858,6 +859,15 @@ function enganchar() {
   segmentos.push(segmentar($('mcMercadoOrden'), { etiqueta: 'Cómo se ordena', chips: true }), segmentar($('mcMercadoIdioma'), { etiqueta: 'Idioma', chips: true }))
   const hoja = $('mcMercadoHoja')
   $('mcMercadoAbrirFiltros')?.addEventListener('click', () => { pintarFiltrosMercado(); hoja?.showModal() })
+  // Los botones de Dex (1513): Ordenar (dice el puesto) y Mostrar.
+  const filaMercado = montarFilaDeFiltros({
+    caja: $('mcMercadoBotones'),
+    panel: hoja,
+    botones: ['orden', 'mostrar'],
+    preparar: pintarFiltrosMercado,
+    rotuloDeOrden: () => ({ texto: $('mcMercadoOrden')?.selectedOptions[0]?.textContent || 'Ordenar', sentido: 'desc' }),
+  })
+  $('mcMercadoOrden')?.addEventListener('change', () => filaMercado.actualizar())
   $('mcMercadoHojaCerrar')?.addEventListener('click', () => hoja?.close())
   $('mcMercadoHojaVer')?.addEventListener('click', () => hoja?.close())
   hoja?.addEventListener('click', (e) => { if (e.target === hoja) hoja.close() })

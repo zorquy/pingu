@@ -16415,8 +16415,8 @@ html.con-barra-movil .mc-prod-banda { display: none; }
 
 /* La hoja de un botón: solo sus grupos. */
 .mc-panel-filtros .mc-fuera-del-boton { display: none; }
-.mc-panel-filtros[data-boton] .mc-hoja-raya { display: none; }
-.mc-panel-filtros[data-unico] .mc-panel-cuerpo > [data-hoja] > h3 { display: none; }
+.mc-panel-filtros[data-boton] :is(.mc-hoja-raya, [data-hoja='raya']) { display: none; }
+dialog[data-unico] [data-hoja] > h3 { display: none; }
 /* En Tipo, el tipo de carta va primero, como en Dex. */
 .mc-panel-filtros[data-boton] .mc-panel-cuerpo { display: flex; flex-direction: column; }
 .mc-panel-filtros[data-boton='tipo'] .mc-panel-cuerpo > [data-hoja='tipo'] { order: -1; }
@@ -16570,3 +16570,75 @@ html.con-barra-movil .mc-prod-banda { display: none; }
   .mc-album-busca { row-gap: var(--e-sm); }
   #mcAlbumFiltros { gap: var(--e-xs); }
 }
+
+/* ── 1513: la misma fila en Cartas y Buscar, y las opciones en filas ── */
+.mc-una-fila .mc-mandos > .mc-chip-mando {
+  min-height: 36px;
+  border-color: var(--border);
+  background: var(--white);
+  font-weight: 700;
+}
+.mc-una-fila .mc-mandos > .mc-chip-mando.activo,
+.mc-una-fila .mc-mandos > .mc-chip-mando[aria-pressed='true'] {
+  border-color: var(--acento);
+  background: color-mix(in srgb, var(--acento) 14%, var(--white));
+  color: var(--text);
+}
+.mc-una-fila .mc-mandos > .mc-rueda-filtros .mc-chip-texto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.mc-una-fila .mc-mandos > .mc-rueda-filtros { justify-content: center; min-width: 40px; padding: 0 var(--e-sm); }
+.mc-una-fila .mc-mandos > .mc-rueda-filtros.mc-filtros-puestos {
+  background: color-mix(in srgb, var(--acento) 14%, var(--white));
+  color: var(--text);
+}
+@media (min-width: 701px) {
+  .mc-una-fila .mc-mandos .mc-boton-filtro { order: -2; }
+}
+/* Con botones, la fila de mandos va ENTERA debajo del buscador y se desliza
+   (como la de la expansión, 1512): sin esto se quedaba con su ancho natural y
+   en el móvil ensanchaba la página (Buscar a 487 px, la Pokédex a 602). Lo
+   de la fila, a 36 a la vista y centrado (al dedo, 44 por movil.css). */
+.mc-mandos:has(> .mc-botones-filtro) {
+  flex: 1 1 100%;
+  min-width: 0;
+  align-items: center;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.mc-mandos:has(> .mc-botones-filtro)::-webkit-scrollbar { display: none; }
+.mc-mandos:has(> .mc-botones-filtro) > .mc-chip-mando { min-height: 36px; }
+/* El Mercado tiene su regla con id (1372) que la dejaba a su ancho: con los
+   botones, la misma fila que se desliza (en un móvil de 360 medía 376). */
+#mcPanelMercado .mc-una-fila > .mc-mercado-mandos:has(> .mc-botones-filtro) {
+  flex: 1 1 100%;
+  min-width: 0;
+  overflow-x: auto;
+}
+/* La columna del PC ancho ya enseña la hoja entera: sus botones sobran. */
+.mc-con-columna .mc-botones-filtro { display: none; }
+/* Las opciones en fila de Cartas y Buscar (botones `aria-pressed`). */
+.mc-seg-lista > button.chip-filtro {
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 48px;
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  color: var(--text);
+}
+.mc-seg-lista > button.chip-filtro.activa,
+.mc-seg-lista > button[aria-pressed='true'] {
+  border: 2px solid var(--acento);
+  background: var(--bg);
+  color: var(--text);
+}
+.mc-seg-lista > button[aria-pressed='true'] .mc-seg-casilla {
+  border: 0;
+  background: var(--acento) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12 4 4 8-8'/%3E%3C/svg%3E") center / 14px no-repeat;
+}
+.chip-energia-nombre { gap: var(--e-xs); }
+.chip-energia-nombre .mc-energia { border-radius: 50%; }

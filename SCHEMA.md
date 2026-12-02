@@ -55231,6 +55231,41 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1513 — Los botones de Dex en toda lista de cartas
+
+Sin migración. PINGU: «tendrías que cambiar los filtros de toda la web… y la
+lógica esta para toda la web donde se utilice». La fila de la 1512 va ahora en:
+
+- **Cartas** (`#mcCartasBotones`: Rareza, Tipo, Versión, Precio; Ordenar ya
+  tenía su botón): `preparar` pinta los chips de la hoja antes de contar, y
+  `pintarFiltros` vuelve a contar cuando llega la colección (al montarse aún no
+  había cartas y los tres primeros no salían). En el PC ancho la hoja es la
+  columna fija (738) y los botones no salen (`.mc-con-columna`); si salieran,
+  llevan a su grupo en la columna.
+- **Buscar** (`#mcBuscarBotones`: Ordenar, Mostrar, Rareza, Tipo), con el
+  rótulo de Ordenar de `ORDENES_CATALOGO`.
+- **La Pokédex** (`#mcPdxBotones`: Ordenar, Mostrar, Tipo) y **un Pokémon**
+  (`#pdxEspecieBotones`: Ordenar, Mostrar, Rareza, Tipo, Versión), que se
+  repinta entero: la pieza guarda la hoja una vez (`HOJAS`, un `WeakMap`) y
+  cada fila nueva solo engancha sus botones (`caja.__fila`).
+- **El Mercado** (`#mcMercadoBotones`: Ordenar, Mostrar).
+
+`fila-filtros.js` se rehace para eso (varias filas por hoja, `preparar`,
+`actualizar({ conPreparar })`) y `puestosEn` deja de saltarse el PRIMER marcado
+de un grupo de varios (en la 1512 dos rarezas contaban una). Las opciones de
+Cartas, Buscar y la Pokédex llevan el dibujo de la expansión
+(`dibujoDeOpcion`, `filaDeOpcionHtml`, `EN_FILAS` en `iconos-filtro.js`):
+rareza, tipo de carta y versión en filas con su cuenta y su casilla, y las
+energías con su símbolo y su nombre (`.chip-energia-nombre`). Con botones, la
+fila de mandos va ENTERA debajo del buscador y se desliza
+(`.mc-mandos:has(> .mc-botones-filtro)`, y en el Mercado con su id): sin eso,
+en un móvil de 390 Buscar medía 487 px y la Pokédex 602, y el Mercado 376 en
+uno de 360. Lo de la fila mide 36 a la vista. Y un
+desplegable de un solo grupo no repite su rótulo en ninguna hoja
+(`dialog[data-unico]`).
+
+Prueba: `test-tanda-1513-pantalla.mjs`.
+
 ## Tanda 1512 — Los filtros de una expansión, como Dex
 
 Sin migración. PINGU aprobó lo recomendado de «Filtros de una expansión»

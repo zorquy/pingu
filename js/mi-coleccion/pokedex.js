@@ -23,6 +23,8 @@
 import { escapeHtml } from '../html.js'
 import { bandaSeccionHtml } from '../banda-seccion.js'
 import { chapaDeVersionHtml } from './iconos-version.js'
+import { dibujoDeOpcion, filaDeOpcionHtml, EN_FILAS } from './iconos-filtro.js'
+import { rangoDeRareza } from '../rareza-escala.js'
 import { migasHtml } from './migas.js'
 import { diapoHtml, tiraHtml } from './diapos.js'
 import { rutaDeCarta } from '../carta-ruta.js'
@@ -324,7 +326,7 @@ export function gruposDeListaHtml({ mostrar = 'todos', orden = 'dex', tipos = ne
   const ordenHtml = `<div class="mc-grupo-filtro" data-hoja="orden"><h3>${tituloEnLaHoja('orden')}</h3><div class="mc-chips-filtro" role="radiogroup" aria-label="Cómo se ordenan">${ORDENES_DE_POKEDEX.filter(([v]) => conMostrar || v === 'dex' || v === 'az').map(([v, t]) => radio('data-pdxl-orden', v, orden === v, t)).join('')}</div></div>`
   const letras = Object.keys(NOMBRE_DE_LETRA).filter((l) => l !== 'Y')
   const tipoHtml = `<div class="mc-grupo-filtro" data-hoja="energia"><h3>${tituloEnLaHoja('energia')}</h3><div class="mc-chips-filtro mc-chips-energia">${letras
-    .map((l) => `<button type="button" class="chip-filtro chip-energia${tipos.has(l) ? ' activa' : ''}" data-pdxl-tipo="${l}" aria-pressed="${tipos.has(l)}" aria-label="${escapeHtml(NOMBRE_DE_LETRA[l])}" title="${escapeHtml(NOMBRE_DE_LETRA[l])}">${simboloDeTipoHtml(l, { tam: 28 })}</button>`)
+    .map((l) => `<button type="button" class="chip-filtro chip-energia-nombre${tipos.has(l) ? ' activa' : ''}" data-pdxl-tipo="${l}" aria-pressed="${tipos.has(l)}">${simboloDeTipoHtml(l, { tam: 22 })}${escapeHtml(NOMBRE_DE_LETRA[l])}</button>`)
     .join('')}</div></div>`
   return mostrarHtml + ordenHtml + tipoHtml
 }
@@ -425,7 +427,8 @@ function barraDeEspecie(grupos, cuantos, texto, { separadas = false, puedeMarcar
       <!-- Apilar (692 → 1054): juntas o separadas, con la misma memoria que
            en una expansión, y el mismo botón (pulsado = apiladas). -->
       <button type="button" class="mc-chip-mando mc-chip-icono-movil" id="pdxVariantes" data-icono="cards" aria-pressed="${separadas ? 'false' : 'true'}"><span class="mc-chip-texto">${separadas ? 'Separar' : 'Apilar'}</span></button>
-      <button type="button" class="mc-chip-mando mc-chip-icono-movil${cuantos ? ' mc-filtros-puestos' : ''}" id="pdxAbrirFiltros" data-icono="settings" aria-haspopup="dialog">
+      <span class="mc-botones-filtro" id="pdxEspecieBotones"></span>
+      <button type="button" class="mc-chip-mando mc-chip-icono-movil mc-rueda-filtros${cuantos ? ' mc-filtros-puestos' : ''}" id="pdxAbrirFiltros" data-icono="settings" aria-haspopup="dialog" aria-label="Todos los filtros" title="Todos los filtros">
         <span class="mc-chip-texto">Filtros</span><span class="mc-filtros-cuenta${cuantos ? '' : ' hidden'}">${cuantos || ''}</span>
       </button>
       ${puedeMarcar ? '<button type="button" class="mc-chip-mando mc-chip-icono-movil" id="pdxSeleccionar" data-seleccionar data-icono="checkSquare" aria-pressed="false"><span class="mc-chip-texto">Seleccionar</span></button>' : ''}
@@ -460,13 +463,18 @@ export function gruposDeEspecieHtml(grupos, puestos, { idioma = '', idiomas = []
   const chips = mostrar + grupos
     .map((g) => {
       const energia = claveEnLaHoja(g.id) === 'energia'
-      return `<div class="mc-grupo-filtro" data-hoja="${claveEnLaHoja(g.id)}"><h3>${escapeHtml(tituloEnLaHoja(g.id, g.nombre))}</h3><div class="mc-chips-filtro${energia ? ' mc-chips-energia' : ''}">${g.valores
+      // Como en una expansión (1513): rareza y tipo de carta en filas con su
+      // dibujo (la rareza, de la más común a la más rara); las energías,
+      // redondas y con su nombre.
+      const filas = EN_FILAS.has(g.id)
+      const valores = g.id === 'rarity' ? [...g.valores].sort((a, b) => (rangoDeRareza(a.crudos?.[0] || a.rotulo) ?? 999) - (rangoDeRareza(b.crudos?.[0] || b.rotulo) ?? 999)) : g.valores
+      return `<div class="mc-grupo-filtro" data-hoja="${claveEnLaHoja(g.id)}"><h3>${escapeHtml(tituloEnLaHoja(g.id, g.nombre))}</h3><div class="mc-chips-filtro${filas ? ' mc-seg-lista' : ''}">${valores
         .map(({ rotulo, crudos }) => {
           const puesto = !!puestos?.[g.id]?.has(rotulo)
           const datos = `data-egrupo="${escapeHtml(g.id)}" data-evalor="${escapeHtml(rotulo)}" aria-pressed="${puesto ? 'true' : 'false'}"`
-          const simbolo = energia ? simboloDeTipoHtml(crudos?.[0] || rotulo, { tam: 28 }) || simboloDeTipoHtml(rotulo, { tam: 28 }) : ''
-          if (simbolo) return `<button type="button" class="chip-filtro chip-energia${puesto ? ' activa' : ''}" ${datos} aria-label="${escapeHtml(rotulo)}" title="${escapeHtml(rotulo)}">${simbolo}</button>`
-          return `<button type="button" class="chip-filtro${puesto ? ' activa' : ''}" ${datos}>${escapeHtml(rotulo)}</button>`
+          if (filas) return filaDeOpcionHtml({ dibujo: dibujoDeOpcion(g.id, crudos?.[0] || rotulo) || dibujoDeOpcion(g.id, rotulo), nombre: rotulo, puesto, atributos: datos })
+          const simbolo = energia ? simboloDeTipoHtml(crudos?.[0] || rotulo, { tam: 22 }) || simboloDeTipoHtml(rotulo, { tam: 22 }) : ''
+          return `<button type="button" class="chip-filtro${simbolo ? ' chip-energia-nombre' : ''}${puesto ? ' activa' : ''}" ${datos}>${simbolo}${escapeHtml(rotulo)}</button>`
         })
         .join('')}</div></div>`
     })

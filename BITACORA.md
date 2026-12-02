@@ -4,6 +4,30 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-02 (749) — PINGU-Claude (1513 — Los botones de Dex en toda lista de cartas)
+
+**Hecho** (PINGU: «cambiar los filtros de toda la web… donde se utilice»): la
+fila de botones de la 1512 en Cartas, Buscar, la Pokédex, la ficha de un
+Pokémon y el Mercado, con las opciones dibujadas igual que en la expansión
+(rareza con sello, tipo de carta con icono, versión con chapa, energías con su
+nombre). `fila-filtros.js` admite varias filas por hoja y cuenta bien el
+primer marcado. En el móvil la fila va debajo del buscador y se desliza (antes
+de arreglarlo ensanchaba Buscar y la Pokédex). Un desplegable de un grupo ya
+no repite el rótulo.
+
+**Ficheros**: `js/mi-coleccion/fila-filtros.js`, `iconos-filtro.js`,
+`mercado.js`, `pokedex-ui.js`, `pokedex.js`, `js/mi-coleccion.js`,
+`mi-coleccion.html` (y `cartas.html` generado), `css/mi-coleccion.css`,
+`normas/coleccion.md`.
+
+**Pruebas** (rama `pruebas`): nueva `test-tanda-1513-pantalla.mjs` (mide a
+360); puestas al día 463, 714, 1054, 1369, 1372 y 1381. De 426 pruebas de Mi
+colección, las que siguen en rojo fallan igual sin la 1513 en este contenedor.
+
+**Pendiente**: la página pública de una colección (`/coleccion/…`) y los
+puestos de un evento siguen con desplegables del sistema; «La quiero» y «Las
+que doy» solo tienen Mostrar (no hace falta fila).
+
 ## 2026-12-02 (748) — PINGU-Claude (1512 — Los filtros de una expansión, como Dex)
 
 **Hecho** (PINGU aprobó lo recomendado de «Filtros de una expansión», segunda
