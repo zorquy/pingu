@@ -118,14 +118,15 @@ for (const movil of [true, false]) {
     check(`${quien} · Buscar: el orden ya no está en la barra`, (await page.$$('#mcBuscarAbrirOrden, #mcBuscarHojaOrden')).length === 0)
     await page.click('#mcBuscarAbrirFiltros')
     await page.waitForTimeout(600)
-    const chips = await page.$$eval('#mcBuscarOrdenChips [data-borden]', (bs) => bs.map((x) => ({ id: x.dataset.borden, puesto: x.getAttribute('aria-pressed'), t: x.textContent })))
-    const puesto = chips.find((c) => c.puesto === 'true')
-    check(`${quien} · Buscar: Ordenar en la hoja, con el puesto y su flecha`, chips.length >= 3 && puesto && /[↑↓]$/.test(puesto.t), JSON.stringify(chips))
-    if (puesto) {
-      await page.click(`#mcBuscarOrdenChips [data-borden="${puesto.id}"]`)
+    // Desde la 1521, el Ordenar de Buscar es el de Dex: el orden puesto y el
+    // sentido en palabras, que se cambia aparte.
+    const chips = await page.$$eval('#mcBuscarOrdenChips [data-bus-orden]', (bs) => bs.map((x) => ({ id: x.dataset.busOrden, puesto: x.getAttribute('aria-checked') })))
+    const sentidos = await page.$$eval('#mcBuscarOrdenChips [data-bus-sentido]', (bs) => bs.map((x) => ({ id: x.dataset.busSentido, puesto: x.getAttribute('aria-checked') })))
+    check(`${quien} · Buscar: Ordenar en la hoja, con el puesto y su sentido`, chips.length >= 3 && chips.some((c) => c.puesto === 'true') && sentidos.length === 2 && sentidos[0].puesto === 'true', JSON.stringify({ chips, sentidos }))
+    if (sentidos.length === 2) {
+      await page.click(`#mcBuscarOrdenChips [data-bus-sentido="${sentidos[1].id}"]`)
       await page.waitForTimeout(400)
-      const otra = await page.$eval(`#mcBuscarOrdenChips [data-borden="${puesto.id}"]`, (x) => x.textContent)
-      check(`${quien} · Buscar: pulsar el puesto le da la vuelta`, otra.slice(-1) !== puesto.t.slice(-1), `${puesto.t} → ${otra}`)
+      check(`${quien} · Buscar: el otro sentido se queda puesto`, (await page.getAttribute(`#mcBuscarOrdenChips [data-bus-sentido="${sentidos[1].id}"]`, 'aria-checked')) === 'true')
     }
     check(`${quien} · Buscar: sin errores`, errores.length === 0, errores.join(' | '))
     await ctx.close()

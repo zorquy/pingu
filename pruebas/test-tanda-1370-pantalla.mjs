@@ -5,8 +5,8 @@
 //     cambia la rejilla y el botón;
 //   · Filtros: Mostrar (Todos / Los que tengo / Los que me faltan), Ordenar
 //     (número, casi completos, los que más tienes, A–Z) y Tipo, y funcionan;
-//   · un Pokémon se ordena desde su hoja (más nuevas / más antiguas / rareza /
-//     nombre).
+//   · un Pokémon se ordena desde su hoja (desde la 1521, con los órdenes de
+//     Dex y Fecha de salida, y el sentido aparte).
 import { chromium, sembrar, BASE } from './fixtures-app.mjs'
 
 let fails = 0
@@ -93,10 +93,12 @@ for (const movil of [true, false]) {
     await page.click('#pdxAbrirFiltros')
     await page.waitForTimeout(400)
     const ordenes = await page.$$eval('#mcPdxGrupos [data-pdx-orden]', (bs) => bs.map((x) => `${x.dataset.pdxOrden}:${x.getAttribute('aria-checked')}`))
-    check(`${quien}: un Pokémon se ordena (más nuevas, más antiguas, rareza, nombre)`, ordenes.join() === 'nuevas:true,antiguas:false,rareza:false,nombre:false', ordenes)
-    await page.click('#mcPdxGrupos [data-pdx-orden="antiguas"]')
+    // Desde la 1521, los órdenes de Dex y Fecha de salida (la puesta), con el
+    // sentido aparte: «Más antiguas» es Fecha de salida al revés.
+    check(`${quien}: un Pokémon se ordena (los de Dex y Fecha de salida, puesta)`, ordenes.length === 10 && ordenes.includes('salida:true') && ordenes.includes('rareza:false') && ordenes.includes('nombre:false'), ordenes)
+    await page.click('#mcPdxGrupos [data-pdx-sentido="asc"]')
     await page.waitForTimeout(400)
-    check(`${quien}: elegir «Más antiguas» se queda puesto`, (await page.getAttribute('#mcPdxGrupos [data-pdx-orden="antiguas"]', 'aria-checked')) === 'true')
+    check(`${quien}: elegir «Las más antiguas primero» se queda puesto`, (await page.getAttribute('#mcPdxGrupos [data-pdx-sentido="asc"]', 'aria-checked')) === 'true')
     check(`${quien}: sin errores (un Pokémon)`, errores.length === 0, errores.join(' | '))
     await ctx.close()
   }
