@@ -4,6 +4,25 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-02 (753) — PINGU-Claude (1520 — La hoja de un botón de filtro, en Safari; URGENTE)
+
+**Hecho** (PINGU, con la captura de su iPhone: «cuando abres el menú de un
+filtro se rompe»): la hoja de un botón de filtro salía vacía en Safari (el
+cuerpo en `flex: 1` dentro de una hoja `fit-content`). Ahora se apoya abajo y
+mide su contenido, y el cuerpo parte de su contenido. Subido al momento por
+urgente. La 1517 («Tu 2026», apagada hasta el 15) espera aparte.
+
+**Ficheros**: `css/mi-coleccion.css`, `normas/interfaz.md`.
+
+**Pruebas**: medidas en Chromium las hojas de los botones de la expansión,
+Cartas, Buscar, la Pokédex y el Mercado en un móvil (apoyadas abajo, cuerpo a
+su medida o deslizándose). Safari no está en este contenedor: lo confirma
+PINGU en su iPhone.
+
+**Pendiente**: lo que pidió a la vez (Mostrar más claro, banderas en el idioma,
+iconos del tipo de entrenador y de las rarezas que faltan: la Estrella dorada,
+la AR y la SAR japonesas).
+
 ## 2026-12-02 (752) — PINGU-Claude (1516 — «Su panel · Sus cartas» en una colección ajena)
 
 **Hecho** (PINGU: «si es un cambio rápido, lo añadimos para subir con todo»):

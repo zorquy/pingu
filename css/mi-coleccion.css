@@ -16421,9 +16421,23 @@ dialog[data-unico] [data-hoja] > h3 { display: none; }
 .mc-panel-filtros[data-boton] .mc-panel-cuerpo { display: flex; flex-direction: column; }
 .mc-panel-filtros[data-boton='tipo'] .mc-panel-cuerpo > [data-hoja='tipo'] { order: -1; }
 .mc-panel-filtros .mc-seg-chips button { display: inline-flex; gap: var(--e-xs); align-items: center; }
+/* LA HOJA DE UN BOTÓN, A LA MEDIDA DE LO SUYO (1518b, urgente: PINGU con la
+   captura del iPhone, «cuando abres el menú de un filtro se rompe»). Era
+   `height: fit-content` con el cuerpo en `flex: 1` (base 0 %): Chromium lo
+   resuelve por el contenido, pero Safari deja ese cuerpo en CERO y la hoja
+   salía con el título y el pie y nada en medio. Ahora la hoja se apoya abajo
+   (`top: auto`) y mide lo que su contenido, hasta su tope de 92dvh, y el
+   cuerpo parte de su contenido (`flex: 0 1 auto`) y se desliza si no cabe.
+   Lo mismo en el desplegable del PC (Safari en el Mac). */
 @media (max-width: 900px) {
-  .mc-panel-filtros[data-boton][open] { height: fit-content; }
+  .mc-panel-filtros[data-boton][open] {
+    top: auto;
+    bottom: 0;
+    height: auto;
+    margin: 0;
+  }
 }
+.mc-panel-filtros[data-boton] .mc-panel-cuerpo { flex: 0 1 auto; }
 
 /* El sentido del orden, en palabras, y la lista «Por» como Dex. */
 .mc-orden-sentido {

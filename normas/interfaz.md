@@ -519,6 +519,13 @@
   ninguna palabra la casa. Antes de un dibujo nuevo, /admin → Guía de estilo,
   «Iconos para moverse». Y se mide a 360: una pestaña con icono que parta su
   nombre la parte en TODAS (torneos.css, la 1514).
+- **Un hijo `flex: 1` dentro de algo de alto automático es CERO en Safari**
+  (tanda 1520, con la captura del iPhone de PINGU: las hojas de los botones de
+  filtro salían vacías). `flex: 1` es base 0 %: Chromium lo resuelve por el
+  contenido y la prueba pasaba; Safari no. En una hoja o un desplegable que mide
+  lo que su contenido (`height: auto`, `fit-content`), el cuerpo va en
+  `flex: 0 1 auto` con `min-height: 0`; y para que una hoja modal mida lo suyo,
+  se apoya en un borde (`top: auto; bottom: 0`), nunca `fit-content`.
 - **Un menú dentro de una tarjeta que recorta no se ve** (tanda 1511, PINGU:
   «se abre hacia arriba, pero no se ve»). La fila `.tf` de /torneos lleva
   `overflow: hidden` para su banner, y el «⋯» salía cortado. Si una tarjeta

@@ -55231,6 +55231,17 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1520 — La hoja de un botón de filtro, también en Safari (urgente)
+
+Sin migración. PINGU, con la captura de su iPhone: al abrir un botón de filtro
+(Ordenar, Rareza…) la hoja salía con el título y el pie y nada en medio. La
+hoja de un botón medía `height: fit-content` con el cuerpo en `flex: 1` (base
+0 %); Chromium lo resuelve por el contenido, pero Safari deja ese cuerpo en
+cero. Ahora, en el móvil, la hoja se apoya abajo (`top: auto; bottom: 0;
+height: auto`), mide lo que su contenido hasta su tope de 92dvh, y el cuerpo
+parte de su contenido (`flex: 0 1 auto`) y se desliza si no cabe. El cuerpo va
+igual en el desplegable del PC (Safari en el Mac).
+
 ## Tanda 1516 — «Su panel · Sus cartas» en una colección ajena
 
 Sin migración. Desde la 1515 el menú de Mi colección lleva a la tuya; lo de la
