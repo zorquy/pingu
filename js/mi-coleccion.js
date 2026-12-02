@@ -3900,7 +3900,9 @@ async function abrirAlbum(setId, { push = true } = {}) {
   if (album.set !== setId || texto === pintado) return
   // Ha cambiado algo desde la última vez (o no había última vez): se repinta.
   poner(texto)
-  if (!pintado) void cargarPreciosDelAlbum(setId)
+  // También si ya se había pintado lo guardado: lo que llega puede traer
+  // cartas nuevas sin precio (solo pide las que faltan).
+  void cargarPreciosDelAlbum(setId)
   pintarAlbum()
 }
 
@@ -4421,8 +4423,11 @@ async function cargarPreciosDelAlbum(setId) {
     for (const [id, fila] of mapa) if (!guardados.has(id)) guardados.set(id, fila)
     pintarTiradoresDelAlbum()
     // «Completar el maestro» (929) suma estos precios: sin repintar la tira
-    // se quedaba con la cuenta de antes de que llegaran.
-    if (rangoDelAlbum().puesto) pintarAlbum()
+    // se quedaba con la cuenta de antes de que llegaran. Y con «Precio» puesto
+    // se repinta TODO (1524, PINGU: «solo está ordenando varias cartas»): la
+    // primera pasada ordenaba con los precios que ya había, los de tus cartas,
+    // y el resto se quedaba detrás y sin su precio hasta volver a elegirlo.
+    if (rangoDelAlbum().puesto || $('mcAlbumOrden')?.value === 'precio') pintarAlbum()
     else pintarTiraDeSet((todosLosSets || []).find((x) => x.id === setId) || null)
   } catch {}
 }

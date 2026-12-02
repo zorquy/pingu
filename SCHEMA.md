@@ -55231,6 +55231,23 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1524 — Con «Precio» ya puesto, una expansión ordena todas sus cartas
+
+PINGU: «cuando voy a una colección y está ya marcado por ordenar por precio,
+solo está ordenando varias cartas. Si le doy otra vez a ordenar por precio,
+ya me pone el precio de todas». Una expansión se pinta al momento con los
+precios que ya hay en `guardados` (los de tus cartas) y pide los demás
+(`cargarPreciosDelAlbum`); al llegar, solo se repintaba la rejilla con un
+rango de precio puesto, y si no, la tira. Ahora también con el orden en
+`precio`. Y `cargarPreciosDelAlbum` se llama también cuando lo que llega de
+la red cambia lo guardado (cartas nuevas sin precio). En un Pokémon, el
+orden se queda al pasar a otro (1370): con «Precio», al abrir el siguiente
+se piden sus precios y se repinta.
+
+Prueba: `test-tanda-1524-pantalla.mjs` (con el orden guardado en `precio`,
+al abrir: 30 de 30 con su precio, en orden, e igual que al volver a elegirlo;
+antes, 14 de 30).
+
 ## Tanda 1523 — Las filas de filtros, todas iguales y sin rueda
 
 PINGU, con la captura de una expansión en el móvil: «la rueda es los

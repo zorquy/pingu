@@ -287,6 +287,10 @@ export async function pintarEspecie(dex, { push = true } = {}) {
   soloTengo = false
   ctx.pdxIdioma = ''
   pintarEspecieFiltrada()
+  // El orden se queda al pasar de un Pokémon a otro: con «Precio» puesto, los
+  // precios de ESTE llegan después y se repinta (1524, el mismo fallo que en
+  // una expansión: si no, solo se ordenaban las que ya tenían precio).
+  if (ordenEspecie === 'precio') void ctx.cargarPreciosDe(lista.map((c) => c.id)).then(() => { if (ctx.especieAbierta === dex) pintarEspecieFiltrada() })
 }
 
 // Por colección y, dentro, por número impreso: es el orden del álbum, y

@@ -4,6 +4,20 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-02 (760) — PINGU-Claude (1524 — Con «Precio» ya puesto, una expansión ordena todas)
+
+**Hecho**: al abrir una expansión con «Precio» ya elegido solo se ordenaban
+(y llevaban precio) las cartas cuyo precio ya estaba (las tuyas); los demás
+llegaban después y no se repintaba. Ahora se repinta al llegar. Lo mismo al
+pasar de un Pokémon a otro con «Precio» puesto.
+
+**Ficheros**: `js/mi-coleccion.js`, `js/mi-coleccion/pokedex-ui.js`,
+`novedades.json`.
+
+**Pruebas** (rama `pruebas`): nueva `test-tanda-1524-pantalla.mjs`.
+
+**Pendiente**: sin subir, con 1517–1523.
+
 ## 2026-12-02 (759) — PINGU-Claude (1523 — Las filas de filtros, todas iguales y sin rueda)
 
 **Hecho**: fuera la rueda de todas las filas de cartas (expansión, Cartas,
