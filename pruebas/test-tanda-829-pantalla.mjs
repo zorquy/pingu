@@ -35,11 +35,12 @@ check('el texto va escapado', /&lt;b&gt;/.test(m.filaHtml({ tipo: 'nuevo', texto
 
 console.log('\n── 2. El fichero de novedades ──')
 const json = JSON.parse(readFileSync(`${RAIZ}/novedades.json`, 'utf8'))
-check('todas las entradas valen (tipo, fecha y texto)', json.entradas.length > 0 && d.entradasValidas(json.entradas).length === json.entradas.length)
+check('todas las entradas valen (tipo, fecha y texto; las del futuro esperan a su día, 1522)', json.entradas.length > 0 && d.entradasValidas(json.entradas, { hoy: '2999-12-31' }).length === json.entradas.length && d.entradasValidas([{ fecha: '2999-01-01', tipo: 'nuevo', texto: 'x' }]).length === 0)
 check('el mes más reciente tiene exactamente tres destacadas, cada una con su dibujo', d.destacadasDelMes(json.destacadas).lista.length === 3 && d.destacadasDelMes(json.destacadas).lista.every((x) => x.dibujo && x.enlace))
 // Cada enlace lleva a una página que existe (la regla de la 510: un camino
 // escrito es un enlace que nadie comprueba).
-const RUTAS = new Set(['/', '/foro', '/retos', '/glosario', '/cartas', '/mi-coleccion', '/evento', '/novedades', '/noticias'])
+// /tu-2026 (1517) es una redirección de netlify.toml a tu-anio.html.
+const RUTAS = new Set(['/', '/foro', '/retos', '/glosario', '/cartas', '/mi-coleccion', '/evento', '/novedades', '/noticias', '/tu-2026'])
 const existe = (h) => {
   const ruta = h.split(/[?#]/)[0]
   // /foro/<foro> y /tema/<id> son redirecciones de netlify.toml, no ficheros.
