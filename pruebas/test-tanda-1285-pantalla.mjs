@@ -64,6 +64,9 @@ async function abrir({ ruta = '/', fecha = '2026-12-12', hora = '12:00:00', huma
       localStorage.setItem('pokedoc-instalar-no', String(Date.now()))
       localStorage.setItem('pokedoc-push-no', JSON.stringify({ en: Date.now(), veces: 2 }))
       for (const s of ['inicio', 'aprender', 'cartas', 'comunidad', 'jugar']) localStorage.setItem(`pd-bienvenida-${s}`, '1')
+      // Del 15 en adelante sale una vez el pop-up de «Tu 2026» (1517), que
+      // taparía la casilla: aquí ya está visto.
+      localStorage.setItem('pd-tu-anio-pop-abierto', '1')
     } catch {}
   }, { humano, sesion, dias, LOGRO })
   await page.goto(`${BASE}${ruta}`, { waitUntil: 'domcontentloaded' })
