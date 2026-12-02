@@ -43,6 +43,9 @@ const medirFila = (page, sel) => page.evaluate((sel) => {
   }
 }, sel)
 const unaFila = (m) => m && Math.max(...m.centros) - Math.min(...m.centros) <= 4
+// Con los botones de Dex (1513) el buscador va en su fila, encima, y los
+// mandos en la de debajo: una fila es la de los mandos.
+const filaDeMandos = (m) => m && m.ids[0] === 'mc-buscador' && m.centros[0] < m.centros[1] && unaFila({ centros: m.centros.slice(1) })
 
 for (const movil of [true, false]) {
   const quien = movil ? 'móvil' : 'PC'
@@ -91,7 +94,7 @@ for (const movil of [true, false]) {
     await page.waitForSelector('#pdxEspecieBuscar', { timeout: 15000 }).catch(() => {})
     await page.waitForTimeout(1500)
     const m = await medirFila(page, '#mcPokedexPanel .mc-una-fila')
-    check(`${quien} · un Pokémon: una fila que cabe`, unaFila(m) && m.derecha <= m.ancho + 1, JSON.stringify(m))
+    check(`${quien} · un Pokémon: el buscador encima y los mandos en una fila que cabe (1513)`, filaDeMandos(m) && m.derecha <= m.ancho + 1, JSON.stringify(m))
     const cat = await page.$eval('#mcPokedexPanel .mc-una-fila select.mc-mercado', (s) => ({ cat: s.dataset.cat, ancho: s.nextElementSibling?.classList.contains('seg') ? s.nextElementSibling.getBoundingClientRect().width : 0 })).catch(() => null)
     check(`${quien} · un Pokémon: el catálogo a la vista (el slide de banderas desde la 1381)`, cat && cat.cat === 'occ' && cat.ancho > 40, JSON.stringify(cat))
     check(`${quien} · un Pokémon: Todas/Tengo/Faltan fuera de la barra`, (await page.$$('#pdxQue')).length === 0)
@@ -111,7 +114,7 @@ for (const movil of [true, false]) {
     await page.waitForSelector('#mcBuscarTodo', { timeout: 15000 }).catch(() => {})
     await page.waitForTimeout(2000)
     const m = await medirFila(page, '#mcBuscarBarra')
-    check(`${quien} · Buscar: una fila que cabe`, unaFila(m) && m.derecha <= m.ancho + 1, JSON.stringify(m))
+    check(`${quien} · Buscar: el buscador encima y los mandos en una fila que cabe (1513)`, filaDeMandos(m) && m.derecha <= m.ancho + 1, JSON.stringify(m))
     check(`${quien} · Buscar: el orden ya no está en la barra`, (await page.$$('#mcBuscarAbrirOrden, #mcBuscarHojaOrden')).length === 0)
     await page.click('#mcBuscarAbrirFiltros')
     await page.waitForTimeout(600)

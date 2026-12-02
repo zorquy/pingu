@@ -59,12 +59,13 @@ const fila = (page, sel) => page.evaluate((sel) => {
 const PANTALLAS = [
   { nombre: 'Expansiones', ruta: '/mi-coleccion?ver=album', fila: '#mcEstanteriaFila', input: '#mcEstanteriaBuscar', crece: true },
   { nombre: 'Expansiones de /cartas', ruta: '/cartas', fila: '#mcEstanteriaFila', input: '#mcEstanteriaBuscar', crece: true },
-  { nombre: 'Pokédex', ruta: '/mi-coleccion?ver=pokedex', fila: '#mcPdxMandos', input: '#mcPdxBuscar', crece: true, estrecha: true },
-  { nombre: 'Un Pokémon', ruta: '/mi-coleccion?ver=pokedex&dex=6', fila: '#mcPokedexPanel .mc-una-fila', input: '#pdxEspecieBuscar', crece: true, estrecha: true },
+  // La Pokédex y un Pokémon tampoco (1513): llevan los botones de Dex y su
+  // buscador va en su fila (test-tanda-1513 y 1369).
   // Una expansión ya no está aquí (1512): su buscador va en su propia fila,
   // con Seleccionar, y los mandos en la de abajo, que se desliza. Lo miden
   // test-tanda-1369 y test-tanda-1512.
-  { nombre: 'Buscar', ruta: '/mi-coleccion?ver=buscar', fila: '#mcBuscarBarra', input: '#mcBuscarTodo', crece: false },
+  // Buscar lleva los botones de Dex (1513): su caja va encima, en su fila.
+  { nombre: 'Buscar', ruta: '/mi-coleccion?ver=buscar', fila: '#mcBuscarBarra', input: '#mcBuscarTodo', crece: false, encima: true },
 ]
 
 for (const p of PANTALLAS) {
@@ -81,7 +82,8 @@ for (const p of PANTALLAS) {
     check(`${quien}: ${movil ? 'solo las banderas' : 'bandera y nombre'}`, m.textos.length === 2 && m.textos.every((t) => t === !movil), JSON.stringify(m.textos))
     check(`${quien}: el slide mide lo que los mandos (${movil ? 44 : 40})`, Math.abs(m.segAlto - (movil ? 44 : 40)) <= 1, m.segAlto)
     }
-    check(`${quien}: la fila cabe, en una línea y sin desbordar`, Math.max(...m.centros) - Math.min(...m.centros) <= 4 && m.derecha <= m.ancho + 1 && m.scroll <= m.ancho + 1, JSON.stringify(m))
+    const cs = p.encima ? m.centros.slice(1) : m.centros
+    check(`${quien}: la fila cabe, en una línea y sin desbordar`, Math.max(...cs) - Math.min(...cs) <= 4 && m.derecha <= m.ancho + 1 && m.scroll <= m.ancho + 1, JSON.stringify(m))
     if (FOTOS && ancho !== 360) await page.screenshot({ path: `${FOTOS}-${p.nombre.replace(/\W+/g, '')}-${ancho}.png`, clip: { x: 0, y: 0, width: ancho, height: movil ? 420 : 520 } })
     if (movil) {
       if (p.crece) {

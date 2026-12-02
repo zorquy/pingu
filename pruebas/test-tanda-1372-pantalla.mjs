@@ -44,7 +44,10 @@ for (const movil of [true, false]) {
   {
     const { ctx, page, errores } = await abrir(movil, '/mi-coleccion?ver=mercado')
     const m = await medir(page, '#mcPanelMercado .mc-mercado-barra')
-    check(`${quien} · Mercado: buscar · Filtros · Seleccionar en una fila que cabe`, unaFila(m) && m.ids.includes('mcMercadoAbrirFiltros') && m.ids.includes('mcMercadoSeleccionar'), JSON.stringify(m))
+    // Desde la 1513 (los botones de Dex) el buscador va encima y los mandos en
+    // su fila, que se desliza.
+    const mandos = m && { ...m, centros: m.centros.slice(1) }
+    check(`${quien} · Mercado: buscar encima y Filtros · Seleccionar en una fila que cabe (1513)`, m.ids[0] === 'mc-buscador' && m.centros[0] < m.centros[1] && unaFila(mandos) && m.ids.includes('mcMercadoAbrirFiltros') && m.ids.includes('mcMercadoSeleccionar'), JSON.stringify(m))
     check(`${quien} · Mercado: ni Idioma ni Orden ni «Lo que busco» en la barra`, !(await page.isVisible('#mcMercadoIdioma, #mcMercadoOrden')) && !(await page.$eval('.mc-mercado-barra', (f) => /Lo que busco|Idioma/.test(f.textContent))))
     await page.click('#mcMercadoAbrirFiltros')
     await page.waitForTimeout(400)

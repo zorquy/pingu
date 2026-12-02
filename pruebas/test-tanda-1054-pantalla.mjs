@@ -78,7 +78,9 @@ const tarjetas = (page, zona) => page.$$eval(`${zona} a[data-carta]`, (as) => as
   await page.waitForSelector('#pdxVariantes', { timeout: 6000 }).catch(() => {})
   const p = await page.evaluate(() => [...document.getElementById('pdxVariantes').parentElement.children].filter((e) => e.getBoundingClientRect().width > 0).map((e) => e.id || (e.matches('.mc-mercado') ? 'catalogo' : e.tagName)).join(','))
   // Desde la 1369 Todas/Tengo/Faltan es «Mostrar», en la hoja de Filtros.
-  check('Pokédex: Apilar · Filtros · Seleccionar y el catálogo (Mostrar, en la hoja desde la 1369)', /^pdxVariantes,pdxAbrirFiltros,pdxSeleccionar,catalogo$/.test(p), p)
+  // Desde la 1513 detrás van la raya y los botones de Dex (`display: contents`).
+  check('Pokédex: Apilar · Filtros · Seleccionar y el catálogo (Mostrar, en la hoja desde la 1369)', /^pdxVariantes,pdxAbrirFiltros,pdxSeleccionar,catalogo(,SPAN)?$/.test(p), p)
+  check('  …y los botones de Dex (1513)', (await page.locator('#pdxEspecieBotones [data-boton]:visible').count()) >= 2)
   check('  …ya sin «Solo las que me faltan» ni «Variantes juntas»', !(await page.locator('#pdxSoloFaltan').count()) && !/Variantes (juntas|separadas)/.test(await page.textContent('#mcPokedexPanel')))
   const todas = (await tarjetas(page, '#mcPokedexPanel')).length
   // Mostrar se elige en la hoja (1369): se abre, se pulsa y se cierra.
@@ -124,7 +126,8 @@ const tarjetas = (page, zona) => page.$$eval(`${zona} a[data-carta]`, (as) => as
   await page.fill('#mcBuscarTodo', 'pikachu')
   await page.waitForTimeout(1500)
   const p = await page.evaluate(() => [...document.querySelector('#mcBuscarBarra .mc-mandos').children].filter((e) => e.getBoundingClientRect().width > 0).map((e) => e.id || (e.matches('.mc-mercado') ? 'catalogo' : e.tagName)).join(','))
-  check('Buscar: Apilar · Filtros · Seleccionar · catálogo (Mostrar y Ordenar, en la hoja desde la 1369)', /^mcBuscarVariantes,mcBuscarAbrirFiltros,mcBuscarSeleccionar,catalogo$/.test(p), p)
+  check('Buscar: Apilar · Filtros · Seleccionar · catálogo (Mostrar y Ordenar, en la hoja desde la 1369)', /^mcBuscarVariantes,mcBuscarAbrirFiltros,mcBuscarSeleccionar,catalogo(,SPAN)?$/.test(p), p)
+  check('  …y los botones de Dex (1513)', (await page.locator('#mcBuscarBotones [data-boton]:visible').count()) >= 2)
   check('  …y «Solo las que tengo» ya no está', !(await page.locator('#mcBuscarSoloMias').count()))
   const todas = (await tarjetas(page, '#mcBuscarResultados')).length
   const mostrar = async (v) => {
