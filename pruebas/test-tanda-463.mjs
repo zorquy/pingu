@@ -71,9 +71,12 @@ console.log('\n── 2. La consulta manda TODAS las formas ──')
 console.log('\n── 3. La marca ──')
 {
   // Cada rareza con marca tiene que tener su figura y su acabado, y los
-  // acabados son CUATRO: más de cuatro ya no se distinguen de un vistazo.
+  // acabados eran CUATRO: más ya no se distinguen de un vistazo. La 1512 sumó
+  // el quinto a propósito, la Híper Mega dorada con el corazón negro (PINGU,
+  // con Dex delante: «esa estrella dorada con negro»), que además tiene su
+  // forma propia (cuatro puntas). Uno más se pide antes.
   const acabados = new Set(Object.values(MARCAS).map((m) => m.acabado))
-  check('hay cuatro acabados y no más', acabados.size === 4, [...acabados].join(' | '))
+  check('hay cinco acabados y no más (1512)', acabados.size === 5 && acabados.has('megahiper'), [...acabados].join(' | '))
   check('la común es un círculo', /circle/.test(marcaDeRarezaHtml('Common')), marcaDeRarezaHtml('Common').slice(0, 90))
   check('la infrecuente, un diamante', /M12 5\.2/.test(marcaDeRarezaHtml('Uncommon')))
   check('la rara, una estrella', (marcaDeRarezaHtml('Rare').match(/<path/g) || []).length === 1)

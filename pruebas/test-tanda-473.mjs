@@ -68,7 +68,10 @@ const enLaBarra = await page.evaluate(() =>
 // Desde la 1369 (una fila, como Dex) Todas/Tengo/Faltan y el orden son
 // Mostrar y Ordenar dentro de Filtros: en la barra, vista, Apilar, Filtros
 // y Seleccionar.
-check('la barra común (1369): vista, Apilar, Filtros y Seleccionar', enLaBarra.join(',') === 'mcAlbumVista,mcVistaVariantes,mcAlbumAbrirFiltros,mcMarcarAbrir', enLaBarra.join(','))
+// Desde la 1512 (los botones de Dex) la fila son los botones de filtro
+// (Ordenar, Mostrar, Rareza…), la raya, la vista, Apilar y la rueda; Seleccionar
+// se fue al lado del buscador.
+check('la fila (1512): botones, raya, vista, Apilar y la rueda', enLaBarra.join(',') === 'mcAlbumBotones,mcAlbumVista,mcVistaVariantes,mcAlbumAbrirFiltros,SPAN', enLaBarra.join(','))
 check('y ninguno de los dos dentro de la hoja',
   await page.evaluate(() => ['mcVistaVariantes', 'mcAlbumVista'].every((id) => !document.getElementById(id)?.closest('dialog'))),
   enLaBarra.join(','))

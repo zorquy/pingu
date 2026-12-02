@@ -110,7 +110,7 @@ console.log('── 2. En la pantalla ──')
   const { page, ctx, errores } = await abrir()
   check('sin errores', errores.length === 0, errores.join(' | '))
   const bulba = await ficha(page, 1), chari = await ficha(page, 6), squirtle = await ficha(page, 7), dratini = await ficha(page, 147)
-  check('Bulbasaur (tienes uno de Planta): fondo verde y claro, y su símbolo de Planta', /tipo-G/.test(bulba.clases) && verde(bulba.fondo) && lum(rgb(bulba.fondo)) > 0.7 && bulba.energia?.titulo === 'Planta' && bulba.energia.src === '/assets/energias/G.svg', JSON.stringify(bulba))
+  check('Bulbasaur (tienes uno de Planta): fondo verde y claro, y su símbolo de Planta', /tipo-G/.test(bulba.clases) && verde(bulba.fondo) && lum(rgb(bulba.fondo)) > 0.7 && bulba.energia?.titulo === 'Planta' && bulba.energia.src === '/assets/energias-redondas/G.svg', JSON.stringify(bulba))
   check('  …el símbolo existe de verdad (el SVG carga)', bulba.energia?.carga)
   check('  …y la cifra va en el color de su tipo (verde), y se lee encima (≥ 4,5)', verde(bulba.tinta) && contraste(bulba.tinta, bulba.fondo) >= 4.5, `${bulba.tinta} sobre ${bulba.fondo}: ${contraste(bulba.tinta, bulba.fondo).toFixed(2)}`)
   const chFondo = chari.fondo

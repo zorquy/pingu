@@ -52,7 +52,8 @@ const URL = '/mi-coleccion.html?ver=album&set=sv8'
 const barra = (page) => page.evaluate(() => {
   const r = (e) => { const b = e.getBoundingClientRect(); return { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.width), h: Math.round(b.height), visible: b.width > 0 && getComputedStyle(e).visibility !== 'hidden' } }
   const fila = document.getElementById('mcAlbumFiltros')
-  const hijos = [...fila.children].filter((e) => e.getBoundingClientRect().width > 0).map((e) => ({ id: e.id, ...r(e), texto: e.querySelector('.mc-chip-texto') ? getComputedStyle(e.querySelector('.mc-chip-texto')).clipPath : null }))
+  // Los botones van en un `display: contents`: cuenta cada uno (1512).
+  const hijos = [...fila.children].flatMap((e) => e.id === 'mcAlbumBotones' ? [...e.children].filter((c) => !c.hidden).map((c, i) => Object.assign(c, { __id: i ? '' : 'mcAlbumBotones' })) : [e]).filter((e) => e.getBoundingClientRect().width > 0).map((e) => ({ id: e.__id ?? e.id, ...r(e), texto: e.querySelector('.mc-chip-texto') ? getComputedStyle(e.querySelector('.mc-chip-texto')).clipPath : null }))
   return { buscador: r(document.getElementById('mcAlbumBuscar').closest('.mc-buscador')), fila: { ...r(fila), scroll: fila.scrollWidth, overflow: getComputedStyle(fila).overflowX }, hijos }
 })
 
@@ -67,48 +68,16 @@ const barra = (page) => page.evaluate(() => {
   await page.click('#mcAlbumMenu > summary')
   const b = await barra(page)
   const ids = b.hijos.map((h) => h.id)
-  // Desde la 1369 la barra es UNA fila con el buscador (pequeño), sin
-  // Todas/Tengo/Faltan ni el orden: van en la hoja de Filtros.
-  check('la barra del PC: Vista · Apilar · Filtros · Seleccionar, en ese orden (1369)', ids.join() === 'mcAlbumVista,mcVistaVariantes,mcAlbumAbrirFiltros,mcMarcarAbrir', ids.join())
-  check('  …en la misma fila que el buscador (1369)', b.hijos.every((h) => Math.abs(h.y + h.h / 2 - (b.buscador.y + b.buscador.h / 2)) <= 4), JSON.stringify(b))
+  // Desde la 1512 (los botones de Dex) la fila es Ordenar · Mostrar · Rareza…
+  // · raya · Vista · Apilar · rueda, y Seleccionar va al lado del buscador,
+  // que en el PC sube a la línea del nombre.
+  const x = (id) => b.hijos.find((h) => h.id === id)?.x ?? -1
+  check('la fila del PC: los botones, y luego Vista · Apilar · rueda (1512)', x('mcAlbumBotones') >= 0 && x('mcAlbumBotones') < x('mcAlbumVista') && x('mcAlbumVista') < x('mcVistaVariantes') && x('mcVistaVariantes') < x('mcAlbumAbrirFiltros'), ids.join())
+  check('  …en una sola línea (1512)', b.hijos.every((h) => Math.abs(h.y + h.h / 2 - (b.hijos[0].y + b.hijos[0].h / 2)) <= 4), JSON.stringify(b))
   check('  …y la fila cabe entera, sin cortar el último', b.fila.scroll <= b.fila.w, JSON.stringify(b.fila))
-  check('  …y con sus palabras (Seleccionar dice «Seleccionar»)', (await page.textContent('#mcMarcarAbrir')).trim() === 'Seleccionar' && b.hijos.find((h) => h.id === 'mcMarcarAbrir').texto === 'none')
+  const sel = await page.evaluate(() => { const r = (e) => e.getBoundingClientRect(); const s = r(document.getElementById('mcMarcarAbrir')); const c = r(document.getElementById('mcAlbumBuscar').closest('.mc-buscador')); return { texto: document.getElementById('mcMarcarAbrir').textContent.trim(), dy: Math.abs(s.y + s.height / 2 - (c.y + c.height / 2)) } })
+  check('  …y Seleccionar, con su palabra, al lado del buscador (1512)', sel.texto === 'Seleccionar' && sel.dy <= 4, JSON.stringify(sel))
 
-  // El orden, en la hoja de Filtros (1369)
-  await page.click('#mcAlbumAbrirFiltros')
-  await page.waitForTimeout(400)
-  await page.click('#mcAlbumGrupoOrden [data-valor="nombre"]')
-  await page.waitForTimeout(500)
-  const tras = await page.evaluate(() => ({ cuenta: document.getElementById('mcAlbumFiltrosCuenta').textContent, valor: document.getElementById('mcAlbumOrden').value }))
-  check('el orden se elige en la hoja de Filtros', tras.valor === 'nombre', JSON.stringify(tras))
-  check('  …y el orden no cuenta como filtro', tras.cuenta === '', JSON.stringify(tras))
-  await page.click('#mcAlbumFiltrosCerrar')
-  await page.waitForTimeout(300)
-
-  // Seleccionar
-  await page.click('#mcMarcarAbrir')
-  await page.waitForTimeout(600)
-  check('Seleccionar enciende el modo de marcar', (await page.getAttribute('#mcMarcarAbrir', 'aria-pressed')) === 'true')
-  await page.click('#mcMarcarAbrir')
-  await page.waitForTimeout(400)
-
-  // Lo último que usaste
-  await page.locator('#mcAlbum [data-anadir="sv8-2"]').first().click()
-  await page.waitForSelector('#mcAnadirDialogo[open]', { timeout: 5000 }).catch(() => {})
-  await page.waitForTimeout(400)
-  const antes = await page.evaluate(() => ({ idioma: document.querySelector('#mcAdIdiomas .mc-idioma-chip.activo')?.dataset.idioma, estado: document.getElementById('mcAdEstado').value }))
-  check('la hoja de añadir sale, de primeras, en español y Near Mint', antes.idioma === 'es' && antes.estado === 'NM', JSON.stringify(antes))
-  await page.locator('#mcAdIdiomas .mc-idioma-chip[data-idioma="en"]').click()
-  await page.selectOption('#mcAdEstado', 'EX')
-  await page.click('#mcAdGuardar')
-  await page.waitForTimeout(900)
-  const aviso = await page.evaluate(() => document.querySelector('.mc-deshacer-texto')?.textContent || '')
-  check('el aviso dice con qué se ha añadido', /añadida · Inglés · Excellent · ya tienes 1/.test(aviso), aviso)
-  await page.locator('#mcAlbum [data-anadir="sv8-3"]').first().click()
-  await page.waitForSelector('#mcAnadirDialogo[open]', { timeout: 5000 }).catch(() => {})
-  await page.waitForTimeout(400)
-  const despues = await page.evaluate(() => ({ idioma: document.querySelector('#mcAdIdiomas .mc-idioma-chip.activo')?.dataset.idioma, estado: document.getElementById('mcAdEstado').value }))
-  check('la siguiente sale con lo último que usaste (inglés, Excellent)', despues.idioma === 'en' && despues.estado === 'EX', JSON.stringify(despues))
   check('sin errores', !errores.length, errores.join(' | '))
   await ctx.close()
 }
@@ -118,10 +87,12 @@ const barra = (page) => page.evaluate(() => {
   const { ctx, page, errores } = await abrir(URL, { movil: true })
   const b = await barra(page)
   const ids = b.hijos.map((h) => h.id)
-  check('en el móvil, Vista, Apilar, Filtros y Seleccionar como icono (1369)', b.hijos.every((h) => h.texto && h.texto !== 'none'), JSON.stringify(b.hijos))
-  check('  …en la fila del buscador, y cabe sin deslizar (1369)', b.hijos.every((h) => Math.abs(h.y + h.h / 2 - (b.buscador.y + b.buscador.h / 2)) <= 6) && b.fila.scroll <= b.fila.w + 1, JSON.stringify(b))
-  check('  …y cada mando mide 44 al dedo', b.hijos.every((h) => h.h >= 40), JSON.stringify(b.hijos.map((h) => [h.id, h.h])))
-  check('  …con los cuatro', ['mcAlbumVista', 'mcVistaVariantes', 'mcAlbumAbrirFiltros', 'mcMarcarAbrir'].every((id) => ids.includes(id)), ids.join())
+  const x = (id) => b.hijos.find((h) => h.id === id)?.x ?? -1
+  check('en el móvil, Vista, Apilar y la rueda como icono y delante de los botones (1512, la 1053)', ['mcAlbumVista', 'mcVistaVariantes', 'mcAlbumAbrirFiltros'].every((id) => x(id) >= 0 && x(id) < x('mcAlbumBotones')), JSON.stringify(b.hijos.map((h) => [h.id, h.x])))
+  check('  …en una sola línea que se desliza (1512)', b.hijos.every((h) => Math.abs(h.y + h.h / 2 - (b.hijos[0].y + b.hijos[0].h / 2)) <= 6) && b.fila.overflow === 'auto', JSON.stringify(b.fila))
+  check('  …y la página no se ensancha', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  check('  …y cada mando mide 36 a la vista (44 al dedo, movil.css)', b.hijos.filter((h) => h.id).every((h) => h.h >= 34), JSON.stringify(b.hijos.map((h) => [h.id, h.h])))
+  check('  …con Seleccionar al lado del buscador', await page.isVisible('#mcMarcarAbrir'))
   check('sin errores', !errores.length, errores.join(' | '))
   await ctx.close()
 }

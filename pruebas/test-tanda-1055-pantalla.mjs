@@ -26,7 +26,10 @@ const check = (l, ok, extra = '') => {
 const BASE = process.env.PD_BASE || 'http://localhost:8892'
 
 // Mostrar y Ordenar, los primeros desde la 1369.
-const ORDEN = ['Mostrar', 'Ordenar', 'Tipo', 'Rareza', 'Tipo de carta', 'Tipo de entrenador', 'Versión', 'Precio', 'Idioma de tus copias']
+// Desde la 1512 la energía vuelve a ser «Tipo de energía»: el botón Tipo de la
+// fila junta tipo de carta, energía, fase y entrenador, y «Tipo» dentro de
+// «Tipo» no decía cuál.
+const ORDEN = ['Mostrar', 'Ordenar', 'Tipo de energía', 'Rareza', 'Tipo de carta', 'Fase', 'Tipo de entrenador', 'Versión', 'Precio', 'Idioma de tus copias']
 const browser = await chromium.launch()
 const SETS = [
   { id: 'sv8', name: 'Chispas Fulgurantes', serie_id: 'sv', market: 'WEST', release_date: '2024-11-08', card_count_official: 6, card_count_total: 6 },
@@ -83,7 +86,7 @@ const comun = (nombre, h) => {
   check(`${nombre}: arriba «Filtros» y el ✕, sin «Borrar todo»`, h.cab[0] === 'Filtros' && h.cab.length === 2 && !h.cab.some((t) => /Borrar/.test(t)), h.cab.join(' | '))
   check(`${nombre}: abajo «Limpiar» a la izquierda y «Ver N cartas»`, h.pie.length === 2 && h.pie[0].t === 'Limpiar' && /^Ver \d+ cartas?$|^Ninguna carta/.test(h.pie[1].t) && h.pie[0].x < h.pie[1].x, JSON.stringify(h.pie))
   check(`${nombre}: los grupos en el orden común`, enOrden(h.titulos), h.titulos.join(' · '))
-  check(`${nombre}: sin los nombres viejos`, !h.titulos.some((t) => /Categoría|Tipo de energía|Contar solo|Precio de cada|Precio por copia/.test(t)), h.titulos.join(' · '))
+  check(`${nombre}: sin los nombres viejos`, !h.titulos.some((t) => /Categoría|^Tipo$|Contar solo|Precio de cada|Precio por copia/.test(t)), h.titulos.join(' · '))
 }
 
 // 1. Cartas (móvil)
@@ -94,7 +97,7 @@ const comun = (nombre, h) => {
   const h = await hoja(page, 'mcPanelFiltros')
   comun('Cartas', h)
   check('Cartas: sin bloques plegables', h.bloques === 0, h.bloques)
-  check('Cartas: Tipo, Rareza, Versión, Precio, Idioma de tus copias delante; Expansión y Estado detrás de la raya', ['Tipo', 'Rareza', 'Versión', 'Precio', 'Idioma de tus copias'].every((t) => h.titulos.includes(t)) && h.titulos.includes('| Expansión') && h.titulos.includes('| Estado'), h.titulos.join(' · '))
+  check('Cartas: Tipo de energía, Rareza, Versión, Precio, Idioma de tus copias delante; Expansión y Estado detrás de la raya', ['Tipo de energía', 'Rareza', 'Versión', 'Precio', 'Idioma de tus copias'].every((t) => h.titulos.includes(t)) && h.titulos.includes('| Expansión') && h.titulos.includes('| Estado'), h.titulos.join(' · '))
   check('Cartas: el idioma de tus copias en chips', await page.locator('#mcPanelFiltros [data-hoja="idioma"] .mc-seg button').count() >= 3)
   const cuantas = () => page.locator('#mcCartas .mc-carta').count()
   const antes = await cuantas()
@@ -144,7 +147,7 @@ const comun = (nombre, h) => {
   await page.waitForTimeout(500)
   const h = await hoja(page, 'mcPdxPanelFiltros')
   comun('Pokédex', h)
-  check('Pokédex: Tipo, Rareza e Idioma de tus copias', ['Tipo', 'Rareza', 'Idioma de tus copias'].every((t) => h.titulos.includes(t)), h.titulos.join(' · '))
+  check('Pokédex: Tipo de energía, Rareza e Idioma de tus copias', ['Tipo de energía', 'Rareza', 'Idioma de tus copias'].every((t) => h.titulos.includes(t)), h.titulos.join(' · '))
   check('Pokédex: el Tipo va como símbolo', (await page.locator('#mcPdxGrupos [data-hoja="energia"] img.mc-energia').count()) >= 2)
   const tengo = () => page.locator('#mcPokedexPanel .pdx-carta.tengo').count()
   const antes = await tengo()

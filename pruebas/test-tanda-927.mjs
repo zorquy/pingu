@@ -123,7 +123,9 @@ console.log('── 2. Una fila: buscar, vista, apilar y filtros ──')
   // Desde la 1053 el buscador va en su fila y los mandos debajo, también en
   // el PC (con Todas/Tengo/Faltan, el orden y Seleccionar no cabían al lado).
   // Desde la 1369 (una fila, como Dex), el buscador va en la MISMA fila.
-  check('el buscador y los mandos, en una fila (1369)', misma(r.buscar, r.vista) && misma(r.vista, r.apilar) && misma(r.apilar, r.filtros), JSON.stringify(r))
+  // Desde la 1512 el buscador sube a la línea del nombre y los mandos van en
+  // la fila de los botones de filtro, debajo.
+  check('los mandos en una fila, debajo del buscador (1512)', r.buscar.b <= r.vista.t && misma(r.vista, r.apilar) && misma(r.apilar, r.filtros), JSON.stringify(r))
   check('  …en ese orden, de izquierda a derecha', r.vista.r <= r.apilar.l && r.apilar.r <= r.filtros.l, JSON.stringify(r))
   // Con el ratón son controles densos (la 312): los 44 van con el dedo, abajo.
   check('  …y los tres botones, de la misma altura', r.vista.h === r.apilar.h && r.apilar.h === r.filtros.h && r.vista.h >= 32, JSON.stringify(r))
@@ -250,7 +252,9 @@ console.log('── 5. Para cambio y Versión ──')
   await page.click('#mcAlbumTodas')
   await page.waitForTimeout(200)
   const opciones = await page.evaluate(() => [...document.querySelectorAll('#mcAlbumGrupoVersion [data-valor]')].map((b) => b.textContent.trim()).join())
-  check('«Versión»: Todas, Normal y Reverse holo (las que hay en el set)', opciones === 'Todas,Normal,Reverse holo', opciones)
+  // Desde la 1512 son filas con su chapa y su cuenta, sin «Todas» (no marcar
+  // ninguna es todas).
+  check('«Versión»: Normal y Reverse holo, con cuántas (las que hay en el set; 1512)', /^Normal\d+,Reverse holo\d+$/.test(opciones), opciones)
   await page.click('#mcAlbumGrupoVersion [data-valor="reverse"]')
   await page.waitForTimeout(300)
   const n1 = await page.evaluate(() => document.querySelectorAll('#mcAlbum [data-carta]').length)
@@ -275,8 +279,8 @@ console.log('── 6. En el móvil ──')
     const caja = (id) => { const e = document.getElementById(id); const b = e.getBoundingClientRect(); const a = getComputedStyle(e, '::after'); const f = a.position === 'absolute' ? (-parseFloat(a.top) || 0) : 0; return { t: Math.round(b.top - f), b: Math.round(b.bottom + f), l: Math.round(b.left), r: Math.round(b.right) } }
     return { buscar: caja('mcAlbumBuscar'), vista: caja('mcAlbumVista'), apilar: caja('mcVistaVariantes'), filtros: caja('mcAlbumAbrirFiltros'), ancho: innerWidth, desborda: document.documentElement.scrollWidth > innerWidth }
   })
-  // Desde la 1369, el buscador en la misma fila que los mandos.
-  check('el buscador y los tres mandos, en una fila (1369)', Math.abs((r.buscar.t + r.buscar.b) / 2 - (r.vista.t + r.vista.b) / 2) < 6 && Math.abs(r.vista.t - r.apilar.t) < 4 && Math.abs(r.apilar.t - r.filtros.t) < 4, JSON.stringify(r))
+  // Desde la 1512, el buscador en su fila y los tres mandos en la de abajo.
+  check('el buscador encima y los tres mandos en una fila (1512)', r.buscar.b <= r.vista.t && Math.abs(r.vista.t - r.apilar.t) < 4 && Math.abs(r.apilar.t - r.filtros.t) < 4 && !r.desborda, JSON.stringify(r))
   // Una fila que se desliza (1038): lo que no cabe se ve deslizando, sin que la PÁGINA desborde.
   check('  …sin salirse de la pantalla', !r.desborda, JSON.stringify(r))
   check('  …y con el dedo miden 44 de alto', [r.vista, r.apilar, r.filtros].every((x) => x.b - x.t >= 44), JSON.stringify(r))

@@ -51,11 +51,22 @@ for (const movil of [true, false]) {
     const { ctx, page, errores } = await abrir(movil, '/mi-coleccion?ver=album&set=sv08&catalogo=WEST')
     await page.waitForSelector('#mcAlbumBuscar', { timeout: 15000 }).catch(() => {})
     await page.waitForTimeout(1500)
-    const m = await medirFila(page, '.mc-album-busca')
-    check(`${quien} · expansión: buscador y mandos en una fila`, unaFila(m), JSON.stringify(m))
-    check(`${quien} · expansión: nada se sale por la derecha`, m && m.derecha <= m.ancho + 1, JSON.stringify(m))
-    check(`${quien} · expansión: el buscador es pequeño (≤ 260) y se puede usar (≥ 96)`, m && m.buscador <= 261 && m.buscador >= 96, m?.buscador)
-    check(`${quien} · expansión: Filtros y Seleccionar a la vista`, m && m.ids.includes('mcAlbumAbrirFiltros') && m.ids.includes('mcMarcarAbrir'), m?.ids)
+    // Desde la 1512 (los botones de Dex) el buscador va en su fila con
+    // Seleccionar (en el PC, en la línea del nombre) y los mandos en la fila de
+    // abajo, que se desliza: lo que mide aquí es que esa fila sea UNA línea y
+    // que la página no se ensanche.
+    const m = await page.evaluate(() => {
+      const fila = document.getElementById('mcAlbumFiltros')
+      const vis = [...fila.querySelectorAll(':scope > *, :scope > .mc-botones-filtro > *')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2 })
+      const rs = vis.map((e) => e.getBoundingClientRect())
+      const busc = document.getElementById('mcAlbumBuscar').closest('.mc-buscador').getBoundingClientRect()
+      const sel = document.getElementById('mcMarcarAbrir').getBoundingClientRect()
+      return { centros: rs.map((r) => Math.round(r.top + r.height / 2)), ancho: document.documentElement.clientWidth, pagina: document.documentElement.scrollWidth, buscador: Math.round(busc.width), selDy: Math.abs(sel.top + sel.height / 2 - (busc.top + busc.height / 2)), ids: vis.map((e) => e.id || e.dataset.boton || '') }
+    })
+    check(`${quien} · expansión: los mandos en una fila (1512)`, unaFila(m), JSON.stringify(m))
+    check(`${quien} · expansión: la página no se ensancha`, m.pagina <= m.ancho + 1, JSON.stringify(m))
+    check(`${quien} · expansión: el buscador se puede usar (≥ 96) y Seleccionar va a su lado (1512)`, m.buscador >= 96 && m.selDy <= 4, JSON.stringify(m))
+    check(`${quien} · expansión: la rueda y Ordenar a la vista`, m.ids.includes('mcAlbumAbrirFiltros') && m.ids.includes('orden'), m.ids)
     check(`${quien} · expansión: ni Todas/Tengo/Faltan ni el orden en la barra`, (await page.$$('#mcAlbumQue, #mcAlbumAbrirOrden, #mcAlbumHojaOrden')).length === 0)
     await page.click('#mcAlbumAbrirFiltros')
     await page.waitForTimeout(600)

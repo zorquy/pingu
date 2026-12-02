@@ -85,7 +85,9 @@ console.log('── 1–4. En el móvil ──')
   })
   check('una fila: volver, el nombre y «⋯»', r.fila, JSON.stringify(r))
   check('  …volver es un icono de 44 que sigue diciendo adónde (para quien no ve)', r.volver && r.volver.ancho >= 44 && r.volver.ancho <= 52 && r.volver.alto >= 44 && /Expansiones/.test(r.volver.nombre), JSON.stringify(r.volver))
-  check('el buscador, la vista y «Filtros», en una fila (1369)', r.filtrosAlLado && r.vistaEnFila, JSON.stringify(r))
+  // Desde la 1512 (los botones de Dex) el buscador va encima (en el PC, en la
+  // línea del nombre) y la vista y la rueda en la fila de los botones.
+  check('la vista y la rueda en la fila de los botones, el buscador aparte (1512)', !r.filtrosAlLado && r.vistaEnFila, JSON.stringify(r))
   check('una barra de progreso: «4 de 18 · 22 %» y lo que vale lo tuyo', /^4 de 18 · 22 %/.test(r.linea) && /€/.test(r.linea) && r.barra === '22' && r.relleno === '22%', JSON.stringify(r))
   check('  …y sin el carrusel ni sus puntos', r.carrusel === 0, String(r.carrusel))
 

@@ -30,6 +30,10 @@ console.log('── 1. La rareza precisa que no tiene marca ──')
   check('pero la gruesa sí', marcaDeRarezaHtml('Ultra Rare') !== '')
   check('así que la carta la tiene por el respaldo', marcaDeCartaHtml(GX) !== '', marcaDeCartaHtml(GX))
   check('  …y es la de la gruesa', marcaDeCartaHtml(GX) === marcaDeRarezaHtml('Ultra Rare'))
+  // La familia (1512) es para los chips de un filtro, y para la carta, el
+  // último recurso: aquí manda la gruesa.
+  check('  …aunque por familia sería la de Holo (1512, solo si se pide)', marcaDeRarezaHtml('Rare Holo GX', { familia: true }) === marcaDeRarezaHtml('Rare Holo'))
+  check('  …y sin gruesa, la carta lleva la de su familia', marcaDeCartaHtml({ rarity: '', rarity_en: 'Rare Holo GX' }) === marcaDeRarezaHtml('Rare Holo'))
 }
 
 console.log('── 2. Y cuando la precisa SÍ tiene marca, manda ella ──')

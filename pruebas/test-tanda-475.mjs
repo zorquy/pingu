@@ -60,7 +60,9 @@ const enLaBarra = await page.evaluate(() =>
   // solo salen en el ordenador de tres columnas.
   [...document.querySelectorAll('#mcArchivadorZona .mc-album-barra > *')].filter((e) => getComputedStyle(e).display !== 'none').map((e) => e.id || e.tagName))
 // Desde la 856 son TRES: el botón «‹ Expansiones» va el primero en esta fila.
-check('tres cosas y nada más: el volver, el nombre y el menú (856)', enLaBarra.length === 3 && enLaBarra[0] === 'mcAlbumMigas', enLaBarra.join(','))
+// Desde la 1512, en el PC el buscador y Seleccionar suben a esta línea
+// (`colocarBuscadorDelAlbum`): volver, nombre, buscador, Seleccionar y menú.
+check('el volver, el nombre, el buscador, Seleccionar y el menú (856, 1512)', enLaBarra.length === 5 && enLaBarra[0] === 'mcAlbumMigas' && enLaBarra[3] === 'mcMarcarAbrir' && enLaBarra[4] === 'mcAlbumMenu', enLaBarra.join(','))
 // Desde la 749 el título va dentro de su bloque, con el logo al lado.
 check('el título y el menú', (await page.evaluate(() => !!document.querySelector('#mcArchivadorZona .mc-album-barra > .mc-album-nombre #mcAlbumTitulo'))) && enLaBarra.includes('mcAlbumMenu'), enLaBarra.join(','))
 // La fila de cuatro iconos ya no existe.

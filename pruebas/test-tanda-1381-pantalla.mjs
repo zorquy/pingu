@@ -61,7 +61,9 @@ const PANTALLAS = [
   { nombre: 'Expansiones de /cartas', ruta: '/cartas', fila: '#mcEstanteriaFila', input: '#mcEstanteriaBuscar', crece: true },
   { nombre: 'Pokédex', ruta: '/mi-coleccion?ver=pokedex', fila: '#mcPdxMandos', input: '#mcPdxBuscar', crece: true, estrecha: true },
   { nombre: 'Un Pokémon', ruta: '/mi-coleccion?ver=pokedex&dex=6', fila: '#mcPokedexPanel .mc-una-fila', input: '#pdxEspecieBuscar', crece: true, estrecha: true },
-  { nombre: 'Una expansión', ruta: '/mi-coleccion?ver=album&set=sv08&catalogo=WEST', fila: '.mc-album-busca', input: '#mcAlbumBuscar', crece: true, sinCatalogo: true },
+  // Una expansión ya no está aquí (1512): su buscador va en su propia fila,
+  // con Seleccionar, y los mandos en la de abajo, que se desliza. Lo miden
+  // test-tanda-1369 y test-tanda-1512.
   { nombre: 'Buscar', ruta: '/mi-coleccion?ver=buscar', fila: '#mcBuscarBarra', input: '#mcBuscarTodo', crece: false },
 ]
 
