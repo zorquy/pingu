@@ -55231,6 +55231,17 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1516 — «Su panel · Sus cartas» en una colección ajena
+
+Sin migración. Desde la 1515 el menú de Mi colección lleva a la tuya; lo de la
+otra persona se elige en SU cabecera: `.mc-ajena-vistas` (dentro de
+`.mc-hero-quien`, solo con `!esMia`), dos botones `data-ajena-pestania`
+(resumen y album) que llaman a `cambiarPestania` y conservan el `?u=`. Se
+encienden como el botón del menú que les toca (`data-tambien`: «Sus cartas»
+cubre Pokédex, Álbumes y Productos). En el móvil ocupan la fila entera.
+
+Prueba: `test-tanda-1515-pantalla.mjs` (apartado 1516).
+
 ## Tanda 1514 — Navegar más fácil y más visual
 
 Sin migración. PINGU eligió todo lo recomendado de «Navegar más fácil» (A–F, el

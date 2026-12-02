@@ -4,6 +4,18 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-02 (752) — PINGU-Claude (1516 — «Su panel · Sus cartas» en una colección ajena)
+
+**Hecho** (PINGU: «si es un cambio rápido, lo añadimos para subir con todo»):
+en la cabecera de la colección de otra persona, «Su panel» y «Sus cartas», que
+se mueven dentro de la suya (el menú de la lateral lleva a la tuya desde la
+1515).
+
+**Ficheros**: `js/mi-coleccion.js`, `css/mi-coleccion.css`,
+`normas/coleccion.md`.
+
+**Pruebas** (rama `pruebas`): `test-tanda-1515-pantalla.mjs`, apartado 1516.
+
 ## 2026-12-02 (751) — PINGU-Claude (1514 — Navegar más fácil y más visual)
 
 **Hecho** (PINGU: «dale con lo recomendado» de «Navegar más fácil»): iconos en

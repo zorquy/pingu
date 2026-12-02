@@ -5539,6 +5539,12 @@ function cambiarPestania(nueva, { push = true } = {}) {
     // Las de Cartas (1366) son botones de una fila, no pestañas de un menú.
     b.setAttribute(b.closest('.mc-cartas-pestanas') ? 'aria-pressed' : 'aria-selected', String(activa))
   }
+  // «Su panel · Sus cartas» de una colección ajena (1516): encendido como el
+  // botón del menú que le toca (Cartas cubre también Pokédex, Álbumes…).
+  for (const b of document.querySelectorAll('[data-ajena-pestania]')) {
+    const delMenu = document.querySelector(`#mcMenu [data-pestania="${b.dataset.ajenaPestania}"]`)
+    b.setAttribute('aria-pressed', String(b.dataset.ajenaPestania === nueva || (delMenu?.dataset.tambien || '').split(' ').includes(nueva)))
+  }
   ponerPestanasDeCartas(nueva)
   centrarPestaniaActiva()
   esqueletoDelPanel()
@@ -7541,6 +7547,17 @@ async function iniciar() {
     // Mirando la colección de otro no hay nada que añadir: los bolsillos
     // salen sin mando (bolsilloHtml) y esta línea sobraría en pantalla.
     $('mcTocarOpciones').classList.add('hidden')
+    // SU PANEL Y SUS CARTAS, en su cabecera (1516). Desde la 1515 el menú de
+    // Mi colección lleva a la tuya, así que lo suyo se elige aquí (PINGU: «si
+    // es un cambio rápido, lo añadimos»). Se mueve dentro de su colección y
+    // se queda el `?u=`.
+    $('mcHero')?.querySelector('.mc-hero-quien')?.insertAdjacentHTML('beforeend', `<nav class="seg mc-ajena-vistas" aria-label="Su colección">${[['resumen', 'barChart', 'Su panel'], ['album', 'cards', 'Sus cartas']]
+      .map(([v, ico, t]) => `<button type="button" class="seg-btn" data-ajena-pestania="${v}" aria-pressed="false"><span class="seg-ico seg-ico-chico" aria-hidden="true">${icons[ico](16)}</span>${t}</button>`)
+      .join('')}</nav>`)
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest?.('[data-ajena-pestania]')
+      if (b) cambiarPestania(b.dataset.ajenaPestania)
+    })
   }
   pintarCompartir()
   // La hoja de ordenar se pinta UNA vez al arrancar, no al abrirla: el

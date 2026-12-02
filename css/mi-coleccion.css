@@ -16642,3 +16642,10 @@ dialog[data-unico] [data-hoja] > h3 { display: none; }
 }
 .chip-energia-nombre { gap: var(--e-xs); }
 .chip-energia-nombre .mc-energia { border-radius: 50%; }
+
+/* ── 1516: «Su panel · Sus cartas» en la cabecera de una colección ajena ── */
+.mc-ajena-vistas { margin-left: auto; }
+@media (max-width: 599px) {
+  .mc-ajena-vistas { flex: 1 1 100%; margin-left: 0; }
+  .mc-ajena-vistas .seg-btn { flex: 1 1 0; justify-content: center; }
+}
