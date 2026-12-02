@@ -116,6 +116,7 @@ export const SECCIONES_AVISOS = [
     // El ciclo (1491): la vuelta (con su recordatorio de los tres días) y el mes.
     { id: 'vuelve', titulo: 'Si llevas semanas sin entrar, lo que te has perdido', tipos: ['vuelve', 'bienvenida_racha'] },
     { id: 'mes', titulo: 'Tu mes en cartas, el día 1 de cada mes', tipos: ['tu_mes'] },
+    { id: 'tu-anio', titulo: 'Tu año en PokeDoc, en diciembre', tipos: ['tu_anio'] },
     { id: 'equipo', titulo: 'Novedades y avisos del equipo de PokeDoc', tipos: ['aviso_equipo'] },
   ] },
 ]

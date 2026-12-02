@@ -33,6 +33,7 @@
     }
   ],
   "entradas": [
+    { "fecha": "2026-12-15", "tipo": "nuevo", "texto": "Ya está aquí tu 2026 en PokeDoc: tus cartas del año en historias, con tu carta más cara, tu Pokémon, tu energía, tu forma de coleccionar y cómo vas frente a toda la comunidad. Al final, una imagen para compartir (los euros, solo si quieres). Y «El 2026 de PokeDoc», con lo que hemos coleccionado entre todos.", "enlace": "/tu-2026" },
     { "fecha": "2026-12-02", "tipo": "mejora", "texto": "Buscar y cada Pokémon de la Pokédex se ordenan igual que una expansión: por precio (con el precio en cada carta), rareza, nombre, copias, lo que te falta, energía, Pokédex, ilustrador o fecha. Y más dibujos en los filtros: banderas en los idiomas, iconos en Mostrar y en el tipo de entrenador, y el sello de las rarezas japonesas y de la Estrella dorada.", "enlace": "/mi-coleccion?ver=buscar" },
     { "fecha": "2026-12-02", "tipo": "arreglo", "texto": "En el iPhone, al abrir un botón de filtro (Ordenar, Rareza, Tipo…) la hoja salía vacía. Ya se ve entera.", "enlace": "/cartas" },
     { "fecha": "2026-12-02", "tipo": "mejora", "texto": "En la colección de otra persona, «Su panel» y «Sus cartas» en su cabecera: pasas de su valor a sus cartas sin salir de su colección.", "enlace": "/usuarios" },

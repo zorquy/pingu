@@ -4,6 +4,26 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-02 (758) — PINGU-Claude (1522 — «Tu 2026 ya está aquí»: el aviso y el correo del 15)
+
+**Hecho**: la base (pg_cron) deja el 15 de diciembre el aviso en la campana y
+el correo «Tu 2026 en PokeDoc ya está aquí» a quien ha apuntado cartas este
+año, una vez y según Ajustes. La línea de novedades va con fecha del 15 y
+/novedades ya no enseña lo de fechas futuras.
+
+**MIGRACIÓN**: `supabase-migration-1522-tu-anio-aviso.sql`.
+
+**Ficheros**: `supabase-migration-1522-tu-anio-aviso.sql` (nuevo),
+`js/email-plantilla.js`, `js/notifications.js`, `js/avisos-prefs.js`,
+`netlify/functions/baja-correo.mjs`, `js/novedades-datos.js`,
+`novedades.json`.
+
+**Pruebas** (rama `pruebas`): nueva `test-tanda-1522.mjs`; la 829 acepta
+/tu-2026 y las novedades futuras.
+
+**Pendiente**: «Tu 2026» completo (1517, 1518, 1519 y 1522) espera al push y a
+sus tres migraciones (1518, 1519, 1522), además de la 1510.
+
 ## 2026-12-02 (757) — PINGU-Claude (1519 — «Tu 2026»: tú frente a PokeDoc y «El 2026 de PokeDoc»)
 
 **Hecho**: la base calcula cada noche (pg_cron, solo de diciembre al 20 de

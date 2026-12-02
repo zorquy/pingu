@@ -55231,6 +55231,28 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1522 — «Tu 2026 ya está aquí»: el aviso y el correo del 15
+
+**Con migración**: `supabase-migration-1522-tu-anio-aviso.sql`. La función
+`tu_anio_avisar(anio, siempre)` (security definer, solo pg_cron, cada hora a
+los 5: `pokedoc-tu-anio-aviso`) coge, del 15 al 21 de diciembre y de 10 a 21
+en España, hasta 400 personas con cartas apuntadas en el año que aún no lo
+tengan, y a cada una le deja el aviso (`user_notifications`, tipo `tu_anio`,
+a `/tu-2026?ver=1`) y su correo en `email_outbox` (tipo `tu_anio`,
+`thread_key` `tu_anio:2026`, `preview` `{ nombre, cartas, anio }`). Cada
+canal respeta Ajustes, y quien apagó los dos no cuenta (si no, los pendientes
+no bajarían nunca). Va con un bucle y no con «select … into»: el SQL Editor
+lo lee como crear una tabla (1281).
+
+- **El correo** (`renderTuAnio`, `asuntoDeTuAnio` en email-plantilla.js, del
+  ciclo: la mascota en el oro de Colección, sus cartas del año y el botón «Ver
+  mi 2026»); en EJEMPLOS_DE_CORREO, en la baja de un clic y en Ajustes («Tu
+  año en PokeDoc, en diciembre», campana y correo).
+- **La línea de novedades** va con fecha del 15 y `entradasValidas` ya no
+  pinta lo de fechas futuras: sale sola ese día.
+
+Prueba: `test-tanda-1522.mjs` (con la migración contra PostgreSQL).
+
 ## Tanda 1519 — «Tu 2026»: tú frente a PokeDoc y «El 2026 de PokeDoc»
 
 **Con migración**: `supabase-migration-1519-el-anio-de-pokedoc.sql`. La tabla

@@ -64,6 +64,7 @@ const NOMBRES = {
   bienvenida_racha: 'el recordatorio de tu primera racha',
   vuelve: 'los correos de cuando llevas tiempo sin entrar',
   tu_mes: 'el correo de tu mes en cartas',
+  tu_anio: 'el correo de tu año en PokeDoc',
 }
 const TIPOS = Object.keys(NOMBRES)
 

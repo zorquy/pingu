@@ -67,6 +67,8 @@ export const NOTIFICATION_TYPES = {
   resumen_lunes: 'El resumen de tu semana, los lunes',
   // Lo que el equipo manda a todo el mundo desde /admin → Avisos (1120).
   aviso_equipo: 'Novedades y avisos del equipo de PokeDoc',
+  // «Tu 2026 en PokeDoc ya está aquí» (1522): una vez, el 15 de diciembre.
+  tu_anio: 'Tu año en PokeDoc, en diciembre',
   // La víspera de un evento al que vas (1415): quién allí da lo que buscas.
   evento_vispera: 'La víspera de un evento al que vas: quién lleva lo que buscas',
   // El premio de invitar (1493): tu invitado juega su primer reto y os lleváis
@@ -120,6 +122,7 @@ export const EMAIL_TYPES = {
   // crear la cuenta); su recordatorio de los tres días va con «vuelve».
   vuelve: 'Si llevas semanas sin entrar, lo que te has perdido',
   tu_mes: 'Tu mes en cartas, el día 1 de cada mes',
+  tu_anio: 'Tu año en PokeDoc, en diciembre',
   // Torneos (tanda 223). Hasta ahora estos avisos salían SOLO por push,
   // que en un iPhone sin la web instalada como app no existe: quien se
   // apuntaba a un torneo podía no enterarse ni de que su ronda había

@@ -137,6 +137,8 @@ export const TEXTOS_POR_TIPO = {
   bienvenida_racha: { cta: 'Jugar el reto de hoy', pie: 'Recibes este correo porque creaste tu cuenta hace unos días. Solo te lo mandamos una vez.' },
   vuelve: { cta: 'Volver a PokeDoc', pie: 'Recibes este correo porque llevas unas semanas sin entrar. Como mucho, uno cada dos meses.' },
   tu_mes: { cta: 'Ver mi colección', pie: 'Recibes este correo una vez al mes porque tienes tu colección en PokeDoc.' },
+  // Tu año (1522): una vez, el 15 de diciembre (lo encola la base con pg_cron).
+  tu_anio: { cta: 'Ver mi 2026', pie: 'Recibes este correo una vez al año porque has apuntado cartas en PokeDoc este año.' },
 
   // Tiendas (1067): van a un email sin cuenta, desde tienda-decidir.
   tienda_aceptada: { cta: 'Crear la cuenta de la tienda', pie: 'Recibes este correo porque pediste acceso para tu tienda en PokeDoc.' },
@@ -176,6 +178,7 @@ export const FAMILIA_POR_TIPO = {
   bienvenida_racha: 'resumen',
   vuelve: 'resumen',
   tu_mes: 'resumen',
+  tu_anio: 'resumen',
   torneo_apertura: 'torneos',
   torneo_recordatorio: 'torneos',
   torneo_cancelado: 'torneos',
@@ -647,9 +650,10 @@ const GIF_CICLO = {
   bienvenida_racha: '/assets/correo/mascota-saludar.gif',
   vuelve: '/assets/correo/mascota-triste.gif',
   tu_mes: '/assets/correo/mascota-bailar.gif',
+  tu_anio: '/assets/correo/mascota-bailar.gif',
 }
 // La cabecera de «Tu mes» va en el oro de Colección (el GIF se sacó sobre él).
-const FONDO_CICLO = { tu_mes: '#6b4404' }
+const FONDO_CICLO = { tu_mes: '#6b4404', tu_anio: '#6b4404' }
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
 export const nombreDeMes = (mes) => MESES[Number(String(mes || '').slice(5, 7)) - 1] || ''
 const pctTexto = (n) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(Math.round(Number(n) || 0))} %`
@@ -877,8 +881,35 @@ export function renderTuMes({ mes = '', valor = 0, cambio = null, pct = null, nu
   return { subject: asunto, html: envoltorio({ preheader: lineas.filter(Boolean).slice(0, 2).join(' · '), contenido, ancho: 600 }), text }
 }
 
+// ── 1522: «Tu 2026 en PokeDoc ya está aquí» (el 15 de diciembre) ──
+// Lo encola la base (`tu_anio_avisar`, supabase-migration-1522) con
+// `{ nombre, cartas, anio }`: las cifras de verdad están en las historias.
+export const asuntoDeTuAnio = ({ nombre = '', anio = 2026 } = {}) => (nombre ? `${nombreCorto(nombre)}, tu ${anio} en PokeDoc ya está aquí` : `Tu ${anio} en PokeDoc ya está aquí`)
+
+export function renderTuAnio({ nombre = '', cartas = 0, anio = 2026, siteUrl, unsubscribeUrl, propio = null }) {
+  const tipo = 'tu_anio'
+  const asunto = sanitizeHeader(asuntoConPropio(asuntoDeTuAnio({ nombre, anio }), propio))
+  const { cta: verbo, pie } = textosDeTipo(tipo, propio)
+  const url = absoluteUrl(siteUrl, '/tu-2026?ver=1')
+  const n = Number(cartas) || 0
+  const losas = [
+    n > 0 ? { cifra: String(n), texto: n === 1 ? 'carta este año' : 'cartas este año', ruta: '/tu-2026?ver=1' } : null,
+    { cifra: 'Tu Pokémon', texto: 'el que más has juntado', ruta: '/tu-2026?ver=1' },
+    { cifra: 'Tu forma', texto: 'de coleccionar', ruta: '/tu-2026?ver=1' },
+  ].filter(Boolean)
+  const intro = limpiarPropio(propio).intro || 'Tus cartas del año, tu carta más cara, tu Pokémon, tu energía y tu forma de coleccionar, contados en historias. Y al final, una imagen para compartir.'
+  const contenido = `${cabeceraCiclo({ siteUrl, tipo, titulo: `Tu ${anio} en PokeDoc`, sub: 'Tu año en cartas, en historias' })}
+      <tr><td style="padding:20px 24px 0;font-family:${FUENTE};font-size:15px;line-height:1.55;color:#374151;">${escapeHtml(intro)}</td></tr>
+      ${losasCiclo(siteUrl, losas)}
+      ${botonCiclo(url, verbo)}
+      ${pieCiclo(pie, unsubscribeUrl, siteUrl)}`
+  const lineas = [n > 0 ? `${n} ${n === 1 ? 'carta' : 'cartas'} este año` : null, 'Tu Pokémon, tu energía y tu forma de coleccionar', 'Y cómo vas frente a toda la comunidad']
+  const text = textoCiclo({ asunto, lineas, url, verbo, pie, unsubscribeUrl })
+  return { subject: asunto, html: envoltorio({ preheader: lineas.filter(Boolean).slice(0, 2).join(' · '), contenido, ancho: 600 }), text }
+}
+
 // Qué pinta cada tipo del ciclo, con su JSON de `preview`.
-const PINTA_CICLO = { bienvenida: renderBienvenida, bienvenida_racha: renderRacha, vuelve: renderVuelve, tu_mes: renderTuMes }
+const PINTA_CICLO = { bienvenida: renderBienvenida, bienvenida_racha: renderRacha, vuelve: renderVuelve, tu_mes: renderTuMes, tu_anio: renderTuAnio }
 export const TIPOS_DEL_CICLO = Object.keys(PINTA_CICLO)
 
 // Cada fila de la cola con su pintura. El resumen semanal guarda en
@@ -1136,5 +1167,12 @@ export const EJEMPLOS_DE_CORREO = [
       estrella: { nombre: 'Charizard ex', ruta: '/carta/sv03.5-199', imagen: 'https://assets.tcgdex.net/en/sv/sv03.5/199/low.png', pct: 32, precio: 118 },
       expansion: { nombre: 'Mega Evolución', tengo: 154, total: 188 },
     }),
+  },
+  {
+    type: 'tu_anio',
+    donde: 'La base (pg_cron, supabase-migration-1522): del 15 al 21 de diciembre, una vez a quien ha apuntado cartas este año',
+    subject: 'Lauyks, tu 2026 en PokeDoc ya está aquí',
+    link: '/tu-2026?ver=1',
+    preview: JSON.stringify({ nombre: 'Lauyks', cartas: 214, anio: 2026 }),
   },
 ]

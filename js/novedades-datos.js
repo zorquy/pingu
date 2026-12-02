@@ -42,9 +42,14 @@ export function nombreDeMes(mes) {
   return m ? MESES[Number(m[2]) - 1] : ''
 }
 
-// Solo lo que se puede pintar: tipo conocido, fecha válida y texto.
-export function entradasValidas(entradas) {
-  return (Array.isArray(entradas) ? entradas : []).filter((e) => e && TIPOS[e.tipo] && partes(e.fecha) && typeof e.texto === 'string' && e.texto.trim())
+// Hoy en España, «AAAA-MM-DD».
+const hoyEnEspana = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
+
+// Solo lo que se puede pintar: tipo conocido, fecha válida y texto. Y nada
+// del futuro (1522): una novedad que sale un día concreto (Tu 2026, el 15 de
+// diciembre) se escribe con su fecha en el push de antes y aparece ese día.
+export function entradasValidas(entradas, { hoy = hoyEnEspana() } = {}) {
+  return (Array.isArray(entradas) ? entradas : []).filter((e) => e && TIPOS[e.tipo] && partes(e.fecha) && String(e.fecha).slice(0, 10) <= hoy && typeof e.texto === 'string' && e.texto.trim())
 }
 
 // Por semanas, la más nueva arriba; dentro, por fecha y en el orden del
