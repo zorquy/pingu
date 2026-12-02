@@ -73,6 +73,20 @@ const MOLDES = {
       <span>${escapeHtml(r.forma.frase)}</span>
       ${r.forma.rasgos.length ? `<ul>${r.forma.rasgos.map((t) => `<li>${ico('sparkles', 14)}${escapeHtml(t)}</li>`).join('')}</ul>` : ''}
     </span>`,
+  // Tú frente a PokeDoc (1519): tu «top» y si tu Pokémon y tu energía son
+  // los de todos.
+  frente: (r) => {
+    const f = r.frente
+    const lineas = [
+      f.pokemon ? `<span>${artePokemonHtml(f.pokemon.dex, 'ta-frente-arte')}<b>${escapeHtml(f.pokemon.nombre)}</b><small>${f.mismoPokemon ? 'el de PokeDoc… ¡y el tuyo!' : 'el Pokémon de PokeDoc'}</small></span>` : '',
+      f.energia ? `<span>${energiaHtml(f.energia.letra, 'ta-frente-energia')}<b>${escapeHtml(f.energia.nombre)}</b><small>${f.mismaEnergia ? 'la energía de PokeDoc… ¡y la tuya!' : 'la energía de PokeDoc'}</small></span>` : '',
+    ].filter(Boolean).join('')
+    return `<span class="ta-ante">Tú frente a PokeDoc</span>
+    ${f.top
+    ? `<b class="ta-enorme">Top ${f.top} %</b><h2 class="ta-sub">de quien más cartas ha añadido este año</h2>`
+    : `<b class="ta-enorme">${enteros(f.coleccionistas)}</b><h2 class="ta-sub">coleccionistas este año</h2>${f.mediana ? `<p class="ta-suave">La mitad añadió ${enteros(f.mediana)} cartas o menos; tú, ${enteros(r.cartas)}.</p>` : ''}`}
+    ${lineas ? `<span class="ta-cifras ta-frente">${lineas}</span>` : ''}`
+  },
   fuera: (r) => `<span class="ta-ante">Y fuera de la colección</span>
     <h2 class="ta-sub">Un año de jugar y aprender</h2>
     <span class="ta-cifras">${cifrasDeFuera(r.extra).map((c) => `<span>${ico(c.icono, 22)}<b>${escapeHtml(String(c.n))}</b><small>${escapeHtml(c.texto)}</small></span>`).join('')}</span>`,
@@ -146,6 +160,37 @@ export function abrirHistorias(r, { doc = document, win = window } = {}) {
   return pop
 }
 
+// ── «El 2026 de PokeDoc» (1519): para todo el mundo, debajo de la entrada ──
+export function pokedocHtml(p) {
+  if (!p) return ''
+  const max = Math.max(...p.meses, 1)
+  const cifras = [
+    { icono: 'users', n: enteros(p.coleccionistas), t: 'coleccionistas' },
+    { icono: 'cards', n: enteros(p.cartas), t: 'cartas añadidas' },
+    p.expansion ? { icono: 'layers', n: p.expansion.nombre, t: 'la expansión del año' } : null,
+    p.mesTop !== null ? { icono: 'calendar', n: nombreDeMes(p.mesTop), t: 'el mes más fuerte' } : null,
+  ].filter(Boolean)
+  return `<h2 class="ta-pd-titulo">El ${p.anio} de PokeDoc</h2>
+    <p class="ta-pd-sub">Lo que hemos coleccionado entre todos este año.</p>
+    <div class="ta-pd-rejilla">
+      ${p.pokemon[0] ? `<div class="ta-pd-losa ta-pd-pokemon">${artePokemonHtml(p.pokemon[0].dex, 'ta-pd-arte')}<span><small>El Pokémon del año</small><b>${escapeHtml(p.pokemon[0].nombre)}</b><small>${enteros(p.pokemon[0].cartas)} cartas</small></span></div>` : ''}
+      ${p.energia ? `<div class="ta-pd-losa ta-pd-energia">${energiaHtml(p.energia.letra, 'ta-pd-tipo')}<span><small>La energía del año</small><b>${escapeHtml(p.energia.nombre)}</b>${p.energia.pct ? `<small>el ${p.energia.pct} % de las cartas</small>` : ''}</span></div>` : ''}
+      ${p.carta ? `<div class="ta-pd-losa ta-pd-carta">${cartaHtml(p.carta, 'ta-pd-escaneo')}<span><small>La carta que más se añadió</small><b>${escapeHtml(nombreDeCarta(p.carta))}</b><small>${enteros(p.carta.cartas)} copias</small></span></div>` : ''}
+    </div>
+    <ul class="ta-pd-cifras">${cifras.map((c) => `<li>${ico(c.icono, 20)}<b>${escapeHtml(String(c.n))}</b><small>${escapeHtml(c.t)}</small></li>`).join('')}</ul>
+    ${p.meses.some((n) => n > 0) ? `<span class="ta-meses ta-pd-meses" role="img" aria-label="Cartas añadidas por mes; el que más, ${nombreDeMes(p.mesTop)}">${p.meses.map((n, m) => `<span class="${m === p.mesTop ? 'ta-mes-top' : ''}"><i style="height:${Math.round((n / max) * 100)}%"></i><small>${nombreDeMes(m).slice(0, 1).toUpperCase()}</small></span>`).join('')}</span>` : ''}`
+}
+
+async function montarPokedoc({ doc }) {
+  const caja = doc.getElementById('taPokedoc')
+  if (!caja) return
+  const [{ comunidadDe }, { elAnioDePokedoc }] = await Promise.all([import('./tu-anio-publico.js'), import('./tu-anio-puro.js')])
+  const p = elAnioDePokedoc(await comunidadDe().catch(() => null))
+  if (!p) return
+  caja.innerHTML = pokedocHtml(p)
+  caja.hidden = false
+}
+
 // ── La entrada de /tu-2026 ──
 function entradaHtml({ estado, r }) {
   if (estado === 'antes') {
@@ -189,6 +234,8 @@ export async function montarTuAnio({ doc = document, win = window } = {}) {
   // Antes del 15 se puede probar con `?probar=1` (PINGU y las pruebas).
   const probar = /[?&]probar=1/.test(win.location.search)
   if (!seVe(fase()) && fase() === 'antes' && !probar) return pinta('antes')
+  // «El 2026 de PokeDoc», para todo el mundo y por su lado (1519).
+  montarPokedoc({ doc }).catch(() => {})
   const s = await getSession().catch(() => null)
   // El enlace público de alguien (1518): /tu-2026/<usuario>.
   const ajeno = /^\/tu-2026\/([^/?#]+)/.exec(win.location.pathname)?.[1]

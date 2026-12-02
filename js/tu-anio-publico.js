@@ -41,3 +41,12 @@ export async function leerTuAnioPublico(usuario, anio = ANIO) {
   if (error || !data?.length) return null
   return { perfil, r: { ...data[0].resumen, anio, ajeno: true, usuario: perfil.username, nombre: perfil.display_name || perfil.username } }
 }
+
+// Las cifras de toda la comunidad (1519): las calcula la base cada noche en
+// `tu_anio_comunidad` y las lee todo el mundo. Sin la migración, null y la
+// página no enseña esa parte.
+export async function comunidadDe(anio = ANIO) {
+  const { data, error } = await supabase.from('tu_anio_comunidad').select('datos').eq('anio', anio).limit(1)
+  if (error || !data?.length) return null
+  return data[0].datos || null
+}

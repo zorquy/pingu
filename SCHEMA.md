@@ -55231,6 +55231,34 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1519 — «Tu 2026»: tú frente a PokeDoc y «El 2026 de PokeDoc»
+
+**Con migración**: `supabase-migration-1519-el-anio-de-pokedoc.sql`. La tabla
+`tu_anio_comunidad` (una fila por año, la lee todo el mundo) y la función
+`tu_anio_comunidad_calcular(anio, siempre)` (security definer, solo la llama
+pg_cron): coleccionistas y cartas añadidas en el año (hora de España, solo
+personas: las tiendas meten su stock), los cortes por persona (`mediana`,
+`top25`…`top1`), los cinco Pokémon y energías que más se añadieron, las tres
+expansiones, los doce meses y la carta más añadida. Corre cada noche a las
+4:17 (`pokedoc-tu-anio`) y, fuera del 1 de diciembre al 20 de enero, sale sin
+leer nada (el freno; no gasta en Netlify). La migración la calcula ya una vez.
+
+- **Lo puro** (`js/tu-anio-puro.js`): `topDe` (el corte más pequeño que
+  alcanzas; con menos de diez coleccionistas, nada), `elAnioDePokedoc` (con
+  nombres) y `frenteAPokedoc` (tu top y si tu Pokémon y tu energía son los de
+  todos).
+- **La historia «Tú frente a PokeDoc»** (`frente`, entre la forma y lo de
+  fuera, nunca en el año de otra persona): «Top 3 %» o, si no llegas al 25,
+  cuántos coleccionistas hay y la mediana frente a lo tuyo; y el Pokémon y la
+  energía de PokeDoc («¡y el tuyo!» si coincide).
+- **«El 2026 de PokeDoc»** (`#taPokedoc` en /tu-2026, `pokedocHtml`): para
+  todo el mundo, con o sin cuenta, debajo de la entrada: el Pokémon, la
+  energía y la carta del año, cuatro cifras y los meses. Sin la tabla (o antes
+  del 15 sin `?probar=1`), no sale.
+- `comunidadDe` vive en `js/tu-anio-publico.js` (el módulo pequeño).
+
+Prueba: `test-tanda-1519-pantalla.mjs` (con la migración contra PostgreSQL).
+
 ## Tanda 1518 — «Tu 2026»: compartir, con los euros y el enlace a tu elección
 
 **Con migración**: `supabase-migration-1518-tu-anio-publico.sql` (la tabla

@@ -3,7 +3,8 @@
    fiestas, `--fiesta-*`): fondos que no cambian con el tema, con la letra en
    blanco encima. Los tamaños grandes salen de la escala (`--t-3xl` por algo). */
 .ta-entrada,
-.ta-historias {
+.ta-historias,
+.ta-pokedoc {
   --ta-blanco: #fff;
   --ta-tinta: #2b1a02;
   --ta-oro: #f4c542;
@@ -381,4 +382,47 @@
   .ta-telefono {
     transition: none;
   }
+}
+
+/* ── Tú frente a PokeDoc (1519): las dos losas, con su dibujo ── */
+.ta-frente > span { align-items: center; text-align: center; }
+.ta-frente-arte { width: 72px; height: 72px; object-fit: contain; }
+.ta-frente-energia { width: 48px; height: 48px; }
+
+/* ── «El 2026 de PokeDoc» (1519): debajo de la entrada, para todo el mundo.
+   Colores de identidad, como la entrada: el azul de la noche de las
+   historias con la letra en blanco. ── */
+.ta-pokedoc {
+  display: grid;
+  gap: var(--e-lg);
+  padding: var(--e-2xl) var(--e-xl);
+  border-radius: var(--radius-lg);
+  background: var(--ta-f-azul);
+  color: var(--ta-blanco);
+}
+.ta-pd-titulo { margin: 0; font: 800 var(--t-3xl)/1.1 var(--font-display); text-wrap: balance; }
+.ta-pd-sub { margin: 0; opacity: 0.9; }
+.ta-pd-rejilla { display: grid; gap: var(--e-md); grid-template-columns: minmax(0, 1fr); }
+.ta-pd-losa {
+  display: flex;
+  gap: var(--e-md);
+  align-items: center;
+  padding: var(--e-md);
+  border-radius: var(--radius-lg);
+  background: var(--ta-velo);
+}
+.ta-pd-losa > span { display: grid; gap: var(--e-xs); min-width: 0; }
+.ta-pd-losa small { font-size: var(--t-sm); font-weight: 600; opacity: 0.85; }
+.ta-pd-losa b { font: 800 var(--t-xl)/1.15 var(--font-display); overflow-wrap: anywhere; }
+.ta-pd-arte { width: 80px; height: 80px; flex: none; object-fit: contain; }
+.ta-pd-tipo { width: 56px; height: 56px; flex: none; }
+.ta-pd-escaneo { width: 64px; height: auto; flex: none; border-radius: 4px; }
+.ta-pd-cifras { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e-md); margin: 0; padding: 0; list-style: none; }
+.ta-pd-cifras li { display: grid; gap: var(--e-xs); padding: var(--e-md); border-radius: var(--radius-lg); background: var(--ta-velo-oscuro); }
+.ta-pd-cifras b { font: 800 var(--t-xl)/1.1 var(--font-display); overflow-wrap: anywhere; }
+.ta-pd-cifras small { font-size: var(--t-sm); opacity: 0.85; }
+.ta-pd-meses { height: 120px; }
+@media (min-width: 700px) {
+  .ta-pd-rejilla { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ta-pd-cifras { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }

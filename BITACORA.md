@@ -4,6 +4,24 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-02 (757) — PINGU-Claude (1519 — «Tu 2026»: tú frente a PokeDoc y «El 2026 de PokeDoc»)
+
+**Hecho**: la base calcula cada noche (pg_cron, solo de diciembre al 20 de
+enero) las cifras de todos en `tu_anio_comunidad`; con ellas, la historia «Tú
+frente a PokeDoc» (tu top, el Pokémon y la energía de todos) y la sección «El
+2026 de PokeDoc» en /tu-2026 para todo el mundo.
+
+**MIGRACIÓN**: `supabase-migration-1519-el-anio-de-pokedoc.sql` (necesita
+pg_cron, que ya está por el timbre; sin ella, ni la historia ni la sección).
+
+**Ficheros**: `supabase-migration-1519-el-anio-de-pokedoc.sql` (nuevo),
+`js/tu-anio-puro.js`, `js/tu-anio-datos.js`, `js/tu-anio-publico.js`,
+`js/tu-anio.js`, `tu-anio.html`, `css/tu-anio.css`.
+
+**Pruebas** (rama `pruebas`): nueva `test-tanda-1519-pantalla.mjs`.
+
+**Pendiente**: la 1522 (el aviso y el correo del día 15, la línea de novedades).
+
 ## 2026-12-02 (756) — PINGU-Claude (1518 — «Tu 2026»: compartir, euros y enlace a tu elección)
 
 **Hecho** (lo recomendado de la propuesta): «Compartir mi 2026» en la última

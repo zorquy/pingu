@@ -8,7 +8,8 @@ import { supabase } from './supabase.js'
 import { getSession, getProfile } from './app.js'
 import * as datos from './mi-coleccion/datos.js'
 import { valorDeLinea } from './cardmarket.js'
-import { resumenDelAnio, ANIO } from './tu-anio-puro.js'
+import { resumenDelAnio, frenteAPokedoc, ANIO } from './tu-anio-puro.js'
+import { comunidadDe } from './tu-anio-publico.js'
 
 const nada = (p) => p.catch(() => null)
 
@@ -23,7 +24,7 @@ export async function datosDeTuAnio(anio = ANIO) {
   const s = await getSession().catch(() => null)
   const uid = s?.user?.id
   if (!uid) return null
-  const [perfil, lineas, historico, numeros, mensajes, guias, torneos] = await Promise.all([
+  const [perfil, lineas, historico, numeros, mensajes, guias, torneos, comunidad] = await Promise.all([
     nada(getProfile(uid)),
     datos.lineasDeTodo(uid).catch(() => []),
     datos.valorHistorico(uid, 400).catch(() => []),
@@ -31,6 +32,8 @@ export async function datosDeTuAnio(anio = ANIO) {
     nada(contarDelAnio('forum_posts', 'created_at', 'author_id', uid, anio)),
     nada(contarDelAnio('user_progress', 'read_at', 'user_id', uid, anio)),
     nada(contarDelAnio('tournament_registrations', 'registered_at', 'user_id', uid, anio)),
+    // Las de todos (1519), para «Tú frente a PokeDoc».
+    nada(comunidadDe(anio)),
   ])
   let cartas = new Map()
   let guardados = new Map()
@@ -58,6 +61,7 @@ export async function datosDeTuAnio(anio = ANIO) {
   })
   return {
     ...resumen,
+    frente: frenteAPokedoc(resumen, comunidad),
     usuario: perfil?.username || '',
     nombre: perfil?.display_name || perfil?.username || '',
     // Tres cartas del año para la portada: las que más valen (o las últimas).

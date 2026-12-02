@@ -202,6 +202,8 @@ export function historias(r) {
   if (r.energia) lista.push({ tipo: 'energia', fondo: `tipo-${r.energia.letra}` })
   if (r.valor) lista.push({ tipo: 'valor', fondo: r.valor.pct >= 0 ? 'verde' : 'noche' })
   if (r.forma) lista.push({ tipo: 'forma', fondo: 'violeta' })
+  // Tú frente a PokeDoc (1519): solo con las cifras de todos y algo tuyo.
+  if (r.frente && !r.ajeno) lista.push({ tipo: 'frente', fondo: 'azul' })
   if (cifrasDeFuera(r.extra).length >= 2) lista.push({ tipo: 'fuera', fondo: 'morado' })
   lista.push({ tipo: 'final', fondo: 'oro' })
   return lista
@@ -284,4 +286,53 @@ export function textoDeCompartir(r, { euros = false, enlace = '' } = {}) {
   if (euros && r?.valor) partes.push(`${r.valor.pct >= 0 ? '+' : '−'}${Math.abs(r.valor.pct)} % de valor`)
   const forma = r?.forma ? ` Soy ${r.forma.nombre}.` : ''
   return `Mi ${r?.anio || ANIO} en PokeDoc: ${partes.join(', ') || 'mi año en cartas'}.${forma} ¿Y el tuyo? ${enlace || 'https://pokedoc.es/tu-2026'}`
+}
+
+// ── Tú frente a PokeDoc y «El 2026 de PokeDoc» (tanda 1519) ──
+// `com` es la fila de `tu_anio_comunidad` que calcula la base cada noche
+// (supabase-migration-1519): los cortes de cuántas cartas añadió cada
+// persona, y lo que más se añadió entre todos.
+const TOPES = [['top1', 1], ['top3', 3], ['top5', 5], ['top10', 10], ['top25', 25]]
+
+// ¿En qué «top» estás? El más pequeño cuyo corte alcanzas; con menos de
+// diez coleccionistas no se dice (un «top 1 %» de cinco personas miente).
+export function topDe(cartas, com) {
+  const c = com?.cortes
+  if (!c || !(Number(cartas) > 0) || Number(com.coleccionistas) < 10) return null
+  for (const [k, pct] of TOPES) if (Number(c[k]) > 0 && Number(cartas) >= Number(c[k])) return pct
+  return null
+}
+
+// Lo de la comunidad, ya con nombres: el Pokémon y la energía de todos (con
+// su parte), la expansión y la carta que más se añadieron y su mes.
+export function elAnioDePokedoc(com) {
+  if (!com || !(Number(com.cartas) > 0)) return null
+  const deTipo = (com.energias || []).reduce((s, e) => s + Number(e.cartas || 0), 0)
+  const energias = (com.energias || []).map((e) => ({ letra: LETRA_DE_TIPO[e.tipo] || null, cartas: Number(e.cartas) })).filter((e) => e.letra)
+  const meses = Array.isArray(com.meses) ? com.meses.map(Number) : []
+  const mesTop = meses.length && Math.max(...meses) > 0 ? meses.indexOf(Math.max(...meses)) : null
+  return {
+    anio: com.anio || ANIO,
+    coleccionistas: Number(com.coleccionistas) || 0,
+    cartas: Number(com.cartas) || 0,
+    mediana: Number(com.cortes?.mediana) || null,
+    pokemon: (com.pokemon || []).map((p) => ({ dex: Number(p.dex), nombre: especiePorDex(p.dex) || '', cartas: Number(p.cartas) })).filter((p) => p.nombre),
+    energia: energias[0] ? { letra: energias[0].letra, nombre: NOMBRE_DE_LETRA[energias[0].letra], pct: deTipo ? Math.round((energias[0].cartas / deTipo) * 100) : null } : null,
+    expansion: com.expansiones?.[0] ? { nombre: com.expansiones[0].nombre, cartas: Number(com.expansiones[0].cartas) } : null,
+    carta: com.carta?.id ? com.carta : null,
+    meses,
+    mesTop,
+  }
+}
+
+// Tú frente a todos: tu «top», y si tu Pokémon o tu energía son los de
+// PokeDoc. Sin nada que contar, null (y esa historia no sale).
+export function frenteAPokedoc(r, com) {
+  const p = elAnioDePokedoc(com)
+  if (!r || !p) return null
+  const top = topDe(r.cartas, com)
+  const mismoPokemon = Boolean(r.pokemon && p.pokemon[0] && r.pokemon.dex === p.pokemon[0].dex)
+  const mismaEnergia = Boolean(r.energia && p.energia && r.energia.letra === p.energia.letra)
+  if (!top && !p.pokemon[0] && !p.energia) return null
+  return { top, mediana: p.mediana, coleccionistas: p.coleccionistas, pokemon: p.pokemon[0] || null, mismoPokemon, energia: p.energia, mismaEnergia }
 }
