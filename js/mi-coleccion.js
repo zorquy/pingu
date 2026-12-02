@@ -5519,6 +5519,9 @@ function ponerPestanasDeCartas(nueva) {
   if (sitio && fila.parentNode !== sitio) sitio.prepend(fila)
 }
 
+// ¿Es la colección de otra persona (`?u=` de alguien que no eres tú)? (1515)
+const coleccionAjena = () => Boolean(params.get('u')) && !esMia && Boolean(dueno)
+
 function cambiarPestania(nueva, { push = true } = {}) {
   // Salir de Buscar deja de elegir: el bolsillo se queda como estaba.
   if (eligiendo && nueva !== 'buscar') dejarDeElegir()
@@ -5529,7 +5532,9 @@ function cambiarPestania(nueva, { push = true } = {}) {
   for (const b of document.querySelectorAll('[data-pestania]')) {
     // «Deseos y cambios» (765) es una puerta para dos pestañas: los cruces
     // viven en `cambios` y el botón sigue encendido.
-    const activa = b.dataset.pestania === nueva || (b.dataset.tambien || '').split(' ').includes(nueva)
+    // En la colección de otra persona, el menú de Mi colección no se enciende:
+    // es el tuyo y no estás en él (1515).
+    const activa = (b.dataset.pestania === nueva || (b.dataset.tambien || '').split(' ').includes(nueva)) && !(coleccionAjena() && b.closest('#mcMenu'))
     b.classList.toggle('activa', activa)
     // Las de Cartas (1366) son botones de una fila, no pestañas de un menú.
     b.setAttribute(b.closest('.mc-cartas-pestanas') ? 'aria-pressed' : 'aria-selected', String(activa))
@@ -6103,6 +6108,15 @@ function enganchar() {
     if (sel) void cambiarVista(sel.value)
   })
   for (const b of document.querySelectorAll('[data-pestania]')) b.addEventListener('click', () => {
+    // Mirando la colección de OTRA persona (`?u=`), el menú de Mi colección
+    // (el que la lateral lleva debajo de «Colección») es el TUYO (1515, PINGU:
+    // «vuelvo a mi panel y me sale la colección de PokeGordons… solo quiero
+    // entrar en la suya cuando le he dado a ver su colección desde su
+    // perfil»). Cambiaba de pestaña sin recargar y se quedaba el `?u=`.
+    if (coleccionAjena() && b.closest('#mcMenu')) {
+      location.href = b.dataset.pestania === PESTANA_POR_DEFECTO ? '/mi-coleccion' : `/mi-coleccion?ver=${encodeURIComponent(b.dataset.pestania)}`
+      return
+    }
     // Tocar la pestaña en la que ya estás, con algo abierto dentro, SUBE a
     // su lista (856): es lo que hace cualquier app con su barra de abajo.
     if (b.dataset.pestania === pestania && subirNivel()) return

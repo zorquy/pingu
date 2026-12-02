@@ -4,6 +4,22 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-02 (750) — PINGU-Claude (1515 — Desde una colección ajena, el menú lleva a la tuya)
+
+**Hecho** (PINGU, con capturas de la colección de PokeGordonsTCG): mirando la
+colección de otra persona, Panel, Cartas, Deseos y Buscar del menú de Mi
+colección (el de la lateral) cambiaban de pestaña sin recargar y seguían en la
+suya. Ahora ese menú no se enciende y lleva a la tuya; sus pestañas de Cartas
+siguen en la suya. (La 1514, «Navegar más fácil», va detrás: este arreglo se
+hizo antes.)
+
+**Ficheros**: `js/mi-coleccion.js`, `normas/coleccion.md`.
+
+**Pruebas** (rama `pruebas`): nueva `test-tanda-1515-pantalla.mjs`.
+
+**Pendiente**: si PINGU quiere ver el Panel de la otra persona, hoy solo se
+llega con `?u=…&ver=resumen`; se le puede poner «Su panel» en su cabecera.
+
 ## 2026-12-02 (749) — PINGU-Claude (1513 — Los botones de Dex en toda lista de cartas)
 
 **Hecho** (PINGU: «cambiar los filtros de toda la web… donde se utilice»): la

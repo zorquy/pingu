@@ -323,7 +323,12 @@
   el orden puesto («↓ Más caras»). La rueda abre la hoja entera con Limpiar, y
   se pinta en color con algo puesto. Un botón nuevo entra en
   `BOTONES_DE_FILTRO` con sus grupos; un grupo nuevo, en la hoja común, y
-  algún botón lo enseña. **Y la fila es la de TODA lista de cartas** (1513):
+  algún botón lo enseña. **El menú de Mi colección es SIEMPRE el tuyo** (1515,
+  PINGU: «vuelvo a mi panel y me sale la colección de PokeGordons»): en una
+  colección ajena (`?u=`, `coleccionAjena()`) no se enciende y cada botón abre
+  la tuya recargando; lo que se mueve DENTRO de la suya (sus pestañas de
+  Cartas, una expansión, un Pokémon) conserva el `?u=`. Un botón nuevo de ese
+  menú hereda las dos cosas. **Y la fila es la de TODA lista de cartas** (1513):
   Cartas, Buscar, la Pokédex, un Pokémon y el Mercado la llevan; una lista
   nueva la monta con `montarFilaDeFiltros` y sus grupos con `data-hoja`. Si
   los grupos se pintan al abrir la hoja, pasa `preparar`, y vuelve a contar

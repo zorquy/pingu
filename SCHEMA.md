@@ -55231,6 +55231,20 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1515 — Desde la colección de otra persona, el menú lleva a la tuya
+
+Sin migración. PINGU: «entro al perfil de PokeGordons, voy a ver su colección…
+vuelvo a mi panel y me sale la colección de PokeGordons… debería reiniciarse».
+El menú de Mi colección (`#mcMenu`: Panel, Cartas, Deseos y cambios, Buscar),
+que la lateral lleva debajo de «Colección» (740), cambia de pestaña sin recargar
+(`cambiarPestania`, `replaceState`) y se quedaba el `?u=` de la otra persona.
+Ahora, mirando una colección ajena (`coleccionAjena()`: `?u=` de alguien que no
+eres tú), ese menú no se enciende y cada botón abre TU colección en esa pestaña
+(`/mi-coleccion?ver=…`, recargando). Las pestañas de su colección (Expansiones,
+Pokédex, Álbumes, Productos: `#mcCartasPestanas`) siguen en la suya.
+
+Prueba: `test-tanda-1515-pantalla.mjs`.
+
 ## Tanda 1513 — Los botones de Dex en toda lista de cartas
 
 Sin migración. PINGU: «tendrías que cambiar los filtros de toda la web… y la
