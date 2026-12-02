@@ -427,12 +427,10 @@ function barraDeEspecie(grupos, cuantos, texto, { separadas = false, puedeMarcar
     <div class="mc-mandos">
       <!-- Apilar (692 → 1054): juntas o separadas, con la misma memoria que
            en una expansión, y el mismo botón (pulsado = apiladas). -->
-      <button type="button" class="mc-chip-mando mc-chip-icono-movil" id="pdxVariantes" data-icono="cards" aria-pressed="${separadas ? 'false' : 'true'}"><span class="mc-chip-texto">${separadas ? 'Separar' : 'Apilar'}</span></button>
+      <button type="button" class="mc-boton-filtro" id="pdxVariantes" data-icono="cards" aria-pressed="${separadas ? 'false' : 'true'}"><span class="mc-chip-texto">${separadas ? 'Separar' : 'Apilar'}</span></button>
       <span class="mc-botones-filtro" id="pdxEspecieBotones"></span>
-      <button type="button" class="mc-chip-mando mc-chip-icono-movil mc-rueda-filtros${cuantos ? ' mc-filtros-puestos' : ''}" id="pdxAbrirFiltros" data-icono="settings" aria-haspopup="dialog" aria-label="Todos los filtros" title="Todos los filtros">
-        <span class="mc-chip-texto">Filtros</span><span class="mc-filtros-cuenta${cuantos ? '' : ' hidden'}">${cuantos || ''}</span>
-      </button>
-      ${puedeMarcar ? '<button type="button" class="mc-chip-mando mc-chip-icono-movil" id="pdxSeleccionar" data-seleccionar data-icono="checkSquare" aria-pressed="false"><span class="mc-chip-texto">Seleccionar</span></button>' : ''}
+      <!-- Sin rueda (1523): cada filtro en su botón, y «Limpiar» al final. -->
+      ${puedeMarcar ? '<button type="button" class="mc-boton-filtro" id="pdxSeleccionar" data-seleccionar data-icono="checkSquare" aria-pressed="false"><span class="mc-chip-texto">Seleccionar</span></button>' : ''}
       <select class="mc-chapa-select mc-mercado" aria-label="Qué catálogo se mira"></select>
     </div>
   </div>`

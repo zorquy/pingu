@@ -435,19 +435,10 @@ function pintarMandos() {
   pintarFiltrosMercado()
 }
 
-// FILTROS DEL MERCADO (1372): cuántos hay puestos (Mostrar, Ordenar e
-// Idioma cuentan uno cada uno si no son lo de siempre), el botón en color
-// con algo puesto, y el «Ver N cartas» de la hoja.
+// FILTROS DEL MERCADO (1372): el «Ver N cartas» de la hoja. Lo puesto lo
+// cuentan los botones de la fila (1523).
 const segmentos = []
-const filtrosPuestos = () => (estado.soloMias || estado.quien !== 'todos' ? 1 : 0) + (estado.orden !== 'nuevo' ? 1 : 0) + (estado.idioma ? 1 : 0)
 function pintarFiltrosMercado() {
-  const n = filtrosPuestos()
-  const cuenta = $('mcMercadoFiltrosCuenta')
-  if (cuenta) {
-    cuenta.textContent = n ? String(n) : ''
-    cuenta.classList.toggle('hidden', !n)
-  }
-  $('mcMercadoAbrirFiltros')?.classList.toggle('mc-filtros-puestos', n > 0)
   const ver = $('mcMercadoHojaVer')
   if (ver) ver.textContent = total ? `Ver ${total.toLocaleString('es-ES', { useGrouping: 'always' })} ${total === 1 ? 'carta' : 'cartas'}` : 'Ver resultados'
 }
@@ -858,7 +849,6 @@ function enganchar() {
   // mandando), abrir, cerrar tocando fuera, Limpiar y Ver.
   segmentos.push(segmentar($('mcMercadoOrden'), { etiqueta: 'Cómo se ordena', chips: true }), segmentar($('mcMercadoIdioma'), { etiqueta: 'Idioma', chips: true }))
   const hoja = $('mcMercadoHoja')
-  $('mcMercadoAbrirFiltros')?.addEventListener('click', () => { pintarFiltrosMercado(); hoja?.showModal() })
   // Los botones de Dex (1513): Ordenar (dice el puesto) y Mostrar.
   const filaMercado = montarFilaDeFiltros({
     caja: $('mcMercadoBotones'),

@@ -319,20 +319,22 @@
                El botón dice QUÉ orden hay puesto, no «Ordenar» a secas: el
                rótulo de un control que guarda un estado tiene que decir el
                estado, o hay que abrirlo para saber qué pusiste. -->
-          <button type="button" class="mc-chip-mando" id="mcAbrirOrden" data-icono="listOrdered" aria-haspopup="dialog">
-            <span class="mc-chip-texto" id="mcOrdenRotulo">Precio</span>
-            <span class="mc-orden-flecha" id="mcOrdenFlecha" aria-hidden="true">↓</span>
+          <!-- Desde la 1523, con la cara del Ordenar de Dex: la flecha del sentido
+               delante, el orden puesto y su ▾. -->
+          <button type="button" class="mc-boton-filtro" id="mcAbrirOrden" aria-haspopup="dialog">
+            <span class="mc-boton-ico" id="mcOrdenFlecha" aria-hidden="true"></span>
+            <span class="mc-boton-txt" id="mcOrdenRotulo">Precio</span><svg class="mc-boton-v" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
           </button>
           <!-- Los botones de Dex (1513, como en una expansión): cada uno con su
                trozo de la hoja. La rueda sigue con la hoja entera. -->
           <span class="mc-botones-filtro" id="mcCartasBotones"></span>
-          <button type="button" class="mc-chip-mando mc-chip-icono-movil mc-rueda-filtros" id="mcAbrirFiltros" data-icono="settings" aria-haspopup="dialog" aria-label="Todos los filtros" title="Todos los filtros">
+          <button type="button" class="mc-boton-filtro mc-rueda-columna" id="mcAbrirFiltros" data-icono="settings" aria-haspopup="dialog" aria-label="Todos los filtros" title="Todos los filtros">
             <span class="mc-chip-texto">Filtros</span><span class="mc-filtros-cuenta hidden" id="mcFiltrosCuenta"></span>
           </button>
-          <button type="button" class="mc-chip-mando mc-chip-icono-movil" id="mcCartasSeleccionar" data-seleccionar data-icono="checkSquare" aria-pressed="false">
+          <button type="button" class="mc-boton-filtro" id="mcCartasSeleccionar" data-seleccionar data-icono="checkSquare" aria-pressed="false">
             <span class="mc-chip-texto">Seleccionar</span>
           </button>
-          <button type="button" class="mc-chip-mando mc-chip-solo-icono hidden" id="mcFiltrosQuitar" aria-label="Quitar la búsqueda y los filtros">✕</button>
+          <button type="button" class="mc-chip-mando mc-chip-solo-icono hidden mc-quitar-viejo" id="mcFiltrosQuitar" aria-label="Quitar la búsqueda y los filtros">✕</button>
           <!-- Qué catálogo se mira (tanda 437). Va en los TRES sitios donde
                se mira el catálogo —aquí, la estantería y la Pokédex— porque
                el que cambia es el mismo y quien está en una pantalla no
@@ -497,7 +499,7 @@
               </div>
               <div class="mc-mandos">
                 <select class="mc-chapa-select mc-mercado" aria-label="Qué catálogo se mira"></select>
-                <button type="button" class="mc-chip-mando mc-chip-icono-movil mc-estanteria-orden" id="mcEstanteriaOrdenAbrir" data-icono="settings" aria-haspopup="dialog" aria-controls="mcEstanteriaOrden"><span class="mc-chip-texto">Filtros</span><span class="mc-filtros-cuenta hidden" id="mcEstanteriaFiltrosCuenta"></span></button>
+                <button type="button" class="mc-boton-filtro mc-estanteria-orden" id="mcEstanteriaOrdenAbrir" data-icono="settings" aria-haspopup="dialog" aria-controls="mcEstanteriaOrden"><span class="mc-chip-texto">Filtros</span><span class="mc-filtros-cuenta hidden" id="mcEstanteriaFiltrosCuenta"></span><svg class="mc-boton-v" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
               </div>
               <p class="mc-cuantas" id="mcEstanteriaCuantas" role="status" aria-live="polite"></p>
             </div>
@@ -730,43 +732,31 @@
                salir de la hoja de filtros, donde las metió la 919: son lo
                que se toca cada dos por tres. -->
           <div class="mc-album-filtros mc-mandos" id="mcAlbumFiltros">
-            <!-- LOS BOTONES DE DEX (1512): Ordenar, Mostrar, Rareza, Tipo,
-                 Versión y Precio, cada uno con su trozo de la hoja de Filtros
-                 (js/mi-coleccion/fila-filtros.js). -->
-            <span class="mc-botones-filtro" id="mcAlbumBotones"></span>
-            <button type="button" class="mc-chip-mando mc-chip-desplegable mc-chip-icono-movil" id="mcAlbumVista" data-icono="image" aria-haspopup="dialog">
+            <!-- TODOS IGUALES (1523, PINGU: «el de apilar… con su icono y en vez
+                 de que un desplegable sea un clicable y ya está; el mosaico o
+                 lista, lo mismo»). La vista CAMBIA al tocarla (Cuadrícula →
+                 Lista → Archivador) y dice la puesta; «Páginas ▾» (los
+                 bolsillos del archivador) sale solo con el archivador. Apilar
+                 cambia al tocarlo y dice cómo están (pulsado, apiladas). Sin
+                 rueda: cada filtro tiene su botón y, con algo puesto, la fila
+                 acaba en «Limpiar» (fila-filtros.js). -->
+            <button type="button" class="mc-boton-filtro" id="mcAlbumVista" data-icono="image">
               <span class="mc-chip-texto" id="mcAlbumVistaRotulo">Cuadrícula</span>
             </button>
-            <!-- APILAR (927): puesto, una casilla por carta con sus insignias;
-                 quitado, una casilla por versión. Es «Variantes juntas» con
-                 el nombre de Dex, y sigue diciendo el estado: pulsado es
-                 apilado (la 473). -->
-            <button type="button" class="mc-chip-mando mc-chip-icono-movil" id="mcVistaVariantes" aria-pressed="true" data-icono="cards">
+            <button type="button" class="mc-boton-filtro hidden" id="mcAlbumPaginas" data-icono="layoutGrid" aria-haspopup="dialog">
+              <span class="mc-chip-texto">Páginas</span><svg class="mc-boton-v" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <button type="button" class="mc-boton-filtro" id="mcVistaVariantes" aria-pressed="true" data-icono="cards">
               <span class="mc-chip-texto" id="mcVistaVariantesRotulo">Apilar</span>
             </button>
-            <!-- La rueda abre la hoja ENTERA, con «Limpiar» (1512). -->
-            <button type="button" class="mc-chip-mando mc-chip-icono-movil mc-rueda-filtros" id="mcAlbumAbrirFiltros" data-icono="settings" aria-haspopup="dialog" aria-label="Todos los filtros" title="Todos los filtros">
-              <span class="mc-chip-texto">Filtros</span><span class="mc-filtros-cuenta hidden" id="mcAlbumFiltrosCuenta"></span>
-            </button>
             <span class="mc-fila-raya" aria-hidden="true"></span>
-            <!-- UN SOLO BOTÓN, Y DICE EL ESTADO (tanda 473). Eran dos chapas
-                 en un grupo, «Juntar variantes» y «Separar variantes», y una
-                 de las dos siempre estaba de adorno. El rótulo dice cómo
-                 están AHORA y no lo que pasa al pulsarlo — un control que
-                 guarda un estado tiene que decir el estado, o hay que
-                 pulsarlo para saber qué tenías puesto (la lección de la
-                 449). Y se queda el vocabulario de la 418, que es el que
-                 PINGU pidió: juntas / separadas, no «una por carta». -->
-            <!-- CÓMO SE VEN LAS CARTAS (tanda 478). PINGU, enumerando la
-                 barra de Dex: «un botón que si le das te sale el
-                 desplegable si lo quieres ver en grid, en lista o en
-                 binder».
-
-                 El rótulo dice LA VISTA QUE HAY PUESTA y no «Vista» a
-                 secas, por lo mismo que el botón de ordenar de la 449: un
-                 control que guarda un estado tiene que decir el estado, o
-                 hay que abrirlo para saber qué pusiste. -->
-            <button type="button" class="mc-chip-mando mc-chip-solo-icono hidden" id="mcAlbumQuitar" aria-label="Quitar la búsqueda y los filtros">✕</button>
+            <!-- LOS BOTONES DE DEX (1512): Ordenar, Mostrar, Rareza, Tipo,
+                 Versión y Precio, cada uno con su trozo de la hoja de Filtros
+                 (js/mi-coleccion/fila-filtros.js), y «Limpiar». -->
+            <span class="mc-botones-filtro" id="mcAlbumBotones"></span>
+            <!-- La ✕ de antes (quita también lo escrito): ya no se ve; la
+                 pulsa el «Limpiar» de la fila. -->
+            <button type="button" class="mc-chip-mando mc-chip-solo-icono hidden mc-quitar-viejo" id="mcAlbumQuitar" aria-label="Quitar la búsqueda y los filtros">✕</button>
           </div>
           </div>
 
@@ -782,11 +772,11 @@
                y sale centrada en el ordenador. -->
           <dialog class="mc-bandeja" id="mcAlbumVistaHoja" aria-labelledby="mcAlbumVistaTitulo">
             <div class="mc-panel-cabecera">
-              <h2 id="mcAlbumVistaTitulo">Cómo se ven las cartas</h2>
+              <h2 id="mcAlbumVistaTitulo">Páginas del archivador</h2>
               <button type="button" class="mc-panel-cerrar" id="mcAlbumVistaCerrar" aria-label="Cerrar">✕</button>
             </div>
             <div class="mc-panel-cuerpo">
-              <div class="mc-menu" role="radiogroup" aria-labelledby="mcAlbumVistaTitulo" id="mcAlbumVistaMenu"></div>
+              <!-- La vista se cambia tocando su botón (1523): aquí solo queda lo del archivador. -->
               <!-- EL ARCHIVADOR, A TU GUSTO (927): cuántos bolsillos por hoja y
                    si la primera página se usa o se salta (la tapa por dentro,
                    como en Dex). Sale solo con el archivador puesto. -->
@@ -1164,10 +1154,7 @@
             <div class="mc-mercado-mandos mc-mandos">
               <!-- Los botones de Dex (1513), como en una expansión. -->
               <span class="mc-botones-filtro" id="mcMercadoBotones"></span>
-              <button type="button" class="mc-chip-mando mc-chip-icono-movil mc-rueda-filtros" id="mcMercadoAbrirFiltros" data-icono="settings" aria-haspopup="dialog" aria-label="Todos los filtros" title="Todos los filtros">
-                <span class="mc-chip-texto">Filtros</span><span class="mc-filtros-cuenta hidden" id="mcMercadoFiltrosCuenta"></span>
-              </button>
-              <button type="button" class="mc-chip-mando mc-chip-icono-movil hidden" id="mcMercadoSeleccionar" data-icono="checkSquare" aria-pressed="false"><span class="mc-chip-texto">Seleccionar</span></button>
+              <button type="button" class="mc-boton-filtro hidden" id="mcMercadoSeleccionar" data-icono="checkSquare" aria-pressed="false"><span class="mc-chip-texto">Seleccionar</span></button>
             </div>
           </div>
           <dialog class="mc-panel-filtros" id="mcMercadoHoja" aria-labelledby="mcMercadoHojaTitulo">
@@ -1253,8 +1240,8 @@
               </div>
               <!-- «Todas · La dan · Nadie» vive en la hoja de Filtros desde la 1372
                    (en el móvil se salía por la derecha). La hoja la pinta deseos.js. -->
-              <button type="button" class="mc-chip-mando mc-chip-icono-movil hidden" id="mcQuieroFiltros" data-icono="settings" aria-haspopup="dialog"><span class="mc-chip-texto">Filtros</span><span class="mc-filtros-cuenta hidden" id="mcQuieroFiltrosCuenta"></span></button>
-              <button type="button" class="mc-chip-mando mc-chip-icono-movil" id="mcQuieroSeleccionar" data-icono="checkSquare" aria-pressed="false"><span class="mc-chip-texto">Seleccionar</span></button>
+              <button type="button" class="mc-boton-filtro hidden" id="mcQuieroFiltros" data-icono="checkCircle" aria-haspopup="dialog"><span class="mc-chip-texto">Mostrar</span><span class="mc-filtros-cuenta hidden" id="mcQuieroFiltrosCuenta"></span><svg class="mc-boton-v" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+              <button type="button" class="mc-boton-filtro" id="mcQuieroSeleccionar" data-icono="checkSquare" aria-pressed="false"><span class="mc-chip-texto">Seleccionar</span></button>
               <button type="button" class="mc-chip-mando mc-quiero-menu" id="mcQuieroMenu" aria-label="Más: compartir, imagen, álbum, modo evento" aria-haspopup="dialog"><span aria-hidden="true">⋯</span></button>
             </div>
             <p class="mc-cuantas" id="mcDeseoCuantas" role="status" aria-live="polite"></p>
@@ -1523,15 +1510,12 @@
                  Seleccionar y el catálogo. Lo que cambia es QUÉ ofrecen. -->
             <!-- Apilar (779 → 1055): el de la expansión y la Pokédex, con la
                  misma memoria (`mc-split`); sale con resultados. -->
-            <button type="button" class="mc-chip-mando mc-chip-icono-movil hidden" id="mcBuscarVariantes" data-icono="cards" aria-pressed="true">
+            <button type="button" class="mc-boton-filtro hidden" id="mcBuscarVariantes" data-icono="cards" aria-pressed="true">
               <span class="mc-chip-texto" id="mcBuscarVariantesRotulo">Apilar</span>
             </button>
             <!-- Los botones de Dex (1513), como en una expansión. -->
             <span class="mc-botones-filtro" id="mcBuscarBotones"></span>
-            <button type="button" class="mc-chip-mando mc-chip-icono-movil mc-rueda-filtros" id="mcBuscarAbrirFiltros" data-icono="settings" aria-haspopup="dialog" aria-label="Todos los filtros" title="Todos los filtros">
-              <span class="mc-chip-texto">Filtros</span><span class="mc-filtros-cuenta hidden" id="mcBuscarFiltrosCuenta"></span>
-            </button>
-            <button type="button" class="mc-chip-mando mc-chip-icono-movil" id="mcBuscarSeleccionar" data-seleccionar data-icono="checkSquare" aria-pressed="false">
+            <button type="button" class="mc-boton-filtro" id="mcBuscarSeleccionar" data-seleccionar data-icono="checkSquare" aria-pressed="false">
               <span class="mc-chip-texto">Seleccionar</span>
             </button>
             <select class="mc-chapa-select mc-mercado" aria-label="Qué catálogo se mira"></select>
@@ -1670,14 +1654,11 @@
           </div>
           <div class="mc-mandos">
             <select class="mc-chapa-select mc-mercado" aria-label="Qué catálogo se mira"></select>
-            <button type="button" class="mc-chip-mando mc-chip-desplegable" id="mcPdxRegionAbrir" aria-haspopup="dialog" aria-label="Región: Kanto">
-              <span id="mcPdxRegionRotulo">Kanto</span><small class="pdx-region-cuenta-fila" id="mcPdxRegionCuenta"></small>
+            <button type="button" class="mc-boton-filtro" id="mcPdxRegionAbrir" data-icono="mapPin" aria-haspopup="dialog" aria-label="Región: Kanto">
+              <span class="mc-boton-txt" id="mcPdxRegionRotulo">Kanto</span><small class="pdx-region-cuenta-fila" id="mcPdxRegionCuenta"></small><svg class="mc-boton-v" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             </button>
             <!-- Los botones de Dex (1513), como en una expansión. -->
             <span class="mc-botones-filtro" id="mcPdxBotones"></span>
-            <button type="button" class="mc-chip-mando mc-chip-icono-movil mc-rueda-filtros" id="mcPdxAbrirFiltros" data-icono="settings" aria-haspopup="dialog" aria-label="Todos los filtros" title="Todos los filtros">
-              <span class="mc-chip-texto">Filtros</span><span class="mc-filtros-cuenta hidden" id="mcPdxFiltrosCuenta"></span>
-            </button>
           </div>
           <span class="subtext mc-cuantas" id="mcPdxCuenta"></span>
         </div>

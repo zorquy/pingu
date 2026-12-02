@@ -12166,10 +12166,8 @@ button.mc-fila:hover {
   transform: rotate(45deg);
 }
 
-#mcVistaVariantes[aria-pressed='true'] {
-  background: var(--acento);
-  color: var(--acento-texto);
-}
+/* Apilar encendido va como cualquier botón puesto de la fila (1523): el
+   relleno de color entero se comía su icono. */
 
 .mc-album-busca > .mc-album-filtros {
   gap: var(--e-sm);
@@ -12211,11 +12209,13 @@ button.mc-fila:hover {
   min-height: 36px;
 }
 
-[data-seleccionar][aria-pressed='true'],
-#pdxVariantes[aria-pressed='true'] {
+[data-seleccionar][aria-pressed='true'] {
   background: var(--acento);
   color: var(--acento-texto);
 }
+/* Marcando, el botón entero en color (es un modo, no un filtro), con su icono
+   del color de la letra. */
+.mc-boton-filtro[data-seleccionar][aria-pressed='true'] > svg:first-child { color: currentColor; }
 
 /* «Seleccionar» solo en TU colección y con cuenta (1054: lo dice la clase
    que pone mi-coleccion.js en <html>). */
@@ -12267,28 +12267,6 @@ html:not(.mc-puede-marcar) [data-seleccionar] {
 }
 
 
-
-/* La hoja de la vista: cada opción con su línea de explicación. */
-.mc-menu-opcion-doble {
-  min-height: 56px;
-  padding-block: var(--e-sm);
-  white-space: normal;
-}
-
-.mc-menu-textos {
-  display: grid;
-  gap: 2px;
-}
-
-.mc-menu-textos small {
-  color: var(--text-mid);
-  font-size: var(--t-xs);
-  font-weight: 400;
-}
-
-.mc-menu-opcion[aria-checked='true'] .mc-menu-textos small {
-  color: var(--blanco-fijo);
-}
 
 .mc-archivador-ajustes {
   display: grid;
@@ -16392,10 +16370,6 @@ html.con-barra-movil .mc-prod-banda { display: none; }
   clip-path: inset(50%);
 }
 .mc-album-busca > .mc-chip-icono-movil { justify-content: center; min-width: 40px; padding: 0 var(--e-sm); }
-#mcAlbumFiltros > .mc-fila-raya { order: -1; }
-@media (min-width: 701px) {
-  #mcAlbumFiltros .mc-boton-filtro { order: -2; }
-}
 .mc-album-busca > .mc-buscador { flex: 1 1 0; }
 .mc-album-busca .mc-buscador input { min-height: 40px; }
 #mcAlbumFiltros > .mc-chip-mando {
@@ -16410,8 +16384,6 @@ html.con-barra-movil .mc-prod-banda { display: none; }
   background: color-mix(in srgb, var(--acento) 14%, var(--white));
   color: var(--text);
 }
-#mcAlbumFiltros > .mc-rueda-filtros .mc-chip-texto { display: none; }
-#mcAlbumFiltros > .mc-rueda-filtros { padding: 0 var(--e-sm); }
 
 /* La hoja de un botón: solo sus grupos. */
 .mc-panel-filtros .mc-fuera-del-boton { display: none; }
@@ -16438,6 +16410,26 @@ dialog[data-unico] [data-hoja] > h3 { display: none; }
   }
 }
 .mc-panel-filtros[data-boton] .mc-panel-cuerpo { flex: 0 1 auto; }
+/* Y SIN COLUMNA FLEXIBLE en el móvil (1523, PINGU con la captura del iPhone:
+   la hoja de Rareza salía con el título, UNA fila y el pie). Lo de arriba no
+   bastaba: Safari sigue midiendo mal una columna flexible de alto automático
+   con tope (`max-height`) y aplasta el cuerpo. Así que la hoja de un botón va
+   en BLOQUE —cabecera, cuerpo y pie uno debajo de otro, sin cálculo flexible—
+   y el que tiene tope es el CUERPO (el alto de la hoja menos cabecera y pie),
+   que se desliza si no cabe. */
+@media (max-width: 900px) {
+  .mc-panel-filtros[data-boton][open] {
+    display: block;
+    max-height: none;
+    overflow: hidden;
+  }
+  .mc-panel-filtros[data-boton] .mc-panel-cuerpo {
+    max-height: calc(92dvh - 168px - var(--seguro-abajo, 0px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .mc-panel-filtros[data-boton] .mc-panel-cuerpo > * { flex: none; }
+}
 
 /* El sentido del orden, en palabras, y la lista «Por» como Dex. */
 .mc-orden-sentido {
@@ -16598,21 +16590,6 @@ dialog[data-unico] [data-hoja] > h3 { display: none; }
   background: color-mix(in srgb, var(--acento) 14%, var(--white));
   color: var(--text);
 }
-.mc-una-fila .mc-mandos > .mc-rueda-filtros .mc-chip-texto {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-.mc-una-fila .mc-mandos > .mc-rueda-filtros { justify-content: center; min-width: 40px; padding: 0 var(--e-sm); }
-.mc-una-fila .mc-mandos > .mc-rueda-filtros.mc-filtros-puestos {
-  background: color-mix(in srgb, var(--acento) 14%, var(--white));
-  color: var(--text);
-}
-@media (min-width: 701px) {
-  .mc-una-fila .mc-mandos .mc-boton-filtro { order: -2; }
-}
 /* Con botones, la fila de mandos va ENTERA debajo del buscador y se desliza
    (como la de la expansión, 1512): sin esto se quedaba con su ancho natural y
    en el móvil ensanchaba la página (Buscar a 487 px, la Pokédex a 602). Lo
@@ -16711,3 +16688,55 @@ dialog[data-unico] [data-hoja] > h3 { display: none; }
 .mc-mostrar-filas .mc-deseos-n:not(:empty) { margin-left: var(--e-xs); }
 .mc-idioma-chip { display: inline-flex; gap: var(--e-xs); align-items: center; }
 .mc-idioma-chip .pv-bandera { flex: none; }
+
+/* ── 1523: TODOS LOS MANDOS DE UNA FILA, LA MISMA PIEZA (PINGU: «que todos los
+   filtros sean del mismo tamaño, con iconos, y cada uno hace una cosa»). La
+   vista, Apilar, Seleccionar, Ordenar de Cartas, la región de la Pokédex y el
+   Mostrar de Deseos son `.mc-boton-filtro` como los de Dex: su icono en el
+   color de la sección, su palabra y, si abren algo, su ▾. Los que cambian al
+   tocarlos se encienden con `aria-pressed`. Sin rueda: la de Cartas solo
+   abre y cierra la columna del PC ancho. ── */
+.mc-boton-filtro > svg:first-child { flex: none; width: 15px; height: 15px; color: var(--acento); }
+.mc-boton-filtro .mc-chip-texto {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+}
+.mc-boton-filtro[aria-pressed='true'],
+.mc-boton-filtro.mc-filtros-puestos {
+  border-color: var(--acento);
+  background: color-mix(in srgb, var(--acento) 14%, var(--white));
+  color: var(--text);
+}
+.mc-boton-filtro .mc-filtros-cuenta {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  margin: 0;
+  padding: 0 var(--e-xs);
+  border-radius: var(--radius-pill);
+  background: var(--acento);
+  color: var(--acento-texto);
+  font-size: var(--t-2xs);
+}
+.mc-boton-filtro .mc-filtros-cuenta.hidden { display: none; }
+.mc-boton-limpiar .mc-boton-ico { color: var(--text-dim); }
+/* La ✕ vieja la hace «Limpiar», al final de la fila. Menos en Cartas en el
+   PC ancho, donde manda la columna y la fila de botones no se ve: sin ella no
+   quedaba cómo borrar lo escrito de un toque. */
+.mc-quitar-viejo { display: none !important; }
+@media (min-width: 1100px) and (pointer: fine) {
+  #mcFiltrosQuitar.mc-quitar-viejo:not(.hidden) { display: inline-flex !important; }
+}
+#mcPdxRegionAbrir .pdx-region-cuenta-fila { font-weight: 600; color: var(--text-dim); }
+@media not all and (min-width: 1100px) and (pointer: fine) {
+  .mc-rueda-columna { display: none !important; }
+}
+.mc-boton-filtro[data-seleccionar][aria-pressed='true'] {
+  border-color: var(--acento);
+  background: var(--acento);
+  color: var(--acento-texto);
+}

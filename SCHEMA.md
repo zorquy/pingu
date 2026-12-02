@@ -55231,6 +55231,51 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1523 — Las filas de filtros, todas iguales y sin rueda
+
+PINGU, con la captura de una expansión en el móvil: «la rueda es los
+filtros, pero ya los tenemos a la derecha… el de apilar… con su icono y en
+vez de que un desplegable sea un clicable… el mosaico o lista, lo mismo…
+igualarlos todos, como en Dex». Y luego: «los filtros en móvil no se
+despliegan bien» (la hoja de Rareza del iPhone con una sola fila).
+
+- **Sin rueda** en ninguna fila (expansión, Cartas, Buscar, Pokédex, un
+  Pokémon, Mercado). En Cartas `#mcAbrirFiltros` queda solo para abrir y
+  cerrar la columna del PC ancho (`.mc-rueda-columna`, escondido fuera de
+  `(min-width: 1100px) and (pointer: fine)`). Lo que solo abría la rueda
+  tiene botón: `expansion` (Expansión: expansión, serie, set), `idioma` (en
+  Cartas, donde no hay Mostrar que lo lleve) y `mas` (Más: estado,
+  ilustrador, gradeo, notas) en `BOTONES_DE_FILTRO`.
+- **Una sola pieza**: cada mando de cada fila es `.mc-boton-filtro` con su
+  icono (15 px, en el acento) y su palabra: Seleccionar, Apilar, la vista,
+  «Páginas», «Mostrar» de La quiero y Las que doy, la región de la Pokédex,
+  los Filtros de Expansiones y Ordenar (`FLECHA`, el dibujo de la flecha;
+  `BAJAR`, el ▾, exportados de `fila-filtros.js`).
+- **Lo que cambia al tocarlo no abre nada**: `#mcAlbumVista` pasa Cuadrícula
+  → Lista → Archivador (`VISTAS_DE_ALBUM`, se guarda como antes) y su
+  `aria-label` dice a cuál pasa; `#mcAlbumPaginas` («Páginas ▾», solo con el
+  archivador) abre `#mcAlbumVistaHoja`, ya solo con bolsillos y primera
+  página (el menú de vistas `#mcAlbumVistaMenu` se fue). La vista y Apilar
+  van delante, la raya y los botones, en el móvil y en el PC.
+- **«Limpiar»** al final de la fila (`[data-limpiar]`, de
+  `montarFilaDeFiltros({ limpiar, buscador })`): sale con algo puesto o con
+  texto en el buscador de la pantalla, y lo quita todo. La ✕ vieja
+  (`#mcFiltrosQuitar`, `#mcAlbumQuitar`) lleva `.mc-quitar-viejo` y solo se
+  ve en Cartas en el PC ancho. Las chapas de la rueda (`mc...FiltrosCuenta`)
+  y sus cuentas se fueron: lo puesto lo cuenta cada botón.
+- **La hoja de un botón en el móvil va en bloque** (`display: block` en
+  `.mc-panel-filtros[data-boton][open]`, el cuerpo con su `max-height` y su
+  scroll): en columna flex con alto automático Safari aplastaba el cuerpo.
+- De paso: `CAMPOS_CARTA` de `tu-anio-puro.js` en una sola cadena (la guarda
+  de la 640 no veía `image_tcggo` en una lista de sueltas).
+
+Prueba: `test-tanda-1523-pantalla.mjs` (sin rueda; misma pieza, icono,
+palabra y altura a 390 y 1024; todo grupo de la hoja con su botón; la vista
+y Apilar al toque; Páginas; Limpiar). Se pusieron al día las 382, 399, 405,
+430, 449, 450, 453, 459, 463, 473, 478, 564, 574, 577, 705, 714, 738, 748,
+750, 919, 927, 929, 998, 1042, 1053, 1054, 1055, 1069, 1369, 1370, 1372 y
+1512 (abrían la rueda o el menú de vistas).
+
 ## Tanda 1522 — «Tu 2026 ya está aquí»: el aviso y el correo del 15
 
 **Con migración**: `supabase-migration-1522-tu-anio-aviso.sql`. La función

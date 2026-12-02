@@ -120,13 +120,6 @@ export function pintarPokedex() {
   // sus grupos; se cambian enteros al pintar una u otra (`meterEnLaHoja`).
   meterEnLaHoja($('mcPdxGrupos'), ctx.pokedex.gruposDeListaHtml({ mostrar, orden, tipos: pdxTipos, conMostrar: tuya }))
   if ($('mcPdxFiltrosVer')) $('mcPdxFiltrosVer').textContent = filas.length ? `Ver ${filas.length.toLocaleString('es-ES', { useGrouping: 'always' })} Pokémon` : 'Ningún Pokémon: afloja algún filtro'
-  const puestos = (mostrar !== 'todos' ? 1 : 0) + pdxTipos.size
-  const cuenta = $('mcPdxFiltrosCuenta')
-  if (cuenta) {
-    cuenta.textContent = puestos ? String(puestos) : ''
-    cuenta.classList.toggle('hidden', !puestos)
-  }
-  $('mcPdxAbrirFiltros')?.classList.toggle('mc-filtros-puestos', puestos > 0)
   // Los botones de Dex (1513): Ordenar, Mostrar y Tipo, cada uno con lo suyo.
   montarFilaDeFiltros({
     caja: $('mcPdxBotones'),
@@ -317,9 +310,9 @@ function enganchar() {
     ctx.especieAbierta = null
     if (ctx.pokedexCargada) pintarPokedex()
   })
-  // La fila (1370): Filtros abre la hoja común y «Kanto ▾» la de regiones.
+  // La fila (1370): los botones abren su trozo de la hoja común (sin rueda
+  // desde la 1523) y «Kanto ▾» la de regiones.
   // Las dos hojas se cierran tocando fuera, como las demás.
-  $('mcPdxAbrirFiltros')?.addEventListener('click', () => $('mcPdxPanelFiltros').showModal())
   $('mcPdxRegionAbrir')?.addEventListener('click', () => {
     $('mcPdxRegionHoja').showModal()
     $('mcPdxRegionLista')?.querySelector('.activa')?.focus()
@@ -340,7 +333,6 @@ function enganchar() {
     if (e.target.closest('#pdxVolver')) ctx.subirNivel()
   })
   $('mcPokedexPanel')?.addEventListener('click', (e) => {
-    if (e.target.closest('#pdxAbrirFiltros')) $('mcPdxPanelFiltros').showModal()
     // Juntas / separadas, la MISMA memoria que en una expansión (692):
     // quien colecciona set maestro lo quiere igual en los dos sitios.
     if (e.target.closest('#pdxVariantes')) {

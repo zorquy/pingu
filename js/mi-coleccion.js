@@ -62,7 +62,7 @@ import * as albumes from './mi-coleccion/albumes.js'
 import { gruposDeEstanteria } from './mi-coleccion/estanteria.js'
 import { migasHtml } from './mi-coleccion/migas.js'
 import { ordenar, porNumero, rangoDeRareza, ORDENES_DEX, ordenDex, sentidoDe } from './mi-coleccion/orden.js'
-import { ORDENES_COLECCION, GRUPOS_FILTRO, ordenarLineas, pasaLosFiltros, filtrosVacios, sentidoNatural, FILTROS_CATALOGO, filtrosCatalogoVacios, cuantosFiltrosCatalogo, valoresDeCartas, pasaFiltrosDeCarta, pasaFiltrosCrudos } from './mi-coleccion/filtros.js'
+import { ORDENES_COLECCION, GRUPOS_FILTRO, ordenarLineas, pasaLosFiltros, filtrosVacios, sentidoNatural, FILTROS_CATALOGO, filtrosCatalogoVacios, valoresDeCartas, pasaFiltrosDeCarta, pasaFiltrosCrudos } from './mi-coleccion/filtros.js'
 import { meterEnLaHoja, claveEnLaHoja, tituloEnLaHoja } from './mi-coleccion/hoja-filtros.js'
 import { balanceDeCompra } from './mi-coleccion/balance.js'
 import { textoDeLoQueFalta } from './mi-coleccion/lo-que-falta.js'
@@ -75,7 +75,7 @@ import { CASAS, OTRA, notasDeCasa, escribirGradeo, leerGradeo } from './mi-colec
 import { gradeoHtml, engancharGradeo } from './gradeo-elegir.js'
 import { chapaDeEstadoHtml } from './estado-chapa.js'
 import { segmentar, elegidosDe } from './mi-coleccion/segmentado.js'
-import { montarFilaDeFiltros } from './mi-coleccion/fila-filtros.js'
+import { montarFilaDeFiltros, FLECHA } from './mi-coleccion/fila-filtros.js'
 import { dibujoDeCategoria, dibujoDeOrden, dibujoDeOpcion, dibujoDeEntrenador, filaDeOpcionHtml, EN_FILAS } from './mi-coleccion/iconos-filtro.js'
 import { ordenGrupoHtml, ordenarLista, rotuloDeOrden, ordenPorExpansion } from './mi-coleccion/orden-hoja.js'
 import { simboloDeTipoHtml } from './mi-coleccion/energias.js'
@@ -2042,7 +2042,7 @@ function pintarHojaOrden() {
   // La flecha dice el sentido sin gastar una palabra, que en una barra que
   // se desliza es sitio que no hay.
   const flecha = $('mcOrdenFlecha')
-  if (flecha) flecha.textContent = sentidoElegido === 'desc' ? '↓' : '↑'
+  if (flecha) flecha.innerHTML = FLECHA[sentidoElegido === 'desc' ? 'desc' : 'asc']
 }
 
 // LOS CHIPS, EN LA HOJA COMÚN (1055): cada grupo va a su sitio de
@@ -2993,9 +2993,9 @@ function precioEnCasillaHtml(c, variante) {
 // Es solo para mirar: no crea ningún álbum. Las dos cuadrículas de antes
 // (con funda y sin ella) eran la misma vista con dos dibujos.
 const VISTAS_DE_ALBUM = [
-  { id: 'cuadricula', nombre: 'Cuadrícula', icono: 'image', detalle: 'Cada carta en una rejilla' },
-  { id: 'lista', nombre: 'Lista', icono: 'alignLeft', detalle: 'Una fila por carta, con detalles' },
-  { id: 'archivador', nombre: 'Archivador', icono: 'layers', detalle: 'Páginas de bolsillos, como un álbum' },
+  { id: 'cuadricula', nombre: 'Cuadrícula', icono: 'image' },
+  { id: 'lista', nombre: 'Lista', icono: 'alignLeft' },
+  { id: 'archivador', nombre: 'Archivador', icono: 'layers' },
 ]
 // Los bolsillos de una hoja del archivador (927): los de los binders que
 // se venden, y «3×4» son tres columnas y cuatro filas.
@@ -4538,7 +4538,8 @@ function pintarVistaDeAlbum() {
   if (rotulo) rotulo.textContent = actual.nombre
   const boton = $('mcAlbumVista')
   if (boton) {
-    boton.setAttribute('aria-label', `Cómo se ven las cartas: ${actual.nombre}`)
+    const siguiente = VISTAS_DE_ALBUM[(VISTAS_DE_ALBUM.indexOf(actual) + 1) % VISTAS_DE_ALBUM.length]
+    boton.setAttribute('aria-label', `Cómo se ven las cartas: ${actual.nombre}. Toca para ${siguiente.nombre.toLowerCase()}`)
     // El dibujo del botón es el de la vista puesta (927), como en Dex.
     if (boton.dataset.icono !== actual.icono) {
       boton.querySelector('svg')?.remove()
@@ -4546,13 +4547,10 @@ function pintarVistaDeAlbum() {
       pintarIconos()
     }
   }
-  for (const b of document.querySelectorAll('#mcAlbumVistaMenu [data-vista]')) {
-    const suya = b.dataset.vista === actual.id
-    b.setAttribute('aria-checked', suya ? 'true' : 'false')
-    b.classList.toggle('activo', suya)
-  }
-  // Los ajustes del archivador, solo con el archivador (927).
+  // Los ajustes del archivador, solo con el archivador (927), y su botón
+  // «Páginas» (1523).
   $('mcAlbumArchivadorAjustes')?.classList.toggle('hidden', actual.id !== 'archivador')
+  $('mcAlbumPaginas')?.classList.toggle('hidden', actual.id !== 'archivador')
   for (const b of document.querySelectorAll('#mcAlbumBolsillos [data-bolsillos]')) {
     b.setAttribute('aria-checked', Number(b.dataset.bolsillos) === ajusteDeArchivador.bolsillos ? 'true' : 'false')
   }
@@ -4582,40 +4580,6 @@ function pintarVistaVariantes() {
   // separar»): «Apilar» con las versiones juntas, «Separar» separadas.
   const rotulo = $('mcVistaVariantesRotulo')
   if (rotulo) rotulo.textContent = album.split ? 'Separar' : 'Apilar'
-}
-
-// ── La cuenta del botón «Filtros» (tanda 473) ──
-//
-// Sin ella, un filtro olvidado parece una colección que ha encogido — y
-// dentro de un panel que hay que abrir para mirar, eso pasa el doble.
-// Misma pieza que la de la pestaña «Cartas» (`cuantosFiltros`).
-function cuantosFiltrosDeAlbum() {
-  return elegidosDe($('mcAlbumRareza')).length +
-    elegidosDe($('mcAlbumTipo')).length +
-    elegidosDe($('mcAlbumEnergia')).length +
-    elegidosDe($('mcAlbumFase')).length +
-    elegidosDe($('mcAlbumEntrenador')).length +
-    (album.soloFaltan ? 1 : 0) +
-    (album.soloTengo ? 1 : 0) +
-    (album.paraCambio ? 1 : 0) +
-    elegidosDe($('mcAlbumVersion')).length +
-    (album.idioma ? 1 : 0) +
-    (rangoDelAlbum().puesto ? 1 : 0)
-  // El orden no cuenta: ordenar no esconde ninguna carta.
-}
-
-function pintarCuentaDeFiltrosDeAlbum() {
-  const chapa = $('mcAlbumFiltrosCuenta')
-  if (!chapa) return
-  const n = cuantosFiltrosDeAlbum()
-  chapa.textContent = n ? String(n) : ''
-  chapa.classList.toggle('hidden', n === 0)
-  // La chapa de quitarlo todo cuenta también el texto buscado: para quien
-  // mira, «lo que estoy filtrando» incluye lo que ha escrito.
-  $('mcAlbumQuitar')?.classList.toggle('hidden', n === 0 && !$('mcAlbumBuscar')?.value)
-  // Con algo puesto, Filtros va en el color de la sección (1369): Mostrar ya
-  // no se ve en la barra, y esto es lo que dice que la lista está filtrada.
-  $('mcAlbumAbrirFiltros')?.classList.toggle('mc-filtros-puestos', n > 0)
 }
 
 function limpiarFiltrosDeAlbum() {
@@ -4733,7 +4697,6 @@ function pasarPaginaDeExpansion(paso) {
 
 function pintarAlbum() {
   pintarFiltrosDeAlbum()
-  pintarCuentaDeFiltrosDeAlbum()
   const lista = cartasDelAlbumFiltradas()
   const total = album.cartas.length
   rotularVer('mcAlbumFiltrosVer', lista.length)
@@ -5044,17 +5007,9 @@ function pintarGruposDelCatalogo() {
   pintarCuentaDeBuscar()
 }
 
-// La chapa de «Filtros» de Buscar cuenta también la serie y la expansión,
-// que desde la 1055 viven en la hoja.
+// Lo que está puesto lo cuentan los botones de la fila (desde la 1523, sin
+// rueda ni su chapa).
 function pintarCuentaDeBuscar() {
-  const n = cuantosFiltrosCatalogo(filtrosCatalogo) + (afinar.serie ? 1 : 0) + (afinar.set ? 1 : 0) + (afinar.que && afinar.que !== 'todas' ? 1 : 0)
-  const chapa = $('mcBuscarFiltrosCuenta')
-  if (chapa) {
-    chapa.textContent = n ? String(n) : ''
-    chapa.classList.toggle('hidden', n === 0)
-  }
-  // En el color de la sección con algo puesto (1369), como en una expansión.
-  $('mcBuscarAbrirFiltros')?.classList.toggle('mc-filtros-puestos', n > 0)
   filaDeBuscar?.actualizar()
 }
 
@@ -6438,8 +6393,12 @@ function enganchar() {
   filaDeCartas = montarFilaDeFiltros({
     caja: $('mcCartasBotones'),
     panel: $('mcPanelFiltros'),
-    botones: ['rareza', 'tipo', 'version', 'precio'],
+    // Expansión y Más (1523): lo que antes solo abría la rueda.
+    botones: ['rareza', 'tipo', 'version', 'idioma', 'precio', 'expansion', 'mas'],
     preparar: () => { pintarGruposDeChips(); pintarTiradores() },
+    // «Limpiar» quita también lo escrito, como la ✕ de antes.
+    limpiar: () => $('mcFiltrosQuitar')?.click(),
+    buscador: $('mcBuscar'),
   })
   // En el ordenador, el panel es una columna fija junto a la rejilla (738).
   columnaFiltros = montarColumnaFiltros({ seccion: $('mcPanelCartas'), panel: $('mcPanelFiltros'), boton: $('mcAbrirFiltros'), cerrar: $('mcFiltrosCerrar'), alAbrir: () => { pintarGruposDeChips(); pintarTiradores() } })
@@ -6699,16 +6658,12 @@ function enganchar() {
     filaDeBuscar?.actualizar()
     void buscarEnTodo()
   })
-  $('mcBuscarAbrirFiltros')?.addEventListener('click', () => {
-    pintarGruposDelCatalogo()
-    $('mcBuscarPanelFiltros').showModal()
-  })
   // Los botones de Dex en Buscar (1513). El orden vive en la hoja (1369) y
   // ahora tiene su botón, que dice el puesto.
   filaDeBuscar = montarFilaDeFiltros({
     caja: $('mcBuscarBotones'),
     panel: $('mcBuscarPanelFiltros'),
-    botones: ['orden', 'mostrar', 'rareza', 'tipo'],
+    botones: ['orden', 'mostrar', 'rareza', 'tipo', 'expansion'],
     preparar: () => { pintarGruposDelCatalogo(); pintarBandejaCatalogo() },
     rotuloDeOrden: () => rotuloDeOrden(ordenCatalogo, sentidoCatalogo),
   })
@@ -6957,6 +6912,8 @@ function enganchar() {
     caja: $('mcAlbumBotones'),
     panel: $('mcAlbumPanelFiltros'),
     botones: ['orden', 'mostrar', 'rareza', 'tipo', 'version', 'precio'],
+    limpiar: () => $('mcAlbumQuitar')?.click(),
+    buscador: $('mcAlbumBuscar'),
     rotuloDeOrden: () => {
       const id = $('mcAlbumOrden')?.value || 'numero'
       const o = ordenDex(id)
@@ -6988,14 +6945,10 @@ function enganchar() {
 
   // ── El panel de filtros de una expansión (tanda 473) ──
   //
-  // Mismo enganche que los otros tres de la sección. El clic en el FONDO
+  // La hoja la abren los botones de la fila (1523: sin rueda). El clic en el FONDO
   // cierra: es lo que espera quien abre una hoja desde abajo en el móvil, y
   // se distingue del clic de dentro porque `e.target` es el propio
   // `<dialog>` — su caja ocupa toda la pantalla y el contenido va en hijos.
-  $('mcAlbumAbrirFiltros')?.addEventListener('click', () => {
-    pintarFiltrosDeAlbum()
-    $('mcAlbumPanelFiltros').showModal()
-  })
   $('mcAlbumFiltrosCerrar')?.addEventListener('click', () => $('mcAlbumPanelFiltros').close())
   $('mcAlbumFiltrosVer')?.addEventListener('click', () => $('mcAlbumPanelFiltros').close())
   $('mcAlbumPanelFiltros')?.addEventListener('click', (e) => {
@@ -7173,37 +7126,6 @@ function enganchar() {
     if (volver) volver()
   })
 
-  // ── El menú de la VISTA (tanda 478) ──
-  //
-  // Se pinta una vez y se marca la puesta con `aria-checked`: es un
-  // `menuitemradio` y no tres botones sueltos porque son UNA pregunta con
-  // tres respuestas, y tres botones la cuentan como tres (la misma razón
-  // por la que el sentido del orden es un interruptor y no dos chapas).
-  const menuVista = $('mcAlbumVistaMenu')
-  if (menuVista) {
-    menuVista.innerHTML = VISTAS_DE_ALBUM.map((v) =>
-      `<button type="button" class="mc-menu-opcion mc-menu-opcion-doble" role="menuitemradio" data-vista="${v.id}" aria-checked="false">
-        <span class="mc-menu-icono" data-icono="${v.icono}" aria-hidden="true"></span><span class="mc-menu-textos"><span class="mc-menu-nombre">${escapeHtml(v.nombre)}</span><small>${escapeHtml(v.detalle)}</small></span>
-      </button>`).join('')
-    // Los dibujos, aquí mismo: `pintarIconos` corre UNA vez al arrancar y
-    // este menú se pinta después, así que sin esta llamada los tres
-    // renglones saldrían sin icono — y el icono es lo único que distingue
-    // tres palabras parecidas. No da error: salen vacíos.
-    pintarIconos()
-    menuVista.addEventListener('click', (e) => {
-      const b = e.target.closest('[data-vista]')
-      if (!b) return
-      album.vista = b.dataset.vista
-      album.pagina = 0
-      try { localStorage.setItem(CLAVE_VISTA_ALBUM, album.vista) } catch {}
-      pintarVistaDeAlbum()
-      pintarAlbum()
-      // La hoja se cierra al elegir: lo que has venido a ver está debajo.
-      // Menos con el archivador (927), que tiene sus ajustes y se queda
-      // abierta hasta «Aplicar»: lo de debajo ya va cambiando.
-      if (album.vista !== 'archivador') $('mcAlbumVistaHoja')?.close()
-    })
-  }
   // Los ajustes del archivador (927): se ven al momento detrás de la hoja,
   // y se recuerdan como la vista.
   try {
@@ -7245,8 +7167,19 @@ function enganchar() {
   window.matchMedia('(min-width: 900px)').addEventListener?.('change', () => {
     if (album.vista === 'archivador' && album.set) pintarAlbum()
   })
-  // Una hoja a la vez: se cierra la de filtros antes de abrir la de vistas.
+  // La vista CAMBIA al tocarla (1523, PINGU: «el mosaico o lista, que sea un
+  // clic y que cambie»): Cuadrícula → Lista → Archivador → Cuadrícula.
   $('mcAlbumVista')?.addEventListener('click', () => {
+    const i = VISTAS_DE_ALBUM.findIndex((v) => v.id === album.vista)
+    album.vista = VISTAS_DE_ALBUM[(i + 1) % VISTAS_DE_ALBUM.length].id
+    album.pagina = 0
+    try { localStorage.setItem(CLAVE_VISTA_ALBUM, album.vista) } catch {}
+    pintarVistaDeAlbum()
+    pintarAlbum()
+  })
+  // Lo del archivador (bolsillos, primera página), en su hoja: «Páginas ▾»,
+  // que sale solo con el archivador. Una hoja a la vez.
+  $('mcAlbumPaginas')?.addEventListener('click', () => {
     if ($('mcAlbumPanelFiltros')?.open) $('mcAlbumPanelFiltros').close()
     $('mcAlbumVistaHoja')?.showModal()
   })

@@ -4,6 +4,32 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-02 (759) — PINGU-Claude (1523 — Las filas de filtros, todas iguales y sin rueda)
+
+**Hecho**: fuera la rueda de todas las filas de cartas (expansión, Cartas,
+Buscar, Pokédex, un Pokémon, Mercado). Cada mando es el mismo botón con icono
+y palabra; la vista cambia al tocarla (Cuadrícula → Lista → Archivador, y
+«Páginas» solo con el archivador), Apilar igual; lo que abría solo la rueda
+tiene botón (Expansión, Idioma y Más en Cartas), y la fila acaba en
+«Limpiar» con algo puesto o escrito. En el iPhone, las hojas de un botón
+salían con una sola fila (Safari aplastaba el cuerpo): ahora van en bloque.
+De paso, `CAMPOS_CARTA` de tu-anio-puro.js en una cadena (guarda de la 640).
+
+**Ficheros**: `js/mi-coleccion/fila-filtros.js`, `js/mi-coleccion.js`,
+`js/mi-coleccion/deseos.js`, `js/mi-coleccion/pokedex.js`,
+`js/mi-coleccion/pokedex-ui.js`, `js/mi-coleccion/mercado.js`,
+`mi-coleccion.html` (+ `cartas.html` regenerado), `css/mi-coleccion.css`,
+`js/tu-anio-puro.js`, `normas/coleccion.md`, `novedades.json`.
+
+**Pruebas** (rama `pruebas`): nueva `test-tanda-1523-pantalla.mjs`; puestas
+al día las que abrían la rueda o el menú de vistas (lista en SCHEMA). Siguen
+rojas como antes de la 1523 (no son de esta tanda): 748, 761, 770 y 1257
+(abren grupos o botones que ya no existían), 981 (/mi-coleccion 0,499 de
+salto también sin la 1523), 1042 (el botón «Mensaje» de los cruces), 1236.
+
+**Pendiente**: sin subir, con 1517–1522. Migraciones en el push: 1510, 1518,
+1519, 1522.
+
 ## 2026-12-02 (758) — PINGU-Claude (1522 — «Tu 2026 ya está aquí»: el aviso y el correo del 15)
 
 **Hecho**: la base (pg_cron) deja el 15 de diciembre el aviso en la campana y

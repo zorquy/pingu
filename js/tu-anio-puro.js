@@ -235,7 +235,9 @@ const eurosDe = (n) => `${Number(n || 0).toLocaleString('es-ES', { minimumFracti
 // Lo mínimo de una carta para pintar su escaneo en otra parte (el enlace
 // público): lo que lee `cadenaDeEscaneo` y su nombre. Un resumen con las
 // cartas enteras pesaría diez veces más.
-const CAMPOS_CARTA = ['id', 'set_id', 'local_id', 'market', 'image_path', 'image_tcggo', 'image_scrydex', 'tcg_online_code', 'name', 'name_es']
+// En una sola cadena: la guarda de la 640 mira que cada texto que nombra
+// image_scrydex nombre también image_tcggo, y con una lista de sueltas no lo ve.
+const CAMPOS_CARTA = 'id set_id local_id market image_path image_tcggo image_scrydex tcg_online_code name name_es'.split(' ')
 export function cartaMinima(c) {
   if (!c) return null
   const m = {}

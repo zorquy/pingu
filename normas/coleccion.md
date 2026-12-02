@@ -315,15 +315,30 @@
   ordenar debería ir fuera… los botones más finos… los filtros desplazables
   hacia un lado»): el buscador fino en su fila (con Seleccionar al lado; en el
   PC, en la línea del nombre) y debajo una fila que se desliza con los iconos
-  (vista, Apilar, la rueda) y Ordenar · Mostrar · Rareza · Tipo · Versión ·
+  (vista, Apilar) y Ordenar · Mostrar · Rareza · Tipo · Versión ·
   Precio, 36 px a la vista, de `montarFilaDeFiltros`
   (`js/mi-coleccion/fila-filtros.js`). Cada botón abre la hoja de Filtros con
   SOLO sus grupos (`BOTONES_DE_FILTRO`): hoja de abajo en el móvil, desplegable
   colgado del botón en el PC; dice cuántas cosas lleva puestas, y Ordenar dice
-  el orden puesto («↓ Más caras»). La rueda abre la hoja entera con Limpiar, y
-  se pinta en color con algo puesto. Un botón nuevo entra en
+  el orden puesto («↓ Más caras»). Un botón nuevo entra en
   `BOTONES_DE_FILTRO` con sus grupos; un grupo nuevo, en la hoja común, y
-  algún botón lo enseña. **El menú de Mi colección es SIEMPRE el tuyo** (1515,
+  algún botón lo enseña. **Y SIN RUEDA: cada mando de la fila es la MISMA
+  pieza** (1523, PINGU: «la rueda es los filtros, pero ya los tenemos a la
+  derecha… igualarlos todos… como en Dex»): `.mc-boton-filtro`, con su icono
+  y su palabra y a la misma altura. Lo que abre un trozo de hoja lleva ▾
+  (`BAJAR`); lo que cambia al tocarlo no abre nada: la vista pasa Cuadrícula →
+  Lista → Archivador (y «Páginas ▾», con los bolsillos, sale solo con el
+  archivador), y Apilar se pulsa. Ya no hay hoja ENTERA, así que todo grupo de
+  la hoja tiene que estar en algún botón (por eso Cartas lleva Expansión,
+  Idioma y Más): `test-tanda-1523-pantalla.mjs` lo mira en las seis
+  pantallas, y un grupo sin botón es un filtro que nadie puede tocar (el
+  idioma de Cartas se quedó así en el primer intento). Con algo puesto —o
+  con texto en el buscador, si la pantalla le pasa `buscador`— la fila acaba
+  en «Limpiar», que lo quita todo; la ✕ vieja (`.mc-quitar-viejo`) solo se ve
+  en Cartas en el PC ancho, donde manda la columna y la fila no está. Y en el
+  móvil la hoja de un botón va en BLOQUE, no en flex: Safari aplastaba el
+  cuerpo de un `<dialog>` en columna con alto automático y dejaba una fila
+  (la captura de PINGU, Rareza con una sola). **El menú de Mi colección es SIEMPRE el tuyo** (1515,
   PINGU: «vuelvo a mi panel y me sale la colección de PokeGordons»): en una
   colección ajena (`?u=`, `coleccionAjena()`) no se enciende y cada botón abre
   la tuya recargando; lo que se mueve DENTRO de la suya (sus pestañas de
@@ -337,11 +352,11 @@
   botones, la fila de mandos va debajo del buscador y se DESLIZA: se mide
   que la página no se ensanche a 390. Un mando nuevo de
   una lista de cartas entra en la hoja, no en la fila; si de verdad se toca a
-  cada momento, va a la fila como icono y se mira que en un móvil de 360 px
-  siga cabiendo. La Pokédex (1370) lleva la misma fila con «Kanto ▾» (la
+  cada momento, va a la fila como `.mc-boton-filtro` con su icono y su
+  palabra (1523), y la fila se desliza. La Pokédex (1370) lleva la misma fila con «Kanto ▾» (la
   región, en su hoja `#mcPdxRegionHoja`) en vez de una fila de regiones: un
   selector de muchas opciones que solo cambia QUÉ trozo de la lista se ve va
-  en un desplegable de la fila, no en otra fila de chips. Deseos y cambios (1372) va igual: el Mercado es buscar · Filtros · Seleccionar, con Mostrar, Ordenar e Idioma en `#mcMercadoHoja`; La quiero y Las que doy llevan su «Mostrar» en `#mcDeseosHoja` (una hoja para las dos, de deseos.js). Un chip suelto que filtre una de esas listas va a su hoja, no a la barra. Y Expansiones (1373), en Mi colección y en /cartas: buscar · bandera · Filtros (`#mcEstanteriaFila`), sin lupa ni un piso para el catálogo; el select no se muda a ningún título. **El catálogo es un slide, nunca un desplegable** (1381, PINGU: «mejor que sea un slide entre occidental y japonés, como antes»): la cápsula `.seg` que pinta `pintarVistas` junto al select escondido; en el PC con bandera y nombre, en el móvil solo las banderas. El desplegable del sistema enseñaba su lista de texto (y en móviles con la web vieja guardada, «Pokémon Japón»). **Y en el móvil el buscador crece al escribir** (1381, corregido en la 1381b): la caja llena el hueco que dejan las banderas y los mandos, y al tocarla ocupa la fila entera mientras escribes (los mandos se apartan). NO se recoge en una lupa: la 1381 lo hizo y PINGU, con la captura, «la barra de búsqueda lo ha reducido a nada y hay mucho espacio en la mitad… los filtros deberían ser la rueda, no que ponga Filtros». Filtros es la rueda y las banderas miden 28×20. Buscar no crece (allí la caja es la pantalla). Una fila nueva con buscador lo hereda de `.mc-una-fila`; si la caja es lo principal, va en la excepción como `#mcBuscarBarra`. «Seleccionar» lleva `data-seleccionar` (un oyente en el
+  en un desplegable de la fila, no en otra fila de chips. Deseos y cambios (1372) va igual: el Mercado es buscar · Ordenar · Mostrar · Seleccionar (sin rueda desde la 1523), con Mostrar, Ordenar e Idioma en `#mcMercadoHoja`; La quiero y Las que doy llevan su «Mostrar» en `#mcDeseosHoja` (una hoja para las dos, de deseos.js). Un chip suelto que filtre una de esas listas va a su hoja, no a la barra. Y Expansiones (1373), en Mi colección y en /cartas: buscar · bandera · Filtros (`#mcEstanteriaFila`), sin lupa ni un piso para el catálogo; el select no se muda a ningún título. **El catálogo es un slide, nunca un desplegable** (1381, PINGU: «mejor que sea un slide entre occidental y japonés, como antes»): la cápsula `.seg` que pinta `pintarVistas` junto al select escondido; en el PC con bandera y nombre, en el móvil solo las banderas. El desplegable del sistema enseñaba su lista de texto (y en móviles con la web vieja guardada, «Pokémon Japón»). **Y en el móvil el buscador crece al escribir** (1381, corregido en la 1381b): la caja llena el hueco que dejan las banderas y los mandos, y al tocarla ocupa la fila entera mientras escribes (los mandos se apartan). NO se recoge en una lupa: la 1381 lo hizo y PINGU, con la captura, «la barra de búsqueda lo ha reducido a nada y hay mucho espacio en la mitad… los filtros deberían ser la rueda, no que ponga Filtros». Las banderas miden 28×20 (la rueda de Filtros se fue en la 1523: cada filtro tiene su botón). Buscar no crece (allí la caja es la pantalla). Una fila nueva con buscador lo hereda de `.mc-una-fila`; si la caja es lo principal, va en la excepción como `#mcBuscarBarra`. «Seleccionar» lleva `data-seleccionar` (un oyente en el
   documento, visible solo con `html.mc-puede-marcar`) y marca por
   `seleccion.js`; una rejilla nueva en la que se marque va en sus `ZONAS`.
   Y su hoja de Filtros es LA COMÚN (1055): los grupos con `data-hoja` en el

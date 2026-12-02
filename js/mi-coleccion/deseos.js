@@ -5,6 +5,7 @@
 // la misma pantalla) los bajaba enteros. Entran por import() la primera
 // vez. El estado de la pantalla llega en `ctx` (getters y setters de
 // mi-coleccion.js: cambia mientras se usa) y se lee siempre a través de él.
+import { BAJAR } from './fila-filtros.js'
 import { escapeHtml, avatarStyle, getInitial } from '../app.js'
 import { showToast } from '../toast.js'
 import { supabase } from '../supabase.js'
@@ -1328,11 +1329,11 @@ async function pintarDoy() {
     cartas: todas.map((f) => f.c),
   })}</div>`
   caja.innerHTML = `${banda}<div class="mc-mandos mc-quiero-barra mc-doy-barra" id="mcDoyBarra">
-      <button type="button" class="mc-chip-mando mc-chip-icono-movil" id="mcDoySeleccionar" aria-pressed="${marcandoDoy}">${icons.checkSquare(18)}<span class="mc-chip-texto">Seleccionar</span></button>
+      <button type="button" class="mc-boton-filtro" id="mcDoySeleccionar" aria-pressed="${marcandoDoy}">${icons.checkSquare(18)}<span class="mc-chip-texto">Seleccionar</span></button>
       <span class="mc-doy-cifra" id="mcDoyCifra"><b>${copias.toLocaleString('es-ES', { useGrouping: 'always' })}</b> ${copias === 1 ? 'copia' : 'copias'}${suma ? ` · <b>${escapeHtml(euros(suma))}</b>` : ''}</span>
       <button type="button" class="mc-chip-mando mc-doy-mas" id="mcDoyPoner" aria-label="Poner más para cambio"><span aria-hidden="true">+</span><span class="mc-q-largo">Poner más</span></button>
       <button type="button" class="mc-chip-mando mc-quiero-menu" id="mcDoyMenu" aria-label="Más: compartir, modo evento" aria-haspopup="dialog"><span aria-hidden="true">⋯</span></button>
-      ${buscan ? `<button type="button" class="mc-chip-mando mc-chip-icono-movil${doyFiltro !== 'todas' ? ' mc-filtros-puestos' : ''}" id="mcDoyFiltros" aria-haspopup="dialog">${icons.settings(18)}<span class="mc-chip-texto">Filtros</span><span class="mc-filtros-cuenta${doyFiltro !== 'todas' ? '' : ' hidden'}">1</span></button>` : ''}
+      ${buscan ? `<button type="button" class="mc-boton-filtro${doyFiltro !== 'todas' ? ' mc-filtros-puestos' : ''}" id="mcDoyFiltros" aria-haspopup="dialog">${icons.checkCircle(18)}<span class="mc-chip-texto">Mostrar</span><span class="mc-filtros-cuenta${doyFiltro !== 'todas' ? '' : ' hidden'}">1</span>${BAJAR}</button>` : ''}
     </div>
     <div class="mc-mercado-rejilla mc-doy-rejilla${marcandoDoy ? ' mc-doy-marcando' : ''}" id="mcDoyRejilla">${rejillaPorTramos('doy', filas, ({ l, c }) => l.market || c?.market || 'WEST', ({ l, c, precio }) => {
       const nombre = ctx.nombreDe(c) || l.card_id
