@@ -78,6 +78,25 @@ console.log('── Las pestañas de SU colección siguen en la suya ──')
   await ctx.close()
 }
 
+console.log('── 1516: «Su panel · Sus cartas» en su cabecera ──')
+for (const movil of [false, true]) {
+  const { ctx, page, errores } = await abrir('/mi-coleccion?u=danipoke&ver=album')
+  if (movil) await page.setViewportSize({ width: 360, height: 760 })
+  check(`${movil ? 'móvil' : 'PC'}: en su cabecera, «Su panel» y «Sus cartas» (encendida)`, await page.$eval('[data-ajena-pestania="album"]', (b) => b.getAttribute('aria-pressed') === 'true' && !!b.querySelector('svg')))
+  await page.click('[data-ajena-pestania="resumen"]')
+  await page.waitForTimeout(1000)
+  const u = new URL(page.url())
+  check(`${movil ? 'móvil' : 'PC'}:   …«Su panel» abre SU panel, sin salir de su colección`, u.searchParams.get('u') === 'danipoke' && !u.searchParams.get('ver') && /Colección de Dani/.test(await page.textContent('#mcTitulo')) && (await page.$eval('[data-ajena-pestania="resumen"]', (b) => b.getAttribute('aria-pressed'))) === 'true', page.url())
+  check(`${movil ? 'móvil' : 'PC'}:   …y la página no se ensancha`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
+  check('sin errores', !errores.length, errores.join(' | '))
+  await ctx.close()
+}
+{
+  const { ctx, page } = await abrir('/mi-coleccion?ver=resumen')
+  check('en tu colección no salen', (await page.$$('[data-ajena-pestania]')).length === 0)
+  await ctx.close()
+}
+
 console.log('── En tu colección, el menú cambia de pestaña como siempre ──')
 {
   const { ctx, page, errores } = await abrir('/mi-coleccion?ver=resumen')
