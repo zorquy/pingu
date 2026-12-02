@@ -55231,6 +55231,18 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1511 — Los «⋯» de las filas de torneos se ven
+
+Sin cambios de esquema. `css/torneos.css`: la fila `.tf` recorta
+(`overflow: hidden`, para el banner) y cortaba el menú de «⋯», que además se
+abría siempre hacia arriba. Con un `.torneo-mas[open]` dentro la tarjeta pasa a
+`overflow: visible; z-index: 5` (el `.tf-banner` lleva ya sus esquinas
+redondeadas a la derecha), y el menú de `.torneo-tarjeta-mas` va hacia abajo;
+`.arriba` lo sube. `js/torneos/torneos.js`, en `#listaTorneos`: al abrir uno
+se cierran los demás y se pone `.arriba` si abajo no cabe y arriba sí; tocar
+fuera, Duplicar y Esc (el foco vuelve al «⋯») lo cierran; Borrar no, que va en
+dos toques. Prueba: `test-tanda-1511-pantalla.mjs`.
+
 ## Tanda 1510 — Lo nuevo, marcado
 
 Migración `supabase-migration-1510-cruces-con-nombre.sql`:

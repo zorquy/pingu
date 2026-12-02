@@ -4,6 +4,25 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-02 (747) — PINGU-Claude (1511 — Los «⋯» de los torneos se ven)
+
+**Hecho** (PINGU, con captura: «en los torneos pasados, le doy a los 3
+puntitos, se abre un desplegable hacia arriba pero no se ve»): la fila `.tf`
+recortaba (`overflow: hidden`) y el menú salía cortado; además subía siempre y
+en la primera fila se metía bajo la barra de filtros. Ahora, con el menú
+abierto, la tarjeta no recorta y queda encima de las de al lado; el menú va
+hacia abajo y solo sube si abajo no cabe. Se cierra al tocar fuera, al abrir
+otro, con Esc y al elegir Duplicar (Borrar no, que va en dos toques).
+
+**Ficheros**: `css/torneos.css`, `js/torneos/torneos.js`, `normas/interfaz.md`.
+
+**Pruebas** (rama `pruebas`): nueva `test-tanda-1511-pantalla.mjs` (claro y
+oscuro; mira qué hay encima de cada esquina del menú). Pasan la 1347, 1358,
+1393, 1406, 1452, 1454, 1457, 1464, 1472, 1476 y 1501. Siguen sus rojos de
+antes la 1359 y la 1434 (comprobado sin el cambio).
+
+**Pendiente**: nada.
+
 ## 2026-12-01 (746) — PINGU-Claude (1510 — Lo nuevo, marcado)
 
 **Hecho** (lo recomendado de «Lo nuevo, marcado»: A, B y C, con el aviso nuevo

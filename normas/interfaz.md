@@ -507,6 +507,15 @@
   fuera, con Esc (y el foco vuelve al «⋯») y al abrir otro igual; en el foro
   lo hace `atarMenusDelForo` (`js/tema.js`), un solo escuchador en el
   documento. Un «⋯» nuevo hace lo mismo.
+- **Un menú dentro de una tarjeta que recorta no se ve** (tanda 1511, PINGU:
+  «se abre hacia arriba, pero no se ve»). La fila `.tf` de /torneos lleva
+  `overflow: hidden` para su banner, y el «⋯» salía cortado. Si una tarjeta
+  recorta y lleva un desplegable, con él abierto deja de recortar
+  (`:has(.x[open]) { overflow: visible; z-index }`, y lo que recortaba lleva
+  sus propias esquinas). Un menú va hacia abajo y solo sube si abajo no cabe
+  (lo decide quien lo abre al medir): arriba siempre se metía bajo la barra
+  de filtros. `test-tanda-1511-pantalla.mjs` mira qué hay encima de cada
+  esquina del menú.
 - **Un momento que se celebra es una pantalla, y tiene UN molde**
   (tanda 1399, PINGU: «las pantallas que celebran… también me gusta»):
   `celebrarMomento` de `js/celebrar-momento.js` (la mascota, una insignia, la

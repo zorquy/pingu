@@ -742,6 +742,32 @@ function engancharAgenda() {
     })
     document.body.append(menu)
   }, true)
+  // Los «⋯» de cada fila (1511, PINGU: «se abre hacia arriba, pero no se
+  // ve»). Se abría siempre hacia arriba y, en la primera fila, se metía bajo
+  // la barra de filtros. Ahora va hacia abajo y solo sube si abajo no cabe
+  // y arriba sí. Se cierra al tocar fuera o al elegir Duplicar (Borrar no:
+  // va en dos toques y el primero solo pide confirmarlo).
+  lista.addEventListener('toggle', (e) => {
+    const d = e.target
+    if (!d.matches?.('details.torneo-tarjeta-mas') || !d.open) return
+    for (const otro of lista.querySelectorAll('details.torneo-tarjeta-mas[open]')) if (otro !== d) otro.open = false
+    d.classList.remove('arriba')
+    const menu = d.querySelector('.torneo-mas-menu')
+    const r = menu?.getBoundingClientRect()
+    if (r && r.bottom > window.innerHeight - 8 && r.top - r.height - 60 > 80) d.classList.add('arriba')
+  }, true)
+  document.addEventListener('click', (e) => {
+    for (const mas of lista.querySelectorAll('details.torneo-tarjeta-mas[open]')) {
+      if (!mas.contains(e.target)) mas.open = false
+      else if (e.target.closest('.torneo-mas-menu [data-duplicar]')) setTimeout(() => (mas.open = false), 0)
+    }
+  })
+  lista.addEventListener('keydown', (e) => {
+    const mas = e.key === 'Escape' && e.target.closest?.('details.torneo-tarjeta-mas[open]')
+    if (!mas) return
+    mas.open = false
+    mas.querySelector('summary')?.focus()
+  })
   document.addEventListener('click', (e) => {
     if (!document.getElementById('torneosCiudadMenu')) return
     if (e.target.closest('#torneosCiudadMenu, details.torneos-ciudad > summary')) return

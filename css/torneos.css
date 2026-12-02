@@ -4389,7 +4389,9 @@ html[data-torneo-pestana='jugar'] .torneo-pegado .torneo-viva { display: none; }
 .torneo-tarjeta-mas { margin-left: auto; }
 .torneo-tarjeta-mas .torneo-mas-boton { border-color: var(--border); background: var(--white); color: var(--text); }
 .torneo-tarjeta-mas .torneo-mas-boton:hover { background: var(--bg); }
-.torneo-tarjeta-mas .torneo-mas-menu { top: auto; bottom: calc(100% + 8px); min-width: 180px; }
+.torneo-tarjeta-mas .torneo-mas-menu { min-width: 180px; }
+/* Hacia arriba solo si abajo no cabe (1511: lo decide torneos.js al abrir). */
+.torneo-tarjeta-mas.arriba .torneo-mas-menu { top: auto; bottom: calc(100% + 8px); }
 .torneo-tarjeta-mas .torneo-mas-menu > .torneo-borrar { color: var(--danger); }
 .torneo-tarjeta-mas + .torneo-pie-accion { margin-left: 0; }
 /* Tu puesto en la tarjeta de tu liga. */
@@ -6251,8 +6253,13 @@ a.t-campeon-tu:hover { color: var(--acento); }
 .tf.torneo-tarjeta { position: relative; display: flex; flex-direction: row; align-items: center; gap: var(--e-md); min-height: 80px; padding: var(--e-sm) var(--e-md) var(--e-sm) var(--e-sm); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--white); box-shadow: inset 4px 0 0 var(--c, var(--border)); overflow: hidden; isolation: isolate; }
 @media (hover: hover) { .tf.torneo-tarjeta:hover { transform: translateY(-1px); box-shadow: inset 4px 0 0 var(--c, var(--border)), var(--shadow-md); border-color: var(--border-strong); } }
 .tf.tf-mia { box-shadow: inset 4px 0 0 var(--c, var(--border)), 0 0 0 1px color-mix(in srgb, var(--acento) 50%, transparent); }
+/* Los «⋯» de la fila (1511, PINGU: «se abre hacia arriba, pero no se ve»).
+   La tarjeta recorta para que el banner no se salga de sus esquinas, y eso
+   cortaba el menú. Con él abierto deja de recortar (el banner ya lleva sus
+   esquinas) y queda por encima de las tarjetas de al lado. */
+.tf.torneo-tarjeta:has(.torneo-mas[open]) { overflow: visible; z-index: 5; }
 /* El banner, al fondo de la derecha y difuminado hacia el texto. */
-.tf-banner { position: absolute; inset: 0 0 0 auto; width: 52%; z-index: -1; background: center / cover no-repeat; opacity: 0.42; -webkit-mask-image: linear-gradient(90deg, transparent, #000 70%); mask-image: linear-gradient(90deg, transparent, #000 70%); pointer-events: none; }
+.tf-banner { position: absolute; inset: 0 0 0 auto; width: 52%; z-index: -1; border-radius: 0 calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px) 0; background: center / cover no-repeat; opacity: 0.42; -webkit-mask-image: linear-gradient(90deg, transparent, #000 70%); mask-image: linear-gradient(90deg, transparent, #000 70%); pointer-events: none; }
 .tf-banner.sin-banner { opacity: 1; background: radial-gradient(120% 140% at 100% 50%, color-mix(in srgb, var(--c) 16%, transparent), transparent 60%); }
 .tf .tf-enlace { display: flex; flex-direction: row; text-align: left; align-items: center; gap: var(--e-md); flex: 1; min-width: 0; color: inherit; text-decoration: none; }
 .tf-fecha { display: grid; place-items: center; align-content: center; flex: none; width: 52px; height: 60px; border-radius: var(--radius-md); background: color-mix(in srgb, var(--c) 14%, var(--white)); color: var(--c); line-height: 1.05; }
