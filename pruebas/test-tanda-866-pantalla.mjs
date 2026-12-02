@@ -65,9 +65,10 @@ console.log('── 1. /aprender: la chapa del tema es un enlace ──')
   const c = await page.$$eval('#apLista .guia-portada', (xs) => xs.map((x) => ({ href: x.getAttribute('href'), tema: x.querySelector('.guia-portada-tema')?.textContent.trim() || null })))
   check('cada portada lleva a su guía y dice su tema', c.length === 5 && c.every((x) => /^\/guia\//.test(x.href) && /^(Mazos & estrategia|Reglas)$/.test(x.tema || '')), JSON.stringify(c.slice(0, 2)))
   await ctx.close()
-  // En el móvil, las filas llevan el tema de texto delante del nivel.
+  // En el móvil, las filas llevan el tema de texto delante del nivel (desde
+  // la 1514, cada dato en su `.dato` con su dibujo).
   const m = await abrir('/aprender.html', { movil: true })
-  const filas = await m.page.evaluate(() => [...document.querySelectorAll('#apLista .guia-fila small')].map((s) => s.textContent.replace(/\s+/g, ' ').trim()))
+  const filas = await m.page.evaluate(() => [...document.querySelectorAll('#apLista .guia-fila small')].map((s) => [...s.querySelectorAll('.dato')].map((d) => d.textContent.trim()).join(' · ')))
   check('en el móvil, cada fila dice su tema delante del nivel (todas en filas desde la 1338)', filas.length === 5 && filas.every((f) => /^(Mazos & estrategia|Reglas) · Principiante · 4 min/.test(f)), JSON.stringify(filas))
   await m.ctx.close()
 }

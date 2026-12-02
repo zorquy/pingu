@@ -66,7 +66,8 @@ async function abrir(ruta, { movil = false, doy = true } = {}) {
   await page.waitForTimeout(2200)
   return { ctx, page, errores }
 }
-const seg = (page, panel) => page.$$eval(`#${panel} .mc-deseos-seg [data-deseos-vista]`, (bs) => bs.map((b) => `${(b.querySelector('.mc-q-largo') || b.querySelector('span:not(.mc-deseos-n)')).textContent.trim()}${b.getAttribute('aria-pressed') === 'true' ? '*' : ''}`))
+// Desde la 1514 cada pestaña lleva delante su icono (`.seg-ico`).
+const seg = (page, panel) => page.$$eval(`#${panel} .mc-deseos-seg [data-deseos-vista]`, (bs) => bs.map((b) => `${(b.querySelector('.mc-q-largo') || b.querySelector('span:not(.mc-deseos-n, .seg-ico)')).textContent.trim()}${b.getAttribute('aria-pressed') === 'true' ? '*' : ''}`))
 
 console.log('── 2. Una pantalla, tres vistas ──')
 {
