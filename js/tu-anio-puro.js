@@ -211,13 +211,77 @@ export function historias(r) {
 // que mejor te cuentan, por este orden.
 export function resumenCorto(r) {
   if (!r) return []
+  // En el enlace público de otra persona (1518), «su».
+  const tu = r.ajeno ? 'su' : 'tu'
   return [
     r.cartas > 0 ? [String(r.cartas), r.cartas === 1 ? 'carta añadida' : 'cartas añadidas'] : null,
-    r.pokemon ? [r.pokemon.nombre, 'tu Pokémon'] : null,
-    r.energia ? [r.energia.nombre, 'tu energía'] : null,
-    r.forma ? [r.forma.nombre, 'tu forma de coleccionar'] : null,
+    r.pokemon ? [r.pokemon.nombre, `${tu} Pokémon`] : null,
+    r.energia ? [r.energia.nombre, `${tu} energía`] : null,
+    r.forma ? [r.forma.nombre, `${tu} forma de coleccionar`] : null,
   ].filter(Boolean)
 }
 
 export const nombreDeMes = (m) => (m === null || m === undefined ? '' : MESES[m])
 export { nombreDeCarta }
+
+// ── Compartir (tanda 1518) ──
+// Los euros, ESCONDIDOS salvo que se enciendan (PINGU eligió «escondido por
+// defecto, con un interruptor»): lo que sale sin ellos no lleva ni el precio
+// de la carta más cara ni el valor de la colección.
+const eurosDe = (n) => `${Number(n || 0).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`
+
+// Lo mínimo de una carta para pintar su escaneo en otra parte (el enlace
+// público): lo que lee `cadenaDeEscaneo` y su nombre. Un resumen con las
+// cartas enteras pesaría diez veces más.
+const CAMPOS_CARTA = ['id', 'set_id', 'local_id', 'market', 'image_path', 'image_tcggo', 'image_scrydex', 'tcg_online_code', 'name', 'name_es']
+export function cartaMinima(c) {
+  if (!c) return null
+  const m = {}
+  for (const k of CAMPOS_CARTA) if (c[k] !== undefined && c[k] !== null) m[k] = c[k]
+  if (c.tcg_sets) m.tcg_sets = { id: c.tcg_sets.id, name: c.tcg_sets.name, serie_id: c.tcg_sets.serie_id, tcg_online_code: c.tcg_sets.tcg_online_code }
+  return m
+}
+
+// La foto de tu año que se guarda para tu enlace público: lo de las historias
+// sin lo que no hace falta, y los euros solo si los enseñas.
+export function resumenPublico(r, { euros = false } = {}) {
+  if (!r) return null
+  return {
+    anio: r.anio,
+    cartas: r.cartas,
+    porMes: r.porMes,
+    mesTop: r.mesTop,
+    setDelMes: r.setDelMes || null,
+    pokemon: r.pokemon || null,
+    energia: r.energia || null,
+    forma: r.forma || null,
+    extra: r.extra || {},
+    portada: (r.portada || []).map(cartaMinima).filter(Boolean),
+    masCara: r.masCara ? { carta: cartaMinima(r.masCara.carta), fecha: r.masCara.fecha, precio: euros ? r.masCara.precio : null } : null,
+    valor: euros ? r.valor || null : null,
+    mesSubida: euros ? r.mesSubida ?? null : null,
+    euros: Boolean(euros),
+  }
+}
+
+export const rutaPublica = (usuario) => `/tu-2026/${encodeURIComponent(usuario)}`
+
+// Las filas de la imagen: lo grande y lo pequeño, por este orden.
+export function filasDeImagen(r, { euros = false } = {}) {
+  if (!r) return []
+  const filas = resumenCorto(r).map(([grande, pequeno]) => ({ grande, pequeno }))
+  if (euros && r.masCara?.precio) filas.push({ grande: eurosDe(r.masCara.precio), pequeno: 'tu carta más cara' })
+  if (euros && r.valor) filas.push({ grande: `${r.valor.pct >= 0 ? '+' : '−'}${Math.abs(r.valor.pct)} %`, pequeno: `tu colección, ${eurosDe(r.valor.hoy)}` })
+  return filas
+}
+
+// El texto que acompaña a la imagen (y el que se escribe en X).
+export function textoDeCompartir(r, { euros = false, enlace = '' } = {}) {
+  const partes = []
+  if (r?.cartas > 0) partes.push(`${r.cartas} ${r.cartas === 1 ? 'carta' : 'cartas'}`)
+  if (r?.pokemon) partes.push(`${r.pokemon.nombre} como mi Pokémon`)
+  if (r?.energia) partes.push(`tipo ${r.energia.nombre}`)
+  if (euros && r?.valor) partes.push(`${r.valor.pct >= 0 ? '+' : '−'}${Math.abs(r.valor.pct)} % de valor`)
+  const forma = r?.forma ? ` Soy ${r.forma.nombre}.` : ''
+  return `Mi ${r?.anio || ANIO} en PokeDoc: ${partes.join(', ') || 'mi año en cartas'}.${forma} ¿Y el tuyo? ${enlace || 'https://pokedoc.es/tu-2026'}`
+}

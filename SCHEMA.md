@@ -55231,6 +55231,38 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1518 — «Tu 2026»: compartir, con los euros y el enlace a tu elección
+
+**Con migración**: `supabase-migration-1518-tu-anio-publico.sql` (la tabla
+`tu_anio_publico`: una fila por persona y año con la FOTO de su resumen; se
+lee todo el mundo, se escribe y se borra lo tuyo; el resumen, por debajo de
+16 KB). Sin ejecutarla, todo funciona menos el enlace: el interruptor no se
+enciende y avisa (`sinMigracion`).
+
+- **La última historia** lleva «Compartir mi 2026» (`js/tu-anio-compartir.js`,
+  por `import()`): la hoja de compartir de toda la web con la imagen en el
+  marco de redes (publicación 1080×1350 con tu carta y tus cifras en filas,
+  `filasDeImagen`; la historia la monta la hoja; en X, la carta y una línea
+  corta) y el texto de `textoDeCompartir` («¿Y el tuyo?»).
+- **Dos interruptores** (nuevo en la hoja común: `opciones.interruptores`,
+  `[{ id, texto, icono, inicial, alCambiar }]`; empiezan apagados o como ya
+  estaban, NO se recuerdan, y `alCambiar` puede devolver false para quedarse
+  como estaba): «Con euros» (el precio de tu carta más cara y el valor;
+  apagado no sale ni un euro en la imagen, el texto ni el enlace) y «Mi enlace
+  público» (guarda la foto con `publicarTuAnio` y el texto lleva
+  pokedoc.es/tu-2026/<tú>; apagarlo la borra; sale encendido si ya lo era).
+- **La foto** (`resumenPublico`, puro): lo de las historias con las cartas en
+  lo justo para su escaneo (`cartaMinima`) y los euros solo si se enseñan.
+- **/tu-2026/<usuario>** (redirect en netlify.toml y en `servir.py` de las
+  pruebas): `leerTuAnioPublico` (`js/tu-anio-publico.js`, pequeño: la página
+  de un amigo sin cuenta no baja nada de Mi colección). Enseña su resumen,
+  «Ver su 2026» abre SUS historias con su voz (`voz(r)`: «Su Pokémon», «Es de
+  tipo»…, y `resumenCorto` dice «su») y sin compartir, y la invitación: «Ver
+  mi 2026» con cuenta o «Crear mi cuenta y ver mi 2026» sin ella. Si no es
+  público, «Este año no es público» y al tuyo.
+
+Prueba: `test-tanda-1518-pantalla.mjs` (con la migración contra PostgreSQL).
+
 ## Tanda 1517 — «Tu 2026 en PokeDoc»: las historias y la tarjeta de Inicio
 
 Sin migración. PINGU eligió lo recomendado de la propuesta «Tu 2026 en PokeDoc»

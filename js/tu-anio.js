@@ -25,44 +25,50 @@ function cartaHtml(c, clase = 'ta-carta') {
 }
 const energiaHtml = (letra, clase = 'ta-energia') => `<img class="${clase}" src="/assets/energias-redondas/${escapeHtml(letra)}.svg" alt="" width="40" height="40">`
 
+// La voz de cada historia: la tuya («Tu Pokémon del año») o, en el enlace
+// público de otra persona (1518), la suya («Su Pokémon del año»).
+const voz = (r) => (r.ajeno
+  ? { Tu: 'Su', tu: 'su', tus: 'sus', anadiste: 'añadió', Anadiste: 'Este año añadió', Eres: 'Es', eres: 'es', de: `de ${r.nombre}` }
+  : { Tu: 'Tu', tu: 'tu', tus: 'tus', anadiste: 'añadiste', Anadiste: 'Este año añadiste', Eres: 'Eres', eres: 'eres', de: '' })
+
 // ── Cada historia ──
 const MOLDES = {
-  portada: (r) => `<span class="ta-ante">Ya está aquí</span>
-    <h1 class="ta-titulo">Tu ${r.anio}<br>en PokeDoc</h1>
-    <p class="ta-suave">Lo que has coleccionado, jugado y compartido este año. Solo tuyo.</p>
+  portada: (r) => `<span class="ta-ante">${r.ajeno ? escapeHtml(`@${r.usuario}`) : 'Ya está aquí'}</span>
+    <h1 class="ta-titulo">${r.ajeno ? `El ${r.anio} de ${escapeHtml(r.nombre)}` : `Tu ${r.anio}`}<br>en PokeDoc</h1>
+    <p class="ta-suave">${r.ajeno ? 'Lo que ha coleccionado este año, contado en historias.' : 'Lo que has coleccionado, jugado y compartido este año. Solo tuyo.'}</p>
     ${r.portada?.length ? `<span class="ta-abanico" aria-hidden="true">${r.portada.map((c) => cartaHtml(c, '')).join('')}</span>` : ''}`,
   cartas: (r) => {
     const max = Math.max(...r.porMes, 1)
-    return `<span class="ta-ante">Este año añadiste</span>
+    return `<span class="ta-ante">${voz(r).Anadiste}</span>
     <b class="ta-enorme">${enteros(r.cartas)}</b>
-    <h2 class="ta-sub">${r.cartas === 1 ? 'carta a tu colección' : 'cartas a tu colección'}</h2>
+    <h2 class="ta-sub">${r.cartas === 1 ? 'carta' : 'cartas'} a ${voz(r).tu} colección</h2>
     <span class="ta-meses" role="img" aria-label="Cartas por mes; el que más, ${nombreDeMes(r.mesTop)}">${r.porMes.map((n, m) => `<span class="${m === r.mesTop ? 'ta-mes-top' : ''}"><i style="height:${Math.round((n / max) * 100)}%"></i><small>${nombreDeMes(m).slice(0, 1).toUpperCase()}</small></span>`).join('')}</span>
-    <span class="ta-chapa">${ico('flame', 16)} Tu mes: ${nombreDeMes(r.mesTop)}${r.setDelMes ? `, con ${escapeHtml(r.setDelMes)}` : ''}</span>`
+    <span class="ta-chapa">${ico('flame', 16)} ${voz(r).Tu} mes: ${nombreDeMes(r.mesTop)}${r.setDelMes ? `, con ${escapeHtml(r.setDelMes)}` : ''}</span>`
   },
-  cara: (r) => `<span class="ta-ante">Tu carta más cara del año</span>
+  cara: (r) => `<span class="ta-ante">${voz(r).Tu} carta más cara del año</span>
     ${cartaHtml(r.masCara.carta)}
     <h2 class="ta-sub">${escapeHtml(nombreDeCarta(r.masCara.carta))}</h2>
     ${r.masCara.carta.tcg_sets?.name ? `<p class="ta-suave">${escapeHtml(r.masCara.carta.tcg_sets.name)}</p>` : ''}
-    <b class="ta-grande ta-oro">${euros(r.masCara.precio)}</b>
-    <p class="ta-suave">La añadiste en ${nombreDeMes(new Date(r.masCara.fecha).getMonth())}.</p>`,
-  pokemon: (r) => `<span class="ta-ante">Tu Pokémon del año</span>
+    ${r.masCara.precio ? `<b class="ta-grande ta-oro">${euros(r.masCara.precio)}</b>` : ''}
+    ${r.masCara.fecha ? `<p class="ta-suave">La ${voz(r).anadiste} en ${nombreDeMes(new Date(r.masCara.fecha).getMonth())}.</p>` : ''}`,
+  pokemon: (r) => `<span class="ta-ante">${voz(r).Tu} Pokémon del año</span>
     ${artePokemonHtml(r.pokemon.dex, 'ta-arte')}
     <h1 class="ta-titulo">${escapeHtml(r.pokemon.nombre)}</h1>
     <p><b class="ta-medio">${r.pokemon.cartas} cartas</b> <span class="ta-suave">de ${escapeHtml(r.pokemon.nombre)} este año.</span></p>`,
-  energia: (r) => `<span class="ta-ante">Tu energía</span>
+  energia: (r) => `<span class="ta-ante">${voz(r).Tu} energía</span>
     ${energiaHtml(r.energia.letra, 'ta-energia-grande')}
-    <h1 class="ta-titulo">Eres de tipo ${escapeHtml(r.energia.nombre)}</h1>
-    <p class="ta-suave">El ${r.energia.pct} % de tus Pokémon del año son de ${escapeHtml(r.energia.nombre)}.${r.energia.siguientes.length ? ' Luego vienen:' : ''}</p>
+    <h1 class="ta-titulo">${voz(r).Eres} de tipo ${escapeHtml(r.energia.nombre)}</h1>
+    <p class="ta-suave">El ${r.energia.pct} % de ${voz(r).tus} Pokémon del año son de ${escapeHtml(r.energia.nombre)}.${r.energia.siguientes.length ? ' Luego vienen:' : ''}</p>
     ${r.energia.siguientes.length ? `<span class="ta-tipos">${r.energia.siguientes.map((t) => `<span>${energiaHtml(t.letra, '')}${escapeHtml(t.nombre)} ${t.pct} %</span>`).join('')}</span>` : ''}`,
-  valor: (r) => `<span class="ta-ante">Tu colección valía</span>
+  valor: (r) => `<span class="ta-ante">${voz(r).Tu} colección valía</span>
     <p class="ta-tachado">${euros(r.valor.desde)} en ${nombreDeMes(Number(String(r.valor.desdeDia).slice(5, 7)) - 1)}</p>
     <b class="ta-grande">${euros(r.valor.hoy)}</b>
     <span class="ta-chapa">${ico(r.valor.pct >= 0 ? 'trendingUp' : 'arrowDown', 16)} ${r.valor.pct >= 0 ? '+' : '−'}${Math.abs(r.valor.pct)} % en el año</span>
     ${r.mesSubida !== null ? `<p class="ta-suave">El mayor salto, en ${nombreDeMes(r.mesSubida)}.</p>` : ''}`,
-  forma: (r) => `<span class="ta-ante ta-centro">Tu forma de coleccionar</span>
+  forma: (r) => `<span class="ta-ante ta-centro">${voz(r).Tu} forma de coleccionar</span>
     <span class="ta-naipe">
       <span class="ta-sello">${ico(r.forma.icono, 48)}</span>
-      <small>Eres</small>
+      <small>${voz(r).Eres}</small>
       <b>${escapeHtml(r.forma.nombre)}</b>
       <span>${escapeHtml(r.forma.frase)}</span>
       ${r.forma.rasgos.length ? `<ul>${r.forma.rasgos.map((t) => `<li>${ico('sparkles', 14)}${escapeHtml(t)}</li>`).join('')}</ul>` : ''}
@@ -70,15 +76,23 @@ const MOLDES = {
   fuera: (r) => `<span class="ta-ante">Y fuera de la colección</span>
     <h2 class="ta-sub">Un año de jugar y aprender</h2>
     <span class="ta-cifras">${cifrasDeFuera(r.extra).map((c) => `<span>${ico(c.icono, 22)}<b>${escapeHtml(String(c.n))}</b><small>${escapeHtml(c.texto)}</small></span>`).join('')}</span>`,
-  final: (r) => `<span class="ta-ante">Tu ${r.anio}, en una</span>
+  final: (r) => `<span class="ta-ante">${r.ajeno ? `El ${r.anio} de ${escapeHtml(r.nombre)}` : `Tu ${r.anio}`}, en una</span>
     <span class="ta-resumen">
       ${r.portada?.[0] ? cartaHtml(r.portada[0], '') : ''}
       <span>${resumenCorto(r).map(([n, t]) => `<span><b>${escapeHtml(n)}</b> ${escapeHtml(t)}</span>`).join('')}</span>
     </span>
     <span class="ta-botones">
-      <button type="button" class="ta-boton" data-ta-compartir hidden>${ico('share', 20)} Compartir mi ${r.anio}</button>
+      ${r.ajeno ? yElTuyoHtml(r) : `<button type="button" class="ta-boton" data-ta-compartir>${ico('share', 20)} Compartir mi ${r.anio}</button>`}
       <button type="button" class="ta-boton ta-boton-sec" data-ta-otra-vez>${ico('refreshCw', 18)} Verlo otra vez</button>
     </span>`,
+}
+
+// En el enlace de otra persona, la invitación a ver el tuyo (con cuenta, a
+// tus historias; sin ella, a crearla y volver).
+function yElTuyoHtml(r) {
+  return r.conCuenta
+    ? `<a class="ta-boton" href="/tu-2026?ver=1">${ico('sparkles', 20)} Ver mi ${r.anio}</a>`
+    : `<a class="ta-boton" href="/auth.html?registro=1&amp;volver=%2Ftu-2026">${ico('sparkles', 20)} Crear mi cuenta y ver mi ${r.anio}</a>`
 }
 
 function historiaHtml(h, r) {
@@ -118,6 +132,7 @@ export function abrirHistorias(r, { doc = document, win = window } = {}) {
   pop.addEventListener('click', (e) => {
     if (e.target.closest('[data-ta-cerrar]')) return pop.close()
     if (e.target.closest('[data-ta-otra-vez]')) return ir(0)
+    if (e.target.closest('[data-ta-compartir]')) return import('./tu-anio-compartir.js').then((m) => m.compartirTuAnio(r)).catch(() => {})
     if (e.target.closest('[data-ta-alante]')) return ir(i + 1)
     if (e.target.closest('[data-ta-atras]')) return ir(i - 1)
   })
@@ -147,6 +162,17 @@ function entradaHtml({ estado, r }) {
       <p class="ta-suave">Apunta las tuyas en Mi colección y vuelve: tu año se calcula cada vez que lo abres.</p>
       <span class="ta-botones"><a class="ta-boton" href="/mi-coleccion?ver=buscar">Apuntar cartas</a></span>`
   }
+  if (estado === 'no-publico') {
+    return `<span class="ta-ante">Tu ${ANIO} en PokeDoc</span><h1 class="ta-titulo">Este año no es público</h1>
+      <p class="ta-suave">Quien lo compartió lo ha guardado para sí (o la dirección no es esa). El tuyo sí puedes verlo.</p>
+      <span class="ta-botones"><a class="ta-boton" href="/tu-2026">Ver mi ${ANIO}</a></span>`
+  }
+  if (estado === 'ajeno') {
+    return `<span class="ta-ante">@${escapeHtml(r.usuario)}</span><h1 class="ta-titulo">El ${r.anio} de ${escapeHtml(r.nombre)}<br>en PokeDoc</h1>
+      <p class="ta-suave">${resumenCorto(r).map(([n, t]) => `<b>${escapeHtml(n)}</b> ${escapeHtml(t)}`).join(' · ')}</p>
+      ${r.portada?.length ? `<span class="ta-abanico" aria-hidden="true">${r.portada.map((c) => cartaHtml(c, '')).join('')}</span>` : ''}
+      <span class="ta-botones"><button type="button" class="ta-boton" data-ta-ver>${ico('sparkles', 20)} Ver su ${r.anio}</button>${yElTuyoHtml(r).replace('class="ta-boton"', 'class="ta-boton ta-boton-sec"')}</span>`
+  }
   if (estado === 'cargando') {
     return `<span class="ta-ante">Un momento</span><h1 class="ta-titulo">Juntando tu ${ANIO}…</h1><span class="ta-abanico ta-abanico-esq" aria-hidden="true"><i></i><i></i><i></i></span>`
   }
@@ -164,6 +190,19 @@ export async function montarTuAnio({ doc = document, win = window } = {}) {
   const probar = /[?&]probar=1/.test(win.location.search)
   if (!seVe(fase()) && fase() === 'antes' && !probar) return pinta('antes')
   const s = await getSession().catch(() => null)
+  // El enlace público de alguien (1518): /tu-2026/<usuario>.
+  const ajeno = /^\/tu-2026\/([^/?#]+)/.exec(win.location.pathname)?.[1]
+  if (ajeno) {
+    pinta('cargando')
+    const { leerTuAnioPublico } = await import('./tu-anio-publico.js')
+    const de = await leerTuAnioPublico(decodeURIComponent(ajeno)).catch(() => null)
+    if (!de) return pinta('no-publico')
+    const r = { ...de.r, conCuenta: Boolean(s) }
+    doc.title = `El ${r.anio} de ${r.nombre} en PokeDoc`
+    pinta('ajeno', r)
+    caja.addEventListener('click', (e) => { if (e.target.closest('[data-ta-ver]')) abrirHistorias(r, { doc, win }) })
+    return r
+  }
   if (!s) return pinta('sin-cuenta')
   pinta('cargando')
   const r = await datosDeTuAnio().catch(() => null)

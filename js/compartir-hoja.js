@@ -29,6 +29,14 @@
 //             pantalla recibe lo elegido como segundo argumento de `imagen`
 //             (`{ diseno, fondo, puesto }`), y `texto` puede ser una función
 //             de eso mismo (el puesto sale también en el texto).
+//             interruptores: (1518) [{ id, texto, icono, alCambiar }], botones
+//             que se encienden y se apagan (los euros de tu año, tu enlace
+//             público). Empiezan APAGADOS (o como dice `inicial`, lo que ya
+//             está así fuera de la hoja) y no se recuerdan: lo que enseña
+//             algo tuyo se enciende a propósito cada vez. Llegan en lo
+//             elegido (`eleccion[id]`); `alCambiar(valor)` puede devolver
+//             false para que el botón se quede como estaba (si falla lo de
+//             guardar el enlace, no se enciende).
 //
 // Es un <dialog>: desde abajo en el móvil, centrado en el PC. Entra por
 // `import()` y mete su hoja: la portada no paga nada.
@@ -204,6 +212,7 @@ export function eleccionInicial(opciones = {}, recordada = null) {
     diseno: de(opciones.disenos, recordada?.diseno),
     fondo: de(opciones.fondos, recordada?.fondo),
     puesto: Boolean(opciones.puesto) && recordada?.puesto !== false,
+    ...Object.fromEntries((opciones.interruptores || []).map((o) => [o.id, Boolean(o.inicial)])),
   }
 }
 
@@ -241,6 +250,7 @@ export async function abrirHojaCompartir({ titulo = 'Compartir', texto = '', ima
   const eleccion = eleccionInicial(op, leerEleccion(op.recordar))
   const disenos = op.disenos?.length > 1 ? op.disenos : null
   const fondos = op.fondos?.length > 1 ? op.fondos : null
+  const interruptores = op.interruptores?.length ? op.interruptores : null
   const textoAhora = () => (typeof texto === 'function' ? texto(eleccion) : texto)
   // Lo que se escribe en X, tal cual sale en su cuadro: se enseña debajo de
   // la imagen en esa pestaña (la de texto ya no existe: 988).
@@ -268,12 +278,13 @@ export async function abrirHojaCompartir({ titulo = 'Compartir', texto = '', ima
       <div class="seg ch-disenos" role="group" aria-label="Diseño">
         ${disenos.map((o) => `<button type="button" class="seg-btn" data-ch-diseno="${escapeHtml(o.id)}">${escapeHtml(o.nombre)}</button>`).join('')}
       </div>` : ''}
-      ${fondos || op.puesto ? `
+      ${fondos || op.puesto || interruptores ? `
       <div class="ch-ajustes">
         ${fondos ? `<div class="seg ch-fondos" role="group" aria-label="Fondo">
           ${fondos.map((o) => `<button type="button" class="seg-btn" data-ch-fondo="${escapeHtml(o.id)}"><span class="ch-muestra" style="--muestra:${escapeHtml(o.muestra || 'transparent')}" aria-hidden="true"></span>${escapeHtml(o.nombre)}</button>`).join('')}
         </div>` : ''}
         ${op.puesto ? `<button type="button" class="btn-secondary ch-puesto" data-ch-puesto>${icons.medal(16)} Mi puesto</button>` : ''}
+        ${(interruptores || []).map((o) => `<button type="button" class="btn-secondary ch-puesto" data-ch-interruptor="${escapeHtml(o.id)}" aria-pressed="false">${icons[o.icono]?.(16) || ''} ${escapeHtml(o.texto)}</button>`).join('')}
       </div>` : ''}
       <div class="ch-previa" id="chPrevia"></div>
       <p class="ch-nota" id="chNota"></p>
@@ -293,7 +304,7 @@ export async function abrirHojaCompartir({ titulo = 'Compartir', texto = '', ima
   // Un lienzo por forma Y por lo elegido: volver a un diseño ya visto no lo
   // dibuja otra vez.
   async function lienzoDe(f) {
-    const clave = `${f}|${eleccion.diseno}|${eleccion.fondo}|${eleccion.puesto}`
+    const clave = `${f}|${eleccion.diseno}|${eleccion.fondo}|${eleccion.puesto}|${(interruptores || []).map((o) => eleccion[o.id]).join()}`
     if (lienzos[clave]) return lienzos[clave]
     const pedido = { ...eleccion }
     // Las letras y el logo del marco antes del primer trazo (1156): un lienzo
@@ -319,6 +330,7 @@ export async function abrirHojaCompartir({ titulo = 'Compartir', texto = '', ima
     for (const b of d.querySelectorAll('[data-ch-diseno]')) b.setAttribute('aria-pressed', String(b.dataset.chDiseno === eleccion.diseno))
     for (const b of d.querySelectorAll('[data-ch-fondo]')) b.setAttribute('aria-pressed', String(b.dataset.chFondo === eleccion.fondo))
     d.querySelector('[data-ch-puesto]')?.setAttribute('aria-pressed', String(eleccion.puesto))
+    for (const b of d.querySelectorAll('[data-ch-interruptor]')) b.setAttribute('aria-pressed', String(Boolean(eleccion[b.dataset.chInterruptor])))
     d.querySelector('#chFormas').hidden = red() !== 'instagram'
     d.querySelector('[data-ch-x]').hidden = red() !== 'x'
     d.querySelector('[data-ch-x]').href = direccionX()
@@ -360,6 +372,16 @@ export async function abrirHojaCompartir({ titulo = 'Compartir', texto = '', ima
       if (fo) eleccion.fondo = fo.dataset.chFondo
       if (pu) eleccion.puesto = !eleccion.puesto
       guardarEleccion(op.recordar, op.puesto ? eleccion : { diseno: eleccion.diseno, fondo: eleccion.fondo })
+      return pintar()
+    }
+    const it = e.target.closest('[data-ch-interruptor]')
+    if (it) {
+      const o = interruptores.find((x) => x.id === it.dataset.chInterruptor)
+      const valor = !eleccion[o.id]
+      it.disabled = true
+      const ok = o.alCambiar ? await Promise.resolve(o.alCambiar(valor)).catch(() => false) : true
+      it.disabled = false
+      if (ok !== false) eleccion[o.id] = valor
       return pintar()
     }
     if (e.target.closest('[data-ch-cerrar]')) return d.close()

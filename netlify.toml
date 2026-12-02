@@ -243,6 +243,13 @@
   to = "/tu-anio.html"
   status = 200
 
+# El enlace público de tu año (1518), si lo activas al compartir: la misma
+# página lee el usuario de la dirección.
+[[redirects]]
+  from = "/tu-2026/*"
+  to = "/tu-anio.html"
+  status = 200
+
 # El escaneo de una carta de Limitless, servido por nosotros (tanda 413):
 # la imagen que se exporta de un mazo se dibuja en un canvas, y uno que
 # pinta una imagen de Limitless (sin CORS) ya no se puede guardar. Solo

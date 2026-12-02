@@ -360,6 +360,12 @@
   filas (`datosDelAnio`): una cifra a cero no se enseña. Y lo que una fiesta
   REGALA sale de lo tuyo y con la regla de siempre (Reyes, 1289: tu «La quiero»
   al precio de la ficha, `valorDe`): nada inventado, sin precio no entra.
+- **Lo que enseña algo TUYO al compartir empieza apagado** (tanda 1518, PINGU:
+  euros «escondidos por defecto» y enlace «solo si lo activas»): va como
+  interruptor de la hoja común (`opciones.interruptores`), que no se recuerda
+  de una vez a otra. Y lo público es una FOTO guardada a propósito
+  (`tu_anio_publico`, `resumenPublico`), nunca una lectura de tus filas: quien
+  abre tu enlace ve lo que elegiste enseñar y nada más.
 - **«Tu 2026 en PokeDoc» es UNA página con sus fechas** (tanda 1517, el
   «Wrapped» de las cartas): las fechas viven en `js/tu-anio-fecha.js` (y su
   copia en la línea de temporada, `data-tu-anio`: si cambian, en los dos), las

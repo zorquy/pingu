@@ -4,6 +4,29 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-02 (756) — PINGU-Claude (1518 — «Tu 2026»: compartir, euros y enlace a tu elección)
+
+**Hecho** (lo recomendado de la propuesta): «Compartir mi 2026» en la última
+historia, con la imagen en el marco de redes (Instagram y X) y dos
+interruptores apagados: «Con euros» y «Mi enlace público», que guarda la foto
+de tu año para /tu-2026/<tú>. Esa página enseña tu resumen y tus historias
+con tu voz («Su Pokémon») e invita a ver el suyo. La hoja común ya acepta
+interruptores.
+
+**MIGRACIÓN**: `supabase-migration-1518-tu-anio-publico.sql` (sin ella, todo
+menos el enlace, que avisa y no se enciende).
+
+**Ficheros**: `js/tu-anio-compartir.js`, `js/tu-anio-publico.js`,
+`supabase-migration-1518-tu-anio-publico.sql` (nuevos), `js/tu-anio.js`,
+`js/tu-anio-puro.js`, `js/compartir-hoja.js`, `netlify.toml`,
+`normas/comunidad.md`.
+
+**Pruebas** (rama `pruebas`): nueva `test-tanda-1518-pantalla.mjs`;
+`herramientas/servir.py` sirve /tu-2026 y /tu-2026/<usuario>.
+
+**Pendiente**: la 1519 (tú frente a PokeDoc, «El 2026 de PokeDoc», el aviso,
+el correo y la línea de novedades del día 15).
+
 ## 2026-12-02 (755) — PINGU-Claude (1517 — «Tu 2026 en PokeDoc»: las historias y la tarjeta de Inicio)
 
 **Hecho** (PINGU: «dale con lo recomendado»; fechas: el 15 sale, el 31 «ya
