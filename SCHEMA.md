@@ -55231,6 +55231,47 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1517 — «Tu 2026 en PokeDoc»: las historias y la tarjeta de Inicio
+
+Sin migración. PINGU eligió lo recomendado de la propuesta «Tu 2026 en PokeDoc»
+(el «Wrapped» de las cartas) y las fechas: sale el **15 de diciembre**, el
+**31** «ya está completo» (segunda ola, con la tarjeta de Nochevieja) y se
+recoge el **15 de enero** (`VENTANA` de `js/tu-anio-fecha.js`, fechas de
+España; `fase()` dice antes, abierto, completo o cerrado).
+
+- **/tu-2026** (`tu-anio.html`, redirect en netlify.toml): la entrada y, al
+  pulsar «Ver mi 2026» (o con `?ver=1`, desde Inicio), las historias
+  (`abrirHistorias` de `js/tu-anio.js`): a pantalla completa en el móvil y como
+  un teléfono en el centro con flechas en el PC, cada una con su fondo de
+  identidad (`--ta-*`, css/tu-anio.css), pasando solas a los seis segundos
+  (menos la última y con «menos movimiento»), con toques a izquierda/derecha y
+  las flechas del teclado. Antes del 15 dice «muy pronto» salvo con
+  `?probar=1`; sin cuenta, invita a crearla y vuelve.
+- **Las cifras** (`js/tu-anio-puro.js`, puro): de tus líneas del año (por
+  `created_at`, en hora de España), sus cartas, el precio de hoy por el camino
+  del Panel y la foto diaria del valor: cartas añadidas y por mes (con la
+  expansión de tu mejor mes), la más cara del año (por copia), tu Pokémon
+  (`dex_ids`, por copias), tu energía (primer tipo), el valor de la primera
+  foto del año a hoy y el mes que más subió, y tu forma de coleccionar
+  (`formaDeColeccionar`: seis, la de nota más alta) y lo de fuera (retos, racha,
+  foro, guías, torneos, logros). Lo que no se sabe no sale: esa historia se
+  salta (`historias`). Los datos los junta `js/tu-anio-datos.js`
+  (`datosDeTuAnio`).
+- **Inicio**: la tarjeta, ARRIBA DEL TODO (PINGU), con y sin cuenta
+  (`js/tu-anio-tarjeta.js`, por `import()` desde home.js). El sitio lo reserva
+  `data-tu-anio`, que pone la línea de temporada (generar-temporada.mjs) del 15
+  de diciembre de 2026 al 15 de enero de 2027, y la tarjeta mide lo mismo
+  (148 px en el móvil, sin la frase larga; 152 en el PC). Con cuenta, un
+  pop-up UNA vez por ola (`pd-tu-anio-pop-<fase>`), nunca encima de otra
+  ventana, y cediendo a las fiestas (`fiestaPrimero`): el día de una con su
+  ventana (`data-fiesta`: Inocentes, Nochevieja, Reyes) o con el regalo de
+  Delibird sin abrir, espera a la visita siguiente (los dos a la vez se
+  pisaban: lo vio la 1286). Se prueba antes de tiempo con `?temporada=tu-anio` (la línea acepta
+  ya nombres con guion).
+- **Nochevieja**: «Ver tu 2026» lleva a /tu-2026 mientras esté abierto; fuera
+  de esas fechas, sus historias de siempre.
+Prueba: `test-tanda-1517-pantalla.mjs`.
+
 ## Tanda 1521 — Ordenar igual en todo buscador de cartas, y lo que faltaba de dibujo
 
 Sin migración. PINGU, con Buscar delante: «falta el precio, falta un montón de

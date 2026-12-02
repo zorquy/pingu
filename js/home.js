@@ -357,6 +357,8 @@ async function init() {
   // El Calendario de Adviento (1285): solo en diciembre, que es cuando la
   // cabecera le reserva el sitio.
   if (document.documentElement.hasAttribute('data-adviento')) import('./adviento.js').then((m) => m.montarAdviento()).catch(() => {})
+  // «Tu 2026 en PokeDoc» (1517): arriba del todo, del 15 de diciembre al 15 de enero.
+  if (document.documentElement.hasAttribute('data-tu-anio')) import('./tu-anio-tarjeta.js').then((m) => m.montarTarjeta()).catch(() => {})
   const session = await getSession()
   if (session) pintarPortadaGuardada(session)
 

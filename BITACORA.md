@@ -4,6 +4,31 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-02 (755) — PINGU-Claude (1517 — «Tu 2026 en PokeDoc»: las historias y la tarjeta de Inicio)
+
+**Hecho** (PINGU: «dale con lo recomendado»; fechas: el 15 sale, el 31 «ya
+está completo», el 15 de enero se recoge): la página /tu-2026 con tus historias
+del año (lo que añadiste y tu mes, tu carta más cara, tu Pokémon, tu energía,
+cuánto ha crecido tu colección, tu forma de coleccionar y lo de fuera), a
+pantalla completa en el móvil y como un teléfono en el PC; la tarjeta arriba
+del todo en Inicio (con y sin cuenta, sin saltos) y el pop-up una vez por ola,
+que cede a las fiestas (el día de Inocentes, Nochevieja o Reyes, o con el regalo
+de Delibird sin abrir, espera);
+Nochevieja lleva aquí. Está APAGADO hasta el 15: se prueba con
+`/tu-anio.html?probar=1` y `/?temporada=tu-anio`.
+
+**Ficheros**: `tu-anio.html`, `js/tu-anio.js`, `js/tu-anio-puro.js`,
+`js/tu-anio-datos.js`, `js/tu-anio-fecha.js`, `js/tu-anio-tarjeta.js`,
+`css/tu-anio.css`, `css/tu-anio-tarjeta.css` (nuevos), `index.html`,
+`js/home.js`, `css/portada.css`, `js/nochevieja.js`, `netlify.toml`,
+`generar-temporada.mjs` (y las 57 páginas con su línea), `normas/comunidad.md`.
+
+**Pruebas** (rama `pruebas`): nueva `test-tanda-1517-pantalla.mjs`; la
+1285-pantalla da por visto el pop-up (el 24 tapaba la casilla).
+
+**Pendiente**: compartir (1518) y tú frente a PokeDoc, el aviso, el correo y la
+línea de novedades del día 15 (1519).
+
 ## 2026-12-02 (754) — PINGU-Claude (1521 — Ordenar igual en todo buscador, y los dibujos que faltaban)
 
 **Hecho** (PINGU repasando los filtros en el PC y en Buscar): Ordenar de Buscar

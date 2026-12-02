@@ -16,6 +16,9 @@
 //   Inocentes no la ve una tienda (`pd-tienda`).
 // - `data-adviento` del 1 al 31 de diciembre: reserva el sitio de la tarjeta
 //   del Calendario de Adviento en Inicio (no es decoración: no se quita).
+// - `data-tu-anio` del 15 de diciembre de 2026 al 15 de enero de 2027 (1517):
+//   reserva el sitio de la tarjeta «Tu 2026 en PokeDoc», arriba del todo en
+//   Inicio (las fechas, las de js/tu-anio-fecha.js).
 // - Un navegador automático no ve nada salvo con `?temporada=<nombre>`, para
 //   que la suite de esos días siga igual.
 import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs'
@@ -24,12 +27,13 @@ import { join } from 'node:path'
 const RAIZ = new URL('.', import.meta.url).pathname
 
 // El script, en una línea (las fechas van en mes*100+día: 1031 es el 31 de octubre).
-export const LINEA = '  <script>/* Temporada (1134, 1285-1289, generar-temporada.mjs): la fiesta de hoy antes del primer pintado; las pruebas automáticas no la ven salvo con ?temporada=… */' +
-  "(function(){try{var n=new Date(),k=(n.getMonth()+1)*100+n.getDate(),q=/[?&]temporada=([a-z]+)/.exec(location.search),a=navigator.webdriver,r=document.documentElement," +
+export const LINEA = '  <script>/* Temporada (1134, 1285-1289, 1517, generar-temporada.mjs): la fiesta de hoy antes del primer pintado; las pruebas automáticas no la ven salvo con ?temporada=… */' +
+  "(function(){try{var n=new Date(),k=(n.getMonth()+1)*100+n.getDate(),q=/[?&]temporada=([a-z-]+)/.exec(location.search),a=navigator.webdriver,r=document.documentElement," +
   "t=q?q[1]:a?'':k==1031||k==1101?'halloween':k>=1222||k<=106?'navidad':'',f=q?q[1]:a?'':{1228:'inocentes',1231:'nochevieja',101:'nochevieja',105:'reyes',106:'reyes'}[k]||'',l=localStorage;" +
   "if(/^(inocentes|nochevieja|reyes)$/.test(f)){t='navidad';if(l.getItem('pd-sin-'+f)!=='1'&&!(f=='inocentes'&&l.getItem('pd-tienda')))r.dataset.fiesta=f}" +
   "var s=q||l.getItem('pd-sin-'+t)!=='1';" +
   "if(k>=1201&&k<=1231&&!a||t=='adviento')r.setAttribute('data-adviento','');" +
+  "var y=n.getFullYear();if((y==2026&&k>=1215||y==2027&&k<=115)&&!a||t=='tu-anio')r.setAttribute('data-tu-anio','');" +
   "if(t=='halloween'&&s){r.dataset.temporada=t;r.dataset.theme='dark';document.write('<link rel=\"stylesheet\" href=\"/css/temporada.css\">')}" +
   "if(t=='navidad'&&s){r.dataset.temporada=t;document.write('<link rel=\"stylesheet\" href=\"/css/navidad.css\">')}" +
   "if(r.dataset.fiesta=='inocentes')document.write('<link rel=\"stylesheet\" href=\"/css/inocentes.css\">');" +

@@ -236,6 +236,13 @@
   to = "/eventos.html?e=:slug"
   status = 200
 
+# «Tu 2026 en PokeDoc» (1517): la dirección del año, la que sale en la imagen
+# que se comparte. La página es una para todos los años (tu-anio.html).
+[[redirects]]
+  from = "/tu-2026"
+  to = "/tu-anio.html"
+  status = 200
+
 # El escaneo de una carta de Limitless, servido por nosotros (tanda 413):
 # la imagen que se exporta de un mazo se dibuja en un canvas, y uno que
 # pinta una imagen de Limitless (sin CORS) ya no se puede guardar. Solo

@@ -220,5 +220,12 @@ export async function montarNochevieja({ caja = document.getElementById('nochevi
     const r = caja.querySelector('[data-nv-reloj]')
     if (c.feliz || !r) { pintar(); if (c.feliz) win.clearInterval(tic) } else r.textContent = c.texto
   }, 1000)
-  caja.addEventListener('click', (e) => { if (e.target.closest('[data-nv-ver]')) abrirHistorias(anio, win) })
+  // Mientras «Tu 2026 en PokeDoc» está abierto (1517), «Ver tu 2026» lleva a
+  // sus historias, las grandes; fuera de esas fechas, a las de aquí.
+  caja.addEventListener('click', async (e) => {
+    if (!e.target.closest('[data-nv-ver]')) return
+    const { fase, seVe, ANIO } = await import('./tu-anio-fecha.js')
+    if (seVe(fase()) && anio === ANIO) win.location.href = '/tu-2026?ver=1'
+    else abrirHistorias(anio, win)
+  })
 }

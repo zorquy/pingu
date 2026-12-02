@@ -360,6 +360,16 @@
   filas (`datosDelAnio`): una cifra a cero no se enseña. Y lo que una fiesta
   REGALA sale de lo tuyo y con la regla de siempre (Reyes, 1289: tu «La quiero»
   al precio de la ficha, `valorDe`): nada inventado, sin precio no entra.
+- **«Tu 2026 en PokeDoc» es UNA página con sus fechas** (tanda 1517, el
+  «Wrapped» de las cartas): las fechas viven en `js/tu-anio-fecha.js` (y su
+  copia en la línea de temporada, `data-tu-anio`: si cambian, en los dos), las
+  cifras en `js/tu-anio-puro.js` y las historias en `js/tu-anio.js`. Una
+  historia nueva es un molde en `MOLDES`, su condición en `historias()` (solo
+  si hay algo que contar: nada inventado) y su fondo en css/tu-anio.css. La
+  tarjeta de Inicio mide lo que su hueco (`.tu-anio-sitio`) y el pop-up sale
+  una vez por ola y DESPUÉS de las fiestas (`fiestaPrimero`): una ventana nueva
+  de esas fechas mira si hay otra que va antes. El año que viene se cambian `ANIO` y `VENTANA`, la línea de
+  temporada y el redirect de netlify.toml; nada más.
 - **Lo que no existe se pinta CON SALIDA** (tanda 1149): una guía, noticia,
   tema o persona que no está pasa por `pintarNoEncontrado` (`js/no-encontrado.js`:
   la mascota de la 404, el buscador relleno con la dirección y las parecidas), y

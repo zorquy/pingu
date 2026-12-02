@@ -698,3 +698,8 @@ html[data-fiesta='nochevieja'] .nochevieja { display: grid; min-height: 132px; m
   :root.con-sesion[data-fiesta='nochevieja'] #bienvenidaSeccion { display: flex; flex-direction: column; }
   html[data-fiesta='nochevieja'] .nochevieja { order: -2; margin: 0 0 var(--e-md); }
 }
+
+/* «Tu 2026» (1517): su sitio, arriba del todo, solo esos días (data-tu-anio). */
+.tu-anio-sitio { display: none; }
+[data-tu-anio] .tu-anio-sitio { display: block; min-height: 148px; margin-top: var(--e-lg); }
+@media (min-width: 600px) { [data-tu-anio] .tu-anio-sitio { min-height: 152px; } }
