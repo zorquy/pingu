@@ -972,3 +972,34 @@
     flex-shrink: 0;
   }
 }
+
+/* 1530: volver con el dedo en el iPhone instalado (js/volver-con-dedo.js; el porqué, en SCHEMA). */
+html.volviendo, html.volviendo-sale { overflow-x: clip; background: var(--border-strong); }
+html.volviendo body { transform: translateX(var(--volver, 0)); box-shadow: var(--shadow-lg); transition: none; }
+html.volviendo-sale body { transform: translateX(100%); transition: transform 0.16s var(--ease); }
+html:not(.volviendo):not(.volviendo-sale) body { transition: transform 0.2s var(--ease); }
+.bm-volver {
+  position: fixed;
+  top: 50%;
+  left: calc(var(--e-sm) - var(--volver, 0px));
+  z-index: 60;
+  display: grid;
+  width: 40px;
+  height: 40px;
+  margin-top: -20px;
+  border-radius: 50%;
+  background: var(--white);
+  box-shadow: var(--shadow-md);
+  color: var(--text);
+  opacity: var(--parte, 0);
+  place-items: center;
+  pointer-events: none;
+  transform: scale(calc(0.6 + var(--parte, 0) * 0.4));
+}
+.bm-volver.lista { background: var(--acento); color: var(--acento-texto); }
+@media (prefers-reduced-motion: reduce) {
+  html.volviendo body,
+  html.volviendo-sale body,
+  html:not(.volviendo):not(.volviendo-sale) body { transform: none; transition: none; }
+  .bm-volver { transform: none; }
+}

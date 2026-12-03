@@ -572,6 +572,11 @@
   y escribe sus `<link>` entre `<!-- arranque -->` y `<!-- /arranque -->`; no
   se tocan a mano (lo vigila `test-tanda-1502-pantalla.mjs`). La sección puesta
   de la barra de abajo lleva su pastilla (`movil.css`), no solo su color.
+- **En el iPhone instalado se vuelve con el dedo** (tanda 1530): desde el borde
+  izquierdo, `js/volver-con-dedo.js` (solo con `navigator.standalone`). Lo que
+  tenga su propio gesto de lado y no sea una fila que se desliza lleva
+  `data-sin-volver`; y un gesto que mueva la página mide con el ancho de cuando
+  EMPEZÓ, no con el de ahora (lo desplazado ensancha la vista).
 - **Toda hoja de abajo se cierra arrastrando** (tanda 1505, PINGU eligió lo
   recomendado de «Más app, segunda tanda»). Además de `HOJAS`,
   `js/hoja-arrastre.js` trata como hoja cualquier `dialog` abierto que en el

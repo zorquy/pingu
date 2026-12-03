@@ -569,7 +569,12 @@ export function montarBarraMovil({ conSesion = false, doc = document, clave = cl
   // navegador—, tirar hacia abajo para refrescar (X4). Tanda 732; desde la
   // 1317 se ofrece tras un buen momento, en cualquier página (instalar.js).
   import('./instalar.js')
-    .then((m) => (m.estaInstalada(window) ? import('./tirar-refrescar.js').then((t) => t.montarTirarRefrescar()) : m.montarInstalar()))
+    .then((m) => {
+      if (!m.estaInstalada(window)) return m.montarInstalar()
+      // En el iPhone instalado tampoco hay gesto de volver (1530): Android ya lo tiene.
+      if (window.navigator.standalone === true) import('./volver-con-dedo.js').then((v) => v.montarVolverConDedo()).catch(() => {})
+      return import('./tirar-refrescar.js').then((t) => t.montarTirarRefrescar())
+    })
     .catch(() => {})
   // Y los avisos en el móvil (994): con cuenta y en las mismas páginas.
   if (conSesion && (clave === 'index' || enLista)) import('./invitar-push.js').then((m) => m.montarInvitarPush()).catch(() => {})

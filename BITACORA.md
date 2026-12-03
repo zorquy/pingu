@@ -4,6 +4,22 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-03 (767) — PINGU-Claude (1530 — Volver con el dedo)
+
+**Hecho**: C de «PokeDoc como una app». En el iPhone con la web instalada,
+arrastrar desde el borde izquierdo lleva la página con el dedo y vuelve a la de
+antes pasado un tercio (o con un tirón). Solo ahí: Android y Safari normal ya
+tienen su gesto.
+
+**Ficheros**: `js/volver-con-dedo.js` (nuevo), `js/barra-movil.js`,
+`css/movil.css`, `normas/interfaz.md`, `novedades.json`.
+
+**Pruebas** (rama `pruebas`): nueva `test-tanda-1530-pantalla.mjs`; 732, 753,
+1023, 1259, 1505 en verde, y los rojos de 309, 311, 313, 1135 y 1199 son de
+antes y de otras hojas.
+
+**Pendiente**: B (una consulta por ficha). Sin subir, con 1526–1529.
+
 ## 2026-12-03 (766) — PINGU-Claude (1529 — Los porqués del JS de Mi colección, a SCHEMA)
 
 **Hecho**: A2 de «PokeDoc como una app». Los 1.631 porqués de varias líneas de

@@ -55231,6 +55231,33 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1530 — Volver con el dedo
+
+C de la propuesta «PokeDoc como una app». En el iPhone, con PokeDoc instalada,
+Safari quita su gesto de volver (la web va a pantalla completa) y solo quedaba
+el botón de arriba. `js/volver-con-dedo.js` (lo monta `barra-movil.js` solo con
+`navigator.standalone`, al lado de tirar para recargar; en Android el sistema
+ya tiene su gesto y en Safari normal también):
+
+- Arranca en los primeros 24 px del borde izquierdo (`BORDE`), con una página
+  de antes (`history.length > 1`), y nunca dentro de una hoja abierta, la
+  burbuja, el menú de la cuenta, algo con `data-sin-volver` ni una fila que se
+  desliza de lado (`dentroDeFilaLateral`, el mismo de tirar para recargar).
+- Hasta que se ve hacia dónde va (10 px) no hace nada: hacia abajo es desplazar.
+- La página va con el dedo (`html.volviendo`, `--volver` en el `body`) y una
+  flecha asoma a la izquierda; al soltar vuelve si pasó un tercio del ancho o
+  con un tirón (`tocaVolver`: 60 px a 0,5 px/ms, y siempre más de lado que
+  hacia abajo). Si no, la página regresa a su sitio.
+- El ancho es el de cuando EMPEZÓ el gesto: con la página movida, el del
+  navegador crece (lo desplazado ensancha la vista: de 390 a 552 en un iPhone
+  13) y el tercio no llegaba nunca. Y mientras dura, `overflow-x: clip`.
+- Al volver, la página sale por la derecha (`volviendo-sale`) y la transición
+  entre páginas del navegador se salta (`pageswap` → `skipTransition`): se
+  abortaba a medias por el cambio de vista («Transition was aborted»).
+- Con «menos movimiento», la página no se mueve: solo la flecha.
+
+Prueba: `test-tanda-1530-pantalla.mjs` (los toques por CDP, como un dedo).
+
 ## Tanda 1529 — Los porqués que vivían en el JS de Mi colección
 
 A2 de la propuesta «PokeDoc como una app», la segunda mitad de la 1528: lo
