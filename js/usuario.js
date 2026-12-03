@@ -1,4 +1,5 @@
 import { supabase } from './supabase.js'
+import { sinMigracion } from './sin-migracion.js'
 import { servidoDeAutor } from './guias-servido.js'
 import { escapeHtml, getInitial, getSession, getProfile, profileUrl, profileParamsFromLocation, achievementIconHtml, avatarStyle, applyAvatarTo, bannerPorDefecto } from './app.js'
 import { urlParaCss } from './html.js'
@@ -27,12 +28,27 @@ let profile = null
 let achievementsCache = []
 let followingCache = []
 let followerCache = []
+// Lo de la tarjeta de Cambios que ya trae `ficha_de_persona` (1531), o null.
+let adelantoDeCambios = null
 
 async function resolveProfileId() {
   if (profileId) return true
   if (!usernameParam) return false
   // La fila entera, no solo el id (983): la cabecera la usa tal cual y se
   // ahorra otra espera.
+  // Desde la 1531, la persona con su reputación y lo que da y busca, de una vez
+  // (`ficha_de_persona`): la tarjeta de Cambios ya no espera a otro viaje.
+  const ficha = await supabase.rpc('ficha_de_persona', { p_usuario: usernameParam })
+  if (!ficha.error) {
+    const d = ficha.data
+    if (d?.perfil) {
+      profile = d.perfil
+      profileId = profile.id
+      adelantoDeCambios = { rep: d.rep || null, cuentas: { da: Number(d.da) || 0, busca: Number(d.busca) || 0 } }
+    }
+    return !!profileId
+  }
+  if (!sinMigracion(ficha.error)) console.warn('[usuario] ficha_de_persona:', ficha.error.message)
   const { data } = await supabase.from('user_profiles').select('*').ilike('username', usernameParam).maybeSingle()
   profileId = data?.id || null
   if (data) profile = data
@@ -370,12 +386,19 @@ async function init() {
   currentSession = await getSession()
   // El puesto de cambios (1426) no es el perfil: no se pinta lo de la última vez.
   if ((usernameParam || profileId) && !esEvento) vistaVigilada(claveDeVista(`usuario:${(usernameParam || profileId).toLowerCase()}`, currentSession?.user?.id), ['heroInfo', 'franjaNivel', 'heroAvatar', 'profileStats', 'perfilTrueque', 'followersCount', 'followingCount', 'achievementsCount', 'achievementsGrid', 'publishedGuides'], { atributos: ['heroBanner', 'heroAvatar'] })
+  // El cuerpo espera a la tarjeta de Cambios (1531, perfil.css); con lo de la
+  // última vez ya pintado, no espera. Y nunca más de 5 s, pase lo que pase.
+  const main = document.querySelector('main')
+  const cuerpoListo = () => main?.classList.remove('perfil-esperando')
+  if (document.documentElement.classList.contains('uv-actualizando')) cuerpoListo()
+  setTimeout(cuerpoListo, 5000)
   const found = await resolveProfileId()
   // Lo que no existe, con salida (1149, C2): la gente con ese nombre.
   const noEncontrado = () => import('./no-encontrado.js').then((m) => m.pintarNoEncontrado(document.querySelector('main'), { tipo: 'usuario', trozo: usernameParam || '' })).catch(() => {
     document.querySelector('main').innerHTML = `<p class="empty-state">Usuario no encontrado.</p>`
   })
   if (!found) {
+    cuerpoListo()
     noEncontrado()
     return
   }
@@ -385,6 +408,7 @@ async function init() {
   isViewerAdmin = !!yo?.is_admin
 
   if (!ok) {
+    cuerpoListo()
     noEncontrado()
     return
   }
@@ -429,7 +453,13 @@ async function init() {
   // La tarjeta de cambios (1270): la reputación, lo que da y lo que busca y lo
   // que tenéis en común, en una (antes, el sello de la 1105 y la chapa de la
   // 887 sueltos en la cabecera). Sin nada que contar, no sale.
-  import('./perfil-trueque.js').then((m) => m.montarTrueque(document.getElementById('perfilTrueque'), { persona: profile, sesion: currentSession, propia: false })).catch(() => {})
+  // Su primera pintada es en el acto (con lo que trajo la ficha, entera): el
+  // cuerpo sale justo después, en el mismo cuadro.
+  import('./perfil-trueque.js').then((m) => {
+    const montado = m.montarTrueque(document.getElementById('perfilTrueque'), { persona: profile, sesion: currentSession, propia: false, adelanto: adelantoDeCambios })
+    cuerpoListo()
+    return montado
+  }).catch(cuerpoListo)
   // Quien escanea el QR del modo evento (1029/1030) llega a /evento/<usuario>:
   // sin cuenta, la puerta a registrarse arriba (las listas se ven igual, en
   // Cambios); con cuenta, el cruce lo pinta la propia pestaña. `?cruce=1` es

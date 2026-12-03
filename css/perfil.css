@@ -2355,3 +2355,10 @@ button.perfil-logro-destacado,
    (1526): no cambia cómo se coloca, y mientras llega no se ve pero ocupa. */
 .inv-abajo { display: contents; }
 .inv-abajo[data-esperando] { visibility: hidden; }
+
+/* 1531: en el móvil, la ficha de otra persona enseña el cuerpo (pestañas y lo
+   suyo) cuando ya se sabe si lleva tarjeta de Cambios, que va ENCIMA: aparecía
+   después y lo empujaba. Invisible pero en su sitio; lo quita usuario.js. */
+@media (max-width: 999px) {
+  .perfil-esperando .perfil-cuerpo { visibility: hidden; }
+}

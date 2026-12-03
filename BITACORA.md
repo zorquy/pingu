@@ -4,6 +4,26 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-03 (768) — PINGU-Claude (1531 — La ficha de otra persona en una consulta)
+
+**Hecho**: B de «PokeDoc como una app». `ficha_de_persona` trae la persona, su
+reputación y lo que da y busca de una vez; la tarjeta de Cambios sale entera a
+la primera y, en el móvil, el cuerpo la espera. Y el punto de «pidiendo lo
+nuevo» ya no ocupa sitio en el título (partía la cabecera del perfil al volver).
+Otra persona: 0,103 → 0,02 la primera vez; al volver, ~0,09 → 0,02.
+
+**Ficheros**: `supabase-migration-1531-ficha-de-persona.sql` (nueva),
+`js/usuario.js`, `js/perfil-trueque.js`, `usuario.html` (+ precarga),
+`css/perfil.css`, `css/style.css` (portada: caben 11,4 KB), `normas/comunidad.md`,
+`novedades.json`.
+
+**Pruebas** (rama `pruebas`): nueva `test-tanda-1531.mjs` (PostgreSQL con el
+esquema entero + navegador); el doble calcula `ficha_de_persona`; la guardiana de
+la 1526 sin la excepción. 306 y 887 en rojo como antes (otras cosas).
+
+**Pendiente**: ejecutar `supabase-migration-1531-ficha-de-persona.sql` (sin ella,
+como antes). Sin subir, con 1526–1530.
+
 ## 2026-12-03 (767) — PINGU-Claude (1530 — Volver con el dedo)
 
 **Hecho**: C de «PokeDoc como una app». En el iPhone con la web instalada,

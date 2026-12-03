@@ -55231,6 +55231,40 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1531 — La ficha de otra persona en una consulta
+
+B de la propuesta «PokeDoc como una app». /usuario pedía la persona por su
+nombre y, con el id ya sabido, su reputación y lo que da y busca: dos viajes
+seguidos, y la tarjeta de Cambios llegaba tarde y empujaba las pestañas (0,103
+de salto la primera vez; lo que dejó dicho la 1526).
+
+- **`ficha_de_persona(p_usuario)`** (migración
+  `supabase-migration-1531-ficha-de-persona.sql`, security invoker): la fila del
+  perfil, `reputacion_de` y las dos cuentas de la tarjeta, contadas COMO LA WEB
+  (`porCarta` de perfil-cambios-puro.js): lo que da, cartas distintas por carta Y
+  catálogo de las 500 primeras filas de `intercambios_de_persona`; lo que busca,
+  cartas distintas de sus 1000 deseos más recientes. El nombre, sin mayúsculas y
+  sin comodines (el `ilike` de antes tomaba el guion bajo como comodín).
+- `usuario.js` la pide primero; sin la migración, lo de antes (`sinMigracion`).
+  Lo que trae va a `montarTrueque` como `adelanto` y la tarjeta se pinta entera a
+  la primera, sin volver a pedir la reputación.
+- **En el móvil el cuerpo espera a saber si hay tarjeta** (`.perfil-esperando
+  .perfil-cuerpo { visibility: hidden }`): la tarjeta va ENCIMA de las pestañas,
+  y aunque llegue con la persona, aparecer después de unas pestañas ya pintadas
+  las empujaba igual. Invisible pero en su sitio, y lo quita `usuario.js` en el
+  mismo cuadro que la tarjeta; con lo de la última vez pintado no espera, y nunca
+  más de 5 s.
+- **El punto de «pidiendo lo nuevo» ya no ocupa sitio** (`style.css`, margen
+  negativo igual a su ancho): en la cabecera del perfil, justa de ancho, partía
+  la línea del nombre y la arroba mientras estaba puesto, y al quitarse todo
+  subía 15 px (al volver a /usuario, 0,077–0,107).
+
+Primera visita a otra persona: 0,103 → 0,02; al volver, 0,077–0,107 → 0,02. La
+guardiana de la 1526 ya no lleva su excepción. El doble de Supabase calcula la
+función de sus tablas, como la base (y no existe sin `reputacion_de`, como en la
+base). Pruebas: `test-tanda-1531.mjs`, contra PostgreSQL con el esquema de hoy
+entero (`supabase-esquema-actual.sql`) y en el navegador.
+
 ## Tanda 1530 — Volver con el dedo
 
 C de la propuesta «PokeDoc como una app». En el iPhone, con PokeDoc instalada,

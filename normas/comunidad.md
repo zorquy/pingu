@@ -143,6 +143,11 @@
   va en la cabecera o en una celda de la franja, no en otra línea de chapas;
   algo de los cambios, en su tarjeta; y una pestaña nueva lleva su bloque en el
   Resumen con su «Ver ›».
+  La ficha de OTRA persona llega en una consulta (1531, `ficha_de_persona`): un
+  dato nuevo de su cabecera o de su tarjeta de Cambios va dentro de esa función
+  (contado como la web, con su prueba contra PostgreSQL), no en otra consulta
+  suelta detrás de la persona; y en el móvil su cuerpo espera a la tarjeta
+  (`perfil-esperando`).
 - **El perfil tiene la pestaña «Cambios»** (tanda 887, pedida por
   soyfedeegb en el foro): lo que da y lo que busca una persona, con
   vuestro cruce arriba y la chapa «Cambia · da N · busca M» en la

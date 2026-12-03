@@ -79,9 +79,11 @@ const irACambios = () => {
   document.getElementById('ptab-cambios')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
-export async function montarTrueque(caja, { persona, sesion = null, propia = false } = {}) {
+// `adelanto` (1531): la reputación y las cuentas que ya trajo la ficha de la
+// persona, para pintar la tarjeta entera a la primera.
+export async function montarTrueque(caja, { persona, sesion = null, propia = false, adelanto = null } = {}) {
   if (!caja || !persona?.id) return
-  Object.assign(estado, { caja, persona, sesion, propia, rep: undefined })
+  Object.assign(estado, { caja, persona, sesion, propia, rep: adelanto ? adelanto.rep : undefined, cuentas: adelanto?.cuentas || estado.cuentas })
   caja.addEventListener('click', (e) => {
     if (e.target.closest('[data-pt-ver]')) return irACambios()
     if (e.target.closest('[data-pt-proponer]')) {
@@ -89,6 +91,7 @@ export async function montarTrueque(caja, { persona, sesion = null, propia = fal
     }
   })
   pintar()
+  if (adelanto) return
   estado.rep = await reputacionDe(persona.id).catch(() => null)
   pintar()
 }
