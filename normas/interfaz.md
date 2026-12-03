@@ -581,6 +581,13 @@
   direcciones que existen (lo comprueba `test-tanda-1507-pantalla.mjs`); lo
   que pide cuenta lleva `cuenta: true` y sin ella no sale. Una sección nueva
   de la barra lleva sus atajos ahí.
+- **Un aviso sale por ENCIMA de todo, también dentro de una hoja** (tanda
+  1525b): `.toast-container` es un `popover` y cuelga del diálogo modal de
+  arriba (el último), no del primero. Un `position: fixed` dentro de un
+  diálogo que se desplaza lo recorta el iPhone por el borde del diálogo (y
+  Chromium no, así que la prueba de siempre no lo ve). Lo que tenga que flotar
+  sobre una hoja (un aviso, un globo) va en la capa de encima, no `fixed` a
+  secas dentro de ella.
 - **Se pinta una vez: lo que se repinta, sin tirar** (tanda 1525, PINGU: «el
   panel carga el gráfico y todas las cartas y después hace como otra carga»).
   Repintar con `innerHTML` tira y rehace (las fotos parpadean, una gráfica

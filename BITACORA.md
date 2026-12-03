@@ -4,6 +4,20 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-03 (762) — PINGU-Claude (1525b — El aviso no queda tapado por la ficha en el móvil)
+
+**Hecho**: el aviso verde («En «La quiero»…», y todos) va en la capa de encima
+(`popover`) colgado del diálogo de arriba: en el iPhone la hoja de la ficha lo
+recortaba por su borde.
+
+**Ficheros**: `js/toast.js`, `css/components.css` (portada: 156,6 KB, caben
+13,4), `normas/interfaz.md`, `novedades.json`.
+
+**Pruebas** (rama `pruebas`): nueva `test-tanda-1525b-pantalla.mjs`; las 64 que
+miran avisos: 22 rojas, las mismas y con lo mismo que sin el cambio.
+
+**Pendiente**: la 1526. Sin subir, con 1517–1525.
+
 ## 2026-12-03 (761) — PINGU-Claude (1525 — Carga de una vez: el Panel, la ficha de una carta y las pestañas)
 
 **Hecho**: lo recomendado de la propuesta «Carga de una vez» (A, B y C). Una

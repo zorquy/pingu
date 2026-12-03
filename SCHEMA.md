@@ -55231,6 +55231,23 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1525b — El aviso no queda tapado por la ficha en el móvil
+
+PINGU: «en móvil, cuando agregas una carta a "La quiero", el mensaje verde que
+sale se ve tapado por la pestaña que despliega la ficha de la carta». Con un
+diálogo modal abierto el aviso va DENTRO de él (1223: fuera todo está inerte y
+su «Deshacer» no se pulsaría), y la ficha del móvil es una hoja con su propio
+desplazamiento: el iPhone recortaba el `position: fixed` por el borde de la
+hoja. Ahora `.toast-container` es un `popover="manual"` que se abre al usarse
+(`showPopover`): va en la capa de encima de todo, sin recortes, sigue colgando
+del diálogo de ARRIBA (el último modal, no el primero) y donde no hay popover
+queda como antes. Lo que le pone el navegador a un popover lo quita
+`.toast-container[popover]` (components.css).
+
+Prueba: `test-tanda-1525b-pantalla.mjs` («La quiero» desde la ficha: el aviso en
+la capa de encima, colgado de la ficha y entero; «Deshacer» se pulsa con la
+ficha abierta; sin diálogo, arriba a la derecha como siempre).
+
 ## Tanda 1525 — Carga de una vez: el Panel, la ficha de una carta y las pestañas
 
 PINGU: «hay algunas páginas que hacen como 2 cargas… el panel carga el gráfico
