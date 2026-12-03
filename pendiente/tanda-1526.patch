@@ -1,3 +1,145 @@
+From f8aeb00ecef9c7fabc1ca81156658877aaab755f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 3 Dec 2026 12:26:34 +0000
+Subject: [PATCH] Tanda 1526: carga de una vez, en toda la web
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Pintar sin tirar en la barra de abajo, Inicio, noticias, mazos, Mis partidas,
+Expansiones, Ordenar, la Pokédex y la tarjeta de Cambios; sin saltos en
+noticias, perfil, ficha de otra persona, constructor y el Panel vacío;
+ponerHtml avisa con pd-pintado y la vigía de lo guardado lo escucha.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                   | 31 ++++++++++++++++++++++++
+ SCHEMA.md                     | 45 +++++++++++++++++++++++++++++++++++
+ constructor.html              |  3 +++
+ css/constructor.css           |  3 ++-
+ css/noticias.css              |  5 ++++
+ css/perfil.css                | 17 +++++++++++--
+ js/barra-movil.js             |  5 +++-
+ js/home.js                    | 13 +++++-----
+ js/invitar.js                 | 13 ++++++----
+ js/mazos.js                   |  7 ++++--
+ js/mi-coleccion.js            |  8 ++++---
+ js/mi-coleccion/panel.js      | 13 ++++++----
+ js/mi-coleccion/pokedex-ui.js |  7 ++++--
+ js/mis-partidas.js            |  4 +++-
+ js/noticias.js                | 13 ++++++----
+ js/perfil-trueque.js          | 12 +++++++---
+ js/perfil.js                  |  2 +-
+ js/pintar-sin-tirar.js        | 19 ++++++++++-----
+ js/portada-bloques.js         |  6 +++--
+ js/ultima-vista.js            |  7 ++++--
+ js/usuario.js                 |  2 +-
+ normas/interfaz.md            | 12 ++++++++++
+ noticias.html                 |  6 ++++-
+ novedades.json                |  1 +
+ perfil.html                   |  6 +++--
+ usuario.html                  |  6 +++--
+ 26 files changed, 215 insertions(+), 51 deletions(-)
+
+diff --git a/BITACORA.md b/BITACORA.md
+index eade4bf0..faacc906 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,37 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-03 (763) — PINGU-Claude (1526 — Carga de una vez, en toda la web)
++
++**Hecho**: lo que quedaba de «Carga de una vez» (D, E y F). `ponerHtml` en la
++barra de abajo, Inicio (foro, noticia, retos), /noticias, /mazos, el Resumen de
++Mis partidas, la estantería de Expansiones, los chips de Ordenar, la Pokédex y la
++tarjeta de Cambios. Sin saltos: titular de /noticias en esqueleto (0,311 → 0),
++cabecera del perfil en esqueleto y su franja y losas con su alto, «Invita» y
++Cambios esperando sin empujar (perfil 0,141 → 0,06; al volver 0,112 → 0,007),
++constructor sin «Cartas · Lista» con un mazo nuevo (0,087 → 0), Panel vacío sin el
++esqueleto de Expansiones (0,499 → 0,026). `ponerHtml` avisa con `pd-pintado` y
++`vistaVigilada` lo escucha.
++
++**Ficheros**: `js/pintar-sin-tirar.js`, `js/ultima-vista.js`, `js/barra-movil.js`,
++`js/home.js`, `js/portada-bloques.js`, `js/noticias.js`, `noticias.html`,
++`css/noticias.css`, `perfil.html`, `usuario.html`, `css/perfil.css`, `js/perfil.js`,
++`js/usuario.js`, `js/perfil-trueque.js`, `js/invitar.js`, `constructor.html`,
++`css/constructor.css`, `js/mazos.js`, `js/mis-partidas.js`, `js/mi-coleccion.js`,
++`js/mi-coleccion/panel.js`, `js/mi-coleccion/pokedex-ui.js`, `normas/interfaz.md`,
++`novedades.json`. Portada: 158,3 KB (caben 11,7).
++
++**Pruebas** (rama `pruebas`): nueva guardiana `test-tanda-1526-pantalla.mjs` (12
++páginas, CLS < 0,1 la primera vez y al volver, y lo arreglado no se tira). Las 83
++que tocan esto, con y sin la tanda: tres rojos nuevos, arreglados (269 y
++test-noticias miraban el aviso en la rejilla; la 984, el punto, con `pd-pintado`);
++la 981 pasa a verde. La 867 (la racha en la cabecera) falla también sin la tanda:
++depende de la fecha.
++
++**Pendiente**: la primera visita a otra persona con tarjeta de Cambios, 0,10 (tope
++0,12 en la guardiana): se arregla con una consulta por ficha (B de la propuesta
++«PokeDoc como una app»). Sin subir.
++
+ ## 2026-12-03 (762) — PINGU-Claude (1525b — El aviso no queda tapado por la ficha en el móvil)
+ 
+ **Hecho**: el aviso verde («En «La quiero»…», y todos) va en la capa de encima
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 43208d87..5ccb3b05 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55231,6 +55231,51 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
+ canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
+ jugadores con la migración 1438 en el PostgreSQL local.
+ 
++## Tanda 1526 — Carga de una vez, en toda la web
++
++La segunda mitad de la propuesta «Carga de una vez» (PINGU eligió lo
++recomendado: A, B y C en la 1525; D, E y F aquí). Medido igual que la 1525: un
++iPhone, datos de prueba, la base y las fotos a 500 ms, la primera visita y la
++VUELTA (con lo guardado).
++
++- **D · Pintar sin tirar donde se repintaba entero.** `ponerHtml` en la barra de
++  abajo del móvil (con sesión «Colección» cambia de enlace y comparar el HTML
++  entero la rehacía en cada página), los tres bloques de Inicio que salen de lo
++  guardado (foro, noticia y retos), /noticias (titular y rejilla), /mazos, el
++  Resumen de Mis partidas, la estantería de Expansiones (se rehacía tres veces,
++  con sus logos), los chips de Ordenar del buscador (en todas las páginas de Mi
++  colección), la Pokédex y su lista de regiones (unas 600 fotos otra vez) y la
++  tarjeta de Cambios del perfil. Todas enganchan por delegación.
++- **E · Ninguna página salta.** /noticias: el titular nace en esqueleto con la
++  forma de su foto (0,311 → 0); en la página 2 un `<script>` lo quita; sin
++  noticias, el aviso va en su sitio. Perfil y ficha de otra persona: el nombre,
++  la arroba y la descripción en esqueleto con sus etiquetas y el texto
++  transparente (`.pf-esq-txt`); la celda del nivel guarda sus 48 px; las losas,
++  108; «Invita a tus amigos» pinta su parte de abajo sin verse mientras llega
++  (`.inv-abajo[data-esperando]`); la tarjeta de Cambios no lleva `hidden` (vacía
++  no se ve por `:empty`), entra en lo guardado y no se vacía mientras falten la
++  reputación o las cuentas. Perfil 0,141 → 0,06 la primera vez y 0,112 → 0,007
++  al volver; usuario 0,154 → 0,10 y 0,02. Constructor: con un mazo nuevo nace
++  sin «Cartas · Lista» ni el sello vacío (un `<script>` mira la dirección y el
++  borrador): 0,087 → 0. El Panel de una colección vacía: el esqueleto de
++  Expansiones (648 px) iba encima de «Tu colección está vacía» y lo bajaba media
++  pantalla al quitarse; sin cartas no se pone: 0,499 → 0,026.
++- **`pd-pintado`**: `ponerHtml` lo lanza en la caja cada vez que pinta, cambie
++  algo o no, y `vistaVigilada` (js/ultima-vista.js) lo escucha además de las
++  mutaciones. Una zona que llega igual que lo guardado ya no muta, y el punto
++  de «pidiendo lo nuevo» se quedaba encendido (lo cazó la 984).
++- **F · La guardiana**, `test-tanda-1526-pantalla.mjs` (rama `pruebas`): doce
++  páginas, CLS < 0,1 la primera vez y al volver, y las zonas arregladas no se
++  tiran al volver. Una zona que se arregle después entra en su `PAGINAS`.
++
++Queda la primera visita a la ficha de otra persona con tarjeta de Cambios
++(0,10): la tarjeta sale o no según sus datos y en la primera visita no hay nada
++guardado. Y /torneos y /aprender se rehacen al volver (sin salto: mueven
++mandos por la página y no se tocan sin más cuidado).
++
++Peso de la portada: 158,3 KB (caben 11,7): `ponerHtml` entra por la barra de
++abajo, Inicio y sus bloques.
++
+ ## Tanda 1525b — El aviso no queda tapado por la ficha en el móvil
+ 
+ PINGU: «en móvil, cuando agregas una carta a "La quiero", el mensaje verde que
 diff --git a/constructor.html b/constructor.html
 index f6f48e70..5ad372c2 100644
 --- a/constructor.html
@@ -548,10 +690,10 @@ index 82be7089..be62b62b 100644
    // Lo que no existe, con salida (1149, C2): la gente con ese nombre.
    const noEncontrado = () => import('./no-encontrado.js').then((m) => m.pintarNoEncontrado(document.querySelector('main'), { tipo: 'usuario', trozo: usernameParam || '' })).catch(() => {
 diff --git a/normas/interfaz.md b/normas/interfaz.md
-index 5416410e..d2f35238 100644
+index 5416410e..c860b67c 100644
 --- a/normas/interfaz.md
 +++ b/normas/interfaz.md
-@@ -603,6 +603,16 @@
+@@ -603,6 +603,18 @@
    algo por saber (si tienes la carta) se esconde con `visibility` hasta
    saberlo. Se mide con `herramientas/medir-recargas.mjs` (rama `pruebas`:
    repintados, fotos otra vez y CLS, primera visita y vuelta).
@@ -564,7 +706,9 @@ index 5416410e..d2f35238 100644
 +  sabría por la dirección o por lo guardado (un mazo nuevo en el constructor)
 +  lo pone un `<script>` en el HTML. Una zona arreglada entra en `PAGINAS` de
 +  `test-tanda-1526-pantalla.mjs`, que mira CLS < 0,1 la primera vez y al volver
-+  y que esa zona no se tire al volver.
++  y que esa zona no se tire al volver. Y lo que espera a que una zona se
++  repinte escucha `pd-pintado`, no solo sus mutaciones: con `ponerHtml`, una zona
++  que llega igual no muta (el punto de lo guardado no se apagaba, la 984).
  - **Lo que se espera se dibuja, no se escribe** (tanda 1508): mientras llega
    algo, `esqueletoFilas(n)` de `js/html.js` (filas `.skeleton` de 44 px con
    su «Cargando» para el lector de pantalla), nunca un «Cargando…» suelto. Lo
@@ -645,3 +789,6 @@ index ed155f9d..7011f5c7 100644
        <section class="perfil-seguidores" id="perfilSeguidores" aria-label="Seguidores" hidden></section>
      </aside>
      </div>
+-- 
+2.43.0
+

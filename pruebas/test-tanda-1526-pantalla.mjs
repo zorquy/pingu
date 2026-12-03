@@ -40,6 +40,7 @@ console.log('── 1. Lo que va en el código ──')
   check('la celda del nivel guarda su alto y Cambios vacía no se ve', /#franjaNivel:empty \{ min-height: 48px; \}/.test(leer('css/perfil.css')) && /\.perfil-trueque:empty \{ display: none; \}/.test(leer('css/perfil.css')))
   check('«Invita a tus amigos» espera con su parte de abajo, sin verse', /\.inv-abajo\[data-esperando\] \{ visibility: hidden; \}/.test(leer('css/perfil.css')) && /esperando: true/.test(leer('js/invitar.js')))
   check('el constructor nace sin «Cartas · Lista» ni sello con un mazo nuevo', /pokedoc-constructor-borrador[\s\S]{0,200}cm-sin-cartas/.test(leer('constructor.html')) && /\.cm-resumen\.cm-sin-cartas :is\(\.cm-vistas, \.cm-sello\)/.test(leer('css/constructor.css')))
+  check('`ponerHtml` avisa con `pd-pintado` aunque no cambie nada, y la vigía de lo guardado lo escucha (si no, el punto de «pidiendo lo nuevo» no se apaga: la 984)', /dispatchEvent\(new Ev\('pd-pintado'\)\)/.test(leer('js/pintar-sin-tirar.js')) && /addEventListener\('pd-pintado', alDia\)/.test(leer('js/ultima-vista.js')))
   check('el Panel sin cartas no pone el esqueleto de Expansiones', /const vacia = !ctx\.pTodo\(\)\[0\]\.length/.test(leer('js/mi-coleccion/panel.js')))
 }
 
