@@ -49,11 +49,9 @@ const PAGINAS = [
   { ruta: '/index.html', arregladas: ['nav.bm', 'div#foroVivo', 'div#noticiaPortada', 'div#retoTarjetas'] },
   { ruta: '/noticias', arregladas: ['nav.bm', 'div#noticiaTitular', 'div#noticiasRejilla'] },
   { ruta: '/perfil', arregladas: ['nav.bm', 'section#perfilTrueque'] },
-  // La primera visita a OTRA persona: su tarjeta de Cambios sale o no según sus
-  // datos, que llegan tras dos consultas seguidas (la persona y sus listas), y
-  // no hay nada guardado aún. Empuja las pestañas ~0,09 por sí sola: tope 0,12
-  // solo aquí, dicho en SCHEMA 1526 como lo que queda.
-  { ruta: '/usuario?u=Ash', arregladas: ['nav.bm', 'section#perfilTrueque'], limitePrimera: 0.12 },
+  // La ficha de otra persona: desde la 1531 la tarjeta de Cambios llega con la
+  // persona (ficha_de_persona) y el cuerpo la espera; ya no necesita excepción.
+  { ruta: '/usuario?u=Ash', arregladas: ['nav.bm', 'section#perfilTrueque'] },
   { ruta: '/constructor', arregladas: ['nav.bm'] },
   { ruta: '/mazos', arregladas: ['nav.bm', 'div#mzLista'] },
   { ruta: '/mis-partidas', arregladas: ['nav.bm', 'div#partidasResumenJuego'] },

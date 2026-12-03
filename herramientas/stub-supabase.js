@@ -3420,6 +3420,33 @@ export const supabase = {
     if (nombre in respuesta) {
       return { data: typeof respuesta[nombre] === 'function' ? respuesta[nombre](args) : respuesta[nombre], error: null }
     }
+    // La ficha de otra persona de una vez (1531), con la regla de la base: el
+    // nombre sin mayúsculas ni comodines, la reputación y las dos cuentas de la
+    // tarjeta de Cambios como las cuenta la web. Con `__SIN_1531__`, la base
+    // sin la migración. La de verdad se prueba contra PostgreSQL (test-tanda-1531).
+    if (nombre === 'ficha_de_persona') {
+      if (typeof window !== 'undefined' && (window.__SIN_1531__ || window.__SIN_1224__)) return { data: null, error: { code: 'PGRST202', message: 'Could not find the function public.ficha_de_persona' } }
+      const buscado = String(args.p_usuario || '').trim().toLowerCase()
+      const perfil = (T.user_profiles || []).find((p) => String(p.username || '').toLowerCase() === buscado)
+      if (!perfil) return { data: null, error: null }
+      // Dentro de la base es UN viaje: las de dentro no esperan su retraso de red.
+      const retrasoAntes = typeof window !== 'undefined' ? window.__RPC_RETRASO__ : null
+      if (typeof window !== 'undefined') window.__RPC_RETRASO__ = {}
+      let rep, da
+      try {
+        rep = await supabase.rpc('reputacion_de', { p_user: perfil.id })
+        da = await supabase.rpc('intercambios_de_persona', { p_user: perfil.id, p_limite: 500 })
+      } finally {
+        if (typeof window !== 'undefined') window.__RPC_RETRASO__ = retrasoAntes
+      }
+      const deseos = (T.user_wants || []).filter((w) => w.user_id === perfil.id).sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || ''))).slice(0, 1000)
+      return { data: JSON.parse(JSON.stringify({
+        perfil,
+        rep: (Array.isArray(rep.data) ? rep.data[0] : rep.data) || null,
+        da: new Set((da.data || []).map((d) => `${d.card_id}|${d.market || 'WEST'}`)).size,
+        busca: new Set(deseos.map((w) => w.card_id)).size,
+      })), error: null }
+    }
     // El Mercado con tiendas (1069) solo existe si la prueba lo da: si no, la
     // base no tiene la migración y el cliente vuelve a `intercambios_mercado`,
     // que el doble sí calcula. Un vacío sin error sería un Mercado vacío.

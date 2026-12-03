@@ -1,7 +1,7 @@
 From f8aeb00ecef9c7fabc1ca81156658877aaab755f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 3 Dec 2026 12:26:34 +0000
-Subject: [PATCH 1/6] Tanda 1526: carga de una vez, en toda la web
+Subject: [PATCH 1/7] Tanda 1526: carga de una vez, en toda la web
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -796,7 +796,7 @@ index ed155f9d..7011f5c7 100644
 From 0343428312c78edb8de5b689953ff0e2efd05178 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 3 Dec 2026 12:33:02 +0000
-Subject: [PATCH 2/6] Tanda 1527: lo que va lento, con datos de verdad
+Subject: [PATCH 2/7] Tanda 1527: lo que va lento, con datos de verdad
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -4500,7 +4500,7 @@ index 00000000..3bb28711
 From 1544ba0cf5e8eb89648e47a01dae616db0c71835 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 3 Dec 2026 12:55:44 +0000
-Subject: [PATCH 3/6] =?UTF-8?q?Tanda=201528:=20los=20porqu=C3=A9s=20de=20l?=
+Subject: [PATCH 3/7] =?UTF-8?q?Tanda=201528:=20los=20porqu=C3=A9s=20de=20l?=
  =?UTF-8?q?a=20hoja=20de=20Mi=20colecci=C3=B3n,=20a=20SCHEMA?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -12493,7 +12493,7 @@ index c860b67c..3a46e7be 100644
 From 005ad70ce855f3b5a795dd8a660670fa8414922c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 3 Dec 2026 12:56:32 +0000
-Subject: [PATCH 4/6] Precargas de la 1526 y la 1527
+Subject: [PATCH 4/7] Precargas de la 1526 y la 1527
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -12579,7 +12579,7 @@ index 4e3b1101..a9972de6 100644
 From 715d7da3985f412e9419db0ceffd99e8d89a2a02 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 3 Dec 2026 13:20:33 +0000
-Subject: [PATCH 5/6] =?UTF-8?q?Tanda=201529:=20los=20porqu=C3=A9s=20del=20?=
+Subject: [PATCH 5/7] =?UTF-8?q?Tanda=201529:=20los=20porqu=C3=A9s=20del=20?=
  =?UTF-8?q?JS=20de=20Mi=20colecci=C3=B3n,=20a=20SCHEMA?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -41992,7 +41992,7 @@ index ad09ce6d..b88f71a5 100644
 From a90f52736e82ee8f62e24472e1e9e530975b6282 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 3 Dec 2026 13:33:01 +0000
-Subject: [PATCH 6/6] Tanda 1530: volver con el dedo en el iPhone instalado
+Subject: [PATCH 6/7] Tanda 1530: volver con el dedo en el iPhone instalado
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -42263,6 +42263,350 @@ index d0154539..c91c5cbc 100644
      { "fecha": "2026-12-03", "tipo": "mejora", "texto": "Noticias, perfiles, el constructor, Inicio, tus mazos, Mis partidas y la Pokédex también cargan de una vez: nada salta mientras llega lo nuevo y lo que ya ves no se vuelve a cargar.", "enlace": "/noticias" },
      { "fecha": "2026-12-03", "tipo": "arreglo", "texto": "En el móvil, el aviso verde de «La quiero» (y los demás) ya no queda tapado por la ficha de la carta: sale entero, por encima.", "enlace": "/cartas" },
      { "fecha": "2026-12-03", "tipo": "mejora", "texto": "Tu Panel, tus cartas y la ficha de cada carta cargan de una vez: lo que viste la última vez sale al instante, la gráfica ya no vuelve a cargarse, y nada se mueve mientras llega lo nuevo.", "enlace": "/mi-coleccion" },
+-- 
+2.43.0
+
+
+From 839e936cbe08a12527aeb406e05d55fd69898542 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 3 Dec 2026 13:48:10 +0000
+Subject: [PATCH 7/7] Tanda 1531: la ficha de otra persona en una consulta
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+ficha_de_persona (migración 1531) trae la persona, su reputación y lo que da y
+busca de una vez; la tarjeta de Cambios sale entera a la primera y en el móvil
+el cuerpo la espera. El punto de pidiendo lo nuevo ya no ocupa sitio.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                                  | 20 +++++++++
+ SCHEMA.md                                    | 34 +++++++++++++++
+ css/perfil.css                               |  7 +++
+ css/style.css                                |  2 +-
+ js/perfil-trueque.js                         |  7 ++-
+ js/usuario.js                                | 32 +++++++++++++-
+ normas/comunidad.md                          |  5 +++
+ novedades.json                               |  1 +
+ supabase-migration-1531-ficha-de-persona.sql | 46 ++++++++++++++++++++
+ usuario.html                                 |  3 +-
+ 10 files changed, 152 insertions(+), 5 deletions(-)
+ create mode 100644 supabase-migration-1531-ficha-de-persona.sql
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 53627483..7f0b8e10 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,26 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-03 (768) — PINGU-Claude (1531 — La ficha de otra persona en una consulta)
++
++**Hecho**: B de «PokeDoc como una app». `ficha_de_persona` trae la persona, su
++reputación y lo que da y busca de una vez; la tarjeta de Cambios sale entera a
++la primera y, en el móvil, el cuerpo la espera. Y el punto de «pidiendo lo
++nuevo» ya no ocupa sitio en el título (partía la cabecera del perfil al volver).
++Otra persona: 0,103 → 0,02 la primera vez; al volver, ~0,09 → 0,02.
++
++**Ficheros**: `supabase-migration-1531-ficha-de-persona.sql` (nueva),
++`js/usuario.js`, `js/perfil-trueque.js`, `usuario.html` (+ precarga),
++`css/perfil.css`, `css/style.css` (portada: caben 11,4 KB), `normas/comunidad.md`,
++`novedades.json`.
++
++**Pruebas** (rama `pruebas`): nueva `test-tanda-1531.mjs` (PostgreSQL con el
++esquema entero + navegador); el doble calcula `ficha_de_persona`; la guardiana de
++la 1526 sin la excepción. 306 y 887 en rojo como antes (otras cosas).
++
++**Pendiente**: ejecutar `supabase-migration-1531-ficha-de-persona.sql` (sin ella,
++como antes). Sin subir, con 1526–1530.
++
+ ## 2026-12-03 (767) — PINGU-Claude (1530 — Volver con el dedo)
+ 
+ **Hecho**: C de «PokeDoc como una app». En el iPhone con la web instalada,
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 52ec0488..5e1bf1d3 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55231,6 +55231,40 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
+ canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
+ jugadores con la migración 1438 en el PostgreSQL local.
+ 
++## Tanda 1531 — La ficha de otra persona en una consulta
++
++B de la propuesta «PokeDoc como una app». /usuario pedía la persona por su
++nombre y, con el id ya sabido, su reputación y lo que da y busca: dos viajes
++seguidos, y la tarjeta de Cambios llegaba tarde y empujaba las pestañas (0,103
++de salto la primera vez; lo que dejó dicho la 1526).
++
++- **`ficha_de_persona(p_usuario)`** (migración
++  `supabase-migration-1531-ficha-de-persona.sql`, security invoker): la fila del
++  perfil, `reputacion_de` y las dos cuentas de la tarjeta, contadas COMO LA WEB
++  (`porCarta` de perfil-cambios-puro.js): lo que da, cartas distintas por carta Y
++  catálogo de las 500 primeras filas de `intercambios_de_persona`; lo que busca,
++  cartas distintas de sus 1000 deseos más recientes. El nombre, sin mayúsculas y
++  sin comodines (el `ilike` de antes tomaba el guion bajo como comodín).
++- `usuario.js` la pide primero; sin la migración, lo de antes (`sinMigracion`).
++  Lo que trae va a `montarTrueque` como `adelanto` y la tarjeta se pinta entera a
++  la primera, sin volver a pedir la reputación.
++- **En el móvil el cuerpo espera a saber si hay tarjeta** (`.perfil-esperando
++  .perfil-cuerpo { visibility: hidden }`): la tarjeta va ENCIMA de las pestañas,
++  y aunque llegue con la persona, aparecer después de unas pestañas ya pintadas
++  las empujaba igual. Invisible pero en su sitio, y lo quita `usuario.js` en el
++  mismo cuadro que la tarjeta; con lo de la última vez pintado no espera, y nunca
++  más de 5 s.
++- **El punto de «pidiendo lo nuevo» ya no ocupa sitio** (`style.css`, margen
++  negativo igual a su ancho): en la cabecera del perfil, justa de ancho, partía
++  la línea del nombre y la arroba mientras estaba puesto, y al quitarse todo
++  subía 15 px (al volver a /usuario, 0,077–0,107).
++
++Primera visita a otra persona: 0,103 → 0,02; al volver, 0,077–0,107 → 0,02. La
++guardiana de la 1526 ya no lleva su excepción. El doble de Supabase calcula la
++función de sus tablas, como la base (y no existe sin `reputacion_de`, como en la
++base). Pruebas: `test-tanda-1531.mjs`, contra PostgreSQL con el esquema de hoy
++entero (`supabase-esquema-actual.sql`) y en el navegador.
++
+ ## Tanda 1530 — Volver con el dedo
+ 
+ C de la propuesta «PokeDoc como una app». En el iPhone, con PokeDoc instalada,
+diff --git a/css/perfil.css b/css/perfil.css
+index e47a59e3..0106ef46 100644
+--- a/css/perfil.css
++++ b/css/perfil.css
+@@ -2355,3 +2355,10 @@ button.perfil-logro-destacado,
+    (1526): no cambia cómo se coloca, y mientras llega no se ve pero ocupa. */
+ .inv-abajo { display: contents; }
+ .inv-abajo[data-esperando] { visibility: hidden; }
++
++/* 1531: en el móvil, la ficha de otra persona enseña el cuerpo (pestañas y lo
++   suyo) cuando ya se sabe si lleva tarjeta de Cambios, que va ENCIMA: aparecía
++   después y lo empujaba. Invisible pero en su sitio; lo quita usuario.js. */
++@media (max-width: 999px) {
++  .perfil-esperando .perfil-cuerpo { visibility: hidden; }
++}
+diff --git a/css/style.css b/css/style.css
+index ecbff5af..1c43dac4 100644
+--- a/css/style.css
++++ b/css/style.css
+@@ -1845,7 +1845,7 @@ html.navegando .page-content { opacity: 0.72; transition: opacity 0.3s var(--eas
+   html.navegando .page-content { transition: none; }
+ }
+ /* ── 894: la última vista, pintada ya; el punto dice «pidiendo lo nuevo» (SCHEMA 894) ── */
+-html.uv-actualizando .page-content h1::after { content: ''; display: inline-block; width: 8px; height: 8px; margin-left: var(--e-sm); border-radius: 50%; background: var(--success); vertical-align: middle; animation: uv-late 1s ease-in-out infinite; }
++html.uv-actualizando .page-content h1::after { content: ''; display: inline-block; width: 8px; height: 8px; margin-left: var(--e-sm); margin-right: calc(-8px - var(--e-sm)); border-radius: 50%; background: var(--success); vertical-align: middle; animation: uv-late 1s ease-in-out infinite; }
+ @keyframes uv-late { 50% { opacity: 0.3; } }
+ @media (prefers-reduced-motion: reduce) { html.uv-actualizando .page-content h1::after { animation: none; } }
+ @media (max-width: 900px) and (prefers-reduced-motion: no-preference) {
+diff --git a/js/perfil-trueque.js b/js/perfil-trueque.js
+index 678d7a2d..47fc2d9f 100644
+--- a/js/perfil-trueque.js
++++ b/js/perfil-trueque.js
+@@ -79,9 +79,11 @@ const irACambios = () => {
+   document.getElementById('ptab-cambios')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+ }
+ 
+-export async function montarTrueque(caja, { persona, sesion = null, propia = false } = {}) {
++// `adelanto` (1531): la reputación y las cuentas que ya trajo la ficha de la
++// persona, para pintar la tarjeta entera a la primera.
++export async function montarTrueque(caja, { persona, sesion = null, propia = false, adelanto = null } = {}) {
+   if (!caja || !persona?.id) return
+-  Object.assign(estado, { caja, persona, sesion, propia, rep: undefined })
++  Object.assign(estado, { caja, persona, sesion, propia, rep: adelanto ? adelanto.rep : undefined, cuentas: adelanto?.cuentas || estado.cuentas })
+   caja.addEventListener('click', (e) => {
+     if (e.target.closest('[data-pt-ver]')) return irACambios()
+     if (e.target.closest('[data-pt-proponer]')) {
+@@ -89,6 +91,7 @@ export async function montarTrueque(caja, { persona, sesion = null, propia = fal
+     }
+   })
+   pintar()
++  if (adelanto) return
+   estado.rep = await reputacionDe(persona.id).catch(() => null)
+   pintar()
+ }
+diff --git a/js/usuario.js b/js/usuario.js
+index be62b62b..f77dc10d 100644
+--- a/js/usuario.js
++++ b/js/usuario.js
+@@ -1,4 +1,5 @@
+ import { supabase } from './supabase.js'
++import { sinMigracion } from './sin-migracion.js'
+ import { servidoDeAutor } from './guias-servido.js'
+ import { escapeHtml, getInitial, getSession, getProfile, profileUrl, profileParamsFromLocation, achievementIconHtml, avatarStyle, applyAvatarTo, bannerPorDefecto } from './app.js'
+ import { urlParaCss } from './html.js'
+@@ -27,12 +28,27 @@ let profile = null
+ let achievementsCache = []
+ let followingCache = []
+ let followerCache = []
++// Lo de la tarjeta de Cambios que ya trae `ficha_de_persona` (1531), o null.
++let adelantoDeCambios = null
+ 
+ async function resolveProfileId() {
+   if (profileId) return true
+   if (!usernameParam) return false
+   // La fila entera, no solo el id (983): la cabecera la usa tal cual y se
+   // ahorra otra espera.
++  // Desde la 1531, la persona con su reputación y lo que da y busca, de una vez
++  // (`ficha_de_persona`): la tarjeta de Cambios ya no espera a otro viaje.
++  const ficha = await supabase.rpc('ficha_de_persona', { p_usuario: usernameParam })
++  if (!ficha.error) {
++    const d = ficha.data
++    if (d?.perfil) {
++      profile = d.perfil
++      profileId = profile.id
++      adelantoDeCambios = { rep: d.rep || null, cuentas: { da: Number(d.da) || 0, busca: Number(d.busca) || 0 } }
++    }
++    return !!profileId
++  }
++  if (!sinMigracion(ficha.error)) console.warn('[usuario] ficha_de_persona:', ficha.error.message)
+   const { data } = await supabase.from('user_profiles').select('*').ilike('username', usernameParam).maybeSingle()
+   profileId = data?.id || null
+   if (data) profile = data
+@@ -370,12 +386,19 @@ async function init() {
+   currentSession = await getSession()
+   // El puesto de cambios (1426) no es el perfil: no se pinta lo de la última vez.
+   if ((usernameParam || profileId) && !esEvento) vistaVigilada(claveDeVista(`usuario:${(usernameParam || profileId).toLowerCase()}`, currentSession?.user?.id), ['heroInfo', 'franjaNivel', 'heroAvatar', 'profileStats', 'perfilTrueque', 'followersCount', 'followingCount', 'achievementsCount', 'achievementsGrid', 'publishedGuides'], { atributos: ['heroBanner', 'heroAvatar'] })
++  // El cuerpo espera a la tarjeta de Cambios (1531, perfil.css); con lo de la
++  // última vez ya pintado, no espera. Y nunca más de 5 s, pase lo que pase.
++  const main = document.querySelector('main')
++  const cuerpoListo = () => main?.classList.remove('perfil-esperando')
++  if (document.documentElement.classList.contains('uv-actualizando')) cuerpoListo()
++  setTimeout(cuerpoListo, 5000)
+   const found = await resolveProfileId()
+   // Lo que no existe, con salida (1149, C2): la gente con ese nombre.
+   const noEncontrado = () => import('./no-encontrado.js').then((m) => m.pintarNoEncontrado(document.querySelector('main'), { tipo: 'usuario', trozo: usernameParam || '' })).catch(() => {
+     document.querySelector('main').innerHTML = `<p class="empty-state">Usuario no encontrado.</p>`
+   })
+   if (!found) {
++    cuerpoListo()
+     noEncontrado()
+     return
+   }
+@@ -385,6 +408,7 @@ async function init() {
+   isViewerAdmin = !!yo?.is_admin
+ 
+   if (!ok) {
++    cuerpoListo()
+     noEncontrado()
+     return
+   }
+@@ -429,7 +453,13 @@ async function init() {
+   // La tarjeta de cambios (1270): la reputación, lo que da y lo que busca y lo
+   // que tenéis en común, en una (antes, el sello de la 1105 y la chapa de la
+   // 887 sueltos en la cabecera). Sin nada que contar, no sale.
+-  import('./perfil-trueque.js').then((m) => m.montarTrueque(document.getElementById('perfilTrueque'), { persona: profile, sesion: currentSession, propia: false })).catch(() => {})
++  // Su primera pintada es en el acto (con lo que trajo la ficha, entera): el
++  // cuerpo sale justo después, en el mismo cuadro.
++  import('./perfil-trueque.js').then((m) => {
++    const montado = m.montarTrueque(document.getElementById('perfilTrueque'), { persona: profile, sesion: currentSession, propia: false, adelanto: adelantoDeCambios })
++    cuerpoListo()
++    return montado
++  }).catch(cuerpoListo)
+   // Quien escanea el QR del modo evento (1029/1030) llega a /evento/<usuario>:
+   // sin cuenta, la puerta a registrarse arriba (las listas se ven igual, en
+   // Cambios); con cuenta, el cruce lo pinta la propia pestaña. `?cruce=1` es
+diff --git a/normas/comunidad.md b/normas/comunidad.md
+index 18528521..e01dbd61 100644
+--- a/normas/comunidad.md
++++ b/normas/comunidad.md
+@@ -143,6 +143,11 @@
+   va en la cabecera o en una celda de la franja, no en otra línea de chapas;
+   algo de los cambios, en su tarjeta; y una pestaña nueva lleva su bloque en el
+   Resumen con su «Ver ›».
++  La ficha de OTRA persona llega en una consulta (1531, `ficha_de_persona`): un
++  dato nuevo de su cabecera o de su tarjeta de Cambios va dentro de esa función
++  (contado como la web, con su prueba contra PostgreSQL), no en otra consulta
++  suelta detrás de la persona; y en el móvil su cuerpo espera a la tarjeta
++  (`perfil-esperando`).
+ - **El perfil tiene la pestaña «Cambios»** (tanda 887, pedida por
+   soyfedeegb en el foro): lo que da y lo que busca una persona, con
+   vuestro cruce arriba y la chapa «Cambia · da N · busca M» en la
+diff --git a/novedades.json b/novedades.json
+index c91c5cbc..986d1289 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -34,6 +34,7 @@
+   ],
+   "entradas": [
+     { "fecha": "2026-12-15", "tipo": "nuevo", "texto": "Ya está aquí tu 2026 en PokeDoc: tus cartas del año en historias, con tu carta más cara, tu Pokémon, tu energía, tu forma de coleccionar y cómo vas frente a toda la comunidad. Al final, una imagen para compartir (los euros, solo si quieres). Y «El 2026 de PokeDoc», con lo que hemos coleccionado entre todos.", "enlace": "/tu-2026" },
++    { "fecha": "2026-12-03", "tipo": "mejora", "texto": "El perfil de otra persona carga de una vez, con su tarjeta de Cambios ya en su sitio: nada se mueve mientras llega.", "enlace": "/usuarios" },
+     { "fecha": "2026-12-03", "tipo": "nuevo", "texto": "En el iPhone, con PokeDoc en la pantalla de inicio, ya puedes volver atrás deslizando el dedo desde el borde izquierdo, como en cualquier app.", "enlace": "/foro" },
+     { "fecha": "2026-12-03", "tipo": "mejora", "texto": "Noticias, perfiles, el constructor, Inicio, tus mazos, Mis partidas y la Pokédex también cargan de una vez: nada salta mientras llega lo nuevo y lo que ya ves no se vuelve a cargar.", "enlace": "/noticias" },
+     { "fecha": "2026-12-03", "tipo": "arreglo", "texto": "En el móvil, el aviso verde de «La quiero» (y los demás) ya no queda tapado por la ficha de la carta: sale entero, por encima.", "enlace": "/cartas" },
+diff --git a/supabase-migration-1531-ficha-de-persona.sql b/supabase-migration-1531-ficha-de-persona.sql
+new file mode 100644
+index 00000000..fe6400f5
+--- /dev/null
++++ b/supabase-migration-1531-ficha-de-persona.sql
+@@ -0,0 +1,46 @@
++-- ============================================================
++-- Migración (tanda 1531, B de la propuesta «PokeDoc como una app»): la ficha
++-- de otra persona en UNA consulta.
++--
++-- /usuario pedía la persona por su nombre y, con su id ya sabido, su
++-- reputación y lo que da y busca: dos viajes seguidos, y la tarjeta de Cambios
++-- llegaba tarde y empujaba las pestañas (la 1526 lo dejó dicho). Esta función
++-- lo trae todo de una vez: la fila del perfil, la reputación (reputacion_de) y
++-- las dos cuentas de la tarjeta, contadas COMO LA WEB (perfil-cambios.js):
++-- lo que da, cartas distintas por carta y catálogo de las 500 primeras filas de
++-- intercambios_de_persona; lo que busca, cartas distintas de sus 1000 deseos
++-- más recientes.
++--
++-- Va con los permisos de quien llama (security invoker): cada trozo pasa por
++-- las mismas reglas que las consultas sueltas de antes. El nombre se compara
++-- sin mayúsculas y sin comodines (el ilike de antes trataba el guion bajo de un
++-- nombre como comodín).
++-- Cada sentencia va por su lado (la 631): nada de tablas temporales.
++-- ============================================================
++
++create or replace function ficha_de_persona(p_usuario text)
++returns jsonb
++language sql stable security invoker
++set search_path = public
++as $$
++  with persona as (
++    select up.* from user_profiles up
++    where lower(up.username) = lower(trim(p_usuario))
++    limit 1
++  )
++  select case when not exists (select 1 from persona) then null else jsonb_build_object(
++    'perfil', (select to_jsonb(p) from persona p),
++    'rep', (select to_jsonb(r) from persona p, reputacion_de(p.id) r limit 1),
++    'da', (select count(distinct (d.card_id, coalesce(d.market, 'WEST'))) from persona p, intercambios_de_persona(p.id, 500) d),
++    'busca', (select count(distinct w.card_id) from (
++      select uw.card_id from user_wants uw, persona p
++      where uw.user_id = p.id
++      order by uw.created_at desc
++      limit 1000
++    ) w)
++  ) end
++$$;
++
++grant execute on function ficha_de_persona(text) to anon, authenticated;
++
++notify pgrst, 'reload schema';
+diff --git a/usuario.html b/usuario.html
+index 7011f5c7..2e66edcd 100644
+--- a/usuario.html
++++ b/usuario.html
+@@ -63,6 +63,7 @@
+   <link rel="modulepreload" href="/js/avatar.js" />
+   <link rel="modulepreload" href="/js/tienda-puertas.js" />
+   <link rel="modulepreload" href="/js/arte-de.js" />
++  <link rel="modulepreload" href="/js/sin-migracion.js" />
+   <link rel="modulepreload" href="/js/guias-servido.js" />
+   <link rel="modulepreload" href="/js/gamification.js" />
+   <link rel="modulepreload" href="/js/perfil-torneos.js" />
+@@ -180,7 +181,7 @@
+   <nav class="bm" aria-label="Secciones"><a href="/"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"></path></svg><span>Inicio</span></a><a href="/aprender.html"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg><span>Aprender</span></a><a href="/cartas"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="11" height="15" rx="2"></rect><path d="M8 3h9a2 2 0 0 1 2 2v11"></path></svg><span>Colección</span></a><a href="/foro.html" aria-current="page"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg><span>Comunidad</span></a><a href="/torneos.html"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v4a5 5 0 0 1-10 0z"></path><path d="M5 4h2v3a3 3 0 0 1-3-3z"></path><path d="M19 4h-2v3a3 3 0 0 0 3-3z"></path><path d="M12 13v4"></path><path d="M8 21h8"></path><path d="M12 17v4"></path></svg><span>Jugar</span></a></nav>
+   <!-- /barra-movil -->
+ 
+-  <main id="contenido" class="page-content container perfil-pagina perfil-ajena">
++  <main id="contenido" class="page-content container perfil-pagina perfil-ajena perfil-esperando">
+     <nav class="breadcrumb" aria-label="Dónde estás"><a href="/">Inicio</a> <span>›</span> <a href="/usuarios">Gente</a> <span>›</span> <span id="migaNombre"></span></nav>
+     <!-- La ficha de otra persona: la misma de /perfil (867) con Seguir y
+          Mensaje donde allí va Editar. -->
 -- 
 2.43.0
 
