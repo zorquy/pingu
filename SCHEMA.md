@@ -55231,6 +55231,3061 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1528 — Los porqués que vivían en la hoja de Mi colección
+
+A1 de la propuesta «PokeDoc como una app» (PINGU: «sigue con todo»). Midiendo
+qué hacía pesar Mi colección salió lo mismo que la 780 encontró en la portada:
+de los 423 KB de `css/mi-coleccion.css`, 105 eran comentarios largos, y
+comprimida la hoja pasaba de **98 a 53 KB** sin ellos. Aquí no hay build step,
+así que un comentario es un byte que baja cada visitante de Mi colección y de
+/cartas. Aplicando la regla de la 489 y la 780, los 450 porqués de más de una
+línea (o de más de 110 caracteres) viven aquí, cada uno con la línea de código
+que tenía justo debajo; en la hoja se quedan los de una línea.
+
+Los mudó `herramientas/mudar-porques.mjs` (rama `pruebas`): solo comentarios
+que ocupan sus renglones enteros (o detrás de código, dejando un espacio), y
+antes de escribir comprueba que la hoja es la MISMA para el navegador
+(comparada sin comentarios y con los espacios normalizados). Sirve también para
+JS, con `acorn` y comparando el árbol entero. Las 22 pruebas que leen la hoja:
+los mismos nueve rojos con y sin la tanda. Lo vigila `test-tanda-1528.mjs`
+(ningún comentario largo, tope de 60 KB comprimida).
+
+**S1528.1** · `css/mi-coleccion.css` · antes de `.mc-pagina {`
+
+> ── Mi colección (/mi-coleccion, tanda 365) ──
+> Hoja propia: solo la carga esta pantalla. Prefijo `mc-`.
+
+**S1528.2** · `css/mi-coleccion.css` · antes de `.mc-nota:empty {`
+
+> Vacía no ocupa (653): sin aviso que dar, dejaba 40 px de aire al pie
+> de la cabecera, que es parte del «demasiado espacio» de PINGU.
+
+**S1528.3** · `css/mi-coleccion.css` · antes de `.mc-ajuste-fila {`
+
+> Aquí vivía `.mc-ajustes-caja`, el engranaje de «al añadir» de la tanda
+> 461 (fuera en la 475). Ese ajuste se fue DENTRO del menú de ⋮, así que
+> ya no cuelga de su propio botón: un desplegable dentro de otro
+> desplegable es un acertijo. Lo que lo dibuja ahora es `.mc-menu-caja`,
+> que es la misma idea con otro contenido.
+
+**S1528.4** · `css/mi-coleccion.css` · antes de `.mc-hero {`
+
+> ── LA CABECERA DE PERFIL (tanda 440) ──
+> El quién y el cuánto, en UNA pieza. Antes eran un título suelto y
+> cuatro recuadros de cifras debajo, que en 390 px no caben: de ahí la
+> tira que se desliza de la 412 y el corte que la 439 tuvo que disimular.
+> Sin recuadro, cuatro cifras caben en una fila a cualquier ancho — el
+> problema deja de existir en vez de taparse.
+
+**S1528.5** · `css/mi-coleccion.css` · antes de `gap: var(--e-sm);`
+
+> Más prieta desde la 653: PINGU, «tiene demasiado espacio todo y es
+> muy grande». Un paso menos en cada hueco; el porqué, en SCHEMA.md.
+
+**S1528.6** · `css/mi-coleccion.css` · antes de `gap: var(--e-sm);`
+
+> Y otro paso menos en la 673 (PINGU: «en pantallas pequeñas hay que
+> scrollear; el resumen es demasiado grande»).
+
+**S1528.7** · `css/mi-coleccion.css` · antes de `background: linear-gradient(160deg, color-mix(in srgb, var(--navy) 9%, var(--white)), var(`
+
+> Un azul muy lavado, no un bloque de color: la cabecera tiene que
+> separarse del fondo sin pedir el turno antes que las cartas.
+
+**S1528.8** · `css/mi-coleccion.css` · antes de `.mc-hero.mc-hero-mini {`
+
+> FUERA DEL PANEL, la cabecera no ocupa nada (tanda 444). PINGU: «lo de
+> mi colección debería verse solo en el panel, porque en los demás módulos
+> es un espacio desperdiciado». Son ~400 px de avatar, cifras e
+> interruptor repetidos en las cinco pestañas para decir lo que el Panel
+> ya cuenta entero.
+>
+> El `<h1>` no entra aquí: se queda, en `sr-only`, porque esconderlo con
+> `display: none` lo saca TAMBIÉN del árbol de accesibilidad y la pantalla
+> se queda sin encabezado. Eso lo pone el JavaScript.
+
+**S1528.9** · `css/mi-coleccion.css` · antes de `.mc-hero.mc-hero-mini {`
+
+> DOS clases a propósito, no una. La cabecera tiene un `@media` más
+> abajo que le pone su relleno del móvil, y **un `@media` no suma
+> especificidad**: con `.mc-hero-mini` a secas ganaba el de abajo por
+> orden y la cabecera «escondida» seguía midiendo 32 px en el móvil y
+> cero en el escritorio. Es la trampa que CLAUDE.md tiene escrita desde
+> la 299, y se cazó midiendo el alto, no mirando.
+
+**S1528.10** · `css/mi-coleccion.css` · antes de `font-size: var(--t-2xl);`
+
+> `--t-2xl` (26 px) y no un 24 suelto. La excepción que CLAUDE.md
+> declara para los avatares es para los que pinta el JAVASCRIPT en un
+> `style=`, donde el diámetro viene de un dato; este círculo mide 56 px
+> fijos en la hoja, así que su inicial cabe en la escala igual que
+> cualquier otro texto. Lo cantó test-tanda-305, que barre las hojas.
+
+**S1528.11** · `css/mi-coleccion.css` · antes de `min-width: 0;`
+
+> `min-width: 0` para que el nombre largo pueda recortarse en vez de
+> empujar al interruptor fuera de la caja (la lección de la 320).
+
+**S1528.12** · `css/mi-coleccion.css` · antes de `[data-modo='catalogo'] .mc-hero-avatar,`
+
+> ── EL CATÁLOGO PÚBLICO (tanda 649) ──
+> /cartas es esta misma página en modo catálogo (generar-cartas.mjs). La
+> cabecera de perfil se queda en título y lema: no hay perfil que
+> enseñar. El porqué largo, en SCHEMA.md.
+
+**S1528.13** · `css/mi-coleccion.css` · antes de `.mc-resumen {`
+
+> Las cifras, dentro de la cabecera y SIN caja: separadas por una línea,
+> como en un panel de verdad.
+
+**S1528.14** · `css/mi-coleccion.css` · antes de `.mc-resumen {`
+
+> ── LAS CUATRO CIFRAS ──
+>
+> DOS Y DOS EN UN MÓVIL (tanda 465), y cuatro en fila a partir de 560 px.
+>
+> La 412 las puso en una fila y la 440 lo dio por bueno porque «cuatro
+> cifras caben en 390 px»… con las cifras que había delante. Con una
+> colección de verdad no caben: «14.040,00 €» mide más que su columna de
+> 79 px y se sale de la caja — la cifra que más se mira, cortada por el
+> borde. No lo cantó ninguna prueba porque la rejilla NO se rompe: lo que
+> se sale es el CONTENIDO, y eso no mueve ninguna fila.
+>
+> Es la lección de la 320 otra vez: un ancho elegido a ojo es una
+> afirmación sobre un número que nadie ha medido. Dos y dos caben siempre
+> —158 px por cifra— y se leen igual de bien.
+
+**S1528.15** · `css/mi-coleccion.css` · antes de `.mc-cifra:nth-child(odd) {`
+
+> La primera de cada fila no lleva raya: una raya pegada al canto de la
+> caja es un borde, no un separador. En dos columnas son la 1.ª y la 3.ª;
+> en cuatro, solo la 1.ª — y por eso se dice con `nth-child` y no con
+> `first-child`, que solo conocía el caso de una fila.
+
+**S1528.16** · `css/mi-coleccion.css` · antes de `white-space: nowrap;`
+
+> En una fila sin cajas, un rótulo que parte en dos líneas estira la
+> fila ENTERA: «Valor estimado» hacía 16 px más alta la cabecera
+> completa. Se acorta el texto y se prohíbe el salto, que es la forma de
+> que un rótulo nuevo no vuelva a hacerlo sin que nadie se entere.
+
+**S1528.17** · `css/mi-coleccion.css` · antes de `.mc-cifra-valor dd {`
+
+> El valor se marca con el COLOR del número, no con un borde: sin caja no
+> hay borde que teñir, y además es la cifra que se viene a mirar.
+
+**S1528.18** · `css/mi-coleccion.css` · antes de `.mc-pestanias {`
+
+> ── EL MENÚ (tandas 405 a 408) ──
+> Dos formas y un solo DOM. En el móvil es la barra de la app: una
+> píldora pegada al fondo con los cinco sitios. En el ordenador es una
+> columna a la izquierda. Fueron ocho pestañas agrupadas en tres: con
+> cinco ya no hacen falta ni los grupos ni el «Más» que desplegaba el
+> resto, que es lo que se gana al quitar lo que sobra.
+
+**S1528.19** · `css/mi-coleccion.css` · antes de `margin-inline: calc(var(--e-xl) * -1);`
+
+> De lado a lado. No es un capricho: con los 24 px de margen de la
+> página a cada lado, un quinto se queda en 65 px y «Expansiones» pide
+> 69 — el nombre salía cortado. Los 24 son los de `.page-content`, y
+> por eso se escriben con su token.
+
+**S1528.20** · `css/mi-coleccion.css` · antes de `.mc-menu-texto {`
+
+> El nombre necesita su propia caja con `min-width: 0` para que el recorte
+> sea unos puntos y no un hachazo.
+
+**S1528.21** · `css/mi-coleccion.css` · antes de `@media (max-width: 899px) {`
+
+> LA BARRA, ABAJO Y FLOTANDO (tanda 406). Es lo que más cambia la
+> sensación de app en las capturas de Dex: una píldora pegada al fondo,
+> siempre a mano, en vez de una fila arriba que se va con el
+> desplazamiento. Con un detalle que Dex no necesita y una web sí: **se
+> aparta cuando llega el pie**, porque un menú flotando encima de los
+> enlaces del pie es un menú que estorba. Lo aparta un observador, no un
+> oyente de `scroll` corriendo todo el rato.
+
+**S1528.22** · `css/mi-coleccion.css` · antes de `.mc-pestanias {`
+
+> LA BURBUJA (tanda 452). PINGU, con el menú de Dex delante: «me gusta
+> mucho la burbuja flotante; quitaría los títulos y dejaría solo los
+> iconos, queda mucho más estético».
+>
+> Lo que cambia respecto a la barra de la 406 no es solo el dibujo: era
+> una barra DE LADO A LADO con cinco huecos iguales, y pasa a ser una
+> píldora que mide LO QUE MIDEN SUS CINCO ICONOS y se centra. Eso es lo
+> que la hace flotar: si toca los dos bordes, es una barra; si deja aire
+> a los lados, es una burbuja.
+>
+> Y sin los nombres se acaba el problema que traía la de antes: con
+> cinco huecos iguales, «Expansiones» pedía 69 px y se le daban 71, así
+> que cualquier palabra más larga se cortaba. Un icono mide siempre lo
+> mismo.
+
+**S1528.23** · `css/mi-coleccion.css` · antes de `z-index: 90;`
+
+> Por debajo de la barra de arriba (100) y de sus menús (110): si un
+> menú de la barra baja hasta aquí, tiene que pasar por encima.
+
+**S1528.24** · `css/mi-coleccion.css` · antes de `inset-inline: 0;`
+
+> Centrada: `inset-inline: 0` más `margin-inline: auto` y el ancho que
+> pida el contenido. Con `left/right` fijos se estiraría de borde a
+> borde y volvería a ser una barra.
+
+**S1528.25** · `css/mi-coleccion.css` · antes de `background: var(--white);`
+
+> Translúcida y con desenfoque, que es lo que hace que parezca que
+> flota POR ENCIMA de la página y no pegada a ella. El respaldo va
+> delante: `backdrop-filter` no existe en todos los navegadores, y sin
+> él un fondo medio transparente deja leer la página por debajo del
+> menú. Donde no hay desenfoque, opaco.
+
+**S1528.26** · `css/mi-coleccion.css` · antes de `.mc-menu-texto {`
+
+> Un icono y nada más. El NOMBRE NO SE BORRA, se esconde para la vista:
+> es lo que lee en voz alta un lector de pantalla, y un menú de cinco
+> dibujos sin nombre no se puede usar sin ver. `display: none` lo sacaría
+> también del árbol de accesibilidad.
+
+**S1528.27** · `css/mi-coleccion.css` · antes de `.mc-menu-texto {`
+
+> Con su palabra debajo (tanda 565). Eran cinco dibujos sin nombre —y
+> «capas» o «carné» no dicen Expansiones ni Pokédex a quien llega
+> nuevo—. El escalón más bajo de la escala, y cabe: la barra mide 60.
+
+**S1528.28** · `css/mi-coleccion.css` · antes de `.mc-pestania {`
+
+> 52 de alto, el icono encima de la palabra. El ANCHO ya no se le pide:
+> con texto, un control mide lo que mide su palabra (la regla de la
+> 312), y el mínimo lo pone la palabra más corta, «Panel».
+
+**S1528.29** · `css/mi-coleccion.css` · antes de `.mc-pestania {`
+
+> Baja (893), como la burbuja de las demás secciones: solo iconos, y la
+> activa con su palabra al lado.
+
+**S1528.30** · `css/mi-coleccion.css` · antes de `.mc-pagina {`
+
+> El sitio que ocupa la barra, para que no tape la última fila. Y el
+> PIE reserva el suyo (tanda 419): antes la barra se apartaba sola
+> cuando el pie entraba en pantalla, y en una página corta el pie se ve
+> desde el primer momento — así que la barra nacía escondida y no había
+> forma de cambiar de pestaña. Un menú que desaparece es peor que un
+> menú que tapa; reservando sitio no hace falta ninguna de las dos
+> cosas.
+
+**S1528.31** · `css/mi-coleccion.css` · antes de `.mc-pestania.activa {`
+
+> La de turno: la chapa va detrás del ICONO, no detrás del hueco
+> entero. Pintando el hueco, el bloque azul toca el borde de la
+> píldora y parece un trozo pegado; y para separarlo haría falta un
+> relleno que la barra no tiene.
+
+**S1528.32** · `css/mi-coleccion.css` · antes de `.mc-pestania.activa {`
+
+> La de turno, con el hueco entero teñido. En la barra de la 406 esto no
+> se podía —el bloque azul tocaba el borde de la píldora y parecía un
+> trozo pegado—, pero la burbuja tiene 4 px de relleno a su alrededor,
+> que es justo el aire que faltaba.
+
+**S1528.33** · `css/mi-coleccion.css` · antes de `#mcContenido {`
+
+> La columna a la izquierda y el panel a la derecha. Las pestañas que no
+> son la de turno están en `display: none`, así que no ocupan hueco en
+> la rejilla: el panel visible se coloca él solo en la columna 2.
+
+**S1528.34** · `css/mi-coleccion.css` · antes de `#mcContenido > .subtext,`
+
+> El listón de cifras ya no está aquí dentro: desde la 440 vive en la
+> cabecera de perfil, que va FUERA de `#mcContenido`. Y con él se fue
+> `.mc-nota`, que lo acompaña.
+
+**S1528.35** · `css/mi-coleccion.css` · antes de `#mcContenido > section[role="tabpanel"] {`
+
+> LA RAYA VA EN EL PANEL, NO EN EL MENÚ (tanda 447). El menú es
+> `sticky` y mide lo que miden sus cinco pestañas —unos 300 px—, así que
+> una raya suya se cortaba a un tercio de una pantalla con mil píxeles
+> de contenido al lado y parecía un trozo de borde olvidado. Puesta en
+> el panel, la raya mide lo que mide la pantalla, que es lo que se
+> esperaba de ella. Y no se puede arreglar estirando el menú: un
+> `align-self: stretch` le quita el sentido al `sticky`.
+
+**S1528.36** · `css/mi-coleccion.css` · antes de `top: 88px;`
+
+> 88 y no 16 (tanda 446). La barra de arriba del sitio es `sticky` a 0
+> y mide 70 px MEDIDOS, así que un menú pegado a 16 se mete DEBAJO de
+> ella y la barra le tapa el primer elemento: al bajar, «Panel»
+> desaparecía y parecía que el menú empezaba en «Cartas».
+> 88 = los 70 de la barra más aire, en la retícula de 4 — por encima
+> de 32 px ya no es un paso sino una MEDIDA. Es el mismo cálculo que
+> la barra de marcar de la 426, que se pega a 72 por lo mismo.
+
+**S1528.37** · `css/mi-coleccion.css` · antes de `.mc-pestania.activa,`
+
+> La de turno va en azul SÓLIDO con blanco encima: en una columna el
+> subrayado de abajo no se ve, y un gris algo más oscuro no basta para
+> decir «estás aquí».
+
+**S1528.38** · `css/mi-coleccion.css` · antes de `.mc-filtros {`
+
+> ── LA BARRA, COMO LA DE DEX (tanda 444) ──
+> Dos filas y no una que se parte: el buscador arriba, los mandos debajo
+> en una fila que se desliza. Antes eran seis controles con `flex-wrap`,
+> que en un móvil daban TRES filas de 44 px —132 px de mandos antes de la
+> primera carta— y encima en un orden que cambiaba con el ancho.
+
+**S1528.39** · `css/mi-coleccion.css` · antes de `.mc-esq-tesela { display: none; }`
+
+> Entrando directo a Cartas (1525): la barra y la forma de la rejilla desde el
+> primer pintado; la primera pintada de verdad quita `mc-ver-cartas`.
+
+**S1528.40** · `css/mi-coleccion.css` · antes de `.mc-mandos {`
+
+> Los mandos, en UNA fila que se desliza. Es lo que hace Dex y es el
+> gesto normal en un móvil.
+> Y sí: la tanda 439 quitó una tira deslizable… pero aquella llevaba
+> CIFRAS, que hay que LEER, y una cifra cortada por el borde se lee como
+> un fallo. Estos son MANDOS: que asome medio botón es justo la pista de
+> que hay más. No es la misma pieza.
+
+**S1528.41** · `css/mi-coleccion.css` · antes de `margin-inline: calc(var(--e-xl) * -1);`
+
+> Se sale hasta el borde de la pantalla para que el botón cortado se
+> vea cortado por la PANTALLA y no por una caja a 16 px del borde, que
+> es lo que parece un error de maquetación.
+
+**S1528.42** · `css/mi-coleccion.css` · antes de `}`
+
+> SIN `scroll-snap` (tanda 445). Lo llevaba, y el enganche alinea el
+> primer hijo con el borde del CONTENEDOR, no con el de su relleno: el
+> chip de «Filtros» se pegaba al canto izquierdo de la pantalla y salía
+> cortado, descuadrado respecto al buscador de arriba. PINGU: «¿ves que
+> Filtros está muy a la izquierda?».
+> Y además no pintaba nada: enganchar tiene sentido para una tira de
+> tarjetas que se leen de una en una, no para una fila de botones que se
+> empuja con el dedo. Se quita, que es más barato que arreglarlo con un
+> `scroll-padding` que hay que mantener a juego con el relleno.
+
+**S1528.43** · `css/mi-coleccion.css` · antes de `.mc-mandos > * {`
+
+> Un hijo de flex CEDE antes de desbordar (la lección de la 320): sin
+> esto, los mandos se encogen hasta ser ilegibles en vez de deslizarse.
+
+**S1528.44** · `css/mi-coleccion.css` · antes de `.mc-mandos .mc-chapa-select,`
+
+> MÁS PEQUEÑOS (tanda 445). PINGU: «los filtros son demasiado grandes y
+> eso queda cutre». Un mando de barra es un rótulo con una flechita, no un
+> campo de formulario: baja la letra, el relleno y el ancho.
+>
+> El ALTO no baja en una pantalla táctil y no es negociable: la regla de
+> la casa son 44 px para lo que se pulsa, y estos son controles densos,
+> que es justo el caso que CLAUDE.md manda dejar en 44 tras
+> `pointer: coarse`. Con ratón sí se encogen, que es donde sobraban.
+
+**S1528.45** · `css/mi-coleccion.css` · antes de `.mc-mandos .mc-chapa-select,`
+
+> TODOS LOS MANDOS DE LA TIRA MIDEN LO MISMO (ampliado en la 461). PINGU:
+> «alinear, como ves, por ejemplo cualquier categoría y juntar variantes,
+> alinearlo». Eran tres familias de chapa con tres alturas —36 los mandos,
+> 44 las chapas de filtro y 44 las de vista—, así que la fila quedaba
+> escalonada. Aquí se nombran todas: la que entre mañana y no esté en esta
+> lista volverá a desalinearse, así que la lista es la regla.
+
+**S1528.46** · `css/mi-coleccion.css` · antes de `max-width: 180px;`
+
+> Un desplegable pide de ancho lo que mida su opción más larga, y «Todas
+> las series» le daba 350 px a un control que elige entre nueve cosas.
+> Lo que no cabe se recorta: para eso lleva su flechita.
+>
+> Y el hueco de la flecha son 36 px y no 32 (tanda 461). PINGU: «la
+> flecha del desplegable se choca con las letras de cualquier
+> categoría». La flecha la pinta `style.css` como fondo, a 12 px del
+> canto y con 12 de ancha: el texto tiene que parar ANTES de 24, y a 32
+> se le queda a 8 px — que con una «a» final es justo rozarla. 36 es lo
+> que pide la regla global, y aquí se repite porque el relleno de arriba
+> es un atajo que lo borra.
+
+**S1528.47** · `css/mi-coleccion.css` · antes de `@media (min-width: 900px) {`
+
+> Con sitio de sobra no hace falta deslizar nada, así que la fila deja de
+> ser una tira y se queda quieta.
+
+**S1528.48** · `css/mi-coleccion.css` · antes de `.mc-buscador {`
+
+> LA BARRA (tanda 405, rehecha en la 444). El campo tiene ahora su propia
+> fila, así que puede ocupar el ancho sin empujar a nadie — lo que la 405
+> le recortaba era por ir en la MISMA fila que las chapas, y eso ya no
+> pasa. El tope de 520 es para que en un escritorio ancho no se convierta
+> en una barra de un extremo a otro, que es lo que la hacía parecer el
+> campo principal de un formulario.
+
+**S1528.49** · `css/mi-coleccion.css` · antes de `min-height: 40px;`
+
+> MÁS BAJO CON RATÓN (tanda 461). PINGU: «la barra de búsqueda es muy
+> pequeñita [en Dex], igual que los botones de filtro; nosotros estamos
+> ocupando mucho con botones muy grandes y es una diferencia tremenda».
+> Los 40 son con ratón; en una pantalla táctil vuelve a 44, que es la
+> regla de la casa y no es negociable. Es el mismo trato que la 445 le
+> dio a los mandos.
+
+**S1528.50** · `css/mi-coleccion.css` · antes de `border-color: transparent;`
+
+> SUTIL (tanda 444). PINGU: «la barra de búsqueda es muy sutil» —en Dex
+> es un hueco apenas marcado, no una caja blanca con sombra—. Un
+> buscador es un sitio donde escribir si quieres, no lo primero que la
+> pantalla te pide. Al enfocarlo sí se enciende, que es cuando importa.
+
+**S1528.51** · `css/mi-coleccion.css` · antes de `.mc-chip-peligro {`
+
+> ── LA CHAPA DE PELIGRO (tanda 465) ──
+> Borrar un álbum, quitar una nota, el «Borrar» de un diálogo: eran
+> `link-btn` —azules y subrayados— mezclados con botones de verdad. PINGU
+> lleva cuatro veces diciendo «no quiero enlaces pochos, quiero botones».
+>
+> Y de ROJO, porque son los tres que no se pueden deshacer. El token es
+> `--danger`, que es el de TEXTO Y BORDES (la 311): aquí el rojo no lleva
+> nada encima, así que no toca el sólido.
+
+**S1528.52** · `css/mi-coleccion.css` · antes de `.mc-chip-solo-icono {`
+
+> Sin texto al lado, la chapa es un icono y nada más: se le pide también
+> el ancho, que a un control con palabra no se le pide.
+
+**S1528.53** · `css/mi-coleccion.css` · antes de `grid-template-columns: repeat(auto-fill, minmax(min(100%, 104px), 1fr));`
+
+> Más apretada que antes (tanda 392): sin nombre ni precio debajo, la
+> casilla es la carta y caben bastantes más por fila.
+> Y TRES POR FILA EN EL MÓVIL desde la 452. PINGU: «se muestran en
+> columnas de 2; creo que es mejor enseñar 3, que sean más pequeñas, así
+> caben más por pantalla y no tienes que scrollear tanto». El número no
+> se fija: se baja el MÍNIMO, y entonces en una pantalla de 390 caben
+> tres y en una de 1280 siguen cabiendo ocho. Fijar «3» rompería el
+> escritorio.
+
+**S1528.54** · `css/mi-coleccion.css` · antes de `.mc-cuantas {`
+
+> ── La carta, y ya (tanda 392) ──
+> La casilla era una tarjeta con marco, fondo, nombre, set, chips,
+> precio y dos botones. Ahora es la CARTA: sin caja alrededor, porque el
+> escaneo ya trae la suya pintada y un marco encima de otro marco es
+> ruido. Lo que no se ve mirando la ilustración —cuántas tienes y qué
+> variante es— va encima; el resto, en la ficha.
+
+**S1528.55** · `css/mi-coleccion.css` · antes de `.mc-cuantas {`
+
+> La cuenta de lo que estás viendo (tanda 441). Va al final de la barra y
+> se lleva el hueco que sobra, así que queda pegada a la derecha sin tener
+> que sacarla de la fila.
+
+**S1528.56** · `css/mi-coleccion.css` · antes de `.mc-carta-foto {`
+
+> Es un botón, así que hay que apagarle lo de botón: el área que se
+> pulsa es la carta entera y el dibujo lo pone la imagen.
+
+**S1528.57** · `css/mi-coleccion.css` · antes de `aspect-ratio: 245 / 342;`
+
+> El hueco se reserva AQUÍ y no solo en la imagen. Si el escaneo no
+> llega, la cadena de respaldo acaba escondiéndolo (tanda 321) y el
+> botón se quedaba en cero píxeles: invisible y sin poder pulsarse,
+> o sea una carta que has perdido. Con el `aspect-ratio` en el propio
+> botón, el hueco está aunque dentro no haya nada.
+
+**S1528.58** · `css/mi-coleccion.css` · antes de `.mc-carta-sinfoto {`
+
+> El «levantarse» de antes se fue (tanda 395): ahora la carta se inclina
+> en 3D y le corre el brillo, que es el efecto de la ficha de /carta y
+> lo que pidió PINGU. Lo pone `css/carta-holo.css`, así que aquí solo
+> hay que NO pelearse con él — dos `transform` sobre el mismo elemento
+> no se suman, gana el último que carga.
+
+**S1528.59** · `css/mi-coleccion.css` · antes de `.mc-carta-sinfoto {`
+
+> El hueco de una carta sin escaneo. Lleva el mismo `aspect-ratio` que
+> la imagen para que la fila no baile cuando una de cada diez no tiene
+> foto, y el nombre dentro para que se sepa qué es.
+
+**S1528.60** · `css/mi-coleccion.css` · antes de `.mc-carta-sinfoto {`
+
+> El nombre va SIEMPRE, debajo de la imagen (tanda 441). No se ve mientras
+> el escaneo cargue; aparece solo si la imagen se quita porque no quedaba
+> ningún sitio de dónde sacarla. Así no hay que montar HTML dentro de un
+> `onerror`.
+
+**S1528.61** · `css/mi-coleccion.css` · antes de `.mc-bolsillo .mc-carta-sinfoto,`
+
+> ── UN BOLSILLO SIN ESCANEO NO ES UN AGUJERO NEGRO (tanda 469) ──
+>
+> PINGU, dos veces: «cuando agregas una carta, mira cómo se queda en la
+> lista: se queda negra, no sale la imagen; debería ponerse con color».
+>
+> Y las dos cosas eran la misma. TCGdex no tiene escaneo de cientos de
+> cartas —las viejas y las de los catálogos que no son el inglés—, así que
+> la cadena de respaldos se agota, el `onerror` quita el `<img>` y lo que
+> queda es el nombre sobre el fondo del bolsillo. En el tema oscuro eso es
+> literalmente un rectángulo negro… y el de la carta que TIENES es el que
+> peor sale, porque pierde la sombra interior del bolsillo vacío y gana el
+> brillo del plástico encima.
+>
+> Y «ponerse con color» NO PUEDE arreglarse donde se intentó: `.tengo img
+> { filter: none }` quita el gris de una imagen… que no está. Si no hay
+> foto, el color tiene que ponerlo ESTO.
+>
+> Lo que se dibuja es una carta de verdad aunque no haya escaneo: el marco
+> por dentro, el nombre en medio y, cuando es tuya, el color de la casa.
+> Así una rejilla con medio catálogo sin foto sigue leyéndose como un
+> álbum y no como una pantalla rota.
+
+**S1528.62** · `css/mi-coleccion.css` · antes de `box-shadow: inset 0 0 0 1px var(--border), inset 0 0 0 7px var(--bg), inset 0 0 0 8px var(`
+
+> El marco de la carta, por dentro: es lo que hace que un rectángulo
+> parezca una carta sin dibujar nada.
+
+**S1528.63** · `css/mi-coleccion.css` · antes de `.mc-bolsillo.tengo .mc-carta-sinfoto {`
+
+> Y LA TUYA, CON EL MARCO VERDE Y NADA MÁS (tanda 470).
+>
+> La 469 le puso un panel verde entero, y PINGU: «mira cómo se queda; yo
+> quiero la carta con color, simplemente. Ahora mismo se ve así y no se
+> ve». Tenía razón: un rectángulo verde de 150 px no es «la carta con
+> color», es un cartel —y encima tapaba la poca información que hay, que
+> es el nombre—.
+>
+> Cuando la carta SÍ tiene escaneo, «con color» ya funciona y lo hace
+> `.tengo img { filter: none }`. Esto es solo para cuando no lo tiene, y
+> entonces lo único que hace falta es que se distinga de las que no
+> tienes: el marco en verde y el nombre a plena luz. El cuánto lo dice el
+> mando de copias, que está justo debajo.
+
+**S1528.64** · `css/mi-coleccion.css` · antes de `.mc-carta-foto img {`
+
+> La imagen tapa al nombre mientras esté.
+> `position: relative` SIN `z-index`, y no es un olvido: dos elementos
+> POSICIONADOS se pintan en orden de DOM, y la imagen va detrás del nombre
+> en el HTML, así que ya queda encima. Lo que hacía falta era el
+> `position` —sin él la imagen sería contenido en flujo, y el contenido en
+> flujo se pinta POR DEBAJO de un hermano posicionado—. El `z-index: 1`
+> que había aquí no cambiaba nada: lo cazó el rigor de la 441, que lo
+> quitó y la prueba siguió pasando. Una guarda que no guarda se borra, no
+> se le escribe una comprobación.
+
+**S1528.65** · `css/mi-coleccion.css` · antes de `.mc-carta-foto:focus-visible {`
+
+> El foco se ve SIEMPRE, y por fuera: un contorno pegado al canto de la
+> carta se pierde contra la ilustración.
+
+**S1528.66** · `css/mi-coleccion.css` · antes de `.mc-bolsillo,`
+
+> La variante, debajo y callada: solo sale cuando NO es la normal, que
+> es cuando la ilustración no basta para distinguirla (un reverso holo
+> y un normal son el mismo dibujo).
+
+**S1528.67** · `css/mi-coleccion.css` · antes de `.mc-bolsillo,`
+
+> La chapa de la versión (461, 930) vive en cardmarket.css desde la 1047c:
+> la pintan también /carta y la ventana del corazón. Aquí, solo dónde va.
+
+**S1528.68** · `css/mi-coleccion.css` · antes de `.mc-bolsillo,`
+
+> Y en una casilla ESTRECHA el nombre no se recorta: se quita (tanda 565).
+> «RH Rever…» no es un nombre, es un trozo; la marca sola —RH, H, N— es lo
+> que se reconoce de lejos. Se mide la casilla y no la ventana (la regla
+> de la 316): en escritorio a siete por fila la casilla es tan estrecha
+> como en el móvil a tres.
+
+**S1528.69** · `css/mi-coleccion.css` · antes de `.mc-rejilla-celda .mc-chapa-variante,`
+
+> En la cuadrícula el «+» va en la esquina de abajo: la chapa, a la otra
+> (778; y desde la 927 la cuadrícula son los bolsillos).
+
+**S1528.70** · `css/mi-coleccion.css` · antes de `.mc-velo-reverse {`
+
+> ── EL VELO DEL REVERSE (tanda 461) ──
+>
+> PINGU: «sé que la carta es la misma imagen para las dos; las reverse son
+> como más oscuras porque tienen el holográfico en toda la carta; igual
+> meterle un filtro más oscuro». Es literalmente eso: el brillo va en TODO
+> el marco y no solo en la ilustración. El catálogo guarda UN escaneo por
+> carta —el normal—, así que sin esto las dos casillas son la misma
+> imagen.
+>
+> Es un ELEMENTO y no un `::after` del botón: en Cartas el botón es
+> `.carta-scan-holo`, que ya se gasta sus dos pseudos en el brillo de la
+> rareza. Dos dueños para el mismo pseudo se rompen al tocar cualquiera.
+>
+> `mix-blend-mode: screen` sobre un tornasol oscuro: aclara el tornasol y
+> deja la carta debajo, en vez de pintarle un velo plano encima.
+
+**S1528.71** · `css/mi-coleccion.css` · antes de `.mc-chip-cambio {`
+
+> La chapa de «doy 2» (tanda 376). Va en azul sólido y no en el hielo
+> de las demás porque no dice CÓMO es la carta —idioma, estado— sino
+> qué has decidido tú con ella: es la única de la fila que es una
+> acción tuya, y se busca con la vista.
+
+**S1528.72** · `css/mi-coleccion.css` · antes de `.mc-anadir-versiones {`
+
+> Los botones de añadir, uno por versión (tanda 564). En columna y no en
+> fila: con dos o tres versiones, los nombres son largos («Reverse holo»)
+> y en el móvil una fila los partiría por la mitad.
+
+**S1528.73** · `css/mi-coleccion.css` · antes de `.mc-chip-gradeo[data-casa] {`
+
+> La chapa del gradeo, con el color de la casa (tanda 563). El porqué de
+> que no sean los logos, en SCHEMA.md. Sin casa reconocida se queda con
+> el hielo de las demás, que es lo que había.
+
+**S1528.74** · `css/mi-coleccion.css` · antes de `.mc-chip-gradeo[data-casa='PSA'] { --casa: var(--casa-psa); }`
+
+> Los colores de las casas son los de css/cardmarket.css (589), para que
+> la chapa de tu PSA 10 y la del precio de las PSA 10 sean del mismo rojo.
+
+**S1528.75** · `css/mi-coleccion.css` · antes de `.mc-nota-precio {`
+
+> «de la normal»: el precio es prestado de la versión sin reverso
+> (tanda 375). Va con línea de puntos porque LLEVA EXPLICACIÓN detrás
+> —el `title`—, y esa es la convención de la web para eso.
+
+**S1528.76** · `css/mi-coleccion.css` · antes de `.mc-accion {`
+
+> Las dos acciones de una carta (tanda 369). Eran dos enlaces de texto
+> iguales —«Cardmarket» y «Editar»— y no se distinguían de un vistazo:
+> uno te SACA de la web y el otro abre una ventana aquí dentro. Ahora
+> cada uno lleva delante lo que es, y la de Cardmarket lleva su marca.
+>
+> Chapas y no enlaces sueltos: en una tarjeta con foto, precio y chips,
+> dos enlaces subrayados al fondo se leían como el pie de página.
+
+**S1528.77** · `css/mi-coleccion.css` · antes de `@media (pointer: fine) {`
+
+> La marca no se repinta con nuestro tema: es de otro. Se le pone una
+> chapa blanca fija debajo, que en claro no se ve (blanco sobre blanco)
+> y en oscuro es lo que la hace legible. Aclararle el azul sería
+> inventarse su marca.
+
+**S1528.78** · `css/mi-coleccion.css` · antes de `.mc-archivador {`
+
+> Las hojas del archivador: dos abiertas en pantalla ancha, una en el
+> móvil. Cada una, 3×3 bolsillos, que es el archivador de siempre.
+
+**S1528.79** · `css/mi-coleccion.css` · antes de `.mc-archivador {`
+
+> El archivador abierto: dos hojas en pantalla ancha, una en el móvil.
+>
+> Columnas FIJAS y no `auto-fit` (tanda 369). Con `auto-fit`, una hoja
+> sola se lleva todas las pistas y se estira al ancho entero: los
+> bolsillos salían al doble de tamaño y la página parecía otra cosa. Se
+> veía en los álbumes soñados, que suelen tener menos de nueve cartas y
+> por tanto UNA sola hoja — el álbum de un set casi siempre tiene dos y
+> por eso ahí nunca cantó.
+>
+> Es pariente de la lección de la 316: `auto-fit` decide por su cuenta
+> cuántas pistas hay, y eso está bien para una rejilla de tarjetas y mal
+> para algo que tiene que medir SIEMPRE lo mismo. Un archivador tiene el
+> tamaño que tiene, lleve una hoja o cien.
+
+**S1528.80** · `css/mi-coleccion.css` · antes de `.mc-resumen-rejilla {`
+
+> ── El resumen (tanda 374) ──
+> Cuatro cajas: repetidas, lo más valioso y los dos repartos. En
+> escritorio, dos columnas; en el móvil, una.
+
+**S1528.81** · `css/mi-coleccion.css` · antes de `.mc-resumen-rejilla {`
+
+> Dos columnas como mucho, no «las que quepan»: son CUATRO cajas, y con
+> tres columnas la cuarta se queda sola en una fila con media pantalla
+> en blanco al lado. `min(100%, 420px)` para que en el móvil no se
+> desborde — un `minmax` con un mínimo mayor que la pantalla saca barra
+> horizontal.
+
+**S1528.82** · `css/mi-coleccion.css` · antes de `grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));`
+
+> 380 y no 420: desde que el menú es una COLUMNA (tanda 405) el panel
+> mide 840 px en una pantalla de 1280, y dos cajas de 420 más su hueco
+> piden 856. Se quedaban en una sola columna —cuatro cajas en cuatro
+> filas— sin que nada diera error. Un número elegido contra un ancho
+> que ya no existe no ordena nada.
+
+**S1528.83** · `css/mi-coleccion.css` · antes de `.mc-fila-foto {`
+
+> El hueco de la miniatura va reservado con la proporción de una carta:
+> son doce imágenes y sin esto la lista baila al llegar.
+
+**S1528.84** · `css/mi-coleccion.css` · antes de `.mc-fila-nombre {`
+
+> `min-width: 0` para que el recorte funcione: sin él, el nombre estira
+> la fila en vez de cortarse (la lección de la 320).
+
+**S1528.85** · `css/mi-coleccion.css` · antes de `.mc-estanteria-barra {`
+
+> ── La estantería (tanda 372) ──
+>
+> La rejilla de colecciones con su logo y su progreso. Sustituye a un
+> `<select>` de 220 opciones, que además de feo escondía lo único que
+> engancha: cuánto llevas.
+>
+> `auto-fill` y no `auto-fit` (la lección de la 369): con tres
+> colecciones, `auto-fit` las estiraría a un tercio de pantalla cada
+> una. Una tarjeta de colección mide lo que mide, haya tres o doscientas.
+
+**S1528.86** · `css/mi-coleccion.css` · antes de `.mc-estanteria-barra {`
+
+> La misma barra que la de las cartas desde la 444: el buscador en su
+> fila y los mandos en una que se desliza. Si una pantalla se maqueta de
+> una forma y la de al lado de otra, la segunda parece la vieja.
+
+**S1528.87** · `css/mi-coleccion.css` · antes de `.mc-chapa-select {`
+
+> Un filtro no es un campo de formulario (tanda 406): en Dex cada uno es
+> una píldora con su flechita, y aquí eran rectángulos grises de
+> formulario al lado de un buscador ya redondo. La flecha ya la pone
+> `select` en style.css; esto solo le da la forma.
+
+**S1528.88** · `css/mi-coleccion.css` · antes de `.mc-estanteria-titulo {`
+
+> AQUÍ ESTABA `.mc-estanteria-barra select { flex: 1 1 220px }`, y era
+> un hijo de flex que CEDE (tanda 459, hallazgo de su propio barrido).
+> Desde la 445 esos dos `<select>` viven dentro de un `.mc-mandos`, que
+> dice `flex: 0 0 auto` a sus hijos para que la fila SE DESLICE; pero
+> aquel `flex` tenía más peso y ganaba, así que la fila no se deslizaba
+> nunca: se encogía. El alto y el ancho ya los pone `.mc-mandos`.
+
+**S1528.89** · `css/mi-coleccion.css` · antes de `gap: 0;`
+
+> Sin hueco y sin relleno: la cabecera va a sangre, como en Dex. El
+> aire lo pone `.mc-set-info` por dentro.
+
+**S1528.90** · `css/mi-coleccion.css` · antes de `.mc-set-tarjeta {`
+
+> EL REPARTO DE DEX (tanda 458): el logo pequeño a la izquierda y el
+> texto a la derecha. Antes el logo ocupaba la tarjeta entera y el nombre
+> se escondía detrás —un logo occidental lleva su nombre escrito—, pero un
+> logo japonés está en kanji y un set sin logo se quedaba en una caja.
+> Ahora el nombre no depende ni de que haya dibujo ni del idioma.
+
+**S1528.91** · `css/mi-coleccion.css` · antes de `.mc-set-tarjeta {`
+
+> Desde la 668, VERTICAL como la tarjeta de expansión de TCGGO: cabecera
+> con el arte, tres cifras, la gráfica a lo ancho y el pie. SCHEMA 668.
+
+**S1528.92** · `css/mi-coleccion.css` · antes de `.mc-set-mini {`
+
+> El cuadro del logo: CUADRADO, redondeado y con aire alrededor, como en
+> Dex — no pegado al canto de la tarjeta. Y de alto fijo, que es lo que
+> hace que las doscientas tarjetas midan igual aunque sus logos no.
+
+**S1528.93** · `css/mi-coleccion.css` · antes de `.mc-set-arte {`
+
+> El propio logo, ampliado y desenfocado. `scale` además del blur: el
+> desenfoque come por los bordes y sin ampliar se vería el marco
+> difuminado contra el fondo.
+
+**S1528.94** · `css/mi-coleccion.css` · antes de `.mc-set-codigo {`
+
+> El código ya no va flotando sobre el logo: va al lado de la fecha, que
+> es donde se lee sin tapar nada.
+
+**S1528.95** · `css/mi-coleccion.css` · antes de `.mc-set-titulo {`
+
+> El nombre y el código, en línea: el código se va a la derecha y el
+> nombre se queda con lo que sobre. `min-width: 0` en el nombre para que
+> el recorte sean unos puntos y no un hachazo (la lección de la 320).
+
+**S1528.96** · `css/mi-coleccion.css` · antes de `.mc-set-progreso {`
+
+> La cuenta y la barra, en una línea: la barra se queda con el hueco que
+> deje la cuenta.
+
+**S1528.97** · `css/mi-coleccion.css` · antes de `.mc-set-progreso .mc-barra {`
+
+> `flex: 1 1 0` y NO `auto`: con `auto` la base es el ancho del contenido,
+> y el contenido de una barra es un `<i>` vacío — o sea cero. La barra se
+> quedaba en una rayita de dos píxeles detrás de la cuenta. Con base 0 se
+> reparte el hueco que sobra, que es lo que se quería.
+
+**S1528.98** · `css/mi-coleccion.css` · antes de `.mc-set-sub {`
+
+> La fecha y el código, en una línea. `flex-wrap` porque un código y una
+> fecha larga no caben juntos en una tarjeta estrecha.
+
+**S1528.99** · `css/mi-coleccion.css` · antes de `.mc-set-logo {`
+
+> El logo lleva un alto FIJO y no medidas: los hay anchos y los hay
+> cuadrados, y darle width/height mentiría sobre su forma. Con el alto
+> reservado, la rejilla no baila mientras cargan doscientos.
+
+**S1528.100** · `css/mi-coleccion.css` · antes de `.mc-set-logo {`
+
+> El logo, encima del fondo y topado por los DOS lados: antes solo tenía
+> alto, así que los logos anchos —Roaring Skies, Primal Clash— se salían
+> de la tarjeta. Un `max-height` no contiene nada a lo ancho.
+
+**S1528.101** · `css/mi-coleccion.css` · antes de `filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));`
+
+> Una sombra suave para despegarlo del fondo emborronado, que a veces
+> sale del mismo color que el propio logo.
+
+**S1528.102** · `css/mi-coleccion.css` · antes de `.mc-set-nombre {`
+
+> El nombre ya no está en `sr-only`: se LEE, que es de lo que iba todo
+> esto. Dos líneas como mucho —«30th Celebration: Classic Collection» no
+> cabe en una— y lo que pase de ahí, con puntos suspensivos.
+
+**S1528.103** · `css/mi-coleccion.css` · antes de `.mc-set-tarjeta .mc-barra:not(.mc-set-progreso .mc-barra) {`
+
+> La barra, sin estirarse A LO ALTO. `.mc-barra` nace con `flex: 1 1 200px`
+> porque vive en una fila donde tiene que llenar el hueco; dentro de una
+> COLUMNA ese `flex-grow` la estira a lo alto y con el radio de píldora se
+> convierte en un óvalo del tamaño de la tarjeta. Un hijo de flex hereda
+> el eje del padre, no el del sitio donde se escribió la regla.
+>
+> Desde la tanda 458 la barra vive en una FILA otra vez —comparte renglón
+> con la cuenta, como en el móvil de Dex—, así que el `0 0 8px` solo vale
+> para quien NO esté en esa fila. Sin el `:not`, la barra se quedaba en
+> los 8 px de su base y salía una rayita detrás de la cuenta: la regla
+> vieja seguía ganando por especificidad y la nueva no hacía nada.
+
+**S1528.104** · `css/mi-coleccion.css` · antes de `.mc-set-tarjeta.completo {`
+
+> La completa se marca: es el premio de coleccionar, y con doscientas
+> tarjetas iguales no se veía cuál habías terminado.
+
+**S1528.105** · `css/mi-coleccion.css` · antes de `.mc-album-titulo {`
+
+> La cabecera del archivador abierto: ahora solo el nombre (tanda 459),
+> que volver tiene su fila y los mandos la suya.
+
+**S1528.106** · `css/mi-coleccion.css` · antes de `.mc-binder {`
+
+> ── La tapa (tanda 371) ──
+>
+> Lo que convierte «una rejilla de cartas» en «mi archivador». El color
+> lo elige quien mira y se guarda en su navegador (ver
+> js/mi-coleccion/archivador.js).
+>
+> Los ocho colores salen de la escala de la web, no inventados: un color
+> de tapa suelto sería el primero de veinte. `--tapa` es lo único que
+> cambia entre uno y otro; todo lo demás se deriva de él, así que añadir
+> el noveno es una línea.
+
+**S1528.107** · `css/mi-coleccion.css` · antes de `.mc-binder {`
+
+> El color por defecto va aquí, ANTES de los `[data-tapa]`, que lo pisan
+> por orden. El dibujo del álbum, en el bloque de la 1048 (al final).
+
+**S1528.108** · `css/mi-coleccion.css` · antes de `[data-tapa='azul'] { --tapa: var(--navy-solid); }`
+
+> Los ocho colores, para todo lo que lleve `data-tapa` (759): el archivador,
+> el botón del color, la baldosa de un binder y la vista del diálogo.
+
+**S1528.109** · `css/mi-coleccion.css` · antes de `.mc-tapa[aria-pressed='true'] {`
+
+> El elegido, con un aro por fuera: el color ya lo lleva dentro, así que
+> el borde no puede ser lo que distinga.
+
+**S1528.110** · `css/mi-coleccion.css` · antes de `.mc-hoja-cabecera {`
+
+> La cabecera de cada hoja: «Página 5» y el rango de números. Lo primero
+> dice dónde estás; lo segundo, si esta es la hoja que buscabas sin leer
+> los nueve bolsillos.
+
+**S1528.111** · `css/mi-coleccion.css` · antes de `user-select: none;`
+
+> Ni se selecciona ni, con el dedo apretado, ofrece guardar la foto:
+> ese gesto es el que arrastra (tanda 578, SCHEMA).
+
+**S1528.112** · `css/mi-coleccion.css` · antes de `.mc-bolsillo img {`
+
+> ── Lo que te falta (tanda 371) ──
+>
+> Antes iba en gris al 30 %: se veía qué carta es, pero parecía una foto
+> mal cargada. Ahora se ve como GRABADA en la funda vacía — casi sin
+> color y muy aclarada, con la sombra del bolsillo por encima. Dice lo
+> mismo (esta no la tienes, y es esta) pero cuenta que el hueco es del
+> álbum, no un fallo.
+>
+> `saturate` en vez de `grayscale(1)` a secas: un pelín de color deja
+> reconocer de un vistazo si lo que falta es un Charizard o un Squirtle,
+> que es para lo que se mira la página.
+
+**S1528.113** · `css/mi-coleccion.css` · antes de `position: relative;`
+
+> ── AQUI ESTABA EL FALLO, y el culpable es `position` (tanda 470) ──
+>
+> PINGU, tres veces: «cuando agregas una carta se queda negra, no sale
+> la imagen». Y no era la imagen: estaba cargada, a tamano completo y
+> con opacidad 1. Lo que pasaba es que se pintaba DEBAJO del nombre.
+>
+> El nombre (`.mc-carta-sinfoto`) va a `position: absolute`, y un
+> elemento POSICIONADO se pinta por encima del contenido en flujo. La
+> imagen no estaba posicionada... pero las de las cartas que NO tienes
+> llevan `opacity: 0.55` y un `filter`, **y las dos cosas crean un
+> contexto de apilamiento**: eso las promociona a la capa de los
+> posicionados y, por orden de DOM, quedan encima del nombre.
+>
+> O sea que la regla que pone la carta EN COLOR —`.tengo img { filter:
+> none; opacity: 1 }`— era justamente la que la escondia: al quitarle la
+> opacidad le quitaba lo que la mantenia arriba. Por eso solo pasaba con
+> las que TIENES, que es como lo describia PINGU.
+>
+> La 441 arreglo esto mismo en `.mc-carta-foto img` y dejo el porque
+> escrito al lado. Es la leccion de los DOS PINTADORES DE BOLSILLO otra
+> vez (la 458): arreglar uno deja el otro con el fallo, y ni se nota.
+>
+> Sin `z-index`, que no hace falta: dos posicionados se pintan en orden
+> de DOM y la imagen va despues del nombre.
+
+**S1528.114** · `css/mi-coleccion.css` · antes de `.mc-bolsillo.tengo::after {`
+
+> Y la que SÍ tienes, dentro de su funda: el brillo del plástico por
+> encima. Es lo que hace que la página parezca un archivador y no una
+> rejilla de imágenes. `pointer-events: none` porque va sobre el enlace
+> que ocupa el bolsillo entero — sin él se come el clic, y no daría
+> ningún error.
+
+**S1528.115** · `css/mi-coleccion.css` · antes de `.mc-bolsillo-enlace {`
+
+> El enlace que cubre el bolsillo entero (tanda 368). El bolsillo pasó a
+> ser una caja para poder llevar botones dentro, así que lo que lleva a
+> la ficha es esta capa: cubre todo salvo donde el mando se le pone
+> encima, que es lo que se quiere.
+
+**S1528.116** · `css/mi-coleccion.css` · antes de `.mc-bolsillo.tengo .mc-bolsillo-num {`
+
+> Sin mando, el número solo sale en lo que te FALTA: es el dato con el
+> que se busca la carta, y sobre la carta a color estorba.
+> Con mando (tanda 368) sale siempre: se ha ido arriba, ya no pisa nada,
+> y en un archivador el número de bolsillo es justo por donde te guías.
+> Si desapareciera en las que tienes, la cuadrícula quedaría con huecos
+> numerados y otros no, que se lee peor que con todos.
+
+**S1528.117** · `css/mi-coleccion.css` · antes de `.mc-hoja-fantasma {`
+
+> La cara del archivador que no tiene cartas: se ve que ESTÁ, sin
+> fingir que hay algo dentro.
+
+**S1528.118** · `css/mi-coleccion.css` · antes de `.mc-album-tapa {`
+
+> «Personalizar» se va a la derecha: no es de pasar página, es de cómo
+> se ve. Juntos parecían la misma familia de botones.
+
+**S1528.119** · `css/mi-coleccion.css` · antes de `.mc-resultados {`
+
+> UNA SOLA VEZ (tanda 452). Esta clase estaba definida DOS veces en esta
+> misma hoja —aquí y en el bloque de Buscar de la 447—, y ganaba la de
+> abajo por orden: la rejilla de arriba no pintaba nada y los resultados
+> seguían saliendo de dos en dos en el móvil después de cambiarla. Una
+> clase repetida no da error, simplemente hace que uno de los dos sitios
+> donde la has escrito no sirva para nada.
+
+**S1528.120** · `css/mi-coleccion.css` · antes de `gap: var(--e-lg) var(--e-md);`
+
+> Más aire entre filas que entre columnas: debajo de cada resultado van
+> el nombre y la colección, y sin ese respiro el nombre de una fila se
+> lee pegado a la carta de la siguiente.
+
+**S1528.121** · `css/mi-coleccion.css` · antes de `.mc-editor {`
+
+> ── La ficha de una carta (tanda 393) ──
+> PINGU: «el pop-up es muy pocho, se abre en una esquina y es horrible;
+> debería verse la carta en grande porque es la protagonista».
+> Tenía razón: era una ventana de 560 px con el escaneo a 96, o sea del
+> tamaño de un sello, y la carta era lo único que no se veía.
+>
+> Ahora ocupa de verdad y se centra. `margin: auto` es lo que la centra
+> —un diálogo sin margen se queda arriba a la izquierda— y el alto va
+> TOPADO con desplazamiento dentro: una ficha larga en un portátil se
+> salía por abajo y los botones de guardar quedaban fuera de la
+> pantalla.
+
+**S1528.122** · `css/mi-coleccion.css` · antes de `box-sizing: border-box;`
+
+> Con `content-box`, el relleno se SUMA al tope de alto: el diálogo
+> pedía 852 y medía 900, o sea la pantalla entera y los botones de
+> guardar rozando el borde. Lo cazó test-tanda-392 al crecer los
+> paneles de la 396.
+
+**S1528.123** · `css/mi-coleccion.css` · antes de `.mc-diapo-cifra.mc-gana {`
+
+> Lo que te costó (tanda 428): verde si vas ganando, rojo si no. El rojo
+> sale del token de peligro, que es el único rojo que hay — y es `--danger`
+> y no `--danger-solid` porque aquí es TEXTO, no un fondo con blanco
+> encima. El color no va solo: delante va un + o un −, que es lo que lee
+> quien no distingue los dos.
+
+**S1528.124** · `css/mi-coleccion.css` · antes de `.mc-vistazo-cartas {`
+
+> Las cartas del vistazo se miden a SÍ MISMAS y no a la ventana (la
+> lección de la 316): este bloque vive dentro del panel, que tiene un ancho
+> propio distinto del de la página.
+
+**S1528.125** · `css/mi-coleccion.css` · antes de `.mc-vistazo-cartas {`
+
+> UNA SOLA FILA, caben las que caben (tanda 446). PINGU: «hay como una
+> fila y luego una carta más; yo quitaría esa carta extra para que sea
+> solo una fila y no ocupe tanto hueco». Tenía razón: un vistazo con una
+> carta huérfana debajo no parece un vistazo, parece una lista cortada.
+>
+> No se arregla bajando DE_VISTAZO a un número fijo, porque cuántas caben
+> depende del ancho: siete en un escritorio, dos en un móvil. Se pide una
+> fila y las que sobren caen en filas de alto CERO, que el recorte del
+> contenedor se lleva. Así el número se ajusta solo a cualquier ancho sin
+> que nadie tenga que medirlo.
+
+**S1528.126** · `css/mi-coleccion.css` · antes de `grid-template-rows: auto;`
+
+> La PRIMERA fila, a su alto natural; las que vengan después, a cero.
+> Sin el `grid-template-rows` explícito, TODAS son filas automáticas y el
+> `grid-auto-rows: 0` dejaba también la primera en cero: las cartas se
+> salían de su fila y se seguían viendo las dos. El recorte se las lleva
+> igual, pero el hueco ya estaba hecho.
+
+**S1528.127** · `css/mi-coleccion.css` · antes de `row-gap: 0;`
+
+> Y el hueco ENTRE FILAS a cero (tanda 451), que es la otra mitad de
+> este truco y faltaba. Las filas sobrantes miden cero, pero los HUECOS
+> entre ellas no: con seis filas y 12 px de hueco, la caja medía 12 px
+> más de lo que mide su única fila, y por esa rendija asomaba un trozo
+> de la fila siguiente. Se vio midiendo —145 de tarjeta dentro de una
+> caja de 169—, no mirando.
+
+**S1528.128** · `css/mi-coleccion.css` · antes de `.mc-vistazo-carta {`
+
+> Con fondo y borde, como un bolsillo del álbum: una carta cuyo escaneo
+> no llega tiene que seguir siendo una carta y no un hueco invisible — es
+> la misma decisión de la tanda 415.
+
+**S1528.129** · `css/mi-coleccion.css` · antes de `.mc-mas {`
+
+> ── El «+» de cada carta de la expansión (657) ──
+> Arriba a la derecha (la cuenta va arriba a la izquierda y las copias de
+> la cuadrícula abajo a la derecha). 32 px con ratón, 44 con el dedo.
+
+**S1528.130** · `css/mi-coleccion.css` · antes de `@media (max-width: 900px) {`
+
+> En el móvil la selección tapa la barra de abajo y la burbuja: son de
+> moverse, y seleccionando no se va a ningún sitio.
+
+**S1528.131** · `css/mi-coleccion.css` · antes de `.mc-carta,`
+
+> Mantener pulsada una carta no saca la vista previa del iPhone ni
+> selecciona texto: es el gesto de seleccionar (747).
+
+**S1528.132** · `css/mi-coleccion.css` · antes de `.mc-sel-marca {`
+
+> Seleccionando, cada casilla lleva su círculo: vacío o con el visto. En
+> Cartas es un elemento propio: el `::after` de la foto es el del brillo
+> holo.
+
+**S1528.133** · `css/mi-coleccion.css` · antes de `.mc-bolsillo.marcada {`
+
+> Marcada: un contorno grueso y una esquina con el visto. El color SOLO
+> no vale —hay quien no lo distingue—, así que la marca es también una
+> forma.
+
+**S1528.134** · `css/mi-coleccion.css` · antes de `outline: 2px solid var(--navy);`
+
+> El contorno sigue solo el redondeo de la caja, así que no hay que
+> repetirlo aquí.
+
+**S1528.135** · `css/mi-coleccion.css` · antes de `inset: var(--e-xs) var(--e-xs) auto auto;`
+
+> `inset` entero: el brillo de las que tienes (`.tengo::after`) pone
+> `inset: 0` y estiraba el visto hasta la otra esquina.
+
+**S1528.136** · `css/mi-coleccion.css` · antes de `.mc-ficha-mando {`
+
+> ── El mando de la ficha (tanda 422) ──
+> Pegado arriba del diálogo, que se desplaza por dentro: si se fuera con
+> el desplazamiento, para pasar a la carta siguiente habría que subir
+> primero. Los márgenes negativos son los del relleno del diálogo, para
+> que la barra llegue a los bordes y tape lo que pasa por debajo.
+
+**S1528.137** · `css/mi-coleccion.css` · antes de `.mc-ficha-pasos[hidden] {`
+
+> El `display` de la clase gana al `[hidden]` del navegador, que es
+> `display: none` de hoja de estilos de usuario (tanda 412): sin esta
+> regla, la ficha abierta desde un sitio sin lista enseñaría unos pasos
+> que no llevan a ninguna parte.
+
+**S1528.138** · `css/mi-coleccion.css` · antes de `.mc-ficha-sitio {`
+
+> Dónde estás de la lista. Es un metadato de refilón —el gris apagado es
+> justo para esto—, pero el ancho es FIJO: con «9 de 198» y «10 de 198»
+> midiendo distinto, las dos flechas se moverían de sitio entre una carta
+> y la siguiente.
+
+**S1528.139** · `css/mi-coleccion.css` · antes de `.mc-ficha {`
+
+> ── La cabecera de la ventana, con la carta (tanda 369) ──
+> El escaneo a la izquierda y quién es a la derecha. La foto lleva un
+> ancho FIJO y su proporción: si midiera «lo que quepa», la ventana
+> pegaría un salto al llegar la imagen.
+
+**S1528.140** · `css/mi-coleccion.css` · antes de `.mc-ficha {`
+
+> Dos columnas: la carta manda en la izquierda y todo lo demás se lee en
+> la derecha. En móvil se apilan, con la carta arriba — sigue siendo lo
+> primero que quieres ver.
+
+**S1528.141** · `css/mi-coleccion.css` · antes de `align-items: stretch;`
+
+> `stretch` para que la columna de la carta tenga el alto de la otra y
+> la carta pueda quedarse PEGADA (sticky) mientras la otra se desliza.
+
+**S1528.142** · `css/mi-coleccion.css` · antes de `.mc-ficha-carta {`
+
+> La carta se queda a la vista mientras se baja por los datos (tanda
+> 396). La ficha se desplaza por dentro, así que sin esto la carta —que
+> es la protagonista— se iba arriba en cuanto mirabas la tabla.
+
+**S1528.143** · `css/mi-coleccion.css` · antes de `.mc-ficha-carta {`
+
+> La carta ocupa TODO el alto de su columna y se centra en él (tanda
+> 397). PINGU: «en Dex la carta ocupa todo el vertical izquierdo, así no
+> deja hueco». Tenía razón: la derecha siempre es más alta —lleva tres
+> paneles— y la izquierda se quedaba con un socavón debajo de la carta.
+> Centrada, el hueco se reparte arriba y abajo y deja de leerse como un
+> olvido.
+
+**S1528.144** · `css/mi-coleccion.css` · antes de `.mc-ficha-carta {`
+
+> Arriba y pegada, no a media columna (tanda 565): centrada en vertical
+> la carta flotaba con 300 px vacíos encima mientras el título empezaba
+> arriba, y se leía torcido. Alineada con el título y fija al deslizar,
+> que es lo que se mira mientras tocas los desplegables de al lado.
+
+**S1528.145** · `css/mi-coleccion.css` · antes de `.mc-ficha-tuyas .mc-ficha-caja { text-align: left; }`
+
+> Tu copia bajo la carta (667), compacta desde la 673: dos columnas,
+> controles de 36 px con ratón (44 con el dedo), un solo «Quitar».
+
+**S1528.146** · `css/mi-coleccion.css` · antes de `@media (max-width: 480px) {`
+
+> En un móvil estrecho los desplegables van a todo el ancho (se cortaban: «Near Mi»); los contadores siguen a medias.
+
+**S1528.147** · `css/mi-coleccion.css` · antes de `.mc-mercado { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 `
+
+> El selector de catálogo es la cápsula compartida (`.seg`, 678); aquí
+> el tamaño de su bandera y, en la barra de mandos, la misma altura que
+> los demás mandos (36 px, como `.mc-chapa-select`): con los 40 de la
+> cápsula la fila crecía 10 px y la Pokédex perdía su listón (453).
+
+**S1528.148** · `css/mi-coleccion.css` · antes de `.mc-mercado { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 `
+
+> El <select> del catálogo sigue mandando y NO se ve: 1×1 px, nunca
+> `display: none` (las pruebas hacen selectOption). La 678 se llevó esta
+> línea con el bloque de al lado y el desplegable volvió a salir junto a
+> la cápsula (PINGU: «está el selector nuevo y luego el desplegable, que
+> es lo mismo»).
+
+**S1528.149** · `css/mi-coleccion.css` · antes de `.mc-ed-guardado {`
+
+> El aviso de «Guardado», que sustituye a los tres botones. Aparece y se
+> apaga solo: un cartel fijo diciendo que todo está guardado es ruido.
+
+**S1528.150** · `css/mi-coleccion.css` · antes de `.mc-ficha-datos { display: contents; }`
+
+> En el móvil la cabecera (set, nombre, chapas) sube ENCIMA de la carta
+> (669): la columna de datos se disuelve en la rejilla y la cabecera
+> pide ir la primera.
+
+**S1528.151** · `css/mi-coleccion.css` · antes de `.mc-ficha-carta {`
+
+> Y ahí la carta no se come la pantalla entera: con el alto de un
+> móvil, una carta a ancho completo deja los datos fuera de vista.
+>
+> El `width: 100%` NO sobra, y es la segunda vez que pica (la primera,
+> `.page-content` en la 313): **un margen automático ANULA el
+> estirado** del hijo de una rejilla. Sin él, la caja se encogía a su
+> contenido — y su contenido es `.mc-editor-foto`, que mide el 100 %
+> DE ELLA: la cuenta es circular y se resuelve en CERO. Resultado, la
+> carta no se veía en el móvil, que es justo lo que has venido a
+> mirar, y no daba error en ninguna parte.
+
+**S1528.152** · `css/mi-coleccion.css` · antes de `max-width: min(260px, calc(55vh * 245 / 342));`
+
+> Y como mucho el 55 % del alto (tanda 565): a 260 px de ancho la
+> carta medía 363 de alto y era la primera pantalla ENTERA — el
+> nombre, las chapas y el precio quedaban debajo del borde. El ancho
+> sale del alto por la proporción de una carta, para que no se
+> deforme.
+
+**S1528.153** · `css/mi-coleccion.css` · antes de `.mc-ficha-cabecera h2,`
+
+> En el móvil la carta manda y lo que la acompaña se centra debajo,
+> como en la app: con el nombre pegado a la izquierda bajo una carta
+> centrada, la cabecera se lee torcida.
+
+**S1528.154** · `css/mi-coleccion.css` · antes de `.mc-ficha-bloque {`
+
+> Cada bloque es un PANEL, no una sección suelta (tanda 396). PINGU, dos
+> veces: «sigue siendo muy pocho, mira qué bonito y moderno lo muestra
+> Dex». Y lo que hace que aquello se vea montado y esto no es justo
+> esto: allí cada grupo vive en su caja con su fondo y su aire, y aquí
+> eran rótulos sueltos sobre el fondo del diálogo, así que nada separaba
+> «el precio» de «tu copia» salvo un hueco. Agrupar es lo que convierte
+> una lista de datos en una ficha.
+
+**S1528.155** · `css/mi-coleccion.css` · antes de `.mc-ficha-bloque {`
+
+> El rótulo va FUERA y la caja es solo el contenido (tanda 405). PINGU,
+> comparando con Dex: con el rótulo DENTRO de una caja con borde, cada
+> bloque parece un campo de formulario; fuera, el rótulo titula y la
+> caja es contenido. Es el mismo contenido y se lee como otra cosa.
+
+**S1528.156** · `css/mi-coleccion.css` · antes de `background: var(--bg);`
+
+> Sin borde: el fondo ya la separa, y un borde más una sombra más un
+> fondo son tres maneras de decir lo mismo.
+
+**S1528.157** · `css/mi-coleccion.css` · antes de `.mc-ficha-enlaces {`
+
+> El precio, con el peso que tiene: es el número que se viene a mirar
+> después de la carta.
+
+**S1528.158** · `css/mi-coleccion.css` · antes de `.mc-ficha-tabla {`
+
+> La tabla de datos: dos columnas de pares, que es como caben siete
+> filas sin hacer una lista larguísima. Cada par es su propia caja para
+> que el nombre y el valor no se despeguen al plegarse.
+
+**S1528.159** · `css/mi-coleccion.css` · antes de `.mc-ficha-tabla > div:last-child,`
+
+> La última fila de cada columna sin raya: una línea que no separa nada
+> es un borde que sobra.
+
+**S1528.160** · `css/mi-coleccion.css` · antes de `.mc-editor-foto {`
+
+> La carta, a tamaño de carta. `contain` y no `cover`: a una carta no se
+> le recorta un borde para que encaje.
+
+**S1528.161** · `css/mi-coleccion.css` · antes de `.mc-editor-foto .carta-scan-holo,`
+
+> La carta, con su sombra: en Dex flota sobre el panel y eso es lo que
+> la hace parecer una carta y no una imagen pegada.
+
+**S1528.162** · `css/mi-coleccion.css` · antes de `.mc-chapa-reciproco {`
+
+> ── Los cambios (tanda 376) ──
+> Es la pieza donde le ganamos a HoloNook, que manda los cambios «por
+> fuera» a X o a Instagram. Aquí se cierran dentro, y la pantalla
+> está ordenada para eso: primero quién encaja, después las dos
+> listas que lo alimentan.
+
+**S1528.163** · `css/mi-coleccion.css` · antes de `.mc-chapa-reciproco {`
+
+> Se mide a SÍ MISMA y no a la ventana (la lección de la 316): esta
+> rejilla vive dentro de un panel con su propio ancho.
+
+**S1528.164** · `css/mi-coleccion.css` · antes de `.mc-chapa-reciproco {`
+
+> La doble coincidencia se ve de lejos: es la única que se cierra de un
+> mensaje, y es lo que hace volver a la pestaña.
+
+**S1528.165** · `css/mi-coleccion.css` · antes de `.mc-cambio-escribir {`
+
+> El hueco de la miniatura, reservado con la proporción de una carta:
+> son ocho por tarjeta y sin esto la lista baila al llegar.
+
+**S1528.166** · `css/mi-coleccion.css` · antes de `.mc-deseo-alta-barra {`
+
+> 768: la barra de apuntar —el buscador de siempre y el catálogo— y los
+> resultados por expansión, como en Buscar.
+
+**S1528.167** · `css/mi-coleccion.css` · antes de `.mc-valor-caja {`
+
+> La fila de un deseo lleva tres cosas a la derecha —prioridad, idioma y
+> el botón de quitar— y eso en 390 px no cabe con el nombre al lado: el
+> nombre se encogía A CERO y la fila quedaba con una miniatura y un
+> desplegable, sin decir de qué carta hablaba.
+> `min-width: 0` no lo evita: ese es el mínimo de la caja, y lo que se
+> pasa de rosca es el REPARTO (la lección de la 320). Lo que lo evita es
+> dejar envolver y darle al nombre una base propia.
+
+**S1528.168** · `css/mi-coleccion.css` · antes de `.mc-valor-caja {`
+
+> ── El valor en el tiempo (tanda 377) ──
+> Va arriba y a lo ancho, fuera de la rejilla: es la única cifra que
+> cambia sola, y es la que se viene a mirar.
+
+**S1528.169** · `css/mi-coleccion.css` · antes de `.mc-valor-cambio.sube {`
+
+> El verde y el rojo NO son lo único que lo dice: el número lleva su
+> signo delante, que es lo que lee quien no distingue los dos colores.
+
+**S1528.170** · `css/mi-coleccion.css` · antes de `.mc-valor-grafica {`
+
+> Alto fijo: el hueco está reservado antes de que llegue la consulta,
+> igual que el de una imagen. Sin esto el resumen pega un salto.
+
+**S1528.171** · `css/mi-coleccion.css` · antes de `height: 120px;`
+
+> Más alta y de borde a borde (tanda 464): PINGU, con Collectr delante,
+> «el gráfico quiero que sea más así, más detallado». Lo que lo hace
+> detallado no es tener más datos —son los mismos— sino darle sitio:
+> con 180 px de alto y sin márgenes laterales, los mismos puntos
+> dibujan una línea con relieve en vez de una raya. Y 120 desde la 673:
+> con 180 el Panel entero quedaba bajo el borde en un portátil.
+
+**S1528.172** · `css/mi-coleccion.css` · antes de `.mc-valor-lienzo {`
+
+> EL LIENZO (653): la caja que colocan en tanto por ciento la marca del
+> último día, los rótulos de la rejilla y el globo de lectura. Y lleva el
+> TONO: verde si el tramo sube, rojo si baja, azul si no se sabe. Es una
+> propiedad local y no un token de `:root`: solo la usa esta gráfica.
+
+**S1528.173** · `css/mi-coleccion.css` · antes de `.mc-valor-area {`
+
+> El relleno, en degradado y no en un velo plano: es lo que separa una
+> gráfica de hoy de una de 2010. Los dos colores salen del mismo tono,
+> así que siguen al tema y a la tendencia sin tener que redefinirse.
+
+**S1528.174** · `css/mi-coleccion.css` · antes de `min-width: 14%;`
+
+> Pegada a la derecha y creciendo hacia dentro: una cifra larga no
+> saca la página de ancho (747).
+
+**S1528.175** · `css/mi-coleccion.css` · antes de `.mc-valor-chips {`
+
+> Los chips de 7 y 30 días: dos lecturas fijas, con el signo delante del
+> número para quien no distingue el verde del rojo.
+
+**S1528.176** · `css/mi-coleccion.css` · antes de `vector-effect: non-scaling-stroke;`
+
+> `preserveAspectRatio="none"` estira el dibujo, y con él estiraría el
+> grosor de la línea: `non-scaling-stroke` lo deja en 2 px de verdad.
+
+**S1528.177** · `css/mi-coleccion.css` · antes de `.mc-valor-rangos {`
+
+> AQUÍ ESTABAN `.mc-valor-punto` y `.mc-valor-pie` (fuera en la 464). El
+> punto marcaba el último día y el pie ponía las dos fechas a los lados:
+> los dos decían lo que ya dice la cifra de arriba («348,20 € en los
+> últimos 119 días»), y en una gráfica que ahora va de borde a borde
+> estorbaban más de lo que contaban. PINGU: «prefiero la sencillez».
+>
+> ── LOS RANGOS (tanda 464) ──
+> PINGU: «quiero que pongas en cuántos días quieres ver el gráfico: uno,
+> siete días, un mes, tres meses, seis meses o MAX». Como en Collectr: una
+> fila de chapas pequeñas debajo del dibujo, y la puesta, rellena.
+
+**S1528.178** · `css/mi-coleccion.css` · antes de `flex: 1 1 0;`
+
+> Reparten el ancho pero con tope: sin él, en un escritorio la chapa
+> puesta se convierte en una pastilla de 150 px y deja de parecer un
+> mando de una fila para parecer un botón principal.
+
+**S1528.179** · `css/mi-coleccion.css` · antes de `.mc-valor-rango:disabled {`
+
+> Un rango sin dos puntos no se puede dibujar, así que su chapa se apaga:
+> un botón que no lleva a ninguna parte miente. El gris apagado ES el
+> mensaje, que es la excepción que admite la regla de la 311.
+
+**S1528.180** · `css/mi-coleccion.css` · antes de `.mc-mandos .mc-interruptor {`
+
+> El interruptor no es un chip, pero va en la fila de mandos, así que no
+> se encoge y respeta el alto de lo que se pulsa.
+
+**S1528.181** · `css/mi-coleccion.css` · antes de `.mc-album-filtros {`
+
+> Los filtros dentro de una colección (tanda 382, rehechos en la 459).
+> Ya NO maquetan: desde la 459 la fila es un `.mc-mandos`, la misma pieza
+> que la estantería, Buscar y la Pokédex. Aquí solo queda lo suyo.
+
+**S1528.182** · `css/mi-coleccion.css` · antes de `.mc-barras {`
+
+> Con el dedo, 44 px de alto. El ANCHO no se le pide: son dos o tres en
+> una fila que ya se reparte el bolsillo entero, y estirarlas sacaría
+> la fila fuera (regla de la 312).
+
+**S1528.183** · `css/mi-coleccion.css` · antes de `.mc-barra-fila {`
+
+> Nombre · barra · cuenta, en una fila. La barra se lleva el hueco que
+> sobre, así que las tres quedan alineadas aunque los nombres midan
+> distinto.
+
+**S1528.184** · `css/mi-coleccion.css` · antes de `.mc-barra-fila {`
+
+> En móvil el nombre y la cuenta se ponen encima: tres columnas en
+> 320 px dejan la barra en un palmo y no se lee ninguna.
+
+**S1528.185** · `css/mi-coleccion.css` · antes de `.mc-panel-filtros {`
+
+> Aquí vivían `.mc-vista-variantes` y `.mc-chip-vista`, el grupo de dos
+> chapas de «juntar / separar» (fuera en la tanda 473). Ahora es UN botón
+> y es un `.mc-chip-mando` como los demás de la barra, así que no necesita
+> piezas propias: una de las dos chapas estaba siempre de adorno y encima
+> obligaba a una familia de estilo para ella sola.
+
+**S1528.186** · `css/mi-coleccion.css` · antes de `.mc-panel-filtros {`
+
+> El nombre de la versión, bajo su casilla. Solo sale en «una por
+> versión»: ahí es lo único que distingue dos huecos con el mismo
+> dibujo.
+
+**S1528.187** · `css/mi-coleccion.css` · antes de `.mc-panel-filtros {`
+
+> AQUÍ ESTABA `.mc-bolsillo-variante` (fuera en la 461). Era el rótulo de
+> la versión del bolsillo… pintado en el flujo normal, DEBAJO de
+> `.mc-bolsillo-enlace`, que va a `inset: 0` y cubre el bolsillo entero.
+> O sea: existía desde la 383 y nunca se vio. Lo sustituye
+> `.mc-chapa-variante`, que va encima.
+
+**S1528.188** · `css/mi-coleccion.css` · antes de `.mc-panel-filtros {`
+
+> ── El panel de filtros (tanda 399) ──
+> Entra por la derecha y ocupa el alto entero, como el de Dex: un modal
+> centrado taparía la rejilla que estás filtrando, y lo que quieres es
+> ver cómo cambia mientras tocas.
+
+**S1528.189** · `css/mi-coleccion.css` · antes de `.mc-panel-filtros[open] {`
+
+> COLUMNA FLEXIBLE, Y SOLO CUANDO ESTÁ ABIERTO (tanda 473).
+> El pie va `position: sticky; bottom: 0`, y un sticky solo se pega cuando
+> hay algo que desplazar: con pocos filtros dentro —la expansión tiene
+> cuatro— se quedaba pegado al último grupo y debajo colgaba media pantalla
+> en blanco. Con la columna, el cuerpo se come el hueco y «Ver resultados»
+> cae al fondo del cajón.
+>
+> EL `[open]` NO ES ADORNO, y casi me cuesta cuatro paneles. Lo que
+> esconde un `<dialog>` cerrado es una regla del NAVEGADOR
+> —`dialog:not([open]) { display: none }`—, así que un `display: flex`
+> suelto la pisa y el panel se queda a la vista SIEMPRE. No da ningún
+> error, y en una captura ni se nota si cae fuera del encuadre: lo cantó
+> la prueba, comprobando que al cerrar deja de verse. Vale para cualquier
+> `display` que se le ponga a un `<dialog>`.
+
+**S1528.190** · `css/mi-coleccion.css` · antes de `@media (min-width: 1800px) {`
+
+> En un monitor ancho, las rejillas de cartas a 1.440 (1161: 6 → 8 por
+> fila). El Panel se quedaba en 1.160 por ser lectura; desde la 1177 es una
+> rejilla de tarjetas (la fila de reojo a cuatro) y crece igual. El porqué,
+> en SCHEMA 1161 y 1177.
+
+**S1528.191** · `css/mi-coleccion.css` · antes de `@media (min-width: 1100px) and (pointer: fine) {`
+
+> EN EL ORDENADOR, UNA COLUMNA (738, X14). El mismo `<dialog>`, abierto
+> sin modal por js/mi-coleccion/filtros-columna.js: pegado a la izquierda
+> de la rejilla y a la vista mientras bajas. Sin «Ver resultados», que en
+> una hoja servía para cerrarla: aquí no hay nada que cerrar.
+
+**S1528.192** · `css/mi-coleccion.css` · antes de `.mc-pagina:has(.mc-con-columna:not(.hidden)) {`
+
+> Con la columna, la página se ensancha: ya lleva las pestañas a la
+> izquierda (216 px), y con el contenedor de siempre (1.160) a la
+> rejilla le quedaban 519 px, menos que sin columna.
+
+**S1528.193** · `css/mi-coleccion.css` · antes de `.mc-hoja-raya {`
+
+> La hoja común (1055; SCHEMA): la raya separa lo de todas las pantallas
+> de lo de esta, y solo se ve con algo a cada lado.
+
+**S1528.194** · `css/mi-coleccion.css` · antes de `.mc-filtros-cuenta {`
+
+> La chapa del botón: sin ella, un filtro olvidado parece una colección
+> que ha encogido. El dibujo del botón lo pone `.mc-chip-mando`.
+
+**S1528.195** · `css/mi-coleccion.css` · antes de `.mc-catalogo {`
+
+> El catálogo, debajo de tus cartas. Separado por una línea y no por una
+> caja: es la MISMA búsqueda, y meterlo en un panel lo volvería a
+> convertir en otro sitio.
+
+**S1528.196** · `css/mi-coleccion.css` · antes de `.mc-bloque-cambios {`
+
+> El bloque de Cambios YA NO LLEVA SEPARADOR (tanda 465). La raya y los
+> 32 px de aire venían de cuando vivía debajo de otra cosa; desde que
+> tiene su propia pantalla es lo PRIMERO que hay, así que la raya separa
+> de la nada y lo que se ve es una línea flotando bajo la barra.
+
+**S1528.197** · `css/mi-coleccion.css` · antes de `#mcCarpetasMandos {`
+
+> Aquí vivían `.mc-carpetas-mandos` y `.mc-migas-carpetas` (fuera en la
+> tanda 477). La pantalla de dentro de una carpeta usa ahora las MISMAS
+> piezas que la de una expansión —la miga, `.mc-album-barra`, el buscador
+> y `.mc-mandos`—, que es lo que PINGU pidió: «el menú de cada carpeta es
+> lo mismo que una colección». Dos pantallas que hacen lo mismo con dos
+> juegos de clases acaban siendo dos pantallas distintas.
+
+**S1528.198** · `css/mi-coleccion.css` · antes de `border: 1px dashed var(--border-strong);`
+
+> Discontinuo: dice «aquí cabe algo» sin parecer un botón de acción
+> principal, que es justo lo que es.
+
+**S1528.199** · `css/mi-coleccion.css` · antes de `.mc-menu-caja {`
+
+> ── LOS MANDOS DE ICONO DE LA CABECERA (tanda 461) ──
+>
+> PINGU, con Dex delante: «fíjate, tiene unos botones arriba: el de
+> seleccionar múltiples cartas, el corazón para marcar el set como
+> favorito y uno de compartir. Nosotros estamos ocupando mucho con
+> botones muy grandes y es una diferencia tremenda».
+>
+> Los tres existían y los tres eran chapas con texto en la fila de
+> filtros: «Marcar varias», «Marcar como favorita» y «Copiar las 485 que
+> me faltan» son 440 px de fila para tres acciones que no se usan casi
+> nunca y que, cuando se usan, se buscan ARRIBA, junto al nombre.
+>
+> Son icono y nada más, así que aquí SÍ se les pide el ancho: la regla de
+> la 312 dice que un control con texto mide lo que mide su palabra y uno
+> de icono mide 44. Con ratón bajan a 36, que es lo que hace que la
+> cabecera no pese más que el título que acompaña.
+
+**S1528.200** · `css/mi-coleccion.css` · antes de `.mc-menu-caja {`
+
+> Aquí vivía `.mc-album-iconos`, la fila de cuatro iconos de la cabecera
+> (fuera en la tanda 475). Ahora es UN botón con un menú detrás, y el que
+> se coloca a la derecha es la caja del menú.
+
+**S1528.201** · `css/mi-coleccion.css` · antes de `.mc-icono-mando.activa,`
+
+> Puesto: el relleno del icono no basta —son de trazo— así que lo que
+> cambia es la chapa entera. Vale para la estrella y para el modo de
+> marcar varias, que son los dos que GUARDAN un estado.
+
+**S1528.202** · `css/mi-coleccion.css` · antes de `.mc-diapos {`
+
+> ── EL PANEL: AQUÍ VIVÍA LA TIRA DE TARJETAS (tanda 410) ──
+> Se la llevó la 440 del Panel y la 459 del álbum, que era el último sitio
+> donde quedaba. Lo que la mató no fue el gusto: una tira de tarjetas con
+> CIFRAS no se deslizaba sola —sus hijos cedían antes de desbordar, la
+> lección de la 320— y aunque se deslizara, una cifra cortada por el borde
+> se lee como un fallo. Las tarjetas siguen (`.mc-diapo`); lo que se fue
+> es la tira. Las flechas se quedan, que las usa el archivador de pliegos.
+>
+> La rejilla que la sustituye (tanda 440). `auto-fit` y no un
+> número de columnas: las tarjetas son tres o cuatro según lo que tengas
+> —el balance solo sale si es tu colección—, y una rejilla de tres fijas
+> dejaría un hueco cuando son dos.
+
+**S1528.203** · `css/mi-coleccion.css` · antes de `.mc-diapo {`
+
+> MÁS COMPACTAS (tanda 461). PINGU: «los slides con las estadísticas del
+> set también son más pequeñitos [en Dex]». Un dato de una línea no
+> necesita 16 px de aire por cada lado ni una cifra de titular: lo que
+> hace que se lea de un vistazo es el CONTRASTE entre el rótulo y la
+> cifra, no el tamaño absoluto de la cifra.
+
+**S1528.204** · `css/mi-coleccion.css` · antes de `.mc-diapo-lista li span {`
+
+> El nombre cede y la cifra no: al revés, un nombre largo empuja al euro
+> fuera de la tarjeta.
+
+**S1528.205** · `css/mi-coleccion.css` · antes de `.mc-burbujas {`
+
+> ── LA BURBUJA (tanda 411) ──
+> PINGU: «las carpetas también me gustaría que fuesen como en las
+> expansiones, mismo tamaño, me gustan mucho esas burbujas, esos
+> cuadrados». Es la misma forma que `.mc-set-tarjeta`: cabecera de alto
+> fijo con el dibujo centrado y, debajo, el nombre y su pie. Lo que
+> cambia es que el fondo no sale de un logo sino del color elegido.
+
+**S1528.206** · `css/mi-coleccion.css` · antes de `.mc-burbuja-cabecera {`
+
+> Mismo alto que la cabecera de una expansión: es lo que hace que las dos
+> rejillas se lean como la misma cosa.
+
+**S1528.207** · `css/mi-coleccion.css` · antes de `font-size: var(--t-3xl);`
+
+> 34 px a pelo era justo `--t-3xl`: el número existía en la escala y se
+> escribió igualmente. Un tamaño suelto es el principio de una segunda
+> escala.
+
+**S1528.208** · `css/mi-coleccion.css` · antes de `.mc-burbuja-portada {`
+
+> La portada de un álbum sin adorno: la carta, recortada y oscurecida
+> para que el nombre de debajo siga leyéndose.
+
+**S1528.209** · `css/mi-coleccion.css` · antes de `.mc-burbuja .mc-barra {`
+
+> La barra, sin estirarse: `.mc-barra` nace con `flex: 1 1 200px` para
+> vivir en una fila, y aquí la caja es una columna.
+
+**S1528.210** · `css/mi-coleccion.css` · antes de `.mc-dlg-adorno {`
+
+> La ventana del adorno: centrada y acotada, no pegada a un lado como el
+> panel de filtros. Lo de dentro se desplaza; la cabecera y el pie, no.
+
+**S1528.211** · `css/mi-coleccion.css` · antes de `margin: auto;`
+
+> `auto` a los cuatro lados: un `dialog` modal se centra solo, pero
+> cualquier margen puesto a 0 lo pega a ese lado.
+
+**S1528.212** · `css/mi-coleccion.css` · antes de `@media (max-width: 599px) {`
+
+> AQUÍ ESTABA `.mc-tocar-caja` (fuera en la 461), la chapa de «Al
+> añadir» con su panel colgando. PINGU: «al añadir, eso yo lo quitaría».
+> El ajuste sigue, en los ajustes de la colección, que es donde se busca
+> un ajuste.
+
+**S1528.213** · `css/mi-coleccion.css` · antes de `@media (max-width: 599px) {`
+
+> ── La cabecera en el móvil (tandas 412 y 440) ──
+> AQUÍ VIVÍA la tira de cifras que se desliza, con su máscara de la 439.
+> Las dos sobran desde que las cifras no llevan caja: cuatro cifras sin
+> recuadro caben en una fila de 390 px, así que no hay nada que deslizar
+> ni, por tanto, nada que avisar. La 412 arregló el ALTO de cuatro cajas
+> grandes y la 439 disimuló el corte que eso creaba; quitar la caja
+> resuelve las dos de una vez, que es por lo que el repaso de la 440
+> empezó por aquí y no por los colores.
+>
+> Solo queda bajar el aire, que en un móvil pesa.
+
+**S1528.214** · `css/mi-coleccion.css` · antes de `.mc-anillo {`
+
+> ── El anillo de la Pokédex (tanda 414) ──
+> Es el mismo dato que el pie, pero un número suelto no dice si vas por
+> la mitad o por el final. Un `conic-gradient` y un agujero encima: ni
+> dependencia ni dibujo, es un fondo.
+
+**S1528.215** · `css/mi-coleccion.css` · antes de `.mc-set-rotulo {`
+
+> El nombre de la colección DENTRO de la cabecera (tanda 415), para
+> cuando no hay ni logo ni símbolo. Un cuadro de color vacío no dice qué
+> colección es; el nombre sí, y el de abajo se queda para el lector de
+> pantalla.
+
+**S1528.216** · `css/mi-coleccion.css` · antes de `.mc-tira-flecha {`
+
+> ── Las flechas, sin barra (tanda 415) ──
+> PINGU: «dale sin scroll y que haya una flechita para moverlo para un
+> lado en una esquina, así más moderno». Las usa el archivador de pliegos;
+> su `.mc-tira-caja` se fue con la tira en la 459, y quien las coloca es
+> el `position: relative` de `.mc-archivador-caja`.
+
+**S1528.217** · `css/mi-coleccion.css` · antes de `@media (pointer: coarse) {`
+
+> Con el dedo no hacen falta: se desliza, y dos círculos encima de las
+> tarjetas tapan justo lo que hay que leer.
+
+**S1528.218** · `css/mi-coleccion.css` · antes de `.mc-tira-flecha[hidden] {`
+
+> `display: grid` en la clase GANA al `[hidden]` del navegador, que es
+> una regla de etiqueta: la flecha apagada se seguía viendo. Es la misma
+> trampa de siempre —quien gana es la regla más fuerte, no la última— y
+> aquí solo se nota mirando.
+
+**S1528.219** · `css/mi-coleccion.css` · antes de `.mc-cambio-pasos {`
+
+> ── Los cambios, por delante (tanda 415) ──
+> El problema no eran las tarjetas de quien encaja contigo: era que sin
+> nada apuntado la pantalla eran cuatro cajas grises seguidas, que es
+> como la ve todo el mundo la primera vez.
+
+**S1528.220** · `css/mi-coleccion.css` · antes de `.mc-album-rejilla {`
+
+> ── Una expansión es una REJILLA (tanda 417) ──
+> PINGU: «mira las expansiones cómo se muestran, quiero lo mismo; el
+> formato álbum dejémoslo solamente para los álbumes soñados y punto».
+> Un archivador de pliegos ordena lo que TÚ montas, carta a carta; una
+> expansión ya viene ordenada y lo que se quiere es verla entera.
+
+**S1528.221** · `css/mi-coleccion.css` · antes de `@media (max-width: 560px) {`
+
+> TRES POR FILA EN EL MÓVIL (tanda 550). PINGU: «en las expansiones salen
+> de 2 en 2 y son demasiado grandes; me gustaría 3 para que quepan más
+> cartas por página sin tener que scrollear tanto».
+> Con el mínimo en 120 px no caben tres en un teléfono —3×120 + 2 huecos
+> de 16 son 392 y la pantalla útil son ~330—, así que salían dos. Aquí se
+> PIDEN tres y se achica el hueco: 104 px por carta, que es exactamente lo
+> que mide una carta de la Pokédex, donde los mandos ya se usan bien.
+
+**S1528.222** · `css/mi-coleccion.css` · antes de `.mc-tira-datos {`
+
+> ── LOS DATOS DE UNA EXPANSIÓN: UNA TIRA QUE SE DESLIZA (tanda 467) ──
+>
+> PINGU, con Dex al lado: «las estadísticas, en deslizables, ¿ves que se
+> pueden deslizar? Pues igual».
+>
+> La 459 las sacó de una tira y las puso en rejilla, y el motivo que
+> escribió —«una cifra cortada por el borde se lee como un fallo»— era el
+> de la 439. Pero el síntoma que se midió entonces era otro: las tres
+> tarjetas se encogían a 97 px CADA UNA. No es que la tira estuviera mal,
+> es que NO SE DESLIZABA — un hijo de flex cede antes de desbordar (la
+> lección de la 320) y le faltaba el `flex-shrink: 0`.
+>
+> Con él puesto, lo que asoma por el borde es la tarjeta DE AL LADO y no
+> la mitad de la que estás leyendo, que es la diferencia entre «hay más» y
+> «se ha roto». Y los puntos de debajo lo dicen con todas las letras, que
+> es lo que la 439 intentó decir con una máscara.
+
+**S1528.223** · `css/mi-coleccion.css` · antes de `.mc-tira-datos {`
+
+> Y desde la tanda 476 va por CLASE y no por el identificador de la caja:
+> la Pokédex pidió la misma tira —PINGU: «la Pokédex tiene que ser
+> igual»— y copiar cuatro reglas con otro `#id` delante es exactamente
+> cómo se separan dos cosas que tenían que ser una.
+
+**S1528.224** · `css/mi-coleccion.css` · antes de `margin-inline: calc(var(--e-xl) * -1);`
+
+> De borde a borde de la PANTALLA: una tira que empieza y acaba con
+> margen no parece que siga (la misma razón que en `.mc-mandos`).
+
+**S1528.225** · `css/mi-coleccion.css` · antes de `flex: 0 0 86%;`
+
+> LOS TRES VALORES, y el que importa es el del medio: `flex-shrink: 0`.
+> Sin él la tira cabe siempre… con las tarjetas aplastadas.
+
+**S1528.226** · `css/mi-coleccion.css` · antes de `@media (min-width: 900px) {`
+
+> Con sitio de sobra no hay nada que deslizar: las tres en fila y los
+> puntos fuera, que no dirían nada.
+
+**S1528.227** · `css/mi-coleccion.css` · antes de `grid-auto-flow: column;`
+
+> `auto-flow: column` y no `repeat(3, 1fr)` (tanda 476): la Pokédex
+> pinta DOS tarjetas o tres según si «el que menos» es otro que «el
+> que más», y una rejilla de tres fijas le dejaría un hueco vacío.
+
+**S1528.228** · `css/mi-coleccion.css` · antes de `.mc-puntos {`
+
+> ── LOS PUNTOS ──
+> Dicen cuántas tarjetas hay y en cuál estás. Son botones y no adornos:
+> pulsar uno lleva a su tarjeta, que es lo que espera quien los ve.
+
+**S1528.229** · `css/mi-coleccion.css` · antes de `display: grid;`
+
+> El BLANCO que se pulsa mide 24 px aunque el punto mida 6: lo que hace
+> que un punto se pueda tocar es su caja, no su dibujo (la regla de la
+> 312).
+> Y el dibujo se centra con `place-items` y no con relleno: un relleno
+> de 9 px para centrar un punto de 6 en una caja de 24 es un número
+> impar elegido por la resta, que es justo lo que la escala de la 310
+> prohíbe — y además se rompe en cuanto el punto cambia de tamaño, como
+> le pasa al activo.
+
+**S1528.230** · `css/mi-coleccion.css` · antes de `.mc-tira-datos .mc-anillo {`
+
+> Por CLASE desde la tanda 476: la Pokédex tiene su propio anillo en la
+> primera tarjeta y una tarjeta de datos tiene que leerse igual en las dos
+> pantallas. Antes esto colgaba de `#mcAlbumProgreso` y el anillo de la
+> Pokédex se quedaba debajo de la cifra, en vez de en su esquina.
+
+**S1528.231** · `css/mi-coleccion.css` · antes de `top: var(--e-md);`
+
+> A juego con el relleno de la tarjeta, que bajó a `--e-md` en la 461:
+> un elemento que flota en una esquina tiene que seguir al relleno o se
+> queda descolgado.
+
+**S1528.232** · `css/mi-coleccion.css` · antes de `.mc-tira-datos > .mc-diapo:first-child .mc-diapo-titulo {`
+
+> Y como flota, el título le reserva el sitio: son 72 px de anillo más su
+> aire, una MEDIDA y no un paso (por encima de 32 solo se le pide seguir
+> en la retícula de 4). Sin esto el título no se recorta ni da error: se
+> mete DEBAJO del anillo en cuanto crece una palabra.
+
+**S1528.233** · `css/mi-coleccion.css` · antes de `#mcAlbumProgreso .mc-diapo:first-child .mc-barra-fila .mc-barra {`
+
+> La primera tarjeta ocupa la fila entera, así que sus tres barras caben
+> en una línea cada una: hay que DESHACER el apilado que la escala de la
+> 398 hace por debajo de 560 px, que aquí partía cada barra en tres
+> renglones y estiraba la tarjeta sin motivo.
+
+**S1528.234** · `css/mi-coleccion.css` · antes de `@media (max-width: 899px) {`
+
+> Las otras dos van a media fila —163 px en un móvil— y ahí «nombre ·
+> barra · número» no cabe: el nombre se recortaba a «Pokém…» y a la barra
+> le quedaban 18 px, que no dibujan nada. Lo que se cae es la BARRA, que
+> es la parte decorativa; los dos DATOS se quedan, uno a cada lado.
+
+**S1528.235** · `css/mi-coleccion.css` · antes de `.mc-archivador-caja {`
+
+> ── Las flechas del archivador, a los lados (tanda 418) ──
+> PINGU: «los botones de anterior y siguiente deberían ir a la izquierda
+> y a la derecha, y las páginas quizá abajo, para no recargar demasiado
+> la parte de arriba con botones y filtros». Son las mismas flechas que
+> las de la tira: una pieza y no dos que se parecen.
+
+**S1528.236** · `css/mi-coleccion.css` · antes de `@media (pointer: coarse) {`
+
+> Con el dedo las flechas de la tira se esconden —se desliza—, pero el
+> archivador NO se desliza: sus flechas son la única forma de pasar de
+> pliego, así que aquí sí se pintan.
+
+**S1528.237** · `css/mi-coleccion.css` · antes de `.mc-dlg-adorno form {`
+
+> El cuerpo del diálogo se desplaza y el pie se queda (tanda 419). Sin
+> esto, en una pantalla de móvil el diálogo crecía más que la ventana y
+> el botón de «Crear» se salía por abajo: no había forma de crear una
+> carpeta desde el teléfono. Lo cazó la prueba del archivador, que no iba
+> de esto —«element is outside of the viewport»—.
+
+**S1528.238** · `css/mi-coleccion.css` · antes de `.mc-vacio-buscar {`
+
+> ══════════════════════════════════════════════════════════════════
+> BUSCAR EN TODO EL CATÁLOGO (tanda 447)
+> ══════════════════════════════════════════════════════════════════
+
+**S1528.239** · `css/mi-coleccion.css` · antes de `.mc-vacio-buscar {`
+
+> EL ESTADO VACÍO. PINGU: «cuida mucho el apartado visual, que no sea una
+> función cutre y pocha». Así que no es un párrafo gris con un botón
+> debajo: es una pieza centrada, con aire, donde lo que manda es el
+> escáner y el texto explica qué puedes escribir.
+>
+> Y no vive para siempre: en cuanto escribes dos letras desaparece y deja
+> el sitio a los resultados — igual que en Dex.
+
+**S1528.240** · `css/mi-coleccion.css` · antes de `.mc-vacio-buscar {`
+
+> Alineado con el buscador, no centrado en la columna. El buscador tiene
+> tope de 520 px (tanda 444) y arranca a la izquierda; con este bloque
+> centrado en los 840 de la columna, los dos se veían descolgados el uno
+> del otro en un portátil. Mismo ancho y mismo borde izquierdo: una
+> columna sola.
+
+**S1528.241** · `css/mi-coleccion.css` · antes de `.mc-sugerencia {`
+
+> Las sugerencias son EJEMPLOS QUE SE PULSAN, no texto en negrita: quien
+> no sepa qué escribir toca una y ve el resultado. Van en línea dentro de
+> la frase, que es la excepción de la regla de los 44 px que ya está
+> declarada en test-tanda-312.
+
+**S1528.242** · `css/mi-coleccion.css` · antes de `.mc-resultados .mc-resultado {`
+
+> LOS RESULTADOS. Una rejilla de cartas con su nombre y su colección
+> debajo — aquí el nombre SÍ va fuera, porque buscando por «Pikachu 25»
+> lo que se compara es cuál de las veinte es.
+
+**S1528.243** · `css/mi-coleccion.css` · antes de `.mc-resultado-foto {`
+
+> El mismo hueco reservado y el mismo «si la imagen no llega, el nombre»
+> de la tanda 441: aquí hay MÁS cartas sin escaneo que en ningún otro
+> sitio, porque se busca en el catálogo entero y no en lo tuyo.
+
+**S1528.244** · `css/mi-coleccion.css` · antes de `.mc-sentido {`
+
+> El interruptor de sentido: UNA pregunta con dos respuestas. Dos botones
+> sueltos la contarían como dos preguntas, y entonces «ninguna puesta» y
+> «las dos puestas» serían estados posibles que aquí no existen.
+
+**S1528.245** · `css/mi-coleccion.css` · antes de `min-height: 48px;`
+
+> Una lista que se recorre con el pulgar: 48 y no 44. Es una MEDIDA
+> —por encima de 32— y sigue en la retícula de 4.
+
+**S1528.246** · `css/mi-coleccion.css` · antes de `.mc-orden-flecha {`
+
+> La flecha del botón de la barra dice el sentido sin gastar una palabra,
+> que en una barra que se desliza es sitio que no hay.
+
+**S1528.247** · `css/mi-coleccion.css` · antes de `.mc-vistazo-sets {`
+
+> El vistazo de Expansiones del Panel, a UNA FILA (tanda 451). PINGU:
+> «muestra cuatro expansiones y no tiene sentido porque son tres columnas
+> máximo; debería estar mostrando tres, igual que tus cartas».
+>
+> Mismo truco que `.mc-vistazo-cartas`, y por el mismo motivo: cuántas
+> caben depende del ancho —tres en un escritorio, una en un móvil—, así
+> que cortar a tres en el JavaScript dejaría una huérfana en cualquier
+> otro ancho. Se pide una fila y las que sobren caen en filas de alto
+> cero, que el recorte se lleva.
+
+**S1528.248** · `css/mi-coleccion.css` · antes de `row-gap: 0;`
+
+> Lo mismo que en `.mc-vistazo-cartas`: las filas sobrantes miden cero
+> pero sus huecos no, y por esa rendija asoma la fila siguiente.
+
+**S1528.249** · `css/mi-coleccion.css` · antes de `#mcMasEstadisticas > .mc-vistazo {`
+
+> Las estadísticas son un bloque más del Panel desde la tanda 451, pero
+> viven en SU propio contenedor (`#mcMasEstadisticas`) y no dentro de
+> `.mc-vistazos`, así que no heredan su hueco: sin esto, su título
+> aparecía pegado al párrafo del bloque de arriba y los dos se leían como
+> uno. El mismo paso que separa a los demás.
+
+**S1528.250** · `css/mi-coleccion.css` · antes de `.mc-migas {`
+
+> Los filtros de dentro de un Pokémon van en el MISMO panel que los de
+> Buscar desde la tanda 455, así que aquí no hace falta nada: la barra es
+> `.mc-filtros` + `.mc-mandos`, que ya existen.
+>
+> La primera versión (453) los puso sueltos en la pantalla, apostando a
+> que casi siempre quedaría un grupo. En un Bulbasaur con 31 cartas
+> quedaron TRES, con siete rarezas: 300 px de chips antes de ver una
+> carta. La apuesta era razonable y salió mal — y lo que la deshace no es
+> una regla nueva, es una captura.
+
+**S1528.251** · `css/mi-coleccion.css` · antes de `.mc-migas {`
+
+> LA MARCA DE LA RAREZA se fue a `css/carta-holo.css` (tanda 463). Allí
+> va porque la pintan CUATRO páginas —la ficha de una carta, el catálogo,
+> la colección de otra persona y esta—, y esa es la hoja que cargan las
+> cuatro. Aquí solo queda cómo la coloca el chip.
+> Es la regla de la 299 al pie de la letra: el barrido sigue los IMPORTS,
+> así que en cuanto `carta-nucleo.js` importó `rarezas.js` las tres
+> páginas de carta «usaron» estas clases sin cargar esta hoja.
+
+**S1528.252** · `css/mi-coleccion.css` · antes de `.mc-migas {`
+
+> ── LAS MIGAS DE PAN (tanda 474) ──
+>
+> Las cuatro pantallas con un «dentro» —una expansión, un Pokémon, una
+> carpeta y un álbum soñado— llevaban su propia chapa de volver, escrita
+> cuatro veces y con tres pintas distintas según la tanda que la hubiera
+> tocado por última vez. PINGU: «estás ocupando mucho espacio arriba… el
+> botón de volver atrás, yo quitaría ese botón».
+>
+> Y OJO CON CONFUNDIR ESTO con lo que PINGU lleva cuatro tandas pidiendo
+> que no haya: un «enlace pocho» es un `link-btn` azul y subrayado metido
+> en una fila de botones. Una miga no va subrayada, no va del azul de los
+> enlaces y no compite con nada — es un rótulo gris encima del título.
+
+**S1528.253** · `css/mi-coleccion.css` · antes de `.mc-miga {`
+
+> Un BOTÓN (856, SCHEMA 856): 44 de alto, borde y flecha; antes era un
+> rótulo de 12 px que nadie veía. `--text-mid` y no `--text-dim`: se pulsa.
+
+**S1528.254** · `css/mi-coleccion.css` · antes de `.mc-album-barra > .mc-album-migas {`
+
+> En la expansión, la miga va DENTRO de la fila del logo (856): en el PC a
+> la izquierda del logo, y en el móvil en su propia línea encima.
+
+**S1528.255** · `css/mi-coleccion.css` · antes de `.mc-album-pegada {`
+
+> LA BARRA PEGADA DEL MÓVIL (856). Al bajar por una expansión, el nombre y
+> la flecha se quedan arriba, donde la barra del sitio acaba de apartarse
+> (la 709): volver no obliga a subir toda la lista. Solo en el móvil.
+
+**S1528.256** · `css/mi-coleccion.css` · antes de `.mc-menu-caja > summary {`
+
+> ── EL MENÚ DE ⋮ DE UNA EXPANSIÓN (tanda 475) ──
+>
+> PINGU: «estás ocupando mucho espacio arriba… he pensado en poner tres
+> puntos como pasa en la aplicación de Dex». Eran cuatro iconos en fila, y
+> cuatro iconos seguidos sin una palabra al lado son un acertijo: hay que
+> pulsarlos para saber qué hacen. Dentro del menú caben con su nombre.
+>
+> El dibujo es el mismo que el de `.mc-ajustes`, que es de donde sale: un
+> panel que cuelga de su botón, pegado por la derecha. Lo que cambia es
+> que ahora lleva opciones y no un solo ajuste.
+
+**S1528.257** · `css/mi-coleccion.css` · antes de `top: calc(100% + var(--e-xs));`
+
+> A la DERECHA y no a la izquierda: el botón está al final de la
+> cabecera, así que un panel anclado por la izquierda se saldría de la
+> pantalla en un móvil.
+
+**S1528.258** · `css/mi-coleccion.css` · antes de `.mc-menu-opcion {`
+
+> Una opción es texto, así que se le pide ALTO y no ancho (la regla de la
+> 312): estirarla a 44 de ancho dejaría un área invisible pisando a la de
+> al lado. Aquí los 44 van SIEMPRE y no solo detrás de `pointer: coarse`,
+> porque una lista de opciones no es un control denso: no hay nada que
+> apretar.
+
+**S1528.259** · `css/mi-coleccion.css` · antes de `color: var(--text);`
+
+> `--text` y no `--text-mid`: esto se pulsa Y se lee (la regla de la
+> 311), y además es la única forma de llegar a estas cuatro cosas.
+
+**S1528.260** · `css/mi-coleccion.css` · antes de `background: var(--bg);`
+
+> `--bg` es el fondo de la página: encima de `--white` se lee como un
+> resalte suave, que es justo lo que pide una opción de menú. Aquí había
+> un `--bg-soft` QUE NO EXISTE (lo puso la 475), así que el resalte no se
+> pintaba — y un token inventado no da ningún error: la regla
+> sencillamente no hace nada. Lo cantó `test-tanda-299`.
+
+**S1528.261** · `css/mi-coleccion.css` · antes de `.mc-menu-opcion[aria-checked='true'],`
+
+> La puesta se marca, y por los DOS atributos: el menú del ⋮ usa
+> `aria-pressed` (son interruptores) y el de la vista `aria-checked` (es
+> una pregunta con tres respuestas). Sin esto, la hoja de la vista se abre
+> sin decir cuál tienes puesta — que es justo lo que se va a mirar.
+
+**S1528.262** · `css/mi-coleccion.css` · antes de `#mcCarpetasPanel .mc-burbujas {`
+
+> ── Dentro de una carpeta: subcarpetas, y luego cartas (tanda 477) ──
+>
+> Los dos bloques se tocaban: el borde de abajo de la última burbuja era
+> el borde de arriba de la primera carta, y la de debajo —«Álbumes
+> soñados»— empezaba pegada a la última carta. No se pisaban, pero sin un
+> hueco entre ellos se leen como una sola cosa revuelta, que es
+> exactamente lo que PINGU llama «pocho».
+>
+> Va por el identificador del panel y no por `.mc-burbujas` a secas: esa
+> clase la usan también los álbumes soñados, que ahí sí van pegados a su
+> rótulo.
+
+**S1528.263** · `css/mi-coleccion.css` · antes de `#mcCarpetaBuscadorCaja {`
+
+> El buscador lleva su hueco por lo mismo: en una expansión lo pone la
+> fila de mandos que va justo debajo, y aquí debajo va el contenido.
+
+**S1528.264** · `css/mi-coleccion.css` · antes de `#mcAlbumVistaMenu {`
+
+> ── LAS TRES VISTAS DE UNA EXPANSIÓN (tanda 478) ──
+>
+> PINGU, enumerando la barra de Dex: «un botón que si le das te sale el
+> desplegable si lo quieres ver en grid, en lista o en binder». Son tres
+> cosas distintas de verdad y no tres tamaños: el archivador es la de
+> APUNTAR (con sus mandos), la cuadrícula la de MIRAR y la lista la de
+> BUSCAR.
+
+**S1528.265** · `css/mi-coleccion.css` · antes de `#mcAlbumVistaMenu {`
+
+> Dentro de la hoja, las tres opciones se reparten el ancho: una lista de
+> tres cosas en una bandeja que ocupa la pantalla entera con los renglones
+> pegados a la izquierda se lee como un menú cortado.
+
+**S1528.266** · `css/mi-coleccion.css` · antes de `grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));`
+
+> 96 px es el ancho al que una carta todavía se reconoce de un vistazo;
+> por debajo es un cromo de color. Con `auto-fill` caben cuatro en un
+> móvil y once en un escritorio, que es «ver el set entero».
+
+**S1528.267** · `css/mi-coleccion.css` · antes de `aspect-ratio: 245 / 342;`
+
+> El hueco reservado ANTES de que llegue la imagen (regla de la casa):
+> sin él la rejilla da un salto por cada escaneo que entra.
+
+**S1528.268** · `css/mi-coleccion.css` · antes de `position: relative;`
+
+> `position: relative` y no por gusto: las que NO tienes llevan filtro y
+> opacidad, y las dos cosas crean un contexto de apilamiento que las
+> pone POR ENCIMA del nombre. Al quitárselos a las que sí tienes, la
+> imagen perdía lo único que la mantenía arriba y la carta se veía en
+> negro — es el fallo de la 470, que vive en cuanto se pinta un hueco
+> con un nombre debajo de una foto.
+
+**S1528.269** · `css/mi-coleccion.css` · antes de `min-height: 44px;`
+
+> Lo que se pulsa mide 44 (regla de la 312). Aquí va SIEMPRE y no solo
+> con el dedo: una lista de renglones no es un control denso.
+
+**S1528.270** · `css/mi-coleccion.css` · antes de `.mc-album-fila-nombre {`
+
+> `min-width: 0` para que el recorte funcione: `text-overflow` no hace
+> nada sobre un hijo de flex sin él (la lección de la 320).
+
+**S1528.271** · `css/mi-coleccion.css` · antes de `.mc-album-fila-rareza {`
+
+> La rareza se cae en el móvil: el nombre es lo que se busca, y a 390 px
+> «Rara Ilustración Especial» se come la fila entera.
+
+**S1528.272** · `css/mi-coleccion.css` · antes de `.mc-imagen-cuerpo {`
+
+> Mi colección en una imagen (tanda 571): la previsualización y sus dos
+> botones. El lienzo mide 1080 × 1350 y se enseña a un tercio.
+
+**S1528.273** · `css/mi-coleccion.css` · antes de `.mc-panel-cifra {`
+
+> Desde la 1174 `.mc-panel-cifra` lleva el molde `.mc-cifra-ficha`; aquí queda
+> solo lo suyo.
+
+**S1528.274** · `css/mi-coleccion.css` · antes de `.mc-valor-un-punto {`
+
+> La gráfica con un solo punto (651): la raya de base; el punto es la
+> misma marca que la del último día de una línea (653). Y a la mitad de
+> alto: 180 px para un punto son 180 px de nada.
+
+**S1528.275** · `css/mi-coleccion.css` · antes de `.mc-album-marcando .mc-mas {`
+
+> ── LOS MANDOS DEL BOLSILLO DE UN ÁLBUM SOÑADO (578; restaurados en la 573) ──
+> Los pinta `albumes.js` en «Ordenar y quitar»: el barrido de la 299 no
+> los caza (clases pintadas sin regla) y la 565 los borró un día entero.
+> Desde la 578 la carta se ARRASTRA (js/mi-coleccion/arrastre.js); las
+> flechas se quedan para el teclado.
+
+**S1528.276** · `css/mi-coleccion.css` · antes de `@media (min-width: 700px) {`
+
+> Mi colección en una imagen, más grande en escritorio (tanda 574).
+> PINGU: «en ordenador podría ser más grande; en móvil está bien». A un
+> tercio del tamaño real no se leía; a 560 px sí, y cabe en la bandeja.
+
+**S1528.277** · `css/mi-coleccion.css` · antes de `width: min(100% - var(--e-lg) * 2, 640px);`
+
+> `width` además de `max-width`: la bandeja de escritorio fija el
+> ANCHO, y un máximo mayor no estira lo que ya está fijado.
+
+**S1528.278** · `css/mi-coleccion.css` · antes de `.mc-editor-quitar {`
+
+> El «Quitar de mi colección» de la ficha (tanda 574): al final del
+> bloque de tu copia, pequeño y en rojo.
+
+**S1528.279** · `css/mi-coleccion.css` · antes de `.mc-esq i {`
+
+> ── Los esqueletos de carga (675): la silueta de lo que va a llegar.
+> Comparten el barrido de components.css (@keyframes shimmer). ──
+
+**S1528.280** · `css/mi-coleccion.css` · antes de `.mc-hueco { display: block; }`
+
+> Los huecos de una expansión antes de sus cartas (977): del tamaño de la
+> casilla de verdad, quietos (sin latido), para que al llegar no se mueva nada.
+
+**S1528.281** · `css/mi-coleccion.css` · antes de `.mc-set-cab {`
+
+> ── 710: el anillo de progreso y la fila compacta del móvil ──
+> El porqué, en SCHEMA 710. El anillo es un conic-gradient con `--pct`.
+
+**S1528.282** · `css/mi-coleccion.css` · antes de `.mc-set-anillo > i {`
+
+> El aro va en su propio `<i>`: la máscara que lo vacía por dentro se
+> comería también la cifra si fuera su hija.
+
+**S1528.283** · `css/mi-coleccion.css` · antes de `.mc-bolsillo-enlace,`
+
+> El menú del navegador al mantener pulsada una foto taparía el gesto de
+> marcar (iOS); la foto se sigue abriendo con un toque normal.
+
+**S1528.284** · `css/mi-coleccion.css` · antes de `.mc-resumen {`
+
+> ── 715: el Panel como una cartera (SCHEMA 715) ──
+> El valor arriba, en grande y a lo ancho, con su cambio del mes; debajo,
+> las otras tres cifras en fichas. La gráfica no repite la cifra grande.
+
+**S1528.285** · `css/mi-coleccion.css` · antes de `body:has(#mcCartas:empty) #mcFuente { visibility: hidden; }`
+
+> La nota de los precios va debajo de las cartas: hasta que haya cartas, no
+> se ve (se veía arriba y las cartas la empujaban, 981).
+
+**S1528.286** · `css/mi-coleccion.css` · antes de `.mc-panel-filtros .mc-seg-chips,`
+
+> En los paneles de filtros, las opciones son pastillas sueltas —como los
+> chips de «Cartas»— y no un bloque oscuro; las energías, en redondo.
+
+**S1528.287** · `css/mi-coleccion.css` · antes de `.mc-cartera-grafica {`
+
+> La caja de la gráfica no deja salir el margen de su primera línea (1525):
+> con el esqueleto se salía y con la gráfica no, y al llegar crecía 4 px.
+
+**S1528.288** · `css/mi-coleccion.css` · antes de `.mc-vistazo-ficha {`
+
+> UNA FICHA DE CARTA PARA LAS DOS TIRAS (925 → 1175, V2): la carta, el
+> dato en negrita (lo que vale una copia, o cuándo la metiste) y el nombre
+> debajo, recortado.
+
+**S1528.289** · `css/mi-coleccion.css` · antes de `.mc-set-filas {`
+
+> LAS EXPANSIONES DEL PANEL EN FILAS (1175, V3): logo, nombre con su barra y
+> «14 / 252»; dos por fila en el PC, una en el móvil.
+
+**S1528.290** · `css/mi-coleccion.css` · antes de `.mc-acciones-rejilla .mc-compartir:not(.hidden) {`
+
+> «MÁS» (1176): la privacidad vive dentro de la fila de chips, con sus
+> hijos como chips más. `:not(.hidden)`, o el `display` le ganaría al
+> `.hidden` con que arranca.
+
+**S1528.291** · `css/mi-coleccion.css` · antes de `.mc-vista-cab {`
+
+> MOVIMIENTOS Y RANKING (1171): las vistas enteras de dos bloques del
+> Panel. La cabecera es la miga de volver, el título y los mandos en UNA
+> fila (1034); las filas son las `.mc-movida` del bloque.
+
+**S1528.292** · `css/mi-coleccion.css` · antes de `.mc-vista-tramo {`
+
+> AÑADIDAS (1172): los tramos de días y el campo de lo pagado, fuera del
+> enlace de la fila (un campo dentro de un enlace no se puede escribir).
+
+**S1528.293** · `css/mi-coleccion.css` · antes de `.mc-balance {`
+
+> LO PAGADO, UNA LÍNEA SECUNDARIA (1173 → 1174, PINGU: «no me gusta que
+> ocupe tanto espacio; es algo muy opcional»): bajo la gráfica, como la
+> línea de cartas · distintas · expansiones.
+
+**S1528.294** · `css/mi-coleccion.css` · antes de `.mc-cifra-ficha {`
+
+> UN MOLDE DE FICHA DE CIFRA (1174, V1; `.mc-ficha` ya era la ficha de la carta, por eso el nombre): Cambios y Tu mes (y lo que venga)
+> con la misma pinta: fondo `--ice`, sin borde, cifra en Outfit.
+
+**S1528.295** · `css/mi-coleccion.css` · antes de `#mcPanelResumen { display: flex; flex-direction: column; gap: var(--e-xl); }`
+
+> EL PANEL «A · CARTERA» (noviembre de 2026; antes 1177/1178, SCHEMA): la
+> cartera a lo ancho con la gráfica grande y, debajo, cuatro bloques con el
+> mismo molde: Movimientos, Ranking y Últimas añadidas (tiras de ocho cartas
+> en el PC, tres en el móvil) y las expansiones en baldosas con su logo. Al
+> final, la fila de chips de «Más». Nada más: ni cifras de reojo, ni lo
+> pagado, ni frases. Las cajas de dentro se abren (`display: contents`) y
+> cada bloque lleva su número. Igual en el PC y en el móvil.
+
+**S1528.296** · `css/mi-coleccion.css` · antes de `#mcPanelResumen .mc-cartera .mc-valor-lienzo,`
+
+> La caja Y el dibujo, al mismo alto (1181): con solo la caja crecida el SVG
+> se quedaba en sus 128 y dejaba un hueco debajo. 140 y 112: con 200 y 160
+> la gráfica se comía media pantalla (PINGU). Lo del móvil va DETRÁS, o esta
+> regla le gana por orden (pasaba con la cifra también).
+
+**S1528.297** · `css/mi-coleccion.css` · antes de `.mc-ficha-cambio {`
+
+> El dato de cambio de una ficha de tira: el tanto por ciento de una
+> movida, en verde o en rojo.
+
+**S1528.298** · `css/mi-coleccion.css` · antes de `.mc-esq-txt { color: transparent; font-style: normal; border-radius: var(--radius-pill); }`
+
+> El esqueleto de una tira con las MISMAS líneas que la de verdad (1525): el
+> texto, transparente; así mide lo mismo y nada salta al llegar.
+
+**S1528.299** · `css/mi-coleccion.css` · antes de `@media (max-width: 599px) {`
+
+> En el móvil, la línea a sangre: de borde a borde, como en la maqueta
+> (24 px es el relleno lateral de `.container`).
+
+**S1528.300** · `css/mi-coleccion.css` · antes de `.mc-era-con-logo {`
+
+> El logo de la era delante de su nombre (1363, de TCGGO). Alto fijo: el
+> hueco está reservado antes de que llegue.
+
+**S1528.301** · `css/mi-coleccion.css` · antes de `@media (min-width: 900px) {`
+
+> En el ordenador, la rejilla de tarjetas de su maqueta (D1): el código y
+> el anillo arriba, el nombre y la cuenta debajo.
+
+**S1528.302** · `css/mi-coleccion.css` · antes de `.mc-hermanos-volver {`
+
+> La fila de volver arriba de la lista (856): donde estaban las pestañas
+> antes de entrar, que es donde se busca la salida.
+
+**S1528.303** · `css/mi-coleccion.css` · antes de `.mc-set-marca img {`
+
+> Encajado en su caja: con `height: 100%` un logo cuadrado salía a 160×160
+> y pisaba el nombre (755).
+
+**S1528.304** · `css/mi-coleccion.css` · antes de `#mcArchivadorZona .mc-album-barra {`
+
+> z-index y no `isolation`: el contexto tiene que quedar POR ENCIMA de lo
+> que sigue, o el menú del ⋮ se abre debajo del buscador (SCHEMA 752).
+
+**S1528.305** · `css/mi-coleccion.css` · antes de `.mc-gemela-sitio {`
+
+> LA EDICIÓN GEMELA (1027): un botón suave (917) pegado al nombre en el PC;
+> en el móvil el mismo elemento vive en la línea del progreso, a la derecha
+> (`colocarGemela`). El nombre de la gemela, en gris, para no pulsar a ciegas.
+
+**S1528.306** · `css/mi-coleccion.css` · antes de `@media (max-width: 760px) {`
+
+> En el móvil (en la línea del progreso) el chip dice solo «Edición
+> japonesa ›»: con el nombre de la gemela no cabe al lado de «1 de 6 · 17 %»
+> y la cifra se partía en tres renglones.
+
+**S1528.307** · `css/mi-coleccion.css` · antes de `inset: 0 0 -16px;`
+
+> El brillo no sale de la tira de la expansión por arriba (1164, C1):
+> con `-32px` pisaba el lema de la página.
+
+**S1528.308** · `css/mi-coleccion.css` · antes de `background: #0a7a55;`
+
+> Verde OSCURO fijo: lleva blanco encima (el `--success` de oscuro es
+> claro y daría 2:1).
+
+**S1528.309** · `css/mi-coleccion.css` · antes de `.mc-albts {`
+
+> ── 759: Mis álbumes en una rejilla (AL1) y «Empezar un álbum» (AL2, AL3).
+> El porqué, en SCHEMA.md (tanda 759). ──
+
+**S1528.310** · `css/mi-coleccion.css` · antes de `.mc-albt .mc-barra {`
+
+> La barra, sin estirarse: `.mc-barra` nace con `flex: 1 1 200px` (ver
+> arriba), y en una columna flex eso es ALTO.
+
+**S1528.311** · `css/mi-coleccion.css` · antes de `.mc-albt-caja {`
+
+> La baldosa con su ⋯ (1032): la caja coloca el menú encima de la tapa,
+> arriba a la derecha, fuera del botón de la baldosa.
+
+**S1528.312** · `css/mi-coleccion.css` · antes de `.mc-alb-cabecera {`
+
+> ── 760: el archivador abierto (AL4, AL5, AL6). El porqué, en SCHEMA.md
+> (tanda 760). ──
+
+**S1528.313** · `css/mi-coleccion.css` · antes de `#mcAlbArchivador .mc-hoja:has(> .mc-hoja-esquina) {`
+
+> 767: los bolsillos llevan su «+» abajo a la derecha, como en Expansiones;
+> la hoja deja sitio debajo para la esquina, y así no se pisan.
+
+**S1528.314** · `css/mi-coleccion.css` · antes de `.mc-cartera-reparto {`
+
+> ── 762: los productos sellados (PR1, PR2). El porqué, en SCHEMA.md
+> (tanda 762). ──
+
+**S1528.315** · `css/mi-coleccion.css` · antes de `.mc-albt-portada {`
+
+> ── 764: la portada de un binder (Z4) y lo demás de los álbumes. El porqué,
+> en SCHEMA.md (tanda 764). ──
+
+**S1528.316** · `css/mi-coleccion.css` · antes de `.mc-texto-corto {`
+
+> ── 765/767: Deseos y cambios en el menú y Buscar eligiendo para un
+> bolsillo. El porqué, en SCHEMA.md (tandas 765 y 767). ──
+
+**S1528.317** · `css/mi-coleccion.css` · antes de `.mc-bolsillo-hueco {`
+
+> ── 766: bolsillos con número y destello (AL5) y fundas con relieve (AL4).
+> El porqué, en SCHEMA.md (tanda 766). ──
+
+**S1528.318** · `css/mi-coleccion.css` · antes de `.mc-reparto-leyenda {`
+
+> 1278: lo de cartas y productos, como leyenda DENTRO de la gráfica, abajo
+> a la izquierda (la D de PINGU; el porqué, en SCHEMA). Dos líneas en el
+> móvil y una fila en el PC. El velo de detrás es para que se lea si la
+> línea pasa por debajo.
+
+**S1528.319** · `css/mi-coleccion.css` · antes de `left: calc(var(--e-xl) - var(--e-sm));`
+
+> En el móvil el lienzo sangra 24 px (--e-xl): así el texto de la leyenda
+> cae en la misma columna que «4 cartas · 1 distinta».
+
+**S1528.320** · `css/mi-coleccion.css` · antes de `.mc-prod-barra {`
+
+> ── 769: Productos como Expansiones y la ficha de un producto. El porqué,
+> en SCHEMA.md (tanda 769). ──
+
+**S1528.321** · `css/mi-coleccion.css` · antes de `.mc-prodf.mc-prodf-al-lado[open] {`
+
+> Al lado (como la ficha de una expansión, la 740): una columna fija a la
+> derecha, debajo de la barra, sin tapar la rejilla de la izquierda.
+
+**S1528.322** · `css/mi-coleccion.css` · antes de `.mc-deseos-seg .seg-btn {`
+
+> ── 770: el Mercado y lo común de Deseos y cambios (cuentas del selector,
+> los tres pasos, la baldosa con quién la da). El porqué, en SCHEMA.md
+> (tanda 770). ──
+
+**S1528.323** · `css/mi-coleccion.css` · antes de `.mc-merc.abierta .mc-merc-abrir,`
+
+> La ficha va ENCIMA de la rejilla (939): la rejilla no se toca, y la
+> carta que se ha abierto lleva su marco. Y el aro del cruce, en el avatar
+> de la persona (el cruce es con ella, no con la carta).
+
+**S1528.324** · `css/mi-coleccion.css` · antes de `@media (max-width: 599px) {`
+
+> Tres por fila en el móvil (1033, PINGU: «con dos hay que bajar
+> demasiado»): la baldosa se aprieta (letra menor, filas de una línea) y
+> el − / + de lo que das pasa debajo del «Doy N de M».
+
+**S1528.325** · `css/mi-coleccion.css` · antes de `.mc-q-corto {`
+
+> Deseos y cambios sin título (1034, PINGU: «¿qué pinta eso ahí? Si ya
+> sabes que estás ahí por el menú»): el h2 se queda para quien lee con
+> lector de pantalla. «Álbum» en vez de «Hacer un álbum» en el móvil.
+
+**S1528.326** · `css/mi-coleccion.css` · antes de `.mc-quiero-cabeza {`
+
+> La cuenta y los botones en UNA fila: en La quiero, solo los iconos
+> (llevan su aria-label); en Las que doy, «+ Poner más» con su texto.
+
+**S1528.327** · `css/mi-coleccion.css` · antes de `@media (max-width: 599px) {`
+
+> Títulos que repiten la burbuja, fuera en el móvil (1035): «Expansiones»
+> (su sitio lo ocupa el catálogo), «Mis álbumes» y «Pokédex» (se queda la
+> cuenta de especies). El h2 sigue para el lector de pantalla. Y la fila
+> de la cuenta de colecciones se va con el catálogo que tenía al lado.
+
+**S1528.328** · `css/mi-coleccion.css` · antes de `body:not([data-modo='catalogo']) .mc-estanteria-cabeza > .seg {`
+
+> Se ajusta a sus dos botones (1368: «Japón» dejaba un hueco a la
+> derecha); la lupa y «Orden» se quedan al otro lado.
+
+**S1528.329** · `css/mi-coleccion.css` · antes de `.mc-evento-boton {`
+
+> El Modo evento, a mano en Deseos y cambios (1033). En el móvil, al lado
+> del título; el selector de vista va debajo, como antes.
+
+**S1528.330** · `css/mi-coleccion.css` · antes de `.mc-lista-cats {`
+
+> Todo hacia abajo (1125, SCHEMA 1125): «Los dos · Pokémon · Japón», el
+> rótulo del catálogo pegado arriba mientras bajas por él y, al final, lo
+> que se está trayendo. Arriba hay 70 px de barra en el PC; en el móvil la
+> barra se aparta al bajar (709) y el rótulo sube con ella.
+
+**S1528.331** · `css/mi-coleccion.css` · antes de `.mc-merc {`
+
+> La baldosa: la carta, su corazón, y debajo nombre, set, precio, idiomas y
+> quién la da. La usan el Mercado, «La quiero» y «Las que doy».
+
+**S1528.332** · `css/mi-coleccion.css` · antes de `.mc-merf-precio {`
+
+> La ficha de una carta del Mercado: la de un producto (769), con la lista de
+> quién la da; desde abajo en el móvil.
+
+**S1528.333** · `css/mi-coleccion.css` · antes de `.mc-merf {`
+
+> La ficha del Mercado, centrada y modal (1056): la página no se mueve
+> debajo y lo que no cabe se desliza dentro.
+
+**S1528.334** · `css/mi-coleccion.css` · antes de `.mc-quiero-filtro {`
+
+> ── 771-773: «La quiero» y «Las que doy» en rejilla, y los cruces por
+> persona. El porqué, en SCHEMA.md (tandas 771, 772 y 773). ──
+
+**S1528.335** · `css/mi-coleccion.css` · antes de `.mc-deseo-cambiar {`
+
+> La línea de idioma y versión se toca para cambiarlos (1047, SCHEMA 1047):
+> un botón con la pinta de la línea de siempre.
+
+**S1528.336** · `css/mi-coleccion.css` · antes de `.mc-merc-foto .mc-chapa-variante {`
+
+> La versión pedida en una baldosa de La quiero (1047c): la chapa de toda la
+> web, abajo a la DERECHA (a la izquierda va «La da N»).
+
+**S1528.337** · `css/mi-coleccion.css` · antes de `.mc-cruce-carta .mc-chapa-variante {`
+
+> La versión de una carta del cruce (1047c): la chapa de toda la web, solo
+> con su redondel, en la esquina de la miniatura.
+
+**S1528.338** · `css/mi-coleccion.css` · antes de `@property --pct-visto {`
+
+> Los anillos se llenan al entrar en pantalla, la primera vez de la sesión
+> (783, MV10). Solo el que lleva `.por-llenar` pinta `--pct-visto`.
+
+**S1528.339** · `css/mi-coleccion.css` · antes de `@media (hover: hover) and (pointer: fine) {`
+
+> Detalles de PC (786, MV13): con ratón, la fila de un set y la carta de una
+> expansión se levantan 2 px; la carta, además, se separa de sus vecinas.
+
+**S1528.340** · `css/mi-coleccion.css` · antes de `@media (max-width: 599px) {`
+
+> Pequeños del móvil (788, PA10b): los cuatro de Deseos y cambios, en una
+> fila que se desliza en vez de partirse.
+
+**S1528.341** · `css/mi-coleccion.css` · antes de `@media (max-width: 900px) {`
+
+> ── 893: /cartas en el móvil — título y catálogo en una fila, los mandos
+> en otra que se desliza (SCHEMA 893). mi-coleccion.js muda el selector
+> de catálogo junto al título. ──
+
+**S1528.342** · `css/mi-coleccion.css` · antes de `[data-modo='catalogo'] .mc-hero-quien .seg {`
+
+> El catálogo son los dos botones con bandera que el JS pone detrás
+> del select: en su fila, sin partirse. Y el título se queda en
+> «Cartas» (el resto lleva `cab-largo`), que con los dos no cabe.
+
+**S1528.343** · `css/mi-coleccion.css` · antes de `[data-modo='catalogo'] .mc-estanteria-barra {`
+
+> Era UNA fila que se deslizaba y se cortaba («Orden · Buscar una cole… ·
+> Empeza…», 1015 L11). Ahora: la cabecera, el buscador a todo el ancho y
+> los filtros en chips debajo, como /aprender.
+
+**S1528.344** · `css/mi-coleccion.css` · antes de `.mc-ver-album #mcPanelAlbum.hidden {`
+
+> `.hidden` va con !important (style.css): para ganarle, lo mismo. Y en
+> el primer pintado de Expansiones, lo que el JS pone en el primer cuadro
+> ya tiene su sitio: fuera el panel de Cartas (su hueco eran 24 px) y la
+> fila del catálogo con el alto de sus botones.
+
+**S1528.345** · `css/mi-coleccion.css` · antes de `@media (min-width: 901px) {`
+
+> En /cartas, hasta 900 px el catálogo se muda junto al título (893) y la
+> fila se queda vacía; por encima, lleva sus botones.
+
+**S1528.346** · `css/mi-coleccion.css` · antes de `.mc-editor .mc-ficha-mando {`
+
+> ── 915: la ficha como el Dex del móvil (SCHEMA 915) ──
+> La carta sola arriba y una columna de filas grandes debajo; en el
+> ordenador, la misma columna al lado de la carta. Todo bajo `.mc-editor`:
+> /carta tiene sus propias losetas hasta la 916.
+
+**S1528.347** · `css/mi-coleccion.css` · antes de `@media (max-width: 760px) {`
+
+> En el móvil: la carta arriba y grande, el nombre centrado DEBAJO (como en
+> Dex; la 669 lo había subido encima).
+
+**S1528.348** · `css/mi-coleccion.css` · antes de `@media (max-width: 760px) and (pointer: coarse) {`
+
+> 920: con el dedo, sin mando arriba (PINGU: «con los gestos funciona»): ni
+> cerrar ni «‹ 1 de 3 ›». Queda el tirador, que dice «arrástrala», y el
+> corazón y compartir flotan sobre la esquina de la carta, dentro de la hoja.
+
+**S1528.349** · `css/mi-coleccion.css` · antes de `.mc-ficha-fondo,`
+
+> ── 921: en el ordenador, un pop-up ancho como el de Dex (SCHEMA 921) ──
+> La carta a la izquierda sobre sus colores; a la derecha, los datos en dos
+> columnas que se desplazan solas. Las flechas, fuera; la X y los iconos,
+> arriba a la derecha.
+
+**S1528.350** · `css/mi-coleccion.css` · antes de `.mc-editor .mc-versiones .mc-version-icono {`
+
+> En el chip, el dibujo va suelto (930): la baldosa no cabe en el chip, y
+> en el elegido toma el blanco del texto.
+
+**S1528.351** · `css/mi-coleccion.css` · antes de `@media (min-width: 761px) {`
+
+> ── 923: en el ordenador, todo dentro y sin desplazarse (SCHEMA 923) ──
+> PINGU: «que entre en un pop-up toda la información… no quiero scrolls».
+> Más pequeño todo lo que hace falta: la gráfica se dibuja más baja, los
+> precios en una fila de cifras, los atributos en tres columnas.
+
+**S1528.352** · `css/mi-coleccion.css` · antes de `.mc-editor .carta-historial {`
+
+> La gráfica: título, cambios y rangos en una fila; el dibujo, más bajo
+> (se le pide a `montarHistorial` con `alto`).
+
+**S1528.353** · `css/mi-coleccion.css` · antes de `.mc-editor .carta-historial-series {`
+
+> Los botones de las series, bajos; de dónde sale, al pasar el ratón por el
+> título (1062): la ficha cabe sin desplazarse (923).
+
+**S1528.354** · `css/mi-coleccion.css` · antes de `.mc-editor .mc-ficha-datos > #mcEdFicha {`
+
+> «Ficha completa», abajo en la columna de la carta, y el sitio en la
+> lista a su derecha: en la de los datos no queda sitio.
+
+**S1528.355** · `css/mi-coleccion.css` · antes de `.mc-editor .mc-ficha-datos > #mcEdVersiones {`
+
+> Las versiones en una fila con «− Tienes N +» a la derecha: el chip
+> dice el nombre y lleva el check si la tienes.
+
+**S1528.356** · `css/mi-coleccion.css` · antes de `@media (max-width: 760px) {`
+
+> En el móvil, la versión y tus copias se abren en su propia hoja encima
+> de la ficha (921): al cerrarla sigues donde estabas.
+
+**S1528.357** · `css/mi-coleccion.css` · antes de `.mc-tengo-marca,`
+
+> ── 927: la expansión como Dex (la D de la propuesta 925; el porqué, en
+> SCHEMA.md) ──
+
+**S1528.358** · `css/mi-coleccion.css` · antes de `inset: auto var(--e-xs) var(--e-xs) auto;`
+
+> 1020 (D2): el ✓ en la esquina de abajo a la derecha y de 24 px, no un
+> círculo de 48 en medio del dibujo (en una expansión completa eran 250
+> círculos blancos). El «+» va abajo a la izquierda y las insignias
+> arriba a la derecha: la esquina libre es esta.
+
+**S1528.359** · `css/mi-coleccion.css` · antes de `.mc-chip-desplegable::before {`
+
+> La flecha va en el ::before (al final con `order`): el ::after es la franja
+> táctil de 44 px del móvil (movil.css, 1038), que la pisaba y la dejaba
+> suelta encima del chip (1051).
+
+**S1528.360** · `css/mi-coleccion.css` · antes de `.mc-album-busca > .mc-album-filtros {`
+
+> Apilar encendido va como cualquier botón puesto de la fila (1523): el
+> relleno de color entero se comía su icono.
+
+**S1528.361** · `css/mi-coleccion.css` · antes de `.mc-album-busca {`
+
+> El buscador en su fila y debajo la barra, en el móvil Y en el PC (1053):
+> con Todas/Tengo/Faltan, Orden y Seleccionar en la barra, al lado del
+> buscador lo dejaban en una lupa. La barra es una fila que se desliza.
+
+**S1528.362** · `css/mi-coleccion.css` · antes de `.mc-mandos .mc-seg-sueltas > button,`
+
+> Todas/Tengo/Faltan, de la altura de los chips de al lado (36 a la vista;
+> en el móvil, 44 al dedo con la franja de movil.css, 1038). Igual en la
+> barra del álbum (1048).
+
+**S1528.363** · `css/mi-coleccion.css` · antes de `.mc-boton-filtro[data-seleccionar][aria-pressed='true'] > svg:first-child { color: current`
+
+> Marcando, el botón entero en color (es un modo, no un filtro), con su icono
+> del color de la letra.
+
+**S1528.364** · `css/mi-coleccion.css` · antes de `html:not(.mc-puede-marcar) [data-seleccionar] {`
+
+> «Seleccionar» solo en TU colección y con cuenta (1054: lo dice la clase
+> que pone mi-coleccion.js en <html>).
+
+**S1528.365** · `css/mi-coleccion.css` · antes de `.mc-cat-marcando a[data-carta] {`
+
+> Seleccionando en la Pokédex o en Buscar (1054): la marcada con el anillo
+> del acento, las demás apagadas, y sin el «+» (tocar marca).
+
+**S1528.366** · `css/mi-coleccion.css` · antes de `@media (max-width: 700px) {`
+
+> En el móvil, Vista, Apilar y Seleccionar son su icono, delante (1053; en
+> todas las barras de cartas desde la 1054).
+
+**S1528.367** · `css/mi-coleccion.css` · antes de `.mc-ojo-valor {`
+
+> Tapar lo que vale (992, js/mi-coleccion/valor-oculto.js): el ojo al lado
+> del valor y, con `html.mc-valor-oculto`, asteriscos en vez de cifras.
+
+**S1528.368** · `css/mi-coleccion.css` · antes de `@media (max-width: 900px) {`
+
+> ── 1015 · móvil: la cabecera de una expansión, con el nombre entero en su
+> línea y los datos debajo («Corona A…» cortado al lado de «SSP · …»). ──
+
+**S1528.369** · `css/mi-coleccion.css` · antes de `.mc-acciones-rejilla {`
+
+> Tres por fila desde la 1176 («Más» lleva cinco: Estadísticas delante)
+> y la privacidad en su línea, debajo.
+
+**S1528.370** · `css/mi-coleccion.css` · antes de `html.mc-set-abierta .mc-hero {`
+
+> D2: dentro de una expansión, la cabecera del catálogo («Cartas» y el
+> conmutador Pokémon / Pokémon Japón) no pinta nada: fuera. La clase la
+> pone un guion de la cabecera antes del primer pintado, y el JS al
+> entrar y salir.
+
+**S1528.371** · `css/mi-coleccion.css` · antes de `html.mc-set-abierta .mc-album-fondo {`
+
+> D2: la tira del set en UNA fila (volver · logo + nombre y datos · ⋯), el
+> fondo difuminado fuera (asomaba por encima del marco).
+
+**S1528.372** · `css/mi-coleccion.css` · antes de `[data-modo='catalogo'] .mc-estanteria-barra {`
+
+> D3: el catálogo (/cartas): buscador y Orden en una fila, los chips en
+> la segunda; la cuenta de colecciones sobra.
+
+**S1528.373** · `css/mi-coleccion.css` · antes de `@media (max-width: 599px) {`
+
+> ── 1038: Colección, contenido primero (PINGU eligió lo recomendado de la
+> propuesta; el porqué, en SCHEMA 1038). Solo el móvil. ──
+
+**S1528.374** · `css/mi-coleccion.css` · antes de `.mc-deseos-cabeza .mc-deseos-seg {`
+
+> Deseos y cambios: Mercado · Quiero · Doy · Cruces enteras, y el Modo
+> evento en un círculo con su icono al final de la fila.
+
+**S1528.375** · `css/mi-coleccion.css` · antes de `.mc-mercado-mandos {`
+
+> Las filas que se deslizan recortan lo que sobresale: con 4 px arriba y
+> abajo, la franja de 44 de sus chips no se pierde.
+
+**S1528.376** · `css/mi-coleccion.css` · antes de `#mcProdTuyos:empty + .mc-subtitulo {`
+
+> Productos: sin el título «Expansiones» si no hay «Tus productos» encima,
+> y el catálogo centrado debajo del buscador.
+
+**S1528.377** · `css/mi-coleccion.css` · antes de `[data-modo='catalogo'] .mc-hero h1 {`
+
+> /cartas: sin el título a la vista (sigue para Google y el lector), el
+> catálogo arriba y debajo el buscador con «Orden» al lado.
+
+**S1528.378** · `css/mi-coleccion.css` · antes de `.mc-mercado-opcion select {`
+
+> ── 1041: en el móvil, el Modo evento es una burbuja flotante encima de la
+> de Colección (PINGU: «como teníamos antes lo de escribir en el foro»), y
+> la fila de arriba queda entera para Mercado · Quiero · Doy · Cruces. Es la
+> única excepción a «nada flota salvo la barra y la burbuja» (SCHEMA 1041);
+> la lista deja un hueco al final para que no tape la última fila. ──
+
+**S1528.379** · `css/mi-coleccion.css` · antes de `bottom: calc(80px + var(--seguro-abajo) + var(--e-sm) + 56px + var(--e-md));`
+
+> Encima de la burbuja de Mi colección (`.mc-pestanias`, en movil.css:
+> a 80 + 8 de abajo y 56 de alto), con 12 de aire.
+
+**S1528.380** · `css/mi-coleccion.css` · antes de `.mc-quiero-botones .grupo-acciones > button {`
+
+> ── 1042: las acciones de La quiero y Las que doy en un grupo unido
+> (`.grupo-acciones`, components.css), y en el Mercado cada desplegable es
+> una chapa «Idioma · Todos» que se rellena si no está en lo de siempre. ──
+
+**S1528.381** · `css/mi-coleccion.css` · antes de `.mc-cruces-bandas {`
+
+> ── 1042: los cruces por bandas (SCHEMA 1042): los perfectos en tarjeta,
+> con la balanza entre las dos mitades; el resto en filas. ──
+
+**S1528.382** · `css/mi-coleccion.css` · antes de `.mc-cruce-fila .mc-cruce-detalle {`
+
+> Plegada y desplegada (1044, SCHEMA 1044): lo de la tarjeta grande debajo,
+> a lo ancho de la fila.
+
+**S1528.383** · `css/mi-coleccion.css` · antes de `.mc-cruce-fila > .mc-cruce-acciones {`
+
+> Plegada, en dos líneas (1044): quién y qué con la flecha arriba;
+> «Proponer» y escribir debajo, alineados con el nombre. En una sola, el
+> texto se quedaba en una palabra por línea.
+
+**S1528.384** · `css/mi-coleccion.css` · antes de `.mc-binder {`
+
+> ── 1048: el álbum sin anillas. Las hojas cosidas a un lomo de tela, las
+> fundas de carga lateral con su pespunte y la cremallera opcional (PINGU,
+> con dos fotos: «un álbum moderno se ve así, y no usa anillas»). Vale para
+> un álbum y para la vista «Archivador» de una expansión: es el mismo
+> dibujo (371). El porqué, en SCHEMA.md (tanda 1048). ──
+
+**S1528.385** · `css/mi-coleccion.css` · antes de `.mc-binder {`
+
+> Lo de dentro es un objeto, no la página: sus colores no cambian con el
+> tema, como la tapa.
+
+**S1528.386** · `css/mi-coleccion.css` · antes de `.mc-tapa-cerrada,`
+
+> Los acabados de la tapa: lona (trama), piel (grano), mate y holo. Sin
+> acabado, ninguno (antes que los `[data-acabado]`, que lo pisan por orden).
+
+**S1528.387** · `css/mi-coleccion.css` · antes de `.mc-binder[data-cierre='cremallera'] {`
+
+> La cremallera: un anillo de dientes alrededor, con su tirador del color de
+> la sección donde se juntan.
+
+**S1528.388** · `css/mi-coleccion.css` · antes de `.mc-binder .mc-bolsillo {`
+
+> La funda: el plástico asoma por fuera de la carta (en el hueco entre
+> bolsillos, así la foto no se recorta), el pespunte alrededor y el canto
+> oscuro por donde entra la carta, hacia fuera del lomo.
+
+**S1528.389** · `css/mi-coleccion.css` · antes de `#mcAlbHerramientas {`
+
+> Los mandos, en UNA fila (1040): lo que se desliza a un lado y el «⋯»
+> aparte, que dentro de algo que se desliza su menú saldría recortado. En el
+> móvil, los iconos delante de los chips.
+
+**S1528.390** · `css/mi-coleccion.css` · antes de `.mc-tapa-cerrada {`
+
+> LA TAPA CERRADA: el álbum de frente (la cabecera y, desde la 1049, Mis
+> álbumes). El lomo a la izquierda, la ventana con la portada.
+
+**S1528.391** · `css/mi-coleccion.css` · antes de `.mc-albumes-cab {`
+
+> ── 1049: Mis álbumes como tapas cerradas o como una estantería de lomos
+> (PINGU: «las dos me parecen buena idea»). El porqué, en SCHEMA.md
+> (tanda 1049). ──
+
+**S1528.392** · `css/mi-coleccion.css` · antes de `.mc-albts[data-vista='lomos'] {`
+
+> LA ESTANTERÍA: los álbumes de canto sobre baldas de madera. Cada fila
+> mide lo mismo (el lomo más alto, su hueco y la balda), así que las baldas
+> se dibujan con un degradado que se repite y llegan de lado a lado.
+
+**S1528.393** · `css/mi-coleccion.css` · antes de `.mc-lomo-libro.mc-lomo-coleccion {`
+
+> La caja de «Mi colección», más ancha y más baja; el hueco del nuevo, de
+> rayas.
+
+**S1528.394** · `css/mi-coleccion.css` · antes de `.mc-albe {`
+
+> ── 1050: Personalizar. La hoja de editar con dos pestañas (Aspecto y
+> Datos) y la vista previa, que es el álbum de verdad en pequeño. El porqué,
+> en SCHEMA.md (tanda 1050). ──
+
+**S1528.395** · `css/mi-coleccion.css` · antes de `.mc-bolsillo-aqui { outline: 2px solid var(--acento); outline-offset: 2px; box-shadow: 0 0`
+
+> 1052: el bolsillo al que lleva un enlace de «En tus álbumes», señalado un
+> momento (lo quita un temporizador; SCHEMA 1052).
+
+**S1528.396** · `css/mi-coleccion.css` · antes de `:is(.mc-deseo-baldosa, .mc-doy-baldosa) {`
+
+> La baldosa de «La quiero» como la del Mercado (1057): la campana del aviso,
+> encima de la foto a la izquierda (a la derecha va el corazón).
+
+**S1528.397** · `css/mi-coleccion.css` · antes de `.mc-deseo-precio-fila {`
+
+> Precio e idioma en una línea que no se sale de la baldosa (la palabra
+> se recorta, el precio no).
+
+**S1528.398** · `css/mi-coleccion.css` · antes de `.mc-doy-cifra {`
+
+> «Las que doy» con la misma barra (1057b): la cuenta como texto y «+
+> Poner más» siempre a la vista.
+
+**S1528.399** · `css/mi-coleccion.css` · antes de `.mc-merc-marcando .mc-merc {`
+
+> Seleccionar en el Mercado (1057b), como en «La quiero». Y las barras de
+> abajo de las tres se van al cambiar de pestaña.
+
+**S1528.400** · `css/mi-coleccion.css` · antes de `.mc-merc-corazon {`
+
+> Deseos y cambios más limpio (1061, SCHEMA 1061). A: corazón y campana de
+> 28 a la vista y 44 al dedo; el círculo va en un ::before dentro del botón
+> (z-index 2), que si no se iba detrás de la foto y `.puesto` pintaba el
+> botón entero de rosa.
+
+**S1528.401** · `css/mi-coleccion.css` · antes de `.mc-merc-cabeza {`
+
+> B: quién la da, la busca o la tiene de los que sigues, en chapas sobre la
+> foto, abajo a la izquierda, en las tres pestañas (1061b): todas las
+> baldosas miden lo mismo. En el móvil, los avatares y la cifra; si no
+> caben, la segunda sube encima de la primera.
+
+**S1528.402** · `css/mi-coleccion.css` · antes de `.mc-ficha-deseos {`
+
+> Cómo la quieres (1064, SCHEMA 1064): la fila de la ficha, como la de
+> «Versión», y «Cambiar» al lado de «La quieres» en la ficha del Mercado.
+
+**S1528.403** · `css/mi-coleccion.css` · antes de `body[data-tienda] #mcEdQuiero,`
+
+> LA COLECCIÓN DE UNA TIENDA (1075): /cartas con su stock (SCHEMA 1075).
+> Fuera lo que es de una persona: deseos, álbumes, cambios, quién la tiene,
+> las tiendas que la tienen, compartir y la ficha completa (es otra página).
+
+**S1528.404** · `css/mi-coleccion.css` · antes de `.mc-pestania:has(.sec-num-pagina) {`
+
+> El número de Deseos y cambios en el menú (1142): los cambios, cruces,
+> alertas de precio y tiendas que te esperan.
+
+**S1528.405** · `css/mi-coleccion.css` · antes de `html.mc-set-abierta .mc-hero { display: none; }`
+
+> ── 1164 (C1): con una expansión abierta, la cabecera de la página se recoge
+> también en el PC (en el móvil ya lo hacía la 1040): arriba queda solo la de
+> la expansión. La clase la pone el guion de la cabecera antes del primer
+> pintado si la dirección trae `set=`, y el JS al entrar y salir. ──
+
+**S1528.406** · `css/mi-coleccion.css` · antes de `.mc-cruces-cuentas { display: flex; flex-wrap: wrap; gap: var(--e-sm); }`
+
+> ── 1166 (C2): Cruces nunca vacío ──
+> Tus cuentas (cada una es un botón a su pestaña), la línea de por qué y
+> las salidas como botones de verdad.
+
+**S1528.407** · `css/mi-coleccion.css` · antes de `#mcVistazoSets .mc-set-filas { display: grid; grid-template-columns: repeat(2, minmax(0, 1`
+
+> LAS EXPANSIONES DEL PANEL EN BALDOSAS (Panel A, noviembre de 2026; D4): el
+> logo grande, el nombre con su barra y la cuenta. Al FINAL de la hoja a
+> propósito: las filas de la estantería (`.mc-set-tarjeta.mc-set-fila`) se
+> definen más arriba con la misma especificidad y, puestas antes, les
+> ganaban por orden (la lección de la 306).
+
+**S1528.408** · `css/mi-coleccion.css` · antes de `.mc-cruce-t .mc-cruce-lados {`
+
+> Los dos lados (1213, como la maqueta): las fotos de sus cartas con el
+> precio pequeño debajo, y una línea al pie con «Unos N € por lado» o la
+> balanza fina de quién pone más.
+
+**S1528.409** · `css/mi-coleccion.css` · antes de `.mc-cruce-t .mc-cruce-lado[data-cruce-lado] { text-align: left; justify-items: stretch; }`
+
+> Los dos lados se leen igual, de izquierda a derecha (el de «Le das» iba
+> alineado a la derecha desde la 1042).
+
+**S1528.410** · `css/mi-coleccion.css` · antes de `@keyframes mc-panel-entra {`
+
+> ── 1212: el Panel con lo de la portada (el porqué en SCHEMA) ──
+> La cartera, con el brillo de la sección como las bandas; los bloques
+> entran uno detrás de otro; y las expansiones, baldosas de verdad (la regla
+> de arriba apuntaba a `.mc-set-tarjeta`, que el Panel no pinta) con el logo,
+> el nombre entero y un anillo con lo que llevas.
+
+**S1528.411** · `css/mi-coleccion.css` · antes de `.mc-vistazo-cabecera .cab-bloque-ico {`
+
+> El icono de color de cada bloque del Panel (1214; la regla es la de
+> css/seccion.css, que esta pantalla no carga).
+
+**S1528.412** · `css/mi-coleccion.css` · antes de `.mc-cartera-abanico { display: none; }`
+
+> Las tres que más valen, en abanico a la derecha de la cartera (1215). En
+> el PC; en el móvil la cartera va a lo ancho y sin dibujo.
+
+**S1528.413** · `css/mi-coleccion.css` · antes de `.mc-deseos-chips { display: inline-flex; flex-wrap: nowrap; gap: var(--e-sm); }`
+
+> Los chips de Mercado (Todo · Lo que busco · Personas · Tiendas) con el
+> dibujo de los de Cruces.
+
+**S1528.414** · `css/mi-coleccion.css` · antes de `.mc-mercado-rejilla .mc-merc-chapa { display: none; }`
+
+> En el Mercado la cara de quien la da va arriba, en la esquina, y el
+> corazón en la otra; «La buscas» ya lo dice el corazón relleno.
+
+**S1528.415** · `css/mi-coleccion.css` · antes de `#mcCambiosPanel > #mcMisCambios { margin: 0; }`
+
+> Cruces: los filtros son Todos · Perfectos · En curso, y en «En curso» los
+> tratos van debajo, en su sitio.
+
+**S1528.416** · `css/mi-coleccion.css` · antes de `.mc-valor-lienzo[data-dibujando] svg { animation: mc-valor-dibujar 1.1s var(--ease) both; `
+
+> La gráfica de la cartera se dibuja de izquierda a derecha (1217); el punto
+> de hoy llega al final.
+
+**S1528.417** · `css/mi-coleccion.css` · antes de `html:not(.con-barra-movil) .pdx-encabezado,`
+
+> La Pokédex en el PC (1217): la banda con el anillo y las tres cifras, y
+> el nombre de lo que falta, en sombra como su dibujo. En el móvil, lo de
+> siempre (el encabezado y «???»).
+
+**S1528.418** · `css/mi-coleccion.css` · antes de `#mcProdBanda:not(:empty) { margin-bottom: var(--e-lg); }`
+
+> Productos (1217): la banda arriba (en el móvil no, como Deseos y cambios)
+> y la foto de cada producto sobre un brillo del color de la sección.
+
+**S1528.419** · `css/mi-coleccion.css` · antes de `.mc-vacio-buscar-texto { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e`
+
+> Buscar antes de escribir (1217, la maqueta): «Prueba con» en chips, lo
+> último que buscaste en una tira de fotos y los sets de ahora con su logo.
+
+**S1528.420** · `css/mi-coleccion.css` · antes de `.mc-seg.mc-lista-cats { display: inline-flex; width: max-content; max-width: 100%; gap: 2p`
+
+> El catálogo es un INTERRUPTOR (1222, PINGU: «me gusta que sea un toggle»):
+> una pastilla con la elegida resaltada; en el PC, al final de la barra.
+
+**S1528.421** · `css/mi-coleccion.css` · antes de `@media (max-width: 900px) {`
+
+> En el móvil, en UNA fila (1481, PINGU con la captura: «ocupa demasiado»; el
+> Japonés bajaba a otra fila): letra de metadato y menos aire. En los más
+> estrechos (menos de 375: el Zoom de pantalla del iPhone, 320) ni así caben los nombres y se
+> quedan la bandera y la cuenta, como el slide de Expansiones (1381).
+
+**S1528.422** · `css/mi-coleccion.css` · antes de `.mc-cruces-rejilla { grid-auto-rows: 1fr; }`
+
+> Cruces del mismo tamaño (1222, PINGU: «deberían ser todos iguales»): cada
+> lado es UNA fila de tres casillas (tablon.js), la rejilla iguala el alto de
+> todas las filas y la balanza y los botones van pegados abajo.
+
+**S1528.423** · `css/mi-coleccion.css` · antes de `#mcBuscarBarra:has(~ #mcBuscarVacio:not(.hidden)) .mc-mandos > [data-seleccionar] { displa`
+
+> Buscar antes de escribir, como la maqueta (1231, PINGU: «se ve feo, no como
+> me habías propuesto»; SCHEMA 1231): la caja grande a lo ancho, «Prueba con»
+> en una fila de chips pequeños, la tira de lo último y los sets en baldosas
+> de cuatro. La caja grande se fue en la 1369: la barra es la fila de todas
+> (`.mc-una-fila`), y no cambia al escribir.
+
+**S1528.424** · `css/mi-coleccion.css` · antes de `.mc-merc-desde { overflow: hidden; color: var(--text); font-weight: 700; text-overflow: el`
+
+> Las tiendas en el Mercado (1236): la línea de la carta dice cuántas y
+> desde cuánto; la ficha, los dos precios arriba y Todo · Personas · Tiendas.
+
+**S1528.425** · `css/mi-coleccion.css` · antes de `.mc-editor #mcEdAcciones {`
+
+> ── 1237: la ficha de una carta, estilizada (PINGU, SCHEMA 1237) ──
+> «− Tienes N +» en una pastilla redonda con los pasos en círculo (el «+» en
+> el color de la sección); sin copias, la misma pastilla dice «Añadir a mi
+> colección». En el PC, debajo de la carta. Los atributos, en una caja.
+
+**S1528.426** · `css/mi-coleccion.css` · antes de `.mc-editor:focus {`
+
+> El foco se queda en el diálogo al abrirlo (mi-coleccion.js), no en
+> compartir: el aro azul salía sin haber tocado nada.
+
+**S1528.427** · `css/mi-coleccion.css` · antes de `.mc-editor #mcEdAlbumes:not(:has(.eta-chip)) > h3 {`
+
+> «Añadir a un álbum», si todavía no está en ninguno: la pastilla sola,
+> debajo del contador y sin el rótulo.
+
+**S1528.428** · `css/mi-coleccion.css` · antes de `@media (min-width: 761px) {`
+
+> En el PC, el contador debajo de la carta, encima de «Ficha completa»: se
+> coloca contra el diálogo, como #mcEdFicha (la columna de datos no es su
+> caja), y la carta deja su sitio.
+
+**S1528.429** · `css/mi-coleccion.css` · antes de `.mc-editor .pv.pv-con-tarjetas .pv-tarjetas {`
+
+> El precio en UNA fila: tu idioma a la izquierda y los chips al lado,
+> para que la columna quepa sin desplazarse (923).
+
+**S1528.430** · `css/mi-coleccion.css` · antes de `.mc-cartas-pestanas {`
+
+> LAS PESTAÑAS DE CARTAS (1366, «Colección en cuatro»; SCHEMA 1366): una
+> fila que js/mi-coleccion.js muda a la pantalla abierta. En Expansiones va
+> en su cabecera y ocupa el sitio del título; dentro de un Pokémon, un álbum
+> o los productos de una expansión no se ve.
+
+**S1528.431** · `css/mi-coleccion.css` · antes de `.mc-una-fila {`
+
+> ── 1369: UNA FILA, COMO DEX (el porqué, SCHEMA 1369). Buscador pequeño
+> que se escribe ahí mismo, el catálogo como bandera con flecha, y los
+> mandos al lado; Mostrar y Ordenar viven en la hoja de Filtros. ──
+
+**S1528.432** · `css/mi-coleccion.css` · antes de `.mc-una-fila .mc-mandos > select.mc-mercado + .seg,`
+
+> El catálogo es el SLIDE de las dos banderas (1381; PINGU: «mejor que sea un
+> slide entre occidental y japonés, como antes»): la cápsula `.seg` de
+> `pintarVistas`, con su píldora que se desliza. El `<select>` sigue mandando
+> y escondido (1×1, la regla de la 678). En la 1369 era el select a la vista
+> como bandera con flecha, y al tocarlo el móvil sacaba su lista de texto.
+
+**S1528.433** · `css/mi-coleccion.css` · antes de `.mc-una-fila select.mc-mercado + .seg .seg-btn { min-height: 38px; min-width: 52px; justif`
+
+> En el móvil, solo las banderas (el nombre sigue en el `title` y para
+> el lector).
+
+**S1528.434** · `css/mi-coleccion.css` · antes de `.mc-una-fila select.mc-mercado + .seg .seg-btn { min-height: 38px; min-width: 52px; justif`
+
+> Banderas grandes, que se tocan con el dedo (1381b: «los botones son
+> demasiado pequeños»).
+
+**S1528.435** · `css/mi-coleccion.css` · antes de `.mc-una-fila:not(#mcBuscarBarra) > .mc-buscador:focus-within { flex: 1 0 100%; }`
+
+> EL BUSCADOR QUE CRECE (1381, corregido en la 1381b). PINGU: «que el
+> buscar sea una barra más pequeña y cuando lo uses se amplíe mientras
+> escribes». La caja ocupa el hueco que dejan las banderas y la rueda (como
+> en la Pokédex), y AL ESCRIBIR ocupa la fila entera: los mandos se apartan
+> hasta que sueltas la caja. La 1381 la recogía en una lupa de 44 y dejaba
+> un hueco en medio («la barra de búsqueda lo ha reducido a nada»).
+> Filtros sigue siendo la rueda.
+
+**S1528.436** · `css/mi-coleccion.css` · antes de `#mcPanelMercado .mc-una-fila > .mc-mercado-mandos {`
+
+> ── 1372: CAMBIOS EN UNA FILA (el porqué, SCHEMA 1372). El Mercado,
+> La quiero y Las que doy con la fila de la 1369: lo que se elegía en chips
+> sueltos (Todo / Lo que busco, Idioma, Orden; Todas / La dan / Nadie) vive
+> en su hoja de Filtros. ──
+
+**S1528.437** · `css/mi-coleccion.css` · antes de `#mcEstanteriaFila #mcEstanteriaBusca { display: flex; }`
+
+> ── 1373: EXPANSIONES EN UNA FILA (SCHEMA 1373): buscar · bandera ·
+> Filtros, en Mi colección y en /cartas, en el móvil y en el PC. Las reglas
+> de la lupa (748) y del catálogo mudado al título (893, 1035) ya no aplican:
+> el buscador se ve siempre y el select vive en la fila. ──
+
+**S1528.438** · `css/mi-coleccion.css` · antes de `.mc-bolsillo-hueco {`
+
+> ── 1407: el hueco con «Sugerir» ──
+> El bolsillo vacío de un binder tuyo es una CAJA con dos botones (uno no
+> puede ir dentro de otro): el de elegir la ocupa entera y lleva el número y
+> el destello de siempre; «Sugerir» va abajo, en pastilla. Un bolsillo
+> pequeño (4×4 en el móvil) se queda con la chispa sola.
+
+**S1528.439** · `css/mi-coleccion.css` · antes de `@container (max-width: 96px) {`
+
+> En el móvil el bolsillo mide 67-77 px: letra pequeña, y por debajo de 72
+> solo la chispa. Con la pastilla puesta, el destello del hueco sobra (serían
+> dos chispas en 70 px).
+
+**S1528.440** · `css/mi-coleccion.css` · antes de `.mc-cruce-t.es-nuevo {`
+
+> LO NUEVO EN CRUCES (1510, js/mi-coleccion/cruces-nuevos.js): la persona
+> con algo nuevo lleva el borde del color de la sección y «Nuevo» junto al
+> nombre; la carta concreta, «Nueva» encima de su foto.
+
+**S1528.441** · `css/mi-coleccion.css` · antes de `.mc-album-busca > #mcMarcarAbrir { flex: none; }`
+
+> La fila de la expansión: arriba el buscador fino con Seleccionar, y debajo
+> los botones, que se deslizan; los de siempre, igual de finos. Vista, Apilar
+> y la rueda son su icono: en el móvil delante (la 1053, y como Dex), en el PC
+> detrás de la raya.
+
+**S1528.442** · `css/mi-coleccion.css` · antes de `@media (max-width: 900px) {`
+
+> LA HOJA DE UN BOTÓN, A LA MEDIDA DE LO SUYO (1518b, urgente: PINGU con la
+> captura del iPhone, «cuando abres el menú de un filtro se rompe»). Era
+> `height: fit-content` con el cuerpo en `flex: 1` (base 0 %): Chromium lo
+> resuelve por el contenido, pero Safari deja ese cuerpo en CERO y la hoja
+> salía con el título y el pie y nada en medio. Ahora la hoja se apoya abajo
+> (`top: auto`) y mide lo que su contenido, hasta su tope de 92dvh, y el
+> cuerpo parte de su contenido (`flex: 0 1 auto`) y se desliza si no cabe.
+> Lo mismo en el desplegable del PC (Safari en el Mac).
+
+**S1528.443** · `css/mi-coleccion.css` · antes de `@media (max-width: 900px) {`
+
+> Y SIN COLUMNA FLEXIBLE en el móvil (1523, PINGU con la captura del iPhone:
+> la hoja de Rareza salía con el título, UNA fila y el pie). Lo de arriba no
+> bastaba: Safari sigue midiendo mal una columna flexible de alto automático
+> con tope (`max-height`) y aplasta el cuerpo. Así que la hoja de un botón va
+> en BLOQUE —cabecera, cuerpo y pie uno debajo de otro, sin cálculo flexible—
+> y el que tiene tope es el CUERPO (el alto de la hoja menos cabecera y pie),
+> que se desliza si no cabe.
+
+**S1528.444** · `css/mi-coleccion.css` · antes de `@media (min-width: 901px) {`
+
+> EN EL PC, UN DESPLEGABLE colgado de su botón (fila-filtros.js lo coloca):
+> la rejilla se ve cambiar mientras tocas. La rueda sigue abriendo el cajón.
+
+**S1528.445** · `css/mi-coleccion.css` · antes de `@media (max-width: 699px) {`
+
+> EN EL MÓVIL, ARRIBA SOLO EL LOGO, PEQUEÑO Y EN MEDIO (1512, PINGU: «mantener
+> simplemente el logo en pequeñito arriba»): el nombre se queda para el lector.
+
+**S1528.446** · `css/mi-coleccion.css` · antes de `.mc-mandos:has(> .mc-botones-filtro) {`
+
+> Con botones, la fila de mandos va ENTERA debajo del buscador y se desliza
+> (como la de la expansión, 1512): sin esto se quedaba con su ancho natural y
+> en el móvil ensanchaba la página (Buscar a 487 px, la Pokédex a 602). Lo
+> de la fila, a 36 a la vista y centrado (al dedo, 44 por movil.css).
+
+**S1528.447** · `css/mi-coleccion.css` · antes de `#mcPanelMercado .mc-una-fila > .mc-mercado-mandos:has(> .mc-botones-filtro) {`
+
+> El Mercado tiene su regla con id (1372) que la dejaba a su ancho: con los
+> botones, la misma fila que se desliza (en un móvil de 360 medía 376).
+
+**S1528.448** · `css/mi-coleccion.css` · antes de `.mc-panel-filtros .mc-mostrar-filas :is(.mc-seg, .mc-chips-filtro, .mc-mercado-mostrar, .m`
+
+> ── 1521: Mostrar en filas con su dibujo y su redondel, como Dex; cada idioma
+> con su bandera (los viste vestirHoja, iconos-filtro.js) ──
+
+**S1528.449** · `css/mi-coleccion.css` · antes de `.mc-boton-filtro > svg:first-child { flex: none; width: 15px; height: 15px; color: var(--a`
+
+> ── 1523: TODOS LOS MANDOS DE UNA FILA, LA MISMA PIEZA (PINGU: «que todos los
+> filtros sean del mismo tamaño, con iconos, y cada uno hace una cosa»). La
+> vista, Apilar, Seleccionar, Ordenar de Cartas, la región de la Pokédex y el
+> Mostrar de Deseos son `.mc-boton-filtro` como los de Dex: su icono en el
+> color de la sección, su palabra y, si abren algo, su ▾. Los que cambian al
+> tocarlos se encienden con `aria-pressed`. Sin rueda: la de Cartas solo
+> abre y cierra la columna del PC ancho. ──
+
+**S1528.450** · `css/mi-coleccion.css` · antes de `.mc-quitar-viejo { display: none !important; }`
+
+> La ✕ vieja la hace «Limpiar», al final de la fila. Menos en Cartas en el
+> PC ancho, donde manda la columna y la fila de botones no se ve: sin ella no
+> quedaba cómo borrar lo escrito de un toque.
+
 ## Tanda 1527 — Lo que va lento, con datos de verdad
 
 D de la propuesta «PokeDoc como una app» (PINGU: «vamos a ir con las pulidas

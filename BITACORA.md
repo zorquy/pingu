@@ -4,6 +4,22 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-03 (765) — PINGU-Claude (1528 — Los porqués de la hoja de Mi colección, a SCHEMA)
+
+**Hecho**: A1 de «PokeDoc como una app». Los 450 comentarios largos de
+`css/mi-coleccion.css` a SCHEMA (S1528.1–450), como la 780 con la portada: la
+hoja comprimida pasa de 98 a 53 KB. Ninguna regla cambia (lo comprueba la
+herramienta).
+
+**Ficheros**: `css/mi-coleccion.css`, `SCHEMA.md`, `normas/interfaz.md`.
+
+**Pruebas** (rama `pruebas`): nueva `test-tanda-1528.mjs` y la herramienta
+`herramientas/mudar-porques.mjs`. Las 22 que leen la hoja, con y sin la tanda:
+los mismos 9 rojos (ya estaban).
+
+**Pendiente**: lo mismo con `js/mi-coleccion.js` (1529). Sin subir, con 1526 y
+1527.
+
 ## 2026-12-03 (764) — PINGU-Claude (1527 — Lo que va lento, con datos de verdad)
 
 **Hecho**: D de la propuesta «PokeDoc como una app». /admin → Analítica →

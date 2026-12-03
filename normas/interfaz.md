@@ -59,6 +59,11 @@
   que apunta allí. Y lo mismo vale para un TOKEN: `--nav-alto` en `:root`,
   una línea, costaba el último décimo — si solo lo usa una pantalla, el
   número va en su hoja (lo de siempre, pero también para los tokens).
+  Y lo mismo con la hoja y el JS de una pantalla que pesa (1528): en Mi
+  colección los comentarios eran más de la mitad de lo comprimido (CSS 98 → 53
+  KB). Un porqué de varias líneas en esos ficheros va a SCHEMA con
+  `herramientas/mudar-porques.mjs` (rama `pruebas`), que comprueba que el
+  fichero queda igual para la máquina; en el fichero, una línea.
 - **Una frase de la interfaz es una AFIRMACIÓN sobre lo que hace el
   código** (tanda 447). El estado vacío de /mi-coleccion → Buscar decía
   «busca por nombre, ilustrador o número» y ofrecía «Mitsuhiro Arita» y
