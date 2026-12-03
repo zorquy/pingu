@@ -29,7 +29,10 @@ export async function traidosDe(uid) {
   } catch { return null }
 }
 
-function tarjetaHtml({ enlace, traidos }) {
+// `esperando` (1526): mientras llega a cuántos has traído, la parte de abajo
+// ya está, sin verse, con su alto: al llegar se llenaba y empujaba las pestañas.
+function tarjetaHtml({ enlace, traidos, esperando = false }) {
+  if (esperando) traidos = { n: 0, caras: [] }
   const p = progresoEmbajador(traidos?.n || 0)
   const caras = traidos?.caras?.length
     ? `<span class="inv-caras" aria-hidden="true">${traidos.caras.slice(0, 5).map((x) => `<span class="mini-avatar" style="${avatarStyle(x)}">${x.avatar_url ? '' : escapeHtml(getInitial(nombreDe(x)))}</span>`).join('')}</span>`
@@ -39,9 +42,9 @@ function tarjetaHtml({ enlace, traidos }) {
     <p class="inv-lema">Quien se una con tu enlace y tú os lleváis logros y XP.</p>
     <div class="inv-enlace"><code>${escapeHtml(enlaceCorto(enlace))}</code><button type="button" class="inv-copiar" data-inv-copiar>${icons.link(14)} Copiar</button></div>
     <button type="button" class="btn-primary inv-compartir" data-inv-compartir>${icons.share(16)} Compartir invitación</button>
-    ${traidos ? `<p class="inv-traidos">${caras}<span>${escapeHtml(textoDeTraidos(traidos.n))}</span></p>
+    ${traidos ? `<div class="inv-abajo"${esperando ? ' data-esperando aria-hidden="true"' : ''}><p class="inv-traidos">${caras}<span>${escapeHtml(textoDeTraidos(traidos.n))}</span></p>
     <div class="inv-progreso" role="img" aria-label="${escapeHtml(textoDeFalta(p))}"><span class="inv-barra"><i style="--pct:${p.pct}"></i></span><small>${escapeHtml(textoDeFalta(p))}</small></div>
-    <ul class="inv-logros">${EMBAJADOR.map((l) => `<li class="${traidos.n >= l.cuantos ? 'si' : ''}"><span>${traidos.n >= l.cuantos ? '✓' : l.cuantos}</span>${escapeHtml(l.titulo)}</li>`).join('')}</ul>` : ''}`
+    <ul class="inv-logros">${EMBAJADOR.map((l) => `<li class="${traidos.n >= l.cuantos ? 'si' : ''}"><span>${traidos.n >= l.cuantos ? '✓' : l.cuantos}</span>${escapeHtml(l.titulo)}</li>`).join('')}</ul></div>` : ''}`
 }
 
 // La tarjeta de tu perfil. Sin usuario no hay enlace: se queda escondida
@@ -50,7 +53,7 @@ export async function montarTarjetaInvitar(caja, { perfil, uid }) {
   if (!caja) return
   const enlace = enlaceDeInvitacion(perfil?.username, location.origin)
   if (!enlace || perfil?.tipo === 'tienda') { caja.hidden = true; return }
-  caja.innerHTML = tarjetaHtml({ enlace, traidos: null })
+  caja.innerHTML = tarjetaHtml({ enlace, esperando: true })
   caja.hidden = false
   if (!caja.dataset.invListo) {
     caja.dataset.invListo = '1'
@@ -63,5 +66,5 @@ export async function montarTarjetaInvitar(caja, { perfil, uid }) {
     })
   }
   const traidos = await traidosDe(uid)
-  if (traidos) caja.innerHTML = tarjetaHtml({ enlace, traidos })
+  caja.innerHTML = tarjetaHtml({ enlace, traidos })
 }

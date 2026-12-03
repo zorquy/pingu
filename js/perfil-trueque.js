@@ -15,6 +15,7 @@ import { escapeHtml } from './html.js'
 import { icons } from './icons.js'
 import { reputacionDe, nivelDe, textoDeConfianza, NOMBRE_DE_NIVEL } from './cambios-hechos.js'
 import { abrirPestania } from './perfil-pestanias.js'
+import { ponerHtml } from './pintar-sin-tirar.js'
 
 const estado = { caja: null, persona: null, sesion: null, propia: false, rep: null, cuentas: null, comun: null }
 
@@ -64,8 +65,13 @@ function pintar() {
     conSesion: Boolean(estado.sesion?.user?.id),
     nombre: estado.persona?.display_name || estado.persona?.username || '',
   })
-  caja.innerHTML = html
-  caja.hidden = !html
+  // Sin tirar (1526): se pinta hasta tres veces (lo de siempre, la reputación y
+  // las cuentas) y lo igual se queda. Vacía no se ve por CSS (`:empty`). Y lo
+  // de la vez anterior (lo guardado del perfil) no se vacía mientras falte la
+  // reputación o las cuentas: se iba y volvía, y las pestañas subían y bajaban.
+  if (!html && caja.firstElementChild && (estado.rep === undefined || estado.cuentas == null)) return
+  ponerHtml(caja, html)
+  caja.hidden = false
 }
 
 const irACambios = () => {
@@ -75,7 +81,7 @@ const irACambios = () => {
 
 export async function montarTrueque(caja, { persona, sesion = null, propia = false } = {}) {
   if (!caja || !persona?.id) return
-  Object.assign(estado, { caja, persona, sesion, propia })
+  Object.assign(estado, { caja, persona, sesion, propia, rep: undefined })
   caja.addEventListener('click', (e) => {
     if (e.target.closest('[data-pt-ver]')) return irACambios()
     if (e.target.closest('[data-pt-proponer]')) {

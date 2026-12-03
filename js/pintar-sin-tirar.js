@@ -20,17 +20,24 @@
 
 const esperando = (el) => el.nodeType === 1 && el.getAttribute('aria-busy') === 'true'
 
+// Cada pintada avisa con `pd-pintado` en la caja, cambie algo o no (1526): lo
+// que espera a que una zona se repinte (el punto de «pidiendo lo nuevo» de
+// `vistaVigilada`) miraba las mutaciones, y una zona que llega igual que lo
+// guardado ya no muta nada.
 export function ponerHtml(caja, html, { clasesFijas = [] } = {}) {
   if (!caja) return
   // Lo mismo que la última vez, ni se mira (el caso más común al repintar),
   // salvo que otro la haya reescrito entre medias (su primer nodo ya no es el
   // que se dejó).
-  if (caja.__html === html && caja.__primero === caja.firstChild) return
-  const plantilla = caja.ownerDocument.createElement('template')
-  plantilla.innerHTML = html
-  casarHijos(caja, plantilla.content, { clasesFijas })
-  caja.__html = html
-  caja.__primero = caja.firstChild
+  if (caja.__html !== html || caja.__primero !== caja.firstChild) {
+    const plantilla = caja.ownerDocument.createElement('template')
+    plantilla.innerHTML = html
+    casarHijos(caja, plantilla.content, { clasesFijas })
+    caja.__html = html
+    caja.__primero = caja.firstChild
+  }
+  const Ev = caja.ownerDocument.defaultView?.CustomEvent
+  if (Ev) caja.dispatchEvent(new Ev('pd-pintado'))
 }
 
 function casarHijos(viejo, nuevo, op) {

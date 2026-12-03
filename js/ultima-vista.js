@@ -126,14 +126,17 @@ export function vistaVigilada(clave, ids, { atributos = [], doc = document, stor
   for (const id of vigilados) {
     const el = doc.getElementById(id)
     if (!el) continue
-    new MutationObserver(() => {
+    const alDia = () => {
       frescos.add(id)
       // El punto se apaga cuando se ha vuelto a pintar todo lo que salió de lo
       // guardado (lo que no estaba guardado no estaba enseñando nada viejo).
       if (Object.keys(previa?.partes || {}).every((i) => frescos.has(i) || !doc.getElementById(i))) vistaAlDia(doc)
       clearTimeout(reloj)
       reloj = setTimeout(guardar, espera)
-    }).observe(el, atributos.includes(id) ? { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['style', 'class'] } : { childList: true, subtree: true, characterData: true })
+    }
+    // Lo pintado con `ponerHtml` que llega igual no muta nada: avisa (1526).
+    el.addEventListener('pd-pintado', alDia)
+    new MutationObserver(alDia).observe(el, atributos.includes(id) ? { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['style', 'class'] } : { childList: true, subtree: true, characterData: true })
   }
   doc.defaultView?.addEventListener('pagehide', guardar)
   // Lo que no llegue nunca (un bloque que falla) no deja el punto encendido.

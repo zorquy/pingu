@@ -34,6 +34,7 @@
   ],
   "entradas": [
     { "fecha": "2026-12-15", "tipo": "nuevo", "texto": "Ya está aquí tu 2026 en PokeDoc: tus cartas del año en historias, con tu carta más cara, tu Pokémon, tu energía, tu forma de coleccionar y cómo vas frente a toda la comunidad. Al final, una imagen para compartir (los euros, solo si quieres). Y «El 2026 de PokeDoc», con lo que hemos coleccionado entre todos.", "enlace": "/tu-2026" },
+    { "fecha": "2026-12-03", "tipo": "mejora", "texto": "Noticias, perfiles, el constructor, Inicio, tus mazos, Mis partidas y la Pokédex también cargan de una vez: nada salta mientras llega lo nuevo y lo que ya ves no se vuelve a cargar.", "enlace": "/noticias" },
     { "fecha": "2026-12-03", "tipo": "arreglo", "texto": "En el móvil, el aviso verde de «La quiero» (y los demás) ya no queda tapado por la ficha de la carta: sale entero, por encima.", "enlace": "/cartas" },
     { "fecha": "2026-12-03", "tipo": "mejora", "texto": "Tu Panel, tus cartas y la ficha de cada carta cargan de una vez: lo que viste la última vez sale al instante, la gráfica ya no vuelve a cargarse, y nada se mueve mientras llega lo nuevo.", "enlace": "/mi-coleccion" },
     { "fecha": "2026-12-02", "tipo": "arreglo", "texto": "Al abrir una expansión con «Precio» ya elegido, solo se ordenaban unas pocas cartas hasta que lo volvías a elegir. Ahora salen todas en orden y con su precio desde el principio.", "enlace": "/mi-coleccion?ver=album" },

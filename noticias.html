@@ -175,7 +175,11 @@
     <!-- Los temas (1216): solo salen si las noticias llevan más de uno; en el
          PC, js/noticias.js los muda a la banda (1217). -->
     <div class="noticias-temas" id="noticiasTemas" role="group" aria-label="Temas" hidden></div>
-    <div id="noticiaTitular"></div>
+    <!-- 1526: el titular en esqueleto, con la forma de su foto, para que al
+         llegar no empuje la rejilla (eran 270 px de salto). En la página 2 y
+         siguientes no hay titular: el script lo quita antes de pintar. -->
+    <div id="noticiaTitular"><div class="noticia-titular noticia-titular-esq" aria-hidden="true"><div class="noticia-portada noticia-portada-grande skeleton"></div></div></div>
+    <script>if(/[?&]p=([2-9]|\d\d)/.test(location.search))document.getElementById('noticiaTitular').textContent=''</script>
     <!-- La silueta de la rejilla mientras llega (tanda 308): seis
          tarjetas con su portada, su fecha y su titular, no un «Cargando
          noticias…» en gris. `aria-hidden` porque para quien no ve la

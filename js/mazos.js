@@ -20,6 +20,7 @@ import { tipoDelMazo, reparto, estadoDelMazo, textoDeRecord, ordenarMazos } from
 import { spritesDeMazoGuardado, spritesHtml, dexesDeMazoGuardado } from './sprites-de-mazo.js'
 import { idDeArte } from './torneos/sprites-pokemon.js'
 import { artePokemonHtml } from './arte-pokemon.js'
+import { ponerHtml } from './pintar-sin-tirar.js'
 
 const $ = (id) => document.getElementById(id)
 const FORMATOS = { standard: 'Estándar', expanded: 'Expandido', libre: 'Libre' }
@@ -153,10 +154,12 @@ function pintar() {
   $('mzVacio').classList.toggle('hidden', mazos.length > 0)
   const conPartidas = mazos.some((m) => records.has(m.id))
   $('mzCuenta').textContent = mazos.length ? `${mazos.length} ${mazos.length === 1 ? 'mazo' : 'mazos'}${conPartidas && mazos.length > 1 ? ' · el que más juegas va primero' : ''}` : ''
-  $('mzLista').innerHTML = mazos.length
+  // Sin tirar (1526): se pinta al llegar los mazos y otra vez con las partidas;
+  // los pósteres que no cambian se quedan (y sus dibujos no vuelven a entrar).
+  ponerHtml($('mzLista'), mazos.length
     ? ordenarMazos(mazos, records).map(tarjetaHtml).join('') +
       `<a class="mz-nuevo-hueco" href="/constructor?nuevo=1"><span class="btn-primary">+ Nuevo mazo</span><small>o importa una lista</small></a>`
-    : ''
+    : '')
   pintarBanda()
 }
 

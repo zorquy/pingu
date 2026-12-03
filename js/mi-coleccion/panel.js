@@ -56,8 +56,9 @@ export function pintarResumenPanel() {
   if (!ls.length) {
     // UN ESTADO VACÍO CON UNA ACCIÓN (tanda 581). Era una frase gris; es
     // la primera pantalla de quien se acaba de registrar, y una frase
-    // gris no lleva a ninguna parte.
-    caja.innerHTML = `<section class="mc-vacio">
+    // gris no lleva a ninguna parte. Sin tirar (1526): se pinta otra vez al
+    // llegar lo de la base, y rehacerlo era un salto de casi media pantalla.
+    ponerHtml(caja, `<section class="mc-vacio">
       <span class="mc-vacio-icono" aria-hidden="true">${icons.cards(40)}</span>
       <h2 class="mc-vacio-titulo">Tu colección está vacía</h2>
       <p class="mc-vacio-texto">Apunta tus cartas y aquí verás cuántas tienes, cuánto valen y qué te falta de cada expansión.</p>
@@ -65,7 +66,7 @@ export function pintarResumenPanel() {
         <a class="btn-primary" href="/mi-coleccion?ver=buscar">Buscar y añadir una carta</a>
         <button type="button" class="btn-secondary mc-importar-abrir">Importar un CSV</button>
       </div>
-    </section>`
+    </section>`)
     return
   }
   const valiosasTira = ctx.masValiosas(DE_VISTAZO, ls, clave, busca)
@@ -614,7 +615,11 @@ export async function pintarVistazos() {
   // Las expansiones y los álbumes que ya se veían (la vez anterior) se quedan
   // hasta que lleguen los de ahora (1525); sin ellos, el hueco en esqueleto
   // (675). Y nada se tira: solo cambia lo que cambia.
-  const setsYa = $('mcVistazoSets')?.outerHTML || `<section class="mc-vistazo" id="mcVistazoSetsEsq"><div class="mc-vistazo-cabecera"><h2 class="mc-subtitulo">Expansiones</h2></div>${ctx.esqueletoDeSets(2)}</section>`
+  // Sin cartas no hay esqueleto (1526): el de verdad será la tira corta de
+  // empezar, y los 648 px de espera iban encima de «Tu colección está vacía»,
+  // que bajaba media pantalla al quitarse.
+  const vacia = !ctx.pTodo()[0].length
+  const setsYa = $('mcVistazoSets')?.outerHTML || (vacia ? '' : `<section class="mc-vistazo" id="mcVistazoSetsEsq"><div class="mc-vistazo-cabecera"><h2 class="mc-subtitulo">Expansiones</h2></div>${ctx.esqueletoDeSets(2)}</section>`)
   const albumesYa = $('mcVistazoAlbumes')?.outerHTML || ''
   ponerHtml(caja, vistazoDeCartas() + setsYa + albumesYa, { clasesFijas: [SIN_ENTRADA] })
   // LAS QUE MÁS SE MUEVEN (663), por su cuenta y en su hueco de debajo de

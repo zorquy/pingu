@@ -4,6 +4,37 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-03 (763) — PINGU-Claude (1526 — Carga de una vez, en toda la web)
+
+**Hecho**: lo que quedaba de «Carga de una vez» (D, E y F). `ponerHtml` en la
+barra de abajo, Inicio (foro, noticia, retos), /noticias, /mazos, el Resumen de
+Mis partidas, la estantería de Expansiones, los chips de Ordenar, la Pokédex y la
+tarjeta de Cambios. Sin saltos: titular de /noticias en esqueleto (0,311 → 0),
+cabecera del perfil en esqueleto y su franja y losas con su alto, «Invita» y
+Cambios esperando sin empujar (perfil 0,141 → 0,06; al volver 0,112 → 0,007),
+constructor sin «Cartas · Lista» con un mazo nuevo (0,087 → 0), Panel vacío sin el
+esqueleto de Expansiones (0,499 → 0,026). `ponerHtml` avisa con `pd-pintado` y
+`vistaVigilada` lo escucha.
+
+**Ficheros**: `js/pintar-sin-tirar.js`, `js/ultima-vista.js`, `js/barra-movil.js`,
+`js/home.js`, `js/portada-bloques.js`, `js/noticias.js`, `noticias.html`,
+`css/noticias.css`, `perfil.html`, `usuario.html`, `css/perfil.css`, `js/perfil.js`,
+`js/usuario.js`, `js/perfil-trueque.js`, `js/invitar.js`, `constructor.html`,
+`css/constructor.css`, `js/mazos.js`, `js/mis-partidas.js`, `js/mi-coleccion.js`,
+`js/mi-coleccion/panel.js`, `js/mi-coleccion/pokedex-ui.js`, `normas/interfaz.md`,
+`novedades.json`. Portada: 158,3 KB (caben 11,7).
+
+**Pruebas** (rama `pruebas`): nueva guardiana `test-tanda-1526-pantalla.mjs` (12
+páginas, CLS < 0,1 la primera vez y al volver, y lo arreglado no se tira). Las 83
+que tocan esto, con y sin la tanda: tres rojos nuevos, arreglados (269 y
+test-noticias miraban el aviso en la rejilla; la 984, el punto, con `pd-pintado`);
+la 981 pasa a verde. La 867 (la racha en la cabecera) falla también sin la tanda:
+depende de la fecha.
+
+**Pendiente**: la primera visita a otra persona con tarjeta de Cambios, 0,10 (tope
+0,12 en la guardiana): se arregla con una consulta por ficha (B de la propuesta
+«PokeDoc como una app»). Sin subir.
+
 ## 2026-12-03 (762) — PINGU-Claude (1525b — El aviso no queda tapado por la ficha en el móvil)
 
 **Hecho**: el aviso verde («En «La quiero»…», y todos) va en la capa de encima

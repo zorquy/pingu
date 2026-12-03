@@ -24,6 +24,7 @@ import { hoja, caraHtml, cabecera, verTodo, ic, nombre } from './pb-comun.js'
 import { rutaDeArticulo, cuandoFue, conVueltaAtrasDeTipo } from './articulos.js'
 import { haceCuanto, perfilesPorId, urlTema, etiquetaHtml, nombreDe } from './foro-comun.js'
 import { sinMigracion } from './sin-migracion.js'
+import { ponerHtml } from './pintar-sin-tirar.js'
 
 // La cara, la cabecera de un bloque, «Ver todo» y la hoja viven en
 // js/pb-comun.js (1188): /retos pinta la clasificación con ellas y no debe
@@ -111,7 +112,8 @@ async function montarForo(session) {
     return []
   }
   await hoja
-  hueco.innerHTML = foroHtml(d)
+  // Sin tirar (1526): al volver, lo guardado ya está y solo cambia lo nuevo.
+  ponerHtml(hueco, foroHtml(d))
   document.getElementById('foroVivoSeccion').style.display = ''
   return d.temas.map((t) => `tema:${t.id}`)
 }
@@ -266,7 +268,7 @@ async function montarNoticias() {
     return []
   }
   await hoja
-  hueco.innerHTML = noticiasHtml(data)
+  ponerHtml(hueco, noticiasHtml(data))
   document.getElementById('noticiaPortadaSeccion').style.display = ''
   // Las cuatro siguientes, abajo y a lo ancho (solo en el PC, portada.css).
   const mas = document.getElementById('masNoticias')

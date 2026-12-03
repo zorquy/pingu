@@ -5,6 +5,7 @@ import { icons } from './icons.js'
 import { montarPrimerosPasos } from './primeros-pasos.js'
 import { vistaVigilada, leerVista, claveDeVista } from './ultima-vista.js'
 import { hojaInyectada } from './hoja.js'
+import { ponerHtml } from './pintar-sin-tirar.js'
 
 
 async function loadHeroGuideCount() {
@@ -442,7 +443,7 @@ async function cargarReto() {
   // antes de que exista la cuenta.
   if (!session) {
     // Los seis retos (989: el cuestionario de cinco preguntas ya no está).
-    document.getElementById('retoTarjetas').innerHTML = heroeReto({
+    ponerHtml(document.getElementById('retoTarjetas'), heroeReto({
       rotulo: 'Retos de hoy',
       titular: 'Seis retos al día',
       puntos: puntosHtml(0, 6),
@@ -450,7 +451,7 @@ async function cargarReto() {
       // guardar la racha (premiosHtml, retos-ui.js).
       sub: 'Juégalos ya, sin cuenta. Para guardar tu racha y entrar en la liga, crea la tuya al acabar.',
       boton: '<a class="btn-primary reto-hoy-boton" href="/retos">Jugar el de hoy →</a>',
-    })
+    }))
     seccion.style.display = ''
     return
   }
@@ -473,20 +474,20 @@ async function cargarReto() {
          </a>`
       : ''
   if (!estado) {
-    document.getElementById('retoTarjetas').innerHTML = heroeReto({
+    ponerHtml(document.getElementById('retoTarjetas'), heroeReto({
       rotulo: 'Retos de hoy',
       titular: 'Seis retos al día',
       puntos: '',
       sub: 'Cartas, precios, siluetas y parejas. Cada uno suma XP.',
       boton: '<a class="btn-primary reto-hoy-boton" href="/retos">Ver los retos →</a>',
       repaso,
-    })
+    }))
   } else {
     await retos.hoja
-    document.getElementById('retoTarjetas').innerHTML = retos.bloqueRetosHtml(estado, comunidad, repaso, (p) => {
+    ponerHtml(document.getElementById('retoTarjetas'), retos.bloqueRetosHtml(estado, comunidad, repaso, (p) => {
       const nombre = p?.display_name || p?.username || '?'
       return `<span class="tr-cara" style="${avatarStyle(p)}" title="${escapeHtml(nombre)}">${p?.avatar_url ? '' : escapeHtml(getInitial(nombre))}</span>`
-    })
+    }))
   }
   seccion.style.display = ''
 }

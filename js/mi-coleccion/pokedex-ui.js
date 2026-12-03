@@ -16,6 +16,7 @@ import { ordenarLista, rotuloDeOrden } from './orden-hoja.js'
 import { hojaInyectada } from '../hoja.js'
 import { meterEnLaHoja } from './hoja-filtros.js'
 import { montarFilaDeFiltros } from './fila-filtros.js'
+import { ponerHtml } from '../pintar-sin-tirar.js'
 
 const $ = (id) => document.getElementById(id)
 
@@ -106,7 +107,9 @@ export function pintarPokedex() {
   // Las regiones salieron de la página a su hoja (1370): la fila lleva
   // «Kanto ▾» con lo que llevas, y solo cuando la lista es por regiones.
   const porRegiones = !buscando && orden === 'dex'
-  caja.innerHTML = porRegiones ? ctx.pokedex.rejillaDeRegionHtml(filas, pdxRegion) : ctx.pokedex.rejillaHtml(filas, orden)
+  // Sin tirar (1526): se pinta con lo de la CDN y otra vez con tu colección;
+  // las casillas que no cambian se quedan con su foto (eran 600 fotos otra vez).
+  ponerHtml(caja, porRegiones ? ctx.pokedex.rejillaDeRegionHtml(filas, pdxRegion) : ctx.pokedex.rejillaHtml(filas, orden))
   const region = ctx.pokedex.regionDe(pdxRegion, todas)
   const boton = $('mcPdxRegionAbrir')
   if (boton) {
@@ -115,7 +118,7 @@ export function pintarPokedex() {
     $('mcPdxRegionRotulo').textContent = region.nombre
     $('mcPdxRegionCuenta').textContent = region.total ? `${region.tengo}/${region.total}` : ''
   }
-  if ($('mcPdxRegionLista')) $('mcPdxRegionLista').innerHTML = ctx.pokedex.regionesHtml(pdxRegion, todas)
+  if ($('mcPdxRegionLista')) ponerHtml($('mcPdxRegionLista'), ctx.pokedex.regionesHtml(pdxRegion, todas))
   // La hoja de Filtros de la lista: la misma hoja que la de una especie, con
   // sus grupos; se cambian enteros al pintar una u otra (`meterEnLaHoja`).
   meterEnLaHoja($('mcPdxGrupos'), ctx.pokedex.gruposDeListaHtml({ mostrar, orden, tipos: pdxTipos, conMostrar: tuya }))

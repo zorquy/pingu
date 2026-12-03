@@ -260,6 +260,9 @@
           </div>
           <ul class="cm-problemas hidden" id="cmProblemas"></ul>
         </div>
+        <!-- 1526: un mazo nuevo (sin mazo, lista ni borrador con cartas) nace
+             sin «Cartas · Lista»: el JS lo escondía después y el mazo subía. -->
+        <script>(function(){try{var p=new URLSearchParams(location.search);if(p.get('mazo')||p.get('l')||p.get('i'))return;var b=JSON.parse(localStorage.getItem('pokedoc-constructor-borrador')||'null');if(b&&b.cartas&&b.cartas.length)return}catch(e){}document.querySelector('.cm-resumen').classList.add('cm-sin-cartas');document.getElementById('cmAcciones').classList.add('cm-sin-cartas')})()</script>
 
         <div id="cmMazo" class="cm-mazo" data-modo="rejilla">
           <!-- Vacío, tres caminos (1155, E2 de la ronda 7). -->

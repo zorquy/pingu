@@ -19,6 +19,7 @@ import { faltaElTipo, rutaDeArticulo, cuandoFue, fechaMaquina } from './articulo
 import { urlDeLogo } from './carta-ruta.js'
 import { tarjetasPorGrupo as porGrupos, cuentasDeNoticias, grupoSemanaOAntes, POR_PAGINA, paginaDeDireccion, paginasDe } from './noticias-grupos.js'
 import { paginacionHtml } from './paginacion.js'
+import { ponerHtml } from './pintar-sin-tirar.js'
 
 
 const enlaceDeNoticia = (slug) => rutaDeArticulo('news', slug)
@@ -206,10 +207,12 @@ export async function pintarNoticias({ sinCache = false } = {}) {
     return
   }
   if (noticias.length === 0) {
-    titular.innerHTML = ''
+    // El aviso va en el sitio del titular (1526): quitar su esqueleto y dejar
+    // el de la rejilla subía la página entera.
+    titular.innerHTML = `<p class="empty-state">Todavía no hay noticias publicadas. Vuelve pronto.</p>`
     masCaja.innerHTML = ''
     for (const id of ['noticiasNSemana', 'noticiasNMes']) { const el = document.getElementById(id); if (el) el.textContent = '0' }
-    rejilla.innerHTML = `<p class="empty-state">Todavía no hay noticias publicadas. Vuelve pronto.</p>`
+    rejilla.innerHTML = ''
     rejilla.removeAttribute('aria-hidden')
     guardarVista(clave, tomarPartes(['noticiaTitular', 'noticiasRejilla']))
     return
@@ -217,7 +220,9 @@ export async function pintarNoticias({ sinCache = false } = {}) {
 
   // En la primera, la última en grande; en las demás, todo en filas.
   const [primera, ...resto] = pagina === 1 ? noticias : [null, ...noticias]
-  titular.innerHTML = primera ? titularHtml(primera) : ''
+  // Con `ponerHtml` (1526): lo que ya pintó la vez anterior se queda, y sus
+  // portadas no vuelven a entrar.
+  ponerHtml(titular, primera ? titularHtml(primera) : '')
   if (pagina === 1) {
     const cuentas = cuentasDeNoticias(noticias, total > noticias.length)
     for (const [id, n] of [['noticiasNSemana', cuentas.semana], ['noticiasNMes', cuentas.mes]]) {
@@ -227,7 +232,7 @@ export async function pintarNoticias({ sinCache = false } = {}) {
   }
   // La rejilla empieza siempre con su rótulo, aunque sea de la misma
   // semana que el titular: dice dónde empieza la lista.
-  rejilla.innerHTML = tarjetasPorGrupo(resto, null).html
+  ponerHtml(rejilla, tarjetasPorGrupo(resto, null).html)
   rejilla.removeAttribute('aria-hidden')
   guardarVista(clave, tomarPartes(['noticiaTitular', 'noticiasRejilla']))
   masCaja.innerHTML = paginacionHtml(pagina, paginasDe(total))

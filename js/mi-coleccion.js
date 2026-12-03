@@ -3332,10 +3332,12 @@ async function pintarEstanteria() {
   // (PA8) también en el catálogo, donde la tarjeta grande de la 668 decía lo
   // mismo tres veces («TIENES 16 de 252», «252 CARTAS», «Ver →»).
   const lista = true
-  $('mcEstanteriaRejilla').innerHTML = grupos
+  // Sin tirar (1526): se pinta con los sets, otra vez con tus cuentas y otra
+  // con los valores; las filas que no cambian se quedan con su logo.
+  ponerHtml($('mcEstanteriaRejilla'), grupos
     .map((g) => `${g.titulo ? `<h3 class="mc-estanteria-titulo${g.logo ? ' mc-era-con-logo' : ''}">${g.logo ? `<img class="mc-era-logo" src="${escapeHtml(g.logo)}" alt="" loading="lazy" decoding="async">` : ''}${escapeHtml(g.titulo)}</h3>` : ''}
       <div class="mc-estanteria${lista ? ' mc-estanteria-lista' : ''}">${g.sets.map((x) => (lista ? filaDeSet : tarjetaDeSet)(x, cuantas.get(x.id) || 0)).join('')}</div>`)
-    .join('')
+    .join(''))
   // Un logo de era que no carga se quita: el nombre ya dice cuál es (1363).
   for (const img of $('mcEstanteriaRejilla').querySelectorAll('.mc-era-logo')) {
     const quitar = () => { img.closest('.mc-estanteria-titulo')?.classList.remove('mc-era-con-logo'); img.remove() }
@@ -5036,7 +5038,7 @@ function pintarBandejaCatalogo() {
   if (!caja) return
   // Los de una expansión, con el sentido en palabras (1521): Número es aquí
   // expansión y número, y hay uno más, Fecha de salida.
-  caja.innerHTML = ordenGrupoHtml({ orden: ordenCatalogo, sentido: sentidoCatalogo, attr: 'bus' })
+  ponerHtml(caja, ordenGrupoHtml({ orden: ordenCatalogo, sentido: sentidoCatalogo, attr: 'bus' }))
 }
 
 // Antes de escribir (1217): lo último que abriste desde aquí y los sets de

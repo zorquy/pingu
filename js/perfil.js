@@ -741,7 +741,7 @@ async function init() {
   // Lo de la última vez, ya (984): cabecera, cifras y trofeos; lo de ahora lo
   // sustituye en cuanto llega. El banner solo por su aspecto: dentro lleva
   // sus botones, que no se tocan.
-  vistaVigilada(claveDeVista('perfil', session.user.id), ['heroInfo', 'franjaNivel', 'heroAvatar', 'profileStats', 'followersCount', 'followingCount', 'achievementsCount', 'achievementsGrid', 'myGuidesList'], { atributos: ['heroBanner', 'heroAvatar'] })
+  vistaVigilada(claveDeVista('perfil', session.user.id), ['heroInfo', 'franjaNivel', 'heroAvatar', 'profileStats', 'perfilTrueque', 'followersCount', 'followingCount', 'achievementsCount', 'achievementsGrid', 'myGuidesList'], { atributos: ['heroBanner', 'heroAvatar'] })
 
   const profile = await loadProfile(session)
   // Tu tarjeta de cambios (1270): tu reputación y lo que das y buscas (antes

@@ -1780,7 +1780,9 @@ html:has(.logro-ficha[open]) {
   border-radius: var(--radius-xl);
   background: var(--white);
 }
-.perfil-trueque[hidden] { display: none; }
+/* Vacía no se ve (1526): sin `hidden`, lo guardado de la vez anterior la enseña
+   desde el primer pintado y no llega tarde empujando las pestañas. */
+.perfil-trueque[hidden], .perfil-trueque:empty { display: none; }
 .pt-rep { display: flex; align-items: center; gap: var(--e-sm); }
 .pt-rep-boton {
   display: flex;
@@ -1832,7 +1834,7 @@ html:has(.logro-ficha[open]) {
 /* Colección, guías y torneos: tres losas con dibujo, cada una de su color.
    Su sitio está reservado desde el principio (la 981): llegan después de la
    cabecera y empujarían las pestañas. */
-.perfil-losas:empty { min-height: 104px; }
+.perfil-losas:empty { min-height: 108px; }
 .perfil-losas {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2342,3 +2344,14 @@ button.perfil-logro-destacado,
 .pr-torneo-cartel .pr-fila-t b { font-family: var(--font-marca); font-size: var(--t-lg); white-space: normal; }
 .pr-torneo-arte { position: absolute; right: -8px; bottom: -20px; width: 128px; height: 128px; pointer-events: none; }
 .pr-torneo-arte-img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.35)); }
+
+/* 1526: lo que espera mide lo que llega. El nombre y la arroba en esqueleto
+   (perfil.html, usuario.html) con su letra y el texto transparente; la celda del
+   nivel vacía guarda su alto del móvil (en el PC la fila ya la estira). */
+.pf-esq-txt { color: transparent; font-style: normal; border-radius: var(--radius-pill); }
+.perfil-esq { pointer-events: none; }
+#franjaNivel:empty { min-height: 48px; }
+/* La parte de abajo de «Invita a tus amigos» va junta solo para esperar
+   (1526): no cambia cómo se coloca, y mientras llega no se ve pero ocupa. */
+.inv-abajo { display: contents; }
+.inv-abajo[data-esperando] { visibility: hidden; }

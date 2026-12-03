@@ -22,6 +22,7 @@ import { montarArrastreDeHojas } from './hoja-arrastre.js'
 import { engancharCompartir } from './compartir.js'
 import { escapeHtml } from './html.js'
 import { ICONOS_COLECCION } from './mi-coleccion/iconos.js'
+import { ponerHtml } from './pintar-sin-tirar.js'
 
 // Qué icono lleva cada sección (por el nombre del desplegable). «Colección»
 // se llamaba «Cartas» hasta la 1036 (PINGU: «dentro no solo hay cartas: hay
@@ -507,7 +508,9 @@ export function montarBarraMovil({ conSesion = false, doc = document, clave = cl
     barra.setAttribute('aria-label', 'Secciones')
     doc.body.appendChild(barra)
   }
-  if (barra.innerHTML !== html) barra.innerHTML = html
+  // Sin tirar (1526): con sesión «Colección» cambia de enlace, y comparar el
+  // HTML entero rehacía la barra en cada página (los iconos, el subrayado).
+  ponerHtml(barra, html)
   // El número de cada sección (1139): después de escribir la barra, que lo borraría.
   if (conSesion) import('./numeros-seccion.js').then((m) => m.montarNumerosDeSeccion({ doc })).catch(() => {})
 

@@ -52,6 +52,7 @@ import { vistaVigilada, claveDeVista } from './ultima-vista.js'
 import { resumenHtml } from './partidas-resumen.js'
 import { artePokemonHtml } from './arte-pokemon.js'
 import { montarElegirMazo, filaDePredeterminado } from './partidas-elegir-mazo.js'
+import { ponerHtml } from './pintar-sin-tirar.js'
 
 const $ = (id) => document.getElementById(id)
 
@@ -999,7 +1000,8 @@ function rellenarFiltroYSugerencias() {
 function pintarResumenJuego(jugadas) {
   const caja = $('partidasResumenJuego')
   if (!caja) return
-  caja.innerHTML = resumenHtml(jugadas, { sprites: spritesDeMazoHtml }) || `<p class="empty-state">Aquí saldrá tu resumen en cuanto apuntes partidas: tu % de victorias, tu mazo estrella y contra qué ganas y pierdes.</p>`
+  // Sin tirar (1526): al volver, lo guardado ya está y sus sprites no vuelven a entrar.
+  ponerHtml(caja, resumenHtml(jugadas, { sprites: spritesDeMazoHtml }) || `<p class="empty-state">Aquí saldrá tu resumen en cuanto apuntes partidas: tu % de victorias, tu mazo estrella y contra qué ganas y pierdes.</p>`)
 }
 
 // ── Estadísticas en una pantalla (1477) ──

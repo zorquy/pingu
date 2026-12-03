@@ -428,3 +428,8 @@ html.con-barra-movil .noticias-cabecera {
   clip-path: inset(50%);
 }
 #noticiasMasCaja .paginacion { margin-top: var(--e-xl); }
+
+/* 1526: el titular en esqueleto (noticias.html) mide lo que la foto del de
+   verdad; el brillo necesita su tamaño, que `.noticia-portada` pone en cover. */
+.noticia-titular-esq .noticia-portada { background-size: 200% 100%; }
+.noticia-titular-esq:hover { border-color: var(--border); box-shadow: none; }

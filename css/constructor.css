@@ -523,7 +523,8 @@ button.cm-camino:hover { border-color: var(--acento); }
 .cm-camino-texto small { color: var(--text-mid); font-size: var(--t-sm); }
 .cm-camino-chips { display: flex; flex-wrap: wrap; gap: var(--e-xs); }
 .cm-sin-cartas #cmProbar, .cm-sin-cartas .cm-menu:has(#cmBtnCompartir), .cm-sin-cartas #cmDeshacer:disabled { display: none; }
-.cm-resumen.cm-sin-cartas .cm-vistas { display: none; }
+/* Y el sello, vacío, tampoco (1526): sin esto ocupaba 44 px hasta que el JS lo escondía. */
+.cm-resumen.cm-sin-cartas :is(.cm-vistas, .cm-sello) { display: none; }
 
 .cm-seccion + .cm-seccion {
   margin-top: var(--e-lg);

@@ -603,6 +603,18 @@
   algo por saber (si tienes la carta) se esconde con `visibility` hasta
   saberlo. Se mide con `herramientas/medir-recargas.mjs` (rama `pruebas`:
   repintados, fotos otra vez y CLS, primera visita y vuelta).
+  Y lo que llega tarde no empuja lo que ya se ve (1526): una tarjeta que sale
+  o no según los datos (Cambios del perfil) no lleva `hidden` en el HTML, se
+  esconde vacía por CSS (`:empty`) y entra en lo guardado de la página, así que
+  al volver ya está; el esqueleto de algo que puede no existir (Expansiones con
+  la colección vacía) no se pone, y el aviso de «no hay nada» va en el sitio del
+  esqueleto que sustituye (el titular de /noticias), no debajo; y lo que el JS
+  sabría por la dirección o por lo guardado (un mazo nuevo en el constructor)
+  lo pone un `<script>` en el HTML. Una zona arreglada entra en `PAGINAS` de
+  `test-tanda-1526-pantalla.mjs`, que mira CLS < 0,1 la primera vez y al volver
+  y que esa zona no se tire al volver. Y lo que espera a que una zona se
+  repinte escucha `pd-pintado`, no solo sus mutaciones: con `ponerHtml`, una zona
+  que llega igual no muta (el punto de lo guardado no se apagaba, la 984).
 - **Lo que se espera se dibuja, no se escribe** (tanda 1508): mientras llega
   algo, `esqueletoFilas(n)` de `js/html.js` (filas `.skeleton` de 44 px con
   su «Cargando» para el lector de pantalla), nunca un «Cargando…» suelto. Lo

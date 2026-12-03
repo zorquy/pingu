@@ -182,7 +182,9 @@
           <button class="profile-hero-avatar-edit" id="btnEditAvatar" type="button" title="Cambiar foto"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg></button>
           <input type="file" id="avatarFileInput" accept="image/*" class="hidden" />
         </div>
-        <div class="profile-hero-info" id="heroInfo"></div>
+        <!-- 1526: el nombre y la arroba en esqueleto, con sus etiquetas de verdad
+             y el texto transparente: miden lo mismo y la franja no baja al llegar. -->
+        <div class="profile-hero-info" id="heroInfo"><div class="perfil-nombre perfil-esq" aria-hidden="true"><h1><i class="skeleton pf-esq-txt">Ash</i></h1></div><p class="perfil-arroba perfil-esq" aria-hidden="true"><i class="skeleton pf-esq-txt">@ash · En PokeDoc desde marzo de 2026</i></p><p class="profile-bio perfil-esq" aria-hidden="true"><i class="skeleton pf-esq-txt">Coleccionista y jugador</i></p></div>
         <div class="perfil-acciones">
           <button class="profile-hero-edit-btn" id="btnEditProfile" type="button">Editar perfil</button>
           <button class="profile-hero-edit-btn perfil-compartir" id="btnCompartirPerfil" type="button" aria-label="Compartir tu perfil" title="Compartir tu perfil"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg></button>
@@ -265,7 +267,7 @@
          js/perfil-trueque.js) y los seguidores en caras (pintarSocial). Sin
          tratos ni nada que cambiar, la de cambios no sale. -->
     <aside class="perfil-lado" aria-label="Cambios y seguidores">
-      <section class="perfil-trueque" id="perfilTrueque" aria-label="Cambios" hidden></section>
+      <section class="perfil-trueque" id="perfilTrueque" aria-label="Cambios"></section>
       <section class="perfil-seguidores" id="perfilSeguidores" aria-label="Seguidores" hidden></section>
       <!-- Invita a tus amigos (1298, js/invitar.js): solo en TU perfil. Sin
            `hidden`: en el móvil va encima de las pestañas y su sitio se
