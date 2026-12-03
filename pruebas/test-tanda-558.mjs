@@ -130,7 +130,8 @@ console.log('── 6. La red de debajo: una sola palabra ──')
   // que no se sabe. Si con todas las palabras no sale nada, se prueba con
   // la más larga — mismo criterio que con el número: lo preciso primero.
   const mc = readFileSync('/home/user/pingu/js/mi-coleccion/escaner-ui.js', 'utf8')
-  const trozo = mc.split('UN ÚLTIMO INTENTO CON UNA SOLA PALABRA')[1]?.split('} catch')[0] || ''
+  // Desde la 1529 el rótulo del bloque vive en SCHEMA (S1529): se busca por el código de antes.
+  const trozo = mc.split('no casaba con ninguna')[1]?.split('} catch')[0] || ''
   check('existe el último intento', trozo.length > 0, 'no está')
   check('  …solo si no ha salido nada', /querySelector\('\.mc-resultado'\)/.test(trozo), trozo.slice(0, 120))
   check('  …y se queda con la palabra más larga', /b\.length > a\.length/.test(trozo), trozo.slice(0, 200))
