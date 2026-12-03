@@ -289,8 +289,11 @@ function montarAcciones(carta, sesion, { idiomas, variantes, seSabe = true, esta
   const volver = `/auth.html?volver=${encodeURIComponent(location.pathname)}`
   const buscarla = `/mi-coleccion?ver=buscar&q=${encodeURIComponent(nombreDeCarta(carta) || carta.name || '')}`
   const redondos = `<span class="carta-redondos">${sesion ? `<button type="button" class="mc-ficha-redondo mc-ficha-quiero hidden" id="cmQuiero" aria-pressed="false" title="La quiero"><i aria-hidden="true">${laQuiero.corazon(20)}</i><span class="sr-only">La quiero</span></button>` : ''}<button type="button" class="mc-ficha-redondo" id="cmCompartir" title="Compartir" aria-label="Compartir la carta"><i aria-hidden="true">${icons.share(20)}</i></button></span>`
+  // Con sesión, los pasos no se enseñan hasta saber si la tienes
+  // (`data-esperando`, 1525): salía «Añadir a mi colección» y al momento se
+  // volvía «− Tienes N +», y la barra cambiaba de forma.
   figura.insertAdjacentHTML('beforeend', sesion
-    ? `<div class="carta-acciones mc-sin-copias" id="cartaAcciones">
+    ? `<div class="carta-acciones mc-sin-copias" id="cartaAcciones" data-esperando>
         <span class="carta-pasos">
           <button type="button" class="mc-paso hidden" id="cmMenos" aria-label="Una copia menos">−</button>
           <a class="mc-paso-centro hidden" id="cmEditar" href="${escapeHtml(buscarla)}"><b id="cmTienes"></b><span>Editar</span></a>
@@ -385,6 +388,7 @@ function montarAcciones(carta, sesion, { idiomas, variantes, seSabe = true, esta
     const n = mias.reduce((a, l) => a + (Number(l.cantidad) || 0), 0)
     const con = n > 0
     $('cartaAcciones').classList.toggle('mc-sin-copias', !con)
+    $('cartaAcciones').removeAttribute('data-esperando')
     $('cmEditar')?.classList.toggle('hidden', !con)
     $('cmMenos')?.classList.toggle('hidden', !con)
     $('cmAnadirOtra')?.classList.toggle('hidden', !con)

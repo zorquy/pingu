@@ -4,6 +4,31 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-03 (761) — PINGU-Claude (1525 — Carga de una vez: el Panel, la ficha de una carta y las pestañas)
+
+**Hecho**: lo recomendado de la propuesta «Carga de una vez» (A, B y C). Una
+pieza común, `js/pintar-sin-tirar.js` (`ponerHtml`), que cambia solo lo
+distinto. El Panel sale de lo guardado en el PRIMER pintado (lo pinta el HTML),
+no vuelve a esqueleto, guarda «Movimientos» y no salta (al volver: 13
+repintados, 64 fotos y 0,378 → 3, 1 y 0,012). La ficha de una carta en el móvil
+con su forma desde el principio (0,748 → 0,003). Las pestañas: la buena
+encendida antes del JS, Cartas con su barra y su rejilla en esqueleto y sin
+pintarse cuando no se ve.
+
+**Ficheros**: `js/pintar-sin-tirar.js` (nuevo), `js/mi-coleccion.js`,
+`js/mi-coleccion/panel.js`, `mi-coleccion.html` (+ `cartas.html`),
+`css/mi-coleccion.css`, `carta.html`, `css/carta.css`, `js/carta.js`,
+`js/carta-mercado.js`, `normas/interfaz.md`, `normas/coleccion.md`,
+`novedades.json`.
+
+**Pruebas** (rama `pruebas`): nueva `test-tanda-1525-pantalla.mjs` y la vigía
+`herramientas/medir-recargas.mjs`. Las 106 que tocan esto, con y sin la 1525:
+los mismos 32 rojos de antes (solo cambia la cifra del peso de
+mi-coleccion.js en la que ya fallaba: 134 → 135 KB).
+
+**Pendiente**: la 1526 (D, E y F) y el aviso de «La quiero» tapado por la ficha
+en el iPhone (1525b). Sin subir, con 1517–1524.
+
 ## 2026-12-02 (760) — PINGU-Claude (1524 — Con «Precio» ya puesto, una expansión ordena todas)
 
 **Hecho**: al abrir una expansión con «Precio» ya elegido solo se ordenaban

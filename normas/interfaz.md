@@ -581,6 +581,21 @@
   direcciones que existen (lo comprueba `test-tanda-1507-pantalla.mjs`); lo
   que pide cuenta lleva `cuenta: true` y sin ella no sale. Una sección nueva
   de la barra lleva sus atajos ahí.
+- **Se pinta una vez: lo que se repinta, sin tirar** (tanda 1525, PINGU: «el
+  panel carga el gráfico y todas las cartas y después hace como otra carga»).
+  Repintar con `innerHTML` tira y rehace (las fotos parpadean, una gráfica
+  vuelve a su esqueleto): una zona que se repinta al llegar datos va con
+  `ponerHtml` de `js/pintar-sin-tirar.js`, con sus oyentes por delegación (los
+  nodos que se quedan los conservan); lo que se engancha a un nodo concreto
+  (la lectura de la gráfica) se salta si el HTML es el mismo, sin `ponerHtml`.
+  Un esqueleto mide lo MISMO que lo de verdad: las mismas piezas (cabecera con
+  «Ver todas», líneas de texto transparentes con `.mc-esq-txt`) y en su sitio
+  (una regla por id le gana a una por clase). Lo que el JS añade tarde (una
+  clase de forma como `ficha-movil`, una barra, una línea de precio) va en la
+  cabecera o con su hueco reservado desde el primer pintado; lo que depende de
+  algo por saber (si tienes la carta) se esconde con `visibility` hasta
+  saberlo. Se mide con `herramientas/medir-recargas.mjs` (rama `pruebas`:
+  repintados, fotos otra vez y CLS, primera visita y vuelta).
 - **Lo que se espera se dibuja, no se escribe** (tanda 1508): mientras llega
   algo, `esqueletoFilas(n)` de `js/html.js` (filas `.skeleton` de 44 px con
   su «Cargando» para el lector de pantalla), nunca un «Cargando…» suelto. Lo

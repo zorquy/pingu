@@ -55231,6 +55231,62 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1525 — Carga de una vez: el Panel, la ficha de una carta y las pestañas
+
+PINGU: «hay algunas páginas que hacen como 2 cargas… el panel carga el gráfico
+y todas las cartas y después hace como otra carga. Vamos a intentar que todas
+las páginas carguen bien, sin romperse y cargando de nuevo». Eligió lo
+recomendado de la propuesta «Carga de una vez» (A, B y C en esta tanda; D, E y F
+en la 1526). Medido con una vigía nueva (rama `pruebas`,
+`herramientas/medir-recargas.mjs`): cuántas veces una zona con contenido se tira
+y se rehace, cuántas fotos se vuelven a meter y el CLS, en la primera visita y
+al VOLVER (con lo guardado), en un iPhone con la base a 500 ms.
+
+- **`js/pintar-sin-tirar.js` (`ponerHtml`)**: cambia SOLO lo distinto. Lo igual
+  se queda (el mismo nodo, y sus fotos sin recargar), un texto cambia en su
+  sitio, un bloque con id que cambia de sitio se trae; lo que espera
+  (`aria-busy`) no pisa lo que ya se ve; `clasesFijas` se quedan aunque el HTML
+  nuevo no las traiga (`mc-sin-entrada`: lo conservado no vuelve a entrar).
+  Atajo: el mismo HTML que la última vez ni se mira, salvo que otro haya
+  reescrito la caja (`__primero`). Los nodos conservados guardan sus
+  manejadores: quien pinte con esto engancha por delegación o una vez.
+- **A · El Panel**: la cartera, los bloques y «Movimientos» con `ponerHtml`;
+  las expansiones y los álbumes que ya se veían se quedan hasta que llegan los
+  de ahora; la gráfica no se vuelve a dibujar si es la misma (allí no va
+  `ponerHtml`: la lectura se engancha al lienzo una vez). Lo guardado lleva
+  `mcMovidasSitio` (sin él, Movimientos llegaba después y empujaba al Ranking)
+  y lo PINTA EL HTML antes del primer cuadro (un `<script>` tras `#mcCompartir`:
+  la sesión de `sb-…-auth-token`, `pokedoc-uv-panel|<id>`, `data-uv-panel`);
+  `iniciar` no lo repinta y, con otra sesión o sin Panel, lo quita
+  (`olvidarPanelTemprano`). La primera visita: el esqueleto de Movimientos con
+  la misma cabecera y las mismas líneas de texto (transparentes, `.mc-esq-txt`)
+  y en su sitio (`#mcMovidasSitio > .mc-movidas-esq`: `#mcMovidasSitio > *` le
+  ganaba por id y lo mandaba al final); la gráfica en esqueleto mide lo mismo
+  (rangos de 40 y `display: flow-root`). Al volver: de 13 repintados, 64 fotos
+  y 0,378 de salto a 3, 1 y 0,012; la primera vez, de 0,272 a 0,029.
+- **B · La ficha de una carta en el móvil** (de 0,748 a 0,003): `ficha-movil` y
+  `con-sesion` en la cabecera (un `<script>` aparte del de la barra, que lo
+  reescribe el generador); la carta mide su ancho desde el principio (sin
+  foto era 0 px de alto); la línea del precio en esqueleto hasta que llega o
+  se sabe que no hay (`precio-listo`, desde `carta.js`); el hueco de la barra de
+  pestañas; «Añadir otra copia» con sesión, escondida sin quitar su sitio; la
+  barra de abajo mide lo mismo con o sin copias, y sus pasos no se ven hasta
+  saber si la tienes (`data-esperando`, carta-mercado.js).
+- **C · Las pestañas**: la de la dirección encendida desde el primer pintado
+  (un `<script>` tras `#mcMenu` con las reglas de `cambiarPestania`); Cartas con
+  su barra y su rejilla en esqueleto (`html.mc-ver-cartas`, `.mc-esq-tesela`,
+  el hueco de la cuenta) que la primera pintada quita; la rejilla de Cartas no
+  se pinta mientras no se ve (`cartasPendientes`, se pinta al abrirla) y se
+  pinta con `ponerHtml`; las cifras de la cabecera, también. Cartas: de 2,4 s
+  en negro a la forma en 0,3 s, y 0,034 → 0,013.
+
+Prueba: `test-tanda-1525-pantalla.mjs` (`ponerHtml` en una página; el Panel al
+volver: lo guardado en el primer pintado con Movimientos, la gráfica nunca en
+esqueleto, casi ninguna foto otra vez y CLS < 0,05; lo guardado de otra
+sesión no se queda; la primera visita sin saltos; las pestañas encendidas
+antes del JS, el esqueleto de Cartas y la rejilla sin pintar en la Pokédex; la
+ficha del móvil, tuya o no, con su forma y sin saltos).
+
 ## Tanda 1524 — Con «Precio» ya puesto, una expansión ordena todas sus cartas
 
 PINGU: «cuando voy a una colección y está ya marcado por ordenar por precio,

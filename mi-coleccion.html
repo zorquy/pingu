@@ -5,7 +5,7 @@
   <script>(function(){var t=localStorage.getItem('pokedoc-theme');var d=t?t==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.theme=d?'dark':'light';})();</script><script>try{var pe=document.documentElement,pl=localStorage.getItem('pd-letra');if(pl==='grande'||pl==='muy-grande')pe.dataset.letra=pl;if(localStorage.getItem('pd-contraste')==='1')pe.dataset.contraste='1'}catch(x){}</script>
   <script>/* Temporada (1134, 1285-1289, 1517, generar-temporada.mjs): la fiesta de hoy antes del primer pintado; las pruebas automáticas no la ven salvo con ?temporada=… */(function(){try{var n=new Date(),k=(n.getMonth()+1)*100+n.getDate(),q=/[?&]temporada=([a-z-]+)/.exec(location.search),a=navigator.webdriver,r=document.documentElement,t=q?q[1]:a?'':k==1031||k==1101?'halloween':k>=1222||k<=106?'navidad':'',f=q?q[1]:a?'':{1228:'inocentes',1231:'nochevieja',101:'nochevieja',105:'reyes',106:'reyes'}[k]||'',l=localStorage;if(/^(inocentes|nochevieja|reyes)$/.test(f)){t='navidad';if(l.getItem('pd-sin-'+f)!=='1'&&!(f=='inocentes'&&l.getItem('pd-tienda')))r.dataset.fiesta=f}var s=q||l.getItem('pd-sin-'+t)!=='1';if(k>=1201&&k<=1231&&!a||t=='adviento')r.setAttribute('data-adviento','');var y=n.getFullYear();if((y==2026&&k>=1215||y==2027&&k<=115)&&!a||t=='tu-anio')r.setAttribute('data-tu-anio','');if(t=='halloween'&&s){r.dataset.temporada=t;r.dataset.theme='dark';document.write('<link rel="stylesheet" href="/css/temporada.css">')}if(t=='navidad'&&s){r.dataset.temporada=t;document.write('<link rel="stylesheet" href="/css/navidad.css">')}if(r.dataset.fiesta=='inocentes')document.write('<link rel="stylesheet" href="/css/inocentes.css">');if(r.dataset.fiesta=='reyes')document.write('<link rel="stylesheet" href="/css/reyes.css">');}catch(e){}})();</script>
   <!-- El esqueleto del Panel, solo en el Panel (912): si la dirección abre otra pestaña, fuera ya en el primer pintado; y si abre Expansiones (o es /cartas), Expansiones ya en su sitio con su esqueleto. -->
-  <script>(function(){var v=(location.search.match(/[?&]ver=([a-z]+)/)||[])[1],c=/^\/cartas/.test(location.pathname),h=document.documentElement.classList;if((v&&v!=='resumen')||c)h.add('mc-sin-esq-panel');if(v==='album'||(c&&!v))h.add('mc-ver-album')})();</script>
+  <script>(function(){var v=(location.search.match(/[?&]ver=([a-z]+)/)||[])[1],c=/^\/cartas/.test(location.pathname),h=document.documentElement.classList;if((v&&v!=='resumen')||c)h.add('mc-sin-esq-panel');if(v==='album'||(c&&!v))h.add('mc-ver-album');if(v==='cartas'&&!c)h.add('mc-ver-cartas')})();</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <script>if(window.matchMedia('(max-width: 900px)').matches)document.documentElement.classList.add('con-barra-movil');try{localStorage.getItem('pd-tienda')&&document.documentElement.classList.add('pd-tienda')}catch(e){}addEventListener('pagereveal',function(e){var t=e.viewTransition&&e.viewTransition.types;if(!t)return;var a=window.navigation&&navigation.activation;if(a&&a.navigationType==='traverse')t.add('atras');else if(document.documentElement.hasAttribute('data-detalle'))t.add('adelante')})</script>
   <!-- 1020: con una expansión en la dirección, la cabecera del catálogo no se pinta en el móvil (y sin saltar al llegar el JS). -->
@@ -83,6 +83,7 @@
   <link rel="modulepreload" href="/js/estado-chapa.js" />
   <link rel="modulepreload" href="/js/mi-coleccion/segmentado.js" />
   <link rel="modulepreload" href="/js/mi-coleccion/fila-filtros.js" />
+  <link rel="modulepreload" href="/js/pintar-sin-tirar.js" />
   <link rel="modulepreload" href="/js/mi-coleccion/iconos-filtro.js" />
   <link rel="modulepreload" href="/js/mi-coleccion/orden-hoja.js" />
   <link rel="modulepreload" href="/js/mi-coleccion/energias.js" />
@@ -274,6 +275,10 @@
              antes». Un bolsillo vacío de un álbum la abre en modo elegir. -->
         <button type="button" role="tab" class="mc-pestania" data-pestania="buscar" data-icono="search" aria-selected="false" aria-controls="mcPanelBuscar"><span class="mc-menu-texto">Buscar</span></button>
       </nav>
+      <!-- La pestaña de la dirección, encendida en el primer pintado (1525): el
+           HTML trae el Panel puesto y, entrando a Cartas o a Cambios, «Panel»
+           salía medio segundo. Las mismas reglas que `cambiarPestania`. -->
+      <script>(function(){var q=location.search,v=(q.match(/[?&]ver=([a-z]+)/)||[])[1]||'',c=/^\/cartas/.test(location.pathname),M={anadir:'cartas',albumes:'carpetas'};v=M[v]||v;if(c){if(['album','productos','buscar'].indexOf(v)<0)v='album'}else if(['cartas','album','carpetas','pokedex','resumen','buscar','cambios','quiero','productos','mercado','movimientos','ranking','anadidas','estadisticas','colores','ilustradores'].indexOf(v)<0)v='resumen';var a=/[?&]u=/.test(q),bs=document.querySelectorAll('#mcMenu [data-pestania]'),i,b,on;for(i=0;i<bs.length;i++){b=bs[i];on=!a&&(b.getAttribute('data-pestania')===v||(' '+(b.getAttribute('data-tambien')||'')+' ').indexOf(' '+v+' ')>=0);b.classList.toggle('activa',on);b.setAttribute('aria-selected',String(on))}})()</script>
 
       <section id="mcPanelCartas" role="tabpanel" aria-label="Cartas">
         <!-- La barra se queda con lo de siempre: buscar y abrir los
@@ -412,7 +417,10 @@
             <button type="button" class="btn-primary" id="mcFiltrosVer">Ver resultados</button>
           </div>
         </dialog>
-        <div class="mc-cartas" id="mcCartas"></div>
+        <!-- Con `?ver=cartas`, la forma de la rejilla desde el primer pintado
+             (1525): sin esto, 2,4 s en negro y todo de golpe. Solo se ven con
+             `html.mc-ver-cartas`, y la primera pintada de verdad las quita. -->
+        <div class="mc-cartas" id="mcCartas"><div class="mc-carta mc-esq-tesela" aria-hidden="true"><span class="skeleton"></span></div><div class="mc-carta mc-esq-tesela" aria-hidden="true"><span class="skeleton"></span></div><div class="mc-carta mc-esq-tesela" aria-hidden="true"><span class="skeleton"></span></div><div class="mc-carta mc-esq-tesela" aria-hidden="true"><span class="skeleton"></span></div><div class="mc-carta mc-esq-tesela" aria-hidden="true"><span class="skeleton"></span></div><div class="mc-carta mc-esq-tesela" aria-hidden="true"><span class="skeleton"></span></div><div class="mc-carta mc-esq-tesela" aria-hidden="true"><span class="skeleton"></span></div><div class="mc-carta mc-esq-tesela" aria-hidden="true"><span class="skeleton"></span></div><div class="mc-carta mc-esq-tesela" aria-hidden="true"><span class="skeleton"></span></div><div class="mc-carta mc-esq-tesela" aria-hidden="true"><span class="skeleton"></span></div><div class="mc-carta mc-esq-tesela" aria-hidden="true"><span class="skeleton"></span></div><div class="mc-carta mc-esq-tesela" aria-hidden="true"><span class="skeleton"></span></div></div>
         <!-- EL ESTADO VACÍO ES LO PRIMERO QUE VE QUIEN LLEGA (tanda 510),
              así que tiene que LLEVAR a algún sitio y no solo nombrarlo.
              Decía «añádelas desde “Añadir cartas”» y esa pestaña LA BORRÓ
@@ -988,6 +996,11 @@
           <button type="button" class="mc-chip-mando hidden" id="mcCopiarEnlace">Copiar enlace</button>
           <a class="btn-secondary" id="mcPublicaAjustes" href="/ajustes?ver=privacidad">Ajustes</a>
         </div>
+        <!-- EL PANEL DE LA ÚLTIMA VEZ, EN EL PRIMER PINTADO (1525): se guarda en
+             este navegador (js/ultima-vista.js, 894) y aquí se pinta antes de
+             que llegue ningún módulo; sin esto salía medio segundo de esqueleto
+             encima de algo que ya habías visto. Solo tu colección, en el Panel. -->
+        <script>(function(){try{var d=document,q=location.search;if(/^\/cartas/.test(location.pathname)||/[?&](u|album)=/.test(q))return;var v=(q.match(/[?&]ver=([a-z]+)/)||[])[1];if(v&&v!=='resumen')return;var id=null,i,k,t;for(i=0;i<localStorage.length&&!id;i++){k=localStorage.key(i);if(/^sb-.+-auth-token$/.test(k)){t=JSON.parse(localStorage.getItem(k)||'null');id=t&&(t.user||(t.currentSession||{}).user||{}).id}}if(!id)return;var g=JSON.parse(localStorage.getItem('pokedoc-uv-panel|'+id)||'null');if(!g||!g.partes||!(Date.now()-g.t<6048e5))return;for(k in g.partes){t=d.getElementById(k);if(t&&typeof g.partes[k]==='string')t.innerHTML=g.partes[k]}d.getElementById('mcCargando').classList.add('hidden');d.getElementById('mcPanelCartas').classList.add('hidden');d.getElementById('mcPanelResumen').classList.remove('hidden');t=d.querySelectorAll('#mcResumenPanel .mc-cartera,#mcVistazos>.mc-vistazo,#mcMovidasSitio .mc-vistazo');for(i=0;i<t.length;i++)t[i].classList.add('mc-sin-entrada');d.documentElement.classList.add('uv-actualizando');d.documentElement.dataset.uvPanel=id}catch(e){}})()</script>
 
         <!-- MI COLECCIÓN EN UNA IMAGEN (tanda 571). Lo que PTCGenius y
              TCGdex no pueden hacer: no tienen tu colección. Se pinta en un

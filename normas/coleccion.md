@@ -286,6 +286,14 @@
   puede llegar con el esqueleto puesto o salta. Pasa `libres.mjs` (los
   identificadores libres, SCHEMA 895) a cada módulo nuevo: un `...pTodo()`
   se le escapa a cualquier regex.
+- **El Panel de la vez anterior lo pinta el HTML** (tanda 1525): un `<script>`
+  tras `#mcCompartir` lee `pokedoc-uv-panel|<id>` con el id de la sesión
+  guardada y lo pone antes del primer cuadro (`data-uv-panel`); `iniciar` no lo
+  repinta y lo quita si la sesión o la pestaña no son las suyas
+  (`olvidarPanelTemprano`). Un hueco nuevo del Panel que llegue tarde va en lo
+  que se guarda (`guardarPanel`; «Movimientos», `mcMovidasSitio`, empujaba al
+  Ranking al no estar). Y la rejilla de Cartas no se pinta mientras no se ve
+  (`cartasPendientes`): lo que la lea desde otra pestaña la pinta antes.
 - **Una lista que se abre cada día se pinta primero con lo de la última
   vez** (tanda 894, R2; una pantalla de varios bloques, con `vistaVigilada`,
   984): `js/ultima-vista.js` guarda por id el HTML de unos

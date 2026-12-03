@@ -19,6 +19,7 @@ import * as datos from './datos.js'
 import { diapoHtml, tiraHtml } from './diapos.js'
 import { balanceDeCompra } from './balance.js'
 import { porcentaje } from './progreso-set.js'
+import { ponerHtml } from '../pintar-sin-tirar.js'
 
 const $ = (id) => document.getElementById(id)
 
@@ -72,7 +73,9 @@ export function pintarResumenPanel() {
   // Arriba, solo la gráfica: es la ÚNICA cifra que cambia sola y es a
   // lo que se entra (la lección de la 416). Las listas de números van
   // debajo de tus cartas y plegadas, en #mcMasEstadisticas.
-  caja.innerHTML = `
+  // Sin tirar lo que ya se ve (1525): la gráfica de la vez anterior se queda
+  // en vez de volver a su esqueleto, y las fotos que no cambian no se recargan.
+  ponerHtml(caja, `
     <!-- LA GRÁFICA, A LA VISTA (tanda 416). La 410 la metió detrás de
          «Ver todas las estadísticas» para que el panel no fuera tan
          largo, y PINGU: «¿y dónde está el gráfico de precios? No
@@ -96,7 +99,7 @@ export function pintarResumenPanel() {
       </div>
     </section>
     ${vistazoDeValiosas(valiosasTira)}
-`
+`, { clasesFijas: [SIN_ENTRADA] })
   if (ctx.esMia && ctx.sesion) void ctx.pintarRepartoProductos()
   // La cifra cuenta desde la de la última vez (783, MV2).
   const cifraPanel = document.querySelector('#mcValorCaja .mc-cartera-cifra')
@@ -608,20 +611,21 @@ export async function pintarVistazos() {
   const version = ++vistazosVersion
   // Lo de memoria, ya. Lo demás, cuando llegue: el panel es lo primero que
   // se abre y no puede quedarse en blanco esperando a dos consultas.
-  caja.innerHTML = vistazoDeCartas()
+  // Las expansiones y los álbumes que ya se veían (la vez anterior) se quedan
+  // hasta que lleguen los de ahora (1525); sin ellos, el hueco en esqueleto
+  // (675). Y nada se tira: solo cambia lo que cambia.
+  const setsYa = $('mcVistazoSets')?.outerHTML || `<section class="mc-vistazo" id="mcVistazoSetsEsq"><div class="mc-vistazo-cabecera"><h2 class="mc-subtitulo">Expansiones</h2></div>${ctx.esqueletoDeSets(2)}</section>`
+  const albumesYa = $('mcVistazoAlbumes')?.outerHTML || ''
+  ponerHtml(caja, vistazoDeCartas() + setsYa + albumesYa, { clasesFijas: [SIN_ENTRADA] })
   // LAS QUE MÁS SE MUEVEN (663), por su cuenta y en su hueco de debajo de
   // las fichas (748): es una consulta al histórico y el Panel no la espera.
   void pintarMovidas(version)
-  // El hueco de las expansiones, en esqueleto hasta que lleguen (675).
-  caja.insertAdjacentHTML('beforeend', `<section class="mc-vistazo" id="mcVistazoSetsEsq"><div class="mc-vistazo-cabecera"><h2 class="mc-subtitulo">Expansiones</h2></div>${ctx.esqueletoDeSets(2)}</section>`)
   // Los sets y su valor de TODOS los catálogos (672), y el registro de qué
   // set cuelga de cuál con todos ellos en la mano (646).
   const [sets] = await Promise.all([ctx.cargarSetsDeTodos().catch(() => null), ctx.cargarValoresDeSets({ todos: true })])
   if (ctx.pestania !== 'resumen') return
   if (version !== vistazosVersion) return
   registrarEpisodios(sets || [])
-  $('mcVistazoSetsEsq')?.remove()
-  caja.insertAdjacentHTML('beforeend', vistazoDeSets(sets))
   // Cambios, Tu mes y las alertas ya no son bloques del Panel (propuesta A,
   // noviembre; PINGU: «muy visuales y que no tengan mucho texto»): cada cosa
   // vive en su pestaña, y las alertas avisan por la campana.
@@ -645,10 +649,11 @@ export async function pintarVistazos() {
     quiereImportar = false
     setTimeout(() => $('mcImportarAbrir')?.click(), 0)
   }
-  if (ctx.carpetasLista.length) {
-    caja.insertAdjacentHTML('beforeend', vistazoHtml('Álbumes', 'carpetas',
-      ctx.carpetas.rejillaHtml(ctx.carpetas.arbolDeCarpetas(ctx.carpetasLista), ctx.carpetasResumen)))
-  }
+  const albumes = ctx.carpetasLista.length
+    ? vistazoHtml('Álbumes', 'carpetas', ctx.carpetas.rejillaHtml(ctx.carpetas.arbolDeCarpetas(ctx.carpetasLista), ctx.carpetasResumen))
+      .replace('<section class="mc-vistazo">', '<section class="mc-vistazo" id="mcVistazoAlbumes">')
+    : ''
+  ponerHtml(caja, vistazoDeCartas() + vistazoDeSets(sets) + albumes, { clasesFijas: [SIN_ENTRADA] })
   ctx.guardarPanel()
 }
 
@@ -703,7 +708,14 @@ async function pintarMovidas(version) {
     if (!conPrecio.length) return
     // El hueco, en esqueleto mientras llega (748): tres filas del alto de
     // las de verdad, para que lo de debajo no salte al llegar.
-    if (!movidasHtml) sitio.innerHTML = `<section class="mc-vistazo mc-movidas-esq" aria-hidden="true"><div class="mc-vistazo-cabecera"><h2 class="mc-subtitulo">Movimientos</h2></div><div class="mc-vistazo-cartas">${'<span class="mc-vistazo-ficha"><span class="mc-vistazo-carta skeleton"></span><b class="skeleton mc-ficha-esq"></b><small class="skeleton mc-ficha-esq"></small></span>'.repeat(DE_VISTAZO)}</div></section>`
+    // Lo de la vez anterior (la última vista o una pintada de antes) se queda
+    // en su sitio hasta que llegue lo de ahora (1525): antes volvía a esqueleto.
+    if (!movidasHtml && !sitio.querySelector('#mcMovidas')) {
+      // Con la MISMA cabecera que el de verdad (icono y «Ver todas»): si no,
+      // medía 12 px menos y lo de debajo saltaba al llegar (1525).
+      sitio.innerHTML = vistazoHtml('Movimientos', 'movimientos', `<div class="mc-vistazo-cartas">${'<span class="mc-vistazo-ficha"><span class="mc-vistazo-carta skeleton"></span><b><i class="skeleton mc-esq-txt">00,00 €</i></b><em class="mc-ficha-cambio"><i class="skeleton mc-esq-txt">+0 %</i></em><small><i class="skeleton mc-esq-txt">Cargando</i></small></span>'.repeat(DE_VISTAZO)}</div>`)
+        .replace('<section class="mc-vistazo">', '<section class="mc-vistazo mc-movidas-esq" aria-hidden="true" inert>')
+    }
     const desde = new Date(Date.now() - 8 * 86_400_000).toISOString().slice(0, 10)
     // Solo los extremos del periodo (1171): la semana entera de 150 cartas
     // pasaba de las 1.000 filas que Supabase devuelve (la 808).
@@ -734,8 +746,9 @@ async function pintarMovidas(version) {
       })
     }
     // Y «Ver todas» abre MOVIMIENTOS (1171), la lista entera por periodo.
-    sitio.innerHTML = movidasHtml = vistazoHtml('Movimientos', 'movimientos', `<div class="mc-vistazo-cartas mc-movidas-tira">${masMovidas.map(ficha).join('')}</div>`)
+    movidasHtml = vistazoHtml('Movimientos', 'movimientos', `<div class="mc-vistazo-cartas mc-movidas-tira">${masMovidas.map(ficha).join('')}</div>`)
       .replace('<section class="mc-vistazo">', '<section class="mc-vistazo" id="mcMovidas">')
+    ponerHtml(sitio, movidasHtml, { clasesFijas: [SIN_ENTRADA] })
   } catch {
     // Sin histórico (o sin red), el hueco se va y el Panel sigue.
     const s = $('mcMovidasSitio')
@@ -809,7 +822,14 @@ export async function pintarValorEnElTiempo() {
     // enseñaría dos totales distintos de lo mismo.
     const sitio = $('mcCarteraGrafica')
     if (!sitio) return
-    sitio.innerHTML = ctx.historico.grafica.carteraHtml(ctx.historico.filas, { ahora: ctx.valorDeAhora(), rango: rangoDelValor, nombre: ctx.esMia ? 'tu colección' : 'esta colección' })
+    // La misma gráfica no se vuelve a dibujar (1525: se rehacía tres veces al
+    // cargar). Aquí NO va `ponerHtml`: la lectura se engancha al lienzo una vez
+    // y conservarlo la dejaría sin su marca y enganchada dos veces.
+    const graficaHtml = ctx.historico.grafica.carteraHtml(ctx.historico.filas, { ahora: ctx.valorDeAhora(), rango: rangoDelValor, nombre: ctx.esMia ? 'tu colección' : 'esta colección' })
+    if (sitio.__html !== graficaHtml || !sitio.querySelector('.mc-valor-lienzo')) {
+      sitio.innerHTML = graficaHtml
+      sitio.__html = graficaHtml
+    }
     sitio.removeAttribute('aria-busy')
     // La gráfica se dibuja de izquierda a derecha (1217, PINGU: «que aparezca
     // la gráfica como de izquierda a derecha generándose»).

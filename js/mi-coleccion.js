@@ -76,6 +76,7 @@ import { gradeoHtml, engancharGradeo } from './gradeo-elegir.js'
 import { chapaDeEstadoHtml } from './estado-chapa.js'
 import { segmentar, elegidosDe } from './mi-coleccion/segmentado.js'
 import { montarFilaDeFiltros, FLECHA } from './mi-coleccion/fila-filtros.js'
+import { ponerHtml } from './pintar-sin-tirar.js'
 import { dibujoDeCategoria, dibujoDeOrden, dibujoDeOpcion, dibujoDeEntrenador, filaDeOpcionHtml, EN_FILAS } from './mi-coleccion/iconos-filtro.js'
 import { ordenGrupoHtml, ordenarLista, rotuloDeOrden, ordenPorExpansion } from './mi-coleccion/orden-hoja.js'
 import { simboloDeTipoHtml } from './mi-coleccion/energias.js'
@@ -1336,12 +1337,13 @@ function pintarResumen() {
   // Y a mano, para «Mi colección en una imagen» (tanda 571): la imagen
   // dice LAS MISMAS cifras que la cabecera, no otras calculadas aparte.
   resumenHero = { copias, distintas, sets, valor: euros(valor) }
-  $('mcResumen').innerHTML = `
+  // Sin tirar (1525): las cifras que no cambian se quedan.
+  ponerHtml($('mcResumen'), `
     <div class="mc-cifra"><dt>Cartas</dt><dd>${copias.toLocaleString('es-ES', { useGrouping: 'always' })}</dd></div>
     <div class="mc-cifra"><dt>Distintas</dt><dd>${distintas.toLocaleString('es-ES', { useGrouping: 'always' })}</dd></div>
     <div class="mc-cifra"><dt>Colecciones</dt><dd>${sets.toLocaleString('es-ES', { useGrouping: 'always' })}</dd></div>
     <div class="mc-cifra mc-cifra-valor"><dt>Valor${botonOcultarHtml()}</dt><dd>${euros(valor)}</dd><small class="mc-cifra-cambio hidden" id="mcCifraCambio"></small></div>
-`
+`)
   // Y el cambio del mes, si el histórico ya ha llegado (tanda 582).
   pintarCambioDelMes()
   // AQUÍ VIVÍA «Pagado» (fuera en la 440). Sigue existiendo, pero en su
@@ -2230,12 +2232,20 @@ function escalonarLlegada(caja) {
 // La columna de filtros del ordenador (738): con ella a la vista, los
 // chips se repintan con la colección, que en una hoja se hacía al abrirla.
 let columnaFiltros = null
+// La rejilla de Cartas no se pinta mientras no se ve (1525): al cargar se
+// rehacía entera (y sus fotos) estando en el Panel, la Pokédex o Cambios.
+// Se pinta al abrir Cartas.
+let cartasPendientes = false
 
 function pintarCartas() {
+  cartasPendientes = false
+  // La forma de la rejilla (1525) se va con la primera pintada de verdad.
+  document.documentElement.classList.remove('mc-ver-cartas')
   if (columnaFiltros?.enColumna()) pintarGruposDeChips()
   const lista = lineasFiltradas()
-  const primeraVez = !$('mcCartas').children.length
-  $('mcCartas').innerHTML = lista.map(lineaHtml).join('')
+  const primeraVez = !$('mcCartas').querySelector('.mc-carta[data-linea]')
+  // Sin tirar (1525): las casillas que no cambian (y sus fotos) se quedan.
+  ponerHtml($('mcCartas'), lista.map(lineaHtml).join(''))
   if (primeraVez) escalonarLlegada($('mcCartas'))
   $('mcCartasVacio').classList.toggle('hidden', lineas.length > 0)
   $('mcFiltros').classList.toggle('hidden', !lineas.length)
@@ -5532,6 +5542,7 @@ function cambiarPestania(nueva, { push = true } = {}) {
     // aún no esté en su HTML no puede dejar el catálogo público sin JS.
     $(id)?.classList.toggle('hidden', nombre !== nueva)
   }
+  if (nueva === 'cartas' && cartasPendientes) pintarCartas()
   const url = new URL(location.href)
   // La nota que explica de dónde sale el valor solo hace falta donde se
   // enseña el valor (tanda 413). En las otras cuatro pestañas eran tres
@@ -6020,7 +6031,8 @@ function repintar() {
   if (sesion?.local) pintarFranjaLocal()
   pintarResumen()
   pintarFiltros()
-  pintarCartas()
+  if (pestania === 'cartas') pintarCartas()
+  else cartasPendientes = true
   if (album.set) pintarAlbum()
   // Y las pestañas que se pintan de una vez, si están abiertas (tanda
   // 377). Aquí estaba el fallo: `cambiarPestania` corre ANTES de que
@@ -7419,6 +7431,10 @@ async function iniciar() {
     const yo = sinRed.quienEraSinRed()
     if (yo) sesion = { user: { id: yo }, sinRed: true }
   }
+  // El Panel que el HTML pintó de lo guardado (1525) es de quien tenía la
+  // sesión en este navegador: si ya no es la de ahora, fuera antes de nada.
+  const temprano = document.documentElement.dataset.uvPanel
+  if (temprano && temprano !== sesion?.user?.id) olvidarPanelTemprano()
   if (modoCatalogo) return iniciarCatalogo()
   const idAlbum = params.get('album')
   if (idAlbum) {
@@ -7548,8 +7564,12 @@ async function iniciar() {
   // <html>, que vale también para el de la Pokédex, que se pinta después.
   document.documentElement.classList.toggle('mc-puede-marcar', Boolean(esMia && sesion))
   // El Panel de la última vez, ya (894), mientras llegan las líneas: es
-  // tuyo, así que la clave te lleva, y solo si es lo que se abre.
-  if (esMia && pestania === 'resumen' && pintarUltimaVista(claveDeVista('panel', dueno.id))) {
+  // tuyo, así que la clave te lleva, y solo si es lo que se abre. Desde la
+  // 1525 lo pinta el propio HTML antes del primer cuadro (`data-uv-panel`), y
+  // aquí no se vuelve a pintar encima: sería tirarlo y crearlo otra vez.
+  const yaPintado = document.documentElement.dataset.uvPanel === String(dueno.id)
+  if (document.documentElement.dataset.uvPanel && !(esMia && pestania === 'resumen' && yaPintado)) olvidarPanelTemprano()
+  if (esMia && pestania === 'resumen' && (yaPintado || pintarUltimaVista(claveDeVista('panel', dueno.id)))) {
     coleccionCargada()
     // La marca que el Panel (panel.js) mira para no pisar esto con el
     // estado vacío de antes de cargar.
@@ -7587,7 +7607,18 @@ function coleccionCargada() {
 function guardarPanel() {
   if (!panelFiable || !esMia || !dueno?.id || pestania !== 'resumen') return
   vistaAlDia()
-  guardarVista(claveDeVista('panel', dueno.id), tomarPartes(['mcResumen', 'mcResumenPanel', 'mcVistazos', 'mcPanelDer']))
+  // Con «Movimientos» (1525): sin él, al volver llegaba después y empujaba al
+  // Ranking hacia abajo.
+  guardarVista(claveDeVista('panel', dueno.id), tomarPartes(['mcResumen', 'mcResumenPanel', 'mcVistazos', 'mcPanelDer', 'mcMovidasSitio']))
+}
+// Lo que el HTML pintó de lo guardado y no toca (otra sesión, otra pestaña).
+function olvidarPanelTemprano() {
+  for (const id of ['mcResumen', 'mcResumenPanel', 'mcVistazos', 'mcPanelDer', 'mcMovidasSitio']) {
+    const el = $(id)
+    if (el) el.innerHTML = ''
+  }
+  delete document.documentElement.dataset.uvPanel
+  vistaAlDia()
 }
 
 // ── EL ARRANQUE DEL CATÁLOGO (tanda 649) ──

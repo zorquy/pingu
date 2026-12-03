@@ -2021,3 +2021,58 @@
   height: 28px;
   flex: none;
 }
+
+/* ── 1525: la ficha del móvil no se mueve al llegar (SCHEMA 1525) ──
+   Lo que llega después tiene su hueco desde el primer pintado: la línea del
+   precio bajo el nombre (78 px, en esqueleto hasta que llega o se sabe que no
+   hay, `precio-listo`), la barra de pestañas (45 px y su margen) y, con
+   sesión, «Añadir otra copia» bajo la carta (escondida sin quitar su sitio). */
+html.ficha-movil #cartaNucleo:not(.precio-listo) .carta-cabecera:not(:has(.carta-precio-corto))::after {
+  display: block;
+  height: 78px;
+  margin: var(--e-md) 0;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(90deg, var(--border) 25%, var(--ice) 50%, var(--border) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+  content: '';
+}
+
+/* La carta mide su ancho entero desde el principio: con `margin: auto` en
+   una columna flexible se encogía a lo que mide la foto, y sin foto aún era
+   0 px de alto (de 2 a 281 al llegar). */
+html.ficha-movil .carta-scan {
+  width: 100%;
+}
+
+html.ficha-movil #cartaNucleo:not(:has(.carta-pestanas)) .carta-datos {
+  margin-top: 56px;
+}
+
+/* Hasta saber si la tienes, los pasos guardan su sitio sin enseñarse. */
+#cartaAcciones[data-esperando] .carta-pasos {
+  visibility: hidden;
+}
+
+/* La barra de abajo mide lo mismo con «Añadir a mi colección» (56) que con
+   «− Tienes N +» (60): al saberse que la tienes crecía 4 px. */
+html.ficha-movil .carta-acciones .carta-pasos {
+  min-height: 60px;
+}
+
+html.ficha-movil.con-sesion .carta-scan:not(:has(#cmAnadirOtra))::after {
+  display: block;
+  height: 40px;
+  content: '';
+}
+
+html.ficha-movil .carta-anadir-otra.hidden {
+  display: flex !important;
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.ficha-movil #cartaNucleo:not(.precio-listo) .carta-cabecera:not(:has(.carta-precio-corto))::after {
+    animation: none;
+  }
+}

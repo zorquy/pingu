@@ -613,6 +613,13 @@
   gap: var(--e-sm);
   margin-bottom: var(--e-md);
 }
+/* Entrando directo a Cartas (1525): la barra y la forma de la rejilla desde el
+   primer pintado; la primera pintada de verdad quita `mc-ver-cartas`. */
+.mc-esq-tesela { display: none; }
+.mc-ver-cartas #mcFiltros.hidden { display: grid !important; }
+.mc-ver-cartas #mcCartas > .mc-esq-tesela { display: block; }
+.mc-esq-tesela > .skeleton { display: block; aspect-ratio: 245 / 342; }
+.mc-ver-cartas #mcCuantas:empty { display: block; min-height: 1lh; }
 
 /* Los mandos, en UNA fila que se desliza. Es lo que hace Dex y es el
    gesto normal en un móvil.
@@ -6733,10 +6740,15 @@ body:has(#mcCartas:empty) #mcFuente { visibility: hidden; }
 .mc-cartera-esq-lienzo {
   border-radius: var(--radius-md);
 }
+/* La caja de la gráfica no deja salir el margen de su primera línea (1525):
+   con el esqueleto se salía y con la gráfica no, y al llegar crecía 4 px. */
+.mc-cartera-grafica {
+  display: flow-root;
+}
 .mc-cartera-esq-rango {
   flex: 1 1 0;
   max-width: 72px;
-  height: 36px;
+  height: 40px;
   border-radius: var(--radius-pill);
 }
 .mc-cartera .mc-valor-rangos {
@@ -7252,7 +7264,7 @@ button.mc-cifra-ficha:hover { background: var(--ice-dark); }
 #mcResumenPanel, #mcVistazos, #mcMovidasSitio, #mcMasSitio { display: contents; }
 #mcPanelResumen > *, #mcResumenPanel > *, #mcVistazos > *, #mcMovidasSitio > *, #mcMasSitio > * { order: 9; }
 #mcValorCaja { order: 1; }
-#mcMovidas, .mc-movidas-esq { order: 2; }
+#mcMovidas, #mcMovidasSitio > .mc-movidas-esq { order: 2; }
 #mcValiosas { order: 3; }
 #mcUltimas { order: 4; }
 #mcVistazoSets, #mcVistazoSetsEsq { order: 5; }
@@ -7290,6 +7302,9 @@ button.mc-cifra-ficha:hover { background: var(--ice-dark); }
 .mc-vistazo-ficha.sube .mc-ficha-cambio { color: var(--success); }
 .mc-vistazo-ficha.baja .mc-ficha-cambio { color: var(--danger); }
 .mc-ficha-esq { display: block; height: 12px; margin-top: 4px; border-radius: var(--radius-pill); }
+/* El esqueleto de una tira con las MISMAS líneas que la de verdad (1525): el
+   texto, transparente; así mide lo mismo y nada salta al llegar. */
+.mc-esq-txt { color: transparent; font-style: normal; border-radius: var(--radius-pill); }
 
 .mc-vistazos { margin-top: 0; }
 #mcMasEstadisticas:empty { display: none; }

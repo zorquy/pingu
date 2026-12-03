@@ -130,7 +130,11 @@ async function cargar() {
   versiones(completa).catch(() => {})
   menciones(completa).catch(() => {})
   // Y el precio y la colección, igual: su sección nace escondida.
-  pintarMercado(completa).catch(() => {})
+  // Y si al final no hay precio, la línea del precio del móvil deja de
+  // esperarlo (1525: su hueco está reservado desde el primer pintado).
+  pintarMercado(completa).catch(() => {}).finally(() => {
+    if (!document.querySelector('#cmPrecios .pv-tarjeta-tuya .pv-cifra:not(.pv-sin)')) $('cartaNucleo')?.classList.add('precio-listo')
+  })
   // En el móvil, la ficha con su arte detrás y en pestañas (716). Por
   // `import()`: el escritorio no lo descarga.
   if (window.matchMedia?.('(max-width: 900px)').matches) {
