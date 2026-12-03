@@ -323,7 +323,8 @@ console.log('\n── 4. La marca de una gemela no sale del resolutor ──')
   // también la imagen exportada) y el comprobador sigue en la rejilla:
   // se leen los dos, y el `?.` vale igual que el punto.
   const fuente = ['js/torneos/cartas-decklist.js', 'js/lista-canonica.js'].map((f) => readFileSync(`${RAIZ}/${f}`, 'utf8')).join('\n')
-  check('el resolutor dice si el hallazgo es exacto', /exacta:? *(true|false|exacta)/.test(fuente))
+  // Desde la 1532 lo que lo contaba en un comentario vive en SCHEMA: se mira el código que lo devuelve.
+  check('el resolutor dice si el hallazgo es exacto', /\{ \.\.\.carta, exacta,/.test(fuente) || /exacta:? *(true|false|exacta)/.test(fuente))
   check('…y borra la marca cuando no lo es',
     /regulation_mark: exacta \? carta\.regulation_mark : null/.test(fuente))
   check('…y el comprobador lo mira antes que nada',
