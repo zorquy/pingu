@@ -149,7 +149,7 @@ const ve = (page, sel) => page.locator(sel).first().isVisible().catch(() => fals
 }
 {
   const { page, ctx } = await abrir('/usuario.html?id=user-2', { conCambios: false })
-  check('sin nada que cambiar: ni pestaña ni tarjeta (1270)', (await page.locator('[data-ptab="cambios"]').evaluate((b) => b.hidden)) && (await page.locator('#perfilTrueque').evaluate((x) => x.hidden)))
+  check('sin nada que cambiar: ni pestaña ni tarjeta (1270)', (await page.locator('[data-ptab="cambios"]').evaluate((b) => b.hidden)) && (await page.locator('#perfilTrueque').evaluate((x) => x.hidden || getComputedStyle(x).display === 'none')))  // desde la 1526, vacía se esconde por CSS
   check('  …y se abre otra', !(await page.locator('[data-ptab="cambios"]').evaluate((b) => b.classList.contains('active'))))
   await ctx.close()
 }

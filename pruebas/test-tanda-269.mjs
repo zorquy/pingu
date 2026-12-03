@@ -146,7 +146,7 @@ console.log('\n── 4. El puente: desplegar ANTES de ejecutar el SQL ──')
   // no hay noticias.
   const n = await abrir('/noticias', { __COLUMNAS_QUE_FALTAN__: ['kind'] })
   check('/noticias avisa de que no hay, no de que ha fallado',
-    (await n.page.locator('#noticiasRejilla').textContent()).includes('Todavía no hay noticias'))
+    (await n.page.locator('main').textContent()).includes('Todavía no hay noticias'))  // desde la 1526, en el sitio del titular
   check('sin errores', n.errores.length === 0, n.errores[0] || '')
   await n.page.close()
 }
