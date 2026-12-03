@@ -1,12 +1,3 @@
-// /alta-tienda: la cuenta de una tienda, con la invitación del correo
-// (tanda 1067). El login y el registro de siempre no cambian: esto solo
-// sirve con `?i=<token>`, y quien decide si vale es la base
-// (`tienda_invitacion` y `tienda_alta`, que comprueba que el email de quien
-// entra sea el de la invitación).
-//
-// La invitación se apunta en el navegador (`pd-alta-tienda`): la
-// confirmación del correo y Google pueden volver sin la `?i=`, y el
-// onboarding de siempre la mira para mandar aquí y no al de una persona.
 import { supabase } from './supabase.js'
 import { passwordStrengthError, slugify, uniqueUsername } from './app.js'
 import { icons } from './icons.js'
@@ -172,8 +163,6 @@ $('altaSalir')?.addEventListener('click', async () => {
   ver('altaCuenta')
 })
 
-// Quien abrió una invitación que no era suya no se queda atado a ella: el
-// onboarding de siempre la miraría y lo mandaría aquí cada vez.
 $('altaOlvidar')?.addEventListener('click', () => {
   apuntar(null)
   location.href = '/'
@@ -214,9 +203,6 @@ $('altaTienda')?.addEventListener('submit', async (e) => {
     error.textContent = fallo.message || 'No se ha podido guardar.'
     return
   }
-  // El alta copia el Instagram de la solicitud (1074); si aquí se cambió, se
-  // escribe en su fila. Sin la migración 1074 no hay columna: lo pondrá en
-  // Datos cuando la haya, y el alta no se para por eso.
   if (ig !== (invitacion.instagram || null)) {
     const { data: { session } } = await supabase.auth.getSession()
     if (session) await supabase.from('tiendas').update({ instagram: ig }).eq('user_id', session.user.id).then(() => {}, () => {})

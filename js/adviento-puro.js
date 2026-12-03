@@ -1,9 +1,3 @@
-// EL CALENDARIO DE ADVIENTO, lo puro (tanda 1285). Las 24 casillas y la
-// cuenta del día. Sin dependencias: lo prueba Node y lo usa js/adviento.js.
-//
-// Cada casilla es un Pokémon de hielo o de estas fechas, de menos a más: el 24
-// es Delibird, el que reparte los regalos. El dato es de su Pokédex, contado
-// en corto; si alguno no convence, se cambia aquí y nada más.
 export const CASILLAS = [
   [361, 'Snorunt', 'Cuentan que la casa que visita un Snorunt prospera durante generaciones.'],
   [220, 'Swinub', 'Hoza el suelo con la nariz para encontrar comida, aunque esté bajo la nieve.'],
@@ -33,25 +27,18 @@ export const CASILLAS = [
 
 export const XP_POR_CASILLA = 10
 
-// La fecha de hoy en ESPAÑA, la misma que usa la base (`adviento_hoy`): el
-// navegador de cada uno puede estar en otra zona.
 export function hoyEnEspana(fecha = new Date()) {
   const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: 'numeric', day: 'numeric' })
     .formatToParts(fecha).map((x) => [x.type, Number(x.value)]))
   return { anio: p.year, mes: p.month, dia: p.day }
 }
 
-// Qué toca hoy: null fuera de diciembre; si no, el año, el día del mes y la
-// última casilla que ya se puede abrir (hasta la 24; del 25 al 31 solo se
-// abren las que falten).
 export function adviento(fecha = new Date()) {
   const h = hoyEnEspana(fecha)
   if (h.mes !== 12) return null
   return { anio: h.anio, dia: h.dia, hasta: Math.min(h.dia, 24) }
 }
 
-// Cómo se pinta cada casilla: `abierta`, `hoy` (la de hoy, sin abrir),
-// `pendiente` (de un día pasado, sin abrir) o `cerrada` (aún no se puede).
 export function estadoCasilla(n, a, abiertas) {
   if (abiertas.has(n)) return 'abierta'
   if (!a || n > a.hasta) return 'cerrada'
@@ -67,8 +54,6 @@ export function resumenAdviento(a, abiertas) {
   return toca ? `Día ${a.dia}: tu casilla te espera` : `Día ${a.dia} · llevas ${n} de ${a.hasta}`
 }
 
-// La casilla que abre el botón de la tarjeta: la de hoy si falta; si no, la
-// primera pendiente; si no, ninguna (el botón abre el calendario).
 export function siguienteCasilla(a, abiertas) {
   if (!a) return null
   if (a.dia <= 24 && !abiertas.has(a.dia)) return a.dia

@@ -1,19 +1,9 @@
-// LO QUE VA LENTO, DE PEOR A MEJOR (tanda 1527, D de la propuesta «PokeDoc
-// como una app»). La 821 apuntaba lo que tarda cada página en el navegador de
-// la gente y /admin lo pintaba por visitas, mezclando móvil y PC. Aquí se
-// ordena de peor a mejor (lo que primero hay que arreglar, arriba) y se dice
-// qué ha empeorado frente al periodo anterior, que es lo que avisa de que un
-// despliegue ha hecho daño. Puro: lo prueba node (test-tanda-1527.mjs).
 import { notaDeVital } from '../../js/vitales.js'
 
-// Con menos medidas, un p75 lo mueve una sola visita lenta: se enseña, pero
-// ni se ordena por delante ni avisa.
 export const MINIMO_DE_MEDIDAS = 20
 
 const PESO = { mal: 2, regular: 1, bien: 0, '': 0 }
 
-// Lo malo de una fila, de 0 (todo bien) a 6 (las tres cifras en rojo), con
-// el LCP de desempate: es lo que más se nota al abrir una página.
 export function gravedad(f) {
   return PESO[notaDeVital('lcp', f.lcp_p75)] + PESO[notaDeVital('inp', f.inp_p75)] + PESO[notaDeVital('cls', f.cls_p75 == null ? null : Number(f.cls_p75))]
 }
@@ -27,9 +17,6 @@ export function ordenarPorLentitud(filas) {
     (Number(b.visitas) || 0) - (Number(a.visitas) || 0))
 }
 
-// Cuánto ha cambiado cada cifra. Empeora de verdad solo si las dos ventanas
-// tienen medidas suficientes y el salto es grande a la vez en proporción y
-// en absoluto: de 80 a 110 ms de INP es un 37 % y nadie lo nota.
 const UMBRAL = {
   lcp: { veces: 1.2, minimo: 300 },
   inp: { veces: 1.25, minimo: 50 },

@@ -1,9 +1,5 @@
-// Lo puro de /mazos (836): el color, el reparto, la chapa de estado, el
-// récord y el orden. Aparte para que las pruebas lo importen sin la página.
 import { categoriaDe } from './constructor/nucleo.js'
 
-// El tipo del mazo, para el color de la portada: el de la portada si es un
-// Pokémon, y si no, el del Pokémon con más copias.
 export function tipoDelMazo(entradas, portada) {
   if (portada && categoriaDe(portada) === 'P' && portada.types?.[0]) return portada.types[0]
   const pk = entradas.filter((e) => categoriaDe(e.carta) === 'P' && e.carta.types?.[0]).sort((a, b) => b.n - a.n)
@@ -20,8 +16,6 @@ export function reparto(entradas) {
   return r
 }
 
-// La chapa de estado (puro). Mientras no tenga 60 no se habla de legal: se
-// dice lo que falta o lo que sobra, que es lo que hay que arreglar.
 export function estadoDelMazo(total, problemas, formato) {
   if (total < 60) return { clase: 'aviso', texto: `Faltan ${60 - total} para 60` }
   if (total > 60) return { clase: 'mal', texto: `Sobran ${total - 60}` }

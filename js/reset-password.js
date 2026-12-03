@@ -9,9 +9,6 @@ function setError(message) {
   if (el) el.textContent = message || ''
 }
 
-// El enlace del email deja a Supabase establecer una sesión de recuperación
-// automáticamente al cargar la página. Si no llega en unos segundos, el
-// enlace era inválido o ya había caducado.
 let recoveryReady = false
 
 supabase.auth.onAuthStateChange((event) => {

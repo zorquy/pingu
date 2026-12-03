@@ -1,13 +1,3 @@
-// El chequeo de cursos: repasa los bloques de un curso metidos a mano
-// en el editor y avisa de lo que cojea ANTES de que le toque a un
-// usuario en mitad de una partida. Un índice fuera de rango o un slug
-// mal escrito no rompen nada de forma ruidosa — la pregunta simplemente
-// se comporta raro — y por eso hace falta este repaso explícito.
-//
-// Devuelve textos en cristiano, listos para pintar en el /admin:
-// «bloque 4 (Pregunta): el índice de la correcta es 5 pero solo hay 4
-// opciones». No lanza jamás: un bloque con forma imposible es un
-// hallazgo más, no una excepción.
 
 const ETIQUETAS = {
   hook: 'Enganche inicial',
@@ -35,8 +25,6 @@ const ETIQUETAS = {
 const texto = (v) => typeof v === 'string' && v.trim().length > 0
 const lista = (v) => (Array.isArray(v) ? v : [])
 
-// Los avisos de UN bloque. `slugsPublicados` es un Set con los slugs de
-// las guías publicadas, para validar el «siguiente curso» del reward.
 function avisosDeBloque(block, slugsPublicados) {
   const avisos = []
   const b = block || {}
@@ -145,8 +133,6 @@ function avisosDeBloque(block, slugsPublicados) {
   return avisos
 }
 
-// Los avisos de un curso entero (su lista de bloques), con la posición
-// y la etiqueta humana de cada bloque delante.
 export function revisarBloques(blocks, slugsPublicados) {
   const avisos = []
   const bloques = lista(blocks)

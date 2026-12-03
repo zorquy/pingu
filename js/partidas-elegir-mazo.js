@@ -1,42 +1,15 @@
-// «Tu mazo» en los formularios de /mis-partidas (tanda 1070): uno de tus
-// mazos GUARDADOS del constructor, o escrito a mano como siempre.
-//
-// Ibai: «al guardar tus partidas/torneos jugados, que puedas seleccionar
-// algún mazo de tu constructor para elegir que has jugado con uno de ellos,
-// en vez de añadir a mano tu mazo (esto podría sumar para las estadísticas)»
-// y «que puedas ponerte un mazo predeterminado para que cuando los añadas no
-// lo tengas que seleccionar».
-//
-// Con un mazo guardado no se escribe nada: el arquetipo (lo que agrupa la
-// matriz con las partidas de torneo) se DEDUCE de la lista, y se dice cuál
-// («Cuenta como Dragapult ex»), con «Cambiar» por si la deducción no es la
-// que tú dirías. Si la lista no tiene Pokémon de los que deducirlo, se pide a
-// mano. Al editar, el arquetipo que la fila YA tiene se respeta tal cual: que
-// la partida cambie de casilla en la matriz por haberla abierto es justo lo
-// que no puede pasar (251).
-//
-// El formulario lo pone la página (mis-partidas.html, para que no salte al
-// abrirse); esto le da vida. Lo puro va exportado para probarlo en Node.
 import { escapeHtml } from './html.js'
 import { icons } from './icons.js'
 
 const FORMATOS = { standard: 'Estándar', expanded: 'Expandido', libre: 'Libre' }
-// Lo que eligió la última vez cada formulario: quien apunta a mano no tiene
-// por qué ver sus mazos guardados delante cada vez.
 const CLAVE_ORIGEN = 'pokedoc-partidas-origen-mazo'
 
-// ── Lo puro ──
-
-// ¿Lo elegido es tu mazo predeterminado? Un mazo guardado se compara por su
-// id; uno escrito a mano, por su clave de arquetipo.
 export function coincideConPredeterminado(valor, predet) {
   if (!valor || !predet) return false
   if (predet.user_deck_id) return valor.guardado === predet.user_deck_id
   return !valor.guardado && Boolean(predet.mi_mazo) && valor.clave === predet.mi_mazo
 }
 
-// Qué hacer con el predeterminado al guardar: ponerlo (marcado y no lo era),
-// quitarlo (desmarcado y lo era) o nada.
 export function cambioDePredeterminado({ marcado, valor, predet }) {
   const es = coincideConPredeterminado(valor, predet)
   if (marcado && !es && valor?.clave) return 'poner'
@@ -53,9 +26,6 @@ export function filaDePredeterminado(valor) {
   }
 }
 
-// Los mazos en el orden en que se enseñan: el predeterminado primero, y los
-// demás como llegan (el último que tocaste, arriba). Con la fila que ya
-// tiene la partida aunque no esté entre los tuyos (472).
 export function mazosParaElegir(mazos, { predet = null, actual = null } = {}) {
   const lista = (mazos || []).map((m) => ({ id: m.id, nombre: m.name || 'Mazo sin nombre', formato: m.format || null, cartas: m.cards || [] }))
   if (actual && !lista.some((m) => m.id === actual)) lista.push({ id: actual, nombre: 'Un mazo que ya no está en tu lista', formato: null, cartas: [], perdido: true })
@@ -63,8 +33,6 @@ export function mazosParaElegir(mazos, { predet = null, actual = null } = {}) {
   return p ? [...lista.filter((m) => m.id === p), ...lista.filter((m) => m.id !== p)] : lista
 }
 
-// Con qué se abre un formulario NUEVO: tu predeterminado si lo hay; si no,
-// lo de la última vez; si no, tus mazos guardados si tienes alguno.
 export function origenInicial({ hayMazos, recordado = null, predet = null }) {
   if (!hayMazos) return 'mano'
   if (predet?.user_deck_id) return 'guardado'
@@ -72,24 +40,6 @@ export function origenInicial({ hayMazos, recordado = null, predet = null }) {
   return recordado === 'mano' ? 'mano' : 'guardado'
 }
 
-// ── La pantalla ──
-//
-// caja: el bloque `[data-elegir-mazo]` del formulario, con dentro
-//   [data-origenes] (Mis mazos / A mano), [data-guardados] (las baldosas),
-//   [data-cuenta-como], [data-mano] (los dos selectores), [data-pista] y
-//   [data-predet] (la casilla).
-// o: {
-//   nombre:       'suelta' | 'torneo' (para recordar el origen de cada uno)
-//   mano:         () => { clave, nombre } | null (lo de los dos selectores)
-//   ponerMano:    (clave, nombre) => void (los rellena, o los vacía sin nombre)
-//   mazos:        () => tus mazos guardados
-//   deducir:      (id) => Promise<{ clave, nombre } | null>
-//   preparar:     () => Promise (pide de una vez las cartas de todos)
-//   spritesHtml:  (nombre, clave) => html
-//   enlazar:      () => boolean (la base tiene dónde guardar el mazo guardado)
-//   predet:       () => fila de ajustes | null
-//   conPredet:    () => boolean (la base tiene dónde guardarlo)
-// }
 export function montarElegirMazo(caja, o) {
   const $ = (sel) => caja.querySelector(sel)
   const origenes = $('[data-origenes]')
@@ -172,8 +122,6 @@ export function montarElegirMazo(caja, o) {
     origenes.classList.toggle('hidden', !ofrece)
     for (const b of origenes.querySelectorAll('[data-origen]')) b.setAttribute('aria-checked', String(b.dataset.origen === origen))
     guardados.classList.toggle('hidden', origen !== 'guardado')
-    // A mano: los selectores. Con un guardado, solo para «Cambiar» o si la
-    // lista no dice a qué juega.
     const verMano = origen === 'mano' || (Boolean(elegido) && (cambiando || (!arq && !deduciendo)))
     mano.classList.toggle('hidden', !verMano)
     // Tienes la base al día y ningún mazo guardado: dónde se guardan.
@@ -182,9 +130,6 @@ export function montarElegirMazo(caja, o) {
     pintarPredet()
   }
 
-  // Elegir un mazo guardado. `fijo` es el arquetipo que la fila ya tiene (al
-  // editar) o el del predeterminado cuando la lista no deja deducirlo: se
-  // respeta y no se deduce otra vez.
   function elegir(id, fijo = null) {
     elegido = id
     cambiando = false
@@ -227,8 +172,6 @@ export function montarElegirMazo(caja, o) {
     pintar()
   }
 
-  // Las baldosas, con sus sprites en cuanto se sepan: las cartas de todos
-  // los mazos se piden de una vez.
   async function deducirTodos() {
     await o.preparar?.().catch(() => {})
     const lista = o.mazos()
@@ -284,8 +227,6 @@ export function montarElegirMazo(caja, o) {
   }
 
   return {
-    // Abrir el formulario: con lo que la fila ya tiene (editar) o, si es
-    // nuevo, con tu predeterminado.
     abrir({ guardado = null, clave = null, nombre = null, nuevo = false } = {}) {
       actualDeFila = guardado && !o.mazos().some((m) => m.id === guardado) ? guardado : null
       if (casilla) delete casilla.dataset.tocada

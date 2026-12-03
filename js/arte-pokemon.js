@@ -1,7 +1,3 @@
-// El dibujo oficial de un Pokémon (1217): el que llevan las portadas de guía,
-// la palabra del día del Glosario y las destacadas de Novedades. Aparte de
-// js/guia-portada.js para que quien solo quiere el dibujo no arrastre las
-// clases de la portada (la 299 lo cuenta). Puro.
 const ARTE = 'sprites/pokemon/other/official-artwork'
 const POKEMON = [6, 4, 282, 65, 197, 887, 249, 445, 448, 658, 133, 25, 384, 94, 1, 7, 151]
 

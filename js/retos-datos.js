@@ -1,10 +1,3 @@
-// Lo que los retos diarios guardan y leen de la base (tanda 835). La XP la
-// calcula `retos_guardar` (supabase-migration-retos-xp.sql); aquí solo se
-// manda el resultado y se celebra lo que conteste.
-//
-// Sin cuenta se juega igual (la partida vive en el navegador) y no se
-// guarda nada; sin la migración, tampoco, y se dice: «no se sabe» no es
-// «no has ganado nada» (la 319).
 import { supabase } from './supabase.js'
 import { getSession } from './app.js'
 import { showToast } from './toast.js'
@@ -13,8 +6,6 @@ import { RETOS } from './retos-xp.js'
 
 const noHayFuncion = (e) => /PGRST202|42883|does not exist|Could not find the function/i.test(`${e?.code || ''} ${e?.message || ''}`)
 
-// Devuelve lo que contestó la base, o { sinCuenta } / { faltaMigracion } /
-// { error }. `r` = { aciertos, total, intentos, acertada, tira }.
 export async function guardarResultado(juego, dia, r = {}) {
   const session = await getSession().catch(() => null)
   if (!session) return { sinCuenta: true }
@@ -27,14 +18,7 @@ export async function guardarResultado(juego, dia, r = {}) {
     p_acertada: Boolean(r.acertada),
     p_tira: Array.isArray(r.tira) ? r.tira.map(Boolean) : null,
   }
-  // La partida tal cual (841), para verla hecha en otro aparato. Con la
-  // migración de la 835 sin la parte de la 841, la función no tiene ese
-  // parámetro y PostgREST no la encuentra: se repite sin él, que el
-  // resultado y la XP valen más que la partida.
   const partida = partidaLocal(juego, dia)
-  // El puesto en la liga de la semana antes de guardar (989): la liga es la
-  // XP de los seis retos (`portada_clasificacion`), y al acabar se dice si
-  // subes. Sin la función, no se dice nada.
   const antes = await puestoEnLiga()
   let { data, error } = await supabase.rpc('retos_guardar', partida ? { ...args, p_estado: partida } : args)
   if (error && partida && noHayFuncion(error)) ({ data, error } = await supabase.rpc('retos_guardar', args))
@@ -42,10 +26,6 @@ export async function guardarResultado(juego, dia, r = {}) {
   return celebrarGuardado(data, { antes, session })
 }
 
-// Lo que se celebra al apuntar un reto: la liga (si subes), el nivel, el día
-// perfecto, la racha y los logros. Desde la 1268 lo apunta la base al acabar
-// la partida (`retos_jugar`) y la página solo celebra lo que conteste;
-// `antes` es tu puesto en la liga antes de la última jugada.
 export async function celebrarGuardado(data, { antes = null, session = null } = {}) {
   if (data?.nuevo && antes !== null) {
     const despues = await puestoEnLiga()
@@ -89,10 +69,6 @@ function partidaLocal(juego, dia) {
   }
 }
 
-// Si hoy ya jugaste este reto EN OTRO aparato (841), su partida baja de la
-// base al navegador antes de que la página la lea: así sale hecho y no se
-// juega dos veces. Sin cuenta, sin migración o sin partida guardada, no
-// hace nada y la página sigue como siempre.
 export async function traerPartidaDeHoy(juego, dia) {
   const clave = RETOS.find((x) => x.juego === juego)?.local
   if (!clave || partidaLocal(juego, dia)) return false

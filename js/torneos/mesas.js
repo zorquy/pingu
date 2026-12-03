@@ -1,18 +1,5 @@
-// Lo que se mira de un vistazo en una ronda viva (tanda 394): cuántas
-// mesas han terminado y quién no ha hecho check-in.
-//
-// Sin DOM ni base, como motor.js, para poder probarlo en Node: la
-// pantalla solo lo pinta. Y no es lógica de JUEGO —eso es motor.js, que
-// es traducción 1:1 de TrainerArena y no se toca a la ligera—, es cómo
-// se lee una ronda desde fuera.
-
-// Una mesa ya no se mueve en estos estados.
 export const TERMINALES = new Set(['finished', 'bye', 'forfeit_a', 'forfeit_b', 'forfeit_both'])
 
-// Una mesa de verdad tiene DOS jugadores. El bye nace cerrado, así que
-// contarlo haría que una ronda recién empezada dijera «1/8 terminadas»
-// sin que nadie haya jugado una carta — y que el contador no llegara
-// nunca a cero en una ronda con número impar de jugadores.
 const esMesaDeVerdad = (m) => Boolean(m?.player_a_id && m?.player_b_id) && m.status !== 'bye'
 
 // «4 de 7 mesas han terminado».
@@ -26,9 +13,6 @@ export function progresoDeMesas(mesas) {
   }
 }
 
-// Qué mesas FALTAN (877): las que no han terminado, por número, y aparte
-// las que están en disputa. Es lo que mira quien ya ha jugado y no sabe
-// por qué la ronda no se cierra: «falta la mesa 4» dice más que «3/4».
 export function mesasQueFaltan(mesas) {
   const vivas = (mesas || []).filter((m) => esMesaDeVerdad(m) && !TERMINALES.has(m.status))
   const numeros = (xs) => xs.map((m) => Number(m.table_number)).filter((n) => Number.isFinite(n)).sort((a, b) => a - b)
@@ -38,8 +22,6 @@ export function mesasQueFaltan(mesas) {
   }
 }
 
-// «mesa 4», «mesas 1 y 4», «mesas 1, 4 y 7», y a partir de cinco «mesas 1,
-// 4, 7 y 2 más»: una ristra de doce números no la lee nadie.
 export function fraseDeMesas(numeros, tope = 4) {
   const ns = (numeros || []).map(String)
   if (!ns.length) return ''
@@ -48,29 +30,11 @@ export function fraseDeMesas(numeros, tope = 4) {
   return `mesas ${ns.slice(0, tope - 1).join(', ')} y ${ns.length - (tope - 1)} más`
 }
 
-// Cuándo se cierra el check-in de una ronda, en milisegundos. Null si la
-// ronda no ha arrancado (sin `started_at` no hay ventana que contar).
 export function cierreDeCheckin(ronda, checkinMinutes) {
   if (!ronda?.started_at) return null
   return new Date(ronda.started_at).getTime() + (Number(checkinMinutes) || 0) * 60000
 }
 
-// Quién no ha hecho check-in en la ronda viva, para la caja de los
-// jueces (pedido de PINGU, 2026-10-01): «que salga su nombre para
-// avisarles y poder darles de baja». La baja la da SIEMPRE un juez a
-// mano; esto solo dice a quién mirar.
-//
-// Fuera de la lista:
-//   · el bye: no tiene check-in que hacer;
-//   · quien ya está de baja: no hay nada más que hacerle;
-//   · una mesa TERMINADA con resultado (no por incomparecencia): si
-//     tiene ganador es que se jugó, aunque a alguien se le olvidara el
-//     botón —o la ha cerrado un juez sabiendo lo que pasó—;
-//   · quien ha REPORTADO: estaba ahí, aunque no pulsara «Estoy listo».
-//
-// Y DENTRO quien no vino y su mesa ya cayó por incomparecencia (el
-// barredor la tira al cerrarse la ventana): es justo al que hay que dar
-// de baja para que no entre en el pareo de la ronda siguiente.
 export function sinCheckin({ ronda, mesas, reportes = [], inscripciones = [] }) {
   if (!ronda || ronda.status !== 'active' || !ronda.started_at) return []
   const reporto = new Set((reportes || []).map((r) => `${r.match_id}:${r.reporter_id}`))

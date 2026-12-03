@@ -1,10 +1,6 @@
 import { escapeHtml } from './app.js'
 import { icons } from './icons.js'
 
-// BBCode al viejo estilo de foro: [b] [i] [u] [url=...] [list][*]...[/list]
-// Se escapa el HTML primero, así que las etiquetas que generamos aquí son
-// las únicas que pueden acabar en el DOM — no hay forma de inyectar HTML
-// a través del texto del usuario.
 export function parseBBCode(text) {
   let html = escapeHtml(text || '')
 

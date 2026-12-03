@@ -1,18 +1,7 @@
-// Probar sin cuenta (tanda 1328, G4 del plan 2027): tu colección empieza antes
-// de registrarte. En /cartas sin sesión el «+» funciona y las líneas se guardan
-// AQUÍ, en el navegador, con la misma forma que una de `user_collection`; al
-// entrar con cuenta se suben solas (`subirAlEntrar`, desde app.js) y esto se
-// vacía.
-//
-// Sin DOM ni Supabase (cardmarket.js no importa nada): el almacén se inyecta (localStorage en la web, un objeto
-// en las pruebas de Node). Lo usa `datos.js` cuando `usarColeccionLocal()`.
 
 import { claveDeLinea } from './cardmarket.js'
 
 export const LLAVE = 'pd-coleccion-local'
-// El «dueño» de unas líneas que todavía no son de nadie: un uuid que no puede
-// ser el de nadie, para que lo que pregunte a la base por él reciba un vacío y
-// no un error de tipo.
 export const SIN_CUENTA = '00000000-0000-0000-0000-000000000000'
 // A partir de cuántas la franja deja de ser un detalle y pide la cuenta.
 export const AVISO_DESDE = 5
@@ -37,8 +26,6 @@ function escribir(lineas, almacen = almacenWeb()) {
 
 export const hayLocales = (almacen = almacenWeb()) => leer(almacen).length > 0
 
-// La misma clave que usa datos.js (`claveDeLinea`: carta, idioma, estado,
-// versión y gradeo) y el catálogo: dos iguales se suman en vez de repetirse.
 const clave = (l) => `${l.market || 'WEST'}|${claveDeLinea(l)}`
 
 export function lineasDe(mercado = null, almacen = almacenWeb()) {
@@ -89,8 +76,6 @@ export const vaciar = (almacen = almacenWeb()) => escribir([], almacen)
 
 export const copiasDe = (lineas) => (lineas || []).reduce((n, l) => n + (Number(l.cantidad) || 0), 0)
 
-// Lo que se manda a la base al entrar: sin lo que es solo de aquí (la id, el
-// dueño de mentira, las fechas), por catálogo.
 export function paraSubir(lineas) {
   const porMercado = new Map()
   for (const l of lineas || []) {
@@ -102,8 +87,6 @@ export function paraSubir(lineas) {
   return porMercado
 }
 
-// La franja de /cartas sin cuenta: nada sin cartas; con pocas, la frase corta;
-// desde AVISO_DESDE, la que pide la cuenta.
 export function franjaDe(lineas, valor = null) {
   const n = copiasDe(lineas)
   if (!n) return null

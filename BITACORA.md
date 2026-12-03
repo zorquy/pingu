@@ -4,6 +4,22 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-03 (769) — PINGU-Claude (1532 — Los porqués de los módulos compartidos, a SCHEMA)
+
+**Hecho**: lo recomendado tras la 1529. Los porqués de varias líneas de los 327
+módulos que bajan las páginas (sin Mi colección) a SCHEMA (S1532): de 1.466 a 929
+KB comprimidos, y la portada de 158,6 a 130,8 KB. Tres avisos que una prueba
+quiere junto al código se quedan (declarados).
+
+**Ficheros**: 326 módulos de `js/` y `admin/js/`, `SCHEMA.md`,
+`normas/interfaz.md`, `CLAUDE.md` (la cifra de la portada).
+
+**Pruebas** (rama `pruebas`): nueva `test-tanda-1532.mjs` (vigila los 366
+módulos); 328 mira el código. Las 353 que leen esos fuentes, con y sin: solo
+esos cuatro rojos nuevos, ya arreglados (los 156 de antes, igual).
+
+**Pendiente**: sin subir.
+
 ## 2026-12-03 (768) — PINGU-Claude (1531 — La ficha de otra persona en una consulta)
 
 **Hecho**: B de «PokeDoc como una app». `ficha_de_persona` trae la persona, su

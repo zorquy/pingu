@@ -3,17 +3,6 @@ import { escapeHtml } from './app.js'
 import { icons } from './icons.js'
 import { showToast } from './toast.js'
 
-// Encuestas del foro.
-//
-// Un tema puede llevar una votación. Votar cuesta un clic y participar
-// en un hilo cuesta escribir un párrafo, así que es lo que más movimiento
-// genera en un foro que arranca.
-//
-// Lo que impide votar dos veces NO está aquí: está en la base, con un
-// índice único (ver supabase-migration-encuestas-foro.sql). Esto es la
-// pantalla; la regla la impone Postgres, que es el único sitio donde no
-// se puede esquivar abriendo dos pestañas.
-
 export const MAX_OPCIONES = 8
 export const MIN_OPCIONES = 2
 
@@ -68,8 +57,6 @@ export function leerFormularioEncuesta(raiz) {
 
   if (!pregunta) return { error: 'Ponle una pregunta a la encuesta.' }
   if (etiquetas.length < MIN_OPCIONES) return { error: `La encuesta necesita al menos ${MIN_OPCIONES} opciones.` }
-  // Dos opciones con el mismo texto dejan un resultado que no se puede
-  // leer: no hay forma de saber a cuál de las dos votó cada uno.
   if (new Set(etiquetas.map((e) => e.toLowerCase())).size !== etiquetas.length) {
     return { error: 'Hay dos opciones repetidas.' }
   }
@@ -95,10 +82,6 @@ export async function crearEncuesta(threadId, encuesta) {
   return errorOpciones || null
 }
 
-// ── Pintar y votar ──
-
-// Si la tabla no existe todavía (migración sin ejecutar), esto se calla y
-// el tema se ve igual que siempre — sin encuesta, pero entero.
 export async function cargarEncuesta(threadId) {
   const { data: encuesta, error } = await supabase
     .from('forum_polls')
@@ -130,9 +113,6 @@ export function encuestaHtml({ encuesta, resultados, mios, userId }, puedeEditar
   const total = resultados.reduce((s, r) => s + Number(r.votos || 0), 0)
   const cerrada = encuesta.closes_at && new Date(encuesta.closes_at) <= new Date()
   const heVotado = mios.length > 0
-  // Los resultados se enseñan cuando ya has votado o cuando está
-  // cerrada. Antes no: ver por dónde va la votación cambia lo que vota
-  // la gente, y en una comunidad pequeña eso se nota mucho.
   const verResultados = heVotado || cerrada
   const puedeVotar = !!userId && !cerrada
 
@@ -184,8 +164,6 @@ export function engancharEncuesta(raiz, threadId, alCambiar, datos = null) {
   const bloque = raiz.querySelector('#encuestaBloque')
   if (!bloque) return
 
-  // Editar la encuesta (quien abrió el tema, o el equipo). El botón solo
-  // existe si encuestaHtml() lo pintó con permiso.
   raiz.querySelector('#btnEditarEncuesta')?.addEventListener('click', () => {
     if (datos) pintarEditorDeEncuesta(raiz, threadId, alCambiar, datos)
   })
@@ -205,9 +183,6 @@ export function engancharEncuesta(raiz, threadId, alCambiar, datos = null) {
       marcadas.map((option_id) => ({ option_id, user_id: userId, thread_id: threadId, multiple }))
     )
     if (error) {
-      // 23505 es el índice único: alguien ya tenía un voto en esta
-      // encuesta (otra pestaña, o el botón pulsado dos veces). No es un
-      // error que haya que explicar con jerga.
       showToast(error.code === '23505' ? 'Ya has votado en esta encuesta.' : 'No se ha podido votar. Inténtalo otra vez.')
     }
     await alCambiar()
@@ -222,12 +197,6 @@ export function engancharEncuesta(raiz, threadId, alCambiar, datos = null) {
   })
 }
 
-// ── Editar ──
-//
-// Editar necesita su propia migración (supabase-migration-editar-encuestas.sql),
-// posterior a la de encuestas. Si la web se despliega antes de ejecutarla,
-// PostgREST contesta "Could not find the function ... in the schema cache" —
-// un error que no le dice nada a nadie. Se traduce. Le pasó al admin.
 const AVISO_MIGRACION =
   'Falta ejecutar supabase-migration-editar-encuestas.sql en el SQL Editor de Supabase. Hasta entonces las encuestas no se pueden editar.'
 
@@ -239,11 +208,6 @@ function faltaLaFuncion(error) {
   )
 }
 
-// La base (forum_editar_encuesta, security definer) es quien manda aquí:
-// impone quién puede, valida como al crear, y decide qué pasa con los
-// votos — si el cambio toca las opciones o el modo de voto, se borran y
-// la votación empieza de cero; si solo se corrige la pregunta, se
-// conservan. Esta pantalla lo dice ANTES de guardar, no después.
 function pintarEditorDeEncuesta(raiz, threadId, alCambiar, { encuesta, resultados }) {
   const bloque = raiz.querySelector('#encuestaBloque')
   if (!bloque) return
@@ -284,8 +248,6 @@ function pintarEditorDeEncuesta(raiz, threadId, alCambiar, { encuesta, resultado
     const pregunta = raiz.querySelector('#encuestaPregunta').value.trim()
     const etiquetas = [...raiz.querySelectorAll('.encuesta-opcion')].map((i) => i.value.trim()).filter(Boolean)
 
-    // Las mismas comprobaciones que al crear, para avisar aquí con una
-    // frase en vez de con el error de la base (que también las impone).
     if (!pregunta) return showToast('Ponle una pregunta a la encuesta.')
     if (etiquetas.length < MIN_OPCIONES) return showToast(`La encuesta necesita al menos ${MIN_OPCIONES} opciones.`)
     if (new Set(etiquetas.map((t) => t.toLowerCase())).size !== etiquetas.length) {

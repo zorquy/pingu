@@ -1,27 +1,3 @@
-// Qué impresión de una carta jugó de verdad cada uno (tanda 481).
-//
-// El registro solo dice el NOMBRE: «Greninja ex». Y de un nombre puede
-// haber cartas distintas: el Greninja ex teracristal de Máscaras del
-// Crepúsculo (Ráfaga Espejismo) y el de 30th Celebration (Tajo Sigiloso,
-// Filo Acuático), que no se parecen en nada. El resolutor por nombre
-// (constructor/datos.js) elige la impresión más NUEVA con marca legal, que
-// es lo que quiere un mazo pegado sin códigos — y aquí era justo la otra.
-// PINGU: «sale como si fuera el Greninja ex de la colección del 30
-// aniversario, lógicamente no es así».
-//
-// Lo que sí dice el registro es qué ATACÓ y qué HABILIDAD usó cada uno
-// («usando Ráfaga Espejismo»), y eso es la huella de la carta. Los
-// ataques que guardamos son los que lee el laboratorio, en inglés (así los
-// lee js/constructor/textos.js), así que se miran en
-// TCGdex en español, que es como los escribe TCG Live.
-//
-// El coste: una petición por Pokémon que ataque o use algo (la de la
-// impresión elegida, para ver que casa), y solo si NO casa, la lista de
-// las que se llaman igual y la ficha de cada una hasta dar con la buena.
-
-// En el idioma DEL REGISTRO: uno en inglés dice «using Mirage Barrage», y
-// contra las fichas en español no casaría nunca (catorce peticiones por
-// Pokémon para nada).
 const API = (idioma) => `https://api.tcgdex.net/v2/${idioma === 'en' ? 'en' : 'es'}`
 const plano = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ').trim()
 
@@ -47,8 +23,6 @@ export const usosDe = (mapa, nombre) => mapa?.get(plano(nombre)) || new Set()
 // Lo que una ficha de TCGdex sabe hacer: sus ataques y sus habilidades.
 const sabeHacer = (ficha) => new Set([...(ficha?.attacks || []), ...(ficha?.abilities || [])].map((x) => plano(x?.name)).filter(Boolean))
 
-// ¿Esta ficha hace TODO lo que se le ha visto hacer? `null` si no se sabe
-// (TCGdex no la tiene en español): no saberlo no es no casar.
 function casa(ficha, usos) {
   if (!ficha) return null
   const hace = sabeHacer(ficha)
@@ -56,8 +30,6 @@ function casa(ficha, usos) {
   return [...usos].every((u) => hace.has(u))
 }
 
-// La impresión que casa con lo que se jugó, o null si la elegida ya vale
-// (o no se puede saber). `pedir` es `fetch` (inyectable para las pruebas).
 export async function impresionQueCasa(nombre, usos, elegida, { pedir = fetch, tope = 12, idioma = 'es' } = {}) {
   if (!usos?.size || !elegida?.id) return null
   const ficha = (id) =>
@@ -81,9 +53,4 @@ export async function impresionQueCasa(nombre, usos, elegida, { pedir = fetch, t
   return null
 }
 
-// ── La que se juega en el meta ──
-//
-// `masJugadas` y `esLaImpresion` viven desde la 1460 en js/impresion-del-meta.js
-// (las usa también el constructor): se reexportan para quien ya las cogía de
-// aquí.
 export { masJugadas, esLaImpresion } from '../impresion-del-meta.js'

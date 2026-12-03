@@ -1,9 +1,3 @@
-// LA CABECERA DE UNA FICHA DE PERSONA (1273, PINGU eligió la «A · Cabecera
-// ancha»: «la descripción, la exp y esas cosas están fuera de lugar»). Debajo
-// del nombre, una FRANJA de progreso con sus celdas: el nivel con la barra
-// entera y lo que falta (antes «9.995 de 10.000 XP para Alto Mando» partido en
-// 320 px), la racha, los logros y los seguidores. Lo comparten /perfil y
-// /usuario: las celdas están en el HTML y esto las rellena.
 import { levelProgress, levelBadgeHtml, LEVEL_THRESHOLDS } from './gamification.js'
 import { milesXp } from './niveles.js'
 import { icons } from './icons.js'
@@ -67,8 +61,6 @@ export function ponerLogrosEnFranja(ganados, total) {
   }
 }
 
-// El medallero de los cursos para la pestaña Medallas: con las mismas chapas
-// que la píldora de Aprender. Vacío (sin partidas) devuelve '' y no se pinta.
 export function medalleroHtml(medallas) {
   const cuenta = { oro: 0, plata: 0, bronce: 0 }
   for (const m of Object.values(medallas || {})) if (m in cuenta) cuenta[m]++
@@ -84,12 +76,6 @@ export function medalleroHtml(medallas) {
   </a>`
 }
 
-// LOS SEGUIDORES EN CARAS (1270, PINGU eligió la recomendada: «quizá es más
-// visual mostrar los seguidores y siguiendo aparte»): hasta tres caras, «N
-// seguidores» y, si entre ellos hay gente que TÚ sigues, «entre ellos Ibai y
-// Laura» (esa gente va primero, también en las caras). Pinta en los huecos que
-// ya trae el HTML (los botones llevan su oyente desde el principio).
-// `seguidores`: perfiles; `conocidos`: ids que sigue quien mira.
 export function pintarSocial({ seguidores = [], siguiendo = 0, conocidos = new Set() } = {}) {
   const $ = (id) => document.getElementById(id)
   const n = seguidores.length
@@ -102,8 +88,6 @@ export function pintarSocial({ seguidores = [], siguiendo = 0, conocidos = new S
   if (caras) caras.innerHTML = orden.slice(0, 3).map((p) => `<span class="mini-avatar" style="${avatarStyle(p)}">${p.avatar_url ? '' : escapeHtml(getInitial(nombre(p)))}</span>`).join('')
   const suyos = orden.filter((p) => conocidos.has(p.id)).slice(0, 2).map((p) => `<b>${escapeHtml(nombre(p))}</b>`)
   if ($('seguidoresConocidos')) $('seguidoresConocidos').innerHTML = suyos.length ? `, entre ellos ${suyos.join(' y ')}` : ''
-  // La tarjeta de la derecha en el PC (1273): hasta doce caras, cada una a su
-  // perfil, y «Ver los N», que abre la misma lista que el botón de la franja.
   const tarjeta = $('perfilSeguidores')
   if (tarjeta) {
     tarjeta.hidden = !n

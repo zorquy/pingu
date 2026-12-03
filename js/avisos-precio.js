@@ -1,10 +1,3 @@
-// «Avísame» de una carta (tanda 665): el botón en el bloque de precio y
-// el pequeño diálogo donde se pone «si baja de X €» o «si sube de X €».
-//
-// Lo comparten /carta y la ficha de /mi-coleccion, como el bloque de
-// precio. Guarda en `user_price_alerts` (la RLS deja a cada uno los
-// suyos); los dispara la función programada `avisos-precio`, que deja la
-// notificación en la campanita (y de ahí el push) y un correo.
 import { supabase } from './supabase.js'
 import { escapeHtml } from './html.js'
 import { showToast } from './toast.js'
@@ -81,8 +74,6 @@ async function guardar() {
   if (!(umbral > 0)) { showToast('Pon un precio mayor que cero.'); return }
   const { data: { session } = {} } = await supabase.auth.getSession()
   if (!session) { showToast('Entra con tu cuenta para pedir avisos.'); return }
-  // EL AVISO ENTRA EN LA LISTA YA (899, R6), atenuado hasta que la base
-  // conteste; si dice que no, se quita.
   const lista = $('pvAvisoLista')
   const fila = document.createElement('div')
   fila.className = 'pv-aviso-fila pv-aviso-provisional'
@@ -109,8 +100,6 @@ async function quitar(id) {
   await pintarLista()
 }
 
-// Abre el diálogo para una carta. `precio` es el mínimo actual en el
-// idioma (o null), para proponer un umbral: un 10 % por debajo.
 export function abrirAviso({ cardId, market = 'WEST', idioma = 'es', precio = null }) {
   abierto = { cardId, market, idioma }
   const d = dialogo()
@@ -123,9 +112,6 @@ export function abrirAviso({ cardId, market = 'WEST', idioma = 'es', precio = nu
   void pintarLista()
 }
 
-// Delegado en la zona donde se pinta el bloque de precio: ese bloque se
-// repinta entero al cambiar de idioma o de versión, así que el oyente va
-// en el contenedor y no en el botón. `datos()` se consulta al pulsar.
 export function engancharAvisos(zona, datos) {
   if (!zona || zona.dataset.avisos) return
   zona.dataset.avisos = '1'

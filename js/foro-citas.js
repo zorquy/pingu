@@ -1,22 +1,6 @@
-// LAS CITAS DEL FORO, TODAS COMO LA PRIMERA (tanda 1116).
-//
-// La primera cita de una respuesta se pinta al leer, desde `reply_to_id`:
-// «Devy escribió: ↩» con el enlace a su mensaje, y su contenido con fotos.
-// Las demás (la multicita de la 964) se guardaban como «Nombre: texto» en un
-// <blockquote> a secas, cortadas a 400 letras y sin fotos ni enlace. PINGU:
-// «las otras citas se cortan… mira cómo se muestran».
-//
-// Ahora una cita extra se GUARDA con lo que el saneador deja pasar —un
-// <p> con un enlace `#mensaje-<id>` delante y el contenido del mensaje— y
-// al pintar se le pone la ropa de la primera (`.foro-cita`). El enlace ya
-// salta al mensaje aunque esté en otra página (el `hashchange` de tema.js).
-// Las viejas, «Nombre: texto», se reconocen si su mensaje está en la página.
 
 const TOPE_LETRAS = 400
 
-// Corta un trozo de HTML por las LETRAS, no por los caracteres del HTML:
-// cortar el texto crudo partía una etiqueta por la mitad y con una foto
-// delante se comía todo el texto.
 export function recortarNodo(raiz, tope = TOPE_LETRAS) {
   let quedan = tope
   let cortado = false
@@ -39,9 +23,6 @@ export function recortarNodo(raiz, tope = TOPE_LETRAS) {
   return raiz
 }
 
-// El contenido de un mensaje pintado, listo para meterlo en una cita: sin
-// las citas que él llevara dentro (una cadena de citas dentro de citas no
-// la lee nadie) y recortado.
 function contenidoDe(cuerpo) {
   const copia = cuerpo.cloneNode(true)
   copia.querySelectorAll('blockquote').forEach((q) => q.remove())
@@ -97,9 +78,6 @@ export function enriquecerCitas(raiz) {
       vestir(cita, enlace)
       continue
     }
-    // La de antes de la 1116: «Nombre: texto». Se reconoce si el mensaje
-    // citado está en esta página (mismo autor y empieza igual); si no, se
-    // queda como estaba, que también se lee.
     const m = /^([^:\n]{1,40}): ([\s\S]+)$/.exec(cita.textContent.trim())
     if (!m) continue
     const [, nombre, texto] = m

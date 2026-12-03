@@ -1,23 +1,6 @@
-// Las dos preguntas que hay que hacerle a la base para saber si una
-// carta se puede jugar hoy (tanda 335).
-//
-// POR QUÉ ESTÁ SUELTO: lo pregunta el revisor de decklists de un torneo
-// y lo pregunta la ficha de una carta. Antes vivía dentro de
-// `js/torneos/cartas-decklist.js`, y desde la ficha no se podía importar
-// sin arrastrar el revisor entero —con su Pokédex de sprites— a una
-// página que no pinta ni un mazo. Copiarlo tampoco: dos copias de la
-// regla de legalidad se separan el día que cambie la temporada, y
-// entonces la ficha diría una cosa y el revisor otra, sin dar error.
-//
-// Lo que NO está aquí es DECIDIR: eso es `legalidadEstandar` en
-// `js/carta-nucleo.js`, que es puro y lo puede ejecutar también la
-// función del borde. Aquí solo se va a buscar el dato.
 import { supabase } from './supabase.js'
 import { claveDeNombre } from './clave-de-nombre.js'
 
-// El respaldo para cuando la fila de `site_settings` no está puesta
-// todavía. Es un valor de temporada y caduca solo: el que manda es el
-// de la base, que un admin cambia desde /admin sin tocar el código.
 export const MARCAS_LEGALES_DEFECTO = ['H', 'I', 'J']
 
 let marcasCache = null
@@ -35,14 +18,6 @@ export async function marcasLegales() {
   return marcasCache
 }
 
-// ── Las colecciones nuevas sin letra (tanda 633, aquí desde la 800) ──
-//
-// Las cartas que crea TCGGO no traen la letra de reglamento: el Mew ex del
-// 30 aniversario, y cualquier reimpresión de una colección reciente que
-// TCGdex no haya marcado. Una carta sin letra de una colección que salió
-// DESPUÉS de que empezara la marca legal más vieja se da por legal: no hay
-// colección nueva que no lo sea. La fecha de corte es la de la colección
-// más vieja con alguna carta de esa marca.
 const MERCADO = 'WEST'
 export function setsRecientesSinMarca(sets, setsConMarcaVieja) {
   const fechas = (setsConMarcaVieja || []).map((id) => sets.find((s) => s.id === id)?.release_date).filter(Boolean).sort()
@@ -70,26 +45,6 @@ export function coleccionesRecientes() {
   return recientesCache
 }
 
-// ── La regla de la reimpresión ──
-//
-// Una carta fuera de reglamento no es una carta prohibida: casi siempre
-// existe una reimpresión moderna, y lo que está fuera es ESA copia, no la
-// carta (la Ultra Ball de letra F se juega porque hay una Ultra Ball
-// legal). Hasta la 800 había DOS versiones de esta regla: la del
-// constructor, completa, y la de aquí —la de los torneos y la ficha—, que
-// solo buscaba por `name` exacto y solo reimpresiones CON letra legal. Las
-// de TCGGO no llevan letra, así que en una lista de torneo la Ultra Ball
-// vieja salía «fuera del reglamento» y en el constructor no. Ahora es una.
-//
-// Se cruza por tres columnas, porque mientras dure la reparación de
-// nombres de la 335 no todas las filas dicen lo mismo en cada una: `name`
-// (el inglés, la clave buena), `name_key` (una fila que aún lleve el
-// español en `name` casa por su clave) y `name_es` (la promo vieja ya con
-// el inglés y la moderna todavía con el español se encuentran por el
-// traducido). Y cuentan las reimpresiones con letra legal y las sin letra
-// de una colección reciente. Devuelve el conjunto de `claveDeNombre` de
-// las cartas que tienen reimpresión legal; si algo falla, vacío (se avisa
-// de más, nunca de menos).
 export async function nombresConReimpresionLegal(cartas) {
   const lista = (cartas || []).filter(Boolean)
   const nombres = [...new Set(lista.map((c) => c.name).filter(Boolean))]
@@ -130,8 +85,6 @@ export async function nombresConReimpresionLegal(cartas) {
   }
 }
 
-// La misma pregunta para UNA carta (la ficha). Se guarda la PROMESA y no
-// el resultado: las cuatro copias de una carta se preguntan a la vez.
 const reimpresiones = new Map()
 export function hayReimpresionLegal(carta) {
   const c = typeof carta === 'string' ? { name: carta } : carta
@@ -140,11 +93,6 @@ export function hayReimpresionLegal(carta) {
   return reimpresiones.get(clave)
 }
 
-// Lo que `nucleoDeCarta` espera recibir: las marcas de la temporada y si
-// esta carta tiene una reimpresión legal. La segunda consulta solo sale
-// cuando hace falta —si la marca ya es legal, la respuesta no cambia
-// nada— y si algo falla se devuelve null, que es «no se sabe» y hace que
-// no se pinte ninguna chapa. Nunca un `false` inventado.
 export async function legalidadDeCarta(carta) {
   if (!carta) return null
   try {

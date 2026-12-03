@@ -1,14 +1,3 @@
-// «Soy una persona» de Cloudflare Turnstile (tanda 1312, S5 del plan), en
-// entrar, crear cuenta, recuperar la contraseña y el alta de tiendas.
-//
-// DORMIDO hasta que haya clave: la clave PÚBLICA del sitio va en
-// `site_settings` (`turnstile_site_key`), no en el repo. Sin ella esto no
-// carga nada, no pinta nada y `token()` devuelve undefined, que Supabase
-// ignora mientras su captcha esté apagado.
-//
-// El orden para encenderlo importa (SCHEMA 1312): PRIMERO la clave en
-// `site_settings` y DESPUÉS el captcha en Supabase (Authentication → Attack
-// Protection, con la clave secreta). Al revés, nadie podría entrar.
 
 let clavePedida = null
 function claveDelSitio(supabase) {
@@ -41,10 +30,6 @@ function cargarScript() {
 
 const DORMIDO = { activo: false, token: async () => undefined, reiniciar() {} }
 
-// Monta la caja en `caja` (un elemento con `hidden`). Devuelve { activo,
-// token(), reiniciar() }: `token()` espera a que Cloudflare dé el suyo (casi
-// siempre sin pedir nada) y cada token vale UNA vez, así que tras usarlo se
-// llama a `reiniciar()`.
 export async function prepararTurnstile(supabase, caja) {
   if (!caja) return DORMIDO
   const clave = await claveDelSitio(supabase)
@@ -53,8 +38,6 @@ export async function prepararTurnstile(supabase, caja) {
   try {
     ts = await cargarScript()
   } catch {
-    // Si Cloudflare no carga, se sigue sin él: Supabase dirá que falta el
-    // token y la frase de friendlyAuthError lo explica.
     return DORMIDO
   }
   let actual = null

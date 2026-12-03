@@ -1,22 +1,3 @@
-// /repeticiones (tanda 462): pegas el registro de una partida de JCC
-// Pokémon Live y se reproduce sola, jugada a jugada.
-//
-// PINGU: «un apartado para ver repeticiones, que te peguen el log de una
-// partida de Pokémon TCG Live en español y que se reproduzca sola la
-// partida». Tres piezas, cada una en su fichero:
-//   · repeticiones/registro.js lee el texto y saca EVENTOS;
-//   · repeticiones/estado.js los aplica y saca una FOTO de la mesa por
-//     evento (así ir hacia atrás es mirar la foto de antes, no deshacer);
-//   · y esto, que pinta la foto que toca y la va pasando.
-//
-// La mesa es la del laboratorio (css/laboratorio.css, las clases `lab-`):
-// mismo tapete, mismas cartas, mismo pie con la vida. Una partida que se
-// juega allí y una que se mira aquí tienen que verse igual.
-//
-// Lo que el registro no dice no se inventa: la mano del rival es una
-// cuenta, y los PS de una carta salen de la impresión que mejor case con
-// su nombre (el registro no dice cuál era). Por eso la vida se pinta solo
-// cuando se sabe, y el daño —que sí viene en el registro— siempre.
 import { escapeHtml } from './html.js'
 import { urlDeImagen } from './carta-ruta.js'
 import { botonPegar } from './boton-pegar.js'
@@ -56,82 +37,41 @@ const R = {
   // Nombre de carta (plano) → la fila del catálogo que mejor le casa.
   cartas: new Map(),
   pedidas: new Set(),
-  // Lo que se le ha visto hacer a cada carta (sus ataques y habilidades):
-  // decide CUÁL de las que se llaman igual se jugó (repeticiones/impresion.js).
   usos: new Map(),
-  // Los momentos que merece la pena volver a ver y los números de la
-  // partida (repeticiones/numeros.js).
   momentos: [],
   numeros: null,
-  // Lo que se vio del mazo de cada uno y su arquetipo (repeticiones/
-  // mazos.js): { [jugador]: { vistas, arq, entradas } }, o null mientras
-  // no se sabe.
   mazos: null,
-  // Tus mazos guardados y si la base ya enlaza una partida con uno (tanda
-  // 627): { mazos, vinculo }, o null hasta que se abre «Guardar».
   enlazar: null,
   // Las notas del dueño, ya puestas en su jugada: [{ fila, texto, foto }].
   notas: [],
-  // La lista entera de uno de los dos (tanda 519): { jugador, nombre,
-  // entradas, idDe, fuera }, o null.
   lista: null,
   codigoDeSet: () => null,
-  // La resolución de las cartas de esta partida (la promesa): «Juega desde
-  // aquí» la espera, porque el laboratorio sin cartas no sabe jugar.
   resolviendo: null,
-  // Cada lectura nueva sube el número: lo que llegue tarde de la anterior
-  // (las imágenes que se resuelven por detrás) no pinta encima.
   vez: 0,
   cacheHtml: new WeakMap(),
-  // El texto pegado (lo que se guarda o se comparte) y de dónde ha salido
-  // la partida: null si se ha pegado, o { id, titulo, mia, compartida,
-  // notas, mazos } si es una guardada (tuya, o de alguien que la ha
-  // compartido).
   texto: '',
   origen: null,
   sesion: null,
 }
 
-// ════════════════════════════════════════════════════════════════════
-// Las cartas: del nombre del registro a su imagen
-// ════════════════════════════════════════════════════════════════════
-
 const cartaDe = (nombre) => R.cartas.get(plano(nombre)) || null
-// Los mazos para montar la mesa de una jugada («Jugar desde aquí» y los
-// caminos de la 554): con la lista de uno asociada, su mazo es la lista
-// ENTERA — lo que no se vio sale de ella y no como «Carta sin ver» (tanda
-// 519).
 const mazosParaLaMesa = (orden, vistas) => orden.map((n) => (R.lista?.jugador === n ? mazoConLista(R.lista.entradas, vistas[n], cartaDe) : mazosDeLaPosicion(vistas[n], cartaDe)))
 const psDe = (nombre) => Number(cartaDe(nombre)?.hp) || null
 
 function imagenHtml(nombre, calidad = 'low') {
   const c = cartaDe(nombre)
   let cadena = []
-  // La energía básica tiene dibujo aunque el catálogo no haya contestado
-  // todavía: se sabe cuál es por el nombre.
   const basica = c ? esEnergiaBasica(c) && !c.image_path : esEnergiaBasica({ name: nombre })
   if (basica) {
     const e = imagenDeEnergiaBasica(c || { name: nombre }, calidad === 'high' ? 'LG' : 'SM')
     if (e) cadena = [e.url, e.respaldo].filter(Boolean)
   } else if (c) {
-    // La MISMA cadena que Mi colección (913): sin `urlDelEspejo` inyectado,
-    // `cadenaDeEscaneo` usa `urlDeImagen` con el mercado de la carta (que
-    // deja pasar la foto puesta a mano desde /admin) y la fila trae su set
-    // (la serie para la ruta de TCGdex a mano). El código va de respaldo para
-    // Limitless, por si el set no lo trae (cargarSets lo saca de más sitios).
     cadena = cadenaDeEscaneo(c, R.codigoDeSet(c.set_id), calidad)
   }
   const attrs = atributosDeEscaneo(cadena)
-  // El nombre va DEBAJO de la imagen: si no carga ninguna, se queda el
-  // nombre (tanda 321: un respaldo nunca termina en «nada»).
   return `<span class="lab-sin-imagen">${escapeHtml(nombre)}</span>${attrs ? `<img ${attrs} alt="" width="245" height="342" loading="lazy" />` : ''}`
 }
 
-// Las direcciones de una carta que se pueden PINTAR EN UN LIENZO (para el
-// vídeo): Limitless por /escaneo, que la sirve desde pokedoc.es (tanda
-// 413), y TCGdex, que ya trae el permiso. La cadena de la página (arriba)
-// no vale: un lienzo con una imagen de otro dominio sin permiso ya no se
-// puede grabar.
 function fuentesDe(nombre) {
   const c = cartaDe(nombre)
   if (c ? esEnergiaBasica(c) : esEnergiaBasica({ name: nombre })) {
@@ -146,8 +86,6 @@ function fuentesDe(nombre) {
   return fuentes
 }
 
-// Los nombres de todas las cartas que salen en la partida, en el orden
-// en que aparecen: las del principio se resuelven primero.
 function nombresDe(lectura) {
   const vistos = new Map()
   const pon = (n) => {
@@ -160,9 +98,6 @@ function nombresDe(lectura) {
   return [...vistos.values()]
 }
 
-// De seis en seis (lo mismo que hace el constructor con una lista sin
-// códigos), repintando tras cada tanda: la mesa se va llenando de dibujos
-// mientras se juega, en vez de esperar a la última carta.
 async function resolverCartas(nombres, vez) {
   try {
     const { codigoDeId } = await cargarSets()
@@ -187,24 +122,13 @@ async function resolverCartas(nombres, vez) {
     if (vez !== R.vez) return
     rehacerFotos()
   }
-  // La impresión que llevan los mazos de verdad ya la ha puesto
-  // `resolverLineas` (1460, js/impresion-del-meta.js: antes era una pasada
-  // aparte aquí, solo para los Pokémon), ANTES de afinar por lo que se le ve
-  // hacer: así lo de abajo comprueba esa y no la más nueva.
   if (vez !== R.vez) return
   const porAfinar = resueltos.filter((n) => usosDe(R.usos, n).size && R.cartas.get(plano(n))).map((n) => [n, R.cartas.get(plano(n))])
-  // Con las cartas encontradas, los mazos se leen bien: el tipo de cada
-  // una y su nombre inglés, que es con el que se cruza el arquetipo.
   pintarMazos()
-  // El afinado va por detrás y sin esperarlo: quien espera a que las
-  // cartas estén (Juega desde aquí) no tiene por qué esperar también a
-  // esto, que son peticiones de una en una.
   afinarTodas(porAfinar, vez)
 }
 
 async function afinarTodas(porAfinar, vez) {
-  // Y después, con la mesa ya pintada, la impresión que de verdad se jugó
-  // (tanda 481): de una en una, que son peticiones a un catálogo gratuito.
   let afinada = false
   for (const [nombre, carta] of porAfinar) {
     if (vez !== R.vez) return
@@ -216,13 +140,8 @@ async function afinarTodas(porAfinar, vez) {
   if (afinada && vez === R.vez) pintarMazos()
 }
 
-// Con los PS a mano cambian las fotos (un KO que el registro no escribe se
-// deduce de la vida): se rehacen, que es barato.
 function rehacerFotos() {
   R.fotos = sacarFotos(R.lectura, { psDe })
-  // Y con ellas los números y los momentos: un KO que solo se deduce de la
-  // vida no estaba cuando se contaron al cargar, y la tabla decía «0
-  // noqueados» con el Pokémon ya en el descarte.
   R.momentos = momentosDe(R.lectura, R.fotos)
   R.numeros = numerosDe(R.lectura, R.fotos)
   R.cacheHtml = new WeakMap()
@@ -231,12 +150,7 @@ function rehacerFotos() {
   pintar()
 }
 
-// «Greninja ex» puede ser el teracristal o el de 30th Celebration: si lo
-// que atacó no es de la elegida, se busca la que sí (impresion.js) y se
-// trae por su colección y su número, como una línea con código.
 async function afinarImpresion(nombre, carta, vez) {
-  // El registro en inglés empieza por «Setup»; el de TCG Live en español, por
-  // «Preparación».
   const idioma = /^\s*Setup\s*$/m.test(R.texto) ? 'en' : 'es'
   const buena = await impresionQueCasa(nombre, usosDe(R.usos, nombre), carta, { idioma })
   if (!buena || vez !== R.vez) return false
@@ -246,8 +160,6 @@ async function afinarImpresion(nombre, carta, vez) {
     const codigo = codigoDeId.get(buena.set)
     if (codigo) nueva = (await resolverLineas([{ n: 1, nombre, set: codigo, numero: buena.numero }])).resueltas.find((r) => r.exacta)?.carta || null
     if (!nueva) {
-      // Por su id, y como todas, a la de rareza más baja de esa misma carta
-      // (tanda 624): si no, este era el único camino que la saltaba.
       const c = (await cartasPorIds([buena.id])).get(buena.id) || null
       nueva = c ? (await canonizarEntradas([{ carta: c, n: 1 }], { columnas: COLUMNAS }).catch(() => [{ carta: c }]))[0]?.carta || c : null
     }
@@ -259,13 +171,7 @@ async function afinarImpresion(nombre, carta, vez) {
   return true
 }
 
-// ════════════════════════════════════════════════════════════════════
-// La mesa
-// ════════════════════════════════════════════════════════════════════
-
 const foto = () => R.fotos[R.i]
-// El color de cada jugador sigue a la PERSONA, no al sitio: al girar la
-// mesa, Rojo sigue siendo azul.
 const colorDe = (nombre) => (nombre === R.fotos[0]?.protagonista ? 0 : 1)
 const chapaJugador = (nombre, mini = false) => `<span class="lab-jugador${mini ? ' lab-jugador-mini' : ''}" data-j="${colorDe(nombre)}">${escapeHtml(nombre)}</span>`
 const elOtro = (nombre) => R.fotos[0].orden.find((n) => n !== nombre)
@@ -278,9 +184,6 @@ function poner(el, html) {
 
 const vidaHtml = (pct, titulo) => `<div class="lab-ps" data-vida="${pct <= 25 ? 'baja' : pct <= 50 ? 'media' : 'alta'}" title="${titulo}"><span style="--pct: ${pct}%"></span></div>`
 
-// La energía unida, como en el laboratorio: un punto con la letra de su
-// tipo. De una especial no se sabe qué da, así que va como incolora y con
-// el borde a rayas; su nombre, en el `title`.
 function energiaHtml(nombre) {
   const basica = esEnergiaBasica(cartaDe(nombre) || { name: nombre })
   const letra = letraDeEnergia(nombre) || 'C'
@@ -364,9 +267,6 @@ function ladoHtml(nombre, { abajo }) {
     <div class="lab-zona lab-zona-pilas">${pilasHtml(p, nombre, { abajo })}</div>`
 }
 
-// La mano del jugador de abajo. Del protagonista del registro se conocen
-// casi todas (las roba con nombre); del otro, solo las que enseña. Lo que
-// no se conoce va boca abajo: el número es exacto, las caras no.
 function manoHtml(nombre) {
   const s = foto()
   const p = s.jugadores[nombre]
@@ -383,8 +283,6 @@ function manoHtml(nombre) {
     <div class="rep-mano" role="group" aria-label="Cartas en la mano">${caras || dorsos ? `${caras}${dorsos}` : '<p class="lab-vacio">Sin cartas</p>'}</div>`
 }
 
-// La jugada de ahora, en grande, en el centro del tapete: la carta que se
-// juega, el ataque y su daño, la moneda, el KO…
 function focoHtml(s) {
   const f = s.foco
   if (!f) return ''
@@ -416,10 +314,6 @@ function focoHtml(s) {
   }
 }
 
-// La línea del registro, con los nombres de los jugadores en su color.
-// Se busca sobre el texto CRUDO y se escapa lo de entre medias: buscar
-// sobre el HTML ya montado casaba un nombre como «jugador» dentro de la
-// clase `lab-jugador` de la chapa anterior.
 function lineaHtml(s) {
   const t = s.linea || ''
   if (!t) return s.turno ? '' : 'La partida está a punto de empezar.'
@@ -469,10 +363,6 @@ function pintar() {
   marcarLinea()
 }
 
-// El cambio de turno, un momento en el centro del tapete (el mismo cartel
-// que el laboratorio). Se quita con un temporizador y no al acabar la
-// animación: con «menos movimiento» la animación no corre y `animationend`
-// no llegaría nunca (CLAUDE.md, tanda 313).
 function cartelDeTurno(nombre) {
   document.querySelectorAll('.rep-tapete .lab-cambio').forEach((x) => x.remove())
   const el = document.createElement('p')
@@ -484,12 +374,6 @@ function cartelDeTurno(nombre) {
   setTimeout(() => el.remove(), Math.max(600, 1200 / R.velocidad))
 }
 
-// ════════════════════════════════════════════════════════════════════
-// El reproductor
-// ════════════════════════════════════════════════════════════════════
-
-// Cuánto se queda cada jugada en pantalla (a velocidad 1): lo que cambia
-// la partida, más; lo que es contar cartas, menos.
 const ESPERA = { turno: 1400, ataque: 1800, ko: 1800, jugar: 1200, habilidad: 1100, moneda: 1300, premio: 1300, entra: 850, sube: 900, evoluciona: 1000, unir: 800, retirar: 900, robar: 650, descarta: 700, danio: 1000, elige: 1200, mostrar: 1400 }
 const esperaDe = (s) => (s.foco ? ESPERA[s.foco.tipo] || 700 : 600)
 
@@ -498,16 +382,12 @@ function ir(i, { anunciar = true } = {}) {
   R.i = Math.max(0, Math.min(R.fotos.length - 1, i))
   const s = foto()
   pintar()
-  // El cartel solo al AVANZAR una jugada: saltar a un turno con el
-  // deslizador no es «empieza el turno», es mirar.
   if (s.foco?.tipo === 'turno' && R.i === antes + 1 && s.linea && /^Turn|^Turno/.test(s.linea)) cartelDeTurno(s.deQuien)
   if (anunciar) anunciarJugada(s)
 }
 
 function anunciarJugada(s) {
   const el = $('repAnuncio')
-  // Reproduciéndose, solo lo gordo (el lector no da abasto con cuatro
-  // líneas por segundo); paso a paso, cada línea.
   if (R.jugando && !['turno', 'ataque', 'ko', 'premio', 'fin'].includes(s.foco?.tipo)) return
   el.textContent = s.linea || (s.turno ? '' : 'Preparación')
 }
@@ -536,9 +416,6 @@ function programar() {
   }, esperaDe(foto()) / R.velocidad + esperaDeNota(notaDe(R.i)))
 }
 
-// Una nota se queda en pantalla lo que se tarda en LEERLA, y eso no va más
-// deprisa a 4×: lo que corre es la partida, no quien lee. 25 letras por
-// segundo, con un mínimo y un tope.
 const esperaDeNota = (n) => (n ? Math.min(8000, 1500 + n.texto.length * 40) : 0)
 
 // El turno en el que cae la foto i (0 = la preparación).
@@ -552,8 +429,6 @@ function saltarTurno(delta) {
   parar()
   const actual = turnoDe(R.i)
   if (delta < 0) {
-    // Hacia atrás: al principio de ESTE turno, y si ya estás en él, al
-    // del anterior (como el «anterior» de cualquier reproductor).
     const este = R.turnos.find((t) => t.n === actual)
     const destino = este && R.i > este.foto ? este : R.turnos.find((t) => t.n === actual - 1)
     ir(destino ? destino.foto : 0)
@@ -608,10 +483,6 @@ function pintarControles() {
   lista.querySelector(`[data-foto="${R.i}"]`)?.setAttribute('aria-current', 'step')
 }
 
-// ════════════════════════════════════════════════════════════════════
-// El registro, al lado
-// ════════════════════════════════════════════════════════════════════
-
 function pintarRegistro() {
   const { eventos } = R.lectura
   const bloques = []
@@ -643,21 +514,11 @@ function marcarLinea() {
     return
   }
   el.setAttribute('aria-current', 'step')
-  // Dentro de SU caja y no con scrollIntoView, que movería la página
-  // entera mientras alguien lee otra cosa.
   const arribaCaja = caja.getBoundingClientRect().top
   const arribaEl = el.getBoundingClientRect().top
   const destino = caja.scrollTop + (arribaEl - arribaCaja) - caja.clientHeight / 2
   caja.scrollTo({ top: Math.max(0, destino), behavior: menosMovimiento() || R.velocidad > 2 ? 'auto' : 'smooth' })
 }
-
-// ════════════════════════════════════════════════════════════════════
-// Ver cartas en grande
-// ════════════════════════════════════════════════════════════════════
-
-// ════════════════════════════════════════════════════════════════════
-// Los momentos y los números (tanda 492)
-// ════════════════════════════════════════════════════════════════════
 
 const premiosTexto = (n) => `${n} ${n === 1 ? 'premio' : 'premios'}`
 const PORQUE = { premios: 'por premios', rendicion: 'por rendición' }
@@ -674,24 +535,14 @@ function textoDeMomento(m) {
   return { que: 'Final', detalle: `Gana ${m.jugador}${m.porque ? ` ${PORQUE[m.porque] || ''}` : ''}`.trim() }
 }
 
-// La tira de momentos, y sus marcas sobre el deslizador. Cada momento es
-// un botón (`data-foto`, como las líneas del registro); las marcas son su
-// dibujo y van `aria-hidden`: lo que se pulsa es la tira.
 function pintarMomentos() {
-  // Las notas del dueño son momentos también (tanda 495): las ha puesto
-  // alguien para que se vuelva a ellas.
   const ms = [...R.momentos, ...R.notas.map((n) => ({ foto: n.foto, turno: turnoDe(n.foto), tipo: 'nota', texto: n.texto }))].sort((a, b) => a.foto - b.foto)
   const ultimo = Math.max(1, R.fotos.length - 1)
-  // La cabecera de la tira se queda siempre (lleva «Juega desde aquí» y
-  // las notas); la lista, solo si hay algo que poner.
   $('repMomentos').classList.remove('hidden')
   $('repMomentosLista').classList.toggle('hidden', !ms.length)
   $('repMomentosLista').innerHTML = ms
     .map((m) => {
       const { que, detalle } = textoDeMomento(m)
-      // De quién es: el que PIERDE el Pokémon en un KO, el que pega en un
-      // golpe, el que gana al final. Con su nombre, no solo su color. Una
-      // nota no es de ninguno de los dos.
       const quien = m.tipo === 'ko' ? m.victima : m.tipo === 'nota' ? null : m.jugador
       return `<li><button type="button" class="rep-momento" data-foto="${m.foto}" data-tipo="${m.tipo}"><span class="rep-momento-turno">${m.turno ? `Turno ${m.turno}` : 'Preparación'}${quien ? ` ${chapaJugador(quien, true)}` : ''}</span> <span class="rep-momento-que">${m.tipo === 'nota' ? `${ICONO.nota(14)} ` : ''}${escapeHtml(que)}</span>${detalle ? ` <span class="rep-momento-detalle">${escapeHtml(detalle)}</span>` : ''}</button></li>`
     })
@@ -706,8 +557,6 @@ function irAlSiguienteKo() {
   ir(m.foto)
 }
 
-// La partida en números: la tabla de los dos, la carrera de premios (con
-// su tabla debajo) y lo que más jugó cada uno.
 function pintarNumeros() {
   const n = R.numeros
   const caja = $('repNumerosCuerpo')
@@ -760,12 +609,6 @@ function pintarNumeros() {
   })
 }
 
-// ════════════════════════════════════════════════════════════════════
-// Los mazos, por lo que se vio (tanda 494)
-// ════════════════════════════════════════════════════════════════════
-
-// El catálogo de arquetipos y la Pokédex de los sprites son 25 KB que solo
-// hacen falta con la partida ya puesta: se piden entonces, y una vez.
 let modulosMazos = null
 let mazosCargados = null
 function cargarModulosDeMazos() {
@@ -779,9 +622,6 @@ function cargarModulosDeMazos() {
   return modulosMazos
 }
 
-// Los minisprites de un arquetipo, como en /mis-partidas: los iconos del
-// catálogo si lo es, y si no, las especies de su nombre. Si la imagen no
-// llega, la cadena de respaldos (tanda 321) y al final se esconde.
 function spritesDeArq(arq, clase = 'rep-sprite') {
   const m = mazosCargados
   if (!arq || !m) return ''
@@ -804,22 +644,16 @@ async function pintarMazos() {
   R.mazos = Object.fromEntries(
     R.fotos[0].orden.map((n) => {
       const v = vistas[n] || []
-      // Sin un solo Pokémon a la vista no hay de qué deducir un mazo:
-      // «Sin identificar» lo dice con menos letras.
       const arq = m && v.some((x) => x.tipo === 'pokemon') ? m.arquetipoDeMazo(listaParaArquetipo(v, cartaDe, R.codigoDeSet), m.catalogo) : null
       return [n, { vistas: v, arq, entradas: entradasDelConstructor(v, cartaDe) }]
     })
   )
   pintarQuienes()
   pintarBloqueMazos()
-  // Con las cartas ya encontradas cambia lo que se sabe de cada nombre: la
-  // lista se vuelve a casar con lo visto.
   if (R.lista) ponerLista(R.lista.jugador, R.lista.nombre, R.lista.entradas)
   else await recuperarLista(vez)
 }
 
-// Los dos jugadores de la cabecera, con su mazo al lado en cuanto se sabe.
-// En el orden de la mesa al abrirla: el del registro, abajo, primero.
 function pintarQuienes() {
   const a = R.fotos[0].protagonista
   const b = elOtro(a)
@@ -852,8 +686,6 @@ function pintarBloqueMazos() {
         const suma = cartas.reduce((k, v) => k + v.copias, 0)
         return `<section class="rep-mazo-seccion"><h4>${titulo} <span class="rep-mazo-cuenta">${suma}</span></h4><ul>${cartas.map((v) => `<li><span class="rep-mazo-n">${v.copias}</span> <span>${escapeHtml(v.nombre)}</span></li>`).join('')}</ul></section>`
       }).join('')
-      // Al constructor solo van las cartas encontradas en el catálogo: el
-      // botón dice cuántas, que pueden ser menos que las vistas.
       const enConstructor = entradas.reduce((k, e) => k + e.n, 0)
       const enlace = entradas.length ? `/constructor?${new URLSearchParams({ l: codificarMazo(entradas), ...(arq ? { nombre: arq.nombre } : {}), de: 'repeticion' })}` : null
       return `<article class="rep-mazo">
@@ -872,18 +704,8 @@ function pintarBloqueMazos() {
     .join('')
 }
 
-// Lo que se guarda en la base: el NOMBRE del mazo de cada uno, en el orden
-// de los jugadores (`jugador_a` con `mazo_a`). Para etiquetar «Tus
-// repeticiones» sin tener que traerse el registro.
 const mazosParaGuardar = () => (R.mazos ? R.fotos[0].orden.map((n) => R.mazos[n]?.arq?.nombre || '') : null)
 
-// ════════════════════════════════════════════════════════════════════
-// Juega desde aquí (tanda 497)
-// ════════════════════════════════════════════════════════════════════
-
-// El laboratorio, «tú contra ti», con los dos mazos de la partida y la mesa
-// de esta jugada (repeticiones/posicion.js). Se baja al pulsar: el motor y
-// los efectos son mucho, y quien solo mira la repetición no los necesita.
 async function jugarDesdeAqui() {
   const i = R.i
   if (!sePuedeJugarDesde(R.lectura, R.fotos, i)) return
@@ -912,14 +734,6 @@ async function jugarDesdeAqui() {
   }
 }
 
-// ════════════════════════════════════════════════════════════════════
-// «¿Cómo encuentro una carta?» (tanda 554)
-// ════════════════════════════════════════════════════════════════════
-//
-// El buscador de caminos del laboratorio (constructor/caminos.js) sobre la
-// jugada que se mira: la misma mesa que «Jugar desde aquí», montada sin
-// abrir el laboratorio. Solo para quien tiene el turno y solo si su mano
-// se ve entera: con cartas de la mano sin ver, los caminos serían inventados.
 const C = { mesa: null, quien: null, i: -1, secciones: [] }
 
 function manoEnteraDe(f, quien) {
@@ -998,13 +812,6 @@ async function calcularCaminos(boton) {
   }
 }
 
-// ════════════════════════════════════════════════════════════════════
-// Las notas del dueño (tanda 495)
-// ════════════════════════════════════════════════════════════════════
-
-// Cada nota va anclada a una LÍNEA del registro (`fila`): aquí se pone en
-// la jugada que sale de ella. Si un día el lector deja de leer esa línea,
-// la nota cae en la jugada de antes en vez de perderse.
 function notasEnFotos(notas) {
   const ev = R.lectura?.eventos || []
   return (Array.isArray(notas) ? notas : [])
@@ -1018,8 +825,6 @@ function notasEnFotos(notas) {
 }
 
 const notaDe = (i) => R.notas.find((n) => n.foto === i) || null
-// Las notas las pone el dueño. Una partida pegada también ofrece el botón:
-// es la forma de enterarse de que existen (y lleva a guardarla).
 const puedeAnotar = () => !R.origen || Boolean(R.origen.mia)
 
 function pintarNota() {
@@ -1108,10 +913,6 @@ function buscarSlot(id) {
   return null
 }
 
-// ════════════════════════════════════════════════════════════════════
-// Cargar una partida
-// ════════════════════════════════════════════════════════════════════
-
 const CLAVE_VELOCIDAD = 'pokedoc-repeticion-velocidad'
 
 function mostrarError(texto) {
@@ -1120,8 +921,6 @@ function mostrarError(texto) {
   el.classList.toggle('hidden', !texto)
 }
 
-// La dirección de la página, sin recargar: con una guardada, su enlace
-// (así recargar la vuelve a abrir); con una pegada, la página a secas.
 function ponerDireccion(url) {
   try {
     history.replaceState(null, '', url)
@@ -1141,9 +940,6 @@ function cargar(texto, { origen = null, conservarDireccion = false } = {}) {
   R.texto = String(texto)
   R.origen = origen
   R.lectura = lectura
-  // Las cartas se resuelven OTRA VEZ en cada partida: el mismo nombre
-  // puede ser otra impresión en otra (un Greninja ex teracristal aquí, el
-  // de 30th Celebration allí).
   R.cartas = new Map()
   R.pedidas = new Set()
   R.usos = usosPorCarta(lectura)
@@ -1176,8 +972,6 @@ function cargar(texto, { origen = null, conservarDireccion = false } = {}) {
   pintarMazos()
   ir(0, { anunciar: false })
   $('repAnuncio').textContent = `Repetición de ${a} contra ${b}, ${R.turnos.length} turnos.`
-  // A la MESA, no a la cabecera: en un portátil, mesa y controles caben
-  // justos debajo de la barra de arriba, y la cabecera queda a un gesto.
   $('repEscena').scrollIntoView({ block: 'start', behavior: menosMovimiento() ? 'auto' : 'smooth' })
   document.querySelector('[data-accion="reproducir"]')?.focus({ preventScroll: true })
   // Se reproduce sola: es lo que se ha pedido.
@@ -1186,8 +980,6 @@ function cargar(texto, { origen = null, conservarDireccion = false } = {}) {
   return true
 }
 
-// El título de una guardada, si lo tiene, y el botón de guardar diciendo
-// el ESTADO (tanda 473: un botón que dice lo que pasa, no lo que hará).
 function pintarCabecera() {
   const o = R.origen
   const nombre = $('repNombre')
@@ -1226,23 +1018,12 @@ function volverAPegar() {
   $('repTexto').focus()
 }
 
-// Lo que se manda a la base con la partida: los jugadores, quién gana y
-// los turnos van aparte para la lista y para la vista previa del enlace.
 function resumenDeLaPartida() {
   const [a, b] = R.fotos[0].orden
   return { jugadores: [a, b], ganador: R.fotos.at(-1)?.fin?.ganador || null, turnos: R.turnos.length }
 }
 const tituloPorDefecto = () => `${R.abajo} contra ${elOtro(R.abajo)}`
 
-// ════════════════════════════════════════════════════════════════════
-// Las ventanas: guardar, compartir, el vídeo
-// ════════════════════════════════════════════════════════════════════
-
-// Cada ventana que se abre es una VEZ nueva. Las que esperan algo (los
-// mazos, la base, el vídeo) miran al volver si siguen siendo la que está
-// abierta: si no, lo que traen es de otra, y escribirlo pisaría la de
-// ahora (abrir «Guardar» mientras «¿Cómo encuentro…?» esperaba las cartas
-// acababa con los caminos dentro de la ventana de guardar).
 let vezDialogo = 0
 const sigueLaVentana = (vez) => vez === vezDialogo && $('repDialogo').open
 
@@ -1264,8 +1045,6 @@ const estadoDialogo = (texto, tipo = '') => {
   el.dataset.tipo = tipo
 }
 
-// Antes de ir a entrar en la cuenta, la partida se queda en la pestaña:
-// al volver se abre sola y con la ventana de guardar delante.
 const CLAVE_PENDIENTE = 'pokedoc-repeticion-pendiente'
 function guardarPendiente() {
   try {
@@ -1281,8 +1060,6 @@ const enlacesDeEntrar = () => `
     <a class="btn-secondary" href="/auth.html?registro=1&volver=${encodeURIComponent('/repeticiones')}" data-pendiente>Crear una cuenta</a>
   </div>`
 
-// ¿Quién eres en esta partida? (tanda 494) El nombre de TCG Live se
-// recuerda en este navegador: quien guarda partidas suele ser el mismo.
 const CLAVE_YO = 'pokedoc-repeticion-yo'
 function yoRecordado() {
   try {
@@ -1299,9 +1076,6 @@ function recordarYo(nombre) {
   }
 }
 
-// Quién sale marcado: el nombre recordado si juega esta partida; si se
-// recuerda OTRO, nadie (estás mirando la partida de alguien); y si no se
-// recuerda ninguno, el del registro, que es quien lo copió.
 function yoPorDefecto() {
   const jugadores = R.fotos[0].orden
   const recordado = yoRecordado()
@@ -1311,18 +1085,11 @@ function yoPorDefecto() {
 
 const ganadorDeLaPartida = () => R.fotos.at(-1)?.fin?.ganador || null
 
-// El resultado DESDE `yo` (tanda 553): el que dice el registro; si no lo
-// dice —se cortó antes del final—, null, y se pregunta en la ventana. Un
-// resultado inventado ensucia tus números, así que nunca se supone.
 const resultadoDesde = (yo, ganador = ganadorDeLaPartida()) => (!yo || !ganador ? null : ganador === yo ? 'win' : 'loss')
 const COMO_ACABO = { win: 'ganada', loss: 'perdida', draw: 'empate' }
 
-// La fila de /mis-partidas, con las MISMAS claves de mazo que una partida
-// de torneo (claveDeArquetipo), para que caigan en la misma casilla.
 function partidaParaApuntar(yo, replayId, resultado = resultadoDesde(yo), { mazoGuardado = null, arqGuardado = null, conVinculo = false } = {}) {
   const rival = elOtro(yo)
-  // Con un mazo guardado elegido (tanda 627), tu mazo es ESE: su lista
-  // entera dice más que lo que se llegó a ver en la partida.
   const arqYo = arqGuardado || R.mazos?.[yo]?.arq || null
   const arqRival = R.mazos?.[rival]?.arq || null
   const clave = (arq) => (arq && mazosCargados ? mazosCargados.claveDeArquetipo(arq) : 'sin-mazo')
@@ -1348,8 +1115,6 @@ function textoDeApuntar(yo, resultado) {
   return `Apuntarla en tus partidas sueltas de «Partidas» como ${COMO_ACABO[resultado]}: ${p.mi_mazo_nombre} contra ${p.rival_mazo_nombre}`
 }
 
-// ¿Quién eres? (tanda 553) Cada jugador con el mazo que se le vio y quién
-// ganó: con eso delante se elige sin dudar, y es justo lo que se apunta.
 function quienHtml(yo, ganador) {
   const opcion = (j) => {
     const arq = R.mazos?.[j]?.arq
@@ -1382,19 +1147,12 @@ function quienHtml(yo, ganador) {
     </div>`
 }
 
-// ── El mazo guardado con el que jugaste (tanda 627) ──
-//
-// «Con tu mazo guardado»: uno de los del constructor, que queda enlazado
-// en Mis partidas. Se ofrece solo con mazos que elegir y con la base ya
-// preparada (`R.enlazar`, que se pide una vez por visita).
 async function ponerMazoGuardado(cuerpo) {
   if (!R.sesion) return
   if (!R.enlazar) R.enlazar = await datos.mazosParaEnlazar(R.sesion.user.id).catch(() => ({ mazos: [], vinculo: false }))
   const { mazos, vinculo } = R.enlazar
   const caja = cuerpo.querySelector('#repApuntarCaja')
   if (!caja || !caja.isConnected || !vinculo || !mazos.length || caja.querySelector('#repMazoGuardado')) return
-  // Se trae al usarlo, como los arquetipos de la cabecera: quien solo mira
-  // una repetición no lo baja.
   const { opcionesDeMazosGuardados } = await import('./partidas-mazos.js')
   if (!caja.isConnected || caja.querySelector('#repMazoGuardado')) return
   caja.insertAdjacentHTML(
@@ -1443,8 +1201,6 @@ function dialogoGuardar() {
     </form>`
   )
   cuerpo.querySelector('#repTitulo').select()
-  // Lo que se apunta: quién eres y cómo acabó. El resultado sale del
-  // registro, o de lo que se marque si el registro no lo dice.
   const elegidoAhora = () => cuerpo.querySelector('[name=repYo]:checked')?.value || ''
   const resultadoAhora = (elegido) => resultadoDesde(elegido, ganador) || (elegido ? cuerpo.querySelector('[name=repResultado]:checked')?.value || null : null)
   cuerpo.onchange = (e) => {
@@ -1460,8 +1216,6 @@ function dialogoGuardar() {
     if (!puede) caja.checked = false
     cuerpo.querySelector('#repApuntarTexto').textContent = textoDeApuntar(elegido, resultado)
   }
-  // Los mazos se deducen por detrás al abrir la partida: si aún no están,
-  // se espera, porque son justo lo que se apunta (si no, «Sin identificar»).
   ;(R.mazos ? Promise.resolve() : pintarMazos())
     .catch(() => {})
     .then(async () => {
@@ -1469,8 +1223,6 @@ function dialogoGuardar() {
       if (!caja || !cuerpo.isConnected) return
       caja.innerHTML = quienHtml(yo, ganador)
       ponerMazoGuardado(cuerpo)
-      // Una guardada que ya se apuntó no se apunta otra vez (la base
-      // tampoco lo dejaría): se dice, y con el enlace.
       if (!mia) return
       const ya = await datos.partidaApuntada(R.sesion.user.id, o.id).catch(() => false)
       if (!ya || !caja.isConnected) return
@@ -1492,8 +1244,6 @@ function dialogoGuardar() {
         fila = await datos.renombrar(o.id, titulo)
         if (Boolean(o.compartida) !== compartida) fila = await datos.compartir(o.id, compartida)
         R.origen = { ...o, titulo: fila.titulo, compartida: fila.compartida }
-        // Una guardada de antes de los mazos (tanda 494) los recibe al
-        // guardar los cambios: es la misma partida, así que solo los añade.
         const mazos = mazosParaGuardar()
         if (!o.mazos?.some(Boolean) && mazos?.some(Boolean)) {
           datos
@@ -1586,10 +1336,6 @@ async function dialogoCompartir() {
     texto = err.falta ? '' : `No se ha podido guardar para compartir (${err.message}). `
   }
   if (!url) {
-    // Sin cuenta (tanda 591): la partida, comprimida, se guarda en PokeDoc
-    // sin ningún dato de quien la manda, y el enlace lleva ocho letras. Si
-    // eso no se puede, el largo de siempre, que no guarda nada en ningún
-    // sitio. Y quien prefiere ese, lo tiene a un botón.
     const carga = await empaquetar(R.texto)
     const largo = `${location.origin}/repeticiones#${carga}`
     try {
@@ -1626,10 +1372,6 @@ async function copiarEnlace(url, boton = null) {
       setTimeout(() => (boton.innerHTML = antes), 2000)
     }
   } catch {
-    // Sin permiso para el portapapeles: se deja seleccionado para copiarlo
-    // a mano… si el campo con ESE enlace está a la vista. Desde la lista o
-    // desde un puzle no lo está (o es el de otra ventana ya cerrada), y
-    // decir «ya está seleccionado» sería mentira: entonces se enseña.
     const campo = [...document.querySelectorAll('#repEnlace, #repPuzleEnlace')].find((x) => x.value === url && x.getClientRects().length)
     if (campo) {
       campo.focus()
@@ -1650,9 +1392,6 @@ const formatoTiempo = (seg) => {
 const nombreDeFichero = ({ formato = 'horizontal', tramo = null } = {}) =>
   `repeticion-${plano(`${R.abajo}-contra-${elOtro(R.abajo)}`).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}${formato === 'vertical' ? '-vertical' : ''}${tramo ? `-${tramo}` : ''}`
 
-// El trozo del vídeo (tanda 493): de qué turno a qué turno, en fotos. «Desde
-// el turno 6» es la foto en que empieza; «hasta el turno 8», la última
-// antes de que empiece el 9 (o el final de la partida).
 function tramoElegido(cuerpo) {
   const ultimo = R.fotos.length - 1
   const desde = Number(cuerpo.querySelector('#repDesde')?.value || 0)
@@ -1682,8 +1421,6 @@ async function dialogoVideo() {
     cuerpo.innerHTML = '<p class="rep-dialogo-texto">Este navegador no sabe hacer vídeos. Prueba con Chrome, Edge o Safari al día.</p>'
     return
   }
-  // Lo que dura cada ritmo CON el trozo elegido (y con las notas, si van):
-  // cambia al elegir otro.
   const duracion = (r) => {
     const { desde, hasta } = tramoElegido(cuerpo)
     const t = V.tramoDe(R.fotos, desde, hasta)
@@ -1697,8 +1434,6 @@ async function dialogoVideo() {
     `<label class="rep-ritmo-opcion"><input type="radio" name="repRitmo" value="${r}"${marcada ? ' checked' : ''} /><span><strong>${nombre}</strong> · <span data-dura="${r}">${formatoTiempo(duracion(r))}</span></span></label>`
   const formato = (valor, nombre, detalle, marcada) =>
     `<label class="rep-ritmo-opcion"><input type="radio" name="repFormato" value="${valor}"${marcada ? ' checked' : ''} /><span><strong>${nombre}</strong> · ${detalle}</span></label>`
-  // «Desde»: el principio o el turno en que empieza. «Hasta»: el turno en
-  // que acaba, y el último es «el final».
   const T = R.turnos.length
   const turno = (k) => `Turno ${k} · ${escapeHtml(R.turnos[k - 1].jugador)}`
   const opcionesDesde = [`<option value="0" selected>El principio</option>`, ...R.turnos.map((_, k) => `<option value="${k + 1}">${turno(k + 1)}</option>`)].join('')
@@ -1737,8 +1472,6 @@ async function dialogoVideo() {
       <button type="button" class="btn-secondary" data-dlg="cancelar-video">Cancelar</button>
     </div>
     <p class="rep-dialogo-estado" role="status"></p>`
-  // Un «hasta» antes del «desde» se corrige solo, y las duraciones se
-  // vuelven a contar con el trozo nuevo.
   cuerpo.onchange = (e) => {
     const desde = cuerpo.querySelector('#repDesde')
     const hasta = cuerpo.querySelector('#repHasta')
@@ -1768,8 +1501,6 @@ async function hacerVideo() {
   videoEnMarcha = senal
   parar()
   try {
-    // Dentro del try: si el módulo no llega, los controles vuelven y la
-    // barra se va, en vez de quedarse todo desactivado.
     const V = await import('./repeticiones/video.js')
     const r = await V.hacerVideo({
       fotos: R.fotos,
@@ -1779,8 +1510,6 @@ async function hacerVideo() {
       desde: tramo.desde,
       hasta: tramo.hasta,
       M: { abajo: R.abajo, psDe, letraDe: (n) => letraDeEnergia(n) || 'C', colorDe, fuentesDe, esperaDe },
-      // Al revés para que, si dos caen en la misma foto, gane la primera,
-      // que es la que enseña el reproductor (notaDe).
       notas: conNotas ? new Map([...R.notas].reverse().map((n) => [n.foto, n.texto])) : null,
       esperaDeNota: (texto) => esperaDeNota({ texto }),
       barra: conBarra,
@@ -1791,8 +1520,6 @@ async function hacerVideo() {
         estadoDialogo(fase === 'imagenes' ? 'Preparando las cartas…' : `Haciendo el vídeo… ${pct} %`)
       },
     })
-    // El vídeo anterior se suelta: son varios megas que, si no, se quedan
-    // en memoria toda la visita.
     if (urlVideo) URL.revokeObjectURL(urlVideo)
     const url = (urlVideo = URL.createObjectURL(r.blob))
     const fichero = `${nombreDeFichero({ formato, tramo: tramo.nombre })}.${r.extension}`
@@ -1812,12 +1539,6 @@ async function hacerVideo() {
   }
 }
 
-// ════════════════════════════════════════════════════════════════════
-// La imagen para redes (tanda 513)
-// ════════════════════════════════════════════════════════════════════
-
-// La que se ve en la ventana ahora: { url, blob, fichero }. Cada repintado
-// sube `vez`, y lo que llega tarde de uno anterior no pisa al nuevo.
 let imagenResumen = null
 let vezImagen = 0
 function soltarImagen() {
@@ -1842,8 +1563,6 @@ async function dialogoImagen() {
     <p class="rep-dialogo-estado" role="status">Preparando la imagen…</p>`
   )
   const vezD = vezDialogo
-  // Los mazos se deducen por detrás al abrir la partida: si la ventana llega
-  // antes, se esperan, que «Mazo sin identificar» tiene que ser verdad.
   if (!R.mazos) await pintarMazos()
   if (!sigueLaVentana(vezD)) return
   const pintarla = async () => {
@@ -1902,18 +1621,6 @@ async function compartirImagen() {
   }
 }
 
-// ════════════════════════════════════════════════════════════════════
-// Tu lista, asociada a la partida (tanda 519)
-// ════════════════════════════════════════════════════════════════════
-//
-// El registro solo cuenta lo que pasa por la mesa. Con la lista entera de
-// uno de los dos se sabe también lo que NO ha salido —lo que queda entre el
-// mazo y los premios—, y con eso: qué probabilidad había de robar cada
-// carta en cada jugada, qué salió de sus premios, y «Jugar desde aquí» con
-// sus cartas de verdad en vez de «Carta sin ver».
-//
-// Se recuerda en ESTE navegador (por partida), sin tocar la base: la lista
-// es tuya y la repetición puede ser de cualquiera.
 const CLAVE_LISTAS = 'pokedoc-rep-listas'
 const MAX_LISTAS = 60
 
@@ -1992,8 +1699,6 @@ function listaDelMazoHtml(n) {
     </div>`
 }
 
-// En cada jugada, para quien tiene la lista: qué le queda sin ver y qué
-// probabilidad tiene de robar cada cosa en su próximo robo.
 const porciento = (x) => `${(x * 100).toFixed(x > 0 && x < 0.1 ? 1 : 0).replace('.', ',')} %`
 function pintarProbabilidades() {
   const caja = $('repProb')
@@ -2084,14 +1789,6 @@ async function usarLista(boton) {
   }
 }
 
-// ════════════════════════════════════════════════════════════════════
-// Publicar como partida de ejemplo (tanda 520)
-// ════════════════════════════════════════════════════════════════════
-//
-// Sale en la ficha de su mazo en /meta (supabase-migration-repeticiones-
-// galeria.sql). Se publica una COPIA con los nombres cambiados por Rojo y
-// Azul (repeticiones/anonimizar.js): el rival no ha dicho que quiera salir
-// en una galería. La casilla viene marcada; desmarcarla es decisión tuya.
 let publicando = null // { anon, ids, nombres } de la ventana abierta
 
 async function dialogoPublicar() {
@@ -2105,8 +1802,6 @@ async function dialogoPublicar() {
   if (!sigueLaVentana(vez)) return
   const orden = R.fotos[0].orden
   const arqs = orden.map((n) => R.mazos?.[n]?.arq || null)
-  // Solo los del catálogo tienen ficha en /meta: los que se deducen de las
-  // cartas («Mega Greninja ex Dragapult ex») no tienen dónde salir.
   const delMeta = arqs.filter((a) => a?.id)
   if (!delMeta.length) {
     cuerpo.innerHTML = '<p class="rep-dialogo-texto">Ninguno de los dos mazos es de los del meta, así que no saldría en ninguna ficha de /meta. Se publican partidas de los mazos que salen allí.</p>'
@@ -2148,9 +1843,6 @@ async function publicar(boton) {
     const nombre = (n) => (anonima ? p.anon.de[n] : n)
     const mazos = orden.map((n) => R.mazos?.[n]?.arq?.nombre || '')
     const ganador = ganadorDeLaPartida()
-    // Sin cambiar los nombres, la «copia» de una repetición tuya ES la tuya
-    // (la base no guarda dos veces el mismo texto): guardarla otra vez solo
-    // le cambiaba el título. Se publica tal cual, con su título y sus notas.
     const propia = !anonima && R.origen?.mia && R.origen.id
     const fila = propia
       ? { id: R.origen.id }
@@ -2163,9 +1855,6 @@ async function publicar(boton) {
           compartida: true,
           mazos,
         })
-    // Las notas son de las líneas del registro, y cambiar los nombres no
-    // cambia cuántas hay: valen en la copia… con los nombres cambiados
-    // también en su texto, que el «Rojo y Azul» lo promete la casilla.
     if (!propia && R.origen?.mia && R.origen.notas?.length) {
       // Como palabra entera: el nombre «Ana» no se cambia dentro de «Banana».
       const palabra = (n) => new RegExp(`(?<![\\p{L}\\p{N}_])${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}_])`, 'gu')
@@ -2183,14 +1872,6 @@ async function publicar(boton) {
   }
 }
 
-// ════════════════════════════════════════════════════════════════════
-// Puzles «¿Qué jugarías?» (tanda 521)
-// ════════════════════════════════════════════════════════════════════
-//
-// Hacer uno: la jugada que se está mirando de una repetición TUYA. Abrir
-// uno (/repeticiones?puzle=…): la mesa en esa jugada y nada de lo que viene
-// después —ni el registro, ni los momentos, ni los números, ni las teclas—
-// hasta que se contesta (supabase-migration-repeticiones-puzles.sql).
 const P = { activo: false, puzle: null, respondido: false }
 
 function dialogoPuzle() {
@@ -2275,8 +1956,6 @@ async function abrirPuzle(id) {
     return mostrarError(err.message)
   }
   if (!puzle) return mostrarError('Este puzle no existe o ya no se comparte.')
-  // Sin tocar la dirección: con «?r=» quien recargara (o copiara el enlace)
-  // abriría la partida ENTERA, que es la solución del puzle.
   await abrirGuardada(puzle.replay_id, { conservarDireccion: true })
   if ($('repSala').classList.contains('hidden')) return
   P.activo = true
@@ -2304,8 +1983,6 @@ function pintarPuzle(solucion = null) {
   const fila = (o, k) => {
     const n = solucion.recuento[k] || 0
     const pctDe = total ? Math.round((n / total) * 100) : 0
-    // Cuál es la buena y cuál elegiste tú, dicho con palabras (no solo con
-    // la negrita, que en la lista no distinguía «la tuya» de las demás).
     const marcas = [k === solucion.correcta ? 'la buena' : '', k === solucion.elegida ? 'la tuya' : ''].filter(Boolean)
     return `<li class="${k === solucion.correcta ? 'rep-puzle-buena' : ''}${k === solucion.elegida ? ' rep-puzle-tuya' : ''}"><span>${escapeHtml(o)}${marcas.length ? ` <span class="rep-puzle-marca">(${marcas.join(' y ')})</span>` : ''}</span><span class="rep-prob-barra" aria-hidden="true"><span style="--pct: ${pctDe}%"></span></span><span class="rep-prob-cifra">${pctDe} %</span></li>`
   }
@@ -2357,20 +2034,6 @@ async function cargarPuzles() {
     .join('')
 }
 
-// ════════════════════════════════════════════════════════════════════
-// El modo stream (tanda 517)
-// ════════════════════════════════════════════════════════════════════
-//
-// PINGU, de la lista de ideas: «un modo para OBS: la mesa a pantalla
-// completa, fondo plano y todo con el teclado». La mesa se queda SOLA,
-// escalada a lo que mida la ventana (una captura de OBS es de 1920×1080,
-// y la mesa de la página mide la mitad), sobre un fondo de un color: el de
-// la mesa, o verde de croma para quitarlo en OBS. Los controles NO salen en
-// la captura: la ayuda y el botón de salir asoman al mover el ratón y se
-// van solos.
-//
-// Para OBS se abre con la dirección: /repeticiones?r=…&stream (y
-// &fondo=verde), como «fuente de navegador».
 const FONDOS_STREAM = ['mesa', 'verde']
 const S = { activo: false, fondo: 'mesa', temporizador: null, observador: null }
 
@@ -2393,17 +2056,12 @@ function entrarStream({ fondo = S.fondo } = {}) {
   pintarAyudaStream()
   S.observador?.disconnect()
   if ('ResizeObserver' in window) {
-    // La escena mide lo que la ventana (está fija a sus cuatro bordes) y el
-    // tapete lo que lleva dentro: con los dos, cualquier cambio vuelve a
-    // encajar la mesa, sin escuchar además la ventana.
     S.observador = new ResizeObserver(() => ajustarStream())
     S.observador.observe($('repTapete'))
     S.observador.observe($('repEscena'))
   }
   ajustarStream()
   verAyudaStream()
-  // El foco, a la escena: si se queda en el botón que la abrió (debajo,
-  // tapado), el Espacio lo pulsaría a él en vez de reproducir.
   const escena = $('repEscena')
   escena.tabIndex = -1
   escena.focus({ preventScroll: true })
@@ -2436,9 +2094,6 @@ function salirStream() {
   document.querySelector('[data-accion="stream"]')?.focus({ preventScroll: true })
 }
 
-// La mesa a su tamaño de siempre, escalada entera a lo que quepa en la
-// ventana y centrada. Se mide sin escalar: una transformación no cambia lo
-// que mide la caja, así que la cuenta no se persigue a sí misma.
 function ajustarStream() {
   if (!S.activo) return
   const juego = document.querySelector('.rep-juego')
@@ -2451,15 +2106,10 @@ function ajustarStream() {
   juego.style.setProperty('--y', `${Math.round((innerHeight - h * k) / 2)}px`)
 }
 
-// La ayuda asoma al mover el ratón (o al pulsar una tecla) y se va sola a
-// los tres segundos: lo que se captura es la mesa, no los controles. Con un
-// temporizador y no con una animación (tanda 313).
 function verAyudaStream() {
   if (!S.activo) return
   document.documentElement.classList.add('rep-stream-raton')
   clearTimeout(S.temporizador)
-  // Con el foco dentro (alguien llegó con el teclado al botón) se queda
-  // igual: lo dice la hoja con `:focus-within`.
   S.temporizador = setTimeout(() => document.documentElement.classList.remove('rep-stream-raton'), 3000)
 }
 
@@ -2480,10 +2130,6 @@ function girarMesa() {
   R.cacheHtml = new WeakMap()
   pintar()
 }
-
-// ════════════════════════════════════════════════════════════════════
-// Tus repeticiones
-// ════════════════════════════════════════════════════════════════════
 
 const fechaCorta = (iso) => new Date(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })
 
@@ -2509,8 +2155,6 @@ async function cargarGuardadas() {
   }
 }
 
-// La banda (1221, la maqueta de «La web como la portada»): las guardadas y
-// las compartidas. Sin cuenta no hay cifras que dar.
 function pintarBandaDeRepeticiones(lista) {
   const cifras = $('repBandaCifras')
   if (!cifras) return
@@ -2519,9 +2163,6 @@ function pintarBandaDeRepeticiones(lista) {
   $('repNCompartidas').textContent = String(lista.filter((r) => r.compartida).length)
 }
 
-// Cada repetición en una tarjeta (1221): los dos mazos con sus sprites, quién
-// ganó, cuándo y cuántos turnos. Quién eras tú no lo guarda la fila, así que
-// se dice quién ganó y no «victoria» o «derrota».
 function mazoDeItemHtml(nombre) {
   const urls = spritesDeNombreDeMazo(nombre)
   return `<span class="rep-item-mazo" title="${escapeHtml(nombre || 'Sin identificar')}">${urls.length ? spritesHtml(urls.slice(0, 1), 'rep-item-sprite', 40) : `<span class="rep-item-sprite-vacio">${icons.cards(18)}</span>`}</span>`
@@ -2531,8 +2172,6 @@ function itemHtml(r) {
   const jug = [r.jugador_a, r.jugador_b].filter(Boolean)
   const sub = [jug.length === 2 ? `${jug[0]} contra ${jug[1]}` : '', r.turnos != null ? `${r.turnos} ${r.turnos === 1 ? 'turno' : 'turnos'}` : '', r.ganador ? `gana ${r.ganador}` : '', fechaCorta(r.created_at)].filter(Boolean).join(' · ')
   const id = escapeHtml(r.id)
-  // El mazo de cada uno, en el orden de los jugadores (tanda 494). Las
-  // guardadas de antes no lo tienen y no dicen nada.
   const mazos = r.mazo_a || r.mazo_b ? `<span class="rep-item-mazos">${escapeHtml(r.mazo_a || 'Sin identificar')} <span class="rep-item-contra">contra</span> ${escapeHtml(r.mazo_b || 'Sin identificar')}</span>` : ''
   return `
     <li class="rep-item" data-id="${id}" data-titulo="${escapeHtml(r.titulo)}" data-compartida="${r.compartida ? 'si' : 'no'}">
@@ -2572,9 +2211,6 @@ async function abrirGuardada(id, { conservarDireccion = false } = {}) {
   }
 }
 
-// Un enlace corto (tanda 591). Tres finales distintos y cada uno se dice:
-// no se ha podido preguntar, no existe, o es de una POSICIÓN (que se abre
-// en el laboratorio, que es lo suyo).
 async function abrirCorto(id) {
   let fila
   try {
@@ -2637,8 +2273,6 @@ async function accionDeLista(e) {
       return cargarGuardadas()
     }
     if (b.dataset.borrar) {
-      // Borrar es para siempre: se pide un segundo toque, sin ventanas
-      // del navegador (bloquean la página).
       if (b.dataset.confirmar !== 'si') {
         b.dataset.confirmar = 'si'
         b.textContent = '¿Seguro? Toca otra vez'
@@ -2664,10 +2298,6 @@ async function accionDeLista(e) {
   }
 }
 
-// ════════════════════════════════════════════════════════════════════
-// Arranque
-// ════════════════════════════════════════════════════════════════════
-
 function iniciar() {
   try {
     const v = Number(localStorage.getItem(CLAVE_VELOCIDAD))
@@ -2677,8 +2307,6 @@ function iniciar() {
   }
   $('repVelocidad').value = String(R.velocidad)
 
-  // Los iconos de los botones se ponen aquí: viven en un módulo, no en
-  // el HTML, para no repetir el SVG en la página.
   for (const [accion, icono] of Object.entries({ turnoAnterior: 'turnoAnterior', anterior: 'anterior', siguiente: 'siguiente', turnoSiguiente: 'turnoSiguiente', reproducir: 'reproducir' })) {
     const b = document.querySelector(`[data-accion="${accion}"]`)
     if (b) b.innerHTML = ICONO[icono](accion === 'reproducir' ? 22 : 20)
@@ -2700,8 +2328,6 @@ function iniciar() {
     const url = $('repDialogoCuerpo').dataset.url
     if (b.dataset.dlg === 'copiar') return copiarEnlace(url, b)
     if (b.dataset.dlg === 'largo') {
-      // El de siempre, con la partida dentro. (El corto ya está hecho y no
-      // se borra: por eso el botón no promete que no se guarde nada.)
       const cuerpo = $('repDialogoCuerpo')
       const largo = cuerpo.dataset.largo
       if (!largo) return
@@ -2755,8 +2381,6 @@ function iniciar() {
     }
     if (b.dataset.dlg === 'cancelar-video' && videoEnMarcha) videoEnMarcha.cancelado = true
   })
-  // Cerrar la ventana a mitad de un vídeo lo para: nadie espera que siga
-  // trabajando algo que ya no ve.
   $('repDialogo').addEventListener('close', () => {
     if (videoEnMarcha) videoEnMarcha.cancelado = true
     soltarImagen()
@@ -2775,8 +2399,6 @@ function iniciar() {
   })
   $('repEjemplo').addEventListener('click', cargarEjemplo)
   botonPegar($('repTexto'), $('repPegarBoton'))
-  // El cuadro empieza bajo y crece con lo pegado (1145, W4), hasta su tope:
-  // vacío, 240 px de caja eran la mitad de la pantalla del PC.
   const crecerCuadro = () => {
     const t = $('repTexto')
     t.style.height = ''
@@ -2839,8 +2461,6 @@ function iniciar() {
   })
 
   $('repProgreso').addEventListener('input', (e) => {
-    // El valor, ANTES de parar: parar repinta los controles y devuelve el
-    // deslizador a la jugada de antes.
     const destino = Number(e.target.value)
     parar()
     ir(destino)
@@ -2855,17 +2475,10 @@ function iniciar() {
     if (R.jugando) programar()
   })
 
-  // El teclado, como en cualquier reproductor: espacio para parar y
-  // seguir, flechas para ir de jugada en jugada (con mayúsculas, de turno
-  // en turno). No dentro de un campo, que ahí las teclas son suyas.
   document.addEventListener('keydown', (e) => {
     if ($('repSala').classList.contains('hidden') || $('repVer').open || $('repDialogo').open) return
-    // Con el laboratorio encima, las teclas son suyas: la repetición que
-    // queda debajo no se mueve.
     if (document.documentElement.classList.contains('lab-abierto')) return
     if (e.target.closest('input, textarea, select, [contenteditable]') || e.altKey || e.ctrlKey || e.metaKey) return
-    // Mientras se piensa un puzle, la partida no se mueve: adelantarla sería
-    // ver la solución.
     if (P.activo) return
     if (e.key === ' ' || e.key === 'k') {
       // Sobre un botón el espacio ya lo pulsa: no se hace dos veces.
@@ -2885,9 +2498,6 @@ function iniciar() {
       parar()
       return ir(e.key === 'Home' ? 0 : R.fotos.length - 1)
     }
-    // Las del modo stream (tanda 517): también fuera de él, que siguiente
-    // KO y girar la mesa valen siempre. Sin mayúsculas: con el bloqueo
-    // puesto, «N» también es «n».
     const tecla = e.key.toLowerCase()
     if (tecla === 'n' && !e.shiftKey) return irAlSiguienteKo()
     if (tecla === 'g' && !e.shiftKey) return girarMesa()
@@ -2901,7 +2511,6 @@ function iniciar() {
   // Lo que asoma la ayuda del modo stream: mover el ratón o tocar.
   for (const ev of ['mousemove', 'pointerdown', 'keydown']) document.addEventListener(ev, () => S.activo && verAyudaStream(), { passive: true })
 
-
   // Con la pestaña escondida, quieto: si no, al volver ya ha acabado.
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && R.jugando) parar()
@@ -2910,20 +2519,14 @@ function iniciar() {
   arrancar()
 }
 
-// Lo que dice la dirección: una guardada (?r=), una que viene en el
-// enlace (#p=), una que se quedó esperando a que entraras, o el ejemplo.
 async function arrancar() {
   R.sesion = await datos.sesionActual()
   cargarGuardadas()
   const q = new URLSearchParams(location.search)
-  // `&stream` (tanda 517): se lee ANTES de abrir la partida, que al abrirla
-  // la dirección se reescribe y se lo llevaría.
   const stream = q.has('stream') ? { fondo: q.get('fondo') === 'verde' ? 'verde' : 'mesa' } : null
   cargarPuzles()
   if (q.get('puzle')) return abrirPuzle(q.get('puzle'))
   if (q.get('r') && esIdCorto(q.get('r'))) {
-    // Un enlace corto de los de sin cuenta (tanda 591): la carga es la de
-    // detrás del `#` de siempre.
     mostrarError('')
     if (await abrirCorto(q.get('r')) && stream) entrarStream(stream)
     return

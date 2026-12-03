@@ -1,23 +1,13 @@
-// Lo que pintan las dos pantallas del meta (tanda 364): los iconos de
-// un arquetipo y el selector de periodo. Sus clases viven en
-// css/meta.css, que cargan las dos.
 import { escapeHtml } from '../html.js'
 import { CDN_SPRITES, cadenaDeRespaldos, SALTO_DE_RESPALDO } from '../torneos/sprites-pokemon.js'
 import { urlDeIcono, especieBaseDeIcono, PERIODOS, FUENTES } from './nucleo.js'
 
-// Un minisprite con su cadena de respaldos. Si el icono es una mega que
-// la CDN aún no tiene, el primer peldaño es la especie base (se ve el
-// Pokémon a secas, que para reconocer el mazo sirve igual); después, la
-// cadena de siempre (tanda 321), y al final se esconde — nunca el icono
-// roto del navegador.
 export function iconoHtml(icono) {
   const url = urlDeIcono(icono, CDN_SPRITES)
   if (!url) return ''
   const base = especieBaseDeIcono(icono)
   const urlBase = base ? urlDeIcono(base, CDN_SPRITES) : null
   const cadena = urlBase ? [urlBase, ...cadenaDeRespaldos(urlBase)] : cadenaDeRespaldos(url)
-  // Las URLs las montamos nosotros (letras, números, guiones): van sin
-  // escapar sin peligro, como en atributosDeRespaldo.
   return `<img class="meta-icono" src="${url}" alt="" width="40" height="40" loading="lazy"${cadena.length ? ` data-respaldos="${cadena.join(' ')}"` : ''} onerror="${SALTO_DE_RESPALDO}" />`
 }
 
@@ -55,8 +45,6 @@ export function engancharFuente(caja, alCambiar) {
   })
 }
 
-// El periodo vive en la dirección (?dias=7) para que un enlace compartido
-// enseñe lo mismo que veía quien lo mandó.
 export function engancharPeriodo(caja, alCambiar) {
   caja.addEventListener('click', (e) => {
     const b = e.target.closest('[data-dias]')

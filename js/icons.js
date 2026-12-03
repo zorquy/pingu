@@ -1,9 +1,3 @@
-// Iconos SVG en línea, estilo trazo fino (misma familia visual que
-// Feather/Lucide) — sin depender de ningún paquete ni CDN externo. Se
-// heredan el color de texto (`stroke="currentColor"`) para que combinen
-// con cualquier fondo claro u oscuro sin CSS aparte.
-// `icon` se exporta para que una pantalla dibuje los suyos sin meterlos
-// aquí (tanda 452; el porqué, en js/mi-coleccion/iconos.js).
 export function icon(inner, size = 18) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`
 }
@@ -23,9 +17,6 @@ export const icons = {
     ),
   moon: (size) => icon('<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>', size),
   messageSquare: (size) => icon('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>', size),
-  // Como el marcador: admite pintarse relleno para el estado "ya le has
-  // dado" sin necesitar un segundo SVG.
-  // El corazón de las reacciones del foro (789, PA10).
   heart: (size = 16) =>
     `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>`,
   thumbsUp: (size, filled = false) =>
@@ -37,9 +28,6 @@ export const icons = {
       '<path d="M10 11H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6a5 5 0 0 1-5 5"></path><path d="M20 11h-4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6a5 5 0 0 1-5 5"></path>',
       size
     ),
-  // A diferencia de los demás iconos, admite un segundo argumento para
-  // pintarse relleno (guardado) o solo el contorno (sin guardar) — evita
-  // tener dos SVGs distintos para el mismo icono en sus dos estados.
   bookmark: (size, filled = false) =>
     `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="${filled ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>`,
   flag: (size) => icon('<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" y1="22" x2="4" y2="15"></line>', size),
@@ -73,8 +61,6 @@ export const icons = {
       size
     ),
   link: (size) => icon('<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>', size),
-  // Alineación: lo que se mueve son las líneas cortas, y es eso lo que
-  // hace que se entienda de un vistazo cuál es cuál.
   alignLeft: (size) => icon('<line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="13" y2="12"></line><line x1="3" y1="18" x2="17" y2="18"></line>', size),
   alignCenter: (size) => icon('<line x1="3" y1="6" x2="21" y2="6"></line><line x1="7" y1="12" x2="17" y2="12"></line><line x1="5" y1="18" x2="19" y2="18"></line>', size),
   alignRight: (size) => icon('<line x1="3" y1="6" x2="21" y2="6"></line><line x1="11" y1="12" x2="21" y2="12"></line><line x1="7" y1="18" x2="21" y2="18"></line>', size),
@@ -108,12 +94,6 @@ export const icons = {
   triangleAlert: (size) => icon('<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line>', size),
   pin: (size) => icon('<path d="M12 2a7 7 0 0 0-7 7c0 6 7 13 7 13s7-7 7-13a7 7 0 0 0-7-7z"></path><circle cx="12" cy="9" r="2.5"></circle>', size),
 
-  // ── Añadidos para sustituir a los emojis del contenido ──
-  //
-  // El vocabulario no es inventado: sale de los emojis que se usan de
-  // verdad en las portadas de las guías, en las categorías y en el
-  // selector del editor. Mismo trazo de 2 y mismo lienzo de 24 que los de
-  // arriba, para que no se note cuáles vinieron después.
   cards: (size) => icon('<rect x="3" y="6" width="11" height="15" rx="2"></rect><path d="M8 3h9a2 2 0 0 1 2 2v11"></path>', size),
   coins: (size) => icon('<ellipse cx="12" cy="6" rx="8" ry="3"></ellipse><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6"></path><path d="M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"></path>', size),
   gem: (size) => icon('<path d="M6 3h12l4 6-10 12L2 9z"></path><path d="M2 9h20"></path><path d="M12 21 8 9l2-6"></path><path d="m12 21 4-12-2-6"></path>', size),
@@ -130,10 +110,6 @@ export const icons = {
   hash: (size) => icon('<line x1="4" y1="9" x2="20" y2="9"></line><line x1="4" y1="15" x2="20" y2="15"></line><line x1="10" y1="3" x2="8" y2="21"></line><line x1="16" y1="3" x2="14" y2="21"></line>', size),
   scan: (size) => icon('<path d="M3 7V5a2 2 0 0 1 2-2h2"></path><path d="M17 3h2a2 2 0 0 1 2 2v2"></path><path d="M21 17v2a2 2 0 0 1-2 2h-2"></path><path d="M7 21H5a2 2 0 0 1-2-2v-2"></path><circle cx="12" cy="12" r="3.5"></circle>', size),
   leaf: (size) => icon('<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10z"></path><path d="M2 21c0-3 1.9-5.7 4.5-7.5"></path>', size),
-  // Los tres puntos de «aquí hay más cosas». Es el gesto que todo el
-  // mundo ya conoce, y así el menú de moderación no necesita una palabra
-  // que ocupe sitio en cada fila de la lista.
-  // Dos flechas cruzadas (1027): la edición gemela en el otro catálogo.
   arrowLeftRight: (size) => icon('<path d="M16 3l4 4-4 4"></path><path d="M20 7H4"></path><path d="M8 21l-4-4 4-4"></path><path d="M4 17h16"></path>', size),
   moreHorizontal: (size) => icon('<circle cx="5" cy="12" r="1.4"></circle><circle cx="12" cy="12" r="1.4"></circle><circle cx="19" cy="12" r="1.4"></circle>', size),
   chevronLeft: (size) => icon('<polyline points="15 18 9 12 15 6"></polyline>', size),
@@ -146,7 +122,4 @@ export const icons = {
   arrowDown: (size) => icon('<path d="M12 5v14M19 12l-7 7-7-7"></path>', size),
 }
 
-// Los nombres válidos, sacados del propio objeto: si se añade un icono
-// arriba, esta lista se entera sola. Una lista escrita a mano al lado se
-// desincroniza el día que alguien añada uno y no baje hasta aquí.
 export const ICON_NAMES = Object.keys(icons)

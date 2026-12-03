@@ -1,8 +1,3 @@
-// «Hoy», la entrada de /admin (tanda 1119, PINGU: «el dashboard es una
-// mierda»). Lo que tiene a alguien esperando, con su número en el menú; si
-// las pasadas automáticas van bien; la frase de la semana (la misma del
-// lunes, `js/analitica-frase.js`) y los errores de las últimas 24 horas.
-// Nada de cifras de adorno: eso está en Analítica.
 import { supabase } from '../../js/supabase.js'
 import { escapeHtml } from '../../js/app.js'
 import { PASADAS, semaforoDe } from './semaforo.js'
@@ -10,8 +5,6 @@ import { trozosDeResumen } from '../../js/analitica-frase.js'
 
 const DIA_MS = 24 * 60 * 60 * 1000
 
-// Lo que espera a alguien: la sección a la que lleva, la tabla, el filtro de
-// «pendiente» y la columna con la fecha (la más vieja dice si urge).
 export const ESPERAS = [
   { seccion: 'pending', tabla: 'guides', campo: 'review_status', valor: 'pending', fecha: 'submitted_at', uno: 'guía por revisar', varios: 'guías por revisar' },
   { seccion: 'reports', tabla: 'content_reports', campo: 'status', valor: 'pending', fecha: 'created_at', uno: 'reporte', varios: 'reportes' },
@@ -33,8 +26,6 @@ export function haceCuanto(fecha, ahora = new Date()) {
   return d === 1 ? 'hace un día' : `hace ${d} días`
 }
 
-// Una tarjeta. `n` null es «no se ha podido leer» (falta la tabla o el
-// permiso), que no es lo mismo que cero (la regla de la 510).
 export function tarjetaHtml(e, n, masVieja, ahora = new Date()) {
   if (n == null) return `<button type="button" class="hoy-tar sin-dato" data-ir="${e.seccion}"><b>—</b><span>${escapeHtml(e.varios)}</span><small>no se ha podido leer</small></button>`
   const urge = n > 0 && masVieja && ahora - new Date(masVieja) > DIA_MS
@@ -81,9 +72,6 @@ async function contar(e) {
   return { n: error ? null : count || 0, masVieja: vieja?.[0]?.[e.fecha] || null }
 }
 
-// El número de cada sección en el menú. Lo ponen también las secciones al
-// cargarse (con lo que ellas leen); aquí sale antes, y para las que no lo
-// ponían (Tiendas, Colabora).
 export function ponerContadorNav(seccion, n) {
   const boton = document.querySelector(`.admin-nav-item[data-section="${seccion}"]`)
   if (!boton) return
@@ -137,8 +125,6 @@ export async function montarHoy({ nombre = '' } = {}) {
     if (errores) errores.innerHTML = erroresHtml(nuevos.error ? 0 : nuevos.count || 0, enUnDia.error ? null : enUnDia.count || 0, ultimo.data?.[0])
   })
 
-  // El aviso que haya puesto, al lado del botón de ponerlo (1120); y otra
-  // vez cuando se guarda uno, que «Hoy» ya está pintado.
   const pintarAviso = () => import('./avisos-admin.js').then((m) => m.estadoParaHoy()).then((est) => {
     const chip = raiz.querySelector('#hoyAviso')
     if (!chip) return

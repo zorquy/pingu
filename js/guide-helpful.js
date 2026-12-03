@@ -7,30 +7,12 @@ import { escapeHtml, getInitial, profileUrl, avatarStyle } from './app.js'
 import { atributosDeRango, COLUMNAS_RANGO } from './rangos.js'
 import { frasePersonas } from './guias-servido.js'
 
-// "Me ha servido": el agradecimiento de un clic, y desde la 974 la ÚNICA
-// señal de una guía (PINGU eligió la A: la caja «¿Te ha servido? Sí / No
-// tanto» preguntaba lo mismo justo debajo). Lo negativo va por «Sugerir
-// una corrección», que le dice al autor QUÉ falla.
-//
-// No juzga: dice gracias. Por eso cuesta un clic y no pide escribir nada.
-// Y es el número que de verdad quiere ver quien escribe una guía.
-//
-// La tabla la crea supabase-migration-recompensas-autor.sql, con el
-// disparador que le da XP al autor: no se suma desde aquí a propósito,
-// porque el XP que te dan OTROS no se puede dejar en manos del navegador
-// de quien te lo da.
-
-// En una NOTICIA es «Me gusta» (973): de una noticia no se dice que te ha
-// servido, y el aviso decía «tu guía» de algo que no lo es.
 const TEXTOS = {
   guide: { sin: 'Me ha servido', con: 'Te ha servido', verbo: 'servido', aviso: 'A alguien le ha servido tu guía', tuyo: 'tu guía' },
   news: { sin: 'Me gusta', con: 'Te gusta', verbo: 'gustado', aviso: 'A alguien le ha gustado tu noticia', tuyo: 'tu noticia' },
 }
 const textosDe = (guide) => TEXTOS[guide?.kind === 'news' ? 'news' : 'guide']
 
-// La columna no existe hasta que se ejecuta la migración. Igual que en
-// el buscador: mejor esconder el botón que dejar la guía con un error a
-// medio pintar.
 function faltaLaTabla(error) {
   if (!error) return false
   return (
@@ -75,12 +57,6 @@ function haceCuanto(iso) {
   return m === 1 ? 'hace un mes' : `hace ${m} meses`
 }
 
-// Quién ha dicho que le ha servido: se despliega al pinchar la cuenta,
-// como la lista de la caja de valoraciones que había. Ya era público (la
-// política de `guide_helpful` es `select using (true)`), pero hacerlo
-// VISIBLE no es lo mismo: quien tiene `hide_activity` sale como «Un
-// usuario», sin enlace, y sigue contando, así que la cuenta y la lista
-// cuadran siempre.
 async function listaDeQuienHtml(guideId) {
   const { data, error } = await supabase.from('guide_helpful').select('user_id, created_at').eq('guide_id', guideId).order('created_at', { ascending: false }).limit(200)
   if (error) return '<p class="subtext">No se ha podido cargar la lista.</p>'
@@ -104,9 +80,6 @@ async function listaDeQuienHtml(guideId) {
     .join('')}</ul>`
 }
 
-// La cuenta es el botón que despliega la lista. Con cero no se enseña
-// nada: un «0» pelado en una guía recién publicada desanima al autor más
-// que no poner nada.
 function pintarCuenta(contador, panel, estado, t, sufijo = '') {
   contador.hidden = estado.total === 0
   contador.querySelector('[data-helpful-frase]').textContent = estado.total ? `${frasePersonas(estado.total, t.verbo)}${sufijo}` : ''
@@ -136,8 +109,6 @@ function pintar(boton, estado, t) {
   boton.querySelector('[data-helpful-texto]').textContent = estado.mio ? t.con : t.sin
 }
 
-// `contenedor` es donde se pinta. `guide` necesita id, title, slug, kind y
-// author_id. `session` puede ser null (visitante sin cuenta).
 export async function montarBotonHelpful(contenedor, guide, session) {
   if (!contenedor || !guide?.id) return
 
@@ -148,8 +119,6 @@ export async function montarBotonHelpful(contenedor, guide, session) {
   // Sin migración no hay botón. La guía se sirve igual.
   if (!estado) return
 
-  // El autor no puede agradecerse a sí mismo (la base tampoco le deja),
-  // pero sí tiene que ver el número y quién: es justo lo que le interesa.
   if (esMia) {
     if (estado.total === 0) return
     contenedor.innerHTML = `<div class="helpful-wrap">${cuentaHtml()}</div>`
@@ -185,8 +154,6 @@ export async function montarBotonHelpful(contenedor, guide, session) {
     enCurso = true
     boton.disabled = true
 
-    // Se pinta antes de que conteste la base: el clic tiene que
-    // responder al instante. Si falla, se deshace.
     const antes = { ...estado }
     estado.mio = !estado.mio
     estado.total += estado.mio ? 1 : -1
@@ -206,8 +173,6 @@ export async function montarBotonHelpful(contenedor, guide, session) {
       // La lista abierta se rehace para que salga (o se vaya) quien pulsa.
       if (!panel.hidden) panel.innerHTML = await listaDeQuienHtml(guide.id)
       if (estado.mio) {
-        // El aviso al autor es el objetivo de todo esto. Va una sola vez
-        // por persona y guía: la clave primaria no deja insertar dos.
         await createNotification({
           recipientId: guide.author_id,
           actorId: session.user.id,

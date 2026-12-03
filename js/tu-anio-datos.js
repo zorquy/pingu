@@ -1,9 +1,3 @@
-// «TU 2026» — LOS DATOS (tanda 1517). Todo sale de lo que ya lee la web y de
-// tus propias filas, como el «Tu año» de Nochevieja (1288), sin migración:
-// tus líneas con sus cartas (`lineasDeTodo` + `cartasPorClaves`), el precio de
-// hoy de cada una por el MISMO camino que el Panel (`precioDeLinea` con los
-// guardados y las versiones), la foto diaria del valor y lo de fuera de la
-// colección. Lo que falle cuenta como «no se sabe» y esa historia no sale.
 import { supabase } from './supabase.js'
 import { getSession, getProfile } from './app.js'
 import * as datos from './mi-coleccion/datos.js'

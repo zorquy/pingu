@@ -5,33 +5,19 @@ import {
   MERCADOS_VISIBLES, MERCADO_POR_DEFECTO, NOMBRE_MERCADO,
 } from './tcgdex.js'
 
-// Buscador de cartas del editor. Devuelve una promesa con la lista de
-// identificadores elegidos, o null si se cierra sin elegir.
-//
-// Busca en `tcg_cards` (nuestro espejo), no en TCGdex. Si el catálogo
-// está vacío es que nadie lo ha importado todavía desde /admin → Cartas,
-// y eso hay que decirlo: si no, parece que la búsqueda está rota.
-
 const MAX = 60
-// Cuántas cartas se piden de golpe. Antes eran 24 (el valor por defecto
-// de searchCards) y la pantalla decía "24 resultados", así que parecía
-// que sólo había 24 cartas con ese nombre. Era el tope.
 const POR_PAGINA = 48
 let contadorPeticion = 0
 
 function resultadoHtml(carta, elegida) {
   const src = cardImageUrl(carta.image_path, 'low', carta.market)
   const setName = nombreDeSet(carta.tcg_sets) || carta.set_id
-  // Lo que se guarda es la REFERENCIA, no el id: `CS1a-1` existe en
-  // occidental y en chino tradicional, y son dos cartas distintas.
   return `
     <li>
       <button type="button" class="cp-result${elegida ? ' elegida' : ''}" data-card="${escapeHtml(refCarta(carta.id, carta.market))}">
         ${
           src
             ? // Hay cartas sin escaneo en el catálogo. Antes el hueco se
-              // quedaba invisible y parecía un fallo de la web; ahora se
-              // cambia por un aviso, que al menos se entiende.
               `<img src="${escapeHtml(src)}" alt="" loading="lazy"
                  onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('span'),{className:'cp-noimg',textContent:'sin imagen'}))">`
             : `<span class="cp-noimg">sin imagen</span>`
@@ -124,16 +110,11 @@ export function openCardPicker() {
       })
     }
 
-    // Cuántas hay EN TOTAL para lo que se ha buscado, y cuántas se han
-    // pintado ya. Antes no se sabía el total: se pedían 24, la pantalla
-    // decía "24 resultados" y parecía que sólo había 24 cartas.
     let total = 0
     let pintadas = 0
 
     function engancharResultados() {
       resultados.querySelectorAll('.cp-result').forEach((btn) => {
-        // Al traer más se añaden botones nuevos a los que ya había; sin
-        // esta marca, los viejos acabarían con el mismo oyente dos veces.
         if (btn.dataset.enganchado) return
         btn.dataset.enganchado = '1'
         btn.addEventListener('click', () => {
@@ -164,9 +145,6 @@ export function openCardPicker() {
         estado.textContent = 'Escribe al menos 2 letras.'
         return
       }
-      // Cada búsqueda lleva número: si vuelve una antigua después de una
-      // nueva, se descarta. Sin esto, teclear rápido deja en pantalla el
-      // resultado de una consulta que ya no es la que hay en la caja.
       const mia = ++contadorPeticion
       if (!mas) {
         pintadas = 0
@@ -191,8 +169,6 @@ export function openCardPicker() {
       total = resultado.total
       cartas.forEach((c) => { porId[refCarta(c.id, c.market)] = c })
       const html = cartas.map((c) => resultadoHtml(c, elegidas.includes(refCarta(c.id, c.market)))).join('')
-      // Al pedir más se AÑADE al final. Si se repintara la lista entera,
-      // quien está mirando la carta 40 volvería de golpe al principio.
       if (mas) resultados.insertAdjacentHTML('beforeend', html)
       else resultados.innerHTML = html
       pintadas = mas ? pintadas + cartas.length : cartas.length
@@ -205,8 +181,6 @@ export function openCardPicker() {
       clearTimeout(temporizador)
       temporizador = setTimeout(() => buscar(), 250)
     })
-    // Cambiar de catálogo vuelve a buscar desde el principio: lo que había
-    // pintado era de otro mercado y no se puede mezclar con lo nuevo.
     $('cpMercado').addEventListener('change', () => buscar())
 
     $('cpClose').addEventListener('click', () => cerrar(null))

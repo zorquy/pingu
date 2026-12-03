@@ -1,8 +1,3 @@
-// Un QR sin dependencias (tanda 794, NU5): modo byte, corrección M, versiones
-// 1 a 40 y la máscara de menor penalización, como manda la norma (ISO 18004).
-// Aquí no hay npm para el cliente, y para un enlace de perfil basta esto.
-// Lo comprueba la prueba 794 contra un codificador de referencia, módulo a
-// módulo.
 
 const ECC_M = [-1, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24, 28, 28, 26, 26, 26, 26, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28, 28]
 const BLOQUES_M = [-1, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10, 10, 11, 13, 14, 16, 17, 17, 18, 20, 21, 23, 25, 26, 28, 29, 31, 33, 35, 37, 38, 40, 43, 45, 47, 49]

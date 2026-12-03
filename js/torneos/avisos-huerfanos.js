@@ -1,15 +1,3 @@
-// Los avisos de torneos que ya NO existen (tanda 1406).
-//
-// Un torneo creado por error abrió inscripciones, el barredor mandó «Inscripciones
-// abiertas» a TODA la comunidad, y el torneo se borró. El aviso no: se quedó sin
-// leer, con su número en Jugar y en Torneos para todo el mundo, y llevaba a una
-// ficha que ya no existe, así que no había forma de leerlo. Al entrar en Jugar
-// (/torneos), los avisos de torneos que ya no se pueden ver se dan por leídos.
-// La migración 1406 los borra en la base y, desde ella, se borran solos al
-// borrar el torneo; esto es lo que lo arregla YA, sin esperarla, y lo que tapa
-// un torneo que vuelve a borrador (deja de verse).
-
-// El barredor enlaza con `new URL('/torneo?slug=' + encodeURIComponent(slug))`.
 const SLUG = /\/torneo\?slug=([^&#]+)/
 
 export function slugDeAviso(aviso) {
@@ -62,10 +50,6 @@ export async function leerAvisosHuerfanos(supabase, userId) {
   return ids
 }
 
-// La campana y los números de la barra leen `window.__pdAvisos`
-// (notifications.js). Puede que aún no los haya traído —va por su lado—, y si
-// los trae ANTES de que se marquen aquí, llegarían con estos dentro: por eso se
-// quitan ahora y también cada vez que la campana los vuelva a dejar.
 function quitarDeLaCampana(ids) {
   const fuera = new Set(ids)
   const limpiar = () => {
@@ -78,11 +62,6 @@ function quitarDeLaCampana(ids) {
   window.addEventListener('pd-avisos', limpiar)
 }
 
-// TUS AVISOS DE TORNEOS, en /torneos (1476). El número de Jugar y de Torneos
-// cuenta estos avisos, pero en la lista no salía ninguno: había un «1» y nada
-// que lo explicara ni forma de quitarlo (PINGU, 2026-11-26). Ahora salen
-// arriba, cada uno con su enlace (al abrirlo se da por leído) y «Marcar como
-// leídos» para todos. Sin avisos, la caja no existe.
 const fechaCorta = (iso) => {
   const d = new Date(iso)
   return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })

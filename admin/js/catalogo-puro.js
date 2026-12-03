@@ -1,11 +1,3 @@
-// ── Lo puro del editor del catálogo (tanda 885) ──
-//
-// Sin DOM ni Supabase: lo importan `catalogo-cartas.js` y `colecciones.js`
-// (el panel) y las pruebas (Node). Lo que decide QUÉ se manda a la base
-// vive aquí para poder probarse sin navegador.
-
-// «Esa función no existe»: la migración 885 no está puesta. Misma lectura
-// que `faltaLaRpc` de los torneos.
 export function faltaLaMigracion(error) {
   if (!error) return false
   return (
@@ -15,10 +7,6 @@ export function faltaLaMigracion(error) {
 }
 export const AVISO_MIGRACION = 'Falta ejecutar supabase-migration-885-catalogo-correcciones.sql en el SQL Editor: hasta entonces no se puede corregir el catálogo.'
 
-// ── Lo puro: qué se manda ──
-
-// De un formulario y la fila cargada, SOLO lo que cambia. Compara por
-// valor (JSON) porque hay columnas que son listas y objetos.
 export function loQueCambia(fila, valores) {
   const cambios = {}
   for (const [k, v] of Object.entries(valores)) {
@@ -28,9 +16,6 @@ export function loQueCambia(fila, valores) {
   return cambios
 }
 
-// Lo que se escribe en una caja de texto → lo que se guarda. Vacío es
-// null (no la cadena vacía), un número es un número, una lista separada
-// por comas es una lista.
 export function leerCampo(tipo, texto) {
   const t = String(texto ?? '').trim()
   if (t === '') return null
@@ -41,16 +26,12 @@ export function leerCampo(tipo, texto) {
   return t
 }
 
-// Las impresiones: cuatro casillas → el objeto `variants` de TCGdex (solo
-// las que están marcadas; ninguna marcada = null, que es «no se sabe»).
 export function variantesDe(marcadas) {
   const v = {}
   for (const k of ['normal', 'reverse', 'holo', 'firstEdition']) if (marcadas[k]) v[k] = true
   return Object.keys(v).length ? v : null
 }
 
-// Los campos de la ficha, en el orden en que se enseñan. `tipo` dice cómo
-// se lee la caja; `ancho` cuáles van de dos en dos.
 export const CAMPOS = [
   { col: 'name', rotulo: 'Nombre (el de la carta)', tipo: 'texto' },
   { col: 'name_en', rotulo: 'Nombre en inglés', tipo: 'texto' },

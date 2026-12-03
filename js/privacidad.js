@@ -1,9 +1,3 @@
-// «Borrar lo que guarda PokeDoc en este dispositivo» (tanda 814, CK2).
-//
-// Borra las preferencias y la copia de ficheros del service worker, y deja
-// la SESIÓN: quien pulsa esto quiere limpiar, no que se le cierre la cuenta
-// sin avisar (para eso está «Cerrar sesión»). Las claves de Supabase empiezan
-// por `sb-`. El service worker se queda: sin él se pierden los avisos.
 export function clavesABorrar(claves) {
   return claves.filter((k) => !k.startsWith('sb-'))
 }

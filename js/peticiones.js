@@ -5,26 +5,9 @@ import { showToast } from './toast.js'
 import { createNotification } from './notifications.js'
 import { atributosDeRango, COLUMNAS_RANGO } from './rangos.js'
 
-// Peticiones de guías.
-//
-// La pregunta que bloquea a la mayoría no es "¿me apetece escribir?", es
-// "¿de qué escribo?". Alguien que sabe mucho de un tema no se pone
-// porque no sabe si le interesa a alguien.
-//
-// Esto es una lista donde cualquiera pide un tema y los demás lo votan.
-// Quien se anima ve CUÁNTA GENTE LO ESTÁ ESPERANDO antes de empezar, y
-// al publicarla avisa de un clic a todos los que la pidieron.
-//
-// NO es un foro: no hay conversación, ni respuestas, ni temas sueltos.
-// Es una lista de necesidades. La diferencia importa, porque un foro
-// habría que moderarlo y esto se modera solo (o se vota, o no).
-//
-// Las tablas las crea supabase-migration-peticiones-guias.sql.
-
 let sesion = null
 let cache = []
 let misGuias = []
-
 
 async function cargar() {
   const { data, error } = await supabase
@@ -132,8 +115,6 @@ async function votar(btn, contenedor) {
   const p = cache.find((x) => x.id === id)
   if (!p) return
 
-  // Se pinta antes de que conteste la base: el voto tiene que responder
-  // al instante. Si falla, se deshace.
   const antes = { votada: p.votada, votos: p.votos }
   p.votada = !p.votada
   p.votos += p.votada ? 1 : -1
@@ -152,10 +133,6 @@ async function votar(btn, contenedor) {
   }
 }
 
-// "Ya la he escrito": el que se anima marca la petición y, de paso, avisa
-// a todos los que la estaban esperando. Ese aviso es la mitad de la
-// gracia de esto — es lo que hace que escribirla tenga público desde el
-// primer minuto.
 async function cumplir(id, contenedor) {
   const p = cache.find((x) => x.id === id)
   if (!p || misGuias.length === 0) return
@@ -207,9 +184,6 @@ function formularioHtml() {
   if (!sesion) {
     return `<p class="subtext peticiones-aviso">${icons.helpCircle(14)} <a href="/auth.html">Entra con tu cuenta</a> para pedir una guía o votar las de los demás.</p>`
   }
-  // Misma caja que el formulario de comentarios de una guía
-  // (`.simple-card`): es la referencia visual del sitio para "escribe
-  // algo aquí", y no tiene sentido que cada sitio invente la suya.
   return `
     <form class="simple-card peticion-form" id="peticionForm">
       <input type="text" id="peticionTitulo" maxlength="120" required
@@ -228,9 +202,6 @@ export async function initPeticiones(contenedor, session) {
 
   const { error } = await cargar()
   if (error) {
-    // Sin la migración puesta no se enseña un error de base de datos a
-    // nadie: se dice lo que pasa, en cristiano.
-    // Con o sin la tabla, lo mismo: no se ha podido cargar, con salida (1162).
     import('./no-encontrado.js').then((m) => m.pintarSinRespuesta(contenedor, 'las peticiones')).catch(() => {})
     return
   }

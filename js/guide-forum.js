@@ -7,11 +7,6 @@ import { notifyGuideComment, createNotification } from './notifications.js'
 import { perfilesMencionados, enlazarMenciones, porNombre } from './menciones.js'
 import { atributosDeRango, COLUMNAS_RANGO } from './rangos.js'
 
-// 20 y no 10. Con 10, una guía con 12 comentarios ya se parte en dos
-// páginas, y los DOS más nuevos quedan escondidos en la segunda — que es
-// la que nadie pincha. Justo lo contrario de lo que quieres en una
-// comunidad que empieza. Con el volumen actual, esto significa que casi
-// nunca se pagina.
 const PAGE_SIZE = 20
 
 async function profilesByIds(ids) {
@@ -26,9 +21,6 @@ function snippet(text, len = 90) {
   return clean.length > len ? clean.slice(0, len) + '…' : clean
 }
 
-// Comentarios de guía estilo foro: paginado, con citar/responder. La
-// documentación de arriba hace de "post principal" — esto pinta solo los
-// comentarios de los usuarios debajo.
 export function initGuideForum({ containerEl, guideId, currentSession, isAdmin = false, guideAuthorId = null, guideTitle = '', guideSlug = '', esNoticia = false }) {
   let replyingTo = null
 
@@ -66,16 +58,11 @@ export function initGuideForum({ containerEl, guideId, currentSession, isAdmin =
     ])
     const parentAuthors = await profilesByIds(Object.values(parentsById).map((p) => p.author_id))
 
-    // El rango de colaborador de cada persona que aparece en la página.
-    // Se piden todos de una vez: una consulta por comentario sería una
-    // barbaridad en un hilo largo.
     const rangos = await contributorCounts([
       ...Object.keys(profilesById),
       ...Object.keys(parentAuthors),
     ])
 
-    // Los @nombre de esta página, de una sola consulta. Igual que en el
-    // foro: se pega todo el texto y se buscan los que existen de verdad.
     const mencionados = porNombre(
       await perfilesMencionados(comments.map((c) => escapeHtml(c.body || '')).join(' '))
     )
@@ -194,9 +181,6 @@ export function initGuideForum({ containerEl, guideId, currentSession, isAdmin =
         esNoticia,
       }).catch((err) => console.error('No se pudo avisar del comentario:', err.message))
 
-      // Y a quien se haya mencionado con @nombre. Va aparte de
-      // notifyGuideComment porque ese avisa al autor de la guía y a quien
-      // se responde; esto es otra cosa: te han llamado por tu nombre.
       await avisarMencionados(body, currentSession.user.id, guideSlug).catch(() => {})
       replyingTo = null
       const newCount = (count || 0) + 1
@@ -208,12 +192,6 @@ export function initGuideForum({ containerEl, guideId, currentSession, isAdmin =
   render(initialPage)
 }
 
-
-// Avisa a quien se ha mencionado con @nombre en un comentario de guía.
-//
-// Nunca a uno mismo, y como mucho a cinco (el tope lo pone
-// nombresMencionados). Si falla, el comentario ya está publicado: esto
-// no puede tumbarlo.
 async function avisarMencionados(body, actorId, guideSlug) {
   const gente = await perfilesMencionados(escapeHtml(body || ''), { avisar: true })
   await Promise.all(

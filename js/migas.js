@@ -1,11 +1,3 @@
-// LAS MIGAS, CON SU DIBUJO (tanda 1514, «Navegar más fácil», E). En el PC
-// dicen dónde estás, pero eran una línea de texto pequeño que no parecía que
-// se pudiera pulsar; ahora cada escalón es un botón con su icono (el CSS de
-// `.foro-migas` y `.breadcrumb`, solo desde 900 px: en el móvil manda la
-// flecha de volver, la 1053 de movil.css). Lo pintan el foro y un tema
-// (`migasHtml`) y lo que ya viene escrito en el HTML (torneo, perfil, los
-// retos…) lo viste `vestirMigas`, que app.js llama por `import()` si la página
-// tiene migas.
 import { icons } from './icons.js'
 import { escapeHtml } from './html.js'
 

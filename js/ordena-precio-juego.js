@@ -1,12 +1,3 @@
-// «Ordena por precio» en pantalla (tanda 835). Lo puro vive en
-// js/ordena-precio.js; las cuatro cartas, en netlify/functions/ordena-precio.mjs.
-//
-// Se tocan en orden (1, 2, 3, 4). Al comprobar, las que están en su sitio se
-// quedan fijas en verde y el resto se vuelve a ordenar: tres intentos.
-//
-// Desde la 1268 los precios no están en la página: cada carta va con una
-// llave que no dice nada (a, b, c, d), cada orden lo corrige la base
-// (`retos_jugar`) y los precios llegan al acabar.
 import { escapeHtml } from './html.js'
 import { getSession } from './app.js'
 import { icons } from './icons.js'
@@ -26,8 +17,6 @@ import { hoyISO } from './reto-diario.js'
 import { traerRetoConFotos, TEXTO_SIN_FOTO } from './reto-fotos.js'
 
 const $ = (id) => document.getElementById(id)
-// Una partida libre (988, `?libre=N`): otras cuatro, en su propia llave, sin
-// XP, sin racha y sin compartir.
 const libre = libreDeDireccion(location.search)
 const hoy = hoyISO()
 const CLAVE = claveLibre('pokedoc-ordena-precio', libre)
@@ -37,8 +26,6 @@ let dia = null
 let cartas = []
 let porId = new Map()
 let estado = { dia: null, intentos: [], acertada: false }
-// Lo que dijo la base de cada intento (cuáles están en su sitio) y, al
-// acabar, los precios.
 let bienes = []
 let precios = null
 let arbitro = null
@@ -86,8 +73,6 @@ function pintarCartas() {
   const lista = bueno ? bueno.map((id) => porId.get(id)) : cartas
   $('opCartas').innerHTML = lista.map((c) => {
     const pos = bueno ? bueno.indexOf(c.id) : puestos.indexOf(c.id)
-    // Al acabar se enseñan en su orden bueno y con precio: verdes si las
-    // ordenaste tú, sin marca si no (ese orden ya no es el tuyo).
     const esFija = terminado() ? estado.acertada : fija.includes(c.id)
     const clase = esFija ? ' fija' : ''
     return `<button type="button" class="op-carta${clase}" data-id="${escapeHtml(c.id)}"${terminado() || esFija ? ' disabled' : ''} aria-label="${escapeHtml(nombreDeCarta(c))}${pos >= 0 ? `, en el puesto ${pos + 1}` : ''}">
@@ -192,8 +177,6 @@ async function comprobar() {
   pintarTodo()
 }
 
-// La hoja de compartir (871): el texto y la imagen, con una fila de cuatro
-// casillas por intento.
 async function compartir() {
   const { abrirHojaCompartir } = await import('./compartir-hoja.js')
   const texto = textoParaCompartir({ dia, intentos: estado.intentos, cartas: conPrecio(), acertada: estado.acertada })

@@ -1,25 +1,3 @@
-// ── El editor de colecciones (tanda 550) ──
-//
-// PINGU: «me gustaría que los sets en el panel de admin fuesen editables.
-// Ya sea para ordenar yo manualmente los sets por eras, añadir una era
-// nueva… que yo pudiese crear una era, por ejemplo McDonald's, y ahí
-// incluir todas las expansiones del McDonald's. Los sets que sobren los
-// borro, y los que estén mal los puedo corregir yo. También para meterle
-// el logo o no, y para mover el orden».
-//
-// Lo que hay aquí no es una pantalla de base de datos: es la biblioteca
-// COMO SE VE, con las mismas eras y el mismo orden, y cada cosa editable
-// donde está. Una tabla de 231 filas con una columna `serie_id` sería más
-// corta de escribir y no se podría usar para esto, que es colocar.
-//
-// ── POR QUÉ ESCONDER Y NO BORRAR ──
-//
-// Borrar un set se lleva sus cartas por delante (`on delete cascade`), y
-// con ellas las de la colección de quien las tuviera. Así que el botón
-// normal es ESCONDER —que se deshace— y el de borrar pregunta cuántas
-// cartas y cuántas líneas de colección se lleva por delante ANTES de
-// hacerlo. Un borrado que no enseña su impacto es un borrado a ciegas, y
-// de eso ya se aprendió en la 543.
 import { supabase } from '../../js/supabase.js'
 import { escapeHtml, validateImageFile, uploadGuideImage } from '../../js/app.js'
 import { showToast } from '../../js/toast.js'
@@ -49,24 +27,9 @@ const COLUMNAS =
   'id,market,name,name_en,serie_id,serie_name,serie_name_en,logo_path,logo_scrydex,logo_tcggo,' +
   'symbol_scrydex,release_date,card_count_official,card_count_total,tcg_online_code,' +
   'orden,oculto,scrydex_manda,scrydex_id,tcggo_id,origen'
-// Las ediciones gemelas (1027) van aparte y con respaldo (la 624): sin la
-// migración la columna no existe y la consulta fallaría entera.
 const COLUMNA_GEMELAS = 'tcggo_gemelos'
 let sinGemelas = false
 
-// ── LO CORREGIDO A MANO MANDA (tanda 885) ──
-//
-// PINGU: «debería ser reemplazable lo que meto a mano sobre lo que está
-// automático». Un `update` a secas lo pisa la siguiente pasada (el calco
-// japonés rotula el set con lo de TCGGO cada día). Así que lo que se
-// cambia desde el editor va por `catalogo_corregir`, que lo apunta como
-// CORRECCIÓN y la base lo vuelve a poner encima de cualquier escritura.
-// Solo las columnas que han CAMBIADO: una corrección sobre una columna
-// que no se tocó la clavaría para siempre en el valor de hoy.
-//
-// Lo que no es dato del catálogo (`scrydex_manda`, un interruptor de las
-// pasadas) y lo que se coloca arrastrando (`orden`, la era) siguen yendo
-// por `update`: eso ya lo escribe solo una persona.
 const CORREGIBLES = new Set(['name', 'name_en', 'serie_id', 'serie_name', 'serie_name_en', 'release_date',
   'card_count_official', 'card_count_total', 'tcg_online_code', 'logo_tcggo', 'logo_scrydex', 'logo_path',
   'symbol_scrydex', 'oculto', 'orden', 'origen', 'tcggo_gemelos'])
@@ -74,15 +37,10 @@ const AVISO_MIGRACION = 'Guardado, pero falta ejecutar supabase-migration-885-ca
 // id del set → Map(columna → { valor, anterior })
 let correcciones = new Map()
 
-// ¿Está puesta la migración? Una columna que no existe da un 400 de
-// PostgREST con el nombre dentro, y eso se puede CONTAR como lo que es —
-// «falta la migración»— en vez de dejar la pantalla en blanco (la 510).
 let faltaLaMigracion = false
 // ¿Existe `tcg_eras.grupo` (904)? Si no, el editor de eras no lo ofrece.
 let hayGrupo = false
 
-// Supabase corta a 1.000 filas sin avisar (la 808), y el japonés con sus
-// escondidas pasa de ahí: a trozos, como `setsDelCatalogo`.
 const TROZO = 1000
 async function leerSets() {
   const filas = []
@@ -102,16 +60,6 @@ async function leerSets() {
   return { data: filas }
 }
 
-// ── LO QUE SE VE AQUÍ ES LO QUE SE VE EN LA WEB (tanda 976) ──
-//
-// PINGU: «veo duplicado Silver Tempest Trainer Gallery… en la web no
-// están». El panel pintaba la tabla en crudo, y la web (`pintarEstanteria`)
-// hace tres cosas antes: quita lo que no es del TCG (Pocket), quita lo
-// escondido y PLIEGA cada galería, Shiny Vault o set con el mismo
-// `tcggo_id` dentro de su expansión (`plegarHermanos`). Aquí se hacen las
-// mismas tres, con las mismas funciones y sobre las mismas filas: las
-// plegadas salen DENTRO de su expansión (y se editan una a una), y las
-// escondidas en su propio bloque al fondo.
 function repartir() {
   const delTcg = sets.filter(esDelTCG)
   fueraDelTcg = sets.length - delTcg.length
@@ -142,9 +90,6 @@ async function cargar() {
   if (error) showToast(`No se han podido leer las colecciones: ${String(error.message || error).slice(0, 100)}`, 'error')
   sets = data || []
   repartir()
-  // `grupo` (904) llega con su migración: hasta entonces pedirla tumba la
-  // consulta entera (42703), así que se vuelve a pedir sin ella y el
-  // editor no la ofrece (`hayGrupo`).
   let { data: filas, error: eg } = await supabase.from('tcg_eras').select('id,nombre,orden,grupo').eq('market', mercado)
   hayGrupo = !eg
   if (eg) ({ data: filas } = await supabase.from('tcg_eras').select('id,nombre,orden').eq('market', mercado))
@@ -161,16 +106,10 @@ async function cargar() {
   }
 }
 
-// Las eras de este catálogo, en el orden en que se van a enseñar, con la
-// MISMA cuenta que la web (`erasDeEstanteria`, 975): lo que se ve aquí es lo
-// que sale. Con las eras sin colecciones también, que una recién creada se
-// tiene que ver para meterle cosas.
 function porEras() {
   return erasDeEstanteria(principales, eras, { vacias: true }).map((g) => ({ ...g, nombre: g.titulo }))
 }
 
-// Las opciones de un desplegable de era, por su nombre (975: antes había que
-// escribir el identificador a mano).
 function opcionesDeEra(actual) {
   const lista = porEras()
   // Y las eras que solo tienen escondidas (976), que no salen en la lista.
@@ -180,11 +119,6 @@ function opcionesDeEra(actual) {
     lista.filter((g) => g.id).map((g) => `<option value="${escapeHtml(g.id)}"${g.id === actual ? ' selected' : ''}>${escapeHtml(g.nombre)}</option>`).join('')
 }
 
-// ── PLEGADAS (975) ──
-//
-// PINGU: «que esté plegado». 231 colecciones abiertas eran una lista que no
-// se podía recorrer. Se pliegan todas de salida y se recuerda cuáles abres,
-// por catálogo; buscar abre las que tienen algo que casa y esconde las demás.
 let abiertas = new Set()
 const claveAbiertas = () => `pd-col-abiertas-${mercado}`
 function leerAbiertas() {
@@ -225,10 +159,6 @@ function chapaDe(s) {
 function filaDeSet(s) {
   const logo = logoDe(s)
   const cartas = s.card_count_official || s.card_count_total || 0
-  // EL ASA, QUE ES UN BOTÓN DE VERDAD (tanda 551). PINGU: «no quiero meter
-  // números, quiero simplemente arrastrar una colección arriba o abajo».
-  // Es un `<button>` y no un adorno porque arrastrar no se puede hacer con
-  // el teclado: con el asa enfocada, las flechas mueven la colección.
   const marcada = marcadas.has(s.id)
   return `<li class="col-set${s.oculto ? ' col-set-oculto' : ''}${marcada ? ' col-set-marcada' : ''}" data-set="${escapeHtml(s.id)}" draggable="${s.oculto ? 'false' : 'true'}">
     <input type="checkbox" class="col-marcar" data-marcar="${escapeHtml(s.id)}" aria-label="Marcar ${escapeHtml(nombreDeSet(s) || s.id)}"${marcada ? ' checked' : ''}>
@@ -248,9 +178,6 @@ function filaDeSet(s) {
   </li>`
 }
 
-// Lo que la web enseña DENTRO de esta expansión (976), cada uno con su
-// botón para editarlo: la fila es la misma que en /cartas, y lo de dentro
-// sigue siendo una colección con sus datos.
 function hijosHtml(s) {
   const hijos = hijosDe.get(s.id) || []
   if (!hijos.length) return ''
@@ -258,8 +185,6 @@ function hijosHtml(s) {
     `<button class="col-hijo" data-editar="${escapeHtml(h.id)}" title="Editar «${escapeHtml(nombreDeSet(h) || h.id)}» (${escapeHtml(h.id)})">${escapeHtml(nombreDeSet(h) || h.id)} <small>${h.card_count_official || h.card_count_total || 0}</small></button>`).join('')}</div>`
 }
 
-// Las escondidas, al fondo y aparte (976): la web no las enseña, así que
-// mezclarlas con las demás era ver en el panel algo que no está.
 function escondidasHtml() {
   if (!escondidas.length) return ''
   const visibles = escondidas.filter(casa)
@@ -342,11 +267,6 @@ function pintarSeleccion() {
   $('colQuitarMarcas')?.addEventListener('click', () => { marcadas.clear(); pintarColecciones() })
 }
 
-// Guardar un puñado de columnas de un set. Devuelve si ha ido bien: una
-// escritura que la política rechaza NO da error, así que se mira la fila
-// que vuelve (la lección de los torneos, tanda 252).
-// Lo que avisa a la web después de guardar vive en `avisar-web.js` (978),
-// que también lo usa el editor de cartas.
 async function guardarSet(id, campos, { comoCorreccion = false } = {}) {
   const s = sets.find((x) => x.id === id)
   let directos = campos
@@ -375,23 +295,6 @@ async function guardarSet(id, campos, { comoCorreccion = false } = {}) {
   return true
 }
 
-// ── COLOCAR ARRASTRANDO (tanda 551) ──
-//
-// PINGU: «no me gusta la forma de ordenar, no quiero meter números; quiero
-// simplemente arrastrar una colección arriba o abajo».
-//
-// Y tenía razón: un número es cómo se GUARDA el orden, no cómo se decide.
-// Para mover una colección tres puestos había que mirar qué número tenían
-// las de alrededor y calcular uno en medio, que es pedirle a una persona
-// que haga de base de datos.
-//
-// Lo que se guarda sigue siendo el número, y se recalcula de diez en diez
-// al soltar (10, 20, 30…). De diez y no de uno por una razón: así una
-// colocación suelta —arrastrar UNA— solo tiene que escribir las filas que
-// de verdad se movieron, y no renumerar las doscientas.
-
-// Escribe el orden nuevo de una lista, y SOLO lo que cambia. Devuelve
-// cuántas filas se han tocado, que es lo que se dice por pantalla.
 async function guardarOrden(ids, enLaEra = null) {
   const antes = new Map(sets.map((s) => [s.id, s.orden]))
   const cambios = new Map(loQueCambia(antes, ids).map((c) => [c.id, c.orden]))
@@ -401,11 +304,6 @@ async function guardarOrden(ids, enLaEra = null) {
     if (!s) continue
     const campos = {}
     if (cambios.has(id)) campos.orden = cambios.get(id)
-    // Arrastrar una colección a otra era la MUEVE de era, que es lo que
-    // espera quien la suelta ahí. Y la era va como CORRECCIÓN (908): a
-    // pelo, la siguiente pasada del catálogo le devolvía la suya y el
-    // cambio se deshacía solo. El orden sigue directo: nadie lo reescribe,
-    // y «Volver al orden del catálogo» lo tiene que poder quitar.
     if (enLaEra !== null && s.serie_id !== enLaEra) {
       if (!(await guardarSet(s.id, { serie_id: enLaEra }, { comoCorreccion: true }))) continue
       if (!Object.keys(campos).length) { tocadas++; continue }
@@ -418,12 +316,8 @@ async function guardarOrden(ids, enLaEra = null) {
 
 // El que se está arrastrando. Uno a la vez, así que una variable basta.
 let arrastrando = null
-// La era PLEGADA sobre cuya cabecera está un set (975): soltarlo ahí lo mete
-// en esa era sin tener que abrirla.
 let cabeceraDestino = null
 
-// Lo de arriba traducido a elementos: el módulo puro habla de cajas y aquí
-// se le dan las de verdad.
 function filaDondeCae(contenedor, y) {
   const hijos = [...contenedor.querySelectorAll(':scope > [data-set], :scope > [data-era]')]
   const cajas = hijos.map((h, i) => {
@@ -470,8 +364,6 @@ function escucharArrastre() {
       }
       marcarCabecera(null)
     }
-    // Un set se suelta en la lista de sets de CUALQUIER era abierta —que es
-    // como se mueve de era arrastrando— y una era entre las eras.
     const destino = esSet ? e.target.closest('.col-sets') : lista
     // Las escondidas no son una era: ahí no se suelta nada.
     if (!destino || destino.closest('[data-escondidas]')) return
@@ -498,9 +390,6 @@ function escucharArrastre() {
   })
 }
 
-// El orden de TODAS las eras tal como quedan, en una sola escritura (975).
-// Cada una con su nombre —una era sin fila en `tcg_eras` la estrena con el
-// que se le ve— y sin grupo: colocar las eras las deja todas al mismo nivel.
 async function guardarOrdenDeEras(ids) {
   const nombres = new Map(porEras().map((g) => [g.id, g.nombre]))
   const filas = ids.filter((id) => id !== '').map((id, i) => {
@@ -531,9 +420,6 @@ async function guardarLoQueSeVe(fila) {
   pintarColecciones()
 }
 
-// Mover colecciones a una era (marcadas con «Mover a…», o una soltada sobre
-// la cabecera de una era plegada). Llegan por fecha a la nueva: su número de
-// la vieja no significa nada allí. La era va como corrección (908).
 async function moverA(ids, era) {
   let n = 0
   const nombres = []
@@ -555,11 +441,6 @@ async function moverA(ids, era) {
   return n
 }
 
-// ── «MOVER A…» (975) ──
-//
-// Arrastrar en un móvil no se puede, y con 231 colecciones tampoco apetece en
-// el ordenador: se marcan las que sean y se elige la era en una lista. Desde
-// aquí mismo se puede crear la era nueva.
 function abrirMoverA(ids) {
   if (!ids.length) return
   const lista = porEras().filter((g) => g.id)
@@ -583,11 +464,6 @@ function abrirMoverA(ids) {
   $('colMoverNueva').addEventListener('click', () => abrirNuevaEra(ids))
 }
 
-// ── «NUEVA ERA» (975) ──
-//
-// Antes una era se «creaba» escribiendo el mismo identificador en cada una de
-// sus colecciones. Ahora: un nombre, dónde va y, si hay marcadas, meterlas.
-// El identificador sale del nombre (`idDeEraNueva`) y no lo ve nadie.
 function abrirNuevaEra(ids = []) {
   const lista = porEras().filter((g) => g.id)
   abrirHoja(`
@@ -624,8 +500,6 @@ function abrirNuevaEra(ids = []) {
 
 function escuchar() {
   escucharArrastre()
-  // Con el asa enfocada, las flechas mueven: arrastrar no se puede hacer
-  // con el teclado, y esta pantalla la usa PINGU pero no solo un ratón.
   document.querySelectorAll('[data-asa], [data-asa-era]').forEach((b) =>
     b.addEventListener('keydown', async (e) => {
       const paso = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0
@@ -640,8 +514,6 @@ function escuchar() {
       const refs = new Map([...contenedor.querySelectorAll(sel)].map((x) => [x.dataset.set || x.dataset.era, x]))
       for (const id of movida) contenedor.appendChild(refs.get(id))
       await guardarLoQueSeVe(fila)
-      // El foco se va con el repintado: se devuelve a la misma asa, que si
-      // no hay que volver a buscarla para dar el segundo paso.
       const atributo = fila.dataset.set ? 'data-asa' : 'data-asa-era'
       document.querySelector(`[${atributo}="${CSS.escape(fila.dataset.set || fila.dataset.era)}"]`)?.focus()
     })
@@ -706,16 +578,9 @@ function escuchar() {
   )
 }
 
-// ── Las eras ──
-//
-// La era de un set es su `serie_id`, y lo que se guarda en `tcg_eras` es
-// cómo se llama y dónde va. Lo contrario —una tabla de la que cuelguen—
-// obligaría a migrar los ~40 identificadores que ya vienen de los catálogos.
 async function guardarEra(id, campos) {
   const antes = eras.get(id) || { nombre: porEras().find((g) => g.id === id)?.nombre || id, orden: 0, grupo: null }
   const fila = { market: mercado, id, nombre: campos.nombre ?? antes.nombre, orden: campos.orden ?? antes.orden ?? 0 }
-  // El grupo solo se escribe si la columna existe (904): un upsert que
-  // nombra una columna que no está falla ENTERO, nombre y orden incluidos.
   if (hayGrupo) fila.grupo = 'grupo' in campos ? campos.grupo || null : antes.grupo ?? null
   const { error } = await supabase.from('tcg_eras').upsert(fila, { onConflict: 'market,id' })
   if (error) { showToast(error.message.slice(0, 120), 'error'); return false }
@@ -724,8 +589,6 @@ async function guardarEra(id, campos) {
   return true
 }
 
-// Renombrar, sin números ni grupos (975): el sitio se le da arrastrando o con
-// ↑ ↓, y el grupo de la 904 ya no existe.
 function abrirEditorDeEra(id) {
   const g = porEras().find((x) => x.id === id)
   if (!g) return
@@ -749,14 +612,6 @@ function abrirEditorDeEra(id) {
   })
 }
 
-// ── BORRAR UNA ERA (976) ──
-//
-// Una era es su `serie_id` en las colecciones más su fila de `tcg_eras`
-// (nombre y sitio). Borrarla sin más dejaría sus colecciones con un
-// `serie_id` que ya no se llama de ninguna manera y la era volvería a salir
-// con el nombre del catálogo. Así que primero se llevan TODAS las suyas
-// —también las escondidas y las que se ven dentro de otra— a la era que se
-// elija (como corrección, 908), y después se borra la fila.
 function abrirBorrarEra(id) {
   const g = porEras().find((x) => x.id === id)
   if (!g) return
@@ -810,8 +665,6 @@ function abrirEditor(id) {
   const quitar = (col, rotulo = 'corregida · quitar') => corr.has(col) ? ` <button type="button" class="cat-quitar" data-quitar-set="${col}" title="Quitar la corrección y volver a lo que traía el catálogo">${rotulo}</button>` : ''
   const clase = (col) => corr.has(col) ? ' class="cat-campo-corregida"' : ''
   const logoActual = s.logo_scrydex || s.logo_tcggo || ''
-  // Un set de la lista de rellenos de TCGdex (las MEP) se puede completar
-  // al momento (1159), sin esperar a la pasada de la semana.
   const relleno = rellenoDeSet(s, mercado)
   abrirHoja(`
     <h3>${escapeHtml(nombreDeSet(s) || s.id)}</h3>
@@ -852,19 +705,6 @@ function abrirEditor(id) {
       <button class="btn-primary" id="colGuardar">Guardar</button>
     </div>`)
 
-  // ── SUBIR EL LOGO, no solo pegar un enlace (tanda 551) ──
-  //
-  // PINGU: «al editar el logo, que también pueda cargar yo una imagen, no
-  // solamente poner un enlace».
-  //
-  // Va al mismo sitio que las imágenes de las guías (`guide-images`), que
-  // es un cubo PÚBLICO y con permiso de subida para quien ha entrado. Un
-  // cubo nuevo pediría otra migración y otras políticas para guardar lo
-  // mismo: una imagen que se va a enseñar a todo el mundo.
-  //
-  // Lo que se sube RELLENA la caja de la dirección en vez de guardarse por
-  // su cuenta: así solo hay un sitio del que sale el logo y se puede
-  // cancelar sin haber cambiado nada.
   $('colLogoFichero')?.addEventListener('change', async (e) => {
     const fichero = e.target.files?.[0]
     if (!fichero) return
@@ -987,9 +827,6 @@ function abrirEditor(id) {
       const ids = [...new Set($('colGemelas').value.split(/[,\s]+/).map((x) => Number(x)).filter((n) => Number.isInteger(n) && n > 0))].sort((a, b) => a - b)
       campos.tcggo_gemelos = ids.length ? ids : null
     }
-    // El logo puesto a mano va en LAS DOS columnas (885): la biblioteca
-    // mira `logo_tcggo` primero en el japonés y `logo_scrydex` en el
-    // occidental, y las dos las reescriben sus pasadas.
     const logo = $('colLogo').value.trim() || null
     if (logo !== (logoActual || null)) { campos.logo_scrydex = logo; campos.logo_tcggo = logo }
     if (await guardarSet(s.id, campos, { comoCorreccion: true })) {
@@ -1000,22 +837,12 @@ function abrirEditor(id) {
   $('colBorrar').addEventListener('click', () => abrirBorrar(s.id))
 }
 
-// Si esta colección se ve DENTRO de otra en la web (976), se dice: su era y
-// su sitio no cuentan, sale donde salga su expansión.
 function notaDePadre(s) {
   const padre = principales.find((p) => (hijosDe.get(p.id) || []).some((h) => h.id === s.id))
   if (!padre) return ''
   return `<p class="col-nota-padre">En la web se ve <b>dentro de «${escapeHtml(nombreDeSet(padre) || padre.id)}»</b> (${s.tcggo_id && s.tcggo_id === padre.tcggo_id ? 'TCGGO las da como una sola expansión' : 'es su galería'}): su era y su sitio son los de esa expansión.</p>`
 }
 
-// ── BORRAR UNA COLECCIÓN (976) ──
-//
-// PINGU: «ni las expansiones ni las eras se pueden eliminar». Estaba, pero
-// dentro del editor y con un `prompt`. Ahora sale en cada fila, con lo que
-// se lleva por delante a la vista ANTES (la 543) y con la salida que se
-// deshace al lado: esconder. Y se avisa de lo que no se ve: lo que trae un
-// catálogo automático lo puede volver a crear su pasada; esconder, como es
-// una corrección (885), no lo pisa nadie.
 async function abrirBorrar(id) {
   const s = sets.find((x) => x.id === id)
   if (!s) return
@@ -1048,8 +875,6 @@ async function abrirBorrar(id) {
   })
   $('colBorrarYa').addEventListener('click', async () => {
     if ($('colBorrarConfirma').value.trim() !== s.id) return
-    // La fila que vuelve dice si se ha borrado: una política que no deja
-    // borrar NO da error, devuelve cero filas (la 252).
     const { data, error } = await supabase.from('tcg_sets').delete().eq('id', s.id).eq('market', mercado).select('id')
     if (error) return showToast(error.message.slice(0, 120), 'error')
     if (!data?.length) return showToast('No se ha borrado: ¿sigues teniendo permiso de admin?', 'error')
@@ -1059,17 +884,6 @@ async function abrirBorrar(id) {
   })
 }
 
-// ── VOLVER AL ORDEN DEL CATÁLOGO (tanda 552) ──
-//
-// PINGU: «recolócame todas las eras por orden de Scrydex, porque no sé qué
-// he hecho aquí, he hecho un lío». Y eso no puede ser algo que haya que
-// pedirme: colocar a mano se entiende probando, y probando se lía uno.
-//
-// No inventa un orden: QUITA el de a mano para que vuelva a mandar el del
-// catálogo —cada era vale lo que su set más nuevo, y dentro de cada era
-// mandan las fechas—. Los NOMBRES que se les hayan puesto a las eras se
-// quedan, y los sets movidos de era también: eso son decisiones, no el
-// lío.
 async function volverAlOrdenDelCatalogo() {
   const colocados = sets.filter((s) => s.orden !== null && s.orden !== undefined)
   const erasColocadas = [...eras.entries()].filter(([, e]) => Number(e.orden) !== 0)
@@ -1093,11 +907,6 @@ async function volverAlOrdenDelCatalogo() {
   showToast(`Hecho: ${n} ${n === 1 ? 'colección vuelve' : 'colecciones vuelven'} al orden del catálogo`)
 }
 
-// ── UNA COLECCIÓN NUEVA, A MANO (885) ──
-//
-// Para lo que ninguna API tiene (el Silver Deck Kit, 884). Nace con
-// `origen = 'mano'`, que el calco japonés y los reemplazos respetan, y
-// luego se le meten las cartas desde su editor.
 function abrirNuevaColeccion() {
   abrirHoja(`
     <h3>Nueva colección</h3>
@@ -1146,8 +955,6 @@ function abrirNuevaColeccion() {
     if ($('colNuevoEra').value) cambios.serie_id = $('colNuevoEra').value
     const { error } = await supabase.rpc('catalogo_corregir', { p_tabla: 'tcg_sets', p_id: id, p_market: mercado, p_cambios: cambios, p_crear: true })
     if (error) return showToast(esFaltaDeRpc(error) ? 'Falta ejecutar supabase-migration-885-catalogo-correcciones.sql: sin ella no se pueden crear colecciones a mano.' : error.message.slice(0, 140), 'error')
-    // Las cartas de la lista, una a una por la misma función que «Nueva
-    // carta». Una que falle no para las demás, y se dice cuántas.
     let hechas = 0
     const fallos = []
     for (const c of lista.cartas) {

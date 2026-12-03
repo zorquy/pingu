@@ -1,23 +1,3 @@
-// «Mi día» (870): los seis retos de hoy en un texto tipo Wordle, y la
-// cabecera ÚNICA de todos los retos.
-//
-// PINGU: «joder, mira, hoy he hecho todos los retos, pero el de qué carta
-// es es más complicado y lo he fallado». Eso es lo que se comparte aquí:
-// una cabecera con el número del día y cuántos has hecho, una línea por
-// reto con su emoji, su nombre corto y su tira, la corona del día perfecto y
-// la racha. Nada desvela una respuesta: la tira dice cómo te ha ido, no qué
-// era.
-//
-// Hasta la 869 cada reto llevaba su cabecera («Reto PokeDoc #77», «¿Qué
-// carta es? #40», «¿Más caro o más barato? PokeDoc #12») y TRES
-// numeraciones: quien veía dos tuits no sabía si eran del mismo día. Desde
-// aquí el número es uno para todos —el del reto de preguntas, el más
-// viejo y el que la gente ya ha publicado (`reto-compartir.js`, que no se
-// mueve)— y la forma es una: «PokeDoc #77 · ¿Qué carta es? · 3/6».
-//
-// Los emojis van A PROPÓSITO (la norma de la 568): esto se pega en X o en
-// WhatsApp, donde un SVG no existe. En la pantalla, los iconos de la casa.
-// Sin DOM y sin Supabase: se prueba en Node.
 import { numeroDelDia, tiraEmoji, ENLACE, NOMBRE_CORTO, cabeceraDeReto } from './reto-compartir.js'
 import { RETOS } from './retos-xp.js'
 
@@ -29,15 +9,8 @@ export const EMOJI = { reto: '📚', carta: '🃏', caro: '💶', silueta: '👤
 export const CORTO = NOMBRE_CORTO
 // Cuántos cuadrados tiene cada reto cuando no se ha jugado (en gris).
 export const TAMANO = { reto: 5, carta: 6, caro: 5, silueta: 3, ordena: 3, expansion: 5, parejas: 6 }
-// El reto de preguntas no guarda partida en el navegador (es de la base);
-// el cuestionario deja aquí su tira de hoy para que «Mi día» la lea sin
-// esperar a la base: { dia, tira }.
 export const CLAVE_RETO_LOCAL = 'pokedoc-reto-hoy'
 
-// De un resultado guardado en la base (`retos_mis_numeros().hoy[juego]`:
-// { aciertos, total, intentos, acertada, tira }) a su tira de cuadrados.
-// Los de una sola respuesta (carta, silueta, ordena) son un cuadrado por
-// intento: fallos en rojo y, si acertaste, el último en verde.
 export function tiraDeBase(juego, h) {
   if (!h) return null
   if (Array.isArray(h.tira) && h.tira.length) return h.tira.map(Boolean)
@@ -52,8 +25,6 @@ export function tiraDeBase(juego, h) {
   return Array.from({ length: total }, (_, i) => i < aciertos)
 }
 
-// De la partida que guarda el navegador (las mismas formas que
-// `resumenLocal` en retos-xp.js) a su tira; null si no está terminada.
 export function tiraLocal(juego, g, dia) {
   if (!g || g.dia !== dia) return null
   if (juego === 'reto') return Array.isArray(g.tira) && g.tira.length ? g.tira.map(Boolean) : null
@@ -78,8 +49,6 @@ export function tiraLocal(juego, g, dia) {
   return null
 }
 
-// Las filas del día, en el orden del menú: { juego, emoji, nombre, tira,
-// hecho, acertado }. `resultados` = { juego: tira | null }.
 export function filasDeMiDia(resultados = {}) {
   return RETOS.map((r) => {
     const tira = resultados[r.juego] || null
@@ -90,8 +59,6 @@ export function filasDeMiDia(resultados = {}) {
       nombre: CORTO[r.juego] || r.titulo,
       tira,
       hecho: Boolean(tira),
-      // En los de una respuesta, «acertado» es el último cuadrado en verde;
-      // Parejas siempre se acaba (989): hecho es acertado.
       acertado: tira ? (r.juego === 'parejas' || (unaRespuesta ? tira[tira.length - 1] === true : tira.every(Boolean))) : null,
     }
   })
@@ -115,9 +82,6 @@ export function textoDeMiDia({ dia, resultados = {}, rachaDias = 0, enlace = ENL
   return lineas.join('\n')
 }
 
-// El corto, de una línea: un cuadrado por reto (verde si lo acertaste o lo
-// hiciste perfecto, amarillo si acertaste parte, rojo si nada, gris sin
-// jugar).
 export function textoCortoDeMiDia({ dia, resultados = {}, rachaDias = 0, enlace = ENLACE_RETOS } = {}) {
   const filas = filasDeMiDia(resultados)
   const hechos = filas.filter((f) => f.hecho).length
@@ -128,8 +92,6 @@ export function textoCortoDeMiDia({ dia, resultados = {}, rachaDias = 0, enlace 
   return partes.join(' · ')
 }
 
-// «Mi mes» (873): los últimos `n` días en filas de diez, con las cifras del
-// calendario. Gris sin jugar, amarillo uno o dos retos, verde tres o más.
 export function textoDeMiMes({ dias = {}, hoy, n = 30, jugados = 0, mejorRacha = 0, perfectos = 0, enlace = ENLACE_RETOS } = {}) {
   const [y, m, d] = String(hoy).split('-').map(Number)
   const cuadros = []

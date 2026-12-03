@@ -1,9 +1,3 @@
-// La bienvenida en tres pasos (tanda 581). El porqué, en SCHEMA.md.
-//
-// Lo que se guarda: el nombre, qué te trae (`interests`, que antes eran
-// categorías del blog y ahora son «coleccionar / jugar / aprender») y
-// `onboarding_completed`. Y lo que cambia de verdad: no acaba en la
-// portada, acaba en LO QUE HAS ELEGIDO HACER.
 import { supabase } from './supabase.js'
 import { requireAuth, uniqueUsername, suggestedNameFromSession } from './app.js'
 import { icons } from './icons.js'
@@ -11,17 +5,11 @@ import { icons } from './icons.js'
 const $ = (id) => document.getElementById(id)
 const elegido = new Set()
 
-// Quien viene de una invitación de tienda (1067) no hace la bienvenida de
-// una persona: la confirmación del correo o Google pueden dejarle aquí sin
-// la `?i=`, y su alta sigue en /alta-tienda.
 try {
   const tienda = localStorage.getItem('pd-alta-tienda')
   if (tienda && /^[0-9a-f-]{36}$/i.test(tienda)) location.replace(`/alta-tienda?i=${tienda}`)
 } catch {}
 
-// Qué acción va primero según lo que te trae: la primera que hayas
-// marcado manda. Si marcas las tres, coleccionar: es lo que esta web
-// hace que ninguna otra en español.
 const ORDEN = ['coleccionar', 'jugar', 'aprender']
 
 function goToStep(n) {
@@ -48,8 +36,6 @@ function ordenarAcciones() {
 
 async function guardarPerfil(session, name) {
   const username = await uniqueUsername(name, session.user.id)
-  // upsert y no update: quien entra con Google puede no tener todavía
-  // fila en user_profiles, y un update no crearía ninguna.
   const { error } = await supabase.from('user_profiles').upsert({
     id: session.user.id,
     username,
@@ -62,12 +48,6 @@ async function guardarPerfil(session, name) {
   await apuntarPadrino(session)
 }
 
-// Si esta cuenta llegó por un enlace de invitación (/r/<usuario>, que
-// auth.js dejó apuntado en el navegador), aquí se hace efectivo: la
-// columna referred_by queda mirando al padrino, UNA sola vez. Los
-// premios los reparte el sistema de trofeos, cada cual en su sesión: el
-// invitado ya mismo (checkAchievements aquí) y el padrino la próxima
-// vez que entre. Sin la migración de referidos, no pasa nada.
 async function apuntarPadrino(session) {
   let padrino = null
   try {
@@ -95,18 +75,12 @@ async function apuntarPadrino(session) {
 }
 
 async function init() {
-  // Los iconos de las tarjetas: cada página pinta los suyos (no hay un
-  // pintor global de `data-icono`).
   for (const el of document.querySelectorAll('[data-icono]')) el.innerHTML = icons[el.dataset.icono]?.(20) || ''
   const session = await requireAuth()
   if (!session) return
 
-  // sin rango: es MI perfil durante la bienvenida, para saludarme por mi
-  // nombre (tanda 386).
   const { data: profile } = await supabase.from('user_profiles').select('display_name, username').eq('id', session.user.id).maybeSingle()
   const nameInput = $('onbNameInput')
-  // Si ya hay nombre guardado se respeta; si no, se sugiere el de la
-  // cuenta con la que ha entrado (Google lo manda en user_metadata).
   nameInput.value = profile?.display_name || profile?.username || suggestedNameFromSession(session)
 
   $('btnStep1Next').addEventListener('click', () => goToStep(2))

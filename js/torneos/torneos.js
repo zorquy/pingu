@@ -1,13 +1,3 @@
-// La página de torneos (/torneos): listar y crear. Parte del porte de
-// TrainerArena (ver CLAUDE.md, sección «Jugar»). Crear va en su ventana de
-// preguntas (js/torneos/crear.js, 1434).
-//
-// ABIERTA A TODO EL MUNDO (tanda 252 + pedido de Ibai del 2026-09-02):
-// la lista se ve con y sin cuenta, como las demás secciones — es el
-// escaparate. Apuntarse sí pide cuenta: la ficha manda al REGISTRO a
-// quien no la tenga. Quien decide qué datos salen es la política de la
-// base (supabase-migration-torneos-publico.sql). Crear sigue siendo
-// del equipo.
 import { supabase } from '../supabase.js'
 import { claveDeVista, pintarUltimaVista, guardarVista, tomarPartes, visiblesDe, vistaAlDia } from '../ultima-vista.js'
 import { escapeHtml, getSession, getProfile } from '../app.js'
@@ -27,20 +17,6 @@ import { filaArenaHtml, destacadoHtml, elegirDestacado, porMeses } from './arena
 
 const $ = (id) => document.getElementById(id)
 
-// ── La lista ──
-
-// Qué torneos son OFICIALES de PokeDoc.
-//
-// Nació en la tanda 246 deduciéndolo del creador: oficial = lo hizo un
-// admin. Con la creación abierta a todo el mundo (tanda 266) eso ya no
-// vale, y por dos motivos: hay torneos de gente que no es del equipo, y
-// un admin también quiere poder montarse una pachanga suya SIN el sello
-// de PokeDoc. Así que ahora es una casilla, `is_official`, que solo
-// administración puede marcar.
-//
-// El respaldo por creador se queda para el rato que va entre desplegar
-// esto y ejecutar la migración: sin la columna, `is_official` llega
-// `undefined` y la Copa Inaugural perdería su sello hasta entonces.
 let creadoresOficiales = new Set()
 
 function esOficial(t) {
@@ -48,31 +24,9 @@ function esOficial(t) {
   return creadoresOficiales.has(t.admin_id)
 }
 
-// Un torneo privado no sale en la lista para casi nadie, pero SÍ para
-// quien está dentro y para quien lo organiza: a ellos hay que decirles
-// que no lo va a ver el resto.
-// Desde la tanda 367 un torneo con código SE VE como los demás: la
-// chapa ya no avisa de que está escondido, avisa de que para apuntarse
-// hace falta la llave.
 const CHAPA_PRIVADO = () =>
   `<span class="torneo-privado" title="Para inscribirse hace falta el código que da quien organiza">${icons.lock(11)} Con código</span>`
 
-// ── La tarjeta de un torneo (tanda 297) ──
-//
-// Hasta hoy cada torneo era UNA LÍNEA de texto: no se veía quién iba
-// apuntado, la imagen del torneo cabía en 48 px y un torneo EN JUEGO
-// ahora mismo pesaba lo mismo que uno terminado hace un mes. PINGU:
-// «la web está muy chula y todo está bien pensado, pero necesitamos
-// modernizar las interfaces».
-//
-// Lo que decide el diseño: la tarjeta tiene que responder de un vistazo
-// a «¿me apunto?» o «¿qué está pasando?», y el resto es decoración.
-// Por eso hay UNA acción por tarjeta, y el estado manda sobre todo lo
-// demás.
-
-// Las caras de quien va apuntado. Un avatar de verdad si lo tiene, y si
-// no la inicial sobre un color sacado del mismo nombre (mismo truco que
-// el arte: estable, no aleatorio).
 function caraHtml(perfil) {
   const nombre = perfil?.username || '?'
   if (perfil?.avatar_url) {
@@ -81,13 +35,6 @@ function caraHtml(perfil) {
   return `<span class="torneo-cara" style="background:${colorDeNombre(nombre)}" title="${escapeHtml(nombre)}">${escapeHtml(nombre.slice(0, 1).toUpperCase())}</span>`
 }
 
-// Qué dice el botón, que es la única acción de la tarjeta. Lo que solo LLEVA a
-// la ficha dice «Ver» (1221, la maqueta de «La web como la portada»), con lo
-// largo para el lector de pantalla; lo que hace algo distinto (apuntarse, el
-// directo, seguir editando) lo sigue diciendo entero. Apuntarse de
-// verdad se hace en la FICHA (ahí está el aviso de decklist, el código
-// del torneo privado y la lista de espera): esto lleva allí, no hace el
-// trabajo. Un botón que promete más de lo que hace es peor que ninguno.
 function accionDe(t, miEstado, pausa = false) {
   if (t.status === 'draft') return { texto: 'Seguir editando', corto: 'Editar', clase: 'btn-secondary' }
   if (t.status === 'registration_open') {
@@ -104,27 +51,15 @@ function accionDe(t, miEstado, pausa = false) {
   return { texto: 'Ver el torneo', corto: 'Ver', clase: 'btn-secondary' }
 }
 
-// La estructura en dos palabras. `textoFormato` de comun.js es la frase
-// larga de la ficha («3 suizas BO3 + top 4 BO3 · 30 min/ronda»): en una
-// tarjeta se lee como un trabalenguas, así que aquí va troceada en
-// etiquetas sueltas y esta es la primera.
 function estructuraCorta(t) {
   return t.format === 'league' ? `Liga de ${numJornadas(t)} jornadas${rondasPorJornada(t) > 1 ? ` × ${rondasPorJornada(t)} rondas` : ''}` : `${t.swiss_rounds} rondas suizas`
 }
 
-// Tu próximo torneo, en la banda (1215, de la propuesta del repaso): cuándo
-// es (y cuánto falta), las plazas, desde qué hora es el check-in y los dos
-// caminos: tu lista (la pestaña Jugar de la ficha) y el torneo. Puro.
-// Desde la 1398 («PokeDoc en modo app», PINGU: «más visual, no demasiado
-// texto») es un cartel: los días que faltan en una losa grande y la línea de
-// datos se queda en el día, la hora y las plazas.
 export function proximoHtml(t, ocupadas = 0, ahora = Date.now()) {
   const inicio = new Date(t.start_at)
   const dias = Math.max(0, Math.round((new Date(inicio.getFullYear(), inicio.getMonth(), inicio.getDate()) - new Date(new Date(ahora).getFullYear(), new Date(ahora).getMonth(), new Date(ahora).getDate())) / 864e5))
   const cuando = dias === 0 ? 'hoy' : dias === 1 ? 'mañana' : `en ${dias} días`
   const hora = (d) => d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
-  // En persona no hay check-in en la web: se entra por la puerta, con el QR
-  // de tu entrada (1452). Decía «check-in desde las 16:55» igualmente.
   const enPersona = t.modalidad === 'presencial'
   const checkin = enPersona ? 'entrada en la puerta' : Number(t.checkin_minutes) > 0 ? `check-in desde las ${hora(new Date(inicio.getTime() - Number(t.checkin_minutes) * 6e4))}` : ''
   const plazas = t.max_players == null ? `${ocupadas} inscrito${ocupadas === 1 ? '' : 's'}` : `${ocupadas} de ${t.max_players} plazas`
@@ -138,18 +73,6 @@ export function proximoHtml(t, ocupadas = 0, ahora = Date.now()) {
     <span class="t-proximo-botones">${enPersona ? `<a class="btn-secondary" href="${url}&ver=torneo">Tu entrada</a>` : `<a class="btn-secondary" href="${url}&ver=jugar">Tu lista</a>`}<a class="btn-primary" href="${url}">Ver el torneo</a></span>`
 }
 
-// ── Una fila por torneo (1454, la agenda) ──
-//
-// Hasta la 1453 cada torneo era un cartel con su degradado: en el móvil
-// cabían dos y medio por pantalla, las chapas se apilaban encima del nombre
-// y lo que decide («¿cuándo?, ¿dónde?, ¿queda sitio?») iba en letra pequeña
-// debajo. Ahora es UNA fila: el día a la izquierda, el nombre y dónde se
-// juega en medio, las plazas y un botón a la derecha. En el PC, además,
-// quién lo organiza. La foto del torneo, si la tiene, se ve en la ficha.
-//
-// Los nombres de siempre se quedan (`torneo-tarjeta`, `torneo-nombre`,
-// `torneo-pie-accion`, `torneo-ocupacion-cifra`, `torneo-tarjeta-mas`):
-// el «⋯», Borrar y Duplicar los recogen por ellos.
 const DIA_SEMANA = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb']
 function filaHtml(t, datos) {
   const { ocupadas = 0, miEstado = null, organizador = null, organiza = '', campeonPerfil = null, soyCampeon = false, puedeBorrar = false, puedeDuplicar = false, rondas = null, deTienda = false, tramo = null, puesto = null } = datos || {}
@@ -162,8 +85,6 @@ function filaHtml(t, datos) {
   const url = `/torneo?slug=${encodeURIComponent(t.slug)}`
   const enPersona = t.modalidad === 'presencial'
   const ciudad = ciudadDe(t)
-  // El día: hoy manda la hora (y si se juega ya, lo dice); esta semana, el
-  // día de la semana; más adelante y lo pasado, el mes.
   const losa = tramo === 'hoy'
     ? { b: hora, s: viva ? 'ahora' : estado.pausa ? 'pausa' : 'hoy', clase: viva ? 'viva' : 'hoy' }
     : { b: String(fecha.getDate()), s: tramo === 'semana' ? DIA_SEMANA[fecha.getDay()] : mes, clase: '' }
@@ -171,8 +92,6 @@ function filaHtml(t, datos) {
   const donde = enPersona
     ? `<span class="torneo-fila-donde persona">${chapaTipoHtml('persona', { texto: ciudad || t.lugar || 'En persona' })}</span>`
     : `<span class="torneo-fila-donde">${chapaTipoHtml('online')}</span>`
-  // Lo de la segunda línea, en orden de lo que más decide: dónde, la hora
-  // (si no la dice ya la losa), los premios, el precio y la estructura.
   const precio = textoDePrecio(t.precio_entrada, { deTienda })
   const sub = [
     donde,
@@ -181,10 +100,6 @@ function filaHtml(t, datos) {
     !hecho && hayPremios(t) ? `<span class="torneo-fila-premio">${icons.trophy(12)} ${escapeHtml(resumenDePremios(t))}</span>` : '',
     !hecho && precio ? `<span class="torneo-fila-precio">${escapeHtml(precio)}</span>` : '',
   ].filter(Boolean).join('')
-  // Las chapas van detrás del nombre, pequeñas y en una sola línea.
-  // Un color por tipo (1462): en juego rojo, liga violeta, oficial oro y se
-  // repite rosa. «Tienda» ya no va aparte: es un torneo en persona y lo dice
-  // su chapa verde (y quién organiza, a la derecha).
   const chapas = [
     viva ? chapaTipoHtml('vivo', { texto: estado.texto }) : '',
     t.status === 'registration_closed' ? `<span class="torneo-estado ${estado.clase}">${escapeHtml(estado.texto)}</span>` : '',
@@ -195,8 +110,6 @@ function filaHtml(t, datos) {
     !hecho && textoDeRepite(t) ? chapaTipoHtml('repite', { texto: textoDeRepite(t) }) : '',
     t.is_private ? CHAPA_PRIVADO() : '',
   ].filter(Boolean).join('')
-  // La tercera columna: quién organiza; en un terminado, quién ganó, con su
-  // cara y los Pokémon de su mazo (los pone arte-meta.js en `data-torneo`).
   const quien = hecho
     ? campeonPerfil
       ? `<span class="torneo-campeon">${icons.trophy(13)}<span class="torneo-fila-mazo torneo-arte con-meta" data-torneo="${escapeHtml(String(t.id))}"></span>${caraHtml(campeonPerfil)}<span class="torneo-campeon-texto"><b>${escapeHtml(campeonPerfil.username)}</b><small data-mazo-de="${escapeHtml(String(t.id))}">Campeón</small></span></span>`
@@ -216,8 +129,6 @@ function filaHtml(t, datos) {
           ? '<span class="torneo-fila-puesto suave">Jugaste</span>'
           : ''
     : `<span class="torneo-ocupacion">${sinLimite ? '' : `<span class="torneo-ocupacion-barra ${porcentaje >= 80 ? 'apurada' : ''}"><span class="torneo-ocupacion-relleno" style="width:${porcentaje}%"></span></span>`}<span class="torneo-ocupacion-cifra">${sinLimite ? `${ocupadas} inscrito${ocupadas === 1 ? '' : 's'}` : `${ocupadas}/${t.max_players}`}</span></span>`
-  // El botón. Lo tuyo abierto dice «Inscrito» en verde (y lleva a la ficha);
-  // en persona con plaza a pedir, «Pedir plaza».
   const accion = t.status === 'registration_open' && !miEstado && enPersona && (t.inscripcion || 'pedir') === 'pedir'
     ? { texto: 'Pedir plaza', clase: 'torneo-btn-apuntarse' }
     : viva && miEstado === 'active'
@@ -250,8 +161,6 @@ function filaHtml(t, datos) {
   </article>`
 }
 
-// El cartel de un torneo suelto (1463), con lo mismo que decide su fila: el
-// botón, quién organiza, dónde, la estructura, el precio y los premios.
 function cartelDe(t, { ocupadas = 0, miEstado = null, rondas = null, gente = {} } = {}) {
   const estado = estadoDeTorneo(t, rondas)
   const viva = t.status === 'in_progress' && !estado.pausa
@@ -280,22 +189,12 @@ function cartelDe(t, { ocupadas = 0, miEstado = null, rondas = null, gente = {} 
     precio: escapeHtml(textoDePrecio(t.precio_entrada, { deTienda: esTorneoDeTienda(t, gente) }) || ''),
     premio: hayPremios(t) ? resumenDePremios(t) : '',
     repite: textoDeRepite(t),
-    // «Con código» también en el cartel: quien lo ve sabe antes de entrar que
-    // hace falta (la 367).
     privado: t.is_private ? CHAPA_PRIVADO() : '',
     // Tu torneo lleva su borde también en juego (la 1393), como su fila.
     mio: miEstado === 'active',
   })
 }
 
-// ── La barra del torneo que estás jugando AHORA (tanda 297) ──
-//
-// Es lo primero que quiere quien entra a /torneos un domingo por la
-// tarde: cuánto queda de ronda y por dónde se vuelve a su mesa. Antes
-// había que encontrar tu torneo entre los demás, entrar y buscar.
-//
-// Solo se pide la ronda cuando HAY un torneo tuyo en juego: quien no
-// esté jugando nada no paga ninguna consulta de más.
 let relojVivo = null
 let relojLigas = null
 
@@ -304,8 +203,6 @@ function textoCuenta(ms) {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 }
 
-// «Después: …» (1454): el siguiente torneo tuyo en una línea bajo el
-// combate, en vez de un segundo cartel que empujaba la lista hacia abajo.
 function despuesHtml(t) {
   const d = new Date(t.start_at)
   const hoy = new Date()
@@ -335,8 +232,6 @@ async function pintarVivo(torneo, despues = null) {
     .eq('status', 'active')
     .limit(1)
   const ronda = (rondas || [])[0] || null
-  // Tu mesa y contra quién (1454): lo primero que se busca al volver a la
-  // lista en mitad de una ronda. Dos consultas, y solo cuando juegas.
   const yo = quienMira.session?.user?.id || null
   let mesa = null
   if (ronda?.id && yo) {
@@ -348,8 +243,6 @@ async function pintarVivo(torneo, despues = null) {
       mesa = mia.is_bye || !rival ? 'Descansas esta ronda' : `Mesa ${mia.table_number}${perfilRival?.username ? ` · contra ${perfilRival.username}` : ''}`
     }
   }
-  // Las rondas de verdad (1346): las suizas y, si hay corte, «Top N» detrás;
-  // en el corte, la ronda dice «Top cut», no «Ronda 4 de 3».
   const total = torneo.swiss_rounds || 0
   const enCorte = ronda?.phase === 'top_cut'
   const rotuloRonda = !ronda
@@ -372,8 +265,6 @@ async function pintarVivo(torneo, despues = null) {
     </span>
     ${despues ? despuesHtml(despues) : ''}`
   if (!ronda?.ends_at) return
-  // El reloj del navegador es ORIENTATIVO, igual que en la ficha: quien
-  // cierra la ronda de verdad es el barredor por minuto del servidor.
   const fin = new Date(ronda.ends_at).getTime()
   const marcador = $('torneoVivoReloj')
   const tic = () => {
@@ -383,11 +274,6 @@ async function pintarVivo(torneo, despues = null) {
   relojVivo = setInterval(tic, 1000)
 }
 
-// El «Mis torneos» del menú de cuenta llega con #mios: la agenda abre con el
-// filtro «Los míos» puesto (ver `filtroLista`, más abajo).
-
-// LA SEMANA DE UN VISTAZO (790, PA15): los siete días desde hoy, cada uno
-// con sus torneos como puntos y la hora del primero. Pura para la prueba.
 const DIAS_CORTOS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb']
 export function semanaDeTorneos(torneos, ahora = new Date()) {
   const dias = []
@@ -403,8 +289,6 @@ export function semanaDeTorneos(torneos, ahora = new Date()) {
   return dias
 }
 
-// La semana solo sale en la vista de calendario (1164, J1): en «Lista» eran
-// siete casillas que no hacían nada, la segunda de tres filas de mandos.
 function mostrarSemana() {
   const caja = $('torneosSemana')
   if (caja) caja.classList.toggle('hidden', !(caja.dataset.hay === '1' && vistaTorneos === 'calendario'))
@@ -427,10 +311,6 @@ function pintarSemana(torneos) {
   mostrarSemana()
 }
 
-// En el teléfono (1040), el calendario y «+» van DELANTE de los chips, en
-// la misma fila que se desliza: se mueve la caja de verdad (con sus
-// manejadores) y vuelve a la cabecera antes de repintar, en el PC y en la
-// vista de calendario (los chips son de la lista).
 const telefono = typeof matchMedia === 'function' ? matchMedia('(max-width: 599px)') : { matches: false, addEventListener() {} }
 function colocarMandosTorneos({ aCasa = false } = {}) {
   const acciones = document.querySelector('.torneos-heroe-acciones')
@@ -439,42 +319,17 @@ function colocarMandosTorneos({ aCasa = false } = {}) {
   const chips = $('listaTorneos')?.querySelector('.torneo-pestanas-chips')
   const listaALaVista = !aCasa && chips && !$('listaTorneos').classList.contains('hidden')
   const enLista = telefono.matches && listaALaVista
-  // El botón del calendario vuelve a su sitio (delante de «Crear») antes de
-  // colocar nada: en el PC se muda al final de la fila de filtros.
   const icono = $('torneosVistaIcono')
   if (icono && icono.parentElement !== acciones) acciones.prepend(icono)
   if (enLista) chips.prepend(acciones)
   else if (acciones.parentElement !== casa) casa.append(acciones)
   casa.classList.toggle('torneos-heroe-vacia', Boolean(enLista))
-  // En el PC (1462) Lista/Calendario es UN botón redondo al final de la fila
-  // de filtros, después de la lupa (antes, el conmutador de dos delante de
-  // los chips: dos mandos más en una fila que ya no se leía).
   if (icono && !telefono.matches && listaALaVista) chips.append(icono)
 }
 telefono.addEventListener?.('change', () => colocarMandosTorneos())
 
-// ── La agenda (1454), los filtros (1455) y los terminados (1456) ──
-//
-// Antes eran pestañas de estado (Tus torneos · Abiertas · Por empezar · En
-// juego · Terminados · Borradores): para saber qué había el sábado había que
-// mirar en tres, y dentro no iban por fecha. Ahora lo que viene va en UNA
-// lista por días (Hoy · Esta semana · Más adelante) y lo de arriba son
-// filtros que la recortan: Los míos, Online, En persona (con su ciudad),
-// Oficiales y Ligas, y el buscador.
-//
-// LOS TERMINADOS (PINGU: «¿qué pasa con los torneos terminados? ¿deberían
-// salir en otro sitio? ¿se van hacia abajo? ¿con filtro?»): no se mezclan con
-// lo que viene, que es a lo que se viene aquí. Abajo del todo van los tres
-// últimos («Últimos resultados»), y «Terminados» es su propia vista, con los
-// mismos filtros, por meses, con quién ganó y tu puesto. Se llega por el chip
-// del final de la fila, por el botón de abajo o con /torneos#terminados.
-//
-// LOS BORRADORES, solo de quien los creó (ver `borradoresDe`), arriba del
-// todo, que es lo que su dueño viene a terminar.
 let agenda = null
 let filtroLista = window.location.hash === '#mios' ? 'mios' : 'todos'
-// Las tres pestañas de la lista (Arena limpia): Próximos · En juego ·
-// Terminados, del mismo ancho. #terminados y #en-juego abren la suya.
 let vistaLista = window.location.hash === '#terminados' ? 'hechos' : window.location.hash === '#en-juego' ? 'vivo' : 'proximos'
 let buscaLista = ''
 let ciudadLista = (() => { try { return localStorage.getItem('pokedoc-torneos-ciudad') || null } catch { return null } })()
@@ -486,12 +341,6 @@ function chipsDeFiltroHtml() {
   const ciudades = ciudadesDe(base)
   const persona = filtroLista === 'persona'
   const nPersona = base.filter((t) => t.modalidad === 'presencial').length
-  // Cuatro mandos y no nueve (1462, PINGU: «los filtros son demasiados, no se
-  // lee todo a la primera»): Todos, Online y En persona (con su ciudad), cada
-  // uno con su color y cuántos hay; la lupa y el calendario, al final. Fuera
-  // de la fila: Oficiales y Ligas (se ven solos por su chapa de color), Los
-  // míos (lo tuyo está en «Tu próximo torneo» y en Mis partidas; #mios sigue
-  // valiendo) y Terminados (su botón «Ver los N terminados» al final).
   const cuenta = (n) => ` <span class="torneo-pestana-cuenta">${n}</span>`
   const chip = (id, texto, n, tipo = '') => `<button type="button" class="chip-filtro${filtroLista === id ? ' activa' : ''}"${tipo ? ` data-tipo-torneo="${tipo}"` : ''} data-filtro-lista="${id}" aria-pressed="${filtroLista === id}">${texto}${cuenta(n)}</button>`
   return `
@@ -580,8 +429,6 @@ function cuerpoProximosHtml() {
   }
   const lista = filtrados(proximos)
   const hoy = new Date()
-  // Lo próximo en grande (1463): los tres primeros, en carteles; el resto,
-  // en filas por días, como antes.
   const conFiltro = filtroLista !== 'todos' || Boolean(buscaLista)
   if (lista.length || !conFiltro) partes.push(cartelesHtml(lista.slice(0, CARTELES).map((t) => agenda.cartel(t)), { conSesion: agenda.conSesion, conFiltro }))
   const resto = lista.slice(CARTELES)
@@ -594,10 +441,6 @@ function cuerpoProximosHtml() {
   if (!lista.length && conFiltro) partes.push(vacioDeFiltrosHtml('No hay torneos con estos filtros.'))
   const ultimos = filtrados(hechos).sort((a, b) => new Date(b.start_at) - new Date(a.start_at))
   if (ultimos.length) {
-    // Campeones (1464): los últimos, en carteles dorados; el que no tiene
-    // campeón que enseñar, en su fila de siempre.
-    // Los tres últimos CON campeón: un cancelado no es un campeón y se
-    // quedaba en medio como fila (PINGU, 2026-11-26); sigue en Terminados.
     const carteles = []
     for (const t of ultimos) {
       if (carteles.length >= ULTIMOS_RESULTADOS) break
@@ -644,8 +487,6 @@ function pintarCuerpoAgenda() {
   if (franja) franja.classList.toggle('hidden', vistaLista === 'hechos')
   // Los Pokémon del mazo de cada campeón, en las filas que se acaban de pintar.
   if (caja.querySelector('.torneo-fila-mazo, .t-campeon-mazo, .tf-campeon-mazo')) import('./arte-meta.js').then((m) => m.ponerArteDeCampeones(caja, agenda.hechos)).catch(() => {})
-  // Los carteles (1463): los mazos del meta en los que no tienen imagen, lo
-  // que le falta a la liga (podio, tu puesto, listas) y su reloj si se juega.
   if (caja.querySelector('.t-cartel-arte')) import('./arte-meta.js').then((m) => m.ponerArteDelMeta(caja)).catch(() => {})
   completarLigasEnCarteles(caja)
   ponerRelojesDeLiga(caja)
@@ -654,8 +495,6 @@ function pintarCuerpoAgenda() {
 function pintarFiltros() {
   const nav = $('listaTorneos')?.querySelector('.torneos-filtros')
   if (!nav) return
-  // Lo que se mudó a la fila (el conmutador del PC, los botones del móvil)
-  // vuelve a casa antes de repintarla, y luego se coloca otra vez.
   colocarMandosTorneos({ aCasa: true })
   const foco = document.activeElement?.id === 'torneosBuscar'
   nav.innerHTML = chipsDeFiltroHtml()
@@ -679,8 +518,6 @@ function cambiarVista(vista) {
   pintarCuerpoAgenda()
 }
 
-// Los mandos de la agenda, delegados en la lista: la fila se repinta entera
-// con cada cambio y los manejadores sueltos se perderían.
 function engancharAgenda() {
   const lista = $('listaTorneos')
   if (!lista || lista.dataset.agenda) return
@@ -710,10 +547,6 @@ function engancharAgenda() {
       return pintarCuerpoAgenda()
     }
   })
-  // El menú de ciudades se pinta FUERA de la fila, colgado de la página: en
-  // el móvil la fila se desliza de lado y su `overflow` lo recortaba entero.
-  // Se coloca bajo su chip al abrirse y se cierra al elegir, al tocar fuera
-  // o si la página se mueve.
   const cerrarCiudades = () => {
     document.getElementById('torneosCiudadMenu')?.remove()
     const d = lista.querySelector('details.torneos-ciudad[open]')
@@ -735,8 +568,6 @@ function engancharAgenda() {
       if (!b) return
       filtroLista = 'persona'
       ciudadLista = b.dataset.ciudad || null
-      // La ciudad elegida se queda para la próxima vez (la de quien vive en
-      // Bilbao es casi siempre Bilbao).
       try { ciudadLista ? localStorage.setItem('pokedoc-torneos-ciudad', ciudadLista) : localStorage.removeItem('pokedoc-torneos-ciudad') } catch {}
       cerrarCiudades()
       pintarFiltros()
@@ -744,11 +575,6 @@ function engancharAgenda() {
     })
     document.body.append(menu)
   }, true)
-  // Los «⋯» de cada fila (1511, PINGU: «se abre hacia arriba, pero no se
-  // ve»). Se abría siempre hacia arriba y, en la primera fila, se metía bajo
-  // la barra de filtros. Ahora va hacia abajo y solo sube si abajo no cabe
-  // y arriba sí. Se cierra al tocar fuera o al elegir Duplicar (Borrar no:
-  // va en dos toques y el primero solo pide confirmarlo).
   lista.addEventListener('toggle', (e) => {
     const d = e.target
     if (!d.matches?.('details.torneo-tarjeta-mas') || !d.open) return
@@ -785,8 +611,6 @@ function engancharAgenda() {
     const i = Math.round(fila.scrollLeft / (ancho + 12))
     puntos.forEach((p, k) => p.classList.toggle('on', k === i))
   }, true)
-  // La lupa del móvil (1462): un botón redondo que se abre a lo ancho de la
-  // fila al tocarlo y se cierra al salir si no se ha escrito nada.
   lista.addEventListener('click', (e) => {
     const lupa = e.target.closest('.torneos-buscar')
     if (!lupa || lupa.classList.contains('abierta') || !telefono.matches) return
@@ -805,21 +629,11 @@ function engancharAgenda() {
   })
 }
 
-// Cuántos torneos terminados se enseñan de golpe. Antes se cortaba en
-// 10 y no había manera de ver el resto: el historial de la comunidad
-// se perdía por el borde. Ahora el corte lo levanta un botón.
 const TERMINADOS_DE_GOLPE = 10
 let verTodosLosTerminados = false
-// Quién está mirando, guardado para los repintados que nacen de un
-// clic suelto («ver más», borrar una fila) y no tienen a mano ni la
-// sesión ni el perfil.
 let quienMira = { session: null, perfil: null }
 const recargarLista = () => cargarLista(quienMira.session, quienMira.perfil)
 
-// LAS LIGAS EN CURSO, EN SU CARTEL (1463; antes una franja aparte, 1303). La
-// tarjeta sale entera con las rondas que ya se tienen; el podio, tu puesto y
-// «N de M ya han mandado lista» caen después en su hueco. Lo que llega se
-// guarda: los filtros repintan la agenda entera y no se vuelve a preguntar.
 const ligaCompletada = new Map()
 const HUECOS_DE_LIGA = ['[data-lc-podio]', '[data-lc-tu]', '[data-lc-listas]', '[data-lc-boton]']
 function completarLigasEnCarteles(caja) {
@@ -844,8 +658,6 @@ function completarLigasEnCarteles(caja) {
     })
   )
 }
-// El reloj de la ronda en una liga en vivo (1346), con el mismo tictac
-// orientativo que el aviso de arriba.
 function ponerRelojesDeLiga(caja) {
   if (relojLigas) clearInterval(relojLigas)
   relojLigas = null
@@ -859,17 +671,12 @@ function ponerRelojesDeLiga(caja) {
 async function cargarLista(session, perfil = null) {
   quienMira = { session, perfil }
   const vacio = $('torneosVacio')
-  // La lista de la última vez, ya (894); la clave lleva a quien mira,
-  // porque la tarjeta dice si ESTÁS inscrito.
   const clave = claveDeVista('torneos', session?.user?.id)
   pintarUltimaVista(clave)
   const guardar = () => {
     vistaAlDia()
     guardarVista(clave, tomarPartes(['torneoVivo', 'torneosLigas', 'torneosSemana', 'listaTorneos', 'torneosVacio']), { visibles: visiblesDe(['torneoVivo', 'torneosLigas', 'torneosSemana', 'torneosVacio']) })
   }
-  // Los torneos y las inscripciones no dependen una de otra: a la vez
-  // (894, R3). Una sola consulta de inscripciones da la ocupación de cada
-  // torneo Y mi estado (la sección es solo-admins: la RLS deja leerlo todo).
   const [{ data, error }, { data: inscripciones }] = await Promise.all([
     supabase
       .from('tournaments')
@@ -881,14 +688,9 @@ async function cargarLista(session, perfil = null) {
       .select('tournament_id, user_id, status, dropped_after_round_id'),
   ])
   const torneos = data || []
-  // El calendario pinta sobre esta misma lista: se guarda y, si es la
-  // vista activa, se repinta con lo recién traído.
   torneosCargados = torneos
   pintarCalendario()
   const ocupadasDe = {}
-  // Los que JUGARON un terminado (1468): los que siguen y los que se
-  // retiraron por el camino. Con solo los «active», un torneo con bajas salía
-  // con menos gente de la que se sentó a jugar.
   const jugaronDe = {}
   const miEstado = {}
   for (const i of inscripciones || []) {
@@ -897,30 +699,14 @@ async function cargarLista(session, perfil = null) {
     }
     // Quien se borró ANTES de empezar no jugó (sin ronda, como en la gloria).
     if (i.status === 'active' || (i.status === 'dropped' && i.dropped_after_round_id)) jugaronDe[i.tournament_id] = (jugaronDe[i.tournament_id] || 0) + 1
-    // `session?.user` y no `session.user`: sin cuenta esto reventaba, y
-    // hasta la 252 daba igual porque la página echaba a quien no fuese
-    // admin. Ahora entra cualquiera.
     if (session?.user && i.user_id === session.user.id) miEstado[i.tournament_id] = i.status
   }
 
-  // Las rondas de las ligas en juego (850), para saber cuáles están ENTRE
-  // JORNADAS: en la base siguen `in_progress` toda la temporada, pero entre
-  // una jornada y la siguiente no se está jugando nada. Si falla, se queda
-  // en «no se sabe» y se pintan como siempre.
   const rondasDe = {}
-  // Arena limpia: las rondas de TODO lo que está en juego (no solo de las
-  // ligas), para que su fila diga «R3 de 5» en la pestaña En juego.
   const ligasEnJuego = torneos.filter((t) => t.status === 'in_progress').map((t) => t.id)
-  // Y las de los CANCELADOS (1501), en la misma consulta: hasta dónde se jugó
-  // decide si van en Terminados y qué dice su fila.
   const cancelados = torneos.filter((t) => t.status === 'cancelled').map((t) => t.id)
   const conRondas = [...ligasEnJuego, ...cancelados]
 
-  // UNA consulta de perfiles para dos cosas: quién de los creadores es
-  // admin del sitio (→ torneos oficiales) y la cara y el nombre de quien
-  // organiza y de quien ganó. Las caras de los inscritos se fueron con las
-  // tarjetas (1454): la fila dice cuántos son, y quiénes, la ficha. Si
-  // falla, la lista sigue sin caras ni nombres.
   const quienes = new Set()
   for (const t of torneos) {
     if (t.admin_id) quienes.add(t.admin_id)
@@ -928,8 +714,6 @@ async function cargarLista(session, perfil = null) {
     // El 2.º y el 3.º del podio guardado, para los carteles de Campeones (1464).
     if (t.status === 'finished' && Array.isArray(t.podium)) t.podium.slice(1, 3).forEach((u) => u && quienes.add(u))
   }
-  // Las caras de los tres primeros apuntados de lo que viene (Arena limpia):
-  // la fila dice quién va, no solo cuántos.
   const primerosDe = {}
   for (const i of inscripciones || []) {
     if (i.status !== 'active') continue
@@ -937,8 +721,6 @@ async function cargarLista(session, perfil = null) {
     if (l.length < 3) l.push(i.user_id)
   }
   for (const t of torneos) if (!['finished', 'cancelled'].includes(t.status)) (primerosDe[t.id] || []).forEach((u) => quienes.add(u))
-  // Las rondas de las ligas y los perfiles salen de lo ya traído y no
-  // dependen una de otra: a la vez (894, R3).
   const [rondasRes, perfilesRes] = await Promise.all([
     conRondas.length
       ? supabase.from('rounds').select('id, tournament_id, round_number, status, phase, started_at, closed_at, ends_at').in('tournament_id', conRondas)
@@ -946,9 +728,6 @@ async function cargarLista(session, perfil = null) {
     quienes.size
       ? supabase
           .from('user_profiles')
-          // sin rango: aquí `is_admin` NO es un rango que pintar — es quién
-          // puede poner el sello de OFICIAL de PokeDoc. Y el nombre del
-          // organizador va como texto en la tarjeta (tanda 386).
           .select('id, username, avatar_url, is_admin, tipo')
           .in('id', [...quienes])
       : Promise.resolve(null),
@@ -965,14 +744,6 @@ async function cargarLista(session, perfil = null) {
     creadoresOficiales = new Set(perfiles.filter((p) => p.is_admin).map((p) => p.id))
   }
 
-  // ── EL VACÍO DICE DE QUÉ ES, Y NO NOMBRA UN BOTÓN QUE NO ESTÁ (510) ──
-  //
-  // Decía siempre «crea el primero con el botón de arriba». Pero ese
-  // botón se ESCONDE sin sesión (`btnNuevoTorneo`, unas líneas más
-  // abajo), así que quien llega sin cuenta —y /torneos es el escaparate
-  // abierto, por la tanda 252— leía que pulsara un botón que no existe en
-  // su pantalla. Y si la consulta FALLA, también decía «no hay ningún
-  // torneo»: un fallo nuestro presentado como un dato.
   vacio.classList.toggle('hidden', torneos.length > 0)
   if (!torneos.length) {
     vacio.textContent = error
@@ -988,14 +759,10 @@ async function cargarLista(session, perfil = null) {
       tramo,
       ocupadas: ocupadasDe[t.id] || 0,
       miEstado: miEstado[t.id] || null,
-      // «Organiza el equipo» y no el nombre del admin: un torneo oficial
-      // lo firma PokeDoc, no la persona que le dio al botón.
       organiza: esOficial(t) ? 'Organiza el equipo' : gente[t.admin_id]?.username ? `Organiza ${gente[t.admin_id].username}` : '',
       organizador: esOficial(t) ? null : gente[t.admin_id] || null,
       campeonPerfil: t.status === 'finished' ? gente[t.champion_id] || null : null,
       soyCampeon: Boolean(yo && t.status === 'finished' && t.champion_id === yo),
-      // Tu puesto en un terminado sale del podio guardado (como en el
-      // perfil, 1395): fuera del podio, «Jugaste».
       puesto: yo && Array.isArray(t.podium) && t.podium.indexOf(yo) > 0 ? t.podium.indexOf(yo) + 1 : null,
       puedeBorrar: puedeBorrarTorneo(perfil, t, yo),
       puedeDuplicar: Boolean(yo) && ['finished', 'cancelled'].includes(t.status),
@@ -1003,16 +770,6 @@ async function cargarLista(session, perfil = null) {
       deTienda: esTorneoDeTienda(t, gente),
     })
 
-  // «Por empezar» y «En juego» son cosas distintas (248) y lo siguen siendo
-  // en la chapa de cada fila; en la agenda van juntos, por fecha. Una LIGA EN
-  // CURSO (1303) va en su franja de arriba, con sus jornadas y su
-  // clasificación, y no repetida en la agenda (sí con «Los míos»). Solo si se
-  // saben sus rondas: si no, va donde iba.
-  //
-  // Desde la 1463 una liga en curso va DENTRO de la agenda, como un cartel
-  // más (ya no en su franja): por la fecha de su próxima jornada, y «en
-  // juego» solo mientras se juega una. Así la agenda nunca dice que no hay
-  // nada que jugar con una jornada mañana.
   const ligasEnCurso = torneos.filter((t) => t.format === 'league' && t.status === 'in_progress' && rondasDe[t.id])
   const enCartelDeLiga = new Set(ligasEnCurso.map((t) => String(t.id)))
   const siguienteDe = new Map(ligasEnCurso.map((t) => [String(t.id), jornadasDeLiga(t, rondasDe[t.id]).siguiente]))
@@ -1022,35 +779,20 @@ async function cargarLista(session, perfil = null) {
     cuando: (t) => siguienteDe.get(String(t.id))?.fecha || t.start_at,
     enJuego: (t) => t.status === 'in_progress' && (enCartelDeLiga.has(String(t.id)) ? siguienteDe.get(String(t.id))?.estado === 'en_juego' : !enPausa(t)),
   })
-  // TERMINADOS (1501): los que acabaron y los cancelados en los que se jugó
-  // algo (la Liga FDN, 7 jornadas: su clasificación, resultados y listas). Uno
-  // cancelado sin jugar ninguna ronda no tiene nada que mirar: solo lo siguen
-  // viendo quien lo organizó (para duplicarlo o borrarlo) y quien estaba
-  // apuntado. Si no se sabe hasta dónde se jugó (falló la consulta de rondas),
-  // va como siempre.
   const hastaDe = (t) => (t.status === 'cancelled' ? hastaDondeSeJugo(t, rondasDe[t.id] || null) : null)
   const esMio = (t) => Boolean(miEstado[t.id]) || (Boolean(yo) && t.admin_id === yo)
   const acabados = torneos.filter((t) => t.status === 'finished' || (t.status === 'cancelled' && (hastaDe(t)?.jugada !== false || esMio(t))))
-  // Quién iba primero en cada cancelado a medias (se rellena después de
-  // pintar: hacen falta sus mesas y resultados).
   const liderDe = {}
   const franja = $('torneosLigas')
   if (franja) { franja.hidden = true; franja.innerHTML = '' }
 
   pintarSemana(conJornadas(torneos))
-  // Tu próximo torneo (1215): el más cercano en el que estás inscrito y que
-  // todavía no ha empezado.
   const proximo = torneos
     .filter((t) => miEstado[t.id] && miEstado[t.id] !== 'dropped' && ['registration_open', 'registration_closed'].includes(t.status) && new Date(t.start_at) > Date.now() - 36e5)
     .sort((a, b) => new Date(a.start_at) - new Date(b.start_at))[0]
-  // El tuyo en juego: el que manda arriba. Si hubiera dos (raro pero
-  // posible), el que empezó antes — es el que lleva prisa. Una liga en curso
-  // con sus rondas ya va EN VIVO en su tarjeta de la franja (1346).
   const vivo = torneos
     .filter((t) => t.status === 'in_progress' && miEstado[t.id] === 'active' && !enPausa(t) && !(t.format === 'league' && rondasDe[t.id]))
     .sort((a, b) => new Date(a.start_at) - new Date(b.start_at))[0] || null
-  // LO TUYO EN UNA PIEZA (1454): jugando, el combate manda y el próximo va
-  // en una línea debajo («Después: …»); sin jugar, el próximo es el cartel.
   const vivoListo = pintarVivo(vivo, proximo || null)
   const cajaProximo = $('torneosProximo')
   if (cajaProximo) {
@@ -1059,15 +801,10 @@ async function cargarLista(session, perfil = null) {
     cajaProximo.hidden = !enCartel
     document.querySelector('.torneos-heroe')?.classList.toggle('con-proximo', Boolean(enCartel))
   }
-  // Las cifras de la banda (1212), de los torneos ya cargados.
-  // «En juego» cuenta también las ligas en curso (1303), y si solo hay ligas
-  // lo dice: «1 liga en curso» (entre jornadas una liga no «se juega»).
   for (const [id, n] of [['tNAbiertas', abiertas.length], ['tNEnJuego', enJuego.length + ligasEnCurso.length], ['tNTerminados', acabados.length]]) {
     const el = $(id)
     if (el) el.textContent = String(n)
   }
-  // Una liga en marcha ES un torneo en juego (1463), entre jornadas también:
-  // la cifra dice «en juego» siempre.
   const textoEnJuego = $('tNEnJuegoTexto')
   if (textoEnJuego) textoEnJuego.textContent = 'en juego'
   // ── Arena limpia: qué va en cada pestaña y cómo es cada fila ──
@@ -1091,8 +828,6 @@ async function cargarLista(session, perfil = null) {
     const sig = liga ? siguienteDeLiga(t) : null
     const r = viva ? rondaViva(t) : null
     const rotuloVivo = liga ? `J${sig?.n || ''} jornada` : r ? (r.phase === 'top_cut' ? 'Top cut' : `R${r.round_number} de ${t.swiss_rounds}`) : 'R —'
-    // Una liga entre jornadas en la que juegas (lo que hacía su cartel, 1303):
-    // lo que te toca es mandar la lista de la jornada que viene.
     const ligaTuya = liga && !viva && mio && t.status === 'in_progress'
     const accion = hecho
       ? { texto: 'Resultados y mazos', corto: 'Ver', clase: 'btn-secondary' }
@@ -1159,8 +894,6 @@ async function cargarLista(session, perfil = null) {
       cuando: cuandoDe(t),
       privado: t.is_private ? CHAPA_PRIVADO() : '',
       repite: textoDeRepite(t),
-      // Lo que te toca antes de empezar (lo del cartel de «Tu próximo torneo»,
-      // 1215): en persona, tu entrada; online, tu lista.
       tuyo: enPersona ? { texto: 'Tu entrada', ver: 'torneo' } : { texto: 'Tu lista', ver: 'jugar' },
     })
   }
@@ -1181,8 +914,6 @@ async function cargarLista(session, perfil = null) {
       ? ligaCartelHtml(t, rondasDe[t.id], { inscrito: miEstado[t.id] === 'active' })
       : cartelDe(t, { ocupadas: ocupadasDe[t.id] || 0, miEstado: miEstado[t.id] || null, rondas: rondasDe[t.id] || null, gente })),
     ligas: { porId: new Map(ligasEnCurso.map((t) => [String(t.id), t])), rondasDe, miEstado, ocupadasDe, gente, userId: yo },
-    // El cartel dorado de un terminado (1464); null si no hay campeón que
-    // enseñar (un cancelado, o el perfil no llegó): ese va en fila.
     campeon: (t) => {
       const c = t.status === 'finished' ? gente[t.champion_id] : null
       if (!c) return null
@@ -1204,11 +935,6 @@ async function cargarLista(session, perfil = null) {
     },
     conSesion: Boolean(session),
   })
-  // QUIÉN IBA PRIMERO en cada cancelado a medias (1501), con la clasificación
-  // de la ficha (la del motor). Después de pintar, que no retrase la lista: si
-  // se está viendo Terminados, se repinta con el nombre. NO se guarda en
-  // `podium`: ese lo leen el perfil, Mis partidas, el palmarés y la XP de los
-  // torneos, y un cancelado no tiene podio.
   const aMedias = torneos.filter((t) => hastaDe(t)?.jugada)
   const lideres = aMedias.length
     ? (async () => {
@@ -1250,28 +976,15 @@ async function cargarLista(session, perfil = null) {
         document.querySelector('.torneos-heroe')?.classList.toggle('con-temporada', Boolean(html))
       }).catch(() => {})
     : null
-  // Lo de ahora, guardado para la próxima vez (894): ya, y otra vez cuando
-  // lleguen la barra del torneo en juego y los sprites del meta.
   guardar()
   if (temporada) temporada.then(guardar)
   if (lideres) lideres.then(guardar)
   Promise.resolve(vivoListo).then(guardar, () => {})
-  // Los torneos sin imagen llevan los sprites del meta (796, SI4).
-  // Y los terminados, el mazo de su campeón (1216), encima de los del meta.
-  // (El del campeón lo pone ya la agenda al pintar los terminados.)
   import('./arte-meta.js').then((m) => m.ponerArteDelMeta(document)).catch(() => {}).then(guardar)
 }
 
-// ── El calendario anual (tanda 242, pedido por Ibai) ──
-//
-// El año entero, mes a mes, con los días de torneo en navy: la vista
-// de «¿cuándo se juega?» que una lista ordenada no da. Se pinta de la
-// MISMA lista ya cargada (nada de consultas nuevas); en una liga
-// cuentan también sus jornadas, que son días de juego de verdad.
 let torneosCargados = []
 let vistaTorneos = localStorage.getItem('pokedoc-torneos-vista') === 'calendario' ? 'calendario' : 'lista'
-// La ventana del calendario EMPIEZA en el mes actual (tanda 243): lo
-// que importa es lo que viene, y lo pasado se alcanza con la flecha.
 const hoyCal = new Date()
 let inicioCalendario = { anio: hoyCal.getFullYear(), mes: hoyCal.getMonth() }
 
@@ -1282,8 +995,6 @@ function claveDeDia(fecha) {
 
 function torneosPorDia() {
   const porDia = new Map()
-  // Cada jornada de una liga es un día de juego con su nombre (1303): «Liga
-  // FDN · J6» y su hora, no la fecha de la liga.
   for (const t of conJornadas(torneosCargados)) {
     if (t.status === 'cancelled' || !t.start_at) continue
     const clave = claveDeDia(t.start_at)
@@ -1293,8 +1004,6 @@ function torneosPorDia() {
   return porDia
 }
 
-// `direccion` dice de dónde viene el cambio (−1 atrás, 1 adelante, 0
-// primer pintado) y decide hacia dónde desliza la animación de entrada.
 function pintarCalendario(direccion = 0) {
   const caja = $('torneosCalendario')
   if (!caja || vistaTorneos !== 'calendario') return
@@ -1302,9 +1011,6 @@ function pintarCalendario(direccion = 0) {
   const hoy = claveDeDia(new Date())
   const mesDeHoy = `${hoyCal.getFullYear()}-${hoyCal.getMonth()}`
 
-  // SEIS meses por página (tanda 245: doce eran demasiados) — tres por
-  // fila, dos filas —, empezando por el mes en el que estamos (o donde
-  // hayan llevado las flechas), cruzando el cambio de año sin cortarse.
   const meses = []
   for (let i = 0; i < 6; i++) {
     const primero = new Date(inicioCalendario.anio, inicioCalendario.mes + i, 1)
@@ -1323,9 +1029,6 @@ function pintarCalendario(direccion = 0) {
       const clave = `${anio}-${String(mes + 1).padStart(2, '0')}-${String(dia).padStart(2, '0')}`
       const deEsteDia = porDia.get(clave)
       const esHoy = clave === hoy ? ' hoy' : ''
-      // El color distingue quién organiza: navy los oficiales, hielo
-      // los de la comunidad. Un día con de los dos cuenta como oficial
-      // (es el color que más importa no perder).
       const conOficial = deEsteDia?.some(esOficial) ? ' oficial' : ''
       const conJornada = deEsteDia?.some((t) => t.jornadaDeLiga) ? ' con-jornada' : ''
       dias += deEsteDia
@@ -1343,9 +1046,6 @@ function pintarCalendario(direccion = 0) {
   const fin = new Date(inicioCalendario.anio, inicioCalendario.mes + 5, 1)
   const rango = `${new Date(inicioCalendario.anio, inicioCalendario.mes, 1).toLocaleString('es-ES', { month: 'long' })} ${inicioCalendario.anio} — ${fin.toLocaleString('es-ES', { month: 'long' })} ${fin.getFullYear()}`
   const claseEntrada = direccion > 0 ? 'cal-entra-der' : direccion < 0 ? 'cal-entra-izq' : 'cal-entra'
-  // Las flechas pasan de PÁGINA en página (los mismos 6 meses que se
-  // ven). Sin botón «Hoy»: el presente queda a un toque y el botón
-  // solo estorbaba en la cabecera.
   caja.innerHTML = `
     <div class="torneo-cal-cabecera">
       <button type="button" class="btn-secondary" data-cal-mes="-6" aria-label="Página anterior">←</button>
@@ -1371,9 +1071,6 @@ function pintarCalendario(direccion = 0) {
     b.addEventListener('click', () => {
       const clave = b.dataset.calDia
       const lista = porDia.get(clave) || []
-      // La clave es un día, no un instante: se construye la fecha LOCAL
-      // a mano (parsear '2026-08-30' a secas la haría UTC y saldría una
-      // hora fantasma en el título).
       const [a, m, d] = clave.split('-').map(Number)
       const titulo = new Date(a, m - 1, d).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })
       // El día elegido se marca en la rejilla y el panel entra animado.
@@ -1405,10 +1102,6 @@ function pintarCalendario(direccion = 0) {
   )
 }
 
-// El conmutador Lista/Calendario. La elección se recuerda por
-// navegador: quien piensa en fechas vuelve a encontrarse su calendario.
-// «A un torneo» desde Mazos (1358): mientras eliges, una línea dice qué mazo
-// llevas; la ficha del torneo pone su lista al ir a inscribirte.
 function pintarMazoElegido() {
   const caja = document.getElementById('torneosMazoElegido')
   let nombre = null
@@ -1457,9 +1150,6 @@ function engancharVistas() {
   aplicar()
 }
 
-// ── Crear (1434): una pregunta cada vez, en js/torneos/crear.js ──
-// Se baja al pulsar «Crear un torneo» (o «Duplicar»): quien solo mira la lista
-// no paga ni el módulo, ni su hoja, ni el editor de la descripción.
 async function abrirCreador(session, perfil, plantilla = null) {
   const { abrirCrear } = await import('./crear.js')
   await abrirCrear({ session, perfil, plantilla, alCrear: () => cargarLista(session, perfil) })
@@ -1467,14 +1157,9 @@ async function abrirCreador(session, perfil, plantilla = null) {
 
 function engancharFormulario(session, perfil) {
   $('btnNuevoTorneo').addEventListener('click', () => abrirCreador(session, perfil))
-  // Los «⋯» de las tarjetas (1348): se cierran al tocar fuera. Y como la
-  // tarjeta es un enlace, abrirlos no navega.
   document.addEventListener('click', (e) => {
     for (const mas of document.querySelectorAll('details.torneo-tarjeta-mas[open]')) if (!mas.contains(e.target)) mas.open = false
   })
-  // Borrar desde la tarjeta (tanda 223). Dos toques como en la ficha: el
-  // primero avisa —y dice a cuánta gente afecta—, el segundo va. La
-  // tarjeta es un enlace al torneo, de ahí el preventDefault.
   document.addEventListener('click', async (e) => {
     const boton = e.target.closest('[data-borrar]')
     if (!boton) return
@@ -1503,8 +1188,6 @@ function engancharFormulario(session, perfil) {
     await recargarLista()
   })
 
-  // Duplicar: el creador con todo lo del torneo elegido, directo a «¿Lo
-  // creamos?» para cambiar solo lo que haga falta (la fecha la pone él).
   document.addEventListener('click', async (e) => {
     const boton = e.target.closest('[data-duplicar]')
     if (!boton) return
@@ -1517,32 +1200,15 @@ function engancharFormulario(session, perfil) {
 async function init() {
   const session = await getSession()
   const perfil = session ? await getProfile(session.user.id) : null
-  // Tus avisos de torneos (1476) —y fuera los de torneos que ya no existen,
-  // 1406—: por su lado, sin esperar.
   if (session) pintarAvisosDeTorneos(supabase, session.user.id, $('torneosAvisos'), escapeHtml).catch(() => {})
-  // Esta página NO echa a nadie: la lista y el calendario se ven sin
-  // cuenta (escaparate). Apuntarse ya se lo pide la ficha, que a quien
-  // no tenga cuenta lo manda al registro.
-  //
-  // CREAR un torneo lo puede hacer cualquiera con cuenta (tanda 266).
-  // Antes era del equipo, y a un usuario normal ni le salía el botón.
-  // Quien no ha entrado sí lo tiene escondido: el formulario acabaría en
-  // un INSERT sin dueño, y la base lo rechazaría en silencio.
   document.getElementById('btnNuevoTorneo')?.classList.toggle('hidden', !session)
-  // Escondida con `visibility` y no con `display` (981): ocupando su sitio
-  // desde el principio, el pie no se ve a media pantalla y luego cae.
   document.getElementById('torneosContenido').style.display = ''
   document.getElementById('torneosContenido').style.visibility = ''
-  // El aviso de «borrado» lo deja la ficha antes de traernos aquí: allí
-  // no se podía enseñar, porque la página que lo diría ya no existe.
   const borrado = sessionStorage.getItem('torneo-borrado')
   if (borrado) {
     const avisados = Number(sessionStorage.getItem('torneo-borrado-inscritos') || 0)
     sessionStorage.removeItem('torneo-borrado')
     sessionStorage.removeItem('torneo-borrado-inscritos')
-    // Con gente dentro el borrado es diferido (tanda 223): primero se
-    // les avisa y luego desaparece. Decirlo, para que no extrañe verlo
-    // todavía ahí un minuto más.
     showToast(
       avisados
         ? `«${borrado}» cancelado. Se avisa a ${avisados} inscrito${avisados === 1 ? '' : 's'} y desaparece en un minuto.`
@@ -1554,9 +1220,6 @@ async function init() {
   engancharVistas()
   engancharAgenda()
   pintarMazoElegido()
-  // «Crear uno» desde /colabora (1153): `?crear=1` abre el formulario ya.
-  // Sin cuenta el botón está escondido y el formulario no serviría: se queda
-  // la lista (el registro lo pide el propio /colabora).
   if (session && new URLSearchParams(location.search).get('crear') === '1') {
     void abrirCreador(session, perfil)
   }

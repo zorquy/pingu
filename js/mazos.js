@@ -1,12 +1,3 @@
-// /mazos: los mazos guardados de quien ha entrado. Abrir, elegir su
-// portada, duplicar y borrar. Montar uno nuevo es cosa de /constructor.
-//
-// La portada (tanda 413). PINGU: «que al mazo que te guardes le puedas
-// poner la portada que quieras, y mejorar un poco los estilos». Antes era
-// una miniatura de 72 px al lado del nombre, y la elegía el constructor
-// —el Pokémon con más copias— sin preguntar. Ahora la tarjeta es la
-// ilustración de la carta en grande, y la carta se elige: cualquiera del
-// mazo, o cualquier otra buscándola.
 import { requireAuth, escapeHtml } from './app.js'
 import { showToast } from './toast.js'
 import { icons } from './icons.js'
@@ -42,19 +33,12 @@ let cartas = new Map() // id → carta (las portadas, y las de un mazo al elegir
 let codigos = new Map() // set_id → código de TCG Live, para la imagen de respaldo
 let legales = ['H', 'I', 'J']
 let reimpresion = new Set()
-// Lo de cada mazo que se calcula aparte (836): su récord en Mis partidas
-// (`match_log.user_deck_id`) y lo que te falta de tu colección.
 let records = new Map() // id de mazo → { win, loss, draw }
 let costes = new Map() // id de mazo → resumen de coste-mazo.js, o null si no se pudo
-// Tu mazo predeterminado de Mis partidas (1070): el que sale ya puesto al
-// apuntar un torneo o una partida. `ajustesEnBase` dice si la base tiene
-// dónde guardarlo (supabase-migration-1070-torneos-mazo-y-puesto.sql).
 let predeterminado = null
 let ajustesEnBase = false
 let usuario = null
 
-// La imagen de una carta con su cadena de respaldos: el espejo, y si no
-// tiene (las promos de Mega Evolución, las energías), la CDN de Limitless.
 function imagenDe(carta, calidad = 'low') {
   if (!carta) return ''
   let cadena
@@ -82,14 +66,7 @@ function costeHtml(m) {
   return `Faltan <b>${r.faltan}${euros}</b>`
 }
 
-// Los dos Pokémon del mazo (1221, la maqueta de «La web como la portada»):
-// salen de su lista (js/sprites-de-mazo.js) y van en grande sobre su color;
-// la portada que elegiste (413) queda detrás, difuminada. Sin Pokémon que
-// deducir, la portada como siempre.
 const spritesDelMazo = (m) => spritesDeMazoGuardado(m.cards, (id) => cartas.get(id))
-// Y, desde la 1480, su dibujo oficial cuando se sabe su número: la portada
-// mide 150 px y los sprites de 96 se veían pixelados (PINGU: «donde haya
-// espacio para meter una imagen, metemos»).
 const dexesDelMazo = (m) => dexesDeMazoGuardado(m.cards, (id) => cartas.get(id))
 
 function tarjetaHtml(m) {
@@ -107,9 +84,6 @@ function tarjetaHtml(m) {
   const sprites = spritesDelMazo(m)
   const dexes = dexesDelMazo(m)
   const caras = dexes.length ? dexes.map((d) => artePokemonHtml(idDeArte(d), 'mz-portada-sprite mz-portada-arte')).join('') : spritesHtml(sprites, 'mz-portada-sprite')
-  // Cada mazo un póster con UN botón (1398, «PokeDoc en modo app»): «Probar»
-  // a lo ancho; Editar y «A un torneo» van al «⋯». Tocar el mazo (la portada
-  // o el nombre) ya abre el constructor.
   return `
     <article class="cm-mazo-tarjeta" data-id="${escapeHtml(m.id)}"${tipo ? ` data-tipo="${escapeHtml(tipo)}"` : ''}>
       <a class="cm-mazo-portada${caras ? ' con-sprites' : ''}" href="${enlace}" aria-hidden="true" tabindex="-1">
@@ -154,8 +128,6 @@ function pintar() {
   $('mzVacio').classList.toggle('hidden', mazos.length > 0)
   const conPartidas = mazos.some((m) => records.has(m.id))
   $('mzCuenta').textContent = mazos.length ? `${mazos.length} ${mazos.length === 1 ? 'mazo' : 'mazos'}${conPartidas && mazos.length > 1 ? ' · el que más juegas va primero' : ''}` : ''
-  // Sin tirar (1526): se pinta al llegar los mazos y otra vez con las partidas;
-  // los pósteres que no cambian se quedan (y sus dibujos no vuelven a entrar).
   ponerHtml($('mzLista'), mazos.length
     ? ordenarMazos(mazos, records).map(tarjetaHtml).join('') +
       `<a class="mz-nuevo-hueco" href="/constructor?nuevo=1"><span class="btn-primary">+ Nuevo mazo</span><small>o importa una lista</small></a>`
@@ -163,8 +135,6 @@ function pintar() {
   pintarBanda()
 }
 
-// La banda (1221): cuántos mazos, cómo te va con el que más juegas y cuántas
-// cartas te faltan entre todos (cuando llega lo de tu colección).
 function pintarBanda() {
   const n = $('mzNMazos')
   if (!n) return
@@ -184,8 +154,6 @@ function pintarBanda() {
   }
 }
 
-// El récord de cada mazo: solo las partidas que se apuntaron con ese mazo
-// guardado. Sin la migración de la 627 no hay columna y no se pinta nada.
 async function cargarRecords(userId) {
   const { data, error } = await supabase.from('match_log').select('user_deck_id,resultado').eq('user_id', userId).not('user_deck_id', 'is', null)
   if (error) return new Map()
@@ -206,9 +174,6 @@ async function cargarPredeterminado(userId) {
   predeterminado = error ? null : data || null
 }
 
-// Ponerlo o quitarlo desde el «⋯» de un mazo. Cambia YA y se deshace si la
-// base dice que no (896). Desde aquí se guarda solo el mazo: su arquetipo lo
-// deduce Mis partidas al abrir el formulario, de la lista que tenga entonces.
 async function cambiarPredeterminado(mazo) {
   const antes = predeterminado
   const quitar = antes?.user_deck_id === mazo.id
@@ -237,8 +202,6 @@ async function cargarCostes(userId) {
   pintar()
 }
 
-// Sin mazos: los tres que más se juegan ahora, en el abanico y al lado de
-// «Copiar uno del meta». Si el meta no contesta, el abanico va sin dibujos.
 async function pintarVacio() {
   const cartaVacia = (tipo = '', img = '') => `<span class="mz-abanico-carta"${tipo ? ` data-tipo="${tipo}"` : ''}><span>${img || icono('cards', 40)}</span></span>`
   $('mzAbanico').innerHTML = cartaVacia() + cartaVacia() + cartaVacia()
@@ -287,8 +250,6 @@ async function abrirPortada(mazo, boton) {
   const faltan = ids.filter((id) => !cartas.has(id))
   if (faltan.length) for (const [id, c] of await cartasPorIds(faltan).catch(() => new Map())) cartas.set(id, c)
   if (mazoEnPortada !== mazo) return
-  // Los Pokémon primero, que es casi siempre lo que se quiere de portada;
-  // después entrenadores y energías.
   const entradas = (mazo.cards || []).map((c) => ({ carta: cartas.get(c.id), n: c.n })).filter((e) => e.carta)
   const s = seccionesDelMazo(entradas)
   const orden = [...s.P, ...s.T, ...s.E, ...(s.X || [])].map((e) => e.carta)
@@ -310,9 +271,6 @@ async function elegirPortada(cartaId) {
     }
     cerrarPortada()
     pintar()
-    // El botón que abrió la ventana se ha repintado con la tarjeta: el
-    // foco va al nuevo, que si no se queda en el aire (al principio de la
-    // página para quien va con teclado).
     $('mzLista').querySelector(`[data-id="${CSS.escape(mazo.id)}"] .cm-mazo-mas summary`)?.focus()
     showToast('Portada cambiada.', 'success')
   } catch (err) {
@@ -373,8 +331,6 @@ async function iniciar() {
     if (!tarjeta) return
     const mazo = mazos.find((m) => m.id === tarjeta.dataset.id)
     if (!mazo) return
-    // «A un torneo» (1358): se apunta el mazo y se va a elegir torneo; al
-    // inscribirte, la ficha del torneo pone su lista sola (torneo.js).
     if (e.target.closest('[data-a-torneo]')) {
       try { sessionStorage.setItem('pd-mazo-a-torneo', mazo.id); sessionStorage.setItem('pd-mazo-a-torneo-nombre', mazo.name) } catch {}
       return

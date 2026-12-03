@@ -1,13 +1,3 @@
-// «Ligas en curso» en /torneos (tanda 1303, la T1 que eligió PINGU: «al ser
-// un torneo en proceso no se está viendo que ha habido jornadas»). Una
-// tarjeta ancha por liga en marcha, encima de la lista: su portada, la tira
-// de jornadas (hechas, la siguiente con su fecha), los tres primeros de la
-// clasificación y el botón que toca.
-//
-// Se pinta en DOS tiempos para que no salte nada (la 981): la tarjeta entera
-// sale con lo que la lista ya trae (las rondas de las ligas), y el podio y
-// «N de M ya han mandado lista» caen después en su hueco, que mide lo mismo
-// lleno que vacío.
 import { escapeHtml } from '../html.js'
 import { icons } from '../icons.js'
 import { jornadasDeLiga, clasificacionDeLiga } from './liga-en-curso.js'
@@ -18,8 +8,6 @@ import { chapaTipoHtml } from '../chapa-tipo.js'
 
 const DIA_MS = 864e5
 const ARTES = 6
-// La misma cuenta que las tarjetas de la lista (arteDe en torneos.js), para
-// que la liga lleve el mismo degradado en los dos sitios.
 function arteDe(t) {
   const clave = String(t.slug || t.id || '')
   let suma = 0
@@ -33,10 +21,6 @@ const hora = (f) => new Date(f).toLocaleTimeString('es-ES', { hour: '2-digit', m
 // El día (local) de una fecha, como clave: «2026-11-13».
 const diaDe = (x) => { const d = new Date(x); return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}` }
 
-// Las jornadas de una liga como días de juego (1303): una entrada por jornada
-// con su fecha en `start_at` y su número en `jornadaDeLiga`; la liga suelta
-// solo si su comienzo no cae ya en una jornada. Para el calendario y la
-// semana, que así nombran «Liga FDN · J6» en su día y a su hora.
 export function conJornadas(torneos) {
   const salida = []
   for (const t of torneos || []) {
@@ -66,16 +50,12 @@ export function chapaDeLiga(j, ahora = Date.now()) {
   return `Jornada ${s.n}${cuando ? ` · ${cuando}` : ''}`
 }
 
-// El botón: «Manda tu lista» si estás dentro y aún no la has mandado para la
-// siguiente jornada; si no, «Ver la liga».
 export function botonDeLiga(t, { inscrito = false, conLista = null, siguiente = null } = {}) {
   const url = `/torneo?slug=${encodeURIComponent(t.slug)}`
   if (inscrito && siguiente?.estado === 'pendiente' && conLista === false) return { texto: 'Manda tu lista', clase: 'btn-primary', href: `${url}#torneoMisJornadas` }
   return { texto: 'Ver la liga', clase: inscrito ? 'btn-primary' : 'btn-secondary', href: url }
 }
 
-// La tarjeta. `podio` es null mientras llega (el hueco ya está), [] si no hay
-// puntos todavía, o filas { nombre, puntos }.
 export function ligaFranjaHtml(t, rondas, { ahora = Date.now(), inscrito = false, conLista = null, podio = null, listas = null } = {}) {
   const j = jornadasDeLiga(t, rondas)
   const url = `/torneo?slug=${encodeURIComponent(t.slug)}`
@@ -97,10 +77,6 @@ export function ligaFranjaHtml(t, rondas, { ahora = Date.now(), inscrito = false
     ? `${icons.calendar(14)} <span>${escapeHtml(diaCorto(s.fecha))} · ${escapeHtml(hora(s.fecha))}</span>`
     : ''
   let boton = botonDeLiga(t, { inscrito, conLista, siguiente: s })
-  // LA LIGA EN VIVO (1346, PINGU: «que se actualice la liga en curso y no que
-  // haya dos cabeceras»): con su jornada jugándose, la tarjeta dice qué ronda,
-  // lleva el reloj y, si juegas, «Ir a tu mesa». El aviso «Ronda 17 de 30» de
-  // arriba ya no sale para una liga.
   const viva = s?.estado === 'en_juego' ? (rondas || []).find((r) => r.status === 'active') || null : null
   const k = rondasPorJornada(t)
   const vivoHtml = viva
@@ -128,12 +104,6 @@ export function ligaFranjaHtml(t, rondas, { ahora = Date.now(), inscrito = false
   </article>`
 }
 
-// LA LIGA COMO CARTEL (1463, PINGU: «ahí pone que no hay torneos para jugar
-// ahora mismo pero es mentira, la liga está corriendo, jornada 8»). La misma
-// liga de la franja, en el molde de los carteles de «Lo próximo»: su portada
-// con el día de la jornada que viene, la tira de jornadas, tu puesto con los
-// tres primeros y el botón que toca. Lleva los mismos huecos (`data-lc-*`)
-// que la franja, así que `completarLiga` la rellena igual.
 export function ligaCartelHtml(t, rondas, { ahora = Date.now(), inscrito = false } = {}) {
   const j = jornadasDeLiga(t, rondas)
   const s = j.siguiente
@@ -169,8 +139,6 @@ export function ligaCartelHtml(t, rondas, { ahora = Date.now(), inscrito = false
   </article>`
 }
 
-// Tres filas SIEMPRE (las que faltan, vacías): el hueco mide lo mismo antes y
-// después de llegar los datos.
 export function podioHtml(podio) {
   return [0, 1, 2]
     .map((i) => {
@@ -190,9 +158,6 @@ export function listasHtml(listas, conLista = null) {
   return partes.join(' · ')
 }
 
-// Lo que llega después: la clasificación (para el podio), cuántos han
-// mandado lista y si tú la has mandado. Una liga a la vez y sin romper nada
-// si algo falla (se queda el hueco vacío, que no dice nada falso).
 export async function completarLiga(supabase, caja, t, rondas, { userId = null, inscrito = false, inscritos = 0, gente = {} } = {}) {
   const j = jornadasDeLiga(t, rondas)
   const s = j.siguiente

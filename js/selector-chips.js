@@ -1,6 +1,3 @@
-// Un desplegable corto, en chips (tanda 790): tres opciones se eligen de un
-// vistazo y no detrás de un toque. El <select> se queda —es quien manda y a
-// quien escucha la página—, escondido a la vista; los chips solo lo mueven.
 export function chipsDeSelect(select, etiqueta = '') {
   if (!select || select.dataset.chips) return null
   select.dataset.chips = '1'

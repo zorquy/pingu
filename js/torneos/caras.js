@@ -1,8 +1,3 @@
-// Las piezas con cara de los torneos (tanda 1347, la propuesta «Torneos con
-// caras» de PINGU: «debería salir los avatares de cada uno para visualizarlo
-// más fácil»). La misma cara en la clasificación, las mesas, los inscritos,
-// el podio y el tablón: la foto si la hay y, si no, la inicial sobre el color
-// de la casa (avatarStyle), como en el resto de la web.
 import { escapeHtml } from '../html.js'
 // De avatar.js y no de app.js: ligas-franja.js es puro y se prueba en Node.
 import { avatarStyle, getInitial } from '../avatar.js'
@@ -15,8 +10,6 @@ export function caraHtml(perfil, nombre, tam = '') {
   }</span>`
 }
 
-// La forma: los últimos resultados, del más viejo al más nuevo, en cuadritos
-// (V verde, D rojo, E gris, B el bye). `letras` es una lista como ['V','D','V'].
 const TITULO = { V: 'victoria', D: 'derrota', E: 'empate', B: 'bye' }
 export function formaHtml(letras) {
   if (!letras?.length) return ''
@@ -26,8 +19,6 @@ export function formaHtml(letras) {
     .join('')}</span>`
 }
 
-// La flecha de cuántos puestos ha subido o bajado desde la jornada (o la
-// ronda) anterior. Sin dato, nada.
 export function movimientoHtml(antes, ahora) {
   if (!antes || !ahora) return ''
   const d = antes - ahora

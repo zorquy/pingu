@@ -1,7 +1,3 @@
-// El glosario (tanda 792, NU11): los términos del juego en español, en
-// inglés y en jerga, con un ejemplo. Lo pinta /glosario y lo usan las guías
-// y el foro para subrayar la primera vez que sale cada uno. Sin
-// dependencias: lo puede importar cualquiera.
 export const GLOSARIO = [
   { id: 'activo', termino: 'Pokémon Activo', en: 'Active Pokémon', alias: ['pokémon activo', 'puesto activo'], def: 'El Pokémon que está delante y es el único que ataca y recibe los ataques.', ejemplo: 'Pones a Dragapult ex de Activo para atacar este turno.' },
   { id: 'banca', termino: 'Banca', en: 'Bench', alias: ['banca', 'bench'], def: 'Los hasta cinco Pokémon que esperan detrás del Activo. Ni atacan ni, salvo efectos, reciben daño.', ejemplo: 'Bajas dos Dreepy a la Banca para evolucionarlos el turno siguiente.' },
@@ -35,12 +31,6 @@ export const GLOSARIO = [
   { id: 'secreta', termino: 'Carta secreta', en: 'Secret rare', alias: ['secreta', 'secretas', 'secret rare'], def: 'Las que van numeradas por encima del total del set (por ejemplo, 201/198).', ejemplo: 'Las doradas suelen ser secretas.' },
   { id: 'binder', termino: 'Binder', en: 'Binder', alias: ['binder', 'archivador'], def: 'El álbum de fundas donde se guardan las cartas, normalmente de 9 o 12 bolsillos por página.', ejemplo: 'Un binder de 9 bolsillos para el set de 151.' },
   { id: 'tcglive', termino: 'JCC Pokémon Live', en: 'Pokémon TCG Live', alias: ['tcg live', 'jcc pokémon live'], def: 'El juego oficial para jugar al TCG en el ordenador y el móvil. Sus listas se pueden copiar y pegar aquí.', ejemplo: 'Pega en el laboratorio la lista que exportas de TCG Live.' },
-  // La jerga de la mesa (1170). Las trece primeras las mandó Sergio.M por
-  // mensaje; las demás salen de las guías de Competitivo y del foro. El
-  // término principal es como se dice en la mesa en español («Brickear»,
-  // «Whiffear»), con el inglés al lado; lo mismo dicho de otra forma va en
-  // alias. Un alias es también lo que se subraya en guías y foro: nada de
-  // verbos sueltos que salgan en cualquier frase («montar», «sacrificar»).
   { id: 'brick', termino: 'Brickear', en: 'Brick', alias: ['brickear', 'brick', 'brickeo', 'mano muerta', 'dead hand'], def: 'Quedarte con una mano que no hace nada: sin Básicos que bajar, sin robo, sin Energía. Lo contrario de salir.', ejemplo: 'Brickeé dos partidas seguidas con Charizard: siete cartas y ni un Charmander.' },
   { id: 'checkmate', termino: 'Checkmate', en: 'Checkmate', alias: ['checkmate', 'jaque mate'], def: 'La mesa en la que el rival ya no puede ganar haga lo que haga: sin ataque que llegue, sin Premios a tiempo.', ejemplo: 'Con dos Premios y un Dragapult cargado contra su único Pokémon, es checkmate.' },
   { id: 'donk', termino: 'Donkear', en: 'Donk', alias: ['donkear', 'donk', 'donkeo'], def: 'Ganar en el primer turno o el segundo porque el rival solo tenía un Pokémon en mesa y lo dejas KO.', ejemplo: 'Salió con un Dreepy solo y le donkearon con un Kangaskhan.' },
@@ -77,14 +67,10 @@ export const GLOSARIO = [
 
 const normal = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
-// Las formas que se buscan en un texto, de la más larga a la más corta, para
-// que «reverse holo» gane a «holo» y «top cut» a «corte».
 export function formasDelGlosario(glosario = GLOSARIO) {
   return glosario.flatMap((g) => g.alias.map((a) => ({ forma: normal(a), id: g.id }))).sort((a, b) => b.forma.length - a.forma.length)
 }
 
-// Dónde sale cada término por primera vez en un texto: [{ inicio, fin, id }],
-// sin solaparse y una sola vez por término. Puro, para poder probarlo.
 export function primerasApariciones(texto, formas = formasDelGlosario(), yaVistos = new Set()) {
   const n = normal(texto)
   const fuera = []

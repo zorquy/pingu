@@ -1,22 +1,3 @@
-// La mascota en 3D, en toda la web (1389, PINGU: «dale con todo lo
-// recomendado… prefiero que tarde más en cargar y que salga la mascota»).
-//
-// Un hueco es cualquier elemento con `data-mascota="<gesto>"` (lo escriben
-// home.js, vacio.js, guardados.js, el 404…). Aquí se hace todo lo demás:
-//   · el motor (js/vendor/three.min.js, 149 KB comprimido) y el modelo
-//     (js/mascota-modelo.js) se bajan SOLO cuando hay un hueco en la página,
-//     y fuera del presupuesto de la portada: llegan por `import()`;
-//   · NO se enseña antes el dibujo de siempre: el hueco guarda su sitio
-//     vacío y la mascota aparece cuando está lista. El dibujo solo sale si el
-//     3D no puede (sin WebGL, o sin red y sin el motor guardado);
-//   · un solo motor pinta todos los huecos que se ven, uno tras otro, a 30
-//     imágenes por segundo, y se para cuando no se ve ninguno;
-//   · cada hueco hace su gesto al aparecer y luego se queda respirando; si
-//     le tocas, reacciona (cosquillas, enfado, mareo);
-//   · Ajustes › Apariencia › Mascota: «Con movimiento», «Quieta» (una foto
-//     del gesto) o «Sin mascota». Y «menos movimiento» del sistema = Quieta.
-//
-// Este fichero no importa nada de la web: lo usa también /sin-conexion.
 
 const LLAVE = 'pd-mascota'
 const DIBUJO = '/assets/images/mascota.webp'
@@ -62,9 +43,6 @@ function arrancarMotor() {
     render.setPixelRatio(1)
     render.setSize(LADO, LADO, false)
     const camara = new T.PerspectiveCamera(30, 1, 0.1, 60)
-    // Con aire arriba (1396, PINGU: «se le corta el gorro… siempre»): antes la
-    // gorra tocaba el borde del lienzo hasta en reposo, y al saltar o lanzarla
-    // se salía. Lo vigila test-tanda-1396-pantalla.mjs midiendo el lienzo.
     camara.position.set(0.55, 2.6, 8.4)
     camara.lookAt(0.1, 2.3, 0)
     return { modelo: crearModelo(T), render, camara, lienzo }
@@ -98,8 +76,6 @@ function respaldo(el) {
   el.dataset.montada = 'dibujo'
 }
 
-// El saludo de Inicio, una vez al día (las demás veces ya está ahí, quieta
-// y respirando).
 function gestoDelHueco(el) {
   const g = el.dataset.mascota || 'reposo'
   if (!('saludoDelDia' in el.dataset)) return g
@@ -152,8 +128,6 @@ function tocar(p) {
   pedirFotograma()
 }
 
-// Un momento suelto (La quiero, un logro): la mascota sale junto a `ancla`,
-// hace su gesto y se va. No deja nada en la página.
 export function mascotaMomento(ancla, gesto, { lado = 96, sinGlobo = false } = {}) {
   if (preferenciaMascota() === 'no' || !ancla?.getBoundingClientRect) return
   const r = ancla.getBoundingClientRect()

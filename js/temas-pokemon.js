@@ -1,13 +1,3 @@
-// El Pokémon de cada tema de Aprender (tanda 1226, PINGU eligió la A de la
-// propuesta: «un Pokémon que tenga que ver»). Antes salía de una cuenta con
-// el slug (`pokemonDe`) y no significaba nada: Squirtle en «Mazos &
-// estrategia», Gengar dos veces. Puro: sin red ni DOM.
-//
-// Manda la columna `categories.pokemon` (migración 1226, editable en /admin →
-// Guías → Categorías). Hasta que exista, o si un tema no lo tiene, se elige por
-// las PALABRAS del nombre (los slugs de producción no están en el repo y el
-// nombre sí lo vemos). Un tema que no casa con nada no lleva Pokémon: lleva su
-// icono, que es mejor que uno al azar.
 
 import { normalizeSearch } from './texto.js'
 

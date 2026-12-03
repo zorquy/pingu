@@ -8,8 +8,6 @@ export function saveDraft(scope, data) {
   try {
     localStorage.setItem(key(scope), JSON.stringify({ savedAt: Date.now(), data }))
   } catch {
-    // localStorage puede fallar en modo privado o si está lleno — el autoguardado
-    // es una mejora de confort, no algo crítico, así que lo ignoramos en silencio.
   }
 }
 
@@ -30,12 +28,6 @@ export function clearDraft(scope) {
   }
 }
 
-// Arranca un autoguardado periódico. captureState() debe devolver el
-// snapshot actual del formulario; se guarda solo si tiene título (para no
-// llenar localStorage con borradores completamente vacíos).
-// Devuelve una función para detenerlo — hay que llamarla antes de navegar
-// tras un guardado con éxito, si no el "beforeunload" de esa misma
-// navegación volvería a escribir el borrador que se acaba de borrar.
 export function startAutosave(scope, captureState, intervalMs = 8000) {
   const tick = () => {
     const state = captureState()

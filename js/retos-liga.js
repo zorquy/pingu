@@ -1,13 +1,3 @@
-// LA LIGA AL LADO DE LOS RETOS (tanda 1154, E1 de la ronda 7). En el PC los
-// seis retos iban a tres columnas y la liga de la semana, que es lo que da
-// ganas de volver, estaba escondida dentro de «Tu historial». Ahora va en una
-// columna a la derecha: los cinco primeros y tú (PINGU eligió «los cinco y
-// tú»: ver nombres conocidos es lo que pica), tu racha y «Ver la
-// clasificación». Son los datos de la portada (`portada_clasificacion`, la
-// misma consulta). En el móvil no sale: el menú cabe en una pantalla (989).
-//
-// Puro: lo pinta retos.js, que le pasa cómo se pinta una cara (`estilo`,
-// el `avatarStyle` de app.js) para no arrastrar app.js a las pruebas.
 import { escapeHtml } from './html.js'
 import { icons } from './icons.js'
 

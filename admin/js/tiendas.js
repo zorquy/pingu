@@ -1,12 +1,3 @@
-// /admin → Tiendas (tanda 1067): las solicitudes de /tiendas. Y debajo (1245),
-// las cuentas de tienda con su «De pruebas» (`admin_tienda_de_pruebas`). Y
-// desde la 1429, los PLANES de cada una (`admin_tienda_plan`) y el cartel
-// para dejar en las mesas de las tiendas en una feria.
-//
-// «Aceptar» y «Rechazar» van por la función de Netlify `tienda-decidir`,
-// que decide en la base (`tienda_decidir`, solo el equipo) y manda el
-// correo. Si el correo no sale, se dice por qué y se enseña el enlace para
-// mandarlo a mano: la solicitud ya está decidida igual.
 import { supabase } from '../../js/supabase.js'
 import { escapeHtml, getSession } from '../../js/app.js'
 import { showToast } from '../../js/toast.js'
@@ -65,8 +56,6 @@ function pintar() {
     : `<p class="admin-note">${viendo === 'pendiente' ? 'Ninguna tienda esperando.' : 'Ninguna.'}</p>`
 }
 
-// Las cuentas de tienda y cuál es de pruebas. Sin la migración 1245 la
-// columna no existe: se dice, no se pinta un interruptor que no guardaría.
 async function cargarCuentas() {
   const caja = $('tiendasCuentas')
   if (!caja) return
@@ -116,8 +105,6 @@ async function cargar() {
   pintar()
 }
 
-// El resultado va en el aviso de arriba y no en la tarjeta: al decidir, la
-// solicitud cambia de pestaña y su tarjeta deja de verse.
 function avisar(r, nombre) {
   const caja = $('tiendasAviso')
   if (!caja) return

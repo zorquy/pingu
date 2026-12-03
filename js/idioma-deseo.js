@@ -1,33 +1,3 @@
-// «¿EN QUÉ IDIOMA LA QUIERES?» (tanda 771). PINGU: «la carta que quieras,
-// seleccionar el idioma en el que la quieres». El idioma del deseo existe
-// en la base desde la 376 (`user_wants.idioma`, null = cualquiera) y los
-// cruces ya lo respetan; lo que faltaba era preguntarlo. Una ventana y no
-// un desplegable en cada fila: se pregunta UNA vez, al apuntarla, que es
-// cuando se sabe.
-//
-// La comparten /mi-coleccion (el buscador, el Mercado y el corazón de la
-// ficha) y /carta (su corazón), y por eso crea su propio <dialog>: /carta no
-// lo lleva en su HTML. Su CSS va en css/cardmarket.css, que cargan las dos.
-//
-// VARIOS IDIOMAS (1128, Sergio.M en el foro) Y VARIAS VERSIONES (1129): los
-// dos son casillas y se marcan todos los que valgan; «Cualquiera» va solo en
-// cada fila. Cada pareja idioma × versión es un deseo (`combos`, sin las que
-// no existen). Para quien aún pregunte por uno, `idioma` y `variante` (los
-// primeros). Lo puro, en js/deseo-idiomas.js.
-//
-// UNA CASILLA POR PAREJA (1138, Sergio.M otra vez: «me falta portugués sin
-// holo, y francés y portugués con reverse»). Con versiones, marcar idiomas Y
-// versiones por separado cruzaba todo con todo: FR + PT con Reverse y Normal
-// apuntaba también la francesa normal, que ya tenía. Ahora, si la carta tiene
-// versiones, es una TABLA idioma × versión y cada casilla es un deseo; al
-// cambiar, salen marcados TODOS los de la carta (no solo los de una versión),
-// así que añadir «la portuguesa normal» después es marcar una casilla más.
-// Sin versiones (o para varias cartas a la vez) siguen las chapas de idioma.
-//
-// Y LA VERSIÓN (1047, PINGU del foro: «no puedo seleccionar si quiero la
-// variante holo o normal»): la misma ventana, una fila más. Solo sale si la
-// carta tiene más de una versión que se SABE (las que «¿Cuál tienes?» ofrece
-// al añadir) y si la base ya guarda la versión del deseo (migración 1047).
 import { IDIOMAS, idiomasParaAnadirEn, idiomasDeLaVersion } from './cardmarket.js'
 import { chipDeIdiomaHtml, banderaHtml } from './precio-vista.js'
 import { idiomasDeSetSinEsperar, reglasDeVersiones, sinReglas } from './idiomas-de-set.js'
@@ -37,25 +7,13 @@ import { chapaDeVersionHtml } from './mi-coleccion/iconos-version.js'
 import { hayVariante } from './deseo-version.js'
 import { combosDe } from './deseo-idiomas.js'
 
-// Los del catálogo occidental. Del japonés, `idiomasParaAnadirEn` (911): la
-// japonesa y —si su set los tiene— la coreana y la china. El coreano lo
-// admite la base desde la migración 911, la misma que dice qué idiomas tiene
-// un set: sin ella, del japonés solo llega el japonés.
 const OCCIDENTALES = ['es', 'en', 'fr', 'de', 'it', 'pt'].map((id) => IDIOMAS.find((i) => i.id === id))
 
-// '' es «cualquiera»: en el catálogo japonés no se ofrece, porque ahí no hay
-// otro idioma que pueda casar. `delSet` (911) quita los que el set no tuvo:
-// Plasma Blast no salió en español. Sin saberlo, todos los de antes (y del
-// japonés, solo el japonés).
 export function opcionesDeDeseo(market = 'WEST', delSet = null) {
   const lista = idiomasParaAnadirEn(market, OCCIDENTALES, delSet)
   return market === 'JP' ? lista : [{ id: '', nombre: 'Cualquiera' }, ...lista]
 }
 
-// Lo que se marca de entrada: lo último que elegiste en ese catálogo (1064,
-// PINGU: «yo en este caso las quiero en español»); si nunca elegiste,
-// «cualquiera», que es lo que más cruces da, o el japonés donde no hay otro.
-// Desde la 1128 se recuerdan TODOS, separados por comas («pt,fr»).
 const CLAVE_ULTIMO = (market) => `pd-deseo-idioma-${market === 'JP' ? 'JP' : 'WEST'}`
 export function idiomaDeEntrada(market = 'WEST') {
   return idiomasDeEntrada(market)[0]
@@ -73,9 +31,6 @@ function recordarIdiomas(market, idiomas) {
   } catch {}
 }
 
-// Las versiones que se ofrecen al desear: las que existen y se saben, como
-// en «¿Cuál tienes?» (922). Con una o sin saberlo, ninguna: no hay nada que
-// elegir, y ofrecer las cuatro a ciegas sería inventar.
 export function versionesParaDesear(carta) {
   if (!carta || !seSabenVariantes(carta)) return []
   const vs = variantesDeCarta(carta).map((v) => ({ id: v.nuestro, nombre: v.nombre }))
@@ -129,9 +84,6 @@ function crear() {
   return dialogo
 }
 
-// Los idiomas marcados (1128). «Cualquiera» ('') va solo: marcarlo quita los
-// demás, marcar otro lo quita, y sin ninguno vuelve él (en el japonés, donde
-// no hay «cualquiera», se queda el que había).
 function marcarIdiomas(ids) {
   for (const x of dialogo.querySelectorAll('#iddChips .mc-idioma-chip')) {
     const puesto = ids.includes(x.dataset.idioma)
@@ -182,11 +134,6 @@ function combosMarcados() {
   return combosDe({ idiomas: idiomasMarcados(), variantes: versiones }, abierta.market, valeEn)
 }
 
-// Los idiomas, con los que no tienen la versión marcada apagados (956, como
-// al añadir). «Cualquiera» vale siempre; si el marcado deja de valer, se
-// vuelve a «cualquiera» o al primero que sí.
-// Con varias versiones marcadas, un idioma vale si sale en ALGUNA (las
-// parejas que no existen las quita `combosDe`).
 function pintarIdiomas(puestos) {
   const { idiomas, versiones, reglas, cardId } = abierta
   const marcadas = versionesMarcadas()
@@ -220,10 +167,6 @@ function alternarVersion(id) {
   marcarVersiones(nuevas.length ? nuevas : [''])
 }
 
-// LA TABLA (1138): filas los idiomas (con «Cualquiera» arriba en el
-// occidental), columnas «Cualquiera» y las versiones. Una casilla que no
-// existe (Stormfront sin Reverse en español, 956) va apagada, salvo que ya la
-// tuvieras pedida: entonces se ve, y se puede desmarcar.
 const CHECK = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 const claveCelda = (idioma, variante) => `${idioma || ''}|${variante || ''}`
 function celdasMarcadas() {
@@ -257,24 +200,12 @@ function alternarCelda(celda) {
   pintarBoton()
 }
 
-// Si la ventana sale en tabla (1138): una carta (no varias) con más de una
-// versión que se sepa y la base con la versión del deseo. Quien cambia un
-// deseo lo pregunta para saber si le toca pasar TODOS los de la carta.
 export function usaTabla(carta) {
   return hayVariante() === true && versionesParaDesear(carta).length > 0
 }
 
-// Con el redondel de la chapa de toda la web (1047c): la Holo naranja aquí
-// también.
 const chipDeVersionHtml = (v, activo) => `<button type="button" class="mc-idioma-chip mc-idd-version${activo ? ' activo' : ''}" role="checkbox" aria-checked="${activo}" data-variante="${escapeHtml(v.id)}">${v.id ? chapaDeVersionHtml(v.id, { nombre: false, enLinea: true }) : ''}<span>${escapeHtml(v.nombre)}</span></button>`
 
-// Devuelve `{ combos, idiomas, variantes, idioma, variante }` (`null` =
-// «cualquiera»; `combos`, las parejas idioma × versión que existen: un deseo
-// cada una) o `undefined` si se cancela. `carta` dice las versiones; `puesto`,
-// lo que ya tiene un deseo que se cambia (C1: `idiomas`/`variantes` o
-// `idioma`/`variante`); `soloVersion`, que el idioma no se toca.
-// `varias` (1064): son N cartas a la vez (Seleccionar → «Las quiero», o
-// cambiar el idioma de varias): solo el idioma, una vez para todas.
 export async function preguntarDeseo({ nombre = '', market = 'WEST', setId = null, carta = null, puesto = null, soloVersion = false, varias = 0 } = {}) {
   const d = crear()
   const versiones = hayVariante() === true ? versionesParaDesear(carta) : []
@@ -289,8 +220,6 @@ export async function preguntarDeseo({ nombre = '', market = 'WEST', setId = nul
   abierta = { versiones, reglas, cardId: carta?.id || null, idiomas: opciones, market }
   const entrada = puestos || idiomasDeEntrada(market)
   const conVersion = versiones.length > 0
-  // La tabla, para UNA carta con versiones; cambiar solo la versión o varias
-  // cartas a la vez siguen con las chapas.
   const matriz = conVersion && !varias && !soloVersion
   d.querySelector('#iddTitulo').textContent = varias ? '¿En qué idioma las quieres?' : conVersion || puesto ? '¿Cómo la quieres?' : '¿En qué idioma la quieres?'
   d.querySelector('#iddCarta').textContent = nombre
@@ -309,8 +238,6 @@ export async function preguntarDeseo({ nombre = '', market = 'WEST', setId = nul
   abierta.cambiando = Boolean(puesto)
   d.querySelector('#iddApuntar').disabled = false
   if (matriz) {
-    // Lo pedido tal cual (cada pareja); al apuntar de cero, los idiomas de la
-    // última vez en «cualquier versión».
     const marcadas = new Set(puesto?.combos ? puesto.combos.map((x) => claveCelda(x.idioma, x.variante)) : (puestos || entrada).flatMap((i) => puesto ? vPuestas.map((v) => claveCelda(i, v)) : [claveCelda(i, '')]))
     pintarMatriz(marcadas)
   } else pintarIdiomas(entrada)
@@ -350,8 +277,6 @@ export async function preguntarDeseo({ nombre = '', market = 'WEST', setId = nul
   })
 }
 
-// Lo de antes (771), para quien solo pregunta el idioma: el idioma ('es',
-// 'ja'…), `null` para «cualquiera» o `undefined` si se cancela.
 export async function preguntarIdioma(opciones = {}) {
   const r = await preguntarDeseo({ ...opciones, carta: null })
   return r === undefined ? undefined : r.idioma

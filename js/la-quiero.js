@@ -1,14 +1,3 @@
-// «LA QUIERO» (tanda 751): el corazón de una carta, en la ficha de
-// /mi-coleccion y en /carta.
-//
-// No es una lista nueva: es «Lo que buscas» de los cambios (`user_wants`,
-// tanda 376). Una carta que quieres ES una carta que buscas, y dos listas
-// del mismo dato se separan el primer día — la quitas de una y en la otra
-// sigue. Por eso el corazón apunta «en cualquier idioma» (idioma null), que
-// era lo que apuntaba el buscador, y al quitarlo se van TODAS las filas de
-// esa carta: si quitas el corazón, ya no la quieres en ningún idioma.
-// Desde la 771 se pregunta el idioma al ponerlo (js/idioma-deseo.js), y
-// desde la 1047 la versión, si la carta tiene varias.
 import { ICONOS_COLECCION } from './mi-coleccion/iconos.js'
 import { anadirDeseo, borrarDeseo } from './mi-coleccion/cambios.js'
 import { showToast } from './toast.js'
@@ -17,13 +6,8 @@ import { combosDe } from './deseo-idiomas.js'
 import { nombreDeVariante } from './mi-coleccion/variantes.js'
 import { nombreDeCarta } from './catalogo-series.js'
 
-// En los iconos de la colección y no en js/icons.js, que lo baja la
-// portada (CLAUDE.md).
 export const corazon = (size = 16) => ICONOS_COLECCION.corazon(size)
 
-// `deseos` son las filas de esa carta: [] = no la quieres, null = no se
-// sabe (sin la migración, o sin poder preguntar), y entonces la loseta no
-// sale — un corazón vacío diría «no la quieres» de algo que no sabemos.
 export function pintarLoseta(boton, cardId, deseos) {
   if (!boton) return
   boton.dataset.quiero = cardId || ''
@@ -42,14 +26,6 @@ export function pintarLoseta(boton, cardId, deseos) {
   if (rotulo) rotulo.textContent = puesta ? 'La quieres' : 'La quiero'
 }
 
-// Pone o quita el corazón y devuelve la lista nueva. `deseos` puede ser la
-// lista entera (en /mi-coleccion) o solo los de esta carta (en /carta): se
-// tocan solo los de `cardId`.
-// `carta` dice el catálogo y el nombre que pregunta la ventana del idioma;
-// si se cancela, la lista vuelve igual.
-// `alCambiar(lista)` recibe la lista PROVISIONAL en el acto (899, R6): quien
-// llama pinta con ella antes de que la base conteste; si falla, se lanza y
-// quien llama vuelve a pintar con la de antes.
 export async function alternar({ userId, cardId, deseos, carta = null, alCambiar = () => {} }) {
   const suyos = deseos.filter((d) => d.card_id === cardId)
   if (suyos.length) {

@@ -1,25 +1,3 @@
-// El precio y tu colección en la ficha pública de una carta (tanda 365,
-// rehecho en la 677).
-//
-// DOS piezas, en dos sitios:
-//
-// · Las LOSETAS pegadas a la carta —Añadir, Editar (si la tienes) y
-//   Avísame—, las mismas que la ficha de /mi-coleccion: icono arriba y
-//   palabra debajo. Añadir abre el diálogo de la 650 (idioma con
-//   banderas, estado, versión, copias, lo que pagaste) y guarda por
-//   `datos.anadir`, que es el único camino de la casa para meter una
-//   carta. Sin sesión, las dos losetas mandan al registro.
-//
-// · El bloque de PRECIO, al final de la página: el idioma se elige con
-//   chips de bandera (el `<select>` sigue, sin verse: es quien manda y a
-//   quien escuchan las pruebas), el estado con su desplegable, y la
-//   versión pulsando una impresión. Lo pinta js/precio-vista.js, el
-//   mismo que la ficha de /mi-coleccion; debajo, el histórico (643) y
-//   quién la da (376).
-//
-// Lo que había —tres desplegables sueltos, un panel «Mi colección» con
-// un campo de copias y dos enlaces— lo quitó PINGU: «horriblemente mal
-// puesto». Ver SCHEMA 677.
 import { escapeHtml, getSession, getInitial, avatarStyle, profileUrl } from './app.js'
 import { icons } from './icons.js'
 import { showToast } from './toast.js'
@@ -55,28 +33,12 @@ let quitarOyenteDeTachar = null
 
 const $ = (id) => document.getElementById(id)
 const MERCADO = 'WEST'
-// La misma memoria que /mi-coleccion (461): el idioma con el que añades
-// se recuerda por catálogo, y el catálogo de /carta es el occidental.
 const CLAVE_IDIOMA = 'mcTocarIdioma-es'
 
-// Las versiones que existen de ESTA carta, del módulo común (384). Esta
-// pantalla pide TODAS cuando no se sabe: aquí tienes la carta en la mano.
-// Las impresiones que EXISTEN de la carta para el bloque de precio (688):
-// si no se sabe, una sola y las chapas no salen. Las cuatro a la vez
-// (`TODAS`) solo las ofrece el diálogo de añadir, donde la carta la tienes
-// en la mano. PINGU: «no tiene sentido que tengas todas esas versiones y
-// encima no puedes clicar en ellas porque no existen».
-// Y con las versiones de TCGGO pegadas (862): la Quick Ball es una
-// impresión más, con su precio.
-// Con la carta entera y no solo `variants`: lo que no dice se deduce de
-// su expansión y su rareza (922).
 function variantesDe(carta, v, siNoSeSabe = undefined, versiones = []) {
   return variantesDeCarta({ ...carta, variants: v, versiones }, siNoSeSabe).map((x) => ({ id: x.nuestro, nombre: x.nombre }))
 }
 
-// Los idiomas de una carta occidental: la misma regla que la vista «es»
-// de /mi-coleccion (no hay carta japonesa, coreana ni china en este
-// catálogo a la que ponerle esa etiqueta).
 const idiomasDeCarta = () => IDIOMAS.filter((i) => !['ja', 'ko', 'zh', 'nl'].includes(i.id))
 
 function idiomaRecordado(idiomas) {
@@ -95,9 +57,6 @@ function opciones(lista, activo) {
   return lista.map((o) => `<option value="${escapeHtml(o.id)}"${o.id === activo ? ' selected' : ''}>${escapeHtml(o.nombre)}</option>`).join('')
 }
 
-// «Ver los 312 Pikachus» → la Pokédex, abierta en esa especie (384).
-// Solo si la carta tiene UNA especie: en una TAG TEAM un enlace que
-// elige por ti manda a medio sitio.
 function enlaceDeEspecie(carta) {
   const dexes = especiesPorNombres(carta?.name, carta?.name_es, carta?.name_en)
   if (dexes.length !== 1) return ''
@@ -112,11 +71,6 @@ const senasDe = (l) => {
   return p.join(' · ')
 }
 
-// EL PRECIO, AL LADO EN EL PC (788, PA7). Es lo que más se mira, y en el
-// ordenador quedaba debajo de «Dónde se habla». Ahí la sección se muda a la
-// columna de la derecha, encima de los datos; en el móvil se queda al final
-// (677). Se MUEVE, no se copia: es la misma con sus escuchas. Una marca en
-// su sitio de siempre sabe adónde volver si la ventana se estrecha.
 function colocarPrecioAlLado(caja) {
   if (caja.dataset.colocado) return
   caja.dataset.colocado = '1'
@@ -139,8 +93,6 @@ export async function pintarMercado(carta) {
   if (!caja || !carta?.id) return
   const [vivo, guardadas, versiones] = await Promise.all([preciosEnVivo(carta.id), preciosGuardados([carta.id]).catch(() => new Map()), versionesDeCartas([carta.id]).catch(() => [])])
   const guardada = guardadas.get(carta.id) || null
-  // Las impresiones: lo que diga TCGdex en vivo y, si no contesta, lo que
-  // guardamos de él en la carta (645); y las versiones de TCGGO (862).
   const listaDeVariantes = variantesDe(carta, vivo?.variants ?? carta.variants, undefined, versiones)
   const variantes = listaDeVariantes.map((v) => v.id)
   const variantesParaAnadir = variantesDe(carta, vivo?.variants ?? carta.variants, TODAS, versiones).map((v) => v.id)
@@ -150,11 +102,6 @@ export async function pintarMercado(carta) {
   let ultimoPrecio = null
   const nombre = nombreDeCarta(carta)
 
-  // 916: el precio como en el pop-up (915) — una tarjeta por idioma del
-  // set, la del tuyo primero, y sin los chips de idioma ni el estado: las
-  // tarjetas ya dicen cada idioma. El idioma «tuyo» es el de tu copia o el
-  // recordado; los desplegables escondidos siguen siendo el único camino
-  // para cambiarlo (la gráfica y el aviso lo leen de ahí).
   caja.innerHTML = `
     <h2 class="section-title">Precio <small>Cardmarket · mínimo Near Mint</small></h2>
     <div class="carta-mercado">
@@ -181,11 +128,7 @@ export async function pintarMercado(carta) {
     const enVivo = precioDe(vivo?.pricing, { reverse, variante: estado.variante })
     // Una versión de TCGGO (862) tiene su propia fila de precio.
     const version = versionDeVariante({ versiones }, estado.variante)
-    // Sin producto de Cardmarket, el enlace de TCGGO a ESA versión (1028):
-    // a la versión, no a una búsqueda por nombre.
     const guardado = version ? precioDeFila(!version.cm_id_product && version.link_cm ? { ...version, cm_url: version.link_cm } : version, { reverse: false, variante: 'normal' }) : precioDeFila(guardada, { reverse, variante: estado.variante })
-    // El guardado manda (TCGGO, por idioma); el vivo de TCGdex solo si el
-    // guardado no dice nada; y sin cifras, el que traiga el enlace (375).
     const precio = tieneCifras(guardado) ? guardado : tieneCifras(enVivo) ? enVivo : guardado || enVivo
     ultimoPrecio = precio
     $('cmPrecios').innerHTML = chapasDeImpresiones(listaDeVariantes, estado.variante, { pulsables: true, precio, idioma: estado.idioma }) + tarjetasDePrecio(precio, {
@@ -196,11 +139,6 @@ export async function pintarMercado(carta) {
     engancharVentasGradeadas($('cmPrecios'), carta.id)
     fotoDeVersion()
   }
-  // La foto de la versión elegida (1388, PINGU: «cuando cambias entre las
-  // versiones, entre normal, Winner Stamp, Jumbo…, la imagen de la carta no
-  // cambia»). Las chapas cambiaban solo el precio; la ficha de Mi colección
-  // ya enseñaba la foto propia de la versión (`escaneoDeVersion`, 934). Sin
-  // foto propia, la de la carta, que se guarda la primera vez.
   function fotoDeVersion() {
     const img = document.querySelector('#cartaNucleo .carta-scan img')
     if (!img) return
@@ -211,9 +149,6 @@ export async function pintarMercado(carta) {
   // Los idiomas en los que salió su set (911): llegan después y repintan.
   let idiomasDelSet = null
   pintarPrecio()
-  // El precio por idioma de las versiones, a demanda (1028): si falta, se
-  // pide una vez y lo que vuelve sustituye a la fila en `versiones` (es la
-  // lista que lee `versionDeVariante`), y se repinta.
   void pedirVersionesAhora(carta.id, carta.market || MERCADO, { filas: versiones }).then((nuevas) => {
     if (!nuevas?.length) return
     for (const n of nuevas) {
@@ -226,8 +161,6 @@ export async function pintarMercado(carta) {
   void idiomasDeSet(carta.set_id, carta.market || MERCADO).then((lista) => {
     if (!lista?.length) return
     idiomasDelSet = lista
-    // Si el set no salió en tu idioma, el precio, la gráfica y el aviso van
-    // con el primero en que sí (959); no se recuerda: no lo has elegido tú.
     const otro = estado.deTuCopia ? estado.idioma : idiomaDePrecioDelSet(estado.idioma, lista)
     if (otro !== estado.idioma) {
       estado.idioma = otro
@@ -272,26 +205,15 @@ export async function pintarMercado(carta) {
 
   // ── Las acciones bajo la carta ──
   const sesion = await getSession().catch(() => null)
-  // El corazón pregunta la versión (1047) con lo que sabemos de ella: las de
-  // TCGdex en vivo y las de TCGGO.
   montarAcciones(carta, sesion, { idiomas, variantes: variantesParaAnadir, seSabe, estado, precioActual: () => precioParaIdioma(ultimoPrecio, estado.idioma)?.valor ?? null, paraDesear: { ...carta, variants: vivo?.variants ?? carta.variants, versiones } })
 }
 
-// LAS ACCIONES, COMO EN EL POP-UP (916, la ficha de Dex de la 915): bajo la
-// carta, «− Tienes N +» —el «+» suma otra igual con Deshacer; sin copias es
-// el botón grande «Añadir a mi colección»— y a su lado el corazón y
-// compartir, en redondo. Van DENTRO del `figure` para que en escritorio
-// acompañen a la carta, que es pegajosa; en el móvil son la barra de abajo.
-// «Avísame si baja» va con el precio, que es de lo que avisa.
 function montarAcciones(carta, sesion, { idiomas, variantes, seSabe = true, estado, precioActual, paraDesear = carta }) {
   const figura = document.querySelector('#cartaNucleo .carta-scan')
   if (!figura || $('cartaAcciones')) return
   const volver = `/auth.html?volver=${encodeURIComponent(location.pathname)}`
   const buscarla = `/mi-coleccion?ver=buscar&q=${encodeURIComponent(nombreDeCarta(carta) || carta.name || '')}`
   const redondos = `<span class="carta-redondos">${sesion ? `<button type="button" class="mc-ficha-redondo mc-ficha-quiero hidden" id="cmQuiero" aria-pressed="false" title="La quiero"><i aria-hidden="true">${laQuiero.corazon(20)}</i><span class="sr-only">La quiero</span></button>` : ''}<button type="button" class="mc-ficha-redondo" id="cmCompartir" title="Compartir" aria-label="Compartir la carta"><i aria-hidden="true">${icons.share(20)}</i></button></span>`
-  // Con sesión, los pasos no se enseñan hasta saber si la tienes
-  // (`data-esperando`, 1525): salía «Añadir a mi colección» y al momento se
-  // volvía «− Tienes N +», y la barra cambiaba de forma.
   figura.insertAdjacentHTML('beforeend', sesion
     ? `<div class="carta-acciones mc-sin-copias" id="cartaAcciones" data-esperando>
         <span class="carta-pasos">
@@ -308,15 +230,11 @@ function montarAcciones(carta, sesion, { idiomas, variantes, seSabe = true, esta
   $('cmAvisoSitio')?.insertAdjacentHTML('beforeend', sesion
     ? `<button type="button" class="mc-enlace-chico" id="cmAviso" data-aviso="${escapeHtml(carta.id)}"><i aria-hidden="true">${icons.bell(16)}</i><span>Avísame si baja</span></button>`
     : `<a class="mc-enlace-chico" href="${escapeHtml(volver)}"><i aria-hidden="true">${icons.bell(16)}</i><span>Avísame si baja</span></a>`)
-  // Compartir la carta en una imagen (733, X7): con su precio y, si es
-  // tuya, «La tengo». El módulo del lienzo entra al pulsar.
   $('cmCompartir')?.addEventListener('click', async () => {
     const boton = $('cmCompartir')
     boton.disabled = true
     try {
       const { compartirCarta } = await import('./carta-imagen.js')
-      // Sin cuenta, `mias` ni existe (se declara más abajo, tras el
-      // `return`): no se lee.
       const tengo = sesion ? mias.reduce((n, l) => n + (Number(l.cantidad) || 0), 0) : null
       await compartirCarta({ carta, valor: precioActual(), tengo })
     } finally {
@@ -330,8 +248,6 @@ function montarAcciones(carta, sesion, { idiomas, variantes, seSabe = true, esta
 
   engancharAvisos($('cmAvisoSitio'), () => ({ market: carta.market || MERCADO, idioma: estado.idioma, precio: precioActual() }))
 
-  // «La quiero» (751): el corazón sale cuando se sabe si la quieres; sin
-  // poder preguntarlo (sin la migración de los cambios) no sale.
   let deseos = null
   deseosDeCarta(sesion.user.id, carta.id).then((filas) => {
     deseos = filas
@@ -348,8 +264,6 @@ function montarAcciones(carta, sesion, { idiomas, variantes, seSabe = true, esta
     }
     laQuiero.pintarLoseta(b, carta.id, deseos)
   })
-  // Dos toques sobre la carta grande = el corazón (1506). Una vez por página:
-  // el `#cmQuiero` que pulsa es el de la ficha abierta.
   if (!dobleToqueMontado) {
     dobleToqueMontado = true
     import('./doble-toque.js').then(({ dobleToque, corazonEn }) => dobleToque(document, '.carta-scan', (el, x, y) => {
@@ -359,9 +273,6 @@ function montarAcciones(carta, sesion, { idiomas, variantes, seSabe = true, esta
       if (q.getAttribute('aria-pressed') !== 'true') q.click()
     }, { tambienFotos: true })).catch(() => {})
   }
-  // Añadirla desde aquí cuando la tenías en «La quiero» la saca de la lista
-  // (1063, lo tacha `anadir`): el corazón lo dice sin recargar. Un oyente por
-  // ficha pintada: el de la anterior se va.
   quitarOyenteDeTachar?.()
   quitarOyenteDeTachar = alTacharDeseos((filas) => {
     if (!Array.isArray(deseos)) return
@@ -370,8 +281,6 @@ function montarAcciones(carta, sesion, { idiomas, variantes, seSabe = true, esta
     laQuiero.pintarLoseta($('cmQuiero'), carta.id, deseos)
   })
 
-  // Lo que tienes de ella: «Tienes N», la copia que suma el «+» y el idioma
-  // de la primera tarjeta de precio. Se vuelve a pedir al guardar.
   let mias = []
   let idiomaPuesto = false
   const refrescarTengo = async () => {
@@ -382,8 +291,6 @@ function montarAcciones(carta, sesion, { idiomas, variantes, seSabe = true, esta
       // Sin la migración no hay colección: el botón lo dirá al pulsarlo.
       mias = []
     }
-    // La ficha puede haberse cambiado (o cerrado) mientras se pedía: sin su
-    // barra no hay nada que repintar (tanda 1386).
     if (!$('cartaAcciones') || !$('cmAnadir')) return
     const n = mias.reduce((a, l) => a + (Number(l.cantidad) || 0), 0)
     const con = n > 0
@@ -397,8 +304,6 @@ function montarAcciones(carta, sesion, { idiomas, variantes, seSabe = true, esta
     const mas = $('cmAnadir')
     mas.setAttribute('aria-label', con ? 'Una copia más, igual que la tuya' : 'Añadir a mi colección')
     mas.title = con ? 'Una copia más, igual que la tuya' : 'Añadir a mi colección'
-    // La primera tarjeta es la de TU copia (915), una vez: si luego eliges
-    // otro idioma, manda lo elegido.
     const primera = laQueSuma()
     if (primera && !idiomaPuesto && idiomas.some((i) => i.id === primera.idioma)) {
       idiomaPuesto = true
@@ -410,8 +315,6 @@ function montarAcciones(carta, sesion, { idiomas, variantes, seSabe = true, esta
       }
     }
   }
-  // La copia que suma o resta el «− +»: la de la versión que miras, o la
-  // primera. Con varias distintas, «Tienes N» lleva a todas.
   const laQueSuma = () => mias.find((l) => (l.variante || 'normal') === estado.variante && l.idioma === estado.idioma) || mias.find((l) => (l.variante || 'normal') === estado.variante) || mias[0] || null
   const tengoListo = refrescarTengo()
 
@@ -453,29 +356,17 @@ function montarAcciones(carta, sesion, { idiomas, variantes, seSabe = true, esta
   $('cmAnadir').addEventListener('click', () => (laQueSuma() ? pasar(1) : abrir()))
   $('cmMenos').addEventListener('click', () => pasar(-1))
   $('cmAnadirOtra').addEventListener('click', abrir)
-  // Mayús+Intro en la paleta (718) llega con #anadir: el diálogo se abre
-  // solo, ya sabiendo lo que tienes (si no, diría «añadir» de una que ya
-  // es tuya). Se quita de la dirección para que recargar no lo reabra.
   if (location.hash === '#anadir') {
     history.replaceState(null, '', location.pathname + location.search)
     tengoListo.finally(abrir)
   }
 }
 
-// ── El diálogo de añadir (la misma pieza que en /mi-coleccion, 650) ──
-//
-// La hoja corta de añadir (748, la C5 de su maqueta): LA MISMA que la de
-// Mi colección —mismas clases, misma forma—, para que añadir una carta se
-// vea igual vengas de donde vengas. Sin paso de «Ya en tu colección»: lo
-// que ya tienes lo dice la cabecera. Se monta una vez y se rellena en cada
-// apertura.
 let idiomasDeLaHoja = []
 // La lista «¿Cuál tienes?» de la hoja (922), montada con la hoja.
 let eleccionDeVersion = null
 // Las versiones de la carta y las que su set no tuvo en cada idioma (956).
 let hojaDeVersiones = { todas: [], reglas: sinReglas() }
-// Los idiomas, con los que no tienen la versión elegida apagados (1006): si el
-// puesto no vale para ella, pasa al primero que sí. Como en Mi colección.
 function chipsDeAnadir(idiomas, puesto) {
   const variante = $('cmAdVariante')?.value || ''
   const valen = new Set(idiomasDeLaVersion(idiomas, hojaDeVersiones.todas, hojaDeVersiones.reglas, variante, hojaDeVersiones.carta?.id))
@@ -550,9 +441,6 @@ function dialogoDeAnadir() {
   return d
 }
 
-// Las versiones de la hoja (956; desde la 1006, las de TODOS los idiomas del
-// set, con las que solo tiene esta carta en alguno, la 958): la versión manda
-// y los idiomas se acotan a ella. La puesta se queda si sigue.
 function versionesDeLaHoja() {
   return versionesDeLosIdiomas(hojaDeVersiones.todas, hojaDeVersiones.reglas, idiomasDeLaHoja.map((i) => i.id), hojaDeVersiones.carta?.id)
 }
@@ -574,15 +462,9 @@ function abrirAnadir(carta, sesion, { idiomas, variantes, seSabe = true, mias, a
   const copias = mias.reduce((n, l) => n + (Number(l.cantidad) || 0), 0)
   $('cmAdTienes').textContent = copias ? `Ya tienes ${copias}` : ''
   $('cmAdTienes').classList.toggle('hidden', !copias)
-  // El formulario, preparado: el idioma que se recuerda, el estado por
-  // defecto, las versiones de ESTA carta (con una sola no hay que elegir).
-  // Los idiomas: los del catálogo de la carta —una japonesa no se apunta en
-  // español— y, cuando la base lo diga, los de su set (911).
   const market = carta.market || MERCADO
   const base = idiomasParaAnadirEn(market, idiomas, null)
   idiomasDeLaHoja = base
-  // Lo de la carta anterior fuera ANTES de pintar los idiomas (1006): su
-  // versión apagaría idiomas que en esta valen.
   hojaDeVersiones = { carta, todas: variantes.map((id) => varianteDe(id)), reglas: sinReglas() }
   $('cmAdVariante').innerHTML = ''
   $('cmAdIdiomas').innerHTML = chipsDeAnadir(base, idiomaRecordado(base))
@@ -641,12 +523,6 @@ function abrirAnadir(carta, sesion, { idiomas, variantes, seSabe = true, mias, a
   if (!d.open) d.showModal()
 }
 
-// Quién da esta carta, en la ficha (tanda 376).
-//
-// SE CALLA cuando no hay nadie: un «nadie la da» en cada una de las
-// 23.000 fichas es ruido en 22.900 de ellas. Y se calla igual si la
-// migración no está o la consulta falla — por eso el `catch` vacío, que
-// aquí no esconde un fallo sino que decide no enseñar un bloque.
 async function pintarQuienLaDa(carta) {
   const caja = $('cmCambios')
   if (!caja) return

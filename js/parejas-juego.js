@@ -1,13 +1,3 @@
-// «Parejas» en pantalla (tanda 989). Lo puro —la mesa, la XP, el texto— vive
-// en js/parejas.js; las seis cartas, en netlify/functions/parejas.mjs.
-//
-// Doce cartas boca abajo. Se vuelven dos: si son la misma se quedan, y si no,
-// se vuelven a tapar al rato. Un movimiento es cada par de cartas vueltas.
-//
-// Desde la 1268 la página NO sabe dónde está cada carta: la mesa se baraja
-// por partida en la base (`retos_jugar`) y cada carta que vuelves la dice
-// ella. Hasta la 1267 la mesa salía de la fecha y las doce caras estaban en
-// la página, tapadas solo con CSS.
 import { escapeHtml } from './html.js'
 import { getSession } from './app.js'
 import { icons } from './icons.js'
@@ -27,8 +17,6 @@ import { libreDeDireccion, claveLibre } from './retos-libre.js'
 import { traerRetoConFotos, TEXTO_SIN_FOTO } from './reto-fotos.js'
 
 const $ = (id) => document.getElementById(id)
-// Una partida libre (988, `?libre=N`): otra mesa, en su propia llave, sin XP,
-// sin racha y sin compartir.
 const libre = libreDeDireccion(location.search)
 const hoy = hoyISO()
 const CLAVE = claveLibre('pokedoc-parejas', libre)
@@ -40,8 +28,6 @@ let dia = null
 let cartas = []
 const HUECOS = PAREJAS * 2
 let estado = { dia: null, movimientos: 0, hechas: [], tira: [] }
-// Lo que se sabe de la mesa: qué carta hay en cada hueco ya visto (los de
-// las parejas hechas y los que están vueltos ahora mismo).
 let vistas = {}
 // Los huecos vueltos ahora mismo.
 let abiertas = []
@@ -110,8 +96,6 @@ function pintarFinal() {
   $('paCompartir')?.addEventListener('click', compartir)
   if (!libre) engancharReta(f, { juego: 'parejas', ruta: '/parejas', dia, titulo: 'Parejas', ...marcador })
   cuentaAtras($('paCuenta'), 'Mañana, otras:')
-  // La partida de «Jugar otra vez» se pide ya, por detrás: al tocar, sus
-  // cartas salen de la caché del navegador en vez de esperar a elegirlas.
   const otra = Number(new URL(f.querySelector('.rj-otra')?.href || location.href).searchParams.get('libre'))
   if (otra) pedirCartas(otra).catch(() => {})
   if (libre) return
@@ -139,8 +123,6 @@ function pintarTodo() {
   pintarFinal()
 }
 
-// Mientras la base contesta la primera de dos, la segunda que se toca espera
-// en cola (un toque rápido no se pierde).
 let enVuelo = false
 let enCola = null
 
@@ -191,8 +173,6 @@ async function tocar(k) {
   setTimeout(() => { abiertas = []; bloqueado = false; pintarMesa() }, ESPERA)
 }
 
-// La hoja de compartir: el texto con la tira (verde = pareja) y la imagen,
-// sin las cartas: quien la ve todavía puede jugar las de hoy.
 async function compartir() {
   const { abrirHojaCompartir } = await import('./compartir-hoja.js')
   const texto = textoParaCompartir({ dia, movimientos: estado.movimientos, tira: estado.tira })
@@ -222,9 +202,6 @@ function sinMesa(texto) {
   $('paSub').classList.add('hidden')
 }
 
-
-// Para pedir por detrás la partida de «Jugar otra vez» (sus fotos se
-// comprueban al abrirla).
 const pedirCartas = (n) => fetch(`/.netlify/functions/parejas?libre=${n}`, { headers: { accept: 'application/json' } })
 
 async function init() {
@@ -240,8 +217,6 @@ async function init() {
   dia = r.dia
   cartas = (r.cartas || []).slice(0, PAREJAS)
   if (cartas.length < PAREJAS) { sinMesa('Hoy no hay cartas para este reto. Vuelve mañana.'); return }
-  // Las seis caras se cargan ya (no dicen dónde está cada una): al dar la
-  // vuelta salen al momento.
   for (const c of cartas) { const u = cadenaDeEscaneo(c, c?.tcg_sets?.tcg_online_code || null)[0]; if (u) new Image().src = u }
   try {
     arbitro = partida('parejas', { dia, libre })

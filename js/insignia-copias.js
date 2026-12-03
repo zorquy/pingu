@@ -1,25 +1,6 @@
-// La insignia de las copias en la imagen exportada de un mazo (tanda 421).
-//
-// La pinta js/torneos/decklist-imagen.js encima de cada carta y la LEE
-// js/constructor/imagen.js al importar una lista desde una imagen: por
-// eso vive aquí, en un solo sitio. Si cambia el dibujo o la geometría,
-// cambian los dos lados a la vez — el lector se hace sus plantillas
-// pintando con esta MISMA función, no con un fichero precalculado.
-//
-// Va donde Limitless pone su hexágono rojo (abajo y en el centro), que
-// es la zona que mira el lector (ZONA_CONTADOR en imagen.js), pero con
-// el azul de la casa y el canto blanco: el toque de PokeDoc.
-//
-// Sin importaciones y sin clases: solo un canvas.
-
-// Relativa a la carta: el centro, en fracción del ancho y del alto; el
-// radio, en fracción del ancho. Cabe entera en la zona del contador.
 export const INSIGNIA = { cx: 0.5, cy: 0.84, r: 0.2 }
 export const AZUL_INSIGNIA = ['#2a6b96', '#163d59']
 
-// ¿Es este píxel del azul de la insignia? Lo usa el lector para saber si
-// hay insignia antes de intentar leer un número (sin ella, cualquier
-// plantilla «casaría» un poco y saldría un número inventado).
 export function esAzulInsignia(r, g, b) {
   return b > 70 && b - r > 40 && g > r && g < 125
 }
@@ -56,8 +37,6 @@ export function dibujarInsignia(ctx, n, x, y, w, h) {
   ctx.restore()
 }
 
-// La letra tiene que estar cargada antes de pintar: un canvas no espera
-// a una fuente, pinta con la de respaldo y ya no cambia.
 export async function cargarLetraInsignia() {
   try {
     await document.fonts.load('800 40px Inter')

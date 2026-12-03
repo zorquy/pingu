@@ -12,51 +12,16 @@ import { filaDeGuia } from './guia-fila.js'
 import { normalizeSearch } from './texto.js'
 import { pokemonDelTema, porqueDelPokemon } from './temas-pokemon.js'
 
-// El medallero y los chips de nivel se fueron de lo alto en la 1039 (PINGU:
-// «hay demasiada cosa hasta que empiezan las guías»): las medallas están en
-// Perfil › Medallas y el nivel sigue escrito en cada guía.
-
-// ── Las guías, a la vista (tanda 299) ──
-//
-// /aprender era una pantalla de TRES CAJAS que solo servían para llevarte
-// a otra pantalla: las guías no se veían hasta el segundo clic, y lo
-// único que se leía de cada categoría era una barra vacía de «0 de 2
-// guías leídas», que no invita a nada.
-//
-// Ahora las guías se ven YA y las categorías son FILTROS. Todo el
-// filtrado es en el navegador: las guías publicadas se traen de una vez
-// (son decenas, no miles) y cambiar de filtro no vuelve a la base.
-
-
-// El estado de la pantalla: qué filtro está puesto. Vive fuera de la
-// función de pintar para que un repintado no lo pierda.
-//
-// Puede venir puesto de fuera: los chips de tema de la portada (tanda
-// 300) enlazan aquí con ?tema=<slug> en vez de a categoria.html, para
-// que nadie caiga en una página de categoría con dos guías. Se guarda el
-// SLUG porque es lo que viaja en la URL; el id de la categoría no se
-// sabe hasta que responde la consulta.
 let temaDeLaUrl = null
 try {
   temaDeLaUrl = new URLSearchParams(location.search).get('tema') || null
 } catch {}
 let busqueda = ''
-// El orden de la rejilla (1215, de la propuesta): las recientes, las que más
-// han servido («Me ha servido», 974) o las cortas (lo que se lee en un rato).
 let orden = 'recientes'
 let servidoDe = null
 
-// En el móvil la primera va en grande y las demás en FILAS (tanda 846; la
-// fila es la de js/guia-fila.js desde la 847):
-// PINGU, «las guías están muy muy abajo». Una tarjeta entera por guía son
-// 400 px de pantalla cada una; una fila, 88.
 const movil = typeof matchMedia === 'function' ? matchMedia('(max-width: 640px)') : { matches: false, addEventListener() {} }
 
-// «Escribir una guía» va en la banda, en el PC y en el móvil (1227, PINGU:
-// «déjala, no ocupa tanto y queda bien»). Hasta la 1227 en el móvil se mudaba
-// al lado del buscador, y al irse la banda se quedaba vacía y desaparecía
-// después de pintarse. Se sigue devolviendo a su sitio por si un repintado la
-// sacó: se MUEVE el elemento de verdad (la 893), no se copia.
 const estrecho = typeof matchMedia === 'function' ? matchMedia('(max-width: 599px)') : { matches: false, addEventListener() {} }
 function ponerEscribir() {
   const boton = document.querySelector('.ap-escribir')
@@ -66,12 +31,6 @@ function ponerEscribir() {
 }
 estrecho.addEventListener?.('change', ponerEscribir)
 
-// El buscador en el móvil (1229, PINGU eligió la A: «que no se coma texto de
-// la banda»): no ocupa una fila fija; una lupa al lado del lápiz lo abre
-// DEBAJO de la banda, con una «×» que lo cierra y borra lo escrito. La caja
-// es la de siempre, MOVIDA con su manejador (la 893); en el PC vuelve a su
-// fila. Con algo escrito no se esconde (si no, la lista filtraría sin decir
-// por qué).
 let buscadorAbierto = false
 function ponerBuscador() {
   const caja = document.querySelector('#categoriesList .ap-buscar, #apBuscarSitio .ap-buscar')
@@ -107,9 +66,6 @@ document.getElementById('apBuscarSitio')?.addEventListener('click', (e) => {
   document.getElementById('apLupa')?.focus()
 })
 
-// «Sigue donde lo dejaste» DENTRO de la banda en el PC (1215, de la
-// propuesta); en el móvil se queda encima de los temas, que es donde se ve
-// (la banda allí no ocupa sitio). Se mueve el elemento, no se copia (893).
 function ponerSeguir() {
   const seguir = document.querySelector('.aprender-seguir')
   const banda = document.querySelector('.ap-cab .banda-s-derecha')
@@ -120,10 +76,6 @@ function ponerSeguir() {
 }
 estrecho.addEventListener?.('change', ponerSeguir)
 
-// La franja de «sigue donde lo dejaste»: el curso empezado y sin
-// terminar más reciente. Es lo que hace volver — sin ella, quien dejó un
-// curso a medias tiene que acordarse de cuál era y buscarlo. Desde la 846
-// es una fila y no un panel: en el móvil se comía la pantalla entera.
 function guiaSeguida(guias, progreso) {
   const empezados = guias
     .map((g) => ({ g, p: progreso[g.id] }))
@@ -132,10 +84,6 @@ function guiaSeguida(guias, progreso) {
   return empezados[0] || null
 }
 
-// La guía grande de arriba en el móvil (1154, E4 de la ronda 7): nunca la
-// que ya sale en «Sigue donde lo dejaste», que eran dos pantallas para decir
-// una cosa. Si coincide, la siguiente de su tema; si su tema no tiene otra,
-// la siguiente de la lista. Buscando, manda lo que buscas.
 export function ordenConDestacada(visibles, seguidaId, buscando = false) {
   if (buscando || !seguidaId || visibles[0]?.id !== seguidaId || visibles.length < 2) return visibles
   const seguida = visibles[0]
@@ -166,19 +114,11 @@ async function loadCategories(session) {
   const list = document.getElementById('categoriesList')
   const { data: categories } = await supabase.from('categories').select('*').order('order_pos')
 
-  // «Aprender» es de guías y cursos: las noticias tienen su sección. Con
-  // vuelta atrás mientras la migración de noticias no esté puesta — sin
-  // ella la consulta falla y esta página se queda a cero.
   const COLUMNAS = 'id, slug, title, description, category_id, collection_id, collection_order, blocks, level, estimated_mins, cover_image, guide_rarity, published_at'
   const pedirGuias = (filtrar) => {
     const q = supabase.from('guides').select(COLUMNAS).not('published_at', 'is', null).order('published_at', { ascending: false })
     return filtrar ? q.eq('kind', 'guide') : q
   }
-  // EL `error` NO SE TIRA (tanda 510). Destructurando solo `data`, una
-  // consulta que falla deja `publicadas` en undefined y la página decía
-  // «todavía no hay ninguna guía publicada» — o sea, presentaba un fallo
-  // nuestro como un dato sobre el catálogo, en la página principal de
-  // aprender. Es el mismo silencio que tenía /cartas.
   const { data: publicadas, error } = await conVueltaAtrasDeTipo(() => pedirGuias(true), () => pedirGuias(false))
   const guias = publicadas || []
 
@@ -208,23 +148,12 @@ async function loadCategories(session) {
     document.getElementById('apEmpezadasCifra')?.removeAttribute('hidden')
   }
 
-
-  // UN TEMA (863 → 1338): /aprender?tema=<slug> ya no es otra página. PINGU:
-  // «cuando entras en una categoría se muestran las guías como antiguamente…
-  // y se va el menú de categorías. Me gustaría que fuese un filtro que se
-  // mantuviese». Las baldosas se quedan arriba: la elegida conserva su color y
-  // las demás se ponen en gris; abajo, la MISMA rejilla, solo con las suyas.
-  // Cambiar de tema no recarga: cambia la dirección (para compartir y para el
-  // botón de atrás) y se repinta. Un slug que no existe no filtra nada.
   const porSlug = new Map((categories || []).map((c) => [c.slug, c]))
   const temaDeSlug = (slug) => (slug && porSlug.get(slug)) || null
   let tema = temaDeSlug(temaDeLaUrl)
   temaDeLaUrl = null
   if (tema) orden = 'orden'
 
-  // La caja se arma UNA vez: el buscador no se repinta mientras escribes
-  // (perdería el foco a cada letra). Lo que cambia es la lista.
-  // Cuatro capas (865): lo tuyo, los temas, el buscador, las guías.
   list.innerHTML = `
     ${seguirHtml(guias, progreso)}
     ${temasHtml(categories || [], guias, progreso, session)}
@@ -245,8 +174,6 @@ async function loadCategories(session) {
 
   // El tema de cada guía, para la chapa-enlace de la tarjeta (866).
   const temaDe = new Map((categories || []).map((c) => [c.id, { nombre: c.name, slug: c.slug, emoji: c.emoji || '' }]))
-  // Los grupos de un tema (`guide_collections`), como títulos dentro de la
-  // rejilla «En orden». Se piden la primera vez que hacen falta.
   let grupos = null
   const pedirGrupos = async () => {
     if (grupos) return grupos
@@ -258,8 +185,6 @@ async function loadCategories(session) {
   }
   let soloCursos = false
 
-  // Lo de arriba según el tema: baldosas en color o en gris, la línea del
-  // tema, el chip «En orden» y lo que dice el buscador.
   const pintarTemaElegido = () => {
     caja.temas?.classList.toggle('con-tema', Boolean(tema))
     for (const b of caja.temas?.querySelectorAll('.ap-baldosa') || []) {
@@ -299,8 +224,6 @@ async function loadCategories(session) {
       caja.lista.innerHTML = `<p class="empty-state">${q ? 'Ninguna guía habla de eso. Prueba con otra palabra.' : soloCursos ? 'Todavía no hay cursos aquí.' : 'Todavía no hay guías en este tema.'}</p>`
       return
     }
-    // En el móvil, todas en filas (1338, PINGU: «que la primera no esté como
-    // destacada y grande»): arriba ya están los seis temas.
     const pieza = (g) => (movil.matches ? filaDeGuia : portadaDeGuia)(g, { progreso, tema: temaDe.get(g.category_id) || null })
     const envolver = (html) => (movil.matches ? `<div class="ap-filas">${html}</div>` : `<div class="ap-portadas en-cascada">${html}</div>`)
     // «En orden» con grupos: cada grupo con su título encima (si hay dos o más).
@@ -324,9 +247,6 @@ async function loadCategories(session) {
     caja.lista.innerHTML = envolver(lista.map(pieza).join(''))
   }
 
-  // Ordenar: «En orden» es el del temario (dentro de un tema); «Más útiles»
-  // pide a cuántos les ha servido cada una (una consulta, la primera vez);
-  // «Cortas», las de 6 minutos o menos primero.
   const ordenar = (lista) => {
     if (orden === 'orden' && tema) {
       return [...lista].sort((a, b) => {
@@ -389,8 +309,6 @@ async function loadCategories(session) {
     ponerTema(temaDeSlug(slug), { apuntar: false })
   })
 
-  // Por id y no dentro de `list`: en el móvil la caja ya se ha mudado debajo
-  // de la banda (1229).
   document.getElementById('apBuscar').addEventListener('input', (e) => {
     busqueda = e.target.value
     pintar()
@@ -402,8 +320,6 @@ async function loadCategories(session) {
 
 const leida = (g, progreso) => Boolean(progreso[g.id]?.read_at) || progreso[g.id]?.status === 'completed'
 
-// Los nombres cortos de los temas para los cuadrados del móvil (1338): que
-// quepan en dos líneas sin cortarse. Lo que no está aquí va con su nombre.
 const NOMBRES_CORTOS = {
   'comprar, vender & mercado': 'Comprar y vender',
   '¿es real o fake?': '¿Real o fake?',
@@ -412,20 +328,6 @@ const NOMBRES_CORTOS = {
 }
 export const nombreCortoDeTema = (nombre) => NOMBRES_CORTOS[String(nombre || '').trim().toLowerCase()] || nombre
 
-// ── LOS TEMAS COMO BALDOSAS (tanda 864) ──
-//
-// La puerta de Aprender (la propuesta «Aprender por temas»): encima de la
-// lista, cada tema con su icono, cuántas guías y cursos tiene y, con
-// cuenta, la barra de lo que llevas leído. Tocarlo abre la página del tema
-// (863). En el móvil van en una fila que se desliza, para que la lista
-// siga cerca (la 846: «las guías están muy muy abajo»); en el PC, en
-// rejilla. Las cuentas salen de las guías ya cargadas: ninguna consulta
-// más. Un tema sin guías publicadas no sale: una baldosa vacía es la caja
-// de «0 de 2» que la 299 quitó.
-// Los temas (1217 → 1226): baldosas del color de su tema, tres por fila en el
-// PC para que el nombre quepa entero, con el Pokémon QUE TIENE QUE VER con el
-// tema (`pokemonDelTema`) en su hueco a la derecha y su porqué debajo; sin
-// Pokémon que case, su icono.
 function temasHtml(categorias, guias, progreso, session) {
   const n = (x, uno, varios) => `${x} ${x === 1 ? uno : varios}`
   const baldosas = categorias.map((c) => {

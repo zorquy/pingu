@@ -1,9 +1,3 @@
-// «¿De qué expansión es?» en pantalla (tanda 835). Lo puro vive en
-// js/que-expansion.js; las cinco rondas, en netlify/functions/que-expansion.mjs.
-//
-// Desde la 1268 la página no sabe la buena: la mesa trae la foto de cada
-// ronda (sin dirección que diga el set) y sus cuatro opciones, y cada
-// respuesta la corrige la base (`retos_jugar`), que dice cuál era.
 import { escapeHtml } from './html.js'
 import { getSession, getProfile } from './app.js'
 import { showToast } from './toast.js'
@@ -23,8 +17,6 @@ import { hoyISO } from './reto-diario.js'
 import { traerRetoConFotos, TEXTO_SIN_FOTO } from './reto-fotos.js'
 
 const $ = (id) => document.getElementById(id)
-// Una partida libre (988, `?libre=N`): otras cinco, en su propia llave, sin
-// XP, sin racha y sin compartir.
 const libre = libreDeDireccion(location.search)
 const hoy = hoyISO()
 const CLAVE = claveLibre('pokedoc-que-expansion', libre)
@@ -45,8 +37,6 @@ const leer = (clave, defecto) => { try { return JSON.parse(localStorage.getItem(
 const escribir = (clave, v) => { try { localStorage.setItem(clave, JSON.stringify(v)) } catch {} }
 const ronda = () => estado.elegidas.length
 const terminado = () => ronda() >= RONDAS
-// La buena de cada ronda la dice la base al contestarla (1268): es la
-// expansión en la que se VE la carta (976).
 const nombreBueno = (i) => nombreDeSet(rondas[i]?.opciones?.find((s) => s.id === buenas[i])) || buenas[i] || ''
 const tira = () => (estado.tira || []).map(Boolean)
 
@@ -198,9 +188,6 @@ function sinTablero(texto) {
   $('qxSub').classList.add('hidden')
 }
 
-// «Cambiar esta carta», solo para admins (1111b): por si una foto mala (un
-// dorso que la fuente sirve como foto) se escapa a lo automático. Cambia la
-// ronda para todo el mundo; pide una segunda pulsación.
 async function ponerCambiarCarta() {
   const perfil = await getProfile(sesion.user.id).catch(() => null)
   if (!perfil?.is_admin) return

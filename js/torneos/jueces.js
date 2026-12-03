@@ -1,12 +1,3 @@
-// Jueces y chats del torneo (SPEC §10 de TrainerArena, portado):
-// solicitudes de juez, llamadas al juez con su conversación, la cola del
-// juez con las disputas, y el chat de mesa entre jugadores — que va A LA
-// VISTA en «Tu partida» (PINGU lo quiso primero en desplegable y lo
-// cambió al probarlo; los chats de juez sí siguen plegados). Sin
-// WebSockets: los mensajes se recargan al abrir, tras cada envío y con
-// el refresco automático de la ficha (torneo.js, cada 10 s).
-//
-// torneo.js monta este módulo con montarJueces(ctx) en cada recarga.
 import { supabase } from '../supabase.js'
 import { escapeHtml } from '../app.js'
 import { showToast } from '../toast.js'
@@ -31,13 +22,9 @@ let faltanCheckin = [] // quién no ha hecho check-in en ella (mesas.js)
 const perfiles = {} // id → username, para nombres que no están inscritos
 
 const $ = (id) => document.getElementById(id)
-// Puede ser null: desde la tanda 229 la ficha se abre también sin
-// cuenta (modo escaparate), y entonces no hay «yo».
 const yo = () => ctx.session?.user?.id ?? null
 // Quién LLEVA este torneo: el equipo, o quien lo creó (tanda 296).
 const mando = () => puedeLlevar(ctx.perfil, ctx.torneo, yo(), ctx.esJuez)
-// Sin contar a los jueces (970): la puerta vieja de la baja es solo de quien
-// organiza; un juez va por `torneos_dar_de_baja`.
 const organiza = () => puedeLlevar(ctx.perfil, ctx.torneo, yo(), false)
 
 function nombreDe(userId) {
@@ -48,16 +35,10 @@ function nombreDe(userId) {
 async function resolverNombres(ids) {
   const faltan = [...new Set(ids)].filter((id) => id && !perfiles[id] && !ctx.inscripciones.some((i) => i.user_id === id))
   if (!faltan.length) return
-  // sin rango: la lista de jueces de un torneo los nombra para poder
-  // quitarlos, sin enlace al perfil (tanda 386).
   const { data } = await supabase.from('user_profiles').select('id, username').in('id', faltan)
   for (const p of data || []) perfiles[p.id] = p.username
 }
 
-// ── Los motivos de una llamada (1441, Ibai: «mejorar la interfaz de jueces y
-// el sistema de tickets») ── Quien llama dice qué pasa y el juez lo ve en la
-// cola sin tener que preguntarlo. Tienen que ser los mismos que el `check` de
-// la migración 1441.
 export const MOTIVOS = [
   ['ausente', 'Mi rival no aparece'],
   ['desconexion', 'Desconexión o fallo de TCG Live'],
@@ -68,8 +49,6 @@ export const MOTIVOS = [
 const CORTO = { ausente: 'Rival no aparece', desconexion: 'Desconexión', resultado: 'Resultado', reglas: 'Reglas', otro: 'Otra cosa' }
 export const motivoCorto = (m) => CORTO[m] || 'Llamada'
 
-// Quién habla como juez en un chat (1441): los jueces aprobados y quien
-// organiza. Sus mensajes salen en ámbar y firmados, también en la mesa.
 function idsDeJueces() {
   const ids = new Set((ctx?.solicitudes || []).filter((x) => x.status === 'approved').map((x) => x.user_id))
   if (ctx?.torneo?.admin_id) ids.add(ctx.torneo.admin_id)
@@ -86,17 +65,9 @@ export function espera(desde, ahora = Date.now()) {
 // ── Carga ──
 
 async function cargar() {
-  // Las solicitudes de juez las trae ya la ficha: las necesita ANTES que
-  // este módulo para saber si quien mira es juez aprobado (y con eso
-  // decide, entre otras cosas, si puede ver las decklists ajenas).
-  // Volver a pedirlas aquí era pedir dos veces lo mismo en cada refresco.
   solicitudes = ctx.solicitudes || []
   miSolicitud = solicitudes.find((s) => s.user_id === yo()) || null
 
-  // Las rondas y las mesas las acaba de cargar el módulo del ciclo
-  // (montarCiclo corre antes que montarJueces y las deja en ctx.ciclo).
-  // Si por lo que sea no están, se piden: este módulo tiene que poder
-  // funcionar solo.
   let rondas = ctx.ciclo?.rondas
   let mesas = ctx.ciclo?.partidas
   if (!rondas || !mesas) {
@@ -112,24 +83,12 @@ async function cargar() {
   mesasPorId = Object.fromEntries(mesas.map((m) => [m.id, m]))
   disputadas = mesas.filter((m) => m.status === 'disputed')
 
-  // Quién no ha hecho check-in (tanda 394). Solo para quien lo puede
-  // usar: a un jugador o a un espectador no le incumbe quién falta.
   rondaViva = rondas.find((r) => r.status === 'active') || null
   faltanCheckin =
     mando() || ctx.esJuez
       ? sinCheckin({ ronda: rondaViva, mesas, reportes: ctx.ciclo?.reportes || [], inscripciones: ctx.inscripciones })
       : []
 
-  // ── Las llamadas al juez, solo a quien le incumben (tanda 255) ──
-  //
-  // Antes se pedían en CADA refresco para todo el que tuviera la ficha
-  // abierta. Con la sección ya pública eso son decenas de espectadores
-  // preguntando cada diez segundos por una cola que no van a ver nunca.
-  //
-  // Quien las atiende (organizador y jueces aprobados) se las lleva
-  // enteras. Quien está JUGANDO se lleva solo las suyas, que las
-  // necesita para saber si su llamada sigue abierta. Quien solo mira no
-  // pide nada: una consulta menos por refresco y por persona.
   const puedeAtender = Boolean(mando() || ctx.esJuez)
   const tengoMesa = Boolean(yo() && mesas.some((m) => m.player_a_id === yo() || m.player_b_id === yo()))
   if (puedeAtender || tengoMesa) {
@@ -141,23 +100,14 @@ async function cargar() {
     llamadas = []
   }
 
-  // La de «tu partida» es la ronda sin cerrar, pareada o en juego: no
-  // es la misma pregunta que la de arriba (que solo quiere la que se
-  // está jugando, porque antes de empezar no hay check-in que hacer).
   const rondaAbierta = rondas.find((r) => r.status !== 'finished') || null
-  // El `mi &&` importa: sin sesión yo() es null, y la mesa del bye tiene
-  // player_b_id a null — sin él, un visitante «tendría» esa partida.
   const mi = yo()
   miPartida = mi && rondaAbierta
     ? mesas.find((m) => m.round_id === rondaAbierta.id && (m.player_a_id === mi || m.player_b_id === mi)) || null
     : null
 
-  // Las decklists completas SOLO para juez u organizador (SPEC §9: los
-  // jugadores nunca ven las ajenas — desde aquí ni se piden).
   decklistsTorneo = []
   if (mando() || ctx.esJuez) {
-    // Igual que arriba: quien es juez u organizador ya se las ha traído
-    // enteras en la ficha, y son la MISMA consulta.
     if (ctx.decklistsTorneo) {
       decklistsTorneo = ctx.decklistsTorneo
     } else {
@@ -175,17 +125,6 @@ async function cargar() {
     ...llamadas.flatMap((c) => [c.created_by, c.assigned_judge_id]),
   ])
 }
-
-// ── Sin check-in (tanda 394) ──
-//
-// PINGU: «cuando un jugador en una ronda no ha hecho el check-in, que su
-// nombre salga en un apartado de los jueces para avisarle y poder darle
-// de baja. Esa baja la tiene que dar el juez, siempre».
-//
-// Así que aquí NO se da de baja a nadie solo: se dice a quién mirar y se
-// deja el botón a mano. La mesa sí cae sola al cerrarse la ventana (el
-// barredor, SPEC §6.4) — eso es el resultado de ESTA ronda; la baja es
-// que no entre en la SIGUIENTE, y esa decisión es de una persona.
 
 const horaCorta = (ms) => new Date(ms).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
 
@@ -216,8 +155,6 @@ function pintarSinCheckin() {
     .map((f) => {
       const insc = ctx.inscripciones.find((i) => i.user_id === f.userId)
       const tcg = insc?.tcg_live_username ? ` · TCG Live: ${escapeHtml(insc.tcg_live_username)}` : ''
-      // Tres momentos distintos, y al juez le importa cuál: aún puede
-      // llegar, ya no puede, o su mesa ya ha caído.
       const estado = f.noSePresento
         ? '<span class="torneo-chapa torneo-chapa-neutra">No se presentó</span>'
         : cerrado
@@ -243,8 +180,6 @@ function pintarSinCheckin() {
 }
 
 async function darDeBaja(boton) {
-  // Dos toques, como «Expulsar»: una baja no se deshace desde aquí y el
-  // botón está en una lista donde es fácil dar al de al lado.
   if (boton.dataset.confirmar !== '1') {
     boton.dataset.confirmar = '1'
     boton.textContent = '¿Seguro?'
@@ -260,11 +195,6 @@ async function darDeBaja(boton) {
       boton.disabled = false
       return
     }
-    // Sin la función (la migración aún no se ha ejecutado): quien LLEVA
-    // el torneo sí puede por la puerta de siempre —la de «Expulsar»—,
-    // con `.select('id')` para no cantar victoria si la política dice
-    // que no. Un juez, no: se le dice qué falta en vez de fingir que
-    // funcionó (tanda 293).
     if (!organiza()) {
       showToast(avisoDeMigracion('supabase-migration-torneos-jueces.sql'), 'error')
       boton.disabled = false
@@ -290,18 +220,11 @@ async function darDeBaja(boton) {
   await ctx.recargarFicha()
 }
 
-// Cuántas cosas esperan a un juez, para el número de la pestaña: quien
-// no ha hecho check-in, las llamadas sin atender y las mesas en disputa.
-// La pestaña puede estar cerrada, y entonces es la única forma de
-// enterarse sin ir a mirar.
 export function pendientesDeJuez() {
   if (!ctx || !(mando() || ctx.esJuez)) return 0
   return faltanCheckin.length + llamadas.filter((c) => c.status === 'open').length + disputadas.length
 }
 
-// ── Las decklists del torneo (SPEC §9 y /juez/.../decklists) ──
-// Listado con quién falta y detalle abrible: resumen por secciones y el
-// texto crudo tal cual lo pegó el jugador.
 function pintarDecklistsJuez() {
   const caja = $('torneoDecklistsJuezCaja')
   const soyJuez = mando() || ctx.esJuez
@@ -312,9 +235,6 @@ function pintarDecklistsJuez() {
   }
   caja.classList.remove('hidden')
 
-  // 1451: en la consola solo el resumen («Listas · 58/60 selladas», quién
-  // falta) y un botón; las sesenta, en la ventana con buscador. Antes iban
-  // todas debajo de las mesas y el juez tenía que bajar sin fin (PINGU).
   const conLista = new Set(decklistsTorneo.map((d) => d.user_id))
   const faltan = activos.filter((i) => !conLista.has(i.user_id))
   const selladas = decklistsTorneo.filter((d) => d.locked_at).length
@@ -345,8 +265,6 @@ function pintarDecklistsJuez() {
       </div>`
     })
     .join('')
-  // Solo si cambia: rehacerla en cada refresco cerraba la lista que el juez
-  // tenía abierta.
   if (pintarSiCambia($('decklistsJuezContenido'), (entregadas || '<p class="subtext">Nadie ha entregado lista todavía.</p>') + '<p class="subtext torneo-listas-nadie hidden">Nadie se llama así.</p>')) filtrarListas()
 }
 
@@ -366,8 +284,6 @@ function verDecklist(b) {
   if (!detalle) return
   detalle.classList.toggle('hidden')
   b.textContent = detalle.classList.contains('hidden') ? 'Ver' : 'Cerrar'
-  // Las cartas se buscan la primera vez que se abre, no antes. Los botones de
-  // exportar (tanda 219) se enganchan en esa misma pasada.
   const cartas = detalle.querySelector('[data-decklist-cartas]')
   if (!detalle.classList.contains('hidden') && cartas && !cartas.dataset.pintada) {
     cartas.dataset.pintada = '1'
@@ -390,8 +306,6 @@ function pintarVistasJuez() {
   pintarSiCambia(fila, boton('tickets', 'Tickets', tickets) + boton('mesas', 'Mesas', mesas || '') + boton('listas', 'Listas', `${decklistsTorneo.length}/${activos}`))
 }
 
-// Lo que se pulsa en la consola, una vez para siempre: los botones se repintan
-// y así no hay que volver a engancharlos.
 if (typeof document !== 'undefined') {
   document.addEventListener('click', (e) => {
     const vista = e.target.closest?.('[data-juez-vista]')
@@ -418,12 +332,6 @@ if (typeof document !== 'undefined') {
   })
 }
 
-// ── El chat, común a mesas y llamadas ──
-// El de la MESA va a la vista (pedido de PINGU: fuera el desplegable
-// entre jugadores); los de juez siguen plegados en <details>, y
-// `desplegado` conserva los que estaban abiertos cuando la ficha se
-// refresca sola.
-
 function montarChat(marcador, { tabla, columna, id, titulo, cerrado, abierto = false, desplegado = false }) {
   const cuerpo = `
       <div class="torneo-chat-cuerpo">
@@ -442,8 +350,6 @@ function montarChat(marcador, { tabla, columna, id, titulo, cerrado, abierto = f
   const detalles = marcador.querySelector('details')
   const lista = marcador.querySelector('.torneo-chat-mensajes')
 
-  // Cada mensaje en su bocadillo: los tuyos a la derecha en navy, los
-  // del otro a la izquierda — con quién y a qué hora.
   async function pintarMensajes() {
     const { data, error } = await supabase
       .from(tabla)
@@ -451,11 +357,6 @@ function montarChat(marcador, { tabla, columna, id, titulo, cerrado, abierto = f
       .eq(columna, id)
       .order('sent_at', { ascending: true })
       .limit(200)
-    // Un mensaje no se borra nunca (1405, PINGU: «puse un hello y al rato se
-    // borra y pone no hay mensajes todavía»). Si la consulta falla, o vuelve
-    // vacía cuando ya había mensajes (la sesión de la pestaña caducada: la
-    // base deja de dejarte verlos y contesta «nada», no «error»), se queda lo
-    // que había y se avisa una vez, en vez de pintar un chat vacío.
     const habia = Boolean(lista.querySelector('.torneo-chat-linea'))
     if (error || (habia && !data?.length)) {
       if (!marcador.dataset.avisado) {
@@ -486,8 +387,6 @@ function montarChat(marcador, { tabla, columna, id, titulo, cerrado, abierto = f
           </div>`
         })
         .join('') || '<p class="subtext">Sin mensajes todavía.</p>'
-    // Sin mensajes nuevos no se toca la lista: repintarla la manda al
-    // final de golpe (y si estabas leyendo hacia arriba, te saca de ahí).
     if (!pintarSiCambia(lista, html)) return
     lista.scrollTop = lista.scrollHeight
   }
@@ -497,11 +396,6 @@ function montarChat(marcador, { tabla, columna, id, titulo, cerrado, abierto = f
       if (detalles.open) pintarMensajes()
     })
   }
-  // Desde la tanda 259 la ficha ya NO remonta este chat en cada refresco
-  // —remontarlo era lo que movía los botones de debajo—, así que el chat
-  // deja aquí su propia forma de ponerse al día y quien refresca la
-  // llama. Sin esto, no volver a montarlo sería no volver a ver un
-  // mensaje nuevo.
   marcador.refrescarMensajes = pintarMensajes
   // A la vista o ya desplegado: los mensajes se cargan al momento.
   if (abierto || desplegado) pintarMensajes()
@@ -527,9 +421,6 @@ function montarChat(marcador, { tabla, columna, id, titulo, cerrado, abierto = f
   }
 }
 
-// «Fulano está escribiendo…» (1340), por la difusión de Mensajes (1140): va de
-// pestaña a pestaña y no se guarda. Un canal por caja de chat; al volver a
-// montar esa caja (otra mesa, otra llamada) se suelta el de antes.
 const canalesEscribiendo = new Map()
 
 function montarEscribiendo(marcador, tema) {
@@ -573,23 +464,14 @@ function montarEscribiendo(marcador, tema) {
 
 function pintarMiPartidaExtra() {
   const zona = $('miPartidaExtra')
-  // Desde la 1401 es su propia tarjeta (a la derecha en el PC): sin mesa,
-  // `hidden`, que es lo que miran las pestañas para saber si Hoy tiene algo.
   zona?.classList.toggle('hidden', !miPartida || miPartida.status === 'bye')
   if (!miPartida || miPartida.status === 'bye') {
     pintarSiCambia(zona, '')
     return
   }
 
-  // El refresco automático remonta esta zona: si el chat con el juez
-  // estaba abierto, que siga abierto.
   const llamadaAbierta = Boolean($('chatDeLlamada')?.querySelector('details')?.open)
 
-  // El armazón (chat de mesa + zona de juez) se monta UNA vez por mesa.
-  // Antes se rehacía en cada refresco, y con él el chat entero: es la
-  // caja que está justo debajo de los botones de Victoria y Derrota, así
-  // que al regenerarse con otra altura los movía de sitio en el momento
-  // exacto en que ibas a pulsarlos (tanda 259).
   if (pintarSiCambia(zona, `
     <div id="chatDeMesa" data-mesa="${escapeHtml(miPartida.id)}"></div>
     <div class="torneo-llamar-juez" id="zonaLlamarJuez"></div>`)) {
@@ -634,10 +516,6 @@ function pintarMiPartidaExtra() {
   }
 }
 
-// «Llamar al juez» desde la línea «¿Algo raro?» de tu mesa (1401). Antes
-// pulsaba el botón escondido de aquí, y si no estaba —ya tenías una llamada
-// abierta, o aún no se había pintado— no pasaba nada y nadie se enteraba
-// (1405, PINGU: «tampoco funciona el botón de llamar al juez»).
 document.addEventListener('torneo:llamar-juez', () => {
   if (!miPartida) {
     showToast('Aún no tienes mesa en esta ronda.', 'info')
@@ -652,8 +530,6 @@ document.addEventListener('torneo:llamar-juez', () => {
   void llamarJuez()
 })
 
-// Idempotente (SPEC §10.2): una llamada viva por jugador y mesa se
-// reutiliza; solo se crea si no hay ninguna.
 async function llamarJuez() {
   const viva = llamadas.find((c) => c.match_id === miPartida.id && c.created_by === yo() && c.status !== 'resolved')
   if (viva) {
@@ -679,8 +555,6 @@ async function llamarJuez() {
   await recargarJueces()
 }
 
-// La hoja de «¿Qué pasa en tu mesa?» (1441). Resuelve { motivo, detalle } o
-// null si se cierra sin elegir.
 function pedirMotivo() {
   return new Promise((resolver) => {
     document.getElementById('torneoMotivoJuez')?.remove()
@@ -734,8 +608,6 @@ function pintarCola() {
   }
   caja.classList.remove('hidden')
 
-  // Los tickets por grupos (1441): lo que espera, lo que alguien atiende y lo
-  // resuelto, plegado. Lo que más lleva esperando, primero.
   const abiertas = llamadas.filter((c) => c.status === 'open').sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at))
   const atendiendo = llamadas.filter((c) => c.status === 'in_progress')
   const resueltas = llamadas.filter((c) => c.status === 'resolved').reverse()
@@ -768,8 +640,6 @@ function pintarCola() {
     (grupo('Sin atender', abiertas) + grupo('Atendiendo', atendiendo) + filasDisputas || '<p class="subtext">Sin tickets ni disputas pendientes.</p>') +
     (resueltas.length ? `<details class="torneo-ticket-resueltas"><summary>Resueltas · ${resueltas.length}</summary>${resueltas.map(ticket).join('')}</details>` : '')
 
-  // Solo se repinta si cambia algo (1441): antes se rehacía en cada recarga y
-  // cerraba los chats que el juez tenía abiertos.
   const resueltasAbiertas = $('colaContenido').querySelector('.torneo-ticket-resueltas')?.open
   if (pintarSiCambia($('colaContenido'), html)) {
     if (resueltasAbiertas) $('colaContenido').querySelector('.torneo-ticket-resueltas')?.setAttribute('open', '')
@@ -799,13 +669,6 @@ if (typeof document !== 'undefined') {
   })
 }
 
-// ── Las mesas de la ronda, para el juez (1441) ──
-//
-// El mapa con el estado de cada mesa (sin check-in, jugando, por confirmar,
-// disputa, terminada) y, al tocar una, la mesa abierta: sus dos jugadores, el
-// ticket si lo hay y SU CHAT, en el que el juez puede escribir (la base ya se
-// lo dejaba, faltaba la pantalla; Ibai: «que como juez puedas hablar en el chat
-// de la mesa»).
 let mesaJuezAbierta = null
 const TERMINADAS = new Set(['finished', 'bye', 'forfeit_a', 'forfeit_b', 'forfeit_both'])
 export function estadoParaJuez(m, cierreCheckin, ahora = Date.now()) {
@@ -875,8 +738,6 @@ function abrirMesaJuez(id) {
   if (!window.matchMedia?.('(max-width: 900px)').matches) caja.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
 }
 
-// Atender bajo candado (SPEC §10.2): el filtro por estado hace que si
-// dos jueces pulsan a la vez, solo el primero cambie la fila.
 async function atender(llamadaId) {
   const { data } = await supabase
     .from('judge_calls')
@@ -931,8 +792,6 @@ async function cerrarLlamada(llamada, nota) {
 
 function pintarSolicitudes() {
   const caja = $('torneoJuecesCaja')
-  // El escaparate (tanda 229) no ve nada de jueces: quien mira sin
-  // cuenta no puede solicitar serlo ni le incumbe quién lo es.
   if (!yo()) {
     caja.classList.add('hidden')
     return
@@ -998,10 +857,6 @@ async function solicitarJuez() {
     return
   }
   showToast('Solicitud enviada al organizador.', 'success')
-  // Ficha ENTERA y no solo esta caja: desde la tanda 229 las solicitudes
-  // las carga torneo.js (para no pedirlas dos veces), así que un
-  // recargarJueces() a secas repintaría la lista de antes. Y aprobar a
-  // un juez cambia además lo que esa persona puede ver.
   await ctx.recargarFicha()
 }
 
@@ -1014,10 +869,6 @@ async function decidirJuez(solicitudId, decision) {
   await ctx.recargarFicha()
 }
 
-// ── Arranque ──
-
-// Las tres cifras de arriba de Jueces (1345): lo que espera, de un vistazo,
-// antes de bajar a cada caja. Cada una lleva a la suya.
 function pintarCifrasJuez() {
   const caja = $('torneoJuezCifras')
   if (!caja) return

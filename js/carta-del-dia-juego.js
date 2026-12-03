@@ -1,14 +1,8 @@
-// «¿Qué carta es?» en el navegador (tanda 570; rehecho en la 835 con la
-// maqueta que aprobó PINGU). Lo puro está en js/carta-del-dia.js; aquí, el
-// tablero. El porqué largo, en SCHEMA.md.
 import { escapeHtml, getSession } from './app.js'
 import { icons } from './icons.js'
 import { supabase } from './supabase.js'
 import { cadenaDeEscaneo, atributosDeEscaneo } from './escaneo-carta.js'
 import { nombreDeCarta, nombreDeSet } from './catalogo-series.js'
-// `rarezaDeCarta` por `carta-traducciones.js` y no por `rarezas-nombres.js`:
-// este último arrastra el holo (carta-holo.js) y con él las clases de
-// carta-holo.css, que esta página no carga — lo cazó el barrido de la 299.
 import { tipoEs, rarezaDeCarta } from './carta-traducciones.js'
 import { setsDelMercado } from './catalogo-buscar.js'
 import { rutaDeCarta, urlDeLogo } from './carta-ruta.js'
@@ -30,29 +24,19 @@ import { hoyISO } from './reto-diario.js'
 import { traerRetoConFotos, TEXTO_SIN_FOTO } from './reto-fotos.js'
 
 const $ = (id) => document.getElementById(id)
-// Una partida libre (988, `?libre=N`): otra carta, en su propia llave, sin
-// XP, sin racha y sin compartir.
 const libre = libreDeDireccion(location.search)
 const hoy = hoyISO()
 const CLAVE = claveLibre('pokedoc-carta-del-dia', libre)
 const CLAVE_DIAS = 'pokedoc-carta-del-dia-acertados'
-// En cuántos intentos se acertó cada día (0 = no), para el reparto de quien
-// juega sin cuenta. Con cuenta manda la base.
 const CLAVE_HISTORIAL = 'pokedoc-carta-del-dia-historial'
-// Lo que se pide de cada carta que dices (835): sin el tipo, la rareza, la
-// familia y la fecha, las casillas salían SIEMPRE en rojo.
 const COLUMNAS_INTENTO = 'id,market,set_id,local_id,name,name_es,name_en,image_path,image_scrydex,image_tcggo,types,rarity,rarity_en,dex_ids,tcg_sets(name,name_en,tcg_online_code,serie_id,serie_name,serie_name_en,oculto,release_date)'
 
 let dia = null
-// La carta del día: no se sabe hasta que se acaba (1268). La corrige la base
-// (`retos_jugar`) y al final dice su id.
 let respuesta = null
 let foto = null
 let pistas = {}
 let arbitro = null
 let jugando = false
-// Las cartas que has dicho, para pintarlas (salen del buscador o, al volver,
-// del catálogo por su id).
 const conocidas = new Map()
 let ayer = null
 let eras = new Map()
@@ -60,8 +44,6 @@ let sesion = null
 let numeros = null
 let guardado = null
 let pararCuenta = () => {}
-// El estado de HOY: los intentos (la carta que dijiste y sus casillas) y
-// si se ha acabado. Vive en el navegador: se juega sin cuenta.
 let estado = { dia: null, intentos: [], acertada: false }
 
 const leerJson = (clave, defecto) => {
@@ -95,18 +77,10 @@ function apuntarHistorial() {
 }
 
 const terminado = () => Boolean(estado.terminada) || estado.acertada || estado.intentos.length >= INTENTOS
-// El estado de una casilla, también de las partidas guardadas antes de la
-// 835 (que solo tenían verdadero/falso).
 const estadoDe = (it, k) => it.det?.[k]?.estado || (it.casillas?.[k] ? 'si' : 'no')
 const esAcierto = (it) => estadoDe(it, 'nombre') === 'si'
 const nombreDeEra = (c) => eras.get(String(c?.tcg_sets?.serie_id || '').toLowerCase()) || c?.tcg_sets?.serie_id || '—'
 
-// ── La carta, borrosa ──
-//
-// Desde la 1268 la foto llega YA borrosa (/reto-foto, con la dirección
-// cifrada): antes era la nítida con un `blur` de CSS encima, y arrastrándola
-// o abriéndola en otra pestaña salía entera (PINGU). Cada fallo trae otra,
-// menos borrosa. Al acabar, la de verdad.
 function ponerFoto(img, cadena) {
   let i = 0
   img.onerror = () => {
@@ -120,8 +94,6 @@ function ponerFoto(img, cadena) {
 function pintarFoto() {
   const img = $('cdFoto')
   const cadena = terminado() && respuesta ? cadenaDeEscaneo(respuesta, respuesta?.tcg_sets?.tcg_online_code || null, 'high') : foto ? [foto] : []
-  // Sin `img` es que su cadena se agotó y se quitó (1111): lo demás sigue,
-  // o el intento siguiente se rompía con la partida a medias.
   if (img && cadena.length && img.dataset.puesta !== cadena[0]) {
     img.dataset.puesta = cadena[0]
     // La siguiente se carga antes de cambiarla: sin parpadeo entre una y otra.
@@ -146,9 +118,6 @@ function pintarFoto() {
   $('cdGastados').innerHTML = Array.from({ length: INTENTOS }, (_, i) => `<i${i < n ? ' class="gastado"' : ''}></i>`).join('')
 }
 
-// ── Las pistas, en baldosas ──
-// Las pistas abiertas las da la base, una por fallo (1268): antes salían de
-// la carta, que estaba entera en la página.
 function pista(cual) {
   const v = pistas[cual]
   if (cual === 'era') return ['Era', eras.get(String(v || '').toLowerCase()) || v || '—', 'layers']
@@ -237,8 +206,6 @@ function pintarFinal() {
   estadisticas('carta', dia).then((s) => { const c = $('cdGente'); if (c) c.textContent = genteHtml(s) }).catch(() => {})
 }
 
-// Lo ganado y el reparto: de lo que contestó la base al guardar, o de tus
-// números si ya estaba guardado; sin cuenta, lo que habría dado.
 function pintarPremios() {
   const caja = $('cdPremios')
   if (!caja) return
@@ -258,10 +225,6 @@ function pintarPremios() {
   $('cdReparto').innerHTML = Object.keys(cuentas).length ? repartoHtml(cuentas, { tuyo: estado.acertada ? estado.intentos.length : null }) : ''
 }
 
-// La imagen del resultado (tanda 583): la carta del día TAPADA (924: la
-// imagen se comparte y la carta es la respuesta), las filas de casillas
-// y la racha; sin su nombre, por lo mismo. Se dibuja cuando la hoja la pide (871), en el
-// formato que se elija.
 async function imagenDelResultado(formato) {
   const [{ pintarResultadoReto }, { fotoParaElLienzo }] = await Promise.all([import('./reto-imagen.js'), import('./imagen-compartir.js')])
   const foto = await fotoParaElLienzo(cadenaDeEscaneo(respuesta, respuesta?.tcg_sets?.tcg_online_code || null, 'high'))
@@ -294,18 +257,11 @@ function pintarTodo() {
   $('cdSub').textContent = `${libre ? 'Partida libre' : `Reto #${numeroDelDia(dia)}`} · ${terminado() ? 'resuelta' : `intento ${estado.intentos.length + 1} de ${INTENTOS}`}`
 }
 
-// La hoja de compartir (871): el texto y la imagen en dos formatos, con
-// vista previa; el texto se arma al pulsar, que la racha llega después.
 async function compartir() {
   const { abrirHojaCompartir } = await import('./compartir-hoja.js')
   await abrirHojaCompartir({ titulo: '¿Qué carta es?', texto: textoCompartido(), imagen: imagenDelResultado, nombre: `carta-del-dia-${numeroDelDia(dia)}` })
 }
 
-// La carta sale de un sobre (796, MV7): al acertar o al gastar los
-// intentos EN ESTA visita —no al volver a la página ya resuelta— el sobre se
-// rasga, baja y la carta sube con un brillo. Con «menos movimiento», nada: la
-// carta ya está nítida. El sobre se quita con un temporizador (la 313: sin
-// animación no hay `animationend`).
 export function abrirSobre(caja) {
   if (!caja || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false
   caja.querySelector('.cd-sobre')?.remove()
@@ -332,8 +288,6 @@ function intentoDe(id, det) {
   }
 }
 
-// Lo que contesta la base, a la pantalla: los intentos, las pistas, la foto
-// y, al acabar, la carta (que entonces sí se pide al catálogo).
 async function aplicar(r) {
   const e = r?.estado || {}
   const faltan = (e.intentos || []).map((it) => it.id).filter((id) => !conocidas.get(id)?.name)
@@ -368,21 +322,11 @@ async function intentar(carta) {
   if (estado.acertada) apuntarAcierto()
   if (terminado()) apuntarHistorial()
   $('nvElegir').close()
-  // Lo buscado, fuera (939): PINGU, «buscas algo, fallas y cuando vuelves a
-  // buscar sigue estando el texto anterior».
   vaciarBuscador()
   pintarTodo()
   if (terminado() && !antes) abrirSobre($('cdRecorte'))
 }
 
-// ── El buscador (939): el de Cartas, por expansión ──
-//
-// Era el de /nueve: 60 cartas por orden alfabético en una rejilla seguida,
-// «muy apiladas» (PINGU), y con «pikachu» la de hoy podía no salir. Ahora
-// es EL buscador de cartas (`buscarComoEnCartas`, la 909) con su tope y su
-// orden: por expansión, de la más nueva a la más vieja, con la cabecera de
-// cada una pegada arriba mientras bajas. Con solo la expansión elegida, la
-// expansión entera.
 let esperaBusqueda = null
 let turnoBusqueda = 0
 let setsDeLogos = null
@@ -480,8 +424,6 @@ async function init() {
   $('cdLupa').innerHTML = icons.search(18)
   let r
   try {
-    // Con su foto comprobada (1111): sin foto no hay nada que adivinar. La
-    // mesa (1268) no trae la carta: solo su foto borrosa y lo de ayer.
     r = await traerRetoConFotos('carta-del-dia', { libre, cadenasDe: (x) => (x.foto ? [[x.foto]] : []) })
     if (!r.dia || !r.foto) throw new Error('sin carta')
     dia = r.dia
@@ -514,8 +456,6 @@ async function init() {
     eras = new Map((data || []).map((e) => [String(e.id).toLowerCase(), e.nombre]))
   } catch {}
   pintarTodo()
-  // Tus números (lo ganado hoy y tu reparto). Apuntar el resultado ya no va
-  // aquí: lo hace la base al acabar (1268).
   if (sesion && !libre) misNumeros(400).then((n) => { numeros = n; pintarPremios() }).catch(() => {})
   // Las expansiones del buscador, de fondo.
   setsDelMercado('WEST').then((sets) => {
@@ -539,10 +479,6 @@ async function init() {
   $('nvElegir').addEventListener('click', (e) => {
     if (e.target === e.currentTarget) e.currentTarget.close()
   })
-  // Escape CIERRA el diálogo también con el cursor en el buscador (tanda
-  // 573). Un `<input type="search" enterkeyhint="search">` se queda la tecla para borrar el
-  // texto, y el diálogo no se enteraba: la gente pulsaba Escape y se
-  // quedaba dentro con la caja vacía.
   $('nvElegir').addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return
     e.preventDefault()

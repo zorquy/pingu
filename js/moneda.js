@@ -1,9 +1,3 @@
-// Precios en tu moneda (tanda 1330, G9 del plan 2027). Los precios de
-// Cardmarket son en euros; quien elige otra moneda los ve pasados al cambio del
-// día (la función `cambio`, una vez al día) con un «≈» delante, porque es una
-// conversión y no lo que cobra nadie. Lo elegido y el cambio viven en este
-// navegador. Sin dependencias: lo importa cardmarket.js, que lo baja todo el
-// mundo, y se prueba en node.
 
 export const LLAVE_MONEDA = 'pd-moneda'
 export const LLAVE_CAMBIO = 'pd-cambio'
@@ -33,9 +27,6 @@ export function cambioGuardado() {
   } catch { return null }
 }
 
-// Un importe en euros, en otra moneda. null si es el euro, si no hay cambio
-// de esa moneda o si el número no vale: entonces quien llama pinta el euro, que
-// es la verdad (la 319: no se sabe ≠ cero).
 export function enMoneda(eur, moneda = monedaElegida(), cambio = cambioGuardado()) {
   if (moneda === 'EUR' || !MONEDAS[moneda]) return null
   const tasa = Number(cambio?.tasas?.[moneda])

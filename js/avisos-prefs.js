@@ -1,11 +1,3 @@
-// Los avisos agrupados para /ajustes (868). La campanita tiene veinticinco
-// tipos y el correo catorce: en el editor del perfil eran casillas una por
-// una, y la gente apaga TODO antes que leer veinticinco líneas. Aquí se
-// enseñan por lo que significan para quien los recibe («lo de tus guías»,
-// «tu torneo»), y cada interruptor escribe todos los tipos de su grupo en
-// la misma columna de siempre (`notification_prefs_disabled`,
-// `notification_email_disabled`): ni la base ni quien manda los avisos
-// cambian. Puro: lo prueba node.
 
 export const GRUPOS_CAMPANITA = [
   { id: 'guias', titulo: 'Comentarios en tus guías, y cuando le sirven a alguien', tipos: ['guide_comment', 'guide_helpful'] },
@@ -39,9 +31,6 @@ export const GRUPOS_CORREO = [
   { id: 'torneo', titulo: 'Tu torneo: la ronda, tu partida, la plaza, la jornada de tu liga y el final', tipos: ['torneo_partida', 'torneo_recordatorio', 'torneo_cancelado', 'torneo_plaza', 'torneo_jornada', 'torneo_ronda', 'torneo_final'] },
 ]
 
-// Los grupos que tienen sentido para ESTA lista de tipos, y un grupo propio
-// para cada tipo que no esté en ninguno: un aviso nuevo que nadie agrupó
-// sale igual, con su texto, en vez de perderse.
 export function gruposDe(tipos, grupos) {
   const hay = new Set(Object.keys(tipos || {}))
   const salida = []
@@ -56,8 +45,6 @@ export function gruposDe(tipos, grupos) {
   return salida
 }
 
-// Un grupo está activo mientras quede UN tipo suyo sin apagar: apagar a
-// medias (desde el editor viejo) no se lee como apagado.
 export function estaActivo(grupo, apagados) {
   const a = new Set(apagados || [])
   return grupo.tipos.some((t) => !a.has(t))
@@ -70,12 +57,6 @@ export function conGrupo(apagados, grupo, activo) {
   return [...a]
 }
 
-// ── La tabla de avisos (1149, C1 de «Cuatro pantallas más») ──
-// Una FILA es una cosa que te puede pasar, y vale para los dos canales: la
-// campanita y el correo guardan por TIPO, así que una fila toca en cada
-// canal solo los tipos suyos que ese canal tiene (`tiposEn`). Si no tiene
-// ninguno, la casilla no existe («—»), no se pinta apagada. El push no es
-// por tipo: es un interruptor por dispositivo que manda lo de la campanita.
 export const SECCIONES_AVISOS = [
   { id: 'mensajes', titulo: 'Mensajes y menciones', filas: [
     { id: 'mensajes', titulo: 'Mensajes privados', tipos: ['private_message'] },
@@ -121,13 +102,8 @@ export const SECCIONES_AVISOS = [
   ] },
 ]
 
-// Los tipos de una fila que tiene ESTE canal (sus `tipos`: el objeto de
-// tipos de la campanita o del correo).
 export const tiposEn = (fila, tipos) => fila.tipos.filter((t) => Object.hasOwn(tipos || {}, t))
 
-// Las secciones para los canales dados (`{ campanita: TIPOS, correo: TIPOS }`):
-// sin las filas que no tiene NINGUNO, y con un tipo que nadie colocó en su
-// propia fila al final («Otros»), para que un aviso nuevo no se pierda.
 export function seccionesDeAvisos(canales) {
   const todos = new Set(Object.values(canales).flatMap((t) => Object.keys(t || {})))
   const colocados = new Set()
@@ -145,8 +121,6 @@ export function seccionesDeAvisos(canales) {
   return salida
 }
 
-// Cómo está una sección en un canal: 'si' (todo puesto), 'no' (todo
-// quitado), 'medias', o null si ese canal no tiene nada de ella.
 export function estadoDeSeccion(seccion, tipos, apagados) {
   const filas = seccion.filas.map((f) => tiposEn(f, tipos)).filter((t) => t.length)
   if (!filas.length) return null

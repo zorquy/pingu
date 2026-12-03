@@ -1,13 +1,3 @@
-// La máquina de la imagen para compartir (tanda 571): cargar fotos en un
-// canvas que SÍ se exporta, dibujar, y sacarla por el menú del sistema o
-// como descarga. Nació en js/nueve.js (566) y sale a su fichero porque
-// «Mi colección en una imagen» pide exactamente lo mismo con otro dibujo.
-//
-// Lo del CORS, que es lo único con enjundia: una foto de otro dominio
-// dibujada en un canvas sin permiso lo deja «sucio» y `toBlob()` revienta.
-// Cada foto se prueba directa con `crossOrigin`; si el navegador la
-// rechaza, se pide a nuestra función `imagen-carta`, que la sirve con el
-// permiso puesto. Si tampoco, null: quien dibuja pone un hueco con nombre.
 import { showToast } from './toast.js'
 
 export function cargarImagen(url) {
@@ -89,8 +79,6 @@ export async function descargarLienzo(lienzo, nombreFichero) {
   }
 }
 
-// Por el menú del sistema con el fichero (Instagram, WhatsApp, X); sin
-// menú (escritorio), se descarga y se abre X con el texto puesto.
 export async function compartirLienzo(lienzo, { nombreFichero, texto }) {
   try {
     const blob = await comoBlob(lienzo)

@@ -1,34 +1,3 @@
-// Bajar una decklist como imagen PNG.
-//
-// Tanda 421: TODAS LAS CARTAS JUNTAS en una sola rejilla y con el FONDO
-// TRANSPARENTE, como la de Limitless (PINGU: «que salgan todas las cartas
-// juntas, con el toque de PokeDoc y con el fondo transparente, y así
-// podamos importar una lista mediante la imagen»). Las copias van en el
-// hexágono azul de la casa (js/insignia-copias.js), donde Limitless pone
-// el suyo rojo, y debajo de las cartas una franja con la marca, el nombre
-// del mazo y pokedoc.es.
-//
-// Y se puede IMPORTAR en el constructor de dos maneras:
-//   · exacta: el PNG lleva la lista en texto dentro (js/lista-en-png.js);
-//   · si la imagen se ha recomprimido por el camino (una red social), por
-//     cómo se ve: las cartas son los escaneos de Limitless —los mismos de
-//     los que salen las huellas del reconocimiento— y el lector sabe leer
-//     el hexágono azul.
-//
-// Las cartas son las MISMAS que enseña la rejilla de la página
-// (js/lista-canonica.js): la impresión de rareza más baja de su colección
-// y una casilla por carta.
-//
-// Un canvas solo se puede guardar si TODAS sus imágenes traen permiso
-// (CORS): las de Limitless no lo traen, así que se piden a /escaneo, que
-// las sirve desde nuestro dominio (netlify/functions/escaneo.mjs); las de
-// TCGdex y pokemontcg.io sí, y quedan de respaldo. Una carta que no llega
-// por ningún lado se pinta como una caja con su nombre: la imagen sale
-// igual.
-//
-// Vive SUELTO de decklist-export.js (tanda 358): esto no pinta ni una
-// clase de CSS, y el constructor de mazos lo usa desde una página que no
-// carga torneos.css.
 import { showToast } from '../toast.js'
 import { cardImageUrl } from '../tcgdex.js'
 import { letraDeEnergiaBasica, LETRAS_DE_ENERGIA } from '../imagen-carta.js'
@@ -41,8 +10,6 @@ const SECCIONES = [
   { campo: 'energy', titulo: 'Energías', cabecera: 'Energy' },
 ]
 
-// La paleta de la casa, escrita aquí porque un canvas no lee variables de
-// CSS. Son los tokens fijos de style.css (los que no cambian con el tema).
 const COLOR = {
   fondoArriba: '#1e5175', // --navy-solid
   fondoAbajo: '#163d59', // --navy-solid-dark
@@ -60,11 +27,6 @@ const MARGEN = 24
 const FRANJA = 76 // la de la marca, debajo de las cartas
 const ESCALA = 2
 
-// Las direcciones de donde se intenta sacar cada carta, de mejor a peor,
-// y TODAS se pueden pintar en un canvas sin mancharlo. Primero Limitless
-// (por /escaneo): son las mismas imágenes de las que salen las huellas
-// del reconocimiento, así que una imagen exportada se reconoce mejor al
-// importarla. Después TCGdex, que no pasa por nuestra función.
 export function fuentesDeCarta(linea) {
   const letra = letraDeEnergiaBasica(linea?.name)
   if (letra) {
@@ -75,9 +37,6 @@ export function fuentesDeCarta(linea) {
   if (linea?.set && linea?.number) fuentes.push(`/escaneo/${encodeURIComponent(String(linea.set).toUpperCase())}/${encodeURIComponent(String(linea.number).replace(/^0+(?=\d)/, ''))}`)
   if (linea?.carta?.image_path) {
     fuentes.push(cardImageUrl(linea.carta.image_path, 'low'))
-    // Y la de TCGdex en español (tanda 633): hay cartas sin escaneo en
-    // inglés que sí lo tienen en español (Hassel, TWM 151). Mejor la carta
-    // en español que una caja con su nombre.
     const en = cardImageUrl(linea.carta.image_path, 'low')
     if (/\/en\//.test(en)) fuentes.push(en.replace('/en/', '/es/'))
   }
@@ -142,8 +101,6 @@ function nombreEnCaja(ctx, nombre, x, y, w) {
 function dibujarCarta(ctx, linea, img, x, y) {
   ctx.save()
   rectanguloRedondo(ctx, x, y, CARTA_W, CARTA_H, 8)
-  // Sombra suave: sobre fondo transparente separa la carta de lo que
-  // haya detrás, sea claro u oscuro.
   ctx.shadowColor = 'rgba(0, 0, 0, 0.35)'
   ctx.shadowBlur = 10
   ctx.shadowOffsetY = 3
@@ -164,8 +121,6 @@ function dibujarCarta(ctx, linea, img, x, y) {
   dibujarInsignia(ctx, linea.quantity, x, y, CARTA_W, CARTA_H)
 }
 
-// La marca: el cuadrado girado del favicon, en blanco sobre el azul, y
-// «PokeDoc» al lado como en la barra de la web.
 function dibujarMarca(ctx, x, y) {
   ctx.save()
   ctx.translate(x + 18, y + 18)
@@ -192,11 +147,6 @@ function dibujarMarca(ctx, x, y) {
   return ancho
 }
 
-// Las cartas en el orden de la lista (Pokémon, entrenadores, energías)
-// y cuántas por fila: tres filas para una lista normal, como Limitless
-// (24 cartas distintas → 8 por fila), entre 6 y 10; y luego repartidas a
-// partes iguales, para que no quede una carta sola en la última fila
-// (siete cartas van 4 + 3 y no 6 + 1).
 export function medidas(porSeccion) {
   const cartas = SECCIONES.flatMap((s) => porSeccion?.[s.campo] || [])
   const n = cartas.length
@@ -236,8 +186,6 @@ export async function descargarImagenDecklist(nombre, parsed, { subtitulo = '' }
   }
   const { cartas, columnas, ancho, alto } = medidas(porSeccion)
 
-  // Las letras tienen que estar cargadas ANTES de dibujar: un canvas no
-  // espera a una fuente, pinta con la de respaldo y ya no cambia.
   try {
     await Promise.all(['700 26px Outfit', '600 14px Inter', '500 16px Inter'].map((f) => document.fonts.load(f)))
   } catch {}
@@ -259,8 +207,6 @@ export async function descargarImagenDecklist(nombre, parsed, { subtitulo = '' }
     dibujarCarta(ctx, l, imagenes[i], MARGEN + col * (CARTA_W + HUECO), MARGEN + fila * (CARTA_H + HUECO))
   })
 
-  // La franja de la casa, debajo de las cartas: la marca, el nombre del
-  // mazo con su resumen y la dirección.
   const fy = alto - MARGEN - FRANJA
   const fw = ancho - MARGEN * 2
   ctx.save()
@@ -305,8 +251,6 @@ export async function descargarImagenDecklist(nombre, parsed, { subtitulo = '' }
     showToast('No se ha podido montar la imagen. Prueba a copiar la lista.', 'error')
     return
   }
-  // La lista va DENTRO del PNG: el constructor la lee al importar la
-  // imagen, y entonces la importación es exacta (js/lista-en-png.js).
   const bytes = meterLista(new Uint8Array(await blob.arrayBuffer()), textoDeLista(porSeccion))
   const url = URL.createObjectURL(new Blob([bytes], { type: 'image/png' }))
   const enlace = document.createElement('a')

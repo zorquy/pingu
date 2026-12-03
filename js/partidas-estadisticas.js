@@ -1,8 +1,3 @@
-// Estadísticas de Mis partidas en una pantalla (1477, propuesta «Partidas,
-// más visual»; PINGU: «demasiadísimo scroll… y demasiado filtro»). Cuatro
-// losas, tus mazos con su dibujo, una rejilla de color contra cada mazo y
-// cuándo y dónde juegas. Las cuentas son las de estadisticas-partidas.js
-// (`cuenta`, `porGrupo`, `rachas`…): aquí solo se pinta. Puro: lo prueba Node.
 import { escapeHtml } from './html.js'
 import { porGrupo, rachas, ultimas, porDiaDeLaSemana, cuenta, esFecha, sumarDias } from './estadisticas-partidas.js'
 import { cifrasDeJuegos } from './partidas-juegos.js'
@@ -14,8 +9,6 @@ const pctTexto = (c) => (c.pct == null ? '—' : `${Math.round(c.pct * 100)}%`)
 const vde = (c) => `${c.ganadas}-${c.perdidas}${c.empatadas ? `-${c.empatadas}` : ''}`
 const LETRA = { win: 'V', loss: 'D', draw: 'E' }
 const PALABRA = { win: 'Victoria', loss: 'Derrota', draw: 'Empate' }
-// Lo mismo que la matriz de siempre: 60 % o más es que le ganas, 40 % o
-// menos que te gana (claseDeCasilla en mis-partidas.js).
 const tono = (c) => (c.pct == null ? 'pe-igual' : c.pct >= 0.6 ? 'pe-bien' : c.pct <= 0.4 ? 'pe-mal' : 'pe-igual')
 // Un «mejor» o «peor» con una partida no dice nada (la regla del Resumen).
 const MINIMO = 3
@@ -51,9 +44,6 @@ export function losasHtml(jugadas, { hoy } = {}) {
       : `<div class="pe-losa"><small>Empezando</small><b class="pe-grande pe-gris">—</b><span class="pe-sub">Apunta quién empieza cada juego y saldrá aquí</span></div>`}`
 }
 
-// ── Tus mazos, con su dibujo ──
-// Tocar uno es el filtro «Tu mazo» (el valor es la clave de siempre); el
-// elegido va marcado y tocarlo otra vez lo quita.
 export function mazosHtml(jugadas, { sprites = () => '', elegido = '' } = {}) {
   const grupos = porGrupo(jugadas, (p) => p.mio, (p) => p.mioNombre).filter((g) => g.clave && g.clave !== 'sin-mazo')
   if (!grupos.length) return ''
@@ -73,10 +63,6 @@ export function mazosHtml(jugadas, { sprites = () => '', elegido = '' } = {}) {
     </section>`
 }
 
-// ── Contra cada mazo: rejilla de color ──
-// Los rivales de más a menos partidas, con su sprite, su % y cuántas. El
-// que más sale, el mejor y el peor cruce llevan su chapa (el mejor y el
-// peor, con MINIMO partidas). Tocar uno es el filtro «Rival».
 export const CRUCES_DE_GOLPE = 10
 export function crucesHtml(jugadas, { sprites = () => '', rival = '', todos = false, mazo = '' } = {}) {
   const grupos = porGrupo(jugadas.filter((p) => p.rival && p.rival !== 'sin-mazo'), (p) => p.rival, (p) => p.rivalNombre)

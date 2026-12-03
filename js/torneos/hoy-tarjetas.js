@@ -1,12 +1,3 @@
-// Hoy, en tarjetas (tanda 1376, la versión 2 de «El torneo, renovado»; PINGU
-// eligió que la lista se pegue en una VENTANA). En la pestaña ya no está el
-// cuadro de texto enorme de «Tu decklist»: hay una tarjeta pequeña con tu mazo
-// (sus dos Pokémon, de dónde es la lista y «Cambiar») y la caja de siempre
-// vive dentro de un <dialog> que se abre con ese botón, con «Mandar mi lista»
-// o con «Enviar lista» de tus jornadas. Los ids de dentro no cambian, así que
-// guardar, «Usar un mazo del constructor» y exportar siguen igual.
-//
-// Fuera de torneo.js porque ese fichero tiene presupuesto (la 895).
 import { icons } from '../icons.js'
 import { escapeHtml } from '../html.js'
 import { deducirIconos } from './arquetipos.js'
@@ -51,8 +42,6 @@ export function cerrarVentanaLista() {
   if (ventana()?.open) ventana().close()
 }
 
-// La tarjeta «Tu mazo». `datos`: { visible, parsed, sub, boton }; `pintar` es
-// pintarSiCambia (la ficha se refresca cada 10 s y rehacer movería la página).
 export function pintarTuMazo(datos, pintar) {
   const caja = document.getElementById('torneoMazoCaja')
   if (!caja) return
@@ -72,8 +61,6 @@ export function pintarTuMazo(datos, pintar) {
   )
 }
 
-// Un clic en cualquier [data-abrir-lista] de la ficha abre la ventana (la
-// tarjeta se repinta, así que se escucha en el documento, una vez).
 export function engancharAbrirLista() {
   document.addEventListener('click', (e) => {
     if (e.target.closest('[data-abrir-lista]')) abrirVentanaLista()

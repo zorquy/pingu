@@ -2,16 +2,11 @@ import { supabase, vueltaConError } from './supabase.js'
 import { icons } from './icons.js'
 import { contentIconHtml } from './content-icon.js'
 
-// Vive en html.js para romper el ciclo con content-icon.js. Se reexporta
-// para que los ficheros que ya lo importaban de aquí sigan igual.
 export { escapeHtml } from './html.js'
 import { escapeHtml, urlParaCss } from './html.js'
-// El color y la inicial de cada avatar viven en avatar.js (1351), sin nada
-// del navegador: así los usan también los módulos puros que se prueban en Node.
 export { getInitial, avatarColorForKey, avatarStyle } from './avatar.js'
 import { getInitial, avatarColorForKey, avatarStyle } from './avatar.js'
 import { puedeAbrirTienda, tiendaRecordada, recordarTienda } from './tienda-puertas.js'
-
 
 const TINT_COUNT = 5
 // Instalar (1317): lo que el navegador ofrece al llegar se guarda para el buen momento (instalar.js).
@@ -28,15 +23,9 @@ export function tintClassForKey(key) {
   return `icon-tint-${tintIndexForKey(key)}`
 }
 
-// El degradado de una portada sin imagen: vive en js/arte-de.js (puro, 1283)
-// y se sigue pidiendo aquí. Se IMPORTA además de reexportarse: lo usa
-// `bannerPorDefecto` (la 624: un reexport no crea el nombre).
 import { arteDe } from './arte-de.js'
 export { arteDe }
 
-// El banner de un perfil sin foto (789, PA12): uno de los seis colores de
-// arte, el mismo siempre para la misma persona. Antes todos llevaban el rosa
-// y dos perfiles sin foto eran iguales.
 const ARTES_DE_BANNER = ['--arte-azul', '--arte-verde', '--arte-ambar', '--arte-cian', '--arte-morado', '--arte-rosa']
 export function bannerPorDefecto(perfil) {
   return `var(${ARTES_DE_BANNER[arteDe(perfil?.id || perfil?.username) - 1] || '--arte-rosa'})`
@@ -46,18 +35,6 @@ export function borderRarityClass(rarity) {
   return `border-rarity-${rarity || 'bronze'}`
 }
 
-// Una guía puede tener solo documentación (para leer) o además un curso
-// (los bloques interactivos de curso.html). Solo las que tienen curso
-// cuentan para las barras de progreso: si no, una categoría con 1 curso
-// y 2 guías de lectura decía "1 de 3 cursos completados" y la barra no
-// llegaba nunca al final.
-
-
-// La misma decisión que avatarStyle, pero aplicada sobre un elemento que
-// ya está en el DOM (los avatares grandes del perfil se pintan así, no
-// con una plantilla). Existe para que no haya dos sitios decidiendo
-// "¿foto o color?": ese reparto a mano fue justo lo que dejó tres
-// ficheros pintando el azul por defecto.
 export function applyAvatarTo(el, profile, inicial = '') {
   if (!el) return
   const foto = urlParaCss(profile?.avatar_url)
@@ -78,13 +55,6 @@ export function cardMediaHtml(imageUrl, emoji) {
   return `<div class="card-media" style="background-image:url('${imagen}')"><span class="card-media-badge">${contentIconHtml(emoji, 16, 'bookOpen')}</span></div>`
 }
 
-// Contenido para el cuadradito de icono de una categoría (.category-icon,
-// .emoji-big...): si tiene un dibujo propio (icon_image, subido a mano
-// desde el admin) se muestra ese en vez del emoji — el emoji se queda
-// como alternativa automática para las categorías que todavía no tengan
-// icono personalizado. `size` controla tanto el tamaño de fuente del
-// emoji como el ancho/alto del dibujo, para que el peso visual sea
-// parecido elijas lo que elijas.
 export function categoryIconHtml(category, size = 24) {
   if (category?.icon_image) {
     return `<img loading="lazy" src="${category.icon_image.replace(/'/g, '%27')}" alt="" class="category-icon-img" style="width:${size}px; height:${size}px;" />`
@@ -92,10 +62,6 @@ export function categoryIconHtml(category, size = 24) {
   return contentIconHtml(category?.emoji, size, 'bookOpen')
 }
 
-// Igual que categoryIconHtml pero para logros: achievement_definitions ya
-// tenía la columna icon_url desde hace tiempo (y el admin ya dejaba
-// rellenarla), pero nada en el sitio la usaba todavía — solo se pintaba
-// el emoji siempre. El dibujo tiene prioridad si existe; si no, el emoji.
 export function achievementIconHtml(achievement, size = 24) {
   if (achievement?.icon_url) {
     return `<img loading="lazy" src="${achievement.icon_url.replace(/'/g, '%27')}" alt="" class="category-icon-img" style="width:${size}px; height:${size}px;" />`
@@ -158,19 +124,11 @@ export function slugify(text) {
     .slice(0, 80)
 }
 
-// Una tienda vive en /tiendas/<usuario> (1243): su escaparate cuelga de la agenda.
-// Quien no pida `tipo` (COLUMNAS_RANGO lo trae) cae en /usuario/, y el servidor
-// la manda a /tiendas/ con un 301.
 export function profileUrl(p) {
   if (!p?.username) return `/usuario.html?id=${p?.id}`
   return `/${p.tipo === 'tienda' ? 'tiendas' : 'usuario'}/${encodeURIComponent(p.username)}`
 }
 
-// El redirect de netlify.toml reescribe /usuario/<nombre> a
-// /usuario.html?u=<nombre> en el servidor sin tocar la URL del navegador,
-// así que el username no aparece en window.location.search — hay que
-// sacarlo de la ruta. Se mantiene ?u=/?id= como alternativa por si se
-// entra directo a usuario.html (o en local, donde no hay redirects).
 export function profileParamsFromLocation() {
   const params = new URLSearchParams(window.location.search)
   // /evento/<usuario> (1029) es la misma ficha, abierta por Cambios y con el cruce.
@@ -199,9 +157,6 @@ export async function getSession() {
   return session
 }
 
-// Una vez por página (983): la barra, el arranque, la racha y la pantalla lo
-// pedían cada uno, y el de la pantalla esperaba al de la barra. Cada quien
-// recibe su copia; lo que no llega no se guarda.
 const perfilesPedidos = new Map()
 const perfilesSinRespuesta = new Set()
 export const perfilSinRespuesta = (userId) => perfilesSinRespuesta.has(userId)
@@ -228,8 +183,6 @@ export function getProfile(userId, { fresco = false } = {}) {
 
 const MAX_IMAGE_MB = 5
 
-// Solo fotos (1305): un SVG también es «image/», pero puede llevar código, y
-// los cubos de fotos ya solo admiten estos tipos.
 export const TIPOS_DE_FOTO = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif', 'image/avif', 'image/heic', 'image/heif']
 
 export function validateImageFile(file, maxMB = MAX_IMAGE_MB) {
@@ -241,12 +194,6 @@ export function validateImageFile(file, maxMB = MAX_IMAGE_MB) {
   }
 }
 
-// Debe coincidir con la política de contraseñas configurada en Supabase
-// (Authentication → Providers → Email → Password requirements): mínimo 8
-// caracteres, con mayúsculas, minúsculas, números y símbolos. Comprobarlo
-// aquí antes de llamar a Supabase evita un viaje de ida y vuelta solo para
-// que lo rechace, y deja mostrar un único mensaje claro en español en vez
-// del mensaje en inglés que devuelve la API.
 export function passwordStrengthError(password) {
   if (password.length < 8) return 'La contraseña debe tener al menos 8 caracteres, con mayúsculas, minúsculas, números y símbolos.'
   if (!/[a-z]/.test(password) || !/[A-Z]/.test(password) || !/[0-9]/.test(password) || !/[^A-Za-z0-9]/.test(password)) {
@@ -257,11 +204,7 @@ export function passwordStrengthError(password) {
 
 export async function uploadProfileImage(userId, file, kind) {
   validateImageFile(file)
-  // Un HEIC del iPhone, a JPG antes de subir (1305): el cubo ya solo admite
-  // los formatos que se ven en todos los navegadores.
   file = await convertirImagenRara(file)
-  // La extensión, del TIPO y no del nombre que puso cada uno (804): el
-  // nombre llegaba entero a la dirección pública de la foto.
   const ext = extensionDeImagen(file)
   const tipo = ['avatar', 'banner', 'torneo', 'torneo-sinfondo', 'torneo-banner'].includes(kind) ? kind : 'imagen'
   const path = `${userId}/${tipo}-${Date.now()}.${ext}`
@@ -271,16 +214,6 @@ export async function uploadProfileImage(userId, file, kind) {
   return data.publicUrl
 }
 
-// La extensión sale del TIPO del fichero, no de su nombre.
-//
-// Una imagen PEGADA no tiene nombre de verdad: el navegador la deja como
-// «image.png», «blob» o directamente sin nada. Con `file.name` se sacaban
-// perlas como `1757…-a1b2c3.blob`, y ahí Supabase la guarda con un tipo
-// que no es de imagen: la subida «va bien» y luego el navegador no la
-// pinta, o se la descarga en vez de enseñarla.
-//
-// El tipo MIME sí viene siempre —`validateImageFile` acaba de comprobar
-// que empieza por `image/`—, así que es de donde hay que sacarla.
 const EXTENSION_POR_TIPO = {
   'image/jpeg': 'jpg',
   'image/jpg': 'jpg',
@@ -295,41 +228,16 @@ const EXTENSION_POR_TIPO = {
 export function extensionDeImagen(file) {
   const porTipo = EXTENSION_POR_TIPO[String(file?.type || '').toLowerCase()]
   if (porTipo) return porTipo
-  // Un tipo que no conocemos: se prueba con el nombre, y solo si lo que
-  // saca parece una extensión de verdad (letras y números, corta).
   const delNombre = String(file?.name || '').split('.').pop()?.toLowerCase()
   return /^[a-z0-9]{2,5}$/.test(delNombre || '') ? delNombre : 'png'
 }
 
-// ── Los formatos que se ven en el navegador pero no fuera de él ──
-//
-// El 2026-09-11 una portada subida como AVIF llegó a Telegram y la
-// rechazó: «IMAGE_PROCESS_FAILED». AVIF y WebP son imágenes perfectamente
-// válidas —las sirve media web y cualquier navegador moderno las pinta—,
-// pero fuera del navegador hay mucho que no las entiende: Telegram no las
-// acepta como foto, y varios lectores de RSS y rastreadores de vista
-// previa tampoco.
-//
-// Y pasa sin querer: quien copia una imagen de una web moderna copia un
-// AVIF sin saberlo, porque en pantalla se ve igual.
-//
-// Así que se convierten AL SUBIR, que es el único momento en el que hay
-// un navegador delante capaz de descodificarlas. Después ya no: en el
-// servidor haría falta una librería de imagen, y aquí no entran
-// dependencias nuevas.
 const FORMATOS_A_CONVERTIR = ['image/avif', 'image/webp', 'image/heic', 'image/heif']
 
 export function hayQueConvertir(tipo) {
   return FORMATOS_A_CONVERTIR.includes(String(tipo || '').toLowerCase())
 }
 
-// ¿Tiene zonas transparentes?
-//
-// Se mira sobre una copia PEQUEÑA: al encoger, una zona transparente tiñe
-// de transparencia a sus vecinas, así que es MÁS fácil de detectar que
-// mirando píxel a píxel — y cuesta lo mismo sea cual sea el tamaño de la
-// imagen. Equivocarse hacia el «sí» solo cuesta unos KB (sale PNG en vez
-// de JPEG); equivocarse hacia el «no» le pone un fondo negro a un logo.
 function tieneTransparencia(bitmap) {
   const lado = 128
   const escala = Math.min(1, lado / Math.max(bitmap.width, bitmap.height))
@@ -343,9 +251,6 @@ function tieneTransparencia(bitmap) {
   return false
 }
 
-// Devuelve el fichero convertido, o el MISMO fichero si no hace falta o
-// si el navegador no puede con él. Nunca tira: una conversión que falla
-// no puede impedir subir una imagen.
 export async function convertirImagenRara(file) {
   if (!hayQueConvertir(file?.type)) return file
   if (typeof createImageBitmap !== 'function' || typeof document === 'undefined') return file
@@ -354,8 +259,6 @@ export async function convertirImagenRara(file) {
   try {
     bitmap = await createImageBitmap(file)
   } catch {
-    // El navegador no sabe descodificarlo. Se sube tal cual: mejor una
-    // imagen que Telegram no quiera que ninguna imagen.
     return file
   }
   try {
@@ -388,18 +291,6 @@ export async function uploadGuideImage(userId, file) {
   return data.publicUrl
 }
 
-// Google manda el nombre de la cuenta en user_metadata al iniciar sesión,
-// pero nada lo estaba leyendo: por eso quien entraba con Google se quedaba
-// sin display_name y salía como "Usuario" por toda la web. Esto solo se
-// usa como sugerencia para rellenar el onboarding — el nombre definitivo
-// lo elige la persona.
-// Foto de perfil que trae el proveedor al entrar con Google. Viene en
-// `user_metadata` con dos nombres distintos según el proveedor, así que
-// se miran los dos.
-//
-// Solo se usa si la persona NO tiene ya una foto propia: quien se haya
-// subido la suya no debe verla sustituida por la de Google al volver a
-// entrar.
 export function avatarFromSession(session) {
   const meta = session?.user?.user_metadata || {}
   const url = meta.avatar_url || meta.picture
@@ -438,11 +329,6 @@ async function renderNavUser(session) {
   const el = document.getElementById('nav-user')
   if (!el) return
 
-  // «Jugar» sale para TODO el mundo, con y sin sesión, como las demás
-  // secciones (pedido de Ibai, 2026-09-02): los torneos son el
-  // escaparate, y a quien quiera apuntarse sin cuenta la ficha ya lo
-  // manda al registro. El enlace nace oculto en el HTML y se desvela
-  // aquí, no en el HTML, para poder volver a cerrarlo con una línea.
   document.querySelectorAll('.nav-jugar').forEach((e) => e.classList.remove('hidden'))
 
   if (!session) {
@@ -452,10 +338,6 @@ async function renderNavUser(session) {
 
   let profile = await getProfile(session.user.id)
 
-  // Quien entra con Google trae su foto en la sesión. Se guarda la
-  // primera vez que se ve, y solo si no tiene ya una propia — así las
-  // cuentas de Google que se registraron ANTES de esto también la cogen,
-  // no solo las nuevas. Si falla, no pasa nada: la navbar sigue.
   const fotoProveedor = avatarFromSession(session)
   if (fotoProveedor && profile && !profile.avatar_url) {
     const { error } = await supabase.from('user_profiles').update({ avatar_url: fotoProveedor }).eq('id', session.user.id)
@@ -465,10 +347,6 @@ async function renderNavUser(session) {
   const name = profile?.display_name || profile?.username || session.user.email
   const estiloAvatar = avatarStyle(profile)
 
-  // El aviso de torneo EN JUEGO va en su propio módulo y en diferido:
-  // la portada no puede pagar ese peso por algo que la mayoría de las
-  // visitas no necesita (presupuesto de 170 KB). Solo con sesión: sin
-  // cuenta no hay torneo tuyo del que avisar.
   if (profile?.tipo !== 'tienda') {
     import('./torneos/aviso-torneo.js')
       .then((m) => m.montarAvisoTorneo(session))
@@ -485,8 +363,6 @@ async function renderNavUser(session) {
   const dropdown = document.getElementById('navUserDropdown')
   let loaded = false
 
-  // El menú es la hoja «Tú» de su maqueta (748): su dibujo, su hoja y la
-  // gamificación (el nombre del nivel) entran por `import()` al tocarlo.
   async function loadDropdown() {
     const [m, g] = await Promise.all([import('./menu-tu.js'), import('./gamification.js').catch(() => null)])
     m.pintarMenuTu(dropdown, { profile, name, estiloAvatar, inicial: profile?.avatar_url ? '' : getInitial(name), nivel: g?.calculateLevel(profile?.total_xp), signOut })
@@ -526,8 +402,6 @@ function initMobileMenu() {
   const toggle = document.getElementById('navToggle')
   const menu = document.getElementById('navMobileMenu')
   if (!toggle || !menu) return
-  // El cajón del móvil (tanda 359): la X lo cierra, y también Escape o
-  // tocar el velo — ese toque se come para no pulsar la página de debajo.
   const menuA = (abrir) => toggle.setAttribute('aria-expanded', menu.classList.toggle('open', abrir))
   toggle.addEventListener('click', () => menuA(!menu.classList.contains('open')))
   document.addEventListener(
@@ -541,8 +415,6 @@ function initMobileMenu() {
     },
     true
   )
-  // Los desplegables de la barra (tanda 356): el ratón los abre con CSS;
-  // esto es para el dedo. Uno abierto cierra los demás.
   const cerrar = () => document.querySelectorAll('.nav-grupo-btn').forEach((b) => b.setAttribute('aria-expanded', 'false'))
   document.querySelectorAll('.nav-grupo-btn').forEach((b) =>
     b.addEventListener('click', (e) => {
@@ -561,9 +433,6 @@ function initMobileMenu() {
   })
 }
 
-// Qué apartado del menú se marca (tanda 309): se compara por CLAVE —sin
-// barras, sin `.html`, sin parámetros—, no por el texto del enlace (la
-// historia, en SCHEMA.md).
 const claveDeRuta = (x) =>
   (x || '')
     .split(/[?#]/)[0]
@@ -571,9 +440,6 @@ const claveDeRuta = (x) =>
     .replace(/\.html$/, '')
     .toLowerCase() || 'index'
 
-// Y a qué apartado pertenece cada pantalla. Leer un tema es estar en el
-// foro, y leer una guía es estar en Aprender: marcarlo es lo que
-// convierte el menú en un mapa en vez de en cinco enlaces.
 const APARTADO_DE = {
   tema: 'foro',
   guia: 'aprender',
@@ -597,15 +463,6 @@ function markActiveLink() {
   document.querySelector('.nav-menu-grupo a.active')?.parentElement.setAttribute('open', '')
 }
 
-// «Enviar feedback» vive AQUÍ desde la tanda 309, y no en el desplegable
-// del perfil: ese menú se abre de paso, para ir a tu perfil o cerrar
-// sesión, y ocho cosas eran demasiadas. Contarnos algo no es una prisa —
-// es lo que haces al terminar de leer, que es cuando estás mirando el
-// pie.
-//
-// Se engancha desde el JavaScript y no se escribe en las 26 páginas: es
-// una línea en un sitio en vez de veintiséis que se desincronizan. Y
-// solo con sesión, porque el formulario la necesita.
 function montarFeedbackEnElPie() {
   const pie = document.querySelector('.footer-links')
   if (!pie || document.getElementById('pieFeedbackBtn')) return
@@ -621,19 +478,11 @@ function montarFeedbackEnElPie() {
 }
 
 export async function initNavbar() {
-  // Todos los import() dinámicos de aquí llevan .catch(): si uno falla
-  // (red inestable, o un bloqueador que se carga el fichero), lo que
-  // toca es que ese trozo no funcione y ya, no que reviente el resto de
-  // la navbar ni que se llene el registro de errores. Un módulo que no
-  // carga dispara los DOS manejadores globales (error y
-  // unhandledrejection), así que cada fallo se registraba por duplicado.
   import('./error-log.js').then(({ initErrorLogging }) => initErrorLogging()).catch(() => {})
   // Un registro que falló vuelve aquí con el motivo detrás (1360): a Entrar, que lo explica.
   if (vueltaConError && !document.getElementById('stepLogin') && !/reset-password/.test(location.pathname)) {
     import('./auth-vuelta.js').then((m) => m.mandarAEntrar(vueltaConError)).catch(() => {})
   }
-  // Una cuenta de tienda solo tiene su panel (1071): con la marca de la
-  // última vez se va a /tienda antes de esperar a la sesión.
   const conBarra = !!document.getElementById('navbar')
   const marca = tiendaRecordada()
   if (marca && conBarra && !puedeAbrirTienda(location.pathname, location.search, marca)) {
@@ -650,8 +499,6 @@ export async function initNavbar() {
   if (!session && marca) recordarTienda(null)
   // La marca de la cabecera esconde las barras de una persona hasta saberlo (1089b).
   if (!session) document.documentElement.classList.remove('pd-tienda')
-  // Precios en tu moneda (1330): el cambio del día, una vez al día y solo si
-  // elegiste otra que no sea el euro.
   try { const m = localStorage.getItem('pd-moneda'); if (m && m !== 'EUR') import('./moneda-cambio.js').then((x) => x.alDia()).catch(() => {}) } catch {}
   if (session) {
     montarFeedbackEnElPie()
@@ -663,25 +510,8 @@ export async function initNavbar() {
       window.location.href = '/auth.html?banned=1'
       return session
     }
-    // Quien entra con Google nunca pasaba por el onboarding (el redirect
-    // de OAuth va directo a index.html y se salta la comprobación que sí
-    // hace el login con contraseña), así que se quedaba sin nombre. Aquí
-    // se le manda a elegirlo.
-    //
-    // La condición mira si NO HAY NOMBRE, en vez de fiarse solo de
-    // onboarding_completed: hay cuentas antiguas con esa columna a null
-    // que sí tienen nombre, y no hay que molestarlas.
-    //
-    // El `#nav-user` es lo que decide dónde se aplica esto. No basta con
-    // que onboarding.html no pinte navbar: esta función se ejecuta al
-    // IMPORTAR este módulo, y onboarding.js lo importa para usar
-    // requireAuth — sin esta comprobación, el onboarding se redirigía a
-    // sí mismo en bucle. auth.html y reset-password.html quedan fuera por
-    // el mismo motivo.
     const hasNavbar = !!document.getElementById('nav-user')
     const hasName = !!(profile?.display_name || profile?.username)
-    // Solo si se SABE cómo es el perfil: sin respuesta (sin cobertura) no se
-    // manda a nadie a elegir nombre (1318).
     if (hasNavbar && !perfilSinRespuesta(session.user.id) && (!hasName || profile?.onboarding_completed === false)) {
       window.location.href = '/onboarding.html'
       return session
@@ -695,10 +525,6 @@ export async function initNavbar() {
       return session
     }
 
-    // No se espera a que termine — en el 99% de las cargas de página no
-    // hace nada (ya se contó hoy), así que no debería frenar el resto de
-    // la navbar. Cuando conteste, la racha del día se cuelga en la barra.
-    // Una tienda no juega los retos: sin racha.
     if (!deTienda) {
       import('./gamification.js')
         .then(({ checkDailyStreak }) => checkDailyStreak(session.user.id))
@@ -709,14 +535,8 @@ export async function initNavbar() {
   import('./page-views.js').then(({ logPageView }) => logPageView(session)).catch(() => {})
   // La velocidad de verdad (SCHEMA 821): una visita de cada cuatro.
   import('./vitales.js').then((m) => m.medirVitales()).catch(() => {})
-  // El latido de "usuarios en línea" (js/en-linea.js). Igual que la
-  // visita: sin esperar, y si falla no toca nada.
   import('./en-linea.js').then(({ latidoEnLinea }) => latidoEnLinea()).catch(() => {})
   renderNavUser(session).catch(() => {})
-  // La barra inferior del móvil (704): solo en pantallas de móvil, con
-  // `import()` para que el escritorio no la descargue (presupuesto de
-  // la portada). Si el ancho cambia después, el CSS la esconde solo.
-  // Una tienda lleva las suyas, con su lupa (1071).
   if (deTienda && conBarra) {
     import('./tienda-marco.js').then((m) => m.montarMarcoDeTienda()).catch(() => {})
   } else if (document.getElementById('navbar') && window.matchMedia?.('(max-width: 900px)').matches) {
@@ -725,18 +545,12 @@ export async function initNavbar() {
     // Y la lateral del ordenador (SCHEMA 739), igual: solo quien la usa.
     import('./barra-lateral.js').then((m) => m.montarBarraLateral({ conSesion: !!session })).catch(() => {})
   }
-  // Abierta con la ventana estrecha y ensanchada después (1340): el CSS ya le
-  // guarda el hueco a la lateral y esconde los enlaces de arriba, así que si no
-  // se monta en ese momento queda una columna vacía y sin menú (con un torneo
-  // en juego, encima, la hamburguesa vieja). Se monta al cruzar el ancho.
   if (!deTienda && document.getElementById('navbar')) {
     const ancha = window.matchMedia?.('(min-width: 1400px) and (pointer: fine)')
     ancha?.addEventListener?.('change', () => {
       if (ancha.matches && !document.querySelector('.lat')) import('./barra-lateral.js').then((m) => m.montarBarraLateral({ conSesion: !!session })).catch(() => {})
     })
   }
-  // Una carta se abre en el pop-up y no en otra página (SCHEMA 1043). Va
-  // ANTES que la barra de progreso: si el clic se queda aquí, no navega.
   document.addEventListener('click', abrirCartaEnPopup)
   engancharMenuDeCarta()
   // Las fiestas (SCHEMA 1134, 1286 y 1287): solo si la cabecera ha dicho que toca.
@@ -763,18 +577,6 @@ export async function initNavbar() {
   // El aviso de «sin conexión» (SCHEMA 745): se baja con red y se queda escuchando.
   import('./sin-conexion.js').then((m) => m.vigilarRed()).catch(() => {})
 
-  // Los iconos de la barra: se DESCARGAN a la vez y se PINTAN en orden.
-  //
-  // Antes iban con un `await` cada uno, encadenados: hasta que no bajaba
-  // y se ejecutaba el módulo de la lupa no empezaba a pedirse el del
-  // tema, y así hasta la campana. Por eso aparecían de izquierda a
-  // derecha, uno detrás de otro, y la campana siempre la última: eran
-  // cuatro viajes en fila en vez de cuatro a la vez.
-  //
-  // No vale con lanzarlos todos y ya: cada módulo se mete solo en la
-  // barra al terminar, así que el orden de los iconos sería el orden en
-  // que acaben de bajar — distinto en cada carga. Por eso se espera a
-  // tenerlos todos y se pinta en el orden de siempre.
   const modulos = await Promise.all([
     deTienda ? null : import('./nav-search.js').catch(() => null),
     import('./theme.js').catch(() => null),
@@ -783,10 +585,6 @@ export async function initNavbar() {
   ])
   const [busqueda, tema, mensajes, campana] = modulos
 
-  // Cada icono se pinta aislado: que falle uno no puede dejar la barra a
-  // medias. El `catch` tiene que cubrir también los fallos ASÍNCRONOS —
-  // estas funciones son `async`, y un try/catch normal no atrapa una
-  // promesa rechazada, se convierte en un error suelto de la página.
   const pintar = (fn) => {
     try {
       Promise.resolve(fn()).catch(() => {})
@@ -799,15 +597,9 @@ export async function initNavbar() {
     pintar(() => campana?.renderNotificationBell(session))
   }
 
-  // Las piezas globales que no corren prisa y no pueden tumbar nada: la
-  // tarjetita al posar el ratón sobre un nombre, la franja de aviso del
-  // admin y el botón de volver arriba.
   import('./hovercard.js').then((m) => m.engancharTarjetasDeUsuario()).catch(() => {})
   import('./aviso-global.js').then((m) => m.pintarAvisoGlobal()).catch(() => {})
   import('./lightbox.js').then((m) => m.engancharLightbox()).catch(() => {})
-  // El service worker de los avisos push se (re)registra en cada carga:
-  // así el navegador comprueba si hay una versión nueva de sw.js. No
-  // cachea nada, así que registrarlo no cambia cómo se sirve la web.
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {})
   try {
     montarVolverArriba()
@@ -816,9 +608,6 @@ export async function initNavbar() {
   return session
 }
 
-// La barra finísima de progreso de lectura, pegada al borde de arriba.
-// Solo asoma en páginas largas (una guía, un hilo con chicha): en una
-// pantalla y media no dice nada que no diga la propia página.
 function montarProgresoLectura() {
   const barra = document.createElement('div')
   barra.className = 'progreso-lectura'
@@ -838,12 +627,6 @@ function montarProgresoLectura() {
   pintar()
 }
 
-// La llamita de la racha diaria, a la vista en la barra — antes solo se
-// descubría abriendo el menú de la cuenta. Se PREPONE a .nav-right y no
-// se cuelga junto al avatar a propósito: la lupa, el tema, los mensajes
-// y la campana se insertan ahí de forma asíncrona, así que "antes del
-// avatar" sería un sitio distinto en cada carga; el primer hueco de la
-// derecha es siempre el mismo.
 function pintarRachaEnNavbar(racha) {
   if (!racha || racha < 1) return
   const barra = document.querySelector('.nav-right')
@@ -856,8 +639,6 @@ function pintarRachaEnNavbar(racha) {
   chip.title = `Racha diaria: llevas ${dias} entrando. Entra mañana para no perderla.`
   chip.setAttribute('aria-label', `Racha diaria: ${dias}`)
   chip.innerHTML = `${icons.flame(15)}<span>${racha}</span>`
-  // La llama crece con los días (783, MV10): quieta hasta 2, viva desde 3,
-  // y un destello el día que la renuevas (la racha sube desde la última vista).
   if (racha >= 3) chip.classList.add('viva')
   try {
     const vista = Number(localStorage.getItem('pd-racha-vista'))
@@ -867,8 +648,6 @@ function pintarRachaEnNavbar(racha) {
   barra.prepend(chip)
 }
 
-// El botón flotante de "volver arriba" de los hilos y guías largos.
-// Aparece pasadas unas pantallas de scroll; antes solo estorbaría.
 function montarVolverArriba() {
   const btn = document.createElement('button')
   btn.type = 'button'
@@ -893,13 +672,6 @@ function montarVolverArriba() {
 // Se ejecuta en cuanto se importa este módulo en cualquier página.
 initNavbar()
 
-// Un clic en un enlace a una carta (`/carta/…` o `/cartas?…&carta=`) abre
-// su pop-up (js/ficha-rapida.js) en vez de irse (1043). Con Ctrl, Cmd o la
-// rueda, lo de siempre: otra pestaña. «Ver ficha completa» lleva
-// `data-ficha-completa`, y en /carta (ya es la ficha) no se toca nada.
-// MANTENER PULSADA UNA CARTA (1506): el dedo quieto medio segundo (o el botón
-// derecho) en un enlace a una carta saca su menú (js/carta-menu.js, que se baja
-// entonces). Fuera de Mi colección y /cartas, donde mantener es seleccionar.
 function enlaceDeCarta(nodo) {
   const a = nodo?.closest?.('a[href]')
   if (!a || typeof window.pokedocAbrirCarta === 'function') return null
@@ -911,8 +683,6 @@ function engancharMenuDeCarta() {
   let reloj = null
   let desde = null
   let tragarClic = false
-  // Con el dedo, el toque que lo suelta no abre también la carta (y si no
-  // llega ninguno, a los 600 ms se olvida); con el ratón no hay nada que tragar.
   const abrir = (a, p, porDedo) => {
     tragarClic = porDedo
     if (porDedo) { navigator.vibrate?.(10); setTimeout(() => { tragarClic = false }, 600) }
@@ -950,10 +720,6 @@ function abrirCartaEnPopup(e) {
   const url = new URL(a.href, location.href)
   if (url.origin !== location.origin || /^\/carta(\/|\.html|$)/.test(location.pathname)) return
   if (!/^\/carta\//.test(url.pathname) && !(/^\/cartas(\.html)?$/.test(url.pathname) && url.searchParams.has('carta'))) return
-  // Lo que se busca con la lupa va a Cartas › Buscar y abre allí el pop-up
-  // de siempre (998). Sin esto, fuera de Mi colección y /cartas salía la
-  // ficha rápida (1388, PINGU: «sale este pop-up raro… que saliese el pop-up
-  // de siempre»). Donde ya hay ese pop-up, se abre ahí sin irse.
   if (url.searchParams.get('ver') === 'buscar' && typeof window.pokedocAbrirCarta !== 'function') return
   e.preventDefault()
   import('./ficha-rapida.js')
@@ -962,10 +728,6 @@ function abrirCartaEnPopup(e) {
     .catch(() => { location.href = a.href })
 }
 
-// La mascota 3D (1389): si en la página hay un hueco `[data-mascota]` (el de
-// Inicio, un vacío, el 404…), se baja js/mascota.js y lo monta; si no hay
-// ninguno, no se baja nada. Lo que se pinta después (una lista vacía) se
-// mira una vez por fotograma. «Sin mascota» (Ajustes) la quita de todas.
 function vigilarMascotas() {
   let sin = false
   try { sin = localStorage.getItem('pd-mascota') === 'no' } catch {}

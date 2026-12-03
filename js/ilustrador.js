@@ -1,6 +1,3 @@
-// /ilustrador/<nombre> (tanda 791, NU6): todas las cartas de un ilustrador,
-// por fecha, con cuántas tienes y la más cara. El buscador ya encontraba por
-// ilustrador (la 447); esto es la página con nombre propio que faltaba.
 import { supabase } from './supabase.js'
 import { getSession } from './app.js'
 import { escapeHtml } from './html.js'
@@ -12,16 +9,12 @@ const $ = (id) => document.getElementById(id)
 const euros = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' })
 const COLUMNAS = 'id,market,set_id,local_id,name,name_es,name_en,image_path,image_scrydex,image_tcggo,illustrator,tcg_sets(id,name,name_en,release_date,tcg_online_code,serie_id,serie_name,serie_name_en)'
 
-// El nombre sale de la DIRECCIÓN, no de la consulta: una reescritura de
-// Netlify deja la URL original (la 633), así que se lee la ruta.
 export function slugDeDireccion(loc = location) {
   const m = loc.pathname.match(/^\/ilustrador\/([^/?#]+)/)
   if (m) return slugDeIlustrador(decodeURIComponent(m[1]))
   return slugDeIlustrador(new URLSearchParams(loc.search).get('n') || '')
 }
 
-// Por partes y con comodines: «mitsuhiro-arita» casa «Mitsuhiro Arita» y
-// también la carta que firma con otro. Luego se afina con el slug exacto.
 export function patronDeSlug(slug) {
   return `%${String(slug).split('-').filter(Boolean).join('%')}%`
 }
@@ -102,8 +95,6 @@ async function iniciar() {
   const q = new URLSearchParams({ ver: 'buscar', q: nombre })
   $('ilAcciones').innerHTML = `${sesion ? `<button type="button" class="btn-primary" id="ilAlbum">Hacer el álbum de ${escapeHtml(nombre)}</button>` : ''}<a class="btn-secondary" href="/mi-coleccion?${escapeHtml(q.toString())}">Buscarlas en Mi colección</a>`
   $('ilAcciones').classList.remove('hidden')
-  // El álbum de un toque (798, NU6): sus cartas por fecha, en un álbum tuyo
-  // (las 1.080 primeras: el tope de un álbum en la base).
   $('ilAlbum')?.addEventListener('click', async (e) => {
     const b = e.currentTarget
     b.disabled = true

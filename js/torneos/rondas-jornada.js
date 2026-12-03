@@ -1,18 +1,9 @@
-// ── Rondas por jornada (tanda 849) ──
-// PINGU: «en cada jornada quiero hacer tres rondas». Una jornada son
-// `rounds_per_matchday` rondas suizas seguidas (1 si no se dice, que es como
-// era): con 3, la jornada 2 son las rondas 4, 5 y 6. `swiss_rounds` sigue
-// siendo el TOTAL de rondas —así el motor, los cierres y la clasificación,
-// que cuentan rondas, no cambian— y lo que habla de jornadas pasa por aquí.
-// La base usa la MISMA cuenta (supabase-migration-torneos-rondas-jornada.sql).
 export const rondasPorJornada = (t) => Math.max(1, Math.floor(Number(t?.rounds_per_matchday) || 1))
 export const numJornadas = (t) => Math.ceil((Number(t?.swiss_rounds) || 0) / rondasPorJornada(t))
 export const jornadaDeRonda = (t, ronda) => Math.ceil(Number(ronda) / rondasPorJornada(t))
 export const rondaEnJornada = (t, ronda) => ((Number(ronda) - 1) % rondasPorJornada(t)) + 1
 export const primeraRondaDe = (t, jornada) => (Number(jornada) - 1) * rondasPorJornada(t) + 1
 
-// Cómo se nombra una ronda de liga: «jornada 2» si cada jornada es una
-// ronda, y «ronda 1 de la jornada 2» si son varias.
 export function nombreDeRondaDeLiga(t, ronda, { corto = false } = {}) {
   const j = jornadaDeRonda(t, ronda)
   if (rondasPorJornada(t) === 1) return corto ? `J${j}` : `jornada ${j}`
@@ -20,13 +11,6 @@ export function nombreDeRondaDeLiga(t, ronda, { corto = false } = {}) {
   return corto ? `J${j}·R${k}` : `ronda ${k} de la jornada ${j}`
 }
 
-// ENTRE JORNADAS (tanda 850). PINGU: «no está en juego entre jornadas». En la
-// base una liga sigue `in_progress` toda la temporada (así admite listas y
-// gente nueva), pero lo que se ENSEÑA es otra cosa: si ninguna ronda está
-// viva y la última jornada empezada ya ha jugado todas sus rondas, la liga
-// está esperando a la siguiente. Entre dos rondas de la MISMA jornada sí se
-// está jugando. `rondas` son filas de `rounds` (round_number, status, phase);
-// sin ellas no se sabe y se dice lo de siempre.
 const ultimaSuiza = (rondas) => Math.max(0, ...rondas.filter((r) => r.phase !== 'top_cut').map((r) => Number(r.round_number) || 0))
 
 export function entreJornadas(t, rondas) {
@@ -43,13 +27,6 @@ export function proximaJornada(t, rondas) {
   return { n, fecha: fechas[n - 1] || null }
 }
 
-// HASTA DÓNDE SE JUGÓ un cancelado (1501). PINGU: «los terminados no son
-// cancelados… la gente en los terminados mira cómo ha quedado la gente, las
-// listas». Uno que no llegó a jugar ninguna ronda no tiene nada que mirar; la
-// Liga FDN se canceló con 7 jornadas y sí. `rondas` son filas de `rounds`;
-// sin ellas (la consulta falló) es null: no se sabe, y se pinta como siempre.
-// `cuando` es el cierre de la última ronda jugada: la liga va en Terminados
-// en el mes en que se dejó de jugar, no en el de su primera jornada.
 export function hastaDondeSeJugo(t, rondas) {
   if (!Array.isArray(rondas)) return null
   const liga = t?.format === 'league'
@@ -67,9 +44,6 @@ export function hastaDondeSeJugo(t, rondas) {
   }
 }
 
-// Lo que se dice de un cancelado: corto para la chapa de la fila («Cancelada
-// en la J7 de 10») y largo debajo de «Cancelada» en la ficha («en la jornada
-// 7 de 10»). Sin saber hasta dónde (`c` null), solo «Cancelado».
 export function textoDeCancelado(c, { corto = true, top = 0 } = {}) {
   const palabra = c?.liga ? 'Cancelada' : 'Cancelado'
   if (!c) return corto ? palabra : ''
@@ -82,12 +56,6 @@ export function textoDeCancelado(c, { corto = true, top = 0 } = {}) {
   return corto ? `${palabra} en ${donde}` : `en ${donde}`
 }
 
-// LA PRÓXIMA CITA de un torneo (879). PINGU: «en el panel de siguiente
-// torneo no sale el de hoy, es la jornada 2 de una liga, debería decir que
-// hoy hay torneo». Para un torneo normal la cita es `start_at`; para una
-// liga, la primera jornada que no haya pasado (con un margen de seis horas,
-// como la portada: la de hoy a las 19:00 sigue siendo «hoy» a las 23:00).
-// Sin fechas de jornada, se cae al `start_at`. Pura; null si no hay nada.
 export function proximaCita(t, ahora = Date.now(), margenMs = 6 * 3600e3) {
   if (!t || t.status === 'finished' || t.status === 'cancelled') return null
   const desde = ahora - margenMs
@@ -100,8 +68,6 @@ export function proximaCita(t, ahora = Date.now(), margenMs = 6 * 3600e3) {
   return vale(t.start_at) ? { fecha: t.start_at, jornada: null } : null
 }
 
-// «hoy a las 19:00», «mañana a las 19:00», «el jue 23 oct a las 19:00»;
-// y «hace 40 min» si ya pasó. Pura (la hora, en la del navegador).
 export function cuandoLaCita(fecha, ahora = Date.now()) {
   const t = Date.parse(fecha)
   if (!Number.isFinite(t)) return ''
@@ -118,21 +84,6 @@ export function cuandoLaCita(fecha, ahora = Date.now()) {
   return `el ${d.toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' })} a las ${hora}`
 }
 
-// CADA JORNADA SE EMPAREJA DE CERO (tanda 971, opción A que eligió PINGU:
-// «cada jornada debería ser individual y empezar aleatoriamente»). Hasta
-// ahora solo la ronda 1 de la LIGA iba al azar y todo lo demás —también la
-// primera de cada jornada— se emparejaba por los puntos de la liga entera y
-// sin repetir rival nunca, así que quien iba arriba se cruzaba con los de
-// arriba toda la temporada.
-//
-// Para emparejar la ronda `n` de una liga, el motor recibe solo lo de SU
-// jornada, renumerado como si fuera un torneo de un día: la primera ronda de
-// la jornada es su «ronda 1» (al azar, con una semilla por jornada) y las
-// siguientes van por los puntos y los cruces de la jornada. La clasificación
-// de la liga NO pasa por aquí: sigue sumando todo (`montarSnapshot`). El
-// motor no se toca (es TrainerArena 1:1). Devuelve `{ snapshot, ronda,
-// historial }`: la ronda en la jornada y los cruces ya jugados en ella, con
-// la clave del motor (`menor:mayor`).
 export function snapshotDeJornada(torneo, snapshot, n) {
   const primera = primeraRondaDe(torneo, jornadaDeRonda(torneo, n))
   const relativa = (r) => Number(r) - primera + 1

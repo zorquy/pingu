@@ -1,19 +1,3 @@
-// /mis-partidas (tanda 230): contra qué mazos juegas y cómo te va.
-//
-// Lo pidió PINGU tras enseñarme trainingcourt.app, con una diferencia
-// importante: aquí la mitad del trabajo ya está hecho. Las partidas
-// jugadas en los torneos de PokeDoc entran SOLAS — sabemos quién jugó
-// contra quién, con qué resultado, y el arquetipo sale de la decklist.
-// Solo hay que apuntar a mano lo de fuera.
-//
-// ── POR QUÉ NO SE COPIAN LAS DE TORNEO A match_log ──
-//
-// Sería más fácil de consultar, y sería una fuente de verdad duplicada:
-// el mismo resultado en dos sitios, y el día que se desincronicen no hay
-// forma de saber cuál miente. Además el arquetipo del rival puede
-// MEJORAR con el tiempo (un admin cataloga un mazo que antes salía
-// deducido), y lo copiado no se enteraría. Leyéndolas cada vez, el
-// histórico entero se reagrupa solo.
 import { supabase } from './supabase.js'
 import { escapeHtml, getSession } from './app.js'
 import { showToast } from './toast.js'
@@ -62,31 +46,15 @@ let byesDePokedoc = [] // los byes de los torneos de PokeDoc: solo para su tarje
 let catalogo = []
 // Los torneos apuntados a mano (tanda 236): cada uno agrupa sus rondas.
 let torneosLog = []
-// Los buscadores de los formularios: dos por mazo, porque un arquetipo
-// se nombra por una o dos cartas.
 let selectores = {}
 let tipoElegido = 'normal'
-// Los juegos de la partida (tanda 632): el formato y, por juego, quién
-// ganó (`r`: W/L/T) y quién empezó (`s`: '1' tú, '2' el rival).
 let formatoElegido = 'bo1'
 let juegosElegidos = []
-// ¿La base ya tiene dónde guardarlos? Sin la migración, el formulario se
-// queda al mejor de uno (que es lo que cabe en `resultado`).
 let juegosEnBase = false
-// El torneo al que se está añadiendo una ronda, o null si la partida
-// que se apunta es suelta. Lo pone «+ Añadir ronda» y lo limpia cerrar.
 let rondaPara = null
-// Tus mazos guardados del constructor y tus repeticiones (tanda 627), y
-// si la base ya sabe enlazar una partida con un mazo guardado
-// (`match_log.user_deck_id`). Mientras no lo sepa, no se ofrece: mandar
-// esa columna haría fallar el guardado entero.
 let mazosGuardados = []
 let repeticionesMias = []
 let vinculoMazo = false
-// Lo de la 1070: si los torneos apuntados ya tienen mazo guardado y puesto
-// (`match_log_torneos.user_deck_id`, `puesto`, `jugadores`), si existe la
-// tabla del mazo predeterminado, y tu predeterminado (null = no tienes).
-// Mientras la base no los tenga, los formularios son los de antes.
 let torneoAlDia = false
 let ajustesEnBase = false
 let predeterminado = null
@@ -94,31 +62,16 @@ let predeterminado = null
 let elegirSuelta = null
 let elegirTorneo = null
 
-// ── Las partidas de los torneos de PokeDoc ──
-//
-// Se leen de las mesas, no de ninguna tabla de histórico. Ojo con lo que
-// esto implica: solo entran las partidas de torneos cuyas DECKLISTS se
-// pueden ver (los terminados, y los de lista abierta en juego). Es
-// correcto y no es una limitación a arreglar — sin poder ver la lista
-// del rival no se puede saber a qué jugaba, y adivinarlo sería inventar.
 async function partidasDeTorneos() {
   const yo = session.user.id
 
-  // Mis mesas: las de los torneos donde jugué. Se piden por jugador y
-  // no por torneo, que es lo que hace que esto no crezca con el número
-  // de torneos que haya en la web.
   const { data: mesas } = await supabase
     .from('tournament_matches')
     .select('id, round_id, player_a_id, player_b_id, status')
     .or(`player_a_id.eq.${yo},player_b_id.eq.${yo}`)
   if (!mesas?.length) return []
 
-  // El bye no es un enfrentamiento: no hubo rival ni mazo contra el que
-  // medirse. Fuera antes de pedir nada más.
   const jugadas = mesas.filter((m) => m.status !== 'bye' && m.player_a_id && m.player_b_id)
-  // Pero en la tarjeta del torneo SÍ sale (1133): sin él, la jornada 4 de una
-  // liga se leía «R1, R3» sin saber qué pasó en la 2. Va solo a la tarjeta
-  // (`soloTarjeta`), nunca a la matriz ni a las cifras.
   const byes = mesas.filter((m) => !jugadas.includes(m))
   if (!jugadas.length) return []
 
@@ -134,12 +87,7 @@ async function partidasDeTorneos() {
   if (!torneoIds.length) return []
 
   const [{ data: torneos }, { data: listas }] = await Promise.all([
-    // `podium` (los primeros, en orden) da tu puesto si quedaste ahí (1070).
-    // `format` y `rounds_per_matchday`: una liga nombra sus rondas por jornada.
     supabase.from('tournaments').select('id, name, slug, start_at, podium, format, rounds_per_matchday').in('id', torneoIds),
-    // Las que la base nos deje: en un torneo de lista cerrada aún en
-    // juego, esto vuelve solo con la mía, y esas partidas se quedan
-    // fuera de la matriz hasta que termine.
     supabase.from('tournament_decklists').select('tournament_id, user_id, parsed_cards').in('tournament_id', torneoIds),
   ])
   const torneoPorId = new Map((torneos || []).map((t) => [t.id, t]))
@@ -147,10 +95,6 @@ async function partidasDeTorneos() {
   for (const d of listas || []) {
     if (d?.parsed_cards) mazoDe.set(`${d.tournament_id}|${d.user_id}`, arquetipoDeMazo(d.parsed_cards, catalogo))
   }
-  // En una LIGA cada jornada se juega con su lista (635), y desde la 1379 la
-  // de una jornada ya jugada se puede leer aunque la liga siga en marcha: sus
-  // partidas cuentan como las de un torneo terminado (PINGU: «cada jornada de
-  // liga funciona como un torneo individual»).
   const ligaIds = (torneos || []).filter((t) => t.format === 'league').map((t) => t.id)
   if (ligaIds.length) {
     const { data: deJornada } = await supabase.from('tournament_matchday_decklists').select('tournament_id, user_id, matchday, parsed_cards').in('tournament_id', ligaIds)
@@ -192,17 +136,11 @@ async function partidasDeTorneos() {
     const rivalId = m.player_a_id === yo ? m.player_b_id : m.player_a_id
     const mio = mazoEn(torneoId, yo, m)
     const rival = mazoEn(torneoId, rivalId, m)
-    // Sin saber los DOS mazos la partida no dice nada en una matriz de
-    // enfrentamientos: se descarta en vez de meterla en un cajón
-    // «desconocido» que ensuciaría los porcentajes.
     if (!mio || !rival) continue
     const t = torneoPorId.get(torneoId)
     const enPodio = Array.isArray(t?.podium) ? t.podium.indexOf(yo) : -1
     salida.push({
       id: `t-${m.id}`,
-      // La clave CANÓNICA (por especies, contra el catálogo entero):
-      // es lo que junta estas partidas con las apuntadas a mano aunque
-      // el nombre deducido lleve un «ex» de más o el orden cambiado.
       mio: claveCanonicaDeMazo(claveDeArquetipo(mio), mio.nombre, catalogo),
       mioNombre: mio.nombre,
       rival: claveCanonicaDeMazo(claveDeArquetipo(rival), rival.nombre, catalogo),
@@ -228,25 +166,13 @@ async function partidasApuntadas() {
     .from('match_log')
     .select('*')
     .order('jugada_el', { ascending: false })
-  // Falla EN SILENCIO a propósito, igual que curso-datos.js: entre que
-  // esto se despliega y un humano ejecuta la migración pueden pasar
-  // horas, y en ese rato la página tiene que seguir sirviendo (con las
-  // partidas de torneo, que no dependen de esta tabla). Un aviso de
-  // «falta ejecutar tal SQL» tampoco es asunto de quien viene a mirar
-  // sus enfrentamientos: de eso ya avisa el comprobador de /admin.
   if (error) return []
   return (data || []).map(apuntadaDeFila)
 }
 
-// Una fila de `match_log` tal como la pinta la página. Sirve también para
-// la fila PROVISIONAL de la 899: la que se acaba de apuntar entra en la
-// lista antes de que la base conteste.
 function apuntadaDeFila(p) {
   return {
     id: p.id,
-    // Las claves guardadas se quedan como están en la base; aquí se
-    // traducen a la canónica al leer, que es lo que hace que las filas
-    // viejas se junten con las nuevas y con las de torneo.
     mio: claveCanonicaDeMazo(p.mi_mazo, p.mi_mazo_nombre, catalogo),
     mioNombre: p.mi_mazo_nombre,
     rival: claveCanonicaDeMazo(p.rival_mazo, p.rival_mazo_nombre, catalogo),
@@ -257,27 +183,16 @@ function apuntadaDeFila(p) {
     notas: p.notas,
     tipo: p.tipo || 'normal',
     deTorneo: false,
-    // La ronda de un torneo apuntado lleva el id de su torneo; una
-    // partida suelta (o una fila de antes de la migración), null. La
-    // hora de creación ordena las rondas DENTRO de su tarjeta (todas
-    // comparten fecha de juego: la del torneo).
     torneoId: p.torneo_id || null,
     creada: p.created_at,
-    // La repetición de la que se apuntó (tanda 494), si se apuntó al
-    // guardarla en /repeticiones. Una fila de antes no la trae.
     repeticion: p.replay_id || null,
     // El mazo guardado con el que se jugó (tanda 627), si se dijo.
     mazoGuardado: p.user_deck_id || null,
-    // Sus juegos (tanda 632). Una fila de antes, o de antes de la
-    // migración, no los trae: al mejor de uno y sin detalle.
     ...deColumnas(p),
     provisional: Boolean(p.provisional),
   }
 }
 
-// Los torneos apuntados a mano. Falla EN SILENCIO como match_log, y por
-// lo mismo: entre el despliegue y que un humano ejecute la migración la
-// página tiene que seguir sirviendo (sin la sección de torneos a mano).
 async function torneosApuntados() {
   const { data, error } = await supabase
     .from('match_log_torneos')
@@ -291,12 +206,6 @@ async function torneosApuntados() {
 
 const TEXTO_RESULTADO = { win: 'Ganada', loss: 'Perdida', draw: 'Empate' }
 
-// Cuántas partidas sueltas se enseñan de golpe.
-//
-// Antes se cortaba en 30 EN SILENCIO: la 31 y las siguientes
-// desaparecían sin que nada lo dijera, que es peor que un scroll largo
-// — parecía que se habían perdido. Ahora el corte se anuncia y se
-// levanta (tanda 251).
 const SUELTAS_DE_GOLPE = 30
 let verTodasLasSueltas = false
 
@@ -306,19 +215,12 @@ function pintarLista(partidas) {
   const visibles = verTodasLasSueltas ? ordenadas : ordenadas.slice(0, SUELTAS_DE_GOLPE)
   const ocultas = ordenadas.length - visibles.length
   if (!visibles.length) {
-    // Dos vacíos distintos: no hay ninguna, o las hay y el filtro no deja
-    // pasar ninguna (tanda 510: un vacío no puede decir las dos cosas).
     const hay = todas.some((p) => !p.deTorneo && !p.torneoId)
     caja.innerHTML = hay
       ? `<p class="subtext">Ninguna partida suelta casa con estos filtros.</p>`
       : `<p class="subtext">Aquí saldrán tus partidas de escalera y amistosas. Las de un torneo van en su pestaña, cada una con el suyo.</p>`
     return
   }
-  // Una partida, una TARJETA (1478, «Partidas, más visual»; antes una fila,
-  // 1143): tu sprite contra el del rival con el color del resultado, los dos
-  // nombres, dónde y quién empezó, los juegos y el ⋯. Las clases de la fila
-  // (partidas-fila, -mazos, -donde) se quedan: las usan el ⋯, Editar y las
-  // pruebas. Por semanas, con su marcador y sus resultados en orden.
   const salida = (p) => ({ 1: 'Empezaste tú', 2: 'Empezó el rival' })[p.juegos?.[0]?.s] || ''
   const fila = (p) => `
     <div class="partidas-fila ps-tarjeta partidas-${p.resultado}${p.provisional ? ' partidas-fila-provisional' : ''}"${p.provisional ? ' aria-busy="true"' : ''}${p.deTorneo ? '' : ` data-fila="${escapeHtml(p.id)}"`}>
@@ -420,14 +322,8 @@ function pintarLista(partidas) {
   })
 }
 
-// Cuándo y dónde, en ese orden y corto (1164, J2): «29 oct · fuera» para
-// una partida de fuera de PokeDoc, «26 oct · Liga FDN · J2» para una de
-// torneo (con su enlace). «Fuera de PokeDoc · 29 oct · Con tu mazo Charizard
-// ex Pidgeot» se cortaba en el móvil justo donde estaba el mazo.
 function cuandoYDondeHtml(p, fechaEscondida = false) {
   const partes = []
-  // En las tarjetas de sueltas (1478) la fecha ya la dice la tarjeta: va solo
-  // para quien lee con lector de pantalla.
   if (p.fecha && fechaEscondida) return [`<time class="sr-only" datetime="${escapeHtml(p.fecha)}">${escapeHtml(fechaCorta(p.fecha))}</time>`, p.donde ? escapeHtml(p.donde === 'Fuera de PokeDoc' ? 'Fuera' : p.donde) : ''].join('')
   if (p.fecha) partes.push(`<time datetime="${escapeHtml(p.fecha)}">${escapeHtml(fechaCorta(p.fecha))}</time>`)
   const donde = p.donde === 'Fuera de PokeDoc' ? 'fuera' : p.donde
@@ -435,22 +331,11 @@ function cuandoYDondeHtml(p, fechaEscondida = false) {
   return partes.join(' · ')
 }
 
-// El mazo guardado de una partida, en una chapa con su enlace al
-// constructor. Si ya no está en tu lista (se borró y la base aún no ha
-// soltado el enlace, o no se ha podido leer), se dice así en vez de
-// inventarle un nombre.
 function mazoGuardadoHtml(id) {
   const m = mazosGuardados.find((x) => x.id === id)
   return `<a class="partidas-fila-guardado partidas-chapa-mazo" href="/constructor?mazo=${encodeURIComponent(id)}" title="Con tu mazo guardado">${escapeHtml(m?.name || 'Mazo guardado')}</a>`
 }
 
-// ── Los minisprites de un mazo, como los pinta trainingcourt ──
-//
-// Un mazo se enseña por sus (hasta dos) sprites: los iconos del
-// catálogo si está catalogado, y si no, las especies sacadas del propio
-// nombre. Un mazo-objeto (Martillos) usa el sprite del objeto si lo
-// hay. Sin nada que enseñar devuelve cadena vacía y el nombre carga con
-// todo el peso, que ya lo hacía antes.
 function urlsDeSpritesDeMazo(nombre, clave) {
   let urls = []
   if (String(clave || '').startsWith('a:')) {
@@ -467,24 +352,11 @@ function urlsDeSpritesDeMazo(nombre, clave) {
 
 function spritesDeMazoHtml(nombre, clave) {
   const urls = urlsDeSpritesDeMazo(nombre, clave)
-  // Si un sprite no llega, atributosDeRespaldo recorre la cadena: la
-  // especie base (una mega que la CDN aún no tiene) y luego el segundo
-  // ORIGEN, por si la que está caída es la CDN entera — pasó el
-  // 2026-09-20 y esta pantalla se quedó con los huecos y nada dentro.
-  // Agotada la cadena la imagen se ESCONDE: un icono de imagen rota es
-  // peor que no enseñar nada, parece que la página está estropeada.
   return urls
     .map((u) => `<img class="partidas-sprite" src="${escapeHtml(u)}" alt="" loading="lazy"${atributosDeRespaldo(u)} />`)
     .join('')
 }
 
-// ── Las tarjetas de «Tus torneos» ──
-//
-// Cada torneo con sus rondas dentro, como trainingcourt: los de PokeDoc
-// (solo lectura, con enlace a la ficha) y los apuntados a mano (con
-// añadir ronda y borrar). NO se filtran con la barra de arriba a
-// propósito: un torneo es una unidad — esconderle rondas según el
-// filtro sería enseñar un 1-0 que en realidad fue un 1-3.
 function recordDe(rondas) {
   const r = { win: 0, loss: 0, draw: 0 }
   for (const p of rondas) r[p.resultado] = (r[p.resultado] || 0) + 1
@@ -513,9 +385,6 @@ function claseDeRecord(rondas) {
 const TEXTO_TIPO = { id: ' · ID', no_show: ' · no se presentó', bye: '' }
 const LETRA_RESULTADO = { win: 'V', loss: 'D', draw: 'E' }
 
-// Los juegos de una partida al mejor de tres, en pequeño al lado de su
-// resultado (tanda 632): «V D V · 2-1». Al mejor de uno no aportan nada que
-// no diga ya la letra.
 function juegosMiniHtml(p) {
   if (p.formato !== 'bo3' || !p.juegos?.length) return ''
   const quien = { 1: ', empezaste tú', 2: ', empezó el rival' }
@@ -529,24 +398,14 @@ function juegosMiniHtml(p) {
 // Qué torneos están desplegados: sobrevive a los repintados.
 const torneosAbiertos = new Set()
 
-// Cuántos torneos se enseñan de golpe, y si ya se ha pedido verlos
-// todos. El corte es lo que evita el scroll sin fin.
 const TORNEOS_DE_GOLPE = 8
 let verTodosLosTorneos = false
 
-// La ronda o partida que se está EDITANDO (null = se está apuntando una
-// nueva). Es lo que decide si al guardar se hace insert o update.
 let editando = null
 
 // Y lo mismo para el TORNEO apuntado: null = se está creando uno nuevo.
 let editandoTorneo = null
 
-// Un torneo CERRADO no pide más rondas: se acabó y la tarjeta deja de
-// ofrecer campos para seguir metiendo (tanda 251). No cambia ningún
-// dato — solo esconde los botones —, y por eso reabrirlo es gratis.
-// Editar una ronda solo se ofrece con el torneo ABIERTO: eso es lo que
-// le da sentido a «Reabrir», que si no sería un botón sin consecuencia.
-// El día en grande a la izquierda de la tarjeta (838), como un calendario.
 const MESES_CORTOS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
 function fechaDeTarjetaHtml(fecha) {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(fecha || ''))
@@ -554,8 +413,6 @@ function fechaDeTarjetaHtml(fecha) {
   return `<span class="partidas-torneo-fecha" aria-hidden="true"><b>${Number(m[3])}</b><small>${MESES_CORTOS[Number(m[2]) - 1]}</small></span>`
 }
 
-// Tu puesto en un torneo (1070): «3.º», con el color de su medalla en el
-// podio. El texto entero («3.º de 24») va en la etiqueta.
 function puestoHtml(t) {
   const p = Number(t.puesto)
   if (!Number.isInteger(p) || p < 1) return ''
@@ -612,17 +469,11 @@ function tarjetaTorneoHtml(t) {
     </div>`
 }
 
-// El dibujo oficial del mazo de un torneo (1479, PINGU: «donde haya espacio
-// para meter una imagen, metemos»), del nombre del mazo como el Resumen.
-// Sin dibujo, '' y quien llama pone los sprites.
 function arteDeTorneoHtml(t, clase) {
   const dex = dexesDeNombre(t.mazo || '')[0]
   return dex ? artePokemonHtml(idDeArte(dex), clase) : ''
 }
 
-// «Tu último torneo» (1394, la propuesta «Torneos en modo juego»): el puesto
-// en grande, el récord, ronda a ronda como fichas de color y tu mazo, en el
-// panel de juego del Resumen (.pr-juego). Compartir es el de cada tarjeta.
 function tuTorneoHtml(t) {
   const rondas = t.rondas.slice().sort(ordenDeRondas)
   const p = Number(t.puesto) || 0
@@ -657,8 +508,6 @@ function accionesDeTorneoHtml(t) {
       <button class="btn-secondary" data-reabrir-torneo="${id}">Reabrir</button>
       <button class="btn-outline" data-borrar-torneo="${id}">Borrar</button>`
   }
-  // Al cerrar se pregunta el puesto (1070), que es cuando se sabe: el torneo
-  // se suele apuntar antes de jugarlo.
   if (cerrandoTorneo === t.id) {
     return `<div class="partidas-cerrar-puesto" role="group" aria-label="Cerrar el torneo">
         <p class="subtext">¿En qué puesto quedaste? Es opcional.</p>
@@ -681,12 +530,6 @@ function accionesDeTorneoHtml(t) {
 // El torneo al que se le está preguntando el puesto antes de cerrarlo, o null.
 let cerrandoTorneo = null
 
-// ── Compartir una partida o un torneo en una imagen (tanda 997) ──
-//
-// El dibujo y la hoja viven en js/partida-imagen.js, que entra por
-// `import()` al pulsar. Aquí solo se le pasa lo que ya se ve en la tarjeta:
-// los nombres, los sprites (sus direcciones, que el módulo carga con su
-// cadena de respaldos) y los resultados.
 let tarjetasPintadas = new Map()
 const mazoParaCompartir = (nombre, clave) => (nombre ? { nombre, urls: urlsDeSpritesDeMazo(nombre, clave) } : null)
 const rondaParaCompartir = (p) => ({
@@ -716,9 +559,6 @@ function compartirElTorneo(t) {
 
 function pintarTorneos() {
   const caja = $('partidasTorneos')
-  // El formulario de ronda vive DENTRO de una tarjeta cuando está en
-  // ese modo: antes de arrasar el HTML hay que sacarlo, o el nodo se
-  // pierde con el repintado.
   const form = $('partidaForm')
   if (caja.contains(form)) $('vista-sueltas').insertBefore(form, $('partidasLista'))
 
@@ -744,8 +584,6 @@ function pintarTorneos() {
     }
     dePokedoc.get(p.torneoId).rondas.push(p)
   }
-  // Los byes, en la tarjeta de su torneo (si el torneo tiene alguna partida
-  // que se pueda enseñar).
   for (const b of byesDePokedoc) dePokedoc.get(b.torneoId)?.rondas.push(b)
   tarjetas.push(...dePokedoc.values())
 
@@ -781,17 +619,12 @@ function pintarTorneos() {
     caja.innerHTML = `<p class="subtext">Ningún torneo casa con lo que buscas. Prueba a vaciar el buscador o a cambiar el estado.</p>`
     return
   }
-  // El corte: la lista crece para siempre y el scroll infinito era la
-  // queja de PINGU. Un torneo abierto con el formulario dentro NO se
-  // puede quedar fuera del corte, o el formulario se iría con él.
   const forzados = rondaPara ? casan.filter((t) => t.id === rondaPara.id) : []
   const visibles = verTodosLosTorneos ? casan : casan.slice(0, TORNEOS_DE_GOLPE)
   for (const t of forzados) if (!visibles.includes(t)) visibles.push(t)
   const ocultos = casan.length - visibles.length
 
   tarjetasPintadas = new Map(visibles.map((t) => [t.id, t]))
-  // «Tu último torneo» (1394), arriba y solo con la lista sin filtrar: el de
-  // PokeDoc más reciente, en el panel de juego.
   const sinFiltro = !$('torneoBuscar')?.value && !$('torneoEstado')?.value && signo < 0
   // Desde la 1479 cuenta también uno apuntado a mano, si tiene rondas.
   const ultimo = sinFiltro ? tarjetas.find((t) => t.rondas.length) : null
@@ -828,8 +661,6 @@ function pintarTorneos() {
       if (t) abrirFormPartida(t)
     })
   )
-  // Borrar con dos toques, como los torneos de verdad: el primero arma y
-  // el segundo ejecuta. Sin ventana del navegador.
   caja.querySelectorAll('[data-borrar-torneo]').forEach((b) =>
     b.addEventListener('click', async () => {
       if (!b.dataset.armado) {
@@ -899,8 +730,6 @@ function pintarTorneos() {
     })
   )
 
-  // Si hay una ronda a medias de apuntar, el formulario vuelve a SU
-  // tarjeta tras el repintado (guardar una ronda recarga y repinta).
   if (rondaPara) {
     const hueco = caja.querySelector(`[data-hueco-form="${rondaPara.id}"]`)
     if (hueco) hueco.appendChild(form)
@@ -908,12 +737,6 @@ function pintarTorneos() {
   }
 }
 
-// ── Los filtros (tanda 628) ──
-//
-// Se aplican sobre lo ya cargado, sin volver a pedir nada: son unas pocas
-// decenas o cientos de filas y la respuesta es instantánea. Los de la
-// pestaña de estadísticas valen para TODO lo de esa pestaña (cifras,
-// gráficos y enfrentamientos); la lista de sueltas tiene los suyos.
 function filtrosDeStats() {
   return {
     periodo: $('filtroPeriodo').value,
@@ -936,8 +759,6 @@ function filtrosDeLista() {
   }
 }
 
-// «Entre dos fechas…» abre sus dos campos; los demás periodos los
-// esconden (y sus fechas dejan de contar, que es lo que dice el filtro).
 function mostrarRango(prefijo) {
   const rango = $(`${prefijo}Periodo`).value === 'rango'
   $(`${prefijo}DesdeCampo`).classList.toggle('hidden', !rango)
@@ -949,11 +770,6 @@ const hayFiltro = (f) => Object.entries(f).some(([k, v]) => v && !(k === 'period
 function repintar() {
   const filtros = filtrosDeStats()
   const partidas = filtrarPartidas(todas, filtros)
-  // Un bye no es un enfrentamiento y un «no se presentó» no dice nada
-  // del mazo rival: cuentan en la lista de abajo (pasaron) pero NO en la
-  // matriz ni en las cifras, que son para saber cómo se te da cada
-  // emparejamiento. Un ID sí entra: se jugó lo justo para pactar, y
-  // cuenta como empate.
   const jugadas = partidas.filter(seJugo)
   const filtrado = hayFiltro(filtros)
   $('filtroLimpiar').classList.toggle('hidden', !filtrado)
@@ -965,15 +781,10 @@ function repintar() {
   ultimasJugadas = jugadas
   pintarGraficos()
   pintarTorneos()
-  // La lista de la pestaña de sueltas: SOLO las sueltas (las rondas de
-  // torneo ya viven en su tarjeta), con SUS filtros y su orden.
   pintarLista(filtrarPartidas(todas.filter((p) => !p.deTorneo && !p.torneoId), filtrosDeLista()))
 }
 
 function rellenarFiltroYSugerencias() {
-  // Un desplegable se rellena con lo que HAY, y conserva lo elegido si
-  // sigue existiendo; si no, vuelve a «todos» (tanda 472: un valor que no
-  // está entre las opciones se quedaría con la primera sin decirlo).
   const rellenar = (id, primera, pares) => {
     const sel = $(id)
     const elegido = sel.value
@@ -991,9 +802,6 @@ function rellenarFiltroYSugerencias() {
   const guardados = [...new Set(todas.map((p) => p.mazoGuardado).filter(Boolean))].map((id) => [id, mazosGuardados.find((m) => m.id === id)?.name || 'Un mazo que ya no está en tu lista'])
   rellenar('filtroGuardado', 'Todos', guardados)
   $('filtroGuardadoCampo').classList.toggle('hidden', !guardados.length)
-  // Ya no hace falta autocompletar a mano: el mazo se ELIGE de una lista
-  // con sprites (tanda 233), así que dos personas no pueden escribir el
-  // mismo mazo de dos formas y partir el enfrentamiento en dos.
 }
 
 // La pestaña Resumen (1390): de TODO lo jugado, como la franja que sustituye.
@@ -1004,9 +812,6 @@ function pintarResumenJuego(jugadas) {
   ponerHtml(caja, resumenHtml(jugadas, { sprites: spritesDeMazoHtml }) || `<p class="empty-state">Aquí saldrá tu resumen en cuanto apuntes partidas: tu % de victorias, tu mazo estrella y contra qué ganas y pierdes.</p>`)
 }
 
-// ── Estadísticas en una pantalla (1477) ──
-// Las piezas las pinta js/partidas-estadisticas.js; aquí se les da lo
-// filtrado y se atan los toques (un mazo o un rival son sus filtros).
 let crucesTodos = false
 function pintarEstadisticas(jugadas, filtrado) {
   const f = filtrosDeStats()
@@ -1022,8 +827,6 @@ function pintarEstadisticas(jugadas, filtrado) {
     : crucesHtml(jugadas, { sprites: spritesDeMazoHtml, rival: f.rival, todos: crucesTodos, mazo: nombreMazo })
   $('partidasCuando').innerHTML = cuandoDondeHtml(jugadas)
   $('partidasGraficos').classList.toggle('hidden', vacio)
-  // Los chips del periodo dicen el que está puesto; «Hoy», «Último año» o
-  // un rango van en Filtros y cuentan en su número.
   const chips = [...document.querySelectorAll('#statsPeriodo [data-periodo]')]
   for (const b of chips) b.setAttribute('aria-pressed', String(b.dataset.periodo === (f.periodo || 'siempre')))
   const n = ['resultado', 'guardado', 'rival', 'origen'].filter((k) => f[k]).length + (chips.some((b) => b.dataset.periodo === (f.periodo || 'siempre')) ? 0 : 1)
@@ -1031,11 +834,6 @@ function pintarEstadisticas(jugadas, filtrado) {
   $('statsFiltrosN').classList.toggle('hidden', !n)
 }
 
-// ── La gráfica (tanda 628; desde la 1477, solo una) ──
-//
-// Se mide con el ancho de su caja, así que solo se puede pintar con la
-// pestaña A LA VISTA (escondida, la caja mide 0): si no lo está, se deja
-// pendiente y se pinta al abrirla. Y se repinta si cambia el ancho.
 let ultimasJugadas = []
 let anchoPintado = 0
 
@@ -1080,34 +878,22 @@ function montarCartel() {
   caja.addEventListener('pointerdown', ensenar)
   caja.addEventListener('pointerleave', () => cartel.classList.add('hidden'))
   window.addEventListener('scroll', () => cartel.classList.add('hidden'), { passive: true })
-  // Si cambia el ancho (girar el móvil, estrechar la ventana), se vuelven
-  // a medir.
   if ('ResizeObserver' in window) {
     let t = null
     new ResizeObserver(() => {
       clearTimeout(t)
       t = setTimeout(() => {
-        // Solo si ya estaban pintados: el primer pintado (de 0 a algo, al
-        // abrir la pestaña) lo hace el clic en la pestaña, y que lo hagan
-        // los dos es una guarda que tapa a la otra.
         if (anchoPintado && caja.clientWidth && caja.clientWidth !== anchoPintado) pintarGraficos()
       }, 150)
     }).observe(caja)
   }
 }
 
-// ── Apuntar y borrar ──
-
-// Un mazo son sus dos selectores juntos: «Dragapult» + «Dusknoir» es un
-// mazo, «Gardevoir» a secas también. Devuelve la clave con la que se
-// agrupa en la matriz y el nombre que se enseña.
 function mazoDe(sel1, sel2) {
   const a = selectores[sel1]?.valor()
   const b = selectores[sel2]?.valor()
   const partes = [a, b].filter(Boolean)
   if (!partes.length) return null
-  // Si el primero es un arquetipo del catálogo, manda él: su clave es la
-  // que agrupa con las partidas de torneo aunque le cambien el nombre.
   const catalogado = partes.find((p) => p.valor.startsWith('a:'))
   return {
     clave: catalogado ? catalogado.valor : `d:${partes.map((p) => p.nombre).join(' ').toLowerCase()}`,
@@ -1123,11 +909,6 @@ function dondeElegido() {
 }
 
 async function guardarPartida() {
-  // En modo ronda el mazo, la fecha y el dónde vienen del TORNEO: se
-  // eligieron una vez al crearlo y repetirlos en cada ronda solo daba
-  // ocasión de contradecirse.
-  // Tu mazo, fuera de una ronda: el guardado que elegiste (con su arquetipo
-  // deducido) o el escrito a mano (1070).
   const elegidoMio = rondaPara ? null : await elegirSuelta.valor()
   if (elegidoMio?.error) {
     showToast(elegidoMio.error, 'error')
@@ -1140,8 +921,6 @@ async function guardarPartida() {
 
   // Un bye no tiene rival: exigirlo sería no dejar apuntarlo nunca.
   const necesitaRival = tipoElegido !== 'bye'
-  // Sin resultado no se guarda: «Ganada» por defecto era apuntar una
-  // victoria que nadie había marcado.
   if (tipoElegido === 'normal' && !$('partidaResultado').value) {
     showToast(formatoElegido === 'bo3' ? 'Marca al menos el primer juego.' : 'Marca si la ganaste, la perdiste o empataste.', 'error')
     return
@@ -1160,21 +939,12 @@ async function guardarPartida() {
     rival_mazo: rival?.clave || 'sin-mazo',
     mi_mazo_nombre: mio.nombre,
     rival_mazo_nombre: rival?.nombre || (tipoElegido === 'bye' ? 'Bye' : 'Sin rival'),
-    // El resultado de lo que no se jugó no lo elige nadie: un bye y un
-    // «no se presentó» son victorias, y un ID es un empate. Dejarlo a
-    // mano solo daba ocasión de apuntarlo mal.
     resultado: tipoElegido === 'id' ? 'draw' : tipoElegido === 'normal' ? $('partidaResultado').value : 'win',
-    // Los juegos van con la partida si la base tiene dónde (tanda 632); lo
-    // que no se jugó (ID, no presentado, bye) no tiene juegos.
     ...(juegosEnBase ? (tipoElegido === 'normal' ? aColumnas(formatoElegido, juegosElegidos) : { formato: null, juegos: null, salida: null }) : {}),
     tipo: tipoElegido,
     donde: rondaPara ? rondaPara.nombre : dondeElegido(),
     notas: $('partidaNotas').value.trim() || null,
   }
-  // El mazo guardado (tanda 627): solo si la base ya tiene la columna —
-  // antes de la migración, mandarla haría fallar todo—. En una suelta, el
-  // elegido; en una ronda, el del torneo (1070), que sus rondas copian como
-  // copian el arquetipo.
   if (vinculoMazo && !rondaPara) fila.user_deck_id = mio.guardado || null
   if (vinculoMazo && rondaPara && torneoAlDia) fila.user_deck_id = rondaPara.user_deck_id || null
   const cambioPredet = rondaPara ? null : elegirSuelta.cambioDePredeterminado()
@@ -1182,8 +952,6 @@ async function guardarPartida() {
     fila.torneo_id = rondaPara.id
     fila.jugada_el = rondaPara.jugado_el
   } else if (editando) {
-    // Una suelta editada conserva SU fecha si el campo viene vacío: no
-    // se le pone la de hoy por haberla abierto para cambiar una nota.
     const fecha = $('partidaFecha').value || editando.fecha
     if (fecha) fila.jugada_el = fecha
   } else {
@@ -1191,13 +959,7 @@ async function guardarPartida() {
     if (fecha) fila.jugada_el = fecha
   }
 
-  // Editando se ACTUALIZA la fila; apuntando se inserta. El user_id no
-  // se toca al actualizar: es de quien era, y la política de la base
-  // solo deja tocar lo propio de todas formas.
   const { user_id, ...cambios } = fila
-  // LA PARTIDA ENTRA YA (899, R6): al apuntar, la fila sale arriba de la
-  // lista —atenuada— y el resumen la suma antes de que conteste la base;
-  // si la base dice que no, se quita y el formulario sigue con lo escrito.
   let provisional = null
   if (!editando) {
     provisional = apuntadaDeFila({ ...fila, id: `provisional-${Date.now()}`, created_at: new Date().toISOString(), provisional: true })
@@ -1219,8 +981,6 @@ async function guardarPartida() {
   await aplicarPredeterminado(cambioPredet, mio)
 
   if (editando) {
-    // Al editar, el formulario se CIERRA: se vino a arreglar una cosa
-    // concreta, no a seguir metiendo.
     showToast('Cambios guardados.', 'success')
     cerrarFormPartida()
     await cargar()
@@ -1228,10 +988,6 @@ async function guardarPartida() {
   }
 
   showToast(rondaPara ? 'Ronda apuntada.' : 'Partida apuntada.', 'success')
-  // El mazo TUYO se queda puesto: quien apunta una tanda de partidas
-  // suele jugar el mismo mazo toda la tarde. Y en modo ronda el
-  // formulario se queda ABIERTO, que lo normal es apuntar varias
-  // rondas seguidas.
   selectores.rival1?.limpiar()
   selectores.rival2?.limpiar()
   $('partidaNotas').value = ''
@@ -1239,11 +995,6 @@ async function guardarPartida() {
   await cargar()
 }
 
-// ── El formulario de partida, en sus dos modos ──
-//
-// El mismo formulario apunta una partida SUELTA (todo a la vista) o una
-// RONDA de un torneo apuntado (el mazo, la fecha y el dónde se esconden
-// porque vienen del torneo).
 function abrirFormPartida(torneo = null, partida = null) {
   rondaPara = torneo
   editando = partida
@@ -1264,8 +1015,6 @@ function abrirFormPartida(torneo = null, partida = null) {
   $('torneoLogForm').classList.add('hidden')
   $('partidaForm').classList.remove('hidden')
   if (esRonda) {
-    // El formulario se MUDA dentro de la tarjeta del torneo, como el
-    // inline de trainingcourt: repintar crea el hueco y lo mete.
     torneosAbiertos.add(torneo.id)
     pintarTorneos()
   }
@@ -1278,10 +1027,6 @@ function abrirFormPartida(torneo = null, partida = null) {
   ;$(esRonda || elegirSuelta.origen() === 'guardado' || selectores.mio1?.valor() ? 'selRival1' : 'selMio1').querySelector('input')?.focus()
 }
 
-// ── El mazo guardado (tanda 627) ──
-
-// Las opciones de un desplegable de mazos guardados. Sin ninguno, el
-// desplegable se queda apagado y al lado sale a dónde ir a guardar uno.
 function pintarSelectMazoGuardado(sel, actual = null) {
   const ops = opcionesDeMazosGuardados(mazosGuardados, actual)
   sel.innerHTML = '<option value="">Ninguno</option>' + ops.map((o) => `<option value="${escapeHtml(o.id)}">${escapeHtml(o.nombre)}</option>`).join('')
@@ -1291,8 +1036,6 @@ function pintarSelectMazoGuardado(sel, actual = null) {
   if (pista) pista.classList.toggle('hidden', ops.length > 0)
 }
 
-// Las cartas de los mazos guardados, para deducir de qué arquetipo es
-// cada uno: una vez por carta y por visita.
 const filasDeCartas = new Map()
 async function arquetipoDeGuardado(id) {
   const m = mazosGuardados.find((x) => x.id === id)
@@ -1306,9 +1049,6 @@ async function arquetipoDeGuardado(id) {
   return arquetipoDeMazoGuardado(m.cards, (x) => filasDeCartas.get(x), catalogo)
 }
 
-// Las cartas de TODOS tus mazos guardados de una vez (1070), para que las
-// baldosas de «Tu mazo» salgan con sus sprites sin una consulta por mazo. En
-// tandas de 150: una lista de ids muy larga no cabe en la dirección.
 async function cargarCartasDeMazos(mazos) {
   const faltan = [...new Set((mazos || []).flatMap((m) => (m.cards || []).map((c) => c?.id)).filter((x) => x && !filasDeCartas.has(x)))]
   for (let i = 0; i < faltan.length; i += 150) {
@@ -1318,8 +1058,6 @@ async function cargarCartasDeMazos(mazos) {
   }
 }
 
-// El arquetipo de un mazo guardado en la forma en que se apunta: su clave
-// (la de la matriz) y su nombre. Una vez por mazo y visita.
 const arquetiposGuardados = new Map()
 function deducirGuardado(id) {
   if (!arquetiposGuardados.has(id)) {
@@ -1333,14 +1071,6 @@ function deducirGuardado(id) {
   return arquetiposGuardados.get(id)
 }
 
-// Un mazo guardado vuelve al selector ENTERO en el primero de los dos
-// campos, no repartido entre los dos.
-//
-// Se guarda el nombre ya junto («Dragapult Dusknoir») y partirlo otra
-// vez sería adivinar por dónde. Puesto entero, `mazoDe()` reconstruye
-// EXACTAMENTE la misma clave (`d:dragapult dusknoir`), así que la
-// partida no se cambia de casilla en la matriz por haberla editado —
-// que es justo lo que no puede pasar.
 function ponerMazoEnSelector(sel1, sel2, clave, nombre) {
   const primero = selectores[sel1]
   const segundo = selectores[sel2]
@@ -1350,8 +1080,6 @@ function ponerMazoEnSelector(sel1, sel2, clave, nombre) {
     primero.limpiar()
     return
   }
-  // Un arquetipo del catálogo vuelve con sus dos sprites (1461). Con el
-  // nombre GUARDADO, no el de hoy del catálogo: es lo que se apuntó.
   const delCatalogo = String(clave || '').startsWith('a:')
     ? opcionDeArquetipo(catalogo.find((a) => `a:${a.id}` === clave))
     : null
@@ -1371,8 +1099,6 @@ function rellenarFormConPartida(p, esRonda) {
   if (!esRonda) {
     elegirSuelta.abrir({ guardado: vinculoMazo ? p.mazoGuardado : null, clave: p.mio, nombre: p.mioNombre })
     $('partidaFecha').value = p.fecha || ''
-    // El «dónde» guardado puede no estar en la lista (se escribió a
-    // mano): se cae a «Otro…» con el texto puesto, que es donde estaba.
     const sel = $('partidaDonde')
     const hay = [...sel.options].some((o) => o.value === p.donde)
     sel.value = hay ? p.donde : '__otro'
@@ -1380,20 +1106,12 @@ function rellenarFormConPartida(p, esRonda) {
     $('partidaDondeOtroCampo').classList.toggle('hidden', hay)
   }
   ponerMazoEnSelector('rival1', 'rival2', p.rival, p.tipo === 'bye' ? '' : p.rivalNombre)
-  // Una partida de antes, sin juegos, se abre al mejor de uno con su
-  // resultado marcado: es lo que se apuntó.
   const letra = { win: 'W', loss: 'L', draw: 'T' }[p.resultado]
   ponerJuegos(p.juegos?.length ? p.formato : 'bo1', p.juegos?.length ? p.juegos : letra ? [{ r: letra, s: null }] : [])
   $('partidaNotas').value = p.notas || ''
   marcarTipo(p.tipo || 'normal')
 }
 
-// ── Los juegos, uno a uno (tanda 632) ──
-//
-// Al mejor de uno, tres botones; al mejor de tres, una fila por juego con
-// quién lo ganó y quién empezó, y la fila siguiente sale al marcar la
-// anterior —como en trainingcourt—, hasta que la partida está decidida.
-// El resultado de la partida no se elige: sale de los juegos.
 const CLAVE_FORMATO = 'pokedoc-partidas-formato'
 // La llave cambia con la 1390: todo el mundo abre una vez en el Resumen.
 const CLAVE_VISTA = 'pokedoc-partidas-vista-1390'
@@ -1473,13 +1191,9 @@ function marcarJuego(boton) {
   } else js[i].s = js[i].s === boton.dataset.s ? null : boton.dataset.s
   const antes = recortar(formatoElegido, juegosElegidos).length
   const hechos = recortar(formatoElegido, js)
-  // Quién empezó se puede marcar ANTES que el resultado (se sabe al
-  // empezar el juego): la fila siguiente lo guarda sin contar como jugada.
   const siguiente = js[hechos.length]
   juegosElegidos = siguiente && !siguiente.r && siguiente.s && hechos.length < filasVisibles(formatoElegido, hechos) ? [...hechos, { r: null, s: siguiente.s }] : hechos
   pintarJuegos()
-  // Al marcar un juego nuevo, el foco va al siguiente: se rellena de
-  // corrido con el teclado igual que con el dedo.
   const sig = boton.dataset.r && hechos.length > antes ? document.querySelector(`#partidaJuegos [data-juego="${hechos.length}"][data-r="W"]`) : null
   ;(sig || document.querySelector(`#partidaJuegos [data-juego="${i}"][data-${boton.dataset.r ? 'r' : 's'}="${boton.dataset.r || boton.dataset.s}"]`))?.focus()
 }
@@ -1490,14 +1204,9 @@ const NOTA_TIPO = {
   bye: 'No entra en la matriz ni hace falta decir el mazo rival: no hubo enfrentamiento.',
 }
 
-// Marcar el tipo de ronda. Sale de los botones a una función propia
-// (tanda 251) porque al EDITAR hay que dejar el formulario como estaba,
-// y eso es exactamente lo mismo que hace un clic.
 function marcarTipo(tipo) {
   tipoElegido = tipo || 'normal'
   document.querySelectorAll('.partidas-tipo').forEach((x) => x.classList.toggle('activo', x.dataset.tipo === tipoElegido))
-  // El resultado solo se elige cuando se jugó de verdad: en los demás
-  // casos lo decide el tipo, y enseñarlo invitaría a contradecirse.
   $('partidaCampoResultado').classList.toggle('hidden', tipoElegido !== 'normal')
   const nota = $('partidaTipoNota')
   nota.textContent = NOTA_TIPO[tipoElegido] || ''
@@ -1511,8 +1220,6 @@ function limpiarFormPartida(esRonda) {
   if (!esRonda) elegirSuelta.abrir({ nuevo: true })
   $('partidaNotas').value = ''
   marcarTipo('normal')
-  // El formato se queda el que se usa en ese sitio: las rondas de un
-  // torneo suelen ser al mejor de tres y las sueltas (TCG Live) al de uno.
   ponerJuegos(juegosEnBase ? formatoRecordado(esRonda) : 'bo1', [])
 }
 
@@ -1525,14 +1232,6 @@ function cerrarFormPartida() {
   if (!$('vista-sueltas').contains(form)) $('vista-sueltas').insertBefore(form, $('partidasLista'))
 }
 
-// ── Apuntar desde una repetición (tanda 627) ──
-//
-// Tus repeticiones guardadas que aún no están en Mis partidas: eliges cuál
-// de los dos eras y con qué mazo guardado jugaste, y se apunta como una
-// partida suelta con su enlace a la repetición. Lo mismo que hace
-// /repeticiones al guardarla, para las que se guardaron sin apuntar.
-
-// Quién eras en tus repeticiones: el mismo recuerdo que usa /repeticiones.
 const CLAVE_YO = 'pokedoc-repeticion-yo'
 function yoRecordado() {
   try {
@@ -1655,9 +1354,6 @@ function dondeTorneoElegido() {
   return $('torneoLogDondeOtro').value.trim() || null
 }
 
-// El formulario del torneo, en sus dos modos: crear uno nuevo o EDITAR
-// uno ya apuntado (tanda 251, pedido por PINGU: «debería poder editar
-// cada ronda e incluso mi mazo, por si no lo he puesto bien»).
 function abrirFormTorneo(torneo = null) {
   editandoTorneo = torneo
   cerrarFormPartida()
@@ -1701,19 +1397,12 @@ async function guardarTorneoLog() {
     mi_mazo: mazo.clave,
     mi_mazo_nombre: mazo.nombre,
   }
-  // Lo de la 1070, solo con la base al día: el mazo guardado (que sus rondas
-  // copian, y al cambiarlo lo arrastra el disparador) y el puesto.
   if (torneoAlDia) Object.assign(campos, { user_deck_id: mazo.guardado || null, puesto: puesto.puesto, jugadores: puesto.jugadores })
   const cambioPredet = elegirTorneo.cambioDePredeterminado()
   const fecha = $('torneoLogFecha').value
   if (fecha) campos.jugado_el = fecha
 
   if (editandoTorneo) {
-    // Las RONDAS no se tocan desde aquí a propósito: de arrastrarles el
-    // mazo, el nombre y la fecha se encarga un disparador de la base
-    // (supabase-migration-partidas-editar.sql), y así las dos escrituras
-    // pasan juntas o no pasa ninguna. Hacerlo con dos peticiones desde
-    // el navegador dejaría el histórico a medias si fallara la segunda.
     const { error } = await supabase.from('match_log_torneos').update(campos).eq('id', editandoTorneo.id)
     if (error) {
       showToast('No se ha podido guardar: ' + error.message, 'error')
@@ -1726,8 +1415,6 @@ async function guardarTorneoLog() {
     return
   }
 
-  // El insert devuelve la fila para abrir «añadir ronda» al momento:
-  // quien crea el torneo viene a apuntar sus rondas, no a mirar.
   const { data, error } = await supabase
     .from('match_log_torneos')
     .insert({ user_id: session.user.id, ...campos })
@@ -1754,8 +1441,6 @@ function cerrarFormTorneo() {
   selectores.tmio2?.limpiar()
 }
 
-// Poner o quitar tu mazo predeterminado (1070), después de guardar lo que
-// se apuntaba: si esto falla, lo apuntado ya está y solo se dice.
 async function aplicarPredeterminado(cambio, valor) {
   if (!cambio || !ajustesEnBase) return
   if (cambio === 'quitar') {
@@ -1770,10 +1455,6 @@ async function aplicarPredeterminado(cambio, valor) {
   predeterminado = data || fila
 }
 
-// Cerrar o reabrir un torneo apuntado. Cerrar no toca ningún dato: solo
-// deja de ofrecer «añadir ronda» y «editar». Por eso reabrir es gratis y
-// no hay que confirmar nada — no se pierde nada en ninguna de las dos
-// direcciones.
 async function cambiarCierre(id, cerrar, puesto = null) {
   // El puesto va en la MISMA escritura que el cierre (1070): o las dos o ninguna.
   const cambios = { cerrado_el: cerrar ? new Date().toISOString() : null }
@@ -1787,11 +1468,7 @@ async function cambiarCierre(id, cerrar, puesto = null) {
     return
   }
   cerrandoTorneo = null
-  // Si se estaba apuntando o editando una ronda de ESE torneo, el
-  // formulario se va con él: al cerrarlo ya no tiene dónde vivir.
   if (cerrar && (rondaPara?.id === id || editando?.torneoId === id)) cerrarFormPartida()
-  // Al cerrarlo se pliega, que es lo que uno quiere después de decir
-  // «ya está»; al reabrirlo se deja abierto para poder arreglar.
   if (cerrar) torneosAbiertos.delete(id)
   else torneosAbiertos.add(id)
   showToast(cerrar ? 'Torneo cerrado.' : 'Torneo reabierto: ya puedes arreglar lo que haga falta.', 'success')
@@ -1807,23 +1484,14 @@ async function borrarPartida(id) {
   await cargar()
 }
 
-// ── Arranque ──
-
-// Tus mazos guardados, tus repeticiones y si la base ya enlaza una partida
-// con un mazo (tanda 627). Cada una falla por su lado: sin mazos o sin
-// repeticiones, la página sigue siendo la de siempre.
 async function cargarMazosYRepeticiones() {
   const yo = session.user.id
   const [mazos, reps, sonda, sondaJuegos, sondaTorneo, ajustes] = await Promise.all([
     supabase.from('user_decks').select('id,name,cards,updated_at').eq('user_id', yo).order('updated_at', { ascending: false }),
     supabase.from('replays').select('id,titulo,jugador_a,jugador_b,ganador,mazo_a,mazo_b,turnos,created_at').eq('user_id', yo).order('created_at', { ascending: false }).limit(500),
-    // Pedirla por su nombre falla entera si la columna no existe (42703):
-    // así se sabe si la migración está puesta sin tocar nada.
     supabase.from('match_log').select('user_deck_id').limit(1),
     // Y lo mismo para los juegos (tanda 632).
     supabase.from('match_log').select('formato').limit(1),
-    // Y para lo de la 1070: el mazo guardado y el puesto de un torneo, y tu
-    // mazo predeterminado (su lectura ya dice si la tabla existe).
     supabase.from('match_log_torneos').select('user_deck_id,puesto,jugadores').limit(1),
     supabase.from('match_log_ajustes').select('user_deck_id,mi_mazo,mi_mazo_nombre').eq('user_id', yo).maybeSingle(),
   ])
@@ -1831,8 +1499,6 @@ async function cargarMazosYRepeticiones() {
   repeticionesMias = reps.error ? [] : reps.data || []
   vinculoMazo = !sonda.error
   juegosEnBase = !sondaJuegos.error
-  // Las rondas de un torneo copian su mazo guardado en la columna de la 627:
-  // sin ella no hay dónde, y tampoco se ofrece en el torneo.
   torneoAlDia = !sondaTorneo.error && vinculoMazo
   ajustesEnBase = !ajustes.error
   predeterminado = ajustes.error ? null : ajustes.data || null
@@ -1872,13 +1538,8 @@ async function init() {
     $('partidasSinCuenta').classList.remove('hidden')
     return
   }
-  // Lo de la última vez, ya (984): el resumen y los torneos, mientras llegan.
-  // La llave cambia con la 1390: la vista guardada traía la franja de arriba.
   vistaVigilada(claveDeVista('mis-partidas-1390', session.user.id), ['partidasResumenJuego', 'partidasTorneos'])
 
-  // El catálogo, una vez: lo necesitan tanto los arquetipos de torneo
-  // como las partidas escritas a mano, para que caigan en la misma
-  // casilla.
   const [{ data }] = await Promise.all([
     supabase.from('tcg_archetypes').select('*').eq('activo', true),
     cargarMazosYRepeticiones(),
@@ -1895,13 +1556,7 @@ async function init() {
     ['tmio1', 'selTorneoMio1', 'Tu mazo o su Pokémon principal…', 'tmio2'],
     ['tmio2', 'selTorneoMio2', 'Y el segundo (opcional)…', 'tmio1'],
   ]) {
-    // Los de «Tu mazo» avisan a su bloque al cambiar (la casilla del
-    // predeterminado sigue a lo elegido, 1070).
     const avisar = clave.startsWith('mio') ? () => elegirSuelta?.alCambiarMano() : clave.startsWith('tmio') ? () => elegirTorneo?.alCambiarMano() : null
-    // Un arquetipo del catálogo ES el mazo entero (1461): no se junta con
-    // el otro campo. Lo último que se elige manda y vacía al de al lado si
-    // uno de los dos es un arquetipo; si no, `mazoDe` se quedaría con el
-    // arquetipo y callaría lo del otro campo sin decir nada.
     const alElegir = (o) => {
       const otro = selectores[hermano]
       if (o && otro?.valor() && (o.tipo === 'arquetipo' || otro.valor().valor?.startsWith('a:'))) otro.limpiar()
@@ -1944,16 +1599,6 @@ async function init() {
     b.addEventListener('click', () => marcarTipo(b.dataset.tipo))
   )
 
-  // Las tres vistas, como las pestañas del perfil. Y en la dirección
-  // (859, `?ver=stats`), sustituyendo la entrada: recargar o compartir
-  // enseña la misma vista, y atrás no pasa por ella.
-  // EL BOTÓN PRINCIPAL VA JUNTO AL TÍTULO y «Filtros» en la fila de las
-  // pestañas (893 en el móvil; desde la 1163 también en el PC, que es la
-  // cabecera de Foro y Torneos: título a la izquierda y la acción a la
-  // derecha, sin una fila para el botón solo). Se mueven los botones de
-  // verdad —con sus manejadores—, y al cambiar de pestaña vuelven a su barra.
-  // En el teléfono (1164, J2) el botón es un «+» redondo delante de las
-  // pestañas, en la misma fila que «Filtros»; en el PC, junto al título.
   const telefono = window.matchMedia?.('(max-width: 599px)')
   const colocarMandos = (vista) => {
     if (!$('partidasAcciones') || !$('partidasMandosExtra')) return
@@ -1991,10 +1636,6 @@ async function init() {
       if (btn.dataset.vista === 'stats') pintarGraficos()
     })
   )
-  // La pestaña con la que se abre (1013, L1): la de la dirección; si no, la
-  // de la última vez; si no, la que TIENE algo. Antes era siempre «Torneos»,
-  // y con 14 partidas sueltas y cero torneos la página abría en «Aquí
-  // saldrán tus torneos» con las partidas en la pestaña de al lado.
   const verPedida = new URLSearchParams(location.search).get('ver')
   const botonPedido = verPedida && document.querySelector(`#partidasTabs .seg-btn[data-vista="${CSS.escape(verPedida)}"]`)
   if (botonPedido) botonPedido.click()
@@ -2013,8 +1654,6 @@ async function init() {
   })
 
   $('btnApuntarPartida').addEventListener('click', () => {
-    // Si ya está abierto en modo suelto, el botón lo cierra; si está en
-    // modo ronda, lo pasa a suelto.
     if (!$('partidaForm').classList.contains('hidden') && !rondaPara) cerrarFormPartida()
     else abrirFormPartida(null)
   })
@@ -2054,9 +1693,6 @@ async function init() {
   // El formulario de torneo.
   $('torneoLogFecha').value = new Date().toISOString().slice(0, 10)
   $('btnApuntarTorneo').addEventListener('click', () => {
-    // Si estaba abierto EDITANDO, este botón lo devuelve a «crear uno
-    // nuevo» en vez de cerrarlo: si no, había que cerrarlo y volver a
-    // abrirlo para entender qué estaba pasando.
     if (!$('torneoLogForm').classList.contains('hidden') && !editandoTorneo) cerrarFormTorneo()
     else abrirFormTorneo(null)
   })
@@ -2082,8 +1718,6 @@ async function init() {
     mostrarRango('filtro')
     repintar()
   })
-  // Estadísticas en una pantalla (1477): los chips del periodo, y tocar un
-  // mazo o un rival es su filtro (otra vez, lo quita).
   const ponerFiltro = (id, valor) => {
     $(id).value = valor
     mostrarRango('filtro')

@@ -117,8 +117,9 @@ siendo las migraciones).
   - Al acabar una tanda que no se sube aún, se le dice a PINGU que está
     lista y que sale en el próximo push, y qué queda pendiente de subir.
 - **Presupuesto de peso**: la portada (index.html + su grafo de JS +
-  CSS) debe caber en 170 KB gzip. **A 2026-10-14 (835) van 149,2 y quedan
-  20,8** (la 835 metió 1,3 con los logros de los retos en `gamification.js`; a la 796 eran 147,9; de la 786 a la 796, 1,9 más; a la 785 eran 146,0: la 784 metió la píldora y los efectos, la 785 el escaparate; la 782 puso la cabecera común; la 781 metió el «Ver todo» y el vacío con abanico); la 780 mudó a SCHEMA los comentarios largos de `style.css`,
+  CSS) debe caber en 170 KB gzip. **A 2026-12-03 (1532) van 130,8 y quedan
+  39,2** (la 1532 mudó a SCHEMA los porqués largos de los módulos: eran 28 KB).
+  Antes, **a 2026-10-14 (835) iban 149,2 y quedaban 20,8** (la 835 metió 1,3 con los logros de los retos en `gamification.js`; a la 796 eran 147,9; de la 786 a la 796, 1,9 más; a la 785 eran 146,0: la 784 metió la píldora y los efectos, la 785 el escaparate; la 782 puso la cabecera común; la 781 metió el «Ver todo» y el vacío con abanico); la 780 mudó a SCHEMA los comentarios largos de `style.css`,
   `components.css`, `portada.css` e `index.html` (eran 65 de los 169 KB). Antes, a 2026-10-07 (753), 169,2 y quedaba
   0,8 (la 753 escribió la barra de abajo del móvil en el HTML y su sitio en
   `style.css`; antes, 168,4): la hoja «Tú» se fue a `js/menu-tu.js` + `css/menu-tu.css`, que

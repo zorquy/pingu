@@ -1,6 +1,3 @@
-// «¿Quién es ese Pokémon?» en pantalla (tanda 835). Lo puro —el Pokémon del
-// día, las opciones y el texto— vive en js/quien-es.js; la XP, en
-// js/retos-xp.js y en la base.
 import { escapeHtml } from './html.js'
 import { getSession } from './app.js'
 import { icons } from './icons.js'
@@ -19,17 +16,11 @@ import { rachaDeDias } from './reto-compartir.js'
 import { libreDeDireccion, claveLibre } from './retos-libre.js'
 
 const $ = (id) => document.getElementById(id)
-// Una partida libre (988, `?libre=N`) se juega como otro día y en su propia
-// llave: no toca la de hoy, ni la racha, ni la base.
 const libre = libreDeDireccion(location.search)
 const hoy = hoyISO()
 const CLAVE = claveLibre('pokedoc-quien-es', libre)
 const CLAVE_DIAS = 'pokedoc-quien-es-acertados'
 
-// El Pokémon del día ya no sale de la fecha en la página (1268): lo elige el
-// servidor con su semilla secreta y lo sabe la base. La página tiene las
-// cuatro opciones y la silueta (negra y borrosa, hecha en el servidor); el
-// número de la buena llega al acabar.
 let dia = null
 let opciones = []
 let foto = null
@@ -153,8 +144,6 @@ async function elegir(dex) {
   pintarTodo()
 }
 
-// La hoja de compartir (871): el texto y la imagen, con el dibujo del
-// Pokémon TAPADO y sin su nombre (924): quien la ve no ha jugado todavía.
 async function compartir() {
   const { abrirHojaCompartir } = await import('./compartir-hoja.js')
   const texto = textoParaCompartir({ dia, fallos: fallos(), acertada: estado.acertada })

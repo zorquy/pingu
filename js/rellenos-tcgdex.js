@@ -1,15 +1,3 @@
-// Los sets que se completan desde TCGdex (tanda 1158; aquí desde la 1159).
-//
-// Lo usan los dos lados: la pasada programada (`tcgdex-rellenar-set`) y el
-// botón «Traer ahora lo que falta» de /admin → Colecciones, que solo sale en
-// un set de esta lista. Puro y sin importar nada, para que lo puedan cargar
-// el navegador y una función de Netlify (la 471: no copiar).
-//
-// `rehacerDesde`: la próxima pasada lo vuelve a hacer aunque ya estuviera
-// hecho, y olvida los intentos fallidos de antes de esa fecha (la 1159: la
-// primera vuelta de las MEP no salió y nadie supo por qué; la 1160 lo movió
-// a las 16:30 para que la pasada meta las fichas de respaldo y las versiones
-// sola, aunque nadie pulse «Traer ahora»).
 export const RELLENOS_TCGDEX = [
   {
     clave: 'mep-tcgdex',
@@ -22,8 +10,6 @@ export const RELLENOS_TCGDEX = [
   },
 ]
 
-// El relleno de un set nuestro: por id o por código, sin distinguir caja (la
-// 486).
 export function rellenoDeSet(set, mercado = 'WEST') {
   if (!set) return null
   const id = String(set.id || '').toLowerCase()
@@ -34,8 +20,6 @@ export function rellenoDeSet(set, mercado = 'WEST') {
   )) || null
 }
 
-// Lo que contesta «Traer ahora» en /admin, en una frase (la 1159). Cada caso
-// dice una cosa distinta (la 510): no se pudo, no hacía falta, se hizo.
 export function textoDeRelleno(r) {
   if (!r) return 'No ha contestado.'
   if (!r.ok) return `No se ha podido: ${r.error || 'sin motivo'}.`

@@ -1,15 +1,3 @@
-// La cabecera de la ficha del torneo (tanda 1375, la versión 2 de «El torneo,
-// renovado»; PINGU: «tiene que ser como una aplicación, que sea sencillo»).
-// Dos cosas que antes se contaban con texto se cuentan ahora de un vistazo:
-//
-//  - el RELOJ, en una pastilla: cuánto falta para lo próximo («Empieza en
-//    2 d 4 h», «Jornada 7 en 4 d 7 h») o en qué ronda va («En juego ·
-//    Ronda 3»);
-//  - las RAYITAS: una por jornada en una liga (o por ronda suiza en un
-//    torneo de un día), hechas, la de ahora y las que faltan.
-//
-// Lo puro va primero y sin DOM, para probarlo en Node. Las jornadas se cuentan
-// con `jornadasDeLiga` (la norma de la 1302: nada de otra cuenta).
 import { escapeHtml } from '../html.js'
 import { jornadasDeLiga } from './liga-en-curso.js'
 
@@ -27,10 +15,6 @@ export function cuentaAtras(ms) {
 
 const SIN_EMPEZAR = ['draft', 'registration_open', 'registration_closed']
 
-// El DÍA del torneo (1469, «modo Hoy»): sin empezar, la fecha es hoy (en la
-// hora de quien mira) y aún no ha llegado la hora. Ese día la ficha cambia de
-// tono: la cuenta con segundos, «Hoy · 19:00», la entrada abierta y, en el
-// móvil, lo que te falta en una barra fija abajo.
 export function esDiaDelTorneo(t, ahora = Date.now()) {
   if (!t || !SIN_EMPEZAR.includes(t.status)) return false
   const ms = Date.parse(t.start_at || '')
@@ -38,8 +22,6 @@ export function esDiaDelTorneo(t, ahora = Date.now()) {
   return new Date(ms).toDateString() === new Date(ahora).toDateString()
 }
 
-// «2 h 14 min 07 s», «14 min 07 s», «07 s»: con segundos, que el día del
-// torneo una cuenta que no se mueve parece rota.
 export function cuentaConSegundos(ms) {
   if (!Number.isFinite(ms) || ms <= 0) return ''
   const s = Math.floor(ms / 1000)
@@ -51,9 +33,6 @@ export function cuentaConSegundos(ms) {
   return `${ss} s`
 }
 
-// Lo que dice la pastilla, o null si no hay nada que contar (terminado,
-// cancelado, sin fecha). `rondas`: las de la liga (jornadas.rondas); `ronda`:
-// la viva o la última de un torneo de un día.
 export function cuentaDeCabecera(t, { rondas = null, ronda = null, ahora = Date.now() } = {}) {
   if (!t || ['finished', 'cancelled'].includes(t.status)) return null
   if (esDiaDelTorneo(t, ahora)) {
@@ -61,8 +40,6 @@ export function cuentaDeCabecera(t, { rondas = null, ronda = null, ahora = Date.
     return { rotulo: `Hoy · ${hora}`, valor: cuentaConSegundos(Date.parse(t.start_at) - ahora), hoy: true }
   }
   if (SIN_EMPEZAR.includes(t.status)) {
-    // Con los minutos (1465): es la ÚNICA cuenta atrás de la ficha desde
-    // que la sala dejó sus tres losas, y «22 d 21 h» parecía parada.
     const ms = Date.parse(t.start_at || '') - ahora
     const falta = cuentaAtras(ms)
     if (!falta) return null
@@ -81,9 +58,6 @@ export function cuentaDeCabecera(t, { rondas = null, ronda = null, ahora = Date.
   return ronda?.round_number ? { rotulo: 'En juego', valor: `Ronda ${ronda.round_number}` } : { rotulo: 'En juego', valor: 'Ahora' }
 }
 
-// Una rayita por jornada (liga) o por ronda suiza: 'h' hecha, 'a' la de
-// ahora, '' las que faltan. Solo con el torneo en juego; antes no hay nada
-// hecho y al final está todo.
 export function rayitasDeTorneo(t, { rondas = null, ronda = null } = {}) {
   if (t?.status !== 'in_progress') return null
   if (t.format === 'league' && Array.isArray(rondas)) {
@@ -97,9 +71,6 @@ export function rayitasDeTorneo(t, { rondas = null, ronda = null } = {}) {
   return { que: 'Ronda', marcas: Array.from({ length: total }, (_, i) => (i + 1 < n || (i + 1 === n && ronda?.status === 'finished') ? 'h' : i + 1 === n ? 'a' : '')) }
 }
 
-// ── Lo que se pinta ──
-// `pintarSiCambia` lo da la ficha: la cabecera se repinta en cada refresco
-// (cada 10 s) y rehacerla sin cambios haría parpadear el reloj.
 export function pintarCabecera(t, datos, pintarSiCambia) {
   const cuenta = cuentaDeCabecera(t, datos)
   const caja = document.getElementById('torneoCuenta')

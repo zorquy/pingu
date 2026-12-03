@@ -1,13 +1,3 @@
-// «Reta a un amigo» en pantalla (tanda 1493). Lo puro está en reta-puro.js.
-// Tres piezas que usan los seis retos:
-//   · `llegadaDeReta`: al abrir un reto con ?reta=, el aviso de arriba («Ana
-//     ha hecho 4/5 hoy. ¿Le ganas?»); y se guarda para el final y como
-//     padrino si crea la cuenta (lo consume onboarding.js, como /r/<usuario>).
-//   · `caraACaraHtml`: al acabar, tu marcador contra el suyo.
-//   · `engancharReta`: el botón «Retar a un amigo» (y «Devolverle el reto»):
-//     el enlace por la hoja del móvil o, si no la hay, una ventana con Copiar
-//     y WhatsApp.
-// Va aparte de retos-ui.js porque ese lo baja la portada (home.js).
 import { escapeHtml } from './html.js'
 import { icons } from './icons.js'
 import { enlaceDeReta, retaDeLaDireccion, duelo, TITULO_DEL_DUELO, textoDeReta, fraseDeLlegada } from './reta-puro.js'
@@ -24,8 +14,6 @@ export function llegadaDeReta({ juego, dia, titulo, antesDe }) {
   const reta = retaDeLaDireccion(location.search)
   if (!reta) return null
   guardar(juego, reta)
-  // El padrino, si aún no hay otro apuntado: al crear la cuenta, quien te retó
-  // te ha invitado (y los dos os lleváis el protector al jugar tu primer reto).
   if (reta.usuario) {
     try { if (!localStorage.getItem('pokedoc-referido')) localStorage.setItem('pokedoc-referido', reta.usuario) } catch {}
   }

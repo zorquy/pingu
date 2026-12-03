@@ -1,6 +1,3 @@
-// /mensajes: la bandeja y cada conversación (tanda 891: fotos, días,
-// «visto», no leídos y el cuadro de escribir pegado abajo). Lo puro vive
-// en js/mensajes-puro.js; las fotos en js/mensajes-adjuntos.js.
 import { supabase } from './supabase.js'
 import { escapeHtml, getInitial, requireAuth, profileUrl, avatarStyle } from './app.js'
 import {
@@ -31,8 +28,6 @@ import { dobleToque, corazonEn } from './doble-toque.js'
 const root = document.getElementById('messagesRoot')
 // `let`: cambiar de conversación sin recargar (1267) vuelve a leer la dirección.
 let params = new URLSearchParams(window.location.search)
-// Lo que deja enganchado el hilo abierto (oyentes de la ventana, el sondeo,
-// el canal en vivo, «escribiendo…»): se suelta al abrir otra cosa.
 let desmontarHilo = null
 let montaje = 0
 
@@ -52,9 +47,6 @@ const enPC = () => window.matchMedia('(min-width: 1100px)').matches
 // Enter envía solo con ratón y teclado de verdad (la decisión 1 de la 891).
 const conRaton = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches
 
-// ── La bandeja ──
-
-// Una fila de la lista; `actual` marca la conversación abierta (789, PA13).
 function filaDeConversacion(c, miId, actual = null) {
   const p = c.otherProfile
   const name = p?.display_name || p?.username || 'Usuario'
@@ -72,15 +64,10 @@ function filaDeConversacion(c, miId, actual = null) {
       </a>`
 }
 
-// Más de diez conversaciones: un buscador que filtra por nombre, aquí
-// mismo, sin consulta.
 function buscadorHtml(cuantas) {
   if (cuantas < 10) return ''
   return `<div class="search-input-wrap msg-buscar"><input type="search" enterkeyhint="search" class="search-input" id="msgBuscar" placeholder="Busca una conversación" aria-label="Buscar conversación" /></div>`
 }
-// Los chips de arriba de la lista (1221, la maqueta de «La web como la
-// portada»): Todas, Sin leer, Tratos (por la que ha pasado una propuesta) y
-// Tiendas. Filtran aquí mismo, como el buscador, y se suman a él.
 const FILTROS_DE_MENSAJES = [
   ['todas', 'Todas', () => true],
   ['sin-leer', 'Sin leer', (c) => c.noLeidos > 0],
@@ -124,8 +111,6 @@ function engancharBuscador(caja) {
 // El punto verde de quien está en línea (1140), por `import()`.
 const marcarEnLineaEn = (raiz) => import('./en-linea.js').then((m) => m.marcarEnLinea(raiz)).catch(() => null)
 
-// Las archivadas (1141) van al final, plegadas; vuelven solas a la lista
-// cuando llega un mensaje nuevo (`estaArchivada`).
 function listaHtml(list, miId, actual) {
   if (!list.length) return '<p class="subtext msg-vacio">Todavía no tienes conversaciones.</p>'
   const archivadas = list.filter(estaArchivada)
@@ -141,9 +126,6 @@ function listaHtml(list, miId, actual) {
 async function pintarListaLateral(session, actual) {
   const caja = document.getElementById('msgLista')
   if (!caja || !enPC()) return null
-  // Ya pintada (se ha cambiado de conversación sin recargar, 1267): se marca
-  // la nueva al momento y luego se ponen al día las filas, sin tocar el
-  // buscador, los chips ni dónde estaba la lista.
   const filas = caja.querySelector('.msg-filas')
   if (filas) {
     marcarActiva(caja, actual)
@@ -176,9 +158,6 @@ function marcarActiva(caja, actual) {
   }
 }
 
-// Sin conversaciones, con quién podrías hablar (1167, M3): la gente que
-// tiene lo que buscas, la que sigues y la de tus torneos, con «Escribirle».
-// Antes la frase mandaba a «la lista», que acababa de decir que estaba vacía.
 async function pintarQuienPodria(session, caja) {
   if (!caja) return
   try {
@@ -238,12 +217,7 @@ async function renderNewConversation(session) {
       resultsEl.innerHTML = ''
       return
     }
-    // Buscar "jesus" tiene que encontrar a "Jesús": se compara contra la
-    // columna plegada, y si la migración de acentos todavía no está
-    // puesta se busca como antes (ver js/busqueda.js).
     const base = () =>
-      // sin rango: la búsqueda para empezar una conversación; al pulsar se
-      // abre el hilo, no el perfil (tanda 386).
       supabase.from('user_profiles').select('id, username, display_name, avatar_url').neq('id', session.user.id)
     const { data } = await conVueltaAtras(
       () => base().ilike('search_norm', `%${terminoParaFiltro(q)}%`).limit(10),
@@ -284,24 +258,18 @@ function fotosHtml(adjuntos, urls) {
   if (!lista.length) return ''
   return `<span class="msg-fotos" data-n="${lista.length}">${lista
     .map((a) => {
-      // El hueco se reserva con las medidas guardadas al subir (la norma de
-      // las imágenes); una foto vieja sin medidas va cuadrada.
       const medidas = a.w && a.h ? ` width="${Number(a.w)}" height="${Number(a.h)}" style="aspect-ratio:${Number(a.w)}/${Number(a.h)}"` : ''
       return `<img src="${escapeHtml(urls.get(a.ruta))}" alt="Foto adjunta" loading="lazy" decoding="async"${medidas} />`
     })
     .join('')}</span>`
 }
 
-// El icono de la tarjeta de un cambio: la dirección lleva su paquete (1102)
-// y lo enviado, el avión de papel (1103); los datos de pago, las monedas (1107).
 const ICONO_DE_EVENTO = { cambio_direccion: icons.package, cambio_enviado: icons.send, cambio_cobro: icons.coins, cambio_pagado: icons.coins, cambio_toque: icons.bell, cambio_problema: icons.triangleAlert }
 
 // La cita de una respuesta (1141): tocarla lleva al mensaje original.
 const citaHtml = (cita) =>
   cita ? `<a class="msg-cita" href="#msg-${escapeHtml(cita.id)}" data-ir-mensaje="${escapeHtml(cita.id)}"><b>${escapeHtml(cita.quien)}</b><span>${escapeHtml(cita.que)}</span></a>` : ''
 
-// Las reacciones de un mensaje (1141): en uno ajeno se pulsan (la tuya
-// resaltada; pulsarla la quita); en el tuyo solo se cuentan.
 function reaccionesHtml(m, reac, mia) {
   if (!reac?.cuentas.length) return ''
   return `<span class="msg-reacciones">${reac.cuentas
@@ -316,10 +284,6 @@ function reaccionesHtml(m, reac, mia) {
 }
 
 function burbujaHtml(m, { mia, mencionados, urls, visto, miId, carta, cita = null, reac = null, con1141 = false, oferta = null, ultimas = null, linea = null }) {
-  // Un paso de un trato (1497): una línea gris, sin globo, sin bandera ni
-  // papelera (lo escribe PokeDoc, no la persona), contada como lo diría una
-  // persona; la de una propuesta pasada, «Propuesta anulada» con su «Ver».
-  // Lo que se juntó en la línea de antes no se pinta (`oculta`).
   const prop0 = !m.deleted_at && linea ? propuestaDe(m) : null
   if (prop0) {
     if (linea.oculta) return visto ? `<span class="msg-visto">${icons.checkCircle(12)} Visto${visto === true ? '' : ` ${visto}`}</span>` : ''
@@ -339,10 +303,6 @@ function burbujaHtml(m, { mia, mencionados, urls, visto, miId, carta, cita = nul
   const fotos = fotosHtml(adjuntosDe(m), urls)
   // Las cartas de «Me interesa» (1080), con su módulo ya cargado.
   const cartas = carta ? cartasDe(m).map((a) => carta.cartaHtml(a, { miId, mia })).join('') : ''
-  // El mensaje de un cambio (1101): desde la 1269, UNA LÍNEA con su hora y
-  // «Ver». El trato vivo ya está entero arriba (la tarjeta de «En curso», con
-  // su «?» de ayuda en el pop-up); aquí queda lo que pasó y cuándo, sin
-  // repetirlo. Antes era otra tarjeta con «Ver propuesta» que sacaba a Cruces.
   const prop = propuestaDe(m)
   const propuesta = prop
     ? `<div class="msg-propuesta" data-evento="${escapeHtml(prop.evento)}" title="${escapeHtml(prop.texto)}">
@@ -376,9 +336,6 @@ function burbujaHtml(m, { mia, mencionados, urls, visto, miId, carta, cita = nul
 
 async function renderThread(session, conversationId) {
   const miId = session.user.id
-  // Todo lo que este hilo engancha fuera de su caja se suelta con `sig`
-  // (1267): al pasar a otra conversación sin recargar, el hilo de antes no
-  // puede seguir midiendo, sondeando ni escuchando.
   const mio = montaje
   const ac = new AbortController()
   const sig = ac.signal
@@ -392,8 +349,6 @@ async function renderThread(session, conversationId) {
   const sigue = () => mio === montaje && !sig.aborted
   const [amIParticipant, otherProfile, miFila] = await Promise.all([isParticipant(conversationId, miId), getOtherParticipant(conversationId, miId), miFilaDeConversacion(conversationId, miId).catch(() => null)])
   if (!sigue()) return
-  // Responder, reaccionar, fijar y archivar (1141) llegan con su migración:
-  // la fila propia trae `fijada_at` si está.
   const con1141 = !!miFila && 'fijada_at' in miFila
   let fila1141 = miFila
   if (!amIParticipant || !otherProfile) {
@@ -455,25 +410,14 @@ async function renderThread(session, conversationId) {
       <div class="msg-arrastre" id="msgArrastre" hidden>${icons.image(22)} Suelta la imagen para adjuntarla</div>
     </div>`
 
-  // «Ya nos cambiamos» (795) se fue en la 1269 (PINGU: «da pie a confusión»):
-  // no movía cartas, salía al lado de una propuesta como si fuera aceptarla y
-  // cualquiera podía marcarse cambios para subir la reputación. Un cambio se
-  // apunta solo al cerrar su propuesta (942), también uno en mano.
-  // El trato vivo con esta persona (1269): la tarjeta de «En curso» arriba,
-  // con su pop-up para responder aquí mismo. Sin migración, nada.
   const pintarPropuestas = () => import('./cambio-propuesta.js').then((m) => m.pintarPropuestasCon(document.getElementById('msgPropuestas'), { sesion: session, otro: otherProfile })).catch(() => {})
   void pintarPropuestas()
-  // Al ponerse a leer o a escribir, la tarjeta se encoge a una tira (1269):
-  // entera se come media pantalla del móvil. Lo que mueve el hilo por su
-  // cuenta (bajar al llegar, un mensaje nuevo) no la encoge; el dedo, sí.
   const tratoBarra = root.querySelector('.msg-trato')
   const encoger = () => tratoBarra?.classList.add('msg-trato-encogida')
   const scrollEl = document.getElementById('msgScroll')
   scrollEl?.addEventListener('wheel', encoger, { passive: true, signal: sig })
   scrollEl?.addEventListener('touchmove', encoger, { passive: true, signal: sig })
   document.getElementById('msgBody')?.addEventListener('focus', encoger, { signal: sig })
-  // «Ver» de la línea de un trato en la conversación: si es el que está arriba,
-  // se abre su pop-up aquí; si es uno pasado, el enlace lleva al historial.
   root.querySelector('#threadMessages')?.addEventListener('click', (e) => {
     const a = e.target.closest?.('[data-trato-ver]')
     const id = a && /#oferta-(.+)$/.exec(a.getAttribute('href') || '')?.[1]
@@ -482,9 +426,6 @@ async function renderThread(session, conversationId) {
     e.preventDefault()
     d.open = true
   }, { signal: sig })
-  // Lo que os podéis cambiar, encima de la conversación (798, PA13): solo si hay algo.
-  // Y cuántas de las que buscas tiene, en la cabecera (1221): «tiene 5 cartas
-  // que buscas», con «Proponer cambio» al lado.
   import('./cruce-persona.js')
     .then((m) => m.pintarCruce(document.getElementById('msgCruce'), otherProfile, session, { soloSiHay: true }))
     .then(() => {
@@ -502,9 +443,6 @@ async function renderThread(session, conversationId) {
     import('./cambio-propuesta.js').then((m) => m.abrirPropuesta({ sesion: session, otro: otherProfile, alEnviar: pintarPropuestas })).catch(() => {})
   )
 
-  // EN LÍNEA Y «ESCRIBIENDO…» (1140), debajo del nombre. Lo primero sale del
-  // latido de siempre (en-linea.js); lo segundo, de un canal de difusión que
-  // no escribe en la base y se apaga solo a los cinco segundos sin señal.
   const elEstado = document.getElementById('msgEstado')
   let otroEnLinea = false
   let escribeHasta = 0
@@ -525,8 +463,6 @@ async function renderThread(session, conversationId) {
   const btn = document.getElementById('btnSendMsg')
   const pastillaNuevos = document.getElementById('msgNuevos')
 
-  // Las fotos de los mensajes van por direcciones firmadas (el cubo es
-  // privado); el módulo se baja al pintar el primer hilo, no antes.
   let adjuntosMod = null
   const adjuntos = async () => (adjuntosMod ||= await import('./mensajes-adjuntos.js'))
   // Y las cartas de «Me interesa» (1080), igual: solo si hay alguna.
@@ -543,23 +479,10 @@ async function renderThread(session, conversationId) {
   }
   let ultimos = []
 
-  // ── El hilo ocupa la pantalla y los mensajes hacen scroll DENTRO (891b) ──
-  // PINGU: «se abre así, queda raro»: la página bajaba hasta el pie y el
-  // cuadro de escribir se quedaba a media pantalla con el hueco debajo. La
-  // altura se mide contra la ventana VISUAL (con el teclado abierto el
-  // iPhone la encoge) y se descuenta lo que la barra de abajo tape.
   const hilo = root.querySelector('.msg-hilo')
   const scroller = document.getElementById('msgScroll')
   document.body.classList.add('msg-hilo-abierto')
-  // Una conversación se actualiza sola (el vivo y el sondeo): sin «tirar
-  // hacia abajo para recargar» en la app instalada (1259, PINGU: «que no se
-  // pueda recargar la página, sino que se refresque en tiempo real»).
   document.body.setAttribute('data-sin-refrescar', '')
-  // La ventana VISUAL solo cuando se está escribiendo (1189): con la app
-  // instalada, iOS deja `visualViewport.height` encogida con el alto del
-  // teclado después de cerrarlo, y el hilo se quedaba a media pantalla con el
-  // cuadro de escribir pegado a los mensajes y un hueco debajo (PINGU, con
-  // captura). Sin teclado, manda el alto de la ventana de verdad.
   const escribiendo = () => {
     const a = document.activeElement
     return !!a && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && !/^(button|submit|checkbox|radio|file)$/.test(a.type)) || a.isContentEditable)
@@ -579,25 +502,14 @@ async function renderThread(session, conversationId) {
   }
   window.scrollTo(0, 0)
   medirHilo()
-  // Bajar SOLO si ya estabas abajo (1258, PINGU: «se actualiza cuando vas a
-  // subir y te lleva abajo otra vez»): en el iPhone la ventana cambia de alto
-  // mientras deslizas (la barra del navegador entra y sale), y cada cambio
-  // —o una clase nueva en <html>— te devolvía al último mensaje aunque
-  // estuvieras leyendo arriba. `pegado` lo apunta el propio scroll del hilo.
   let pegado = true
   const siPegado = () => { if (pegado) bajarAlFinal() }
   window.addEventListener('resize', medirHilo, { signal: sig })
   window.visualViewport?.addEventListener('resize', () => { medirHilo(); siPegado() }, { signal: sig })
-  // La barra del móvil llega por `import()` y cambia el relleno de arriba
-  // de la página (704): el hilo se vuelve a medir cuando el <html> cambia
-  // de clases y un par de veces más por si acaso, que una medida tomada
-  // antes de tiempo deja un hueco de 50 px entre el cuadro y la barra.
   const vigiaClases = new MutationObserver(() => { medirHilo(); siPegado() })
   vigiaClases.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
   alSoltar.push(() => vigiaClases.disconnect())
   for (const ms of [250, 1000]) setTimeout(() => { if (sigue()) { medirHilo(); siPegado() } }, ms)
-  // Al cerrar el teclado, al volver a la pestaña o al volver atrás (la página
-  // sale de la caché con la medida de antes), se mide otra vez.
   document.addEventListener('focusout', () => setTimeout(() => { if (sigue()) medirHilo() }, 350), { signal: sig })
   window.addEventListener('pageshow', () => { medirHilo(); siPegado() }, { signal: sig })
   document.addEventListener('visibilitychange', () => { if (!document.hidden) medirHilo() }, { signal: sig })
@@ -616,9 +528,6 @@ async function renderThread(session, conversationId) {
   let ultimoIdPintado = null
   let primeraPintada = true
   let pintando = false
-  // Lo último que se pintó, para repintar sin volver a preguntar (una
-  // reacción cambia YA y confirma después, 896), y las reacciones (1141):
-  // null = sin la migración o sin poder preguntar, y entonces no se ofrecen.
   let pintado = null
   let reacciones = null
   const nombreDe = (id) => (id === miId ? 'Tú' : name)
@@ -627,8 +536,6 @@ async function renderThread(session, conversationId) {
     const { messages, mencionados, urls, vistoId, otroLeyoHasta } = pintado
     const porId = new Map(messages.map((m) => [m.id, m]))
     const lineas = lineasDelHilo(messages, miId, name)
-    // Lo que va dentro de otra línea no se pinta (ni deja un día vacío); su
-    // «Visto», en la línea que lo lleva.
     const visibles = messages.filter((m) => !lineas.get(m.id)?.oculta)
     const vistoEn = lineas.get(vistoId)?.en || vistoId
     el.innerHTML =
@@ -658,19 +565,11 @@ async function renderThread(session, conversationId) {
             .join('')
     el.querySelectorAll('[data-delete-msg]').forEach((b) => b.addEventListener('click', () => pedirBorrar(b.dataset.deleteMsg, messages)))
     wireReportButtons(el, session)
-    // Los enlaces de PokeDoc, con su vista previa (1416). Solo si hay alguno:
-    // el módulo no entra en una conversación sin enlaces nuestros. Si el hilo
-    // estaba abajo del todo, se queda abajo cuando crecen las tarjetas.
     if (/pokedoc\.es|href="\//i.test(el.innerHTML)) {
       const abajo = el.scrollHeight - el.scrollTop - el.clientHeight < 80
       import('./enlaces-internos.js').then((m) => m.enriquecerEnlacesInternos(el)).then(() => { if (abajo) el.scrollTop = el.scrollHeight }).catch(() => {})
     }
   }
-  // Lo que se pintó la última vez (1258): el sondeo de cada 10 s y el vivo
-  // volvían a escribir el hilo ENTERO aunque no hubiera nada nuevo, y con las
-  // fotos y las cartas cargando otra vez el alto bailaba bajo el dedo. Sin
-  // cambios, no se toca. `forzar` lo piden las tarjetas de oferta, cuyo
-  // estado no va en la firma.
   let firmaPintada = ''
   async function refreshMessages(opciones) {
     // Lo llama también `setInterval`, que en Firefox le pasa un número.
@@ -680,9 +579,6 @@ async function renderThread(session, conversationId) {
     try {
       const [messages, otroLeyoHasta, reac] = await Promise.all([loadThreadMessages(conversationId), otherLastReadAt(conversationId, miId), con1141 ? reaccionesDe(conversationId) : null])
       reacciones = reac
-      // Los @nombre de la conversación se enlazan al perfil, pero AQUÍ NO
-      // SE AVISA A NADIE: mencionar a alguien en una conversación privada
-      // no puede mandarle un aviso de un mensaje que no puede leer.
       const [mencionados, urls] = await Promise.all([
         perfilesMencionados(messages.map((m) => escapeHtml(m.body || '')).join(' ')).then(porNombre),
         (async () => {
@@ -743,9 +639,6 @@ async function renderThread(session, conversationId) {
       cerrar()
       const m = messages.find((x) => x.id === id)
       try {
-        // Primero las fotos del cubo, después la fila: si lo de después
-        // falla queda un mensaje sin fotos, que es mejor que fotos sin
-        // mensaje que nadie puede borrar.
         const fotos = adjuntosDe(m)
         if (fotos.length) await (await adjuntos()).borrarAdjuntos(fotos).catch(() => {})
         await deleteMessage(id)
@@ -756,9 +649,6 @@ async function renderThread(session, conversationId) {
     }
   }
 
-  // ── RESPONDER A UN MENSAJE (1141) ──
-  // El botón de la cita en cada burbuja, o deslizarla a la derecha en el
-  // móvil. La respuesta lleva arriba la cita, y tocarla lleva al original.
   let respondiendoA = null
   const barraRespuesta = document.getElementById('msgRespondiendo')
   function dejarRespuesta() {
@@ -843,19 +733,12 @@ async function renderThread(session, conversationId) {
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') cerrarSelector()
   }, { signal: sig })
-  // EL DOBLE TOQUE (1509, PINGU: «solo lo del doble toque en mensajes»): dos
-  // toques sobre un mensaje que te mandan le dan tu ❤, como en el foro (1506).
-  // Si ya era tu ❤, se queda (el atajo pone, no quita: quitarla es su chapa).
-  // Solo con el dedo (en el PC, dos clics es seleccionar una palabra), sobre
-  // las fotos no (se abren en grande) y sin las reacciones cargadas, nada.
   dobleToque(el, '.msg-burbuja:not(.mia):not(.msg-eliminado)', (burbuja, x, y) => {
     const id = burbuja.dataset.id
     if (!reacciones || !id) return
     corazonEn(x, y)
     if (reaccionesDeMensaje(reacciones, id, miId).mia !== 'love') cambiarReaccion(id, 'love')
   }, { soloDedo: true })
-  // Deslizar a la derecha para responder (el móvil): a partir de 60 px. Si
-  // el dedo va más en vertical, es un scroll y se suelta.
   let toque = null
   el.addEventListener('touchstart', (e) => {
     const b = con1141 && e.target.closest('.msg-burbuja:not(.msg-eliminado)')
@@ -937,8 +820,6 @@ async function renderThread(session, conversationId) {
     ;(await cartaM()).venderDesdeMensaje(b.dataset.venderCarta, adjunto).catch(() => showToast('No se ha podido abrir Vender.', 'error'))
   })
 
-  // «Me interesa» (1080): `?carta=` deja puesta en el cuadro la carta del
-  // escaparate por la que se pregunta; se manda con el mensaje.
   const cajaCarta = document.getElementById('msgCartaPendiente')
   let cartaPendiente = null
   const pintarCartaPendiente = () => {
@@ -970,10 +851,6 @@ async function renderThread(session, conversationId) {
     .then((m) => m.engancharAutocompletarMenciones(caja))
     .catch(() => {})
 
-  // ── El borrador de un cambio (tanda 376) ──
-  // `?texto=` deja el mensaje ESCRITO, nunca enviado: lo usa el tablón de
-  // cambios para redactar «he visto que das estas cartas…». Solo si la
-  // caja está vacía, y se quita de la dirección enseguida.
   const borrador = params.get('texto')
   if (borrador) {
     if (!caja.value.trim()) {
@@ -1029,8 +906,6 @@ async function renderThread(session, conversationId) {
       entrada.value = ''
     })
   }
-  // El clip abre la hoja: una carta (1140), una foto o, con el dedo, la
-  // cámara (705). Con ratón la cámara no se ofrece: no hay.
   const hoja = document.getElementById('msgHoja')
   document.getElementById('msgClip').addEventListener('click', () => {
     hoja.querySelector('[data-hoja="camara"]').hidden = conRaton()
@@ -1045,8 +920,6 @@ async function renderThread(session, conversationId) {
     else if (que === 'galeria') entradaFotos.click()
     else if (que === 'carta') mandarCarta()
   })
-  // «Una carta» (1140): se queda en el cuadro como la de «Me interesa» y sale
-  // con el mensaje. Una carta ocupa uno de los cuatro huecos de adjuntos.
   async function mandarCarta() {
     if (pendientes.length >= MAX_FOTOS) return showToast(`Un mensaje lleva como mucho ${MAX_FOTOS} adjuntos.`)
     try {
@@ -1146,17 +1019,10 @@ async function renderThread(session, conversationId) {
     }
   })
 
-  // ── En vivo (tanda 227) ──
-  // Una conversación privada donde hay que recargar para ver lo que te
-  // contestan no es una conversación. El filtro es por conversación:
-  // así el servidor solo evalúa los mensajes de ESTE hilo. Aquí SÍ va
-  // sondeo de respaldo: cuando el vivo conecta, baja a una vez por minuto.
   const { escuchar, sondeoAdaptable, difundir } = await import('./vivo.js')
   if (!sigue()) return
   const sondeo = sondeoAdaptable(refreshMessages, 10000)
   alSoltar.push(() => sondeo.parar())
-  // «Escribiendo…» (1140): como mucho una señal cada dos segundos y medio
-  // mientras tecleas; la otra punta la enseña cinco segundos.
   const difusion = difundir({
     tema: `escribe-${conversationId}`,
     evento: 'escribe',
@@ -1170,10 +1036,6 @@ async function renderThread(session, conversationId) {
   })
   alSoltar.push(() => difusion.parar?.())
   alSoltar.push(() => clearTimeout(apagarEscribe))
-  // El TOQUE al buzón de la otra persona (1503): al mandarle algo, su web (en
-  // cualquier página) pide sus conversaciones y, si hay algo nuevo, le baja el
-  // aviso. Sin texto: quien lo recibe lo lee de la base, así que un toque
-  // falso no enseña nada que no esté.
   buzon = difundir({ tema: `buzon-${otherProfile.id}`, evento: 'nuevo' })
   const soltarBuzon = buzon
   alSoltar.push(() => soltarBuzon.parar?.())
@@ -1195,11 +1057,6 @@ async function renderThread(session, conversationId) {
   alSoltar.push(dejarDeEscuchar)
 }
 
-// Lo que dice la dirección, se pinta. Sirve para la primera vez y para
-// cambiar de conversación (o volver a la bandeja) SIN RECARGAR la página
-// (1267, PINGU: «vas de una conversación a otra y te recarga toda la
-// página»): la barra, la lista de la izquierda y el vivo de los avisos se
-// quedan; solo cambia el hilo.
 async function pintarDireccion(session) {
   params = new URLSearchParams(window.location.search)
   montaje++
@@ -1236,9 +1093,6 @@ async function init() {
   document.addEventListener('click', (e) => {
     const a = e.target.closest?.('a[href]')
     if (!a || e.defaultPrevented || e.button > 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank' || a.hasAttribute('download')) return
-    // Un enlace a otra vista de Mensajes (una fila, «‹», «Nueva»): sin
-    // recargar. En captura, para que la barra de progreso (que escucha en
-    // burbuja) lo vea ya prevenido y no atenúe la página.
     if (!esOtraVistaDeMensajes(a.href, location.href)) return
     e.preventDefault()
     const u = new URL(a.href, location.href)

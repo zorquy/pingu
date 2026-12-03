@@ -1,21 +1,3 @@
-// /tiendas, un escaparate de escaparates (tanda 1244; la agenda era de la 1236).
-// PINGU: «que se vean bien las tiendas, que sea un apartado visualmente guapo,
-// que muestre bien las tiendas, con toda la info».
-//
-// Arriba, la banda con las cifras de TODAS (`cifras`); debajo, un buscador que
-// también busca por carta y los chips. Cada tienda es una tarjeta grande:
-// portada y logo, nombre con su icono (1243), si está abierta ahora (de su
-// horario, `estadoDeHorario`: si no se entiende, no se dice nada), ciudad,
-// local u online, sus redes, cuántas cartas y cuántas de tu lista, sus cuatro
-// de escaparate con precio, «Ver escaparate» y «Escribir». Las de tu lista van
-// en su bloque arriba, y en medio «Recién llegado a las tiendas»
-// (`tiendas_recien`). Todo de la migración 1244; sin ella, lo de la 1236 (sin
-// cifras, cartas ni horario) sin nada roto. Y sin ninguna de las dos, la
-// página dice que no se ha podido preguntar.
-//
-// Las tiendas se piden todas de una vez (como mucho 100, que hoy son pocas) y
-// los chips filtran en el navegador; el texto sí va a la base, que es quien
-// sabe qué cartas tiene cada una.
 import { supabase } from './supabase.js'
 import { escapeHtml, urlParaCss } from './html.js'
 import { profileUrl } from './app.js'
@@ -50,10 +32,6 @@ function cartaDeEscaparateHtml(d, t) {
   return `<a class="tag-carta${d.product_id ? ' tag-carta-producto' : ''}" href="${escapeHtml(enlaceDeTienda(t, d.card_id))}" aria-label="${escapeHtml([nombre, d.precio != null ? euros(d.precio) : ''].filter(Boolean).join(', ') || 'Una carta de su escaparate')}">${foto ? `<img ${foto} alt="" width="245" height="342" loading="lazy" />` : ''}${precio}</a>`
 }
 
-// Una tienda, en grande. `t.precios` es false si no enseña precios (1069).
-// Los cuatro sitios de cartas van SIEMPRE (1245, PINGU: «que tengan o no
-// tengan más o menos información sea el mismo tamaño para todo»): lo que falta
-// es un hueco del mismo tamaño, sin nada que pulsar.
 const HUECO = '<span class="tag-carta tag-carta-hueco" aria-hidden="true"></span>'
 
 export function tarjetaDeAgendaHtml(t, { sesion = null, ahora = new Date() } = {}) {
@@ -65,9 +43,6 @@ export function tarjetaDeAgendaHtml(t, { sesion = null, ahora = new Date() } = {
   const tuyas = Number(t.de_tu_lista) || 0
   const enlace = `${profileUrl({ ...t, tipo: 'tienda' })}${tuyas ? '?lista=1' : ''}`
   const estado = chapaDeEstado(t, ahora)
-  // Lo de fuera de la tarjeta, en burbujas sobre la portada (1248, PINGU:
-  // «simplemente el nombre de la tienda… y si es local u online, como una
-  // burbujita en la cabecera»). Ciudad, web e Instagram, en su escaparate.
   const tipo = t.con_local ? 'Tienda física' : 'Online'
   const chapas = `<span class="tag-chapas"><span class="tag-chapa">${icons[t.con_local ? 'store' : 'globe'](12)}${tipo}</span>${estado ? `<span class="tag-chapa tag-estado${estado.abierta ? ' abierta' : ''}">${estado.abierta ? '<i></i>' : ''}${escapeHtml(estado.texto)}</span>` : ''}</span>`
   const datos = [

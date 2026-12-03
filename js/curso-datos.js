@@ -1,24 +1,5 @@
-// La capa de datos del juego de los cursos: partidas, estadísticas de
-// cada pregunta y cola de repaso.
-//
-// TODO lo de aquí falla en silencio a propósito.
-//
-// Estas tablas llegan en `supabase-migration-cursos-juego.sql`, que se
-// ejecuta a mano en el SQL Editor de Supabase. Entre que se sube el
-// código y se ejecuta la migración hay un rato en el que las tablas no
-// existen. Durante ese rato el curso tiene que seguir jugándose igual:
-// se pierden el marcador guardado y los porcentajes, pero no se rompe la
-// pantalla ni salta un error en la cara del usuario.
-//
-// Por eso ninguna función de este fichero lanza: devuelven null, 0 o
-// lista vacía, y quien llama enseña lo que pueda.
 import { supabase } from './supabase.js'
 
-// ── Estadísticas por pregunta ──
-
-// Suma uno al contador de esta pregunta. Es una función de la base
-// (`security definer`) porque `question_stats` no es escribible desde el
-// navegador: si lo fuera, cualquiera podría inventarse los porcentajes.
 export async function registrarRespuesta(guideId, clave, acierto) {
   if (!guideId || !clave) return
   try {
@@ -66,8 +47,6 @@ export async function guardarPartida(userId, guideId, resumen, duracionMs) {
         total: resumen.total,
         duration_ms: duracionMs ?? null,
       })
-      // La medalla se lee de vuelta porque la pone el disparador de la
-      // base, no nosotros.
       .select('id, score, correct, total, medal')
       .single()
     if (error) return null
@@ -77,9 +56,6 @@ export async function guardarPartida(userId, guideId, resumen, duracionMs) {
   }
 }
 
-// La mejor partida anterior a esta, para saber si hay récord y si sube
-// la medalla. Devuelve null si no hay ninguna (primera vez) o si la
-// tabla todavía no existe.
 export async function mejorPartida(userId, guideId) {
   if (!userId || !guideId) return null
   try {
@@ -97,9 +73,6 @@ export async function mejorPartida(userId, guideId) {
   }
 }
 
-// ¿Es la primera vez que juega este curso? Hace falta para no repartir
-// XP por bloque cada vez que alguien repite: sin esto, repetir el curso
-// más corto en bucle sería la forma más rápida de subir de nivel.
 export async function haJugadoAntes(userId, guideId) {
   if (!userId || !guideId) return false
   try {
@@ -137,10 +110,6 @@ export async function apuntarParaRepasar(userId, guideId, clave, block) {
   if (!userId || !guideId || !clave) return
   const dentroDeUnosDias = new Date(Date.now() + DIAS_HASTA_EL_REPASO * 86400_000).toISOString()
   try {
-    // `times_failed` no se toca aquí: el upsert lo dejaría en 1 otra vez.
-    // Fallar dos veces la misma pregunta ya se nota en que la fila sigue
-    // ahí; llevar la cuenta exacta pedía una función de la base y no
-    // aporta nada que se vea.
     await supabase.from('course_review_queue').upsert(
       {
         user_id: userId,
@@ -189,8 +158,6 @@ export async function pendientesDeRepaso(userId, limite = 5) {
   }
 }
 
-// Cuántas hay esperando (para el aviso de "tienes 4 preguntas por
-// repasar"), sin traérselas todas.
 export async function cuantasParaRepasar(userId) {
   if (!userId) return 0
   try {

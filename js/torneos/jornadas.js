@@ -1,35 +1,14 @@
-// Las jornadas de una LIGA (tandas 634 y 635).
-//
-// En una liga cada jornada se juega con SU lista: «apuntarse a la jornada
-// N» es enviar la lista de la N (puede ser la misma de siempre) y
-// «desapuntarse» es retirarla. Sin lista no se juega esa jornada —no se
-// empareja, ni puntos ni derrota— y se sigue en la liga. Y cada jornada
-// se cierra por separado: cerrada (o con sus pareos hechos) ya no admite
-// listas ni cambios, y la liga sigue admitiendo gente para las demás.
-//
-// Todo se escribe por funciones de la base (supabase-migration-torneos-
-// jornadas.sql), que son las que de verdad dicen si una jornada está
-// abierta; aquí solo se pinta lo que dirán.
 
 import { supabase } from '../supabase.js'
 import { icons } from '../icons.js'
 import { escapeHtml } from '../app.js'
-// Las cuentas de rondas por jornada (849) viven aparte, sin dependencias,
-// para que las use también comun.js; aquí se importan Y se reexportan (la 624).
 import { rondasPorJornada, numJornadas, jornadaDeRonda, rondaEnJornada, primeraRondaDe, nombreDeRondaDeLiga, entreJornadas, proximaJornada } from './rondas-jornada.js'
 export { rondasPorJornada, numJornadas, jornadaDeRonda, rondaEnJornada, primeraRondaDe, nombreDeRondaDeLiga, entreJornadas, proximaJornada }
 
-// Lo que la ficha necesita saber de las jornadas, de una tacada: cuáles
-// están cerradas, cuáles tienen pareos y las listas que quien mira puede
-// ver (las suyas; quien lleva la liga, las de todos). NULL = no se sabe
-// (no es una liga, o la migración no está puesta): no se pinta nada y
-// el torneo funciona como siempre (tanda 319: no se sabe ≠ no hay).
 export async function cargarJornadas(torneo, { userId = null, todas = false } = {}) {
   if (torneo?.format !== 'league') return null
   const listas = userId
     ? (() => {
-        // Quien lleva la liga las ve todas (para saber quién juega cada
-        // jornada, y puede ser jugador a la vez); el jugador, las suyas.
         let q = supabase
           .from('tournament_matchday_decklists')
           .select('user_id, matchday, raw_text, parsed_cards, submitted_at')
@@ -44,8 +23,6 @@ export async function cargarJornadas(torneo, { userId = null, todas = false } = 
     listas,
   ])
   if (cerradas.error || rondas.error || mias.error) return null
-  // Por JORNADA, no por ronda (849): empezada si tiene alguna ronda;
-  // saltada si las que tiene se saltaron todas.
   const suizas = (rondas.data || []).filter((r) => r.phase !== 'top_cut')
   const empezadas = new Set(suizas.map((r) => jornadaDeRonda(torneo, r.round_number)))
   const jugadas = new Set(suizas.filter((r) => !esRondaSaltada(r)).map((r) => jornadaDeRonda(torneo, r.round_number)))
@@ -63,16 +40,9 @@ export async function cargarJornadas(torneo, { userId = null, todas = false } = 
 
 export const jornadaEmpezada = (j, n) => Boolean(j?.empezadas.has(n))
 
-// Una jornada SALTADA (tanda 833): su ronda está cerrada y nunca empezó.
-// Toda ronda jugada pasa por «Iniciar», que le pone `started_at`; saltar
-// una jornada crea la ronda ya cerrada y sin él. Es la ÚNICA regla, la usan
-// el panel de rondas (ronda.js) y «Tus jornadas»: sin columna nueva, sin
-// migración.
 export const esRondaSaltada = (r) => Boolean(r) && r.phase === 'swiss' && r.status === 'finished' && !r.started_at
 export const jornadaCerrada = (j, n) => Boolean(j?.cerradas.has(n)) || jornadaEmpezada(j, n)
 
-// Quién juega la jornada n: quien tiene lista para ella. Solo lo sabe
-// quien ve las listas de todos (el organizador); NULL si no.
 export function quienesJuegan(j, n) {
   if (!j?.todas) return null
   return new Set(j.listas.filter((l) => l.matchday === n).map((l) => l.user_id))
@@ -103,19 +73,12 @@ export function misJornadas(torneo, j, userId) {
   })
 }
 
-// La lista que se ofrece para una jornada sin lista: la de la jornada
-// anterior más cercana que tenga una. «No importa si es la misma todas
-// las jornadas»: así basta con guardarla tal cual.
 export function listaAnterior(lista, n) {
   return [...lista].reverse().find((x) => x.n < n && x.lista)?.lista || null
 }
 
-// «Tus jornadas», en tu plaza. Una fila por jornada: si la juegas (= has
-// mandado lista) y lo que puedes hacer mientras siga abierta.
 export function misJornadasHtml(lista, fechaBonita) {
   if (!lista.length) return ''
-  // La PRÓXIMA (1015, L8): la primera abierta sin lista, o la primera abierta.
-  // Es la única que importa ahora, y va grande; las demás, en una lista corta.
   const proxima = (lista.find((j) => j.abierta && !j.lista) || lista.find((j) => j.abierta))?.n ?? null
   const fila = (j) => {
       const fecha = j.fecha ? ` · ${escapeHtml(fechaBonita(j.fecha))}` : ''
@@ -143,8 +106,6 @@ export function misJornadasHtml(lista, fechaBonita) {
           ${estado}${aviso}<span class="torneo-mis-jornadas-acciones">${acciones}</span>
         </li>`
   }
-  // 1378: las jornadas ya cerradas, plegadas (solo decían «Ya empezó»); a la
-  // vista, las que aún admiten lista. Y una línea en vez del párrafo.
   const cerradas = lista.filter((j) => !j.abierta)
   const abiertas = lista.filter((j) => j.abierta)
   return `<div class="torneo-mis-jornadas" id="torneoMisJornadas">
@@ -154,10 +115,6 @@ export function misJornadasHtml(lista, fechaBonita) {
       ${abiertas.length ? `<ul class="torneo-mis-jornadas-lista">${abiertas.map(fila).join('')}</ul>` : ''}
     </div>`
 }
-
-// ── Lo que se escribe (las funciones de la base) ──
-// Devuelven el error tal cual: el mensaje de la base («Las inscripciones
-// de la jornada 2 están cerradas.») es justo lo que hay que enseñar.
 
 export async function enviarListaJornada(torneoId, n, texto, cartas) {
   const { error } = await supabase.rpc('torneos_lista_jornada', { p_torneo: torneoId, p_jornada: n, p_texto: texto, p_cartas: cartas })

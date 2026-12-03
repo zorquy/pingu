@@ -1,21 +1,7 @@
-// El contador en el título de la pestaña del navegador: "(3) PokeDoc…"
-// cuando tienes avisos o mensajes privados sin leer. Es lo que hace que
-// una pestaña de PokeDoc abierta en segundo plano te diga desde lejos
-// que ha pasado algo, sin entrar.
-//
-// Cada fuente (la campanita, los mensajes) anota SU número y aquí se
-// suman: así ninguna pisa a la otra y el total siempre cuadra con lo
-// que enseñan las burbujitas de la barra.
 
 const partes = {}
 let total = 0
 
-// El título "de la página", sin contador. No se puede capturar una sola
-// vez: tema.js, foro.js o guia.js reescriben document.title cuando les
-// llegan los datos ("Mi tema — Foro de PokeDoc"), normalmente DESPUÉS de
-// que las burbujitas hayan puesto el (N). Por eso hay un observador del
-// <title>: cuando el cambio no es nuestro, se toma como base nueva y se
-// le vuelve a plantar el contador delante.
 let base = null
 let ultimoPuesto = null
 let vigilando = false

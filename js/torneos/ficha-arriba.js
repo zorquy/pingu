@@ -1,9 +1,3 @@
-// Lo de arriba de la ficha de un torneo (1346b): compartir, el calendario,
-// el día del cartel de Info, «Inscribirme», buscar gente, lo pegado y los «⋯».
-// Salió de torneo.js porque ese fichero tiene presupuesto (la 895: 31 KB
-// gzip) y el rediseño de la 1341–1346 lo pasó. No guarda estado: lo que
-// necesita del torneo se lo pide a `f` (torneo, inscripciones, activos,
-// soloMirando, irAPestana) en el momento, que la ficha se recarga sola.
 import { escapeHtml } from '../app.js'
 import { showToast } from '../toast.js'
 import { icons } from '../icons.js'
@@ -12,10 +6,6 @@ import { pintarSiCambia } from './pintar.js'
 
 const $ = (id) => document.getElementById(id)
 
-// ── Compartir el torneo (pedido de Ibai, 2026-09-02) ──
-// La descripción, en dos líneas con «Más» en el móvil (1145, W1): entera,
-// empujaba «Tu plaza» fuera de la pantalla. El recorte lo hace el CSS; aquí
-// solo se pone el botón cuando de verdad hay más que leer.
 export function ponerMasEnDescripcion(desc) {
   let mas = document.getElementById('torneoDescMas')
   if (!mas) {
@@ -46,19 +36,12 @@ export function cuandoHtml(iso) {
     <span class="torneo-cuando-texto"><b>${escapeHtml(dia.charAt(0).toUpperCase() + dia.slice(1))}, ${escapeHtml(hora)}</b><span>Online · Pokémon TCG Live</span></span>`
 }
 
-// Se engancha UNA vez desde init(): la cabecera no se repinta, así que
-// no hay listeners duplicados. En móvil sale la hoja de compartir del
-// sistema; donde no la haya, el enlace va al portapapeles. La vista
-// previa del enlace ya la pone meta-social.js al compartirse.
 export function montarCompartir(f) {
   const boton = $('btnCompartirTorneo')
   if (!boton) return
   // La palabra va en su caja: en el móvil se queda el icono solo (1145).
   boton.innerHTML = `${icons.share(14)}<span class="torneo-cab-palabra">Compartir</span>`
   boton.addEventListener('click', async () => {
-    // Con imagen (1336): el anuncio con las plazas que quedan o, terminado,
-    // el podio; la misma pieza que saca el equipo en /admin → Redes. Un
-    // torneo privado o en borrador no tiene pieza: va el enlace, como antes.
     try {
       const { piezasDeTorneo } = await import('../redes-textos.js')
       const nombres = Object.fromEntries(f.inscripciones().filter((i) => i.perfil?.username).map((i) => [i.user_id, i.perfil.username]))
@@ -74,8 +57,6 @@ export function montarCompartir(f) {
     }
     const url = new URL(`/torneo?slug=${encodeURIComponent(f.torneo().slug)}`, window.location.origin).href
     if (navigator.share) {
-      // Cancelar la hoja del sistema llega como excepción: no es un
-      // fallo y no hay nada que avisar.
       try {
         await navigator.share({ title: `${f.torneo().name} — PokeDoc`, url })
       } catch {}
@@ -85,30 +66,13 @@ export function montarCompartir(f) {
       await navigator.clipboard.writeText(url)
       showToast('Enlace del torneo copiado. Pégalo donde quieras.', 'success')
     } catch {
-      // Sin portapapeles (permiso denegado, http plano): al menos que
-      // el enlace se vea para copiarlo a mano.
       window.prompt('Copia el enlace del torneo:', url)
     }
   })
 }
 
-// ── El anuncio en el foro (tanda 208) ──
-// Si el hilo del torneo ya existe se enlaza; si no, el organizador elige
-// foro y lo publica de un botón: título fijo «Torneo: nombre» (así se
-// reencuentra), etiqueta Torneo y primer mensaje con los datos.
-// «Añadir al calendario» (tanda 218): un .ics generado en el momento,
-// sin servicio externo ni cuentas de nadie. Dos horas de duración por
-// defecto — lo que dura un torneo pequeño — y el enlace a la ficha en
-// la descripción, que es lo que uno busca cuando le salta el aviso.
 export function ponerBotonCalendario(f, acciones) {
   if (['finished', 'cancelled'].includes(f.torneo().status) || !f.torneo().start_at) return
-  // Desde la tanda 259 la caja de acciones ya no se vacía en cada
-  // refresco (rehacerla movía la página), así que este botón tiene que
-  // mirar si ya está puesto: si no, se añadía uno nuevo cada diez
-  // segundos hasta tener cinco «Añadir al calendario» en fila.
-  // Desde la 1145 iba en la cabecera, al lado de Compartir; desde la 1342, al
-  // lado del día en el cartel de Info, que es donde se mira la fecha (la
-  // cabecera de una línea no tenía sitio para un botón más en el móvil).
   const sitio = document.querySelector('.torneo-cuando-fila') || document.querySelector('.torneo-ficha-cabecera') || acciones
   if (document.getElementById('btnCalendario')) return
   const boton = document.createElement('button')
@@ -121,9 +85,6 @@ export function ponerBotonCalendario(f, acciones) {
     const sello = (fecha) => new Date(fecha).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')
     const inicio = new Date(f.torneo().start_at)
     const fin = new Date(inicio.getTime() + 2 * 3600 * 1000)
-    // En un .ics las comas, los puntos y coma y las barras van
-    // escapados, y las líneas se separan con CRLF: si no, el
-    // calendario lo parte donde no debe.
     const limpio = (t) => String(t || '').replace(/([,;\\])/g, '\\$1').replace(/\r?\n/g, ' ')
     const enlace = `https://pokedoc.es/torneo?slug=${encodeURIComponent(f.torneo().slug)}`
     const ics = [
@@ -168,9 +129,6 @@ export function pintarApuntarse(f) {
   )
 }
 
-// Tocar «Inscribirme» arriba lleva a Info y al formulario, con el cursor ya
-// en tu usuario de TCG Live. Mientras «Tu plaza» se ve en pantalla, la línea
-// sobra y se aparta.
 export function engancharApuntarse(f) {
   const linea = $('torneoApuntarse')
   if (!linea) return
@@ -191,8 +149,6 @@ export function engancharApuntarse(f) {
   }
 }
 
-// Buscar en la lista de inscritos (1342): en un torneo de 64 hace falta. Con
-// pocos, la caja sobra y no sale.
 export function engancharBuscarGente() {
   const caja = $('torneoBuscarGente')
   if (!caja) return
@@ -208,10 +164,6 @@ export function filtrarGente() {
   }
 }
 
-// Lo pegado arriba (1341). «Ir a tu mesa» de la pastilla es un enlace a
-// #torneoMiPartida, que vive en la pestaña Mi mesa: con la pestaña cerrada
-// el salto no iba a ningún sitio. Y el menú «⋯» se cierra al tocar fuera o
-// al elegir algo, como cualquier menú.
 export function engancharLoPegado(f) {
   document.getElementById('torneoPegado')?.addEventListener('click', (e) => {
     // «Ir a tu mesa» y, entre jornadas, «Tu lista» (1347): a su pestaña y a su caja.
@@ -223,8 +175,6 @@ export function engancharLoPegado(f) {
     if (destino && enlace.dataset.irPestana) setTimeout(() => destino.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50)
     else window.scrollTo({ top: 0, behavior: 'smooth' })
   })
-  // Vale para todos los «⋯» de la ficha (el de la cabecera y el del mando de
-  // Rondas, 1344): se cierran al tocar fuera o al elegir algo de dentro.
   document.addEventListener('click', (e) => {
     for (const mas of document.querySelectorAll('details.torneo-mas[open]')) {
       if (!mas.contains(e.target)) mas.open = false

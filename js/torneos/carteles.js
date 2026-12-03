@@ -1,14 +1,3 @@
-// «Lo próximo» en carteles (1463, propuesta «Torneos más visuales», PINGU:
-// «podemos hacer que los próximos salgan en grande (los primeros) y los
-// demás que sean más tarde, en formato lista»). Los tres primeros de la
-// agenda van como carteles: su imagen (o un fondo del color de su tipo con su
-// icono y los Pokémon del meta), el día en una losa, sus chapas de color, las
-// plazas y el botón. En el móvil, un carrusel que se desliza de lado. Lo que
-// viene después sigue en filas (torneos.js).
-//
-// La liga en curso es un cartel más (ligas-franja.js, `ligaCartelHtml`), en su
-// sitio por la fecha de su próxima jornada: ya no hay franja aparte ni una
-// agenda que dice «no hay ningún torneo» con la jornada 8 mañana.
 import { escapeHtml } from '../html.js'
 import { icons } from '../icons.js'
 import { chapaTipoHtml, tipoPrincipal } from '../chapa-tipo.js'
@@ -17,8 +6,6 @@ export const CARTELES = 3
 const DIA = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb']
 const MARCA = { online: 'globe', persona: 'mapPin', liga: 'trophy' }
 
-// «Hoy», «Mañana», «En 4 días» (hasta una semana); más lejos, nada: la losa
-// ya dice el día.
 export function cuandoCorto(fecha, ahora = Date.now()) {
   const f = new Date(fecha)
   if (!Number.isFinite(f.getTime())) return ''
@@ -36,9 +23,6 @@ export function losaHtml(fecha) {
   return `<span class="t-cartel-dia"><small>${DIA[d.getDay()]}</small><b>${d.getDate()}</b><i>${escapeHtml(hora)}</i></span>`
 }
 
-// El fondo: la imagen del torneo (el banner si lo tiene, que es apaisado) o
-// el color de su tipo con su icono grande. `ponerArteDelMeta` le pone encima
-// los tres mazos del meta a los que no tienen imagen (por `.torneo-arte`).
 export function arteHtml(t, { tipo = tipoPrincipal(t), arriba = '', abajo = '' } = {}) {
   const url = `/torneo?slug=${encodeURIComponent(t.slug)}`
   const imagen = t.banner_url || t.image_url
@@ -50,8 +34,6 @@ export function arteHtml(t, { tipo = tipoPrincipal(t), arriba = '', abajo = '' }
     </a>`
 }
 
-// Un torneo suelto. `d` lo prepara torneos.js con lo mismo que su fila: el
-// botón, quién organiza, las plazas, si es oficial…
 export function cartelHtml(t, d = {}) {
   const { ocupadas = 0, oficial = false, viva = false, estadoTexto = '', accion = null, inscrito = false, organiza = '', caraOrganiza = '', donde = '', estructura = '', precio = '', premio = '', repite = '', privado = '', mio = false, ahora = Date.now() } = d
   const tipo = tipoPrincipal(t)
@@ -64,9 +46,6 @@ export function cartelHtml(t, d = {}) {
     : `<span class="t-cartel-plazas${pct >= 80 ? ' apurada' : ''}"><span class="t-cartel-barra"><i style="width:${pct}%"></i></span><span>${ocupadas}/${t.max_players}</span></span>`
   const chips = [privado, repite ? chapaTipoHtml('repite', { texto: repite }) : '', premio ? `<span class="t-cartel-premio">${icons.trophy(12)} ${escapeHtml(premio)}</span>` : ''].filter(Boolean).join('')
   const boton = inscrito
-    // Con el nombre en la etiqueta, como en la fila: un lector de pantalla
-    // que salta de botón en botón oye «Estás inscrito: ver Copa…», no tres
-    // «Inscrito» seguidos sin saber de qué torneo.
     ? `<a class="torneo-fila-inscrito t-cartel-boton" href="${url}" aria-label="Estás inscrito: ver ${escapeHtml(t.name)}">${icons.checkCircle(14)} Inscrito</a>`
     : accion ? `<a class="${accion.clase} t-cartel-boton" href="${url}" aria-label="${escapeHtml(accion.texto)}: ${escapeHtml(t.name)}">${escapeHtml(accion.texto)}</a>` : ''
   return `<article class="t-cartel${inscrito || mio ? ' t-cartel-mio torneo-tarjeta-mia' : ''}" data-tipo-torneo="${viva ? 'vivo' : tipo}" data-torneo-id="${escapeHtml(String(t.id))}">
@@ -84,15 +63,6 @@ export function cartelHtml(t, d = {}) {
   </article>`
 }
 
-// El hueco que completa la fila cuando hay menos de tres. Con un filtro
-// puesto, sigue siendo un hueco con «Quitar los filtros» (lo que falta es
-// culpa del filtro). Sin filtro, desde la 1468 ya no es un recuadro punteado
-// de media pantalla (PINGU, con la captura delante: «¿guay? o se puede
-// mejorar más»): son tarjetas del MISMO tamaño que un cartel, una por hueco,
-// que invitan a algo (`.t-invita` y no `.t-cartel`: un cartel es un torneo
-// al que apuntarse, como dice la 1464) — organizar el tuyo (con sesión; sin ella, entrar: el
-// botón de crear no existe sin cuenta, la 510) y, si queda otro hueco, ver
-// qué se juega en el meta.
 export function huecoHtml({ conSesion = false, conFiltro = false, n = 0 } = {}) {
   if (conFiltro) {
     return `<div class="t-cartel-hueco">${icons.trophy(28)}<p>No hay más con estos filtros.</p><button type="button" class="btn-secondary" data-quitar-filtros>Quitar los filtros</button></div>`
@@ -140,17 +110,6 @@ export function cartelesHtml(carteles, { conSesion = false, conFiltro = false } 
     <div class="t-carteles" data-n="${n}">${carteles.join('')}${huecos.join('')}</div>${puntos}</section>`
 }
 
-// ── CAMPEONES (1464, propuesta «Campeones y ficha», PINGU: «le podemos dar
-// más importancia a los ganadores en la lista») ──
-//
-// Los últimos terminados ya no son una fila con una copita y un nombre en
-// medio: son carteles DORADOS con la cara de quien ganó en grande, su mazo
-// (lo pone arte-meta.js en `.t-campeon-mazo`, de la lista del campeón que ya
-// se pide para el arte), el 2.º y el 3.º del podio guardado y, si jugaste,
-// cómo quedaste. El oro es SOLO de esto: los carteles de «Lo próximo» van del
-// color de su tipo, así se distinguen de un vistazo.
-//
-// Es `.t-campeon` y no `.t-cartel`: un cartel es algo a lo que apuntarse.
 const CORONA = '<svg class="t-campeon-corona" viewBox="0 0 30 22" width="30" height="22" aria-hidden="true"><path fill="currentColor" d="M2 20h26l2-15-8 6-7-10-7 10-8-6z"/></svg>'
 export function campeonHtml(t, d = {}) {
   const { campeon = null, caraCampeon = '', segundo = null, tercero = null, ocupadas = 0, oficial = false, soyCampeon = false, puesto = null, jugaste = false } = d
@@ -159,9 +118,6 @@ export function campeonHtml(t, d = {}) {
   const id = escapeHtml(String(t.id))
   const chapas = [oficial ? chapaTipoHtml('oficial', { llena: true }) : '', chapaTipoHtml(tipo, { llena: true })].join('')
   const podio = [[2, segundo], [3, tercero]].filter(([, p]) => p).map(([n, p]) => `<span><i class="t-campeon-medalla m${n}" aria-label="${n}.º">${n}</i>${p.cara}<span>${escapeHtml(p.nombre)}</span></span>`).join('')
-  // El pie dice SIEMPRE algo tuyo (1468): cómo quedaste o, si no jugaste,
-  // la puerta a sus mazos (`?ver=meta` abre la pestaña Mazos, 1447). Antes,
-  // sin jugar, repetía «N jugadores», que ya va arriba junto al nombre.
   const tuyo = soyCampeon
     ? '<b class="t-campeon-tu oro">¡Ganaste tú!</b>'
     : puesto
@@ -186,8 +142,6 @@ export function campeonHtml(t, d = {}) {
   </article>`
 }
 
-// El tramo: los carteles en una fila (en el móvil, el mismo carrusel que «Lo
-// próximo», con sus puntos) y lo que no tiene campeón (un cancelado), en filas.
 export function campeonesHtml(carteles, filas = '') {
   const n = carteles.length
   const puntos = n > 1 ? `<div class="t-carteles-puntos" aria-hidden="true">${carteles.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>` : ''

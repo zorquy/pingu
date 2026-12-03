@@ -1,11 +1,3 @@
-// /meta/torneo/<id>: la ficha de un torneo del meta (tanda 1422, PINGU eligió
-// lo recomendado de «Los mazos, también por torneo»).
-//
-// Tres cajas: el Top 8 como podio (el campeón en grande; oro, plata y
-// bronce), lo que se jugó (cuánto de cada mazo, cuántos entraron arriba y «el
-// que más rindió») y la clasificación entera con chips para quedarse con un
-// mazo. «Ver lista» abre la lista en un pop-up, con las mismas acciones que la
-// ficha del mazo. Todo sale de `meta_torneos` y `meta_resultados`.
 import { escapeHtml } from './app.js'
 import { icons } from './icons.js'
 import { compartirHtml, engancharCompartir } from './compartir.js'
@@ -75,8 +67,6 @@ function pintarCabecera() {
   const partes = [
     Number.isNaN(fecha.getTime()) ? '' : FECHA.format(fecha),
     `${entero(jug)} ${jug === 1 ? 'jugador' : 'jugadores'}`,
-    // Si no se sabe el mazo de todos (un oficial trae solo su clasificación
-    // publicada), se dice: «lo que se jugó» habla de esos.
     conocidos && conocidos < jug ? `se sabe el mazo de ${entero(conocidos)}` : '',
     listas ? `${entero(listas)} ${listas === 1 ? 'lista' : 'listas'}` : '',
   ].filter(Boolean)

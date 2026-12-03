@@ -1,9 +1,3 @@
-// Guardados (tanda 847): lo que te guardaste para luego, separado en «Por
-// leer» y «Ya leídas», lo último que guardaste primero. Desde la 1209, en
-// portadas (la tarjeta de /aprender, js/guia-tarjeta.js) con la banda de la
-// sección arriba y chips para filtrar, como lo demás de la web. PINGU: «¿te parece algo útil? Y si
-// no… hay que mejorarla». Útil sí —está en la burbuja de Aprender—, pero era
-// una lista de títulos en cualquier orden que no decía si ya la habías leído.
 import { supabase } from './supabase.js'
 import { escapeHtml, requireAuth } from './app.js'
 import { icons } from './icons.js'
@@ -14,8 +8,6 @@ import { abanicoHtml } from './banda-seccion.js'
 import { showToast } from './toast.js'
 import { servidoPorGuia, frasePersonas } from './guias-servido.js'
 import { leerPrivado, guardarGuias } from './perfil-privado.js'
-// El PC pinta portadas y los chips en la banda (1217); el móvil, las tarjetas
-// y los chips encima de la lista.
 const movil = window.matchMedia('(max-width: 599px)')
 
 const COLUMNAS = 'id, slug, title, description, kind, level, estimated_mins, blocks, cover_image, category_id, categories(name, slug, emoji)'
@@ -28,17 +20,11 @@ const vacioHtml = () => `
     <a class="btn-secondary" href="/aprender">Ver todas las guías</a>
   </div>`
 
-// El marcador encima de la portada: fuera del enlace (un botón dentro de un
-// <a> no existe), en la esquina del arte.
 const marcadorHtml = (g, { quitar }) =>
   quitar
     ? `<button type="button" class="gd-marca gd-quitar" data-quitar="${escapeHtml(g.id)}" aria-label="Quitar «${escapeHtml(g.title)}» de guardados" title="Quitar de guardados">${icons.bookmark(18, true)}</button>`
     : `<button type="button" class="gd-marca gd-guardar" data-guardar="${escapeHtml(g.id)}" aria-pressed="false" aria-label="Guardar «${escapeHtml(g.title)}»" title="Guardar">${icons.bookmark(18)}</button>`
 
-// VACÍO, CON SALIDA (1153, D4). Era un icono, una frase y «Ver guías». Ahora,
-// tres guías para empezar —las que a más gente le han servido de las últimas
-// publicadas— con su marcador, que guarda ahí mismo (cambia ya y vuelve si
-// falla, la 896). Sin «Me ha servido» que contar, las más recientes.
 async function pintarParaEmpezar() {
   const caja = document.getElementById('gdParaEmpezar')
   if (!caja) return
@@ -60,8 +46,6 @@ async function pintarParaEmpezar() {
       </div>`).join('')}</div>`
 }
 
-// Lee la lista de la base cada vez que escribe: si has guardado algo en otra
-// pestaña mientras tanto, no se pisa.
 async function escribir(session, cambiar) {
   const p = await leerPrivado(supabase, session.user.id)
   if (p.error) throw p.error
@@ -104,8 +88,6 @@ function ponerCifras(porLeer, medias, leidas) {
   poner('gdNLeidas', leidas)
 }
 
-// Los temas del foro que sigues NO salen aquí (1230, PINGU: «ocupa
-// demasiadísimo, solo para guías es mejor»): lo que sigues está en el foro.
 async function loadSaved(session) {
   const list = document.getElementById('savedList')
 
@@ -147,9 +129,6 @@ async function loadSaved(session) {
   const medias = porLeer.filter((g) => estadoDeGuia(g, progreso).pct > 0)
   const noticias = todas.filter((g) => g.kind === 'news').length
   const chip = (clave, texto, n) => (n ? `<button type="button" class="seg-btn gd-chip" data-gd-filtro="${clave}" aria-pressed="false">${texto} <span class="gd-n">${n}</span></button>` : '')
-  // Por TIPO (1217, la maqueta): Todo · Guías · Noticias, con su
-  // número; en el PC van en la banda, a la derecha. Lo que llevas lo dicen
-  // las cifras de la banda.
   const chips = [
     chip('todas', 'Todo', todas.length),
     chip('guias', 'Guías', todas.length - noticias),
@@ -171,15 +150,11 @@ async function loadSaved(session) {
   // Las tres primeras portadas con foto, en abanico a la derecha de la banda.
   const fotos = todas.filter((g) => g.cover_image).map((g) => `<img src="${escapeHtml(g.cover_image)}" alt="" loading="lazy" />`)
   const abanico = document.getElementById('gdAbanico')
-  // En el PC, a la derecha de la banda van los chips (1217); el abanico, en
-  // el móvil no sale nunca.
   if (abanico && movil.matches) abanico.innerHTML = abanicoHtml(fotos)
 
   ultimasLeidas = leidas
 }
 
-// En el PC los chips se MUDAN a la banda (893: se mueve el elemento, con su
-// clic, que se escucha aquí porque fuera de la lista no llega el delegado).
 function ponerChipsEnLaBanda(list) {
   const chips = list.querySelector('.gd-chips')
   const sitio = document.getElementById('gdAbanico')
@@ -198,8 +173,6 @@ function ponerChipsEnLaBanda(list) {
 // Las que salen ahora en «Ya leídas», para «Quitar las leídas».
 let ultimasLeidas = []
 
-// Delegado y enganchado UNA vez (en init): al limpiar se vuelve a pintar la
-// lista y un segundo oyente lo haría todo dos veces.
 function engancharAcciones(list, session) {
   list.addEventListener('click', async (e) => {
     const chip = e.target.closest('[data-gd-filtro]')
@@ -208,8 +181,6 @@ function engancharAcciones(list, session) {
       aplicarFiltro(list)
       return
     }
-    // Guardar una de «Para empezar»: se marca ya; si la base dice que no, se
-    // desmarca con su aviso. Tocar otra vez la quita (mismo camino).
     const guardar = e.target.closest('[data-guardar]')
     if (guardar) {
       const id = guardar.dataset.guardar
@@ -229,8 +200,6 @@ function engancharAcciones(list, session) {
       const id = quitar.dataset.quitar
       const item = quitar.closest('.gd-item')
       const antes = item.innerHTML
-      // Quitar no se pregunta: se deshace. La fila se queda en su sitio con el
-      // «Deshacer» a mano, que es lo que se busca cuando se toca sin querer.
       let pos = -1
       try {
         await escribir(session, (lista) => {
@@ -253,8 +222,6 @@ function engancharAcciones(list, session) {
       const id = deshacer.dataset.deshacer
       const item = deshacer.closest('.gd-item')
       try {
-        // A su sitio de antes, no al final: si no, al volver saldría como la
-        // última que guardaste.
         const pos = Number(item.dataset.pos)
         await escribir(session, (lista) => (lista.includes(id) ? lista : pos >= 0 ? [...lista.slice(0, pos), id, ...lista.slice(pos)] : [...lista, id]))
       } catch {

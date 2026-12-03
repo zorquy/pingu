@@ -5,8 +5,6 @@ import { showToast } from './toast.js'
 import { logClientError } from './error-log.js'
 import { NIVELES, RANGOS_COLABORADOR, milesXp } from './niveles.js'
 
-// Los logros se gestionan desde /admin en la tabla `achievement_definitions`.
-// `condition` es jsonb: { type: 'completed_guides_count' | 'total_xp' | 'quiz_correct_count', count: number }
 let achievementsCache = null
 // Dos que piden a la vez esperan a la misma consulta (983).
 let achievementsPedidos = null
@@ -30,31 +28,16 @@ export function invalidateAchievementsCache() {
   achievementsCache = null
 }
 
-// Los niveles viven en js/niveles.js (1124: diez, de Novato a Maestro),
-// que también lee la insignia de las firmas. `next` es el umbral siguiente.
 export const LEVEL_THRESHOLDS = NIVELES
 
-// Deriva de LEVEL_THRESHOLDS a propósito: antes esta función repetía los
-// mismos números escritos a mano, así que tocar la tabla de niveles sin
-// tocar esto (o al revés) dejaba las dos versiones diciendo cosas
-// distintas.
 export function calculateLevel(xp) {
   const total = xp || 0
   const match = [...LEVEL_THRESHOLDS].reverse().find((l) => total >= l.min)
   return (match || LEVEL_THRESHOLDS[0]).level
 }
 
-// El color y el icono de cada nivel. El nivel era una palabra gris que
-// no decía nada de un vistazo; con su chapa de color se distingue al
-// veterano del recién llegado en el foro, los perfiles y la comunidad,
-// igual que ya pasa con las etiquetas de los temas.
 export const NIVEL_ESTILOS = Object.fromEntries(NIVELES.map((n) => [n.level, { color: n.color, icono: n.icono, especial: !!n.especial }]))
 
-// La chapa de un nivel. Los colores salen de la tabla de arriba (una
-// lista cerrada nuestra, no de la base), así que pueden ir al style con
-// tranquilidad; el nombre se escapa por costumbre.
-// El primer nivel lo tiene todo el mundo al llegar: en una lista de gente
-// es ruido que tapa lo que sí distingue (781, SI9). El perfil sí lo enseña.
 export const esPrimerNivel = (nivel) => nivel === LEVEL_THRESHOLDS[0].level
 
 export function levelBadgeHtml(nivel, tamanoIcono = 12) {
@@ -66,11 +49,6 @@ export function levelBadgeHtml(nivel, tamanoIcono = 12) {
   }${escapeHtml(nivel)}</span>`
 }
 
-// La subida de nivel pasaba en silencio: el número cambiaba en el perfil
-// y nadie se enteraba. Confeti y un toast, como con los logros — y en un
-// try porque una celebración no puede tumbar jamás el guardado del XP.
-// Desde la 1399, una pantalla con la mascota (js/celebrar-momento.js, por
-// import(): no pesa en la portada); el toast queda si el módulo no llega.
 function celebrarSubidaDeNivel(nivel) {
   // Con «Compartir» (873): la hoja común, por import(), solo si se pulsa.
   const compartir = () => import('./logro-compartir.js').then((m) => m.compartirNivel(nivel)).catch(() => {})
@@ -86,15 +64,10 @@ function celebrarSubidaDeNivel(nivel) {
     })
 }
 
-
-// Para quien suma XP por su cuenta en la base (los retos, 835): con el total
-// de antes y el de después, la misma fiesta si se cruza un nivel.
 export function celebrarSiSubeDeNivel(antes, despues) {
   if (calculateLevel(antes) !== calculateLevel(despues)) celebrarSubidaDeNivel(calculateLevel(despues))
 }
 
-// Reputación de colaborador, basada en cuántas guías/cursos ha aprobado
-// la moderación (no en XP, que ya mide el progreso como estudiante).
 export const CONTRIBUTOR_TIERS = RANGOS_COLABORADOR.map((r) => ({ min: r.min, title: r.title, icon: icons[r.icono] }))
 
 export function contributorTier(approvedGuidesCount) {
@@ -102,11 +75,6 @@ export function contributorTier(approvedGuidesCount) {
   return { title: tier.title, icon: tier.icon(16) }
 }
 
-// Contenido del modal "ver todos los niveles/rangos" — se abre al hacer
-// clic en el nivel o en la tarjeta de Colaborador del perfil (propio o
-// público), para que cualquiera pueda ver hasta dónde puede llegar.
-// `ajeno: true` cuando la escalera se abre sobre OTRA persona (desde el
-// foro): mismo contenido, pero hablando de ella y no de ti.
 export function levelLadderHtml(xp, { ajeno = false } = {}) {
   const progreso = levelProgress(xp)
   return `
@@ -119,9 +87,6 @@ export function levelLadderHtml(xp, { ajeno = false } = {}) {
         const isCurrent = xp >= l.min && (l.next === null || xp < l.next)
         const pasado = l.next !== null && xp >= l.next
         const siguiente = LEVEL_THRESHOLDS[i + 1]?.level
-        // En tu escalón, además de la chapa: cuánto llevas y cuánto te
-        // falta, con su barra. Antes el modal solo decía los umbrales y
-        // había que restar de cabeza.
         const barra = isCurrent
           ? `<div class="ladder-progreso">
                <div class="progress-track"><div class="fill" style="width:${progreso.pct}%"></div></div>
@@ -175,32 +140,15 @@ export function levelProgress(xp) {
   return { ...current, pct }
 }
 
-// «No existe esa función», de PostgREST (PGRST202) o de PostgreSQL
-// (42883). Misma comprobación que `faltaLaRpc` en js/torneos/comun.js,
-// copiada a mano porque ese fichero pesa 5,8 KB gzip y la portada no
-// tiene ese margen; `test-tanda-388.mjs` vigila que las dos digan lo
-// mismo (lección de la 322).
 const noHayFuncion = (e) =>
   e?.code === 'PGRST202' || e?.code === '42883' || /could not find the function|does not exist/i.test(String(e?.message || ''))
 
-// Sumar XP sin perderlo: la suma pasa DENTRO de la base, en una frase.
-// Leer-sumar-escribir desde aquí perdía el premio que caía en medio —
-// medido, 105 donde tocaba 255 cuando el barredor reparte un torneo a la
-// vez. El porqué entero, en SCHEMA.md, tanda 388.
 export async function addXP(userId, amount) {
   if (!amount) return
 
-  // `xp_sumar` se lo suma a `auth.uid()`: si algún día alguien reparte XP
-  // a OTRA persona, esto se va por el camino viejo en vez de sumárselo a
-  // quien no toca.
   const { data: sesion } = await supabase.auth.getSession()
   if (sesion?.session?.user?.id === userId) {
     const { data: total, error } = await supabase.rpc('xp_sumar', { p_cuanto: amount })
-    // Y no basta con que no haya error: hace falta que conteste un TOTAL.
-    // Una respuesta vacía se tomaba por buena y `addXP` devolvía 0 sin
-    // haber sumado nada — el premio se daba por dado. «La función
-    // contestó» no es «el XP entró», así que sin número se sigue por el
-    // camino viejo, que sí escribe.
     const nuevo = Number(total)
     if (!error && Number.isFinite(nuevo) && nuevo > 0) {
       const antes = calculateLevel(nuevo - amount)
@@ -209,17 +157,12 @@ export async function addXP(userId, amount) {
       await checkAchievements(userId)
       return nuevo
     }
-    // Un error que NO sea «esa función no existe» es un error de verdad.
-    // Sin error pero sin total (la función existe y contestó vacío) no se
-    // grita: se sigue callado por el camino viejo, que escribe.
     if (error && !noHayFuncion(error)) {
       logClientError(`No se pudo sumar el XP: ${error.message}`, error.details || error.hint || null)
       throw new Error(error.message)
     }
   }
 
-  // El camino viejo: puente hasta que la migración lleve un tiempo
-  // puesta. Pierde XP en una carrera, que es lo que había.
   const { data } = await supabase.from('user_profiles').select('total_xp').eq('id', userId).single()
 
   const newXP = (data?.total_xp || 0) + amount
@@ -228,10 +171,6 @@ export async function addXP(userId, amount) {
 
   const { error } = await supabase.from('user_profiles').update({ total_xp: newXP, level: newLevel }).eq('id', userId)
   if (error) {
-    // Si el XP no se guarda, checkAchievements() volvería a ver el mismo
-    // total en la siguiente llamada; peor aún, si tampoco se guardan los
-    // logros desbloqueados, addXP y checkAchievements se llamarían en
-    // bucle. Se corta aquí.
     logClientError(`No se pudo guardar el XP: ${error.message}`, error.details || error.hint || null)
     throw new Error(error.message)
   }
@@ -261,25 +200,11 @@ function todayISO() {
 // Los días sin entrar entre la última visita y hoy (0: entró ayer).
 export const diasPerdidos = (ultima, hoy) => (ultima ? Math.round((Date.parse(hoy) - Date.parse(ultima)) / 86400_000) - 1 : Infinity)
 
-// La bienvenida de la portada lee esta marca para avisar «tu protector
-// salvó la racha» UNA vez. sessionStorage a propósito: el aviso es de
-// esta visita, no un estado que arrastrar días.
 export const CLAVE_RACHA_PROTEGIDA = 'pokedoc-racha-protegida'
 
-// Racha diaria: la primera vez que alguien entra cada día suma un pequeño
-// bonus de XP y avanza el contador (o lo reinicia a 1 si dejó pasar un día
-// sin entrar). Idempotente dentro del mismo día — entrar varias veces el
-// mismo día no vuelve a sumar nada.
-// Devuelve la racha vigente de HOY (contando la visita de ahora mismo),
-// que es lo que enseña el chip de la navbar. Null si no hay perfil.
 export async function checkDailyStreak(userId) {
-  // Lo normal (todas las páginas menos la primera del día): ya se contó hoy,
-  // y eso lo dice el perfil que la barra ya pidió (983), sin otra consulta.
   const yaPedido = await getProfile(userId).catch(() => null)
   if (yaPedido?.last_active_date === todayISO()) return yaPedido.current_streak || 0
-  // Entre el despliegue y la migración del protector, streak_shields no
-  // existe y el select entero fallaría — y con él, la racha. Si la
-  // columna falta, se repliega al camino de siempre, sin escudos.
   let { data: profile, error } = await supabase
     .from('user_profiles')
     .select('current_streak, last_active_date, streak_shields')
@@ -299,8 +224,6 @@ export async function checkDailyStreak(userId) {
   const today = todayISO()
   if (profile.last_active_date === today) return profile.current_streak || 0
 
-  // Cada protector cubre UN día sin entrar, y se gastan solos (1424: con
-  // dos guardados y dos días fuera se perdía la racha igual).
   let escudos = sinProtector ? 0 : profile.streak_shields || 0
   const perdidos = diasPerdidos(profile.last_active_date, today)
   let newStreak
@@ -316,10 +239,6 @@ export async function checkDailyStreak(userId) {
     newStreak = 1
   }
 
-  // Cada semana completa de racha, un protector nuevo (tope 2: guardar
-  // un cajón de escudos convertiría la racha en algo sin riesgo).
-  // Un protector REGALADO puede dejarte en 3 (el de invitar, 1493): ganar el
-  // de la semana nunca te quita uno.
   if (!sinProtector && newStreak > 0 && newStreak % 7 === 0) escudos = Math.max(escudos, Math.min(escudos + 1, 2))
 
   const cambios = sinProtector
@@ -335,12 +254,6 @@ export async function checkDailyStreak(userId) {
   return newStreak
 }
 
-// Estos dos escritos se hacían sin mirar el `{ error }` que devuelve
-// Supabase, así que si la base los rechazaba (por RLS, o porque falta el
-// índice único de (user_id, guide_id) que necesita el upsert para
-// resolver el onConflict) el curso se veía terminado en pantalla y no se
-// guardaba nada, sin ninguna pista de por qué. Ahora el fallo se registra
-// y se propaga para que quien llama pueda avisar al usuario.
 export async function markCourseStarted(userId, guideId) {
   const { error } = await supabase.from('user_progress').upsert(
     {
@@ -357,14 +270,8 @@ export async function markCourseStarted(userId, guideId) {
   }
 }
 
-// XP por leerse una guía entera. Menos que un curso a propósito: leer
-// cuesta menos que hacer los ejercicios, pero tenía que valer algo — la
-// web es sobre todo de guías y hasta ahora leerlas no daba nada.
 export const READ_XP = 10
 
-// Devuelve true solo la primera vez que se lee esa guía, para que quien
-// llama sepa si debe celebrarlo. Releer no vuelve a dar XP ni cambia la
-// fecha original.
 export async function markGuideRead(userId, guideId) {
   const { data: existing, error: readError } = await supabase
     .from('user_progress')
@@ -379,9 +286,6 @@ export async function markGuideRead(userId, guideId) {
   }
   if (existing?.read_at) return false
 
-  // Solo se manda read_at: el upsert no toca `status`, así que si esta
-  // guía tenía además un curso empezado o completado, ese estado se
-  // queda como estaba.
   const { error } = await supabase.from('user_progress').upsert(
     { user_id: userId, guide_id: guideId, read_at: new Date().toISOString() },
     { onConflict: 'user_id,guide_id' }
@@ -423,27 +327,16 @@ function achievementValue(condition, stats) {
       return stats.quizCorrectCount
     case 'approved_guides_count':
       return stats.approvedGuidesCount
-    // Los tres primeros pasos: leer una guía, hacer un curso y escribir en
-    // el foro. El valor es cuántos lleva (0 a 3) — ver js/primeros-pasos.js.
     case 'primeros_pasos':
       return stats.primerosPasos
-    // Los trofeos del foro: mensajes escritos, temas abiertos y
-    // reacciones recibidas. Los define el admin desde /admin, como los
-    // demás — aquí solo se les da el número contra el que comparar.
     case 'forum_posts_count':
       return stats.mensajesForo
     case 'forum_threads_count':
       return stats.temasForo
     case 'forum_reactions_received':
       return stats.reaccionesRecibidas
-    // Los de "invita a un amigo": cuántas cuentas te señalan como
-    // padrino, y si tú mismo llegaste invitado. Cada cual desbloquea el
-    // suyo en SU sesión — nada de escrituras cruzadas entre cuentas.
     case 'referrals_count':
       return stats.invitados
-    // Los de coleccionista (793, NU9): solo llegan cuando los mira
-    // /mi-coleccion, que es quien tiene la colección en memoria; desde
-    // cualquier otra página valen 0 y no desbloquean nada.
     case 'collection_cards_count':
       return stats.coleccion?.cartas || 0
     case 'collection_sets_complete':
@@ -461,8 +354,6 @@ function achievementValue(condition, stats) {
       return stats.coleccion?.muyDeFiar || 0
     case 'was_referred':
       return stats.invitado
-    // Los de los retos diarios (835): salen de `retos_mis_numeros`, que solo
-    // se pide si alguno de estos está activo.
     case 'retos_racha':
       return stats.retos?.mejorRacha || 0
     case 'retos_perfectos':
@@ -508,8 +399,6 @@ export async function checkAchievements(userId, extra = null) {
       .eq('id', userId)
       .single(),
     getAllAchievements(),
-    // Las dos que faltaban para los "primeros pasos". Son consultas de
-    // contar (head: true): no traen filas, solo el número.
     supabase
       .from('user_progress')
       .select('*', { count: 'exact', head: true })
@@ -520,9 +409,6 @@ export async function checkAchievements(userId, extra = null) {
     import('./perfil-privado.js').then(({ leerPrivado }) => leerPrivado(supabase, userId)).catch(() => ({})),
   ])
 
-  // Para los trofeos del foro: temas abiertos y reacciones recibidas.
-  // Solo se consultan si algún logro activo los usa — la mayoría de las
-  // veces esto no cuesta ni una petición.
   const tiposActivos = new Set(achievements.map((a) => a.condition?.type))
   let temasForo = 0
   let reaccionesForo = 0
@@ -536,10 +422,6 @@ export async function checkAchievements(userId, extra = null) {
     invitados = (await misInvitados(supabase, userId)).total || 0
   }
   if (tiposActivos.has('forum_reactions_received')) {
-    // El mismo join embebido que usa el perfil (foro-comun tiene su
-    // gemela; importarla desde aquí cerraría un ciclo de módulos con
-    // contributor-badge). Nunca un .in() con todos sus mensajes: a 300
-    // mensajes, la URL del filtro revienta.
     const { count } = await supabase
       .from('forum_post_reactions')
       .select('post_id, post:forum_posts!inner(author_id)', { count: 'exact', head: true })
@@ -547,8 +429,6 @@ export async function checkAchievements(userId, extra = null) {
     reaccionesForo = count || 0
   }
 
-  // Los números de los retos (835), una consulta y solo si hace falta. Sin
-  // la migración la función no existe: valen 0 y no desbloquean nada.
   let retos = extra?.retos || null
   if (!retos && ['retos_racha', 'retos_perfectos', 'carta_primera', 'carta_aciertos', 'caro_perfectos', 'retos_jugados'].some((t) => tiposActivos.has(t))) {
     try {
@@ -624,8 +504,6 @@ export function showAchievementModal(achievement) {
       </div>`
     document.body.appendChild(modal)
     modal.querySelector('#achievementCloseBtn').addEventListener('click', closeAchievementModal)
-    // Compartir el logro (873): la hoja común, por import(), con lo que
-    // la tarjeta tiene puesto en ese momento.
     modal.querySelector('#achievementShareBtn').addEventListener('click', () => {
       const logro = modal.__logro
       if (logro) import('./logro-compartir.js').then((m) => m.compartirLogro(logro)).catch(() => {})
@@ -645,8 +523,6 @@ export function showAchievementModal(achievement) {
   modal.querySelector('#achievementDesc').textContent = achievement.description || ''
   modal.querySelector('#achievementXP').textContent = achievement.xp_reward || 0
   modal.__logro = achievement
-  // La mascota baila al lado del trofeo (1389): un hueco nuevo cada vez, para
-  // que el baile empiece con cada logro (js/mascota.js lo monta solo).
   modal.querySelector('.achievement-mascota').outerHTML = '<span class="achievement-mascota mascota-3d" data-mascota="bailar"></span>'
   modal.classList.remove('hidden')
 }

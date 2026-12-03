@@ -1,10 +1,5 @@
 let container = null
 
-// Con un pop-up modal abierto (el trato de «En curso», 1223), lo de fuera no
-// se puede tocar: el aviso va DENTRO del pop-up (el de encima, el último), o
-// su «Deshacer» no se pulsa. Y en la capa de encima de todo (`popover`,
-// 1525b): dentro de la hoja de una carta, el iPhone lo recortaba por el borde
-// de la hoja (PINGU: «se ve tapado por la pestaña que despliega la ficha»).
 function getContainer() {
   const sitio = [...document.querySelectorAll('dialog:modal')].pop() || document.body
   if (!container) {
@@ -19,9 +14,6 @@ function getContainer() {
   return container
 }
 
-// `accion` (873): un botón dentro del aviso («Compartir» al subir de
-// nivel); `acciones`, varios (1084: Deshacer y Recibo). Con acción el aviso
-// dura más, que hay que poder pulsarla.
 export function showToast(message, type = 'error', { accion = null, acciones = accion ? [accion] : [] } = {}) {
   const el = document.createElement('div')
   el.className = `toast toast-${type}`

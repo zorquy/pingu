@@ -1,10 +1,3 @@
-// «¿Más caro o más barato?» en pantalla (tanda 583; rehecho en la 835 con
-// la maqueta que aprobó PINGU). Lo puro —el día, qué acierta, el texto que
-// se comparte— vive en js/mas-caro.js; la XP, en js/retos-xp.js y en la base.
-//
-// Desde la 1268 los precios no están en la página: cada respuesta la corrige
-// la base (`retos_jugar`), que dice el precio de B al contestar, y con cuenta
-// apunta el resultado ella sola al acabar.
 import { escapeHtml } from './html.js'
 import { getSession } from './app.js'
 import { icons } from './icons.js'
@@ -23,8 +16,6 @@ import { hoyISO } from './reto-diario.js'
 import { traerRetoConFotos, TEXTO_SIN_FOTO } from './reto-fotos.js'
 
 const $ = (id) => document.getElementById(id)
-// Una partida libre (988, `?libre=N`): otras seis, en su propia llave, sin
-// XP, sin racha y sin compartir.
 const libre = libreDeDireccion(location.search)
 const hoy = hoyISO()
 const CLAVE = claveLibre('pokedoc-mas-caro', libre)
@@ -33,8 +24,6 @@ const CLAVE_DIAS = 'pokedoc-mas-caro-jugados'
 let dia = null
 let cartas = []
 let estado = { dia: null, respuestas: [] } // respuestas: true/false por ronda
-// Los precios que ya se han destapado (el de la primera y el de cada B
-// contestada): los demás los sabe solo la base.
 let precios = []
 let arbitro = null
 let destapando = false
@@ -91,8 +80,6 @@ function pintarCarta(caja, carta, { precio = null, veredicto = null } = {}) {
   caja.classList.toggle('mal', veredicto === false)
 }
 
-// El precio de B sube contando hasta el de verdad (835). Con «menos
-// movimiento», de golpe.
 function contarHasta(el, precio, ms = 700) {
   if (sinMovimiento()) { el.textContent = euros(precio); return }
   const t0 = performance.now()
@@ -199,8 +186,6 @@ function textoDeHoy() {
   return textoParaCompartir({ dia, tira: estado.respuestas, rachaDias: rachaDeDias(diasJugados(), dia) })
 }
 
-// La hoja de compartir (871): texto e imagen (historia y apaisada) con
-// vista previa. Se arma al pulsar, que la racha llega después de guardar.
 async function compartir() {
   const { abrirHojaCompartir } = await import('./compartir-hoja.js')
   await abrirHojaCompartir({ titulo: '¿Más caro o más barato?', texto: textoDeHoy(), imagen: imagenDelResultado, nombre: `mas-caro-${numeroDelDia(dia)}` })
@@ -221,9 +206,6 @@ async function imagenDelResultado(formato) {
   })
 }
 
-// Responder: la base dice si acierta y el precio de B, que sube contando;
-// la carta se ilumina, se dice lo que vale el acierto y un momento después
-// B pasa a ser la A de la siguiente ronda.
 async function responder(respuesta) {
   if (terminado() || destapando) return
   const i = ronda()
@@ -258,8 +240,6 @@ async function responder(respuesta) {
   }, pausa)
 }
 
-// Sin cartas, ni marcos vacíos ni «?» (787, PA6): parecía roto. Se quita
-// el tablero y queda un vacío que dice qué pasa y adónde ir.
 function sinTablero(texto) {
   document.querySelector('.mcr-tablero')?.classList.add('hidden')
   document.querySelector('.mcr-progreso')?.classList.add('hidden')

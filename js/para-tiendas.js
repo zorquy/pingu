@@ -1,11 +1,3 @@
-// /para-tiendas: una tienda pide acceso (tanda 1067; en su página desde la
-// 1244, PINGU: «el formulario lo dejaría aparte»). La agenda de tiendas vive
-// en /tiendas (js/tiendas.js).
-//
-// Sin cuenta: la de la tienda se crea DESPUÉS, con la invitación que llega
-// por correo cuando el equipo acepta (SCHEMA 1067). Lo guarda la base
-// (`tienda_pedir`), que es quien valida, limita y avisa a la campanita del
-// equipo; aquí solo se ayuda a rellenar bien a la primera.
 import { supabase } from './supabase.js'
 import { icons } from './icons.js'
 import { validarSolicitud, instagramDe } from './tiendas-puro.js'
@@ -17,8 +9,6 @@ for (const el of document.querySelectorAll('main [data-icono]')) {
   el.innerHTML = icons[el.dataset.icono]?.(22) || ''
 }
 
-// Los planes (1429), de js/tienda-plan-puro.js: los precios en un solo sitio.
-// Al año, diez meses (dos gratis). En el móvil, Tienda va la primera (CSS).
 const visto = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>'
 function pintarPlanes(anual = false) {
   const caja = $('ptPlanesCaja')
@@ -90,8 +80,6 @@ form?.addEventListener('submit', async (e) => {
     p_web: datos.web || null,
     p_tamano: datos.tamano,
   }
-  // `p_instagram` llega con la 1074. Sin ella, la función de antes no lo
-  // conoce (PGRST202): se manda sin él y el @ va en la web, como antes.
   let { error: fallo } = await supabase.rpc('tienda_pedir', ig ? { ...base, p_instagram: ig } : base)
   if (fallo?.code === 'PGRST202' && ig) {
     ({ error: fallo } = await supabase.rpc('tienda_pedir', { ...base, p_web: base.p_web || `@${ig}` }))
@@ -99,8 +87,6 @@ form?.addEventListener('submit', async (e) => {
   boton.disabled = false
   boton.textContent = 'Pedir acceso'
   if (fallo) {
-    // Los motivos de la base ya vienen en español («Revisa que el email…»).
-    // El de una función que aún no existe, no: eso es que falta la migración.
     error.textContent = /tienda_pedir|schema cache|does not exist/i.test(fallo.message || '')
       ? 'Ahora mismo no se pueden pedir cuentas de tienda. Prueba un poco más tarde.'
       : fallo.message || 'No se ha podido enviar. Inténtalo de nuevo.'

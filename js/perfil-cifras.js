@@ -1,16 +1,3 @@
-// Las cifras del perfil (743, J4; desde la 867, cinco iguales): cartas,
-// guías y torneos aquí, y seguidores y siguiendo ya escritos en el HTML. Las
-// mismas en tu perfil y en el que ven los demás, y con UNA definición (la
-// 628: si dos pantallas cuentan lo mismo, lo cuenta una función). Pegado a
-// «Guías», a cuántos les han servido (974; antes era la media de estrellas):
-// es lo que escribes, no una nota puesta a ti. La racha ya no es una cifra: es un estado, y va en la línea
-// de la cabecera con el nivel y el rango.
-//
-// Cada cifra lleva a un sitio: Cartas a tu colección (y a la de otro si la
-// tiene pública, 944: `coleccion`), Guías y Torneos a su pestaña. Lo que no se ha
-// podido contar sale «—», no un cero (la 319): la RLS de otra persona puede
-// no dejar contar su colección o sus torneos, y un cero diría que no tiene
-// ninguno.
 import { escapeHtml } from './html.js'
 import { icons } from './icons.js'
 import { fotosDe, imgDeFoto, engancharCadena } from './fotos-cadena.js'
@@ -20,16 +7,6 @@ export const urlDeColeccion = (username) => `/mi-coleccion?u=${encodeURIComponen
 
 const n = (v) => (typeof v === 'number' && Number.isFinite(v) ? v.toLocaleString('es-ES', { useGrouping: 'always' }) : '—')
 
-// Puro: lo prueba node.
-// DESDE LA 1270, TRES LOSAS (PINGU eligió lo recomendado: «cartas, guías y
-// torneos es muy importante mostrarlo»): cada una con su dibujo, la cifra
-// grande y una línea debajo, del color de su sección. Siguen siendo
-// `.perfil-cifra` con `.valor` y `.rotulo` (lo que las pruebas y la caché de
-// la 984 conocen); seguidores y siguiendo ya no van aquí, van en caras
-// (`pintarSocial`, perfil-cabecera.js). En el PC la de la colección se llena
-// con tres cartas de la vitrina (`ponerCartasEnLosa`).
-// `privada` (1296): su colección no se enseña, y la base, en vez de decir que
-// no, cuenta cero filas (la RLS no da error, la 510). Ese «0» sería mentira.
 export function cifrasHtml({ cartas = null, guias = null, servido = null, torneos = null, propia = false, coleccion = '', privada = false } = {}) {
   const conServido = typeof servido === 'number' && servido > 0
   const losa = (seccion, icono, valor, rotulo, { href = '', ver = '', title = '', nota = '' } = {}) => {
@@ -54,9 +31,6 @@ export function cifrasHtml({ cartas = null, guias = null, servido = null, torneo
   )
 }
 
-// La losa de la colección con tres cartas de la vitrina en abanico, en vez del
-// icono (1270): «es más visual». Se copian las fotos ya cargadas; sin vitrina,
-// se queda el icono.
 export function ponerCartasEnLosa(lote, vitrina) {
   const dib = lote?.querySelector('[data-losa="cartas"] .perfil-losa-dib')
   // Con su cadena de respaldo (1296), como en el Resumen.
@@ -67,8 +41,6 @@ export function ponerCartasEnLosa(lote, vitrina) {
   engancharCadena(dib)
 }
 
-// Cuántas cartas distintas tiene en su colección y en cuántos torneos se ha
-// apuntado. `null` si no se ha podido preguntar.
 export async function contarCartasYTorneos(supabase, userId) {
   const cuenta = async (consulta) => {
     try {

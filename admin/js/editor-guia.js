@@ -277,11 +277,6 @@ async function loadExistingGuide() {
   }
 }
 
-// El estado elegido en el desplegable, traducido a las DOS columnas que lo
-// representan. En la base están separadas a propósito —`review_status` es
-// por dónde va la revisión y `published_at` es si se ve— pero para quien
-// escribe son un solo estado, y tenerlas sueltas es lo que dejaba guías
-// "aprobadas" que no estaban en ninguna parte.
 export function columnasDelEstado(estado, previa) {
   const ahora = new Date().toISOString()
   switch (estado) {
@@ -291,17 +286,11 @@ export function columnasDelEstado(estado, previa) {
       return {
         review_status: 'pending',
         published_at: null,
-        // La fecha de envío es la del envío, no la del último guardado: el
-        // hilo de actividad ordena por ella y anuncia "ha enviado a
-        // revisión". Si se pisara en cada guardado, quien se pasa la tarde
-        // puliendo su guía volvería a la cabecera del hilo cada vez.
         submitted_at: previa?.review_status === 'pending' ? previa?.submitted_at || ahora : ahora,
       }
     case 'aprobada_sin_publicar':
       return { review_status: 'approved', published_at: null }
     default:
-      // Publicada. La fecha original NO se pisa: volver a guardar no
-      // convierte una guía de julio en novedad de hoy.
       return { review_status: 'approved', published_at: previa?.published_at || ahora }
   }
 }
@@ -340,11 +329,6 @@ function buildPayload() {
     xp_reward: Number(document.getElementById('gXpReward').value) || 20,
     estimated_mins: Number(document.getElementById('gMins').value) || 5,
     tags: document.getElementById('gTags').value.split(',').map((s) => s.trim()).filter(Boolean),
-    // Aquí sí hay campo, porque a veces interesa afinar a mano qué
-    // encuentra el buscador. Pero si se deja vacío se saca del texto de
-    // la guía, igual que en el editor de la comunidad: una guía sin
-    // `search_content` solo se encuentra por el título y la descripción,
-    // y eso no es lo que espera nadie.
     search_content:
       document.getElementById('gSearchContent').value.trim() || flattenReferenceBlocksToText(refBlocks),
     author_id: existingGuide?.author_id || currentSession.user.id,
@@ -397,24 +381,10 @@ async function persistGuide(extraFields = {}) {
   const id = saved?.id || existingGuide?.id
   if (id) await saveGuideRoutes(id, selectedRoutes)
 
-  // Una noticia ya NO abre hilo en el foro (876): se comenta en la propia
-  // noticia, que tiene sus comentarios debajo. El hilo automático de la 273
-  // se quedaba con un mensaje y la gente comentaba en el artículo.
   if (id && proActive) {
     await supabase.from('guide_pro_content').upsert({ guide_id: id, blocks: proBlocks, published_at: proPublishedAt }, { onConflict: 'guide_id' })
   }
 
-  // Recompensa al autor de la comunidad la primera vez que se aprueba su
-  // guía (no en cada guardado posterior) — mismo XP que ya se le da al
-  // dar el curso, para que publicar también cuente como progreso.
-  // Se mira el payload FINAL y no `extraFields`: desde que el estado se
-  // elige en el desplegable, aprobar una guía de la comunidad ya no pasa
-  // sólo por el botón de Aprobar, y el XP y el aviso al autor tienen que
-  // salir igual por los dos caminos.
-  //
-  // Y no cuando el autor eres tú: un admin publicando su propia guía se
-  // estaría dando XP y mandándose un aviso a sí mismo. La recompensa
-  // existe para quien escribe desde la comunidad.
   if (payload.review_status === 'approved' && !wasApproved && authorId && authorId !== currentSession.user.id) {
     await addXP(authorId, payload.xp_reward)
     await createNotification({
@@ -431,9 +401,6 @@ async function persistGuide(extraFields = {}) {
   await recalcCategoryGuideCount(newCategoryId)
   if (existingGuide?.category_id && existingGuide.category_id !== newCategoryId) await recalcCategoryGuideCount(existingGuide.category_id)
 
-  // La tarjeta del enlace de una noticia publicada (1157): la apaisada del
-  // marco, dibujada aquí y guardada en `og_image`. Nunca frena el guardado:
-  // si falla (sin la migración, sin red), la noticia sale con su portada.
   if (id && payload.kind === 'news' && payload.published_at && tarjetaCaducada(existingGuide, payload)) {
     await guardarTarjetaDeEnlace(id, payload)
   }
@@ -468,34 +435,15 @@ async function init() {
   attachEmojiPicker(document.getElementById('gCoverEmoji'))
 
   if (guideId) await loadExistingGuide()
-  // Guía o noticia. Al abrir una que ya existe manda lo que sea; al
-  // crear una nueva desde «Escribir noticia» (/noticias), el enlace trae
-  // `?tipo=noticia` y llega con el desplegable ya puesto — que es la
-  // diferencia entre escribir una noticia y acordarse de marcarla.
   document.getElementById('gKind').value =
     existingGuide?.kind || (new URLSearchParams(location.search).get('tipo') === 'noticia' ? 'news' : 'guide')
 
-  // ── El editor, vestido de lo que se está escribiendo (tanda 277) ──
-  //
-  // Lo pidió PINGU: «si no hay categoría porque es una noticia, no me
-  // enseñes ese campo». Tiene razón — media pantalla de campos que no
-  // pintan nada es media pantalla en la que equivocarse, y encima le
-  // dice a quien escribe que eso es una guía.
-  //
-  // Se ESCONDEN, no se duplica el editor. Un segundo editor con el 80%
-  // copiado es dos sitios donde arreglar cada cosa, y el día que se
-  // toque uno el otro se queda atrás. Los campos siguen en la página con
-  // su valor por defecto, así que lo que se guarda no cambia: una
-  // noticia se queda con su nivel y su rareza a lo que había, que no se
-  // miran en ninguna parte.
   const vestirSegunElTipo = () => {
     const esNoticia = document.getElementById('gKind').value === 'news'
     document.querySelectorAll('[data-solo-guia]').forEach((el) => el.classList.toggle('hidden', esNoticia))
     document.querySelector('[data-etiqueta-articulo]').textContent = esNoticia ? 'La noticia' : 'General y Guía'
     document.getElementById('gTitle').placeholder = esNoticia ? 'Titular de la noticia' : 'Título de la guía'
     document.getElementById('gSlug').placeholder = esNoticia ? 'slug-de-la-noticia' : 'slug-de-la-guia'
-    // Si estabas en una pestaña que acaba de desaparecer, no puedes
-    // quedarte mirando una pantalla en blanco.
     const activa = document.querySelector('.tab-btn.active')
     if (esNoticia && activa?.hasAttribute('data-solo-guia')) {
       document.querySelector('.tab-btn[data-etab="general"]')?.click()

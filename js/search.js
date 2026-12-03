@@ -1,7 +1,3 @@
-// /buscar: UN buscador para todo (718, N2). Busca a la vez en las cartas
-// —con su foto y su precio—, las guías, el foro y la gente, agrupado; con
-// las búsquedas de antes a mano y el escáner al lado de la caja. El motor
-// es `js/buscador.js`, el mismo de la paleta de Ctrl+K.
 import { icons } from './icons.js'
 import { escapeHtml } from './html.js'
 import { GRUPOS, buscarTodo, todoVacio, recordarBusqueda, leerRecientes, olvidarRecientes, olvidarReciente } from './buscador.js'
@@ -24,8 +20,6 @@ $('bsLupa').innerHTML = icons.search(20)
 const params = new URLSearchParams(location.search)
 let grupo = NOMBRE[params.get('en')] ? params.get('en') : ''
 input.value = params.get('q') || ''
-// B5 (972): las cartas se buscan en UNA pantalla, Cartas › Buscar. Un enlace
-// viejo a /buscar?en=cartas lleva allí con lo escrito.
 const enCartas = (q) => `/cartas?ver=buscar&q=${encodeURIComponent(q)}`
 if (grupo === 'cartas') location.replace(input.value.trim() ? enCartas(input.value.trim()) : '/cartas?ver=buscar')
 let secuencia = 0
@@ -35,8 +29,6 @@ function pintarChips() {
   for (const b of document.querySelectorAll('#bsChips [data-grupo]')) b.setAttribute('aria-pressed', String(b.dataset.grupo === grupo))
 }
 
-// La dirección lleva lo que se busca: se puede compartir y volver atrás
-// deja la búsqueda puesta.
 function apuntarEnLaDireccion(q) {
   const p = new URLSearchParams()
   if (q) p.set('q', q)
@@ -45,11 +37,6 @@ function apuntarEnLaDireccion(q) {
   if (nueva !== location.pathname + location.search) history.replaceState(null, '', nueva)
 }
 
-// ANTES DE ESCRIBIR (B2, 1147; PINGU: «dale»). La página vacía era una
-// pantalla negra: ahora, lo que buscaste (en chips, cada uno con su ×), la
-// expansión que acaba de salir, ejemplos que funcionan y, con cuenta, tus
-// últimas de «La quiero». Lo que llega de la red se pinta cuando llega, en
-// su hueco, y si no se puede saber, su bloque no sale.
 let antesVersion = 0
 function pintarRecientes() {
   const v = ++antesVersion
@@ -89,9 +76,6 @@ function pintarRecientes() {
   }).catch(() => {})
 }
 
-// LO ÚLTIMO QUE HAS VISTO (1504): lo que abriste en este navegador
-// (js/vistos.js). Las cartas, en baldosas con su precio de hoy (llegan
-// después, en su hueco); los hilos, torneos y guías, en filas.
 const CARTAS_VISTAS = 6
 const FILAS_VISTAS = 4
 const ICONO_VISTO = { hilo: () => icons.messageSquare(18), torneo: () => icons.trophy(18), guia: () => icons.bookOpen(18) }
@@ -107,13 +91,6 @@ function vistosHtml(vistos) {
   </section>`
 }
 
-// TE LO COMPLETA (B3, 1147): encima de los resultados, los nombres de carta
-// que completan lo escrito, sacados de la misma respuesta. Tocar uno lo
-// busca; la flecha lo copia a la caja sin buscar, para seguir escribiendo.
-// Va EN la página y no flotando: un desplegable tapaba los filtros y el
-// primer resultado, y esconderlo al perder el foco movía la página justo
-// cuando el dedo bajaba a un resultado. Sale mientras se escribe y se va
-// al elegir, al buscar con Intro o al tocar otra cosa que busca.
 let escribiendo = false
 const sugerencias = document.createElement('div')
 sugerencias.className = 'bs-sugerencias'
@@ -157,15 +134,11 @@ function seccion(g, estado, q) {
   const japon = g === 'cartas' ? lineaDeJapon(estado, q) : ''
   const lista = g === 'cartas' ? estado.filas.filter((f) => f !== estado.mejor) : estado.filas
   if (!lista.length && !japon) {
-    // En «Todo» un grupo sin nada no sale; si es el único que se mira,
-    // sí: «ninguna carta» es la respuesta.
     return grupo ? `<p class="empty-state">Nada en ${NOMBRE[g].toLowerCase()} con «${escapeHtml(q)}».</p>` : ''
   }
   // En «Todo», las cartas en una rejilla de fotos (1146, W2).
   const filas = g === 'cartas' && !grupo && lista.length ? `<div class="bs-rejilla">${lista.map((f) => baldosaDe(f, q)).join('')}</div>` : lista.map((f) => fila(g, f, '', q)).join('')
   const mas = g === 'productos' ? masProductos(estado, q) : grupo ? '' : g === 'cartas' ? masCartas(estado, q) : estado.filas.length >= EN_TODO ? `<button type="button" class="bs-mas" data-ver="${g}">Ver más ${g === 'gente' ? 'gente' : NOMBRE[g].toLowerCase()}</button>` : ''
-  // Las cartas: primero «Ver todas» en grande y DESPUÉS el japonés, en
-  // pequeño (PINGU: «lo japonés es secundario»).
   return `<section class="bs-grupo"><h2 class="bs-seccion">${NOMBRE[g]}</h2>${filas}${mas}${japon}</section>`
 }
 
@@ -181,11 +154,6 @@ function lineaDeJapon(estado, q) {
   return `<a class="bs-fila bs-japon" href="/cartas?catalogo=JP&amp;ver=buscar&amp;q=${encodeURIComponent(q)}"><span class="bs-texto">También en japonés</span><span class="bs-japon-n">${j.hayMas ? `${j.total}+` : j.total} ${j.total === 1 ? 'carta' : 'cartas'} ›</span></a>`
 }
 
-// En «Todo» salen las cuatro de la expansión más nueva y el botón dice
-// cuántas hay (909): «Ver más» de 4 cuando son 62 se quedaba corto. Y lleva
-// DIRECTO a Cartas › Buscar con la búsqueda puesta (968, Sergio: eran tres
-// pasos —«Ver todo», la chapa Cartas y «Verlas en Cartas»— para llegar a
-// la misma pantalla que buscar allí).
 function masCartas(estado, q) {
   // Con más de tres también: en el móvil se ven tres y la cuarta va aquí.
   if (estado.total <= Math.min(3, estado.filas.length)) return ''
@@ -193,15 +161,11 @@ function masCartas(estado, q) {
   return `<a class="bs-mas bs-mas-cartas" href="${escapeHtml(enCartas(q))}">${texto}</a>`
 }
 
-// Los productos (968): «Ver más» lleva a la pestaña Productos de Cartas con
-// la búsqueda puesta, que tiene su buscador y sus fichas.
 function masProductos(estado, q) {
   if (!estado.hayMas) return ''
   return `<a class="bs-mas" href="/cartas?ver=productos&amp;q=${encodeURIComponent(q)}">Ver más productos</a>`
 }
 
-// B4 (972): cuántos hay en cada grupo, en su chapa. Se cuentan en «Todo» y
-// se quedan mientras lo escrito no cambie.
 let cuentas = { q: '', n: {} }
 function pintarCuentas(q, r) {
   if (q !== cuentas.q) cuentas = { q, n: {} }
@@ -319,12 +283,6 @@ engancharFotos(resultados)
 pintarChips()
 buscar()
 
-// UNA SOLA CAJA EN EL PC (B1, 1147): con la barra lateral y la pastilla de
-// buscar arriba (≥ 1400 px con ratón, lateral.css), la caja de esta página
-// SE MUDA a la barra en lugar de la pastilla: era la misma caja dos veces, y
-// escribir en la de arriba abría la paleta encima de la página de buscar. Se
-// mueve el elemento de verdad, con sus manejadores (la regla de la 893), y
-// vuelve a su sitio si la ventana se estrecha.
 const caja = $('bsForm')
 const suSitio = document.createComment('caja de buscar')
 caja.before(suSitio)
@@ -342,8 +300,6 @@ function colocarCaja() {
 }
 mqArriba.addEventListener('change', colocarCaja)
 if (!colocarCaja()) {
-  // La barra la monta app.js después; se espera a que aparezca (y a la clase
-  // de la lateral) sin quedarse mirando para siempre.
   const vigia = new MutationObserver(() => { if (colocarCaja() && document.documentElement.classList.contains('con-lateral')) vigia.disconnect() })
   vigia.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] })
   setTimeout(() => vigia.disconnect(), 10000)

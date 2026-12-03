@@ -1,16 +1,3 @@
-// «En tiendas» (tanda 1069; tarjetas desde la 1236): las tiendas que tienen
-// una carta, la más barata primero, para la ficha de una carta y la del
-// Mercado. Lo cuenta la base: solo lo visible y con unidades, nunca el coste,
-// y sin precio si la tienda no lo enseña. Sin la migración, o sin ninguna
-// tienda, el bloque no sale: «ninguna tienda» no se dice mientras apenas haya
-// tiendas.
-//
-// PINGU (1236): «debería tener en el pop-up de esa carta, igual que sale para
-// los usuarios proponer cambio, pues a la tienda contactar, me interesa». Cada
-// tienda va en su tarjeta, con el molde de las personas: lo que vende (idioma,
-// estado o cápsula, versión, «Ver fotos») y dos botones, «Me interesa» (el del
-// escaparate, 1080: la conversación con esa carta dentro) y «Su tienda».
-// Tres a la vista y «Ver N más».
 import { chapaDeEstadoHtml } from './estado-chapa.js'
 import { supabase } from './supabase.js'
 import { escapeHtml, urlParaCss } from './html.js'
@@ -25,8 +12,6 @@ import { ATRIBUTOS_DE_TIENDA } from './rangos.js'
 export const A_LA_VISTA = 3
 const IDIOMA_CORTO = { es: 'Español', en: 'Inglés', fr: 'Francés', de: 'Alemán', it: 'Italiano', pt: 'Portugués', ja: 'Japonés', ko: 'Coreano', 'zh-tw': 'Chino', 'zh-cn': 'Chino' }
 
-// Con la 1236, `tiendas_con_la_carta` trae la línea del stock (para «Me
-// interesa» y las fotos) y si tiene local; sin ella, la de la 1069/1079.
 let conLaCarta = true
 export async function tiendasQueTienen(cardId) {
   if (!cardId) return []
@@ -39,9 +24,6 @@ export async function tiendasQueTienen(cardId) {
   return error ? [] : data || []
 }
 
-// La URL del perfil de la tienda, con la carta a la vista.
-// Con una carta, la tienda ENTERA con el pop-up de esa carta encima (1249);
-// con su línea (`stockId`), esa copia elegida en el pop-up.
 export const enlaceDeTienda = (t, cardId = null, stockId = null) => {
   const q = new URLSearchParams()
   if (cardId) q.set('carta', cardId)
@@ -49,9 +31,6 @@ export const enlaceDeTienda = (t, cardId = null, stockId = null) => {
   return `/tiendas/${encodeURIComponent(t.username || '')}${q.size ? `?${q}` : ''}`
 }
 
-// «Me interesa» (1249, PINGU: «debería abrirte la tienda en general… con el
-// pop-up de esa carta»): su escaparate con esa copia abierta, que se ve sin
-// cuenta; escribir o comprar desde el pop-up ya la pide.
 export function enlaceMeInteresa(t, cardId) {
   return enlaceDeTienda(t, cardId, t.stock_id || null)
 }
@@ -128,8 +107,6 @@ export function engancharEnTiendas(caja, { tiendas = () => [], fotos = () => nul
   })
 }
 
-// Pinta el bloque en `caja` si hay alguna tienda; `sigue()` dice si la ficha
-// sigue siendo la de esa carta cuando llega la respuesta (la 663).
 export async function pintarEnTiendas(caja, cardId, { sigue = () => true, nombre = () => '' } = {}) {
   if (!caja) return
   caja.hidden = true

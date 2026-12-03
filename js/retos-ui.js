@@ -1,6 +1,3 @@
-// Las piezas de pantalla que comparten los retos diarios (tanda 835): la
-// cuenta atrás, lo que has ganado y el reparto de intentos. Su CSS está en
-// css/retos-juego.css. Sin Supabase: lo que se pinta llega ya calculado.
 import { escapeHtml } from './html.js'
 import { icons } from './icons.js'
 import { siguienteReto, hechoHoy } from './retos-siguiente.js'
@@ -24,9 +21,6 @@ export function cuentaAtras(caja, texto = 'La siguiente en') {
   return () => clearInterval(t)
 }
 
-// Lo ganado, según lo que contestó `guardarResultado` (js/retos-datos.js).
-// `posible` es la XP que habría dado con cuenta; `volver`, a dónde volver
-// tras registrarse.
 export function premiosHtml(guardado, { posible = 0, volver = '/retos', racha = 0, rachaTexto = 'días seguidos' } = {}) {
   const premios = []
   if (guardado?.nuevo) {
@@ -36,15 +30,10 @@ export function premiosHtml(guardado, { posible = 0, volver = '/retos', racha = 
   } else if (guardado?.nuevo === false) {
     premios.push(`<div class="rj-premio xp"><b>+${guardado.xp || 0} XP</b><small>ya contados hoy</small></div>`)
   }
-  // SIN CUENTA, AL ACABAR SE PIDE (1487, la D2 de «Inicio sin cuenta»: el
-  // reto se juega sin cuenta y aquí se ofrece guardarlo). Era una nota
-  // pequeña («Crea tu cuenta y cuentan»); ahora un aviso con su botón.
   const cuenta = guardado?.sinCuenta
     ? `<div class="rj-cuenta"><span><b>Guarda tu día${posible > 0 ? ` y sus ${posible} XP` : ''}</b><small>Crea tu cuenta gratis: tu racha, tu XP y la liga de la semana.</small></span><a class="btn-primary" href="/auth.html?registro=1&amp;volver=${encodeURIComponent(volver)}">Crear mi cuenta</a></div>`
     : ''
   if (racha >= 2) premios.push(`<div class="rj-premio racha"><b>${racha} días</b><small>${escapeHtml(rachaTexto)}</small></div>`)
-  // La liga de la semana (989): la XP de los seis retos, de lunes a domingo.
-  // Se ve entera en /retos (1188; antes, en la portada).
   const liga = guardado?.liga ? textoSaltoLiga(guardado.liga.antes, guardado.liga.despues) : ''
   const ligaHtml = liga ? `<a class="rj-liga" href="/retos#clasificacion">${icons.trophy(16)} ${escapeHtml(liga)}</a>` : ''
   return `${cuenta}${premios.length || ligaHtml ? `<div class="rj-premios">${premios.join('')}${ligaHtml}</div>` : ''}`
@@ -66,17 +55,6 @@ export function genteHtml(stats, texto = 'lo ha acertado') {
   return ` · hoy ${texto} el ${Math.round(((Number(stats.acertaron) || 0) / j) * 100)} % de la gente`
 }
 
-
-// Las salidas del final, las mismas en los cinco juegos (988, PINGU:
-// «demasiados botones»): el siguiente reto que te quede hoy, grande; debajo,
-// Compartir y «Jugar otra vez»; y la cuenta atrás. Sin «Compartir mi día» ni
-// «Volver a los retos» (la flecha de arriba ya vuelve), salvo cuando ya no
-// queda ninguno: entonces el botón grande es la vuelta. En una partida libre
-// no se comparte (la de hoy es la misma para todos; una libre no la compara
-// nadie), y si la de hoy no está hecha, el botón grande lleva a ella.
-// `dia` es el de HOY de verdad, también en una libre.
-// `reta` (1493): «Retar a un amigo», debajo del siguiente. Lo engancha
-// reta-amigo.js, que no baja la portada.
 export function salidasHtml({ juego, ruta, dia, libre = null, compartirId = '', cuentaId = '', numerosHoy = null, reta = false }) {
   const hecho = hechoHoy(dia, numerosHoy)
   const siguiente = siguienteReto(juego, hecho)
@@ -91,8 +69,6 @@ export function salidasHtml({ juego, ruta, dia, libre = null, compartirId = '', 
   return `<div class="rj-salidas">${principal}${retar}<div class="rj-salidas-fila">${compartir}${otra}</div>${cuentaId ? `<span class="rj-cuenta" id="${escapeHtml(cuentaId)}"></span>` : ''}</div>`
 }
 
-// El aviso de arriba en una partida libre: que no da XP, y si la de hoy no
-// está hecha, a ella.
 export function avisoLibreHtml(hechaHoy, ruta) {
   return `<p class="rj-libre" role="note">${icons.refreshCw(16)}<span><b>Partida libre:</b> esta no da XP. ${hechaHoy ? 'La de hoy ya la tienes.' : `<a href="${escapeHtml(ruta)}">Juega antes la de hoy</a>, que sí da.`}</span></p>`
 }

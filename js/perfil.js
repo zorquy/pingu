@@ -30,9 +30,6 @@ function applyHeroVisuals(profile, name) {
   banner.style.background = urlParaCss(bannerUrl)
     ? `url('${urlParaCss(bannerUrl)}') center/cover`
     : profile?.banner_color || bannerPorDefecto(profile)
-  // Igual que en la ficha de otro (tanda 263): sin foto, 160 px de color
-  // liso son 160 px de nada y empujan todo lo demás hacia abajo. Aquí
-  // faltaba — la tuya era la única que seguía con el hueco entero.
   banner.classList.toggle('profile-hero-banner-vacio', !bannerUrl)
 
   applyAvatarTo(document.getElementById('heroAvatar'), profile, getInitial(name))
@@ -42,8 +39,6 @@ async function loadProfile(session, { fresco = false } = {}) {
   // El mismo que ya pidió la barra (983), salvo justo después de guardar.
   const profile = await getProfile(session.user.id, { fresco })
   currentProfile = profile
-  // «Ajustes» de la hoja «Tú» (748) llega con `?editar=1`: el editor se abre
-  // solo, y se quita el parámetro para que recargar no lo vuelva a abrir.
   if (new URLSearchParams(window.location.search).get('editar')) {
     const limpia = new URL(window.location.href)
     limpia.searchParams.delete('editar')
@@ -72,8 +67,6 @@ async function loadProfile(session, { fresco = false } = {}) {
 }
 
 async function loadStats(session, profile) {
-  // A cuántos les han servido SUS GUÍAS (974), no una nota puesta a la
-  // persona; a la vez que lo demás (983).
   const [{ count: approvedGuidesCount }, { cartas, torneos }, servido] = await Promise.all([
     supabase
       .from('guides')
@@ -87,18 +80,12 @@ async function loadStats(session, profile) {
   ])
   const tier = contributorTier(approvedGuidesCount || 0)
 
-  // Las cifras (867): cartas, guías y torneos; seguidores y siguiendo ya
-  // vienen en el HTML. Guías y Torneos abren su pestaña.
   const lote = document.getElementById('profileStats')
   lote.innerHTML = cifrasHtml({ cartas, guias: approvedGuidesCount ?? null, servido, torneos, propia: true })
   for (const b of lote.querySelectorAll('[data-ver]')) b.addEventListener('click', () => abrirPestania(b.dataset.ver))
   // Si la vitrina llegó antes que las cifras, sus cartas a la losa ya (1270).
   ponerCartasEnLosa(lote, document.getElementById('perfilVitrina'))
 
-  // El rango NO es una cifra —es un título, con su icono— así que sube
-  // a la fila de chapas, junto al nivel, en vez de desentonar entre
-  // números.
-  // «Miembro» (cero guías) no se enseña: solo cuando hay rango que contar.
   const hueco = document.getElementById('rangoHueco')
   if (hueco && approvedGuidesCount > 0) {
     hueco.outerHTML = `<button type="button" class="perfil-rango" id="btnTierInfo">${tier.icon}${escapeHtml(tier.title)}</button>`
@@ -124,8 +111,6 @@ async function loadAchievements(profile) {
   grid.innerHTML = achievementsCache.map((a) => achievementTileHtml(a, unlocked)).join('')
   import('./logros-reparto.js').then((m) => m.ponerReparto(grid)).catch(() => {})
   contarPestania('logros', unlocked.length)
-  // Tocar un logro abre su ficha (1117): lo que hiciste o cómo se consigue,
-  // y desde ahí se destaca o se comparte.
   grid.onclick = (e) => {
     const logro = achievementsCache.find((a) => a.id === e.target.closest('[data-logro]')?.dataset.logro)
     if (!logro) return
@@ -141,8 +126,6 @@ async function loadAchievements(profile) {
       })
     )
   }
-  // Tu logro destacado (867): el que sale junto a tu nombre en el foro. Se
-  // elige en «Editar perfil», y desde aquí se llega.
   const destacado = achievementsCache.find((a) => a.id === profile?.showcase_achievement)
   const linea = document.getElementById('logroDestacado')
   if (linea) {
@@ -154,8 +137,6 @@ async function loadAchievements(profile) {
   }
 }
 
-// El medallero de los cursos (867), como la píldora de Aprender: tus oros,
-// platas y bronces. Sin partidas, sin medallero.
 async function loadMedallero(session) {
   const caja = document.getElementById('medalleroPerfil')
   if (!caja) return
@@ -165,9 +146,6 @@ async function loadMedallero(session) {
   caja.innerHTML = html
 }
 
-// La actividad del foro se carga la PRIMERA vez que se abre su pestaña, y
-// no al entrar al perfil: son varias consultas y la mayoría de las visitas
-// no van a mirarla.
 let foroCargado = false
 async function cargarForoUnaVez() {
   if (foroCargado || !currentSession) return
@@ -176,8 +154,6 @@ async function cargarForoUnaVez() {
   await pintarActividadDelForo(document.getElementById('foroActividad'), currentSession.user.id, { esMio: true })
 }
 
-// Torneos (236; desde la 867 en js/perfil-torneos.js, con el palmarés).
-// Se pinta la primera vez que se abre la pestaña.
 let torneosCargado = false
 async function cargarMisTorneosUnaVez() {
   if (torneosCargado || !currentSession) return
@@ -185,9 +161,6 @@ async function cargarMisTorneosUnaVez() {
   await pintarTorneosDe(document.getElementById('misTorneos'), { userId: currentSession.user.id, propia: true, logros: currentProfile?.achievements || [] })
 }
 
-// ── Pestañas del perfil ──
-// (tanda 308: la mecánica vive en js/perfil-pestanias.js, que comparten
-// esta página y la ficha de otra persona.)
 montarPestanias({
   propia: true,
   alAbrir: (cual) => {
@@ -306,22 +279,8 @@ document.getElementById('avatarFileInput')?.addEventListener('change', async (e)
 // ── Mis guías ──
 let myGuidesCache = []
 
-// Cómo le va a cada guía: lecturas, guardados, comentarios, valoración y
-// agradecimientos.
-//
-// POR QUÉ ESTO IMPORTA: `guides.view_count` se lleva incrementando en
-// cada visita desde siempre, y no se enseñaba en ningún sitio. El autor
-// no sabía si su guía la habían leído 3 personas o 300. Escribir era
-// tirar algo a un pozo, y eso es lo que hace que nadie escriba la
-// segunda.
-//
-// Los números salen de la función `guide_author_stats` de
-// supabase-migration-recompensas-autor.sql: una sola consulta, y con la
-// comprobación de que quien pregunta es el autor hecha en la base.
 async function loadGuideStats(userId) {
   const { data, error } = await supabase.rpc('guide_author_stats', { p_author: userId })
-  // Sin la migración puesta, simplemente no hay números. El resto del
-  // panel funciona igual.
   if (error) return {}
   return Object.fromEntries((data || []).map((r) => [r.guide_id, r]))
 }
@@ -331,9 +290,6 @@ function statsHtml(s) {
   const publicada = !!s.published_at
   if (!publicada) return ''
 
-  // Con todo a cero no se pinta nada. Enseñarle "0 lecturas · 0
-  // guardados" a alguien que acaba de publicar desanima más que no poner
-  // nada; en cuanto haya una lectura, aparece.
   const total = (s.lecturas || 0) + Number(s.guardados || 0) + Number(s.comentarios || 0) + Number(s.agradecimientos || 0)
   if (total === 0) {
     return `<p class="my-guide-stats my-guide-stats-vacio">Publicada hace poco — todavía no ha pasado nada por aquí.</p>`
@@ -353,8 +309,6 @@ async function loadMyGuides(session) {
   const [{ data }, stats] = await Promise.all([
     supabase
       .from('guides')
-      // `published_at` hace falta para no volver a decir "Publicada" de
-      // algo que no lo está: `review_status` solo no lo sabe.
       .select('id, title, slug, cover_emoji, review_status, published_at, rejection_reason, categories(name)')
       .eq('author_id', session.user.id)
       .eq('kind', 'guide')
@@ -363,15 +317,10 @@ async function loadMyGuides(session) {
   ])
 
   myGuidesCache = data || []
-  // Lo que le han sugerido corregir. Se pide de una vez para todas sus
-  // guías; sin la migración puesta devuelve vacío y no se enseña nada.
   const sugerencias = await sugerenciasPendientes(myGuidesCache.map((g) => g.id)).catch(() => ({}))
   const container = document.getElementById('myGuidesList')
 
   if (myGuidesCache.length === 0) {
-    // El enlace a las peticiones va justo aquí, y no en un menú: quien
-    // mira este panel vacío es exactamente quien se ha planteado escribir
-    // algo y no sabe de qué.
     container.innerHTML = `<p class="empty-state">Todavía no has creado ninguna guía. Anímate a compartir lo que sabes.<br>
       ¿No sabes de qué? <a href="/usuarios.html#peticiones">Mira lo que está pidiendo la gente</a>.</p>`
     return
@@ -380,18 +329,6 @@ async function loadMyGuides(session) {
   container.innerHTML = myGuidesCache
     .map((g) => {
       const status = estadoDeGuia(g)
-      // Editar y borrar dejaron de ir juntos. Una guía en revisión SÍ se
-      // puede seguir editando —terminarla no puede depender de que el
-      // equipo la rechace— pero no se puede borrar: está en la cola de
-      // alguien, y que desaparezca mientras la están leyendo es peor que
-      // tener que pedir que la quiten. La política de RLS dice lo mismo
-      // (ver supabase-migration-editar-en-revision.sql).
-      //
-      // Y una PUBLICADA también, desde el 10 de agosto: si no, su autor
-      // no puede ni corregir una errata, y tampoco puede sugerir una
-      // corrección (ese formulario se le esconde al autor). Borrarla
-      // sigue sin poder ser: la gente la tiene guardada y puede estar
-      // enlazada desde fuera.
       const canEdit = ['draft', 'rejected', 'pending', 'approved'].includes(g.review_status)
       const canDelete = g.review_status === 'draft' || g.review_status === 'rejected'
       return `
@@ -400,9 +337,6 @@ async function loadMyGuides(session) {
         <span class="badge ${status.clase}">${escapeHtml(status.texto)}</span>
         <span class="my-guide-actions">
           ${
-            // "Ver" para todas, publicadas o no. Una guía sin publicar no
-            // tiene tarjeta en ninguna parte de la web, así que sin este
-            // enlace no había forma de abrirla ni para releerla.
             g.slug
               ? `<a class="my-guide-ver" href="/guia?slug=${encodeURIComponent(g.slug)}">${status === ESTADOS.publicada ? 'Ver' : 'Vista previa'}</a>`
               : ''
@@ -430,13 +364,6 @@ async function loadMyGuides(session) {
     })
   )
 
-  // Si has llegado desde la campanita, el panel se abre solo: el aviso
-  // era de UNA corrección concreta y hacerte buscarla entre tus guías es
-  // dejar el trabajo a medias (tanda 253).
-  //
-  // Va aquí, al final de pintar, porque necesita la guía ya cargada. Y
-  // se limpia el parámetro de la URL: si no, recargar volvería a abrir
-  // el panel de algo que a lo mejor ya has resuelto.
   const pedida = new URLSearchParams(window.location.search).get('sugerencias')
   if (pedida && (sugerencias[pedida] || []).length) {
     const guia = myGuidesCache.find((g) => g.id === pedida)
@@ -460,11 +387,6 @@ async function loadMyGuides(session) {
   )
 }
 
-// Revisar las correcciones que te han sugerido.
-//
-// "Aceptar" NO cambia el texto de la guía: quiere decir "tienes razón y
-// ya lo he arreglado". Por eso el botón lo dice así y no "aplicar" — que
-// haría pensar que el cambio se hace solo.
 function abrirSugerencias(guia, lista, session) {
   if (!guia) return
   const overlay = document.createElement('div')
@@ -516,8 +438,6 @@ function abrirSugerencias(guia, lista, session) {
         const id = btn.dataset.aceptar || btn.dataset.descartar
         const acepta = !!btn.dataset.aceptar
         const s = lista.find((x) => x.id === id)
-        // La sugerencia se va de la lista YA (899, R6); si la base dice que
-        // no, vuelve a su sitio.
         const donde = lista.indexOf(s)
         lista.splice(donde, 1)
         pintar()
@@ -557,11 +477,6 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && !modal?.classList.contains('hidden')) closeModal()
 })
 
-// ── Editar perfil (867: solo lo que ven los demás) ──
-//
-// Nombre, usuario, sobre ti, firma del foro, color de cabecera y logro
-// destacado. Los avisos, el cumpleaños, Play! Pokémon y la privacidad son
-// cómo funciona tu cuenta, no cómo te ven: viven en /ajustes.
 document.getElementById('btnEditProfile')?.addEventListener('click', () => {
   const BANNER_COLORS = ['var(--ice)', 'var(--navy)', 'var(--indigo)', 'var(--success)', 'var(--warning)', 'var(--pink)']
   const unlocked = currentProfile?.achievements || []
@@ -591,9 +506,6 @@ document.getElementById('btnEditProfile')?.addEventListener('click', () => {
       </div>
     </div>
     ${
-      // Este color es el de la CABECERA (el banner), no el del avatar. Si
-      // ya hay una imagen de banner subida no pinta nada, así que ni se
-      // enseña: era la parte del formulario que más confundía.
       currentProfile?.banner_url
         ? ''
         : `<div class="form-group">
@@ -614,10 +526,6 @@ document.getElementById('btnEditProfile')?.addEventListener('click', () => {
     <p class="subtext">Los avisos, tu cuenta y la privacidad están en <a href="/ajustes">Ajustes</a>.</p>
     <button class="btn-primary btn-block" id="btnSaveProfileEdit">Guardar</button>`)
 
-  // La firma usa el MISMO editor que los mensajes del foro (a demanda:
-  // casi nadie que edita su perfil va a tocar la firma). Los límites de
-  // verdad no están aquí: el saneador al guardar, la restricción de la
-  // base y el recorte de altura del CSS en el foro.
   let firmaHtml = currentProfile?.forum_signature || ''
   ;(async () => {
     try {
@@ -652,9 +560,6 @@ document.getElementById('btnEditProfile')?.addEventListener('click', () => {
   const usernameInput = document.getElementById('peUsername')
   const usernamePreview = document.getElementById('peUsernamePreview')
   function updateUsernamePreview() {
-    // El dominio sale de dónde estás, no escrito a mano: si no, la vista
-    // previa enseñaba el subdominio de Netlify aunque estuvieras en
-    // pokedoc.es.
     usernamePreview.textContent = `${window.location.host}/usuario/${slugify(usernameInput.value) || '…'}`
   }
   updateUsernamePreview()
@@ -681,11 +586,6 @@ document.getElementById('btnEditProfile')?.addEventListener('click', () => {
       showcase_achievement: document.getElementById('peShowcase').value || null,
     }
 
-    // La firma se guarda SANEADA, con el mismo saneador que los mensajes
-    // del foro: lo que entra aquí acaba pintado en cada mensaje de esa
-    // persona. Y con dos topes que avisan en vez de recortar en silencio:
-    // el texto visible (240 letras) y el HTML entero (1.000, que también
-    // impone la base) — una imagen del editor ya ocupa unos 150.
     const { sanitizeRichText } = await import('./richtext-format.js')
     const firmaLimpia = sanitizeRichText(firmaHtml || '')
     const firmaTexto = firmaLimpia.replace(/<[^>]*>/g, '').trim()
@@ -698,9 +598,6 @@ document.getElementById('btnEditProfile')?.addEventListener('click', () => {
       return
     }
     payload.forum_signature = firmaTexto || /<img|<tcg/.test(firmaLimpia) ? firmaLimpia : null
-    // Si una columna aún no existe (la web desplegada antes de ejecutar
-    // su migración — forum_signature), el update falla ENTERO: se reintenta
-    // sin ella para no bloquear el resto del perfil.
     let intento = { ...payload }
     let { error } = await supabase.from('user_profiles').update(intento).eq('id', currentSession.user.id)
     if (error && /forum_signature/.test(error.message || '')) {
@@ -718,9 +615,6 @@ document.getElementById('btnEditProfile')?.addEventListener('click', () => {
   })
 })
 
-// Las dos pestañas que se PINTAN con pereza necesitan su número antes
-// de abrirse: para la chapa y para decidir cuál se abre. Son consultas
-// de cabecera (`head: true`), sin filas.
 async function contarElForo(session) {
   const { contarActividadDelForo } = await import('./foro-actividad.js')
   contarPestania('foro', await contarActividadDelForo(session.user.id))
@@ -738,28 +632,13 @@ async function init() {
   const session = await requireAuth()
   if (!session) return
   currentSession = session
-  // Lo de la última vez, ya (984): cabecera, cifras y trofeos; lo de ahora lo
-  // sustituye en cuanto llega. El banner solo por su aspecto: dentro lleva
-  // sus botones, que no se tocan.
   vistaVigilada(claveDeVista('perfil', session.user.id), ['heroInfo', 'franjaNivel', 'heroAvatar', 'profileStats', 'perfilTrueque', 'followersCount', 'followingCount', 'achievementsCount', 'achievementsGrid', 'myGuidesList'], { atributos: ['heroBanner', 'heroAvatar'] })
 
   const profile = await loadProfile(session)
-  // Tu tarjeta de cambios (1270): tu reputación y lo que das y buscas (antes
-  // el sello de la 1105 y la chapa de la 887, sueltos en la cabecera).
   import('./perfil-trueque.js').then((m) => m.montarTrueque(document.getElementById('perfilTrueque'), { persona: { ...(currentProfile || {}), id: session.user.id }, sesion: session, propia: true })).catch(() => {})
-  // Invita a tus amigos (1298): tu enlace /r/<usuario>, quién ha llegado con
-  // él y los logros de Embajador. Una tienda no tiene esta tarjeta.
   import('./invitar.js').then((m) => m.montarTarjetaInvitar(document.getElementById('perfilInvitar'), { perfil: { ...(currentProfile || {}), id: session.user.id }, uid: session.user.id })).catch(() => { const c = document.getElementById('perfilInvitar'); if (c && !c.childElementCount) c.hidden = true })
-  // Lo de abajo solo necesita el perfil, no lo uno de lo otro: todo a la vez
-  // (983). Antes los logros esperaban a las cifras, y la vitrina, a los logros.
-  // Lo que das y lo que buscas (887): tu pestaña Cambios, siempre.
   import('./perfil-cambios.js').then((m) => m.pintarCambiosDe(document.getElementById('perfilCambios'), { ...(currentProfile || {}), id: session.user.id }, session, { propia: true })).catch(() => {})
-  // Debajo, tu colección (944): lo último que has añadido, y si es privada,
-  // que lo diga y deje hacerla pública.
   import('./perfil-coleccion.js').then((m) => m.pintarColeccionDe(document.getElementById('perfilColeccion'), { ...(currentProfile || {}), id: session.user.id }, { propia: true, avisar: showToast })).catch(() => {})
-  // La vitrina (743): la tuya, con «Elegir cartas»; su pestaña se abre en
-  // cuanto existe (867: aunque esté vacía, que invita a elegir).
-  // Tu Resumen (1271), la pestaña de entrada: lo último de cada cosa.
   const resumen = import('./perfil-resumen.js')
   resumen.then((m) => m.pintarResumen(document.getElementById('perfilResumen'), { userId: session.user.id, propia: true, logros: currentProfile?.achievements || [] })).catch(() => {})
   import('./vitrina.js')
@@ -780,14 +659,10 @@ async function init() {
     loadMedallero(session),
     loadAchievements(profile),
   ])
-  // Si se llegó con la pestaña de torneos puesta, el clic corrió ANTES de
-  // tener sesión y la carga se quedó esperando: ahora que la hay, va.
   if (document.getElementById('ptab-torneos')?.classList.contains('active')) cargarMisTorneosUnaVez()
   abrirLaQueTengaAlgo()
 }
 
-// Compartir tu perfil (867): la dirección pública, con la hoja del sistema
-// donde la hay y al portapapeles donde no.
 document.getElementById('btnCompartirPerfil')?.addEventListener('click', async () => {
   const url = new URL(profileUrl(currentProfile || {}), window.location.origin).href
   const name = displayName(currentProfile, '')

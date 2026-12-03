@@ -5,21 +5,6 @@ import { showToast } from './toast.js'
 import { createNotification } from './notifications.js'
 import { atributosDeRango, COLUMNAS_RANGO } from './rangos.js'
 
-// Sugerir una corrección a la guía de otro.
-//
-// POR QUÉ: escribir una guía entera es un salto muy grande. Ver una
-// errata, un dato que ya no es cierto o una explicación que no se
-// entiende, eso lo puede hacer cualquiera desde el primer día. Y las
-// guías envejecen — el TCG cambia — pero quien lo nota es quien la está
-// leyendo, no su autor.
-//
-// ACEPTAR NO EDITA NADA. La guía la sigue escribiendo su autor; aceptar
-// quiere decir "tienes razón y ya lo he arreglado", y acredita a quien
-// avisó. Meterle mano al texto de otro automáticamente sería otra cosa
-// muy distinta y bastante peor.
-//
-// La tabla la crea supabase-migration-sugerencias.sql.
-
 function faltaLaTabla(error) {
   if (!error) return false
   return (
@@ -29,11 +14,6 @@ function faltaLaTabla(error) {
   )
 }
 
-// ── Quién ha ayudado a mejorar esta guía ──
-//
-// Solo salen las ACEPTADAS: son las únicas públicas, y son justamente el
-// crédito. Si no hay ninguna no se pinta nada — un "correcciones de:
-// (nadie)" no le hace ilusión a nadie.
 export async function creditosHtml(guideId) {
   const { data, error } = await supabase
     .from('guide_suggestions')
@@ -57,8 +37,6 @@ export async function creditosHtml(guideId) {
 // ── El botón y su formulario ──
 export async function montarSugerencia(contenedor, guide, session) {
   if (!contenedor || !guide?.id) return
-  // El autor no se sugiere a sí mismo: edita la guía y ya. (La base
-  // tampoco se lo permitiría.)
   if (session && guide.author_id === session.user.id) return
 
   contenedor.innerHTML = `
@@ -121,16 +99,6 @@ export async function montarSugerencia(contenedor, guide, session) {
       type: 'guide_suggestion',
       title: 'Te sugieren una corrección',
       body: guide.title,
-      // Con la guía en el enlace, la campanita no te deja en la
-      // pestaña y ya: el perfil abre directamente el panel de ESA guía
-      // (tanda 253). Los avisos viejos siguen valiendo — sin el
-      // parámetro, se abre la pestaña y se busca a mano.
-      //
-      // `/perfil` y NO `/perfil.html`: con la extensión hay una
-      // redirección a la URL limpia, y una redirección de más es una
-      // ocasión de perder la query por el camino (el servidor de las
-      // pruebas se la come, sin ir más lejos). El parámetro es justo lo
-      // que hace útil este enlace.
       link: `/perfil?sugerencias=${encodeURIComponent(guide.id)}#guides`,
     })
 
@@ -164,9 +132,6 @@ export async function resolverSugerencia(sugerencia, aceptada, guideTitle, guide
     .eq('id', sugerencia.id)
   if (error) return { error }
 
-  // Solo se avisa al aceptar. Un "te han rechazado la corrección" no le
-  // sirve a nadie y desanima a volver a avisar; y el XP lo da la base,
-  // no esto.
   if (aceptada) {
     await createNotification({
       recipientId: sugerencia.author_id,

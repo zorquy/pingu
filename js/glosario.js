@@ -1,6 +1,3 @@
-// El glosario en las guías y el foro (tanda 792, NU11): la primera vez que
-// sale un término se subraya punteado y al tocarlo sale su definición. Entra
-// por `import()` desde quien pinta el texto, y trae su hoja.
 import { hojaInyectada } from './hoja.js'
 import { escapeHtml } from './html.js'
 import { GLOSARIO, formasDelGlosario, primerasApariciones } from './glosario-datos.js'
@@ -46,8 +43,6 @@ export function subrayarGlosario(raiz, vistos = new Set()) {
   if (puestos && !raiz.dataset.glosario) {
     raiz.dataset.glosario = '1'
     raiz.addEventListener('click', alTocar)
-    // En el PC, al pasar el ratón (1320): se abre con un respiro y se cierra
-    // al salir de la palabra y del globo. El clic sigue valiendo.
     if (globalThis.matchMedia?.('(hover: hover) and (pointer: fine)').matches) {
       raiz.addEventListener('mouseover', (e) => {
         const b = e.target.closest?.('.glosa')
@@ -104,8 +99,6 @@ function abrir(b, { alPasar = false } = {}) {
   document.body.append(pop)
   b.setAttribute('aria-expanded', 'true')
   setTimeout(() => document.addEventListener('click', (ev) => { if (!ev.target.closest('.glosa-pop, .glosa')) cerrar() }, { once: true }), 0)
-  // En el móvil, una hoja desde abajo (1320): un globo pegado a la palabra
-  // se sale de la pantalla o tapa lo que se lee.
   if (globalThis.matchMedia?.('(max-width: 640px)').matches) {
     pop.classList.add('glosa-hoja')
     return
@@ -120,12 +113,6 @@ function abrir(b, { alPasar = false } = {}) {
 // La letra por la que se ordena un término (sin acento: «Ñ» y «N» van juntas).
 export const letraDe = (termino) => normalizeSearch(termino).charAt(0).toUpperCase()
 
-// La página /glosario: los términos por orden, agrupados por letra, cada
-// uno con su ancla. Desde la 1144 (V3 de «Lo que se ha quedado viejo») se lee
-// como un diccionario: cada término ABIERTO —el nombre con su inglés, la
-// definición, el ejemplo en una cita y los otros nombres en una línea—, sin
-// tocar nada. Antes era un `<details>` plegado en el móvil: había que tocar
-// cada uno para saber qué significaba.
 export function pintarGlosario(caja) {
   const lista = [...GLOSARIO].sort((a, b) => a.termino.localeCompare(b.termino, 'es'))
   let letra = ''
@@ -145,8 +132,6 @@ export function pintarGlosario(caja) {
   }).join('')
 }
 
-// El índice de letras y el buscador (896). Buscar filtra por nombre, inglés,
-// alias y definición, y abre lo que casa; vaciar devuelve la lista entera.
 export function pintarMandos(caja, lista, { letras, buscar }) {
   const presentes = [...new Set([...GLOSARIO].map((g) => letraDe(g.termino)))].sort()
   letras.innerHTML = presentes.map((l) => `<a href="#letra-${l}">${l}</a>`).join('')
@@ -158,8 +143,6 @@ export function pintarMandos(caja, lista, { letras, buscar }) {
       d.hidden = !casa
     }
     for (const h of lista.querySelectorAll('.glosario-letra')) h.hidden = !lista.querySelector(`.glosario-termino[data-letra="${h.id.slice(6)}"]:not([hidden])`)
-    // Una letra sin términos es un control DESACTIVADO (la 311 pide el gris
-    // apagado solo para eso): se marca como tal, no solo se atenúa.
     for (const a of letras.querySelectorAll('a')) {
       const vacia = !lista.querySelector(`.glosario-termino[data-letra="${a.textContent}"]:not([hidden])`)
       a.classList.toggle('glosario-letra-vacia', vacia)
@@ -172,8 +155,6 @@ export function pintarMandos(caja, lista, { letras, buscar }) {
   marcarLetraActual(lista, letras)
 }
 
-// La letra en la que estás, marcada en el índice (1144): la última cuyo
-// título ya ha subido hasta los mandos pegados.
 function marcarLetraActual(lista, letras) {
   if (typeof IntersectionObserver === 'undefined') return
   const titulos = [...lista.querySelectorAll('.glosario-letra')]
@@ -185,9 +166,6 @@ function marcarLetraActual(lista, letras) {
       else a.removeAttribute('aria-current')
     }
   }
-  // Al bajar, la última letra que ha pasado los mandos en la columna de la
-  // IZQUIERDA (con dos columnas, a la altura de la E de una va la O de la
-  // otra). Tocar una letra marca esa, sin esperar.
   let tocada = 0
   const marcar = () => {
     if (Date.now() - tocada < 800) return
@@ -212,8 +190,6 @@ function marcarLetraActual(lista, letras) {
   marcar()
 }
 
-// LA PALABRA DE HOY (1217, la maqueta): una al día, la misma para todos (el
-// día del año sobre la lista ordenada), con un Pokémon al lado.
 export function palabraDelDia(fecha = new Date(), lista = GLOSARIO) {
   const orden = [...lista].sort((a, b) => a.id.localeCompare(b.id))
   if (!orden.length) return null

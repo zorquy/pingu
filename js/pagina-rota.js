@@ -1,7 +1,3 @@
-// La 404 apunta qué dirección no existía y desde dónde se llegó (tanda 848),
-// para el panel: si «desde» es una página NUESTRA, el enlace roto es nuestro y
-// se puede arreglar. Sin la consulta (puede llevar datos de quien mira) y sin
-// los robots, que prueban direcciones a ciegas.
 import { supabase } from './supabase.js'
 import { origenDe, pareceRobot } from './page-views.js'
 

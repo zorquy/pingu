@@ -1,6 +1,3 @@
-// /meta: qué mazos se juegan (tanda 364). El ranking de arquetipos de
-// los torneos online de Estándar, sacado de Limitless por la función
-// programada meta-limitless. Cada fila lleva a la ficha del arquetipo.
 import { escapeHtml } from './html.js'
 import { resumen, totales, tiposDeArquetipos, tiposDeEspecies, TIPOS_CON_BARRA } from './meta/datos.js'
 import { iconoHtml, iconosHtml, periodoHtml, engancharPeriodo, fuenteHtml, engancharFuente, haceCuanto } from './meta/pintar.js'
@@ -26,12 +23,7 @@ let fuente = fuenteDe(new URLSearchParams(location.search).get('fuente'))
 let turno = 0
 let verTodos = false
 let filas = []
-// El tipo de cada arquetipo (721): llega después del ranking y repinta.
-// Mientras no llega —o si falla— la barra va en el azul de siempre: es
-// un adorno, y «no se sabe» no se pinta como un tipo.
 let tipos = new Map()
-// Por mazo · Por torneo (1421): la vista vive en la dirección (?ver=torneos)
-// como el periodo y la fuente. La lista de torneos entra por `import()`.
 let ver = new URLSearchParams(location.search).get('ver') === 'torneos' ? 'torneos' : 'mazos'
 let pararTorneos = null
 
@@ -44,15 +36,11 @@ function filaHtml(f, i, maximo) {
   const t = tendencia(f.cuota, f.cuota_anterior)
   const pv = Number(f.porcentaje_victorias)
   const claseV = !Number.isFinite(pv) ? '' : pv >= 52 ? ' meta-bueno' : pv <= 47 ? ' meta-malo' : ''
-  // La barra se mide contra el MÁS jugado, no contra el 100 %: con el
-  // primero en un 15 %, todas las barras serían rayitas iguales.
   const ancho = maximo > 0 ? Math.max(2, Math.round((Number(f.cuota) / maximo) * 100)) : 0
   const q = new URLSearchParams()
   if (dias !== 14) q.set('dias', String(dias))
   if (fuente) q.set('fuente', fuente)
   const href = `/meta/${encodeURIComponent(f.arquetipo)}${q.toString() ? `?${q}` : ''}`
-  // Incoloro tiñe desde la 748, con un gris que se ve (meta.css).
-  // Solo un tipo con regla en la hoja (889): otro deja el relleno transparente.
   const tipo = TIPOS_CON_BARRA.has(tipos.get(f.arquetipo)) ? tipos.get(f.arquetipo) : null
   return `
     <li class="meta-fila">
@@ -74,8 +62,6 @@ function filaHtml(f, i, maximo) {
     </li>`
 }
 
-// La banda (1221): las listas y los torneos del periodo, los días, y los tres
-// primeros mazos en abanico (su primer Pokémon, sobre una carta de color).
 function pintarBanda(t) {
   const listas = filas.reduce((n, f) => n + (Number(f.mazos) || 0), 0)
   $('metaNListas').textContent = t?.torneos ? entero(listas) : '—'
@@ -91,8 +77,6 @@ function pintar() {
   const lista = filas.filter((f) => f.arquetipo !== ARQUETIPO_OTROS)
   const otros = filas.find((f) => f.arquetipo === ARQUETIPO_OTROS)
   const conMuestra = lista.filter((f) => f.mazos >= MIN_MAZOS_CON_MUESTRA)
-  // Si todavía hay poca muestra en total (primeras horas), se enseña
-  // todo: esconderlo dejaría la página vacía.
   const visibles = verTodos || conMuestra.length < 8 ? lista : conMuestra
   const maximo = Math.max(0, ...lista.map((f) => Number(f.cuota) || 0))
 
@@ -112,8 +96,6 @@ async function cargar() {
   const mio = ++turno
   $('metaRanking').setAttribute('aria-busy', 'true')
   $('metaRanking').classList.add('meta-cargando')
-  // Lo de la última vez con estos filtros, ya (894); lo de ahora, en cuanto
-  // llegue. Es público: la clave no lleva a nadie.
   const clave = claveDeVista(`meta:${fuente || 'todos'}:${dias}`)
   pintarUltimaVista(clave)
   const guardar = () => {
@@ -126,9 +108,6 @@ async function cargar() {
     filas = r
     aviso('')
     if (!t.torneos) {
-      // NUNCA EN BLANCO (1153, D5). Si no lo has elegido tú (entrar, cambiar
-      // de fuente), se pasa solo al primer periodo más largo que tenga
-      // torneos y se dice en una línea. Si lo eliges tú, te quedas en él.
       if (puedeSaltar) {
         for (const d of PERIODOS.filter((x) => x > dias)) {
           const t2 = await totales(d, fuente)
@@ -192,9 +171,6 @@ async function cargar() {
   }
 }
 
-// La lista de torneos con el periodo y la fuente de ahora. Se pinta al
-// cambiar de vista y cuando `cargar` termina (que puede haber saltado de
-// periodo para no dejar la página en blanco: la lista usa el mismo).
 async function pintarTorneos() {
   pararTorneos?.()
   const caja = $('metaTorneos')
@@ -207,8 +183,6 @@ async function pintarTorneos() {
   }
 }
 
-// Enseña una vista y esconde la otra. El ranking se sigue pintando debajo
-// (da las cifras de la banda): solo se esconde.
 function ponerVista(v) {
   ver = v
   for (const b of document.querySelectorAll('#metaVer [data-ver]')) b.setAttribute('aria-pressed', String(b.dataset.ver === v))
@@ -225,8 +199,6 @@ function ponerVista(v) {
   }
 }
 
-// Pone el periodo en los dos mandos (botones y menú del móvil) y en la
-// dirección, como si se hubiera pulsado, pero sin volver a cargar.
 function ponerPeriodo(d) {
   dias = d
   for (const x of document.querySelectorAll('#metaPeriodo [data-dias]')) x.setAttribute('aria-pressed', String(Number(x.dataset.dias) === d))
@@ -253,9 +225,6 @@ function iniciar() {
   })
   const caja = $('metaPeriodo')
   caja.innerHTML = periodoHtml(dias)
-  // En el móvil el periodo es un menú junto al título (893): elegir ahí es
-  // pulsar el botón de abajo, así que los dos van siempre a la par y la
-  // dirección (?dias=) la escribe un solo sitio.
   const menu = $('metaPeriodoMenu')
   if (menu) {
     menu.innerHTML = PERIODOS.map((d) => `<option value="${d}">${d} días</option>`).join('')

@@ -1,14 +1,3 @@
-// Los retos diarios y lo que da cada uno (tanda 835). PURO: lo importan el
-// menú de /retos, cada juego (para decir «ahora vale +40 XP») y la prueba
-// que comprueba que esto y `retos_xp` de la base dicen lo mismo — la XP que
-// cuenta la calcula la BASE (supabase-migration-retos-xp.sql); esto es
-// solo para enseñarla antes de jugar.
-
-// Los seis, en el orden del menú. `juego` es la clave de `retos_resultados`.
-// Desde la 989 el sexto es «Parejas» y «El reto de hoy» (el cuestionario,
-// 'reto') ya no está: sus resultados viejos siguen en la base.
-// `local` es dónde guarda el navegador la partida de hoy (se puede jugar sin
-// cuenta): el menú lo lee para pintar «Hecho» también sin sesión.
 export const RETOS = [
   { juego: 'carta', titulo: '¿Qué carta es?', ruta: '/carta-del-dia', arte: 'morado', icono: 'eye', texto: 'Una carta borrosa que se aclara con cada intento. Tienes seis.', chips: ['Hasta +50 XP', '6 intentos'], local: 'pokedoc-carta-del-dia' },
   { juego: 'caro', titulo: '¿Más caro o más barato?', ruta: '/mas-caro', arte: 'ambar', icono: 'coins', texto: 'Dos cartas con precio real de Cardmarket. ¿Cuál vale más?', chips: ['Hasta +30 XP', '5 rondas'], local: 'pokedoc-mas-caro' },
@@ -22,8 +11,6 @@ export const RETOS = [
 export const XP_DIA_PERFECTO = 25
 export const XP_RACHA_SEMANA = 50
 
-// Parejas (989): con los mínimos (6) o uno de más, +30; hasta 10, +20;
-// hasta 14, +10; y +5 si tardas más. Siempre se acaba.
 export const PAREJAS = 6
 export function xpDeMovimientos(m) {
   const n = Number(m) || 0
@@ -73,9 +60,6 @@ export function xpDelSiguienteCaro(tira) {
   return racha + 1 >= 3 ? 6 : 3
 }
 
-// La parte de la gente que lo ha hecho PEOR que tú (por aciertos), en %.
-// null con menos de cinco jugadores: un «mejor que el 100 %» de dos
-// personas no dice nada.
 export function mejorQue(porAciertos, misAciertos) {
   const filas = Object.entries(porAciertos || {}).map(([a, n]) => [Number(a), Number(n)])
   const total = filas.reduce((t, [, n]) => t + n, 0)
@@ -84,9 +68,6 @@ export function mejorQue(porAciertos, misAciertos) {
   return Math.round((peor / total) * 100)
 }
 
-// Cómo va hoy un juego según lo que guardó el navegador (se juega sin
-// cuenta): { hecho, empezado, texto, xp } o null si hoy no se ha tocado.
-// Lo usa el menú de /retos para pintar «Hecho» también sin sesión.
 export function resumenLocal(juego, g, dia) {
   if (!g || g.dia !== dia) return null
   if (juego === 'carta') {

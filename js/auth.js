@@ -21,17 +21,10 @@ if (new URLSearchParams(window.location.search).get('banned') === '1') {
   setError(steps.login, 'Esta cuenta ha sido suspendida. Si crees que es un error, contáctanos.')
 }
 
-// Llegar DIRECTO al registro (?registro=1): lo usa el escaparate de
-// torneos — a quien quiere apuntarse sin cuenta se le trae al
-// formulario de crearla, no al login (pedido de Ibai, 2026-09-02). El
-// `volver` de la URL sigue funcionando igual al terminar.
 if (new URLSearchParams(window.location.search).get('registro') === '1') {
   showStep('register')
 }
 
-// Un registro o una entrada que salió mal (1360): Supabase vuelve con el motivo
-// detrás y antes nadie lo leía (se acababa en Inicio sin cuenta). Se explica
-// encima del paso que toca, se limpia la dirección y se apunta en /admin.
 if (vueltaConError || /[?&]vuelta=/.test(location.search)) {
   import('./auth-vuelta.js').then(({ vueltaDeEntrar, explicarVuelta }) => {
     const v = vueltaDeEntrar(vueltaConError, location.search)
@@ -51,10 +44,6 @@ if (vueltaConError || /[?&]vuelta=/.test(location.search)) {
   }).catch(() => {})
 }
 
-// El enlace de invitación (/r/<usuario> redirige aquí con ?r=). Se
-// apunta en el navegador y lo consume el onboarding al terminar: así
-// sobrevive al viaje por el registro, la confirmación de correo y el
-// OAuth de Google, que pierden la query por el camino.
 const padrinoDeLaDireccion = (() => {
   const p = new URLSearchParams(window.location.search).get('r')
   return p && /^[a-z0-9_-]{1,40}$/i.test(p) ? p : null
@@ -63,10 +52,6 @@ try {
   if (padrinoDeLaDireccion) localStorage.setItem('pokedoc-referido', padrinoDeLaDireccion)
 } catch {}
 
-// La llegada de una invitación (1298, PINGU: «que la persona invitada sepa
-// quién la invita»): quien llega por /r/<usuario> viene a crear cuenta, así
-// que se abre el registro, y encima va la cara de quien invita y el logro que
-// se lleva. Un usuario que no existe deja el registro de siempre, sin aviso.
 async function pintarPadrino(usuario) {
   showStep('register')
   const caja = document.getElementById('authPadrino')
@@ -81,8 +66,6 @@ async function pintarPadrino(usuario) {
     caja.hidden = false
   } catch {}
 }
-// Lo que te enseñó con la imagen (1327, G1): /r/<usuario>/<qué> llega con
-// ?de=<qué>. Un reto se juega sin cuenta («¿Le ganas?»); lo demás se mira.
 function compartidoHtml(usuario) {
   const de = new URLSearchParams(window.location.search).get('de')
   const l = llegadaDeCompartido(usuario, de)
@@ -101,14 +84,6 @@ function validEmail(value) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
 }
 
-// A dónde se vuelve tras entrar. Sirve para los enlaces compartidos
-// (tanda 229): quien abre un torneo sin cuenta y entra, vuelve AL
-// TORNEO y no a la portada.
-//
-// Solo se aceptan rutas de esta misma web: tiene que empezar por una
-// barra y NO por dos (ni por barra-contrabarra), que es como se cuela un
-// «//evil.com» que el navegador entiende como otro dominio. Cualquier
-// otra cosa se ignora y se va a la portada de siempre.
 export function destinoTrasEntrar(bruto) {
   const v = String(bruto ?? '')
   if (!v.startsWith('/') || v.startsWith('//') || v.startsWith('/\\')) return '/'
@@ -118,21 +93,15 @@ export function destinoTrasEntrar(bruto) {
 async function afterAuth(userId) {
   const { data: profile } = await supabase
     .from('user_profiles')
-    // sin rango: es MI propio perfil recién entrado, y solo para saber si
-    // le falta el paso de bienvenida (tanda 386).
     .select('username, onboarding_completed')
     .eq('id', userId)
     .single()
 
-  // El onboarding manda sobre la vuelta: quien aún no lo ha hecho pasa
-  // por ahí igualmente.
   if (profile?.onboarding_completed === false) {
     window.location.href = 'onboarding.html'
     return
   }
   const volver = new URLSearchParams(window.location.search).get('volver')
-  // Una cuenta de tienda (1067) entra a su panel. Se pregunta aparte y sin
-  // fiarse del error: sin la migración, pedir `tipo` tumbaría el login.
   if (!volver) {
     const { data: tipo } = await supabase.from('user_profiles').select('tipo').eq('id', userId).maybeSingle().then((r) => r, () => ({}))
     if (tipo?.tipo === 'tienda') {
@@ -150,9 +119,6 @@ async function signInWithGoogle(e) {
     provider: 'google',
     options: { redirectTo: `${window.location.origin}/index.html` },
   })
-  // Si signInWithOAuth funciona, el navegador ya ha saltado a Google antes
-  // de que esto se ejecute. Si seguimos aquí, ha fallado — mostramos el
-  // motivo en vez de dejar el botón como "colgado" sin explicación.
   btn.disabled = false
   if (error) {
     const stepEl = btn.closest('#stepLogin, #stepRegister')
@@ -174,8 +140,6 @@ document.getElementById('btnGoogleRegister')?.addEventListener('click', (e) => {
   signInWithGoogle(e)
 })
 
-// «Soy una persona» (1312): dormido sin clave en site_settings. Se prepara
-// al cargar, cada paso con su caja.
 const humanos = {
   login: prepararTurnstile(supabase, document.getElementById('loginTurnstile')),
   register: prepararTurnstile(supabase, document.getElementById('registerTurnstile')),
@@ -228,8 +192,6 @@ btnLogin?.addEventListener('click', async () => {
     return
   }
 
-  // Con doble factor (1307), el código antes de seguir. Si se cancela, se
-  // sale: una sesión a medias (sin el código) no debe quedarse abierta.
   try {
     const { asegurarCodigo } = await import('./doble-factor.js')
     if (!(await asegurarCodigo(supabase, { titulo: 'Escribe tu código', texto: 'Tienes el doble factor puesto: abre tu app de códigos y escribe el de PokeDoc.' }))) {
@@ -255,8 +217,6 @@ btnResendConfirmation?.addEventListener('click', async () => {
   showToast(error ? friendlyAuthError(error) : 'Te hemos reenviado el enlace de confirmación.', error ? 'error' : 'success')
 })
 
-// Con el borrado pedido (1314), al entrar se ofrece cancelarlo: «entrando lo
-// cancelas». Sin la migración, la función no existe y no se pregunta nada.
 async function ofrecerCancelarBorrado() {
   const { data, error } = await supabase.rpc('cuenta_borrado_pendiente')
   const r = !error && (Array.isArray(data) ? data[0] : data)
@@ -289,10 +249,6 @@ const btnRegister = document.getElementById('btnRegister')
 function showFakeRegisterSuccess() {
   setError(steps.register, '')
   steps.register.querySelector('h2').textContent = 'Revisa tu email'
-  // El párrafo de debajo del título se fue en la 790 (ahora es la lista de
-  // ventajas) y esto escribía en él: cada registro de verdad petaba aquí y
-  // dejaba el formulario a la vista con «Revisa tu email» encima (910). El
-  // aviso va en su párrafo, y la lista y el «o con tu email», fuera.
   let aviso = steps.register.querySelector('.subtext')
   if (!aviso) {
     aviso = document.createElement('p')
@@ -332,10 +288,6 @@ btnRegister?.addEventListener('click', async () => {
     return
   }
 
-  // Honeypot anti-bot: un campo invisible para personas (ver auth.html) que
-  // solo un bot rellenaría. Si viene relleno, se finge éxito sin llegar a
-  // crear ninguna cuenta ni gastar un intento real contra Supabase — así el
-  // bot no aprende que se le ha detectado y no insiste con más variantes.
   if (document.getElementById('registerWebsite')?.value) {
     showFakeRegisterSuccess()
     return
@@ -348,10 +300,6 @@ btnRegister?.addEventListener('click', async () => {
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
-    // Sin esto, el enlace del email de confirmación vuelve al "Site URL"
-    // del proyecto de Supabase (el dominio de Netlify) en vez de al
-    // dominio desde el que la persona se ha registrado. Y en los datos de la
-    // cuenta queda cuándo dijo que tiene 14 años o más (1312).
     options: conToken({ emailRedirectTo: `${window.location.origin}/index.html`, data: { edad_14_aceptada: new Date().toISOString() } }, humano.t),
   })
   humano.listo()
@@ -366,8 +314,6 @@ btnRegister?.addEventListener('click', async () => {
   }
 
   if (!data.session) {
-    // El proyecto de Supabase tiene activada la confirmación por email:
-    // la cuenta se crea pero no hay sesión hasta que se confirme.
     showFakeRegisterSuccess()
     return
   }

@@ -1,16 +1,8 @@
-// El enlace de invitación (1298) sin tocar la base ni la página: así se prueba
-// en Node. El enlace, los logros de Embajador y lo que dice la tarjeta.
-//
-// Los logros son los de supabase-migration-referidos.sql: «Embajador» con el
-// primer invitado y «Embajador de oro» con cinco. Si algún día cambian sus
-// cuentas, cambian aquí y allí.
 export const EMBAJADOR = [
   { id: 'embajador', titulo: 'Embajador', cuantos: 1, xp: 50 },
   { id: 'embajador-oro', titulo: 'Embajador de oro', cuantos: 5, xp: 150 },
 ]
 
-// Solo lo que deja pasar el registro (auth.js guarda el padrino si casa con
-// esto); un usuario raro no da enlace, y la tarjeta manda a ponerse uno.
 export const usuarioValido = (u) => /^[a-z0-9_-]{1,40}$/i.test(String(u || ''))
 
 export const enlaceDeInvitacion = (usuario, origen = 'https://pokedoc.es') =>
@@ -19,8 +11,6 @@ export const enlaceDeInvitacion = (usuario, origen = 'https://pokedoc.es') =>
 // El enlace sin «https://» para enseñarlo (cabe en la tarjeta).
 export const enlaceCorto = (enlace) => String(enlace || '').replace(/^https?:\/\/(www\.)?/, '')
 
-// Cuál es el siguiente logro y cuánto falta. Con todos ganados, `siguiente`
-// es null y la barra va llena.
 export function progresoEmbajador(traidos) {
   const n = Math.max(0, Number(traidos) || 0)
   const siguiente = EMBAJADOR.find((l) => n < l.cuantos) || null
@@ -41,12 +31,6 @@ export function textoDeFalta(p) {
 export const textoDeInvitacion = ({ nombre, enlace }) =>
   `${nombre ? `${nombre} te invita a PokeDoc` : 'Te invito a PokeDoc'}: tu colección y lo que vale, cambios con gente de confianza, guías, retos diarios y torneos. Todo gratis.\n${enlace}`
 
-// ── Cada imagen que se comparte invita (1327, G1 del plan 2027) ──
-// La hoja de compartir sabe qué imagen es por el nombre de su fichero; con eso,
-// su QR lleva a /r/<tú>/<qué> y la llegada enseña lo que viste («Su reto de
-// hoy: ¿Le ganas?»). Lo que no se reconoce invita igual, a /r/<tú> a secas.
-// Las rutas de los retos son las de RETOS (js/retos-xp.js): si cambian allí,
-// aquí.
 export const COMPARTIDO = {
   carta: { prefijo: 'carta-del-dia', frase: 'Su reto de hoy: ¿Qué carta es?', boton: 'Jugar el reto', ruta: () => '/carta-del-dia', reto: true },
   caro: { prefijo: 'mas-caro', frase: 'Su reto de hoy: ¿Más caro o más barato?', boton: 'Jugar el reto', ruta: () => '/mas-caro', reto: true },
@@ -61,8 +45,6 @@ export const COMPARTIDO = {
   logro: { prefijo: 'logro-', frase: 'Te ha enseñado un logro suyo', boton: 'Ver sus logros', ruta: (u) => `/usuario/${encodeURIComponent(u)}?ver=logros` },
 }
 
-// Qué es una imagen, por el nombre de su fichero. `expansion-` (una expansión
-// de tu colección) no es `que-expansion-` (el reto): el más largo gana.
 export function compartidoDeNombre(nombre) {
   const n = String(nombre || '').toLowerCase()
   let mejor = null

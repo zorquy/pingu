@@ -1,10 +1,6 @@
-// Lo puro de los mensajes privados (tanda 891): sin DOM y sin Supabase,
-// para que se pruebe en Node. Lo que pinta vive en js/mensajes.js.
 
 export const MAX_FOTOS = 4
 export const MAX_MB_POR_FOTO = 10
-// Dos mensajes seguidos de la misma persona dentro de este margen van
-// pegados (sin repetir avatar ni separación): es un «grupo».
 export const MS_DE_GRUPO = 5 * 60 * 1000
 
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
@@ -29,9 +25,6 @@ export function horaDe(iso) {
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
 }
 
-// Los mensajes en bloques por día, y dentro cada uno sabe si sigue al
-// anterior (misma persona, menos de cinco minutos): así el que pinta no
-// tiene que mirar al vecino.
 export function agruparPorDia(mensajes, ahora = new Date()) {
   const dias = []
   let anterior = null
@@ -51,9 +44,6 @@ export function agruparPorDia(mensajes, ahora = new Date()) {
   return dias
 }
 
-// El id del último mensaje MÍO que la otra persona ya ha leído, o null.
-// «Visto» va debajo de ese y de ningún otro: un «visto» en cada burbuja
-// es ruido, y uno solo dice lo mismo.
 export function ultimoVisto(mensajes, myId, otroLeyoHasta) {
   if (!otroLeyoHasta) return null
   const limite = new Date(otroLeyoHasta).getTime()
@@ -65,8 +55,6 @@ export function ultimoVisto(mensajes, myId, otroLeyoHasta) {
   return visto
 }
 
-// Cuántos mensajes de la otra persona hay después de la última vez que
-// yo leí. Lo eliminado no cuenta: un hueco gris no es nada que leer.
 export function cuentaNoLeidos(mensajes, myId, leiHasta) {
   const limite = leiHasta ? new Date(leiHasta).getTime() : 0
   return (mensajes || []).filter((m) => m.sender_id !== myId && !m.deleted_at && new Date(m.created_at).getTime() > limite).length
@@ -78,9 +66,6 @@ export function adjuntosDe(mensaje) {
   return a.filter((x) => x && typeof x.ruta === 'string' && x.ruta.length)
 }
 
-// Las cartas de un mensaje (1080, «Me interesa»): lo que alguien preguntó
-// del escaparate de una tienda, con lo que era cuando escribió. Van en la
-// misma lista que las fotos, pero sin `ruta`: las fotos no las ven.
 export function cartasDe(mensaje) {
   const a = mensaje?.adjuntos
   if (!Array.isArray(a)) return []
@@ -88,11 +73,6 @@ export function cartasDe(mensaje) {
   return a.filter((x) => x && x.tipo === 'carta' && (typeof x.stock_id === 'string' || x.de === 'coleccion' || x.de === 'catalogo') && (x.card_id || x.product_id))
 }
 
-// EL MENSAJE DE UN CAMBIO (1101, PINGU: «en vez de texto plano, algo más
-// interactivo, con un botón de propuesta»). Desde la migración 1101 lleva un
-// adjunto `{ tipo: 'propuesta', oferta, evento }`; los de antes se
-// reconocen por su texto (los escribe `cambio_avisar`, siempre igual) y van
-// sin oferta: el botón lleva a «En curso» a secas.
 const EVENTOS_POR_TEXTO = [
   [/^Te he mandado una propuesta de cambio/, 'cambio_propuesta'],
   [/^He cambiado la propuesta de cambio/, 'cambio_contraoferta'],
@@ -130,8 +110,6 @@ export function propuestaDe(mensaje) {
   const a = Array.isArray(mensaje?.adjuntos) ? mensaje.adjuntos.find((x) => x && x.tipo === 'propuesta' && x.oferta) : null
   const porTexto = EVENTOS_POR_TEXTO.find(([re]) => re.test(texto))?.[1] || null
   if (!a && !porTexto) return null
-  // Una contraoferta se escribe con el mismo tipo que una propuesta: la
-  // distingue el texto.
   const evento = porTexto === 'cambio_contraoferta' ? porTexto : (a?.evento || porTexto)
   return {
     oferta: a?.oferta || null,
@@ -142,12 +120,6 @@ export function propuestaDe(mensaje) {
   }
 }
 
-// LOS PASOS DE UN TRATO EN LA CONVERSACIÓN, COMO LÍNEAS (1497, PINGU: «buah,
-// esto es una locura… es horrible»; eligió lo recomendado). Cada paso es una
-// línea gris contada como lo diría una persona («Lauyks ha aceptado la
-// propuesta»), no un globo con «Propuesta aceptada · He aceptado tu propuesta.
-// Cuando te llegue lo mío…». `fraseDeEvento` da la frase con quién la hace y la
-// misma sin él, para juntar lo que una persona hace seguido.
 const DINERO = /(\d+(?:[.,]\d+)? €)/
 export function fraseDeEvento(evento, { mia = false, nombre = 'La otra persona', texto = '' } = {}) {
   const n = nombre
@@ -179,12 +151,6 @@ const CIERRAN = new Set(['cambio_anulado', 'cambio_rechazado', 'cambio_hecho', '
 const TITULO_DE_PASADA = { cambio_anulado: 'Propuesta anulada', cambio_rechazado: 'Propuesta rechazada', cambio_hecho: 'Trato hecho', cambio_deshecho: 'Trato deshecho' }
 const JUNTAR_MS = 10 * 60 * 1000
 
-// Cómo se pinta cada mensaje de un trato del hilo: `Map(id → { titulo,
-// extra: [...], pasada, oculta })`. Una propuesta pasada (anulada, rechazada,
-// hecha, deshecha o cambiada por una contraoferta posterior) se queda en su
-// última línea («Propuesta anulada»); lo que una misma persona hace seguido de
-// un mismo trato (en diez minutos, sin nada en medio) va en una línea:
-// «Lauyks ha aceptado la propuesta · ha puesto su Bizum».
 export function lineasDelHilo(mensajes = [], miId = null, nombre = 'La otra persona') {
   const lista = mensajes.filter((m) => !m?.deleted_at)
   const evs = lista.map((m, i) => ({ m, i, p: propuestaDe(m) })).filter((x) => x.p)
@@ -223,8 +189,6 @@ export function lineasDelHilo(mensajes = [], miId = null, nombre = 'La otra pers
   return out
 }
 
-// El adjunto de una línea del escaparate: solo lo que hace falta para
-// pintarla y para que la tienda la encuentre (`stock_id`), nada del coste.
 export function adjuntoDeCarta(linea, tiendaId) {
   if (!linea?.id) return null
   const precio = linea.precio == null ? null : Number(linea.precio)
@@ -236,8 +200,6 @@ export function adjuntoDeCarta(linea, tiendaId) {
   }
 }
 
-// La línea de la bandeja: «Tú: …», «Foto», «2 fotos · texto», «Mensaje
-// eliminado». `foto` dice si lleva icono delante.
 export function resumenDeUltimo(mensaje, mio) {
   if (!mensaje) return { texto: '', foto: false }
   if (mensaje.deleted_at) return { texto: 'Mensaje eliminado', foto: false }
@@ -249,9 +211,6 @@ export function resumenDeUltimo(mensaje, mio) {
   return { texto: `${mio ? 'Tú: ' : ''}${cuerpo}`, foto: n > 0 }
 }
 
-// Qué cabe de lo que alguien quiere adjuntar: lo que pase de MAX_FOTOS
-// contando lo que ya hay se queda fuera, y lo que pese más del tope
-// también. Devuelve las dos listas para poder avisar de lo que no entra.
 export function cabenAdjuntos(actuales, nuevos, { max = MAX_FOTOS, maxMB = MAX_MB_POR_FOTO } = {}) {
   const aceptados = []
   const rechazados = []
@@ -269,8 +228,6 @@ export function cabenAdjuntos(actuales, nuevos, { max = MAX_FOTOS, maxMB = MAX_M
   return { aceptados, rechazados }
 }
 
-// La medida a la que se reduce una foto: el lado mayor a `ladoMax`, y
-// nunca se agranda.
 export function medidaReducida(ancho, alto, ladoMax = 1600) {
   const mayor = Math.max(ancho, alto)
   if (!mayor || mayor <= ladoMax) return { ancho, alto }
@@ -278,21 +235,15 @@ export function medidaReducida(ancho, alto, ladoMax = 1600) {
   return { ancho: Math.max(1, Math.round(ancho * f)), alto: Math.max(1, Math.round(alto * f)) }
 }
 
-// Enter envía solo con teclado de verdad: en el móvil Enter es «línea
-// nueva», como en cualquier app de mensajes.
 export function enterEnvia(evento, conRaton) {
   return !!conRaton && evento.key === 'Enter' && !evento.shiftKey && !evento.isComposing
 }
 
-// FIJAR Y ARCHIVAR (1141). Archivada lo es hasta que llega un mensaje
-// posterior: entonces vuelve sola a la lista (PINGU eligió que sí).
 export function estaArchivada(c) {
   if (!c?.archivadaAt) return false
   return !c.lastMessage || new Date(c.lastMessage.created_at) <= new Date(c.archivadaAt)
 }
 
-// Las fijadas arriba (la última fijada primero) y después por el último
-// mensaje, como siempre. Las archivadas van aparte (`estaArchivada`).
 export function ordenarConversaciones(lista) {
   const fecha = (c) => new Date(c.lastMessage?.created_at || 0).getTime()
   return [...lista].sort((a, b) => {
@@ -302,8 +253,6 @@ export function ordenarConversaciones(lista) {
   })
 }
 
-// LAS REACCIONES (1141): las cuatro del foro, en el mismo orden y con sus
-// iconos (tema.js, `REACCIONES`). Las de un mensaje, contadas y con la tuya.
 export const REACCIONES_MENSAJE = [
   ['like', 'thumbsUp', 'me gusta'],
   ['love', 'heart', 'me encanta'],
@@ -324,9 +273,6 @@ export function citaDe(original, nombreDe) {
   return { id: original.id, quien: nombreDe(original.sender_id), que }
 }
 
-// UNA COMPRA A UNA TIENDA (1250): el adjunto `{ tipo: 'oferta_tienda', oferta,
-// evento }` que deja cada paso de `tienda_oferta_*`. Y de cada oferta, cuál es
-// su ÚLTIMO mensaje (el que lleva la tarjeta viva; los de antes, una línea).
 export function ofertaTiendaDe(mensaje) {
   const a = Array.isArray(mensaje?.adjuntos) ? mensaje.adjuntos.find((x) => x && x.tipo === 'oferta_tienda' && x.oferta) : null
   return a ? { oferta: String(a.oferta), evento: String(a.evento || '') } : null
@@ -340,16 +286,11 @@ export function ultimosDeOfertas(mensajes = []) {
   return new Set(ultimo.values())
 }
 
-// «Pedir fotos» (1251): el adjunto `{ tipo: 'fotos_tienda', stock_id, evento }`
-// de cuando se piden (`fotos_pedidas`) y de cuando se suben (`fotos_subidas`).
 export function fotosTiendaDe(mensaje) {
   const a = Array.isArray(mensaje?.adjuntos) ? mensaje.adjuntos.find((x) => x && x.tipo === 'fotos_tienda' && x.stock_id) : null
   return a ? { stock_id: String(a.stock_id), evento: String(a.evento || '') } : null
 }
 
-// ¿Lleva este enlace a OTRA vista de Mensajes (1267)? Una conversación, la
-// bandeja o «Nueva» se abren sin recargar; un ancla de la misma vista
-// (`#msg-…`, las citas) no es otra vista, y lo de fuera tampoco.
 export function esOtraVistaDeMensajes(href, actual) {
   try {
     const a = new URL(actual)

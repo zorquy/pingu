@@ -1,21 +1,3 @@
-// El calendario de lanzamientos (tanda 656): TODAS las expansiones, del
-// catálogo, con su fecha de salida.
-//
-// Hasta la 656 era una lista corta mantenida a mano desde /admin
-// (`site_settings`, clave `lanzamientos`). PINGU: «podríamos transformar
-// la página en un calendario de lanzamientos REAL, trayéndonos las fechas
-// de la API. Tenemos todo: los nombres, las fechas de salida… dos
-// catálogos, el occidental y el japonés, con un desplegable; el próximo
-// lanzamiento arriba y todos los demás más abajo en orden de fecha. Y que
-// sea automático». Lo es: sale de `tcg_sets`, que llenan el catálogo de
-// TCGGO y las pasadas de precios (fechas y logos incluidos).
-//
-// La lista a mano NO desaparece: queda como COMPLEMENTO para un set
-// anunciado que TCGGO todavía no tiene (se funde por nombre, para no salir
-// dos veces). Sin ella, el día del anuncio el calendario no sabría nada.
-//
-// Las fechas son AAAA-MM-DD y se comparan como texto contra el día de hoy
-// en UTC (como todas las fechas de la casa): el formato ordena solo.
 import { supabase } from './supabase.js'
 import { claveDeVista, pintarUltimaVista, guardarVista, tomarPartes, visiblesDe, vistaAlDia } from './ultima-vista.js'
 import { escapeHtml } from './html.js'
@@ -37,8 +19,6 @@ export function cuentaAtras(dias) {
   return `Faltan ${dias} días`
 }
 
-// La cuenta atrás que corre (788, PA4): días y horas hasta la medianoche
-// (hora de quien mira) del día de salida. Pura: `ahora` en milisegundos.
 export function relojHasta(fecha, ahora = Date.now()) {
   const sale = new Date(`${fecha}T00:00:00`).getTime()
   const ms = sale - ahora
@@ -50,9 +30,6 @@ export function relojHasta(fecha, ahora = Date.now()) {
   return `faltan ${horas} h y ${minutos} min`
 }
 
-// La cuenta atrás en cifras (1210, lo de la portada): días, horas y minutos
-// en tres cajas. Pura. Sin nada que contar (hoy o ya salió), vacía, y el
-// destacado se queda con la frase.
 export function digitosHasta(fecha, ahora = Date.now()) {
   const ms = new Date(`${fecha}T00:00:00`).getTime() - ahora
   if (!Number.isFinite(ms) || ms <= 0) return null
@@ -67,9 +44,6 @@ function relojHtml(fecha, ahora = Date.now()) {
   return `<span class="lanz-digitos" aria-hidden="true">${caja(d.dias, 'día', 'días')}${caja(d.horas, 'hora', 'horas')}${caja(d.minutos, 'min', 'min')}</span><span class="sr-only">${escapeHtml(frase)}</span>`
 }
 
-// UNA cuenta atrás en el destacado (1013, L6): antes decía «Faltan 12 días»
-// y debajo «faltan 11 días y 6 h». Con más de tres días, los días a secas;
-// con tres o menos, la precisa, que es cuando importa.
 export function cuentaDelDestacado(fecha, ahora = Date.now()) {
   const dias = diasHasta(fecha, new Date(ahora).toISOString().slice(0, 10))
   if (dias > 3) return cuentaAtras(dias)
@@ -85,8 +59,6 @@ export function fechaBonita(fecha) {
   return `${d} de ${MESES[m - 1]} de ${a}`
 }
 
-// Los dos catálogos que se pueden mirar, con el nombre de /mi-coleccion
-// (648): «Pokémon» y «Pokémon Japón», como en la API.
 export const CATALOGOS = [
   { mercado: 'WEST', nombre: 'Occidental', bandera: '' },
   { mercado: 'JP', nombre: 'Japonés', bandera: '🇯🇵' },
@@ -95,11 +67,6 @@ export const CATALOGOS = [
 const CLAVE_CATALOGO = 'lanz-catalogo'
 const FECHA = /^\d{4}-\d{2}-\d{2}$/
 
-// De una fila de `tcg_sets` a un evento del calendario. El logo sigue la
-// cadena de la estantería (Scrydex → TCGGO → TCGdex por ruta → TCGdex
-// montado a mano); sin ninguno, el hueco con el icono. El enlace va al
-// catálogo público (/cartas, 649) con el catálogo puesto (`catalogo=`),
-// que es lo que hace que un set japonés abra el catálogo japonés.
 export function eventoDeSet(s, mercado = MERCADO_POR_DEFECTO) {
   return {
     id: String(s.id),
@@ -109,8 +76,6 @@ export function eventoDeSet(s, mercado = MERCADO_POR_DEFECTO) {
     imagen: logosDePago({ market: mercado, ...s })[0] || urlDeLogo(s.logo_path, mercado) || urlDeLogoPorPartes(s.serie_id, s.id, mercado) || null,
     codigo: s.tcg_online_code || null,
     cartas: s.card_count_official || s.card_count_total || null,
-    // El total para el progreso (1152): con las secretas, que también cuentan
-    // como cartas distintas que tienes.
     total: s.card_count_total || s.card_count_official || null,
     // Su expansión en TCGGO, para pedir sus productos (762, Z1).
     tcggo: s.tcggo_id ?? null,
@@ -119,22 +84,13 @@ export function eventoDeSet(s, mercado = MERCADO_POR_DEFECTO) {
   }
 }
 
-// Las filas del catálogo, limpias: con fecha, sin Pocket, y con los
-// hermanos plegados (30th + Classic son UNA expansión). Las escondidas
-// fuera, MENOS las de TCGGO (756): una próxima nace escondida —sin cartas
-// no va al catálogo— y es justo la que tiene que salir aquí.
 export function eventosDelCatalogo(filas, mercado = MERCADO_POR_DEFECTO) {
   const sets = (filas || []).filter((s) => s && s.id && (!s.oculto || s.tcggo_id != null) && FECHA.test(String(s.release_date || '').slice(0, 10)) && esDelTCG(s))
   return plegarHermanos(sets.map((s) => ({ ...s }))).map((s) => eventoDeSet(s, mercado))
 }
 
-// La lista a mano, fundida: solo entra lo que el catálogo NO tiene ya
-// (mismo nombre, sin acentos ni mayúsculas). Un set que está en los dos
-// sitios saldría dos veces, y el del catálogo es el que lleva su página.
 export function fundirConManuales(eventos, manuales) {
   const nombres = new Set(eventos.map((e) => normalizeSearch(e.nombre)))
-  // La fecha de preventa (753) solo la sabe la lista a mano: se le pone
-  // también al set del catálogo que se llama igual.
   const preventas = new Map((manuales || []).filter((m) => m?.nombre && FECHA.test(m.preventa || '')).map((m) => [normalizeSearch(m.nombre), m.preventa]))
   for (const e of eventos) if (preventas.has(normalizeSearch(e.nombre))) e.preventa = preventas.get(normalizeSearch(e.nombre))
   const extra = (manuales || [])
@@ -143,9 +99,6 @@ export function fundirConManuales(eventos, manuales) {
   return [...eventos, ...extra]
 }
 
-// Ordenados por fecha y partidos en lo que viene y lo que ya está: el
-// siguiente es el primero de los futuros. Los pasados, del más reciente
-// al más viejo — TODOS (PINGU: «así podemos tener todos, literal todos»).
 export function partir(eventos, hoy = new Date().toISOString().slice(0, 10)) {
   const todos = [...eventos].sort((a, b) => (a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : a.nombre.localeCompare(b.nombre)))
   const proximos = todos.filter((e) => e.fecha >= hoy)
@@ -153,8 +106,6 @@ export function partir(eventos, hoy = new Date().toISOString().slice(0, 10)) {
   return { siguiente: proximos[0] || null, proximos: proximos.slice(1), pasados }
 }
 
-// Los pasados, por año: con cuatrocientas expansiones japonesas, una lista
-// sin cortes no se recorre; con el año como rótulo, sí.
 export function porAnno(eventos) {
   const grupos = []
   for (const e of eventos) {
@@ -166,8 +117,6 @@ export function porAnno(eventos) {
   return grupos
 }
 
-// El catálogo que se mira: la dirección manda (`?catalogo=JP`), después lo
-// que se eligió la última vez, después el occidental.
 export function catalogoElegido(search = '', guardado = null) {
   const pedido = new URLSearchParams(search).get('catalogo')
   if (CATALOGOS.some((c) => c.mercado === pedido)) return pedido
@@ -195,8 +144,6 @@ async function manuales() {
   }
 }
 
-// Lo que se enseña de un catálogo. La lista a mano solo se funde con el
-// occidental: es donde se anuncian los sets que TCGGO aún no tiene.
 export async function cargarCalendario(mercado) {
   const [filas, aMano] = await Promise.all([filasDelCatalogo(mercado), mercado === 'WEST' ? manuales() : []])
   return partir(fundirConManuales(eventosDelCatalogo(filas, mercado), aMano))
@@ -205,8 +152,6 @@ export async function cargarCalendario(mercado) {
 // ── Pintar ──
 const MESES_CORTOS = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC']
 
-// Un logo que no llega se esconde y queda el nombre, que siempre está: una
-// tarjeta con un rectángulo roto no es una tarjeta.
 const logoHtml = (e, clase) => (e.imagen
   ? `<img class="${clase}" src="${escapeHtml(e.imagen)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.hidden=true" />`
   : `<span class="${clase} lanzamiento-logo-hueco">${icons.cards(22)}</span>`)
@@ -218,11 +163,6 @@ const detalleHtml = (e) => [
   e.manual ? 'anunciado' : '',
 ].filter(Boolean).join(' · ')
 
-// Cada set es un evento de agenda: el bloque de la fecha a la izquierda,
-// la tarjeta con el logo al lado —que es un ENLACE a su página— y la
-// cuenta atrás (o «Ya salió», apagado) de pastilla.
-// LO QUE VIENE (1217): una fila por set, al lado del cartel: el día en
-// calendario, el nombre con lo que falta y el logo a la derecha.
 function eventoHtml(e, futuro) {
   const [a, m, d] = String(e.fecha).split('-').map(Number)
   const etiqueta = e.href ? 'a' : 'div'
@@ -245,10 +185,6 @@ function eventoHtml(e, futuro) {
     </div>`
 }
 
-// YA EN TIENDAS, EN FILAS (1152, D2). Cada set ya salido era una caja de
-// 220 px en el móvil (un año, dos pantallas). Ahora una fila de 48: día,
-// logo, nombre y, con cuenta, tu progreso en un anillo (lo rellena
-// `pintarProgreso`).
 function filaHtml(e) {
   const [a, m, d] = String(e.fecha).split('-').map(Number)
   const etiqueta = e.href ? 'a' : 'div'
@@ -264,9 +200,6 @@ function filaHtml(e) {
   </${etiqueta}>`
 }
 
-// Cuántas tienes de cada set (1152): `coleccion_por_set` cuenta las
-// distintas en la base; aquí se suman los hermanos al padre con la misma
-// regla que plegó la lista. Pura, para probarla.
 export function progresoPorSet(filas) {
   const m = new Map()
   for (const f of filas || []) {
@@ -277,8 +210,6 @@ export function progresoPorSet(filas) {
   return m
 }
 
-// Sin sesión o sin la migración, no se pinta nada (no es «0 de 191»: es que
-// no se sabe, la 319).
 async function pintarProgreso(mercado) {
   const { data: { session } = {} } = await supabase.auth.getSession().catch(() => ({ data: {} }))
   if (!session) return
@@ -295,27 +226,17 @@ async function pintarProgreso(mercado) {
     prog.textContent = total ? `${n}/${total}` : String(n)
     prog.hidden = false
     prog.classList.toggle('lanz-fila-prog-cero', n === 0)
-    // Con la cuenta a la vista sobra «191 cartas» (que son las oficiales, y
-    // al lado de «/252» parecería otro número del mismo set).
     const sub = fila.querySelector('.lanz-fila-sub')
     if (sub && total) sub.hidden = true
-    // El anillo (1210): lo que llevas, en el color de la sección, alrededor
-    // de la cuenta (`--pct`, de 0 a 100).
     if (total) {
       const pct = Math.min(100, Math.round((n / total) * 100))
       prog.classList.add('lanz-anillo')
       prog.style.setProperty('--pct', String(pct))
-      // En la baldosa (1217) el anillo lleva el tanto por ciento; la cuenta
-      // exacta va debajo, pequeña.
       prog.dataset.pct = `${pct} %`
     }
   }
 }
 
-// EL CARTEL (1217, la maqueta de «La web como la portada»): la fecha arriba,
-// el logo grande, la cuenta atrás en tres cajas, «Avísame» con las cartas al
-// lado y los dos sobres girados abajo a la derecha (los pone
-// lanzamientos-productos.js). En el dorado de Colección.
 function destacadoHtml(e) {
   return `
     <div class="lanzamiento-destacado lanz-cartel">
@@ -344,8 +265,6 @@ async function pintar(mercado) {
   try {
     cal = await cargarCalendario(mercado)
   } catch {
-    // Tres finales distintos no caben en un `return` (la 510): esto es
-    // «no se ha podido preguntar», que no es «no hay nada».
     vistaAlDia()
     $('lanzamientosCargando')?.classList.add('hidden')
     $('lanzamientosError')?.classList.remove('hidden')
@@ -357,8 +276,6 @@ async function pintar(mercado) {
   if ($('lanzNProximos')) $('lanzNProximos').textContent = String((siguiente ? 1 : 0) + proximos.length)
   if ($('lanzNPasados')) $('lanzNPasados').textContent = String(pasados.length)
   if (!siguiente && !pasados.length) {
-    // Las listas se vacían de verdad: escondidas con lo del otro catálogo
-    // dentro, lo guardado llevaría lo que no es.
     for (const id of ['proximoDestacado', 'listaProximos', 'listaPasados']) $(id).innerHTML = ''
     $('lanzamientosVacio').classList.remove('hidden')
     guardar()
@@ -380,15 +297,11 @@ async function pintar(mercado) {
     $('seccionProximos').classList.remove('hidden')
   }
   if (pasados.length) {
-    // En baldosas sin años de rótulo (1217, la maqueta): la fecha de cada
-    // una ya lleva su año, y el orden sigue siendo el de `porAnno`.
     $('listaPasados').innerHTML = porAnno(pasados).flatMap((g) => g.eventos).map(filaHtml).join('')
     $('cuantosPasados').textContent = `${pasados.length} ${pasados.length === 1 ? 'expansión' : 'expansiones'}`
     $('seccionPasados').classList.remove('hidden')
   }
   guardar()
-  // Tu progreso en lo que ya salió (1152): después de guardar, que lo de
-  // la última vista no lleve los números de otra persona.
   if (pasados.length) void pintarProgreso(mercado).catch(() => {})
   // «Avísame» en lo que viene (753): llega después, por su cuenta.
   if (siguiente) import('./lanzamientos-avisos.js').then((m) => m.montarAvisos(cal, mercado)).catch(() => {})
@@ -397,8 +310,6 @@ async function pintar(mercado) {
 }
 
 function init() {
-  // «Compartir» del cartel (1336): la pieza del lanzamiento, con su logo y lo
-  // que falta, en la hoja de compartir (la misma de /admin → Redes).
   $('proximoDestacado')?.addEventListener('click', async (ev) => {
     if (!ev.target.closest('[data-lanz-compartir]') || !pintar.siguiente) return
     const [{ piezaDeLanzamiento }, { compartirPieza }] = await Promise.all([import('./redes-textos.js'), import('./redes-compartir.js')])
@@ -413,8 +324,6 @@ function init() {
   let mercado = catalogoElegido(location.search, guardado)
   sel.innerHTML = CATALOGOS.map((c) => `<option value="${c.mercado}">${escapeHtml(c.nombre)}</option>`).join('')
   sel.value = mercado
-  // Los botones con bandera (675), como el selector de Mi colección: el
-  // select sigue mandando; cada botón le pone su valor y dispara change.
   const seg = $('lanzVistaSeg')
   const pintarSeg = () => {
     if (!seg) return
@@ -439,6 +348,4 @@ function init() {
   void pintar(mercado)
 }
 
-// Solo en el navegador: en Node (las pruebas) el módulo se importa por
-// sus funciones puras y no hay documento que pintar.
 if (typeof document !== 'undefined') init()

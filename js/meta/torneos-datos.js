@@ -1,6 +1,3 @@
-// Las consultas de «Por torneo» (tandas 1421 y 1422). Directas a las tablas
-// del meta, que lee todo el mundo (políticas `meta_torneos_leer` y
-// `meta_resultados_leer`): sin migración.
 import { supabase } from '../supabase.js'
 import { POR_PAGINA, TOP, desdeDePeriodo } from './torneos-nucleo.js'
 
@@ -14,8 +11,6 @@ function fallo(error) {
   return new Error(error?.message ? `No se han podido leer los torneos: ${error.message}` : 'No se han podido leer los torneos.')
 }
 
-// Los torneos del periodo, del más reciente al más viejo (a igualdad de día,
-// el más grande primero). Se pide uno de más para saber si hay otra página.
 export async function listaDeTorneos({ dias, fuente = null, desde = 0 }) {
   let q = supabase.from('meta_torneos').select(COLUMNAS_TORNEO).gte('fecha', desdeDePeriodo(dias))
   if (fuente) q = q.eq('fuente', fuente)
@@ -60,8 +55,6 @@ export async function clasificacionDe(id) {
   return fuera
 }
 
-// Quiénes tienen lista guardada (solo los de arriba: 32 de un oficial, 64 de
-// uno de PokeDoc). Sin la lista: solo el id del jugador.
 export async function conListaDe(id) {
   const { data, error } = await supabase.from('meta_resultados').select('jugador').eq('torneo_id', id).not('lista', 'is', null)
   if (error) return new Set()

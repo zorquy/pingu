@@ -1,9 +1,3 @@
-// El medallero de los cursos: la mejor medalla de cada persona en cada
-// curso, leída de course_attempts (la medalla la pone el disparador de
-// la base al guardar la partida, ver supabase-migration-cursos-juego).
-//
-// Como toda la capa de datos del juego, aquí nada lanza: sin migración,
-// sin sesión o sin partidas se devuelve vacío y quien pinta no pinta.
 import { supabase } from './supabase.js'
 import { icons } from './icons.js'
 
@@ -32,10 +26,6 @@ export async function medallasPorCurso(userId) {
   }
 }
 
-// Cuántos cursos DISTINTOS tiene en oro cada una de estas personas:
-// { user_id: 3 }. Para la columna del autor del foro. Las partidas son
-// públicas (salvo actividad oculta), así que esto funciona con
-// cualquiera, no solo con uno mismo.
 export async function orosPorUsuario(userIds) {
   const unicos = [...new Set((userIds || []).filter(Boolean))]
   if (!unicos.length) return {}

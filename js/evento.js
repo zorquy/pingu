@@ -1,8 +1,3 @@
-// El modo evento (tanda 794 como «feria», 1029): tu QR y tus listas de
-// «busco» y «doy» EN CARTAS, guardadas en el móvil con sus fotos. En un
-// pabellón no hay cobertura: si no se puede preguntar, se enseña lo último
-// que se guardó y cuándo. El QR lleva a /evento/<usuario>: la ficha de esa
-// persona abierta por Cambios, que ve cualquiera (1030).
 import { supabase } from './supabase.js'
 import { getSession, getProfile, escapeHtml, avatarStyle, getInitial } from './app.js'
 import { icons } from './icons.js'
@@ -27,8 +22,6 @@ export function enlaceDeEvento(perfil, origen = 'https://pokedoc.es') {
 }
 export const enlaceDeFeria = enlaceDeEvento
 
-// El texto que se copia o se comparte: una línea por carta, con su número y
-// las copias. Sin HTML: va a un chat o a una nota.
 export function textoDeLista(titulo, filas) {
   return [titulo, ...filas.map((f) => `• ${f.nombre}${f.num ? ` (${f.num})` : ''}${f.n > 1 ? ` ×${f.n}` : ''}`)].join('\n')
 }
@@ -40,9 +33,6 @@ function guardar(d) {
   try { localStorage.setItem(CLAVE, JSON.stringify(d)) } catch {}
 }
 
-// `user_wants` NO tiene columna `market` (la 624: pedirla rompe la consulta
-// ENTERA, y así salió la primera 1029 en producción): lo que busca alguien
-// se resuelve primero en el occidental y lo que no aparece, en el japonés.
 async function fichas(lineas) {
   const { cartasPorClaves, claveDeCarta } = await import('./mi-coleccion/datos.js')
   const mapa = await cartasPorClaves(lineas)
@@ -51,13 +41,6 @@ async function fichas(lineas) {
   return (l) => mapa.get(claveDeCarta(l.card_id, l.market)) || mapa.get(claveDeCarta(l.card_id, 'JP')) || null
 }
 
-// Cada fila lleva lo justo para pintarse sin red: nombre, número, la
-// dirección de la foto (la primera de la cadena, que es la que se guarda) y
-// la carta entera para la imagen y el CSV.
-// Desde la 1042 también la expansión (para filtrar y ordenar) y el precio,
-// calculado AQUÍ y guardado con lo demás: sin cobertura también se ve.
-// La versión va con el número (1047): «SVP 205 · Holo». De lo que das, si no
-// es la normal; de lo que buscas, la que pides (`deseo`).
 function fila(l, carta, precio = null, { deseo = false } = {}) {
   const c = carta || { id: l.card_id, market: l.market, local_id: '' }
   const cadena = c.set_id ? cadenaDeEscaneo(c) : []
@@ -66,8 +49,6 @@ function fila(l, carta, precio = null, { deseo = false } = {}) {
   return { id: l.card_id, market: c.market || l.market || 'WEST', n: l.cambio || l.cantidad || 1, idioma: l.idioma || null, nombre: carta ? nombreDeCarta(carta) : l.card_id, num, set: carta ? nombreDeSet(carta.tcg_sets) || carta.set_id : '', setDia: carta?.tcg_sets?.release_date || '', local: carta?.local_id || '', precio, foto: cadena[0] || '', cadena, carta: c, ruta: rutaDeCarta(c) }
 }
 
-// Lo que se ve de una lista (1042): el texto busca en nombre, número y
-// expansión; el orden por defecto, por expansión (la más nueva primero).
 export function filtrarLista(filas = [], { texto = '', catalogo = '', set = '', orden = 'set' } = {}) {
   const q = normalizeSearch(texto || '')
   const dentro = filas.filter((f) =>
@@ -111,9 +92,6 @@ async function pedir(sesion) {
   }
 }
 
-// Tus listas de «La quiero» (1057), para enseñar UNA en el evento (1058).
-// Se guardan con lo demás, para el pabellón sin cobertura. Sin la migración,
-// ninguna.
 async function listasDeseo(userId) {
   const [l, i] = await Promise.all([
     supabase.from('user_want_lists').select('id,nombre,color').eq('user_id', userId).order('created_at'),
@@ -123,8 +101,6 @@ async function listasDeseo(userId) {
   return (l.data || []).map((x) => ({ ...x, cartas: (i.data || []).filter((f) => f.list_id === x.id).map((f) => f.card_id) }))
 }
 
-// LA LISTA DEL EVENTO (1058): «Busco» enseña solo esa lista y el QR la
-// lleva (/evento/<usuario>?lista=<id>), que es lo que ve quien lo escanea.
 const CLAVE_LISTA = 'pd-evento-lista'
 let listaDeseo = (() => {
   const deLaDireccion = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('lista') : null
@@ -143,9 +119,6 @@ const filasDe = (d, cual) => {
   return (d.busco || []).filter((f) => ids.has(f.id))
 }
 
-// Las fotos, guardadas en la Cache API «a ciegas» (no-cors): la respuesta es
-// opaca pero el navegador la sirve igual al <img>. Se piden en segundo plano
-// y de pocas en pocas, para no pelearse con la página.
 async function guardarFotos(d) {
   if (!('caches' in window)) return
   try {
@@ -178,8 +151,6 @@ function listaHtml(filas) {
   return `${rotulo('WEST', occ.length)}${occ.map(cartaHtml).join('')}${rotulo('JP', jp.length)}${jp.map(cartaHtml).join('')}`
 }
 
-// Los desplegables se rehacen con lo que hay en la lista abierta: una
-// expansión que no tiene ninguna carta no se ofrece.
 function pintarFiltros(filas) {
   const sets = new Map()
   for (const f of filas) if (f.set) sets.set(f.set, (sets.get(f.set) || 0) + 1)
@@ -215,8 +186,6 @@ function pintarLista() {
   for (const b of ['eventoCopiar', 'eventoImagen', 'eventoExportar']) { const el = $(b); if (el) el.disabled = !filas.length }
 }
 
-// El pase (1042): el QR en su recuadro blanco —el blanco es lo que hace que
-// se lea—, con quién eres y la marca encima, nunca dentro del código.
 function paseHtml(d) {
   const p = d.perfil || { username: d.usuario, display_name: d.nombre }
   return `<div class="evento-pase-cab">
@@ -268,8 +237,6 @@ async function imagen() {
 
 async function exportar() {
   try {
-    // El mismo CSV que exporta Mi colección (580); el fichero se baja aquí
-    // porque `importar.js` arrastra la pantalla de importar entera (299).
     const { exportarCsv } = await import('./mi-coleccion/importar-csv.js')
     const filas = filasDe(datos, lista)
     const csv = exportarCsv(filas.map((f) => ({ card_id: f.id, market: f.market, idioma: f.idioma || '', cantidad: f.n })), (l) => filas.find((f) => f.id === l.card_id)?.carta || {})
@@ -296,9 +263,6 @@ function ampliar() {
   navigator.wakeLock?.request?.('screen').then((l) => $('eventoGrande').addEventListener('close', () => l.release().catch(() => {}), { once: true })).catch(() => {})
 }
 
-// «Con precio» se recuerda en este navegador: es cómo te gusta mirarla tú.
-// Desde la 1427 viene ENCENDIDO (PINGU vio las cartas sin precio en las
-// capturas): en una mesa de cambios el precio es lo primero que se pregunta.
 const CLAVE_PRECIO = 'pd-evento-precio'
 function ponerConPrecio(si) {
   $('eventoConPrecio').setAttribute('aria-pressed', String(si))
@@ -306,8 +270,6 @@ function ponerConPrecio(si) {
   try { localStorage.setItem(CLAVE_PRECIO, si ? '1' : '0') } catch {}
 }
 
-// Los iconos que solo usa esta página van aquí y no en icons.js, que baja
-// la portada (651: el de descargar no cabía).
 const trazo = (d) => `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`
 const ICONOS_EVENTO = {
   copy: trazo('<rect x="9" y="9" width="12" height="12" rx="2"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path>'),
@@ -365,8 +327,6 @@ async function iniciar() {
     pintar(d, false)
     void guardarFotos(d)
   } catch (err) {
-    // Sin cobertura, lo guardado; y si es otra cosa, se dice cuál (la 510:
-    // un «prueba con cobertura» escondía un 42703 de la base).
     if (guardado) pintar(guardado, true)
     else $('eventoQr').innerHTML = `<p class="empty-state">No se han podido traer tus listas${navigator.onLine === false ? '. Prueba con cobertura.' : `: ${escapeHtml(err?.message || 'inténtalo en un momento')}`}</p>`
   }

@@ -1,6 +1,3 @@
-// Ninguna página vacía sin salida (tanda 1325, D2 del plan): el molde común
-// de un vacío. La mascota, qué irá aquí y dos salidas que hacen algo. Quien
-// llega a una pantalla vacía y no ve un botón, se va.
 import { escapeHtml } from './html.js'
 
 // salidas: [{ texto, href, principal }] (la primera es la principal si nadie dice).

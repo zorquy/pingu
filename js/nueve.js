@@ -1,9 +1,3 @@
-// Mis 9 cartas (tanda 566): nueve huecos, un buscador y una imagen para
-// compartir. El porqué largo, en SCHEMA.md.
-//
-// Se juega SIN cuenta: lo elegido vive en el navegador. Si para empezar
-// hubiera que registrarse, nadie empezaría — la cuenta se pide al final,
-// cuando ya tienes algo que querrías conservar.
 import { escapeHtml, getSession, getProfile } from './app.js'
 import { showToast } from './toast.js'
 import { cadenaDeEscaneo } from './escaneo-carta.js'
@@ -26,8 +20,6 @@ function cargar() {
     const guardado = JSON.parse(localStorage.getItem(CLAVE) || 'null')
     if (Array.isArray(guardado) && guardado.length === HUECOS) huecos = guardado
   } catch {
-    // Un JSON roto en el navegador no es motivo para no jugar: se empieza
-    // de cero.
   }
 }
 
@@ -39,11 +31,6 @@ function guardar() {
   }
 }
 
-// ── La foto de una carta ──
-//
-// La cadena de siempre (`cadenaDeEscaneo`), que ya sabe de Scrydex, de
-// TCGdex y de Limitless. Para el hueco vale la pequeña; para la imagen
-// que se comparte, la grande.
 const fotos = (c, calidad = 'low') => cadenaDeEscaneo(c, c?.tcg_sets?.tcg_online_code || null, calidad)
 
 function fotoHtml(c, clase) {
@@ -162,14 +149,6 @@ function menuDeHueco(i) {
   )
 }
 
-// ── La imagen ──
-//
-// 1080 × 1350, que es el retrato de Instagram y se ve entero en X. Se
-// dibuja en el navegador con un canvas; una imagen de otro dominio solo
-// se puede dibujar si ese dominio da permiso (CORS), así que cada foto se
-// prueba directa y, si no deja, por nuestra función `imagen-carta`, que
-// la sirve con el permiso puesto. Si tampoco, el nombre en su hueco: una
-// imagen con un hueco en blanco no se comparte.
 const ANCHO = 1080
 const ALTO = 1350
 
@@ -179,8 +158,6 @@ async function pintarImagen() {
   const ctx = lienzo.getContext('2d')
   const mias = huecos.slice()
   const tarea = (pintando = (async () => {
-    // Los colores van a pelo porque esto NO es la página: es una imagen
-    // que se ve en Instagram, y allí no hay tema claro ni oscuro.
     await document.fonts.ready
     ctx.fillStyle = '#10141c'
     ctx.fillRect(0, 0, ANCHO, ALTO)
@@ -196,10 +173,6 @@ async function pintarImagen() {
     ctx.font = '500 30px Inter, sans-serif'
     ctx.fillStyle = 'rgba(255,255,255,0.78)'
     ctx.fillText(yo?.username ? `de @${yo.username} · Pokémon TCG` : 'favoritas de Pokémon TCG', ANCHO / 2, 138)
-    // Tres por tres, con la proporción de una carta. A 252 de ancho las
-    // tres filas acaban en 1292 y dejan sitio al pie: con 270, la tercera
-    // fila se salía por abajo y el «pokedoc.es» caía encima de las cartas
-    // (se vio en la primera imagen generada).
     const cw = 252
     const ch = Math.round((cw * 342) / 245)
     const hueco = 30
@@ -262,15 +235,9 @@ async function init() {
     const b = e.target.closest('[data-elegir]')
     if (b) elegir(b.dataset.elegir)
   })
-  // Pulsar fuera cierra el diálogo (el formulario de dentro lo cierra con
-  // la ✕ por `method="dialog"`).
   $('nvElegir').addEventListener('click', (e) => {
     if (e.target === e.currentTarget) e.currentTarget.close()
   })
-  // Escape CIERRA el diálogo también con el cursor en el buscador (tanda
-  // 573). Un `<input type="search" enterkeyhint="search">` se queda la tecla para borrar el
-  // texto, y el diálogo no se enteraba: la gente pulsaba Escape y se
-  // quedaba dentro con la caja vacía.
   $('nvElegir').addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return
     e.preventDefault()

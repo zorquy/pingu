@@ -1,11 +1,3 @@
-// El constructor de mazos (/constructor): a la izquierda el mazo, a la
-// derecha el buscador, como el builder de Limitless — que es lo que la
-// comunidad ya sabe usar — pero en español, con la regla de la
-// reimpresión de /torneo y guardado en tu cuenta de PokeDoc.
-//
-// Las reglas, los formatos de texto y los enlaces viven en
-// constructor/nucleo.js (sin DOM, probados en Node); la base, en
-// constructor/datos.js. Aquí solo se pinta y se escucha.
 import { getSession, escapeHtml } from './app.js'
 import { supabase } from './supabase.js'
 import { showToast } from './toast.js'
@@ -55,16 +47,7 @@ const estado = {
   formato: 'standard',
   publico: false,
   entradas: new Map(), // id de carta → { carta, n }
-  // La carta que hace de portada en «Mazos» (tanda 413). Null = la
-  // elige el constructor al guardar; con una puesta, se respeta mientras
-  // siga en el mazo — antes se recalculaba en CADA guardado y pisaba la
-  // que hubieras elegido en «Mazos».
   portada: null,
-  // …o aunque NO esté, si se eligió de fuera: en «Mazos» se puede
-  // buscar cualquier carta de portada, y el constructor solo elige entre
-  // las del mazo, así que una portada que no está en él la ha puesto
-  // alguien a propósito. Una que sí estaba y se ha quitado del mazo deja
-  // de valer: el mazo ya es otro.
   portadaDeFuera: false,
   historia: [],
   cambiado: false,
@@ -116,9 +99,6 @@ function ponerCopias(carta, n, { conHistoria = true } = {}) {
   }
   const actual = copiasDe(carta.id)
   let nuevo = Math.max(0, Math.min(60, n))
-  // El tope de 4 por nombre se aplica al AÑADIR, no al importar: una
-  // lista pegada con 5 se deja entrar (y se avisa) para que la persona
-  // vea qué le pasa a su lista en vez de perder una copia sin saberlo.
   if (nuevo > actual && !esEnergiaBasica(carta)) {
     const libres = MAX_POR_NOMBRE - copiasDelNombre(carta)
     if (libres <= 0) {
@@ -144,12 +124,6 @@ function marcarCambio() {
   actualizarContadoresBusqueda()
 }
 
-// ── El borrador en el navegador ──
-//
-// Es una comodidad, no el guardado: permite cerrar la pestaña (o ir a
-// iniciar sesión para guardar) sin perder el mazo. Por eso todo va en
-// try/catch — en una ventana privada no hay localStorage y la página
-// tiene que funcionar igual.
 function guardarBorrador() {
   if (estado.soloLectura) return
   try {
@@ -178,14 +152,6 @@ function leerBorrador() {
   }
 }
 
-// ── Pintar el mazo ──
-// La imagen de una carta, con su cadena de respaldos (tanda 413). Hasta
-// ahora era la del espejo y, si no había, NADA: las promos de Mega
-// Evolución (MEP) no tienen escaneo en TCGdex y salían como una caja con
-// el nombre — «en el constructor muchas cartas no se ven». La CDN de
-// Limitless sí las tiene por código y número, que es la misma cadena que
-// ya usaban el laboratorio, la ficha y el catálogo (js/escaneo-carta.js).
-// Las energías básicas, con la suya del 30 aniversario.
 function cadenaDeImagen(carta, calidad = 'low') {
   if (!carta.image_path && esEnergiaBasica(carta)) {
     const e = imagenDeEnergiaBasica(carta, calidad === 'high' ? 'LG' : 'SM')
@@ -196,8 +162,6 @@ function cadenaDeImagen(carta, calidad = 'low') {
 }
 
 function imagenHtml(carta, calidad = 'low') {
-  // El nombre va DEBAJO de la imagen: si no contesta nadie, la imagen se
-  // quita y queda el nombre — nunca un hueco sin nada (CLAUDE.md, 321).
   const attrs = atributosDeEscaneo(cadenaDeImagen(carta, calidad))
   return `<span class="cm-sin-imagen">${escapeHtml(nombreVisible(carta))}</span>${attrs ? `<img ${attrs} alt="" width="245" height="342" loading="lazy" />` : ''}`
 }
@@ -217,8 +181,6 @@ function pintarMazo() {
   $('cmTotal').classList.toggle('cm-total-pasa', n > 60)
   $('cmTotal').style.setProperty('--lleno', `${Math.min(n, 60) / 60 * 360}deg`)
   $('cmTabCuenta').textContent = n
-  // Orden ESTABLE: pulsar «+» no puede cambiar de sitio la carta (ver
-  // seccionesDelMazo). El texto de TCG Live sí ordena por copias.
   const secciones = seccionesDelMazo(entradas, { estable: true })
   const suma = (l) => l.reduce((s, e) => s + e.n, 0)
   pintarHero(secciones.P)
@@ -240,9 +202,6 @@ function pintarMazo() {
     sello.textContent = `${v.problemas.length} ${v.problemas.length === 1 ? 'cosa por revisar' : 'cosas por revisar'}`
     sello.className = 'cm-sello cm-sello-mal'
   }
-  // El sello es el botón que abre los avisos; sin avisos no abre nada. Y
-  // con el mazo vacío no hay nada que sellar: un botón sin texto se leía
-  // como «botón» a secas.
   sello.classList.toggle('hidden', !entradas.length)
   sello.disabled = !hayAvisos
   if (!hayAvisos) estado.avisosAbiertos = false
@@ -251,15 +210,10 @@ function pintarMazo() {
   problemas.innerHTML = v.problemas.map((p) => `<li>${escapeHtml(p.texto)}</li>`).join('')
   problemas.classList.toggle('hidden', !hayAvisos || !estado.avisosAbiertos)
 
-  // Se repinta el mazo entero, pero SIN mover su scroll: se guarda la
-  // posición y se construye todo fuera antes de cambiarlo de una vez, así
-  // que el contenedor nunca se queda vacío (y a cero) entre medias.
   const cont = $('cmMazo')
   const scroll = cont.scrollTop
   cont.dataset.modo = estado.modo
   $('cmVacio').classList.toggle('hidden', entradas.length > 0)
-  // Con el mazo vacío, fuera lo que no hace nada sin cartas (1155): probar,
-  // compartir y deshacer (si no hay nada que deshacer). Vuelven con la primera.
   $('cmAcciones').classList.toggle('cm-sin-cartas', entradas.length === 0)
   document.querySelector('.cm-resumen')?.classList.toggle('cm-sin-cartas', entradas.length === 0)
   const nuevas = document.createDocumentFragment()
@@ -308,9 +262,6 @@ function filaHtml(e, mal) {
     </div>`
 }
 
-// La regla de la reimpresión necesita a la base: se pide solo por los
-// nombres con marca vieja que no se hayan preguntado ya, y al volver se
-// repinta. Así una carta vieja con reimpresión legal no sale en rojo.
 function pedirReimpresiones(entradas) {
   if (estado.formato === 'libre') return
   const viejas = entradas
@@ -349,8 +300,6 @@ async function buscar({ mas = false } = {}) {
   $('cmMas').disabled = true
   try {
     const r = await buscarCartas({ ...filtros(), desde: busqueda.desde, limite: 60 })
-    // Si mientras tanto se ha lanzado otra búsqueda, esta ya no vale:
-    // pintarla mezclaría resultados de dos consultas.
     if (turno !== busqueda.turno) return
     if (r.sinFiltro) {
       $('cmResultados').innerHTML = '<p class="subtext cm-cargando">Escribe un nombre o elige una colección para ver cartas.</p>'
@@ -400,8 +349,6 @@ function pintarResultados(nuevas) {
   $('cmMas').classList.toggle('hidden', busqueda.desde >= busqueda.total)
 }
 
-// El numerito de «ya lo llevas» en cada resultado, sin repintar la
-// rejilla entera (que haría saltar las imágenes).
 function actualizarContadoresBusqueda() {
   document.querySelectorAll('#cmResultados .cm-resultado').forEach((el) => {
     const n = copiasDe(el.dataset.id)
@@ -434,8 +381,6 @@ function cerrarModal() {
 let cartaAbierta = null
 function abrirCarta(carta) {
   cartaAbierta = carta
-  // La grande recorre la misma cadena que la pequeña, de un sitio al
-  // siguiente.
   const cadena = cadenaDeImagen(carta, 'high')
   const img = $('cmCartaImg')
   img.src = cadena.shift() || ''
@@ -459,17 +404,10 @@ function pintarCartaAbierta() {
   $('cmCartaMenos').disabled = n === 0 || estado.soloLectura
   $('cmCartaMas').disabled = estado.soloLectura
   const t = Math.max(total(), 60)
-  // Lo que más se pregunta al ajustar un mazo: con estas copias, ¿cuántas
-  // veces la tengo en la mano inicial?
-  // La cifra cuenta TODAS las copias del nombre (dos de SVI y dos de PAF son
-  // cuatro para robarla), así que la frase dice esas y no las de esta
-  // impresión: «con 2 copias, el 40 %» era la cifra de cuatro.
   const delNombre = copiasDelNombre(cartaAbierta)
   $('cmCartaProbabilidad').textContent = n
     ? `Con ${delNombre} ${delNombre === 1 ? 'copia' : 'copias'}${delNombre > n ? ` (contando las otras impresiones)` : ''}, la tienes en la mano inicial el ${Math.round(probabilidadEnMano(delNombre, t) * 100)} % de las veces.`
     : `Con 1 copia la tendrías en la mano inicial el ${Math.round(probabilidadEnMano(1, t) * 100)} % de las veces; con 4, el ${Math.round(probabilidadEnMano(4, t) * 100)} %.`
-  // «Usar de portada» (tanda 413): solo con la carta en el mazo, y si ya
-  // lo es, lo dice en vez de ofrecerlo.
   const portada = $('cmCartaPortada')
   if (portada) {
     const esLa = elegirPortada() === cartaAbierta.id
@@ -522,8 +460,6 @@ async function importar() {
   }
 }
 
-// Lo común al texto y a la imagen: resolver las líneas contra el espejo,
-// meterlas en el mazo y contar lo que no ha salido limpio.
 async function importarLineas(lineas, ilegibles = []) {
   const res = $('cmImportarResultado')
   const { resueltas, sinResolver } = await resolverLineas(lineas)
@@ -542,13 +478,6 @@ async function importarLineas(lineas, ilegibles = []) {
   }
 }
 
-// ── Importar desde una imagen de Limitless ──
-//
-// El reconocimiento (js/constructor/imagen.js) y su base de huellas
-// (~3 MB) solo se bajan la primera vez que alguien lo usa: el resto de
-// la página no los necesita. Cada carta reconocida sale en una fila con
-// su recorte al lado, para poder corregir la carta o las copias antes de
-// importar — las dudosas, en amarillo.
 let modoImportar = 'texto'
 let filasImagen = null
 let dbImagen = null
@@ -582,10 +511,6 @@ async function leerImagenSubida(fichero) {
   $('cmImagenFilas').innerHTML = ''
   $('cmImportarBoton').disabled = true
   try {
-    // Una imagen exportada por PokeDoc lleva la lista en texto dentro
-    // (tanda 421): si sigue ahí, la importación es EXACTA y no hace falta
-    // reconocer nada. Se pasa al modo texto con la lista escrita, para
-    // revisarla antes de pulsar «Importar» como con cualquier otra.
     const { sacarLista } = await import('./lista-en-png.js')
     const incrustada = sacarLista(new Uint8Array(await fichero.arrayBuffer()))
     if (turno !== turnoImagen) return
@@ -691,16 +616,9 @@ function aplicarImportacion(piezas) {
   marcarCambio()
 }
 
-// ── Una posición del laboratorio que llega por un enlace (tanda 515) ──
-//
-// /constructor#pos=…: la mesa viene entera detrás del `#` (constructor/
-// posicion-compartida.js). Las cartas se piden al catálogo por su id; las
-// que ya no estén se juegan con el nombre y el tipo que trae el enlace.
 async function abrirPosicionDelEnlace(id = null) {
   const P = await import('./constructor/posicion-compartida.js')
   let hash = location.hash
-  // Un enlace corto (/lab/<id>, tanda 591): la carga es la de detrás del
-  // `#` de siempre, guardada en la base.
   if (id) {
     const { leerCorto } = await import('./enlace-corto.js')
     const fila = await leerCorto(id)
@@ -715,12 +633,6 @@ async function abrirPosicionDelEnlace(id = null) {
   await abrirPosicionCompartida({ posicion: P.expandir(x, catalogo), codigoDeSet, userId: estado.sesion?.user?.id || null })
 }
 
-// ── El laboratorio de pruebas (tanda 384) ──
-//
-// Sustituye a la «mano de prueba» de la 354: aquella robaba siete cartas
-// y ya; esto es una partida con reglas, las cartas del meta funcionando y
-// la tabla de probabilidades en vivo. Se baja SOLO al abrirlo — motor,
-// efectos y pantalla pesan, y quien monta un mazo no los necesita.
 let abriendoLab = false
 async function abrirLab() {
   if (abriendoLab) return
@@ -768,14 +680,10 @@ async function accionCompartir(accion) {
   }
   if (accion === 'tcglive') return copiar(textoTcgLive(lista(), codigoDeSet), 'Lista copiada. En TCG Live: Mazos → Crear mazo → Importar.')
   if (accion === 'imagen') {
-    // decklist-imagen y no decklist-export: el de al lado pinta botones
-    // con clases de torneos.css, que esta página no carga (tanda 358).
     const { descargarImagenDecklist } = await import('./torneos/decklist-imagen.js')
     descargarImagenDecklist(estado.nombre || 'Mazo sin nombre', comoDecklist(lista(), codigoDeSet))
   }
   if (accion === 'decklist') {
-    // La hoja oficial de Play! Pokémon (tanda 834): el diálogo y el PDF se
-    // cargan al pedirlos, que casi nadie imprime cada vez que entra.
     const { abrirHojaOficial } = await import('./constructor/hoja-oficial.js')
     await abrirHojaOficial({
       entradas: lista(),
@@ -802,9 +710,6 @@ async function accionHerramienta(accion) {
     $('cmImportarSustituir').checked = true
     abrirModal('cmModalImportar')
     cambiarModoImportar('texto')
-    // Si en el portapapeles hay una lista, se pega sola: es lo que viene
-    // a hacer quien abre esto. Si el navegador no deja leerlo, no pasa
-    // nada — se pega a mano.
     try {
       const t = await navigator.clipboard.readText()
       if (t && !$('cmImportarTexto').value && (/^\s*\*?\s*\d{1,2}\s*x?\s+\S/m.test(t) || /limitlesstcg\.com\/builder\?i=/.test(t))) $('cmImportarTexto').value = t
@@ -827,8 +732,6 @@ async function accionHerramienta(accion) {
 }
 
 function confirmarPerder() {
-  // confirm() bloquea, pero aquí es justo lo que se quiere: una decisión
-  // que no se puede deshacer y que la persona tiene que ver sí o sí.
   return window.confirm('Tienes cambios sin guardar en este mazo. ¿Empezar uno nuevo de todas formas?')
 }
 
@@ -852,10 +755,6 @@ function empezarNuevo() {
   pintarEstadoGuardado()
 }
 
-// ── Guardar ──
-// Mientras se guarda, no se vuelve a guardar: mantener Ctrl+S (o pulsarlo
-// con el clic aún en marcha) metía el mismo mazo nuevo varias veces, porque
-// el id no llega hasta que contesta la base.
 let guardando = false
 async function guardar() {
   if (guardando) return
@@ -884,11 +783,6 @@ async function guardar() {
     try {
       fila = await guardarMazo({ id: copia ? null : estado.id, ...datos })
     } catch (err) {
-      // El mazo que se estaba editando ya no está en tu cuenta: se borró
-      // desde «Mazos» (o en otra pestaña), o venía de un borrador de
-      // otra cuenta que entró en este navegador. Antes salía «este mazo no
-      // es tuyo» y no había forma de guardarlo; PINGU: «cada uno puede
-      // guardar el mazo que quiera en su cuenta». Se guarda como NUEVO.
       if (!err.sinFila) throw err
       fila = await guardarMazo({ id: null, ...datos })
       nuevo = true
@@ -910,9 +804,6 @@ async function guardar() {
   }
 }
 
-// La portada de la tarjeta en /mazos: la que hayas elegido, si sigue en
-// el mazo; si no, el Pokémon del que más copias hay (casi siempre el que
-// da nombre al mazo).
 function elegirPortada() {
   if (estado.portada && (estado.portadaDeFuera || estado.entradas.has(estado.portada))) return estado.portada
   const p = seccionesDelMazo(lista()).P
@@ -930,9 +821,6 @@ function pintarEstadoGuardado() {
 
 let sincronizarFormato = null
 
-// La cabecera (837): el color y el dibujo del Pokémon con más copias. Solo
-// se cambia la imagen cuando cambia ese Pokémon: repintarla a cada «+»
-// la haría parpadear.
 let heroDe = null
 function pintarHero(pokemon) {
   const principal = [...(pokemon || [])].sort((a, b) => b.n - a.n)[0]?.carta || null
@@ -994,8 +882,6 @@ async function cargarDesdeUrl() {
       const esMio = estado.sesion?.user.id === fila.user_id
       if (!esMio) {
         estado.soloLectura = true
-        // sin rango: el nombre del dueño de un mazo sale como texto en la
-        // cabecera del laboratorio, sin enlace al perfil (tanda 386).
         const { data: autor } = await supabase.from('user_profiles').select('username,display_name').eq('id', fila.user_id).maybeSingle()
         const quien = autor ? escapeHtml(autor.display_name || autor.username) : 'otra persona'
         aviso(`<p>Estás viendo un mazo de <strong>${quien}</strong>. Puedes exportarlo tal cual, o pulsar «Guardar una copia» para editarlo en tu cuenta.</p>`)
@@ -1026,9 +912,6 @@ async function cargarDesdeUrl() {
       estado.nombre = b.nombre || ''
       estado.formato = b.formato || 'standard'
     }
-    // Desde una repetición (tanda 494) llega también el nombre del
-    // arquetipo, como desde /meta, y un aviso: lo que trae es lo que se
-    // VIO en la partida, no la lista, y eso hay que decirlo.
     const nombre = (p.get('nombre') || '').trim().slice(0, 80)
     if (nombre && !estado.nombre) estado.nombre = nombre
     if (p.get('de') === 'repeticion') {
@@ -1043,8 +926,6 @@ async function cargarDesdeUrl() {
     const { resueltas, sinResolver } = await resolverLineas(lineas)
     estado.entradas = new Map(resueltas.map((r) => [r.carta.id, { carta: r.carta, n: r.linea.n }]))
     estado.cambiado = true
-    // «Abrir en el constructor» desde /meta (tanda 364) manda también el
-    // nombre del arquetipo, para que el mazo no se guarde «sin nombre».
     const nombre = (p.get('nombre') || '').trim().slice(0, 80)
     if (nombre) estado.nombre = nombre
     if (sinResolver.length) aviso(`<p>No he encontrado ${sinResolver.length} ${sinResolver.length === 1 ? 'carta' : 'cartas'} del enlace: ${sinResolver.map((x) => escapeHtml(x.original)).join(', ')}.</p>`)
@@ -1057,11 +938,6 @@ async function cargarDesdeUrl() {
     return
   }
 
-  // Sin nada en la dirección, el constructor se abre VACÍO (lo pidió
-  // PINGU): quien entra por el menú viene a hacer un mazo, no a
-  // encontrarse el último que tocó. El borrador no se pierde: se ofrece en
-  // una línea, y se guarda en memoria al leerlo, así que sigue ahí aunque
-  // el mazo nuevo lo pise en el navegador al añadir la primera carta.
   const b = leerBorrador()
   if (b?.cartas?.length) {
     const n = b.cartas.reduce((s, c) => s + (c.n || 0), 0)
@@ -1091,10 +967,6 @@ async function ponerFila(fila) {
 
 async function ponerBorrador(b) {
   const mapa = await cartasPorIds(b.cartas.map((c) => c.id))
-  // El borrador vive en el NAVEGADOR, no en la cuenta: puede apuntar a un
-  // mazo que ya no existe (borrado en «Mazos») o que es de otra cuenta
-  // que entró aquí antes (tanda 420). Entonces es un mazo nuevo: si no,
-  // «Guardar» intentaba pisar ese y salía «este mazo no es tuyo».
   let id = b.id || null
   if (id) {
     const fila = estado.sesion ? await cargarMazo(id).catch(() => null) : null
@@ -1244,8 +1116,6 @@ function enganchar() {
   $('cmVacioBuscar').addEventListener('click', irABuscar)
   pintarMetaDelVacio().catch(() => {})
 
-  // En el teléfono (1040), lo que no se mira a cada rato sale de la cabecera
-  // y va dentro de «⋯»: se mueven los elementos de verdad, con su manejador.
   const telefono = matchMedia('(max-width: 599px)')
   const colocarEstado = () => {
     const chapas = document.querySelector('.cm-hero-chapas')
@@ -1273,8 +1143,6 @@ function enganchar() {
     })
     $(menu).addEventListener('click', (e) => {
       const b = e.target.closest('[data-accion]')
-      // Lo que no es una acción (el formato y «Público», en «⋯» desde la
-      // 837) se toca sin que el menú se cierre.
       if (!b) return e.stopPropagation()
       cerrarMenus()
       accion(b.dataset.accion)
@@ -1398,9 +1266,6 @@ function enganchar() {
     soltar.classList.remove('cm-encima')
     leerImagenSubida(e.dataTransfer?.files?.[0])
   })
-  // Pegar una imagen (Ctrl+V) en cualquier sitio de la página la importa:
-  // es lo más rápido después de «Copiar imagen» en Twitter o Discord. En
-  // un campo de texto no se toca: ahí se pega texto.
   document.addEventListener('paste', (e) => {
     const fichero = [...(e.clipboardData?.files || [])].find((f) => /^image\//.test(f.type))
     if (!fichero) return
@@ -1474,8 +1339,6 @@ async function iniciar() {
   pintarMazo()
   pintarEstadoGuardado()
 
-  // Lo primero que se ve en el buscador: la colección más nueva que ya
-  // está en tiendas, que es de donde sale casi todo lo que se añade.
   const hoy = new Date().toISOString().slice(0, 10)
   const nueva = estado.sets.sets.find((s) => s.release_date && s.release_date <= hoy && estado.sets.codigoDeId.get(s.id) && (s.card_count_official || 0) > 20)
   if (nueva) $('cmSet').value = nueva.id
@@ -1483,8 +1346,6 @@ async function iniciar() {
   // Desde «Importar lista» de /mazos (836) se llega con la ventana abierta.
   if (pedirImportar && !estado.soloLectura) accionHerramienta('importar')
 
-  // «Probar en el laboratorio» desde /meta: el mazo llega por la
-  // dirección y el laboratorio se abre solo.
   const posCorta = new URLSearchParams(location.search).get('pos')
   if (new URLSearchParams(location.search).has('lab') && lista().length) abrirLab()
   else if (posCorta) {
@@ -1496,10 +1357,6 @@ async function iniciar() {
 
 iniciar()
 
-// «Copiar un mazo del meta» (1155): los tres más jugados de las dos últimas
-// semanas, como chips que llevan a su ficha del meta (su lista media y las
-// del top 8, con «Guardar en mis mazos»). Sin datos, se queda «Ver los
-// mazos del meta».
 export function chipsDelMeta(filas) {
   return (filas || []).slice(0, 3).map((f) => `<a class="chip-filtro" href="/meta/${encodeURIComponent(f.arquetipo)}">${escapeHtml(f.nombre || f.arquetipo)}</a>`).join('')
 }

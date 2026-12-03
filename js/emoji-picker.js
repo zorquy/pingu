@@ -1,25 +1,6 @@
 import { icons } from './icons.js'
 import { contentIconHtml, iconNameFor } from './content-icon.js'
 
-// Selector del icono de portada de una guía.
-//
-// Antes ofrecía una rejilla de 36 emojis y guardaba el carácter. Ahora
-// ofrece iconos y guarda el NOMBRE del icono ('search', 'shield'...), que
-// es lo que hace que el sitio entero se vea de una pieza en vez de mezclar
-// dibujos de trazo con emojis de colores de cada sistema operativo.
-//
-// El fichero conserva su nombre y su función exportada a propósito: lo
-// importan dos editores, y renombrarlo por estética habría sido tocar
-// cuatro sitios para no ganar nada.
-//
-// Sigue siendo un campo de texto por debajo, así que:
-//   - una guía guardada con un emoji lo sigue enseñando, y al abrirla en
-//     el editor el botón muestra el icono equivalente;
-//   - quien quiera poner algo que no está en la lista, puede escribirlo.
-
-// Los iconos que se ofrecen, agrupados por para qué sirven. El orden
-// importa: es el orden en que se ven, y lo primero debería ser lo más
-// probable para una guía de PokeDoc.
 const OPCIONES = [
   // Buscar, examinar, detectar
   'search', 'scan', 'eye', 'shield', 'triangleAlert', 'checkCircle',
@@ -39,8 +20,6 @@ const OPCIONES = [
 
 const POR_DEFECTO = 'bookOpen'
 
-// Cómo se llama cada uno para quien escribe (1014, L4): nadie sabe que el
-// libro se llama «bookOpen» en el código, y no tiene por qué.
 const NOMBRES = {
   search: 'Lupa', scan: 'Escáner', eye: 'Ojo', shield: 'Escudo', triangleAlert: 'Aviso', checkCircle: 'Visto',
   cards: 'Cartas', layers: 'Capas', package: 'Paquete', bookmark: 'Marcador', gem: 'Gema', star: 'Estrella',
@@ -52,9 +31,6 @@ const NOMBRES = {
 }
 export const nombreDeIcono = (n) => NOMBRES[n] || n
 
-// `abierto` (1014, L4): la rejilla a la vista desde el principio, sin botón
-// que la despliegue, con el elegido dicho con su nombre; el campo de texto
-// se queda escondido (es lo que guarda el editor).
 export function attachEmojiPicker(input, { abierto = false } = {}) {
   if (!input || input.dataset.emojiPickerAttached) return
   input.dataset.emojiPickerAttached = '1'
@@ -71,9 +47,6 @@ export function attachEmojiPicker(input, { abierto = false } = {}) {
   btn.setAttribute('title', 'Elegir un icono de la lista')
   wrap.appendChild(btn)
 
-  // Enseña lo que hay guardado. Si es un emoji antiguo, se ve ya su icono
-  // equivalente: así al abrir una guía vieja se entiende sin explicar nada
-  // que ese emoji ahora es ese dibujo.
   const pintarBoton = () => {
     btn.innerHTML = contentIconHtml(input.value.trim(), 20, POR_DEFECTO)
   }
@@ -117,8 +90,6 @@ export function attachEmojiPicker(input, { abierto = false } = {}) {
   }
 
   btn.addEventListener('click', () => {
-    // Por si el valor lo puso otro código (cargar una guía, un borrador)
-    // sin disparar un evento "input".
     pintarBoton()
     marcarElegido()
     panel.classList.toggle('hidden')

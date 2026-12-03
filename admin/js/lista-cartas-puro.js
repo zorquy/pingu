@@ -1,11 +1,3 @@
-// Una lista de cartas pegada al crear una colección a mano (957): una carta
-// por línea, «número · nombre · nombre en inglés» (el inglés, si quieres), y
-// en cualquier sitio de la línea la dirección de su foto (961).
-// Vale cualquiera de estos separadores: «·», «;», «|», un tabulador o, entre
-// el número y el nombre, un espacio. Sin tocar la base: así se prueba en Node.
-// Y la tabla de un set de Bulbapedia copiada tal cual (962): el número con su
-// cuenta («001/049»), las columnas de tipo y rareza, que sobran, y la fila de
-// los títulos, que no es una carta.
 const SEPARADOR = /\s*(?:·|;|\||\t)\s*/
 const SOBRAN = new Set(['grass', 'fire', 'water', 'lightning', 'psychic', 'fighting', 'darkness', 'metal', 'fairy', 'dragon', 'colorless',
   'c', 'u', 'r', 'rr', 'rrr', 'ar', 'sar', 'sr', 'ur', 'hr', 'chr', 'csr', 's', 'ssr', 'tr', 'k', 'pr', 'p', 'a', '★', '☆', '◆', '●', '◇',

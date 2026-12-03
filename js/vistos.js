@@ -1,11 +1,3 @@
-// LO ÚLTIMO QUE HAS VISTO (tanda 1504, PINGU eligió lo recomendado de «Más
-// app, segunda tanda»). Las cartas, hilos, torneos y guías que abres se
-// apuntan EN ESTE NAVEGADOR (no en la base: es una comodidad, no un dato) y
-// /buscar los enseña antes de escribir, para volver de un toque. «Lo que
-// buscaste» son las palabras; esto, lo que abriste.
-//
-// Una carta se guarda por su id y /buscar la pide con su precio de hoy; lo
-// demás, con su título y su dirección tal cual se vio.
 const CLAVE = 'pd-vistos'
 export const TOPE = 16
 

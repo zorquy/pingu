@@ -1,7 +1,3 @@
-// Los chips de /avisos (1168): puro, sin importar nada del navegador, para que
-// lo pruebe Node. `llave` es la del color de style.css (Colección va por
-// `cartas`, como en toda la web); «Para ti» es lo que no es de ninguna
-// sección, que es justo lo que cuenta la campana (1142).
 import { seccionDeAviso } from './numeros-seccion.js'
 
 export const CHIPS = [

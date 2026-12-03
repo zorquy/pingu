@@ -1,8 +1,3 @@
-// /meta/<arquetipo>: la ficha de un mazo del meta (tanda 364).
-//
-// Cuatro cosas, en el orden en que se usan: cómo le va (cifras), cómo
-// aprender a llevarlo (guías de PokeDoc vinculadas), qué lleva (la lista
-// media) y listas de verdad para copiar (las del top 8).
 import { escapeHtml, getSession, getProfile } from './app.js'
 import { showToast } from './toast.js'
 import { rutaDeCarta } from './carta-ruta.js'
@@ -40,9 +35,6 @@ import {
 
 const $ = (id) => document.getElementById(id)
 
-// La dirección bonita es /meta/<id> (netlify.toml la reescribe a esta
-// página sin cambiar la barra); ?a=<id> vale igual por si alguien llega
-// a mazo-meta.html a pelo.
 function idDeLaUrl() {
   const m = location.pathname.match(/^\/meta\/([^/?#]+)/)
   if (m) return decodeURIComponent(m[1])
@@ -50,8 +42,6 @@ function idDeLaUrl() {
 }
 
 const ID = idDeLaUrl()
-// Mientras llega la ficha, el título es lo que dice la dirección (1162):
-// un <h1> que decía «Cargando…» no era un título.
 if (ID) {
   const provisional = ID.replace(/[-_]+/g, ' ').replace(/^\w/, (c) => c.toUpperCase())
   const h1 = document.getElementById('mmNombre')
@@ -82,9 +72,6 @@ function pintarCabecera(arq, fila) {
     ? `${nombreMazo} en el meta de Pokémon TCG: ${porcentaje(fila.cuota)} de uso y ${porcentaje(fila.porcentaje_victorias)} de victorias en los últimos ${dias} días. Lista media, listas del top 8 para copiar a TCG Live y guías en español.`
     : `${nombreMazo}: lista media, listas del top 8 para copiar y guías en español.`
   document.querySelector('meta[name="description"]')?.setAttribute('content', desc)
-  // Una ficha con cuatro mazos detrás no tiene nada que no tenga la de
-  // al lado: nace en noindex (tanda 322). El umbral es el mismo con el
-  // que el sitemap decide ofrecerla.
   let robots = document.querySelector('meta[name="robots"]')
   const indexable = fila && fila.mazos >= MIN_MAZOS_CON_MUESTRA
   if (!indexable) {
@@ -122,11 +109,6 @@ function pintarAcciones() {
   $('mmAbrirMejor').href = enlaceConstructor(mejor.lista, nombreMazo)
 }
 
-// ── La lista media ──
-//
-// Con la rejilla de cartas de las decklists de torneo (misma pinta,
-// mismas clases de torneos.css) y dos datos encima de cada carta: en qué
-// % de listas sale y cuántas copias lleva de media.
 function cartaMediaHtml(f, i) {
   return `
     <figure class="torneo-carta meta-carta" data-media="${i}">
@@ -145,9 +127,6 @@ async function rellenarImagen(hueco, f) {
     return
   }
   let carta = await resolverCarta(linea).catch(() => null)
-  // La impresión de rareza más baja de su colección (tanda 413): la
-  // carta más jugada de la media puede ser la ilustración especial, y
-  // aquí se enseña la carta, no la versión de quien más la ha usado.
   if (carta?.exacta) {
     const [e] = await canonizarEntradas([{ carta, n: 1 }], { columnas: COLUMNAS_DE_LISTA }).catch(() => [{ carta }])
     if (e?.carta && e.carta.id !== carta.id) {
@@ -208,9 +187,6 @@ function pintarListaMedia(filas) {
   }
 }
 
-// ── Las listas del top 8 ──
-// Los oficiales no traen el resultado (solo el puesto): un «0-0-0» ahí
-// diría que no jugó ninguna partida.
 const resultadoDe = (l) => (l.victorias + l.derrotas + l.empates > 0 ? resultado(l.victorias, l.derrotas, l.empates) : '')
 
 function enlaceDeLista(l) {
@@ -262,8 +238,6 @@ function pintarListas() {
 
 function engancharListas() {
   const caja = $('mmListas')
-  // La rejilla con imágenes se pinta al ABRIR cada lista: son 30 cartas
-  // y 30 consultas, y casi nadie abre más de dos.
   caja.addEventListener(
     'toggle',
     (e) => {
@@ -289,8 +263,6 @@ function engancharListas() {
   })
 }
 
-// Lo que te cuesta montarla (792, NU3): lo que ya tienes, lo que falta y
-// unos euros, con «Apuntar en La quiero» de golpe. Sin cuenta, la invitación.
 const euros = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 })
 
 async function pintarCoste(caja, l) {
@@ -333,9 +305,6 @@ async function pintarCoste(caja, l) {
   }
 }
 
-// Guardar una lista de otro en «Mazos» (tanda 413): sin pasar por
-// el constructor, como mazo privado. Al terminar, el botón pasa a ser el
-// enlace a la copia, que es lo siguiente que se quiere hacer con ella.
 async function guardarEnMisMazos(boton, l) {
   boton.disabled = true
   try {
@@ -431,8 +400,6 @@ function engancharGuias() {
   $('mmGuiasLista').addEventListener('click', async (e) => {
     if (!e.target.closest('[data-quitar]')) return
     const caja = e.target.closest('[data-guia]')
-    // confirm() a propósito, como en /mazos: quitarla la saca de aquí
-    // para todo el mundo (la guía en sí no se toca).
     if (!window.confirm('¿Quitar esta guía de este mazo? La guía no se borra.')) return
     try {
       await datos.desvincularGuia(ID, caja.dataset.guia)
@@ -479,11 +446,6 @@ async function cargar() {
   }
 }
 
-// ── Partidas de ejemplo (tanda 520) ──
-//
-// Las repeticiones publicadas de este mazo. Se publican con los nombres
-// cambiados por Rojo y Azul, así que lo que identifica cada partida son sus
-// MAZOS: se dice cuál ganó por su mazo, no por el nombre.
 async function pintarPartidas() {
   const filas = await datos.partidasDeEjemplo(ID)
   // Sin la migración (null), la sección no sale: no hay nada que ofrecer.

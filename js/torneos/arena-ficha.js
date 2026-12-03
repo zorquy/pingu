@@ -1,8 +1,3 @@
-// La cabecera de la ficha, «Arena limpia» (PINGU y Manso: «que las pestañas
-// estén bien pensadas, compensadas… que no esté desigualado»). Debajo del
-// banner, la imagen del torneo y CUATRO datos del mismo tamaño, siempre los
-// mismos y en el mismo orden: cuándo, formato, jugadores y cómo va. Lo que
-// antes iba en la pastilla de la cuenta y en las rayitas, va aquí. Puro.
 import { escapeHtml } from '../html.js'
 import { numJornadas, rondasPorJornada, hastaDondeSeJugo, textoDeCancelado } from './rondas-jornada.js'
 import { jornadasDeLiga } from './liga-en-curso.js'
@@ -11,10 +6,6 @@ import { cuentaDeCabecera } from './cabecera.js'
 const DIA = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb']
 const hora = (d) => d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
 
-// [{ b, s, clase }] × 4. `ronda`: la viva (o la última); `rondas`: las de la
-// liga; `activos`: los inscritos que siguen; `campeon`: su nombre, si lo hay;
-// `todas`: todas las rondas del torneo (para un cancelado, 1501: hasta dónde
-// se jugó; sin ellas, «Cancelado» a secas).
 export function datosDeFicha(t, { ronda = null, rondas = null, todas = null, activos = 0, campeon = '', ahora = Date.now() } = {}) {
   const inicio = new Date(t.start_at)
   const liga = t.format === 'league'
@@ -47,8 +38,6 @@ export function datosDeFicha(t, { ronda = null, rondas = null, todas = null, act
     const corte = ronda?.phase === 'top_cut'
     estado = { b: corte ? `Top ${t.top_cut_size}` : `Ronda ${ronda?.round_number || 1}`, s: corte ? 'en juego' : `de ${t.swiss_rounds} · en juego`, clase: 'vivo' }
   } else if (t.modalidad === 'presencial' && t.inscripcion === 'organizador' && !liga) {
-    // «Solo tú los apuntas» (1484): no hay inscripción abierta ni cerrada,
-    // la gente entra el día, cuando le dan entrada en la puerta.
     estado = { b: 'En la puerta', s: 'te apuntan al llegar', clase: 'abierto' }
   } else estado = t.status === 'registration_open' ? { b: 'Abierto', s: 'inscripción', clase: 'abierto' } : { b: 'Cerrado', s: 'inscripción', clase: 'suave' }
   return [

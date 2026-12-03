@@ -22,14 +22,6 @@ let communityGuidesPage = 1
 
 const COMMUNITY_GUIDES_PAGE_SIZE = 12
 
-// La tarjeta de persona (tanda 301)
-//
-// La de antes repetía «Novato · 0 XP» en todas y las tres primeras
-// llevaban marco dorado — el mismo marco de color que la 299 quitó de la
-// portada. No distinguía a nadie y no decía lo único que de verdad
-// importa en una lista de gente: A QUIÉN LE PREGUNTAS. Ahora lo que se
-// lee es lo que ha hecho cada uno (guías y mensajes) y su racha si la
-// tiene viva.
 function userCardHtml(p) {
   const name = p.display_name || p.username || 'Usuario'
   const hizo = loQueHace(p)
@@ -50,10 +42,6 @@ function userCardHtml(p) {
     </div>`
 }
 
-// Lo que hace aquí cada uno, en UNA frase (1216, la propuesta del repaso:
-// «Javi tiene 7 cartas que buscas», «Sergio.M ha escrito una guía»). Va
-// primero lo que te sirve a ti (tiene cartas que buscas), luego lo que ha
-// hecho, y «Hoy por aquí» antes que nada. Puro.
 export function loQueHace(p, hoy = new Date().toISOString().slice(0, 10)) {
   if (p.teDa > 0) return `Tiene ${p.teDa} ${p.teDa === 1 ? 'carta que buscas' : 'cartas que buscas'}`
   if (p.approvedGuidesCount > 0) return p.approvedGuidesCount === 1 ? 'Ha escrito una guía' : `Ha escrito ${p.approvedGuidesCount} guías`
@@ -63,8 +51,6 @@ export function loQueHace(p, hoy = new Date().toISOString().slice(0, 10)) {
   return 'Acaba de llegar'
 }
 
-// «Tiene N cartas que buscas» (1216): con sesión, los mismos datos de Cruces
-// (`intercambios_quien_tiene`, una consulta), contados por persona.
 async function ponerLoQueTeDan(lista) {
   const sesion = await getSession().catch(() => null)
   if (!sesion) return false
@@ -81,15 +67,6 @@ async function ponerLoQueTeDan(lista) {
   return true
 }
 
-// Cuántas personas se enseñan a la vez (tandas 304 y 1279).
-//
-// PINGU: «los usuarios, como ya son 200, hay que scrollear demasiado». Y
-// después (1279), con la lista de diez: en el PC, de tres en tres, la décima
-// quedaba sola en su fila («hay una fila que sobra»), y «Ver 190 personas
-// más» las soltaba todas de golpe. Ahora van por PÁGINAS de doce —doce cabe
-// entero en una, dos, tres o cuatro columnas, así que ninguna fila sale
-// coja— con el paginador del foro arriba y abajo (`js/paginacion.js`).
-// Buscando también se pagina: el resultado empieza en la primera.
 const GENTE_POR_PAGINA = 12
 let paginaGente = paginaDeLaDireccion()
 
@@ -97,8 +74,6 @@ function paginaDeLaDireccion() {
   try { return Math.max(1, Number(new URLSearchParams(location.search).get('p')) || 1) } catch { return 1 }
 }
 
-// La página va en la dirección (sin recargar): entrar en un perfil y volver
-// deja a cada uno donde estaba.
 function apuntarPagina(n) {
   try {
     const url = new URL(location.href)
@@ -154,13 +129,6 @@ function engancharPaginas() {
   }
 }
 
-// ── Los números de la comunidad (tanda 301) ──
-//
-// Lo primero que se ve al entrar, y lo único que demuestra que aquí hay
-// gente: la página lo daba por supuesto y no lo decía en ningún sitio.
-// Son cuatro consultas de CUENTA (head: true), así que no se trae ni una
-// fila. Cada una se pinta por su cuenta: si una falla, las otras tres
-// salen igual — y la que falla se queda con su guion, que es la verdad.
 async function cargarCifras() {
   const poner = (id, n) => {
     const e = document.getElementById(id)
@@ -175,19 +143,11 @@ async function cargarCifras() {
       return null
     }
   }
-  // Las cuatro de la propuesta del repaso (1216): miembros, por aquí hoy,
-  // guías y rachas. «Por aquí hoy» la pone `cargarLateral`, que ya la cuenta
-  // exacta (1169); «mensajes» salió de la banda (el foro dice los suyos).
   const [miembros, guias, rachas] = await Promise.all([
     cuenta(() => supabase.from('user_profiles').select('id', { count: 'exact', head: true })),
-    // Solo GUÍAS: las noticias viven en la misma tabla (`kind = 'news'`) y la
-    // cifra las contaba como guías escritas por la gente (1137).
     cuenta(() =>
       supabase.from('guides').select('id', { count: 'exact', head: true }).eq('kind', 'guide').not('author_id', 'is', null).not('published_at', 'is', null)
     ),
-    // Racha VIVA: la de quien entró hoy o ayer. Sin el filtro de fecha se
-    // contarían rachas de gente que no aparece desde hace meses, que es
-    // justo lo contrario de lo que el número promete.
     cuenta(() =>
       supabase.from('user_profiles').select('id', { count: 'exact', head: true }).gte('current_streak', 2).gte('last_active_date', ayer)
     ),
@@ -199,16 +159,6 @@ async function cargarCifras() {
   if (chip && miembros != null) chip.textContent = new Intl.NumberFormat('es-ES', { useGrouping: 'always' }).format(miembros)
 }
 
-// ── El podio del mes ──
-//
-// Mismo cálculo que el «Top del mes» de la portada: la XP GANADA desde
-// el día 1, que sale de restar la foto de `xp_mes` al total de hoy. Un
-// podio por XP TOTAL premiaría a quien lleva aquí más tiempo y no a
-// quien está aportando ahora — y entonces no daría motivo a nadie para
-// aparecer, que es justo lo que se busca.
-//
-// Si la tabla no está o nadie ha ganado XP este mes, no sale: un podio
-// vacío no es un podio.
 async function cargarPodio(perfiles) {
   const hueco = document.getElementById('comPodio')
   if (!hueco || !perfiles?.length) return
@@ -225,8 +175,6 @@ async function cargarPodio(perfiles) {
       .slice(0, 3)
     if (!tres.length) return
 
-    // En la banda de arriba (1209): las tres caras sobre su peana, el
-    // primero en medio. Antes era una tira azul que se desplegaba (1165).
     const mesLargo = hoy.toLocaleDateString('es-ES', { month: 'long' })
     const nombreDe = (p) => p.display_name || p.username || 'Usuario'
     const puesto = ({ p, ganado }, i) => `<a class="banda-s-puesto banda-s-puesto-${i + 1}" href="${profileUrl(p)}" title="${escapeHtml(`${nombreDe(p)}: +${new Intl.NumberFormat('es-ES', { useGrouping: 'always' }).format(ganado)} XP en ${mesLargo}`)}">
@@ -248,9 +196,6 @@ async function cargarLateral(perfiles) {
   const hoy = new Date().toISOString().slice(0, 10)
   // Quien esconde su actividad no sale ni cuenta (1306), como en el foro.
   const activos = (perfiles || []).filter((p) => p.last_active_date === hoy && !p.hide_activity)
-  // El NÚMERO es la cuenta exacta de la base (1169): `perfiles` son los 200
-  // con más XP, y contar los de hoy entre ellos se quedaba corto en cuanto
-  // había más de 200 miembros. Si la cuenta falla, vale la de la lista.
   const total = await supabase
     .from('user_profiles')
     .select('id', { count: 'exact', head: true })
@@ -258,13 +203,9 @@ async function cargarLateral(perfiles) {
     .or('hide_activity.is.null,hide_activity.eq.false')
     .then(({ count, error }) => (error || count == null ? activos.length : count))
     .catch(() => activos.length)
-  // La misma cuenta, como cifra de la banda (1216, de la propuesta): con el
-  // punto verde que late, que se vea desde arriba que hay gente.
   const vivo = document.getElementById('cifraHoy')
   if (vivo) vivo.textContent = new Intl.NumberFormat('es-ES', { useGrouping: 'always' }).format(Math.max(total, activos.length))
   const caja = document.getElementById('comHoy')
-  // Se recoge sola si no hay nadie: «0 personas hoy» es peor que no
-  // decir nada.
   if (caja && (activos.length || total)) {
     const CARAS = 7
     caja.innerHTML = `
@@ -295,17 +236,12 @@ async function cargarLateral(perfiles) {
   }
 }
 
-// TODA la gente (1279: con páginas, la de la página 40 también se ve; antes,
-// las 200 con más XP). Supabase corta cada respuesta a 1.000 filas sin avisar
-// (la 808), así que va a trozos por `range` hasta que uno llega corto.
 async function todaLaGente() {
   const TROZO = 1000
   const todos = []
   for (let desde = 0; desde < 20000; desde += TROZO) {
     const { data, error } = await supabase
       .from('user_profiles')
-      // Y el rango (tanda 386): sin estas dos columnas todo el
-      // directorio saldría en azul y parecería que no hay ni un admin.
       .select(`id, username, display_name, level, total_xp, avatar_url, banner_color, current_streak, last_active_date, hide_activity, ${COLUMNAS_RANGO}`)
       .order('total_xp', { ascending: false })
       .order('id', { ascending: true })
@@ -322,19 +258,11 @@ async function loadUsers() {
   const [{ data }, { data: approvedGuides }, { data: mensajes }, fantasmas] = await Promise.all([
     todaLaGente(),
     supabase.from('guides').select('author_id').eq('review_status', 'approved').eq('kind', 'guide').not('author_id', 'is', null),
-    // Cuántos mensajes ha escrito cada uno: es la mitad del «qué ha
-    // hecho» de la tarjeta. Se trae SOLO la columna del autor y se
-    // cuenta aquí — una consulta, no doscientas.
     supabase.from('forum_posts').select('author_id').not('author_id', 'is', null).limit(20000),
     // La tienda de pruebas no sale en Gente (1245).
     tiendasDePruebas(),
   ])
 
-  // Se comprueba que sea un ARRAY y no solo que exista: entre que se
-  // despliega y alguien ejecuta una migración, una tabla puede no estar,
-  // y entonces lo que vuelve no es una lista. Sin esto, una tabla que
-  // falta tumbaba la lista de gente ENTERA — y la lista de gente es la
-  // página.
   const porAutor = (filas) =>
     (Array.isArray(filas) ? filas : []).reduce((acc, f) => {
       acc[f.author_id] = (acc[f.author_id] || 0) + 1
@@ -356,13 +284,9 @@ async function loadUsers() {
   cargarLateral(allUsers)
 
   document.getElementById('userSearchInput').addEventListener('input', (e) => {
-    // Se filtra sobre la lista ya cargada, así que el plegado de acentos
-    // se hace aquí en el navegador: "jesus" encuentra a "Jesús".
     const q = plegarTexto(e.target.value.trim())
     const antes = buscando
     buscando = Boolean(q)
-    // Al empezar a buscar se guarda la página en la que estabas, y al
-    // borrar se vuelve a ella; un resultado empieza siempre en la primera.
     if (buscando && !antes) paginaAntesDeBuscar = paginaGente
     if (!q) {
       render(allUsers, paginaAntesDeBuscar)
@@ -372,9 +296,6 @@ async function loadUsers() {
   })
 }
 
-// Fila compacta y en horizontal — a propósito distinta de la tarjeta grande
-// de guide-card.js: aquí puede haber cientos de guías de calidad muy
-// variable, así que se listan finas en vez de en tarjetas grandes.
 function renderCommunityGuideRowHtml(guide) {
   return `
   <div class="community-guide-row" data-guide-id="${guide.id}" data-slug="${escapeHtml(guide.slug || '')}" data-has-guide="${guideHasReference(guide) ? '1' : ''}" tabindex="0" role="link">
@@ -390,9 +311,6 @@ function renderCommunityGuideRowHtml(guide) {
   </div>`
 }
 
-// ── Guías de la comunidad pendientes de revisión (las aprobadas ya
-// viven en su categoría normal, con su autor atribuido — no hace
-// falta duplicarlas aquí) ──
 function renderCommunityGuides(list, session, page = 1) {
   const grid = document.getElementById('communityGuidesGrid')
   const empty = document.getElementById('communityGuidesEmpty')
@@ -441,9 +359,6 @@ async function loadCommunityGuides(session) {
   const authorIds = [...new Set(list.map((g) => g.author_id))]
   let authorsById = {}
   if (authorIds.length > 0) {
-    // sin rango: el autor de una guía de la comunidad sale como texto
-    // dentro de la descripción («De Ash — …»), sin enlace al perfil
-    // (tanda 386).
     const { data: authors } = await supabase.from('user_profiles').select('id, display_name, username').in('id', authorIds)
     authorsById = Object.fromEntries((authors || []).map((a) => [a.id, a]))
   }
@@ -472,17 +387,6 @@ async function loadCommunityGuides(session) {
   })
 }
 
-// La pestaña abierta se guarda en la dirección (#usuarios, #peticiones...).
-//
-// Antes no se guardaba en ningún sitio: abrías Usuarios, recargabas, y
-// volvías a Guías de la comunidad. Con el ancla, recargar te deja donde
-// estabas, el botón de atrás funciona y además se puede pasar el enlace
-// de una pestaña concreta a alguien.
-//
-// Se usa replaceState y no pushState a propósito: si cada clic en una
-// pestaña dejara una entrada en el historial, salir de la página a base
-// de "atrás" obligaría a recorrer todas las pestañas que hubieras
-// mirado.
 function abrirPestana(nombre, { recordar = true } = {}) {
   const btn = document.querySelector(`#communityTabs [data-ctab="${nombre}"]`)
   if (!btn) return false
@@ -495,16 +399,11 @@ function abrirPestana(nombre, { recordar = true } = {}) {
 
   if (recordar) history.replaceState(null, '', `#${nombre}`)
 
-  // Se cargan la primera vez que se abren, no al entrar en la página: son
-  // varias consultas y la mayoría de visitas no las miran.
   if (nombre === 'activity') cargarActividad()
   if (nombre === 'peticiones') cargarPeticiones()
   return true
 }
 
-// En el PC (1165, M1) la caja de buscar va en la fila de las pestañas, a la
-// derecha, y solo con «Gente» abierta (es la que busca); en el móvil se queda
-// en su panel. Se mueve el campo de verdad, con sus manejadores.
 const pantallaAncha = typeof matchMedia === 'function' ? matchMedia('(min-width: 901px)') : { matches: false, addEventListener() {} }
 function colocarLupa(nombre = document.querySelector('#communityTabs .active')?.dataset.ctab || 'users') {
   const campo = document.getElementById('userSearchInput')
@@ -524,9 +423,6 @@ pantallaAncha.addEventListener?.('change', () => colocarLupa())
 
 function wireTabs() {
   colocarLupa()
-  // El botón de la lateral abre la pestaña de peticiones en vez de dejar
-  // el ancla suelto: sin esto el navegador salta al final de la página y
-  // no pasa nada más.
   document.querySelector('[data-ir-peticiones]')?.addEventListener('click', (e) => {
     e.preventDefault()
     abrirPestana('peticiones')
@@ -549,15 +445,10 @@ async function cargarPeticiones() {
   initPeticiones(document.getElementById('peticionesPanel'), await getSession())
 }
 
-// Antes de init(): si la página llega con #activity, init() abre esa pestaña
-// y cargarActividad() lee esto. Declarada más abajo, era un ReferenceError.
 let actividadCargada = false
 
 async function init() {
   wireTabs()
-  // Con qué pestaña se llega: la del ancla si la hay (por recargar, por
-  // el botón de atrás, o por un enlace como el de "¿No sabes de qué
-  // escribir?"), y si no la de siempre.
   const pedida = window.location.hash.replace('#', '')
   if (pedida) abrirPestana(pedida, { recordar: false })
   const session = await getSession()
@@ -565,7 +456,6 @@ async function init() {
 }
 
 init()
-
 
 async function cargarActividad() {
   if (actividadCargada) return

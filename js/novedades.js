@@ -1,6 +1,3 @@
-// /novedades (tanda 829): lo que cambia en PokeDoc, contado corto. Arriba las
-// tres destacadas del mes como portadas (1217: con su Pokémon); debajo, el resto por semanas, con
-// filtro por tipo. Los datos son `/novedades.json` (ver js/novedades-datos.js).
 import { escapeHtml } from './html.js'
 import { TIPOS, porSemanas, destacadasDelMes, nombreDeMes, semanasNuevas, ultimaFecha, CLAVE_VISTO, cuentasDelMes } from './novedades-datos.js'
 
@@ -14,15 +11,8 @@ const FONDOS = ['rosa', 'azul', 'verde', 'ambar', 'cian', 'morado']
 
 const chip = (tipo) => `<span class="nv-chip nv-${tipo}">${TIPOS[tipo].rotulo}</span>`
 
-// Un enlace interno y nada más: lo que sale de un fichero del repo ya es de
-// fiar, pero un `javascript:` no tiene por qué llegar nunca a un href.
 const enlaceSeguro = (h) => (typeof h === 'string' && /^\/(?!\/)/.test(h) ? h : null)
 
-// LAS DESTACADAS COMO PORTADAS (1217, la maqueta de «La web como la
-// portada»): un Pokémon grande sobre el color de su fondo, el tipo y el
-// titular encima, y toda la portada lleva a su sitio. El Pokémon es el de
-// `pokemon` (su número de la Pokédex) o, si la entrada no dice, uno de la
-// lista elegido por el título: siempre el mismo para la misma novedad.
 const ARTE = 'sprites/pokemon/other/official-artwork'
 const POKEMON_DE_PORTADA = [445, 7, 151, 6, 25, 94, 197, 448, 658, 887, 384, 249, 133, 282, 1008, 4, 1]
 export function pokemonDe(d) {
@@ -40,8 +30,6 @@ export function destacadaHtml(d) {
   // `[[Arven]]` en el texto se pinta como lo que es: lo que se escribe.
   const texto = escapeHtml(d.texto || '').replace(/\[\[([^\]]+)\]\]/g, '<code>[[$1]]</code>')
   const etiqueta = enlace ? 'a' : 'div'
-  // La foto: jsDelivr y, si no contesta, GitHub a pelo (la cadena de la 321);
-  // sin las dos, se queda el color.
   const foto = `<img class="nv-dest-arte" src="https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/${ARTE}/${dex}.png" alt="" width="240" height="240" loading="lazy" decoding="async" onerror="if(!this.dataset.r){this.dataset.r=1;this.src='https://raw.githubusercontent.com/PokeAPI/sprites/master/${ARTE}/${dex}.png'}else{this.remove()}" />`
   return `<article class="nv-dest nv-dest-portada">
     <${etiqueta} class="nv-dest-dibujo nv-fondo-${fondo}"${enlace ? ` href="${escapeHtml(enlace)}"` : ''}>
@@ -74,13 +62,8 @@ let datos = null
 let filtro = null
 let todas = false
 const semanasAbiertas = new Set()
-// Lo que había visto AL ENTRAR: se guarda lo nuevo enseguida (para el punto
-// del menú), pero la marca de esta visita sigue con lo de antes.
 let vistoAlEntrar = null
 
-// Lo de cada semana en cifras, al lado de su rótulo (1215, de la propuesta:
-// «la semana con sus cuentas»): «3 nuevas · 28 mejoras · 10 arreglos», cada
-// una con el punto de su color.
 function cuentaDeSemana(entradas) {
   const n = (t) => entradas.filter((e) => e.tipo === t).length
   const partes = [['nuevo', n('nuevo'), 'nueva', 'nuevas'], ['mejora', n('mejora'), 'mejora', 'mejoras'], ['arreglo', n('arreglo'), 'arreglo', 'arreglos']]
@@ -94,8 +77,6 @@ function pintarLista() {
   const nuevas = semanasNuevas(porSemanas(datos.entradas), vistoAlEntrar)
   const aLaVista = todas ? semanas : semanas.slice(0, SEMANAS_DE_ENTRADA)
   $('nvLista').innerHTML = aLaVista.length
-    // La semana a la izquierda con sus cuentas debajo, y sus novedades a la
-    // derecha en una línea de tiempo (1217, la maqueta).
     ? aLaVista.map((s) => `<section class="nv-semana en-cascada" data-semana="${s.lunes}">
         <h2 class="nv-semana-titulo"><span class="nv-semana-rotulo">${escapeHtml(s.rotulo)}</span>${nuevas.has(s.lunes) ? ' <span class="nv-punto">nuevo para ti</span>' : ''}${cuentaDeSemana(s.entradas)}</h2>
         <div class="nv-semana-lineas">
@@ -115,8 +96,6 @@ function pintar() {
   if (lista.length) {
     $('nvDestacadasTitulo').textContent = `Lo mejor de ${nombreDeMes(mes)}`
     $('nvDestacadas').innerHTML = lista.map(destacadaHtml).join('')
-    // «Imagen para redes», solo para el equipo (1157): por import(), así
-    // quien no es del equipo no baja el marco.
     import('./novedad-imagen.js').then((m) => m.montarImagenParaRedes(lista)).catch(() => {})
   }
   $('nvFiltros').innerHTML = [['', 'Todo'], ...Object.entries(TIPOS).map(([k, t]) => [k, t.filtro])]
@@ -163,8 +142,6 @@ function alPulsar(ev) {
   }
 }
 
-// Lo que toca la página solo corre en la página (así node puede probar lo
-// de arriba sin un `document`).
 if (typeof document !== 'undefined' && $('nvLista')) {
   document.addEventListener('click', alPulsar)
   arrancar()

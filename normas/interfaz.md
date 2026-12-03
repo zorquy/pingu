@@ -63,7 +63,10 @@
   colección los comentarios eran más de la mitad de lo comprimido (CSS 98 → 53
   KB). Un porqué de varias líneas en esos ficheros va a SCHEMA con
   `herramientas/mudar-porques.mjs` (rama `pruebas`), que comprueba que el
-  fichero queda igual para la máquina; en el fichero, una línea.
+  fichero queda igual para la máquina; en el fichero, una línea. Desde la 1532
+  vale para TODO módulo que baje una página (sus `modulepreload`):
+  `test-tanda-1532.mjs` los mira todos. Un aviso que tenga que leerse junto al
+  código que protege (lo exige una prueba) se queda, declarado en su `QUEDAN`.
 - **Una frase de la interfaz es una AFIRMACIÓN sobre lo que hace el
   código** (tanda 447). El estado vacío de /mi-coleccion → Buscar decía
   «busca por nombre, ilustrador o número» y ofrecía «Mitsuhiro Arita» y

@@ -1,11 +1,3 @@
-// Adónde lleva lo que se comparte A PokeDoc desde otra app (tanda 1317, A7).
-// El service worker recibe el POST del `share_target` y manda aquí el
-// enlace, el texto y el título; una foto va directa al escáner.
-//
-// - Un enlace de pokedoc.es: a esa página.
-// - Un enlace de Cardmarket a una carta: el buscador de cartas con su nombre
-//   (Cardmarket lo lleva en la dirección: …/Singles/<set>/<Nombre-de-la-carta>).
-// - Cualquier otro texto: el buscador de cartas con ese texto.
 const MAX = 80
 
 export function destinoCompartido({ url = '', text = '', title = '' } = {}) {

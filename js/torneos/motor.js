@@ -1,27 +1,9 @@
-// El motor puro de torneos: pareos suizos, clasificación con desempates,
-// top cut y parser de decklists de TCG Live.
-//
-// Traducido 1:1 a JavaScript desde `libs/engine` de TrainerArena
-// (github.com/ibaimanso/TrainerArena, de Ibai Manso), que lo trae
-// resuelto y probado contra su SPEC. Los nombres de funciones se
-// conservan en inglés A PROPÓSITO: así cualquier cambio se puede cotejar
-// contra el original línea a línea. Datos planos dentro, resultados
-// deterministas fuera — nada de Supabase ni de DOM aquí.
-//
-// Vocabulario de resultados (outcome): 'a_wins' | 'b_wins' | 'draw' |
-// 'bye' | 'forfeit_a' | 'forfeit_b' | 'forfeit_both'.
-
-// ── Jugadores activos ──
-// Activo para la ronda N: no retirado, o retirado pero con
-// droppedAfterRoundNumber >= N (aún juega esa ronda).
 export function activePlayersForRound(players, roundNumber) {
   return players.filter(
     (p) => !p.dropped || (p.droppedAfterRoundNumber !== null && p.droppedAfterRoundNumber >= roundNumber)
   )
 }
 
-// Cuando un grupo no se puede parear sin repetir cruces: se lanza con los
-// pareos parciales válidos para que la interfaz ofrezca el pareo manual.
 export class ManualPairingRequired extends Error {
   constructor(partialPairings, unpairedPlayerIds, byePlayerId) {
     super('No se pudo completar el pareo automático sin repetir cruces.')
@@ -32,9 +14,6 @@ export class ManualPairingRequired extends Error {
   }
 }
 
-// ── Azar reproducible (xmur3 → mulberry32) ──
-// La misma semilla de texto da la misma secuencia en cualquier navegador:
-// es lo que hace auditable un sorteo de ronda 1.
 function xmur3(str) {
   let h = 1779033703 ^ str.length
   for (let i = 0; i < str.length; i++) {
@@ -89,9 +68,6 @@ export function officialStructure(playerCount) {
   return { swissRounds: 10, topCutSize: 64 }
 }
 
-// ── SHA-256 puro (hex) ──
-// Para la moneda al aire reproducible del último desempate, sin depender
-// de crypto.subtle (que es asíncrono y aquí todo es síncrono).
 const K = [
   0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
   0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
@@ -182,12 +158,6 @@ export function sha256Hex(input) {
 
   return [h0, h1, h2, h3, h4, h5, h6, h7].map((x) => (x >>> 0).toString(16).padStart(8, '0')).join('')
 }
-
-// ── Puntuación y desempates (SPEC §5.4–§5.5) ──
-// Victoria 3 · empate 1 · derrota 0. El bye es victoria, cuenta como
-// jugado y en byesReceived pero no añade rival real. Los forfeits cuentan
-// como jugados para ambos y como rivales reales mutuos; forfeit_both es
-// derrota para los dos.
 
 function resultFor(match, playerId) {
   const isA = match.playerAId === playerId
@@ -295,8 +265,6 @@ export function computeOowp(stats, playerId) {
   return sum / denominator
 }
 
-// Orden total estricto: puntos → OWP → OOWP → finishedAt más temprano
-// (sin partidas = el peor) → moneda sha256("{semilla}:{id}") lexicográfica.
 export function standingsComparator(pairingSeed) {
   return (a, b) => {
     if (a.matchPoints !== b.matchPoints) return b.matchPoints - a.matchPoints
@@ -334,10 +302,6 @@ export function computeStandings(snapshot, players) {
   return entries
 }
 
-// ── Pareo suizo (SPEC §5.2 ronda 1, §5.3 Monrad para las siguientes) ──
-
-// Ronda 1: barajado reproducible con "{semilla}:round:1"; con impares, el
-// último tras barajar recibe el bye.
 export function pairRound1(snapshot) {
   const active = activePlayersForRound(snapshot.players, 1)
     .map((p) => p.id)
@@ -367,8 +331,6 @@ export function pairKey(playerA, playerB) {
 
 const BACKTRACK_LIMIT = 40320 // 8!
 
-// Parea un grupo UH[i] vs LH[i]; ante recruces prueba permutaciones de LH
-// en orden de generación con tope global de 8! intentos. Null = imposible.
 function pairGroup(group, history) {
   const half = group.length / 2
   const upper = group.slice(0, half)
@@ -403,24 +365,6 @@ function pairGroup(group, history) {
   return upper.map((playerA, i) => [playerA, lower[assignment[i]]])
 }
 
-// ── El rescate (tanda 290) ──
-//
-// DESVIACIÓN RESPECTO A LA SPEC DE TrainerArena, anotada como manda
-// CLAUDE.md. La SPEC parea GRUPO A GRUPO y, si un grupo no sale, se
-// rinde con lo que lleve hecho. El problema es que decide sin mirar
-// atrás: el 2026-09-13, en un torneo de PINGU a tres rondas, los dos
-// últimos jugadores del ranking ya se habían cruzado en la R1 y el
-// motor abandonó — habiendo un pareo completo perfectamente válido si
-// hubiera deshecho una mesa anterior. PINGU tuvo que sentar a mano.
-//
-// Esto NO cambia el pareo de un torneo normal: primero se intenta el
-// camino de la SPEC tal cual, y solo si falla entra este rescate. Un
-// torneo que hoy parea bien seguirá dando exactamente las mismas mesas.
-//
-// El orden de preferencia imita al de la SPEC: primero el rival del
-// mismo grupo de puntos que le tocaría por el «fold» (el 1º contra el
-// que abre la mitad de abajo), luego el resto de su grupo de dentro
-// afuera, y por último los grupos vecinos.
 function emparejarTodo(orden, puntosDe, grupoDe, history, { permitirRepetir = false } = {}) {
   const n = orden.length
   if (n % 2 === 1) return null
@@ -433,17 +377,6 @@ function emparejarTodo(orden, puntosDe, grupoDe, history, { permitirRepetir = fa
     tamGrupo.set(g, cuantos + 1)
   }
 
-  // Lo que cuesta sentar juntos a dos jugadores: primero mandan los
-  // puntos (cruzar grupos es lo caro), y dentro de un grupo se prefiere
-  // la distancia del «fold».
-  //
-  // Honestamente: el término de los puntos casi nunca DECIDE. El pool
-  // llega ya ordenado por ranking, así que la gente con los mismos
-  // puntos está junta y la cercanía de índice sola hace casi todo el
-  // trabajo — quitándolo, mil torneos al azar dan prácticamente el mismo
-  // reparto. Se deja porque es la regla correcta y el día que el
-  // historial apriete de otra forma sí mandará, no porque se haya medido
-  // que cambie nada hoy.
   const coste = (i, j) => {
     const a = orden[i]
     const b = orden[j]
@@ -453,16 +386,6 @@ function emparejarTodo(orden, puntosDe, grupoDe, history, { permitirRepetir = fa
     return Math.abs(Math.abs(posEnGrupo.get(b) - posEnGrupo.get(a)) - mitad)
   }
 
-  // En la pasada permisiva, repetir cruce es carísimo pero no imposible:
-  // en cada paso se prueban antes todos los rivales nuevos.
-  //
-  // Ojo con lo que esto NO es: no garantiza el mínimo de repeticiones.
-  // La búsqueda es en profundidad y se queda con el primer pareo completo
-  // que encuentra. Medido sobre mil torneos al azar, el sesgo no cambia
-  // el número de mesas repetidas — cuando esta pasada entra, los repes
-  // suelen estar forzados por la forma del historial y no hay margen. Se
-  // deja porque es la preferencia correcta y no cuesta nada, no porque
-  // se haya demostrado que ahorre mesas.
   const penalizacion = (i, j) =>
     permitirRepetir && history.has(pairKey(orden[i], orden[j])) ? 10_000_000 : 0
   const total = (i, j) => coste(i, j) + penalizacion(i, j)
@@ -499,8 +422,6 @@ function emparejarTodo(orden, puntosDe, grupoDe, history, { permitirRepetir = fa
   return busca() ? mesas : null
 }
 
-// Pareo Monrad para rondas 2+. Lanza ManualPairingRequired con los pareos
-// parciales válidos cuando NI SIQUIERA repitiendo cruces sale un pareo.
 export function pairSwissRound({ snapshot, roundNumber, history }) {
   const activePlayers = activePlayersForRound(snapshot.players, roundNumber)
   const ranking = computeStandings(snapshot, activePlayers)
@@ -532,24 +453,11 @@ export function pairSwissRound({ snapshot, roundNumber, history }) {
     groups[groups.length - 1].push(entry.playerId)
   }
 
-  // Float-down: un grupo impar (que no sea el último) baja a su peor
-  // jugador a encabezar el siguiente.
-  // El orden del ranking y a qué grupo pertenece cada uno: lo necesita el
-  // rescate, y hay que guardarlo ANTES de que el float-down los mueva.
   const ordenDelPool = pool.map((e) => e.playerId)
   const puntosDe = new Map(pool.map((e) => [e.playerId, e.matchPoints]))
   const grupoDe = new Map()
   for (let g = 0; g < groups.length; g++) for (const id of groups[g]) grupoDe.set(id, g)
 
-  // Float-down: un grupo impar baja a su peor jugador a encabezar el
-  // siguiente.
-  //
-  // El ÚLTIMO grupo nunca puede quedar impar: el pool ya es par (el bye
-  // se ha sacado antes) y este bucle va dejando pares todos los
-  // anteriores, así que lo que queda al final también lo es. La SPEC
-  // tenía aquí un `throw` para ese caso; era código muerto, y el rigor
-  // de la tanda 290 lo destapó al no poder provocarlo ni con mil
-  // torneos al azar.
   for (let g = 0; g < groups.length - 1; g++) {
     if (groups[g].length % 2 === 1) {
       const floated = groups[g].pop()
@@ -557,9 +465,6 @@ export function pairSwissRound({ snapshot, roundNumber, history }) {
     }
   }
 
-  // 1. El camino de la SPEC: cada grupo con su «fold». Si sale, se usa —
-  //    un torneo que hoy parea bien tiene que seguir dando las mismas
-  //    mesas exactamente.
   {
     const pairings = []
     let completo = true
@@ -578,20 +483,12 @@ export function pairSwissRound({ snapshot, roundNumber, history }) {
     if (completo) return { pairings, byePlayerId }
   }
 
-  // 2. El rescate: la misma preferencia, pero mirando el pool ENTERO y
-  //    pudiendo deshacer una mesa ya puesta. Aquí es donde se salvan los
-  //    casos que antes acababan en pareo manual.
   const numerar = (mesas) =>
     mesas.map((m, i) => ({ tableNumber: i + 1, playerAId: m.playerAId, playerBId: m.playerBId }))
 
   const rescate = emparejarTodo(ordenDelPool, puntosDe, grupoDe, history)
   if (rescate) return { pairings: numerar(rescate), byePlayerId, rescatado: true }
 
-  // 3. Último recurso: REPETIR algún cruce. Es peor pareo, pero es que la
-  //    alternativa —lo de antes— era que la ronda no se pudiera echar a
-  //    andar y el juez sentara a la gente a mano. Se devuelve cuáles
-  //    repiten para poder avisarlo en pantalla: un cruce repetido que
-  //    nadie sabe que se repite sí sería un problema.
   const conRepes = emparejarTodo(ordenDelPool, puntosDe, grupoDe, history, { permitirRepetir: true })
   if (conRepes) {
     return {
@@ -623,9 +520,6 @@ export function smallestPowerOfTwoAtLeast(n) {
   return p
 }
 
-// Siembra el corte desde el ranking final (los retirados ya fuera).
-// Tamaño efectivo S = mayor potencia de 2 ≤ min(configurado, ranking);
-// cruza semilla i vs (S+1−i) en la posición i. Null si S < 2.
 export function seedTopCut(finalRankingPlayerIds, configuredTopCutSize) {
   const size = largestPowerOfTwoAtMost(Math.min(configuredTopCutSize, finalRankingPlayerIds.length))
   if (size < 2) return null
@@ -661,10 +555,6 @@ export function matchWinner(match) {
   return null
 }
 
-// Avanza el bracket tras cerrar una ronda del corte: con K posiciones, el
-// ganador de la posición j cruza con el de K+1−j («fold»). Un lado vacío
-// = bye; los dos vacíos = el hueco se propaga; sin ganadores = acaba sin
-// campeón. K = 1 = acaba de cerrarse la final.
 export function advanceTopCut(closedMatches) {
   const maxPosition = Math.max(0, ...closedMatches.map((m) => m.bracketPosition))
   const k = smallestPowerOfTwoAtLeast(Math.max(closedMatches.length, maxPosition))
@@ -702,21 +592,6 @@ export function advanceTopCut(closedMatches) {
   return { pairings, finished: false, championId: null }
 }
 
-// ── Decklists de Pokémon TCG Live (SPEC §9) ──
-
-// Las cabeceras de sección, EN VARIOS IDIOMAS.
-//
-// DESVIACIÓN RESPECTO A LA SPEC DE TrainerArena (anotada como manda
-// CLAUDE.md): el motor original solo entiende el export en inglés,
-// porque su comunidad juega en inglés. Aquí no: PINGU exportó su lista
-// en español el 2026-09-01 y el resultado fue peor que un error — las 32
-// cartas de «Entrenador» y las 9 de «Energía» se colaban en la sección
-// de POKÉMON (la última cabecera reconocida), así que el total daba 60,
-// parecía correcto, y el mazo estaba mal clasificado por dentro.
-//
-// En vez de una lista de expresiones con tildes se normaliza la línea y
-// se comparan palabras sueltas: así «Energía», «Energia» y «ENERGÍA»
-// entran por el mismo sitio.
 const PALABRAS_DE_SECCION = {
   pokemon: ['pokemon'],
   // en / es / fr / de / it / pt
@@ -732,9 +607,6 @@ function sinTildes(texto) {
     .toLowerCase()
 }
 
-// Una cabecera es «palabra:» y nada más (TCG Live escribe «Trainer: 32»,
-// con el recuento detrás). Se exige los dos puntos para no confundirla
-// con una carta que empiece por esa palabra.
 function seccionDeCabecera(linea) {
   const m = sinTildes(linea).match(/^([a-z]+)\s*:/)
   if (!m) return null
@@ -744,29 +616,8 @@ function seccionDeCabecera(linea) {
   return null
 }
 
-// El código de set son 2–6 caracteres en MAYÚSCULAS O DÍGITOS… salvo las
-// energías básicas, que TCG Live exporta con el set literal «Energy»
-// («3 Basic {F} Energy Energy 50»). Sin esa alternativa las cuatro líneas
-// de energía se descartaban, el total daba 49 y el jugador no podía
-// guardar su lista.
-//
-// Los dígitos entran en la tanda 318, y con prisa: salió la colección
-// del 30 aniversario, cuyo código lleva número, y NINGUNA lista que la
-// incluyera se podía guardar. Era el sitio menos evidente donde
-// buscarlo, porque el panel de administración ya se había traído el set
-// entero — pero el importador llena la base de CARTAS (el buscador, los
-// sprites) y este parser no consulta la base para nada: solo mira la
-// FORMA de la línea. Las dos cosas nunca estuvieron enlazadas.
-//
-// Ya pasaba antes con «151», que TCG Live exporta como MEW y por eso no
-// se notó. Admitir dígitos no afloja nada: el set es el penúltimo
-// campo y el número, el último, así que un nombre que acabe en cifra
-// («Professor's Research 189») sigue sin casar — le falta un campo.
 const CARD_LINE = /^(\d+)\s+(.+?)\s+([A-Z0-9]{2,6}|Energy)\s+(\S+)$/
 
-// Parsea un export de TCG Live: líneas vacías y comentarios (#, //) se
-// ignoran; las cabeceras de sección (con o sin tilde) cambian la sección
-// actual; lo anterior a la primera cabecera se ignora.
 export function parseDecklist(rawText) {
   const result = { pokemon: [], trainer: [], energy: [], total: 0 }
   let currentSection = null
@@ -799,21 +650,6 @@ export function parseDecklist(rawText) {
   return result
 }
 
-// El export de TCG Live acaba en un recuento («Cartas totales: 60»,
-// «Total Cards: 60»…): «palabras: número» no es una carta —una carta
-// empieza por su cantidad y no lleva dos puntos— así que no hay que
-// enseñarla como línea ilegible, que el editor la convertía en un
-// error y bloqueaba el guardado de un export intacto.
-//
-// Pero la forma «palabras: número» NO basta para reconocerlo: es la
-// misma forma que tiene una CABECERA de sección, y hay una que el motor
-// no entiende por cada idioma que no está en PALABRAS_DE_SECCION. Con la
-// regla genérica, «Sección Rara: 1» se tragaba en silencio — y eso es lo
-// que la tanda 232 se propuso que no volviera a pasar: una lista a la
-// que le faltan cartas sin decir por qué es peor que un error.
-//
-// Se exige, entonces, que alguna palabra de la etiqueta sea la del
-// TOTAL. Por prefijo, porque se declina: «totales», «totali», «totale».
 const RAICES_DE_TOTAL = ['total', 'gesamt', 'insgesamt']
 
 function esLineaDeRecuento(linea) {
@@ -822,10 +658,6 @@ function esLineaDeRecuento(linea) {
   return m[1].split(/\s+/).some((palabra) => RAICES_DE_TOTAL.some((raiz) => palabra.startsWith(raiz)))
 }
 
-// Las líneas que el parser DESCARTA en silencio: estaban dentro de una
-// sección, no son comentario ni cabecera, y aun así no casan con el
-// formato «4 Nombre SET 123». Antes el jugador las perdía sin enterarse
-// (y el total ya no daba 60 sin pista de por qué); el editor las enseña.
 export function decklistUnparsed(rawText) {
   const fuera = []
   let dentro = false
@@ -853,10 +685,6 @@ export function validateDecklist(decklist) {
   return errors
 }
 
-// ── Conciliación de reportes (apps/api, rounds.service — SPEC §6.5) ──
-// Cada reporte es relativo a quien lo firma: win+loss casan (gana quien
-// dijo win), draw+draw también; cualquier otra combinación es disputa
-// y se devuelve null.
 export function reconcileReports(aResult, bResult) {
   if (aResult === 'win' && bResult === 'loss') return { result: 'a_wins', winnerSide: 'a' }
   if (aResult === 'loss' && bResult === 'win') return { result: 'b_wins', winnerSide: 'b' }
@@ -864,20 +692,6 @@ export function reconcileReports(aResult, bResult) {
   return null
 }
 
-// ── La serie al mejor de 3 (tanda 291) ──
-//
-// AÑADIDO DE LA CASA, no está en la SPEC de TrainerArena: allí una mesa
-// tiene UN resultado y punto. PINGU lo pidió después de arbitrar un BO3
-// a tres rondas — jugando al mejor de tres, lo que la gente quiere
-// marcar es cada partida, no el resultado final calculado de cabeza.
-//
-// El resultado del match NO se guarda: se DEDUCE de los juegos, igual
-// que los arquetipos se deducen de la decklist (tanda 230). Eso es lo
-// que hace que no se pueda desincronizar: no hay dos sitios que puedan
-// decir cosas distintas.
-//
-// `juegos` es un objeto { 1: 'a_wins'|'b_wins'|'draw', 2: …, 3: … } con
-// SOLO los juegos ya confirmados por los dos.
 export function serieBo3(juegos = {}) {
   let ganadasA = 0
   let ganadasB = 0
@@ -900,14 +714,9 @@ export function serieBo3(juegos = {}) {
     result = 'b_wins'
     winnerSide = 'b'
   } else if (jugados === 3) {
-    // Tres jugados y nadie con dos: solo puede ser por empates de por
-    // medio (1-1-tablas, o las tres en tablas). La serie queda empatada.
     result = 'draw'
   }
 
-  // Qué juego toca ahora. Si la serie ya está decidida NO hay siguiente:
-  // esto es lo que cierra la tercera cuando alguien gana 2-0, que es lo
-  // que PINGU pidió — que no se pueda votar una partida que no se juega.
   let siguiente = null
   if (!result) {
     for (const n of [1, 2, 3]) {
@@ -921,35 +730,16 @@ export function serieBo3(juegos = {}) {
   return { decidida: !!result, result, winnerSide, ganadasA, ganadasB, jugados, siguiente }
 }
 
-// ¿Se puede tocar este juego?
-//
-// Un juego está ABIERTO si la serie no está decidida y no le tocan
-// juegos posteriores por delante: no tiene sentido marcar la tercera
-// antes que la segunda.
 export function juegoAbierto(juegos, n) {
-  // `siguiente` ya dice todo lo que hace falta: es la primera partida sin
-  // jugar, y vale null si la serie está decidida. Comprobar aparte que la
-  // partida no esté jugada o que el número esté entre 1 y 3 sería repetir
-  // lo mismo — el rigor de la tanda 291 destapó que esas guardas no
-  // podían fallar nunca.
   return serieBo3(juegos).siguiente === n
 }
 
-// De qué lado cae el ganador al resolver a mano (SPEC §6.7): a_wins y la
-// incomparecencia de B dan a A; el espejo da a B; empate y doble
-// incomparecencia no tienen ganador.
 export function resolutionWinnerSide(result) {
   if (result === 'a_wins' || result === 'forfeit_b') return 'a'
   if (result === 'b_wins' || result === 'forfeit_a') return 'b'
   return null
 }
 
-// ── Política de edición de la decklist (libs/shared, policies.ts) ──
-// Solo el dueño y con inscripción activa; una lista sellada no se toca.
-// Se edita libremente con las inscripciones abiertas o cerradas, y hay
-// UNA excepción: la PRIMERA entrega con el torneo ya en juego se admite
-// (el jugador pierde las rondas que empiecen sin lista) y quien la guarda
-// debe sellarla en ese mismo momento.
 export function canEditDecklist(userId, { tournament, registration, decklist }) {
   if (decklist && decklist.userId !== userId) return false
   if (decklist && decklist.lockedAt !== null) return false

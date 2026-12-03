@@ -1,27 +1,7 @@
-// LO QUE TE ESPERA EN EL FORO, EN SU FORO Y EN SU TEMA (tanda 1183).
-//
-// PINGU, con una captura del móvil: «cuando hay algo nuevo se marca en la
-// burbuja pero no en qué subforo… no sabes dónde entrar». El número de la
-// burbuja (1139) cuenta tus AVISOS del foro —te han respondido, citado,
-// mencionado o reaccionado—, y el índice solo marcaba los foros con mensajes
-// que no has LEÍDO (`nuevosPorForo`): una reacción no es un mensaje nuevo, y
-// una respuesta en un tema que ya abriste desde la campana tampoco. Así que
-// el número salía en la burbuja y en ninguna tarjeta.
-//
-// Ahora cada aviso sin leer del foro se cuelga de SU tema (`/tema/<id>` del
-// enlace), el tema de su foro (una consulta pequeña, solo si hay avisos) y el
-// foro de su padre: la tarjeta lleva «N para ti» y lleva al aviso, y dentro
-// del foro, la fila del tema lleva «Para ti». Al abrir el tema el aviso se da
-// por leído (1142, `casaConLaPagina`) y la marca se va con el número.
-//
-// No pregunta por los avisos: los lee de `window.__pdAvisos` (notifications.js)
-// y se repinta con `pd-avisos`, como los números de la barra.
 import { seccionDeAviso } from './numeros-seccion.js'
 import { icons } from './icons.js'
 import { escapeHtml } from './html.js'
 
-// El tema de un aviso, por su enlace (`/tema/12`, `/tema/12?p=2#mensaje-80`).
-// Como texto: así casa con `data-tema` y con lo que devuelva la base.
 export function temaDeAviso(link) {
   const m = /(?:^|\/\/[^/]+)\/tema\/([^/?#]+)/.exec(String(link || ''))
   return m ? decodeURIComponent(m[1]) : null
@@ -34,10 +14,6 @@ export function avisosDelForo(avisos = []) {
     .sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')))
 }
 
-// Cuántos y a dónde, por tema y por foro. Un aviso de un subforo cuenta
-// también en su padre: si no, en el índice (que enseña los padres) el
-// subforo con algo para ti volvía a quedarse sin marca, que es la 360 de
-// foro.js con los avisos.
 export function avisosPorSitio(avisos, foroDeTema = new Map(), padreDe = new Map()) {
   const porTema = new Map()
   const porForo = new Map()
@@ -73,9 +49,6 @@ async function forosDeTemas(supabase, temas) {
   return new Map(temas.filter((t) => foroDeTemaCache.has(t)).map((t) => [t, foroDeTemaCache.get(t)]))
 }
 
-// Pinta (o quita) las marcas en lo que haya en `raiz`: las tarjetas de foro
-// (`[data-foro]` con su `h3`), los subforos del índice (`a[data-foro]`) y
-// las filas de tema (`[data-tema]`). Se puede llamar las veces que haga falta.
 export async function marcarAvisosDelForo({ supabase, raiz = document, foros = [], avisos = globalThis.window?.__pdAvisos } = {}) {
   const lista = avisosDelForo(avisos)
   const temas = [...new Set(lista.map((a) => temaDeAviso(a.link)))]
@@ -106,8 +79,6 @@ export async function marcarAvisosDelForo({ supabase, raiz = document, foros = [
   }
 }
 
-// Marca ya y vuelve a marcar cada vez que cambian los avisos (llegan después
-// que el foro, se leen desde la campana o entra uno en vivo).
 export function montarAvisosDelForo(opciones) {
   const repintar = () => marcarAvisosDelForo({ ...opciones, avisos: window.__pdAvisos }).catch(() => {})
   repintar()

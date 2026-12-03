@@ -1,10 +1,3 @@
-// El semáforo de las pasadas de TCGGO en /admin (tanda 817, QU2).
-//
-// El estado entero sigue en la caja de texto de debajo; esto es lo que se
-// mira primero: una luz por pasada. Rojo = está PARADA (y no se quita sola o
-// no hasta mañana); ámbar = ha fallado algo hace poco o lleva más de un día
-// sin escribir; verde = nada que mirar; gris = no ha corrido nunca. Va en su
-// fichero, sin importar nada, para que la regla se pueda probar sola.
 export const PASADAS = [
   ['tcggo_catalogo', 'Catálogo'],
   ['tcggo_pares', 'Pares'],
@@ -23,8 +16,6 @@ export const PASADAS = [
   ['tcggo_valor_historico', 'Valor de las expansiones (histórico y sellado)'],
   ['tcggo_productos', 'Productos'],
   ['jp_lineas_viejas', 'Líneas JP viejas'],
-  // Lo de Scrydex y a mano (883, 884, 886): sin estar aquí, /admin no lo
-  // lee y su bloque dice «todavía no ha corrido» de algo que corre.
   ['scrydex_decks_jp', 'Decks JP (Scrydex)'],
   ['decks_jp_a_mano', 'Decks JP a mano'],
   ['scrydex_rellenar_set', 'Relleno (Scrydex)'],
@@ -59,8 +50,6 @@ export function semaforoDe(fila, ahora = new Date()) {
   if (!fila) return { luz: 'gris', motivo: 'no ha corrido nunca' }
   const v = fila.valor || {}
   const hoy = diaDe(ahora)
-  // Un `parado` con día solo cuenta ESE día (las sueltas, el plan); sin día,
-  // para hasta que alguien lo quite.
   if (v.parado && (typeof v.parado !== 'object' || !v.parado.dia || v.parado.dia === hoy)) return { luz: 'rojo', motivo: `parada: ${motivoDe(v.parado)}` }
   if (v.planBloqueado?.dia === hoy) return { luz: 'rojo', motivo: `el plan no da: ${motivoDe(v.planBloqueado)}` }
   const error = v.ultimoError

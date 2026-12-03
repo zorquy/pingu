@@ -1,17 +1,6 @@
-// Lo que se cuenta de una partida (tanda 492): los MOMENTOS que merece la
-// pena volver a ver y los NÚMEROS de cada jugador.
-//
-// PINGU, de la lista de ideas: «marcas en el deslizador para cada KO,
-// premio y ataque gordo, y un botón de "siguiente KO"» y «la carrera de
-// premios turno a turno, el daño total de cada uno, las cartas más jugadas
-// y quién robó más». Todo sale de lo que ya hay: los eventos del registro
-// (registro.js) y las fotos de la mesa (estado.js). Sin DOM: se prueba en
-// Node.
 
 const esEnergia = (n) => /^energ[ií]a\b|\benergy$/i.test(String(n || ''))
 
-// El golpe que merece marca aunque no tumbe a nadie. 200 es lo que hace un
-// ex de los gordos de un solo ataque; lo que tumba ya va como KO.
 export const GOLPE_GORDO = 200
 
 // En qué turno cae cada evento (0 = la preparación).
@@ -22,13 +11,6 @@ function turnos(eventos) {
 
 const otro = (orden, j) => orden.find((n) => n !== j)
 
-// Los momentos, en orden. Cada uno: { foto, turno, tipo, ... }.
-//   · 'ko': uno o varios Pokémon que caen JUNTOS (el doble KO de Picado
-//     Fantasma es un momento, no dos), con el ataque que los tumbó si lo
-//     hubo —la foto es la del GOLPE: se ve venir y luego caer— y los
-//     premios que se cogen por ellos.
-//   · 'golpe': un ataque de GOLPE_GORDO o más que no tumba a nadie.
-//   · 'fin': quién gana y por qué.
 export function momentosDe(lectura, fotos) {
   const ev = lectura?.eventos || []
   const orden = fotos?.[0]?.orden || lectura?.jugadores || []
@@ -38,16 +20,12 @@ export function momentosDe(lectura, fotos) {
   for (let i = 0; i < ev.length; i++) {
     const e = ev[i]
     if (e.tipo === 'ko') {
-      // Los KO seguidos (con los descartes de lo que llevaban entre medias)
-      // son el mismo momento.
       const caidos = []
       let j = i
       while (j < ev.length && ['ko', 'descartarTodoDe', 'descartarDe'].includes(ev[j].tipo)) {
         if (ev[j].tipo === 'ko') caidos.push({ pokemon: ev[j].pokemon, jugador: ev[j].jugador })
         j++
       }
-      // Los premios que se cogen por ellos: lo siguiente, antes de que pase
-      // otra cosa de peso.
       let premios = null
       for (let k = j; k < ev.length && !['turno', 'ataque', 'ko'].includes(ev[k].tipo); k++) {
         if (ev[k].tipo === 'premio') {
@@ -55,8 +33,6 @@ export function momentosDe(lectura, fotos) {
           break
         }
       }
-      // El golpe que los tumbó: el último ataque de este mismo turno, si no
-      // ha tumbado ya a otro antes.
       let golpe = null
       for (let k = i - 1; k >= 0 && t[k] === t[i] && ev[k].tipo !== 'ko'; k--) {
         if (ev[k].tipo === 'ataque') {
@@ -118,8 +94,6 @@ export function numerosDe(lectura, fotos) {
         sumaDanio(e.jugador, e.danio, { ataque: e.ataque, pokemon: e.pokemon, foto: i + 1, turno: t[i] })
         break
       case 'contadores':
-        // `jugador` es SIEMPRE quien los pone (en las dos formas del
-        // registro), aunque la línea le cambie el dueño al que los recibe.
         sumaDanio(e.jugador, e.n * 10)
         break
       case 'danio':
@@ -132,8 +106,6 @@ export function numerosDe(lectura, fotos) {
         break
       }
       case 'pasaActivo': {
-        // Un KO que el registro no escribe y la mesa deduce de la vida
-        // (estado.js): el activo de antes deja la mesa sin línea de KO.
         const viejo = fotos?.[i]?.jugadores[e.jugador]?.activo
         const queda = despues?.jugadores[e.jugador]
         if (viejo && queda && ![queda.activo, ...queda.banca].some((x) => x?.id === viejo.id)) {
@@ -149,8 +121,6 @@ export function numerosDe(lectura, fotos) {
         if (por[e.jugador]) por[e.jugador].robadas += e.cartas?.length || e.n || 1
         break
       case 'jugar':
-        // Usar el estadio o la habilidad de uno en juego no es JUGAR una
-        // carta (estado.js lo distingue al aplicarlo).
         if (despues?.foco?.tipo === 'jugar' && !despues.foco.estadio) jugada(e.jugador, e.carta)
         break
       case 'estadio':
@@ -174,8 +144,6 @@ export function numerosDe(lectura, fotos) {
     por[n].masJugadas = [...por[n].cartas.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'es')).map(([carta, veces]) => ({ carta, veces }))
     delete por[n].cartas
   }
-  // La carrera: los premios que le QUEDAN a cada uno al acabar cada turno.
-  // El punto 0 es el principio (seis cada uno).
   const carrera = [{ turno: 0, de: null, premios: Object.fromEntries(orden.map((n) => [n, 6])) }]
   const inicios = []
   ev.forEach((e, i) => e.tipo === 'turno' && inicios.push(i + 1))

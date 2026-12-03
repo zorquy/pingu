@@ -1,33 +1,17 @@
-// El reto diario y el repaso de lo fallado.
-//
-// Las dos cosas son lo mismo por dentro: una lista corta de preguntas
-// sacadas de cursos ya publicados, que se juega con el mismo motor que
-// un curso (`curso.js`). Aquí solo se decide QUÉ preguntas.
 import { supabase } from './supabase.js'
 import { esPractica, claveDePregunta } from './curso-juego.js'
 import { pendientesDeRepaso } from './curso-datos.js'
 
 export const PREGUNTAS_POR_RETO = 5
 
-// XP por jugar el reto del día. Una vez al día y punto: la clave
-// primaria (user_id, day) de `daily_challenge_results` es lo que impide
-// repetirlo hasta que salga bien.
 export const XP_RETO_DIARIO = 15
 
-// XP por recuperar una pregunta que habías fallado. Poco, porque el
-// premio de verdad es dejar de fallarla.
 export const XP_POR_RECUPERADA = 3
 
 export function hoyISO() {
   return new Date().toISOString().slice(0, 10)
 }
 
-// Un generador de números pseudoaleatorios con semilla (mulberry32).
-//
-// Hace falta que sea CON SEMILLA: las cinco preguntas del día tienen que
-// ser las mismas para todo el mundo, o no hay reto que comparar. Con la
-// fecha como semilla sale solo, sin ningún proceso que las prepare cada
-// noche.
 export function generadorConSemilla(semilla) {
   let a = semilla >>> 0
   return function siguiente() {
@@ -57,9 +41,6 @@ export function barajarConSemilla(lista, semilla) {
   return a
 }
 
-// Todas las preguntas de todos los cursos publicados, cada una con el
-// curso del que sale (hace falta para apuntar la estadística en la
-// pregunta correcta).
 export async function todasLasPreguntas() {
   const { data, error } = await supabase
     .from('guides')
@@ -81,8 +62,6 @@ export async function todasLasPreguntas() {
 export async function preguntasDelDia(dia = hoyISO()) {
   const todas = await todasLasPreguntas()
   if (!todas.length) return []
-  // Se ordenan primero por su clave para que el resultado no dependa del
-  // orden en que Supabase devuelva los cursos, que no está garantizado.
   const estables = [...todas].sort((a, b) => String(claveDePregunta(a)).localeCompare(String(claveDePregunta(b))))
   return barajarConSemilla(estables, semillaDeFecha(dia)).slice(0, PREGUNTAS_POR_RETO)
 }
@@ -103,9 +82,6 @@ export async function yaJugadoHoy(userId, dia = hoyISO()) {
   }
 }
 
-// Los días que ha jugado alguien, para la racha del texto que se comparte
-// (tanda 568). Se piden los últimos 60: una racha más larga se cuenta
-// igual, y 60 filas es lo que cuesta no traerse el historial entero.
 export async function diasJugados(userId, dia = hoyISO()) {
   if (!userId) return []
   try {
@@ -140,9 +116,6 @@ export async function guardarReto(userId, resumen, dia = hoyISO()) {
   }
 }
 
-// Las preguntas que toca repasar. El bloque va guardado entero en la
-// cola, así que esto funciona aunque el curso original haya cambiado o
-// se haya despublicado.
 export async function preguntasDeRepaso(userId, limite = PREGUNTAS_POR_RETO) {
   const filas = await pendientesDeRepaso(userId, limite)
   return filas

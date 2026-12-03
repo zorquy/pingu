@@ -36,21 +36,13 @@ async function logError(message, stack) {
       user_agent: navigator.userAgent,
     })
   } catch {
-    // Si el propio registro de errores falla, no hay nada más que hacer
-    // aquí — no queremos que el logger provoque más errores.
   }
 }
 
-// Para registrar a mano un fallo que no lanza excepción — por ejemplo el
-// `{ error }` que devuelve una consulta de Supabase, que si nadie lo mira
-// se queda en silencio y no aparece nunca en el panel de errores.
 export function logClientError(message, stack) {
   return logError(message, stack)
 }
 
-// LO QUE NO SE APUNTA (910, 1386; el porqué, en SCHEMA): «Script error.»
-// sin traza, las transiciones que cancela el navegador, lo que no lanza
-// NUESTRO código y los fallos de red sin un /js/ nuestro en la traza.
 const FUERA = '(\\/\\.netlify\\/scripts\\/|(chrome|moz|safari|safari-web)-extension:\\/\\/|iabjs:\\/\\/|webkit-masked-url:)'
 const DE_FUERA = new RegExp(FUERA)
 const EN_WINDOW_AJENO = /\b(window\.)?(ethereum|__firefox__|_META|webkit\.messageHandlers|__gCrWeb|TalismanEnabled|tronWeb|solana)\b|\bM_ID\b|MetaMask|Talisman|Java exception/
@@ -69,8 +61,6 @@ export function esRuido(mensaje, error) {
   return false
 }
 
-// UNA PÁGINA CON MÓDULOS DE DOS DESPLIEGUES (910, 1386; SCHEMA): se vacían
-// las cachés de la casa y se recarga, una vez cada cinco minutos y con red.
 export const DESAJUSTE = /Importing binding name|Indirectly exported binding name|does not provide an export named|doesn't provide an export named|Failed to fetch dynamically imported module|error loading dynamically imported module|Importing a module script failed|is not a valid JavaScript MIME type|\b(icons|datos|ctx)\.\w+ is not a function/i
 const CLAVE_RECARGA = 'pd-recarga-despliegue'
 
@@ -118,9 +108,6 @@ export function recargarSiDesajuste(error) {
   return true
 }
 
-// UN AVISO DE CSP SOLO SI LO CAUSA NUESTRO CÓDIGO (1385, 1386; SCHEMA): ni
-// extensiones (el antivirus y su nsvcs.net) ni un host ajeno metido en la
-// página (el navegador de dentro de Facebook).
 const HOSTS_AJENOS = /(^|\.)(facebook\.net|facebook\.com|nsvcs\.net)$/
 export function cspEsNuestra(sourceFile, origen = globalThis.location?.origin || '', bloqueado = '') {
   const f = String(sourceFile || '')
@@ -134,9 +121,6 @@ export function cspEsNuestra(sourceFile, origen = globalThis.location?.origin ||
 export function initErrorLogging() {
   window.addEventListener('error', (e) => apuntar(e.message, e.error))
   window.addEventListener('unhandledrejection', (e) => {
-    // Una transición entre páginas que corta una navegación (una página que
-    // redirige al cargar, I5 de la 1334) no es un fallo: el navegador la
-    // aborta y avisa con una promesa que nadie espera.
     if (/^(InvalidStateError|AbortError)$/.test(e.reason?.name || '') && /Transition was (aborted|skipped)/.test(e.reason?.message || '')) return void e.preventDefault()
     apuntar(e.reason?.message || String(e.reason), e.reason)
   })

@@ -1,14 +1,3 @@
-// EL DOBLE TOQUE (tanda 1506, PINGU: «todas menos la 1» de «Más app, tercera
-// tanda»). Dos toques sobre la carta grande de una ficha la meten en «La
-// quiero»; dos toques sobre un mensaje del foro le dan tu ❤. Lo de siempre (el
-// corazón, el botón de reacción) sigue: esto es el atajo, y hace EXACTAMENTE
-// lo que hace ese botón (se pulsa él), con su pregunta y su aviso.
-//
-// Se escucha el `click` (un toque también lo da): dos en menos de 300 ms y a
-// menos de 30 px sobre lo mismo. `soloDedo` deja el ratón fuera (en el PC, dos
-// clics sobre un texto es seleccionar una palabra). El segundo toque se apunta
-// en `window.__pdDobleToqueEn`: la foto en grande (lightbox.js) espera un
-// instante antes de abrirse y no se abre si llega.
 const ENTRE_MS = 300
 const LEJOS_PX = 30
 const NO_ES_SUYO = 'a, button, input, textarea, select, label, [contenteditable="true"], .foro-reacciones'
@@ -34,8 +23,6 @@ export function dobleToque(raiz, selector, alHacer, { soloDedo = false, tambienF
   }, true)
 }
 
-// El corazón que sale donde tocaste y se va. Con «menos movimiento», se ve un
-// momento quieto; el temporizador lo quita igual (la lección de la 313).
 export function corazonEn(x, y) {
   const c = document.createElement('span')
   c.setAttribute('aria-hidden', 'true')

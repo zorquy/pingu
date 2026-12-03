@@ -1,11 +1,3 @@
-// La guía en una FILA (tanda 847): la foto (o el arte de la guía) en pequeño,
-// el título, nivel · minutos · curso, y por dónde vas. La pintan la portada
-// («Aprende»), /aprender en el móvil y /guardados. Había tres —una en cada
-// sitio, con sus clases—, y es la lección de la 316: el mismo objeto se
-// dibuja una vez.
-//
-// `progreso` como en la tarjeta (la 319): `null` = no se sabe y no se dice
-// nada; `{}` = se sabe y no hay nada; con la fila, lo que ponga.
 import { escapeHtml, arteDe } from './app.js'
 import { guideHasCourse } from './guia-contenido.js'
 import { energiaDeTexto } from './energia-de-texto.js'
@@ -25,13 +17,9 @@ export function estadoDeGuia(g, progreso) {
   return { hecha, leida, pct }
 }
 
-// `tema` (866): { nombre } o lo que traiga `g.categories`; en una fila —que
-// es un solo enlace— el tema va de texto, delante del nivel.
 export function filaDeGuia(g, { progreso = null, tema = null } = {}) {
   const { hecha, leida, pct } = estadoDeGuia(g, progreso)
   const nombreTema = tema?.nombre || g.categories?.name || ''
-  // Cada dato con su dibujo (1514): el tema con la brújula, el nivel con sus
-  // tres barras, los minutos con el reloj y el curso con el birrete.
   const meta = [
     g.kind === 'news' ? '' : datoHtml('compass', nombreTema),
     g.kind === 'news' ? datoHtml('newspaper', 'Noticia') : datoHtml('', NIVELES[g.level], { dibujo: barrasDeNivel(g.level) }),

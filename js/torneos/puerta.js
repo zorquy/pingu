@@ -1,19 +1,3 @@
-// ── La puerta de un torneo en persona (1453) ──
-//
-// Lo que faltaba para jugar un torneo en persona de principio a fin (la base
-// está desde la 1446: `torneos_dar_entrada`, `torneos_quitar_entrada` y
-// `torneos_cerrar_puerta`). Quien organiza, en la pestaña Jugadores:
-//   · ve cuántos han entrado y cuántos faltan;
-//   · escanea el QR de la entrada de cada uno (el de «Tu entrada»), o le busca
-//     por su @usuario — también a quien llega sin haber pedido plaza;
-//   · a quien viene sin cuenta le enseña el QR del torneo para que se la haga
-//     en su móvil, y luego le da entrada como a los demás;
-//   · y en cada fila de la lista, «Dar entrada» o «Dentro · 16:42».
-// Al emparejar la ronda 1 la puerta se cierra: quien no ha entrado se queda
-// fuera (ronda.js llama a `torneos_cerrar_puerta`).
-//
-// Solo cuando hay puerta: en persona, con «pedir» u «organizador» (con
-// «libre» se apuntan solos, como online) y antes de que empiece.
 import { escapeHtml } from '../app.js'
 import { icons } from '../icons.js'
 import { showToast } from '../toast.js'
@@ -43,8 +27,6 @@ export function entradaDeFilaHtml(i) {
   if (!['active', 'waitlisted'].includes(i.status)) return ''
   if (i.entrada_at) {
     const hora = new Date(i.entrada_at).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
-    // Una sola celda (chapa + Quitar): son dos piezas, pero en la rejilla de
-    // la fila ocupan un hueco; sueltas empujaban «Expulsar» a otra línea.
     return `<span class="torneo-entrada-celda"><span class="torneo-entrada-dentro-chapa">${icons.checkCircle(13)} Dentro · ${escapeHtml(hora)}</span><button type="button" class="link-btn torneo-entrada-quitar" data-quitar-entrada="${escapeHtml(i.user_id)}" aria-label="Quitar la entrada a ${escapeHtml(i.perfil?.username || 'este jugador')}">Quitar</button></span>`
   }
   return `<span class="torneo-entrada-celda"><button type="button" class="btn-secondary torneo-entrada-dar" data-dar-entrada="${escapeHtml(i.user_id)}">Dar entrada</button></span>`
@@ -113,8 +95,6 @@ function nombreDe(usuario) {
   return ctx.inscripciones.find((i) => i.user_id === usuario)?.perfil?.username || ''
 }
 
-// Buscar por @usuario: primero los apuntados; si no, cualquier cuenta (quien
-// llega sin haber pedido plaza).
 let ultimaBusqueda = 0
 async function buscarUsuario(texto) {
   const caja = document.getElementById('puertaResultado')
@@ -180,8 +160,6 @@ async function escanear() {
   video.srcObject = corriente
   await video.play().catch(() => {})
   const lector = new window.BarcodeDetector({ formats: ['qr_code'] })
-  // Uno detrás de otro: tras cada entrada el escáner sigue abierto para el
-  // siguiente de la cola.
   let ultimo = ''
   while (vivo) {
     try {

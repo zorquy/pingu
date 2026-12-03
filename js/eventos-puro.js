@@ -1,5 +1,3 @@
-// Lo puro de los eventos (1192): sin base ni DOM, para la agenda, la ficha, la
-// portada y /admin, y para las pruebas.
 
 export const TIPOS = { card_show: 'Card show', trade_day: 'Trade day', trade_night: 'Trade night', quedada: 'Quedada', torneo: 'Torneo' }
 export const MESES = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC']
@@ -9,8 +7,6 @@ const MESES_LARGOS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'ju
 const medianoche = (d) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x }
 const diasEntre = (desde, hasta) => Math.round((medianoche(hasta) - medianoche(desde)) / 864e5)
 
-// «Hoy», «Mañana», «El sábado», «En 12 días»: cuando falta poco, en vez de la
-// fecha a secas. Lejos (más de un mes), nada: ya lo dice la fecha.
 export function cuandoEs(fecha, ahora = new Date()) {
   const d = diasEntre(ahora, fecha)
   if (d < 0) return ''
@@ -21,8 +17,6 @@ export function cuandoEs(fecha, ahora = new Date()) {
   return ''
 }
 
-// ── Los días y su horario (1193) ──
-// Un día es «2026-11-07» en hora de aquí; la hora, «10:00».
 const dosCifras = (n) => String(n).padStart(2, '0')
 export const diaDe = (d) => { const x = new Date(d); return `${x.getFullYear()}-${dosCifras(x.getMonth() + 1)}-${dosCifras(x.getDate())}` }
 export const horaDe = (d) => { const x = new Date(d); return `${dosCifras(x.getHours())}:${dosCifras(x.getMinutes())}` }
@@ -33,9 +27,6 @@ export const fechaDeDia = (dia, hora = '00:00') => {
 }
 const esDia = (x) => /^\d{4}-\d{2}-\d{2}$/.test(x?.dia || '')
 
-// Los días del evento, uno por fila y en orden. Con `horario` guardado, ese;
-// si no (los de antes de la 1193), sale de `empieza` y `termina`: cada día
-// entre los dos, con la hora de empezar y la de acabar.
 export function horarioDe(e) {
   const h = Array.isArray(e?.horario) ? e.horario.filter(esDia) : []
   if (h.length) return h.map((x) => ({ dia: x.dia, desde: x.desde || '', hasta: x.hasta || '' })).sort((a, b) => a.dia.localeCompare(b.dia))
@@ -52,8 +43,6 @@ export function horarioDe(e) {
   return dias
 }
 
-// `empieza` y `termina` a partir de los días: el primero con su hora y el
-// último con la suya (sin hora de acabar, ese día a las 23:59).
 export function extremosDeHorario(horario) {
   const h = (horario || []).filter(esDia).slice().sort((a, b) => a.dia.localeCompare(b.dia))
   if (!h.length) return { empieza: null, termina: null }
@@ -68,10 +57,6 @@ export function extremosDeHorario(horario) {
 const tramoHoras = (x) => (x.desde ? `${x.desde}${x.hasta ? ` – ${x.hasta}` : ''}` : '')
 export const mismoHorario = (h) => h.length > 0 && h.every((x) => x.desde === h[0].desde && x.hasta === h[0].hasta)
 
-// «Sábado, 14 de noviembre · 10:00 – 20:00»; dos días seguidos, «Sábado 7 y
-// domingo 8 de noviembre»; más, «Del 7 al 9 de noviembre»; sueltos, «7 y 14 de
-// noviembre». La hora va si es la misma todos los días (si no, la ficha la
-// pone día a día).
 export function fechaLarga(e) {
   const h = horarioDe(e)
   if (!h.length) return ''
@@ -95,9 +80,6 @@ export function fechaLarga(e) {
   return horas ? `${texto} · ${horas}` : texto
 }
 
-// La fecha CORTA (1204, la franja de la portada): «7 nov», «14 y 15 nov»,
-// «Del 13 al 15 nov», «30 nov – 1 dic»; sueltos, «7 y 14 nov». Sin hora ni
-// día de la semana: eso va en la ficha.
 export function fechaCorta(e) {
   const h = horarioDe(e)
   if (!h.length) return ''
@@ -132,8 +114,6 @@ export function entradasDe(e) {
   }))
 }
 export const precioTexto = (p) => (p === null || p === undefined ? '' : p === 0 ? 'Gratis' : `${Number(p).toLocaleString('es-ES', { minimumFractionDigits: Number.isInteger(Number(p)) ? 0 : 2, maximumFractionDigits: 2 })} €`)
-// «General 5 € · VIP 15 €»: lo que se guarda en `entrada` y lo que se enseña
-// donde no cabe la lista.
 export const resumenEntradas = (l) => l.map((x) => [x.nombre, precioTexto(x.precio)].filter(Boolean).join(' ')).join(' · ')
 // «Desde 5 €», «Gratis», o nada.
 export function desdePrecio(l) {
@@ -141,8 +121,6 @@ export function desdePrecio(l) {
   if (!p.length) return ''
   const min = Math.min(...p)
   if (min === 0 && p.every((x) => x === 0)) return 'Gratis'
-  // Con una gratis (la de los niños) y otras de pago, «Desde» cuenta la de pago
-  // más barata: «Desde 0 €» no dice nada (1194).
   const pago = p.filter((x) => x > 0)
   if (!pago.length) return precioTexto(min)
   const minPago = Math.min(...pago)
@@ -176,17 +154,11 @@ export function proximoEvento(eventos, ahora = new Date(), dias = 14) {
   return e && diasEntre(ahora, e.empieza) <= dias ? e : null
 }
 
-// El de Inicio (1292): el DESTACADO mientras no haya pasado, esté cuando esté;
-// si no hay, el siguiente de los próximos `dias` días como siempre.
 export function eventoDePortada(eventos, ahora = new Date(), dias = 14) {
   const destacado = separar(eventos, ahora).proximos.find((e) => e.destacado)
   return destacado || proximoEvento(eventos, ahora, dias)
 }
 
-// ¿Es un logo recortado? `datos` son los píxeles RGBA de la imagen (un
-// ImageData pequeño): sin fondo si las cuatro esquinas son casi transparentes.
-// Se mira un cuadradito de cada esquina y no un píxel, que un borde con
-// suavizado deja el píxel justo de la esquina a medias.
 export function esquinasTransparentesDe(datos, ancho, alto, { lado = 3, umbral = 24 } = {}) {
   if (!datos || ancho < lado * 2 || alto < lado * 2) return false
   const alfa = (x, y) => datos[(y * ancho + x) * 4 + 3]
@@ -197,8 +169,6 @@ export function esquinasTransparentesDe(datos, ancho, alto, { lado = 3, umbral =
   })
 }
 
-// Un enlace de fuera solo si es http(s): lo escribe el equipo, pero una
-// dirección «javascript:» no se pinta nunca.
 export function webSegura(url) {
   const u = String(url || '').trim()
   if (!u) return ''
@@ -216,8 +186,6 @@ export function mapaDe(e) {
   return q ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}` : ''
 }
 
-// La dirección de un evento a partir de su nombre y su año: «Iberian Card
-// Show» del 2026 → «iberian-card-show-2026». La usa /admin al darlo de alta.
 export function slugDeEvento(nombre, fecha) {
   const base = String(nombre || '')
     .normalize('NFD').replace(/[̀-ͯ]/g, '')
@@ -240,9 +208,6 @@ export function pastillaDe(e) {
   return { arriba: `${DIAS_PASTILLA[a.getDay()]}–${DIAS_PASTILLA[b.getDay()]}`, dia: `${a.getDate()}–${b.getDate()}` }
 }
 
-// La cuenta atrás: «Hoy», «Mañana», «Faltan N días» (hasta dos semanas, o `tope`), y
-// «En marcha» si ya empezó y no ha acabado. Más lejos o pasado, nada.
-// `tope` es hasta cuántos días se cuenta (el destacado de Inicio, sin tope).
 export function cuentaAtras(e, ahora = new Date(), tope = 14) {
   if (esPasado(e, ahora)) return ''
   const d = diasEntre(ahora, e.empieza)
@@ -252,10 +217,6 @@ export function cuentaAtras(e, ahora = new Date(), tope = 14) {
   return d <= tope ? `Faltan ${d} días` : ''
 }
 
-// La cuenta atrás del póster (1294): días, horas y minutos hasta que EMPIEZA.
-// Empezado o pasado, null (la barra dice «En marcha» o nada). Los minutos se
-// redondean hacia arriba: a las 9:59:30 de un evento a las 10:00 falta «1 min»,
-// no «0».
 export function cuentaRegresiva(e, ahora = new Date()) {
   const ms = new Date(e.empieza) - new Date(ahora)
   if (!(ms > 0)) return null
@@ -263,13 +224,6 @@ export function cuentaRegresiva(e, ahora = new Date()) {
   return { dias: Math.floor(total / 1440), horas: Math.floor((total % 1440) / 60), min: total % 60 }
 }
 
-// ── La sala (1295, la A de «Que se vea quién va») ──
-// Las caras de los que van, amontonadas como un público. Delante tú (con su
-// aro) y los que sigues, luego por orden de llegada; los que van «sin
-// decirlo», como caras rayadas y sin nombre. Las primeras, más grandes. Con
-// menos de 5 van huecos («¿Te apuntas?»), para que la sala no se vea vacía.
-// Cada una lleva su sitio en tanto por ciento (espiral desde el centro), así
-// la pinta igual el HTML que una prueba.
 export function salaDe({ caras = [], van = 0, voy = false, oculto = false, yo = null, sigo = new Set(), max = 30, minimo = 5 } = {}) {
   const vistos = caras.filter(Boolean)
   const esYo = (p) => yo && p.id === yo
@@ -300,10 +254,6 @@ export function salaDe({ caras = [], van = 0, voy = false, oculto = false, yo = 
   }
 }
 
-// Tu puesto entre los que van. La base lo da (`mi_numero`, migración 1295);
-// sin ella solo se sabe si nadie va «sin decirlo» (todos están en `caras`, en
-// orden de llegada) y tú tampoco. Si no se puede saber seguro, null: un número
-// equivocado es peor que ninguno.
 export function miNumeroDe(e, yo) {
   if (!e?.voy) return null
   const n = Number(e.mi_numero)
@@ -323,8 +273,6 @@ export function textoDeSigues(personas, nombreDe = (p) => p?.display_name || p?.
   return `${n === 1 ? 'Va 1 que sigues' : `Van ${n} que sigues`}: ${lista}`
 }
 
-// Lo que acompaña a la imagen «Voy a…» (y lo que se escribe en X). Los
-// emojis van a propósito (568): es lo que se pega fuera, no la interfaz.
 export function textoDeVoy({ nombre, fecha = '', lugar = '', numero = null, van = 0, url = '' }) {
   return [
     `🎟️ Voy a ${nombre}${fecha ? ` (${fecha})` : ''}${lugar ? ` · ${lugar}` : ''}`,
@@ -345,10 +293,6 @@ export function horasDe(e) {
   return mismoHorario(h) ? (h[0].desde ? `${h[0].desde}${h[0].hasta ? ` – ${h[0].hasta}` : ''}` : '') : ''
 }
 
-// ── Añadir al calendario (1197) ──
-// Un .ics con un VEVENT por día (cada uno con su horario; sin hora, el día
-// entero). Las horas van en UTC desde la hora de aquí: así lo entienden Google,
-// Apple y Outlook sin tener que mandar la zona horaria.
 export const icsTexto = (t) => String(t || '').replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/([,;])/g, '\\$1')
 export const icsUtc = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')
 export const icsDia = (dia) => dia.replace(/-/g, '')
@@ -361,8 +305,6 @@ export function icsDeEvento(e, url = '', ahora = new Date()) {
   return lineas.map(icsDoblar).join('\r\n') + '\r\n'
 }
 
-// Los VEVENT de un evento, sin el sobre (1321: el calendario de cada uno
-// los mete junto a sus torneos).
 export function veventosDeEvento(e, url = '', ahora = new Date()) {
   const dias = horarioDe(e)
   const lugar = [e.sitio, e.direccion, e.ciudad].filter(Boolean).join(', ')
@@ -389,16 +331,12 @@ export function veventosDeEvento(e, url = '', ahora = new Date()) {
   return lineas
 }
 
-// ── El hilo del foro (1197) ──
-// El título del hilo: «Castellón Card Show · 7 y 8 de noviembre».
 export function tituloDeHilo(e) {
   // Sin los nombres de los días: «Sábado 7 y domingo 8 de…» → «7 y 8 de…».
   const f = fechaLarga(e).split(' · ')[0].replace(/^(Lunes|Martes|Miércoles|Jueves|Viernes|Sábado|Domingo),? /, '').replace(/ y (lunes|martes|miércoles|jueves|viernes|sábado|domingo) /, ' y ')
   return `${e.nombre} · ${f.replace(/^Del /, 'del ')}`.slice(0, 150)
 }
 
-// El primer mensaje del hilo: lo que se lee y el enlace a la ficha (que el
-// foro pinta como la tarjeta del evento, js/foro-eventos.js).
 export function cuerpoDeHilo(e, escapar) {
   const esc = escapar || ((t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]))
   const ent = entradasDe(e)
@@ -412,8 +350,6 @@ export function cuerpoDeHilo(e, escapar) {
   ].filter(Boolean).join('')
   partes.push(`<ul>${datos}</ul>`)
   partes.push('<p>¿Quién se viene? Contad qué vais a llevar para cambiar y quedamos allí.</p>')
-  // El enlace «a pelo» (el texto es la dirección): el foro lo convierte en la
-  // tarjeta del evento (js/enlaces-internos.js).
   const url = `https://pokedoc.es/eventos/${encodeURIComponent(e.slug)}`
   partes.push(`<p><a href="${url}">${url}</a></p>`)
   return partes.join('')

@@ -1,13 +1,3 @@
-// «Resumen», la primera pestaña de Mis partidas (1390, la propuesta «Jugar
-// con cara de juego», PINGU: «dale con todo lo recomendado»). Lo que en
-// Flinchet es «Tu resumen»: el anillo del %, tu mazo estrella en grande, las
-// últimas partidas como cartas de color y contra qué ganas y pierdes.
-//
-// Las cuentas son las de siempre (`cuenta`, `porGrupo`, `rachas` de
-// estadisticas-partidas.js, con `porcentaje`: el empate vale medio, 628): una
-// cifra nueva al lado de una vieja usa LA MISMA definición. Aquí solo se
-// eligen y se pintan. Las cartas de cada mazo las pinta quien llama
-// (`sprites(nombre, clave)`): son las de la tarjeta de siempre.
 import { cuenta, porGrupo, rachas, ultimas, fechaCorta } from './estadisticas-partidas.js'
 import { artePokemonHtml } from './arte-pokemon.js'
 import { dexesDeNombre } from './torneos/arquetipos.js'
@@ -56,8 +46,6 @@ function anillo(c) {
 
 const RACHA = { win: ['victoria', 'victorias'], loss: ['derrota', 'derrotas'], draw: ['empate', 'empates'] }
 
-// El dibujo grande del mazo estrella: el arte oficial de su primera especie;
-// si el nombre no dice ninguna, sus cartas pequeñas en grande.
 function arteDeMazo(e, sprites) {
   const dex = dexesDeNombre(e.nombre || '')[0]
   return dex ? artePokemonHtml(idDeArte(dex), 'pr-estrella-arte') : `<span class="pr-estrella-sprites">${sprites(e.nombre, e.clave)}</span>`

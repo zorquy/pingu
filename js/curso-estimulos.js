@@ -1,17 +1,3 @@
-// Los estímulos del juego: sonido, vibración, partículas y el combo en
-// grande. Es la capa que convierte "has acertado" en algo que se SIENTE
-// — el 90 % de lo que hace adictivo a un Duolingo no son los ejercicios,
-// es este feedback.
-//
-// Reglas de la casa aquí dentro:
-//  - Nada de ficheros de audio: las notas se sintetizan con WebAudio
-//    (cero peso, cero peticiones). El silencio se recuerda en
-//    localStorage y hay botón en el marcador.
-//  - TODO va en try/catch: una celebración no puede romper jamás el
-//    guardado de una respuesta. Sin AudioContext (navegadores capados,
-//    autoplay bloqueado) simplemente no suena.
-//  - `prefers-reduced-motion` apaga partículas y sacudidas desde el CSS;
-//    aquí se respeta no vibrando.
 
 const CLAVE_SILENCIO = 'pokedoc-curso-silencio'
 
@@ -36,8 +22,6 @@ function audio() {
   const AC = window.AudioContext || window.webkitAudioContext
   if (!AC) return null
   if (!ctx) ctx = new AC()
-  // Los navegadores arrancan el contexto "suspendido" hasta el primer
-  // gesto; como sonar() siempre llega desde un clic, esto lo despierta.
   if (ctx.state === 'suspended') ctx.resume().catch(() => {})
   return ctx
 }
@@ -56,8 +40,6 @@ function nota(ac, frecuencia, cuando, duracion, tipo = 'sine', volumen = 0.09) {
   osc.stop(cuando + duracion + 0.02)
 }
 
-// Las cuatro señales del juego. Frecuencias de acorde de do mayor: lo
-// bastante "musical" para no cansar a la quinta pregunta.
 export function sonar(cual) {
   try {
     if (silenciado()) return
@@ -98,9 +80,6 @@ export function vibrar(cual) {
   } catch {}
 }
 
-// El chorro de partículas sobre la respuesta correcta. Se pintan en
-// fixed sobre el centro del elemento y cada una vuela hacia su --dx/--dy
-// (la animación vive en el CSS); al terminar se limpian solas.
 export function estallido(el, cuantas = 10) {
   try {
     if (movimientoReducido() || !el) return
@@ -120,16 +99,11 @@ export function estallido(el, cuantas = 10) {
       p.style.background = COLORES[i % COLORES.length]
       document.body.appendChild(p)
       p.addEventListener('animationend', () => p.remove())
-      // Red de seguridad: si la animación no corre (pestaña en segundo
-      // plano), que no se queden puntos flotando para siempre.
       setTimeout(() => p.remove(), 1200)
     }
   } catch {}
 }
 
-// La mascota comenta los momentos grandes: asoma por la esquina con una
-// burbuja y se va sola. Aparece POCO a propósito — el búho de Duolingo
-// funciona porque no está siempre.
 let mascotaViva = null
 // `gesto` (1389): lo que hace la mascota 3D mientras lo dice.
 export function mascotaDice(texto, gesto = 'contento') {
@@ -151,8 +125,6 @@ export function mascotaDice(texto, gesto = 'contento') {
   } catch {}
 }
 
-// El «×2» en grande cuando el multiplicador SUBE (no en cada acierto:
-// repetirlo lo gastaría). Aparece sobre el escenario y se va solo.
 export function comboGrande(stage, mult, racha) {
   try {
     if (!stage) return

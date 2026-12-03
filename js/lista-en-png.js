@@ -1,17 +1,3 @@
-// La lista de un mazo DENTRO de su imagen exportada (tanda 421).
-//
-// PINGU: «que la imagen que te exportas sirva para importar la lista».
-// Reconocer cartas por cómo se ven funciona, pero es aproximado: dos
-// impresiones parecidas se confunden y un número mal leído es una copia
-// de más. Así que la imagen lleva además la lista en texto, en un trozo
-// `iTXt` del PNG (texto UTF-8 que cualquier visor ignora), y el
-// constructor lo lee primero: con él, la importación es EXACTA.
-//
-// Si la imagen pasa por una red social se recomprime y el trozo se
-// pierde: entonces queda el reconocimiento por imagen, que para eso la
-// imagen se pinta como la de Limitless (js/constructor/imagen.js).
-//
-// Sin importaciones, sin DOM y sin clases: se prueba en Node.
 
 export const CLAVE_LISTA = 'pokedoc:lista'
 
@@ -50,8 +36,6 @@ function trozos(b) {
   return fuera
 }
 
-// Devuelve los bytes del PNG con la lista metida justo después de la
-// cabecera (IHDR). Si no es un PNG, los devuelve tal cual.
 export function meterLista(bytes, texto) {
   const b = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes)
   if (!esPng(b)) return b

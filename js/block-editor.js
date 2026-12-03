@@ -1,7 +1,3 @@
-// El editor de bloques de una guía. Lo de PINTAR un bloque ya guardado
-// se fue a js/bloques-lectura.js en la tanda 316: lo necesita /guia, que
-// no tiene editor ninguno, y traerlo de aquí le colaba el selector de
-// emoji y el buscador de cartas.
 import { escapeHtml } from './app.js'
 import { bbcodeToolbarHtml, wireBBCodeToolbars } from './bbcode.js'
 import { showToast } from './toast.js'
@@ -10,11 +6,6 @@ import { attachEmojiPicker } from './emoji-picker.js'
 
 export { renderReferenceBlock, renderReferenceBlocksHtml } from './bloques-lectura.js'
 
-// El campo se sigue llamando `emoji` porque así se llama en los bloques
-// ya guardados en la base y renombrarlo obligaría a migrar contenido de
-// otra gente; lo que cambia es lo que se guarda dentro: el nombre de un
-// icono ('sparkles') en vez del carácter. Los bloques antiguos siguen
-// teniendo su emoji y se pintan igual, traducidos al vuelo.
 export const COURSE_BLOCK_DEFAULTS = {
   hook: { type: 'hook', emoji: 'sparkles', headline: '', subtext: '' },
   concept: { type: 'concept', emoji: 'lightbulb', title: '', body: '', image_url: '', highlight: '' },
@@ -26,9 +17,6 @@ export const COURSE_BLOCK_DEFAULTS = {
   fillblank: { type: 'fillblank', before: '', after: '', options: ['', ''], correct_option: '' },
   match: { type: 'match', title: '', pairs: [{ left: '', right: '' }, { left: '', right: '' }] },
   order: { type: 'order', title: '', items: ['', '', ''] },
-  // Los tres de cartas guardan SOLO identificadores de TCGdex, igual que
-  // las listas de cartas de las guías: el dibujo lo monta la web leyendo
-  // `tcg_cards`.
   cartaquiz: { type: 'cartaquiz', question: '', card_ids: [], correct_id: '', explanation: '' },
   zonas: { type: 'zonas', question: '', image_url: '', zones: [], explanation: '' },
   clasifica: { type: 'clasifica', title: '', buckets: ['', ''], cards: [], explanation: '' },
@@ -276,9 +264,6 @@ export function makeSortable(containerEl, list, onChange) {
   })
 }
 
-// El ancho partido por el alto de un fichero de imagen, redondeado a
-// tres decimales. Devuelve null si el navegador no puede leerlo — que no
-// es un error: significa que ese bloque se queda como estaba.
 function medirProporcion(file) {
   return new Promise((resolve) => {
     try {
@@ -319,9 +304,6 @@ export function renderCourseBlockEditor(containerEl, blocks, uploadImage) {
     )
     .join('')
 
-  // Cada campo de icono lleva su propio selector. Va aquí y no dentro de
-  // fieldsForCourseBlock porque el editor se repinta entero (cambiar de
-  // tipo, quitar un bloque) y los <input> son nodos nuevos cada vez.
   containerEl.querySelectorAll('.be-field[data-f="emoji"]').forEach((input) => attachEmojiPicker(input))
 
   containerEl.querySelectorAll('.be-type').forEach((sel) =>
@@ -344,8 +326,6 @@ export function renderCourseBlockEditor(containerEl, blocks, uploadImage) {
       if (f === 'options' || f === 'items' || f === 'buckets' || f === 'card_ids' || f === 'answers') {
         blocks[i][f] = input.value.split('\n').map((s) => s.trim()).filter(Boolean)
       } else if (f === 'cards') {
-        // "swsh3-136 :: Rara" por línea. El montón se compara luego con
-        // los de `buckets`, así que tiene que escribirse igual.
         blocks[i][f] = input.value
           .split('\n')
           .map((line) => {
@@ -358,8 +338,6 @@ export function renderCourseBlockEditor(containerEl, blocks, uploadImage) {
       } else if (f === 'is_true') {
         blocks[i][f] = input.value === 'true'
       } else if (f === 'afirmaciones') {
-        // "texto :: v" o "texto :: f" por línea. Sin marca, verdadera:
-        // es lo que uno espera al teclear rápido.
         blocks[i][f] = input.value
           .split('\n')
           .map((line) => {
@@ -383,9 +361,6 @@ export function renderCourseBlockEditor(containerEl, blocks, uploadImage) {
   if (uploadImage) {
     containerEl.querySelectorAll('.be-upload-image').forEach((btn) => {
       const i = Number(btn.dataset.i)
-      // A qué campo va la imagen. Sin data-campo es `image_url`, como
-      // siempre; «las diferencias» tiene DOS imágenes y distingue la
-      // segunda con data-campo en el botón y en su input de fichero.
       const campo = btn.dataset.campo || 'image_url'
       const fileInput =
         containerEl.querySelector(`.be-image-file[data-i="${i}"][data-campo="${campo}"]`) ||
@@ -399,12 +374,6 @@ export function renderCourseBlockEditor(containerEl, blocks, uploadImage) {
         try {
           const url = await uploadImage(file)
           blocks[i][campo] = url
-          // La PROPORCIÓN se guarda al subir (tanda 313), que es el único
-          // momento en que se sabe sin bajarse la imagen otra vez. Con
-          // ella, quien luego hace el curso tiene el hueco reservado y la
-          // lección no pega un salto cuando aterriza la foto.
-          // Va en el JSON del bloque, así que no hace falta migración; los
-          // bloques de antes no la llevan y se comportan como hasta ahora.
           const proporcion = await medirProporcion(file)
           if (proporcion) blocks[i][campo === 'image_left_url' ? 'image_left_ratio' : 'image_ratio'] = proporcion
           renderCourseBlockEditor(containerEl, blocks, uploadImage)
@@ -414,8 +383,6 @@ export function renderCourseBlockEditor(containerEl, blocks, uploadImage) {
       })
     })
   }
-  // Buscar cartas sin salir del editor. Se añaden al final del campo,
-  // que es lo que espera quien acaba de escribir tres a mano.
   containerEl.querySelectorAll('.be-buscar-cartas').forEach((btn) =>
     btn.addEventListener('click', async () => {
       const i = Number(btn.dataset.i)
@@ -426,17 +393,12 @@ export function renderCourseBlockEditor(containerEl, blocks, uploadImage) {
       if (campo === 'card_ids') {
         blocks[i].card_ids = [...(blocks[i].card_ids || []), ...ids]
       } else {
-        // Sin montón: lo pone el autor después. Meterlas con uno
-        // inventado sería peor, porque parecería que ya está hecho.
         blocks[i].cards = [...(blocks[i].cards || []), ...ids.map((id) => ({ id, bucket: '' }))]
       }
       renderCourseBlockEditor(containerEl, blocks, uploadImage)
     })
   )
 
-  // Marcar la zona buena pinchando en la imagen. Se guarda en tanto por
-  // ciento, no en píxeles: la imagen se ve a otro tamaño en el móvil, en
-  // el editor y en el curso.
   const RADIO_ZONA = 9
   containerEl.querySelectorAll('.be-zonas').forEach((lienzo) => {
     const i = Number(lienzo.dataset.i)
@@ -451,10 +413,6 @@ export function renderCourseBlockEditor(containerEl, blocks, uploadImage) {
     })
     lienzo.querySelectorAll('.be-zona').forEach((marca) =>
       marca.addEventListener('click', (e) => {
-        // La marca es hermana de la imagen, no hija, así que el clic no
-        // llega al manejador de la imagen por sí solo. Esto es por si
-        // algún día el manejador se cuelga de `.be-zonas` en vez del
-        // <img>: entonces sí haría falta.
         e.stopPropagation()
         blocks[i].zones = (blocks[i].zones || []).filter((_, zi) => zi !== Number(marca.dataset.z))
         renderCourseBlockEditor(containerEl, blocks, uploadImage)

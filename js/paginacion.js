@@ -1,8 +1,3 @@
-// El paginador del foro (tanda 990): la lista de temas y un tema largo.
-// Hasta aquí eran botones `.page-btn` sin una sola regla de CSS —los del
-// navegador, diminutos— y uno por página: un tema de 30 páginas eran 30.
-// Ahora: «‹ Anterior», las páginas que importan (la primera, la última y las
-// de al lado de la tuya, con «…» en medio) y «Siguiente ›». Su CSS, en foro.css.
 import { icons } from './icons.js'
 
 // Puro: qué números se enseñan. `null` es un «…».
@@ -18,8 +13,6 @@ export function paginasAVer(actual, total) {
   return fuera
 }
 
-// En el móvil caben menos: la primera, la tuya y la última (y las dos de
-// al lado si estás cerca de un extremo), siempre cinco o menos.
 export function paginasAVerEstrecho(actual, total) {
   if (total <= 5) return Array.from({ length: total }, (_, i) => i + 1)
   const van = new Set([1, actual, total])
@@ -33,9 +26,6 @@ export function paginasAVerEstrecho(actual, total) {
   return fuera
 }
 
-// `arriba`: el mismo paginador encima de la lista (tanda 995, PINGU: «en otros
-// foros siempre está arriba y abajo»). Dos `nav` en la página, así que cada
-// uno dice cuál es.
 export function paginacionHtml(actual, total, { arriba = false } = {}) {
   if (total <= 1) return ''
   const flecha = (p, texto, clase) => p >= 1 && p <= total

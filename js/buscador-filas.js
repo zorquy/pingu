@@ -1,7 +1,3 @@
-// Las filas de un resultado (718). Las pintan /buscar y la paleta de
-// Ctrl+K con el MISMO molde: una carta es siempre su foto, su nombre, su
-// set y su precio, la busques donde la busques. Su CSS va en
-// `css/buscador.css`.
 import { icons } from './icons.js'
 import { escapeHtml } from './html.js'
 import { avatarStyle, getInitial, profileUrl } from './app.js'
@@ -14,9 +10,6 @@ import { nombreDeTipo, precioDeProducto, rutaDeProducto } from './productos.js'
 import { rutaDeExpansion } from './buscador-puro.js'
 import { rutaDeArticulo } from './articulos.js'
 
-// Adónde lleva cada fila. Va aparte del HTML porque la paleta navega con
-// el teclado y necesita la dirección sin pintar nada. Una carta se abre en
-// el pop-up de /cartas → Buscar, como si la hubieras buscado allí (998).
 export function destinoDe(grupo, f, q = '') {
   if (grupo === 'cartas') return rutaDeCartaEnBuscar(f, q)
   if (grupo === 'productos') return rutaDeProducto(f)
@@ -28,8 +21,6 @@ export function destinoDe(grupo, f, q = '') {
   return f.href || '#'
 }
 
-// El interior de la fila: icono o foto, dos líneas y, en las cartas, el
-// precio a la derecha (sin cifra si no la hay: no se inventa una).
 export function interiorDe(grupo, f) {
   if (grupo === 'cartas') {
     const cadena = cadenaDeEscaneo(f)
@@ -39,8 +30,6 @@ export function interiorDe(grupo, f) {
       ${f.valor ? `<span class="bs-precio">${escapeHtml(euros(f.valor))}</span>` : ''}
       <span class="bs-marca" data-marca-carta="${escapeHtml(f.id)}" data-marca-forma="fila"></span>`
   }
-  // Un producto: su foto (cuadrada, dentro del hueco de la carta), su tipo y
-  // el precio que enseña su ficha (`precioDeProducto`).
   if (grupo === 'productos') {
     const p = precioDeProducto(f)
     const japones = f.market === 'JP' ? ' · Japón' : ''
@@ -57,9 +46,6 @@ export function interiorDe(grupo, f) {
     return `<span class="bs-logo">${logo ? `<img ${logo} alt="" width="48" height="28" loading="lazy" />` : ''}</span>
       <span class="bs-texto"><b>${escapeHtml(nombreDeSet(f))}</b>${detalle ? `<small>${escapeHtml(detalle)}</small>` : ''}</span>`
   }
-  // Cada clase de resultado con su cara (1146, W2): la guía con su emoji en
-  // el color de Aprender, la noticia en el de Inicio y el tema en el de
-  // Comunidad; antes eran el mismo círculo gris para todo.
   if (grupo === 'guias') {
     return `<span class="bs-icono bs-icono-guia" aria-hidden="true">${f.cover_emoji ? `<span class="bs-emoji">${escapeHtml(f.cover_emoji)}</span>` : icons.bookOpen(18)}</span>
       <span class="bs-texto"><b>${escapeHtml(f.title)}</b>${f.description ? `<small>${escapeHtml(f.description)}</small>` : ''}</span>`
@@ -82,9 +68,6 @@ export function interiorDe(grupo, f) {
     <span class="bs-texto"><b>${escapeHtml(f.nombre)}</b>${f.detalle ? `<small>${escapeHtml(f.detalle)}</small>` : ''}</span>`
 }
 
-// Una carta en BALDOSA (1146, W2): la foto grande, el nombre y el precio,
-// para la rejilla de /buscar en «Todo». La fila de siempre se queda para la
-// paleta y para «Lo más probable».
 export function baldosaDe(f, q = '') {
   const cadena = cadenaDeEscaneo(f)
   return `<a class="bs-baldosa" href="${escapeHtml(destinoDe('cartas', f, q))}">
@@ -95,9 +78,6 @@ export function baldosaDe(f, q = '') {
   </a>`
 }
 
-// Una foto que no carga pasa a la siguiente de su cadena, y sin más, se
-// queda el hueco (con su tamaño reservado): nunca un rectángulo invisible
-// que se puede pulsar (la 441).
 export function engancharFotos(raiz) {
   raiz.addEventListener('error', (e) => {
     const img = e.target

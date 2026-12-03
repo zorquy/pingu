@@ -1,16 +1,3 @@
-// La carrera de premios (tanda 492): cuántos premios le QUEDAN a cada uno
-// al acabar cada turno, en escalones.
-//
-// Es el dibujo de cómo fue la partida: quién se adelantó, cuándo se dio la
-// vuelta. Dos series y un solo eje (de 6 a 0), escalones y no rectas
-// —los premios no bajan poco a poco, caen de golpe—, la leyenda siempre y
-// los valores al final de cada línea solo si no se pisan. Al pasar por
-// encima, una línea vertical se pega al turno más cercano y dice los dos
-// valores; la misma cuenta está en la tabla de debajo, que es lo que lee
-// quien no ve el gráfico (el gráfico va `aria-hidden`).
-//
-// Los nombres de los jugadores vienen del registro: entran con
-// `textContent`, nunca pegados a un `innerHTML`.
 
 const NS = 'http://www.w3.org/2000/svg'
 const ALTO = 200
@@ -23,14 +10,9 @@ function el(nombre, attrs = {}, padre = null) {
   return x
 }
 
-// `caja` recibe el gráfico; `numeros` sale de numeros.js; `colorDe(nombre)`
-// da el 0 o el 1 de cada jugador (el mismo que en la mesa); `alIr(turno)`
-// lleva la repetición a ese turno al hacer clic.
 export function pintarCarrera(caja, numeros, { colorDe, alIr = null } = {}) {
   const dibujar = () => dibujo(caja, numeros, { colorDe, alIr })
   dibujar()
-  // Se redibuja con el ancho de su caja (tanda 316: lo que responde al
-  // ancho de su caja se mide en su caja, no en la ventana).
   caja._observador?.disconnect()
   if ('ResizeObserver' in window) {
     let ancho = caja.clientWidth
@@ -51,8 +33,6 @@ function dibujo(caja, { jugadores, carrera }, { colorDe, alIr }) {
   const h = ALTO - M.arriba - M.abajo
   const x = (k) => M.izq + (k / T) * w
   const y = (v) => M.arriba + ((6 - v) / 6) * h
-  // Las dos líneas, un pelo separadas: cuando van empatadas (al principio,
-  // casi siempre) una taparía a la otra entera.
   const desvio = (j) => (j === 0 ? -1.5 : 1.5)
 
   const svg = el('svg', { class: 'rep-carrera-svg', width: ancho, height: ALTO, viewBox: `0 0 ${ancho} ${ALTO}`, 'aria-hidden': 'true', focusable: 'false' })
@@ -106,8 +86,6 @@ function dibujo(caja, { jugadores, carrera }, { colorDe, alIr }) {
     return Math.max(0, Math.min(T, Math.round(((px - M.izq) / w) * T)))
   }
   tapa.addEventListener('pointermove', (ev) => {
-    // Con un solo punto (la partida sin turnos) el eje va de 0 a 1 igual, y
-    // el 1 no tiene fila: se queda en la última (tanda 1386, 7 veces).
     const k = Math.min(turnoEn(ev), carrera.length - 1)
     const c = carrera[k]
     if (!c) return
@@ -133,9 +111,6 @@ function dibujo(caja, { jugadores, carrera }, { colorDe, alIr }) {
 
   caja.append(svg, nota)
 
-  // El valor al final de cada línea, solo si no se pisan: si se juntan,
-  // los llevan la leyenda, la nota y la tabla (separarlos a mano los
-  // despega de su línea y se leen peor).
   const ys = jugadores.map((n) => y(fin.premios[n]))
   if (Math.abs(ys[0] - ys[1]) >= 16) {
     jugadores.forEach((n, i) => {

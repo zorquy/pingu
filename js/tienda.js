@@ -1,11 +1,3 @@
-// /tienda: el panel de una tienda (tanda 1067; el stock llega en la 1068).
-//
-// Cuatro caras según quién lo abre, y quien lo decide es la base (el tipo
-// de cuenta no se lo pone nadie a sí mismo):
-//   · sin sesión          → entrar con la cuenta de la tienda
-//   · una cuenta tienda   → su panel
-//   · el equipo           → qué es esto y dónde se aceptan tiendas
-//   · cualquier otra      → «Esto aún no está abierto»
 import { supabase } from './supabase.js'
 import { getSession, getProfile, profileUrl, getInitial, avatarStyle, signOut, uploadProfileImage } from './app.js'
 import { urlParaCss, escapeHtml } from './html.js'
@@ -49,8 +41,6 @@ function stockFiltrado(clave) {
   Promise.all([stockMontado, import('./tienda-hoy.js')]).then(([m, h]) => m?.filtrarStock(h.FILTROS_DE_AVISO[clave] || {}))
 }
 
-// El plan (1429): la chapa, la banda, Tu plan y lo que abre cada uno. Si el
-// módulo no llega, no se cierra nada (como antes de los planes).
 const planDeLaTienda = () => import('./tienda-plan.js').catch(() => null)
 let planMontado = false
 function montarPlanSiToca(v) {
@@ -101,10 +91,6 @@ function montarTorneosSiToca(v) {
     .catch(() => { torneosMontados = false; $('tdTorneos').innerHTML = '<p class="subtext">No se han podido abrir tus torneos. Recarga la página.</p>' })
 }
 
-// VENDER y COMPRAR (1072, 1091; el Mostrador desde la 1254): las hojas,
-// desde el botón del centro, el de arriba, Ventas, el stock o la ficha de una
-// línea. Las abre js/tienda-mostrador.js (también desde Mensajes o la
-// Colección); al terminar, quien pinta stock, ventas o el Panel se repinta.
 const mostrador = () => import('./tienda-mostrador.js')
 function abrirVender(filas = []) {
   mostrador().then((m) => m.abrirVenderRapido({ filas })).catch(() => showToast('No se ha podido abrir Vender. Recarga la página.', 'error'))
@@ -124,8 +110,6 @@ function buscarEnStock() {
   Promise.resolve(stockMontado).then(() => document.querySelector('[data-tds-q]')?.focus())
 }
 
-// El escaparate (1069): el QR de su perfil, para el mostrador. Con la
-// dirección de pokedoc.es aunque se abra desde otra: el cartel se imprime.
 let qrMontado = false
 async function montarEscaparateSiToca(v) {
   if (v !== 'escaparate' || qrMontado || !perfil?.username) return
@@ -134,8 +118,6 @@ async function montarEscaparateSiToca(v) {
   const { svgQR } = await import('./qr.js')
   // El QR lleva `utm_source=qr`: el Panel cuenta aparte las visitas que llegan de él (1073).
   $('tdQr').innerHTML = svgQR(`${url}?utm_source=qr`, { tam: 220 })
-  // Partible por las barras (1428): en el móvil «cartasbilbao» se partía en
-  // «cartasbilba / o». El texto sigue siendo la dirección (lo lee «Copiar»).
   $('tdEnlace').innerHTML = escapeHtml(url.replace('https://', '')).replace(/\//g, '/<wbr>')
   for (const b of document.querySelectorAll('[data-icono-esc]')) if (!b.querySelector('svg')) b.insertAdjacentHTML('afterbegin', icons[b.dataset.iconoEsc]?.(20) || '')
   $('tdCartelNombre').textContent = perfil.display_name || perfil.username
@@ -145,8 +127,6 @@ async function montarEscaparateSiToca(v) {
     .then((m) => m.montarPerfilTienda($('tdEscaparatePrevia'), perfil, sesion, { previa: true }))
     .catch(() => { $('tdEscaparatePrevia').innerHTML = '<p class="subtext">No se ha podido enseñar tu escaparate. Ábrelo con «Abrirlo como lo ve la gente».</p>' })
   previa()
-  // Entre los dos, lo que les cuentas a tus seguidores (1432); al publicar o
-  // borrar, la previa se vuelve a pintar para que se vea como queda.
   import('./tienda-novedades.js')
     .then((m) => { m.oyentesDeNovedades($('tdNovedades')); return m.montarNovedades($('tdNovedades'), { tiendaId: perfil.id, alCambiar: previa }) })
     .catch(() => {})
@@ -194,8 +174,6 @@ function pintarCabecera() {
   $('tdNombre').textContent = perfil.display_name || perfil.username || 'Tu tienda'
   const hora = new Date().getHours()
   $('tdSaludo').textContent = hora < 6 ? 'Buenas noches' : hora < 13 ? 'Buenos días' : hora < 21 ? 'Buenas tardes' : 'Buenas noches'
-  // Sin local no hay dirección, y no falta nada (1074, PINGU: «no hace falta
-  // que sea una tienda física»): entonces, su @.
   $('tdDonde').textContent = [tienda?.ciudad, tienda?.direccion].filter(Boolean).join(' · ') || (perfil.username ? `@${perfil.username}` : '')
   for (const logo of [$('tdLogo'), $('tdLogoDatos')]) {
     if (!logo) continue
@@ -223,10 +201,6 @@ function pintarDatos() {
   $('tdDatoCiudad').value = tienda?.ciudad || ''
   $('tdDatoDireccion').value = tienda?.direccion || ''
   $('tdDatoHorario').value = tienda?.horario || ''
-  // Lo que se escribió antes de la 1074 en «Web o Instagram» se reparte: un
-  // @ o un enlace de Instagram es su Instagram.
-  // Sin la migración 1074 la fila no trae `instagram`: el campo no se ofrece
-  // (guardarlo fallaría entero, 42703) y la web se queda como estaba.
   const conIg = Boolean(tienda) && 'instagram' in tienda
   const ig = conIg ? tienda.instagram || instagramDe(tienda.web) : null
   $('tdDatoWeb').value = conIg && instagramDe(tienda.web) ? '' : tienda?.web || ''
@@ -275,8 +249,6 @@ async function arrancar() {
 
 document.addEventListener('pokedoc:tienda-ir', (e) => pestana(e.detail))
 
-// Las secciones de las barras y de la hoja «Tú» llevan `data-ver`: dentro del
-// panel cambian de pestaña sin recargar (1071).
 document.addEventListener('click', (e) => {
   const a = e.target.closest('a[data-ver]')
   if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button > 0) return
@@ -381,9 +353,6 @@ $('tdDatos')?.addEventListener('submit', async (e) => {
   showToast('Guardado.', 'success')
 })
 
-// El logo y la portada (1079): se comprimen en el navegador (la 891: una foto
-// de móvil son megas), suben como las de una persona y se pintan ya; si la
-// base no lo guarda, vuelve lo de antes.
 async function subirImagen(fichero, tipo) {
   if (!fichero) return
   const campo = tipo === 'avatar' ? 'avatar_url' : 'banner_url'
@@ -427,8 +396,6 @@ $('tdQuitarPortada')?.addEventListener('click', async () => {
   getProfile(perfil.id, { fresco: true }).catch(() => {})
 })
 
-// La cuenta (1071): una tienda no tiene /ajustes, así que la contraseña se
-// cambia desde aquí, con el enlace por correo de siempre.
 $('tdCuentaClave')?.addEventListener('click', async (e) => {
   const boton = e.currentTarget
   boton.disabled = true

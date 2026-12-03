@@ -1,9 +1,3 @@
-// «Ordena por precio» (tanda 835), lo PURO: qué cartas sirven, el orden
-// bueno, qué está en su sitio y el texto que se comparte. Las cuatro del día
-// las elige netlify/functions/ordena-precio.mjs (como «Más caro»: la lista de
-// cartas con precio cambia en el día y una semilla sobre ella no valdría).
-// El número del día es el COMÚN de todos los retos (870): un solo «#77»
-// para los seis. Se reexporta para quien lo pedía de aquí.
 import { numeroDelDia, cabeceraDeReto, NOMBRE_CORTO } from './reto-compartir.js'
 
 export { numeroDelDia }
@@ -12,12 +6,8 @@ export const CARTAS = 4
 export const INTENTOS = 3
 export const ENLACE = 'pokedoc.es/ordena-precio'
 export const PRECIO_MINIMO = 1
-// Dos cartas a menos de un 15 % la una de la otra no se distinguen: el
-// juego sería adivinar los céntimos.
 export const DIFERENCIA_MINIMA = 1.15
 
-// De las candidatas (con `precio`), las cuatro primeras que sirven: con
-// foto, de un euro para arriba y lejos en precio de las ya elegidas.
 export function cartasQueSirven(candidatas, cuantas = CARTAS) {
   const fuera = []
   for (const c of candidatas || []) {

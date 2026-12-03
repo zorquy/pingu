@@ -1,23 +1,3 @@
-// EL MARCO DE LAS IMÁGENES DE REDES (tanda 1156, R1 de «Todas las imágenes
-// de PokeDoc, con el mismo marco»).
-//
-// PINGU: «quiero que sea todo igual para mantener la concordancia». Cada
-// generador de imágenes (noticias, retos, vitrina, partidas) iba a su aire:
-// tres letras, el logo a veces sí y a veces no. Desde aquí todas comparten
-// el marco del concurso de noviembre, con seis reglas (SCHEMA 1156):
-//   1. el degradado marino de la web con un brillo del color de la SECCIÓN;
-//   2. arriba, el logo y «PokeDoc» a la izquierda y una chapa con lo que es;
-//   3. el título en Outfit, con la palabra clave en el color (`*así*`);
-//   4. en el centro, la pieza (la pinta cada generador en `caja`);
-//   5. abajo, la dirección en grande con su línea y una chapa;
-//   6. tres tamaños: «historia» (1080×1350, la publicación: el nombre viene
-//      de la 871 y lo usa la hoja), «larga» (1080×1920, la historia de
-//      verdad, con el hueco de la barra de Instagram libre) y «apaisada»
-//      (1200×630, la tarjeta de un enlace).
-//
-// Las letras se piden ANTES de dibujar (`prepararMarco`): un lienzo con una
-// fuente que no ha llegado pinta con otra sin avisar, y eso es lo que les
-// pasaba a las de Fredoka. Lo llama la hoja de compartir una vez.
 import { redondeado } from './imagen-compartir.js'
 
 export const MEDIDAS = {
@@ -49,8 +29,6 @@ const FONDO_ARRIBA = '#1e5175'
 const FONDO_MEDIO = '#13324a'
 const FONDO_ABAJO = '#0b1219'
 
-// Los márgenes de cada tamaño: en la larga, 180 arriba y 260 abajo son los
-// que tapan la barra y la caja de responder de una historia.
 export function margenesDe(formato) {
   if (formato === 'larga') return { x: 72, arriba: 180, abajo: 260 }
   if (formato === 'apaisada') return { x: 56, arriba: 48, abajo: 48 }
@@ -59,8 +37,6 @@ export function margenesDe(formato) {
 
 let logo = null
 let preparado = null
-// Las dos letras y el logo, una vez. No falla nunca: sin red se pinta con lo
-// que haya (el logo, dibujado a mano).
 export function prepararMarco(doc = typeof document !== 'undefined' ? document : null) {
   if (preparado) return preparado
   preparado = (async () => {
@@ -134,8 +110,6 @@ export function pintarLogo(ctx, x, y, lado) {
   ctx.restore()
 }
 
-// Una chapa (píldora) con su texto; `derecha` la alinea por su borde
-// derecho. Devuelve su ancho.
 export function chapa(ctx, texto, { x, y, cuerpo, fondo = AZUL_MARCA, color = FONDO_ABAJO, derecha = false, mayusculas = true, fuente = TITULAR, peso = 800 }) {
   const t = mayusculas ? String(texto).toUpperCase() : String(texto)
   ctx.save()
@@ -156,8 +130,6 @@ export function chapa(ctx, texto, { x, y, cuerpo, fondo = AZUL_MARCA, color = FO
   return ancho
 }
 
-// «Poke» + «Doc» con la línea de base en `y`; devuelve el ancho. El «Doc»
-// va en el azul de la marca (en un fondo claro, `doc` más oscuro).
 export function palabraMarca(ctx, { x, y, cuerpo, poke = '#ffffff', doc = AZUL_MARCA }) {
   ctx.save()
   ctx.textAlign = 'left'
@@ -173,8 +145,6 @@ export function palabraMarca(ctx, { x, y, cuerpo, poke = '#ffffff', doc = AZUL_M
   return w
 }
 
-// 2 · Arriba: logo + «PokeDoc» y la chapa a la derecha. `cuerpo` es el de
-// la palabra «PokeDoc»; devuelve dónde acaba la cabecera.
 export function cabeceraMarco(ctx, { x, y, ancho, chapa: texto = '', cuerpo = 40, acento = AZUL_MARCA }) {
   const lado = Math.round(cuerpo * 1.5)
   pintarLogo(ctx, x, y, lado)
@@ -195,9 +165,6 @@ export function cabeceraMarco(ctx, { x, y, ancho, chapa: texto = '', cuerpo = 40
   return y + lado
 }
 
-// Parte un texto con `*marcas*` en palabras que saben si van destacadas.
-// `pegada`: va junto a la anterior, sin espacio (la puntuación de detrás de
-// lo destacado: «*Ascended Heroes*: todo…» no lleva «Heroes :»).
 function palabrasDe(texto) {
   const out = []
   String(texto ?? '').split(/(\*[^*]+\*)/).forEach((trozo) => {
@@ -244,8 +211,6 @@ export function lineasDeTitulo(ctx, texto, { ancho, cuerpo, maximo = 4, peso = 8
   return lineas
 }
 
-// 3 · El título: baja de cuerpo hasta que quepa en `maximo` líneas y lo
-// pinta con lo destacado en el acento. Devuelve la y de su última línea.
 export function tituloMarco(ctx, texto, { x, y, ancho, cuerpo = 88, minimo = 48, maximo = 4, acento = AZUL_MARCA, alinear = 'left' }) {
   let c = cuerpo
   let lineas = lineasDeTitulo(ctx, texto, { ancho, cuerpo: c, maximo: 99 })
@@ -308,8 +273,6 @@ export function parrafoMarco(ctx, texto, { x, y, ancho, cuerpo = 30, maximo = 3,
   return y + cuerpo + (lineas.length - 1) * paso + Math.round(cuerpo * 0.4)
 }
 
-// 5 · Abajo: la dirección en grande, su línea debajo y una chapa a la
-// derecha. Devuelve la y donde EMPIEZA el pie (lo de encima es de la pieza).
 export function pieMarco(ctx, { x, ancho, abajo, enlace, linea = '', chapa: texto = '', cuerpo = 40 }) {
   const cLinea = Math.round(cuerpo * 0.6)
   const yLinea = abajo
@@ -334,8 +297,6 @@ export function pieMarco(ctx, { x, ancho, abajo, enlace, linea = '', chapa: text
   return yEnlace - cuerpo - Math.round(cuerpo * 0.3)
 }
 
-// 4 · Una foto en tarjeta blanca un poco girada (la portada de una noticia,
-// un producto): cabe en la caja sin deformarse.
 export function tarjetaGirada(ctx, img, { x, y, w, h, angulo = -1.6, borde = 14, radio = 28 }) {
   if (!img) return
   const prop = img.naturalWidth / img.naturalHeight || 16 / 9
@@ -363,9 +324,6 @@ export function tarjetaGirada(ctx, img, { x, y, w, h, angulo = -1.6, borde = 14,
   ctx.restore()
 }
 
-// El marco entero. Pinta fondo, cabecera, título, entradilla y pie, y
-// devuelve la CAJA libre de en medio para la pieza. En la apaisada el texto
-// va a la izquierda y la caja a la derecha.
 export function pintarMarco(lienzo, { formato = 'historia', seccion = 'inicio', acento = null, chapa: textoChapa = '', titulo = '', entradilla = '', enlace = 'pokedoc.es', linea = '', chapaPie = '', maxLineas = null }) {
   const { w: W, h: H } = medidasDe(formato)
   lienzo.width = W

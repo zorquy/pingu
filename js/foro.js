@@ -32,34 +32,18 @@ import { plegarTexto } from './texto.js'
 import { ultimosPorTema, avatarSpan } from './foro-conversaciones.js'
 import { formularioEncuestaHtml, engancharFormularioEncuesta, leerFormularioEncuesta, crearEncuesta } from './encuesta.js'
 
-// El foro. Esta página hace dos cosas según la URL:
-//
-//   /foro            → el índice: secciones, foros y subforos
-//   /foro/<slug>     → la lista de temas de un foro
-//
-// Van juntas porque comparten cabecera, migas de pan y barra lateral, y
-// porque el índice no es más que la lista de foros: separarlas obligaría
-// a repetir las tres cosas.
-
 const PAGINA = 20
 
 const params = new URLSearchParams(window.location.search)
 const slugForo = foroDeLaRuta()
 const paginaActual = Math.max(1, Number(params.get('p') || 1))
-// El filtro de la lista de temas (813, FO2): '' = recientes, 'sin' = sin
-// respuesta, 'sigo' = los que sigues, 'mios' = los que abriste; 'resueltas'
-// (1319, P4) = las dudas con su respuesta útil marcada.
 const VISTAS = ['', 'sin', 'resueltas', 'sigo', 'mios']
 const vistaTemas = VISTAS.includes(params.get('v') || '') ? params.get('v') || '' : ''
 const consulta = (params.get('q') || '').trim()
-// El filtro por etiqueta (?et=Duda): pinchar la etiqueta de un tema
-// enseña solo los temas que la llevan.
 const etiquetaFiltro = (params.get('et') || '').trim()
 
 const principal = document.getElementById('foroPrincipal')
 const lateral = document.getElementById('foroLateral')
-// «y N más» de «Por aquí hoy» (1169): despliega los nombres que vinieron
-// plegados; si aún quedan más de los que se trajeron, lo dice sin pulsarse.
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-gente-mas]')
   if (!b) return
@@ -74,33 +58,19 @@ const acciones = document.getElementById('foroAcciones')
 
 let sesion = null
 let soyStaff = false
-// Administración es más que moderación: solo ella puede mandar un tema a
-// un foro escondido (ver js/foro-moderar.js).
 let soyAdmin = false
-// Las marcas de lectura de quien mira. Se piden una vez al arrancar y se
-// usan en el índice y en la lista de temas.
 let marcas = null
-// Temas sin leer de cada foro, por su id. El índice lo necesita para poder
-// distinguir un foro con novedades de uno que ya te has leído: antes los
-// dos se veían igual y había que entrar en todos para saberlo.
 let nuevosPorForo = {}
 // Los foros cuyo último mensaje lo firma PokeDoc (1198, `pokedoc` de foro_resumen).
 let pokedocEn = new Set()
 // Lo de arriba, cuando ha llegado (983): el índice pide lo suyo sin esperarlo.
 let lecturas = Promise.resolve()
 
-
-// Si la base no contesta (o no tiene el foro), se dice que no se ha podido
-// cargar, con salida (la 1149): «el foro todavía no está activado» era una
-// frase de obra que afirmaba que PokeDoc no tiene foro (1162).
 function sinActivar() {
   import('./no-encontrado.js').then((m) => m.pintarSinRespuesta(principal, 'el foro')).catch(() => {})
   lateral.innerHTML = ''
 }
 
-// ─────────────────────────────────────────────────────────────
-// El último mensaje de un foro o de un tema, en una columna
-// ─────────────────────────────────────────────────────────────
 function ultimoHtml({ titulo, url, fecha, perfil }) {
   if (!fecha) return `<div class="foro-ultimo foro-ultimo-vacio"><span class="subtext">Sin mensajes todavía</span></div>`
   return `
@@ -113,23 +83,11 @@ function ultimoHtml({ titulo, url, fecha, perfil }) {
     </div>`
 }
 
-// El botón de "marcar todo como leído".
-//
-// Solo aparece con sesión iniciada y solo si hay algo sin leer: un botón
-// para marcar como leído lo que ya lo está es ruido.
 function botonMarcarTodoHtml(hayAlgoSinLeer) {
   if (!sesion || !hayAlgoSinLeer) return ''
-  // En el móvil dice «Leído», como su maqueta (748); el rótulo largo, para
-  // quien escucha y en el ordenador.
   return `<button type="button" class="foro-btn-leido" id="btnMarcarLeido" aria-label="Marcar todo como leído">${icons.checkCircle(15)} <span class="foro-largo">Marcar todo como leído</span><span class="foro-corto" aria-hidden="true">Leído</span></button>`
 }
 
-// La chapa de "3 nuevos" de un foro.
-//
-// No lleva comprobación de sesión, y no es un olvido: sin sesión no se
-// piden las marcas de lectura, así que `nuevosPorForo` está vacío y aquí
-// nunca llega un número. Se probó poniendo la comprobación y quitándola:
-// no cambia nada, o sea que era código que no se ejecutaba nunca.
 function chapaNuevosHtml(nuevos) {
   if (!nuevos) return ''
   return `<span class="foro-chapa foro-chapa-nuevos">${nuevos} nuevo${nuevos === 1 ? '' : 's'}</span>`
@@ -138,10 +96,6 @@ function chapaNuevosHtml(nuevos) {
 function engancharMarcarTodo() {
   document.getElementById('btnMarcarLeido')?.addEventListener('click', async (e) => {
     const boton = e.currentTarget
-    // CAMBIA YA, CONFIRMA DESPUÉS, DESHAZ SI FALLA (896, R6): los puntos, las
-    // chapas de «nuevo» y el botón se van en el acto; la base lo confirma
-    // detrás. Si dice que no, se recarga —que es el estado de verdad— con
-    // su aviso. Antes el botón se apagaba, esperaba y recargaba.
     boton.remove()
     for (const el of document.querySelectorAll('.foro-punto-nuevo, .foro-chapa-nuevos')) el.remove()
     for (const f of document.querySelectorAll('.foro-fila-nueva')) f.classList.replace('foro-fila-nueva', 'foro-fila-leida')
@@ -154,26 +108,8 @@ function engancharMarcarTodo() {
   })
 }
 
-// ─────────────────────────────────────────────────────────────
-// 1. El índice
-// ─────────────────────────────────────────────────────────────
-// La tira «Sin respuesta todavía» (los temas que nadie había contestado)
-// se quitó en la 875. PINGU: «ocupa mucha pantalla y ya tenemos arriba lo
-// que se está hablando, que ocupa menos».
-
-// «Lo que se está hablando» (la franja de arriba de la 299) se fue en la
-// 1221. PINGU: «ya tienes a la derecha lo de lo último, y te quita mucho
-// espacio vertical». Las noticias tienen su sitio; aquí, «Lo último».
-
-// «Lo último» del lateral (1096, PINGU, con WAH de ejemplo): en el PC la
-// franja de arriba empujaba el índice y enseñaba tres; al lado caben seis
-// sin quitarle sitio a nadie. Solo temas del foro (las noticias tienen su
-// sitio), con quién escribió lo último, cuándo y en qué foro. La franja se
-// queda para el móvil, que no tiene lateral: salen de la MISMA consulta.
 const ULTIMOS = 6
 
-// Lo leído de esos temas, y nada más: con `foro_resumen()` (1017) el índice
-// no trae las marcas tema a tema, y sin ellas todo saldría como nuevo.
 async function marcasDeTemas(ids) {
   const vacio = { porTema: {}, todoHasta: null, hayDatos: false, mio: sesion?.user?.id || null }
   if (!sesion || !ids.length) return vacio
@@ -195,21 +131,13 @@ async function loUltimo(idsForosVisibles = null, foros = []) {
   const { data: temas } = mensajes?.length
     ? await supabase.from('forum_threads').select('*').in('id', [...new Set(mensajes.map((m) => m.thread_id))])
     : { data: [] }
-  // Solo temas de foros VISIBLES: la lectura de forum_threads es abierta,
-  // así que sin esto un tema de un foro escondido (el de Noticias desde la
-  // 876) se colaría por aquí.
   const temaPorId = Object.fromEntries((temas || []).filter((t) => !idsForosVisibles || idsForosVisibles.includes(t.board_id)).map((t) => [t.id, t]))
   const delForo = (mensajes || []).filter((m) => temaPorId[m.thread_id]).map((m) => ({ clave: `tema:${m.thread_id}`, tema: temaPorId[m.thread_id], thread_id: m.thread_id, author_id: m.author_id, created_at: m.created_at }))
-  // Un tema por fila: si alguien contesta cinco veces seguidas, no llena él
-  // solo la lista entera.
   const vistos = new Set()
   const ultimos = delForo.sort((x, y) => new Date(y.created_at) - new Date(x.created_at)).filter((m) => !vistos.has(m.clave) && vistos.add(m.clave)).slice(0, ULTIMOS)
   if (!ultimos.length) return { ultimo: '' }
   const [perfiles, leido] = await Promise.all([perfilesPorId(ultimos.map((m) => m.author_id)), marcasDeTemas(ultimos.map((m) => m.thread_id))])
 
-  // El lateral: el avatar y el título son dos enlaces hermanos (lo de
-  // arriba), y lo no leído lleva el punto y va a lo nuevo, como en la lista
-  // de temas de un foro.
   const nombreForo = Object.fromEntries(foros.map((f) => [f.id, f.name]))
   const ultimo = ultimos.length
     ? `<section class="foro-panel foro-lou" aria-labelledby="foroLouTitulo">
@@ -232,10 +160,6 @@ async function loUltimo(idsForosVisibles = null, foros = []) {
   return { ultimo }
 }
 
-// El índice de UNA vez (1017): `foro_resumen()` trae las secciones, los foros
-// que se ven con sus cuentas, cuántos temas sin leer tiene cada uno (contados
-// en la base, sin bajar mil temas), los perfiles del último que escribió y
-// tu rol. `null` si la migración no está: entonces, las consultas de antes.
 async function resumenDelForo() {
   const { data, error } = await supabase.rpc('foro_resumen')
   if (error) {
@@ -246,8 +170,6 @@ async function resumenDelForo() {
 }
 
 async function pintarIndice() {
-  // Los números de la lateral no dependen de nada de esto: salen ya y se
-  // esperan al final (894, R3).
   const lateralLista = panelDeNumerosHtml().catch(() => '')
   let secciones, foros, perfiles, calientes
   const resumen = await resumenDelForo()
@@ -274,25 +196,15 @@ async function pintarIndice() {
     if (faltaElForo(seccionesRes.error) || faltaElForo(forosRes.error)) return sinActivar()
 
     secciones = seccionesRes.data || []
-    // Un foro ESCONDIDO no sale en el índice para nadie (876): la RLS se lo
-    // enseña a administración, y verlo aquí sin ninguna marca confunde. El
-    // de Noticias se esconde desde la 876 con sus hilos viejos dentro.
     foros = (forosRes.data || []).filter((f) => !f.is_hidden)
-    // Los perfiles del último que escribió y la franja de lo que se está
-    // hablando, a la vez: las dos salen de la lista de foros (894, R3).
     ;[perfiles, calientes] = await Promise.all([perfilesPorId(foros.map((f) => f.last_post_author_id)), loUltimo(foros.map((f) => f.id), foros), lecturas])
   }
 
   const hijosDe = (id) => foros.filter((f) => f.parent_id === id).sort((a, b) => a.position - b.position)
 
-  // Los nuevos de un foro CUENTAN los de sus subforos. Si no, un subforo
-  // con novedades se quedaba invisible desde el índice: el padre salía
-  // como leído y no había ninguna razón para entrar.
   const nuevosDe = (f) =>
     (nuevosPorForo[f.id] || 0) + hijosDe(f.id).reduce((t, s) => t + (nuevosPorForo[s.id] || 0), 0)
 
-  // El color de cada foro en el móvil (813, FO1): por su sitio en la lista,
-  // para que no cambie de una visita a otra.
   const tonoDe = new Map(foros.filter((f) => !f.parent_id).map((f, i) => [f.id, i % 5]))
 
   const filaForo = (f) => {
@@ -348,18 +260,8 @@ async function pintarIndice() {
     })
     .join('')
 
-  // La banda de Comunidad (1221, la maqueta de «La web como la portada»):
-  // las cifras del foro, y el buscador y «Escribir un tema» dentro. Solo en
-  // el índice y solo en el PC: en el móvil la cabecera sigue siendo la fila
-  // de mandos (la burbuja ya dice dónde estás).
   ponerBandaDelForo(foros)
 
-  // El índice es el de siempre, por secciones (804): la lista de
-  // conversaciones con chips que lo encabezaba desde la 746 repetía lo que
-  // dice el índice y escondía la estructura. Lo que se está hablando va en
-  // la franja de arriba; la forma de conversación, dentro de cada foro.
-  // Las secciones en chips (813) se fueron en la 1040: con los foros en
-  // filas de una línea, el índice entero cabe en una pantalla del móvil.
   principal.innerHTML = bloques
     || `<p class="empty-state">Todavía no hay ningún foro abierto. Se crean desde el panel de administración.</p>`
   // Lo que te espera (tus avisos del foro), en la tarjeta de su foro (1183).
@@ -367,12 +269,6 @@ async function pintarIndice() {
 
   // El índice es una página de lista: sin migas (1163, T4); la lateral ya dice dónde estás.
   migas.innerHTML = ''
-  // El botón faltaba justo donde más falta hace. Estaba sólo dentro de un
-  // foro, así que para quitarte el "todo sin leer" de encima tenías que
-  // entrar en uno cualquiera y buscarlo allí.
-  // EL ÍNDICE EN EL MÓVIL (748, 804): «Foro» con «Leído» y la lupa, la
-  // franja de lo que se está hablando, el índice y un botón para escribir.
-  // El buscador sale con la lupa.
   document.body.classList.add('foro-en-indice')
   acciones.innerHTML = `${botonMarcarTodoHtml(foros.some((f) => nuevosPorForo[f.id]))}<button type="button" class="foro-lupa" id="foroLupa" aria-expanded="false" aria-controls="foroBuscador" aria-label="Buscar en el foro">${icons.search(18)}</button>`
   engancharMarcarTodo()
@@ -391,13 +287,6 @@ async function pintarIndice() {
   guardarVista(claveDeVista('foro', sesion?.user?.id), tomarPartes(['foroPrincipal', 'foroLateral']))
 }
 
-// EL BOTÓN DE ESCRIBIR (748): flotante, como en su maqueta. Abrir un tema
-// pide saber en qué foro, así que pregunta eso y te deja en ese foro con el
-// formulario abierto (`?nuevo=1`). Sin cuenta, a entrar.
-// Desde la 1021 (D4 de «PokeDoc como app») ya no flota: va en la cabecera,
-// al lado de «Leído» y la lupa, como botón principal «Escribir». Flotando
-// tapaba el texto de la última tarjeta y en el PC salía abajo a la derecha
-// aunque la cabecera ya tenía sitio.
 function montarEscribir(foros) {
   if (document.getElementById('foroEscribir')) return
   const sitio = document.getElementById('foroAcciones') || document.body
@@ -423,32 +312,11 @@ function montarEscribir(foros) {
   hoja.addEventListener('click', (e) => { if (e.target === hoja || e.target.closest('.foro-elegir-cerrar')) hoja.close() })
 }
 
-// ─────────────────────────────────────────────────────────────
-// La barra lateral: lo último que se ha escrito
-// ─────────────────────────────────────────────────────────────
-//
-// Esto es lo que hace que un foro parezca vivo. Un índice de foros con
-// números y nada más se lee como un archivo; con los últimos mensajes a
-// la vista se lee como un sitio donde hay gente.
-//
-// Debajo van los números del foro. Ojo con lo que se enseña: un
-// "usuarios en línea: 1" con veinte miembros enseña soledad, así que no
-// hay tal cosa. Lo que sí hay es "por aquí hoy", que con poca gente
-// sigue siendo un número honesto y agradable de ver.
 async function pintarLateral() {
-  // Dentro de un foro, el lateral son cifras y nombres. En el índice va
-  // además «Lo último» (1096), que lo pinta `pintarIndice` encima de esto.
   const numeros = await panelDeNumerosHtml()
   lateral.innerHTML = numeros
 }
 
-// ─────────────────────────────────────────────────────────────
-// Los números del foro
-// ─────────────────────────────────────────────────────────────
-//
-// Cuatro consultas de solo contar (`head: true`, sin traerse ni una
-// fila) más dos pequeñas. Todas en paralelo y todas tolerantes: si
-// alguna falla, esa línea no sale y las demás sí.
 function filaNumero(etiqueta, valor) {
   return `<div class="foro-numero"><span>${escapeHtml(etiqueta)}</span><strong>${escapeHtml(String(valor))}</strong></div>`
 }
@@ -465,9 +333,6 @@ async function contar(tabla) {
 export const TOPE_NOMBRES = 200
 export const NOMBRES_A_LA_VISTA = 40
 
-// «Por aquí hoy» (1169): el número de verdad, los primeros nombres a la vista
-// y el resto plegado tras «y N más» (los que no han llegado por el tope se
-// cuentan igual, que es lo que se preguntaba). Puro: lo prueba Node.
 export function porAquiHoyHtml({ lista = [], total = 0 } = {}) {
   const coma = '<span aria-hidden="true">, </span>'
   const vista = lista.slice(0, NOMBRES_A_LA_VISTA).map((p) => enlacePerfil(p)).join(coma)
@@ -480,16 +345,11 @@ export function porAquiHoyHtml({ lista = [], total = 0 } = {}) {
          <p class="foro-gente">${vista}${plegado}</p>`
 }
 
-// Cuántos han pasado hoy (lo cuenta «Por aquí hoy»): la tercera cifra de la
-// banda. `null` mientras no se sabe.
 let porAquiHoy = null
 
 // «1.418», con el punto también en las de cuatro cifras (toLocaleString no lo pone).
 const miles = (n) => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.')
 
-// Pone la banda en la cabecera del índice: la ceja, las tres cifras (temas y
-// mensajes de los foros que se ven, sumados con sus subforos; «por aquí hoy»
-// llega con la lateral) y la clase que la viste (css/seccion.css).
 function ponerBandaDelForo(foros) {
   const cab = document.querySelector('.foro-cabecera')
   if (!cab) return
@@ -520,8 +380,6 @@ async function panelDeNumerosHtml() {
     contar('forum_threads'),
     contar('forum_posts'),
     contar('user_profiles'),
-    // El último en registrarse. `created_at` puede no existir en bases
-    // antiguas, así que si da error simplemente no se enseña esa línea.
     supabase
       .from('user_profiles')
       .select(`id, username, display_name, ${COLUMNAS_RANGO}`)
@@ -529,12 +387,6 @@ async function panelDeNumerosHtml() {
       .limit(1)
       .then(({ data, error }) => (error ? null : data?.[0] || null))
       .catch(() => null),
-    // Quién ha pasado por aquí hoy. Sale de `last_active_date`, que ya
-    // mantiene la racha diaria. Quien esconde su actividad no aparece.
-    // El NÚMERO es la cuenta exacta de la base (1169, PINGU: «nunca he visto
-    // más de 40»): antes era el tamaño de una lista con tope de 40, así que
-    // un día con 57 personas decía 40. Los nombres se traen hasta `TOPE_NOMBRES`
-    // y se enseñan `NOMBRES_A_LA_VISTA`; el resto, tras «y N más».
     supabase
       .from('user_profiles')
       .select(`id, username, display_name, hide_activity, ${COLUMNAS_RANGO}`, { count: 'exact' })
@@ -543,8 +395,6 @@ async function panelDeNumerosHtml() {
       .limit(TOPE_NOMBRES)
       .then(({ data, error, count }) => (error ? { lista: [], total: 0 } : { lista: data || [], total: count ?? (data || []).length }))
       .catch(() => ({ lista: [], total: 0 })),
-    // Quién cumple años hoy. La columna llega con la migración de
-    // cumples: mientras no esté, esta línea simplemente no sale.
     supabase
       .from('user_profiles')
       .select(`id, username, display_name, ${COLUMNAS_RANGO}`)
@@ -577,21 +427,12 @@ async function panelDeNumerosHtml() {
   return (await panelEnLineaHtml()) + gente + numeros
 }
 
-// "En línea ahora", con invitados: los miembros por su nombre y los
-// visitantes sin cuenta contados. En una web recién anunciada casi todo
-// el mundo llega sin registrarse, y este es el único sitio donde se ve
-// que hay gente dentro. El total va en el formato clásico de los foros:
-// "Total: 12 (miembros: 3, invitados: 9)".
 async function panelEnLineaHtml() {
   try {
     const { quienEstaEnLinea, VENTANA_MINUTOS } = await import('./en-linea.js')
     const enLinea = await quienEstaEnLinea()
-    // null = no se puede saber (migración sin ejecutar). No es un cero:
-    // el panel entero se calla en vez de decir "no hay nadie".
     if (!enLinea || enLinea.total === 0) return ''
 
-    // A quien esconde su actividad no se le nombra, pero sí se le
-    // cuenta: está en línea de verdad, solo que sin decir quién es.
     const perfiles = await perfilesPorId(enLinea.miembros)
     const nombrados = enLinea.miembros.map((id) => perfiles[id]).filter((p) => p && !p.hide_activity)
 
@@ -605,9 +446,6 @@ async function panelEnLineaHtml() {
   }
 }
 
-// ─────────────────────────────────────────────────────────────
-// 2. La lista de temas de un foro
-// ─────────────────────────────────────────────────────────────
 async function pintarForo() {
   const { data: foro, error } = await supabase.from('forum_boards_resumen').select('*').eq('slug', slugForo).maybeSingle()
   if (faltaElForo(error)) return sinActivar()
@@ -649,10 +487,6 @@ async function pintarForo() {
   await pintarLateral()
 
   document.getElementById('btnNuevoTema')?.addEventListener('click', () => abrirFormularioTema(foro))
-  // Dentro de un foro, en el móvil, «Abrir un tema» era el botón rosa
-  // flotante (813, FO2); desde la 1021 es el mismo botón de la cabecera en
-  // todas las pantallas (`#btnNuevoTema`, que el CSS del móvil acorta a
-  // «Escribir»). Sin cuenta, el botón lleva a entrar.
   if (puedeEscribir && !sesion) {
     const b = document.getElementById('btnNuevoTema')
     if (b) b.addEventListener('click', (e) => { e.preventDefault(); location.href = `/auth.html?volver=${encodeURIComponent(location.pathname)}` })
@@ -666,8 +500,6 @@ async function pintarListaDeTemas(foro) {
   const desde = (paginaActual - 1) * PAGINA
   const hasta = desde + PAGINA - 1
 
-  // Con filtro de etiqueta, tanto la lista como el recuento de páginas
-  // miran solo los temas que la llevan.
   let qCuenta = supabase.from('forum_threads').select('*', { count: 'exact', head: true }).eq('board_id', foro.id)
   let qTemas = supabase
     .from('forum_threads')
@@ -680,8 +512,6 @@ async function pintarListaDeTemas(foro) {
     qCuenta = qCuenta.eq('prefix', etiquetaFiltro)
     qTemas = qTemas.eq('prefix', etiquetaFiltro)
   }
-  // Los filtros de arriba (813). Sin cuenta, «Siguiendo» y «Míos» no salen,
-  // y si llegan en la dirección se tratan como «Recientes».
   const vista = sesion || !['sigo', 'mios'].includes(vistaTemas) ? vistaTemas : ''
   if (vista === 'sin') {
     qCuenta = qCuenta.eq('post_count', 1)
@@ -696,8 +526,6 @@ async function pintarListaDeTemas(foro) {
     // Los que sigues, de todos los foros: la RLS solo deja ver los tuyos.
     const { data: sigo } = await supabase.from('forum_subscriptions').select('thread_id').eq('user_id', sesion.user.id).limit(1000)
     const ids = (sigo || []).map((x) => x.thread_id)
-    // Un id que no existe para que `in` no vaya vacío (un `in.()` vacío es
-    // un error de PostgREST, no una lista vacía).
     const filtro = ids.length ? ids : ['00000000-0000-0000-0000-000000000000']
     qCuenta = qCuenta.in('id', filtro)
     qTemas = qTemas.in('id', filtro)
@@ -709,19 +537,12 @@ async function pintarListaDeTemas(foro) {
   ])
 
   const lista = temas || []
-  // Los autores de dos cosas a la vez: quien abrió cada tema y quien
-  // escribió el último mensaje. Suelen coincidir (un tema sin respuestas
-  // los tiene iguales), y `perfilesPorId` ya quita los repetidos.
   const perfiles = await perfilesPorId([
     ...lista.map((t) => t.author_id),
     ...lista.map((t) => t.last_post_author_id),
   ])
   const totalPaginas = Math.max(1, Math.ceil((count || 0) / PAGINA))
 
-  // Quién escribió lo último en cada tema de la página, para el avatar de
-  // la fila (804). Sin el texto: desde la 966 la fila es solo el título
-  // (PINGU: «es demasiado lioso; si quieres saber de qué va, entras»). Una
-  // consulta para toda la página; si falla, el avatar es el de quien lo abrió.
   const ultimos = lista.length
     ? await supabase
         .from('forum_posts')
@@ -734,24 +555,11 @@ async function pintarListaDeTemas(foro) {
   const faltan = [...ultimos.values()].map((p) => p.author_id).filter((id) => id && !perfiles[id])
   if (faltan.length) Object.assign(perfiles, await perfilesPorId(faltan))
 
-  // LA FILA DE TEMA COMO UNA CONVERSACIÓN (804). PINGU: «cada tema que sea
-  // como lo nuevo». El avatar de quien escribió lo último, las chapas y la
-  // etiqueta con la hora, y el título (sin trozo desde la 966). A la derecha el
-  // punto de lo no leído y las respuestas. Toda la fila lleva al tema (el
-  // enlace del título se estira con CSS); la etiqueta, el punto y lo de
-  // moderar quedan por encima y siguen siendo suyos.
   const filaTema = (t) => {
-    // Un tema "sin leer" tiene mensajes posteriores a tu última visita, y
-    // el leído se apaga solo cuando las marcas han contestado (sin cuenta
-    // no se apaga nada: no hay nada que hayas leído).
     const sinLeer = estaSinLeer(t, marcas)
     const leido = !sinLeer && marcas?.hayDatos
-    // Con novedades, al primer mensaje sin leer (?nuevo=1, lo resuelve
-    // tema.js): no volver a bajar buscando dónde te quedaste.
     const destino = sinLeer ? `${urlTema(t.id)}?nuevo=1` : urlTema(t.id)
     const ultimo = ultimos.get(t.id)
-    // `last_post_author_id` llega de supabase-migration-foro-ultimo-autor.sql;
-    // sin ella, el autor del tema (en uno sin respuestas es el mismo).
     const quien = perfiles[ultimo?.author_id || t.last_post_author_id] || perfiles[t.author_id] || (firmaPokedoc(t, ultimo?.author_id || t.last_post_author_id) ? PERFIL_POKEDOC : undefined)
     const respuestas = Math.max(0, (t.post_count || 1) - 1)
     return `
@@ -856,26 +664,14 @@ async function pintarListaDeTemas(foro) {
     })
   )
 
-  // Moderar desde aquí (tanda 256): casillas, barra de acciones en lote y
-  // el menú de cada tema. Solo se engancha para el equipo; para el resto
-  // ni siquiera se ha pintado nada que enganchar.
   if (soyStaff) engancharModeracion({ foro, temas: lista, soyAdmin })
 
   // Tus avisos del foro, en la fila de su tema y de su subforo (1183).
   if (sesion) montarAvisosDelForo({ supabase, raiz: principal, foros: subforos || [] })
 
-  // Se devuelve si hay algo sin leer para que la cabecera decida si
-  // enseña el botón de "marcar todo como leído".
   return lista.some((t) => estaSinLeer(t, marcas))
 }
 
-// ─────────────────────────────────────────────────────────────
-// Abrir un tema
-// ─────────────────────────────────────────────────────────────
-//
-// El formulario se carga a demanda: el editor con formato son dos módulos
-// y una hoja de estilos, y la inmensa mayoría de quien entra en un foro
-// viene a leer, no a escribir.
 async function abrirFormularioTema(foro) {
   if (!sesion) {
     showToast('Entra con tu cuenta para abrir un tema.')
@@ -919,16 +715,8 @@ async function abrirFormularioTema(foro) {
       </div>
     </form>`
 
-  // La encuesta solo se pone AL ABRIR el tema, no después: la política
-  // de la base solo la deja crear en los cinco primeros minutos.
-  // Colgarle una votación a un hilo que ya tiene conversación cambia de
-  // qué iba el hilo a mitad de camino.
   engancharFormularioEncuesta(document)
 
-  // El borrador del tema a medio escribir, igual que el de la caja de
-  // responder: vive en el navegador, por foro, y es para el accidente de
-  // cerrar la pestaña o darle a atrás — donde más duele es aquí, que se
-  // pierde el título Y el mensaje largo de golpe. Se borra al publicar.
   const claveBorrador = `pokedoc-borrador-tema-nuevo-${foro.id}`
   const borradorTema = {
     leer() {
@@ -971,9 +759,6 @@ async function abrirFormularioTema(foro) {
     },
     uploadImage: (file) => uploadGuideImage(sesion.user.id, file),
   })
-  // El módulo se pide aquí y no arriba del todo: la lista de @ solo hace
-  // falta cuando alguien abre la caja de escribir, y el índice del foro
-  // lo carga todo el mundo.
   import('./mencion-autocompletar.js')
     .then((m) => m.engancharAutocompletarMenciones(superficieTema))
     .catch(() => {})
@@ -994,9 +779,6 @@ async function abrirFormularioTema(foro) {
       showToast('Ponle un título al tema.')
       return
     }
-    // La etiqueta es obligatoria desde la tanda 202: dice de qué va el
-    // hilo antes de abrirlo (los temas antiguos sin ella se quedan como
-    // están — se editan a mano si hace falta).
     if (!document.getElementById('temaEtiqueta').value) {
       showToast('Elige una etiqueta: dice de qué va el tema.')
       return
@@ -1006,9 +788,6 @@ async function abrirFormularioTema(foro) {
       return
     }
 
-    // Se lee la encuesta ANTES de crear nada. Si le falta la pregunta o
-    // le sobran opciones repetidas, se avisa aquí y no se publica —
-    // mejor que dejar el tema abierto con media votación dentro.
     const { encuesta, error: errorEncuestaForm } = leerFormularioEncuesta(document)
     if (errorEncuestaForm) {
       showToast(errorEncuestaForm)
@@ -1019,8 +798,6 @@ async function abrirFormularioTema(foro) {
     const boton = document.getElementById('btnPublicarTema')
     boton.disabled = true
 
-    // El tema y su primer mensaje son dos filas. Si la segunda falla, el
-    // tema se queda vacío y sin sentido, así que se retira.
     const { data: tema, error } = await supabase
       .from('forum_threads')
       .insert({
@@ -1053,10 +830,6 @@ async function abrirFormularioTema(foro) {
       return
     }
 
-    // La encuesta va DESPUÉS del mensaje y no se deshace nada si falla:
-    // el tema y su primer mensaje ya están publicados y son útiles por
-    // sí solos. Tirarlos porque no se pudo crear la votación sería
-    // perder lo que la persona acaba de escribir.
     if (encuesta) {
       const errorEncuesta = await crearEncuesta(tema.id, encuesta)
       if (errorEncuesta) showToast('El tema se ha publicado, pero la encuesta no. Puedes preguntarlo en el mensaje.')
@@ -1067,23 +840,12 @@ async function abrirFormularioTema(foro) {
   })
 }
 
-// ─────────────────────────────────────────────────────────────
-// Los resultados de una búsqueda
-// ─────────────────────────────────────────────────────────────
-//
-// Se busca en dos sitios y se juntan: en el TÍTULO de los temas y en el
-// TEXTO de los mensajes. Las dos consultas van contra `search_norm`, la
-// columna plegada (sin acentos, en minúsculas) que trae
-// supabase-migration-foro-mejoras.sql, así que "pikachu" encuentra
-// "Pikachu" y "reimpresion" encuentra "reimpresión".
 const MAX_RESULTADOS = 25
 
 function trozoConLaPalabra(texto, aguja) {
   const plano = String(texto || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
   const donde = plegarTexto(plano).indexOf(aguja)
   if (donde === -1) return plano.slice(0, 160)
-  // Un poco de texto por delante para que el trozo no empiece a media
-  // palabra y se entienda de qué habla.
   const desde = Math.max(0, donde - 60)
   return (desde > 0 ? '…' : '') + plano.slice(desde, desde + 200) + (plano.length > desde + 200 ? '…' : '')
 }
@@ -1117,8 +879,6 @@ async function pintarBusqueda() {
       .limit(MAX_RESULTADOS),
   ])
 
-  // Si la columna no existe todavía (migración sin ejecutar), se dice en
-  // vez de enseñar "no hay resultados", que sería mentira.
   if (faltaLaBusqueda(porTitulo.error) || faltaLaBusqueda(porMensaje.error)) {
     import('./no-encontrado.js').then((m) => m.pintarSinRespuesta(principal, 'el buscador del foro')).catch(() => {})
     return
@@ -1180,19 +940,10 @@ async function pintarBusqueda() {
   principal.innerHTML = bloqueTemas + bloqueMensajes
 }
 
-// La columna `search_norm` llega con la migración de mejoras. Si no
-// está, Postgres devuelve 42703 (columna inexistente).
 function faltaLaBusqueda(error) {
   return !!error && (error.code === '42703' || /search_norm/.test(error.message || ''))
 }
 
-// ─────────────────────────────────────────────────────────────
-// El buscador
-// ─────────────────────────────────────────────────────────────
-//
-// Los resultados salen en el propio /foro?q=..., no en una página nueva:
-// es el mismo sitio, con la misma cabecera y las mismas migas, y así el
-// botón de atrás del navegador hace lo que se espera.
 function engancharBuscador() {
   const form = document.getElementById('foroBuscador')
   const campo = document.getElementById('foroBuscadorTexto')
@@ -1201,8 +952,6 @@ function engancharBuscador() {
   form.addEventListener('submit', (e) => {
     e.preventDefault()
     const q = campo.value.trim()
-    // Sin texto se vuelve al foro, que es lo que espera quien acaba de
-    // vaciar la caja y darle a Enter.
     window.location.href = q ? `/foro?q=${encodeURIComponent(q)}` : '/foro'
   })
 }
@@ -1216,16 +965,10 @@ async function cargarLecturas() {
 
 async function init() {
   sesion = await getSession()
-  // El índice de la última vez, ya (894), mientras llega el de ahora. La
-  // clase del móvil va antes de pintarlo: su CSS depende de ella.
   if (!consulta && !slugForo) {
     document.body.classList.add('foro-en-indice')
     pintarUltimaVista(claveDeVista('foro', sesion?.user?.id))
   }
-  // El rol y las marcas no dependen una de otra: a la vez (894, R3). Y la
-  // pantalla no los espera para pedir lo suyo (983): solo para pintarlo. El
-  // índice los trae con `foro_resumen()` (1017) y solo los pide así si la
-  // migración no está.
   if (sesion && (consulta || slugForo)) lecturas = cargarLecturas()
   engancharBuscador()
   if (consulta) {

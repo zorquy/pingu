@@ -1,10 +1,6 @@
 import { supabase } from '../../js/supabase.js'
 import { escapeHtml, getSession, validateImageFile, profileUrl, slugify } from '../../js/app.js'
 import { showToast } from '../../js/toast.js'
-// Del módulo de LECTURA, que existe para esto desde la 316 (ver su
-// cabecera): `block-editor.js` solo lo reexporta, y pedírselo a él
-// arrastraba el editor entero —y con él sus clases— a una página que no
-// edita nada. El barrido de la 299 sigue los imports, no las llamadas.
 import { renderReferenceBlocksHtml } from '../../js/bloques-lectura.js'
 import { icons } from '../../js/icons.js'
 import { contentIconHtml, inlineIconHtml } from '../../js/content-icon.js'
@@ -42,9 +38,6 @@ async function checkAccess() {
     window.location.href = '/'
     return null
   }
-  // Doble factor (1307): con él puesto, la base no da poderes de admin sin
-  // el código, así que se pide aquí antes de abrir nada. Sin él, el panel
-  // abre como antes y avisa de que conviene ponerlo.
   const { asegurarCodigo, estadoMfa } = await import('../../js/doble-factor.js')
   if (!(await asegurarCodigo(supabase, { titulo: 'Tu código para entrar al panel', texto: 'El panel del equipo pide el código de tu app de doble factor.', textoCancelar: 'Volver a la web' }))) {
     window.location.href = '/'
@@ -55,8 +48,6 @@ async function checkAccess() {
     const aviso = document.createElement('p')
     aviso.className = 'admin-note admin-aviso-mfa'
     aviso.innerHTML = 'Pon el <b>doble factor</b> en <a href="/ajustes?ver=seguridad">Ajustes › Seguridad</a>: con él, tu contraseña sola no basta para usar este panel.'
-    // En el contenido y no en #adminLayout (1335): ese es un flex de dos
-    // columnas, y el aviso se quedaba de tercera empujando el menú al centro.
     document.querySelector('#adminLayout .admin-main')?.prepend(aviso)
   }).catch(() => {})
   document.getElementById('adminGate').classList.add('hidden')
@@ -72,8 +63,6 @@ function initSidebar() {
       document.querySelectorAll('.admin-section').forEach((s) => s.classList.remove('active'))
       btn.classList.add('active')
       document.getElementById(`section-${btn.dataset.section}`).classList.add('active')
-      // Las colecciones se piden al abrir su sección y no al arrancar: son
-      // ~231 filas por catálogo y casi siempre se entra a otra cosa.
       if (btn.dataset.section === 'colecciones') iniciarColecciones()
       if (btn.dataset.section === 'tiendas') iniciarTiendas()
       if (btn.dataset.section === 'users') loadUsers()
@@ -95,8 +84,6 @@ function initSidebar() {
       }
     })
   })
-  // Un enlace que abre una sección (1066: el resumen del lunes lleva a
-  // /admin/?ver=analytics).
   const pedida = new URLSearchParams(location.search).get('ver')
   if (pedida && /^[a-z-]+$/.test(pedida)) document.querySelector(`.admin-nav-item[data-section="${pedida}"]`)?.click()
 }
@@ -123,17 +110,6 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal()
 })
 
-// ── Hoy (1119): ver admin/js/hoy.js ──
-
-// ── El aviso global: /admin → Avisos (admin/js/avisos-admin.js, 1120) ──
-
-// ── Las claves de las notificaciones push (VAPID) ──
-//
-// Se generan AQUÍ, en el navegador del admin, con WebCrypto: así la
-// clave privada no pasa por ningún servidor nuestro ni queda en ningún
-// fichero. La pública (que no es secreta) se guarda en site_settings
-// para que js/push.js la lea; la privada se enseña una sola vez y su
-// sitio es la variable PUSH_VAPID_PRIVATE de Netlify.
 async function loadClavesPush() {
   const panel = document.getElementById('pushClavesPanel')
   if (!panel) return
@@ -151,9 +127,6 @@ async function loadClavesPush() {
     boton.disabled = true
     try {
       const par = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign'])
-      // El formato del estándar VAPID: pública = punto sin comprimir de
-      // 65 bytes en base64url; privada = el escalar `d` del JWK, que ya
-      // viene en base64url.
       const pubCruda = new Uint8Array(await crypto.subtle.exportKey('raw', par.publicKey))
       const jwk = await crypto.subtle.exportKey('jwk', par.privateKey)
       const aB64url = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
@@ -240,8 +213,6 @@ async function loadCategories() {
 
 function openCategoryModal(category) {
   const c = category || { name: '', slug: '', description: '', emoji: '', cover_image: '', icon_image: '', order_pos: categories.length }
-  // La columna llega con la migración 1226: sin ella, el campo no sale y no
-  // se manda (un upsert con una columna que no existe falla entero, la 624).
   const conPokemon = categories.some((x) => 'pokemon' in x)
   openModal(`
     <h3>${category ? 'Editar' : 'Nueva'} categoría</h3>
@@ -284,14 +255,7 @@ function openCategoryModal(category) {
 
 document.getElementById('btnNewCategory').addEventListener('click', () => openCategoryModal(null))
 
-// Las colecciones se gestionan ya solo desde la base: la comunidad no
-// las usa y su panel se retiró del admin (la página de categoría sigue
-// pintándolas si algún día vuelven a tener filas).
-
-
-// ── Guías pendientes de revisión ──
 let pendingCache = []
-
 
 async function loadPending() {
   const { data } = await supabase
@@ -345,9 +309,6 @@ async function loadPending() {
 
 // ── Guides ──
 async function loadGuides() {
-  // Solo GUÍAS: las noticias tienen su propio apartado desde la tanda
-  // 278. Mezcladas, una noticia salía en esta tabla con una categoría
-  // que no significa nada, y escribir una obligaba a entrar en «Guías».
   const { data, error } = await supabase
     .from('guides')
     .select('*, categories(name)')
@@ -396,27 +357,13 @@ async function loadGuides() {
 
 document.getElementById('btnNewGuide').addEventListener('click', () => (window.location.href = 'editor-guia.html'))
 
-// ── Noticias (tanda 278) ──
-//
-// Su propia pantalla, aunque compartan tabla con las guías en la base.
-// Son dos trabajos distintos: una guía se escribe en una semana y una
-// noticia en veinte minutos, y tener que buscarla entre treinta guías
-// era justo lo que sobraba.
-//
-// Las columnas también son otras: aquí no pinta la categoría (una
-// noticia no tiene) y sí la fecha, que es lo que ordena una noticia.
 let noticiasCache = []
 
 async function loadNoticias() {
   const caja = document.getElementById('noticiasTable')
   if (!caja) return
-  // `telegram_sent_at` la trae la migración de la tanda 280, y las
-  // migraciones se ejecutan a mano DESPUÉS de desplegar: si todavía no
-  // está, se pide la lista sin ella en vez de dejar el panel en blanco.
   const columnas = 'id, title, slug, published_at, created_at, forum_thread_id'
   const pedir = (sel) => supabase.from('guides').select(sel).eq('kind', 'news').order('created_at', { ascending: false })
-  // Y `x_sent_at`/`x_post_id` las trae la de la 902: mismo trato. Se
-  // pide primero con todo y se va quitando lo que la base no tenga.
   let { data, error } = await pedir(`${columnas}, telegram_sent_at, x_sent_at, x_post_id`)
   if (error?.code === '42703') ({ data, error } = await pedir(`${columnas}, telegram_sent_at`))
   if (error?.code === '42703') ({ data, error } = await pedir(columnas))
@@ -440,17 +387,11 @@ async function loadNoticias() {
             (n) => `
           <tr>
             <td>${escapeHtml(n.title)}${
-              // Si tiene hilo en el foro, se dice: es la señal de que la
-              // noticia salió de verdad y la gente puede comentarla.
               n.forum_thread_id ? ` <a class="badge" href="/tema/${encodeURIComponent(n.forum_thread_id)}" target="_blank" rel="noopener">hilo</a>` : ''
             }</td>
             <td>${n.published_at ? escapeHtml(new Date(n.published_at).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })) : '—'}</td>
             <td>${n.published_at ? '<span class="badge badge-completed">Publicada</span>' : '<span class="badge badge-progress">Borrador</span>'}</td>
             <td>${
-              // Esta columna es la que faltaba: una noticia publicada que
-              // NO ha salido por el canal no se distinguía de una que sí,
-              // y por eso un fallo de configuración podía pasar semanas
-              // sin que nadie se enterara.
               !n.published_at
                 ? '—'
                 : n.telegram_sent_at
@@ -458,8 +399,6 @@ async function loadNoticias() {
                   : `<span class="badge badge-progress">Sin mandar</span>`
             }</td>
             <td>${
-              // Lo mismo para X (902): y con el enlace al post, que es la
-              // comprobación de verdad de que salió.
               !n.published_at
                 ? '—'
                 : n.x_sent_at
@@ -495,20 +434,12 @@ async function loadNoticias() {
     btn.addEventListener('click', async () => {
       const n = noticiasCache.find((x) => x.id === btn.dataset.borrarNoticia)
       if (!confirm(`¿Eliminar la noticia «${n?.title || ''}»?`)) return
-      // El hilo del foro NO se borra con ella: ahí puede haber una
-      // conversación de otra gente, y llevársela por delante porque el
-      // artículo se retira sería borrar lo que han escrito. La columna
-      // del hilo apunta a la noticia, no al revés.
       await supabase.from('guides').delete().eq('id', btn.dataset.borrarNoticia)
       loadNoticias()
     })
   )
 }
 
-// Si la función de X está PARADA (un 401/403/402 de X, 902), se dice
-// encima de la lista y se ofrece quitar la parada. Se lee con la sesión
-// del admin (la política de la 510 deja ver `scrydex_estado`); si la tabla
-// no se deja leer, no se enseña nada: «no se sabe», no «no hay».
 async function pintarParadaDeX(caja) {
   const { data } = await supabase.from('scrydex_estado').select('valor').eq('clave', 'x_noticias').maybeSingle()
   const parado = data?.valor?.parado
@@ -540,9 +471,6 @@ async function pintarParadaDeX(caja) {
   })
 }
 
-// Publicar una noticia en X desde el panel (902). Misma forma que el
-// botón de Telegram de abajo: lo que la función programada se calla
-// («Unauthorized», «Forbidden», la variable que falta) sale en un aviso.
 async function mandarNoticiaAX(id, btn, forzar = false) {
   const n = noticiasCache.find((x) => x.id === id)
   if (forzar && !confirm(`«${n?.title || 'Esta noticia'}» ya se publicó en X. ¿Publicarla otra vez?`)) return
@@ -573,15 +501,6 @@ async function mandarNoticiaAX(id, btn, forzar = false) {
   }
 }
 
-// Empujar una noticia al canal de Telegram desde el panel.
-//
-// El envío automático (netlify/functions/telegram-noticias.mjs) solo
-// mira las noticias de las últimas 48 horas y salta las ya mandadas, así
-// que con él no hay manera de recuperar una que se quedó atrás. Esto sí.
-//
-// Y sobre todo: aquí el fallo SE VE. Lo que la función programada se
-// calla —«falta TELEGRAM_CANAL_NOTICIAS», «chat not found», «bot is not
-// a member»— sale en un aviso, que es lo que permite arreglarlo.
 async function mandarNoticiaATelegram(id, btn, forzar = false) {
   const n = noticiasCache.find((x) => x.id === id)
   if (forzar && !confirm(`«${n?.title || 'Esta noticia'}» ya se mandó al canal. ¿Mandarla otra vez?`)) return
@@ -604,9 +523,6 @@ async function mandarNoticiaATelegram(id, btn, forzar = false) {
       return mandarNoticiaATelegram(id, btn, true)
     }
     if (!res.ok) throw new Error(r.error || `Error ${res.status}`)
-    // Si la portada no ha entrado como foto se dice POR QUÉ: «file is
-    // too big», «failed to get HTTP URL content»… eso es lo que se puede
-    // arreglar. La noticia sí ha salido, con la portada en la vista previa.
     const sinPortada = r.sinFoto ? `Mandada al canal, pero la portada no ha entrado como foto: ${r.motivo || 'Telegram no la ha aceptado'}. Sale en la vista previa del enlace.` : 'Mandada al canal.'
     showToast(r.aviso || sinPortada, r.aviso || r.sinFoto ? 'error' : 'success')
     loadNoticias()
@@ -621,12 +537,6 @@ document.getElementById('btnNuevaNoticia')?.addEventListener('click', () => {
   window.location.href = 'editor-guia.html?tipo=noticia'
 })
 
-// ── Las preguntas más falladas ──
-// Cruza question_stats (el contador público de aciertos por pregunta)
-// con los bloques de cada curso publicado, casando por la MISMA clave
-// que usa el juego (claveDePregunta): si el autor cambia el enunciado,
-// la clave cambia y las estadísticas viejas quedan huérfanas — se
-// enseñan aparte, que también cuentan una historia.
 function resumenDePregunta(b) {
   const texto =
     b.question || b.statement || b.title ||
@@ -698,12 +608,6 @@ document.getElementById('btnPreguntasFalladas').addEventListener('click', async 
   btn.textContent = etiquetaOriginal
 })
 
-// ── El chequeo de cursos ──
-// Repasa los bloques de todos los cursos publicados con js/curso-lint.js
-// y pinta la lista de lo que cojea. Un curso con un índice mal o un slug
-// roto no da error ruidoso en la web — la pregunta simplemente se
-// comporta raro — así que este repaso es la única forma de enterarse
-// antes de que le toque a alguien.
 document.getElementById('btnRevisarCursos').addEventListener('click', async (e) => {
   const btn = e.currentTarget
   const hueco = document.getElementById('revisionCursos')
@@ -769,18 +673,11 @@ document.getElementById('btnMigrateOldGuides').addEventListener('click', async (
   loadGuides()
 })
 
-
-// ── Achievements ──
-// Los logros (1118): su panel vive en logros-admin.js, que entra al abrirlo.
 async function loadAchievements() {
   const { montarLogros } = await import('./logros-admin.js')
   await montarLogros(document.getElementById('achievementsTable'))
 }
 
-// ── Users ──
-
-// ── Usuarios: admin/js/usuarios-admin.js (1121), por import() al abrir la
-// sección. Antes era una tabla con ocho botones por fila.
 let usuariosMontados = false
 function loadUsers() {
   if (usuariosMontados) return
@@ -804,10 +701,6 @@ function snippet(text, len = 90) {
   return clean.length > len ? clean.slice(0, len) + '…' : clean
 }
 
-// Cada content_type reportado vive en una tabla distinta — sin esto el
-// admin solo veía "Comentario de guía" o "Reseña de perfil" sin ningún
-// rastro de QUÉ se reportó, así que no había forma de moderar sin ir a
-// buscarlo a mano fila por fila.
 async function loadContentPreviews(reports) {
   const idsByType = reports.reduce((acc, r) => {
     acc[r.content_type] = acc[r.content_type] || []
@@ -834,9 +727,6 @@ async function loadContentPreviews(reports) {
   }
 
   if (idsByType.private_message?.length > 0) {
-    // La política RLS de private_messages solo deja leer al admin las filas
-    // que ya han sido reportadas (private_messages_admin_select_reported) —
-    // nunca el resto de una conversación privada.
     const { data: messages } = await supabase.from('private_messages').select('id, body, sender_id').in('id', idsByType.private_message)
     const senderIds = [...new Set((messages || []).map((m) => m.sender_id))]
     const { data: senders } = senderIds.length > 0 ? await supabase.from('user_profiles').select('id, display_name, username').in('id', senderIds) : { data: [] }
@@ -848,8 +738,6 @@ async function loadContentPreviews(reports) {
     })
   }
 
-  // Los comentarios de muro ya no existen (867): una denuncia vieja de uno
-  // se queda sin vista previa, no sin página.
   if (idsByType.profile_review?.length > 0) {
     const reviewIds = idsByType.profile_review || []
     const { data: reviews } = await supabase.from('profile_reviews').select('id, body, rating, profile_id').in('id', reviewIds)
@@ -862,8 +750,6 @@ async function loadContentPreviews(reports) {
     })
   }
 
-  // Un trato con «Algo va mal» (1500): quién con quién, en qué está y si sigue
-  // en revisión (la política deja leer al admin solo los tratos reportados).
   if (idsByType.trade_offer?.length > 0) {
     const { data: tratos } = await supabase.from('trade_offers').select('id, de, para, estado, problema_at, dinero').in('id', idsByType.trade_offer)
     const gente = [...new Set((tratos || []).flatMap((t) => [t.de, t.para]))]
@@ -877,15 +763,6 @@ async function loadContentPreviews(reports) {
   return previews
 }
 
-// ── El foro: montar la estructura ──
-//
-// Las secciones y los foros viven en la base de datos, no en el HTML, para
-// poder abrir un foro nuevo sin desplegar. Aquí se crean, se renombran, se
-// mueven de sitio y se esconden.
-//
-// La regla de oro es la contraria a la que apetece: NO abrir foros por si
-// acaso. Un foro con "0 temas" desanima más que no tenerlo, así que se abre
-// uno cuando un tema ya no cabe en los que hay.
 async function loadForo() {
   const contenedor = document.getElementById('foroEstructura')
   if (!contenedor) return
@@ -986,9 +863,6 @@ async function guardarForo(id) {
   if (!error) loadForo()
 }
 
-// Borrar un foro se lleva por delante sus temas y mensajes. Se avisa con
-// el número exacto, no con un "¿seguro?" a secas: no es lo mismo tirar un
-// foro vacío que uno con doscientos mensajes dentro.
 async function borrarForo(id) {
   const { count } = await supabase.from('forum_threads').select('*', { count: 'exact', head: true }).eq('board_id', id)
   const temas = count || 0
@@ -1018,9 +892,6 @@ async function borrarSeccion(id) {
   if (!error) loadForo()
 }
 
-// El slug se saca del nombre y se le pega un sufijo si ya existe: es lo
-// que va en la URL, y una colisión silenciosa dejaría dos foros peleándose
-// por la misma dirección.
 async function slugLibre(nombre) {
   const base = slugify(nombre) || 'foro'
   const { data } = await supabase.from('forum_boards').select('slug').like('slug', `${base}%`)
@@ -1201,12 +1072,6 @@ async function loadFeedback() {
   )
 }
 
-// ── Solicitudes de borrado de cuenta ──
-// Solo registra la solicitud: el borrado en sí (auth.users con la service
-// role key) hay que hacerlo a mano desde el dashboard de Supabase, porque
-// no sabemos cómo se comportan las claves foráneas ya existentes en la
-// base real ante ese borrado (cascada, restricción...) y un intento
-// automático a ciegas podría fallar a medias o dejar datos huérfanos.
 async function loadAccountDeletionRequests() {
   const { data } = await supabase
     .from('account_deletion_requests')
@@ -1263,12 +1128,6 @@ async function loadAccountDeletionRequests() {
   )
 }
 
-// ── Errores de cliente (registrados automáticamente desde error-log.js) ──
-//
-// AGRUPADOS (1385, PINGU: «tenemos más de 9k errores… ¿cómo los puedo
-// exportar?»): un error por fila con cuántas veces ha pasado, a cuánta gente
-// y dónde, «Descartar todos» del grupo y «Exportar CSV» de la lista. Lo da
-// la base (`errores_agrupados`, migración 1385); sin ella, la lista de antes.
 const csvCelda = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`
 export function csvDeErrores(grupos) {
   const cab = ['mensaje', 'veces', 'personas', 'paginas', 'primero', 'ultimo', 'traza']
@@ -1394,10 +1253,6 @@ async function loadClientErrorsSueltos() {
   )
 }
 
-// ── Analítica (page_views + progreso + contenido) — sin servicio externo ──
-
-// Barra de una fila de tabla, para comparar magnitudes de un vistazo sin
-// tener que leer los números.
 function barCellHtml(value, max) {
   const pct = max > 0 ? Math.max(2, Math.round((value / max) * 100)) : 0
   return `<span class="bar-cell" style="width:${pct}%"></span>`
@@ -1439,12 +1294,6 @@ function logAnaliticaRota(e) {
   import('../../js/error-log.js').then(({ logClientError }) => logClientError(`Panel de analítica: ${e?.message || e}`, null)).catch(() => {})
 }
 
-// Lo que tarda DE VERDAD cada página (821): el p75 de LCP, INP y CLS de
-// las visitas medidas, con el color de los umbrales de Google (bueno / a
-// mejorar / malo). Desde la 1527 (`vitales_comparar`): solo móvil por defecto
-// (es donde la web tiene que parecer una app), de peor a mejor, con lo que ha
-// cambiado frente al periodo anterior y un aviso arriba de lo que empeoró.
-// Sin la migración, la tabla de la 821 (`vitales_resumen`), como antes.
 let vitalesVer = 'movil'
 let vitalesDias = 7
 const VER_VITALES = { movil: ['Móvil', true], pc: ['PC', false], todo: ['Todo', null] }
@@ -1507,8 +1356,6 @@ async function pintarVitales(days) {
     .join('')}</tbody></table><p class="admin-note">El cambio de cada cifra es frente a los ${days} días anteriores. Las páginas con menos de ${MINIMO_DE_MEDIDAS} medidas van al final y en gris.</p>`
 }
 
-// LAS PESTAÑAS DE LA ANALÍTICA (1066): la sección enseña solo los bloques
-// de la elegida (`data-an-ver`, en admin.css), y se recuerda la última.
 const CLAVE_PESTANA_AN = 'pd-admin-analitica'
 // Sin el Resumen (falta la migración 1065) se abre en Tráfico, que sí tiene.
 let pestanaPorDefecto = 'resumen'
@@ -1544,15 +1391,9 @@ async function loadAnalytics() {
   const days = Number(document.getElementById('analyticsDays')?.value) || 7
   const since = new Date(Date.now() - days * 86400_000).toISOString()
 
-  // El panel en visual (848): lo cuenta la base. Mientras recarga, se queda
-  // lo de antes medio apagado (sin esqueleto ni salto). Si la función no
-  // está —falta la migración— se pinta lo de siempre y se dice.
   const panel = document.getElementById('anPanel')
   const viejo = document.getElementById('anViejo')
   panel?.classList.add('cargando')
-  // Las dos a la vez (1066): la de siempre y la del Resumen. La segunda puede
-  // no estar (falta la migración 1065): entonces el Resumen lo dice y lo
-  // demás sale igual.
   const [{ data: an, error: anError }, { data: res, error: resError }] = await Promise.all([
     supabase.rpc('admin_analitica', { p_dias: days }),
     supabase.rpc('admin_analitica_resumen', { p_dias: days }),
@@ -1594,10 +1435,6 @@ async function loadAnalytics() {
   }
   panel?.classList.remove('cargando')
 
-  // Las visitas se piden POR PÁGINAS. PostgREST corta cualquier consulta en
-  // 1.000 filas aunque no pongas límite: con tráfico de verdad, pedirlas de
-  // una vez enseñaría "1.000 visitas" para siempre, sin ningún aviso de que
-  // faltan las demás.
   const todasLasVisitas = async () => {
     const POR_PAGINA = 1000
     const TOPE_PAGINAS = 50 // 50.000 visitas: de sobra, y sin bucles eternos
@@ -1626,16 +1463,6 @@ async function loadAnalytics() {
     supabase.from('guide_comments').select('id, created_at').gte('created_at', since),
   ])
 
-  // Lo que ha fallado se DICE.
-  //
-  // Antes esto no se miraba: si la consulta se caía —la tabla no existe
-  // porque falta la migración, la RLS no deja leerla, lo que sea— se
-  // cogía `|| []` y la pantalla enseñaba un tranquilo "0 visitas". Un
-  // cero y un error se veían exactamente igual, así que no había forma
-  // de saber si la analítica estaba vacía o rota.
-  //
-  // `user_progress` ya se contaba aparte porque tiene su propia
-  // migración; ahora se avisa de todas por el mismo sitio.
   const fallos = [
     ['page_views', viewsRes.error, 'supabase-migration-page-views.sql (y supabase-migration-visitas-bots.sql)'],
     ['user_profiles', profilesRes.error, null],
@@ -1669,14 +1496,6 @@ async function loadAnalytics() {
   if (nuevo) {
     pintarVitales(days).catch(() => {})
   } else {
-  // ── Personas y robots, por separado ──
-  //
-  // Google (y otros) ejecutan JavaScript al indexar, así que cada pasada
-  // suya dispara el registro de visitas igual que una persona. Al separar
-  // apareció la foto real: cientos de "visitas" al día que eran un
-  // rastreador yendo de guía en guía. La clasificación la hace el navegador
-  // al registrar (js/page-views.js); las filas de antes de la migración van
-  // sin clasificar (null) y se dicen tal cual, no se cuelan en ningún bando.
   const personas = views.filter((v) => v.is_bot === false)
   const robots = views.filter((v) => v.is_bot === true)
   const sinClasificar = views.length - personas.length - robots.length
@@ -1707,11 +1526,6 @@ async function loadAnalytics() {
     ),
   ].join('')
 
-  // ── Visitas por día ──
-  // Sin los robots: una gráfica dominada por el rastreo no dice nada de la
-  // comunidad. Las antiguas sin clasificar SÍ entran — son mezcla, pero es
-  // la única historia que existe de antes de la migración, y dejarla fuera
-  // vaciaría la gráfica de golpe.
   const paraGrafica = views.filter((v) => v.is_bot !== true)
   const byDay = new Map()
   for (let i = days - 1; i >= 0; i--) byDay.set(dayKey(Date.now() - i * 86400_000), 0)
@@ -1733,11 +1547,6 @@ async function loadAnalytics() {
       ${dayEntries.map(([d], i) => `<span>${i % labelEvery === 0 ? d.slice(5) : ''}</span>`).join('')}
     </div>`
 
-  // ── Páginas más visitadas ──
-  // Se vuelve a normalizar AQUÍ, al leer, no solo al escribir: si no, las
-  // filas ya guardadas ("/index.html", "/aprender.html", "/usuario/pingu")
-  // seguirían apareciendo sueltas durante meses, que es justo el problema
-  // que se está arreglando.
   const countByPath = paraGrafica.reduce((acc, v) => {
     const ruta = normalizePath(v.path)
     acc[ruta] = (acc[ruta] || 0) + 1
@@ -1774,9 +1583,6 @@ async function loadAnalytics() {
     document.getElementById('analyticsCourses').innerHTML = ''
   } else {
     const distinctUsers = new Set(progress.map((p) => p.user_id)).size
-    // Si solo aparece un usuario habiendo varios registrados, lo más
-    // probable es que falte la política de lectura para admins y solo
-    // estemos viendo el progreso propio.
     const looksRestricted = distinctUsers <= 1 && profiles.length > 1
     note.className = looksRestricted ? 'admin-note-warn' : 'admin-note'
     note.textContent = looksRestricted
@@ -1785,8 +1591,6 @@ async function loadAnalytics() {
 
     const byGuide = new Map()
     for (const p of progress) {
-      // Desde que existe `read_at`, una fila puede ser solo de lectura y
-      // llevar `status` a null. Esas no son cursos empezados.
       if (!p.status) continue
       const e = byGuide.get(p.guide_id) || { started: 0, completed: 0 }
       if (p.status === 'completed') e.completed++
@@ -1816,13 +1620,6 @@ async function loadAnalytics() {
   </div>`
 }
 
-// ── Base de datos: ¿está todo migrado? ──
-//
-// Una migración sin ejecutar no se nota hasta que alguien usa la función
-// que la necesita. Pasó: faltaba guide_comments.reply_to_id y nadie
-// podía comentar en ninguna guía, y el aviso que salía era un mensaje de
-// PostgREST en inglés que no le dice a nadie qué hacer.
-
 async function loadSchemaCheck() {
   const { resultados, faltan, dudas } = await checkSchema()
 
@@ -1832,8 +1629,6 @@ async function loadSchemaCheck() {
     statCardHtml(dudas.length, 'Sin poder comprobar', 'permisos o red'),
   ].join('')
 
-  // Agrupado por fichero: lo accionable es "ejecuta este .sql", no
-  // "falta esta columna". Dos columnas del mismo fichero son una tarea.
   const porFichero = {}
   for (const r of faltan) (porFichero[r.fichero] ||= []).push(r)
 
@@ -1874,8 +1669,6 @@ async function loadSchemaCheck() {
       </tbody>
     </table>`
 
-  // «Copiar el SQL» (791, LO7): el fichero se sirve con la web, así que se
-  // copia tal cual para pegarlo en el SQL Editor. Solo lee: no toca la base.
   for (const b of document.querySelectorAll('#schemaTable [data-copiar-sql]')) {
     b.addEventListener('click', async () => {
       try {
@@ -1889,9 +1682,6 @@ async function loadSchemaCheck() {
     })
   }
 
-  // Y un aviso en «Hoy», que es lo primero que se abre. Si solo
-  // estuviera en su propia pestaña habría que sospechar antes de mirar,
-  // y el problema es justo que no se sospecha.
   const banner = document.getElementById('schemaBanner')
   if (banner) {
     banner.innerHTML = pendientes.length
@@ -1904,12 +1694,6 @@ async function loadSchemaCheck() {
   }
 }
 
-// ── Cartas (espejo del catálogo de TCGdex) ──
-//
-// La importación corre AQUÍ, en el navegador de un admin, con su propia
-// sesión y las políticas de RLS de siempre. No hay ningún script suelto
-// tocando la base por fuera de la web.
-
 let tcgSetsLocales = []   // lo que ya tenemos importado
 
 function cardsNota(texto, aviso = false) {
@@ -1918,24 +1702,9 @@ function cardsNota(texto, aviso = false) {
   el.textContent = texto
 }
 
-// ═══════════════════════════════════════════════════════════════════
-// ARQUETIPOS (tanda 230)
-//
-// El catálogo curado que da nombre a los mazos. Lo que no esté aquí NO
-// se pierde: la web deduce el arquetipo sola y lo marca como «sin
-// catalogar», que es la lista de lo que merece la pena añadir.
-//
-// La regla de qué mazo es cuál vive en js/torneos/arquetipos.js, sin
-// DOM, para poder probarla sin pantalla. Esto es solo el formulario.
-// ═══════════════════════════════════════════════════════════════════
-
 let arquetiposCache = []
 let arquetipoEditando = null
 
-// Una línea de requisito: «Dragapult ex | TWM | 130» o «Boss's Orders /
-// Órdenes del jefe». El nombre puede llevar variantes separadas por
-// barra porque el export de TCG Live viene en el idioma del jugador.
-// «2x Dusknoir / Dusknoir» (1460): cuántas copias, delante. Sin «Nx», una.
 function parsearRequisito(linea) {
   const trozos = String(linea).split('|').map((t) => t.trim())
   const copias = /^(\d+)\s*[x×]\s+/i.exec(trozos[0])
@@ -2002,9 +1771,6 @@ async function loadArquetipos() {
   )
 }
 
-// Lo que ha hecho la pasada diaria (`arquetipos_limitless` en
-// `scrydex_estado`, que el admin puede leer): la última, lo añadido hace poco
-// y lo que se ha quedado fuera con su motivo. Devuelve el estado (o null).
 async function pintarArquetiposAlDia() {
   const caja = document.getElementById('arquetiposAlDia')
   const { data, error } = await supabase.from('scrydex_estado').select('valor,updated_at').eq('clave', 'arquetipos_limitless').maybeSingle()
@@ -2046,8 +1812,6 @@ function editarArquetipo(id) {
   arquetipoEditando = id
   document.getElementById('arqFormTitulo').textContent = `Editando «${a.nombre}»`
   document.getElementById('arqId').value = a.id
-  // El identificador NO se toca al editar: es lo que agrupa los
-  // enfrentamientos del histórico, y cambiarlo los partiría en dos.
   document.getElementById('arqId').disabled = true
   document.getElementById('arqNombre').value = a.nombre
   const [i1, i2] = a.iconos || []
@@ -2076,15 +1840,11 @@ async function guardarArquetipo() {
     showToast('Hacen falta el identificador y el nombre.', 'error')
     return
   }
-  // Sin requisitos el arquetipo casaría con TODOS los mazos. La base lo
-  // rechaza igualmente; esto es para decirlo en cristiano.
   if (!requiere.length) {
     showToast('Di al menos una carta que tenga que llevar el mazo, o casaría con todos.', 'error')
     return
   }
 
-  // El nombre de la carta de cada icono (1460: los de Limitless lo traen y
-  // con él sale el sprite sin consultar nada) se conserva si el icono no cambia.
   const antes = arquetipoEditando ? arquetiposCache.find((x) => x.id === arquetipoEditando)?.iconos || [] : []
   const conNombre = (i, k) => (antes[k]?.nombre && antes[k].set === i.set && String(antes[k].numero) === i.numero ? { ...i, nombre: antes[k].nombre } : i)
   const iconos = [
@@ -2109,11 +1869,6 @@ async function guardarArquetipo() {
 
 async function borrarArquetipo(id) {
   const a = arquetiposCache.find((x) => x.id === id)
-  // Borrar no rompe nada del histórico: los arquetipos no se guardan por
-  // torneo, se deducen al pintar. Lo que pasa es que esos mazos vuelven a
-  // salir deducidos, como antes de catalogarlos.
-  // Y la pasada diaria de Limitless no lo vuelve a añadir (1466): recuerda
-  // los ids que el catálogo ha tenido.
   if (!confirm(`¿Borrar «${a?.nombre || id}»? Los mazos que lo usaban volverán a salir deducidos, y no se volverá a añadir solo desde Limitless.`)) return
   const { error } = await supabase.from('tcg_archetypes').delete().eq('id', id)
   if (error) {
@@ -2125,15 +1880,6 @@ async function borrarArquetipo(id) {
   await loadArquetipos()
 }
 
-// ── Lo que falta por catalogar (1443) ──
-//
-// El Tardeo de Testeo sacó la imagen del meta con nombres deducidos («Mega
-// Rayquaza ex Dragapult ex») donde Limitless dice otra cosa, porque el
-// catálogo estaba casi vacío. Catalogar a mano pedía saber set y número de
-// cada icono; aquí salen los mazos sin catalogar de los últimos torneos
-// terminados, contados, y «Catalogar» rellena el formulario con lo deducido:
-// solo queda poner el nombre bueno. Las listas de un torneo terminado ya son
-// legibles para el admin (política `decklists_ver`), salvo las «nunca».
 async function cargarSinCatalogar() {
   const caja = document.getElementById('arquetiposSinCatalogar')
   if (!caja) return
@@ -2191,8 +1937,6 @@ async function cargarSinCatalogar() {
   )
 }
 
-// El formulario con lo deducido: el nombre tal cual (para cambiarlo por el de
-// Limitless), los dos iconos y, como requisitos, las cartas de los iconos.
 function rellenarDesdeDeducido(arq) {
   limpiarFormularioArquetipo()
   const [i1, i2] = arq.iconos || []
@@ -2220,32 +1964,9 @@ function initArquetiposSection() {
   document.getElementById('btnSinCatalogar')?.addEventListener('click', cargarSinCatalogar)
 }
 
-// ═══════════════════════════════════════════════════════════════════
-// MARCAS DE REGULACIÓN LEGALES (tanda 336)
-//
-// La letra de la esquina que decide si una carta se puede jugar en
-// Estándar. Vive en site_settings ('torneos_reglas') y de ahí salen las
-// DOS cosas que se lo dicen a la gente: el aviso del revisor de
-// decklists y la chapa de la ficha de una carta.
-//
-// POR QUÉ ESTO EXISTE: hasta ahora la fila solo se podía cambiar desde
-// el SQL Editor, y **las marcas rotan cada abril**. Un ajuste que hay
-// que cambiar una vez al año y que no tiene pantalla se queda viejo sin
-// que nada dé error — y el síntoma es de los peores que hay: la web
-// diciéndole a alguien que un mazo legal no lo es.
-//
-// Por eso la pantalla hace tres cosas, no una:
-//   · deja cambiarlas,
-//   · CANTA cuando ha pasado un abril desde la última vez, y
-//   · antes de guardar cuenta cuántas cartas quedarían legales, para que
-//     una letra mal escrita se vea aquí y no en el mazo de alguien.
-// ═══════════════════════════════════════════════════════════════════
-
 let marcasLegalesActuales = []
 let marcasActualizado = null
 
-// El 1 de abril MÁS RECIENTE que ya ha pasado. Si las marcas se tocaron
-// antes de esa fecha, se han saltado una rotación.
 function ultimaRotacion(hoy = new Date()) {
   const abril = new Date(Date.UTC(hoy.getUTCFullYear(), 3, 1))
   if (abril > hoy) abril.setUTCFullYear(abril.getUTCFullYear() - 1)
@@ -2297,9 +2018,6 @@ function pintarAvisoMarcas() {
       ` puestas el ${fecha}.</p>`
 }
 
-// Cuántas cartas quedarían legales con lo que hay escrito. Es la red
-// contra la errata: una letra que no existe da cero, y cero se ve aquí
-// en vez de en el mazo de alguien.
 async function comprobarMarcas() {
   const caja = document.getElementById('marcasRecuento')
   const marcas = marcasDelCampo()
@@ -2333,10 +2051,6 @@ async function guardarMarcasLegales() {
     return
   }
   const nota = document.getElementById('marcasNota')
-  // `updated_at` se escribe A MANO: la columna tiene `default now()`,
-  // que solo corre al INSERTAR, y no hay disparador. Sin esto, la fecha
-  // se quedaría en la del día que se sembró la fila y el aviso de la
-  // rotación mentiría justo al revés de como conviene.
   const { error } = await supabase.from('site_settings').upsert(
     { key: 'torneos_reglas', value: { marcas_legales: marcas }, updated_at: new Date().toISOString() },
     { onConflict: 'key' }
@@ -2361,32 +2075,6 @@ function initMarcasSection() {
   })
 }
 
-// ═══════════════════════════════════════════════════════════════════
-// MARCA DE REGULACIÓN DE CADA SET (tanda 341)
-//
-// La marca es del SET: todas sus cartas llevan la misma. TCGdex no la
-// trae para algunos —al 30th Celebration le faltaba entera— y sin ella
-// la ficha de una carta dice que no es legal cuando sí lo es.
-//
-// La migración de la 339 las resolvió casi todas sin adivinar, y la
-// tarea programada hace lo mismo con los sets que van llegando. Esta
-// pantalla es para lo ÚNICO que ninguna de las dos puede garantizar: las
-// DEDUCIDAS. Se heredan del set anterior por fecha, y si la rotación
-// cayó justo entre uno y el siguiente se quedan con la letra de antes.
-//
-// Por eso la lista de arriba no son los 220 sets: son esos. Una pantalla
-// que te enseña 220 filas para que encuentres tres es una pantalla que
-// nadie mira.
-// ═══════════════════════════════════════════════════════════════════
-
-// Lo que se puede escribir en la casilla: una letra, o dos por si algún
-// día se pasa de la Z. Ni una palabra ni un número.
-//
-// Y la casilla NO lleva `maxlength`: lo tuvo, y recortaba «Jota» a «Jo»
-// —que pasa esta comprobación— y guardaba «JO» como marca, dejando el
-// set entero fuera de reglamento. Un campo que se traga lo que escribes
-// en silencio y te lo convierte en algo válido es peor que uno que te
-// dice que no. Se valida LO QUE SE ESCRIBIÓ.
 const MARCA_VALIDA = /^[A-Z]{1,2}$/
 
 function setsPorMarca() {
@@ -2409,9 +2097,6 @@ function pintarMarcasDeSet() {
 
   const { oeste, deCartas, deducidos, aMano, sinMarca } = setsPorMarca()
 
-  // Sin la migración puesta la columna no viaja y no hay nada que
-  // enseñar. Se dice, en vez de pintar una tabla vacía que parece un
-  // fallo.
   if (!oeste.some((x) => x.regulation_mark || x.regulation_mark_origen)) {
     resumen.innerHTML =
       '<p class="admin-note admin-note-warn admin-note-alerta">Falta ejecutar' +
@@ -2470,14 +2155,6 @@ function pintarMarcasDeSet() {
   }
 }
 
-// Guarda la marca de un set Y la de sus cartas que no la tengan.
-//
-// Las dos cosas, y en este orden: el set es de dónde se hereda, pero lo
-// que lee la ficha de una carta es la columna de la CARTA. Cambiar solo
-// el set dejaría la pantalla diciendo una letra y las fichas otra.
-//
-// Solo donde está vacía: lo que TCGdex haya dicho de una carta concreta
-// no se pisa nunca.
 async function guardarMarcaDeSet(setId, letra) {
   const nota = document.getElementById('marcasSetNota')
   if (!MARCA_VALIDA.test(letra)) {
@@ -2526,8 +2203,6 @@ function initMarcasDeSetSection() {
 }
 
 async function loadCards() {
-  // Desde la 1123 solo hace falta la lista de sets: la marca de cada set
-  // (en Colecciones) se pinta con ella. Los importadores de TCGdex se fueron.
   const { data, error } = await supabase.from('tcg_sets').select('*').order('release_date', { ascending: false, nullsFirst: false })
   if (error) {
     cardsNota(`No se puede leer tcg_sets: ${error.message}.`, true)
@@ -2536,11 +2211,6 @@ async function loadCards() {
   tcgSetsLocales = data || []
 }
 
-// El estado de las funciones programadas de TCGGO, tal cual lo han dejado
-// en `scrydex_estado` (655): el catálogo (por dónde va, qué expansión no
-// se ha dejado escribir y por qué, cuáles han escrito cero cartas), los
-// pares y los reemplazos. Lee con la sesión del admin: la política de la
-// 510 le deja ver esa tabla y a nadie más.
 async function tcggoEstado() {
   const caja = document.getElementById('cardsDiagnostico')
   caja.classList.remove('hidden')
@@ -2577,8 +2247,6 @@ async function tcggoEstado() {
     }),
     '',
     `PARES (tcggo_pares) — ${de('tcggo_pares')?.updated_at || 'nunca'}: ${Object.keys(de('tcggo_pares')?.valor?.hechos || {}).length} sets con expansión decidida · ${Object.keys(de('tcggo_pares')?.valor?.sinEpisodio || {}).length} sin expansión suya`,
-    // La pasada de precios (671): hasta ahora solo salía la fecha, y «las
-    // japonesas no tienen precio» no se veía en ninguna parte.
     ...(() => {
       const p = de('tcggo_precios')?.valor || {}
       return [
@@ -2591,8 +2259,6 @@ async function tcggoEstado() {
         p.cmWest?.dia === p.dia && (p.cmWest.corregidas || p.cmWest.dudosas) ? `  occidental de hoy: ${p.cmWest.corregidas} cartas con el id de Cardmarket cambiado por el que corrigió TCGGO${p.cmWest.dudosas ? ` · ${p.cmWest.dudosas} sin tocar por dudosas (otro número, o el id nuevo ya lo tiene otra carta nuestra)` : ''}${(p.cmWest.ultimas || []).length ? ` · últimas: ${p.cmWest.ultimas.slice(0, 5).map((x) => `${x.id} ${x.de ?? '—'}→${x.a}`).join(', ')}` : ''}` : '',
         p.jpBloqueado ? `  ⚠ JAPONÉS BLOQUEADO el ${p.jpBloqueado.dia}: TCGGO dice que el catálogo japonés pide el plan Ultra — ${p.jpBloqueado.motivo}` : '',
         p.faltaMigracionKoZh ? `  ⚠ falta ejecutar supabase-migration-tcggo-corea-china.sql (visto el ${p.faltaMigracionKoZh}): el coreano y el chino se están tirando; se vuelve a probar mañana` : '',
-        // Cada expansión japonesa de hoy (825): de quién es la culpa de que
-        // una se quede sin precio.
         ...lineasDePreciosJp(p.resumenJp, de('tcggo_calco_jp')?.valor?.lista?.episodios),
       ]
     })(),
@@ -2615,9 +2281,6 @@ async function tcggoEstado() {
         d.ultimoError ? `  último error (${d.ultimoError.fecha}, ${d.ultimoError.clave}, intento ${d.ultimoError.intento}): ${d.ultimoError.error}` : '',
       ]
     })(),
-    // Lo que le falta a un set, de TCGdex (1158): las MEP más nuevas. La
-    // 1159 lo trae aquí: sin este bloque, lo que hizo o por qué no salía solo
-    // se veía en la luz del semáforo.
     ...(() => {
       const d = de('tcgdex_rellenar_set')?.valor
       if (!d) return ['RELLENO DE SETS DESDE TCGDEX (tcgdex_rellenar_set, 1158): todavía no ha corrido']
@@ -2654,8 +2317,6 @@ async function tcggoEstado() {
       const paradas = (k.lista?.episodios || []).filter((e) => !k.hechos?.[e.id] && (Number(k.intentos?.[e.id]) || 0) >= 3)
       return [
         `CALCO JAPONÉS (tcggo_calco_jp, 674) — ${de('tcggo_calco_jp')?.updated_at || 'nunca'}: vuelta ${k.vuelta || 1}${(k.vuelta || 1) >= 4 ? ' (sin casar, con el nombre inglés: 811)' : (k.vuelta || 1) >= 3 ? ' (sin casar: todo de TCGGO, 810)' : (k.vuelta || 1) >= 2 ? ' (entera, todo de TCGGO: 806)' : ''} · ${hechas} de ${total} expansiones hechas · ${paradas.length} paradas · cascarones: ${Object.values(k.cascarones?.vistos || {}).filter((v) => v.estado === 'escondido').length} escondidos${k.cascarones?.listo ? ' (listo)' : ''}`,
-        // La vuelta entera (806): cuánto de lo que tenía alguien se recolocó,
-        // lo que se quedó sin pareja y lo que se escondió al final.
         ...((k.vuelta || 1) >= 2 ? [
           `  recolocadas por número: ${Object.values(k.hechos || {}).reduce((t, h) => t + (Number(h?.recolocadas) || 0), 0)} · líneas movidas: ${Object.values(k.hechos || {}).reduce((t, h) => t + (Number(h?.lineasMovidas) || 0), 0)} · cartas con dueño sin pareja (se quedan): ${Object.values(k.hechos || {}).reduce((t, h) => t + (Number(h?.seQuedan) || 0), 0)}`,
           Object.keys(k.escondidosAlFinal || {}).length ? `  escondidos al final (sin tcggo_id): ${Object.entries(k.escondidosAlFinal).map(([id, x]) => `${id} «${x.nombre}»`).join(' · ')}` : '',
@@ -2668,15 +2329,11 @@ async function tcggoEstado() {
         k.primero ? `  primero: ${(k.primero.buscados || []).join(', ')} → ${(k.primero.encontrados || []).length ? k.primero.encontrados.map((e) => `#${e.id} ${e.nombre}${e.codigo ? ` (${e.codigo})` : ''}: ${e.rehecha ? 'rehecha' : 'en cola'}`).join(' · ') : 'TCGGO no tiene ninguna con ese nombre'}` : '',
         ...Object.entries(k.hechos || {}).filter(([, h]) => (h?.viejosEscondidos || []).length).map(([id, h]) => `  ⤓ #${id} → ${h.set}: escondidos los viejos ${h.viejosEscondidos.join(', ')}`),
         ...paradas.map((e) => `  ⚠ parada #${e.id} ${e.nombre}`),
-        // Las que la huella no ha sabido colocar (755): no se crean, para
-        // no duplicar; se vuelven a mirar a la semana.
         ...Object.entries(k.dudosos || {}).map(([id, d]) => `  ? dudosa #${id} ${d.nombre || ''} (${d.fecha}): ${d.porque}${(d.candidatos || []).length ? ` — candidatos: ${d.candidatos.join(', ')}` : ''}`),
         // Y las fundidas: creadas de nuevo cuando ya había un set nuestro (755).
         ...Object.entries(k.hechos || {}).filter(([, h]) => h?.fundidoDe).map(([id, h]) => `  ↣ fundida #${id}: ${h.fundidoDe} → ${h.set} (${h.por}; ${h.porNumero ?? 0} conservadas por número)`),
         k.ultimoError ? `  último error: #${k.ultimoError.episodio ?? '—'} ${k.ultimoError.nombre ?? ''} (${k.ultimoError.fecha}): ${k.ultimoError.error}` : '',
         ...lineasDeErasJp(k.eras),
-        // Los logos (825): cuántas expansiones japonesas traen el suyo en la
-        // lista de TCGGO. La que no lo trae se queda con el de Scrydex o sin él.
         (() => {
           const eps = k.lista?.episodios || []
           const sin = eps.filter((e) => !e.logo)
@@ -2685,8 +2342,6 @@ async function tcggoEstado() {
         k.planBloqueado ? `  ⚠ PLAN: ${k.planBloqueado.dia} — ${k.planBloqueado.motivo}` : '',
       ]
     })(),
-    // Las cartas japonesas que se quedaron en sets escondidos (824): adónde
-    // irían. Solo el informe; reapuntar lo decide PINGU.
     ...(() => {
       const e = de('jp_lineas_viejas')?.valor
       if (!e) return ['LÍNEAS JAPONESAS EN SETS ESCONDIDOS (jp_lineas_viejas, 824): todavía no ha corrido']
@@ -2696,9 +2351,6 @@ async function tcggoEstado() {
         ...Object.entries(e.porSet || {}).map(([id, x]) => `  ${x.casadas === x.lineas ? '✓' : '·'} ${id} «${x.nombre || ''}»: ${x.lineas} líneas → ${x.destino?.set ? `${x.destino.set} (por ${x.destino.por}), ${x.casadas} casan` : x.destino?.dudoso ? `dudoso entre ${x.destino.dudoso.join(', ')}` : 'sin set de TCGGO'}${(x.ejemplos || []).length ? ` · p. ej. ${x.ejemplos.join(', ')}` : ''}${(x.sinCarta || []).length ? ` · sin carta: ${x.sinCarta.join(', ')}` : ''}`),
       ]
     })(),
-    // Los huecos desde Scrydex (684) y el espejo de precios (686) ya no
-    // existen (817): se retiraron en la 806 y la 809 y se borraron después.
-    // Las cartas sueltas sin foto, buscadas en TCGGO por nombre (693).
     ...(() => {
       const e = de('tcggo_sueltas')?.valor
       if (!e) return ['CARTAS SUELTAS SIN FOTO (tcggo_sueltas, 693): todavía no ha corrido']
@@ -2732,8 +2384,6 @@ async function tcggoEstado() {
         e.ultimoError ? `  último error (${e.ultimoError.fecha}): ${e.ultimoError.donde}: ${e.ultimoError.error}` : '',
       ]
     })(),
-    // Los reemplazos, legibles (697): antes era el JSON cortado a 1.500
-    // letras y no se veía si el de Celebrations había corrido.
     ...(() => {
       const e = de('tcggo_reemplazos')?.valor
       if (!e) return ['REEMPLAZOS (tcggo_reemplazos): todavía no ha corrido']
@@ -2763,10 +2413,6 @@ async function tcggoEstado() {
   caja.value = lineas.join('\n')
 }
 
-// Una pasada de precios de TCGGO ahora mismo (589): lo mismo que hace la
-// La sonda de orígenes (683): de una carta, qué tiene cada sitio. Lo
-// contesta la función `sonda-origenes` (es la que tiene las claves) y aquí
-// se escribe tal cual, legible, en la caja de diagnóstico.
 async function sondaOrigenes() {
   const caja = document.getElementById('cardsDiagnostico')
   const boton = document.getElementById('btnSondaOrigenes')
@@ -2813,8 +2459,6 @@ async function sondaOrigenes() {
   }
 }
 
-// La sonda de TCGGO (929): lo que contesta, tal cual, en la caja de
-// diagnóstico; las repetidas de un set, una línea por número.
 async function tcggoSonda() {
   const caja = document.getElementById('cardsDiagnostico')
   const boton = document.getElementById('btnTcggoSonda')
@@ -2886,8 +2530,6 @@ async function init() {
     loadArquetipos(),
   ])
 
-  // Después de loadCards(): necesita tcgSetsLocales para poder enseñar
-  // el nombre de cada set en vez de su identificador.
   await loadMarcasLegales()
 
   initCardsSection()
@@ -2904,20 +2546,6 @@ async function init() {
   loadColabora().catch(() => {})
 }
 
-// ═══════════════════════════════════════════════════════════════════
-// Correos (tanda 350)
-// ═══════════════════════════════════════════════════════════════════
-//
-// «Quiero ver todos los correos que mandamos» (PINGU). Hasta ahora la
-// única manera de ver uno era esperar a que te tocara, y así es como se
-// vive meses con un enlace que lleva a otro sitio.
-//
-// La vista previa se pinta con `js/email-plantilla.js`, que es EL MISMO
-// módulo que usa la función de envío — no una copia parecida. Una copia
-// se separa, y la del correo no la ve nadie hasta que sale mal en la
-// bandeja de alguien.
-// La lista y el editor de textos: admin/js/correos-admin.js (1122), por
-// import() al abrir la sección (antes eran veinte vistas previas al arrancar).
 let correosMontados = false
 function pintarCorreos() {
   if (correosMontados) return
@@ -2925,11 +2553,6 @@ function pintarCorreos() {
   import('./correos-admin.js').then((m) => m.montarCorreos(document.getElementById('correosLista')))
 }
 
-// ── Cómo va la cola ──
-//
-// `email_outbox` no la puede leer nadie desde el navegador (RLS sin
-// políticas, a propósito). Estas dos funciones devuelven RECUENTOS y
-// errores, nunca asuntos ni destinatarios, y solo al admin.
 async function loadCorreosCola() {
   const resumen = document.getElementById('correosResumen')
   const errores = document.getElementById('correosErrores')
@@ -2967,14 +2590,6 @@ async function loadCorreosCola() {
   }
 }
 
-// ═══════════════════════════════════════════════════════════════════
-// Colabora (tanda 361)
-// ═══════════════════════════════════════════════════════════════════
-//
-// Las solicitudes de /colabora, con el HISTORIAL de cada persona al
-// lado. Ese es el motivo de que el formulario pida sesión: un formulario
-// de fuera te da un nombre, y con un nombre no se decide nada. Con sus
-// mensajes en el foro, sus torneos y su antigüedad, sí.
 const ESTADOS_COLABORA = {
   nueva: 'Nueva',
   hablando: 'Hablando',
@@ -3021,9 +2636,6 @@ async function loadColabora() {
     return
   }
 
-  // El historial, en tres consultas para TODAS las solicitudes juntas y
-  // no una por persona: con cinco solicitudes da igual, con cincuenta es
-  // la diferencia entre una pantalla y una espera.
   const ids = [...new Set(filas.map((f) => f.user_id))]
   const [perfiles, mensajes, torneos] = await Promise.all([
     supabase.from('user_profiles').select('id,username,display_name,avatar_url,created_at').in('id', ids),
@@ -3096,8 +2708,6 @@ async function loadColabora() {
 
 init()
 
-// Las expansiones japonesas de la pasada de precios de hoy (825): solo las
-// que se han quedado sin precio o con menos de la mitad, y por qué.
 function lineasDePreciosJp(resumen, episodios) {
   const filas = Object.entries(resumen || {})
   if (!filas.length) return []

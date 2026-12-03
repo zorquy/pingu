@@ -1,19 +1,3 @@
-// /laboratorio (tanda 621): el laboratorio con su propia puerta.
-//
-// PINGU: «estaría bien hacerle un apartado al laboratorio en el menú y que
-// no solo se acceda desde el constructor de mazos». Hasta ahora se entraba
-// por «Probar» en el constructor, desde un mazo del meta o desde una
-// repetición. Aquí se elige CON QUÉ mazo —uno guardado, el que está a
-// medias en el constructor, una lista pegada o uno del meta— y el
-// laboratorio (js/constructor/laboratorio.js, el mismo) se abre encima de
-// esta página: al cerrarlo se vuelve aquí y no al constructor.
-//
-// `/laboratorio?mazo=<id>` abre ese mazo nada más llegar: es a donde manda
-// «Probar» en «Mazos». Y las posiciones que se comparten desde el
-// laboratorio llegan aquí también (`/lab/<id>` → `?pos=<id>`, o la larga
-// `#pos=…`): al cerrar la mesa se queda uno en el laboratorio y no en un
-// constructor vacío. El constructor las sigue abriendo, por los enlaces
-// que ya se han mandado.
 import { getSession, escapeHtml } from './app.js'
 import { showToast } from './toast.js'
 import { botonPegar } from './boton-pegar.js'
@@ -22,16 +6,12 @@ import { leerLista, leerEnlaceLimitless, decodificarMazo, esBasico } from './con
 import { spritesDeMazoGuardado, spritesHtml } from './sprites-de-mazo.js'
 
 const $ = (id) => document.getElementById(id)
-// El que el constructor guarda en el navegador mientras se edita (la misma
-// clave que js/constructor.js): un mazo a medias también se puede probar.
 const BORRADOR = 'pokedoc-constructor-borrador'
 
 let sesion = null
 let mazos = []
 let sets = null
 
-// Los códigos de TCG Live de cada set: con ellos el laboratorio pinta las
-// imágenes. Se piden una vez, al abrir el primero.
 async function codigos() {
   if (!sets) sets = await cargarSets().catch(() => null)
   return (setId) => sets?.codigoDeId.get(setId) || null
@@ -50,10 +30,6 @@ const totalDe = (cartas) => (cartas || []).reduce((s, c) => s + (c.n || 0), 0)
 // El mensaje de un error, para meterlo en una frase que ya pone su punto.
 const motivo = (err) => String(err?.message || 'error de red').replace(/\.+$/, '')
 
-// ── Abrir el laboratorio con unas entradas ──
-//
-// Las mismas comprobaciones que el «Probar» del constructor: sin ellas el
-// motor no puede ni repartir.
 let abriendo = false
 async function abrir(entradas, nombre) {
   if (abriendo) return
@@ -71,8 +47,6 @@ async function abrir(entradas, nombre) {
   }
 }
 
-// Las cartas de una fila de `user_decks` (o del borrador), con su carta
-// del catálogo. Las que el catálogo ya no tiene se quedan fuera y se dice.
 async function entradasDe(cartas) {
   const mapa = await cartasPorIds(cartas.map((c) => c.id))
   const entradas = cartas.filter((c) => mapa.get(c.id)).map((c) => ({ carta: mapa.get(c.id), n: c.n }))
@@ -94,8 +68,6 @@ async function probarMazo(id, boton) {
   }
 }
 
-// ── Tus mazos ──
-// Con los dos Pokémon del mazo delante (1221), si se sabe cuáles son.
 function filaHtml({ id, nombre, total, detalle, editar, sprites = [] }) {
   return `<li class="lp-mazo">
       ${sprites.length ? `<span class="lp-mazo-sprites" aria-hidden="true">${spritesHtml(sprites, 'lp-mazo-sprite', 40)}</span>` : ''}
@@ -111,9 +83,6 @@ function filaHtml({ id, nombre, total, detalle, editar, sprites = [] }) {
 async function pintarMios() {
   const caja = $('lpMios')
   const b = leerBorrador()
-  // El borrador va aparte si no es un mazo guardado (o si tiene cambios):
-  // es lo último que se tocó en el constructor y lo primero que se quiere
-  // probar.
   const borrador = b && (!b.id || b.cambiado)
     ? filaHtml({ id: 'borrador', nombre: b.nombre || 'Mazo sin nombre', total: totalDe(b.cartas), detalle: b.id ? 'con cambios sin guardar' : 'a medias en el constructor', editar: '/constructor' })
     : ''
@@ -147,10 +116,6 @@ async function pintarMios() {
   if (ids.length) cartasPorIds(ids).then((cartas) => pintar((id) => cartas.get(id))).catch(() => {})
 }
 
-// ── Una lista pegada ──
-//
-// Lo mismo que entiende «Importar» en el constructor: el texto de TCG Live
-// o de Limitless, un enlace del constructor de Limitless o uno de aquí.
 async function probarLista() {
   const texto = $('lpLista').value.trim()
   const res = $('lpResultado')
@@ -183,8 +148,6 @@ async function probarLista() {
         res.classList.remove('hidden')
       }
     }
-    // Varias impresiones de la misma carta llegan como líneas distintas:
-    // se juntan por id, que es como las cuenta el constructor.
     const porId = new Map()
     for (const e of entradas) porId.set(e.carta.id, { carta: e.carta, n: (porId.get(e.carta.id)?.n || 0) + e.n })
     await abrir([...porId.values()], 'Lista pegada')
@@ -197,21 +160,11 @@ async function probarLista() {
   }
 }
 
-// ── Los mazos del meta ──
-//
-// Los más jugados, cada uno a su ficha: allí están sus listas de verdad y
-// el «Probar en el laboratorio» de cada una. Si la consulta falla, se
-// queda el botón a /meta (que ya está en el HTML) y no se dice nada más:
-// es un atajo, no la sección.
 async function pintarMeta() {
   try {
     const [{ resumen }, { periodoDe, porcentaje, ARQUETIPO_OTROS }] = await Promise.all([import('./meta/datos.js'), import('./meta/nucleo.js')])
-    // «Otros» (lo que Limitless no encaja en ningún arquetipo) no es un mazo
-    // que se pueda abrir.
     const filas = (await resumen(periodoDe(null))).filter((f) => f.arquetipo !== ARQUETIPO_OTROS).slice(0, 8)
     if (!filas.length) return
-    // El icono a mano y no `iconoHtml` de meta/pintar.js: esa trae las clases
-    // de la hoja del meta, que esta página no carga (la 299 lo cuenta).
     const [{ urlDeIcono }, { CDN_SPRITES, atributosDeRespaldo }] = await Promise.all([import('./meta/nucleo.js'), import('./torneos/sprites-pokemon.js')])
     const iconoHtml = (icono) => {
       const url = urlDeIcono(icono, CDN_SPRITES)
@@ -229,8 +182,6 @@ async function pintarMeta() {
   }
 }
 
-// Una posición que llega por un enlace: la misma que abre el constructor
-// (js/constructor.js, `abrirPosicionDelEnlace`).
 async function abrirPosicion(id) {
   const P = await import('./constructor/posicion-compartida.js')
   let hash = location.hash

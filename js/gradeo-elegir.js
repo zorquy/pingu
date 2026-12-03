@@ -1,21 +1,3 @@
-// ¿Gradeada? Y la etiqueta de la cápsula (tanda 1234).
-//
-// PINGU: las tiendas venden cartas gradeadas y no había forma de meterlas
-// («añadir una carta gradeada no se puede»): el formulario del stock tenía un
-// campo de texto libre y el «añadir» de la Colección, nada. Por ahora tres
-// casas —PSA, Beckett (BGS) y CGC— y la nota en desplegable, con la escala de
-// cada una (`mi-coleccion/gradeo.js`, la 563: la misma que la ficha de una
-// copia, para no tener dos listas de notas).
-//
-// Lo que se guarda sigue siendo el texto de siempre en `gradeo` («PSA 10»),
-// así que no hace falta migración y lo que ya había escrito se sigue leyendo.
-// Una casa que no es de las tres (SGC, ACE, algo escrito a mano) no se tira:
-// sale como una opción más con su texto, para que editar no la borre (la 472).
-//
-// La etiqueta va con los colores que pidió PINGU: PSA roja con letras
-// blancas, Beckett negra con letras blancas, CGC blanca con letras negras.
-// Viven en `components.css` (`.chapa-gradeo`, `.ge`), que baja todo el mundo,
-// porque la pintan el stock, el escaparate y la Colección.
 import { escapeHtml } from './html.js'
 import { leerGradeo, escribirGradeo, notasDeCasa, OTRA } from './mi-coleccion/gradeo.js'
 
@@ -27,8 +9,6 @@ export const CASAS_A_ELEGIR = [
 // La nota con la que se abre una casa recién tocada: lo que más se vende.
 const NOTA_DE_SALIDA = '10'
 
-// La etiqueta: la casa en negrita y la nota, con su color. Sin casa conocida,
-// la chapa neutra con el texto tal cual.
 export function chapaDeGradeoHtml(gradeo, { clase = '' } = {}) {
   const t = String(gradeo || '').trim()
   if (!t) return ''
@@ -38,8 +18,6 @@ export function chapaDeGradeoHtml(gradeo, { clase = '' } = {}) {
   return `<span class="chapa-gradeo${extra}" title="Gradeada: ${escapeHtml(t)}">${escapeHtml(libre || t)}</span>`
 }
 
-// El selector: «No» y las tres casas de un toque y, con una casa, su nota.
-// `nombre` es el del campo oculto que lleva el valor (para un FormData).
 export function gradeoHtml(valor, { nombre = 'gradeo', id = '' } = {}) {
   const puesto = leerGradeo(valor)
   const casa = puesto.casa || ''
@@ -56,8 +34,6 @@ export function gradeoHtml(valor, { nombre = 'gradeo', id = '' } = {}) {
   </fieldset>`
 }
 
-// Lo que hace que funcione. `alCambiar(valor)` se llama con el texto que se
-// guardaría («PSA 10») o null. Devuelve quién lo lee.
 export function engancharGradeo(raiz, alCambiar = () => {}) {
   const caja = raiz?.matches?.('[data-ge]') ? raiz : raiz?.querySelector('[data-ge]')
   if (!caja) return { valor: () => null }

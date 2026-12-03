@@ -1,16 +1,3 @@
-// Los planes de las tiendas (tanda 1429), lo puro: qué plan abre qué, cuánto
-// cuesta y qué se dice de él. Sin dependencias: lo prueba node y lo usan el
-// panel de la tienda (js/tienda-plan.js), /para-tiendas y /admin.
-//
-// PINGU (2026-11-24): «más caro de entrada… el recomendado debería ser el
-// tienda… el tienda plus debería ser desorbitado». Puesto se queda a 10 € de
-// Tienda para que casi todo el mundo suba; Tienda+ está muy arriba para que 35
-// parezca lo sensato. Las fundadoras (antes del 1 de marzo de 2027) pagan su
-// precio mientras sigan; si se dan de baja y vuelven, el de entonces.
-//
-// La base (supabase-migration-1429) solo sabe el nombre del plan que vale; lo
-// que abre cada uno se decide AQUÍ, y una función nueva de pago entra en
-// `FUNCIONES` con el plan mínimo que la abre.
 
 export const ORDEN = ['gratis', 'puesto', 'tienda', 'tienda_mas']
 
@@ -21,13 +8,9 @@ export const PLANES = {
   tienda_mas: { nombre: 'Tienda+', mes: 99, fundadora: 79, para: 'Para la tienda grande: tu equipo y salir delante.' },
 }
 
-// Cuántos días de prueba (Tienda+ entero) y hasta cuándo se es fundadora. Son
-// los mismos que pone la base al dar de alta; si cambian, cambian los dos.
 export const DIAS_DE_PRUEBA = 60
 export const FUNDADORAS_HASTA = '2027-03-01'
 
-// Lo que abre cada plan, con cómo se dice en la pantalla de «es de…».
-// `son`: si el nombre va en plural («Tus ventas son de Puesto»).
 export const FUNCIONES = {
   mostrador: { plan: 'puesto', nombre: 'El mostrador', son: false },
   ventas: { plan: 'puesto', nombre: 'Tus ventas y la caja', son: true },
@@ -43,14 +26,10 @@ export const FUNCIONES = {
   equipo: { plan: 'tienda_mas', nombre: 'Tu equipo', son: false },
 }
 
-// Lo que trae cada plan, para Tu plan, la pantalla de «es de…» y /para-tiendas.
-// Cada uno trae lo del anterior; aquí va solo lo que AÑADE.
 export const QUE_TRAE = {
   gratis: ['Tu stock y tu colección, sin límite', 'Tu escaparate con QR', 'Sales en /tiendas y en el Mercado', 'Ofertas, reservas y mensajes de la gente', 'Tus torneos'],
   puesto: ['El mostrador: vender, comprar, cambiar y escanear', 'Tus ventas y la caja de hoy', 'Etiquetas con SKU, QR y código de barras'],
   tienda: ['Las cifras: beneficio, margen, valor del stock y lo que no rota', 'Lo que busca la gente y no tienes', 'Lotes y «por poner a la venta»', 'Destacadas y ofertas con el precio tachado', 'Avisar a los que la buscan', 'Novedades a tus seguidores', 'El cierre del mes en PDF y CSV'],
-  // Tu equipo y salir primera aún no están hechos (1433): se dice, para no
-  // vender lo que no hay. Quitar «muy pronto» cuando entren.
   tienda_mas: ['Tu equipo: hasta 5 personas, cada una con su cuenta (muy pronto)', 'Sales primera en el Mercado y en /tiendas (muy pronto)', 'Te atendemos directamente por WhatsApp'],
 }
 
@@ -118,9 +97,6 @@ export function chapaDe(e) {
   return e.fundadora ? `Fundadora · ${e.nombre}` : `Plan ${e.nombre}`
 }
 
-// La banda de arriba del panel, o nada. En prueba, la primera semana y las dos
-// últimas (el resto, solo la chapa: que no canse); acabada sin plan, el primer
-// mes después.
 export function bandaDe(e, ahora = new Date()) {
   if (!e) return null
   if (e.enPrueba) {

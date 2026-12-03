@@ -1,9 +1,3 @@
-// LA FRASE DEL RESUMEN (tanda 1066). «Esta semana han entrado 612 personas
-// (+14 %), 1 de cada 3 desde la app…»: lo que el panel de Analítica pone
-// arriba y lo que el lunes llega a la campanita del equipo. Puro y sin
-// dependencias: lo importan /admin y la función de Netlify `lunes`, y se
-// prueba en Node. `r` es lo que devuelve `admin_analitica_resumen`;
-// `vuelven` (opcional) el % de quien volvió la última semana entera.
 
 const NOMBRES_ACCION = {
   cartas: ['Se han añadido', 'cartas'],
@@ -40,8 +34,6 @@ export function unoDeCada(parte, todo) {
 
 const cuando = (dias) => (dias === 7 ? 'Esta semana' : dias === 30 ? 'Este mes' : `En estos ${dias} días`)
 
-// Devuelve la frase en trozos `{ texto, tono }` (tono: 'sube' | 'baja' |
-// null) para que el panel pinte el color y el lunes la junte en texto plano.
 export function trozosDeResumen(r, { vuelven = null } = {}) {
   if (!r) return []
   const t = []
@@ -60,8 +52,6 @@ export function trozosDeResumen(r, { vuelven = null } = {}) {
     t.push({ texto: '.' })
   }
   if (vuelven != null) t.push({ texto: ` Vuelve el ${vuelven} % de quien tiene cuenta.` })
-  // Lo que más ha subido y lo que más ha bajado de lo que hace la gente (con
-  // al menos 10 cosas: un 2 → 4 no es «+100 %» que contar).
   const acc = r.acciones || {}
   const cambios = ORDEN_ACCIONES.map((k) => ({ k, n: Number(acc[k]?.n || 0), v: variacion(acc[k]?.n, acc[k]?.antes) }))
     .filter((x) => x.n >= 10 && x.v != null)

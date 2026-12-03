@@ -1,24 +1,7 @@
-// Guardar en «Mazos» una lista que estás VIENDO (tanda 413).
-//
-// PINGU: «que tú siempre te puedas guardar el mazo que quieras». Hasta
-// ahora una lista ajena —la de un jugador en la clasificación de un
-// torneo, una de /meta— solo se podía copiar como texto o, desde /meta,
-// abrir en el constructor y guardar desde allí. En un torneo ni eso.
-//
-// Se guarda tal cual, sin pasar por el constructor: las líneas se
-// resuelven con el mismo camino que una lista pegada (resolverLineas, con
-// su impresión de rareza más baja) y van a `user_decks` como mazo
-// PRIVADO. Lo que no se encuentra no impide guardar: se dice cuántas
-// faltan y el mazo se guarda con el resto, que se puede completar luego.
-//
-// El constructor (sus datos) se baja al pulsar, no antes: quien solo mira
-// una clasificación no tiene por qué cargarlo.
 import { getSession } from './app.js'
 
 const SECCIONES = ['pokemon', 'trainer', 'energy']
 
-// Las líneas de una lista con la forma de una decklist de torneo
-// ({ quantity, name, set, number }) o de /meta ({ count, name, set, number }).
 export function lineasDeLista(lista) {
   return SECCIONES.flatMap((s) =>
     (lista?.[s] || [])
@@ -37,8 +20,6 @@ function portadaDe(cartas) {
   return mejor?.carta.id || null
 }
 
-// Devuelve { mazo, faltan } o { entrar: true } si no hay sesión (quien
-// llama lo manda a entrar). Los errores de la base suben tal cual.
 export async function guardarListaEnMisMazos({ lista, nombre }) {
   const sesion = await getSession()
   if (!sesion) return { entrar: true }

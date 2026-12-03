@@ -1,15 +1,3 @@
-// La sala de espera de un torneo (1397, «PokeDoc en modo app», T1; PINGU:
-// «más tipo aplicación… pantallas grandes y no demasiado texto»). Antes de
-// empezar, Info era una ficha: el día en una caja, cuatro chapas de texto y
-// una barra de plazas con su frase. Ahora es la sala de un juego: el cartel
-// con la mascota, la cuenta atrás en tres losas, quién está dentro con sus
-// caras y el formato en cuatro losas de icono y número. Desde la 1465, de un
-// vistazo: el día, el sitio y la sala en una fila, y el formato en una tira
-// (el nombre y la cuenta atrás ya los dice la cabecera).
-//
-// Puro salvo `montarSala` (lo prueba node con `salaHtml`). Las piezas viejas
-// (#torneoCuando, #torneoFormato, .torneo-plazas) siguen en el HTML: el CSS
-// las esconde con `.con-sala` y vuelven en cuanto el torneo empieza.
 import { escapeHtml } from '../html.js'
 import { icons } from '../icons.js'
 import { caraHtml } from './caras.js'
@@ -24,8 +12,6 @@ export function cuentaAtras(fecha, ahora = Date.now()) {
   return { d: Math.floor(min / 1440), h: Math.floor((min % 1440) / 60), m: min % 60 }
 }
 
-// El formato, en una TIRA de pastillas (1465): rondas, suizo o corte,
-// minutos, BO y, si hace falta, el código. Antes eran cuatro losas altas.
 function pastillasDeFormato(t) {
   const liga = t.format === 'league'
   const n = Array.isArray(t.matchday_dates) ? t.matchday_dates.length : 0
@@ -40,13 +26,6 @@ function pastillasDeFormato(t) {
 
 const DIA = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb']
 
-// La sala de antes de empezar (1465, propuesta «Campeones y ficha», PINGU:
-// «hay demasiado espacio para enseñar lo que hay que enseñar… es como
-// demasiado lista»). Era un cartel con el nombre (que ya está en la
-// cabecera), la cuenta atrás en tres losas (que ya está en la cabecera),
-// la sala y cuatro losas: nueve bloques uno debajo de otro. Ahora es una
-// FILA de tres —el día, el sitio y quién hay— y el formato en una tira.
-// `gente`: los inscritos activos, cada uno `{ perfil }`.
 export function salaHtml(t, gente = [], ahora = Date.now()) {
   const ms = Date.parse(t.start_at || '')
   const f = Number.isFinite(ms) ? new Date(ms) : null
@@ -102,14 +81,7 @@ export function montarSala(caja, t, gente) {
   }
 }
 
-// «Tu plaza» como misiones (1397, T2 y T4): inscrito, tu lista y «¡Estoy!»
-// (confirmar la participación, el check-in de antes de la R1). La hecha en
-// verde, la que toca brillando y la que aún no se puede con candado. El botón
-// de confirmar conserva su id (`btnConfirmarParticipacion`): el manejador de
-// torneo.js es el mismo. Puro.
 export function misionesHtml({ tcg = '', listaHecha = false, confirmado = false, enPersona = false, conPuerta = false, dentro = false }) {
-  // En persona con puerta (1453) el tercer paso no es «¡Estoy!» sino entrar por
-  // la puerta con tu QR, y la lista ya no te deja fuera.
   if (conPuerta) confirmado = dentro
   const hechas = 1 + (listaHecha ? 1 : 0) + (confirmado ? 1 : 0)
   const mision = (estado, icono, titulo, sub, extra = '') => `

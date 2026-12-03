@@ -1,9 +1,3 @@
-// LOS DATOS, CON SU ICONITO (tanda 1514, «Navegar más fácil», C). En una guía,
-// «Empezar · Principiante · 8 min · Con curso» era una frase gris; cada dato
-// con su dibujo se lee solo: el tema con la brújula, el nivel con TRES BARRAS
-// (una, dos o tres llenas: lo eligió PINGU frente a estrellas, que en la web
-// ya son rareza), los minutos con el reloj y el curso con el birrete. Puro:
-// lo pintan la fila y la tarjeta de una guía, y lo que venga.
 import { icons } from './icons.js'
 import { escapeHtml } from './html.js'
 

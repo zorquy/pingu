@@ -1,11 +1,3 @@
-// La pestaña «Torneos» de una ficha de persona (867): el palmarés arriba
-// —las medallas de torneo con su color de rareza y el resumen («4 torneos
-// · 1 campeonato · a 3 de Veterano»)— y debajo en qué torneos está: jugando
-// ahora, apuntado y jugados con su puesto. Era «Mis torneos» en tu perfil
-// (236) y una fila de palmarés colgada de la cabecera en el de otro (262);
-// desde la 867 es la misma pestaña para los dos, en este módulo. Se pinta la
-// primera vez que se abre, como el foro: son tres consultas que la mayoría
-// de las visitas no necesita.
 import { supabase } from './supabase.js'
 import { escapeHtml } from './html.js'
 import { achievementIconHtml } from './app.js'
@@ -20,9 +12,6 @@ const vacio = (propia) =>
     ? `<p class="empty-state">Todavía no estás en ningún torneo. Pásate por <a href="/torneos.html">Jugar</a> para apuntarte al próximo.</p>`
     : `<p class="empty-state">Todavía no ha jugado ningún torneo.</p>`
 
-// Las medallas de torneo se leen de sus logros y no se recalculan: la
-// medalla la concede la ficha del torneo, y aquí solo se enseña lo que ya se
-// ganó — así el perfil no puede decir una cosa y los trofeos otra.
 function palmaresHtml(definiciones, logros, userId, jugados) {
   const suyos = new Set(logros || [])
   const medallas = definiciones.filter((d) => esLogroDeTorneo(d.id) && suyos.has(d.id))
@@ -36,8 +25,6 @@ function palmaresHtml(definiciones, logros, userId, jugados) {
   const falta = siguienteHito({ jugados: jugados.length })
   const nombreHito = definiciones.find((d) => d.id === falta?.id)?.title
   const resumen = [
-    // Corto a propósito: convive con las medallas, y «torneos» al lado de
-    // un trofeo ya se entiende.
     `${jugados.length} ${jugados.length === 1 ? 'torneo' : 'torneos'}`,
     campeonatos ? `${campeonatos} ${campeonatos === 1 ? 'campeonato' : 'campeonatos'}` : '',
     podios ? `${podios} ${podios === 1 ? 'podio' : 'podios'}` : '',
@@ -55,8 +42,6 @@ function palmaresHtml(definiciones, logros, userId, jugados) {
   return `<div class="palmares-fila">${vitrina}<p class="subtext torneo-palmares">${escapeHtml(resumen)}</p></div>`
 }
 
-// Tres cifras arriba (1271, como la maqueta): cuántos ha jugado, su mejor
-// puesto y cuántos podios. Puro: lo prueba node.
 export function cifrasDeTorneosHtml(jugados, userId) {
   let mejor = null
   let podios = 0
@@ -94,13 +79,8 @@ export async function pintarTorneosDe(caja, { userId, propia = false, logros = [
   for (const t of torneos || []) {
     const inscrito = estadoInscripcion.get(t.id)
     if (t.status === 'finished') jugados.push(t)
-    // «Jugando ahora» es solo lo que se está jugando de verdad (tanda
-    // 248). Un torneo con las inscripciones cerradas todavía no ha
-    // empezado: sigues APUNTADO a él, aunque ya no se pueda entrar.
     else if (t.status === 'in_progress' && inscrito !== 'dropped') jugando.push(t)
     else if (['registration_open', 'registration_closed'].includes(t.status) && inscrito !== 'dropped') apuntado.push(t)
-    // Cancelados y bajas: fuera. Un torneo que no se jugó no es
-    // historial de nadie.
   }
 
   const fila = (t, detalle) => `
@@ -121,8 +101,6 @@ export async function pintarTorneosDe(caja, { userId, propia = false, logros = [
     grupo('Jugando ahora', jugando.map((t) => fila(t, '<span class="mis-torneos-puesto vivo">En juego</span>'))) +
     grupo(propia ? 'Apuntado' : 'Apuntado a', apuntado.map((t) => fila(t, `<span class="mis-torneos-puesto subtext">${estadoInscripcion.get(t.id) === 'waitlisted' ? 'En lista de espera' : 'Inscrito'}</span>`))) +
     grupo('Jugados', jugados.map((t) => fila(t, puestoDe(t))))
-  // La vitrina (1395, «Torneos en modo juego»): las cifras, las medallas y el
-  // mazo de torneo en el panel de juego; debajo, la lista de siempre.
   const vitrina = jugados.length
     ? `<section class="perfil-vitrina" aria-label="Vitrina de torneos">
         <span class="perfil-vitrina-brillo" aria-hidden="true"></span>
@@ -138,11 +116,6 @@ export async function pintarTorneosDe(caja, { userId, propia = false, logros = [
   if (ligas.length) import('./perfil-liga.js').then((m) => m.pintarLigasDe(supabase, caja, { userId, torneos: ligas })).catch(() => {})
 }
 
-// El mazo de torneo (1395, D4 de «Jugar con cara de juego»): el que más ha
-// llevado en torneos de PokeDoc YA TERMINADOS, sacado de sus listas — nunca
-// de las partidas sueltas, que se apuntan a mano. Las listas de un torneo
-// terminado las ve cualquiera (230); las de uno en juego, no, y no se piden.
-// Puro: lo prueba node.
 export function mazoMasJugado(listas, catalogo = []) {
   const cuenta = new Map()
   for (const l of listas || []) {

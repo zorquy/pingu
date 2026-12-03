@@ -1,13 +1,3 @@
-// Jugar un reto con el ÁRBITRO (tanda 1268). PINGU: «que ningún listillo
-// haga trampa». La respuesta ya no está en la página: cada jugada se le
-// manda a la base (`retos_jugar`, supabase-migration-1268-retos-arbitro.sql),
-// que la corrige y devuelve solo lo que esa jugada destapa. Al acabar, si
-// tienes cuenta, la base apunta el resultado y da la XP ella sola; la página
-// solo lo celebra.
-//
-// Sin cuenta (o en una partida libre), la partida viaja en una FICHA cifrada
-// que guarda el navegador y se manda con cada jugada: la abre solo la base,
-// así que no se puede leer ni retocar.
 import { supabase } from './supabase.js'
 import { avisarExito } from './exito.js'
 import { getSession } from './app.js'
@@ -31,10 +21,6 @@ function escribirFicha(juego, libre, dia, ficha) {
 export const TEXTO_SIN_ARBITRO = 'Este reto se está actualizando. Vuelve en un rato.'
 const faltaFuncion = (e) => /PGRST202|42883|Could not find the function|does not exist/i.test(`${e?.code || ''} ${e?.message || ''}`)
 
-// Una partida: `abrir()` la trae (la de la base si tienes cuenta, la de la
-// ficha si no) y `jugar(jugada)` manda una jugada. Las dos devuelven lo que
-// contesta la base: { estado, eco, guardado, cuenta }. Si al acabar se ha
-// apuntado algo nuevo, se celebra aquí (nivel, día perfecto, liga).
 export function partida(juego, { dia, libre = null } = {}) {
   let ligaAntes = null
   let enCurso = Promise.resolve()

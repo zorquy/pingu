@@ -47,11 +47,6 @@ import {
   quitarDelRepaso,
 } from './curso-datos.js'
 
-// La lista que se juega. Empieza siendo una copia de `guide.blocks`, y
-// crece: cada pregunta fallada se vuelve a meter justo antes de la
-// pantalla final, para que la repases antes de terminar. Ese reencolado
-// es lo que convierte el curso en práctica en vez de en un examen que
-// pasas de largo.
 let secuencia = []
 let currentIndex = 0
 let guide = null
@@ -62,18 +57,11 @@ let estadisticas = {}
 let empezadoEn = 0
 let esPrimeraPartida = true
 let mejorAnterior = null
-// El resumen que se calcula al pintar la pantalla final. Se guarda
-// porque `cerrarPartida()` suma el bonus de partida perfecta, y llamarla
-// dos veces lo sumaría dos veces.
 let ultimoResumen = null
 // Las preguntas del reto de hoy, para sacar la portada de su imagen (907).
 let preguntasDeHoy = []
 // Días seguidos de reto, contando hoy (tanda 568). Cero hasta que se guarda.
 let rachaDeHoy = 0
-// 'curso' | 'diario' | 'repaso'. El reto diario y el repaso son la misma
-// partida que un curso —marcador, racha, medalla— pero con las preguntas
-// sacadas de otro sitio y guardadas en otra tabla. Todo lo demás del
-// motor es igual, así que no hay una segunda página que mantener.
 let modo = 'curso'
 
 const stage = document.getElementById('cursoStage')
@@ -123,25 +111,13 @@ function celebrarPuntos(ganados) {
   globo.textContent = `+${ganados}`
   hud.appendChild(globo)
   globo.addEventListener('animationend', () => globo.remove())
-  // Red de seguridad, como la de curso-estimulos.js (tanda 313). Sin
-  // ella este globo NO SE BORRA NUNCA para quien tiene puesto «menos
-  // movimiento»: css/curso.css le apaga la animación a `.hud-suma`, así
-  // que `animationend` no llega a dispararse y los globos se van
-  // apilando en el marcador, invisibles pero ahí. También pasa con la
-  // pestaña en segundo plano.
   setTimeout(() => globo.remove(), 1200)
   hudPuntos.classList.remove('hud-late')
-  // Reiniciar la animación: sin este reflow, dos aciertos seguidos solo
-  // la lanzan la primera vez (la clase nunca llega a quitarse del todo).
   void hudPuntos.offsetWidth
   hudPuntos.classList.add('hud-late')
 }
 
 async function persistIndex(index) {
-  // `guide` es null en el reto diario y en el repaso: ahí no hay un
-  // curso cuya posición guardar. Sin esta salida, cada "Continuar"
-  // lanzaba un error (leer `id` de null) que no se veía en pantalla pero
-  // llenaba la consola y abortaba la promesa a medias.
   if (!session || !guide) return
   await supabase
     .from('user_progress')
@@ -159,14 +135,6 @@ function renderHook(b) {
     </div>`
 }
 
-// El hueco de una imagen, reservado antes de que llegue (tanda 313).
-//
-// Los bloques que se suban a partir de ahora guardan su proporción
-// (`image_ratio`, ver js/block-editor.js): con ella el navegador ya sabe
-// cuánto alto va a ocupar la foto y la lección no pega el salto cuando
-// aterriza. Los bloques de antes no la traen y se quedan como estaban —
-// no se inventa una proporción por defecto, que sería recortar o
-// deformar la mitad de las imágenes que ya hay.
 function huecoDeImagen(ratio) {
   const r = Number(ratio)
   return Number.isFinite(r) && r > 0 ? ` style="aspect-ratio:${r}"` : ''
@@ -186,9 +154,6 @@ function renderConceptLike(b, extraClass, label) {
     </div>`
 }
 
-// La cabecera de una pregunta dice lo que vale AHORA MISMO, no un "+5 XP"
-// fijo. Ver "+20 ×2" antes de responder es media gracia del asunto: la
-// racha solo tira si la ves antes de jugártela.
 function cabeceraPractica(texto, b) {
   if (b.__repesca) {
     return `
@@ -246,24 +211,6 @@ function renderFillBlank(b) {
     </div>`
 }
 
-// Une cada término con su pareja.
-//
-// ── LAS RESPUESTAS QUE SE REPITEN ──
-//
-// Un curso puede tener varias parejas con la MISMA respuesta: «Negro
-// profundo :: Original», «Remolino centrado :: Original»… Eso no es un
-// error del autor, es una clasificación de toda la vida.
-//
-// Antes se pintaba un botón por PAREJA y se comparaba por número de
-// pareja, así que salían dos botones idénticos que ponían «Original» y
-// solo UNO valía para cada término. Unir con el otro —el que dice
-// exactamente lo mismo— se marcaba como fallo, y el bloque dejaba de
-// poder resolverse sabiéndoselo: había que adivinar cuál de los dos
-// botones iguales era «el bueno». Lo reportó un alumno de PINGU.
-//
-// Ahora las respuestas iguales son UN SOLO botón, que sirve para tantos
-// términos como le correspondan. Para un ejercicio con respuestas
-// distintas —la mayoría— no cambia absolutamente nada.
 function renderMatch(b) {
   const pairs = b.pairs || []
   const lefts = pairs.map((p) => ({ text: p.left, clave: normaliza(p.right) }))
@@ -311,17 +258,6 @@ function renderOrder(b) {
     </div>`
 }
 
-// ── Los bloques con cartas de verdad ──
-//
-// Un test de texto es un examen; una carta en pantalla es un juego. Estos
-// tres tipos guardan SOLO identificadores de TCGdex ('swsh3-136'), igual
-// que las listas de cartas de las guías: ni imágenes ni nombres. El
-// dibujo lo monta esta web leyendo `tcg_cards`, así que si mañana cambia
-// el diseño de una carta o se corrige su nombre, cambia en todos los
-// cursos ya escritos sin tocar ninguno.
-//
-// Las cartas se piden al pintar el bloque, no al cargar el curso: no
-// tiene sentido bajarse veinte imágenes que a lo mejor no se ven.
 const cartasPorId = {}
 
 function cartaJugableHtml(id, extraClass = '', extraAttrs = '') {
@@ -344,10 +280,6 @@ function cartaJugableHtml(id, extraClass = '', extraAttrs = '') {
   </button>`
 }
 
-// La portada de la imagen del reto de hoy (907): una carta de sus
-// preguntas, o la imagen de una, con su chapa y el color del tipo. Se
-// resuelve una vez y se reutiliza en los dos formatos de la hoja. Lo que
-// no llega (sin red, sin carta) deja la imagen sin foto, nunca sin imagen.
 let portadaResuelta = null
 async function portadaDeHoy({ portadaDelReto, chipDePortada, tonoDeCarta }) {
   if (portadaResuelta) return portadaResuelta
@@ -371,10 +303,6 @@ async function portadaDeHoy({ portadaDelReto, chipDePortada, tonoDeCarta }) {
   return portadaResuelta
 }
 
-// Carga las cartas que necesita un bloque y repinta lo que ya está en
-// pantalla. Se llama después de meter el HTML: así el bloque aparece al
-// instante (con el hueco de la carta) y las imágenes entran cuando
-// llegan, en vez de dejar la pantalla en blanco esperando a Supabase.
 async function cargarCartasDe(ids, alTerminar) {
   const faltan = [...new Set(ids)].filter((id) => id && !cartasPorId[id])
   if (faltan.length) {
@@ -384,8 +312,6 @@ async function cargarCartasDe(ids, alTerminar) {
         cartasPorId[c.id] = c
       })
     } catch {
-      // Sin cartas se sigue jugando: el bloque enseña el identificador en
-      // vez de la imagen, que es feo pero jugable.
     }
   }
   alTerminar()
@@ -402,9 +328,6 @@ function renderCartaQuiz(b) {
     </div>`
 }
 
-// "El intruso": cuatro cartas y una NO encaja. La pintura es la misma
-// rejilla de cartas del cartaquiz (mismas clases → mismos estímulos),
-// solo cambia la pregunta: aquí se busca la oveja negra.
 function renderIntruso(b) {
   const ids = b.card_ids || []
   return `
@@ -416,10 +339,6 @@ function renderIntruso(b) {
     </div>`
 }
 
-// "Desliza": afirmaciones de una en una, a la derecha si es verdad y a
-// la izquierda si es mentira — el gesto de siempre del móvil, con
-// botones para el ratón y el teclado. El bloque entero cuenta como UNA
-// pregunta: se acierta si no fallas ninguna.
 function renderDesliza(b) {
   const total = (b.afirmaciones || []).length
   return `
@@ -438,8 +357,6 @@ function renderDesliza(b) {
     </div>`
 }
 
-// "Memoria": las cartas boca abajo, por parejas. Se acierta si terminas
-// sin pasarte del margen de fallos (tantos como parejas hay).
 function renderMemoria(b) {
   return `
     <div class="block block-quiz block-memoria">
@@ -451,8 +368,6 @@ function renderMemoria(b) {
     </div>`
 }
 
-// "Escribe la respuesta": recordar en vez de reconocer — el ejercicio
-// más difícil y el que más enseña. Acentos y mayúsculas dan igual.
 function renderEscribe(b) {
   return `
     <div class="block block-quiz block-escribe">
@@ -467,9 +382,6 @@ function renderEscribe(b) {
     </div>`
 }
 
-// "Las diferencias": la imagen buena y la retocada, lado a lado, y hay
-// que tocar cada diferencia en la B. Las zonas van en porcentaje, como
-// en «encuentra el fallo».
 function renderDiferencias(b) {
   return `
     <div class="block block-quiz block-diferencias">
@@ -488,9 +400,6 @@ function renderDiferencias(b) {
     </div>`
 }
 
-// "Encuentra el fallo": una imagen grande y tocas la zona. Las zonas se
-// guardan en tanto por ciento del ancho y del alto, no en píxeles, para
-// que valgan igual en el móvil y en una pantalla de 27 pulgadas.
 function renderZonas(b) {
   return `
     <div class="block block-quiz block-zonas">
@@ -565,8 +474,6 @@ function medallaHtml(medalla) {
 function renderReward(b) {
   const resumen = cerrarPartida(partida)
   ultimoResumen = resumen
-  // La tira de hoy se deja en el navegador (870): «Mi día» la lee de ahí
-  // sin esperar a la base, igual que la partida de los otros cinco retos.
   if (modo === 'diario' && resumen.tira?.length) {
     try { localStorage.setItem(CLAVE_RETO_LOCAL, JSON.stringify({ dia: hoyISO(), tira: resumen.tira })) } catch {}
   }
@@ -580,9 +487,6 @@ function renderReward(b) {
       </div>
       ${medallaHtml(resumen.medal)}
       ${
-        // La tira de Wordle (tanda 568): un cuadrado por pregunta, en
-        // orden. Solo en el reto del día, que es el que se comparte y el
-        // que todo el mundo juega igual; en un curso no dice nada.
         modo === 'diario' && resumen.tira?.length
           ? `<div class="reward-tira" role="img" aria-label="${resumen.tira.map((ok) => (ok ? 'acierto' : 'fallo')).join(', ')}">${resumen.tira.map((ok) => `<span class="${ok ? 'bien' : 'mal'}"></span>`).join('')}</div>
              <p class="reward-tira-num">Reto #${numeroDelDia(hoyISO())}</p>`
@@ -602,35 +506,21 @@ function renderReward(b) {
       <div class="reward-tabla" id="rewardTabla"></div>
       <div class="reward-actions">
         ${
-          // Presumir del reto del día: el bucle de Wordle. Un texto listo
-          // para pegar en WhatsApp o donde sea, con el enlace al reto —
-          // quien lo reciba puede intentar superarte hoy mismo.
           modo === 'diario'
             ? `<button class="btn-primary" id="btnPresumir">${icons.share(16)} Compartir</button>`
             : ''
         }
         ${
-          // El reto del día se juega una vez y ya: ofrecer "repetir"
-          // sería ofrecer algo que la base va a rechazar.
           modo === 'curso' && resumen.medal !== 'oro'
             ? '<button class="btn-primary" id="btnRepetir">Repetir y mejorar la medalla</button>'
             : ''
         }
         ${
-          // La vuelta a la teoría. Solo en el curso de una guía —el reto
-          // y el repaso mezclan preguntas de varias— y solo si esa guía
-          // tiene documentación que leer.
-          //
-          // Es lo que se pide justo después de fallar algo: "vale, ¿y
-          // esto dónde lo explican?". Sin este botón había que volver a
-          // buscar la guía por el catálogo.
           modo === 'curso' && guideHasReference(guide)
             ? `<a href="/guia/${encodeURIComponent(guide.slug)}" class="btn-secondary">${icons.bookOpen(15)} Repasar la teoría</a>`
             : ''
         }
         ${
-          // El reto de hoy acababa mandando a /aprender (860): ahora al
-          // siguiente reto que te quede, o al menú de los retos.
           modo === 'diario'
             ? siguienteRetoHtml(siguienteReto('reto', hechoHoy(hoyISO())))
             : `<a href="${categorySlug ? `/aprender?tema=${encodeURIComponent(categorySlug)}` : '/aprender'}" class="${modo === 'curso' && resumen.medal !== 'oro' ? 'btn-secondary' : 'btn-primary'}">${categorySlug ? 'Más de este tema →' : 'Seguir explorando →'}</a>`
@@ -639,9 +529,6 @@ function renderReward(b) {
     </div>`
 }
 
-// La clasificación del curso: los diez primeros y, si no estás entre
-// ellos, tu fila aparte. Un top 10 en el que no sales no dice nada;
-// saber que vas el 14º y que el 13º está a 20 puntos, sí.
 function tablaHtml(filas, miId) {
   if (!filas.length) return ''
   const top = filas.slice(0, 10)
@@ -710,12 +597,6 @@ function getBlockHTML(block) {
   }
 }
 
-// El contador de la pantalla final.
-//
-// Subía de dos en dos cada 30 ms, que con el XP de antes (20-25) duraba
-// un suspiro. Ahora la puntuación de una partida buena pasa de 150 y a
-// ese ritmo tardaba dos segundos y medio en parar de contar. El paso se
-// calcula del total para que siempre dure lo mismo.
 const DURACION_CONTADOR_MS = 900
 
 function animateXP(target) {
@@ -744,26 +625,16 @@ function desbloquearContinuar() {
   btnContinue.classList.remove('disabled')
 }
 
-// Una pregunta fallada vuelve al final del curso, justo antes de la
-// pantalla de recompensa. Esto es lo que separa "practicar" de "hacer un
-// examen": la que no te sabes te la vuelves a encontrar antes de salir.
 function encolarRepesca(block, clave) {
   const yaEncolada = secuencia.some((b) => b.__repesca && claveDePregunta(b) === clave)
   if (yaEncolada) return
 
   const iRecompensa = secuencia.findIndex((b) => b.type === 'reward')
-  // Sin bloque de recompensa la repesca va al final; con él, justo
-  // antes. En los dos casos queda por delante de donde estamos, que es
-  // lo único que no puede fallar aquí.
   const destino = iRecompensa === -1 ? secuencia.length : iRecompensa
   secuencia.splice(destino, 0, { ...block, __repesca: true })
   updateProgress()
 }
 
-// XP por bloque acertado, SOLO la primera vez que se juega el curso.
-//
-// Antes esto se daba en cada partida, así que repetir el curso más corto
-// en bucle era la forma más rápida de subir de nivel del sitio entero.
 const XP_POR_ACIERTO = 5
 
 // El corazón del juego: todo lo que pasa al responder, en un solo sitio.
@@ -773,8 +644,6 @@ function resolver(block, acierto) {
   // Hay que mirarlo ANTES de anotar: `anotarRespuesta` apunta la clave.
   const yaRespondida = !repesca && !!clave && partida.respondidas.has(clave)
 
-  // La racha ANTES de anotar: para saber si un fallo acaba de romper
-  // una buena (la mascota consuela solo entonces).
   const rachaAntes = partida.racha
   const ganados = anotarRespuesta(partida, { clave, acierto, esRepesca: repesca })
   pintarHud()
@@ -783,10 +652,6 @@ function resolver(block, acierto) {
   const caja = stage.querySelector('.block')
   if (caja) caja.classList.add(acierto ? 'block-acertado' : 'block-fallado')
 
-  // Los estímulos (curso-estimulos.js): sonido, vibración, partículas
-  // sobre la respuesta buena y el «×N» en grande cuando el multiplicador
-  // acaba de subir — no en cada acierto, que lo gastaría. Todo decorado:
-  // nada de esto toca el guardado.
   sonar(acierto ? 'acierto' : 'fallo')
   vibrar(acierto ? 'acierto' : 'fallo')
   if (acierto) {
@@ -795,8 +660,6 @@ function resolver(block, acierto) {
     if (mult > 1 && mult !== multiplicadorDe(partida.racha - 1)) {
       sonar('combo')
       comboGrande(stage, mult, partida.racha)
-      // La mascota solo asoma en el combo GORDO (×3): guardársela para
-      // los momentos grandes es lo que hace que signifique algo.
       if (mult >= 3) mascotaDice('¡Imparable! Racha de ' + partida.racha)
     }
   } else if (rachaAntes >= 3) {
@@ -805,9 +668,6 @@ function resolver(block, acierto) {
   // La barra de progreso se tiñe de dorado mientras hay multiplicador.
   progressFill?.classList.toggle('progress-racha', multiplicadorDe(partida.racha) > 1)
 
-  // Ojo con `incrementQuizCorrect`: alimenta el logro de "aciertos", así
-  // que también se queda fuera al repetir. Si no, el logro se saca
-  // rejugando el curso más corto veinte veces.
   if (acierto && !repesca && !yaRespondida && session && esPrimeraPartida) {
     addXP(session.user.id, XP_POR_ACIERTO)
     incrementQuizCorrect(session.user.id)
@@ -815,12 +675,6 @@ function resolver(block, acierto) {
 
   if (!acierto && !repesca && !yaRespondida) encolarRepesca(block, clave)
 
-  // Estadística de la comunidad y cola de repaso. Las dos cosas van sin
-  // `await` a propósito: son un extra, y esperarlas dejaría la pantalla
-  // congelada entre pregunta y pregunta.
-  // En el reto diario y en el repaso, cada pregunta viene de un curso
-  // distinto: la estadística tiene que ir a SU curso, no al de la
-  // partida (que ahí ni existe).
   const idCurso = block.__guideId || guide?.id
   if (!yaRespondida) registrarRespuesta(idCurso, clave, acierto)
   if (session && clave && idCurso) {
@@ -893,10 +747,6 @@ function setupMatch(block) {
   const total = (block.pairs || []).length
   let matchedCount = 0
   let selectedLeft = null
-  // Emparejar mal no impide terminar (se sigue probando hasta juntarlas
-  // todas), pero sí cuenta como fallo: si no, este bloque sería el único
-  // en el que la racha no se puede perder y bastaría con ir a fuerza
-  // bruta.
   let huboFallo = false
 
   stage.querySelectorAll('.match-item').forEach((item) => {
@@ -912,18 +762,10 @@ function setupMatch(block) {
 
       if (!selectedLeft) return
 
-      // Por la RESPUESTA y no por el número de pareja: si dos términos
-      // tienen la misma respuesta, el botón es el mismo y vale para los
-      // dos. Comparando índices, unir con la respuesta correcta se
-      // marcaba como fallo solo por ser «la otra» de dos idénticas.
       const isCorrect = selectedLeft.dataset.clave === this.dataset.clave
       if (isCorrect) {
         selectedLeft.classList.remove('selected')
         selectedLeft.classList.add('matched')
-        // El botón de la respuesta se gasta por USOS: se apaga cuando ya
-        // no le queda ningún término por recibir. Mientras le queden,
-        // sigue disponible y solo da un destello de acierto — si se
-        // apagara al primero, el segundo término se quedaría sin sitio.
         const quedan = Number(this.dataset.usos || 1) - 1
         this.dataset.usos = String(quedan)
         if (quedan <= 0) {
@@ -999,9 +841,6 @@ function setupOrder(block) {
         if (isCorrect) {
           resolver(block, !huboFallo)
         } else {
-          // Se puede seguir intentando, pero el intento fallido ya
-          // cuenta: quitar fichas hasta dar con el orden bueno no puede
-          // valer lo mismo que acertarlo a la primera.
           huboFallo = true
           feedbackEl.classList.remove('hidden')
         }
@@ -1061,8 +900,6 @@ function setupDesliza(block) {
   const btnFalso = document.getElementById('deslizaFalso')
   const btnVerdad = document.getElementById('deslizaVerdad')
   if (!carta || items.length === 0) {
-    // Un bloque sin afirmaciones no puede jugarse: se deja pasar para no
-    // atascar el curso entero por un bloque mal rellenado.
     desbloquearContinuar()
     return
   }
@@ -1138,9 +975,6 @@ function setupMemoria(block) {
     return
   }
 
-  // Cada carta dos veces, barajadas. El margen de fallos es el número de
-  // parejas: lo bastante holgado para jugar tranquilo, lo bastante justo
-  // para que mirar sin pensar cueste la medalla.
   const margen = ids.length
   const mazo = shuffle([...ids, ...ids])
   let fallos = 0
@@ -1212,8 +1046,6 @@ function setupMemoria(block) {
   cargarCartasDe(ids, pintar)
 }
 
-// Comparación tolerante: sin acentos, sin mayúsculas y sin espacios de
-// más. «Pikachu», «pikachu» y «PIKACHÚ» son la misma respuesta.
 function normalizaRespuesta(s) {
   return String(s || '')
     .normalize('NFD')
@@ -1315,8 +1147,6 @@ function setupZonas(block) {
   const lienzo = document.getElementById('zonasLienzo')
   const img = lienzo?.querySelector('img')
   if (!lienzo || !img) {
-    // Sin imagen no hay ejercicio: se deja pasar en vez de dejar a la
-    // persona encerrada en un bloque que no se puede responder.
     desbloquearContinuar()
     return
   }
@@ -1326,9 +1156,6 @@ function setupZonas(block) {
     if (respondido) return
     respondido = true
 
-    // El clic se mide contra la IMAGEN, no contra el contenedor: la
-    // imagen va centrada y con `max-height`, así que casi nunca ocupa
-    // toda la caja y las coordenadas saldrían corridas.
     const caja = img.getBoundingClientRect()
     const x = ((e.clientX - caja.left) / caja.width) * 100
     const y = ((e.clientY - caja.top) / caja.height) * 100
@@ -1336,8 +1163,6 @@ function setupZonas(block) {
     const zonas = block.zones || []
     const acierto = zonas.some((z) => Math.hypot(x - z.x, y - z.y) <= (z.r || 10))
 
-    // Se enseñan todas las zonas buenas, se acierte o no: si no, quien
-    // falla se queda sin saber dónde estaba.
     zonas.forEach((z) => {
       const marca = document.createElement('span')
       marca.className = 'zona-marca'
@@ -1398,8 +1223,6 @@ function setupClasifica(block) {
           resolver(block, !huboFallo)
         }
       } else {
-        // Igual que en las parejas: se puede seguir probando, pero el
-        // fallo ya cuenta. Si no, bastaría con ir a fuerza bruta.
         huboFallo = true
         cubo.classList.add('wrong')
         elegida.classList.add('wrong')
@@ -1414,10 +1237,6 @@ function setupClasifica(block) {
   })
 }
 
-// Qué porcentaje de la comunidad acertó esta pregunta.
-//
-// Solo se enseña con unas cuantas respuestas encima: un "el 100 % la
-// acertó" salido de dos personas no es un dato, es ruido.
 const MINIMO_PARA_ENSEÑAR_PORCENTAJE = 5
 
 function porcentajeComunidad(block) {
@@ -1439,8 +1258,6 @@ function showExplanation(isCorrect, block) {
   explanationEl.classList.remove('hidden')
 }
 
-// Guardar la partida, repartir el XP que toque y contar cómo ha ido
-// respecto a las veces anteriores.
 async function cerrarYGuardar(resumen) {
   const xpCurso = guide.xp_reward || 20
   const avisar = (texto) => {
@@ -1453,21 +1270,13 @@ async function cerrarYGuardar(resumen) {
   }
 
   try {
-    // El XP del curso entero sigue dándose una sola vez: `user_progress`
-    // ya lo tenía en `completed` desde la primera partida.
     await markCourseCompleted(session.user.id, guide.id, esPrimeraPartida ? xpCurso : 0)
   } catch {
-    // El curso se ha terminado en pantalla, pero la base lo ha
-    // rechazado. Callarlo haría que el usuario creyera que su progreso
-    // está guardado cuando no lo está.
     avisar('No hemos podido guardar tu progreso. Vuelve a entrar al curso más tarde para que cuente.')
   }
 
   const guardada = await guardarPartida(session.user.id, guide.id, resumen, Date.now() - empezadoEn)
 
-  // La medalla que manda es la que ha calculado la base, no la que hemos
-  // pintado nosotros: si alguna vez dejaran de coincidir, la buena es la
-  // suya.
   const medallaFinal = guardada ? guardada.medal : resumen.medal
   const ganadoPorMedalla = xpPorMejoraDeMedalla(mejorAnterior?.medal, medallaFinal)
   if (ganadoPorMedalla > 0) {
@@ -1508,10 +1317,6 @@ async function cerrarYGuardar(resumen) {
   }
 }
 
-// El salto de puestos en la liga de la semana, en la pantalla final
-// del reto: se compara el puesto de antes de guardar con el de después
-// y se cuenta solo si hay algo que contar. Cualquier tropiezo, en
-// silencio — es un adorno, no puede romper el cierre del reto.
 async function pintarSaltoLiga(ligaAntes) {
   const el = document.getElementById('rewardLiga')
   if (!el || !session) return
@@ -1532,24 +1337,16 @@ async function cerrarYGuardarReto(resumen) {
   }
 
   if (modo === 'diario') {
-    // La foto de la liga ANTES de guardar: para poder decir «subes del
-    // 8.º al 5.º» hay que saber dónde estabas cuando aún no contaban
-    // los puntos de hoy.
     let ligaAntes = []
     try {
       ligaAntes = await clasificacionSemanal()
     } catch {}
     const guardado = await guardarReto(session.user.id, resumen)
     if (guardado) {
-      // La racha de DÍAS de reto, para el texto que se comparte (tanda
-      // 568). Se cuenta después de guardar: hoy tiene que estar.
       diasJugados(session.user.id).then((dias) => {
         rachaDeHoy = rachaDeDias(dias, hoyISO())
       }).catch(() => {})
       pintarSaltoLiga(ligaAntes).catch(() => {})
-      // Y en la tabla de los retos (835), para el día perfecto y la racha
-      // de retos: sin XP (la del reto es la de abajo, la de siempre). Por
-      // `import()`: solo lo baja quien acaba el reto.
       import('./retos-datos.js')
         .then(({ guardarResultado }) => guardarResultado('reto', hoyISO(), { aciertos: resumen.correct, total: resumen.total }))
         .catch(() => {})
@@ -1560,14 +1357,9 @@ async function cerrarYGuardarReto(resumen) {
         // Ya queda registrado en client_errors.
       }
     } else {
-      // Si no se ha guardado es porque ya estaba jugado hoy (la clave
-      // primaria lo impide) o porque falta la migración. En los dos
-      // casos, no hay XP.
       decir('El reto de hoy ya estaba jugado.')
     }
   } else {
-    // Repaso: el XP va por pregunta recuperada, no por partida, porque
-    // el número de preguntas depende de lo que hubieras fallado.
     const ganado = resumen.correct * XP_POR_RECUPERADA
     if (ganado > 0) {
       try {
@@ -1639,9 +1431,6 @@ async function setupBlockLogic(block) {
     btnContinue.style.display = 'none'
     const resumen = ultimoResumen
     animateXP(resumen.score)
-    // El confeti solo si hay algo que celebrar. Lanzarlo también cuando
-    // has fallado media docena de preguntas es lo que hace que deje de
-    // significar nada.
     if (resumen.medal) {
       burstConfetti()
       sonar('final')
@@ -1651,9 +1440,6 @@ async function setupBlockLogic(block) {
     const btnRepetir = document.getElementById('btnRepetir')
     if (btnRepetir) btnRepetir.addEventListener('click', () => window.location.reload())
 
-    // Compartir (871): la hoja común, con el texto de Wordle y la imagen en
-    // dos formatos. Todo se arma AL PULSAR y no al pintar: la racha llega
-    // por su cuenta después de guardar, y armarlo antes la dejaría fuera.
     const btnPresumir = document.getElementById('btnPresumir')
     if (btnPresumir && ultimoResumen) {
       btnPresumir.addEventListener('click', async () => {
@@ -1686,17 +1472,6 @@ async function setupBlockLogic(block) {
         })
       })
     }
-
-    // Aquí NO se valora nada.
-    //
-    // Antes se pintaban las estrellas con el título "¿Qué te ha parecido
-    // el curso?", pero escribían en `guide_reviews`: la nota era de la
-    // GUÍA, no del curso. Quien acababa el curso puntuaba una
-    // documentación que a lo mejor ni había abierto, y esa nota es la que
-    // sale luego en las tarjetas y en el ranking de autores.
-    //
-    // La valoración vive en la guía, al terminar de leerla, que es donde
-    // se tiene opinión sobre lo que se está puntuando.
 
     if (session) {
       if (modo === 'curso') await cerrarYGuardar(resumen)
@@ -1741,8 +1516,6 @@ function renderLocked(message) {
   btnPrevious.classList.add('hidden')
 }
 
-// Arrancar una partida ya montada (reto diario o repaso), que no sale de
-// un curso concreto sino de preguntas sueltas de varios.
 function empezarPartidaSuelta(preguntas, { titular, subtexto }) {
   secuencia = [
     { type: 'hook', emoji: modo === 'diario' ? 'flame' : 'refreshCw', headline: titular, subtext: subtexto },
@@ -1789,8 +1562,6 @@ async function cargarReto() {
       pantallaVacia('Todavía no hay reto', 'Hacen falta cursos publicados con preguntas para poder montarlo.')
       return
     }
-    // Las preguntas del reto vienen de cursos distintos: se cargan sus
-    // estadísticas de golpe para poder enseñar el "% de la comunidad".
     estadisticas = {}
     preguntasDeHoy = preguntas
     empezarPartidaSuelta(preguntas, {
@@ -1819,12 +1590,7 @@ async function cargarReto() {
 
 async function loadCourse() {
   const params = new URLSearchParams(window.location.search)
-  // /reto es una REESCRITURA de Netlify a curso.html?reto=hoy (568): la
-  // barra se queda en /reto, sin la consulta, así que se lee la ruta. Sin
-  // esto, desde la 780 el reto de /retos acababa en /aprender (802).
   const reto = params.get('reto') || (/^\/reto\/?$/.test(window.location.pathname) ? 'hoy' : null)
-  // El cuestionario diario ya no es un reto (989): su sitio es «Parejas» y
-  // quien llega por un enlace viejo va al menú. El repaso sigue.
   if (reto === 'hoy') {
     location.replace('/retos')
     return
@@ -1848,12 +1614,6 @@ async function loadCourse() {
     .eq('slug', slug)
     .single()
 
-  // LA MISMA REGLA QUE EL BOTÓN (tanda 548). Esto aceptaba cualquier
-  // `blocks` no vacío, así que una guía con solo teoría abría un curso de
-  // CERO preguntas: se pasaban las diapositivas y se acababa. Ahora las dos
-  // puertas preguntan lo mismo —`guideHasCourse`—, que es lo que hace que
-  // no puedan discrepar; y quien llegue por la dirección a pelo ve el aviso
-  // honesto en vez de un curso que no es un curso.
   if (error || !data || !guideHasCourse(data)) {
     stage.innerHTML = `<p class="empty-state">Este curso todavía no está disponible.</p>`
     btnContinue.style.display = 'none'
@@ -1861,8 +1621,6 @@ async function loadCourse() {
   }
 
   guide = data
-  // Copia: la lista de la partida crece con las repescas y no queremos
-  // andar tocando el array que vino de la base.
   secuencia = data.blocks.map((b) => ({ ...b }))
   categorySlug = data.categories?.slug || null
   session = await getSession()
@@ -1885,20 +1643,9 @@ async function loadCourse() {
     }
   }
 
-  // Siempre desde el principio.
-  //
-  // Antes se reanudaba por `current_block`, y con puntuación eso no se
-  // sostiene: quien entrara directo al último bloque haría un 1 de 1,
-  // se llevaría el oro y su XP en diez segundos. Una partida es una
-  // partida: las mismas preguntas para todos. Los cursos son de cinco
-  // minutos, así que tampoco se pierde gran cosa. `current_block` se
-  // sigue guardando porque es la posición por la que vas, y no cuesta
-  // nada mantenerla al día.
   currentIndex = 0
 
   if (session) {
-    // Estas tres cosas no dependen unas de otras: en serie eran tres
-    // idas y venidas a Supabase antes de pintar la primera pantalla.
     const [yaJugado, mejor, stats] = await Promise.all([
       haJugadoAntes(session.user.id, guide.id),
       mejorPartida(session.user.id, guide.id),
@@ -1911,8 +1658,6 @@ async function loadCourse() {
     try {
       await markCourseStarted(session.user.id, guide.id)
     } catch {
-      // Ya queda registrado en client_errors. El curso se puede hacer
-      // igualmente, así que no se bloquea la carga por esto.
       showToast('No hemos podido guardar que has empezado este curso.')
     }
   } else {
@@ -1946,9 +1691,6 @@ btnBack.addEventListener('click', () => {
   }
 })
 
-// El botón del sonido en el marcador: pinta el estado guardado y lo
-// alterna. Al reactivarlo suena la nota de acierto — es la manera más
-// corta de confirmar «ya se oye» sin escribir nada.
 const btnSilencio = document.getElementById('btnSilencio')
 function pintarSilencio() {
   if (btnSilencio) btnSilencio.innerHTML = silenciado() ? icons.volumeX(15) : icons.volume2(15)

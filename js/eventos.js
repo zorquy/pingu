@@ -1,15 +1,3 @@
-// /eventos (tanda 1192): la agenda de card shows, trade days y quedadas, y la
-// ficha de cada uno en /eventos/<slug> (netlify.toml la sirve con este mismo
-// HTML). Lo que se pinta sale de `eventos_lista` y `evento_ficha`
-// (supabase-migration-1192-eventos.sql); «Voy» pasa por `evento_voy`. Sin la
-// migración, la página lo dice con calma y no se rompe.
-//
-// Desde la 1194 (PINGU eligió la A de «Eventos con cartel»: «cada evento
-// vamos a ponerlo como que es más especial»): la agenda son CARTELES por mes
-// (la imagen del evento o su color con el logo, la fecha en una pastilla y la
-// cuenta atrás), y la ficha lleva todo lo que se lee arriba, en la cabecera al
-// lado del logo (PINGU: «como en las tiendas… que no tengas que bajar para ver
-// sobre el evento»); debajo, las entradas, los días, quién va y dónde.
 import { supabase } from './supabase.js'
 import { vacioHtml } from './vacio.js'
 import { escapeHtml, urlParaCss } from './html.js'
@@ -47,11 +35,6 @@ function logoHtml(e, clase = 'ev-logo') {
   return `<span class="${clase}"${color ? ` style="--ev-color:${color}"` : ''} aria-hidden="true">${foto ? `<img src="${escapeHtml(foto)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}<b>${escapeHtml(siglasDe(e))}</b></span>`
 }
 
-// El cartel: una franja baja (1196, PINGU: «¿para qué queremos tanto
-// amarillo?»). Con imagen subida, la imagen; si no, el ambiente sale del
-// LOGO, muy difuminado (`.ev-ambiente`), o del color del evento si no hay
-// logo; y el logo nítido en medio. La pastilla de la fecha y la cuenta atrás
-// van encima.
 function cartelHtml(e, { ahora = new Date(), conPastilla = true, conTipo = true, clase = 'ev-cartel', etiqueta = '' } = {}) {
   const color = colorDe(e)
   const foto = urlParaCss(webSegura(e.cartel_url))
@@ -71,8 +54,6 @@ function cartelHtml(e, { ahora = new Date(), conPastilla = true, conTipo = true,
 
 const caraHtml = (p, t = 24) => `<span class="ev-cara" style="width:${t}px;height:${t}px;${avatarStyle(p)}" title="${escapeHtml(nombre(p))}" aria-hidden="true">${p?.avatar_url ? '' : escapeHtml(getInitial(nombre(p)))}</span>`
 
-// «Voy» es una ENTRADA (1197, PINGU eligió la 2 de «Botones del Voy»): con
-// muescas a los lados y un talón con cuántos van. Ya marcado, «Vas» en verde.
 function voyHtml(e, sesion, { pasado = false, peq = false } = {}) {
   if (pasado) return ''
   const clase = `ev-voy${peq ? ' peq' : ''}`
@@ -199,9 +180,6 @@ async function alternarVoy(e, voy, oculto, repintar, alDia = null) {
   repintar()
 }
 
-// ── La ficha ──
-// La sala (1295): las caras de los que van, amontonadas como un público, con
-// el número en grande. Las coloca `salaDe` (eventos-puro); aquí solo se pintan.
 function salaHtml(e, { yo, sigo, pasado, recien, sigues = [] }) {
   const van = Number(e.van) || 0
   const { caras, fuera } = salaDe({ caras: e.caras || [], van, voy: e.voy, oculto: e.oculto, yo, sigo, minimo: pasado ? 0 : 5 })
@@ -214,8 +192,6 @@ function salaHtml(e, { yo, sigo, pasado, recien, sigues = [] }) {
     const p = c.persona
     return `<a class="${clase}" href="${profileUrl(p)}" style="${pos};${avatarStyle(p)}" title="${escapeHtml(c.tu ? 'Tú' : nombre(p))}">${p.avatar_url ? '' : escapeHtml(getInitial(nombre(p)))}<span class="sr-only">${escapeHtml(c.tu ? 'Tú' : nombre(p))}</span></a>`
   }
-  // Tu número (1295) va aquí, con la gente, y no en la barra (PINGU: «no
-  // tiene sentido» al lado del botón de compartir). Sin ir, «¿Te apuntas?».
   const n = pasado ? null : miNumeroDe(e, yo)
   const tuNumero = n ? `<small class="ev-sala-tu${recien ? ' recien' : ''}">Tú eres el nº ${n}</small>`
     : van && van < 5 && !pasado && !e.voy ? '<small>¿Te apuntas?</small>' : ''
@@ -229,16 +205,11 @@ function salaHtml(e, { yo, sigo, pasado, recien, sigues = [] }) {
     </div>`
 }
 
-// «Van 3 que sigues: Albert, Luis y Eevee», con sus caras, bajo el número de
-// la sala. Sin nadie, nada.
 function siguesHtml(personas) {
   if (!personas.length) return ''
   return `<p class="ev-sigues"><span class="ev-caras">${personas.slice(0, 3).map((p) => caraHtml(p, 28)).join('')}</span><span>${escapeHtml(textoDeSigues(personas, nombre))}</span></p>`
 }
 
-// La cuenta atrás del póster (1294): días, horas y minutos en casillas; ya
-// empezado, «En marcha»; pasado, nada. `data-regresiva` la repinta cada medio
-// minuto sin tocar lo demás.
 function regresivaHtml(e, pasado) {
   if (pasado) return '<div class="ev-regresiva" data-regresiva></div>'
   const r = cuentaRegresiva(e)
@@ -247,8 +218,6 @@ function regresivaHtml(e, pasado) {
   return `<div class="ev-regresiva" data-regresiva role="timer" aria-label="${escapeHtml(`Faltan ${r.dias} días, ${r.horas} horas y ${r.min} minutos`)}">${casilla(r.dias, r.dias === 1 ? 'día' : 'días')}${casilla(r.horas, 'horas')}${casilla(r.min, 'min')}</div>`
 }
 
-// Las entradas como entradas (1194): la VIP en dorado, la gratis en verde, y
-// «Comprar ›» si tiene dónde.
 function entradaHtml(x) {
   const clase = esEntradaVip(x) ? ' vip' : x.precio === 0 ? ' gratis' : ''
   return `<li class="ev-entrada${clase}">
@@ -288,8 +257,6 @@ async function pintarFicha(slug, sesion) {
   const tcgmap = webSegura(e.tcgmap_url)
   const entradas = entradasDe(e)
   const dias = horarioDe(e)
-  // Los mensajes del hilo del foro (1197), si tiene: se piden aparte y
-  // repintan; sin la migración no hay `hilo_id` y no se pide nada.
   let mensajes = null
   if (e.hilo_id) {
     supabase.from('forum_threads').select('post_count').eq('id', e.hilo_id).maybeSingle()
@@ -297,8 +264,6 @@ async function pintarFicha(slug, sesion) {
   }
   // La lista de quién va, plegada o no: se conserva al repintar.
   let verQuien = false
-  // Quién tiene lo que buscas (1415): solo con «Voy»; su módulo y su consulta
-  // van aparte y repintan. `null` = aún no; '' = sin migración (no se pinta).
   let cruces = null
   let crucesPedidos = 0
   const pedirCruces = () => {
@@ -309,8 +274,6 @@ async function pintarFicha(slug, sesion) {
       .catch(() => { if (v === crucesPedidos) { cruces = ''; pintar() } })
   }
   const crucesAqui = () => (sesion && e.voy && !pasado ? (cruces ?? '<section class="ev-caja ev-cruces" id="evCruces" aria-busy="true"><h2>Quién tiene lo que buscas</h2><p class="ev-cruces-intro">Cruzando tu La quiero con lo que dan los que van…</p></section>') : '')
-  // La sala (1295): a quién sigues de los que van (se pide aparte y repinta)
-  // y si acabas de apuntarte (tu cara entra con su aro y sale tu número).
   const yo = sesion?.user?.id || null
   let sigo = new Set()
   let recien = false
@@ -324,8 +287,6 @@ async function pintarFicha(slug, sesion) {
     // Los que sigues, los primeros también en la lista de abajo.
     const visibles = [...(e.caras || [])].sort((a, b) => (sigo.has(b.id) ? 1 : 0) - (sigo.has(a.id) ? 1 : 0))
     const ocultos = Math.max(0, (e.van || 0) - visibles.length)
-    // Quién va (1294): una FRANJA con las caras y los primeros nombres; la
-    // lista entera se despliega debajo («Ver quién va»), no en una caja alta.
     const cuantos = e.van
       ? `<p class="ev-cuantos"><b>${e.van}</b> ${e.van === 1 ? (pasado ? 'persona fue' : 'persona va') : pasado ? 'personas fueron' : 'personas van'}${ocultos ? ` <small>(${ocultos} sin decirlo)</small>` : ''}</p>`
       : `<p class="ev-cuantos">${pasado ? 'Nadie de PokeDoc marcó que iba.' : 'Todavía no ha marcado nadie que va. ¡Sé el primero!'}</p>`
@@ -338,17 +299,12 @@ async function pintarFicha(slug, sesion) {
         ${visibles.length ? `<button type="button" class="ev-quien-ver" data-ver-quien aria-expanded="${verQuien}" aria-controls="evGente">${verQuien ? 'Ocultar' : 'Ver quién va'}</button>
         <ul class="ev-gente" id="evGente"${verQuien ? '' : ' hidden'}>${visibles.map((x) => `<li><a href="${profileUrl(x)}">${caraHtml(x, 32)}<span>${escapeHtml(nombre(x))}</span></a></li>`).join('')}</ul>` : ''}
       </section>`
-    // Debajo del póster solo queda la dirección, cuando no hay losa de «Dónde»
-    // (1199). Los juegos van con el tipo y los enlaces DENTRO del póster (1297,
-    // PINGU: «los enlaces salen fuera de la tarjeta»).
     const datos = lugar && !mapa ? `<li>${ic('pin', 16)}<span>${escapeHtml([e.sitio, e.direccion, e.ciudad, e.provincia && e.provincia !== e.ciudad ? e.provincia : ''].filter(Boolean).join(', '))}</span></li>` : ''
     const enlaces = [
       web ? `<li><a href="${escapeHtml(web)}" target="_blank" rel="noopener nofollow">${ic('link', 14)}<span>${escapeHtml(web.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}</span></a></li>` : '',
       insta ? `<li><a href="${escapeHtml(insta.url)}" target="_blank" rel="noopener nofollow">${ic('camera', 14)}<span>@${escapeHtml(insta.usuario)}</span></a></li>` : '',
       tcgmap ? `<li class="ev-dato-tcgmap"><a href="${escapeHtml(tcgmap)}" target="_blank" rel="noopener">${ic('pin', 14)}<span>TCG Map Spain</span></a></li>` : '',
     ].filter(Boolean).join('')
-    // El fondo del póster: el cartel difuminado o, sin él, el logo muy
-    // difuminado sobre su color (el ambiente de la 1196), con trama de puntos.
     const cartel = urlParaCss(webSegura(e.cartel_url))
     const logoAmb = urlParaCss(webSegura(e.logo_url))
     const color = colorDe(e)
@@ -405,8 +361,6 @@ async function pintarFicha(slug, sesion) {
   pedirCruces()
   // La cuenta atrás se repinta sola; lo demás, no.
   if (!pasado) setInterval(() => { const r = caja.querySelector('[data-regresiva]'); if (r) r.outerHTML = regresivaHtml(e, pasado) }, 30000)
-  // En la ficha, la lista de quién va sale de la base: tras «Voy» o «sin
-  // decirlo» se vuelve a pedir, para que salgas (o no) donde toca.
   const alDia = async () => {
     const { data: nuevo } = await supabase.rpc('evento_ficha', { p_slug: slug })
     if (nuevo) { e.caras = nuevo.caras; e.van = nuevo.van; e.mi_numero = nuevo.mi_numero }
@@ -424,8 +378,6 @@ async function pintarFicha(slug, sesion) {
     if (ev.target.closest('[data-voy]')) { recien = !e.voy; await alternarVoy(e, !e.voy, false, pintar, alDia); if (recien) setTimeout(() => { recien = false }, 2500) }
     if (ev.target.closest('#evCalendario')) { descargarCalendario(e); return }
     if (ev.target.closest('#evCompartir')) {
-      // Con su cartel (1336): la pieza de /admin → Redes en la hoja de
-      // compartir. Si no la hay (ya pasó), el enlace, como antes.
       const pieza = await import('./redes-textos.js').then((m) => m.piezaDeEvento(e)).catch(() => null)
       if (pieza) {
         const { compartirPieza } = await import('./redes-compartir.js')

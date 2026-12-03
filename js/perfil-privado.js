@@ -1,23 +1,9 @@
-// Lo privado del perfil (tanda 1306): las guías guardadas y quién te invitó.
-//
-// Vivían en `user_profiles`, que lee cualquiera. Desde la migración 1306
-// están en `user_privado`, que solo lee su dueño, y lo de los demás va por
-// funciones (`mis_invitados`, `poner_padrino`). Mientras la migración no se
-// ejecute (o si tu fila aún no está), se lee y se escribe en el perfil como
-// antes: la web no puede pedir una tabla antes que su migración (la 624).
-//
-// `privado` dice por qué camino va cada persona; quien escribe lo pide con la
-// lectura, para escribir por el mismo sitio de donde ha leído.
 
 export async function leerPrivado(supabase, userId) {
   if (!userId) return { saved_guides: [], referred_by: null, privado: false }
   const r = await supabase.from('user_privado').select('saved_guides, referred_by').eq('user_id', userId).maybeSingle()
   if (!r.error && r.data) return { saved_guides: r.data.saved_guides || [], referred_by: r.data.referred_by || null, privado: true }
-  // Sin la tabla o sin tu fila: el perfil (si ya no tiene las columnas, falla y
-  // es que no hay nada).
   const p = await supabase.from('user_profiles').select('saved_guides, referred_by').eq('id', userId).maybeSingle()
-  // Que al perfil ya le falten las columnas (42703) es «no hay nada», no un
-  // fallo: pasa con la migración puesta y una fila privada que aún no está.
   const error = p.error && p.error.code !== '42703' ? p.error : null
   return { saved_guides: (!p.error && p.data?.saved_guides) || [], referred_by: (!p.error && p.data?.referred_by) || null, privado: false, error }
 }

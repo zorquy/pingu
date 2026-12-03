@@ -1,10 +1,3 @@
-// «TU 2026 EN POKEDOC» — LA PÁGINA Y SUS HISTORIAS (tanda 1517). La entrada
-// de /tu-2026 (tu-anio.html) y, al pulsar, las historias a pantalla completa
-// en el móvil y como un teléfono en el centro en el PC (PINGU eligió la
-// propuesta con capturas). Cada historia pasa sola a los seis segundos, menos
-// la última y con «menos movimiento»; se toca a la derecha para avanzar y a
-// la izquierda para volver, y en el PC con las flechas del teclado. Lo que
-// cuenta lo calcula js/tu-anio-puro.js con lo de js/tu-anio-datos.js.
 import { getSession, escapeHtml } from './app.js'
 import { icons } from './icons.js'
 import { cadenaDeEscaneo, atributosDeEscaneo } from './escaneo-carta.js'
@@ -25,8 +18,6 @@ function cartaHtml(c, clase = 'ta-carta') {
 }
 const energiaHtml = (letra, clase = 'ta-energia') => `<img class="${clase}" src="/assets/energias-redondas/${escapeHtml(letra)}.svg" alt="" width="40" height="40">`
 
-// La voz de cada historia: la tuya («Tu Pokémon del año») o, en el enlace
-// público de otra persona (1518), la suya («Su Pokémon del año»).
 const voz = (r) => (r.ajeno
   ? { Tu: 'Su', tu: 'su', tus: 'sus', anadiste: 'añadió', Anadiste: 'Este año añadió', Eres: 'Es', eres: 'es', de: `de ${r.nombre}` }
   : { Tu: 'Tu', tu: 'tu', tus: 'tus', anadiste: 'añadiste', Anadiste: 'Este año añadiste', Eres: 'Eres', eres: 'eres', de: '' })
@@ -73,8 +64,6 @@ const MOLDES = {
       <span>${escapeHtml(r.forma.frase)}</span>
       ${r.forma.rasgos.length ? `<ul>${r.forma.rasgos.map((t) => `<li>${ico('sparkles', 14)}${escapeHtml(t)}</li>`).join('')}</ul>` : ''}
     </span>`,
-  // Tú frente a PokeDoc (1519): tu «top» y si tu Pokémon y tu energía son
-  // los de todos.
   frente: (r) => {
     const f = r.frente
     const lineas = [
@@ -101,8 +90,6 @@ const MOLDES = {
     </span>`,
 }
 
-// En el enlace de otra persona, la invitación a ver el tuyo (con cuenta, a
-// tus historias; sin ella, a crearla y volver).
 function yElTuyoHtml(r) {
   return r.conCuenta
     ? `<a class="ta-boton" href="/tu-2026?ver=1">${ico('sparkles', 20)} Ver mi ${r.anio}</a>`

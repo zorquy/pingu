@@ -1,15 +1,3 @@
-// LA PORTADA DE UN ARTÍCULO (tanda 1283, PINGU: «modernizarlo un poco… más
-// chulo, más visual»; eligió lo recomendado de la propuesta). Una guía o una
-// noticia abre con su portada a lo ancho: su imagen (o, sin ella, el Pokémon de
-// su tema sobre el color de su tarjeta), las migas, los chips, el título y la
-// entradilla encima. En una noticia, además, la fecha en grande.
-//
-// PURO y en un solo sitio porque la pintan DOS mitades: js/guia.js en el
-// navegador y netlify/edge-functions/meta-social.js en el servidor, antes de
-// que llegue el JavaScript (la 270 y la 309). Si cada una la escribiera a su
-// manera, el relevo daría un salto. Debajo va la franja de quien la firma, que
-// solo pinta el navegador: el servidor deja su hueco del mismo alto
-// (`franjaReservadaHtml`).
 import { escapeHtml } from './html.js'
 import { pokemonDelTema } from './temas-pokemon.js'
 import { pokemonDe } from './arte-pokemon.js'
@@ -20,9 +8,6 @@ export const RAREZAS = { bronze: 'Bronce', silver: 'Plata', gold: 'Oro', platinu
 
 const ARTE = 'sprites/pokemon/other/official-artwork'
 
-// El día y el mes, en hora de España en los dos lados: el servidor corre en
-// UTC y, a medianoche, una noticia diría un día en el primer pintado y otro
-// después.
 export function diaYMes(iso) {
   const f = iso ? new Date(iso) : null
   if (!f || Number.isNaN(f.getTime())) return null
@@ -32,8 +17,6 @@ export function diaYMes(iso) {
   return dia && mes ? { dia, mes } : null
 }
 
-// Qué va de fondo: la imagen de la guía; sin ella, el Pokémon de su tema (el
-// mismo que en /aprender) o, si el tema no tiene, el de su tarjeta.
 export function fondoDeArticulo(g, tema) {
   const foto = typeof g?.cover_image === 'string' && /^(https:\/\/|\/)[^\s"'<>]+$/.test(g.cover_image) ? g.cover_image : null
   if (foto) return { foto }
@@ -47,8 +30,6 @@ function arteHtml(dex) {
   return `<img class="gh-arte" src="${url}" alt="" width="320" height="320" loading="eager" decoding="async" fetchpriority="high" onerror="if(!this.dataset.r){this.dataset.r=1;this.src='${respaldo}'}else{this.remove()}" />`
 }
 
-// `g`: la fila (title, description, slug, kind, cover_image, level,
-// guide_rarity, published_at, category_id). `tema`: { name, slug, pokemon }.
 export function portadaDeArticuloHtml(g, { tema = null } = {}) {
   const esNoticia = g?.kind === 'news'
   const fondo = fondoDeArticulo(g, tema)
@@ -72,12 +53,8 @@ export function portadaDeArticuloHtml(g, { tema = null } = {}) {
   </header>`
 }
 
-// El hueco de la franja del autor en el primer pintado del servidor: el mismo
-// alto que la de verdad (lo fija guia.css), vacío.
 export const franjaReservadaHtml = () => '<div class="gh-franja gh-franja-reservada" aria-hidden="true"></div>'
 
-// «Lo importante» de una noticia: su entradilla partida en frases, como
-// mucho tres. Con una sola frase no se pinta (ya está debajo del título).
 export function loImportante(texto) {
   const frases = String(texto || '')
     .split(/(?<=[.!?])\s+|\n+/)
@@ -86,17 +63,12 @@ export function loImportante(texto) {
   return frases.length >= 2 ? frases.slice(0, 3) : []
 }
 
-// La caja de «Lo importante», debajo de la franja. La pintan las dos mitades,
-// como la portada: en una noticia con varias frases, la entradilla va aquí y
-// no debajo del título.
 export function importanteHtml(g) {
   const frases = g?.kind === 'news' ? loImportante(g.description) : []
   if (!frases.length) return ''
   return `<section class="gh-importante" aria-label="Lo importante"><h2>Lo importante</h2><ul>${frases.map((f) => `<li>${escapeHtml(f)}</li>`).join('')}</ul></section>`
 }
 
-// El índice (1283): los títulos numerados como en el texto (01, 02…: el
-// número lo pone el CSS a cada <h2>) y los subtítulos debajo, sin número.
 export function numerarApartados(headings) {
   let n = 0
   return (headings || []).map((h) => ({ ...h, n: (h.nivel || 2) === 2 ? ++n : null }))

@@ -1,13 +1,3 @@
-// /ajustes (868): cómo funciona tu cuenta. Hasta la 867 todo esto vivía
-// dentro de «Editar perfil», mezclado con cómo te ven los demás: un
-// formulario de doce apartados con veinticinco casillas de avisos. Aquí
-// cada cosa tiene su apartado y se guarda al tocarla; «Editar perfil» se
-// queda con lo que se ve (nombre, foto, bio, firma, logro).
-//
-// En el PC, la lista a la izquierda y el apartado a la derecha; en el
-// móvil, la lista, y cada apartado es una pantalla con «‹ Ajustes» (la
-// pieza de la 857). La dirección lleva el apartado (`?ver=avisos`), así que
-// «Ajustes» del menú y los enlaces de los correos llegan al sitio.
 import { supabase } from './supabase.js'
 import { escapeHtml, requireAuth, passwordStrengthError, profileUrl } from './app.js'
 import { icons } from './icons.js'
@@ -38,14 +28,10 @@ const APARTADOS = [
 let session = null
 let perfil = null
 
-// El mismo corte que css/ajustes.css: por debajo, la lista y cada apartado
-// son dos pantallas.
 const enMovil = () => window.matchMedia('(max-width: 900px)').matches
 const verPedida = () => new URLSearchParams(location.search).get('ver') || ''
 const apartadoDe = (id) => APARTADOS.find((a) => a.id === id)
 
-// Guardar una columna del perfil al tocar su mando. Si una columna aún no
-// existe (la web desplegada antes de su migración), se dice, no se calla.
 async function guardar(campos) {
   const { error } = await supabase.from('user_profiles').update(campos).eq('id', session.user.id)
   if (error) {
@@ -59,14 +45,6 @@ async function guardar(campos) {
 const interruptor = ({ id, texto, detalle = '', activo, disabled = false }) =>
   `<label class="aj-interruptor"><span>${escapeHtml(texto)}${detalle ? `<small>${escapeHtml(detalle)}</small>` : ''}</span><input type="checkbox" role="switch" data-interruptor="${escapeHtml(id)}" ${activo ? 'checked' : ''} ${disabled ? 'disabled' : ''}></label>`
 
-// ── Avisos (1149, C1 de «Cuatro pantallas más») ──
-// En el PC, una TABLA: una fila por cosa que te puede pasar, agrupadas por
-// sección, y una columna por canal (campanita y correo), con el interruptor
-// de toda la sección en su cabecera. El push va encima: no es por tipo, es
-// un interruptor por dispositivo que manda lo de la campanita. En el móvil
-// no cabe la tabla: los tres canales arriba, como antes, y las secciones
-// plegadas con «3 de 4» y su interruptor. Lo que se guarda no cambia: las
-// mismas dos columnas de tipos apagados (SCHEMA 1149).
 function avisosHtml() {
   return `
     <h2>Avisos</h2>
@@ -185,9 +163,6 @@ function montarAvisos(panel) {
   pintarPushPc()
 }
 
-// El interruptor de push, con su estado real. Suscribirse pide permiso al
-// navegador y escribe su propia fila: no es una columna del perfil, y
-// manda solo en el navegador donde lo toques.
 async function pintarPush(caja) {
   caja.innerHTML = `<p class="aj-nota">Los avisos de la campanita, en el escritorio o el móvil aunque PokeDoc esté cerrado. Se activa POR dispositivo: este interruptor manda solo en el navegador donde lo toques.</p><div class="aj-filas" id="ajPushZona"><p class="subtext">Comprobando este navegador…</p></div>`
   const zona = caja.querySelector('#ajPushZona')
@@ -205,8 +180,6 @@ async function pintarPush(caja) {
       }
       zona.innerHTML = interruptor({ id: 'push', texto: 'Avisos en este dispositivo', detalle: suscrito ? 'Activados en este navegador' : 'Desactivados en este navegador', activo: suscrito }) +
         (suscrito ? '<div class="aj-push-prueba"><button type="button" class="btn-secondary" id="ajPushProbar">Enviarme un aviso de prueba</button><p class="aj-nota" id="ajPushProbarTexto" aria-live="polite"></p></div>' : '')
-      // Con los avisos puestos, este dispositivo se vuelve a dar de alta
-      // (993): si su fila se perdió, el interruptor decía «Activados» igual.
       if (suscrito) push.sincronizarPush(session.user.id).catch(() => {})
       zona.querySelector('#ajPushProbar')?.addEventListener('click', async (e) => {
         const b = e.currentTarget
@@ -272,8 +245,6 @@ function montarCuenta(panel) {
     campo.value = ''
     showToast('Contraseña cambiada.', 'success')
   })
-  // El cumpleaños es opcional: vacío = quitarlo. Desde la 1304 la fecha
-  // entera va en su tabla privada (js/cumple.js); en público, solo día y mes.
   ;(async () => {
     const campo = panel.querySelector('#ajCumple')
     const { leerCumple, guardarCumple } = await import('./cumple.js')
@@ -287,8 +258,6 @@ function montarCuenta(panel) {
       showToast(e.target.value ? 'Cumpleaños guardado.' : 'Cumpleaños quitado.', 'success')
     })
   })().catch(() => {})
-  // Play! Pokémon (834), de su tabla PRIVADA: se lee aparte y se guarda
-  // aparte, para que si falta su migración el resto se guarde igual.
   ;(async () => {
     const { leerDatosPlay, guardarDatosPlay, MIGRACION_PLAY } = await import('./play-pokemon.js')
     const play = await leerDatosPlay(session.user.id)
@@ -318,15 +287,8 @@ function montarCuenta(panel) {
   })()
 }
 
-// Un apartado que espera a sus módulos o a la base puede volver cuando ya
-// no está: en el móvil «atrás» vacía el panel, y tocar otro apartado lo
-// cambia. Sin esto, el `innerHTML` de una caja que ya no existe era un error
-// (tanda 1386: «Cannot set properties of null», 27 veces en el panel).
 const seSigueViendo = (el) => Boolean(el?.isConnected)
 
-// ── Dirección de envío (1102) ──
-// La de los cambios por correo: solo la ves tú, y la otra persona de un
-// trato por correo que hayáis aceptado (una copia en ese trato).
 const direccionHtml = () => `
     <h2>Envío y pagos</h2>
     <h3>Dirección de envío</h3>
@@ -470,8 +432,6 @@ const aparienciaHtml = () => `
     <h3>Lectura</h3>
     ${interruptor({ id: 'glosario', texto: 'Definiciones del glosario', detalle: 'En guías y en el foro, las palabras del glosario salen subrayadas y te dicen qué significan. Quítalo si ya te las sabes.', activo: !glosarioApagado() })}`
 
-// La letra y el contraste (1324, D5): en este navegador, y los aplica la
-// cabecera de cada página antes del primer pintado (como el tema).
 function letraGuardada() {
   try { const l = localStorage.getItem('pd-letra'); return l === 'grande' || l === 'muy-grande' ? l : '' } catch { return '' }
 }
@@ -479,14 +439,10 @@ function contrasteGuardado() {
   try { return localStorage.getItem('pd-contraste') === '1' } catch { return false }
 }
 
-// La decoración de las fiestas (1286): apagarla es `pd-sin-<fiesta>` en este
-// navegador, la misma llave que «Quitar la decoración» del pop-up.
 function conDecoracion() {
   try { return FIESTAS_CON_DECORACION.every((f) => localStorage.getItem(`pd-sin-${f}`) !== '1') } catch { return true }
 }
 
-// La moneda (1330, G9): los precios de Cardmarket son en euros; otra moneda se
-// ve al cambio del día, con «≈». En este navegador, como la letra.
 function textoDeMoneda(m = monedaElegida(), c = cambioGuardado()) {
   if (m === 'EUR') return 'Los precios de Cardmarket, tal cual: en euros.'
   const uno = enMoneda(1, m, c)
@@ -563,10 +519,6 @@ const datosHtml = () => `
     <div class="aj-dato"><span>Exportar mi colección<br><small class="subtext">Un CSV con todas tus cartas, desde el Panel de Mi colección.</small></span><a class="btn-secondary" href="/mi-coleccion">Ir al Panel</a></div>
     <div class="aj-dato"><span>Importar un CSV<br><small class="subtext">De Collectr, Dex o cualquier hoja con el formato de PokeDoc.</small></span><a class="btn-secondary" href="/mi-coleccion?importar=1">Importar</a></div>`
 
-// ── Invitar a un amigo ──
-// Tu enlace personal (/r/<usuario>) y cuánta gente ha llegado con él. Quien
-// se registre con tu enlace te cuenta como invitado en cuanto termina su
-// onboarding, y los trofeos de Embajador llegan solos.
 function invitarHtml() {
   if (!perfil?.username) return `<h2>Invitar a un amigo</h2><p>Ponte un nombre de usuario en <a href="/perfil">tu perfil</a> y tendrás tu enlace de invitación.</p>`
   const enlace = `${window.location.origin}/r/${encodeURIComponent(perfil.username)}`
@@ -623,10 +575,6 @@ function montarDatos(panel) {
   })
 }
 
-// ── Borrar mi cuenta (1314) ──
-// Tres pasos (por qué, qué se borra y qué queda, escribir tu usuario) y 14
-// días para arrepentirse. Lo hace la base (`cuenta_pedir_borrado`, migración
-// 1314); sin la migración, la solicitud de siempre para el equipo.
 const fechaLarga = (iso) => new Date(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })
 const borrarHtml = () => `
     <h2>Borrar mi cuenta</h2>
@@ -730,8 +678,6 @@ function pintarLista(actual) {
 
 function pintar() {
   const pedida = verPedida()
-  // En el PC siempre hay un apartado abierto (Avisos); en el móvil, sin
-  // `?ver=`, se ve la lista.
   const ver = apartadoDe(pedida) ? pedida : enMovil() ? '' : 'avisos'
   document.body.dataset.aj = ver ? 'seccion' : 'lista'
   pintarLista(ver)
@@ -758,8 +704,6 @@ async function init() {
   const { data } = await supabase.from('user_profiles').select('*').eq('id', session.user.id).single()
   perfil = data
   pintar()
-  // La lista y las migas navegan sin recargar: en el móvil «atrás» vuelve
-  // a la lista (una entrada por apartado); en el PC se sustituye.
   document.addEventListener('click', (e) => {
     const a = e.target.closest('#ajLista a[data-ver], #ajMigas a[href="/ajustes"]')
     if (!a || e.metaKey || e.ctrlKey) return

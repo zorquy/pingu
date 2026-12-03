@@ -1,11 +1,3 @@
-// Una colección entera: la cabecera del set y todas sus cartas (tanda
-// 324).
-//
-// Igual que la ficha, el centro de la página normalmente ya viene
-// pintado desde el borde y esto NO lo repinta. Lo que sí hace siempre es
-// lo que el borde no puede: traer el resto de la colección, porque un
-// set puede tener 400 cartas y meterlas todas en el documento haría una
-// respuesta de medio mega en cada visita.
 import { supabase } from './supabase.js'
 import { escapeHtml, getSession } from './app.js'
 import {
@@ -24,34 +16,15 @@ import { precioDeFila, valorDe, euros, IDIOMA_POR_DEFECTO } from './cardmarket.j
 
 const MERCADO = 'WEST'
 
-// ── Todas de golpe (tanda 344) ──
-//
-// Antes salían 60 y un botón de «ver más». PINGU lo quitó: una colección
-// es una lista que se hojea, y partirla obliga a pulsar para ver lo que
-// ya sabías que estaba. Un set son ~200 cartas y las imágenes van con
-// `loading="lazy"`, así que lo que baja de verdad es lo que se mira.
-//
-// Se pide por páginas igualmente, pero sin parar: PostgREST corta en
-// 1.000 filas por respuesta y un set no llega, pero el bucle no da nada
-// por supuesto.
 const POR_PAGINA = 500
 
 const $ = (id) => document.getElementById(id)
 
 let setId = null
-// El código de TCG Live del set, que es lo que necesita el segundo sitio
-// donde buscar un escaneo (tanda 370). Aquí arriba porque lo resuelve
-// `cargar` y lo usa `pintar`, que son dos funciones distintas.
 let codigoDeSet = null
 let desde = 0
 
-// Todas las cartas que han llegado, en crudo. Hacen falta enteras porque
-// el filtro es de aquí: ya están bajadas, así que preguntar otra vez a
-// la base por «las de tipo Fuego» sería pedir lo que ya tenemos.
 let todas = []
-// Lo de la 647: el precio de cada carta (el mínimo en español, o lo que
-// diga la regla de la casa), las que TIENES si hay sesión, y lo que vale
-// la expansión. Todo llega después de las cartas y repinta.
 const precioPorCarta = new Map()
 let tengo = new Set()
 let haySesion = false
@@ -61,9 +34,6 @@ async function cargar() {
   const clave = idDeRutaDeColeccion(location.pathname) || new URLSearchParams(location.search).get('set')
   if (!clave) return fallo()
 
-  // Dos columnas, porque la dirección puede ser el código nuevo (`pbl`) o
-  // el identificador de siempre (`me05`): los enlaces viejos, los de
-  // fuera y los que ya indexó Google tienen que seguir llegando.
   const { data, error } = await supabase
     .from('tcg_sets')
     .select('id,name,name_en,serie_id,serie_name,serie_name_en,logo_path,logo_scrydex,logo_tcggo,symbol_scrydex,release_date,card_count_official,card_count_total,tcg_online_code,tcggo_id')
@@ -74,9 +44,6 @@ async function cargar() {
   // Una colección que no es del TCG de mesa no tiene página aquí.
   if (error || !set || !esDelTCG(set)) return fallo()
 
-  // Los sets que son la MISMA expansión de TCGGO (646): se registran para
-  // que `padreDeColeccion` e `idsDeColeccion` contesten por TCGGO. Si la
-  // consulta falla, queda la lista a mano, que es lo que había.
   if (set.tcggo_id) {
     const { data: hermanos } = await supabase
       .from('tcg_sets')
@@ -87,9 +54,6 @@ async function cargar() {
     registrarEpisodios(hermanos || [])
   }
 
-  // Y si este set es parte de otro —la Classics Collection lo es del 30
-  // aniversario—, la página es la del padre: es un set solo, y tener dos
-  // direcciones para él las deja a las dos a medias.
   const padre = padreDeColeccion(set.id)
   if (padre) {
     const { data: suyo } = await supabase
@@ -103,8 +67,6 @@ async function cargar() {
   setId = set.id
   codigoDeSet = set.tcg_online_code || null
 
-  // Y si se llegó por la vieja, la barra pasa a decir la buena sin
-  // recargar: una sola dirección para una sola página.
   const buena = rutaDeColeccion(set)
   if (location.pathname !== buena) history.replaceState(null, '', buena + location.search)
 
@@ -115,25 +77,14 @@ async function cargar() {
   const caja = $('coleccionCabecera')
   if (caja && caja.dataset.servidor !== '1') caja.innerHTML = cabeceraDeColeccion(set)
 
-  // Se piden TODAS desde la primera aunque el borde ya haya pintado 60
-  // (tanda 346). Antes se seguía por donde él las dejó, pero con el
-  // filtro hay que poder repintar la rejilla entera — y no se puede
-  // filtrar lo que no se tiene. Son 60 filas repetidas en una petición:
-  // más barato que un estado partido en dos sitios.
   desde = 0
   todas = []
   await todasLasCartas()
   montarFiltros()
-  // Y lo demás, sin bloquear la rejilla: los precios, lo que tienes y lo
-  // que vale la expansión. Cada uno repinta al llegar y se calla si falla.
   void cargarPrecios()
   void cargarLoQueTienes()
   void pintarCifras(set)
 
-  // La cuenta declarada del set plegado es solo la de su mitad: con las
-  // cartas ya contadas se repinta con el número de verdad. Un «160
-  // cartas» encima de 190 es peor que no decir ninguna.
-  // (Y lo mismo para una expansión de TCGGO con varios sets nuestros, 646.)
   if ((prefijoDeColeccion(setId) || idsDeColeccion(setId).length > 1) && caja) {
     caja.innerHTML = cabeceraDeColeccion(
       { ...set, card_count_official: null, card_count_total: null },
@@ -142,18 +93,7 @@ async function cargar() {
   }
 }
 
-// El orden es por `local_id`, que es el número impreso en la carta — y
-// es TEXTO, no número: hay cartas que se llaman «TG12», «SV107» o
-// «H31». Ordenar como número las dejaría todas juntas al principio.
 async function masCartas(cuantas) {
-  // Normalmente un set es UN `set_id`. El 30 aniversario son todos los
-  // que empiezan por «30th», porque TCGdex lo parte en dos y es uno.
-  // Hay DOS formas de llevarse las cartas de otro set, y son distintas a
-  // propósito: por PREFIJO cuando no se sabe cómo va a llamarse la
-  // siguiente entrega (el 30 aniversario), y por LISTA cuando son parejas
-  // sueltas que no comparten ni el principio del identificador — la
-  // Radiant Collection dentro de Legendary Treasures, la Unown dentro de
-  // Unseen Forces (tanda 533).
   const prefijo = prefijoDeColeccion(setId)
   const ids = prefijo ? [] : idsDeColeccion(setId)
   let consulta = supabase
@@ -163,11 +103,6 @@ async function masCartas(cuantas) {
   if (prefijo) consulta = consulta.like('set_id', `${prefijo}%`)
   else if (ids.length) consulta = consulta.in('set_id', ids)
   else consulta = consulta.eq('set_id', setId)
-  // Y si son dos mitades, PRIMERO la del set y después la otra: los dos
-  // empiezan la numeración en el 001, así que ordenar solo por el número
-  // impreso las mezcla —001, 001, 002, 002…— y parecen la misma lista
-  // mal ordenada. El identificador del padre es prefijo del hijo, así
-  // que ordenar por `set_id` deja al padre delante solo.
   if (prefijo || ids.length) consulta = consulta.order('set_id')
   const { data, error } = await consulta
     .order('local_id')
@@ -180,9 +115,6 @@ async function masCartas(cuantas) {
   return lista.length
 }
 
-// Hasta que no quede ninguna. El tope es por si algún día un set trae
-// miles: un bucle sin salida contra una consulta que siempre devuelve
-// algo dejaría la pestaña colgada.
 const PAGINAS_MAXIMO = 10
 
 async function todasLasCartas() {
@@ -192,12 +124,6 @@ async function todasLasCartas() {
   }
 }
 
-
-// ── Lo que llega después de las cartas (647) ──
-
-// El precio de cada carta: la fila de TCGGO y la regla de la casa (el
-// mínimo en español, si no el general, si no TCGplayer). Si la consulta
-// falla o no hay migración, se queda sin precios y la página sigue.
 async function cargarPrecios() {
   try {
     const filas = await preciosGuardados(todas.map((c) => c.id))
@@ -214,8 +140,6 @@ async function cargarPrecios() {
   }
 }
 
-// Las que tienes de esta expansión, si hay sesión: para marcarlas y para
-// «las que me faltan». La RLS solo deja ver lo tuyo, que es lo que se pide.
 async function cargarLoQueTienes() {
   let sesion = null
   try {
@@ -241,15 +165,10 @@ async function cargarLoQueTienes() {
   pintar()
 }
 
-// Lo que vale la expansión y cómo va (de `tcg_set_valor`, 646), y lo
-// que tienes: tres cifras bajo la cabecera. Sin dato, la cifra no se pinta.
 async function pintarCifras(set) {
   const cabecera = $('coleccionCabecera')?.querySelector('.coleccion-cabecera')
   if (!cabecera) return
   let v = null
-  // El año entero (1365): la gráfica de la expansión y, del final, la semanal.
-  // `valor_sellado` es columna nueva: sin su migración, pedirla tumba la
-  // consulta ENTERA (42703, la 624), así que se repite sin ella.
   let filas = []
   try {
     const desde = new Date(Date.now() - 366 * 86_400_000).toISOString().slice(0, 10)
@@ -262,8 +181,6 @@ async function pintarCifras(set) {
   } catch {
     v = null
   }
-  // Lo que vale su sellado: el último día que lo tenga, de las dos últimas
-  // semanas (se repasa una vez a la semana).
   const hace14 = new Date(Date.now() - 14 * 86_400_000).toISOString().slice(0, 10)
   const sellado = [...filas].reverse().find((f) => String(f.dia) >= hace14 && Number(f.valor_sellado) > 0)?.valor_sellado
   let caja = cabecera.querySelector('.coleccion-cifras')
@@ -301,13 +218,6 @@ function pintarTienes() {
   caja.classList.remove('hidden')
 }
 
-// ── Los filtros (346, rehechos en la 647) ──
-//
-// «Como guardamos todos los datos, podemos usar todos los filtros
-// necesarios» (PINGU). Cada desplegable ofrece solo lo que de verdad hay
-// en esta colección —una opción que no filtrara nada sería una promesa
-// falsa— y con una sola opción se esconde. Filtrar es repintar: las
-// cartas ya están todas bajadas.
 function montarFiltros() {
   const caja = $('coleccionFiltros')
   if (!caja) return
@@ -347,9 +257,6 @@ function pintar() {
   const f = filtrosElegidos()
   const ctx = { precios: precioPorCarta, tengo }
   const vistas = ordenarCartas(todas.filter((c) => cumpleFiltros(c, f, ctx)), $('filtroOrden')?.value || 'numero', ctx)
-  // El código de TCG Live del set, para el segundo sitio donde buscar un
-  // escaneo (tanda 370). Va una vez y no por carta: en esta página todas
-  // son del mismo set.
   rejilla.innerHTML = rejillaDeCartas(vistas, codigoDeSet, (c) => ({ precio: precioPorCarta.has(c.id) ? euros(precioPorCarta.get(c.id)) : '', tengo: tengo.has(c.id) }))
   const vacio = $('coleccionVacia')
   if (vacio) vacio.classList.toggle('hidden', vistas.length > 0 || !todas.length)
@@ -366,9 +273,6 @@ $('filtroFaltan')?.addEventListener('click', () => {
   pintar()
 })
 
-// Igual que en la ficha: se queda el encabezado, se va el esqueleto. Y
-// si el borde ya pintó la cabecera, una consulta que falle no la borra
-// — la página ya estaba bien antes de preguntar.
 function fallo() {
   const caja = $('coleccionCabecera')
   if (caja?.dataset.servidor === '1') return

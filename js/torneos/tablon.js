@@ -1,17 +1,3 @@
-// EL TABLÓN DEL TORNEO (878). PINGU: «hay gente que cuando hay torneo y no
-// lo retransmito en twitch, pierden un poco el hilo de cuando se cierra
-// ronda, de qué está pasando... un chat para que los organizadores pongan
-// updates?». No es un chat: una lista de avisos cortos del organizador y
-// sus jueces, con hora, que ve todo el mundo (sin cuenta también). En la
-// misma lista van los sucesos que la web apunta sola —ronda en marcha,
-// ronda cerrada, top cut, final—, en gris: así se lee como una sola
-// historia y quien organiza solo escribe lo que la web no sabe. El último
-// aviso humano se queda pegado en la barra de estado (877).
-//
-// Escribir pasa SIEMPRE por la función `torneos_tablon_escribir`
-// (supabase-migration-878-tablon-torneo.sql): es la que decide quién puede
-// (organizador o juez aprobado) y la que avisa a los inscritos. Leer es una
-// consulta normal: la tabla es pública.
 import { supabase } from '../supabase.js'
 import { escapeHtml, avatarStyle, getInitial } from '../app.js'
 import { icons } from '../icons.js'
@@ -31,8 +17,6 @@ let todas = false
 let ultimoListaHtml = ''
 let ultimoBarraHtml = ''
 
-// Lee el tablón. `null` = no se ha podido (sin migración, sin red): la
-// caja no se enseña y no se dice nada, que no es un fallo de quien mira.
 export async function cargarTablon(torneoId) {
   const { data, error } = await supabase
     .from('tournament_updates')
@@ -50,10 +34,6 @@ export async function cargarTablon(torneoId) {
   return avisos
 }
 
-// Apunta un suceso de la web (ronda en marcha, cerrada, top cut, final).
-// Lo llama quien acaba de hacerlo —el organizador—, así que la función del
-// servidor le deja. Nunca lanza: lo que se acaba de hacer ya está hecho, y
-// un tablón que no se pudo escribir no puede parecer un cierre que falló.
 export async function apuntarEnTablon(torneoId, texto) {
   try {
     await supabase.rpc('torneos_tablon_escribir', { p_torneo: torneoId, p_texto: texto, p_avisar: false, p_auto: true })
@@ -94,9 +74,6 @@ function filaHtml(a, puedoBorrar) {
   </li>`
 }
 
-// Lo automático seguido va en UNA fila (1351): una jornada de liga son tres
-// rondas que empiezan y se cierran, y seis rayos en fila tapaban lo que
-// escribe la organización. Se ve el último y, al tocar, el resto.
 function juntarLoAutomatico(lista) {
   const fuera = []
   for (const a of lista) {
@@ -150,8 +127,6 @@ function pintarLista() {
   if (cuenta) cuenta.textContent = avisos.length ? `${avisos.length} ${avisos.length === 1 ? 'aviso' : 'avisos'}` : ''
 }
 
-// El último aviso humano, en la barra de estado (877). Si la barra está
-// escondida (torneo sin empezar o acabado) no se ve, y bien.
 function pintarEnBarra() {
   const caja = document.getElementById('torneoVivaAviso')
   if (!caja) return
@@ -165,9 +140,6 @@ function pintarEnBarra() {
   caja.classList.toggle('hidden', !html)
 }
 
-// LA LÍNEA DEL TABLÓN (1341): debajo de las pestañas, el último aviso en una
-// sola línea —el humano reciente si lo hay; si no, el último suceso— y, al
-// tocarla, el tablón entero sube desde abajo (en el PC va en su columna).
 let ultimaLinea = ''
 function pintarLinea() {
   const boton = document.getElementById('torneoTablonLinea')
@@ -244,9 +216,6 @@ async function borrar(id) {
   pintarLinea()
 }
 
-// Monta (una vez) y repinta (en cada refresco de la ficha). La caja de
-// escribir se monta una sola vez: repintarla con cada refresco borraría lo
-// que alguien está tecleando.
 export async function montarTablon(contexto) {
   ctx = contexto
   const caja = document.getElementById('torneoTablon')
@@ -257,8 +226,6 @@ export async function montarTablon(contexto) {
     return
   }
   const escribe = puedoEscribir()
-  // Sin nada que decir y sin poder escribir, ni ocupa: un torneo abierto a
-  // inscripciones no necesita un tablón vacío.
   if (!avisos.length && !escribe) {
     caja.classList.add('hidden')
     pintarEnBarra()

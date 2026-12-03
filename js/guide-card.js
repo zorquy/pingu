@@ -1,19 +1,3 @@
-// Lo COMPARTIDO de las tarjetas de guía: guardar, valorar, la autoría y
-// el enganche de clics. El molde de la tarjeta ANCHA se fue a
-// js/tarjeta-guia-ancha.js en la tanda 316 (se fue con /categoria en la 863),
-// y mientras viviera aquí, cualquier pantalla que importara este fichero
-// «usaba» sus clases a ojos del barrido de la tanda 299 y se le exigía
-// una hoja que no necesita.
-//
-// Antes esto traía además un pop-up ampliado. Se quitó: pinchar una
-// tarjeta abría una ventana cuyas únicas salidas eran "Guía" y "Curso",
-// los mismos dos botones que ya tiene la tarjeta. Era un clic de más que
-// no acercaba al contenido.
-//
-// Peor aún, dentro se podía comentar y valorar una guía SIN HABERLA
-// ABIERTO. Los comentarios ya viven dentro de la guía (mismo hilo, se
-// pintaba en dos sitios) y lo de valorar es el «Me ha servido» del final
-// de la guía (js/guide-helpful.js, la única señal desde la 974).
 import { supabase } from './supabase.js'
 import { escapeHtml, getSession, profileUrl } from './app.js'
 import { icons } from './icons.js'
@@ -36,13 +20,6 @@ async function getSavedIds(session) {
   return (await leerPrivado(supabase, session.user.id)).saved_guides || []
 }
 
-// Rellena el estado de guardado y cuántas veces han servido las tarjetas ya
-// pintadas en containerEl (deben tener data-guide-id), y engancha el botón
-// de guardar rápido. No toca el click de abrir el modal — eso lo hace cada
-// página, ya que varía según cómo esté montada la lista.
-// Quién ha escrito cada guía. En una web sobre detectar falsificaciones
-// la autoría pesa: no es lo mismo un consejo del equipo que uno de
-// alguien que se registró ayer. Antes solo se veía abriendo el pop-up.
 async function autoresPorId(ids) {
   const unicos = [...new Set(ids.filter(Boolean))]
   if (unicos.length === 0) return {}
@@ -66,8 +43,6 @@ export async function decorateGuideCards(containerEl, session) {
     servidoPorGuia(ids),
     getSavedIds(session),
     autoresPorId(autorIds),
-    // La mejor medalla del que mira en cada curso: convierte la lista
-    // de cursos en un álbum por completar. Sin sesión no hay álbum.
     session ? medallasPorCurso(session.user.id) : {},
   ])
 
@@ -75,15 +50,10 @@ export async function decorateGuideCards(containerEl, session) {
     const id = card.dataset.guideId
     const ratingEl = card.querySelector('[data-card-rating]')
     if (ratingEl) {
-      // Desde la 974, cuántas veces ha servido (no una media de estrellas).
-      // null = no se ha podido preguntar: no se pinta nada.
       const n = stats ? stats[id] || 0 : null
       ratingEl.innerHTML = n == null ? '' : n ? `<span title="${frasePersonas(n)}">${icons.sprout(12)} ${n}</span>` : ''
     }
 
-    // La medalla, solo en tarjetas CON curso y solo si la hay: una
-    // tarjeta sin medalla no necesita recordártelo — el hueco vacío ya
-    // invita a jugar.
     const medallaEl = card.querySelector('[data-card-medalla]')
     if (medallaEl && card.dataset.hasCourse && medallas[id]) medallaEl.innerHTML = chipMedallaHtml(medallas[id])
 
@@ -111,13 +81,6 @@ export async function decorateGuideCards(containerEl, session) {
   })
 }
 
-
-// Pinchar una tarjeta lleva DIRECTO al contenido. Antes abría un pop-up
-// cuyas dos salidas eran los mismos botones que la propia tarjeta ya
-// tiene, así que solo añadía un clic.
-//
-// Va a la guía si la tiene; si es solo curso, al curso. Una tarjeta sin
-// ninguna de las dos no lleva a ningún sitio y no debe fingir que sí.
 export function wireGuideCardClicks(containerEl) {
   containerEl.querySelectorAll('[data-guide-id]').forEach((card) => {
     const slug = card.dataset.slug

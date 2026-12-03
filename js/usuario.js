@@ -34,10 +34,6 @@ let adelantoDeCambios = null
 async function resolveProfileId() {
   if (profileId) return true
   if (!usernameParam) return false
-  // La fila entera, no solo el id (983): la cabecera la usa tal cual y se
-  // ahorra otra espera.
-  // Desde la 1531, la persona con su reputación y lo que da y busca, de una vez
-  // (`ficha_de_persona`): la tarjeta de Cambios ya no espera a otro viaje.
   const ficha = await supabase.rpc('ficha_de_persona', { p_usuario: usernameParam })
   if (!ficha.error) {
     const d = ficha.data
@@ -97,9 +93,6 @@ async function loadHeader() {
   banner.style.background = urlParaCss(profile.banner_url)
     ? `url('${urlParaCss(profile.banner_url)}') center/cover`
     : profile.banner_color || bannerPorDefecto(profile)
-  // Sin imagen, 160 px de color liso son 160 px de nada: la cabecera se
-  // veía medio vacía y todo lo de debajo empezaba muy abajo. Con foto se
-  // quedan los 160 —ahí sí hay algo que enseñar—; sin ella baja a 96.
   banner.classList.toggle('profile-hero-banner-vacio', !profile.banner_url)
 
   applyAvatarTo(document.getElementById('heroAvatar'), profile, getInitial(name))
@@ -135,8 +128,6 @@ async function loadHeader() {
 }
 
 async function loadReputationAndGuides() {
-  // Las cuatro cosas a la vez (983): antes iban de una en una. A cuántos les
-  // ha servido lo que ESCRIBE (974), no una nota puesta a la persona.
   const [{ count: approvedCount }, servido, { cartas, torneos }, { data: guides }] = await Promise.all([
     supabase
       .from('guides')
@@ -158,8 +149,6 @@ async function loadReputationAndGuides() {
 
   const tier = contributorTier(approvedCount || 0)
 
-  // Las cifras (867), las mismas que en tu perfil; Guías y Torneos abren
-  // su pestaña. Seguidores y siguiendo ya vienen en el HTML.
   const lote = document.getElementById('profileStats')
   // Con la colección pública, «Cartas» la abre entera (944).
   const coleccion = profile?.coleccion_publica && profile.username ? urlDeColeccion(profile.username) : ''
@@ -169,10 +158,6 @@ async function loadReputationAndGuides() {
   ponerCartasEnLosa(lote, document.getElementById('perfilVitrina'))
   contarPestania('torneos', torneos || 0)
 
-  // El rango NO es una cifra —es un título, con su icono— así que sube
-  // a la fila de chapas, junto al nivel, en vez de desentonar entre
-  // números.
-  // «Miembro» (cero guías) no se enseña: solo cuando hay rango que contar.
   const hueco = document.getElementById('rangoHueco')
   if (hueco && approvedCount > 0) {
     hueco.outerHTML = `<button type="button" class="perfil-rango" id="btnTierInfo">${tier.icon}${escapeHtml(tier.title)}</button>`
@@ -186,14 +171,9 @@ async function loadReputationAndGuides() {
     container.innerHTML = `<p class="empty-state">Todavía no tiene guías publicadas.</p>`
     return
   }
-  // En portadas, el molde de Aprender (1271, «Guías en portadas»): antes era
-  // una lista de títulos.
   container.innerHTML = `<div class="guia-rejilla perfil-guias">${guides.map((g) => tarjetaDeGuia(g)).join('')}</div>`
 }
 
-// La actividad del foro se carga la PRIMERA vez que se abre su pestaña, y
-// no al entrar al perfil: son varias consultas y la mayoría de las visitas
-// no van a mirarla.
 let foroCargado = false
 async function cargarForoUnaVez() {
   if (foroCargado || !profileId) return
@@ -202,8 +182,6 @@ async function cargarForoUnaVez() {
   await pintarActividadDelForo(document.getElementById('foroActividad'), profileId, { esMio: false })
 }
 
-// Los torneos (867, js/perfil-torneos.js): el palmarés y en cuáles está,
-// la primera vez que se abre la pestaña.
 let torneosCargado = false
 async function cargarTorneosUnaVez() {
   if (torneosCargado || !profileId) return
@@ -261,8 +239,6 @@ async function loadFollowButton() {
   render()
 
   btn.onclick = async () => {
-    // CAMBIA YA, CONFIRMA DESPUÉS, DESHAZ SI FALLA (899, R6): el botón y la
-    // cuenta de seguidores cambian en el acto; la base confirma por detrás.
     const antes = isFollowing
     isFollowing = !antes
     render()
@@ -368,8 +344,6 @@ async function loadAchievementsGrid() {
   import('./logros-reparto.js').then((m) => m.ponerReparto(document.getElementById('achievementsGrid'))).catch(() => {})
 }
 
-// El medallero de los cursos (867): sus oros, platas y bronces. Las
-// partidas son públicas (salvo actividad oculta), así que se puede contar.
 async function loadMedallero() {
   const caja = document.getElementById('medalleroPerfil')
   if (!caja) return
@@ -380,14 +354,9 @@ async function loadMedallero() {
 }
 
 async function init() {
-  // Lo de la última vez de esta persona, ya (984), antes incluso de buscarla.
-  // La clave lleva a quien mira (lo que ve depende de si la sigue, de si es
-  // su colección…).
   currentSession = await getSession()
   // El puesto de cambios (1426) no es el perfil: no se pinta lo de la última vez.
   if ((usernameParam || profileId) && !esEvento) vistaVigilada(claveDeVista(`usuario:${(usernameParam || profileId).toLowerCase()}`, currentSession?.user?.id), ['heroInfo', 'franjaNivel', 'heroAvatar', 'profileStats', 'perfilTrueque', 'followersCount', 'followingCount', 'achievementsCount', 'achievementsGrid', 'publishedGuides'], { atributos: ['heroBanner', 'heroAvatar'] })
-  // El cuerpo espera a la tarjeta de Cambios (1531, perfil.css); con lo de la
-  // última vez ya pintado, no espera. Y nunca más de 5 s, pase lo que pase.
   const main = document.querySelector('main')
   const cuerpoListo = () => main?.classList.remove('perfil-esperando')
   if (document.documentElement.classList.contains('uv-actualizando')) cuerpoListo()
@@ -413,13 +382,7 @@ async function init() {
     return
   }
 
-  // Una TIENDA (1069) no tiene el perfil de una persona: su perfil es su
-  // escaparate, sin vitrina, guías, foro, torneos ni medallas.
   if (profile?.tipo === 'tienda') {
-    // Su dirección es /tiendas/<usuario> (1243). El servidor ya manda ahí con un
-    // 301; esto cubre lo que llegue por otro camino (usuario.html?u=…).
-    // Desde una etiqueta (1253), /s/<tienda>/<SKU>: el SKU pasa a `?sku=`, que
-    // lee el escaparate para abrir esa carta.
     if (profile.username && !location.pathname.startsWith('/tiendas/') && !location.pathname.startsWith('/evento/')) {
       const sku = location.pathname.match(/^\/s\/[^/]+\/([^/?#]+)/)?.[1]
       let busca = location.search.replace(/([?&])(u|id)=[^&]*&?/g, '$1').replace(/[?&]$/, '')
@@ -427,8 +390,6 @@ async function init() {
       try { history.replaceState(history.state, '', `/tiendas/${encodeURIComponent(profile.username)}${busca}${location.hash}`) } catch {}
     }
     const main = document.querySelector('main')
-    // Ancha en el PC (1078): fuera la rejilla de dos columnas del perfil de
-    // una persona, que la dejaba en la columna estrecha.
     main.classList.remove('perfil-pagina')
     main.classList.add('pt-pagina')
     main.innerHTML = '<div id="perfilTienda"></div>'
@@ -436,9 +397,6 @@ async function init() {
     return
   }
 
-  // El QR del modo evento (1426): /evento/<usuario> es su PUESTO DE CAMBIOS,
-  // las cartas primero y con filtros (js/evento-puesto.js), no el perfil
-  // entero; el perfil queda a un enlace.
   if (esEvento) {
     const main = document.querySelector('main')
     main.classList.remove('perfil-pagina', 'perfil-ajena')
@@ -450,30 +408,16 @@ async function init() {
   }
 
   loadMessageButton()
-  // La tarjeta de cambios (1270): la reputación, lo que da y lo que busca y lo
-  // que tenéis en común, en una (antes, el sello de la 1105 y la chapa de la
-  // 887 sueltos en la cabecera). Sin nada que contar, no sale.
-  // Su primera pintada es en el acto (con lo que trajo la ficha, entera): el
-  // cuerpo sale justo después, en el mismo cuadro.
   import('./perfil-trueque.js').then((m) => {
     const montado = m.montarTrueque(document.getElementById('perfilTrueque'), { persona: profile, sesion: currentSession, propia: false, adelanto: adelantoDeCambios })
     cuerpoListo()
     return montado
   }).catch(cuerpoListo)
-  // Quien escanea el QR del modo evento (1029/1030) llega a /evento/<usuario>:
-  // sin cuenta, la puerta a registrarse arriba (las listas se ven igual, en
-  // Cambios); con cuenta, el cruce lo pinta la propia pestaña. `?cruce=1` es
-  // el enlace de antes y sigue pintando la caja de arriba.
   if (new URLSearchParams(location.search).has('cruce')) {
     import('./cruce-persona.js').then((m) => m.pintarCruce(document.getElementById('perfilCruce'), profile, currentSession)).catch(() => {})
   }
   // Lo que da y lo que busca (887): la pestaña Cambios y la chapa de arriba.
   import('./perfil-cambios.js').then((m) => m.pintarCambiosDe(document.getElementById('perfilCambios'), profile, currentSession)).catch(() => {})
-  // La vitrina (743), la de esta persona: solo lo que hay.
-  // Y su nivel (752): sale si hay algo que enseñar y se abre si tiene cartas.
-  // Debajo, su colección si la tiene pública (944): con ella la pestaña
-  // sale aunque la vitrina esté vacía. Sale ya, sin esperar a las cifras (983).
-  // El Resumen (1271), la pestaña de entrada: lo último de cada cosa.
   const resumen = import('./perfil-resumen.js')
   resumen.then((m) => m.pintarResumen(document.getElementById('perfilResumen'), { userId: profile.id, logros: profile?.achievements || [] })).catch(() => {})
   const vitrina = import('./vitrina.js').then((m) => m.montarVitrina(document.getElementById('perfilVitrina'), profile?.id || profileId, { nombre: profile?.display_name || profile?.username || '' })).catch(() => null)
@@ -488,13 +432,9 @@ async function init() {
   await Promise.all([loadReputationAndGuides(), loadFollowButton(), loadFollowSummary(), loadAchievementsGrid(), loadMedallero(), contarElForo()])
   if (document.getElementById('ptab-torneos')?.classList.contains('active')) cargarTorneosUnaVez()
 
-  // Con las cuentas ya puestas, se abre la que tenga algo — y solo si
-  // quien mira no ha tocado nada todavía ni ha llegado con un #hash.
   abrirLaQueTengaAlgo()
 }
 
-// La pestaña «Foro» se PINTA con pereza (son varias consultas), pero su
-// número hace falta antes: para la chapa y para decidir qué se abre.
 async function contarElForo() {
   const { contarActividadDelForo } = await import('./foro-actividad.js')
   contarPestania('foro', await contarActividadDelForo(profileId))

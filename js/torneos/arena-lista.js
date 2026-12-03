@@ -1,17 +1,3 @@
-// /torneos, «Arena limpia» (propuesta de PINGU y Manso: «algo sencillo,
-// visual, que si hay muchos torneos se puedan ver, los pasados también»).
-//
-// Una fila por torneo, TODAS iguales, y lo que la distingue de un vistazo es
-// SU IMAGEN: la cuadrada del torneo (`image_url`) a la izquierda y su banner
-// (`banner_url`) difuminado al fondo de la derecha (PINGU: «la imagen que la
-// gente mete… ¿se podría hacer y que así se diferenciase más rápido la
-// fila?»). Sin imagen, sus iniciales en el color de su tipo; sin banner, un
-// velo de ese color. El color de su tipo (online, en persona, liga) va en la
-// fecha y en el borde: dice «qué es», como en toda la web (chapa-tipo.js).
-//
-// Arriba, UN torneo destacado con su banner grande: el tuyo más cercano, o el
-// oficial, o el primero que tenga banner. Todo lo de aquí es puro: lo pinta
-// torneos.js con los datos ya traídos.
 import { escapeHtml } from '../html.js'
 import { icons } from '../icons.js'
 import { chapaTipoHtml, tipoPrincipal } from '../chapa-tipo.js'
@@ -20,18 +6,12 @@ const DIA = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb']
 const hora = (d) => d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
 const MARCA = { online: 'globe', persona: 'mapPin', liga: 'trophy', vivo: 'gamepad' }
 
-// Las iniciales de un torneo sin imagen: las dos primeras palabras que
-// cuentan («Sábado en Madrid» → «SM»). Mejor que un icono: dos torneos sin
-// imagen no se parecen.
 export function inicialesDe(nombre) {
   const VACIAS = new Set(['de', 'del', 'la', 'el', 'en', 'los', 'las', 'y', 'x', 'a', 'al', '·', '-'])
   const palabras = String(nombre || '').replace(/[[\]()]/g, ' ').split(/\s+/).filter((p) => p && !VACIAS.has(p.toLowerCase()))
   return (palabras.slice(0, 2).map((p) => p[0]).join('') || '?').toUpperCase()
 }
 
-// La imagen cuadrada, o las iniciales en su color.
-// Un logo recortado (1485) va sin la caja: `sin-fondo`. La marca la pone al
-// subirla js/torneos/imagen-torneo.js, en el nombre del fichero.
 const SIN_FONDO = /\/torneo-sinfondo-\d+\.(png|webp|gif|svg)(\?|$)/i
 export const esImagenSinFondo = (url) => SIN_FONDO.test(String(url || ''))
 export function avatarDeTorneoHtml(t, { tipo = tipoPrincipal(t), clase = 'tf-avatar' } = {}) {
@@ -40,8 +20,6 @@ export function avatarDeTorneoHtml(t, { tipo = tipoPrincipal(t), clase = 'tf-ava
     : `<span class="${clase} sin-imagen" data-tipo-torneo="${tipo}" aria-hidden="true">${escapeHtml(inicialesDe(t.name))}</span>`
 }
 
-// Los grupos por mes, del primero al último (lo que viene) o al revés (los
-// terminados): «Noviembre», y el año solo si no es este.
 export function porMeses(torneos, { recientes = false, cuando = (t) => t.start_at, ahora = new Date() } = {}) {
   const grupos = []
   const orden = [...(torneos || [])].sort((a, b) => (new Date(cuando(a)) - new Date(cuando(b))) * (recientes ? -1 : 1))
@@ -62,11 +40,6 @@ export function porMeses(torneos, { recientes = false, cuando = (t) => t.start_a
 // Las caras de los apuntados, tres como mucho.
 const carasHtml = (caras = []) => (caras.length ? `<span class="tf-caras" aria-hidden="true">${caras.slice(0, 3).join('')}</span>` : '')
 
-// `d` lo prepara torneos.js: { tipo, ocupadas, caras, viva, enPausa,
-// rotuloVivo, accion, inscrito, organiza, oficial, privado, precio, premio,
-// estructura, ciudad, repite, campeon:{nombre,cara}, puesto, soyCampeon,
-// jugaste, jugaron, masMenu, cuando, nota, cancelado (su texto), aMedias,
-// lider:{nombre,cara} }
 export function filaArenaHtml(t, d = {}) {
   const { tipo = tipoPrincipal(t), ocupadas = 0, caras = [], viva = false, rotuloVivo = '', accion = null, inscrito = false, oficial = false, privado = '', precio = '', premio = '', estructura = '', ciudad = '', repite = '', campeon = null, puesto = null, soyCampeon = false, jugaste = false, jugaron = 0, masMenu = '', cuando = t.start_at, nota = '', mia = false, organiza = '', cancelado = '', aMedias = false, lider = null } = d
   const hecho = ['finished', 'cancelled'].includes(t.status)
@@ -166,9 +139,6 @@ export function destacadoHtml(t, d = {}) {
   </article>`
 }
 
-// Qué torneo se destaca: el tuyo más cercano, si no el oficial más cercano y
-// si no el primero que tenga banner. Nunca uno en juego (ese tiene su
-// pestaña) ni un borrador.
 export function elegirDestacado(proximos, { mio = () => false, oficial = () => false } = {}) {
   const abiertos = (proximos || []).filter((t) => ['registration_open', 'registration_closed'].includes(t.status))
   const tuyo = abiertos.find(mio)
