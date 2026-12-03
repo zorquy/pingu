@@ -1,11 +1,3 @@
-// «TUS ILUSTRADORES» (tanda 1411, la propuesta con imágenes: Panel › Más ›
-// Tus ilustradores). Quién te ha dibujado la colección: cada ilustrador con
-// cuántas cartas suyas tienes y, para los que más, de cuántas hay en el
-// catálogo; su nombre lleva a su página (/ilustrador/…) y «Álbum» te hace un
-// binder con las suyas, por orden de salida.
-//
-// Es una vista del Panel (`?ver=ilustradores`), como Tus colores: entra por
-// `import()` con `ctxPanel` y se vuelve con «‹ Panel».
 import { escapeHtml } from '../app.js'
 import { supabase } from '../supabase.js'
 import { rutaDeIlustrador, slugDeIlustrador } from '../carta-ruta.js'
@@ -16,15 +8,9 @@ import { hojaInyectada } from '../hoja.js'
 import { cabeceraDeVistaHtml, engancharVolver } from './movimientos.js'
 
 const $ = (id) => document.getElementById(id)
-// A cuántos se les pregunta el total del catálogo: una consulta por cabeza, y
-// los de abajo de la lista no la necesitan para decir algo.
 export const CON_TOTAL = 12
 const PRIMEROS = 40
 
-// ── Lo puro ──
-
-// Tus cartas por ilustrador: [{ slug, nombre, cartas }] de más a menos. Una
-// carta firmada «A & B» cuenta para los dos; sin firma no cuenta.
 export function porIlustrador(cartas) {
   const grupos = new Map()
   for (const c of cartas) {
@@ -41,8 +27,6 @@ export function porIlustrador(cartas) {
     .sort((a, b) => b.cartas.length - a.cartas.length || a.nombre.localeCompare(b.nombre, 'es'))
 }
 
-// El nombre que se enseña: la firma más repetida, o la parte suya si solo
-// sale en firmas de varios.
 function nombreDeGrupo(lista, slug) {
   const solos = lista.filter((c) => slugDeIlustrador(c.illustrator) === slug)
   if (solos.length) return nombreMasComun(solos)
@@ -50,8 +34,6 @@ function nombreDeGrupo(lista, slug) {
   return (parte || lista[0].illustrator).trim()
 }
 
-// El total del catálogo, del que no puede salir menos que lo que tienes (una
-// japonesa tuya no está en el catálogo occidental).
 export const totalVisto = (tuyas, total) => (Number.isFinite(total) ? Math.max(total, tuyas) : null)
 
 // ── La pantalla ──
@@ -72,8 +54,6 @@ function tusCartas() {
   return [...vistas.values()]
 }
 
-// Cuántas cartas firma en el catálogo: las que casan el patrón, afinadas con
-// la firma exacta (el patrón de «ryo-ueda» casa también «Ryota Uedasomething»).
 async function totalDe(slug) {
   if (totales.has(slug)) return totales.get(slug)
   const { data, error } = await supabase.from('tcg_cards').select('id,illustrator').eq('market', 'WEST').ilike('illustrator', patronDeSlug(slug)).limit(2000)

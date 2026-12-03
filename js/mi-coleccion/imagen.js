@@ -1,24 +1,3 @@
-// «Mi colección en una imagen» (tanda 571): el dibujo. La máquina —fotos
-// con permiso, exportar, compartir— está en js/imagen-compartir.js.
-//
-// Esto no lo puede hacer PTCGenius ni TCGdex: no tienen tu colección.
-// Desde la 691 son CUATRO dibujos sin un solo euro, pensados para una
-// cadena en Twitter e Instagram (PINGU: «no quiero centrarme en la pasta,
-// eso es privado; que se centre en cuántos Pokémon, tu Pokémon, el que
-// más tienes, datos sobre las cartas»), y se pasa de uno a otro en el
-// diálogo (la 689):
-//
-//   · equipo  — tu equipo de 6: los Pokémon de los que más cartas tienes,
-//               el líder grande con sus cartas, y las medallas.
-//   · perfil  — qué coleccionista eres: un perfil con nombre, cuatro
-//               rasgos y de qué son tus cartas.
-//   · viaje   — tu viaje en el tiempo: la carta más antigua y la más
-//               nueva, los años entre ellas y tus cartas por época.
-//   · pokedex — especies sobre 1.025, tipos, regiones y trofeos.
-//
-// 1080 × 1350, el retrato de Instagram. Los colores van a pelo porque no
-// es la página: es una imagen que se ve fuera, donde no hay tema claro ni
-// oscuro. Los números los cuenta js/mi-coleccion/imagen-datos.js.
 import { fotoParaElLienzo, dibujarCarta, redondeado } from '../imagen-compartir.js'
 
 export const ANCHO = 1080
@@ -84,8 +63,6 @@ function cifraPequena(ctx, cx, y, valor, rotulo) {
 function pieDeMarca(ctx, datos, { y = ALTO - 40 } = {}) {
   const quien = datos.quien ? `@${datos.quien} ·` : ''
   ctx.font = '500 26px Inter, sans-serif'
-  // El hueco tras el punto se pone a mano: un espacio al final de lo que
-  // se mide no cuenta igual en todos los navegadores.
   const a = quien ? ctx.measureText(quien).width + 10 : 0
   ctx.font = '800 26px Inter, sans-serif'
   const b = ctx.measureText('pokedoc.es').width
@@ -115,9 +92,6 @@ function cartaGirada(ctx, img, { cx, cy, w, h, grados, nombre, r = 18 }) {
   ctx.restore()
 }
 
-
-// Un sprite redondo: la foto dentro de un círculo de color y, si no llega,
-// la inicial del nombre.
 function spriteRedondo(ctx, img, { cx, cy, r, color, nombre }) {
   ctx.save()
   ctx.shadowColor = 'rgba(0,0,0,0.4)'
@@ -412,7 +386,6 @@ async function pintarPokedex(lienzo, datos) {
   texto(ctx, recortado(ctx, datos.desde || 'Mi colección en PokeDoc', ANCHO - 80 - xTexto, '700 26px Inter, sans-serif'), xTexto, 1130, { font: '700 26px Inter, sans-serif' })
   texto(ctx, `pokedoc.es/mi-coleccion${datos.quien ? ` · @${datos.quien}` : ''}`, xTexto, 1170, { font: '500 24px Inter, sans-serif', color: SUAVE })
 }
-
 
 // ── Las cuatro, en el orden del carrusel ──
 export const VARIANTES_IMAGEN = [

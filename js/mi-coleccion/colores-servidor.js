@@ -1,10 +1,3 @@
-// Lo que el servidor ya sabe del color de las ilustraciones (tanda 1419):
-// `tcg_card_colores`, que rellena la función `colores-cartas` con la foto
-// grande y que el equipo corrige en /admin. Fuera de armonia.js porque esto
-// habla con Supabase y aquél es puro (lo importan el servidor y las pruebas).
-//
-// Sin la migración 1419 la consulta falla: se devuelve un Map vacío y la web
-// lee las fotos en el navegador, como antes. Nunca rompe la pantalla.
 import { supabase } from '../supabase.js'
 
 const TRAMO = 150
@@ -37,8 +30,6 @@ export async function huellasDelServidor(cartas) {
   return new Map((filas || []).filter((f) => f.huella && quiero.has(`${f.card_id}|${f.market || 'WEST'}`)).map((f) => [f.card_id, f.huella]))
 }
 
-// Las correcciones del equipo: Map id → grupo. Se piden SIEMPRE (no se
-// guardan en el navegador): una corrección nueva se ve la próxima vez.
 export async function coloresDelEquipo(cartas) {
   const filas = await pedir(cartas || [], 'card_id,market,color_admin', (q) => q.not('color_admin', 'is', null))
   return new Map((filas || []).map((f) => [f.card_id, f.color_admin]))

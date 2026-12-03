@@ -1,25 +1,5 @@
-// Las cartas de cada set, guardadas en el navegador (tanda 978, propuesta
-// «Que cargue al momento»).
-//
-// Lo que hace que Dex abra una expansión «al instante» es que ya tiene sus
-// cartas en el teléfono: solo baja las fotos. Aquí, la primera vez que se
-// abre un set se guarda lo que contestó la base (números, nombres,
-// versiones) y la siguiente se pinta con eso en el acto; quien llama pide lo
-// nuevo por detrás y repinta solo si ha cambiado algo.
-//
-// En IndexedDB y no en localStorage: un set grande son 100–300 KB, y
-// localStorage se llena a los 5 MB y escribe sin poder esperar. Se guarda el
-// TEXTO de la respuesta: así compararlo con la nueva es comparar dos cadenas,
-// y nadie puede tocar lo guardado pegándole cosas a las cartas (las versiones
-// se pegan a cada carta al pintar).
-//
-// Todo lo que falle (ventana privada, sin sitio, IndexedDB bloqueado)
-// devuelve `null` y la pantalla carga como antes. Son datos del catálogo, los
-// mismos para todo el mundo: no se borran al salir de la cuenta.
 const BASE = 'pokedoc-catalogo'
 const ALMACEN = 'cartas-de-set'
-// Cuándo se abrió cada uno, aparte: para recortar basta leer esto, que es
-// pequeño, sin cargar los textos de los cuarenta.
 const CUANDO = 'cuando'
 // Los que se quedan; al pasar, se van los que hace más que no se abren.
 export const MAX_SETS = 40
@@ -42,8 +22,6 @@ function abrir() {
   return abierta
 }
 
-// La llave lleva las COLUMNAS: si una tanda pide una columna más, lo guardado
-// sin ella no vale (llegaría `undefined`, la 523) y se pide de nuevo.
 export function claveDeSet(mercado, ids, columnas) {
   let h = 0
   for (const ch of String(columnas || '')) h = (h * 31 + ch.charCodeAt(0)) | 0

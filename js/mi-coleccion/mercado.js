@@ -1,25 +1,3 @@
-// EL MERCADO (tanda 770): todo lo que la gente da, lo busques o no.
-//
-// PINGU: «que salga públicamente lo que la gente tiene para cambio aunque tú
-// no lo desees». Es la primera vista de Deseos y cambios y se ve sin cuenta
-// (/mi-coleccion?ver=mercado): lo que alguien marca «para cambio» ya era
-// público en la ficha de cada carta, aquí solo se junta.
-//
-// Una baldosa por CARTA, no por persona: se viene a mirar cartas. Cada una
-// dice quién la da (avatares), en qué idiomas y por cuánto sale; las que
-// buscas llevan el corazón lleno y «La buscas», y si alguien que la da busca
-// algo tuyo, su avatar lleva un aro (939: el cruce es con una PERSONA, no
-// con la carta; antes la baldosa decía «Cruce» de una carta que no buscas).
-// Tocarla abre su ficha con la lista de personas, una tarjeta por persona
-// (1056): en el PC, centrada encima (1056; en la 939 iba al lado); en el
-// móvil, desde abajo. La misma ficha
-// abren La quiero, Las que doy y Cruces (`abrirFichaDe`), con `modo`:
-// 'da' (quién la da) o 'busca' (quién la busca, para lo que das tú).
-//
-// Entra por un `import()` al abrir la pestaña, y su CSS va en
-// css/mi-coleccion.css (el barrido de la 299 sigue los dinámicos). Lo que es
-// de la página —las cartas en memoria, los precios, tus deseos— llega por el
-// contexto: este módulo no toca `user_wants` por su cuenta.
 import { escapeHtml, avatarStyle, getInitial, profileUrl } from '../app.js'
 import { atributosDeRango, ATRIBUTOS_DE_TIENDA } from '../rangos.js'
 import { icons } from '../icons.js'
@@ -51,9 +29,6 @@ const $ = (id) => document.getElementById(id)
 export const CONSULTA_AL_LADO = '(min-width: 900px)'
 
 let ctx = null
-// Los dos catálogos, cada uno en su tramo (1038), en UNA lista que crece al
-// bajar (1125, js/mi-coleccion/tramos.js): occidental y luego japonés, o el
-// elegido arriba. Lo que se pide es lo que se enseña: una tanda cada vez.
 const MERCADOS = ['WEST', 'JP']
 // El catálogo elegido («todas», WEST o JP) y la lista viva.
 let catalogo = 'todas'
@@ -68,15 +43,8 @@ let turno = 0
 let enganchado = false
 let abierta = null // la carta de la ficha abierta
 let modoAbierto = 'da'
-// Las cartas de la vista desde la que se abrió, en orden: ← y → pasan de una
-// a otra sin cerrar la ficha.
 let vecinas = []
-// Quién busca algo que tú das: user_id → cuántas de tus cartas. `null` = no
-// se sabe (sin sesión o sin la migración): entonces no se marca «Cruce», en
-// vez de decir que no lo hay.
 let buscanLoMio = null
-// Y quién tiene algo de lo que buscas tú (para el cruce de la ficha de una
-// carta que das): user_id → cuántas.
 let tienenLoQueBusco = null
 
 const nombreDe = (c) => nombreDeCarta(c) || ''
@@ -97,17 +65,11 @@ export function avataresHtml(gente = [], max = 4, cruces = null) {
   return `<span class="mc-gente" aria-hidden="true">${orden.slice(0, max).map((p) => `<span class="mc-gente-av${conCruce(p) ? ' cruce' : ''}${p.tienda ? ' tienda' : ''}" style="${avatarStyle(p)}">${p.avatar_url ? '' : escapeHtml(getInitial(nombreDePersona(p)))}</span>`).join('')}</span>`
 }
 
-// Lo que dice la baldosa de la CARTA. Pura, para la prueba. El cruce no va
-// aquí (939): es de la persona, y va en su avatar y en la ficha.
 export function chapaDeBaldosa({ busco }) {
   if (busco) return { clase: 'busca', texto: 'La buscas' }
   return null
 }
 
-// La línea de las tiendas bajo la carta (1236, PINGU: «si hay varias tiendas
-// con distintos precios, ¿cómo se muestra?»): con una, su precio y su nombre;
-// con varias, «Desde» el más barato y cuántas son. El precio de arriba (el de
-// Cardmarket, con su bandera) no se toca. Pura, para la prueba.
 export function textoDeTiendas(f) {
   const n = Number(f?.tiendas) || 0
   if (!n) return ''
@@ -137,11 +99,7 @@ function baldosaHtml(f) {
   const busco = deseosDe(f.card_id).length > 0
   const chapa = chapaDeBaldosa({ busco })
   const precio = ctx.precioDeCarta(f.card_id)
-  // Si ya la tienes, su ✓ como en la expansión (943): «la tienes» se ve en
-  // todas partes donde sale una carta.
   const tengo = ctx.tengo?.(f.card_id) || 0
-  // Quién la da, en la chapa sobre la foto como en «La quiero» y «Las que
-  // doy» (1061b); la de «La buscas» sube arriba a la izquierda.
   const personas = Number(f.personas) || 0
   const tiendas = Number(f.tiendas) || 0
   const quien = textoDeQuien(personas, tiendas)
@@ -166,8 +124,6 @@ function alCrecer(cargadas) {
   filas = [...filasPor.WEST, ...filasPor.JP]
 }
 
-// Repinta lo que YA ha llegado (al marcar, al poner un corazón…) sin volver
-// a pedirlo: la lista se rehace con lo cargado y sigue creciendo desde ahí.
 function pintarRejilla() {
   const caja = $('mcMercadoRejilla')
   if (!caja) return
@@ -188,8 +144,6 @@ function pintarRejilla() {
     caja.innerHTML = `${selector}${lista.html()}`
     lista.armar(caja)
   }
-  // El selector del catálogo va DENTRO de los mandos, el primero (1372): en
-  // la fila, un hijo suelto se iría a otro piso.
   const mandos = document.querySelector('#mcPanelMercado .mc-mercado-mandos')
   catalogoALaBarra(caja, mandos)
   const cats = mandos?.querySelector(':scope > .mc-lista-cats')
@@ -203,8 +157,6 @@ function pintarRejilla() {
 // El japonés solo existe en japonés: con otro idioma elegido no se le pide nada.
 const pideCatalogo = (m) => m !== 'JP' || !estado.idioma || estado.idioma === 'ja'
 
-// Una tanda de un catálogo, con los filtros de ahora y sus cartas completas
-// (la baldosa las pinta). `pedirTanda` es lo que llama la lista al bajar.
 let setsDeLaBusqueda = []
 async function pedirUna(m, desde, limite) {
   const sets = setsDeLaBusqueda.filter((s) => (s.market || 'WEST') === m)
@@ -239,8 +191,6 @@ async function cargar() {
   const pp = porPagina()
   // Lo que había a la vista (volver atrás desde una carta), o una tanda.
   const quiero = Math.max(pp, hastaDe('mercado'))
-  // El primero de la lista se trae entero hasta `quiero`; del otro, su
-  // total (una fila, que no se pinta) y lo que falte, ya en la lista.
   const primero = ['WEST', 'JP'].find((m) => catalogo === 'todas' || catalogo === m)
   const unaVuelta = async (m) => {
     if (!pideCatalogo(m)) return { m, lista: [], total: 0 }
@@ -269,8 +219,6 @@ async function cargar() {
   pintarMandos()
   pintarRejilla()
   pintarBanda()
-  // Si el primero no llegaba a `quiero` (o se eligió volver a 96 con 30
-  // occidentales), lo que falta viene del siguiente, ya por la lista.
   const faltan = Math.min(quiero, ordenDe(totalPor, catalogo).reduce((n, [, t]) => n + t, 0)) - (lista?.contadas() || 0)
   if (lista && faltan > 0) await lista.mas(faltan)
 }
@@ -282,9 +230,6 @@ function deNuevo() {
 }
 const mercadoALaVista = () => { const p = $('mcPanelMercado'); return Boolean(p && !p.hidden && !p.classList.contains('hidden')) }
 
-// LA FRANJA DE LAS TIENDAS (1069): las que tienen algo de tu lista, arriba
-// del Mercado; cada una lleva a su perfil con «De tu lista» puesto. Solo con
-// sesión, si hay alguna y si no se están mirando solo personas.
 let franjaPedida = null
 async function pintarFranja() {
   let caja = $('mcMercadoTiendas')
@@ -295,8 +240,6 @@ async function pintarFranja() {
   }
   if (!caja) return
   if (estado.quien === 'personas' || mercadoConTiendas === false) return caja.classList.add('hidden')
-  // En la pestaña «Tiendas» (1236): TODAS las tiendas, las de tu lista
-  // primero, y «Ver todas» a la agenda. Sin la migración, lo de antes.
   if (estado.quien === 'tiendas') {
     agendaPedida ??= supabase.rpc('tiendas_agenda', { p_cuantas: 8 }).then(({ data, error }) => (error ? null : data), () => null)
     const a = await agendaPedida
@@ -318,9 +261,6 @@ async function pintarFranja() {
 }
 let agendaPedida = undefined
 
-// Una tienda en la franja: logo, nombre, ciudad y lo que tiene. Con
-// `cuentas`, también cuántas cartas enseña (la agenda lo sabe; la franja de
-// tu lista, no). Lleva a su escaparate, con lo de tu lista puesto si hay.
 function tarjetaDeTiendaHtml(t, { cuentas = false } = {}) {
   const nombre = t.display_name || t.username || 'Tienda'
   const tuyas = Number(t.de_tu_lista) || 0
@@ -331,9 +271,6 @@ function tarjetaDeTiendaHtml(t, { cuentas = false } = {}) {
   </a>`
 }
 
-// LA BANDA (1217): cuántas cartas se dan, cuánta gente (solo si está todo
-// cargado: con la lista a medias sería una cuenta de lo que ha llegado, no
-// de lo que hay) y cuántas de las que buscas; tres cartas en abanico.
 function pintarBanda() {
   const panel = $('mcPanelMercado')
   const barra = panel?.querySelector('.mc-mercado-barra')
@@ -359,9 +296,6 @@ function pintarBanda() {
   }) : ''
 }
 
-// Lo que buscas que está aquí: su número va en el chip «Lo que busco» (1217).
-// La franja rosa de antes (`#mcMercadoAviso`) se queda escondida: el chip
-// dice lo mismo sin otra fila encima de las cartas.
 async function pintarAviso() {
   $('mcMercadoAviso')?.classList.add('hidden')
   if (!ctx.sesion) return
@@ -372,18 +306,8 @@ async function pintarAviso() {
 }
 
 let hayTiendas = null
-// Cuántas de las que buscas están aquí, para el chip «Lo que busco» (1217;
-// antes era la franja rosa «N de las que buscas está aquí»). Null = no se sabe.
 let deLasQueBusco = null
-// LOS CHIPS (1217, como la maqueta): Todo · Lo que busco N · Personas ·
-// Tiendas, en una fila delante de Idioma y Orden. Son UNO elegido: «Lo que
-// busco» es `soloMias` con todos; Personas y Tiendas, `quien` sin él. Los
-// botones de antes siguen con su id y su atributo (`#mcMercadoMias`,
-// `data-merc-quien`): solo cambian de sitio y de dibujo.
 function pintarMandos() {
-  // Todos / Personas / Tiendas (1069). Sin la migración de las tiendas, o sin
-  // ninguna tienda dada de alta, Personas y Tiendas no salen: no hay nada que
-  // separar, y «Tiendas» saldría siempre vacío.
   if (mercadoConTiendas === true && hayTiendas === null) {
     hayTiendas = false
     void supabase.from('tiendas').select('user_id', { count: 'exact', head: true }).then(({ count }) => {
@@ -435,8 +359,6 @@ function pintarMandos() {
   pintarFiltrosMercado()
 }
 
-// FILTROS DEL MERCADO (1372): el «Ver N cartas» de la hoja. Lo puesto lo
-// cuentan los botones de la fila (1523).
 const segmentos = []
 function pintarFiltrosMercado() {
   const ver = $('mcMercadoHojaVer')
@@ -455,9 +377,6 @@ function limpiarFiltrosMercado() {
   void deNuevo()
 }
 
-// SELECCIONAR EN EL MERCADO (1057b): marcar varias y, abajo, «Las quiero»
-// (en cualquier idioma y versión, como el corazón sin preguntar). La regla
-// de la casa: toda lista de cartas lleva Seleccionar.
 let marcando = false
 const marcadas = new Set()
 function pintarSel() {
@@ -517,12 +436,6 @@ async function accionDeSel(e) {
   }
 }
 
-// ── La ficha ──
-
-// UNA TARJETA POR PERSONA (1056). La consulta da una fila por copia (idioma,
-// estado, versión): quien da tres en inglés y una en español eran «dos
-// personas» con dos tarjetas iguales. Se juntan por `user_id`, en el orden
-// en que llegan (los cruces primero), y cada copia es una línea.
 export function porPersona(gente) {
   const m = new Map()
   for (const f of gente || []) {
@@ -532,8 +445,6 @@ export function porPersona(gente) {
   return [...m.values()]
 }
 
-// Cuántas copias da una persona (o la ficha entera): `cambio` es cuántas da
-// de esa línea; sin él, una.
 export const copiasDe = (filas) => filas.reduce((n, f) => n + (Number(f.cambio) || 1), 0)
 
 export function rotuloDeGente(grupos, modo = 'da') {
@@ -545,8 +456,6 @@ export function rotuloDeGente(grupos, modo = 'da') {
 
 function personaHtml(p, carta, modo = 'da') {
   const nombre = nombreDePersona(p)
-  // El cruce, al revés según lo que se mira: quien DA esta carta tiene cruce
-  // si además busca algo tuyo; quien la BUSCA, si además da algo que buscas.
   const suyas = (modo === 'busca' ? tienenLoQueBusco : buscanLoMio)?.get(p.user_id) || 0
   // Reservada toda si lo están todas sus copias; una a una, en su línea.
   const reservada = p.copias.every((f) => f.reservada)
@@ -573,16 +482,10 @@ function botonQuieroHtml(c) {
   const mios = deseosDe(c.id)
   if (!mios.length) return `<button type="button" class="btn-primary mc-merf-quiero" data-merc-quiero="${escapeHtml(c.id)}" aria-pressed="false">${ICONOS_COLECCION.corazon(16)}<span>La quiero</span></button>`
   const idiomas = mios.map((d) => (d.idioma ? idiomaDe(d.idioma).nombre.toLowerCase() : 'cualquier idioma')).join(', ')
-  // «Cambiar» (1064): el idioma o la versión de lo que pediste, con la misma
-  // ventana que la baldosa de «La quiero». Una por versión pedida.
   const versiones = [...new Set(mios.map((d) => d.variante || ''))]
   return `<button type="button" class="btn-secondary mc-merf-quiero puesto" data-merc-quiero="${escapeHtml(c.id)}" aria-pressed="true">${ICONOS_COLECCION.corazon(16)}<span>La quieres · ${escapeHtml(idiomas)}</span></button>${versiones.map((v) => `<button type="button" class="btn-secondary mc-merf-cambiar" data-merf-cambiar="${escapeHtml(c.id)}" data-variante="${escapeHtml(v)}">${icons.edit(15)}<span>Cambiar${versiones.length > 1 && v ? ` (${escapeHtml(nombreDeVariante(v))})` : ''}</span></button>`).join('')}`
 }
 
-// EN QUÉ LISTAS ESTÁ (1059, PINGU: «cuando abres una carta desde tu lista de
-// la quiero, que te diga añadir a lista»): las suyas, con ✕ para sacarla, y
-// «Añadir a una lista», que abre «Tus listas» (con «+ Nueva lista»). Solo con
-// la carta en «La quiero»: una lista es una forma de ordenar lo que quieres.
 let listasPedidas = false
 function listasHtml(c) {
   if (!ctx.sesion || !deseosDe(c.id).length) return ''
@@ -640,12 +543,8 @@ function doyHtml(c) {
 let gentePorCarta = new Map()
 const tiendasPorCarta = new Map()
 const fotosPorCarta = new Map()
-// Qué enseña la ficha (1236): todo, las personas o las tiendas. Abre con el
-// chip de la rejilla de la que sale.
 let verEnFicha = 'todo'
 
-// Los dos precios arriba (1236): Cardmarket y, si alguna tienda la tiene,
-// «En tiendas desde». Con la fila de la rejilla mientras llegan las tiendas.
 function preciosDeFichaHtml(c, precio, tiendas) {
   const fila = filas.find((f) => f.card_id === c.id)
   const conPrecio = (tiendas || []).filter((t) => t.precio != null).map((t) => Number(t.precio))
@@ -702,8 +601,6 @@ async function pintarFicha(cardId) {
             : nTiendas || tiendas === undefined ? '' : '<p class="subtext">Ahora mismo nadie la da. Con el corazón te avisamos cuando alguien la ponga.</p>'}
     ${modoAbierto === 'busca' ? '' : `<div class="mc-merf-tiendas" id="mcMercadoFichaTiendas">${nTiendas ? enTiendasHtml(tiendas, cardId, { conSesion: Boolean(ctx.sesion), fotos: fotosPorCarta.get(cardId) }) : ''}</div>`}`
   if (nTiendas) engancharEnTiendas($('mcMercadoFichaTiendas'), { tiendas: () => tiendasPorCarta.get(abierta), fotos: () => fotosPorCarta.get(abierta), nombre: () => nombreDe(ctx.cartas.get(abierta)) || '' })
-  // Las tiendas que la tienen (1069), una vez por carta; al llegar, se
-  // repinta la ficha entera (los precios de arriba y el selector cambian).
   if (modoAbierto !== 'busca' && !tiendasPorCarta.has(cardId)) {
     tiendasQueTienen(cardId).then(async (t) => {
       if (t.length) {
@@ -736,12 +633,7 @@ async function abrirFicha(cardId, { modo = 'da', desde = null } = {}) {
   gentePorCarta.delete(cardId)
   void pintarFicha(cardId)
   marcarAbierta()
-  // Centrada y modal en el PC (1056, PINGU: «los pop-ups mejoran en el
-  // centro»; antes, al lado y sin modal, la 939); en el móvil, la hoja de
-  // siempre.
   if (!d.open) d.showModal()
-  // Arriba del todo: al abrirse, el navegador baja hasta lo primero que se
-  // puede pulsar y la foto se quedaba cortada bajo la cabecera.
   d.scrollTop = 0
   let gente
   try {
@@ -761,8 +653,6 @@ async function abrirFicha(cardId, { modo = 'da', desde = null } = {}) {
   if (abierta === cardId) void pintarFicha(cardId)
 }
 
-// Quién busca una carta tuya: de lo que ya se pidió para los cruces (una
-// fila por persona e idioma), sin otra consulta.
 async function quienBuscaEsta(cardId) {
   const filas = await ctx.quienBusca()
   const vistas = new Set()
@@ -793,8 +683,6 @@ function escribir(userId, cardId, modo = 'da') {
   location.href = `/mensajes.html?with=${encodeURIComponent(userId)}&texto=${encodeURIComponent(texto)}`
 }
 
-// «Proponer cambio» desde la ficha (942): con esa carta ya puesta, de su
-// lado (la da) o del tuyo (la busca).
 async function proponer(userId, cardId, modo = 'da') {
   if (!ctx.sesion) return void (location.href = ctx.urlDeRegistro())
   const p = (gentePorCarta.get(cardId) || []).find((x) => x.user_id === userId)
@@ -814,15 +702,11 @@ async function alternarQuiero(cardId, boton) {
   if (!ctx.sesion) return void (location.href = ctx.urlDeRegistro())
   const c = ctx.cartas.get(cardId)
   if (!c) return
-  // Las dos funciones repintan la rejilla en el acto (896) y deshacen si
-  // falla; apagar la baldosa mientras tanto era lo que se veía (899).
   if (deseosDe(cardId).length) await ctx.quitarDeseos(cardId)
   else await ctx.quererCarta(c)
   repintar()
 }
 
-// Lo que cambia fuera (un deseo puesto en otra vista, la ficha) repinta
-// las baldosas sin volver a preguntar a la base.
 export function repintar() {
   if (!ctx) return
   if (filas.length) pintarRejilla()
@@ -842,11 +726,7 @@ function enganchar() {
       void deNuevo()
     }, 300)
   })
-  // La chapa se rellena cuando lo elegido no es lo de siempre (1042): así
-  // se ve de un vistazo que hay un filtro puesto.
   const marcar = (sel) => sel.closest('.mc-mercado-opcion')?.classList.toggle('cambiada', sel.value !== sel.options[0]?.value)
-  // La hoja de Filtros (1372): Ordenar e Idioma en botones (el select sigue
-  // mandando), abrir, cerrar tocando fuera, Limpiar y Ver.
   segmentos.push(segmentar($('mcMercadoOrden'), { etiqueta: 'Cómo se ordena', chips: true }), segmentar($('mcMercadoIdioma'), { etiqueta: 'Idioma', chips: true }))
   const hoja = $('mcMercadoHoja')
   // Los botones de Dex (1513): Ordenar (dice el puesto) y Mostrar.
@@ -963,8 +843,6 @@ function enganchar() {
   })
 }
 
-// Por persona, cuántas cartas DISTINTAS: de las filas de quién busca lo
-// tuyo, o de quién tiene lo que buscas.
 export function cuentaPorPersona(filas) {
   const m = new Map()
   const vistas = new Set()
@@ -977,8 +855,6 @@ export function cuentaPorPersona(filas) {
   return m
 }
 
-// Quién busca lo tuyo y quién tiene lo que buscas, una vez por visita: es
-// lo que marca el cruce de cada persona.
 async function preparar(contexto) {
   ctx = contexto
   enganchar()
@@ -988,15 +864,11 @@ async function preparar(contexto) {
   if (tiene) tienenLoQueBusco = cuentaPorPersona(tiene)
 }
 
-// La ficha de una carta desde otra vista: La quiero (quién la da), Las que
-// doy (quién la busca) y Cruces. `desde`: la caja con sus baldosas, para ← →.
 export async function abrirFichaDe(contexto, cardId, { modo = 'da', desde = null } = {}) {
   await preparar(contexto)
   return abrirFicha(cardId, { modo, desde })
 }
 
-// La primera vez se pide; las siguientes se repinta lo que hay (volver de
-// otra vista no vuelve a preguntar).
 let cargado = false
 export async function abrir(contexto) {
   await preparar(contexto)

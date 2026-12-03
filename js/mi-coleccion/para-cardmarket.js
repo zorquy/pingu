@@ -1,15 +1,3 @@
-// PARA CARDMARKET, la pantalla (tanda 1459). Lo puro —el formato de la lista
-// y el CSV— vive en cardmarket-wants.js; aquí la hoja, la base y TCGdex.
-//
-// Desde el ⋯ de «La quiero»: lo que buscas, como lista para pegar en tus
-// Wants de Cardmarket, y, si quieres, lo que te falta de las expansiones que
-// elijas (Ibai: «las faltantes de mis colecciones»; tú eliges cuáles, que
-// «todas las empezadas» no siempre es lo que alguien está completando).
-// Desde el ⋯ de «Las que doy»: un CSV con el id de Cardmarket de cada una.
-//
-// Los ataques en inglés: los guardados si la ficha está en inglés y, si no,
-// los de TCGdex en inglés, de cuarenta en cuarenta en UNA consulta GraphQL
-// (el catálogo es comunitario y gratis: nada de una petición por carta).
 import { supabase } from '../supabase.js'
 import { escapeHtml } from '../html.js'
 import { showToast } from '../toast.js'

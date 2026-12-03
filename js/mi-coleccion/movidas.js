@@ -1,19 +1,7 @@
-// Las cartas de tu colección que más se han movido esta semana (663).
-//
-// De la foto diaria del histórico (`tcg_card_history`, que desde la 643
-// guarda cada noche el precio de las cartas que alguien TIENE) salen, por
-// cada carta tuya, el primer y el último precio de la ventana en el idioma
-// de tu copia; y de ahí las que más suben y las que más bajan. Puro, sin
-// DOM: lo pinta /mi-coleccion en el Panel.
 import { valorDeFila } from '../carta-historial.js'
 
 const ms = (dia) => new Date(`${String(dia).slice(0, 10)}T00:00:00Z`).getTime()
 
-// `lineas`: tus líneas (card_id, idioma). `filas`: las del histórico, de
-// cualquier carta. `buscaCarta(linea)`: la carta de una línea.
-// Devuelve [{ carta, idioma, antes, ahora, cambio, pct }] ordenadas por
-// porcentaje, las que suben primero. Una carta con dos idiomas tuyos sale
-// una vez por idioma solo si los precios difieren; si no, una.
 export function movidasDe(lineas, filas, buscaCarta, { minimoDias = 2, minimoEuros = 0.05 } = {}) {
   const porCarta = new Map()
   for (const f of filas || []) {

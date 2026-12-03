@@ -1,9 +1,3 @@
-// Tapar lo que vale la colección (tanda 992). PINGU: «para la gente que hace
-// directos o capturas y no quiere enseñar lo que vale». Un ojo al lado del
-// valor lo cambia por asteriscos —en la cabecera y en el Panel, con su
-// gráfica— y se recuerda en este navegador. Lo tapa la hoja (`html.mc-valor-
-// oculto`, en mi-coleccion.css): así vale también para lo que se repinta o
-// cuenta solo (la cifra que sube, el cambio del mes) sin tocar quien lo pinta.
 import { icons, icon } from '../icons.js'
 
 const CLAVE = 'pokedoc-valor-oculto'

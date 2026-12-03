@@ -1,35 +1,10 @@
-// LA ARMONÍA DE UNA PÁGINA (tanda 1407, PINGU con el post de EyeRis: «¿se
-// podría implementar algo así?»). Cuentas con los colores de cada
-// ilustración, sin IA y sin servidor:
-//   · la HUELLA de una carta: sus 3 colores (k-medias en OKLab, que es donde
-//     la distancia entre dos colores se parece a la que ve un ojo), cuánto
-//     de viva es (croma), cuánto de clara, y el color con que la escena SALE
-//     por cada borde;
-//   · COLOR: sus colores están en la página y es igual de viva/apagada;
-//   · ESCENA: el borde que toca a cada vecina sigue el de la vecina (el cielo
-//     de una carta continúa en la de al lado);
-//   · ORDENAR: la colocación de las cartas de una página en la que más sigue
-//     la escena (todas las permutaciones hasta 9; más, por intercambios).
-// Hacia dónde MIRA el Pokémon (las flechas a mano de EyeRis) no se calcula:
-// sin IA de imágenes saldría al azar, y una sugerencia al azar engaña.
-//
-// Este fichero no toca el DOM salvo `huellaDeImagen` (un lienzo) y la caché;
-// lo demás es puro y lo prueba test-tanda-1407.mjs con huellas de verdad.
 import { cadenaDeEscaneo } from '../escaneo-carta.js'
 import { oklab, hexDe, colorDePixeles } from './color-de-carta.js'
 
-// ── Color ──
-// OKLab y el hexadecimal viven en `color-de-carta.js` (la 1418 los necesita
-// también en el servidor); se importan arriba para usarlos aquí y se
-// reexportan para quien ya los pedía a este fichero.
 export { oklab, hexDe }
 const d3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])
-// Para comparar COLORES el tono pesa más que la luz: un azul claro y uno
-// oscuro «van» en una página azul; un azul y un naranja igual de claros, no.
 const dt = (a, b) => Math.hypot(0.6 * (a[0] - b[0]), 1.4 * (a[1] - b[1]), 1.4 * (a[2] - b[2]))
 
-// k-medias con pesos; las semillas, por luz (oscuro, medio, claro), para que
-// salga lo mismo cada vez.
 function kMedias(puntos, k = 3, vueltas = 12, dist = d3) {
   if (!puntos.length) return []
   const ord = [...puntos].sort((a, b) => a.l[0] - b.l[0])
@@ -49,10 +24,6 @@ function kMedias(puntos, k = 3, vueltas = 12, dist = d3) {
   return c.map((l, j) => ({ l, w: g[j].w / tot })).sort((a, b) => b.w - a.w)
 }
 
-// ── La huella de una ilustración ──
-// `datos` son los píxeles RGBA de la carta a 64×90. La ventana es casi toda
-// la carta (en una ilustración rara el dibujo la ocupa): fuera el marco y,
-// abajo, la franja del texto, desde el 82 %.
 export const ANCHO = 64
 export const ALTO = 90
 export function huellaDePixeles(datos, ancho = ANCHO, alto = ALTO) {
@@ -78,13 +49,9 @@ export function huellaDePixeles(datos, ancho = ANCHO, alto = ALTO) {
     croma,
     luz,
     bordes: { izq: media((p) => p.x < x0 + fx), der: media((p) => p.x >= x1 - fx), arr: media((p) => p.y < y0 + fy), aba: media((p) => p.y >= y1 - fy) },
-    // El color de la carta para Tus colores (1418): el voto por píxel, de
-    // la carta entera y no de la ventana de arriba.
     colores: colorDePixeles(datos, ancho, alto),
   })
 }
-// Tres decimales bastan (una diferencia de 0,001 en OKLab no se ve) y la
-// caché del navegador cabe diez veces más.
 const r3 = (n) => Math.round(n * 1000) / 1000
 function redondear(h) {
   return {
@@ -105,9 +72,6 @@ export function paletaDePagina(huellas) {
 }
 const chamfer = (A, B) => A.labs.reduce((s, l, i) => s + A.pesos[i] * Math.min(...B.labs.map((m) => dt(l, m))), 0)
 
-// COLOR, de 0 a 100: sus colores en los de la página y los de la página en
-// los suyos (los dos sentidos: una carta casi blanca «cabe» en cualquier
-// página si solo se mira uno), y la viveza y la luz parecidas.
 export function notaDeColor(h, huellasDePagina) {
   const pag = huellasDePagina.filter(Boolean)
   if (!h || !pag.length) return 0
@@ -127,8 +91,6 @@ export function notaDeEscena(h, vecinas) {
   return Math.round(100 * Math.exp(-(ds.reduce((s, x) => s + x, 0) / ds.length) / 0.16))
 }
 
-// Las vecinas de un bolsillo dentro de SU página (por encima de la primera
-// fila o al lado de la última columna no hay nada: es otra página).
 export function vecinasDe(indice, columnas, porPagina) {
   const base = indice - (indice % porPagina)
   const k = indice - base
@@ -141,9 +103,6 @@ export function vecinasDe(indice, columnas, porPagina) {
   return out
 }
 
-// ── Cómo se dice ──
-// El nombre de un color, para el porqué. Por tono (el ángulo en OKLab) y,
-// con poco croma, por luz.
 export function nombreDeColor([L, a, b]) {
   const c = Math.hypot(a, b)
   if (c < 0.035) return L > 0.8 ? 'blanco' : L < 0.3 ? 'negro' : 'gris'
@@ -161,15 +120,11 @@ export function nombreDeColor([L, a, b]) {
 }
 const LADO_TEXTO = { izq: 'a la izquierda', der: 'a la derecha', arr: 'hacia arriba', aba: 'hacia abajo' }
 
-// El porqué en una frase: el color suyo que está en la página y hacia qué
-// vecina sigue mejor la escena. Sin números (PINGU eligió palabras).
 export function porqueDe(h, huellasDePagina, vecinas, { color = true, escena = true } = {}) {
   const partes = []
   const pag = huellasDePagina.filter(Boolean)
   if (color && pag.length) {
     const P = paletaDePagina(pag)
-    // Su color que esté en la página; uno con tono antes que un blanco o un
-    // gris («su blanco es el de la página» dice poco de una página azul).
     const neutro = (l) => (Math.hypot(l[1], l[2]) < 0.035 ? 0.04 : 0)
     const suyo = h.labs.map((l, i) => ({ l, w: h.pesos[i], d: Math.min(...P.labs.map((m) => dt(l, m))) })).filter((x) => x.w > 0.18).sort((a, b) => a.d + neutro(a.l) - (b.d + neutro(b.l)))[0]
     const croma = pag.reduce((s, p) => s + p.croma, 0) / pag.length
@@ -189,15 +144,10 @@ export function porqueDe(h, huellasDePagina, vecinas, { color = true, escena = t
   return t[0].toUpperCase() + t.slice(1)
 }
 
-// De 1 a 5 puntos: lo que enseña la lista. Los cortes salen de la prueba con
-// 61 ilustraciones: lo mejor de una página de agua daba 46-48, y lo que
-// desentonaba (un bosque oscuro), 10.
 export function puntosDe(nota) {
   return nota >= 44 ? 5 : nota >= 38 ? 4 : nota >= 30 ? 3 : nota >= 20 ? 2 : 1
 }
 
-// Las sugerencias para un hueco: `candidatas` [{ id, huella }], ordenadas por
-// lo que se pida.
 export function sugerir({ candidatas, huellasDePagina, vecinas, modo = 'las-dos' }) {
   return candidatas
     .filter((c) => c.huella)
@@ -211,9 +161,6 @@ export function sugerir({ candidatas, huellasDePagina, vecinas, modo = 'las-dos'
     .sort((a, b) => b.nota - a.nota)
 }
 
-// ── Ordenar una página ──
-// `huellas` en el orden de los bolsillos de la página (null = hueco, que se
-// queda donde está). El coste es lo que NO sigue la escena entre vecinas.
 export function costeDePagina(huellas, columnas) {
   let s = 0
   for (let i = 0; i < huellas.length; i++) {
@@ -234,10 +181,6 @@ function* permutaciones(a, n = a.length) {
     ;[a[n - 1], a[j]] = [a[j], a[n - 1]]
   }
 }
-// Devuelve el nuevo orden de los índices DENTRO de la página: `orden[k]` es
-// qué bolsillo de antes va al bolsillo k. Con 9 cartas o menos se prueban
-// todas (362.880: medio segundo); con más, intercambios mientras mejore,
-// desde varias salidas.
 export function ordenarPagina(huellas, columnas) {
   const llenos = huellas.map((h, i) => (h ? i : -1)).filter((i) => i >= 0)
   const colocar = (perm) => {
@@ -292,9 +235,6 @@ function guardarCache() {
 }
 export const huellaGuardada = (id) => cache()[id] || null
 
-// Solo se leen los píxeles de una foto que lo PERMITE (TCGdex manda
-// `Access-Control-Allow-Origin: *`); las demás ensucian el lienzo y se
-// saltan. `null` si no se ha podido.
 export function huellaDeImagen(src) {
   return new Promise((ok) => {
     if (!src) return ok(null)
@@ -320,15 +260,6 @@ export function huellaDeImagen(src) {
   })
 }
 
-// Las fotos de una carta, en el orden en que se prueban para leer su color
-// (tanda 1417, PINGU: «¿por qué solamente reconoce 30 cartas?»). Antes se
-// probaba UNA, la de TCGdex: si TCGdex no la tenía (las expansiones recién
-// salidas, las cartas que trae TCGGO), la carta SE VEÍA —la <img> recorre
-// su cadena— pero su color no se leía y desaparecía de Tus colores, de
-// Sugerir y de Ordenar sin decir cuál. Ahora va la que pide quien llama y
-// detrás el resto de la cadena, con las que dejan leer sus píxeles delante
-// (TCGdex y pokemontcg.io mandan `Access-Control-Allow-Origin: *`); las
-// demás se prueban igual, por si un día lo mandan. Pura.
 const DEJAN_LEER = /^https:\/\/(assets\.tcgdex\.net|images\.pokemontcg\.io)\//
 export function fotosParaLeer(carta, primera = null, cadena = null) {
   const todas = [primera, ...(cadena || (carta ? cadenaDeEscaneo(carta, null, 'low') : []))].filter(Boolean)
@@ -345,13 +276,6 @@ async function huellaDeAlguna(fotos) {
   return null
 }
 
-// Las huellas de muchas cartas, de ocho en ocho, con lo guardado primero.
-// `fotoDe(carta)` da la dirección; `alAvanzar(hechas, total)` para la barra.
-// `conColores` (Tus colores, 1418): una huella guardada antes de la 1418 no
-// trae `colores` y se vuelve a leer (una vez; luego queda guardada).
-// `delServidor(cartas)` (1419): las que el servidor ya tiene calculadas (con
-// la foto grande) se le piden a él antes de leer ninguna foto; devuelve un
-// Map id → huella. Sin la tabla o sin red, un Map vacío: se leen las fotos.
 export async function huellasDe(cartas, fotoDe, { alAvanzar = null, aLaVez = 8, conColores = false, delServidor = null } = {}) {
   const c = cache()
   const out = new Map()

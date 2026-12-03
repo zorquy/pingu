@@ -1,7 +1,3 @@
-// «TU MES» (tanda 1173, P7 de la propuesta del Panel): lo que has hecho
-// este mes con la colección, en cuatro cifras que ya se saben (las líneas
-// por `created_at`, los cambios hechos y la foto diaria del valor), y tu
-// mejor compra. Puro, sin DOM: lo pinta el Panel y lo dibuja mes-imagen.js.
 
 export const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
 
@@ -12,9 +8,6 @@ export const inicioDelMes = (ahora = Date.now()) => {
 
 export const nombreDelMes = (ahora = Date.now()) => MESES[new Date(ahora).getMonth()]
 
-// `lineas`: tus líneas. `busca(linea)`: su carta. `valorDe(linea)`: lo que
-// vale la LÍNEA entera (o null). `cambios`: filas de `trade_confirmations`
-// (o null si no se han podido leer).
 export function resumenDelMes(lineas, { ahora = Date.now(), busca = () => null, valorDe = () => null, cambios = null } = {}) {
   const desde = inicioDelMes(ahora)
   const esDelMes = (iso) => iso && new Date(iso).getTime() >= desde

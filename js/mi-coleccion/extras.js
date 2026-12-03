@@ -1,8 +1,3 @@
-// IMPORTAR, EXPORTAR Y «MI COLECCIÓN EN UNA IMAGEN», aparte (tanda 1011):
-// lo que arranca desde tres botones que solo tiene quien mira SU colección.
-// mi-coleccion.js escucha esos botones y, al primer toque, baja este módulo
-// y le pasa el botón (`pulsar`); el estado llega en `ctx` (getters: cambia
-// mientras se usa), como en el Panel de la 895.
 import { escapeHtml } from '../app.js'
 import { euros } from '../cardmarket.js'
 import { cadenaDeEscaneo } from '../escaneo-carta.js'
@@ -45,12 +40,6 @@ async function importarOExportar(boton) {
   }
 }
 
-// ── Mi colección en una imagen (tanda 571; cinco dibujos desde la 689) ──
-// El carrusel: un lienzo a la vista y uno escondido por variante, que se
-// pinta la primera vez que se pasa por ella y se copia al visible. Así
-// pasar de una a otra es instantáneo y compartir coge siempre lo que se
-// ve. `window.__mcImagenDatos` y `__mcImagenVariante` quedan a mano para
-// la prueba y para depurar.
 const carrusel = { indice: 0, datos: null, pintados: new Map(), version: 0 }
 const variantesDeImagen = async () => (await import('./imagen.js')).VARIANTES_IMAGEN
 async function enseñarVariante(i) {
@@ -70,8 +59,6 @@ async function enseñarVariante(i) {
     escondido.height = visible.height
     visible.classList.add('mc-imagen-pintando')
     await v.pintar(escondido, carrusel.datos)
-    // Si mientras se pintaba se cerró y se volvió a abrir con otros
-    // datos, lo pintado es de la pintada vieja (la 663): no se guarda.
     if (version !== carrusel.version) return
     carrusel.pintados.set(v.id, escondido)
   }
@@ -83,9 +70,6 @@ async function crearImagen() {
   const d = $('mcImagenDialogo')
   if (!d || !ctx.resumenHero) return
   const [ls, clave, busca] = ctx.pTodo()
-  // Las tres que más valen siguen en los datos (la prueba de la 571 las
-  // mira), pero desde la 691 ningún dibujo las pinta: la imagen no va de
-  // dinero.
   const valiosas = ctx.masValiosas(3, ls, clave, busca).map((v) => ({
     nombre: ctx.nombreDe(v.carta),
     cadena: cadenaDeEscaneo(v.carta, v.carta?.tcg_sets?.tcg_online_code || null, 'high'),
@@ -94,8 +78,6 @@ async function crearImagen() {
     anio: v.carta?.tcg_sets?.release_date ? String(v.carta.tcg_sets.release_date).slice(0, 4) : '',
     rareza: rarezaDeCarta(v.carta) || '',
   }))
-  // La expansión más completa: la misma cuenta que el vistazo de
-  // Expansiones, y el total oficial del set.
   const sets = await ctx.cargarSets().catch(() => null)
   let mejorSet = null
   for (const s of sets || []) {
@@ -106,8 +88,6 @@ async function crearImagen() {
     const pct = tengo / total
     if (!mejorSet || pct > mejorSet.pct) mejorSet = { nombre: nombreDeSet(s) || s.id, tengo, total, pct }
   }
-  // Lo que cuentan los dibujos (689, 691): el equipo, el perfil, el
-  // viaje y la Pokédex. Sin un euro.
   const { cartasDistintas, resumenDelMes, resumenDePokedex, masRepetido, equipoDe6, viajeEnElTiempo, perfilDeColeccionista } = await import('./imagen-datos.js')
   const { urlDeSprite, cadenaDeRespaldos } = await import('../torneos/sprites-pokemon.js')
   const distintas = cartasDistintas(ls, busca)
@@ -126,8 +106,6 @@ async function crearImagen() {
   })
   const viaje = viajeEnElTiempo(distintas)
   const perfil = perfilDeColeccionista(distintas, { pokedex, mejorSet, alCien })
-  // Las tres cartas de firma: las del líder del equipo y, si no, las
-  // tres primeras que entraron.
   const firma = (equipo[0]?.ejemplos?.length ? equipo[0].ejemplos : distintas.slice(0, 3).map((x) => conCadena(x.carta))).slice(0, 3)
   const datos = {
     quien: ctx.dueno?.username || null,

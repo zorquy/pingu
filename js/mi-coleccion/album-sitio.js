@@ -1,13 +1,3 @@
-// DÓNDE CAE UNA CARTA EN UN ÁLBUM (tanda 1052, PINGU: «desde el pop-up de
-// una carta no puedes añadir a un álbum»). Lo puro de «En tus álbumes»: en
-// qué álbumes está ya, en qué página, y dónde iría en cada binder. Sin DOM
-// ni base: lo usan la ficha de Mi colección, /carta y el pop-up de toda la
-// web (js/en-tus-albumes.js), y se prueba en Node.
-//
-// Un álbum es una lista de bolsillos: `{ id, v?, m? }` es una carta (con su
-// versión y su catálogo si no es el occidental) y `{}` un hueco en medio
-// (760). La carta nueva va al PRIMER hueco libre, como dentro del álbum
-// (`añadirAlAbierto` en albumes.js), y si no hay, detrás de la última.
 import { rejillaDe } from './album-forma.js'
 
 // Un álbum no pasa de aquí (lo comparte albumes.js).
@@ -23,8 +13,6 @@ export function sitioLibre(album) {
   return i >= 0 ? i : cartas.length
 }
 
-// Lo que cabe: sus páginas por sus bolsillos (un binder de 20 páginas de
-// 3×3 son 180, como el de verdad). Un álbum sin páginas, el tope.
 export function capacidadDe(album) {
   const n = Number(album?.paginas) || 0
   return n > 0 ? Math.min(MAX_CARTAS, rejillaDe(album.rejilla).porPagina * n) : MAX_CARTAS
@@ -41,8 +29,6 @@ export function lugarDe(album, i) {
   return { pagina: Math.floor(i / porPagina) + 1, hueco: (i % porPagina) + 1 }
 }
 
-// Lo que se guarda en el bolsillo: la versión si se sabe y el catálogo si no
-// es el occidental (767), como al elegirla desde el buscador del álbum.
 export function bolsilloDe(carta, variante = null) {
   const b = { id: carta.id }
   if (variante) b.v = variante
@@ -59,14 +45,6 @@ export function conLaCarta(album, bolsillo) {
   return r
 }
 
-// Todo lo que pinta «En tus álbumes» de una carta:
-//  · `conElla`: los álbumes donde ya está (binders y el de su expansión),
-//    con la página, para ir directo.
-//  · `opciones`: los binders, cada uno con lo que pasaría al elegirlo —
-//    `ya` (está, en la pág. N), `va` (iría a la pág. N, hueco M) o `lleno`—.
-//    Los álbumes de set no se ofrecen: son su expansión, y la carta de otra
-//    no pinta nada dentro.
-//  · `suSet`: el álbum de SU expansión, si lo tienes (va aparte).
 export function resumenParaCarta(albumes, carta) {
   const conElla = []
   const opciones = []
@@ -92,8 +70,6 @@ export function resumenParaCarta(albumes, carta) {
   return { conElla, opciones, suSet }
 }
 
-// Ir a un álbum abierto por su página y su bolsillo (cuentan desde 1); el
-// álbum se abre ahí y el bolsillo se señala (`entrar` en albumes.js).
 export function enlaceAAlbum(id, pagina = null, hueco = null) {
   const p = new URLSearchParams({ ver: 'carpetas', album: id })
   if (pagina) p.set('pag', String(pagina))

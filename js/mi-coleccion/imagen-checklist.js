@@ -1,11 +1,3 @@
-// LA LISTA DE UN SET, EN UNA IMAGEN (764, Z5 de la ronda 3): el checklist
-// de toda la vida —número, nombre y una casilla— con lo tuyo marcado, para
-// imprimirlo o mandarlo. Es lo que se lleva a una tienda o a una quedada:
-// «¿me falta la 47?» se contesta mirando una lista, no abriendo la web.
-//
-// 1080 de ancho, como las demás (571, 733, 751); el ALTO crece con el set,
-// porque un set de 250 cartas en 1350 px saldría ilegible. La máquina
-// —descargar o compartir— es la de js/imagen-compartir.js.
 import { compartirLienzo, redondeado } from '../imagen-compartir.js'
 
 export const ANCHO = 1080
@@ -14,8 +6,6 @@ const PIE = 90
 const FILA = 30
 const MARGEN = 56
 
-// Cuántas columnas: con pocas cartas, dos anchas; con muchas, hasta cuatro.
-// Lo que se lee tiene que caber: el nombre se recorta, el número no.
 export function columnasDeChecklist(n) {
   if (n <= 40) return 2
   if (n <= 120) return 3

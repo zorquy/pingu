@@ -1,12 +1,3 @@
-// «IMPRIMIR LOS HUECOS» (tanda 1414, PINGU, de «Dónde va cada función»: «3,
-// sí, pero solo el de imprimir los huecos»). En el ⋯ de un álbum tuyo: las
-// cartas que te faltan a TAMAÑO REAL (63 × 88 mm), nueve por A4, para
-// imprimirlas, recortarlas y meterlas en su bolsillo hasta que llegue la de
-// verdad. Con la foto en gris y el nombre encima, o solo el nombre (gasta
-// menos tinta). Marcas de corte en las esquinas.
-//
-// Sin librerías, como el Informe (1413): cada hoja es un lienzo y
-// `pdfDeImagenes` las junta. Entra por `import()` al pulsar.
 import { escapeHtml } from '../app.js'
 import { nombreDeSet } from '../catalogo-series.js'
 import { cadenaDeEscaneo } from '../escaneo-carta.js'
@@ -23,16 +14,10 @@ export const HOJAS_MAXIMAS = 30
 const LETRA = 'Inter, system-ui, sans-serif'
 const TITULO = 'Outfit, Inter, system-ui, sans-serif'
 
-// ── Lo puro ──
-
-// Los huecos: las cartas del álbum que no tienes, en el orden del álbum. Un
-// bolsillo vacío de un binder no tiene carta que imprimir.
 export function huecosDelAlbum(cartas, tiene) {
   return (cartas || []).filter((c) => c?.id && !tiene(c))
 }
 
-// Dónde va cada carta en la hoja: la rejilla de 3 × 3 centrada, sin hueco
-// entre cartas (un corte vale para las dos).
 export function rejillaA4() {
   const ancho = CARTA.w * 3
   const alto = CARTA.h * 3
@@ -80,9 +65,6 @@ function nombreEnLineas(ctx, texto, ancho, tam) {
   return [cortar(ctx, a, ancho)]
 }
 
-// La foto, en gris y aclarada: que se vea qué carta va, pero que no se
-// confunda con la de verdad. A mano con los píxeles (el `filter` del lienzo
-// no lo tienen todos los Safari).
 function fotoEnGris(ctx, img, x, y, w, h) {
   ctx.drawImage(img, x, y, w, h)
   try {

@@ -1,35 +1,3 @@
-// MOVIMIENTOS Y RANKING (tanda 1171, P1 y P2 de la propuesta del Panel).
-//
-// PINGU: «si le doy a las que más se mueven, que me enseñe los movimientos
-// y que no me lleve a la colección a secas; lo mismo con lo demás». Los
-// «Ver todas» del Panel abrían la pestaña Cartas —tus cartas por expansión
-// y número— y lo que el bloque prometía no estaba en ninguna parte. Aquí
-// viven las dos listas que prometen:
-//
-// · MOVIMIENTOS (`?ver=movimientos`): todas tus cartas con precio por lo
-//   que se han movido en un periodo (los mismos 7D · 1M · 6M · 1A de la
-//   gráfica), con Todas · Suben · Bajan y el orden por tanto por ciento o
-//   por euros. Sale de la foto diaria del histórico (`historicoDeExtremos`)
-//   y de `movidasDe`, el mismo cálculo que el bloque de tres filas.
-// · RANKING (`?ver=ranking`): todas tus cartas con precio de la que más
-//   vale a la que menos, con el puesto, cuántas tienes y qué parte de tu
-//   colección es cada una (la raya acumula). Por copia (la mejor carta) o
-//   por línea (dónde está el dinero).
-// · AÑADIDAS (`?ver=anadidas`, tanda 1172, P3): tu colección por FECHA DE
-//   ENTRADA, agrupada por días como /avisos (Hoy, Ayer, Esta semana, los
-//   meses), con lo que pagaste en cada tramo. «Tus cartas» del Panel
-//   enseñaba lo último que metiste y su Ver todas abría Cartas, que va por
-//   expansión y número: la pregunta «¿qué añadí el otro día?» se perdía al
-//   pulsar. Con `?sin=pagado`, solo las líneas sin lo pagado apuntado, cada
-//   una con su campo a mano: la cuenta de «Lo que te costó» (428) solo vale
-//   sobre las que lo tienen, y rellenarlo carta a carta desde la ficha era
-//   lo que nadie hacía.
-//
-// Son vistas de Mi colección sin botón en el menú: se llega desde el Panel
-// y se vuelve con «‹ Panel» (la miga de la 474, hecha botón en la 856).
-// Entra por import() al abrirlas, como el Panel. El estado llega en `ctx`
-// (getters: cambia mientras se usa) y cada fila es `a.mc-movida` con su
-// `data-carta`, que el pop-up de la carta ya conoce (`engancharFicha`).
 import { escapeHtml } from '../app.js'
 import { rutaDeCarta } from '../carta-ruta.js'
 import { cadenaDeEscaneo, atributosDeEscaneo } from '../escaneo-carta.js'
@@ -46,15 +14,11 @@ import { migasHtml } from './migas.js'
 
 const $ = (id) => document.getElementById(id)
 
-// Los periodos, los de la gráfica del valor (464) menos «Todo»: un
-// movimiento «desde siempre» no es un movimiento.
 export const PERIODOS = [['7D', 7], ['1M', 30], ['6M', 182], ['1A', 365]]
 const TOPE_CARTAS = 600
 const DE_UNA_VEZ = 50
 
 let ctx = null
-// Lo elegido se recuerda en el navegador, como el rango de la gráfica: es
-// gusto de quien mira, no un dato de la colección.
 const recordar = (clave, valor) => { try { localStorage.setItem(clave, valor) } catch {} }
 const recordado = (clave, vale, porDefecto) => { try { const v = localStorage.getItem(clave); return vale.includes(v) ? v : porDefecto } catch { return porDefecto } }
 let periodo = recordado('mc-mov-periodo', PERIODOS.map((p) => p[0]), '1M')
@@ -62,15 +26,9 @@ let filtro = 'todas'
 let orden = 'pct'
 let modoRanking = recordado('mc-rank-modo', ['copia', 'linea'], 'copia')
 let cuantas = DE_UNA_VEZ
-// El histórico pedido por periodo, una vez por visita: cambiar de Suben a
-// Bajan no vuelve a preguntar.
 const pedidos = new Map()
 let version = 0
 
-// ── Lo puro: lo que se puede probar sin pantalla ──
-
-// Las líneas con precio, de más a menos valor, hasta el tope: a las que se
-// les pide histórico. `valorDe(linea)` es el valor de la LÍNEA entera.
 export function lineasConPrecio(lineas, valorDe, tope = TOPE_CARTAS) {
   return (lineas || [])
     .map((l) => ({ l, v: valorDe(l) || 0 }))
@@ -80,8 +38,6 @@ export function lineasConPrecio(lineas, valorDe, tope = TOPE_CARTAS) {
     .map((x) => x.l)
 }
 
-// El resumen de un periodo: cuántas suben, cuántas bajan y cuánto se ha
-// movido el total, contando las copias de cada línea.
 export function resumenDeMovidas(movidas, lineas) {
   const copiasDe = (m) => (lineas || []).filter((l) => l.card_id === m.carta?.id && (l.idioma || 'es') === m.idioma).reduce((n, l) => n + (Number(l.cantidad) || 1), 0) || 1
   let suben = 0, bajan = 0, total = 0
@@ -100,9 +56,6 @@ export function ordenarMovidas(movidas, { filtro = 'todas', orden = 'pct' } = {}
   return lista.sort((a, b) => peso(b) - peso(a) || Math.abs(b.cambio) - Math.abs(a.cambio))
 }
 
-// El ranking: una fila por carta (por `clave`), con lo que vale una copia,
-// cuántas tienes, lo que vale la línea entera y qué parte de todo es.
-// `modo`: 'copia' ordena por lo que vale UNA; 'linea', por copias × valor.
 export function rankingDe(lineas, { clave, valorDe, busca, modo = 'copia' }) {
   const porCarta = new Map()
   let total = 0
@@ -147,20 +100,13 @@ const setDe = (c) => nombreDeSet(c.tcg_sets?.name ? c.tcg_sets : (ctx.todosLosSe
 const n = (x) => Number(x).toLocaleString('es-ES', { useGrouping: 'always' })
 const pctTxt = (p) => `${Math.abs(Math.round(p))} %`
 
-// La fila de una carta que se mueve: la del bloque del Panel (663) y, con
-// `larga`, además las copias y el precio de antes.
 export function filaDeMovidaHtml(m, { nombre, larga = false }) {
   const c = m.carta
   const escaneo = atributosDeEscaneo(cadenaDeEscaneo(c))
   const signo = m.cambio > 0 ? '+' : '−'
   const pct = m.pct === null ? `${signo}${euros(Math.abs(m.cambio))}` : `${signo}${pctTxt(m.pct)}`
-  // En la lista larga, el precio de antes va en su `span`: en un teléfono
-  // estrecho se esconde y el nombre no se queda sin sitio.
   const detalle = larga ? `${escapeHtml(`${signo}${euros(Math.abs(m.cambio))}${m.pct === null ? '' : ` · ${signo}${pctTxt(m.pct)}`}`)}<span class="mc-movida-antes"> · antes ${escapeHtml(euros(m.antes))}</span>` : escapeHtml(pct)
   const copias = larga && m.copias ? ` · ${m.copias === 1 ? '1 copia' : `${m.copias} copias`}` : ''
-  // En la lista larga, la campanita (1173, P6): una alerta de precio desde
-  // aquí, que lo que se mueve es justo lo que se quiere vigilar. Fuera del
-  // enlace: un botón no puede ir dentro de otro.
   const campana = larga ? `<button type="button" class="mc-movida-campana" data-alerta-de="${escapeHtml(c.id)}" data-market="${escapeHtml(c.market || 'WEST')}" data-idioma="${escapeHtml(m.idioma || 'es')}" data-precio="${m.ahora}" aria-label="${escapeHtml(`Avísame de ${nombre}`)}" title="Avísame">${icons.bell(16)}</button>` : ''
   return `<li${larga ? ' class="mc-anadida"' : ''}><a class="mc-movida ${m.cambio > 0 ? 'sube' : 'baja'}" href="${escapeHtml(rutaDeCarta(c))}" data-carta="${escapeHtml(c.id)}" aria-label="${escapeHtml(`${nombre}: ${pct} en el periodo, de ${euros(m.antes)} a ${euros(m.ahora)}`)}">
     <span class="mc-movida-foto">${escaneo ? `<img ${escaneo} alt="" width="245" height="342" loading="lazy" />` : ''}</span>
@@ -169,8 +115,6 @@ export function filaDeMovidaHtml(m, { nombre, larga = false }) {
   </a>${campana}</li>`
 }
 
-// La cabecera de una vista del Panel: la miga de volver, el título y los
-// mandos en una fila. La usan también las Estadísticas (panel.js).
 export const cabeceraDeVistaHtml = (titulo, mandos = '') => `<div class="mc-vista-cab">
     ${migasHtml([{ texto: 'Panel', id: 'mcVistaVolver' }])}
     <h2 class="mc-subtitulo mc-vista-titulo">${escapeHtml(titulo)}</h2>
@@ -184,10 +128,6 @@ export function engancharVolver(panel, c = ctx) {
   panel.querySelector('#mcVistaVolver')?.addEventListener('click', () => c.cambiarPestania('resumen'))
 }
 
-// ── Añadidas (1172) ──
-
-// Las líneas por fecha de entrada, de la más nueva a la más vieja, en
-// tramos de días. `sinPagado` deja solo las que no tienen lo pagado.
 export function tramosDeAnadidas(lineas, { ahora = Date.now(), sinPagado = false } = {}) {
   const orden = [...(lineas || [])]
     .filter((l) => !sinPagado || !(Number(l.precio_compra) > 0))
@@ -233,8 +173,6 @@ async function pintarAnadidas() {
       }
       if (e.target.closest('[data-mas]')) { cuantas += DE_UNA_VEZ; void pintarAnadidas() }
     })
-    // Lo pagado, a mano y guardado al salir del campo (896: se apunta ya y
-    // se deshace si la base dice que no).
     panel.addEventListener('change', (e) => {
       const campo = e.target.closest('input[data-pagado-de]')
       if (campo) void guardarPagado(campo)

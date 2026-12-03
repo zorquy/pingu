@@ -1,6 +1,3 @@
-// La expansión que llevas, en una imagen (873): el logo, el anillo con el
-// tanto por ciento, «N de M» y lo que valen las tuyas. Entra por `import()`
-// desde el ⋮ de la expansión («Compartir la expansión»).
 import { fondo, medidasDe } from '../reto-imagen.js'
 import { cargarImagen } from '../imagen-compartir.js'
 

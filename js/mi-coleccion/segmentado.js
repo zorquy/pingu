@@ -1,28 +1,5 @@
-// UN DESPLEGABLE HECHO BOTONES (712, C5). PINGU eligió la hoja de añadir
-// corta: el estado y la versión se eligen de un toque, a la vista, en vez
-// de abrir un desplegable que en el iPhone tapa media pantalla.
-//
-// El `<select>` NO desaparece: sigue siendo la fuente del valor —lo lee
-// quien guarda, lo rellena quien prepara el formulario, y las pruebas
-// viejas eligen con él—, pero pasa a medir un píxel, sin foco y fuera de
-// la lectura de pantalla. Lo que se toca y lo que se lee es el grupo de
-// botones, con `role="radiogroup"`. Y los dos no se pueden separar: un
-// observador repinta los botones cada vez que cambian las opciones del
-// select, y cualquier cambio de valor —venga de un botón o de código— pasa
-// por el `change` del select.
 import { escapeHtml } from '../html.js'
 
-// `dibujo` (748): HTML que va delante del rótulo —el símbolo de una
-// energía—, y con `soloDibujo` el botón es SOLO el dibujo y su nombre va en
-// `aria-label`, que es lo que lee quien no lo ve.
-//
-// Desde la 1512 («como Dex»):
-//   · un `<select multiple>` se marca de VARIOS: cada botón es una casilla
-//     (`role="checkbox"`) y la opción vacía («Todas») quita las demás;
-//   · `lista`: una fila por opción con su dibujo, su nombre, su cuenta y su
-//     casilla, como la hoja de Rareza de Dex (sin la opción vacía: lo que no
-//     se marca es «todas»);
-//   · `cuenta(o)`: cuántas cartas hay de esa opción (sin número, no se pinta).
 export const elegidosDe = (select) => (select ? [...select.selectedOptions].map((o) => o.value).filter(Boolean) : [])
 
 export function segmentar(select, { etiqueta = '', corto = (o) => o.textContent, conNombre = false, chips = false, dibujo = null, soloDibujo = false, lista = false, cuenta = null } = {}) {
@@ -32,8 +9,6 @@ export function segmentar(select, { etiqueta = '', corto = (o) => o.textContent,
   select.tabIndex = -1
   select.setAttribute('aria-hidden', 'true')
   const caja = document.createElement('div')
-  // `chips`: cada botón mide lo que su palabra (rarezas largas), no un
-  // reparto a partes iguales que las recortaría.
   const varios = Boolean(select.multiple)
   caja.className = lista ? 'mc-seg-lista' : `${chips ? 'mc-seg mc-seg-chips' : 'mc-seg'}${soloDibujo ? ' mc-seg-energias' : ''}`
   caja.setAttribute('role', varios ? 'group' : 'radiogroup')
@@ -46,8 +21,6 @@ export function segmentar(select, { etiqueta = '', corto = (o) => o.textContent,
   }
 
   const pintar = () => {
-    // La opción vacía («Todas») sobra cuando se marcan varias: no marcar nada
-    // ya es «todas» (1512).
     const ops = [...select.options].filter((o) => !(lista || varios) || o.value)
     caja.innerHTML = ops
       .map((o) => {
@@ -67,8 +40,6 @@ export function segmentar(select, { etiqueta = '', corto = (o) => o.textContent,
   }
   const elegir = (valor, foco = false) => {
     if (varios) {
-      // La opción vacía («Todas») quita las demás; una marcada se desmarca; y
-      // sin ninguna marcada vuelve a ser «todas».
       const vacia = [...select.options].find((o) => !o.value)
       if (!valor) for (const o of select.options) o.selected = !o.value
       else {
@@ -100,8 +71,6 @@ export function segmentar(select, { etiqueta = '', corto = (o) => o.textContent,
     elegir(ops[j].value, true)
   })
   select.addEventListener('change', pintar)
-  // Un valor puesto por código (`.value = ''` al limpiar) no dispara nada: quien
-  // lo cambia avisa con `pd-repintar` (1512) para que los botones lo digan.
   select.addEventListener('pd-repintar', pintar)
   new MutationObserver(pintar).observe(select, { childList: true, subtree: true, attributes: true })
   pintar()

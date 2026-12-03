@@ -1,25 +1,3 @@
-// LA FILA DE FILTROS, COMO DEX (tanda 1512; para toda lista de cartas desde
-// la 1513). PINGU, con Dex delante: «los botones son más finos, más
-// pequeños… y después los filtros desplazables hacia un lado». Cada botón
-// (Ordenar, Mostrar, Rareza, Tipo, Versión, Precio) abre la MISMA hoja de
-// Filtros de la pantalla enseñando solo sus grupos (`data-hoja`, los de
-// hoja-filtros.js): en el móvil, la hoja de abajo de siempre; en el PC, un
-// desplegable colgado del botón (`show()`, sin modal: la rejilla se ve
-// cambiar mientras tocas).
-//
-// SIN RUEDA (tanda 1523, PINGU: «la rueda es los filtros, pero ya los tenemos
-// a la derecha, cada uno individualizados… que todos los filtros sean del
-// mismo tamaño, con iconos, y cada uno hace una cosa»): lo que solo se abría
-// desde la hoja entera tiene su botón («Expansión», «Más») y, con algo
-// puesto, la fila acaba en «Limpiar». Los mandos que no abren nada (la
-// vista, Apilar, Seleccionar) son de la MISMA pieza, `.mc-boton-filtro`, y
-// cambian al tocarlos.
-//
-// La pieza no sabe de cartas: los grupos y lo que hay puesto los lee del
-// propio panel (lo marcado lleva `aria-checked`/`aria-pressed`), y el rótulo
-// de Ordenar se lo da la pantalla. Una hoja puede tener VARIAS filas (la de la
-// Pokédex y la de un Pokémon, que se repinta entera): lo de la hoja se engancha
-// una vez y cada fila nueva solo engancha sus botones.
 import { icons } from '../icons.js'
 import { escapeHtml } from '../html.js'
 import { vestirHoja } from './iconos-filtro.js'
@@ -31,8 +9,6 @@ export const BOTONES_DE_FILTRO = {
   tipo: { texto: 'Tipo', titulo: 'Tipo', grupos: ['tipo', 'energia', 'fase', 'entrenador'], icono: 'droplet' },
   version: { texto: 'Versión', titulo: 'Versión', grupos: ['version'], icono: 'layers' },
   precio: { texto: 'Precio', titulo: 'Precio', grupos: ['precio'], icono: 'coins' },
-  // Los que vivían solo en la hoja entera de la rueda (1523).
-  // En Cartas el idioma va suelto (1523): allí no hay «Mostrar» que lo lleve.
   idioma: { texto: 'Idioma', titulo: 'Idioma', grupos: ['idioma'], icono: 'globe' },
   expansion: { texto: 'Expansión', titulo: 'Expansión', grupos: ['expansion', 'serie', 'set'], icono: 'package' },
   mas: { texto: 'Más', titulo: 'Más filtros', grupos: ['estado', 'ilustrador', 'gradeo', 'notas'], icono: 'moreHorizontal' },
@@ -44,13 +20,6 @@ export const FLECHA = {
 }
 export const BAJAR = '<svg class="mc-boton-v" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>'
 
-// Cuántas cosas hay puestas en unos grupos: lo marcado que no es «todas».
-// En un grupo de UNA respuesta (radios, y Mostrar) la primera es «Todas» o
-// «Cualquiera» y no cuenta; la opción vacía de un select hecho botones
-// (`data-valor=""`), tampoco; y un precio escrito cuenta uno. Ordenar no
-// cuenta: ordenar no esconde ninguna carta. Desde la 1523, un desplegable de
-// una respuesta (la expansión, la serie) cuenta si no está en «todas», y la
-// lista de expansiones de la columna del PC no cuenta (es el mismo filtro).
 export function puestosEn(grupos) {
   let n = 0
   for (const g of grupos) {
@@ -129,10 +98,6 @@ function hojaDe(panel) {
   })
   // Lo que se toca dentro cambia la cuenta de su botón al momento.
   for (const ev of ['click', 'input', 'change']) panel.addEventListener(ev, () => requestAnimationFrame(hoja.actualizarTodas))
-  // El desplegable del PC se cierra al tocar fuera y con Esc (el foco vuelve a
-  // su botón), como un «⋯» (la 1400); en CAPTURA y marcado como hecho, porque
-  // Esc también es «subir un nivel» en Mi colección (salir de la expansión).
-  // Y sigue a su botón si la página se mueve, o se cierra si se va de la vista.
   const esPop = () => panel.open && panel.classList.contains('mc-panel-pop')
   document.addEventListener('pointerdown', (e) => {
     if (!esPop() || panel.contains(e.target) || hoja.abierto?.chip.contains(e.target)) return
@@ -155,11 +120,6 @@ function hojaDe(panel) {
   return hoja
 }
 
-// `limpiar` (1523): con algo puesto, la fila acaba en «Limpiar». `true` pulsa
-// el «Limpiar» de la hoja; una función, lo que la pantalla haga (Cartas y
-// una expansión quitan también lo escrito en su buscador). Con `buscador`,
-// lo escrito también hace salir «Limpiar»: es la ✕ que había en la barra, y
-// sin ella no quedaba cómo borrarlo de un toque.
 export function montarFilaDeFiltros({ caja, panel, botones, rotuloDeOrden = null, preparar = null, limpiar = true, buscador = null }) {
   if (!caja || !panel) return { actualizar() {} }
   if (caja.__fila) return caja.__fila
@@ -173,8 +133,6 @@ export function montarFilaDeFiltros({ caja, panel, botones, rotuloDeOrden = null
     })
     .join('') + (limpiar ? `<button type="button" class="mc-boton-filtro mc-boton-limpiar" data-limpiar hidden><span class="mc-boton-ico">${icons.x(15)}</span><span class="mc-boton-txt">Limpiar</span></button>` : '')
 
-  // `preparar` pinta los grupos que la pantalla mete en la hoja al abrirla
-  // (Cartas, Buscar): sin ellos el botón no sabría si tiene algo que enseñar.
   function actualizar({ conPreparar = false } = {}) {
     if (conPreparar) preparar?.()
     let total = 0
@@ -217,8 +175,6 @@ export function montarFilaDeFiltros({ caja, panel, botones, rotuloDeOrden = null
     }
     const chip = e.target.closest('[data-boton]')
     if (!chip) return
-    // En la columna del PC ancho (Cartas, filtros-columna.js) la hoja ya está
-    // a la vista: el botón lleva hasta su grupo en vez de abrir otra cosa.
     if (panel.open && !panel.matches(':modal') && !panel.classList.contains('mc-panel-pop')) {
       hoja.gruposDe(chip.dataset.boton).find(hoja.visible)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
       return

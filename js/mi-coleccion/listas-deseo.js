@@ -1,13 +1,3 @@
-// LAS LISTAS DE «LA QUIERO» (1057; migración supabase-migration-1057-listas-deseo.sql).
-//
-// Un usuario pidió carpetas para sus deseos (lo que le falta de un master
-// set, cartas a vigilar, la lista de una feria). Son listas dentro de «La
-// quiero»: una carta puede estar en varias y solo las ve su dueño. Aquí van
-// los datos y las dos hojas («Tus listas» y crear o editar una); la barra y
-// la rejilla son de deseos.js.
-//
-// Sin la migración, `cargarListas` devuelve null y la web no ofrece listas
-// (el botón de la barra se queda en «Todas», sin hoja): nada roto entre medias.
 import { supabase } from '../supabase.js'
 import { escapeHtml } from '../html.js'
 
@@ -79,9 +69,6 @@ export async function sacarDeLista(id, cartas) {
   }
 }
 
-// ── La hoja ──
-// Una sola ventana para las tres cosas: elegir lista, crear una y editarla.
-// Centrada en el PC y desde abajo en el móvil (la 1045).
 function hoja() {
   let d = $('mcListasHoja')
   if (d) return d
@@ -98,10 +85,6 @@ function hoja() {
 
 const punto = (color) => `<i class="mc-lista-punto" style="--c:${escapeHtml(color || 'transparent')}" aria-hidden="true"></i>`
 
-// «Tus listas». `cuenta(id)` dice cuántas cartas QUE SIGUES QUERIENDO hay en
-// cada una (null = Todas). Con `para` (al meter cartas marcadas) el título
-// cambia y no sale «Todas».
-// Devuelve el id elegido, null para Todas, o undefined si se cierra.
 export function elegirLista({ abierta = null, cuenta, para = 0 } = {}) {
   const d = hoja()
   return new Promise((resuelve) => {
@@ -134,8 +117,6 @@ export function elegirLista({ abierta = null, cuenta, para = 0 } = {}) {
   })
 }
 
-// Crear (sin `lista`) o editar una lista: nombre y color, y borrar.
-// Devuelve la lista creada o editada, 'borrada', o null si se cancela.
 export function editarHoja({ lista = null } = {}) {
   const d = hoja()
   return new Promise((resuelve) => {
@@ -200,8 +181,6 @@ export function editarHoja({ lista = null } = {}) {
   })
 }
 
-// Un menú ⋯ en la misma ventana: `opciones` = [[id, texto, nota]]. Devuelve
-// la elegida o undefined. Lo usan «La quiero» y «Las que doy».
 export function menuDe({ titulo, opciones }) {
   const d = hoja()
   return new Promise((resuelve) => {

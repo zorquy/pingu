@@ -1,19 +1,7 @@
-// «¿CUÁL TIENES?» ANTES DE AÑADIR (tanda 922). PINGU, con Dex delante: al
-// darle a añadir, Dex enseña primero las versiones que existen para que
-// marques la tuya. Aquí igual: si la carta tiene más de una, la hoja de
-// añadir abre con la lista (su precio, cuántas tienes) y el resto del
-// formulario espera; al tocar una, la versión queda arriba en una fila con
-// «Cambiar». Con una sola, va directa y lo dice («la única que existe»).
-//
-// La MISMA para la hoja de Mi colección y la de /carta: las dos tienen su
-// `<select>` de versión, que sigue siendo quien guarda el valor (lo lee el
-// guardar de cada una); este módulo solo decide qué se ve encima.
 import { escapeHtml } from '../html.js'
 import { euros } from '../cardmarket.js'
 import { iconoDeVersion } from './iconos-version.js'
 
-// `form`: el formulario de la hoja; `select`: su desplegable de versión;
-// `lista` y `fija`: los dos huecos de la hoja para la lista y la fila.
 export function montarEleccion({ form, select, lista, fija }) {
   let estado = null
   const pintarFija = () => {
@@ -32,8 +20,6 @@ export function montarEleccion({ form, select, lista, fija }) {
     lista.hidden = true
     fija.hidden = false
     pintarFija()
-    // El foco va a lo siguiente que se toca, no se queda en un botón que ya
-    // no se ve.
     form.querySelector('.mc-idioma-chip.activo, .mc-idioma-chip')?.focus?.()
   }
   const abrirLista = () => {
@@ -65,21 +51,15 @@ export function montarEleccion({ form, select, lista, fija }) {
     if (e.target.closest('[data-vp-cambiar]')) abrirLista()
   })
   return {
-    // `puesta`: la versión que ya se sabe (la casilla de «Variantes», la
-    // ficha abierta en una versión): entonces no se pregunta.
     abrir({ versiones, puesta = null, seSabe = true, tienes = null, precio = null }) {
       estado = { versiones, seSabe, tienes, precio }
       if (puesta && versiones.some((v) => v.id === puesta)) return elegir(puesta)
       if (versiones.length < 2) return elegir(versiones[0]?.id || 'normal')
       abrirLista()
     },
-    // Las versiones de TCGGO llegan después (862): si se está eligiendo, la
-    // lista se repinta con ellas; si ya se eligió, solo la fila.
     actualizar(versiones) {
       if (!estado) return
       estado.versiones = versiones
-      // Si se queda en una (el idioma de la 956 quita las demás), no hay
-      // nada que preguntar: se elige sola, como al abrir.
       if (!lista.hidden && versiones.length < 2) elegir(versiones[0]?.id || 'normal')
       else if (!lista.hidden) abrirLista()
       else pintarFija()

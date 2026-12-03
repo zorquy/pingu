@@ -1,18 +1,3 @@
-// LO NUEVO EN CRUCES (tanda 1510, B de «Lo nuevo, marcado»). PINGU: «cuando
-// yo tengo la notificación y entro, no me marca que es nuevo. No sé a qué
-// tengo que mirar». La persona con algo nuevo lleva «Nuevo» y la carta concreta
-// «Nueva», y suben arriba. Se marca por dos caminos:
-//   · el aviso que te trajo (`trade_match*`: te da una carta que buscas;
-//     `trade_busca`: busca una que das). Desde la 1510 su enlace lleva a quién
-//     señala (`#cruce-<id>`); los de antes, solo el nombre de la carta, y se
-//     busca a quien la tenga en ese lado;
-//   · lo que ha cambiado desde la última vez que abriste Cruces en ESTE
-//     navegador (`fotoDeCruces`, que guarda deseos.js). La primera vez no hay
-//     con qué comparar y no se marca nada: todo sería «nuevo».
-// Puro: lo prueba node.
-
-// Una carta de un lado, con su idioma y versión: la misma carta en otra
-// versión es otra cosa que te da (1047), y aquí también otra cosa nueva.
 export const claveDeFila = (lado, f) => `${lado}:${f.card_id}:${f.idioma || ''}:${f.variante || 'normal'}`
 
 const filasDe = (p) => [...p.teDa.map((f) => claveDeFila('da', f)), ...p.leDas.map((f) => claveDeFila('busca', f))]
@@ -24,8 +9,6 @@ export function fotoDeCruces(gente = []) {
   return foto
 }
 
-// Lo que no estaba la última vez. `antes` null (nunca habías entrado aquí, o
-// el navegador no guarda nada) = nada nuevo.
 export function nuevosDesde(gente = [], antes = null) {
   const nuevos = new Map()
   if (!antes || typeof antes !== 'object') return nuevos
@@ -40,10 +23,6 @@ export function nuevosDesde(gente = [], antes = null) {
 // A quién señala el enlace de un aviso (`…#cruce-<id>`), o null.
 export const cruceDelEnlace = (link) => /#cruce-([\w-]+)/.exec(String(link || ''))?.[1] || null
 
-// Lo que señalan los avisos. `nombreDeFila(f)` dice el nombre de la carta de
-// una fila tal como lo escribe el aviso (su `body`). Con la persona en el
-// enlace y sin carta que case (la quitó, o el nombre cambió), se marca la
-// persona sola: algo nuevo hay.
 export function nuevosPorAvisos(gente = [], avisos = [], nombreDeFila = () => '') {
   const nuevos = new Map()
   const poner = (uid, claves) => {
@@ -64,10 +43,6 @@ export function nuevosPorAvisos(gente = [], avisos = [], nombreDeFila = () => ''
   return nuevos
 }
 
-// La gente con sus marcas: `nuevo` y `nuevas` (las claves), lo nuevo de cada
-// lado delante (el lado enseña tres cartas y «+N»: la nueva no puede quedar
-// escondida en el «+N») y las personas con algo nuevo arriba, sin cambiar el
-// orden de siempre entre ellas.
 export function marcarNuevos(gente = [], ...mapas) {
   const juntos = new Map()
   for (const m of mapas) for (const [uid, claves] of m || []) {

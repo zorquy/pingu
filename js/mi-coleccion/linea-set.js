@@ -1,5 +1,3 @@
-// La línea «Expansión · número» de una baldosa (1061): el nombre se recorta
-// y el número se queda entero, que es lo que distingue dos impresiones.
 import { escapeHtml } from '../app.js'
 import { nombreDeSet } from '../catalogo-series.js'
 

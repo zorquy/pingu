@@ -1,31 +1,8 @@
-// PARA CARDMARKET (tanda 1459): lo que buscas, como lista para pegar en tus
-// Wants, y lo que das, como CSV con el id de producto de cada carta.
-//
-// Ibai: «exportar mi Cardmarket para que aparezcan las que cambio y las
-// faltantes de mis colecciones… ponerlo como las que busco». TheHobbyClub lo
-// hace y un usuario venía de allí.
-//
-// ── EL FORMATO DE LOS WANTS ──
-//
-// Cardmarket deja pegar una lista en una lista de deseos («Add Decklist»,
-// help.cardmarket.com/en/how-to-add-a-pkmn-decklist-to-wants): una carta por
-// línea, «2x Umbreon EX Moon Mirage Onyx» — el nombre EN INGLÉS seguido de
-// sus habilidades y ataques. Un Pokémon con solo el nombre NO entra («2x
-// Umbreon would not work»); un Entrenador o una Energía, sí («Scoop Up Net»
-// da cualquier versión). Por eso aquí un Pokémon sin sus ataques en inglés no
-// se escribe: se devuelve aparte para buscarlo a mano, en vez de pegar una
-// línea que Cardmarket va a rechazar o, peor, casar con otra carta.
-//
-// Sin DOM y sin Supabase: se prueba en Node.
 
 export const esPokemon = (category) => ['Pokemon', 'Pokémon'].includes(category)
 
-// El nombre sin los ataques entre corchetes de Cardmarket («Arceus VSTAR
-// [Trinity Nova | Starbirth]») ni espacios de más.
 const limpio = (t) => String(t || '').replace(/\s*\[[^\]]*\]/g, '').replace(/\s+/g, ' ').trim()
 
-// Una línea. `ataques` son los nombres en inglés, habilidades primero (como
-// los escribe Cardmarket: «Zacian V [Intrepid Sword | Brave Blade]»).
 export function lineaParaCardmarket({ cantidad = 1, nombre, ataques = [], pokemon = false } = {}) {
   const n = limpio(nombre)
   if (!n) return null
@@ -34,10 +11,6 @@ export function lineaParaCardmarket({ cantidad = 1, nombre, ataques = [], pokemo
   return `${Math.max(1, Math.round(Number(cantidad) || 1))}x ${[n, ...extra].join(' ')}`
 }
 
-// La lista entera. `filas`: { card_id, cantidad, nombre (inglés), ataques,
-// pokemon }. La misma carta dos veces (en dos idiomas, dos versiones) es una
-// línea: en Cardmarket el idioma y la versión se eligen en la lista, no al
-// pegar. Devuelve el texto, cuántas líneas y lo que no se ha podido escribir.
 export function textoDeWants(filas) {
   const porCarta = new Map()
   for (const f of filas || []) {
@@ -46,9 +19,6 @@ export function textoDeWants(filas) {
     if (ya) ya.cantidad = Math.max(ya.cantidad, Number(f.cantidad) || 1)
     else porCarta.set(f.card_id, { ...f, cantidad: Number(f.cantidad) || 1 })
   }
-  // Y dos cartas que en Cardmarket se escriben igual (la Acerola normal y la
-  // de arte completo: mismo nombre, mismo texto) son una línea con las copias
-  // sumadas: al pegarla, Cardmarket deja elegir la versión.
   const porTexto = new Map()
   const sinDatos = []
   for (const f of porCarta.values()) {
@@ -64,10 +34,6 @@ export function textoDeWants(filas) {
   return { texto: lineas.join('\n'), lineas: lineas.length, sinDatos }
 }
 
-// Los nombres en inglés de una carta del catálogo, o null si no se saben:
-// lo guardado si la ficha está en inglés, y si no lo que diga TCGdex en
-// inglés (`ingles`, { name, attacks, abilities }). Un Entrenador o una
-// Energía solo necesitan el nombre.
 export function datosEnIngles(carta, ingles = null) {
   if (!carta) return null
   const pokemon = esPokemon(carta.category)
@@ -83,8 +49,6 @@ export function datosEnIngles(carta, ingles = null) {
   return nombre && ataques.length ? { nombre, ataques, pokemon } : null
 }
 
-// A quién hay que preguntar a TCGdex: lo que no tiene sus datos en inglés
-// guardados y tiene un id que TCGdex conoce (no los de TCGGO ni los a mano).
 export const idDeTcgdex = (id) => (id && !/^(tcggo|mano)-/.test(id) ? id : null)
 export function faltaPreguntar(carta) {
   if (!carta || !idDeTcgdex(carta.id)) return false
@@ -97,13 +61,6 @@ export function consultaDeTcgdex(ids) {
   return `{ ${ids.map((id, i) => `c${i}: card(id: ${JSON.stringify(id)}) { ${campos} }`).join(' ')} }`
 }
 
-// ── LO QUE DAS ──
-//
-// Un CSV con el id de producto de Cardmarket de cada carta y lo que hace
-// falta para ponerla a la venta (nombre en inglés, expansión, número, idioma,
-// estado y si es foil). Lo vuelve a leer el importador de esta misma página
-// («Adónde van → para cambio»), así que sirve también para llevar tus cambios
-// de una cuenta a otra.
 const IDIOMA_CM = { es: 'Spanish', en: 'English', fr: 'French', de: 'German', it: 'Italian', pt: 'Portuguese', ja: 'Japanese', ko: 'Korean', zh: 'Chinese' }
 const CABECERA_DOY = ['idProduct', 'Count', 'Name', 'Expansion', 'Number', 'Language', 'Condition', 'isFoil', 'Comments']
 const celda = (v) => {

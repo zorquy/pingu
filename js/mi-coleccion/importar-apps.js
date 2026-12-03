@@ -1,11 +1,3 @@
-// Traer tu colección de otras apps (tanda 1329, G5 del plan 2027): de dónde
-// viene (para decir cómo sacarla de allí y qué se entiende de su fichero) y lo
-// que no se ha podido casar, para arreglarlo a mano. Puro: se prueba con node.
-//
-// Las columnas las sigue reconociendo `reconocerColumnas` (importar-csv.js),
-// que no necesita saber de dónde viene: elegir la app solo explica. Los pasos
-// son a propósito generales («busca Exportar»): una frase que nombra un menú
-// de otra app afirma que existe, y esas apps cambian sin avisarnos.
 
 import { escapeHtml } from '../html.js'
 
@@ -14,8 +6,6 @@ export const APPS = [
   { id: 'collectr', nombre: 'Collectr', lee: 'expansión, número, versión, estado, gradeo y lo que pagaste' },
   { id: 'tcgplayer', nombre: 'TCGplayer', lee: 'expansión (nombre o código), número, versión (Printing), estado e idioma' },
   { id: 'cardmarket', nombre: 'Cardmarket', lee: 'el id de producto de cada carta (o la expansión y el número), estado, idioma y si es foil' },
-  // 1459: un usuario venía de TheHobbyClub con 3.226 cartas y no casaba
-  // ninguna. Su fichero dice además qué te FALTA de cada colección.
   { id: 'thehobbyclub', nombre: 'TheHobbyClub', lee: 'el id de Cardmarket de cada carta, la expansión, la versión, el idioma y si la tienes o te falta (lo que te falta va a «La quiero»)' },
   { id: 'pokellector', nombre: 'Pokellector', lee: 'expansión y número (si tu lista los trae)' },
   { id: 'otra', nombre: 'Excel u otra', lee: 'cualquier columna con la expansión (nombre o código) y el número' },
@@ -33,8 +23,6 @@ export function pasosDe(id) {
   return `${sacar} De su fichero leemos ${a.lee}. Lo mínimo es la expansión y el número de cada carta.`
 }
 
-// Qué app parece un fichero por su cabecera (ya plegada), además de las que
-// reconoce `reconocerColumnas`. Solo para decirlo: no cambia cómo se lee.
 export function appDeCabecera(plegadas = []) {
   const tiene = (c) => plegadas.includes(c)
   if (tiene('simple name') || (tiene('product id') && tiene('printing'))) return 'tcgplayer'
@@ -43,9 +31,6 @@ export function appDeCabecera(plegadas = []) {
   return null
 }
 
-// Las filas que no casan, para arreglarlas a mano: un enlace para buscar cada
-// una en el catálogo (por nombre, o por expansión y número) y un CSV con ellas
-// para guardarlas y volver a intentarlo.
 export function busquedaDePerdida(p) {
   const e = p?.entrada || {}
   const q = [e.nombre, e.nombre ? '' : e.set || e.codigo, e.nombre ? '' : e.numero].filter(Boolean).join(' ').trim()

@@ -1,28 +1,3 @@
-// LA PESTAÑA «PRODUCTOS» DE MI COLECCIÓN (762, PR1 y PR2 de la ronda 3;
-// rehecha en la 769).
-//
-// PINGU, en la 762: «una nueva pestaña en Mi colección que sea productos…
-// la API se trae productos por expansiones». Y en la 769: «debería ser lo
-// mismo que cuando buscas una expansión: que se te abran los productos por
-// set, diferenciando entre occidental y japonés; y si clicas en la imagen o
-// en el texto, que te abra igual que una carta, en un lateral en el PC y el
-// pop-up en el móvil, con toda la info: el precio, el gráfico, el link
-// directo a Cardmarket y TCGplayer».
-//
-// Así que son tres cosas, como Expansiones:
-//   · LA ESTANTERÍA: arriba tus productos (por expansión), y debajo una
-//     baldosa por expansión con productos —logo, fecha o «preventa», cuántos
-//     hay y cuántos tienes—, del catálogo que elijas (Pokémon / Pokémon Japón).
-//   · UNA EXPANSIÓN: su cabecera con el logo, los tipos y la rejilla.
-//   · LA FICHA de un producto (`#mcProdFicha`): foto, lo que vale en cada
-//     sitio, las medias, los botones a Cardmarket y TCGplayer, su gráfica
-//     (la de las cartas, `js/carta-historial.js`, con la función
-//     `tcggo-historial-producto`) y tu «+». Al lado en un PC ancho, en
-//     ventana si no — la regla de la ficha de las cartas (la 740).
-//
-// Entra por `import()` al abrir la pestaña. Las tablas son de
-// supabase-migration-productos.sql (y la 769) y las llena `tcggo-productos`;
-// sin la migración la pestaña lo DICE («no se sabe»), no enseña «no hay».
 import { supabase } from '../supabase.js'
 import { hojaInyectada } from '../hoja.js'
 import { escapeHtml } from '../html.js'
@@ -38,17 +13,12 @@ import { misProductos, productosPorIds, buscarProductos } from '../productos-val
 import { esStockDeTienda } from './datos.js'
 
 const $ = (id) => document.getElementById(id)
-// Con `*` (769): las columnas por país son de una migración que puede no
-// estar todavía, y pedirlas por su nombre haría fallar la consulta ENTERA
-// (la 624). Con `*` llega lo que haya.
 export const COLUMNAS = '*'
 const euros = (n) => `${Number(n).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`
 // Al lado, como la ficha de una expansión (740): con ratón y sitio.
 export const CONSULTA_AL_LADO = '(min-width: 1400px) and (pointer: fine)'
 
 let ctx = null
-// Tus líneas (969: una por producto e IDIOMA, como las copias de una carta);
-// null = no se sabe (sin migración).
 let mios = null
 const copiasDe = (id) => (mios || []).filter((m) => m.product_id === id)
 const cuantosDe = (id) => copiasDe(id).reduce((n, m) => n + (Number(m.cantidad) || 0), 0)
@@ -66,15 +36,10 @@ let abiertoEnFicha = null
 let primeraVez = true
 let busqueda = '' // lo escrito en el buscador de la pestaña (968)
 let busquedaVersion = 0
-// Lo que TCGGO no cuelga de ninguna expansión nuestra (968): las latas de
-// Mega Charizard X e Y van en su episodio «Pokémon». Una baldosa para todas.
 export const ESPECIALES = 'especiales'
 const episodiosSinSet = () => [...(cuentaPorEpisodio?.keys() || [])].filter((ep) => !setsPorEpisodio.has(ep))
 const esEspecial = (ep) => ep === ESPECIALES
 
-// ── La base ──
-// La cuenta de lo tuyo vive en js/productos-valor.js (769): la usan también
-// el Panel y la portada, que no pintan tarjetas.
 export { misProductos, productosPorIds, valorParaElPanel } from '../productos-valor.js'
 
 // ── Pintar ──
@@ -84,8 +49,6 @@ function precioHtml(f) {
   return `<span class="mc-prod-precio">${escapeHtml(euros(p.valor))} <small>mín. ${escapeHtml(p.donde)}</small></span>`
 }
 
-// Lo que tienes, a la vista sobre la foto (766, PR1): ✓ si es uno, «×2» si
-// son más. El − y el + de debajo siguen siendo el mando.
 export function marcaDeTenerlo(cantidad) {
   const n = Number(cantidad) || 0
   if (n <= 0) return ''
@@ -116,8 +79,6 @@ function mandoDeLineaHtml(f, m, { conNombre = false } = {}) {
   return `<span class="mc-prod-mando"${idioma ? ` data-idioma-linea="${escapeHtml(idioma)}"` : ''}>${rotulo}<button type="button" class="mc-prod-boton" data-prod-menos="${f.id}" data-idioma="${escapeHtml(idioma)}" aria-label="Quitar uno de ${escapeHtml(f.name)}${nombre}">−</button><b class="mc-prod-cuantos" aria-label="Tienes ${n}${nombre}">×${n}</b><button type="button" class="mc-prod-boton" data-prod-mas="${f.id}" data-idioma="${escapeHtml(idioma)}" aria-label="Añadir otro de ${escapeHtml(f.name)}${nombre}">+</button></span>`
 }
 
-// Sin copias, «+ Añadir» (que pregunta el idioma); con las de un idioma, su
-// − y su +; con varios idiomas, «Tus copias» abre la ficha, donde va cada uno.
 function mandoHtml(f, copias = copiasDe(f.id)) {
   if (!copias.length) return `<span class="mc-prod-mando"><button type="button" class="mc-prod-anadir" data-prod-anadir="${f.id}" aria-label="Añadir ${escapeHtml(f.name)} a tu colección">+ Añadir</button></span>`
   if (copias.length === 1) return mandoDeLineaHtml(f, copias[0])
@@ -143,9 +104,6 @@ export function tarjetaDeProductoHtml(f, cantidad = cuantosDe(f.id), { conMando 
 function pintarTuyos() {
   const caja = $('mcProdTuyos')
   if (!caja) return
-  // En una tienda (1076, PINGU: «que no aparezcan arriba, no tiene mucho
-  // sentido»): lo suyo vive en el Stock. Aquí, una franja que lo cuenta y
-  // lleva allí; la estantería de debajo dice «N en stock» en cada expansión.
   if (esStockDeTienda()) {
     const n = (mios || []).reduce((t, m) => t + (Number(m.cantidad) || 0), 0)
     caja.innerHTML = n
@@ -160,8 +118,6 @@ function pintarTuyos() {
   const lista = mios.filter((m) => fichas.has(m.product_id) && mercadoDe(fichas.get(m.product_id)) === catalogoActual())
   pintarBandaDeProductos(lista)
   if (!lista.length) {
-    // Sin el «Todavía no tienes productos…» (1038, PINGU: «las letras y el
-    // título los quitaría»): la estantería de debajo ya lleva su «+ Añadir».
     caja.innerHTML = ''
     return
   }
@@ -173,8 +129,6 @@ function pintarTuyos() {
     ${gruposDeTuyos(lista).map((g) => `${g.set ? `<div class="mc-prod-set">${cabezaDeSetHtml(g.set)}</div>` : g.especial ? `<div class="mc-prod-set">${cabezaDeEspecialesHtml()}</div>` : ''}<div class="mc-prod-rejilla">${[...new Set(g.lista.map((m) => m.product_id))].map((id) => tarjetaDeProductoHtml(fichas.get(id))).join('')}</div>`).join('')}`
 }
 
-// LA BANDA (1217, la maqueta): los tuyos, lo que valen hoy y cuántos de los
-// que ya conocemos están en preventa. Va encima de la estantería.
 function pintarBandaDeProductos(lista) {
   const estante = $('mcProdEstante')
   if (!estante) return
@@ -234,8 +188,6 @@ function baldosaHtml(ep, s) {
   </button>`
 }
 
-// La de los productos especiales (968): la primera, para que se encuentre
-// (Sergio buscó las latas y no las vio), con su icono en vez de un logo.
 function baldosaEspecialesHtml() {
   const eps = episodiosSinSet()
   if (!eps.length) return ''
@@ -311,12 +263,6 @@ async function pintarCatalogo() {
   pintarMarcados()
 }
 
-// ── Seleccionar varios (1076) ──
-//
-// PINGU: «en los productos también debería tener» lo de seleccionar en bulk
-// y darle a añadir. Como en las cartas (la 1057): «Seleccionar» en la fila de
-// arriba, tocar marca, y abajo la barra de siempre (`.mc-sel`) con «Añadir»,
-// que pregunta el idioma UNA vez para todos y suma uno de cada.
 let marcados = null // Set de product_id, o null sin seleccionar
 const botonSeleccionarHtml = () => (ctx?.sesion && mios !== null ? `<button type="button" class="mc-chip-mando mc-prod-seleccionar" data-prodsel-abrir aria-pressed="${Boolean(marcados)}">${icons.checkSquare?.(16) || ''}<span>Seleccionar</span></button>` : '')
 function zonaVisible() {
@@ -376,15 +322,9 @@ async function anadirMarcados() {
   preguntarIdioma(ids[0], { varios: ids.length, alElegir: sumar })
 }
 
-// Cuántos productos tiene cada expansión del catálogo (808). La cuenta la
-// hace la base: pedir `episode_id` de toda la tabla volvía cortado a 1.000
-// filas SIN error (el tope de Supabase), y solo salían las expansiones de
-// esas filas — «hasta Stellar Crown, y hacia abajo hasta Evolutions».
 export async function cuentaDeProductos(cliente, mercado) {
   const { data, error } = await cliente.rpc('productos_por_expansion', { p_market: mercado })
   if (!error) return new Map((data || []).map((f) => [Number(f.episode_id), Number(f.productos) || 0]))
-  // Sin la migración de la 808: no hay `market`, todo es occidental, y se
-  // cuenta a trozos de 1.000 para no quedarse con el primero.
   if (mercado !== 'WEST') return new Map()
   const cuenta = new Map()
   for (let desde = 0; desde < 100_000; desde += 1000) {
@@ -396,13 +336,8 @@ export async function cuentaDeProductos(cliente, mercado) {
   return cuenta
 }
 
-// Los productos de una expansión de un catálogo: los ids de expansión de
-// TCGGO del japonés son otros que los del occidental, y sin el `market` un
-// japonés y un occidental con el mismo número se mezclarían.
 export async function productosDeExpansion(cliente, ep, mercado, columnas = COLUMNAS) {
   const r = await cliente.from('tcg_products').select(columnas).eq('episode_id', ep).eq('market', mercado).order('name').limit(500)
-  // 42703: la columna todavía no existe (falta la migración): lo de antes,
-  // que era todo occidental.
   if (r.error && (r.error.code === '42703' || /market/.test(r.error.message || ''))) {
     if (mercado !== 'WEST') return { data: [], error: null }
     return cliente.from('tcg_products').select(columnas).eq('episode_id', ep).order('name').limit(500)
@@ -430,10 +365,6 @@ async function cargarSets() {
     cuentasPorCatalogo.set(cat, cuenta)
   }
   cuentaPorEpisodio = cuentasPorCatalogo.get(cat)
-  // Los sets se piden aquí y no con `ctx.sets()`: esa lista deja fuera los
-  // ESCONDIDOS, y una expansión anunciada (la 756) está escondida hasta que
-  // salen sus cartas — justo la de los productos en preventa. Y por
-  // catálogo (769): el occidental o el japonés, sin cambiar el de la página.
   const { data: sets } = await supabase.from('tcg_sets').select('id,market,name,name_en,tcggo_id,release_date,card_count_total,logo_path,logo_tcggo,logo_scrydex,symbol_scrydex').eq('market', catalogoActual()).not('tcggo_id', 'is', null).limit(2000)
   const porEpisodio = new Map()
   for (const s of sets || []) {
@@ -446,9 +377,6 @@ async function cargarSets() {
   return true
 }
 
-// EN UNA TIENDA, LO SELLADO ES SU STOCK (1075): la misma pestaña apunta en
-// `tienda_stock` (estado «sellado»), con la forma de una línea de
-// `user_products` para que lo demás no cambie.
 const productoDeStock = (f) => ({ id: f.id, product_id: Number(f.product_id), idioma: f.idioma, cantidad: f.unidades, pagado: f.coste ?? null })
 async function misProductosDeTienda(tiendaId) {
   const { data, error } = await supabase.from('tienda_stock').select('id,product_id,idioma,unidades,coste').eq('tienda_id', tiendaId).not('product_id', 'is', null).gt('unidades', 0)
@@ -472,9 +400,6 @@ async function cambiarEnStock(id, idioma, linea, nueva) {
   mios = linea ? mios.map((m) => (m === linea ? productoDeStock(r.data) : m)) : [...mios, productoDeStock(r.data)]
 }
 
-// Uno más o uno menos de UNA línea: producto + idioma (969). La línea que
-// ya existe se toca por su id (vale con y sin la migración); una nueva se
-// inserta con su idioma, y sin la columna todavía, sin él.
 async function cambiarCantidad(id, idioma, paso) {
   if (!ctx.sesion || ctx.sesion.local) return showToast('Entra con tu cuenta para apuntar tus productos.', 'error')
   const linea = copiasDe(id).find((m) => (m.idioma || '') === (idioma || ''))
@@ -508,17 +433,12 @@ async function cambiarCantidad(id, idioma, paso) {
     return showToast(err.message || 'No se ha podido guardar.', 'error')
   }
   pintarTuyos()
-  // Se repinta lo que se ha tocado, sin volver a pedir: la tarjeta del
-  // catálogo y, si está abierta, su ficha.
   const f = fichas.get(id)
   if (f) for (const t of document.querySelectorAll(`#mcProdRejilla [data-prod="${id}"], #mcProdResultados [data-prod="${id}"]`)) t.outerHTML = tarjetaDeProductoHtml(f)
   if (marcados) pintarMarcados()
   if (abiertoEnFicha === id) pintarMandoDeFicha(f)
 }
 
-// ── ¿En qué idioma lo tienes? (969) ──
-// Como al añadir una carta: se elige antes de apuntarlo. En el japonés solo
-// hay uno, y no se pregunta. Se recuerda el último que elegiste.
 function idiomaRecordado() {
   try { return localStorage.getItem(CLAVE_IDIOMA) || 'es' } catch { return 'es' }
 }
@@ -564,10 +484,6 @@ function preguntarIdioma(id, { varios = 0, alElegir = null } = {}) {
   d.querySelector('.recordado')?.focus()
 }
 
-// ── El buscador de la pestaña (968) ──
-// Con algo escrito, la estantería se aparta y salen los productos del
-// catálogo que se mira; vacío, vuelve. Lo que llega tarde de una búsqueda
-// vieja no se pinta encima de la nueva (la 663).
 async function pintarBusqueda() {
   const enBusqueda = busqueda.length >= 2
   $('mcProdBusqueda')?.classList.toggle('hidden', !enBusqueda)
@@ -594,8 +510,6 @@ async function pintarBusqueda() {
   pintarMarcados()
 }
 
-// Lo que viene en la dirección, la primera vez (968): `producto` abre su
-// ficha (desde el buscador de arriba) y `q` deja la búsqueda puesta.
 async function deLaDireccion() {
   const params = new URLSearchParams(location.search)
   const q = (params.get('q') || '').trim()
@@ -635,10 +549,6 @@ function pintarMandoDeFicha(f) {
       : mandoHtml(f, [])
 }
 
-// LO QUE PAGASTE, en cada línea de la ficha (1276, «que se pueda añadir el
-// valor pagado por el producto sellado»). Por unidad, como el de una carta;
-// en una tienda es el coste de esa línea de su stock. Se guarda al salir del
-// campo (`guardarPagado`).
 function pagadoDeLineaHtml(f, m) {
   if (!m?.id) return ''
   const idioma = m.idioma ? ` en ${nombreDeIdioma(m.idioma).toLowerCase()}` : ''
@@ -646,8 +556,6 @@ function pagadoDeLineaHtml(f, m) {
   return `<label class="mc-prodf-pagado"><span>${esStockDeTienda() ? 'Coste' : 'Pagaste'}</span><input type="text" inputmode="decimal" autocomplete="off" placeholder="€ / ud." value="${escapeHtml(valor)}" data-prod-pagado="${escapeHtml(String(m.id))}" data-prod="${f.id}" aria-label="${escapeHtml(`${esStockDeTienda() ? 'Coste' : 'Lo que pagaste'} por unidad de ${f.name}${idioma} (€)`)}" /></label>`
 }
 
-// Un importe como se escribe en el campo: «18,50», sin el símbolo ni puntos
-// de miles (lo lee `dineroDe` al guardar).
 const importeDeCampo = (n) => Number(n).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false })
 
 // Lo pagado en total y lo que valen hoy esas mismas unidades.
@@ -659,8 +567,6 @@ function balanceDeFichaHtml(f, copias) {
   return `<p class="mc-prodf-balance"><span>${esStockDeTienda() ? 'Coste' : 'Pagaste'} <b>${escapeHtml(euros(b.pagado))}</b></span>${b.vale != null ? `<span>Hoy vale <b>${escapeHtml(euros(b.vale))}</b></span>${dif ? `<span class="mc-prodf-dif ${signo}">${dif > 0 ? '+' : '−'}${escapeHtml(euros(Math.abs(dif)))}</span>` : ''}` : '<span>Sin precio de hoy para comparar</span>'}</p>`
 }
 
-// Guarda lo que pagaste en una línea: se pinta ya y, si la base dice que no,
-// vuelve a lo de antes con su aviso (896).
 async function guardarPagado(campo) {
   const id = campo.dataset.prodPagado
   const linea = (mios || []).find((m) => String(m.id) === id)
@@ -688,8 +594,6 @@ async function guardarPagado(campo) {
   showToast(valor == null ? 'Quitado lo que pagaste.' : esStockDeTienda() ? 'Coste guardado.' : 'Guardado lo que pagaste.', 'success')
 }
 
-// Solo el balance: repintar el mando entero se llevaría el campo que estás
-// escribiendo.
 function pintarBalanceDeFicha(f) {
   const sitio = $('mcProdFichaMando')
   if (!sitio || !f) return
@@ -729,18 +633,12 @@ export function fichaDeProductoHtml(f, s = null) {
     <div class="carta-historial hidden" id="mcProdHistorial"></div>`
 }
 
-// EL PVP (1026): el oficial de Europa y a cuánto está hoy de él. Es una
-// chapa al lado del tipo; sin PVP no hay chapa, y sin precio de hoy solo el PVP.
 function pvpHtml(f, p = precioDeProducto(f)) {
   if (f?.pvp_eur == null) return ''
   const rel = relacionConPvp(p?.valor, f.pvp_eur)
   return `<span class="mc-prod-pvp" title="Precio de venta recomendado en Europa">PVP ${escapeHtml(euros(f.pvp_eur))}${rel ? ` · ${escapeHtml(rel.texto)}` : ''}</span>`
 }
 
-// ── Qué lleva dentro y en qué viene (1026) ──
-// Las dos lecturas de `tcg_product_contenido`: lo que cuelga de este producto
-// y los productos de los que cuelga este. `null` = no se sabe (sin la
-// migración, o la base no contesta): no se pinta nada, ni «no lleva nada».
 async function contenidoDe(id) {
   const [dentro, padres] = await Promise.all([
     supabase.from('tcg_product_contenido').select('*').eq('product_id', id).order('cantidad', { ascending: false }).order('nombre').limit(200),
@@ -752,8 +650,6 @@ async function contenidoDe(id) {
 
 const fotoHtml = (src, extra = '') => `<span class="mc-prodc-foto">${src ? `<img src="${escapeHtml(src)}" alt="" width="44" height="44" loading="lazy" onerror="this.remove()" />` : ''}${extra}</span>`
 
-// «Qué lleva dentro»: una fila por cosa (las que son productos nuestros se
-// abren), y la cuenta del pack contra lo suelto (`cuentaDelPack`).
 function contenidoHtml(f, dentro) {
   if (!dentro.length) return ''
   const filas = dentro.map((c) => {
@@ -778,8 +674,6 @@ function contenidoHtml(f, dentro) {
   return `<section class="mc-prodc-bloque"><h3>Qué lleva dentro</h3><div class="mc-prodc-lista">${filas.join('')}</div>${cuentaHtml}</section>`
 }
 
-// «Viene en»: los packs que llevan este producto, con lo que sale cada
-// unidad dentro, los mejores primero; cinco a la vista y «Ver más».
 const VIENE_EN_A_LA_VISTA = 5
 function vieneEnHtml(f, padres) {
   const lista = padres
@@ -795,10 +689,6 @@ function vieneEnHtml(f, padres) {
   return `<section class="mc-prodc-bloque"><h3>Viene en</h3><div class="mc-prodc-lista">${filas.join('')}</div>${mas}<p class="mc-prodc-nota">Lo que sale cada uno cuenta solo las unidades de este producto: en un pack con más cosas es orientativo.</p></section>`
 }
 
-// Llega después de pintar la ficha y no empuja nada mientras no haya nada
-// (su hueco está escondido). Lo de una ficha vieja no se mete en la nueva
-// (la 663). Los productos de dentro y los padres se piden para poder abrir
-// su ficha desde la fila.
 async function pintarContenido(f) {
   const caja = $('mcProdContenido')
   if (!caja || !f) return
@@ -830,8 +720,6 @@ function abrirFicha(id) {
     if (alLado) d.show()
     else d.showModal()
   }
-  // Su gráfica, la de las cartas; llega después y no empuja nada (su hueco
-  // está escondido hasta que hay línea).
   const caja = $('mcProdHistorial')
   void import('../carta-historial.js')
     .then(({ montarHistorial }) => (abiertoEnFicha === id ? montarHistorial(caja, String(id), () => 'en', { url: `/.netlify/functions/tcggo-historial-producto?product=${encodeURIComponent(id)}` }) : null))
@@ -845,8 +733,6 @@ export async function abrir(contexto) {
   if (!montado) {
     montado = true
     const panel = $('mcPanelProductos')
-    // El «+», el «−» y abrir la ficha: en la pestaña y en la propia ficha.
-    // Devuelve si el clic era suyo.
     const clicEnProductos = (e) => {
       // Seleccionando, tocar un producto lo marca (y no abre ni suma).
       if (marcados && e.target.closest('#mcPanelProductos .mc-prod[data-prod]')) {

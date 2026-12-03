@@ -1,11 +1,3 @@
-// MODO «ENSEÑAR» (725, X15 de la lista): la colección a pantalla completa,
-// una carta cada vez y grande, para enseñarla en persona —en la mesa de la
-// tienda, al de al lado—. Se pasa con las flechas, deslizando o tocando
-// los lados, y se sale con Esc o con la ✕.
-//
-// Y LA MEDALLA DE UN SET COMPLETO (725, X9): cuando la carta que acabas de
-// añadir es la que faltaba, sale la mascota con su medalla. Una vez por set
-// y por navegador: quitarla y volverla a poner no es completarlo otra vez.
 import { escapeHtml } from '../html.js'
 import { icons } from '../icons.js'
 import { decidirGesto } from './gestos-ficha.js'
@@ -52,16 +44,12 @@ export function abrirEnsenar(cartas, { inicio = 0, doc = document, win = window 
     i = j
     pintar()
   }
-  // Los oyentes se cambian en cada apertura (`on…`): la lista de cartas es
-  // otra y no pueden apilarse.
   d.onclick = (e) => {
     const b = e.target.closest('[data-ensenar]')
     if (!b) return
     if (b.dataset.ensenar === 'cerrar') return d.close()
     ir(Number(b.dataset.ensenar))
   }
-  // En el documento y no en el diálogo: al llegar a la última, su flecha
-  // se apaga, el foco se cae del diálogo y sus teclas dejarían de llegar.
   doc.removeEventListener('keydown', d.__teclas || (() => {}))
   d.__teclas = (e) => {
     if (!d.open) return
@@ -108,12 +96,6 @@ function apuntarCelebrado(setId, almacen = globalThis.localStorage) {
   } catch {}
 }
 
-// `logo` y `compartir` (784, MV4): confeti con los colores del logo, la
-// medalla que gira hasta su sitio y un botón que comparte la lista del set.
-// Desde la 1399 es la pantalla de las celebraciones (js/celebrar-momento.js,
-// por import()), con el logo del set arriba. SIN capa (`modal: false`): la
-// carta que lo completa acaba de entrar con su aviso de Deshacer, y una capa
-// encima lo dejaría sin poder pulsar; la hoja la deja libre por abajo.
 export async function celebrarSetCompleto({ setId, nombre, total, logo = null, compartir = null }) {
   if (!setId || yaCelebrado(setId)) return null
   apuntarCelebrado(setId)
@@ -140,11 +122,6 @@ export async function celebrarSetCompleto({ setId, nombre, total, logo = null, c
   })
 }
 
-// «AÑADIDA», DICHO CON EL PROPIO BOTÓN (728, V4 de la lista). Al añadir, el
-// «+» de esa carta rebota, se vuelve una marca verde un momento y suelta un
-// «+1». Con «menos movimiento» el CSS no lo mueve y la marca se queda
-// quieta lo mismo. Se quita con un temporizador y NO con `animationend`,
-// que con «menos movimiento» no llega (la 313).
 export function celebrarAnadida(raiz, cardId, { win = window } = {}) {
   if (!raiz || !cardId) return 0
   const botones = [...raiz.querySelectorAll(`[data-anadir="${CSS.escape(cardId)}"]`)]
@@ -162,9 +139,6 @@ export function celebrarAnadida(raiz, cardId, { win = window } = {}) {
       uno.remove()
     }, 900)
   }
-  // Y la carta vuela a tu colección (784, MV3): a la pestaña del Panel de la
-  // burbuja. Una por lote: si se añaden varias seguidas (ráfaga, selección),
-  // vuela la primera y las demás no marean.
   const img = botones[0]?.closest('.mc-bolsillo, .mc-rejilla-celda, .mc-resultado')?.querySelector('img')
   const destino = raiz.ownerDocument.querySelector('#mcMenu [data-pestania="resumen"]')
   const ahora = Date.now()

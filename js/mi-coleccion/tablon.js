@@ -1,14 +1,3 @@
-// El tablón de cambios: quién encaja contigo (tanda 376).
-//
-// Pinta, y por eso su CSS va en `css/mi-coleccion.css` —la hoja de la
-// página que lo carga— y no en `components.css`. Entra por un
-// `import()` dinámico desde `js/mi-coleccion.js`: la pestaña de cambios
-// no la abre casi nadie en su primera visita, y el barrido de la 299
-// sigue los dinámicos desde la 307, así que esto está contado.
-//
-// Desde la 773 son los CRUCES: una tarjeta por persona con las dos mitades
-// del trato (`cruzarPorPersona`, `cruceHtml`). Lo que das y lo que buscas
-// tienen su vista propia en Deseos y cambios.
 import { escapeHtml, getInitial, avatarStyle, profileUrl } from '../app.js'
 import { icons } from '../icons.js'
 import { idiomaDe, estadoDe, varianteDe } from '../cardmarket.js'
@@ -24,23 +13,8 @@ const nombreDe = (c) => nombreDeCarta(c) || '—'
 import { senasDe, borradorDe, borradorDeCruce } from './borrador-cruce.js'
 export { senasDe, borradorDe, borradorDeCruce }
 
-// ── LOS CRUCES, POR PERSONA (tanda 773) ──
-//
-// Una tarjeta por persona con las DOS mitades del trato lado a lado: lo que
-// te da (de tu lista) y lo que le das (de la suya). Antes eran dos tablones
-// —«dan lo que buscas» y «buscan lo que das»— y la misma persona salía en
-// los dos sin que se viera que era un cambio cerrado. Primero los cruces
-// perfectos (los dos tenéis algo del otro), luego quien más cartas mueve.
-// LO QUE YA ESTÁ EN UN TRATO NO SE OFRECE OTRA VEZ (1241, PINGU: «sale uno de
-// los que está en curso… si está en curso, no debería salir»): de cada persona
-// se quitan las cartas que ya van en un trato VIVO con ella (enviado o
-// aceptado), las suyas de lo que te da y las tuyas de lo que le das. Quien se
-// queda sin nada no sale. `tratos`: [{ de, para, estado, items: [{ quien,
-// card_id, cantidad }] }].
 export function sinLoDeTratosVivos(tiene = [], busca = [], tratos = [], yo = null) {
   const ya = new Set()
-  // Y tus copias prometidas en cualquier trato vivo (la regla de la 1109): si
-  // ya no te queda ninguna libre, tampoco se le ofrece a otra persona.
   const prometidas = new Map()
   for (const o of tratos || []) {
     if (o?.estado !== 'enviada' && o?.estado !== 'aceptada') continue
@@ -87,23 +61,16 @@ export function cruzarPorPersona(tiene = [], busca = []) {
       String(a.username || '').localeCompare(String(b.username || ''), 'es'))
 }
 
-
 function tiraHtml(filas, cartas, max = 6) {
   return `<ul class="mc-cruce-tira">${filas.slice(0, max).map((f) => {
     const c = cartas.get(f.card_id)
     const escaneo = atributosDeEscaneo(cadenaDeEscaneo(c))
     const nombre = nombreDe(c)
-    // La versión, a la vista (1047): la Holo de alguien no es la Normal que
-    // buscas. Con la chapa de toda la web (1047c), también la Normal; en una
-    // miniatura de 44 px, solo su redondel.
     const version = chapaDeVersionHtml(f.variante || 'normal', { nombre: false })
     return `<li><a class="mc-cruce-carta" href="${c ? escapeHtml(rutaDeCarta(c)) : '#'}"${c ? ` data-carta="${escapeHtml(c.id)}"` : ''} title="${escapeHtml(`${nombre} · ${senasDe(f)}`)}" aria-label="${escapeHtml(`${nombre} · ${senasDe(f)}`)}"><span class="mc-carta-sinfoto">${escapeHtml(nombre)}</span>${escaneo ? `<img ${escaneo} alt="" width="245" height="342" loading="lazy" />` : ''}${version}</a></li>`
   }).join('')}${filas.length > max ? `<li class="mc-cruce-mas">+${filas.length - max}</li>` : ''}</ul>`
 }
 
-// Las cartas de un lado con su NOMBRE, su número y lo que vale (1100, de
-// «Cambios más claros»: «ver qué cartas son sin abrir nada»). Tres como
-// mucho; las demás, «+N más».
 function nombresHtml(filas, { cartas, valor, euros }, max = 3) {
   return `<ul class="mc-cruce-nombres">${filas.slice(0, max).map((f) => {
     const c = cartas.get(f.card_id)
@@ -116,16 +83,10 @@ function nombresHtml(filas, { cartas, valor, euros }, max = 3) {
   }).join('')}${filas.length > max ? `<li class="mc-cruce-mas-n">+${filas.length - max} más</li>` : ''}</ul>`
 }
 
-// Lo que se hace con cada grupo de cruces (1100): un cruce perfecto es un
-// cambio; quien tiene lo que buscas, una compra; quien busca lo que das, una
-// venta. La propuesta se abre en ese modo sola (`tipoDe`, 1099).
 export const verboDe = (p, corto = false) => (p.perfecto
   ? (corto ? 'Proponer' : 'Proponer cambio')
   : p.teDa.length ? (corto ? 'Comprar' : 'Proponer compra') : (corto ? 'Vender' : 'Ofrecer en venta'))
 
-// La balanza de un cruce (1042): qué parte del total pone cada lado y la
-// frase que lo dice. Sin precio en ninguno de los dos lados no hay balanza
-// (null): una barra a medias diría que valen lo mismo, y no se sabe.
 export function balanzaDe(recibes, das, euros) {
   const total = (recibes || 0) + (das || 0)
   if (!total) return null
@@ -141,10 +102,6 @@ const avatarDe = (p, nombre) => `<a class="mini-avatar" href="${escapeHtml(profi
 const iconosDe = (p, nombre) => `<button type="button" class="mc-cruce-ico mc-cambio-escribir" data-escribir="${escapeHtml(p.user_id)}" data-direccion="cruce" aria-label="Escribir a ${escapeHtml(nombre)}" title="Escribir">${icons.mail(18)}</button>
       <a class="mc-cruce-ico" href="${escapeHtml(profileUrl(p))}?ver=cambios" aria-label="Su perfil" title="Su perfil">${icons.user(18)}</a>`
 
-// Las dos mitades y la balanza de un cruce: lo de dentro de la tarjeta
-// grande, que es también lo que enseña una fila al desplegarla (1044).
-// `valor(f)` es lo que vale una copia (o null): la página sabe de precios,
-// este módulo no.
 function ladosHtml(p, { cartas, valor, euros }) {
   const suma = (filas) => filas.reduce((a, f) => a + (valor(f) || 0), 0)
   const recibes = suma(p.teDa)
@@ -167,9 +124,6 @@ function ladosHtml(p, { cartas, valor, euros }) {
     </div>`
 }
 
-// La tarjeta grande, con las dos mitades y la balanza en medio: el cruce
-// PERFECTO (los dos tenéis algo del otro) y, desde la 1044, el primero de la
-// lista sea cual sea.
 export function cruceHtml(p, op) {
   const nombre = p.display_name || p.username || 'Alguien'
   return `<article class="mc-cruce${p.perfecto ? ' perfecto' : ''}" data-cruce="${escapeHtml(p.user_id)}">
@@ -190,12 +144,6 @@ export function cruceHtml(p, op) {
   </article>`
 }
 
-// Los demás (1042), en una fila: quién, qué mueve y cuánto vale, «Proponer»
-// y escribir. Plegada (1044, PINGU: «si no, no lo ves hasta que le propones
-// el cambio»): tocarla en cualquier sitio que no sea un botón o un enlace
-// despliega debajo lo mismo que la tarjeta grande (`ladosHtml`). El que
-// pliega y despliega es el botón de la flecha (`data-desplegar`), para el
-// teclado y el lector; el resto de la fila le pasa el toque.
 export function cruceFilaHtml(p, op) {
   const { cartas, valor, euros } = op
   const nombre = p.display_name || p.username || 'Alguien'
@@ -222,13 +170,6 @@ export function cruceFilaHtml(p, op) {
   </article>`
 }
 
-// LA TARJETA DE UNA PERSONA (1208, de «Lo de la portada en el resto de la
-// web», PINGU: «el tema de cruces está muy anticuado»). Todas iguales, en
-// rejilla: quién es y cuántas cartas encajan, en dos lados lo que te da y lo
-// que le das (la foto, el nombre y el precio de cada carta, 1100) con la
-// balanza en medio (1042), y abajo escribir, su perfil y proponer. Antes el primero iba en grande con los
-// nombres y los demás plegados en filas (1044): había que desplegar para ver
-// qué cartas eran.
 export function cruceTarjetaHtml(p, op) {
   const nombre = p.display_name || p.username || 'Alguien'
   const encajan = p.teDa.length + p.leDas.length
@@ -252,13 +193,6 @@ export function cruceTarjetaHtml(p, op) {
   </article>`
 }
 
-// La tarjeta de Cruces como la maqueta (1213, PINGU: «la parte de cruces, a
-// medio cambiar»): cada lado son las FOTOS de sus cartas (desde la 1222, UNA
-// fila de tres casillas como mucho: tres cartas, o dos y «+N», para que todas
-// las tarjetas midan lo mismo), con el precio de cada una en pequeño debajo; el nombre va en la
-// etiqueta de la foto (se lee al pasar y con el lector), no escrito al lado.
-// Debajo, una línea: «Unos 46 € por lado» si los dos lados se parecen, o la
-// balanza fina de la 1042 con quién pone más.
 function fotosHtml(filas, { cartas, valor, euros }, max = 4, { lado = '', nuevas = null } = {}) {
   return `<ul class="mc-cruce-fotos">${filas.slice(0, max).map((f) => {
     const nueva = Boolean(nuevas?.has(claveDeFila(lado, f)))
@@ -271,8 +205,6 @@ function fotosHtml(filas, { cartas, valor, euros }, max = 4, { lado = '', nuevas
   }).join('')}${filas.length > max ? `<li class="mc-cruce-mas">+${filas.length - max}</li>` : ''}</ul>`
 }
 
-// «Unos 46 € por lado» cuando los dos lados se llevan menos de un 15 %; si
-// no, null y manda la balanza. Puro.
 export function porLado(recibes, das, euros) {
   if (!recibes || !das) return null
   const mayor = Math.max(recibes, das)

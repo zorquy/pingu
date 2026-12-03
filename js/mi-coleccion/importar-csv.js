@@ -1,39 +1,7 @@
-// Importar una colección desde un CSV (tanda 580).
-//
-// Quien ya tiene dos mil cartas apuntadas en Dex, en Collectr o en una
-// hoja de cálculo no las va a meter a mano: ESA es la barrera de entrada
-// de /mi-coleccion, más que cualquier botón. Y cada app exporta a su
-// manera —columnas con otro nombre, otro orden, «Near Mint» donde
-// nosotros decimos NM, «025/198» donde nosotros guardamos «25»—, así que
-// esto no lee «el formato de Dex»: lee UN CSV cualquiera y reconoce cada
-// columna por su nombre, con todos los sinónimos que se han visto.
-//
-// ── LO QUE HACE FALTA PARA ENCONTRAR UNA CARTA ──
-//
-// La EXPANSIÓN y el NÚMERO. El nombre solo confirma: hay cuarenta
-// Pikachus y «Pikachu» a secas no es una carta. La expansión se admite
-// de tres maneras, porque cada app da una: el código de TCG Live («SVI»,
-// «PAF»), nuestro id («sv1», «sv4pt5») o el nombre («Paldea Evolved»,
-// con o sin «Scarlet & Violet:» delante). Si el fichero trae un id de
-// TCGdex («sv8-1»), gana sobre todo lo demás.
-//
-// ── NADA SE ADIVINA A MEDIAS ──
-//
-// Una fila que no se encuentra no se mete «parecida»: se devuelve con su
-// motivo y se enseña antes de guardar nada. Es la lección de la 505: un
-// nombre que coincide confirma; uno que no coincide no concluye nada.
-//
-// Sin DOM y sin Supabase: `emparejar` recibe los sets y una función que
-// trae las cartas de uno, así que se prueba en Node con listas a mano.
 import { normalizeSearch } from '../texto.js'
 import { nombreDeCarta } from '../catalogo-series.js'
 import { CASAS } from './gradeo.js'
 
-// ── 1. Leer el CSV ──
-
-// Con qué se separa: la coma de todo el mundo, el punto y coma del Excel
-// en español, el tabulador de un «pegar desde la hoja». Se decide por la
-// PRIMERA línea, contando cuál aparece más fuera de comillas.
 export function separadorDe(texto) {
   const primera = String(texto || '').split(/\r?\n/, 1)[0] || ''
   let mejor = ','
@@ -50,9 +18,6 @@ export function separadorDe(texto) {
   return mejor
 }
 
-// Un CSV a filas de celdas. Entiende comillas (y la comilla doblada que
-// escapa otra), saltos de línea dentro de una celda, CRLF y el BOM que
-// Excel pone delante. Las filas vacías se saltan.
 export function leerCsv(texto, sep = separadorDe(texto)) {
   const s = String(texto || '').replace(/^﻿/, '')
   const filas = []
@@ -85,18 +50,8 @@ export function leerCsv(texto, sep = separadorDe(texto)) {
   return filas.map((f) => f.map((c) => c.trim()))
 }
 
-// ── 2. Reconocer las columnas ──
-
-// Cada campo nuestro y los nombres con los que lo llaman las demás apps,
-// ya plegados (minúsculas, sin tildes). El orden importa: cuando dos
-// nombres de columna casan con el mismo campo se queda el primero que
-// aparezca en el fichero.
 const SINONIMOS = {
   id: ['tcgdex_id', 'tcgdex id', 'card_id', 'card id', 'id', 'id carta', 'identificador'],
-  // El id de PRODUCTO de Cardmarket (1459). No es nuestro id, pero lo
-  // tenemos al lado de cada carta (`cm_id_product_propio`, y por versión en
-  // `tcg_card_versions.cm_id_product`), así que casa sin set ni número: es
-  // lo que traen el export de Cardmarket y el de TheHobbyClub.
   cardmarket: ['cardmarket_id', 'cardmarket id', 'cardmarketid', 'idproduct', 'id product', 'cm_id', 'cm id', 'id de cardmarket'],
   nombre: ['name', 'card name', 'card_name', 'card', 'carta', 'nombre', 'pokemon', 'pokémon'],
   set: ['set', 'set name', 'set_name', 'expansion', 'expansión', 'expansion name', 'coleccion', 'colección', 'edition'],
@@ -113,8 +68,6 @@ const SINONIMOS = {
   precioCompra: ['purchase price', 'purchase_price', 'price paid', 'paid', 'precio de compra', 'precio compra', 'precio_compra', 'lo que pagaste', 'lo que pagaste (€)', 'buy price', 'cost', 'coste'],
   valor: ['tu valor', 'tu valor (€)', 'valor_manual', 'valor manual', 'my value', 'custom price', 'custom value'],
   notas: ['notes', 'note', 'notas', 'comment', 'comments', 'comentario'],
-  // Las de una tienda (1068): a cuánto lo vende, dónde está y si se enseña.
-  // Mi colección no las usa; el importador del stock, sí.
   precioVenta: ['pvp', 'precio venta', 'precio de venta', 'precio_venta', 'sell price', 'selling price', 'sale price', 'tu precio', 'tu precio (€)'],
   ubicacion: ['ubicacion', 'ubicación', 'location', 'donde esta', 'dónde está', 'storage'],
   visible: ['visible', 'escaparate', 'en escaparate'],
@@ -122,16 +75,6 @@ const SINONIMOS = {
 
 const plegar = (t) => normalizeSearch(t).replace(/\s+/g, ' ').trim()
 
-// ── TheHobbyClub (tanda 1459) ──
-//
-// Su export no se deja leer con los sinónimos: «estado» es si la TIENES
-// (`have`) o te FALTA (`missing`) en una de sus colecciones, el estado de la
-// carta va en «estado_carta», el nombre de la colección va antes que el del
-// set y «numero» es SU id («me55c_es-203», o el de Cardmarket en lo que solo
-// vende Cardmarket). Así que cuando la cabecera es la suya, cada columna se
-// coge por su nombre exacto. Un usuario llegó con 3.226 filas y no casaba
-// ninguna («no conozco la expansión «30 aniversario Classic»», que era el
-// nombre de SU colección).
 const COLUMNAS_THC = {
   coleccion: 'coleccion',
   tiene: 'estado',
@@ -149,8 +92,6 @@ const COLUMNAS_THC = {
 }
 export const esDeTheHobbyClub = (plegadas) => ['coleccion', 'carta', 'estado_carta', 'cardmarket_id'].every((c) => plegadas.includes(c))
 
-// De una cabecera a {campo: índice}. Devuelve también qué app parece
-// —solo para decirlo en pantalla— y qué columnas se quedan sin usar.
 export function reconocerColumnas(cabecera) {
   const columnas = {}
   const plegadas = cabecera.map(plegar)
@@ -184,8 +125,6 @@ export function reconocerColumnas(cabecera) {
   return { columnas, origen, sinUsar }
 }
 
-// Lo mínimo para encontrar una carta: el id (el nuestro o el de Cardmarket),
-// o la expansión (de cualquier manera) con el número.
 export function faltanColumnas({ columnas }) {
   if (columnas.id !== undefined || columnas.cardmarket !== undefined) return []
   const faltan = []
@@ -194,12 +133,6 @@ export function faltanColumnas({ columnas }) {
   return faltan
 }
 
-// ── 3. Traducir cada celda a lo nuestro ──
-
-// Cardmarket contra el resto del mundo. Collectr y TCGplayer usan la
-// escala americana (NM, LP, MP, HP, DMG) y Cardmarket la europea (MT, NM,
-// EX, GD, LP, PL, PO); no son las mismas casillas, así que se traduce al
-// escalón más parecido y nunca hacia arriba.
 const ESTADOS = [
   [/^(mt|mint|m|gem mint|menta)$/, 'MT'],
   [/^(nm|near ?mint|nm\/m|nm-mt|casi nueva|nueva)$/, 'NM'],
@@ -224,8 +157,6 @@ const IDIOMAS = [
   [/^(it|ita|italian|italiano)$/, 'it'],
   [/^(pt|por|portuguese|portugues|portugués|br|pt-br)$/, 'pt'],
   [/^(ja|jp|jpn|japanese|japones|japonés)$/, 'ja'],
-  // TheHobbyClub dice «KO» y «ZH» (1459): sin ellas, una coreana entraba
-  // con el idioma por defecto, es decir, como española.
   [/^(ko|kor|korean|coreano)$/, 'ko'],
   [/^(zh|chi|chinese|chino|zh-tw|zh-cn)$/, 'zh'],
 ]
@@ -236,9 +167,6 @@ export function idiomaDe(texto, porDefecto = 'es') {
   return porDefecto
 }
 
-// Una versión que no se entiende es «normal», que es la que existe casi
-// siempre (la 564). «Unlimited» y «Standard» son la normal con otro
-// nombre; «Reverse Holofoil», «Holofoil» y «1st Edition» son las otras.
 export function varianteDe(texto) {
   const t = plegar(texto)
   if (/reverse|rev\b|rh\b|reverso/.test(t)) return 'reverse'
@@ -247,12 +175,6 @@ export function varianteDe(texto) {
   return 'normal'
 }
 
-// Las versiones de TheHobbyClub van en camelCase («reverseHolofoil»,
-// «firstEditionHolofoil», «cardmarket_only_rh»). Se parten en palabras y se
-// llevan a las cuatro de siempre; lo que es un SELLO o una versión que
-// nuestro catálogo no separa («leagueStamp», «cardmarket_only») va como la
-// normal o la reverse, y lo dice `selloDeTheHobbyClub` para apuntarlo en la
-// nota de la copia, que no se pierda.
 const palabrasThc = (t) => String(t || '').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').toLowerCase().trim()
 export function varianteDeTheHobbyClub(texto) {
   const t = palabrasThc(texto)
@@ -280,9 +202,6 @@ export function selloDeTheHobbyClub(texto) {
   return SELLOS_THC[t] || `Versión de TheHobbyClub: ${String(texto).trim()}`
 }
 
-// SU número: «me55c_es-203» (su set, guion, el número), «xyp-XY209», o el id
-// de Cardmarket a secas en lo que solo vende Cardmarket — eso no es un
-// número de carta y se deja vacío.
 export function numeroDeTheHobbyClub(texto, cardmarket = null) {
   const t = String(texto || '').trim()
   if (!t || (cardmarket && t === String(cardmarket)) || /^\d{5,}$/.test(t)) return ''
@@ -290,19 +209,12 @@ export function numeroDeTheHobbyClub(texto, cardmarket = null) {
   return numeroDe(i > 0 ? t.slice(i + 1) : t)
 }
 
-// El nombre como lo escribe Cardmarket (y TheHobbyClub, que lo copia):
-// «Arceus VSTAR [Trinity Nova | Starbirth]». Lo de los corchetes son sus
-// ataques: para comparar con nuestro nombre, fuera.
 export const nombreSinCorchetes = (n) => String(n || '').replace(/\s*\[[^\]]*\]/g, '').replace(/\s+/g, ' ').trim()
 
-// «PSA 10», «CGC 9.5», o la casa y la nota por separado. Lo que no es una
-// casa que conozcamos se guarda tal cual, recortado: es texto libre.
 export function gradeoDe(casa, nota) {
   const c = String(casa || '').trim()
   const n = String(nota || '').trim()
   if (!c && !n) return null
-  // Solo con casa: `startsWith('')` es verdad para todo, y «PSA 8» en una
-  // sola celda saldría «PSA PSA 8».
   const conocida = c ? CASAS.find((x) => x.id.toLowerCase() === c.toLowerCase() || plegar(x.nombre).startsWith(plegar(c))) : null
   if (conocida && n) return `${conocida.id} ${n}`.slice(0, 20)
   // «PSA 10» en una sola celda, o solo una nota sin casa.
@@ -324,22 +236,11 @@ export function numeroDe(texto) {
   return String(texto || '').trim().split('/')[0].trim()
 }
 
-// Para COMPARAR: minúsculas y sin ceros a la izquierda en cada tramo de
-// dígitos, como `numeroComparable` de netlify/lib/scrydex.mjs — «025»,
-// «25» y «TG01/TG30» tienen que casar con nuestro `local_id`.
 export function numeroComparable(n) {
   const s = String(n ?? '').trim().toLowerCase()
   return s ? s.replace(/\d+/g, (d) => String(Number(d))) : ''
 }
 
-// De las filas leídas a entradas con nuestros nombres. `idiomaSiFalta` es
-// lo que se elige en pantalla cuando el fichero no trae idioma: un CSV
-// de Collectr no lo dice, y suponer «es» o «en» a ciegas apuntaría mal
-// una colección entera.
-// `destino` (1459) es adónde va cada fila cuando el FICHERO lo dice: la de
-// TheHobbyClub dice si la tienes (a tu colección) o te falta (a «La quiero»);
-// sin decirlo, `null`, y manda lo elegido en pantalla. `'nada'` es una fila
-// que no dice ni lo uno ni lo otro: no se adivina.
 export function entradasDe(filas, columnas, { idiomaSiFalta = 'es', origen = null } = {}) {
   const celda = (fila, campo) => (columnas[campo] === undefined ? '' : fila[columnas[campo]] || '')
   const thc = origen === 'TheHobbyClub'
@@ -366,8 +267,6 @@ export function entradasDe(filas, columnas, { idiomaSiFalta = 'es', origen = nul
       variante: thc
         ? varianteDeTheHobbyClub(celda(fila, 'variante'))
         : columnas.variante === undefined && /^(1|true|yes|si|sí|x)$/i.test(celda(fila, 'foil').trim()) ? 'reverse' : varianteDe(celda(fila, 'variante')),
-      // Si el fichero NO dice la versión, «normal» es lo que se supone para
-      // una copia; un deseo sin versión es «cualquiera» (1047).
       varianteDada: thc || columnas.variante !== undefined || columnas.foil !== undefined,
       sello: thc ? selloDeTheHobbyClub(celda(fila, 'variante')) : null,
       // TheHobbyClub pone la nota sin casa cuando no está gradeada: sin casa, nada.
@@ -381,12 +280,6 @@ export function entradasDe(filas, columnas, { idiomaSiFalta = 'es', origen = nul
   })
 }
 
-// ── 4. Encontrar la expansión y la carta ──
-
-// Las maneras de nombrar un set, plegadas: el nombre entero, sin la serie
-// de delante («Scarlet & Violet: Paldea Evolved» → «paldea evolved»), y
-// con «&» y «and» intercambiados. Se devuelven todas para comparar
-// cualquiera contra cualquiera.
 export function clavesDeNombreDeSet(nombre) {
   const base = plegar(nombre).replace(/\s*[—–-]\s*/g, ' - ')
   if (!base) return []
@@ -400,8 +293,6 @@ export function clavesDeNombreDeSet(nombre) {
   return [...claves].map((k) => k.replace(/\s+/g, ' ').trim()).filter(Boolean)
 }
 
-// Un índice de los sets por código, por id y por cada clave de nombre,
-// para resolver mil filas sin recorrer doscientos sets mil veces.
 export function indiceDeSets(sets) {
   const porCodigo = new Map()
   const porId = new Map()
@@ -431,19 +322,11 @@ export function setDeEntrada(entrada, indice) {
     const s = indice.porCodigo.get(entrada.set.toUpperCase()) || indice.porId.get(entrada.set.toLowerCase())
     if (s) return s
   }
-  // Cardmarket cuelga de cada expansión otra con lo que vende aparte
-  // («Ascended Heroes: Additionals», 1459): son cartas de ESA expansión.
   const sinAdicionales = String(entrada.set || '').replace(/\s*:?\s*additionals?\s*$/i, '')
   if (sinAdicionales && sinAdicionales !== entrada.set) return setDeEntrada({ ...entrada, set: sinAdicionales, codigo: '' }, indice)
   return null
 }
 
-// El nombre de una carta en cualquiera de sus idiomas, plegado y sin los
-// corchetes de Cardmarket.
-// Las formas de un nombre para comparar: sin los ataques entre corchetes, sin
-// el nivel de las de Diamante y Perla («Luxray Lv.48»), y con la marca corta
-// que Cardmarket pone entre corchetes («Empoleon [FB]» → «empoleon fb»,
-// «Unown [A]» → «unown a»), que en nuestro catálogo va pegada al nombre.
 export function clavesDeNombre(nombre) {
   const t = String(nombre || '')
   const base = plegar(nombreSinCorchetes(t).replace(/\s+lv\.?\s*\d+\b/gi, ''))
@@ -457,25 +340,11 @@ const casaNombre = (carta, nombre) => {
   if (!quiero.length) return false
   return [carta?.name, carta?.name_es, carta?.name_en].some((n) => n && clavesDeNombre(n).some((k) => quiero.includes(k)))
 }
-// Los ataques y habilidades entre corchetes («Lucario [Vacuum Wave | Fight
-// Alone]»), plegados: desempatan dos cartas que se llaman igual en un set.
 export const ataquesDelNombre = (nombre) => [...String(nombre || '').matchAll(/\[([^\]]*\|[^\]]*|[^\]]{5,})\]/g)]
   .flatMap((m) => m[1].split('|'))
   .map((x) => plegar(x))
   .filter(Boolean)
 
-// Empareja cada entrada con una carta. `cartasDeSet(setId)` trae las de
-// un set (se pide una vez por set); `cartaPorId(id)` resuelve un id de
-// TCGdex; `cartasPorCardmarket(ids)` (1459) da, por id de producto de
-// Cardmarket, las cartas que lo llevan: `[{ carta, variante }]`, con
-// `variante` cuando el id es el de UNA versión (`tcg_card_versions`) y null
-// cuando es el de la carta. Devuelve las líneas listas para `anadirVarias`
-// y las perdidas con su motivo, para enseñarlas antes de guardar.
-//
-// Por orden: el id de Cardmarket, nuestro id, la expansión y el número, y
-// —solo si la fila NO trae número— la expansión y un nombre que en ese set
-// lleva UNA sola carta (lo que solo vende Cardmarket, sellos de liga: no
-// tienen número propio). Un nombre repetido en el set no se elige.
 export async function emparejar(entradas, { sets, cartasDeSet, cartaPorId = async () => null, cartasPorCardmarket = async () => new Map(), ataquesDe = async () => new Map(), mercado = 'WEST' }) {
   const indice = indiceDeSets(sets)
   const cache = new Map()
@@ -499,8 +368,6 @@ export async function emparejar(entradas, { sets, cartasDeSet, cartaPorId = asyn
     const set = setDeEntrada(e, indice)
     const delCm = e.cardmarket ? porCm.get(e.cardmarket) || [] : []
     if (delCm.length) {
-      // Dos filas del catálogo con el mismo producto (la de TCGdex y su
-      // gemela de TCGGO): la del set de la fila, luego la del nombre.
       const ids = [...new Set(delCm.map((x) => x.carta.id))]
       const puntua = (id) => {
         const c = delCm.find((x) => x.carta.id === id).carta
@@ -509,8 +376,6 @@ export async function emparejar(entradas, { sets, cartasDeSet, cartaPorId = asyn
       const elegido = ids.sort((a, b) => puntua(b) - puntua(a) || a.localeCompare(b))[0]
       const suyas = delCm.filter((x) => x.carta.id === elegido)
       carta = suyas[0].carta
-      // Un id de VERSIÓN dice la versión; si es el de varias (la Normal y la
-      // Reverse de un set viejo comparten producto), manda la de la fila.
       const versiones = suyas.map((x) => x.variante).filter(Boolean)
       if (versiones.length && !versiones.includes(e.variante) && !suyas.some((x) => !x.variante)) variante = versiones[0]
       via = 'cardmarket'
@@ -524,18 +389,11 @@ export async function emparejar(entradas, { sets, cartasDeSet, cartaPorId = asyn
       else if (!e.numero) {
         const delSet = e.nombre ? await cartasDe(set.id) : []
         let suyas = delSet.filter((c) => casaNombre(c, e.nombreOriginal || e.nombre))
-        // «Boss's Orders - Giovanni»: Cardmarket le pone al Entrenador el
-        // personaje detrás de un guion, y nuestro catálogo no. Solo si con el
-        // nombre entero no hay ninguna.
         const corto = String(e.nombreOriginal || e.nombre || '').split(' - ')[0]
         if (!suyas.length && corto !== (e.nombreOriginal || e.nombre)) suyas = delSet.filter((c) => casaNombre(c, corto))
-        // La misma impresión dos veces (la fila de TCGdex y su gemela de
-        // TCGGO, con el mismo número): es una carta, la de TCGdex.
         if (suyas.length > 1 && new Set(suyas.map((c) => numeroComparable(c.local_id))).size === 1) {
           suyas = [suyas.find((c) => !/^(tcggo|mano)-/.test(c.id)) || suyas[0]]
         }
-        // Y dos cartas distintas con el mismo nombre se desempatan por sus
-        // ataques, si la fila los trae (el nombre de Cardmarket los lleva).
         const ataques = ataquesDelNombre(e.nombreOriginal)
         if (suyas.length > 1 && ataques.length) {
           const suyos = await ataquesDe(suyas.map((c) => c.id)).catch(() => new Map())
@@ -545,11 +403,6 @@ export async function emparejar(entradas, { sets, cartasDeSet, cartaPorId = asyn
           })
           if (casan.length === 1) suyas = casan
         }
-        // Un sello (de liga, de Prize Pack, lo que solo vende Cardmarket) se
-        // pone sobre la impresión NORMAL de un Entrenador o una Energía, no
-        // sobre su arte completo ni su dorada: el mismo nombre en un set es el
-        // mismo texto, así que es la de número más bajo. En un Pokémon no:
-        // dos con el mismo nombre son dos cartas distintas.
         if (suyas.length > 1 && e.sello && suyas.every((c) => c.category && !['Pokemon', 'Pokémon'].includes(c.category))) {
           const n = (c) => {
             const x = parseInt(String(c.local_id || '').replace(/^\D+/, ''), 10)
@@ -570,16 +423,12 @@ export async function emparejar(entradas, { sets, cartasDeSet, cartaPorId = asyn
       }
     }
     if (!carta) {
-      // Una japonesa en el catálogo occidental (1459): el catálogo se elige
-      // arriba de la pantalla y el fichero hay que pasarlo otra vez allí.
       if (e.idioma === 'ja' && mercado !== 'JP') motivo = 'es japonesa: elige el catálogo Japonés y vuelve a importar el fichero'
       perdidas.push({ entrada: e, motivo })
       continue
     }
     // El nombre, si viene, solo AVISA: puede ser el mismo en otro idioma.
     const nombreCasa = !e.nombre || casaNombre(carta, e.nombreOriginal || e.nombre)
-    // La versión que solo existía allí (un sello de liga) va en la nota de
-    // la copia, salvo que el id de Cardmarket ya haya dicho cuál es.
     const notas = e.notas || (e.sello && via !== 'cardmarket' ? e.sello : null)
     listas.push({
       entrada: e,
@@ -604,10 +453,6 @@ export async function emparejar(entradas, { sets, cartasDeSet, cartaPorId = asyn
   return { listas, perdidas }
 }
 
-// Dos filas que son LA MISMA copia (misma carta, idioma, estado, versión y
-// gradeo) se juntan sumando copias (1459): TheHobbyClub pone una fila por
-// hueco de cada colección, y la misma carta en dos colecciones entraba como
-// dos líneas gemelas que la lista enseñaría dos veces.
 export function juntarLineas(lineas) {
   const porClave = new Map()
   for (const l of lineas || []) {
@@ -619,19 +464,11 @@ export function juntarLineas(lineas) {
   return [...porClave.values()]
 }
 
-// Adónde va cada carta encontrada (1459): lo elegido en pantalla
-// (`coleccion`, `cambio` —a la colección y para cambio, «Las que doy»— o
-// `deseo`), salvo que el fichero diga que te FALTA: eso va a «La quiero»
-// siempre, que meterla en la colección sería decir que la tienes.
 export function destinoDe(item, elegido = 'coleccion') {
   if (elegido === 'deseo' || item?.destino === 'deseo') return 'deseo'
   return elegido === 'cambio' ? 'cambio' : 'coleccion'
 }
 
-// Lo que va a «La quiero» (1459): un deseo por carta, idioma y versión, sin
-// repetir los que ya tienes apuntados (`ya`, las filas de `user_wants`).
-// `items` son los de `emparejar` ({ linea, entrada }): sin versión en el
-// fichero, el deseo es de cualquiera.
 export function deseosDeImportar(items, ya = []) {
   const clave = (d) => [d.card_id, d.idioma || '', d.variante || ''].join('|')
   const vistos = new Set((ya || []).map(clave))
@@ -654,9 +491,6 @@ function celdaCsv(v) {
   return /[",\n\r;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
 }
 
-// Las líneas de la colección a un CSV que esta misma pantalla sabe volver
-// a leer (el `Id` manda al importar). `cartaDe(linea)` da la carta de
-// cada línea, con su set embebido.
 export function exportarCsv(lineas, cartaDe) {
   const filas = [CABECERA_EXPORT]
   for (const l of lineas || []) {

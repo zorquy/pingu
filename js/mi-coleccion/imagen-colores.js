@@ -1,7 +1,3 @@
-// «Compartir» de Tus colores (tanda 1411): la pared en una imagen para redes,
-// con el marco común (`redes-marco.js`) en el oro de Colección. Hasta 30
-// ilustraciones en el orden de la pared y debajo la tira de tus colores con
-// su peso. Entra por `import()` desde tus-colores.js.
 import { fotoParaElLienzo, dibujarCarta, redondeado } from '../imagen-compartir.js'
 import { pintarMarco } from '../redes-marco.js'
 import { cadenaDeEscaneo } from '../escaneo-carta.js'
@@ -9,8 +5,6 @@ import { cadenaDeEscaneo } from '../escaneo-carta.js'
 const PROP = 342 / 245
 export const MAXIMO = 30
 
-// Puro: cuántas columnas para que quepan n cartas en la caja lo más grandes
-// posible (de 3 a 6).
 export function columnasPara(n, caja) {
   let mejor = { columnas: 3, w: 0 }
   for (let col = 3; col <= 6; col++) {

@@ -1,8 +1,3 @@
-// Occidental y japonés, cada uno en su tramo (1033, PINGU: «separado está bien
-// y está ordenado»): el rótulo va como una fila más de la rejilla, que sigue
-// siendo una; con un solo catálogo no hay rótulo. Lo usan Deseos y cambios
-// (La quiero, Las que doy) y, desde la 1038, el Mercado, que dejó su selector
-// de catálogo y enseña los dos.
 import { banderaHtml } from '../precio-vista.js'
 
 export function porCatalogo(items, mercadoDe) {

@@ -1,10 +1,3 @@
-// ORDENAR, IGUAL EN TODA LISTA DE CARTAS (tanda 1521, PINGU con Buscar
-// delante: «falta el precio, falta un montón de cosas que sí están en los
-// sets… tiene que ser para todo»). La expansión tiene desde la 1512 los
-// órdenes de Dex (`ORDENES_DEX`) con el sentido en palabras; aquí está ese
-// mismo grupo para las listas que mezclan expansiones (Buscar, un Pokémon),
-// con un orden más, «Fecha de salida», y la forma de ordenarlas: «Número» es
-// expansión y número (de la más vieja a la más nueva y, dentro, por número).
 import { ORDENES_DEX, ordenar, porNumero } from './orden.js'
 import { dibujoDeOrden, filaDeOpcionHtml } from './iconos-filtro.js'
 import { escapeHtml } from '../html.js'
@@ -22,9 +15,6 @@ export function rotuloDeOrden(id, sentido) {
   return { texto: o.corto[s], sentido: s, frase: `${o.nombre}: ${o.frases[s]}` }
 }
 
-// El grupo de la hoja: el sentido en palabras (el útil delante) y los
-// órdenes en filas con su dibujo. `attr` es el prefijo de los `data-` que
-// escucha cada pantalla (`data-<attr>-orden`, `data-<attr>-sentido`).
 export function ordenGrupoHtml({ orden, sentido, attr }) {
   const o = ordenDeLista(orden)
   const s = sentidoDeLista(orden, sentido)
@@ -42,9 +32,6 @@ export function ordenGrupoHtml({ orden, sentido, attr }) {
 const fechaDe = (c) => String(c?.tcg_sets?.release_date || '')
 const porSetYNumero = (a, b) => fechaDe(a).localeCompare(fechaDe(b)) || String(a.set_id || '').localeCompare(String(b.set_id || '')) || porNumero(a, b)
 
-// Ordena una lista de varias expansiones. `ayudas`: { tengo, nombre, precio }
-// como en `ordenar` (orden.js), que hace el resto con su regla de siempre: lo
-// que no se sabe, al final.
 export function ordenarLista(cartas, id, sentido, ayudas = {}) {
   const s = sentidoDeLista(id, sentido)
   const lista = [...(cartas || [])]
@@ -62,7 +49,4 @@ export function ordenarLista(cartas, id, sentido, ayudas = {}) {
   return ordenar(lista, ordenDeLista(id).id, { ...ayudas, sentido: s })
 }
 
-// ¿Este orden va por expansiones? Entonces los grupos por expansión siguen;
-// con los demás (precio, rareza…), la lista va entera, o la más cara de la
-// segunda expansión saldría detrás de la más barata de la primera.
 export const ordenPorExpansion = (id) => id === 'numero' || id === 'salida'

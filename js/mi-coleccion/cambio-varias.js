@@ -1,12 +1,3 @@
-// «PARA CAMBIO» CON VARIAS (tanda 1097, PINGU: «puedes seleccionar cartas en
-// cualquier sitio y añadirlas en bulk, pero lo que no puedes es darlas para
-// cambio»). Seleccionar → «Para cambio» abre esta hoja:
-//   · las que YA tienes: cuántas das de cada una (una, todas menos una o
-//     todas). Nunca baja lo que ya dabas;
-//   · las que NO tienes: se añaden (como «Añadir», con idioma y estado) y
-//     quedan para cambio, que es lo que pasa cuando te llega un sobre y lo
-//     repetido va directo a la carpeta de cambios.
-// Lo puro (`cambioDeLineas`) va aparte de la hoja para poder probarlo.
 import { IDIOMAS, ESTADOS } from '../cardmarket.js'
 import { chipDeIdiomaHtml } from '../precio-vista.js'
 import { escapeHtml } from '../html.js'
@@ -17,11 +8,6 @@ export const CUANTAS = [
   { id: 'todas', nombre: 'Todas' },
 ]
 
-// Lo que pasa a dar cada línea de UNA carta (y versión): `lineas` son tus
-// líneas de esa carta y versión. Devuelve [{ id, cambio }] solo de las que
-// cambian. «Una»: la línea con más copias da una (si ya da alguna, nada).
-// «Todas menos una»: te quedas una (de la línea con más copias) y das el
-// resto. «Todas»: das todo. Nunca se baja lo que ya dabas.
 export function cambioDeLineas(lineas, cuantas) {
   const ls = (lineas || []).filter((l) => (Number(l.cantidad) || 0) > 0)
   if (!ls.length) return []
@@ -88,18 +74,10 @@ function crear() {
 const chipHtml = (id, texto, activo, dato) => `<button type="button" class="mc-idioma-chip${activo ? ' activo' : ''}" role="radio" aria-checked="${activo}" data-${dato}="${escapeHtml(id)}"><span>${escapeHtml(texto)}</span></button>`
 const marcado = (sel, dato) => dialogo.querySelector(`${sel} [aria-checked="true"]`)?.dataset[dato]
 
-// `tuyas`: cuántas de las marcadas tienes; `nuevas`: cuántas no. `idiomas`:
-// los ids que se ofrecen al añadir en este catálogo, con `idioma` y `estado`
-// de entrada (los de «Añadir»). Devuelve { cuantas, idioma, estado } o
-// `undefined` si se cancela.
 export function preguntarCambio({ tuyas = 0, nuevas = 0, idiomas = [], idioma = 'es', estado = 'NM' } = {}) {
   return preguntar({ tuyas, nuevas, idiomas, idioma, estado, anadir: false })
 }
 
-// AÑADIR VARIAS con su idioma y su estado (1384, un usuario por Twitter:
-// «desde la función de añadir múltiples cartas tampoco deja seleccionar
-// idioma»). La misma hoja, sin el bloque de «cuántas das». Devuelve
-// { idioma, estado } o `undefined` si se cancela.
 export function preguntarAnadir({ nuevas = 0, idiomas = [], idioma = 'es', estado = 'NM', alStock = false } = {}) {
   return preguntar({ tuyas: 0, nuevas, idiomas, idioma, estado, anadir: true, alStock })
 }

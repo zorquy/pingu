@@ -1,26 +1,12 @@
-// La hoja «Editar álbum» (tanda 1032, pedida por la gente: «un menú para
-// editar nombre, carátula… editar un poco todo, y también borrarlo»). Todo
-// lo que un álbum tiene de suyo en UN sitio. Desde la 1050 con dos pestañas:
-// Aspecto (color, acabado, ventana y portada, hojas, cierre y bolsillos, con
-// la vista previa al lado) y Datos (nombre, descripción, público y borrar).
-// Entra por `import()` desde albumes.js: la abren el ⋯ de una baldosa
-// (Datos) y «Personalizar» de dentro (Aspecto).
 import { escapeHtml } from '../html.js'
 import { cadenaDeEscaneo, atributosDeEscaneo } from '../escaneo-carta.js'
 import { nombreDeCarta } from '../catalogo-series.js'
 import { TAPAS, TAPA_POR_DEFECTO, REJILLAS, rejillaDe, estiloDe } from './archivador.js'
 
 const $ = (id) => document.getElementById(id)
-// Las portadas que se ofrecen: las primeras cartas del álbum con ficha. Un
-// álbum de set de 250 cartas no cabe en una tira: con 40 hay de sobra.
 const PORTADAS_MAX = 40
 const PAGINAS_MAX = 120
 
-// El estilo entero de un álbum, con la ventana (que `estiloDe` no mira: es
-// de la tapa, no del dibujo de dentro).
-// Y lo de cómo se VE por dentro (1182): el gris y los iconos, que se cambian
-// desde la barra y no desde esta hoja, pero viven en la misma columna; sin
-// llevarlos aquí, cambiar el acabado los borraba.
 export function estiloCompleto(estilo) {
   return {
     ...estiloDe(estilo),
@@ -30,9 +16,6 @@ export function estiloCompleto(estilo) {
   }
 }
 
-// Lo que cambia respecto a la fila, y solo eso: una corrección sobre una
-// columna sin tocar no se escribe (la 885 en pequeño). Una columna que la
-// fila no trae (la base sin su migración) no se escribe nunca.
 export function cambiosDelEditor(album, { nombre, descripcion, tapa, portada, is_public, estilo, rejilla }) {
   const c = {}
   const n = String(nombre || '').trim().slice(0, 80) || 'Mi álbum'
@@ -48,9 +31,6 @@ export function cambiosDelEditor(album, { nombre, descripcion, tapa, portada, is
     const antes = estiloCompleto(album.estilo)
     if (Object.keys(nuevo).some((k) => nuevo[k] !== antes[k])) c.estilo = nuevo
   }
-  // Los bolsillos (1050): cambiar de 3×3 a 4×4 no mueve ninguna carta de su
-  // orden; si con menos por página ya no caben en las páginas que tenía, el
-  // binder crece hasta que quepan (nunca se corta).
   if ('rejilla' in album && rejilla && REJILLAS.some((r) => r.id === rejilla) && rejilla !== (album.rejilla || '3x3')) {
     c.rejilla = rejilla
     if (album.paginas) {
@@ -73,8 +53,6 @@ function portadaHtml(c, puesta) {
 let enganchado = false
 let abierta = null // { album, alGuardar, alBorrar, vistaPrevia }
 
-// Los grupos de botones de un valor (acabado, hojas, cierre, ventana,
-// bolsillos): el que vale va apretado.
 const GRUPOS = { mcAlbEditAcabado: 'acabadoOp', mcAlbEditHojas: 'hojasOp', mcAlbEditCierre: 'cierreOp', mcAlbEditVentana: 'ventanaOp', mcAlbEditRejilla: 'rejilla' }
 function apretar(id, valor) {
   for (const b of $(id).querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset[GRUPOS[id]] === valor))
@@ -90,8 +68,6 @@ function pintar(album, cartaDe, esBinder) {
   $('mcAlbEditNombre').value = album.nombre || ''
   $('mcAlbEditDescripcion').value = album.descripcion || ''
   $('mcAlbEditPublico').checked = Boolean(album.is_public)
-  // El color, para todos desde la 1050 (antes solo un binder: el de un set
-  // llevaba el logo); el estilo y los bolsillos, si la fila los trae.
   $('mcAlbEditTapasBloque').classList.toggle('hidden', !('tapa' in album))
   const tapa = album.tapa || TAPA_POR_DEFECTO
   $('mcAlbEditTapas').innerHTML = TAPAS.map((t) => `<button type="button" class="mc-tapa" data-tapa="${t.id}" aria-pressed="${t.id === tapa}" title="${escapeHtml(t.nombre)}"><span class="sr-only">${escapeHtml(t.nombre)}</span></button>`).join('')
@@ -126,8 +102,6 @@ function leer() {
   }
 }
 
-// La vista previa cambia con cada toque: es el álbum con lo que hay puesto
-// en la hoja, pintado por quien pinta el de verdad.
 function repintarVista() {
   if (!abierta?.vistaPrevia) return
   const l = leer()
@@ -188,10 +162,6 @@ function enganchar() {
   dlg.addEventListener('close', () => { abierta = null })
 }
 
-// `cartaDe(id)` da la ficha de una carta del álbum (o null). `alGuardar`
-// recibe SOLO lo que cambia; `alBorrar`, nada. Los dos pueden lanzar: la
-// hoja se queda abierta y quien llama enseña el error. `vistaPrevia(álbum)`
-// devuelve el HTML del álbum con lo puesto; `cual`, la pestaña que se abre.
 export function abrirEditorDeAlbum({ album, cartaDe = () => null, esBinder = false, alGuardar, alBorrar, vistaPrevia = null, cual = 'datos' }) {
   if (!$('mcAlbEdit') || !album) return false
   enganchar()

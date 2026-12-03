@@ -256,3 +256,10 @@ llegan se colocan DESPUÉS de las que ya estaban. `.profile-hero-banner`
 especificidad, y le ganó por orden: el banner sin foto volvió a los 160
 sin que nada diera error. **Mudar una hoja no es solo mirar qué clases
 quedan huérfanas: hay que mirar contra qué chocan al llegar.**
+
+**Una prueba no encuentra el código por el texto de un COMENTARIO** (tanda
+1529). La 558 y la 560 partían `escaner-ui.js` por el rótulo de un bloque
+(«UN ÚLTIMO INTENTO CON UNA SOLA PALABRA») para mirar lo de debajo; al mudar
+los porqués a SCHEMA, el rótulo se fue y la prueba se quedó sin trozo. Un
+comentario no es parte del programa y puede irse cuando sea: el trozo se busca
+por una línea de CÓDIGO que esté ahí por lo que hace.

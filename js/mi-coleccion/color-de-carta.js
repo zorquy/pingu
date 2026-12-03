@@ -1,41 +1,12 @@
-// EL COLOR DE UNA ILUSTRACIÓN (tanda 1418, PINGU con su binder «Por colores»
-// delante: «los colores no están casando del todo bien… sácale tú el color a
-// las cartas»; eligió lo recomendado de la propuesta «Tus colores, bien»).
-//
-// Hasta la 1417 el color de una carta era la mayor de sus tres manchas
-// (k-medias): el fondo claro ganaba (20 de 113 ilustraciones reales salían
-// «gris» o «blanco» estando llenas de color) y la media de una mancha mezclaba
-// rojos, marrones y morados en un color que no está en la carta (un Darkrai
-// «rojo»). Ahora CADA PÍXEL VOTA por su familia (rojo, naranja… gris), con un
-// peso de sitio igual para todos y un poco más si es vivo; salen sus tres
-// familias con lo que pesa cada una, sin medias que ensucien. Y tres grupos
-// que no son un color: Multicolor (ninguno manda), Oscuras (más de la mitad
-// es negro o gris oscuro) y Claras (más de la mitad es blanco o gris claro).
-//
-// Puro y sin DOM: lo usan el navegador (`armonia.js`, de la foto pequeña) y
-// el servidor (la 1419, de la foto grande con sharp). Las cifras salen de la
-// prueba con 113 ilustraciones de 151, Evoluciones en Paldea, Brecha
-// Paradójica y Chispas Fulgurantes (SCHEMA 1418).
 
 import { rarezaCrudaDeCarta, rarezaEs } from '../rarezas-nombres.js'
 
-// ── Qué entra ──
-// Una ilustración: rareza de arte grande (IR, SIR, full art, galerías,
-// shiny…). Se mira la rareza canónica en inglés.
 const DE_ARTE = /illustration|special art|full art|art rare|character|gallery|shiny|hyper|secret|ultra rare|ace spec|radiant|amazing|super rare|trainer gallery|\bSAR\b|\bAR\b|\bSR\b|\bUR\b|\bCHR\b|\bCSR\b/i
-// Y por su nombre en ESPAÑOL (tanda 1417b, PINGU con su Lugia-EX de Plasma
-// Storm: «esta no sale, ¿por qué?»). El inglés tiene varias formas para lo
-// mismo —«Rare Ultra» en las antiguas y no «Ultra Rare», «Rare Rainbow»—, y
-// la regla de arriba solo conocía unas: la Lugia, una full art, pasaba por
-// carta normal. `rarezaEs` las junta en una; se miran las dos.
 const DE_ARTE_ES = /^Rara (Ultra|Ilustración|Híper|Brillante|Asombrosa|Radiante|Arcoíris|Secreta|ACE SPEC)/
 export const esDeArte = (carta) => {
   const cruda = rarezaCrudaDeCarta(carta) || ''
   return DE_ARTE.test(cruda) || DE_ARTE_ES.test(rarezaEs(cruda) || '')
 }
-// Las energías no entran aunque sean doradas o full art (1418, PINGU: «las
-// energías yo no las contaría»): son casi de un color plano y rompían las
-// hojas. Sin categoría (alguna japonesa), por el nombre.
 export const esEnergia = (carta) => carta?.category === 'Energy' || (!carta?.category && /\b(Energy|Energía)\b/i.test(`${carta?.name || ''} ${carta?.name_en || ''}`))
 export const entraEnColores = (carta) => esDeArte(carta) && !esEnergia(carta)
 
@@ -62,16 +33,8 @@ export const tonoDe = (l) => ((Math.atan2(l[2], l[1]) * 180) / Math.PI + 360) % 
 
 // ── Las familias ──
 export const NEUTROS = ['blanco', 'gris', 'negro']
-// Los grupos que no son un color: van al final de la pared y no cuentan para
-// «tu color».
 export const APARTE = ['multicolor', 'claras', 'oscuras']
-// Los grupos de Tus colores en el orden de la pared: la rueda y al final los
-// que no son un color. Es también la lista del `check` de `tcg_card_colores`
-// (supabase-migration-1419; test-tanda-1419 compara las dos).
 export const GRUPOS = ['rojo', 'naranja', 'amarillo', 'verde', 'turquesa', 'celeste', 'azul', 'morado', 'rosa', 'marrón', 'multicolor', 'claras', 'oscuras']
-// Como `nombreDeColor` de armonia.js, salvo el ROJO OSCURO: los volcanes y
-// los atardeceres (Groudon, los Charizard) caían en «rosa»; rosa es solo el
-// rosa claro y el magenta.
 export function familiaDe([L, a, b]) {
   const c = Math.hypot(a, b)
   if (c < 0.035) return L > 0.8 ? 'blanco' : L < 0.3 ? 'negro' : 'gris'
@@ -90,11 +53,6 @@ export function familiaDe([L, a, b]) {
 
 const r3 = (n) => Math.round(n * 1000) / 1000
 
-// `datos` son píxeles RGBA (los de un lienzo o los de sharp). Se mira la carta
-// entera menos un margen fino (el borde de la carta): en una ilustración el
-// dibujo la ocupa toda, también detrás del texto.
-// Devuelve { color, paleta: [{ f, lab, s }] (sus tres familias, la que más
-// pesa primero), luz }.
 export function colorDePixeles(datos, ancho, alto) {
   const m = Math.max(1, Math.round(ancho * 0.045))
   const fam = {}
@@ -104,9 +62,6 @@ export function colorDePixeles(datos, ancho, alto) {
       const i = (y * ancho + x) * 4
       const l = oklab(datos[i], datos[i + 1], datos[i + 2])
       const f = familiaDe(l)
-      // Cada píxel pesa por su SITIO (0,04) y, si tiene color, también por su
-      // viveza: un detalle pequeño muy vivo ya no gana a un fondo grande (con
-      // la viveza sola, un ojo rojo pintaba de rojo una carta verde).
       const w = NEUTROS.includes(f) ? 0.04 : 0.04 + Math.hypot(l[1], l[2])
       const g = (fam[f] ||= { w: 0, L: 0, a: 0, b: 0 })
       g.w += w; g.L += l[0] * w; g.a += l[1] * w; g.b += l[2] * w
@@ -120,18 +75,11 @@ export function colorDePixeles(datos, ancho, alto) {
   return grupoDe(lista, luz / n)
 }
 
-// El grupo de una carta a partir de sus familias. Aparte para poder
-// recalcularlo de lo guardado sin volver a leer la foto.
 export function grupoDe(lista, luz) {
   const vivos = lista.filter((p) => !NEUTROS.includes(p.f))
   const neutro = lista.filter((p) => NEUTROS.includes(p.f)).reduce((s, p) => s + p.s, 0)
-  // Más de la mitad sin color: Oscura si es oscura de media (Shiinotic a
-  // contraluz, Crustle), Clara si no (Snorunt en la nieve). Antes iban a un
-  // color por su único detalle vivo.
   const oscura = neutro > 0.5 && luz < 0.5
   const clara = neutro > 0.5 && !oscura
-  // Multicolor: el que más tiene no llega al 30 % y el TERCERO pasa del 15 %
-  // (Kangaskhan ex, Daisy's Help). Con dos colores fuertes sigue mandando uno.
   const multi = vivos.length >= 3 && vivos[0].s < 0.3 && vivos[2].s > 0.15
   const color = oscura ? 'oscuras' : multi ? 'multicolor' : clara ? 'claras' : (vivos[0] || lista[0])?.f
   return {
@@ -150,12 +98,6 @@ export function fondoDeGrupo(color, hex) {
   return hex
 }
 
-// ── Las HOJAS de nueve que casan ──
-// Ordenar en fila por color no hace que una hoja case: dentro de un mismo
-// «rojo» hay atardeceres, volcanes y fondos negros. Se monta cada hoja: la
-// carta de color más marcado que quede y las 8 con la PALETA más parecida a la
-// suya (sus tres colores con su peso, en los dos sentidos). Las hojas van del
-// rojo al morado, y al final las de casi sin color, de clara a oscura.
 const dt = (a, b) => Math.hypot(0.6 * (a[0] - b[0]), 1.4 * (a[1] - b[1]), 1.4 * (a[2] - b[2]))
 const lado = (P, Q) => P.reduce((s, p) => s + p.s * Math.min(...Q.map((q) => dt(p.lab, q.lab))), 0) / (P.reduce((s, p) => s + p.s, 0) || 1)
 export const distanciaDePaletas = (P, Q) => (lado(P, Q) + lado(Q, P)) / 2
@@ -177,20 +119,13 @@ export function hojasDe(fichas, porHoja = 9) {
       .slice(0, porHoja)
     const fuera = new Set(cerca.map((c) => c.i))
     for (let i = resto.length - 1; i >= 0; i--) if (fuera.has(i)) resto.splice(i, 1)
-    // Dentro de la hoja, de clara a oscura (luego «Ordenar» la deja seguir la
-    // escena).
     hojas.push(cerca.map((c) => c.x).sort((a, b) => pal(b)[0].lab[0] - pal(a)[0].lab[0]))
   }
   const clave = (h) => {
     const p = pal(h[0])[0]
     if (Math.hypot(p.lab[1], p.lab[2]) < 0.05) return 400 + (1 - p.lab[0]) * 100
-    // La rueda empieza en el rojo (20°): los rosas del final de la rueda
-    // van detrás de los morados.
     return (tonoDe(p.lab) + 340) % 360
   }
-  // La hoja a medias, al FINAL aunque su color tocara antes: el álbum mete las
-  // cartas de nueve en nueve, y una hoja de 5 en medio correría todas las
-  // siguientes de página.
   const llenas = (h) => (h.length < porHoja ? 1 : 0)
   return hojas.sort((a, b) => llenas(a) - llenas(b) || clave(a) - clave(b))
 }

@@ -1,23 +1,3 @@
-// «TUS COLORES» (tanda 1411, PINGU: «tu colección en colores también»; la
-// propuesta con imágenes: Panel › Más › Tus colores, y «Por colores» en
-// «Empezar un álbum»). Tus ilustraciones en una PARED ordenada por color, del
-// rojo al morado y al final las blancas, grises y negras; tu color y el que
-// menos tienes; un chip por color para ver solo esas; «Hazme un álbum con
-// estas» (un binder ya ordenado, con «Ordenar la página» hecho en cada hoja) y
-// «Compartir» la pared con el marco de redes.
-//
-// Los colores salen de la huella de «Sugerir» (`armonia.js`, la 1407), con
-// su caché: la primera vez se mira la foto pequeña de cada ilustración y luego
-// sale al momento. Solo ilustraciones (PINGU eligió lo recomendado): en una
-// carta normal el color lo pone el marco de su tipo, no el arte.
-//
-// Desde la 1418 (PINGU con su binder delante: «los colores no están casando»)
-// el color es el VOTO POR PÍXEL de `color-de-carta.js`, con Multicolor,
-// Claras y Oscuras; las energías no entran; y la pared son HOJAS de nueve con
-// la paleta parecida, las mismas que salen en el álbum.
-//
-// Es una vista del Panel (`?ver=colores`), como Estadísticas: entra por
-// `import()` con `ctxPanel` y se vuelve con «‹ Panel».
 import { escapeHtml } from '../app.js'
 import { rutaDeCarta } from '../carta-ruta.js'
 import { cadenaDeEscaneo, atributosDeEscaneo } from '../escaneo-carta.js'
@@ -30,22 +10,12 @@ import { cabeceraDeVistaHtml, engancharVolver } from './movimientos.js'
 
 const $ = (id) => document.getElementById(id)
 
-// ── Lo puro ──
-
-// Qué entra (ilustraciones, sin energías) vive en `color-de-carta.js` (la
-// 1419 lo necesita también en el servidor); se reexporta para quien lo pedía
-// aquí.
 export { esDeArte, esEnergia, entraEnColores }
 
-// El orden de los grupos: la rueda del color y al final los que no son un
-// color (1418). Los neutros ya no salen: una carta casi sin color es Clara u
-// Oscura.
 export const ORDEN = GRUPOS
 export const NOMBRE = { rojo: 'Rojo', naranja: 'Naranja', amarillo: 'Amarillo', verde: 'Verde', turquesa: 'Turquesa', celeste: 'Celeste', azul: 'Azul', morado: 'Morado', rosa: 'Rosa', 'marrón': 'Marrón', multicolor: 'Multicolor', claras: 'Claras', oscuras: 'Oscuras', blanco: 'Blanco', gris: 'Gris', negro: 'Negro' }
 export { NEUTROS, APARTE }
 
-// La ficha de una carta en la pared: su grupo, su muestra y sus colores. Si el
-// equipo le ha corregido el grupo en /admin (1419), manda el suyo.
 export function fichaDe(carta, huella, corregido = null) {
   const c = huella?.colores
   if (!c?.color) return null
@@ -53,9 +23,6 @@ export function fichaDe(carta, huella, corregido = null) {
   return { carta, color, hex: hexDeColores(c), colores: c, corregido: color !== c.color }
 }
 
-// La pared: las hojas de nueve que casan (`hojasDe`), cada una con sus
-// cartas ya colocadas para que la escena siga (`ordenarPagina`, la de
-// «Ordenar»). Lo que se ve es lo que sale en el álbum.
 export function paredDe(fichas, huellaDe = () => null, columnas = 3) {
   return hojasDe(fichas).map((hoja) => {
     const hs = hoja.map((f) => huellaDe(f.carta.id) || null)
@@ -74,8 +41,6 @@ export function gruposDe(pared) {
   return out
 }
 
-// Tu color y el que menos: entre los que tienen tono (un «tu color: gris» o
-// «multicolor» no dice nada de una colección).
 export function resumenDe(grupos, total) {
   const vivos = grupos.filter((g) => !NEUTROS.includes(g.color) && !APARTE.includes(g.color))
   if (!vivos.length || !total) return null
@@ -98,8 +63,6 @@ const fotoDe = (c) => {
   return cadena.find((u) => u.startsWith('https://assets.tcgdex.net/')) || cadena[0] || null
 }
 
-// Tus ilustraciones, una por carta (dos copias o dos idiomas son la misma
-// pared), del catálogo entero si lo hay en memoria.
 function tusIlustraciones() {
   const lineas = ctx.lineasTodo?.length ? ctx.lineasTodo : ctx.lineas
   const cartaDe = ctx.lineasTodo?.length ? ctx.cartaDeLineaTodo : ctx.cartaDeLinea
@@ -124,8 +87,6 @@ export async function abrir(c) {
     $('vcColores').innerHTML = '<p class="empty-state">Aquí salen tus ilustraciones (IR, SIR, full art…) ordenadas por color. Todavía no tienes ninguna en tu colección.</p>'
     return
   }
-  // Lo que ya tiene el servidor (1419) sale al momento; solo lo que no, se
-  // lee de las fotos aquí.
   const { huellasDelServidor, coloresDelEquipo } = await import('./colores-servidor.js')
   const [delEquipo, hs] = await Promise.all([coloresDelEquipo(cartas).catch(() => new Map()), huellasDe(cartas, fotoDe, {
     conColores: true,
@@ -150,12 +111,8 @@ export async function abrir(c) {
   pintar()
 }
 
-// Lo que se ve, ya en hojas: con un chip, las hojas se montan SOLO con las de
-// ese color (un álbum «Colores: Rojo» casa por dentro igual).
 const visibles = () => hojas.flat()
 
-// Sus tres colores con lo que pesa cada uno, de lado a lado (los tres suman
-// menos de 1: se reparten la barra entre ellos).
 const barraHtml = (c) => {
   const total = c.paleta.reduce((s, p) => s + p.s, 0) || 1
   return `<i class="vc-barra" aria-hidden="true">${c.paleta.map((p) => `<b style="flex:${(p.s / total).toFixed(3)} 1 0;background:${hexDe(p.lab)}"></b>`).join('')}</i>`
@@ -169,8 +126,6 @@ function pintar() {
   const r = resumenDe(grupos, fichas.length)
   hojas = paredDe(elegido === 'todos' ? fichas : fichas.filter((f) => f.color === elegido), (id) => huellas.get(id))
   const ver = visibles()
-  // Cuántas se quedan fuera, con número (1417): «las que no se han podido
-  // leer» sin cifra hacía pensar que la pared contaba mal.
   const sinLeer = Math.max(0, tusIlustraciones().length - fichas.length)
   const muestra = (g) => fondoDeGrupo(g.color, g.hex)
   caja.innerHTML = `

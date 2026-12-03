@@ -1,15 +1,3 @@
-// /mi-coleccion: tus cartas, lo que valen y tu álbum (tanda 365).
-//
-// Tres pestañas:
-//   · Cartas: la lista, con su valor y el enlace a Cardmarket con el
-//     idioma, el estado y la versión de CADA línea ya filtrados.
-//   · Álbum: una colección entera como las páginas de un archivador de
-//     nueve bolsillos, con lo que tienes a color y lo que te falta en
-//     gris. Con «tocar para añadir», rellenarlo es ir tocando cartas.
-//   · Añadir: buscar una carta y guardarla.
-//
-// /mi-coleccion?u=<usuario> enseña la de otra persona si la ha hecho
-// pública, sin nada que se pueda tocar.
 import { escapeHtml, getSession, getProfile, profileUrl, avatarStyle, getInitial } from './app.js'
 import { claveDeVista, pintarUltimaVista, guardarVista, tomarPartes, vistaAlDia } from './ultima-vista.js'
 import { claveDeSet, leerGuardado, guardar as guardarCartasDeSet } from './mi-coleccion/cartas-guardadas.js'
@@ -20,18 +8,9 @@ import { showToast } from './toast.js'
 import { supabase } from './supabase.js'
 import { setsDelCatalogo } from './sets-catalogo.js'
 import { normalizeSearch } from './tcgdex.js'
-// Del módulo puro: `tcgdex.js` lo reexporta, pero esto no necesita nada de
-// aquel y pedírselo arrastraría el cliente de Supabase a quien lo importe.
 import { tieneCJK, variantesDeMarcas } from './texto.js'
 import { rutaDeCarta, urlDeLogo, urlDeLogoPorPartes } from './carta-ruta.js'
-// El escaneo con su respaldo (tanda 370): TCGdex no tiene imagen de
-// muchas cartas viejas, y sin esto el bolsillo se quedaba en blanco.
 import { cadenaDeEscaneo, atributosDeEscaneo } from './escaneo-carta.js'
-// La rareza, en cristiano, para el reparto del resumen (tanda 374).
-// De las TABLAS, no del núcleo: `carta-nucleo.js` pinta la ficha entera,
-// y el barrido de la 299 sigue los imports —así que importarlo por una
-// rareza dejaba seis clases de `carta.css` huérfanas en esta página, que
-// no carga esa hoja.
 import { rarezaEs, rarezaDeCarta, rarezaCrudaDeCarta, marcaDeCartaHtml, categoriaEs, tipoEs, entrenadorEs, faseEs, familiaDeBrillo, formasDeRareza, marcaDeRarezaHtml, CATEGORIAS_ES, TIPOS_ES, ENTRENADORES_ES, RAREZAS_ES } from './carta-traducciones.js'
 import { esDelTCG, padreDeColeccion, idsDeColeccion, plegarHermanos, registrarEpisodios, variacionSemanal, eraDeSet, nombreDeSet, nombreDeCarta, nombresDeCartaParaBuscar, logosDePago, deSetVisible } from './catalogo-series.js'
 import {
@@ -49,8 +28,6 @@ import { tarjetasDePrecio, banderaHtml, chipDeIdiomaHtml, engancharVentasGradead
 import { icons, icon } from './icons.js'
 import { botonOcultarHtml } from './mi-coleccion/valor-oculto.js'
 import { ICONOS_COLECCION } from './mi-coleccion/iconos.js'
-// La marca de Cardmarket, dibujada (su CSS va en css/cardmarket.css, que
-// cargan esta página y la ficha de una carta).
 import * as datos from './mi-coleccion/datos.js'
 import { tiendaRecordada, recordarTienda } from './tienda-puertas.js'
 // «Avísame» (665), en el bloque de precio de la ficha.
@@ -106,113 +83,29 @@ let resumenHero = null
 let esMia = false
 let lineas = []
 let cartas = new Map() // id → fila de tcg_cards
-// ── EL PANEL ES GENERAL, LAS OTRAS CUATRO PESTAÑAS SON DEL CATÁLOGO
-// (tanda 485) ──
-//
-// PINGU: «cambio el idioma y pongo japonés […] y seguido me vuelvo al panel
-// y me sale solo mi colección en ese idioma. Está mal. Debería ser un
-// overall de todas las cartas que tengas independientemente del idioma. El
-// panel es general».
-//
-// Así que hay DOS colecciones en memoria y no una filtrada de dos formas:
-// `lineas`/`cartas` son del mercado elegido —y las pintan Cartas,
-// Expansiones, Carpetas y la Pokédex— y este par es TODO lo que tienes, y
-// lo pinta solo el Panel.
-//
-// OJO A LA CLAVE, que es la razón por la que no vale filtrar: `cartas` va
-// por id a secas y puede, porque mira un solo mercado. Con los cuatro
-// juntos eso se rompe — la clave de `tcg_cards` es (id, market) porque el
-// japonés comparte identificadores de set con el inglés (tanda 437), así
-// que `sv1a-1` son DOS cartas y un mapa por id se queda con una SIN DAR
-// NINGÚN ERROR. Este va por `claveDeCarta(id, market)`.
 let lineasTodo = []
 let cartasTodo = new Map() // `id|market` → fila de tcg_cards
-// La carta de una línea, en cada una de las dos memorias. Van sueltas
-// porque los ayudantes del Panel las reciben como argumento: así el mismo
-// cálculo sirve para las dos y no hay dos versiones de «lo que te sobra»
-// que se puedan separar.
 const cartaDeLinea = (l) => cartas.get(l?.card_id)
 const cartaDeLineaTodo = (l) => cartasTodo.get(datos.claveDeLineaEnMercado(l))
 let guardados = new Map() // id → fila de tcg_card_prices
 const vivos = new Map() // id → { pricing, variants } pedido a TCGdex
-// Las cinco pestañas (tanda 408) y, al lado, los tres nombres viejos que
-// siguen llegando por enlace: no se borran, se REDIRIGEN a donde se ha
-// mudado cada cosa. Un `?ver=` que ya no existe no da error — abre la
-// primera pestaña y parece que el enlace estaba mal.
-// `mercado` (770): lo que da todo el mundo, la primera vista de Deseos y cambios.
-// `movimientos` y `ranking` (1171): las listas enteras de dos bloques del
-// Panel. Sin botón en el menú (se llega desde el Panel y se vuelve con la
-// miga), pero con dirección: se comparten y aguantan el atrás.
-// `anadidas` y `estadisticas` (1172): lo último que añadiste por días, y
-// las estadísticas que vivían plegadas.
 const PESTANAS = ['cartas', 'album', 'carpetas', 'pokedex', 'resumen', 'buscar', 'cambios', 'quiero', 'productos', 'mercado', 'movimientos', 'ranking', 'anadidas', 'estadisticas', 'colores', 'ilustradores']
 const VISTAS_DEL_PANEL = ['movimientos', 'ranking', 'anadidas', 'estadisticas']
-// `cambios` ya NO se muda al panel (tanda 451): vuelve a tener pantalla
-// propia, así que su enlace de siempre lleva otra vez a donde dice.
 const MUDANZAS = { anadir: 'cartas', albumes: 'carpetas' }
 const pedida = params.get('ver')
-// El PANEL es lo primero que se abre (tanda 436). PINGU: «el panel
-// debería ser lo primero que se abre cuando abres mi colección». Tiene
-// sentido: las otras cuatro pestañas son para hacer algo concreto —buscar
-// una carta, repasar un set, ver la Pokédex—, y el panel es para ver qué
-// tienes, que es a lo que entra uno cuando entra sin un plan.
 let pestania = PESTANAS.includes(pedida) ? pedida : MUDANZAS[pedida] || 'resumen'
-// ── EL CATÁLOGO PÚBLICO ES ESTA MISMA PANTALLA (tanda 649) ──
-//
-// /cartas es mi-coleccion.html generado con `<body data-modo="catalogo">`
-// (generar-cartas.mjs): la misma estantería, la misma expansión por
-// dentro y la misma ficha emergente. Lo que cambia con el modo es poco y
-// está todo detrás de este nombre: se enseñan TODAS las expansiones
-// aunque mires sin cuenta (la colección vacía y la ficha diciendo «entra
-// para añadirla»), la cabecera es la de una página pública y las pestañas
-// son dos (Expansiones y Buscar). Con cuenta, tu colección se carga igual
-// y la estantería enseña tu progreso. Y Mi colección CONSERVA su pestaña
-// de Expansiones: PINGU, «creo que es muy importante».
 const modoCatalogo = document.body.dataset.modo === 'catalogo'
 // Productos (968): adonde lleva un producto el buscador de arriba, sin cuenta.
 const PESTANAS_CATALOGO = ['album', 'productos', 'buscar']
-// La pestaña por defecto es la que NO va en la dirección: compartir
-// /mi-coleccion o /cartas a secas tiene que abrir lo mismo que ve quien
-// lo comparte.
 const PESTANA_POR_DEFECTO = modoCatalogo ? 'album' : 'resumen'
-// ── LA COLECCIÓN DE UNA TIENDA (1075) ES ESTA PÁGINA, /cartas, CON SU STOCK ──
-//
-// PINGU: «quitando el panel de los usuarios, podemos replicar cómo está el
-// panel de colección… que la tienda busque las cartas por expansión y desde
-// ahí añadirlas a stock». Una cuenta de tienda abre /cartas y ve el catálogo
-// entero con SU stock como «lo que tiene» (las líneas salen de
-// `tienda_stock`, js/mi-coleccion/datos.js), la Pokédex de más, y el «+»
-// mete en el stock. Se sabe ya al arrancar por la marca de la tienda (la
-// 1071) y se confirma con el perfil (`iniciarCatalogo`).
 let modoTienda = modoCatalogo && Boolean(tiendaRecordada())
 // «Tienes 3» de una persona; «3 en stock» de una tienda.
 const tienesTexto = (n) => (modoTienda ? `${n} en stock` : `Tienes ${n}`)
 const A_MI_COLECCION = () => (modoTienda ? 'Añadir al stock' : 'Añadir a mi colección')
 if (modoTienda) prepararModoTienda()
 if (modoCatalogo && !PESTANAS_CATALOGO.includes(pestania)) pestania = PESTANA_POR_DEFECTO
-// EL CATÁLOGO SE QUEDA EN LA FILA (1373). Hasta aquí se mudaba al título
-// (893 en /cartas, 1035 en Mi colección); ahora es la bandera de la fila de
-// Expansiones —buscar · bandera · Filtros—, también en el móvil.
 let albumesAbiertos = false
 
-// ── EL BOTÓN DE ATRÁS (tanda 468) ──
-//
-// PINGU: «en el PC estoy en mi colección, abro una expansión o un Pokémon,
-// le doy para atrás y no me lleva para atrás: me saca al inicio».
-//
-// Y era eso exactamente: TODA la navegación de esta página usaba
-// `history.replaceState`, que CAMBIA la entrada actual en vez de añadir
-// una. Así que el historial nunca tenía dónde volver dentro de la página y
-// el botón de atrás te sacaba a la anterior — que normalmente es el
-// inicio. Lo mismo con el gesto de deslizar en el móvil.
-//
-// Peor: abrir una expansión no tocaba la dirección SIQUIERA, así que
-// recargar te devolvía a la estantería y no se podía compartir el enlace
-// de una colección abierta.
-//
-// Ahora cada paso que CAMBIA lo que ves añade su entrada (`pushState`) y
-// `popstate` reconstruye la pantalla desde la dirección. El primer pintado
-// no empuja: la entrada de llegada ya existe.
 function irA(cambios, { push = true } = {}) {
   const url = new URL(location.href)
   for (let [k, v] of Object.entries(cambios)) {
@@ -220,18 +113,12 @@ function irA(cambios, { push = true } = {}) {
     if (v == null || v === '') url.searchParams.delete(k)
     else url.searchParams.set(k, String(v))
   }
-  // Sin cambio, sin entrada: si no, pulsar dos veces la misma pestaña
-  // dejaría dos entradas iguales y el botón de atrás no haría nada la
-  // primera vez.
   if (url.href === location.href) return
   if (push) history.pushState(null, '', url)
   else history.replaceState(null, '', url)
   window.dispatchEvent(new Event('pd-ruta-cambiada'))
 }
 
-// Reconstruye la pantalla desde la dirección. Es lo que corre al dar
-// atrás, y por eso NINGUNO de los pasos que da puede volver a empujar: se
-// les pasa `desdeHistorial` para que no lo hagan.
 function aplicarDireccion() {
   const p = new URLSearchParams(location.search)
   const pedidaAhora = p.get('ver')
@@ -257,9 +144,6 @@ function aplicarDireccion() {
   }
 }
 
-// SUBIR UN NIVEL (856): lo que hace el botón de volver de cada pantalla con
-// «dentro», y también Esc y tocar la pestaña en la que ya estás. Devuelve
-// si había algo que cerrar.
 function subirNivel() {
   if (pestania === 'album' && album.set) {
     volverALaEstanteria()
@@ -267,9 +151,6 @@ function subirNivel() {
   }
   if (pestania === 'pokedex' && especieAbierta != null) {
     especieAbierta = null
-    // Y fuera de la dirección: si se queda, recargar vuelve a abrir la
-    // especie que acabas de cerrar. Con `pushState` desde la 468, para
-    // que el botón de atrás del navegador haga lo mismo que este.
     irA({ dex: null })
     pintarPokedex()
     return true
@@ -283,9 +164,6 @@ function subirNivel() {
 
 window.addEventListener('popstate', aplicarDireccion)
 
-// Tocar «Cartas» en la barra de abajo estando ya aquí (860): sube un nivel
-// si hay uno abierto; si no, quita los filtros y lo buscado. La pestaña se
-// queda: es una pestaña, no un filtro. La barra sube arriba después.
 document.addEventListener('pokedoc:seccion-otra-vez', (e) => {
   e.preventDefault()
   if (subirNivel()) return
@@ -295,92 +173,23 @@ document.addEventListener('pokedoc:seccion-otra-vez', (e) => {
   }
 })
 
-// ── QUÉ CATÁLOGO SE MIRA (tanda 437) ──
-//
-// PINGU: «vamos a hacer que tengamos dos catálogos distintos… y después,
-// si seleccionas las japonesas». Ya están los cuatro en la base —el
-// occidental con 206 colecciones, el japonés con 186, el taiwanés con 98 y
-// el chino simplificado con 56—, así que esto no trae datos: deja de fijar
-// 'WEST' a mano en las diez consultas que lo tenían escrito.
-//
-// EL MERCADO ES DE TODA LA PANTALLA, no solo del catálogo. Quien elige el
-// japonés quiere ver SU colección japonesa, no sus cartas inglesas sobre
-// un catálogo japonés — y además hace falta que sea así: la clave de
-// `tcg_cards` es (id, market) porque el japonés comparte cuatro
-// identificadores de set con el inglés, de modo que el mapa `cartas`, que
-// va por la id a secas, mezclaría dos cartas DISTINTAS sin dar ningún
-// error. Mientras cada visita mira un solo mercado, ese choque no existe.
-//
-// Los cuatro son los que están importados (MERCADOS_A_IMPORTAR en
-// js/tcgdex.js). Los otros tres que admite la base —coreano, indonesio y
-// tailandés— no se ofrecen porque saldrían vacíos.
-// Y lo que se elige NO es un mercado, es una VISTA (tanda 438). PINGU:
-// «tendrías que meter español, inglés, japonés y chino». Eso son DOS ejes
-// y conviene no confundirlos, porque confundirlos es lo que lleva a
-// preguntarse si hay que meter también el alemán y el italiano:
-//
-//   - El MERCADO dice qué cartas EXISTEN. El occidental es UN catálogo
-//     publicado en ocho idiomas con las MISMAS cartas —el español
-//     comparte sus 154 identificadores de set con el inglés, el alemán
-//     153, el italiano 190: todos—. El japonés y los dos chinos sí son
-//     catálogos propios.
-//   - El IDIOMA dice cómo se ESCRIBE: `name_es` contra `name`.
-//
-// O sea que español e inglés son el MISMO catálogo con dos rótulos, y por
-// eso añadir alemán o italiano mañana es una línea en esta lista y ni una
-// carta más que importar. Mientras que japonés y chino traen su catálogo.
-//
-// El tradicional se queda fuera porque PINGU lo pidió. Queda apuntado que
-// es el que tiene catálogo DE VERDAD: 98 colecciones y 7.436 cartas,
-// contra las 56 y 877 del simplificado.
-// ── DOS CATÁLOGOS, COMO LA API (tanda 648) ──
-//
-// PINGU, con TCGGO delante: «ellos tienen dos apartados, Pokémon
-// occidental —con la bandera inglesa— y Pokémon japonés; es mejor hacerlo
-// así y dejarnos de filtros de español, inglés y japonés, porque es un
-// lío». Así que lo que se elige es el CATÁLOGO y nada más: el occidental
-// (en español, que es como se lee aquí; el idioma de cada copia se elige
-// al añadirla) y el japonés. La vista «en» no se borra —quien la tuviera
-// guardada vuelve al occidental, y el resto del código sigue sabiendo
-// de qué va— pero no se ofrece, igual que el chino desde la 509.
 const VISTAS = [
-  // «Occidental» y «Japonés» desde la 1368 (PINGU: «con poner japonés está
-  // bien… y occidental con algo que represente Occidente»).
   { id: 'es', bandera: '', nombre: 'Occidental', mercado: 'WEST', enEspanol: true },
   { id: 'en', bandera: '🇬🇧', nombre: 'Pokémon (en inglés)', mercado: 'WEST', enEspanol: false, oculta: true },
   { id: 'ja', bandera: '🇯🇵', nombre: 'Japonés', mercado: 'JP', enEspanol: true },
-  // EL CHINO SE ESCONDE, NO SE BORRA (tanda 509). PINGU: «el chino no lo
-  // borres, pero ocúltamelo, porque Scrydex no tiene chino, vamos por
-  // ahora a obviar las colecciones chinas».
-  //
-  // Se queda la entrada entera con una marca en vez de quitarla, por tres
-  // motivos: las cartas chinas que alguien tenga guardadas siguen
-  // resolviendo su mercado y su idioma; `catalogo-asia` sigue
-  // engordándolo en segundo plano, así que no se queda viejo; y volver a
-  // enseñarlo es borrar UNA palabra. Quitar la fila habría dejado a quien
-  // tuviera cartas chinas con filas que no saben de qué catálogo son.
   { id: 'zh', bandera: '🇨🇳', nombre: 'Chino', mercado: 'CN', enEspanol: false, oculta: true },
 ]
 const VISTAS_VISIBLES = VISTAS.filter((v) => !v.oculta)
 const CLAVE_MERCADO = 'mc-vista'
 
-// Se recuerda por navegador, no en el perfil: es cómo MIRAS la página, no
-// un dato tuyo, y quien colecciona las dos cosas cambia a menudo. El
-// try/catch no es por gusto — en una ventana privada `localStorage` lanza.
 function vistaGuardada() {
   try {
     const v = localStorage.getItem(CLAVE_MERCADO)
-    // Una vista ESCONDIDA no se recupera de la memoria: quien estuviera
-    // mirando el chino vuelve al español, que es lo que se pidió.
     return VISTAS_VISIBLES.some((x) => x.id === v) ? v : 'es'
   } catch {
     return 'es'
   }
 }
-// Y LA DIRECCIÓN MANDA (656): `?catalogo=JP` abre el catálogo japonés
-// aunque la última vez se mirara el occidental. Es lo que hace que un
-// enlace de /lanzamientos a un set japonés abra ESE set y no «no existe».
-// No se guarda: es cómo se ha llegado, no lo que se ha elegido.
 function vistaDeDireccion() {
   try {
     const c = new URLSearchParams(location.search).get('catalogo')
@@ -391,99 +200,24 @@ function vistaDeDireccion() {
 }
 let vista = vistaDeDireccion() || vistaGuardada()
 const laVista = () => VISTAS.find((v) => v.id === vista) || VISTAS[0]
-// `mercado` se queda como lo que es: el catálogo que se consulta. Lo
-// calcula la vista, así que las diez consultas de la 437 no se enteran.
 let mercado = laVista().mercado
 
-// ── CON QUÉ IDIOMA SE AÑADE LO MANDA EL CATÁLOGO (tanda 472) ──
-//
-// PINGU: «tenemos el filtro de idioma en todos los sitios… si yo tengo el
-// filtro en español y agrego una carta, se me está agregando en español.
-// Me gustaría que cuando cambiases el idioma en el menú, si yo pongo
-// inglés… esa carta debería añadirse en inglés. Lo mismo con la carta en
-// japonés, en chino… es un añadido de calidad de vida totalmente
-// necesario».
-//
-// Y es más que comodidad: en el catálogo JAPONÉS no existe una carta en
-// español, así que ofrecerlo era ofrecer algo que no se puede tener. Una
-// opción de la interfaz es una AFIRMACIÓN sobre lo que hay (la norma de la
-// 447), y esta decía que sí.
-//
-// Los dos ejes del comentario de arriba, otra vez: el MERCADO dice qué
-// cartas EXISTEN y el IDIOMA cómo se escriben. El occidental es UN
-// catálogo publicado en ocho idiomas, así que ahí se ofrecen todos; el
-// japonés y el chino son catálogos propios y ofrecen el suyo y nada más.
 const IDIOMA_UNICO_DE_VISTA = { ja: 'ja', zh: 'zh' }
 
 function idiomasDeLaVista() {
   const solo = IDIOMA_UNICO_DE_VISTA[vista]
   if (solo) return IDIOMAS.filter((i) => i.id === solo)
-  // El chino fuera del catálogo chino no es que no se ofrezca por gusto:
-  // una carta china no está en el catálogo occidental, así que no hay
-  // ninguna a la que ponerle esa etiqueta.
-  // Y el coreano igual (671): tiene precio, pero no hay carta coreana a la
-  // que ponérselo en estos catálogos.
-  // Y el neerlandés solo donde el set lo dice (956): llega por `idiomasParaAnadirEn`.
   return IDIOMAS.filter((i) => i.id !== 'zh' && i.id !== 'ko' && i.id !== 'nl')
 }
 
-// El idioma por defecto es EL DE LA VISTA. Los cuatro identificadores de
-// vista (`es`, `en`, `ja`, `zh`) coinciden a propósito con los de
-// `IDIOMAS`: si alguna vez deja de coincidir, el `|| lista[0]` evita que
-// se quede sin valor, pero lo que hay que arreglar es la coincidencia.
 function idiomaDeLaVista() {
   const lista = idiomasDeLaVista()
   return (lista.find((i) => i.id === vista) || lista[0])?.id
 }
 
-// Para EDITAR una línea que ya existe hace falta una lista distinta: la
-// que lleva además el idioma que esa línea tiene.
-//
-// Sin esto, abrir en el catálogo español una carta que apuntaste en
-// francés pintaría el desplegable en la primera opción —porque un
-// `<select>` cuyo valor no está entre sus opciones se queda con la
-// primera— y al guardar le cambiaría el idioma SIN QUE NADIE LO PIDIERA.
-// No daría ningún error: diría que tu carta francesa es española.
-// Las versiones que se le ofrecen a ESTA línea (tanda 563).
-//
-// Las de la carta, y encima la que la línea YA tiene aunque la carta no
-// la declare: un `<select>` cuyo valor no está entre sus opciones se
-// queda con la primera y al guardar escribe esa (tanda 472), así que
-// abrir una carta apuntada como «1.ª edición» de un set que TCGdex dice
-// que no las tiene se la habría cambiado a «normal» sin que nadie lo
-// pidiera. Y lo que no se sabe se ofrece entero: ver `variantes.js`.
-// ══════════════════════════════════════════════════════════════════
-// AÑADIR, COMO EN TCGGO (tanda 650)
-// ══════════════════════════════════════════════════════════════════
-//
-// PINGU: «yo agrego la primera copia en español y me pone tu copia en
-// español, pero después si quiero agregar una copia en inglés voy, cambio
-// el idioma, le doy a añadir en el panel de editar y me dice que ahora las
-// dos copias son inglesas. Eso está mal». El camino para añadir era el
-// formulario de EDITAR la línea que ya tenías, así que cambiar el idioma
-// ahí la reescribía. Añadir es otra cosa: una LÍNEA nueva, con su idioma,
-// y `datos.anadir` ya lo hacía bien — lo que faltaba era una puerta que
-// fuera a `anadir` y no a `actualizar`.
-//
-// La puerta es el «+» pegado a la carta, que abre este diálogo. Desde la
-// 748 (la C5 de su maqueta) va SIEMPRE al formulario: lo que ya tienes lo
-// dice la cabecera («Ya tienes 2»), sin un paso de «Añadir más» delante.
 const anadir = { carta: null, variante: null, base: null, idiomas: null, reglas: sinReglas() }
 
-// La carta por su id, esté donde esté: en tu colección (los dos mapas),
-// en la expansión abierta o en lo último que devolvió el buscador. Una
-// que no tienes no está en `cartas` (la lección de la 418).
-// Y las de la especie abierta (694): el «+» de la Pokédex de una carta
-// que NO tienes no la encontraba en ningún sitio y no hacía nada.
-// Las cartas de un álbum que no son tuyas (767): las pasa albumes.js al
-// tocar su «+», para que la hoja de añadir las encuentre.
 const cartasDeFuera = new Map()
-// Y las que piden Deseos y cambios (el Mercado, La quiero, Cruces), con sus
-// precios (939): se ponen también en `cartas` y `guardados`, que es donde
-// las leen, pero esos dos los SUSTITUYE `cargarColeccion`. Al recargar o al
-// volver atrás la colección llegaba después que el Mercado y se las llevaba
-// por delante: baldosas sin foto y la ficha en blanco. Aquí no las toca
-// nadie, y `cargarColeccion` las vuelve a poner.
 const preciosDeFuera = new Map()
 function cartaPorId(cardId) {
   return cartas.get(cardId) || cartasDeFuera.get(cardId) || cartaDeLineaTodo({ card_id: cardId, market: mercado }) || album.cartas.find((x) => x.id === cardId) || ultimaBusqueda.find((x) => x.id === cardId) || cartasDeLaEspecieAhora().find((x) => x.id === cardId) || null
@@ -491,31 +225,15 @@ function cartaPorId(cardId) {
 
 const misLineasDe = (cardId) => lineas.filter((l) => l.card_id === cardId)
 
-// EL «+» PEGADO A CADA CARTA DE LA EXPANSIÓN (657). PINGU, con la rejilla
-// de TCGGO delante: «hay un plus en la carta; ese plus te lleva al pop-up.
-// Estaría bien que tenga un plus ahí la carta y darle para que te salte el
-// pop-up de agregar». Solo con sesión y en TU colección: sin cuenta no hay
-// a dónde añadir. Es un `role="button"` dentro del enlace de la carta, y el
-// manejador va en CAPTURA para ganarle al que abre la ficha.
-// El dibujo va en línea y no en js/icons.js: ese fichero lo baja la
-// portada, que no tiene sitio (CLAUDE.md).
 const DIBUJO_MAS = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'
-// Con `variante`, el «+» es de ESA casilla (692): en «separar variantes»
-// el de la reverse añade una reverse, no una normal más. PINGU: «añadiendo
-// las variantes de reverse no se añade cada variante».
 function masHtml(c, nombre, variante = null) {
   if (!esMia || !sesion || !c?.id) return ''
   const v = variante ? varianteDe(variante) : null
   return `<span class="mc-mas" role="button" tabindex="0" data-anadir="${escapeHtml(c.id)}"${v ? ` data-variante="${escapeHtml(v.id)}"` : ''} aria-label="Añadir ${escapeHtml(nombre)}${v ? ` (${escapeHtml(v.nombre)})` : ''} ${modoTienda ? 'a tu stock' : 'a mi colección'}" title="${A_MI_COLECCION()}">${DIBUJO_MAS}</span>`
 }
 
-// `base` (1240): la copia de la que se parte, para el «+» de una gradeada: la
-// hoja sale con su casa, su nota y su idioma puestos, y se cambia lo que no sea
-// igual (una PSA 9 y luego una PSA 10).
 function abrirAnadir(cardId, variante = null, base = null) {
   const c = cartaPorId(cardId)
-  // Un «+» que no hace nada es un silencio (la 510): si la carta no está
-  // en memoria o no hay sesión, se dice.
   if (!c) { showToast('No encuentro esa carta. Recarga la página y vuelve a intentarlo.', 'error'); return }
   if (!sesion || !esMia) { showToast('Inicia sesión para añadir cartas a tu colección.', 'error'); return }
   anadir.carta = c
@@ -524,8 +242,6 @@ function abrirAnadir(cardId, variante = null, base = null) {
   anadir.reglas = sinReglas()
   const d = $('mcAnadirDialogo')
   pintarCartaDeAnadir(variante)
-  // El set por su NOMBRE: las cartas de una expansión abierta traen de
-  // `tcg_sets` solo el código y la serie, así que se busca en la lista.
   const set = c.tcg_sets?.name ? c.tcg_sets : (todosLosSets || []).find((x) => x.id === c.set_id) || c.tcg_sets
   $('mcAdNombre').textContent = nombreDe(c)
   $('mcAdSet').textContent = [nombreDeSet(set) || c.set_id, c.local_id].filter(Boolean).join(' · ')
@@ -534,8 +250,6 @@ function abrirAnadir(cardId, variante = null, base = null) {
   $('mcAdTienes').classList.toggle('hidden', !copias)
   prepararAnadir()
   if (!d.open) d.showModal()
-  // Los idiomas de SU set (911) llegan después y acotan los de la vista:
-  // Plasma Blast sin español, una japonesa con coreano y chino.
   void idiomasDeSet(c.set_id, c.market || mercado).then((delSet) => {
     if (anadir.carta !== c || !d.open || !delSet) return
     const lista = idiomasParaAnadir(delSet)
@@ -557,17 +271,10 @@ function abrirAnadir(cardId, variante = null, base = null) {
   })
 }
 
-// LAS VERSIONES DE LA HOJA (956, y desde la 1006 la versión manda): las de
-// la carta que salieron en ALGÚN idioma del set, sin aviso. Los idiomas en que
-// la elegida no salió se apagan (`pintarIdiomasDeAnadir`): la Unlimited de la
-// baraja de Treecko no deja elegir coreano. La versión pedida (la de la
-// casilla) entra en la lista aunque no se ofrezca (la 472).
 const versionesDeLaCarta = (c) => variantesParaEditar(c, anadir.variante || null)
 function versionesParaAnadir(c) {
   return versionesDeLosIdiomas(versionesDeLaCarta(c), anadir.reglas, (anadir.idiomas || idiomasDeLaVista()).map((i) => i.id), c.id)
 }
-// Y al llegar un dato tarde, se repinta la versión: si la puesta sigue, se
-// queda; si no, la de la carta o la primera. Y con ella, los idiomas.
 function aplicarVersionesDeAnadir() {
   const c = anadir.carta
   if (!c) return
@@ -581,11 +288,7 @@ function aplicarVersionesDeAnadir() {
   pintarIdiomasDeAnadir(anadir.idiomas || idiomasDeLaVista(), idiomaDeAnadir())
 }
 
-// La lista «¿Cuál tienes?» de la hoja de añadir (922), montada la primera
-// vez que se abre.
 let eleccion = null
-// La carta de la hoja de añadir, con la foto de la versión elegida (934):
-// la metálica se ve metálica.
 function pintarCartaDeAnadir(variante = $('mcAdVariante')?.value) {
   const c = anadir.carta
   if (!c) return
@@ -595,32 +298,18 @@ function pintarCartaDeAnadir(variante = $('mcAdVariante')?.value) {
 const eleccionDeVersion = () => (eleccion ||= montarEleccion({ form: $('mcAdForm'), select: $('mcAdVariante'), lista: $('mcAdElegir'), fija: $('mcAdVersionFija') }))
 const copiasDeVersion = (cardId, id) => misLineasDe(cardId).filter((x) => (x.variante || 'normal') === id).reduce((n, x) => n + (Number(x.cantidad) || 0), 0)
 
-// El formulario: con el idioma que se recuerda para este catálogo (el del
-// álbum, tanda 461), el estado por defecto y la versión de la carta —la de
-// la casilla, si el «+» viene de una versión: lo que se pide es «una de
-// ESTAS», no «otra»—.
 function prepararAnadir() {
   const c = anadir.carta
   const idiomas = idiomasDeLaVista()
   anadir.idiomas = idiomas
   const recordado = anadir.base?.idioma || $('mcTocarIdioma')?.value || idiomaDeLaVista()
-  // Los idiomas se pintan DESPUÉS de la versión (1006): el desplegable aún
-  // tiene la de la carta anterior, que apagaría idiomas que aquí valen.
   $('mcAdEstado').innerHTML = opciones(ESTADOS, $('mcTocarEstado')?.value || ESTADO_POR_DEFECTO)
-  // Las versiones de ESA carta (563): con una sola no hay nada que elegir.
-  // Las de todos los idiomas del set (1006).
   const vs = versionesParaAnadir(c)
-  // Sin una pedida, la de la carta (948: con ediciones, la Unlimited y no la
-  // 1.ª, que es la primera de la lista).
   const propia = varianteDeCarta(c)
   const puesta = anadir.variante && vs.some((v) => v.id === anadir.variante) ? anadir.variante : vs.some((v) => v.id === propia) ? propia : vs.some((v) => v.id === 'normal') ? 'normal' : vs[0]?.id
   $('mcAdVariante').innerHTML = opciones(vs, puesta)
-  // Y se elige ANTES (922): «¿Cuál tienes?» si hay varias y nadie ha dicho
-  // cuál; directa si solo hay una o si se viene de una versión.
   eleccionDeVersion().abrir({ versiones: vs, puesta: anadir.variante, seSabe: seSabenVariantes(c), tienes: (id) => copiasDeVersion(c.id, id), precio: (id) => precioDeVersionEnFicha({ card_id: c.id, idioma: idiomaDeAnadir(), variante: vs[0]?.id }, id) })
   pintarIdiomasDeAnadir(idiomas, idiomas.some((i) => i.id === recordado) ? recordado : idiomas[0]?.id)
-  // En una tienda, «¿Gradeada?» lo primero (1234): PSA, Beckett o CGC con su
-  // nota; con cápsula el estado no aplica y se esconde.
   const cajaGradeo = $('mcAdGradeoCaja')
   if (cajaGradeo) {
     cajaGradeo.innerHTML = gradeoHtml(anadir.base?.gradeo || '', { nombre: 'mcAdGradeo' })
@@ -641,13 +330,6 @@ function rotularGuardar() {
   $('mcAdGuardar').textContent = modoTienda ? `Añadir ${n} al stock` : `Añadir ${n} ${n === 1 ? 'copia' : 'copias'}`
 }
 
-// Los idiomas, con su bandera y de un toque: un `<select>` no admite la
-// bandera dentro, y es la bandera lo que se reconoce. Todos con su sigla
-// (912, PINGU: «prefiero que sean todos bandera + abreviación»; desde la
-// 748 el elegido llevaba el nombre entero y la fila cambiaba de ancho al
-// tocar). El nombre va en `aria-label` y en `title`.
-// Los de la versión elegida se pueden tocar; los demás, apagados (1006). Si
-// el puesto no vale para ella, pasa al primero que sí.
 function pintarIdiomasDeAnadir(idiomas, puesto) {
   const c = anadir.carta
   const variante = $('mcAdVariante')?.value || ''
@@ -686,9 +368,6 @@ async function guardarAnadir(e) {
   // Y en una tienda, a cuánto la vende (1075): va a `precio` del stock.
   const precio = Number(String($('mcAdPrecio')?.value || '').replace(',', '.'))
   if (modoTienda && Number.isFinite(precio) && precio > 0) linea.valor_manual = precio
-  // SIN RED (745): a la cola, y se guarda sola cuando vuelva. Antes de
-  // intentarlo: con la red caída, `datos.anadir` tardaría en fallar y el
-  // botón se quedaría pensando.
   if (navigator.onLine === false) {
     encolar({ userId: sesion.user.id, linea, mercado, nombre: nombreDe(c) })
     $('mcAnadirDialogo').close()
@@ -704,8 +383,6 @@ async function guardarAnadir(e) {
     avisarAnadida(c, linea, nueva)
     repintar()
     celebrarAnadida($('mcAlbum'), c.id)
-    // Y si la ficha de esa carta está abierta, pasa a ser la de la copia
-    // que acabas de meter: lo que se acaba de hacer es tener la carta.
     if ($('mcEditor').open && cartaAbierta === c.id) abrirEditor(nueva)
   } catch (err) {
     showToast(err.message, 'error')
@@ -713,11 +390,6 @@ async function guardarAnadir(e) {
   }
 }
 
-// LO ÚLTIMO QUE USASTE (1053): la hoja de añadir sale la próxima vez con el
-// idioma y el estado de esta. Se escribe en los desplegables escondidos de
-// `#mcTocarOpciones` y en su clave (el idioma, por catálogo: la 472), por su
-// `onchange`, que es quien sabe la clave. Un valor que el desplegable no
-// tiene no se pone: se quedaría con el primero (la 472).
 function recordarLoUsado(linea) {
   for (const [id, valor] of [['mcTocarIdioma', linea.idioma], ['mcTocarEstado', linea.estado]]) {
     const sel = $(id)
@@ -727,16 +399,12 @@ function recordarLoUsado(linea) {
   }
 }
 
-// El aviso de «añadida» con su Deshacer (712, C7). Lo que se deshace lo
-// decide `comoDeshacer` con lo que devolvió la base (ver el módulo).
 function avisarAnadida(c, linea, nueva) {
   const total = misLineasDe(c.id).reduce((n, l) => n + (Number(l.cantidad) || 0), 0)
   const escaneo = atributosDeEscaneo(cadenaDeEscaneo(c))
   const plan = comoDeshacer(linea, nueva)
   const tachados = datos.deseosTachadosPor(nueva)
   avisoConDeshacer({
-    // Con qué se ha añadido (1053): el «+» recuerda lo último que usaste, y
-    // el aviso lo dice para que no haya sorpresas.
     html: `${escaneo ? `<img ${escaneo} alt="" width="28" height="39" loading="lazy" />` : ''}<span><b>${escapeHtml(nombreDe(c))}</b> añadida · ${escapeHtml([IDIOMAS.find((i) => i.id === linea.idioma)?.nombre, ESTADOS.find((e) => e.id === linea.estado)?.nombre].filter(Boolean).join(' · '))}${linea.idioma || linea.estado ? ' · ' : ''}${modoTienda ? `${total} en stock` : `ya tienes ${total}`}${textoTachados(tachados)}</span>`,
     alDeshacer: async () => {
       if (await deshacerAnadida(plan, c, tachados)) showToast(`Deshecho: ${nombreDe(c)} vuelve a como estaba.`, 'success')
@@ -744,9 +412,6 @@ function avisarAnadida(c, linea, nueva) {
   })
 }
 
-// Lo que deshace un «añadida» (712): la decisión la tomó `comoDeshacer`
-// con lo que devolvió la base. Devuelve si se pudo. Lo que ese añadir
-// tachó de «La quiero» (`tachados`, 1063) vuelve a la lista.
 async function deshacerAnadida(plan, c, tachados = []) {
   if (!plan) return false
   try {
@@ -759,8 +424,6 @@ async function deshacerAnadida(plan, c, tachados = []) {
     }
     await devolverTachados(tachados).catch((err) => showToast(`La carta se ha quitado, pero no ha vuelto a «La quiero»: ${err.message}`, 'error'))
     repintar()
-    // Deshecho desde la ficha abierta (757: es donde se suma una copia de
-    // la que ya tienes), la ficha vuelve a decir lo que queda.
     if ($('mcEditor').open && cartaAbierta === c.id) abrirCarta(c.id)
     return true
   } catch (err) {
@@ -769,18 +432,8 @@ async function deshacerAnadida(plan, c, tachados = []) {
   }
 }
 
-// El bloque de precio de la ficha (589), suelto desde la 651 porque se
-// pinta dos veces: al abrir, y cuando llega el precio que no estaba.
-// Lo que el diálogo de «Avísame» (665) necesita de la carta ABIERTA: se
-// escribe en cada pintada, y el oyente —delegado y enganchado una vez— lo
-// lee al pulsar. Así la ficha puede cambiar de carta sin reenganchar.
 let avisoDatos = null
-// Los idiomas de cada set (911), recordados por set para repintar las
-// tarjetas de precio cuando llegan: un idioma en el que salió y nadie vende
-// sale en gris (915).
 const idiomasDeLaFicha = new Map()
-// El idioma del precio que se enseña (959): el de tu copia, o el tuyo si el
-// set salió en él; si no, el primero en que salió.
 function idiomaDePrecioDeFicha(l, c, tuya) {
   if (tuya) return l.idioma
   const market = c?.market || l.market || 'WEST'
@@ -808,17 +461,11 @@ function pintarPrecioDeFicha(l, c, tuya) {
       }
     })
   }
-  // El resumen de tu copia (645), con los campos plegados: se abre para
-  // mirar, y Editar los despliega.
   if (tuya) pintarResumenDeCopia(l, precio)
   void refrescarVersionesDeFicha(l, c, tuya)
   return precio
 }
 
-// LOS PRECIOS POR IDIOMA DE LAS VERSIONES, A DEMANDA (1028): lo pide
-// `datos.pedirVersionesAhora` (una vez por carta y visita, solo si falta
-// alguno) y, si la ficha sigue en esta carta (la 663), se repinta el precio
-// y la lista de versiones.
 async function refrescarVersionesDeFicha(l, c, tuya) {
   const id = l?.card_id
   if (!id) return
@@ -830,11 +477,6 @@ async function refrescarVersionesDeFicha(l, c, tuya) {
   pintarVersionDeFicha(actual, c)
 }
 
-// EL PRECIO DE UNA QUE NO TIENES (651). `guardados` son las filas de
-// precio de tu colección; de cualquier otra carta no hay nada en memoria,
-// y la ficha decía «Sin precio» de una carta que sí lo tiene. Se pide su
-// fila (una consulta) y, si tampoco dice nada, TCGdex en vivo; y si la
-// ficha sigue en esa carta, se repinta. Una vez por carta y visita.
 const preciosPedidos = new Set()
 async function completarPrecioDeFicha(l, c, tuya) {
   const id = l.card_id
@@ -853,31 +495,20 @@ async function completarPrecioDeFicha(l, c, tuya) {
     return
   }
   if (!$('mcEditor').open || cartaAbierta !== id) return
-  // La línea de AHORA: si mientras tanto la has añadido, la ficha ya es
-  // la de tu copia y es esa la que se repinta.
   const actual = lineas.find((x) => x.id === $('mcEditor').dataset.linea) || l
   pintarPrecioDeFicha(actual, c, Boolean(actual.id))
 }
 
-// Las acciones de la ficha (650, losetas desde la 667): el «+», Editar si
-// la tienes y Avísame; y «Tienes N» en el resumen de tu copia.
 function pintarAccionesDeFicha(l) {
   const caja = $('mcEdAcciones')
   if (!caja) return
   caja.classList.toggle('hidden', !esMia || !sesion)
   const n = misLineasDe(l.card_id).reduce((a, x) => a + (Number(x.cantidad) || 0), 0)
   const tienes = $('mcEdTienes')
-  // «Tienes N» cuenta todas tus copias de la carta (915: «− Tienes 2 +»,
-  // como en Dex); al lado, cuántas son de la que miras si no son todas.
   const deEsta = Number(l.cantidad) || 0
   tienes.classList.toggle('hidden', n === 0)
   tienes.textContent = n ? tienesTexto(n) : ''
-  // Editar sale si la línea es TUYA (l.id), aunque la cuenta de este
-  // catálogo dé cero: desde el Panel se abre una carta de OTRO catálogo
-  // (648) y sus líneas no están en `lineas`.
   $('mcEdEditar')?.classList.toggle('hidden', !l.id)
-  // Sin copia, el «+» es el botón grande de añadir (abre la hoja de
-  // siempre, que pregunta el idioma); con copia, suma otra igual a esta.
   const conCopia = Boolean(l.id)
   caja.classList.toggle('mc-sin-copias', !conCopia)
   $('mcEdMenos')?.classList.toggle('hidden', !conCopia)
@@ -895,10 +526,6 @@ function pintarAccionesDeFicha(l) {
 // La línea que la ficha tiene abierta, o null si es una carta que no tienes.
 const lineaDeLaFicha = () => lineas.find((x) => x.id === $('mcEditor').dataset.linea) || null
 
-// «− Tienes N +» (915), como en Dex: el «+» suma otra IGUAL a la que miras
-// (idioma, estado y versión) y lo dice con Deshacer; el «−» quita una, y la
-// última pasa por la pregunta de siempre (el cero del contador es quitarla).
-// Para otra distinta se toca «Tienes N» y «Añadir otra copia».
 async function sumarCopia(l, paso) {
   const antes = Number(l.cantidad) || 0
   $('mcEdCantidad').value = String(Math.max(0, antes + paso))
@@ -915,33 +542,20 @@ async function sumarCopia(l, paso) {
   })
 }
 
-// El precio de UNA versión en la hoja de versiones (915): el de su fila de
-// TCGGO si la tiene (la Quick Ball, la Reverse de un set viejo, 862), o el
-// de la carta para la versión que miras. Las demás impresiones no tienen
-// cifra propia (TCGGO no la da, 645) y van sin ella, no con una inventada.
 function precioDeVersionEnFicha(l, id) {
   const propia = datos.versionesRegistradas(l.card_id).some((f) => varianteDeEtiqueta(f.etiqueta) === id)
   if (!propia && id !== (l.variante || 'normal')) return null
   return precioParaIdioma(precioDe({ ...l, variante: id }), l.idioma)?.valor ?? null
 }
 
-// La ficha en el ordenador (921): un pop-up ancho, en dos columnas. Lo que
-// en el móvil se abre en su hoja, aquí va a la vista.
 const fichaAncha = () => Boolean(window.matchMedia?.('(min-width: 761px)').matches)
 
-// Con el dedo, la lista de versiones y tus copias se abren en una hoja
-// encima de la ficha (921); esto las cierra por el mismo botón que las
-// abrió, que es quien sabe en qué estado deja su rótulo.
 function cerrarSubhojas() {
   if (fichaAncha()) return
   if (!$('mcEdVersiones')?.classList.contains('hidden')) $('mcEdVersion')?.click()
   if (!$('mcEdCopiaBloque')?.classList.contains('hidden')) $('mcEdEditar')?.click()
 }
 
-// LA VERSIÓN, EN UNA FILA (915): dice cuál miras y abre la lista de todas,
-// con un check en las que tienes y su precio cuando lo hay. Con una sola
-// versión, la fila no sale. Tocar una que tienes cambia la ficha a esa
-// copia; una que no, abre la hoja de añadir con esa versión puesta.
 function pintarVersionDeFicha(l, c) {
   const fila = $('mcEdVersion')
   const lista = $('mcEdVersiones')
@@ -950,12 +564,8 @@ function pintarVersionDeFicha(l, c) {
   const versiones = variantesQueExisten(c, actual)
   fila.classList.toggle('hidden', versiones.length < 2)
   fila.setAttribute('aria-expanded', 'false')
-  // En el ordenador (921) la lista va siempre a la vista, en chips; en el
-  // móvil se abre desde la fila, en su propia hoja.
   lista.classList.toggle('hidden', !(fichaAncha() && versiones.length > 1))
   $('mcEdVersionNombre').textContent = nombreDeVariante(actual)
-  // La fila dice la versión también con su dibujo (930), en el hueco del
-  // icono de la fila.
   const icoFila = $('mcEdVersion')?.querySelector('.mc-fila-ico')
   if (icoFila) icoFila.innerHTML = iconoDeVersion(actual, 18)
   const mias = misLineasDe(l.card_id)
@@ -984,21 +594,12 @@ function pintarOtrasCopias(l) {
     : ''
 }
 
-// Para las chapas del bloque de precio (688): solo las que existen de
-// verdad y, si no se sabe, la de tu copia y nada más (con una sola no
-// salen). Las cuatro siguen en el desplegable de EDITAR, que es donde lo
-// sabes tú mejor que nosotros.
 function variantesQueExisten(carta, variante) {
   const hay = variantesConLasTuyas(carta, []).map((v) => ({ id: v.nuestro, nombre: v.nombre }))
   if (!variante || hay.some((v) => v.id === variante)) return hay
   return [...hay, { id: variante, nombre: nombreDeVariante(variante) }]
 }
 
-// LAS VERSIONES DE UNA CARTA, MÁS LAS QUE TIENES (931). Desde que la Reverse
-// la dice TCGGO (`variantesDeCarta`), una carta de Ascended Heroes ya no la
-// ofrece; pero quien la apuntó como Reverse antes la sigue teniendo, y al
-// separar versiones su copia se quedaba sin casilla —tenerla y no verla—.
-// Lo que tienes sale siempre, detrás de las que existen.
 function variantesConLasTuyas(carta, siNoSeSabe) {
   const hay = variantesDeCarta(carta, siNoSeSabe)
   const tuyas = [...new Set(misLineasDe(carta?.id).map((l) => l.variante || 'normal'))].filter((id) => !hay.some((v) => v.nuestro === id))
@@ -1008,20 +609,9 @@ function variantesConLasTuyas(carta, siNoSeSabe) {
 function variantesParaEditar(carta, variante) {
   const hay = variantesDeCarta(carta, TODAS_LAS_VARIANTES).map((v) => ({ id: v.nuestro, nombre: v.nombre }))
   if (!variante || hay.some((v) => v.id === variante)) return hay
-  // La que la línea ya tiene, aunque no se ofrezca (la 472): también una
-  // versión de TCGGO cuyas filas no se han traído (862).
   return [...hay, { id: variante, nombre: nombreDeVariante(variante) }]
 }
 
-// Las versiones de TCGGO de UNA carta (862), si no vinieron con su set:
-// para el diálogo de añadir y el editor. Dice si había alguna.
-// LA «NORMAL» QUE NO EXISTE, OTRA VEZ CUANDO LLEGAN LAS VERSIONES (1007).
-// PINGU, con el Reshiram de Legendary Treasures: copias suyas en «Normal» de
-// una carta que solo existe en Holo, y al separar versiones salían las dos
-// casillas. La 927 las corrige al cargar la colección, pero ahí la carta aún
-// no trae sus versiones de TCGGO y «Normal» parece valer; llegan después (con
-// el set, el buscador, la especie, la ficha) y nadie volvía a mirar. Se
-// corrige en memoria, como en la 927: guardar la copia la guarda ya en Holo.
 function corregirConVersiones(conVersiones) {
   const por = new Map((conVersiones || []).filter((c) => c?.id && c.versiones).map((c) => [c.id, c]))
   if (!por.size) return
@@ -1036,8 +626,6 @@ const versionesEnCamino = new Map()
 async function completarVersionesDe(c) {
   if (!c?.id || c.versiones !== undefined) return false
   const filas = await (versionesEnCamino.get(c.id) || datos.versionesDeCartas([c.id])).catch(() => [])
-  // La de la lista puede haberlas pegado ya a esta misma carta: se dice igual
-  // que las hay, que quien espera tiene que repintar.
   const suyas = filas.filter((f) => f.card_id === c.id)
   if (c.versiones === undefined) pegarVersiones([c], suyas)
   if (c.versiones === undefined) c.versiones = []
@@ -1045,13 +633,6 @@ async function completarVersionesDe(c) {
   return suyas.length > 0
 }
 
-// LAS VERSIONES DE LO QUE HA VUELTO EL BUSCADOR (1003): en una expansión
-// llegan con el set, y del buscador la carta llegaba sin ellas; la ficha las
-// pedía al abrirse y con la base lenta se pintaba sin la Expansion Stamp del
-// Reshiram ex (PINGU: «sigue sin salir a la primera»). Se piden todas en una
-// consulta nada más volver la búsqueda, sin esperarlas para pintar la lista.
-// Devuelve cuándo están todas (las de antes de camino incluidas), para quien
-// pinta las versiones en la lista (1004).
 function versionesDeLaLista(lista) {
   const yaDeCamino = [...new Set(lista.map((c) => versionesEnCamino.get(c?.id)).filter(Boolean))]
   const sin = lista.filter((c) => c?.id && c.versiones === undefined && !versionesEnCamino.has(c.id))
@@ -1069,9 +650,6 @@ function versionesDeLaLista(lista) {
   return Promise.all([listo, ...yaDeCamino]).catch(() => {})
 }
 
-// El gradeo son dos desplegables y un escape (tanda 563). El escape no
-// es un adorno: la columna llevaba texto libre desde la 365 y lo que
-// haya escrito ahí no se puede tirar ni «corregir» — vuelve tal cual.
 function pintarGradeo(guardado) {
   const { casa, nota, libre } = leerGradeo(guardado)
   $('mcEdGradeoCasa').innerHTML = opciones(
@@ -1082,9 +660,6 @@ function pintarGradeo(guardado) {
   pintarNotaDeGradeo(casa, nota)
 }
 
-// La nota depende de la casa, así que se repinta cada vez que la casa
-// cambia. Y el desplegable de notas y el campo libre no son dos maneras
-// de lo mismo: solo se enseña UNO, el que la casa elegida pide.
 function pintarNotaDeGradeo(casa, nota = '') {
   const notas = notasDeCasa(casa)
   const sel = $('mcEdGradeoNota')
@@ -1093,38 +668,17 @@ function pintarNotaDeGradeo(casa, nota = '') {
   $('mcEdGradeoLibreLabel').classList.toggle('hidden', casa !== OTRA)
 }
 
-// En el catálogo japonés, los MISMOS que al añadir (1384, un usuario por
-// Twitter: «a la hora de editar una carta solo deja elegir japonés», y al
-// añadirla sí dejaba coreano y chino): la japonesa y, si su set los tiene, la
-// coreana y la china. `delSet` llega luego (`idiomasDeSet`).
 function idiomasParaEditar(idioma, delSet = null, market = vista === 'ja' ? 'JP' : 'WEST') {
   const lista = market === 'JP' ? idiomasParaAnadirEn('JP', [], delSet) : idiomasDeLaVista()
   if (!idioma || lista.some((i) => i.id === idioma)) return lista
   return [...lista, ...IDIOMAS.filter((i) => i.id === idioma)]
 }
 
-// Lo que se eligió se recuerda POR CATÁLOGO y no a secas, y esa es justo
-// la mitad que faltaba (tanda 461 lo guardó en una clave única). Con una
-// sola clave, quien había elegido «español» una vez se lo llevaba al
-// catálogo inglés para siempre — que es el fallo que PINGU describe.
 const claveDeIdioma = (id) => `${id}-${vista}`
-// Las expansiones favoritas. TRES estados y no dos: `null` es «no se
-// sabe» —la migración no está puesta—, y entonces ni se pinta el grupo ni
-// sale la estrella. Un `new Set()` por defecto diría «no tienes ninguna»,
-// que es otra cosa.
 let favoritos = null
 
-// Los intercambios (tanda 376). El módulo entra por `import()` la
-// primera vez que se abre la pestaña: es la que menos se abre y no
-// tiene por qué pesar en la primera visita de nadie.
 let cambios = null // el módulo de consultas, cuando llegue
- // el módulo que pinta
-// Lo que busco = «La quiero» (751). null = todavía no se sabe: el Panel
-// decía «0 cartas que buscas» hasta abrir Cambios, con la lista llena.
 let deseos = null
-// Lo que añades y estaba en «La quiero» sale de la lista (1063): `datos`
-// lo tacha al añadir, por el camino que sea, y aquí se quita de la memoria
-// para que el corazón y la pestaña lo digan sin recargar.
 datos.alTacharDeseos((filas) => {
   const fuera = new Set(filas.map((f) => f.id))
   if (Array.isArray(deseos)) deseos = deseos.filter((d) => !fuera.has(d.id))
@@ -1150,37 +704,15 @@ async function devolverTachados(filas) {
 }
 // «· sale de La quiero» en el aviso de lo que se acaba de añadir.
 const textoTachados = (filas) => (filas?.length ? ' · sale de «La quiero»' : '')
-// Lo último que devolvieron las dos RPC. Se guarda porque el botón de
-// escribir necesita las cartas de ESA persona para redactar el mensaje,
-// y volver a pedirlas sería una consulta por clic.
-
-// La Pokédex (tanda 381). El módulo entra por `import()` la primera vez
-// que se abre: se trae los 1.025 nombres de `sprites-pokemon.js` y no
-// tiene por qué pesar en la primera visita de nadie.
 let pokedex = null
 let totalesPokedex = new Map()
 let pdxSoloMios = false
-// Dentro de una especie (tanda 577): solo las que me faltan, y en qué
-// idioma cuentan mis copias. Se vacían al abrir otra especie, como sus
-// filtros.
 let pdxSoloFaltan = false
 let pdxIdioma = ''
 let pokedexCargada = false
 let especieAbierta = null
 
-// EN ESPAÑOL se pinta el traducido; en las demás vistas, el de la carta
-// (tanda 438). El inglés es además la CLAVE con la que se cruzan las
-// decklists y las reimpresiones, así que `name` nunca se toca: lo que
-// cambia es cuál de los dos se ENSEÑA.
-// Desde la 546 es `nombreDeCarta` quien decide, que es la ÚNICA puerta por
-// la que sale un nombre a la pantalla: esta línea no sabía que desde la 537
-// hay un nombre occidental, así que la biblioteca japonesa seguía en kanji
-// con el dato bueno guardado al lado.
 const nombreDe = (c) => nombreDeCarta(c, { enEspanol: laVista().enEspanol }) || 'Carta'
-
-// `porNumero` vive en `mi-coleccion/orden.js` desde la 427, con los otros
-// tres órdenes. Estaba aquí, y una constante copiada se separa sin que
-// nada lo cante (la lección de la 322): mejor una sola.
 
 function aviso(html) {
   $('mcAviso').innerHTML = html
@@ -1194,24 +726,12 @@ function opciones(lista, activo) {
 // ── Precios ──
 const precioDe = (l) => datos.precioDeLinea(l, guardados, vivos)
 
-// Las cartas sin precio guardado se piden a TCGdex en el momento, con
-// un tope: la función programada rellenará el resto en sus pasadas, y
-// pedir 500 fichas de golpe a un servicio gratuito no se hace.
 const EN_VIVO_POR_VISITA = 40
 
-// «Sin precio guardado» es SIN CIFRAS, no sin fila (tanda 375): la
-// función programada guarda fila para toda carta que mira, así que
-// mirar solo si la fila existe dejaba fuera para siempre a las que
-// aquel día no tenían precio. Son justo las que hay que reintentar.
 const SIN_VIVOS = new Map()
 const yaSeSabe = (id) => datos.tieneCifras(datos.precioDeLinea({ card_id: id }, guardados, SIN_VIVOS))
 
 async function completarPrecios() {
-  // EL CATÁLOGO ELEGIDO PRIMERO Y LO DEMÁS DETRÁS (tanda 485). El Panel
-  // suma la colección ENTERA, así que un precio que no se pida deja esa
-  // carta en «sin precio» y el total de arriba más bajo del que es. Pero el
-  // presupuesto por visita es el mismo, así que el orden importa: lo que
-  // está EN PANTALLA se pregunta antes que lo que solo aparece en un total.
   const delCatalogo = lineas.map((l) => l.card_id)
   const faltan = [...new Set([...delCatalogo, ...lineasTodo.map((l) => l.card_id)])]
     .filter((id) => !vivos.has(id) && !yaSeSabe(id))
@@ -1227,23 +747,6 @@ async function completarPrecios() {
   await Promise.all([trabajador(), trabajador(), trabajador(), trabajador()])
 }
 
-// ── El resumen ──
-//
-// Lo que vale la colección AHORA. Suelto desde la 377 porque lo piden
-// DOS sitios: la cifra de arriba y la cabecera de la gráfica del valor.
-// Sumarlo dos veces sería la forma más fácil de que un día dijeran
-// números distintos de lo mismo en la misma pantalla.
-// DE TODA LA COLECCIÓN (tanda 485), y aquí había un desajuste de antes:
-// el HISTÓRICO de la gráfica sale de `user_collection_value`, que se filtra
-// solo por `user_id` y por tanto YA era de todos los catálogos — mientras
-// que este punto, el de «ahora», era del catálogo elegido. Con el japonés
-// puesto, la gráfica subía dos años y se caía por un precipicio en el
-// último punto. No daba error: daba una gráfica que parecía decir que
-// acabas de perder tu colección.
-// La cifra de TU colección es la oficial (1206): la misma función y el mismo
-// resultado guardado que la portada (`datos.valorComoElPanel`). Mientras llega,
-// la misma cuenta con lo que hay en memoria (sin los `vivos`, que la oficial
-// no tiene), y al llegar se repinta la cifra y la gráfica.
 let valorOficial = null // { firma, total }
 let pidiendoValor = ''
 function valorDeAhora() {
@@ -1266,10 +769,6 @@ function valorDeAhora() {
   return datos.valorDeLineas(todas, guardados)
 }
 
-// Quién eres y desde cuándo, que es lo que abre el panel de Dex y lo que
-// aquí era un título suelto. La fecha sale de TU LÍNEA MÁS ANTIGUA y no de
-// cuándo te registraste: dice desde cuándo coleccionas AQUÍ, que es lo que
-// significa en esta pantalla, y además no hace falta pedir una columna más.
 function pintarHero() {
   const quien = esMia ? 'tu' : dueno?.display_name || dueno?.username || ''
   const av = $('mcHeroAvatar')
@@ -1280,12 +779,6 @@ function pintarHero() {
   }
   const desde = $('mcHeroDesde')
   if (!desde) return
-  // DE TODA LA COLECCIÓN, no del catálogo elegido (tanda 485). Con el
-  // japonés puesto y sin cartas japonesas todavía, esto decía «Todavía no
-  // has añadido ninguna carta» a alguien con 21.000 — y eso no es un filtro
-  // que se note: es la cabecera de la página negando la colección entera.
-  // Y la fecha, igual: desde cuándo coleccionas no depende del catálogo que
-  // tengas abierto ahora mismo.
   const todo = lineasTodo.length ? lineasTodo : lineas
   if (!todo.length) {
     desde.textContent = esMia ? 'Todavía no has añadido ninguna carta.' : ''
@@ -1299,15 +792,6 @@ function pintarHero() {
   void quien
 }
 
-// LAS CUATRO CIFRAS DE ARRIBA SON DE TODA LA COLECCIÓN (tanda 485), no
-// del catálogo elegido. Viven en la cabecera, que se ve en las cinco
-// pestañas, y lo que dicen es «cuánto tienes» — con el japonés elegido,
-// «Cartas: 312» cuando tienes 21.788 no es una cifra filtrada: es una
-// cifra FALSA debajo del rótulo «Mi colección».
-//
-// Lo del catálogo tiene su sitio y ya lo tiene: la estantería de
-// Expansiones mide cada colección, y las pestañas de Cartas y Pokédex son
-// del catálogo porque ahí es donde se va a MIRAR algo concreto.
 function pintarResumen() {
   const todo = lineasTodo.length ? lineasTodo : lineas
   const buscaTodo = lineasTodo.length ? cartaDeLineaTodo : cartaDeLinea
@@ -1327,15 +811,10 @@ function pintarResumen() {
       conCompra += l.cantidad
     }
   }
-  // Las colecciones DISTINTAS se cuentan con el mercado delante: el set
-  // `sv1a` japonés y el `sv1a` inglés no son la misma colección, y sin el
-  // mercado dos estanterías se contarían como una (tanda 485).
   const sets = new Set(todo.map((l) => {
     const c = buscaTodo(l)
     return c?.set_id ? `${c.set_id}|${c.market || l.market || ''}` : null
   }).filter(Boolean)).size
-  // Y a mano, para «Mi colección en una imagen» (tanda 571): la imagen
-  // dice LAS MISMAS cifras que la cabecera, no otras calculadas aparte.
   resumenHero = { copias, distintas, sets, valor: euros(valor) }
   // Sin tirar (1525): las cifras que no cambian se quedan.
   ponerHtml($('mcResumen'), `
@@ -1346,23 +825,9 @@ function pintarResumen() {
 `)
   // Y el cambio del mes, si el histórico ya ha llegado (tanda 582).
   pintarCambioDelMes()
-  // AQUÍ VIVÍA «Pagado» (fuera en la 440). Sigue existiendo, pero en su
-  // sitio: la tarjeta «Lo que te costó» del panel, que además dice en
-  // CUÁNTAS cartas lo has apuntado —que es el dato sin el cual un «Pagado:
-  // 20 €» al lado del valor de la colección ENTERA se lee como un balance
-  // y no lo es—. En la cabecera eran cinco cifras donde caben cuatro.
   void pagado
   void conCompra
-  // Solo lo que hay que saber para leer el número de al lado (tanda 439).
-  // La explicación larga de cómo se calcula el valor estaba aquí Y dentro
-  // de la diapositiva, dos renglones encima de la primera carta.
   pintarHero()
-  // Y LA NOTA DICE DE QUÉ HABLAN LAS CIFRAS (tanda 485). Dos números del
-  // mismo sitio con dos alcances distintos —arriba toda la colección, en
-  // Expansiones la del catálogo— se leen como una contradicción si nadie
-  // lo dice. La frase solo sale cuando hay algo de más de un catálogo, que
-  // es cuando la diferencia existe: decírselo a quien solo colecciona
-  // occidental sería contarle un problema que no tiene.
   const cuantosCatalogos = new Set(todo.map((l) => l.market || MERCADO_POR_DEFECTO)).size
   const avisos = []
   if (todo.length && sinPrecio) {
@@ -1372,38 +837,9 @@ function pintarResumen() {
     avisos.push('Estas cifras y el Panel son de TODA tu colección; Cartas, Expansiones y Pokédex son del catálogo que tengas elegido.')
   }
   $('mcResumenNota').textContent = avisos.join(' ')
-  // Y LA GRÁFICA, QUE TAMBIÉN ENSEÑA ESE NÚMERO (tanda 458). PINGU: «¿cada
-  // cuándo se actualiza la barra de los precios? Si yo añado o quito
-  // cartas, el gráfico debería subir o bajar».
-  //
-  // Su último punto es el valor de AHORA, no la foto de las 4:07 — eso ya
-  // era así— pero se pintaba una sola vez al abrir el panel, así que
-  // añadir una carta movía la cifra de la cabecera y dejaba la gráfica
-  // quieta: dos números distintos de lo mismo en la misma pantalla.
-  //
-  // Repintar no cuesta una consulta: el histórico está en memoria desde la
-  // primera vez, y si todavía no ha llegado esta llamada no hace nada —la
-  // suya lo pintará con el valor bueno—.
   if (historico) void pintarValorEnElTiempo()
 }
 
-// ══════════════════════════════════════════════════════════════════
-// La pestaña «Resumen» (tanda 374)
-// ══════════════════════════════════════════════════════════════════
-//
-// Las cuatro cifras de arriba dicen CUÁNTO tienes; esta pestaña dice QUÉ
-// tienes. Todo sale de lo que ya está guardado — ni una consulta más.
-
-// ── Meter, cambiar y quitar una línea: EN LAS DOS MEMORIAS (tanda 485) ──
-//
-// Desde que el Panel se pinta con la colección ENTERA y las otras cuatro
-// pestañas con la del catálogo, cada cambio local hay que hacerlo dos
-// veces. Había SEIS sitios que hacían `lineas.unshift(...)` a mano; con el
-// par nuevo, cada uno de los seis que se olvidara dejaría el Panel
-// diciendo lo de antes justo después de añadir una carta — y sin dar
-// ningún error, que es el fallo de esta casa.
-//
-// Por eso van aquí y no a mano: una función que no se puede hacer a medias.
 function meterLinea(l, carta = null) {
   // ¿Era la que faltaba? Se mira antes y después (725, X9).
   const delAlbum = album.set && (carta?.set_id || cartas.get(l.card_id)?.set_id) === album.set
@@ -1421,8 +857,6 @@ function meterLinea(l, carta = null) {
   }
 }
 
-// ¿Tienes todas las del set numerado del álbum abierto? `null` si no se
-// sabe (sin álbum, sin cartas cargadas).
 function albumCompleto() {
   if (!album.set || !album.cartas?.length) return null
   const elSet = (todosLosSets || []).find((x) => x.id === album.set) || null
@@ -1456,22 +890,6 @@ function quitarLinea(id) {
   lineasTodo = lineasTodo.filter((l) => l.id !== id)
 }
 
-// ── Las repetidas ──
-//
-// «tienes 3 · te sobran 2». Es la puerta a los intercambios: sin saber
-// qué te sobra no hay nada que ofrecer, y es la pregunta que se hace
-// cualquiera que abre una caja de cartas repetidas.
-//
-// Se cuenta por CARTA y no por línea: tres copias de la misma carta en
-// tres estados distintos son tres líneas y una sola carta repetida. Lo
-// que sobra es todo menos una.
-//
-// Y SE AGRUPA POR LA CLAVE DE LA CARTA, no por su id (tanda 485). En el
-// Panel, que ahora mira los cuatro catálogos, agrupar por id juntaría la
-// Charizard japonesa con la inglesa y las llamaría «repetidas»: son dos
-// cartas distintas y para quien colecciona eso no se parece ni de lejos.
-// Por eso el agrupador y el mapa usan LA MISMA clave — si fueran dos, una
-// diría que tienes dos copias y el otro no encontraría la carta.
 function repetidas(ls = lineas, clave = (l) => l.card_id, busca = cartaDeLinea) {
   const porCarta = new Map()
   for (const l of ls) {
@@ -1485,11 +903,6 @@ function repetidas(ls = lineas, clave = (l) => l.card_id, busca = cartaDeLinea) 
     .sort((a, b) => b.sobran - a.sobran)
 }
 
-// ── Lo más valioso ──
-//
-// Por el valor de UNA copia y no por el de la línea entera: diez cartas
-// de un euro no son «lo más valioso que tienes», son diez cartas de un
-// euro. Lo que se quiere enseñar es la pieza.
 function masValiosas(cuantas = 10, ls = lineas, clave = (l) => l.card_id, busca = cartaDeLinea) {
   const porCarta = new Map()
   for (const l of ls) {
@@ -1505,11 +918,6 @@ function masValiosas(cuantas = 10, ls = lineas, clave = (l) => l.card_id, busca 
     .map(([k, v]) => ({ carta: busca(v.linea), id: v.linea.card_id, clave: k, valor: v.valor }))
 }
 
-// ── El reparto ──
-//
-// Cuántas cartas DISTINTAS por serie y por rareza. Distintas y no
-// copias: «tengo 40 de Espada y Escudo» se entiende; «tengo 78 contando
-// repetidas» no dice nada de la colección.
 function repartoPor(saca, ls = lineas, clave = (l) => l.card_id, busca = cartaDeLinea) {
   const cuenta = new Map()
   const vistas = new Map()
@@ -1547,58 +955,25 @@ function filaDeCartaHtml(c, derecha) {
   </li>`
 }
 
-// ── EL PANEL (tanda 410) ──
-//
-// PINGU: «el panel está desordenadísimo, lo de los cambios está ahí
-// abajo, es demasiado scroll para lo que es. Reordénalo, que tenga
-// sentido. Fíjate en Dex: te pone slides con toda la info, y le das a
-// ver todo y te saca todas las estadísticas».
-//
-// Así que el panel son TRES cosas y en este orden: una tira de tarjetas
-// que se desliza con lo que se viene a mirar, los cambios —que es lo
-// único del panel que pide hacer algo— y, detrás de un botón, las
-// estadísticas largas. Lo que antes ocupaba cuatro pantallas de
-// desplazamiento ahora cabe en una.
-// Y DE TODA LA COLECCIÓN, no del catálogo elegido (tanda 485). Los tres
-// ayudantes reciben con qué contar: `pTodo()` devuelve el trío —líneas,
-// clave y buscador— de la colección entera, y las otras pestañas siguen
-// llamándolos sin argumentos, que es su valor por defecto.
 function pTodo() {
   return lineasTodo.length
     ? [lineasTodo, datos.claveDeLineaEnMercado, cartaDeLineaTodo]
     : [lineas, (l) => l.card_id, cartaDeLinea]
 }
 
-// La cifra grande de la cartera, con el punto de los miles SIEMPRE (747):
-// el español no lo pone a cuatro cifras y «4817,20 €» se lee mal.
 const conMiles = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', useGrouping: 'always' })
 const eurosConMiles = (v) => conMiles.format(Number(v) || 0)
 
-// Las tres fichas de la cartera (748): cuántas, cuántas distintas y de
-// cuántas expansiones. Las MISMAS cifras que la cabecera (`resumenHero`),
-// que son de toda la colección (la 485).
 function fichasDeCartera() {
   const r = resumenHero
   if (!r) return ''
   const n = (v) => Number(v || 0).toLocaleString('es-ES', { useGrouping: 'always' })
-  // Una línea debajo de la cifra (925, el Panel tipo cartera): eran tres
-  // casillas grandes con «1 carta · 1 distinta · 1 expansión».
   return `<p class="mc-cartera-sub" aria-label="Tu colección en cifras"><span><b>${n(r.copias)}</b> ${r.copias === 1 ? 'carta' : 'cartas'}</span><span><b>${n(r.distintas)}</b> ${r.distintas === 1 ? 'distinta' : 'distintas'}</span><span><b>${n(r.sets)}</b> ${r.sets === 1 ? 'expansión' : 'expansiones'}</span></p>`
 }
 
-// LO QUE VALE TODO: CARTAS MÁS PRODUCTOS (766, PR2; era la 762, que los
-// enseñaba aparte). Con productos, la cifra grande es la SUMA —la portada
-// suma lo mismo— y lo de cada parte va como LEYENDA dentro de la gráfica
-// (1278, PINGU eligió la D: la franja y las dos fichas de la 766 eran dos
-// líneas más y le quitaban sitio a la gráfica). El punto de «Cartas» es del
-// color de la línea, que es la de las cartas, así que lo dice sin escribirlo;
-// «Productos ›» lleva a la pestaña. El módulo entra solo si hace falta y una
-// pintada vieja no pisa a la nueva (la 663).
 let repartoVersion = 0
 // Lo que valen tus productos, cuando el Panel ya lo sabe (1205).
 let productosDelPanel = 0
-// La leyenda ya montada: la gráfica se repinta entera al cambiar de rango y
-// la vuelve a poner (`ponerLeyendaDeProductos`, desde panel.js).
 let leyendaDeProductos = ''
 export function repartoDeValor(cartasValor, productos) {
   const c = Math.max(0, Number(cartasValor) || 0)
@@ -1615,9 +990,6 @@ export function leyendaDeProductosHtml(r, unidades = 0, sinPrecio = 0) {
     <button type="button" class="mc-reparto-dato mc-reparto-ir" data-ir-a="productos" aria-label="Productos: ${e(r.productos)} (${escapeHtml(cuantos)}). Ver tus productos"><i class="mc-reparto-punto mc-reparto-productos" aria-hidden="true"></i>Productos <b>${e(r.productos)}</b><span aria-hidden="true">›</span></button>
   </div>`
 }
-// Dentro del lienzo de la gráfica. Mientras la gráfica no ha llegado, espera
-// (la pondrá ella); si no hay lienzo —no se pudo pintar, o aún no hay dos
-// días de historia— va en su hueco de arriba para que el reparto no se pierda.
 function ponerLeyendaDeProductos() {
   document.querySelectorAll('#mcValorCaja .mc-reparto-leyenda').forEach((x) => x.remove())
   const fuera = $('mcCarteraReparto')
@@ -1626,8 +998,6 @@ function ponerLeyendaDeProductos() {
   const lienzo = document.querySelector('#mcCarteraGrafica .mc-valor-lienzo')
   if (lienzo) {
     lienzo.insertAdjacentHTML('beforeend', leyendaDeProductos)
-    // Tocar la leyenda no es leer la gráfica: sin esto, el dedo en
-    // «Productos» saca el globo del día antes de navegar.
     lienzo.querySelector('.mc-reparto-leyenda')?.addEventListener('pointerdown', (e) => e.stopPropagation())
   } else if (fuera && !$('mcCarteraGrafica')?.hasAttribute('aria-busy')) {
     fuera.innerHTML = leyendaDeProductos
@@ -1657,10 +1027,6 @@ async function pintarRepartoProductos() {
 }
 
 let historico = null
-// ── EL PANEL (895): vive en ./mi-coleccion/panel.js y entra por import() ──
-// Lo que necesita de aquí: el estado (por getter y setter, que cambia) y
-// unas funciones. Las de allí que se llaman desde aquí van por los puentes
-// de abajo, que cargan el módulo la primera vez.
 const ctxPanel = {
   get panelFiable() {
     return panelFiable
@@ -1848,10 +1214,6 @@ function pintarValorEnElTiempo(...a) {
   return panelMod ? panelMod.pintarValorEnElTiempo(...a) : panel().then((m) => m.pintarValorEnElTiempo(...a))
 }
 
-
-// ── Pestaña «Cartas» ──
-// La carta que la ficha tiene abierta: el histórico llega tarde y no debe
-// pintarse encima de otra carta si se pasó de página mientras cargaba.
 let cartaAbierta = null
 
 // El resumen de tu copia (645): las chapas, cuántas y cuánto vale.
@@ -1875,25 +1237,14 @@ function chipsDe(l) {
   if (l.variante !== 'normal') chips.push(varianteDe(l.variante).nombre)
   // El estado con su color de Cardmarket (1249); con gradeo no aplica.
   let base = `<span class="mc-chip">${escapeHtml(chips[0])}</span>${l.gradeo ? '' : chapaDeEstadoHtml(estadoDe(l.estado).id)}${chips.slice(1).map((c) => `<span class="mc-chip">${escapeHtml(c)}</span>`).join('')}`
-  // La del gradeo va con el COLOR de la casa (tanda 563). PINGU pidió los
-  // logos, y un `<option>` no admite imágenes y los logos de PSA, Beckett
-  // o CGC son marcas de otros que habría que alojar: lo que sí se puede
-  // es que la chapa se reconozca de un vistazo en una lista de 300.
   if (l.gradeo) {
     const casa = leerGradeo(l.gradeo).casa
     base += `<span class="mc-chip mc-chip-gradeo"${casa && casa !== OTRA ? ` data-casa="${escapeHtml(casa)}"` : ''}>${escapeHtml(l.gradeo)}</span>`
   }
-  // Y si la das, se ve AQUÍ (tanda 376). El dato se pone en el editor,
-  // pero un dato que solo se ve abriendo el editor es un dato que se te
-  // olvida que pusiste: en una lista de 300 cartas no sabrías cuáles
-  // están a cambio sin abrirlas una a una.
   const doy = Number(l.cambio) || 0
   return base + (doy > 0 ? `<span class="mc-chip mc-chip-cambio">${icons.refreshCw(11)}doy ${doy}</span>` : '')
 }
 
-// De dónde sale lo que vale tu copia (905): «tu valor», el precio de su
-// nota si es una gradeada con precio, o el aviso de que es una gradeada
-// y el número es el de la carta sin gradear.
 function notaDelValor(l, precio) {
   const { origen, gradeada } = deDondeSaleElValor(l, precio)
   if (origen === 'manual') return ' (tu valor)'
@@ -1902,47 +1253,16 @@ function notaDelValor(l, precio) {
   return ''
 }
 
-// De dónde sale el número, cuando no sale de donde debería. Un precio
-// prestado de la versión normal es MEJOR que un hueco —la carta vale
-// eso como poco— pero callarlo sería decir que el reverso vale eso, y
-// un reverso suele valer más (tanda 375).
 function notaDePrecio(l, precio) {
   if (!precio?.prestado || (l && typeof l.valor_manual === 'number' && l.valor_manual > 0)) return ''
   return ' <span class="mc-nota-precio" title="Cardmarket no publica precio del reverso holográfico de esta carta. Se enseña el de la versión normal, que es el mínimo que vale.">de la normal</span>'
 }
 
-// Una carta de la colección: LA CARTA Y YA (tanda 392).
-//
-// PINGU, enseñando la app de Dex: «me gusta más cómo lo hacen ellos
-// porque es solo la imagen, y cuando le clicas te sale un pop-up con
-// toda la información».
-//
-// Y tiene razón por un motivo que no es de gusto: antes cada casilla
-// llevaba nombre, set, cuatro chips, el precio, su nota y dos botones.
-// Con trescientas cartas eso no es una colección, es una hoja de
-// cálculo con fotos — y el escaneo, que es lo único que de verdad
-// reconoces de un vistazo, quedaba del tamaño de un sello entre tanto
-// texto.
-//
-// Lo que se enseña encima es solo lo que NO se ve mirando la carta: la
-// cantidad (una carta repetida no se distingue de una suelta) y la
-// variante, cuando no es la normal (el reverso holo y el normal son la
-// misma ilustración). Todo lo demás vive en la ficha, a un toque.
-//
-// La ficha es el diálogo que ya existía desde la 369 con la foto, el
-// nombre, el set, el precio, Cardmarket y los campos. Estaba escondido
-// tras un botón «Editar» en cada fila: lo mismo que pedía PINGU, pero
-// sin que nadie lo encontrara.
 function lineaHtml(l) {
   const c = cartas.get(l.card_id) || cartaDeLineaTodo(l)
   const escaneo = atributosDeEscaneo(cadenaDeEscaneo(c))
-  // Solo para la ETIQUETA que lee quien no ve la carta: lo que se PINTA es
-  // la chapa de encima (tanda 461), que sale siempre. Aquí se calla cuando
-  // es la normal porque decir «Pikachu, Normal» en voz alta no añade nada.
   const variante = l.variante !== 'normal' ? varianteDe(l.variante).nombre : ''
   const brillo = c ? familiaDeBrillo(rarezaCrudaDeCarta(c)) : null
-  // La etiqueta la lee quien no ve la carta, así que lleva lo que la
-  // imagen dice sin palabras: qué es, de dónde y cuántas.
   const etiqueta = `${nombreDe(c)}${nombreDeSet(c?.tcg_sets) ? `, ${nombreDeSet(c.tcg_sets)}` : ''}${
     variante ? `, ${variante}` : ''
   }${l.cantidad > 1 ? `, ${l.cantidad} copias` : ''}`
@@ -1955,24 +1275,6 @@ function lineaHtml(l) {
         brillo ? ` data-brillo="${brillo}"` : ''
       } data-ficha aria-label="${escapeHtml(etiqueta)}"${marcando ? ` aria-pressed="${puesta ? 'true' : 'false'}"` : ''}>
         ${
-          // EL NOMBRE VA SIEMPRE DEBAJO, y la imagen encima (tanda 441).
-          //
-          // Antes era un «o esto o lo otro»: con escaneo, la imagen; sin
-          // escaneo, el nombre. El caso que faltaba es el de en medio —hay
-          // dirección PERO NO RESPONDE—, y es de lejos el más común: la
-          // cadena de respaldo se queda sin sitios, el `onerror` quita la
-          // imagen y el botón se queda vacío. No es un hueco de cero
-          // píxeles (el `aspect-ratio` del botón lo reserva desde la 321),
-          // es algo peor de explicar: un rectángulo INVISIBLE que sí se
-          // puede pulsar. Y ahora mismo le pasa a cientos de cartas, que
-          // es lo que PINGU viene diciendo desde hace tandas.
-          //
-          // Poniendo el nombre DEBAJO y la imagen ENCIMA no hace falta
-          // inventar nada al fallar: basta con que la imagen se quite y
-          // debajo aparece el nombre, que es lo que ya se pintaba cuando
-          // no había dirección. Cero cadenas montadas dentro de un
-          // `onerror` —que con un apellido como «Boss's Orders» es justo
-          // donde se rompen las comillas—.
           `<span class="mc-carta-sinfoto">${escapeHtml(nombreDe(c))}${
             c?.local_id ? `<small>${escapeHtml(c.local_id)}</small>` : ''
           }</span>` +
@@ -1986,25 +1288,11 @@ function lineaHtml(l) {
     </article>`
 }
 
-// ── Los filtros de chips (tanda 399) ──
-//
-// PINGU, enseñando Dex: su panel lleva tipo de carta, energía y rareza en
-// chips. Nosotros teníamos tres desplegables y ya no cabían.
-//
-// Los grupos se arman con lo que hay EN TU colección y no con una lista
-// escrita a mano: una lista ofrece rarezas que no tienes y se queda sin
-// las que salgan mañana (la lección de la tanda 323). Si de un grupo solo
-// sale un valor, el grupo no se pinta: un filtro con una sola opción no
-// filtra nada.
 const filtros = filtrosVacios()
 const GRUPOS = GRUPOS_FILTRO
 let ordenElegido = 'valor'
 let sentidoElegido = sentidoNatural('valor')
 
-// Las traducciones y los descodificadores que los grupos y los órdenes
-// necesitan. Van en un objeto y no sueltos porque `filtros.js` NO importa
-// nada del navegador a propósito —así se prueba en Node—, y lo que no
-// importa hay que dárselo.
 const AYUDAS = {
   categoriaEs, tipoEs, rarezaEs, entrenadorEs, varianteDe, estadoDe,
   carta: (l) => cartas.get(l.card_id),
@@ -2020,9 +1308,6 @@ function valoresDeGrupo(g) {
   return [...vistos].sort((a, b) => a.localeCompare(b, 'es'))
 }
 
-// La hoja de ordenar, con el elegido marcado. El rótulo del botón de la
-// barra se repinta aquí mismo: son la misma información y tenerla en dos
-// sitios que se actualizan por separado es cómo se desincronizan.
 function pintarHojaOrden() {
   const lista = $('mcOrdenLista')
   if (!lista) return
@@ -2041,15 +1326,10 @@ function pintarHojaOrden() {
   }
   const rotulo = $('mcOrdenRotulo')
   if (rotulo) rotulo.textContent = ORDENES_COLECCION.find((o) => o.id === ordenElegido)?.nombre || 'Ordenar'
-  // La flecha dice el sentido sin gastar una palabra, que en una barra que
-  // se desliza es sitio que no hay.
   const flecha = $('mcOrdenFlecha')
   if (flecha) flecha.innerHTML = FLECHA[sentidoElegido === 'desc' ? 'desc' : 'asc']
 }
 
-// LOS CHIPS, EN LA HOJA COMÚN (1055): cada grupo va a su sitio de
-// `ORDEN_DE_LA_HOJA` (lo de la carta delante, lo de tu copia detrás de la
-// raya), con el nombre de `TITULO_DE_LA_HOJA`.
 function pintarGruposDeChips() {
   const cuerpo = $('mcFiltrosCuerpo')
   if (!cuerpo) return
@@ -2060,8 +1340,6 @@ function grupoDeChipsHtml(g) {
   {
     const valores = valoresDeGrupo(g)
     if (valores.length < 2) return ''
-    // Rareza, tipo de carta y versión en FILAS con su dibujo y cuántas tienes
-    // (1513, como en una expansión); las energías con su nombre al lado.
     const clave = claveEnLaHoja(g.id)
     if (EN_FILAS.has(clave)) {
       const cuantas = (v) => lineas.filter((l) => g.de(l, cartas.get(l.card_id), AYUDAS).includes(v)).length
@@ -2084,12 +1362,6 @@ function grupoDeChipsHtml(g) {
     return `<div class="mc-grupo-filtro" data-hoja="${claveEnLaHoja(g.id)}"><h3>${escapeHtml(tituloEnLaHoja(g.id, g.nombre))}</h3><div class="mc-chips-filtro">${valores
       .map((v) => {
         const puesto = filtros[g.id].has(v)
-        // La MARCA de la rareza delante del nombre (tanda 463): una rareza
-        // se reconoce por su dibujo antes que por su nombre, y es lo que
-        // lleva impreso la carta en la esquina — o sea, la forma de
-        // comprobar que lo que dice la web es lo que tienes en la mano.
-        // Y el SÍMBOLO de la energía delante de su tipo (714): se reconoce
-        // antes que la palabra, igual que la marca de una rareza.
         const marca = g.id === 'rareza' ? marcaDeRarezaHtml(v, { familia: true }) : g.id === 'energia' ? simboloDeTipoHtml(v) : ''
         return `<button type="button" class="chip-filtro${puesto ? ' activa' : ''}" data-grupo="${g.id}" data-valor="${escapeHtml(v)}" aria-pressed="${puesto ? 'true' : 'false'}">${marca}${escapeHtml(v)}</button>`
       })
@@ -2097,28 +1369,18 @@ function grupoDeChipsHtml(g) {
   }
 }
 
-// Cuántos filtros hay puestos, para la chapa del botón: sin ella, un
-// filtro olvidado parece una colección que ha encogido.
 function cuantosFiltros() {
   return GRUPOS.reduce((n, g) => n + filtros[g.id].size, 0) +
     ($('mcFiltroSet')?.value ? 1 : 0) + ($('mcFiltroIdioma')?.value ? 1 : 0) +
     (rangoDePrecio().puesto ? 1 : 0)
 }
 
-// El rango de precio por copia (714). Un campo vacío es «sin límite»; con
-// los dos al revés (desde 50, hasta 5) se entienden al derecho.
 function rangoDePrecio() {
   const leer = (id) => { const v = String($(id)?.value ?? '').replace(',', '.').trim(); const n = Number(v); return v !== '' && Number.isFinite(n) && n >= 0 ? n : null }
   let desde = leer('mcFiltroPrecioDesde'), hasta = leer('mcFiltroPrecioHasta')
   if (desde !== null && hasta !== null && desde > hasta) [desde, hasta] = [hasta, desde]
   return { desde, hasta, puesto: desde !== null || hasta !== null }
 }
-// LOS DOS TIRADORES del precio (748, la C6 de su maqueta). El tope es lo
-// que vale la copia más cara que tienes, redondeado: un deslizador de 0 a
-// 10.000 € para una colección de cartas de 2 € no deja elegir nada. Los
-// campos de «Desde» y «Hasta» siguen mandando —se pueden escribir— y los
-// tiradores se ponen a lo que digan; en un extremo, el campo queda vacío,
-// que es «sin límite».
 function topeDePrecio() {
   let tope = 0
   for (const l of lineas) {
@@ -2163,9 +1425,6 @@ function pasaElPrecio(l, rango) {
   return (rango.desde === null || copia >= rango.desde) && (rango.hasta === null || copia <= rango.hasta)
 }
 
-// «Ver 42 cartas» (714, C6): el botón del panel dice lo que vas a ver
-// antes de cerrarlo. Con cero, lo dice también: cerrar para encontrarte
-// una pantalla vacía es lo que había antes.
 function rotularVer(id, n, { mas = false } = {}) {
   const b = $(id)
   if (!b) return
@@ -2191,8 +1450,6 @@ function pintarCuentaDeFiltros() {
   const n = cuantosFiltros()
   chapa.textContent = n ? String(n) : ''
   chapa.classList.toggle('hidden', n === 0)
-  // La chapa de quitarlo todo cuenta también el texto buscado: para quien
-  // mira, «lo que estoy filtrando» incluye lo que ha escrito.
   $('mcFiltrosQuitar')?.classList.toggle('hidden', n === 0 && !$('mcBuscar')?.value)
   filaDeCartas?.actualizar({ conPreparar: true })
 }
@@ -2210,18 +1467,9 @@ function lineasFiltradas() {
     if (texto && !normalizeSearch(`${nombresDeCartaParaBuscar(c)} ${nombreDeSet(c?.tcg_sets)}`).includes(texto)) return false
     return pasaLosFiltros(l, c, filtros, AYUDAS)
   })
-  // El orden vive en `js/mi-coleccion/filtros.js`, sin DOM, para poder
-  // probarlo en Node. Y el sentido NO es un `reverse()` de la lista ya
-  // ordenada (tanda 449): lo que no se sabe —una carta cuyo ilustrador
-  // todavía no ha curado `cartas-detalle`— tiene que quedarse al final
-  // MIRE COMO SE MIRE, y un `reverse()` la subiría la primera.
   return ordenarLineas(filtradas, ordenElegido, sentidoElegido, AYUDAS)
 }
 
-// LA LLEGADA ESCALONADA (787, MV6). Cuando la rejilla sale del esqueleto (la
-// primera pintada, no cada repintado), las cartas de la primera pantalla
-// entran una detrás de otra, 45 ms cada una. El hueco ya estaba reservado:
-// solo cambia la opacidad y un desplazamiento de 8 px, cero saltos.
 function escalonarLlegada(caja) {
   if (!caja || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
   const cartas = [...caja.querySelectorAll('.mc-bolsillo, .mc-rejilla-celda, .mc-carta')].slice(0, 24)
@@ -2229,12 +1477,7 @@ function escalonarLlegada(caja) {
   setTimeout(() => cartas.forEach((c) => { c.classList.remove('llega'); c.style.removeProperty('--i') }), 24 * 45 + 400)
 }
 
-// La columna de filtros del ordenador (738): con ella a la vista, los
-// chips se repintan con la colección, que en una hoja se hacía al abrirla.
 let columnaFiltros = null
-// La rejilla de Cartas no se pinta mientras no se ve (1525): al cargar se
-// rehacía entera (y sus fotos) estando en el Panel, la Pokédex o Cambios.
-// Se pinta al abrir Cartas.
 let cartasPendientes = false
 
 function pintarCartas() {
@@ -2255,9 +1498,6 @@ function pintarCartas() {
   ponerArrastrables()
 }
 
-// ── Arrastrar a un álbum de la barra lateral (741) ──
-// Solo con el menú en la lateral (pantalla ancha y ratón): en un móvil,
-// `draggable` se comería la pulsación larga de la selección (713).
 const conMenuAlLado = () => document.documentElement.classList.contains('mc-menu-al-lado')
 function ponerArrastrables() {
   if (!conMenuAlLado()) return
@@ -2276,8 +1516,6 @@ async function montarAlbumesLaterales() {
   if (!lista) return
   carpetasLista = lista
   carpetasResumen = await carpetas.resumenDeCarpetas().catch(() => carpetasResumen)
-  // Detrás del menú y no dentro: el menú es una lista de pestañas, y un
-  // álbum no es una pestaña.
   let caja = $('mcLatAlbumes')
   if (!caja) {
     caja = document.createElement('div')
@@ -2305,10 +1543,6 @@ async function montarAlbumesLaterales() {
   })
 }
 
-// Cuántas estás viendo (tanda 441). Dice «9 de 12» SOLO cuando hay algo
-// filtrado: un «12 de 12» es ruido, y además la cuenta de la colección
-// entera ya está en la cabecera. Lo que faltaba era el caso en que la
-// rejilla se acorta y nada explica por qué.
 function pintarCuantas(cuantas) {
   const caja = $('mcCuantas')
   if (!caja) return
@@ -2329,14 +1563,9 @@ function pintarFiltros() {
   const actual = $('mcFiltroSet').value
   $('mcFiltroSet').innerHTML = '<option value="">Todas las colecciones</option>' + [...sets].sort((a, b) => a[1].localeCompare(b[1], 'es')).map(([id, n]) => `<option value="${escapeHtml(id)}"${id === actual ? ' selected' : ''}>${escapeHtml(n)}</option>`).join('')
   pintarColumnaSets()
-  // Con la colección ya aquí, los botones de la fila saben qué enseñar
-  // (1513): al montarse aún no había cartas y Rareza, Tipo y Versión no salían.
   filaDeCartas?.actualizar({ conPreparar: true })
 }
 
-// «Tus expansiones» (740, D2): la misma elección que el desplegable, en una
-// lista con cuántas tienes de cada una, de la que más a la que menos. El
-// desplegable sigue mandando: la lista lo cambia y escucha lo que diga.
 function pintarColumnaSets() {
   const caja = $('mcColumnaSets')
   if (!caja) return
@@ -2353,34 +1582,8 @@ function pintarColumnaSets() {
   caja.innerHTML = fila('', 'Todas', null) + [...cuantas].sort((a, b) => b[1].n - a[1].n || a[1].nombre.localeCompare(b[1].nombre, 'es')).map(([id, x]) => fila(id, x.nombre, x.n)).join('')
 }
 
-// ── Editar una línea ──
-// La ficha de una carta, la tengas o no (tanda 418).
-//
-// PINGU: «en una expansión, cuando clicas en una carta te lleva a la
-// ficha completa, pero debería ser igual que en la Pokédex y en todo lo
-// que tenemos en mi colección: que te abra el pop-up con toda la info y
-// después un botón para ir a la ficha completa».
-//
-// Para una carta que no tienes no hay línea que editar, así que se monta
-// una de mentira SOLO para pintar —no se guarda nunca— y en vez del
-// bloque de «tu copia» sale el de añadirla.
-// ── Moverse por la ficha sin cerrarla (tanda 422) ──
-//
-// El vecindario es la LISTA que estabas mirando cuando abriste la ficha,
-// leída del DOM en ese momento. Se lee del DOM a propósito y no de los
-// datos: la rejilla ya está filtrada y ordenada por quien mira, así que
-// «la siguiente» es la de al lado EN LA PANTALLA y no la siguiente de una
-// lista que nadie ve. Y así el mismo mecanismo vale para las tres
-// rejillas sin que ninguna tenga que contarle nada.
-//
-// Guarda IDs y no elementos: entre una flecha y la siguiente la rejilla
-// puede repintarse (bajas una copia a cero) y los elementos de antes ya
-// no estarían en la página.
 let vecindario = null // { modo: 'linea' | 'carta', ids: [], i }
 
-// Con «Separar versiones» la misma carta sale una vez por versión (las tres
-// ediciones del Charizard, 935): la llave es carta y versión, o la flecha
-// volvía a abrir la misma copia y la foto no cambiaba.
 const llaveDeVecino = (carta, variante) => (variante ? `${carta}|${variante}` : carta)
 function fijarVecindario(zona, selector, atributo, actual, variante = null) {
   const ids = [...($(zona)?.querySelectorAll(selector) || [])]
@@ -2394,10 +1597,6 @@ async function abrirVecino(paso) {
   if (!vecindario) return
   const i = vecindario.i + paso
   if (i < 0 || i >= vecindario.ids.length) return
-  // Lo que estabas escribiendo se guarda ANTES de cambiar de carta. El
-  // guardado va con retardo, así que sin esto el temporizador saltaría ya
-  // con la ficha de OTRA carta puesta: se perdería lo escrito en esta y
-  // se reescribiría la de al lado con sus propios valores.
   await cerrarGuardadoPendiente()
   vecindario.i = i
   const id = vecindario.ids[i]
@@ -2410,10 +1609,6 @@ async function abrirVecino(paso) {
   abrirCarta(carta, null, variante || null)
 }
 
-// El mando de la ficha: dónde estás y si hay a dónde ir. Con UNA sola
-// carta detrás no se pinta nada: dos flechas apagadas y un «1 de 1» son
-// tres cosas que ocupan sitio para decir que no hay nada que hacer — y
-// pasa de verdad, en cuanto el buscador deja una sola carta.
 function pintarPasosDeLaFicha() {
   const pasos = $('mcEdPasos')
   if (!pasos) return
@@ -2424,19 +1619,9 @@ function pintarPasosDeLaFicha() {
   $('mcEdSiguiente').disabled = vecindario.i >= vecindario.ids.length - 1
 }
 
-// `variante`: la de la casilla que se ha tocado en «Variantes» (922). Abre
-// TU copia de esa versión o, si no la tienes, la ficha EN esa versión —con
-// «Añadir» de esa—; antes abría la que tuvieras y el «+» sumaba otra de esa.
 function abrirCarta(cardId, carta = null, variante = null) {
   // Para «Lo último que has visto» de /buscar (1504).
   apuntarVisto({ tipo: 'carta', id: cardId })
-  // La carta puede no estar en `cartas`: ese mapa es el de TU colección,
-  // y aquí se abre cualquiera. Se busca donde esté a la vista —la
-  // colección abierta o la especie abierta— y se guarda, que es lo que
-  // lee todo lo que pinta la ficha.
-  // Y en la colección ENTERA (648): desde el Panel se abre lo último que
-  // añadiste aunque sea de otro catálogo. Primero la línea del catálogo
-  // que miras —dos catálogos pueden compartir id— y si no, la que sea.
   const miaDeTodo = lineasTodo.find((x) => x.card_id === cardId) || null
   const encontrada = carta
     || cartas.get(cardId)
@@ -2444,39 +1629,22 @@ function abrirCarta(cardId, carta = null, variante = null) {
     || cartasDeLaEspecieAhora().find((x) => x.id === cardId)
     || ultimaBusqueda.find((x) => x.id === cardId)
     || (miaDeTodo ? cartaDeLineaTodo(miaDeTodo) : null)
-  // Al mapa del catálogo solo entra lo que es de ese catálogo: una
-  // española metida en el mapa japonés se pintaría como japonesa.
   if (encontrada && !cartas.has(cardId) && (!encontrada.market || encontrada.market === mercado)) cartas.set(cardId, encontrada)
   const mia = variante
     ? lineas.find((x) => x.card_id === cardId && (x.variante || 'normal') === variante)
     : lineas.find((x) => x.card_id === cardId) || miaDeTodo
   if (mia) return abrirEditor(mia)
-  // El idioma de una carta NUEVA sale del catálogo que miras, no de la
-  // primera opción de la lista (tanda 472): en el catálogo japonés
-  // `IDIOMAS[0]` es el español, y una carta japonesa en español no existe.
-  // La versión y el estado, los de VERDAD (tanda 564): `ESTADOS[0]` es
-  // Mint, no Near Mint, así que la ficha de una carta que no tienes
-  // enseñaba un estado que no es con el que se iba a añadir; y la versión
-  // era «normal» aunque la carta solo exista en holo.
   abrirEditor({ id: null, card_id: cardId, cantidad: 0, idioma: idiomaDeLaVista(), estado: ESTADO_POR_DEFECTO, variante: variante || varianteDeCarta(encontrada), versionPuesta: variante })
 }
 
 let versionDeLaFicha = null
 
-// La foto de la ficha, en su función (934) para repintarla cuando llegan las
-// versiones de la carta: una versión a mano trae la suya (la metálica de la
-// UPC no se parece a su Charizard de Base Set).
 function pintarFotoDeFicha(c, l) {
   const escaneo = atributosDeEscaneo(escaneoDeVersion(c, l?.variante, 'high'))
   const brillo = c ? familiaDeBrillo(rarezaCrudaDeCarta(c)) : null
   $('mcEdFoto').innerHTML = escaneo
     ? `<span class="carta-scan-holo"${brillo ? ` data-brillo="${brillo}"` : ''}${varianteDe(l?.variante).id === 'reverse' ? ' data-impresion="reverse"' : ''}><img ${escaneo} alt="" width="600" height="825" decoding="async" loading="eager" fetchpriority="high" /></span>`
     : ''
-  // El holo se monta sobre el envoltorio recién pintado. A demanda, como
-  // en /carta: con el dedo o con «menos movimiento» puesto no se monta
-  // nada, así que tampoco hace falta bajar el módulo.
-  // Detrás de la carta, sus propios colores difuminados (921, como Dex): el
-  // fondo es la foto que acaba de cargar, la que haya salido de la cadena.
   const fondo = $('mcEdFondo')
   const foto = $('mcEdFoto').querySelector('img')
   if (fondo) {
@@ -2492,8 +1660,6 @@ function pintarFotoDeFicha(c, l) {
   if (caja) import('./carta-holo.js').then(({ montarHolo }) => montarHolo(caja)).catch(() => {})
 }
 
-// La cadena de fotos de una carta en una versión (934): la de la versión
-// primero, si la tiene, y detrás la de la carta, por si aquella no carga.
 function escaneoDeVersion(c, variante, calidad = 'low') {
   const propia = c && variante ? versionDeVariante(c, variante)?.imagen : null
   const cadena = cadenaDeEscaneo(c, null, calidad)
@@ -2501,22 +1667,9 @@ function escaneoDeVersion(c, variante, calidad = 'low') {
 }
 
 function abrirEditor(l) {
-  // La carta del catálogo que se mira, o la de la colección ENTERA (648):
-  // desde el Panel se abre cualquiera de tus cartas, y si estabas mirando
-  // el japonés una española no estaba en `cartas` — la ficha salía sin
-  // foto, sin precio y sin TCGplayer, sin error. Es el fallo que PINGU
-  // describió: «cambio a japonés, vuelvo al panel y deja de cargar todo».
   const c = cartas.get(l.card_id) || cartaDeLineaTodo(l)
   const d = $('mcEditor')
-  // Sin `id` es una carta que no tienes: el bloque de tu copia no pinta
-  // nada y lo que hace falta es poder añadirla.
   const tuya = Boolean(l.id)
-  // El bloque de tu copia solo se ve con Editar desplegado (669, PINGU:
-  // «solo lo sacaría cuando le des a editar; si no, se oculta el precio»).
-  // Abrir una carta lo pliega: la ficha se abre para MIRAR.
-  // …salvo que la ficha YA esté abierta en esta misma carta con el bloque
-  // desplegado (cambiar a otra copia tuya, añadir una más): entonces se
-  // queda como está, que cerrarlo bajo el dedo sería peor.
   const seguirAbierto = d.open && cartaAbierta === l.card_id && !$('mcEdCopiaBloque')?.classList.contains('hidden')
   if (!seguirAbierto) {
     $('mcEdCopiaBloque')?.classList.add('hidden')
@@ -2526,66 +1679,23 @@ function abrirEditor(l) {
     if (rotuloEditar) rotuloEditar.textContent = 'Editar'
   }
   pintarAccionesDeFicha(l)
-  // Sin cuenta (tanda 649): en el catálogo público, o mirando la
-  // colección pública de alguien, la ficha se abre igual — y en vez del
-  // botón de añadir dice cómo tener una colección donde añadirla. El
-  // `volver` es ESTA página, para que al entrar se siga donde se estaba.
   $('mcEdEntrarBloque')?.classList.toggle('hidden', Boolean(sesion))
   const entrar = $('mcEdEntrar')
   if (entrar && !sesion) entrar.href = `/auth.html?volver=${encodeURIComponent(location.pathname + location.search)}`
-  // La carta, a la vista (tanda 369): el escaneo, el nombre y de qué
-  // colección es. Antes la ventana solo decía el nombre en un título, y
-  // con dos impresiones de la misma carta en la colección no había forma
-  // de saber cuál estabas tocando hasta guardar.
-  // La imagen de la ficha va en GRANDE (tanda 395). Antes se reutilizaba
-  // la miniatura de la rejilla: a 380 px de ancho, una imagen pensada
-  // para 140 se ve borrosa, y la carta es justo lo que has venido a
-  // mirar. `high` es la misma que usa la ficha de /carta.
-  //
-  // Y con el holo encima, que es lo que pidió PINGU: la carta se inclina
-  // siguiendo al ratón y le corre el brillo por encima. El envoltorio
-  // `.carta-scan-holo` y el `data-brillo` son los mismos que allí —si
-  // fueran otros, el día que alguien toque el efecto arreglaría una
-  // pantalla y dejaría la otra a medias.
-  // Esta imagen va `eager` a propósito y no diferida como las de la
-  // rejilla: es la carta que ACABAS de pulsar, así que diferirla es
-  // retrasar lo único que has pedido. Es la misma excepción que el
-  // lightbox, y va escrita en el atributo para que se lea aquí.
   pintarFotoDeFicha(c, l)
   $('mcEditorTitulo').textContent = nombreDe(c)
-  // El set va ARRIBA del nombre y el número con él, como una miga de pan:
-  // «de dónde es» antes que «cómo se llama» (tanda 393).
-  // Y desde la 667 el nombre del set LLEVA a la expansión (PINGU: «que
-  // sea clicable todo»): un enlace de verdad, que vale en las dos
-  // pantallas y en una pestaña nueva.
   const suSet = setDeCarta(c)
   $('mcEdSet').innerHTML = c
     ? `<a href="${escapeHtml(direccionDeSet(c))}">${simboloDeSetHtml(suSet)}${escapeHtml(nombreDeSet(suSet) || c.set_id || '')}</a>${c.local_id ? ` · ${escapeHtml(c.local_id)}` : ''}`
     : escapeHtml(l.card_id)
-  // Las chapas de TU copia, para no tener que leer los desplegables:
-  // versión, idioma, estado, gradeo y cuántas das.
   $('mcEdChapas').innerHTML = chipsDe(l)
-  // Sin copia de nadie (una carta del catálogo) serían lo que se pondría al
-  // añadir —«ES · NM · Holo»— dicho como si fuera de una copia (923).
   $('mcEdChapas').classList.toggle('hidden', tuya || !l.user_id)
-  // Y la tabla de datos. No es adorno: la rareza, el tipo de energía y el
-  // ilustrador son justo por lo que se filtra, así que verlos aquí es lo
-  // que enseña qué se puede pedir. Una fila que no se sabe NO se pinta —
-  // «Ilustrador: —» ocupa lo mismo que el dato y no dice nada.
   $('mcEdTabla').innerHTML = tablaDeCarta(c, l.variante)
   void completarDatosDeFicha(c, l)
-  // En tus álbumes (1052): de la CARTA, la tengas o no. Con tu copia, su
-  // versión es la que va al bolsillo.
   pintarAlbumesDeLaFicha(c, l)
   pintarQuienLaTiene(l.card_id)
-  // La lista lleva además el idioma que ESTA línea tiene, aunque el
-  // catálogo de ahora no lo ofrezca: un `<select>` cuyo valor no está
-  // entre sus opciones se queda con la primera, y al guardar le cambiaría
-  // el idioma a la carta sin que nadie lo pidiera (tanda 472).
   const mercadoDeFicha = c?.market || l.market || (vista === 'ja' ? 'JP' : 'WEST')
   $('mcEdIdioma').innerHTML = opciones(idiomasParaEditar(l.idioma, null, mercadoDeFicha), l.idioma)
-  // Los idiomas de su set llegan después (1384): con ellos, la coreana y la
-  // china de un set japonés que las tuvo. Lo elegido no se pierde.
   if (mercadoDeFicha === 'JP' && c?.set_id) {
     void idiomasDeSet(c.set_id, 'JP').then((delSet) => {
       if (!delSet?.length || cartaAbierta !== l.card_id) return
@@ -2595,64 +1705,36 @@ function abrirEditor(l) {
     })
   }
   $('mcEdEstado').innerHTML = opciones(ESTADOS, l.estado)
-  // Las versiones de ESTA carta y no las cuatro (tanda 563). PINGU:
-  // «este Lapras exactamente solo tiene una versión, la holográfica;
-  // en el desplegable no debería salir primera edición». Ofrecer una
-  // versión que no se ha impreso invita a apuntar una carta que no
-  // existe. Cuando no se sabe —la carta sin engordar— se ofrecen todas,
-  // que es lo que ya hacía la ficha: ahí la carta la tienes tú en la
-  // mano y sabes mejor que nosotros en qué versión está.
   $('mcEdVariante').innerHTML = opciones(variantesParaEditar(c, l.variante), l.variante)
   void completarVersionesDe(c).then((hay) => {
     if (!hay || !$('mcEditor')?.open) return
     const puesta = $('mcEdVariante').value
     $('mcEdVariante').innerHTML = opciones(variantesParaEditar(c, puesta), puesta)
-    // Y la fila de versiones que SE VE (1002): desde el buscador la carta
-    // llega sin ellas y se pintaba sin la Expansion Stamp hasta reabrirla
-    // (en una expansión vienen con el set). Con su texto de «Añadir…».
     if (cartaAbierta === l.card_id) {
       pintarVersionDeFicha(l, c)
       const texto = $('mcEdMas')?.querySelector('.mc-mas-texto')
       if (texto) texto.textContent = versionDeLaFicha && tieneVarias(c) ? `Añadir ${nombreDeVariante(versionDeLaFicha)}` : A_MI_COLECCION()
     }
-    // Una versión a mano trae su foto y sus datos (934), y una que era una
-    // carta repetida (987), su foto.
     if (cartaAbierta === l.card_id && ['mano', 'fundida'].includes(versionDeVariante(c, l.variante)?.origen)) {
       pintarFotoDeFicha(c, l)
       $('mcEdTabla').innerHTML = tablaDeCarta(c, l.variante)
     }
   })
   $('mcEdCantidad').value = l.cantidad
-  // `?? 0` y no `|| 0`: son lo mismo hoy, pero el día que la columna no
-  // esté (la migración sin ejecutar) `undefined || 0` y `undefined ?? 0`
-  // siguen dando 0 — lo que no vale es un `l.cambio` a pelo, que
-  // dejaría el campo con «undefined» escrito dentro.
   $('mcEdCambio').value = Number(l.cambio) || 0
   pintarGradeo(l.gradeo)
   $('mcEdValor').value = l.valor_manual ?? ''
   $('mcEdCompra').value = l.precio_compra ?? ''
   $('mcEdNotas').value = l.notas || ''
   pintarNota(l.notas || '')
-  // El bloque de precio (589): la cifra de TU idioma, las chapas de los
-  // demás, Cardmarket y TCGplayer, y las gradeadas. Un solo módulo para
-  // esta ficha y para /carta, así que lo que se ve aquí es lo que se ve allí.
   const precio = pintarPrecioDeFicha(l, c, tuya)
-  // Y si no dice nada, se pide (651): los precios guardados se cargan
-  // solo para TUS cartas, así que una que no tienes salía «Sin precio»
-  // hasta que la añadías. PINGU: «las cartas que no están en tu
-  // colección no muestran precio; eso no debería ser así».
   if (!datos.tieneCifras(precio)) void completarPrecioDeFicha(l, c, tuya)
   pintarOtrasCopias(l)
   pintarVersionDeFicha(l, c)
-  // Pasar a otra copia tuya con Editar desplegado («También tienes») deja
-  // los campos a la vista (1059): plegarlos aquí dejaba la hoja de «Tus
-  // copias» sin campos y el botón diciendo «Listo», que la cerraba.
   if (!seguirAbierto) {
     $('mcEdCopiaCampos')?.classList.add('hidden')
     $('mcEdEditar')?.setAttribute('aria-expanded', 'false')
   }
-  // Y el histórico (643): se pide al abrir y se calla si no hay filas.
-  // La carta cambia con las flechas, así que cada ficha pide el suyo.
   const historial = $('mcEdHistorial')
   if (historial) {
     historial.classList.add('hidden')
@@ -2665,9 +1747,6 @@ function abrirEditor(l) {
       .catch(() => {})
     cartaAbierta = esta
   }
-  // Y la salida a la ficha entera. Si la carta no está en el catálogo no
-  // hay adónde ir, así que el enlace se esconde en vez de llevar a una
-  // página rota.
   const ficha = $('mcEdFicha')
   if (c) {
     ficha.href = rutaDeCarta(c)
@@ -2676,38 +1755,19 @@ function abrirEditor(l) {
     ficha.hidden = true
   }
   d.dataset.linea = l.id
-  // La versión de una ficha SIN copia (922): la de la casilla que se tocó
-  // en «Variantes»; «Añadir» añade esa y lo dice.
   versionDeLaFicha = l.id ? null : l.versionPuesta || null
   const masTexto = $('mcEdMas')?.querySelector('.mc-mas-texto')
   if (masTexto) masTexto.textContent = versionDeLaFicha && tieneVarias(c) ? `Añadir ${nombreDeVariante(versionDeLaFicha)}` : A_MI_COLECCION()
   pintarPasosDeLaFicha()
-  // `showModal()` sobre un diálogo YA abierto revienta (InvalidStateError):
-  // con las flechas de la 422 se repinta la misma ficha una y otra vez sin
-  // cerrarla, así que abrir dejó de ser siempre lo primero que pasa.
-  // Siempre en el centro y modal desde la 921 (PINGU: «antes se abría en un
-  // pop-up central, que es bastante mejor»): la ficha a la derecha de la 740
-  // apartaba la rejilla y la dejaba en cuatro cartas por fila.
   const yaAbierta = d.open
   if (!yaAbierta) {
     d.showModal()
-    // El foco, en el diálogo y no en el primer botón (1237): con el dedo, el
-    // iPhone pintaba el aro de foco en compartir sin haberlo tocado.
     d.tabIndex = -1
     d.focus({ preventScroll: true })
   }
-  // Y al cambiar de carta, arriba: la ficha es otra, y quedarse a media
-  // altura de la anterior deja la carta nueva fuera de la pantalla.
   if (yaAbierta) d.scrollTop = 0
 }
 
-// La tabla de datos de la ficha (tanda 393), con lo mismo que enseña
-// Dex. Lo que no se sabe no se pinta: una fila con una raya ocupa igual
-// que el dato y no dice nada — y además miente sobre lo que el catálogo
-// tiene (la regla de los tres estados, tanda 319).
-// A dónde lleva un set desde la ficha (667): a su expansión en esta misma
-// pantalla (Mi colección o el catálogo público), con el catálogo japonés
-// puesto si hace falta (la 656).
 function direccionDeSet(c) {
   const id = c?.set_id || c?.tcg_sets?.id
   if (!id) return '#'
@@ -2718,8 +1778,6 @@ function direccionDeSet(c) {
   return `${location.pathname}?${p}`
 }
 
-// Y a las cartas de un ilustrador: la pestaña Buscar, que busca también
-// por ilustrador (la 447), con su nombre puesto.
 function direccionDeIlustrador(c) {
   const p = new URLSearchParams()
   p.set('ver', 'buscar')
@@ -2728,27 +1786,13 @@ function direccionDeIlustrador(c) {
   return `${location.pathname}?${p}`
 }
 
-// LOS ATRIBUTOS EN FILAS (915), como en Dex: un icono, el rótulo pequeño y
-// el dato en grande; las que llevan a otra parte, con su flecha. Lo que no
-// se sabe no se pinta (la regla de los tres estados, tanda 319).
-// Una versión a mano (934) trae lo suyo: dónde salió, cuándo, su número y
-// su clase. «Salió en: Celebrations Ultra-Premium Collection» va primero,
-// que es lo que hace distinta a la metálica de su Charizard de Base Set.
 const CLASES_DE_VERSION = { impresion: 'Impresión', sello: 'Sello', adicional: 'Adicional' }
-// El set de una carta para la ficha (986): las cartas de una expansión llegan
-// con lo justo de su set (`COLUMNAS_CARTA_DE_SET`: código, serie y día, sin el
-// nombre ni la cuenta), y la ficha enseñaba el id («sm10a_ja · 008») donde la
-// misma carta abierta desde el buscador decía «GG End · 008». Lo que falta lo
-// tiene la estantería, que ya está cargada.
 function setDeCarta(c) {
   if (!c) return null
   const deEstanteria = (todosLosSets || []).find((s) => s.id === c.set_id && (s.market || mercado) === (c.market || mercado)) || null
   return deEstanteria || c.tcg_sets ? { ...(deEstanteria || {}), ...(c.tcg_sets || {}) } : null
 }
 
-// Y lo de la carta que esas filas no traen (986): el ilustrador, la Pokédex,
-// el tipo. Si la columna no vino (`undefined`, no `null`: la 319), se pide
-// una vez y se repinta la tabla si la ficha sigue en esa carta.
 const datosPedidos = new Set()
 async function completarDatosDeFicha(c, l) {
   if (!c?.id || 'illustrator' in c) return
@@ -2786,34 +1830,13 @@ function tablaDeCarta(c, variante = null) {
     rarezaDeCarta(c) ? fila(marcaDeCartaHtml(c) || icons.star(18), 'Rareza', escapeHtml(rarezaDeCarta(c))) : '',
     tipos.length ? fila(simboloDeTipoHtml(tipos[0], { tam: 20 }) || icons.droplet(18), 'Tipo de energía', escapeHtml(tipos.map(tipoEs).join(', '))) : '',
     c.category ? fila(icons.cards(18), 'Categoría', escapeHtml(categoriaEs(c.category))) : '',
-    // El número nacional solo si la carta es de UNA especie: una TAG TEAM
-    // lleva dos y «25, 133» no es un número de Pokédex, es una lista.
     Array.isArray(c.dex_ids) && c.dex_ids.length === 1 ? fila(icons.hash(18), 'N.º nacional', escapeHtml(String(c.dex_ids[0]))) : '',
   ]
   return filas.filter(Boolean).join('')
 }
 
-// ── Se guarda SOLO (tanda 397) ──
-//
-// PINGU, comparando con Dex: «quiero que sea automático; que no tengas
-// botón de guardar o cancelar o quitar de la colección, todo eso sobra;
-// según haces el cambio, que se guarde».
-//
-// Y tiene razón en algo más que el gusto: con botón de guardar, cerrar
-// la ficha de cualquier otra manera —pulsando fuera, con Escape— TIRABA
-// lo escrito sin avisar. Ahora no hay nada que perder porque no hay nada
-// pendiente.
-//
-// El retardo es para no mandar una petición por tecla mientras escribes
-// una nota. Los desplegables y el contador no esperan: ahí el cambio ya
-// está hecho en cuanto sueltas.
 let guardadoPendiente = null
 
-// Cerrar lo que estuviera a medias (tanda 422). El guardado va con retardo
-// mientras escribes; cambiar de carta tiene que llevárselo por delante
-// GUARDÁNDOLO, no descartándolo. Y el temporizador se pone a null al
-// saltar: si no, la variable guarda un id ya gastado y esto no sabría
-// distinguir «hay algo a medias» de «no hay nada».
 async function cerrarGuardadoPendiente() {
   if (!guardadoPendiente) return
   clearTimeout(guardadoPendiente)
@@ -2823,9 +1846,6 @@ async function cerrarGuardadoPendiente() {
 
 function leerEditor() {
   const num = (v) => (String(v).trim() === '' ? null : Math.max(0, Math.round(Number(String(v).replace(',', '.')) * 100) / 100))
-  // El cero es legal AQUÍ y solo aquí: significa «ya no la tengo», y es
-  // lo que sustituye al botón de quitar. Lo convierte en un borrado
-  // `guardarEditor`, no la base.
   const cantidad = Math.max(0, Math.min(999, Math.round(Number($('mcEdCantidad').value) || 0)))
   return {
     idioma: $('mcEdIdioma').value,
@@ -2833,9 +1853,6 @@ function leerEditor() {
     variante: $('mcEdVariante').value,
     cantidad,
     gradeo: escribirGradeo($('mcEdGradeoCasa').value, $('mcEdGradeoCasa').value === OTRA ? $('mcEdGradeo').value : $('mcEdGradeoNota').value),
-    // No se pueden dar más copias de las que tienes: el tope se recorta
-    // aquí Y en la base (`user_collection_cambio`). Aquí para que no dé
-    // un error feo; allí porque la API está abierta.
     cambio: Math.max(0, Math.min(cantidad, Math.round(Number($('mcEdCambio').value) || 0))),
     valor_manual: num($('mcEdValor').value),
     precio_compra: num($('mcEdCompra').value),
@@ -2843,11 +1860,6 @@ function leerEditor() {
   }
 }
 
-// La nota, plegada (tanda 405). Tres estados y no dos: sin nota se
-// ofrece ponerla, con nota se LEE (y se puede tocar para cambiarla), y
-// escribiendo está el campo. Un campo de texto vacío ocupando cinco
-// renglones en una ficha que casi nunca lleva nota es el bulto más
-// grande de la pantalla.
 function pintarNota(texto, abierta = false) {
   const puesta = $('mcEdNotaPuesta')
   const campo = $('mcEdNotaCampo')
@@ -2874,13 +1886,8 @@ async function guardarEditor({ retardo = 0 } = {}) {
   const cambios = leerEditor()
   const aviso = $('mcEdEstadoGuardado')
   try {
-    // Cero copias es quitarla. Se pregunta porque no se puede deshacer y
-    // porque aquí no hay botón de cancelar: sin la pregunta, un «−» de
-    // más en la última copia se lleva la carta y lo que tuviera escrito.
     if (cambios.cantidad === 0) {
       if (!window.confirm('¿Quitar esta carta de tu colección? No se puede deshacer.')) {
-        // Se devuelve el campo a lo que había: dejarlo en 0 diría que
-        // está quitada cuando no lo está.
         const l = lineas.find((x) => x.id === id)
         $('mcEdCantidad').value = String(l?.cantidad ?? 1)
         return
@@ -2895,27 +1902,17 @@ async function guardarEditor({ retardo = 0 } = {}) {
     }
     const nueva = await datos.actualizar(id, cambios)
     cambiarLinea(id, nueva)
-    // Sin toast: saldría uno por cada toque del contador. El aviso vive
-    // en la propia ficha y se apaga solo.
     if (aviso) {
       aviso.textContent = 'Guardado'
       aviso.classList.add('visible')
       clearTimeout(aviso.dataset.reloj)
       aviso.dataset.reloj = setTimeout(() => aviso.classList.remove('visible'), 1600)
     }
-    // Y las chapas de ARRIBA de esta misma ficha (tanda 563). Existen
-    // «para no tener que leer los desplegables», así que una que dice
-    // «PSA 10» mientras el desplegable de al lado dice Beckett es lo
-    // contrario de para lo que están. Se quedaban con lo que había al
-    // abrir desde la 393, y con el gradeo en dos desplegables se ve: lo
-    // que acabas de poner es justo lo que la chapa no decía.
     $('mcEdChapas').innerHTML = chipsDe(nueva)
     pintarResumenDeCopia(nueva, precioDe(nueva))
     // Y el «Tienes N» y la versión (915): el contador de arriba es el mismo dato.
     pintarAccionesDeFicha(nueva)
     pintarVersionDeFicha(nueva, cartaPorId(nueva.card_id))
-    // Y la rejilla de detrás, al día: si cambias la versión o las
-    // copias, la casilla lo dice.
     repintar()
   } catch (err) {
     if (aviso) {
@@ -2926,15 +1923,8 @@ async function guardarEditor({ retardo = 0 } = {}) {
   }
 }
 
-// ── Pestaña «Álbum» ──
-//
-// Un archivador de nueve bolsillos: páginas de 3×3, de dos en dos en
-// pantalla ancha (como al abrirlo) y de una en una en el móvil.
-// Lo último que pintó pintarAlbum, para compartirlo (873).
 let albumResumen = null
 let album = { set: null, cartas: [], pagina: 0, soloFaltan: false, soloTengo: false, paraCambio: false, split: false, vista: 'cuadricula', idioma: '', sentido: null }
-// La fila de botones de Dex (1512) y su memoria: el orden que pones en una
-// expansión es el de la siguiente que abras (en este navegador).
 let filaDelAlbum = null
 // Y las de Cartas y Buscar (1513), con la misma pieza.
 let filaDeCartas = null
@@ -2950,8 +1940,6 @@ function ordenRecordado() {
 function recordarOrden() {
   try { localStorage.setItem(CLAVE_ORDEN, JSON.stringify({ orden: $('mcAlbumOrden')?.value || 'numero', sentido: album.sentido })) } catch {}
 }
-// Las dos frases del sentido son las del orden puesto («Más caras primero /
-// Más baratas primero»), y la marcada es la que manda.
 function pintarSentidoDelAlbum() {
   const id = $('mcAlbumOrden')?.value || 'numero'
   const o = ordenDex(id)
@@ -2977,38 +1965,11 @@ function precioEnCasillaHtml(c, variante) {
   return p ? `<span class="mc-precio-casilla">${escapeHtml(euros(p))}</span>` : ''
 }
 
-// ── LAS TRES FORMAS DE VER UNA EXPANSIÓN (tanda 478) ──
-//
-// PINGU, enumerando la barra de Dex: «un botón que si le das te sale el
-// desplegable si lo quieres ver en grid, en lista o en binder».
-//
-// Y son tres cosas distintas de verdad, no tres tamaños:
-//
-//   · ARCHIVADOR es lo que había: cada carta en su bolsillo, con su −, su
-//     + y sus chapas de versión. Es la de APUNTAR — lo que haces con un
-//     sobre recién abierto en la mano.
-//   · CUADRÍCULA es la de MIRAR: los escaneos y nada más, el doble por
-//     fila, sin un solo mando encima. Es como se repasa un set entero.
-//   · LISTA es la de BUSCAR: un renglón por carta con su número, su
-//     nombre y cuántas tienes. En un set de 200, leer una columna de
-//     nombres es muchísimo más rápido que mirar 200 dibujos.
-//
-// El icono de cada una no es adorno: es lo único que distingue tres
-// renglones de menú que dicen tres palabras parecidas.
-//
-// DESDE LA 927 (la D de la propuesta 925, «como Dex»): la CUADRÍCULA es la
-// rejilla de siempre —la que veía todo el mundo, con su ✓ y su «+»— y el
-// ARCHIVADOR es de verdad un archivador: hojas de bolsillos que se pasan,
-// con los bolsillos por página y la primera página que elige quien mira.
-// Es solo para mirar: no crea ningún álbum. Las dos cuadrículas de antes
-// (con funda y sin ella) eran la misma vista con dos dibujos.
 const VISTAS_DE_ALBUM = [
   { id: 'cuadricula', nombre: 'Cuadrícula', icono: 'image' },
   { id: 'lista', nombre: 'Lista', icono: 'alignLeft' },
   { id: 'archivador', nombre: 'Archivador', icono: 'layers' },
 ]
-// Los bolsillos de una hoja del archivador (927): los de los binders que
-// se venden, y «3×4» son tres columnas y cuatro filas.
 const BOLSILLOS_DE_ARCHIVADOR = [
   { n: 4, columnas: 2 },
   { n: 9, columnas: 3 },
@@ -3021,48 +1982,25 @@ const BOLSILLOS_DE_ARCHIVADOR = [
 const ajusteDeArchivador = { bolsillos: 9, saltarPrimera: false }
 const CLAVE_ARCHIVADOR = 'mc-album-archivador'
 const CLAVE_VISTA_ALBUM = 'mc-album-vista'
-// Solo las colecciones de las que tienes algo (tanda 443). Fuera del
-// objeto `album` porque no es del álbum abierto, es de la estantería.
 let soloEmpezadas = false
-// Y desde la 748, tres en vez de dos: «empezadas», «todas» o «completas»
-// (la C2 de su maqueta). `soloEmpezadas` se queda como atajo de lo primero.
 let queSets = 'todas'
-// Cómo se reparte la lista (748): por era —lo de siempre—, lo que más
-// llevas, lo más nuevo o por nombre. Gusto de quien mira: en el navegador.
 let ordenSets = 'era'
 let ponerQueSets = null
 try { ordenSets = localStorage.getItem('mc-estanteria-orden') || 'era' } catch {}
 let todosLosSets = null
-// Las eras colocadas a mano desde /admin (tanda 550). `null` = todavía no
-// se han pedido; un mapa vacío = se han pedido y no hay ninguna, que es lo
-// normal hasta que PINGU coloque la primera.
 let erasAMano = null
 
-// Lo que PINGU haya decidido de las eras de ESTE catálogo. Si la consulta
-// falla se sigue sin ellas: la biblioteca se ordena como siempre, que es
-// mejor que no pintar nada (y la RLS no da error, devuelve lista vacía).
 async function cargarEras() {
   if (erasAMano) return erasAMano
-  // `grupo` llega con la migración 904; hasta que PINGU la ejecute, pedirla
-  // tumba la consulta ENTERA (42703, la 624), así que se vuelve a pedir sin
-  // ella y la estantería se ordena como antes.
   let { data, error } = await supabase.from('tcg_eras').select('id,nombre,orden,grupo').eq('market', mercado)
   if (error) ({ data } = await supabase.from('tcg_eras').select('id,nombre,orden').eq('market', mercado))
   erasAMano = new Map((data || []).map((e) => [e.id, { nombre: e.nombre, orden: e.orden, grupo: e.grupo || null }]))
   return erasAMano
 }
 
-// EL PANEL ES GLOBAL (672). PINGU: «me voy a Expansiones, selecciono
-// japonés, vuelvo al Panel y no salen expansiones porque depende del
-// catálogo que haya escogido. El Panel tiene que ser global, tanto para
-// precios como para todo». Los sets de todos los mercados, una vez.
 let setsDeTodos = null
 async function cargarSetsDeTodos() {
   if (setsDeTodos) return setsDeTodos
-  // Desde la CDN y, si no contesta, de Supabase a trozos (813): con
-  // un límite de 2.000 venían 1.000, que es lo que Supabase da como mucho (la 808).
-  // Si fallan las dos, lista vacía como antes, pero SIN guardarla: la
-  // siguiente vez se vuelve a preguntar.
   const sets = await setsDelCatalogo('todos', { cliente: supabase }).catch(() => null)
   if (!sets) return []
   setsDeTodos = sets.filter((s) => esDelTCG(s) && !s.oculto)
@@ -3071,51 +2009,20 @@ async function cargarSetsDeTodos() {
 
 async function cargarSets() {
   if (todosLosSets) return todosLosSets
-  // La estantería entera, igual para todo el mundo: la sirve la CDN (813) y
-  // cae a Supabase si no contesta. Las columnas y el orden (fecha y, de
-  // desempate, el id: la 510) los fija `js/sets-catalogo.js`; si hace falta
-  // otra columna, va allí y en `netlify/functions/sets.mjs` (la 523).
-  // Un set ESCONDIDO no sale en la biblioteca (tanda 550). Es lo que se
-  // usa en vez de borrar: un borrado se lleva por delante las cartas, y
-  // con ellas las de la colección de quien las tuviera.
   const sets = await setsDelCatalogo(mercado, { cliente: supabase }).catch(() => null)
   if (!sets) return []
   todosLosSets = sets.filter((s) => esDelTCG(s) && !s.oculto)
   return todosLosSets
 }
 
-// Cuántas copias tienes de una carta. Con `variante` cuenta solo las de
-// esa versión (tanda 383); sin ella, todas — que es lo que mide el
-// progreso de una colección, porque un álbum se llena por BOLSILLOS y
-// un bolsillo lo llena cualquier versión.
 function tengoDe(cardId, variante = null, idioma = null) {
   return lineas
     .filter((l) => l.card_id === cardId && (!variante || (l.variante || 'normal') === variante) && (!idioma || l.idioma === idioma))
     .reduce((s, l) => s + l.cantidad, 0)
 }
 
-// Lo que el ÁLBUM cuenta como «la tengo» (tanda 577): en el idioma que
-// diga su filtro, o en cualquiera. Es una función aparte y no un
-// parámetro por defecto en `tengoDe` para que el filtro del álbum no se
-// cuele en el Panel ni en la Pokédex, que cuentan con la de siempre.
 const tengoEnAlbum = (cardId, variante = null) => tengoDe(cardId, variante, album.idioma || null)
 
-// ── La estantería (tanda 372) ──
-//
-// Aquí había un `<select>` con 220 colecciones dentro. PINGU, enseñando
-// HoloNook: «en general mejora visualmente todo». Un desplegable es lo
-// menos vistoso que hay y, peor, **esconde lo único que engancha de
-// coleccionar: cuánto llevas**. Con la lista abierta ves de un vistazo
-// dónde te falta poco para completar, que es exactamente lo que hace
-// volver al día siguiente.
-//
-// Dos estados, como en los álbumes soñados: la estantería y el
-// archivador abierto. Se parecen a propósito — son la misma idea.
-// Las eras que hay en ESTE catálogo, en el desplegable.
-//
-// EL RÓTULO SALE DE `eraDeSet` (tanda 541): con `serie_name` a secas, una
-// era japonesa salía en japonés —o vacía, porque los sets que vienen de
-// Scrydex no traen `serie_name`, traen `serie_name_en`—.
 function montarDesplegableDeEras(sets, mercado, eras = null) {
   const sel = $('mcEstanteriaSerie')
   if (!sel) return
@@ -3124,10 +2031,6 @@ function montarDesplegableDeEras(sets, mercado, eras = null) {
     .map((s) => [s.serie_id, eras?.get?.(s.serie_id)?.nombre || eraDeSet(s) || s.serie_id])).entries()]
   const firma = `${mercado}|${series.map(([id, n]) => `${id}:${n}`).join(',')}`
   if (sel.dataset.firma === firma) return
-  // Lo elegido se conserva si en el catálogo nuevo existe; si no, se vuelve
-  // a «todas». Dejar el valor viejo puesto es el fallo de la 472 al revés:
-  // un `<select>` cuyo valor no está entre sus opciones se queda con la
-  // PRIMERA, y entonces la pantalla dice una cosa y el filtro hace otra.
   const antes = sel.value
   sel.dataset.firma = firma
   sel.innerHTML = '<option value="">Todas las series</option>'
@@ -3135,17 +2038,8 @@ function montarDesplegableDeEras(sets, mercado, eras = null) {
   sel.value = series.some(([id]) => id === antes) ? antes : ''
 }
 
-// Lo que vale cada expansión y cómo va (646), de `tcg_set_valor`. Si la
-// tabla no está, la estantería se pinta igual, sin esas dos cifras.
 let variacionDeSets = new Map()
-// Y la serie de cada expansión, para la chispa de la tarjeta (658): los
-// valores de los últimos días, en orden. Se mira UN MES y no ocho días:
-// ocho puntos son una raya; treinta ya dibujan algo.
 let seriesDeSets = new Map()
-// Las fechas que se piden para la gráfica de la tarjeta (668): una por
-// SEMANA hacia atrás durante nueve meses, más los últimos ocho días
-// enteros (que es de donde sale el semanal). Pedir 270 días de 180 sets
-// serían 48.000 filas; así son unas 8.000. Pura, para probarla.
 export function fechasDeValor(ahora = new Date(), { semanas = 39, dias = 8 } = {}) {
   const dia = (n) => new Date(ahora.getTime() - n * 86_400_000).toISOString().slice(0, 10)
   const fechas = new Set()
@@ -3153,9 +2047,6 @@ export function fechasDeValor(ahora = new Date(), { semanas = 39, dias = 8 } = {
   for (let s = 1; s <= semanas; s++) fechas.add(dia(s * 7))
   return [...fechas].sort()
 }
-// La estantería se pinta varias veces al abrir (sesión, catálogo, Panel) y
-// cada vez pedía lo mismo (983): la misma pregunta durante un minuto es una.
-// Cada llamada pone lo suyo igualmente, que el Panel pide los de todos.
 const valoresPedidos = new Map()
 async function cargarValoresDeSets({ todos = false } = {}) {
   const clave = todos ? '*' : mercado
@@ -3177,8 +2068,6 @@ async function cargarValoresDeSets({ todos = false } = {}) {
 }
 async function pedirValoresDeSets({ todos = false } = {}) {
   try {
-    // El Panel (672) los pide de todos los mercados: enseña expansiones de
-    // cualquier catálogo. Los ids de set no chocan entre mercados.
     let consulta = supabase.from('tcg_set_valor').select('set_id,dia,valor_cm').in('dia', fechasDeValor()).order('dia').limit(20000)
     if (!todos) consulta = consulta.eq('market', mercado)
     const { data, error } = await consulta
@@ -3188,8 +2077,6 @@ async function pedirValoresDeSets({ todos = false } = {}) {
   }
 }
 
-// De las filas de `tcg_set_valor` (ya ordenadas por día), la serie de
-// cada set: solo las cifras, en orden. Pura, para poder probarla.
 function seriesDeValor(filas) {
   const m = new Map()
   for (const f of filas || []) {
@@ -3201,12 +2088,6 @@ function seriesDeValor(filas) {
   return m
 }
 
-// LA CHISPA (658): la línea del mes de una expansión en 64 × 20, como las
-// tarjetas de expansión de TCGGO. PINGU: «los sets se muestran así, con
-// gráficas; te dice cuánto ha subido, cuánto ha bajado». Verde si acaba
-// por encima de donde empezó, rojo si por debajo. Con menos de tres
-// puntos no hay línea que valga: dos puntos son una raya que dice lo
-// mismo que el porcentaje de al lado.
 function chispaHtml(serie) {
   if (!Array.isArray(serie) || serie.length < 3) return ''
   const ancho = 64
@@ -3219,9 +2100,6 @@ function chispaHtml(serie) {
   return `<svg class="mc-set-chispa ${tono}" viewBox="0 0 ${ancho} ${alto}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${puntos}" vector-effect="non-scaling-stroke"/></svg>`
 }
 
-// LA GRÁFICA DE LA TARJETA (668): la misma serie que la chispa pero a lo
-// ancho de la tarjeta, con el área rellena, como en las tarjetas de
-// expansión de TCGGO. Con menos de tres puntos no se dibuja.
 export function graficaDeSetHtml(serie) {
   if (!Array.isArray(serie) || serie.length < 3) return ''
   const ancho = 300
@@ -3238,54 +2116,15 @@ export function graficaDeSetHtml(serie) {
 
 const fmtEnteroEuros = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0, useGrouping: 'always' })
 
-// ESQUELETOS (675). PINGU: «mientras carga, si clicas muy rápido puede
-// haber un misclick; yo metería un esqueleto». Mientras llegan los datos
-// se pinta la SILUETA de lo que va a llegar —tarjetas de expansión, huecos
-// de carta—, que no se puede pulsar y dice que algo viene.
 const esqueletoDeSets = (n = 4) => `<div class="mc-estanteria mc-esq" aria-hidden="true">${'<div class="mc-esq-set"><i class="mc-esq-cab"></i><i class="mc-esq-fila"></i><i class="mc-esq-grafica"></i></div>'.repeat(n)}</div>`
 const esqueletoDeAlbum = (n = 12) => `<p class="sr-only">Cargando la colección…</p><div class="mc-album-rejilla mc-esq" aria-hidden="true">${'<i class="mc-esq-bolsillo"></i>'.repeat(n)}</div>`
 
 async function pintarEstanteria() {
-  // Sin los sets en memoria (al entrar, al cambiar de catálogo) la
-  // estantería enseña su esqueleto hasta que lleguen (675).
   if (!todosLosSets && $('mcEstanteriaRejilla')) $('mcEstanteriaRejilla').innerHTML = esqueletoDeSets(6)
   // Los sets y sus valores no dependen uno de otro: a la vez (983).
   const [sets] = await Promise.all([cargarSets(), cargarValoresDeSets()])
-  // Qué sets son una expansión de TCGGO (646), antes de contar nada: las
-  // cartas del hijo se cuentan en el padre.
   registrarEpisodios(sets)
-  // Cuántas DISTINTAS tienes de cada colección. Distintas y no copias:
-  // el progreso de un álbum es cuántos bolsillos has llenado, y tres
-  // Charizards llenan uno.
-  // ── LA ESTANTERÍA PLIEGA IGUAL QUE EL CATÁLOGO (tanda 535) ──
-  //
-  // PINGU: «el 30 Classic Collection no tiene logo y debería ir después
-  // del 30 Celebration». Y en /cartas ya salía plegado desde la 347 — lo
-  // que estaba viendo era ESTA pantalla, que no plegaba nada: las trece
-  // colecciones que son parte de otra salían sueltas, sin logo y con el
-  // progreso partido en dos barras.
-  //
-  // Y plegar aquí son DOS cosas, no una: la fila se va, y lo que TIENES de
-  // ella tiene que sumarse a la del padre. Si solo se hiciera lo primero,
-  // las cartas del hijo desaparecerían del recuento y el álbum diría que
-  // tienes menos de las que tienes.
   const cuantas = cuantasPorSet()
-  // ── EL DESPLEGABLE DE ERAS SE REHACE AL CAMBIAR DE CATÁLOGO (tanda 546) ──
-  //
-  // PINGU: «el filtro está fatal, debería cambiar al escoger otro idioma;
-  // se queda con el español/inglés y al cambiar a japonés el filtro está
-  // mal». Y estaba literalmente escrito: `if (sel && !sel.dataset.montado)`
-  // montaba las opciones UNA VEZ y no volvía a mirar. Así que en el
-  // catálogo japonés el desplegable seguía ofreciendo «Escarlata y Púrpura»
-  // y «Espada y Escudo» —eras que ahí no existen—, y elegir una dejaba la
-  // estantería vacía sin decir por qué.
-  //
-  // La firma es el mercado y las eras que hay: cuando cambia, se rehace.
-  // Y va ANTES de leer el valor a propósito, que es la otra mitad del
-  // fallo: si se rehace después, esta pasada filtra todavía por la era
-  // vieja —que en el catálogo nuevo no casa con nada— y el desplegable que
-  // se ve ya dice «Todas las series». Dos cosas distintas en pantalla a la
-  // vez, y ninguna es la verdad.
   const eras = await cargarEras()
   montarDesplegableDeEras(sets, mercado, eras)
   const texto = normalizeSearch($('mcEstanteriaBuscar')?.value || '').trim()
@@ -3293,28 +2132,13 @@ async function pintarEstanteria() {
   const cumple = (s) =>
     (!serie || s.serie_id === serie) &&
     (!texto || normalizeSearch(`${s.name} ${nombreDeSet(s)} ${s.id}`).includes(texto)) &&
-    // Y la de la 443: con 206 colecciones, de casi todas no tienes
-    // ninguna. Esto QUITA esas, que es distinto de ordenarlas —la 409
-    // probó a subirlas arriba y con cien empezadas la lista seguía
-    // midiendo lo mismo—.
     (queSets !== 'empezadas' || cuantas.has(s.id)) &&
     (queSets !== 'completas' || (totalCon(s, cuantas.get(s.id) || 0) > 0 && (cuantas.get(s.id) || 0) >= totalDe(s)))
 
-  // Por ERAS, y dentro por año (tanda 409). Antes subían arriba las que
-  // tenías empezadas; con cien empezadas eso no es un orden, es una lista
-  // igual de larga pero sin fechas. Ahora arriba va solo lo que marcas.
-  // En el catálogo se ven TODAS (tanda 649), tengas o no: es el catálogo.
-  // Fuera de él, mirando la colección de otro, solo las que tiene.
   const seVe = (s) => modoCatalogo || esMia || cuantas.has(s.id)
   const visibles = plegarHermanos(sets.map((s) => ({ ...s }))).filter((s) => cumple(s) && seVe(s))
-  // Por era es lo de siempre; los otros tres órdenes son UNA lista, sin
-  // rótulos: «lo que más llevas» repartido por eras no ordena nada.
   const fecha = (x) => Date.parse(x.release_date || '') || 0
   const llevas = (x) => (totalCon(x, cuantas.get(x.id) || 0) ? (cuantas.get(x.id) || 0) / totalDe(x) : 0)
-  // «Casi completas» (749, Y2): las empezadas que menos cartas les faltan,
-  // primero; detrás las ya completas y al final las que no has empezado.
-  // Es «lo que me falta poco para acabar», que no es lo mismo que «lo que
-  // más llevas»: de una de 300 cartas al 90 % te faltan 30.
   const faltan = (x) => {
     const n = cuantas.get(x.id) || 0, t = totalCon(x, n)
     if (!t || !n) return [2, -fecha(x)]
@@ -3328,12 +2152,7 @@ async function pintarEstanteria() {
         : ordenSets === 'nuevas' ? (a, b) => fecha(b) - fecha(a)
           : (a, b) => String(nombreDeSet(a) || a.name).localeCompare(String(nombreDeSet(b) || b.name), 'es')) }]
 
-  // La lista de la maqueta: una fila compacta por expansión. Desde la 788
-  // (PA8) también en el catálogo, donde la tarjeta grande de la 668 decía lo
-  // mismo tres veces («TIENES 16 de 252», «252 CARTAS», «Ver →»).
   const lista = true
-  // Sin tirar (1526): se pinta con los sets, otra vez con tus cuentas y otra
-  // con los valores; las filas que no cambian se quedan con su logo.
   ponerHtml($('mcEstanteriaRejilla'), grupos
     .map((g) => `${g.titulo ? `<h3 class="mc-estanteria-titulo${g.logo ? ' mc-era-con-logo' : ''}">${g.logo ? `<img class="mc-era-logo" src="${escapeHtml(g.logo)}" alt="" loading="lazy" decoding="async">` : ''}${escapeHtml(g.titulo)}</h3>` : ''}
       <div class="mc-estanteria${lista ? ' mc-estanteria-lista' : ''}">${g.sets.map((x) => (lista ? filaDeSet : tarjetaDeSet)(x, cuantas.get(x.id) || 0)).join('')}</div>`)
@@ -3344,9 +2163,6 @@ async function pintarEstanteria() {
     if (img.complete && !img.naturalWidth) quitar()
     else img.addEventListener('error', quitar, { once: true })
   }
-  // `hay` es el total SIN filtrar, y es lo que distingue las dos cosas:
-  // sin nada en el catálogo es un estado; con doscientas y cero visibles
-  // es que has filtrado de más, y eso se arregla con un botón.
   const totalSinFiltrar = sets.filter(seVe).length
   const filtrado = visibles.length === 0 && totalSinFiltrar > 0
   $('mcAlbumVacio').classList.toggle('hidden', visibles.length > 0 || filtrado)
@@ -3355,9 +2171,6 @@ async function pintarEstanteria() {
     $('mcAlbumFiltradoCuantas').textContent =
       `Tienes ${totalSinFiltrar.toLocaleString('es-ES', { useGrouping: 'always' })} ${totalSinFiltrar === 1 ? 'colección' : 'colecciones'} que mirar; estos filtros las esconden todas.`
   }
-  // Cuántas estás viendo de cuántas hay. `cumple` ya lleva el filtro
-  // dentro, así que el total se cuenta aparte: es el del catálogo, no el
-  // de lo que queda después de filtrar.
   const hay = totalSinFiltrar
   const caja = $('mcEstanteriaCuantas')
   if (caja) {
@@ -3381,19 +2194,9 @@ function cuantasPorSet() {
   return cuantas
 }
 
-// LAS DE SU ERA, A LA IZQUIERDA (748, D2). En el ordenador, dentro de una
-// expansión, la columna de la izquierda son las demás de su era —código,
-// nombre, barra y «n/total»— para pasar de una a otra sin volver a la
-// estantería. Se agrupa con la MISMA función que la estantería: así «su
-// era» es la que la estantería dice, también con las eras puestas a mano.
-// En el móvil no se ve (lo esconde la hoja), y pintarla cuesta lo que una
-// lista de veinte filas.
 async function pintarHermanos(setId) {
   const caja = $('mcAlbumHermanos')
   if (!caja) return
-  // Si se entra a una expansión por su dirección, la estantería puede no
-  // haber llegado todavía (desde la 813 viene de la CDN): se espera, no se
-  // pinta vacía.
   const sets = todosLosSets || (await cargarSets().catch(() => null)) || []
   if (album.set !== setId) return
   const cuantas = cuantasPorSet()
@@ -3428,36 +2231,15 @@ async function pintarHermanos(setId) {
   }).join('')}</ul>`
 }
 
-// Cuántas cartas tiene una colección. `card_count_official` es la
-// numeración impresa («1/198») y es la que cuenta para un álbum; si no
-// la sabemos, el total. Si no hay ninguna, no se inventa un porcentaje.
 function totalDe(set) {
-  // Desde la 669 manda el TOTAL (numeradas + secretas + galerías) y no el
-  // impreso: PINGU tenía las 160 de Crown Zenith y la imagen decía «160 de
-  // 159 · 101 %» mientras la expansión decía «159 de 229». Una sola cuenta
-  // en todas las pantallas: distintas que tienes sobre todas las del set.
   return set?.card_count_total || set?.card_count_official || 0
 }
 
-// El total que se puede AFIRMAR con lo que tienes (1371, el 30th Celebration
-// japonés del foro: «86/25 · Completa»). La cuenta de la fila la escribe la
-// pasada del catálogo con lo que dice TCGGO, y a veces se queda corta: si
-// tienes más cartas DISTINTAS de las que dice, la cifra es falsa. Entonces no
-// se enseña (0 = no se sabe, la 319) y nada se da por completo.
 function totalCon(set, tengo) {
   const total = totalDe(set)
   return total && tengo > total ? 0 : total
 }
 
-// EL ANILLO DE PROGRESO (710, C2). PINGU eligió la propuesta de las
-// expansiones con anillos: en el móvil la tarjeta grande de la 668 cabía
-// de dos en dos por pantalla, y lo que se busca en una estantería es «cuánto
-// me falta de cada una». El anillo es un `conic-gradient` con el tanto por
-// ciento en `--pct`; la completa lleva la marca y va en verde. Solo cuando
-// es TU colección y el set tiene numeración: sin cuenta no hay progreso
-// que enseñar, y un 0 % en cada tarjeta del catálogo afirmaría algo falso.
-// El progreso de cada expansión: con cuenta, o sin ella cuando ya has apuntado
-// algo en este navegador (1328: con cero, todo serían anillos vacíos).
 const conProgreso = () => Boolean(esMia && sesion && (!sesion.local || enNavegador.hayLocales()))
 function anilloDeSet(tengo, total) {
   if (!conProgreso() || !total) return ''
@@ -3467,34 +2249,11 @@ function anilloDeSet(tengo, total) {
     + `<b aria-hidden="true">${completo ? icon('<polyline points="20 6 9 17 4 12"></polyline>', 18) : `${pct}%`}</b></span>`
 }
 
-// La tarjeta de una expansión (rehecha en la tanda 405).
-//
-// PINGU: «algunos logos se salen, todos deberían ser del mismo tamaño, y
-// podríamos hacer como Dex, que pone una imagen de fondo emborronada y
-// el logo en el medio más pequeñito».
-//
-// El fondo es el PROPIO logo, ampliado y desenfocado. No hace falta
-// pedir el arte de una carta del set —serían doscientas peticiones más—
-// y el resultado es el mismo lavado de color, con una imagen que el
-// navegador ya tiene en la caché porque la enseña encima.
-//
-// Y el logo, con el alto Y el ancho topados: antes solo tenía alto, así
-// que los logos anchos —Roaring Skies, Primal Clash— se salían de la
-// tarjeta. Un `max-height` no contiene nada a lo ancho.
-// EL SÍMBOLO DE LA EXPANSIÓN (929, de TCGGO): pequeño, delante del nombre,
-// en la estantería, la cabecera de una expansión y la ficha. Sin él (o si
-// no carga) no sale nada: el nombre ya dice cuál es.
 function simboloDeSetHtml(set) {
   const url = typeof set?.symbol_tcggo === 'string' && /^https:\/\//.test(set.symbol_tcggo) ? set.symbol_tcggo : null
   return url ? `<img class="mc-simbolo" ${atributosDeEscaneo([url], 'this.remove()')} alt="" width="16" height="16" loading="lazy" />` : ''
 }
 
-// LA FILA DE UNA EXPANSIÓN EN EL PANEL (1175, V3 de la propuesta de
-// orden): logo, nombre, la barra y «14 / 252». La tarjeta entera de la
-// estantería (`tarjetaDeSet`, con portada, era, valor y gráfica) ocupaba
-// 200 px en el Panel para decir «14 de 252»; aquí caben cuatro en ese
-// sitio. Mismo `data-set`/`data-market`: el oyente del Panel abre la
-// expansión igual.
 function filaDeSetHtml(set, tengo) {
   const total = totalCon(set, tengo)
   const pct = total ? Math.round((tengo / total) * 100) : 0
@@ -3517,75 +2276,17 @@ function filaDeSetHtml(set, tengo) {
 function tarjetaDeSet(set, tengo) {
   const total = totalCon(set, tengo)
   const pct = total ? Math.round((tengo / total) * 100) : 0
-  // DÓNDE SE BUSCA EL DIBUJO (tanda 415). PINGU: «hay expansiones que no
-  // tienen logo; no sé de dónde los estáis sacando, pero hay un montón
-  // que no salen».
-  //
-  // El logo sale de TCGdex y hay sets a los que sencillamente no se lo
-  // han puesto —los más nuevos y los de promos—. Pero la misma fila
-  // guarda el SÍMBOLO del set, que estaba ahí sin usarse desde que se
-  // importa: es más pequeño y más feo que un logo, pero es el dibujo de
-  // esa colección y es mejor que un cuadro vacío.
-  //
-  // Y si tampoco está, el NOMBRE, pintado en la cabecera. Lo importante
-  // es que la cadena no pueda acabar en nada: una tarjeta sin dibujo y
-  // sin nombre no dice qué colección es.
   const logo = urlDeLogo(set.logo_path, set.market || mercado)
-  // Y si no hay, la ruta montada a mano (tanda 434): TCGdex tiene logos en
-  // su CDN que su manifiesto no lista, y la ruta es `serie/set/logo`. De
-  // los 41 sets sin dibujo, el curador de la 380 ya pasó por 37 y volvió
-  // vacío —o sea que la API no lo da—, pero el fichero puede estar igual.
-  // Si no está, la cadena sigue al símbolo y acaba en el nombre.
   const logoAMano = set.logo_path ? null : urlDeLogoPorPartes(set.serie_id, set.id, set.market || mercado)
-  // Y EL OCCIDENTAL COMO ÚLTIMO DIBUJO (tanda 454). PINGU: «no hay fotos
-  // de los sets japoneses, chinos ni de los demás idiomas que no sean
-  // inglés». TCGdex guarda los ficheros por idioma, y de los catálogos que
-  // no son el inglés faltan muchísimos; pero el identificador de set es EL
-  // MISMO —por eso la clave ajena de `tcg_cards` es compuesta—, así que la
-  // misma dirección con `/en/` delante suele existir.
-  //
-  // Es un logo en inglés sobre una colección japonesa, sí. Pero el dibujo
-  // de un logo es el mismo y lo que cambia es el rótulo, así que se
-  // reconoce igual — y la alternativa de hoy no es un logo japonés: es el
-  // nombre escrito en una caja gris. Va el ÚLTIMO de los logos y antes del
-  // símbolo, que es el orden de «lo más suyo primero».
   const suMercado = set.market || mercado
   const logoIngles = suMercado === 'WEST' ? null : urlDeLogoPorPartes(set.serie_id, set.id, 'WEST')
   const simbolo = set.symbol_url ? `${set.symbol_url}.webp` : null
-  // SCRYDEX VA PRIMERO (tanda 507). Es de pago y tiene los logos que a
-  // TCGdex le faltan, así que manda — pero la cadena de TCGdex se queda
-  // DETRÁS y no se borra: un respaldo que vive en el mismo sitio no es un
-  // respaldo (tanda 321), y el día que su CDN no conteste se sigue viendo
-  // algo. Su URL va entera y sin extensión, que es como la publican.
-  // El de TCGGO (589) detrás del de Scrydex y delante del montado a mano;
-  // en el japonés, delante (825, `logosDePago`).
   const dibujos = [...logosDePago({ market: suMercado, ...set }), logo, logoAMano, logoIngles, set.symbol_scrydex, simbolo].filter(Boolean)
   const completo = total && tengo >= total
-  // Sin código de TCG Live, el identificador en mayúsculas (649; lo hacía
-  // el /cartas viejo): una tarjeta sin chapa descuadra la fila y el
-  // identificador es lo que la gente escribe cuando no hay código. Los
-  // que creó TCGGO (`tcggo-123`) no dicen nada a nadie y van sin ella.
   const codigo = set.tcg_online_code || (/^tcggo-/i.test(String(set.id)) ? '' : String(set.id).toUpperCase().slice(0, 6))
-  // EL NOMBRE, SIEMPRE A LA VISTA (tanda 458), y el logo a un lado.
-  //
-  // Hasta ahora el logo ocupaba la tarjeta entera y el nombre se escondía
-  // detrás de él, porque un logo occidental LLEVA SU NOMBRE ESCRITO. PINGU,
-  // con los sets japoneses ya cargados: «si no viene el nombre y solo viene
-  // el logo va a ser muy complicado saber qué set es». Y tiene razón dos
-  // veces: un logo japonés está en kanji, y un set sin logo se quedaba
-  // enseñando solo una caja.
-  //
-  // Así que el reparto de Dex, que resuelve las dos: el logo pequeño a la
-  // IZQUIERDA sobre su propio arte desenfocado, y a la derecha el nombre,
-  // la fecha y el progreso como TEXTO. El nombre ya no depende de que haya
-  // dibujo ni de en qué idioma esté escrito.
   const fecha = set.release_date
     ? new Date(set.release_date).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })
     : ''
-  // LA TARJETA DE TCGGO (668). PINGU, con su captura al lado: «es algo
-  // más visual; no sé si tan grande, pero algo así estaría guay». Vertical:
-  // la cabecera (logo sobre su arte, nombre, era · fecha, código), tres
-  // cifras (valor, semanal, tienes), la gráfica a lo ancho y el pie.
   const era = eraDeSet(set) || ''
   const v = variacionDeSets.get(set?.id)
   const semanal = v?.pct === null || v?.pct === undefined ? '' : `<b class="${v.pct > 0 ? 'sube' : v.pct < 0 ? 'baja' : 'igual'}">${v.pct > 0 ? '+' : ''}${v.pct} %</b>`
@@ -3617,14 +2318,6 @@ function tarjetaDeSet(set, tengo) {
     </button>`
 }
 
-// LA FILA DE UNA EXPANSIÓN (748, la C2 de su maqueta): el código en su
-// chapa, el nombre, «128/197» y el anillo. Lo que se busca en una
-// estantería es cuánto te falta de cada una, y en una fila de 64 px caben
-// diez por pantalla donde la tarjeta grande dejaba dos. Sin código (los
-// sets que creó TCGGO), el logo pequeño en el sitio de la chapa.
-// La MISMA cadena de dibujos que la tarjeta grande (415, 434, 454, 507,
-// 589): desde la 788 /cartas usa esta fila, y con una cadena más corta
-// los sets sin logo se quedaban sin el montado a mano ni el símbolo.
 function dibujosDeSet(set) {
   const suMercado = set.market || mercado
   const logoAMano = set.logo_path ? null : urlDeLogoPorPartes(set.serie_id, set.id, suMercado)
@@ -3633,9 +2326,6 @@ function dibujosDeSet(set) {
   return [...logosDePago({ market: suMercado, ...set }), urlDeLogo(set.logo_path, suMercado), logoAMano, logoIngles, set.symbol_scrydex, simbolo].filter(Boolean)
 }
 
-// En el CATÁLOGO, lo que vale la expansión y cómo va en la semana (797): la
-// tarjeta de la 668 lo enseñaba en losetas, y la fila de PA8 (788) lo había
-// perdido. Una línea, no tres cajas.
 function valorEnLinea(set) {
   if (!modoCatalogo) return ''
   const v = variacionDeSets.get(set?.id)
@@ -3652,16 +2342,8 @@ function filaDeSet(set, tengo) {
   const mia = conProgreso()
   // Sin un total que se pueda afirmar, lo que tienes (1371), no «Sin numeración».
   const cuenta = !total ? (mia && tengo ? `${tengo} ${tengo === 1 ? 'carta' : 'cartas'}` : 'Sin numeración') : mia ? `${tengo}/${total}` : `${total} cartas`
-  // EL LOGO EN LA FILA Y SU COLOR DETRÁS (749, E1 y E2). PINGU: «se les ha
-  // quitado el logo y daban bastante personalidad». El logo va donde iba el
-  // código; detrás, el MISMO logo ampliado y difuminado tiñe la fila con sus
-  // colores sin elegir ninguno a mano. Si la cadena de logos se agota, la
-  // marca enseña el código (la clase `sin-logo` y su `data-codigo`), que es
-  // lo que había: una caja vacía se lee como un fallo.
   const logo = dibujos.length > 0
   const anio = (String(set.release_date || '').match(/^\d{4}/) || [])[0]
-  // El código va en la línea solo cuando el logo ocupa su sitio; si el logo
-  // no llega, la marca enseña el código y este trozo se esconde (CSS).
   const corta = [anio, cuenta].filter(Boolean).join(' · ')
   const codigoEnLinea = logo && codigo ? `<span class="mc-set-corta-codigo">${escapeHtml(codigo)} · </span>` : ''
   const pct = mia && total ? Math.min(100, Math.round((tengo / total) * 100)) : null
@@ -3681,31 +2363,15 @@ function filaDeSet(set, tengo) {
     </button>`
 }
 
-// EL RESPALDO DEL NOMBRE YA NO HACE FALTA (tanda 458) y por eso se queda
-// en nada. Existía porque el nombre iba en `sr-only` —el logo lo llevaba
-// escrito— y el día que la CDN se cayó entera (2026-09-20) las tarjetas se
-// quedaron sin NADA que leer. Ahora el nombre está siempre a la vista, así
-// que la caída de la CDN deja una tarjeta sin dibujo y con su nombre, que
-// es justo lo que aquel parche conseguía a la brava.
-//
-// Lo que SÍ se hace es quitar la imagen rota: la cadena ya ha probado
-// todos sus sitios y un hueco con el icono roto del navegador se lee como
-// un fallo. El `error` de una imagen no burbujea, así que se escucha en
-// captura.
 function respaldarNombresDeSet(zona) {
   zona.addEventListener('error', (e) => {
     const img = e.target
     if (!img.matches?.('.mc-set-logo img')) return
-    // Si a la cadena le quedan sitios donde mirar, aquí no se hace nada:
-    // su propio `onerror` cambia el `src` y lo vuelve a intentar.
     if ((img.dataset.respaldos || '').trim()) return
     img.remove()
   }, true)
 }
 
-// La estrella del archivador (tanda 409). Solo sale si es TU colección y
-// si la migración está puesta: sin ella, `favoritos` es `null` y marcar
-// no guardaría nada — un botón que no hace nada es peor que ninguno.
 function pintarEstrella() {
   const b = $('mcAlbumFavorito')
   if (!b) return
@@ -3715,10 +2381,6 @@ function pintarEstrella() {
   const marcada = favoritos.has(album.set)
   b.classList.toggle('activa', marcada)
   b.setAttribute('aria-pressed', marcada ? 'true' : 'false')
-  // Desde la 475 es una opción del menú de ⋮ y SÍ lleva rótulo, así que
-  // lo que dice qué hace es el texto. El `title` y el `aria-label` se
-  // quedan por si acaso, pero el que se lee es el de dentro: un icono
-  // suelto cuyo globo hay que esperar es justo lo que PINGU no quería.
   const dice = marcada ? 'Quitar de favoritas' : 'Marcar como favorita'
   const texto = $('mcAlbumFavoritoTexto')
   if (texto) texto.textContent = dice
@@ -3730,8 +2392,6 @@ async function cambiarFavorita() {
   if (sesion?.local) return pedirCuenta('marcar tus expansiones favoritas')
   if (!(favoritos instanceof Set) || !album.set) return
   const marcada = favoritos.has(album.set)
-  // Se pinta antes de guardar: el botón tiene que responder al dedo. Si
-  // la base dice que no, se deshace y se avisa.
   if (marcada) favoritos.delete(album.set)
   else favoritos.add(album.set)
   pintarEstrella()
@@ -3745,11 +2405,6 @@ async function cambiarFavorita() {
   }
 }
 
-// ── Abrir y cerrar el archivador ──
-// LA BARRA PEGADA DEL MÓVIL (856): cuando la cabecera de la expansión se va
-// por arriba, sale una barra fija con la flecha y el nombre; al volver a
-// verse la cabecera, se esconde. Lo decide el `IntersectionObserver` sobre
-// la cabecera, que es gratis; en el PC la barra no existe (CSS).
 function vigilarCabeceraDeAlbum() {
   const cabecera = document.querySelector('#mcArchivadorZona .mc-album-barra')
   const pegada = $('mcAlbumPegada')
@@ -3762,21 +2417,6 @@ function vigilarCabeceraDeAlbum() {
   io.observe(cabecera)
 }
 
-// ── ENTRAR DESLIZANDO (979, rehecho en la 980) ──
-//
-// PINGU, con Dex delante: la expansión entra por la derecha y al volver la
-// estantería sigue donde estaba. Solo en el móvil y nunca con «menos
-// movimiento» (en la R13 se descartaron las transiciones en general; esta la
-// pidió).
-//
-// La 979 lo hacía con `startViewTransition`, y PINGU: «se queda pillado y no
-// carga hasta dentro de un rato». Esa API saca una FOTO de lo que sale y de
-// lo que entra antes de animar, y con la pantalla congelada mientras tanto:
-// aquí eran la estantería y la rejilla enteras, miles de píxeles de alto.
-// Ahora el cambio es inmediato y solo se anima la zona que entra, con una
-// clase y un `transform` (lo que mueve la tarjeta gráfica sin repintar). La
-// marca se quita con un temporizador, que con la pestaña detrás o sin
-// animación `animationend` no llega (la 313).
 let sitioDeLaEstanteria = 0
 let finDeDeslizar = null
 function deslizando(sentido, cambiar) {
@@ -3817,23 +2457,12 @@ function volverALaEstanteria({ push = true } = {}) {
 
 async function abrirAlbum(setId, { push = true } = {}) {
   if (push) irA({ ver: 'album', set: setId })
-  // Entrar en una expansión empieza SIEMPRE con el modo marcar apagado
-  // (tanda 426): lo marcado es de un set concreto y no se ha guardado,
-  // así que arrastrarlo a otro sería guardar luego cartas que ya no
-  // estás mirando. Va aquí y SOLO aquí: ponerlo también al volver a la
-  // estantería era la misma guarda dos veces —el único camino de vuelta a
-  // una rejilla pasa por aquí—, y una guarda con red de repuesto no se
-  // puede probar, porque quitarla no cambia nada (CLAUDE.md).
   if (marcadasAhora()) modoMarcar(false)
   album.set = setId
   album.pagina = 0
-  // La estantería se va y sale el archivador (tanda 372). Los dos viven
-  // en la misma pestaña, como en los álbumes soñados.
   $('mcEstanteriaZona').classList.add('hidden')
   $('mcArchivadorZona').classList.remove('hidden')
   document.documentElement.classList.add('mc-set-abierta')
-  // Entrando por la dirección, la estantería puede estar llegando todavía
-  // (desde la 813, de la CDN): el título, el logo y la cuenta salen de ella.
   if (!todosLosSets) {
     await cargarSets().catch(() => null)
     if (album.set !== setId) return
@@ -3844,33 +2473,15 @@ async function abrirAlbum(setId, { push = true } = {}) {
   if ($('mcAlbumPegadaCuenta')) $('mcAlbumPegadaCuenta').textContent = ''
   pintarLogoDeAlbum(set)
   void pintarGemelaDeAlbum(set)
-  // Sin sesión no hay «las tuyas» que separar (desde la 1369, Mostrar vive
-  // en la hoja de Filtros).
   $('mcAlbumTodas')?.closest('[data-hoja="mostrar"]')?.classList.toggle('hidden', !sesion)
   if ($('mcAlbumLinea')) $('mcAlbumLinea').textContent = ''
   pintarEstrella()
   pintarSoloFaltan()
-  // La miga se pinta aquí y no una vez al arrancar: su botón vive dentro
-  // del HTML que esta función repinta, y el clic va delegado en la zona
-  // (ver `mcArchivadorZona`), así que no hay oyente que volver a colgar.
   $('mcAlbumMigas').innerHTML = migasHtml([{ texto: 'Expansiones', id: 'mcAlbumVolver' }])
-  // LA PANTALLA YA MONTADA (977, propuesta «Que cargue al momento»): la
-  // estantería sabe cuántas cartas tiene el set y cuántas tienes, así que
-  // la tira y los huecos salen con su tamaño definitivo al tocar. Antes eran
-  // doce bloques que se tiraban enteros al llegar las cartas, y la página
-  // daba un salto de 12 a 251.
   pintarPantallaMontada(setId, set)
   void pintarHermanos(setId)
-  // Una expansión PLEGADA se abre entera (649): la tarjeta dice «1 de 128»
-  // contando las dos mitades del 30 aniversario, y abrirla tenía que enseñar
-  // solo las 92 del Celebration, con tu Charizard de la Classic en ninguna
-  // parte. El orden bloque a bloque lo pone `cartasDelAlbumFiltradas`.
   const ids = idsDeColeccion(setId)
   const clave = claveDeSet(mercado, ids.length ? ids : [setId], COLUMNAS_CARTA_DE_SET)
-  // Las cartas y sus versiones (862) salen de un TEXTO (978): el guardado
-  // en el navegador o el que acaba de contestar la base. Cada vez se lee
-  // entero de nuevo, porque `pegarVersiones` le pega cosas a cada carta y lo
-  // de la petición en camino se comparte entre aperturas.
   const poner = (texto) => {
     const r = JSON.parse(texto)
     datos.registrarVersiones(r.versiones)
@@ -3878,10 +2489,6 @@ async function abrirAlbum(setId, { push = true } = {}) {
     pegarVersiones(album.cartas, r.versiones)
     corregirConVersiones(album.cartas)
   }
-  // LO DE LA ÚLTIMA VEZ, AL MOMENTO (978): si este set ya se abrió en este
-  // navegador, se pinta con eso mientras se pregunta.
-  // La red sale YA (980): antes se esperaba a leer lo guardado, y en Safari
-  // IndexedDB puede tardar en contestar; lo guardado tiene 150 ms para llegar.
   const red = pedirSet(setId, ids)
   red.catch(() => null)
   let pintado = null
@@ -3899,8 +2506,6 @@ async function abrirAlbum(setId, { push = true } = {}) {
   }
   let texto
   try {
-    // Las cartas y las versiones A LA VEZ (977), y desde la CDN si contesta
-    // (978). Si el dedo ya tocó la fila, la petición está en camino.
     const r = await red
     texto = JSON.stringify({ cartas: r.cartas, versiones: r.versiones })
   } catch (err) {
@@ -3912,27 +2517,16 @@ async function abrirAlbum(setId, { push = true } = {}) {
   if (album.set !== setId || texto === pintado) return
   // Ha cambiado algo desde la última vez (o no había última vez): se repinta.
   poner(texto)
-  // También si ya se había pintado lo guardado: lo que llega puede traer
-  // cartas nuevas sin precio (solo pide las que faltan).
   void cargarPreciosDelAlbum(setId)
   pintarAlbum()
 }
 
-// ── ADELANTARSE AL DEDO (977) ──
-//
-// La petición de un set sale al TOCAR su fila (`pointerdown`) y, con ratón,
-// al pasar por encima: entre que el dedo baja y se levanta pasan 100–300 ms
-// que antes se perdían. `abrirAlbum` recoge la misma promesa. Una que falla
-// no se queda guardada, y una vieja (medio minuto) se vuelve a pedir.
 const enCamino = new Map()
 function pedirSet(setId, ids = idsDeColeccion(setId)) {
   const clave = `${mercado}|${setId}`
   const hay = enCamino.get(clave)
   if (hay && Date.now() - hay.t < 30000) return hay.promesa
   const todos = ids.length ? ids : [setId]
-  // Primero la CDN (978). Si en 700 ms no ha contestado (980: la función
-  // fría tarda, y antes se le daban cuatro segundos enteros), se pregunta
-  // también a Supabase y gana la primera que conteste bien.
   const cdn = datos.cartasDeSetsDesdeLaCdn(todos, mercado)
   const directo = () => Promise.all([
     ids.length > 1 ? datos.cartasDeSets(ids, mercado) : datos.cartasDeSet(setId, mercado),
@@ -3950,12 +2544,6 @@ function precargarSet(setId) {
   void pedirSet(setId).catch(() => null)
 }
 
-// Lo que se pinta al tocar, antes de tener las cartas (977): la tira con lo
-// que dice la estantería y un hueco por carta, del mismo tamaño que el de
-// verdad. Las cuentas son las de la fila que se acaba de tocar (plegada, con
-// las de sus galerías), así que no cambian al llegar los datos. Sin set (se
-// entra por la dirección y la estantería no ha llegado) o en la vista de
-// archivador, el esqueleto de siempre.
 function pintarPantallaMontada(setId, set) {
   const ids = idsDeColeccion(setId)
   const delSet = ids.length ? (todosLosSets || []).filter((x) => ids.includes(String(x.id).toLowerCase())) : set ? [set] : []
@@ -3982,14 +2570,6 @@ function pintarPantallaMontada(setId, set) {
   $('mcAlbum').innerHTML = `<p class="sr-only">Cargando la colección…</p><div class="${clase} mc-huecos" aria-hidden="true">${hueco.repeat(Math.min(total, 1200))}</div>`
 }
 
-// LA EDICIÓN GEMELA (1027). TCGGO dice de cada expansión su equivalente en
-// el otro catálogo (`tcg_sets.tcggo_gemelos`, ids de TCGGO del otro
-// catálogo, escritos por la pasada del calco japonés o a mano en /admin).
-// Se busca en la estantería del OTRO catálogo (la de la CDN, 813: una
-// petición que se guarda, y solo si este set tiene gemela) y se pinta un
-// chip «Edición japonesa · nombre ›» al lado del nombre; con varias
-// (Evoluciones en Paldea tiene tres), un desplegable con una por línea. Lo
-// mismo, como entrada del menú ⋯. Si no hay gemela, nada: ni chip ni entrada.
 const ROTULO_GEMELA = { JP: 'Edición japonesa', WEST: 'Edición occidental' }
 const ROTULO_GEMELAS = { JP: 'Ediciones japonesas', WEST: 'Ediciones occidentales' }
 async function pintarGemelaDeAlbum(set) {
@@ -4025,13 +2605,6 @@ async function pintarGemelaDeAlbum(set) {
   colocarGemela()
 }
 
-// EL CHIP SE MUDA, NO SE DUPLICA (893): vive en la línea «9 de 24 · 38 %»,
-// a la derecha, en el móvil Y en el PC desde la 1051. Al lado del nombre (la
-// 1027) no se podía encoger, y con un logo y una gemela larga («30th
-// Celebration (Japanese)») aplastaba el código y la fecha en una columna de
-// una palabra y se montaba encima de «Todas / Tengo / Faltan». La línea se
-// repinta: por eso se vuelve a colocar después de cada pintada del progreso;
-// `aCasa` lo guarda junto al nombre mientras tanto, para no perderlo.
 function colocarGemela({ aCasa = false } = {}) {
   const sitio = $('mcAlbumGemela')
   if (!sitio) return
@@ -4040,11 +2613,6 @@ function colocarGemela({ aCasa = false } = {}) {
   if (destino && sitio.parentElement !== destino) destino.append(sitio)
 }
 
-// EL LOGO ARRIBA (749, E5). Con logo, el nombre se queda pequeño a su lado
-// con el código y la fecha: el logo ya dice el nombre, y título + logo +
-// fecha en tres renglones empujaban las cartas hacia abajo. Sin logo (o si
-// la cadena se agota), el título grande de siempre. Aquí no entra el
-// SÍMBOLO de respaldo de la fila: un símbolo no es un logo.
 function pintarLogoDeAlbum(set) {
   const caja = $('mcAlbumLogo')
   const barra = caja?.closest('.mc-album-barra')
@@ -4064,31 +2632,6 @@ function pintarLogoDeAlbum(set) {
   }
 }
 
-// ── El bolsillo del archivador (tanda 368) ──
-//
-// Hasta hoy el bolsillo era UNA cosa o la OTRA, según un interruptor de
-// arriba: o un enlace a la ficha, o un botón que añadía una copia. Y eso
-// obligaba a elegir — lo dijo PINGU: «para añadir a la colección, cuando
-// estoy en el álbum, debería haber un botoncito en la carta para añadir o
-// quitar sin tener que ir a la carta».
-//
-// Ahora son las dos: el bolsillo entero sigue llevando a la ficha y
-// encima lleva su mando de − y +. Por eso es un `div` con un enlace
-// ENCIMA en vez de un `<a>` con todo dentro: un `<button>` dentro de un
-// `<a>` no es HTML válido y el navegador lo desmonta por su cuenta.
-// Una casilla de UNA versión (tanda 398). Misma forma que la de la carta
-// entera para que el pliego no baile, pero lo que cuenta y lo que marca
-// es solo esa versión.
-// Lo que una casilla necesita para poder MARCARSE (tanda 426). Va en los
-// dos moldes de bolsillo porque en «separar variantes» cada casilla es una
-// versión distinta de la misma carta. Y el estado se pinta AQUÍ y no solo
-// al pulsar: la rejilla se repinta entera a cada rato, y una marca que
-// vive únicamente en una clase del DOM se pierde en el primer repintado.
-// Los atributos van en el ENLACE, que es lo que ya se pulsa, y no en la
-// caja de fuera: una caja con `role="button"` que lleva dentro un enlace y
-// dos botones son controles anidados, y eso no lo sabe leer nadie. En modo
-// marcar, el − y el + se esconden con `display: none` —que además los saca
-// del tabulador—, así que cada casilla tiene UN solo destino.
 function marcaDeBolsillo(cardId, variante = 'normal') {
   const sel = marcadasAhora()
   if (!sel) return ''
@@ -4098,41 +2641,8 @@ function marcaDeBolsillo(cardId, variante = 'normal') {
 const claseMarcada = (cardId, variante = 'normal') =>
   marcadasAhora()?.has(claveMarca(cardId, variante)) ? ' marcada' : ''
 
-// ── LA CHAPA DE LA VERSIÓN (tanda 461) ──
-//
-// PINGU, con la pantalla de una expansión en «separar variantes»: «sale
-// Weedle y Weedle, o sea, no pone la diferencia; debería haber una
-// tarjetita que ponga Holo o Reverse». Y tenía toda la razón: el rótulo
-// EXISTÍA desde la 383 (`.mc-bolsillo-variante`), pero iba en el flujo
-// normal DEBAJO de `.mc-bolsillo-enlace`, que está puesto a `inset: 0` y
-// cubre el bolsillo entero. O sea que estaba pintado y tapado: dos huecos
-// idénticos, y el dato que los distingue debajo de una capa.
-//
-// Ahora es una chapa ENCIMA de la carta, como en Dex. Salía también en la
-// normal, y desde la 781 (SI9) la «N» solo sale donde distingue: en las
-// vistas que separan variantes. En Cartas, una «N» en cada carta era ruido.
-//
-// El código corto va dentro y el nombre al lado, que es lo que hace que se
-// entienda sin tener que aprenderse las siglas.
-// El nombre va en su propia caja para que pueda recortarse sin empujar al
-// icono: un hijo de flex sin `min-width: 0` no cede, desborda (la 320).
-// Desde la 930 el redondel lleva el DIBUJO de la versión y no su código, y
-// desde la 1047c es la de toda la web (`chapaDeVersionHtml`).
 const chapaDeVarianteHtml = (id) => chapaDeVersionHtml(id)
 
-// LO TUYO SE DICE CON UNA MARCA, NO SOLO CON EL COLOR (757). PINGU, con
-// Dex delante, eligió la propuesta «en gris»: lo que falta en gris, lo tuyo
-// a color con su ✓ arriba a la derecha —o «×N» si tienes más de una—, y
-// abajo la versión que tienes cuando la carta tiene varias. El color solo
-// no lo distingue todo el mundo.
-//
-// Y desde la 927, como en Dex (la D de la propuesta 925): el ✓ va en el
-// CENTRO, grande, y arriba a la derecha una columna de insignias: cuántas
-// tienes si son dos o más, y una por cada versión tuya que no sea la de
-// la carta. La de la carta no lleva insignia: es el ✓. `versiones` solo lo
-// pasa quien junta las versiones en una casilla. Desde la 930 cada insignia
-// es el DIBUJO de su versión (`iconoDeVersion`), sin letras: «R+» aquí y
-// «RH» en la chapa eran dos nombres para la misma Reverse.
 const insigniaDeVersion = (id) => iconoDeVersion(id, 14)
 function marcaDeTengoHtml(n, versiones = []) {
   if (!n) return ''
@@ -4141,19 +2651,9 @@ function marcaDeTengoHtml(n, versiones = []) {
   return `<span class="mc-tengo-marca" aria-hidden="true">✓</span>${insignias ? `<span class="mc-insignias" aria-hidden="true">${insignias}</span>` : ''}`
 }
 
-// «LA QUIERO» EN LA EXPANSIÓN (911). PINGU: «cartas que tengo como "la
-// quiero", además de estar en gris porque no las tengo, ¿no se podría
-// meterles un corazón como en el menú de deseos y cambios?». Sale en las que
-// NO tienes —en las tuyas manda el ✓—, arriba a la izquierda (a la derecha
-// van el ✓ y el «+»). Con `deseos` a null (no se sabe) no sale ninguno.
-// Los deseos llegan después que la expansión, así que además de pintarse
-// con la casilla se ponen y se quitan solos (`refrescarCorazones`).
 const laQuieres = (cardId) => esMia && Array.isArray(deseos) && deseos.some((d) => d.card_id === cardId)
 const CORAZON_QUIERO = () => `<span class="mc-quiero-marca" aria-hidden="true">${laQuiero.corazon(14)}</span>`
 const quieroHtml = (cardId, n) => (!n && laQuieres(cardId) ? CORAZON_QUIERO() : '')
-// Desde la 943, en TODAS las vistas de cartas de la página, no solo en la
-// expansión. PINGU: «debería estar en cualquier lado de la web». Cada vista
-// dice dónde está su casilla (la que lleva `tengo`) y dónde va el corazón.
 const VISTAS_CON_CORAZON = [
   // La expansión: el bolsillo del archivador y la celda de la cuadrícula.
   { sel: '#mcAlbum .mc-bolsillo-enlace[data-carta]', casilla: (a) => a.closest('.mc-bolsillo'), hueco: (a) => a },
@@ -4185,16 +2685,8 @@ function refrescarCorazones() {
     if (cuenta) cuenta.innerHTML = cuentaDeFilaHtml(fila.dataset.carta, 0)
   }
 }
-// Lo que dice la columna de la cuenta en la lista (943): cuántas, el
-// corazón si te falta y la quieres, o la raya.
 const cuentaDeFilaHtml = (cardId, n) => (n ? `×${n}` : laQuieres(cardId) ? `<span class="mc-album-fila-quiero" title="La quieres">${laQuiero.corazon(14)}</span>` : '—')
 
-// Las versiones tuyas de una carta que no son la suya (927): las que
-// llevan insignia. Se miran también las cuatro de siempre aunque la carta
-// no las declare: si la tienes apuntada en reverse, la tienes, y callarlo
-// porque el catálogo no lo dice sería esconder una copia.
-// `tengo` es quién cuenta (943): el álbum con su idioma, o la Pokédex con
-// el suyo.
 function versionesQueTienes(c, tengo = tengoEnAlbum) {
   const suya = varianteDeCarta(c)
   const ids = [...new Set([...variantesDeCarta(c).map((v) => v.nuestro), 'normal', 'reverse', 'holo', 'primera'])]
@@ -4203,23 +2695,7 @@ function versionesQueTienes(c, tengo = tengoEnAlbum) {
 // Y lo mismo en palabras, para quien no ve las insignias.
 const conVersiones = (vs) => (vs.length ? `, con ${vs.map((id) => nombreDeVariante(id)).join(' y ')}` : '')
 
-// EL VELO DEL REVERSE (tanda 461). PINGU: «sé que la carta es la misma
-// imagen para las dos; en Dex sí las diferencian, las reverse son como más
-// oscuras porque tienen el holográfico en toda la carta; igual meterle un
-// filtro más oscuro».
-//
-// Y es exactamente eso: un reverse holo lleva el brillo en TODO el marco,
-// no solo en la ilustración, así que se ve más oscuro y con tornasol. El
-// catálogo guarda UN escaneo por carta —el normal—, de modo que sin esto
-// las dos casillas son la misma imagen y la chapa es el único dato.
-//
-// Va como ELEMENTO y no como `::after` del botón: en la pantalla de Cartas
-// el botón es `.carta-scan-holo`, que ya se gasta sus dos pseudos en el
-// brillo de la rareza (css/carta-holo.css). Dos dueños para el mismo
-// pseudo es un apaño que se rompe al tocar cualquiera de los dos.
 function veloDeVariante(id) {
-  // También las versiones de TCGGO (862): los patrones llevan el brillo en
-  // todo el marco, como la reverse.
   return id && id !== 'normal' && id !== 'holo' && id !== 'primera' ? '<span class="mc-velo-reverse" aria-hidden="true"></span>' : ''
 }
 
@@ -4229,22 +2705,6 @@ function bolsilloDeVariante(c, v) {
   const escaneo = atributosDeEscaneo(escaneoDeVersion(c, v.nuestro))
   const nombre = nombreDe(c)
   const etiqueta = `${nombre} (${c.local_id}), ${v.nombre}${n ? `, tienes ${n}` : laQuieres(c.id) ? ', te falta y la quieres' : ', te falta'}`
-  // EL NOMBRE SE PINTA SIEMPRE, DEBAJO (tanda 458), y la imagen encima.
-  //
-  // Antes el nombre salía solo cuando la cadena de escaneos estaba VACÍA.
-  // Pero la cadena casi nunca lo está —desde la 434 se monta una ruta a
-  // mano y desde la 435 hay un tercer sitio—, así que el caso normal es
-  // otro: la cadena TIENE direcciones y todas fallan. Entonces
-  // `atributosDeEscaneo` quita el `<img>` y el bolsillo se quedaba
-  // literalmente en blanco. Y un bolsillo vacío ya significa «no la
-  // tienes», así que uno LLENO y en blanco dice lo contrario de lo que
-  // pasa.
-  //
-  // Es la lección de la tanda 441 —una carta cuya imagen no responde se
-  // queda en un rectángulo invisible— en el sitio donde no se había
-  // aplicado. Y con los catálogos japoneses recién cargados es el caso
-  // COMÚN y no el raro. Se hace como en los resultados de Buscar: los dos
-  // puestos, y el que quede manda.
   const dentro = `
     <span class="mc-carta-sinfoto">${escapeHtml(nombre)}</span>
     ${escaneo ? `<img ${escaneo} alt="" width="245" height="342" loading="lazy" />` : ''}
@@ -4258,30 +2718,16 @@ function bolsilloDeVariante(c, v) {
   // Su precio al pasar el ratón (929): el de ESA versión.
   const precio = precioDeCartaDelAlbum(c, v.nuestro)
   const enlace = `<a class="mc-bolsillo-enlace" href="${escapeHtml(rutaDeCarta(c))}" data-carta="${escapeHtml(c.id)}" data-variante="${escapeHtml(v.nuestro)}" aria-label="${escapeHtml(etiqueta)}" title="${escapeHtml(`${v.nombre}${precio ? ` · ${euros(precio)}` : ''}`)}"${marcaDeBolsillo(c.id, v.nuestro)}>${dentro}</a>`
-  // SIN MANDO (tanda 565). PINGU, con Dex delante: «Dex no tiene botón de
-  // agregar desde ahí: le das a una, te sale la ficha, y ahí eliges la
-  // versión y sumas». La casilla era más botones que carta —dos filas de
-  // 44 px en una casilla de 154—, y la carta es justo lo único que se
-  // reconoce de un vistazo. Ahora la casilla es la carta, su cuenta y su
-  // versión; tocarla abre la ficha, que ya tiene la versión y el contador.
   return `<div class="mc-bolsillo${n ? ' tengo' : ''}${esMia ? claseMarcada(c.id, v.nuestro) : ''}">${enlace}</div>`
 }
 
 function bolsilloHtml(c) {
-  // En «una por versión» la casilla es de ESA versión: su cuenta, su
-  // nombre y sus botones. Sin esto, las cuatro casillas de una carta
-  // enseñarían el mismo número y marcarían todas a la vez — cuatro
-  // huecos que no se distinguen no son cuatro huecos.
   if (c.__variante) return bolsilloDeVariante(c, c.__variante)
   const n = tengoEnAlbum(c.id)
   const vs = n ? versionesQueTienes(c) : []
   const escaneo = atributosDeEscaneo(cadenaDeEscaneo(c))
   const nombre = nombreDe(c)
   const etiqueta = `${nombre} (${c.local_id})${n ? `, tienes ${n}${conVersiones(vs)}` : laQuieres(c.id) ? ', te falta y la quieres' : ', te falta'}`
-  // Igual que el bolsillo de arriba (tanda 458): el nombre siempre debajo.
-  // Son DOS pintadores de bolsillo —este y el de las variantes— y arreglar
-  // uno solo deja medio álbum con el fallo; ni siquiera se nota, porque
-  // cuál de los dos te toca depende de si la carta tiene varias versiones.
   const dentro = `
     <span class="mc-carta-sinfoto">${escapeHtml(nombre)}</span>
     ${escaneo ? `<img ${escaneo} alt="" width="245" height="342" loading="lazy" />` : ''}
@@ -4290,31 +2736,10 @@ function bolsilloHtml(c) {
     ${quieroHtml(c.id, n)}
     ${precioEnCasillaHtml(c)}
     ${masHtml(c, nombre)}`
-  // La marca lleva la versión DE LA CARTA por lo mismo que el «+» (tanda
-  // 564): de esta clave sale lo que `guardarMarcadas` escribe en la base,
-  // así que marcar veinte ultra raras las guardaba las veinte en «normal».
   const enlace = `<a class="mc-bolsillo-enlace" href="${escapeHtml(rutaDeCarta(c))}" data-carta="${escapeHtml(c.id)}" aria-label="${escapeHtml(etiqueta)}"${marcaDeBolsillo(c.id, varianteDeCarta(c))}>${dentro}</a>`
-  // El número de copias vive DENTRO del mando y no suelto en una
-  // esquina: así lo que dice cuántas tienes está pegado a lo que lo
-  // cambia, y de paso no hay dos chapas peleándose por el mismo sitio.
-  // ── Las versiones ya no van en la casilla (tanda 565) ──
-  // Iban aquí como botones N / RH desde la 383; ahora se eligen en la
-  // ficha, que es donde Dex las pone y donde ya estaban también. La
-  // casilla de «juntas» enseña la carta y cuántas tienes de todas sus
-  // versiones; la de «separadas» (arriba) lleva la chapa de la suya.
-  //
-  // Solo si la carta tiene MÁS DE UNA: con una sola sería una casilla
-  // que solo se puede marcar de una manera. Y las que se enseñan son
-  // las que existen de verdad (`tcg_cards.variants`), no las cuatro
-  // siempre: ofrecer «1.ª edición» en una carta de 2024 invita a
-  // apuntar algo que no se ha impreso nunca.
   return `<div class="mc-bolsillo${n ? ' tengo' : ''}${esMia ? claseMarcada(c.id, varianteDeCarta(c)) : ''}">${enlace}</div>`
 }
 
-// Las opciones de los dos filtros salen de las cartas que hay DE VERDAD
-// en esta colección, no de una lista escrita a mano: un set con una
-// rareza nueva la trae solo. Es la lección de la 323 — una lista curada
-// se queda vieja y el que lo nota es quien busca.
 function pintarFiltrosDeAlbum() {
   const opcionesDe = (saca, vacio) => {
     const valores = [...new Set(album.cartas.map(saca).filter(Boolean))].sort((a, b) =>
@@ -4323,12 +2748,8 @@ function pintarFiltrosDeAlbum() {
     return `<option value="">${vacio}</option>` +
       valores.map((v) => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('')
   }
-  // Solo se repintan si cambió la colección: repintar un `<select>` le
-  // borra lo elegido, y eso al filtrar sería insoportable.
   const rareza = $('mcAlbumRareza')
   const tipo = $('mcAlbumTipo')
-  // El de ORDEN no depende de la colección, así que se rellena una vez y
-  // no se toca al cambiar de set: repintarlo le borraría lo elegido.
   const orden = $('mcAlbumOrden')
   if (orden && !orden.options.length) {
     // Los de Dex (1512), y el que recuerdas puesto.
@@ -4337,22 +2758,14 @@ function pintarFiltrosDeAlbum() {
     album.sentido = ordenRecordado().sentido
     pintarSentidoDelAlbum()
   }
-  // El idioma en que cuentan tus copias (tanda 577). Los del catálogo que
-  // se mira, y «cualquiera» el primero. Se rellena una vez por catálogo.
   const idioma = $('mcAlbumIdioma')
   if (idioma && idioma.dataset.vista !== vista) {
     idioma.innerHTML = '<option value="">Cualquier idioma</option>' + opciones(idiomasDeLaVista(), '')
     idioma.dataset.vista = vista
     album.idioma = ''
   }
-  // La llave es el set Y cuántas cartas trae (748): si un repintado llega
-  // ANTES que las cartas —la colección se carga a la vez que la
-  // expansión—, se apuntaba el set con la lista vacía y las opciones se
-  // quedaban vacías para siempre, con los tres grupos escondidos.
   const llave = `${album.set}|${album.cartas.length}`
   if (rareza.dataset.set !== llave) {
-    // Las rarezas de la más común a la más rara (1512), como en Dex: por
-    // orden alfabético, «Rara Ultra» salía antes que «Rara Doble».
     const rarezas = [...new Set(album.cartas.map((c) => rarezaDeCarta(c)).filter(Boolean))]
     const rango = (r) => rangoDeRareza(r) ?? 999
     rarezas.sort((a, b) => rango(a) - rango(b) || a.localeCompare(b, 'es'))
@@ -4369,8 +2782,6 @@ function pintarFiltrosDeAlbum() {
       entrenador.innerHTML = opcionesDe((c) => (c.trainer_type ? entrenadorEs(c.trainer_type) : null), 'Cualquiera')
       $('mcAlbumGrupoEntrenador')?.classList.toggle('hidden', entrenador.options.length <= 2)
     }
-    // El tipo de energía (748): una carta puede tener dos, así que se
-    // cuentan todas.
     const energia = $('mcAlbumEnergia')
     if (energia) {
       const tipos = [...new Set(album.cartas.flatMap((c) => (Array.isArray(c.types) ? c.types.map(tipoEs) : [])))].sort((a, b) => a.localeCompare(b, 'es'))
@@ -4378,15 +2789,8 @@ function pintarFiltrosDeAlbum() {
       $('mcAlbumGrupoEnergia')?.classList.toggle('hidden', tipos.length < 2)
     }
     rareza.dataset.set = llave
-    // Y si la colección no tiene ni rarezas ni categorías guardadas —el
-    // engorde todavía no ha llegado— se esconde el GRUPO ENTERO y no solo
-    // el desplegable (tanda 473): desde que viven dentro del panel cada uno
-    // lleva su rótulo encima, y esconder el desplegable dejaba un «Rareza»
-    // suelto sobre nada.
     $('mcAlbumGrupoRareza')?.classList.toggle('hidden', rareza.options.length <= 1)
     $('mcAlbumGrupoTipo')?.classList.toggle('hidden', tipo.options.length <= 1)
-    // Las versiones que hay en el set (927), en el orden de siempre. Con una
-    // sola no hay nada que elegir y el grupo no sale.
     const version = $('mcAlbumVersion')
     if (version) {
       const hay = []
@@ -4399,13 +2803,6 @@ function pintarFiltrosDeAlbum() {
   }
 }
 
-// ── El precio dentro de una expansión (750, K6) ──
-//
-// Lo que vale UNA copia de la carta, la versión normal y en cualquier
-// idioma, que es lo que dice su ficha. `guardados` lleva solo los precios
-// de tus líneas (la 651), así que los de la expansión entera se piden al
-// abrirla, una vez, y se suman al mapa: tus sumas no cambian, porque solo
-// se suman tus líneas.
 function precioDeCartaDelAlbum(c, variante = 'normal') {
   const linea = { card_id: c.id, cantidad: 1, variante }
   return valorDeLinea(linea, precioDe(linea)) ?? null
@@ -4416,8 +2813,6 @@ function rangoDelAlbum() {
   if (desde !== null && hasta !== null && desde > hasta) [desde, hasta] = [hasta, desde]
   return { desde, hasta, puesto: desde !== null || hasta !== null }
 }
-// Los precios guardados de unas cartas que aún no estén (1521: Buscar y un
-// Pokémon, al ordenar por precio).
 async function cargarPreciosDe(ids) {
   const faltan = [...new Set(ids)].filter((id) => !guardados.has(id))
   if (!faltan.length) return
@@ -4434,11 +2829,6 @@ async function cargarPreciosDelAlbum(setId) {
     if (album.set !== setId) return
     for (const [id, fila] of mapa) if (!guardados.has(id)) guardados.set(id, fila)
     pintarTiradoresDelAlbum()
-    // «Completar el maestro» (929) suma estos precios: sin repintar la tira
-    // se quedaba con la cuenta de antes de que llegaran. Y con «Precio» puesto
-    // se repinta TODO (1524, PINGU: «solo está ordenando varias cartas»): la
-    // primera pasada ordenaba con los precios que ya había, los de tus cartas,
-    // y el resto se quedaba detrás y sin su precio hasta volver a elegirlo.
     if (rangoDelAlbum().puesto || $('mcAlbumOrden')?.value === 'precio') pintarAlbum()
     else pintarTiraDeSet((todosLosSets || []).find((x) => x.id === setId) || null)
   } catch {}
@@ -4481,8 +2871,6 @@ function cambioDePrecioDelAlbum() {
 }
 
 function cartasDelAlbumFiltradas() {
-  // El idioma en que cuentan tus copias se lee AQUÍ, al filtrar, y no en
-  // un oyente aparte: así `tengoEnAlbum` lo ve en cuanto cambia (577).
   album.idioma = $('mcAlbumIdioma')?.value || ''
   // Varios de cada grupo a la vez (1512): pasa la carta que case con UNO.
   const rareza = elegidosDe($('mcAlbumRareza'))
@@ -4490,17 +2878,10 @@ function cartasDelAlbumFiltradas() {
   const energia = elegidosDe($('mcAlbumEnergia'))
   const fase = elegidosDe($('mcAlbumFase'))
   const entrenador = elegidosDe($('mcAlbumEntrenador'))
-  // Por nombre O por número (tanda 417): en Dex se busca «por nombre de
-  // carta, número o ilustrador», y el número es como se busca una carta
-  // dentro de un set — «la 102» —, que es justo lo que no se podía.
   const texto = normalizeSearch($('mcAlbumBuscar')?.value || '').trim()
   const rango = rangoDelAlbum()
-  // Con una VERSIÓN puesta (927), «la tengo» es tenerla en ESA versión, y
-  // solo salen las cartas que existen en ella (o que tienes en ella).
   const versiones = elegidosDe($('mcAlbumVersion'))
   const cuantas = (c) => (versiones.length ? Math.max(...versiones.map((v) => tengoEnAlbum(c.id, v))) : tengoEnAlbum(c.id, null))
-  // «Para cambio» (propuesta de noviembre; antes «Repetidas», 927): las de
-  // esta expansión de las que das alguna copia. Lo que sobra lo decides tú.
   const doyEnAlbum = album.paraCambio ? new Set(loQueDoy().map((l) => l.card_id)) : new Set()
   const encajan = album.cartas.filter((c) => {
     if (versiones.length && !cuantas(c) && !variantesDeCarta(c).some((v) => versiones.includes(v.nuestro))) return false
@@ -4515,40 +2896,19 @@ function cartasDelAlbumFiltradas() {
     // Nombre, número o ilustrador (1512), como el buscador de Dex.
     if (texto && !normalizeSearch(`${nombreDe(c)} ${c.local_id || ''} ${c.illustrator || ''}`).includes(texto)) return false
     if (rango.puesto) {
-      // Una carta sin precio no cumple ningún rango: «no se sabe» no es
-      // «menos de 2 €» (la misma regla que en Cartas, 714).
       const p = precioDeCartaDelAlbum(c)
       if (p === null || (rango.desde !== null && p < rango.desde) || (rango.hasta !== null && p > rango.hasta)) return false
     }
     return true
   })
-  // El orden va DESPUÉS de filtrar y sobre una copia: `album.cartas` es la
-  // lista buena del set, y ordenarla en el sitio dejaría «por número»
-  // dependiendo de lo último que hubieras elegido.
   const orden = $('mcAlbumOrden')?.value || 'numero'
   const ordenadas = ordenar(encajan, orden, { tengo: tengoDe, nombre: nombreDe, precio: (c) => precioDeCartaDelAlbum(c), sentido: album.sentido })
-  // Una expansión PLEGADA por número va BLOQUE a bloque (649): el 001 de
-  // la Classic no se cuela entre el 001 y el 002 del Celebration. Solo en
-  // «por número», que es el orden del set; los demás son de la carta.
   const ids = idsDeColeccion(album.set)
   if (orden !== 'numero' || sentidoDe('numero', album.sentido) !== 'asc' || ids.length < 2) return ordenadas
   const bloque = (c) => Math.max(0, ids.indexOf(String(c.set_id || '').toLowerCase()))
   return ordenadas.sort((a, b) => bloque(a) - bloque(b))
 }
 
-// Cómo están las variantes, en UN solo botón (tanda 473).
-//
-// Eran dos chapas y una de las dos estaba siempre de adorno. PINGU: «el
-// botón de juntar variantes y separar variantes que sea solamente uno».
-//
-// El rótulo dice cómo están AHORA, no lo que pasa al pulsarlo: un control
-// que guarda un estado tiene que decir el estado, o hay que pulsarlo para
-// saber qué tenías puesto (la lección de la 449 con el botón de ordenar).
-// Y `aria-pressed` además de la clase, porque para quien no ve el color la
-// clase no dice nada.
-// El rótulo del botón dice la vista PUESTA, y el menú marca cuál es
-// (tanda 478). Las dos cosas: el rótulo para quien mira la barra, el
-// `aria-checked` para quien abre el menú y para quien no ve el color.
 function pintarVistaDeAlbum() {
   const actual = VISTAS_DE_ALBUM.find((v) => v.id === album.vista) || VISTAS_DE_ALBUM[0]
   const rotulo = $('mcAlbumVistaRotulo')
@@ -4564,8 +2924,6 @@ function pintarVistaDeAlbum() {
       pintarIconos()
     }
   }
-  // Los ajustes del archivador, solo con el archivador (927), y su botón
-  // «Páginas» (1523).
   $('mcAlbumArchivadorAjustes')?.classList.toggle('hidden', actual.id !== 'archivador')
   $('mcAlbumPaginas')?.classList.toggle('hidden', actual.id !== 'archivador')
   for (const b of document.querySelectorAll('#mcAlbumBolsillos [data-bolsillos]')) {
@@ -4577,24 +2935,17 @@ function pintarVistaDeAlbum() {
 }
 
 function pintarVistaVariantes() {
-  // El de Buscar (779) va con la misma memoria: se separa en un sitio y se
-  // ve separado en todos.
-  // Desde la 1055 es «Apilar», como el de la expansión.
   const bb = $('mcBuscarVariantes')
   if (bb) {
     bb.classList.toggle('activo', !album.split)
     bb.setAttribute('aria-pressed', album.split ? 'false' : 'true')
     if ($('mcBuscarVariantesRotulo')) $('mcBuscarVariantesRotulo').textContent = album.split ? 'Separar' : 'Apilar'
   }
-  // En la expansión, desde la 927, «Apilar» como en Dex: pulsado es
-  // apilado, o sea juntas. El rótulo no cambia; lo dice el botón encendido.
   const b = $('mcVistaVariantes')
   if (!b) return
   b.classList.toggle('activo', !album.split)
   b.setAttribute('aria-pressed', album.split ? 'false' : 'true')
   b.title = album.split ? 'Cada versión en su casilla' : 'Una casilla por carta, con sus versiones'
-  // Y el rótulo dice lo que hay puesto (PINGU: «cuando le clique, que ponga
-  // separar»): «Apilar» con las versiones juntas, «Separar» separadas.
   const rotulo = $('mcVistaVariantesRotulo')
   if (rotulo) rotulo.textContent = album.split ? 'Separar' : 'Apilar'
 }
@@ -4617,10 +2968,6 @@ function limpiarFiltrosDeAlbum() {
   pintarAlbum()
 }
 
-// La chapa de «solo las que me faltan» se pone a lo que DIGA el estado y
-// no al revés (tanda 459). Cambiar de catálogo vacía `album` entero, así
-// que el filtro se apaga sin que nadie toque la chapa: si no se pintara,
-// se quedaría encendida enseñando la colección completa.
 function pintarSoloFaltan() {
   const b = $('mcAlbumSoloFaltan')
   if (!b) return
@@ -4634,12 +2981,6 @@ function pintarSoloFaltan() {
   $('mcAlbumTodas')?.setAttribute('aria-pressed', !album.soloFaltan && !album.soloTengo && !album.paraCambio ? 'true' : 'false')
 }
 
-// La LISTA: un renglón por carta. El número PRIMERO porque es por donde
-// se busca dentro de un set —«la 102»— y porque alineado en una columna
-// se recorre con el ojo sin leer.
-//
-// Desde la 927 lleva también las versiones tuyas (las mismas insignias que
-// la carta) y lo que vale, que es lo que se mira al repasar un set en lista.
 function filaDeAlbumHtml(c) {
   const v = c.__variante || null
   const n = tengoEnAlbum(c.id, v?.nuestro || null)
@@ -4657,21 +2998,11 @@ function filaDeAlbumHtml(c) {
   </a>`
 }
 
-// Qué pintor toca. Un objeto y no un `if` en cascada: añadir una vista
-// cuarta tiene que ser una línea en `VISTAS_DE_ALBUM` y otra aquí.
-// El archivador (927) no es una rejilla sino hojas: lo pinta
-// `archivadorDeExpansionHtml`, con los mismos bolsillos que la cuadrícula.
 const PINTOR_DE_VISTA = {
   cuadricula: { clase: 'mc-album-rejilla', celda: bolsilloHtml },
   lista: { clase: 'mc-album-lista', celda: filaDeAlbumHtml },
 }
 
-// ── El archivador de una expansión, por hojas (927) ──
-//
-// El mismo `archivadorHtml` que los álbumes —dos hojas abiertas en el
-// ordenador, una en el móvil—, con los bolsillos que elige quien mira y,
-// si se salta la primera página, la tapa por dentro con el logo del set:
-// como un binder de verdad, que se empieza a llenar por la derecha.
 function archivadorDeExpansionHtml(lista, elSet) {
   const forma = BOLSILLOS_DE_ARCHIVADOR.find((b) => b.n === ajusteDeArchivador.bolsillos) || BOLSILLOS_DE_ARCHIVADOR[1]
   const deUnaVez = window.matchMedia('(min-width: 900px)').matches ? 2 : 1
@@ -4692,8 +3023,6 @@ function archivadorDeExpansionHtml(lista, elSet) {
   album.pagina = armado.pagina
   const primera = armado.pagina === 0
   const ultima = armado.pagina + deUnaVez >= armado.paginas
-  // Debajo, las flechas y dónde estás. Una flecha que no lleva a ninguna
-  // parte miente (418): se apaga.
   return `<div class="mc-exp-archivador" data-de-una-vez="${deUnaVez}">${armado.html}
     <div class="mc-exp-paginas">
       <button type="button" class="mc-chip-mando mc-chip-solo-icono" data-pasar="-1" aria-label="Página anterior"${primera ? ' disabled' : ''}>‹</button>
@@ -4717,20 +3046,12 @@ function pintarAlbum() {
   const lista = cartasDelAlbumFiltradas()
   const total = album.cartas.length
   rotularVer('mcAlbumFiltrosVer', lista.length)
-  // Con un precio puesto, el botón dice también lo que suman (750): «Ver 54
-  // cartas · unos 21 €» es la cuenta de completar con esas.
   if (lista.length && rangoDelAlbum().puesto && $('mcAlbumFiltrosVer')) {
     const suma = lista.reduce((n, c) => n + (precioDeCartaDelAlbum(c) || 0), 0)
     if (suma) $('mcAlbumFiltrosVer').textContent += ` · unos ${euros(Math.round(suma))}`.replace(',00', '')
   }
-  // El progreso es SIEMPRE el de la colección entera, filtres lo que
-  // filtres: «llevas 40 de 198» no puede cambiar porque estés mirando
-  // solo las ultra raras. Lo que cambia es la cuenta de al lado.
   const filtrando = lista.length !== total
   $('mcAlbumCuenta').textContent = filtrando ? `${lista.length} de ${total} cartas a la vista` : ''
-  // `album.set` es el ID, no el set: el recuento oficial hay que
-  // buscarlo. Sin él, `esAdicional` no puede separar los secretos y la
-  // barra de «completo» se come el set entero — que es lo que pasaba.
   const elSet = (todosLosSets || []).find((x) => x.id === album.set) || null
   pintarTiraDeSet(elSet)
 
@@ -4740,42 +3061,22 @@ function pintarAlbum() {
       : '<p class="subtext">¡No te falta ninguna! Colección completa.</p>'
     return
   }
-  // En «una por versión» cada carta se abre en tantas casillas como
-  // versiones tenga. Se hace AQUÍ y no en el filtro para que la cuenta
-  // de arriba siga siendo la del set y no la de lo que se ve.
   const versiones = elegidosDe($('mcAlbumVersion'))
   const paraPintar = album.split
     ? lista.flatMap((c) => variantesConLasTuyas(c).filter((v) => !versiones.length || versiones.includes(v.nuestro)).map((v) => ({ ...c, __variante: v })))
     : lista
-  // Una rejilla y no un archivador (tanda 417): una expansión ya viene
-  // ordenada y lo que se quiere es verla entera. El archivador —pliegos,
-  // páginas y tapa— se queda para los álbumes soñados, que es donde el
-  // orden lo pones tú.
   const pintor = PINTOR_DE_VISTA[album.vista] || PINTOR_DE_VISTA.cuadricula
   const desdeEsqueleto = Boolean($('mcAlbum').querySelector('.mc-esq'))
   $('mcAlbum').innerHTML = album.vista === 'archivador'
     ? archivadorDeExpansionHtml(paraPintar, elSet)
     : `<div class="${pintor.clase}">${paraPintar.map(pintor.celda).join('')}</div>`
   if (desdeEsqueleto) escalonarLlegada($('mcAlbum'))
-  // Lo que hay EN PANTALLA, que es de donde sale la lista de «lo que me
-  // falta» (tanda 430). Se guarda aquí y no se recalcula allí: recalcular
-  // sería escribir una segunda vez los filtros, el orden y el split, y dos
-  // listas que se parecen acaban siendo dos que ya no se parecen.
   album.aLaVista = paraPintar
-  // Y si hay filtros puestos, que ya lo sabe `pintarAlbum`: deducirlo otra
-  // vez más abajo sería escribir la misma regla dos veces, y con «separar
-  // variantes» la segunda saldría MAL —hay más huecos que cartas, así que
-  // comparar tamaños diría «filtrando» sin que haya ningún filtro—.
   album.filtrando = filtrando
   pintarBotonDeFaltan(filtrando)
   filaDelAlbum?.actualizar()
 }
 
-// ── Lo que me falta, para pegarlo en un chat (tanda 430) ──
-//
-// Es la otra mitad de un intercambio: el Panel dice desde la 374 lo que te
-// SOBRA, que es lo que puedes ofrecer, y lo que te falta había que ir
-// leyéndolo de la rejilla hueco por hueco.
 function loQueFaltaAhora() {
   return (album.aLaVista || []).filter((c) => !tengoEnAlbum(c.id, c.__variante?.nuestro || null))
 }
@@ -4784,21 +3085,10 @@ function pintarBotonDeFaltan(filtrando) {
   const boton = $('mcFaltanCopiar')
   if (!boton) return
   const cuantas = loQueFaltaAhora().length
-  // Un botón que no lleva a ninguna parte miente: sin nada que copiar, se
-  // apaga y lo dice.
-  //
-  // Y desde la 461 es un ICONO en la cabecera, así que lo que lo cuenta es
-  // su rótulo accesible —que es también el globo al pasar por encima—: un
-  // icono que cambia de dibujo según cuántas faltan no se entendería, pero
-  // uno cuyo globo dice «Copiar las 485 que me faltan» sí.
   boton.disabled = !cuantas
   const dice = cuantas
     ? `Copiar las ${cuantas} que me faltan`
     : filtrando ? 'No te falta ninguna de estas' : 'No te falta ninguna'
-  // Y desde la 475 lo dice EN PANTALLA, dentro del menú de ⋮: el aviso de
-  // arriba valía para un icono cuyo globo hay que esperar, y una opción de
-  // menú tiene sitio para la frase entera — que era justo lo que PINGU
-  // echaba de menos («es un botón que no hace nada»).
   const texto = $('mcFaltanCopiarTexto')
   if (texto) texto.textContent = dice
   boton.title = dice
@@ -4812,9 +3102,6 @@ async function copiarLoQueFalta() {
   const texto = textoDeLoQueFalta(faltan, {
     nombreDelSet: elSet?.name,
     codigo: elSet?.tcg_online_code,
-    // Con las versiones separadas, el total del set no cuadra con lo que
-    // se está listando —son huecos de versión, no cartas—, así que no se
-    // dice ninguno. `null` aquí es una respuesta, no un olvido.
     total: album.split ? null : album.cartas.length,
     filtrando: Boolean(album.filtrando),
   })
@@ -4822,33 +3109,17 @@ async function copiarLoQueFalta() {
   showToast(bien ? `Copiadas ${faltan.length}. Ya puedes pegarlas donde quieras.` : 'No se ha podido copiar.', bien ? 'success' : 'error')
 }
 
-// ── La tira de una expansión (tanda 417) ──
-//
-// PINGU, con la pantalla de Dex delante: «mira las expansiones cómo se
-// muestran, quiero lo mismo». Allí, antes de las cartas, hay una tira con
-// lo que se pregunta de una colección: cuánto llevas, lo que vale y de
-// qué va. Es la misma pieza que la del panel.
 function pintarTiraDeSet(elSet) {
   const caja = $('mcAlbumProgreso')
   if (!caja) return
   const barras = barrasDeSet(progresoDeSet({ cartas: album.cartas, set: elSet, tengo: tengoEnAlbum }))
-  // La cifra grande es la MISMA que la de la estantería y la de la imagen
-  // (669): distintas que tienes sobre todas las del set. Las tres barras
-  // de la 398 (numeradas, maestro, adicionales) siguen debajo.
   const completo = { tengo: album.cartas.filter((c) => tengoEnAlbum(c.id) > 0).length, total: album.cartas.length }
   const pct = porcentaje(completo) ?? 0
   // La barra pegada del móvil (856) lleva la misma cuenta.
   if ($('mcAlbumPegadaCuenta')) $('mcAlbumPegadaCuenta').textContent = esMia && sesion ? `${completo.tengo}/${completo.total}` : String(completo.total || '')
-  // Lo que valen TUS copias de esta colección, que es lo que se puede
-  // decir con lo que hay en memoria: el precio del set entero pediría el
-  // de todas las cartas, las tengas o no.
   const mias = lineas.filter((l) => album.cartas.some((c) => c.id === l.card_id))
   const valor = mias.reduce((n, l) => n + (valorDeLinea(l, precioDe(l)) || 0), 0)
   const caras = masValiosasDe(mias, 2)
-  // La línea de debajo del título (748, D2): en el ordenador de tres
-  // columnas la tira se queda fuera y esto es lo que dice su maqueta,
-  // «8 de 12 · 67 %», con lo que valen las tuyas si hay algo que decir.
-  // Lo que comparte «Compartir la expansión» (873), tal como se pinta aquí.
   albumResumen = elSet
     ? { nombre: nombreDeSet(elSet) || album.set, logoUrl: [elSet.logo_tcggo, elSet.logo_scrydex, urlDeLogo(elSet.logo_path, elSet.market || mercado)].find(Boolean) || null, tengo: completo.tengo, total: completo.total, pct, valor: mias.length && valor ? valor : 0 }
     : null
@@ -4862,13 +3133,6 @@ function pintarTiraDeSet(elSet) {
     ].join(' · ')
   }
 
-  // ── UNA BARRA EN VEZ DEL CARRUSEL (919, la propuesta «PokeDoc más
-  // sencillo»; antes la tira de tres tarjetas de la 467) ──
-  //
-  // Arriba se queda lo que se mira siempre: cuántas tienes de cuántas, el
-  // tanto por ciento y lo que vale lo tuyo, con su barra. El detalle —set
-  // completo, maestro y adicionales— va dentro del «⋯», que es donde se
-  // busca cuando hace falta. En el PC lo dice la línea de debajo del título.
   const n = (x) => x.toLocaleString('es-ES', { useGrouping: 'always' })
   colocarGemela({ aCasa: true })
   caja.innerHTML = `<div class="mc-avance">
@@ -4890,10 +3154,6 @@ function pintarTiraDeSet(elSet) {
   }
 }
 
-// LO QUE CUESTA COMPLETAR EL SET MAESTRO (929): cada versión que te falta,
-// a su precio (el de la Reverse, la Poké Ball… desde `include_variants`).
-// Las que no tienen precio se cuentan aparte: «unos 312 €» con diez sin
-// precio no es lo mismo que «unos 312 €».
 function faltaMaestro() {
   if (!esMia || !sesion || !album.cartas?.length) return ''
   let suma = 0
@@ -4913,12 +3173,6 @@ function faltaMaestro() {
   return `<p class="mc-menu-cifras-valor">Completar el maestro: unos <strong>${escapeHtml(euros(Math.round(suma)).replace(',00', ''))}</strong>${sinPrecio ? ` · ${sinPrecio} sin precio` : ''}</p>`
 }
 
-// La gráfica de «lo que vale esta expansión» (662) vivió aquí dentro
-// hasta la 667: PINGU la quitó de dentro («como vas a ponerlo en el
-// overview de la expansión no tiene sentido meterlo dentro») y va en la
-// tarjeta de la estantería.
-
-// Lo más valioso de una lista de líneas, por el valor de UNA copia.
 function masValiosasDe(filas, cuantas = 3) {
   const porCarta = new Map()
   for (const l of filas) {
@@ -4933,13 +3187,6 @@ function masValiosasDe(filas, cuantas = 3) {
     .map(([id, v]) => ({ carta: cartas.get(id) || album.cartas.find((c) => c.id === id), id, valor: v }))
 }
 
-// `variante` llega desde «una por versión» (tanda 398): ahí el + suma a
-// ESA versión y no a la normal, que es lo que distingue las casillas.
-// ── MARCAR VARIAS (426 → 1011): vive en ./mi-coleccion/seleccion.js y entra por import() ──
-//
-// La clave de una casilla lleva la versión: en «separar variantes» cada
-// casilla ES una versión. Se queda aquí porque la rejilla la escribe en sus
-// atributos (`marcaDeBolsillo`) antes de que el módulo exista.
 const claveMarca = (cardId, variante = 'normal') => `${cardId}|${variante || 'normal'}`
 const ctxSeleccion = {
   get modoTienda() { return modoTienda },
@@ -4971,43 +3218,20 @@ function modoMarcar(...a) { return selMod ? selMod.modoMarcar(...a) : seleccionM
 function alternarMarca(...a) { return selMod?.alternarMarca(...a) }
 function alternarLinea(...a) { return selMod?.alternarLinea(...a) }
 
-
-
-// ══════════════════════════════════════════════════════════════════
-// BUSCAR EN TODO EL CATÁLOGO (tanda 447)
-// ══════════════════════════════════════════════════════════════════
-//
-// La consulta ya existía —`buscarCartas`, la misma que usa el bloque de
-// «añadir» de la pestaña de cartas—, así que lo nuevo es la PANTALLA. Se
-// reutiliza a propósito: dos buscadores que buscan lo mismo se separan y
-// acaban dando resultados distintos (la lección de `IDIOMA_POR_MERCADO`).
 let turnoBuscarTodo = 0
-// Lo último que ha devuelto el buscador. Hace falta para abrir la ficha:
-// `cartas` es el mapa de TU colección y aquí sale cualquiera del catálogo,
-// así que sin esto la ficha se abriría vacía.
 let ultimaBusqueda = []
 const filtrosCatalogo = filtrosCatalogoVacios()
-// Los órdenes de Dex también aquí (1521, `ORDENES_LISTA` de orden-hoja.js);
-// `null` es el sentido útil de cada uno. Por defecto, Fecha de salida: es lo
-// que Buscar hacía siempre (por expansión, de la más nueva a la más vieja).
 let ordenCatalogo = 'salida'
 let sentidoCatalogo = null
 
-// Los chips del catálogo salen de los mapas de traducción, que es donde ya
-// están escritos y traducidos. En tu colección salen de lo que TIENES;
-// aquí no hay nada de donde sacarlos.
 const MAPAS = { CATEGORIAS_ES, TIPOS_ES, ENTRENADORES_ES, RAREZAS_ES }
 
 function pintarGruposDelCatalogo() {
   const cuerpo = $('mcBuscarGrupos')
   if (!cuerpo) return
-  // En la hoja común (1055): con su nombre y en su sitio, y el tipo como
-  // símbolo, igual que en tu colección.
   meterEnLaHoja(cuerpo, FILTROS_CATALOGO.map((g) => {
     const mapa = MAPAS[g.mapa] || {}
     const energia = claveEnLaHoja(g.id) === 'energia'
-    // Como en Cartas y en una expansión (1513): rareza y tipo de carta en
-    // filas con su dibujo; las energías, redondas y con su nombre.
     const filas = EN_FILAS.has(g.id)
     const entradas = Object.entries(mapa)
     if (g.id === 'rarity') entradas.sort((a, b) => (rangoDeRareza(a[0]) ?? 999) - (rangoDeRareza(b[0]) ?? 999))
@@ -5024,25 +3248,16 @@ function pintarGruposDelCatalogo() {
   pintarCuentaDeBuscar()
 }
 
-// Lo que está puesto lo cuentan los botones de la fila (desde la 1523, sin
-// rueda ni su chapa).
 function pintarCuentaDeBuscar() {
   filaDeBuscar?.actualizar()
 }
 
-// El orden de Buscar, en la hoja de Filtros desde la 1369 (antes, la bandeja
-// de la 450 detrás de su chip): un chip por criterio, el puesto con su
-// flecha, y pulsarlo otra vez le da la vuelta.
 function pintarBandejaCatalogo() {
   const caja = $('mcBuscarOrdenChips')
   if (!caja) return
-  // Los de una expansión, con el sentido en palabras (1521): Número es aquí
-  // expansión y número, y hay uno más, Fecha de salida.
   ponerHtml(caja, ordenGrupoHtml({ orden: ordenCatalogo, sentido: sentidoCatalogo, attr: 'bus' }))
 }
 
-// Antes de escribir (1217): lo último que abriste desde aquí y los sets de
-// ahora. Entra por `import()`: solo lo baja quien abre Buscar.
 async function pintarAntesDeBuscar() {
   const caja = $('mcBuscarAntes')
   if (!caja) return
@@ -5056,9 +3271,6 @@ async function pintarAntesDeBuscar() {
 async function buscarEnTodo({ variantes = null } = {}) {
   const campo = $('mcBuscarTodo')
   if (!campo) return
-  // «151/165» y «MEW 151» (765, B1): el total y el código dicen de qué
-  // expansión es. Hace falta la lista de sets, que se pide una vez.
-  // Y desde la 874 siempre: la cola de lo escrito puede ser una expansión.
   if (!todosLosSets) await cargarSets().catch(() => null)
   const leida = entenderBusqueda(campo.value, todosLosSets || [])
   const texto = normalizeSearch(leida.texto)
@@ -5066,9 +3278,6 @@ async function buscarEnTodo({ variantes = null } = {}) {
   const vacio = $('mcBuscarVacio')
   const caja = $('mcBuscarResultados')
   const cuenta = $('mcBuscarCuantas')
-  // Con menos de dos letras no se busca: una sola trae media base. Un
-  // NÚMERO sí vale solo —«64» quiere decir «enséñame las 64»—, que es
-  // justo lo que no se podía antes de la tanda 450.
   const { soloNumero } = partirBusqueda(texto)
   if (texto.length < 2 && !soloNumero) {
     vacio?.classList.remove('hidden')
@@ -5079,14 +3288,10 @@ async function buscarEnTodo({ variantes = null } = {}) {
   }
   vacio?.classList.add('hidden')
   caja.innerHTML = '<div class="skeleton" style="height:180px"></div>'
-  // Todas las que casan, hasta 2.000 (1113): con 120 por orden alfabético,
-  // «pikachu» se quedaba sin la mitad de los Pikachu y sin decirlo claro.
   const TOPE = 2000
   let lista
   let porIlustrador = false
   try {
-    // Lo mismo que la barra de arriba (909): «mew 151» como set y si no como
-    // nombre, y si por nombre no sale nada, por ILUSTRADOR.
     const r = await buscarComoEnCartas(campo.value, TOPE, opcionesDeBuscar({ filtros: filtrosCatalogo, variantes, sets: todosLosSets || [] }))
     lista = r.lista
     porIlustrador = r.porIlustrador
@@ -5095,19 +3300,7 @@ async function buscarEnTodo({ variantes = null } = {}) {
     caja.innerHTML = `<p class="empty-state">${escapeHtml(error.message)}</p>`
     return
   }
-  // El turno: sin esto, una búsqueda lenta pisa a la que escribiste
-  // después y la pantalla enseña lo que ya no buscas.
   if (mio !== turnoBuscarTodo) return
-  // El orden se aplica a lo que HA VUELTO. Y por eso la cuenta dice
-  // cuándo se ha llegado al tope: ordenar 120 de 400 por fecha no da «las
-  // más nuevas del catálogo», da «las más nuevas de estas 120», y callarlo
-  // sería enseñar una lista que parece lo que no es.
-  // «Expansión y número» es por expansión en el tiempo y, dentro, por número
-  // (1257): la clave de la fecha de salida con su desempate de siempre (set y
-  // número), los dos en el sentido elegido. Por el nombre del set no era orden
-  // de nada, y los grupos de abajo lo deshacían.
-  // Por precio hacen falta los precios de lo que ha vuelto (1521): una
-  // consulta de hasta 120, y solo si se ordena así.
   if (ordenCatalogo === 'precio') await cargarPreciosDe(lista.map((c) => c.id))
   if (mio !== turnoBuscarTodo) return
   lista = ordenarLista(lista, ordenCatalogo, sentidoCatalogo, { tengo: (id) => tengoDe(id), nombre: (c) => nombreDe(c), precio: (c) => precioDeCartaDelAlbum(c) })
@@ -5120,14 +3313,8 @@ async function buscarEnTodo({ variantes = null } = {}) {
   rotularVer('mcBuscarFiltrosVer', lista.length, { mas: lista.length >= TOPE })
   ultimaBusqueda = lista
   const versiones = versionesDeLaLista(lista)
-  // Lo de afinar vuelve a «todo» con cada búsqueda nueva: una serie que
-  // se queda puesta de la búsqueda anterior deja esta vacía sin decir por qué.
   afinar = { serie: '', set: '', que: afinar.que }
   if (!todosLosSets) await cargarSets().catch(() => null)
-  // Con las versiones separadas (1004), la lista ES de versiones: se pinta con
-  // ellas, o la Expansion Stamp del Reshiram ex no salía en su casilla.
-  // Juntas no cambian nada de la lista y no se esperan; si luego se separan
-  // con ellas ya aquí, se repinta al llegar.
   if (album.split) await versiones
   if (mio !== turnoBuscarTodo) return
   pintarResultadosBuscar()
@@ -5135,26 +3322,9 @@ async function buscarEnTodo({ variantes = null } = {}) {
   void versiones.then(() => { if (!conEllas && album.split && mio === turnoBuscarTodo) pintarResultadosBuscar() })
 }
 
-// LOS RESULTADOS POR EXPANSIÓN (761, B1). PINGU, en la ronda 3: «el añadir
-// carta agrupado por expansiones, hazlo como tú veas». Cada grupo lleva el
-// logo del set, su nombre y «tienes X de Y · N resultados»; los grupos van
-// de la expansión más nueva a la más vieja (al revés con «Fecha ↑») y
-// dentro, el orden elegido. Las cabeceras viven DENTRO de la rejilla, a lo
-// ancho, para que cada `.mc-resultado` siga siendo un hijo directo (lo
-// buscan la ficha, el escáner y las pruebas).
-//
-// Y para afinar lo que ha vuelto, sin volver a preguntar: la serie, la
-// expansión y «Solo las que tengo».
-// `que` (1054): todas, las que tengo o las que me faltan, como en una
-// expansión. Era «Solo las que tengo» (761).
 let afinar = { serie: '', set: '', que: 'todas' }
-// Con `v` (779), el resultado es de UNA versión: su chapa, su velo y su ✓,
-// como la casilla de una expansión en «separar variantes».
 function resultadoHtml(c, v = null) {
   const escaneo = atributosDeEscaneo(cadenaDeEscaneo(c))
-  // Las marcas de la expansión también sin separar (943): el ✓ con sus
-  // insignias y el corazón. Solo en tu colección: en la de otro, Buscar
-  // no es tuyo.
   const n = esMia ? tengoDe(c.id, v?.nuestro || null) : 0
   const vs = n && !v ? versionesQueTienes(c, tengoDe) : []
   const marcas = esMia ? marcaDeTengoHtml(n, vs) + quieroHtml(c.id, n) : ''
@@ -5169,9 +3339,6 @@ function resultadoHtml(c, v = null) {
           <span class="mc-resultado-set">${escapeHtml(nombreDeSet(c.tcg_sets) || c.set_id)} · ${escapeHtml(c.local_id)}</span>
         </a>`
 }
-// `enOrden` (1257): los grupos salen en el orden en que aparece su primera
-// carta en la lista YA ordenada (para ordenar por expansión o por fecha, en
-// los dos sentidos); sin él, de la expansión más nueva a la más vieja.
 export function gruposPorExpansion(lista, { asc = false, enOrden = false } = {}) {
   const porSet = new Map()
   for (const c of lista) {
@@ -5206,15 +3373,8 @@ function pintarResultadosBuscar() {
     return
   }
   const sets = new Map((todosLosSets || []).map((x) => [x.id, x]))
-  // El orden se llamaba 'fecha' aquí y 'salida' en la lista de órdenes: los
-  // grupos no seguían nunca al sentido (1257).
-  // Por expansión solo si el orden es de expansión (1521): por precio o por
-  // rareza la lista va entera, o la más cara de la segunda expansión saldría
-  // detrás de la más barata de la primera.
   const porExpansion = ordenPorExpansion(ordenCatalogo)
   const grupos = porExpansion ? gruposPorExpansion(lista, { enOrden: true }) : [{ set: null, cartas: lista }]
-  // Separadas, como en una expansión (1004): una casilla por versión AUNQUE
-  // sea la única, con su chapa (la Holo de una Rara Doble).
   caja.innerHTML = grupos.map((g) => {
     if (!g.set) return g.cartas.map((c) => (album.split ? variantesConLasTuyas(c).map((v) => resultadoHtml(c, v)).join('') : resultadoHtml(c))).join('')
     const set = sets.get(g.set.id) || g.set
@@ -5228,20 +3388,14 @@ function pintarResultadosBuscar() {
       </div>${g.cartas.map((c) => (album.split ? variantesConLasTuyas(c).map((v) => resultadoHtml(c, v)).join('') : resultadoHtml(c))).join('')}`
   }).join('')
 }
-// Todas / Tengo / Faltan de Buscar (1054): solo con tu colección y cuenta,
-// y solo con resultados (sin ellos no hay qué separar).
 function pintarQueDeBuscar() {
   const seg = $('mcBuscarQue')
   if (!seg) return
   $('mcBuscarGrupoQue')?.classList.toggle('hidden', !(esMia && sesion && ultimaBusqueda.length))
   for (const b of seg.querySelectorAll('[data-bus-que]')) b.setAttribute('aria-pressed', String(b.dataset.busQue === afinar.que))
 }
-// Los desplegables de afinar salen de lo que HA VUELTO: una serie que no
-// está en los resultados no se ofrece (la 447: lo que se ofrece, funciona).
 function pintarAfinar(lista) {
   $('mcBuscarVariantes')?.classList.toggle('hidden', !lista.length)
-  // El nombre de la serie, de la fila del set (la era, en español si la
-  // hay: `eraDeSet`); el embebido de la búsqueda no trae `serie_name`.
   const filas = new Map((todosLosSets || []).map((x) => [x.id, x]))
   // En el MISMO orden que los grupos: de lo más nuevo a lo más viejo.
   const enOrden = gruposPorExpansion(lista).flatMap((g) => g.cartas)
@@ -5259,10 +3413,6 @@ function pintarAfinar(lista) {
   pintarQueDeBuscar()
 }
 
-// ── EL ESCÁNER (1011): vive en ./mi-coleccion/escaner-ui.js y entra por import() ──
-// La cámara, la ráfaga y «desde tus fotos» solo los abre quien tiene cuenta:
-// el catálogo público no tiene por qué bajarlos. Lo que necesita de aquí
-// va en `ctx` (getters: el estado cambia), como el Panel de la 895.
 const ctxEscaner = {
   get esMia() {
     return esMia
@@ -5300,51 +3450,21 @@ function abrirEscaner() {
 let seleccion = null
 let turnoBusqueda = 0
 
-// La consulta del buscador de cartas, suelta desde la 376 porque la
-// usan DOS sitios: «Añadir cartas» y la lista de búsqueda de los
-// cambios. Copiarla habría dejado dos buscadores que se separan sin
-// que nadie se entere — la lección de `IDIOMA_POR_MERCADO`.
-// LAS DOS FORMAS DE CADA VALOR (tanda 455). TCGdex TRADUCE LOS ENUMS: si
-// pides el catálogo en español te devuelve `rarity: 'Común'`, y en inglés
-// `'Common'`. El catálogo se ha ido importando en varios momentos y en
-// varios idiomas, así que la columna tiene las dos formas MEZCLADAS — se
-// ve a simple vista en los chips de la Pokédex, donde salían «Común» y
-// «Common» como si fueran rarezas distintas.
-//
-// El chip guarda la clave inglesa, que es la del mapa. Si la consulta
-// mandara solo esa, las filas guardadas en español se quedarían fuera y el
-// filtro enseñaría LA MITAD sin que nada lo dijera. Así que se mandan las
-// dos.
 function variantesDeValor(clave) {
   const traducciones = [CATEGORIAS_ES, TIPOS_ES, ENTRENADORES_ES, RAREZAS_ES]
     .map((m) => m[clave])
     .filter((v) => v && v !== clave)
-  // Y LAS RAREZAS, TODAS SUS FORMAS (tanda 463). Con dos no basta: la
-  // misma rareza está escrita de hasta tres maneras en el catálogo —la
-  // inglesa de TCGdex, la española de TCGdex y la que nosotros decíamos
-  // antes de usar el nombre oficial—, así que mandar solo dos dejaba fuera
-  // las filas de la tercera. Y eso no da ningún error: el filtro enseña
-  // menos cartas de las que hay.
   return [...new Set([clave, ...traducciones, ...formasDeRareza(clave)])]
 }
 
 const COLUMNAS_BUSCAR = 'id,market,set_id,local_id,name,name_es,name_en,image_path,image_scrydex,image_tcggo,rarity,rarity_en,category,variants,types,trainer_type,illustrator,dex_ids,tcg_sets(id,name,name_en,serie_id,serie_name_en,release_date,tcg_online_code,oculto)'
 
-// `partirBusqueda` y `variantesDeNumero` viven en js/mi-coleccion/busqueda.js
-// desde la 851: las usa también el buscador de la barra de arriba.
-
-// La consulta vive en js/buscar-cartas.js desde la 909: la barra de arriba
-// busca con ella también. Aquí van solo lo de esta pantalla: sus columnas,
-// el catálogo puesto, los sets y los filtros del catálogo.
 function opcionesDeBuscar({ filtros: fcat = null, market = mercado, sets = null, ...resto } = {}) {
   return {
     ...resto,
     columnas: COLUMNAS_BUSCAR,
     market,
     sets: sets || (() => setsPara(market)),
-    // Los filtros del catálogo van EN LA CONSULTA: el catálogo tiene 21.000
-    // cartas y esto trae 120, así que filtrar lo que vuelve sería filtrar la
-    // muestra y no el catálogo.
     filtrar: (q) => {
       for (const g of FILTROS_CATALOGO) {
         const puestos = [...(fcat?.[g.id] || [])].flatMap(variantesDeValor)
@@ -5360,9 +3480,6 @@ function buscarCartas(texto, limite = 60, opciones = {}) {
   return buscarCartasComun(texto, limite, opcionesDeBuscar(opciones))
 }
 
-// Los sets de un catálogo para leer la expansión en lo escrito (874): los
-// de la página si es el suyo, y si no los de todos, filtrados. Si no llegan,
-// lista vacía: se busca como siempre y ya.
 async function setsPara(market) {
   if (market === mercado) return cargarSets().catch(() => [])
   return cargarSetsDeTodos().catch(() => []).then((xs) => xs.filter((s) => (s.market || 'WEST') === market))
@@ -5372,14 +3489,9 @@ function buscarPorIlustrador(texto, limite = 60, { market = mercado } = {}) {
   return buscarPorIlustradorComun(texto, limite, { columnas: COLUMNAS_BUSCAR, market })
 }
 
-// El catálogo que se enseña DEBAJO de tus cartas (tanda 408): mismo
-// buscador, dos respuestas. Hace falta un mínimo de dos letras porque una
-// sola trae media base.
 async function buscar() {
   const texto = normalizeSearch($('mcBuscar').value)
   const mio = ++turnoBusqueda
-  // Mirando la colección de otro no hay nada que añadir, así que ni se
-  // pregunta: el bloque ni siquiera existe en pantalla.
   if (!esMia || texto.length < 2) {
     $('mcCatalogo').classList.add('hidden')
     $('mcAnadirResultados').innerHTML = ''
@@ -5417,10 +3529,6 @@ async function elegir(cardId) {
   const escaneoElegida = atributosDeEscaneo(cadenaDeEscaneo(c))
   $('mcAnadirElegida').innerHTML = `${escaneoElegida ? `<img ${escaneoElegida} alt="" width="245" height="342" loading="lazy" />` : ''}
     <div><strong>${escapeHtml(nombreDe(c))}</strong><p class="subtext">${escapeHtml(nombreDeSet(c.tcg_sets))} · ${escapeHtml(c.local_id)}</p><p class="subtext" id="mcAnadirPrecio">Buscando precio…</p></div>`
-  // Las versiones de la carta ELEGIDA (tanda 563). Aquí ya se sabe cuál
-  // es, así que ofrecer las cuatro es el mismo fallo que en el editor: se
-  // apunta una versión que de esta carta no se ha impreso. Se pinta
-  // ANTES de enseñar el formulario para que no se vea el cambio.
   const vs = variantesParaEditar(c, null)
   $('mcAnadirVariante').innerHTML = opciones(vs, vs.some((v) => v.id === 'normal') ? 'normal' : vs[0]?.id)
   void completarVersionesDe(c).then((hay) => {
@@ -5463,16 +3571,6 @@ async function anadirSeleccion(e) {
   }
 }
 
-// ── Pestañas y repintado ──
-// ── ELEGIR UNA CARTA PARA UN BOLSILLO (767) ──
-//
-// La 765 hizo de Buscar una hoja a pantalla entera, y PINGU: «te abre una
-// pestaña entera que se lleva todo el menú; prefiero que sea como antes».
-// Buscar vuelve a ser su pestaña, y un bolsillo vacío de un álbum la abre
-// en modo ELEGIR: arriba, una franja dice para qué bolsillo es (con
-// «Cancelar»), y tocar una carta la manda a ese bolsillo en vez de abrir su
-// ficha. Es el mismo buscador, con el catálogo occidental o el japonés.
-// `eligiendo` es null cuando se busca sin más.
 let eligiendo = null
 function elegirCarta({ titulo = '', alElegir, alCancelar = null } = {}) {
   eligiendo = { alElegir, alCancelar }
@@ -5486,9 +3584,6 @@ function dejarDeElegir() {
   $('mcEligiendo')?.classList.add('hidden')
 }
 
-// La pestaña en la que estás, a la vista en la burbuja del móvil (780, LO4):
-// la misma cuenta que barra-movil.js, sin `scrollIntoView`, que movería la
-// página entera.
 function centrarPestaniaActiva() {
   const menu = $('mcMenu')
   const activa = menu?.querySelector('[data-pestania].activa')
@@ -5496,12 +3591,6 @@ function centrarPestaniaActiva() {
   menu.scrollLeft = Math.max(0, activa.offsetLeft - (menu.clientWidth - activa.offsetWidth) / 2)
 }
 
-// LAS PESTAÑAS DE CARTAS (1366, «Colección en cuatro»): Expansiones,
-// Pokédex, Álbumes y Productos son una pestaña del menú, «Cartas», con su
-// fila arriba. La fila es UNA (con sus escuchas) y se muda a la pantalla
-// abierta: en Expansiones, a su cabecera, donde ocupa el sitio del título
-// (que ya dice ella); en las otras, arriba del todo. Dentro de una
-// expansión, un Pokémon o un álbum no se ve (mi-coleccion.css, por `:has`).
 const PANEL_DE_CARTAS = { pokedex: 'mcPanelPokedex', carpetas: 'mcPanelCarpetas', productos: 'mcPanelProductos' }
 function ponerPestanasDeCartas(nueva) {
   const fila = $('mcCartasPestanas')
@@ -5521,17 +3610,11 @@ function cambiarPestania(nueva, { push = true } = {}) {
   if (otra && marcadasAhora()) modoMarcar(false)
   pestania = nueva
   for (const b of document.querySelectorAll('[data-pestania]')) {
-    // «Deseos y cambios» (765) es una puerta para dos pestañas: los cruces
-    // viven en `cambios` y el botón sigue encendido.
-    // En la colección de otra persona, el menú de Mi colección no se enciende:
-    // es el tuyo y no estás en él (1515).
     const activa = (b.dataset.pestania === nueva || (b.dataset.tambien || '').split(' ').includes(nueva)) && !(coleccionAjena() && b.closest('#mcMenu'))
     b.classList.toggle('activa', activa)
     // Las de Cartas (1366) son botones de una fila, no pestañas de un menú.
     b.setAttribute(b.closest('.mc-cartas-pestanas') ? 'aria-pressed' : 'aria-selected', String(activa))
   }
-  // «Su panel · Sus cartas» de una colección ajena (1516): encendido como el
-  // botón del menú que le toca (Cartas cubre también Pokédex, Álbumes…).
   for (const b of document.querySelectorAll('[data-ajena-pestania]')) {
     const delMenu = document.querySelector(`#mcMenu [data-pestania="${b.dataset.ajenaPestania}"]`)
     b.setAttribute('aria-pressed', String(b.dataset.ajenaPestania === nueva || (delMenu?.dataset.tambien || '').split(' ').includes(nueva)))
@@ -5540,62 +3623,23 @@ function cambiarPestania(nueva, { push = true } = {}) {
   centrarPestaniaActiva()
   esqueletoDelPanel()
   for (const [id, nombre] of [['mcPanelCartas', 'cartas'], ['mcPanelAlbum', 'album'], ['mcPanelResumen', 'resumen'], ['mcPanelCarpetas', 'carpetas'], ['mcPanelPokedex', 'pokedex'], ['mcPanelBuscar', 'buscar'], ['mcPanelCambios', 'cambios'], ['mcPanelQuiero', 'quiero'], ['mcPanelProductos', 'productos'], ['mcPanelMercado', 'mercado'], ['mcPanelMovimientos', 'movimientos'], ['mcPanelRanking', 'ranking'], ['mcPanelAnadidas', 'anadidas'], ['mcPanelEstadisticas', 'estadisticas'], ['mcPanelColores', 'colores'], ['mcPanelIlustradores', 'ilustradores']]) {
-    // Con `?.` (762): /cartas se genera de esta página y un panel nuevo que
-    // aún no esté en su HTML no puede dejar el catálogo público sin JS.
     $(id)?.classList.toggle('hidden', nombre !== nueva)
   }
   if (nueva === 'cartas' && cartasPendientes) pintarCartas()
   const url = new URL(location.href)
-  // La nota que explica de dónde sale el valor solo hace falta donde se
-  // enseña el valor (tanda 413). En las otras cuatro pestañas eran tres
-  // renglones de letra pequeña entre la cabecera y lo que venías a ver.
   $('mcResumenNota')?.classList.toggle('hidden', nueva !== 'resumen')
-  // Y de dónde salen los precios, solo donde se enseñan precios (tanda
-  // 442). Son las cartas y el panel; en Expansiones, la Pokédex y las
-  // carpetas no hay ninguno.
   $('mcFuente')?.classList.toggle('hidden', !['cartas', ...VISTAS_DEL_PANEL].includes(nueva))
-  // LA CABECERA, SOLO EN EL PANEL (tanda 444). PINGU: «lo de mi colección
-  // debería verse solo en el panel, porque en los demás módulos es un
-  // espacio desperdiciado». Son ~400 px de avatar, cifras y interruptor
-  // antes de la primera carta, repetidos en las cinco pestañas, diciendo
-  // lo mismo que el Panel ya cuenta entero.
-  //
-  // El `<h1>` NO se esconde con el resto: se queda en `sr-only`. Un
-  // `display: none` lo saca también del árbol de accesibilidad y la
-  // pantalla se queda SIN encabezado, que es peor que el espacio. Así
-  // sigue leyéndose en voz alta y ocupa cero.
-  // En el catálogo (tanda 649) la cabecera es el título de la página y
-  // se queda: no hay Panel al que reservarle el espacio.
   pintarCabecera(nueva)
-  // La pestaña por defecto es la que NO lleva `?ver=`: si no, compartir
-  // /mi-coleccion a secas llevaría a una pestaña distinta de la que ve
-  // quien la abre.
   if (nueva === PESTANA_POR_DEFECTO) url.searchParams.delete('ver')
   else url.searchParams.set('ver', nueva)
   if (nueva !== 'carpetas') url.searchParams.delete('album')
-  // Y al salir de una pestaña se va lo que había abierto DENTRO: un
-  // `?set=` colgando en la pestaña de la Pokédex no significa nada, y al
-  // volver abriría una expansión que no habías pedido.
   if (nueva !== 'album') url.searchParams.delete('set')
   if (nueva !== 'pokedex') url.searchParams.delete('dex')
   if (nueva !== 'anadidas') url.searchParams.delete('sin')
-  // CAMBIAR DE PESTAÑA NO DEJA RASTRO (856; antes, desde la 468, era un
-  // paso). PINGU: «si estoy abriendo muchas cosas y cambiando entre las
-  // pestañas y le voy dando para atrás, va a la pestaña anterior y no me
-  // lleva a las expansiones». Las pestañas sustituyen la entrada; los
-  // NIVELES (una expansión, un Pokémon, un álbum) la añaden. Así atrás,
-  // el gesto del iPhone y el botón de Android siempre suben un nivel.
   history.replaceState(null, '', url)
   // La campanita mira si algún aviso apuntaba a esta vista (1262).
   window.dispatchEvent(new Event('pd-ruta-cambiada'))
-  // Otra pestaña empieza ARRIBA (747). PINGU: con la de antes bajada, al
-  // tocar Álbumes o Buscar «te empieza más hacia abajo», a media página de
-  // algo que no has visto. Solo al pulsar (`push`): con «atrás» el
-  // navegador devuelve la posición que tenía esa entrada (la 709).
   if (push && otra) window.scrollTo({ top: 0, behavior: 'instant' })
-  // Los álbumes soñados (tanda 366) se cargan la primera vez que se abren.
-  // Los álbumes soñados viven dentro de «Carpetas» desde la 408, así que
-  // es esa pestaña la que los enciende la primera vez.
   if (nueva === 'carpetas' && !albumesAbiertos && esMia) {
     albumesAbiertos = true
     albumes.entrar(params.get('album'))
@@ -5605,12 +3649,8 @@ function cambiarPestania(nueva, { push = true } = {}) {
     pintarResumenPanel()
     void pintarVistazos()
   }
-  // Movimientos y Ranking (1171): su módulo entra al abrirlas, con el
-  // mismo contexto que el Panel.
   if (nueva === 'estadisticas') void panel().then((m) => m.pintarEstadisticas()).catch((err) => { const p = $('mcPanelEstadisticas'); if (p) p.innerHTML = `<p class="empty-state">${escapeHtml(err.message)}</p>` })
   else if (VISTAS_DEL_PANEL.includes(nueva)) void import('./mi-coleccion/movimientos.js').then((m) => m.abrir(ctxPanel, nueva)).catch((err) => { const p = $({ ranking: 'mcPanelRanking', anadidas: 'mcPanelAnadidas' }[nueva] || 'mcPanelMovimientos'); if (p) p.innerHTML = `<p class="empty-state">${escapeHtml(err.message)}</p>` })
-  // Tus colores y Tus ilustradores (1411): vistas del Panel con su módulo,
-  // que entra al abrirlas con el mismo contexto.
   if (nueva === 'colores' || nueva === 'ilustradores') {
     const id = nueva === 'colores' ? 'mcPanelColores' : 'mcPanelIlustradores'
     void import(`./mi-coleccion/tus-${nueva}.js`).then((m) => m.abrir(ctxPanel)).catch((err) => { const p = $(id); if (p) p.innerHTML = `<p class="empty-state">${escapeHtml(err.message)}</p>` })
@@ -5623,38 +3663,14 @@ function cambiarPestania(nueva, { push = true } = {}) {
   // Los productos (762): su módulo entra al abrir la pestaña.
   if (nueva === 'productos') void import('./mi-coleccion/productos.js').then((m) => m.abrir(contexto)).catch((err) => { $('mcProdRejilla').innerHTML = `<p class="empty-state">${escapeHtml(err.message)}</p>` })
   if (nueva === 'pokedex') abrirPokedex()
-  // Al entrar en Buscar, el foco al campo: se viene a escribir.
-  // AQUÍ SE ENFOCABA EL BUSCADOR, y se quita (tanda 452). PINGU: «en móvil,
-  // siempre que abres Buscar te abre ya el teclado, pero también tienes el
-  // botón de escanear; alguien que quiere escanear tendría que cerrar el
-  // teclado».
-  //
-  // Tiene razón y es un caso de libro: enfocar un campo al entrar es un
-  // atajo para UNA de las dos cosas que se pueden hacer en esta pantalla, y
-  // en un móvil no es un atajo barato — el teclado se come media pantalla y
-  // tapa justo la otra opción. En un escritorio el coste sería cero, pero
-  // el que escanea es precisamente el del móvil.
 
 }
 
-// ── Las carpetas (tanda 402) ──
-//
-// Se cargan la primera vez que se abre la pestaña, como los álbumes
-// soñados: quien nunca entra no se baja el módulo ni hace las dos
-// consultas.
 let carpetas = null
 let carpetasLista = []
 let carpetasResumen = new Map()
 let carpetaAbierta = null
 
-// Las carpetas de la carta abierta (tanda 402). El bloque entero se
-// esconde si no hay ninguna carpeta: un rótulo «Carpetas» encima de un
-// hueco vacío no dice qué hacer, y lo que hay que hacer está en otra
-// pestaña.
-// Quién de los que sigues tiene esta carta (tanda 403). El bloque se
-// esconde si no hay nadie: un rótulo «La tienen» encima de un hueco
-// vacío dice «no tienes amigos» sin querer, y además no se distingue de
-// «todavía no lo he mirado».
 async function pintarQuienLaTiene(cardId) {
   const bloque = $('mcEdQuienBloque')
   const hueco = $('mcEdQuien')
@@ -5668,14 +3684,9 @@ async function pintarQuienLaTiene(cardId) {
   } catch {
     return
   }
-  // Puede haber llegado tarde: si mientras tanto se ha abierto otra
-  // carta, esto pintaría la gente de la anterior. Se mira la CARTA abierta
-  // y no la línea: una que no tienes no tiene línea (915).
   if (!$('mcEditor').open || cartaAbierta !== cardId) return
   if (!gente.length) return
   bloque.classList.remove('hidden')
-  // Tarjetas como las de Dex (915): la persona, cuántas tiene y «la da» si
-  // la cambia. Las seis primeras; el resto, a un toque.
   const total = Number(gente[0]?.total) || gente.length
   const persona = (g) => {
     const nombre = g.display_name || g.username || 'Alguien'
@@ -5695,9 +3706,6 @@ async function pintarQuienLaTiene(cardId) {
   }, { once: true })
 }
 
-// ── LAS CARPETAS (402 → 1011): la pestaña, las chips de la ficha y su
-// diálogo viven en ./mi-coleccion/carpetas-ui.js y entran por import(). El
-// estado se queda aquí: lo leen la lateral y el Panel.
 const ctxCarpetas = {
   get carpetas() { return carpetas },
   set carpetas(x) { carpetas = x },
@@ -5716,8 +3724,6 @@ let carpetasMod = null
 const carpetasModulo = () => carpetasMod ? Promise.resolve(carpetasMod) : import('./mi-coleccion/carpetas-ui.js').then((m) => { m.montar(ctxCarpetas); carpetasMod = m; return m })
 function abrirCarpetas() { return carpetasModulo().then((m) => m.abrirCarpetas()).catch((err) => { const caja = $('mcCarpetasPanel'); if (caja) caja.innerHTML = `<p class="empty-state">${escapeHtml(err.message)}</p>` }) }
 function recargarCarpetas() { return carpetasModulo().then((m) => m.recargarCarpetas()) }
-// «En tus álbumes» de la ficha (1052): js/en-tus-albumes.js, por import()
-// (lo comparten /carta y el pop-up de toda la web). Sin cuenta no sale.
 function pintarAlbumesDeLaFicha(c, l) {
   const caja = $('mcEdAlbumes')
   if (!caja) return
@@ -5727,8 +3733,6 @@ function pintarAlbumesDeLaFicha(c, l) {
     .catch(() => caja.classList.add('hidden'))
 }
 
-// ── LA POKÉDEX (381 → 1011): vive en ./mi-coleccion/pokedex-ui.js y entra por
-// import(). El estado se queda aquí: lo leen la dirección y el cambio de catálogo.
 const ctxPokedex = {
   get pokedex() { return pokedex },
   set pokedex(x) { pokedex = x },
@@ -5762,14 +3766,6 @@ function pintarEspecie(...a) { return pokedexModulo().then((m) => m.pintarEspeci
 // Sin el módulo no hay especie abierta: la ficha busca en lo demás.
 const cartasDeLaEspecieAhora = () => (pdxMod ? pdxMod.cartasDeLaEspecieAhora() : [])
 
-// ── Los cambios (tanda 376) ──
-//
-// Lo que doy sale de las líneas que ya están cargadas (`cambio > 0`);
-// lo que busco y el tablón piden tres consultas, y solo la primera vez
-// que se abre la pestaña.
-// DE TODA LA COLECCIÓN (777), como el Panel (485): PINGU puso japonesas
-// para cambio y no salían, porque `lineas` es solo el catálogo elegido en
-// la página. Lo que das lo das en los dos; el servidor ya cruza por id.
 const lineasDeTodas = () => (lineasTodo.length ? lineasTodo : lineas)
 const loQueDoy = () => lineasDeTodas().filter((l) => Number(l.cambio) > 0)
 const cartaDeDoy = (l) => (lineasTodo.length ? cartaDeLineaTodo(l) : null) || cartas.get(l.card_id)
@@ -5801,10 +3797,6 @@ function precioDeDeseo(d) {
   const l = { card_id: d.card_id, cantidad: 1, variante: d.variante || 'normal', idioma: d.idioma || 'es' }
   return valorDeLinea(l, precioDe(l)) ?? null
 }
-// ── LOS DESEOS Y LOS CAMBIOS (895): vive en ./mi-coleccion/deseos.js y entra por import() ──
-// Lo que necesita de aquí: el estado (por getter y setter, que cambia) y
-// unas funciones. Las de allí que se llaman desde aquí van por los puentes
-// de abajo, que cargan el módulo la primera vez.
 const ctxDeseos = {
   pTodo,
   cartasDeFuera,
@@ -5955,13 +3947,6 @@ function pedirQuienBusca(...a) {
 function quererCarta(...a) {
   return deseosMod ? deseosMod.quererCarta(...a) : deseosModulo().then((m) => m.quererCarta(...a))
 }
-// Apuntar VARIAS en «La quiero» de un golpe (1048, la selección de un
-// álbum, de una expansión o del Mercado). Desde la 1064 pregunta el idioma UNA
-// vez para todas (PINGU: «se queda en cualquiera… y yo las quiero en
-// español»), con lo último que elegiste marcado; la versión, cualquiera. Las
-// que ya querías (en el idioma que sea) no se repiten: se cambian desde su
-// ficha o con «Idioma» en «La quiero». Devuelve cuántas entraron, o null si
-// se cancela la pregunta.
 async function quererVarias(ids) {
   if (sesion?.local) { pedirCuenta('apuntar las cartas que quieres'); return null }
   const cambios = await import('./mi-coleccion/cambios.js')
@@ -5977,8 +3962,6 @@ async function quererVarias(ids) {
   const { idiomasPara } = await import('./deseo-idiomas.js')
   let nuevas = 0
   for (const [i, id] of nuevasIds.entries()) {
-    // Un deseo por idioma marcado (1128). Una japonesa no existe en español:
-    // con un idioma occidental, la japonesa va en «cualquiera» (`idiomasPara`).
     let entro = false
     for (const idioma of idiomasPara(r.idiomas, markets[i])) {
       try {
@@ -6028,7 +4011,6 @@ function compartirLoQueDoy(...a) {
   return deseosMod ? deseosMod.compartirLoQueDoy(...a) : deseosModulo().then((m) => m.compartirLoQueDoy(...a))
 }
 
-
 function repintar() {
   if (sesion?.local) pintarFranjaLocal()
   pintarResumen()
@@ -6036,20 +4018,7 @@ function repintar() {
   if (pestania === 'cartas') pintarCartas()
   else cartasPendientes = true
   if (album.set) pintarAlbum()
-  // Y las pestañas que se pintan de una vez, si están abiertas (tanda
-  // 377). Aquí estaba el fallo: `cambiarPestania` corre ANTES de que
-  // lleguen las líneas —hace falta para que la pestaña que pide la
-  // dirección se vea enseguida—, así que entrar directo a
-  // /mi-coleccion?ver=resumen pintaba «Cuando añadas cartas» con la
-  // colección todavía vacía... y ya no se volvía a pintar nunca.
-  //
-  // No se veía porque la prueba de la 374 PULSABA la pestaña, y para
-  // entonces las líneas ya estaban. Un enlace directo, no.
   if (pestania === 'resumen') pintarResumenPanel()
-  // Y los vistazos, por lo mismo: se pintan de lo que hay en memoria, y al
-  // arrancar no hay nada todavía. Esta línea es la que evita repetir el
-  // fallo de la 377 con una pieza nueva — el panel decía «todavía no has
-  // añadido ninguna carta» con la colección entera cargada.
   if (pestania === 'resumen') void pintarVistazos()
   if (pestania === 'cambios' && esMia) abrirCambios()
   if (pestania === 'quiero' && esMia) void abrirQuiero()
@@ -6059,19 +4028,9 @@ function repintar() {
   if (pestania === 'carpetas') albumes.repintarSiAbierto()
 }
 
-// Los iconos del menú y de la barra se ponen desde aquí y no en el HTML:
-// el dibujo de cada uno vive en js/icons.js y copiarlo a mano en la página
-// deja dos versiones del mismo icono que se separan.
-// Se puede llamar las veces que haga falta (tanda 458): desde que la
-// cabecera de una especie se vuelve a pintar entera, hay botones con
-// `data-icono` que nacen después del arranque. Y como esto METE el dibujo
-// al principio del elemento, sin la guarda una segunda pasada dejaría dos
-// iconos en cada botón viejo — un fallo que se ve, pero solo si miras.
 function pintarIconos() {
   for (const el of document.querySelectorAll('[data-icono]')) {
     if (el.querySelector('svg')) continue
-    // Los de esta pantalla primero: viven en su propio módulo para no
-    // engordar `js/icons.js`, que lo baja también la portada.
     const dibujar = ICONOS_COLECCION[el.dataset.icono] || icons[el.dataset.icono]
     if (dibujar) el.insertAdjacentHTML('afterbegin', dibujar(18))
   }
@@ -6098,60 +4057,33 @@ function enganchar() {
   pintarIconos()
   // El selector de catálogo (tanda 437), en los tres sitios a la vez.
   pintarVistas()
-  // DELEGADO al documento (1165b, aviso del foro): el selector de una
-  // especie de la Pokédex es HTML nuevo cada vez que se pinta, y un oyente
-  // puesto solo a los que existían al arrancar dejaba «Pokémon / Pokémon
-  // Japón» mudo dentro de un Pokémon, sin error.
   document.addEventListener('change', (e) => {
     const sel = e.target.closest?.('.mc-mercado')
     if (sel) void cambiarVista(sel.value)
   })
   for (const b of document.querySelectorAll('[data-pestania]')) b.addEventListener('click', () => {
-    // Mirando la colección de OTRA persona (`?u=`), el menú de Mi colección
-    // (el que la lateral lleva debajo de «Colección») es el TUYO (1515, PINGU:
-    // «vuelvo a mi panel y me sale la colección de PokeGordons… solo quiero
-    // entrar en la suya cuando le he dado a ver su colección desde su
-    // perfil»). Cambiaba de pestaña sin recargar y se quedaba el `?u=`.
     if (coleccionAjena() && b.closest('#mcMenu')) {
       location.href = b.dataset.pestania === PESTANA_POR_DEFECTO ? '/mi-coleccion' : `/mi-coleccion?ver=${encodeURIComponent(b.dataset.pestania)}`
       return
     }
-    // Tocar la pestaña en la que ya estás, con algo abierto dentro, SUBE a
-    // su lista (856): es lo que hace cualquier app con su barra de abajo.
     if (b.dataset.pestania === pestania && subirNivel()) return
     cambiarPestania(b.dataset.pestania)
   })
-  // Los ATAJOS a una pestaña (los del estado vacío) llevan su propio
-  // gancho: hacen lo mismo que la barra, pero no SON la barra, y mezclar
-  // los dos deja `[data-pestania]` sin identificar a nadie.
   for (const b of document.querySelectorAll('[data-ir-pestania]')) b.addEventListener('click', () => cambiarPestania(b.dataset.irPestania))
   // El escáner desde el vacío (729): el mismo botón que el de Buscar.
   for (const b of document.querySelectorAll('[data-vacio-escanear]')) b.addEventListener('click', () => void abrirEscaner())
-  // AQUÍ VIVÍA el observador que apartaba la barra flotante al llegar al
-  // pie (tanda 406). Se fue en la 419 y el motivo merece quedar escrito:
-  // en una página CORTA el pie se ve desde el primer momento, así que la
-  // barra nacía escondida y en el móvil no había forma de cambiar de
-  // pestaña. Un menú que desaparece es peor que un menú que tapa.
-  //
-  // Lo que había que resolver —que la barra no se coma los enlaces del
-  // pie— se resuelve en el CSS y sin piezas móviles: el pie reserva su
-  // sitio. Así la barra está SIEMPRE, como en una app.
 
   let esperaCatalogo = null
   for (const id of ['mcBuscar', 'mcFiltroSet', 'mcFiltroIdioma']) {
     $(id).addEventListener(id === 'mcBuscar' ? 'input' : 'change', () => {
       pintarCartas()
       pintarCuentaDeFiltros()
-      // Y el catálogo detrás, con su espera: lo tuyo se filtra en memoria
-      // y es instantáneo, pero esto es una consulta por tecla.
       if (id !== 'mcBuscar') return
       clearTimeout(esperaCatalogo)
       esperaCatalogo = setTimeout(buscar, 250)
     })
   }
 
-  // ── Importar, exportar y «Mi colección en una imagen» (580 y 571 → 1011) ──
-  // Viven en ./mi-coleccion/extras.js y entran al pulsar uno de sus botones.
   document.addEventListener('click', (e) => {
     const b = e.target.closest('#mcImportarAbrir, .mc-importar-abrir, #mcExportar, #mcImagenCrear')
     if (!b) return
@@ -6164,16 +4096,9 @@ function enganchar() {
     void import('./mi-coleccion/informe.js').then((m) => m.hacerInforme(ctxPanel, b)).catch((err) => showToast(err.message || 'No se ha podido hacer el informe.', 'error'))
   })
 
-  // ── La nota, plegada (tanda 405) ──
-  // ── Añadir, como en TCGGO (tanda 650) ──
-  // «− Tienes N +» (915): con copia, el «+» suma otra igual; sin ella, abre
-  // la hoja de añadir (que pregunta el idioma).
   $('mcEdMas')?.addEventListener('click', () => {
     if (!cartaAbierta) return
     const l = lineaDeLaFicha()
-    // Una gradeada no se repite a ciegas (1240, una tienda: «tengo una PSA 9 y
-    // se pone automático en PSA 9; no me deja tener una PSA 9 y una PSA 10»):
-    // el «+» abre la hoja con su casa y su nota puestas, para cambiar la nota.
     if (l && l.card_id === cartaAbierta && modoTienda && l.gradeo) abrirAnadir(cartaAbierta, l.variante || null, { gradeo: l.gradeo, idioma: l.idioma })
     else if (l && l.card_id === cartaAbierta) void sumarCopia(l, 1)
     else abrirAnadir(cartaAbierta, versionDeLaFicha)
@@ -6199,8 +4124,6 @@ function enganchar() {
       abrirAnadir(cartaAbierta, b.dataset.version)
     }
   })
-  // Compartir la carta (915): su ficha pública, con la hoja del sistema si
-  // la hay y, si no, el enlace copiado.
   $('mcEdCompartir')?.addEventListener('click', async () => {
     const c = cartaPorId(cartaAbierta)
     if (!c) return
@@ -6222,11 +4145,7 @@ function enganchar() {
     if (otra) abrirEditor(otra)
   })
   $('mcAdCerrar')?.addEventListener('click', () => $('mcAnadirDialogo').close())
-  // Tocar fuera de la hoja la cierra: el clic llega al propio <dialog>
-  // cuando cae en su fondo y no en algo de dentro.
   $('mcAnadirDialogo')?.addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.close() })
-  // Estado y versión de un toque (712). El estado se rotula con su sigla
-  // (NM, EX…) y el nombre entero debajo; la versión, con su nombre.
   segmentar($('mcAdEstado'), { etiqueta: 'Estado de la copia', corto: (o) => o.value })
   segmentar($('mcAdVariante'), { etiqueta: 'Versión de la copia' })
   // Otra versión: su foto y sus idiomas (1006).
@@ -6243,17 +4162,11 @@ function enganchar() {
   })
   $('mcAdForm')?.addEventListener('submit', (e) => void guardarAnadir(e))
 
-  // Quitar desde la ficha (tanda 574): es el cero del contador, con su
-  // pregunta. Un camino que ya existía, con un nombre.
   $('mcEdQuitar')?.addEventListener('click', () => {
     $('mcEdCantidad').value = '0'
     guardarEditor()
   })
-  // Los del resumen (645): Editar despliega los campos de siempre; Quitar
-  // es el mismo camino que el de dentro (pregunta y quita).
   $('mcEdEditar')?.addEventListener('click', () => {
-    // Despliega el bloque de tu copia ENTERO (669): el resumen y los
-    // campos; «Listo» lo pliega.
     const bloque = $('mcEdCopiaBloque')
     const abierto = bloque.classList.contains('hidden')
     bloque.classList.toggle('hidden', !abierto)
@@ -6263,8 +4176,6 @@ function enganchar() {
     rotulo.textContent = abierto ? 'Listo' : 'Editar'
   })
   $('mcEdQuitarResumen')?.addEventListener('click', () => $('mcEdQuitar')?.click())
-  // Los iconos de las losetas (667) y el «Avísame», delegado una vez: la
-  // loseta lleva el id de la carta abierta en data-aviso.
   for (const i of document.querySelectorAll('#mcEditor [data-icono]')) i.innerHTML = icons[i.dataset.icono]?.(18) || ''
   engancharAvisos($('mcEdPrecioSeccion'), () => avisoDatos || {})
   // El corazón (751): pone o quita la carta abierta de «La quiero».
@@ -6276,8 +4187,6 @@ function enganchar() {
     if (!id || !Array.isArray(deseos)) return
     // La loseta cambia ya (899); si la base dice que no, vuelve.
     const antes = deseos
-    // La ventana pregunta la versión (1047) con las de TCGGO pegadas: si la
-    // ficha aún no las tenía, se esperan (la Master Ball es una versión).
     const carta = cartas.get(id) || cartasDeFuera.get(id) || null
     if (carta && carta.versiones === undefined && !deseos.some((d) => d.card_id === id)) await completarVersionesDe(carta).catch(() => {})
     try {
@@ -6301,8 +4210,6 @@ function enganchar() {
     pintarNota($('mcEdNotas').value, true)
     $('mcEdNotas').focus()
   })
-  // Tocar la nota puesta la abre para cambiarla: si no, habría que
-  // borrarla para corregir una letra.
   $('mcEdNotaPuesta').addEventListener('click', () => {
     pintarNota($('mcEdNotas').value, true)
     $('mcEdNotas').focus()
@@ -6311,14 +4218,9 @@ function enganchar() {
   $('mcEdNotaQuitar').addEventListener('click', () => {
     $('mcEdNotas').value = ''
     pintarNota('', false)
-    // Se guarda al momento, como todo lo demás: quitar una nota es un
-    // cambio, no un borrador.
     guardarEditor()
   })
 
-  // Las carpetas (402 → 1011) las engancha su módulo al llegar.
-
-  // ── El panel de filtros (tanda 399) ──
   $('mcAbrirFiltros').addEventListener('click', () => {
     pintarGruposDeChips()
     $('mcPanelFiltros').showModal()
@@ -6326,8 +4228,6 @@ function enganchar() {
   })
   $('mcFiltrosCerrar').addEventListener('click', () => $('mcPanelFiltros').close())
   $('mcFiltrosVer').addEventListener('click', () => $('mcPanelFiltros').close())
-  // Pulsar fuera también cierra, igual que la ficha: mirar que el clic
-  // caiga FUERA de la caja y no solo que el destino sea el diálogo.
   $('mcPanelFiltros').addEventListener('click', (e) => {
     if (e.target !== e.currentTarget) return
     const r = e.currentTarget.getBoundingClientRect()
@@ -6339,8 +4239,6 @@ function enganchar() {
   }
   $('mcPrecioTiradorMin')?.addEventListener('input', () => moverTirador('min'))
   $('mcPrecioTiradorMax')?.addEventListener('input', () => moverTirador('max'))
-  // Los atajos del precio (1055, los de la expansión): pulsar el puesto lo
-  // quita, como cualquier chip.
   $('mcPrecioAtajos')?.addEventListener('click', (e) => {
     const b = e.target.closest('[data-precio-atajo]')
     if (!b) return
@@ -6378,17 +4276,10 @@ function enganchar() {
     }
     const criterio = e.target.closest('[data-orden]')
     if (criterio) {
-      // Al cambiar de criterio se pone SU sentido natural: el precio se
-      // mira de más caro a más barato y el nombre de la A a la Z, y
-      // heredar el sentido del criterio anterior deja la lista al revés
-      // de como la espera quien acaba de elegir.
       ordenElegido = criterio.dataset.orden
       sentidoElegido = sentidoNatural(ordenElegido)
       pintarHojaOrden()
       pintarCartas()
-      // Elegir un criterio ES la respuesta a la pregunta de la hoja, así
-      // que la hoja se va. El sentido no la cierra: es un ajuste del
-      // mismo criterio y se toca mirando el resultado.
       $('mcHojaOrden').close()
       return
     }
@@ -6399,16 +4290,12 @@ function enganchar() {
   })
   $('mcFiltrosLimpiar').addEventListener('click', limpiarFiltros)
   $('mcColumnaSets')?.addEventListener('click', (e) => {
-    // `data-columna-set` y no `data-set`: ese ya lo llevan las tarjetas de
-    // la estantería, y un `[data-set="sv8"]` encontraría las dos (la 594).
     const b = e.target.closest('[data-columna-set]')
     if (!b) return
     $('mcFiltroSet').value = b.dataset.columnaSet
     $('mcFiltroSet').dispatchEvent(new Event('change'))
   })
   $('mcFiltroSet').addEventListener('change', pintarColumnaSets)
-  // Los botones de Dex en Cartas (1513): su Ordenar de siempre sigue
-  // delante, con su hoja; estos abren cada uno su trozo de la de Filtros.
   filaDeCartas = montarFilaDeFiltros({
     caja: $('mcCartasBotones'),
     panel: $('mcPanelFiltros'),
@@ -6421,18 +4308,11 @@ function enganchar() {
   })
   // En el ordenador, el panel es una columna fija junto a la rejilla (738).
   columnaFiltros = montarColumnaFiltros({ seccion: $('mcPanelCartas'), panel: $('mcPanelFiltros'), boton: $('mcAbrirFiltros'), cerrar: $('mcFiltrosCerrar'), alAbrir: () => { pintarGruposDeChips(); pintarTiradores() } })
-  // El ✕ de la barra limpia ADEMÁS el texto, porque es lo que se ve a su
-  // lado: dejarlo puesto haría que la lista siguiera recortada después de
-  // pulsar «quitar» y parecería que no ha hecho nada.
   $('mcFiltrosQuitar').addEventListener('click', () => {
     $('mcBuscar').value = ''
     limpiarFiltros()
   })
   $('mcCartas').addEventListener('click', (e) => {
-    // Ahora la ficha se abre pulsando la CARTA, no un botón «Editar» en
-    // cada fila (tanda 392). `data-editar` se sigue aceptando: lo usan
-    // otras pantallas que todavía pintan la fila con su botón.
-    // Seleccionando (747), tocar una carta la marca en vez de abrirla.
     if (marcadasAhora() && marcarEnAhora() === 'cartas') {
       const t = e.target.closest('.mc-carta[data-linea]')
       if (t) { e.preventDefault(); alternarLinea(t) }
@@ -6453,8 +4333,6 @@ function enganchar() {
       .then(({ compartirExpansion }) => compartirExpansion(albumResumen))
       .catch((err) => showToast(err?.message || 'No se ha podido compartir.', 'error'))
   })
-  // Enseñar las que tengo (725, X15): a pantalla completa, en el orden del
-  // álbum.
   $('mcAlbumEnsenar')?.addEventListener('click', () => {
     $('mcAlbumMenu')?.removeAttribute('open')
     const mias = (album.cartas || []).filter((c) => tengoEnAlbum(c.id) > 0)
@@ -6462,18 +4340,11 @@ function enganchar() {
     abrirEnsenar(mias.map((c) => ({ fotos: cadenaDeEscaneo(c, null, 'high'), nombre: nombreDe(c), detalle: `${nombreDeSet(c.tcg_sets) || c.set_id} · ${c.local_id}` })))
   })
 
-  // Los «ver todas» de los vistazos (tanda 436). Delegado en la caja, que
-  // no se repinta: los vistazos de dentro sí, y uno por botón habría que
-  // volver a colgarlo cada vez.
   $('mcPanelResumen')?.addEventListener('click', (e) => {
     // «Compartir» de Tu mes (1173): la imagen con el marco de redes.
     if (e.target.closest('[data-mes-compartir]')) return void panel().then((m) => m.compartirMes())
     const ir = e.target.closest('[data-ir-a]')
     if (ir) {
-      // «Ver todas» de Expansiones abre LAS EMPEZADAS (1172, P4; antes,
-      // desde la 649, todas): el bloque del Panel enseña las que tienes
-      // empezadas con su progreso, y eso es lo que promete. La estantería
-      // entera ya está en el menú.
       if (ir.dataset.irA === 'album' && queSets !== 'empezadas') ponerQueSets?.('empezadas')
       // «N cartas sin apuntar lo que pagaste» (1173) abre Añadidas filtradas.
       if (ir.dataset.sin) {
@@ -6483,12 +4354,8 @@ function enganchar() {
       }
       return cambiarPestania(ir.dataset.irA)
     }
-    // Y una expansión del vistazo abre esa expansión, no la estantería: es
-    // lo que espera quien pulsa una tarjeta con su nombre y su progreso.
     const set = e.target.closest('[data-set]')
     if (!set) return
-    // Una expansión de OTRO catálogo (672): se entra con ese catálogo
-    // puesto, que es lo que hace `?catalogo=` al arrancar (la 656).
     if (set.dataset.market && set.dataset.market !== mercado) {
       location.href = `${location.pathname}?ver=album&set=${encodeURIComponent(set.dataset.set)}&catalogo=${encodeURIComponent(set.dataset.market)}`
       return
@@ -6497,9 +4364,6 @@ function enganchar() {
     void abrirAlbum(set.dataset.set)
   })
 
-  // ── Marcar varias (426 → 1011): lo demás lo engancha su módulo al llegar ──
-  // «Seleccionar» (1053/1054): uno por barra, todos con `data-seleccionar`.
-  // La Pokédex pinta el suyo al entrar en una especie: por delegación.
   document.addEventListener('click', (e) => {
     if (!e.target.closest?.('[data-seleccionar]')) return
     void seleccionModulo().then((m) => m.modoMarcar(!m.marcadasAhora())).catch(() => showToast('No se ha podido cargar la selección.', 'error'))
@@ -6508,9 +4372,6 @@ function enganchar() {
   // Las flechas y el cerrar de la ficha (tanda 422).
   $('mcEdAnterior')?.addEventListener('click', () => void abrirVecino(-1))
   $('mcEdSiguiente')?.addEventListener('click', () => void abrirVecino(1))
-  // Con el dedo (720, N5): de lado, la carta de al lado —la misma que la
-  // flecha, y solo si la flecha se podría pulsar—; abajo, cerrar (por el
-  // mismo botón, que es quien guarda lo pendiente); arriba, la hoja entera.
   const deLado = (paso) => {
     const flecha = $(paso > 0 ? 'mcEdSiguiente' : 'mcEdAnterior')
     if ($('mcEdPasos')?.hidden || !flecha || flecha.disabled) return
@@ -6530,16 +4391,10 @@ function enganchar() {
   }
   // Al cerrar con la «×», la carta vuelve a su hueco (796, MV12).
   $('mcEdCerrar')?.addEventListener('click', () => volverAlHueco(() => $('mcEditor').close()))
-  // En el ordenador, tocar fuera del pop-up lo cierra (921): sin relleno,
-  // un clic en el propio <dialog> solo puede ser en su fondo.
   $('mcEditor')?.addEventListener('click', (e) => {
     if (e.target === e.currentTarget && fichaAncha()) volverAlHueco(() => $('mcEditor').close())
   })
   document.addEventListener('pokedoc:lateral', () => void montarAlbumesLaterales())
-  // Y con el teclado, que es como se repasa una lista larga. Solo cuando
-  // el foco NO está en un campo: dentro de un desplegable o de un número
-  // las flechas ya hacen lo suyo, y robárselas sería cambiar el valor de
-  // la carta creyendo que pasas a la siguiente.
   $('mcEditor').addEventListener('keydown', (e) => {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
     if (e.target.closest('input, select, textarea')) return
@@ -6547,11 +4402,6 @@ function enganchar() {
     void abrirVecino(e.key === 'ArrowRight' ? 1 : -1)
   })
 
-  // Pulsar FUERA cierra la ficha (tanda 395). Un `<dialog>` no lo hace
-  // solo: el clic en el fondo llega al propio diálogo, así que se mira si
-  // el destino ES el diálogo —y no algo de dentro— y si cae fuera de su
-  // caja. Sin lo segundo, pulsar en el hueco entre dos campos lo cerraría
-  // con lo que estabas escribiendo a medias.
   $('mcEditor').addEventListener('click', (e) => {
     if (e.target !== e.currentTarget) return
     const r = e.currentTarget.getBoundingClientRect()
@@ -6559,10 +4409,6 @@ function enganchar() {
     if (!dentro) e.currentTarget.close()
   })
 
-  // El holo de la rejilla, montado la PRIMERA vez que el ratón entra en
-  // una carta y no al pintarlas: con trescientas, montarlo en todas sería
-  // trescientos juegos de escuchas para las dos o tres por las que vas a
-  // pasar. `once` por tarjeta, que el módulo ya se encarga del resto.
   $('mcCartas').addEventListener('pointerover', (e) => {
     const caja = e.target.closest('.mc-carta-foto')
     // En la rejilla, solo con ratón: con el dedo, el gesto es desplazarse.
@@ -6571,21 +4417,11 @@ function enganchar() {
     import('./carta-holo.js').then(({ montarHolo }) => montarHolo(caja)).catch(() => {})
   })
 
-  // Los dos botones del contador. Suman sobre lo que haya escrito, y se
-  // quedan dentro de los topes del propio campo: pulsar «−» con una sola
-  // copia no puede dejarte en cero, que es «no la tengo» y eso se dice
-  // quitándola de la colección, no poniendo un cero.
   for (const b of document.querySelectorAll('.mc-contador-btn')) {
     b.addEventListener('click', () => {
-      // El campo es el de SU mando y no uno escrito aquí: desde la 563
-      // hay dos contadores en la ficha —copias y «Para cambio»— y con el
-      // id a pelo los dos botones de abajo movían el de arriba.
       const campo = b.closest('.mc-contador-mando')?.querySelector('input')
       if (!campo) return
       const n = Math.round(Number(campo.value) || 0) + Number(b.dataset.paso)
-      // `Number(campo.min) || 1` estaba mal desde que el mínimo es CERO:
-      // el 0 es falsy, así que el `||` lo convertía en 1 y el «−» nunca
-      // llegaba a quitar la última copia.
       const tope = Number(campo.max)
       const suelo = Number(campo.min)
       campo.value = String(Math.min(Number.isFinite(tope) ? tope : 999, Math.max(Number.isFinite(suelo) ? suelo : 0, n)))
@@ -6593,16 +4429,9 @@ function enganchar() {
     })
   }
 
-  // Cada campo se guarda solo (tanda 397). Los desplegables y el
-  // contador, al soltar; lo que se escribe, con medio segundo de
-  // retardo, que si no sale una petición por tecla.
   for (const id of ['mcEdIdioma', 'mcEdEstado', 'mcEdVariante', 'mcEdGradeoNota']) {
     $(id).addEventListener('change', () => guardarEditor())
   }
-  // La casa repinta las notas ANTES de guardar: cambiar de PSA a Beckett
-  // deja una nota que la casa nueva no da, y guardar eso escribiría un
-  // «BGS 1.5» de un «PSA 1.5» que sí existía. Al cambiar de casa la nota
-  // se vacía y se vuelve a elegir, que es lo que de verdad ha pasado.
   $('mcEdGradeoCasa').addEventListener('change', (e) => {
     pintarNotaDeGradeo(e.target.value)
     guardarEditor()
@@ -6613,8 +4442,6 @@ function enganchar() {
   for (const id of ['mcEdGradeo', 'mcEdValor', 'mcEdCompra', 'mcEdNotas']) {
     $(id).addEventListener('input', () => guardarEditor({ retardo: 600 }))
   }
-  // Y al cerrar, lo que quedara en el aire se manda: si no, escribir una
-  // nota y pulsar fuera antes de los 600 ms la perdería.
   $('mcEditor').addEventListener('close', () => {
     if (guardadoPendiente) {
       clearTimeout(guardadoPendiente)
@@ -6626,9 +4453,6 @@ function enganchar() {
   for (const id of ['mcEstanteriaBuscar', 'mcEstanteriaSerie']) {
     $(id).addEventListener(id === 'mcEstanteriaBuscar' ? 'input' : 'change', () => pintarEstanteria())
   }
-  // El escáner (tanda 447). Desde la 747 no tiene botón en Buscar: lo pide
-  // el «Escanear» de la burbuja del móvil con este aviso. Lo demás del
-  // escáner se engancha al cargar su módulo (1011).
   document.addEventListener('pokedoc:escanear', (e) => {
     if (!esMia) return
     e.preventDefault()
@@ -6660,9 +4484,6 @@ function enganchar() {
     pintarResultadosBuscar()
     pintarCuentaDeBuscar()
   })
-  // ── Los mandos de Buscar (tanda 450) ──
-  // El orden, en la hoja (1369): el chip puesto da la vuelta; otro se pone
-  // con su sentido de siempre (`sentidoNatural`).
   $('mcBuscarOrdenChips')?.addEventListener('click', (e) => {
     const sentido = e.target.closest('[data-bus-sentido]')
     const criterio = e.target.closest('[data-bus-orden]')
@@ -6677,8 +4498,6 @@ function enganchar() {
     filaDeBuscar?.actualizar()
     void buscarEnTodo()
   })
-  // Los botones de Dex en Buscar (1513). El orden vive en la hoja (1369) y
-  // ahora tiene su botón, que dice el puesto.
   filaDeBuscar = montarFilaDeFiltros({
     caja: $('mcBuscarBotones'),
     panel: $('mcBuscarPanelFiltros'),
@@ -6711,8 +4530,6 @@ function enganchar() {
     const dentro = e.clientX >= c.left && e.clientX <= c.right && e.clientY >= c.top && e.clientY <= c.bottom
     if (!dentro) e.currentTarget.close()
   })
-  // Las sugerencias del estado vacío escriben en el campo y buscan: son un
-  // ejemplo que se puede pulsar, no un adorno.
   $('mcBuscarVacio')?.addEventListener('click', (e) => {
     const s = e.target.closest('[data-sugerencia]')
     if (!s) return
@@ -6727,10 +4544,6 @@ function enganchar() {
     if (c) import('./mi-coleccion/buscar-recientes.js').then((m) => m.apuntarReciente(c)).catch(() => {})
   })
 
-  // Las tres chapas de qué se ve (748). Pulsar la que ya está puesta la
-  // deja puesta: es un segmentado, no tres interruptores.
-  // «Orden» se marca si algo de su hoja no está como viene: el orden, la serie
-  // o, desde la 1038, qué se ve (Empezadas / Completas viven ahí).
   const ordenActivo = () => ordenSets !== 'era' || !!$('mcEstanteriaSerie')?.value || queSets !== 'todas'
   // Filtros de la fila (1373): en color y con cuántos hay puestos.
   const marcarFiltrosDeEstanteria = () => {
@@ -6775,9 +4588,6 @@ function enganchar() {
     void pintarEstanteria()
   })
   $('mcEstanteriaSerie')?.addEventListener('change', pintarOrdenes)
-  // Quitar los filtros los quita LOS TRES, que es lo que espera quien
-  // pulsa «quitar los filtros»: dejar uno puesto sería dejar la pantalla
-  // igual de vacía y el botón pareciendo roto.
   $('mcEstanteriaLimpiar')?.addEventListener('click', () => {
     const buscar = $('mcEstanteriaBuscar')
     if (buscar) buscar.value = ''
@@ -6806,61 +4616,30 @@ function enganchar() {
   respaldarNombresDeSet($('mcEstanteriaRejilla'))
   $('mcAlbumFavorito').addEventListener('click', cambiarFavorita)
 
-  // ── El menú de ⋮ se cierra solo (tanda 475) ──
-  //
-  // Un `<details>` se queda abierto hasta que alguien lo cierra, y un menú
-  // que sigue abierto encima de lo que acabas de cambiar tapa justo lo que
-  // has venido a mirar. Así que al elegir una opción se cierra — pero no
-  // al tocar los dos desplegables de «al pulsar +», que son un ajuste y no
-  // una acción: ahí se suele cambiar los dos seguidos.
-  //
-  // Y va por CLASE y no por el identificador del menú de una expansión
-  // (tanda 477): la carpeta abierta tiene el suyo, y copiar estas seis
-  // líneas con otro `#id` delante es cómo se acaba con un menú que se
-  // cierra y otro que no.
   for (const menu of document.querySelectorAll('.mc-menu-caja')) {
     menu.addEventListener('click', (e) => {
       if (e.target.closest('.mc-menu-opcion')) menu.open = false
     })
   }
-  // Y al tocar fuera, como cualquier menú. Uno solo para todos: se cierra
-  // el que esté abierto y que no haya recibido el clic.
   document.addEventListener('click', (e) => {
     for (const menu of document.querySelectorAll('.mc-menu-caja[open]')) {
       if (!menu.contains(e.target)) menu.open = false
     }
   })
-  // DELEGADO, porque la miga se pinta con la pantalla (tanda 474): al
-  // arrancar `#mcAlbumVolver` todavía no existe, y un `addEventListener`
-  // sobre un elemento que no está no engancha nada — y no da error, que es
-  // lo peor: el botón sale y no hace nada.
   $('mcArchivadorZona').addEventListener('click', (e) => {
-    // Los tres botones de volver (856): la miga, la fila de la lateral del
-    // PC y la barra pegada del móvil.
     if (e.target.closest('#mcAlbumVolver, #mcHermanosVolver, #mcAlbumPegadaVolver')) salirDeExpansion()
   })
   vigilarCabeceraDeAlbum()
-  // ESC SUBE UN NIVEL (856), en el PC: lo mismo que el botón de volver. No
-  // si hay un diálogo abierto (ya lo cierra Esc) ni escribiendo en un campo.
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || e.defaultPrevented) return
-    // Solo los MODALES: un `<dialog open>` sin modal (la ficha de al lado,
-    // un aviso) no se lleva el Esc.
     if (document.querySelector('dialog:modal')) return
     const t = e.target
     if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return
     if (subirNivel()) e.preventDefault()
   })
 
-  // La Pokédex (381 → 1011) la engancha su módulo al llegar.
-  // El orden vive en la hoja de Filtros desde la 1369 (salió de su chip y su
-  // hoja, los de la 1053): se elige como un filtro más y la hoja sigue abierta.
   for (const id of ['mcAlbumRareza', 'mcAlbumTipo', 'mcAlbumEnergia', 'mcAlbumFase', 'mcAlbumEntrenador', 'mcAlbumOrden', 'mcAlbumIdioma', 'mcAlbumVersion']) {
-    // Con `?.`: una página que no lleve uno de ellos (una copia vieja de
-    // cartas.html en caché) no puede quedarse sin JavaScript por él.
     $(id)?.addEventListener('change', () => {
-      // Al filtrar se vuelve a la primera página: seguir en la 7 de una
-      // lista que ahora tiene 2 deja el archivador en blanco.
       album.pagina = 0
       pintarAlbum()
     })
@@ -6896,12 +4675,7 @@ function enganchar() {
     album.pagina = 0
     pintarAlbum()
   })
-  // Rareza, categoría e idioma de un toque (714), con el mismo componente
-  // que la hoja de añadir: el select sigue mandando.
   segmentar($('mcFiltroIdioma'), { etiqueta: 'Idioma de tus copias', chips: true })
-  // Desde la 1512, como Dex: cada opción con su dibujo y cuántas hay, y se
-  // marcan varias. Rareza, tipo de carta y versión en filas; energías, fase y
-  // entrenador en pastillas.
   const cuantasCon = (saca) => (o) => album.cartas.filter((c) => saca(c).includes(o.value)).length
   segmentar($('mcAlbumRareza'), { etiqueta: 'Rareza', lista: true, dibujo: (o) => marcaDeRarezaHtml(o.value, { familia: true }), cuenta: cuantasCon((c) => [rarezaDeCarta(c)]) })
   segmentar($('mcAlbumTipo'), { etiqueta: 'Tipo de carta', lista: true, dibujo: (o) => dibujoDeCategoria(o.value), cuenta: cuantasCon((c) => [c.category ? categoriaEs(c.category) : null]) })
@@ -6940,9 +4714,6 @@ function enganchar() {
       return { texto: o.corto[sentido], sentido, frase: o.frases[sentido] }
     },
   })
-  // En el PC el buscador sube a la línea del nombre, con Seleccionar (1512);
-  // en el móvil vuelve a su fila. Se MUEVE con sus oyentes, no se copia (893),
-  // y también si la ventana cambia de ancho (1340).
   const pcAncho = window.matchMedia('(min-width: 901px)')
   const colocarBuscadorDelAlbum = () => {
     const barra = document.querySelector('#mcArchivadorZona .mc-album-barra')
@@ -6962,12 +4733,6 @@ function enganchar() {
   colocarBuscadorDelAlbum()
   pcAncho.addEventListener?.('change', colocarBuscadorDelAlbum)
 
-  // ── El panel de filtros de una expansión (tanda 473) ──
-  //
-  // La hoja la abren los botones de la fila (1523: sin rueda). El clic en el FONDO
-  // cierra: es lo que espera quien abre una hoja desde abajo en el móvil, y
-  // se distingue del clic de dentro porque `e.target` es el propio
-  // `<dialog>` — su caja ocupa toda la pantalla y el contenido va en hijos.
   $('mcAlbumFiltrosCerrar')?.addEventListener('click', () => $('mcAlbumPanelFiltros').close())
   $('mcAlbumFiltrosVer')?.addEventListener('click', () => $('mcAlbumPanelFiltros').close())
   $('mcAlbumPanelFiltros')?.addEventListener('click', (e) => {
@@ -6987,33 +4752,16 @@ function enganchar() {
     $('mcAlbumPrecioHasta').value = puesto ? '' : h
     cambioDePrecioDelAlbum()
   })
-  // Y el ✕ de la barra, que quita TAMBIÉN lo escrito: para quien mira, «lo
-  // que estoy filtrando» incluye la búsqueda.
   $('mcAlbumQuitar')?.addEventListener('click', () => {
     if ($('mcAlbumBuscar')) $('mcAlbumBuscar').value = ''
     limpiarFiltrosDeAlbum()
   })
-  // ── El color de la tapa (371): desde la 1048 se elige en Personalizar
-  // (la hoja de album-editar.js), que guarda la de cada álbum. ──
-  // El buscador de dentro de una colección (tanda 417): en un set de 200
-  // cartas, llegar a una por los filtros es imposible.
   $('mcAlbumBuscar').addEventListener('input', () => pintarAlbum())
-  // El mando del bolsillo (tanda 368). Va delegado en el archivador y no
-  // botón a botón: el álbum se repinta entero en cada cambio, así que un
-  // oyente por bolsillo habría que volver a colgarlo cada vez.
-  // El clic en una carta abre la FICHA, no la página (tanda 418). El
-  // enlace se queda puesto a propósito: con el botón de en medio, con
-  // Ctrl o con ⌘ sigue abriendo la página entera en otra pestaña, que es
-  // lo que espera cualquiera de un enlace. Lo que se cambia es el clic
-  // normal.
   const abreLaPagina = (e) => e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey
   const engancharFicha = (zona, selector) => {
     $(zona)?.addEventListener('click', (e) => {
       const enlace = e.target.closest(selector)
       if (!enlace || !enlace.dataset.carta) return
-      // En modo marcar, pulsar una casilla la MARCA. Y aquí sí se le gana
-      // al Ctrl+clic: con el modo encendido, abrir la carta en otra
-      // pestaña no es lo que estabas haciendo.
       if (marcadasAhora() && enlace.dataset.marca) {
         e.preventDefault()
         return alternarMarca(enlace)
@@ -7022,18 +4770,10 @@ function enganchar() {
       e.preventDefault()
       const variante = enlace.dataset.variante || null
       fijarVecindario(zona, selector, 'carta', enlace.dataset.carta, variante)
-      // La carta crece desde su hueco (720, N6) si la ficha no está ya
-      // abierta: con ella abierta no hay hueco del que salir.
       if ($('mcEditor').open) abrirCarta(enlace.dataset.carta, null, variante)
       else crecerDesde(enlace.querySelector('img'), () => abrirCarta(enlace.dataset.carta, null, variante))
     })
   }
-  // LAS TRES VISTAS (651). PINGU: «en el móvil, si voy a una expansión y
-  // clico en una carta no sale el pop-up, te lleva a la ficha completa».
-  // Solo estaba enganchado el archivador: en cuadrícula y en lista las
-  // celdas son enlaces iguales (`data-carta`) y nadie les quitaba el
-  // clic, así que se iban a la página. En el ordenador no se veía porque
-  // ahí se usa el archivador; en el móvil, la cuadrícula.
   engancharFicha('mcAlbum', '.mc-bolsillo-enlace, .mc-rejilla-celda, .mc-album-fila')
   $('mcAlbumHermanos')?.addEventListener('click', (e) => {
     const b = e.target.closest('[data-hermano]')
@@ -7041,8 +4781,6 @@ function enganchar() {
   })
   // Pellizcar para cambiar de 2 a 4 columnas (731, X3).
   engancharPellizco($('mcAlbum'))
-  // El «+» de cada carta (657), en CAPTURA: va dentro del enlace que abre
-  // la ficha, y tiene que ganarle. Con el teclado, Intro y la barra.
   const pulsarMas = (e) => {
     const b = e.target.closest('[data-anadir]')
     if (!b) return
@@ -7057,18 +4795,6 @@ function enganchar() {
   $('mcPokedexPanel')?.addEventListener('click', pulsarMas, true)
   $('mcPokedexPanel')?.addEventListener('keydown', pulsarMas, true)
   engancharFicha('mcPanelPokedex', '.pdx-carta')
-  // ── EL PANEL TAMBIÉN (tanda 562) ──
-  //
-  // PINGU: «desde el panel, cuando le das a una carta debería salir el
-  // popup y no llevarte a la ficha completa». Y es lo coherente: en el
-  // álbum, en la Pokédex y en el buscador una carta se abre AQUÍ —con su
-  // cantidad, su idioma y su estado, que es lo que se va a tocar—, y solo
-  // en el Panel te sacaba de la página. Irse de /mi-coleccion para ver una
-  // carta tuya y tener que volver es justo la fricción que esta pantalla
-  // lleva seis tandas quitando.
-  //
-  // Son los dos sitios donde el Panel enseña cartas: la tira de «Tus
-  // cartas» y las listas de «te sobran» y «las más valiosas».
   engancharFicha('mcPanelResumen', '.mc-vistazo-carta, .mc-fila-carta a, a.mc-movida')
   // Y en Movimientos y Ranking (1171), cada fila abre el pop-up igual.
   engancharFicha('mcPanelMovimientos', 'a.mc-movida')
@@ -7076,18 +4802,12 @@ function enganchar() {
   engancharFicha('mcPanelAnadidas', 'a.mc-movida')
   engancharFicha('mcPanelEstadisticas', '.mc-fila-carta a')
   engancharFicha('mcPanelColores', 'a.mc-movida')
-  // Deseos y cambios (763): el selector de las tres vistas, en los dos
-  // paneles, y lo de «Las que doy».
   for (const id of ['mcPanelQuiero', 'mcPanelCambios', 'mcPanelMercado']) {
     $(id)?.addEventListener('click', (e) => {
       const b = e.target.closest('[data-deseos-vista]')
       if (b) ponerVistaDeseos(b.dataset.deseosVista)
     })
   }
-  // Una carta de La quiero, Las que doy o Cruces abre la ficha del Mercado
-  // a un lado (939), y no la página de la carta: salir de aquí para mirar
-  // quién la da y volver era justo lo que hacía perder el sitio. Con Ctrl o
-  // Cmd sigue siendo un enlace.
   for (const id of ['mcPanelQuiero', 'mcPanelCambios']) {
     $(id)?.addEventListener('click', (e) => {
       const a = e.target.closest('#mcQuieroPanel .mc-merc-abrir[data-carta], #mcDoyPanel .mc-merc-abrir[data-carta], .mc-cruce-carta[data-carta]')
@@ -7106,8 +4826,6 @@ function enganchar() {
     const mas = e.target.closest('[data-doy-mas]')
     if (mas) return void cambiarLoQueDoy(mas.dataset.doyMas, 1)
     if (e.target.closest('[data-ir-cartas]')) return cambiarPestania('cartas')
-    // Su aviso de precio (766, DC1): el mismo de «La quiero», con el idioma
-    // de TU copia y su precio de ahora.
     const avisar = e.target.closest('[data-avisar-doy]')
     if (avisar) {
       const l = loQueDoy().find((x) => x.card_id === avisar.dataset.avisarDoy && (x.idioma || 'es') === avisar.dataset.idioma) || loQueDoy().find((x) => x.card_id === avisar.dataset.avisarDoy)
@@ -7115,17 +4833,6 @@ function enganchar() {
       return abrirAviso({ cardId: l.card_id, market: cartas.get(l.card_id)?.market || mercado, idioma: l.idioma || 'es', precio: valorDeLinea({ ...l, cantidad: 1 }, precioDe(l)) ?? null })
     }
   })
-  // Y los resultados de Buscar (tanda 452). PINGU: «cuando abres una carta
-  // desde el buscador te va a la ficha completa, y hemos dicho que toda
-  // carta que se abra desde mi colección tiene que abrir el pop-up y desde
-  // ahí dar la opción de ir a la ficha completa».
-  //
-  // El `href` SE QUEDA aunque el clic normal ya no navegue: es lo que hace
-  // que el Ctrl+clic y el «abrir en otra pestaña» sigan funcionando —de eso
-  // se encarga `abreLaPagina`— y es el enlace que ve Google. Un `<a>` sin
-  // destino es un botón disfrazado.
-  // Eligiendo para un bolsillo (767), tocar una carta la ELIGE: en captura,
-  // para ganarle a la ficha.
   $('mcBuscarResultados')?.addEventListener('click', (e) => {
     if (!eligiendo?.alElegir) return
     const r = e.target.closest('.mc-resultado[data-carta]')
@@ -7145,8 +4852,6 @@ function enganchar() {
     if (volver) volver()
   })
 
-  // Los ajustes del archivador (927): se ven al momento detrás de la hoja,
-  // y se recuerdan como la vista.
   try {
     const g = JSON.parse(localStorage.getItem(CLAVE_ARCHIVADOR) || 'null')
     if (BOLSILLOS_DE_ARCHIVADOR.some((b) => b.n === g?.bolsillos)) ajusteDeArchivador.bolsillos = g.bolsillos
@@ -7186,8 +4891,6 @@ function enganchar() {
   window.matchMedia('(min-width: 900px)').addEventListener?.('change', () => {
     if (album.vista === 'archivador' && album.set) pintarAlbum()
   })
-  // La vista CAMBIA al tocarla (1523, PINGU: «el mosaico o lista, que sea un
-  // clic y que cambie»): Cuadrícula → Lista → Archivador → Cuadrícula.
   $('mcAlbumVista')?.addEventListener('click', () => {
     const i = VISTAS_DE_ALBUM.findIndex((v) => v.id === album.vista)
     album.vista = VISTAS_DE_ALBUM[(i + 1) % VISTAS_DE_ALBUM.length].id
@@ -7196,30 +4899,20 @@ function enganchar() {
     pintarVistaDeAlbum()
     pintarAlbum()
   })
-  // Lo del archivador (bolsillos, primera página), en su hoja: «Páginas ▾»,
-  // que sale solo con el archivador. Una hoja a la vez.
   $('mcAlbumPaginas')?.addEventListener('click', () => {
     if ($('mcAlbumPanelFiltros')?.open) $('mcAlbumPanelFiltros').close()
     $('mcAlbumVistaHoja')?.showModal()
   })
   $('mcAlbumVistaCerrar')?.addEventListener('click', () => $('mcAlbumVistaHoja')?.close())
-  // El clic en el FONDO cierra, como las otras hojas: se distingue del de
-  // dentro porque `e.target` es el propio `<dialog>`.
   $('mcAlbumVistaHoja')?.addEventListener('click', (e) => {
     if (e.target === $('mcAlbumVistaHoja')) $('mcAlbumVistaHoja').close()
   })
-  // Se recuerda, como «juntas / separadas»: quien repasa un set entero en
-  // cuadrícula lo quiere en cuadrícula también en el siguiente.
   try {
     const guardada = localStorage.getItem(CLAVE_VISTA_ALBUM)
     if (VISTAS_DE_ALBUM.some((v) => v.id === guardada)) album.vista = guardada
   } catch {}
   pintarVistaDeAlbum()
 
-  // Juntas / separadas, en un solo botón (tanda 473). Se recuerda, porque
-  // quien colecciona set maestro lo quiere SIEMPRE y volver a pulsarlo en
-  // cada set sería un peaje. La clave de `localStorage` no cambia: lo que
-  // se guarda es el estado, y el estado es el mismo que antes.
   $('mcVistaVariantes')?.addEventListener('click', () => {
     album.split = !album.split
     album.pagina = 0
@@ -7235,8 +4928,6 @@ function enganchar() {
     if (b) elegir(b.dataset.carta)
   })
   $('mcAnadirForm').addEventListener('submit', anadirSeleccion)
-  // El interruptor de «Colección pública» vive en /ajustes?ver=privacidad
-  // desde la 1015 (L7); aquí solo se dice cómo está.
   $('mcCopiarEnlace')?.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(`${location.origin}/mi-coleccion?u=${encodeURIComponent(dueno.username)}`)
@@ -7247,15 +4938,6 @@ function enganchar() {
   })
 }
 
-// LA CABECERA SEGÚN LA PESTAÑA. Fuera del Panel no ocupa nada (444). Y
-// DENTRO TAMPOCO, desde la 748, si la colección es tuya: la maqueta de la
-// cartera abre con lo que vale y nada encima — el «Mi colección» con tu
-// avatar ya lo dice la barra de abajo. Si es de otra persona, se queda el
-// QUIÉN (de quién es lo que miras), pero no las cifras, que las dice la
-// cartera de debajo. El `<h1>`, en `sr-only` cuando no se ve (444).
-// Y desde la 944 el QUIÉN va en TODAS las pestañas de la de otro: el perfil
-// manda a sus Cartas («Ver su colección») y sin él la página no decía de
-// quién eran.
 function pintarCabecera(nueva = pestania) {
   const panel = !modoCatalogo && nueva === 'resumen'
   const mini = !modoCatalogo && esMia
@@ -7266,8 +4948,6 @@ function pintarCabecera(nueva = pestania) {
 
 function pintarCompartir() {
   pintarCabecera()
-  // Sin la franja (un HTML guardado de antes que el JS, tanda 1386: 23 veces
-  // en el panel) no hay nada que pintar; no es motivo para parar la página.
   if (!esMia || !$('mcPublicaEstado')) return
   $('mcCompartir')?.classList.remove('hidden')
   $('mcPublicaEstado').textContent = dueno.coleccion_publica ? 'Colección pública' : 'Colección privada'
@@ -7275,52 +4955,26 @@ function pintarCompartir() {
 }
 
 function prepararOpcionesDeFormulario() {
-  // Los idiomas son los DEL CATÁLOGO que se mira (tanda 472), y por eso
-  // esto se vuelve a llamar al cambiar de catálogo. Filtrar por francés en
-  // el catálogo japonés no encuentra nada — y ofrecerlo dice que sí.
-  //
-  // Al repintar, un `<select>` vuelve a su primera opción: en el filtro esa
-  // es «Todos los idiomas», que es justo donde debe quedarse si el idioma
-  // que había elegido ya no se ofrece.
   $('mcFiltroIdioma').innerHTML = '<option value="">Todos los idiomas</option>' + opciones(idiomasDeLaVista(), '')
   $('mcAnadirEstado').innerHTML = opciones(ESTADOS, ESTADO_POR_DEFECTO)
   $('mcAnadirVariante').innerHTML = opciones(VARIANTES, 'normal')
-  // CON QUÉ SE AÑADE, Y SE RECUERDA (tanda 461). Era un ajuste que se
-  // olvidaba al recargar: quien colecciona en inglés tenía que volver a
-  // elegirlo en cada visita, lo que convierte un ajuste en un trámite. Va
-  // en el navegador y no en la base porque es gusto de quien mira, igual
-  // que el color de la tapa (tanda 371) y la vista de variantes.
-  //
-  // Y los DOS desplegables de idioma (el de «Añadir» y el de tocar una
-  // carta en el álbum) llevan su memoria POR CATÁLOGO: con una sola clave,
-  // haber elegido «español» una vez se lo llevaba al catálogo inglés para
-  // siempre, que es el fallo que PINGU describe. El ESTADO no lleva
-  // catálogo: «Near Mint» es Near Mint en todos.
   for (const [id, lista, porDefecto, clave] of [
     ['mcAnadirIdioma', idiomasDeLaVista(), idiomaDeLaVista(), claveDeIdioma('mcAnadirIdioma')],
     ['mcTocarIdioma', idiomasDeLaVista(), idiomaDeLaVista(), claveDeIdioma('mcTocarIdioma')],
     ['mcTocarEstado', ESTADOS, ESTADO_POR_DEFECTO, 'mcTocarEstado'],
   ]) {
     let puesto = porDefecto
-    // En una ventana privada `localStorage` LANZA, no devuelve null: sin el
-    // try/catch se caería la preparación entera del formulario.
     try {
       const guardado = localStorage.getItem(clave)
       if (guardado && lista.some((x) => x.id === guardado)) puesto = guardado
     } catch {}
     $(id).innerHTML = opciones(lista, puesto)
-    // `onchange` y no `addEventListener`: esto se vuelve a llamar cada vez
-    // que se cambia de catálogo, y con `addEventListener` se apilaría un
-    // oyente más en cada cambio — todos escribiendo en la clave del
-    // catálogo que había cuando se engancharon, o sea en la equivocada.
     $(id).onchange = () => {
       try { localStorage.setItem(clave, $(id).value) } catch {}
     }
   }
 }
 
-// Lo que los álbumes soñados necesitan de esta página. Con getters: la
-// colección y sus cartas se cargan después y se reasignan.
 const contexto = {
   get sesion() {
     return sesion
@@ -7330,28 +4984,16 @@ const contexto = {
     return cartas
   },
   sets: () => cargarSets(),
-  // Un getter y no un valor: el mercado cambia sin recargar la página, y
-  // una copia se quedaría con el de cuando se montó el contexto.
   get mercado() {
     return mercado
   },
   porNumero,
-  // Lo de la rejilla de Mis álbumes (759): los logos de un set (la misma
-  // cadena que la estantería), cuántas tienes de uno, los sets de todos los
-  // catálogos (un álbum de set puede ser del japonés), ir a otra pestaña y
-  // avisar cuando las carpetas se han pasado a binders.
   logosDeSet: (s) => [s.logo_tcggo, s.logo_scrydex, urlDeLogo(s.logo_path, s.market || mercado), s.symbol_scrydex].filter(Boolean),
   tengoDeSet: (s) => (s.market && s.market !== mercado ? 0 : new Set(lineas.filter((l) => cartas.get(l.card_id)?.set_id === s.id).map((l) => l.card_id)).size),
   todosLosSets: () => cargarSetsDeTodos(),
   irA: (p) => cambiarPestania(p),
-  // Buscar en modo elegir (767): los álbumes lo abren desde un bolsillo
-  // vacío y reciben la carta tocada.
   elegirCarta: (o) => elegirCarta(o),
-  // Lo de Expansiones, para los bolsillos de un álbum (767): el ✓ o «×2»,
-  // el «+», la hoja de añadir y la ficha.
   marcaDeTengo: (n) => marcaDeTengoHtml(n),
-  // Y el corazón de «La quiero» en las que te faltan (943), y cuántas
-  // tienes de una carta para el Mercado.
   quiero: (id) => quieroHtml(id, 0),
   tengo: (id) => (esMia ? tengoDe(id) : 0),
   masDe: (c, variante = null) => masHtml(c, nombreDe(c), variante),
@@ -7360,9 +5002,6 @@ const contexto = {
     abrirAnadir(c.id, variante)
   },
   abrirFicha: (c) => abrirCarta(c.id, c),
-  // Lo del Mercado (770): sus cartas son de otra gente y no están en
-  // memoria; el precio, el de la carta en español (como en «La quiero»); y
-  // tus deseos, que solo se tocan desde aquí.
   completarCartas: (ids, market) => completarCartasDeFuera(ids, market),
   precioDeCarta: (id) => precioDeDeseo({ card_id: id, idioma: null }),
   deseos: () => deseos,
@@ -7384,8 +5023,6 @@ const contexto = {
 
 // /mi-coleccion?album=<id> de OTRA persona: solo ese álbum, para verlo.
 async function verAlbumAjeno(fila) {
-  // De quién es (764, Z2): un enlace que alguien te manda tiene que decir de
-  // quién es el álbum que abres.
   let quien = null
   try {
     // sin rango: el nombre va en el título de la página, no es un enlace a un perfil.
@@ -7400,9 +5037,6 @@ async function verAlbumAjeno(fila) {
   await albumes.abrir(fila.id, { soloVer: true })
 }
 
-// Los anillos se llenan al entrar en pantalla (783, MV10), la PRIMERA vez
-// de la sesión: los que se pintan en los primeros segundos de la primera
-// visita a Expansiones o la Pokédex. Luego, quietos, que si no cansan.
 function llenarAnillosAlVerlos() {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return
   try { if (sessionStorage.getItem('pd-anillos')) return } catch { return }
@@ -7427,14 +5061,10 @@ async function iniciar() {
   llenarAnillosAlVerlos()
   albumes.iniciarAlbumes(contexto)
   sesion = await getSession().catch(() => null)
-  // Sin red y sin poder renovar la sesión (1318): la copia de quien la guardó
-  // en este navegador, para mirarla. Lo que añada va a la cola de siempre.
   if (!sesion && !modoCatalogo) {
     const yo = sinRed.quienEraSinRed()
     if (yo) sesion = { user: { id: yo }, sinRed: true }
   }
-  // El Panel que el HTML pintó de lo guardado (1525) es de quien tenía la
-  // sesión en este navegador: si ya no es la de ahora, fuera antes de nada.
   const temprano = document.documentElement.dataset.uvPanel
   if (temprano && temprano !== sesion?.user?.id) olvidarPanelTemprano()
   if (modoCatalogo) return iniciarCatalogo()
@@ -7476,22 +5106,6 @@ async function iniciar() {
         $('mcEntrar').classList.remove('hidden')
         return
       }
-      // `avatar_url` ENTRA AQUÍ (tanda 458). PINGU: «hay una P con mi
-      // avatar arriba a la izquierda, pero debería estar cogiendo el que
-      // tengo en el perfil». La cabecera pinta la inicial cuando no hay
-      // foto, y aquí no había foto porque esta consulta no la pedía — la
-      // de OTRA persona (`perfilPorUsuario`) sí, así que el avatar salía
-      // bien mirando la colección ajena y mal mirando la tuya. Un dato que
-      // no se pide no da error: se dibuja el respaldo, que es exactamente
-      // lo que se ve cuando de verdad no tienes foto.
-      //
-      // Y la marca de abajo va PEGADA a la consulta y no arriba del todo
-      // (tanda 459): el barrido de la 386 la busca en las siete líneas
-      // anteriores, así que el comentario de la 458 la empujó fuera y la
-      // prueba se puso roja sin que la consulta hubiera cambiado.
-      // sin rango: el nombre del dueño de la colección va en el título de la
-      // pantalla («La colección de Ash»), como texto (tanda 386). Es el perfil
-      // que ya pidió la barra (983): sin otra espera antes de pedir tus cartas.
       const data = await getProfile(sesion.user.id).catch(() => null)
       dueno = data || { id: sesion.user.id }
       esMia = true
@@ -7505,27 +5119,13 @@ async function iniciar() {
     const quien = dueno.display_name || dueno.username
     $('mcTitulo').textContent = `Colección de ${quien}`
     document.title = `Colección de ${quien} — PokeDoc`
-    // El buscador es de SU colección (944): «Buscar en tu colección» en la
-    // de otro afirmaba que buscabas en la tuya.
     const caja = $('mcBuscar')
     if (caja) {
       caja.placeholder = `Busca en la colección de ${quien}`
       caja.setAttribute('aria-label', caja.placeholder)
     }
-    // Lo que era una pestaña escondida ahora es un BLOQUE escondido
-    // dentro de otra (tanda 408): el catálogo para añadir, los álbumes
-    // soñados y los cambios. Los cambios son de QUIEN MIRA, no de la
-    // colección que se mira —«quién encaja conmigo» no significa nada en
-    // la página de otra persona, y las dos RPC van contra `auth.uid()` de
-    // todas formas—.
     for (const id of ['mcCatalogo', 'mcBloqueAlbumes', 'mcBloqueCambios']) $(id)?.classList.add('hidden')
-    // Mirando la colección de otro no hay nada que añadir: los bolsillos
-    // salen sin mando (bolsilloHtml) y esta línea sobraría en pantalla.
     $('mcTocarOpciones').classList.add('hidden')
-    // SU PANEL Y SUS CARTAS, en su cabecera (1516). Desde la 1515 el menú de
-    // Mi colección lleva a la tuya, así que lo suyo se elige aquí (PINGU: «si
-    // es un cambio rápido, lo añadimos»). Se mueve dentro de su colección y
-    // se queda el `?u=`.
     $('mcHero')?.querySelector('.mc-hero-quien')?.insertAdjacentHTML('beforeend', `<nav class="seg mc-ajena-vistas" aria-label="Su colección">${[['resumen', 'barChart', 'Su panel'], ['album', 'cards', 'Sus cartas']]
       .map(([v, ico, t]) => `<button type="button" class="seg-btn" data-ajena-pestania="${v}" aria-pressed="false"><span class="seg-ico seg-ico-chico" aria-hidden="true">${icons[ico](16)}</span>${t}</button>`)
       .join('')}</nav>`)
@@ -7535,68 +5135,33 @@ async function iniciar() {
     })
   }
   pintarCompartir()
-  // La hoja de ordenar se pinta UNA vez al arrancar, no al abrirla: el
-  // rótulo del botón de la barra sale de aquí, y sin esto diría «Ordenar»
-  // hasta que alguien la abriera — o sea, mentiría sobre el orden puesto.
   pintarHojaOrden()
   pintarBandejaCatalogo()
   pintarGruposDelCatalogo()
   cambiarPestania(pestania)
-  // `?ver=buscar&q=` (667): el enlace del ilustrador de la ficha abre
-  // Buscar con la búsqueda hecha.
   if (pestania === 'buscar' && params.get('q') && $('mcBuscarTodo')) {
     $('mcBuscarTodo').value = params.get('q')
     void buscarEnTodo()
   }
 
-  // Los módulos del Panel y de los deseos (895) se piden YA para tu
-  // colección: para cuando lleguen las líneas están cargados y los puentes
-  // pintan en el mismo cuadro (sin saltos). /cartas y las colecciones
-  // ajenas no los bajan.
-  // Sin cuenta (1328) tampoco: /cartas sigue ligera hasta que abras el Panel.
   if (esMia && !sesion?.local) {
     void panel().catch(() => {})
     if (sesion) void deseosModulo().catch(() => {})
-    // Marcar varias (1011): en un rato libre, que mantener pulsada una carta
-    // ya la marca y eso lo engancha el módulo.
     if (sesion) (window.requestIdleCallback || ((f) => setTimeout(f, 600)))(() => void seleccionModulo().catch(() => {}))
   }
-  // «Seleccionar» (1054) solo en TU colección y con cuenta: en /cartas sin
-  // sesión no hay a dónde añadir lo que se marque. Lo dice una clase en
-  // <html>, que vale también para el de la Pokédex, que se pinta después.
   document.documentElement.classList.toggle('mc-puede-marcar', Boolean(esMia && sesion))
-  // El Panel de la última vez, ya (894), mientras llegan las líneas: es
-  // tuyo, así que la clave te lleva, y solo si es lo que se abre. Desde la
-  // 1525 lo pinta el propio HTML antes del primer cuadro (`data-uv-panel`), y
-  // aquí no se vuelve a pintar encima: sería tirarlo y crearlo otra vez.
   const yaPintado = document.documentElement.dataset.uvPanel === String(dueno.id)
   if (document.documentElement.dataset.uvPanel && !(esMia && pestania === 'resumen' && yaPintado)) olvidarPanelTemprano()
   if (esMia && pestania === 'resumen' && (yaPintado || pintarUltimaVista(claveDeVista('panel', dueno.id)))) {
     coleccionCargada()
-    // La marca que el Panel (panel.js) mira para no pisar esto con el
-    // estado vacío de antes de cargar.
     for (const id of ['mcResumenPanel', 'mcVistazos']) $(id).dataset.ultimaVista = '1'
   }
   await cargarColeccion(dueno.id, { primeraVez: true })
   window.addEventListener('resize', () => album.set && pintarAlbum())
 }
 
-// Lo que el Panel enseña ahora, guardado para la próxima vez (894). Solo con
-// la colección ya cargada: antes, lo que hay en pantalla es «todavía no has
-// añadido ninguna carta» con la colección entera por llegar (la 377).
 let panelFiable = false
 
-// EL ESQUELETO ES DEL PANEL (912). PINGU: «cuando cargo otra página se va
-// todo a la mierda». `#mcCargando` tiene la forma del Panel —la cifra, la
-// gráfica, las fichas— y salía encima de CUALQUIER pestaña mientras
-// llegaban tus cartas: en Expansiones, la estantería (que llega antes, de la
-// CDN) se pintaba debajo, y al quitarse el esqueleto todo subía de golpe; al
-// cambiar de catálogo volvía a salir y lo empujaba todo hacia abajo. Ahora
-// solo acompaña al Panel; las demás pestañas enseñan su carga en su sitio
-// (la estantería, `esqueletoDeSets`). El HTML lo esconde ya en el primer
-// pintado si la dirección abre otra pestaña (`mc-sin-esq-panel`, en el
-// <head>) —y si es Expansiones, la enseña ya con su esqueleto
-// (`mc-ver-album`)—, y aquí se quitan las marcas para que mande lo de abajo.
 let cargandoColeccion = true
 function esqueletoDelPanel() {
   document.documentElement.classList.remove('mc-sin-esq-panel', 'mc-ver-album')
@@ -7609,8 +5174,6 @@ function coleccionCargada() {
 function guardarPanel() {
   if (!panelFiable || !esMia || !dueno?.id || pestania !== 'resumen') return
   vistaAlDia()
-  // Con «Movimientos» (1525): sin él, al volver llegaba después y empujaba al
-  // Ranking hacia abajo.
   guardarVista(claveDeVista('panel', dueno.id), tomarPartes(['mcResumen', 'mcResumenPanel', 'mcVistazos', 'mcPanelDer', 'mcMovidasSitio']))
 }
 // Lo que el HTML pintó de lo guardado y no toca (otra sesión, otra pestaña).
@@ -7623,19 +5186,6 @@ function olvidarPanelTemprano() {
   vistaAlDia()
 }
 
-// ── EL ARRANQUE DEL CATÁLOGO (tanda 649) ──
-//
-// Lo mismo que el de la colección, sin lo que aquí no tiene sentido: ni
-// `?u=` (no es la colección de nadie), ni `?album=`, ni la puerta de
-// «entra para guardar tus cartas» — el catálogo se mira sin cuenta, y lo
-// que pide cuenta es AÑADIR, que lo dice la ficha de cada carta.
-//
-// Con cuenta se carga tu colección entera igual que en /mi-coleccion:
-// es lo que hace que la estantería enseñe tu progreso y la ficha, tu
-// copia. Sin cuenta, la colección es la vacía y se pinta la estantería
-// directamente, que es lo que `cargarColeccion` haría al acabar.
-// Lo que cambia en la pantalla para una tienda. Sin más dependencias que el
-// documento y `datos`: se llama en lo alto del módulo, antes que casi todo.
 function prepararModoTienda() {
   datos.usarStockDeTienda()
   document.body.dataset.tienda = ''
@@ -7650,8 +5200,6 @@ function prepararModoTienda() {
   const lema = document.querySelector('.mc-catalogo-lema')
   if (lema) lema.textContent = 'Todas las cartas, con tu stock. Toca una para añadirla a tu stock.'
   document.title = 'Colección — tu tienda — PokeDoc'
-  // Lo de una copia que en una tienda se llama de otra forma: «tu valor» es
-  // su precio de venta, lo pagado es el coste de cada unidad.
   const rotular = (id, texto) => {
     const nodo = [...(document.getElementById(id)?.closest('label')?.childNodes || [])].find((n) => n.nodeType === 3 && n.textContent.trim())
     if (nodo) nodo.textContent = `${texto} `
@@ -7678,9 +5226,6 @@ async function iniciarCatalogo() {
     const { data } = await supabase.from('user_profiles').select('id,username,display_name,avatar_url,coleccion_publica,tipo').eq('id', sesion.user.id).maybeSingle()
     dueno = data || { id: sesion.user.id }
     esMia = true
-    // La marca y la cuenta no casan: una tienda sin marca todavía (su primera
-    // vez aquí) se prepara ahora; una marca vieja de otra cuenta se borra y
-    // se vuelve a empezar, que sus líneas serían las de otra tabla.
     const esTienda = data?.tipo === 'tienda'
     if (esTienda && !modoTienda) {
       modoTienda = true
@@ -7700,10 +5245,6 @@ async function iniciarCatalogo() {
     location.reload()
     return
   } else if (probarSinCuenta()) {
-    // Probar sin cuenta (1328, G4: «tu colección empieza antes de
-    // registrarte»): el «+» funciona y lo tuyo se guarda en este navegador
-    // (`datos.usarColeccionLocal`, js/coleccion-local.js). Lo que necesita una
-    // cuenta de verdad (álbumes, cambios, «La quiero», favoritas) la pide.
     datos.usarColeccionLocal()
     sesion = { user: { id: enNavegador.SIN_CUENTA }, local: true }
     dueno = { id: enNavegador.SIN_CUENTA }
@@ -7712,11 +5253,6 @@ async function iniciarCatalogo() {
   } else {
     dueno = null
     esMia = false
-    // Lo que solo tiene sentido con una colección detrás: añadir del
-    // catálogo, «solo las empezadas» (no hay ninguna empezada), el escáner
-    // (añade lo que lee) y el desplegable de con qué se añade.
-    // Las tres chapas de qué se ve (748) hablan de lo que TIENES: en la
-    // colección de otra persona no se ofrecen.
     for (const id of ['mcCatalogo', 'mcBloqueAlbumes', 'mcBloqueCambios']) $(id)?.classList.add('hidden')
     document.querySelector('.mc-estanteria-que')?.classList.add('hidden')
     $('mcTocarOpciones')?.classList.add('hidden')
@@ -7725,15 +5261,10 @@ async function iniciarCatalogo() {
   pintarBandejaCatalogo()
   pintarGruposDelCatalogo()
   cambiarPestania(pestania)
-  // Una búsqueda que viene en la dirección (667): el enlace del ilustrador
-  // de la ficha abre Buscar con su nombre ya puesto.
   if (pestania === 'buscar' && params.get('q') && $('mcBuscarTodo')) {
     $('mcBuscarTodo').value = params.get('q')
     void buscarEnTodo()
   }
-  // «Seleccionar» también aquí con cuenta (1076, PINGU: «para seleccionar
-  // cartas en bulk y darle a añadir»): lo marcado se añade a tu colección, o
-  // al stock en una tienda. Toda lista de cartas lo lleva (la 1057).
   document.documentElement.classList.toggle('mc-puede-marcar', Boolean(esMia && sesion))
   if (sesion) (window.requestIdleCallback || ((f) => setTimeout(f, 600)))(() => void seleccionModulo().catch(() => {}))
   if (sesion) {
@@ -7747,11 +5278,6 @@ async function iniciarCatalogo() {
   window.addEventListener('resize', () => album.set && pintarAlbum())
 }
 
-// `?carta=<id>` (998): la lupa de arriba y /buscar abren una carta AQUÍ, en
-// el pop-up, y no en la ficha completa: buscar una carta es lo mismo la
-// busques donde la busques. Se quita de la dirección al abrirla, que al
-// recargar o volver atrás no salte otra vez. Con `#anadir` (Mayús+Intro en
-// la paleta, 718) se abre además el diálogo de añadir.
 async function abrirCartaDeDireccion() {
   const id = params.get('carta')
   if (!id) return
@@ -7765,10 +5291,6 @@ async function abrirCartaDeDireccion() {
   if (anadirYa && sesion && esMia) abrirAnadir(id)
 }
 
-// El oyente de app.js (1043) abre aquí, con el pop-up de esta pantalla, la
-// carta de cualquier enlace que se toque. Solo si es del catálogo que se
-// mira: la ficha lee la carta del mapa de ESE catálogo (648); si no lo es,
-// contesta que no y se abre la ficha rápida de cualquier página.
 window.pokedocAbrirCarta = (carta) => {
   if (!carta?.id || (carta.market || 'WEST') !== mercado) return false
   void (async () => {
@@ -7778,11 +5300,6 @@ window.pokedocAbrirCarta = (carta) => {
   return true
 }
 
-// Sin cobertura (1318): la franja de «sin conexión» (sin-conexion.js) dice
-// además de cuándo es lo que se ve.
-// ── Sin cuenta (1328) ──
-// Se puede apagar con `?sin-local` (las pruebas de siempre de /cartas sin
-// cuenta) y no entra en el navegador que no deja guardar nada.
 function probarSinCuenta() {
   if (params.has('sin-local')) return false
   try { localStorage.setItem('pd-prueba', '1'); localStorage.removeItem('pd-prueba'); return true } catch { return false }
@@ -7790,9 +5307,6 @@ function probarSinCuenta() {
 function pedirCuenta(que) {
   showToast(`Para ${que}, crea tu cuenta: es gratis y te llevas lo que has apuntado.`, 'info', { accion: { texto: 'Crear cuenta', alPulsar: () => { location.href = contexto.urlDeRegistro() } } })
 }
-// La franja de arriba: cuántas llevas y lo que valen, y desde la quinta,
-// «Crear cuenta para no perderlas» (`franjaDe`). El valor, el de la ficha
-// (`valorDeLineas` con los precios guardados), como en el Panel.
 function pintarFranjaLocal() {
   const f = enNavegador.franjaDe(lineasTodo.length ? lineasTodo : lineas, datos.valorDeLineas(lineasTodo.length ? lineasTodo : lineas, guardados))
   let a = document.getElementById('mcLocalFranja')
@@ -7819,25 +5333,10 @@ function avisarDeLaCopia(en) {
   a.textContent = sinRed.textoDeLaCopia(en)
 }
 
-// La carga, suelta desde la tanda 437 porque se hace DOS veces: al entrar
-// y cada vez que se cambia de catálogo. Copiarla habría dejado dos cargas
-// que se separan sin que nadie se entere.
 let duenoActual = null
 async function cargarColeccion(duenoId, { primeraVez = false } = {}) {
   duenoActual = duenoId
   try {
-    // Las DOS colecciones, a la vez (tanda 485): la del catálogo elegido,
-    // que pintan Cartas / Expansiones / Carpetas / Pokédex, y la ENTERA,
-    // que pinta el Panel. No es una filtrada de la otra — ver el comentario
-    // de `lineasTodo` arriba: la clave de una carta solo puede ser la id a
-    // secas mientras se mire un mercado.
-    //
-    // Si la entera falla, el Panel se queda con la del catálogo y lo demás
-    // sigue: es peor número, pero es un número — y los ayudantes ya caen
-    // solos a `lineas` cuando `lineasTodo` está vacío.
-    // Lo tuyo se guarda en este navegador al llegar y, si la red no contesta,
-    // se pinta la copia (1318, A4: `sin-red.js`). Lo de otra persona y el
-    // stock de una tienda, no.
     const copiable = esMia && !modoTienda && !sesion?.local
     const cc = (clave, pedir, opc) => (copiable ? sinRed.conCopia(`${duenoId}:${clave}`, pedir, opc) : pedir())
     if (copiable) sinRed.recordarQuienSoy(duenoId)
@@ -7846,9 +5345,6 @@ async function cargarColeccion(duenoId, { primeraVez = false } = {}) {
       cc('lineas:todo', () => datos.lineasDeTodo(duenoId)).catch(() => []),
     ])
     const ids = lineas.map((l) => l.card_id)
-    // Los PRECIOS se piden con las ids de las DOS: `tcg_card_prices` va por
-    // `card_id` sin mercado, así que un solo mapa sirve a las dos
-    // colecciones y pedirlo dos veces sería pedir lo mismo.
     const idsTodo = [...new Set([...ids, ...lineasTodo.map((l) => l.card_id)])]
     ;[cartas, cartasTodo, guardados] = await Promise.all([
       cc(`cartas:${mercado}`, () => datos.cartasPorIds(ids, mercado), { esMapa: true }),
@@ -7857,22 +5353,12 @@ async function cargarColeccion(duenoId, { primeraVez = false } = {}) {
     ])
     for (const [k, v] of cartasDeFuera) if (!cartas.has(k)) cartas.set(k, v)
     for (const [k, v] of preciosDeFuera) if (!guardados.has(k)) guardados.set(k, v)
-    // Las copias que son una VERSIÓN de TCGGO (862) valen lo de su fila:
-    // se traen solo las de esas (pocas), no las de toda la colección.
-    // Y desde la 929 también la Reverse, la Holo y la 1.ª: TCGGO las trae con
-    // su precio (`include_variants`), y una Reverse no vale lo que la normal.
     const conVersion = [...new Set(lineas.filter((l) => l.variante && l.variante !== 'normal').map((l) => l.card_id))]
     if (conVersion.length) pegarVersiones([...cartas.values()], await cc(`versiones:${mercado}`, () => datos.versionesDeCartas(conVersion)).catch(() => []))
     if (copiable && sinRed.fechaDeLaCopia()) avisarDeLaCopia(sinRed.fechaDeLaCopia())
-    // Una copia en «normal» de una carta que solo existe en holo es la holo
-    // (927): si no, sale la insignia «N» y al separar se pierde su ✓.
     corregirVersionesImposibles(lineas, (l) => cartas.get(l.card_id))
     corregirVersionesImposibles(lineasTodo, (l) => cartasTodo.get(datos.claveDeLineaEnMercado(l)))
-    // Las favoritas van aparte y sin parar nada: si fallan, la estantería
-    // se pinta igual, solo que sin su grupo de arriba.
     if (esMia && !sesion?.local) favoritos = await datos.favoritosDeSets(duenoId).catch(() => null)
-    // «La quiero» (751), sin parar nada: el Panel la cuenta y la ficha
-    // pinta su corazón. Si falla, las dos se callan (null = no se sabe).
     if (esMia && sesion && !sesion.local && primeraVez && !modoTienda) {
       void cargarDeseos().then(() => {
         if (pestania === 'resumen') void pintarVistazos()
@@ -7883,36 +5369,15 @@ async function cargarColeccion(duenoId, { primeraVez = false } = {}) {
     aviso(`<p>${escapeHtml(err.message)}</p>`)
     return
   }
-  // Los módulos del Panel y de los deseos (895) se esperan AQUÍ, no en cada
-  // puente: la cabecera se pinta con su «cambio del mes» en el mismo cuadro
-  // (si no, llegaba después y la página saltaba). Ya vienen pedidos desde
-  // `iniciar`, así que casi siempre están.
-  // El esqueleto se quita ANTES de esperar nada más: la estantería la pinta
-  // también `cambiarPestania` por su cuenta, y si llega con el esqueleto
-  // aún puesto, aparece debajo y luego salta hacia arriba (la 748 lo mide).
   coleccionCargada()
   if (esMia && !modoTienda && !sesion?.local) await Promise.all([panel(), sesion ? deseosModulo() : null]).catch(() => {})
   panelFiable = true
   repintar()
   if (pestania === 'album') pintarEstanteria()
-  // Y si el enlace trae una expansión abierta, se abre (tanda 468). Es la
-  // otra mitad de meter `?set=` en la dirección: sin esto, el enlace de
-  // una colección abierta llevaría a la estantería, y al dar atrás desde
-  // dentro la dirección diría una cosa y la pantalla otra.
-  // Solo al ENTRAR: al cambiar de catálogo, el `?set=` de la dirección ya
-  // no es dónde estás.
   if (primeraVez && pestania === 'album' && params.get('set')) void abrirAlbum(params.get('set'), { push: false })
-  // Si se entró directo a un álbum, se repinta ahora que se sabe qué
-  // cartas tienes. Solo al entrar: al cambiar de catálogo, el `?album=`
-  // de la dirección ya no es dónde estás.
   if (primeraVez && pestania === 'carpetas' && params.get('album')) albumes.abrir(params.get('album'))
-  // «Escanear una carta» desde /buscar, la paleta o la burbuja (718, 719)
-  // entra con la cámara pedida: se abre en cuanto se sabe qué tienes, que
-  // es lo que la bandeja enseña al lado de cada carta leída.
   if (primeraVez && esMia && pestania === 'buscar' && params.get('compartida')) void escanerModulo().then((m) => m.leerCompartida()).catch(() => showToast('No se ha podido cargar el escáner.', 'error'))
   if (primeraVez) void abrirCartaDeDireccion()
-  // Los álbumes de la barra lateral (741), si ya está puesta; si llega
-  // después, avisa ella (`pokedoc:lateral`).
   if (primeraVez) void montarAlbumesLaterales()
   // Lo que se añadió sin red (745): ahora que hay sesión y colección, va.
   if (primeraVez && esMia) {
@@ -7926,8 +5391,6 @@ async function cargarColeccion(duenoId, { primeraVez = false } = {}) {
   if (esMia && !modoTienda) guardarCopia(copiaDeColeccion(lineasTodo, (l) => nombreDe(cartaDeLineaTodo(l)), (l) => nombreDeSet(cartaDeLineaTodo(l)?.tcg_sets) || ''))
 }
 
-// La cola de lo añadido sin red (745), en orden; si se guardó algo, la
-// colección se vuelve a pedir para que salga con lo nuevo.
 let enviandoCola = false
 async function enviarCola() {
   if (enviandoCola || !sesion || navigator.onLine === false) return
@@ -7944,13 +5407,6 @@ async function enviarCola() {
   }
 }
 
-// ── Cambiar de catálogo (tanda 437) ──
-//
-// Todo lo que hay en memoria es DE UN MERCADO: las líneas, el mapa de
-// cartas, los precios, la lista de colecciones, la Pokédex, el álbum
-// abierto y la gráfica del valor. Se tira TODO y se vuelve a cargar — no
-// es una optimización que falte, es que quedarse con la mitad mezclaría
-// dos catálogos en la misma pantalla y nada daría error.
 async function cambiarVista(nuevo) {
   if (!VISTAS_VISIBLES.some((v) => v.id === nuevo) || nuevo === vista) return
   const antes = mercado
@@ -7959,74 +5415,28 @@ async function cambiarVista(nuevo) {
   try {
     localStorage.setItem(CLAVE_MERCADO, nuevo)
   } catch {
-    // En una ventana privada no se puede guardar. Se pierde la elección
-    // al recargar y ya está: no es motivo para no cambiar de catálogo.
   }
   pintarVistas()
-  // Los desplegables de idioma dependen del catálogo (tanda 472), y esto va
-  // ANTES del atajo de abajo: entre español e inglés no cambia el mercado
-  // pero SÍ cambia con qué idioma se añade, que es justo lo que pedía
-  // PINGU. Puesto después del `return`, el caso más común —cambiar de
-  // español a inglés— sería el único que no se arreglaría.
   prepararOpcionesDeFormulario()
-  // ATAJO, Y VA AQUÍ ARRIBA: entre español e inglés NO cambia el catálogo
-  // —son el mismo mercado, el occidental—, solo cuál de los dos nombres se
-  // enseña. Tirar la colección entera para volver a pedirla igual sería
-  // una espera por nada... pero además, puesto DEBAJO del vaciado de aquí
-  // abajo, repintaba sobre una memoria ya borrada y dejaba la pantalla en
-  // blanco. El orden ES la corrección.
   if (mercado === antes) return repintar()
   todosLosSets = null
-  // Las eras son POR MERCADO: quedarse con las del anterior rotularía la
-  // biblioteca japonesa con los nombres que PINGU puso a las occidentales.
   erasAMano = null
-  // La vista y «separar variantes» son TUYAS, no del catálogo (779): antes
-  // se volvían a «juntas» y a ninguna vista al cambiar de catálogo.
   album = { set: null, cartas: [], pagina: 0, soloFaltan: false, split: album.split, vista: album.vista, idioma: '', sentido: album.sentido }
   pokedex = null
   pokedexCargada = false
   especieAbierta = null
   historico = null
-  // Estas tres las vuelve a escribir `cargarColeccion` enseguida, así que
-  // parecen de sobra. No lo son: si la carga FALLA, su `catch` enseña el
-  // aviso y vuelve, y sin vaciarlas antes la pantalla se quedaría con la
-  // colección del catálogo anterior debajo del rótulo del nuevo.
   lineas = []
   cartas = new Map()
   guardados = new Map()
-  // `lineasTodo` y `cartasTodo` NO se vacían a propósito (tanda 485):
-  // cambiar de catálogo no cambia la colección entera, así que vaciarlas
-  // aquí dejaría el Panel en blanco durante la recarga —y si la recarga
-  // falla, para siempre— a cambio de nada. `cargarColeccion` las vuelve a
-  // pedir igual, y mientras tanto lo que hay sigue siendo verdad.
-  // Lo que se carga, en su sitio (912): el esqueleto del Panel solo en el
-  // Panel, y la estantería del otro catálogo deja paso a la suya sin
-  // empujar nada (antes se quedaba la vieja, rotulada con el catálogo nuevo).
   cargandoColeccion = true
   esqueletoDelPanel()
   if (pestania === 'album' && !album.set && $('mcEstanteriaRejilla')) $('mcEstanteriaRejilla').innerHTML = esqueletoDeSets(6)
-  // Lo escrito en Buscar se busca otra vez en el catálogo nuevo (969, PINGU:
-  // «busco Scyther en inglés, cambio a japonés y no se actualiza»).
   if (pestania === 'buscar' && $('mcBuscarTodo')?.value.trim()) void buscarEnTodo()
   await cargarColeccion(duenoActual)
 }
 
-// El mismo desplegable en los tres sitios donde se mira el catálogo: la
-// estantería, la lista de cartas y la Pokédex. Es UNO repetido y no tres
-// distintos, así que se pintan y se escuchan juntos — si se separan, un
-// camino se queda con el mercado viejo y lo enseña como si tal cosa.
-// SOLO LA BANDERA, sin texto: lo pidió PINGU y es como lo hace Dex. Es
-// la segunda excepción deliberada a la regla de «iconos, nunca emojis»
-// (la primera era la banderita del tono español) y tiene su motivo: una
-// bandera no es un icono de interfaz, es el nombre de un idioma, y
-// dibujar cuatro banderas a mano en SVG sería dibujar banderas peor.
-//
-// El nombre no se pierde: va en el `title` de cada opción y en el
-// `aria-label` del desplegable, que es lo que lee un lector de pantalla.
 function pintarVistas() {
-  // Con dos catálogos que se llaman como en la API, la bandera va CON el
-  // nombre (648): «Occidental» y «Japonés» (1368) se leen; una bandera sola
-  // dice un idioma, y lo que se elige ya no es un idioma.
   const opciones = VISTAS_VISIBLES
     .map((v) => `<option value="${v.id}" title="${escapeHtml(v.nombre)}">${escapeHtml(v.nombre)}</option>`)
     .join('')
@@ -8034,13 +5444,7 @@ function pintarVistas() {
     if (sel.innerHTML !== opciones) sel.innerHTML = opciones
     sel.value = vista
     sel.setAttribute('aria-label', `Qué catálogo se mira: ${laVista().nombre}`)
-    // Qué catálogo está puesto, para la hoja (desde la 1381 en `.mc-una-fila`
-    // se ve el slide de abajo, no el select).
     sel.dataset.cat = laVista().mercado === 'JP' ? 'ja' : 'occ'
-    // Lo que se VE (673): dos botones con la bandera dibujada. El select
-    // se queda escondido y sigue siendo quien manda: cada botón le pone
-    // su valor y dispara `change`, así que todo lo que escuchaba el
-    // select sigue funcionando igual.
     let seg = sel.nextElementSibling
     if (!seg?.classList.contains('seg')) {
       seg = document.createElement('span')

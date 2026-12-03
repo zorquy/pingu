@@ -1,11 +1,3 @@
-// PELLIZCAR LA REJILLA (731, X3 de la lista): con dos dedos, abrir agranda
-// las cartas (menos columnas) y cerrar las achica (más), entre 2 y 4, como
-// la galería del móvil. Se recuerda en este navegador.
-//
-// Va con eventos táctiles por lo mismo que la ficha (720): el puntero se
-// cancela en cuanto el navegador decide que el gesto es suyo. Y con dos
-// dedos sobre la rejilla el gesto es NUESTRO: se le quita al navegador, que
-// si no haría zoom de la página entera.
 export const COLUMNAS = { min: 2, max: 4 }
 const CLAVE = 'mc-columnas'
 
@@ -42,8 +34,6 @@ function columnasVistas(raiz) {
 }
 
 export function engancharPellizco(raiz, { win = window } = {}) {
-  // Solo con dedos: lo elegido en el móvil no puede dejar el escritorio,
-  // donde caben once, en cuatro columnas.
   if (!raiz || !win.matchMedia?.('(pointer: coarse)').matches) return
   const guardadas = columnasGuardadas()
   if (guardadas) ponerColumnas(raiz, guardadas)

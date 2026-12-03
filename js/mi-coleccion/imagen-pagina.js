@@ -1,8 +1,3 @@
-// «Presume de página» (tanda 1409, PINGU de las siete ideas: «presume tu
-// página, sí»): una página de un álbum tuyo en una imagen para redes, con el
-// marco común (`redes-marco.js`), sus cartas en su bolsillo —los huecos, como
-// huecos— y debajo sus tres colores, los mismos que enseña «Sugerir»
-// (`armonia.js`). Entra por `import()` desde el ⋯ del álbum.
 import { fotoParaElLienzo, dibujarCarta, redondeado } from '../imagen-compartir.js'
 import { pintarMarco, TEXTO } from '../redes-marco.js'
 import { cadenaDeEscaneo } from '../escaneo-carta.js'
@@ -42,8 +37,6 @@ export function medidasDeHoja(caja, { columnas, filas, conPaleta = true, apaisad
   return { w, h, pad, hueco, hoja: { x, y, w: hojaW, h: hojaH }, tira: { x, y: y + hojaH + entre, w: hojaW, h: tira } }
 }
 
-// Los colores: una tira con el peso de cada uno y su código dentro si cabe
-// (con nombres salía «azul · blanco · azul»: dos azules distintos se llaman igual).
 function pintarTira(ctx, paleta, { x, y, w, h }) {
   if (!paleta || !h) return
   const total = paleta.pesos.reduce((s, p) => s + p, 0) || 1
@@ -72,8 +65,6 @@ function pintarTira(ctx, paleta, { x, y, w, h }) {
   })
 }
 
-// El dibujo. `fotos`: una por bolsillo de la página (null = hueco), con su
-// `img` (o null si no llegó) y su `nombre`.
 export function pintarPagina(lienzo, { fotos = [], columnas = 3, filas = 3, nombre = '', pagina = 1, paleta = null, formato = 'historia' }) {
   const apaisada = formato === 'apaisada'
   const { ctx, caja } = pintarMarco(lienzo, {
@@ -123,8 +114,6 @@ export function paginasParaEnsenar(cartas, porPagina, vistas) {
   return vistas.filter((p) => cartas.slice(p * porPagina, (p + 1) * porPagina).some((c) => c?.id))
 }
 
-// La hoja de compartir con la página. `c`: { album, forma, cartaDe, nombreDe,
-// fotoDe (la pequeña de la armonía), paginas (índices desde 0) }.
 export async function compartirPagina(c) {
   const { porPagina, columnas, filas } = c.forma
   const paginas = paginasParaEnsenar(c.album.cartas, porPagina, c.paginas)

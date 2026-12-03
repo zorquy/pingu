@@ -1,10 +1,3 @@
-// «Sugerir» en un hueco, «Ordenar la página» y «Llenar los huecos» (tanda
-// 1407). Entra por `import()` desde albumes.js al pulsar: ni Mi colección ni la
-// portada bajan un byte más si no se usa. Lo puro está en armonia.js; aquí,
-// qué cartas se miran, la hoja y lo que se guarda.
-//
-// PINGU eligió (1407): solo con TUS cartas y en el navegador (sin migración),
-// verbos («Sugerir», «Ordenar»), y los colores de la página solo en la hoja.
 import { escapeHtml } from '../html.js'
 import { icons } from '../icons.js'
 import { hojaInyectada } from '../hoja.js'
@@ -13,12 +6,8 @@ import { sugerir, porqueDe, puntosDe, paletaDePagina, vecinasDe, ordenarPagina, 
 
 hojaInyectada('css/armonia.css')
 
-// Cuántas de tus cartas se miran de golpe: cada una es una foto pequeña
-// (unos 20 KB) que se lee una vez y queda guardada en el navegador.
 const TANDA = 96
 
-// Las que antes se miran: las del tipo de la página y las ilustraciones
-// (lo que la gente pone en un binder), luego el resto.
 const ARTE = /illustration|special|ultra|secret|hyper|full art|ilustraci|especial|alternat/i
 function prioridad(carta, tipos) {
   const t = (carta.types || []).some((x) => tipos.has(x)) ? 0 : 2
@@ -32,8 +21,6 @@ function tiposDe(cartas) {
   return new Set([...n].filter(([, v]) => v === max && max > 0).map(([k]) => k))
 }
 
-// Las cartas tuyas que pueden ir al álbum: las que no están ya en él, con
-// su ficha (las que no se conocen se piden a la base, de 150 en 150).
 async function candidatasDe(c, paginaCartas) {
   const dentro = new Set(c.album.cartas.map((x) => x?.id).filter(Boolean))
   const ids = c.misIds().filter((id) => !dentro.has(id))
@@ -197,8 +184,6 @@ export async function ordenarPaginas(c, paginas) {
   let cambiadas = 0
   for (const p of paginas) {
     const pag = await huellasDePagina(c, p)
-    // Una carta sin huella (foto que no se deja leer) se queda en su sitio:
-    // contarla como hueco la dejaría quieta y sin vecinas, que es lo justo.
     if (pag.huellas.filter(Boolean).length < 3) continue
     const { orden, antes, despues } = ordenarPagina(pag.huellas, columnas)
     if (despues >= antes - 1e-6) continue
@@ -211,9 +196,6 @@ export async function ordenarPaginas(c, paginas) {
   return { cartas, cambiadas }
 }
 
-// ── Llenar los huecos de las páginas que se ven ──
-// Con lo mejor de tus cartas, hueco a hueco: cada carta puesta cuenta ya para
-// el siguiente (la página va cogiendo su color).
 export async function llenarHuecos(c, paginas, { alAvanzar = null } = {}) {
   const { columnas, porPagina } = c.forma
   let cartas = [...c.album.cartas]

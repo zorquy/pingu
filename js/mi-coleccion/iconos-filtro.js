@@ -1,6 +1,3 @@
-// LOS DIBUJOS DE LOS FILTROS (tanda 1512, «como Dex»: el tipo de carta, el
-// orden y cada opción con su icono). Solo los baja Mi colección: la Poké Ball
-// no va en js/icons.js, que pesa en la portada.
 import { icons } from '../icons.js'
 import { marcaDeRarezaHtml } from '../rarezas.js'
 import { simboloDeTipoHtml } from './energias.js'
@@ -25,10 +22,6 @@ export function dibujoDeCategoria(nombre) {
   return ''
 }
 
-// El dibujo de UNA opción de filtro, venga de la pantalla que venga (1513):
-// la rareza con su sello, la energía con su símbolo redondo, el tipo de carta
-// con el suyo y la versión con la chapa de la web (la norma 1047c). La clave
-// es la de la hoja común (hoja-filtros.js) o la de la base (`rarity`…).
 export function dibujoDeOpcion(clave, valor) {
   if (clave === 'rareza' || clave === 'rarity') return marcaDeRarezaHtml(valor, { familia: true })
   if (clave === 'energia' || clave === 'types') return simboloDeTipoHtml(valor, { tam: 22 })
@@ -41,9 +34,6 @@ export function dibujoDeOpcion(clave, valor) {
   return ''
 }
 
-// EL TIPO DE ENTRENADOR CON SU DIBUJO (1521, PINGU: «el tipo de entrenador no
-// tiene icono: estadio, herramienta, objeto, partidario»). Por palabras, en
-// español o en inglés, que el catálogo trae de las dos.
 const ENTRENADOR = [
   [/partidari|seguidor|supporter/i, () => icons.users(18)],
   [/herramienta|tool/i, () => icons.paperclip(18)],
@@ -58,12 +48,8 @@ export function dibujoDeEntrenador(nombre) {
   return fila ? fila[1]() : icons.user(18)
 }
 
-// Las claves que van en FILAS (dibujo, nombre, cuenta y casilla, como la hoja
-// de Rareza de Dex); las demás, en pastillas con su dibujo delante.
 export const EN_FILAS = new Set(['rareza', 'rarity', 'tipo', 'category', 'version', 'variante', 'entrenador', 'trainer_type'])
 
-// Una opción en fila. `atributos` lleva lo que la pantalla escucha
-// (`data-grupo`, `data-valor`, `aria-pressed`…) ya escapado.
 export function filaDeOpcionHtml({ dibujo = '', nombre, cuenta = null, puesto = false, atributos = '' }) {
   return `<button type="button" class="chip-filtro mc-opcion-fila${puesto ? ' activa' : ''}" ${atributos}><span class="mc-seg-ico" aria-hidden="true">${dibujo}</span><span class="mc-seg-txt">${escapeHtml(nombre)}</span>${cuenta != null ? `<em class="mc-seg-cuenta">${cuenta}</em>` : ''}<span class="mc-seg-casilla" aria-hidden="true"></span></button>`
 }
@@ -84,12 +70,6 @@ export function dibujoDeOrden(id) {
   }[id] || ''
 }
 
-// MOSTRAR E IDIOMA, CON SU DIBUJO (1521, PINGU: «mostrar se ve horrible… los
-// idiomas no tienen bandera»). Cada pantalla pinta sus botones a su manera
-// (una expansión, Buscar, la Pokédex, el Mercado); esto los viste a todos al
-// abrir la hoja (fila-filtros.js): Mostrar en filas con su dibujo y su
-// redondel, como Dex, y cada idioma con su bandera. Se puede llamar las
-// veces que haga falta: lo ya vestido no se toca.
 const MOSTRAR = [
   [/^tod/i, () => icons.layoutGrid(18)],
   [/falt/i, () => MAS],

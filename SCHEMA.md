@@ -55231,6 +55231,12496 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1529 — Los porqués que vivían en el JS de Mi colección
+
+A2 de la propuesta «PokeDoc como una app», la segunda mitad de la 1528: lo
+mismo con `js/mi-coleccion.js` y los 88 módulos de `js/mi-coleccion/`. Eran
+más de la mitad de lo que se descarga: `mi-coleccion.js` comprimido pasa de
+**134,6 a 66,3 KB**, todos los de Mi colección de 535 a 324, y lo que baja la
+página al abrirse (sus 84 módulos fijos) de 449 a 320 KB. Los 1.631 porqués de
+varias líneas viven aquí, con su fichero y la línea de código que tenían debajo.
+
+Los mudó `herramientas/mudar-porques.mjs` con `acorn`: un `//` dentro de una
+cadena o de una plantilla no es un comentario, y cada fichero se compara entero
+(el árbol, sin posiciones) antes y después: si cambia, no se escribe. Las 173
+pruebas que leen esos ficheros, con y sin la tanda: dos rojos nuevos, la 558 y
+la 560, que encontraban su trozo de código por el TÍTULO de un comentario («UN
+ÚLTIMO INTENTO…», «SI ESO NO PUEDE SER UNA CARTA…»); ahora lo buscan por el
+código. Lo vigila `test-tanda-1529.mjs`. Y de paso, las precargas que faltaban
+de la 1526 y la 1527 (commit aparte).
+
+**S1529.1** · `js/mi-coleccion.js` · antes de `import { escapeHtml, getSession, getProfile, profileUrl, avatarStyle, getInitial } from '.`
+
+> /mi-coleccion: tus cartas, lo que valen y tu álbum (tanda 365).
+>
+> Tres pestañas:
+>   · Cartas: la lista, con su valor y el enlace a Cardmarket con el
+>     idioma, el estado y la versión de CADA línea ya filtrados.
+>   · Álbum: una colección entera como las páginas de un archivador de
+>     nueve bolsillos, con lo que tienes a color y lo que te falta en
+>     gris. Con «tocar para añadir», rellenarlo es ir tocando cartas.
+>   · Añadir: buscar una carta y guardarla.
+>
+> /mi-coleccion?u=<usuario> enseña la de otra persona si la ha hecho
+> pública, sin nada que se pueda tocar.
+
+**S1529.2** · `js/mi-coleccion.js` · antes de `import { tieneCJK, variantesDeMarcas } from './texto.js'`
+
+> Del módulo puro: `tcgdex.js` lo reexporta, pero esto no necesita nada de
+> aquel y pedírselo arrastraría el cliente de Supabase a quien lo importe.
+
+**S1529.3** · `js/mi-coleccion.js` · antes de `import { cadenaDeEscaneo, atributosDeEscaneo } from './escaneo-carta.js'`
+
+> El escaneo con su respaldo (tanda 370): TCGdex no tiene imagen de
+> muchas cartas viejas, y sin esto el bolsillo se quedaba en blanco.
+
+**S1529.4** · `js/mi-coleccion.js` · antes de `import { rarezaEs, rarezaDeCarta, rarezaCrudaDeCarta, marcaDeCartaHtml, categoriaEs, tipoE`
+
+> La rareza, en cristiano, para el reparto del resumen (tanda 374).
+> De las TABLAS, no del núcleo: `carta-nucleo.js` pinta la ficha entera,
+> y el barrido de la 299 sigue los imports —así que importarlo por una
+> rareza dejaba seis clases de `carta.css` huérfanas en esta página, que
+> no carga esa hoja.
+
+**S1529.5** · `js/mi-coleccion.js` · antes de `import * as datos from './mi-coleccion/datos.js'`
+
+> La marca de Cardmarket, dibujada (su CSS va en css/cardmarket.css, que
+> cargan esta página y la ficha de una carta).
+
+**S1529.6** · `js/mi-coleccion.js` · antes de `let lineasTodo = []`
+
+> ── EL PANEL ES GENERAL, LAS OTRAS CUATRO PESTAÑAS SON DEL CATÁLOGO
+> (tanda 485) ──
+>
+> PINGU: «cambio el idioma y pongo japonés […] y seguido me vuelvo al panel
+> y me sale solo mi colección en ese idioma. Está mal. Debería ser un
+> overall de todas las cartas que tengas independientemente del idioma. El
+> panel es general».
+>
+> Así que hay DOS colecciones en memoria y no una filtrada de dos formas:
+> `lineas`/`cartas` son del mercado elegido —y las pintan Cartas,
+> Expansiones, Carpetas y la Pokédex— y este par es TODO lo que tienes, y
+> lo pinta solo el Panel.
+>
+> OJO A LA CLAVE, que es la razón por la que no vale filtrar: `cartas` va
+> por id a secas y puede, porque mira un solo mercado. Con los cuatro
+> juntos eso se rompe — la clave de `tcg_cards` es (id, market) porque el
+> japonés comparte identificadores de set con el inglés (tanda 437), así
+> que `sv1a-1` son DOS cartas y un mapa por id se queda con una SIN DAR
+> NINGÚN ERROR. Este va por `claveDeCarta(id, market)`.
+
+**S1529.7** · `js/mi-coleccion.js` · antes de `const cartaDeLinea = (l) => cartas.get(l?.card_id)`
+
+> La carta de una línea, en cada una de las dos memorias. Van sueltas
+> porque los ayudantes del Panel las reciben como argumento: así el mismo
+> cálculo sirve para las dos y no hay dos versiones de «lo que te sobra»
+> que se puedan separar.
+
+**S1529.8** · `js/mi-coleccion.js` · antes de `const PESTANAS = ['cartas', 'album', 'carpetas', 'pokedex', 'resumen', 'buscar', 'cambios'`
+
+> Las cinco pestañas (tanda 408) y, al lado, los tres nombres viejos que
+> siguen llegando por enlace: no se borran, se REDIRIGEN a donde se ha
+> mudado cada cosa. Un `?ver=` que ya no existe no da error — abre la
+> primera pestaña y parece que el enlace estaba mal.
+> `mercado` (770): lo que da todo el mundo, la primera vista de Deseos y cambios.
+> `movimientos` y `ranking` (1171): las listas enteras de dos bloques del
+> Panel. Sin botón en el menú (se llega desde el Panel y se vuelve con la
+> miga), pero con dirección: se comparten y aguantan el atrás.
+> `anadidas` y `estadisticas` (1172): lo último que añadiste por días, y
+> las estadísticas que vivían plegadas.
+
+**S1529.9** · `js/mi-coleccion.js` · antes de `const MUDANZAS = { anadir: 'cartas', albumes: 'carpetas' }`
+
+> `cambios` ya NO se muda al panel (tanda 451): vuelve a tener pantalla
+> propia, así que su enlace de siempre lleva otra vez a donde dice.
+
+**S1529.10** · `js/mi-coleccion.js` · antes de `let pestania = PESTANAS.includes(pedida) ? pedida : MUDANZAS[pedida] || 'resumen'`
+
+> El PANEL es lo primero que se abre (tanda 436). PINGU: «el panel
+> debería ser lo primero que se abre cuando abres mi colección». Tiene
+> sentido: las otras cuatro pestañas son para hacer algo concreto —buscar
+> una carta, repasar un set, ver la Pokédex—, y el panel es para ver qué
+> tienes, que es a lo que entra uno cuando entra sin un plan.
+
+**S1529.11** · `js/mi-coleccion.js` · antes de `const modoCatalogo = document.body.dataset.modo === 'catalogo'`
+
+> ── EL CATÁLOGO PÚBLICO ES ESTA MISMA PANTALLA (tanda 649) ──
+>
+> /cartas es mi-coleccion.html generado con `<body data-modo="catalogo">`
+> (generar-cartas.mjs): la misma estantería, la misma expansión por
+> dentro y la misma ficha emergente. Lo que cambia con el modo es poco y
+> está todo detrás de este nombre: se enseñan TODAS las expansiones
+> aunque mires sin cuenta (la colección vacía y la ficha diciendo «entra
+> para añadirla»), la cabecera es la de una página pública y las pestañas
+> son dos (Expansiones y Buscar). Con cuenta, tu colección se carga igual
+> y la estantería enseña tu progreso. Y Mi colección CONSERVA su pestaña
+> de Expansiones: PINGU, «creo que es muy importante».
+
+**S1529.12** · `js/mi-coleccion.js` · antes de `const PESTANA_POR_DEFECTO = modoCatalogo ? 'album' : 'resumen'`
+
+> La pestaña por defecto es la que NO va en la dirección: compartir
+> /mi-coleccion o /cartas a secas tiene que abrir lo mismo que ve quien
+> lo comparte.
+
+**S1529.13** · `js/mi-coleccion.js` · antes de `let modoTienda = modoCatalogo && Boolean(tiendaRecordada())`
+
+> ── LA COLECCIÓN DE UNA TIENDA (1075) ES ESTA PÁGINA, /cartas, CON SU STOCK ──
+>
+> PINGU: «quitando el panel de los usuarios, podemos replicar cómo está el
+> panel de colección… que la tienda busque las cartas por expansión y desde
+> ahí añadirlas a stock». Una cuenta de tienda abre /cartas y ve el catálogo
+> entero con SU stock como «lo que tiene» (las líneas salen de
+> `tienda_stock`, js/mi-coleccion/datos.js), la Pokédex de más, y el «+»
+> mete en el stock. Se sabe ya al arrancar por la marca de la tienda (la
+> 1071) y se confirma con el perfil (`iniciarCatalogo`).
+
+**S1529.14** · `js/mi-coleccion.js` · antes de `let albumesAbiertos = false`
+
+> EL CATÁLOGO SE QUEDA EN LA FILA (1373). Hasta aquí se mudaba al título
+> (893 en /cartas, 1035 en Mi colección); ahora es la bandera de la fila de
+> Expansiones —buscar · bandera · Filtros—, también en el móvil.
+
+**S1529.15** · `js/mi-coleccion.js` · antes de `function irA(cambios, { push = true } = {}) {`
+
+> ── EL BOTÓN DE ATRÁS (tanda 468) ──
+>
+> PINGU: «en el PC estoy en mi colección, abro una expansión o un Pokémon,
+> le doy para atrás y no me lleva para atrás: me saca al inicio».
+>
+> Y era eso exactamente: TODA la navegación de esta página usaba
+> `history.replaceState`, que CAMBIA la entrada actual en vez de añadir
+> una. Así que el historial nunca tenía dónde volver dentro de la página y
+> el botón de atrás te sacaba a la anterior — que normalmente es el
+> inicio. Lo mismo con el gesto de deslizar en el móvil.
+>
+> Peor: abrir una expansión no tocaba la dirección SIQUIERA, así que
+> recargar te devolvía a la estantería y no se podía compartir el enlace
+> de una colección abierta.
+>
+> Ahora cada paso que CAMBIA lo que ves añade su entrada (`pushState`) y
+> `popstate` reconstruye la pantalla desde la dirección. El primer pintado
+> no empuja: la entrada de llegada ya existe.
+
+**S1529.16** · `js/mi-coleccion.js` · antes de `if (url.href === location.href) return`
+
+> Sin cambio, sin entrada: si no, pulsar dos veces la misma pestaña
+> dejaría dos entradas iguales y el botón de atrás no haría nada la
+> primera vez.
+
+**S1529.17** · `js/mi-coleccion.js` · antes de `function aplicarDireccion() {`
+
+> Reconstruye la pantalla desde la dirección. Es lo que corre al dar
+> atrás, y por eso NINGUNO de los pasos que da puede volver a empujar: se
+> les pasa `desdeHistorial` para que no lo hagan.
+
+**S1529.18** · `js/mi-coleccion.js` · antes de `function subirNivel() {`
+
+> SUBIR UN NIVEL (856): lo que hace el botón de volver de cada pantalla con
+> «dentro», y también Esc y tocar la pestaña en la que ya estás. Devuelve
+> si había algo que cerrar.
+
+**S1529.19** · `js/mi-coleccion.js` · antes de `irA({ dex: null })`
+
+> Y fuera de la dirección: si se queda, recargar vuelve a abrir la
+> especie que acabas de cerrar. Con `pushState` desde la 468, para
+> que el botón de atrás del navegador haga lo mismo que este.
+
+**S1529.20** · `js/mi-coleccion.js` · antes de `document.addEventListener('pokedoc:seccion-otra-vez', (e) => {`
+
+> Tocar «Cartas» en la barra de abajo estando ya aquí (860): sube un nivel
+> si hay uno abierto; si no, quita los filtros y lo buscado. La pestaña se
+> queda: es una pestaña, no un filtro. La barra sube arriba después.
+
+**S1529.21** · `js/mi-coleccion.js` · antes de `const VISTAS = [`
+
+> ── QUÉ CATÁLOGO SE MIRA (tanda 437) ──
+>
+> PINGU: «vamos a hacer que tengamos dos catálogos distintos… y después,
+> si seleccionas las japonesas». Ya están los cuatro en la base —el
+> occidental con 206 colecciones, el japonés con 186, el taiwanés con 98 y
+> el chino simplificado con 56—, así que esto no trae datos: deja de fijar
+> 'WEST' a mano en las diez consultas que lo tenían escrito.
+>
+> EL MERCADO ES DE TODA LA PANTALLA, no solo del catálogo. Quien elige el
+> japonés quiere ver SU colección japonesa, no sus cartas inglesas sobre
+> un catálogo japonés — y además hace falta que sea así: la clave de
+> `tcg_cards` es (id, market) porque el japonés comparte cuatro
+> identificadores de set con el inglés, de modo que el mapa `cartas`, que
+> va por la id a secas, mezclaría dos cartas DISTINTAS sin dar ningún
+> error. Mientras cada visita mira un solo mercado, ese choque no existe.
+>
+> Los cuatro son los que están importados (MERCADOS_A_IMPORTAR en
+> js/tcgdex.js). Los otros tres que admite la base —coreano, indonesio y
+> tailandés— no se ofrecen porque saldrían vacíos.
+> Y lo que se elige NO es un mercado, es una VISTA (tanda 438). PINGU:
+> «tendrías que meter español, inglés, japonés y chino». Eso son DOS ejes
+> y conviene no confundirlos, porque confundirlos es lo que lleva a
+> preguntarse si hay que meter también el alemán y el italiano:
+>
+>   - El MERCADO dice qué cartas EXISTEN. El occidental es UN catálogo
+>     publicado en ocho idiomas con las MISMAS cartas —el español
+>     comparte sus 154 identificadores de set con el inglés, el alemán
+>     153, el italiano 190: todos—. El japonés y los dos chinos sí son
+>     catálogos propios.
+>   - El IDIOMA dice cómo se ESCRIBE: `name_es` contra `name`.
+>
+> O sea que español e inglés son el MISMO catálogo con dos rótulos, y por
+> eso añadir alemán o italiano mañana es una línea en esta lista y ni una
+> carta más que importar. Mientras que japonés y chino traen su catálogo.
+>
+> El tradicional se queda fuera porque PINGU lo pidió. Queda apuntado que
+> es el que tiene catálogo DE VERDAD: 98 colecciones y 7.436 cartas,
+> contra las 56 y 877 del simplificado.
+> ── DOS CATÁLOGOS, COMO LA API (tanda 648) ──
+>
+> PINGU, con TCGGO delante: «ellos tienen dos apartados, Pokémon
+> occidental —con la bandera inglesa— y Pokémon japonés; es mejor hacerlo
+> así y dejarnos de filtros de español, inglés y japonés, porque es un
+> lío». Así que lo que se elige es el CATÁLOGO y nada más: el occidental
+> (en español, que es como se lee aquí; el idioma de cada copia se elige
+> al añadirla) y el japonés. La vista «en» no se borra —quien la tuviera
+> guardada vuelve al occidental, y el resto del código sigue sabiendo
+> de qué va— pero no se ofrece, igual que el chino desde la 509.
+
+**S1529.22** · `js/mi-coleccion.js` · antes de `{ id: 'es', bandera: '', nombre: 'Occidental', mercado: 'WEST', enEspanol: true },`
+
+> «Occidental» y «Japonés» desde la 1368 (PINGU: «con poner japonés está
+> bien… y occidental con algo que represente Occidente»).
+
+**S1529.23** · `js/mi-coleccion.js` · antes de `{ id: 'zh', bandera: '🇨🇳', nombre: 'Chino', mercado: 'CN', enEspanol: false, oculta: tru`
+
+> EL CHINO SE ESCONDE, NO SE BORRA (tanda 509). PINGU: «el chino no lo
+> borres, pero ocúltamelo, porque Scrydex no tiene chino, vamos por
+> ahora a obviar las colecciones chinas».
+>
+> Se queda la entrada entera con una marca en vez de quitarla, por tres
+> motivos: las cartas chinas que alguien tenga guardadas siguen
+> resolviendo su mercado y su idioma; `catalogo-asia` sigue
+> engordándolo en segundo plano, así que no se queda viejo; y volver a
+> enseñarlo es borrar UNA palabra. Quitar la fila habría dejado a quien
+> tuviera cartas chinas con filas que no saben de qué catálogo son.
+
+**S1529.24** · `js/mi-coleccion.js` · antes de `function vistaGuardada() {`
+
+> Se recuerda por navegador, no en el perfil: es cómo MIRAS la página, no
+> un dato tuyo, y quien colecciona las dos cosas cambia a menudo. El
+> try/catch no es por gusto — en una ventana privada `localStorage` lanza.
+
+**S1529.25** · `js/mi-coleccion.js` · antes de `return VISTAS_VISIBLES.some((x) => x.id === v) ? v : 'es'`
+
+> Una vista ESCONDIDA no se recupera de la memoria: quien estuviera
+> mirando el chino vuelve al español, que es lo que se pidió.
+
+**S1529.26** · `js/mi-coleccion.js` · antes de `function vistaDeDireccion() {`
+
+> Y LA DIRECCIÓN MANDA (656): `?catalogo=JP` abre el catálogo japonés
+> aunque la última vez se mirara el occidental. Es lo que hace que un
+> enlace de /lanzamientos a un set japonés abra ESE set y no «no existe».
+> No se guarda: es cómo se ha llegado, no lo que se ha elegido.
+
+**S1529.27** · `js/mi-coleccion.js` · antes de `let mercado = laVista().mercado`
+
+> `mercado` se queda como lo que es: el catálogo que se consulta. Lo
+> calcula la vista, así que las diez consultas de la 437 no se enteran.
+
+**S1529.28** · `js/mi-coleccion.js` · antes de `const IDIOMA_UNICO_DE_VISTA = { ja: 'ja', zh: 'zh' }`
+
+> ── CON QUÉ IDIOMA SE AÑADE LO MANDA EL CATÁLOGO (tanda 472) ──
+>
+> PINGU: «tenemos el filtro de idioma en todos los sitios… si yo tengo el
+> filtro en español y agrego una carta, se me está agregando en español.
+> Me gustaría que cuando cambiases el idioma en el menú, si yo pongo
+> inglés… esa carta debería añadirse en inglés. Lo mismo con la carta en
+> japonés, en chino… es un añadido de calidad de vida totalmente
+> necesario».
+>
+> Y es más que comodidad: en el catálogo JAPONÉS no existe una carta en
+> español, así que ofrecerlo era ofrecer algo que no se puede tener. Una
+> opción de la interfaz es una AFIRMACIÓN sobre lo que hay (la norma de la
+> 447), y esta decía que sí.
+>
+> Los dos ejes del comentario de arriba, otra vez: el MERCADO dice qué
+> cartas EXISTEN y el IDIOMA cómo se escriben. El occidental es UN
+> catálogo publicado en ocho idiomas, así que ahí se ofrecen todos; el
+> japonés y el chino son catálogos propios y ofrecen el suyo y nada más.
+
+**S1529.29** · `js/mi-coleccion.js` · antes de `return IDIOMAS.filter((i) => i.id !== 'zh' && i.id !== 'ko' && i.id !== 'nl')`
+
+> El chino fuera del catálogo chino no es que no se ofrezca por gusto:
+> una carta china no está en el catálogo occidental, así que no hay
+> ninguna a la que ponerle esa etiqueta.
+> Y el coreano igual (671): tiene precio, pero no hay carta coreana a la
+> que ponérselo en estos catálogos.
+> Y el neerlandés solo donde el set lo dice (956): llega por `idiomasParaAnadirEn`.
+
+**S1529.30** · `js/mi-coleccion.js` · antes de `function idiomaDeLaVista() {`
+
+> El idioma por defecto es EL DE LA VISTA. Los cuatro identificadores de
+> vista (`es`, `en`, `ja`, `zh`) coinciden a propósito con los de
+> `IDIOMAS`: si alguna vez deja de coincidir, el `|| lista[0]` evita que
+> se quede sin valor, pero lo que hay que arreglar es la coincidencia.
+
+**S1529.31** · `js/mi-coleccion.js` · antes de `const anadir = { carta: null, variante: null, base: null, idiomas: null, reglas: sinReglas`
+
+> Para EDITAR una línea que ya existe hace falta una lista distinta: la
+> que lleva además el idioma que esa línea tiene.
+>
+> Sin esto, abrir en el catálogo español una carta que apuntaste en
+> francés pintaría el desplegable en la primera opción —porque un
+> `<select>` cuyo valor no está entre sus opciones se queda con la
+> primera— y al guardar le cambiaría el idioma SIN QUE NADIE LO PIDIERA.
+> No daría ningún error: diría que tu carta francesa es española.
+> Las versiones que se le ofrecen a ESTA línea (tanda 563).
+>
+> Las de la carta, y encima la que la línea YA tiene aunque la carta no
+> la declare: un `<select>` cuyo valor no está entre sus opciones se
+> queda con la primera y al guardar escribe esa (tanda 472), así que
+> abrir una carta apuntada como «1.ª edición» de un set que TCGdex dice
+> que no las tiene se la habría cambiado a «normal» sin que nadie lo
+> pidiera. Y lo que no se sabe se ofrece entero: ver `variantes.js`.
+> ══════════════════════════════════════════════════════════════════
+> AÑADIR, COMO EN TCGGO (tanda 650)
+> ══════════════════════════════════════════════════════════════════
+>
+> PINGU: «yo agrego la primera copia en español y me pone tu copia en
+> español, pero después si quiero agregar una copia en inglés voy, cambio
+> el idioma, le doy a añadir en el panel de editar y me dice que ahora las
+> dos copias son inglesas. Eso está mal». El camino para añadir era el
+> formulario de EDITAR la línea que ya tenías, así que cambiar el idioma
+> ahí la reescribía. Añadir es otra cosa: una LÍNEA nueva, con su idioma,
+> y `datos.anadir` ya lo hacía bien — lo que faltaba era una puerta que
+> fuera a `anadir` y no a `actualizar`.
+>
+> La puerta es el «+» pegado a la carta, que abre este diálogo. Desde la
+> 748 (la C5 de su maqueta) va SIEMPRE al formulario: lo que ya tienes lo
+> dice la cabecera («Ya tienes 2»), sin un paso de «Añadir más» delante.
+
+**S1529.32** · `js/mi-coleccion.js` · antes de `const cartasDeFuera = new Map()`
+
+> La carta por su id, esté donde esté: en tu colección (los dos mapas),
+> en la expansión abierta o en lo último que devolvió el buscador. Una
+> que no tienes no está en `cartas` (la lección de la 418).
+> Y las de la especie abierta (694): el «+» de la Pokédex de una carta
+> que NO tienes no la encontraba en ningún sitio y no hacía nada.
+> Las cartas de un álbum que no son tuyas (767): las pasa albumes.js al
+> tocar su «+», para que la hoja de añadir las encuentre.
+
+**S1529.33** · `js/mi-coleccion.js` · antes de `const preciosDeFuera = new Map()`
+
+> Y las que piden Deseos y cambios (el Mercado, La quiero, Cruces), con sus
+> precios (939): se ponen también en `cartas` y `guardados`, que es donde
+> las leen, pero esos dos los SUSTITUYE `cargarColeccion`. Al recargar o al
+> volver atrás la colección llegaba después que el Mercado y se las llevaba
+> por delante: baldosas sin foto y la ficha en blanco. Aquí no las toca
+> nadie, y `cargarColeccion` las vuelve a poner.
+
+**S1529.34** · `js/mi-coleccion.js` · antes de `const DIBUJO_MAS = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="cu`
+
+> EL «+» PEGADO A CADA CARTA DE LA EXPANSIÓN (657). PINGU, con la rejilla
+> de TCGGO delante: «hay un plus en la carta; ese plus te lleva al pop-up.
+> Estaría bien que tenga un plus ahí la carta y darle para que te salte el
+> pop-up de agregar». Solo con sesión y en TU colección: sin cuenta no hay
+> a dónde añadir. Es un `role="button"` dentro del enlace de la carta, y el
+> manejador va en CAPTURA para ganarle al que abre la ficha.
+> El dibujo va en línea y no en js/icons.js: ese fichero lo baja la
+> portada, que no tiene sitio (CLAUDE.md).
+
+**S1529.35** · `js/mi-coleccion.js` · antes de `function masHtml(c, nombre, variante = null) {`
+
+> Con `variante`, el «+» es de ESA casilla (692): en «separar variantes»
+> el de la reverse añade una reverse, no una normal más. PINGU: «añadiendo
+> las variantes de reverse no se añade cada variante».
+
+**S1529.36** · `js/mi-coleccion.js` · antes de `function abrirAnadir(cardId, variante = null, base = null) {`
+
+> `base` (1240): la copia de la que se parte, para el «+» de una gradeada: la
+> hoja sale con su casa, su nota y su idioma puestos, y se cambia lo que no sea
+> igual (una PSA 9 y luego una PSA 10).
+
+**S1529.37** · `js/mi-coleccion.js` · antes de `if (!c) { showToast('No encuentro esa carta. Recarga la página y vuelve a intentarlo.', 'e`
+
+> Un «+» que no hace nada es un silencio (la 510): si la carta no está
+> en memoria o no hay sesión, se dice.
+
+**S1529.38** · `js/mi-coleccion.js` · antes de `const set = c.tcg_sets?.name ? c.tcg_sets : (todosLosSets || []).find((x) => x.id === c.se`
+
+> El set por su NOMBRE: las cartas de una expansión abierta traen de
+> `tcg_sets` solo el código y la serie, así que se busca en la lista.
+
+**S1529.39** · `js/mi-coleccion.js` · antes de `void idiomasDeSet(c.set_id, c.market || mercado).then((delSet) => {`
+
+> Los idiomas de SU set (911) llegan después y acotan los de la vista:
+> Plasma Blast sin español, una japonesa con coreano y chino.
+
+**S1529.40** · `js/mi-coleccion.js` · antes de `const versionesDeLaCarta = (c) => variantesParaEditar(c, anadir.variante || null)`
+
+> LAS VERSIONES DE LA HOJA (956, y desde la 1006 la versión manda): las de
+> la carta que salieron en ALGÚN idioma del set, sin aviso. Los idiomas en que
+> la elegida no salió se apagan (`pintarIdiomasDeAnadir`): la Unlimited de la
+> baraja de Treecko no deja elegir coreano. La versión pedida (la de la
+> casilla) entra en la lista aunque no se ofrezca (la 472).
+
+**S1529.41** · `js/mi-coleccion.js` · antes de `function aplicarVersionesDeAnadir() {`
+
+> Y al llegar un dato tarde, se repinta la versión: si la puesta sigue, se
+> queda; si no, la de la carta o la primera. Y con ella, los idiomas.
+
+**S1529.42** · `js/mi-coleccion.js` · antes de `let eleccion = null`
+
+> La lista «¿Cuál tienes?» de la hoja de añadir (922), montada la primera
+> vez que se abre.
+
+**S1529.43** · `js/mi-coleccion.js` · antes de `function pintarCartaDeAnadir(variante = $('mcAdVariante')?.value) {`
+
+> La carta de la hoja de añadir, con la foto de la versión elegida (934):
+> la metálica se ve metálica.
+
+**S1529.44** · `js/mi-coleccion.js` · antes de `function prepararAnadir() {`
+
+> El formulario: con el idioma que se recuerda para este catálogo (el del
+> álbum, tanda 461), el estado por defecto y la versión de la carta —la de
+> la casilla, si el «+» viene de una versión: lo que se pide es «una de
+> ESTAS», no «otra»—.
+
+**S1529.45** · `js/mi-coleccion.js` · antes de `$('mcAdEstado').innerHTML = opciones(ESTADOS, $('mcTocarEstado')?.value || ESTADO_POR_DEFE`
+
+> Los idiomas se pintan DESPUÉS de la versión (1006): el desplegable aún
+> tiene la de la carta anterior, que apagaría idiomas que aquí valen.
+
+**S1529.46** · `js/mi-coleccion.js` · antes de `const vs = versionesParaAnadir(c)`
+
+> Las versiones de ESA carta (563): con una sola no hay nada que elegir.
+> Las de todos los idiomas del set (1006).
+
+**S1529.47** · `js/mi-coleccion.js` · antes de `const propia = varianteDeCarta(c)`
+
+> Sin una pedida, la de la carta (948: con ediciones, la Unlimited y no la
+> 1.ª, que es la primera de la lista).
+
+**S1529.48** · `js/mi-coleccion.js` · antes de `eleccionDeVersion().abrir({ versiones: vs, puesta: anadir.variante, seSabe: seSabenVariant`
+
+> Y se elige ANTES (922): «¿Cuál tienes?» si hay varias y nadie ha dicho
+> cuál; directa si solo hay una o si se viene de una versión.
+
+**S1529.49** · `js/mi-coleccion.js` · antes de `const cajaGradeo = $('mcAdGradeoCaja')`
+
+> En una tienda, «¿Gradeada?» lo primero (1234): PSA, Beckett o CGC con su
+> nota; con cápsula el estado no aplica y se esconde.
+
+**S1529.50** · `js/mi-coleccion.js` · antes de `function pintarIdiomasDeAnadir(idiomas, puesto) {`
+
+> Los idiomas, con su bandera y de un toque: un `<select>` no admite la
+> bandera dentro, y es la bandera lo que se reconoce. Todos con su sigla
+> (912, PINGU: «prefiero que sean todos bandera + abreviación»; desde la
+> 748 el elegido llevaba el nombre entero y la fila cambiaba de ancho al
+> tocar). El nombre va en `aria-label` y en `title`.
+> Los de la versión elegida se pueden tocar; los demás, apagados (1006). Si
+> el puesto no vale para ella, pasa al primero que sí.
+
+**S1529.51** · `js/mi-coleccion.js` · antes de `if (navigator.onLine === false) {`
+
+> SIN RED (745): a la cola, y se guarda sola cuando vuelva. Antes de
+> intentarlo: con la red caída, `datos.anadir` tardaría en fallar y el
+> botón se quedaría pensando.
+
+**S1529.52** · `js/mi-coleccion.js` · antes de `if ($('mcEditor').open && cartaAbierta === c.id) abrirEditor(nueva)`
+
+> Y si la ficha de esa carta está abierta, pasa a ser la de la copia
+> que acabas de meter: lo que se acaba de hacer es tener la carta.
+
+**S1529.53** · `js/mi-coleccion.js` · antes de `function recordarLoUsado(linea) {`
+
+> LO ÚLTIMO QUE USASTE (1053): la hoja de añadir sale la próxima vez con el
+> idioma y el estado de esta. Se escribe en los desplegables escondidos de
+> `#mcTocarOpciones` y en su clave (el idioma, por catálogo: la 472), por su
+> `onchange`, que es quien sabe la clave. Un valor que el desplegable no
+> tiene no se pone: se quedaría con el primero (la 472).
+
+**S1529.54** · `js/mi-coleccion.js` · antes de `function avisarAnadida(c, linea, nueva) {`
+
+> El aviso de «añadida» con su Deshacer (712, C7). Lo que se deshace lo
+> decide `comoDeshacer` con lo que devolvió la base (ver el módulo).
+
+**S1529.55** · `js/mi-coleccion.js` · antes de `html: '${escaneo ? '<img ${escaneo} alt="" width="28" height="39" loading="lazy" />' : ''}`
+
+> Con qué se ha añadido (1053): el «+» recuerda lo último que usaste, y
+> el aviso lo dice para que no haya sorpresas.
+
+**S1529.56** · `js/mi-coleccion.js` · antes de `async function deshacerAnadida(plan, c, tachados = []) {`
+
+> Lo que deshace un «añadida» (712): la decisión la tomó `comoDeshacer`
+> con lo que devolvió la base. Devuelve si se pudo. Lo que ese añadir
+> tachó de «La quiero» (`tachados`, 1063) vuelve a la lista.
+
+**S1529.57** · `js/mi-coleccion.js` · antes de `if ($('mcEditor').open && cartaAbierta === c.id) abrirCarta(c.id)`
+
+> Deshecho desde la ficha abierta (757: es donde se suma una copia de
+> la que ya tienes), la ficha vuelve a decir lo que queda.
+
+**S1529.58** · `js/mi-coleccion.js` · antes de `let avisoDatos = null`
+
+> El bloque de precio de la ficha (589), suelto desde la 651 porque se
+> pinta dos veces: al abrir, y cuando llega el precio que no estaba.
+> Lo que el diálogo de «Avísame» (665) necesita de la carta ABIERTA: se
+> escribe en cada pintada, y el oyente —delegado y enganchado una vez— lo
+> lee al pulsar. Así la ficha puede cambiar de carta sin reenganchar.
+
+**S1529.59** · `js/mi-coleccion.js` · antes de `const idiomasDeLaFicha = new Map()`
+
+> Los idiomas de cada set (911), recordados por set para repintar las
+> tarjetas de precio cuando llegan: un idioma en el que salió y nadie vende
+> sale en gris (915).
+
+**S1529.60** · `js/mi-coleccion.js` · antes de `function idiomaDePrecioDeFicha(l, c, tuya) {`
+
+> El idioma del precio que se enseña (959): el de tu copia, o el tuyo si el
+> set salió en él; si no, el primero en que salió.
+
+**S1529.61** · `js/mi-coleccion.js` · antes de `if (tuya) pintarResumenDeCopia(l, precio)`
+
+> El resumen de tu copia (645), con los campos plegados: se abre para
+> mirar, y Editar los despliega.
+
+**S1529.62** · `js/mi-coleccion.js` · antes de `async function refrescarVersionesDeFicha(l, c, tuya) {`
+
+> LOS PRECIOS POR IDIOMA DE LAS VERSIONES, A DEMANDA (1028): lo pide
+> `datos.pedirVersionesAhora` (una vez por carta y visita, solo si falta
+> alguno) y, si la ficha sigue en esta carta (la 663), se repinta el precio
+> y la lista de versiones.
+
+**S1529.63** · `js/mi-coleccion.js` · antes de `const preciosPedidos = new Set()`
+
+> EL PRECIO DE UNA QUE NO TIENES (651). `guardados` son las filas de
+> precio de tu colección; de cualquier otra carta no hay nada en memoria,
+> y la ficha decía «Sin precio» de una carta que sí lo tiene. Se pide su
+> fila (una consulta) y, si tampoco dice nada, TCGdex en vivo; y si la
+> ficha sigue en esa carta, se repinta. Una vez por carta y visita.
+
+**S1529.64** · `js/mi-coleccion.js` · antes de `const actual = lineas.find((x) => x.id === $('mcEditor').dataset.linea) || l`
+
+> La línea de AHORA: si mientras tanto la has añadido, la ficha ya es
+> la de tu copia y es esa la que se repinta.
+
+**S1529.65** · `js/mi-coleccion.js` · antes de `function pintarAccionesDeFicha(l) {`
+
+> Las acciones de la ficha (650, losetas desde la 667): el «+», Editar si
+> la tienes y Avísame; y «Tienes N» en el resumen de tu copia.
+
+**S1529.66** · `js/mi-coleccion.js` · antes de `const deEsta = Number(l.cantidad) || 0`
+
+> «Tienes N» cuenta todas tus copias de la carta (915: «− Tienes 2 +»,
+> como en Dex); al lado, cuántas son de la que miras si no son todas.
+
+**S1529.67** · `js/mi-coleccion.js` · antes de `$('mcEdEditar')?.classList.toggle('hidden', !l.id)`
+
+> Editar sale si la línea es TUYA (l.id), aunque la cuenta de este
+> catálogo dé cero: desde el Panel se abre una carta de OTRO catálogo
+> (648) y sus líneas no están en `lineas`.
+
+**S1529.68** · `js/mi-coleccion.js` · antes de `const conCopia = Boolean(l.id)`
+
+> Sin copia, el «+» es el botón grande de añadir (abre la hoja de
+> siempre, que pregunta el idioma); con copia, suma otra igual a esta.
+
+**S1529.69** · `js/mi-coleccion.js` · antes de `async function sumarCopia(l, paso) {`
+
+> «− Tienes N +» (915), como en Dex: el «+» suma otra IGUAL a la que miras
+> (idioma, estado y versión) y lo dice con Deshacer; el «−» quita una, y la
+> última pasa por la pregunta de siempre (el cero del contador es quitarla).
+> Para otra distinta se toca «Tienes N» y «Añadir otra copia».
+
+**S1529.70** · `js/mi-coleccion.js` · antes de `function precioDeVersionEnFicha(l, id) {`
+
+> El precio de UNA versión en la hoja de versiones (915): el de su fila de
+> TCGGO si la tiene (la Quick Ball, la Reverse de un set viejo, 862), o el
+> de la carta para la versión que miras. Las demás impresiones no tienen
+> cifra propia (TCGGO no la da, 645) y van sin ella, no con una inventada.
+
+**S1529.71** · `js/mi-coleccion.js` · antes de `const fichaAncha = () => Boolean(window.matchMedia?.('(min-width: 761px)').matches)`
+
+> La ficha en el ordenador (921): un pop-up ancho, en dos columnas. Lo que
+> en el móvil se abre en su hoja, aquí va a la vista.
+
+**S1529.72** · `js/mi-coleccion.js` · antes de `function cerrarSubhojas() {`
+
+> Con el dedo, la lista de versiones y tus copias se abren en una hoja
+> encima de la ficha (921); esto las cierra por el mismo botón que las
+> abrió, que es quien sabe en qué estado deja su rótulo.
+
+**S1529.73** · `js/mi-coleccion.js` · antes de `function pintarVersionDeFicha(l, c) {`
+
+> LA VERSIÓN, EN UNA FILA (915): dice cuál miras y abre la lista de todas,
+> con un check en las que tienes y su precio cuando lo hay. Con una sola
+> versión, la fila no sale. Tocar una que tienes cambia la ficha a esa
+> copia; una que no, abre la hoja de añadir con esa versión puesta.
+
+**S1529.74** · `js/mi-coleccion.js` · antes de `lista.classList.toggle('hidden', !(fichaAncha() && versiones.length > 1))`
+
+> En el ordenador (921) la lista va siempre a la vista, en chips; en el
+> móvil se abre desde la fila, en su propia hoja.
+
+**S1529.75** · `js/mi-coleccion.js` · antes de `const icoFila = $('mcEdVersion')?.querySelector('.mc-fila-ico')`
+
+> La fila dice la versión también con su dibujo (930), en el hueco del
+> icono de la fila.
+
+**S1529.76** · `js/mi-coleccion.js` · antes de `function variantesQueExisten(carta, variante) {`
+
+> Para las chapas del bloque de precio (688): solo las que existen de
+> verdad y, si no se sabe, la de tu copia y nada más (con una sola no
+> salen). Las cuatro siguen en el desplegable de EDITAR, que es donde lo
+> sabes tú mejor que nosotros.
+
+**S1529.77** · `js/mi-coleccion.js` · antes de `function variantesConLasTuyas(carta, siNoSeSabe) {`
+
+> LAS VERSIONES DE UNA CARTA, MÁS LAS QUE TIENES (931). Desde que la Reverse
+> la dice TCGGO (`variantesDeCarta`), una carta de Ascended Heroes ya no la
+> ofrece; pero quien la apuntó como Reverse antes la sigue teniendo, y al
+> separar versiones su copia se quedaba sin casilla —tenerla y no verla—.
+> Lo que tienes sale siempre, detrás de las que existen.
+
+**S1529.78** · `js/mi-coleccion.js` · antes de `return [...hay, { id: variante, nombre: nombreDeVariante(variante) }]`
+
+> La que la línea ya tiene, aunque no se ofrezca (la 472): también una
+> versión de TCGGO cuyas filas no se han traído (862).
+
+**S1529.79** · `js/mi-coleccion.js` · antes de `function corregirConVersiones(conVersiones) {`
+
+> Las versiones de TCGGO de UNA carta (862), si no vinieron con su set:
+> para el diálogo de añadir y el editor. Dice si había alguna.
+> LA «NORMAL» QUE NO EXISTE, OTRA VEZ CUANDO LLEGAN LAS VERSIONES (1007).
+> PINGU, con el Reshiram de Legendary Treasures: copias suyas en «Normal» de
+> una carta que solo existe en Holo, y al separar versiones salían las dos
+> casillas. La 927 las corrige al cargar la colección, pero ahí la carta aún
+> no trae sus versiones de TCGGO y «Normal» parece valer; llegan después (con
+> el set, el buscador, la especie, la ficha) y nadie volvía a mirar. Se
+> corrige en memoria, como en la 927: guardar la copia la guarda ya en Holo.
+
+**S1529.80** · `js/mi-coleccion.js` · antes de `const suyas = filas.filter((f) => f.card_id === c.id)`
+
+> La de la lista puede haberlas pegado ya a esta misma carta: se dice igual
+> que las hay, que quien espera tiene que repintar.
+
+**S1529.81** · `js/mi-coleccion.js` · antes de `function versionesDeLaLista(lista) {`
+
+> LAS VERSIONES DE LO QUE HA VUELTO EL BUSCADOR (1003): en una expansión
+> llegan con el set, y del buscador la carta llegaba sin ellas; la ficha las
+> pedía al abrirse y con la base lenta se pintaba sin la Expansion Stamp del
+> Reshiram ex (PINGU: «sigue sin salir a la primera»). Se piden todas en una
+> consulta nada más volver la búsqueda, sin esperarlas para pintar la lista.
+> Devuelve cuándo están todas (las de antes de camino incluidas), para quien
+> pinta las versiones en la lista (1004).
+
+**S1529.82** · `js/mi-coleccion.js` · antes de `function pintarGradeo(guardado) {`
+
+> El gradeo son dos desplegables y un escape (tanda 563). El escape no
+> es un adorno: la columna llevaba texto libre desde la 365 y lo que
+> haya escrito ahí no se puede tirar ni «corregir» — vuelve tal cual.
+
+**S1529.83** · `js/mi-coleccion.js` · antes de `function pintarNotaDeGradeo(casa, nota = '') {`
+
+> La nota depende de la casa, así que se repinta cada vez que la casa
+> cambia. Y el desplegable de notas y el campo libre no son dos maneras
+> de lo mismo: solo se enseña UNO, el que la casa elegida pide.
+
+**S1529.84** · `js/mi-coleccion.js` · antes de `function idiomasParaEditar(idioma, delSet = null, market = vista === 'ja' ? 'JP' : 'WEST')`
+
+> En el catálogo japonés, los MISMOS que al añadir (1384, un usuario por
+> Twitter: «a la hora de editar una carta solo deja elegir japonés», y al
+> añadirla sí dejaba coreano y chino): la japonesa y, si su set los tiene, la
+> coreana y la china. `delSet` llega luego (`idiomasDeSet`).
+
+**S1529.85** · `js/mi-coleccion.js` · antes de `const claveDeIdioma = (id) => '${id}-${vista}'`
+
+> Lo que se eligió se recuerda POR CATÁLOGO y no a secas, y esa es justo
+> la mitad que faltaba (tanda 461 lo guardó en una clave única). Con una
+> sola clave, quien había elegido «español» una vez se lo llevaba al
+> catálogo inglés para siempre — que es el fallo que PINGU describe.
+
+**S1529.86** · `js/mi-coleccion.js` · antes de `let favoritos = null`
+
+> Las expansiones favoritas. TRES estados y no dos: `null` es «no se
+> sabe» —la migración no está puesta—, y entonces ni se pinta el grupo ni
+> sale la estrella. Un `new Set()` por defecto diría «no tienes ninguna»,
+> que es otra cosa.
+
+**S1529.87** · `js/mi-coleccion.js` · antes de `let cambios = null`
+
+> Los intercambios (tanda 376). El módulo entra por `import()` la
+> primera vez que se abre la pestaña: es la que menos se abre y no
+> tiene por qué pesar en la primera visita de nadie.
+
+**S1529.88** · `js/mi-coleccion.js` · antes de `let deseos = null`
+
+> el módulo que pinta
+> Lo que busco = «La quiero» (751). null = todavía no se sabe: el Panel
+> decía «0 cartas que buscas» hasta abrir Cambios, con la lista llena.
+
+**S1529.89** · `js/mi-coleccion.js` · antes de `datos.alTacharDeseos((filas) => {`
+
+> Lo que añades y estaba en «La quiero» sale de la lista (1063): `datos`
+> lo tacha al añadir, por el camino que sea, y aquí se quita de la memoria
+> para que el corazón y la pestaña lo digan sin recargar.
+
+**S1529.90** · `js/mi-coleccion.js` · antes de `let pokedex = null`
+
+> Lo último que devolvieron las dos RPC. Se guarda porque el botón de
+> escribir necesita las cartas de ESA persona para redactar el mensaje,
+> y volver a pedirlas sería una consulta por clic.
+> La Pokédex (tanda 381). El módulo entra por `import()` la primera vez
+> que se abre: se trae los 1.025 nombres de `sprites-pokemon.js` y no
+> tiene por qué pesar en la primera visita de nadie.
+
+**S1529.91** · `js/mi-coleccion.js` · antes de `let pdxSoloFaltan = false`
+
+> Dentro de una especie (tanda 577): solo las que me faltan, y en qué
+> idioma cuentan mis copias. Se vacían al abrir otra especie, como sus
+> filtros.
+
+**S1529.92** · `js/mi-coleccion.js` · antes de `const nombreDe = (c) => nombreDeCarta(c, { enEspanol: laVista().enEspanol }) || 'Carta'`
+
+> EN ESPAÑOL se pinta el traducido; en las demás vistas, el de la carta
+> (tanda 438). El inglés es además la CLAVE con la que se cruzan las
+> decklists y las reimpresiones, así que `name` nunca se toca: lo que
+> cambia es cuál de los dos se ENSEÑA.
+> Desde la 546 es `nombreDeCarta` quien decide, que es la ÚNICA puerta por
+> la que sale un nombre a la pantalla: esta línea no sabía que desde la 537
+> hay un nombre occidental, así que la biblioteca japonesa seguía en kanji
+> con el dato bueno guardado al lado.
+
+**S1529.93** · `js/mi-coleccion.js` · antes de `function aviso(html) {`
+
+> `porNumero` vive en `mi-coleccion/orden.js` desde la 427, con los otros
+> tres órdenes. Estaba aquí, y una constante copiada se separa sin que
+> nada lo cante (la lección de la 322): mejor una sola.
+
+**S1529.94** · `js/mi-coleccion.js` · antes de `const EN_VIVO_POR_VISITA = 40`
+
+> Las cartas sin precio guardado se piden a TCGdex en el momento, con
+> un tope: la función programada rellenará el resto en sus pasadas, y
+> pedir 500 fichas de golpe a un servicio gratuito no se hace.
+
+**S1529.95** · `js/mi-coleccion.js` · antes de `const SIN_VIVOS = new Map()`
+
+> «Sin precio guardado» es SIN CIFRAS, no sin fila (tanda 375): la
+> función programada guarda fila para toda carta que mira, así que
+> mirar solo si la fila existe dejaba fuera para siempre a las que
+> aquel día no tenían precio. Son justo las que hay que reintentar.
+
+**S1529.96** · `js/mi-coleccion.js` · antes de `const delCatalogo = lineas.map((l) => l.card_id)`
+
+> EL CATÁLOGO ELEGIDO PRIMERO Y LO DEMÁS DETRÁS (tanda 485). El Panel
+> suma la colección ENTERA, así que un precio que no se pida deja esa
+> carta en «sin precio» y el total de arriba más bajo del que es. Pero el
+> presupuesto por visita es el mismo, así que el orden importa: lo que
+> está EN PANTALLA se pregunta antes que lo que solo aparece en un total.
+
+**S1529.97** · `js/mi-coleccion.js` · antes de `let valorOficial = null`
+
+> ── El resumen ──
+>
+> Lo que vale la colección AHORA. Suelto desde la 377 porque lo piden
+> DOS sitios: la cifra de arriba y la cabecera de la gráfica del valor.
+> Sumarlo dos veces sería la forma más fácil de que un día dijeran
+> números distintos de lo mismo en la misma pantalla.
+> DE TODA LA COLECCIÓN (tanda 485), y aquí había un desajuste de antes:
+> el HISTÓRICO de la gráfica sale de `user_collection_value`, que se filtra
+> solo por `user_id` y por tanto YA era de todos los catálogos — mientras
+> que este punto, el de «ahora», era del catálogo elegido. Con el japonés
+> puesto, la gráfica subía dos años y se caía por un precipicio en el
+> último punto. No daba error: daba una gráfica que parecía decir que
+> acabas de perder tu colección.
+> La cifra de TU colección es la oficial (1206): la misma función y el mismo
+> resultado guardado que la portada (`datos.valorComoElPanel`). Mientras llega,
+> la misma cuenta con lo que hay en memoria (sin los `vivos`, que la oficial
+> no tiene), y al llegar se repinta la cifra y la gráfica.
+
+**S1529.98** · `js/mi-coleccion.js` · antes de `function pintarHero() {`
+
+> Quién eres y desde cuándo, que es lo que abre el panel de Dex y lo que
+> aquí era un título suelto. La fecha sale de TU LÍNEA MÁS ANTIGUA y no de
+> cuándo te registraste: dice desde cuándo coleccionas AQUÍ, que es lo que
+> significa en esta pantalla, y además no hace falta pedir una columna más.
+
+**S1529.99** · `js/mi-coleccion.js` · antes de `const todo = lineasTodo.length ? lineasTodo : lineas`
+
+> DE TODA LA COLECCIÓN, no del catálogo elegido (tanda 485). Con el
+> japonés puesto y sin cartas japonesas todavía, esto decía «Todavía no
+> has añadido ninguna carta» a alguien con 21.000 — y eso no es un filtro
+> que se note: es la cabecera de la página negando la colección entera.
+> Y la fecha, igual: desde cuándo coleccionas no depende del catálogo que
+> tengas abierto ahora mismo.
+
+**S1529.100** · `js/mi-coleccion.js` · antes de `function pintarResumen() {`
+
+> LAS CUATRO CIFRAS DE ARRIBA SON DE TODA LA COLECCIÓN (tanda 485), no
+> del catálogo elegido. Viven en la cabecera, que se ve en las cinco
+> pestañas, y lo que dicen es «cuánto tienes» — con el japonés elegido,
+> «Cartas: 312» cuando tienes 21.788 no es una cifra filtrada: es una
+> cifra FALSA debajo del rótulo «Mi colección».
+>
+> Lo del catálogo tiene su sitio y ya lo tiene: la estantería de
+> Expansiones mide cada colección, y las pestañas de Cartas y Pokédex son
+> del catálogo porque ahí es donde se va a MIRAR algo concreto.
+
+**S1529.101** · `js/mi-coleccion.js` · antes de `const sets = new Set(todo.map((l) => {`
+
+> Las colecciones DISTINTAS se cuentan con el mercado delante: el set
+> `sv1a` japonés y el `sv1a` inglés no son la misma colección, y sin el
+> mercado dos estanterías se contarían como una (tanda 485).
+
+**S1529.102** · `js/mi-coleccion.js` · antes de `resumenHero = { copias, distintas, sets, valor: euros(valor) }`
+
+> Y a mano, para «Mi colección en una imagen» (tanda 571): la imagen
+> dice LAS MISMAS cifras que la cabecera, no otras calculadas aparte.
+
+**S1529.103** · `js/mi-coleccion.js` · antes de `void pagado`
+
+> AQUÍ VIVÍA «Pagado» (fuera en la 440). Sigue existiendo, pero en su
+> sitio: la tarjeta «Lo que te costó» del panel, que además dice en
+> CUÁNTAS cartas lo has apuntado —que es el dato sin el cual un «Pagado:
+> 20 €» al lado del valor de la colección ENTERA se lee como un balance
+> y no lo es—. En la cabecera eran cinco cifras donde caben cuatro.
+
+**S1529.104** · `js/mi-coleccion.js` · antes de `pintarHero()`
+
+> Solo lo que hay que saber para leer el número de al lado (tanda 439).
+> La explicación larga de cómo se calcula el valor estaba aquí Y dentro
+> de la diapositiva, dos renglones encima de la primera carta.
+
+**S1529.105** · `js/mi-coleccion.js` · antes de `const cuantosCatalogos = new Set(todo.map((l) => l.market || MERCADO_POR_DEFECTO)).size`
+
+> Y LA NOTA DICE DE QUÉ HABLAN LAS CIFRAS (tanda 485). Dos números del
+> mismo sitio con dos alcances distintos —arriba toda la colección, en
+> Expansiones la del catálogo— se leen como una contradicción si nadie
+> lo dice. La frase solo sale cuando hay algo de más de un catálogo, que
+> es cuando la diferencia existe: decírselo a quien solo colecciona
+> occidental sería contarle un problema que no tiene.
+
+**S1529.106** · `js/mi-coleccion.js` · antes de `if (historico) void pintarValorEnElTiempo()`
+
+> Y LA GRÁFICA, QUE TAMBIÉN ENSEÑA ESE NÚMERO (tanda 458). PINGU: «¿cada
+> cuándo se actualiza la barra de los precios? Si yo añado o quito
+> cartas, el gráfico debería subir o bajar».
+>
+> Su último punto es el valor de AHORA, no la foto de las 4:07 — eso ya
+> era así— pero se pintaba una sola vez al abrir el panel, así que
+> añadir una carta movía la cifra de la cabecera y dejaba la gráfica
+> quieta: dos números distintos de lo mismo en la misma pantalla.
+>
+> Repintar no cuesta una consulta: el histórico está en memoria desde la
+> primera vez, y si todavía no ha llegado esta llamada no hace nada —la
+> suya lo pintará con el valor bueno—.
+
+**S1529.107** · `js/mi-coleccion.js` · antes de `function meterLinea(l, carta = null) {`
+
+> ══════════════════════════════════════════════════════════════════
+> La pestaña «Resumen» (tanda 374)
+> ══════════════════════════════════════════════════════════════════
+>
+> Las cuatro cifras de arriba dicen CUÁNTO tienes; esta pestaña dice QUÉ
+> tienes. Todo sale de lo que ya está guardado — ni una consulta más.
+> ── Meter, cambiar y quitar una línea: EN LAS DOS MEMORIAS (tanda 485) ──
+>
+> Desde que el Panel se pinta con la colección ENTERA y las otras cuatro
+> pestañas con la del catálogo, cada cambio local hay que hacerlo dos
+> veces. Había SEIS sitios que hacían `lineas.unshift(...)` a mano; con el
+> par nuevo, cada uno de los seis que se olvidara dejaría el Panel
+> diciendo lo de antes justo después de añadir una carta — y sin dar
+> ningún error, que es el fallo de esta casa.
+>
+> Por eso van aquí y no a mano: una función que no se puede hacer a medias.
+
+**S1529.108** · `js/mi-coleccion.js` · antes de `function albumCompleto() {`
+
+> ¿Tienes todas las del set numerado del álbum abierto? `null` si no se
+> sabe (sin álbum, sin cartas cargadas).
+
+**S1529.109** · `js/mi-coleccion.js` · antes de `function repetidas(ls = lineas, clave = (l) => l.card_id, busca = cartaDeLinea) {`
+
+> ── Las repetidas ──
+>
+> «tienes 3 · te sobran 2». Es la puerta a los intercambios: sin saber
+> qué te sobra no hay nada que ofrecer, y es la pregunta que se hace
+> cualquiera que abre una caja de cartas repetidas.
+>
+> Se cuenta por CARTA y no por línea: tres copias de la misma carta en
+> tres estados distintos son tres líneas y una sola carta repetida. Lo
+> que sobra es todo menos una.
+>
+> Y SE AGRUPA POR LA CLAVE DE LA CARTA, no por su id (tanda 485). En el
+> Panel, que ahora mira los cuatro catálogos, agrupar por id juntaría la
+> Charizard japonesa con la inglesa y las llamaría «repetidas»: son dos
+> cartas distintas y para quien colecciona eso no se parece ni de lejos.
+> Por eso el agrupador y el mapa usan LA MISMA clave — si fueran dos, una
+> diría que tienes dos copias y el otro no encontraría la carta.
+
+**S1529.110** · `js/mi-coleccion.js` · antes de `function masValiosas(cuantas = 10, ls = lineas, clave = (l) => l.card_id, busca = cartaDeL`
+
+> ── Lo más valioso ──
+>
+> Por el valor de UNA copia y no por el de la línea entera: diez cartas
+> de un euro no son «lo más valioso que tienes», son diez cartas de un
+> euro. Lo que se quiere enseñar es la pieza.
+
+**S1529.111** · `js/mi-coleccion.js` · antes de `function repartoPor(saca, ls = lineas, clave = (l) => l.card_id, busca = cartaDeLinea) {`
+
+> ── El reparto ──
+>
+> Cuántas cartas DISTINTAS por serie y por rareza. Distintas y no
+> copias: «tengo 40 de Espada y Escudo» se entiende; «tengo 78 contando
+> repetidas» no dice nada de la colección.
+
+**S1529.112** · `js/mi-coleccion.js` · antes de `function pTodo() {`
+
+> ── EL PANEL (tanda 410) ──
+>
+> PINGU: «el panel está desordenadísimo, lo de los cambios está ahí
+> abajo, es demasiado scroll para lo que es. Reordénalo, que tenga
+> sentido. Fíjate en Dex: te pone slides con toda la info, y le das a
+> ver todo y te saca todas las estadísticas».
+>
+> Así que el panel son TRES cosas y en este orden: una tira de tarjetas
+> que se desliza con lo que se viene a mirar, los cambios —que es lo
+> único del panel que pide hacer algo— y, detrás de un botón, las
+> estadísticas largas. Lo que antes ocupaba cuatro pantallas de
+> desplazamiento ahora cabe en una.
+> Y DE TODA LA COLECCIÓN, no del catálogo elegido (tanda 485). Los tres
+> ayudantes reciben con qué contar: `pTodo()` devuelve el trío —líneas,
+> clave y buscador— de la colección entera, y las otras pestañas siguen
+> llamándolos sin argumentos, que es su valor por defecto.
+
+**S1529.113** · `js/mi-coleccion.js` · antes de `const conMiles = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', useG`
+
+> La cifra grande de la cartera, con el punto de los miles SIEMPRE (747):
+> el español no lo pone a cuatro cifras y «4817,20 €» se lee mal.
+
+**S1529.114** · `js/mi-coleccion.js` · antes de `function fichasDeCartera() {`
+
+> Las tres fichas de la cartera (748): cuántas, cuántas distintas y de
+> cuántas expansiones. Las MISMAS cifras que la cabecera (`resumenHero`),
+> que son de toda la colección (la 485).
+
+**S1529.115** · `js/mi-coleccion.js` · antes de `return '<p class="mc-cartera-sub" aria-label="Tu colección en cifras"><span><b>${n(r.copia`
+
+> Una línea debajo de la cifra (925, el Panel tipo cartera): eran tres
+> casillas grandes con «1 carta · 1 distinta · 1 expansión».
+
+**S1529.116** · `js/mi-coleccion.js` · antes de `let repartoVersion = 0`
+
+> LO QUE VALE TODO: CARTAS MÁS PRODUCTOS (766, PR2; era la 762, que los
+> enseñaba aparte). Con productos, la cifra grande es la SUMA —la portada
+> suma lo mismo— y lo de cada parte va como LEYENDA dentro de la gráfica
+> (1278, PINGU eligió la D: la franja y las dos fichas de la 766 eran dos
+> líneas más y le quitaban sitio a la gráfica). El punto de «Cartas» es del
+> color de la línea, que es la de las cartas, así que lo dice sin escribirlo;
+> «Productos ›» lleva a la pestaña. El módulo entra solo si hace falta y una
+> pintada vieja no pisa a la nueva (la 663).
+
+**S1529.117** · `js/mi-coleccion.js` · antes de `let leyendaDeProductos = ''`
+
+> La leyenda ya montada: la gráfica se repinta entera al cambiar de rango y
+> la vuelve a poner (`ponerLeyendaDeProductos`, desde panel.js).
+
+**S1529.118** · `js/mi-coleccion.js` · antes de `function ponerLeyendaDeProductos() {`
+
+> Dentro del lienzo de la gráfica. Mientras la gráfica no ha llegado, espera
+> (la pondrá ella); si no hay lienzo —no se pudo pintar, o aún no hay dos
+> días de historia— va en su hueco de arriba para que el reparto no se pierda.
+
+**S1529.119** · `js/mi-coleccion.js` · antes de `lienzo.querySelector('.mc-reparto-leyenda')?.addEventListener('pointerdown', (e) => e.stop`
+
+> Tocar la leyenda no es leer la gráfica: sin esto, el dedo en
+> «Productos» saca el globo del día antes de navegar.
+
+**S1529.120** · `js/mi-coleccion.js` · antes de `const ctxPanel = {`
+
+> ── EL PANEL (895): vive en ./mi-coleccion/panel.js y entra por import() ──
+> Lo que necesita de aquí: el estado (por getter y setter, que cambia) y
+> unas funciones. Las de allí que se llaman desde aquí van por los puentes
+> de abajo, que cargan el módulo la primera vez.
+
+**S1529.121** · `js/mi-coleccion.js` · antes de `let cartaAbierta = null`
+
+> ── Pestaña «Cartas» ──
+> La carta que la ficha tiene abierta: el histórico llega tarde y no debe
+> pintarse encima de otra carta si se pasó de página mientras cargaba.
+
+**S1529.122** · `js/mi-coleccion.js` · antes de `if (l.gradeo) {`
+
+> La del gradeo va con el COLOR de la casa (tanda 563). PINGU pidió los
+> logos, y un `<option>` no admite imágenes y los logos de PSA, Beckett
+> o CGC son marcas de otros que habría que alojar: lo que sí se puede
+> es que la chapa se reconozca de un vistazo en una lista de 300.
+
+**S1529.123** · `js/mi-coleccion.js` · antes de `const doy = Number(l.cambio) || 0`
+
+> Y si la das, se ve AQUÍ (tanda 376). El dato se pone en el editor,
+> pero un dato que solo se ve abriendo el editor es un dato que se te
+> olvida que pusiste: en una lista de 300 cartas no sabrías cuáles
+> están a cambio sin abrirlas una a una.
+
+**S1529.124** · `js/mi-coleccion.js` · antes de `function notaDelValor(l, precio) {`
+
+> De dónde sale lo que vale tu copia (905): «tu valor», el precio de su
+> nota si es una gradeada con precio, o el aviso de que es una gradeada
+> y el número es el de la carta sin gradear.
+
+**S1529.125** · `js/mi-coleccion.js` · antes de `function notaDePrecio(l, precio) {`
+
+> De dónde sale el número, cuando no sale de donde debería. Un precio
+> prestado de la versión normal es MEJOR que un hueco —la carta vale
+> eso como poco— pero callarlo sería decir que el reverso vale eso, y
+> un reverso suele valer más (tanda 375).
+
+**S1529.126** · `js/mi-coleccion.js` · antes de `function lineaHtml(l) {`
+
+> Una carta de la colección: LA CARTA Y YA (tanda 392).
+>
+> PINGU, enseñando la app de Dex: «me gusta más cómo lo hacen ellos
+> porque es solo la imagen, y cuando le clicas te sale un pop-up con
+> toda la información».
+>
+> Y tiene razón por un motivo que no es de gusto: antes cada casilla
+> llevaba nombre, set, cuatro chips, el precio, su nota y dos botones.
+> Con trescientas cartas eso no es una colección, es una hoja de
+> cálculo con fotos — y el escaneo, que es lo único que de verdad
+> reconoces de un vistazo, quedaba del tamaño de un sello entre tanto
+> texto.
+>
+> Lo que se enseña encima es solo lo que NO se ve mirando la carta: la
+> cantidad (una carta repetida no se distingue de una suelta) y la
+> variante, cuando no es la normal (el reverso holo y el normal son la
+> misma ilustración). Todo lo demás vive en la ficha, a un toque.
+>
+> La ficha es el diálogo que ya existía desde la 369 con la foto, el
+> nombre, el set, el precio, Cardmarket y los campos. Estaba escondido
+> tras un botón «Editar» en cada fila: lo mismo que pedía PINGU, pero
+> sin que nadie lo encontrara.
+
+**S1529.127** · `js/mi-coleccion.js` · antes de `const variante = l.variante !== 'normal' ? varianteDe(l.variante).nombre : ''`
+
+> Solo para la ETIQUETA que lee quien no ve la carta: lo que se PINTA es
+> la chapa de encima (tanda 461), que sale siempre. Aquí se calla cuando
+> es la normal porque decir «Pikachu, Normal» en voz alta no añade nada.
+
+**S1529.128** · `js/mi-coleccion.js` · antes de `const etiqueta = '${nombreDe(c)}${nombreDeSet(c?.tcg_sets) ? ', ${nombreDeSet(c.tcg_sets)}`
+
+> La etiqueta la lee quien no ve la carta, así que lleva lo que la
+> imagen dice sin palabras: qué es, de dónde y cuántas.
+
+**S1529.129** · `js/mi-coleccion.js` · antes de `'<span class="mc-carta-sinfoto">${escapeHtml(nombreDe(c))}${`
+
+> EL NOMBRE VA SIEMPRE DEBAJO, y la imagen encima (tanda 441).
+>
+> Antes era un «o esto o lo otro»: con escaneo, la imagen; sin
+> escaneo, el nombre. El caso que faltaba es el de en medio —hay
+> dirección PERO NO RESPONDE—, y es de lejos el más común: la
+> cadena de respaldo se queda sin sitios, el `onerror` quita la
+> imagen y el botón se queda vacío. No es un hueco de cero
+> píxeles (el `aspect-ratio` del botón lo reserva desde la 321),
+> es algo peor de explicar: un rectángulo INVISIBLE que sí se
+> puede pulsar. Y ahora mismo le pasa a cientos de cartas, que
+> es lo que PINGU viene diciendo desde hace tandas.
+>
+> Poniendo el nombre DEBAJO y la imagen ENCIMA no hace falta
+> inventar nada al fallar: basta con que la imagen se quite y
+> debajo aparece el nombre, que es lo que ya se pintaba cuando
+> no había dirección. Cero cadenas montadas dentro de un
+> `onerror` —que con un apellido como «Boss's Orders» es justo
+> donde se rompen las comillas—.
+
+**S1529.130** · `js/mi-coleccion.js` · antes de `const filtros = filtrosVacios()`
+
+> ── Los filtros de chips (tanda 399) ──
+>
+> PINGU, enseñando Dex: su panel lleva tipo de carta, energía y rareza en
+> chips. Nosotros teníamos tres desplegables y ya no cabían.
+>
+> Los grupos se arman con lo que hay EN TU colección y no con una lista
+> escrita a mano: una lista ofrece rarezas que no tienes y se queda sin
+> las que salgan mañana (la lección de la tanda 323). Si de un grupo solo
+> sale un valor, el grupo no se pinta: un filtro con una sola opción no
+> filtra nada.
+
+**S1529.131** · `js/mi-coleccion.js` · antes de `const AYUDAS = {`
+
+> Las traducciones y los descodificadores que los grupos y los órdenes
+> necesitan. Van en un objeto y no sueltos porque `filtros.js` NO importa
+> nada del navegador a propósito —así se prueba en Node—, y lo que no
+> importa hay que dárselo.
+
+**S1529.132** · `js/mi-coleccion.js` · antes de `function pintarHojaOrden() {`
+
+> La hoja de ordenar, con el elegido marcado. El rótulo del botón de la
+> barra se repinta aquí mismo: son la misma información y tenerla en dos
+> sitios que se actualizan por separado es cómo se desincronizan.
+
+**S1529.133** · `js/mi-coleccion.js` · antes de `const flecha = $('mcOrdenFlecha')`
+
+> La flecha dice el sentido sin gastar una palabra, que en una barra que
+> se desliza es sitio que no hay.
+
+**S1529.134** · `js/mi-coleccion.js` · antes de `function pintarGruposDeChips() {`
+
+> LOS CHIPS, EN LA HOJA COMÚN (1055): cada grupo va a su sitio de
+> `ORDEN_DE_LA_HOJA` (lo de la carta delante, lo de tu copia detrás de la
+> raya), con el nombre de `TITULO_DE_LA_HOJA`.
+
+**S1529.135** · `js/mi-coleccion.js` · antes de `const clave = claveEnLaHoja(g.id)`
+
+> Rareza, tipo de carta y versión en FILAS con su dibujo y cuántas tienes
+> (1513, como en una expansión); las energías con su nombre al lado.
+
+**S1529.136** · `js/mi-coleccion.js` · antes de `const marca = g.id === 'rareza' ? marcaDeRarezaHtml(v, { familia: true }) : g.id === 'ener`
+
+> La MARCA de la rareza delante del nombre (tanda 463): una rareza
+> se reconoce por su dibujo antes que por su nombre, y es lo que
+> lleva impreso la carta en la esquina — o sea, la forma de
+> comprobar que lo que dice la web es lo que tienes en la mano.
+> Y el SÍMBOLO de la energía delante de su tipo (714): se reconoce
+> antes que la palabra, igual que la marca de una rareza.
+
+**S1529.137** · `js/mi-coleccion.js` · antes de `function cuantosFiltros() {`
+
+> Cuántos filtros hay puestos, para la chapa del botón: sin ella, un
+> filtro olvidado parece una colección que ha encogido.
+
+**S1529.138** · `js/mi-coleccion.js` · antes de `function rangoDePrecio() {`
+
+> El rango de precio por copia (714). Un campo vacío es «sin límite»; con
+> los dos al revés (desde 50, hasta 5) se entienden al derecho.
+
+**S1529.139** · `js/mi-coleccion.js` · antes de `function topeDePrecio() {`
+
+> LOS DOS TIRADORES del precio (748, la C6 de su maqueta). El tope es lo
+> que vale la copia más cara que tienes, redondeado: un deslizador de 0 a
+> 10.000 € para una colección de cartas de 2 € no deja elegir nada. Los
+> campos de «Desde» y «Hasta» siguen mandando —se pueden escribir— y los
+> tiradores se ponen a lo que digan; en un extremo, el campo queda vacío,
+> que es «sin límite».
+
+**S1529.140** · `js/mi-coleccion.js` · antes de `function rotularVer(id, n, { mas = false } = {}) {`
+
+> «Ver 42 cartas» (714, C6): el botón del panel dice lo que vas a ver
+> antes de cerrarlo. Con cero, lo dice también: cerrar para encontrarte
+> una pantalla vacía es lo que había antes.
+
+**S1529.141** · `js/mi-coleccion.js` · antes de `$('mcFiltrosQuitar')?.classList.toggle('hidden', n === 0 && !$('mcBuscar')?.value)`
+
+> La chapa de quitarlo todo cuenta también el texto buscado: para quien
+> mira, «lo que estoy filtrando» incluye lo que ha escrito.
+
+**S1529.142** · `js/mi-coleccion.js` · antes de `return ordenarLineas(filtradas, ordenElegido, sentidoElegido, AYUDAS)`
+
+> El orden vive en `js/mi-coleccion/filtros.js`, sin DOM, para poder
+> probarlo en Node. Y el sentido NO es un `reverse()` de la lista ya
+> ordenada (tanda 449): lo que no se sabe —una carta cuyo ilustrador
+> todavía no ha curado `cartas-detalle`— tiene que quedarse al final
+> MIRE COMO SE MIRE, y un `reverse()` la subiría la primera.
+
+**S1529.143** · `js/mi-coleccion.js` · antes de `function escalonarLlegada(caja) {`
+
+> LA LLEGADA ESCALONADA (787, MV6). Cuando la rejilla sale del esqueleto (la
+> primera pintada, no cada repintado), las cartas de la primera pantalla
+> entran una detrás de otra, 45 ms cada una. El hueco ya estaba reservado:
+> solo cambia la opacidad y un desplazamiento de 8 px, cero saltos.
+
+**S1529.144** · `js/mi-coleccion.js` · antes de `let columnaFiltros = null`
+
+> La columna de filtros del ordenador (738): con ella a la vista, los
+> chips se repintan con la colección, que en una hoja se hacía al abrirla.
+
+**S1529.145** · `js/mi-coleccion.js` · antes de `let cartasPendientes = false`
+
+> La rejilla de Cartas no se pinta mientras no se ve (1525): al cargar se
+> rehacía entera (y sus fotos) estando en el Panel, la Pokédex o Cambios.
+> Se pinta al abrir Cartas.
+
+**S1529.146** · `js/mi-coleccion.js` · antes de `const conMenuAlLado = () => document.documentElement.classList.contains('mc-menu-al-lado')`
+
+> ── Arrastrar a un álbum de la barra lateral (741) ──
+> Solo con el menú en la lateral (pantalla ancha y ratón): en un móvil,
+> `draggable` se comería la pulsación larga de la selección (713).
+
+**S1529.147** · `js/mi-coleccion.js` · antes de `let caja = $('mcLatAlbumes')`
+
+> Detrás del menú y no dentro: el menú es una lista de pestañas, y un
+> álbum no es una pestaña.
+
+**S1529.148** · `js/mi-coleccion.js` · antes de `function pintarCuantas(cuantas) {`
+
+> Cuántas estás viendo (tanda 441). Dice «9 de 12» SOLO cuando hay algo
+> filtrado: un «12 de 12» es ruido, y además la cuenta de la colección
+> entera ya está en la cabecera. Lo que faltaba era el caso en que la
+> rejilla se acorta y nada explica por qué.
+
+**S1529.149** · `js/mi-coleccion.js` · antes de `filaDeCartas?.actualizar({ conPreparar: true })`
+
+> Con la colección ya aquí, los botones de la fila saben qué enseñar
+> (1513): al montarse aún no había cartas y Rareza, Tipo y Versión no salían.
+
+**S1529.150** · `js/mi-coleccion.js` · antes de `function pintarColumnaSets() {`
+
+> «Tus expansiones» (740, D2): la misma elección que el desplegable, en una
+> lista con cuántas tienes de cada una, de la que más a la que menos. El
+> desplegable sigue mandando: la lista lo cambia y escucha lo que diga.
+
+**S1529.151** · `js/mi-coleccion.js` · antes de `let vecindario = null`
+
+> ── Editar una línea ──
+> La ficha de una carta, la tengas o no (tanda 418).
+>
+> PINGU: «en una expansión, cuando clicas en una carta te lleva a la
+> ficha completa, pero debería ser igual que en la Pokédex y en todo lo
+> que tenemos en mi colección: que te abra el pop-up con toda la info y
+> después un botón para ir a la ficha completa».
+>
+> Para una carta que no tienes no hay línea que editar, así que se monta
+> una de mentira SOLO para pintar —no se guarda nunca— y en vez del
+> bloque de «tu copia» sale el de añadirla.
+> ── Moverse por la ficha sin cerrarla (tanda 422) ──
+>
+> El vecindario es la LISTA que estabas mirando cuando abriste la ficha,
+> leída del DOM en ese momento. Se lee del DOM a propósito y no de los
+> datos: la rejilla ya está filtrada y ordenada por quien mira, así que
+> «la siguiente» es la de al lado EN LA PANTALLA y no la siguiente de una
+> lista que nadie ve. Y así el mismo mecanismo vale para las tres
+> rejillas sin que ninguna tenga que contarle nada.
+>
+> Guarda IDs y no elementos: entre una flecha y la siguiente la rejilla
+> puede repintarse (bajas una copia a cero) y los elementos de antes ya
+> no estarían en la página.
+
+**S1529.152** · `js/mi-coleccion.js` · antes de `const llaveDeVecino = (carta, variante) => (variante ? '${carta}|${variante}' : carta)`
+
+> Con «Separar versiones» la misma carta sale una vez por versión (las tres
+> ediciones del Charizard, 935): la llave es carta y versión, o la flecha
+> volvía a abrir la misma copia y la foto no cambiaba.
+
+**S1529.153** · `js/mi-coleccion.js` · antes de `await cerrarGuardadoPendiente()`
+
+> Lo que estabas escribiendo se guarda ANTES de cambiar de carta. El
+> guardado va con retardo, así que sin esto el temporizador saltaría ya
+> con la ficha de OTRA carta puesta: se perdería lo escrito en esta y
+> se reescribiría la de al lado con sus propios valores.
+
+**S1529.154** · `js/mi-coleccion.js` · antes de `function pintarPasosDeLaFicha() {`
+
+> El mando de la ficha: dónde estás y si hay a dónde ir. Con UNA sola
+> carta detrás no se pinta nada: dos flechas apagadas y un «1 de 1» son
+> tres cosas que ocupan sitio para decir que no hay nada que hacer — y
+> pasa de verdad, en cuanto el buscador deja una sola carta.
+
+**S1529.155** · `js/mi-coleccion.js` · antes de `function abrirCarta(cardId, carta = null, variante = null) {`
+
+> `variante`: la de la casilla que se ha tocado en «Variantes» (922). Abre
+> TU copia de esa versión o, si no la tienes, la ficha EN esa versión —con
+> «Añadir» de esa—; antes abría la que tuvieras y el «+» sumaba otra de esa.
+
+**S1529.156** · `js/mi-coleccion.js` · antes de `const miaDeTodo = lineasTodo.find((x) => x.card_id === cardId) || null`
+
+> La carta puede no estar en `cartas`: ese mapa es el de TU colección,
+> y aquí se abre cualquiera. Se busca donde esté a la vista —la
+> colección abierta o la especie abierta— y se guarda, que es lo que
+> lee todo lo que pinta la ficha.
+> Y en la colección ENTERA (648): desde el Panel se abre lo último que
+> añadiste aunque sea de otro catálogo. Primero la línea del catálogo
+> que miras —dos catálogos pueden compartir id— y si no, la que sea.
+
+**S1529.157** · `js/mi-coleccion.js` · antes de `if (encontrada && !cartas.has(cardId) && (!encontrada.market || encontrada.market === merc`
+
+> Al mapa del catálogo solo entra lo que es de ese catálogo: una
+> española metida en el mapa japonés se pintaría como japonesa.
+
+**S1529.158** · `js/mi-coleccion.js` · antes de `abrirEditor({ id: null, card_id: cardId, cantidad: 0, idioma: idiomaDeLaVista(), estado: E`
+
+> El idioma de una carta NUEVA sale del catálogo que miras, no de la
+> primera opción de la lista (tanda 472): en el catálogo japonés
+> `IDIOMAS[0]` es el español, y una carta japonesa en español no existe.
+> La versión y el estado, los de VERDAD (tanda 564): `ESTADOS[0]` es
+> Mint, no Near Mint, así que la ficha de una carta que no tienes
+> enseñaba un estado que no es con el que se iba a añadir; y la versión
+> era «normal» aunque la carta solo exista en holo.
+
+**S1529.159** · `js/mi-coleccion.js` · antes de `function pintarFotoDeFicha(c, l) {`
+
+> La foto de la ficha, en su función (934) para repintarla cuando llegan las
+> versiones de la carta: una versión a mano trae la suya (la metálica de la
+> UPC no se parece a su Charizard de Base Set).
+
+**S1529.160** · `js/mi-coleccion.js` · antes de `const fondo = $('mcEdFondo')`
+
+> El holo se monta sobre el envoltorio recién pintado. A demanda, como
+> en /carta: con el dedo o con «menos movimiento» puesto no se monta
+> nada, así que tampoco hace falta bajar el módulo.
+> Detrás de la carta, sus propios colores difuminados (921, como Dex): el
+> fondo es la foto que acaba de cargar, la que haya salido de la cadena.
+
+**S1529.161** · `js/mi-coleccion.js` · antes de `function escaneoDeVersion(c, variante, calidad = 'low') {`
+
+> La cadena de fotos de una carta en una versión (934): la de la versión
+> primero, si la tiene, y detrás la de la carta, por si aquella no carga.
+
+**S1529.162** · `js/mi-coleccion.js` · antes de `const c = cartas.get(l.card_id) || cartaDeLineaTodo(l)`
+
+> La carta del catálogo que se mira, o la de la colección ENTERA (648):
+> desde el Panel se abre cualquiera de tus cartas, y si estabas mirando
+> el japonés una española no estaba en `cartas` — la ficha salía sin
+> foto, sin precio y sin TCGplayer, sin error. Es el fallo que PINGU
+> describió: «cambio a japonés, vuelvo al panel y deja de cargar todo».
+
+**S1529.163** · `js/mi-coleccion.js` · antes de `const tuya = Boolean(l.id)`
+
+> Sin `id` es una carta que no tienes: el bloque de tu copia no pinta
+> nada y lo que hace falta es poder añadirla.
+
+**S1529.164** · `js/mi-coleccion.js` · antes de `const seguirAbierto = d.open && cartaAbierta === l.card_id && !$('mcEdCopiaBloque')?.class`
+
+> El bloque de tu copia solo se ve con Editar desplegado (669, PINGU:
+> «solo lo sacaría cuando le des a editar; si no, se oculta el precio»).
+> Abrir una carta lo pliega: la ficha se abre para MIRAR.
+> …salvo que la ficha YA esté abierta en esta misma carta con el bloque
+> desplegado (cambiar a otra copia tuya, añadir una más): entonces se
+> queda como está, que cerrarlo bajo el dedo sería peor.
+
+**S1529.165** · `js/mi-coleccion.js` · antes de `$('mcEdEntrarBloque')?.classList.toggle('hidden', Boolean(sesion))`
+
+> Sin cuenta (tanda 649): en el catálogo público, o mirando la
+> colección pública de alguien, la ficha se abre igual — y en vez del
+> botón de añadir dice cómo tener una colección donde añadirla. El
+> `volver` es ESTA página, para que al entrar se siga donde se estaba.
+
+**S1529.166** · `js/mi-coleccion.js` · antes de `pintarFotoDeFicha(c, l)`
+
+> La carta, a la vista (tanda 369): el escaneo, el nombre y de qué
+> colección es. Antes la ventana solo decía el nombre en un título, y
+> con dos impresiones de la misma carta en la colección no había forma
+> de saber cuál estabas tocando hasta guardar.
+> La imagen de la ficha va en GRANDE (tanda 395). Antes se reutilizaba
+> la miniatura de la rejilla: a 380 px de ancho, una imagen pensada
+> para 140 se ve borrosa, y la carta es justo lo que has venido a
+> mirar. `high` es la misma que usa la ficha de /carta.
+>
+> Y con el holo encima, que es lo que pidió PINGU: la carta se inclina
+> siguiendo al ratón y le corre el brillo por encima. El envoltorio
+> `.carta-scan-holo` y el `data-brillo` son los mismos que allí —si
+> fueran otros, el día que alguien toque el efecto arreglaría una
+> pantalla y dejaría la otra a medias.
+> Esta imagen va `eager` a propósito y no diferida como las de la
+> rejilla: es la carta que ACABAS de pulsar, así que diferirla es
+> retrasar lo único que has pedido. Es la misma excepción que el
+> lightbox, y va escrita en el atributo para que se lea aquí.
+
+**S1529.167** · `js/mi-coleccion.js` · antes de `const suSet = setDeCarta(c)`
+
+> El set va ARRIBA del nombre y el número con él, como una miga de pan:
+> «de dónde es» antes que «cómo se llama» (tanda 393).
+> Y desde la 667 el nombre del set LLEVA a la expansión (PINGU: «que
+> sea clicable todo»): un enlace de verdad, que vale en las dos
+> pantallas y en una pestaña nueva.
+
+**S1529.168** · `js/mi-coleccion.js` · antes de `$('mcEdChapas').innerHTML = chipsDe(l)`
+
+> Las chapas de TU copia, para no tener que leer los desplegables:
+> versión, idioma, estado, gradeo y cuántas das.
+
+**S1529.169** · `js/mi-coleccion.js` · antes de `$('mcEdChapas').classList.toggle('hidden', tuya || !l.user_id)`
+
+> Sin copia de nadie (una carta del catálogo) serían lo que se pondría al
+> añadir —«ES · NM · Holo»— dicho como si fuera de una copia (923).
+
+**S1529.170** · `js/mi-coleccion.js` · antes de `$('mcEdTabla').innerHTML = tablaDeCarta(c, l.variante)`
+
+> Y la tabla de datos. No es adorno: la rareza, el tipo de energía y el
+> ilustrador son justo por lo que se filtra, así que verlos aquí es lo
+> que enseña qué se puede pedir. Una fila que no se sabe NO se pinta —
+> «Ilustrador: —» ocupa lo mismo que el dato y no dice nada.
+
+**S1529.171** · `js/mi-coleccion.js` · antes de `pintarAlbumesDeLaFicha(c, l)`
+
+> En tus álbumes (1052): de la CARTA, la tengas o no. Con tu copia, su
+> versión es la que va al bolsillo.
+
+**S1529.172** · `js/mi-coleccion.js` · antes de `const mercadoDeFicha = c?.market || l.market || (vista === 'ja' ? 'JP' : 'WEST')`
+
+> La lista lleva además el idioma que ESTA línea tiene, aunque el
+> catálogo de ahora no lo ofrezca: un `<select>` cuyo valor no está
+> entre sus opciones se queda con la primera, y al guardar le cambiaría
+> el idioma a la carta sin que nadie lo pidiera (tanda 472).
+
+**S1529.173** · `js/mi-coleccion.js` · antes de `if (mercadoDeFicha === 'JP' && c?.set_id) {`
+
+> Los idiomas de su set llegan después (1384): con ellos, la coreana y la
+> china de un set japonés que las tuvo. Lo elegido no se pierde.
+
+**S1529.174** · `js/mi-coleccion.js` · antes de `$('mcEdVariante').innerHTML = opciones(variantesParaEditar(c, l.variante), l.variante)`
+
+> Las versiones de ESTA carta y no las cuatro (tanda 563). PINGU:
+> «este Lapras exactamente solo tiene una versión, la holográfica;
+> en el desplegable no debería salir primera edición». Ofrecer una
+> versión que no se ha impreso invita a apuntar una carta que no
+> existe. Cuando no se sabe —la carta sin engordar— se ofrecen todas,
+> que es lo que ya hacía la ficha: ahí la carta la tienes tú en la
+> mano y sabes mejor que nosotros en qué versión está.
+
+**S1529.175** · `js/mi-coleccion.js` · antes de `if (cartaAbierta === l.card_id) {`
+
+> Y la fila de versiones que SE VE (1002): desde el buscador la carta
+> llega sin ellas y se pintaba sin la Expansion Stamp hasta reabrirla
+> (en una expansión vienen con el set). Con su texto de «Añadir…».
+
+**S1529.176** · `js/mi-coleccion.js` · antes de `if (cartaAbierta === l.card_id && ['mano', 'fundida'].includes(versionDeVariante(c, l.vari`
+
+> Una versión a mano trae su foto y sus datos (934), y una que era una
+> carta repetida (987), su foto.
+
+**S1529.177** · `js/mi-coleccion.js` · antes de `$('mcEdCambio').value = Number(l.cambio) || 0`
+
+> `?? 0` y no `|| 0`: son lo mismo hoy, pero el día que la columna no
+> esté (la migración sin ejecutar) `undefined || 0` y `undefined ?? 0`
+> siguen dando 0 — lo que no vale es un `l.cambio` a pelo, que
+> dejaría el campo con «undefined» escrito dentro.
+
+**S1529.178** · `js/mi-coleccion.js` · antes de `const precio = pintarPrecioDeFicha(l, c, tuya)`
+
+> El bloque de precio (589): la cifra de TU idioma, las chapas de los
+> demás, Cardmarket y TCGplayer, y las gradeadas. Un solo módulo para
+> esta ficha y para /carta, así que lo que se ve aquí es lo que se ve allí.
+
+**S1529.179** · `js/mi-coleccion.js` · antes de `if (!datos.tieneCifras(precio)) void completarPrecioDeFicha(l, c, tuya)`
+
+> Y si no dice nada, se pide (651): los precios guardados se cargan
+> solo para TUS cartas, así que una que no tienes salía «Sin precio»
+> hasta que la añadías. PINGU: «las cartas que no están en tu
+> colección no muestran precio; eso no debería ser así».
+
+**S1529.180** · `js/mi-coleccion.js` · antes de `if (!seguirAbierto) {`
+
+> Pasar a otra copia tuya con Editar desplegado («También tienes») deja
+> los campos a la vista (1059): plegarlos aquí dejaba la hoja de «Tus
+> copias» sin campos y el botón diciendo «Listo», que la cerraba.
+
+**S1529.181** · `js/mi-coleccion.js` · antes de `const historial = $('mcEdHistorial')`
+
+> Y el histórico (643): se pide al abrir y se calla si no hay filas.
+> La carta cambia con las flechas, así que cada ficha pide el suyo.
+
+**S1529.182** · `js/mi-coleccion.js` · antes de `const ficha = $('mcEdFicha')`
+
+> Y la salida a la ficha entera. Si la carta no está en el catálogo no
+> hay adónde ir, así que el enlace se esconde en vez de llevar a una
+> página rota.
+
+**S1529.183** · `js/mi-coleccion.js` · antes de `versionDeLaFicha = l.id ? null : l.versionPuesta || null`
+
+> La versión de una ficha SIN copia (922): la de la casilla que se tocó
+> en «Variantes»; «Añadir» añade esa y lo dice.
+
+**S1529.184** · `js/mi-coleccion.js` · antes de `const yaAbierta = d.open`
+
+> `showModal()` sobre un diálogo YA abierto revienta (InvalidStateError):
+> con las flechas de la 422 se repinta la misma ficha una y otra vez sin
+> cerrarla, así que abrir dejó de ser siempre lo primero que pasa.
+> Siempre en el centro y modal desde la 921 (PINGU: «antes se abría en un
+> pop-up central, que es bastante mejor»): la ficha a la derecha de la 740
+> apartaba la rejilla y la dejaba en cuatro cartas por fila.
+
+**S1529.185** · `js/mi-coleccion.js` · antes de `d.tabIndex = -1`
+
+> El foco, en el diálogo y no en el primer botón (1237): con el dedo, el
+> iPhone pintaba el aro de foco en compartir sin haberlo tocado.
+
+**S1529.186** · `js/mi-coleccion.js` · antes de `if (yaAbierta) d.scrollTop = 0`
+
+> Y al cambiar de carta, arriba: la ficha es otra, y quedarse a media
+> altura de la anterior deja la carta nueva fuera de la pantalla.
+
+**S1529.187** · `js/mi-coleccion.js` · antes de `function direccionDeSet(c) {`
+
+> La tabla de datos de la ficha (tanda 393), con lo mismo que enseña
+> Dex. Lo que no se sabe no se pinta: una fila con una raya ocupa igual
+> que el dato y no dice nada — y además miente sobre lo que el catálogo
+> tiene (la regla de los tres estados, tanda 319).
+> A dónde lleva un set desde la ficha (667): a su expansión en esta misma
+> pantalla (Mi colección o el catálogo público), con el catálogo japonés
+> puesto si hace falta (la 656).
+
+**S1529.188** · `js/mi-coleccion.js` · antes de `function direccionDeIlustrador(c) {`
+
+> Y a las cartas de un ilustrador: la pestaña Buscar, que busca también
+> por ilustrador (la 447), con su nombre puesto.
+
+**S1529.189** · `js/mi-coleccion.js` · antes de `const CLASES_DE_VERSION = { impresion: 'Impresión', sello: 'Sello', adicional: 'Adicional'`
+
+> LOS ATRIBUTOS EN FILAS (915), como en Dex: un icono, el rótulo pequeño y
+> el dato en grande; las que llevan a otra parte, con su flecha. Lo que no
+> se sabe no se pinta (la regla de los tres estados, tanda 319).
+> Una versión a mano (934) trae lo suyo: dónde salió, cuándo, su número y
+> su clase. «Salió en: Celebrations Ultra-Premium Collection» va primero,
+> que es lo que hace distinta a la metálica de su Charizard de Base Set.
+
+**S1529.190** · `js/mi-coleccion.js` · antes de `function setDeCarta(c) {`
+
+> El set de una carta para la ficha (986): las cartas de una expansión llegan
+> con lo justo de su set (`COLUMNAS_CARTA_DE_SET`: código, serie y día, sin el
+> nombre ni la cuenta), y la ficha enseñaba el id («sm10a_ja · 008») donde la
+> misma carta abierta desde el buscador decía «GG End · 008». Lo que falta lo
+> tiene la estantería, que ya está cargada.
+
+**S1529.191** · `js/mi-coleccion.js` · antes de `const datosPedidos = new Set()`
+
+> Y lo de la carta que esas filas no traen (986): el ilustrador, la Pokédex,
+> el tipo. Si la columna no vino (`undefined`, no `null`: la 319), se pide
+> una vez y se repinta la tabla si la ficha sigue en esa carta.
+
+**S1529.192** · `js/mi-coleccion.js` · antes de `Array.isArray(c.dex_ids) && c.dex_ids.length === 1 ? fila(icons.hash(18), 'N.º nacional', `
+
+> El número nacional solo si la carta es de UNA especie: una TAG TEAM
+> lleva dos y «25, 133» no es un número de Pokédex, es una lista.
+
+**S1529.193** · `js/mi-coleccion.js` · antes de `let guardadoPendiente = null`
+
+> ── Se guarda SOLO (tanda 397) ──
+>
+> PINGU, comparando con Dex: «quiero que sea automático; que no tengas
+> botón de guardar o cancelar o quitar de la colección, todo eso sobra;
+> según haces el cambio, que se guarde».
+>
+> Y tiene razón en algo más que el gusto: con botón de guardar, cerrar
+> la ficha de cualquier otra manera —pulsando fuera, con Escape— TIRABA
+> lo escrito sin avisar. Ahora no hay nada que perder porque no hay nada
+> pendiente.
+>
+> El retardo es para no mandar una petición por tecla mientras escribes
+> una nota. Los desplegables y el contador no esperan: ahí el cambio ya
+> está hecho en cuanto sueltas.
+
+**S1529.194** · `js/mi-coleccion.js` · antes de `async function cerrarGuardadoPendiente() {`
+
+> Cerrar lo que estuviera a medias (tanda 422). El guardado va con retardo
+> mientras escribes; cambiar de carta tiene que llevárselo por delante
+> GUARDÁNDOLO, no descartándolo. Y el temporizador se pone a null al
+> saltar: si no, la variable guarda un id ya gastado y esto no sabría
+> distinguir «hay algo a medias» de «no hay nada».
+
+**S1529.195** · `js/mi-coleccion.js` · antes de `const cantidad = Math.max(0, Math.min(999, Math.round(Number($('mcEdCantidad').value) || 0`
+
+> El cero es legal AQUÍ y solo aquí: significa «ya no la tengo», y es
+> lo que sustituye al botón de quitar. Lo convierte en un borrado
+> `guardarEditor`, no la base.
+
+**S1529.196** · `js/mi-coleccion.js` · antes de `cambio: Math.max(0, Math.min(cantidad, Math.round(Number($('mcEdCambio').value) || 0))),`
+
+> No se pueden dar más copias de las que tienes: el tope se recorta
+> aquí Y en la base (`user_collection_cambio`). Aquí para que no dé
+> un error feo; allí porque la API está abierta.
+
+**S1529.197** · `js/mi-coleccion.js` · antes de `function pintarNota(texto, abierta = false) {`
+
+> La nota, plegada (tanda 405). Tres estados y no dos: sin nota se
+> ofrece ponerla, con nota se LEE (y se puede tocar para cambiarla), y
+> escribiendo está el campo. Un campo de texto vacío ocupando cinco
+> renglones en una ficha que casi nunca lleva nota es el bulto más
+> grande de la pantalla.
+
+**S1529.198** · `js/mi-coleccion.js` · antes de `if (cambios.cantidad === 0) {`
+
+> Cero copias es quitarla. Se pregunta porque no se puede deshacer y
+> porque aquí no hay botón de cancelar: sin la pregunta, un «−» de
+> más en la última copia se lleva la carta y lo que tuviera escrito.
+
+**S1529.199** · `js/mi-coleccion.js` · antes de `const l = lineas.find((x) => x.id === id)`
+
+> Se devuelve el campo a lo que había: dejarlo en 0 diría que
+> está quitada cuando no lo está.
+
+**S1529.200** · `js/mi-coleccion.js` · antes de `if (aviso) {`
+
+> Sin toast: saldría uno por cada toque del contador. El aviso vive
+> en la propia ficha y se apaga solo.
+
+**S1529.201** · `js/mi-coleccion.js` · antes de `$('mcEdChapas').innerHTML = chipsDe(nueva)`
+
+> Y las chapas de ARRIBA de esta misma ficha (tanda 563). Existen
+> «para no tener que leer los desplegables», así que una que dice
+> «PSA 10» mientras el desplegable de al lado dice Beckett es lo
+> contrario de para lo que están. Se quedaban con lo que había al
+> abrir desde la 393, y con el gradeo en dos desplegables se ve: lo
+> que acabas de poner es justo lo que la chapa no decía.
+
+**S1529.202** · `js/mi-coleccion.js` · antes de `repintar()`
+
+> Y la rejilla de detrás, al día: si cambias la versión o las
+> copias, la casilla lo dice.
+
+**S1529.203** · `js/mi-coleccion.js` · antes de `let albumResumen = null`
+
+> ── Pestaña «Álbum» ──
+>
+> Un archivador de nueve bolsillos: páginas de 3×3, de dos en dos en
+> pantalla ancha (como al abrirlo) y de una en una en el móvil.
+> Lo último que pintó pintarAlbum, para compartirlo (873).
+
+**S1529.204** · `js/mi-coleccion.js` · antes de `let filaDelAlbum = null`
+
+> La fila de botones de Dex (1512) y su memoria: el orden que pones en una
+> expansión es el de la siguiente que abras (en este navegador).
+
+**S1529.205** · `js/mi-coleccion.js` · antes de `function pintarSentidoDelAlbum() {`
+
+> Las dos frases del sentido son las del orden puesto («Más caras primero /
+> Más baratas primero»), y la marcada es la que manda.
+
+**S1529.206** · `js/mi-coleccion.js` · antes de `const VISTAS_DE_ALBUM = [`
+
+> ── LAS TRES FORMAS DE VER UNA EXPANSIÓN (tanda 478) ──
+>
+> PINGU, enumerando la barra de Dex: «un botón que si le das te sale el
+> desplegable si lo quieres ver en grid, en lista o en binder».
+>
+> Y son tres cosas distintas de verdad, no tres tamaños:
+>
+>   · ARCHIVADOR es lo que había: cada carta en su bolsillo, con su −, su
+>     + y sus chapas de versión. Es la de APUNTAR — lo que haces con un
+>     sobre recién abierto en la mano.
+>   · CUADRÍCULA es la de MIRAR: los escaneos y nada más, el doble por
+>     fila, sin un solo mando encima. Es como se repasa un set entero.
+>   · LISTA es la de BUSCAR: un renglón por carta con su número, su
+>     nombre y cuántas tienes. En un set de 200, leer una columna de
+>     nombres es muchísimo más rápido que mirar 200 dibujos.
+>
+> El icono de cada una no es adorno: es lo único que distingue tres
+> renglones de menú que dicen tres palabras parecidas.
+>
+> DESDE LA 927 (la D de la propuesta 925, «como Dex»): la CUADRÍCULA es la
+> rejilla de siempre —la que veía todo el mundo, con su ✓ y su «+»— y el
+> ARCHIVADOR es de verdad un archivador: hojas de bolsillos que se pasan,
+> con los bolsillos por página y la primera página que elige quien mira.
+> Es solo para mirar: no crea ningún álbum. Las dos cuadrículas de antes
+> (con funda y sin ella) eran la misma vista con dos dibujos.
+
+**S1529.207** · `js/mi-coleccion.js` · antes de `const BOLSILLOS_DE_ARCHIVADOR = [`
+
+> Los bolsillos de una hoja del archivador (927): los de los binders que
+> se venden, y «3×4» son tres columnas y cuatro filas.
+
+**S1529.208** · `js/mi-coleccion.js` · antes de `let soloEmpezadas = false`
+
+> Solo las colecciones de las que tienes algo (tanda 443). Fuera del
+> objeto `album` porque no es del álbum abierto, es de la estantería.
+
+**S1529.209** · `js/mi-coleccion.js` · antes de `let queSets = 'todas'`
+
+> Y desde la 748, tres en vez de dos: «empezadas», «todas» o «completas»
+> (la C2 de su maqueta). `soloEmpezadas` se queda como atajo de lo primero.
+
+**S1529.210** · `js/mi-coleccion.js` · antes de `let ordenSets = 'era'`
+
+> Cómo se reparte la lista (748): por era —lo de siempre—, lo que más
+> llevas, lo más nuevo o por nombre. Gusto de quien mira: en el navegador.
+
+**S1529.211** · `js/mi-coleccion.js` · antes de `let erasAMano = null`
+
+> Las eras colocadas a mano desde /admin (tanda 550). `null` = todavía no
+> se han pedido; un mapa vacío = se han pedido y no hay ninguna, que es lo
+> normal hasta que PINGU coloque la primera.
+
+**S1529.212** · `js/mi-coleccion.js` · antes de `async function cargarEras() {`
+
+> Lo que PINGU haya decidido de las eras de ESTE catálogo. Si la consulta
+> falla se sigue sin ellas: la biblioteca se ordena como siempre, que es
+> mejor que no pintar nada (y la RLS no da error, devuelve lista vacía).
+
+**S1529.213** · `js/mi-coleccion.js` · antes de `let { data, error } = await supabase.from('tcg_eras').select('id,nombre,orden,grupo').eq('`
+
+> `grupo` llega con la migración 904; hasta que PINGU la ejecute, pedirla
+> tumba la consulta ENTERA (42703, la 624), así que se vuelve a pedir sin
+> ella y la estantería se ordena como antes.
+
+**S1529.214** · `js/mi-coleccion.js` · antes de `let setsDeTodos = null`
+
+> EL PANEL ES GLOBAL (672). PINGU: «me voy a Expansiones, selecciono
+> japonés, vuelvo al Panel y no salen expansiones porque depende del
+> catálogo que haya escogido. El Panel tiene que ser global, tanto para
+> precios como para todo». Los sets de todos los mercados, una vez.
+
+**S1529.215** · `js/mi-coleccion.js` · antes de `const sets = await setsDelCatalogo('todos', { cliente: supabase }).catch(() => null)`
+
+> Desde la CDN y, si no contesta, de Supabase a trozos (813): con
+> un límite de 2.000 venían 1.000, que es lo que Supabase da como mucho (la 808).
+> Si fallan las dos, lista vacía como antes, pero SIN guardarla: la
+> siguiente vez se vuelve a preguntar.
+
+**S1529.216** · `js/mi-coleccion.js` · antes de `const sets = await setsDelCatalogo(mercado, { cliente: supabase }).catch(() => null)`
+
+> La estantería entera, igual para todo el mundo: la sirve la CDN (813) y
+> cae a Supabase si no contesta. Las columnas y el orden (fecha y, de
+> desempate, el id: la 510) los fija `js/sets-catalogo.js`; si hace falta
+> otra columna, va allí y en `netlify/functions/sets.mjs` (la 523).
+> Un set ESCONDIDO no sale en la biblioteca (tanda 550). Es lo que se
+> usa en vez de borrar: un borrado se lleva por delante las cartas, y
+> con ellas las de la colección de quien las tuviera.
+
+**S1529.217** · `js/mi-coleccion.js` · antes de `function tengoDe(cardId, variante = null, idioma = null) {`
+
+> Cuántas copias tienes de una carta. Con `variante` cuenta solo las de
+> esa versión (tanda 383); sin ella, todas — que es lo que mide el
+> progreso de una colección, porque un álbum se llena por BOLSILLOS y
+> un bolsillo lo llena cualquier versión.
+
+**S1529.218** · `js/mi-coleccion.js` · antes de `const tengoEnAlbum = (cardId, variante = null) => tengoDe(cardId, variante, album.idioma |`
+
+> Lo que el ÁLBUM cuenta como «la tengo» (tanda 577): en el idioma que
+> diga su filtro, o en cualquiera. Es una función aparte y no un
+> parámetro por defecto en `tengoDe` para que el filtro del álbum no se
+> cuele en el Panel ni en la Pokédex, que cuentan con la de siempre.
+
+**S1529.219** · `js/mi-coleccion.js` · antes de `function montarDesplegableDeEras(sets, mercado, eras = null) {`
+
+> ── La estantería (tanda 372) ──
+>
+> Aquí había un `<select>` con 220 colecciones dentro. PINGU, enseñando
+> HoloNook: «en general mejora visualmente todo». Un desplegable es lo
+> menos vistoso que hay y, peor, **esconde lo único que engancha de
+> coleccionar: cuánto llevas**. Con la lista abierta ves de un vistazo
+> dónde te falta poco para completar, que es exactamente lo que hace
+> volver al día siguiente.
+>
+> Dos estados, como en los álbumes soñados: la estantería y el
+> archivador abierto. Se parecen a propósito — son la misma idea.
+> Las eras que hay en ESTE catálogo, en el desplegable.
+>
+> EL RÓTULO SALE DE `eraDeSet` (tanda 541): con `serie_name` a secas, una
+> era japonesa salía en japonés —o vacía, porque los sets que vienen de
+> Scrydex no traen `serie_name`, traen `serie_name_en`—.
+
+**S1529.220** · `js/mi-coleccion.js` · antes de `const antes = sel.value`
+
+> Lo elegido se conserva si en el catálogo nuevo existe; si no, se vuelve
+> a «todas». Dejar el valor viejo puesto es el fallo de la 472 al revés:
+> un `<select>` cuyo valor no está entre sus opciones se queda con la
+> PRIMERA, y entonces la pantalla dice una cosa y el filtro hace otra.
+
+**S1529.221** · `js/mi-coleccion.js` · antes de `let variacionDeSets = new Map()`
+
+> Lo que vale cada expansión y cómo va (646), de `tcg_set_valor`. Si la
+> tabla no está, la estantería se pinta igual, sin esas dos cifras.
+
+**S1529.222** · `js/mi-coleccion.js` · antes de `let seriesDeSets = new Map()`
+
+> Y la serie de cada expansión, para la chispa de la tarjeta (658): los
+> valores de los últimos días, en orden. Se mira UN MES y no ocho días:
+> ocho puntos son una raya; treinta ya dibujan algo.
+
+**S1529.223** · `js/mi-coleccion.js` · antes de `export function fechasDeValor(ahora = new Date(), { semanas = 39, dias = 8 } = {}) {`
+
+> Las fechas que se piden para la gráfica de la tarjeta (668): una por
+> SEMANA hacia atrás durante nueve meses, más los últimos ocho días
+> enteros (que es de donde sale el semanal). Pedir 270 días de 180 sets
+> serían 48.000 filas; así son unas 8.000. Pura, para probarla.
+
+**S1529.224** · `js/mi-coleccion.js` · antes de `const valoresPedidos = new Map()`
+
+> La estantería se pinta varias veces al abrir (sesión, catálogo, Panel) y
+> cada vez pedía lo mismo (983): la misma pregunta durante un minuto es una.
+> Cada llamada pone lo suyo igualmente, que el Panel pide los de todos.
+
+**S1529.225** · `js/mi-coleccion.js` · antes de `let consulta = supabase.from('tcg_set_valor').select('set_id,dia,valor_cm').in('dia', fech`
+
+> El Panel (672) los pide de todos los mercados: enseña expansiones de
+> cualquier catálogo. Los ids de set no chocan entre mercados.
+
+**S1529.226** · `js/mi-coleccion.js` · antes de `function seriesDeValor(filas) {`
+
+> De las filas de `tcg_set_valor` (ya ordenadas por día), la serie de
+> cada set: solo las cifras, en orden. Pura, para poder probarla.
+
+**S1529.227** · `js/mi-coleccion.js` · antes de `function chispaHtml(serie) {`
+
+> LA CHISPA (658): la línea del mes de una expansión en 64 × 20, como las
+> tarjetas de expansión de TCGGO. PINGU: «los sets se muestran así, con
+> gráficas; te dice cuánto ha subido, cuánto ha bajado». Verde si acaba
+> por encima de donde empezó, rojo si por debajo. Con menos de tres
+> puntos no hay línea que valga: dos puntos son una raya que dice lo
+> mismo que el porcentaje de al lado.
+
+**S1529.228** · `js/mi-coleccion.js` · antes de `export function graficaDeSetHtml(serie) {`
+
+> LA GRÁFICA DE LA TARJETA (668): la misma serie que la chispa pero a lo
+> ancho de la tarjeta, con el área rellena, como en las tarjetas de
+> expansión de TCGGO. Con menos de tres puntos no se dibuja.
+
+**S1529.229** · `js/mi-coleccion.js` · antes de `const esqueletoDeSets = (n = 4) => '<div class="mc-estanteria mc-esq" aria-hidden="true">$`
+
+> ESQUELETOS (675). PINGU: «mientras carga, si clicas muy rápido puede
+> haber un misclick; yo metería un esqueleto». Mientras llegan los datos
+> se pinta la SILUETA de lo que va a llegar —tarjetas de expansión, huecos
+> de carta—, que no se puede pulsar y dice que algo viene.
+
+**S1529.230** · `js/mi-coleccion.js` · antes de `if (!todosLosSets && $('mcEstanteriaRejilla')) $('mcEstanteriaRejilla').innerHTML = esquel`
+
+> Sin los sets en memoria (al entrar, al cambiar de catálogo) la
+> estantería enseña su esqueleto hasta que lleguen (675).
+
+**S1529.231** · `js/mi-coleccion.js` · antes de `registrarEpisodios(sets)`
+
+> Qué sets son una expansión de TCGGO (646), antes de contar nada: las
+> cartas del hijo se cuentan en el padre.
+
+**S1529.232** · `js/mi-coleccion.js` · antes de `const cuantas = cuantasPorSet()`
+
+> Cuántas DISTINTAS tienes de cada colección. Distintas y no copias:
+> el progreso de un álbum es cuántos bolsillos has llenado, y tres
+> Charizards llenan uno.
+> ── LA ESTANTERÍA PLIEGA IGUAL QUE EL CATÁLOGO (tanda 535) ──
+>
+> PINGU: «el 30 Classic Collection no tiene logo y debería ir después
+> del 30 Celebration». Y en /cartas ya salía plegado desde la 347 — lo
+> que estaba viendo era ESTA pantalla, que no plegaba nada: las trece
+> colecciones que son parte de otra salían sueltas, sin logo y con el
+> progreso partido en dos barras.
+>
+> Y plegar aquí son DOS cosas, no una: la fila se va, y lo que TIENES de
+> ella tiene que sumarse a la del padre. Si solo se hiciera lo primero,
+> las cartas del hijo desaparecerían del recuento y el álbum diría que
+> tienes menos de las que tienes.
+
+**S1529.233** · `js/mi-coleccion.js` · antes de `const eras = await cargarEras()`
+
+> ── EL DESPLEGABLE DE ERAS SE REHACE AL CAMBIAR DE CATÁLOGO (tanda 546) ──
+>
+> PINGU: «el filtro está fatal, debería cambiar al escoger otro idioma;
+> se queda con el español/inglés y al cambiar a japonés el filtro está
+> mal». Y estaba literalmente escrito: `if (sel && !sel.dataset.montado)`
+> montaba las opciones UNA VEZ y no volvía a mirar. Así que en el
+> catálogo japonés el desplegable seguía ofreciendo «Escarlata y Púrpura»
+> y «Espada y Escudo» —eras que ahí no existen—, y elegir una dejaba la
+> estantería vacía sin decir por qué.
+>
+> La firma es el mercado y las eras que hay: cuando cambia, se rehace.
+> Y va ANTES de leer el valor a propósito, que es la otra mitad del
+> fallo: si se rehace después, esta pasada filtra todavía por la era
+> vieja —que en el catálogo nuevo no casa con nada— y el desplegable que
+> se ve ya dice «Todas las series». Dos cosas distintas en pantalla a la
+> vez, y ninguna es la verdad.
+
+**S1529.234** · `js/mi-coleccion.js` · antes de `(queSets !== 'empezadas' || cuantas.has(s.id)) &&`
+
+> Y la de la 443: con 206 colecciones, de casi todas no tienes
+> ninguna. Esto QUITA esas, que es distinto de ordenarlas —la 409
+> probó a subirlas arriba y con cien empezadas la lista seguía
+> midiendo lo mismo—.
+
+**S1529.235** · `js/mi-coleccion.js` · antes de `const seVe = (s) => modoCatalogo || esMia || cuantas.has(s.id)`
+
+> Por ERAS, y dentro por año (tanda 409). Antes subían arriba las que
+> tenías empezadas; con cien empezadas eso no es un orden, es una lista
+> igual de larga pero sin fechas. Ahora arriba va solo lo que marcas.
+> En el catálogo se ven TODAS (tanda 649), tengas o no: es el catálogo.
+> Fuera de él, mirando la colección de otro, solo las que tiene.
+
+**S1529.236** · `js/mi-coleccion.js` · antes de `const fecha = (x) => Date.parse(x.release_date || '') || 0`
+
+> Por era es lo de siempre; los otros tres órdenes son UNA lista, sin
+> rótulos: «lo que más llevas» repartido por eras no ordena nada.
+
+**S1529.237** · `js/mi-coleccion.js` · antes de `const faltan = (x) => {`
+
+> «Casi completas» (749, Y2): las empezadas que menos cartas les faltan,
+> primero; detrás las ya completas y al final las que no has empezado.
+> Es «lo que me falta poco para acabar», que no es lo mismo que «lo que
+> más llevas»: de una de 300 cartas al 90 % te faltan 30.
+
+**S1529.238** · `js/mi-coleccion.js` · antes de `const lista = true`
+
+> La lista de la maqueta: una fila compacta por expansión. Desde la 788
+> (PA8) también en el catálogo, donde la tarjeta grande de la 668 decía lo
+> mismo tres veces («TIENES 16 de 252», «252 CARTAS», «Ver →»).
+
+**S1529.239** · `js/mi-coleccion.js` · antes de `ponerHtml($('mcEstanteriaRejilla'), grupos`
+
+> Sin tirar (1526): se pinta con los sets, otra vez con tus cuentas y otra
+> con los valores; las filas que no cambian se quedan con su logo.
+
+**S1529.240** · `js/mi-coleccion.js` · antes de `const totalSinFiltrar = sets.filter(seVe).length`
+
+> `hay` es el total SIN filtrar, y es lo que distingue las dos cosas:
+> sin nada en el catálogo es un estado; con doscientas y cero visibles
+> es que has filtrado de más, y eso se arregla con un botón.
+
+**S1529.241** · `js/mi-coleccion.js` · antes de `const hay = totalSinFiltrar`
+
+> Cuántas estás viendo de cuántas hay. `cumple` ya lleva el filtro
+> dentro, así que el total se cuenta aparte: es el del catálogo, no el
+> de lo que queda después de filtrar.
+
+**S1529.242** · `js/mi-coleccion.js` · antes de `async function pintarHermanos(setId) {`
+
+> LAS DE SU ERA, A LA IZQUIERDA (748, D2). En el ordenador, dentro de una
+> expansión, la columna de la izquierda son las demás de su era —código,
+> nombre, barra y «n/total»— para pasar de una a otra sin volver a la
+> estantería. Se agrupa con la MISMA función que la estantería: así «su
+> era» es la que la estantería dice, también con las eras puestas a mano.
+> En el móvil no se ve (lo esconde la hoja), y pintarla cuesta lo que una
+> lista de veinte filas.
+
+**S1529.243** · `js/mi-coleccion.js` · antes de `const sets = todosLosSets || (await cargarSets().catch(() => null)) || []`
+
+> Si se entra a una expansión por su dirección, la estantería puede no
+> haber llegado todavía (desde la 813 viene de la CDN): se espera, no se
+> pinta vacía.
+
+**S1529.244** · `js/mi-coleccion.js` · antes de `function totalDe(set) {`
+
+> Cuántas cartas tiene una colección. `card_count_official` es la
+> numeración impresa («1/198») y es la que cuenta para un álbum; si no
+> la sabemos, el total. Si no hay ninguna, no se inventa un porcentaje.
+
+**S1529.245** · `js/mi-coleccion.js` · antes de `return set?.card_count_total || set?.card_count_official || 0`
+
+> Desde la 669 manda el TOTAL (numeradas + secretas + galerías) y no el
+> impreso: PINGU tenía las 160 de Crown Zenith y la imagen decía «160 de
+> 159 · 101 %» mientras la expansión decía «159 de 229». Una sola cuenta
+> en todas las pantallas: distintas que tienes sobre todas las del set.
+
+**S1529.246** · `js/mi-coleccion.js` · antes de `function totalCon(set, tengo) {`
+
+> El total que se puede AFIRMAR con lo que tienes (1371, el 30th Celebration
+> japonés del foro: «86/25 · Completa»). La cuenta de la fila la escribe la
+> pasada del catálogo con lo que dice TCGGO, y a veces se queda corta: si
+> tienes más cartas DISTINTAS de las que dice, la cifra es falsa. Entonces no
+> se enseña (0 = no se sabe, la 319) y nada se da por completo.
+
+**S1529.247** · `js/mi-coleccion.js` · antes de `const conProgreso = () => Boolean(esMia && sesion && (!sesion.local || enNavegador.hayLoca`
+
+> EL ANILLO DE PROGRESO (710, C2). PINGU eligió la propuesta de las
+> expansiones con anillos: en el móvil la tarjeta grande de la 668 cabía
+> de dos en dos por pantalla, y lo que se busca en una estantería es «cuánto
+> me falta de cada una». El anillo es un `conic-gradient` con el tanto por
+> ciento en `--pct`; la completa lleva la marca y va en verde. Solo cuando
+> es TU colección y el set tiene numeración: sin cuenta no hay progreso
+> que enseñar, y un 0 % en cada tarjeta del catálogo afirmaría algo falso.
+> El progreso de cada expansión: con cuenta, o sin ella cuando ya has apuntado
+> algo en este navegador (1328: con cero, todo serían anillos vacíos).
+
+**S1529.248** · `js/mi-coleccion.js` · antes de `function simboloDeSetHtml(set) {`
+
+> La tarjeta de una expansión (rehecha en la tanda 405).
+>
+> PINGU: «algunos logos se salen, todos deberían ser del mismo tamaño, y
+> podríamos hacer como Dex, que pone una imagen de fondo emborronada y
+> el logo en el medio más pequeñito».
+>
+> El fondo es el PROPIO logo, ampliado y desenfocado. No hace falta
+> pedir el arte de una carta del set —serían doscientas peticiones más—
+> y el resultado es el mismo lavado de color, con una imagen que el
+> navegador ya tiene en la caché porque la enseña encima.
+>
+> Y el logo, con el alto Y el ancho topados: antes solo tenía alto, así
+> que los logos anchos —Roaring Skies, Primal Clash— se salían de la
+> tarjeta. Un `max-height` no contiene nada a lo ancho.
+> EL SÍMBOLO DE LA EXPANSIÓN (929, de TCGGO): pequeño, delante del nombre,
+> en la estantería, la cabecera de una expansión y la ficha. Sin él (o si
+> no carga) no sale nada: el nombre ya dice cuál es.
+
+**S1529.249** · `js/mi-coleccion.js` · antes de `function filaDeSetHtml(set, tengo) {`
+
+> LA FILA DE UNA EXPANSIÓN EN EL PANEL (1175, V3 de la propuesta de
+> orden): logo, nombre, la barra y «14 / 252». La tarjeta entera de la
+> estantería (`tarjetaDeSet`, con portada, era, valor y gráfica) ocupaba
+> 200 px en el Panel para decir «14 de 252»; aquí caben cuatro en ese
+> sitio. Mismo `data-set`/`data-market`: el oyente del Panel abre la
+> expansión igual.
+
+**S1529.250** · `js/mi-coleccion.js` · antes de `const logo = urlDeLogo(set.logo_path, set.market || mercado)`
+
+> DÓNDE SE BUSCA EL DIBUJO (tanda 415). PINGU: «hay expansiones que no
+> tienen logo; no sé de dónde los estáis sacando, pero hay un montón
+> que no salen».
+>
+> El logo sale de TCGdex y hay sets a los que sencillamente no se lo
+> han puesto —los más nuevos y los de promos—. Pero la misma fila
+> guarda el SÍMBOLO del set, que estaba ahí sin usarse desde que se
+> importa: es más pequeño y más feo que un logo, pero es el dibujo de
+> esa colección y es mejor que un cuadro vacío.
+>
+> Y si tampoco está, el NOMBRE, pintado en la cabecera. Lo importante
+> es que la cadena no pueda acabar en nada: una tarjeta sin dibujo y
+> sin nombre no dice qué colección es.
+
+**S1529.251** · `js/mi-coleccion.js` · antes de `const logoAMano = set.logo_path ? null : urlDeLogoPorPartes(set.serie_id, set.id, set.mark`
+
+> Y si no hay, la ruta montada a mano (tanda 434): TCGdex tiene logos en
+> su CDN que su manifiesto no lista, y la ruta es `serie/set/logo`. De
+> los 41 sets sin dibujo, el curador de la 380 ya pasó por 37 y volvió
+> vacío —o sea que la API no lo da—, pero el fichero puede estar igual.
+> Si no está, la cadena sigue al símbolo y acaba en el nombre.
+
+**S1529.252** · `js/mi-coleccion.js` · antes de `const suMercado = set.market || mercado`
+
+> Y EL OCCIDENTAL COMO ÚLTIMO DIBUJO (tanda 454). PINGU: «no hay fotos
+> de los sets japoneses, chinos ni de los demás idiomas que no sean
+> inglés». TCGdex guarda los ficheros por idioma, y de los catálogos que
+> no son el inglés faltan muchísimos; pero el identificador de set es EL
+> MISMO —por eso la clave ajena de `tcg_cards` es compuesta—, así que la
+> misma dirección con `/en/` delante suele existir.
+>
+> Es un logo en inglés sobre una colección japonesa, sí. Pero el dibujo
+> de un logo es el mismo y lo que cambia es el rótulo, así que se
+> reconoce igual — y la alternativa de hoy no es un logo japonés: es el
+> nombre escrito en una caja gris. Va el ÚLTIMO de los logos y antes del
+> símbolo, que es el orden de «lo más suyo primero».
+
+**S1529.253** · `js/mi-coleccion.js` · antes de `const dibujos = [...logosDePago({ market: suMercado, ...set }), logo, logoAMano, logoIngle`
+
+> SCRYDEX VA PRIMERO (tanda 507). Es de pago y tiene los logos que a
+> TCGdex le faltan, así que manda — pero la cadena de TCGdex se queda
+> DETRÁS y no se borra: un respaldo que vive en el mismo sitio no es un
+> respaldo (tanda 321), y el día que su CDN no conteste se sigue viendo
+> algo. Su URL va entera y sin extensión, que es como la publican.
+> El de TCGGO (589) detrás del de Scrydex y delante del montado a mano;
+> en el japonés, delante (825, `logosDePago`).
+
+**S1529.254** · `js/mi-coleccion.js` · antes de `const codigo = set.tcg_online_code || (/^tcggo-/i.test(String(set.id)) ? '' : String(set.i`
+
+> Sin código de TCG Live, el identificador en mayúsculas (649; lo hacía
+> el /cartas viejo): una tarjeta sin chapa descuadra la fila y el
+> identificador es lo que la gente escribe cuando no hay código. Los
+> que creó TCGGO (`tcggo-123`) no dicen nada a nadie y van sin ella.
+
+**S1529.255** · `js/mi-coleccion.js` · antes de `const fecha = set.release_date`
+
+> EL NOMBRE, SIEMPRE A LA VISTA (tanda 458), y el logo a un lado.
+>
+> Hasta ahora el logo ocupaba la tarjeta entera y el nombre se escondía
+> detrás de él, porque un logo occidental LLEVA SU NOMBRE ESCRITO. PINGU,
+> con los sets japoneses ya cargados: «si no viene el nombre y solo viene
+> el logo va a ser muy complicado saber qué set es». Y tiene razón dos
+> veces: un logo japonés está en kanji, y un set sin logo se quedaba
+> enseñando solo una caja.
+>
+> Así que el reparto de Dex, que resuelve las dos: el logo pequeño a la
+> IZQUIERDA sobre su propio arte desenfocado, y a la derecha el nombre,
+> la fecha y el progreso como TEXTO. El nombre ya no depende de que haya
+> dibujo ni de en qué idioma esté escrito.
+
+**S1529.256** · `js/mi-coleccion.js` · antes de `const era = eraDeSet(set) || ''`
+
+> LA TARJETA DE TCGGO (668). PINGU, con su captura al lado: «es algo
+> más visual; no sé si tan grande, pero algo así estaría guay». Vertical:
+> la cabecera (logo sobre su arte, nombre, era · fecha, código), tres
+> cifras (valor, semanal, tienes), la gráfica a lo ancho y el pie.
+
+**S1529.257** · `js/mi-coleccion.js` · antes de `function dibujosDeSet(set) {`
+
+> LA FILA DE UNA EXPANSIÓN (748, la C2 de su maqueta): el código en su
+> chapa, el nombre, «128/197» y el anillo. Lo que se busca en una
+> estantería es cuánto te falta de cada una, y en una fila de 64 px caben
+> diez por pantalla donde la tarjeta grande dejaba dos. Sin código (los
+> sets que creó TCGGO), el logo pequeño en el sitio de la chapa.
+> La MISMA cadena de dibujos que la tarjeta grande (415, 434, 454, 507,
+> 589): desde la 788 /cartas usa esta fila, y con una cadena más corta
+> los sets sin logo se quedaban sin el montado a mano ni el símbolo.
+
+**S1529.258** · `js/mi-coleccion.js` · antes de `function valorEnLinea(set) {`
+
+> En el CATÁLOGO, lo que vale la expansión y cómo va en la semana (797): la
+> tarjeta de la 668 lo enseñaba en losetas, y la fila de PA8 (788) lo había
+> perdido. Una línea, no tres cajas.
+
+**S1529.259** · `js/mi-coleccion.js` · antes de `const logo = dibujos.length > 0`
+
+> EL LOGO EN LA FILA Y SU COLOR DETRÁS (749, E1 y E2). PINGU: «se les ha
+> quitado el logo y daban bastante personalidad». El logo va donde iba el
+> código; detrás, el MISMO logo ampliado y difuminado tiñe la fila con sus
+> colores sin elegir ninguno a mano. Si la cadena de logos se agota, la
+> marca enseña el código (la clase `sin-logo` y su `data-codigo`), que es
+> lo que había: una caja vacía se lee como un fallo.
+
+**S1529.260** · `js/mi-coleccion.js` · antes de `const corta = [anio, cuenta].filter(Boolean).join(' · ')`
+
+> El código va en la línea solo cuando el logo ocupa su sitio; si el logo
+> no llega, la marca enseña el código y este trozo se esconde (CSS).
+
+**S1529.261** · `js/mi-coleccion.js` · antes de `function respaldarNombresDeSet(zona) {`
+
+> EL RESPALDO DEL NOMBRE YA NO HACE FALTA (tanda 458) y por eso se queda
+> en nada. Existía porque el nombre iba en `sr-only` —el logo lo llevaba
+> escrito— y el día que la CDN se cayó entera (2026-09-20) las tarjetas se
+> quedaron sin NADA que leer. Ahora el nombre está siempre a la vista, así
+> que la caída de la CDN deja una tarjeta sin dibujo y con su nombre, que
+> es justo lo que aquel parche conseguía a la brava.
+>
+> Lo que SÍ se hace es quitar la imagen rota: la cadena ya ha probado
+> todos sus sitios y un hueco con el icono roto del navegador se lee como
+> un fallo. El `error` de una imagen no burbujea, así que se escucha en
+> captura.
+
+**S1529.262** · `js/mi-coleccion.js` · antes de `if ((img.dataset.respaldos || '').trim()) return`
+
+> Si a la cadena le quedan sitios donde mirar, aquí no se hace nada:
+> su propio `onerror` cambia el `src` y lo vuelve a intentar.
+
+**S1529.263** · `js/mi-coleccion.js` · antes de `function pintarEstrella() {`
+
+> La estrella del archivador (tanda 409). Solo sale si es TU colección y
+> si la migración está puesta: sin ella, `favoritos` es `null` y marcar
+> no guardaría nada — un botón que no hace nada es peor que ninguno.
+
+**S1529.264** · `js/mi-coleccion.js` · antes de `const dice = marcada ? 'Quitar de favoritas' : 'Marcar como favorita'`
+
+> Desde la 475 es una opción del menú de ⋮ y SÍ lleva rótulo, así que
+> lo que dice qué hace es el texto. El `title` y el `aria-label` se
+> quedan por si acaso, pero el que se lee es el de dentro: un icono
+> suelto cuyo globo hay que esperar es justo lo que PINGU no quería.
+
+**S1529.265** · `js/mi-coleccion.js` · antes de `if (marcada) favoritos.delete(album.set)`
+
+> Se pinta antes de guardar: el botón tiene que responder al dedo. Si
+> la base dice que no, se deshace y se avisa.
+
+**S1529.266** · `js/mi-coleccion.js` · antes de `function vigilarCabeceraDeAlbum() {`
+
+> ── Abrir y cerrar el archivador ──
+> LA BARRA PEGADA DEL MÓVIL (856): cuando la cabecera de la expansión se va
+> por arriba, sale una barra fija con la flecha y el nombre; al volver a
+> verse la cabecera, se esconde. Lo decide el `IntersectionObserver` sobre
+> la cabecera, que es gratis; en el PC la barra no existe (CSS).
+
+**S1529.267** · `js/mi-coleccion.js` · antes de `let sitioDeLaEstanteria = 0`
+
+> ── ENTRAR DESLIZANDO (979, rehecho en la 980) ──
+>
+> PINGU, con Dex delante: la expansión entra por la derecha y al volver la
+> estantería sigue donde estaba. Solo en el móvil y nunca con «menos
+> movimiento» (en la R13 se descartaron las transiciones en general; esta la
+> pidió).
+>
+> La 979 lo hacía con `startViewTransition`, y PINGU: «se queda pillado y no
+> carga hasta dentro de un rato». Esa API saca una FOTO de lo que sale y de
+> lo que entra antes de animar, y con la pantalla congelada mientras tanto:
+> aquí eran la estantería y la rejilla enteras, miles de píxeles de alto.
+> Ahora el cambio es inmediato y solo se anima la zona que entra, con una
+> clase y un `transform` (lo que mueve la tarjeta gráfica sin repintar). La
+> marca se quita con un temporizador, que con la pestaña detrás o sin
+> animación `animationend` no llega (la 313).
+
+**S1529.268** · `js/mi-coleccion.js` · antes de `if (marcadasAhora()) modoMarcar(false)`
+
+> Entrar en una expansión empieza SIEMPRE con el modo marcar apagado
+> (tanda 426): lo marcado es de un set concreto y no se ha guardado,
+> así que arrastrarlo a otro sería guardar luego cartas que ya no
+> estás mirando. Va aquí y SOLO aquí: ponerlo también al volver a la
+> estantería era la misma guarda dos veces —el único camino de vuelta a
+> una rejilla pasa por aquí—, y una guarda con red de repuesto no se
+> puede probar, porque quitarla no cambia nada (CLAUDE.md).
+
+**S1529.269** · `js/mi-coleccion.js` · antes de `$('mcEstanteriaZona').classList.add('hidden')`
+
+> La estantería se va y sale el archivador (tanda 372). Los dos viven
+> en la misma pestaña, como en los álbumes soñados.
+
+**S1529.270** · `js/mi-coleccion.js` · antes de `if (!todosLosSets) {`
+
+> Entrando por la dirección, la estantería puede estar llegando todavía
+> (desde la 813, de la CDN): el título, el logo y la cuenta salen de ella.
+
+**S1529.271** · `js/mi-coleccion.js` · antes de `$('mcAlbumTodas')?.closest('[data-hoja="mostrar"]')?.classList.toggle('hidden', !sesion)`
+
+> Sin sesión no hay «las tuyas» que separar (desde la 1369, Mostrar vive
+> en la hoja de Filtros).
+
+**S1529.272** · `js/mi-coleccion.js` · antes de `$('mcAlbumMigas').innerHTML = migasHtml([{ texto: 'Expansiones', id: 'mcAlbumVolver' }])`
+
+> La miga se pinta aquí y no una vez al arrancar: su botón vive dentro
+> del HTML que esta función repinta, y el clic va delegado en la zona
+> (ver `mcArchivadorZona`), así que no hay oyente que volver a colgar.
+
+**S1529.273** · `js/mi-coleccion.js` · antes de `pintarPantallaMontada(setId, set)`
+
+> LA PANTALLA YA MONTADA (977, propuesta «Que cargue al momento»): la
+> estantería sabe cuántas cartas tiene el set y cuántas tienes, así que
+> la tira y los huecos salen con su tamaño definitivo al tocar. Antes eran
+> doce bloques que se tiraban enteros al llegar las cartas, y la página
+> daba un salto de 12 a 251.
+
+**S1529.274** · `js/mi-coleccion.js` · antes de `const ids = idsDeColeccion(setId)`
+
+> Una expansión PLEGADA se abre entera (649): la tarjeta dice «1 de 128»
+> contando las dos mitades del 30 aniversario, y abrirla tenía que enseñar
+> solo las 92 del Celebration, con tu Charizard de la Classic en ninguna
+> parte. El orden bloque a bloque lo pone `cartasDelAlbumFiltradas`.
+
+**S1529.275** · `js/mi-coleccion.js` · antes de `const poner = (texto) => {`
+
+> Las cartas y sus versiones (862) salen de un TEXTO (978): el guardado
+> en el navegador o el que acaba de contestar la base. Cada vez se lee
+> entero de nuevo, porque `pegarVersiones` le pega cosas a cada carta y lo
+> de la petición en camino se comparte entre aperturas.
+
+**S1529.276** · `js/mi-coleccion.js` · antes de `const red = pedirSet(setId, ids)`
+
+> LO DE LA ÚLTIMA VEZ, AL MOMENTO (978): si este set ya se abrió en este
+> navegador, se pinta con eso mientras se pregunta.
+> La red sale YA (980): antes se esperaba a leer lo guardado, y en Safari
+> IndexedDB puede tardar en contestar; lo guardado tiene 150 ms para llegar.
+
+**S1529.277** · `js/mi-coleccion.js` · antes de `const r = await red`
+
+> Las cartas y las versiones A LA VEZ (977), y desde la CDN si contesta
+> (978). Si el dedo ya tocó la fila, la petición está en camino.
+
+**S1529.278** · `js/mi-coleccion.js` · antes de `void cargarPreciosDelAlbum(setId)`
+
+> También si ya se había pintado lo guardado: lo que llega puede traer
+> cartas nuevas sin precio (solo pide las que faltan).
+
+**S1529.279** · `js/mi-coleccion.js` · antes de `const enCamino = new Map()`
+
+> ── ADELANTARSE AL DEDO (977) ──
+>
+> La petición de un set sale al TOCAR su fila (`pointerdown`) y, con ratón,
+> al pasar por encima: entre que el dedo baja y se levanta pasan 100–300 ms
+> que antes se perdían. `abrirAlbum` recoge la misma promesa. Una que falla
+> no se queda guardada, y una vieja (medio minuto) se vuelve a pedir.
+
+**S1529.280** · `js/mi-coleccion.js` · antes de `const cdn = datos.cartasDeSetsDesdeLaCdn(todos, mercado)`
+
+> Primero la CDN (978). Si en 700 ms no ha contestado (980: la función
+> fría tarda, y antes se le daban cuatro segundos enteros), se pregunta
+> también a Supabase y gana la primera que conteste bien.
+
+**S1529.281** · `js/mi-coleccion.js` · antes de `function pintarPantallaMontada(setId, set) {`
+
+> Lo que se pinta al tocar, antes de tener las cartas (977): la tira con lo
+> que dice la estantería y un hueco por carta, del mismo tamaño que el de
+> verdad. Las cuentas son las de la fila que se acaba de tocar (plegada, con
+> las de sus galerías), así que no cambian al llegar los datos. Sin set (se
+> entra por la dirección y la estantería no ha llegado) o en la vista de
+> archivador, el esqueleto de siempre.
+
+**S1529.282** · `js/mi-coleccion.js` · antes de `const ROTULO_GEMELA = { JP: 'Edición japonesa', WEST: 'Edición occidental' }`
+
+> LA EDICIÓN GEMELA (1027). TCGGO dice de cada expansión su equivalente en
+> el otro catálogo (`tcg_sets.tcggo_gemelos`, ids de TCGGO del otro
+> catálogo, escritos por la pasada del calco japonés o a mano en /admin).
+> Se busca en la estantería del OTRO catálogo (la de la CDN, 813: una
+> petición que se guarda, y solo si este set tiene gemela) y se pinta un
+> chip «Edición japonesa · nombre ›» al lado del nombre; con varias
+> (Evoluciones en Paldea tiene tres), un desplegable con una por línea. Lo
+> mismo, como entrada del menú ⋯. Si no hay gemela, nada: ni chip ni entrada.
+
+**S1529.283** · `js/mi-coleccion.js` · antes de `function colocarGemela({ aCasa = false } = {}) {`
+
+> EL CHIP SE MUDA, NO SE DUPLICA (893): vive en la línea «9 de 24 · 38 %»,
+> a la derecha, en el móvil Y en el PC desde la 1051. Al lado del nombre (la
+> 1027) no se podía encoger, y con un logo y una gemela larga («30th
+> Celebration (Japanese)») aplastaba el código y la fecha en una columna de
+> una palabra y se montaba encima de «Todas / Tengo / Faltan». La línea se
+> repinta: por eso se vuelve a colocar después de cada pintada del progreso;
+> `aCasa` lo guarda junto al nombre mientras tanto, para no perderlo.
+
+**S1529.284** · `js/mi-coleccion.js` · antes de `function pintarLogoDeAlbum(set) {`
+
+> EL LOGO ARRIBA (749, E5). Con logo, el nombre se queda pequeño a su lado
+> con el código y la fecha: el logo ya dice el nombre, y título + logo +
+> fecha en tres renglones empujaban las cartas hacia abajo. Sin logo (o si
+> la cadena se agota), el título grande de siempre. Aquí no entra el
+> SÍMBOLO de respaldo de la fila: un símbolo no es un logo.
+
+**S1529.285** · `js/mi-coleccion.js` · antes de `function marcaDeBolsillo(cardId, variante = 'normal') {`
+
+> ── El bolsillo del archivador (tanda 368) ──
+>
+> Hasta hoy el bolsillo era UNA cosa o la OTRA, según un interruptor de
+> arriba: o un enlace a la ficha, o un botón que añadía una copia. Y eso
+> obligaba a elegir — lo dijo PINGU: «para añadir a la colección, cuando
+> estoy en el álbum, debería haber un botoncito en la carta para añadir o
+> quitar sin tener que ir a la carta».
+>
+> Ahora son las dos: el bolsillo entero sigue llevando a la ficha y
+> encima lleva su mando de − y +. Por eso es un `div` con un enlace
+> ENCIMA en vez de un `<a>` con todo dentro: un `<button>` dentro de un
+> `<a>` no es HTML válido y el navegador lo desmonta por su cuenta.
+> Una casilla de UNA versión (tanda 398). Misma forma que la de la carta
+> entera para que el pliego no baile, pero lo que cuenta y lo que marca
+> es solo esa versión.
+> Lo que una casilla necesita para poder MARCARSE (tanda 426). Va en los
+> dos moldes de bolsillo porque en «separar variantes» cada casilla es una
+> versión distinta de la misma carta. Y el estado se pinta AQUÍ y no solo
+> al pulsar: la rejilla se repinta entera a cada rato, y una marca que
+> vive únicamente en una clase del DOM se pierde en el primer repintado.
+> Los atributos van en el ENLACE, que es lo que ya se pulsa, y no en la
+> caja de fuera: una caja con `role="button"` que lleva dentro un enlace y
+> dos botones son controles anidados, y eso no lo sabe leer nadie. En modo
+> marcar, el − y el + se esconden con `display: none` —que además los saca
+> del tabulador—, así que cada casilla tiene UN solo destino.
+
+**S1529.286** · `js/mi-coleccion.js` · antes de `const chapaDeVarianteHtml = (id) => chapaDeVersionHtml(id)`
+
+> ── LA CHAPA DE LA VERSIÓN (tanda 461) ──
+>
+> PINGU, con la pantalla de una expansión en «separar variantes»: «sale
+> Weedle y Weedle, o sea, no pone la diferencia; debería haber una
+> tarjetita que ponga Holo o Reverse». Y tenía toda la razón: el rótulo
+> EXISTÍA desde la 383 (`.mc-bolsillo-variante`), pero iba en el flujo
+> normal DEBAJO de `.mc-bolsillo-enlace`, que está puesto a `inset: 0` y
+> cubre el bolsillo entero. O sea que estaba pintado y tapado: dos huecos
+> idénticos, y el dato que los distingue debajo de una capa.
+>
+> Ahora es una chapa ENCIMA de la carta, como en Dex. Salía también en la
+> normal, y desde la 781 (SI9) la «N» solo sale donde distingue: en las
+> vistas que separan variantes. En Cartas, una «N» en cada carta era ruido.
+>
+> El código corto va dentro y el nombre al lado, que es lo que hace que se
+> entienda sin tener que aprenderse las siglas.
+> El nombre va en su propia caja para que pueda recortarse sin empujar al
+> icono: un hijo de flex sin `min-width: 0` no cede, desborda (la 320).
+> Desde la 930 el redondel lleva el DIBUJO de la versión y no su código, y
+> desde la 1047c es la de toda la web (`chapaDeVersionHtml`).
+
+**S1529.287** · `js/mi-coleccion.js` · antes de `const insigniaDeVersion = (id) => iconoDeVersion(id, 14)`
+
+> LO TUYO SE DICE CON UNA MARCA, NO SOLO CON EL COLOR (757). PINGU, con
+> Dex delante, eligió la propuesta «en gris»: lo que falta en gris, lo tuyo
+> a color con su ✓ arriba a la derecha —o «×N» si tienes más de una—, y
+> abajo la versión que tienes cuando la carta tiene varias. El color solo
+> no lo distingue todo el mundo.
+>
+> Y desde la 927, como en Dex (la D de la propuesta 925): el ✓ va en el
+> CENTRO, grande, y arriba a la derecha una columna de insignias: cuántas
+> tienes si son dos o más, y una por cada versión tuya que no sea la de
+> la carta. La de la carta no lleva insignia: es el ✓. `versiones` solo lo
+> pasa quien junta las versiones en una casilla. Desde la 930 cada insignia
+> es el DIBUJO de su versión (`iconoDeVersion`), sin letras: «R+» aquí y
+> «RH» en la chapa eran dos nombres para la misma Reverse.
+
+**S1529.288** · `js/mi-coleccion.js` · antes de `const laQuieres = (cardId) => esMia && Array.isArray(deseos) && deseos.some((d) => d.card_`
+
+> «LA QUIERO» EN LA EXPANSIÓN (911). PINGU: «cartas que tengo como "la
+> quiero", además de estar en gris porque no las tengo, ¿no se podría
+> meterles un corazón como en el menú de deseos y cambios?». Sale en las que
+> NO tienes —en las tuyas manda el ✓—, arriba a la izquierda (a la derecha
+> van el ✓ y el «+»). Con `deseos` a null (no se sabe) no sale ninguno.
+> Los deseos llegan después que la expansión, así que además de pintarse
+> con la casilla se ponen y se quitan solos (`refrescarCorazones`).
+
+**S1529.289** · `js/mi-coleccion.js` · antes de `const VISTAS_CON_CORAZON = [`
+
+> Desde la 943, en TODAS las vistas de cartas de la página, no solo en la
+> expansión. PINGU: «debería estar en cualquier lado de la web». Cada vista
+> dice dónde está su casilla (la que lleva `tengo`) y dónde va el corazón.
+
+**S1529.290** · `js/mi-coleccion.js` · antes de `const cuentaDeFilaHtml = (cardId, n) => (n ? '×${n}' : laQuieres(cardId) ? '<span class="m`
+
+> Lo que dice la columna de la cuenta en la lista (943): cuántas, el
+> corazón si te falta y la quieres, o la raya.
+
+**S1529.291** · `js/mi-coleccion.js` · antes de `function versionesQueTienes(c, tengo = tengoEnAlbum) {`
+
+> Las versiones tuyas de una carta que no son la suya (927): las que
+> llevan insignia. Se miran también las cuatro de siempre aunque la carta
+> no las declare: si la tienes apuntada en reverse, la tienes, y callarlo
+> porque el catálogo no lo dice sería esconder una copia.
+> `tengo` es quién cuenta (943): el álbum con su idioma, o la Pokédex con
+> el suyo.
+
+**S1529.292** · `js/mi-coleccion.js` · antes de `function veloDeVariante(id) {`
+
+> EL VELO DEL REVERSE (tanda 461). PINGU: «sé que la carta es la misma
+> imagen para las dos; en Dex sí las diferencian, las reverse son como más
+> oscuras porque tienen el holográfico en toda la carta; igual meterle un
+> filtro más oscuro».
+>
+> Y es exactamente eso: un reverse holo lleva el brillo en TODO el marco,
+> no solo en la ilustración, así que se ve más oscuro y con tornasol. El
+> catálogo guarda UN escaneo por carta —el normal—, de modo que sin esto
+> las dos casillas son la misma imagen y la chapa es el único dato.
+>
+> Va como ELEMENTO y no como `::after` del botón: en la pantalla de Cartas
+> el botón es `.carta-scan-holo`, que ya se gasta sus dos pseudos en el
+> brillo de la rareza (css/carta-holo.css). Dos dueños para el mismo
+> pseudo es un apaño que se rompe al tocar cualquiera de los dos.
+
+**S1529.293** · `js/mi-coleccion.js` · antes de `return id && id !== 'normal' && id !== 'holo' && id !== 'primera' ? '<span class="mc-velo-`
+
+> También las versiones de TCGGO (862): los patrones llevan el brillo en
+> todo el marco, como la reverse.
+
+**S1529.294** · `js/mi-coleccion.js` · antes de `const dentro = '`
+
+> EL NOMBRE SE PINTA SIEMPRE, DEBAJO (tanda 458), y la imagen encima.
+>
+> Antes el nombre salía solo cuando la cadena de escaneos estaba VACÍA.
+> Pero la cadena casi nunca lo está —desde la 434 se monta una ruta a
+> mano y desde la 435 hay un tercer sitio—, así que el caso normal es
+> otro: la cadena TIENE direcciones y todas fallan. Entonces
+> `atributosDeEscaneo` quita el `<img>` y el bolsillo se quedaba
+> literalmente en blanco. Y un bolsillo vacío ya significa «no la
+> tienes», así que uno LLENO y en blanco dice lo contrario de lo que
+> pasa.
+>
+> Es la lección de la tanda 441 —una carta cuya imagen no responde se
+> queda en un rectángulo invisible— en el sitio donde no se había
+> aplicado. Y con los catálogos japoneses recién cargados es el caso
+> COMÚN y no el raro. Se hace como en los resultados de Buscar: los dos
+> puestos, y el que quede manda.
+
+**S1529.295** · `js/mi-coleccion.js` · antes de `return '<div class="mc-bolsillo${n ? ' tengo' : ''}${esMia ? claseMarcada(c.id, v.nuestro)`
+
+> SIN MANDO (tanda 565). PINGU, con Dex delante: «Dex no tiene botón de
+> agregar desde ahí: le das a una, te sale la ficha, y ahí eliges la
+> versión y sumas». La casilla era más botones que carta —dos filas de
+> 44 px en una casilla de 154—, y la carta es justo lo único que se
+> reconoce de un vistazo. Ahora la casilla es la carta, su cuenta y su
+> versión; tocarla abre la ficha, que ya tiene la versión y el contador.
+
+**S1529.296** · `js/mi-coleccion.js` · antes de `if (c.__variante) return bolsilloDeVariante(c, c.__variante)`
+
+> En «una por versión» la casilla es de ESA versión: su cuenta, su
+> nombre y sus botones. Sin esto, las cuatro casillas de una carta
+> enseñarían el mismo número y marcarían todas a la vez — cuatro
+> huecos que no se distinguen no son cuatro huecos.
+
+**S1529.297** · `js/mi-coleccion.js` · antes de `const dentro = '`
+
+> Igual que el bolsillo de arriba (tanda 458): el nombre siempre debajo.
+> Son DOS pintadores de bolsillo —este y el de las variantes— y arreglar
+> uno solo deja medio álbum con el fallo; ni siquiera se nota, porque
+> cuál de los dos te toca depende de si la carta tiene varias versiones.
+
+**S1529.298** · `js/mi-coleccion.js` · antes de `const enlace = '<a class="mc-bolsillo-enlace" href="${escapeHtml(rutaDeCarta(c))}" data-ca`
+
+> La marca lleva la versión DE LA CARTA por lo mismo que el «+» (tanda
+> 564): de esta clave sale lo que `guardarMarcadas` escribe en la base,
+> así que marcar veinte ultra raras las guardaba las veinte en «normal».
+
+**S1529.299** · `js/mi-coleccion.js` · antes de `return '<div class="mc-bolsillo${n ? ' tengo' : ''}${esMia ? claseMarcada(c.id, varianteDe`
+
+> El número de copias vive DENTRO del mando y no suelto en una
+> esquina: así lo que dice cuántas tienes está pegado a lo que lo
+> cambia, y de paso no hay dos chapas peleándose por el mismo sitio.
+> ── Las versiones ya no van en la casilla (tanda 565) ──
+> Iban aquí como botones N / RH desde la 383; ahora se eligen en la
+> ficha, que es donde Dex las pone y donde ya estaban también. La
+> casilla de «juntas» enseña la carta y cuántas tienes de todas sus
+> versiones; la de «separadas» (arriba) lleva la chapa de la suya.
+>
+> Solo si la carta tiene MÁS DE UNA: con una sola sería una casilla
+> que solo se puede marcar de una manera. Y las que se enseñan son
+> las que existen de verdad (`tcg_cards.variants`), no las cuatro
+> siempre: ofrecer «1.ª edición» en una carta de 2024 invita a
+> apuntar algo que no se ha impreso nunca.
+
+**S1529.300** · `js/mi-coleccion.js` · antes de `function pintarFiltrosDeAlbum() {`
+
+> Las opciones de los dos filtros salen de las cartas que hay DE VERDAD
+> en esta colección, no de una lista escrita a mano: un set con una
+> rareza nueva la trae solo. Es la lección de la 323 — una lista curada
+> se queda vieja y el que lo nota es quien busca.
+
+**S1529.301** · `js/mi-coleccion.js` · antes de `const rareza = $('mcAlbumRareza')`
+
+> Solo se repintan si cambió la colección: repintar un `<select>` le
+> borra lo elegido, y eso al filtrar sería insoportable.
+
+**S1529.302** · `js/mi-coleccion.js` · antes de `const orden = $('mcAlbumOrden')`
+
+> El de ORDEN no depende de la colección, así que se rellena una vez y
+> no se toca al cambiar de set: repintarlo le borraría lo elegido.
+
+**S1529.303** · `js/mi-coleccion.js` · antes de `const idioma = $('mcAlbumIdioma')`
+
+> El idioma en que cuentan tus copias (tanda 577). Los del catálogo que
+> se mira, y «cualquiera» el primero. Se rellena una vez por catálogo.
+
+**S1529.304** · `js/mi-coleccion.js` · antes de `const llave = '${album.set}|${album.cartas.length}'`
+
+> La llave es el set Y cuántas cartas trae (748): si un repintado llega
+> ANTES que las cartas —la colección se carga a la vez que la
+> expansión—, se apuntaba el set con la lista vacía y las opciones se
+> quedaban vacías para siempre, con los tres grupos escondidos.
+
+**S1529.305** · `js/mi-coleccion.js` · antes de `const rarezas = [...new Set(album.cartas.map((c) => rarezaDeCarta(c)).filter(Boolean))]`
+
+> Las rarezas de la más común a la más rara (1512), como en Dex: por
+> orden alfabético, «Rara Ultra» salía antes que «Rara Doble».
+
+**S1529.306** · `js/mi-coleccion.js` · antes de `const energia = $('mcAlbumEnergia')`
+
+> El tipo de energía (748): una carta puede tener dos, así que se
+> cuentan todas.
+
+**S1529.307** · `js/mi-coleccion.js` · antes de `$('mcAlbumGrupoRareza')?.classList.toggle('hidden', rareza.options.length <= 1)`
+
+> Y si la colección no tiene ni rarezas ni categorías guardadas —el
+> engorde todavía no ha llegado— se esconde el GRUPO ENTERO y no solo
+> el desplegable (tanda 473): desde que viven dentro del panel cada uno
+> lleva su rótulo encima, y esconder el desplegable dejaba un «Rareza»
+> suelto sobre nada.
+
+**S1529.308** · `js/mi-coleccion.js` · antes de `const version = $('mcAlbumVersion')`
+
+> Las versiones que hay en el set (927), en el orden de siempre. Con una
+> sola no hay nada que elegir y el grupo no sale.
+
+**S1529.309** · `js/mi-coleccion.js` · antes de `function precioDeCartaDelAlbum(c, variante = 'normal') {`
+
+> ── El precio dentro de una expansión (750, K6) ──
+>
+> Lo que vale UNA copia de la carta, la versión normal y en cualquier
+> idioma, que es lo que dice su ficha. `guardados` lleva solo los precios
+> de tus líneas (la 651), así que los de la expansión entera se piden al
+> abrirla, una vez, y se suman al mapa: tus sumas no cambian, porque solo
+> se suman tus líneas.
+
+**S1529.310** · `js/mi-coleccion.js` · antes de `async function cargarPreciosDe(ids) {`
+
+> Los precios guardados de unas cartas que aún no estén (1521: Buscar y un
+> Pokémon, al ordenar por precio).
+
+**S1529.311** · `js/mi-coleccion.js` · antes de `if (rangoDelAlbum().puesto || $('mcAlbumOrden')?.value === 'precio') pintarAlbum()`
+
+> «Completar el maestro» (929) suma estos precios: sin repintar la tira
+> se quedaba con la cuenta de antes de que llegaran. Y con «Precio» puesto
+> se repinta TODO (1524, PINGU: «solo está ordenando varias cartas»): la
+> primera pasada ordenaba con los precios que ya había, los de tus cartas,
+> y el resto se quedaba detrás y sin su precio hasta volver a elegirlo.
+
+**S1529.312** · `js/mi-coleccion.js` · antes de `album.idioma = $('mcAlbumIdioma')?.value || ''`
+
+> El idioma en que cuentan tus copias se lee AQUÍ, al filtrar, y no en
+> un oyente aparte: así `tengoEnAlbum` lo ve en cuanto cambia (577).
+
+**S1529.313** · `js/mi-coleccion.js` · antes de `const texto = normalizeSearch($('mcAlbumBuscar')?.value || '').trim()`
+
+> Por nombre O por número (tanda 417): en Dex se busca «por nombre de
+> carta, número o ilustrador», y el número es como se busca una carta
+> dentro de un set — «la 102» —, que es justo lo que no se podía.
+
+**S1529.314** · `js/mi-coleccion.js` · antes de `const versiones = elegidosDe($('mcAlbumVersion'))`
+
+> Con una VERSIÓN puesta (927), «la tengo» es tenerla en ESA versión, y
+> solo salen las cartas que existen en ella (o que tienes en ella).
+
+**S1529.315** · `js/mi-coleccion.js` · antes de `const doyEnAlbum = album.paraCambio ? new Set(loQueDoy().map((l) => l.card_id)) : new Set(`
+
+> «Para cambio» (propuesta de noviembre; antes «Repetidas», 927): las de
+> esta expansión de las que das alguna copia. Lo que sobra lo decides tú.
+
+**S1529.316** · `js/mi-coleccion.js` · antes de `const p = precioDeCartaDelAlbum(c)`
+
+> Una carta sin precio no cumple ningún rango: «no se sabe» no es
+> «menos de 2 €» (la misma regla que en Cartas, 714).
+
+**S1529.317** · `js/mi-coleccion.js` · antes de `const orden = $('mcAlbumOrden')?.value || 'numero'`
+
+> El orden va DESPUÉS de filtrar y sobre una copia: `album.cartas` es la
+> lista buena del set, y ordenarla en el sitio dejaría «por número»
+> dependiendo de lo último que hubieras elegido.
+
+**S1529.318** · `js/mi-coleccion.js` · antes de `const ids = idsDeColeccion(album.set)`
+
+> Una expansión PLEGADA por número va BLOQUE a bloque (649): el 001 de
+> la Classic no se cuela entre el 001 y el 002 del Celebration. Solo en
+> «por número», que es el orden del set; los demás son de la carta.
+
+**S1529.319** · `js/mi-coleccion.js` · antes de `function pintarVistaDeAlbum() {`
+
+> Cómo están las variantes, en UN solo botón (tanda 473).
+>
+> Eran dos chapas y una de las dos estaba siempre de adorno. PINGU: «el
+> botón de juntar variantes y separar variantes que sea solamente uno».
+>
+> El rótulo dice cómo están AHORA, no lo que pasa al pulsarlo: un control
+> que guarda un estado tiene que decir el estado, o hay que pulsarlo para
+> saber qué tenías puesto (la lección de la 449 con el botón de ordenar).
+> Y `aria-pressed` además de la clase, porque para quien no ve el color la
+> clase no dice nada.
+> El rótulo del botón dice la vista PUESTA, y el menú marca cuál es
+> (tanda 478). Las dos cosas: el rótulo para quien mira la barra, el
+> `aria-checked` para quien abre el menú y para quien no ve el color.
+
+**S1529.320** · `js/mi-coleccion.js` · antes de `$('mcAlbumArchivadorAjustes')?.classList.toggle('hidden', actual.id !== 'archivador')`
+
+> Los ajustes del archivador, solo con el archivador (927), y su botón
+> «Páginas» (1523).
+
+**S1529.321** · `js/mi-coleccion.js` · antes de `const bb = $('mcBuscarVariantes')`
+
+> El de Buscar (779) va con la misma memoria: se separa en un sitio y se
+> ve separado en todos.
+> Desde la 1055 es «Apilar», como el de la expansión.
+
+**S1529.322** · `js/mi-coleccion.js` · antes de `const b = $('mcVistaVariantes')`
+
+> En la expansión, desde la 927, «Apilar» como en Dex: pulsado es
+> apilado, o sea juntas. El rótulo no cambia; lo dice el botón encendido.
+
+**S1529.323** · `js/mi-coleccion.js` · antes de `const rotulo = $('mcVistaVariantesRotulo')`
+
+> Y el rótulo dice lo que hay puesto (PINGU: «cuando le clique, que ponga
+> separar»): «Apilar» con las versiones juntas, «Separar» separadas.
+
+**S1529.324** · `js/mi-coleccion.js` · antes de `function pintarSoloFaltan() {`
+
+> La chapa de «solo las que me faltan» se pone a lo que DIGA el estado y
+> no al revés (tanda 459). Cambiar de catálogo vacía `album` entero, así
+> que el filtro se apaga sin que nadie toque la chapa: si no se pintara,
+> se quedaría encendida enseñando la colección completa.
+
+**S1529.325** · `js/mi-coleccion.js` · antes de `function filaDeAlbumHtml(c) {`
+
+> La LISTA: un renglón por carta. El número PRIMERO porque es por donde
+> se busca dentro de un set —«la 102»— y porque alineado en una columna
+> se recorre con el ojo sin leer.
+>
+> Desde la 927 lleva también las versiones tuyas (las mismas insignias que
+> la carta) y lo que vale, que es lo que se mira al repasar un set en lista.
+
+**S1529.326** · `js/mi-coleccion.js` · antes de `const PINTOR_DE_VISTA = {`
+
+> Qué pintor toca. Un objeto y no un `if` en cascada: añadir una vista
+> cuarta tiene que ser una línea en `VISTAS_DE_ALBUM` y otra aquí.
+> El archivador (927) no es una rejilla sino hojas: lo pinta
+> `archivadorDeExpansionHtml`, con los mismos bolsillos que la cuadrícula.
+
+**S1529.327** · `js/mi-coleccion.js` · antes de `function archivadorDeExpansionHtml(lista, elSet) {`
+
+> ── El archivador de una expansión, por hojas (927) ──
+>
+> El mismo `archivadorHtml` que los álbumes —dos hojas abiertas en el
+> ordenador, una en el móvil—, con los bolsillos que elige quien mira y,
+> si se salta la primera página, la tapa por dentro con el logo del set:
+> como un binder de verdad, que se empieza a llenar por la derecha.
+
+**S1529.328** · `js/mi-coleccion.js` · antes de `return '<div class="mc-exp-archivador" data-de-una-vez="${deUnaVez}">${armado.html}`
+
+> Debajo, las flechas y dónde estás. Una flecha que no lleva a ninguna
+> parte miente (418): se apaga.
+
+**S1529.329** · `js/mi-coleccion.js` · antes de `if (lista.length && rangoDelAlbum().puesto && $('mcAlbumFiltrosVer')) {`
+
+> Con un precio puesto, el botón dice también lo que suman (750): «Ver 54
+> cartas · unos 21 €» es la cuenta de completar con esas.
+
+**S1529.330** · `js/mi-coleccion.js` · antes de `const filtrando = lista.length !== total`
+
+> El progreso es SIEMPRE el de la colección entera, filtres lo que
+> filtres: «llevas 40 de 198» no puede cambiar porque estés mirando
+> solo las ultra raras. Lo que cambia es la cuenta de al lado.
+
+**S1529.331** · `js/mi-coleccion.js` · antes de `const elSet = (todosLosSets || []).find((x) => x.id === album.set) || null`
+
+> `album.set` es el ID, no el set: el recuento oficial hay que
+> buscarlo. Sin él, `esAdicional` no puede separar los secretos y la
+> barra de «completo» se come el set entero — que es lo que pasaba.
+
+**S1529.332** · `js/mi-coleccion.js` · antes de `const versiones = elegidosDe($('mcAlbumVersion'))`
+
+> En «una por versión» cada carta se abre en tantas casillas como
+> versiones tenga. Se hace AQUÍ y no en el filtro para que la cuenta
+> de arriba siga siendo la del set y no la de lo que se ve.
+
+**S1529.333** · `js/mi-coleccion.js` · antes de `const pintor = PINTOR_DE_VISTA[album.vista] || PINTOR_DE_VISTA.cuadricula`
+
+> Una rejilla y no un archivador (tanda 417): una expansión ya viene
+> ordenada y lo que se quiere es verla entera. El archivador —pliegos,
+> páginas y tapa— se queda para los álbumes soñados, que es donde el
+> orden lo pones tú.
+
+**S1529.334** · `js/mi-coleccion.js` · antes de `album.aLaVista = paraPintar`
+
+> Lo que hay EN PANTALLA, que es de donde sale la lista de «lo que me
+> falta» (tanda 430). Se guarda aquí y no se recalcula allí: recalcular
+> sería escribir una segunda vez los filtros, el orden y el split, y dos
+> listas que se parecen acaban siendo dos que ya no se parecen.
+
+**S1529.335** · `js/mi-coleccion.js` · antes de `album.filtrando = filtrando`
+
+> Y si hay filtros puestos, que ya lo sabe `pintarAlbum`: deducirlo otra
+> vez más abajo sería escribir la misma regla dos veces, y con «separar
+> variantes» la segunda saldría MAL —hay más huecos que cartas, así que
+> comparar tamaños diría «filtrando» sin que haya ningún filtro—.
+
+**S1529.336** · `js/mi-coleccion.js` · antes de `function loQueFaltaAhora() {`
+
+> ── Lo que me falta, para pegarlo en un chat (tanda 430) ──
+>
+> Es la otra mitad de un intercambio: el Panel dice desde la 374 lo que te
+> SOBRA, que es lo que puedes ofrecer, y lo que te falta había que ir
+> leyéndolo de la rejilla hueco por hueco.
+
+**S1529.337** · `js/mi-coleccion.js` · antes de `boton.disabled = !cuantas`
+
+> Un botón que no lleva a ninguna parte miente: sin nada que copiar, se
+> apaga y lo dice.
+>
+> Y desde la 461 es un ICONO en la cabecera, así que lo que lo cuenta es
+> su rótulo accesible —que es también el globo al pasar por encima—: un
+> icono que cambia de dibujo según cuántas faltan no se entendería, pero
+> uno cuyo globo dice «Copiar las 485 que me faltan» sí.
+
+**S1529.338** · `js/mi-coleccion.js` · antes de `const texto = $('mcFaltanCopiarTexto')`
+
+> Y desde la 475 lo dice EN PANTALLA, dentro del menú de ⋮: el aviso de
+> arriba valía para un icono cuyo globo hay que esperar, y una opción de
+> menú tiene sitio para la frase entera — que era justo lo que PINGU
+> echaba de menos («es un botón que no hace nada»).
+
+**S1529.339** · `js/mi-coleccion.js` · antes de `total: album.split ? null : album.cartas.length,`
+
+> Con las versiones separadas, el total del set no cuadra con lo que
+> se está listando —son huecos de versión, no cartas—, así que no se
+> dice ninguno. `null` aquí es una respuesta, no un olvido.
+
+**S1529.340** · `js/mi-coleccion.js` · antes de `function pintarTiraDeSet(elSet) {`
+
+> ── La tira de una expansión (tanda 417) ──
+>
+> PINGU, con la pantalla de Dex delante: «mira las expansiones cómo se
+> muestran, quiero lo mismo». Allí, antes de las cartas, hay una tira con
+> lo que se pregunta de una colección: cuánto llevas, lo que vale y de
+> qué va. Es la misma pieza que la del panel.
+
+**S1529.341** · `js/mi-coleccion.js` · antes de `const completo = { tengo: album.cartas.filter((c) => tengoEnAlbum(c.id) > 0).length, total`
+
+> La cifra grande es la MISMA que la de la estantería y la de la imagen
+> (669): distintas que tienes sobre todas las del set. Las tres barras
+> de la 398 (numeradas, maestro, adicionales) siguen debajo.
+
+**S1529.342** · `js/mi-coleccion.js` · antes de `const mias = lineas.filter((l) => album.cartas.some((c) => c.id === l.card_id))`
+
+> Lo que valen TUS copias de esta colección, que es lo que se puede
+> decir con lo que hay en memoria: el precio del set entero pediría el
+> de todas las cartas, las tengas o no.
+
+**S1529.343** · `js/mi-coleccion.js` · antes de `albumResumen = elSet`
+
+> La línea de debajo del título (748, D2): en el ordenador de tres
+> columnas la tira se queda fuera y esto es lo que dice su maqueta,
+> «8 de 12 · 67 %», con lo que valen las tuyas si hay algo que decir.
+> Lo que comparte «Compartir la expansión» (873), tal como se pinta aquí.
+
+**S1529.344** · `js/mi-coleccion.js` · antes de `const n = (x) => x.toLocaleString('es-ES', { useGrouping: 'always' })`
+
+> ── UNA BARRA EN VEZ DEL CARRUSEL (919, la propuesta «PokeDoc más
+> sencillo»; antes la tira de tres tarjetas de la 467) ──
+>
+> Arriba se queda lo que se mira siempre: cuántas tienes de cuántas, el
+> tanto por ciento y lo que vale lo tuyo, con su barra. El detalle —set
+> completo, maestro y adicionales— va dentro del «⋯», que es donde se
+> busca cuando hace falta. En el PC lo dice la línea de debajo del título.
+
+**S1529.345** · `js/mi-coleccion.js` · antes de `function faltaMaestro() {`
+
+> LO QUE CUESTA COMPLETAR EL SET MAESTRO (929): cada versión que te falta,
+> a su precio (el de la Reverse, la Poké Ball… desde `include_variants`).
+> Las que no tienen precio se cuentan aparte: «unos 312 €» con diez sin
+> precio no es lo mismo que «unos 312 €».
+
+**S1529.346** · `js/mi-coleccion.js` · antes de `function masValiosasDe(filas, cuantas = 3) {`
+
+> La gráfica de «lo que vale esta expansión» (662) vivió aquí dentro
+> hasta la 667: PINGU la quitó de dentro («como vas a ponerlo en el
+> overview de la expansión no tiene sentido meterlo dentro») y va en la
+> tarjeta de la estantería.
+> Lo más valioso de una lista de líneas, por el valor de UNA copia.
+
+**S1529.347** · `js/mi-coleccion.js` · antes de `const claveMarca = (cardId, variante = 'normal') => '${cardId}|${variante || 'normal'}'`
+
+> `variante` llega desde «una por versión» (tanda 398): ahí el + suma a
+> ESA versión y no a la normal, que es lo que distingue las casillas.
+> ── MARCAR VARIAS (426 → 1011): vive en ./mi-coleccion/seleccion.js y entra por import() ──
+>
+> La clave de una casilla lleva la versión: en «separar variantes» cada
+> casilla ES una versión. Se queda aquí porque la rejilla la escribe en sus
+> atributos (`marcaDeBolsillo`) antes de que el módulo exista.
+
+**S1529.348** · `js/mi-coleccion.js` · antes de `let turnoBuscarTodo = 0`
+
+> ══════════════════════════════════════════════════════════════════
+> BUSCAR EN TODO EL CATÁLOGO (tanda 447)
+> ══════════════════════════════════════════════════════════════════
+>
+> La consulta ya existía —`buscarCartas`, la misma que usa el bloque de
+> «añadir» de la pestaña de cartas—, así que lo nuevo es la PANTALLA. Se
+> reutiliza a propósito: dos buscadores que buscan lo mismo se separan y
+> acaban dando resultados distintos (la lección de `IDIOMA_POR_MERCADO`).
+
+**S1529.349** · `js/mi-coleccion.js` · antes de `let ultimaBusqueda = []`
+
+> Lo último que ha devuelto el buscador. Hace falta para abrir la ficha:
+> `cartas` es el mapa de TU colección y aquí sale cualquiera del catálogo,
+> así que sin esto la ficha se abriría vacía.
+
+**S1529.350** · `js/mi-coleccion.js` · antes de `let ordenCatalogo = 'salida'`
+
+> Los órdenes de Dex también aquí (1521, `ORDENES_LISTA` de orden-hoja.js);
+> `null` es el sentido útil de cada uno. Por defecto, Fecha de salida: es lo
+> que Buscar hacía siempre (por expansión, de la más nueva a la más vieja).
+
+**S1529.351** · `js/mi-coleccion.js` · antes de `const MAPAS = { CATEGORIAS_ES, TIPOS_ES, ENTRENADORES_ES, RAREZAS_ES }`
+
+> Los chips del catálogo salen de los mapas de traducción, que es donde ya
+> están escritos y traducidos. En tu colección salen de lo que TIENES;
+> aquí no hay nada de donde sacarlos.
+
+**S1529.352** · `js/mi-coleccion.js` · antes de `meterEnLaHoja(cuerpo, FILTROS_CATALOGO.map((g) => {`
+
+> En la hoja común (1055): con su nombre y en su sitio, y el tipo como
+> símbolo, igual que en tu colección.
+
+**S1529.353** · `js/mi-coleccion.js` · antes de `const filas = EN_FILAS.has(g.id)`
+
+> Como en Cartas y en una expansión (1513): rareza y tipo de carta en
+> filas con su dibujo; las energías, redondas y con su nombre.
+
+**S1529.354** · `js/mi-coleccion.js` · antes de `function pintarCuentaDeBuscar() {`
+
+> Lo que está puesto lo cuentan los botones de la fila (desde la 1523, sin
+> rueda ni su chapa).
+
+**S1529.355** · `js/mi-coleccion.js` · antes de `function pintarBandejaCatalogo() {`
+
+> El orden de Buscar, en la hoja de Filtros desde la 1369 (antes, la bandeja
+> de la 450 detrás de su chip): un chip por criterio, el puesto con su
+> flecha, y pulsarlo otra vez le da la vuelta.
+
+**S1529.356** · `js/mi-coleccion.js` · antes de `ponerHtml(caja, ordenGrupoHtml({ orden: ordenCatalogo, sentido: sentidoCatalogo, attr: 'bu`
+
+> Los de una expansión, con el sentido en palabras (1521): Número es aquí
+> expansión y número, y hay uno más, Fecha de salida.
+
+**S1529.357** · `js/mi-coleccion.js` · antes de `async function pintarAntesDeBuscar() {`
+
+> Antes de escribir (1217): lo último que abriste desde aquí y los sets de
+> ahora. Entra por `import()`: solo lo baja quien abre Buscar.
+
+**S1529.358** · `js/mi-coleccion.js` · antes de `if (!todosLosSets) await cargarSets().catch(() => null)`
+
+> «151/165» y «MEW 151» (765, B1): el total y el código dicen de qué
+> expansión es. Hace falta la lista de sets, que se pide una vez.
+> Y desde la 874 siempre: la cola de lo escrito puede ser una expansión.
+
+**S1529.359** · `js/mi-coleccion.js` · antes de `const { soloNumero } = partirBusqueda(texto)`
+
+> Con menos de dos letras no se busca: una sola trae media base. Un
+> NÚMERO sí vale solo —«64» quiere decir «enséñame las 64»—, que es
+> justo lo que no se podía antes de la tanda 450.
+
+**S1529.360** · `js/mi-coleccion.js` · antes de `const TOPE = 2000`
+
+> Todas las que casan, hasta 2.000 (1113): con 120 por orden alfabético,
+> «pikachu» se quedaba sin la mitad de los Pikachu y sin decirlo claro.
+
+**S1529.361** · `js/mi-coleccion.js` · antes de `const r = await buscarComoEnCartas(campo.value, TOPE, opcionesDeBuscar({ filtros: filtrosC`
+
+> Lo mismo que la barra de arriba (909): «mew 151» como set y si no como
+> nombre, y si por nombre no sale nada, por ILUSTRADOR.
+
+**S1529.362** · `js/mi-coleccion.js` · antes de `if (mio !== turnoBuscarTodo) return`
+
+> El turno: sin esto, una búsqueda lenta pisa a la que escribiste
+> después y la pantalla enseña lo que ya no buscas.
+
+**S1529.363** · `js/mi-coleccion.js` · antes de `if (ordenCatalogo === 'precio') await cargarPreciosDe(lista.map((c) => c.id))`
+
+> El orden se aplica a lo que HA VUELTO. Y por eso la cuenta dice
+> cuándo se ha llegado al tope: ordenar 120 de 400 por fecha no da «las
+> más nuevas del catálogo», da «las más nuevas de estas 120», y callarlo
+> sería enseñar una lista que parece lo que no es.
+> «Expansión y número» es por expansión en el tiempo y, dentro, por número
+> (1257): la clave de la fecha de salida con su desempate de siempre (set y
+> número), los dos en el sentido elegido. Por el nombre del set no era orden
+> de nada, y los grupos de abajo lo deshacían.
+> Por precio hacen falta los precios de lo que ha vuelto (1521): una
+> consulta de hasta 120, y solo si se ordena así.
+
+**S1529.364** · `js/mi-coleccion.js` · antes de `afinar = { serie: '', set: '', que: afinar.que }`
+
+> Lo de afinar vuelve a «todo» con cada búsqueda nueva: una serie que
+> se queda puesta de la búsqueda anterior deja esta vacía sin decir por qué.
+
+**S1529.365** · `js/mi-coleccion.js` · antes de `if (album.split) await versiones`
+
+> Con las versiones separadas (1004), la lista ES de versiones: se pinta con
+> ellas, o la Expansion Stamp del Reshiram ex no salía en su casilla.
+> Juntas no cambian nada de la lista y no se esperan; si luego se separan
+> con ellas ya aquí, se repinta al llegar.
+
+**S1529.366** · `js/mi-coleccion.js` · antes de `let afinar = { serie: '', set: '', que: 'todas' }`
+
+> LOS RESULTADOS POR EXPANSIÓN (761, B1). PINGU, en la ronda 3: «el añadir
+> carta agrupado por expansiones, hazlo como tú veas». Cada grupo lleva el
+> logo del set, su nombre y «tienes X de Y · N resultados»; los grupos van
+> de la expansión más nueva a la más vieja (al revés con «Fecha ↑») y
+> dentro, el orden elegido. Las cabeceras viven DENTRO de la rejilla, a lo
+> ancho, para que cada `.mc-resultado` siga siendo un hijo directo (lo
+> buscan la ficha, el escáner y las pruebas).
+>
+> Y para afinar lo que ha vuelto, sin volver a preguntar: la serie, la
+> expansión y «Solo las que tengo».
+> `que` (1054): todas, las que tengo o las que me faltan, como en una
+> expansión. Era «Solo las que tengo» (761).
+
+**S1529.367** · `js/mi-coleccion.js` · antes de `function resultadoHtml(c, v = null) {`
+
+> Con `v` (779), el resultado es de UNA versión: su chapa, su velo y su ✓,
+> como la casilla de una expansión en «separar variantes».
+
+**S1529.368** · `js/mi-coleccion.js` · antes de `const n = esMia ? tengoDe(c.id, v?.nuestro || null) : 0`
+
+> Las marcas de la expansión también sin separar (943): el ✓ con sus
+> insignias y el corazón. Solo en tu colección: en la de otro, Buscar
+> no es tuyo.
+
+**S1529.369** · `js/mi-coleccion.js` · antes de `export function gruposPorExpansion(lista, { asc = false, enOrden = false } = {}) {`
+
+> `enOrden` (1257): los grupos salen en el orden en que aparece su primera
+> carta en la lista YA ordenada (para ordenar por expansión o por fecha, en
+> los dos sentidos); sin él, de la expansión más nueva a la más vieja.
+
+**S1529.370** · `js/mi-coleccion.js` · antes de `const porExpansion = ordenPorExpansion(ordenCatalogo)`
+
+> El orden se llamaba 'fecha' aquí y 'salida' en la lista de órdenes: los
+> grupos no seguían nunca al sentido (1257).
+> Por expansión solo si el orden es de expansión (1521): por precio o por
+> rareza la lista va entera, o la más cara de la segunda expansión saldría
+> detrás de la más barata de la primera.
+
+**S1529.371** · `js/mi-coleccion.js` · antes de `caja.innerHTML = grupos.map((g) => {`
+
+> Separadas, como en una expansión (1004): una casilla por versión AUNQUE
+> sea la única, con su chapa (la Holo de una Rara Doble).
+
+**S1529.372** · `js/mi-coleccion.js` · antes de `function pintarQueDeBuscar() {`
+
+> Todas / Tengo / Faltan de Buscar (1054): solo con tu colección y cuenta,
+> y solo con resultados (sin ellos no hay qué separar).
+
+**S1529.373** · `js/mi-coleccion.js` · antes de `function pintarAfinar(lista) {`
+
+> Los desplegables de afinar salen de lo que HA VUELTO: una serie que no
+> está en los resultados no se ofrece (la 447: lo que se ofrece, funciona).
+
+**S1529.374** · `js/mi-coleccion.js` · antes de `const filas = new Map((todosLosSets || []).map((x) => [x.id, x]))`
+
+> El nombre de la serie, de la fila del set (la era, en español si la
+> hay: `eraDeSet`); el embebido de la búsqueda no trae `serie_name`.
+
+**S1529.375** · `js/mi-coleccion.js` · antes de `const ctxEscaner = {`
+
+> ── EL ESCÁNER (1011): vive en ./mi-coleccion/escaner-ui.js y entra por import() ──
+> La cámara, la ráfaga y «desde tus fotos» solo los abre quien tiene cuenta:
+> el catálogo público no tiene por qué bajarlos. Lo que necesita de aquí
+> va en `ctx` (getters: el estado cambia), como el Panel de la 895.
+
+**S1529.376** · `js/mi-coleccion.js` · antes de `function variantesDeValor(clave) {`
+
+> La consulta del buscador de cartas, suelta desde la 376 porque la
+> usan DOS sitios: «Añadir cartas» y la lista de búsqueda de los
+> cambios. Copiarla habría dejado dos buscadores que se separan sin
+> que nadie se entere — la lección de `IDIOMA_POR_MERCADO`.
+> LAS DOS FORMAS DE CADA VALOR (tanda 455). TCGdex TRADUCE LOS ENUMS: si
+> pides el catálogo en español te devuelve `rarity: 'Común'`, y en inglés
+> `'Common'`. El catálogo se ha ido importando en varios momentos y en
+> varios idiomas, así que la columna tiene las dos formas MEZCLADAS — se
+> ve a simple vista en los chips de la Pokédex, donde salían «Común» y
+> «Common» como si fueran rarezas distintas.
+>
+> El chip guarda la clave inglesa, que es la del mapa. Si la consulta
+> mandara solo esa, las filas guardadas en español se quedarían fuera y el
+> filtro enseñaría LA MITAD sin que nada lo dijera. Así que se mandan las
+> dos.
+
+**S1529.377** · `js/mi-coleccion.js` · antes de `return [...new Set([clave, ...traducciones, ...formasDeRareza(clave)])]`
+
+> Y LAS RAREZAS, TODAS SUS FORMAS (tanda 463). Con dos no basta: la
+> misma rareza está escrita de hasta tres maneras en el catálogo —la
+> inglesa de TCGdex, la española de TCGdex y la que nosotros decíamos
+> antes de usar el nombre oficial—, así que mandar solo dos dejaba fuera
+> las filas de la tercera. Y eso no da ningún error: el filtro enseña
+> menos cartas de las que hay.
+
+**S1529.378** · `js/mi-coleccion.js` · antes de `function opcionesDeBuscar({ filtros: fcat = null, market = mercado, sets = null, ...resto `
+
+> `partirBusqueda` y `variantesDeNumero` viven en js/mi-coleccion/busqueda.js
+> desde la 851: las usa también el buscador de la barra de arriba.
+> La consulta vive en js/buscar-cartas.js desde la 909: la barra de arriba
+> busca con ella también. Aquí van solo lo de esta pantalla: sus columnas,
+> el catálogo puesto, los sets y los filtros del catálogo.
+
+**S1529.379** · `js/mi-coleccion.js` · antes de `filtrar: (q) => {`
+
+> Los filtros del catálogo van EN LA CONSULTA: el catálogo tiene 21.000
+> cartas y esto trae 120, así que filtrar lo que vuelve sería filtrar la
+> muestra y no el catálogo.
+
+**S1529.380** · `js/mi-coleccion.js` · antes de `async function setsPara(market) {`
+
+> Los sets de un catálogo para leer la expansión en lo escrito (874): los
+> de la página si es el suyo, y si no los de todos, filtrados. Si no llegan,
+> lista vacía: se busca como siempre y ya.
+
+**S1529.381** · `js/mi-coleccion.js` · antes de `async function buscar() {`
+
+> El catálogo que se enseña DEBAJO de tus cartas (tanda 408): mismo
+> buscador, dos respuestas. Hace falta un mínimo de dos letras porque una
+> sola trae media base.
+
+**S1529.382** · `js/mi-coleccion.js` · antes de `if (!esMia || texto.length < 2) {`
+
+> Mirando la colección de otro no hay nada que añadir, así que ni se
+> pregunta: el bloque ni siquiera existe en pantalla.
+
+**S1529.383** · `js/mi-coleccion.js` · antes de `const vs = variantesParaEditar(c, null)`
+
+> Las versiones de la carta ELEGIDA (tanda 563). Aquí ya se sabe cuál
+> es, así que ofrecer las cuatro es el mismo fallo que en el editor: se
+> apunta una versión que de esta carta no se ha impreso. Se pinta
+> ANTES de enseñar el formulario para que no se vea el cambio.
+
+**S1529.384** · `js/mi-coleccion.js` · antes de `let eligiendo = null`
+
+> ── Pestañas y repintado ──
+> ── ELEGIR UNA CARTA PARA UN BOLSILLO (767) ──
+>
+> La 765 hizo de Buscar una hoja a pantalla entera, y PINGU: «te abre una
+> pestaña entera que se lleva todo el menú; prefiero que sea como antes».
+> Buscar vuelve a ser su pestaña, y un bolsillo vacío de un álbum la abre
+> en modo ELEGIR: arriba, una franja dice para qué bolsillo es (con
+> «Cancelar»), y tocar una carta la manda a ese bolsillo en vez de abrir su
+> ficha. Es el mismo buscador, con el catálogo occidental o el japonés.
+> `eligiendo` es null cuando se busca sin más.
+
+**S1529.385** · `js/mi-coleccion.js` · antes de `function centrarPestaniaActiva() {`
+
+> La pestaña en la que estás, a la vista en la burbuja del móvil (780, LO4):
+> la misma cuenta que barra-movil.js, sin `scrollIntoView`, que movería la
+> página entera.
+
+**S1529.386** · `js/mi-coleccion.js` · antes de `const PANEL_DE_CARTAS = { pokedex: 'mcPanelPokedex', carpetas: 'mcPanelCarpetas', producto`
+
+> LAS PESTAÑAS DE CARTAS (1366, «Colección en cuatro»): Expansiones,
+> Pokédex, Álbumes y Productos son una pestaña del menú, «Cartas», con su
+> fila arriba. La fila es UNA (con sus escuchas) y se muda a la pantalla
+> abierta: en Expansiones, a su cabecera, donde ocupa el sitio del título
+> (que ya dice ella); en las otras, arriba del todo. Dentro de una
+> expansión, un Pokémon o un álbum no se ve (mi-coleccion.css, por `:has`).
+
+**S1529.387** · `js/mi-coleccion.js` · antes de `const activa = (b.dataset.pestania === nueva || (b.dataset.tambien || '').split(' ').inclu`
+
+> «Deseos y cambios» (765) es una puerta para dos pestañas: los cruces
+> viven en `cambios` y el botón sigue encendido.
+> En la colección de otra persona, el menú de Mi colección no se enciende:
+> es el tuyo y no estás en él (1515).
+
+**S1529.388** · `js/mi-coleccion.js` · antes de `for (const b of document.querySelectorAll('[data-ajena-pestania]')) {`
+
+> «Su panel · Sus cartas» de una colección ajena (1516): encendido como el
+> botón del menú que le toca (Cartas cubre también Pokédex, Álbumes…).
+
+**S1529.389** · `js/mi-coleccion.js` · antes de `$(id)?.classList.toggle('hidden', nombre !== nueva)`
+
+> Con `?.` (762): /cartas se genera de esta página y un panel nuevo que
+> aún no esté en su HTML no puede dejar el catálogo público sin JS.
+
+**S1529.390** · `js/mi-coleccion.js` · antes de `$('mcResumenNota')?.classList.toggle('hidden', nueva !== 'resumen')`
+
+> La nota que explica de dónde sale el valor solo hace falta donde se
+> enseña el valor (tanda 413). En las otras cuatro pestañas eran tres
+> renglones de letra pequeña entre la cabecera y lo que venías a ver.
+
+**S1529.391** · `js/mi-coleccion.js` · antes de `$('mcFuente')?.classList.toggle('hidden', !['cartas', ...VISTAS_DEL_PANEL].includes(nueva)`
+
+> Y de dónde salen los precios, solo donde se enseñan precios (tanda
+> 442). Son las cartas y el panel; en Expansiones, la Pokédex y las
+> carpetas no hay ninguno.
+
+**S1529.392** · `js/mi-coleccion.js` · antes de `pintarCabecera(nueva)`
+
+> LA CABECERA, SOLO EN EL PANEL (tanda 444). PINGU: «lo de mi colección
+> debería verse solo en el panel, porque en los demás módulos es un
+> espacio desperdiciado». Son ~400 px de avatar, cifras y interruptor
+> antes de la primera carta, repetidos en las cinco pestañas, diciendo
+> lo mismo que el Panel ya cuenta entero.
+>
+> El `<h1>` NO se esconde con el resto: se queda en `sr-only`. Un
+> `display: none` lo saca también del árbol de accesibilidad y la
+> pantalla se queda SIN encabezado, que es peor que el espacio. Así
+> sigue leyéndose en voz alta y ocupa cero.
+> En el catálogo (tanda 649) la cabecera es el título de la página y
+> se queda: no hay Panel al que reservarle el espacio.
+
+**S1529.393** · `js/mi-coleccion.js` · antes de `if (nueva === PESTANA_POR_DEFECTO) url.searchParams.delete('ver')`
+
+> La pestaña por defecto es la que NO lleva `?ver=`: si no, compartir
+> /mi-coleccion a secas llevaría a una pestaña distinta de la que ve
+> quien la abre.
+
+**S1529.394** · `js/mi-coleccion.js` · antes de `if (nueva !== 'album') url.searchParams.delete('set')`
+
+> Y al salir de una pestaña se va lo que había abierto DENTRO: un
+> `?set=` colgando en la pestaña de la Pokédex no significa nada, y al
+> volver abriría una expansión que no habías pedido.
+
+**S1529.395** · `js/mi-coleccion.js` · antes de `history.replaceState(null, '', url)`
+
+> CAMBIAR DE PESTAÑA NO DEJA RASTRO (856; antes, desde la 468, era un
+> paso). PINGU: «si estoy abriendo muchas cosas y cambiando entre las
+> pestañas y le voy dando para atrás, va a la pestaña anterior y no me
+> lleva a las expansiones». Las pestañas sustituyen la entrada; los
+> NIVELES (una expansión, un Pokémon, un álbum) la añaden. Así atrás,
+> el gesto del iPhone y el botón de Android siempre suben un nivel.
+
+**S1529.396** · `js/mi-coleccion.js` · antes de `if (push && otra) window.scrollTo({ top: 0, behavior: 'instant' })`
+
+> Otra pestaña empieza ARRIBA (747). PINGU: con la de antes bajada, al
+> tocar Álbumes o Buscar «te empieza más hacia abajo», a media página de
+> algo que no has visto. Solo al pulsar (`push`): con «atrás» el
+> navegador devuelve la posición que tenía esa entrada (la 709).
+
+**S1529.397** · `js/mi-coleccion.js` · antes de `if (nueva === 'carpetas' && !albumesAbiertos && esMia) {`
+
+> Los álbumes soñados (tanda 366) se cargan la primera vez que se abren.
+> Los álbumes soñados viven dentro de «Carpetas» desde la 408, así que
+> es esa pestaña la que los enciende la primera vez.
+
+**S1529.398** · `js/mi-coleccion.js` · antes de `if (nueva === 'estadisticas') void panel().then((m) => m.pintarEstadisticas()).catch((err)`
+
+> Movimientos y Ranking (1171): su módulo entra al abrirlas, con el
+> mismo contexto que el Panel.
+
+**S1529.399** · `js/mi-coleccion.js` · antes de `if (nueva === 'colores' || nueva === 'ilustradores') {`
+
+> Tus colores y Tus ilustradores (1411): vistas del Panel con su módulo,
+> que entra al abrirlas con el mismo contexto.
+
+**S1529.400** · `js/mi-coleccion.js` · antes de `}`
+
+> Al entrar en Buscar, el foco al campo: se viene a escribir.
+> AQUÍ SE ENFOCABA EL BUSCADOR, y se quita (tanda 452). PINGU: «en móvil,
+> siempre que abres Buscar te abre ya el teclado, pero también tienes el
+> botón de escanear; alguien que quiere escanear tendría que cerrar el
+> teclado».
+>
+> Tiene razón y es un caso de libro: enfocar un campo al entrar es un
+> atajo para UNA de las dos cosas que se pueden hacer en esta pantalla, y
+> en un móvil no es un atajo barato — el teclado se come media pantalla y
+> tapa justo la otra opción. En un escritorio el coste sería cero, pero
+> el que escanea es precisamente el del móvil.
+
+**S1529.401** · `js/mi-coleccion.js` · antes de `let carpetas = null`
+
+> ── Las carpetas (tanda 402) ──
+>
+> Se cargan la primera vez que se abre la pestaña, como los álbumes
+> soñados: quien nunca entra no se baja el módulo ni hace las dos
+> consultas.
+
+**S1529.402** · `js/mi-coleccion.js` · antes de `async function pintarQuienLaTiene(cardId) {`
+
+> Las carpetas de la carta abierta (tanda 402). El bloque entero se
+> esconde si no hay ninguna carpeta: un rótulo «Carpetas» encima de un
+> hueco vacío no dice qué hacer, y lo que hay que hacer está en otra
+> pestaña.
+> Quién de los que sigues tiene esta carta (tanda 403). El bloque se
+> esconde si no hay nadie: un rótulo «La tienen» encima de un hueco
+> vacío dice «no tienes amigos» sin querer, y además no se distingue de
+> «todavía no lo he mirado».
+
+**S1529.403** · `js/mi-coleccion.js` · antes de `if (!$('mcEditor').open || cartaAbierta !== cardId) return`
+
+> Puede haber llegado tarde: si mientras tanto se ha abierto otra
+> carta, esto pintaría la gente de la anterior. Se mira la CARTA abierta
+> y no la línea: una que no tienes no tiene línea (915).
+
+**S1529.404** · `js/mi-coleccion.js` · antes de `const total = Number(gente[0]?.total) || gente.length`
+
+> Tarjetas como las de Dex (915): la persona, cuántas tiene y «la da» si
+> la cambia. Las seis primeras; el resto, a un toque.
+
+**S1529.405** · `js/mi-coleccion.js` · antes de `const ctxCarpetas = {`
+
+> ── LAS CARPETAS (402 → 1011): la pestaña, las chips de la ficha y su
+> diálogo viven en ./mi-coleccion/carpetas-ui.js y entran por import(). El
+> estado se queda aquí: lo leen la lateral y el Panel.
+
+**S1529.406** · `js/mi-coleccion.js` · antes de `function pintarAlbumesDeLaFicha(c, l) {`
+
+> «En tus álbumes» de la ficha (1052): js/en-tus-albumes.js, por import()
+> (lo comparten /carta y el pop-up de toda la web). Sin cuenta no sale.
+
+**S1529.407** · `js/mi-coleccion.js` · antes de `const ctxPokedex = {`
+
+> ── LA POKÉDEX (381 → 1011): vive en ./mi-coleccion/pokedex-ui.js y entra por
+> import(). El estado se queda aquí: lo leen la dirección y el cambio de catálogo.
+
+**S1529.408** · `js/mi-coleccion.js` · antes de `const lineasDeTodas = () => (lineasTodo.length ? lineasTodo : lineas)`
+
+> ── Los cambios (tanda 376) ──
+>
+> Lo que doy sale de las líneas que ya están cargadas (`cambio > 0`);
+> lo que busco y el tablón piden tres consultas, y solo la primera vez
+> que se abre la pestaña.
+> DE TODA LA COLECCIÓN (777), como el Panel (485): PINGU puso japonesas
+> para cambio y no salían, porque `lineas` es solo el catálogo elegido en
+> la página. Lo que das lo das en los dos; el servidor ya cruza por id.
+
+**S1529.409** · `js/mi-coleccion.js` · antes de `const ctxDeseos = {`
+
+> ── LOS DESEOS Y LOS CAMBIOS (895): vive en ./mi-coleccion/deseos.js y entra por import() ──
+> Lo que necesita de aquí: el estado (por getter y setter, que cambia) y
+> unas funciones. Las de allí que se llaman desde aquí van por los puentes
+> de abajo, que cargan el módulo la primera vez.
+
+**S1529.410** · `js/mi-coleccion.js` · antes de `async function quererVarias(ids) {`
+
+> Apuntar VARIAS en «La quiero» de un golpe (1048, la selección de un
+> álbum, de una expansión o del Mercado). Desde la 1064 pregunta el idioma UNA
+> vez para todas (PINGU: «se queda en cualquiera… y yo las quiero en
+> español»), con lo último que elegiste marcado; la versión, cualquiera. Las
+> que ya querías (en el idioma que sea) no se repiten: se cambian desde su
+> ficha o con «Idioma» en «La quiero». Devuelve cuántas entraron, o null si
+> se cancela la pregunta.
+
+**S1529.411** · `js/mi-coleccion.js` · antes de `let entro = false`
+
+> Un deseo por idioma marcado (1128). Una japonesa no existe en español:
+> con un idioma occidental, la japonesa va en «cualquiera» (`idiomasPara`).
+
+**S1529.412** · `js/mi-coleccion.js` · antes de `if (pestania === 'resumen') pintarResumenPanel()`
+
+> Y las pestañas que se pintan de una vez, si están abiertas (tanda
+> 377). Aquí estaba el fallo: `cambiarPestania` corre ANTES de que
+> lleguen las líneas —hace falta para que la pestaña que pide la
+> dirección se vea enseguida—, así que entrar directo a
+> /mi-coleccion?ver=resumen pintaba «Cuando añadas cartas» con la
+> colección todavía vacía... y ya no se volvía a pintar nunca.
+>
+> No se veía porque la prueba de la 374 PULSABA la pestaña, y para
+> entonces las líneas ya estaban. Un enlace directo, no.
+
+**S1529.413** · `js/mi-coleccion.js` · antes de `if (pestania === 'resumen') void pintarVistazos()`
+
+> Y los vistazos, por lo mismo: se pintan de lo que hay en memoria, y al
+> arrancar no hay nada todavía. Esta línea es la que evita repetir el
+> fallo de la 377 con una pieza nueva — el panel decía «todavía no has
+> añadido ninguna carta» con la colección entera cargada.
+
+**S1529.414** · `js/mi-coleccion.js` · antes de `function pintarIconos() {`
+
+> Los iconos del menú y de la barra se ponen desde aquí y no en el HTML:
+> el dibujo de cada uno vive en js/icons.js y copiarlo a mano en la página
+> deja dos versiones del mismo icono que se separan.
+> Se puede llamar las veces que haga falta (tanda 458): desde que la
+> cabecera de una especie se vuelve a pintar entera, hay botones con
+> `data-icono` que nacen después del arranque. Y como esto METE el dibujo
+> al principio del elemento, sin la guarda una segunda pasada dejaría dos
+> iconos en cada botón viejo — un fallo que se ve, pero solo si miras.
+
+**S1529.415** · `js/mi-coleccion.js` · antes de `const dibujar = ICONOS_COLECCION[el.dataset.icono] || icons[el.dataset.icono]`
+
+> Los de esta pantalla primero: viven en su propio módulo para no
+> engordar `js/icons.js`, que lo baja también la portada.
+
+**S1529.416** · `js/mi-coleccion.js` · antes de `document.addEventListener('change', (e) => {`
+
+> DELEGADO al documento (1165b, aviso del foro): el selector de una
+> especie de la Pokédex es HTML nuevo cada vez que se pinta, y un oyente
+> puesto solo a los que existían al arrancar dejaba «Pokémon / Pokémon
+> Japón» mudo dentro de un Pokémon, sin error.
+
+**S1529.417** · `js/mi-coleccion.js` · antes de `if (coleccionAjena() && b.closest('#mcMenu')) {`
+
+> Mirando la colección de OTRA persona (`?u=`), el menú de Mi colección
+> (el que la lateral lleva debajo de «Colección») es el TUYO (1515, PINGU:
+> «vuelvo a mi panel y me sale la colección de PokeGordons… solo quiero
+> entrar en la suya cuando le he dado a ver su colección desde su
+> perfil»). Cambiaba de pestaña sin recargar y se quedaba el `?u=`.
+
+**S1529.418** · `js/mi-coleccion.js` · antes de `if (b.dataset.pestania === pestania && subirNivel()) return`
+
+> Tocar la pestaña en la que ya estás, con algo abierto dentro, SUBE a
+> su lista (856): es lo que hace cualquier app con su barra de abajo.
+
+**S1529.419** · `js/mi-coleccion.js` · antes de `for (const b of document.querySelectorAll('[data-ir-pestania]')) b.addEventListener('click`
+
+> Los ATAJOS a una pestaña (los del estado vacío) llevan su propio
+> gancho: hacen lo mismo que la barra, pero no SON la barra, y mezclar
+> los dos deja `[data-pestania]` sin identificar a nadie.
+
+**S1529.420** · `js/mi-coleccion.js` · antes de `let esperaCatalogo = null`
+
+> AQUÍ VIVÍA el observador que apartaba la barra flotante al llegar al
+> pie (tanda 406). Se fue en la 419 y el motivo merece quedar escrito:
+> en una página CORTA el pie se ve desde el primer momento, así que la
+> barra nacía escondida y en el móvil no había forma de cambiar de
+> pestaña. Un menú que desaparece es peor que un menú que tapa.
+>
+> Lo que había que resolver —que la barra no se coma los enlaces del
+> pie— se resuelve en el CSS y sin piezas móviles: el pie reserva su
+> sitio. Así la barra está SIEMPRE, como en una app.
+
+**S1529.421** · `js/mi-coleccion.js` · antes de `if (id !== 'mcBuscar') return`
+
+> Y el catálogo detrás, con su espera: lo tuyo se filtra en memoria
+> y es instantáneo, pero esto es una consulta por tecla.
+
+**S1529.422** · `js/mi-coleccion.js` · antes de `document.addEventListener('click', (e) => {`
+
+> ── Importar, exportar y «Mi colección en una imagen» (580 y 571 → 1011) ──
+> Viven en ./mi-coleccion/extras.js y entran al pulsar uno de sus botones.
+
+**S1529.423** · `js/mi-coleccion.js` · antes de `$('mcEdMas')?.addEventListener('click', () => {`
+
+> ── La nota, plegada (tanda 405) ──
+> ── Añadir, como en TCGGO (tanda 650) ──
+> «− Tienes N +» (915): con copia, el «+» suma otra igual; sin ella, abre
+> la hoja de añadir (que pregunta el idioma).
+
+**S1529.424** · `js/mi-coleccion.js` · antes de `if (l && l.card_id === cartaAbierta && modoTienda && l.gradeo) abrirAnadir(cartaAbierta, l`
+
+> Una gradeada no se repite a ciegas (1240, una tienda: «tengo una PSA 9 y
+> se pone automático en PSA 9; no me deja tener una PSA 9 y una PSA 10»):
+> el «+» abre la hoja con su casa y su nota puestas, para cambiar la nota.
+
+**S1529.425** · `js/mi-coleccion.js` · antes de `$('mcEdCompartir')?.addEventListener('click', async () => {`
+
+> Compartir la carta (915): su ficha pública, con la hoja del sistema si
+> la hay y, si no, el enlace copiado.
+
+**S1529.426** · `js/mi-coleccion.js` · antes de `$('mcAnadirDialogo')?.addEventListener('click', (e) => { if (e.target === e.currentTarget)`
+
+> Tocar fuera de la hoja la cierra: el clic llega al propio <dialog>
+> cuando cae en su fondo y no en algo de dentro.
+
+**S1529.427** · `js/mi-coleccion.js` · antes de `segmentar($('mcAdEstado'), { etiqueta: 'Estado de la copia', corto: (o) => o.value })`
+
+> Estado y versión de un toque (712). El estado se rotula con su sigla
+> (NM, EX…) y el nombre entero debajo; la versión, con su nombre.
+
+**S1529.428** · `js/mi-coleccion.js` · antes de `$('mcEdQuitar')?.addEventListener('click', () => {`
+
+> Quitar desde la ficha (tanda 574): es el cero del contador, con su
+> pregunta. Un camino que ya existía, con un nombre.
+
+**S1529.429** · `js/mi-coleccion.js` · antes de `$('mcEdEditar')?.addEventListener('click', () => {`
+
+> Los del resumen (645): Editar despliega los campos de siempre; Quitar
+> es el mismo camino que el de dentro (pregunta y quita).
+
+**S1529.430** · `js/mi-coleccion.js` · antes de `const bloque = $('mcEdCopiaBloque')`
+
+> Despliega el bloque de tu copia ENTERO (669): el resumen y los
+> campos; «Listo» lo pliega.
+
+**S1529.431** · `js/mi-coleccion.js` · antes de `for (const i of document.querySelectorAll('#mcEditor [data-icono]')) i.innerHTML = icons[i`
+
+> Los iconos de las losetas (667) y el «Avísame», delegado una vez: la
+> loseta lleva el id de la carta abierta en data-aviso.
+
+**S1529.432** · `js/mi-coleccion.js` · antes de `const carta = cartas.get(id) || cartasDeFuera.get(id) || null`
+
+> La ventana pregunta la versión (1047) con las de TCGGO pegadas: si la
+> ficha aún no las tenía, se esperan (la Master Ball es una versión).
+
+**S1529.433** · `js/mi-coleccion.js` · antes de `$('mcEdNotaPuesta').addEventListener('click', () => {`
+
+> Tocar la nota puesta la abre para cambiarla: si no, habría que
+> borrarla para corregir una letra.
+
+**S1529.434** · `js/mi-coleccion.js` · antes de `guardarEditor()`
+
+> Se guarda al momento, como todo lo demás: quitar una nota es un
+> cambio, no un borrador.
+
+**S1529.435** · `js/mi-coleccion.js` · antes de `$('mcAbrirFiltros').addEventListener('click', () => {`
+
+> Las carpetas (402 → 1011) las engancha su módulo al llegar.
+> ── El panel de filtros (tanda 399) ──
+
+**S1529.436** · `js/mi-coleccion.js` · antes de `$('mcPanelFiltros').addEventListener('click', (e) => {`
+
+> Pulsar fuera también cierra, igual que la ficha: mirar que el clic
+> caiga FUERA de la caja y no solo que el destino sea el diálogo.
+
+**S1529.437** · `js/mi-coleccion.js` · antes de `$('mcPrecioAtajos')?.addEventListener('click', (e) => {`
+
+> Los atajos del precio (1055, los de la expansión): pulsar el puesto lo
+> quita, como cualquier chip.
+
+**S1529.438** · `js/mi-coleccion.js` · antes de `ordenElegido = criterio.dataset.orden`
+
+> Al cambiar de criterio se pone SU sentido natural: el precio se
+> mira de más caro a más barato y el nombre de la A a la Z, y
+> heredar el sentido del criterio anterior deja la lista al revés
+> de como la espera quien acaba de elegir.
+
+**S1529.439** · `js/mi-coleccion.js` · antes de `$('mcHojaOrden').close()`
+
+> Elegir un criterio ES la respuesta a la pregunta de la hoja, así
+> que la hoja se va. El sentido no la cierra: es un ajuste del
+> mismo criterio y se toca mirando el resultado.
+
+**S1529.440** · `js/mi-coleccion.js` · antes de `const b = e.target.closest('[data-columna-set]')`
+
+> `data-columna-set` y no `data-set`: ese ya lo llevan las tarjetas de
+> la estantería, y un `[data-set="sv8"]` encontraría las dos (la 594).
+
+**S1529.441** · `js/mi-coleccion.js` · antes de `filaDeCartas = montarFilaDeFiltros({`
+
+> Los botones de Dex en Cartas (1513): su Ordenar de siempre sigue
+> delante, con su hoja; estos abren cada uno su trozo de la de Filtros.
+
+**S1529.442** · `js/mi-coleccion.js` · antes de `$('mcFiltrosQuitar').addEventListener('click', () => {`
+
+> El ✕ de la barra limpia ADEMÁS el texto, porque es lo que se ve a su
+> lado: dejarlo puesto haría que la lista siguiera recortada después de
+> pulsar «quitar» y parecería que no ha hecho nada.
+
+**S1529.443** · `js/mi-coleccion.js` · antes de `if (marcadasAhora() && marcarEnAhora() === 'cartas') {`
+
+> Ahora la ficha se abre pulsando la CARTA, no un botón «Editar» en
+> cada fila (tanda 392). `data-editar` se sigue aceptando: lo usan
+> otras pantallas que todavía pintan la fila con su botón.
+> Seleccionando (747), tocar una carta la marca en vez de abrirla.
+
+**S1529.444** · `js/mi-coleccion.js` · antes de `$('mcAlbumEnsenar')?.addEventListener('click', () => {`
+
+> Enseñar las que tengo (725, X15): a pantalla completa, en el orden del
+> álbum.
+
+**S1529.445** · `js/mi-coleccion.js` · antes de `$('mcPanelResumen')?.addEventListener('click', (e) => {`
+
+> Los «ver todas» de los vistazos (tanda 436). Delegado en la caja, que
+> no se repinta: los vistazos de dentro sí, y uno por botón habría que
+> volver a colgarlo cada vez.
+
+**S1529.446** · `js/mi-coleccion.js` · antes de `if (ir.dataset.irA === 'album' && queSets !== 'empezadas') ponerQueSets?.('empezadas')`
+
+> «Ver todas» de Expansiones abre LAS EMPEZADAS (1172, P4; antes,
+> desde la 649, todas): el bloque del Panel enseña las que tienes
+> empezadas con su progreso, y eso es lo que promete. La estantería
+> entera ya está en el menú.
+
+**S1529.447** · `js/mi-coleccion.js` · antes de `const set = e.target.closest('[data-set]')`
+
+> Y una expansión del vistazo abre esa expansión, no la estantería: es
+> lo que espera quien pulsa una tarjeta con su nombre y su progreso.
+
+**S1529.448** · `js/mi-coleccion.js` · antes de `if (set.dataset.market && set.dataset.market !== mercado) {`
+
+> Una expansión de OTRO catálogo (672): se entra con ese catálogo
+> puesto, que es lo que hace `?catalogo=` al arrancar (la 656).
+
+**S1529.449** · `js/mi-coleccion.js` · antes de `document.addEventListener('click', (e) => {`
+
+> ── Marcar varias (426 → 1011): lo demás lo engancha su módulo al llegar ──
+> «Seleccionar» (1053/1054): uno por barra, todos con `data-seleccionar`.
+> La Pokédex pinta el suyo al entrar en una especie: por delegación.
+
+**S1529.450** · `js/mi-coleccion.js` · antes de `const deLado = (paso) => {`
+
+> Con el dedo (720, N5): de lado, la carta de al lado —la misma que la
+> flecha, y solo si la flecha se podría pulsar—; abajo, cerrar (por el
+> mismo botón, que es quien guarda lo pendiente); arriba, la hoja entera.
+
+**S1529.451** · `js/mi-coleccion.js` · antes de `$('mcEditor')?.addEventListener('click', (e) => {`
+
+> En el ordenador, tocar fuera del pop-up lo cierra (921): sin relleno,
+> un clic en el propio <dialog> solo puede ser en su fondo.
+
+**S1529.452** · `js/mi-coleccion.js` · antes de `$('mcEditor').addEventListener('keydown', (e) => {`
+
+> Y con el teclado, que es como se repasa una lista larga. Solo cuando
+> el foco NO está en un campo: dentro de un desplegable o de un número
+> las flechas ya hacen lo suyo, y robárselas sería cambiar el valor de
+> la carta creyendo que pasas a la siguiente.
+
+**S1529.453** · `js/mi-coleccion.js` · antes de `$('mcEditor').addEventListener('click', (e) => {`
+
+> Pulsar FUERA cierra la ficha (tanda 395). Un `<dialog>` no lo hace
+> solo: el clic en el fondo llega al propio diálogo, así que se mira si
+> el destino ES el diálogo —y no algo de dentro— y si cae fuera de su
+> caja. Sin lo segundo, pulsar en el hueco entre dos campos lo cerraría
+> con lo que estabas escribiendo a medias.
+
+**S1529.454** · `js/mi-coleccion.js` · antes de `$('mcCartas').addEventListener('pointerover', (e) => {`
+
+> El holo de la rejilla, montado la PRIMERA vez que el ratón entra en
+> una carta y no al pintarlas: con trescientas, montarlo en todas sería
+> trescientos juegos de escuchas para las dos o tres por las que vas a
+> pasar. `once` por tarjeta, que el módulo ya se encarga del resto.
+
+**S1529.455** · `js/mi-coleccion.js` · antes de `for (const b of document.querySelectorAll('.mc-contador-btn')) {`
+
+> Los dos botones del contador. Suman sobre lo que haya escrito, y se
+> quedan dentro de los topes del propio campo: pulsar «−» con una sola
+> copia no puede dejarte en cero, que es «no la tengo» y eso se dice
+> quitándola de la colección, no poniendo un cero.
+
+**S1529.456** · `js/mi-coleccion.js` · antes de `const campo = b.closest('.mc-contador-mando')?.querySelector('input')`
+
+> El campo es el de SU mando y no uno escrito aquí: desde la 563
+> hay dos contadores en la ficha —copias y «Para cambio»— y con el
+> id a pelo los dos botones de abajo movían el de arriba.
+
+**S1529.457** · `js/mi-coleccion.js` · antes de `const tope = Number(campo.max)`
+
+> `Number(campo.min) || 1` estaba mal desde que el mínimo es CERO:
+> el 0 es falsy, así que el `||` lo convertía en 1 y el «−» nunca
+> llegaba a quitar la última copia.
+
+**S1529.458** · `js/mi-coleccion.js` · antes de `for (const id of ['mcEdIdioma', 'mcEdEstado', 'mcEdVariante', 'mcEdGradeoNota']) {`
+
+> Cada campo se guarda solo (tanda 397). Los desplegables y el
+> contador, al soltar; lo que se escribe, con medio segundo de
+> retardo, que si no sale una petición por tecla.
+
+**S1529.459** · `js/mi-coleccion.js` · antes de `$('mcEdGradeoCasa').addEventListener('change', (e) => {`
+
+> La casa repinta las notas ANTES de guardar: cambiar de PSA a Beckett
+> deja una nota que la casa nueva no da, y guardar eso escribiría un
+> «BGS 1.5» de un «PSA 1.5» que sí existía. Al cambiar de casa la nota
+> se vacía y se vuelve a elegir, que es lo que de verdad ha pasado.
+
+**S1529.460** · `js/mi-coleccion.js` · antes de `$('mcEditor').addEventListener('close', () => {`
+
+> Y al cerrar, lo que quedara en el aire se manda: si no, escribir una
+> nota y pulsar fuera antes de los 600 ms la perdería.
+
+**S1529.461** · `js/mi-coleccion.js` · antes de `document.addEventListener('pokedoc:escanear', (e) => {`
+
+> El escáner (tanda 447). Desde la 747 no tiene botón en Buscar: lo pide
+> el «Escanear» de la burbuja del móvil con este aviso. Lo demás del
+> escáner se engancha al cargar su módulo (1011).
+
+**S1529.462** · `js/mi-coleccion.js` · antes de `$('mcBuscarOrdenChips')?.addEventListener('click', (e) => {`
+
+> ── Los mandos de Buscar (tanda 450) ──
+> El orden, en la hoja (1369): el chip puesto da la vuelta; otro se pone
+> con su sentido de siempre (`sentidoNatural`).
+
+**S1529.463** · `js/mi-coleccion.js` · antes de `filaDeBuscar = montarFilaDeFiltros({`
+
+> Los botones de Dex en Buscar (1513). El orden vive en la hoja (1369) y
+> ahora tiene su botón, que dice el puesto.
+
+**S1529.464** · `js/mi-coleccion.js` · antes de `$('mcBuscarVacio')?.addEventListener('click', (e) => {`
+
+> Las sugerencias del estado vacío escriben en el campo y buscan: son un
+> ejemplo que se puede pulsar, no un adorno.
+
+**S1529.465** · `js/mi-coleccion.js` · antes de `const ordenActivo = () => ordenSets !== 'era' || !!$('mcEstanteriaSerie')?.value || queSet`
+
+> Las tres chapas de qué se ve (748). Pulsar la que ya está puesta la
+> deja puesta: es un segmentado, no tres interruptores.
+> «Orden» se marca si algo de su hoja no está como viene: el orden, la serie
+> o, desde la 1038, qué se ve (Empezadas / Completas viven ahí).
+
+**S1529.466** · `js/mi-coleccion.js` · antes de `$('mcEstanteriaLimpiar')?.addEventListener('click', () => {`
+
+> Quitar los filtros los quita LOS TRES, que es lo que espera quien
+> pulsa «quitar los filtros»: dejar uno puesto sería dejar la pantalla
+> igual de vacía y el botón pareciendo roto.
+
+**S1529.467** · `js/mi-coleccion.js` · antes de `for (const menu of document.querySelectorAll('.mc-menu-caja')) {`
+
+> ── El menú de ⋮ se cierra solo (tanda 475) ──
+>
+> Un `<details>` se queda abierto hasta que alguien lo cierra, y un menú
+> que sigue abierto encima de lo que acabas de cambiar tapa justo lo que
+> has venido a mirar. Así que al elegir una opción se cierra — pero no
+> al tocar los dos desplegables de «al pulsar +», que son un ajuste y no
+> una acción: ahí se suele cambiar los dos seguidos.
+>
+> Y va por CLASE y no por el identificador del menú de una expansión
+> (tanda 477): la carpeta abierta tiene el suyo, y copiar estas seis
+> líneas con otro `#id` delante es cómo se acaba con un menú que se
+> cierra y otro que no.
+
+**S1529.468** · `js/mi-coleccion.js` · antes de `document.addEventListener('click', (e) => {`
+
+> Y al tocar fuera, como cualquier menú. Uno solo para todos: se cierra
+> el que esté abierto y que no haya recibido el clic.
+
+**S1529.469** · `js/mi-coleccion.js` · antes de `$('mcArchivadorZona').addEventListener('click', (e) => {`
+
+> DELEGADO, porque la miga se pinta con la pantalla (tanda 474): al
+> arrancar `#mcAlbumVolver` todavía no existe, y un `addEventListener`
+> sobre un elemento que no está no engancha nada — y no da error, que es
+> lo peor: el botón sale y no hace nada.
+
+**S1529.470** · `js/mi-coleccion.js` · antes de `if (e.target.closest('#mcAlbumVolver, #mcHermanosVolver, #mcAlbumPegadaVolver')) salirDeEx`
+
+> Los tres botones de volver (856): la miga, la fila de la lateral del
+> PC y la barra pegada del móvil.
+
+**S1529.471** · `js/mi-coleccion.js` · antes de `document.addEventListener('keydown', (e) => {`
+
+> ESC SUBE UN NIVEL (856), en el PC: lo mismo que el botón de volver. No
+> si hay un diálogo abierto (ya lo cierra Esc) ni escribiendo en un campo.
+
+**S1529.472** · `js/mi-coleccion.js` · antes de `if (document.querySelector('dialog:modal')) return`
+
+> Solo los MODALES: un `<dialog open>` sin modal (la ficha de al lado,
+> un aviso) no se lleva el Esc.
+
+**S1529.473** · `js/mi-coleccion.js` · antes de `for (const id of ['mcAlbumRareza', 'mcAlbumTipo', 'mcAlbumEnergia', 'mcAlbumFase', 'mcAlbu`
+
+> La Pokédex (381 → 1011) la engancha su módulo al llegar.
+> El orden vive en la hoja de Filtros desde la 1369 (salió de su chip y su
+> hoja, los de la 1053): se elige como un filtro más y la hoja sigue abierta.
+
+**S1529.474** · `js/mi-coleccion.js` · antes de `$(id)?.addEventListener('change', () => {`
+
+> Con `?.`: una página que no lleve uno de ellos (una copia vieja de
+> cartas.html en caché) no puede quedarse sin JavaScript por él.
+
+**S1529.475** · `js/mi-coleccion.js` · antes de `album.pagina = 0`
+
+> Al filtrar se vuelve a la primera página: seguir en la 7 de una
+> lista que ahora tiene 2 deja el archivador en blanco.
+
+**S1529.476** · `js/mi-coleccion.js` · antes de `segmentar($('mcFiltroIdioma'), { etiqueta: 'Idioma de tus copias', chips: true })`
+
+> Rareza, categoría e idioma de un toque (714), con el mismo componente
+> que la hoja de añadir: el select sigue mandando.
+
+**S1529.477** · `js/mi-coleccion.js` · antes de `const cuantasCon = (saca) => (o) => album.cartas.filter((c) => saca(c).includes(o.value)).`
+
+> Desde la 1512, como Dex: cada opción con su dibujo y cuántas hay, y se
+> marcan varias. Rareza, tipo de carta y versión en filas; energías, fase y
+> entrenador en pastillas.
+
+**S1529.478** · `js/mi-coleccion.js` · antes de `const pcAncho = window.matchMedia('(min-width: 901px)')`
+
+> En el PC el buscador sube a la línea del nombre, con Seleccionar (1512);
+> en el móvil vuelve a su fila. Se MUEVE con sus oyentes, no se copia (893),
+> y también si la ventana cambia de ancho (1340).
+
+**S1529.479** · `js/mi-coleccion.js` · antes de `$('mcAlbumFiltrosCerrar')?.addEventListener('click', () => $('mcAlbumPanelFiltros').close(`
+
+> ── El panel de filtros de una expansión (tanda 473) ──
+>
+> La hoja la abren los botones de la fila (1523: sin rueda). El clic en el FONDO
+> cierra: es lo que espera quien abre una hoja desde abajo en el móvil, y
+> se distingue del clic de dentro porque `e.target` es el propio
+> `<dialog>` — su caja ocupa toda la pantalla y el contenido va en hijos.
+
+**S1529.480** · `js/mi-coleccion.js` · antes de `$('mcAlbumQuitar')?.addEventListener('click', () => {`
+
+> Y el ✕ de la barra, que quita TAMBIÉN lo escrito: para quien mira, «lo
+> que estoy filtrando» incluye la búsqueda.
+
+**S1529.481** · `js/mi-coleccion.js` · antes de `$('mcAlbumBuscar').addEventListener('input', () => pintarAlbum())`
+
+> ── El color de la tapa (371): desde la 1048 se elige en Personalizar
+> (la hoja de album-editar.js), que guarda la de cada álbum. ──
+> El buscador de dentro de una colección (tanda 417): en un set de 200
+> cartas, llegar a una por los filtros es imposible.
+
+**S1529.482** · `js/mi-coleccion.js` · antes de `const abreLaPagina = (e) => e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.al`
+
+> El mando del bolsillo (tanda 368). Va delegado en el archivador y no
+> botón a botón: el álbum se repinta entero en cada cambio, así que un
+> oyente por bolsillo habría que volver a colgarlo cada vez.
+> El clic en una carta abre la FICHA, no la página (tanda 418). El
+> enlace se queda puesto a propósito: con el botón de en medio, con
+> Ctrl o con ⌘ sigue abriendo la página entera en otra pestaña, que es
+> lo que espera cualquiera de un enlace. Lo que se cambia es el clic
+> normal.
+
+**S1529.483** · `js/mi-coleccion.js` · antes de `if (marcadasAhora() && enlace.dataset.marca) {`
+
+> En modo marcar, pulsar una casilla la MARCA. Y aquí sí se le gana
+> al Ctrl+clic: con el modo encendido, abrir la carta en otra
+> pestaña no es lo que estabas haciendo.
+
+**S1529.484** · `js/mi-coleccion.js` · antes de `if ($('mcEditor').open) abrirCarta(enlace.dataset.carta, null, variante)`
+
+> La carta crece desde su hueco (720, N6) si la ficha no está ya
+> abierta: con ella abierta no hay hueco del que salir.
+
+**S1529.485** · `js/mi-coleccion.js` · antes de `engancharFicha('mcAlbum', '.mc-bolsillo-enlace, .mc-rejilla-celda, .mc-album-fila')`
+
+> LAS TRES VISTAS (651). PINGU: «en el móvil, si voy a una expansión y
+> clico en una carta no sale el pop-up, te lleva a la ficha completa».
+> Solo estaba enganchado el archivador: en cuadrícula y en lista las
+> celdas son enlaces iguales (`data-carta`) y nadie les quitaba el
+> clic, así que se iban a la página. En el ordenador no se veía porque
+> ahí se usa el archivador; en el móvil, la cuadrícula.
+
+**S1529.486** · `js/mi-coleccion.js` · antes de `const pulsarMas = (e) => {`
+
+> El «+» de cada carta (657), en CAPTURA: va dentro del enlace que abre
+> la ficha, y tiene que ganarle. Con el teclado, Intro y la barra.
+
+**S1529.487** · `js/mi-coleccion.js` · antes de `engancharFicha('mcPanelResumen', '.mc-vistazo-carta, .mc-fila-carta a, a.mc-movida')`
+
+> ── EL PANEL TAMBIÉN (tanda 562) ──
+>
+> PINGU: «desde el panel, cuando le das a una carta debería salir el
+> popup y no llevarte a la ficha completa». Y es lo coherente: en el
+> álbum, en la Pokédex y en el buscador una carta se abre AQUÍ —con su
+> cantidad, su idioma y su estado, que es lo que se va a tocar—, y solo
+> en el Panel te sacaba de la página. Irse de /mi-coleccion para ver una
+> carta tuya y tener que volver es justo la fricción que esta pantalla
+> lleva seis tandas quitando.
+>
+> Son los dos sitios donde el Panel enseña cartas: la tira de «Tus
+> cartas» y las listas de «te sobran» y «las más valiosas».
+
+**S1529.488** · `js/mi-coleccion.js` · antes de `for (const id of ['mcPanelQuiero', 'mcPanelCambios', 'mcPanelMercado']) {`
+
+> Deseos y cambios (763): el selector de las tres vistas, en los dos
+> paneles, y lo de «Las que doy».
+
+**S1529.489** · `js/mi-coleccion.js` · antes de `for (const id of ['mcPanelQuiero', 'mcPanelCambios']) {`
+
+> Una carta de La quiero, Las que doy o Cruces abre la ficha del Mercado
+> a un lado (939), y no la página de la carta: salir de aquí para mirar
+> quién la da y volver era justo lo que hacía perder el sitio. Con Ctrl o
+> Cmd sigue siendo un enlace.
+
+**S1529.490** · `js/mi-coleccion.js` · antes de `const avisar = e.target.closest('[data-avisar-doy]')`
+
+> Su aviso de precio (766, DC1): el mismo de «La quiero», con el idioma
+> de TU copia y su precio de ahora.
+
+**S1529.491** · `js/mi-coleccion.js` · antes de `$('mcBuscarResultados')?.addEventListener('click', (e) => {`
+
+> Y los resultados de Buscar (tanda 452). PINGU: «cuando abres una carta
+> desde el buscador te va a la ficha completa, y hemos dicho que toda
+> carta que se abra desde mi colección tiene que abrir el pop-up y desde
+> ahí dar la opción de ir a la ficha completa».
+>
+> El `href` SE QUEDA aunque el clic normal ya no navegue: es lo que hace
+> que el Ctrl+clic y el «abrir en otra pestaña» sigan funcionando —de eso
+> se encarga `abreLaPagina`— y es el enlace que ve Google. Un `<a>` sin
+> destino es un botón disfrazado.
+> Eligiendo para un bolsillo (767), tocar una carta la ELIGE: en captura,
+> para ganarle a la ficha.
+
+**S1529.492** · `js/mi-coleccion.js` · antes de `try {`
+
+> Los ajustes del archivador (927): se ven al momento detrás de la hoja,
+> y se recuerdan como la vista.
+
+**S1529.493** · `js/mi-coleccion.js` · antes de `$('mcAlbumVista')?.addEventListener('click', () => {`
+
+> La vista CAMBIA al tocarla (1523, PINGU: «el mosaico o lista, que sea un
+> clic y que cambie»): Cuadrícula → Lista → Archivador → Cuadrícula.
+
+**S1529.494** · `js/mi-coleccion.js` · antes de `$('mcAlbumPaginas')?.addEventListener('click', () => {`
+
+> Lo del archivador (bolsillos, primera página), en su hoja: «Páginas ▾»,
+> que sale solo con el archivador. Una hoja a la vez.
+
+**S1529.495** · `js/mi-coleccion.js` · antes de `$('mcAlbumVistaHoja')?.addEventListener('click', (e) => {`
+
+> El clic en el FONDO cierra, como las otras hojas: se distingue del de
+> dentro porque `e.target` es el propio `<dialog>`.
+
+**S1529.496** · `js/mi-coleccion.js` · antes de `try {`
+
+> Se recuerda, como «juntas / separadas»: quien repasa un set entero en
+> cuadrícula lo quiere en cuadrícula también en el siguiente.
+
+**S1529.497** · `js/mi-coleccion.js` · antes de `$('mcVistaVariantes')?.addEventListener('click', () => {`
+
+> Juntas / separadas, en un solo botón (tanda 473). Se recuerda, porque
+> quien colecciona set maestro lo quiere SIEMPRE y volver a pulsarlo en
+> cada set sería un peaje. La clave de `localStorage` no cambia: lo que
+> se guarda es el estado, y el estado es el mismo que antes.
+
+**S1529.498** · `js/mi-coleccion.js` · antes de `$('mcCopiarEnlace')?.addEventListener('click', async () => {`
+
+> El interruptor de «Colección pública» vive en /ajustes?ver=privacidad
+> desde la 1015 (L7); aquí solo se dice cómo está.
+
+**S1529.499** · `js/mi-coleccion.js` · antes de `function pintarCabecera(nueva = pestania) {`
+
+> LA CABECERA SEGÚN LA PESTAÑA. Fuera del Panel no ocupa nada (444). Y
+> DENTRO TAMPOCO, desde la 748, si la colección es tuya: la maqueta de la
+> cartera abre con lo que vale y nada encima — el «Mi colección» con tu
+> avatar ya lo dice la barra de abajo. Si es de otra persona, se queda el
+> QUIÉN (de quién es lo que miras), pero no las cifras, que las dice la
+> cartera de debajo. El `<h1>`, en `sr-only` cuando no se ve (444).
+> Y desde la 944 el QUIÉN va en TODAS las pestañas de la de otro: el perfil
+> manda a sus Cartas («Ver su colección») y sin él la página no decía de
+> quién eran.
+
+**S1529.500** · `js/mi-coleccion.js` · antes de `if (!esMia || !$('mcPublicaEstado')) return`
+
+> Sin la franja (un HTML guardado de antes que el JS, tanda 1386: 23 veces
+> en el panel) no hay nada que pintar; no es motivo para parar la página.
+
+**S1529.501** · `js/mi-coleccion.js` · antes de `$('mcFiltroIdioma').innerHTML = '<option value="">Todos los idiomas</option>' + opciones(i`
+
+> Los idiomas son los DEL CATÁLOGO que se mira (tanda 472), y por eso
+> esto se vuelve a llamar al cambiar de catálogo. Filtrar por francés en
+> el catálogo japonés no encuentra nada — y ofrecerlo dice que sí.
+>
+> Al repintar, un `<select>` vuelve a su primera opción: en el filtro esa
+> es «Todos los idiomas», que es justo donde debe quedarse si el idioma
+> que había elegido ya no se ofrece.
+
+**S1529.502** · `js/mi-coleccion.js` · antes de `for (const [id, lista, porDefecto, clave] of [`
+
+> CON QUÉ SE AÑADE, Y SE RECUERDA (tanda 461). Era un ajuste que se
+> olvidaba al recargar: quien colecciona en inglés tenía que volver a
+> elegirlo en cada visita, lo que convierte un ajuste en un trámite. Va
+> en el navegador y no en la base porque es gusto de quien mira, igual
+> que el color de la tapa (tanda 371) y la vista de variantes.
+>
+> Y los DOS desplegables de idioma (el de «Añadir» y el de tocar una
+> carta en el álbum) llevan su memoria POR CATÁLOGO: con una sola clave,
+> haber elegido «español» una vez se lo llevaba al catálogo inglés para
+> siempre, que es el fallo que PINGU describe. El ESTADO no lleva
+> catálogo: «Near Mint» es Near Mint en todos.
+
+**S1529.503** · `js/mi-coleccion.js` · antes de `try {`
+
+> En una ventana privada `localStorage` LANZA, no devuelve null: sin el
+> try/catch se caería la preparación entera del formulario.
+
+**S1529.504** · `js/mi-coleccion.js` · antes de `$(id).onchange = () => {`
+
+> `onchange` y no `addEventListener`: esto se vuelve a llamar cada vez
+> que se cambia de catálogo, y con `addEventListener` se apilaría un
+> oyente más en cada cambio — todos escribiendo en la clave del
+> catálogo que había cuando se engancharon, o sea en la equivocada.
+
+**S1529.505** · `js/mi-coleccion.js` · antes de `const contexto = {`
+
+> Lo que los álbumes soñados necesitan de esta página. Con getters: la
+> colección y sus cartas se cargan después y se reasignan.
+
+**S1529.506** · `js/mi-coleccion.js` · antes de `get mercado() {`
+
+> Un getter y no un valor: el mercado cambia sin recargar la página, y
+> una copia se quedaría con el de cuando se montó el contexto.
+
+**S1529.507** · `js/mi-coleccion.js` · antes de `logosDeSet: (s) => [s.logo_tcggo, s.logo_scrydex, urlDeLogo(s.logo_path, s.market || merca`
+
+> Lo de la rejilla de Mis álbumes (759): los logos de un set (la misma
+> cadena que la estantería), cuántas tienes de uno, los sets de todos los
+> catálogos (un álbum de set puede ser del japonés), ir a otra pestaña y
+> avisar cuando las carpetas se han pasado a binders.
+
+**S1529.508** · `js/mi-coleccion.js` · antes de `elegirCarta: (o) => elegirCarta(o),`
+
+> Buscar en modo elegir (767): los álbumes lo abren desde un bolsillo
+> vacío y reciben la carta tocada.
+
+**S1529.509** · `js/mi-coleccion.js` · antes de `marcaDeTengo: (n) => marcaDeTengoHtml(n),`
+
+> Lo de Expansiones, para los bolsillos de un álbum (767): el ✓ o «×2»,
+> el «+», la hoja de añadir y la ficha.
+
+**S1529.510** · `js/mi-coleccion.js` · antes de `quiero: (id) => quieroHtml(id, 0),`
+
+> Y el corazón de «La quiero» en las que te faltan (943), y cuántas
+> tienes de una carta para el Mercado.
+
+**S1529.511** · `js/mi-coleccion.js` · antes de `completarCartas: (ids, market) => completarCartasDeFuera(ids, market),`
+
+> Lo del Mercado (770): sus cartas son de otra gente y no están en
+> memoria; el precio, el de la carta en español (como en «La quiero»); y
+> tus deseos, que solo se tocan desde aquí.
+
+**S1529.512** · `js/mi-coleccion.js` · antes de `let quien = null`
+
+> De quién es (764, Z2): un enlace que alguien te manda tiene que decir de
+> quién es el álbum que abres.
+
+**S1529.513** · `js/mi-coleccion.js` · antes de `function llenarAnillosAlVerlos() {`
+
+> Los anillos se llenan al entrar en pantalla (783, MV10), la PRIMERA vez
+> de la sesión: los que se pintan en los primeros segundos de la primera
+> visita a Expansiones o la Pokédex. Luego, quietos, que si no cansan.
+
+**S1529.514** · `js/mi-coleccion.js` · antes de `if (!sesion && !modoCatalogo) {`
+
+> Sin red y sin poder renovar la sesión (1318): la copia de quien la guardó
+> en este navegador, para mirarla. Lo que añada va a la cola de siempre.
+
+**S1529.515** · `js/mi-coleccion.js` · antes de `const temprano = document.documentElement.dataset.uvPanel`
+
+> El Panel que el HTML pintó de lo guardado (1525) es de quien tenía la
+> sesión en este navegador: si ya no es la de ahora, fuera antes de nada.
+
+**S1529.516** · `js/mi-coleccion.js` · antes de `const data = await getProfile(sesion.user.id).catch(() => null)`
+
+> `avatar_url` ENTRA AQUÍ (tanda 458). PINGU: «hay una P con mi
+> avatar arriba a la izquierda, pero debería estar cogiendo el que
+> tengo en el perfil». La cabecera pinta la inicial cuando no hay
+> foto, y aquí no había foto porque esta consulta no la pedía — la
+> de OTRA persona (`perfilPorUsuario`) sí, así que el avatar salía
+> bien mirando la colección ajena y mal mirando la tuya. Un dato que
+> no se pide no da error: se dibuja el respaldo, que es exactamente
+> lo que se ve cuando de verdad no tienes foto.
+>
+> Y la marca de abajo va PEGADA a la consulta y no arriba del todo
+> (tanda 459): el barrido de la 386 la busca en las siete líneas
+> anteriores, así que el comentario de la 458 la empujó fuera y la
+> prueba se puso roja sin que la consulta hubiera cambiado.
+> sin rango: el nombre del dueño de la colección va en el título de la
+> pantalla («La colección de Ash»), como texto (tanda 386). Es el perfil
+> que ya pidió la barra (983): sin otra espera antes de pedir tus cartas.
+
+**S1529.517** · `js/mi-coleccion.js` · antes de `const caja = $('mcBuscar')`
+
+> El buscador es de SU colección (944): «Buscar en tu colección» en la
+> de otro afirmaba que buscabas en la tuya.
+
+**S1529.518** · `js/mi-coleccion.js` · antes de `for (const id of ['mcCatalogo', 'mcBloqueAlbumes', 'mcBloqueCambios']) $(id)?.classList.ad`
+
+> Lo que era una pestaña escondida ahora es un BLOQUE escondido
+> dentro de otra (tanda 408): el catálogo para añadir, los álbumes
+> soñados y los cambios. Los cambios son de QUIEN MIRA, no de la
+> colección que se mira —«quién encaja conmigo» no significa nada en
+> la página de otra persona, y las dos RPC van contra `auth.uid()` de
+> todas formas—.
+
+**S1529.519** · `js/mi-coleccion.js` · antes de `$('mcTocarOpciones').classList.add('hidden')`
+
+> Mirando la colección de otro no hay nada que añadir: los bolsillos
+> salen sin mando (bolsilloHtml) y esta línea sobraría en pantalla.
+
+**S1529.520** · `js/mi-coleccion.js` · antes de `$('mcHero')?.querySelector('.mc-hero-quien')?.insertAdjacentHTML('beforeend', '<nav class=`
+
+> SU PANEL Y SUS CARTAS, en su cabecera (1516). Desde la 1515 el menú de
+> Mi colección lleva a la tuya, así que lo suyo se elige aquí (PINGU: «si
+> es un cambio rápido, lo añadimos»). Se mueve dentro de su colección y
+> se queda el `?u=`.
+
+**S1529.521** · `js/mi-coleccion.js` · antes de `pintarHojaOrden()`
+
+> La hoja de ordenar se pinta UNA vez al arrancar, no al abrirla: el
+> rótulo del botón de la barra sale de aquí, y sin esto diría «Ordenar»
+> hasta que alguien la abriera — o sea, mentiría sobre el orden puesto.
+
+**S1529.522** · `js/mi-coleccion.js` · antes de `if (pestania === 'buscar' && params.get('q') && $('mcBuscarTodo')) {`
+
+> `?ver=buscar&q=` (667): el enlace del ilustrador de la ficha abre
+> Buscar con la búsqueda hecha.
+
+**S1529.523** · `js/mi-coleccion.js` · antes de `if (esMia && !sesion?.local) {`
+
+> Los módulos del Panel y de los deseos (895) se piden YA para tu
+> colección: para cuando lleguen las líneas están cargados y los puentes
+> pintan en el mismo cuadro (sin saltos). /cartas y las colecciones
+> ajenas no los bajan.
+> Sin cuenta (1328) tampoco: /cartas sigue ligera hasta que abras el Panel.
+
+**S1529.524** · `js/mi-coleccion.js` · antes de `if (sesion) (window.requestIdleCallback || ((f) => setTimeout(f, 600)))(() => void selecci`
+
+> Marcar varias (1011): en un rato libre, que mantener pulsada una carta
+> ya la marca y eso lo engancha el módulo.
+
+**S1529.525** · `js/mi-coleccion.js` · antes de `document.documentElement.classList.toggle('mc-puede-marcar', Boolean(esMia && sesion))`
+
+> «Seleccionar» (1054) solo en TU colección y con cuenta: en /cartas sin
+> sesión no hay a dónde añadir lo que se marque. Lo dice una clase en
+> <html>, que vale también para el de la Pokédex, que se pinta después.
+
+**S1529.526** · `js/mi-coleccion.js` · antes de `const yaPintado = document.documentElement.dataset.uvPanel === String(dueno.id)`
+
+> El Panel de la última vez, ya (894), mientras llegan las líneas: es
+> tuyo, así que la clave te lleva, y solo si es lo que se abre. Desde la
+> 1525 lo pinta el propio HTML antes del primer cuadro (`data-uv-panel`), y
+> aquí no se vuelve a pintar encima: sería tirarlo y crearlo otra vez.
+
+**S1529.527** · `js/mi-coleccion.js` · antes de `for (const id of ['mcResumenPanel', 'mcVistazos']) $(id).dataset.ultimaVista = '1'`
+
+> La marca que el Panel (panel.js) mira para no pisar esto con el
+> estado vacío de antes de cargar.
+
+**S1529.528** · `js/mi-coleccion.js` · antes de `let panelFiable = false`
+
+> Lo que el Panel enseña ahora, guardado para la próxima vez (894). Solo con
+> la colección ya cargada: antes, lo que hay en pantalla es «todavía no has
+> añadido ninguna carta» con la colección entera por llegar (la 377).
+
+**S1529.529** · `js/mi-coleccion.js` · antes de `let cargandoColeccion = true`
+
+> EL ESQUELETO ES DEL PANEL (912). PINGU: «cuando cargo otra página se va
+> todo a la mierda». `#mcCargando` tiene la forma del Panel —la cifra, la
+> gráfica, las fichas— y salía encima de CUALQUIER pestaña mientras
+> llegaban tus cartas: en Expansiones, la estantería (que llega antes, de la
+> CDN) se pintaba debajo, y al quitarse el esqueleto todo subía de golpe; al
+> cambiar de catálogo volvía a salir y lo empujaba todo hacia abajo. Ahora
+> solo acompaña al Panel; las demás pestañas enseñan su carga en su sitio
+> (la estantería, `esqueletoDeSets`). El HTML lo esconde ya en el primer
+> pintado si la dirección abre otra pestaña (`mc-sin-esq-panel`, en el
+> <head>) —y si es Expansiones, la enseña ya con su esqueleto
+> (`mc-ver-album`)—, y aquí se quitan las marcas para que mande lo de abajo.
+
+**S1529.530** · `js/mi-coleccion.js` · antes de `guardarVista(claveDeVista('panel', dueno.id), tomarPartes(['mcResumen', 'mcResumenPanel', `
+
+> Con «Movimientos» (1525): sin él, al volver llegaba después y empujaba al
+> Ranking hacia abajo.
+
+**S1529.531** · `js/mi-coleccion.js` · antes de `function prepararModoTienda() {`
+
+> ── EL ARRANQUE DEL CATÁLOGO (tanda 649) ──
+>
+> Lo mismo que el de la colección, sin lo que aquí no tiene sentido: ni
+> `?u=` (no es la colección de nadie), ni `?album=`, ni la puerta de
+> «entra para guardar tus cartas» — el catálogo se mira sin cuenta, y lo
+> que pide cuenta es AÑADIR, que lo dice la ficha de cada carta.
+>
+> Con cuenta se carga tu colección entera igual que en /mi-coleccion:
+> es lo que hace que la estantería enseñe tu progreso y la ficha, tu
+> copia. Sin cuenta, la colección es la vacía y se pinta la estantería
+> directamente, que es lo que `cargarColeccion` haría al acabar.
+> Lo que cambia en la pantalla para una tienda. Sin más dependencias que el
+> documento y `datos`: se llama en lo alto del módulo, antes que casi todo.
+
+**S1529.532** · `js/mi-coleccion.js` · antes de `const rotular = (id, texto) => {`
+
+> Lo de una copia que en una tienda se llama de otra forma: «tu valor» es
+> su precio de venta, lo pagado es el coste de cada unidad.
+
+**S1529.533** · `js/mi-coleccion.js` · antes de `const esTienda = data?.tipo === 'tienda'`
+
+> La marca y la cuenta no casan: una tienda sin marca todavía (su primera
+> vez aquí) se prepara ahora; una marca vieja de otra cuenta se borra y
+> se vuelve a empezar, que sus líneas serían las de otra tabla.
+
+**S1529.534** · `js/mi-coleccion.js` · antes de `datos.usarColeccionLocal()`
+
+> Probar sin cuenta (1328, G4: «tu colección empieza antes de
+> registrarte»): el «+» funciona y lo tuyo se guarda en este navegador
+> (`datos.usarColeccionLocal`, js/coleccion-local.js). Lo que necesita una
+> cuenta de verdad (álbumes, cambios, «La quiero», favoritas) la pide.
+
+**S1529.535** · `js/mi-coleccion.js` · antes de `for (const id of ['mcCatalogo', 'mcBloqueAlbumes', 'mcBloqueCambios']) $(id)?.classList.ad`
+
+> Lo que solo tiene sentido con una colección detrás: añadir del
+> catálogo, «solo las empezadas» (no hay ninguna empezada), el escáner
+> (añade lo que lee) y el desplegable de con qué se añade.
+> Las tres chapas de qué se ve (748) hablan de lo que TIENES: en la
+> colección de otra persona no se ofrecen.
+
+**S1529.536** · `js/mi-coleccion.js` · antes de `if (pestania === 'buscar' && params.get('q') && $('mcBuscarTodo')) {`
+
+> Una búsqueda que viene en la dirección (667): el enlace del ilustrador
+> de la ficha abre Buscar con su nombre ya puesto.
+
+**S1529.537** · `js/mi-coleccion.js` · antes de `document.documentElement.classList.toggle('mc-puede-marcar', Boolean(esMia && sesion))`
+
+> «Seleccionar» también aquí con cuenta (1076, PINGU: «para seleccionar
+> cartas en bulk y darle a añadir»): lo marcado se añade a tu colección, o
+> al stock en una tienda. Toda lista de cartas lo lleva (la 1057).
+
+**S1529.538** · `js/mi-coleccion.js` · antes de `async function abrirCartaDeDireccion() {`
+
+> `?carta=<id>` (998): la lupa de arriba y /buscar abren una carta AQUÍ, en
+> el pop-up, y no en la ficha completa: buscar una carta es lo mismo la
+> busques donde la busques. Se quita de la dirección al abrirla, que al
+> recargar o volver atrás no salte otra vez. Con `#anadir` (Mayús+Intro en
+> la paleta, 718) se abre además el diálogo de añadir.
+
+**S1529.539** · `js/mi-coleccion.js` · antes de `window.pokedocAbrirCarta = (carta) => {`
+
+> El oyente de app.js (1043) abre aquí, con el pop-up de esta pantalla, la
+> carta de cualquier enlace que se toque. Solo si es del catálogo que se
+> mira: la ficha lee la carta del mapa de ESE catálogo (648); si no lo es,
+> contesta que no y se abre la ficha rápida de cualquier página.
+
+**S1529.540** · `js/mi-coleccion.js` · antes de `function probarSinCuenta() {`
+
+> Sin cobertura (1318): la franja de «sin conexión» (sin-conexion.js) dice
+> además de cuándo es lo que se ve.
+> ── Sin cuenta (1328) ──
+> Se puede apagar con `?sin-local` (las pruebas de siempre de /cartas sin
+> cuenta) y no entra en el navegador que no deja guardar nada.
+
+**S1529.541** · `js/mi-coleccion.js` · antes de `function pintarFranjaLocal() {`
+
+> La franja de arriba: cuántas llevas y lo que valen, y desde la quinta,
+> «Crear cuenta para no perderlas» (`franjaDe`). El valor, el de la ficha
+> (`valorDeLineas` con los precios guardados), como en el Panel.
+
+**S1529.542** · `js/mi-coleccion.js` · antes de `let duenoActual = null`
+
+> La carga, suelta desde la tanda 437 porque se hace DOS veces: al entrar
+> y cada vez que se cambia de catálogo. Copiarla habría dejado dos cargas
+> que se separan sin que nadie se entere.
+
+**S1529.543** · `js/mi-coleccion.js` · antes de `const copiable = esMia && !modoTienda && !sesion?.local`
+
+> Las DOS colecciones, a la vez (tanda 485): la del catálogo elegido,
+> que pintan Cartas / Expansiones / Carpetas / Pokédex, y la ENTERA,
+> que pinta el Panel. No es una filtrada de la otra — ver el comentario
+> de `lineasTodo` arriba: la clave de una carta solo puede ser la id a
+> secas mientras se mire un mercado.
+>
+> Si la entera falla, el Panel se queda con la del catálogo y lo demás
+> sigue: es peor número, pero es un número — y los ayudantes ya caen
+> solos a `lineas` cuando `lineasTodo` está vacío.
+> Lo tuyo se guarda en este navegador al llegar y, si la red no contesta,
+> se pinta la copia (1318, A4: `sin-red.js`). Lo de otra persona y el
+> stock de una tienda, no.
+
+**S1529.544** · `js/mi-coleccion.js` · antes de `const idsTodo = [...new Set([...ids, ...lineasTodo.map((l) => l.card_id)])]`
+
+> Los PRECIOS se piden con las ids de las DOS: `tcg_card_prices` va por
+> `card_id` sin mercado, así que un solo mapa sirve a las dos
+> colecciones y pedirlo dos veces sería pedir lo mismo.
+
+**S1529.545** · `js/mi-coleccion.js` · antes de `const conVersion = [...new Set(lineas.filter((l) => l.variante && l.variante !== 'normal')`
+
+> Las copias que son una VERSIÓN de TCGGO (862) valen lo de su fila:
+> se traen solo las de esas (pocas), no las de toda la colección.
+> Y desde la 929 también la Reverse, la Holo y la 1.ª: TCGGO las trae con
+> su precio (`include_variants`), y una Reverse no vale lo que la normal.
+
+**S1529.546** · `js/mi-coleccion.js` · antes de `corregirVersionesImposibles(lineas, (l) => cartas.get(l.card_id))`
+
+> Una copia en «normal» de una carta que solo existe en holo es la holo
+> (927): si no, sale la insignia «N» y al separar se pierde su ✓.
+
+**S1529.547** · `js/mi-coleccion.js` · antes de `if (esMia && !sesion?.local) favoritos = await datos.favoritosDeSets(duenoId).catch(() => `
+
+> Las favoritas van aparte y sin parar nada: si fallan, la estantería
+> se pinta igual, solo que sin su grupo de arriba.
+
+**S1529.548** · `js/mi-coleccion.js` · antes de `if (esMia && sesion && !sesion.local && primeraVez && !modoTienda) {`
+
+> «La quiero» (751), sin parar nada: el Panel la cuenta y la ficha
+> pinta su corazón. Si falla, las dos se callan (null = no se sabe).
+
+**S1529.549** · `js/mi-coleccion.js` · antes de `coleccionCargada()`
+
+> Los módulos del Panel y de los deseos (895) se esperan AQUÍ, no en cada
+> puente: la cabecera se pinta con su «cambio del mes» en el mismo cuadro
+> (si no, llegaba después y la página saltaba). Ya vienen pedidos desde
+> `iniciar`, así que casi siempre están.
+> El esqueleto se quita ANTES de esperar nada más: la estantería la pinta
+> también `cambiarPestania` por su cuenta, y si llega con el esqueleto
+> aún puesto, aparece debajo y luego salta hacia arriba (la 748 lo mide).
+
+**S1529.550** · `js/mi-coleccion.js` · antes de `if (primeraVez && pestania === 'album' && params.get('set')) void abrirAlbum(params.get('s`
+
+> Y si el enlace trae una expansión abierta, se abre (tanda 468). Es la
+> otra mitad de meter `?set=` en la dirección: sin esto, el enlace de
+> una colección abierta llevaría a la estantería, y al dar atrás desde
+> dentro la dirección diría una cosa y la pantalla otra.
+> Solo al ENTRAR: al cambiar de catálogo, el `?set=` de la dirección ya
+> no es dónde estás.
+
+**S1529.551** · `js/mi-coleccion.js` · antes de `if (primeraVez && pestania === 'carpetas' && params.get('album')) albumes.abrir(params.get`
+
+> Si se entró directo a un álbum, se repinta ahora que se sabe qué
+> cartas tienes. Solo al entrar: al cambiar de catálogo, el `?album=`
+> de la dirección ya no es dónde estás.
+
+**S1529.552** · `js/mi-coleccion.js` · antes de `if (primeraVez && esMia && pestania === 'buscar' && params.get('compartida')) void escaner`
+
+> «Escanear una carta» desde /buscar, la paleta o la burbuja (718, 719)
+> entra con la cámara pedida: se abre en cuanto se sabe qué tienes, que
+> es lo que la bandeja enseña al lado de cada carta leída.
+
+**S1529.553** · `js/mi-coleccion.js` · antes de `if (primeraVez) void montarAlbumesLaterales()`
+
+> Los álbumes de la barra lateral (741), si ya está puesta; si llega
+> después, avisa ella (`pokedoc:lateral`).
+
+**S1529.554** · `js/mi-coleccion.js` · antes de `let enviandoCola = false`
+
+> La cola de lo añadido sin red (745), en orden; si se guardó algo, la
+> colección se vuelve a pedir para que salga con lo nuevo.
+
+**S1529.555** · `js/mi-coleccion.js` · antes de `async function cambiarVista(nuevo) {`
+
+> ── Cambiar de catálogo (tanda 437) ──
+>
+> Todo lo que hay en memoria es DE UN MERCADO: las líneas, el mapa de
+> cartas, los precios, la lista de colecciones, la Pokédex, el álbum
+> abierto y la gráfica del valor. Se tira TODO y se vuelve a cargar — no
+> es una optimización que falte, es que quedarse con la mitad mezclaría
+> dos catálogos en la misma pantalla y nada daría error.
+
+**S1529.556** · `js/mi-coleccion.js` · antes de `}`
+
+> En una ventana privada no se puede guardar. Se pierde la elección
+> al recargar y ya está: no es motivo para no cambiar de catálogo.
+
+**S1529.557** · `js/mi-coleccion.js` · antes de `prepararOpcionesDeFormulario()`
+
+> Los desplegables de idioma dependen del catálogo (tanda 472), y esto va
+> ANTES del atajo de abajo: entre español e inglés no cambia el mercado
+> pero SÍ cambia con qué idioma se añade, que es justo lo que pedía
+> PINGU. Puesto después del `return`, el caso más común —cambiar de
+> español a inglés— sería el único que no se arreglaría.
+
+**S1529.558** · `js/mi-coleccion.js` · antes de `if (mercado === antes) return repintar()`
+
+> ATAJO, Y VA AQUÍ ARRIBA: entre español e inglés NO cambia el catálogo
+> —son el mismo mercado, el occidental—, solo cuál de los dos nombres se
+> enseña. Tirar la colección entera para volver a pedirla igual sería
+> una espera por nada... pero además, puesto DEBAJO del vaciado de aquí
+> abajo, repintaba sobre una memoria ya borrada y dejaba la pantalla en
+> blanco. El orden ES la corrección.
+
+**S1529.559** · `js/mi-coleccion.js` · antes de `erasAMano = null`
+
+> Las eras son POR MERCADO: quedarse con las del anterior rotularía la
+> biblioteca japonesa con los nombres que PINGU puso a las occidentales.
+
+**S1529.560** · `js/mi-coleccion.js` · antes de `album = { set: null, cartas: [], pagina: 0, soloFaltan: false, split: album.split, vista: `
+
+> La vista y «separar variantes» son TUYAS, no del catálogo (779): antes
+> se volvían a «juntas» y a ninguna vista al cambiar de catálogo.
+
+**S1529.561** · `js/mi-coleccion.js` · antes de `lineas = []`
+
+> Estas tres las vuelve a escribir `cargarColeccion` enseguida, así que
+> parecen de sobra. No lo son: si la carga FALLA, su `catch` enseña el
+> aviso y vuelve, y sin vaciarlas antes la pantalla se quedaría con la
+> colección del catálogo anterior debajo del rótulo del nuevo.
+
+**S1529.562** · `js/mi-coleccion.js` · antes de `cargandoColeccion = true`
+
+> `lineasTodo` y `cartasTodo` NO se vacían a propósito (tanda 485):
+> cambiar de catálogo no cambia la colección entera, así que vaciarlas
+> aquí dejaría el Panel en blanco durante la recarga —y si la recarga
+> falla, para siempre— a cambio de nada. `cargarColeccion` las vuelve a
+> pedir igual, y mientras tanto lo que hay sigue siendo verdad.
+> Lo que se carga, en su sitio (912): el esqueleto del Panel solo en el
+> Panel, y la estantería del otro catálogo deja paso a la suya sin
+> empujar nada (antes se quedaba la vieja, rotulada con el catálogo nuevo).
+
+**S1529.563** · `js/mi-coleccion.js` · antes de `if (pestania === 'buscar' && $('mcBuscarTodo')?.value.trim()) void buscarEnTodo()`
+
+> Lo escrito en Buscar se busca otra vez en el catálogo nuevo (969, PINGU:
+> «busco Scyther en inglés, cambio a japonés y no se actualiza»).
+
+**S1529.564** · `js/mi-coleccion.js` · antes de `function pintarVistas() {`
+
+> El mismo desplegable en los tres sitios donde se mira el catálogo: la
+> estantería, la lista de cartas y la Pokédex. Es UNO repetido y no tres
+> distintos, así que se pintan y se escuchan juntos — si se separan, un
+> camino se queda con el mercado viejo y lo enseña como si tal cosa.
+> SOLO LA BANDERA, sin texto: lo pidió PINGU y es como lo hace Dex. Es
+> la segunda excepción deliberada a la regla de «iconos, nunca emojis»
+> (la primera era la banderita del tono español) y tiene su motivo: una
+> bandera no es un icono de interfaz, es el nombre de un idioma, y
+> dibujar cuatro banderas a mano en SVG sería dibujar banderas peor.
+>
+> El nombre no se pierde: va en el `title` de cada opción y en el
+> `aria-label` del desplegable, que es lo que lee un lector de pantalla.
+
+**S1529.565** · `js/mi-coleccion.js` · antes de `const opciones = VISTAS_VISIBLES`
+
+> Con dos catálogos que se llaman como en la API, la bandera va CON el
+> nombre (648): «Occidental» y «Japonés» (1368) se leen; una bandera sola
+> dice un idioma, y lo que se elige ya no es un idioma.
+
+**S1529.566** · `js/mi-coleccion.js` · antes de `sel.dataset.cat = laVista().mercado === 'JP' ? 'ja' : 'occ'`
+
+> Qué catálogo está puesto, para la hoja (desde la 1381 en `.mc-una-fila`
+> se ve el slide de abajo, no el select).
+
+**S1529.567** · `js/mi-coleccion.js` · antes de `let seg = sel.nextElementSibling`
+
+> Lo que se VE (673): dos botones con la bandera dibujada. El select
+> se queda escondido y sigue siendo quien manda: cada botón le pone
+> su valor y dispara `change`, así que todo lo que escuchaba el
+> select sigue funcionando igual.
+
+**S1529.568** · `js/mi-coleccion/adorno.js` · antes de `import { icons } from '../icons.js'`
+
+> El adorno de una carpeta o de un álbum (tanda 411).
+>
+> PINGU, con las capturas de Dex: «me gustaría que las carpetas fuesen
+> como las expansiones, mismo tamaño, esas burbujas, esos cuadrados. Y
+> que al crearla te salga un pop-up para elegir un emoji, o un sprite de
+> la Pokédex, o un color de fondo. El emoji iría como en las expansiones
+> va el logo, y el fondo, en vez de sacarlo del logo, lo eliges tú; si
+> no, se saca del emoji o del icono».
+>
+> ── POR QUÉ TRES COLUMNAS Y NO UNA ──
+>
+> Un adorno es UNA de tres cosas: un icono del sitio, un Pokémon o un
+> emoji. Cabría en una sola columna con un prefijo («dex:25», «emoji:🔥»)
+> y habría que partir la cadena en todas partes. Tres columnas dicen qué
+> es sin interpretar nada, y el precedente de la casa es claro: una
+> columna que hace dos trabajos se separa en silencio (tanda 335).
+>
+> Precedencia: Pokémon > emoji > icono. Es el orden en que se eligió:
+> quien pone un Pokémon encima de un emoji quiere el Pokémon.
+
+**S1529.569** · `js/mi-coleccion/adorno.js` · antes de `export const ICONOS = [`
+
+> Los iconos que se ofrecen. Salen de `js/icons.js`, que es de donde sale
+> todo lo demás del sitio: una carpeta con un dibujo de trazo y otra con
+> un emoji de colores se ven como dos sitios distintos.
+
+**S1529.570** · `js/mi-coleccion/adorno.js` · antes de `export const EMOJIS = [`
+
+> Y los emojis, porque PINGU los pidió por nombre. La norma de la casa es
+> «iconos SVG, nunca emojis sueltos en la interfaz», y se respeta: esto no
+> es la interfaz, es lo que ESCRIBE la persona en su carpeta, como el
+> nombre. Los de arriba siguen siendo la opción que se ofrece primero.
+
+**S1529.571** · `js/mi-coleccion/adorno.js` · antes de `export const COLORES = [`
+
+> Veinte colores de fondo. Son los mismos tonos apagados que usa la
+> cabecera de una expansión al desenfocar un logo: un fondo saturado
+> detrás de un icono blanco no deja leer ninguno de los dos.
+
+**S1529.572** · `js/mi-coleccion/adorno.js` · antes de `export function colorDe(a) {`
+
+> El color cuando no se elige ninguno: sale del adorno y SIEMPRE el mismo
+> para el mismo adorno. No se saca de los píxeles del emoji —habría que
+> pintarlo en un lienzo para leerlo, y el sprite viene de otra CDN, así
+> que ni eso—; se saca de su código, que es estable y no pide red.
+
+**S1529.573** · `js/mi-coleccion/adorno.js` · antes de `export function burbujaHtml({ id, nombre, pie, adorno, barra = null, dibujo = null, atribu`
+
+> LA BURBUJA. Misma forma que la tarjeta de una expansión —cabecera de
+> alto fijo con el fondo de color y el dibujo centrado, y debajo el
+> nombre y su pie—, porque PINGU quiere que se lean como la misma cosa.
+
+**S1529.574** · `js/mi-coleccion/album-editar.js` · antes de `import { escapeHtml } from '../html.js'`
+
+> La hoja «Editar álbum» (tanda 1032, pedida por la gente: «un menú para
+> editar nombre, carátula… editar un poco todo, y también borrarlo»). Todo
+> lo que un álbum tiene de suyo en UN sitio. Desde la 1050 con dos pestañas:
+> Aspecto (color, acabado, ventana y portada, hojas, cierre y bolsillos, con
+> la vista previa al lado) y Datos (nombre, descripción, público y borrar).
+> Entra por `import()` desde albumes.js: la abren el ⋯ de una baldosa
+> (Datos) y «Personalizar» de dentro (Aspecto).
+
+**S1529.575** · `js/mi-coleccion/album-editar.js` · antes de `const PORTADAS_MAX = 40`
+
+> Las portadas que se ofrecen: las primeras cartas del álbum con ficha. Un
+> álbum de set de 250 cartas no cabe en una tira: con 40 hay de sobra.
+
+**S1529.576** · `js/mi-coleccion/album-editar.js` · antes de `export function estiloCompleto(estilo) {`
+
+> El estilo entero de un álbum, con la ventana (que `estiloDe` no mira: es
+> de la tapa, no del dibujo de dentro).
+> Y lo de cómo se VE por dentro (1182): el gris y los iconos, que se cambian
+> desde la barra y no desde esta hoja, pero viven en la misma columna; sin
+> llevarlos aquí, cambiar el acabado los borraba.
+
+**S1529.577** · `js/mi-coleccion/album-editar.js` · antes de `export function cambiosDelEditor(album, { nombre, descripcion, tapa, portada, is_public, e`
+
+> Lo que cambia respecto a la fila, y solo eso: una corrección sobre una
+> columna sin tocar no se escribe (la 885 en pequeño). Una columna que la
+> fila no trae (la base sin su migración) no se escribe nunca.
+
+**S1529.578** · `js/mi-coleccion/album-editar.js` · antes de `if ('rejilla' in album && rejilla && REJILLAS.some((r) => r.id === rejilla) && rejilla !==`
+
+> Los bolsillos (1050): cambiar de 3×3 a 4×4 no mueve ninguna carta de su
+> orden; si con menos por página ya no caben en las páginas que tenía, el
+> binder crece hasta que quepan (nunca se corta).
+
+**S1529.579** · `js/mi-coleccion/album-editar.js` · antes de `const GRUPOS = { mcAlbEditAcabado: 'acabadoOp', mcAlbEditHojas: 'hojasOp', mcAlbEditCierre`
+
+> Los grupos de botones de un valor (acabado, hojas, cierre, ventana,
+> bolsillos): el que vale va apretado.
+
+**S1529.580** · `js/mi-coleccion/album-editar.js` · antes de `$('mcAlbEditTapasBloque').classList.toggle('hidden', !('tapa' in album))`
+
+> El color, para todos desde la 1050 (antes solo un binder: el de un set
+> llevaba el logo); el estilo y los bolsillos, si la fila los trae.
+
+**S1529.581** · `js/mi-coleccion/album-editar.js` · antes de `function repintarVista() {`
+
+> La vista previa cambia con cada toque: es el álbum con lo que hay puesto
+> en la hoja, pintado por quien pinta el de verdad.
+
+**S1529.582** · `js/mi-coleccion/album-editar.js` · antes de `export function abrirEditorDeAlbum({ album, cartaDe = () => null, esBinder = false, alGuar`
+
+> `cartaDe(id)` da la ficha de una carta del álbum (o null). `alGuardar`
+> recibe SOLO lo que cambia; `alBorrar`, nada. Los dos pueden lanzar: la
+> hoja se queda abierta y quien llama enseña el error. `vistaPrevia(álbum)`
+> devuelve el HTML del álbum con lo puesto; `cual`, la pestaña que se abre.
+
+**S1529.583** · `js/mi-coleccion/album-forma.js` · antes de `export const REJILLAS = [`
+
+> LA FORMA DE UN ÁLBUM, sin DOM y sin clases (tanda 1052): las rejillas de
+> bolsillos y el color de la tapa. Vivían en archivador.js; se mudaron aquí
+> porque «En tus álbumes» (js/en-tus-albumes.js) las necesita en /carta y en
+> el pop-up de toda la web, y arrastrar el archivador entero era arrastrar
+> sus clases a páginas sin mi-coleccion.css. archivador.js las reexporta.
+> LOS BOLSILLOS DE UN BINDER (759, AL3). PINGU, viendo Holonook: el binder
+> se elige como el de verdad, de 4, 9, 12 o 16 por hoja. «3×4» son tres
+> columnas y cuatro filas, que es como se venden. Lo que no se reconoce cae
+> en el de nueve, que es lo que eran todos los álbumes antes de la 759.
+
+**S1529.584** · `js/mi-coleccion/album-forma.js` · antes de `export const TAPAS = [`
+
+> ── El color de la tapa ──
+>
+> Ocho, y ninguno inventado: son los que ya existen en la escala de la
+> web (`--navy`, `--success`…) más los dos neutros. Un color de tapa que
+> no esté en la escala es un color suelto, y aquí se acaban colando
+> veinte (norma de la casa).
+>
+> Se guarda en `localStorage` a propósito y no en la base: es una
+> preferencia de quien MIRA, no un dato de la colección — y así no hace
+> falta migración para una cosa que es puro gusto. La contrapartida está
+> dicha en CLAUDE.md: no viaja entre dispositivos. Si algún día se
+> quiere que viaje, se sube a `user_profiles` y este módulo no cambia.
+
+**S1529.585** · `js/mi-coleccion/album-forma.js` · antes de `return TAPA_POR_DEFECTO`
+
+> En una ventana privada o con el almacenamiento cortado, el color
+> por defecto. Que no se pueda recordar no puede dejar sin álbum.
+
+**S1529.586** · `js/mi-coleccion/album-nuevo.js` · antes de `import { escapeHtml } from '../html.js'`
+
+> «EMPEZAR UN ÁLBUM» (759, AL2 y AL3 de la ronda 3). PINGU, viendo
+> Holonook: «el álbum puede ser de un set o personalizado; el del set se
+> rellena solo, y el personalizado, con un pop-up para elegir el tamaño».
+>
+> Un diálogo y tres pasos: QUÉ tipo (set o binder), y luego lo de cada uno.
+>   · Álbum de un set: eliges la expansión y si va entera (con las secretas)
+>     o solo la numeración impresa; sale lleno y ordenado.
+>   · Binder: nombre, bolsillos por hoja (2×2, 3×3, 3×4, 4×4), páginas (10,
+>     20, 40) y el color de la tapa. Sin topes de plan: es nuestro.
+>
+> Lo que se crea no se escribe aquí: se le pasa a `alCrear`, que es
+> albumes.js (quien sabe de la base). Aquí solo se elige.
+
+**S1529.587** · `js/mi-coleccion/album-nuevo.js` · antes de `export function formasDeSet(set) {`
+
+> Cuántas cartas tiene cada forma de un set. «Entero» es el total
+> (numeradas + secretas + galerías, la cuenta de la 669); «oficial», la
+> numeración impresa. Si son iguales o falta una, solo hay una forma.
+
+**S1529.588** · `js/mi-coleccion/album-nuevo.js` · antes de `export function esDeLaNumeracion(carta, oficial) {`
+
+> Las de la numeración impresa: número sin letras y no más allá del total
+> oficial. «TG05», «SV001» o «165» de un set de 162 son secretas.
+
+**S1529.589** · `js/mi-coleccion/album-nuevo.js` · antes de `function miniRejilla(r) {`
+
+> El dibujo de los bolsillos de cada opción: se elige mirando, como en una
+> tienda, y no leyendo «3×4».
+
+**S1529.590** · `js/mi-coleccion/album-nuevo.js` · antes de `if (tipo.dataset.tipo === 'quiero' || tipo.dataset.tipo === 'colores') {`
+
+> «De La quiero» (1031) no tiene paso: se crea con lo que hay. «Por
+> colores» (1411) tampoco: lleva a Tus colores, donde eliges el color.
+
+**S1529.591** · `js/mi-coleccion/album-sitio.js` · antes de `import { rejillaDe } from './album-forma.js'`
+
+> DÓNDE CAE UNA CARTA EN UN ÁLBUM (tanda 1052, PINGU: «desde el pop-up de
+> una carta no puedes añadir a un álbum»). Lo puro de «En tus álbumes»: en
+> qué álbumes está ya, en qué página, y dónde iría en cada binder. Sin DOM
+> ni base: lo usan la ficha de Mi colección, /carta y el pop-up de toda la
+> web (js/en-tus-albumes.js), y se prueba en Node.
+>
+> Un álbum es una lista de bolsillos: `{ id, v?, m? }` es una carta (con su
+> versión y su catálogo si no es el occidental) y `{}` un hueco en medio
+> (760). La carta nueva va al PRIMER hueco libre, como dentro del álbum
+> (`añadirAlAbierto` en albumes.js), y si no hay, detrás de la última.
+
+**S1529.592** · `js/mi-coleccion/album-sitio.js` · antes de `export function capacidadDe(album) {`
+
+> Lo que cabe: sus páginas por sus bolsillos (un binder de 20 páginas de
+> 3×3 son 180, como el de verdad). Un álbum sin páginas, el tope.
+
+**S1529.593** · `js/mi-coleccion/album-sitio.js` · antes de `export function bolsilloDe(carta, variante = null) {`
+
+> Lo que se guarda en el bolsillo: la versión si se sabe y el catálogo si no
+> es el occidental (767), como al elegirla desde el buscador del álbum.
+
+**S1529.594** · `js/mi-coleccion/album-sitio.js` · antes de `export function resumenParaCarta(albumes, carta) {`
+
+> Todo lo que pinta «En tus álbumes» de una carta:
+>  · `conElla`: los álbumes donde ya está (binders y el de su expansión),
+>    con la página, para ir directo.
+>  · `opciones`: los binders, cada uno con lo que pasaría al elegirlo —
+>    `ya` (está, en la pág. N), `va` (iría a la pág. N, hueco M) o `lleno`—.
+>    Los álbumes de set no se ofrecen: son su expansión, y la carta de otra
+>    no pinta nada dentro.
+>  · `suSet`: el álbum de SU expansión, si lo tienes (va aparte).
+
+**S1529.595** · `js/mi-coleccion/album-sitio.js` · antes de `export function enlaceAAlbum(id, pagina = null, hueco = null) {`
+
+> Ir a un álbum abierto por su página y su bolsillo (cuentan desde 1); el
+> álbum se abre ahí y el bolsillo se señala (`entrar` en albumes.js).
+
+**S1529.596** · `js/mi-coleccion/albumes.js` · antes de `import { supabase } from '../supabase.js'`
+
+> Los ÁLBUMES SOÑADOS de /mi-coleccion (tanda 366).
+>
+> Un álbum a tu gusto: eliges las cartas (las que tienes o las que
+> quieres tener) y su orden, y se ve como un archivador de nueve
+> bolsillos con lo que ya es tuyo a color y marcado, lo que te falta en
+> gris, y cuánto costaría completarlo según Cardmarket.
+>
+> Se guarda solo la lista de identificadores en orden (user_albums,
+> supabase-migration-albumes.sql). Guarda solo: cada cambio se escribe a
+> los pocos cientos de milisegundos, como el borrador del constructor.
+
+**S1529.597** · `js/mi-coleccion/albumes.js` · antes de `import { cadenaDeEscaneo, atributosDeEscaneo } from '../escaneo-carta.js'`
+
+> El escaneo con su respaldo (tanda 370): sin él, una carta de la que
+> TCGdex no tiene imagen deja el bolsillo en blanco.
+
+**S1529.598** · `js/mi-coleccion/albumes.js` · antes de `import { MAX_CARTAS, esDeSet } from './album-sitio.js'`
+
+> El tope y qué es un álbum de set viven en album-sitio.js desde la 1052:
+> los usa también «En tus álbumes» de la ficha, fuera de esta pantalla.
+
+**S1529.599** · `js/mi-coleccion/albumes.js` · antes de `import { archivadorHtml, textoDePaginas, tapaGuardada, rejillaDe, TAPAS, estiloDe } from '`
+
+> Nueve por hoja: vive en el módulo del archivador desde la 371, que
+> es quien lo usa.
+
+**S1529.600** · `js/mi-coleccion/albumes.js` · antes de `async function misAlbumes(userId) {`
+
+> ── La base ──
+>
+> Con `*` desde la 759: las columnas del tipo (set o binder), los bolsillos,
+> las páginas y la tapa llegan con supabase-migration-albumes-tipos.sql, y
+> un `select` que nombra una columna que no existe falla ENTERO (la 624).
+> Con `*` llegan si están y, si no, el álbum se ve como siempre.
+
+**S1529.601** · `js/mi-coleccion/albumes.js` · antes de `const BASICAS = ['nombre', 'descripcion', 'cartas', 'is_public', 'icono', 'dex_id', 'emoji`
+
+> Lo que existía antes de la 759. Si la migración nueva no está, se crea
+> con esto y nada más: un álbum de set sale como un binder, pero sale.
+
+**S1529.602** · `js/mi-coleccion/albumes.js` · antes de `if (!data?.id) throw new Error('No se ha podido crear el álbum.')`
+
+> Sin fila no hay álbum, aunque no haya error: la RLS no da error, devuelve
+> vacío (la 510). Y quien pasa una carpeta BORRA después de crear.
+
+**S1529.603** · `js/mi-coleccion/albumes.js` · antes de `export async function albumesParaElegir(userId) {`
+
+> ── Meter varias desde fuera (713, C4) ──
+> La selección de varias de una expansión las manda a un álbum. Las que
+> ya estaban no se repiten, y lo que no cabe se dice (un álbum tiene tope).
+
+**S1529.604** · `js/mi-coleccion/albumes.js` · antes de `let filtro = 'todas'`
+
+> Qué cartas se ven (1048): todas, las que tienes o las que te faltan. Desde
+> la 1182 es UN botón que pasa al siguiente, en este orden.
+
+**S1529.605** · `js/mi-coleccion/albumes.js` · antes de `const VISTA_LOCAL = 'mc-alb-vista-'`
+
+> CÓMO SE VE ESTE ÁLBUM (1182, PINGU: «la opción de ponerlos grises, los que
+> te faltan, o no» y «ocultar iconos»): de cada álbum, en su `estilo` (jsonb
+> de la 1050) para que salga igual en el móvil y en el PC; sin la columna, en
+> este navegador. De serie, en color y con iconos (la 1180).
+
+**S1529.606** · `js/mi-coleccion/albumes.js` · antes de `let marcadas = null`
+
+> Los bolsillos marcados con «Seleccionar» (1048): un Set de índices, o null
+> si no se está seleccionando.
+
+**S1529.607** · `js/mi-coleccion/albumes.js` · antes de `export function tengoElBolsillo(item, lineas) {`
+
+> Un bolsillo con su VERSIÓN (764, Z6: «separar por versión» en un álbum
+> de set) se tiene si tienes ESA versión; sin versión, cualquiera.
+
+**S1529.608** · `js/mi-coleccion/albumes.js` · antes de `export function copiasDelBolsillo(item, lineas) {`
+
+> Cuántas copias tienes de lo de un bolsillo (767): de esa versión si la
+> casilla es de una, de la carta si no. Para el ✓ o el «×2» de Expansiones.
+
+**S1529.609** · `js/mi-coleccion/albumes.js` · antes de `const conCartas = (a) => (Array.isArray(a?.cartas) ? a.cartas : []).filter((c) => c?.id)`
+
+> ── La lista de álbumes (759, AL1) ──
+>
+> UNA rejilla, como la de Holonook: «Mi colección» delante (todo lo tuyo),
+> luego cada álbum —el de un set con su logo y su barra, el binder con su
+> tapa y sus primeras cartas— y al final «Empezar un álbum». Las carpetas
+> se fueron (PINGU: «quita la sección de carpetas, es mejor dejar solo
+> álbumes») y las que había se pasan a binders solas (`pasarCarpetas`).
+
+**S1529.610** · `js/mi-coleccion/albumes.js` · antes de `function menuDeBaldosaHtml(a) {`
+
+> El ⋯ de una baldosa (1032): abrir, editar, público/privado y borrar. Va
+> FUERA del botón de la baldosa (un botón no puede llevar otro dentro), en
+> una caja que los coloca juntos.
+
+**S1529.611** · `js/mi-coleccion/albumes.js` · antes de `function ventanaDeSetHtml(a) {`
+
+> En la ventana de un álbum de set va su logo (la propuesta de la 1048);
+> sin logo, la carta como en un binder.
+
+**S1529.612** · `js/mi-coleccion/albumes.js` · antes de `function baldosaDeAlbumHtml(a) {`
+
+> LA BALDOSA ES LA TAPA CERRADA (1049): su color y su acabado, el lomo, la
+> ventana con la portada y la placa; encima, el % y si es público.
+
+**S1529.613** · `js/mi-coleccion/albumes.js` · antes de `function ultimasDeLaColeccion() {`
+
+> Las tres últimas cartas distintas que has metido y cuántas distintas
+> tienes, para «Mi colección» (de frente y de canto).
+
+**S1529.614** · `js/mi-coleccion/albumes.js` · antes de `function coleccionHtml() {`
+
+> «Mi colección» como un álbum más (1049): una caja con las tres últimas
+> que has metido asomando por arriba.
+
+**S1529.615** · `js/mi-coleccion/albumes.js` · antes de `function lomoHtml(a) {`
+
+> LA ESTANTERÍA (1049, la otra forma de ver la lista): cada álbum de canto,
+> con su color, su acabado, el nombre en vertical y lo que llevas abajo. El
+> grosor crece con las cartas, como un álbum de verdad.
+
+**S1529.616** · `js/mi-coleccion/albumes.js` · antes de `const VISTA_DE_LISTA = 'mc-albumes-vista'`
+
+> Cómo se ve la lista (1049, PINGU: «un botón para verlo o tapas o
+> estantería de lomos… las dos me parecen buena idea»). Es una preferencia de
+> quien mira, así que va en su navegador.
+
+**S1529.617** · `js/mi-coleccion/albumes.js` · antes de `const ICONO_TAPAS = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="c`
+
+> Los dos dibujos solo los usa esta pantalla: aquí y no en js/icons.js, que
+> baja la portada.
+
+**S1529.618** · `js/mi-coleccion/albumes.js` · antes de `function pintarBandaDeAlbumes() {`
+
+> LA BANDA (1217, la maqueta): cuántos álbumes, cuántas cartas tienes dentro
+> y cuántos enseñas; en el móvil, la misma, pequeña.
+
+**S1529.619** · `js/mi-coleccion/albumes.js` · antes de `let pasando = null`
+
+> LAS CARPETAS PASAN A BINDERS (759), solas y una vez. Cada carpeta —y cada
+> subcarpeta, con el nombre de su madre delante— es un binder con sus
+> cartas (una vez cada una, por colección y número). Se borra la carpeta
+> SOLO cuando su binder ya está escrito, y de las más hondas a las de
+> arriba: borrar una madre se llevaría a sus hijas por la cascada antes de
+> pasarlas. Si algo falla se para ahí y lo que queda sigue siendo carpeta.
+
+**S1529.620** · `js/mi-coleccion/albumes.js` · antes de `const faltan = albumes.flatMap((a) => [...conCartas(a).slice(0, esDeSet(a) ? 1 : 4).map((c`
+
+> Las portadas que no estén en la colección, de una vez: las cuatro
+> primeras de cada binder y la primera de un álbum de set (por si su logo
+> no llega).
+
+**S1529.621** · `js/mi-coleccion/albumes.js` · antes de `export async function crearBinderDeLaQuiero() {`
+
+> Un binder con La quiero (1031, pedido por la gente: «exportar álbum… que
+> te genere un álbum con esas cartas que quieres y luego puedas tú
+> ordenarlas»). Es una COPIA de hoy: lo que luego quites o apuntes en La
+> quiero no toca el binder, y al revés. 3×3 y las páginas que pidan.
+
+**S1529.622** · `js/mi-coleccion/albumes.js` · antes de `export async function crearBinderCon({ nombre, descripcion = '', ids, abrirlo = true }) {`
+
+> Un binder 3×3 con estas cartas y en este orden (1411: lo usan La quiero,
+> Tus colores y Tus ilustradores). Desde otra vista se crea sin abrir
+> (`abrirlo: false`): este módulo aún no tiene su contexto y quien llama va
+> a la pestaña de álbumes con el `?album=`.
+
+**S1529.623** · `js/mi-coleccion/albumes.js` · antes de `if (pedido.tipo === 'colores') return void ctx.irA('colores')`
+
+> «Por colores» (1411) no se crea aquí: va a Tus colores, que enseña la
+> pared y hace el binder con el color que elijas.
+
+**S1529.624** · `js/mi-coleccion/albumes.js` · antes de `const llegadaDeUrl = (() => {`
+
+> ── Un álbum ──
+> `?pag=N&hueco=M` (1052): adonde llega un enlace de «En tus álbumes». Se
+> lee al cargar el módulo: a la primera carga el álbum lo abren dos caminos,
+> el primero limpia la dirección y el segundo repinta; los dos tienen que
+> saber adónde se iba. Caduca a los pocos segundos.
+
+**S1529.625** · `js/mi-coleccion/albumes.js` · antes de `const porCatalogo = new Map()`
+
+> Las que faltan, cada una a SU catálogo (767): un binder puede mezclar
+> occidentales y japonesas.
+
+**S1529.626** · `js/mi-coleccion/albumes.js` · antes de `$('mcPanelCarpetas')?.classList.add('mc-album-abierto')`
+
+> Dentro de un álbum, las carpetas de encima se esconden (tanda 578):
+> «Nueva carpeta» y su aviso de vacío no pintan nada ahí.
+
+**S1529.627** · `js/mi-coleccion/albumes.js` · antes de `$('mcAlbMigas').innerHTML = mio ? migasHtml([{ texto: 'Tus álbumes', id: 'mcAlbVolver' }])`
+
+> La miga se pinta aquí porque su botón no existe hasta ahora (tanda
+> 474), y solo si el álbum es TUYO: a quien llega de fuera a ver un
+> álbum compartido, «Tus álbumes» no le lleva a ninguna parte suya.
+
+**S1529.628** · `js/mi-coleccion/albumes.js` · antes de `url.searchParams.set('ver', 'carpetas')`
+
+> Los álbumes soñados viven dentro de «Carpetas» desde la 408, así que
+> el enlace que se copia tiene que apuntar ahí: `ver=albumes` todavía
+> llega (se redirige), pero no se SIGUE escribiendo.
+
+**S1529.629** · `js/mi-coleccion/albumes.js` · antes de `url.searchParams.delete('pag')`
+
+> `pag` solo sirve para llegar (1052): pasar de página no la reescribe, y
+> al recargar te dejaría en una que ya no es la que miras.
+
+**S1529.630** · `js/mi-coleccion/albumes.js` · antes de `if (push && url.href !== location.href) history.pushState(null, '', url)`
+
+> Abrir un álbum es bajar un NIVEL (856): deja su entrada, para que atrás
+> vuelva a la lista. Desde la dirección (`entrar`) no se empuja nada.
+
+**S1529.631** · `js/mi-coleccion/albumes.js` · antes de `const bolsillo = llegar?.pagina > 0 ? (llegar.pagina - 1) * forma().porPagina + Math.max(0`
+
+> Desde «En tus álbumes» de una ficha (1052): a la página de la carta, y
+> su bolsillo se señala un momento. Se quita por temporizador (313).
+
+**S1529.632** · `js/mi-coleccion/albumes.js` · antes de `export function bolsillosPorVersion(cartas) {`
+
+> Un álbum de set con UNA CASILLA POR VERSIÓN (764, Z6): la normal, la
+> reverse y la holo de cada carta, seguidas, con su chapa. Es como se
+> completa un set «master»: no basta con tener la carta, hay que tener
+> cada versión. Lo que no dice sus versiones va con una casilla.
+
+**S1529.633** · `js/mi-coleccion/albumes.js` · antes de `const forma = () => rejillaDe(actual?.rejilla)`
+
+> La forma del archivador de este álbum: 3×3 si no dice otra.
+> Los bolsillos de la fila, también en un álbum de set desde la 1050 (antes,
+> 3×3 siempre): se eligen en Personalizar.
+
+**S1529.634** · `js/mi-coleccion/albumes.js` · antes de `const esHueco = (c) => !c?.id`
+
+> LOS HUECOS DE UN BINDER (760, AL5). PINGU, viendo Holonook: tocar un
+> bolsillo vacío abre el buscador y la carta va A ESE bolsillo. Un álbum
+> era una lista apretada y la carta caía al final; ahora un bolsillo vacío
+> en medio es una entrada sin `id` (`{}`), y los del final no se guardan.
+
+**S1529.635** · `js/mi-coleccion/albumes.js` · antes de `export function ponerEnBolsillo(cartas, i, id, extra = {}) {`
+
+> Poner una carta en el bolsillo `i`, rellenando con huecos hasta él.
+> `extra` lleva el catálogo de una carta que no es occidental (767: el
+> buscador deja elegir el japonés), `{ m: 'JP' }`, para pedirla a su catálogo
+> al abrir el álbum.
+
+**S1529.636** · `js/mi-coleccion/albumes.js` · antes de `function huecoHtml(indice) {`
+
+> Un bolsillo vacío lleva SU número y un destello (766, AL5): se sabe
+> dónde va cada carta sin contar, y el destello dice «aquí se toca».
+>
+> Y su «Sugerir» (1407): la carta de las tuyas que mejor queda AHÍ por color
+> y escena (armonia-panel.js). Un botón no puede llevar otro dentro, así que
+> el bolsillo es una caja con los dos: el de elegir lo ocupa entero y el de
+> sugerir va abajo. Solo en una página que ya tiene alguna carta: las
+> sugerencias salen de sus colores.
+
+**S1529.637** · `js/mi-coleccion/albumes.js` · antes de `const dentro = '`
+
+> La portada lleva una cinta ABAJO a la izquierda (1048): la estrella de
+> antes caía encima del corazón de «La quiero».
+
+**S1529.638** · `js/mi-coleccion/albumes.js` · antes de `const etiqueta = '${nombreDe(c)}${item.v ? ' (${nombreCortoDeVersion(item.v)})' : ''}${mar`
+
+> Tocar la carta abre su ficha aquí mismo (767, como en Expansiones); al
+> seleccionar, la marca. `draggable="false"` y `data-indice` siempre: se
+> arrastra con el ratón directamente y con el dedo manteniendo pulsado
+> (578, 760). Sin «Ordenar y quitar» ni flechas desde la 1048.
+
+**S1529.639** · `js/mi-coleccion/albumes.js` · antes de `const conHojas = !filtrando && Number(actual.paginas) > 0`
+
+> Un binder con sus páginas se abre con sus bolsillos aunque esté vacío
+> (759): es donde se meten las cartas. El aviso es para lo demás.
+
+**S1529.640** · `js/mi-coleccion/albumes.js` · antes de `const armado = archivadorHtml({`
+
+> El mismo archivador que el álbum de una colección (tanda 371): era
+> el mismo dibujo escrito dos veces y ya había empezado a separarse,
+> que es justo de lo que se quejó PINGU («en álbumes está perfecto,
+> pero en álbumes soñados debería ser igual»).
+
+**S1529.641** · `js/mi-coleccion/albumes.js` · antes de `tapa: actual.tapa || tapaGuardada(),`
+
+> Los bolsillos y las páginas del binder (759); un álbum de set y
+> los de antes, nueve por hoja y las páginas que pidan sus cartas.
+
+**S1529.642** · `js/mi-coleccion/albumes.js` · antes de `pintarHueco: esMio() && esBinder() && !filtrando && !marcadas ? huecoHtml : null,`
+
+> Los bolsillos vacíos del final se tocan para meter una carta AHÍ
+> (760), en un binder tuyo y con todo a la vista.
+
+**S1529.643** · `js/mi-coleccion/albumes.js` · antes de `if (senal && Date.now() < senal.hasta) $('mcAlbArchivador').querySelector('[data-indice="$`
+
+> El bolsillo al que se ha llegado (1052), mientras dure la señal: la
+> pantalla se repinta sola al cargar (cartas, precios) y se la llevaría.
+
+**S1529.644** · `js/mi-coleccion/albumes.js` · antes de `$('mcAlbAnterior').hidden = pagina === 0`
+
+> Las flechas se APAGAN en los extremos, como las de la tira: una
+> flecha que no lleva a ninguna parte miente (tanda 418).
+
+**S1529.645** · `js/mi-coleccion/albumes.js` · antes de `function pintarCabecera() {`
+
+> LA CABECERA (760, AL4; 1048): el logo del set o la tapa del binder en
+> pequeño, el nombre, cuánto llevas y lo que costaría completarlo, que
+> calcula `calcularLoQueFalta` en su línea.
+
+**S1529.646** · `js/mi-coleccion/albumes.js` · antes de `function tapaCerradaHtml(a, { placa = true, dentro = '', ventana: propia = null } = {}) {`
+
+> LA TAPA CERRADA (1048): el álbum visto de frente, con su color y su
+> acabado, el lomo, la cremallera si la lleva, una ventana con la carta de
+> portada (o la primera) y la placa con el nombre. La pintan la cabecera de
+> un álbum abierto y, desde la 1049, Mis álbumes.
+
+**S1529.647** · `js/mi-coleccion/albumes.js` · antes de `const cierre = e.cierre === 'goma' ? '<span class="mc-tapa-tirador"></span>' : ''`
+
+> La costura va siempre; la goma, por fuera. La cremallera NO se ve con
+> el álbum cerrado (1052, PINGU): solo dentro, en el archivador abierto.
+
+**S1529.648** · `js/mi-coleccion/albumes.js` · antes de `let ultimoPaso = 0`
+
+> Pasar de página, desde las flechas, las esquinas, el teclado, el dedo y
+> el «Ir a…» (760, AL4 y AL6). `paso` es ±1 pliego.
+
+**S1529.649** · `js/mi-coleccion/albumes.js` · antes de `function pintarMapa(paginas, deUnaVez, filtrando) {`
+
+> EL MAPA DEL ÁLBUM (1048): una barrita por página con lo puesto (claro) y
+> lo que tienes (verde), agrupadas por pliego; un pliego se toca para ir. De
+> un vistazo se ve dónde están los huecos. Con un filtro puesto no hay mapa
+> (las páginas no son las del álbum), y con muchísimas tampoco.
+
+**S1529.650** · `js/mi-coleccion/albumes.js` · antes de `function apagarSeleccion() {`
+
+> ── Seleccionar (1048) ──
+> La barra de siempre (747): se marcan bolsillos y se quitan del álbum, se
+> pone uno de portada o se apuntan en «La quiero». Sustituye a «Ordenar y
+> quitar», cuyo ✕ no se veía y cuya estrella caía encima del corazón.
+
+**S1529.651** · `js/mi-coleccion/albumes.js` · antes de `function quitarBolsillos(indices) {`
+
+> Sacar cartas del álbum (1048), desde la selección o soltándolas en la
+> papelera. En un binder el bolsillo se queda vacío y las demás en su sitio
+> (760); en un álbum de set la lista se cierra. Con Deshacer en el aviso: es
+> lo que deja no preguntar «¿seguro?».
+
+**S1529.652** · `js/mi-coleccion/albumes.js` · antes de `export function repintarSiAbierto() {`
+
+> Elegir la carta de un bolsillo vacío (760, AL5): desde la 767 es la
+> pestaña Buscar en modo elegir —la misma búsqueda, por expansión, con el
+> catálogo occidental o el japonés—, y la carta tocada vuelve aquí.
+> Algo ha cambiado en tu colección (has añadido desde el «+»): el álbum
+> abierto se repinta con sus ✓.
+
+**S1529.653** · `js/mi-coleccion/albumes.js` · antes de `let armoniaMod = null`
+
+> ── La armonía de una página (1407): «Sugerir», «Ordenar» y «Llenar» ──
+> El módulo entra por `import()` al pulsar. Lo que necesita del álbum va en
+> un contexto con lo de AHORA (el álbum cambia al guardar).
+
+**S1529.654** · `js/mi-coleccion/albumes.js` · antes de `async function compartirLaPagina() {`
+
+> Presume de página (1409): la imagen de las páginas que se ven, por la hoja
+> de compartir. El dibujo entra por `import()` al pulsar.
+
+**S1529.655** · `js/mi-coleccion/albumes.js` · antes de `function moverCarta(de, a) {`
+
+> Intercambiar dos bolsillos, o mandar una carta al final (tanda 578).
+>
+> INTERCAMBIO y no inserción, a propósito: un álbum son huecos, no una
+> lista. Si meter una carta en el hueco 5 corriera las cuarenta de detrás,
+> cada arrastre desharía el orden que ya tenías puesto en el resto del
+> pliego. Es lo mismo que hacen las flechas.
+
+**S1529.656** · `js/mi-coleccion/albumes.js` · antes de `const EN_VIVO = 60`
+
+> Cuánto costaría completarlo: la tendencia de Cardmarket de cada carta
+> que te falta. Las que están en la colección de alguien tienen precio
+> guardado; el resto se pide a TCGdex, con tope (es una petición por
+> carta a un servicio gratuito).
+
+**S1529.657** · `js/mi-coleccion/albumes.js` · antes de `caja.textContent = total`
+
+> «0,00 €» de un total que no se sabe es una cifra inventada (la 319):
+> si ninguna de las que faltan tiene precio, se dice eso.
+
+**S1529.658** · `js/mi-coleccion/albumes.js` · antes de `async function cambiarVista(cambio) {`
+
+> El gris y los iconos (1182): cambia YA, guarda después y deshace si la base
+> dice que no (la 896). Con la columna, en `estilo` sin tocar lo demás de él;
+> sin ella, en el navegador.
+
+**S1529.659** · `js/mi-coleccion/albumes.js` · antes de `const HUECO_DE_ABAJO = 56`
+
+> EL PLIEGO CABE EN LA PANTALLA (1182, PINGU: «no entra el álbum del todo y no
+> se ven las páginas de abajo»): en el PC se encoge lo justo para que el
+> pliego y la línea de páginas quepan en el alto de la ventana, con un mínimo
+> de 640 px. Se mide sobre el ancho natural: el alto crece con el ancho.
+
+**S1529.660** · `js/mi-coleccion/albumes.js` · antes de `function abrirAnadirAlAlbum() {`
+
+> ── Añadir cartas al álbum ──
+> Desde la 767, con la pestaña Buscar en modo elegir (PINGU: «el buscador
+> tiene que dejar buscar en la occidental o en la japonesa»): la carta va al
+> primer bolsillo vacío de un binder o, si no hay, al final.
+
+**S1529.661** · `js/mi-coleccion/albumes.js` · antes de `async function borrarDelTodo(a) {`
+
+> ── Editar y borrar (1032) ──
+> Desde el ⋯ de una baldosa o desde «Editar álbum» dentro. La hoja vive en
+> album-editar.js y entra al pulsar; aquí, la base y el repintado.
+
+**S1529.662** · `js/mi-coleccion/albumes.js` · antes de `function aplicarCambios(a, cambios) {`
+
+> Lo guardado se pone donde se ve: la fila de la lista, y el abierto con
+> sus campos de la cabecera (el nombre y la descripción se editan también
+> ahí, en línea).
+
+**S1529.663** · `js/mi-coleccion/albumes.js` · antes de `function vistaPreviaHtml(borrador) {`
+
+> LA VISTA PREVIA DE PERSONALIZAR (1050): la tapa cerrada y su primera hoja
+> por dentro, con lo puesto en la hoja. La pintan las mismas funciones que el
+> álbum de verdad, así que no puede separarse de él.
+
+**S1529.664** · `js/mi-coleccion/albumes.js` · antes de `async function editarAlbum(a, cual = 'datos') {`
+
+> `cual`: la pestaña con la que se abre (Aspecto desde «Personalizar»,
+> Datos desde el ⋯ de una baldosa).
+
+**S1529.665** · `js/mi-coleccion/albumes.js` · antes de `export function repintar() {`
+
+> ── Enganches ──
+> Repintar lo que haya abierto, sin volver a pedir nada. Lo usa el
+> color de la tapa (tanda 371), que es una preferencia de pantalla y no
+> un dato: cambiarla no tiene por qué recargar el álbum.
+
+**S1529.666** · `js/mi-coleccion/albumes.js` · antes de `export function ponerTapa(id) {`
+
+> La tapa de ESTE álbum (759): con la migración, cada binder lleva la suya;
+> sin ella (la fila no trae `tapa`), sigue siendo la del navegador.
+
+**S1529.667** · `js/mi-coleccion/albumes.js` · antes de `window.addEventListener('pokedoc:albumes', async () => {`
+
+> Una carta metida desde «En tus álbumes» de la ficha (1052): si se está
+> viendo la lista, se repinta; y el álbum abierto se relee de la base,
+> o lo siguiente que se guardara en él escribiría su lista vieja encima.
+
+**S1529.668** · `js/mi-coleccion/albumes.js` · antes de `$('mcAlbumesRejilla')?.addEventListener('click', (e) => {`
+
+> DELEGADO: las baldosas se pintan al abrir la pestaña (la lección de
+> la 474: un `addEventListener` sobre algo que aún no está no engancha).
+
+**S1529.669** · `js/mi-coleccion/albumes.js` · antes de `$('mcAlbumesDetalle')?.addEventListener('click', (e) => {`
+
+> DELEGADO, porque la miga se pinta al abrir un álbum (tanda 474): al
+> arrancar `#mcAlbVolver` todavía no existe, y un `addEventListener` sobre
+> algo que no está no engancha nada — sin dar error, que es lo peor: el
+> botón sale y no hace nada.
+
+**S1529.670** · `js/mi-coleccion/albumes.js` · antes de `$('mcAlbCopiar')?.addEventListener('click', async () => {`
+
+> El enlace PÚBLICO (764, Z2): al menú de compartir del sistema, que en
+> el móvil es como se manda algo; sin él, al portapapeles.
+
+**S1529.671** · `js/mi-coleccion/albumes.js` · antes de `$('mcAlbChecklist')?.addEventListener('click', async () => {`
+
+> La lista para imprimir (764, Z5): número, nombre y casilla, con lo
+> tuyo marcado. El módulo del lienzo entra al pulsar.
+
+**S1529.672** · `js/mi-coleccion/albumes.js` · antes de `$('mcAlbQue')?.addEventListener('click', () => {`
+
+> Qué cartas ver (1048): todas, las que tengo o las que faltan. Desde la
+> 1182, un botón que pasa a la siguiente.
+
+**S1529.673** · `js/mi-coleccion/albumes.js` · antes de `document.addEventListener('keydown', (e) => {`
+
+> Con el teclado (760): ← y →, con el álbum abierto y sin estar
+> escribiendo ni con una ventana encima.
+
+**S1529.674** · `js/mi-coleccion/albumes.js` · antes de `if (e.target.closest?.('input, textarea, select, [contenteditable]') || document.querySele`
+
+> `:modal` y no `[open]`: el panel de filtros del ordenador es un
+> `<dialog>` abierto siempre como columna, y no tapa nada.
+
+**S1529.675** · `js/mi-coleccion/albumes.js` · antes de `let toque = null`
+
+> Deslizando con el dedo (760, AL6): un gesto de lado y no de arriba
+> abajo pasa la hoja. Pasivo: el desplazamiento vertical sigue siendo
+> del navegador. Si se está llevando una carta, el dedo es de la carta.
+
+**S1529.676** · `js/mi-coleccion/albumes.js` · antes de `if ($('mcAlbArchivador')) {`
+
+> Con el ratón se arrastra siempre que el álbum sea tuyo; con el dedo,
+> manteniendo pulsado, porque el dedo tiene que poder desplazar la página
+> (el porqué entero, en arrastre.js). Desde la 1048 no hay «Ordenar y
+> quitar»: soltar la carta en la papelera de abajo la saca del álbum.
+
+**S1529.677** · `js/mi-coleccion/albumes.js` · antes de `export async function entrar(idDeLaUrl) {`
+
+> La pestaña al abrirse: la lista, o el álbum que diga la dirección. Sin
+> empujar nada: la dirección ya es la que es (también al dar atrás).
+
+**S1529.678** · `js/mi-coleccion/albumes.js` · antes de `export const abiertoId = () => (actual && !$('mcAlbumesDetalle')?.classList.contains('hidd`
+
+> El álbum abierto, o null si se ve la lista (856): lo mira `popstate` para
+> saber si la dirección y la pantalla dicen lo mismo.
+
+**S1529.679** · `js/mi-coleccion/albumes.js` · antes de `export function salir({ push = true } = {}) {`
+
+> Subir a la lista (856): el botón de volver, Esc y la pestaña activa van
+> por aquí. Deja su entrada, como el volver de la Pokédex (la 468).
+
+**S1529.680** · `js/mi-coleccion/archivador.js` · antes de `import { escapeHtml } from '../html.js'`
+
+> El archivador: la carpeta abierta con sus dos hojas (tanda 371).
+>
+> POR QUÉ ESTÁ AQUÍ Y NO EN LOS DOS SITIOS QUE LO PINTAN. Lo montaban
+> `js/mi-coleccion.js` (el álbum de una colección) y
+> `js/mi-coleccion/albumes.js` (los álbumes soñados), cada uno por su
+> cuenta y con su copia del 9 por página. Ya habían empezado a
+> separarse, y este es el trozo que más va a cambiar: en cuanto una
+> hoja lleve cabecera, lomo y color de tapa, mantenerlo dos veces es
+> garantizar que un día el soñado se vea distinto del de set — que es
+> justo de lo que se quejó PINGU.
+>
+> Lo que NO entra aquí: cómo se pinta un bolsillo. Eso sí es distinto en
+> cada uno (uno lleva el mando de −/+, el otro las flechas de ordenar),
+> así que se recibe como función.
+>
+> Sin DOM: devuelve texto. Se prueba en Node.
+
+**S1529.681** · `js/mi-coleccion/archivador.js` · antes de `export const POR_PAGINA = 9`
+
+> Nueve por hoja, que es el archivador de toda la vida. Vivía por
+> duplicado en los dos ficheros.
+
+**S1529.682** · `js/mi-coleccion/archivador.js` · antes de `import { REJILLAS, rejillaDe, TAPAS, TAPA_POR_DEFECTO, tapaGuardada, guardarTapa } from '.`
+
+> Las rejillas y el color de la tapa viven en album-forma.js desde la 1052:
+> los usa también «En tus álbumes» de la ficha, que baja en páginas sin las
+> clases de este módulo (la 299 sigue los imports).
+
+**S1529.683** · `js/mi-coleccion/archivador.js` · antes de `export const ACABADOS = ['lona', 'piel', 'mate', 'holo']`
+
+> ── Cómo es el álbum por dentro y por fuera (1048, sin anillas) ──
+>
+> PINGU, con dos fotos de álbumes de ahora: «un álbum moderno se ve así, y
+> no usa anillas». Las hojas van cosidas a un lomo de tela, cada carta entra
+> de lado en su funda y la cremallera es opcional. Lo que se elige de cada
+> álbum (1050, columna `estilo`) son estos tres; sin él, lo de por defecto.
+
+**S1529.684** · `js/mi-coleccion/archivador.js` · antes de `export function estiloDe(estilo) {`
+
+> Lo que no se reconoce cae en lo de por defecto: un valor raro en la base no
+> puede dejar un álbum sin dibujo.
+
+**S1529.685** · `js/mi-coleccion/archivador.js` · antes de `function cabeceraHtml(pagina, trozo, numeroDe) {`
+
+> ── La cabecera de una hoja ──
+>
+> «PÁGINA 5» a la izquierda y «037 – 045» a la derecha: el número de
+> hoja sirve para decirle a alguien dónde mirar, y el rango para saber
+> si esta es la hoja que buscas sin leer los nueve bolsillos.
+>
+> El rango sale de las cartas DE ESA HOJA, no de una cuenta: con el
+> filtro de «solo las que me faltan» puesto, los números no son
+> seguidos, y un `037 – 045` calculado mentiría.
+
+**S1529.686** · `js/mi-coleccion/archivador.js` · antes de `function esquinaHtml(con, lado, p0, deUnaVez, paginas) {`
+
+> La esquina doblada de una hoja (760): la de la izquierda va hacia atrás
+> y la de la derecha (o la única, en el móvil) hacia delante. No se pinta
+> la que no lleva a ninguna parte: una flecha que no lleva a nada miente.
+
+**S1529.687** · `js/mi-coleccion/archivador.js` · antes de `export function archivadorHtml({`
+
+> ── El archivador entero ──
+>
+> `lista` son las cartas ya filtradas y ordenadas; `pintarBolsillo(item,
+> indiceGlobal)` devuelve el HTML de uno. `numeroDe(item)` saca el
+> número impreso, que solo se usa para la cabecera.
+>
+> Devuelve { html, paginas, pagina } — la página puede venir corregida:
+> al pasar del móvil a la pantalla ancha, la que estabas viendo cae en
+> su pliego (se abre por pares, como un archivador de verdad).
+
+**S1529.688** · `js/mi-coleccion/archivador.js` · antes de `porPagina = POR_PAGINA,`
+
+> 759: un binder lleva sus bolsillos y sus páginas. `paginasMin` son las
+> que tiene aunque estén vacías (un binder de 20 páginas tiene 20 desde
+> el primer día); con más cartas que sitio, crece, no se corta.
+
+**S1529.689** · `js/mi-coleccion/archivador.js` · antes de `pintarHueco = null,`
+
+> 760: quien quiera que los bolsillos vacíos del final se puedan tocar
+> (meter una carta AHÍ, la AL5) pasa cómo se pinta uno con su índice.
+
+**S1529.690** · `js/mi-coleccion/archivador.js` · antes de `portada = null,`
+
+> 927: «saltarse la primera página», como en Dex. La primera cara es la
+> de dentro de la tapa y lleva esto (el logo del set); las cartas
+> empiezan en la de la derecha, que es como se llena un binder de verdad.
+
+**S1529.691** · `js/mi-coleccion/archivador.js` · antes de `const ladoDe = (p) => (deUnaVez > 1 && p === p0 ? 'mc-hoja-izq' : 'mc-hoja-der')`
+
+> El lado de la hoja dice hacia dónde cae la sombra del lomo y por dónde
+> se abre la funda: con dos abiertas, la de la izquierda y la de la
+> derecha; con una (el móvil), el lomo a su izquierda.
+
+**S1529.692** · `js/mi-coleccion/archivador.js` · antes de `if (hojas.length === 1 && deUnaVez > 1) {`
+
+> Si solo hay una hoja, la otra cara no se queda en blanco: va una
+> vacía. Un archivador abierto tiene dos caras, y sin ella la página
+> parecía cortada por la mitad (tanda 369).
+
+**S1529.693** · `js/mi-coleccion/archivador.js` · antes de `const lomo = '<span class="mc-lomo" aria-hidden="true"></span>'`
+
+> EL LOMO (1048): la tela donde van cosidas las hojas. Sin anillas
+> (PINGU: «un álbum moderno no usa anillas»). Va en su propia capa y no
+> entre las hojas, por lo de la 316: metido en la rejilla contaría como una
+> columna más.
+
+**S1529.694** · `js/mi-coleccion/archivador.js` · antes de `export function opcionesDeSalto(paginas, deUnaVez, actual) {`
+
+> Las opciones del «Ir a…», para no pasar hoja a hoja en un set de 200
+> cartas (22 pliegos). Va de pliego en pliego, que es como se abre.
+
+**S1529.695** · `js/mi-coleccion/armonia-panel.js` · antes de `import { escapeHtml } from '../html.js'`
+
+> «Sugerir» en un hueco, «Ordenar la página» y «Llenar los huecos» (tanda
+> 1407). Entra por `import()` desde albumes.js al pulsar: ni Mi colección ni la
+> portada bajan un byte más si no se usa. Lo puro está en armonia.js; aquí,
+> qué cartas se miran, la hoja y lo que se guarda.
+>
+> PINGU eligió (1407): solo con TUS cartas y en el navegador (sin migración),
+> verbos («Sugerir», «Ordenar»), y los colores de la página solo en la hoja.
+
+**S1529.696** · `js/mi-coleccion/armonia-panel.js` · antes de `const TANDA = 96`
+
+> Cuántas de tus cartas se miran de golpe: cada una es una foto pequeña
+> (unos 20 KB) que se lee una vez y queda guardada en el navegador.
+
+**S1529.697** · `js/mi-coleccion/armonia-panel.js` · antes de `const ARTE = /illustration|special|ultra|secret|hyper|full art|ilustraci|especial|alternat`
+
+> Las que antes se miran: las del tipo de la página y las ilustraciones
+> (lo que la gente pone en un binder), luego el resto.
+
+**S1529.698** · `js/mi-coleccion/armonia-panel.js` · antes de `async function candidatasDe(c, paginaCartas) {`
+
+> Las cartas tuyas que pueden ir al álbum: las que no están ya en él, con
+> su ficha (las que no se conocen se piden a la base, de 150 en 150).
+
+**S1529.699** · `js/mi-coleccion/armonia-panel.js` · antes de `if (pag.huellas.filter(Boolean).length < 3) continue`
+
+> Una carta sin huella (foto que no se deja leer) se queda en su sitio:
+> contarla como hueco la dejaría quieta y sin vecinas, que es lo justo.
+
+**S1529.700** · `js/mi-coleccion/armonia-panel.js` · antes de `export async function llenarHuecos(c, paginas, { alAvanzar = null } = {}) {`
+
+> ── Llenar los huecos de las páginas que se ven ──
+> Con lo mejor de tus cartas, hueco a hueco: cada carta puesta cuenta ya para
+> el siguiente (la página va cogiendo su color).
+
+**S1529.701** · `js/mi-coleccion/armonia.js` · antes de `import { cadenaDeEscaneo } from '../escaneo-carta.js'`
+
+> LA ARMONÍA DE UNA PÁGINA (tanda 1407, PINGU con el post de EyeRis: «¿se
+> podría implementar algo así?»). Cuentas con los colores de cada
+> ilustración, sin IA y sin servidor:
+>   · la HUELLA de una carta: sus 3 colores (k-medias en OKLab, que es donde
+>     la distancia entre dos colores se parece a la que ve un ojo), cuánto
+>     de viva es (croma), cuánto de clara, y el color con que la escena SALE
+>     por cada borde;
+>   · COLOR: sus colores están en la página y es igual de viva/apagada;
+>   · ESCENA: el borde que toca a cada vecina sigue el de la vecina (el cielo
+>     de una carta continúa en la de al lado);
+>   · ORDENAR: la colocación de las cartas de una página en la que más sigue
+>     la escena (todas las permutaciones hasta 9; más, por intercambios).
+> Hacia dónde MIRA el Pokémon (las flechas a mano de EyeRis) no se calcula:
+> sin IA de imágenes saldría al azar, y una sugerencia al azar engaña.
+>
+> Este fichero no toca el DOM salvo `huellaDeImagen` (un lienzo) y la caché;
+> lo demás es puro y lo prueba test-tanda-1407.mjs con huellas de verdad.
+
+**S1529.702** · `js/mi-coleccion/armonia.js` · antes de `export { oklab, hexDe }`
+
+> ── Color ──
+> OKLab y el hexadecimal viven en `color-de-carta.js` (la 1418 los necesita
+> también en el servidor); se importan arriba para usarlos aquí y se
+> reexportan para quien ya los pedía a este fichero.
+
+**S1529.703** · `js/mi-coleccion/armonia.js` · antes de `const dt = (a, b) => Math.hypot(0.6 * (a[0] - b[0]), 1.4 * (a[1] - b[1]), 1.4 * (a[2] - b[`
+
+> Para comparar COLORES el tono pesa más que la luz: un azul claro y uno
+> oscuro «van» en una página azul; un azul y un naranja igual de claros, no.
+
+**S1529.704** · `js/mi-coleccion/armonia.js` · antes de `function kMedias(puntos, k = 3, vueltas = 12, dist = d3) {`
+
+> k-medias con pesos; las semillas, por luz (oscuro, medio, claro), para que
+> salga lo mismo cada vez.
+
+**S1529.705** · `js/mi-coleccion/armonia.js` · antes de `export const ANCHO = 64`
+
+> ── La huella de una ilustración ──
+> `datos` son los píxeles RGBA de la carta a 64×90. La ventana es casi toda
+> la carta (en una ilustración rara el dibujo la ocupa): fuera el marco y,
+> abajo, la franja del texto, desde el 82 %.
+
+**S1529.706** · `js/mi-coleccion/armonia.js` · antes de `colores: colorDePixeles(datos, ancho, alto),`
+
+> El color de la carta para Tus colores (1418): el voto por píxel, de
+> la carta entera y no de la ventana de arriba.
+
+**S1529.707** · `js/mi-coleccion/armonia.js` · antes de `const r3 = (n) => Math.round(n * 1000) / 1000`
+
+> Tres decimales bastan (una diferencia de 0,001 en OKLab no se ve) y la
+> caché del navegador cabe diez veces más.
+
+**S1529.708** · `js/mi-coleccion/armonia.js` · antes de `export function notaDeColor(h, huellasDePagina) {`
+
+> COLOR, de 0 a 100: sus colores en los de la página y los de la página en
+> los suyos (los dos sentidos: una carta casi blanca «cabe» en cualquier
+> página si solo se mira uno), y la viveza y la luz parecidas.
+
+**S1529.709** · `js/mi-coleccion/armonia.js` · antes de `export function vecinasDe(indice, columnas, porPagina) {`
+
+> Las vecinas de un bolsillo dentro de SU página (por encima de la primera
+> fila o al lado de la última columna no hay nada: es otra página).
+
+**S1529.710** · `js/mi-coleccion/armonia.js` · antes de `export function nombreDeColor([L, a, b]) {`
+
+> ── Cómo se dice ──
+> El nombre de un color, para el porqué. Por tono (el ángulo en OKLab) y,
+> con poco croma, por luz.
+
+**S1529.711** · `js/mi-coleccion/armonia.js` · antes de `export function porqueDe(h, huellasDePagina, vecinas, { color = true, escena = true } = {}`
+
+> El porqué en una frase: el color suyo que está en la página y hacia qué
+> vecina sigue mejor la escena. Sin números (PINGU eligió palabras).
+
+**S1529.712** · `js/mi-coleccion/armonia.js` · antes de `const neutro = (l) => (Math.hypot(l[1], l[2]) < 0.035 ? 0.04 : 0)`
+
+> Su color que esté en la página; uno con tono antes que un blanco o un
+> gris («su blanco es el de la página» dice poco de una página azul).
+
+**S1529.713** · `js/mi-coleccion/armonia.js` · antes de `export function puntosDe(nota) {`
+
+> De 1 a 5 puntos: lo que enseña la lista. Los cortes salen de la prueba con
+> 61 ilustraciones: lo mejor de una página de agua daba 46-48, y lo que
+> desentonaba (un bosque oscuro), 10.
+
+**S1529.714** · `js/mi-coleccion/armonia.js` · antes de `export function sugerir({ candidatas, huellasDePagina, vecinas, modo = 'las-dos' }) {`
+
+> Las sugerencias para un hueco: `candidatas` [{ id, huella }], ordenadas por
+> lo que se pida.
+
+**S1529.715** · `js/mi-coleccion/armonia.js` · antes de `export function costeDePagina(huellas, columnas) {`
+
+> ── Ordenar una página ──
+> `huellas` en el orden de los bolsillos de la página (null = hueco, que se
+> queda donde está). El coste es lo que NO sigue la escena entre vecinas.
+
+**S1529.716** · `js/mi-coleccion/armonia.js` · antes de `export function ordenarPagina(huellas, columnas) {`
+
+> Devuelve el nuevo orden de los índices DENTRO de la página: `orden[k]` es
+> qué bolsillo de antes va al bolsillo k. Con 9 cartas o menos se prueban
+> todas (362.880: medio segundo); con más, intercambios mientras mejore,
+> desde varias salidas.
+
+**S1529.717** · `js/mi-coleccion/armonia.js` · antes de `export function huellaDeImagen(src) {`
+
+> Solo se leen los píxeles de una foto que lo PERMITE (TCGdex manda
+> `Access-Control-Allow-Origin: *`); las demás ensucian el lienzo y se
+> saltan. `null` si no se ha podido.
+
+**S1529.718** · `js/mi-coleccion/armonia.js` · antes de `const DEJAN_LEER = /^https:\/\/(assets\.tcgdex\.net|images\.pokemontcg\.io)\//`
+
+> Las fotos de una carta, en el orden en que se prueban para leer su color
+> (tanda 1417, PINGU: «¿por qué solamente reconoce 30 cartas?»). Antes se
+> probaba UNA, la de TCGdex: si TCGdex no la tenía (las expansiones recién
+> salidas, las cartas que trae TCGGO), la carta SE VEÍA —la <img> recorre
+> su cadena— pero su color no se leía y desaparecía de Tus colores, de
+> Sugerir y de Ordenar sin decir cuál. Ahora va la que pide quien llama y
+> detrás el resto de la cadena, con las que dejan leer sus píxeles delante
+> (TCGdex y pokemontcg.io mandan `Access-Control-Allow-Origin: *`); las
+> demás se prueban igual, por si un día lo mandan. Pura.
+
+**S1529.719** · `js/mi-coleccion/armonia.js` · antes de `export async function huellasDe(cartas, fotoDe, { alAvanzar = null, aLaVez = 8, conColores`
+
+> Las huellas de muchas cartas, de ocho en ocho, con lo guardado primero.
+> `fotoDe(carta)` da la dirección; `alAvanzar(hechas, total)` para la barra.
+> `conColores` (Tus colores, 1418): una huella guardada antes de la 1418 no
+> trae `colores` y se vuelve a leer (una vez; luego queda guardada).
+> `delServidor(cartas)` (1419): las que el servidor ya tiene calculadas (con
+> la foto grande) se le piden a él antes de leer ninguna foto; devuelve un
+> Map id → huella. Sin la tabla o sin red, un Map vacío: se leen las fotos.
+
+**S1529.720** · `js/mi-coleccion/arrastrar-a-album.js` · antes de `import { escapeHtml } from '../html.js'`
+
+> Arrastrar una carta de la rejilla a un ÁLBUM de la barra lateral (741,
+> X13 de la lista de propuestas).
+>
+> Meter una carta en un álbum era abrir su ficha, bajar hasta «Álbumes» y
+> tocar el chip, carta a carta. En el ordenador, con la barra lateral
+> (739) y el menú de Mi colección dentro (740), tus álbumes cuelgan de
+> «Álbumes» y cada uno recibe cartas: coges una de la rejilla y la sueltas
+> encima. Pulsar un álbum lo abre.
+>
+> Arrastrar es SOLO un atajo de ratón: con el teclado o el dedo, el camino
+> es el de siempre (la ficha → Álbumes). Por eso las cartas solo se vuelven
+> `draggable` cuando el menú está en la lateral, que es pantalla ancha y
+> con ratón: en un iPhone, `draggable` convierte la pulsación larga en un
+> arrastre y se comería la selección múltiple de la 713.
+
+**S1529.721** · `js/mi-coleccion/arrastrar-a-album.js` · antes de `export function albumesDeLaLateral(arbol, resumen = new Map(), { tope = 12 } = {}) {`
+
+> Los álbumes que se ofrecen: los de primer nivel y sus hijas, en orden, con
+> la sangría de su hondura. Puro.
+
+**S1529.722** · `js/mi-coleccion/arrastrar-a-album.js` · antes de `export function engancharArrastre({ rejilla, caja, meter, abrir, avisar, doc = document })`
+
+> Engancha la rejilla y los álbumes. `meter(carpeta, linea)` guarda y
+> devuelve el nombre del álbum (o lanza); `abrir(carpeta)` lo abre.
+
+**S1529.723** · `js/mi-coleccion/arrastre.js` · antes de `const UMBRAL = 8`
+
+> Arrastrar una carta de un bolsillo a otro (tanda 578).
+>
+> PINGU: «deberías poder coger una carta y arrastrarla al hueco de al
+> lado o a cualquier hueco. Pero claro, si la clicas te da como para
+> descargar la imagen». Lo segundo es el navegador: una `<img>` y un
+> `<a>` se arrastran SOLOS, y lo que se arrastra es la foto —al soltarla
+> en el escritorio se descarga—. Eso se apaga con `draggable="false"` en
+> los dos y un `dragstart` cancelado aquí, por si se escapa alguno.
+>
+> Y el arrastre de verdad va con Pointer Events, no con la API de
+> drag-and-drop de HTML: esa no funciona con el dedo en ningún móvil, y
+> el álbum se mira sobre todo en el móvil.
+>
+> ── EL CLIC Y EL ARRASTRE EMPIEZAN IGUAL ──
+>
+> Los dos son un `pointerdown` sobre el mismo bolsillo, así que no se
+> puede decidir al bajar: se decide al MOVER. Hasta que el puntero no se
+> ha ido `umbral` píxeles no es un arrastre, y si se suelta antes es un
+> clic normal (abre la ficha, o pulsa el botón que hubiera debajo). En
+> cuanto es un arrastre, el clic que el navegador dispara DESPUÉS de
+> soltar se traga en captura: sin eso, soltar una carta encima de otra
+> abriría la ficha de la que se soltó.
+>
+> ── EL DEDO SOLO ARRASTRA DONDE NO HACE FALTA DESPLAZAR ──
+>
+> Con el ratón se arrastra siempre: mover el ratón no desplaza la página.
+> Con el dedo, arrastrar y desplazar son EL MISMO gesto, y quien decide
+> es `touch-action`: donde valga `none` (los bolsillos en «Ordenar y
+> quitar») el dedo arrastra; donde no, el navegador se queda el gesto
+> para desplazar y manda `pointercancel`, que aquí solo limpia. Quién
+> puede arrastrar lo dice `puede(evento)`, que es de quien lo usa.
+>
+> ── MANTENER PULSADO, CON EL DEDO (760, AL5) ──
+>
+> Fuera de «Ordenar y quitar» el dedo desplaza, y eso no cambia: pero si se
+> queda QUIETO `pulsacionLarga` ms sobre una carta, la coge (con un toque
+> de vibración). A partir de ahí un `touchmove` no pasivo cancela el
+> desplazamiento, y el navegador no manda `pointercancel`. Si el dedo se
+> mueve antes de tiempo, era desplazar y no se coge nada.
+>
+> ── LA PAPELERA (1048) ──
+>
+> Sin «Ordenar y quitar», quitar una carta de un álbum es llevarla abajo: al
+> coger una sale la papelera (`papelera()`, fuera de la zona) y soltarla
+> encima llama a `alPapelera(de)`. Se mira con `elementFromPoint`, como las
+> flechas, porque la papelera tampoco vive dentro de la zona.
+>
+> Sin Supabase y sin saber qué es un álbum: recibe índices y los devuelve.
+> Cuántos píxeles tiene que moverse el puntero para que sea un arrastre
+> y no un clic con el pulso flojo.
+
+**S1529.724** · `js/mi-coleccion/arrastre.js` · antes de `const ESPERA_EN_BORDE = 600`
+
+> Cuánto hay que quedarse sobre una flecha de pliego para pasar página
+> con la carta en la mano.
+
+**S1529.725** · `js/mi-coleccion/arrastre.js` · antes de `export function activarArrastre(zona, { elemento, huecos, bordes, puede, alSoltar, alBorde`
+
+> `zona` es el contenedor de los bolsillos; `elemento` es el selector de
+> lo que se puede coger, con su `data-indice`; `huecos` el de los
+> bolsillos vacíos sobre los que también se puede soltar; `bordes` el de
+> las flechas de pliego. `alSoltar(de, a)` recibe los dos índices, o `a =
+> null` si se soltó sobre un hueco vacío; `alBorde(elemento)` cuando se
+> lleva un rato sobre una flecha.
+
+**S1529.726** · `js/mi-coleccion/arrastre.js` · antes de `function elementoBajo(x, y) {`
+
+> Lo que hay bajo el puntero. No se limita a la zona porque las flechas
+> de pliego viven FUERA de ella, al lado del archivador.
+
+**S1529.727** · `js/mi-coleccion/arrastre.js` · antes de `zona.querySelector('${elemento}[data-indice="${inicio?.indice}"]')?.classList.add('mc-arra`
+
+> El pliego se ha repintado y la carta que llevamos ya no está en
+> pantalla: la que había a medias se vuelve a marcar si ha vuelto.
+
+**S1529.728** · `js/mi-coleccion/arrastre.js` · antes de `tragarClic = true`
+
+> El clic viene en esta misma vuelta del bucle de eventos; si no
+> viniera (un puntero cancelado), la marca no puede quedarse puesta
+> para tragarse el clic siguiente de verdad.
+
+**S1529.729** · `js/mi-coleccion/arrastre.js` · antes de `const a = hueco.matches(elemento) || hueco.dataset.indice != null ? Number(hueco.dataset.i`
+
+> Un hueco con su número (los de un binder, 760) es un sitio: la carta
+> va AHÍ. Sin número, al final, como siempre.
+
+**S1529.730** · `js/mi-coleccion/arrastre.js` · antes de `zona.addEventListener('contextmenu', (e) => {`
+
+> El menú del navegador al mantener pulsado (guardar imagen…) no sale
+> mientras se espera o se lleva una carta.
+
+**S1529.731** · `js/mi-coleccion/balance.js` · antes de `export function balanceDeCompra(lineas, valorDe) {`
+
+> ── Lo que te costó contra lo que vale (tanda 428) ──
+>
+> La cabecera lleva desde la 374 una cifra de «Pagado» al lado de «Valor
+> estimado», y esa pareja MIENTE: lo pagado solo se sabe de las cartas en
+> las que lo has apuntado —puede que tres de cuatrocientas— y el valor es
+> el de TODAS. Leídas juntas parecen un balance y dicen «has ganado 280 €»
+> cuando lo único cierto es que te costaron 20.
+>
+> Un balance solo se puede hacer sobre las MISMAS cartas en los dos
+> lados. Eso es lo que calcula esto, y por eso devuelve además cuántas
+> son: una ganancia sin saber sobre cuántas cartas es un número suelto.
+>
+> Va en su propio fichero y sin DOM para poder probarlo en Node: son
+> cuentas de dinero, y una cuenta mal hecha no da error nunca.
+> `valorDe(linea)` devuelve lo que vale esa línea ENTERA (copias
+> incluidas) o algo que no es un número si no se sabe. Se recibe de fuera
+> porque mezcla el precio manual, el de Cardmarket y el del momento, y
+> nada de eso es cosa de un balance.
+
+**S1529.732** · `js/mi-coleccion/balance.js` · antes de `let sinValorar = 0`
+
+> De las que SÍ tienen precio de compra, puede que alguna no tenga
+> precio de mercado. Esas no se pueden poner en el otro lado de la
+> balanza, así que se cuentan aparte en vez de valer cero: un cero
+> diría que no valen nada, y lo que pasa es que no se sabe.
+
+**S1529.733** · `js/mi-coleccion/balance.js` · antes de `hayBalance: copias > 0,`
+
+> Sin ninguna carta comparable no hay balance que enseñar. Es la
+> regla de los tres estados (tanda 319): «no se sabe» no es «cero».
+
+**S1529.734** · `js/mi-coleccion/banda-deseos.js` · antes de `import { bandaSeccionHtml, abanicoHtml } from '../banda-seccion.js'`
+
+> La banda de arriba de Deseos y cambios (1217, «La web como la portada»):
+> Mercado, La quiero, Las que doy y Cruces llevan la misma, con su título,
+> su línea, sus cifras y tres cartas en abanico. PINGU: en el móvil NO va
+> («ya te lo dice arriba»): la esconde `mi-coleccion.css` bajo
+> `html.con-barra-movil`, así que el PC la tiene y el teléfono empieza por
+> las cartas. Puro, salvo las fotos, que salen de la cadena de escaneos.
+
+**S1529.735** · `js/mi-coleccion/borrador-cruce.js` · antes de `import { idiomaDe, estadoDe, varianteDe } from '../cardmarket.js'`
+
+> ── El mensaje que se escribe solo (887; antes en tablon.js) ──
+>
+> Sin pintado: lo importan el tablón de Cruces, el Mercado y el cruce del
+> perfil (cruce-persona.js). Va aparte para que el barrido de la 299 no
+> arrastre las clases del tablón a las páginas que solo quieren el texto.
+
+**S1529.736** · `js/mi-coleccion/borrador-cruce.js` · antes de `export function senasDe(f) {`
+
+> Lo que distingue una copia de otra, en una línea: «español · Near
+> Mint · Reverse holo». La versión solo se dice si NO es la normal —
+> decir «normal» en el 90 % de las filas es ruido.
+
+**S1529.737** · `js/mi-coleccion/borrador-cruce.js` · antes de `export function borradorDe(persona, cartas, direccion) {`
+
+> El mensaje que se escribe solo. NO se envía: se deja escrito en la
+> caja para que quien lo manda lo lea antes. Un botón que manda un
+> mensaje a un desconocido sin enseñárselo es una forma rápida de
+> quedar mal.
+
+**S1529.738** · `js/mi-coleccion/borrador-cruce.js` · antes de `export function borradorDeCruce(teDa, leDas) {`
+
+> El mensaje de un cruce: las dos listas en el mismo texto. Se deja
+> escrito, no se manda (lo de siempre).
+
+**S1529.739** · `js/mi-coleccion/buscar-recientes.js` · antes de `import { escapeHtml } from '../html.js'`
+
+> ANTES DE ESCRIBIR EN BUSCAR (1217, la maqueta de «La web como la portada»):
+> lo último que abriste desde aquí, en una tira de fotos, y los sets de ahora
+> en baldosas con su logo. Lo último vive en tu navegador (`pd-buscar-
+> recientes`, ocho como mucho): es tuyo y de este aparato, no de la base.
+
+**S1529.740** · `js/mi-coleccion/busqueda.js` · antes de `export function entenderBusqueda(texto, sets = []) {`
+
+> QUÉ QUIERE DECIR LO QUE SE ESCRIBE EN «AÑADIR CARTA» (765, B1 de la
+> ronda 3). Además del nombre y el número de siempre (la 450), dos formas
+> que es como se lee una carta que tienes en la mano:
+>
+>   · «151/165»: el número y el TOTAL impreso abajo. El total dice de qué
+>     expansión es —la que tiene 165 en su numeración oficial—, así que no
+>     salen las 151 de todas.
+>   · «MEW 151»: el código del set (el de TCG Live, `tcg_online_code`) y el
+>     número. Solo cuenta como código si hay un número al lado: «mew» a
+>     secas es el Pokémon, y quien llama vuelve a probar como nombre si con
+>     el código no sale nada.
+>
+> Pura y sin base: los sets se los pasa quien llama.
+
+**S1529.741** · `js/mi-coleccion/busqueda.js` · antes de `let setIds = null`
+
+> Si los dos dicen algo, manda lo que digan JUNTOS; si no se cruzan, el
+> código (lo escribió alguien a propósito; el total puede ser de otra
+> forma de contar). Un total que no casa con ningún set no filtra nada:
+> mejor de más que una pantalla vacía.
+
+**S1529.742** · `js/mi-coleccion/busqueda.js` · antes de `export function partirBusqueda(texto) {`
+
+> UN NÚMERO SUELTO NO ES PARTE DEL NOMBRE (tanda 450), y esto era un fallo
+> de verdad: PINGU escribió «Mewtwo 64» —el Mega-Mewtwo X de Breakthrough,
+> que es la 64— y no salía NADA. El buscador exigía que «64» estuviera
+> también en `name_search`, que son los dos nombres y nada más.
+>
+> Y un número que alguien escribe junto a un nombre puede querer decir dos
+> cosas, así que vale cualquiera de las dos: el NÚMERO IMPRESO de la carta
+> («la 64 del set») o el NÚMERO NACIONAL de Pokédex («el 25 es Pikachu»).
+> Quedarse solo con uno dejaría media web sin encontrar a la primera.
+>
+> Se acepta como número una palabra de dígitos sola, y se compara también
+> con ceros delante porque hay sets que imprimen «064». Y solo dígitos:
+> esto se monta dentro de un `or=` de PostgREST, donde una coma o un
+> paréntesis del usuario cambiaría la consulta.
+>
+> Y UNA PROMO LLEVA LETRAS DELANTE DEL NÚMERO (852): el Pikachu EX de las
+> promos de XY es la «XY124», las de Espada y Escudo son «SWSH001», las
+> Trainer Gallery «TG01». PINGU buscó «Pikachu 124» y «Pikachu XY124» y no
+> salió nada: «124» se comparaba con `local_id` ENTERO (y el suyo es
+> «XY124»), y «xy124» se tomaba por una palabra del nombre. Así que
+> «xy124» es un número con prefijo, y un número a secas vale con cualquier
+> prefijo delante (lo decide `filtroDeNumero`).
+
+**S1529.743** · `js/mi-coleccion/busqueda.js` · antes de `return { nombre, numero: m ? m[2] : null, prefijo: m && m[1] ? m[1].toLowerCase() : null, `
+
+> Si SOLO se escribe un número, ese número es la búsqueda entera y no
+> un afinado: «64» a secas quiere decir «enséñame las 64».
+
+**S1529.744** · `js/mi-coleccion/busqueda.js` · antes de `export function conPrefijoPegado(texto) {`
+
+> «Pikachu XY 124», con el prefijo separado del número: la primera pasada
+> lo toma por una palabra del nombre y no encuentra nada. Esto devuelve el
+> texto con los dos pegados («pikachu xy124») para una SEGUNDA pasada, y
+> null si no hay nada que pegar. Solo de respaldo, nunca de primeras: «Mew
+> 151» u «Onix 62» son un nombre corto y un número, no un prefijo.
+
+**S1529.745** · `js/mi-coleccion/busqueda.js` · antes de `export function filtroDeNumero(numero, prefijo = null) {`
+
+> El filtro de número para un `or=` de PostgREST (851, con prefijos desde
+> la 852): la carta con ese número IMPRESO —con ceros delante o sin ellos,
+> y con las letras de una promo delante («XY124», «SWSH001», «TG01») o sin
+> ellas— o el Pokémon con ese número de Pokédex. Va como expresión regular
+> (`imatch`, el `~*` de Postgres) porque las letras pueden ser cualquiera;
+> y con un prefijo escrito a propósito no se mira la Pokédex: «xy124» no
+> es ningún Pokémon. Solo letras y dígitos llegan aquí (`partirBusqueda`),
+> así que no se cuela sintaxis del `or` ni de la expresión.
+>
+> Y CON PREFIJO SE BUSCA MIENTRAS SE ESCRIBE (853). PINGU: «Pikachu XY1 me
+> saca otras tantas, pero el XY124 no está; XY12 tampoco; y con 124 ya
+> sale». Un número a secas es exacto («Mewtwo 64» es la 64, no la 640);
+> pero quien escribe «xy1» va camino de «xy124», así que con letras delante
+> el número es el PRINCIPIO del impreso: «xy1» da XY1, XY10… y XY124.
+
+**S1529.746** · `js/mi-coleccion/busqueda.js` · antes de `export function prefijoSuelto(texto) {`
+
+> «Pikachu XY», las letras del prefijo sin ningún dígito todavía (853): la
+> primera pasada las toma por una palabra del nombre y no da nada. Si la
+> ÚLTIMA palabra son de una a cinco letras y hay otra delante, se devuelve
+> el filtro de `local_id` que empieza por ellas y el texto sin esa palabra,
+> para una segunda pasada. Solo de respaldo: «pikachu ex» o «mew ex» tienen
+> que seguir buscando el nombre entero primero.
+
+**S1529.747** · `js/mi-coleccion/busqueda.js` · antes de `export function llevaElNumero(localId, numero, prefijo = null) {`
+
+> ¿Lleva esta carta ese número impreso? Para ordenar lo que vuelve: con
+> «Pikachu 25» primero la 25 y luego los demás Pikachu (el 25 de la Pokédex).
+
+**S1529.748** · `js/mi-coleccion/busqueda.js` · antes de `const palabrasDeSet = (s) => normalizeSearch('${s.name || ''} ${s.name_en || ''}').split(/`
+
+> «PIKACHU ASCENDED HEROES», «HYPNO ROCKET», «PIKACHU ASC» (874). PINGU:
+> «mucha gente hace la búsqueda con pokemon + expansión […] si voy poniendo
+> pikachu asc, que salga el pikachu (o los pikachus) de ascended heroes».
+> Hasta ahora cada palabra tenía que estar en el NOMBRE de la carta, así
+> que «ascended» no casaba con nada y la pantalla salía vacía.
+>
+> La cola de lo escrito —de una a cuatro palabras, la más larga primero— se
+> prueba como expansión: cada palabra tiene que ser el PRINCIPIO de alguna
+> palabra del nombre del set (en español o en inglés), o la cola entera su
+> código de TCG Live. Lo de delante se queda como nombre, y siempre tiene
+> que quedar algo delante: «ascended heroes» a secas no es una carta.
+>
+> Pura: los sets se los pasa quien llama. Devuelve `null` si ninguna cola
+> casa con ningún set; y `corta` avisa de que alguna palabra de la cola
+> tiene menos de tres letras («pikachu ex»): con esas solo se busca si por
+> nombre no ha salido NADA, que si no «mewtwo ex» arrastraría detrás a los
+> Mewtwo de los sets «EX» de 2003.
+
+**S1529.749** · `js/mi-coleccion/busqueda.js` · antes de `export function tocaProbarExpansion(leida, cuantas, limite) {`
+
+> ¿Toca probar la expansión? Sin nada por nombre, siempre; con algo pero
+> menos de lo que cabe, solo si la cola es de palabras enteras (la nota de
+> arriba). Con la pantalla llena, no: lo que hay ya es la respuesta.
+
+**S1529.750** · `js/mi-coleccion/cambio-varias.js` · antes de `import { IDIOMAS, ESTADOS } from '../cardmarket.js'`
+
+> «PARA CAMBIO» CON VARIAS (tanda 1097, PINGU: «puedes seleccionar cartas en
+> cualquier sitio y añadirlas en bulk, pero lo que no puedes es darlas para
+> cambio»). Seleccionar → «Para cambio» abre esta hoja:
+>   · las que YA tienes: cuántas das de cada una (una, todas menos una o
+>     todas). Nunca baja lo que ya dabas;
+>   · las que NO tienes: se añaden (como «Añadir», con idioma y estado) y
+>     quedan para cambio, que es lo que pasa cuando te llega un sobre y lo
+>     repetido va directo a la carpeta de cambios.
+> Lo puro (`cambioDeLineas`) va aparte de la hoja para poder probarlo.
+
+**S1529.751** · `js/mi-coleccion/cambio-varias.js` · antes de `export function cambioDeLineas(lineas, cuantas) {`
+
+> Lo que pasa a dar cada línea de UNA carta (y versión): `lineas` son tus
+> líneas de esa carta y versión. Devuelve [{ id, cambio }] solo de las que
+> cambian. «Una»: la línea con más copias da una (si ya da alguna, nada).
+> «Todas menos una»: te quedas una (de la línea con más copias) y das el
+> resto. «Todas»: das todo. Nunca se baja lo que ya dabas.
+
+**S1529.752** · `js/mi-coleccion/cambio-varias.js` · antes de `export function preguntarCambio({ tuyas = 0, nuevas = 0, idiomas = [], idioma = 'es', esta`
+
+> `tuyas`: cuántas de las marcadas tienes; `nuevas`: cuántas no. `idiomas`:
+> los ids que se ofrecen al añadir en este catálogo, con `idioma` y `estado`
+> de entrada (los de «Añadir»). Devuelve { cuantas, idioma, estado } o
+> `undefined` si se cancela.
+
+**S1529.753** · `js/mi-coleccion/cambio-varias.js` · antes de `export function preguntarAnadir({ nuevas = 0, idiomas = [], idioma = 'es', estado = 'NM', `
+
+> AÑADIR VARIAS con su idioma y su estado (1384, un usuario por Twitter:
+> «desde la función de añadir múltiples cartas tampoco deja seleccionar
+> idioma»). La misma hoja, sin el bloque de «cuántas das». Devuelve
+> { idioma, estado } o `undefined` si se cancela.
+
+**S1529.754** · `js/mi-coleccion/cambios.js` · antes de `import { supabase } from '../supabase.js'`
+
+> Los intercambios: lo que doy, lo que busco y quién encaja (tanda 376).
+>
+> Módulo aparte de `datos.js` por lo de siempre: la pestaña de cambios
+> no la abre casi nadie en su primera visita, y esto entra por un
+> `import()` dinámico. Pero OJO con eso y el barrido de la 299 — un
+> import dinámico también arrastra el CSS del módulo, y la prueba los
+> sigue desde la tanda 307. Por eso aquí no se pinta: solo se consulta.
+
+**S1529.755** · `js/mi-coleccion/cambios.js` · antes de `.order('created_at', { ascending: false })`
+
+> Lo último primero, y nada más (771): la prioridad ya no se enseña, y
+> ordenar por ella dejaría lo de antes delante de lo que acabas de poner.
+
+**S1529.756** · `js/mi-coleccion/cambios.js` · antes de `export async function deseosDeCarta(userId, cardId) {`
+
+> Los de UNA carta (751): el corazón de /carta pregunta por la carta que
+> enseña, no por la lista entera.
+
+**S1529.757** · `js/mi-coleccion/cambios.js` · antes de `function yaEstaba(error) {`
+
+> 23505 es el índice único: la misma carta, en el mismo idioma y la misma
+> versión, ya está apuntada. No es un fallo que haya que enseñar en rojo.
+
+**S1529.758** · `js/mi-coleccion/cambios.js` · antes de `export async function anadirDeseos(userId, deseos) {`
+
+> Muchos de golpe (1459, importar lo que te falta de TheHobbyClub o una
+> lista de Cardmarket): se lee una vez lo que ya tienes de esas cartas y se
+> meten los que faltan de doscientos en doscientos. `deseos` son
+> `{ card_id, idioma, variante }`; los que ya estaban no se repiten.
+> Devuelve las filas creadas.
+
+**S1529.759** · `js/mi-coleccion/cambios.js` · antes de `for (const d of trozo) {`
+
+> Alguno entró entre medias (desde el móvil): de uno en uno, y el
+> repetido se salta.
+
+**S1529.760** · `js/mi-coleccion/cambios.js` · antes de `export async function cambiarDeseo(id, cambios) {`
+
+> Cambiar lo que pediste (1047, la C1 de la propuesta): el idioma, la
+> versión o las dos. Con `select`: un update que la política rechaza vuelve
+> vacío y sin error.
+
+**S1529.761** · `js/mi-coleccion/cambios.js` · antes de `const { data, error } = await supabase.from('user_wants').delete().eq('id', id).select('id`
+
+> Con `select`, como en el resto de la casa: un borrado que la
+> política rechaza vuelve vacío y sin error (CLAUDE.md).
+
+**S1529.762** · `js/mi-coleccion/cambios.js` · antes de `export const cumpleDeseo = (deseo, copia) =>`
+
+> ── El deseo que se cumple al añadir (1063) ──
+>
+> PINGU: «cuando consigues una carta que ya querías… debería quitársele el
+> corazón». La regla es la de `cambio_mover` (1047), que ya tachaba el deseo
+> al cerrar un cambio: lo cumple una copia de esa carta en el idioma pedido
+> (o cualquiera, si no se pidió) y en la versión pedida (o cualquiera). Una
+> española no tacha la japonesa que buscas, ni la Normal la Holo.
+
+**S1529.763** · `js/mi-coleccion/cambios.js` · antes de `export async function tacharCumplidos(userId, copias) {`
+
+> Borra los deseos de `userId` que cumplen estas copias y devuelve las filas
+> borradas (para Deshacer). Se lee primero y se borra por id: la columna
+> `variante` puede no estar (1047), y la regla vive en un solo sitio.
+
+**S1529.764** · `js/mi-coleccion/cambios.js` · antes de `const { data: fuera, error: fallo } = await supabase.from('user_wants').delete().in('id', `
+
+> Con `select`: lo que la política no deje borrar vuelve sin fila, y no se
+> anuncia como quitado.
+
+**S1529.765** · `js/mi-coleccion/cambios.js` · antes de `export async function devolverDeseos(filas) {`
+
+> Deshacer: los deseos vuelven con su id y su fecha, así que vuelven a su
+> sitio en «La quiero» y en sus listas (1057: las listas cuelgan de la carta,
+> no del deseo). Uno que ya se hubiera vuelto a apuntar no es un fallo.
+
+**S1529.766** · `js/mi-coleccion/cambios.js` · antes de `export async function quienTiene(limite = 200) {`
+
+> ── El tablón ──
+>
+> Las dos direcciones del cambio, con la MISMA forma: quien las pinta
+> no tiene que saber cuál está mirando.
+
+**S1529.767** · `js/mi-coleccion/cambios.js` · antes de `export async function quienDaEsta(cardId, limite = 20) {`
+
+> Quién da ESTA carta. Sin sesión también: es el escaparate de la ficha
+> de una carta, que se ve sin cuenta (misma regla que los torneos).
+
+**S1529.768** · `js/mi-coleccion/cambios.js` · antes de `export const FICHERO_MERCADO = 'supabase-migration-mercado.sql'`
+
+> El Mercado (770): todo lo que se da, por carta. Sin sesión también: es el
+> escaparate. Su migración es otra (`supabase-migration-mercado.sql`), y si
+> falta se dice ESA, no la de los intercambios.
+
+**S1529.769** · `js/mi-coleccion/cambios.js` · antes de `export let mercadoConTiendas = null`
+
+> Con las TIENDAS (1069): `mercado_con_tiendas` mezcla su stock con lo que
+> da la gente, y `quien` elige «todos», «personas» o «tiendas». Sin esa
+> migración se usa la de siempre y `mercadoConTiendas` se queda en false: la
+> pantalla esconde el «Personas / Tiendas».
+
+**S1529.770** · `js/mi-coleccion/cambios.js` · antes de `export function porPersona(filas) {`
+
+> ── Agrupar por persona ──
+>
+> La RPC devuelve una fila por CARTA, que es lo que sabe la base. Pero
+> un cambio se habla con una PERSONA, no con una carta: si alguien tiene
+> seis cosas que buscas, eso es un mensaje, no seis. Agrupar aquí y no
+> en SQL deja la función devolviendo filas planas, que es lo que se
+> puede probar sin montar el tablón entero.
+
+**S1529.771** · `js/mi-coleccion/cambios.js` · antes de `g.reciproco = g.reciproco || Boolean(f.reciproco)`
+
+> `reciproco` viene igual en todas las filas de una persona, pero se
+> toma con un OR por si algún día deja de venir igual: es mejor
+> marcar de más que perder una doble coincidencia.
+
+**S1529.772** · `js/mi-coleccion/cambios.js` · antes de `return [...gente.values()].sort(`
+
+> Las dobles coincidencias primero y, dentro, quien más cosas tenga:
+> es el orden en el que se escriben los mensajes.
+
+**S1529.773** · `js/mi-coleccion/cardmarket-wants.js` · antes de `export const esPokemon = (category) => ['Pokemon', 'Pokémon'].includes(category)`
+
+> PARA CARDMARKET (tanda 1459): lo que buscas, como lista para pegar en tus
+> Wants, y lo que das, como CSV con el id de producto de cada carta.
+>
+> Ibai: «exportar mi Cardmarket para que aparezcan las que cambio y las
+> faltantes de mis colecciones… ponerlo como las que busco». TheHobbyClub lo
+> hace y un usuario venía de allí.
+>
+> ── EL FORMATO DE LOS WANTS ──
+>
+> Cardmarket deja pegar una lista en una lista de deseos («Add Decklist»,
+> help.cardmarket.com/en/how-to-add-a-pkmn-decklist-to-wants): una carta por
+> línea, «2x Umbreon EX Moon Mirage Onyx» — el nombre EN INGLÉS seguido de
+> sus habilidades y ataques. Un Pokémon con solo el nombre NO entra («2x
+> Umbreon would not work»); un Entrenador o una Energía, sí («Scoop Up Net»
+> da cualquier versión). Por eso aquí un Pokémon sin sus ataques en inglés no
+> se escribe: se devuelve aparte para buscarlo a mano, en vez de pegar una
+> línea que Cardmarket va a rechazar o, peor, casar con otra carta.
+>
+> Sin DOM y sin Supabase: se prueba en Node.
+
+**S1529.774** · `js/mi-coleccion/cardmarket-wants.js` · antes de `const limpio = (t) => String(t || '').replace(/\s*\[[^\]]*\]/g, '').replace(/\s+/g, ' ').t`
+
+> El nombre sin los ataques entre corchetes de Cardmarket («Arceus VSTAR
+> [Trinity Nova | Starbirth]») ni espacios de más.
+
+**S1529.775** · `js/mi-coleccion/cardmarket-wants.js` · antes de `export function lineaParaCardmarket({ cantidad = 1, nombre, ataques = [], pokemon = false `
+
+> Una línea. `ataques` son los nombres en inglés, habilidades primero (como
+> los escribe Cardmarket: «Zacian V [Intrepid Sword | Brave Blade]»).
+
+**S1529.776** · `js/mi-coleccion/cardmarket-wants.js` · antes de `export function textoDeWants(filas) {`
+
+> La lista entera. `filas`: { card_id, cantidad, nombre (inglés), ataques,
+> pokemon }. La misma carta dos veces (en dos idiomas, dos versiones) es una
+> línea: en Cardmarket el idioma y la versión se eligen en la lista, no al
+> pegar. Devuelve el texto, cuántas líneas y lo que no se ha podido escribir.
+
+**S1529.777** · `js/mi-coleccion/cardmarket-wants.js` · antes de `const porTexto = new Map()`
+
+> Y dos cartas que en Cardmarket se escriben igual (la Acerola normal y la
+> de arte completo: mismo nombre, mismo texto) son una línea con las copias
+> sumadas: al pegarla, Cardmarket deja elegir la versión.
+
+**S1529.778** · `js/mi-coleccion/cardmarket-wants.js` · antes de `export function datosEnIngles(carta, ingles = null) {`
+
+> Los nombres en inglés de una carta del catálogo, o null si no se saben:
+> lo guardado si la ficha está en inglés, y si no lo que diga TCGdex en
+> inglés (`ingles`, { name, attacks, abilities }). Un Entrenador o una
+> Energía solo necesitan el nombre.
+
+**S1529.779** · `js/mi-coleccion/cardmarket-wants.js` · antes de `export const idDeTcgdex = (id) => (id && !/^(tcggo|mano)-/.test(id) ? id : null)`
+
+> A quién hay que preguntar a TCGdex: lo que no tiene sus datos en inglés
+> guardados y tiene un id que TCGdex conoce (no los de TCGGO ni los a mano).
+
+**S1529.780** · `js/mi-coleccion/cardmarket-wants.js` · antes de `const IDIOMA_CM = { es: 'Spanish', en: 'English', fr: 'French', de: 'German', it: 'Italian`
+
+> ── LO QUE DAS ──
+>
+> Un CSV con el id de producto de Cardmarket de cada carta y lo que hace
+> falta para ponerla a la venta (nombre en inglés, expansión, número, idioma,
+> estado y si es foil). Lo vuelve a leer el importador de esta misma página
+> («Adónde van → para cambio»), así que sirve también para llevar tus cambios
+> de una cuenta a otra.
+
+**S1529.781** · `js/mi-coleccion/carpetas-ui.js` · antes de `import { escapeHtml } from '../app.js'`
+
+> LAS CARPETAS DE MI COLECCIÓN, aparte (tanda 1011): la pestaña (lo que
+> queda de las carpetas viejas, 759) y el diálogo de
+> cambiarlas (`dialogo-adorno`, que arrastra la Pokédex de especies y los
+> sprites: 28 KB que el catálogo público no necesita). Entra por import() al
+> abrir la pestaña; el estado de las
+> carpetas (el módulo de consultas, la lista, el resumen, la abierta) sigue
+> en mi-coleccion.js, que lo comparten la lateral y el Panel, y llega en
+> `ctx` con getters y setters (895).
+
+**S1529.782** · `js/mi-coleccion/carpetas-ui.js` · antes de `export async function abrirCarpetas() {`
+
+> ── Las carpetas (tanda 402) ──
+>
+> Se cargan la primera vez que se abre la pestaña, como los álbumes
+> soñados: quien nunca entra no se baja el módulo ni hace las dos
+> consultas.
+
+**S1529.783** · `js/mi-coleccion/carpetas-ui.js` · antes de `try {`
+
+> Sin esqueleto (981): las carpetas viejas casi nunca tienen nada (desde
+> la 759 pasan a álbumes solas), y un bloque de 200 px que se iba al
+> cargar subía «Mis álbumes» de golpe.
+
+**S1529.784** · `js/mi-coleccion/carpetas-ui.js` · antes de `if (lista === null) {`
+
+> `null` = la migración no está puesta. Es distinto de «no tienes
+> ninguna»: lo primero se arregla ejecutando un SQL y lo segundo
+> creando una carpeta, y decir lo que no es manda a la gente a buscar
+> un botón que no existe.
+
+**S1529.785** · `js/mi-coleccion/carpetas-ui.js` · antes de `caja.innerHTML = ''`
+
+> Sin carpetas en la base no hay nada que enseñar aquí: los álbumes
+> son lo de abajo (759).
+
+**S1529.786** · `js/mi-coleccion/carpetas-ui.js` · antes de `migas.innerHTML = migasHtml([{ texto: 'Álbumes', id: 'mcCarpetaVolver' }])`
+
+> La miga, en su forma CORTA desde la tanda 477: el nombre lo dice el
+> título grande de debajo, como en una expansión, y repetirlo en la
+> miga era decir dos veces lo mismo en dos renglónes seguidos.
+
+**S1529.787** · `js/mi-coleccion/carpetas-ui.js` · antes de `caja.innerHTML = (hijas.length ? ctx.carpetas.rejillaHtml(hijas, ctx.carpetasResumen) : ''`
+
+> Dentro de una carpeta lo que se crea es una SUBcarpeta, y eso vive
+> en el ⋮: dos botones que crean cosas distintas con el mismo rótulo
+> es justo cómo se pulsa el que no era.
+
+**S1529.788** · `js/mi-coleccion/carpetas-ui.js` · antes de `if ($('mcCarpetaBuscar')) $('mcCarpetaBuscar').value = ''`
+
+> Al salir se olvida lo buscado: un filtro que sobrevive a la pantalla
+> que lo puso deja la siguiente medio vacía sin decir por qué.
+
+**S1529.789** · `js/mi-coleccion/carpetas-ui.js` · antes de `caja.innerHTML = ctx.carpetasLista.length ? ctx.carpetas.rejillaHtml(ctx.carpetas.arbolDeC`
+
+> Las que queden son las que no se han podido pasar a binder (759): sin
+> ninguna, nada (ni el «todavía no tienes carpetas», que mandaba a crear
+> una con un botón que ya no existe).
+
+**S1529.790** · `js/mi-coleccion/carpetas-ui.js` · antes de `let lineasDeLaCarpeta = []`
+
+> Las de dentro se piden UNA vez y se guardan: el buscador de la 477
+> filtra en memoria, y volver a preguntar en cada tecla sería una consulta
+> por letra.
+
+**S1529.791** · `js/mi-coleccion/carpetas-ui.js` · antes de `const dentro = texto`
+
+> Por nombre y por colección, igual que el buscador de la pestaña
+> «Cartas»: dentro de una carpeta de 200 cartas, llegar a una a ojo es
+> lo mismo de imposible que dentro de una expansión (la lección de la
+> 417).
+
+**S1529.792** · `js/mi-coleccion/carpetas-ui.js` · antes de `: texto`
+
+> Y el vacío DICE CUÁL de los dos vacíos es: una carpeta sin cartas no
+> es lo mismo que una búsqueda sin resultados, y la primera frase
+> mandaba a la ficha de una carta cuando el problema era lo escrito.
+
+**S1529.793** · `js/mi-coleccion/carpetas-ui.js` · antes de `iniciarDialogoAdorno()`
+
+> ── Las carpetas (tandas 402 y 411) ──
+>
+> El `window.prompt` se fue en la 411: pedía el nombre y nada más, así
+> que una carpeta nacía sin cara y había que ir a editarla para
+> ponérsela. Ahora el diálogo pregunta las tres cosas de una vez.
+
+**S1529.794** · `js/mi-coleccion/carpetas-ui.js` · antes de `$('mcCarpetaEditar')?.addEventListener('click', () => {`
+
+> Sin «Nueva carpeta» desde la 759: lo que se crea son álbumes (las
+> carpetas que había pasan a binders solas, en albumes.js).
+> ── El ⋮ de una carpeta abierta (tanda 477) ──
+>
+> Las dos acciones que antes solo existían desde FUERA: crear dentro
+> —que era pulsar «Nueva carpeta» estando dentro, y no lo decía ninguna
+> palabra— y cambiarla, que pedía salir, buscar su burbuja y pulsar su
+> engranaje.
+
+**S1529.795** · `js/mi-coleccion/carpetas-ui.js` · antes de `function editarCarpeta(c) {`
+
+> El diálogo de cambiar una carpeta, en una función: lo abren el
+> engranaje de su burbuja y el ⋮ de dentro (tanda 477), y escribirlo dos
+> veces es como se separan dos cosas que tenían que ser una.
+
+**S1529.796** · `js/mi-coleccion/carpetas-ui.js` · antes de `const hijas = ctx.carpetasLista.filter((x) => x.parent_id === c.id).length`
+
+> Borrar se lleva las SUBcarpetas, así que se avisa de eso y no
+> de «se borrará la carpeta» a secas. Las cartas no se tocan:
+> viven en tu colección, no en la carpeta.
+
+**S1529.797** · `js/mi-coleccion/carpetas-ui.js` · antes de `if (!e.target.closest('#mcCarpetaVolver, [data-volver-carpetas]')) return`
+
+> Por ID desde la tanda 474: la miga ya no lleva `data-volver-carpetas`
+> —el molde común pone un identificador y nada más—, y el viejo se
+> queda admitido por si alguna prueba o algún sitio lo usa todavía.
+
+**S1529.798** · `js/mi-coleccion/carpetas-ui.js` · antes de `}`
+
+> Las chips de la ficha se fueron en la 1052: «En tus álbumes» es
+> js/en-tus-albumes.js.
+
+**S1529.799** · `js/mi-coleccion/carpetas.js` · antes de `import { supabase } from '../supabase.js'`
+
+> Las carpetas de tu colección (tanda 402).
+>
+> PINGU, enseñando Dex: «carpetas, y dentro de las carpetas otras
+> subcarpetas, para ordenar tu colección por carpetas o lo que quieras
+> hacer, listas distintas o lo que sea».
+>
+> Este módulo hace dos cosas y las separa a propósito: las CONSULTAS
+> (que tocan la red) y el ÁRBOL (que es puro y se prueba en Node). El
+> árbol es donde está la lógica de verdad: ordenar, anidar y decidir qué
+> carpetas puede tener de madre una carpeta sin montar un ciclo.
+
+**S1529.800** · `js/mi-coleccion/carpetas.js` · antes de `if (traducir(error).sinMigracion) return null`
+
+> Sin la migración no hay carpetas, pero el resto de la página no
+> tiene por qué enterarse: se devuelve vacío y la pestaña lo dice.
+
+**S1529.801** · `js/mi-coleccion/carpetas.js` · antes de `.insert({ user_id: userId, nombre: String(nombre).trim().slice(0, 60), parent_id, icono, d`
+
+> El adorno son TRES columnas y a lo sumo una lleva valor (tanda 411):
+> un icono del sitio, un Pokémon o un emoji.
+
+**S1529.802** · `js/mi-coleccion/carpetas.js` · antes de `export async function borrarCarpeta(id) {`
+
+> Borrar una carpeta se lleva sus HIJAS (cascada de la base), pero no las
+> cartas: una carta vive en tu colección, no en la carpeta. Quien borra
+> «Vintage» no quiere quedarse sin sus cartas vintage.
+
+**S1529.803** · `js/mi-coleccion/carpetas.js` · antes de `if (error && error.code !== '23505') throw traducir(error)`
+
+> Meterla dos veces no es un error que haya que gritar: ya está dentro,
+> que es lo que querías.
+
+**S1529.804** · `js/mi-coleccion/carpetas.js` · antes de `export function arbolDeCarpetas(carpetas = []) {`
+
+> ── El árbol (puro) ──
+> De una lista plana a un árbol. Las huérfanas —una madre borrada a
+> medias, un dato raro— se cuelgan de la raíz en vez de desaparecer: una
+> carpeta que no se ve es una carpeta que no se puede recuperar.
+
+**S1529.805** · `js/mi-coleccion/carpetas.js` · antes de `export function madresPosibles(carpetas, id) {`
+
+> Qué carpetas puede tener de madre una carpeta: todas menos ella misma y
+> menos sus descendientes. Si no, se monta un ciclo — la base lo
+> rechazaría, pero ofrecerlo en un desplegable es ofrecer un error.
+
+**S1529.806** · `js/mi-coleccion/carpetas.js` · antes de `const pie = hijas`
+
+> Lo que se dice debajo: si tiene subcarpetas se dicen ELLAS, que es
+> lo que hay dentro; si no, las cartas. Decir «0 cartas» en una
+> carpeta que solo contiene carpetas es decir que está vacía cuando no
+> lo está.
+
+**S1529.807** · `js/mi-coleccion/carpetas.js` · antes de `return burbujaHtml({ id: c.id, nombre: c.nombre, pie, adorno: c, atributo: 'data-carpeta' `
+
+> La MISMA burbuja que los álbumes (tanda 411). PINGU: «el tema de las
+> carpetas también me gustaría que fuese como en las expansiones, mismo
+> tamaño, me gustan mucho esas burbujas».
+
+**S1529.808** · `js/mi-coleccion/cartas-guardadas.js` · antes de `const BASE = 'pokedoc-catalogo'`
+
+> Las cartas de cada set, guardadas en el navegador (tanda 978, propuesta
+> «Que cargue al momento»).
+>
+> Lo que hace que Dex abra una expansión «al instante» es que ya tiene sus
+> cartas en el teléfono: solo baja las fotos. Aquí, la primera vez que se
+> abre un set se guarda lo que contestó la base (números, nombres,
+> versiones) y la siguiente se pinta con eso en el acto; quien llama pide lo
+> nuevo por detrás y repinta solo si ha cambiado algo.
+>
+> En IndexedDB y no en localStorage: un set grande son 100–300 KB, y
+> localStorage se llena a los 5 MB y escribe sin poder esperar. Se guarda el
+> TEXTO de la respuesta: así compararlo con la nueva es comparar dos cadenas,
+> y nadie puede tocar lo guardado pegándole cosas a las cartas (las versiones
+> se pegan a cada carta al pintar).
+>
+> Todo lo que falle (ventana privada, sin sitio, IndexedDB bloqueado)
+> devuelve `null` y la pantalla carga como antes. Son datos del catálogo, los
+> mismos para todo el mundo: no se borran al salir de la cuenta.
+
+**S1529.809** · `js/mi-coleccion/cartas-guardadas.js` · antes de `const CUANDO = 'cuando'`
+
+> Cuándo se abrió cada uno, aparte: para recortar basta leer esto, que es
+> pequeño, sin cargar los textos de los cuarenta.
+
+**S1529.810** · `js/mi-coleccion/cartas-guardadas.js` · antes de `export function claveDeSet(mercado, ids, columnas) {`
+
+> La llave lleva las COLUMNAS: si una tanda pide una columna más, lo guardado
+> sin ella no vale (llegaría `undefined`, la 523) y se pide de nuevo.
+
+**S1529.811** · `js/mi-coleccion/cola.js` · antes de `export const CLAVE_COLA = 'pokedoc-cola-anadir'`
+
+> SIN CONEXIÓN (745, V7 de la lista de propuestas): lo que añades sin red
+> se queda en COLA en este navegador y se guarda solo cuando vuelve.
+>
+> Es solo AÑADIR, a propósito: añadir es lo que se hace con la carta en la
+> mano —en una tienda, en un torneo, donde no hay cobertura— y cae siempre
+> por `datos.anadir` (la 650), que sabe sumar a una línea que ya existe.
+> Editar o borrar sin red pediría resolver choques con lo que haya cambiado
+> en otro sitio, y eso no se hace a ciegas.
+>
+> Y la copia de tu colección para la página «Sin conexión» (`guardarCopia`):
+> nombres, set y copias, nada más —es para mirarla, no para trabajar—.
+
+**S1529.812** · `js/mi-coleccion/cola.js` · antes de `export function encolar(entrada, almacen = globalThis.localStorage) {`
+
+> Mete un añadir en la cola. Lo de otra persona no se mezcla: cada entrada
+> lleva su dueño y solo se envía con esa sesión.
+
+**S1529.813** · `js/mi-coleccion/cola.js` · antes de `export async function vaciarCola(userId, enviar, almacen = globalThis.localStorage) {`
+
+> Manda lo de `userId`, en orden, con `enviar(entrada)`. Lo que falla se
+> queda con un intento más; a la quinta se aparta (a `descartadas`) para que
+> un fallo que no es de red —una carta que ya no existe— no se repita para
+> siempre (la 510). Devuelve { enviadas, quedan, descartadas }.
+
+**S1529.814** · `js/mi-coleccion/cola.js` · antes de `export function copiaDeColeccion(lineas, nombreDe, setDe, { tope = 400, ahora = new Date()`
+
+> La copia para mirar sin red: las cartas con su set y sus copias, las que
+> más copias tienes primero, y como mucho 400 (localStorage no es la base).
+
+**S1529.815** · `js/mi-coleccion/color-de-carta.js` · antes de `import { rarezaCrudaDeCarta, rarezaEs } from '../rarezas-nombres.js'`
+
+> EL COLOR DE UNA ILUSTRACIÓN (tanda 1418, PINGU con su binder «Por colores»
+> delante: «los colores no están casando del todo bien… sácale tú el color a
+> las cartas»; eligió lo recomendado de la propuesta «Tus colores, bien»).
+>
+> Hasta la 1417 el color de una carta era la mayor de sus tres manchas
+> (k-medias): el fondo claro ganaba (20 de 113 ilustraciones reales salían
+> «gris» o «blanco» estando llenas de color) y la media de una mancha mezclaba
+> rojos, marrones y morados en un color que no está en la carta (un Darkrai
+> «rojo»). Ahora CADA PÍXEL VOTA por su familia (rojo, naranja… gris), con un
+> peso de sitio igual para todos y un poco más si es vivo; salen sus tres
+> familias con lo que pesa cada una, sin medias que ensucien. Y tres grupos
+> que no son un color: Multicolor (ninguno manda), Oscuras (más de la mitad
+> es negro o gris oscuro) y Claras (más de la mitad es blanco o gris claro).
+>
+> Puro y sin DOM: lo usan el navegador (`armonia.js`, de la foto pequeña) y
+> el servidor (la 1419, de la foto grande con sharp). Las cifras salen de la
+> prueba con 113 ilustraciones de 151, Evoluciones en Paldea, Brecha
+> Paradójica y Chispas Fulgurantes (SCHEMA 1418).
+
+**S1529.816** · `js/mi-coleccion/color-de-carta.js` · antes de `const DE_ARTE = /illustration|special art|full art|art rare|character|gallery|shiny|hyper|`
+
+> ── Qué entra ──
+> Una ilustración: rareza de arte grande (IR, SIR, full art, galerías,
+> shiny…). Se mira la rareza canónica en inglés.
+
+**S1529.817** · `js/mi-coleccion/color-de-carta.js` · antes de `const DE_ARTE_ES = /^Rara (Ultra|Ilustración|Híper|Brillante|Asombrosa|Radiante|Arcoíris|S`
+
+> Y por su nombre en ESPAÑOL (tanda 1417b, PINGU con su Lugia-EX de Plasma
+> Storm: «esta no sale, ¿por qué?»). El inglés tiene varias formas para lo
+> mismo —«Rare Ultra» en las antiguas y no «Ultra Rare», «Rare Rainbow»—, y
+> la regla de arriba solo conocía unas: la Lugia, una full art, pasaba por
+> carta normal. `rarezaEs` las junta en una; se miran las dos.
+
+**S1529.818** · `js/mi-coleccion/color-de-carta.js` · antes de `export const esEnergia = (carta) => carta?.category === 'Energy' || (!carta?.category && /`
+
+> Las energías no entran aunque sean doradas o full art (1418, PINGU: «las
+> energías yo no las contaría»): son casi de un color plano y rompían las
+> hojas. Sin categoría (alguna japonesa), por el nombre.
+
+**S1529.819** · `js/mi-coleccion/color-de-carta.js` · antes de `export const APARTE = ['multicolor', 'claras', 'oscuras']`
+
+> Los grupos que no son un color: van al final de la pared y no cuentan para
+> «tu color».
+
+**S1529.820** · `js/mi-coleccion/color-de-carta.js` · antes de `export const GRUPOS = ['rojo', 'naranja', 'amarillo', 'verde', 'turquesa', 'celeste', 'azu`
+
+> Los grupos de Tus colores en el orden de la pared: la rueda y al final los
+> que no son un color. Es también la lista del `check` de `tcg_card_colores`
+> (supabase-migration-1419; test-tanda-1419 compara las dos).
+
+**S1529.821** · `js/mi-coleccion/color-de-carta.js` · antes de `export function familiaDe([L, a, b]) {`
+
+> Como `nombreDeColor` de armonia.js, salvo el ROJO OSCURO: los volcanes y
+> los atardeceres (Groudon, los Charizard) caían en «rosa»; rosa es solo el
+> rosa claro y el magenta.
+
+**S1529.822** · `js/mi-coleccion/color-de-carta.js` · antes de `export function colorDePixeles(datos, ancho, alto) {`
+
+> `datos` son píxeles RGBA (los de un lienzo o los de sharp). Se mira la carta
+> entera menos un margen fino (el borde de la carta): en una ilustración el
+> dibujo la ocupa toda, también detrás del texto.
+> Devuelve { color, paleta: [{ f, lab, s }] (sus tres familias, la que más
+> pesa primero), luz }.
+
+**S1529.823** · `js/mi-coleccion/color-de-carta.js` · antes de `const w = NEUTROS.includes(f) ? 0.04 : 0.04 + Math.hypot(l[1], l[2])`
+
+> Cada píxel pesa por su SITIO (0,04) y, si tiene color, también por su
+> viveza: un detalle pequeño muy vivo ya no gana a un fondo grande (con
+> la viveza sola, un ojo rojo pintaba de rojo una carta verde).
+
+**S1529.824** · `js/mi-coleccion/color-de-carta.js` · antes de `export function grupoDe(lista, luz) {`
+
+> El grupo de una carta a partir de sus familias. Aparte para poder
+> recalcularlo de lo guardado sin volver a leer la foto.
+
+**S1529.825** · `js/mi-coleccion/color-de-carta.js` · antes de `const oscura = neutro > 0.5 && luz < 0.5`
+
+> Más de la mitad sin color: Oscura si es oscura de media (Shiinotic a
+> contraluz, Crustle), Clara si no (Snorunt en la nieve). Antes iban a un
+> color por su único detalle vivo.
+
+**S1529.826** · `js/mi-coleccion/color-de-carta.js` · antes de `const multi = vivos.length >= 3 && vivos[0].s < 0.3 && vivos[2].s > 0.15`
+
+> Multicolor: el que más tiene no llega al 30 % y el TERCERO pasa del 15 %
+> (Kangaskhan ex, Daisy's Help). Con dos colores fuertes sigue mandando uno.
+
+**S1529.827** · `js/mi-coleccion/color-de-carta.js` · antes de `const dt = (a, b) => Math.hypot(0.6 * (a[0] - b[0]), 1.4 * (a[1] - b[1]), 1.4 * (a[2] - b[`
+
+> ── Las HOJAS de nueve que casan ──
+> Ordenar en fila por color no hace que una hoja case: dentro de un mismo
+> «rojo» hay atardeceres, volcanes y fondos negros. Se monta cada hoja: la
+> carta de color más marcado que quede y las 8 con la PALETA más parecida a la
+> suya (sus tres colores con su peso, en los dos sentidos). Las hojas van del
+> rojo al morado, y al final las de casi sin color, de clara a oscura.
+
+**S1529.828** · `js/mi-coleccion/color-de-carta.js` · antes de `hojas.push(cerca.map((c) => c.x).sort((a, b) => pal(b)[0].lab[0] - pal(a)[0].lab[0]))`
+
+> Dentro de la hoja, de clara a oscura (luego «Ordenar» la deja seguir la
+> escena).
+
+**S1529.829** · `js/mi-coleccion/color-de-carta.js` · antes de `return (tonoDe(p.lab) + 340) % 360`
+
+> La rueda empieza en el rojo (20°): los rosas del final de la rueda
+> van detrás de los morados.
+
+**S1529.830** · `js/mi-coleccion/color-de-carta.js` · antes de `const llenas = (h) => (h.length < porHoja ? 1 : 0)`
+
+> La hoja a medias, al FINAL aunque su color tocara antes: el álbum mete las
+> cartas de nueve en nueve, y una hoja de 5 en medio correría todas las
+> siguientes de página.
+
+**S1529.831** · `js/mi-coleccion/colores-servidor.js` · antes de `import { supabase } from '../supabase.js'`
+
+> Lo que el servidor ya sabe del color de las ilustraciones (tanda 1419):
+> `tcg_card_colores`, que rellena la función `colores-cartas` con la foto
+> grande y que el equipo corrige en /admin. Fuera de armonia.js porque esto
+> habla con Supabase y aquél es puro (lo importan el servidor y las pruebas).
+>
+> Sin la migración 1419 la consulta falla: se devuelve un Map vacío y la web
+> lee las fotos en el navegador, como antes. Nunca rompe la pantalla.
+
+**S1529.832** · `js/mi-coleccion/colores-servidor.js` · antes de `export async function coloresDelEquipo(cartas) {`
+
+> Las correcciones del equipo: Map id → grupo. Se piden SIEMPRE (no se
+> guardan en el navegador): una corrección nueva se ve la próxima vez.
+
+**S1529.833** · `js/mi-coleccion/columnas-set.js` · antes de `export const COLUMNAS_CARTA_DE_SET = 'id,market,set_id,local_id,name,name_es,name_en,image`
+
+> Las columnas de las cartas y las versiones de un set (978), en un fichero
+> sin dependencias: las pide la web (`datos.js`) y la función que las sirve
+> desde la CDN (`netlify/functions/cartas-set.mjs`). Una sola lista para
+> las dos, que una columna que solo pide una llega `undefined` en la otra
+> (la 523) y no da error.
+>
+> `category` desde la 382: sin ella el filtro de categoría del álbum tendría
+> un desplegable vacío. `serie_id` desde la 434: hace falta para montar a
+> mano la ruta del asset de TCGdex cuando `image_path` está a null.
+> `release_date` desde la 953: sin ella la R de un set japonés nuevo salía
+> «Normal» y no «Holo» (la regla de la 950 mira el día del set).
+> Desde la 1512 también el tipo, la fase, el tipo de entrenador, el ilustrador
+> y la Pokédex: los piden los filtros y el orden «como Dex» de una expansión
+> (sin `types`, el filtro de energía no salía nunca con datos de verdad).
+> Columnas que ya existen en `tcg_cards`: no hace falta migración.
+
+**S1529.834** · `js/mi-coleccion/columnas-set.js` · antes de `export const COLUMNAS_A_MANO = ',numero,imagen,icono,salio_en,lanzamiento,clase,origen'`
+
+> Las de las versiones a mano (934), con respaldo (la 624): sin la migración
+> no existen, y una consulta que las nombra falla ENTERA.
+
+**S1529.835** · `js/mi-coleccion/columnas-set.js` · antes de `export const esIdDeSet = (id) => /^[\w.-]{1,64}$/.test(String(id || ''))`
+
+> Un id de set que se puede meter en una consulta: el de TCGdex, el de
+> TCGGO (`tcggo-123`) o uno a mano (`pcg-silver_ja`). Nada de comas ni
+> paréntesis, que romperían el `in.(…)`.
+
+**S1529.836** · `js/mi-coleccion/cruces-nuevos.js` · antes de `export const claveDeFila = (lado, f) => '${lado}:${f.card_id}:${f.idioma || ''}:${f.varian`
+
+> LO NUEVO EN CRUCES (tanda 1510, B de «Lo nuevo, marcado»). PINGU: «cuando
+> yo tengo la notificación y entro, no me marca que es nuevo. No sé a qué
+> tengo que mirar». La persona con algo nuevo lleva «Nuevo» y la carta concreta
+> «Nueva», y suben arriba. Se marca por dos caminos:
+>   · el aviso que te trajo (`trade_match*`: te da una carta que buscas;
+>     `trade_busca`: busca una que das). Desde la 1510 su enlace lleva a quién
+>     señala (`#cruce-<id>`); los de antes, solo el nombre de la carta, y se
+>     busca a quien la tenga en ese lado;
+>   · lo que ha cambiado desde la última vez que abriste Cruces en ESTE
+>     navegador (`fotoDeCruces`, que guarda deseos.js). La primera vez no hay
+>     con qué comparar y no se marca nada: todo sería «nuevo».
+> Puro: lo prueba node.
+> Una carta de un lado, con su idioma y versión: la misma carta en otra
+> versión es otra cosa que te da (1047), y aquí también otra cosa nueva.
+
+**S1529.837** · `js/mi-coleccion/cruces-nuevos.js` · antes de `export function nuevosDesde(gente = [], antes = null) {`
+
+> Lo que no estaba la última vez. `antes` null (nunca habías entrado aquí, o
+> el navegador no guarda nada) = nada nuevo.
+
+**S1529.838** · `js/mi-coleccion/cruces-nuevos.js` · antes de `export function nuevosPorAvisos(gente = [], avisos = [], nombreDeFila = () => '') {`
+
+> Lo que señalan los avisos. `nombreDeFila(f)` dice el nombre de la carta de
+> una fila tal como lo escribe el aviso (su `body`). Con la persona en el
+> enlace y sin carta que case (la quitó, o el nombre cambió), se marca la
+> persona sola: algo nuevo hay.
+
+**S1529.839** · `js/mi-coleccion/cruces-nuevos.js` · antes de `export function marcarNuevos(gente = [], ...mapas) {`
+
+> La gente con sus marcas: `nuevo` y `nuevas` (las claves), lo nuevo de cada
+> lado delante (el lado enseña tres cartas y «+N»: la nueva no puede quedar
+> escondida en el «+N») y las personas con algo nuevo arriba, sin cambiar el
+> orden de siempre entre ellas.
+
+**S1529.840** · `js/mi-coleccion/datos.js` · antes de `import { supabase } from '../supabase.js'`
+
+> Las consultas de «Mi colección» (tanda 365). Lo usan /mi-coleccion y
+> el bloque de precio y colección de la ficha de una carta.
+
+**S1529.841** · `js/mi-coleccion/datos.js` · antes de `import { MERCADO_POR_DEFECTO } from '../mercados.js'`
+
+> El mercado por defecto NO se escribe aquí a mano (tanda 485): `market` es
+> `not null default 'WEST'` en la base, así que una línea que no diga nada ES
+> occidental, y una copia de ese valor que se separe dejaría el Panel
+> buscando cartas con una clave que no existe.
+
+**S1529.842** · `js/mi-coleccion/datos.js` · antes de `export function traducir(error) {`
+
+> Se exporta desde la tanda 402: `carpetas.js` necesita la misma lectura
+> de «esto es que la migración no está puesta», y copiarla sería tener
+> dos ideas de cuándo callarse.
+
+**S1529.843** · `js/mi-coleccion/datos.js` · antes de `const idioma = error.code === '23514' && /_idioma\b/.test(error.message || '')`
+
+> El CHECK del idioma, que es otra migración y otro mensaje (tanda 472).
+> Desde que el catálogo CHINO se puede mirar, añadir de él guarda la
+> carta con `idioma: 'zh'` — y hasta que
+> `supabase-migration-idioma-chino.sql` se ejecute, Postgres la rechaza
+> con un 23514. Sin esto la web ensañaba el texto crudo de Postgres
+> («violates check constraint "user_collection_idioma"»), que no le dice
+> nada a nadie y menos aún qué hacer.
+
+**S1529.844** · `js/mi-coleccion/datos.js` · antes de `e.sinMigracion = sin`
+
+> `sinMigracion` NO se enciende aquí: esa marca la usan los caminos de
+> LECTURA para tragarse el error y devolver una lista vacía —«esto
+> todavía no está desplegado»—, y tragarse un fallo al ESCRIBIR dejaría
+> a alguien pulsando un botón que no hace nada. El del idioma tiene que
+> verse.
+
+**S1529.845** · `js/mi-coleccion/datos.js` · antes de `let hayCambio = true`
+
+> `cambio` (cuántas copias de esta línea das, tanda 376) llega con
+> `supabase-migration-intercambios.sql`. Mientras no esté ejecutada,
+> PEDIRLA REVIENTA LA PÁGINA ENTERA: PostgREST devuelve 42703 y la
+> colección no se carga. Así que se pide, y si no está se deja de
+> pedir — un PUENTE, como el `faltaLaRpc` de los torneos, y con la
+> misma fecha de caducidad: cuando la migración lleve un tiempo
+> puesta, esto se quita y `COLUMNAS_LINEA` vuelve a ser una constante.
+
+**S1529.846** · `js/mi-coleccion/datos.js` · antes de `function faltaLaColumnaCambio(error) {`
+
+> Si el error es «no existe la columna cambio», se apunta y se avisa a
+> quien llamó de que vuelva a intentarlo. Cualquier otro error no es
+> esto y sube tal cual.
+
+**S1529.847** · `js/mi-coleccion/datos.js` · antes de `let deTienda = false`
+
+> ── LA COLECCIÓN DE UNA TIENDA ES SU STOCK (tanda 1075) ──
+>
+> PINGU: «replicar el panel de colección de los usuarios… pero en vez de
+> añadir a colección, para la tienda, añadir a stock». /cartas, abierta por
+> una cuenta de tienda, es la misma pantalla con sus líneas sacadas de
+> `tienda_stock` y no de `user_collection`: las mismas funciones devuelven
+> la misma forma de línea y la pantalla no se entera. Lo que no se llama
+> igual va así:
+>   unidades ↔ cantidad · coste ↔ precio_compra · precio ↔ valor_manual
+> («Tu valor» de una copia es, en una tienda, a cuánto la vende: el valor de
+> su stock a su precio, como en el Panel). Lo enciende mi-coleccion.js al
+> ver que la cuenta es de tienda, y solo en esa página.
+
+**S1529.848** · `js/mi-coleccion/datos.js` · antes de `let deNavegador = false`
+
+> Y sin cuenta (1328, G4: «tu colección empieza antes de registrarte»): las
+> líneas viven en el navegador (js/coleccion-local.js) con la misma forma, y
+> todo lo de abajo que lee o escribe líneas pasa por ahí. Lo enciende
+> mi-coleccion.js en /cartas sin sesión; al entrar, app.js las sube.
+
+**S1529.849** · `js/mi-coleccion/datos.js` · antes de `const DE_LINEA = { cantidad: 'unidades', valor_manual: 'precio', precio_compra: 'coste' }`
+
+> Lo que una línea de persona cambia, en columnas del stock. `cambio` (para
+> cambiar) y `user_id` no son de una tienda, y no se mandan.
+
+**S1529.850** · `js/mi-coleccion/datos.js` · antes de `export function sumaDeStock(ya, nueva) {`
+
+> Sumar unidades a una línea que ya está: el coste queda en la MEDIA de lo
+> que costó cada una (sin coste en una de las dos, el que se sepa), y un
+> precio nuevo, si se ha escrito, manda.
+
+**S1529.851** · `js/mi-coleccion/datos.js` · antes de `if (!conAgotadas) q = q.gt('unidades', 0)`
+
+> Lo agotado no se tiene (la ficha no dice «tienes 0»); pero al añadir
+> se busca también, para sumarle en vez de abrir otra línea igual.
+
+**S1529.852** · `js/mi-coleccion/datos.js` · antes de `async function escribirStock(id, columnas) {`
+
+> Con `select`: una escritura que la política rechaza no da error, vuelve
+> vacía (la 510).
+
+**S1529.853** · `js/mi-coleccion/datos.js` · antes de `export async function lineasDe(userId, mercado = 'WEST') {`
+
+> EL MERCADO ES DEL TODO, no solo del catálogo (tanda 437). Quien elige
+> el japonés quiere ver SU colección japonesa, no sus cartas inglesas
+> sobre un catálogo japonés. Y además hace falta que sea así: la clave de
+> `tcg_cards` es (id, market) porque el japonés comparte cuatro
+> identificadores de set con el inglés, de modo que un mapa de cartas en
+> memoria con la id a secas mezclaría dos cartas DISTINTAS sin dar ningún
+> error. Mientras cada pantalla mira un solo mercado, el choque no existe.
+
+**S1529.854** · `js/mi-coleccion/datos.js` · antes de `for (let desde = 0; ; desde += 1000) {`
+
+> Con paginación: una colección grande pasa de las 1.000 filas que
+> PostgREST devuelve de una vez, y cortar ahí sin avisar diría un valor
+> total más bajo del que es.
+
+**S1529.855** · `js/mi-coleccion/datos.js` · antes de `if (faltaLaColumnaCambio(error)) {`
+
+> El puente: si lo único que falta es la columna `cambio`, se
+> repite ESTA misma vuelta sin ella. Sin el `continue` la página
+> se quedaría con las filas a medias y diría un valor más bajo.
+
+**S1529.856** · `js/mi-coleccion/datos.js` · antes de `export const claveDeCarta = (id, market) => '${id}|${market || MERCADO_POR_DEFECTO}'`
+
+> ── Y TODA la colección, de TODOS los catálogos (tanda 485) ──
+>
+> PINGU: «cambio el idioma y pongo japonés […] y seguido me vuelvo al panel
+> y me sale solo mi colección en ese idioma. Está mal. Debería ser un
+> overall de todas las cartas que tengas independientemente del idioma. El
+> panel es general. Luego ya cuando tú vayas a mirar las cartas o
+> colecciones o lo que sea y cambies el idioma, eso ya tiene que ser del
+> idioma».
+>
+> O sea: el PANEL es una portada de lo que tienes y no de un catálogo, y
+> las otras cuatro pestañas sí son del catálogo elegido. Son DOS
+> colecciones en memoria, no una filtrada de dos formas.
+>
+> Y ESTA no se puede guardar con la id a secas. Es el aviso de arriba
+> cobrado: la clave de `tcg_cards` es (id, market) porque el japonés
+> comparte identificadores de set con el inglés, así que con todos los
+> mercados juntos `sv1a-1` son DOS cartas distintas y un mapa por id se
+> quedaría con una de ellas SIN DAR NINGÚN ERROR. De ahí `claveDeCarta`.
+
+**S1529.857** · `js/mi-coleccion/datos.js` · antes de `export async function cartasPorClaves(lineas) {`
+
+> Las cartas de esas líneas, UNA CONSULTA POR MERCADO y no una por carta:
+> `market` es una columna sola, así que preguntar por los cuatro a la vez
+> con un `in` de ids traería cruces (la `sv1a-1` inglesa al pedir la
+> japonesa) y el mapa se quedaría con la que llegara después.
+
+**S1529.858** · `js/mi-coleccion/datos.js` · antes de `for (const c of data || []) mapa.set(claveDeCarta(c.id, c.market), c)`
+
+> La clave se monta con el mercado de la FILA, no con el del bucle:
+> si un día la columna trajera otra cosa, el mapa seguiría diciendo
+> la verdad en vez de rotular la fila con lo que yo esperaba.
+
+**S1529.859** · `js/mi-coleccion/datos.js` · antes de `export async function anadir(userId, linea, mercado = 'WEST') {`
+
+> Añadir: si ya hay una línea igual (misma carta, idioma, estado,
+> versión y gradeo) se le suman copias en vez de crear otra. Dos filas
+> iguales separadas solo harían la lista más larga.
+
+**S1529.860** · `js/mi-coleccion/datos.js` · antes de `const tachadosPor = new WeakMap()`
+
+> LA QUE QUERÍAS, CONSEGUIDA (1063): añadir una carta que tenías en «La
+> quiero» la tacha, con la regla de `cambio_mover` (`cumpleDeseo`). Va aquí
+> porque todo lo que mete cartas pasa por `anadir`/`anadirVarias` (la 650):
+> la hoja, el «+», /carta, el escáner, la selección, la cola sin red y el
+> CSV. Lo tachado se apunta contra lo que se devuelve
+> (`deseosTachadosPor`) para que el aviso lo diga y Deshacer lo devuelva, y
+> se anuncia a quien pinta corazones (`alTacharDeseos`). Si tachar falla, la
+> carta ya está añadida: no se convierte en un error de añadir.
+
+**S1529.861** · `js/mi-coleccion/datos.js` · antes de `export async function anadirVarias(userId, nuevasLineas, mercado = 'WEST') {`
+
+> Marcar VARIAS de golpe (tanda 426).
+>
+> `anadir` hace un `select` por carta y luego su insert: marcar un sobre
+> —diez cartas— son veinte peticiones y diez repintados de la rejilla.
+> Aquí se lee UNA vez lo que ya tienes de todas ellas y se insertan las
+> nuevas en UNA sola, que es lo que convierte «apuntar un sobre» en algo
+> que se hace de un tirón.
+>
+> Las que YA tienes con la misma clave suben de copias, y esas sí van una
+> a una: son `update` sobre ids distintos y PostgREST no sabe hacerlo de
+> otra forma. Normalmente son pocas —marcas lo que te acaba de llegar—.
+
+**S1529.862** · `js/mi-coleccion/datos.js` · antes de `const porMeter = (nuevasLineas || []).map((l) => ({ cantidad: 1, ...l }))`
+
+> Se reciben LÍNEAS y no ids sueltos: en «separar variantes» cada
+> casilla es una versión, así que dos casillas de la misma carta son
+> dos líneas distintas y un id no bastaría para decir cuál se marcó.
+
+**S1529.863** · `js/mi-coleccion/datos.js` · antes de `if (deTienda) {`
+
+> En una tienda, una a una: las que ya están (también agotadas) suman, y
+> las nuevas entran. Se marca un sobre, no miles.
+
+**S1529.864** · `js/mi-coleccion/datos.js` · antes de `const porClave = new Map((data || []).map((l) => [claveDeLinea(l), l]))`
+
+> Se mira contra lo que hay EN LA BASE y no contra lo que tiene el
+> navegador en memoria: entre que se cargó la página y se marca el
+> sobre, la misma carta puede haber entrado desde el móvil — y
+> entonces lo correcto es subirle una copia, no crearle una fila
+> gemela que la lista enseñaría dos veces.
+
+**S1529.865** · `js/mi-coleccion/datos.js` · antes de `if (!creadas?.length) throw new Error('No se ha podido guardar: revisa que has iniciado se`
+
+> Una escritura que la política rechaza NO da error: vuelve vacía
+> (CLAUDE.md). Sin mirarlo, «marcadas 10» mentiría.
+
+**S1529.866** · `js/mi-coleccion/datos.js` · antes de `for (const { ya: l, linea } of suben) {`
+
+> La que ya estaba sube LAS copias que traía la línea (1459: importar «3x»
+> de una carta que ya tenías sumaba una sola) y, si venía para cambio, las
+> que se dan también; marcar desde la página trae una, como siempre.
+
+**S1529.867** · `js/mi-coleccion/datos.js` · antes de `const cuerpo = hayCambio ? cambios : { ...cambios, cambio: undefined }`
+
+> El puente otra vez, y aquí en el CUERPO y no en el `select`: sin la
+> migración, mandar `cambio` en el update devuelve 42703 y el
+> «Guardar» de la ficha de una línea dejaría de funcionar entero por
+> un campo que todavía no existe.
+
+**S1529.868** · `js/mi-coleccion/datos.js` · antes de `const { data, error } = await supabase.from('user_collection').update(cuerpo).eq('id', id)`
+
+> Con `select`: una escritura que la política rechaza no da error,
+> vuelve vacía (CLAUDE.md). Sin mirar, «guardado» mentiría.
+
+**S1529.869** · `js/mi-coleccion/datos.js` · antes de `const COLUMNAS_CARTA = 'id,market,set_id,local_id,name,name_es,name_en,image_path,image_sc`
+
+> ── Las cartas del espejo ──
+> `tcg_online_code` va aquí desde la tanda 370: es lo que necesita el
+> segundo sitio donde buscar un escaneo cuando TCGdex no tiene el de esa
+> carta (ver js/escaneo-carta.js).
+> `illustrator`, `types` y `dex_ids` entran en la tanda 393: son la
+> tabla de detalles de la ficha. No es una petición más —son columnas de
+> la misma consulta—, y además son por lo que luego se puede filtrar.
+> `trainer_type` y `energy_type` entran en la tanda 449: son el filtro de
+> «tipo de entrenador» que pidió PINGU (supporter, objeto, herramienta,
+> estadio). Son dos textos cortos y el filtro no se puede hacer sin
+> ellos; como son datos de DETALLE, las cartas que `cartas-detalle`
+> todavía no ha engordado los traen a null, y el grupo de chips
+> sencillamente no las ofrece.
+
+**S1529.870** · `js/mi-coleccion/datos.js` · antes de `export async function cartasPorCardmarket(ids, mercado = 'WEST') {`
+
+> Por id de PRODUCTO de Cardmarket (1459, importar lo de Cardmarket y lo de
+> TheHobbyClub): el de la carta (`cm_id_product_propio`) y el de cada versión
+> (`tcg_card_versions.cm_id_product`, el de un patrón o un sello que Cardmarket
+> vende aparte). Devuelve `Map(idProducto → [{ carta, variante }])`, con
+> `variante` null cuando el id es el de la carta entera.
+
+**S1529.871** · `js/mi-coleccion/datos.js` · antes de `export async function cartasDeSetsDesdeLaCdn(ids, mercado = 'WEST', { fetchImpl = fetch } `
+
+> ── LAS CARTAS DE UN SET DESDE LA CDN (978) ──
+>
+> La misma respuesta para todo el mundo, así que la guarda Netlify cerca de
+> quien la pide (`netlify/functions/cartas-set.mjs`, como la estantería
+> desde la 813): la primera visita a un set ya no espera a la base. Si no
+> contesta en cuatro segundos, o dice cualquier otra cosa, `null` y quien
+> llama pide a Supabase como siempre.
+
+**S1529.872** · `js/mi-coleccion/datos.js` · antes de `export async function cartasDeSets(ids, mercado = 'WEST') {`
+
+> Las de VARIOS sets a la vez (649): una expansión plegada —el 30
+> aniversario con su Classic dentro— es un set para la estantería y para
+> la ficha pública, así que al abrirla salen las cartas de sus dos
+> mitades. Misma lista de columnas que `cartasDeSet`, por eso la llama.
+
+**S1529.873** · `js/mi-coleccion/datos.js` · antes de `export async function preciosGuardados(ids) {`
+
+> ── Los precios ──
+> Los guardados por la función programada, de una vez.
+
+**S1529.874** · `js/mi-coleccion/datos.js` · antes de `export async function historicoDeCartas(ids, desde, { hasta = null, porTanda = 150, tope =`
+
+> El histórico diario de unas cartas (663), desde una fecha: para «las que
+> más se mueven» del Panel. Por tandas de 150 ids, como los precios. Sin
+> la migración del histórico, vacío y sin ruido.
+> `hasta` (1171): el último día que se pide, incluido. `tope`: cuántas
+> filas como mucho por tanda (Supabase corta a 1.000 sin avisar, la 808).
+
+**S1529.875** · `js/mi-coleccion/datos.js` · antes de `const dia = (ms) => new Date(ms).toISOString().slice(0, 10)`
+
+> LOS DOS EXTREMOS del histórico de unas cartas desde una fecha (1171):
+> las fotos de los tres primeros días del periodo y las de los tres
+> últimos, que es lo que hace falta para saber cuánto se ha movido cada
+> una. Pedir el periodo entero no vale: 150 cartas por un mes son 4.500
+> filas y Supabase devuelve 1.000 (la 808), así que una carta se quedaba
+> sin su primer día o sin el último sin que nada avisara. Y la que no
+> tiene foto al principio del periodo (la compraste después, o el
+> histórico empezó más tarde) se busca aparte, por orden de día y en
+> tandas cortas: el corte de las 1.000 se lleva los días de DESPUÉS, y lo
+> que se quiere es el primero.
+
+**S1529.876** · `js/mi-coleccion/datos.js` · antes de `export async function alertasActivas(userId, limite = 50) {`
+
+> Tus avisos de precio activos (1173, el bloque «Tus alertas» del Panel).
+> Sin la migración de la 665, vacío y sin ruido.
+
+**S1529.877** · `js/mi-coleccion/datos.js` · antes de `const enVivo = new Map()`
+
+> Uno en el momento, a TCGdex. Con caché por visita: la ficha y el
+> formulario de añadir preguntan por la misma carta.
+
+**S1529.878** · `js/mi-coleccion/datos.js` · antes de `export function precioDeLinea(linea, guardados, vivos) {`
+
+> El precio de una línea: el guardado si lo hay; si no, en vivo.
+>
+> «Si lo hay» es «si DICE algo» y no «si existe la fila» (tanda 375).
+> La función programada guarda fila para toda carta que mira, tenga o
+> no cifras — y una fila con los precios a null salía de aquí como una
+> respuesta, tapando para siempre la consulta en vivo. Resultado: una
+> carta que el día que le tocó la pasada no estaba en Cardmarket se
+> quedaba en «Sin precio» aunque al día siguiente ya tuviera.
+
+**S1529.879** · `js/mi-coleccion/datos.js` · antes de `const suyas = (versionesPorCarta.get(linea.card_id) || []).filter((f) => !esFilaDeLaCarta(`
+
+> Una VERSIÓN de TCGGO (862: la Quick Ball, la Reverse de un set viejo)
+> tiene su propia fila de precio, con las mismas columnas que la de la
+> carta; si se ha traído, manda sobre la cuenta de la reverse.
+> Con varias filas para la misma versión (la «1st Edition» de TCGGO y la
+> de edición, 935), manda la que tenga precio.
+> Sin la fila «Standard» (937): es la carta misma con el precio general, y
+> la de la carta lleva el de cada idioma.
+
+**S1529.880** · `js/mi-coleccion/datos.js` · antes de `const p = precioDeFila(!version.cm_id_product && version.link_cm ? { ...version, cm_url: v`
+
+> Sin producto de Cardmarket, el enlace de TCGGO a esa versión (1028):
+> lleva a la versión, no a una búsqueda por nombre.
+
+**S1529.881** · `js/mi-coleccion/datos.js` · antes de `if (version.origen === 'mano') return p || (version.link_cm ? { idProduct: null, url: vers`
+
+> Una versión A MANO sin cifras (934: la metálica de la UPC) no toma
+> prestado el precio de la carta: el Charizard de Base Set no vale lo
+> que su metálica. Va sin cifra y con su enlace a Cardmarket.
+
+**S1529.882** · `js/mi-coleccion/datos.js` · antes de `if (version.origen === 'edicion') {`
+
+> Una EDICIÓN (935) toma el de la carta solo si es su mismo producto de
+> Cardmarket (la Unlimited del Charizard es el 273699, como la carta) y
+> no es la 1.ª edición, que en Cardmarket va dentro del mismo producto
+> pero vale otra cosa. Si no, sin cifra y con el enlace a su producto.
+
+**S1529.883** · `js/mi-coleccion/datos.js` · antes de `if (version.origen !== 'edicion' && !esClasica(variante)) return p`
+
+> Una versión que no es de las de siempre (la Poké Ball, la Master Ball,
+> un patrón) tampoco (945): mientras no llega su precio, la del Pansage
+> de Black Bolt salía a 0,02 €, lo que vale la normal, y en Cardmarket es
+> otro producto que vale otra cosa. Sin cifra, como manda la 645.
+
+**S1529.884** · `js/mi-coleccion/datos.js` · antes de `return guardado || vivo`
+
+> Ninguno tiene cifras: vale el que al menos traiga el `idProduct`,
+> que es lo que hace que el enlace a Cardmarket lleve a la carta y no
+> a una búsqueda por nombre.
+
+**S1529.885** · `js/mi-coleccion/datos.js` · antes de `let sinColumnasAMano = false`
+
+> ── Las versiones de TCGGO (862) ──
+>
+> `tcg_card_versions` (861): una fila por versión, colgada de la carta,
+> con su etiqueta y su precio. Se piden por set (al abrir una expansión)
+> o por carta (un diálogo, las copias que son una versión) y se recuerdan
+> aquí para el precio de las líneas. Sin la tabla (la migración de la 807
+> sin ejecutar) no hay versiones, no hay error.
+> Las columnas, en `columnas-set.js` (978). Las de las versiones a mano (934)
+> van con respaldo (la 624): sin la migración no existen, y una consulta que
+> las nombra falla ENTERA. Se piden y, si la base dice que no existen, se
+> repite sin ellas y no se vuelven a pedir.
+
+**S1529.886** · `js/mi-coleccion/datos.js` · antes de `export function actualizarVersiones(filas, carta = null) {`
+
+> Las filas que llegan DESPUÉS (1028, `tcggo-versiones-ahora`): sustituyen a
+> las de su id aquí y en `carta.versiones`, que la ficha lee de las dos.
+
+**S1529.887** · `js/mi-coleccion/datos.js` · antes de `const versionesPedidasAhora = new Set()`
+
+> LOS PRECIOS POR IDIOMA DE LAS VERSIONES, A DEMANDA (1028). La pasada de
+> precios trae cada versión de TCGGO con UN precio (el mínimo de todos los
+> idiomas juntos) y sin producto de Cardmarket, y la de idiomas solo visita
+> las que alguien tiene apuntadas: la Reverse del Lugia de Darkness Ablaze
+> decía «0,10 €, cualquier idioma» con el español a 25 € en TCGGO. Si alguna
+> versión de TCGGO de la carta no tiene precio por idioma, o lo tiene de hace
+> más de una semana, se pide a `tcggo-versiones-ahora` (una petición a
+> TCGGO, con su freno) y lo que vuelve sustituye a lo que había (en
+> `versionesPorCarta` y en `carta.versiones`). Una vez por carta y visita.
+> Devuelve las filas nuevas, o null si no hacía falta o no ha contestado:
+> quien pinta decide si repinta. Lo llaman el pop-up (`mi-coleccion.js`) y
+> /carta (`carta-mercado.js`): dos pantallas, un camino.
+
+**S1529.888** · `js/mi-coleccion/datos.js` · antes de `const todas = []`
+
+> A trozos de 1.000 (la 808: Supabase corta ahí sin avisar). Con
+> `include_variants` (929) una expansión grande pasa de las mil versiones.
+
+**S1529.889** · `js/mi-coleccion/datos.js` · antes de `const LLAVE_VALOR = 'pd-valor-oficial'`
+
+> LO QUE VALE TU COLECCIÓN AHORA, COMO LO SUMA EL PANEL (noviembre de 2026).
+> La portada enseñaba `coleccion_valor_de` (la base, 1017) y el Panel esta
+> suma, y PINGU vio 12.046 € arriba y 12.169 € dentro: la base no mira las
+> filas de versión de las copias que SON una versión (862) ni suma como
+> `valorDeLineas`. Un solo camino: tus líneas, los precios guardados y las
+> versiones de las copias con versión, y la misma cuenta que el Panel. Lo
+> que el Panel pide VIVO a TCGdex para una carta sin precio guardado (los
+> `vivos`) no entra aquí: es lo que no tiene precio, y cuenta cero en los
+> dos sitios hasta que la pasada lo guarde.
+>
+> LA CIFRA ES UNA (1206, PINGU: «no puede haber variaciones entre el panel del
+> inicio y el panel de la colección. Haz lo que tengas que hacer»). El Panel Y
+> la portada piden ESTA función, que guarda el resultado en el navegador con la
+> firma de tus líneas (`firmaDeLineas`: qué cartas, versión, idioma, copias,
+> gradeo y valor a mano) durante 10 minutos, lo que tarda la pasada de precios
+> en volver. Quien llega después en esos 10 minutos, con las mismas líneas,
+> lee LA MISMA cifra; si cambias algo de la colección, la firma cambia y se
+> vuelve a sumar. Los precios que el Panel pide en vivo a TCGdex (`vivos`) ya
+> no entran en el total: esta suma no los tiene.
+
+**S1529.890** · `js/mi-coleccion/datos.js` · antes de `export function valorDeLineas(lineas, guardados, vivos = new Map()) {`
+
+> Lo que vale un montón de líneas (756): UNA definición para el Panel y
+> para la portada. La portada enseñaba la foto de anoche y el Panel la
+> suma de ahora, y PINGU vio 15.691 € arriba y 16.607 € dentro.
+
+**S1529.891** · `js/mi-coleccion/datos.js` · antes de `export const tieneCifras = (p) => Boolean(p && (p.porIdioma || p.tpEur || p.tendencia || p`
+
+> Un precio con `idProduct` y nada más sirve para el ENLACE, no para
+> sumar: `valorDe` devolvería null igual.
+
+**S1529.892** · `js/mi-coleccion/datos.js` · antes de `export async function pokedexResumen(mercado = 'WEST') {`
+
+> ── La Pokédex (tanda 381) ──
+>
+> Cuántas cartas hay de cada Pokémon en el catálogo entero. NO depende
+> de quién pregunte, así que se pide UNA vez por visita y se guarda.
+>
+> Lo que TIENE cada uno no se pregunta: la página ya lleva su colección
+> en memoria y contar por especie sale gratis en el navegador. Una
+> consulta que ya está hecha no se vuelve a hacer.
+
+**S1529.893** · `js/mi-coleccion/datos.js` · antes de `const { data, error } = mercado === 'WEST'`
+
+> UN PUENTE, como el de la columna `cambio`: `pokedex_resumen()` nació
+> sin parámetro y con 'WEST' escrito dentro. Para el catálogo de siempre
+> se la sigue llamando igual, así que la página funciona con la
+> migración puesta o sin ella; solo el japonés la necesita, y si no
+> está, `traducir` lo ve (PGRST202) y la pestaña lo dice en vez de
+> enseñar los totales del inglés haciéndolos pasar por japoneses.
+
+**S1529.894** · `js/mi-coleccion/datos.js` · antes de `if (traducir(error).sinMigracion) return []`
+
+> Sin la migración no hay Pokédex, pero el resto de la página no
+> tiene por qué enterarse: se devuelve vacío y la pestaña lo dice.
+
+**S1529.895** · `js/mi-coleccion/datos.js` · antes de `export async function cartasDeEspecie(dex, limite = 300, mercado = 'WEST') {`
+
+> Todas las cartas de una especie, de todas las colecciones. Entra por
+> el índice GIN de `dex_ids` (`cs` es el `@>` de Postgres).
+>
+> El tope es de verdad: de Pikachu hay más de 300 cartas y nadie las
+> mira todas de una vez. Se piden las más nuevas primero, que es el
+> orden en el que la gente busca.
+
+**S1529.896** · `js/mi-coleccion/datos.js` · antes de `export async function valorHistorico(userId, dias = 730) {`
+
+> ── El valor en el tiempo (tanda 377) ──
+>
+> La foto diaria la toma una función programada; aquí solo se lee. Y se
+> lee desde una fecha y no entera: para una gráfica de tres meses no
+> hacen falta tres años de días.
+> DOS AÑOS Y NO NOVENTA DÍAS (tanda 464). Los 90 estaban bien mientras la
+> gráfica enseñaba «todo lo que hay»: nadie notaba el tope. Desde que hay
+> botones de 6M y MAX, un tope de 90 días hace que los dos enseñen lo
+> mismo que 3M — un botón que miente sin dar ningún error.
+>
+> Y no cuesta nada: es UNA FILA POR DÍA Y POR PERSONA, así que dos años
+> son 730 filas de cinco columnas. Lo que habría que pensarse es un tope
+> por debajo, no por encima.
+
+**S1529.897** · `js/mi-coleccion/datos.js` · antes de `if (traducir(error).sinMigracion) return []`
+
+> Sin la migración no hay histórico, y eso NO es un error que deba
+> tumbar el resumen entero: se devuelve vacío y la gráfica dice que
+> la primera foto se toma esta noche.
+
+**S1529.898** · `js/mi-coleccion/datos.js` · antes de `const { data, error } = await supabase.from('user_profiles').select('id,username,display_n`
+
+> sin rango: igual que en mi-coleccion.js, el nombre del dueño es el
+> título de la pantalla y no un enlace (tanda 386).
+
+**S1529.899** · `js/mi-coleccion/datos.js` · antes de `export async function quienLaTiene(cardId, { todos = false } = {}) {`
+
+> Quién de los que sigues tiene esta carta (tanda 403).
+>
+> Va por una función de la base porque la colección de otra persona no se
+> lee desde fuera: su política solo deja ver la tuya. La función contesta
+> esa pregunta y ninguna otra, y respeta `coleccion_publica` — seguir a
+> alguien no es permiso para mirarle los cajones.
+> Quién la tiene. Por defecto, los que SIGUES (403): es lo que dice «La
+> quiero» («la tiene @ana, a quien sigues»). Con `todos` (la ficha, 915),
+> todos los que enseñan su colección o la dan, los que sigues primero
+> (supabase-migration-915-quien-la-tiene.sql); sin esa migración, los que
+> sigues, como antes.
+
+**S1529.900** · `js/mi-coleccion/datos.js` · antes de `if (traducir(error).sinMigracion) return []`
+
+> Sin la migración, el bloque no sale. No es un fallo que haya que
+> gritar en mitad de una ficha.
+
+**S1529.901** · `js/mi-coleccion/datos.js` · antes de `export async function favoritosDeSets(userId) {`
+
+> ── Las expansiones favoritas (tanda 409) ──
+>
+> Sin la migración puesta, esto se comporta como si no tuvieras ninguna:
+> la estantería se pinta igual —sin el grupo de arriba— y el botón de la
+> estrella se esconde. Es mejor que un error en mitad de una pantalla que
+> funciona, y mejor que guardarlos en el navegador «mientras tanto»: dos
+> sitios donde viven los favoritos son dos listas que se separan.
+
+**S1529.902** · `js/mi-coleccion/deseos.js` · antes de `import { BAJAR } from './fila-filtros.js'`
+
+> LOS DESEOS Y LOS CAMBIOS DE MI COLECCIÓN, aparte (tanda 895, R4).
+>
+> «La quiero», «Las que doy», Cambios y el Mercado: solo los abre quien
+> tiene cuenta y entra en esas pestañas, y /cartas (el catálogo público,
+> la misma pantalla) los bajaba enteros. Entran por import() la primera
+> vez. El estado de la pantalla llega en `ctx` (getters y setters de
+> mi-coleccion.js: cambia mientras se usa) y se lee siempre a través de él.
+
+**S1529.903** · `js/mi-coleccion/deseos.js` · antes de `const PANEL_DE = { quiero: 'mcQuieroPanel', doy: 'mcDoyPanel' }`
+
+> TODO HACIA ABAJO (1125): «La quiero» y «Las que doy», como el Mercado.
+> Su lista ya está entera en el navegador, así que cada tanda es un trozo
+> del arreglo (`listaLocalHtml`). Un oyente para las dos, una vez.
+
+**S1529.904** · `js/mi-coleccion/deseos.js` · antes de `function rejillaPorTramos(vista, items, mercadoDe, pintar) {`
+
+> La rejilla de una de las dos: una tanda (o lo que había a la vista) y la
+> lista lista para crecer en cuanto el HTML esté puesto.
+
+**S1529.905** · `js/mi-coleccion/deseos.js` · antes de `queueMicrotask(() => {`
+
+> Quien llama mete este HTML en la página en la misma instrucción; al
+> acabar, la rejilla ya está y se puede vigilar su final.
+
+**S1529.906** · `js/mi-coleccion/deseos.js` · antes de `function ponerCarta(k, v) {`
+
+> Una carta o un precio traído de fuera de tu colección va también a su
+> sitio aparte (939), que la carga de la colección no borra.
+
+**S1529.907** · `js/mi-coleccion/deseos.js` · antes de `caja.innerHTML = '<p class="empty-state">${escapeHtml(err.message)}</p>'`
+
+> Sin la migración no se enseña un tablón vacío, que parecería que
+> no hay nadie: se dice qué falta. Es el mismo trato que le da el
+> resto de la página a `sinMigracion`.
+
+**S1529.908** · `js/mi-coleccion/deseos.js` · antes de `async function tratosVivos(yo) {`
+
+> Tus tratos enviados o aceptados, con lo que lleva cada uno (quién da qué
+> carta). Sin la migración de los tratos, o si falla, ninguno: Cruces sale como
+> antes en vez de no salir.
+
+**S1529.909** · `js/mi-coleccion/deseos.js` · antes de `let crucesFiltro = location.hash.startsWith('#oferta-') ? 'curso' : 'todos'`
+
+> LOS CRUCES (773): una tarjeta por persona con lo que te da y lo que le
+> das, lado a lado y con lo que vale cada lado. Filtros (1217, PINGU): Todos,
+> Perfectos y En curso, que son los tratos que llevas (antes iban encima de
+> los cruces; «Gente que sigo» se fue). Llegar con `#oferta-<id>` abre «En
+> curso».
+
+**S1529.910** · `js/mi-coleccion/deseos.js` · antes de `let crucesAntes`
+
+> LO NUEVO (1510, `cruces-nuevos.js`): lo que viste la última vez se lee UNA
+> vez por página (así «Nuevo» no se va al repintar, que pasa a cada cambio) y
+> se reescribe con lo de ahora en cada pintada. En este navegador y por cuenta.
+
+**S1529.911** · `js/mi-coleccion/deseos.js` · antes de `;[tiene, busca] = await Promise.all([`
+
+> Las dos direcciones a la vez: son independientes y la pantalla
+> las enseña juntas.
+
+**S1529.912** · `js/mi-coleccion/deseos.js` · antes de `const faltan = [...tiene, ...busca, ...ctx.deseos].map((f) => f.card_id).filter((id) => !c`
+
+> Las cartas del tablón pueden no estar en el mapa: son de OTRA gente
+> y esta página solo cargó las tuyas.
+
+**S1529.913** · `js/mi-coleccion/deseos.js` · antes de `const sinNadie = () => {`
+
+> Cruces nunca vacío (1166, C2): con algo apuntado y nadie enfrente, tus
+> cuentas arriba (cada una lleva a su pestaña), una línea que dice por qué
+> y BOTONES para salir. Antes era una frase con «el Mercado» escrito
+> dentro y sin nada que pulsar — en la pantalla que más mira quien acaba
+> de apuntar sus primeras cartas.
+
+**S1529.914** · `js/mi-coleccion/deseos.js` · antes de `return '${bandaDeCruces([], 0, d) || '<div class="mc-quiero-cabeza">${cuentas}</div>'}<div`
+
+> La banda sale también sin nadie (1216): lo que buscas, lo que das y los
+> tratos en curso no dependen de que alguien encaje. Las cuentas de antes
+> quedan solo si no hay banda (no debería pasar).
+
+**S1529.915** · `js/mi-coleccion/deseos.js` · antes de `const mis = $('mcMisCambios')`
+
+> «En curso» vive en `#mcMisCambios`, que se pinta una vez y se MUEVE a su
+> sitio en cada repintado (con sus botones ya enganchados): se saca antes
+> del `innerHTML`, que si no se lo llevaría.
+
+**S1529.916** · `js/mi-coleccion/deseos.js` · antes de `? '<ol class="mc-cambio-pasos">`
+
+> Sin nada apuntado no se enseña un tablón vacío: se enseña CÓMO
+> funciona, que es lo que hace falta la primera vez.
+
+**S1529.917** · `js/mi-coleccion/deseos.js` · antes de `function bandaDeCruces(gente, perfectos, das) {`
+
+> La banda de arriba de Cruces (1208): cuántas personas encajan, lo que
+> buscas y das (cada cifra lleva a su lista) y los perfectos, con tres
+> cartas de las que te darían en abanico. Desde la 1208 los cruces son una
+> rejilla de tarjetas iguales (`cruceTarjetaHtml`), por orden de cuánto
+> encajan; antes eran bandas con el primero en grande y los demás plegados.
+
+**S1529.918** · `js/mi-coleccion/deseos.js` · antes de `{ n: '—', texto: 'tratos en curso', accion: 'data-ir-curso' },`
+
+> Los tratos en curso (1213): nace con guion y lo pone
+> `pintarMisCambiosArriba` cuando sabe cuántos hay.
+
+**S1529.919** · `js/mi-coleccion/deseos.js` · antes de `let turnoDeseo = 0`
+
+> El buscador de la lista de búsqueda, con su propio turno: dos
+> buscadores en la misma página compartiendo contador se pisarían.
+
+**S1529.920** · `js/mi-coleccion/deseos.js` · antes de `const TOPE_DESEO = 120`
+
+> EL BUSCADOR DE «LA QUIERO» (768). PINGU: «no funciona, solo busca unas
+> pocas cartas, y no puedes escoger si son japonesas». Es el motor de
+> Buscar —nombre, número, «151/165», «MEW 151» y, si no sale nada, el
+> ilustrador— con los resultados por expansión, con su logo. Desde la 1034
+> busca en LOS DOS catálogos a la vez (PINGU: el selector «Pokémon / Pokémon
+> Japón» «no tiene sentido» si la lista ya los separa): lo occidental
+> primero y lo japonés debajo, con su rótulo si salen de los dos.
+
+**S1529.921** · `js/mi-coleccion/deseos.js` · antes de `const yaEstan = new Set(ctx.deseos.map((d) => d.card_id))`
+
+> Las que ya están apuntadas se enseñan, pero desactivadas: quitarlas
+> de la lista haría pensar que el buscador no las encuentra.
+
+**S1529.922** · `js/mi-coleccion/deseos.js` · antes de `let cambiosEnganchados = false`
+
+> El panel se repinta entero en cada cambio, así que los oyentes van
+> UNA vez y sobre la caja de fuera —que no se repinta— y no sobre lo de
+> dentro. Sin esto, apuntar tres deseos deja tres oyentes y el cuarto
+> clic hace la misma cosa cuatro veces.
+
+**S1529.923** · `js/mi-coleccion/deseos.js` · antes de `if (location.hash.startsWith('#cruce-') && crucesFiltro !== 'todos') {`
+
+> «Ver» de la franja de lo nuevo (1510) con la persona escondida por un
+> filtro: se vuelve a Todos, que es donde está.
+
+**S1529.924** · `js/mi-coleccion/deseos.js` · antes de `window.addEventListener('pd-lo-nuevo', (e) => {`
+
+> Un aviso de cruces que se da por leído con Cruces abierto (llega en
+> vivo, o la página tardó en pintar): se repinta con su «Nuevo».
+
+**S1529.925** · `js/mi-coleccion/deseos.js` · antes de `const desplegar = e.target.closest('[data-desplegar]')`
+
+> Una fila de cruce plegada (1044): su flecha, o cualquier sitio de la
+> fila que no sea un enlace o un botón, la despliega.
+
+**S1529.926** · `js/mi-coleccion/deseos.js` · antes de `const aCartas = e.target.closest('[data-ir-cartas]')`
+
+> UN CAMINO ESCRITO EN PROSA ES UN ENLACE QUE NADIE COMPRUEBA (tanda
+> 524, y es la tercera vez). Estos dos textos decían «en la pestaña
+> “Cartas”», y esa pestaña SALIÓ DEL MENÚ en la 447 — la pantalla
+> sigue, pero se llega por el panel. O sea que llevaba desde entonces
+> mandando a buscar una pestaña que no está, en la primera pantalla de
+> Cambios. Un botón se rompe si su destino se borra; una frase, no.
+
+**S1529.927** · `js/mi-coleccion/deseos.js` · antes de `const arriba = !document.querySelector('#mcCambiosPanel .mc-cruces-filtros') && (Number(ca`
+
+> Sin chips (no tienes nada apuntado), también con solo el Historial (1225):
+> un trato hecho ya no cuenta como vivo y su «¿Qué tal fue?» no puede
+> quedarse escondido.
+
+**S1529.928** · `js/mi-coleccion/deseos.js` · antes de `function abrirMensaje(userId, direccion) {`
+
+> El mensaje se deja ESCRITO, no enviado: quien lo manda lo lee antes.
+> Un botón que manda un mensaje a un desconocido sin enseñárselo es una
+> forma rápida de quedar mal, y encima con el nombre de la casa.
+
+**S1529.929** · `js/mi-coleccion/deseos.js` · antes de `const desajuste = (err) => import('../error-log.js').then((m) => m.recargarSiDesajuste(err`
+
+> ── EL MERCADO (tanda 770) ──
+>
+> Lo pinta js/mi-coleccion/mercado.js, que entra al abrir la pestaña; aquí
+> queda lo que es de la página: las cartas de otra gente (que no están en
+> memoria), tus deseos y las dos consultas de los cruces, que comparten el
+> Mercado, las cuentas del selector y las tres listas.
+
+**S1529.930** · `js/mi-coleccion/deseos.js` · antes de `if (await desajuste(err)) return void ($('mcMercadoRejilla') && ($('mcMercadoRejilla').inn`
+
+> Módulos de dos despliegues (la 910): se recarga sola en vez de pintar
+> el error del navegador.
+
+**S1529.931** · `js/mi-coleccion/deseos.js` · antes de `const otro = market === 'JP' ? 'WEST' : 'JP'`
+
+> Los cruces y las listas no dicen de qué catálogo es cada carta (777):
+> la que no está en el elegido se busca en el otro, o sale sin foto.
+
+**S1529.932** · `js/mi-coleccion/deseos.js` · antes de `let pidiendoTiene = null`
+
+> Las dos direcciones del cambio, pedidas UNA vez y compartidas. Se olvidan
+> cuando cambia lo que las decide: tus deseos (quién tiene) o lo que das
+> (quién busca).
+
+**S1529.933** · `js/mi-coleccion/deseos.js` · antes de `export async function quererCarta(c) {`
+
+> Apuntar una carta: SIEMPRE preguntando el idioma (771) y, si tiene
+> varias, la versión (1047). Vale para el buscador de «La quiero», el
+> Mercado y su ficha.
+
+**S1529.934** · `js/mi-coleccion/deseos.js` · antes de `if (usaTabla(c) && ctx.deseos.some((x) => x.card_id === c.id && !x.provisional)) {`
+
+> Si ya la quieres y la ventana va en tabla (1138), se abre con TODO lo
+> pedido marcado: «la portuguesa normal, además» es una casilla más.
+
+**S1529.935** · `js/mi-coleccion/deseos.js` · antes de `const clave = (x) => '${x.idioma || ''}|${x.variante || ''}'`
+
+> Un deseo por idioma y versión marcados (1128, 1129); los que ya tenías no
+> se repiten.
+
+**S1529.936** · `js/mi-coleccion/deseos.js` · antes de `const provisionales = combos.map((x, i) => ({ id: 'provisional-${Date.now()}-${i}', user_i`
+
+> CAMBIA YA, CONFIRMA DESPUÉS, DESHAZ SI FALLA (896, R6): la carta entra
+> en la lista como filas provisionales y se repinta todo; las de verdad las
+> sustituyen cuando llegan, y si la base dice que no, se quitan.
+
+**S1529.937** · `js/mi-coleccion/deseos.js` · antes de `export async function quitarDeseosDe(cardId, variante) {`
+
+> Quitar el corazón quita la carta en TODOS sus idiomas, como en la ficha
+> (la 751): si ya no la quieres, no la quieres en ninguno. Con `variante`
+> (1047, el corazón de una baldosa de «La quiero»), solo esa versión: la
+> Holo y la Normal son dos baldosas. `null` es la de «cualquier versión».
+
+**S1529.938** · `js/mi-coleccion/deseos.js` · antes de `const cuentasDeDeseos = { mercado: null, cruces: null, perfectos: false }`
+
+> LAS CUENTAS DEL SELECTOR (770): cuántas da la gente, cuántas quieres,
+> cuántas das y con cuánta gente cruzas. `null` = no se sabe, y entonces el
+> botón no lleva número (un «0» diría que no hay).
+
+**S1529.939** · `js/mi-coleccion/deseos.js` · antes de `let cargandoDeseos = null`
+
+> /mi-coleccion?ver=mercado SIN CUENTA (770): el escaparate. Sin colección
+> detrás no hay menú (las demás pestañas son tuyas), y el corazón y
+> «Escribir» llevan a crear la cuenta con la vuelta puesta.
+> ── «LA QUIERO» (tanda 751) ──
+>
+> Es «Lo que buscas» de los cambios en su propia pantalla, con lo que le
+> faltaba para usarla a diario: el precio de cada carta y lo que suma
+> (K1), su aviso de precio (K2, los avisos de la 665) y compartirla como
+> imagen (Y3). Quién te las da sigue en Cambios: es la misma lista
+> cruzada con la de los demás.
+> La lista se pide UNA vez y la comparten el Panel, Cambios, «La quiero»
+> y el corazón de la ficha. Si dos piden a la vez, esperan a la misma.
+
+**S1529.940** · `js/mi-coleccion/deseos.js` · antes de `let avisosDeQuiero = null`
+
+> El precio de lo que quieres es el de su idioma; «cualquier idioma»,
+> el de la carta en español, que es el que se pinta en el resto de la
+> pantalla.
+> Tus avisos de precio de estas cartas: id → avisos encendidos. null = no
+> se sabe (sin la migración de la 665), y entonces la fila no dice si hay
+> aviso, en vez de decir que no lo hay.
+
+**S1529.941** · `js/mi-coleccion/deseos.js` · antes de `await completarQuiero()`
+
+> La carta, su precio y tus avisos llegan después y repintan: lo que
+> quieres casi nunca lo tienes, así que no está en memoria.
+
+**S1529.942** · `js/mi-coleccion/deseos.js` · antes de `let seguidosDeQuiero = null`
+
+> QUIÉN DE LOS QUE SIGUES LA TIENE (766, DC1): por cada carta de tu lista,
+> la gente a la que sigues que la tiene en su colección pública. Una
+> llamada para toda la lista (`coleccion_seguidos_y_mis_deseos`, migración
+> 766); sin ella, la de la ficha (la 403) carta a carta, solo para las
+> primeras veinte. `null` = no se sabe (la fila no dice nada).
+
+**S1529.943** · `js/mi-coleccion/deseos.js` · antes de `const deOtro = sinCarta.filter((id) => !ctx.cartas.has(id))`
+
+> Lo que no está en el catálogo que miras puede ser del otro (768): la
+> lista mezcla occidentales y japonesas.
+
+**S1529.944** · `js/mi-coleccion/deseos.js` · antes de `let quieroFiltro = 'todas'`
+
+> «La quiero» en REJILLA (771). PINGU: «que aparezcan las cartas de la
+> gente». Una baldosa por carta (dos idiomas apuntados son una carta), con
+> en qué idioma la quieres, lo que cuesta, su aviso y QUIÉN LA DA, que sale
+> de los cruces (`intercambios_quien_tiene`). La prioridad se fue: «con que
+> esté en favoritos ya está» —la columna sigue en la base, sin enseñarse—.
+
+**S1529.945** · `js/mi-coleccion/deseos.js` · antes de `function dantesDe(g) {`
+
+> Quién da lo de una baldosa: de esa carta y, si pediste una versión, de esa
+> (1047). Una persona, una vez.
+
+**S1529.946** · `js/mi-coleccion/deseos.js` · antes de `export { porCatalogo }`
+
+> Los tramos por catálogo (1033) viven en rotulos-catalogo.js desde la 1038,
+> que los usa también el Mercado.
+
+**S1529.947** · `js/mi-coleccion/deseos.js` · antes de `let marcando = false`
+
+> SELECCIONAR (1057): marcar baldosas y, abajo, meterlas en una lista,
+> sacarlas de la abierta o quitarlas de «La quiero». La clave es carta y
+> versión, como una baldosa.
+
+**S1529.948** · `js/mi-coleccion/deseos.js` · antes de `ultimoQuiero = { n, conAlguien }`
+
+> Filtros (1372): sale cuando hay algo que separar, y en color con un
+> filtro puesto. Lo que se elige va en la hoja (`abrirHojaQuiero`).
+
+**S1529.949** · `js/mi-coleccion/deseos.js` · antes de `function pintarBandaQuiero({ n, suma, conAlguien, lista, grupos }) {`
+
+> LA BANDA DE «LA QUIERO» (1217): cuántas buscas, lo que valen y cuántas
+> da alguien; en el PC (en el móvil la esconde la hoja). La cuenta y la nota
+> de debajo de la rejilla siguen para el móvil y se esconden con ella.
+
+**S1529.950** · `js/mi-coleccion/deseos.js` · antes de `function selQuiero() {`
+
+> La barra de abajo de Seleccionar: la de siempre (`.mc-sel`), con sus
+> acciones. Se crea una vez y se esconde fuera del modo.
+
+**S1529.951** · `js/mi-coleccion/deseos.js` · antes de `let ultimoQuiero = { n: 0, conAlguien: null }`
+
+> LA HOJA DE FILTROS DE «LA QUIERO» Y «LAS QUE DOY» (1372). Una para las
+> dos, colgada del body: Mostrar con sus cuentas, Limpiar y «Ver N cartas».
+> Elegir repinta la lista debajo y la hoja se queda abierta hasta «Ver».
+
+**S1529.952** · `js/mi-coleccion/deseos.js` · antes de `async function clicEnBarra(e) {`
+
+> La barra (1057): la lista, «+», Filtros (1372), Seleccionar y ⋯.
+> Devuelve true si el clic era suyo.
+
+**S1529.953** · `js/mi-coleccion/deseos.js` · antes de `if (typeof document !== 'undefined') document.addEventListener('pd-listas-cambian', () => `
+
+> Lo que cambia las listas desde fuera (la ficha, 1059) repinta «La quiero»:
+> con una lista abierta, la carta que entra o sale se ve.
+
+**S1529.954** · `js/mi-coleccion/deseos.js` · antes de `let esperaDeseo = null`
+
+> El buscador vive fuera de lo que se repinta (768): lo que escribes no
+> se borra cuando llega el precio o quién la tiene.
+
+**S1529.955** · `js/mi-coleccion/deseos.js` · antes de `const avisar = e.target.closest('[data-avisar-deseo]')`
+
+> El aviso de precio de la fila (K2) es el «Avísame» de la ficha, con
+> el idioma que buscas y su precio de ahora para proponer el umbral.
+
+**S1529.956** · `js/mi-coleccion/deseos.js` · antes de `document.addEventListener('close', async (e) => {`
+
+> Al cerrar el diálogo de aviso, la fila dice el aviso que acabas de
+> poner (o quitar). El diálogo lo crea avisos-precio.js al abrirlo por
+> primera vez, así que se escucha en el documento: `close` no sube, pero
+> se ve en la captura.
+
+**S1529.957** · `js/mi-coleccion/deseos.js` · antes de `let vistaDeseos = 'quiero'`
+
+> Tu lista en una imagen (Y3), para pegarla en un grupo de cambios. El
+> dibujo entra al pulsar.
+> ── DESEOS Y CAMBIOS (763, DC1) ──
+>
+> Las tres vistas van con el mismo selector arriba: «La quiero» y «Las que
+> doy» son dos listas de la misma pestaña, y «Cruces» es la de Cambios
+> (quién encaja contigo). Así se llega a las tres desde cualquiera, sin un
+> menú más.
+
+**S1529.958** · `js/mi-coleccion/deseos.js` · antes de `async function pintarDoy() {`
+
+> «LAS QUE DOY» EN REJILLA (772): tus copias puestas a cambio, cada una con
+> cuántas das de las que tienes (− y +, sin abrir el editor) y QUIÉN LA
+> BUSCA, que es lo que hace que merezca la pena darla. «Poner más para
+> cambio» abre Buscar en modo elegir: tocas una que tengas y se pone una
+> copia más para cambio.
+
+**S1529.959** · `js/mi-coleccion/deseos.js` · antes de `void hojaInyectada('css/seccion.css').catch(() => {})`
+
+> La barra (1057b): la misma de «La quiero», sin listas: Seleccionar,
+> la cuenta, «+» Poner más, ⋯ y Todas / La buscan / Nadie.
+> La banda (1217), como en La quiero: en el PC; en el móvil la esconde la
+> hoja y quedan la cuenta de la barra y la nota de abajo.
+
+**S1529.960** · `js/mi-coleccion/deseos.js` · antes de `return '<article class="mc-merc mc-doy-baldosa${marcadasDoy.has(l.id) ? ' marcada' : ''}" `
+
+> Compacta como «La quiero» (1057b): la campana encima de la foto, y
+> quién la busca en una chapa sobre ella (1061), para que todas midan
+> lo mismo; el contador, «− N de M +» en una línea.
+
+**S1529.961** · `js/mi-coleccion/deseos.js` · antes de `let doyFiltro = 'todas'`
+
+> SELECCIONAR EN «LAS QUE DOY» (1057b): marcar copias y, abajo, dejar de
+> darlas o darlas todas. La clave es la línea.
+
+**S1529.962** · `js/mi-coleccion/deseos.js` · antes de `export async function cambiarLoQueDoy(id, delta) {`
+
+> − y + de una baldosa: cuántas copias de esa línea das. Al llegar a 0 la
+> carta sale de la lista (sigue en tu colección).
+
+**S1529.963** · `js/mi-coleccion/deseos.js` · antes de `export function ponerMasParaCambio() {`
+
+> «Poner más para cambio»: Buscar en modo elegir. Una que tienes pasa a dar
+> una copia más (la línea con más copias libres); una que no tienes no se
+> puede dar, y se dice.
+
+**S1529.964** · `js/mi-coleccion/deseos.js` · antes de `export function textoDeLista(titulo, filas) {`
+
+> La lista en TEXTO (763): para pegarla en un grupo o en una red, que es
+> donde se hacen los cambios de verdad. Sirve para las dos listas.
+
+**S1529.965** · `js/mi-coleccion/deseos.js` · antes de `export function textoDeCambio({ busco = [], doy = [], enlace = '' }) {`
+
+> «Compartir lista» (766, DC1): UN texto con las dos listas —«Busco…» y
+> «Doy…»— y el enlace a tu perfil, que es donde te escriben. Es lo que se
+> pega en un grupo de cambios: quien lo lee ve las dos mitades del trato.
+
+**S1529.966** · `js/mi-coleccion/deseos.js` · antes de `export function pintarDeseoDeFicha(id = $('mcEdQuiero')?.dataset.quiero || null) {`
+
+> CÓMO LA QUIERES, EN LA FICHA (1064, PINGU: «si yo abro una carta de las que
+> quiero… que me deje editar el idioma»). Una fila por versión pedida, como
+> la de «Versión»: «La quieres · Español · Holo», y tocarla abre la misma
+> ventana que la línea de la baldosa de «La quiero».
+
+**S1529.967** · `js/mi-coleccion/deseos.js` · antes de `function deseoHtml(g, precio = ctx.precioDeDeseo(g.filas[0])) {`
+
+> La baldosa de lo que quieres (771): la del Mercado, con tu idioma, el
+> precio, el aviso y quién la da. La foto abre la ficha de la carta; «Ver
+> quién» abre la del Mercado, con la lista de personas.
+
+**S1529.968** · `js/mi-coleccion/deseos.js` · antes de `const cumple = baja && precio != null && precio <= Number(baja.umbral)`
+
+> Si ya está por debajo de lo que pusiste, se dice (la maqueta K1): el
+> aviso llegará en la pasada siguiente, pero lo estás mirando ahora.
+
+**S1529.969** · `js/mi-coleccion/deseos.js` · antes de `const idiomas = g.filas.map((x) => x.idioma).filter(Boolean)`
+
+> Compacta como el Mercado (1057, PINGU): la campana encima de la foto,
+> arriba a la izquierda; abajo el precio y el idioma, y «La da N» solo si
+> alguien la da, en una chapa sobre la foto (1061: todas miden lo mismo).
+
+**S1529.970** · `js/mi-coleccion/deseos.js` · antes de `function chapasHtml(chapas) {`
+
+> Los avatares de la gente, con el mismo dibujo que el Mercado (el módulo
+> del Mercado entra por `import()`, así que esto no puede pedírselo).
+> Las chapas de gente sobre la foto (1061b, PINGU: «vamos a ser consistentes»):
+> abajo a la izquierda, en las tres pestañas; la de «los que sigues» (763)
+> también, con el texto entero para quien lee y al pasar el ratón.
+
+**S1529.971** · `js/mi-coleccion/deseos.js` · antes de `export async function cambiarDeseoDeBaldosa(cardId, variante) {`
+
+> CAMBIAR LO QUE PEDISTE (1047, la C1 de la propuesta): la misma ventana
+> del corazón con lo puesto. Desde la 1128, con TODOS sus idiomas marcados, y
+> desde la 1129 se pueden marcar más versiones: se quedan las parejas que
+> sigan marcadas, la que solo cambia de versión se cambia, se borran las
+> desmarcadas y se apuntan las nuevas (`planDeCombos`). Cambia ya y, si la
+> base dice que no, vuelve a lo que diga la base (896).
+>
+> En TABLA (1138) se cambian TODOS los deseos de la carta a la vez, sea cual
+> sea la versión desde la que se abre: la tabla los enseña todos, y lo que
+> desmarques se borra (sin ninguna, la carta sale de la lista).
+
+**S1529.972** · `js/mi-coleccion/deseos.js` · antes de `const c = ctx.cartas.get(cardId) || ctx.cartasDeFuera?.get(cardId)`
+
+> Desde la ficha de un álbum o de otra expansión (1064) la carta puede no
+> estar en las de la vista: se busca también en las de fuera.
+
+**S1529.973** · `js/mi-coleccion/deseos.js` · antes de `const ocupados = ctx.deseos.filter((x) => x.card_id === cardId && !filas.includes(x) && !x`
+
+> Lo que esa carta ya tiene en OTRAS filas (otra versión) no se repite (el
+> índice único de la 1047). Si TODO lo que pides ya estaba en otra fila, se
+> dice aquí, sin preguntar a la base, y no se toca nada. En tabla no hay
+> otras filas: están todas.
+
+**S1529.974** · `js/mi-coleccion/deseos.js` · antes de `async function cambiarIdiomaDeVarias(grupos, idiomas) {`
+
+> EL IDIOMA DE VARIAS (1064): cada carta y versión marcada pasa a UN deseo en
+> ese idioma. Apuntada en varios idiomas, se queda con uno (se borran los
+> demás ANTES de cambiar, o el índice único de la 1047 diría que ya está).
+> Una japonesa no existe en español: con un idioma occidental va en
+> «cualquiera». Devuelve cuántas cambiaron.
+
+**S1529.975** · `js/mi-coleccion/deshacer.js` · antes de `export function comoDeshacer(pedida, nueva) {`
+
+> AÑADIDA, CON «DESHACER» (712, C7). PINGU eligió el aviso con deshacer:
+> al añadir desde la rejilla un toque de más no tenía vuelta atrás, y el
+> aviso de arriba a la derecha decía «añadida» y se iba.
+>
+> Lo que se deshace sale de lo que DEVOLVIÓ la base, no de lo que hay en
+> memoria: `datos.anadir` mete una línea nueva o le suma copias a la que ya
+> tenías con la misma clave (idioma, estado, versión). Si la línea vuelve
+> con MÁS copias de las que se pidieron, es que se sumaron a otra, y
+> deshacer es quitar esas copias; si no, la línea es nueva y deshacer es
+> borrarla. Fiarse de la memoria fallaría justo cuando la misma carta entró
+> desde otro dispositivo después de cargar la página.
+
+**S1529.976** · `js/mi-coleccion/deshacer.js` · antes de `let vivo = null`
+
+> El aviso, abajo y encima de la burbuja. Uno a la vez: el nuevo quita al
+> anterior (deshacer siempre es de lo ÚLTIMO). Se va por temporizador y no
+> al acabar una animación: con «menos movimiento» la animación no corre y
+> `animationend` no llega nunca (313).
+
+**S1529.977** · `js/mi-coleccion/deshacer.js` · antes de `el.innerHTML = '<span class="mc-deshacer-texto">${html}</span><button type="button" class=`
+
+> La barra de abajo dice cuánto le queda, y pasar el dedo o el ratón por
+> encima la para, a ella y al temporizador (780, MV11).
+
+**S1529.978** · `js/mi-coleccion/deshacer.js` · antes de `capaDeArriba(doc).appendChild(el)`
+
+> Dentro de la ficha si está abierta (757): un `<dialog>` modal deja
+> INERTE todo lo de fuera, y sumar una copia desde la ficha —el único
+> camino para una que ya tienes— sacaba un «Deshacer» que no se podía
+> pulsar, sin ningún error.
+
+**S1529.979** · `js/mi-coleccion/dialogo-adorno.js` · antes de `import { ICONOS, EMOJIS, COLORES, colorDe, iconoHtml } from './adorno.js'`
+
+> El diálogo de «cómo quieres que se vea» (tanda 411).
+>
+> PINGU: «cuando vayas a crear una carpeta que te salga un pop-up para
+> elegir cómo quieres crearla: un emoji, o un sprite de la Pokédex, o un
+> color de fondo. Para los álbumes lo mismo; la única diferencia es que
+> uno es una carpeta y otro es un álbum».
+>
+> Por eso el diálogo es UNO y no dos: lo único que cambia entre los dos
+> es el título y la palabra del botón, y dos diálogos que se parecen
+> acaban siendo dos que ya no se parecen.
+
+**S1529.980** · `js/mi-coleccion/dialogo-adorno.js` · antes de `const DE_GOLPE = 60`
+
+> Cuántos Pokémon se pintan de una vez. Son 1.025 y cada uno es una
+> imagen: pintarlos todos es pedir mil imágenes para elegir una.
+
+**S1529.981** · `js/mi-coleccion/dialogo-adorno.js` · antes de `estado.valores.color = estado.valores.color === b.dataset.color ? null : b.dataset.color`
+
+> Volver a pulsar el que ya está puesto lo quita: así se vuelve al
+> color automático sin tener que adivinar cuál era.
+
+**S1529.982** · `js/mi-coleccion/dialogo-adorno.js` · antes de `$('mcDlgBorrar').classList.toggle('hidden', !alBorrar)`
+
+> El borrar solo existe al EDITAR: en «nueva carpeta» no hay nada que
+> borrar y un botón apagado al lado del de crear solo confunde.
+
+**S1529.983** · `js/mi-coleccion/dialogo-adorno.js` · antes de `estado.valores.icono = null`
+
+> Uno de los tres, nunca dos: el adorno es UNA cosa, y dejar el emoji
+> puesto por debajo del Pokémon haría que al quitar el Pokémon
+> reapareciera un emoji que nadie recuerda haber elegido.
+
+**S1529.984** · `js/mi-coleccion/dialogo-adorno.js` · antes de `$('mcDlgVista').innerHTML = '<span class="mc-burbuja-cabecera" style="--burbuja-color:${es`
+
+> La vista previa es la MISMA burbuja que se va a ver luego, no un
+> dibujo parecido: si fuera otra cosa, elegir a ciegas.
+
+**S1529.985** · `js/mi-coleccion/diapos.js` · antes de `const escapar = (t) =>`
+
+> Las TIRAS DE DATOS de Mi colección (tanda 476).
+>
+> PINGU, con Dex al lado: «las estadísticas, en deslizables, ¿ves que se
+> pueden deslizar? Pues igual» (tanda 467, sobre una expansión) y «la
+> Pokédex tiene que ser igual».
+>
+> Tenía razón en lo de «igual», y lo decía de una pantalla que estaba
+> escrita aparte: la tira de una expansión la monta `js/mi-coleccion.js` y
+> la cabecera de la Pokédex la montaba `pokedex.js`, con su propia familia
+> de clases (`.mc-pdx-caja`, `.mc-pdx-cifra`…). Dos moldes para el mismo
+> objeto se separan — es la lección de la tarjeta de guía de la 316.
+>
+> Así que el molde vive aquí, sin dependencias, y lo usan los dos.
+>
+> Lo que NO vive aquí es `engancharPuntos`, que es lo que mide dónde está
+> la tira al deslizarla: eso necesita el DOM ya pintado y vive donde se
+> pinta.
+
+**S1529.986** · `js/mi-coleccion/diapos.js` · antes de `export function diapoHtml(titulo, dentro) {`
+
+> Una tarjeta. `dentro` es HTML ya montado por quien la pide: cada
+> pantalla mete lo suyo —un anillo, una lista, unas barras—, y lo único
+> que comparten es la caja y el título.
+
+**S1529.987** · `js/mi-coleccion/diapos.js` · antes de `export function tiraHtml(diapos, { idPuntos = '', etiqueta = 'Qué dato se está viendo' } =`
+
+> La tira entera, con su fila de puntos debajo.
+>
+> Los puntos se pintan VACÍOS: cuántos hay lo decide `engancharPuntos`
+> contando las tarjetas que al final se hayan pintado, y eso cambia —
+> «Tipos de carta» no sale si el catálogo no sabe de qué clase es ninguna,
+> y «El que menos» no sale si es el mismo que «El que más».
+
+**S1529.988** · `js/mi-coleccion/diapos.js` · antes de `return '<div class="mc-diapos mc-tira-datos">${dentro}</div>`
+
+> `mc-tira-datos` es lo que la hace DESLIZABLE. No va en `.mc-diapos` a
+> secas porque esa clase la usa también el bloque de «Estadísticas» del
+> panel, que no es una tira con puntos sino una rejilla larga: darle el
+> ajuste a pantalla de aquí le dejaría las tarjetas a lo ancho de la
+> pantalla y los datos a tres pantallazos de distancia.
+
+**S1529.989** · `js/mi-coleccion/elegir-version.js` · antes de `import { escapeHtml } from '../html.js'`
+
+> «¿CUÁL TIENES?» ANTES DE AÑADIR (tanda 922). PINGU, con Dex delante: al
+> darle a añadir, Dex enseña primero las versiones que existen para que
+> marques la tuya. Aquí igual: si la carta tiene más de una, la hoja de
+> añadir abre con la lista (su precio, cuántas tienes) y el resto del
+> formulario espera; al tocar una, la versión queda arriba en una fila con
+> «Cambiar». Con una sola, va directa y lo dice («la única que existe»).
+>
+> La MISMA para la hoja de Mi colección y la de /carta: las dos tienen su
+> `<select>` de versión, que sigue siendo quien guarda el valor (lo lee el
+> guardar de cada una); este módulo solo decide qué se ve encima.
+
+**S1529.990** · `js/mi-coleccion/elegir-version.js` · antes de `export function montarEleccion({ form, select, lista, fija }) {`
+
+> `form`: el formulario de la hoja; `select`: su desplegable de versión;
+> `lista` y `fija`: los dos huecos de la hoja para la lista y la fila.
+
+**S1529.991** · `js/mi-coleccion/elegir-version.js` · antes de `form.querySelector('.mc-idioma-chip.activo, .mc-idioma-chip')?.focus?.()`
+
+> El foco va a lo siguiente que se toca, no se queda en un botón que ya
+> no se ve.
+
+**S1529.992** · `js/mi-coleccion/elegir-version.js` · antes de `abrir({ versiones, puesta = null, seSabe = true, tienes = null, precio = null }) {`
+
+> `puesta`: la versión que ya se sabe (la casilla de «Variantes», la
+> ficha abierta en una versión): entonces no se pregunta.
+
+**S1529.993** · `js/mi-coleccion/elegir-version.js` · antes de `actualizar(versiones) {`
+
+> Las versiones de TCGGO llegan después (862): si se está eligiendo, la
+> lista se repinta con ellas; si ya se eligió, solo la fila.
+
+**S1529.994** · `js/mi-coleccion/elegir-version.js` · antes de `if (!lista.hidden && versiones.length < 2) elegir(versiones[0]?.id || 'normal')`
+
+> Si se queda en una (el idioma de la 956 quita las demás), no hay
+> nada que preguntar: se elige sola, como al abrir.
+
+**S1529.995** · `js/mi-coleccion/energias.js` · antes de `export const LETRA_DE_TIPO = {`
+
+> Los ocho tipos de energía con símbolo (711 y 714). Lo usan la Pokédex
+> (el color de cada ficha) y los chips de filtro «Tipo de energía», así que
+> vive aquí, sin dependencias: dos copias del mismo mapa se separan (471).
+>
+> La clave canónica es la inglesa —`types` se guarda así, 334—; el español
+> es el de `TIPOS_ES` (js/carta-traducciones.js), que es lo que llega a un
+> chip, y el respaldo de una fila vieja que lo traiga traducido. Dragón,
+> Incoloro y Hada tienen símbolo desde la 748: sin él, su chip de filtro
+> era la palabra metida a presión en un círculo (y el color nunca va solo,
+> V1).
+
+**S1529.996** · `js/mi-coleccion/energias.js` · antes de `export function simboloDeTipoHtml(tipo, { tam = 16, solo = false } = {}) {`
+
+> El símbolo en una etiqueta: `alt` vacío cuando va al lado de su nombre
+> (lo dice el texto), y con el nombre cuando va solo. Desde la 1512 es el
+> símbolo REDONDO (`assets/energias-redondas/`, el círculo de la carta de
+> energía, sin la carta), como en Dex; la carta entera se queda para cuando
+> hace de foto de una carta (imagen-carta.js).
+
+**S1529.997** · `js/mi-coleccion/ensenar.js` · antes de `import { escapeHtml } from '../html.js'`
+
+> MODO «ENSEÑAR» (725, X15 de la lista): la colección a pantalla completa,
+> una carta cada vez y grande, para enseñarla en persona —en la mesa de la
+> tienda, al de al lado—. Se pasa con las flechas, deslizando o tocando
+> los lados, y se sale con Esc o con la ✕.
+>
+> Y LA MEDALLA DE UN SET COMPLETO (725, X9): cuando la carta que acabas de
+> añadir es la que faltaba, sale la mascota con su medalla. Una vez por set
+> y por navegador: quitarla y volverla a poner no es completarlo otra vez.
+
+**S1529.998** · `js/mi-coleccion/ensenar.js` · antes de `d.onclick = (e) => {`
+
+> Los oyentes se cambian en cada apertura (`on…`): la lista de cartas es
+> otra y no pueden apilarse.
+
+**S1529.999** · `js/mi-coleccion/ensenar.js` · antes de `doc.removeEventListener('keydown', d.__teclas || (() => {}))`
+
+> En el documento y no en el diálogo: al llegar a la última, su flecha
+> se apaga, el foco se cae del diálogo y sus teclas dejarían de llegar.
+
+**S1529.1000** · `js/mi-coleccion/ensenar.js` · antes de `export async function celebrarSetCompleto({ setId, nombre, total, logo = null, compartir =`
+
+> `logo` y `compartir` (784, MV4): confeti con los colores del logo, la
+> medalla que gira hasta su sitio y un botón que comparte la lista del set.
+> Desde la 1399 es la pantalla de las celebraciones (js/celebrar-momento.js,
+> por import()), con el logo del set arriba. SIN capa (`modal: false`): la
+> carta que lo completa acaba de entrar con su aviso de Deshacer, y una capa
+> encima lo dejaría sin poder pulsar; la hoja la deja libre por abajo.
+
+**S1529.1001** · `js/mi-coleccion/ensenar.js` · antes de `export function celebrarAnadida(raiz, cardId, { win = window } = {}) {`
+
+> «AÑADIDA», DICHO CON EL PROPIO BOTÓN (728, V4 de la lista). Al añadir, el
+> «+» de esa carta rebota, se vuelve una marca verde un momento y suelta un
+> «+1». Con «menos movimiento» el CSS no lo mueve y la marca se queda
+> quieta lo mismo. Se quita con un temporizador y NO con `animationend`,
+> que con «menos movimiento» no llega (la 313).
+
+**S1529.1002** · `js/mi-coleccion/ensenar.js` · antes de `const img = botones[0]?.closest('.mc-bolsillo, .mc-rejilla-celda, .mc-resultado')?.querySe`
+
+> Y la carta vuela a tu colección (784, MV3): a la pestaña del Panel de la
+> burbuja. Una por lote: si se añaden varias seguidas (ráfaga, selección),
+> vuela la primera y las demás no marean.
+
+**S1529.1003** · `js/mi-coleccion/escaner-ui.js` · antes de `import { escapeHtml } from '../app.js'`
+
+> EL ESCÁNER DE MI COLECCIÓN, aparte (tanda 1011). La cámara, la ráfaga y
+> «desde tus fotos» solo los abre quien tiene cuenta y pulsa «Escanear»; el
+> catálogo público (/cartas, la misma pantalla) los bajaba enteros. Entra por
+> import() la primera vez (ver los puentes en mi-coleccion.js); el estado de
+> la pantalla llega en `ctx` (getters: cambia mientras se usa), como en el
+> Panel de la 895.
+
+**S1529.1004** · `js/mi-coleccion/escaner-ui.js` · antes de `let hojaLista = Promise.resolve()`
+
+> Su CSS (css/mc-escaner.css, 1011) entra con el módulo: la cámara no se
+> enseña hasta que la hoja está, o saldría un instante sin marco.
+
+**S1529.1005** · `js/mi-coleccion/escaner-ui.js` · antes de `let escaner = null`
+
+> ── EL ESCÁNER (tanda 447) ──
+>
+> El módulo con las cuentas entra por un `import()` dinámico: quien no
+> abra el escáner no se baja ni una línea de él, igual que la pestaña del
+> foro de los perfiles. Y la cámara no se pide hasta que se abre — pedirla
+> al cargar la página saca el aviso del navegador sin que nadie lo haya
+> pedido, que es la forma más rápida de que te digan que no para siempre.
+
+**S1529.1006** · `js/mi-coleccion/escaner-ui.js` · antes de `sel.innerHTML = escaner.IDIOMAS_ESCANER`
+
+> Se repinta CADA VEZ que se abre el escáner, y no solo la primera
+> (tanda 472). El idioma por defecto sale del catálogo que miras, y el
+> catálogo cambia sin recargar la página: con el `!sel.options.length`
+> de antes, quien abría el escáner una vez en español se lo llevaba
+> en español al catálogo japonés el resto de la visita.
+
+**S1529.1007** · `js/mi-coleccion/escaner-ui.js` · antes de `const clave = ctx.claveDeIdioma('mc-escaner-idioma')`
+
+> El idioma de la carta se recuerda —quien colecciona japonés escanea
+> japonés veinte veces seguidas— y se recuerda POR CATÁLOGO, por lo
+> mismo que los otros dos desplegables.
+>
+> La lista del escáner es la suya y no `IDIOMAS`: aquí el idioma dice
+> en qué está ESCRITA la carta que tienes delante, que es otra pregunta.
+
+**S1529.1008** · `js/mi-coleccion/escaner-ui.js` · antes de `sel.onchange = () => {`
+
+> `onchange` y no `addEventListener`: esto corre cada vez que se abre
+> el escáner, y con `addEventListener` se apilaría un oyente por
+> apertura, cada uno escribiendo en la clave de otro catálogo.
+
+**S1529.1009** · `js/mi-coleccion/escaner-ui.js` · antes de `camara = await navigator.mediaDevices.getUserMedia({`
+
+> `environment` es la cámara de atrás. Y se PIDE, no se exige: un
+> portátil solo tiene la de delante y con `exact` fallaría del todo.
+
+**S1529.1010** · `js/mi-coleccion/escaner-ui.js` · antes de `const nombre = String(err?.name || '')`
+
+> Aquí hay que distinguir: que digas que NO es distinto de que el
+> aparato no tenga cámara, y un mensaje que no distingue deja a la
+> gente dándole al botón sin saber qué pasa.
+
+**S1529.1011** · `js/mi-coleccion/escaner-ui.js` · antes de `export const CACHE_COMPARTIDO = 'pokedoc-compartido'`
+
+> APAGAR LA CÁMARA AL CERRAR, y esto no es limpieza opcional: una pista de
+> vídeo que se queda viva deja el piloto del móvil encendido y se come la
+> batería hasta que recargas la página.
+> Una foto compartida desde otra app (1317, A7): el service worker la deja en
+> la caché `pokedoc-compartido` y manda aquí con `?compartida=1`. Se abre el
+> escáner y se lee como una de la galería; después se borra.
+
+**S1529.1012** · `js/mi-coleccion/escaner-ui.js` · antes de `let enRafaga = { cartas: new Map(), hechas: 0 }`
+
+> ── LA BANDEJA DE LA RÁFAGA (719) ──
+>
+> Las tres primeras de lo que encontró la búsqueda, cada una con su «+».
+> El «+» añade UNA copia con lo que el escáner ya sabe —el idioma en el
+> que está escrita, si el catálogo lo admite— y el estado por defecto: es
+> el camino rápido, y por eso lleva su Deshacer al lado. Para elegir
+> estado, versión o copias, la carta se toca y abre el diálogo de siempre.
+> Las dos van por `datos.anadir` (la 650).
+
+**S1529.1013** · `js/mi-coleccion/escaner-ui.js` · antes de `$('mcEscanerCaja')?.classList.add('con-bandeja')`
+
+> Con la bandeja puesta el marco sube y encoge: la bandeja no puede tapar
+> la franja de abajo, que es la que hay que encuadrar para la siguiente.
+
+**S1529.1014** · `js/mi-coleccion/escaner-ui.js` · antes de `let leyendo = false`
+
+> DISPARAR. Se recortan las dos franjas en el navegador y se mandan a
+> leer. No se manda la foto: una foto de cámara son dos o tres megas para
+> leer cuatro palabras, y el dibujo de la carta es justo donde un OCR se
+> inventa texto.
+
+**S1529.1015** · `js/mi-coleccion/escaner-ui.js` · antes de `if (ayuda) ayuda.textContent = 'He leído: ${r.nombreLeido}${r.aflojado}'`
+
+> El aviso se queda DEBAJO de la cámara (la capa de arriba es suya),
+> así que lo leído se dice también aquí.
+
+**S1529.1016** · `js/mi-coleccion/escaner-ui.js` · antes de `const MAX_FOTOS = 12`
+
+> DESDE TUS FOTOS (754, K5). Cada foto se lee como un disparo: se da por
+> hecho que la carta está en el centro y la llena (`marcoEnLaFoto`), se
+> recortan sus dos franjas y pasan por la misma lectura y la misma
+> búsqueda que la cámara. De cada foto sale su primera carta a la bandeja,
+> con su «+», como en la ráfaga. Doce como mucho: cada foto es una lectura
+> del servidor.
+
+**S1529.1017** · `js/mi-coleccion/escaner-ui.js` · antes de `async function leerYBuscar(franjas) {`
+
+> LEER DOS FRANJAS Y BUSCAR LA CARTA (suelto en la 754: lo usan la cámara
+> y las fotos de la galería). Devuelve { aviso } si no hay carta que
+> buscar, o lo leído con lo que encontró la búsqueda.
+
+**S1529.1018** · `js/mi-coleccion/escaner-ui.js` · antes de `return { aviso: datos.sinConfigurar && datos.detalle ? '${datos.error} ${datos.detalle}' :`
+
+> El mensaje del servidor tal cual: distingue «no está montado» de
+> «no se te ha leído la carta», y quien lo prueba necesita saber
+> cuál de las dos es.
+>
+> Y con `sinConfigurar` se enseña ADEMÁS el detalle, que dice POR QUÉ
+> no llega la clave (otro nombre, o sin el ámbito «Functions»). No es
+> un secreto: ahí van NOMBRES de variables, nunca valores. Y es un
+> estado pasajero que desaparece en cuanto el escáner funciona —
+> mientras dura, es la diferencia entre arreglarlo en un minuto y
+> mirar el panel de Netlify a ciegas desde el móvil.
+
+**S1529.1019** · `js/mi-coleccion/escaner-ui.js` · antes de `const nombreLeido = escaner.nombreDeLaFranja(datos?.textos?.nombre)`
+
+> CÓMO SE USA LO LEÍDO, que no es «meterlo todo en el buscador».
+>
+> El buscador cruza contra `name_search`, o sea contra el NOMBRE. Si
+> se le echa el texto entero —«Charizard ex SSP 125»— exige que «SSP»
+> y «125» estén también en el nombre, y no lo están: salen CERO
+> resultados con la carta correcta delante. Lo descubrió la primera
+> prueba del camino completo.
+>
+> Así que cada franja hace su trabajo: la de arriba BUSCA y la de
+> abajo AFINA. El número de la franja del código se usa para quedarse
+> con la carta que lo lleva, que es lo que distingue una Charizard de
+> las otras veinte.
+> LA FRANJA DE ARRIBA NO ES EL NOMBRE (tanda 451). Lleva la fase a la
+> izquierda, el nombre en medio y los puntos de vida con su símbolo a
+> la derecha, y el OCR las lee las tres porque las tres están ahí.
+> PINGU escaneó un Reshiram y en el buscador le quedó «BÁSICO Reshiram
+> EX pv180·»: cero resultados.
+
+**S1529.1020** · `js/mi-coleccion/escaner-ui.js` · antes de `const idiomaCarta = $('mcEscanerIdioma')?.value || 'es'`
+
+> ── SI ESO NO PUEDE SER UNA CARTA, SE DICE AQUÍ (tanda 560) ──
+>
+> PINGU escaneó y el aviso dijo «He leído: 19:054 Card Trader 111 5G»:
+> el reloj, el nombre de la app y la cobertura. El marco pilló la
+> PANTALLA del móvil que tenía delante, no la carta de dentro.
+>
+> Hasta ahora eso cerraba el escáner, saltaba a Buscar y enseñaba «no
+> encuentro ninguna carta así» — la MISMA pantalla que cuando la carta
+> no está en el catálogo. Dos cosas muy distintas con la misma cara, y
+> la que toca es «vuelve a encuadrar». Así que el escáner se queda
+> ABIERTO y lo dice: volver a abrirlo para repetir el tiro es la parte
+> que convierte un fallo de encuadre en abandonar.
+
+**S1529.1021** · `js/mi-coleccion/escaner-ui.js` · antes de `const numero = escaner.numeroDeLaFranja(datos?.textos?.codigo)`
+
+> El número impreso viene como «22/99»: lo de delante de la barra es
+> la carta, lo de detrás cuántas tiene el set.
+
+**S1529.1022** · `js/mi-coleccion/escaner-ui.js` · antes de `ctx.cambiarPestania('buscar')`
+
+> EN RÁFAGA (719, N4): leer ya NO cierra la cámara. La búsqueda de
+> siempre —con sus cuatro aflojes— rellena Buscar por detrás, y lo
+> primero de lo que encuentre sale en la bandeja con su «+»: se añade
+> y se sigue encuadrando la siguiente. Cerrar deja ver la lista entera.
+
+**S1529.1023** · `js/mi-coleccion/escaner-ui.js` · antes de `const campo = $('mcBuscarTodo')`
+
+> PRIMERO CON EL NÚMERO, Y SI NO SALE NADA, SIN ÉL. Desde la tanda 450
+> el buscador entiende «Mewtwo 64», así que la búsqueda más fina es
+> nombre + número; pero el número lo ha leído un OCR de una foto a
+> pulso, y un 8 donde hay un 6 dejaría cero resultados con la carta
+> delante. Así que se intenta lo preciso y se afloja si no hay nada:
+> nunca se acaba en una pantalla vacía por culpa de una cifra.
+
+**S1529.1024** · `js/mi-coleccion/escaner-ui.js` · antes de `let aflojado = numero ? '' : ' · no he podido leer el número'`
+
+> ── LO QUE SE HA LEÍDO, DICHO (tanda 558b) ──
+>
+> Sin esto, «no he podido leer el número» y «lo he leído y no casaba»
+> se ven EXACTAMENTE IGUAL: una lista larga de cartas parecidas. Es la
+> familia de siempre —un vacío que se lee como una respuesta— y aquí
+> además deja a quien lo usa sin saber si acercar más la carta o si es
+> que esa carta no está. PINGU vio 23 Charizards y tuvo que
+> adivinar cuál de las dos cosas era.
+
+**S1529.1025** · `js/mi-coleccion/escaner-ui.js` · antes de `campo.value = nombreLeido`
+
+> Y al aflojar, el número SE TIRA. Aquí vivía `afinarPorNumero`, que
+> lo usaba para subir la carta probable; se quitó al ver que en este
+> punto ese número YA HA FALLADO —si casara con algo, la búsqueda de
+> arriba habría encontrado esa carta—. Volver a confiarle el orden
+> es confiar en una lectura que acaba de demostrarse mala, y lo que
+> haría es poner PRIMERA una carta equivocada: peor que no ordenar.
+
+**S1529.1026** · `js/mi-coleccion/escaner-ui.js` · antes de `if (!$('mcBuscarResultados').querySelector('.mc-resultado')) {`
+
+> ── Y UN ÚLTIMO INTENTO CON UNA SOLA PALABRA (tanda 558) ──
+>
+> La búsqueda exige TODAS las palabras: un `like` por cada una. Así
+> que basta con que el OCR cuele una basura para que no case nada
+> aunque el nombre esté perfecto — que es exactamente lo que le pasó a
+> PINGU con una リザードンex: en el buscador quedó «己進化 リザードン ex
+> シダードか テ テキス…» y cero resultados.
+>
+> La limpieza de la franja ya quita lo que SE SABE que no es el
+> nombre; esto es la red de debajo, para lo que no se sabe. Se queda
+> con la palabra más larga, que es la que más se parece a un nombre, y
+> afloja todo lo demás. Es el mismo criterio que con el número: lo
+> preciso primero, y si no hay nada, menos exigente.
+
+**S1529.1027** · `js/mi-coleccion/escaner-ui.js` · antes de `if (!$('mcBuscarResultados').querySelector('.mc-resultado') && tieneCJK(nombreLeido)) {`
+
+> ── Y LO ÚLTIMO: LAS MARCAS QUE EL OCR SE COME (tanda 561) ──
+>
+> PINGU escaneó una リザードン y el aviso dijo «He leído: リサードン»:
+> el dakuten de ザ —dos comillitas de dos píxeles— se perdió en la
+> foto. Con un carácter cambiado el `like` se va a cero, y hasta aquí
+> eso se veía como «esa carta no está».
+>
+> Es el error más común leyendo japonés, así que se prueban las
+> variantes del nombre con una marca puesta o quitada, todas en UNA
+> consulta. Va al final porque es lo más flojo que se hace: si algo
+> casó antes, esto ni se pregunta.
+
+**S1529.1028** · `js/mi-coleccion/escaner-ui.js` · antes de `function enganchar() {`
+
+> Lo que antes vivía en `enganchar()` de mi-coleccion.js: se engancha al
+> cargar el módulo, que es justo antes de abrir la cámara.
+
+**S1529.1029** · `js/mi-coleccion/escaner-ui.js` · antes de `const abrir = e.target.closest('[data-escaner-abrir]')`
+
+> Tocar la carta abre el diálogo de añadir de siempre, ENCIMA de la
+> cámara (la capa de arriba admite dos): al guardar o cerrar, se
+> vuelve a encuadrar.
+
+**S1529.1030** · `js/mi-coleccion/escaner-ui.js` · antes de `$('mcEscanerCaja')?.addEventListener('close', cerrarEscaner)`
+
+> Y con la tecla de escape, que es como se cierra un diálogo. El evento
+> `close` lo cubre todo: lo dispara tanto el botón como el escape, así
+> que la cámara se apaga por los dos caminos sin escribirlo dos veces.
+
+**S1529.1031** · `js/mi-coleccion/escaner.js` · antes de `import { tieneCJK } from '../texto.js'`
+
+> El escáner de cartas (tanda 447).
+>
+> PINGU quería el de Dex: abres la cámara y reconoce la carta. Dex lo hace
+> en TIEMPO REAL porque es una app nativa y usa el OCR del propio iPhone
+> —el framework Vision de Apple; la lista de idiomas de su pantalla es
+> literalmente la de Vision—. Una página web no puede: el equivalente del
+> navegador, la Shape Detection API, solo funciona en Chrome tras una
+> bandera de funciones experimentales, y en Safari de iOS dejó de
+> funcionar en iOS 18.
+>
+> Así que esto es el OTRO modo que Dex también tiene, el «Snap»: encuadras
+> con las mismas dos guías, tocas, y se leen esas dos franjas. Se pierde el
+> «apunta y ya»; se gana que funcione en iPhone, en Android y en el
+> ordenador.
+>
+> POR QUÉ SE RECORTAN DOS FRANJAS Y NO SE MANDA LA FOTO: una foto de
+> cámara son dos o tres megas y lo que hay que leer son cuatro palabras.
+> Dos franjas estrechas en JPEG son unas decenas de kilobytes, viajan en
+> nada y además le quitan al OCR todo el ruido del dibujo de la carta, que
+> es donde se inventa texto.
+> `tieneCJK` vive en `js/texto.js`, que no importa nada: la misma pregunta
+> la hacen el navegador y las funciones de servidor (tanda 532).
+
+**S1529.1032** · `js/mi-coleccion/escaner.js` · antes de `export const FRANJAS = {`
+
+> Dónde caen las dos franjas DENTRO del marco, en tanto por uno. Salen de
+> la proporción de una carta de Pokémon (63 × 88 mm): el nombre vive en el
+> 12 % de arriba y el código con el ilustrador en el 10 % de abajo. Se
+> recorta con holgura porque nadie encuadra perfecto.
+
+**S1529.1033** · `js/mi-coleccion/escaner.js` · antes de `export const IDIOMAS_ESCANER = [`
+
+> Los idiomas que se pueden leer. Es la lista de la carta, no la del
+> sitio: tú puedes tener la web en español y estar escaneando una japonesa.
+
+**S1529.1034** · `js/mi-coleccion/escaner.js` · antes de `export function marcoEnElVideo(video, marco) {`
+
+> El rectángulo del marco DENTRO del vídeo, en píxeles del vídeo.
+>
+> No se puede usar la caja del marco en pantalla y ya está: el vídeo va con
+> `object-fit: cover`, así que la imagen se recorta por el lado que sobra y
+> las coordenadas de la pantalla NO son las del fotograma. Sin esta cuenta
+> las franjas se recortan desplazadas y el OCR lee el dibujo.
+
+**S1529.1035** · `js/mi-coleccion/escaner.js` · antes de `const escala = Math.max(caja.width / anchoV, caja.height / altoV)`
+
+> `cover`: la escala es la MAYOR de las dos, y lo que sobra se sale por
+> los lados o por arriba y abajo a partes iguales.
+
+**S1529.1036** · `js/mi-coleccion/escaner.js` · antes de `export function recortarFranjasDe(fuente, r, lienzo, calidad = 0.85, anchoMaximo = 1200) {`
+
+> Lo mismo desde cualquier imagen y su rectángulo de carta (754: también
+> las fotos de la galería). Una foto de móvil son 4.000 px de ancho: la
+> franja se reduce a `anchoMaximo`, que para leer cuatro palabras sobra.
+
+**S1529.1037** · `js/mi-coleccion/escaner.js` · antes de `export const PROPORCION_CARTA = 63 / 88`
+
+> DÓNDE ESTÁ LA CARTA EN UNA FOTO (754). En la cámara la encuadras tú
+> dentro del marco; en una foto de la galería no hay marco, así que se da
+> por hecho lo que hace casi todo el mundo al fotografiar una carta: que
+> está en el centro y la llena. Es el rectángulo más grande con la
+> proporción de una carta (63 × 88) centrado en la foto. Puro.
+
+**S1529.1038** · `js/mi-coleccion/escaner.js` · antes de `const PUNTOS_DE_VIDA = /\b(pv|hp|ps|kp)\s*\.?\s*\d{1,3}\b|\b\d{1,3}\s*(pv|hp|ps|kp)\b/gi`
+
+> ══════════════════════════════════════════════════════════════════
+> LIMPIAR LO QUE SE LEE DE LA FRANJA DE ARRIBA (tanda 451)
+> ══════════════════════════════════════════════════════════════════
+>
+> PINGU escaneó un Reshiram EX y en el buscador le quedó
+> «BÁSICO Reshiram EX pv180·». Cero resultados, claro.
+>
+> LA FRANJA DE ARRIBA NO ES EL NOMBRE: es la fila entera de la carta, y
+> lleva TRES cosas. A la izquierda la FASE («BÁSICO», «FASE 1», «MEGA»),
+> en medio el nombre, y a la derecha los PUNTOS DE VIDA con su etiqueta y
+> el símbolo del tipo. El OCR las lee todas, porque todas están ahí.
+>
+> Recortar la franja más estrecha no vale: la fase y los PV están a la
+> MISMA ALTURA que el nombre, no encima ni debajo. Y recortar por los
+> lados tampoco, porque el nombre no empieza siempre en el mismo sitio.
+> Lo que sí se puede es quitar lo que SE SABE que no es el nombre.
+> La etiqueta de los puntos de vida en los siete idiomas del escáner:
+> PV (español y francés), HP (inglés), KP (alemán), PS (italiano), y en
+> japonés y chino va con el número pegado a «HP».
+
+**S1529.1039** · `js/mi-coleccion/escaner.js` · antes de `const FASE = new RegExp(`
+
+> La fase, arriba a la izquierda. Son las de `FASES_ES` escritas como las
+> IMPRIME la carta, que no es lo mismo que como las llama TCGdex.
+
+**S1529.1040** · `js/mi-coleccion/escaner.js` · antes de `const FASE_CJK = /(たね|[12１２]進化|基[础礎]|[一二]階|[一二]阶)/g`
+
+> El japonés y el chino van en SU PROPIA expresión y SIN `\b`. No es un
+> detalle de estilo: `\b` es el borde entre un carácter de palabra y uno
+> que no lo es, y para JavaScript un kanji NO es carácter de palabra. Así
+> que `\bたね\b` no casa con «たね リザードン» NUNCA — y la prueba lo pilló
+> con el único caso japonés que tenía. Una expresión que no casa no da
+> error: deja el nombre sin limpiar y la búsqueda sin resultados.
+
+**S1529.1041** · `js/mi-coleccion/escaner.js` · antes de `const EVOLUCIONA_DE = /\S*から進化/g`
+
+> ── LA FRANJA DE UNA CARTA JAPONESA LLEVA CUATRO COSAS MÁS (tanda 558) ──
+>
+> PINGU escaneó una リザードンex y en el buscador quedó esto:
+>
+>   «己進化 リザードン ex シダードか テ テキス…»
+>
+> Que es, en orden: la FASE mal leída (el «2» de 2進化 sale como 己 —es la
+> confusión más común del OCR con ese glifo—), el NOMBRE, un trozo de
+> «リザードから進化» (de quién evoluciona, que va en una línea debajo del
+> nombre) y el principio del texto de la habilidad.
+>
+> Y aquí está lo que lo convierte en CERO resultados: la búsqueda exige
+> TODAS las palabras (un `like` por cada una). Basta con que el OCR meta
+> una basura para que no case nada, aunque el nombre esté perfecto. En
+> occidental la franja solo lleva fase + nombre + PS y por eso colaba.
+>
+> Tres reglas, de la más segura a la menos:
+>
+>   1. «◯◯から進化» se va ENTERO. Es literal y no puede ser parte de un
+>      nombre: «から進化» solo aparece en esa línea.
+>   2. La fase: cualquier cosa de hasta dos caracteres pegada a 進化 al
+>      principio. Así da igual si el OCR lee 2, 己, 乙 o Z.
+>   3. Las etiquetas de mecánica que van en la misma franja y no son el
+>      nombre de nadie.
+
+**S1529.1042** · `js/mi-coleccion/escaner.js` · antes de `const BASURA = /[·•|¦×✕*_~^<>«»"''´¨=+\\/•·]/g`
+
+> Lo que el símbolo de energía y el canto de la carta dejan al leerse como
+> si fueran letras.
+
+**S1529.1043** · `js/mi-coleccion/escaner.js` · antes de `const VIDA_SUELTA = /\b\d{2,3}0\b/g`
+
+> Y los puntos de vida SIN su etiqueta. Siempre son múltiplos de diez de
+> dos o tres cifras, así que un «180» suelto en esta franja es eso; un
+> número que fuera parte del nombre («Porygon2», «Zygarde 50%») no va
+> suelto ni es múltiplo de diez.
+
+**S1529.1044** · `js/mi-coleccion/escaner.js` · antes de `if (tieneCJK(t)) {`
+
+> ── Y si la franja está en japonés, lo suyo (tanda 558) ──
+>
+> Se mira el TEXTO y no el idioma elegido en el escáner: si lo que ha
+> vuelto lleva kanji, las reglas del kanji aplican, haya puesto lo que
+> haya puesto nadie en un desplegable.
+
+**S1529.1045** · `js/mi-coleccion/escaner.js` · antes de `const piezas = t.split(/[、。「」（）]/)[0].split(/\s+/).filter(Boolean).filter(tieneCJK)`
+
+> Y DE LO QUE QUEDE, EL PRIMER TROZO CON KANJI.
+>
+> EL PRIMERO Y NO EL MÁS LARGO, que fue mi primer intento y está mal:
+> si la franja pilla el principio del texto de la habilidad —y la
+> pilla, porque el recorte es generoso a propósito—, esa frase es MÁS
+> LARGA que el nombre y gana. «このポケモンは、ベンチにいるかぎり» mide
+> 17 y «リザードン» mide 5.
+>
+> El nombre es lo PRIMERO que se lee: va en la línea de arriba y a la
+> izquierda, y lo único que puede ir antes es la fase, que ya se ha
+> quitado. Y antes de elegir se corta por el primer signo japonés
+> (、。「」), que un nombre no lleva nunca y una frase sí — así una
+> frase larga no puede colarse entera ni aunque el corte falle.
+>
+> Un trozo de más no es un trozo de menos: cada palabra es un `like`
+> que hay que cumplir, así que vale más quedarse con uno solo y que el
+> número afine.
+
+**S1529.1046** · `js/mi-coleccion/escaner.js` · antes de `if (primera) {`
+
+> ── Y DEL TROZO ELEGIDO, SOLO LO QUE ES JAPONÉS (tanda 559) ──
+>
+> PINGU volvió a escanear la misma Charizard y en el buscador quedó
+> «リザードンCKT»: el OCR leyó el logo de «ex» —que va estilizado, en
+> relieve y a dos colores— como «CKT» y se lo pegó al nombre sin
+> espacio. Y una palabra pegada es UNA palabra: el `like` buscaba
+> «%リザードンCKT%» y no casaba con nada.
+>
+> El nombre japonés de una carta es kana y kanji; lo latino que se le
+> pega es o el sufijo (ex, V, GX) o basura del OCR. Las dos cosas
+> sobran: con «リザードン» la base ya encuentra «リザードンex», porque
+> el `like` va por dentro. Se busca la RACHA japonesa más larga del
+> trozo, y así da igual si la basura se pega delante o detrás.
+
+**S1529.1047** · `js/mi-coleccion/escaner.js` · antes de `const limpio = t.replace(/\s{2,}/g, ' ').trim()`
+
+> Lo que queda, con los espacios recogidos. Y si no queda NADA, se
+> devuelve lo de antes sin tocar: un limpiador que se lleva por delante
+> el nombre entero es peor que no limpiar — mejor buscar de más que no
+> buscar nada.
+
+**S1529.1048** · `js/mi-coleccion/escaner.js` · antes de `const RELOJ = /\b\d{1,2}\s*:\s*\d{2}/`
+
+> ── ¿ESTO PUEDE SER EL NOMBRE DE UNA CARTA? (tanda 560) ──
+>
+> PINGU escaneó y el aviso dijo: «He leído: 19:054 Card Trader 111 5G».
+> O sea el RELOJ, el nombre de la app y la cobertura: el marco pilló la
+> pantalla del móvil que tenía delante, no la carta de dentro.
+>
+> Eso no es un fallo del OCR —leyó perfectamente lo que había— ni de la
+> búsqueda. Es que la foto no era de una carta. Y hasta ahora la web
+> contestaba a eso cerrando el escáner, saltando a Buscar y enseñando «no
+> encuentro ninguna carta así», que es la MISMA pantalla que sale cuando
+> la carta no está en el catálogo. Dos cosas muy distintas con la misma
+> cara, y la que toca es «vuelve a encuadrar», no «esa carta no está».
+>
+> Dos señales, las dos seguras:
+>
+>   · Un RELOJ. Ningún nombre de carta lleva «19:05» dentro, y toda
+>     pantalla de móvil lo lleva arriba.
+>   · Si se está escaneando en japonés o en chino y NO ha salido ni un
+>     carácter de esos alfabetos. El nombre de una carta japonesa es kana
+>     y kanji siempre; si no hay ninguno, o no era una carta o el idioma
+>     elegido no es el de la carta.
+>
+> Lo que NO se hace: inventarse más reglas. Una lista de palabras de
+> barra de estado («Wi-Fi», «batería»…) sería una lista curada que se
+> queda vieja y que además puede casar con el nombre de una carta.
+> Sin `\b` al final a propósito: el OCR pega lo siguiente al reloj
+> —«19:054» era «19:05» y el «4» de «4G»— y con el borde de palabra no
+> casaba. Un nombre de carta no lleva dos puntos entre cifras.
+
+**S1529.1049** · `js/mi-coleccion/escaner.js` · antes de `export function numeroDeLaFranja(texto) {`
+
+> El número impreso de la franja de ABAJO, que viene como «22/99» o
+> «22/99 · Ilus. Shizurow». Se queda con lo de delante de la barra: el 99
+> es cuántas tiene el set, no la carta.
+
+**S1529.1050** · `js/mi-coleccion/escaner.js` · antes de `const t = String(texto || '').normalize('NFKC')`
+
+> ── A ANCHO COMPLETO NO ES UN NÚMERO PARA UNA EXPRESIÓN REGULAR (558b) ──
+>
+> El OCR japonés devuelve las cifras y la barra como las imprime una
+> carta japonesa: «０６６／１０８», a ancho completo. Y `\d` no casa con
+> ０, ni `\/` con ／. O sea que de una carta japonesa salía NULL, la
+> búsqueda se quedaba solo con el nombre y PINGU veía los 23 Charizards
+> en vez del suyo.
+>
+> Aquí NFKC sí es lo que toca —y es lo contrario que en `normalizeSearch`
+> (tanda 557), donde habría roto la comparación—: esto no compara contra
+> la base, EXTRAE un número de un texto leído por una máquina. Pasar
+> ０→0 y ／→/ es exactamente lo que hace falta.
+
+**S1529.1051** · `js/mi-coleccion/estanteria.js` · antes de `const ES_PROMO = /\bpromos?\b/i`
+
+> Cómo se ordenan las 220 expansiones (tanda 409).
+>
+> PINGU, mirando la estantería al lado de la app: «deberían estar
+> ordenadas por eras, y dentro por año, de las más nuevas a las más
+> viejas hacia abajo. Y los sets especiales como los Trainer Kits, los
+> POP Series y estas cosas, abajo del todo porque son especiales».
+>
+> Y una cosa que se QUITA: hasta ahora las que tenías empezadas subían
+> solas arriba del todo. PINGU: «arriba solo si la pones como favorito;
+> si no, se van a agrupar arriba y no tiene sentido». Tiene razón — con
+> cien colecciones empezadas, «arriba» deja de significar nada.
+>
+> Módulo suelto y sin dependencias: así se puede probar la colocación
+> con datos a mano, que es donde están los casos raros (un set sin
+> fecha, una serie sin nombre, un set sin serie).
+> ── LOS SETS «ESPECIALES» YA NO SE SACAN SOLOS (tanda 975) ──
+>
+> Hasta la 975 una lista a mano (series `tk`, `pop`, `np` y nombres como
+> McDonald's, Futsal o Trainer Kit) sacaba esas colecciones de su era y las
+> juntaba en «Sets especiales», al fondo, DIGA LO QUE DIGA EL PANEL: PINGU
+> metía POP Series en su era y la web la seguía enseñando revuelta con todo.
+> PINGU: «que sean todo eras y yo voy moviendo el orden». Ahora cada
+> colección sale en la era que tenga (`serie_id`), y las eras se colocan en
+> /admin → Colecciones, que usa esta misma función.
+> Los PROMOS de una era no son especiales: son de su era (PINGU, al ver
+> la primera versión: «las Black Star Promo de cada era tienen que ir en
+> cada era, la primera»). Lo que hacen es irse al FONDO de la suya, que
+> es donde cae lo primero que salió. Y se fuerza en vez de confiarlo a la
+> fecha porque una colección de promos sigue recibiendo cartas durante
+> años: su fecha dice cuándo EMPEZÓ, no dónde va.
+
+**S1529.1052** · `js/mi-coleccion/estanteria.js` · antes de `function cuando(set) {`
+
+> El año de un set, para ordenar. Sin fecha no se inventa uno: se va al
+> final de su grupo, que es donde menos estorba.
+
+**S1529.1053** · `js/mi-coleccion/estanteria.js` · antes de `export function erasDeEstanteria(sets, eras = null, { vacias = false } = {}) {`
+
+> Las eras de la estantería, en el orden en que se pintan, cada una con sus
+> sets ordenados. LA USAN LA WEB Y /admin (975): lo que se ve en el panel es
+> lo que sale en la web, porque es la misma cuenta.
+>
+> `eras` es el mapa de `tcg_eras`: `serie_id → { nombre, orden, grupo }`
+> (550). Lo que hay ahí se respeta tal cual; lo que no esté sigue como
+> siempre —ordenado por su set más nuevo y rotulado con el nombre del
+> catálogo—. Una era a medio configurar no rompe nada: las puestas a mano van
+> primero, en su orden, y las demás detrás con el suyo de siempre.
+>
+> `grupo` (904, «Otros sets») ya no pinta ningún rótulo: todo son eras al
+> mismo nivel (975). Solo sigue mandando al fondo a las que lo tienen, para
+> que la estantería no cambie hasta que PINGU las coloque; colocar las eras
+> en el panel les quita el grupo a todas.
+>
+> `vacias`: el panel quiere ver también las eras sin colecciones (una recién
+> creada), la web no.
+
+**S1529.1054** · `js/mi-coleccion/estanteria.js` · antes de `for (const e of listaDeEras) {`
+
+> El logo de la era (1363): el de su expansión MÁS NUEVA que lo tenga
+> (TCGGO lo da por expansión, `logo_serie_tcggo`). Sin ninguno, la
+> cabecera sigue siendo solo el nombre.
+
+**S1529.1055** · `js/mi-coleccion/estanteria.js` · antes de `e.sets.sort((a, b) => {`
+
+> El orden a mano gana, y solo entre los que lo tienen: un set con
+> número va antes que uno sin él, y los que no tienen ninguno siguen
+> ordenándose como siempre. Así se puede colocar UNO sin tener que
+> numerar los doscientos.
+
+**S1529.1056** · `js/mi-coleccion/estanteria.js` · antes de `const masNuevo = (sets) => (sets.length ? Math.max(...sets.map(cuando)) : -Infinity)`
+
+> Una era vale lo que vale su set más nuevo: así «Mega Evolución» sale
+> antes que «Escarlata y Púrpura» sin tener que saberse el orden de las
+> eras de memoria, que es otra lista que se queda vieja.
+> Una era vale lo que vale su set MÁS NUEVO, mirando todos y no el
+> primero de la lista: desde que los promos se van al fondo, el primero
+> ya no es el más nuevo si la era SOLO tiene promos.
+
+**S1529.1057** · `js/mi-coleccion/estanteria.js` · antes de `listaDeEras.sort((a, b) => {`
+
+> Y DOS ERAS SIN NINGUNA FECHA NO SE PUEDEN RESTAR (tanda 451): las dos
+> valen `-Infinity`, y `-Infinity - (-Infinity)` es **NaN**. Un
+> comparador que devuelve NaN no ordena: deja el orden que le dé la gana
+> al motor, y encima distinto según cuántas haya. No da ningún error.
+>
+> Pasa de verdad y justo con lo más nuevo: `release_date` no viene en el
+> LISTADO de sets de TCGdex (es un «SetResume»), solo llega cuando se
+> importan las cartas del set o cuando la fase de fechas de
+> `cartas-detalle` llega hasta él — así que las eras recién salidas son
+> precisamente las que pueden estar enteras sin fecha, y caen al fondo.
+> Mientras no tengan fecha no hay forma de saber cuál es más nueva, pero
+> sí se puede dejar un orden ESTABLE en vez de uno al azar.
+
+**S1529.1058** · `js/mi-coleccion/estanteria.js` · antes de `if (a.orden !== null && b.orden !== null && a.orden !== b.orden) return a.orden - b.orden`
+
+> Una era colocada a mano va delante de todas las que no lo están: si
+> compitiera por fecha con las demás, poner una en su sitio obligaría
+> a colocarlas TODAS.
+
+**S1529.1059** · `js/mi-coleccion/estanteria.js` · antes de `export function gruposDeEstanteria(sets, favoritos = new Set(), eras = null) {`
+
+> Los grupos de la estantería: «Tus favoritas» arriba (si hay) y las eras.
+> `favoritos` es un Set de identificadores; sin ninguno no hay grupo: un
+> rótulo encima de nada es ruido.
+
+**S1529.1060** · `js/mi-coleccion/extras.js` · antes de `import { escapeHtml } from '../app.js'`
+
+> IMPORTAR, EXPORTAR Y «MI COLECCIÓN EN UNA IMAGEN», aparte (tanda 1011):
+> lo que arranca desde tres botones que solo tiene quien mira SU colección.
+> mi-coleccion.js escucha esos botones y, al primer toque, baja este módulo
+> y le pasa el botón (`pulsar`); el estado llega en `ctx` (getters: cambia
+> mientras se usa), como en el Panel de la 895.
+
+**S1529.1061** · `js/mi-coleccion/extras.js` · antes de `const carrusel = { indice: 0, datos: null, pintados: new Map(), version: 0 }`
+
+> ── Mi colección en una imagen (tanda 571; cinco dibujos desde la 689) ──
+> El carrusel: un lienzo a la vista y uno escondido por variante, que se
+> pinta la primera vez que se pasa por ella y se copia al visible. Así
+> pasar de una a otra es instantáneo y compartir coge siempre lo que se
+> ve. `window.__mcImagenDatos` y `__mcImagenVariante` quedan a mano para
+> la prueba y para depurar.
+
+**S1529.1062** · `js/mi-coleccion/extras.js` · antes de `if (version !== carrusel.version) return`
+
+> Si mientras se pintaba se cerró y se volvió a abrir con otros
+> datos, lo pintado es de la pintada vieja (la 663): no se guarda.
+
+**S1529.1063** · `js/mi-coleccion/extras.js` · antes de `const valiosas = ctx.masValiosas(3, ls, clave, busca).map((v) => ({`
+
+> Las tres que más valen siguen en los datos (la prueba de la 571 las
+> mira), pero desde la 691 ningún dibujo las pinta: la imagen no va de
+> dinero.
+
+**S1529.1064** · `js/mi-coleccion/extras.js` · antes de `const sets = await ctx.cargarSets().catch(() => null)`
+
+> La expansión más completa: la misma cuenta que el vistazo de
+> Expansiones, y el total oficial del set.
+
+**S1529.1065** · `js/mi-coleccion/extras.js` · antes de `const { cartasDistintas, resumenDelMes, resumenDePokedex, masRepetido, equipoDe6, viajeEnE`
+
+> Lo que cuentan los dibujos (689, 691): el equipo, el perfil, el
+> viaje y la Pokédex. Sin un euro.
+
+**S1529.1066** · `js/mi-coleccion/extras.js` · antes de `const firma = (equipo[0]?.ejemplos?.length ? equipo[0].ejemplos : distintas.slice(0, 3).ma`
+
+> Las tres cartas de firma: las del líder del equipo y, si no, las
+> tres primeras que entraron.
+
+**S1529.1067** · `js/mi-coleccion/fila-filtros.js` · antes de `import { icons } from '../icons.js'`
+
+> LA FILA DE FILTROS, COMO DEX (tanda 1512; para toda lista de cartas desde
+> la 1513). PINGU, con Dex delante: «los botones son más finos, más
+> pequeños… y después los filtros desplazables hacia un lado». Cada botón
+> (Ordenar, Mostrar, Rareza, Tipo, Versión, Precio) abre la MISMA hoja de
+> Filtros de la pantalla enseñando solo sus grupos (`data-hoja`, los de
+> hoja-filtros.js): en el móvil, la hoja de abajo de siempre; en el PC, un
+> desplegable colgado del botón (`show()`, sin modal: la rejilla se ve
+> cambiar mientras tocas).
+>
+> SIN RUEDA (tanda 1523, PINGU: «la rueda es los filtros, pero ya los tenemos
+> a la derecha, cada uno individualizados… que todos los filtros sean del
+> mismo tamaño, con iconos, y cada uno hace una cosa»): lo que solo se abría
+> desde la hoja entera tiene su botón («Expansión», «Más») y, con algo
+> puesto, la fila acaba en «Limpiar». Los mandos que no abren nada (la
+> vista, Apilar, Seleccionar) son de la MISMA pieza, `.mc-boton-filtro`, y
+> cambian al tocarlos.
+>
+> La pieza no sabe de cartas: los grupos y lo que hay puesto los lee del
+> propio panel (lo marcado lleva `aria-checked`/`aria-pressed`), y el rótulo
+> de Ordenar se lo da la pantalla. Una hoja puede tener VARIAS filas (la de la
+> Pokédex y la de un Pokémon, que se repinta entera): lo de la hoja se engancha
+> una vez y cada fila nueva solo engancha sus botones.
+
+**S1529.1068** · `js/mi-coleccion/fila-filtros.js` · antes de `idioma: { texto: 'Idioma', titulo: 'Idioma', grupos: ['idioma'], icono: 'globe' },`
+
+> Los que vivían solo en la hoja entera de la rueda (1523).
+> En Cartas el idioma va suelto (1523): allí no hay «Mostrar» que lo lleve.
+
+**S1529.1069** · `js/mi-coleccion/fila-filtros.js` · antes de `export function puestosEn(grupos) {`
+
+> Cuántas cosas hay puestas en unos grupos: lo marcado que no es «todas».
+> En un grupo de UNA respuesta (radios, y Mostrar) la primera es «Todas» o
+> «Cualquiera» y no cuenta; la opción vacía de un select hecho botones
+> (`data-valor=""`), tampoco; y un precio escrito cuenta uno. Ordenar no
+> cuenta: ordenar no esconde ninguna carta. Desde la 1523, un desplegable de
+> una respuesta (la expansión, la serie) cuenta si no está en «todas», y la
+> lista de expansiones de la columna del PC no cuenta (es el mismo filtro).
+
+**S1529.1070** · `js/mi-coleccion/fila-filtros.js` · antes de `const esPop = () => panel.open && panel.classList.contains('mc-panel-pop')`
+
+> El desplegable del PC se cierra al tocar fuera y con Esc (el foco vuelve a
+> su botón), como un «⋯» (la 1400); en CAPTURA y marcado como hecho, porque
+> Esc también es «subir un nivel» en Mi colección (salir de la expansión).
+> Y sigue a su botón si la página se mueve, o se cierra si se va de la vista.
+
+**S1529.1071** · `js/mi-coleccion/fila-filtros.js` · antes de `export function montarFilaDeFiltros({ caja, panel, botones, rotuloDeOrden = null, preparar`
+
+> `limpiar` (1523): con algo puesto, la fila acaba en «Limpiar». `true` pulsa
+> el «Limpiar» de la hoja; una función, lo que la pantalla haga (Cartas y
+> una expansión quitan también lo escrito en su buscador). Con `buscador`,
+> lo escrito también hace salir «Limpiar»: es la ✕ que había en la barra, y
+> sin ella no quedaba cómo borrarlo de un toque.
+
+**S1529.1072** · `js/mi-coleccion/fila-filtros.js` · antes de `function actualizar({ conPreparar = false } = {}) {`
+
+> `preparar` pinta los grupos que la pantalla mete en la hoja al abrirla
+> (Cartas, Buscar): sin ellos el botón no sabría si tiene algo que enseñar.
+
+**S1529.1073** · `js/mi-coleccion/fila-filtros.js` · antes de `if (panel.open && !panel.matches(':modal') && !panel.classList.contains('mc-panel-pop')) {`
+
+> En la columna del PC ancho (Cartas, filtros-columna.js) la hoja ya está
+> a la vista: el botón lleva hasta su grupo en vez de abrir otra cosa.
+
+**S1529.1074** · `js/mi-coleccion/filtros-columna.js` · antes de `export const CLAVE = 'mc-filtros-columna'`
+
+> Los filtros en una COLUMNA FIJA junto a la rejilla, en el ordenador (738,
+> X14 de la lista de propuestas).
+>
+> En un móvil el panel de filtros es una hoja que tapa la rejilla, y está
+> bien: no hay sitio para los dos. En el ordenador sobra sitio, y abrir una
+> hoja para tocar un chip y cerrarla para ver el resultado es el gesto del
+> móvil llevado a una pantalla donde no hace falta. Ahí el MISMO `<dialog>`
+> se abre sin modal (`show()`) y la hoja lo coloca como columna pegajosa a
+> la izquierda: los filtros ya aplicaban al momento (tanda 714), así que
+> solo cambia dónde se ven.
+>
+> El botón «Filtros» la esconde y la saca, y lo que elijas se recuerda: hay
+> quien prefiere la rejilla a lo ancho.
+
+**S1529.1075** · `js/mi-coleccion/filtros-columna.js` · antes de `export function vaEnColumna({ ancha, guardado }) {`
+
+> ¿Va en columna? Hace falta pantalla ancha con ratón Y no haberla
+> escondido. Puro: lo prueba node.
+
+**S1529.1076** · `js/mi-coleccion/filtros-columna.js` · antes de `if (panel.open) panel.close()`
+
+> Si estaba abierto como hoja (modal), se cierra antes: un `<dialog>`
+> modal no se puede volver no modal sin cerrarlo.
+
+**S1529.1077** · `js/mi-coleccion/filtros-columna.js` · antes de `const antes = panel.ownerDocument?.activeElement`
+
+> `show()` ENFOCA lo primero que se pulsa dentro (748: «Borrar
+> todo») y lo trae a la vista, con el desplazamiento suave de la
+> casa: al cargar en un portátil, la página bajaba sola medio metro.
+> Una columna que aparece no es algo que se haya pedido mirar, así
+> que se deja el foco y la posición donde estaban.
+
+**S1529.1078** · `js/mi-coleccion/filtros-columna.js` · antes de `boton?.addEventListener('click', (e) => {`
+
+> El botón y el ✕: en columna, esconderla o sacarla (y recordarlo); si
+> no, lo de siempre (lo engancha mi-coleccion.js). Van en captura para
+> adelantarse a ese y pararlo.
+
+**S1529.1079** · `js/mi-coleccion/filtros-columna.js` · antes de `panel.addEventListener('cancel', (e) => { if (enColumna()) e.preventDefault() })`
+
+> Esc en un `<dialog>` no modal no hace nada, pero por si acaso: en
+> columna no se cierra con el teclado mientras escribes un precio.
+
+**S1529.1080** · `js/mi-coleccion/filtros.js` · antes de `import { rarezaCrudaDeCarta } from '../rarezas-nombres.js'`
+
+> Ordenar y filtrar TU colección (tanda 449).
+>
+> La ÚNICA importación de este fichero es `rarezas-nombres.js` (tanda
+> 523), y entra porque ese módulo no importa NADA: ni DOM, ni Supabase, ni
+> una clase de CSS —de eso se trataba al sacarlo de `rarezas.js` en la
+> 510—, así que esto se sigue probando en Node tal cual. Lo que trae es la
+> cadena de columnas de la rareza, y tiene que ser LA MISMA que usa el
+> rótulo: si el filtro mira una columna y la ficha otra, el chip dice una
+> rareza y la carta de al lado dice otra.
+
+**S1529.1081** · `js/mi-coleccion/filtros.js` · antes de `import { casaDe, leerGradeo, OTRA } from './gradeo.js'`
+
+> Y `gradeo.js`, por lo mismo: no importa nada, así que esto se sigue
+> probando en Node (tanda 564).
+
+**S1529.1082** · `js/mi-coleccion/filtros.js` · antes de `export const ORDENES_COLECCION = [`
+
+>
+> PINGU, con Dex delante: «ordenado por fecha de salida, nombre,
+> ilustrador, número de la Pokédex, precio, cuántas tienes y tipo de
+> energía; y filtrar por estado, notas, tipo de carta, tipo de energía,
+> tipo de entrenador y rareza».
+>
+> VIVE AQUÍ Y NO EN js/mi-coleccion.js por el mismo motivo que
+> `orden.js`: lo que decide un orden es aritmética, y la aritmética no
+> necesita un navegador para equivocarse. Sin DOM se puede probar en
+> Node, caso por caso, en un segundo.
+>
+> ── LO QUE NO SE SABE VA AL FINAL, MIRE COMO SE MIRE ──
+>
+> Y esto es lo único de este fichero que no es obvio. Casi todos estos
+> datos —ilustrador, número de Pokédex, tipo de energía— los rellena la
+> función programada `cartas-detalle` carta a carta, así que en cualquier
+> momento hay cartas que todavía no lo tienen. Si una carta sin
+> ilustrador se ordenara como si su ilustrador fuera la cadena vacía,
+> saldría LA PRIMERA al ordenar por ilustrador — y el que mira entiende
+> «estas son las de ese ilustrador», que es mentira.
+>
+> Por eso el orden no es un comparador: es una CLAVE más un sentido. Las
+> claves que no se saben se apartan antes de comparar y se pegan al final
+> en los dos sentidos. Un `reverse()` de la lista ya ordenada —que es lo
+> que hacía antes el botón «Al revés»— las subiría arriba del todo.
+
+**S1529.1083** · `js/mi-coleccion/filtros.js` · antes de `const SENTIDO_NATURAL = {`
+
+> El sentido que trae puesto cada orden al elegirlo. No es un capricho:
+> «precio» se mira de más caro a más barato y «nombre» de la A a la Z, y
+> obligar a tocar DOS controles para ver lo normal es el tipo de detalle
+> que hace que una pantalla parezca torpe.
+
+**S1529.1084** · `js/mi-coleccion/filtros.js` · antes de `function claveDe(orden, linea, ayudas) {`
+
+> `null` quiere decir «no se sabe» y es DISTINTO de 0 o de ''. Es la regla
+> de la tanda 319 llevada al orden: un defecto que convierte «no me lo han
+> dado» en «me han dado cero» miente en la pantalla.
+
+**S1529.1085** · `js/mi-coleccion/filtros.js` · antes de `function desempate(a, b, ayudas) {`
+
+> El desempate SIEMPRE es el mismo: expansión y número impreso. Sin él,
+> dos cartas con el mismo ilustrador salen en el orden en que vinieran de
+> la base, que cambia entre cargas — y una lista que se baraja sola
+> parece rota aunque esté bien ordenada.
+
+**S1529.1086** · `js/mi-coleccion/filtros.js` · antes de `const con = lineas.map((l) => ({ l, k: claveDe(orden, l, ayudas) }))`
+
+> Se calcula la clave UNA vez por línea y no dentro del comparador: un
+> `sort` llama al comparador O(n log n) veces, y `valor()` mira precios
+> y multiplica. Con mil cartas eran diez mil cuentas repetidas.
+
+**S1529.1087** · `js/mi-coleccion/filtros.js` · antes de `sabidas.sort((x, y) => vuelta * (comparaClaves(x.k, y.k) || desempate(x.l, y.l, ayudas)))`
+
+> El desempate va TAMBIÉN en el sentido elegido (1257, Sergio por PINGU:
+> «ascendente o descendente, no cambia»): buscando «Charizard», casi todas
+> las de una expansión se llaman igual y solo las separa el número; con el
+> desempate siempre hacia arriba, las dos listas salían idénticas.
+
+**S1529.1088** · `js/mi-coleccion/filtros.js` · antes de `export const GRUPOS_FILTRO = [`
+
+> ── LOS GRUPOS DE CHIPS ──
+>
+> Cada grupo saca de una línea los valores que le tocan, y los chips se
+> pintan con lo que SALE de tu colección: una lista escrita a mano ofrece
+> rarezas que no tienes y se queda sin las que salgan mañana (la lección
+> de la tanda 323). Si de un grupo sale un solo valor, no se pinta: un
+> filtro con una opción no filtra nada.
+>
+> `de` devuelve SIEMPRE un array, y vacío cuando no se sabe. Eso hace que
+> una carta sin ilustrador no case con ningún chip de ilustrador, que es
+> lo correcto: no es que no tenga, es que no lo sabemos, y meterla en un
+> cajón «sin ilustrador» la mezclaría con las que de verdad no llevan.
+
+**S1529.1089** · `js/mi-coleccion/filtros.js` · antes de `{ id: 'entrenador', nombre: 'Tipo de entrenador', de: (l, c, a) => (c?.trainer_type ? [a.e`
+
+> Supporter, objeto, herramienta, estadio. Es un dato de DETALLE, así
+> que solo lo tienen las cartas que `cartas-detalle` ya ha engordado —
+> y por eso el grupo aparece y desaparece según lo que lleve curado.
+
+**S1529.1090** · `js/mi-coleccion/filtros.js` · antes de `{ id: 'rareza', nombre: 'Rareza', de: (l, c, a) => (rarezaCrudaDeCarta(c) ? [a.rarezaEs(ra`
+
+> La rareza sale de `rarity_en` cuando la hay (tanda 523), igual que el
+> rótulo y la marca: si no, el chip dice «Rara Híper» de una carta que
+> la ficha de al lado rotula «Rara Arcoíris».
+
+**S1529.1091** · `js/mi-coleccion/filtros.js` · antes de `{ id: 'notas', nombre: 'Notas', de: (l) => [String(l.notas || '').trim() ? 'Con nota' : 'S`
+
+> Aquí SÍ hay dos cajones de verdad y no un «no se sabe»: una nota la
+> escribes tú, así que «sin nota» es un hecho y no una laguna.
+
+**S1529.1092** · `js/mi-coleccion/filtros.js` · antes de `{ id: 'ilustrador', nombre: 'Ilustrador', de: (l, c) => (c?.illustrator ? [String(c.illust`
+
+> El ilustrador (tanda 574). PINGU: «poder filtrar por artista». Es un
+> dato de DETALLE —solo lo tienen las cartas engordadas—, así que el
+> grupo aparece cuando hay al menos dos ilustradores en tu colección.
+
+**S1529.1093** · `js/mi-coleccion/filtros.js` · antes de `{`
+
+> Por casa, no por nota (tanda 564). «Mis PSA» es la pregunta que se
+> hace; «mis PSA 10» ya la contesta mirar los cuatro que salen. Y antes
+> de la 563 esto no se podía ni plantear: el gradeo era texto libre, así
+> que los chips habrían sido «CGC 10», «cgc10» y «Beckett 9'5» como tres
+> cosas distintas. Como las notas, aquí «Sin gradear» es un HECHO y no
+> una laguna: el gradeo lo escribes tú.
+
+**S1529.1094** · `js/mi-coleccion/filtros.js` · antes de `for (const g of GRUPOS_FILTRO) {`
+
+> Dentro de un grupo SUMAN (quiero Agua o Fuego) y entre grupos RESTAN
+> (Agua y rara). Al revés no serviría de nada: elegir dos rarezas daría
+> cero resultados siempre.
+
+**S1529.1095** · `js/mi-coleccion/filtros.js` · antes de `export const FILTROS_CATALOGO = [`
+
+> ══════════════════════════════════════════════════════════════════
+> BUSCAR EN EL CATÁLOGO (tanda 450)
+> ══════════════════════════════════════════════════════════════════
+>
+> Y aquí la diferencia que lo cambia todo: en TU colección se filtra en
+> memoria, porque las cartas ya están en la página. En el catálogo hay
+> 21.000 y la consulta trae 120, así que **filtrar después de traerlas
+> sería filtrar la muestra, no el catálogo**: pedir «Pikachu» y luego
+> quedarse con las de fuego daría las de fuego DE LAS 120 PRIMERAS por
+> nombre, no las de fuego que hay. Estos filtros van en la consulta.
+>
+> De dónde salen las opciones. En la colección salen de lo que tienes; en
+> el catálogo no hay nada de donde sacarlas, así que salen de los mapas
+> de traducción de `js/carta-traducciones.js` — que es donde ya están
+> escritas y traducidas—. No es una lista a mano NUEVA: es la que ya
+> había, y añadir un tipo allí lo añade aquí.
+>
+> Lo que eso deja fuera: una rareza que TCGdex invente mañana y que nadie
+> haya traducido todavía no sale como chip. La carta se sigue
+> encontrando —el filtro simplemente no la ofrece—, que es la forma suave
+> de quedarse viejo. Es la lección de la tanda 323 con su mordida
+> aceptada, y por eso la prueba comprueba que la lista SALE del mapa y no
+> de una copia.
+
+**S1529.1096** · `js/mi-coleccion/filtros.js` · antes de `{ id: 'rarity', nombre: 'Rareza', columna: 'rarity', prefiere: 'rarity_en', mapa: 'RAREZAS`
+
+> `prefiere` es la columna que manda cuando la hay (tanda 523):
+> `rarity_en` es el inglés exacto de Scrydex y `rarity` la rareza gruesa
+> de TCGdex. La columna que se CONSULTA sigue siendo `rarity`, porque
+> los chips de Buscar salen del mapa de TCGdex y la consulta filtra por
+> esa; `prefiere` solo lo miran los dos caminos EN MEMORIA.
+
+**S1529.1097** · `js/mi-coleccion/filtros.js` · antes de `export const ORDENES_CATALOGO = [`
+
+> Los órdenes del catálogo NO son los de tu colección: aquí no hay ni
+> precio de compra ni «cuántas tienes» ni fecha en que la añadiste,
+> porque la carta no es tuya. Ofrecer un criterio que no puede ordenar
+> nada es peor que no ofrecerlo.
+
+**S1529.1098** · `js/mi-coleccion/filtros.js` · antes de `export function ordenarCartas(cartas, orden, sentido, ayudas) {`
+
+> Una CARTA, no una línea de tu colección: aquí no hay `cantidad` ni
+> `created_at`. Se reaprovecha `ordenarLineas` envolviendo cada carta en
+> algo que se le parezca, porque lo que hay que defender —que lo que no
+> se sabe va al final— es exactamente lo mismo y no vale la pena tener
+> dos copias de esa regla.
+
+**S1529.1099** · `js/mi-coleccion/filtros.js` · antes de `export const MAPA_DE_GRUPO = { category: 'categoriaEs', types: 'tipoEs', trainer_type: 'en`
+
+> ── Los mismos filtros, DENTRO de un Pokémon (tanda 453) ──
+>
+> PINGU: «cuando entras a un Pokémon en la Pokédex no hay filtros; debería
+> haber los mismos que en buscar, porque dentro de un Pokémon también
+> puede haber distintas rarezas y tipos».
+>
+> Son los mismos cuatro grupos, pero las OPCIONES salen de otro sitio y
+> eso cambia la pantalla entera. En Buscar salen de los mapas de
+> traducción porque no hay nada de donde sacarlas —el catálogo son 21.000
+> cartas y la consulta trae 120—; aquí las cartas de la especie están
+> TODAS en memoria, así que salen de ellas.
+>
+> Y eso es mejor, no solo más barato: dentro de un Pikachu, ofrecer
+> «Entrenador» o «Estadio» sería ofrecer un filtro que deja la pantalla en
+> blanco siempre. Con la regla de siempre —un grupo con menos de dos
+> valores no se pinta— lo que queda es justo lo que distingue a unas
+> cartas de otras de ese Pokémon: casi siempre la rareza, y a veces el
+> tipo de energía.
+
+**S1529.1100** · `js/mi-coleccion/filtros.js` · antes de `export function crudosDeGrupo(carta, g) {`
+
+> SE AGRUPA POR EL RÓTULO, NO POR EL VALOR CRUDO (tanda 455), y esto no es
+> cosmético. PINGU mandó una captura de Bulbasaur con los chips
+> «Pokémon · Pokémon», «Planta · Planta» y «Común · Común · Ninguno ·
+> None»: cada uno dos veces, y uno de ellos en inglés.
+>
+> El motivo es de los que no dan error: **TCGdex TRADUCE LOS ENUMS**. Si
+> pides el catálogo en español te devuelve `category: 'Pokémon'` y
+> `rarity: 'Común'`; en inglés, `'Pokemon'` y `'Common'`. Es la lección de
+> la tanda 334, que se aprendió con los NOMBRES y vale igual para los
+> enums. Como el catálogo se ha ido importando en varios momentos y en
+> varios idiomas, la columna tiene las dos formas mezcladas — y agrupando
+> por el valor crudo salen dos chips que dicen lo mismo.
+>
+> Así que la clave es el RÓTULO TRADUCIDO y cada rótulo se queda con TODAS
+> las formas crudas que ha visto. Eso arregla las dos mitades a la vez: ya
+> no hay chips repetidos, y pulsar «Común» encuentra también las que están
+> guardadas como `Common`, que antes se quedaban fuera sin que nada lo
+> dijera.
+> Los valores crudos de una carta para un grupo, en UN solo sitio: la
+> columna preferida si la trae y la de siempre si no. Lo usan los dos
+> caminos en memoria —montar los chips y filtrar con ellos—, y tienen que
+> usar el mismo o un chip que existe no encuentra sus cartas.
+
+**S1529.1101** · `js/mi-coleccion/filtros.js` · antes de `for (const v of crudos) {`
+
+> Un campo a null no es un cajón: es que `cartas-detalle` todavía no
+> ha llegado a esa carta. Meterla en un «sin rareza» la mezclaría
+> con las que de verdad no llevan.
+
+**S1529.1102** · `js/mi-coleccion/filtros.js` · antes de `export function pasaFiltrosDeCarta(carta, puestos, ayudas = {}) {`
+
+> Lo que se guarda al pulsar un chip es el RÓTULO, y aquí se compara contra
+> el rótulo de la carta: así da igual en qué idioma se importara su fila.
+
+**S1529.1103** · `js/mi-coleccion/filtros.js` · antes de `export function pasaFiltrosCrudos(carta, puestos) {`
+
+> La versión vieja, que compara contra el valor crudo. La usa el buscador
+> del catálogo, que filtra EN LA CONSULTA y por tanto manda valores
+> crudos.
+
+**S1529.1104** · `js/mi-coleccion/gestos-ficha.js` · antes de `export const UMBRAL = { lado: 60, cerrar: 110, subir: 60 }`
+
+> LA FICHA SE MANEJA CON EL DEDO (720: N5 y N6 de la lista, elegidas por
+> PINGU). Para ver la carta de al lado había que acertar con la flechita
+> de arriba; ahora:
+>
+>  · N5 — deslizar a un lado pasa a la carta de al lado (la misma que la
+>    flecha: `abrirVecino`), arrastrar la hoja hacia abajo la cierra y
+>    hacia arriba la abre entera.
+>  · N6 — al abrirla desde la rejilla, la carta CRECE desde su hueco hasta
+>    la ficha, con las transiciones de vista del navegador. Sin ellas, o
+>    con «menos movimiento», se abre sin animar.
+>
+> Va con eventos TÁCTILES y no de puntero a propósito: un `pointermove`
+> deja de llegar (llega un `pointercancel`) en cuanto el navegador decide
+> que el dedo desplaza la hoja, y entonces no hay forma de saber cuánto
+> se ha arrastrado. Los táctiles siguen llegando.
+> Los umbrales, en píxeles. Un gesto que no llega no hace nada: con el
+> dedo se tiembla, y un temblor no puede cambiar de carta.
+
+**S1529.1105** · `js/mi-coleccion/gestos-ficha.js` · antes de `export function decidirGesto({ dx, dy }, { arriba = true } = {}) {`
+
+> Qué ha sido el gesto. Pura, para poder probarla sin dedo.
+> `arriba`: si la hoja estaba en lo alto al empezar. Arrastrar hacia abajo
+> a media hoja es leer, no cerrar.
+
+**S1529.1106** · `js/mi-coleccion/gestos-ficha.js` · antes de `if (ax >= UMBRAL.lado && ax > ay * 2) return dx < 0 ? 'siguiente' : 'anterior'`
+
+> Claramente de lado: más del doble de lo que se ha movido en vertical
+> (con la mitad, al bajar leyendo en diagonal saltaba de carta).
+
+**S1529.1107** · `js/mi-coleccion/gestos-ficha.js` · antes de `const AJENO = 'input, textarea, select, [contenteditable], .mc-ed-historial, #mcEdHistoria`
+
+> Donde el dedo hace OTRA cosa: escribir, elegir en un desplegable, o
+> leer la gráfica, que se lee arrastrando a lo ancho (661, F3).
+
+**S1529.1108** · `js/mi-coleccion/gestos-ficha.js` · antes de `export function seDesplazaDeLado(el, hasta, { win = window } = {}) {`
+
+> Lo que se desliza de lado por dentro (las tarjetas de precio, las chapas):
+> ahí el dedo de lado mueve ESO, no cambia de carta (920, PINGU: «te pasa a
+> la siguiente carta, no te pasa el precio»). Abajo sigue cerrando.
+
+**S1529.1109** · `js/mi-coleccion/gestos-ficha.js` · antes de `export function engancharGestos(hoja, acciones, { win = window } = {}) {`
+
+> Con una HOJA DENTRO abierta (921: la versión o tus copias, en el móvil),
+> el dedo es de ella: abajo la cierra a ella y no a la ficha, y de lado no
+> pasa de carta. `acciones.subhoja()` dice cuál está abierta; tocar su velo
+> también cuenta como tocarla.
+
+**S1529.1110** · `js/mi-coleccion/gestos-ficha.js` · antes de `if (inicio.arriba && dy > 0 && dy > Math.abs(dx)) {`
+
+> Hacia abajo y desde arriba: la hoja SIGUE al dedo, que es lo que dice
+> que soltarla la va a cerrar. Se le quita el gesto al navegador solo
+> aquí (para todo lo demás, la hoja se desplaza como siempre).
+
+**S1529.1111** · `js/mi-coleccion/gestos-ficha.js` · antes de `export function entrarPorElLado(el, paso, { win = window } = {}) {`
+
+> La carta entra por el lado del que viene. Con un temporizador detrás y
+> no con `animationend`: con «menos movimiento» la animación no corre, el
+> evento no llega y la clase se quedaría puesta (la 313).
+
+**S1529.1112** · `js/mi-coleccion/gestos-ficha.js` · antes de `let ultimoOrigen = null`
+
+> N6: la carta crece desde su hueco. `abrir` pinta la ficha; dentro de la
+> transición se le pasa el nombre de la carta de la rejilla a la de la
+> ficha, que es lo que hace que el navegador anime la una hasta la otra.
+
+**S1529.1113** · `js/mi-coleccion/gestos-ficha.js` · antes de `const limpiar = () => {`
+
+> Al acabar —o al fallar: una transición se puede saltar— el nombre se
+> quita. Dos elementos con el mismo nombre a la vez rompen la SIGUIENTE.
+
+**S1529.1114** · `js/mi-coleccion/gestos-ficha.js` · antes de `export function volverAlHueco(cerrar, { doc = document, win = window } = {}) {`
+
+> Y al cerrar, VUELVE (796, MV12): la foto de la ficha encoge hasta el hueco
+> del que salió, si ese hueco sigue en la página y a la vista. Si no —la
+> rejilla se repintó, o la carta quedó fuera de pantalla—, se cierra sin más:
+> volar hacia un sitio que no se ve es peor que no volar.
+
+**S1529.1115** · `js/mi-coleccion/gradeo.js` · antes de `function mitades(hasta) {`
+
+> Las casas de gradeo y su escala (tanda 563).
+>
+> PINGU: «gradeo, que te deje elegir dos cosas, la casa —CGC, Beckett,
+> PSA— y luego la nota en desplegable. Pero tiene que ir con, por
+> ejemplo, PSA son números redondos pero también tiene algunos
+> decimales, Beckett va con decimales. Depende de la casa».
+>
+> Era un campo de texto libre de 20 caracteres con «CGC 10» de ejemplo,
+> así que lo que había escrito dentro era lo que a cada uno le hubiera
+> parecido: «psa10», «Beckett 9'5», «grado 9». Un dato que luego se
+> quiere FILTRAR o CONTAR —«enséñame mis PSA 10»— no puede ser prosa.
+>
+> ── POR QUÉ CADA CASA TIENE SU LISTA Y NO HAY UNA COMÚN ──
+>
+> Porque las escalas NO son la misma con otro nombre, y ofrecer una nota
+> que la casa no da sería lo mismo que ofrecer una versión que de esa
+> carta no se ha impreso (la lección de `variantes.js`): la colección
+> acabaría diciendo que tienes un «PSA 9,5» que no existe.
+>
+>   · PSA va en números ENTEROS del 1 al 10 y tiene UNA sola media nota,
+>     el 1.5. Más «Authentic», que es «es de verdad, pero sin nota».
+>   · Beckett (BGS) va de medio en medio del 1 al 10, y por encima del 10
+>     está la Black Label, que es un 10 con los cuatro subgrados a 10.
+>   · CGC va de medio en medio y baja hasta el 0.5; su tope es la
+>     «Perfect 10», que es su equivalente a la Black Label.
+>   · SGC y ACE van de medio en medio del 1 al 10.
+>
+> ── LA NOTA SE ESCRIBE CON PUNTO, NO CON COMA ──
+>
+> Contra la norma de la casa de escribir en español, y a propósito: «9.5»
+> no es un número que se calcule, es el NOMBRE que la casa le ha dado a
+> la nota y lo que lleva impreso la cápsula. Escribir «BGS 9,5» sería
+> traducir una etiqueta.
+>
+> Sin DOM y sin Supabase: se prueba en Node.
+> De 10 a `hasta`, de medio en medio. Sale más barato que escribir las
+> veinte a mano y, sobre todo, no se puede uno saltar una.
+
+**S1529.1116** · `js/mi-coleccion/gradeo.js` · antes de `{ id: 'PSA', nombre: 'PSA', notas: ['10', '9', '8', '7', '6', '5', '4', '3', '2', '1.5', '`
+
+> `nombre` es cómo se lee en el desplegable; `id` es lo que se guarda y
+> lo que lleva la cápsula impreso.
+
+**S1529.1117** · `js/mi-coleccion/gradeo.js` · antes de `export const OTRA = 'otra'`
+
+> El valor del desplegable de casa cuando lo que hay guardado no lo
+> entendemos. No es una casa: es «déjame escribirlo a mano».
+
+**S1529.1118** · `js/mi-coleccion/gradeo.js` · antes de `export function escribirGradeo(casa, nota) {`
+
+> Lo que se guarda en la columna `gradeo`, que sigue siendo UN texto.
+> Dos columnas habrían pedido una migración y, sobre todo, habrían
+> dejado sin sentido lo que ya hay escrito ahí.
+
+**S1529.1119** · `js/mi-coleccion/gradeo.js` · antes de `export function leerGradeo(txt) {`
+
+> Y de vuelta. Lo que no se entiende NO se tira ni se corrige: vuelve
+> como `otra` con su texto intacto, para que el desplegable pueda
+> ofrecerlo tal cual. Un `<select>` cuyo valor no está entre sus
+> opciones se queda con la primera y al guardar escribe ESA (tanda 472):
+> aquí eso le cambiaría a alguien el PSA 10 por un «BGS 10 Black Label».
+
+**S1529.1120** · `js/mi-coleccion/grafica-valor.js` · antes de `import { escapeHtml } from '../html.js'`
+
+> La gráfica del valor de la colección (tanda 377).
+>
+> SVG a mano y sin librería: son dos `path` y seis etiquetas, y meter
+> una dependencia de gráficas en el cliente rompería la norma de la casa
+> (vanilla, sin build, sin npm) por una línea quebrada.
+>
+> No toca el DOM: devuelve HTML. Así se puede probar en Node.
+
+**S1529.1121** · `js/mi-coleccion/grafica-valor.js` · antes de `const pct1 = new Intl.NumberFormat('es-ES', { minimumFractionDigits: 1, maximumFractionDig`
+
+> El porcentaje, en español: `toFixed` escribe «50.0» con PUNTO, y en
+> una web donde el euro sale «50,00 €» eso canta. Un formateador y no
+> un `replace('.', ',')`, que se lleva por delante el separador de
+> miles el día que alguien tenga una colección que suba un 1.200 %.
+
+**S1529.1122** · `js/mi-coleccion/grafica-valor.js` · antes de `const ANCHO = 600`
+
+> El alto es fijo y el ancho se estira: dentro va un `viewBox`, así que
+> el dibujo se escala solo con la caja que lo contenga.
+
+**S1529.1123** · `js/mi-coleccion/grafica-valor.js` · antes de `const MARGEN = { arriba: 14, abajo: 14, izq: 0, der: 84 }`
+
+> El de la derecha (653) es el CANAL de las cifras de la rejilla, como en
+> TCGGO: el 14 % del ancho, que en un móvil de 390 px son unos 50 px —lo
+> que mide «186,33 €» en letra pequeña—. La marca del último día cae al
+> borde de la línea, justo antes del canal.
+
+**S1529.1124** · `js/mi-coleccion/grafica-valor.js` · antes de `const ejeConCentimos = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR'`
+
+> La cifra de una raya de la rejilla (747). El canal mide lo que «186,33 €»
+> y una colección de cinco cifras no cabía: «15.042,36 €» se salía por la
+> derecha y en el móvil la página entera se iba de ancho. Para leer la
+> rejilla los céntimos sobran a partir de mil (la cifra exacta la dice la
+> cabecera y el globo), y el punto de los miles va SIEMPRE: el español no
+> lo pone a cuatro cifras y «8390» al lado de «15.042» parece otra unidad.
+
+**S1529.1125** · `js/mi-coleccion/grafica-valor.js` · antes de `const ejeCorto = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', nota`
+
+> Y desde las seis cifras, en corto («600,9 mil €», «1,2 M €»): ni sin
+> céntimos cabe en el canal.
+
+**S1529.1126** · `js/mi-coleccion/grafica-valor.js` · antes de `export const RANGOS = [`
+
+> ── EN CUÁNTOS DÍAS SE MIRA (tanda 464) ──
+>
+> PINGU, con la app de Collectr delante: «quiero que pongas en cuántos
+> días quieres ver el gráfico: uno, siete días, un mes, tres meses, seis
+> meses o MAX».
+>
+> `dias: null` es MAX y significa «todo lo que haya», que no es lo mismo
+> que un número muy grande: el día que la colección tenga tres años, MAX
+> los enseña sin que nadie toque esta tabla.
+
+**S1529.1127** · `js/mi-coleccion/grafica-valor.js` · antes de `export const RANGOS_CARTERA = [`
+
+> LOS DE LA CARTERA (748, la C1 de su maqueta): cinco y con «un año», que
+> en un Panel se lee mejor que «1D» y «3M». La tabla de arriba se queda
+> para quien la pide entera.
+
+**S1529.1128** · `js/mi-coleccion/grafica-valor.js` · antes de `export function diasDelRango(dias, rango) {`
+
+> Los días que entran en un rango. El corte se hace por FECHA y no por
+> cuántos puntos hay: con una foto al día son lo mismo, pero el día que
+> falte una —un despliegue, una noche sin cron— «los últimos 7 puntos»
+> serían diez días y el rótulo mentiría.
+>
+> Y se añade el ÚLTIMO punto de antes del corte, si lo hay: sin él, una
+> serie con huecos empieza la línea a mitad del hueco y parece que la
+> colección no existía. Eso NO cambia el rótulo —sigue diciendo los días
+> que se piden— pero sí dibuja la línea desde el borde.
+
+**S1529.1129** · `js/mi-coleccion/grafica-valor.js` · antes de `const i = dias.indexOf(dentro[0])`
+
+> El punto de ANTES del corte solo se añade si dentro no hay ninguno
+> justo en el borde — o sea, si falta la foto de ese día. Añadirlo
+> siempre alargaba el tramo un día de más y el rótulo decía «los
+> últimos 2 días» con «1D» puesto.
+
+**S1529.1130** · `js/mi-coleccion/grafica-valor.js` · antes de `return []`
+
+> Menos de dos puntos no es una línea: se devuelve vacío y quien
+> pregunta apaga ese rango. Dibujar un punto suelto diría «no ha
+> cambiado nada», que es otra cosa que «no lo sabemos» (la 319).
+
+**S1529.1131** · `js/mi-coleccion/grafica-valor.js` · antes de `export function resumenDeValor(filas, { ahora = null } = {}) {`
+
+> Qué se enseña de una serie de días. Suelto de lo que la dibuja porque
+> es lo único que puede estar mal de verdad.
+
+**S1529.1132** · `js/mi-coleccion/grafica-valor.js` · antes de `if (typeof ahora === 'number' && Number.isFinite(ahora)) {`
+
+> El valor de AHORA pisa al del último punto si es de hoy, y se añade
+> como punto nuevo si no. Es lo que pasa cuando añades una carta a
+> mediodía: la foto de esta madrugada ya no dice la verdad, y la
+> pantalla no puede enseñar dos totales distintos de lo mismo.
+> Y SIN NINGUNA FOTO TODAVÍA, el de ahora es el primer punto (651).
+> PINGU: «aunque añadas una carta, se debería ver el gráfico de lo que
+> vale tu colección». Antes, sin filas, no había ni gráfica ni cifra.
+
+**S1529.1133** · `js/mi-coleccion/grafica-valor.js` · antes de `const pct = primero.valor > 0 ? (cambio / primero.valor) * 100 : null`
+
+> El porcentaje NO se calcula desde cero: una colección que empieza en
+> 0 € y llega a 40 no ha subido «infinito por ciento», ha subido 40 €.
+
+**S1529.1134** · `js/mi-coleccion/grafica-valor.js` · antes de `sinPrecio: ultimo.sinPrecio,`
+
+> Cuántas cartas seguían sin precio el último día. Sin esto, un
+> salto en la gráfica no se distingue de «ese día se curaron 200
+> precios», que es lo que va a pasar las primeras semanas.
+
+**S1529.1135** · `js/mi-coleccion/grafica-valor.js` · antes de `const tono = (cambio) => (cambio > 0 ? 'sube' : cambio < 0 ? 'baja' : 'igual')`
+
+> El tono de un tramo: sube, baja o igual. Es una CLASE y no un color,
+> porque el color lo pone la hoja (y cambia con el tema).
+
+**S1529.1136** · `js/mi-coleccion/grafica-valor.js` · antes de `function chipsHtml(diasTodos) {`
+
+> ── LOS CHIPS DE 7 Y 30 DÍAS (653) ──
+> PINGU, con la ficha de TCGGO delante: «hay un porcentaje de que ha
+> bajado en los últimos 7 días». Son dos lecturas fijas que no dependen
+> del rango puesto: con MAX elegido se sigue sabiendo qué ha hecho la
+> colección esta semana y este mes, que es lo que se mira de un vistazo.
+> Un chip solo sale si el histórico CUBRE sus días: con tres días de
+> fotos, «30 d: +20 %» afirmaría un mes que no existe (la lección de la
+> 319, otra vez: lo que no se sabe no se pinta).
+
+**S1529.1137** · `js/mi-coleccion/grafica-valor.js` · antes de `function marcaHtml(xPct, yPct) {`
+
+> La marca del último día, en HTML y no en el SVG (653): el SVG se estira
+> con `preserveAspectRatio="none"`, así que un `<circle>` dentro sale
+> ovalado en una pantalla ancha. Un `<span>` colocado en tanto por ciento
+> mide lo mismo en todas. Las dos coordenadas van en un `style=` porque
+> son DATOS, no estilo (la excepción que CLAUDE.md declara para `--i`).
+
+**S1529.1138** · `js/mi-coleccion/grafica-valor.js` · antes de `export function graficaHtml(filas, { ahora = null, rango = RANGO_POR_DEFECTO, nombre = 'tu`
+
+> `ahora` es lo que vale la colección EN ESTE MOMENTO: la misma suma
+> que enseña la cifra de arriba de la página.
+>
+> Y no es un adorno. La foto diaria se toma a las 4:07, así que si la
+> gráfica se encabezara con el último punto guardado, la pantalla
+> enseñaría DOS números distintos de lo mismo —768 € arriba y 534 en la
+> gráfica— y nadie sabría cuál creerse. Con `ahora`, el número grande es
+> el de arriba y el histórico solo aporta la DIFERENCIA, que es para lo
+> que está.
+> `nombre` (662): de qué es el valor, para el rótulo accesible. Por
+> defecto «tu colección»; la expansión abierta pasa «esta expansión».
+
+**S1529.1139** · `js/mi-coleccion/grafica-valor.js` · antes de `if (!r.bastante) {`
+
+> Con un solo día no hay línea que dibujar, y una línea plana de un
+> punto diría «no ha cambiado nada» cuando lo que pasa es que todavía
+> no sabemos nada. Son dos cosas distintas (la lección de la 319).
+
+**S1529.1140** · `js/mi-coleccion/grafica-valor.js` · antes de `const unico = r.dias[0]`
+
+> Con UN punto (651) se enseña lo que vale HOY, con su punto en la
+> gráfica. Sin la explicación de debajo (653): PINGU, «todo eso lo
+> quitaría porque no es necesaria». El rótulo «hoy» y un punto solo
+> ya dicen que la línea empieza mañana.
+
+**S1529.1141** · `js/mi-coleccion/grafica-valor.js` · antes de `const hay = RANGOS.map((x) => ({ ...x, dias: diasDelRango(r.dias, x.id) }))`
+
+> QUÉ RANGOS SE PUEDEN PEDIR: los que tengan dos puntos. Un botón que
+> no lleva a ninguna parte miente, así que el que no tiene datos se
+> apaga en vez de enseñar un hueco.
+
+**S1529.1142** · `js/mi-coleccion/grafica-valor.js` · antes de `const span = max - min || 1`
+
+> Un margen arriba y abajo para que la línea no bese los bordes; y si
+> todos los días valen igual, el rango es 1 para no dividir por cero.
+
+**S1529.1143** · `js/mi-coleccion/grafica-valor.js` · antes de `const cuantosDias = Math.max(`
+
+> CUÁNTOS DÍAS ABARCA DE VERDAD, que es lo que dice Collectr («in the
+> last 151 days») y es más honesto que el nombre del rango: con MAX
+> puesto y dos semanas de historia, «todo» no dice nada y «en los
+> últimos 14 días» sí.
+
+**S1529.1144** · `js/mi-coleccion/grafica-valor.js` · antes de `const alturas = max === min ? [max] : [max, (max + min) / 2, min]`
+
+> ── LA REJILLA Y LOS EJES (653) ──
+> PINGU, con la gráfica de TCGGO delante: «me gustaría que fuese más
+> visual». Lo que la hace legible no es más color: son tres rayas con su
+> cifra —máximo, medio, mínimo— y las fechas debajo. Las rayas van en el
+> SVG (una horizontal se estira bien); las cifras y las fechas son HTML
+> colocado en tanto por ciento, porque el texto de un SVG estirado sale
+> deformado. Con todos los días iguales solo hay una raya: tres rótulos
+> con la misma cifra dirían tres veces lo mismo.
+
+**S1529.1145** · `js/mi-coleccion/grafica-valor.js` · antes de `const medio = dias[Math.floor((dias.length - 1) / 2)]`
+
+> Las fechas: la primera y la última siempre; la del medio solo si el
+> tramo es largo (con tres días, tres fechas se pisan en un móvil).
+
+**S1529.1146** · `js/mi-coleccion/grafica-valor.js` · antes de `const puntosLectura = dias.map((d, i2) => [d.dia.slice(0, 10), Number(d.valor.toFixed(2)),`
+
+> Los puntos, para la lectura al pasar el dedo (`engancharLectura`): la
+> fecha, el valor y dónde cae cada uno, en tanto por ciento del lienzo.
+
+**S1529.1147** · `js/mi-coleccion/grafica-valor.js` · antes de `return '`
+
+> El trazo lleva `vector-effect="non-scaling-stroke"` porque el SVG se
+> estira a lo ancho con `preserveAspectRatio="none"`: sin él, el trazo se
+> estira con el dibujo y la línea sale más gorda en una pantalla ancha
+> que en una estrecha.
+>
+> Y EL COLOR DICE LA TENDENCIA (653): verde si el tramo sube, rojo si
+> baja, como en TCGGO y en cualquier gráfica de precios. Es una clase en
+> el lienzo y la hoja pone el tono en la línea, el relleno y la marca.
+
+**S1529.1148** · `js/mi-coleccion/grafica-valor.js` · antes de `export function engancharLectura(lienzo) {`
+
+> ── LA LECTURA AL PASAR EL DEDO (653) ──
+> Como en TCGGO: pasas el ratón (o el dedo) por la gráfica y un globo dice
+> el día y lo que valía. Es lo ÚNICO del módulo que toca el DOM, y se
+> engancha al lienzo que se acaba de pintar — la gráfica se repinta
+> entera en cada cambio de rango, así que el oyente vive y muere con su
+> lienzo. Los puntos vienen en `data-puntos`, que es lo que deja probarla
+> sin volver a calcular nada.
+
+**S1529.1149** · `js/mi-coleccion/grafica-valor.js` · antes de `let i = 0`
+
+> El punto más cercano en horizontal: están repartidos a partes
+> iguales, así que es el índice redondeado.
+
+**S1529.1150** · `js/mi-coleccion/grafica-valor.js` · antes de `lectura.classList.toggle('a-la-izquierda', px > 60)`
+
+> El globo se pega al lado que tenga sitio: a la izquierda del punto
+> en la mitad derecha, para que no se salga de la caja.
+
+**S1529.1151** · `js/mi-coleccion/grafica-valor.js` · antes de `const conMiles = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', useG`
+
+> La cifra con el punto de los miles SIEMPRE (la 747): el español no lo
+> pone a cuatro cifras, y «4817,20 €» en grande se lee mal.
+
+**S1529.1152** · `js/mi-coleccion/grafica-valor.js` · antes de `export function carteraHtml(filas, { ahora = null, rango = '1M', nombre = 'tu colección' }`
+
+> ── LA CARTERA (748) ──
+> La gráfica del Panel tal como la pinta su maqueta: sin rejilla, sin
+> fechas y de borde a borde. La cifra grande NO va aquí —la pinta el Panel
+> al momento, con lo que hay en memoria—; esto pone el cambio debajo, la
+> línea y los cinco rangos. Lo exacto lo sigue diciendo el globo al pasar
+> el dedo, que es lo que hace una app de cartera.
+>
+> El cambio dice el TRAMO que se ve, con una frase solo si el histórico
+> cubre el rango entero: «este mes» con doce días de fotos afirmaría un
+> mes que no existe (la 653), así que entonces dice «en 12 días».
+
+**S1529.1153** · `js/mi-coleccion/grafica-valor.js` · antes de `const arriba = 20`
+
+> La línea acaba antes del borde derecho y por debajo del de arriba: ahí va
+> la marca de HOY (6 px de radio y 4 de halo), que pegada se cortaba (1181,
+> PINGU: «el punto del final está mal alineado»). Son unidades del
+> `viewBox` y la caja se estira sin guardar proporción: 20 de 180 y 20 de
+> 600 dan ~12 px en la caja más pequeña, la del móvil (112 × 390).
+
+**S1529.1154** · `js/mi-coleccion/grafica-valor.js` · antes de `const flecha = cambio > 0`
+
+> La dirección la dice una FLECHA, como en la maqueta, y no solo el
+> color: quien no distingue el verde del rojo ve la forma, y quien
+> escucha oye «sube» o «baja» (la flecha no se lee).
+
+**S1529.1155** · `js/mi-coleccion/hoja-filtros.js` · antes de `export const ORDEN_DE_LA_HOJA = [`
+
+> LA HOJA DE FILTROS, LA MISMA EN TODAS PARTES (1055). PINGU: «que sea todo
+> consistente durante todos los sitios donde salgan cartas». Cartas, una
+> expansión, la Pokédex y Buscar tenían cuatro hojas con los grupos en
+> cuatro órdenes y con cuatro nombres para lo mismo («Tipo de energía»,
+> «Tipo», «Categoría», «Tipo de carta»). Aquí viven el orden y el nombre;
+> cada pantalla marca sus grupos con `data-hoja` y los mete con
+> `meterEnLaHoja`, y lo que solo tiene una pantalla va detrás de la raya.
+> Sin dependencias: lo importan mi-coleccion.js y la Pokédex.
+> Mostrar y Ordenar van ARRIBA (1369, «Una fila, como Dex»): salieron de la
+> barra, que se quedó en una fila, y son lo primero que se toca al abrir.
+
+**S1529.1156** · `js/mi-coleccion/hoja-filtros.js` · antes de `const CLAVE = { variante: 'version', category: 'tipo', types: 'energia', trainer_type: 'en`
+
+> Los ids de cada pantalla, en la clave común: los de tu colección
+> (`GRUPOS_FILTRO`) y los del catálogo (`FILTROS_CATALOGO`, que son
+> columnas de la base).
+
+**S1529.1157** · `js/mi-coleccion/hoja-filtros.js` · antes de `export function meterEnLaHoja(cuerpo, html, { marca = '1' } = {}) {`
+
+> Mete los grupos de `html` en su sitio SIN mover lo que ya está: el campo
+> del precio vive en la hoja y moverlo mientras se escribe le quitaría el
+> foco. Lo que pinta una pantalla lleva `data-hoja-pintado` y se cambia
+> entero en cada pintada; lo escrito en el HTML se queda.
+
+**S1529.1158** · `js/mi-coleccion/iconos-filtro.js` · antes de `import { icons } from '../icons.js'`
+
+> LOS DIBUJOS DE LOS FILTROS (tanda 1512, «como Dex»: el tipo de carta, el
+> orden y cada opción con su icono). Solo los baja Mi colección: la Poké Ball
+> no va en js/icons.js, que pesa en la portada.
+
+**S1529.1159** · `js/mi-coleccion/iconos-filtro.js` · antes de `export function dibujoDeOpcion(clave, valor) {`
+
+> El dibujo de UNA opción de filtro, venga de la pantalla que venga (1513):
+> la rareza con su sello, la energía con su símbolo redondo, el tipo de carta
+> con el suyo y la versión con la chapa de la web (la norma 1047c). La clave
+> es la de la hoja común (hoja-filtros.js) o la de la base (`rarity`…).
+
+**S1529.1160** · `js/mi-coleccion/iconos-filtro.js` · antes de `const ENTRENADOR = [`
+
+> EL TIPO DE ENTRENADOR CON SU DIBUJO (1521, PINGU: «el tipo de entrenador no
+> tiene icono: estadio, herramienta, objeto, partidario»). Por palabras, en
+> español o en inglés, que el catálogo trae de las dos.
+
+**S1529.1161** · `js/mi-coleccion/iconos-filtro.js` · antes de `export const EN_FILAS = new Set(['rareza', 'rarity', 'tipo', 'category', 'version', 'varia`
+
+> Las claves que van en FILAS (dibujo, nombre, cuenta y casilla, como la hoja
+> de Rareza de Dex); las demás, en pastillas con su dibujo delante.
+
+**S1529.1162** · `js/mi-coleccion/iconos-filtro.js` · antes de `export function filaDeOpcionHtml({ dibujo = '', nombre, cuenta = null, puesto = false, atr`
+
+> Una opción en fila. `atributos` lleva lo que la pantalla escucha
+> (`data-grupo`, `data-valor`, `aria-pressed`…) ya escapado.
+
+**S1529.1163** · `js/mi-coleccion/iconos-filtro.js` · antes de `const MOSTRAR = [`
+
+> MOSTRAR E IDIOMA, CON SU DIBUJO (1521, PINGU: «mostrar se ve horrible… los
+> idiomas no tienen bandera»). Cada pantalla pinta sus botones a su manera
+> (una expansión, Buscar, la Pokédex, el Mercado); esto los viste a todos al
+> abrir la hoja (fila-filtros.js): Mostrar en filas con su dibujo y su
+> redondel, como Dex, y cada idioma con su bandera. Se puede llamar las
+> veces que haga falta: lo ya vestido no se toca.
+
+**S1529.1164** · `js/mi-coleccion/iconos-version.js` · antes de `import { icon } from '../icons.js'`
+
+> El dibujo de cada VERSIÓN de una carta (tanda 930, PINGU con Dex
+> delante: «al menos hazme iconos para las variantes más míticas, y para
+> las reverse de Poké Ball, Quick Ball…»).
+>
+> No va en `js/icons.js` por lo de la 452: ese lo baja la portada, y estos
+> solo se pintan en una expansión, una ficha o al añadir.
+>
+> Las de siempre van dibujadas con el trazo de la casa, y la regla que las
+> distingue es la de la carta: en la Holo brilla el DIBUJO (la ventana,
+> rellena) y en la Reverse brilla TODO LO DEMÁS (el marco relleno y la
+> ventana limpia). Con un relleno suave y un destello no se distinguían de
+> la normal a 16 px —se probó—: el relleno va macizo. Las Ball son los sprites de objetos de
+> PokeAPI copiados a `assets/versiones/` (no enlazados: la 321, el día que
+> se cayó Limitless), y su nombre de fichero es el id que ya sale de
+> TCGGO («Poké Ball» → `poke-ball`). Una Ball nueva es un fichero más y una
+> línea en `BOLAS`.
+
+**S1529.1165** · `js/mi-coleccion/iconos-version.js` · antes de `const destello = (x, y, r) => {`
+
+> Un destello de cuatro puntas, relleno: a 16 px una estrella de trazo se
+> empasta.
+
+**S1529.1166** · `js/mi-coleccion/iconos-version.js` · antes de `unlimited: '<circle cx="12" cy="12" r="8.5"></circle><path d="M8 12c0-1 .8-1.8 1.8-1.8 1.7`
+
+> Las de las versiones a mano (934): la metálica (la carta rayada en
+> diagonal, el brillo del metal), un sello (Pokémon Day, prerelease,
+> staff: un tampón redondo) y una estrella (lo demás que merece una).
+> Las ediciones de Wizards (935): la Unlimited con su infinito y la
+> Shadowless con la sombra del recuadro que le falta, a rayas.
+
+**S1529.1167** · `js/mi-coleccion/iconos-version.js` · antes de `otra: destello(12, 12, 6),`
+
+> La que no tiene dibujo propio: un destello solo. Cuando una salga a
+> menudo, se le hace el suyo.
+
+**S1529.1168** · `js/mi-coleccion/iconos-version.js` · antes de `export const BOLAS = ['poke-ball', 'great-ball', 'ultra-ball', 'master-ball', 'quick-ball'`
+
+> El dibujo que eligió quien la hizo a mano manda sobre lo que se deduce del
+> nombre: «Metal Card» no dice «metálica» a ninguna regla. Lo apunta
+> `pegarVersiones` en variantes.js (935: allí y no aquí, para que quien
+> pide la lista de versiones no arrastre los iconos y sus clases a páginas
+> que no cargan su hoja, la 299).
+
+**S1529.1169** · `js/mi-coleccion/iconos-version.js` · antes de `const BOLAS_POR_LARGO = [...BOLAS].sort((a, b) => b.length - a.length)`
+
+> Qué dibujo lleva un id de versión. Los de TCGGO llegan hechos id de su
+> etiqueta (`varianteDeEtiqueta`), así que «Reverse Holo (Poké Ball)» o
+> «Poké Ball Pattern» también tienen que caer en su Ball: se busca la Ball
+> DENTRO del id, la más larga primero («master-ball» antes que nada que
+> acabe en «ball»).
+
+**S1529.1170** · `js/mi-coleccion/iconos-version.js` · antes de `export function iconoDeVersion(id, size = 16) {`
+
+> El HTML del icono. Va SIN nombre (aria-hidden): quien lo pinta pone el
+> nombre al lado o en la etiqueta de su caja.
+
+**S1529.1171** · `js/mi-coleccion/iconos-version.js` · antes de `const px = Math.round(size * 1.25)`
+
+> El sprite mide 30 × 30 con aire alrededor de la bola: un poco más
+> grande que el SVG para que la bola se vea del mismo tamaño.
+> El tamaño va también en `style`: las fotos de carta de la expansión
+> (`.mc-bolsillo img`) llevan `width: 100%` y la estiraban.
+
+**S1529.1172** · `js/mi-coleccion/iconos-version.js` · antes de `export function chapaDeVersionHtml(id, { nombre = true, enLinea = false } = {}) {`
+
+> LA CHAPA DE UNA VERSIÓN, la misma en toda la web (1047c, PINGU: «tiene que
+> ser consistente todo lo que hacemos»): el dibujo en su redondel de color
+> (la Holo naranja, la Reverse tornasol…) y, si cabe, el nombre. La Normal
+> también lleva la suya. Su CSS va en cardmarket.css. `nombre: false` deja
+> solo el redondel; `enLinea`, para ponerla en una fila de texto.
+
+**S1529.1173** · `js/mi-coleccion/iconos.js` · antes de `import { icon } from '../icons.js'`
+
+> Los iconos que solo usa /mi-coleccion (tanda 452).
+>
+> POR QUÉ NO ESTÁN EN `js/icons.js`: ese fichero lo baja TODO el mundo,
+> la portada incluida, y pesa 5,5 KB gzip de los 170 que tiene de
+> presupuesto la portada entera. Meter aquí un icono que solo se pinta en
+> una pantalla la pasó de 169,9 a 170,4 — o sea, lo rompió. Es la misma
+> regla que la del CSS: lo que usa una sola pantalla va en su fichero.
+
+**S1529.1174** · `js/mi-coleccion/iconos.js` · antes de `pokedex: (size) =>`
+
+> LA POKÉDEX. Hasta ahora esa pestaña usaba `target`, que es una diana:
+> dice «objetivo», no «enciclopedia de Pokémon». PINGU, con el menú de
+> Dex delante: «el icono de Pokédex puedes hacerte tú uno».
+>
+> Es el aparato visto de frente, y con lo JUSTO para que se reconozca a
+> 24 px: la caja, la LENTE grande arriba a la izquierda —que es lo que
+> hace que una caja sea una Pokédex y no una carpeta—, un piloto al lado
+> y la pantalla abajo. Mismo trazo de 2 que el resto de la familia.
+>
+> Empezó con DOS pilotos y una pantalla de dos renglones, y a 24 px —el
+> tamaño al que se ve de verdad— los pilotos se empastaban en un churro
+> y los dos renglones en una mancha. Un icono se dibuja al tamaño al que
+> se mira, no al que se dibuja cómodo: lo que sobra a 96 px tapa a 24.
+> El piloto es un `path` de longitud cero con el remate redondo, que es
+> cómo se hace un punto sin que el trazo lo engorde.
+
+**S1529.1175** · `js/mi-coleccion/iconos.js` · antes de `sliders: (size) =>`
+
+> «ORDEN» (748, la C2): tres raíles con su tirador, el dibujo de «cómo se
+> reparte esto» en cualquier app; el engranaje dice «ajustes».
+
+**S1529.1176** · `js/mi-coleccion/imagen-checklist.js` · antes de `import { compartirLienzo, redondeado } from '../imagen-compartir.js'`
+
+> LA LISTA DE UN SET, EN UNA IMAGEN (764, Z5 de la ronda 3): el checklist
+> de toda la vida —número, nombre y una casilla— con lo tuyo marcado, para
+> imprimirlo o mandarlo. Es lo que se lleva a una tienda o a una quedada:
+> «¿me falta la 47?» se contesta mirando una lista, no abriendo la web.
+>
+> 1080 de ancho, como las demás (571, 733, 751); el ALTO crece con el set,
+> porque un set de 250 cartas en 1350 px saldría ilegible. La máquina
+> —descargar o compartir— es la de js/imagen-compartir.js.
+
+**S1529.1177** · `js/mi-coleccion/imagen-checklist.js` · antes de `export function columnasDeChecklist(n) {`
+
+> Cuántas columnas: con pocas cartas, dos anchas; con muchas, hasta cuatro.
+> Lo que se lee tiene que caber: el nombre se recorta, el número no.
+
+**S1529.1178** · `js/mi-coleccion/imagen-colores.js` · antes de `import { fotoParaElLienzo, dibujarCarta, redondeado } from '../imagen-compartir.js'`
+
+> «Compartir» de Tus colores (tanda 1411): la pared en una imagen para redes,
+> con el marco común (`redes-marco.js`) en el oro de Colección. Hasta 30
+> ilustraciones en el orden de la pared y debajo la tira de tus colores con
+> su peso. Entra por `import()` desde tus-colores.js.
+
+**S1529.1179** · `js/mi-coleccion/imagen-colores.js` · antes de `export function columnasPara(n, caja) {`
+
+> Puro: cuántas columnas para que quepan n cartas en la caja lo más grandes
+> posible (de 3 a 6).
+
+**S1529.1180** · `js/mi-coleccion/imagen-datos.js` · antes de `import { especiesPorNombres, especiePorDex } from '../pokedex-especies.js'`
+
+> Lo que CUENTAN las variantes de «Mi colección en una imagen» (tanda
+> 689), sin DOM y sin Supabase: la pantalla le pasa las líneas y las
+> cartas, y esto devuelve los números que cada dibujo pinta. Vive aparte
+> de js/mi-coleccion.js para poder probarse en Node con una colección de
+> mentira, igual que `variantes.js` o `pokedex.js`.
+>
+> Todo se cuenta por cartas DISTINTAS, no por copias (la regla del
+> reparto de la 405): «tengo 40 de Agua» se entiende, «78 contando
+> repetidas» no dice nada de la colección.
+
+**S1529.1181** · `js/mi-coleccion/imagen-datos.js` · antes de `export const REGIONES = [`
+
+> Las nueve regiones, con el nombre corto que cabe en una casilla. La
+> última no tiene final, como en `pokedex.js`: el día que salga la décima
+> cae ahí y no desaparece.
+
+**S1529.1182** · `js/mi-coleccion/imagen-datos.js` · antes de `export function cartasDistintas(lineas, busca) {`
+
+> Las cartas distintas de la colección, cada una con la PRIMERA vez que
+> entró (la línea más antigua) y cuántas copias suman sus líneas.
+
+**S1529.1183** · `js/mi-coleccion/imagen-datos.js` · antes de `export function resumenDelMes(distintas, { ahora = new Date(), nombreDeSet = (c) => c?.tcg`
+
+> Tu mes: cuántas cartas distintas han entrado en los últimos 30 días,
+> las tres últimas y qué expansiones son nuevas (su primera carta entró
+> este mes). `nombreDeSet` lo pone quien llama: aquí no hay catálogo.
+
+**S1529.1184** · `js/mi-coleccion/imagen-datos.js` · antes de `export function resumenDePokedex(distintas) {`
+
+> Tu Pokédex: especies distintas sobre las 1.025, lo que más coleccionas
+> por tipo, cuántas por región y la carta más antigua (por la fecha de su
+> expansión).
+
+**S1529.1185** · `js/mi-coleccion/imagen-datos.js` · antes de `const esPokemon = (c) => !/^(trainer|entrenador|energy|energ)/i.test(String(c?.category ||`
+
+> ── Las variantes de la cadena (691) ──
+>
+> PINGU: «no quiero centrarme en la pasta; que se centre en cuántos
+> Pokémon, tu Pokémon, el que más tienes, datos sobre las cartas». Nada
+> de aquí mira un precio.
+
+**S1529.1186** · `js/mi-coleccion/imagen-datos.js` · antes de `export function equipoDe6(distintas, { cartasDelLider = 5 } = {}) {`
+
+> El equipo de seis: las seis especies con más cartas distintas, cada una
+> con en cuántas expansiones y desde qué año. La primera es el líder y
+> lleva sus cartas (hasta `cartasDelLider`), para pintarlas debajo.
+
+**S1529.1187** · `js/mi-coleccion/imagen-datos.js` · antes de `const EPOCAS = {`
+
+> El viaje en el tiempo: la carta más antigua y la más nueva (por la fecha
+> de su expansión), los años entre ellas y cuántas cartas por época (la
+> serie de su expansión, hasta `maximoEpocas` barras, en orden de fecha).
+
+**S1529.1188** · `js/mi-coleccion/imagen-datos.js` · antes de `export const PERFILES = [`
+
+> Qué coleccionista eres: los rasgos (brillo, reparto, región, tipo,
+> fetiche) y UN perfil con nombre, por la primera regla que se cumpla.
+> Las reglas están escritas en orden a propósito: la más específica gana.
+
+**S1529.1189** · `js/mi-coleccion/imagen-expansion.js` · antes de `import { fondo, medidasDe } from '../reto-imagen.js'`
+
+> La expansión que llevas, en una imagen (873): el logo, el anillo con el
+> tanto por ciento, «N de M» y lo que valen las tuyas. Entra por `import()`
+> desde el ⋮ de la expansión («Compartir la expansión»).
+
+**S1529.1190** · `js/mi-coleccion/imagen-pagina.js` · antes de `import { fotoParaElLienzo, dibujarCarta, redondeado } from '../imagen-compartir.js'`
+
+> «Presume de página» (tanda 1409, PINGU de las siete ideas: «presume tu
+> página, sí»): una página de un álbum tuyo en una imagen para redes, con el
+> marco común (`redes-marco.js`), sus cartas en su bolsillo —los huecos, como
+> huecos— y debajo sus tres colores, los mismos que enseña «Sugerir»
+> (`armonia.js`). Entra por `import()` desde el ⋯ del álbum.
+
+**S1529.1191** · `js/mi-coleccion/imagen-pagina.js` · antes de `function pintarTira(ctx, paleta, { x, y, w, h }) {`
+
+> Los colores: una tira con el peso de cada uno y su código dentro si cabe
+> (con nombres salía «azul · blanco · azul»: dos azules distintos se llaman igual).
+
+**S1529.1192** · `js/mi-coleccion/imagen-pagina.js` · antes de `export function pintarPagina(lienzo, { fotos = [], columnas = 3, filas = 3, nombre = '', p`
+
+> El dibujo. `fotos`: una por bolsillo de la página (null = hueco), con su
+> `img` (o null si no llegó) y su `nombre`.
+
+**S1529.1193** · `js/mi-coleccion/imagen-pagina.js` · antes de `export async function compartirPagina(c) {`
+
+> La hoja de compartir con la página. `c`: { album, forma, cartaDe, nombreDe,
+> fotoDe (la pequeña de la armonía), paginas (índices desde 0) }.
+
+**S1529.1194** · `js/mi-coleccion/imagen-quiero.js` · antes de `import { fotoParaElLienzo, dibujarCarta, redondeado, compartirLienzo } from '../imagen-com`
+
+> «La quiero» en una imagen (tanda 751, Y3): tu lista para pegarla en un
+> grupo de cambios. Las cartas que buscas con su nombre, las que más
+> buscas primero (es el orden de la lista) y, si son muchas, «y N más».
+> Sin precios: lo que vale una carta lo mira cada uno, y una imagen con
+> euros invita a regatear antes de hablar.
+>
+> 1080 × 1350, como las demás (571, 733). La máquina —fotos con permiso y
+> el menú del sistema— es la de js/imagen-compartir.js.
+
+**S1529.1195** · `js/mi-coleccion/imagen-quiero.js` · antes de `export function textosDeLaQuiero({ cartas = [], nombre = '', titulo = 'Las que quiero', fi`
+
+> Lo que dice la imagen, aparte del dibujo: se prueba sin lienzo.
+> `titulo` y `fichero` (1029): el modo evento dibuja con esto «Las que doy».
+
+**S1529.1196** · `js/mi-coleccion/imagen-quiero.js` · antes de `await compartirLienzo(lienzo, { nombreFichero: textos.fichero, texto: texto || 'Las cartas`
+
+> El enlace es a PokeDoc y no a tu lista: «La quiero» solo la abre su
+> dueño, y un enlace que a los demás les abre otra cosa es una promesa
+> rota. Lo que buscas lo ven en Cambios, cruzado con lo suyo.
+
+**S1529.1197** · `js/mi-coleccion/imagen.js` · antes de `import { fotoParaElLienzo, dibujarCarta, redondeado } from '../imagen-compartir.js'`
+
+> «Mi colección en una imagen» (tanda 571): el dibujo. La máquina —fotos
+> con permiso, exportar, compartir— está en js/imagen-compartir.js.
+>
+> Esto no lo puede hacer PTCGenius ni TCGdex: no tienen tu colección.
+> Desde la 691 son CUATRO dibujos sin un solo euro, pensados para una
+> cadena en Twitter e Instagram (PINGU: «no quiero centrarme en la pasta,
+> eso es privado; que se centre en cuántos Pokémon, tu Pokémon, el que
+> más tienes, datos sobre las cartas»), y se pasa de uno a otro en el
+> diálogo (la 689):
+>
+>   · equipo  — tu equipo de 6: los Pokémon de los que más cartas tienes,
+>               el líder grande con sus cartas, y las medallas.
+>   · perfil  — qué coleccionista eres: un perfil con nombre, cuatro
+>               rasgos y de qué son tus cartas.
+>   · viaje   — tu viaje en el tiempo: la carta más antigua y la más
+>               nueva, los años entre ellas y tus cartas por época.
+>   · pokedex — especies sobre 1.025, tipos, regiones y trofeos.
+>
+> 1080 × 1350, el retrato de Instagram. Los colores van a pelo porque no
+> es la página: es una imagen que se ve fuera, donde no hay tema claro ni
+> oscuro. Los números los cuenta js/mi-coleccion/imagen-datos.js.
+
+**S1529.1198** · `js/mi-coleccion/imagen.js` · antes de `const a = quien ? ctx.measureText(quien).width + 10 : 0`
+
+> El hueco tras el punto se pone a mano: un espacio al final de lo que
+> se mide no cuenta igual en todos los navegadores.
+
+**S1529.1199** · `js/mi-coleccion/imagen.js` · antes de `function spriteRedondo(ctx, img, { cx, cy, r, color, nombre }) {`
+
+> Un sprite redondo: la foto dentro de un círculo de color y, si no llega,
+> la inicial del nombre.
+
+**S1529.1200** · `js/mi-coleccion/importar-apps.js` · antes de `import { escapeHtml } from '../html.js'`
+
+> Traer tu colección de otras apps (tanda 1329, G5 del plan 2027): de dónde
+> viene (para decir cómo sacarla de allí y qué se entiende de su fichero) y lo
+> que no se ha podido casar, para arreglarlo a mano. Puro: se prueba con node.
+>
+> Las columnas las sigue reconociendo `reconocerColumnas` (importar-csv.js),
+> que no necesita saber de dónde viene: elegir la app solo explica. Los pasos
+> son a propósito generales («busca Exportar»): una frase que nombra un menú
+> de otra app afirma que existe, y esas apps cambian sin avisarnos.
+
+**S1529.1201** · `js/mi-coleccion/importar-apps.js` · antes de `{ id: 'thehobbyclub', nombre: 'TheHobbyClub', lee: 'el id de Cardmarket de cada carta, la `
+
+> 1459: un usuario venía de TheHobbyClub con 3.226 cartas y no casaba
+> ninguna. Su fichero dice además qué te FALTA de cada colección.
+
+**S1529.1202** · `js/mi-coleccion/importar-apps.js` · antes de `export function appDeCabecera(plegadas = []) {`
+
+> Qué app parece un fichero por su cabecera (ya plegada), además de las que
+> reconoce `reconocerColumnas`. Solo para decirlo: no cambia cómo se lee.
+
+**S1529.1203** · `js/mi-coleccion/importar-apps.js` · antes de `export function busquedaDePerdida(p) {`
+
+> Las filas que no casan, para arreglarlas a mano: un enlace para buscar cada
+> una en el catálogo (por nombre, o por expansión y número) y un CSV con ellas
+> para guardarlas y volver a intentarlo.
+
+**S1529.1204** · `js/mi-coleccion/importar-csv.js` · antes de `import { normalizeSearch } from '../texto.js'`
+
+> Importar una colección desde un CSV (tanda 580).
+>
+> Quien ya tiene dos mil cartas apuntadas en Dex, en Collectr o en una
+> hoja de cálculo no las va a meter a mano: ESA es la barrera de entrada
+> de /mi-coleccion, más que cualquier botón. Y cada app exporta a su
+> manera —columnas con otro nombre, otro orden, «Near Mint» donde
+> nosotros decimos NM, «025/198» donde nosotros guardamos «25»—, así que
+> esto no lee «el formato de Dex»: lee UN CSV cualquiera y reconoce cada
+> columna por su nombre, con todos los sinónimos que se han visto.
+>
+> ── LO QUE HACE FALTA PARA ENCONTRAR UNA CARTA ──
+>
+> La EXPANSIÓN y el NÚMERO. El nombre solo confirma: hay cuarenta
+> Pikachus y «Pikachu» a secas no es una carta. La expansión se admite
+> de tres maneras, porque cada app da una: el código de TCG Live («SVI»,
+> «PAF»), nuestro id («sv1», «sv4pt5») o el nombre («Paldea Evolved»,
+> con o sin «Scarlet & Violet:» delante). Si el fichero trae un id de
+> TCGdex («sv8-1»), gana sobre todo lo demás.
+>
+> ── NADA SE ADIVINA A MEDIAS ──
+>
+> Una fila que no se encuentra no se mete «parecida»: se devuelve con su
+> motivo y se enseña antes de guardar nada. Es la lección de la 505: un
+> nombre que coincide confirma; uno que no coincide no concluye nada.
+>
+> Sin DOM y sin Supabase: `emparejar` recibe los sets y una función que
+> trae las cartas de uno, así que se prueba en Node con listas a mano.
+
+**S1529.1205** · `js/mi-coleccion/importar-csv.js` · antes de `export function separadorDe(texto) {`
+
+> ── 1. Leer el CSV ──
+> Con qué se separa: la coma de todo el mundo, el punto y coma del Excel
+> en español, el tabulador de un «pegar desde la hoja». Se decide por la
+> PRIMERA línea, contando cuál aparece más fuera de comillas.
+
+**S1529.1206** · `js/mi-coleccion/importar-csv.js` · antes de `export function leerCsv(texto, sep = separadorDe(texto)) {`
+
+> Un CSV a filas de celdas. Entiende comillas (y la comilla doblada que
+> escapa otra), saltos de línea dentro de una celda, CRLF y el BOM que
+> Excel pone delante. Las filas vacías se saltan.
+
+**S1529.1207** · `js/mi-coleccion/importar-csv.js` · antes de `const SINONIMOS = {`
+
+> ── 2. Reconocer las columnas ──
+> Cada campo nuestro y los nombres con los que lo llaman las demás apps,
+> ya plegados (minúsculas, sin tildes). El orden importa: cuando dos
+> nombres de columna casan con el mismo campo se queda el primero que
+> aparezca en el fichero.
+
+**S1529.1208** · `js/mi-coleccion/importar-csv.js` · antes de `cardmarket: ['cardmarket_id', 'cardmarket id', 'cardmarketid', 'idproduct', 'id product', `
+
+> El id de PRODUCTO de Cardmarket (1459). No es nuestro id, pero lo
+> tenemos al lado de cada carta (`cm_id_product_propio`, y por versión en
+> `tcg_card_versions.cm_id_product`), así que casa sin set ni número: es
+> lo que traen el export de Cardmarket y el de TheHobbyClub.
+
+**S1529.1209** · `js/mi-coleccion/importar-csv.js` · antes de `precioVenta: ['pvp', 'precio venta', 'precio de venta', 'precio_venta', 'sell price', 'sel`
+
+> Las de una tienda (1068): a cuánto lo vende, dónde está y si se enseña.
+> Mi colección no las usa; el importador del stock, sí.
+
+**S1529.1210** · `js/mi-coleccion/importar-csv.js` · antes de `const COLUMNAS_THC = {`
+
+> ── TheHobbyClub (tanda 1459) ──
+>
+> Su export no se deja leer con los sinónimos: «estado» es si la TIENES
+> (`have`) o te FALTA (`missing`) en una de sus colecciones, el estado de la
+> carta va en «estado_carta», el nombre de la colección va antes que el del
+> set y «numero» es SU id («me55c_es-203», o el de Cardmarket en lo que solo
+> vende Cardmarket). Así que cuando la cabecera es la suya, cada columna se
+> coge por su nombre exacto. Un usuario llegó con 3.226 filas y no casaba
+> ninguna («no conozco la expansión «30 aniversario Classic»», que era el
+> nombre de SU colección).
+
+**S1529.1211** · `js/mi-coleccion/importar-csv.js` · antes de `export function reconocerColumnas(cabecera) {`
+
+> De una cabecera a {campo: índice}. Devuelve también qué app parece
+> —solo para decirlo en pantalla— y qué columnas se quedan sin usar.
+
+**S1529.1212** · `js/mi-coleccion/importar-csv.js` · antes de `export function faltanColumnas({ columnas }) {`
+
+> Lo mínimo para encontrar una carta: el id (el nuestro o el de Cardmarket),
+> o la expansión (de cualquier manera) con el número.
+
+**S1529.1213** · `js/mi-coleccion/importar-csv.js` · antes de `const ESTADOS = [`
+
+> ── 3. Traducir cada celda a lo nuestro ──
+> Cardmarket contra el resto del mundo. Collectr y TCGplayer usan la
+> escala americana (NM, LP, MP, HP, DMG) y Cardmarket la europea (MT, NM,
+> EX, GD, LP, PL, PO); no son las mismas casillas, así que se traduce al
+> escalón más parecido y nunca hacia arriba.
+
+**S1529.1214** · `js/mi-coleccion/importar-csv.js` · antes de `[/^(ko|kor|korean|coreano)$/, 'ko'],`
+
+> TheHobbyClub dice «KO» y «ZH» (1459): sin ellas, una coreana entraba
+> con el idioma por defecto, es decir, como española.
+
+**S1529.1215** · `js/mi-coleccion/importar-csv.js` · antes de `export function varianteDe(texto) {`
+
+> Una versión que no se entiende es «normal», que es la que existe casi
+> siempre (la 564). «Unlimited» y «Standard» son la normal con otro
+> nombre; «Reverse Holofoil», «Holofoil» y «1st Edition» son las otras.
+
+**S1529.1216** · `js/mi-coleccion/importar-csv.js` · antes de `const palabrasThc = (t) => String(t || '').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_`
+
+> Las versiones de TheHobbyClub van en camelCase («reverseHolofoil»,
+> «firstEditionHolofoil», «cardmarket_only_rh»). Se parten en palabras y se
+> llevan a las cuatro de siempre; lo que es un SELLO o una versión que
+> nuestro catálogo no separa («leagueStamp», «cardmarket_only») va como la
+> normal o la reverse, y lo dice `selloDeTheHobbyClub` para apuntarlo en la
+> nota de la copia, que no se pierda.
+
+**S1529.1217** · `js/mi-coleccion/importar-csv.js` · antes de `export function numeroDeTheHobbyClub(texto, cardmarket = null) {`
+
+> SU número: «me55c_es-203» (su set, guion, el número), «xyp-XY209», o el id
+> de Cardmarket a secas en lo que solo vende Cardmarket — eso no es un
+> número de carta y se deja vacío.
+
+**S1529.1218** · `js/mi-coleccion/importar-csv.js` · antes de `export const nombreSinCorchetes = (n) => String(n || '').replace(/\s*\[[^\]]*\]/g, '').rep`
+
+> El nombre como lo escribe Cardmarket (y TheHobbyClub, que lo copia):
+> «Arceus VSTAR [Trinity Nova | Starbirth]». Lo de los corchetes son sus
+> ataques: para comparar con nuestro nombre, fuera.
+
+**S1529.1219** · `js/mi-coleccion/importar-csv.js` · antes de `export function gradeoDe(casa, nota) {`
+
+> «PSA 10», «CGC 9.5», o la casa y la nota por separado. Lo que no es una
+> casa que conozcamos se guarda tal cual, recortado: es texto libre.
+
+**S1529.1220** · `js/mi-coleccion/importar-csv.js` · antes de `const conocida = c ? CASAS.find((x) => x.id.toLowerCase() === c.toLowerCase() || plegar(x.`
+
+> Solo con casa: `startsWith('')` es verdad para todo, y «PSA 8» en una
+> sola celda saldría «PSA PSA 8».
+
+**S1529.1221** · `js/mi-coleccion/importar-csv.js` · antes de `export function numeroComparable(n) {`
+
+> Para COMPARAR: minúsculas y sin ceros a la izquierda en cada tramo de
+> dígitos, como `numeroComparable` de netlify/lib/scrydex.mjs — «025»,
+> «25» y «TG01/TG30» tienen que casar con nuestro `local_id`.
+
+**S1529.1222** · `js/mi-coleccion/importar-csv.js` · antes de `export function entradasDe(filas, columnas, { idiomaSiFalta = 'es', origen = null } = {}) `
+
+> De las filas leídas a entradas con nuestros nombres. `idiomaSiFalta` es
+> lo que se elige en pantalla cuando el fichero no trae idioma: un CSV
+> de Collectr no lo dice, y suponer «es» o «en» a ciegas apuntaría mal
+> una colección entera.
+> `destino` (1459) es adónde va cada fila cuando el FICHERO lo dice: la de
+> TheHobbyClub dice si la tienes (a tu colección) o te falta (a «La quiero»);
+> sin decirlo, `null`, y manda lo elegido en pantalla. `'nada'` es una fila
+> que no dice ni lo uno ni lo otro: no se adivina.
+
+**S1529.1223** · `js/mi-coleccion/importar-csv.js` · antes de `varianteDada: thc || columnas.variante !== undefined || columnas.foil !== undefined,`
+
+> Si el fichero NO dice la versión, «normal» es lo que se supone para
+> una copia; un deseo sin versión es «cualquiera» (1047).
+
+**S1529.1224** · `js/mi-coleccion/importar-csv.js` · antes de `export function clavesDeNombreDeSet(nombre) {`
+
+> ── 4. Encontrar la expansión y la carta ──
+> Las maneras de nombrar un set, plegadas: el nombre entero, sin la serie
+> de delante («Scarlet & Violet: Paldea Evolved» → «paldea evolved»), y
+> con «&» y «and» intercambiados. Se devuelven todas para comparar
+> cualquiera contra cualquiera.
+
+**S1529.1225** · `js/mi-coleccion/importar-csv.js` · antes de `export function indiceDeSets(sets) {`
+
+> Un índice de los sets por código, por id y por cada clave de nombre,
+> para resolver mil filas sin recorrer doscientos sets mil veces.
+
+**S1529.1226** · `js/mi-coleccion/importar-csv.js` · antes de `const sinAdicionales = String(entrada.set || '').replace(/\s*:?\s*additionals?\s*$/i, '')`
+
+> Cardmarket cuelga de cada expansión otra con lo que vende aparte
+> («Ascended Heroes: Additionals», 1459): son cartas de ESA expansión.
+
+**S1529.1227** · `js/mi-coleccion/importar-csv.js` · antes de `export function clavesDeNombre(nombre) {`
+
+> El nombre de una carta en cualquiera de sus idiomas, plegado y sin los
+> corchetes de Cardmarket.
+> Las formas de un nombre para comparar: sin los ataques entre corchetes, sin
+> el nivel de las de Diamante y Perla («Luxray Lv.48»), y con la marca corta
+> que Cardmarket pone entre corchetes («Empoleon [FB]» → «empoleon fb»,
+> «Unown [A]» → «unown a»), que en nuestro catálogo va pegada al nombre.
+
+**S1529.1228** · `js/mi-coleccion/importar-csv.js` · antes de `export const ataquesDelNombre = (nombre) => [...String(nombre || '').matchAll(/\[([^\]]*\|`
+
+> Los ataques y habilidades entre corchetes («Lucario [Vacuum Wave | Fight
+> Alone]»), plegados: desempatan dos cartas que se llaman igual en un set.
+
+**S1529.1229** · `js/mi-coleccion/importar-csv.js` · antes de `export async function emparejar(entradas, { sets, cartasDeSet, cartaPorId = async () => nu`
+
+> Empareja cada entrada con una carta. `cartasDeSet(setId)` trae las de
+> un set (se pide una vez por set); `cartaPorId(id)` resuelve un id de
+> TCGdex; `cartasPorCardmarket(ids)` (1459) da, por id de producto de
+> Cardmarket, las cartas que lo llevan: `[{ carta, variante }]`, con
+> `variante` cuando el id es el de UNA versión (`tcg_card_versions`) y null
+> cuando es el de la carta. Devuelve las líneas listas para `anadirVarias`
+> y las perdidas con su motivo, para enseñarlas antes de guardar.
+>
+> Por orden: el id de Cardmarket, nuestro id, la expansión y el número, y
+> —solo si la fila NO trae número— la expansión y un nombre que en ese set
+> lleva UNA sola carta (lo que solo vende Cardmarket, sellos de liga: no
+> tienen número propio). Un nombre repetido en el set no se elige.
+
+**S1529.1230** · `js/mi-coleccion/importar-csv.js` · antes de `const ids = [...new Set(delCm.map((x) => x.carta.id))]`
+
+> Dos filas del catálogo con el mismo producto (la de TCGdex y su
+> gemela de TCGGO): la del set de la fila, luego la del nombre.
+
+**S1529.1231** · `js/mi-coleccion/importar-csv.js` · antes de `const versiones = suyas.map((x) => x.variante).filter(Boolean)`
+
+> Un id de VERSIÓN dice la versión; si es el de varias (la Normal y la
+> Reverse de un set viejo comparten producto), manda la de la fila.
+
+**S1529.1232** · `js/mi-coleccion/importar-csv.js` · antes de `const corto = String(e.nombreOriginal || e.nombre || '').split(' - ')[0]`
+
+> «Boss's Orders - Giovanni»: Cardmarket le pone al Entrenador el
+> personaje detrás de un guion, y nuestro catálogo no. Solo si con el
+> nombre entero no hay ninguna.
+
+**S1529.1233** · `js/mi-coleccion/importar-csv.js` · antes de `if (suyas.length > 1 && new Set(suyas.map((c) => numeroComparable(c.local_id))).size === 1`
+
+> La misma impresión dos veces (la fila de TCGdex y su gemela de
+> TCGGO, con el mismo número): es una carta, la de TCGdex.
+
+**S1529.1234** · `js/mi-coleccion/importar-csv.js` · antes de `const ataques = ataquesDelNombre(e.nombreOriginal)`
+
+> Y dos cartas distintas con el mismo nombre se desempatan por sus
+> ataques, si la fila los trae (el nombre de Cardmarket los lleva).
+
+**S1529.1235** · `js/mi-coleccion/importar-csv.js` · antes de `if (suyas.length > 1 && e.sello && suyas.every((c) => c.category && !['Pokemon', 'Pokémon'`
+
+> Un sello (de liga, de Prize Pack, lo que solo vende Cardmarket) se
+> pone sobre la impresión NORMAL de un Entrenador o una Energía, no
+> sobre su arte completo ni su dorada: el mismo nombre en un set es el
+> mismo texto, así que es la de número más bajo. En un Pokémon no:
+> dos con el mismo nombre son dos cartas distintas.
+
+**S1529.1236** · `js/mi-coleccion/importar-csv.js` · antes de `if (e.idioma === 'ja' && mercado !== 'JP') motivo = 'es japonesa: elige el catálogo Japoné`
+
+> Una japonesa en el catálogo occidental (1459): el catálogo se elige
+> arriba de la pantalla y el fichero hay que pasarlo otra vez allí.
+
+**S1529.1237** · `js/mi-coleccion/importar-csv.js` · antes de `const notas = e.notas || (e.sello && via !== 'cardmarket' ? e.sello : null)`
+
+> La versión que solo existía allí (un sello de liga) va en la nota de
+> la copia, salvo que el id de Cardmarket ya haya dicho cuál es.
+
+**S1529.1238** · `js/mi-coleccion/importar-csv.js` · antes de `export function juntarLineas(lineas) {`
+
+> Dos filas que son LA MISMA copia (misma carta, idioma, estado, versión y
+> gradeo) se juntan sumando copias (1459): TheHobbyClub pone una fila por
+> hueco de cada colección, y la misma carta en dos colecciones entraba como
+> dos líneas gemelas que la lista enseñaría dos veces.
+
+**S1529.1239** · `js/mi-coleccion/importar-csv.js` · antes de `export function destinoDe(item, elegido = 'coleccion') {`
+
+> Adónde va cada carta encontrada (1459): lo elegido en pantalla
+> (`coleccion`, `cambio` —a la colección y para cambio, «Las que doy»— o
+> `deseo`), salvo que el fichero diga que te FALTA: eso va a «La quiero»
+> siempre, que meterla en la colección sería decir que la tienes.
+
+**S1529.1240** · `js/mi-coleccion/importar-csv.js` · antes de `export function deseosDeImportar(items, ya = []) {`
+
+> Lo que va a «La quiero» (1459): un deseo por carta, idioma y versión, sin
+> repetir los que ya tienes apuntados (`ya`, las filas de `user_wants`).
+> `items` son los de `emparejar` ({ linea, entrada }): sin versión en el
+> fichero, el deseo es de cualquiera.
+
+**S1529.1241** · `js/mi-coleccion/importar-csv.js` · antes de `export function exportarCsv(lineas, cartaDe) {`
+
+> Las líneas de la colección a un CSV que esta misma pantalla sabe volver
+> a leer (el `Id` manda al importar). `cartaDe(linea)` da la carta de
+> cada línea, con su set embebido.
+
+**S1529.1242** · `js/mi-coleccion/importar.js` · antes de `import { supabase } from '../supabase.js'`
+
+> La pantalla de importar y exportar la colección (tanda 580). Entra por
+> `import()` desde mi-coleccion.js al pulsar: casi nadie importa a diario
+> y el lector de CSV no tiene por qué bajarse con la página.
+>
+> Lo puro —leer el CSV, reconocer columnas, emparejar— vive en
+> importar-csv.js y se prueba en Node; aquí solo hay pantalla y base.
+
+**S1529.1243** · `js/mi-coleccion/importar.js` · antes de `async function setsConCodigo(mercado) {`
+
+> Los sets con su código de TCG Live: `setsDelMercado` de catalogo-buscar
+> no lo trae, y es la llave que más fiable casa (Collectr y Dex lo usan).
+
+**S1529.1244** · `js/mi-coleccion/importar.js` · antes de `async function ataquesEnIngles(ids, mercado) {`
+
+> Los ataques y habilidades EN INGLÉS de unas cartas (1459): desempatan dos
+> cartas de un set que se llaman igual cuando la fila no trae número (el
+> nombre de Cardmarket los lleva entre corchetes). Lo guardado si la ficha
+> está en inglés; si no, TCGdex en inglés, todas en UNA consulta GraphQL.
+> Solo se pide para los empates, que son pocos.
+
+**S1529.1245** · `js/mi-coleccion/importar.js` · antes de `listasDeseo = null`
+
+> Las listas de «La quiero» (1459): lo que te falta de cada colección de
+> TheHobbyClub puede ir a una lista con su nombre. Solo si la base las
+> tiene (migración 1057) y hay algo que falte.
+
+**S1529.1246** · `js/mi-coleccion/importar.js` · antes de `function pintarResumen({ columnas, origen, sinUsar }) {`
+
+> El resumen y la lista de lo que se va a hacer. Se repinta al cambiar
+> «Adónde van» sin volver a leer el fichero.
+
+**S1529.1247** · `js/mi-coleccion/importar.js` · antes de `let puestas = 0`
+
+> En tandas de 200: una sola sentencia con dos mil filas es un cuerpo
+> enorme y, si una falla, fallan todas.
+
+**S1529.1248** · `js/mi-coleccion/importar.js` · antes de `async function meterEnListas(items) {`
+
+> Una lista de «La quiero» por colección de TheHobbyClub, con su nombre; si
+> ya hay una que se llama igual, se usa esa. Devuelve en cuántas listas.
+
+**S1529.1249** · `js/mi-coleccion/importar.js` · antes de `function montarApps() {`
+
+> De dónde viene (1329, G5): elegir la app no cambia cómo se lee el fichero
+> (`reconocerColumnas` lo adivina solo); dice cómo sacarlo de allí y qué se lee.
+
+**S1529.1250** · `js/mi-coleccion/importar.js` · antes de `export function descargarExport({ lineas, cartaDe, nombreFichero = 'mi-coleccion-pokedoc.c`
+
+> Descarga la colección entera como CSV, con el id de cada carta para
+> que se pueda volver a importar aquí tal cual.
+
+**S1529.1251** · `js/mi-coleccion/imprimir-huecos.js` · antes de `import { escapeHtml } from '../app.js'`
+
+> «IMPRIMIR LOS HUECOS» (tanda 1414, PINGU, de «Dónde va cada función»: «3,
+> sí, pero solo el de imprimir los huecos»). En el ⋯ de un álbum tuyo: las
+> cartas que te faltan a TAMAÑO REAL (63 × 88 mm), nueve por A4, para
+> imprimirlas, recortarlas y meterlas en su bolsillo hasta que llegue la de
+> verdad. Con la foto en gris y el nombre encima, o solo el nombre (gasta
+> menos tinta). Marcas de corte en las esquinas.
+>
+> Sin librerías, como el Informe (1413): cada hoja es un lienzo y
+> `pdfDeImagenes` las junta. Entra por `import()` al pulsar.
+
+**S1529.1252** · `js/mi-coleccion/imprimir-huecos.js` · antes de `export function huecosDelAlbum(cartas, tiene) {`
+
+> ── Lo puro ──
+> Los huecos: las cartas del álbum que no tienes, en el orden del álbum. Un
+> bolsillo vacío de un binder no tiene carta que imprimir.
+
+**S1529.1253** · `js/mi-coleccion/imprimir-huecos.js` · antes de `export function rejillaA4() {`
+
+> Dónde va cada carta en la hoja: la rejilla de 3 × 3 centrada, sin hueco
+> entre cartas (un corte vale para las dos).
+
+**S1529.1254** · `js/mi-coleccion/imprimir-huecos.js` · antes de `function fotoEnGris(ctx, img, x, y, w, h) {`
+
+> La foto, en gris y aclarada: que se vea qué carta va, pero que no se
+> confunda con la de verdad. A mano con los píxeles (el `filter` del lienzo
+> no lo tienen todos los Safari).
+
+**S1529.1255** · `js/mi-coleccion/informe.js` · antes de `import { euros, valorDeLinea } from '../cardmarket.js'`
+
+> «INFORME PDF» (tanda 1413, PINGU, de «Dónde va cada función»: «1, sí»; va
+> en el Panel › Más, junto a Exportar CSV). Tu colección en un PDF A4 para
+> guardarla, imprimirla o enseñarla (un seguro, una herencia, una venta):
+>   · la primera hoja con tus cifras (cartas, distintas, expansiones, valor y
+>     lo pagado), las doce que más valen con su foto y el reparto por
+>     expansión;
+>   · y después TODAS tus cartas en una tabla, por expansión y número, con
+>     idioma, estado, copias y valor. Página N de M al pie.
+> Sin librerías: cada hoja es un lienzo y `pdfDeImagenes` (el del Cierre del
+> mes de las tiendas, 1094) las junta. Entra por `import()` al pulsar.
+
+**S1529.1256** · `js/mi-coleccion/informe.js` · antes de `export function filasDelInforme(lineas, { cartaDe, valorDe, nombreDe }) {`
+
+> Las filas de la tabla: una por línea de tu colección (dos idiomas o dos
+> estados son dos filas, como en el CSV), por expansión (la más nueva antes)
+> y número.
+
+**S1529.1257** · `js/mi-coleccion/informe.js` · antes de `export function hojasDeLista(filas, porHoja = FILAS_POR_HOJA, maximas = HOJAS_MAXIMAS) {`
+
+> Las hojas de la tabla: trozos de `porHoja`, sin pasar de `maximas`. Si no
+> caben todas, entran las que más valen (en su orden de expansión).
+
+**S1529.1258** · `js/mi-coleccion/linea-set.js` · antes de `import { escapeHtml } from '../app.js'`
+
+> La línea «Expansión · número» de una baldosa (1061): el nombre se recorta
+> y el número se queda entero, que es lo que distingue dos impresiones.
+
+**S1529.1259** · `js/mi-coleccion/listas-deseo.js` · antes de `import { supabase } from '../supabase.js'`
+
+> LAS LISTAS DE «LA QUIERO» (1057; migración supabase-migration-1057-listas-deseo.sql).
+>
+> Un usuario pidió carpetas para sus deseos (lo que le falta de un master
+> set, cartas a vigilar, la lista de una feria). Son listas dentro de «La
+> quiero»: una carta puede estar en varias y solo las ve su dueño. Aquí van
+> los datos y las dos hojas («Tus listas» y crear o editar una); la barra y
+> la rejilla son de deseos.js.
+>
+> Sin la migración, `cargarListas` devuelve null y la web no ofrece listas
+> (el botón de la barra se queda en «Todas», sin hoja): nada roto entre medias.
+
+**S1529.1260** · `js/mi-coleccion/listas-deseo.js` · antes de `function hoja() {`
+
+> ── La hoja ──
+> Una sola ventana para las tres cosas: elegir lista, crear una y editarla.
+> Centrada en el PC y desde abajo en el móvil (la 1045).
+
+**S1529.1261** · `js/mi-coleccion/listas-deseo.js` · antes de `export function elegirLista({ abierta = null, cuenta, para = 0 } = {}) {`
+
+> «Tus listas». `cuenta(id)` dice cuántas cartas QUE SIGUES QUERIENDO hay en
+> cada una (null = Todas). Con `para` (al meter cartas marcadas) el título
+> cambia y no sale «Todas».
+> Devuelve el id elegido, null para Todas, o undefined si se cierra.
+
+**S1529.1262** · `js/mi-coleccion/listas-deseo.js` · antes de `export function editarHoja({ lista = null } = {}) {`
+
+> Crear (sin `lista`) o editar una lista: nombre y color, y borrar.
+> Devuelve la lista creada o editada, 'borrada', o null si se cancela.
+
+**S1529.1263** · `js/mi-coleccion/listas-deseo.js` · antes de `export function menuDe({ titulo, opciones }) {`
+
+> Un menú ⋯ en la misma ventana: `opciones` = [[id, texto, nota]]. Devuelve
+> la elegida o undefined. Lo usan «La quiero» y «Las que doy».
+
+**S1529.1264** · `js/mi-coleccion/lo-que-falta.js` · antes de `import { nombreDeCarta } from '../catalogo-series.js'`
+
+> ── La lista de lo que te falta, para pegarla en un chat (tanda 430) ──
+>
+> Es la otra mitad de un intercambio. Desde la 374 el Panel dice lo que
+> te SOBRA —«tienes 3 · te sobran 2»—, que es lo que puedes ofrecer; lo
+> que te falta había que ir leyéndolo de la rejilla hueco por hueco.
+>
+> Sale como TEXTO y no como un enlace a propósito: lo que se hace con
+> esto es pegarlo en un grupo de WhatsApp o en un mensaje del foro, y
+> ahí un enlace obliga a la otra persona a salir a mirarlo.
+>
+> La lista es EXACTAMENTE lo que hay en pantalla y no tienes. Así se
+> lleva bien con todo lo demás sin saber nada de ello: los filtros, el
+> orden de la tanda 427 y el «separar variantes» ya han hecho su trabajo
+> antes de llegar aquí.
+> El nombre sale por la puerta de siempre (tanda 546): aquí había otra
+> copia del «español o inglés» que no sabía del nombre occidental, y una
+> lista para pegar en un chat con los kanji dentro no la puede usar nadie.
+
+**S1529.1265** · `js/mi-coleccion/lo-que-falta.js` · antes de `export function textoDeLoQueFalta(faltan, { nombreDelSet, codigo, total, filtrando } = {})`
+
+> Y si hay filtros puestos, el texto lo DICE. Sin eso, quien filtró por
+> «ultra raras» pega una lista de cinco cartas y la otra persona entiende
+> que le faltan cinco del set entero: una lista que miente sobre su
+> propio alcance es peor que no tenerla.
+
+**S1529.1266** · `js/mi-coleccion/lo-que-falta.js` · antes de `const cabecera = filtrando`
+
+> Tres encabezados y no dos, porque hay tres situaciones:
+>
+>  · con filtros puestos NO se dice un total, y se avisa;
+>  · sin filtros, el total es el del SET, que es lo que significa algo
+>    para quien lo lee («me faltan 5 de las 108»);
+>  · y con las versiones separadas no se dice total NINGUNO: lo que hay
+>    en pantalla son huecos de versión y no cartas, así que cualquier
+>    número de ahí pide que se lo expliquen. `total` llega a null a
+>    propósito, que es distinto de que no se sepa.
+
+**S1529.1267** · `js/mi-coleccion/lo-que-falta.js` · antes de `function lineaDeCarta(c) {`
+
+> `· ` entre el número y el nombre y no un guion: un guion se confunde con
+> los que llevan los nombres («Ho-Oh», «Porygon-Z»).
+
+**S1529.1268** · `js/mi-coleccion/lo-que-falta.js` · antes de `const version = c.__variante?.nombre ? ' (${c.__variante.nombre})' : ''`
+
+> En «separar variantes» cada hueco es una VERSIÓN, así que decir solo
+> el número pediría la carta equivocada: quien te la busca no sabe si
+> quieres la normal o el reverse holo.
+
+**S1529.1269** · `js/mi-coleccion/mercado.js` · antes de `import { escapeHtml, avatarStyle, getInitial, profileUrl } from '../app.js'`
+
+> EL MERCADO (tanda 770): todo lo que la gente da, lo busques o no.
+>
+> PINGU: «que salga públicamente lo que la gente tiene para cambio aunque tú
+> no lo desees». Es la primera vista de Deseos y cambios y se ve sin cuenta
+> (/mi-coleccion?ver=mercado): lo que alguien marca «para cambio» ya era
+> público en la ficha de cada carta, aquí solo se junta.
+>
+> Una baldosa por CARTA, no por persona: se viene a mirar cartas. Cada una
+> dice quién la da (avatares), en qué idiomas y por cuánto sale; las que
+> buscas llevan el corazón lleno y «La buscas», y si alguien que la da busca
+> algo tuyo, su avatar lleva un aro (939: el cruce es con una PERSONA, no
+> con la carta; antes la baldosa decía «Cruce» de una carta que no buscas).
+> Tocarla abre su ficha con la lista de personas, una tarjeta por persona
+> (1056): en el PC, centrada encima (1056; en la 939 iba al lado); en el
+> móvil, desde abajo. La misma ficha
+> abren La quiero, Las que doy y Cruces (`abrirFichaDe`), con `modo`:
+> 'da' (quién la da) o 'busca' (quién la busca, para lo que das tú).
+>
+> Entra por un `import()` al abrir la pestaña, y su CSS va en
+> css/mi-coleccion.css (el barrido de la 299 sigue los dinámicos). Lo que es
+> de la página —las cartas en memoria, los precios, tus deseos— llega por el
+> contexto: este módulo no toca `user_wants` por su cuenta.
+
+**S1529.1270** · `js/mi-coleccion/mercado.js` · antes de `const MERCADOS = ['WEST', 'JP']`
+
+> Los dos catálogos, cada uno en su tramo (1038), en UNA lista que crece al
+> bajar (1125, js/mi-coleccion/tramos.js): occidental y luego japonés, o el
+> elegido arriba. Lo que se pide es lo que se enseña: una tanda cada vez.
+
+**S1529.1271** · `js/mi-coleccion/mercado.js` · antes de `let vecinas = []`
+
+> Las cartas de la vista desde la que se abrió, en orden: ← y → pasan de una
+> a otra sin cerrar la ficha.
+
+**S1529.1272** · `js/mi-coleccion/mercado.js` · antes de `let buscanLoMio = null`
+
+> Quién busca algo que tú das: user_id → cuántas de tus cartas. `null` = no
+> se sabe (sin sesión o sin la migración): entonces no se marca «Cruce», en
+> vez de decir que no lo hay.
+
+**S1529.1273** · `js/mi-coleccion/mercado.js` · antes de `let tienenLoQueBusco = null`
+
+> Y quién tiene algo de lo que buscas tú (para el cruce de la ficha de una
+> carta que das): user_id → cuántas.
+
+**S1529.1274** · `js/mi-coleccion/mercado.js` · antes de `export function chapaDeBaldosa({ busco }) {`
+
+> Lo que dice la baldosa de la CARTA. Pura, para la prueba. El cruce no va
+> aquí (939): es de la persona, y va en su avatar y en la ficha.
+
+**S1529.1275** · `js/mi-coleccion/mercado.js` · antes de `export function textoDeTiendas(f) {`
+
+> La línea de las tiendas bajo la carta (1236, PINGU: «si hay varias tiendas
+> con distintos precios, ¿cómo se muestra?»): con una, su precio y su nombre;
+> con varias, «Desde» el más barato y cuántas son. El precio de arriba (el de
+> Cardmarket, con su bandera) no se toca. Pura, para la prueba.
+
+**S1529.1276** · `js/mi-coleccion/mercado.js` · antes de `const tengo = ctx.tengo?.(f.card_id) || 0`
+
+> Si ya la tienes, su ✓ como en la expansión (943): «la tienes» se ve en
+> todas partes donde sale una carta.
+
+**S1529.1277** · `js/mi-coleccion/mercado.js` · antes de `const personas = Number(f.personas) || 0`
+
+> Quién la da, en la chapa sobre la foto como en «La quiero» y «Las que
+> doy» (1061b); la de «La buscas» sube arriba a la izquierda.
+
+**S1529.1278** · `js/mi-coleccion/mercado.js` · antes de `function pintarRejilla() {`
+
+> Repinta lo que YA ha llegado (al marcar, al poner un corazón…) sin volver
+> a pedirlo: la lista se rehace con lo cargado y sigue creciendo desde ahí.
+
+**S1529.1279** · `js/mi-coleccion/mercado.js` · antes de `const mandos = document.querySelector('#mcPanelMercado .mc-mercado-mandos')`
+
+> El selector del catálogo va DENTRO de los mandos, el primero (1372): en
+> la fila, un hijo suelto se iría a otro piso.
+
+**S1529.1280** · `js/mi-coleccion/mercado.js` · antes de `let setsDeLaBusqueda = []`
+
+> Una tanda de un catálogo, con los filtros de ahora y sus cartas completas
+> (la baldosa las pinta). `pedirTanda` es lo que llama la lista al bajar.
+
+**S1529.1281** · `js/mi-coleccion/mercado.js` · antes de `const primero = ['WEST', 'JP'].find((m) => catalogo === 'todas' || catalogo === m)`
+
+> El primero de la lista se trae entero hasta `quiero`; del otro, su
+> total (una fila, que no se pinta) y lo que falte, ya en la lista.
+
+**S1529.1282** · `js/mi-coleccion/mercado.js` · antes de `const faltan = Math.min(quiero, ordenDe(totalPor, catalogo).reduce((n, [, t]) => n + t, 0)`
+
+> Si el primero no llegaba a `quiero` (o se eligió volver a 96 con 30
+> occidentales), lo que falta viene del siguiente, ya por la lista.
+
+**S1529.1283** · `js/mi-coleccion/mercado.js` · antes de `let franjaPedida = null`
+
+> LA FRANJA DE LAS TIENDAS (1069): las que tienen algo de tu lista, arriba
+> del Mercado; cada una lleva a su perfil con «De tu lista» puesto. Solo con
+> sesión, si hay alguna y si no se están mirando solo personas.
+
+**S1529.1284** · `js/mi-coleccion/mercado.js` · antes de `if (estado.quien === 'tiendas') {`
+
+> En la pestaña «Tiendas» (1236): TODAS las tiendas, las de tu lista
+> primero, y «Ver todas» a la agenda. Sin la migración, lo de antes.
+
+**S1529.1285** · `js/mi-coleccion/mercado.js` · antes de `function tarjetaDeTiendaHtml(t, { cuentas = false } = {}) {`
+
+> Una tienda en la franja: logo, nombre, ciudad y lo que tiene. Con
+> `cuentas`, también cuántas cartas enseña (la agenda lo sabe; la franja de
+> tu lista, no). Lleva a su escaparate, con lo de tu lista puesto si hay.
+
+**S1529.1286** · `js/mi-coleccion/mercado.js` · antes de `function pintarBanda() {`
+
+> LA BANDA (1217): cuántas cartas se dan, cuánta gente (solo si está todo
+> cargado: con la lista a medias sería una cuenta de lo que ha llegado, no
+> de lo que hay) y cuántas de las que buscas; tres cartas en abanico.
+
+**S1529.1287** · `js/mi-coleccion/mercado.js` · antes de `async function pintarAviso() {`
+
+> Lo que buscas que está aquí: su número va en el chip «Lo que busco» (1217).
+> La franja rosa de antes (`#mcMercadoAviso`) se queda escondida: el chip
+> dice lo mismo sin otra fila encima de las cartas.
+
+**S1529.1288** · `js/mi-coleccion/mercado.js` · antes de `let deLasQueBusco = null`
+
+> Cuántas de las que buscas están aquí, para el chip «Lo que busco» (1217;
+> antes era la franja rosa «N de las que buscas está aquí»). Null = no se sabe.
+
+**S1529.1289** · `js/mi-coleccion/mercado.js` · antes de `function pintarMandos() {`
+
+> LOS CHIPS (1217, como la maqueta): Todo · Lo que busco N · Personas ·
+> Tiendas, en una fila delante de Idioma y Orden. Son UNO elegido: «Lo que
+> busco» es `soloMias` con todos; Personas y Tiendas, `quien` sin él. Los
+> botones de antes siguen con su id y su atributo (`#mcMercadoMias`,
+> `data-merc-quien`): solo cambian de sitio y de dibujo.
+
+**S1529.1290** · `js/mi-coleccion/mercado.js` · antes de `if (mercadoConTiendas === true && hayTiendas === null) {`
+
+> Todos / Personas / Tiendas (1069). Sin la migración de las tiendas, o sin
+> ninguna tienda dada de alta, Personas y Tiendas no salen: no hay nada que
+> separar, y «Tiendas» saldría siempre vacío.
+
+**S1529.1291** · `js/mi-coleccion/mercado.js` · antes de `const segmentos = []`
+
+> FILTROS DEL MERCADO (1372): el «Ver N cartas» de la hoja. Lo puesto lo
+> cuentan los botones de la fila (1523).
+
+**S1529.1292** · `js/mi-coleccion/mercado.js` · antes de `let marcando = false`
+
+> SELECCIONAR EN EL MERCADO (1057b): marcar varias y, abajo, «Las quiero»
+> (en cualquier idioma y versión, como el corazón sin preguntar). La regla
+> de la casa: toda lista de cartas lleva Seleccionar.
+
+**S1529.1293** · `js/mi-coleccion/mercado.js` · antes de `export function porPersona(gente) {`
+
+> ── La ficha ──
+> UNA TARJETA POR PERSONA (1056). La consulta da una fila por copia (idioma,
+> estado, versión): quien da tres en inglés y una en español eran «dos
+> personas» con dos tarjetas iguales. Se juntan por `user_id`, en el orden
+> en que llegan (los cruces primero), y cada copia es una línea.
+
+**S1529.1294** · `js/mi-coleccion/mercado.js` · antes de `export const copiasDe = (filas) => filas.reduce((n, f) => n + (Number(f.cambio) || 1), 0)`
+
+> Cuántas copias da una persona (o la ficha entera): `cambio` es cuántas da
+> de esa línea; sin él, una.
+
+**S1529.1295** · `js/mi-coleccion/mercado.js` · antes de `const suyas = (modo === 'busca' ? tienenLoQueBusco : buscanLoMio)?.get(p.user_id) || 0`
+
+> El cruce, al revés según lo que se mira: quien DA esta carta tiene cruce
+> si además busca algo tuyo; quien la BUSCA, si además da algo que buscas.
+
+**S1529.1296** · `js/mi-coleccion/mercado.js` · antes de `const versiones = [...new Set(mios.map((d) => d.variante || ''))]`
+
+> «Cambiar» (1064): el idioma o la versión de lo que pediste, con la misma
+> ventana que la baldosa de «La quiero». Una por versión pedida.
+
+**S1529.1297** · `js/mi-coleccion/mercado.js` · antes de `let listasPedidas = false`
+
+> EN QUÉ LISTAS ESTÁ (1059, PINGU: «cuando abres una carta desde tu lista de
+> la quiero, que te diga añadir a lista»): las suyas, con ✕ para sacarla, y
+> «Añadir a una lista», que abre «Tus listas» (con «+ Nueva lista»). Solo con
+> la carta en «La quiero»: una lista es una forma de ordenar lo que quieres.
+
+**S1529.1298** · `js/mi-coleccion/mercado.js` · antes de `let verEnFicha = 'todo'`
+
+> Qué enseña la ficha (1236): todo, las personas o las tiendas. Abre con el
+> chip de la rejilla de la que sale.
+
+**S1529.1299** · `js/mi-coleccion/mercado.js` · antes de `function preciosDeFichaHtml(c, precio, tiendas) {`
+
+> Los dos precios arriba (1236): Cardmarket y, si alguna tienda la tiene,
+> «En tiendas desde». Con la fila de la rejilla mientras llegan las tiendas.
+
+**S1529.1300** · `js/mi-coleccion/mercado.js` · antes de `if (modoAbierto !== 'busca' && !tiendasPorCarta.has(cardId)) {`
+
+> Las tiendas que la tienen (1069), una vez por carta; al llegar, se
+> repinta la ficha entera (los precios de arriba y el selector cambian).
+
+**S1529.1301** · `js/mi-coleccion/mercado.js` · antes de `if (!d.open) d.showModal()`
+
+> Centrada y modal en el PC (1056, PINGU: «los pop-ups mejoran en el
+> centro»; antes, al lado y sin modal, la 939); en el móvil, la hoja de
+> siempre.
+
+**S1529.1302** · `js/mi-coleccion/mercado.js` · antes de `d.scrollTop = 0`
+
+> Arriba del todo: al abrirse, el navegador baja hasta lo primero que se
+> puede pulsar y la foto se quedaba cortada bajo la cabecera.
+
+**S1529.1303** · `js/mi-coleccion/mercado.js` · antes de `async function quienBuscaEsta(cardId) {`
+
+> Quién busca una carta tuya: de lo que ya se pidió para los cruces (una
+> fila por persona e idioma), sin otra consulta.
+
+**S1529.1304** · `js/mi-coleccion/mercado.js` · antes de `async function proponer(userId, cardId, modo = 'da') {`
+
+> «Proponer cambio» desde la ficha (942): con esa carta ya puesta, de su
+> lado (la da) o del tuyo (la busca).
+
+**S1529.1305** · `js/mi-coleccion/mercado.js` · antes de `if (deseosDe(cardId).length) await ctx.quitarDeseos(cardId)`
+
+> Las dos funciones repintan la rejilla en el acto (896) y deshacen si
+> falla; apagar la baldosa mientras tanto era lo que se veía (899).
+
+**S1529.1306** · `js/mi-coleccion/mercado.js` · antes de `export function repintar() {`
+
+> Lo que cambia fuera (un deseo puesto en otra vista, la ficha) repinta
+> las baldosas sin volver a preguntar a la base.
+
+**S1529.1307** · `js/mi-coleccion/mercado.js` · antes de `const marcar = (sel) => sel.closest('.mc-mercado-opcion')?.classList.toggle('cambiada', se`
+
+> La chapa se rellena cuando lo elegido no es lo de siempre (1042): así
+> se ve de un vistazo que hay un filtro puesto.
+
+**S1529.1308** · `js/mi-coleccion/mercado.js` · antes de `segmentos.push(segmentar($('mcMercadoOrden'), { etiqueta: 'Cómo se ordena', chips: true })`
+
+> La hoja de Filtros (1372): Ordenar e Idioma en botones (el select sigue
+> mandando), abrir, cerrar tocando fuera, Limpiar y Ver.
+
+**S1529.1309** · `js/mi-coleccion/mercado.js` · antes de `export function cuentaPorPersona(filas) {`
+
+> Por persona, cuántas cartas DISTINTAS: de las filas de quién busca lo
+> tuyo, o de quién tiene lo que buscas.
+
+**S1529.1310** · `js/mi-coleccion/mercado.js` · antes de `async function preparar(contexto) {`
+
+> Quién busca lo tuyo y quién tiene lo que buscas, una vez por visita: es
+> lo que marca el cruce de cada persona.
+
+**S1529.1311** · `js/mi-coleccion/mercado.js` · antes de `export async function abrirFichaDe(contexto, cardId, { modo = 'da', desde = null } = {}) {`
+
+> La ficha de una carta desde otra vista: La quiero (quién la da), Las que
+> doy (quién la busca) y Cruces. `desde`: la caja con sus baldosas, para ← →.
+
+**S1529.1312** · `js/mi-coleccion/mercado.js` · antes de `let cargado = false`
+
+> La primera vez se pide; las siguientes se repinta lo que hay (volver de
+> otra vista no vuelve a preguntar).
+
+**S1529.1313** · `js/mi-coleccion/mes.js` · antes de `export const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'ago`
+
+> «TU MES» (tanda 1173, P7 de la propuesta del Panel): lo que has hecho
+> este mes con la colección, en cuatro cifras que ya se saben (las líneas
+> por `created_at`, los cambios hechos y la foto diaria del valor), y tu
+> mejor compra. Puro, sin DOM: lo pinta el Panel y lo dibuja mes-imagen.js.
+
+**S1529.1314** · `js/mi-coleccion/mes.js` · antes de `export function resumenDelMes(lineas, { ahora = Date.now(), busca = () => null, valorDe = `
+
+> `lineas`: tus líneas. `busca(linea)`: su carta. `valorDe(linea)`: lo que
+> vale la LÍNEA entera (o null). `cambios`: filas de `trade_confirmations`
+> (o null si no se han podido leer).
+
+**S1529.1315** · `js/mi-coleccion/migas.js` · antes de `export function migasHtml(pasos) {`
+
+> Las migas de pan de Mi colección (tanda 474).
+>
+> Tres pantallas de la sección tienen un «dentro»: una expansión abierta,
+> un Pokémon de la Pokédex y una carpeta. Las tres tenían su propia chapa
+> de volver —«← Todas las colecciones», «← Todos los Pokémon», «←
+> Carpetas»— escrita tres veces y con tres pintas distintas según la tanda
+> que la hubiera tocado por última vez.
+>
+> PINGU: «estás ocupando mucho espacio arriba… el botón de volver atrás,
+> yo quitaría ese botón». Una chapa de 44 px en una fila para ella sola es
+> mucho sitio para decir dónde estás, y además lo dice al revés: una chapa
+> cuenta A DÓNDE VAS, y lo que hace falta saber es DE DÓNDE VIENES.
+>
+> Así que una miga: texto pequeño, el sitio de arriba y un «›». Es lo que
+> hace Dex y es lo que hace todo el mundo.
+>
+> Y una advertencia, porque PINGU lleva cuatro tandas diciéndolo: **esto
+> NO es un «enlace pocho»**. Lo que él llama así es un `link-btn` azul y
+> subrayado metido en una fila de botones. Una miga no va subrayada, no va
+> del azul de los enlaces y no compite con nada: es un rótulo gris encima
+> del título, que es exactamente donde se busca.
+>
+> Módulo suelto y sin dependencias para que lo usen los tres sitios: esta
+> misma página, `pokedex.js` y lo que pinta las carpetas. Tres copias de
+> una miga se separan — es lo que acaba de pasar con las tres chapas.
+> `pasos`: una lista de `{ texto, id }`. El que lleva `id` es un botón
+> —ese identificador es por el que lo busca quien engancha el clic— y el
+> que no lo lleva es el sitio donde estás, que no se pulsa.
+>
+> Detrás de CADA paso que se pulsa va un «›», también si es el último: así
+> `[{Expansiones, id}]` sale como «Expansiones ›», que es la forma corta
+> para cuando el título grande de debajo ya dice dónde estás.
+
+**S1529.1316** · `js/mi-coleccion/migas.js` · antes de `const lista = (pasos || []).filter((p) => p?.texto)`
+
+> UN BOTÓN DE VOLVER, NO UN RÓTULO (856). PINGU, dos tandas después de
+> pedir la miga: «para irme atrás tengo que darle a "Expansiones" arriba
+> y es muy poco intuitivo». La miga se queda —dice de dónde vienes—,
+> pero con una flecha delante, 44 px de alto y borde, en la fila donde
+> ya están los chips: un botón que se ve y se pulsa, sin una fila más.
+> El «›» solo va ENTRE dos pasos; detrás del último no hay nada.
+
+**S1529.1317** · `js/mi-coleccion/migas.js` · antes de `trozos.push('<span class="mc-miga-aqui" aria-current="page">${escapar(paso.texto)}</span>'`
+
+> `aria-current="page"` es lo que distingue «dónde estoy» de «a
+> dónde puedo ir» para quien no ve la pinta.
+
+**S1529.1318** · `js/mi-coleccion/migas.js` · antes de `if (i < lista.length - 1) trozos.push('<span class="mc-miga-sep" aria-hidden="true">›</spa`
+
+> `aria-hidden` en el separador: un lector de pantalla no tiene que
+> leer «mayor que» entre dos sitios.
+
+**S1529.1319** · `js/mi-coleccion/movidas.js` · antes de `import { valorDeFila } from '../carta-historial.js'`
+
+> Las cartas de tu colección que más se han movido esta semana (663).
+>
+> De la foto diaria del histórico (`tcg_card_history`, que desde la 643
+> guarda cada noche el precio de las cartas que alguien TIENE) salen, por
+> cada carta tuya, el primer y el último precio de la ventana en el idioma
+> de tu copia; y de ahí las que más suben y las que más bajan. Puro, sin
+> DOM: lo pinta /mi-coleccion en el Panel.
+
+**S1529.1320** · `js/mi-coleccion/movidas.js` · antes de `export function movidasDe(lineas, filas, buscaCarta, { minimoDias = 2, minimoEuros = 0.05 `
+
+> `lineas`: tus líneas (card_id, idioma). `filas`: las del histórico, de
+> cualquier carta. `buscaCarta(linea)`: la carta de una línea.
+> Devuelve [{ carta, idioma, antes, ahora, cambio, pct }] ordenadas por
+> porcentaje, las que suben primero. Una carta con dos idiomas tuyos sale
+> una vez por idioma solo si los precios difieren; si no, una.
+
+**S1529.1321** · `js/mi-coleccion/movimientos.js` · antes de `import { escapeHtml } from '../app.js'`
+
+> MOVIMIENTOS Y RANKING (tanda 1171, P1 y P2 de la propuesta del Panel).
+>
+> PINGU: «si le doy a las que más se mueven, que me enseñe los movimientos
+> y que no me lleve a la colección a secas; lo mismo con lo demás». Los
+> «Ver todas» del Panel abrían la pestaña Cartas —tus cartas por expansión
+> y número— y lo que el bloque prometía no estaba en ninguna parte. Aquí
+> viven las dos listas que prometen:
+>
+> · MOVIMIENTOS (`?ver=movimientos`): todas tus cartas con precio por lo
+>   que se han movido en un periodo (los mismos 7D · 1M · 6M · 1A de la
+>   gráfica), con Todas · Suben · Bajan y el orden por tanto por ciento o
+>   por euros. Sale de la foto diaria del histórico (`historicoDeExtremos`)
+>   y de `movidasDe`, el mismo cálculo que el bloque de tres filas.
+> · RANKING (`?ver=ranking`): todas tus cartas con precio de la que más
+>   vale a la que menos, con el puesto, cuántas tienes y qué parte de tu
+>   colección es cada una (la raya acumula). Por copia (la mejor carta) o
+>   por línea (dónde está el dinero).
+> · AÑADIDAS (`?ver=anadidas`, tanda 1172, P3): tu colección por FECHA DE
+>   ENTRADA, agrupada por días como /avisos (Hoy, Ayer, Esta semana, los
+>   meses), con lo que pagaste en cada tramo. «Tus cartas» del Panel
+>   enseñaba lo último que metiste y su Ver todas abría Cartas, que va por
+>   expansión y número: la pregunta «¿qué añadí el otro día?» se perdía al
+>   pulsar. Con `?sin=pagado`, solo las líneas sin lo pagado apuntado, cada
+>   una con su campo a mano: la cuenta de «Lo que te costó» (428) solo vale
+>   sobre las que lo tienen, y rellenarlo carta a carta desde la ficha era
+>   lo que nadie hacía.
+>
+> Son vistas de Mi colección sin botón en el menú: se llega desde el Panel
+> y se vuelve con «‹ Panel» (la miga de la 474, hecha botón en la 856).
+> Entra por import() al abrirlas, como el Panel. El estado llega en `ctx`
+> (getters: cambia mientras se usa) y cada fila es `a.mc-movida` con su
+> `data-carta`, que el pop-up de la carta ya conoce (`engancharFicha`).
+
+**S1529.1322** · `js/mi-coleccion/movimientos.js` · antes de `export const PERIODOS = [['7D', 7], ['1M', 30], ['6M', 182], ['1A', 365]]`
+
+> Los periodos, los de la gráfica del valor (464) menos «Todo»: un
+> movimiento «desde siempre» no es un movimiento.
+
+**S1529.1323** · `js/mi-coleccion/movimientos.js` · antes de `const recordar = (clave, valor) => { try { localStorage.setItem(clave, valor) } catch {} }`
+
+> Lo elegido se recuerda en el navegador, como el rango de la gráfica: es
+> gusto de quien mira, no un dato de la colección.
+
+**S1529.1324** · `js/mi-coleccion/movimientos.js` · antes de `const pedidos = new Map()`
+
+> El histórico pedido por periodo, una vez por visita: cambiar de Suben a
+> Bajan no vuelve a preguntar.
+
+**S1529.1325** · `js/mi-coleccion/movimientos.js` · antes de `export function lineasConPrecio(lineas, valorDe, tope = TOPE_CARTAS) {`
+
+> ── Lo puro: lo que se puede probar sin pantalla ──
+> Las líneas con precio, de más a menos valor, hasta el tope: a las que se
+> les pide histórico. `valorDe(linea)` es el valor de la LÍNEA entera.
+
+**S1529.1326** · `js/mi-coleccion/movimientos.js` · antes de `export function resumenDeMovidas(movidas, lineas) {`
+
+> El resumen de un periodo: cuántas suben, cuántas bajan y cuánto se ha
+> movido el total, contando las copias de cada línea.
+
+**S1529.1327** · `js/mi-coleccion/movimientos.js` · antes de `export function rankingDe(lineas, { clave, valorDe, busca, modo = 'copia' }) {`
+
+> El ranking: una fila por carta (por `clave`), con lo que vale una copia,
+> cuántas tienes, lo que vale la línea entera y qué parte de todo es.
+> `modo`: 'copia' ordena por lo que vale UNA; 'linea', por copias × valor.
+
+**S1529.1328** · `js/mi-coleccion/movimientos.js` · antes de `export function filaDeMovidaHtml(m, { nombre, larga = false }) {`
+
+> La fila de una carta que se mueve: la del bloque del Panel (663) y, con
+> `larga`, además las copias y el precio de antes.
+
+**S1529.1329** · `js/mi-coleccion/movimientos.js` · antes de `const detalle = larga ? '${escapeHtml('${signo}${euros(Math.abs(m.cambio))}${m.pct === nul`
+
+> En la lista larga, el precio de antes va en su `span`: en un teléfono
+> estrecho se esconde y el nombre no se queda sin sitio.
+
+**S1529.1330** · `js/mi-coleccion/movimientos.js` · antes de `const campana = larga ? '<button type="button" class="mc-movida-campana" data-alerta-de="$`
+
+> En la lista larga, la campanita (1173, P6): una alerta de precio desde
+> aquí, que lo que se mueve es justo lo que se quiere vigilar. Fuera del
+> enlace: un botón no puede ir dentro de otro.
+
+**S1529.1331** · `js/mi-coleccion/movimientos.js` · antes de `export const cabeceraDeVistaHtml = (titulo, mandos = '') => '<div class="mc-vista-cab">`
+
+> La cabecera de una vista del Panel: la miga de volver, el título y los
+> mandos en una fila. La usan también las Estadísticas (panel.js).
+
+**S1529.1332** · `js/mi-coleccion/movimientos.js` · antes de `export function tramosDeAnadidas(lineas, { ahora = Date.now(), sinPagado = false } = {}) {`
+
+> ── Añadidas (1172) ──
+> Las líneas por fecha de entrada, de la más nueva a la más vieja, en
+> tramos de días. `sinPagado` deja solo las que no tienen lo pagado.
+
+**S1529.1333** · `js/mi-coleccion/movimientos.js` · antes de `panel.addEventListener('change', (e) => {`
+
+> Lo pagado, a mano y guardado al salir del campo (896: se apunta ya y
+> se deshace si la base dice que no).
+
+**S1529.1334** · `js/mi-coleccion/orden-hoja.js` · antes de `import { ORDENES_DEX, ordenar, porNumero } from './orden.js'`
+
+> ORDENAR, IGUAL EN TODA LISTA DE CARTAS (tanda 1521, PINGU con Buscar
+> delante: «falta el precio, falta un montón de cosas que sí están en los
+> sets… tiene que ser para todo»). La expansión tiene desde la 1512 los
+> órdenes de Dex (`ORDENES_DEX`) con el sentido en palabras; aquí está ese
+> mismo grupo para las listas que mezclan expansiones (Buscar, un Pokémon),
+> con un orden más, «Fecha de salida», y la forma de ordenarlas: «Número» es
+> expansión y número (de la más vieja a la más nueva y, dentro, por número).
+
+**S1529.1335** · `js/mi-coleccion/orden-hoja.js` · antes de `export function ordenGrupoHtml({ orden, sentido, attr }) {`
+
+> El grupo de la hoja: el sentido en palabras (el útil delante) y los
+> órdenes en filas con su dibujo. `attr` es el prefijo de los `data-` que
+> escucha cada pantalla (`data-<attr>-orden`, `data-<attr>-sentido`).
+
+**S1529.1336** · `js/mi-coleccion/orden-hoja.js` · antes de `export function ordenarLista(cartas, id, sentido, ayudas = {}) {`
+
+> Ordena una lista de varias expansiones. `ayudas`: { tengo, nombre, precio }
+> como en `ordenar` (orden.js), que hace el resto con su regla de siempre: lo
+> que no se sabe, al final.
+
+**S1529.1337** · `js/mi-coleccion/orden-hoja.js` · antes de `export const ordenPorExpansion = (id) => id === 'numero' || id === 'salida'`
+
+> ¿Este orden va por expansiones? Entonces los grupos por expansión siguen;
+> con los demás (precio, rareza…), la lista va entera, o la más cara de la
+> segunda expansión saldría detrás de la más barata de la primera.
+
+**S1529.1338** · `js/mi-coleccion/orden.js` · antes de `export const ORDENES = [`
+
+> ── Cómo se ordena una expansión (tanda 427) ──
+>
+> Una expansión se mira de cuatro maneras según lo que vayas a hacer: por
+> número cuando repasas el set en la mano, por nombre cuando buscas una,
+> por rareza cuando miras lo que vale, y «lo que te falta» cuando vas a
+> comprar o a cambiar. Hasta ahora solo había la primera.
+>
+> Va en su propio fichero y sin tocar el DOM para poder probarlo en Node:
+> lo que decide el orden es aritmética, y la aritmética no necesita un
+> navegador para equivocarse.
+
+**S1529.1339** · `js/mi-coleccion/orden.js` · antes de `export const ORDENES_DEX = [`
+
+> ── ORDENAR COMO DEX (tanda 1512, PINGU: «el ordenar debería ir fuera… mira
+> cómo es en Dex») ──
+>
+> Cada orden tiene su sentido NATURAL (el útil sin tocar nada: al pedir
+> Precio salen las más caras arriba) y dos frases, una por sentido, que dicen
+> lo que hacen en vez de «Ascendente / Descendente». `corto` es lo que dice el
+> botón de la fila. El orden de la lista es el de la hoja de Ordenar.
+
+**S1529.1340** · `js/mi-coleccion/orden.js` · antes de `function tramoDeNumero(id) {`
+
+> El número impreso ordena «como en el álbum»: 2 antes que 10, los que
+> llevan letras (TG12, SV045) detrás de los numéricos, y los que llevan
+> BARRA («B/RGB», «R/RGB»: los Mew de la Classic del 30 aniversario) los
+> últimos de todos, que es como los lista TCGGO (669). Antes «B/RGB» caía
+> entre «AQ149» y «BKP041», en mitad del alfabeto.
+
+**S1529.1341** · `js/mi-coleccion/orden.js` · antes de `return ea - eb || (ea === 0 && Number.isFinite(na) && Number.isFinite(nb) ? na - nb : 0) |`
+
+> Con letras, el número de dentro cuenta como número (853): «XY10» iba
+> antes que «XY100» y este antes que «XY11», porque se comparaban como
+> texto. `numeric` lo ordena como en el álbum: XY10, XY11… XY100.
+
+**S1529.1342** · `js/mi-coleccion/orden.js` · antes de `import { rangoDeRareza, rangoDeCarta } from '../rareza-escala.js'`
+
+> La escala de rareza vive en js/rareza-escala.js desde la tanda 624: es
+> la MISMA que decide qué impresión de una carta se enseña, y dos escalas
+> para la misma pregunta acaban contestando cosas distintas. Se reexporta
+> para que nada de lo que la importaba de aquí se entere.
+
+**S1529.1343** · `js/mi-coleccion/orden.js` · antes de `export function ordenar(cartas, orden, { tengo, nombre, precio, sentido = null } = {}) {`
+
+> Ordena SIN tocar la lista que le dan: `sort` muta, y `album.cartas` es
+> la lista buena del set — ordenarla en el sitio dejaría el «por número»
+> dependiendo de lo último que hubieras elegido.
+
+**S1529.1344** · `js/mi-coleccion/orden.js` · antes de `const porClave = (clave, compara) => lista.sort((a, b) => {`
+
+> Lo que no se sabe (sin precio, sin rareza, sin tipo) va SIEMPRE al final,
+> se ordene como se ordene: arriba diría que es lo más caro o lo más raro,
+> que es justo lo que no se sabe (la regla de la 427 con la rareza).
+
+**S1529.1345** · `js/mi-coleccion/orden.js` · antes de `if (orden === 'rareza') return porClave(rangoDeCarta, (x, y) => y - x)`
+
+> De la CARTA y no de `rarity` (tanda 624): manda `rarity_en`, como en
+> los chips y el rótulo desde la 523. Más rara = rango más alto.
+
+**S1529.1346** · `js/mi-coleccion/orden.js` · antes de `if (orden === 'falta') return porClave((c) => (cuantas(c) ? 1 : 0), numeros)`
+
+> Las que te faltan primero, y dentro de cada grupo por número: si no,
+> «lo que te falta» sería una lista desordenada de la que no se puede
+> ir leyendo números para buscarlos en una tienda.
+
+**S1529.1347** · `js/mi-coleccion/panel.js` · antes de `import { escapeHtml } from '../app.js'`
+
+> EL PANEL DE MI COLECCIÓN, aparte (tanda 895, R4 de «Rápida y limpia»).
+>
+> El resumen, los vistazos, las que más se mueven, el cambio del mes y el
+> valor en el tiempo: solo los ve quien abre el Panel de SU colección, y
+> /cartas (el catálogo público, la misma pantalla) los bajaba enteros.
+> Entran por import() la primera vez que hacen falta. El estado de la
+> pantalla llega en `ctx` (getters y setters de mi-coleccion.js: cambia
+> mientras se usa) y se lee siempre a través de él.
+
+**S1529.1348** · `js/mi-coleccion/panel.js` · antes de `let graficaDibujada = false`
+
+> La entrada del Panel, una vez por bloque (1225, PINGU: «carga y después
+> como que carga otra vez para pintar otra vez los números»). El Panel se
+> pinta varias veces —lo de la última vez, lo de ahora, los productos al
+> llegar— y cada vez los bloques entraban, la cifra se calculaba y la gráfica
+> se dibujaba otra vez. Ahora entra solo lo que NO estaba ya en pantalla
+> (`mc-sin-entrada` a lo que repite): lo nuevo sigue entrando, que es lo que
+> hace que aparecer no se lea como un salto.
+
+**S1529.1349** · `js/mi-coleccion/panel.js` · antes de `if (!ctx.panelFiable && caja.dataset.ultimaVista) return`
+
+> Con la última vista pintada (894) y la colección aún por llegar, no se
+> pisa con el «todavía no has añadido ninguna carta» de antes de cargar:
+> los puentes de la 895 llegan en diferido, después de la caché.
+
+**S1529.1350** · `js/mi-coleccion/panel.js` · antes de `const yaSeVeia = !!caja.querySelector('.mc-cartera')`
+
+> Ya se veía (la de la última vez o una pintada anterior): ni entra ni
+> vuelve a calcular la cifra (1225).
+
+**S1529.1351** · `js/mi-coleccion/panel.js` · antes de `ponerHtml(caja, '<section class="mc-vacio">`
+
+> UN ESTADO VACÍO CON UNA ACCIÓN (tanda 581). Era una frase gris; es
+> la primera pantalla de quien se acaba de registrar, y una frase
+> gris no lleva a ninguna parte. Sin tirar (1526): se pinta otra vez al
+> llegar lo de la base, y rehacerlo era un salto de casi media pantalla.
+
+**S1529.1352** · `js/mi-coleccion/panel.js` · antes de `ponerHtml(caja, '`
+
+> Arriba, solo la gráfica: es la ÚNICA cifra que cambia sola y es a
+> lo que se entra (la lección de la 416). Las listas de números van
+> debajo de tus cartas y plegadas, en #mcMasEstadisticas.
+> Sin tirar lo que ya se ve (1525): la gráfica de la vez anterior se queda
+> en vez de volver a su esqueleto, y las fotos que no cambian no se recargan.
+
+**S1529.1353** · `js/mi-coleccion/panel.js` · antes de `pintarValorEnElTiempo()`
+
+> La gráfica es una consulta y llega cuando llega: el resto del panel
+> sale de lo que ya está en memoria y no la espera.
+
+**S1529.1354** · `js/mi-coleccion/panel.js` · antes de `export async function pintarEstadisticas() {`
+
+> ── LA VISTA ESTADÍSTICAS (1172, P4) ──
+>
+> Lo que desde la 440 vivía plegado detrás de «Ver todas» (las diapositivas
+> y las cuatro cajas), con dirección propia (`?ver=estadisticas`) y dos
+> repartos que faltaban: por IDIOMA y por ERA. Las expansiones se piden
+> (`cargarSetsDeTodos`) porque la era está en el set y no en la carta.
+
+**S1529.1355** · `js/mi-coleccion/panel.js` · antes de `const doy = loQueDas(busca)`
+
+> LO QUE DAS, y no «las repetidas» (propuesta de noviembre, PINGU: «tengo
+> una normal y una reverse y pone que está repetida. No está repetida»).
+> Contar copias por id llamaba repetida a dos versiones, dos idiomas o dos
+> estados; lo que de verdad te sobra es lo que TÚ marcas para cambio.
+
+**S1529.1356** · `js/mi-coleccion/panel.js` · antes de `function loQueDas(busca) {`
+
+> Lo que das para cambio, agrupado por carta: las líneas con `cambio > 0`
+> (`ctx.loQueDoy`), sumadas, con su carta, las que más das primero.
+
+**S1529.1357** · `js/mi-coleccion/panel.js` · antes de `export function repartoPorIdioma(ls, clave) {`
+
+> Cuántas cartas DISTINTAS en cada idioma (la misma cuenta que
+> `repartoPor`, pero el idioma está en la LÍNEA, no en la carta).
+
+**S1529.1358** · `js/mi-coleccion/panel.js` · antes de `function diapoDelBalance() {`
+
+> Una tarjeta de la tira. Todas iguales por fuera: lo que cambia es lo
+> que llevan dentro, y así la tira se lee como una tira y no como cuatro
+> cajas distintas puestas en fila.
+> ── Lo que te costó (tanda 428) ──
+>
+> Un balance solo vale sobre las MISMAS cartas en los dos lados. Si se
+> compara lo pagado —que solo se sabe de donde lo hayas apuntado— con el
+> valor de la colección entera, sale una ganancia inventada.
+>
+> Y dice SOBRE CUÁNTAS es: «+12,40 €» sin saber si es de tres cartas o de
+> trescientas no es un dato, es un número suelto.
+
+**S1529.1359** · `js/mi-coleccion/panel.js` · antes de `const b = balanceDeCompra(ctx.lineasTodo.length ? ctx.lineasTodo : ctx.lineas, (l) => valo`
+
+> De toda la colección (tanda 485): «si vas ganando» no es una pregunta
+> sobre un catálogo, y lo que pagaste por una carta japonesa lo pagaste.
+
+**S1529.1360** · `js/mi-coleccion/panel.js` · antes de `const dif = Math.round(b.diferencia * 100) / 100`
+
+> Redondeado a céntimos ANTES de decidir el signo: una diferencia de
+> 0,004 € es «ni ganas ni pierdes», y un «+0,00 €» con el signo puesto
+> se lee como una ganancia que no existe.
+
+**S1529.1361** · `js/mi-coleccion/panel.js` · antes de `const signo = dif === 0 ? '' : dif > 0 ? '+' : '−'`
+
+> El signo delante, que es lo que lee quien no distingue el verde del
+> rojo: el color nunca va solo.
+
+**S1529.1362** · `js/mi-coleccion/panel.js` · antes de `b.sinValorar`
+
+> Las que tienen precio de compra pero no de mercado se dicen, no se
+> cuentan como cero: un cero diría que no valen nada, y lo que pasa
+> es que no se sabe.
+
+**S1529.1363** · `js/mi-coleccion/panel.js` · antes de `const DE_VISTAZO = 8`
+
+> `diapoHtml` y `tiraHtml` se mudaron a `js/mi-coleccion/diapos.js` en la
+> tanda 476: la Pokédex tenía su propio molde de tarjeta de datos
+> (`.mc-pdx-caja`) y dos moldes para el mismo objeto se separan.
+> ── Los vistazos del panel (tanda 436) ──
+>
+> PINGU, con el panel de Dex delante: «que el panel se asemeje más a lo
+> que existe en Dex, cogiendo la información de las otras pestañas». Eso
+> es lo que son: un asomo de cada pestaña con su «ver todas», para que el
+> panel sea una PORTADA de la colección y no una pestaña más.
+>
+> Lo que ya está en memoria se pinta al momento; lo que son consultas
+> —las expansiones y las carpetas— llega después, igual que la gráfica. Y
+> se piden una sola vez por visita.
+
+**S1529.1364** · `js/mi-coleccion/panel.js` · antes de `const ICONO_DE_BLOQUE = { Movimientos: 'trendingUp', Ranking: 'trophy', 'Últimas añadidas'`
+
+> El rótulo del enlace se puede cambiar (tanda 451): «Ver todas» vale
+> para cartas y para expansiones, pero debajo de «Cambios» suena a que
+> hay una lista de cambios que ver, y lo que hay es una pantalla donde se
+> hacen. Un enlace dice a dónde lleva o no sirve de nada.
+> Cada bloque con su icono en el color de la sección (1214, «cabeceras con
+> icono de color», como los bloques de la portada).
+
+**S1529.1365** · `js/mi-coleccion/panel.js` · antes de `function abanicoDeCartera(valiosas) {`
+
+> Tus tres cartas que más valen, en abanico a la derecha de la cartera
+> (1215, de la propuesta del repaso: «la cartera como banda, con tres cartas
+> tuyas en abanico»). Solo dibujo: lo que valen ya lo dice el Ranking de
+> debajo. Con menos de tres con foto, nada (un abanico a medias parece un
+> fallo). En el móvil no sale (mi-coleccion.css).
+
+**S1529.1366** · `js/mi-coleccion/panel.js` · antes de `function vistazoDeValiosas(valiosas) {`
+
+> Las últimas que has metido, que es lo que se quiere ver al entrar: «¿qué
+> añadí el otro día?». Por `created_at` y no por nombre — una lista
+> alfabética no cambia nunca y deja de decir nada.
+> Y DE TODA LA COLECCIÓN (tanda 485): «lo último que añadí» es la pregunta
+> que contesta esta tira, y la carta que acabas de meter no deja de ser lo
+> último porque ahora estés mirando otro catálogo. Era justo el caso de
+> PINGU: añadir una japonesa, volver al Panel y no verla.
+> LAS QUE MÁS VALEN (925, el Panel tipo cartera de Dex): una tira de
+> cartas con lo que vale UNA copia debajo, justo bajo la gráfica. Sale de
+> lo que ya está en memoria, así que se pinta con la cifra.
+
+**S1529.1367** · `js/mi-coleccion/panel.js` · antes de `return '<span class="mc-vistazo-ficha mc-valiosa"><a class="mc-vistazo-carta" href="${esca`
+
+> La misma ficha que «Últimas añadidas» (1175, V2): la carta, el dato
+> (lo que vale una copia) y el nombre.
+
+**S1529.1368** · `js/mi-coleccion/panel.js` · antes de `return vistazoHtml('Ranking', 'ranking', '<div class="mc-vistazo-cartas mc-valiosas">${cue`
+
+> Su «Ver todas» abre el RANKING (1171), no la pestaña Cartas: lo que
+> promete el título.
+
+**S1529.1369** · `js/mi-coleccion/panel.js` · antes de `export function cuandoDe(iso, ahora = Date.now()) {`
+
+> «hoy», «ayer», «hace 3 días» o el día (1175), para la tira de las
+> últimas añadidas. Puro, con `ahora` para probarlo.
+
+**S1529.1370** · `js/mi-coleccion/panel.js` · antes de `return '<span class="mc-vistazo-ficha"><a class="mc-vistazo-carta" href="${escapeHtml(c ? `
+
+> `data-carta` es lo que hace que se abra la ficha EN LA MISMA PÁGINA
+> (tanda 562): el `href` se queda para el Ctrl+clic, para el «abrir en
+> otra pestaña» del móvil y para cuando no hay JavaScript.
+> Con el dato que esta tira contesta (1175, V2): CUÁNDO la metiste.
+
+**S1529.1371** · `js/mi-coleccion/panel.js` · antes de `return vistazoHtml('Últimas añadidas', 'anadidas', '<div class="mc-vistazo-cartas">${cuerp`
+
+> «Últimas añadidas» y a la vista Añadidas (1172): «Tus cartas» no decía
+> nada que no dijera la pestaña Cartas, y su Ver todas abría esa pestaña.
+
+**S1529.1372** · `js/mi-coleccion/panel.js` · antes de `function vistazoDeSets(sets) {`
+
+> Las expansiones en las que MÁS llevas. No las más nuevas: lo que se
+> quiere ver de un vistazo es dónde estás cerca de algo, que es lo mismo
+> que decidió la tanda 429 para la Pokédex.
+> AQUÍ VIVIÓ «DÓNDE ESTÁS CERCA», de la tanda 440 a la 441, y se va por
+> donde se fueron las dos diapositivas repetidas de la 439: PINGU, al
+> verlo puesto, «no tiene sentido porque abajo ya están las expansiones».
+> Y es el mismo argumento que se usó para quitar aquellas — una pantalla
+> que dice lo mismo dos veces con dos formas distintas no dice más, dice
+> lo mismo más largo. El vistazo de «Expansiones» de aquí abajo ya enseña
+> por dónde vas en cada colección, con su barra y su cuenta.
+>
+> Queda escrito el criterio por si vuelve en otra parte: se ordenaba por
+> CARTAS QUE FALTAN y no por porcentaje, porque un 96 % de un set de 100
+> son 4 cartas y un 80 % de uno de 10 son 2 — el porcentaje dice que vas
+> mejor en el primero y la verdad es que acabas antes el segundo.
+
+**S1529.1373** · `js/mi-coleccion/panel.js` · antes de `const lineasBase = ctx.lineasTodo.length ? ctx.lineasTodo : ctx.lineas`
+
+> GLOBAL desde la 672: se cuentan TUS líneas de todos los catálogos
+> (`lineasTodo`, con su carta en `cartasTodo`), no las del catálogo
+> abierto. Las de los hijos cuentan en el padre (646).
+
+**S1529.1374** · `js/mi-coleccion/panel.js` · antes de `.sort((a, b) => {`
+
+> LAS MÁS NUEVAS PRIMERO (tanda 451), no las que tienes más llenas.
+> PINGU: «¿qué ha pasado con las expansiones? ¿Ya no están las más
+> nuevas? Escarlata y Púrpura se ha ido hacia abajo». Ordenaba por
+> CUÁNTAS TIENES, y eso en un vistazo de una sola fila esconde justo
+> lo que acabas de empezar — que es lo que uno viene a mirar. Y además
+> decía una cosa distinta de la pantalla de Expansiones, que ordena
+> por fecha: dos listas de lo mismo en dos órdenes distintos parecen
+> dos webs.
+>
+> Sin fecha va al final y no al principio: lo que no se sabe no puede
+> ser lo más nuevo.
+
+**S1529.1375** · `js/mi-coleccion/panel.js` · antes de `.slice(0, 4)`
+
+> SEIS en el DOM, UNA FILA a la vista. PINGU: «muestra cuatro
+> expansiones y no tiene sentido porque son tres columnas máximo;
+> debería estar mostrando tres, igual que tus cartas».
+>
+> Y por eso no se corta a tres aquí: cuántas caben depende del ancho —
+> tres en un escritorio, una en un móvil—, así que un número fijo deja
+> una huérfana en cualquier otro ancho que no sea el que miraste. Se
+> pide UNA FILA en el CSS y las que sobren caen en filas de alto cero.
+> Es exactamente lo que ya hace «Tus cartas» desde la tanda 446.
+
+**S1529.1376** · `js/mi-coleccion/panel.js` · antes de `return vistazoHtml('Expansiones', 'album', '<div class="mc-set-filas">${conAlgo.map((x) =>`
+
+> «Ver todas» abre la estantería ENTERA (tanda 649; el filtro de «solo
+> las empezadas» se quita al llegar, en el manejador del vistazo).
+> PINGU: «cuando le des a ver todas, que no te lleve a solo las
+> empezadas, que te deje ver todas directamente».
+> En FILAS (1175, V3): hasta cuatro, dos por fila en el PC.
+
+**S1529.1377** · `js/mi-coleccion/panel.js` · antes de `const ICONO_DESCARGAR = (size) => icon('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4`
+
+> La tarjeta de Cambios del Panel: dos cifras y la puerta. Las dos salen
+> de lo que YA está cargado —las líneas de tu colección—, así que no
+> cuesta ni una consulta: el Panel es lo primero que se abre y no puede
+> quedarse esperando a nadie.
+> EN CIFRAS, NO EN PROSA (651). PINGU: «actualizar un poco el panel,
+> que se ve demasiado texto, poco botón, poco visual». Dos números y la
+> puerta; la explicación de cómo se marca una carta para cambiar vive en
+> la pantalla de Cambios, que es donde se hace.
+> El icono de descargar, aquí y no en js/icons.js: ese fichero lo baja la
+> portada, que no tiene sitio (CLAUDE.md), y esto solo lo usa el Panel.
+
+**S1529.1378** · `js/mi-coleccion/panel.js` · antes de `function vistazoDeAcciones() {`
+
+> Desde la 1015 (L7) son CHIPS en una fila y no losetas de 90 px: son cosas
+> que se hacen una vez al mes. Los ids se quedan.
+> LAS ACCIONES DEL PANEL, EN LOSETAS (651): la imagen para compartir,
+> importar y exportar eran dos tarjetas con un párrafo cada una y un
+> enlace pequeño. Son tres botones; se pintan como tres botones. Los ids
+> se quedan (los manejadores y las pruebas cuelgan de ellos).
+> «MÁS» (651 → 1176, V4 de la propuesta de orden): una fila de chips para
+> lo que no es un bloque: Estadísticas (su vista, 1172), Imagen, Importar
+> CSV, Exportar CSV, Modo evento y la privacidad (el `#mcCompartir` de la
+> plantilla, que se MUEVE aquí dentro con sus manejadores, 893). Eran tres
+> bloques y 250 px al final del Panel; debajo, la línea de lo contado.
+> La pantalla «Cartas» (toda tu colección en una lista) no está en el menú
+> desde la 447: se llega desde aquí («Todas tus cartas», 1179) y por
+> `?ver=cartas`. Sin este chip, el Panel A no tenía ninguna puerta a ella.
+
+**S1529.1379** · `js/mi-coleccion/panel.js` · antes de `function fichaDeTiraHtml({ carta, dato, cambio = '', nombre, clase = '', etiqueta = '' }) `
+
+> UNA PILA DE TIRAS (propuesta de noviembre; antes 1177/1178): las tarjetas
+> de reojo del móvil y la fila 2 × 2 del PC se fueron. Movimientos y Alertas
+> son tiras de cartas con el molde de Ranking y Últimas añadidas
+> (`fichaDeTiraHtml`); Cambios y Tu mes, una línea de cifras.
+
+**S1529.1380** · `js/mi-coleccion/panel.js` · antes de `let vistazosVersion = 0`
+
+> Cuántas veces se ha pintado el Panel (663): lo que llega tarde de una
+> pintada anterior —las movidas, que son una consulta— no se mete en la
+> siguiente. Sin esto el bloque salía dos veces.
+
+**S1529.1381** · `js/mi-coleccion/panel.js` · antes de `let logrosMirados = false`
+
+> Los logros de coleccionista (793, NU9): una vez por visita, con la
+> colección que ya está en memoria.
+
+**S1529.1382** · `js/mi-coleccion/panel.js` · antes de `const habia = new Set([...caja.children].map((c) => c.id.replace(/Esq$/, '')).filter(Boole`
+
+> Lo que ya estaba en pantalla no vuelve a entrar (1225): se apunta por id
+> (el esqueleto de Expansiones cuenta como su bloque) y se marca al llegar.
+
+**S1529.1383** · `js/mi-coleccion/panel.js` · antes de `const vacia = !ctx.pTodo()[0].length`
+
+> Lo de memoria, ya. Lo demás, cuando llegue: el panel es lo primero que
+> se abre y no puede quedarse en blanco esperando a dos consultas.
+> Las expansiones y los álbumes que ya se veían (la vez anterior) se quedan
+> hasta que lleguen los de ahora (1525); sin ellos, el hueco en esqueleto
+> (675). Y nada se tira: solo cambia lo que cambia.
+> Sin cartas no hay esqueleto (1526): el de verdad será la tira corta de
+> empezar, y los 648 px de espera iban encima de «Tu colección está vacía»,
+> que bajaba media pantalla al quitarse.
+
+**S1529.1384** · `js/mi-coleccion/panel.js` · antes de `void pintarMovidas(version)`
+
+> LAS QUE MÁS SE MUEVEN (663), por su cuenta y en su hueco de debajo de
+> las fichas (748): es una consulta al histórico y el Panel no la espera.
+
+**S1529.1385** · `js/mi-coleccion/panel.js` · antes de `const [sets] = await Promise.all([ctx.cargarSetsDeTodos().catch(() => null), ctx.cargarVal`
+
+> Los sets y su valor de TODOS los catálogos (672), y el registro de qué
+> set cuelga de cuál con todos ellos en la mano (646).
+
+**S1529.1386** · `js/mi-coleccion/panel.js` · antes de `const masSitio = $('mcMasSitio')`
+
+> Cambios, Tu mes y las alertas ya no son bloques del Panel (propuesta A,
+> noviembre; PINGU: «muy visuales y que no tengan mucho texto»): cada cosa
+> vive en su pestaña, y las alertas avisan por la campana.
+> «MÁS», la última fila (1176 → 1177).
+
+**S1529.1387** · `js/mi-coleccion/panel.js` · antes de `const privacidad = $('mcCompartir')`
+
+> La privacidad («Colección privada · Ajustes») es el elemento de la
+> plantilla, con sus manejadores: se MUEVE (893), no se copia. Y antes
+> de repintar la caja se saca, que un `innerHTML` se lo llevaría.
+
+**S1529.1388** · `js/mi-coleccion/panel.js` · antes de `if (quiereImportar) {`
+
+> MI COLECCIÓN EN UNA IMAGEN (571), IMPORTAR Y EXPORTAR (580): desde la
+> 651 son tres losetas en una tarjeta (`vistazoDeAcciones`). Importar
+> sale siempre: es justo quien NO tiene cartas aquí quien lo necesita.
+
+**S1529.1389** · `js/mi-coleccion/panel.js` · antes de `const TOPE_MOVIDAS = 600`
+
+> ── LAS QUE MÁS SE MUEVEN ESTA SEMANA (663) ──
+>
+> De la foto diaria del histórico (643) de TUS cartas: las tres que más
+> han subido y las tres que más han bajado en los últimos ocho días, en el
+> idioma de tu copia, con su foto y su porcentaje. Solo las que tienen
+> precio, y como mucho las 600 más valiosas: es lo que cabe en cuatro
+> consultas sin hacer esperar al Panel. Sin dos fotos de ninguna, no sale.
+
+**S1529.1390** · `js/mi-coleccion/panel.js` · antes de `let movidasHtml = ''`
+
+> Lo último que se pintó (925): el Panel se repinta entero cuando llegan
+> los precios, DESPUÉS de que esto haya pedido el histórico, y el hueco
+> nuevo nacía vacío — «Las que más se mueven» se perdía casi siempre, sin
+> error. Se repone al repintar, y lo que llega busca el hueco de AHORA.
+
+**S1529.1391** · `js/mi-coleccion/panel.js` · antes de `export function ordenarAlertas(alertas, precioDe) {`
+
+> ── TUS ALERTAS (1173, P6) ──
+>
+> Desde la 665 se pide «avísame si baja de X» en la ficha de una carta y
+> después no se ve en ningún sitio hasta que salta. Aquí, las activas: la
+> carta, el umbral y a cuánto está HOY, las que están cerca de saltar
+> primero. Las cartas que no tienes (un aviso puesto desde /carta) se piden
+> por id, y el precio de hoy de todas sale de `tcg_card_prices`.
+
+**S1529.1392** · `js/mi-coleccion/panel.js` · antes de `if (!movidasHtml && !sitio.querySelector('#mcMovidas')) {`
+
+> El hueco, en esqueleto mientras llega (748): tres filas del alto de
+> las de verdad, para que lo de debajo no salte al llegar.
+> Lo de la vez anterior (la última vista o una pintada de antes) se queda
+> en su sitio hasta que llegue lo de ahora (1525): antes volvía a esqueleto.
+
+**S1529.1393** · `js/mi-coleccion/panel.js` · antes de `sitio.innerHTML = vistazoHtml('Movimientos', 'movimientos', '<div class="mc-vistazo-cartas`
+
+> Con la MISMA cabecera que el de verdad (icono y «Ver todas»): si no,
+> medía 12 px menos y lo de debajo saltaba al llegar (1525).
+
+**S1529.1394** · `js/mi-coleccion/panel.js` · antes de `const [filas, movidas] = await Promise.all([`
+
+> Solo los extremos del periodo (1171): la semana entera de 150 cartas
+> pasaba de las 1.000 filas que Supabase devuelve (la 808).
+
+**S1529.1395** · `js/mi-coleccion/panel.js` · antes de `const masMovidas = [...suben, ...bajan]`
+
+> Las que MÁS se mueven, suban o bajen, en una tira de cartas con el
+> molde de Ranking (propuesta de noviembre): el precio de hoy, el tanto
+> por ciento en verde o rojo y el nombre. Ocho en el PC, tres en el móvil
+> (lo decide la rejilla, como en las otras tiras).
+
+**S1529.1396** · `js/mi-coleccion/panel.js` · antes de `let rangoDelValor = '1M'`
+
+> La gráfica llega DESPUÉS y por su cuenta: el resto del resumen sale de
+> lo que ya está en memoria y no tiene por qué esperar a una consulta.
+> Se pide una sola vez por visita.
+> EN CUÁNTOS DÍAS SE MIRA (tanda 464). PINGU, con Collectr delante:
+> «quiero que pongas en cuántos días quieres ver el gráfico». Se recuerda
+> en el navegador, como el color de la tapa y la vista de variantes: es
+> gusto de quien mira, no un dato de la colección.
+
+**S1529.1397** · `js/mi-coleccion/panel.js` · antes de `function cambioDelMes() {`
+
+> «+12,50 € este mes» debajo del valor de la cabecera (tanda 582). La
+> gráfica existe desde la 377, pero vive en el Panel; la cabecera —que se
+> ve en todas las pestañas— decía el valor de hoy y nada más. Un número
+> solo no cuenta nada; el cambio es lo que hace volver a mirar.
+
+**S1529.1398** · `js/mi-coleccion/panel.js` · antes de `const sitio = $('mcCarteraGrafica')`
+
+> Con el valor de AHORA, que es el mismo que enseña la cifra de
+> arriba: la foto diaria es de las 4:07 y sin esto la pantalla
+> enseñaría dos totales distintos de lo mismo.
+
+**S1529.1399** · `js/mi-coleccion/panel.js` · antes de `const graficaHtml = ctx.historico.grafica.carteraHtml(ctx.historico.filas, { ahora: ctx.va`
+
+> La misma gráfica no se vuelve a dibujar (1525: se rehacía tres veces al
+> cargar). Aquí NO va `ponerHtml`: la lectura se engancha al lienzo una vez
+> y conservarlo la dejaría sin su marca y enganchada dos veces.
+
+**S1529.1400** · `js/mi-coleccion/panel.js` · antes de `if (!graficaDibujada) sitio.querySelector('.mc-valor-lienzo')?.setAttribute('data-dibujand`
+
+> La gráfica se dibuja de izquierda a derecha (1217, PINGU: «que aparezca
+> la gráfica como de izquierda a derecha generándose»).
+> Una vez por visita (1225): repintar no la vuelve a dibujar.
+
+**S1529.1401** · `js/mi-coleccion/panel.js` · antes de `if (ctx.esMia) ctx.ponerLeyendaDeProductos?.()`
+
+> Con productos, su leyenda va dentro de la gráfica (1278) y el repintado
+> de cada rango se la acaba de llevar.
+
+**S1529.1402** · `js/mi-coleccion/panel.js` · antes de `$('mcCarteraGrafica')?.remove()`
+
+> Una gráfica que no llega no puede tumbar el resumen: se quita el
+> hueco de la gráfica y la cifra de ahora sigue ahí.
+
+**S1529.1403** · `js/mi-coleccion/panel.js` · antes de `function engancharRangosDelValor() {`
+
+> Los botones de rango. Delegado en la CAJA y enganchado una sola vez: la
+> gráfica se repinta entera en cada cambio, así que un oyente por botón
+> se quedaría colgando de un botón que ya no está.
+
+**S1529.1404** · `js/mi-coleccion/para-cardmarket.js` · antes de `import { supabase } from '../supabase.js'`
+
+> PARA CARDMARKET, la pantalla (tanda 1459). Lo puro —el formato de la lista
+> y el CSV— vive en cardmarket-wants.js; aquí la hoja, la base y TCGdex.
+>
+> Desde el ⋯ de «La quiero»: lo que buscas, como lista para pegar en tus
+> Wants de Cardmarket, y, si quieres, lo que te falta de las expansiones que
+> elijas (Ibai: «las faltantes de mis colecciones»; tú eliges cuáles, que
+> «todas las empezadas» no siempre es lo que alguien está completando).
+> Desde el ⋯ de «Las que doy»: un CSV con el id de Cardmarket de cada una.
+>
+> Los ataques en inglés: los guardados si la ficha está en inglés y, si no,
+> los de TCGdex en inglés, de cuarenta en cuarenta en UNA consulta GraphQL
+> (el catálogo es comunitario y gratis: nada de una petición por carta).
+
+**S1529.1405** · `js/mi-coleccion/pellizco.js` · antes de `export const COLUMNAS = { min: 2, max: 4 }`
+
+> PELLIZCAR LA REJILLA (731, X3 de la lista): con dos dedos, abrir agranda
+> las cartas (menos columnas) y cerrar las achica (más), entre 2 y 4, como
+> la galería del móvil. Se recuerda en este navegador.
+>
+> Va con eventos táctiles por lo mismo que la ficha (720): el puntero se
+> cancela en cuanto el navegador decide que el gesto es suyo. Y con dos
+> dedos sobre la rejilla el gesto es NUESTRO: se le quita al navegador, que
+> si no haría zoom de la página entera.
+
+**S1529.1406** · `js/mi-coleccion/pellizco.js` · antes de `if (!raiz || !win.matchMedia?.('(pointer: coarse)').matches) return`
+
+> Solo con dedos: lo elegido en el móvil no puede dejar el escritorio,
+> donde caben once, en cuatro columnas.
+
+**S1529.1407** · `js/mi-coleccion/pokedex-ui.js` · antes de `import { escapeHtml } from '../app.js'`
+
+> LA POKÉDEX DE MI COLECCIÓN, aparte (tanda 1011): la rejilla por regiones,
+> una especie con sus filtros y los mandos de las dos. Entra por import() al
+> abrir la pestaña (o una especie por su dirección); el estado que lee la
+> dirección y el cambio de catálogo (`pokedex`, `especieAbierta`, las
+> chapas) sigue en mi-coleccion.js y llega en `ctx` con getters y setters
+> (895). Lo que la ficha necesita de aquí —las cartas de la especie abierta,
+> que no son tuyas y no están en `cartas`— se lee con `cartasDeLaEspecieAhora`.
+
+**S1529.1408** · `js/mi-coleccion/pokedex-ui.js` · antes de `let hojaLista = Promise.resolve()`
+
+> Su CSS (css/mc-pokedex.css, 1011) entra con el módulo, y lo que pinta
+> espera a que esté para no salir un instante sin estilo (748).
+
+**S1529.1409** · `js/mi-coleccion/pokedex-ui.js` · antes de `export async function abrirPokedex() {`
+
+> ── La Pokédex (tanda 381) ──
+>
+> Lo que TIENES no se consulta: tu colección ya está en memoria y de qué
+> Pokémon es cada carta sale de su nombre. Lo único que se pregunta es
+> cuántas hay en el catálogo de cada una, una vez por visita.
+
+**S1529.1410** · `js/mi-coleccion/pokedex-ui.js` · antes de `const pedida = Number(ctx.params.get('dex'))`
+
+> `?dex=25` entra directa a una especie (tanda 384): es lo que hace
+> que el enlace desde la ficha de una carta lleve a algún sitio y no
+> a una rejilla de 1.025 donde hay que buscarla otra vez.
+
+**S1529.1411** · `js/mi-coleccion/pokedex-ui.js` · antes de `const resumen = ctx.pokedex.resumenDePokedex({ mio, totales: ctx.totalesPokedex })`
+
+> La cabecera con las cuatro cifras (tanda 400), y debajo la rejilla.
+> Se pinta siempre, incluso filtrando: «llevas 701 de 1.025» no puede
+> cambiar porque estés buscando «char», igual que el progreso de un
+> set no cambia al filtrar por rareza.
+
+**S1529.1412** · `js/mi-coleccion/pokedex-ui.js` · antes de `const orden = !tuya && (pdxOrden === 'cerca' || pdxOrden === 'mas') ? 'dex' : pdxOrden`
+
+> Como en su maqueta (748): el título con la región y el anillo, las
+> pestañas por región y la rejilla de UNA región. Buscando o en «los que
+> casi completas», la lista de siempre: ahí la región no ayuda.
+
+**S1529.1413** · `js/mi-coleccion/pokedex-ui.js` · antes de `const porRegiones = !buscando && orden === 'dex'`
+
+> Las regiones salieron de la página a su hoja (1370): la fila lleva
+> «Kanto ▾» con lo que llevas, y solo cuando la lista es por regiones.
+
+**S1529.1414** · `js/mi-coleccion/pokedex-ui.js` · antes de `ponerHtml(caja, porRegiones ? ctx.pokedex.rejillaDeRegionHtml(filas, pdxRegion) : ctx.poke`
+
+> Sin tirar (1526): se pinta con lo de la CDN y otra vez con tu colección;
+> las casillas que no cambian se quedan con su foto (eran 600 fotos otra vez).
+
+**S1529.1415** · `js/mi-coleccion/pokedex-ui.js` · antes de `meterEnLaHoja($('mcPdxGrupos'), ctx.pokedex.gruposDeListaHtml({ mostrar, orden, tipos: pdx`
+
+> La hoja de Filtros de la lista: la misma hoja que la de una especie, con
+> sus grupos; se cambian enteros al pintar una u otra (`meterEnLaHoja`).
+
+**S1529.1416** · `js/mi-coleccion/pokedex-ui.js` · antes de `$('mcPdxCuenta').textContent = '${resumen.registrados} de 1.025 Pokémon'`
+
+> El contador de arriba cuenta especies DISTINTAS, no cartas: es una
+> Pokédex, y lo que se llena son huecos de Pokémon.
+> Lo dice el anillo de arriba (748): aquí solo para quien lee en voz alta.
+
+**S1529.1417** · `js/mi-coleccion/pokedex-ui.js` · antes de `const filtrosEspecie = filtrosCatalogoVacios()`
+
+> Los filtros de la especie abierta (tanda 453). Se vacían al abrir otra:
+> las rarezas de un Pikachu no son las de un Charizard, así que arrastrar
+> un filtro de una especie a la siguiente dejaría la pantalla vacía sin
+> que nada dijera por qué.
+
+**S1529.1418** · `js/mi-coleccion/pokedex-ui.js` · antes de `let ordenEspecie = 'salida'`
+
+> Cómo se ordenan las cartas de una especie (1370): se queda al pasar de un
+> Pokémon a otro, como el de una expansión.
+
+**S1529.1419** · `js/mi-coleccion/pokedex-ui.js` · antes de `let sentidoEspecie = null`
+
+> Los órdenes de Dex, igual que en una expansión y en Buscar (1521); `null`
+> es el sentido útil de cada uno (Fecha de salida: las más nuevas).
+
+**S1529.1420** · `js/mi-coleccion/pokedex-ui.js` · antes de `let soloTengo = false`
+
+> Repinta la especie abierta con los filtros puestos. Las cartas no se
+> vuelven a pedir: están todas en memoria desde que se abrió, así que
+> aquí se filtra en memoria —al revés que en Buscar, donde la consulta
+> trae 120 de 21.000 y filtrar lo que vuelve sería filtrar la muestra.
+> «Tengo» de la barra de una especie (1054); «Faltan» sigue en ctx.pdxSoloFaltan.
+
+**S1529.1421** · `js/mi-coleccion/pokedex-ui.js` · antes de `const mias = ctx.lineas.filter((l) => !ctx.pdxIdioma || l.idioma === ctx.pdxIdioma)`
+
+> «La tengo» en el idioma elegido, o en cualquiera (577). Y por versión
+> (692): con las variantes separadas cada casilla es UNA versión.
+
+**S1529.1422** · `js/mi-coleccion/pokedex-ui.js` · antes de `const texto = normalizeSearch(textoEspecie).trim()`
+
+> Se compara por el RÓTULO traducido y no por el valor crudo: la columna
+> tiene las dos formas mezcladas porque TCGdex traduce los enums y el
+> catálogo se ha importado en varios idiomas (tanda 455).
+
+**S1529.1423** · `js/mi-coleccion/pokedex-ui.js` · antes de `const laTengo = ctx.album.split ? versionesDe(c).some((v) => tengoVersion(c, v.id) > 0) : `
+
+> Con las versiones separadas, «me falta» es que falte ALGUNA versión;
+> y «la tengo» (1054), que tengas alguna.
+
+**S1529.1424** · `js/mi-coleccion/pokedex-ui.js` · antes de `if (!texto) return true`
+
+> Por nombre, número o ilustrador, igual que el buscador de Buscar
+> (tanda 458). Aquí se hace en memoria porque las cartas de la especie
+> ya están todas cargadas; allí va en la consulta porque son 21.000.
+
+**S1529.1425** · `js/mi-coleccion/pokedex-ui.js` · antes de `const hueco = $('mcPdxGrupos')`
+
+> Los chips viven en el panel, que está FUERA de la caja que se repinta:
+> si se pintaran dentro, abrir el panel después de filtrar enseñaría los
+> de antes.
+
+**S1529.1426** · `js/mi-coleccion/pokedex-ui.js` · antes de `requestAnimationFrame(() => montarFilaDeFiltros({`
+
+> La barra de una especie se repinta entera: sus botones se montan cada vez
+> (la hoja, una sola; fila-filtros.js).
+
+**S1529.1427** · `js/mi-coleccion/pokedex-ui.js` · antes de `marcasDe: (c, variante) => {`
+
+> Las marcas de la expansión, también aquí (943). PINGU: «en la Pokédex
+> no tenemos el corazoncito… debería estar en cualquier lado de la web».
+> Cuentan en el idioma del filtro de la especie, como el «la tengo».
+
+**S1529.1428** · `js/mi-coleccion/pokedex-ui.js` · antes de `ctx.pintarVistas()`
+
+> El selector de catálogo se repinta porque la cabecera entera es HTML
+> nuevo: sus `<option>` los pone `pintarVistas`, y sin esta llamada
+> saldría vacío — un desplegable sin opciones es peor que no tenerlo.
+
+**S1529.1429** · `js/mi-coleccion/pokedex-ui.js` · antes de `}`
+
+> Que no se vea el catálogo no puede dejar la pantalla en blanco:
+> abajo se enseña lo tuyo igualmente.
+
+**S1529.1430** · `js/mi-coleccion/pokedex-ui.js` · antes de `const porId = new Map(delCatalogo.filter((c) => esDelTCG(c.tcg_sets || { id: c.set_id })).`
+
+> Las TUYAS salen siempre, vengan o no del catálogo. Mientras la
+> columna `dex_ids` se esté rellenando, la consulta de arriba devuelve
+> poco o nada — y lo tuyo es justo lo que has venido a ver. Se saca
+> del NOMBRE, que ya está en memoria, así que no cuesta nada.
+> Sin TCG Pocket (694): la consulta va por `dex_ids` y los sets de
+> Pocket también los llevan. PINGU: «ya dijimos que eso fuera».
+
+**S1529.1431** · `js/mi-coleccion/pokedex-ui.js` · antes de `pegarVersiones(lista, await datos.versionesDeCartas(lista.map((c) => c.id)).catch(() => []`
+
+> Sus versiones de verdad (935): las de TCGGO, las de a mano (el Pikachu de
+> Pokémon Day) y las ediciones de Wizards. Sin ellas la especie solo sabía
+> lo que dice TCGdex, y PINGU veía la versión en la ficha y no aquí.
+
+**S1529.1432** · `js/mi-coleccion/pokedex-ui.js` · antes de `cartasDeLaEspecie = lista`
+
+> Se guardan para la ficha (tanda 418): al pulsar una carta de aquí
+> hay que poder pintarla, y las que no son tuyas no están en `cartas`.
+
+**S1529.1433** · `js/mi-coleccion/pokedex-ui.js` · antes de `if (ordenEspecie === 'precio') void ctx.cargarPreciosDe(lista.map((c) => c.id)).then(() =>`
+
+> El orden se queda al pasar de un Pokémon a otro: con «Precio» puesto, los
+> precios de ESTE llegan después y se repinta (1524, el mismo fallo que en
+> una expansión: si no, solo se ordenaban las que ya tenían precio).
+
+**S1529.1434** · `js/mi-coleccion/pokedex-ui.js` · antes de `function porSetYNumero(a, b) {`
+
+> Por colección y, dentro, por número impreso: es el orden del álbum, y
+> así una especie se lee como se leería en el archivador.
+
+**S1529.1435** · `js/mi-coleccion/pokedex-ui.js` · antes de `$('mcPdxBuscar').addEventListener('input', () => {`
+
+> ── La Pokédex (tanda 381) ──
+>
+> Los dos mandos y la delegación del clic van AQUÍ y no dentro de la
+> pestaña: el panel se repinta entero en cada filtro, así que un
+> oyente puesto dentro se duplicaría en cada tecla. La caja de fuera
+> no se repinta nunca.
+
+**S1529.1436** · `js/mi-coleccion/pokedex-ui.js` · antes de `ctx.especieAbierta = null`
+
+> Al filtrar se vuelve a la rejilla: filtrar con una especie
+> abierta no significa nada.
+
+**S1529.1437** · `js/mi-coleccion/pokedex-ui.js` · antes de `$('mcPdxRegionAbrir')?.addEventListener('click', () => {`
+
+> La fila (1370): los botones abren su trozo de la hoja común (sin rueda
+> desde la 1523) y «Kanto ▾» la de regiones.
+> Las dos hojas se cierran tocando fuera, como las demás.
+
+**S1529.1438** · `js/mi-coleccion/pokedex-ui.js` · antes de `if (e.target.closest('#pdxVariantes')) {`
+
+> Juntas / separadas, la MISMA memoria que en una expansión (692):
+> quien colecciona set maestro lo quiere igual en los dos sitios.
+
+**S1529.1439** · `js/mi-coleccion/pokedex-ui.js` · antes de `$('mcPokedexPanel')?.addEventListener('input', (e) => {`
+
+> En DELEGACIÓN, no en el campo: la cabecera de la especie se vuelve a
+> pintar entera con cada tecla, así que un oyente puesto sobre el
+> `<input>` se perdería con el primer repintado. Y el foco y el cursor
+> se devuelven a mano por lo mismo.
+
+**S1529.1440** · `js/mi-coleccion/pokedex-ui.js` · antes de `const que = e.target.closest('[data-pdx-que]')`
+
+> Todas / Tengo / Faltan (1054; era «Solo las que me faltan», 577), en la
+> hoja desde la 1369, como en una expansión.
+
+**S1529.1441** · `js/mi-coleccion/pokedex.js` · antes de `import { escapeHtml } from '../html.js'`
+
+> La Pokédex de «Mi colección» (tanda 381).
+>
+> PINGU, sobre la app de TCGdex: «me gustaría hacer algo como lo que
+> tienen ellos incrustado en Pokédex». Es lo que convierte un listado de
+> cartas en una colección: **la gente no colecciona sets, colecciona
+> Pokémon.** Entras en Pikachu y ves sus 300 cartas, de todas las
+> colecciones, con cuáles tienes.
+>
+> ── QUÉ SE PREGUNTA Y QUÉ NO ──
+>
+> Lo que TIENES no se consulta: la página ya lleva tu colección en
+> memoria, y de qué Pokémon es cada carta sale de su NOMBRE con
+> `especiesDeCarta`. O sea que la rejilla de las 1.025 especies con tu
+> progreso se pinta **sin una sola consulta**.
+>
+> Lo que sí se pregunta es cuántas hay EN EL CATÁLOGO de cada una
+> (`pokedex_resumen`, una vez por visita) y, al abrir una especie, sus
+> cartas. Y las dos degradan: sin la migración puesta la pestaña enseña
+> lo tuyo y dice qué falta, en vez de salir vacía.
+>
+> Este módulo entra por `import()` y no se carga hasta que abres la
+> pestaña: se trae `sprites-pokemon.js`, que son los 1.025 nombres.
+
+**S1529.1442** · `js/mi-coleccion/pokedex.js` · antes de `export function especiesDeLaCarta(carta) {`
+
+> ── Lo que tienes, por especie ──
+>
+> De tus líneas y del mapa de cartas que la página ya tiene. Cuenta
+> cartas DISTINTAS y no copias: una Pokédex se llena por Pokémon, y
+> tres Charizards iguales son un Charizard.
+>
+> Una carta puede caer en DOS especies (las TAG TEAM), y entonces cuenta
+> en las dos: si tienes «Pikachu & Zekrom-GX», tienes un Pikachu y
+> tienes un Zekrom. Eso no es contar de más — es lo que la carta enseña.
+> De qué Pokémon es una carta: PRIMERO lo que diga la columna, y si no
+> la trae, el nombre (tanda 483).
+>
+> El orden importa y antes era al revés — solo el nombre. El motivo
+> escrito era bueno: mientras `dex_ids` se rellena, las cartas que tienes
+> no la traen todavía y son justo las que no pueden faltar en la pantalla.
+> Pero deducir la especie de un nombre solo funciona si el nombre está en
+> nuestro alfabeto, y 「フシギダネ」 no casa con ninguna lista: PINGU se fue a
+> la Pokédex japonesa con 13.006 cartas importadas y la encontró VACÍA.
+>
+> Así que las dos, en este orden. La columna es la buena —es un número
+> nacional y no depende del idioma— y el nombre se queda de respaldo para
+> las occidentales que aún no la tengan.
+
+**S1529.1443** · `js/mi-coleccion/pokedex.js` · antes de `export function esDeLaEspecie(carta, dex) {`
+
+> ¿Esta carta es de esta especie? Misma regla: la columna manda y el
+> nombre es el respaldo.
+
+**S1529.1444** · `js/mi-coleccion/pokedex.js` · antes de `export { LETRA_DE_TIPO, NOMBRE_DE_LETRA }`
+
+> ── El tipo de cada especie (711, C3 y V1) ──
+>
+> PINGU eligió la Pokédex con color: cada Pokémon que tienes, teñido con
+> su tipo, su símbolo de energía y cuántas cartas tienes; los que faltan,
+> en silueta. No hay una tabla de tipos por especie y no hace falta: el
+> tipo de TCG sale de TUS cartas de ese Pokémon (la columna `types`, que
+> se guarda canónica en inglés —334—, con el español de respaldo por si
+> una fila vieja lo trae traducido). Si tienes un Charizard de Fuego y
+> otro de Dragón, manda el que más se repite; a la par, el primero que
+> llegó. Y solo los ocho tipos que tienen símbolo: el color nunca va solo,
+> así que Dragón, Hada e Incoloro se quedan con la ficha neutra.
+> El mapa vive en `./energias.js` desde la 714 (los chips de filtro lo
+> necesitan también); se reexporta para quien lo pida desde aquí.
+
+**S1529.1445** · `js/mi-coleccion/pokedex.js` · antes de `export function filasDePokedex({ mio, totales, soloMios = false, mostrar = soloMios ? 'ten`
+
+> ── Las filas de la rejilla ──
+>
+> `total` es null cuando no se sabe (sin migración, o una especie de la
+> que el catálogo todavía no ha contado nada). `null` y `0` son cosas
+> distintas y la pantalla dice cuál es — la lección de la 319.
+> `mostrar` (1370): 'todos', 'tengo' o 'faltan' (los que no tienes de ningún
+> modo); `soloMios` es el nombre de antes y sigue valiendo. `tiposPuestos`,
+> las letras del filtro por tipo (vacío = todos).
+
+**S1529.1446** · `js/mi-coleccion/pokedex.js` · antes de `const tipoDe = tipoDeEspecie(dex)`
+
+> El tipo de TUS cartas manda; si no lo traen, el de la especie (748):
+> si no, un Pokémon tuyo salía sin color solo porque sus cartas aún no
+> tienen la columna rellena. `tipoDe` es el de la especie, también para
+> los que faltan, que llevan su símbolo en gris.
+
+**S1529.1447** · `js/mi-coleccion/pokedex.js` · antes de `function filaHtml(f) {`
+
+> La barra va con `--ancho`, que es la variable que lee `.mc-barra i` en
+> la hoja y la que escriben las otras cuatro barras de esta página. Con
+> `--i` se pinta SIEMPRE al 0 % y no da ningún error: se lee como
+> «todavía no tengo ninguna» en los 1.025. Lo vigila test-tanda-382,
+> que barre TODAS las barras del sitio y no solo esta.
+>
+> (Y el comentario va AQUÍ y no dentro del HTML de abajo: un comentario
+> con acentos graves METIDO EN UNA PLANTILLA la termina, y el fichero
+> deja de parsear. Es la segunda vez esta semana.)
+
+**S1529.1448** · `js/mi-coleccion/pokedex.js` · antes de `const simbolo = f.tipo || f.tipoDe`
+
+> Como en su maqueta (748): «#001», el sprite, el nombre y cuántas cartas
+> tienes —«1 de 3» si se sabe cuántas hay, que es lo que se persigue al
+> completar una especie (381); la maqueta decía «3 cartas» a secas—; los que faltan, en silueta, con «???» y «te falta» —el nombre
+> sigue en la etiqueta, para quien no lo ve y para el que pasa el ratón—.
+
+**S1529.1449** · `js/mi-coleccion/pokedex.js` · antes de `export const GENERACIONES = [`
+
+> ── Por generaciones (tanda 414) ──
+>
+> Mil veinticinco casillas seguidas no son una lista, son un muro: no hay
+> forma de saber por dónde vas ni de llegar a «los de Hoenn» sin
+> desplazarse a ojo. En la app de Dex están agrupados por generación y
+> con su cuenta al lado, y eso es lo que convierte el muro en un índice.
+>
+> **La última no tiene final.** Las ocho primeras son rangos cerrados que
+> no van a cambiar nunca, pero la novena sí: el día que salga la décima,
+> una lista cerrada dejaría a los nuevos FUERA de todos los grupos y
+> desaparecerían de la pantalla sin dar error. Así, caen en la última.
+
+**S1529.1450** · `js/mi-coleccion/pokedex.js` · antes de `return grupos.filter((g) => g.filas.length)`
+
+> Un rótulo encima de nada es ruido: con un buscador puesto, la mayoría
+> de las generaciones se quedan vacías.
+
+**S1529.1451** · `js/mi-coleccion/pokedex.js` · antes de `export function casiCompletos(filas) {`
+
+> ── Los que casi completas (tanda 429) ──
+>
+> Lo que persigue quien colecciona no es «el siguiente por número», es
+> «¿a cuál le falta UNA?». Esa lista no existía y los datos ya estaban
+> los dos en memoria: lo que tienes de cada especie y cuántas hay.
+>
+> Se ordena por lo que FALTA y no por porcentaje: a quien le faltan 2 de
+> 4 (50 %) está más cerca de terminar que a quien le faltan 20 de 200
+> (90 %), y lo que se va a hacer con la lista es ir a buscar cartas.
+>
+> Quedan fuera tres grupos, y los tres por un motivo distinto:
+>   · los que no has empezado — no es que estés cerca, es que no has
+>     empezado;
+>   · los que ya tienes enteros — no hay nada que perseguir;
+>   · y los que no sabemos cuántas cartas tienen (`total` a null, el
+>     catálogo todavía sin engordar): sin saber el total no se puede
+>     decir cuánto falta, y un 0 ahí diría «ya está» (la regla de los
+>     tres estados, 319).
+
+**S1529.1452** · `js/mi-coleccion/pokedex.js` · antes de `.filter((f) => f.tengo > 0 && f.total && f.tengo < f.total)`
+
+> El `f.total &&` es REDUNDANTE y se queda a propósito: con `total` a
+> null, `f.tengo < f.total` ya da falso porque JavaScript convierte el
+> null en 0. O sea que el filtro funcionaría igual sin él — pero
+> entonces dependería de una coerción que nadie ve al leerlo, y el día
+> que `total` llegue como `undefined` o como cadena la comparación
+> dice otra cosa. Lo que importa aquí es lo que se lee: «hace falta
+> saber cuántas hay».
+
+**S1529.1453** · `js/mi-coleccion/pokedex.js` · antes de `export function encabezadoHtml(filas, { region = 0, registrados = 0, total = 1025 } = {}) `
+
+> UNA REGIÓN A LA VEZ (748, la C3 de su maqueta). Arriba, el título con
+> «Kanto · 5 de 151» y el anillo del total, y las pestañas por región; la
+> rejilla enseña la región elegida. Buscando, en cambio, salen TODAS las
+> que casan, por generación: quien escribe «char» no sabe de qué región es.
+
+**S1529.1454** · `js/mi-coleccion/pokedex.js` · antes de `const banda = bandaSeccionHtml({`
+
+> En el PC, la banda de la maqueta (1217): las especies, las de la región
+> y las que faltan, con el anillo a la derecha. En el móvil se queda el
+> encabezado de siempre (PINGU: «en móvil déjala como está»); la hoja
+> enseña uno u otro.
+
+**S1529.1455** · `js/mi-coleccion/pokedex.js` · antes de `export function regionesHtml(region = 0, filas = null) {`
+
+> Cada región dice cuántas llevas (750, K7): «Kanto 87/151» con su barra.
+> Las cuentas salen de TODAS las especies (`filas` sin el filtro de «solo
+> las mías»): con él puesto, cada región diría «87/87».
+
+**S1529.1456** · `js/mi-coleccion/pokedex.js` · antes de `export function regionDe(i = 0, filas = []) {`
+
+> La región que se mira, para el botón «Kanto ▾» de la fila (1370): su nombre
+> y cuántos llevas de ella (de TODAS las especies, como `regionesHtml`).
+
+**S1529.1457** · `js/mi-coleccion/pokedex.js` · antes de `export const ORDENES_DE_POKEDEX = [['dex', 'Por número'], ['cerca', 'Los que casi completa`
+
+> La hoja de Filtros de la lista (1370): Mostrar, Ordenar y Tipo, con el
+> orden y los nombres de la hoja común. El tipo es el de la especie
+> (`tipoDeEspecie`), así que también filtra los que te faltan.
+
+**S1529.1458** · `js/mi-coleccion/pokedex.js` · antes de `return '<h3 class="pdx-generacion">`
+
+> Sin generaciones: agrupar por generación una lista que ya está
+> ordenada por otra cosa rompería justo el orden que se ha pedido.
+
+**S1529.1459** · `js/mi-coleccion/pokedex.js` · antes de `if (orden === 'mas' || orden === 'az') {`
+
+> Los que más tienes y de la A a la Z (1370): una lista seguida, como «los
+> que casi completas»; la región no ayuda a ninguna de las dos.
+
+**S1529.1460** · `js/mi-coleccion/pokedex.js` · antes de `function barraDeEspecie(grupos, cuantos, texto, { separadas = false, puedeMarcar = false }`
+
+> ── Una especie abierta ──
+>
+> `tuyas` es el conjunto de identificadores que tienes, para marcarlas.
+> Las que no tienes salen en gris, igual que los bolsillos vacíos del
+> álbum: es el mismo gesto y no hay que aprender otro.
+> LOS FILTROS DE LA ESPECIE (tanda 453). PINGU: «cuando entras a un
+> Pokémon en la Pokédex no hay filtros; debería haber los mismos que en
+> buscar, porque dentro de un Pokémon también puede haber distintas
+> rarezas y tipos».
+>
+> LA MISMA BARRA QUE BUSCAR (tanda 455). La primera versión los puso
+> sueltos en la pantalla, pensando que casi siempre quedaría un grupo. En
+> un Bulbasaur con 31 cartas quedaron TRES, con siete rarezas, y eso son
+> 300 px de chips antes de ver una sola carta — PINGU mandó la captura:
+> «estos filtros son una mierda; qué dijimos de los filtros, que ocupasen
+> poco, igual que en buscar».
+>
+> Así que una fila que se desliza con un botón de «Filtros» y su chapa,
+> exactamente como la de Buscar. La diferencia sigue siendo lo que
+> OFRECEN, no dónde están: ahí todas las opciones del catálogo, aquí solo
+> las que tiene esta especie.
+> LA MISMA BARRA, ENTERA (tanda 458). PINGU: «debería haber una barra de
+> búsqueda igual; quiero que me lo mantengas igual que en el apartado de
+> buscar, porque es lo mismo. Incluso el idioma: si desde aquí quiero
+> cambiarlo, debería poder».
+>
+> Tiene razón y el argumento es suyo: son la misma pieza. Una pantalla que
+> enseña una rejilla de cartas lleva buscador, idioma, filtros y orden, y
+> que aquí faltaran tres de los cuatro la hacía parecer de otra web.
+>
+> El buscador se queda aunque dentro de una especie haya treinta cartas y
+> no veintiún mil: «un Bulbasaur de Pokémon GO» se encuentra antes
+> escribiendo que mirando treinta dibujos, y PINGU lo dijo — «quizá aquí
+> puedes quitarla, pero yo igualmente la mantendría».
+> LA BARRA COMÚN (1054), EN UNA FILA COMO DEX (1369): buscar, el catálogo,
+> Apilar, Filtros y Seleccionar. Todas/Tengo/Faltan vive en la hoja
+> (`gruposDeEspecieHtml`), con el idioma de tus copias (1055).
+
+**S1529.1461** · `js/mi-coleccion/pokedex.js` · antes de `function mostrarDeEspecieHtml(que) {`
+
+> En la hoja común (1055): cada grupo con su nombre y en su sitio, el tipo
+> como símbolo, y el idioma de tus copias (lo que cuenta como «Tengo»)
+> como un grupo más.
+> Mostrar (Todas / Las que tengo / Las que me faltan) va el primero desde la
+> 1369: salió de la barra. Solo con tu colección: sin ella no hay «tuyas».
+
+**S1529.1462** · `js/mi-coleccion/pokedex.js` · antes de `function ordenDeEspecieHtml(orden, sentido) {`
+
+> Ordenar (1370): más nuevas (lo de siempre), más antiguas, las más raras y
+> por nombre. «Más caras» no está: los precios de las cartas de una especie
+> no se piden (serían cientos) y el orden mentiría con las que no lo tienen.
+> Ordenar, como en una expansión y en Buscar (1521): ordenGrupoHtml.
+
+**S1529.1463** · `js/mi-coleccion/pokedex.js` · antes de `const filas = EN_FILAS.has(g.id)`
+
+> Como en una expansión (1513): rareza y tipo de carta en filas con su
+> dibujo (la rareza, de la más común a la más rara); las energías,
+> redondas y con su nombre.
+
+**S1529.1464** · `js/mi-coleccion/pokedex.js` · antes de `function casillaDeEspecie(c, { version = null, mia, copias = 0, mas = '', marcas = null, q`
+
+> Una casilla de la especie (692): la carta entera o UNA de sus versiones,
+> con la chapa de la versión, el velo de la reverse y el «+» de esa
+> versión, como en el álbum de una expansión.
+>
+> Las marcas (943) las pone quien sabe de la colección: el ✓ con sus
+> insignias y el corazón de «La quiero», los mismos que en la expansión.
+> Sin `marcas` queda el «×N» de antes.
+
+**S1529.1465** · `js/mi-coleccion/pokedex.js` · antes de `const mia = tuyas.has(c.id)`
+
+> Sin escaneo, la casilla pinta el nombre y el número en el hueco
+> (tanda 415): un sitio en blanco se lee como un fallo.
+
+**S1529.1466** · `js/mi-coleccion/pokedex.js` · antes de `deCuantas && deCuantas !== cartas.length ? ' · ${cartas.length} de ${deCuantas} con los fi`
+
+> Con un filtro puesto, la cuenta de arriba se queda corta y
+> nada diría por qué: es la misma lección que la de «9 de 12»
+> de la tanda 441.
+
+**S1529.1467** · `js/mi-coleccion/pokedex.js` · antes de `export function resumenDePokedex({ mio = new Map(), totales = new Map(), total = 1025 } = `
+
+> ── La cabecera de la Pokédex (tanda 400) ──
+>
+> PINGU, enseñando Dex: arriba de su Pokédex hay cuatro cifras —cuántos
+> llevas, cuántos has COMPLETADO, el que más tienes y el que menos— y
+> aquí solo había un «X de 1.025» en letra pequeña.
+>
+> «Completado» es tener TODAS las cartas que el catálogo conoce de esa
+> especie. Hace falta saber el total, así que una especie de la que no
+> AQUÍ HABÍA UN «COMPLETADOS» y se fue en la tanda 431. PINGU: «es una
+> estadística que sobra porque nadie o casi nadie tendrá completadas todas
+> las cartas de un Pokémon». Tenía razón: un Pikachu tiene más de 300
+> cartas, así que esa cifra era un cero permanente ocupando un cuarto de
+> la cabecera. Lo que sí sirve —a cuál le falta poco— lo dice la vista
+> «Los que casi completas» de la 429.
+>
+> Puro: `mio` es un Map dex → cuántas tienes, `totales` otro dex →
+> cuántas hay. Se prueba en Node.
+
+**S1529.1468** · `js/mi-coleccion/pokedex.js` · antes de `if (menosDex === null || n < mio.get(menosDex)) menosDex = dex`
+
+> El que MENOS tienes es entre los que tienes: un cero no es «poco»,
+> es que no lo tienes, y para eso ya está lo que falta.
+
+**S1529.1469** · `js/mi-coleccion/pokedex.js` · antes de `mas: masDex === null ? null : { dex: masDex, cuantas: mio.get(masDex) },`
+
+> null y no {dex: 0}: con la Pokédex vacía no hay «el que más», y
+> enseñar a Bulbasaur con un 0 sería inventarlo.
+
+**S1529.1470** · `js/mi-coleccion/pokedex.js` · antes de `export function cabeceraHtml(resumen, { nombreDe = (d) => '#${d}' } = {}) {`
+
+> La cabecera pintada. Las tarjetas que no tienen nada que decir —con la
+> Pokédex vacía, «el que más» y «el que menos»— no se pintan: una
+> tarjeta con una raya ocupa lo mismo que el dato.
+
+**S1529.1471** · `js/mi-coleccion/pokedex.js` · antes de `const crudo = resumen.total ? (resumen.registrados / resumen.total) * 100 : 0`
+
+> Con un decimal por debajo del 10 %: 2 de 1.025 redondeado da «0 %»,
+> que parece que no tienes nada cuando sí tienes.
+
+**S1529.1472** · `js/mi-coleccion/pokedex.js` · antes de `const miles = (n) => new Intl.NumberFormat('es-ES', { useGrouping: 'always' }).format(n)`
+
+> `useGrouping: 'always'`: en español los números de cuatro cifras no se
+> agrupan por defecto, así que 1025 salía sin punto y se leía como un
+> número de carta.
+
+**S1529.1473** · `js/mi-coleccion/pokedex.js` · antes de `const anillo = '<span class="mc-anillo" style="--pct:${crudo.toFixed(1)}" role="img" aria-`
+
+> El anillo (tanda 414). Es el mismo dato que el pie —el porcentaje—,
+> pero un número suelto no dice si vas por la mitad o por el final; un
+> anillo sí, de un vistazo y sin leer. Va con `conic-gradient`, sin
+> dependencias ni dibujo: es un fondo.
+
+**S1529.1474** · `js/mi-coleccion/pokedex.js` · antes de `return tiraHtml([`
+
+> ── LA MISMA TIRA QUE UNA EXPANSIÓN (tanda 476) ──
+>
+> PINGU: «la Pokédex tiene que ser igual». Eran dos cajas apiladas que se
+> comían 230 px antes de la primera fila de Pokémon; ahora es la tira que
+> se desliza de la 467, con el molde compartido en `diapos.js`. Tenían
+> su propia familia de clases (`.mc-pdx-caja`, `.mc-pdx-cifra`…) para
+> decir lo mismo que `.mc-diapo`, y dos moldes para el mismo objeto se
+> separan.
+
+**S1529.1475** · `js/mi-coleccion/pokedex.js` · antes de `resumen.menos && resumen.menos.dex !== resumen.mas?.dex`
+
+> «EL QUE MENOS» SOLO SI ES OTRO (tanda 466). Mientras todas tus
+> especies tengan una carta —o sea, al empezar, que es cuando más gente
+> lo mira— el que más y el que menos son EL MISMO, y la cabecera
+> enseñaba dos tarjetas con el mismo nombre y el mismo número. Dos
+> cajas que dicen lo mismo no son dos datos: son una repetida.
+
+**S1529.1476** · `js/mi-coleccion/productos.js` · antes de `import { supabase } from '../supabase.js'`
+
+> LA PESTAÑA «PRODUCTOS» DE MI COLECCIÓN (762, PR1 y PR2 de la ronda 3;
+> rehecha en la 769).
+>
+> PINGU, en la 762: «una nueva pestaña en Mi colección que sea productos…
+> la API se trae productos por expansiones». Y en la 769: «debería ser lo
+> mismo que cuando buscas una expansión: que se te abran los productos por
+> set, diferenciando entre occidental y japonés; y si clicas en la imagen o
+> en el texto, que te abra igual que una carta, en un lateral en el PC y el
+> pop-up en el móvil, con toda la info: el precio, el gráfico, el link
+> directo a Cardmarket y TCGplayer».
+>
+> Así que son tres cosas, como Expansiones:
+>   · LA ESTANTERÍA: arriba tus productos (por expansión), y debajo una
+>     baldosa por expansión con productos —logo, fecha o «preventa», cuántos
+>     hay y cuántos tienes—, del catálogo que elijas (Pokémon / Pokémon Japón).
+>   · UNA EXPANSIÓN: su cabecera con el logo, los tipos y la rejilla.
+>   · LA FICHA de un producto (`#mcProdFicha`): foto, lo que vale en cada
+>     sitio, las medias, los botones a Cardmarket y TCGplayer, su gráfica
+>     (la de las cartas, `js/carta-historial.js`, con la función
+>     `tcggo-historial-producto`) y tu «+». Al lado en un PC ancho, en
+>     ventana si no — la regla de la ficha de las cartas (la 740).
+>
+> Entra por `import()` al abrir la pestaña. Las tablas son de
+> supabase-migration-productos.sql (y la 769) y las llena `tcggo-productos`;
+> sin la migración la pestaña lo DICE («no se sabe»), no enseña «no hay».
+
+**S1529.1477** · `js/mi-coleccion/productos.js` · antes de `export const COLUMNAS = '*'`
+
+> Con `*` (769): las columnas por país son de una migración que puede no
+> estar todavía, y pedirlas por su nombre haría fallar la consulta ENTERA
+> (la 624). Con `*` llega lo que haya.
+
+**S1529.1478** · `js/mi-coleccion/productos.js` · antes de `let mios = null`
+
+> Tus líneas (969: una por producto e IDIOMA, como las copias de una carta);
+> null = no se sabe (sin migración).
+
+**S1529.1479** · `js/mi-coleccion/productos.js` · antes de `export const ESPECIALES = 'especiales'`
+
+> Lo que TCGGO no cuelga de ninguna expansión nuestra (968): las latas de
+> Mega Charizard X e Y van en su episodio «Pokémon». Una baldosa para todas.
+
+**S1529.1480** · `js/mi-coleccion/productos.js` · antes de `export { misProductos, productosPorIds, valorParaElPanel } from '../productos-valor.js'`
+
+> ── La base ──
+> La cuenta de lo tuyo vive en js/productos-valor.js (769): la usan también
+> el Panel y la portada, que no pintan tarjetas.
+
+**S1529.1481** · `js/mi-coleccion/productos.js` · antes de `export function marcaDeTenerlo(cantidad) {`
+
+> Lo que tienes, a la vista sobre la foto (766, PR1): ✓ si es uno, «×2» si
+> son más. El − y el + de debajo siguen siendo el mando.
+
+**S1529.1482** · `js/mi-coleccion/productos.js` · antes de `function mandoHtml(f, copias = copiasDe(f.id)) {`
+
+> Sin copias, «+ Añadir» (que pregunta el idioma); con las de un idioma, su
+> − y su +; con varios idiomas, «Tus copias» abre la ficha, donde va cada uno.
+
+**S1529.1483** · `js/mi-coleccion/productos.js` · antes de `if (esStockDeTienda()) {`
+
+> En una tienda (1076, PINGU: «que no aparezcan arriba, no tiene mucho
+> sentido»): lo suyo vive en el Stock. Aquí, una franja que lo cuenta y
+> lleva allí; la estantería de debajo dice «N en stock» en cada expansión.
+
+**S1529.1484** · `js/mi-coleccion/productos.js` · antes de `caja.innerHTML = ''`
+
+> Sin el «Todavía no tienes productos…» (1038, PINGU: «las letras y el
+> título los quitaría»): la estantería de debajo ya lleva su «+ Añadir».
+
+**S1529.1485** · `js/mi-coleccion/productos.js` · antes de `function pintarBandaDeProductos(lista) {`
+
+> LA BANDA (1217, la maqueta): los tuyos, lo que valen hoy y cuántos de los
+> que ya conocemos están en preventa. Va encima de la estantería.
+
+**S1529.1486** · `js/mi-coleccion/productos.js` · antes de `function baldosaEspecialesHtml() {`
+
+> La de los productos especiales (968): la primera, para que se encuentre
+> (Sergio buscó las latas y no las vio), con su icono en vez de un logo.
+
+**S1529.1487** · `js/mi-coleccion/productos.js` · antes de `let marcados = null`
+
+> ── Seleccionar varios (1076) ──
+>
+> PINGU: «en los productos también debería tener» lo de seleccionar en bulk
+> y darle a añadir. Como en las cartas (la 1057): «Seleccionar» en la fila de
+> arriba, tocar marca, y abajo la barra de siempre (`.mc-sel`) con «Añadir»,
+> que pregunta el idioma UNA vez para todos y suma uno de cada.
+
+**S1529.1488** · `js/mi-coleccion/productos.js` · antes de `export async function cuentaDeProductos(cliente, mercado) {`
+
+> Cuántos productos tiene cada expansión del catálogo (808). La cuenta la
+> hace la base: pedir `episode_id` de toda la tabla volvía cortado a 1.000
+> filas SIN error (el tope de Supabase), y solo salían las expansiones de
+> esas filas — «hasta Stellar Crown, y hacia abajo hasta Evolutions».
+
+**S1529.1489** · `js/mi-coleccion/productos.js` · antes de `if (mercado !== 'WEST') return new Map()`
+
+> Sin la migración de la 808: no hay `market`, todo es occidental, y se
+> cuenta a trozos de 1.000 para no quedarse con el primero.
+
+**S1529.1490** · `js/mi-coleccion/productos.js` · antes de `export async function productosDeExpansion(cliente, ep, mercado, columnas = COLUMNAS) {`
+
+> Los productos de una expansión de un catálogo: los ids de expansión de
+> TCGGO del japonés son otros que los del occidental, y sin el `market` un
+> japonés y un occidental con el mismo número se mezclarían.
+
+**S1529.1491** · `js/mi-coleccion/productos.js` · antes de `if (r.error && (r.error.code === '42703' || /market/.test(r.error.message || ''))) {`
+
+> 42703: la columna todavía no existe (falta la migración): lo de antes,
+> que era todo occidental.
+
+**S1529.1492** · `js/mi-coleccion/productos.js` · antes de `const { data: sets } = await supabase.from('tcg_sets').select('id,market,name,name_en,tcgg`
+
+> Los sets se piden aquí y no con `ctx.sets()`: esa lista deja fuera los
+> ESCONDIDOS, y una expansión anunciada (la 756) está escondida hasta que
+> salen sus cartas — justo la de los productos en preventa. Y por
+> catálogo (769): el occidental o el japonés, sin cambiar el de la página.
+
+**S1529.1493** · `js/mi-coleccion/productos.js` · antes de `const productoDeStock = (f) => ({ id: f.id, product_id: Number(f.product_id), idioma: f.id`
+
+> EN UNA TIENDA, LO SELLADO ES SU STOCK (1075): la misma pestaña apunta en
+> `tienda_stock` (estado «sellado»), con la forma de una línea de
+> `user_products` para que lo demás no cambie.
+
+**S1529.1494** · `js/mi-coleccion/productos.js` · antes de `async function cambiarCantidad(id, idioma, paso) {`
+
+> Uno más o uno menos de UNA línea: producto + idioma (969). La línea que
+> ya existe se toca por su id (vale con y sin la migración); una nueva se
+> inserta con su idioma, y sin la columna todavía, sin él.
+
+**S1529.1495** · `js/mi-coleccion/productos.js` · antes de `const f = fichas.get(id)`
+
+> Se repinta lo que se ha tocado, sin volver a pedir: la tarjeta del
+> catálogo y, si está abierta, su ficha.
+
+**S1529.1496** · `js/mi-coleccion/productos.js` · antes de `function idiomaRecordado() {`
+
+> ── ¿En qué idioma lo tienes? (969) ──
+> Como al añadir una carta: se elige antes de apuntarlo. En el japonés solo
+> hay uno, y no se pregunta. Se recuerda el último que elegiste.
+
+**S1529.1497** · `js/mi-coleccion/productos.js` · antes de `async function pintarBusqueda() {`
+
+> ── El buscador de la pestaña (968) ──
+> Con algo escrito, la estantería se aparta y salen los productos del
+> catálogo que se mira; vacío, vuelve. Lo que llega tarde de una búsqueda
+> vieja no se pinta encima de la nueva (la 663).
+
+**S1529.1498** · `js/mi-coleccion/productos.js` · antes de `async function deLaDireccion() {`
+
+> Lo que viene en la dirección, la primera vez (968): `producto` abre su
+> ficha (desde el buscador de arriba) y `q` deja la búsqueda puesta.
+
+**S1529.1499** · `js/mi-coleccion/productos.js` · antes de `function pagadoDeLineaHtml(f, m) {`
+
+> LO QUE PAGASTE, en cada línea de la ficha (1276, «que se pueda añadir el
+> valor pagado por el producto sellado»). Por unidad, como el de una carta;
+> en una tienda es el coste de esa línea de su stock. Se guarda al salir del
+> campo (`guardarPagado`).
+
+**S1529.1500** · `js/mi-coleccion/productos.js` · antes de `const importeDeCampo = (n) => Number(n).toLocaleString('es-ES', { minimumFractionDigits: 2`
+
+> Un importe como se escribe en el campo: «18,50», sin el símbolo ni puntos
+> de miles (lo lee `dineroDe` al guardar).
+
+**S1529.1501** · `js/mi-coleccion/productos.js` · antes de `async function guardarPagado(campo) {`
+
+> Guarda lo que pagaste en una línea: se pinta ya y, si la base dice que no,
+> vuelve a lo de antes con su aviso (896).
+
+**S1529.1502** · `js/mi-coleccion/productos.js` · antes de `function pintarBalanceDeFicha(f) {`
+
+> Solo el balance: repintar el mando entero se llevaría el campo que estás
+> escribiendo.
+
+**S1529.1503** · `js/mi-coleccion/productos.js` · antes de `function pvpHtml(f, p = precioDeProducto(f)) {`
+
+> EL PVP (1026): el oficial de Europa y a cuánto está hoy de él. Es una
+> chapa al lado del tipo; sin PVP no hay chapa, y sin precio de hoy solo el PVP.
+
+**S1529.1504** · `js/mi-coleccion/productos.js` · antes de `async function contenidoDe(id) {`
+
+> ── Qué lleva dentro y en qué viene (1026) ──
+> Las dos lecturas de `tcg_product_contenido`: lo que cuelga de este producto
+> y los productos de los que cuelga este. `null` = no se sabe (sin la
+> migración, o la base no contesta): no se pinta nada, ni «no lleva nada».
+
+**S1529.1505** · `js/mi-coleccion/productos.js` · antes de `function contenidoHtml(f, dentro) {`
+
+> «Qué lleva dentro»: una fila por cosa (las que son productos nuestros se
+> abren), y la cuenta del pack contra lo suelto (`cuentaDelPack`).
+
+**S1529.1506** · `js/mi-coleccion/productos.js` · antes de `const VIENE_EN_A_LA_VISTA = 5`
+
+> «Viene en»: los packs que llevan este producto, con lo que sale cada
+> unidad dentro, los mejores primero; cinco a la vista y «Ver más».
+
+**S1529.1507** · `js/mi-coleccion/productos.js` · antes de `async function pintarContenido(f) {`
+
+> Llega después de pintar la ficha y no empuja nada mientras no haya nada
+> (su hueco está escondido). Lo de una ficha vieja no se mete en la nueva
+> (la 663). Los productos de dentro y los padres se piden para poder abrir
+> su ficha desde la fila.
+
+**S1529.1508** · `js/mi-coleccion/productos.js` · antes de `const caja = $('mcProdHistorial')`
+
+> Su gráfica, la de las cartas; llega después y no empuja nada (su hueco
+> está escondido hasta que hay línea).
+
+**S1529.1509** · `js/mi-coleccion/productos.js` · antes de `const clicEnProductos = (e) => {`
+
+> El «+», el «−» y abrir la ficha: en la pestaña y en la propia ficha.
+> Devuelve si el clic era suyo.
+
+**S1529.1510** · `js/mi-coleccion/progreso-set.js` · antes de `import { variantesDeCarta, cuentaParaMaestro } from './variantes.js'`
+
+> Cuánto llevas de un set, contado de TRES maneras (tanda 398).
+>
+> PINGU, enseñando la app de Dex: la cabecera de una expansión lleva tres
+> barras y no una, y son tres preguntas distintas que la gente hace de
+> verdad:
+>
+>   · **Completo** — las cartas numeradas del set, una por número. Es el
+>     «me falta la 47» de toda la vida, y lo que entiende cualquiera.
+>   · **Maestro** — cada VERSIÓN cuenta por separado: la normal y su
+>     reverse holo son dos casillas. Es el objetivo del que colecciona en
+>     serio, y el número es mucho mayor (en 151: 164 de 207 contra 257 de
+>     360).
+>   · **Adicionales** — lo que viene DESPUÉS del número oficial: los
+>     secretos. Van aparte porque mezclarlos con el set completo hace que
+>     nadie llegue nunca al 100 %, y porque mucha gente no los persigue.
+>
+> Este módulo es PURO a propósito: no toca la red ni el DOM, así que las
+> tres cuentas se prueban en Node. Lo de «cuántas tengo» entra como
+> función, que es lo que ya sabe la pantalla.
+
+**S1529.1511** · `js/mi-coleccion/progreso-set.js` · antes de `export function esAdicional(carta, oficiales) {`
+
+> Una carta es ADICIONAL si su número impreso pasa del recuento oficial
+> del set. Solo se mira cuando el número es un número: las promos y las
+> galerías llevan cosas como «XY122» o «GG10», y ahí no hay forma de
+> decir si va antes o después — se quedan en el set completo, que es
+> donde la gente las busca.
+
+**S1529.1512** · `js/mi-coleccion/progreso-set.js` · antes de `export function progresoDeSet({ cartas = [], set = null, tengo = () => 0 } = {}) {`
+
+> `tengo(cardId)` → copias de esa carta en cualquier versión.
+> `tengo(cardId, variante)` → copias de ESA versión.
+
+**S1529.1513** · `js/mi-coleccion/progreso-set.js` · antes de `let maestroTengo = 0`
+
+> El maestro recorre las versiones que EXISTEN de cada carta, no
+> cuatro por carta: ofrecer «1.ª edición» en una de 2024 inventaría
+> casillas que nadie puede llenar (la regla de la tanda 383).
+
+**S1529.1514** · `js/mi-coleccion/progreso-set.js` · antes de `for (const v of variantesDeCarta(c).filter(cuentaParaMaestro)) {`
+
+> Un sello o una adicional (934: la metálica de la UPC colgada de Base
+> Set) no cuenta: es una carta aparte del set, no una impresión suya.
+
+**S1529.1515** · `js/mi-coleccion/progreso-set.js` · antes de `export function porcentaje({ tengo, total }) {`
+
+> El porcentaje, con una regla: sin total no es un cero, es que no se
+> sabe. Un 0 % diría «no llevas nada» de un set del que no sabemos
+> cuántas cartas tiene (la regla de los tres estados, tanda 319).
+
+**S1529.1516** · `js/mi-coleccion/progreso-set.js` · antes de `export function barrasDeSet(progreso) {`
+
+> Las tres barras, listas para pintar. Se devuelve una LISTA y no tres
+> campos sueltos para que la pantalla no tenga que saber cuáles hay: la
+> de adicionales desaparece sola en los sets que no tienen secretos, que
+> son la mayoría de los viejos.
+
+**S1529.1517** · `js/mi-coleccion/rotulos-catalogo.js` · antes de `import { banderaHtml } from '../precio-vista.js'`
+
+> Occidental y japonés, cada uno en su tramo (1033, PINGU: «separado está bien
+> y está ordenado»): el rótulo va como una fila más de la rejilla, que sigue
+> siendo una; con un solo catálogo no hay rótulo. Lo usan Deseos y cambios
+> (La quiero, Las que doy) y, desde la 1038, el Mercado, que dejó su selector
+> de catálogo y enseña los dos.
+
+**S1529.1518** · `js/mi-coleccion/segmentado.js` · antes de `import { escapeHtml } from '../html.js'`
+
+> UN DESPLEGABLE HECHO BOTONES (712, C5). PINGU eligió la hoja de añadir
+> corta: el estado y la versión se eligen de un toque, a la vista, en vez
+> de abrir un desplegable que en el iPhone tapa media pantalla.
+>
+> El `<select>` NO desaparece: sigue siendo la fuente del valor —lo lee
+> quien guarda, lo rellena quien prepara el formulario, y las pruebas
+> viejas eligen con él—, pero pasa a medir un píxel, sin foco y fuera de
+> la lectura de pantalla. Lo que se toca y lo que se lee es el grupo de
+> botones, con `role="radiogroup"`. Y los dos no se pueden separar: un
+> observador repinta los botones cada vez que cambian las opciones del
+> select, y cualquier cambio de valor —venga de un botón o de código— pasa
+> por el `change` del select.
+
+**S1529.1519** · `js/mi-coleccion/segmentado.js` · antes de `export const elegidosDe = (select) => (select ? [...select.selectedOptions].map((o) => o.v`
+
+> `dibujo` (748): HTML que va delante del rótulo —el símbolo de una
+> energía—, y con `soloDibujo` el botón es SOLO el dibujo y su nombre va en
+> `aria-label`, que es lo que lee quien no lo ve.
+>
+> Desde la 1512 («como Dex»):
+>   · un `<select multiple>` se marca de VARIOS: cada botón es una casilla
+>     (`role="checkbox"`) y la opción vacía («Todas») quita las demás;
+>   · `lista`: una fila por opción con su dibujo, su nombre, su cuenta y su
+>     casilla, como la hoja de Rareza de Dex (sin la opción vacía: lo que no
+>     se marca es «todas»);
+>   · `cuenta(o)`: cuántas cartas hay de esa opción (sin número, no se pinta).
+
+**S1529.1520** · `js/mi-coleccion/segmentado.js` · antes de `const varios = Boolean(select.multiple)`
+
+> `chips`: cada botón mide lo que su palabra (rarezas largas), no un
+> reparto a partes iguales que las recortaría.
+
+**S1529.1521** · `js/mi-coleccion/segmentado.js` · antes de `const ops = [...select.options].filter((o) => !(lista || varios) || o.value)`
+
+> La opción vacía («Todas») sobra cuando se marcan varias: no marcar nada
+> ya es «todas» (1512).
+
+**S1529.1522** · `js/mi-coleccion/segmentado.js` · antes de `const vacia = [...select.options].find((o) => !o.value)`
+
+> La opción vacía («Todas») quita las demás; una marcada se desmarca; y
+> sin ninguna marcada vuelve a ser «todas».
+
+**S1529.1523** · `js/mi-coleccion/segmentado.js` · antes de `select.addEventListener('pd-repintar', pintar)`
+
+> Un valor puesto por código (`.value = ''` al limpiar) no dispara nada: quien
+> lo cambia avisa con `pd-repintar` (1512) para que los botones lo digan.
+
+**S1529.1524** · `js/mi-coleccion/seleccion.js` · antes de `import { escapeHtml } from '../app.js'`
+
+> MARCAR VARIAS DE GOLPE, aparte (tanda 1011). Solo quien mira SU colección
+> puede marcar, y el catálogo público (/cartas, la misma pantalla) se bajaba
+> esto entero. Entra por import() cuando hay sesión y la colección es la
+> tuya (en un rato libre, o al pulsar «Seleccionar» si llega antes); lo que
+> la rejilla pregunta mientras pinta (`marcadasAhora`) contesta null hasta
+> entonces, que es «apagado». El estado de la pantalla llega en `ctx`
+> (getters: cambia mientras se usa), como en el Panel de la 895.
+
+**S1529.1525** · `js/mi-coleccion/seleccion.js` · antes de `let marcadas = null`
+
+> ── Marcar varias de golpe (tanda 426) ──
+>
+> PINGU no lo pidió con estas palabras, pero es lo que cuesta de verdad:
+> apuntar un sobre son diez cartas, y una a una eran diez botones
+> pequeños, diez repintados de la rejilla y veinte peticiones.
+>
+> NO es el interruptor de la tanda 365 que se quitó en la 368. Aquel
+> obligaba a elegir —con él puesto no se podía abrir una ficha, sin él no
+> se podía añadir— y vivía puesto para siempre. Este se enciende, se usa
+> y se apaga, lleva su barra diciendo en qué estás y no guarda NADA hasta
+> que lo dices. Mientras está apagado la rejilla se comporta igual que
+> siempre.
+>
+> La clave lleva la versión porque en «separar variantes» cada casilla ES
+> una versión: con el id de la carta a secas, marcar el reverse holo
+> marcaría también la normal.
+
+**S1529.1526** · `js/mi-coleccion/seleccion.js` · antes de `let marcarEn = 'album'`
+
+> DÓNDE se selecciona (747). En una expansión se marca cada CARTA (y su
+> versión); en «Cartas» se marca cada COPIA tuya, que es una línea: dos
+> copias de la misma carta en dos idiomas son dos casillas distintas.
+
+**S1529.1527** · `js/mi-coleccion/seleccion.js` · antes de `const ZONAS = { pokedex: 'mcPokedexPanel', buscar: 'mcBuscarResultados' }`
+
+> LA POKÉDEX Y BUSCAR (1054, PINGU: «un selector para elegir varias cartas…
+> que sea consistente en todos los sitios donde salgan cartas»). Se marca
+> como en una expansión —la carta y su versión, `id|versión`—, pero sus
+> rejillas no saben de marcas: se marcan aquí, sobre los enlaces
+> `a[data-carta]` que pintan, y se vuelven a poner si la rejilla se repinta
+> (filtrar, apilar) mientras se selecciona.
+
+**S1529.1528** · `js/mi-coleccion/seleccion.js` · antes de `for (const b of document.querySelectorAll('[data-seleccionar]')) b.setAttribute('aria-pres`
+
+> Un «Seleccionar» por barra (1053 en la expansión, 1054 en las demás):
+> todos dicen lo mismo.
+
+**S1529.1529** · `js/mi-coleccion/seleccion.js` · antes de `vigia?.disconnect()`
+
+> En la Pokédex y Buscar no se repinta la rejilla: se marcan sus enlaces,
+> y un vigía los vuelve a marcar si ella se repinta sola.
+
+**S1529.1530** · `js/mi-coleccion/seleccion.js` · antes de `function entradasMarcadas() {`
+
+> Lo marcado, como una lista de {cardId, variante, linea} sea cual sea la
+> rejilla: las acciones no tienen que saber de dónde viene.
+
+**S1529.1531** · `js/mi-coleccion/seleccion.js` · antes de `$('mcMarcarGuardarTexto').textContent = ctx.modoTienda ? (cuantas ? '${cuantas} al stock' `
+
+> El botón dice CUÁNTAS va a añadir: «Añadir» a secas, con doce
+> marcadas, no deja claro si añade una o las doce.
+> En una tienda (1076) lo marcado va a su stock, y lo dice.
+
+**S1529.1532** · `js/mi-coleccion/seleccion.js` · antes de `function marcarTodas() {`
+
+> «Seleccionar todas»: las que están A LA VISTA en la rejilla, con los
+> filtros puestos —seleccionar las 400 de la colección con un filtro de
+> «Fuego» delante no es lo que nadie espera—.
+
+**S1529.1533** · `js/mi-coleccion/seleccion.js` · antes de `export function alternarLinea(tarjeta) {`
+
+> Marcar o desmarcar una copia de la rejilla de Cartas. Sin repintar: con
+> cientos de casillas, repintar a cada toque se nota.
+
+**S1529.1534** · `js/mi-coleccion/seleccion.js` · antes de `const idsDeLasMarcadas = () => [...new Set(entradasMarcadas().map((e) => e.cardId))]`
+
+> ── Lo demás que se hace con varias (713, C4) ──
+>
+> PINGU eligió la selección múltiple de la lista de propuestas: con varias
+> marcadas, además de añadirlas, mandarlas a un álbum, apuntarlas como «la
+> quiero» o quitarlas. Lo que se quita es UNA copia de cada una que
+> tengas (de la línea de esa versión con más copias): quitar una carta
+> entera con todos sus idiomas desde una rejilla sería demasiado para un
+> toque, y para eso está su ficha.
+
+**S1529.1535** · `js/mi-coleccion/seleccion.js` · antes de `if (e.linea) { out.push(e.linea); continue }`
+
+> En «Cartas» lo marcado YA es una línea; en una expansión, la tuya de
+> esa versión con más copias.
+
+**S1529.1536** · `js/mi-coleccion/seleccion.js` · antes de `$('mcElegirAlbum').close()`
+
+> CAMBIA YA (896, R6): el diálogo se cierra y se sale del modo marcar en
+> el acto; el resultado llega después como aviso.
+
+**S1529.1537** · `js/mi-coleccion/seleccion.js` · antes de `export function alternarMarca(enlace) {`
+
+> Marcar o desmarcar una casilla. No toca la base: lo que se marca vive
+> en memoria hasta que se pulsa «Añadir», que es lo que permite
+> corregirse sin haber escrito nada.
+
+**S1529.1538** · `js/mi-coleccion/seleccion.js` · antes de `enlace.closest('.mc-bolsillo')?.classList.toggle('marcada', puesta)`
+
+> La clase va en la CAJA, que es la que se puede dibujar entera; el
+> enlace es solo la foto. Y se toca a mano en vez de repintar la
+> rejilla: con 200 casillas, repintar a cada toque se nota.
+
+**S1529.1539** · `js/mi-coleccion/seleccion.js` · antes de `ctx.meterLinea(l, c ? { ...c, tcg_sets: elSet ? { id: elSet.id, name: elSet.name, release_`
+
+> Desde la Pokédex o Buscar (1054) la carta no es de la expansión
+> abierta: se busca donde esté, que sin ella el Panel la pinta sin
+> nombre (la 487).
+
+**S1529.1540** · `js/mi-coleccion/seleccion.js` · antes de `async function cambiarMarcadas() {`
+
+> «Para cambio» con varias (1097): las tuyas pasan a darse (cuántas lo dice
+> la hoja de `cambio-varias.js`) y las que no tienes se añaden ya dándose.
+
+**S1529.1541** · `js/mi-coleccion/seleccion.js` · antes de `for (const [i, l] of puestas.entries()) {`
+
+> Una que ya estaba en la base (entró desde otro sitio) sube una copia
+> y no trae el cambio: se le pone aquí.
+
+**S1529.1542** · `js/mi-coleccion/seleccion.js` · antes de `async function idiomasParaVarias(entradas) {`
+
+> Los idiomas que se ofrecen al añadir VARIAS (1384): los de la vista y, en
+> el catálogo japonés, los de los sets de las marcadas (la coreana y la china
+> donde su set las tuvo, como en la hoja de una). Antes era el desplegable
+> escondido de la vista, que en el japonés solo tiene el japonés.
+
+**S1529.1543** · `js/mi-coleccion/seleccion.js` · antes de `const sinLinea = entradas.filter((e) => !e.linea)`
+
+> Las que no son «otra copia de una línea tuya» se añaden con lo que se
+> elija en la hoja (1384): antes, con el idioma escondido de la vista.
+
+**S1529.1544** · `js/mi-coleccion/seleccion.js` · antes de `const lineasNuevas = entradas.map((e) => ({`
+
+> Desde «Cartas», una copia MÁS de cada una, con su idioma y su estado:
+> es «otra igual que esta», no una carta nueva.
+
+**S1529.1545** · `js/mi-coleccion/seleccion.js` · antes de `meterPuestas(puestas)`
+
+> Las que ya estaban vuelven ACTUALIZADAS y las nuevas, nuevas: se
+> mezclan por id para no acabar con la misma línea dos veces en la
+> lista, que es lo que pasa si se hace `unshift` a lo bruto.
+>
+> Y CON SU CARTA, en la MISMA pasada (tanda 487). Esto eran DOS bucles
+> —uno para las líneas y otro para el catálogo— y al pasar el primero
+> por `meterLinea` se quedó el segundo rellenando solo `cartas` y no
+> `cartasTodo`. Resultado: el Panel, que desde la 485 se pinta con la
+> memoria global, sacaba las recién marcadas SIN NOMBRE («Carta») en
+> «Tus cartas». No daba ningún error — lo cazó la suite entera, con un
+> clic que esas tarjetas sin nombre interceptaban.
+>
+> La lección es la de siempre con dos memorias: un solo camino. Si la
+> carta va en el mismo sitio que la línea, no hay un segundo bucle que
+> se pueda quedar corto.
+
+**S1529.1546** · `js/mi-coleccion/seleccion.js` · antes de `function enganchar() {`
+
+> `tocarBolsillo` (el «+» con el idioma y el estado del álbum) se fue en
+> la 650: añadir pasa siempre por el diálogo, que pregunta el idioma.
+
+**S1529.1547** · `js/mi-coleccion/seleccion.js` · antes de `document.addEventListener('click', (e) => {`
+
+> Tocar una carta de la Pokédex o de Buscar mientras se selecciona (1054):
+> la marca. En CAPTURA en el documento, antes que el que abre la ficha y
+> que el «+» (que en este modo además se esconde).
+
+**S1529.1548** · `js/mi-coleccion/seleccion.js` · antes de `{`
+
+> MANTENER PULSADA UNA CARTA LA MARCA (713). Es el gesto de cualquier
+> galería de fotos: medio segundo quieto encima enciende el modo y deja
+> esa carta marcada. Moverse más de 10 px es desplazarse, no pulsar; y el
+> clic que llega al soltar se come, o abriría la ficha encima.
+>
+> Durante la pulsación NO se repinta nada: solo se marca la casilla a la
+> vista. Con el dedo el navegador manda el «soltar» al elemento donde
+> EMPEZÓ, y si la rejilla se repinta a mitad ese elemento ya no está en
+> la página: el soltar no llega a nadie y el gesto se queda a medias. El
+> modo de verdad se enciende al soltar.
+>
+> Y EN LAS DOS REJILLAS (747). Hasta aquí solo estaba en la de una
+> expansión, y PINGU lo probaba —con razón— en «Cartas». En la de Cartas
+> no se repinta nada al marcar (solo clases), así que el modo se enciende
+> en cuanto se cumple el medio segundo, que es lo que hace la galería
+> del iPhone; en la expansión sigue esperando al soltar, por lo de arriba.
+> Lo que en el iPhone se comía el gesto —la vista previa del sistema al
+> mantener un enlace o una imagen— lo quita la hoja (`-webkit-touch-
+> callout`), y el menú contextual, el `contextmenu` de abajo.
+
+**S1529.1549** · `js/mi-coleccion/seleccion.js` · antes de `comer = true`
+
+> El clic de este mismo soltar se come; si no llega, a los 250 ms se
+> deja de esperar para no comerse el siguiente toque de verdad.
+> Y el modo se enciende DESPUÉS de ese clic: encenderlo saca la barra
+> de marcar, que empuja la rejilla, y el clic caía en su «Cancelar».
+
+**S1529.1550** · `js/mi-coleccion/seleccion.js` · antes de `document.addEventListener('click', (e) => {`
+
+> En el DOCUMENTO y no en la zona: si el clic acaba en otro sitio (la
+> barra que acaba de salir), también se lo come.
+
+**S1529.1551** · `js/mi-coleccion/seleccion.js` · antes de `$('mcAlbum')?.addEventListener('keydown', (e) => {`
+
+> Con el teclado: un enlace ya responde a Intro, pero `role="button"`
+> promete también la BARRA ESPACIADORA, y un enlace no la tiene.
+
+**S1529.1552** · `js/mi-coleccion/sin-red.js` · antes de `const BD = 'pokedoc-sin-red'`
+
+> TU COLECCIÓN SIN COBERTURA (tanda 1318, A4 del plan). En una tienda o en un
+> torneo con mala cobertura, abrir Mi colección fallaba entera. Ahora lo que
+> carga la pantalla (tus líneas, sus cartas, los precios, «La quiero») se
+> guarda en este navegador (IndexedDB) cada vez que llega de la red, y si la
+> red no contesta se pinta la copia, diciendo de cuándo es.
+>
+> Red PRIMERO, siempre: la copia solo se usa cuando la petición falla POR LA
+> RED (sin conexión, «Failed to fetch»). Un error de la base —una columna que
+> falta, un permiso— se sigue viendo como error: tapar eso con datos viejos
+> sería mentir. Añadir sin red ya existía (la cola de la 745, `cola.js`).
+>
+> La copia es de quien la guarda (la llave lleva su id) y se borra al salir
+> de la cuenta (`olvidarCopias`, que llama signOut con las de ultima-vista).
+
+**S1529.1553** · `js/mi-coleccion/sin-red.js` · antes de `export function esFalloDeRed(err, nav = globalThis.navigator) {`
+
+> ¿Ha fallado por la RED? Sin conexión, o el fetch que no llega (cada
+> navegador lo escribe a su manera). Lo demás no es cosa de la cobertura.
+
+**S1529.1554** · `js/mi-coleccion/sin-red.js` · antes de `export async function conCopia(clave, pedir, { esMapa = false, guardar = guardarCopia, lee`
+
+> Pide con `pedir`; si llega, guarda la copia (sin esperar) y la devuelve; si
+> falla por la red y hay copia, la copia. Un Map se guarda como pares.
+
+**S1529.1555** · `js/mi-coleccion/sin-red.js` · antes de `if (nav?.onLine === false) {`
+
+> Sin conexión no se guarda nunca: una función que se traga su error y
+> devuelve vacío (las versiones lo hacen) pisaría la copia buena. Y vacío
+> sin conexión es que no ha llegado nada: se mira la copia.
+
+**S1529.1556** · `js/mi-coleccion/sin-red.js` · antes de `export function recordarQuienSoy(id, almacen = globalThis.localStorage) {`
+
+> Quién eras la última vez (solo el id): sin red, si la sesión no se puede
+> renovar, la copia se sigue enseñando a quien la guardó en este navegador.
+
+**S1529.1557** · `js/mi-coleccion/tablon.js` · antes de `import { escapeHtml, getInitial, avatarStyle, profileUrl } from '../app.js'`
+
+> El tablón de cambios: quién encaja contigo (tanda 376).
+>
+> Pinta, y por eso su CSS va en `css/mi-coleccion.css` —la hoja de la
+> página que lo carga— y no en `components.css`. Entra por un
+> `import()` dinámico desde `js/mi-coleccion.js`: la pestaña de cambios
+> no la abre casi nadie en su primera visita, y el barrido de la 299
+> sigue los dinámicos desde la 307, así que esto está contado.
+>
+> Desde la 773 son los CRUCES: una tarjeta por persona con las dos mitades
+> del trato (`cruzarPorPersona`, `cruceHtml`). Lo que das y lo que buscas
+> tienen su vista propia en Deseos y cambios.
+
+**S1529.1558** · `js/mi-coleccion/tablon.js` · antes de `export function sinLoDeTratosVivos(tiene = [], busca = [], tratos = [], yo = null) {`
+
+> ── LOS CRUCES, POR PERSONA (tanda 773) ──
+>
+> Una tarjeta por persona con las DOS mitades del trato lado a lado: lo que
+> te da (de tu lista) y lo que le das (de la suya). Antes eran dos tablones
+> —«dan lo que buscas» y «buscan lo que das»— y la misma persona salía en
+> los dos sin que se viera que era un cambio cerrado. Primero los cruces
+> perfectos (los dos tenéis algo del otro), luego quien más cartas mueve.
+> LO QUE YA ESTÁ EN UN TRATO NO SE OFRECE OTRA VEZ (1241, PINGU: «sale uno de
+> los que está en curso… si está en curso, no debería salir»): de cada persona
+> se quitan las cartas que ya van en un trato VIVO con ella (enviado o
+> aceptado), las suyas de lo que te da y las tuyas de lo que le das. Quien se
+> queda sin nada no sale. `tratos`: [{ de, para, estado, items: [{ quien,
+> card_id, cantidad }] }].
+
+**S1529.1559** · `js/mi-coleccion/tablon.js` · antes de `const prometidas = new Map()`
+
+> Y tus copias prometidas en cualquier trato vivo (la regla de la 1109): si
+> ya no te queda ninguna libre, tampoco se le ofrece a otra persona.
+
+**S1529.1560** · `js/mi-coleccion/tablon.js` · antes de `const version = chapaDeVersionHtml(f.variante || 'normal', { nombre: false })`
+
+> La versión, a la vista (1047): la Holo de alguien no es la Normal que
+> buscas. Con la chapa de toda la web (1047c), también la Normal; en una
+> miniatura de 44 px, solo su redondel.
+
+**S1529.1561** · `js/mi-coleccion/tablon.js` · antes de `function nombresHtml(filas, { cartas, valor, euros }, max = 3) {`
+
+> Las cartas de un lado con su NOMBRE, su número y lo que vale (1100, de
+> «Cambios más claros»: «ver qué cartas son sin abrir nada»). Tres como
+> mucho; las demás, «+N más».
+
+**S1529.1562** · `js/mi-coleccion/tablon.js` · antes de `export const verboDe = (p, corto = false) => (p.perfecto`
+
+> Lo que se hace con cada grupo de cruces (1100): un cruce perfecto es un
+> cambio; quien tiene lo que buscas, una compra; quien busca lo que das, una
+> venta. La propuesta se abre en ese modo sola (`tipoDe`, 1099).
+
+**S1529.1563** · `js/mi-coleccion/tablon.js` · antes de `export function balanzaDe(recibes, das, euros) {`
+
+> La balanza de un cruce (1042): qué parte del total pone cada lado y la
+> frase que lo dice. Sin precio en ninguno de los dos lados no hay balanza
+> (null): una barra a medias diría que valen lo mismo, y no se sabe.
+
+**S1529.1564** · `js/mi-coleccion/tablon.js` · antes de `function ladosHtml(p, { cartas, valor, euros }) {`
+
+> Las dos mitades y la balanza de un cruce: lo de dentro de la tarjeta
+> grande, que es también lo que enseña una fila al desplegarla (1044).
+> `valor(f)` es lo que vale una copia (o null): la página sabe de precios,
+> este módulo no.
+
+**S1529.1565** · `js/mi-coleccion/tablon.js` · antes de `export function cruceHtml(p, op) {`
+
+> La tarjeta grande, con las dos mitades y la balanza en medio: el cruce
+> PERFECTO (los dos tenéis algo del otro) y, desde la 1044, el primero de la
+> lista sea cual sea.
+
+**S1529.1566** · `js/mi-coleccion/tablon.js` · antes de `export function cruceFilaHtml(p, op) {`
+
+> Los demás (1042), en una fila: quién, qué mueve y cuánto vale, «Proponer»
+> y escribir. Plegada (1044, PINGU: «si no, no lo ves hasta que le propones
+> el cambio»): tocarla en cualquier sitio que no sea un botón o un enlace
+> despliega debajo lo mismo que la tarjeta grande (`ladosHtml`). El que
+> pliega y despliega es el botón de la flecha (`data-desplegar`), para el
+> teclado y el lector; el resto de la fila le pasa el toque.
+
+**S1529.1567** · `js/mi-coleccion/tablon.js` · antes de `export function cruceTarjetaHtml(p, op) {`
+
+> LA TARJETA DE UNA PERSONA (1208, de «Lo de la portada en el resto de la
+> web», PINGU: «el tema de cruces está muy anticuado»). Todas iguales, en
+> rejilla: quién es y cuántas cartas encajan, en dos lados lo que te da y lo
+> que le das (la foto, el nombre y el precio de cada carta, 1100) con la
+> balanza en medio (1042), y abajo escribir, su perfil y proponer. Antes el primero iba en grande con los
+> nombres y los demás plegados en filas (1044): había que desplegar para ver
+> qué cartas eran.
+
+**S1529.1568** · `js/mi-coleccion/tablon.js` · antes de `function fotosHtml(filas, { cartas, valor, euros }, max = 4, { lado = '', nuevas = null } `
+
+> La tarjeta de Cruces como la maqueta (1213, PINGU: «la parte de cruces, a
+> medio cambiar»): cada lado son las FOTOS de sus cartas (desde la 1222, UNA
+> fila de tres casillas como mucho: tres cartas, o dos y «+N», para que todas
+> las tarjetas midan lo mismo), con el precio de cada una en pequeño debajo; el nombre va en la
+> etiqueta de la foto (se lee al pasar y con el lector), no escrito al lado.
+> Debajo, una línea: «Unos 46 € por lado» si los dos lados se parecen, o la
+> balanza fina de la 1042 con quién pone más.
+
+**S1529.1569** · `js/mi-coleccion/tablon.js` · antes de `export function porLado(recibes, das, euros) {`
+
+> «Unos 46 € por lado» cuando los dos lados se llevan menos de un 15 %; si
+> no, null y manda la balanza. Puro.
+
+**S1529.1570** · `js/mi-coleccion/tramos.js` · antes de `import { rotuloDeCatalogo } from './rotulos-catalogo.js'`
+
+> DESEOS Y CAMBIOS, TODO HACIA ABAJO (tanda 1125, PINGU eligió la A de la
+> propuesta «Todas las cartas hacia abajo», con lo recomendado: se cargan
+> solas, un catálogo detrás de otro y lo mismo en las tres pestañas).
+>
+> La 1114 enseñaba dos filas por catálogo y «Ver las N →» al lado del
+> título, que no se leía como un botón («el botoncito de ver las 190 creo
+> que es pequeño»), y el orden solo ordenaba esas dos filas. Ahora es UNA
+> lista: occidental y, cuando se acaba, japonés con su rótulo pegado arriba
+> mientras bajas por él; arriba, «Los dos · Pokémon · Japón» para quedarse
+> con uno. Al acercarse al final se trae otra tanda (48 en el PC, 24 en el
+> móvil) y se AÑADE debajo, sin repintar lo de arriba.
+>
+> La dirección guarda el catálogo y cuántas había (`tramo=<vista>:<cat>` y
+> `hasta=N`, con `replaceState`), así que volver atrás desde una carta
+> deja la lista como estaba. Los enlaces de la 1114 (`tramo=…&pag=3`)
+> abren ese catálogo con esas páginas ya cargadas.
+
+**S1529.1571** · `js/mi-coleccion/tramos.js` · antes de `export function listaDeDireccion(vista, busqueda = typeof location === 'undefined' ? '' : `
+
+> ── La dirección y lo recordado ──
+> { cat, hasta } de la dirección, o null si no habla de esta vista.
+
+**S1529.1572** · `js/mi-coleccion/tramos.js` · antes de `export function apuntarLista(vista, { cat = catalogoDe(vista), hasta = 0 } = {}, pp = porP`
+
+> Lo que hay a la vista, en la dirección y sin entrada nueva en el historial:
+> cargar más no es «ir a otro sitio». Lo de siempre (los dos, una tanda) no
+> ensucia la dirección.
+
+**S1529.1573** · `js/mi-coleccion/tramos.js` · antes de `export function ordenDe(totales, cat) {`
+
+> El orden de la lista: occidental y japonés, o el elegido. `totales`:
+> { WEST, JP }. Un catálogo vacío no entra.
+
+**S1529.1574** · `js/mi-coleccion/tramos.js` · antes de `export function selectorDeCatalogoHtml(vista, totales, cat) {`
+
+> «Los dos · Pokémon · Japón», con sus cuentas: una fila entera de la
+> rejilla. Solo si los dos catálogos tienen algo.
+
+**S1529.1575** · `js/mi-coleccion/tramos.js` · antes de `export function catalogoALaBarra(rejilla, barra, { tras = null, doc = document } = {}) {`
+
+> En el PC el selector va en la BARRA de su pantalla (1222, PINGU: «hay
+> espacio de sobra para ponerlos sin apilar»): se MUEVE el que pinta la
+> rejilla, con su clic, que se escucha en el documento. En el móvil se queda
+> en la rejilla, donde la fila de arriba ya va llena. Cada repintado de la
+> rejilla trae uno nuevo: el que estaba en la barra se quita.
+> `tras`: el hijo de la barra detrás del que va (en el Mercado, el buscador,
+> que tiene sitio a su derecha); sin él, al final.
+
+**S1529.1576** · `js/mi-coleccion/tramos.js` · antes de `const vivas = new Map()`
+
+> ── La lista que crece ──
+> `orden`: [[mercado, total], …]. `pedir(m, desde, cuantas)` devuelve las
+> filas (de la base en el Mercado, un trozo del arreglo en las otras dos).
+> `cargadas`: lo que ya hay, para repintar sin volver a pedir.
+
+**S1529.1577** · `js/mi-coleccion/tramos.js` · antes de `document.addEventListener('click', (e) => {`
+
+> «Ver más» y «Volver a intentarlo», por si el navegador no avisa al
+> llegar abajo o algo falló.
+
+**S1529.1578** · `js/mi-coleccion/tramos.js` · antes de `observador = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) void`
+
+> Antes de llegar: con 800 px de margen, la tanda siguiente ya está al
+> asomarse el final. Si después de añadir sigue a la vista (pantallas
+> altas), el observador vuelve a avisar y se trae otra.
+
+**S1529.1579** · `js/mi-coleccion/tramos.js` · antes de `if (!nuevas?.length) { total[m] = ya; continue }`
+
+> La base dice que no hay más (alguien ha quitado cartas mientras
+> bajabas): ese catálogo se da por acabado, sin quedarse pidiendo.
+
+**S1529.1580** · `js/mi-coleccion/tramos.js` · antes de `export function listaLocalHtml({ vista, items, mercadoDe, pintar, totales = null, alCrecer`
+
+> Para La quiero y Las que doy, que tienen la lista entera en el navegador:
+> pinta las `hasta` primeras (o una tanda) y deja la lista lista para crecer
+> en cuanto el HTML esté puesto (`armarLista(vista, caja)`).
+
+**S1529.1581** · `js/mi-coleccion/tus-colores.js` · antes de `import { escapeHtml } from '../app.js'`
+
+> «TUS COLORES» (tanda 1411, PINGU: «tu colección en colores también»; la
+> propuesta con imágenes: Panel › Más › Tus colores, y «Por colores» en
+> «Empezar un álbum»). Tus ilustraciones en una PARED ordenada por color, del
+> rojo al morado y al final las blancas, grises y negras; tu color y el que
+> menos tienes; un chip por color para ver solo esas; «Hazme un álbum con
+> estas» (un binder ya ordenado, con «Ordenar la página» hecho en cada hoja) y
+> «Compartir» la pared con el marco de redes.
+>
+> Los colores salen de la huella de «Sugerir» (`armonia.js`, la 1407), con
+> su caché: la primera vez se mira la foto pequeña de cada ilustración y luego
+> sale al momento. Solo ilustraciones (PINGU eligió lo recomendado): en una
+> carta normal el color lo pone el marco de su tipo, no el arte.
+>
+> Desde la 1418 (PINGU con su binder delante: «los colores no están casando»)
+> el color es el VOTO POR PÍXEL de `color-de-carta.js`, con Multicolor,
+> Claras y Oscuras; las energías no entran; y la pared son HOJAS de nueve con
+> la paleta parecida, las mismas que salen en el álbum.
+>
+> Es una vista del Panel (`?ver=colores`), como Estadísticas: entra por
+> `import()` con `ctxPanel` y se vuelve con «‹ Panel».
+
+**S1529.1582** · `js/mi-coleccion/tus-colores.js` · antes de `export { esDeArte, esEnergia, entraEnColores }`
+
+> ── Lo puro ──
+> Qué entra (ilustraciones, sin energías) vive en `color-de-carta.js` (la
+> 1419 lo necesita también en el servidor); se reexporta para quien lo pedía
+> aquí.
+
+**S1529.1583** · `js/mi-coleccion/tus-colores.js` · antes de `export const ORDEN = GRUPOS`
+
+> El orden de los grupos: la rueda del color y al final los que no son un
+> color (1418). Los neutros ya no salen: una carta casi sin color es Clara u
+> Oscura.
+
+**S1529.1584** · `js/mi-coleccion/tus-colores.js` · antes de `export function fichaDe(carta, huella, corregido = null) {`
+
+> La ficha de una carta en la pared: su grupo, su muestra y sus colores. Si el
+> equipo le ha corregido el grupo en /admin (1419), manda el suyo.
+
+**S1529.1585** · `js/mi-coleccion/tus-colores.js` · antes de `export function paredDe(fichas, huellaDe = () => null, columnas = 3) {`
+
+> La pared: las hojas de nueve que casan (`hojasDe`), cada una con sus
+> cartas ya colocadas para que la escena siga (`ordenarPagina`, la de
+> «Ordenar»). Lo que se ve es lo que sale en el álbum.
+
+**S1529.1586** · `js/mi-coleccion/tus-colores.js` · antes de `export function resumenDe(grupos, total) {`
+
+> Tu color y el que menos: entre los que tienen tono (un «tu color: gris» o
+> «multicolor» no dice nada de una colección).
+
+**S1529.1587** · `js/mi-coleccion/tus-colores.js` · antes de `function tusIlustraciones() {`
+
+> Tus ilustraciones, una por carta (dos copias o dos idiomas son la misma
+> pared), del catálogo entero si lo hay en memoria.
+
+**S1529.1588** · `js/mi-coleccion/tus-colores.js` · antes de `const { huellasDelServidor, coloresDelEquipo } = await import('./colores-servidor.js')`
+
+> Lo que ya tiene el servidor (1419) sale al momento; solo lo que no, se
+> lee de las fotos aquí.
+
+**S1529.1589** · `js/mi-coleccion/tus-colores.js` · antes de `const visibles = () => hojas.flat()`
+
+> Lo que se ve, ya en hojas: con un chip, las hojas se montan SOLO con las de
+> ese color (un álbum «Colores: Rojo» casa por dentro igual).
+
+**S1529.1590** · `js/mi-coleccion/tus-colores.js` · antes de `const barraHtml = (c) => {`
+
+> Sus tres colores con lo que pesa cada uno, de lado a lado (los tres suman
+> menos de 1: se reparten la barra entre ellos).
+
+**S1529.1591** · `js/mi-coleccion/tus-colores.js` · antes de `const sinLeer = Math.max(0, tusIlustraciones().length - fichas.length)`
+
+> Cuántas se quedan fuera, con número (1417): «las que no se han podido
+> leer» sin cifra hacía pensar que la pared contaba mal.
+
+**S1529.1592** · `js/mi-coleccion/tus-ilustradores.js` · antes de `import { escapeHtml } from '../app.js'`
+
+> «TUS ILUSTRADORES» (tanda 1411, la propuesta con imágenes: Panel › Más ›
+> Tus ilustradores). Quién te ha dibujado la colección: cada ilustrador con
+> cuántas cartas suyas tienes y, para los que más, de cuántas hay en el
+> catálogo; su nombre lleva a su página (/ilustrador/…) y «Álbum» te hace un
+> binder con las suyas, por orden de salida.
+>
+> Es una vista del Panel (`?ver=ilustradores`), como Tus colores: entra por
+> `import()` con `ctxPanel` y se vuelve con «‹ Panel».
+
+**S1529.1593** · `js/mi-coleccion/tus-ilustradores.js` · antes de `export const CON_TOTAL = 12`
+
+> A cuántos se les pregunta el total del catálogo: una consulta por cabeza, y
+> los de abajo de la lista no la necesitan para decir algo.
+
+**S1529.1594** · `js/mi-coleccion/tus-ilustradores.js` · antes de `export function porIlustrador(cartas) {`
+
+> ── Lo puro ──
+> Tus cartas por ilustrador: [{ slug, nombre, cartas }] de más a menos. Una
+> carta firmada «A & B» cuenta para los dos; sin firma no cuenta.
+
+**S1529.1595** · `js/mi-coleccion/tus-ilustradores.js` · antes de `function nombreDeGrupo(lista, slug) {`
+
+> El nombre que se enseña: la firma más repetida, o la parte suya si solo
+> sale en firmas de varios.
+
+**S1529.1596** · `js/mi-coleccion/tus-ilustradores.js` · antes de `export const totalVisto = (tuyas, total) => (Number.isFinite(total) ? Math.max(total, tuya`
+
+> El total del catálogo, del que no puede salir menos que lo que tienes (una
+> japonesa tuya no está en el catálogo occidental).
+
+**S1529.1597** · `js/mi-coleccion/tus-ilustradores.js` · antes de `async function totalDe(slug) {`
+
+> Cuántas cartas firma en el catálogo: las que casan el patrón, afinadas con
+> la firma exacta (el patrón de «ryo-ueda» casa también «Ryota Uedasomething»).
+
+**S1529.1598** · `js/mi-coleccion/valor-oculto.js` · antes de `import { icons, icon } from '../icons.js'`
+
+> Tapar lo que vale la colección (tanda 992). PINGU: «para la gente que hace
+> directos o capturas y no quiere enseñar lo que vale». Un ojo al lado del
+> valor lo cambia por asteriscos —en la cabecera y en el Panel, con su
+> gráfica— y se recuerda en este navegador. Lo tapa la hoja (`html.mc-valor-
+> oculto`, en mi-coleccion.css): así vale también para lo que se repinta o
+> cuenta solo (la cifra que sube, el cambio del mes) sin tocar quien lo pinta.
+
+**S1529.1599** · `js/mi-coleccion/variantes.js` · antes de `import { normalizeSearch } from '../texto.js'`
+
+> Qué versiones existen DE VERDAD de una carta (tanda 383).
+>
+> PINGU quería marcar cada versión por su lado, como hacen las apps de
+> coleccionismo. Y no hace falta preguntarle nada a nadie: TCGdex lo
+> trae en `card.variants` y el curador ya lo guarda en
+> `tcg_cards.variants` desde la tanda 330.
+>
+> ── POR QUÉ NO SE ENSEÑAN LAS CUATRO SIEMPRE ──
+>
+> Porque de casi ninguna carta existen las cuatro. Una común de hoy
+> tiene normal y reverse; una ultra rara solo holo; las de 1999 tienen
+> primera edición y las de ahora no. Ofrecer cuatro casillas en todas
+> sería invitar a marcar una versión que no existe — y entonces tu
+> colección diría que tienes algo que no se ha impreso nunca.
+>
+> Lo que NO se sabe tampoco se inventa: si `variants` viene vacío (la
+> carta no se ha engordado todavía) se devuelve una sola versión, la
+> normal, que es lo que hacía la pantalla antes de esta tanda. Un hueco
+> no puede convertirse en «esta carta solo existe en normal».
+>
+> Sin DOM y sin Supabase: se prueba en Node.
+>
+> ── Y LAS VERSIONES DE TCGGO (tanda 862) ──
+>
+> PINGU, con Dex delante y el Drakloak de Ascended Heroes: Normal, Reverse
+> Holo y Quick Ball Holo, cada una su casilla, y tener cualquiera cuenta
+> como tener la carta. TCGdex solo sabe de cuatro impresiones; los
+> patrones de Mega Evolution («Energy Symbol Pattern», «Quick Ball») y
+> la Reverse de un set viejo los trae TCGGO en `tcg_card_versions` (861).
+> Quien tiene las filas en la mano las pega a la carta (`pegarVersiones` →
+> `carta.versiones`) y desde ahí salen como una versión más: su id en la
+> colección es la etiqueta en minúsculas con guiones (`quick-ball`), y la
+> que no tiene etiqueta —o dice «Reverse Holo»— ES la reverse de siempre.
+
+**S1529.1600** · `js/mi-coleccion/variantes.js` · antes de `const EQUIVALE = [`
+
+> De cómo lo llama TCGdex a cómo lo llamamos nosotros
+> (`user_collection.variante`). `wPromo` se deja fuera a propósito: es
+> un SELLO impreso en la carta, no una versión que se coleccione
+> aparte, y meterlo añadiría una casilla que nadie sabría qué marca.
+
+**S1529.1601** · `js/mi-coleccion/variantes.js` · antes de `const CLASICAS = { 'reverse holo': 'reverse', reverse: 'reverse', 'reverse holofoil': 'rev`
+
+> Lo que TCGGO llama una versión, en nuestros ids. Sin etiqueta es la
+> Reverse (es lo único que Cardmarket vende aparte dentro del mismo
+> producto en un set viejo); lo que no es ninguna de las cuatro, su
+> etiqueta hecha id: minúsculas, sin acentos, guiones.
+
+**S1529.1602** · `js/mi-coleccion/variantes.js` · antes de `const NOMBRES = new Map()`
+
+> El nombre exacto de cada versión de TCGGO («Poké Ball», con su acento),
+> apuntado al pegarlas; lo que no se ha visto se deshace del id.
+
+**S1529.1603** · `js/mi-coleccion/variantes.js` · antes de `const DIBUJOS_ELEGIDOS = new Map()`
+
+> El dibujo elegido para una versión (934), por su id: lo lee
+> iconos-version.js. Aquí y no allí: este módulo lo baja medio sitio y los
+> iconos solo Mi colección (la 299).
+
+**S1529.1604** · `js/mi-coleccion/variantes.js` · antes de `export function pegarVersiones(cartas, filas) {`
+
+> Las filas de `tcg_card_versions` de unas cartas, pegadas a cada una
+> (`carta.versiones`). Devuelve el mapa por carta.
+
+**S1529.1605** · `js/mi-coleccion/variantes.js` · antes de `export function versionDeVariante(carta, id) {`
+
+> La fila de TCGGO de una versión de esta carta, o null (la normal no
+> tiene: es la carta misma).
+
+**S1529.1606** · `js/mi-coleccion/variantes.js` · antes de `const todas = (carta?.versiones || []).filter((f) => varianteDeEtiqueta(f.etiqueta) === id`
+
+> Con dos filas para la misma (la «1st Edition» de TCGGO y la de edición,
+> 935), la que lleva foto primero: es la que alguien eligió.
+
+**S1529.1607** · `js/mi-coleccion/variantes.js` · antes de `export const TODAS = EQUIVALE.slice()`
+
+> Todas las que existen en el TCG, para quien quiera ofrecerlas cuando
+> no sabe cuáles tiene esta carta.
+
+**S1529.1608** · `js/mi-coleccion/variantes.js` · antes de `export const SETS_SIN_VERSIONES_TCGGO = new Set(['me04', 'me05'])`
+
+> Las versiones de esta carta, en el orden de arriba. Devuelve al menos
+> una: una carta sin ninguna versión no se podría guardar.
+>
+> ── `siNoSeSabe` NO TIENE UN VALOR «OBVIO», POR ESO SE PIDE ──
+>
+> Cuando `variants` viene vacío —la carta no se ha engordado— hay dos
+> respuestas razonables y son OPUESTAS, según para qué se pregunte:
+>
+>   · Para MARCAR en el álbum, una sola (la normal). Marcar es AFIRMAR
+>     que tienes algo, y ofrecer casillas de versiones que a lo mejor no
+>     existen invita a apuntar una carta que no se ha impreso nunca.
+>   · Para GUARDAR desde la ficha, todas. Ahí la carta la tienes tú en
+>     la mano y sabes mejor que nosotros en qué versión: esconderle la
+>     opción sería impedirle apuntar lo que de verdad tiene.
+>
+> Los dos sitios lo hacían por su cuenta y **ya discrepaban** (la ficha
+> suponía normal + reverse y el bolsillo solo normal). Un valor por
+> defecto habría enterrado la diferencia otra vez, así que se pide: que
+> cada pantalla diga en voz alta qué prefiere.
+> LAS EXPANSIONES DE LAS QUE TCGGO NO TIENE VERSIONES (947). La sonda de
+> Chaos Rising: «122 cartas suyas, 0 con versiones», ni la Reverse de una
+> común. Ahí su fila «Standard» no dice «no hay Reverse», dice «no lo sé», y
+> mandan las de TCGdex (o las deducidas, que en un set principal aciertan).
+> PINGU: «las variantes las traemos de TCGGO; solo para esos dos sets, de
+> otro sitio». Solo sets PRINCIPALES: en uno especial (Ascended Heroes,
+> Prismatic) la Reverse de TCGdex puede no existir y la regla de la 931 tiene
+> razón. Otro set así: la sonda «versiones» de /admin lo dice, y se añade aquí.
+
+**S1529.1609** · `js/mi-coleccion/variantes.js` · antes de `const ediciones = edicionesDe(carta)`
+
+> Una carta de Wizards con sus EDICIONES (935) no tiene más versiones que
+> esas: el «holo» y la «1.ª edición» de TCGdex son propiedades de la
+> carta, no impresiones aparte (Chansey ofrecía una «Normal» que no
+> existe).
+
+**S1529.1610** · `js/mi-coleccion/variantes.js` · antes de `const deTcggo = (carta?.versiones || []).filter((f) => !f.origen).map((f) => varianteDeEti`
+
+> Y cuando TCGGO ha hablado de la carta, la Reverse es la SUYA (931,
+> PINGU: «saca en todos los sets las variantes que diga TCGGO»). TCGdex
+> marca `reverse` en sets donde la reverse no existe a secas: en Ascended
+> Heroes las reverse SON los patrones (Dusk Ball, energía), y ofrecer
+> además una «Reverse holo» era ofrecer una carta que no se imprimió.
+> Solo la reverse: la normal, la holo y la 1.ª edición TCGGO las da como
+> la carta misma, no como versión.
+> Las de a mano (934) no cuentan: un sello de Pokémon Day no dice nada de
+> si la carta tiene Reverse.
+> Ni las filas que solo llevan una foto (935).
+
+**S1529.1611** · `js/mi-coleccion/variantes.js` · antes de `const extras = []`
+
+> Y las de TCGGO (862), detrás de las de TCGdex y sin repetir. La fila
+> «Standard» (937) es la carta misma: dice que TCGGO la ha mirado (y con
+> eso la regla de arriba), pero no es una versión más.
+
+**S1529.1612** · `js/mi-coleccion/variantes.js` · antes de `extras.push(e ? { ...e, clase: f.clase || null } : { suyo: null, nuestro: id, corto: corto`
+
+> La clase (934): una de a mano dice si es una impresión, un sello o una
+> adicional; las de TCGGO no la dicen y son impresiones.
+
+**S1529.1613** · `js/mi-coleccion/variantes.js` · antes de `const soloNormal = Array.isArray(siNoSeSabe) && siNoSeSabe.length === 1 && siNoSeSabe[0] =`
+
+> Sin saber nada, la de por defecto es una sola «Normal»; si la rareza dice
+> que brilla, esa una es la «Holo» (953). Las cuatro de «no se sabe», tal cual.
+
+**S1529.1614** · `js/mi-coleccion/variantes.js` · antes de `const RARA_HOLO_DESDE = { WEST: '2023-03-31', JP: '2016-12-09' }`
+
+> ── LA QUE BRILLA DE SERIE ES «HOLO», NO «NORMAL» (tanda 950) ──
+>
+> PINGU, con Dex delante: el Meganium de Lost Thunder es holo y nosotros
+> decíamos «Normal y Reverse»; el Shuckle GX y el Celebi ◇, «Normal»; y en
+> el japonés, la Serperior R de un set de Mega, «Normal» donde Dex dice
+> «Holo». TCGdex no dice versiones de Lost Thunder (su API da las de por
+> defecto, normal y reverse) y TCGGO no da ninguna del japonés (su
+> «Standard» es «la carta»), pero la RAREZA sí lo sabe: una «Rare Holo»,
+> una GX, una Prisma Estelar brillan siempre. Así que si la rareza dice que
+> brilla, la carta misma es la Holo, y la «Normal» de la lista se cambia por
+> ella; la Reverse y lo demás se quedan. Si la lista ya trae las dos (una
+> rara con su no holo de baraja, Pitch Black), no se toca.
+>
+> La «Rara» a secas brilla según la ÉPOCA, no siempre: en Lost Thunder hay
+> raras sin brillo. Desde Escarlata y Púrpura todas las raras son holo en
+> el occidental, y en el japonés desde Sol y Luna (SM1, 2016). Sin el día
+> del set no se aplica: no saber no es un «brilla».
+>
+> Y una rareza que brilla SIEMPRE (GX, V, ex, ilustraciones, Prisma Estelar,
+> Radiant, ACE SPEC…) no tiene Reverse: en los ficheros de TCGdex, de unas
+> 3.000 cartas de esas rarezas con versiones escritas, NINGUNA la tiene; la
+> Reverse les llega de las de por defecto de su API (el Celebi ◇ de Lost
+> Thunder). Se quita, salvo que TCGGO la dé como versión suya. La «Rare
+> Holo» sí tiene Reverse (475 de 608) y se queda.
+
+**S1529.1615** · `js/mi-coleccion/variantes.js` · antes de `const BRILLA_SIEMPRE_EN = /shiny|secret|ultra|rainbow|illustration|hyper|double|radiant|am`
+
+> Lo que dice una rareza que el vocabulario no conoce (954: las de TCGGO
+> para el Shiny Vault, «Rare Shiny GX»): no se traduce —una etiqueta
+> inventada miente—, pero sus palabras sí dicen si brilla.
+
+**S1529.1616** · `js/mi-coleccion/variantes.js` · antes de `const MECANICA_QUE_BRILLA = /(?:^|[\s-])(EX|GX|V|VMAX|VSTAR|V-UNION|BREAK|LV\.X|LEGEND|Pri`
+
+> Y una promo no trae rareza que diga nada («Promo»): lo dice su NOMBRE. Una
+> EX, GX, V, VMAX, VSTAR, ex, BREAK, LV.X, LEGEND, Prime, ◇ o ☆ brilla
+> siempre, también de promo (954, el Mewtwo GX y los EX de las Black Star).
+
+**S1529.1617** · `js/mi-coleccion/variantes.js` · antes de `fuera = fuera.filter((e) => e?.nuestro !== 'normal')`
+
+> La Holo ya está porque la trae TCGGO (su fila «Holo») y la «Normal» es
+> la de por defecto de TCGdex (1007, el Reshiram de Legendary Treasures:
+> «no tiene dos variantes, solo existe la holográfica»). Se queda solo si
+> TCGdex dice las dos, como Pitch Black.
+
+**S1529.1618** · `js/mi-coleccion/variantes.js` · antes de `const sin = fuera.filter((e) => e?.nuestro !== 'normal' && (reverseDeTcggo || e?.nuestro !`
+
+> La que brilla siempre no tiene «Normal» (955): con la «Holo» que da
+> TCGGO al lado, el Shiny Vault salía dos veces al separar versiones.
+
+**S1529.1619** · `js/mi-coleccion/variantes.js` · antes de `const RANGO_EDICION = { primera: 0, shadowless: 1, unlimited: 2 }`
+
+> ── LAS EDICIONES DE WIZARDS (935) ──
+>
+> Las filas `origen = 'edicion'` (supabase-migration-935, de los ficheros de
+> tcgdex/cards-database): la 1.ª edición, la Shadowless, la Unlimited y lo
+> demás, en ese orden; la migración las mete así y sus ids van hacia abajo.
+> Detrás, lo que no es de siempre y tenga su fila (una a mano, una Ball de
+> TCGGO); la holo o la normal de TCGGO sobran, que no son una edición.
+
+**S1529.1620** · `js/mi-coleccion/variantes.js` · antes de `export const esFilaDeLaCarta = (f) => !f?.origen && f?.etiqueta === 'Standard'`
+
+> La fila de la carta misma que escribe la pasada de precios (937,
+> `filaDeLaCarta` en netlify/lib/tcggo.mjs).
+
+**S1529.1621** · `js/mi-coleccion/variantes.js` · antes de `export const cuentaParaMaestro = (v) => v?.clase !== 'adicional' && v?.clase !== 'sello'`
+
+> ¿Cuenta para el set maestro? (934, lo recomendado): una impresión sí (la
+> Reverse, las de Ball); un sello (Pokémon Day, prerelease) o una adicional
+> (la metálica de la UPC) no, o completar el maestro de Base Set pediría una
+> carta de 2021.
+
+**S1529.1622** · `js/mi-coleccion/variantes.js` · antes de `const SETS_TODO_HOLO = new Set(['30th', '30th-c', 'cel25', 'cel25c', 'cel25cc'])`
+
+> ── LO QUE NO SE SABE, DEDUCIDO (tanda 922) ──
+>
+> PINGU, con el Exeggutor del 30 aniversario ofreciendo Normal, Reverse,
+> Holo y 1.ª edición: «todas las cartas del 30 aniversario son
+> holográficas». Las cartas que crea TCGGO (el 30, Celebrations, lo
+> japonés) y las que TCGdex no ha engordado llegan sin `variants`, y la
+> hoja de añadir ofrecía las cuatro. Pero la expansión y la rareza dicen
+> mucho, y lo que dicen es canónico: una Rara Ilustración Especial solo se
+> imprime en holo, una común de hoy en normal y reverse, y la 1.ª edición
+> solo la tuvieron las de Wizards. Lo que la regla no sabe (una promo, una
+> japonesa sin rareza conocida) sigue siendo «no se sabe»: null.
+>
+> Las expansiones donde TODO es holo, por su id nuestro (los de la 697).
+
+**S1529.1623** · `js/mi-coleccion/variantes.js` · antes de `const SETS_PRIMERA = new Set(['base1', 'base2', 'base3', 'base5', 'gym1', 'gym2', 'neo1', `
+
+> Las de Wizards que tuvieron 1.ª edición; y las de antes de la reverse
+> (Legendary Collection, 2002, fue la primera con ella).
+
+**S1529.1624** · `js/mi-coleccion/variantes.js` · antes de `if ((carta.market || 'WEST') !== 'WEST') return null`
+
+> La reverse y la 1.ª edición son cosa del catálogo occidental: en el
+> japonés no se deduce más que lo que solo existe en holo.
+
+**S1529.1625** · `js/mi-coleccion/variantes.js` · antes de `export function seSabenVariantes(carta) {`
+
+> ¿Sabemos qué versiones tiene? Si no, quien la añade elige entre las
+> cuatro y se le dice (922, PINGU: «elige la tuya»).
+
+**S1529.1626** · `js/mi-coleccion/variantes.js` · antes de `export function versionPosible(variante, carta) {`
+
+> UNA «NORMAL» QUE NO EXISTE (tanda 927, PINGU con el 30 aniversario:
+> «¿por qué me marca que tengo la normal? Es imposible, no existe»). Hasta
+> la 564 una copia se guardaba en «normal» cuando nadie decía cuál, y hay
+> colecciones enteras así de cartas que solo existen en holo. Se lee como la
+> versión de la carta. Solo la «normal» y solo si se sabe qué versiones
+> tiene: una reverse que el catálogo no declara puede ser real (el catálogo
+> se queda corto), y esa no se toca.
+
+**S1529.1627** · `js/mi-coleccion/variantes.js` · antes de `return hay.length && !hay.includes(v) ? varianteDeCarta(carta) : v`
+
+> La de por defecto de la carta y no la primera (1007): con ediciones, la
+> Unlimited, no la 1.ª edición.
+
+**S1529.1628** · `js/mi-coleccion/variantes.js` · antes de `export function corregirVersionesImposibles(lineas, cartaDe) {`
+
+> Lo mismo sobre una lista de copias, en el sitio: se cargan una vez y todo
+> lo que cuenta versiones (insignias, «Separar», la ficha, el Panel) las lee.
+
+**S1529.1629** · `js/mi-coleccion/variantes.js` · antes de `export function tieneVarias(carta) {`
+
+> ¿Merece la pena enseñar el selector? Con una sola versión no: sería
+> una casilla que solo se puede marcar de una manera.
+
+**S1529.1630** · `js/mi-coleccion/variantes.js` · antes de `export function cortoDeVariante(id) {`
+
+> El código corto de la chapa: el de siempre para las cuatro; para una de
+> TCGGO, las iniciales («ESP», «QB»).
+
+**S1529.1631** · `js/mi-coleccion/variantes.js` · antes de `export function varianteDeCarta(carta) {`
+
+> En qué versión se añade una carta cuando NADIE ha dicho cuál (tanda
+> 564).
+>
+> Era la cadena `'normal'`, escrita a mano en cuatro sitios, y estaba mal
+> en todas las cartas que no tienen normal — que son muchísimas: una
+> ultra rara, una full art y una secreta solo existen en holo. El «+» del
+> álbum las guardaba como NORMALES, sin dar ningún error y sin que se
+> note: la chapa de versión solo sale cuando no es la normal, así que la
+> casilla se quedaba igual que una bien puesta.
+>
+> Las casillas por versión nunca pasaron por aquí —llevan la suya en el
+> `data-var`—, y por eso el fallo se escondió: justo las cartas de las
+> que se ofrecen varias versiones son las que lo hacían bien.
+>
+> Lo que NO se sabe sigue siendo normal: una carta sin engordar no dice
+> nada de sus versiones, y la normal es la que existe casi siempre.
+> Y en una de Wizards (935), la Unlimited: es la que tiene casi todo el
+> mundo, aunque la lista empiece por la 1.ª edición.
+
 ## Tanda 1528 — Los porqués que vivían en la hoja de Mi colección
 
 A1 de la propuesta «PokeDoc como una app» (PINGU: «sigue con todo»). Midiendo

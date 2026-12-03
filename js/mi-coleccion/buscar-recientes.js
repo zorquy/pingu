@@ -1,7 +1,3 @@
-// ANTES DE ESCRIBIR EN BUSCAR (1217, la maqueta de «La web como la portada»):
-// lo último que abriste desde aquí, en una tira de fotos, y los sets de ahora
-// en baldosas con su logo. Lo último vive en tu navegador (`pd-buscar-
-// recientes`, ocho como mucho): es tuyo y de este aparato, no de la base.
 import { escapeHtml } from '../html.js'
 import { cadenaDeEscaneo, atributosDeEscaneo } from '../escaneo-carta.js'
 import { nombreDeCarta } from '../catalogo-series.js'

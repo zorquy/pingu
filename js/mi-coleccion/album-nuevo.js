@@ -1,15 +1,3 @@
-// «EMPEZAR UN ÁLBUM» (759, AL2 y AL3 de la ronda 3). PINGU, viendo
-// Holonook: «el álbum puede ser de un set o personalizado; el del set se
-// rellena solo, y el personalizado, con un pop-up para elegir el tamaño».
-//
-// Un diálogo y tres pasos: QUÉ tipo (set o binder), y luego lo de cada uno.
-//   · Álbum de un set: eliges la expansión y si va entera (con las secretas)
-//     o solo la numeración impresa; sale lleno y ordenado.
-//   · Binder: nombre, bolsillos por hoja (2×2, 3×3, 3×4, 4×4), páginas (10,
-//     20, 40) y el color de la tapa. Sin topes de plan: es nuestro.
-//
-// Lo que se crea no se escribe aquí: se le pasa a `alCrear`, que es
-// albumes.js (quien sabe de la base). Aquí solo se elige.
 import { escapeHtml } from '../html.js'
 import { normalizeSearch } from '../texto.js'
 import { atributosDeEscaneo } from '../escaneo-carta.js'
@@ -23,9 +11,6 @@ const MAX_SETS = 40
 let opciones = null // { sets, logosDeSet, tengoDeSet, alCrear }
 let estado = null
 
-// Cuántas cartas tiene cada forma de un set. «Entero» es el total
-// (numeradas + secretas + galerías, la cuenta de la 669); «oficial», la
-// numeración impresa. Si son iguales o falta una, solo hay una forma.
 export function formasDeSet(set) {
   const total = Number(set?.card_count_total) || 0
   const oficial = Number(set?.card_count_official) || 0
@@ -35,8 +20,6 @@ export function formasDeSet(set) {
   return formas
 }
 
-// Las de la numeración impresa: número sin letras y no más allá del total
-// oficial. «TG05», «SV001» o «165» de un set de 162 son secretas.
 export function esDeLaNumeracion(carta, oficial) {
   const n = String(carta?.local_id ?? '').trim()
   return /^\d+$/.test(n) && Number(n) >= 1 && Number(n) <= oficial
@@ -105,8 +88,6 @@ function pintarModos() {
     .join('')
 }
 
-// El dibujo de los bolsillos de cada opción: se elige mirando, como en una
-// tienda, y no leyendo «3×4».
 function miniRejilla(r) {
   return `<span class="mc-albn-mini" style="--cols:${r.columnas}" aria-hidden="true">${'<i></i>'.repeat(r.columnas * r.filas)}</span>`
 }
@@ -138,8 +119,6 @@ export function iniciarAlbumNuevo(o) {
   dlg.addEventListener('click', (e) => {
     const tipo = e.target.closest('[data-tipo]')
     if (tipo) {
-      // «De La quiero» (1031) no tiene paso: se crea con lo que hay. «Por
-      // colores» (1411) tampoco: lleva a Tus colores, donde eliges el color.
       if (tipo.dataset.tipo === 'quiero' || tipo.dataset.tipo === 'colores') {
         dlg.close()
         return opciones.alCrear({ tipo: tipo.dataset.tipo })

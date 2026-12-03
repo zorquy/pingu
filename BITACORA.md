@@ -4,6 +4,25 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-03 (766) — PINGU-Claude (1529 — Los porqués del JS de Mi colección, a SCHEMA)
+
+**Hecho**: A2 de «PokeDoc como una app». Los 1.631 porqués de varias líneas de
+`js/mi-coleccion.js` y `js/mi-coleccion/*.js` a SCHEMA (S1529), comprobado
+fichero a fichero con el árbol de `acorn`: `mi-coleccion.js` de 134,6 a 66,3 KB
+comprimido; lo que baja la página al abrirse, de 449 a 320 KB. Y en commit
+aparte, las precargas que faltaban de la 1526 y la 1527.
+
+**Ficheros**: `js/mi-coleccion.js`, `js/mi-coleccion/*.js` (88), `SCHEMA.md`,
+`normas/pruebas.md`.
+
+**Pruebas** (rama `pruebas`): nueva `test-tanda-1529.mjs`; 558 y 560 buscan su
+trozo por código. Las 173 que leen esos ficheros, con y sin: los mismos rojos
+salvo esas dos, ya arregladas.
+
+**Pendiente**: C (volver con el dedo) y B (una consulta por ficha). Los
+compartidos (`app.js`, `cardmarket.js`, `catalogo-series.js`…) también son
+más de la mitad porqués: otra tanda, que los baja toda la web. Sin subir.
+
 ## 2026-12-03 (765) — PINGU-Claude (1528 — Los porqués de la hoja de Mi colección, a SCHEMA)
 
 **Hecho**: A1 de «PokeDoc como una app». Los 450 comentarios largos de

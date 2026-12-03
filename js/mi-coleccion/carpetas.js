@@ -1,13 +1,3 @@
-// Las carpetas de tu colección (tanda 402).
-//
-// PINGU, enseñando Dex: «carpetas, y dentro de las carpetas otras
-// subcarpetas, para ordenar tu colección por carpetas o lo que quieras
-// hacer, listas distintas o lo que sea».
-//
-// Este módulo hace dos cosas y las separa a propósito: las CONSULTAS
-// (que tocan la red) y el ÁRBOL (que es puro y se prueba en Node). El
-// árbol es donde está la lógica de verdad: ordenar, anidar y decidir qué
-// carpetas puede tener de madre una carpeta sin montar un ciclo.
 
 import { supabase } from '../supabase.js'
 import { traducir } from './datos.js'
@@ -21,8 +11,6 @@ const COLUMNAS = 'id,parent_id,nombre,icono,dex_id,emoji,color,orden,created_at'
 export async function listarCarpetas() {
   const { data, error } = await supabase.from('collection_folders').select(COLUMNAS).order('orden').order('created_at')
   if (error) {
-    // Sin la migración no hay carpetas, pero el resto de la página no
-    // tiene por qué enterarse: se devuelve vacío y la pestaña lo dice.
     if (traducir(error).sinMigracion) return null
     throw traducir(error)
   }
@@ -41,8 +29,6 @@ export async function resumenDeCarpetas() {
 export async function crearCarpeta(userId, { nombre, parent_id = null, icono = null, dex_id = null, emoji = null, color = null }) {
   const { data, error } = await supabase
     .from('collection_folders')
-    // El adorno son TRES columnas y a lo sumo una lleva valor (tanda 411):
-    // un icono del sitio, un Pokémon o un emoji.
     .insert({ user_id: userId, nombre: String(nombre).trim().slice(0, 60), parent_id, icono, dex_id, emoji, color })
     .select(COLUMNAS)
     .single()
@@ -56,9 +42,6 @@ export async function renombrarCarpeta(id, cambios) {
   return data
 }
 
-// Borrar una carpeta se lleva sus HIJAS (cascada de la base), pero no las
-// cartas: una carta vive en tu colección, no en la carpeta. Quien borra
-// «Vintage» no quiere quedarse sin sus cartas vintage.
 export async function borrarCarpeta(id) {
   const { error } = await supabase.from('collection_folders').delete().eq('id', id)
   if (error) throw traducir(error)
@@ -75,8 +58,6 @@ export async function carpetasDeLinea(lineId) {
 
 export async function meterEnCarpeta(folderId, lineId) {
   const { error } = await supabase.from('collection_folder_cards').insert({ folder_id: folderId, line_id: lineId })
-  // Meterla dos veces no es un error que haya que gritar: ya está dentro,
-  // que es lo que querías.
   if (error && error.code !== '23505') throw traducir(error)
 }
 
@@ -94,11 +75,6 @@ export async function lineasDeCarpeta(folderId) {
   return (data || []).map((f) => f.line_id)
 }
 
-// ── El árbol (puro) ──
-
-// De una lista plana a un árbol. Las huérfanas —una madre borrada a
-// medias, un dato raro— se cuelgan de la raíz en vez de desaparecer: una
-// carpeta que no se ve es una carpeta que no se puede recuperar.
 export function arbolDeCarpetas(carpetas = []) {
   const porId = new Map(carpetas.map((c) => [c.id, { ...c, hijas: [] }]))
   const raiz = []
@@ -115,9 +91,6 @@ export function arbolDeCarpetas(carpetas = []) {
   return raiz
 }
 
-// Qué carpetas puede tener de madre una carpeta: todas menos ella misma y
-// menos sus descendientes. Si no, se monta un ciclo — la base lo
-// rechazaría, pero ofrecerlo en un desplegable es ofrecer un error.
 export function madresPosibles(carpetas, id) {
   if (!id) return carpetas
   const hijasDe = new Map()
@@ -154,16 +127,9 @@ export function hondura(carpetas, id) {
 export function tarjetaHtml(c, resumen) {
   const r = resumen.get(c.id) || { cartas: 0, copias: 0 }
   const hijas = c.hijas?.length || 0
-  // Lo que se dice debajo: si tiene subcarpetas se dicen ELLAS, que es
-  // lo que hay dentro; si no, las cartas. Decir «0 cartas» en una
-  // carpeta que solo contiene carpetas es decir que está vacía cuando no
-  // lo está.
   const pie = hijas
     ? `${hijas} ${hijas === 1 ? 'subcarpeta' : 'subcarpetas'}${r.cartas ? ` · ${r.cartas} cartas` : ''}`
     : `${r.cartas} ${r.cartas === 1 ? 'carta' : 'cartas'}`
-  // La MISMA burbuja que los álbumes (tanda 411). PINGU: «el tema de las
-  // carpetas también me gustaría que fuese como en las expansiones, mismo
-  // tamaño, me gustan mucho esas burbujas».
   return burbujaHtml({ id: c.id, nombre: c.nombre, pie, adorno: c, atributo: 'data-carpeta' })
 }
 

@@ -1,9 +1,3 @@
-// La banda de arriba de Deseos y cambios (1217, «La web como la portada»):
-// Mercado, La quiero, Las que doy y Cruces llevan la misma, con su título,
-// su línea, sus cifras y tres cartas en abanico. PINGU: en el móvil NO va
-// («ya te lo dice arriba»): la esconde `mi-coleccion.css` bajo
-// `html.con-barra-movil`, así que el PC la tiene y el teléfono empieza por
-// las cartas. Puro, salvo las fotos, que salen de la cadena de escaneos.
 import { bandaSeccionHtml, abanicoHtml } from '../banda-seccion.js'
 import { cadenaDeEscaneo, atributosDeEscaneo } from '../escaneo-carta.js'
 

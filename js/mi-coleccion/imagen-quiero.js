@@ -1,11 +1,3 @@
-// «La quiero» en una imagen (tanda 751, Y3): tu lista para pegarla en un
-// grupo de cambios. Las cartas que buscas con su nombre, las que más
-// buscas primero (es el orden de la lista) y, si son muchas, «y N más».
-// Sin precios: lo que vale una carta lo mira cada uno, y una imagen con
-// euros invita a regatear antes de hablar.
-//
-// 1080 × 1350, como las demás (571, 733). La máquina —fotos con permiso y
-// el menú del sistema— es la de js/imagen-compartir.js.
 import { fotoParaElLienzo, dibujarCarta, redondeado, compartirLienzo } from '../imagen-compartir.js'
 import { cadenaDeEscaneo } from '../escaneo-carta.js'
 import { nombreDeCarta, nombreDeSet } from '../catalogo-series.js'
@@ -21,8 +13,6 @@ export function rejillaDeLaQuiero(n) {
   return { columnas: 5, ancho: 168, maximo: 15 }
 }
 
-// Lo que dice la imagen, aparte del dibujo: se prueba sin lienzo.
-// `titulo` y `fichero` (1029): el modo evento dibuja con esto «Las que doy».
 export function textosDeLaQuiero({ cartas = [], nombre = '', titulo = 'Las que quiero', fichero = 'la-quiero' }) {
   const validas = cartas.filter((x) => x?.carta)
   const { maximo } = rejillaDeLaQuiero(validas.length)
@@ -119,9 +109,6 @@ export async function dibujarLaQuiero({ cartas = [], nombre = '', titulo, ficher
 
 export async function compartirLaQuiero({ cartas = [], nombre = '', titulo, fichero, texto } = {}) {
   const { lienzo, textos } = await dibujarLaQuiero({ cartas, nombre, titulo, fichero })
-  // El enlace es a PokeDoc y no a tu lista: «La quiero» solo la abre su
-  // dueño, y un enlace que a los demás les abre otra cosa es una promesa
-  // rota. Lo que buscas lo ven en Cambios, cruzado con lo suyo.
   await compartirLienzo(lienzo, { nombreFichero: textos.fichero, texto: texto || `Las cartas que busco. ¿Tienes alguna? Escríbeme en PokeDoc: ${location.origin}` })
   return lienzo
 }

@@ -1,9 +1,3 @@
-// EL ESCÁNER DE MI COLECCIÓN, aparte (tanda 1011). La cámara, la ráfaga y
-// «desde tus fotos» solo los abre quien tiene cuenta y pulsa «Escanear»; el
-// catálogo público (/cartas, la misma pantalla) los bajaba enteros. Entra por
-// import() la primera vez (ver los puentes en mi-coleccion.js); el estado de
-// la pantalla llega en `ctx` (getters: cambia mientras se usa), como en el
-// Panel de la 895.
 import { escapeHtml } from '../app.js'
 import { showToast } from '../toast.js'
 import { icons } from '../icons.js'
@@ -19,8 +13,6 @@ const $ = (id) => document.getElementById(id)
 
 // Lo compartido con mi-coleccion.js llega aquí (ver `ctxEscaner` allí).
 let ctx = null
-// Su CSS (css/mc-escaner.css, 1011) entra con el módulo: la cámara no se
-// enseña hasta que la hoja está, o saldría un instante sin marco.
 let hojaLista = Promise.resolve()
 export function montar(c) {
   ctx = c
@@ -28,13 +20,6 @@ export function montar(c) {
   enganchar()
 }
 
-// ── EL ESCÁNER (tanda 447) ──
-//
-// El módulo con las cuentas entra por un `import()` dinámico: quien no
-// abra el escáner no se baja ni una línea de él, igual que la pestaña del
-// foro de los perfiles. Y la cámara no se pide hasta que se abre — pedirla
-// al cargar la página saca el aviso del navegador sin que nadie lo haya
-// pedido, que es la forma más rápida de que te digan que no para siempre.
 let escaner = null
 let camara = null
 
@@ -51,20 +36,9 @@ export async function abrirEscaner() {
   }
   const sel = $('mcEscanerIdioma')
   if (sel) {
-    // Se repinta CADA VEZ que se abre el escáner, y no solo la primera
-    // (tanda 472). El idioma por defecto sale del catálogo que miras, y el
-    // catálogo cambia sin recargar la página: con el `!sel.options.length`
-    // de antes, quien abría el escáner una vez en español se lo llevaba
-    // en español al catálogo japonés el resto de la visita.
     sel.innerHTML = escaner.IDIOMAS_ESCANER
       .map((i) => `<option value="${i.id}">${escapeHtml(i.nombre)}</option>`)
       .join('')
-    // El idioma de la carta se recuerda —quien colecciona japonés escanea
-    // japonés veinte veces seguidas— y se recuerda POR CATÁLOGO, por lo
-    // mismo que los otros dos desplegables.
-    //
-    // La lista del escáner es la suya y no `IDIOMAS`: aquí el idioma dice
-    // en qué está ESCRITA la carta que tienes delante, que es otra pregunta.
     const clave = ctx.claveDeIdioma('mc-escaner-idioma')
     const porDefecto = escaner.IDIOMAS_ESCANER.some((i) => i.id === ctx.idiomaDeLaVista())
       ? ctx.idiomaDeLaVista()
@@ -76,9 +50,6 @@ export async function abrirEscaner() {
     } catch {
       // Ventana privada: se queda el del catálogo y ya está.
     }
-    // `onchange` y no `addEventListener`: esto corre cada vez que se abre
-    // el escáner, y con `addEventListener` se apilaría un oyente por
-    // apertura, cada uno escribiendo en la clave de otro catálogo.
     sel.onchange = () => {
       try {
         localStorage.setItem(clave, sel.value)
@@ -90,16 +61,11 @@ export async function abrirEscaner() {
   if (!caja.open) caja.showModal()
   if (ayuda) ayuda.textContent = 'Pidiendo permiso para la cámara…'
   try {
-    // `environment` es la cámara de atrás. Y se PIDE, no se exige: un
-    // portátil solo tiene la de delante y con `exact` fallaría del todo.
     camara = await navigator.mediaDevices.getUserMedia({
       video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } },
       audio: false,
     })
   } catch (err) {
-    // Aquí hay que distinguir: que digas que NO es distinto de que el
-    // aparato no tenga cámara, y un mensaje que no distingue deja a la
-    // gente dándole al botón sin saber qué pasa.
     const nombre = String(err?.name || '')
     if (ayuda) {
       ayuda.textContent = nombre === 'NotAllowedError'
@@ -118,12 +84,6 @@ export async function abrirEscaner() {
   if (ayuda) ayuda.textContent = 'Encuadra la carta dentro del marco'
 }
 
-// APAGAR LA CÁMARA AL CERRAR, y esto no es limpieza opcional: una pista de
-// vídeo que se queda viva deja el piloto del móvil encendido y se come la
-// batería hasta que recargas la página.
-// Una foto compartida desde otra app (1317, A7): el service worker la deja en
-// la caché `pokedoc-compartido` y manda aquí con `?compartida=1`. Se abre el
-// escáner y se lee como una de la galería; después se borra.
 export const CACHE_COMPARTIDO = 'pokedoc-compartido'
 export async function leerCompartida() {
   let foto = null
@@ -154,22 +114,12 @@ export function cerrarEscaner() {
   enRafaga = { cartas: new Map(), hechas: 0 }
 }
 
-// ── LA BANDEJA DE LA RÁFAGA (719) ──
-//
-// Las tres primeras de lo que encontró la búsqueda, cada una con su «+».
-// El «+» añade UNA copia con lo que el escáner ya sabe —el idioma en el
-// que está escrita, si el catálogo lo admite— y el estado por defecto: es
-// el camino rápido, y por eso lleva su Deshacer al lado. Para elegir
-// estado, versión o copias, la carta se toca y abre el diálogo de siempre.
-// Las dos van por `datos.anadir` (la 650).
 let enRafaga = { cartas: new Map(), hechas: 0 }
 
 function pintarBandejaEscaner(lista) {
   const bandeja = $('mcEscanerBandeja')
   if (!bandeja) return
   bandeja.classList.remove('hidden')
-  // Con la bandeja puesta el marco sube y encoge: la bandeja no puede tapar
-  // la franja de abajo, que es la que hay que encuadrar para la siguiente.
   $('mcEscanerCaja')?.classList.add('con-bandeja')
   enRafaga.cartas = new Map(lista.map((c) => [c.id, c]))
   $('mcEscanerCandidatas').innerHTML = lista.length
@@ -240,10 +190,6 @@ async function anadirDesdeEscaner(id, boton) {
   }
 }
 
-// DISPARAR. Se recortan las dos franjas en el navegador y se mandan a
-// leer. No se manda la foto: una foto de cámara son dos o tres megas para
-// leer cuatro palabras, y el dibujo de la carta es justo donde un OCR se
-// inventa texto.
 let leyendo = false
 
 async function dispararEscaner() {
@@ -268,8 +214,6 @@ async function dispararEscaner() {
       return
     }
     showToast(`He leído: ${r.nombreLeido}${r.aflojado}`)
-    // El aviso se queda DEBAJO de la cámara (la capa de arriba es suya),
-    // así que lo leído se dice también aquí.
     if (ayuda) ayuda.textContent = `He leído: ${r.nombreLeido}${r.aflojado}`
     pintarBandejaEscaner(r.lista)
   } catch {
@@ -280,13 +224,6 @@ async function dispararEscaner() {
   }
 }
 
-
-// DESDE TUS FOTOS (754, K5). Cada foto se lee como un disparo: se da por
-// hecho que la carta está en el centro y la llena (`marcoEnLaFoto`), se
-// recortan sus dos franjas y pasan por la misma lectura y la misma
-// búsqueda que la cámara. De cada foto sale su primera carta a la bandeja,
-// con su «+», como en la ráfaga. Doce como mucho: cada foto es una lectura
-// del servidor.
 const MAX_FOTOS = 12
 
 function imagenDeFichero(f) {
@@ -349,9 +286,6 @@ async function leerFotos(ficheros) {
   showToast(texto)
 }
 
-// LEER DOS FRANJAS Y BUSCAR LA CARTA (suelto en la 754: lo usan la cámara
-// y las fotos de la galería). Devuelve { aviso } si no hay carta que
-// buscar, o lo leído con lo que encontró la búsqueda.
 async function leerYBuscar(franjas) {
   const res = await fetch('/.netlify/functions/leer-carta', {
     method: 'POST',
@@ -360,49 +294,10 @@ async function leerYBuscar(franjas) {
   })
   const datos = await res.json().catch(() => ({}))
   if (!res.ok) {
-    // El mensaje del servidor tal cual: distingue «no está montado» de
-    // «no se te ha leído la carta», y quien lo prueba necesita saber
-    // cuál de las dos es.
-    //
-    // Y con `sinConfigurar` se enseña ADEMÁS el detalle, que dice POR QUÉ
-    // no llega la clave (otro nombre, o sin el ámbito «Functions»). No es
-    // un secreto: ahí van NOMBRES de variables, nunca valores. Y es un
-    // estado pasajero que desaparece en cuanto el escáner funciona —
-    // mientras dura, es la diferencia entre arreglarlo en un minuto y
-    // mirar el panel de Netlify a ciegas desde el móvil.
     return { aviso: datos.sinConfigurar && datos.detalle ? `${datos.error} ${datos.detalle}` : datos.error || 'No he podido leer la carta.' }
   }
-  // CÓMO SE USA LO LEÍDO, que no es «meterlo todo en el buscador».
-  //
-  // El buscador cruza contra `name_search`, o sea contra el NOMBRE. Si
-  // se le echa el texto entero —«Charizard ex SSP 125»— exige que «SSP»
-  // y «125» estén también en el nombre, y no lo están: salen CERO
-  // resultados con la carta correcta delante. Lo descubrió la primera
-  // prueba del camino completo.
-  //
-  // Así que cada franja hace su trabajo: la de arriba BUSCA y la de
-  // abajo AFINA. El número de la franja del código se usa para quedarse
-  // con la carta que lo lleva, que es lo que distingue una Charizard de
-  // las otras veinte.
-  // LA FRANJA DE ARRIBA NO ES EL NOMBRE (tanda 451). Lleva la fase a la
-  // izquierda, el nombre en medio y los puntos de vida con su símbolo a
-  // la derecha, y el OCR las lee las tres porque las tres están ahí.
-  // PINGU escaneó un Reshiram y en el buscador le quedó «BÁSICO Reshiram
-  // EX pv180·»: cero resultados.
   const nombreLeido = escaner.nombreDeLaFranja(datos?.textos?.nombre)
   if (!nombreLeido) return { aviso: 'No he reconocido el nombre. Acerca más la carta.' }
-  // ── SI ESO NO PUEDE SER UNA CARTA, SE DICE AQUÍ (tanda 560) ──
-  //
-  // PINGU escaneó y el aviso dijo «He leído: 19:054 Card Trader 111 5G»:
-  // el reloj, el nombre de la app y la cobertura. El marco pilló la
-  // PANTALLA del móvil que tenía delante, no la carta de dentro.
-  //
-  // Hasta ahora eso cerraba el escáner, saltaba a Buscar y enseñaba «no
-  // encuentro ninguna carta así» — la MISMA pantalla que cuando la carta
-  // no está en el catálogo. Dos cosas muy distintas con la misma cara, y
-  // la que toca es «vuelve a encuadrar». Así que el escáner se queda
-  // ABIERTO y lo dice: volver a abrirlo para repetir el tiro es la parte
-  // que convierte un fallo de encuadre en abandonar.
   const idiomaCarta = $('mcEscanerIdioma')?.value || 'es'
   const juicio = escaner.pareceNombreDeCarta(nombreLeido, idiomaCarta)
   if (!juicio.vale) {
@@ -412,56 +307,17 @@ async function leerYBuscar(franjas) {
         : `He leído «${nombreLeido}», que no parece el nombre de una carta japonesa. Encuadra solo la carta, o cambia el idioma si no es japonesa.`,
     }
   }
-  // El número impreso viene como «22/99»: lo de delante de la barra es
-  // la carta, lo de detrás cuántas tiene el set.
   const numero = escaner.numeroDeLaFranja(datos?.textos?.codigo)
-  // EN RÁFAGA (719, N4): leer ya NO cierra la cámara. La búsqueda de
-  // siempre —con sus cuatro aflojes— rellena Buscar por detrás, y lo
-  // primero de lo que encuentre sale en la bandeja con su «+»: se añade
-  // y se sigue encuadrando la siguiente. Cerrar deja ver la lista entera.
   ctx.cambiarPestania('buscar')
-  // PRIMERO CON EL NÚMERO, Y SI NO SALE NADA, SIN ÉL. Desde la tanda 450
-  // el buscador entiende «Mewtwo 64», así que la búsqueda más fina es
-  // nombre + número; pero el número lo ha leído un OCR de una foto a
-  // pulso, y un 8 donde hay un 6 dejaría cero resultados con la carta
-  // delante. Así que se intenta lo preciso y se afloja si no hay nada:
-  // nunca se acaba en una pantalla vacía por culpa de una cifra.
   const campo = $('mcBuscarTodo')
   campo.value = numero ? `${nombreLeido} ${numero}` : nombreLeido
   await ctx.buscarEnTodo()
-  // ── LO QUE SE HA LEÍDO, DICHO (tanda 558b) ──
-  //
-  // Sin esto, «no he podido leer el número» y «lo he leído y no casaba»
-  // se ven EXACTAMENTE IGUAL: una lista larga de cartas parecidas. Es la
-  // familia de siempre —un vacío que se lee como una respuesta— y aquí
-  // además deja a quien lo usa sin saber si acercar más la carta o si es
-  // que esa carta no está. PINGU vio 23 Charizards y tuvo que
-  // adivinar cuál de las dos cosas era.
   let aflojado = numero ? '' : ' · no he podido leer el número'
   if (numero && !$('mcBuscarResultados').querySelector('.mc-resultado')) {
-    // Y al aflojar, el número SE TIRA. Aquí vivía `afinarPorNumero`, que
-    // lo usaba para subir la carta probable; se quitó al ver que en este
-    // punto ese número YA HA FALLADO —si casara con algo, la búsqueda de
-    // arriba habría encontrado esa carta—. Volver a confiarle el orden
-    // es confiar en una lectura que acaba de demostrarse mala, y lo que
-    // haría es poner PRIMERA una carta equivocada: peor que no ordenar.
     campo.value = nombreLeido
     await ctx.buscarEnTodo()
     aflojado = ` · el nº ${numero} no casaba con ninguna`
   }
-  // ── Y UN ÚLTIMO INTENTO CON UNA SOLA PALABRA (tanda 558) ──
-  //
-  // La búsqueda exige TODAS las palabras: un `like` por cada una. Así
-  // que basta con que el OCR cuele una basura para que no case nada
-  // aunque el nombre esté perfecto — que es exactamente lo que le pasó a
-  // PINGU con una リザードンex: en el buscador quedó «己進化 リザードン ex
-  // シダードか テ テキス…» y cero resultados.
-  //
-  // La limpieza de la franja ya quita lo que SE SABE que no es el
-  // nombre; esto es la red de debajo, para lo que no se sabe. Se queda
-  // con la palabra más larga, que es la que más se parece a un nombre, y
-  // afloja todo lo demás. Es el mismo criterio que con el número: lo
-  // preciso primero, y si no hay nada, menos exigente.
   if (!$('mcBuscarResultados').querySelector('.mc-resultado')) {
     const palabras = nombreLeido.split(/\s+/).filter((p) => p.length >= 2)
     const masLarga = palabras.length > 1 ? palabras.reduce((a, b) => (b.length > a.length ? b : a)) : null
@@ -471,17 +327,6 @@ async function leerYBuscar(franjas) {
       aflojado += ' · he buscado solo por la palabra más larga'
     }
   }
-  // ── Y LO ÚLTIMO: LAS MARCAS QUE EL OCR SE COME (tanda 561) ──
-  //
-  // PINGU escaneó una リザードン y el aviso dijo «He leído: リサードン»:
-  // el dakuten de ザ —dos comillitas de dos píxeles— se perdió en la
-  // foto. Con un carácter cambiado el `like` se va a cero, y hasta aquí
-  // eso se veía como «esa carta no está».
-  //
-  // Es el error más común leyendo japonés, así que se prueban las
-  // variantes del nombre con una marca puesta o quitada, todas en UNA
-  // consulta. Va al final porque es lo más flojo que se hace: si algo
-  // casó antes, esto ni se pregunta.
   if (!$('mcBuscarResultados').querySelector('.mc-resultado') && tieneCJK(nombreLeido)) {
     const variantes = variantesDeMarcas(nombreLeido)
     if (variantes.length > 1) {
@@ -496,16 +341,11 @@ async function leerYBuscar(franjas) {
   return { nombreLeido, aflojado, lista: hay ? ctx.ultimaBusqueda.slice(0, 3) : [] }
 }
 
-// Lo que antes vivía en `enganchar()` de mi-coleccion.js: se engancha al
-// cargar el módulo, que es justo antes de abrir la cámara.
 function enganchar() {
   $('mcEscanerVer')?.addEventListener('click', () => cerrarEscaner())
   $('mcEscanerCandidatas')?.addEventListener('click', (e) => {
     const mas = e.target.closest('[data-escaner-anadir]')
     if (mas) return void anadirDesdeEscaner(mas.dataset.escanerAnadir, mas)
-    // Tocar la carta abre el diálogo de añadir de siempre, ENCIMA de la
-    // cámara (la capa de arriba admite dos): al guardar o cerrar, se
-    // vuelve a encuadrar.
     const abrir = e.target.closest('[data-escaner-abrir]')
     const c = abrir && enRafaga.cartas.get(abrir.dataset.escanerAbrir)
     if (c) ctx.abrirAnadir(c.id)
@@ -520,8 +360,5 @@ function enganchar() {
     e.target.value = ''
     void leerFotos(ficheros)
   })
-  // Y con la tecla de escape, que es como se cierra un diálogo. El evento
-  // `close` lo cubre todo: lo dispara tanto el botón como el escape, así
-  // que la cámara se apaga por los dos caminos sin escribirlo dos veces.
   $('mcEscanerCaja')?.addEventListener('close', cerrarEscaner)
 }

@@ -1,13 +1,3 @@
-// El diálogo de «cómo quieres que se vea» (tanda 411).
-//
-// PINGU: «cuando vayas a crear una carpeta que te salga un pop-up para
-// elegir cómo quieres crearla: un emoji, o un sprite de la Pokédex, o un
-// color de fondo. Para los álbumes lo mismo; la única diferencia es que
-// uno es una carpeta y otro es un álbum».
-//
-// Por eso el diálogo es UNO y no dos: lo único que cambia entre los dos
-// es el título y la palabra del botón, y dos diálogos que se parecen
-// acaban siendo dos que ya no se parecen.
 import { ICONOS, EMOJIS, COLORES, colorDe, iconoHtml } from './adorno.js'
 import { icons } from '../icons.js'
 import { urlDeSprite, atributosDeRespaldo } from '../torneos/sprites-pokemon.js'
@@ -18,8 +8,6 @@ const escapeHtml = (t) =>
   String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
 const sinTildes = (t) => String(t ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
-// Cuántos Pokémon se pintan de una vez. Son 1.025 y cada uno es una
-// imagen: pintarlos todos es pedir mil imágenes para elegir una.
 const DE_GOLPE = 60
 
 let estado = null
@@ -35,8 +23,6 @@ export function iniciarDialogoAdorno() {
   $('mcDlgColores').addEventListener('click', (e) => {
     const b = e.target.closest('[data-color]')
     if (!b) return
-    // Volver a pulsar el que ya está puesto lo quita: así se vuelve al
-    // color automático sin tener que adivinar cuál era.
     estado.valores.color = estado.valores.color === b.dataset.color ? null : b.dataset.color
     pintar()
   })
@@ -68,8 +54,6 @@ export function iniciarDialogoAdorno() {
 // `valores` es lo que ya tiene (al editar) o nada (al crear).
 export function abrirDialogoAdorno({ titulo, boton, valores = {}, alGuardar, alBorrar = null, conOrigen = false }) {
   estado = { valores: { icono: null, dex_id: null, emoji: null, color: null, ...valores }, alGuardar, alBorrar }
-  // El borrar solo existe al EDITAR: en «nueva carpeta» no hay nada que
-  // borrar y un botón apagado al lado del de crear solo confunde.
   $('mcDlgBorrar').classList.toggle('hidden', !alBorrar)
   $('mcDlgOrigen')?.classList.toggle('hidden', !conOrigen)
   $('mcDlgTitulo').textContent = titulo
@@ -85,9 +69,6 @@ export function abrirDialogoAdorno({ titulo, boton, valores = {}, alGuardar, alB
 function elegir(e, campo) {
   const b = e.target.closest('[data-valor]')
   if (!b) return
-  // Uno de los tres, nunca dos: el adorno es UNA cosa, y dejar el emoji
-  // puesto por debajo del Pokémon haría que al quitar el Pokémon
-  // reapareciera un emoji que nadie recuerda haber elegido.
   estado.valores.icono = null
   estado.valores.dex_id = null
   estado.valores.emoji = null
@@ -109,8 +90,6 @@ function verPestania(cual) {
 
 function pintar() {
   const v = estado.valores
-  // La vista previa es la MISMA burbuja que se va a ver luego, no un
-  // dibujo parecido: si fuera otra cosa, elegir a ciegas.
   $('mcDlgVista').innerHTML = `<span class="mc-burbuja-cabecera" style="--burbuja-color:${escapeHtml(colorDe(v))}">${iconoHtml(v, 56)}</span>`
   $('mcDlgIconos').innerHTML = ICONOS.map(
     (n) => `<button type="button" class="mc-dlg-opcion${v.icono === n ? ' activa' : ''}" data-valor="${n}" aria-label="${n}">${icons[n](22)}</button>`

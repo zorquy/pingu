@@ -1,9 +1,3 @@
-// La pantalla de importar y exportar la colección (tanda 580). Entra por
-// `import()` desde mi-coleccion.js al pulsar: casi nadie importa a diario
-// y el lector de CSV no tiene por qué bajarse con la página.
-//
-// Lo puro —leer el CSV, reconocer columnas, emparejar— vive en
-// importar-csv.js y se prueba en Node; aquí solo hay pantalla y base.
 import { supabase } from '../supabase.js'
 import { escapeHtml } from '../html.js'
 import { showToast } from '../toast.js'
@@ -15,8 +9,6 @@ import { consultaDeTcgdex, idDeTcgdex } from './cardmarket-wants.js'
 
 const $ = (id) => document.getElementById(id)
 
-// Los sets con su código de TCG Live: `setsDelMercado` de catalogo-buscar
-// no lo trae, y es la llave que más fiable casa (Collectr y Dex lo usan).
 async function setsConCodigo(mercado) {
   const { data, error } = await supabase
     .from('tcg_sets')
@@ -27,11 +19,6 @@ async function setsConCodigo(mercado) {
   return data || []
 }
 
-// Los ataques y habilidades EN INGLÉS de unas cartas (1459): desempatan dos
-// cartas de un set que se llaman igual cuando la fila no trae número (el
-// nombre de Cardmarket los lleva entre corchetes). Lo guardado si la ficha
-// está en inglés; si no, TCGdex en inglés, todas en UNA consulta GraphQL.
-// Solo se pide para los empates, que son pocos.
 async function ataquesEnIngles(ids, mercado) {
   const out = new Map()
   const nombres = (l) => (Array.isArray(l) ? l.map((x) => x?.name).filter(Boolean) : [])
@@ -104,9 +91,6 @@ async function analizar({ mercado }) {
   emparejado.origen = origen
   estado.textContent = ''
   pintarResumen({ columnas, origen, sinUsar })
-  // Las listas de «La quiero» (1459): lo que te falta de cada colección de
-  // TheHobbyClub puede ir a una lista con su nombre. Solo si la base las
-  // tiene (migración 1057) y hay algo que falte.
   listasDeseo = null
   const faltanEnColecciones = origen === 'TheHobbyClub' && emparejado.listas.some((l) => l.destino === 'deseo' && l.entrada.coleccion)
   if (faltanEnColecciones && sesionAbierta) {
@@ -124,8 +108,6 @@ async function analizar({ mercado }) {
 let listasDeseo = null // el módulo de listas, si la base las tiene
 let sesionAbierta = null
 
-// El resumen y la lista de lo que se va a hacer. Se repinta al cambiar
-// «Adónde van» sin volver a leer el fichero.
 function pintarResumen({ columnas, origen, sinUsar }) {
   const { listas, perdidas } = emparejado
   const elegido = $('mcImpDestino')?.value || 'coleccion'
@@ -194,8 +176,6 @@ async function confirmar({ sesion, mercado, alTerminar }) {
     const aLaQuiero = emparejado.listas.filter((l) => destinoDe(l, elegido) === 'deseo')
     // La misma copia en dos filas, una línea (1459); «para cambio» es darlas todas.
     const lineas = juntarLineas(aLaColeccion.map((l) => l.linea)).map((l) => (elegido === 'cambio' ? { ...l, cambio: l.cantidad } : l))
-    // En tandas de 200: una sola sentencia con dos mil filas es un cuerpo
-    // enorme y, si una falla, fallan todas.
     let puestas = 0
     let tachados = 0
     for (let i = 0; i < lineas.length; i += 200) {
@@ -230,8 +210,6 @@ async function confirmar({ sesion, mercado, alTerminar }) {
   }
 }
 
-// Una lista de «La quiero» por colección de TheHobbyClub, con su nombre; si
-// ya hay una que se llama igual, se usa esa. Devuelve en cuántas listas.
 async function meterEnListas(items) {
   const porColeccion = new Map()
   for (const l of items) {
@@ -254,8 +232,6 @@ async function meterEnListas(items) {
 
 let enganchado = false
 
-// De dónde viene (1329, G5): elegir la app no cambia cómo se lee el fichero
-// (`reconocerColumnas` lo adivina solo); dice cómo sacarlo de allí y qué se lee.
 function montarApps() {
   const paso = $('mcImpPaso1')
   if (!paso || $('mcImpApps')) return
@@ -320,8 +296,6 @@ export function abrirImportar({ sesion, mercado = 'WEST', alTerminar } = {}) {
   d.showModal()
 }
 
-// Descarga la colección entera como CSV, con el id de cada carta para
-// que se pueda volver a importar aquí tal cual.
 export function descargarExport({ lineas, cartaDe, nombreFichero = 'mi-coleccion-pokedoc.csv' }) {
   return descargarCsv(exportarCsv(lineas, cartaDe), nombreFichero)
 }

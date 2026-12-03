@@ -1,13 +1,3 @@
-// «INFORME PDF» (tanda 1413, PINGU, de «Dónde va cada función»: «1, sí»; va
-// en el Panel › Más, junto a Exportar CSV). Tu colección en un PDF A4 para
-// guardarla, imprimirla o enseñarla (un seguro, una herencia, una venta):
-//   · la primera hoja con tus cifras (cartas, distintas, expansiones, valor y
-//     lo pagado), las doce que más valen con su foto y el reparto por
-//     expansión;
-//   · y después TODAS tus cartas en una tabla, por expansión y número, con
-//     idioma, estado, copias y valor. Página N de M al pie.
-// Sin librerías: cada hoja es un lienzo y `pdfDeImagenes` (el del Cierre del
-// mes de las tiendas, 1094) las junta. Entra por `import()` al pulsar.
 import { euros, valorDeLinea } from '../cardmarket.js'
 import { nombreDeSet } from '../catalogo-series.js'
 import { cadenaDeEscaneo } from '../escaneo-carta.js'
@@ -29,9 +19,6 @@ const M = 14 // margen en mm
 
 const numero = (c) => Number.parseInt(String(c?.local_id ?? '').replace(/\D+/g, ''), 10) || 0
 
-// Las filas de la tabla: una por línea de tu colección (dos idiomas o dos
-// estados son dos filas, como en el CSV), por expansión (la más nueva antes)
-// y número.
 export function filasDelInforme(lineas, { cartaDe, valorDe, nombreDe }) {
   const filas = []
   for (const l of lineas || []) {
@@ -89,8 +76,6 @@ export function lasQueMasValen(filas, n = 12) {
   return out
 }
 
-// Las hojas de la tabla: trozos de `porHoja`, sin pasar de `maximas`. Si no
-// caben todas, entran las que más valen (en su orden de expansión).
 export function hojasDeLista(filas, porHoja = FILAS_POR_HOJA, maximas = HOJAS_MAXIMAS) {
   let lista = filas
   const caben = porHoja * maximas

@@ -1,23 +1,7 @@
-// Arrastrar una carta de la rejilla a un ÁLBUM de la barra lateral (741,
-// X13 de la lista de propuestas).
-//
-// Meter una carta en un álbum era abrir su ficha, bajar hasta «Álbumes» y
-// tocar el chip, carta a carta. En el ordenador, con la barra lateral
-// (739) y el menú de Mi colección dentro (740), tus álbumes cuelgan de
-// «Álbumes» y cada uno recibe cartas: coges una de la rejilla y la sueltas
-// encima. Pulsar un álbum lo abre.
-//
-// Arrastrar es SOLO un atajo de ratón: con el teclado o el dedo, el camino
-// es el de siempre (la ficha → Álbumes). Por eso las cartas solo se vuelven
-// `draggable` cuando el menú está en la lateral, que es pantalla ancha y
-// con ratón: en un iPhone, `draggable` convierte la pulsación larga en un
-// arrastre y se comería la selección múltiple de la 713.
 import { escapeHtml } from '../html.js'
 
 export const TIPO = 'application/x-pokedoc-linea'
 
-// Los álbumes que se ofrecen: los de primer nivel y sus hijas, en orden, con
-// la sangría de su hondura. Puro.
 export function albumesDeLaLateral(arbol, resumen = new Map(), { tope = 12 } = {}) {
   const fuera = []
   const bajar = (lista, nivel) => {
@@ -38,8 +22,6 @@ export function albumesHtml(albumes) {
     .join('')}</ul>`
 }
 
-// Engancha la rejilla y los álbumes. `meter(carpeta, linea)` guarda y
-// devuelve el nombre del álbum (o lanza); `abrir(carpeta)` lo abre.
 export function engancharArrastre({ rejilla, caja, meter, abrir, avisar, doc = document }) {
   if (!rejilla || !caja) return
   rejilla.addEventListener('dragstart', (e) => {

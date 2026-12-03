@@ -1,21 +1,9 @@
-// Lo que CUENTAN las variantes de «Mi colección en una imagen» (tanda
-// 689), sin DOM y sin Supabase: la pantalla le pasa las líneas y las
-// cartas, y esto devuelve los números que cada dibujo pinta. Vive aparte
-// de js/mi-coleccion.js para poder probarse en Node con una colección de
-// mentira, igual que `variantes.js` o `pokedex.js`.
-//
-// Todo se cuenta por cartas DISTINTAS, no por copias (la regla del
-// reparto de la 405): «tengo 40 de Agua» se entiende, «78 contando
-// repetidas» no dice nada de la colección.
 import { especiesPorNombres, especiePorDex } from '../pokedex-especies.js'
 import { TIPOS_ES, familiaDeBrillo } from '../carta-traducciones.js'
 import { rarezaDeCarta } from '../rarezas-nombres.js'
 
 export const TOTAL_POKEDEX = 1025
 
-// Las nueve regiones, con el nombre corto que cabe en una casilla. La
-// última no tiene final, como en `pokedex.js`: el día que salga la décima
-// cae ahí y no desaparece.
 export const REGIONES = [
   { nombre: 'Kanto', desde: 1, hasta: 151 },
   { nombre: 'Johto', desde: 152, hasta: 251 },
@@ -38,8 +26,6 @@ const fecha = (iso) => {
   return Number.isNaN(d.getTime()) ? null : d
 }
 
-// Las cartas distintas de la colección, cada una con la PRIMERA vez que
-// entró (la línea más antigua) y cuántas copias suman sus líneas.
 export function cartasDistintas(lineas, busca) {
   const porCarta = new Map()
   for (const l of lineas || []) {
@@ -70,9 +56,6 @@ export function masRepetido(distintas) {
   return { dex: mejor[0], nombre: especiePorDex(mejor[0]) || `#${mejor[0]}`, veces: mejor[1], expansiones: sets.get(mejor[0])?.size || 0 }
 }
 
-// Tu mes: cuántas cartas distintas han entrado en los últimos 30 días,
-// las tres últimas y qué expansiones son nuevas (su primera carta entró
-// este mes). `nombreDeSet` lo pone quien llama: aquí no hay catálogo.
 export function resumenDelMes(distintas, { ahora = new Date(), nombreDeSet = (c) => c?.tcg_sets?.name || c?.set_id || '' } = {}) {
   const desde = new Date(ahora.getTime() - 30 * 86_400_000)
   const conFecha = distintas.filter((x) => x.entro)
@@ -92,9 +75,6 @@ export function resumenDelMes(distintas, { ahora = new Date(), nombreDeSet = (c)
   }
 }
 
-// Tu Pokédex: especies distintas sobre las 1.025, lo que más coleccionas
-// por tipo, cuántas por región y la carta más antigua (por la fecha de su
-// expansión).
 export function resumenDePokedex(distintas) {
   const especies = new Set()
   const tipos = new Map()
@@ -129,19 +109,10 @@ export function resumenDePokedex(distintas) {
   }
 }
 
-// ── Las variantes de la cadena (691) ──
-//
-// PINGU: «no quiero centrarme en la pasta; que se centre en cuántos
-// Pokémon, tu Pokémon, el que más tienes, datos sobre las cartas». Nada
-// de aquí mira un precio.
-
 const esPokemon = (c) => !/^(trainer|entrenador|energy|energ)/i.test(String(c?.category || '')) && !c?.trainer_type && !c?.energy_type
 const esEntrenador = (c) => /^(trainer|entrenador)/i.test(String(c?.category || '')) || Boolean(c?.trainer_type)
 const esEnergia = (c) => /^energ/i.test(String(c?.category || '')) || Boolean(c?.energy_type)
 
-// El equipo de seis: las seis especies con más cartas distintas, cada una
-// con en cuántas expansiones y desde qué año. La primera es el líder y
-// lleva sus cartas (hasta `cartasDelLider`), para pintarlas debajo.
 export function equipoDe6(distintas, { cartasDelLider = 5 } = {}) {
   const porDex = new Map()
   for (const { carta } of distintas) {
@@ -161,9 +132,6 @@ export function equipoDe6(distintas, { cartasDelLider = 5 } = {}) {
   }))
 }
 
-// El viaje en el tiempo: la carta más antigua y la más nueva (por la fecha
-// de su expansión), los años entre ellas y cuántas cartas por época (la
-// serie de su expansión, hasta `maximoEpocas` barras, en orden de fecha).
 const EPOCAS = {
   base: 'Base', gym: 'Gym', neo: 'Neo', ecard: 'e-Card', ex: 'EX', dp: 'DP', pl: 'Platino', hgss: 'HGSS', col: 'CoL',
   bw: 'BW', xy: 'XY', sm: 'SM', swsh: 'SWSH', s: 'SWSH', sv: 'SV', me: 'Mega', pop: 'POP', np: 'Promos',
@@ -196,9 +164,6 @@ export function viajeEnElTiempo(distintas, { maximoEpocas = 8 } = {}) {
   }
 }
 
-// Qué coleccionista eres: los rasgos (brillo, reparto, región, tipo,
-// fetiche) y UN perfil con nombre, por la primera regla que se cumpla.
-// Las reglas están escritas en orden a propósito: la más específica gana.
 export const PERFILES = [
   { id: 'completista', nombre: 'Completista', cuando: (r) => r.alCien >= 1 || r.mejorPct >= 0.9, frase: (r) => (r.alCien ? `Tengo ${r.alCien === 1 ? 'una expansión' : `${r.alCien} expansiones`} al 100 %` : `Mi expansión más completa va por el ${Math.round(r.mejorPct * 100)} %`) },
   { id: 'fan', nombre: (r) => `Fan de ${r.fetiche?.nombre || ''}`, cuando: (r) => r.fetiche && r.fetiche.veces >= 8 && r.fetiche.veces / r.total >= 0.1, frase: (r) => `${r.fetiche.veces} cartas distintas de ${r.fetiche.nombre}: una de cada ${Math.round(r.total / r.fetiche.veces)} de las mías` },

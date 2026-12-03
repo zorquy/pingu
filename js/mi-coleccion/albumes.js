@@ -1,13 +1,3 @@
-// Los ÁLBUMES SOÑADOS de /mi-coleccion (tanda 366).
-//
-// Un álbum a tu gusto: eliges las cartas (las que tienes o las que
-// quieres tener) y su orden, y se ve como un archivador de nueve
-// bolsillos con lo que ya es tuyo a color y marcado, lo que te falta en
-// gris, y cuánto costaría completarlo según Cardmarket.
-//
-// Se guarda solo la lista de identificadores en orden (user_albums,
-// supabase-migration-albumes.sql). Guarda solo: cada cambio se escribe a
-// los pocos cientos de milisegundos, como el borrador del constructor.
 import { supabase } from '../supabase.js'
 import { migasHtml } from './migas.js'
 import { escapeHtml } from '../html.js'
@@ -15,19 +5,13 @@ import { bandaSeccionHtml } from '../banda-seccion.js'
 import { icons } from '../icons.js'
 import { showToast } from '../toast.js'
 import { rutaDeCarta } from '../carta-ruta.js'
-// El escaneo con su respaldo (tanda 370): sin él, una carta de la que
-// TCGdex no tiene imagen deja el bolsillo en blanco.
 import { cadenaDeEscaneo, atributosDeEscaneo } from '../escaneo-carta.js'
 import { euros, valorDe, precioDe, precioDeFila } from '../cardmarket.js'
 import * as datos from './datos.js'
 
 export const FICHERO_MIGRACION = 'supabase-migration-albumes.sql'
-// El tope y qué es un álbum de set viven en album-sitio.js desde la 1052:
-// los usa también «En tus álbumes» de la ficha, fuera de esta pantalla.
 import { MAX_CARTAS, esDeSet } from './album-sitio.js'
 export { esDeSet }
-// Nueve por hoja: vive en el módulo del archivador desde la 371, que
-// es quien lo usa.
 import { archivadorHtml, textoDePaginas, tapaGuardada, rejillaDe, TAPAS, estiloDe } from './archivador.js'
 import { activarArrastre } from './arrastre.js'
 import { iniciarAlbumNuevo, abrirAlbumNuevo, esDeLaNumeracion } from './album-nuevo.js'
@@ -42,12 +26,6 @@ function traducir(error) {
   return new Error(sin ? `Falta ejecutar ${FICHERO_MIGRACION} en Supabase.` : error.message || 'No se ha podido guardar.')
 }
 
-// ── La base ──
-//
-// Con `*` desde la 759: las columnas del tipo (set o binder), los bolsillos,
-// las páginas y la tapa llegan con supabase-migration-albumes-tipos.sql, y
-// un `select` que nombra una columna que no existe falla ENTERO (la 624).
-// Con `*` llegan si están y, si no, el álbum se ve como siempre.
 async function misAlbumes(userId) {
   const { data, error } = await supabase.from('user_albums').select('*').eq('user_id', userId).order('updated_at', { ascending: false })
   if (error) throw traducir(error)
@@ -58,8 +36,6 @@ async function cargarAlbum(id) {
   if (error) throw traducir(error)
   return data
 }
-// Lo que existía antes de la 759. Si la migración nueva no está, se crea
-// con esto y nada más: un álbum de set sale como un binder, pero sale.
 const BASICAS = ['nombre', 'descripcion', 'cartas', 'is_public', 'icono', 'dex_id', 'emoji', 'color']
 const faltaColumna = (e) => e && (e.code === 'PGRST204' || e.code === '42703' || /column .* does not exist|Could not find the '.*' column/i.test(e.message || ''))
 async function crearAlbum(fila) {
@@ -69,8 +45,6 @@ async function crearAlbum(fila) {
     ;({ data, error } = await supabase.from('user_albums').insert(basica).select('*').single())
   }
   if (error) throw traducir(error)
-  // Sin fila no hay álbum, aunque no haya error: la RLS no da error, devuelve
-  // vacío (la 510). Y quien pasa una carpeta BORRA después de crear.
   if (!data?.id) throw new Error('No se ha podido crear el álbum.')
   return data
 }
@@ -85,9 +59,6 @@ async function borrarAlbum(id) {
   if (!data?.length) throw new Error('No se ha podido borrar el álbum.')
 }
 
-// ── Meter varias desde fuera (713, C4) ──
-// La selección de varias de una expansión las manda a un álbum. Las que
-// ya estaban no se repiten, y lo que no cabe se dice (un álbum tiene tope).
 export async function albumesParaElegir(userId) {
   return misAlbumes(userId)
 }
@@ -107,16 +78,10 @@ let ctx = null // lo que pasa /mi-coleccion: sesión, colección, precios…
 let albumes = []
 let actual = null // { ...fila, cartas: [{ id }] }
 let cartasDelAlbum = new Map()
-// Qué cartas se ven (1048): todas, las que tienes o las que te faltan. Desde
-// la 1182 es UN botón que pasa al siguiente, en este orden.
 let filtro = 'todas'
 const FILTROS = ['todas', 'tengo', 'faltan']
 const NOMBRE_DE_FILTRO = { todas: 'Todas', tengo: 'Tengo', faltan: 'Faltan' }
 
-// CÓMO SE VE ESTE ÁLBUM (1182, PINGU: «la opción de ponerlos grises, los que
-// te faltan, o no» y «ocultar iconos»): de cada álbum, en su `estilo` (jsonb
-// de la 1050) para que salga igual en el móvil y en el PC; sin la columna, en
-// este navegador. De serie, en color y con iconos (la 1180).
 const VISTA_LOCAL = 'mc-alb-vista-'
 export function vistaDeAlbum(album) {
   let e = album?.estilo
@@ -125,8 +90,6 @@ export function vistaDeAlbum(album) {
   }
   return { gris: e?.gris === true, iconos: e?.sinIconos !== true }
 }
-// Los bolsillos marcados con «Seleccionar» (1048): un Set de índices, o null
-// si no se está seleccionando.
 let marcadas = null
 let pagina = 0
 let temporizador = null
@@ -134,28 +97,17 @@ let temporizador = null
 function tengo(cardId) {
   return ctx.lineas().some((l) => l.card_id === cardId)
 }
-// Un bolsillo con su VERSIÓN (764, Z6: «separar por versión» en un álbum
-// de set) se tiene si tienes ESA versión; sin versión, cualquiera.
 export function tengoElBolsillo(item, lineas) {
   if (!item?.id) return false
   return lineas.some((l) => l.card_id === item.id && (!item.v || (l.variante || VARIANTE_POR_DEFECTO) === item.v))
 }
 const tieneItem = (item) => tengoElBolsillo(item, ctx.lineas())
-// Cuántas copias tienes de lo de un bolsillo (767): de esa versión si la
-// casilla es de una, de la carta si no. Para el ✓ o el «×2» de Expansiones.
 export function copiasDelBolsillo(item, lineas) {
   if (!item?.id) return 0
   return lineas.filter((l) => l.card_id === item.id && (!item.v || (l.variante || VARIANTE_POR_DEFECTO) === item.v)).reduce((n, l) => n + (Number(l.cantidad) || 0), 0)
 }
 const esMio = () => Boolean(actual && ctx.sesion && actual.user_id === ctx.sesion.user.id)
 
-// ── La lista de álbumes (759, AL1) ──
-//
-// UNA rejilla, como la de Holonook: «Mi colección» delante (todo lo tuyo),
-// luego cada álbum —el de un set con su logo y su barra, el binder con su
-// tapa y sus primeras cartas— y al final «Empezar un álbum». Las carpetas
-// se fueron (PINGU: «quita la sección de carpetas, es mejor dejar solo
-// álbumes») y las que había se pasan a binders solas (`pasarCarpetas`).
 const conCartas = (a) => (Array.isArray(a?.cartas) ? a.cartas : []).filter((c) => c?.id)
 let setsDeTodos = new Map()
 const claveDeSet = (id, market) => `${market || 'WEST'}|${id}`
@@ -176,9 +128,6 @@ function baldosaHtml({ atributo, clase = '', arriba, nombre, pie, pct = null }) 
   </button>`
 }
 
-// El ⋯ de una baldosa (1032): abrir, editar, público/privado y borrar. Va
-// FUERA del botón de la baldosa (un botón no puede llevar otro dentro), en
-// una caja que los coloca juntos.
 function menuDeBaldosaHtml(a) {
   return `<details class="mc-menu-caja mc-albt-menu" data-album-menu="${escapeHtml(a.id)}">
     <summary class="mc-icono-mando" aria-label="Más opciones de «${escapeHtml(a.nombre)}»" title="Más opciones">${icons.moreHorizontal(18)}</summary>
@@ -208,15 +157,11 @@ function pieDe(a) {
   const forma = a.paginas ? ` · ${r.columnas}×${r.filas}, ${a.paginas} págs.` : ''
   return `${ids.length ? `${mias} de ${ids.length}` : 'Vacío'}${forma}`
 }
-// En la ventana de un álbum de set va su logo (la propuesta de la 1048);
-// sin logo, la carta como en un binder.
 function ventanaDeSetHtml(a) {
   const set = setsDeTodos.get(claveDeSet(a.set_id, a.set_market))
   const logos = set ? ctx.logosDeSet(set) : []
   return logos.length ? `<span class="mc-tapa-logo"><img ${atributosDeEscaneo(logos, 'this.remove()')} alt="" width="160" height="80" loading="lazy" /></span>` : null
 }
-// LA BALDOSA ES LA TAPA CERRADA (1049): su color y su acabado, el lomo, la
-// ventana con la portada y la placa; encima, el % y si es público.
 function baldosaDeAlbumHtml(a) {
   const { ids, pct } = cuentasDe(a)
   const chapas = `${ids.length ? `<span class="mc-tapa-pct">${pct} %</span>` : ''}${a.is_public ? `<span class="mc-tapa-pub" title="Público">${icons.eye(12)}</span>` : ''}`
@@ -230,8 +175,6 @@ function baldosaDeAlbumHtml(a) {
   })
 }
 
-// Las tres últimas cartas distintas que has metido y cuántas distintas
-// tienes, para «Mi colección» (de frente y de canto).
 function ultimasDeLaColeccion() {
   const vistas = new Set()
   const ultimas = []
@@ -244,8 +187,6 @@ function ultimasDeLaColeccion() {
   return { ultimas, distintas: vistas.size }
 }
 
-// «Mi colección» como un álbum más (1049): una caja con las tres últimas
-// que has metido asomando por arriba.
 function coleccionHtml() {
   const { ultimas, distintas } = ultimasDeLaColeccion()
   return baldosaHtml({
@@ -264,9 +205,6 @@ function empezarHtml() {
   </button>`
 }
 
-// LA ESTANTERÍA (1049, la otra forma de ver la lista): cada álbum de canto,
-// con su color, su acabado, el nombre en vertical y lo que llevas abajo. El
-// grosor crece con las cartas, como un álbum de verdad.
 function lomoHtml(a) {
   const { ids, pct } = cuentasDe(a)
   const grosor = Math.round(40 + Math.min(24, Math.sqrt(ids.length) * 1.5))
@@ -282,12 +220,7 @@ function lomosHtml() {
   return `<button type="button" class="mc-lomo-libro mc-lomo-coleccion" data-alb-coleccion title="Mi colección · ${cuenta}" aria-label="Mi colección · ${cuenta}"><span class="mc-lomo-nombre">Mi colección</span></button>${albumes.map(lomoHtml).join('')}<button type="button" class="mc-lomo-libro mc-lomo-nuevo" id="mcAlbNuevoAbrir" title="Empezar un álbum" aria-label="Empezar un álbum"><span class="mc-albt-mas" aria-hidden="true">+</span></button>`
 }
 
-// Cómo se ve la lista (1049, PINGU: «un botón para verlo o tapas o
-// estantería de lomos… las dos me parecen buena idea»). Es una preferencia de
-// quien mira, así que va en su navegador.
 const VISTA_DE_LISTA = 'mc-albumes-vista'
-// Los dos dibujos solo los usa esta pantalla: aquí y no en js/icons.js, que
-// baja la portada.
 const ICONO_TAPAS = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="9" rx="1.5"/><rect x="3" y="15" width="7" height="6" rx="1.5"/><rect x="14" y="15" width="7" height="6" rx="1.5"/></svg>'
 const ICONO_LOMOS = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="4" height="16" rx="1"/><rect x="9" y="6" width="4" height="14" rx="1"/><path d="m15.5 6.5 3.9-1 3.6 13.6-3.9 1z"/><path d="M2 21h20"/></svg>'
 function vistaDeLista() {
@@ -306,8 +239,6 @@ function pintarRejilla() {
   pintarBandaDeAlbumes()
 }
 
-// LA BANDA (1217, la maqueta): cuántos álbumes, cuántas cartas tienes dentro
-// y cuántos enseñas; en el móvil, la misma, pequeña.
 function pintarBandaDeAlbumes() {
   const cab = $('mcAlbumesCab')
   if (!cab) return
@@ -332,12 +263,6 @@ function pintarBandaDeAlbumes() {
   }).replace('<section class="banda-s"', '<section class="banda-s mc-albumes-banda"') : ''
 }
 
-// LAS CARPETAS PASAN A BINDERS (759), solas y una vez. Cada carpeta —y cada
-// subcarpeta, con el nombre de su madre delante— es un binder con sus
-// cartas (una vez cada una, por colección y número). Se borra la carpeta
-// SOLO cuando su binder ya está escrito, y de las más hondas a las de
-// arriba: borrar una madre se llevaría a sus hijas por la cascada antes de
-// pasarlas. Si algo falla se para ahí y lo que queda sigue siendo carpeta.
 let pasando = null
 async function pasarCarpetas() {
   if (!pasando) pasando = pasarCarpetasYa().catch((err) => {
@@ -397,9 +322,6 @@ async function pintarLista() {
     $('mcAlbumesRejilla').innerHTML = `<p class="subtext">${escapeHtml(err.message)}</p>`
     return
   }
-  // Las portadas que no estén en la colección, de una vez: las cuatro
-  // primeras de cada binder y la primera de un álbum de set (por si su logo
-  // no llega).
   const faltan = albumes.flatMap((a) => [...conCartas(a).slice(0, esDeSet(a) ? 1 : 4).map((c) => c.id), a.portada].filter(Boolean)).filter((id) => !ctx.cartas.has(id) && !cartasDelAlbum.has(id))
   if (faltan.length) for (const [id, c] of await datos.cartasPorIds([...new Set(faltan)], ctx.mercado).catch(() => new Map())) cartasDelAlbum.set(id, c)
   if (albumes.some(esDeSet)) {
@@ -409,10 +331,6 @@ async function pintarLista() {
   pintarRejilla()
 }
 
-// Un binder con La quiero (1031, pedido por la gente: «exportar álbum… que
-// te genere un álbum con esas cartas que quieres y luego puedas tú
-// ordenarlas»). Es una COPIA de hoy: lo que luego quites o apuntes en La
-// quiero no toca el binder, y al revés. 3×3 y las páginas que pidan.
 export async function crearBinderDeLaQuiero() {
   if (!ctx?.sesion) throw new Error('Entra para hacer un álbum.')
   const { data, error } = await supabase.from('user_wants').select('card_id,created_at').eq('user_id', ctx.sesion.user.id).order('created_at', { ascending: true }).limit(MAX_CARTAS)
@@ -424,10 +342,6 @@ export async function crearBinderDeLaQuiero() {
   return creada
 }
 
-// Un binder 3×3 con estas cartas y en este orden (1411: lo usan La quiero,
-// Tus colores y Tus ilustradores). Desde otra vista se crea sin abrir
-// (`abrirlo: false`): este módulo aún no tiene su contexto y quien llama va
-// a la pestaña de álbumes con el `?album=`.
 export async function crearBinderCon({ nombre, descripcion = '', ids, abrirlo = true }) {
   const lista = [...new Set((ids || []).filter(Boolean))].slice(0, MAX_CARTAS)
   if (!lista.length) throw new Error('No hay cartas para el álbum.')
@@ -443,8 +357,6 @@ async function nuevoAlbum(pedido) {
   try {
     let fila
     if (pedido.tipo === 'quiero') return void (await crearBinderDeLaQuiero())
-    // «Por colores» (1411) no se crea aquí: va a Tus colores, que enseña la
-    // pared y hace el binder con el color que elijas.
     if (pedido.tipo === 'colores') return void ctx.irA('colores')
     if (pedido.tipo === 'set') {
       const { set, modo } = pedido
@@ -468,11 +380,6 @@ async function nuevoAlbum(pedido) {
   }
 }
 
-// ── Un álbum ──
-// `?pag=N&hueco=M` (1052): adonde llega un enlace de «En tus álbumes». Se
-// lee al cargar el módulo: a la primera carga el álbum lo abren dos caminos,
-// el primero limpia la dirección y el segundo repinta; los dos tienen que
-// saber adónde se iba. Caduca a los pocos segundos.
 const llegadaDeUrl = (() => {
   try {
     const p = new URLSearchParams(location.search)
@@ -498,8 +405,6 @@ export async function abrir(id, { soloVer = false, push = true, llegar = null } 
   filtro = 'todas'
   apagarSeleccion()
   pagina = 0
-  // Las que faltan, cada una a SU catálogo (767): un binder puede mezclar
-  // occidentales y japonesas.
   const porCatalogo = new Map()
   for (const it of actual.cartas) {
     if (!it?.id || ctx.cartas.has(it.id) || cartasDelAlbum.has(it.id)) continue
@@ -515,33 +420,19 @@ export async function abrir(id, { soloVer = false, push = true, llegar = null } 
 
   $('mcAlbumesLista').classList.add('hidden')
   $('mcAlbumesDetalle').classList.remove('hidden')
-  // Dentro de un álbum, las carpetas de encima se esconden (tanda 578):
-  // «Nueva carpeta» y su aviso de vacío no pintan nada ahí.
   $('mcPanelCarpetas')?.classList.add('mc-album-abierto')
   const mio = esMio() && !soloVer
-  // La miga se pinta aquí porque su botón no existe hasta ahora (tanda
-  // 474), y solo si el álbum es TUYO: a quien llega de fuera a ver un
-  // álbum compartido, «Tus álbumes» no le lleva a ninguna parte suya.
   $('mcAlbMigas').innerHTML = mio ? migasHtml([{ texto: 'Tus álbumes', id: 'mcAlbVolver' }]) : ''
   pintarNombre()
   $('mcAlbHerramientas').classList.toggle('hidden', !mio)
   pintarPublico()
   const url = new URL(location.href)
-  // Los álbumes soñados viven dentro de «Carpetas» desde la 408, así que
-  // el enlace que se copia tiene que apuntar ahí: `ver=albumes` todavía
-  // llega (se redirige), pero no se SIGUE escribiendo.
   url.searchParams.set('ver', 'carpetas')
   url.searchParams.set('album', actual.id)
-  // `pag` solo sirve para llegar (1052): pasar de página no la reescribe, y
-  // al recargar te dejaría en una que ya no es la que miras.
   url.searchParams.delete('pag')
   url.searchParams.delete('hueco')
-  // Abrir un álbum es bajar un NIVEL (856): deja su entrada, para que atrás
-  // vuelva a la lista. Desde la dirección (`entrar`) no se empuja nada.
   if (push && url.href !== location.href) history.pushState(null, '', url)
   else history.replaceState(null, '', url)
-  // Desde «En tus álbumes» de una ficha (1052): a la página de la carta, y
-  // su bolsillo se señala un momento. Se quita por temporizador (313).
   const bolsillo = llegar?.pagina > 0 ? (llegar.pagina - 1) * forma().porPagina + Math.max(0, (llegar.hueco || 1) - 1) : null
   if (bolsillo != null) pagina = Math.floor(bolsillo / forma().porPagina)
   // La señal se quita por temporizador, no al acabar una animación (313).
@@ -557,10 +448,6 @@ export async function abrir(id, { soloVer = false, push = true, llegar = null } 
 const CORTOS = { normal: 'Normal', reverse: 'Reverse', holo: 'Holo' }
 const nombreCortoDeVersion = (v) => CORTOS[v] || v
 
-// Un álbum de set con UNA CASILLA POR VERSIÓN (764, Z6): la normal, la
-// reverse y la holo de cada carta, seguidas, con su chapa. Es como se
-// completa un set «master»: no basta con tener la carta, hay que tener
-// cada versión. Lo que no dice sus versiones va con una casilla.
 export function bolsillosPorVersion(cartas) {
   const r = []
   for (const c of cartas) {
@@ -571,25 +458,14 @@ export function bolsillosPorVersion(cartas) {
   return r
 }
 
-// La forma del archivador de este álbum: 3×3 si no dice otra.
-// Los bolsillos de la fila, también en un álbum de set desde la 1050 (antes,
-// 3×3 siempre): se eligen en Personalizar.
 const forma = () => rejillaDe(actual?.rejilla)
 
-// LOS HUECOS DE UN BINDER (760, AL5). PINGU, viendo Holonook: tocar un
-// bolsillo vacío abre el buscador y la carta va A ESE bolsillo. Un álbum
-// era una lista apretada y la carta caía al final; ahora un bolsillo vacío
-// en medio es una entrada sin `id` (`{}`), y los del final no se guardan.
 const esHueco = (c) => !c?.id
 export function sinHuecosAlFinal(cartas) {
   const r = [...cartas]
   while (r.length && esHueco(r[r.length - 1])) r.pop()
   return r
 }
-// Poner una carta en el bolsillo `i`, rellenando con huecos hasta él.
-// `extra` lleva el catálogo de una carta que no es occidental (767: el
-// buscador deja elegir el japonés), `{ m: 'JP' }`, para pedirla a su catálogo
-// al abrir el álbum.
 export function ponerEnBolsillo(cartas, i, id, extra = {}) {
   const r = [...cartas]
   while (r.length < i) r.push({})
@@ -606,14 +482,6 @@ export function cambiarBolsillos(cartas, de, a) {
 }
 const esBinder = () => Boolean(actual) && !esDeSet(actual)
 
-// Un bolsillo vacío lleva SU número y un destello (766, AL5): se sabe
-// dónde va cada carta sin contar, y el destello dice «aquí se toca».
-//
-// Y su «Sugerir» (1407): la carta de las tuyas que mejor queda AHÍ por color
-// y escena (armonia-panel.js). Un botón no puede llevar otro dentro, así que
-// el bolsillo es una caja con los dos: el de elegir lo ocupa entero y el de
-// sugerir va abajo. Solo en una página que ya tiene alguna carta: las
-// sugerencias salen de sus colores.
 function huecoHtml(indice) {
   const elegir = `<button type="button" class="mc-hueco-elegir" data-hueco="${indice}" aria-label="Bolsillo ${indice + 1}, vacío: elegir una carta"><span class="mc-hueco-destello" aria-hidden="true">${icons.sparkles(18)}</span><b class="mc-hueco-num" aria-hidden="true">${indice + 1}</b></button>`
   const sugerir = paginaConCartas(indice) ? `<button type="button" class="mc-hueco-sugerir" data-sugerir="${indice}" aria-label="Sugerir una carta para el bolsillo ${indice + 1}">${icons.sparkles(14)}<span>Sugerir</span></button>` : ''
@@ -637,8 +505,6 @@ function bolsilloHtml(item, indice) {
   const escaneo = atributosDeEscaneo(cadenaDeEscaneo(c))
   const marcada = Boolean(marcadas?.has(indice))
   const clase = `mc-bolsillo${!marcar || mia ? ' tengo' : ''}${marcada ? ' marcada' : ''}`
-  // La portada lleva una cinta ABAJO a la izquierda (1048): la estrella de
-  // antes caía encima del corazón de «La quiero».
   const dentro = `
     ${escaneo ? `<img ${escaneo} alt="" width="245" height="342" loading="lazy" draggable="false" />` : ''}
     <span class="mc-bolsillo-num">${escapeHtml(c?.local_id || '?')}</span>
@@ -647,10 +513,6 @@ function bolsilloHtml(item, indice) {
     ${marcar && !marcadas && c ? ctx.masDe?.(c, item.v || null) || '' : ''}
     ${item.v ? `<span class="mc-tengo-version">${escapeHtml(nombreCortoDeVersion(item.v))}</span>` : ''}
     ${actual.portada && actual.portada === item.id && !esDeSet(actual) ? `<span class="mc-alb-cinta" title="La portada del álbum">${icons.image(12)}Portada</span>` : ''}`
-  // Tocar la carta abre su ficha aquí mismo (767, como en Expansiones); al
-  // seleccionar, la marca. `draggable="false"` y `data-indice` siempre: se
-  // arrastra con el ratón directamente y con el dedo manteniendo pulsado
-  // (578, 760). Sin «Ordenar y quitar» ni flechas desde la 1048.
   const etiqueta = `${nombreDe(c)}${item.v ? ` (${nombreCortoDeVersion(item.v)})` : ''}${marcar ? (mia ? ', la tienes' : ctx.quiero?.(c?.id) ? ', te falta y la quieres' : ', te falta') : ''}`
   return `<a class="${clase}" href="${c ? escapeHtml(rutaDeCarta(c)) : '#'}"${c ? ` data-carta="${escapeHtml(c.id)}"` : ''} data-indice="${indice}" draggable="false"${marcadas ? ` aria-pressed="${marcada}"` : ''} aria-label="${escapeHtml(etiqueta)}">${dentro}</a>`
 }
@@ -674,8 +536,6 @@ function pintarDetalle() {
       ? `<span class="mc-alb-anillo" style="--p:${pct}" aria-hidden="true"><b>${pct}%</b></span><span class="mc-alb-cuenta"><strong>${mias} de ${ids.length}</strong><span>las tienes · ${pct} %</span></span>`
       : `<span class="mc-alb-cuenta"><strong>${ids.length}</strong><span>${ids.length === 1 ? 'carta' : 'cartas'}</span></span>`
   const deUnaVez = window.matchMedia('(min-width: 900px)').matches ? 2 : 1
-  // Un binder con sus páginas se abre con sus bolsillos aunque esté vacío
-  // (759): es donde se meten las cartas. El aviso es para lo demás.
   const conHojas = !filtrando && Number(actual.paginas) > 0
   if (!lista.length && !conHojas) {
     $('mcAlbArchivador').innerHTML = `<p class="subtext">${
@@ -688,24 +548,16 @@ function pintarDetalle() {
     $('mcAlbSiguiente').hidden = true
     $('mcAlbMapa').innerHTML = ''
   } else {
-    // El mismo archivador que el álbum de una colección (tanda 371): era
-    // el mismo dibujo escrito dos veces y ya había empezado a separarse,
-    // que es justo de lo que se quejó PINGU («en álbumes está perfecto,
-    // pero en álbumes soñados debería ser igual»).
     const armado = archivadorHtml({
       lista,
       pagina,
       deUnaVez,
-      // Los bolsillos y las páginas del binder (759); un álbum de set y
-      // los de antes, nueve por hoja y las páginas que pidan sus cartas.
       tapa: actual.tapa || tapaGuardada(),
       porPagina: forma().porPagina,
       columnas: forma().columnas,
       paginasMin: filtrando ? 1 : Number(actual.paginas) || 1,
       pintarBolsillo: ({ item, i }) => bolsilloHtml(item, i),
       numeroDe: ({ item }) => (esHueco(item) ? '' : cartaDe(item.id)?.local_id ?? ''),
-      // Los bolsillos vacíos del final se tocan para meter una carta AHÍ
-      // (760), en un binder tuyo y con todo a la vista.
       pintarHueco: esMio() && esBinder() && !filtrando && !marcadas ? huecoHtml : null,
       conEsquinas: true,
       // Cómo es este álbum (1050); sin la columna, lo de por defecto.
@@ -714,13 +566,9 @@ function pintarDetalle() {
     pagina = armado.pagina
     $('mcAlbArchivador').innerHTML = armado.html
     animarPaso()
-    // El bolsillo al que se ha llegado (1052), mientras dure la señal: la
-    // pantalla se repinta sola al cargar (cartas, precios) y se la llevaría.
     if (senal && Date.now() < senal.hasta) $('mcAlbArchivador').querySelector(`[data-indice="${senal.indice}"]`)?.classList.add('mc-bolsillo-aqui')
     pintarMapa(armado.paginas, deUnaVez, filtrando)
     $('mcAlbPaginas').textContent = textoDePaginas(pagina, armado.paginas, deUnaVez)
-    // Las flechas se APAGAN en los extremos, como las de la tira: una
-    // flecha que no lleva a ninguna parte miente (tanda 418).
     $('mcAlbAnterior').hidden = pagina === 0
     $('mcAlbSiguiente').hidden = pagina + deUnaVez >= armado.paginas
   }
@@ -737,9 +585,6 @@ function pintarDetalle() {
   pintarCabecera()
 }
 
-// LA CABECERA (760, AL4; 1048): el logo del set o la tapa del binder en
-// pequeño, el nombre, cuánto llevas y lo que costaría completarlo, que
-// calcula `calcularLoQueFalta` en su línea.
 function pintarCabecera() {
   const caja = $('mcAlbCabecera')
   if (!caja) return
@@ -767,23 +612,15 @@ function pintarPublico() {
   $('mcAlbCopiar')?.classList.toggle('hidden', !publico)
 }
 
-// LA TAPA CERRADA (1048): el álbum visto de frente, con su color y su
-// acabado, el lomo, la cremallera si la lleva, una ventana con la carta de
-// portada (o la primera) y la placa con el nombre. La pintan la cabecera de
-// un álbum abierto y, desde la 1049, Mis álbumes.
 function tapaCerradaHtml(a, { placa = true, dentro = '', ventana: propia = null } = {}) {
   const e = estiloDe(a.estilo)
   const ids = conCartas(a).map((c) => c.id)
   const portada = cartaDe(a.portada) || cartaDe(ids[0])
   const ventana = a.estilo?.ventana === 'no' ? '' : propia || (portada ? `<span class="mc-tapa-ventana">${cartaMiniHtml(portada)}</span>` : `<span class="mc-tapa-ventana mc-tapa-vacia">${placa ? 'Aún sin cartas' : ''}</span>`)
-  // La costura va siempre; la goma, por fuera. La cremallera NO se ve con
-  // el álbum cerrado (1052, PINGU): solo dentro, en el archivador abierto.
   const cierre = e.cierre === 'goma' ? '<span class="mc-tapa-tirador"></span>' : ''
   return `<span class="mc-tapa-cerrada" data-tapa="${escapeHtml(a.tapa || tapaGuardada())}" data-acabado="${e.acabado}" data-cierre="${e.cierre}"${ventana ? '' : ' data-ventana="no"'} aria-hidden="true"><span class="mc-tapa-costura"></span>${ventana}${placa ? `<span class="mc-tapa-placa">${escapeHtml(a.nombre || 'Mi álbum')}</span>` : ''}${cierre}${dentro}</span>`
 }
 
-// Pasar de página, desde las flechas, las esquinas, el teclado, el dedo y
-// el «Ir a…» (760, AL4 y AL6). `paso` es ±1 pliego.
 let ultimoPaso = 0
 function pasarPagina(paso) {
   const deUnaVez = Number($('mcAlbAnterior').dataset.paso || 1)
@@ -801,10 +638,6 @@ function animarPaso() {
   hojas?.classList.add(ultimoPaso > 0 ? 'mc-pasa-adelante' : 'mc-pasa-atras')
   ultimoPaso = 0
 }
-// EL MAPA DEL ÁLBUM (1048): una barrita por página con lo puesto (claro) y
-// lo que tienes (verde), agrupadas por pliego; un pliego se toca para ir. De
-// un vistazo se ve dónde están los huecos. Con un filtro puesto no hay mapa
-// (las páginas no son las del álbum), y con muchísimas tampoco.
 function pintarMapa(paginas, deUnaVez, filtrando) {
   const caja = $('mcAlbMapa')
   if (!caja) return
@@ -831,10 +664,6 @@ function pintarMapa(paginas, deUnaVez, filtrando) {
   caja.querySelector('.aqui')?.scrollIntoView?.({ block: 'nearest', inline: 'center' })
 }
 
-// ── Seleccionar (1048) ──
-// La barra de siempre (747): se marcan bolsillos y se quitan del álbum, se
-// pone uno de portada o se apuntan en «La quiero». Sustituye a «Ordenar y
-// quitar», cuyo ✕ no se veía y cuya estrella caía encima del corazón.
 function apagarSeleccion() {
   marcadas = null
   $('mcAlbSel')?.classList.add('hidden')
@@ -880,10 +709,6 @@ function marcarTodas() {
   pintarDetalle()
 }
 
-// Sacar cartas del álbum (1048), desde la selección o soltándolas en la
-// papelera. En un binder el bolsillo se queda vacío y las demás en su sitio
-// (760); en un álbum de set la lista se cierra. Con Deshacer en el aviso: es
-// lo que deja no preguntar «¿seguro?».
 function quitarBolsillos(indices) {
   const id = actual.id
   const antes = { cartas: actual.cartas }
@@ -943,11 +768,6 @@ async function quererMarcadas() {
   }
 }
 
-// Elegir la carta de un bolsillo vacío (760, AL5): desde la 767 es la
-// pestaña Buscar en modo elegir —la misma búsqueda, por expansión, con el
-// catálogo occidental o el japonés—, y la carta tocada vuelve aquí.
-// Algo ha cambiado en tu colección (has añadido desde el «+»): el álbum
-// abierto se repinta con sus ✓.
 export function repintarSiAbierto() {
   if (!actual || $('mcAlbumesDetalle')?.classList.contains('hidden')) return
   pintarDetalle()
@@ -981,9 +801,6 @@ function ponerEnElHueco(c, i) {
   showToast(`${nombreDe(c)}, en el bolsillo ${i + 1}.`, 'success')
 }
 
-// ── La armonía de una página (1407): «Sugerir», «Ordenar» y «Llenar» ──
-// El módulo entra por `import()` al pulsar. Lo que necesita del álbum va en
-// un contexto con lo de AHORA (el álbum cambia al guardar).
 let armoniaMod = null
 const armonia = () => (armoniaMod ||= import('./armonia-panel.js'))
 function fotoParaArmonia(c) {
@@ -1058,8 +875,6 @@ async function ordenarLasPaginas() {
     showToast(err.message || 'No se ha podido ordenar.', 'error')
   }
 }
-// Presume de página (1409): la imagen de las páginas que se ven, por la hoja
-// de compartir. El dibujo entra por `import()` al pulsar.
 async function compartirLaPagina() {
   if (!actual || !esMio()) return
   const b = $('mcAlbPagina')
@@ -1089,12 +904,6 @@ async function llenarLosHuecos() {
   }
 }
 
-// Intercambiar dos bolsillos, o mandar una carta al final (tanda 578).
-//
-// INTERCAMBIO y no inserción, a propósito: un álbum son huecos, no una
-// lista. Si meter una carta en el hueco 5 corriera las cuarenta de detrás,
-// cada arrastre desharía el orden que ya tenías puesto en el resto del
-// pliego. Es lo mismo que hacen las flechas.
 function moverCarta(de, a) {
   let cartas = [...actual.cartas]
   if (de < 0 || de >= cartas.length) return
@@ -1107,10 +916,6 @@ function moverCarta(de, a) {
   calcularLoQueFalta()
 }
 
-// Cuánto costaría completarlo: la tendencia de Cardmarket de cada carta
-// que te falta. Las que están en la colección de alguien tienen precio
-// guardado; el resto se pide a TCGdex, con tope (es una petición por
-// carta a un servicio gratuito).
 const EN_VIVO = 60
 let turnoFalta = 0
 async function calcularLoQueFalta() {
@@ -1139,8 +944,6 @@ async function calcularLoQueFalta() {
     if (v) total += v
     else sinPrecio++
   }
-  // «0,00 €» de un total que no se sabe es una cifra inventada (la 319):
-  // si ninguna de las que faltan tiene precio, se dice eso.
   caja.textContent = total
     ? `Te faltan ${faltan.length}. Completarlo costaría unos ${euros(total)} en Cardmarket (tendencia)${sinPrecio ? `, sin contar ${sinPrecio} sin precio` : ''}.`
     : `Te faltan ${faltan.length}. Todavía no hay precio de ellas para decir cuánto costaría completarlo.`
@@ -1161,9 +964,6 @@ function guardarLuego(cambios) {
   }, 500)
 }
 
-// El gris y los iconos (1182): cambia YA, guarda después y deshace si la base
-// dice que no (la 896). Con la columna, en `estilo` sin tocar lo demás de él;
-// sin ella, en el navegador.
 async function cambiarVista(cambio) {
   if (!actual || !esMio()) return
   const album = actual
@@ -1216,10 +1016,6 @@ function pintarVista() {
   $('mcAlbHuecos')?.classList.toggle('hidden', !(actual && esMio() && actual.cartas.some((c) => c?.id && !tieneItem(c))))
 }
 
-// EL PLIEGO CABE EN LA PANTALLA (1182, PINGU: «no entra el álbum del todo y no
-// se ven las páginas de abajo»): en el PC se encoge lo justo para que el
-// pliego y la línea de páginas quepan en el alto de la ventana, con un mínimo
-// de 640 px. Se mide sobre el ancho natural: el alto crece con el ancho.
 const HUECO_DE_ABAJO = 56
 const ANCHO_MINIMO = 640
 function encajarAlto() {
@@ -1233,10 +1029,6 @@ function encajarAlto() {
   caja.style.maxWidth = `${Math.max(ANCHO_MINIMO, Math.floor((r.width * libre) / r.height))}px`
 }
 
-// ── Añadir cartas al álbum ──
-// Desde la 767, con la pestaña Buscar en modo elegir (PINGU: «el buscador
-// tiene que dejar buscar en la occidental o en la japonesa»): la carta va al
-// primer bolsillo vacío de un binder o, si no hay, al final.
 function abrirAnadirAlAlbum() {
   const album = actual?.id
   ctx.elegirCarta({
@@ -1263,9 +1055,6 @@ function anadir(c) {
   showToast(`${nombreDe(c)} añadida al álbum.`, 'success')
 }
 
-// ── Editar y borrar (1032) ──
-// Desde el ⋯ de una baldosa o desde «Editar álbum» dentro. La hoja vive en
-// album-editar.js y entra al pulsar; aquí, la base y el repintado.
 async function borrarDelTodo(a) {
   await borrarAlbum(a.id)
   showToast('Álbum borrado.', 'success')
@@ -1277,9 +1066,6 @@ async function borrarDelTodo(a) {
   }
   await pintarLista()
 }
-// Lo guardado se pone donde se ve: la fila de la lista, y el abierto con
-// sus campos de la cabecera (el nombre y la descripción se editan también
-// ahí, en línea).
 function aplicarCambios(a, cambios) {
   Object.assign(a, cambios)
   const enLista = albumes.find((x) => x.id === a.id)
@@ -1291,9 +1077,6 @@ function aplicarCambios(a, cambios) {
     pintarDetalle()
   }
 }
-// LA VISTA PREVIA DE PERSONALIZAR (1050): la tapa cerrada y su primera hoja
-// por dentro, con lo puesto en la hoja. La pintan las mismas funciones que el
-// álbum de verdad, así que no puede separarse de él.
 function vistaPreviaHtml(borrador) {
   const r = rejillaDe(borrador.rejilla)
   const { html } = archivadorHtml({
@@ -1309,8 +1092,6 @@ function vistaPreviaHtml(borrador) {
   })
   return `<span class="mc-albe-tapa">${tapaCerradaHtml(borrador, { ventana: esDeSet(borrador) ? ventanaDeSetHtml(borrador) : null })}</span><span class="mc-albe-dentro">${html}</span>`
 }
-// `cual`: la pestaña con la que se abre (Aspecto desde «Personalizar»,
-// Datos desde el ⋯ de una baldosa).
 async function editarAlbum(a, cual = 'datos') {
   // Las fichas de sus cartas, para la tira de portadas: las que no estén.
   const ids = conCartas(a).map((c) => c.id).filter((id) => !ctx.cartas.has(id) && !cartasDelAlbum.has(id)).slice(0, 40)
@@ -1373,16 +1154,10 @@ async function accionDeBaldosa(id, accion) {
   }
 }
 
-// ── Enganches ──
-// Repintar lo que haya abierto, sin volver a pedir nada. Lo usa el
-// color de la tapa (tanda 371), que es una preferencia de pantalla y no
-// un dato: cambiarla no tiene por qué recargar el álbum.
 export function repintar() {
   if (actual) pintarDetalle()
 }
 
-// La tapa de ESTE álbum (759): con la migración, cada binder lleva la suya;
-// sin ella (la fila no trae `tapa`), sigue siendo la del navegador.
 export function ponerTapa(id) {
   if (!actual || !esMio() || !('tapa' in actual) || !TAPAS.some((t) => t.id === id)) return false
   guardarLuego({ tapa: id })
@@ -1393,9 +1168,6 @@ export const tapaDelAbierto = () => (actual && !$('mcAlbumesDetalle')?.classList
 
 export function iniciarAlbumes(contexto) {
   ctx = contexto
-  // Una carta metida desde «En tus álbumes» de la ficha (1052): si se está
-  // viendo la lista, se repinta; y el álbum abierto se relee de la base,
-  // o lo siguiente que se guardara en él escribiría su lista vieja encima.
   window.addEventListener('pokedoc:albumes', async () => {
     if (!ctx.sesion) return
     // `abrir` también trae las cartas que no conoce, y se queda en su página.
@@ -1408,8 +1180,6 @@ export function iniciarAlbumes(contexto) {
     tengoDeSet: (set) => ctx.tengoDeSet?.(set) || 0,
     alCrear: nuevoAlbum,
   })
-  // DELEGADO: las baldosas se pintan al abrir la pestaña (la lección de
-  // la 474: un `addEventListener` sobre algo que aún no está no engancha).
   $('mcAlbumesRejilla')?.addEventListener('click', (e) => {
     if (e.target.closest('#mcAlbNuevoAbrir')) return abrirAlbumNuevo()
     if (e.target.closest('[data-alb-coleccion]')) return ctx.irA?.('cartas')
@@ -1442,10 +1212,6 @@ export function iniciarAlbumes(contexto) {
   })
   $('mcAlbNuevoArriba')?.addEventListener('click', () => abrirAlbumNuevo())
   $('mcAlbAjustes')?.addEventListener('click', () => actual && esMio() && editarAlbum(actual, 'aspecto'))
-  // DELEGADO, porque la miga se pinta al abrir un álbum (tanda 474): al
-  // arrancar `#mcAlbVolver` todavía no existe, y un `addEventListener` sobre
-  // algo que no está no engancha nada — sin dar error, que es lo peor: el
-  // botón sale y no hace nada.
   $('mcAlbumesDetalle')?.addEventListener('click', (e) => {
     if (e.target.closest('#mcAlbVolver')) salir()
   })
@@ -1462,8 +1228,6 @@ export function iniciarAlbumes(contexto) {
     showToast(actual.is_public ? 'Álbum público: cualquiera con el enlace lo ve.' : 'Álbum privado.', 'success')
   })
 
-  // El enlace PÚBLICO (764, Z2): al menú de compartir del sistema, que en
-  // el móvil es como se manda algo; sin él, al portapapeles.
   $('mcAlbCopiar')?.addEventListener('click', async () => {
     cerrarMenu()
     const url = `${location.origin}/mi-coleccion?album=${actual.id}`
@@ -1477,8 +1241,6 @@ export function iniciarAlbumes(contexto) {
       if (err?.name !== 'AbortError') showToast('No se ha podido compartir.', 'error')
     }
   })
-  // La lista para imprimir (764, Z5): número, nombre y casilla, con lo
-  // tuyo marcado. El módulo del lienzo entra al pulsar.
   $('mcAlbChecklist')?.addEventListener('click', async () => {
     cerrarMenu()
     const b = $('mcAlbChecklist')
@@ -1510,8 +1272,6 @@ export function iniciarAlbumes(contexto) {
       b.disabled = false
     }
   })
-  // Qué cartas ver (1048): todas, las que tengo o las que faltan. Desde la
-  // 1182, un botón que pasa a la siguiente.
   $('mcAlbQue')?.addEventListener('click', () => {
     if (!actual) return
     filtro = FILTROS[(FILTROS.indexOf(filtro) + 1) % FILTROS.length]
@@ -1560,21 +1320,14 @@ export function iniciarAlbumes(contexto) {
   })
   $('mcAlbAnterior')?.addEventListener('click', () => pasarPagina(-1))
   $('mcAlbSiguiente')?.addEventListener('click', () => pasarPagina(1))
-  // Con el teclado (760): ← y →, con el álbum abierto y sin estar
-  // escribiendo ni con una ventana encima.
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
     if (!actual || $('mcAlbumesDetalle')?.classList.contains('hidden') || $('mcPanelCarpetas')?.classList.contains('hidden')) return
-    // `:modal` y no `[open]`: el panel de filtros del ordenador es un
-    // `<dialog>` abierto siempre como columna, y no tapa nada.
     if (e.target.closest?.('input, textarea, select, [contenteditable]') || document.querySelector('dialog:modal')) return
     if (e.altKey || e.ctrlKey || e.metaKey) return
     e.preventDefault()
     pasarPagina(e.key === 'ArrowLeft' ? -1 : 1)
   })
-  // Deslizando con el dedo (760, AL6): un gesto de lado y no de arriba
-  // abajo pasa la hoja. Pasivo: el desplazamiento vertical sigue siendo
-  // del navegador. Si se está llevando una carta, el dedo es de la carta.
   let toque = null
   $('mcAlbArchivador')?.addEventListener('touchstart', (e) => {
     toque = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null
@@ -1616,10 +1369,6 @@ export function iniciarAlbumes(contexto) {
       return ctx.abrirFicha(c)
     }
   })
-  // Con el ratón se arrastra siempre que el álbum sea tuyo; con el dedo,
-  // manteniendo pulsado, porque el dedo tiene que poder desplazar la página
-  // (el porqué entero, en arrastre.js). Desde la 1048 no hay «Ordenar y
-  // quitar»: soltar la carta en la papelera de abajo la saca del álbum.
   if ($('mcAlbArchivador')) {
     activarArrastre($('mcAlbArchivador'), {
       // Un hueco con número no se coge: se suelta encima (760).
@@ -1640,19 +1389,13 @@ export function iniciarAlbumes(contexto) {
   window.addEventListener('resize', () => actual && !$('mcAlbumesDetalle').classList.contains('hidden') && pintarDetalle())
 }
 
-// La pestaña al abrirse: la lista, o el álbum que diga la dirección. Sin
-// empujar nada: la dirección ya es la que es (también al dar atrás).
 export async function entrar(idDeLaUrl) {
   if (idDeLaUrl && (await abrir(idDeLaUrl, { push: false }))) return
   await pintarLista()
 }
 
-// El álbum abierto, o null si se ve la lista (856): lo mira `popstate` para
-// saber si la dirección y la pantalla dicen lo mismo.
 export const abiertoId = () => (actual && !$('mcAlbumesDetalle')?.classList.contains('hidden') ? actual.id : null)
 
-// Subir a la lista (856): el botón de volver, Esc y la pestaña activa van
-// por aquí. Deja su entrada, como el volver de la Pokédex (la 468).
 export function salir({ push = true } = {}) {
   const url = new URL(location.href)
   url.searchParams.delete('album')
