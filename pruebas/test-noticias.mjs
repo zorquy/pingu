@@ -95,7 +95,7 @@ console.log('\n── 3. Sin noticias, y sin romperse ──')
 {
   const { page, errores } = await abrir('/noticias', { semillas: { __FAKE_NOTICIAS__: [] } })
   check('sin errores de JavaScript', errores.length === 0, errores[0] || '')
-  const texto = (await page.locator('#noticiasRejilla').textContent()) || ''
+  const texto = (await page.locator('main').textContent()) || ''  // desde la 1526, en el sitio del titular
   check('lo dice con palabras', /todavía no hay noticias/i.test(texto), texto.trim().slice(0, 60))
   // Y no se queda la silueta puesta encima del mensaje.
   check('  …y la silueta se ha ido', (await page.locator('.esq-tarjeta').count()) === 0)

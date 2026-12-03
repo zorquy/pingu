@@ -1,0 +1,647 @@
+diff --git a/constructor.html b/constructor.html
+index f6f48e70..5ad372c2 100644
+--- a/constructor.html
++++ b/constructor.html
+@@ -260,6 +260,9 @@
+           </div>
+           <ul class="cm-problemas hidden" id="cmProblemas"></ul>
+         </div>
++        <!-- 1526: un mazo nuevo (sin mazo, lista ni borrador con cartas) nace
++             sin «Cartas · Lista»: el JS lo escondía después y el mazo subía. -->
++        <script>(function(){try{var p=new URLSearchParams(location.search);if(p.get('mazo')||p.get('l')||p.get('i'))return;var b=JSON.parse(localStorage.getItem('pokedoc-constructor-borrador')||'null');if(b&&b.cartas&&b.cartas.length)return}catch(e){}document.querySelector('.cm-resumen').classList.add('cm-sin-cartas');document.getElementById('cmAcciones').classList.add('cm-sin-cartas')})()</script>
+ 
+         <div id="cmMazo" class="cm-mazo" data-modo="rejilla">
+           <!-- Vacío, tres caminos (1155, E2 de la ronda 7). -->
+diff --git a/css/constructor.css b/css/constructor.css
+index c8205e9a..fb164e0e 100644
+--- a/css/constructor.css
++++ b/css/constructor.css
+@@ -523,7 +523,8 @@ button.cm-camino:hover { border-color: var(--acento); }
+ .cm-camino-texto small { color: var(--text-mid); font-size: var(--t-sm); }
+ .cm-camino-chips { display: flex; flex-wrap: wrap; gap: var(--e-xs); }
+ .cm-sin-cartas #cmProbar, .cm-sin-cartas .cm-menu:has(#cmBtnCompartir), .cm-sin-cartas #cmDeshacer:disabled { display: none; }
+-.cm-resumen.cm-sin-cartas .cm-vistas { display: none; }
++/* Y el sello, vacío, tampoco (1526): sin esto ocupaba 44 px hasta que el JS lo escondía. */
++.cm-resumen.cm-sin-cartas :is(.cm-vistas, .cm-sello) { display: none; }
+ 
+ .cm-seccion + .cm-seccion {
+   margin-top: var(--e-lg);
+diff --git a/css/noticias.css b/css/noticias.css
+index 5277a493..90e62f20 100644
+--- a/css/noticias.css
++++ b/css/noticias.css
+@@ -428,3 +428,8 @@ html.con-barra-movil .noticias-cabecera {
+   clip-path: inset(50%);
+ }
+ #noticiasMasCaja .paginacion { margin-top: var(--e-xl); }
++
++/* 1526: el titular en esqueleto (noticias.html) mide lo que la foto del de
++   verdad; el brillo necesita su tamaño, que `.noticia-portada` pone en cover. */
++.noticia-titular-esq .noticia-portada { background-size: 200% 100%; }
++.noticia-titular-esq:hover { border-color: var(--border); box-shadow: none; }
+diff --git a/css/perfil.css b/css/perfil.css
+index cd096184..e47a59e3 100644
+--- a/css/perfil.css
++++ b/css/perfil.css
+@@ -1780,7 +1780,9 @@ html:has(.logro-ficha[open]) {
+   border-radius: var(--radius-xl);
+   background: var(--white);
+ }
+-.perfil-trueque[hidden] { display: none; }
++/* Vacía no se ve (1526): sin `hidden`, lo guardado de la vez anterior la enseña
++   desde el primer pintado y no llega tarde empujando las pestañas. */
++.perfil-trueque[hidden], .perfil-trueque:empty { display: none; }
+ .pt-rep { display: flex; align-items: center; gap: var(--e-sm); }
+ .pt-rep-boton {
+   display: flex;
+@@ -1832,7 +1834,7 @@ html:has(.logro-ficha[open]) {
+ /* Colección, guías y torneos: tres losas con dibujo, cada una de su color.
+    Su sitio está reservado desde el principio (la 981): llegan después de la
+    cabecera y empujarían las pestañas. */
+-.perfil-losas:empty { min-height: 104px; }
++.perfil-losas:empty { min-height: 108px; }
+ .perfil-losas {
+   display: grid;
+   grid-template-columns: repeat(3, minmax(0, 1fr));
+@@ -2342,3 +2344,14 @@ button.perfil-logro-destacado,
+ .pr-torneo-cartel .pr-fila-t b { font-family: var(--font-marca); font-size: var(--t-lg); white-space: normal; }
+ .pr-torneo-arte { position: absolute; right: -8px; bottom: -20px; width: 128px; height: 128px; pointer-events: none; }
+ .pr-torneo-arte-img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.35)); }
++
++/* 1526: lo que espera mide lo que llega. El nombre y la arroba en esqueleto
++   (perfil.html, usuario.html) con su letra y el texto transparente; la celda del
++   nivel vacía guarda su alto del móvil (en el PC la fila ya la estira). */
++.pf-esq-txt { color: transparent; font-style: normal; border-radius: var(--radius-pill); }
++.perfil-esq { pointer-events: none; }
++#franjaNivel:empty { min-height: 48px; }
++/* La parte de abajo de «Invita a tus amigos» va junta solo para esperar
++   (1526): no cambia cómo se coloca, y mientras llega no se ve pero ocupa. */
++.inv-abajo { display: contents; }
++.inv-abajo[data-esperando] { visibility: hidden; }
+diff --git a/js/barra-movil.js b/js/barra-movil.js
+index 7a035e88..e6b2742b 100644
+--- a/js/barra-movil.js
++++ b/js/barra-movil.js
+@@ -22,6 +22,7 @@ import { montarArrastreDeHojas } from './hoja-arrastre.js'
+ import { engancharCompartir } from './compartir.js'
+ import { escapeHtml } from './html.js'
+ import { ICONOS_COLECCION } from './mi-coleccion/iconos.js'
++import { ponerHtml } from './pintar-sin-tirar.js'
+ 
+ // Qué icono lleva cada sección (por el nombre del desplegable). «Colección»
+ // se llamaba «Cartas» hasta la 1036 (PINGU: «dentro no solo hay cartas: hay
+@@ -507,7 +508,9 @@ export function montarBarraMovil({ conSesion = false, doc = document, clave = cl
+     barra.setAttribute('aria-label', 'Secciones')
+     doc.body.appendChild(barra)
+   }
+-  if (barra.innerHTML !== html) barra.innerHTML = html
++  // Sin tirar (1526): con sesión «Colección» cambia de enlace, y comparar el
++  // HTML entero rehacía la barra en cada página (los iconos, el subrayado).
++  ponerHtml(barra, html)
+   // El número de cada sección (1139): después de escribir la barra, que lo borraría.
+   if (conSesion) import('./numeros-seccion.js').then((m) => m.montarNumerosDeSeccion({ doc })).catch(() => {})
+ 
+diff --git a/js/home.js b/js/home.js
+index 7bbe6264..df533b0e 100644
+--- a/js/home.js
++++ b/js/home.js
+@@ -5,6 +5,7 @@ import { icons } from './icons.js'
+ import { montarPrimerosPasos } from './primeros-pasos.js'
+ import { vistaVigilada, leerVista, claveDeVista } from './ultima-vista.js'
+ import { hojaInyectada } from './hoja.js'
++import { ponerHtml } from './pintar-sin-tirar.js'
+ 
+ 
+ async function loadHeroGuideCount() {
+@@ -442,7 +443,7 @@ async function cargarReto() {
+   // antes de que exista la cuenta.
+   if (!session) {
+     // Los seis retos (989: el cuestionario de cinco preguntas ya no está).
+-    document.getElementById('retoTarjetas').innerHTML = heroeReto({
++    ponerHtml(document.getElementById('retoTarjetas'), heroeReto({
+       rotulo: 'Retos de hoy',
+       titular: 'Seis retos al día',
+       puntos: puntosHtml(0, 6),
+@@ -450,7 +451,7 @@ async function cargarReto() {
+       // guardar la racha (premiosHtml, retos-ui.js).
+       sub: 'Juégalos ya, sin cuenta. Para guardar tu racha y entrar en la liga, crea la tuya al acabar.',
+       boton: '<a class="btn-primary reto-hoy-boton" href="/retos">Jugar el de hoy →</a>',
+-    })
++    }))
+     seccion.style.display = ''
+     return
+   }
+@@ -473,20 +474,20 @@ async function cargarReto() {
+          </a>`
+       : ''
+   if (!estado) {
+-    document.getElementById('retoTarjetas').innerHTML = heroeReto({
++    ponerHtml(document.getElementById('retoTarjetas'), heroeReto({
+       rotulo: 'Retos de hoy',
+       titular: 'Seis retos al día',
+       puntos: '',
+       sub: 'Cartas, precios, siluetas y parejas. Cada uno suma XP.',
+       boton: '<a class="btn-primary reto-hoy-boton" href="/retos">Ver los retos →</a>',
+       repaso,
+-    })
++    }))
+   } else {
+     await retos.hoja
+-    document.getElementById('retoTarjetas').innerHTML = retos.bloqueRetosHtml(estado, comunidad, repaso, (p) => {
++    ponerHtml(document.getElementById('retoTarjetas'), retos.bloqueRetosHtml(estado, comunidad, repaso, (p) => {
+       const nombre = p?.display_name || p?.username || '?'
+       return `<span class="tr-cara" style="${avatarStyle(p)}" title="${escapeHtml(nombre)}">${p?.avatar_url ? '' : escapeHtml(getInitial(nombre))}</span>`
+-    })
++    }))
+   }
+   seccion.style.display = ''
+ }
+diff --git a/js/invitar.js b/js/invitar.js
+index 07d26b12..671fd464 100644
+--- a/js/invitar.js
++++ b/js/invitar.js
+@@ -29,7 +29,10 @@ export async function traidosDe(uid) {
+   } catch { return null }
+ }
+ 
+-function tarjetaHtml({ enlace, traidos }) {
++// `esperando` (1526): mientras llega a cuántos has traído, la parte de abajo
++// ya está, sin verse, con su alto: al llegar se llenaba y empujaba las pestañas.
++function tarjetaHtml({ enlace, traidos, esperando = false }) {
++  if (esperando) traidos = { n: 0, caras: [] }
+   const p = progresoEmbajador(traidos?.n || 0)
+   const caras = traidos?.caras?.length
+     ? `<span class="inv-caras" aria-hidden="true">${traidos.caras.slice(0, 5).map((x) => `<span class="mini-avatar" style="${avatarStyle(x)}">${x.avatar_url ? '' : escapeHtml(getInitial(nombreDe(x)))}</span>`).join('')}</span>`
+@@ -39,9 +42,9 @@ function tarjetaHtml({ enlace, traidos }) {
+     <p class="inv-lema">Quien se una con tu enlace y tú os lleváis logros y XP.</p>
+     <div class="inv-enlace"><code>${escapeHtml(enlaceCorto(enlace))}</code><button type="button" class="inv-copiar" data-inv-copiar>${icons.link(14)} Copiar</button></div>
+     <button type="button" class="btn-primary inv-compartir" data-inv-compartir>${icons.share(16)} Compartir invitación</button>
+-    ${traidos ? `<p class="inv-traidos">${caras}<span>${escapeHtml(textoDeTraidos(traidos.n))}</span></p>
++    ${traidos ? `<div class="inv-abajo"${esperando ? ' data-esperando aria-hidden="true"' : ''}><p class="inv-traidos">${caras}<span>${escapeHtml(textoDeTraidos(traidos.n))}</span></p>
+     <div class="inv-progreso" role="img" aria-label="${escapeHtml(textoDeFalta(p))}"><span class="inv-barra"><i style="--pct:${p.pct}"></i></span><small>${escapeHtml(textoDeFalta(p))}</small></div>
+-    <ul class="inv-logros">${EMBAJADOR.map((l) => `<li class="${traidos.n >= l.cuantos ? 'si' : ''}"><span>${traidos.n >= l.cuantos ? '✓' : l.cuantos}</span>${escapeHtml(l.titulo)}</li>`).join('')}</ul>` : ''}`
++    <ul class="inv-logros">${EMBAJADOR.map((l) => `<li class="${traidos.n >= l.cuantos ? 'si' : ''}"><span>${traidos.n >= l.cuantos ? '✓' : l.cuantos}</span>${escapeHtml(l.titulo)}</li>`).join('')}</ul></div>` : ''}`
+ }
+ 
+ // La tarjeta de tu perfil. Sin usuario no hay enlace: se queda escondida
+@@ -50,7 +53,7 @@ export async function montarTarjetaInvitar(caja, { perfil, uid }) {
+   if (!caja) return
+   const enlace = enlaceDeInvitacion(perfil?.username, location.origin)
+   if (!enlace || perfil?.tipo === 'tienda') { caja.hidden = true; return }
+-  caja.innerHTML = tarjetaHtml({ enlace, traidos: null })
++  caja.innerHTML = tarjetaHtml({ enlace, esperando: true })
+   caja.hidden = false
+   if (!caja.dataset.invListo) {
+     caja.dataset.invListo = '1'
+@@ -63,5 +66,5 @@ export async function montarTarjetaInvitar(caja, { perfil, uid }) {
+     })
+   }
+   const traidos = await traidosDe(uid)
+-  if (traidos) caja.innerHTML = tarjetaHtml({ enlace, traidos })
++  caja.innerHTML = tarjetaHtml({ enlace, traidos })
+ }
+diff --git a/js/mazos.js b/js/mazos.js
+index c830e32a..09d96c8b 100644
+--- a/js/mazos.js
++++ b/js/mazos.js
+@@ -20,6 +20,7 @@ import { tipoDelMazo, reparto, estadoDelMazo, textoDeRecord, ordenarMazos } from
+ import { spritesDeMazoGuardado, spritesHtml, dexesDeMazoGuardado } from './sprites-de-mazo.js'
+ import { idDeArte } from './torneos/sprites-pokemon.js'
+ import { artePokemonHtml } from './arte-pokemon.js'
++import { ponerHtml } from './pintar-sin-tirar.js'
+ 
+ const $ = (id) => document.getElementById(id)
+ const FORMATOS = { standard: 'Estándar', expanded: 'Expandido', libre: 'Libre' }
+@@ -153,10 +154,12 @@ function pintar() {
+   $('mzVacio').classList.toggle('hidden', mazos.length > 0)
+   const conPartidas = mazos.some((m) => records.has(m.id))
+   $('mzCuenta').textContent = mazos.length ? `${mazos.length} ${mazos.length === 1 ? 'mazo' : 'mazos'}${conPartidas && mazos.length > 1 ? ' · el que más juegas va primero' : ''}` : ''
+-  $('mzLista').innerHTML = mazos.length
++  // Sin tirar (1526): se pinta al llegar los mazos y otra vez con las partidas;
++  // los pósteres que no cambian se quedan (y sus dibujos no vuelven a entrar).
++  ponerHtml($('mzLista'), mazos.length
+     ? ordenarMazos(mazos, records).map(tarjetaHtml).join('') +
+       `<a class="mz-nuevo-hueco" href="/constructor?nuevo=1"><span class="btn-primary">+ Nuevo mazo</span><small>o importa una lista</small></a>`
+-    : ''
++    : '')
+   pintarBanda()
+ }
+ 
+diff --git a/js/mi-coleccion.js b/js/mi-coleccion.js
+index 26747217..e4f57be4 100644
+--- a/js/mi-coleccion.js
++++ b/js/mi-coleccion.js
+@@ -3332,10 +3332,12 @@ async function pintarEstanteria() {
+   // (PA8) también en el catálogo, donde la tarjeta grande de la 668 decía lo
+   // mismo tres veces («TIENES 16 de 252», «252 CARTAS», «Ver →»).
+   const lista = true
+-  $('mcEstanteriaRejilla').innerHTML = grupos
++  // Sin tirar (1526): se pinta con los sets, otra vez con tus cuentas y otra
++  // con los valores; las filas que no cambian se quedan con su logo.
++  ponerHtml($('mcEstanteriaRejilla'), grupos
+     .map((g) => `${g.titulo ? `<h3 class="mc-estanteria-titulo${g.logo ? ' mc-era-con-logo' : ''}">${g.logo ? `<img class="mc-era-logo" src="${escapeHtml(g.logo)}" alt="" loading="lazy" decoding="async">` : ''}${escapeHtml(g.titulo)}</h3>` : ''}
+       <div class="mc-estanteria${lista ? ' mc-estanteria-lista' : ''}">${g.sets.map((x) => (lista ? filaDeSet : tarjetaDeSet)(x, cuantas.get(x.id) || 0)).join('')}</div>`)
+-    .join('')
++    .join(''))
+   // Un logo de era que no carga se quita: el nombre ya dice cuál es (1363).
+   for (const img of $('mcEstanteriaRejilla').querySelectorAll('.mc-era-logo')) {
+     const quitar = () => { img.closest('.mc-estanteria-titulo')?.classList.remove('mc-era-con-logo'); img.remove() }
+@@ -5036,7 +5038,7 @@ function pintarBandejaCatalogo() {
+   if (!caja) return
+   // Los de una expansión, con el sentido en palabras (1521): Número es aquí
+   // expansión y número, y hay uno más, Fecha de salida.
+-  caja.innerHTML = ordenGrupoHtml({ orden: ordenCatalogo, sentido: sentidoCatalogo, attr: 'bus' })
++  ponerHtml(caja, ordenGrupoHtml({ orden: ordenCatalogo, sentido: sentidoCatalogo, attr: 'bus' }))
+ }
+ 
+ // Antes de escribir (1217): lo último que abriste desde aquí y los sets de
+diff --git a/js/mi-coleccion/panel.js b/js/mi-coleccion/panel.js
+index 3103a33d..aeba01d9 100644
+--- a/js/mi-coleccion/panel.js
++++ b/js/mi-coleccion/panel.js
+@@ -56,8 +56,9 @@ export function pintarResumenPanel() {
+   if (!ls.length) {
+     // UN ESTADO VACÍO CON UNA ACCIÓN (tanda 581). Era una frase gris; es
+     // la primera pantalla de quien se acaba de registrar, y una frase
+-    // gris no lleva a ninguna parte.
+-    caja.innerHTML = `<section class="mc-vacio">
++    // gris no lleva a ninguna parte. Sin tirar (1526): se pinta otra vez al
++    // llegar lo de la base, y rehacerlo era un salto de casi media pantalla.
++    ponerHtml(caja, `<section class="mc-vacio">
+       <span class="mc-vacio-icono" aria-hidden="true">${icons.cards(40)}</span>
+       <h2 class="mc-vacio-titulo">Tu colección está vacía</h2>
+       <p class="mc-vacio-texto">Apunta tus cartas y aquí verás cuántas tienes, cuánto valen y qué te falta de cada expansión.</p>
+@@ -65,7 +66,7 @@ export function pintarResumenPanel() {
+         <a class="btn-primary" href="/mi-coleccion?ver=buscar">Buscar y añadir una carta</a>
+         <button type="button" class="btn-secondary mc-importar-abrir">Importar un CSV</button>
+       </div>
+-    </section>`
++    </section>`)
+     return
+   }
+   const valiosasTira = ctx.masValiosas(DE_VISTAZO, ls, clave, busca)
+@@ -614,7 +615,11 @@ export async function pintarVistazos() {
+   // Las expansiones y los álbumes que ya se veían (la vez anterior) se quedan
+   // hasta que lleguen los de ahora (1525); sin ellos, el hueco en esqueleto
+   // (675). Y nada se tira: solo cambia lo que cambia.
+-  const setsYa = $('mcVistazoSets')?.outerHTML || `<section class="mc-vistazo" id="mcVistazoSetsEsq"><div class="mc-vistazo-cabecera"><h2 class="mc-subtitulo">Expansiones</h2></div>${ctx.esqueletoDeSets(2)}</section>`
++  // Sin cartas no hay esqueleto (1526): el de verdad será la tira corta de
++  // empezar, y los 648 px de espera iban encima de «Tu colección está vacía»,
++  // que bajaba media pantalla al quitarse.
++  const vacia = !ctx.pTodo()[0].length
++  const setsYa = $('mcVistazoSets')?.outerHTML || (vacia ? '' : `<section class="mc-vistazo" id="mcVistazoSetsEsq"><div class="mc-vistazo-cabecera"><h2 class="mc-subtitulo">Expansiones</h2></div>${ctx.esqueletoDeSets(2)}</section>`)
+   const albumesYa = $('mcVistazoAlbumes')?.outerHTML || ''
+   ponerHtml(caja, vistazoDeCartas() + setsYa + albumesYa, { clasesFijas: [SIN_ENTRADA] })
+   // LAS QUE MÁS SE MUEVEN (663), por su cuenta y en su hueco de debajo de
+diff --git a/js/mi-coleccion/pokedex-ui.js b/js/mi-coleccion/pokedex-ui.js
+index b822ab51..e3e7e2d9 100644
+--- a/js/mi-coleccion/pokedex-ui.js
++++ b/js/mi-coleccion/pokedex-ui.js
+@@ -16,6 +16,7 @@ import { ordenarLista, rotuloDeOrden } from './orden-hoja.js'
+ import { hojaInyectada } from '../hoja.js'
+ import { meterEnLaHoja } from './hoja-filtros.js'
+ import { montarFilaDeFiltros } from './fila-filtros.js'
++import { ponerHtml } from '../pintar-sin-tirar.js'
+ 
+ const $ = (id) => document.getElementById(id)
+ 
+@@ -106,7 +107,9 @@ export function pintarPokedex() {
+   // Las regiones salieron de la página a su hoja (1370): la fila lleva
+   // «Kanto ▾» con lo que llevas, y solo cuando la lista es por regiones.
+   const porRegiones = !buscando && orden === 'dex'
+-  caja.innerHTML = porRegiones ? ctx.pokedex.rejillaDeRegionHtml(filas, pdxRegion) : ctx.pokedex.rejillaHtml(filas, orden)
++  // Sin tirar (1526): se pinta con lo de la CDN y otra vez con tu colección;
++  // las casillas que no cambian se quedan con su foto (eran 600 fotos otra vez).
++  ponerHtml(caja, porRegiones ? ctx.pokedex.rejillaDeRegionHtml(filas, pdxRegion) : ctx.pokedex.rejillaHtml(filas, orden))
+   const region = ctx.pokedex.regionDe(pdxRegion, todas)
+   const boton = $('mcPdxRegionAbrir')
+   if (boton) {
+@@ -115,7 +118,7 @@ export function pintarPokedex() {
+     $('mcPdxRegionRotulo').textContent = region.nombre
+     $('mcPdxRegionCuenta').textContent = region.total ? `${region.tengo}/${region.total}` : ''
+   }
+-  if ($('mcPdxRegionLista')) $('mcPdxRegionLista').innerHTML = ctx.pokedex.regionesHtml(pdxRegion, todas)
++  if ($('mcPdxRegionLista')) ponerHtml($('mcPdxRegionLista'), ctx.pokedex.regionesHtml(pdxRegion, todas))
+   // La hoja de Filtros de la lista: la misma hoja que la de una especie, con
+   // sus grupos; se cambian enteros al pintar una u otra (`meterEnLaHoja`).
+   meterEnLaHoja($('mcPdxGrupos'), ctx.pokedex.gruposDeListaHtml({ mostrar, orden, tipos: pdxTipos, conMostrar: tuya }))
+diff --git a/js/mis-partidas.js b/js/mis-partidas.js
+index 44f4cf06..aebac51b 100644
+--- a/js/mis-partidas.js
++++ b/js/mis-partidas.js
+@@ -52,6 +52,7 @@ import { vistaVigilada, claveDeVista } from './ultima-vista.js'
+ import { resumenHtml } from './partidas-resumen.js'
+ import { artePokemonHtml } from './arte-pokemon.js'
+ import { montarElegirMazo, filaDePredeterminado } from './partidas-elegir-mazo.js'
++import { ponerHtml } from './pintar-sin-tirar.js'
+ 
+ const $ = (id) => document.getElementById(id)
+ 
+@@ -999,7 +1000,8 @@ function rellenarFiltroYSugerencias() {
+ function pintarResumenJuego(jugadas) {
+   const caja = $('partidasResumenJuego')
+   if (!caja) return
+-  caja.innerHTML = resumenHtml(jugadas, { sprites: spritesDeMazoHtml }) || `<p class="empty-state">Aquí saldrá tu resumen en cuanto apuntes partidas: tu % de victorias, tu mazo estrella y contra qué ganas y pierdes.</p>`
++  // Sin tirar (1526): al volver, lo guardado ya está y sus sprites no vuelven a entrar.
++  ponerHtml(caja, resumenHtml(jugadas, { sprites: spritesDeMazoHtml }) || `<p class="empty-state">Aquí saldrá tu resumen en cuanto apuntes partidas: tu % de victorias, tu mazo estrella y contra qué ganas y pierdes.</p>`)
+ }
+ 
+ // ── Estadísticas en una pantalla (1477) ──
+diff --git a/js/noticias.js b/js/noticias.js
+index 25484acf..2d8dc94e 100644
+--- a/js/noticias.js
++++ b/js/noticias.js
+@@ -19,6 +19,7 @@ import { faltaElTipo, rutaDeArticulo, cuandoFue, fechaMaquina } from './articulo
+ import { urlDeLogo } from './carta-ruta.js'
+ import { tarjetasPorGrupo as porGrupos, cuentasDeNoticias, grupoSemanaOAntes, POR_PAGINA, paginaDeDireccion, paginasDe } from './noticias-grupos.js'
+ import { paginacionHtml } from './paginacion.js'
++import { ponerHtml } from './pintar-sin-tirar.js'
+ 
+ 
+ const enlaceDeNoticia = (slug) => rutaDeArticulo('news', slug)
+@@ -206,10 +207,12 @@ export async function pintarNoticias({ sinCache = false } = {}) {
+     return
+   }
+   if (noticias.length === 0) {
+-    titular.innerHTML = ''
++    // El aviso va en el sitio del titular (1526): quitar su esqueleto y dejar
++    // el de la rejilla subía la página entera.
++    titular.innerHTML = `<p class="empty-state">Todavía no hay noticias publicadas. Vuelve pronto.</p>`
+     masCaja.innerHTML = ''
+     for (const id of ['noticiasNSemana', 'noticiasNMes']) { const el = document.getElementById(id); if (el) el.textContent = '0' }
+-    rejilla.innerHTML = `<p class="empty-state">Todavía no hay noticias publicadas. Vuelve pronto.</p>`
++    rejilla.innerHTML = ''
+     rejilla.removeAttribute('aria-hidden')
+     guardarVista(clave, tomarPartes(['noticiaTitular', 'noticiasRejilla']))
+     return
+@@ -217,7 +220,9 @@ export async function pintarNoticias({ sinCache = false } = {}) {
+ 
+   // En la primera, la última en grande; en las demás, todo en filas.
+   const [primera, ...resto] = pagina === 1 ? noticias : [null, ...noticias]
+-  titular.innerHTML = primera ? titularHtml(primera) : ''
++  // Con `ponerHtml` (1526): lo que ya pintó la vez anterior se queda, y sus
++  // portadas no vuelven a entrar.
++  ponerHtml(titular, primera ? titularHtml(primera) : '')
+   if (pagina === 1) {
+     const cuentas = cuentasDeNoticias(noticias, total > noticias.length)
+     for (const [id, n] of [['noticiasNSemana', cuentas.semana], ['noticiasNMes', cuentas.mes]]) {
+@@ -227,7 +232,7 @@ export async function pintarNoticias({ sinCache = false } = {}) {
+   }
+   // La rejilla empieza siempre con su rótulo, aunque sea de la misma
+   // semana que el titular: dice dónde empieza la lista.
+-  rejilla.innerHTML = tarjetasPorGrupo(resto, null).html
++  ponerHtml(rejilla, tarjetasPorGrupo(resto, null).html)
+   rejilla.removeAttribute('aria-hidden')
+   guardarVista(clave, tomarPartes(['noticiaTitular', 'noticiasRejilla']))
+   masCaja.innerHTML = paginacionHtml(pagina, paginasDe(total))
+diff --git a/js/perfil-trueque.js b/js/perfil-trueque.js
+index 1c1a80a9..678d7a2d 100644
+--- a/js/perfil-trueque.js
++++ b/js/perfil-trueque.js
+@@ -15,6 +15,7 @@ import { escapeHtml } from './html.js'
+ import { icons } from './icons.js'
+ import { reputacionDe, nivelDe, textoDeConfianza, NOMBRE_DE_NIVEL } from './cambios-hechos.js'
+ import { abrirPestania } from './perfil-pestanias.js'
++import { ponerHtml } from './pintar-sin-tirar.js'
+ 
+ const estado = { caja: null, persona: null, sesion: null, propia: false, rep: null, cuentas: null, comun: null }
+ 
+@@ -64,8 +65,13 @@ function pintar() {
+     conSesion: Boolean(estado.sesion?.user?.id),
+     nombre: estado.persona?.display_name || estado.persona?.username || '',
+   })
+-  caja.innerHTML = html
+-  caja.hidden = !html
++  // Sin tirar (1526): se pinta hasta tres veces (lo de siempre, la reputación y
++  // las cuentas) y lo igual se queda. Vacía no se ve por CSS (`:empty`). Y lo
++  // de la vez anterior (lo guardado del perfil) no se vacía mientras falte la
++  // reputación o las cuentas: se iba y volvía, y las pestañas subían y bajaban.
++  if (!html && caja.firstElementChild && (estado.rep === undefined || estado.cuentas == null)) return
++  ponerHtml(caja, html)
++  caja.hidden = false
+ }
+ 
+ const irACambios = () => {
+@@ -75,7 +81,7 @@ const irACambios = () => {
+ 
+ export async function montarTrueque(caja, { persona, sesion = null, propia = false } = {}) {
+   if (!caja || !persona?.id) return
+-  Object.assign(estado, { caja, persona, sesion, propia })
++  Object.assign(estado, { caja, persona, sesion, propia, rep: undefined })
+   caja.addEventListener('click', (e) => {
+     if (e.target.closest('[data-pt-ver]')) return irACambios()
+     if (e.target.closest('[data-pt-proponer]')) {
+diff --git a/js/perfil.js b/js/perfil.js
+index 429f8d56..7bd2f4e9 100644
+--- a/js/perfil.js
++++ b/js/perfil.js
+@@ -741,7 +741,7 @@ async function init() {
+   // Lo de la última vez, ya (984): cabecera, cifras y trofeos; lo de ahora lo
+   // sustituye en cuanto llega. El banner solo por su aspecto: dentro lleva
+   // sus botones, que no se tocan.
+-  vistaVigilada(claveDeVista('perfil', session.user.id), ['heroInfo', 'franjaNivel', 'heroAvatar', 'profileStats', 'followersCount', 'followingCount', 'achievementsCount', 'achievementsGrid', 'myGuidesList'], { atributos: ['heroBanner', 'heroAvatar'] })
++  vistaVigilada(claveDeVista('perfil', session.user.id), ['heroInfo', 'franjaNivel', 'heroAvatar', 'profileStats', 'perfilTrueque', 'followersCount', 'followingCount', 'achievementsCount', 'achievementsGrid', 'myGuidesList'], { atributos: ['heroBanner', 'heroAvatar'] })
+ 
+   const profile = await loadProfile(session)
+   // Tu tarjeta de cambios (1270): tu reputación y lo que das y buscas (antes
+diff --git a/js/pintar-sin-tirar.js b/js/pintar-sin-tirar.js
+index 94771dd2..85f84621 100644
+--- a/js/pintar-sin-tirar.js
++++ b/js/pintar-sin-tirar.js
+@@ -20,17 +20,24 @@
+ 
+ const esperando = (el) => el.nodeType === 1 && el.getAttribute('aria-busy') === 'true'
+ 
++// Cada pintada avisa con `pd-pintado` en la caja, cambie algo o no (1526): lo
++// que espera a que una zona se repinte (el punto de «pidiendo lo nuevo» de
++// `vistaVigilada`) miraba las mutaciones, y una zona que llega igual que lo
++// guardado ya no muta nada.
+ export function ponerHtml(caja, html, { clasesFijas = [] } = {}) {
+   if (!caja) return
+   // Lo mismo que la última vez, ni se mira (el caso más común al repintar),
+   // salvo que otro la haya reescrito entre medias (su primer nodo ya no es el
+   // que se dejó).
+-  if (caja.__html === html && caja.__primero === caja.firstChild) return
+-  const plantilla = caja.ownerDocument.createElement('template')
+-  plantilla.innerHTML = html
+-  casarHijos(caja, plantilla.content, { clasesFijas })
+-  caja.__html = html
+-  caja.__primero = caja.firstChild
++  if (caja.__html !== html || caja.__primero !== caja.firstChild) {
++    const plantilla = caja.ownerDocument.createElement('template')
++    plantilla.innerHTML = html
++    casarHijos(caja, plantilla.content, { clasesFijas })
++    caja.__html = html
++    caja.__primero = caja.firstChild
++  }
++  const Ev = caja.ownerDocument.defaultView?.CustomEvent
++  if (Ev) caja.dispatchEvent(new Ev('pd-pintado'))
+ }
+ 
+ function casarHijos(viejo, nuevo, op) {
+diff --git a/js/portada-bloques.js b/js/portada-bloques.js
+index cfd87ebf..839d51fc 100644
+--- a/js/portada-bloques.js
++++ b/js/portada-bloques.js
+@@ -24,6 +24,7 @@ import { hoja, caraHtml, cabecera, verTodo, ic, nombre } from './pb-comun.js'
+ import { rutaDeArticulo, cuandoFue, conVueltaAtrasDeTipo } from './articulos.js'
+ import { haceCuanto, perfilesPorId, urlTema, etiquetaHtml, nombreDe } from './foro-comun.js'
+ import { sinMigracion } from './sin-migracion.js'
++import { ponerHtml } from './pintar-sin-tirar.js'
+ 
+ // La cara, la cabecera de un bloque, «Ver todo» y la hoja viven en
+ // js/pb-comun.js (1188): /retos pinta la clasificación con ellas y no debe
+@@ -111,7 +112,8 @@ async function montarForo(session) {
+     return []
+   }
+   await hoja
+-  hueco.innerHTML = foroHtml(d)
++  // Sin tirar (1526): al volver, lo guardado ya está y solo cambia lo nuevo.
++  ponerHtml(hueco, foroHtml(d))
+   document.getElementById('foroVivoSeccion').style.display = ''
+   return d.temas.map((t) => `tema:${t.id}`)
+ }
+@@ -266,7 +268,7 @@ async function montarNoticias() {
+     return []
+   }
+   await hoja
+-  hueco.innerHTML = noticiasHtml(data)
++  ponerHtml(hueco, noticiasHtml(data))
+   document.getElementById('noticiaPortadaSeccion').style.display = ''
+   // Las cuatro siguientes, abajo y a lo ancho (solo en el PC, portada.css).
+   const mas = document.getElementById('masNoticias')
+diff --git a/js/ultima-vista.js b/js/ultima-vista.js
+index 16b1de4f..7be7ec86 100644
+--- a/js/ultima-vista.js
++++ b/js/ultima-vista.js
+@@ -126,14 +126,17 @@ export function vistaVigilada(clave, ids, { atributos = [], doc = document, stor
+   for (const id of vigilados) {
+     const el = doc.getElementById(id)
+     if (!el) continue
+-    new MutationObserver(() => {
++    const alDia = () => {
+       frescos.add(id)
+       // El punto se apaga cuando se ha vuelto a pintar todo lo que salió de lo
+       // guardado (lo que no estaba guardado no estaba enseñando nada viejo).
+       if (Object.keys(previa?.partes || {}).every((i) => frescos.has(i) || !doc.getElementById(i))) vistaAlDia(doc)
+       clearTimeout(reloj)
+       reloj = setTimeout(guardar, espera)
+-    }).observe(el, atributos.includes(id) ? { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['style', 'class'] } : { childList: true, subtree: true, characterData: true })
++    }
++    // Lo pintado con `ponerHtml` que llega igual no muta nada: avisa (1526).
++    el.addEventListener('pd-pintado', alDia)
++    new MutationObserver(alDia).observe(el, atributos.includes(id) ? { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['style', 'class'] } : { childList: true, subtree: true, characterData: true })
+   }
+   doc.defaultView?.addEventListener('pagehide', guardar)
+   // Lo que no llegue nunca (un bloque que falla) no deja el punto encendido.
+diff --git a/js/usuario.js b/js/usuario.js
+index 82be7089..be62b62b 100644
+--- a/js/usuario.js
++++ b/js/usuario.js
+@@ -369,7 +369,7 @@ async function init() {
+   // su colección…).
+   currentSession = await getSession()
+   // El puesto de cambios (1426) no es el perfil: no se pinta lo de la última vez.
+-  if ((usernameParam || profileId) && !esEvento) vistaVigilada(claveDeVista(`usuario:${(usernameParam || profileId).toLowerCase()}`, currentSession?.user?.id), ['heroInfo', 'franjaNivel', 'heroAvatar', 'profileStats', 'followersCount', 'followingCount', 'achievementsCount', 'achievementsGrid', 'publishedGuides'], { atributos: ['heroBanner', 'heroAvatar'] })
++  if ((usernameParam || profileId) && !esEvento) vistaVigilada(claveDeVista(`usuario:${(usernameParam || profileId).toLowerCase()}`, currentSession?.user?.id), ['heroInfo', 'franjaNivel', 'heroAvatar', 'profileStats', 'perfilTrueque', 'followersCount', 'followingCount', 'achievementsCount', 'achievementsGrid', 'publishedGuides'], { atributos: ['heroBanner', 'heroAvatar'] })
+   const found = await resolveProfileId()
+   // Lo que no existe, con salida (1149, C2): la gente con ese nombre.
+   const noEncontrado = () => import('./no-encontrado.js').then((m) => m.pintarNoEncontrado(document.querySelector('main'), { tipo: 'usuario', trozo: usernameParam || '' })).catch(() => {
+diff --git a/normas/interfaz.md b/normas/interfaz.md
+index 5416410e..d2f35238 100644
+--- a/normas/interfaz.md
++++ b/normas/interfaz.md
+@@ -603,6 +603,16 @@
+   algo por saber (si tienes la carta) se esconde con `visibility` hasta
+   saberlo. Se mide con `herramientas/medir-recargas.mjs` (rama `pruebas`:
+   repintados, fotos otra vez y CLS, primera visita y vuelta).
++  Y lo que llega tarde no empuja lo que ya se ve (1526): una tarjeta que sale
++  o no según los datos (Cambios del perfil) no lleva `hidden` en el HTML, se
++  esconde vacía por CSS (`:empty`) y entra en lo guardado de la página, así que
++  al volver ya está; el esqueleto de algo que puede no existir (Expansiones con
++  la colección vacía) no se pone, y el aviso de «no hay nada» va en el sitio del
++  esqueleto que sustituye (el titular de /noticias), no debajo; y lo que el JS
++  sabría por la dirección o por lo guardado (un mazo nuevo en el constructor)
++  lo pone un `<script>` en el HTML. Una zona arreglada entra en `PAGINAS` de
++  `test-tanda-1526-pantalla.mjs`, que mira CLS < 0,1 la primera vez y al volver
++  y que esa zona no se tire al volver.
+ - **Lo que se espera se dibuja, no se escribe** (tanda 1508): mientras llega
+   algo, `esqueletoFilas(n)` de `js/html.js` (filas `.skeleton` de 44 px con
+   su «Cargando» para el lector de pantalla), nunca un «Cargando…» suelto. Lo
+diff --git a/noticias.html b/noticias.html
+index ad1d5e2d..4e3b1101 100644
+--- a/noticias.html
++++ b/noticias.html
+@@ -175,7 +175,11 @@
+     <!-- Los temas (1216): solo salen si las noticias llevan más de uno; en el
+          PC, js/noticias.js los muda a la banda (1217). -->
+     <div class="noticias-temas" id="noticiasTemas" role="group" aria-label="Temas" hidden></div>
+-    <div id="noticiaTitular"></div>
++    <!-- 1526: el titular en esqueleto, con la forma de su foto, para que al
++         llegar no empuje la rejilla (eran 270 px de salto). En la página 2 y
++         siguientes no hay titular: el script lo quita antes de pintar. -->
++    <div id="noticiaTitular"><div class="noticia-titular noticia-titular-esq" aria-hidden="true"><div class="noticia-portada noticia-portada-grande skeleton"></div></div></div>
++    <script>if(/[?&]p=([2-9]|\d\d)/.test(location.search))document.getElementById('noticiaTitular').textContent=''</script>
+     <!-- La silueta de la rejilla mientras llega (tanda 308): seis
+          tarjetas con su portada, su fecha y su titular, no un «Cargando
+          noticias…» en gris. `aria-hidden` porque para quien no ve la
+diff --git a/novedades.json b/novedades.json
+index 89e02542..d0154539 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -34,6 +34,7 @@
+   ],
+   "entradas": [
+     { "fecha": "2026-12-15", "tipo": "nuevo", "texto": "Ya está aquí tu 2026 en PokeDoc: tus cartas del año en historias, con tu carta más cara, tu Pokémon, tu energía, tu forma de coleccionar y cómo vas frente a toda la comunidad. Al final, una imagen para compartir (los euros, solo si quieres). Y «El 2026 de PokeDoc», con lo que hemos coleccionado entre todos.", "enlace": "/tu-2026" },
++    { "fecha": "2026-12-03", "tipo": "mejora", "texto": "Noticias, perfiles, el constructor, Inicio, tus mazos, Mis partidas y la Pokédex también cargan de una vez: nada salta mientras llega lo nuevo y lo que ya ves no se vuelve a cargar.", "enlace": "/noticias" },
+     { "fecha": "2026-12-03", "tipo": "arreglo", "texto": "En el móvil, el aviso verde de «La quiero» (y los demás) ya no queda tapado por la ficha de la carta: sale entero, por encima.", "enlace": "/cartas" },
+     { "fecha": "2026-12-03", "tipo": "mejora", "texto": "Tu Panel, tus cartas y la ficha de cada carta cargan de una vez: lo que viste la última vez sale al instante, la gráfica ya no vuelve a cargarse, y nada se mueve mientras llega lo nuevo.", "enlace": "/mi-coleccion" },
+     { "fecha": "2026-12-02", "tipo": "arreglo", "texto": "Al abrir una expansión con «Precio» ya elegido, solo se ordenaban unas pocas cartas hasta que lo volvías a elegir. Ahora salen todas en orden y con su precio desde el principio.", "enlace": "/mi-coleccion?ver=album" },
+diff --git a/perfil.html b/perfil.html
+index 46116b89..9639a9ab 100644
+--- a/perfil.html
++++ b/perfil.html
+@@ -182,7 +182,9 @@
+           <button class="profile-hero-avatar-edit" id="btnEditAvatar" type="button" title="Cambiar foto"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg></button>
+           <input type="file" id="avatarFileInput" accept="image/*" class="hidden" />
+         </div>
+-        <div class="profile-hero-info" id="heroInfo"></div>
++        <!-- 1526: el nombre y la arroba en esqueleto, con sus etiquetas de verdad
++             y el texto transparente: miden lo mismo y la franja no baja al llegar. -->
++        <div class="profile-hero-info" id="heroInfo"><div class="perfil-nombre perfil-esq" aria-hidden="true"><h1><i class="skeleton pf-esq-txt">Ash</i></h1></div><p class="perfil-arroba perfil-esq" aria-hidden="true"><i class="skeleton pf-esq-txt">@ash · En PokeDoc desde marzo de 2026</i></p><p class="profile-bio perfil-esq" aria-hidden="true"><i class="skeleton pf-esq-txt">Coleccionista y jugador</i></p></div>
+         <div class="perfil-acciones">
+           <button class="profile-hero-edit-btn" id="btnEditProfile" type="button">Editar perfil</button>
+           <button class="profile-hero-edit-btn perfil-compartir" id="btnCompartirPerfil" type="button" aria-label="Compartir tu perfil" title="Compartir tu perfil"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg></button>
+@@ -265,7 +267,7 @@
+          js/perfil-trueque.js) y los seguidores en caras (pintarSocial). Sin
+          tratos ni nada que cambiar, la de cambios no sale. -->
+     <aside class="perfil-lado" aria-label="Cambios y seguidores">
+-      <section class="perfil-trueque" id="perfilTrueque" aria-label="Cambios" hidden></section>
++      <section class="perfil-trueque" id="perfilTrueque" aria-label="Cambios"></section>
+       <section class="perfil-seguidores" id="perfilSeguidores" aria-label="Seguidores" hidden></section>
+       <!-- Invita a tus amigos (1298, js/invitar.js): solo en TU perfil. Sin
+            `hidden`: en el móvil va encima de las pestañas y su sitio se
+diff --git a/usuario.html b/usuario.html
+index ed155f9d..7011f5c7 100644
+--- a/usuario.html
++++ b/usuario.html
+@@ -195,7 +195,9 @@
+         <div class="profile-hero-avatar-wrap">
+           <div class="profile-hero-avatar" id="heroAvatar">?</div>
+         </div>
+-        <div class="profile-hero-info" id="heroInfo"></div>
++        <!-- 1526: el nombre y la arroba en esqueleto, con sus etiquetas de verdad
++             y el texto transparente: miden lo mismo y la franja no baja al llegar. -->
++        <div class="profile-hero-info" id="heroInfo"><div class="perfil-nombre perfil-esq" aria-hidden="true"><h1><i class="skeleton pf-esq-txt">Ash</i></h1></div><p class="perfil-arroba perfil-esq" aria-hidden="true"><i class="skeleton pf-esq-txt">@ash · En PokeDoc desde marzo de 2026</i></p><p class="profile-bio perfil-esq" aria-hidden="true"><i class="skeleton pf-esq-txt">Coleccionista y jugador</i></p></div>
+         <div class="perfil-acciones">
+           <button class="btn-primary hidden" id="btnFollowToggle"></button>
+           <a class="btn-outline hidden" id="btnMessageUser"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg> Mensaje</a>
+@@ -274,7 +276,7 @@
+          js/perfil-trueque.js) y los seguidores en caras (pintarSocial). Sin
+          tratos ni nada que cambiar, la de cambios no sale. -->
+     <aside class="perfil-lado" aria-label="Cambios y seguidores">
+-      <section class="perfil-trueque" id="perfilTrueque" aria-label="Cambios" hidden></section>
++      <section class="perfil-trueque" id="perfilTrueque" aria-label="Cambios"></section>
+       <section class="perfil-seguidores" id="perfilSeguidores" aria-label="Seguidores" hidden></section>
+     </aside>
+     </div>
