@@ -13,6 +13,11 @@
   toque (`data-an-tab`). La frase del Resumen es `js/analitica-frase.js`, la
   misma que llega el lunes a la campanita del equipo. Y una cosa que la gente
   HACE (una tabla nueva de acciones) entra en `hechos` de esa función.
+  Lo que tarda cada página (1527) se mira en MÓVIL y de peor a mejor
+  (`vitales_comparar`, `admin/js/velocidad.js`): una cifra nueva de velocidad
+  entra ahí con su umbral de «empeora» (proporción Y absoluto, con medidas
+  suficientes en las dos ventanas), no como otra tabla; y una tanda de
+  velocidad empieza mirando ese bloque, no el iPhone simulado.
 - **Lo de HOY de la portada, el bloque del foro y el índice del foro salen
   de UNA función cada uno** (tanda 1017, migración
   `supabase-migration-1017-portada-consultas.sql`): `portada_hoy()`

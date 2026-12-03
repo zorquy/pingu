@@ -19,6 +19,8 @@ import { checkSchema } from '../../js/schema-check.js'
 import { iniciarColecciones } from './colecciones.js'
 import { iniciarTiendas } from './tiendas.js'
 import { pokemonDelTema } from '../../js/temas-pokemon.js'
+import { sinMigracion } from '../../js/sin-migracion.js'
+import { ordenarPorLentitud, empeoradas, cambioDe, textoDeCambio, fraseDeEmpeoro, empeora, MINIMO_DE_MEDIDAS } from './velocidad.js'
 
 let categories = []
 let perfilAdmin = null
@@ -1439,23 +1441,70 @@ function logAnaliticaRota(e) {
 
 // Lo que tarda DE VERDAD cada página (821): el p75 de LCP, INP y CLS de
 // las visitas medidas, con el color de los umbrales de Google (bueno / a
-// mejorar / malo). Lo cuenta la base (`vitales_resumen`).
+// mejorar / malo). Desde la 1527 (`vitales_comparar`): solo móvil por defecto
+// (es donde la web tiene que parecer una app), de peor a mejor, con lo que ha
+// cambiado frente al periodo anterior y un aviso arriba de lo que empeoró.
+// Sin la migración, la tabla de la 821 (`vitales_resumen`), como antes.
+let vitalesVer = 'movil'
+let vitalesDias = 7
+const VER_VITALES = { movil: ['Móvil', true], pc: ['PC', false], todo: ['Todo', null] }
 async function pintarVitales(days) {
   const caja = document.getElementById('analyticsVitales')
   if (!caja) return
-  const { data, error } = await supabase.rpc('vitales_resumen', { p_dias: days })
+  vitalesDias = days
+  if (!caja.dataset.enganchado) {
+    caja.dataset.enganchado = '1'
+    caja.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-vitales-ver]')
+      if (!b) return
+      vitalesVer = b.dataset.vitalesVer
+      pintarVitales(vitalesDias).catch(() => {})
+    })
+  }
+  const celda = (tipo, v, txt, f) => {
+    const c = f ? cambioDe(f, tipo) : null
+    const peor = f ? empeora(f, tipo) : false
+    const cambio = c && c.dif ? `<small class="vital-cambio${peor ? ' vital-peor' : ''}" title="Antes: ${tipo === 'lcp' ? lcpTxt(c.antes) : tipo === 'inp' ? inpTxt(c.antes) : clsTxt(c.antes)}">${textoDeCambio(tipo, c.dif)}</small>` : ''
+    return `<td><span class="vital vital-${notaDeVital(tipo, v)}">${txt}</span>${cambio}</td>`
+  }
+  // Con coma decimal, como los cambios de debajo (textoDeCambio).
+  const lcpTxt = (v) => (v == null ? '—' : `${(v / 1000).toFixed(1).replace('.', ',')} s`)
+  const inpTxt = (v) => (v == null ? '—' : `${v} ms`)
+  const clsTxt = (v) => (v == null ? '—' : Number(v).toFixed(2).replace('.', ','))
+  const { data, error } = await supabase.rpc('vitales_comparar', { p_dias: days, p_movil: VER_VITALES[vitalesVer][1] })
+  if (error && sinMigracion(error)) {
+    const r = await supabase.rpc('vitales_resumen', { p_dias: days })
+    if (r.error) {
+      caja.innerHTML = `<p class="admin-note">No se puede leer: ${escapeHtml(r.error.message)}. ¿Falta ejecutar <code>supabase-migration-vitales.sql</code>?</p>`
+      return
+    }
+    if (!r.data?.length) {
+      caja.innerHTML = '<p class="empty-state">Todavía no hay medidas: se apunta una visita de cada cuatro, al salir de la página.</p>'
+      return
+    }
+    caja.innerHTML = `<p class="admin-note">Para verlo solo en móvil, de peor a mejor y comparado con antes, falta ejecutar <code>supabase-migration-1527-velocidad-movil.sql</code>.</p><table class="admin-table"><thead><tr><th>Página</th><th>Medidas</th><th>LCP p75</th><th>INP p75</th><th>CLS p75</th><th>Móvil</th></tr></thead><tbody>${r.data
+      .map((f) => `<tr><td>${escapeHtml(f.path)}</td><td>${f.visitas}</td>${celda('lcp', f.lcp_p75, lcpTxt(f.lcp_p75))}${celda('inp', f.inp_p75, inpTxt(f.inp_p75))}${celda('cls', f.cls_p75 == null ? null : Number(f.cls_p75), clsTxt(f.cls_p75))}<td>${f.movil_pct ?? 0} %</td></tr>`)
+      .join('')}</tbody></table>`
+    return
+  }
   if (error) {
-    caja.innerHTML = `<p class="admin-note">No se puede leer: ${escapeHtml(error.message)}. ¿Falta ejecutar <code>supabase-migration-vitales.sql</code>?</p>`
+    caja.innerHTML = `<p class="admin-note">No se puede leer: ${escapeHtml(error.message)}.</p>`
     return
   }
+  const chips = `<div class="vitales-ver" role="group" aria-label="Qué visitas">${Object.entries(VER_VITALES).map(([k, [txt]]) => `<button type="button" class="chip-filtro" data-vitales-ver="${k}" aria-pressed="${k === vitalesVer}">${txt}</button>`).join('')}</div>`
   if (!data?.length) {
-    caja.innerHTML = '<p class="empty-state">Todavía no hay medidas: se apunta una visita de cada cuatro, al salir de la página.</p>'
+    caja.innerHTML = `${chips}<p class="empty-state">Todavía no hay medidas${vitalesVer === 'todo' ? '' : ` en ${VER_VITALES[vitalesVer][0].toLowerCase()}`}: se apunta una visita de cada cuatro, al salir de la página.</p>`
     return
   }
-  const celda = (tipo, v, txt) => `<td><span class="vital vital-${notaDeVital(tipo, v)}">${txt}</span></td>`
-  caja.innerHTML = `<table class="admin-table"><thead><tr><th>Página</th><th>Medidas</th><th>LCP p75</th><th>INP p75</th><th>CLS p75</th><th>Móvil</th></tr></thead><tbody>${data
-    .map((f) => `<tr><td>${escapeHtml(f.path)}</td><td>${f.visitas}</td>${celda('lcp', f.lcp_p75, f.lcp_p75 == null ? '—' : `${(f.lcp_p75 / 1000).toFixed(1)} s`)}${celda('inp', f.inp_p75, f.inp_p75 == null ? '—' : `${f.inp_p75} ms`)}${celda('cls', f.cls_p75 == null ? null : Number(f.cls_p75), f.cls_p75 == null ? '—' : Number(f.cls_p75).toFixed(2))}<td>${f.movil_pct ?? 0} %</td></tr>`)
-    .join('')}</tbody></table>`
+  const filas = ordenarPorLentitud(data)
+  const peores = empeoradas(data)
+  const porPath = new Map(data.map((f) => [f.path, f]))
+  const aviso = peores.length
+    ? `<div class="vitales-aviso" role="status"><b>Va peor que en los ${days} días anteriores:</b><ul>${peores.slice(0, 5).map((x) => `<li>${escapeHtml(fraseDeEmpeoro(porPath.get(x.path), x.en))}</li>`).join('')}</ul></div>`
+    : ''
+  caja.innerHTML = `${chips}${aviso}<table class="admin-table"><thead><tr><th>Página</th><th>Medidas</th><th>Se ve (LCP)</th><th>Responde (INP)</th><th>Salta (CLS)</th></tr></thead><tbody>${filas
+    .map((f) => `<tr${Number(f.visitas) < MINIMO_DE_MEDIDAS ? ' class="vitales-pocas" title="Pocas medidas: una visita lenta lo mueve todo"' : ''}><td>${escapeHtml(f.path)}</td><td>${f.visitas}</td>${celda('lcp', f.lcp_p75, lcpTxt(f.lcp_p75), f)}${celda('inp', f.inp_p75, inpTxt(f.inp_p75), f)}${celda('cls', f.cls_p75 == null ? null : Number(f.cls_p75), clsTxt(f.cls_p75), f)}</tr>`)
+    .join('')}</tbody></table><p class="admin-note">El cambio de cada cifra es frente a los ${days} días anteriores. Las páginas con menos de ${MINIMO_DE_MEDIDAS} medidas van al final y en gris.</p>`
 }
 
 // LAS PESTAÑAS DE LA ANALÍTICA (1066): la sección enseña solo los bloques

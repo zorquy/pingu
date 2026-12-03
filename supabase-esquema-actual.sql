@@ -3,13 +3,14 @@
 -- Solo para LEER cómo es hoy una tabla o una función sin recorrer las
 -- migraciones. Lo que manda siguen siendo las supabase-migration-*.sql, que
 -- es lo que un humano ejecuta. Se rehace con  node herramientas/esquema-actual.mjs
--- (rama pruebas), aplicando las 306 migraciones en el orden en que
+-- (rama pruebas), aplicando las 339 migraciones en el orden en que
 -- entraron sobre un PostgreSQL vacío con lo justo de Supabase delante y la base
 -- de partida del primer SCHEMA.md (las tablas de antes de la primera migración:
 -- sus TIPOS son aproximados).
 --
 -- Sentencias que no entraron en esa base (lo suyo puede faltar aquí):
 --   supabase-migration-telegram-torneos.sql (1)
+--   supabase-migration-1438-torneos-sin-atascos.sql (1)
 
 --
 -- PostgreSQL database dump
@@ -359,6 +360,30 @@ end;
 $$;
 
 --
+-- Name: admin_color_corregir(text, text, text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.admin_color_corregir(p_card text, p_market text, p_color text) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+begin
+  if not coalesce(public.is_admin(), false) then
+    raise exception 'Solo el equipo puede corregir colores';
+  end if;
+  if p_color is not null and p_color not in ('rojo', 'naranja', 'amarillo', 'verde', 'turquesa', 'celeste', 'azul', 'morado', 'rosa', 'marrón', 'multicolor', 'claras', 'oscuras') then
+    raise exception 'Color desconocido: %', p_color;
+  end if;
+  insert into public.tcg_card_colores (card_id, market, color_admin, corregido_por, corregido_at)
+  values (p_card, coalesce(p_market, 'WEST'), p_color, auth.uid(), now())
+  on conflict (card_id, market) do update
+    set color_admin = excluded.color_admin,
+        corregido_por = excluded.corregido_por,
+        corregido_at = excluded.corregido_at;
+end;
+$$;
+
+--
 -- Name: admin_correo_prueba(text, text, text, text); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -552,6 +577,40 @@ begin
   end if;
   insert into tiendas (user_id, de_pruebas) values (p_tienda, coalesce(p_si, false))
   on conflict (user_id) do update set de_pruebas = excluded.de_pruebas, updated_at = now();
+end;
+$$;
+
+--
+-- Name: admin_tienda_plan(uuid, jsonb); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.admin_tienda_plan(p_tienda uuid, p_cambios jsonb) RETURNS jsonb
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+declare
+  v public.tienda_planes;
+begin
+  if not coalesce(is_admin(), false) then
+    raise exception 'Solo el equipo.' using errcode = '42501';
+  end if;
+  if not exists (select 1 from user_profiles where id = p_tienda and tipo = 'tienda') then
+    raise exception 'Esa cuenta no es una tienda.' using errcode = '22023';
+  end if;
+  insert into tienda_planes (tienda_id) values (p_tienda) on conflict (tienda_id) do nothing;
+  update tienda_planes set
+    plan = case when p_cambios ? 'plan' then p_cambios->>'plan' else plan end,
+    pagado_hasta = case when p_cambios ? 'pagado_hasta' then (p_cambios->>'pagado_hasta')::timestamptz else pagado_hasta end,
+    prueba_hasta = case when p_cambios ? 'prueba_hasta' then (p_cambios->>'prueba_hasta')::timestamptz else prueba_hasta end,
+    fundadora = case when p_cambios ? 'fundadora' then coalesce((p_cambios->>'fundadora')::boolean, false) else fundadora end,
+    nota = case when p_cambios ? 'nota' then nullif(trim(p_cambios->>'nota'), '') else nota end,
+    -- Una prueba alargada vuelve a avisar a sus 7 días.
+    aviso_7_at = case when p_cambios ? 'prueba_hasta' then null else aviso_7_at end,
+    aviso_fin_at = case when p_cambios ? 'prueba_hasta' then null else aviso_fin_at end,
+    updated_at = now()
+  where tienda_id = p_tienda
+  returning * into v;
+  return to_jsonb(v) || jsonb_build_object('vale', public.tienda_plan_de(p_tienda));
 end;
 $$;
 
@@ -941,6 +1000,13 @@ CREATE TABLE public.trade_offers (
     enviado_para_at timestamp with time zone,
     seguimiento_de text,
     seguimiento_para text,
+    pagado_de_at timestamp with time zone,
+    pagado_para_at timestamp with time zone,
+    toque_de_at timestamp with time zone,
+    toque_para_at timestamp with time zone,
+    recordado_at timestamp with time zone,
+    problema_at timestamp with time zone,
+    problema_de uuid,
     CONSTRAINT trade_offers_check CHECK ((de <> para)),
     CONSTRAINT trade_offers_check1 CHECK (((dinero = (0)::numeric) = (dinero_paga IS NULL))),
     CONSTRAINT trade_offers_dinero_check CHECK (((dinero >= (0)::numeric) AND (dinero <= (100000)::numeric))),
@@ -1023,10 +1089,10 @@ end
 $$;
 
 --
--- Name: cambio_cobro_poner(uuid, text); Type: FUNCTION; Schema: public; Owner: -
+-- Name: cambio_cobro_poner(uuid, text, text); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.cambio_cobro_poner(p_oferta uuid, p_dato text) RETURNS void
+CREATE FUNCTION public.cambio_cobro_poner(p_oferta uuid, p_dato text, p_como text DEFAULT NULL::text) RETURNS void
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public'
     AS $_$
@@ -1035,25 +1101,36 @@ declare
   o public.trade_offers;
   v_otro uuid;
   v_dato text := btrim(coalesce(p_dato, ''));
+  v_como text;
 begin
   select * into o from public.trade_offers where id = p_oferta for update;
   if o.id is null or yo is null or yo not in (o.de, o.para) then raise exception 'Esa propuesta no es tuya.'; end if;
   if o.estado not in ('enviada', 'aceptada') then raise exception 'Ese trato ya no está en marcha.'; end if;
-  if coalesce(o.dinero_como, '') not in ('bizum', 'paypal') then raise exception 'Ese trato no se paga por Bizum ni por PayPal.'; end if;
+  if coalesce(o.dinero_como, '') in ('bizum', 'paypal') then
+    v_como := o.dinero_como;
+  elsif o.estado = 'aceptada' and p_como in ('bizum', 'paypal') and o.envio = 'correo' and o.envio_tipo is distinct from 'mano' then
+    -- Aceptado por correo sin Bizum ni PayPal: quien cobra lo elige ahora.
+    v_como := p_como;
+  else
+    raise exception 'Ese trato no se paga por Bizum ni por PayPal.';
+  end if;
   if public.cambio_quien_cobra(o.id) is distinct from yo then raise exception 'En ese trato no cobras tú.'; end if;
-  if o.dinero_como = 'bizum' then
+  if v_como = 'bizum' then
     v_dato := regexp_replace(v_dato, '[^0-9+]', '', 'g');
     if v_dato !~ '^\+?[0-9]{9,15}$' then raise exception 'Ese no parece un número de teléfono para Bizum.'; end if;
   elsif char_length(v_dato) < 3 or char_length(v_dato) > 120 or v_dato !~ '^(@?[A-Za-z0-9._-]+|[^@ ]+@[^@ ]+\.[^@ ]+|(https?://)?(www\.)?paypal\.me/[A-Za-z0-9._-]+)$' then
     raise exception 'Pon el email o el usuario de PayPal.';
   end if;
+  if v_como is distinct from o.dinero_como then
+    update public.trade_offers set dinero_como = v_como, updated_at = now() where id = o.id;
+  end if;
   v_otro := case when yo = o.de then o.para else o.de end;
   insert into public.trade_offer_cobros (oferta, quien, como, dato)
-  values (o.id, yo, o.dinero_como, v_dato)
+  values (o.id, yo, v_como, v_dato)
   on conflict (oferta, quien) do update set como = excluded.como, dato = excluded.dato, created_at = now();
   if o.estado = 'aceptada' then
     perform public.cambio_avisar(o.id, yo, v_otro, 'cambio_cobro', 'Ya tienes cómo pagarle',
-      case o.dinero_como when 'bizum' then 'Ya tienes mi Bizum para pagarme.' else 'Ya tienes mi PayPal para pagarme.' end);
+      case v_como when 'bizum' then 'Ya tienes mi Bizum para pagarme.' else 'Ya tienes mi PayPal para pagarme.' end);
   end if;
 end
 $_$;
@@ -1073,6 +1150,22 @@ CREATE FUNCTION public.cambio_cobros(p_ofertas uuid[]) RETURNS TABLE(oferta uuid
     and auth.uid() in (o.de, o.para)
     and (c.quien = auth.uid() or o.estado in ('aceptada', 'hecha'))
     and not (o.estado in ('hecha', 'rechazada', 'anulada', 'cambiada') and coalesce(o.hecha_at, o.updated_at) < now() - interval '30 days')
+$$;
+
+--
+-- Name: cambio_congelado(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.cambio_congelado() RETURNS trigger
+    LANGUAGE plpgsql
+    SET search_path TO 'public'
+    AS $$
+begin
+  if old.problema_at is not null and new.estado = 'hecha' and old.estado is distinct from 'hecha' then
+    raise exception 'Este trato está en revisión: lo estamos mirando y, mientras, no se puede cerrar.';
+  end if;
+  return new;
+end
 $$;
 
 --
@@ -1575,6 +1668,110 @@ end
 $$;
 
 --
+-- Name: cambio_pagado(uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.cambio_pagado(p_oferta uuid) RETURNS public.trade_offers
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+declare
+  yo uuid := auth.uid();
+  o public.trade_offers;
+  v_otro uuid;
+  v_da_de boolean;
+  v_da_para boolean;
+  v_paga_envio uuid;
+  v_paga numeric := 0;
+begin
+  select * into o from public.trade_offers where id = p_oferta for update;
+  if o.id is null or yo is null or yo not in (o.de, o.para) then raise exception 'Esa propuesta no es tuya.'; end if;
+  if o.estado <> 'aceptada' then raise exception 'Ese trato no está aceptado.'; end if;
+  if o.envio is distinct from 'correo' or o.envio_tipo = 'mano' then raise exception 'Ese trato no va por correo: el pago es en mano.'; end if;
+  v_da_de := exists (select 1 from public.trade_offer_items i where i.oferta = o.id and i.quien = o.de);
+  v_da_para := exists (select 1 from public.trade_offer_items i where i.oferta = o.id and i.quien = o.para);
+  -- El envio lo paga quien recibe cartas sin dar ninguna (una venta).
+  v_paga_envio := case when v_da_de and not v_da_para then o.para when v_da_para and not v_da_de then o.de end;
+  if coalesce(o.dinero, 0) > 0 and ((o.dinero_paga = 'de' and yo = o.de) or (o.dinero_paga = 'para' and yo = o.para)) then
+    v_paga := v_paga + o.dinero;
+  end if;
+  if coalesce(o.envio_precio, 0) > 0 and v_paga_envio = yo then
+    v_paga := v_paga + o.envio_precio;
+  end if;
+  if v_paga <= 0 then raise exception 'En ese trato no pagas tú.'; end if;
+  v_otro := case when yo = o.de then o.para else o.de end;
+  if yo = o.de then
+    update public.trade_offers set pagado_de_at = coalesce(pagado_de_at, now()), updated_at = now() where id = o.id returning * into o;
+  else
+    update public.trade_offers set pagado_para_at = coalesce(pagado_para_at, now()), updated_at = now() where id = o.id returning * into o;
+  end if;
+  perform public.cambio_avisar(o.id, yo, v_otro, 'cambio_pagado', 'Te ha pagado',
+    'Ya te he pagado ' || replace(to_char(v_paga, 'FM999990.00'), '.', ',') || ' €' ||
+    case o.dinero_como when 'bizum' then ' por Bizum' when 'paypal' then ' por PayPal' else '' end || '. Cuando te llegue, confírmalo.');
+  return o;
+end
+$$;
+
+--
+-- Name: cambio_problema(uuid, text, text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.cambio_problema(p_oferta uuid, p_motivo text, p_texto text DEFAULT NULL::text) RETURNS public.trade_offers
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+declare
+  yo uuid := auth.uid();
+  o public.trade_offers;
+  v_otro uuid;
+  v_texto text := nullif(btrim(coalesce(p_texto, '')), '');
+  v_que text;
+begin
+  select * into o from public.trade_offers where id = p_oferta for update;
+  if o.id is null or yo is null or yo not in (o.de, o.para) then raise exception 'Esa propuesta no es tuya.'; end if;
+  if not (o.estado = 'aceptada' or (o.estado = 'hecha' and o.hecha_at > now() - interval '14 days')) then
+    raise exception 'Solo se puede avisar de un trato en marcha o hecho hace menos de dos semanas.';
+  end if;
+  v_que := case p_motivo
+    when 'no_llega' then 'no me ha llegado'
+    when 'no_es' then 'no es la carta que era'
+    when 'estado' then 'está peor de lo que se dijo'
+    when 'no_paga' then 'no me ha pagado'
+    when 'otro' then 'otra cosa'
+  end;
+  if v_que is null then raise exception 'Elige qué pasa.'; end if;
+  if char_length(coalesce(v_texto, '')) > 500 then raise exception 'Cuéntalo en menos de 500 letras.'; end if;
+  if o.estado = 'aceptada' and o.problema_at is not null then raise exception 'Ya está avisado: lo estamos mirando.'; end if;
+  insert into public.content_reports (reporter_id, content_type, content_id, reason)
+  values (yo, 'trade_offer', o.id, initcap(left(v_que, 1)) || substr(v_que, 2) || coalesce(': ' || v_texto, ''));
+  if o.estado = 'aceptada' then
+    update public.trade_offers set problema_at = now(), problema_de = yo where id = o.id returning * into o;
+  end if;
+  v_otro := case when yo = o.de then o.para else o.de end;
+  perform public.cambio_avisar(o.id, yo, v_otro, 'cambio_problema', 'Hay un problema con el trato',
+    'He avisado a PokeDoc de un problema con el trato: ' || v_que || '.' ||
+    case when o.estado = 'aceptada' then ' Mientras lo miran, no se puede cerrar.' else '' end);
+  return o;
+end
+$$;
+
+--
+-- Name: cambio_problema_resolver(uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.cambio_problema_resolver(p_oferta uuid) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+begin
+  if not public.is_admin() then raise exception 'Solo moderación.'; end if;
+  update public.trade_offers set problema_at = null, problema_de = null where id = p_oferta;
+  update public.content_reports set status = 'reviewed'
+   where content_type = 'trade_offer' and content_id = p_oferta and status = 'pending';
+end
+$$;
+
+--
 -- Name: cambio_proponer(uuid, jsonb, numeric, text, text, text, uuid); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -1729,6 +1926,39 @@ end
 $$;
 
 --
+-- Name: cambio_toque(uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.cambio_toque(p_oferta uuid) RETURNS public.trade_offers
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+declare
+  yo uuid := auth.uid();
+  o public.trade_offers;
+  v_otro uuid;
+  v_ultimo timestamptz;
+begin
+  select * into o from public.trade_offers where id = p_oferta for update;
+  if o.id is null or yo is null or yo not in (o.de, o.para) then raise exception 'Esa propuesta no es tuya.'; end if;
+  if o.estado not in ('enviada', 'aceptada') then raise exception 'Ese trato ya no está en marcha.'; end if;
+  if o.estado = 'enviada' and o.de <> yo then raise exception 'Esa propuesta te toca contestarla a ti.'; end if;
+  if o.updated_at > now() - interval '2 days' then raise exception 'Se puede recordar cuando lleve dos días sin moverse.'; end if;
+  v_ultimo := case when yo = o.de then o.toque_de_at else o.toque_para_at end;
+  if v_ultimo is not null and v_ultimo > now() - interval '1 day' then raise exception 'Ya se lo has recordado hoy.'; end if;
+  v_otro := case when yo = o.de then o.para else o.de end;
+  if yo = o.de then
+    update public.trade_offers set toque_de_at = now() where id = o.id returning * into o;
+  else
+    update public.trade_offers set toque_para_at = now() where id = o.id returning * into o;
+  end if;
+  perform public.cambio_avisar(o.id, yo, v_otro, 'cambio_toque', 'Te recuerda vuestro trato',
+    'Te recuerdo nuestro trato: falta lo tuyo para seguir.');
+  return o;
+end
+$$;
+
+--
 -- Name: cambio_valorar(uuid, text, text); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -1765,6 +1995,60 @@ CREATE FUNCTION public.cambios_de(p_user uuid) RETURNS TABLE(hechos bigint, bien
     count(*) filter (where (user_a = p_user and valoracion_b = 'bien') or (user_b = p_user and valoracion_a = 'bien'))
   from public.trade_confirmations
   where p_user in (user_a, user_b)
+$$;
+
+--
+-- Name: cambios_recordar(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.cambios_recordar() RETURNS integer
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+declare
+  o record;
+  n integer := 0;
+  v_link text;
+begin
+  -- De 10 a 21 de Madrid: un aviso de madrugada no lo lee nadie.
+  if extract(hour from (now() at time zone 'Europe/Madrid')) not between 10 and 21 then return 0; end if;
+  for o in
+    select t.*,
+           coalesce(nullif(pd.display_name, ''), pd.username, 'la otra persona') as nombre_de,
+           coalesce(nullif(pp.display_name, ''), pp.username, 'la otra persona') as nombre_para
+      from public.trade_offers t
+      left join public.user_profiles pd on pd.id = t.de
+      left join public.user_profiles pp on pp.id = t.para
+     where t.estado in ('enviada', 'aceptada')
+       and t.updated_at < now() - interval '5 days'
+       and (t.recordado_at is null or t.recordado_at < t.updated_at)
+     order by t.updated_at
+     limit 200
+  loop
+    update public.trade_offers set recordado_at = now() where id = o.id;
+    v_link := '/mi-coleccion?ver=cambios#oferta-' || o.id;
+    if o.estado = 'enviada' then
+      insert into public.user_notifications (recipient_id, type, title, body, link)
+      values (o.para, 'cambio_parado', 'Tienes una propuesta de ' || o.nombre_de || ' sin contestar',
+              'Lleva cinco días esperando: acéptala, cámbiala o recházala.', v_link);
+      n := n + 1;
+    else
+      if o.recibido_de_at is null then
+        insert into public.user_notifications (recipient_id, type, title, body, link)
+        values (o.de, 'cambio_parado', 'Tu trato con ' || o.nombre_para || ' lleva cinco días parado',
+                'Mira qué falta para cerrarlo.', v_link);
+        n := n + 1;
+      end if;
+      if o.recibido_para_at is null then
+        insert into public.user_notifications (recipient_id, type, title, body, link)
+        values (o.para, 'cambio_parado', 'Tu trato con ' || o.nombre_de || ' lleva cinco días parado',
+                'Mira qué falta para cerrarlo.', v_link);
+        n := n + 1;
+      end if;
+    end if;
+  end loop;
+  return n;
+end
 $$;
 
 --
@@ -3303,6 +3587,80 @@ end;
 $$;
 
 --
+-- Name: descartar_errores(text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.descartar_errores(p_mensaje text) RETURNS integer
+    LANGUAGE sql
+    SET search_path TO 'public'
+    AS $$
+  with hecho as (
+    update public.client_errors
+       set status = 'dismissed'
+     where status = 'new'
+       and message = p_mensaje
+    returning 1
+  )
+  select count(*)::integer from hecho
+$$;
+
+--
+-- Name: deseos_avisar(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.deseos_avisar() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+declare
+  v_nombre text;
+  v_quien text;
+begin
+  select username into v_quien from public.user_profiles
+   where id = new.user_id and coalesce(is_banned, false) = false;
+  if v_quien is null then
+    return new;
+  end if;
+  select coalesce(name_es, name) into v_nombre from public.tcg_cards where id = new.card_id;
+
+  insert into public.user_notifications (recipient_id, type, title, body, link)
+  select d.user_id,
+         'trade_busca',
+         '@' || v_quien || ' busca una carta que das',
+         d.nombre,
+         '/mi-coleccion?ver=cambios#cruce-' || new.user_id
+    from (
+      select distinct on (c.user_id)
+             c.user_id,
+             coalesce(v_nombre, new.card_id) as nombre,
+             coalesce(u.notification_prefs_disabled, '{}') as apagados
+        from public.user_collection c
+        join public.user_profiles u on u.id = c.user_id
+       where c.card_id = new.card_id
+         and c.cambio > 0
+         and c.user_id <> new.user_id
+         and (new.idioma is null or c.idioma = new.idioma)
+         and (new.variante is null or coalesce(c.variante, 'normal') = new.variante)
+         and coalesce(u.is_banned, false) = false
+         and not exists (
+           select 1 from public.user_notifications n
+            where n.recipient_id = c.user_id
+              and n.type = 'trade_busca'
+              and n.read_at is null
+              and n.body = coalesce(v_nombre, new.card_id)
+         )
+       order by c.user_id
+    ) d
+   where not (d.apagados @> array['trade_busca'])
+   limit 25;
+
+  return new;
+exception when others then
+  return new;
+end;
+$$;
+
+--
 -- Name: email_outbox_errores(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -3529,6 +3887,29 @@ begin
 end $$;
 
 --
+-- Name: errores_agrupados(text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.errores_agrupados(p_estado text DEFAULT 'new'::text) RETURNS TABLE(mensaje text, veces bigint, personas bigint, paginas text[], primero timestamp with time zone, ultimo timestamp with time zone, traza text)
+    LANGUAGE sql STABLE
+    SET search_path TO 'public'
+    AS $$
+  select
+    e.message,
+    count(*),
+    count(distinct coalesce(e.user_id::text, e.user_agent)),
+    (array_agg(distinct coalesce(e.page_url, '—')))[1:8],
+    min(e.created_at),
+    max(e.created_at),
+    (array_agg(e.stack order by e.created_at desc) filter (where e.stack is not null))[1]
+  from public.client_errors e
+  where e.status = coalesce(p_estado, 'new')
+  group by e.message
+  order by count(*) desc, max(e.created_at) desc
+  limit 500
+$$;
+
+--
 -- Name: esconder_si_denuncian(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -3561,6 +3942,92 @@ end $$;
 CREATE FUNCTION public.eur_por_usd() RETURNS numeric
     LANGUAGE sql IMMUTABLE
     AS $$ select 0.86::numeric $$;
+
+--
+-- Name: evento_cruces(uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.evento_cruces(p_evento uuid) RETURNS TABLE(user_id uuid, username text, display_name text, avatar_url text, tiene jsonb, busca jsonb, tiene_n integer, busca_n integer)
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+  select * from public.evento_cruces_de(p_evento, auth.uid())
+$$;
+
+--
+-- Name: evento_cruces_de(uuid, uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.evento_cruces_de(p_evento uuid, p_yo uuid) RETURNS TABLE(user_id uuid, username text, display_name text, avatar_url text, tiene jsonb, busca jsonb, tiene_n integer, busca_n integer)
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+  with yo as (
+    select a.user_id as id
+      from evento_asistentes a
+      join user_profiles p on p.id = a.user_id
+     where a.evento_id = p_evento and a.user_id = p_yo
+       and not coalesce(p.is_banned, false)
+  ),
+  otros as (
+    select a.user_id
+      from evento_asistentes a
+      join user_profiles p on p.id = a.user_id
+     where a.evento_id = p_evento
+       and not a.oculto
+       and a.user_id <> (select id from yo)
+       and not coalesce(p.is_banned, false)
+  ),
+  -- Lo que dan los otros y está en mi La quiero (con su idioma y versión si
+  -- los pedí: la regla del Mercado).
+  tiene as (
+    select distinct c.user_id, c.card_id, c.market
+      from user_collection c
+      join otros o on o.user_id = c.user_id
+     where c.cambio > 0
+       and public.cambio_libres_de(c.id, c.cambio, c.cantidad) > 0
+       and exists (
+         select 1 from user_wants w
+          where w.user_id = (select id from yo) and w.card_id = c.card_id
+            and (w.idioma is null or w.idioma = c.idioma)
+            and (w.variante is null or w.variante = coalesce(c.variante, 'normal')))
+  ),
+  -- Lo que buscan los otros y yo doy.
+  busca as (
+    select distinct w.user_id, c.card_id, c.market
+      from user_wants w
+      join otros o on o.user_id = w.user_id
+      join user_collection c on c.user_id = (select id from yo) and c.card_id = w.card_id
+     where c.cambio > 0
+       and public.cambio_libres_de(c.id, c.cambio, c.cantidad) > 0
+       and (w.idioma is null or w.idioma = c.idioma)
+       and (w.variante is null or w.variante = coalesce(c.variante, 'normal'))
+  ),
+  -- Doce cartas de cada lado como mucho: es para ver de un vistazo, no la
+  -- lista entera (esa está en su perfil).
+  t as (
+    select x.user_id, count(*)::int as n,
+           jsonb_agg(jsonb_build_object('id', x.card_id, 'market', x.market) order by x.card_id) filter (where x.k <= 12) as cartas
+      from (select tiene.*, row_number() over (partition by tiene.user_id order by tiene.card_id) as k from tiene) x
+     group by x.user_id
+  ),
+  b as (
+    select x.user_id, count(*)::int as n,
+           jsonb_agg(jsonb_build_object('id', x.card_id, 'market', x.market) order by x.card_id) filter (where x.k <= 12) as cartas
+      from (select busca.*, row_number() over (partition by busca.user_id order by busca.card_id) as k from busca) x
+     group by x.user_id
+  )
+  select o.user_id, p.username, p.display_name, p.avatar_url,
+         coalesce(t.cartas, '[]'::jsonb), coalesce(b.cartas, '[]'::jsonb),
+         coalesce(t.n, 0), coalesce(b.n, 0)
+    from otros o
+    join user_profiles p on p.id = o.user_id
+    left join t on t.user_id = o.user_id
+    left join b on b.user_id = o.user_id
+   where coalesce(t.n, 0) + coalesce(b.n, 0) > 0
+   order by coalesce(t.n, 0) desc, coalesce(b.n, 0) desc, p.username
+   limit 40
+$$;
 
 --
 -- Name: evento_ficha(text); Type: FUNCTION; Schema: public; Owner: -
@@ -3778,6 +4245,59 @@ begin
   end if;
   return new;
 end $$;
+
+--
+-- Name: eventos_vispera(timestamp with time zone); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.eventos_vispera(p_ahora timestamp with time zone DEFAULT now()) RETURNS integer
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+declare
+  v_hora int := extract(hour from p_ahora at time zone 'Europe/Madrid');
+  v_manana date := (p_ahora at time zone 'Europe/Madrid')::date + 1;
+  r record;
+  v_personas int;
+  v_dan int;
+  v_buscan int;
+  v_n int := 0;
+  v_cuerpo text;
+begin
+  if v_hora < 18 or v_hora > 21 then
+    return 0;
+  end if;
+  for r in
+    select e.id, e.nombre, e.slug, a.user_id
+      from eventos e
+      join evento_asistentes a on a.evento_id = e.id
+      join user_profiles p on p.id = a.user_id
+     where e.publicado
+       and (e.empieza at time zone 'Europe/Madrid')::date = v_manana
+       and not coalesce(p.is_banned, false)
+       and not ('evento_vispera' = any (coalesce(p.notification_prefs_disabled, '{}'::text[])))
+       and not exists (select 1 from evento_vispera_avisos v where v.evento_id = e.id and v.user_id = a.user_id)
+  loop
+    insert into evento_vispera_avisos (evento_id, user_id) values (r.id, r.user_id) on conflict do nothing;
+    select count(*)::int,
+           count(*) filter (where c.tiene_n > 0)::int,
+           count(*) filter (where c.busca_n > 0)::int
+      into v_personas, v_dan, v_buscan
+      from public.evento_cruces_de(r.id, r.user_id) c;
+    if v_personas > 0 then
+      v_cuerpo := concat_ws(' y ',
+        case when v_dan = 1 then '1 de los que van da cartas de tu La quiero'
+             when v_dan > 1 then v_dan || ' de los que van dan cartas de tu La quiero' end,
+        case when v_buscan = 1 then '1 busca cartas que tú das'
+             when v_buscan > 1 then v_buscan || ' buscan cartas que tú das' end) || '. Míralo antes de ir.';
+      insert into user_notifications (recipient_id, type, title, body, link)
+      values (r.user_id, 'evento_vispera', left('Mañana: ' || r.nombre, 200), v_cuerpo, '/eventos/' || r.slug || '#evCruces');
+      v_n := v_n + 1;
+    end if;
+  end loop;
+  return v_n;
+end;
+$$;
 
 --
 -- Name: foro_premiar_solucion(); Type: FUNCTION; Schema: public; Owner: -
@@ -4507,6 +5027,26 @@ begin
 end $_$;
 
 --
+-- Name: handle_new_user(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.handle_new_user() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public', 'pg_catalog'
+    AS $$
+begin
+  begin
+    insert into public.user_profiles (id, avatar_color)
+    values (new.id, '#1e5175')
+    on conflict (id) do nothing;
+  exception when others then
+    raise warning 'handle_new_user (%): %', new.id, sqlerrm;
+  end;
+  return new;
+end;
+$$;
+
+--
 -- Name: historial_foto_diaria(date); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -4618,9 +5158,10 @@ begin
   select d.user_id,
          case when d.sigue then 'trade_match_seguido' else 'trade_match' end,
          case when d.sigue and v_quien is not null then '@' || v_quien || ', a quien sigues, da una carta que buscas'
+              when v_quien is not null then '@' || v_quien || ' da una carta que buscas'
               else 'Alguien da una carta que buscas' end,
          d.nombre,
-         '/mi-coleccion?ver=cambios'
+         '/mi-coleccion?ver=cambios#cruce-' || new.user_id
     from (
       select distinct on (w.user_id)
              w.user_id,
@@ -4645,13 +5186,12 @@ begin
          )
        order by w.user_id, w.prioridad desc, w.created_at
     ) d
-   -- Cada uno con SU preferencia: quien apagó el de los que sigue sigue
-   -- recibiendo el general de los demás, y al revés.
    where not (d.apagados @> array[case when d.sigue then 'trade_match_seguido' else 'trade_match' end])
-   -- Los que siguen a quien la da, primero; luego los que más la buscan.
    order by d.sigue desc, d.prioridad desc, d.created_at
    limit 25;
 
+  return new;
+exception when others then
   return new;
 end;
 $$;
@@ -5060,19 +5600,54 @@ end $$;
 --
 
 CREATE FUNCTION public.menciones_de(p_texto text) RETURNS text[]
-    LANGUAGE sql IMMUTABLE
-    AS $$
-  select coalesce(array_agg(nombre), '{}')
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $_$
+  with escritos as (
+    select n, min(orden) as orden
+    from (
+      select regexp_replace(lower(m[1]), '[._-]+$', '') as n, row_number() over () as orden
+      from regexp_matches(
+        coalesce(p_texto, ''),
+        '(?:^|[^a-zA-Z0-9@._-])@([a-zA-Z0-9][a-zA-Z0-9._-]{1,29})',
+        'g'
+      ) as m
+    ) x
+    where length(n) >= 2
+    group by n
+  ),
+  resueltos as (
+    select e.orden, (
+      select k.usuario
+      from (
+        select c.prioridad, u.username as usuario
+        from (values
+          (1, regexp_replace(e.n, '\.+', '-', 'g')),
+          (2, replace(e.n, '.', '')),
+          (4, split_part(e.n, '.', 1))
+        ) as c(prioridad, nombre)
+        join user_profiles u on lower(u.username) = c.nombre
+        where e.n like '%.%' or c.prioridad = 1
+        union all
+        select 3, u.username
+        from user_profiles u
+        where e.n like '%.%' and lower(u.display_name) = e.n
+      ) k
+      order by k.prioridad
+      limit 1
+    ) as usuario
+    from escritos e
+  )
+  select coalesce(array_agg(r.u order by r.o), '{}')
   from (
-    select distinct lower(m[1]) as nombre
-    from regexp_matches(
-      coalesce(p_texto, ''),
-      '(?:^|[^a-zA-Z0-9@._-])@([a-zA-Z0-9][a-zA-Z0-9_-]{1,29})',
-      'g'
-    ) as m
+    select lower(usuario) as u, min(orden) as o
+    from resueltos
+    where usuario is not null
+    group by lower(usuario)
+    order by o
     limit 5
-  ) n
-$$;
+  ) r
+$_$;
 
 --
 -- Name: mensaje_reaccionable(uuid, uuid); Type: FUNCTION; Schema: public; Owner: -
@@ -6142,7 +6717,15 @@ begin
   insert into public.user_privado (user_id) values (v_yo) on conflict (user_id) do nothing;
   update public.user_privado set referred_by = p_padrino, updated_at = now()
     where user_id = v_yo and referred_by is null;
-  return found;
+  if not found then
+    return false;
+  end if;
+  begin
+    perform public.premio_de_padrino(v_yo);
+  exception when others then
+    null;
+  end;
+  return true;
 end $$;
 
 --
@@ -6419,7 +7002,10 @@ begin
     -- decide `proximaCita` en el navegador (879: una liga empezó hace
     -- semanas y su cita es la próxima jornada).
     'torneos', coalesce((select jsonb_agg(jsonb_build_object('id', t.id, 'slug', t.slug, 'name', t.name, 'start_at', t.start_at,
-                                 'status', t.status, 'format', t.format, 'matchday_dates', t.matchday_dates))
+                                 'status', t.status, 'format', t.format, 'matchday_dates', t.matchday_dates,
+                                 -- 1394: el podio congelado y cuándo se cerró, para la
+                                 -- ficha «Tu torneo» de Inicio («¡Campeón!» unos días).
+                                 'podium', t.podium, 'updated_at', t.updated_at))
                           from public.tournaments t
                          where t.id in (select r.tournament_id from public.tournament_registrations r
                                          where r.user_id = v_uid and r.status = 'active')), '[]'::jsonb),
@@ -6506,6 +7092,62 @@ CREATE FUNCTION public.precios_pendientes(p_limite integer DEFAULT 40, p_horas i
   order by p.checked_at asc nulls first, c.card_id
   limit greatest(1, least(coalesce(p_limite, 40), 200));
 $$;
+
+--
+-- Name: premio_de_padrino(uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.premio_de_padrino(p_user uuid) RETURNS boolean
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public', 'pg_catalog'
+    AS $$
+declare
+  v_padrino uuid;
+  v_nombre text;
+begin
+  v_padrino := (select referred_by from public.user_privado where user_id = p_user and premio_padrino_at is null);
+  if v_padrino is null or v_padrino = p_user then
+    return false;
+  end if;
+  if not exists (select 1 from public.retos_resultados where user_id = p_user) then
+    return false;
+  end if;
+  update public.user_privado set premio_padrino_at = now(), updated_at = now()
+    where user_id = p_user and premio_padrino_at is null;
+  if not found then
+    return false;
+  end if;
+  update public.user_profiles set streak_shields = least(coalesce(streak_shields, 0) + 1, 3)
+    where id in (p_user, v_padrino);
+  v_nombre := coalesce((select nullif(display_name, '') from public.user_profiles where id = p_user),
+                       (select username from public.user_profiles where id = p_user), 'Tu invitado');
+  insert into public.user_notifications (recipient_id, type, title, body, link)
+    select v_padrino, 'invitado_premio', 'Tu invitación tiene premio',
+           v_nombre || ' ha jugado su primer reto: os lleváis un protector de racha cada uno.', '/retos'
+    where not exists (select 1 from public.user_profiles where id = v_padrino and 'invitado_premio' = any(notification_prefs_disabled));
+  insert into public.user_notifications (recipient_id, type, title, body, link)
+    select p_user, 'invitado_premio', 'Un protector de racha de regalo',
+           'Por llegar con una invitación y jugar tu primer reto: a ti y a quien te invitó, uno a cada uno.', '/retos'
+    where not exists (select 1 from public.user_profiles where id = p_user and 'invitado_premio' = any(notification_prefs_disabled));
+  return true;
+end $$;
+
+--
+-- Name: premio_padrino_al_jugar(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.premio_padrino_al_jugar() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public', 'pg_catalog'
+    AS $$
+begin
+  begin
+    perform public.premio_de_padrino(new.user_id);
+  exception when others then
+    null;
+  end;
+  return new;
+end $$;
 
 --
 -- Name: premios_bien_formados(jsonb); Type: FUNCTION; Schema: public; Owner: -
@@ -7827,6 +8469,17 @@ CREATE FUNCTION public.sin_precio(c public.user_collection, pr public.tcg_card_p
 $$;
 
 --
+-- Name: slug_de_aviso_de_torneo(text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.slug_de_aviso_de_torneo(p_link text) RETURNS text
+    LANGUAGE sql IMMUTABLE
+    AS $$
+  select nullif(split_part(split_part(split_part(p_link, '/torneo?slug=', 2), '&', 1), '#', 1), '')
+   where p_link like '%/torneo?slug=%'
+$$;
+
+--
 -- Name: sobre_cifras(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -7954,11 +8607,11 @@ CREATE FUNCTION public.tcggo_guardar_cartas(p_cartas jsonb, p_market text DEFAUL
 declare
   v_filas int;
 begin
-  insert into public.tcg_cards (id, market, set_id, local_id, name, name_en, tcggo_id, image_tcggo, cm_id_product_propio, tp_id_product_propio, cm_por, cm_emparejado_at, rarity_en, hp, illustrator, category, origen, tcggo_at, detalle_at, detalle_lang)
+  insert into public.tcg_cards (id, market, set_id, local_id, name, name_en, tcggo_id, image_tcggo, cm_id_product_propio, tp_id_product_propio, cm_por, cm_emparejado_at, rarity_en, hp, illustrator, category, trainer_type, stage, energy_type, origen, tcggo_at, detalle_at, detalle_lang)
   select p.id, p_market, p.set_id, coalesce(p.local_id, ''), coalesce(p.name, p.id), p.name_en, p.tcggo_id, p.image_tcggo,
          p.cm_id_product, p.tp_id_product, case when p.cm_id_product is not null then 'tcggo' end, case when p.cm_id_product is not null then now() end,
-         p.rarity_en, p.hp, p.illustrator, p.category, 'tcggo', now(), now(), 'tcggo'
-    from jsonb_to_recordset(p_cartas) as p(id text, set_id text, local_id text, name text, name_en text, tcggo_id int, image_tcggo text, cm_id_product int, tp_id_product int, rarity_en text, hp int, illustrator text, category text)
+         p.rarity_en, p.hp, p.illustrator, p.category, p.trainer_type, p.stage, p.energy_type, 'tcggo', now(), now(), 'tcggo'
+    from jsonb_to_recordset(p_cartas) as p(id text, set_id text, local_id text, name text, name_en text, tcggo_id int, image_tcggo text, cm_id_product int, tp_id_product int, rarity_en text, hp int, illustrator text, category text, trainer_type text, stage text, energy_type text)
   on conflict (id, market) do update
     set tcggo_id = excluded.tcggo_id,
         image_tcggo = coalesce(excluded.image_tcggo, tcg_cards.image_tcggo),
@@ -7971,6 +8624,15 @@ begin
         illustrator = coalesce(excluded.illustrator, tcg_cards.illustrator),
         name_en = coalesce(tcg_cards.name_en, excluded.name_en),
         category = coalesce(tcg_cards.category, excluded.category),
+        -- La clase y la fase (1363): solo lo vacío, como la categoría. Y solo
+        -- si la carta no tiene ya OTRA categoría: un «Item» de TCGGO no se le
+        -- cuelga a lo que TCGdex dice que es un Pokémon.
+        trainer_type = case when coalesce(tcg_cards.category, excluded.category) is not distinct from excluded.category
+                            then coalesce(tcg_cards.trainer_type, excluded.trainer_type) else tcg_cards.trainer_type end,
+        stage = case when coalesce(tcg_cards.category, excluded.category) is not distinct from excluded.category
+                     then coalesce(tcg_cards.stage, excluded.stage) else tcg_cards.stage end,
+        energy_type = case when coalesce(tcg_cards.category, excluded.category) is not distinct from excluded.category
+                           then coalesce(tcg_cards.energy_type, excluded.energy_type) else tcg_cards.energy_type end,
         tcggo_at = now();
   get diagnostics v_filas = row_count;
   return v_filas;
@@ -7992,11 +8654,13 @@ begin
      set logo_tcggo = coalesce(nullif(p.logo, ''), s.logo_tcggo),
          -- El símbolo, como el logo: el de TCGGO cuando lo da.
          symbol_tcggo = coalesce(nullif(p.simbolo, ''), s.symbol_tcggo),
+         -- Y el de su era (1363), igual.
+         logo_serie_tcggo = coalesce(nullif(p.logo_serie, ''), s.logo_serie_tcggo),
          tcggo_id = coalesce(p.tcggo_id, s.tcggo_id),
          release_date = coalesce(s.release_date, p.fecha),
          card_count_total = coalesce(s.card_count_total, nullif(p.cartas, 0)),
          card_count_official = coalesce(s.card_count_official, nullif(p.impresas, 0))
-    from jsonb_to_recordset(p_sets) as p(id text, tcggo_id int, logo text, simbolo text, fecha date, cartas int, impresas int)
+    from jsonb_to_recordset(p_sets) as p(id text, tcggo_id int, logo text, simbolo text, logo_serie text, fecha date, cartas int, impresas int)
    where s.id = p.id and s.market = p_market;
   get diagnostics v_filas = row_count;
 
@@ -8257,6 +8921,50 @@ begin
     ) c
   );
 end;
+$$;
+
+--
+-- Name: tienda_borrar_novedad(uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.tienda_borrar_novedad(p_id uuid) RETURNS boolean
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+begin
+  update tienda_novedades set borrada_at = now()
+   where id = p_id and tienda_id = auth.uid() and borrada_at is null;
+  if not found then
+    return false;
+  end if;
+  delete from user_notifications
+   where type = 'tienda_novedad' and read_at is null and link like '%#novedad-' || p_id::text;
+  return true;
+end;
+$$;
+
+--
+-- Name: tienda_buscan_y_no_tienes(integer); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.tienda_buscan_y_no_tienes(p_limite integer DEFAULT 8) RETURNS TABLE(card_id text, market text, nombre text, set_id text, numero text, quieren integer, cardmarket numeric)
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+  select w.card_id, c.market, coalesce(c.name_es, c.name), c.set_id, c.local_id,
+         count(distinct w.user_id)::int,
+         coalesce(pr.cm_trend, pr.cm_trend_holo, pr.cm_avg30)
+  from user_wants w
+  join tcg_cards c on c.id = w.card_id
+  join user_profiles u on u.id = w.user_id and coalesce(u.tipo, 'persona') <> 'tienda' and not coalesce(u.is_banned, false)
+  left join tcg_card_prices pr on pr.card_id = w.card_id
+  where exists (select 1 from user_profiles yo where yo.id = auth.uid() and yo.tipo = 'tienda')
+    and w.user_id <> auth.uid()
+    and not exists (select 1 from tienda_stock s where s.tienda_id = auth.uid() and s.card_id = w.card_id and s.unidades > 0)
+  group by w.card_id, c.market, c.name_es, c.name, c.set_id, c.local_id, pr.cm_trend, pr.cm_trend_holo, pr.cm_avg30
+  having count(distinct w.user_id) >= 2
+  order by count(distinct w.user_id) desc, coalesce(pr.cm_trend, pr.cm_trend_holo, pr.cm_avg30) desc nulls last, w.card_id
+  limit greatest(1, least(coalesce(p_limite, 8), 50));
 $$;
 
 --
@@ -9439,6 +10147,74 @@ end;
 $$;
 
 --
+-- Name: tienda_me_quedo(text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.tienda_me_quedo(p_plan text) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+begin
+  if not exists (select 1 from user_profiles where id = auth.uid() and tipo = 'tienda') then
+    raise exception 'Solo una cuenta de tienda.' using errcode = '42501';
+  end if;
+  if p_plan is not null and p_plan not in ('puesto', 'tienda', 'tienda_mas') then
+    raise exception 'Ese plan no existe.' using errcode = '22023';
+  end if;
+  insert into tienda_planes (tienda_id, prueba_hasta, fundadora, se_queda, se_queda_at)
+  values (auth.uid(), now() + interval '60 days', now() < '2027-03-01', p_plan, case when p_plan is null then null else now() end)
+  on conflict (tienda_id) do update
+    set se_queda = excluded.se_queda, se_queda_at = excluded.se_queda_at, updated_at = now();
+end;
+$$;
+
+--
+-- Name: tienda_mi_plan(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.tienda_mi_plan() RETURNS jsonb
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+  select jsonb_build_object(
+    'plan', public.tienda_plan_de(auth.uid()),
+    'pagado', p.plan,
+    'prueba_hasta', p.prueba_hasta,
+    'pagado_hasta', p.pagado_hasta,
+    'fundadora', coalesce(p.fundadora, false),
+    'se_queda', p.se_queda,
+    'existe', p.tienda_id is not null
+  )
+  from (select auth.uid() as uid) yo
+  left join tienda_planes p on p.tienda_id = yo.uid
+  where exists (select 1 from user_profiles u where u.id = auth.uid() and u.tipo = 'tienda')
+$$;
+
+--
+-- Name: tienda_novedades_estado(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.tienda_novedades_estado() RETURNS jsonb
+    LANGUAGE plpgsql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+declare
+  v_yo uuid := auth.uid();
+  v_ultima timestamptz;
+begin
+  if v_yo is null or not exists (select 1 from user_profiles where id = v_yo and tipo = 'tienda') then
+    return null;
+  end if;
+  select max(created_at) into v_ultima from tienda_novedades where tienda_id = v_yo;
+  return jsonb_build_object(
+    'seguidores', (select count(*) from user_follows where following_id = v_yo),
+    'ultima_at', v_ultima,
+    'proxima', case when v_ultima > now() - interval '7 days' then v_ultima + interval '7 days' end
+  );
+end;
+$$;
+
+--
 -- Name: tienda_oferta_avisar(uuid, uuid, uuid, text, text, text); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -9931,6 +10707,43 @@ end;
 $$;
 
 --
+-- Name: tienda_plan_de(uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.tienda_plan_de(p_tienda uuid) RETURNS text
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+  select coalesce((
+    select case
+      when p.prueba_hasta is not null and p.prueba_hasta > now() then 'tienda_mas'
+      when p.pagado_hasta is not null and p.pagado_hasta > now() then p.plan
+      else 'gratis'
+    end
+    from tienda_planes p where p.tienda_id = p_tienda
+  ), 'tienda_mas')
+$$;
+
+--
+-- Name: tienda_planes_al_nacer(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.tienda_planes_al_nacer() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+begin
+  insert into tienda_planes (tienda_id, prueba_hasta, fundadora)
+  values (new.user_id, now() + interval '60 days', now() < '2027-03-01')
+  on conflict (tienda_id) do nothing;
+  return new;
+exception when others then
+  -- Que el alta de la tienda no se caiga por esto: sin fila, el plan es Tienda+.
+  return new;
+end;
+$$;
+
+--
 -- Name: tienda_poner_a_la_venta(uuid[], numeric); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -10010,6 +10823,87 @@ CREATE FUNCTION public.tienda_publica(p_tienda uuid) RETURNS boolean
   -- entra en la rama y la de pruebas se enseñaba a quien no tiene cuenta.
   select coalesce(p_tienda = auth.uid(), false)
       or not exists (select 1 from tiendas t where t.user_id = p_tienda and t.de_pruebas)
+$$;
+
+--
+-- Name: tienda_publicar_novedad(text, jsonb); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.tienda_publicar_novedad(p_texto text, p_cartas jsonb DEFAULT '[]'::jsonb) RETURNS jsonb
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+declare
+  v_yo uuid := auth.uid();
+  v_perfil record;
+  v_texto text := btrim(coalesce(p_texto, ''));
+  v_ultima timestamptz;
+  v_cartas jsonb;
+  v_id uuid;
+  v_n int := 0;
+begin
+  select id, username, display_name, tipo, coalesce(is_banned, false) as baneada into v_perfil
+    from user_profiles where id = v_yo;
+  if v_yo is null or v_perfil.id is null or v_perfil.tipo is distinct from 'tienda' or v_perfil.baneada then
+    return jsonb_build_object('vale', false, 'motivo', 'solo_tiendas');
+  end if;
+  if char_length(v_texto) < 1 or char_length(v_texto) > 280 then
+    return jsonb_build_object('vale', false, 'motivo', 'texto');
+  end if;
+  select max(created_at) into v_ultima from tienda_novedades where tienda_id = v_yo;
+  if v_ultima > now() - interval '7 days' then
+    return jsonb_build_object('vale', false, 'motivo', 'una_por_semana', 'proxima', v_ultima + interval '7 days');
+  end if;
+
+  select coalesce(jsonb_agg(jsonb_build_object('card_id', x.id, 'market', x.market) order by x.n), '[]'::jsonb)
+    into v_cartas
+    from (
+      select c.id, c.market, min(e.n) as n
+        from jsonb_array_elements(case when jsonb_typeof(p_cartas) = 'array' then p_cartas else '[]'::jsonb end) with ordinality as e(v, n)
+        join tcg_cards c on c.id = e.v->>'card_id' and c.market = coalesce(nullif(e.v->>'market', ''), 'WEST')
+       group by c.id, c.market
+       order by min(e.n)
+       limit 6
+    ) x;
+
+  insert into tienda_novedades (tienda_id, texto, cartas)
+  values (v_yo, v_texto, v_cartas)
+  returning id into v_id;
+
+  insert into user_notifications (recipient_id, type, title, body, link)
+  select f.follower_id,
+         'tienda_novedad',
+         coalesce(nullif(v_perfil.display_name, ''), v_perfil.username, 'Una tienda') || ' tiene novedades',
+         left(v_texto, 140),
+         '/tiendas/' || coalesce(v_perfil.username, '') || '#novedad-' || v_id
+    from user_follows f
+    join user_profiles u on u.id = f.follower_id
+   where f.following_id = v_yo
+     and not coalesce(u.is_banned, false)
+     and not (coalesce(u.notification_prefs_disabled, '{}'::text[]) @> array['tienda_novedad']);
+  get diagnostics v_n = row_count;
+
+  update tienda_novedades set avisados = v_n where id = v_id;
+  return jsonb_build_object('vale', true, 'id', v_id, 'avisados', v_n, 'proxima', now() + interval '7 days');
+end;
+$$;
+
+--
+-- Name: tienda_quieren(text[]); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.tienda_quieren(p_cards text[]) RETURNS TABLE(card_id text, quieren integer)
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+  select w.card_id, count(distinct w.user_id)::int
+  from user_wants w
+  join user_profiles u on u.id = w.user_id and coalesce(u.tipo, 'persona') <> 'tienda' and not coalesce(u.is_banned, false)
+  where exists (select 1 from user_profiles yo where yo.id = auth.uid() and yo.tipo = 'tienda')
+    and w.user_id <> auth.uid()
+    and w.card_id = any ((coalesce(p_cards, '{}'::text[]))[1:60])
+  group by w.card_id
+  having count(distinct w.user_id) >= 2;
 $$;
 
 --
@@ -10827,6 +11721,57 @@ CREATE FUNCTION public.tiendas_con_mis_deseos(p_limite integer DEFAULT 12) RETUR
 $$;
 
 --
+-- Name: tiendas_planes_al_dia(timestamp with time zone); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.tiendas_planes_al_dia(p_ahora timestamp with time zone DEFAULT now()) RETURNS integer
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+declare
+  v_hora int := extract(hour from p_ahora at time zone 'Europe/Madrid');
+  v_n int := 0;
+  r record;
+begin
+  if coalesce(auth.role(), '') <> 'service_role' and not coalesce(is_admin(), false) then
+    raise exception 'Solo el servidor.' using errcode = '42501';
+  end if;
+  if v_hora < 10 or v_hora >= 22 then
+    return 0;
+  end if;
+  for r in
+    update tienda_planes p set aviso_7_at = p_ahora
+    where p.prueba_hasta is not null and p.aviso_7_at is null
+      and p.prueba_hasta > p_ahora and p.prueba_hasta <= p_ahora + interval '7 days'
+      and not (p.pagado_hasta is not null and p.pagado_hasta > p.prueba_hasta)
+    returning p.tienda_id, p.prueba_hasta, p.fundadora
+  loop
+    insert into user_notifications (recipient_id, type, title, body, link)
+    values (r.tienda_id, 'tienda_plan',
+      'Tu prueba de Tienda+ acaba en ' || greatest(1, ceil(extract(epoch from (r.prueba_hasta - p_ahora)) / 86400))::int || ' días',
+      case when r.fundadora then 'Eres fundadora: elige plan y te quedas tu precio mientras sigas. Si no, pasas a Gratis y no se borra nada.'
+           else 'Elige plan en Datos → Tu plan. Si no, pasas a Gratis y no se borra nada.' end,
+      '/tienda?ver=datos#plan');
+    v_n := v_n + 1;
+  end loop;
+  for r in
+    update tienda_planes p set aviso_fin_at = p_ahora
+    where p.prueba_hasta is not null and p.aviso_fin_at is null
+      and p.prueba_hasta <= p_ahora and p.prueba_hasta > p_ahora - interval '3 days'
+      and not (p.pagado_hasta is not null and p.pagado_hasta > p_ahora)
+    returning p.tienda_id
+  loop
+    insert into user_notifications (recipient_id, type, title, body, link)
+    values (r.tienda_id, 'tienda_plan', 'Tu prueba de Tienda+ ha acabado',
+      'Tu escaparate y tu stock siguen igual. El mostrador, las ventas y las cifras vuelven en cuanto elijas plan.',
+      '/tienda?ver=datos#plan');
+    v_n := v_n + 1;
+  end loop;
+  return v_n;
+end;
+$$;
+
+--
 -- Name: tiendas_que_tienen(text, integer); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -10972,6 +11917,129 @@ begin
 end $$;
 
 --
+-- Name: torneo_ciclo(uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.torneo_ciclo(p_torneo uuid) RETURNS jsonb
+    LANGUAGE plpgsql STABLE SECURITY DEFINER
+    SET search_path TO 'public', 'pg_catalog'
+    AS $$
+declare
+  v_uid uuid := auth.uid();
+  v_t tournaments%rowtype;
+  v_mando boolean := false;
+begin
+  select * into v_t from tournaments where id = p_torneo;
+  if not found then return null; end if;
+  -- La misma puerta que la política de lectura de `tournaments`: un borrador
+  -- solo lo ve quien lo creó o el admin del sitio.
+  if v_t.status = 'draft' and v_t.admin_id is distinct from v_uid and not coalesce(torneos_soy_admin(), false) then
+    return null;
+  end if;
+  if v_uid is not null then
+    v_mando := coalesce(torneos_mando(p_torneo), false) or coalesce(torneos_soy_juez(p_torneo), false);
+  end if;
+
+  return jsonb_build_object(
+    'rondas', coalesce((
+      select jsonb_agg(to_jsonb(r) order by r.round_number)
+        from rounds r where r.tournament_id = p_torneo), '[]'::jsonb),
+    'mesas', coalesce((
+      select jsonb_agg(to_jsonb(m))
+        from tournament_matches m join rounds r on r.id = m.round_id
+       where r.tournament_id = p_torneo), '[]'::jsonb),
+    'resultados', coalesce((
+      select jsonb_agg(to_jsonb(x))
+        from match_results x
+        join tournament_matches m on m.id = x.match_id
+        join rounds r on r.id = m.round_id
+       where r.tournament_id = p_torneo), '[]'::jsonb),
+    -- Los reportes, como la política `reportes_ver`: los de tu mesa, o todos
+    -- si llevas o arbitras el torneo. Sin cuenta, ninguno.
+    'reportes', case when v_uid is null then '[]'::jsonb else coalesce((
+      select jsonb_agg(to_jsonb(x))
+        from match_reports x
+        join tournament_matches m on m.id = x.match_id
+        join rounds r on r.id = m.round_id
+       where r.tournament_id = p_torneo
+         and (v_mando or m.player_a_id = v_uid or m.player_b_id = v_uid)), '[]'::jsonb) end,
+    -- Las bajas (1436): solo las columnas que ya son públicas.
+    'bajas', coalesce((
+      select jsonb_agg(jsonb_build_object(
+               'id', i.id, 'user_id', i.user_id, 'status', i.status,
+               'dropped_at', i.dropped_at, 'dropped_after_round_id', i.dropped_after_round_id))
+        from tournament_registrations i where i.tournament_id = p_torneo), '[]'::jsonb)
+  );
+end $$;
+
+--
+-- Name: torneo_difundir(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.torneo_difundir() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public', 'pg_catalog'
+    AS $$
+declare
+  r record;
+  v_torneo uuid;
+  v_fila jsonb;
+begin
+  if TG_OP = 'DELETE' then r := OLD; else r := NEW; end if;
+
+  case TG_TABLE_NAME
+    when 'tournaments' then
+      v_torneo := r.id;
+      v_fila := jsonb_build_object('id', r.id, 'status', r.status, 'current_round_id', r.current_round_id);
+    when 'rounds' then
+      v_torneo := r.tournament_id;
+      v_fila := to_jsonb(r);
+    when 'tournament_matches' then
+      select x.tournament_id into v_torneo from rounds x where x.id = r.round_id;
+      v_fila := to_jsonb(r);
+    when 'match_results' then
+      select x.tournament_id into v_torneo from tournament_matches m join rounds x on x.id = m.round_id where m.id = r.match_id;
+      v_fila := to_jsonb(r);
+    when 'match_reports' then
+      select x.tournament_id into v_torneo from tournament_matches m join rounds x on x.id = m.round_id where m.id = r.match_id;
+      v_fila := jsonb_build_object('match_id', r.match_id);
+    when 'match_messages' then
+      select x.tournament_id into v_torneo from tournament_matches m join rounds x on x.id = m.round_id where m.id = r.match_id;
+      v_fila := jsonb_build_object('match_id', r.match_id);
+    when 'tournament_registrations' then
+      v_torneo := r.tournament_id;
+      v_fila := jsonb_build_object('id', r.id, 'user_id', r.user_id, 'status', r.status,
+                                   'dropped_at', r.dropped_at, 'dropped_after_round_id', r.dropped_after_round_id,
+                                   'entro', r.entrada_at is not null);
+    when 'tournament_updates' then
+      v_torneo := r.tournament_id;
+      v_fila := jsonb_build_object('id', r.id);
+    when 'judge_calls' then
+      v_torneo := r.tournament_id;
+      v_fila := jsonb_build_object('id', r.id, 'match_id', r.match_id, 'created_by', r.created_by, 'status', r.status);
+    when 'judge_messages' then
+      select c.tournament_id into v_torneo from judge_calls c where c.id = r.judge_call_id;
+      v_fila := jsonb_build_object('judge_call_id', r.judge_call_id);
+    else
+      return null;
+  end case;
+
+  if v_torneo is null then return null; end if;
+
+  begin
+    perform realtime.send(
+      jsonb_build_object('t', TG_TABLE_NAME, 'op', TG_OP, 'fila', v_fila),
+      'cambio',
+      'torneo:' || v_torneo::text,
+      true
+    );
+  exception when others then
+    null;
+  end;
+  return null;
+end $$;
+
+--
 -- Name: torneos_adjuntar_repeticion(uuid, text); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -11063,6 +12131,71 @@ begin
 end $$;
 
 --
+-- Name: torneos_cerrar_puerta(uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.torneos_cerrar_puerta(p_torneo uuid) RETURNS integer
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+declare
+  v_t tournaments%rowtype;
+  v_n integer;
+begin
+  if auth.uid() is null or not coalesce(torneos_mando(p_torneo), false) then
+    raise exception 'Solo quien lleva el torneo cierra la puerta.';
+  end if;
+  select * into v_t from tournaments where id = p_torneo;
+  if not found then raise exception 'Torneo no encontrado.'; end if;
+  if v_t.modalidad is distinct from 'presencial' or v_t.inscripcion = 'libre' then return 0; end if;
+  update tournament_registrations
+     set status = 'dropped', dropped_at = now(), dropped_after_round_id = null
+   where tournament_id = p_torneo and status in ('active', 'waitlisted') and entrada_at is null;
+  get diagnostics v_n = row_count;
+  return v_n;
+end $$;
+
+--
+-- Name: torneos_cerrar_tickets_de_mesa(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.torneos_cerrar_tickets_de_mesa() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+begin
+  if new.status in ('finished', 'bye', 'forfeit_a', 'forfeit_b', 'forfeit_both')
+     and old.status is distinct from new.status then
+    update public.judge_calls
+       set status = 'resolved',
+           resolved_at = now(),
+           nota = coalesce(nullif(nota, ''), 'Se cerró solo: la mesa terminó.')
+     where match_id = new.id and status in ('open', 'in_progress');
+  end if;
+  return new;
+end $$;
+
+--
+-- Name: torneos_cerrar_tickets_del_torneo(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.torneos_cerrar_tickets_del_torneo() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+begin
+  if new.status in ('finished', 'cancelled') and old.status is distinct from new.status then
+    update public.judge_calls
+       set status = 'resolved',
+           resolved_at = now(),
+           nota = coalesce(nullif(nota, ''), case when new.status = 'finished'
+             then 'Se cerró solo: el torneo terminó.' else 'Se cerró solo: el torneo se canceló.' end)
+     where tournament_id = new.id and status in ('open', 'in_progress');
+  end if;
+  return new;
+end $$;
+
+--
 -- Name: torneos_checkin(uuid); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -11100,6 +12233,66 @@ begin
 end $$;
 
 --
+-- Name: torneos_crear_siguiente(uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.torneos_crear_siguiente(p_torneo uuid) RETURNS uuid
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public', 'pg_catalog'
+    AS $_$
+declare
+  t tournaments%rowtype;
+  v_serie uuid;
+  v_inicio timestamptz;
+  v_id uuid;
+  v_slug text;
+begin
+  select * into t from tournaments where id = p_torneo;
+  if not found or t.repite is null or t.format <> 'standard' then return null; end if;
+
+  v_serie := coalesce(t.serie_id, t.id);
+  if t.serie_id is null then
+    update tournaments set serie_id = v_serie where id = t.id;
+  end if;
+
+  -- Ya hay uno por delante en la serie (no cancelado): ese es el siguiente.
+  select x.id into v_id from tournaments x
+   where (x.serie_id = v_serie or x.id = v_serie) and x.id <> t.id
+     and x.start_at > t.start_at and x.status <> 'cancelled'
+   order by x.start_at limit 1;
+  if v_id is not null then return v_id; end if;
+
+  v_inicio := torneos_fecha_siguiente(t.start_at, t.repite);
+  -- El slug de siempre (nombre + sufijo): el sufijo viejo fuera, uno nuevo.
+  v_slug := left(regexp_replace(t.slug, '-[a-z0-9]{4,12}$', ''), 80) || '-' || substr(md5(gen_random_uuid()::text), 1, 8);
+
+  insert into tournaments (
+    slug, admin_id, name, description, start_at, status,
+    max_players, swiss_rounds, round_time_minutes, checkin_minutes,
+    swiss_bo, top_cut_bo, top_cut_size, pairing_seed, format,
+    show_opponent_decklists, image_url, decklist_visibility, banner_url,
+    is_official, is_private, prizes, rounds_per_matchday, precio_entrada,
+    modalidad, lugar, direccion, inscripcion, repite, serie_id
+  ) values (
+    v_slug, t.admin_id, t.name, t.description, v_inicio, 'registration_open',
+    t.max_players, t.swiss_rounds, t.round_time_minutes, t.checkin_minutes,
+    t.swiss_bo, t.top_cut_bo, t.top_cut_size,
+    -- Semilla nueva: el sorteo de la ronda 1 no se repite aunque el torneo sí.
+    md5(gen_random_uuid()::text), t.format,
+    t.show_opponent_decklists, t.image_url, t.decklist_visibility, t.banner_url,
+    t.is_official, t.is_private, t.prizes, t.rounds_per_matchday, t.precio_entrada,
+    t.modalidad, t.lugar, t.direccion, t.inscripcion, t.repite, v_serie
+  ) returning id into v_id;
+
+  -- Un torneo con código sigue con el mismo código.
+  insert into tournament_join_codes (tournament_id, code)
+  select v_id, c.code from tournament_join_codes c where c.tournament_id = t.id
+  on conflict do nothing;
+
+  return v_id;
+end $_$;
+
+--
 -- Name: torneos_dar_de_baja(uuid); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -11127,6 +12320,51 @@ begin
      set status = 'dropped', dropped_at = now(), dropped_after_round_id = v_ronda
    where id = p_inscripcion and status = 'active';
   return found;
+end $$;
+
+--
+-- Name: torneos_dar_entrada(uuid, uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.torneos_dar_entrada(p_torneo uuid, p_usuario uuid) RETURNS text
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+declare
+  v_t tournaments%rowtype;
+  v_i tournament_registrations%rowtype;
+  v_ocupadas int;
+begin
+  if auth.uid() is null or not coalesce(torneos_mando(p_torneo), false) then
+    raise exception 'Solo quien lleva el torneo da entrada.';
+  end if;
+  select * into v_t from tournaments where id = p_torneo for update;
+  if not found then raise exception 'Torneo no encontrado.'; end if;
+  if v_t.modalidad is distinct from 'presencial' then raise exception 'Este torneo es online: no tiene puerta.'; end if;
+  if v_t.status in ('finished', 'cancelled') then raise exception 'El torneo ya ha terminado.'; end if;
+  if not exists (select 1 from user_profiles where id = p_usuario) then raise exception 'No existe esa cuenta.'; end if;
+
+  select count(*) into v_ocupadas from tournament_registrations where tournament_id = p_torneo and status = 'active';
+
+  select * into v_i from tournament_registrations where tournament_id = p_torneo and user_id = p_usuario for update;
+  if found then
+    if v_i.status = 'dropped' then raise exception 'Se retiró del torneo: ya no puede volver a entrar.'; end if;
+    if v_i.entrada_at is not null and v_i.status = 'active' then return 'ya_estaba'; end if;
+    if v_i.status = 'waitlisted' and v_t.max_players is not null and v_ocupadas >= v_t.max_players then
+      raise exception 'No quedan plazas: está en la lista de espera.';
+    end if;
+    update tournament_registrations
+       set entrada_at = now(), entrada_por = auth.uid(), status = 'active'
+     where id = v_i.id;
+    return 'entrada';
+  end if;
+
+  if v_t.max_players is not null and v_ocupadas >= v_t.max_players then
+    raise exception 'No quedan plazas.';
+  end if;
+  insert into tournament_registrations (tournament_id, user_id, status, tcg_live_username, entrada_at, entrada_por)
+    values (p_torneo, p_usuario, 'active', '', now(), auth.uid());
+  return 'nuevo';
 end $$;
 
 --
@@ -11212,6 +12450,29 @@ CREATE FUNCTION public.torneos_estoy_inscrito(p_torneo uuid) RETURNS boolean
 $$;
 
 --
+-- Name: torneos_fecha_siguiente(timestamp with time zone, text, timestamp with time zone); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.torneos_fecha_siguiente(p_inicio timestamp with time zone, p_repite text, p_ahora timestamp with time zone DEFAULT now()) RETURNS timestamp with time zone
+    LANGUAGE plpgsql STABLE
+    SET search_path TO 'public', 'pg_catalog'
+    AS $$
+declare
+  v_paso interval := case p_repite when 'semanal' then interval '7 days' when 'quincenal' then interval '14 days' end;
+  v_local timestamp := p_inicio at time zone 'Europe/Madrid';
+  v_vueltas int := 0;
+begin
+  if v_paso is null then return null; end if;
+  loop
+    v_local := v_local + v_paso;
+    v_vueltas := v_vueltas + 1;
+    -- Al menos una hora por delante, para que dé tiempo a apuntarse.
+    exit when (v_local at time zone 'Europe/Madrid') > p_ahora + interval '1 hour' or v_vueltas > 60;
+  end loop;
+  return v_local at time zone 'Europe/Madrid';
+end $$;
+
+--
 -- Name: torneos_inscribirse(uuid, text, boolean, text); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -11228,10 +12489,17 @@ declare
   v_id uuid;
 begin
   if auth.uid() is null then raise exception 'Inicia sesión para inscribirte.'; end if;
-  if coalesce(trim(p_tcg_live), '') = '' then raise exception 'Di tu usuario de TCG Live.'; end if;
 
   select * into v_torneo from tournaments where id = p_torneo for update;
   if not found then raise exception 'Torneo no encontrado.'; end if;
+
+  -- En persona se juega en mesa: el usuario de TCG Live no se pide (1446).
+  if v_torneo.modalidad is distinct from 'presencial' and coalesce(trim(p_tcg_live), '') = '' then
+    raise exception 'Di tu usuario de TCG Live.';
+  end if;
+  if v_torneo.modalidad = 'presencial' and v_torneo.inscripcion = 'organizador' then
+    raise exception 'En este torneo te apunta quien lo organiza, cuando llegas.';
+  end if;
 
   if coalesce(v_torneo.is_private, false) then
     select trim(code) into v_codigo from tournament_join_codes where tournament_id = p_torneo;
@@ -11273,7 +12541,7 @@ begin
   end if;
 
   insert into tournament_registrations (tournament_id, user_id, status, tcg_live_username)
-    values (p_torneo, auth.uid(), v_estado, trim(p_tcg_live))
+    values (p_torneo, auth.uid(), v_estado, coalesce(trim(p_tcg_live), ''))
     returning id into v_id;
   return v_id;
 end $$;
@@ -11292,6 +12560,27 @@ CREATE FUNCTION public.torneos_jornada_con_rondas(p_torneo uuid, p_jornada integ
       and r.round_number between (p_jornada - 1) * greatest(coalesce(t.rounds_per_matchday, 1), 1) + 1
                              and p_jornada * greatest(coalesce(t.rounds_per_matchday, 1), 1)
   )
+$$;
+
+--
+-- Name: torneos_jornada_jugada(uuid, integer); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.torneos_jornada_jugada(p_torneo uuid, p_jornada integer) RETURNS boolean
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+  select coalesce((
+    select count(*) >= greatest(coalesce(t.rounds_per_matchday, 1), 1)
+           and bool_and(r.status = 'finished')
+           and bool_or(r.started_at is not null)
+    from tournaments t
+    join rounds r on r.tournament_id = t.id and r.phase = 'swiss'
+     and r.round_number between (p_jornada - 1) * greatest(coalesce(t.rounds_per_matchday, 1), 1) + 1
+                            and p_jornada * greatest(coalesce(t.rounds_per_matchday, 1), 1)
+    where t.id = p_torneo and t.format = 'league'
+    group by t.rounds_per_matchday
+  ), false)
 $$;
 
 --
@@ -11362,6 +12651,33 @@ begin
   delete from public.tournament_match_replays
    where match_id = p_partida and replay_id = p_repeticion and publica;
   return found;
+end;
+$$;
+
+--
+-- Name: torneos_limpiar_avisos(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.torneos_limpiar_avisos() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+begin
+  if tg_op = 'DELETE' then
+    delete from public.user_notifications
+     where link like '%/torneo?slug=%'
+       and public.slug_de_aviso_de_torneo(link) = old.slug;
+    return old;
+  end if;
+  -- Cancelado: el anuncio de apertura sobra; los demás (el de «se ha
+  -- cancelado», los de rondas ya jugadas) se quedan.
+  if new.status = 'cancelled' and old.status is distinct from 'cancelled' then
+    delete from public.user_notifications
+     where type = 'torneo_apertura'
+       and link like '%/torneo?slug=%'
+       and public.slug_de_aviso_de_torneo(link) = new.slug;
+  end if;
+  return new;
 end;
 $$;
 
@@ -11487,6 +12803,26 @@ begin
 end $$;
 
 --
+-- Name: torneos_quitar_entrada(uuid, uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.torneos_quitar_entrada(p_torneo uuid, p_usuario uuid) RETURNS boolean
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+begin
+  if auth.uid() is null or not coalesce(torneos_mando(p_torneo), false) then
+    raise exception 'Solo quien lleva el torneo quita la entrada.';
+  end if;
+  if exists (select 1 from rounds where tournament_id = p_torneo) then
+    raise exception 'El torneo ya ha empezado.';
+  end if;
+  update tournament_registrations set entrada_at = null, entrada_por = null
+   where tournament_id = p_torneo and user_id = p_usuario;
+  return found;
+end $$;
+
+--
 -- Name: torneos_quitar_lista_jornada(uuid, integer); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -11525,6 +12861,58 @@ begin
   return found;
 end;
 $$;
+
+--
+-- Name: torneos_reclamar_ausencia(uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.torneos_reclamar_ausencia(p_partida uuid) RETURNS text
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public', 'pg_catalog'
+    AS $$
+declare
+  v_m tournament_matches%rowtype;
+  v_r rounds%rowtype;
+  v_min int;
+  v_status text;
+  v_ganador uuid;
+begin
+  select * into v_m from tournament_matches where id = p_partida for update;
+  if not found then raise exception 'Mesa no encontrada.'; end if;
+  select * into v_r from rounds where id = v_m.round_id;
+  -- Los dos jugadores, y quien lleva o arbitra el torneo (1445): el que vino
+  -- puede tener el móvil bloqueado, y el organizador suele tener la ficha
+  -- abierta en el PC. La regla es la misma la pida quien la pida.
+  if auth.uid() is null or (auth.uid() not in (v_m.player_a_id, v_m.player_b_id)
+     and not coalesce(torneos_mando(v_r.tournament_id), false)
+     and not coalesce(torneos_soy_juez(v_r.tournament_id), false)) then
+    raise exception 'Solo los jugadores de la mesa o quien lleva el torneo.';
+  end if;
+  -- Ya cerrada (el barredor o el rival llegaron antes): se dice cómo quedó.
+  if v_m.status <> 'active' then return v_m.status; end if;
+
+  if v_r.status is distinct from 'active' or v_r.started_at is null then return 'pronto'; end if;
+  select coalesce(checkin_minutes, 0) into v_min from tournaments where id = v_r.tournament_id;
+  -- Sin ventana de check-in no se cierra nada desde aquí: lo decide el barredor.
+  if v_min <= 0 then return 'sin_checkin'; end if;
+  if now() <= v_r.started_at + make_interval(mins => v_min) then return 'pronto'; end if;
+  if v_m.check_in_a_at is not null and v_m.check_in_b_at is not null then return 'presentes'; end if;
+
+  -- La regla del barredor (forfeitPorCheckin, SPEC §6.4).
+  if v_m.check_in_a_at is not null then
+    v_status := 'forfeit_b'; v_ganador := v_m.player_a_id;
+  elsif v_m.check_in_b_at is not null then
+    v_status := 'forfeit_a'; v_ganador := v_m.player_b_id;
+  else
+    v_status := 'forfeit_both'; v_ganador := null;
+  end if;
+
+  update tournament_matches set status = v_status, finished_at = now() where id = p_partida;
+  insert into match_results (match_id, result, winner_id, resolved_by, score)
+  values (p_partida, v_status, v_ganador, null, 'check_in')
+  on conflict (match_id) do nothing;
+  return v_status;
+end $$;
 
 --
 -- Name: torneos_repartir_xp(uuid); Type: FUNCTION; Schema: public; Owner: -
@@ -11618,6 +13006,25 @@ end;
 $$;
 
 --
+-- Name: torneos_repetir_al_terminar(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.torneos_repetir_al_terminar() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public', 'pg_catalog'
+    AS $$
+begin
+  -- Que un fallo aquí NUNCA impida terminar el torneo: lo importante es el
+  -- que acaba; el siguiente se puede crear con «Duplicar».
+  begin
+    perform torneos_crear_siguiente(new.id);
+  exception when others then
+    raise warning 'torneos_repetir_al_terminar(%): %', new.id, sqlerrm;
+  end;
+  return null;
+end $$;
+
+--
 -- Name: torneos_reportar(uuid, text, smallint); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -11639,6 +13046,10 @@ declare
   v_gb int := 0;
   v_jugados int := 0;
   v_fila record;
+  v_r rounds%rowtype;
+  v_min int;
+  v_cae text;
+  v_gana uuid;
 begin
   if p_resultado not in ('win','loss','draw') then raise exception 'Resultado inválido.'; end if;
   if p_juego is null or p_juego < 0 or p_juego > 3 then raise exception 'Partida inválida.'; end if;
@@ -11650,6 +13061,33 @@ begin
   end if;
   if v_m.status not in ('active','awaiting_confirmation') then
     raise exception 'Esta mesa ya no admite reportes.';
+  end if;
+
+  -- 1470: SIN CHECK-IN NO HAY RESULTADO. Vencida la ventana de check-in con
+  -- el de alguno sin hacer, la mesa ya está decidida por incomparecencia: se
+  -- cierra aquí con la regla del barredor (forfeitPorCheckin) y de
+  -- torneos_reclamar_ausencia, y el parte NO se apunta. Solo con la mesa
+  -- activa, como el barredor; una mesa esperando confirmación siguió adelante
+  -- con los dos presentes.
+  if v_m.status = 'active' and v_m.player_b_id is not null then
+    select * into v_r from rounds where id = v_m.round_id;
+    select coalesce(checkin_minutes, 0) into v_min from tournaments where id = v_r.tournament_id;
+    if v_min > 0 and v_r.status = 'active' and v_r.started_at is not null
+       and now() > v_r.started_at + make_interval(mins => v_min)
+       and (v_m.check_in_a_at is null or v_m.check_in_b_at is null) then
+      if v_m.check_in_a_at is not null then
+        v_cae := 'forfeit_b'; v_gana := v_m.player_a_id;
+      elsif v_m.check_in_b_at is not null then
+        v_cae := 'forfeit_a'; v_gana := v_m.player_b_id;
+      else
+        v_cae := 'forfeit_both'; v_gana := null;
+      end if;
+      update tournament_matches set status = v_cae, finished_at = now() where id = p_partida;
+      insert into match_results (match_id, result, winner_id, resolved_by, score)
+        values (p_partida, v_cae, v_gana, null, 'check_in')
+        on conflict (match_id) do nothing;
+      return 'sin_checkin';
+    end if;
   end if;
 
   -- Marcar partidas sueltas solo tiene sentido si la mesa se juega al
@@ -11919,6 +13357,166 @@ CREATE FUNCTION public.tp_de_version(p_variante text, p_normal_market numeric, p
 $$;
 
 --
+-- Name: tu_anio_avisar(integer, boolean); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.tu_anio_avisar(p_anio integer DEFAULT 2026, p_siempre boolean DEFAULT false) RETURNS integer
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+declare
+  v_ahora timestamp := now() at time zone 'Europe/Madrid';
+  v_desde timestamptz := make_timestamptz(p_anio, 1, 1, 0, 0, 0, 'Europe/Madrid');
+  v_hasta timestamptz := make_timestamptz(p_anio + 1, 1, 1, 0, 0, 0, 'Europe/Madrid');
+  v_hilo text := 'tu_anio:' || p_anio;
+  v_hechos integer := 0;
+  e record;
+begin
+  if not p_siempre and (
+    v_ahora < make_timestamp(p_anio, 12, 15, 0, 0, 0) or v_ahora >= make_timestamp(p_anio, 12, 22, 0, 0, 0)
+    or extract(hour from v_ahora) < 10 or extract(hour from v_ahora) > 21
+  ) then
+    return 0;
+  end if;
+
+  for e in
+    select g.id, g.nombre, g.campana, g.correo,
+           (select sum(greatest(c.cantidad, 1))::int from public.user_collection c
+             where c.user_id = g.id and c.created_at >= v_desde and c.created_at < v_hasta) as cartas
+    from (
+      select p.id,
+             coalesce(nullif(trim(p.display_name), ''), p.username, '') as nombre,
+             not ('tu_anio' = any (coalesce(p.notification_prefs_disabled, '{}'::text[]))) as campana,
+             not ('tu_anio' = any (coalesce(p.notification_email_disabled, '{}'::text[]))) as correo
+      from public.user_profiles p
+      where p.tipo = 'persona' and not coalesce(p.is_banned, false)
+    ) g
+    where (g.campana or g.correo)
+      and exists (select 1 from public.user_collection c where c.user_id = g.id and c.created_at >= v_desde and c.created_at < v_hasta)
+      and not exists (select 1 from public.email_outbox o where o.recipient_id = g.id and o.thread_key = v_hilo)
+      and not exists (select 1 from public.user_notifications n where n.recipient_id = g.id and n.type = 'tu_anio' and n.created_at >= v_desde)
+    order by g.id
+    limit 400
+  loop
+    if e.campana then
+      insert into public.user_notifications (recipient_id, type, title, body, link)
+      values (e.id, 'tu_anio', 'Tu ' || p_anio || ' en PokeDoc ya está aquí',
+              'Tus cartas del año, tu Pokémon, tu energía y tu forma de coleccionar, en historias.', '/tu-2026?ver=1');
+    end if;
+    if e.correo then
+      insert into public.email_outbox (recipient_id, type, subject, preview, link, thread_key)
+      values (e.id, 'tu_anio',
+              case when e.nombre <> '' then left(e.nombre, 40) || ', tu ' || p_anio || ' en PokeDoc ya está aquí' else 'Tu ' || p_anio || ' en PokeDoc ya está aquí' end,
+              jsonb_build_object('nombre', e.nombre, 'cartas', coalesce(e.cartas, 0), 'anio', p_anio)::text,
+              '/tu-2026?ver=1', v_hilo);
+    end if;
+    v_hechos := v_hechos + 1;
+  end loop;
+
+  return v_hechos;
+end;
+$$;
+
+--
+-- Name: tu_anio_comunidad_calcular(integer, boolean); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.tu_anio_comunidad_calcular(p_anio integer DEFAULT 2026, p_siempre boolean DEFAULT false) RETURNS jsonb
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+declare
+  v_desde timestamptz := make_timestamptz(p_anio, 1, 1, 0, 0, 0, 'Europe/Madrid');
+  v_hasta timestamptz := make_timestamptz(p_anio + 1, 1, 1, 0, 0, 0, 'Europe/Madrid');
+  v_datos jsonb;
+begin
+  if not p_siempre and (now() < make_timestamptz(p_anio, 12, 1, 0, 0, 0, 'Europe/Madrid') or now() > make_timestamptz(p_anio + 1, 1, 20, 0, 0, 0, 'Europe/Madrid')) then
+    return null;
+  end if;
+
+  v_datos := (
+    with lineas as (
+      select c.user_id, c.card_id, c.market, greatest(c.cantidad, 1) as n, c.created_at
+      from public.user_collection c
+      join public.user_profiles p on p.id = c.user_id and p.tipo = 'persona'
+      where c.created_at >= v_desde and c.created_at < v_hasta
+    ),
+    por_persona as (
+      select user_id, sum(n)::int as n from lineas group by user_id
+    ),
+    con_carta as (
+      select l.n, l.created_at, t.id, t.set_id, t.market, t.types, t.dex_ids
+      from lineas l
+      join public.tcg_cards t on t.id = l.card_id and t.market = l.market
+    )
+    select jsonb_build_object(
+      'anio', p_anio,
+      'coleccionistas', (select count(*) from por_persona),
+      'cartas', (select coalesce(sum(n), 0) from por_persona),
+      'cortes', (
+        select jsonb_build_object(
+          'mediana', percentile_disc(0.5) within group (order by n),
+          'top25', percentile_disc(0.75) within group (order by n),
+          'top10', percentile_disc(0.9) within group (order by n),
+          'top5', percentile_disc(0.95) within group (order by n),
+          'top3', percentile_disc(0.97) within group (order by n),
+          'top1', percentile_disc(0.99) within group (order by n)
+        ) from por_persona
+      ),
+      'pokemon', (
+        select coalesce(jsonb_agg(jsonb_build_object('dex', dex, 'cartas', cartas) order by cartas desc, dex), '[]'::jsonb)
+        from (
+          select d as dex, sum(cc.n)::int as cartas
+          from con_carta cc, unnest(cc.dex_ids) d
+          group by d order by cartas desc, d limit 5
+        ) x
+      ),
+      'energias', (
+        select coalesce(jsonb_agg(jsonb_build_object('tipo', tipo, 'cartas', cartas) order by cartas desc, tipo), '[]'::jsonb)
+        from (
+          select cc.types[1] as tipo, sum(cc.n)::int as cartas
+          from con_carta cc
+          where cc.types[1] is not null
+          group by 1 order by cartas desc, 1 limit 5
+        ) x
+      ),
+      'expansiones', (
+        select coalesce(jsonb_agg(jsonb_build_object('set_id', set_id, 'nombre', nombre, 'cartas', cartas) order by cartas desc, set_id), '[]'::jsonb)
+        from (
+          select cc.set_id, max(coalesce(s.name, s.name_en, cc.set_id)) as nombre, sum(cc.n)::int as cartas
+          from con_carta cc
+          left join public.tcg_sets s on s.id = cc.set_id and s.market = cc.market
+          group by cc.set_id order by cartas desc, cc.set_id limit 3
+        ) x
+      ),
+      'meses', (
+        select jsonb_agg(coalesce(m.cartas, 0) order by g.mes)
+        from generate_series(1, 12) as g(mes)
+        left join (
+          select extract(month from (l.created_at at time zone 'Europe/Madrid'))::int as mes, sum(l.n)::int as cartas
+          from lineas l group by 1
+        ) m on m.mes = g.mes
+      ),
+      'carta', (
+        select jsonb_build_object('id', t.id, 'market', t.market, 'set_id', t.set_id, 'local_id', t.local_id, 'name', t.name, 'name_es', t.name_es, 'image_path', t.image_path, 'cartas', x.cartas)
+        from (
+          select cc.id, cc.market, sum(cc.n)::int as cartas
+          from con_carta cc group by cc.id, cc.market order by cartas desc, cc.id limit 1
+        ) x
+        join public.tcg_cards t on t.id = x.id and t.market = x.market
+      )
+    )
+  );
+
+  insert into public.tu_anio_comunidad (anio, datos, calculado)
+  values (p_anio, v_datos, now())
+  on conflict (anio) do update set datos = excluded.datos, calculado = excluded.calculado;
+
+  return v_datos;
+end;
+$$;
+
+--
 -- Name: url_de_imagen_segura(text); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -12155,6 +13753,42 @@ CREATE FUNCTION public.valor_gradeado(p_gradeo text, p_cm jsonb, p_ebay jsonb) R
     (select round(v * public.eur_por_usd(), 2) from eb where v > 0 order by key limit 1)
   );
 $_$;
+
+--
+-- Name: vitales_comparar(integer, boolean); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.vitales_comparar(p_dias integer DEFAULT 7, p_movil boolean DEFAULT true) RETURNS TABLE(path text, visitas bigint, lcp_p75 integer, inp_p75 integer, cls_p75 numeric, visitas_antes bigint, lcp_antes integer, inp_antes integer, cls_antes numeric)
+    LANGUAGE sql STABLE
+    SET search_path TO 'public'
+    AS $$
+  with periodo as (
+    select greatest(1, least(coalesce(p_dias, 7), 45)) as n
+  ),
+  filas as (
+    select
+      v.path, v.lcp_ms, v.inp_ms, v.cls_mil,
+      (v.created_at > now() - make_interval(days => (select n from periodo))) as ahora
+    from page_vitals v
+    where v.created_at > now() - make_interval(days => 2 * (select n from periodo))
+      and (p_movil is null or v.movil = p_movil)
+  )
+  select
+    f.path,
+    count(*) filter (where f.ahora) as visitas,
+    (percentile_cont(0.75) within group (order by f.lcp_ms) filter (where f.ahora))::integer as lcp_p75,
+    (percentile_cont(0.75) within group (order by f.inp_ms) filter (where f.ahora))::integer as inp_p75,
+    round((percentile_cont(0.75) within group (order by f.cls_mil) filter (where f.ahora))::numeric / 1000, 3) as cls_p75,
+    count(*) filter (where not f.ahora) as visitas_antes,
+    (percentile_cont(0.75) within group (order by f.lcp_ms) filter (where not f.ahora))::integer as lcp_antes,
+    (percentile_cont(0.75) within group (order by f.inp_ms) filter (where not f.ahora))::integer as inp_antes,
+    round((percentile_cont(0.75) within group (order by f.cls_mil) filter (where not f.ahora))::numeric / 1000, 3) as cls_antes
+  from filas f
+  group by f.path
+  having count(*) filter (where f.ahora) > 0
+  order by count(*) filter (where f.ahora) desc
+  limit 60
+$$;
 
 --
 -- Name: vitales_resumen(integer); Type: FUNCTION; Schema: public; Owner: -
@@ -12604,7 +14238,6 @@ CREATE TABLE public.content_reports (
     reason text,
     status text DEFAULT 'pending'::text NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
-    CONSTRAINT content_reports_content_type_check CHECK ((content_type = ANY (ARRAY['guide'::text, 'profile_comment'::text, 'guide_comment'::text, 'profile_review'::text, 'private_message'::text, 'forum_post'::text]))),
     CONSTRAINT content_reports_status_check CHECK ((status = ANY (ARRAY['pending'::text, 'reviewed'::text, 'dismissed'::text])))
 );
 
@@ -12764,6 +14397,16 @@ CREATE TABLE public.evento_asistentes (
     evento_id uuid NOT NULL,
     user_id uuid NOT NULL,
     oculto boolean DEFAULT false NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+--
+-- Name: evento_vispera_avisos; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.evento_vispera_avisos (
+    evento_id uuid NOT NULL,
+    user_id uuid NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL
 );
 
@@ -13190,6 +14833,12 @@ CREATE TABLE public.judge_calls (
     resolved_at timestamp with time zone,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     notified_at timestamp with time zone,
+    motivo text,
+    detalle text,
+    nota text,
+    CONSTRAINT judge_calls_detalle_largo CHECK (((detalle IS NULL) OR (char_length(detalle) <= 200))),
+    CONSTRAINT judge_calls_motivo_check CHECK (((motivo IS NULL) OR (motivo = ANY (ARRAY['ausente'::text, 'desconexion'::text, 'resultado'::text, 'reglas'::text, 'otro'::text])))),
+    CONSTRAINT judge_calls_nota_larga CHECK (((nota IS NULL) OR (char_length(nota) <= 300))),
     CONSTRAINT judge_calls_status_check CHECK ((status = ANY (ARRAY['open'::text, 'in_progress'::text, 'resolved'::text])))
 );
 
@@ -13839,6 +15488,25 @@ CREATE TABLE public.tcg_archetypes (
 );
 
 --
+-- Name: tcg_card_colores; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.tcg_card_colores (
+    card_id text NOT NULL,
+    market text DEFAULT 'WEST'::text NOT NULL,
+    huella jsonb,
+    color text,
+    color_admin text,
+    foto text,
+    intentos integer DEFAULT 0 NOT NULL,
+    corregido_por uuid,
+    corregido_at timestamp with time zone,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT tcg_card_colores_color_admin_check CHECK (((color_admin IS NULL) OR (color_admin = ANY (ARRAY['rojo'::text, 'naranja'::text, 'amarillo'::text, 'verde'::text, 'turquesa'::text, 'celeste'::text, 'azul'::text, 'morado'::text, 'rosa'::text, 'marrón'::text, 'multicolor'::text, 'claras'::text, 'oscuras'::text])))),
+    CONSTRAINT tcg_card_colores_color_check CHECK (((color IS NULL) OR (color = ANY (ARRAY['rojo'::text, 'naranja'::text, 'amarillo'::text, 'verde'::text, 'turquesa'::text, 'celeste'::text, 'azul'::text, 'morado'::text, 'rosa'::text, 'marrón'::text, 'multicolor'::text, 'claras'::text, 'oscuras'::text]))))
+);
+
+--
 -- Name: tcg_card_history; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -13853,7 +15521,8 @@ CREATE TABLE public.tcg_card_history (
     cm_low_it numeric(10,2),
     cm_low_ja numeric(10,2),
     tp_market_eur numeric(10,2),
-    origen text
+    origen text,
+    cm_avg30 numeric(10,2)
 );
 
 --
@@ -13868,6 +15537,18 @@ CREATE TABLE public.tcg_card_play (
     tournaments integer DEFAULT 0 NOT NULL,
     archetypes jsonb,
     updated_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+--
+-- Name: tcg_card_ventas_gradeadas; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.tcg_card_ventas_gradeadas (
+    card_id text NOT NULL,
+    market text DEFAULT 'WEST'::text NOT NULL,
+    ventas jsonb DEFAULT '[]'::jsonb NOT NULL,
+    pedido_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT tcg_card_ventas_gradeadas_lista CHECK ((jsonb_typeof(ventas) = 'array'::text))
 );
 
 --
@@ -14163,7 +15844,8 @@ CREATE TABLE public.tcg_set_valor (
     dia date NOT NULL,
     valor_cm numeric,
     valor_tp numeric,
-    origen text DEFAULT 'tcggo'::text NOT NULL
+    origen text DEFAULT 'tcggo'::text NOT NULL,
+    valor_sellado numeric(12,2)
 );
 
 --
@@ -14203,6 +15885,7 @@ CREATE TABLE public.tcg_sets (
     origen text,
     symbol_tcggo text,
     tcggo_gemelos jsonb,
+    logo_serie_tcggo text,
     CONSTRAINT tcg_sets_market_check CHECK ((market = ANY (ARRAY['WEST'::text, 'JP'::text, 'KO'::text, 'CN'::text, 'TW'::text, 'ID'::text, 'TH'::text])))
 );
 
@@ -14358,6 +16041,22 @@ CREATE TABLE public.tienda_lotes (
 );
 
 --
+-- Name: tienda_novedades; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.tienda_novedades (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    tienda_id uuid NOT NULL,
+    texto text NOT NULL,
+    cartas jsonb DEFAULT '[]'::jsonb NOT NULL,
+    avisados integer DEFAULT 0 NOT NULL,
+    borrada_at timestamp with time zone,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT tienda_novedades_cartas_check CHECK (((jsonb_typeof(cartas) = 'array'::text) AND (jsonb_array_length(cartas) <= 6))),
+    CONSTRAINT tienda_novedades_texto_check CHECK (((char_length(btrim(texto)) >= 1) AND (char_length(btrim(texto)) <= 280)))
+);
+
+--
 -- Name: tienda_ofertas; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -14398,6 +16097,28 @@ CREATE TABLE public.tienda_ofertas (
     CONSTRAINT tienda_ofertas_seguimiento CHECK (((seguimiento IS NULL) OR (char_length(seguimiento) <= 80))),
     CONSTRAINT tienda_ofertas_turno CHECK ((turno = ANY (ARRAY['tienda'::text, 'comprador'::text]))),
     CONSTRAINT tienda_ofertas_unidades CHECK (((unidades >= 1) AND (unidades <= 99)))
+);
+
+--
+-- Name: tienda_planes; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.tienda_planes (
+    tienda_id uuid NOT NULL,
+    plan text DEFAULT 'gratis'::text NOT NULL,
+    prueba_hasta timestamp with time zone,
+    pagado_hasta timestamp with time zone,
+    fundadora boolean DEFAULT false NOT NULL,
+    se_queda text,
+    se_queda_at timestamp with time zone,
+    nota text,
+    aviso_7_at timestamp with time zone,
+    aviso_fin_at timestamp with time zone,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT tienda_planes_nota CHECK (((nota IS NULL) OR (char_length(nota) <= 300))),
+    CONSTRAINT tienda_planes_plan CHECK ((plan = ANY (ARRAY['gratis'::text, 'puesto'::text, 'tienda'::text, 'tienda_mas'::text]))),
+    CONSTRAINT tienda_planes_se_queda CHECK (((se_queda IS NULL) OR (se_queda = ANY (ARRAY['puesto'::text, 'tienda'::text, 'tienda_mas'::text]))))
 );
 
 --
@@ -14716,6 +16437,8 @@ CREATE TABLE public.tournament_registrations (
     dropped_at timestamp with time zone,
     dropped_after_round_id uuid,
     participation_confirmed_at timestamp with time zone,
+    entrada_at timestamp with time zone,
+    entrada_por uuid,
     CONSTRAINT tournament_registrations_status_check CHECK ((status = ANY (ARRAY['active'::text, 'dropped'::text, 'waitlisted'::text])))
 );
 
@@ -14790,12 +16513,23 @@ CREATE TABLE public.tournaments (
     xp_awarded_at timestamp with time zone,
     rounds_per_matchday integer DEFAULT 1 NOT NULL,
     precio_entrada numeric(8,2),
+    modalidad text DEFAULT 'online'::text NOT NULL,
+    lugar text,
+    direccion text,
+    inscripcion text DEFAULT 'libre'::text NOT NULL,
+    repite text,
+    serie_id uuid,
     CONSTRAINT tournaments_checkin_minutes_check CHECK (((checkin_minutes >= 0) AND (checkin_minutes <= 30))),
     CONSTRAINT tournaments_decklist_visibility_check CHECK ((decklist_visibility = ANY (ARRAY['en_juego'::text, 'al_terminar'::text, 'nunca'::text]))),
+    CONSTRAINT tournaments_direccion_largo CHECK (((direccion IS NULL) OR (char_length(direccion) <= 160))),
     CONSTRAINT tournaments_format_check CHECK ((format = ANY (ARRAY['standard'::text, 'league'::text]))),
+    CONSTRAINT tournaments_inscripcion_check CHECK ((inscripcion = ANY (ARRAY['pedir'::text, 'organizador'::text, 'libre'::text]))),
+    CONSTRAINT tournaments_lugar_largo CHECK (((lugar IS NULL) OR (char_length(lugar) <= 80))),
     CONSTRAINT tournaments_max_players_check CHECK (((max_players IS NULL) OR ((max_players >= 4) AND (max_players <= 2048)))),
+    CONSTRAINT tournaments_modalidad_check CHECK ((modalidad = ANY (ARRAY['online'::text, 'presencial'::text]))),
     CONSTRAINT tournaments_precio_entrada_ok CHECK (((precio_entrada IS NULL) OR ((precio_entrada >= (0)::numeric) AND (precio_entrada <= (1000)::numeric)))),
     CONSTRAINT tournaments_prizes_check CHECK (((prizes IS NULL) OR public.premios_bien_formados(prizes))),
+    CONSTRAINT tournaments_repite_ok CHECK (((repite IS NULL) OR ((repite = ANY (ARRAY['semanal'::text, 'quincenal'::text])) AND (format = 'standard'::text)))),
     CONSTRAINT tournaments_round_time_minutes_check CHECK (((round_time_minutes >= 5) AND (round_time_minutes <= 120))),
     CONSTRAINT tournaments_rounds_per_matchday_check CHECK (((rounds_per_matchday >= 1) AND (rounds_per_matchday <= 5))),
     CONSTRAINT tournaments_status_check CHECK ((status = ANY (ARRAY['draft'::text, 'registration_open'::text, 'registration_closed'::text, 'in_progress'::text, 'finished'::text, 'cancelled'::text]))),
@@ -14861,6 +16595,29 @@ CREATE TABLE public.trade_offer_items (
     pedida boolean DEFAULT false NOT NULL,
     CONSTRAINT trade_offer_items_cantidad_check CHECK (((cantidad >= 1) AND (cantidad <= 99))),
     CONSTRAINT trade_offer_items_precio_check CHECK (((precio IS NULL) OR (precio >= (0)::numeric)))
+);
+
+--
+-- Name: tu_anio_comunidad; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.tu_anio_comunidad (
+    anio integer NOT NULL,
+    datos jsonb NOT NULL,
+    calculado timestamp with time zone DEFAULT now() NOT NULL
+);
+
+--
+-- Name: tu_anio_publico; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.tu_anio_publico (
+    user_id uuid NOT NULL,
+    anio integer NOT NULL,
+    resumen jsonb NOT NULL,
+    actualizado timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT tu_anio_publico_anio_check CHECK (((anio >= 2026) AND (anio <= 2100))),
+    CONSTRAINT tu_anio_publico_resumen_check CHECK (((jsonb_typeof(resumen) = 'object'::text) AND (pg_column_size(resumen) < 16384)))
 );
 
 --
@@ -15047,7 +16804,8 @@ CREATE TABLE public.user_privado (
     saved_guides uuid[] DEFAULT '{}'::uuid[] NOT NULL,
     referred_by uuid,
     email_unsubscribe_token uuid DEFAULT gen_random_uuid() NOT NULL,
-    updated_at timestamp with time zone DEFAULT now() NOT NULL
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    premio_padrino_at timestamp with time zone
 );
 
 --
@@ -15380,6 +17138,13 @@ ALTER TABLE ONLY public.collection_folders
     ADD CONSTRAINT collection_folders_pkey PRIMARY KEY (id);
 
 --
+-- Name: content_reports content_reports_content_type_check; Type: CHECK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE public.content_reports
+    ADD CONSTRAINT content_reports_content_type_check CHECK ((content_type = ANY (ARRAY['guide'::text, 'profile_comment'::text, 'guide_comment'::text, 'profile_review'::text, 'private_message'::text, 'forum_post'::text, 'trade_offer'::text]))) NOT VALID;
+
+--
 -- Name: content_reports content_reports_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -15462,6 +17227,13 @@ ALTER TABLE ONLY public.enlaces_rotos
 
 ALTER TABLE ONLY public.evento_asistentes
     ADD CONSTRAINT evento_asistentes_pkey PRIMARY KEY (evento_id, user_id);
+
+--
+-- Name: evento_vispera_avisos evento_vispera_avisos_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.evento_vispera_avisos
+    ADD CONSTRAINT evento_vispera_avisos_pkey PRIMARY KEY (evento_id, user_id);
 
 --
 -- Name: eventos eventos_pkey; Type: CONSTRAINT; Schema: public; Owner: -
@@ -16003,6 +17775,13 @@ ALTER TABLE ONLY public.tcg_archetypes
     ADD CONSTRAINT tcg_archetypes_pkey PRIMARY KEY (id);
 
 --
+-- Name: tcg_card_colores tcg_card_colores_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.tcg_card_colores
+    ADD CONSTRAINT tcg_card_colores_pkey PRIMARY KEY (card_id, market);
+
+--
 -- Name: tcg_card_history tcg_card_history_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -16022,6 +17801,13 @@ ALTER TABLE ONLY public.tcg_card_play
 
 ALTER TABLE ONLY public.tcg_card_prices
     ADD CONSTRAINT tcg_card_prices_pkey PRIMARY KEY (card_id);
+
+--
+-- Name: tcg_card_ventas_gradeadas tcg_card_ventas_gradeadas_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.tcg_card_ventas_gradeadas
+    ADD CONSTRAINT tcg_card_ventas_gradeadas_pkey PRIMARY KEY (card_id, market);
 
 --
 -- Name: tcg_card_versions tcg_card_versions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
@@ -16171,11 +17957,25 @@ ALTER TABLE ONLY public.tienda_lotes
     ADD CONSTRAINT tienda_lotes_pkey PRIMARY KEY (id);
 
 --
+-- Name: tienda_novedades tienda_novedades_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.tienda_novedades
+    ADD CONSTRAINT tienda_novedades_pkey PRIMARY KEY (id);
+
+--
 -- Name: tienda_ofertas tienda_ofertas_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.tienda_ofertas
     ADD CONSTRAINT tienda_ofertas_pkey PRIMARY KEY (id);
+
+--
+-- Name: tienda_planes tienda_planes_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.tienda_planes
+    ADD CONSTRAINT tienda_planes_pkey PRIMARY KEY (tienda_id);
 
 --
 -- Name: tienda_reservas tienda_reservas_pkey; Type: CONSTRAINT; Schema: public; Owner: -
@@ -16395,6 +18195,20 @@ ALTER TABLE ONLY public.trade_offers
     ADD CONSTRAINT trade_offers_pkey PRIMARY KEY (id);
 
 --
+-- Name: tu_anio_comunidad tu_anio_comunidad_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.tu_anio_comunidad
+    ADD CONSTRAINT tu_anio_comunidad_pkey PRIMARY KEY (anio);
+
+--
+-- Name: tu_anio_publico tu_anio_publico_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.tu_anio_publico
+    ADD CONSTRAINT tu_anio_publico_pkey PRIMARY KEY (user_id, anio);
+
+--
 -- Name: user_albums user_albums_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -16586,6 +18400,12 @@ CREATE INDEX avisos_en_marcha ON public.avisos USING btree (publicado, hasta);
 --
 
 CREATE INDEX busquedas_created_at_idx ON public.busquedas USING btree (created_at);
+
+--
+-- Name: client_errors_estado_mensaje; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX client_errors_estado_mensaje ON public.client_errors USING btree (status, message);
 
 --
 -- Name: collab_applications_status_idx; Type: INDEX; Schema: public; Owner: -
@@ -17344,6 +19164,12 @@ CREATE INDEX tienda_lotes_ticket_idx ON public.tienda_lotes USING btree (compra_
 CREATE INDEX tienda_lotes_tienda_idx ON public.tienda_lotes USING btree (tienda_id, creado_el DESC);
 
 --
+-- Name: tienda_novedades_tienda_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX tienda_novedades_tienda_idx ON public.tienda_novedades USING btree (tienda_id, created_at DESC);
+
+--
 -- Name: tienda_ofertas_comprador_idx; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -17444,6 +19270,12 @@ CREATE INDEX tournament_updates_torneo_idx ON public.tournament_updates USING bt
 --
 
 CREATE INDEX tournaments_privados ON public.tournaments USING btree (is_private) WHERE is_private;
+
+--
+-- Name: tournaments_serie; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX tournaments_serie ON public.tournaments USING btree (serie_id) WHERE (serie_id IS NOT NULL);
 
 --
 -- Name: tournaments_telegram_pendientes; Type: INDEX; Schema: public; Owner: -
@@ -17704,6 +19536,12 @@ CREATE TRIGGER comment_reply_email AFTER INSERT ON public.guide_comments FOR EAC
 CREATE TRIGGER course_attempts_medalla BEFORE INSERT OR UPDATE ON public.course_attempts FOR EACH ROW EXECUTE FUNCTION public.course_attempt_medalla();
 
 --
+-- Name: user_wants deseos_avisar; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER deseos_avisar AFTER INSERT ON public.user_wants FOR EACH ROW EXECUTE FUNCTION public.deseos_avisar();
+
+--
 -- Name: forum_posts forum_post_email; Type: TRIGGER; Schema: public; Owner: -
 --
 
@@ -17798,6 +19636,84 @@ CREATE TRIGGER replays_tocar BEFORE UPDATE ON public.replays FOR EACH ROW EXECUT
 --
 
 CREATE TRIGGER replays_tope BEFORE INSERT ON public.replays FOR EACH ROW EXECUTE FUNCTION public.replays_tope();
+
+--
+-- Name: tournaments tickets_al_acabar_torneo; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER tickets_al_acabar_torneo AFTER UPDATE OF status ON public.tournaments FOR EACH ROW EXECUTE FUNCTION public.torneos_cerrar_tickets_del_torneo();
+
+--
+-- Name: tournament_matches tickets_al_cerrar_mesa; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER tickets_al_cerrar_mesa AFTER UPDATE OF status ON public.tournament_matches FOR EACH ROW EXECUTE FUNCTION public.torneos_cerrar_tickets_de_mesa();
+
+--
+-- Name: judge_calls torneo_difundir; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER torneo_difundir AFTER INSERT OR UPDATE ON public.judge_calls FOR EACH ROW EXECUTE FUNCTION public.torneo_difundir();
+
+--
+-- Name: judge_messages torneo_difundir; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER torneo_difundir AFTER INSERT ON public.judge_messages FOR EACH ROW EXECUTE FUNCTION public.torneo_difundir();
+
+--
+-- Name: match_messages torneo_difundir; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER torneo_difundir AFTER INSERT ON public.match_messages FOR EACH ROW EXECUTE FUNCTION public.torneo_difundir();
+
+--
+-- Name: match_reports torneo_difundir; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER torneo_difundir AFTER INSERT OR DELETE OR UPDATE ON public.match_reports FOR EACH ROW EXECUTE FUNCTION public.torneo_difundir();
+
+--
+-- Name: match_results torneo_difundir; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER torneo_difundir AFTER INSERT OR DELETE OR UPDATE ON public.match_results FOR EACH ROW EXECUTE FUNCTION public.torneo_difundir();
+
+--
+-- Name: rounds torneo_difundir; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER torneo_difundir AFTER INSERT OR DELETE OR UPDATE ON public.rounds FOR EACH ROW EXECUTE FUNCTION public.torneo_difundir();
+
+--
+-- Name: tournament_matches torneo_difundir; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER torneo_difundir AFTER INSERT OR DELETE OR UPDATE ON public.tournament_matches FOR EACH ROW EXECUTE FUNCTION public.torneo_difundir();
+
+--
+-- Name: tournament_registrations torneo_difundir; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER torneo_difundir AFTER INSERT OR DELETE OR UPDATE ON public.tournament_registrations FOR EACH ROW EXECUTE FUNCTION public.torneo_difundir();
+
+--
+-- Name: tournament_updates torneo_difundir; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER torneo_difundir AFTER INSERT OR DELETE OR UPDATE ON public.tournament_updates FOR EACH ROW EXECUTE FUNCTION public.torneo_difundir();
+
+--
+-- Name: tournaments torneo_difundir; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER torneo_difundir AFTER UPDATE OF status, current_round_id ON public.tournaments FOR EACH ROW EXECUTE FUNCTION public.torneo_difundir();
+
+--
+-- Name: trade_offers trg_cambio_congelado; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_cambio_congelado BEFORE UPDATE ON public.trade_offers FOR EACH ROW EXECUTE FUNCTION public.cambio_congelado();
 
 --
 -- Name: user_cumple trg_cumple_al_perfil; Type: TRIGGER; Schema: public; Owner: -
@@ -17944,6 +19860,12 @@ CREATE TRIGGER trg_mensaje_respuesta BEFORE INSERT OR UPDATE OF reply_to_id ON p
 CREATE TRIGGER trg_perfil_guarda_columnas BEFORE INSERT OR UPDATE ON public.user_profiles FOR EACH ROW EXECUTE FUNCTION public.perfil_guarda_columnas();
 
 --
+-- Name: retos_resultados trg_premio_padrino; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_premio_padrino AFTER INSERT ON public.retos_resultados FOR EACH ROW EXECUTE FUNCTION public.premio_padrino_al_jugar();
+
+--
 -- Name: user_profiles trg_privado_al_nacer; Type: TRIGGER; Schema: public; Owner: -
 --
 
@@ -17968,10 +19890,34 @@ CREATE TRIGGER trg_tienda_fotos_subidas AFTER INSERT OR UPDATE OF frente, dorso 
 CREATE TRIGGER trg_tienda_guarda_tipo BEFORE INSERT OR UPDATE ON public.user_profiles FOR EACH ROW EXECUTE FUNCTION public.tienda_guarda_tipo();
 
 --
+-- Name: tiendas trg_tienda_planes_al_nacer; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_tienda_planes_al_nacer AFTER INSERT ON public.tiendas FOR EACH ROW EXECUTE FUNCTION public.tienda_planes_al_nacer();
+
+--
 -- Name: tienda_stock trg_tienda_stock_tope_destacadas; Type: TRIGGER; Schema: public; Owner: -
 --
 
 CREATE TRIGGER trg_tienda_stock_tope_destacadas BEFORE INSERT OR UPDATE OF destacada ON public.tienda_stock FOR EACH ROW EXECUTE FUNCTION public.tienda_stock_tope_destacadas();
+
+--
+-- Name: tournaments trg_torneos_limpiar_avisos_borrado; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_torneos_limpiar_avisos_borrado AFTER DELETE ON public.tournaments FOR EACH ROW EXECUTE FUNCTION public.torneos_limpiar_avisos();
+
+--
+-- Name: tournaments trg_torneos_limpiar_avisos_cancelado; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_torneos_limpiar_avisos_cancelado AFTER UPDATE OF status ON public.tournaments FOR EACH ROW EXECUTE FUNCTION public.torneos_limpiar_avisos();
+
+--
+-- Name: tournaments trg_torneos_repetir; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER trg_torneos_repetir AFTER UPDATE OF status ON public.tournaments FOR EACH ROW WHEN (((new.status = 'finished'::text) AND (old.status IS DISTINCT FROM 'finished'::text) AND (new.repite IS NOT NULL))) EXECUTE FUNCTION public.torneos_repetir_al_terminar();
 
 --
 -- Name: tournaments trg_torneos_solo_admin_marca_oficial; Type: TRIGGER; Schema: public; Owner: -
@@ -18247,6 +20193,20 @@ ALTER TABLE ONLY public.evento_asistentes
 
 ALTER TABLE ONLY public.evento_asistentes
     ADD CONSTRAINT evento_asistentes_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+
+--
+-- Name: evento_vispera_avisos evento_vispera_avisos_evento_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.evento_vispera_avisos
+    ADD CONSTRAINT evento_vispera_avisos_evento_id_fkey FOREIGN KEY (evento_id) REFERENCES public.eventos(id) ON DELETE CASCADE;
+
+--
+-- Name: evento_vispera_avisos evento_vispera_avisos_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.evento_vispera_avisos
+    ADD CONSTRAINT evento_vispera_avisos_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
 
 --
 -- Name: eventos eventos_creado_por_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
@@ -19082,6 +21042,13 @@ ALTER TABLE ONLY public.tienda_lotes
     ADD CONSTRAINT tienda_lotes_tienda_id_fkey FOREIGN KEY (tienda_id) REFERENCES auth.users(id) ON DELETE CASCADE;
 
 --
+-- Name: tienda_novedades tienda_novedades_tienda_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.tienda_novedades
+    ADD CONSTRAINT tienda_novedades_tienda_id_fkey FOREIGN KEY (tienda_id) REFERENCES public.user_profiles(id) ON DELETE CASCADE;
+
+--
 -- Name: tienda_ofertas tienda_ofertas_comprador_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -19108,6 +21075,13 @@ ALTER TABLE ONLY public.tienda_ofertas
 
 ALTER TABLE ONLY public.tienda_ofertas
     ADD CONSTRAINT tienda_ofertas_tienda_id_fkey FOREIGN KEY (tienda_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+
+--
+-- Name: tienda_planes tienda_planes_tienda_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.tienda_planes
+    ADD CONSTRAINT tienda_planes_tienda_id_fkey FOREIGN KEY (tienda_id) REFERENCES public.user_profiles(id) ON DELETE CASCADE;
 
 --
 -- Name: tienda_reservas tienda_reservas_para_usuario_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
@@ -19451,6 +21425,13 @@ ALTER TABLE ONLY public.trade_offers
 
 ALTER TABLE ONLY public.trade_offers
     ADD CONSTRAINT trade_offers_para_fkey FOREIGN KEY (para) REFERENCES auth.users(id) ON DELETE CASCADE;
+
+--
+-- Name: tu_anio_publico tu_anio_publico_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.tu_anio_publico
+    ADD CONSTRAINT tu_anio_publico_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
 
 --
 -- Name: user_albums user_albums_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
@@ -20135,6 +22116,12 @@ ALTER TABLE public.evento_asistentes ENABLE ROW LEVEL SECURITY;
 CREATE POLICY evento_asistentes_mias ON public.evento_asistentes FOR SELECT TO authenticated USING ((user_id = auth.uid()));
 
 --
+-- Name: evento_vispera_avisos; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.evento_vispera_avisos ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: eventos; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -20731,6 +22718,14 @@ CREATE POLICY "listas: las mias" ON public.user_want_lists TO authenticated USIN
 CREATE POLICY "listas: lo mio" ON public.user_want_list_items TO authenticated USING ((user_id = auth.uid())) WITH CHECK (((user_id = auth.uid()) AND (EXISTS ( SELECT 1
    FROM public.user_want_lists l
   WHERE ((l.id = user_want_list_items.list_id) AND (l.user_id = auth.uid()))))));
+
+--
+-- Name: tournament_matchday_decklists listas_jornada_jugada_ver; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY listas_jornada_jugada_ver ON public.tournament_matchday_decklists FOR SELECT TO anon, authenticated USING (((EXISTS ( SELECT 1
+   FROM public.tournaments t
+  WHERE ((t.id = tournament_matchday_decklists.tournament_id) AND (COALESCE(t.decklist_visibility, 'al_terminar'::text) <> 'nunca'::text)))) AND public.torneos_jornada_jugada(tournament_id, matchday)));
 
 --
 -- Name: tournament_matchday_decklists listas_jornada_ver; Type: POLICY; Schema: public; Owner: -
@@ -21357,6 +23352,18 @@ CREATE POLICY tablon_leer ON public.tournament_updates FOR SELECT TO anon, authe
 ALTER TABLE public.tcg_archetypes ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: tcg_card_colores; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.tcg_card_colores ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: tcg_card_colores tcg_card_colores: leer; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY "tcg_card_colores: leer" ON public.tcg_card_colores FOR SELECT USING (true);
+
+--
 -- Name: tcg_card_history; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -21391,6 +23398,12 @@ ALTER TABLE public.tcg_card_prices ENABLE ROW LEVEL SECURITY;
 --
 
 CREATE POLICY tcg_card_prices_leer ON public.tcg_card_prices FOR SELECT USING (true);
+
+--
+-- Name: tcg_card_ventas_gradeadas; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.tcg_card_ventas_gradeadas ENABLE ROW LEVEL SECURITY;
 
 --
 -- Name: tcg_card_versions; Type: ROW SECURITY; Schema: public; Owner: -
@@ -21627,6 +23640,18 @@ ALTER TABLE public.tienda_lotes ENABLE ROW LEVEL SECURITY;
 CREATE POLICY tienda_lotes_suyos ON public.tienda_lotes FOR SELECT TO authenticated USING ((tienda_id = auth.uid()));
 
 --
+-- Name: tienda_novedades; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.tienda_novedades ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: tienda_novedades tienda_novedades_leer; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tienda_novedades_leer ON public.tienda_novedades FOR SELECT TO anon, authenticated USING ((borrada_at IS NULL));
+
+--
 -- Name: tienda_ofertas; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -21637,6 +23662,18 @@ ALTER TABLE public.tienda_ofertas ENABLE ROW LEVEL SECURITY;
 --
 
 CREATE POLICY tienda_ofertas_las_suyas ON public.tienda_ofertas FOR SELECT TO authenticated USING (((tienda_id = auth.uid()) OR (comprador_id = auth.uid())));
+
+--
+-- Name: tienda_planes; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.tienda_planes ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: tienda_planes tienda_planes_leer; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tienda_planes_leer ON public.tienda_planes FOR SELECT TO authenticated USING (((tienda_id = auth.uid()) OR COALESCE(public.is_admin(), false)));
 
 --
 -- Name: tienda_reservas; Type: ROW SECURITY; Schema: public; Owner: -
@@ -22000,10 +24037,60 @@ CREATE POLICY trade_offer_items_ver ON public.trade_offer_items FOR SELECT TO au
 ALTER TABLE public.trade_offers ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: trade_offers trade_offers_admin_reportados; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY trade_offers_admin_reportados ON public.trade_offers FOR SELECT USING ((public.is_admin() AND (EXISTS ( SELECT 1
+   FROM public.content_reports r
+  WHERE ((r.content_type = 'trade_offer'::text) AND (r.content_id = trade_offers.id))))));
+
+--
 -- Name: trade_offers trade_offers_ver; Type: POLICY; Schema: public; Owner: -
 --
 
 CREATE POLICY trade_offers_ver ON public.trade_offers FOR SELECT TO authenticated USING (((auth.uid() = de) OR (auth.uid() = para)));
+
+--
+-- Name: tu_anio_comunidad; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.tu_anio_comunidad ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: tu_anio_comunidad tu_anio_comunidad_leer; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tu_anio_comunidad_leer ON public.tu_anio_comunidad FOR SELECT USING (true);
+
+--
+-- Name: tu_anio_publico; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.tu_anio_publico ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: tu_anio_publico tu_anio_publico_cambiar; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tu_anio_publico_cambiar ON public.tu_anio_publico FOR UPDATE TO authenticated USING ((auth.uid() = user_id)) WITH CHECK ((auth.uid() = user_id));
+
+--
+-- Name: tu_anio_publico tu_anio_publico_leer; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tu_anio_publico_leer ON public.tu_anio_publico FOR SELECT USING (true);
+
+--
+-- Name: tu_anio_publico tu_anio_publico_poner; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tu_anio_publico_poner ON public.tu_anio_publico FOR INSERT TO authenticated WITH CHECK ((auth.uid() = user_id));
+
+--
+-- Name: tu_anio_publico tu_anio_publico_quitar; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tu_anio_publico_quitar ON public.tu_anio_publico FOR DELETE TO authenticated USING ((auth.uid() = user_id));
 
 --
 -- Name: user_albums; Type: ROW SECURITY; Schema: public; Owner: -
@@ -22437,6 +24524,13 @@ REVOKE ALL ON FUNCTION public.admin_aviso_sortear(p_aviso uuid) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.admin_aviso_sortear(p_aviso uuid) TO authenticated;
 
 --
+-- Name: FUNCTION admin_color_corregir(p_card text, p_market text, p_color text); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.admin_color_corregir(p_card text, p_market text, p_color text) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.admin_color_corregir(p_card text, p_market text, p_color text) TO authenticated;
+
+--
 -- Name: FUNCTION admin_correo_prueba(p_tipo text, p_asunto text, p_cita text, p_enlace text); Type: ACL; Schema: public; Owner: -
 --
 
@@ -22477,6 +24571,13 @@ GRANT ALL ON FUNCTION public.admin_moderar_quitar(p_usuario uuid, p_que text) TO
 
 REVOKE ALL ON FUNCTION public.admin_tienda_de_pruebas(p_tienda uuid, p_si boolean) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.admin_tienda_de_pruebas(p_tienda uuid, p_si boolean) TO authenticated;
+
+--
+-- Name: FUNCTION admin_tienda_plan(p_tienda uuid, p_cambios jsonb); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.admin_tienda_plan(p_tienda uuid, p_cambios jsonb) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.admin_tienda_plan(p_tienda uuid, p_cambios jsonb) TO authenticated;
 
 --
 -- Name: FUNCTION adviento_abrir(p_dia integer); Type: ACL; Schema: public; Owner: -
@@ -22570,11 +24671,11 @@ GRANT ALL ON FUNCTION public.cambio_aceptar(p_oferta uuid, p_envio text) TO auth
 REVOKE ALL ON FUNCTION public.cambio_avisar(p_oferta uuid, p_de uuid, p_para uuid, p_tipo text, p_titulo text, p_texto text) FROM PUBLIC;
 
 --
--- Name: FUNCTION cambio_cobro_poner(p_oferta uuid, p_dato text); Type: ACL; Schema: public; Owner: -
+-- Name: FUNCTION cambio_cobro_poner(p_oferta uuid, p_dato text, p_como text); Type: ACL; Schema: public; Owner: -
 --
 
-REVOKE ALL ON FUNCTION public.cambio_cobro_poner(p_oferta uuid, p_dato text) FROM PUBLIC;
-GRANT ALL ON FUNCTION public.cambio_cobro_poner(p_oferta uuid, p_dato text) TO authenticated;
+REVOKE ALL ON FUNCTION public.cambio_cobro_poner(p_oferta uuid, p_dato text, p_como text) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.cambio_cobro_poner(p_oferta uuid, p_dato text, p_como text) TO authenticated;
 
 --
 -- Name: FUNCTION cambio_cobros(p_ofertas uuid[]); Type: ACL; Schema: public; Owner: -
@@ -22677,6 +24778,27 @@ REVOKE ALL ON FUNCTION public.cambio_marcar(p_otro uuid) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.cambio_mover(p_oferta uuid) FROM PUBLIC;
 
 --
+-- Name: FUNCTION cambio_pagado(p_oferta uuid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.cambio_pagado(p_oferta uuid) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.cambio_pagado(p_oferta uuid) TO authenticated;
+
+--
+-- Name: FUNCTION cambio_problema(p_oferta uuid, p_motivo text, p_texto text); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.cambio_problema(p_oferta uuid, p_motivo text, p_texto text) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.cambio_problema(p_oferta uuid, p_motivo text, p_texto text) TO authenticated;
+
+--
+-- Name: FUNCTION cambio_problema_resolver(p_oferta uuid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.cambio_problema_resolver(p_oferta uuid) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.cambio_problema_resolver(p_oferta uuid) TO authenticated;
+
+--
 -- Name: FUNCTION cambio_proponer(p_para uuid, p_items jsonb, p_dinero numeric, p_paga text, p_como text, p_nota text, p_anterior uuid); Type: ACL; Schema: public; Owner: -
 --
 
@@ -22708,6 +24830,13 @@ REVOKE ALL ON FUNCTION public.cambio_reservadas_linea(p_linea uuid) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.cambio_sin_esperar(p_oferta uuid) FROM PUBLIC;
 
 --
+-- Name: FUNCTION cambio_toque(p_oferta uuid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.cambio_toque(p_oferta uuid) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.cambio_toque(p_oferta uuid) TO authenticated;
+
+--
 -- Name: FUNCTION cambio_valorar(p_id uuid, p_valor text, p_nota text); Type: ACL; Schema: public; Owner: -
 --
 
@@ -22719,6 +24848,12 @@ GRANT ALL ON FUNCTION public.cambio_valorar(p_id uuid, p_valor text, p_nota text
 
 GRANT ALL ON FUNCTION public.cambios_de(p_user uuid) TO anon;
 GRANT ALL ON FUNCTION public.cambios_de(p_user uuid) TO authenticated;
+
+--
+-- Name: FUNCTION cambios_recordar(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.cambios_recordar() FROM PUBLIC;
 
 --
 -- Name: FUNCTION cambios_reservadas(p_cards text[]); Type: ACL; Schema: public; Owner: -
@@ -22954,6 +25089,18 @@ GRANT ALL ON FUNCTION public.cuenta_pedir_borrado(p_motivo text) TO authenticate
 REVOKE ALL ON FUNCTION public.cuentas_borrar_vencidas() FROM PUBLIC;
 
 --
+-- Name: FUNCTION descartar_errores(p_mensaje text); Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON FUNCTION public.descartar_errores(p_mensaje text) TO authenticated;
+
+--
+-- Name: FUNCTION deseos_avisar(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.deseos_avisar() FROM PUBLIC;
+
+--
 -- Name: FUNCTION email_outbox_errores(); Type: ACL; Schema: public; Owner: -
 --
 
@@ -22996,6 +25143,25 @@ REVOKE ALL ON FUNCTION public.enlaces_cortos_quien() FROM PUBLIC;
 --
 
 REVOKE ALL ON FUNCTION public.enqueue_email(p_recipient uuid, p_type text, p_subject text, p_preview text, p_link text, p_thread_key text) FROM PUBLIC;
+
+--
+-- Name: FUNCTION errores_agrupados(p_estado text); Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON FUNCTION public.errores_agrupados(p_estado text) TO authenticated;
+
+--
+-- Name: FUNCTION evento_cruces(p_evento uuid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.evento_cruces(p_evento uuid) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.evento_cruces(p_evento uuid) TO authenticated;
+
+--
+-- Name: FUNCTION evento_cruces_de(p_evento uuid, p_yo uuid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.evento_cruces_de(p_evento uuid, p_yo uuid) FROM PUBLIC;
 
 --
 -- Name: FUNCTION evento_ficha(p_slug text); Type: ACL; Schema: public; Owner: -
@@ -23044,6 +25210,13 @@ GRANT ALL ON FUNCTION public.evento_voy(p_evento uuid, p_voy boolean, p_oculto b
 
 GRANT ALL ON FUNCTION public.eventos_lista(p_desde timestamp with time zone) TO anon;
 GRANT ALL ON FUNCTION public.eventos_lista(p_desde timestamp with time zone) TO authenticated;
+
+--
+-- Name: FUNCTION eventos_vispera(p_ahora timestamp with time zone); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.eventos_vispera(p_ahora timestamp with time zone) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.eventos_vispera(p_ahora timestamp with time zone) TO service_role;
 
 --
 -- Name: FUNCTION foro_premiar_solucion(); Type: ACL; Schema: public; Owner: -
@@ -23369,6 +25542,12 @@ REVOKE ALL ON FUNCTION public.precios_pendientes(p_limite integer, p_horas integ
 GRANT ALL ON FUNCTION public.precios_pendientes(p_limite integer, p_horas integer) TO service_role;
 
 --
+-- Name: FUNCTION premio_de_padrino(p_user uuid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.premio_de_padrino(p_user uuid) FROM PUBLIC;
+
+--
 -- Name: FUNCTION productos_por_expansion(p_market text); Type: ACL; Schema: public; Owner: -
 --
 
@@ -23663,6 +25842,20 @@ REVOKE ALL ON FUNCTION public.tienda_avisos_de(p_cartas jsonb) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.tienda_avisos_de(p_cartas jsonb) TO authenticated;
 
 --
+-- Name: FUNCTION tienda_borrar_novedad(p_id uuid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.tienda_borrar_novedad(p_id uuid) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.tienda_borrar_novedad(p_id uuid) TO authenticated;
+
+--
+-- Name: FUNCTION tienda_buscan_y_no_tienes(p_limite integer); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.tienda_buscan_y_no_tienes(p_limite integer) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.tienda_buscan_y_no_tienes(p_limite integer) TO authenticated;
+
+--
 -- Name: FUNCTION tienda_cambio(p_te_da jsonb, p_le_das jsonb, p_pago text, p_cliente text, p_donde text, p_pct integer); Type: ACL; Schema: public; Owner: -
 --
 
@@ -23821,6 +26014,27 @@ REVOKE ALL ON FUNCTION public.tienda_lote_desglosar(p_lote uuid, p_lineas jsonb)
 GRANT ALL ON FUNCTION public.tienda_lote_desglosar(p_lote uuid, p_lineas jsonb) TO authenticated;
 
 --
+-- Name: FUNCTION tienda_me_quedo(p_plan text); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.tienda_me_quedo(p_plan text) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.tienda_me_quedo(p_plan text) TO authenticated;
+
+--
+-- Name: FUNCTION tienda_mi_plan(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.tienda_mi_plan() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.tienda_mi_plan() TO authenticated;
+
+--
+-- Name: FUNCTION tienda_novedades_estado(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.tienda_novedades_estado() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.tienda_novedades_estado() TO authenticated;
+
+--
 -- Name: FUNCTION tienda_oferta_avisar(p_oferta uuid, p_de uuid, p_para uuid, p_evento text, p_titulo text, p_texto text); Type: ACL; Schema: public; Owner: -
 --
 
@@ -23891,6 +26105,13 @@ REVOKE ALL ON FUNCTION public.tienda_pedir_fotos(p_stock uuid) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.tienda_pedir_fotos(p_stock uuid) TO authenticated;
 
 --
+-- Name: FUNCTION tienda_plan_de(p_tienda uuid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.tienda_plan_de(p_tienda uuid) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.tienda_plan_de(p_tienda uuid) TO authenticated;
+
+--
 -- Name: FUNCTION tienda_poner_a_la_venta(p_ids uuid[], p_precio numeric); Type: ACL; Schema: public; Owner: -
 --
 
@@ -23916,6 +26137,20 @@ GRANT ALL ON FUNCTION public.tienda_precio_de(p_precio numeric, p_oferta numeric
 
 GRANT ALL ON FUNCTION public.tienda_publica(p_tienda uuid) TO anon;
 GRANT ALL ON FUNCTION public.tienda_publica(p_tienda uuid) TO authenticated;
+
+--
+-- Name: FUNCTION tienda_publicar_novedad(p_texto text, p_cartas jsonb); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.tienda_publicar_novedad(p_texto text, p_cartas jsonb) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.tienda_publicar_novedad(p_texto text, p_cartas jsonb) TO authenticated;
+
+--
+-- Name: FUNCTION tienda_quieren(p_cards text[]); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.tienda_quieren(p_cards text[]) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.tienda_quieren(p_cards text[]) TO authenticated;
 
 --
 -- Name: FUNCTION tienda_repartir(p_total numeric, p_lineas jsonb); Type: ACL; Schema: public; Owner: -
@@ -24040,6 +26275,14 @@ REVOKE ALL ON FUNCTION public.tiendas_con_mis_deseos(p_limite integer) FROM PUBL
 GRANT ALL ON FUNCTION public.tiendas_con_mis_deseos(p_limite integer) TO authenticated;
 
 --
+-- Name: FUNCTION tiendas_planes_al_dia(p_ahora timestamp with time zone); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.tiendas_planes_al_dia(p_ahora timestamp with time zone) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.tiendas_planes_al_dia(p_ahora timestamp with time zone) TO authenticated;
+GRANT ALL ON FUNCTION public.tiendas_planes_al_dia(p_ahora timestamp with time zone) TO service_role;
+
+--
 -- Name: FUNCTION tiendas_que_tienen(p_card_id text, p_limite integer); Type: ACL; Schema: public; Owner: -
 --
 
@@ -24068,6 +26311,20 @@ REVOKE ALL ON FUNCTION public.timbre_hay_trabajo(p_que text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.timbre_tocar() FROM PUBLIC;
 
 --
+-- Name: FUNCTION torneo_ciclo(p_torneo uuid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.torneo_ciclo(p_torneo uuid) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.torneo_ciclo(p_torneo uuid) TO anon;
+GRANT ALL ON FUNCTION public.torneo_ciclo(p_torneo uuid) TO authenticated;
+
+--
+-- Name: FUNCTION torneo_difundir(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.torneo_difundir() FROM PUBLIC;
+
+--
 -- Name: FUNCTION torneos_adjuntar_repeticion(p_partida uuid, p_repeticion text); Type: ACL; Schema: public; Owner: -
 --
 
@@ -24083,11 +26340,31 @@ REVOKE ALL ON FUNCTION public.torneos_cerrar_jornada(p_torneo uuid, p_jornada in
 GRANT ALL ON FUNCTION public.torneos_cerrar_jornada(p_torneo uuid, p_jornada integer, p_cerrar boolean) TO authenticated;
 
 --
+-- Name: FUNCTION torneos_cerrar_puerta(p_torneo uuid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.torneos_cerrar_puerta(p_torneo uuid) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.torneos_cerrar_puerta(p_torneo uuid) TO authenticated;
+
+--
+-- Name: FUNCTION torneos_crear_siguiente(p_torneo uuid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.torneos_crear_siguiente(p_torneo uuid) FROM PUBLIC;
+
+--
 -- Name: FUNCTION torneos_dar_de_baja(p_inscripcion uuid); Type: ACL; Schema: public; Owner: -
 --
 
 REVOKE ALL ON FUNCTION public.torneos_dar_de_baja(p_inscripcion uuid) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.torneos_dar_de_baja(p_inscripcion uuid) TO authenticated;
+
+--
+-- Name: FUNCTION torneos_dar_entrada(p_torneo uuid, p_usuario uuid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.torneos_dar_entrada(p_torneo uuid, p_usuario uuid) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.torneos_dar_entrada(p_torneo uuid, p_usuario uuid) TO authenticated;
 
 --
 -- Name: FUNCTION torneos_desreportar(p_partida uuid, p_juego smallint); Type: ACL; Schema: public; Owner: -
@@ -24134,6 +26411,14 @@ GRANT ALL ON FUNCTION public.torneos_jornada_con_rondas(p_torneo uuid, p_jornada
 GRANT ALL ON FUNCTION public.torneos_jornada_con_rondas(p_torneo uuid, p_jornada integer) TO anon;
 
 --
+-- Name: FUNCTION torneos_jornada_jugada(p_torneo uuid, p_jornada integer); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.torneos_jornada_jugada(p_torneo uuid, p_jornada integer) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.torneos_jornada_jugada(p_torneo uuid, p_jornada integer) TO anon;
+GRANT ALL ON FUNCTION public.torneos_jornada_jugada(p_torneo uuid, p_jornada integer) TO authenticated;
+
+--
 -- Name: FUNCTION torneos_juez_adjuntar_repeticion(p_partida uuid, p_repeticion text); Type: ACL; Schema: public; Owner: -
 --
 
@@ -24148,6 +26433,12 @@ GRANT ALL ON FUNCTION public.torneos_juez_adjuntar_repeticion(p_partida uuid, p_
 REVOKE ALL ON FUNCTION public.torneos_juez_quitar_repeticion(p_partida uuid, p_repeticion text) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.torneos_juez_quitar_repeticion(p_partida uuid, p_repeticion text) TO authenticated;
 GRANT ALL ON FUNCTION public.torneos_juez_quitar_repeticion(p_partida uuid, p_repeticion text) TO service_role;
+
+--
+-- Name: FUNCTION torneos_limpiar_avisos(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.torneos_limpiar_avisos() FROM PUBLIC;
 
 --
 -- Name: FUNCTION torneos_lista_jornada(p_torneo uuid, p_jornada integer, p_texto text, p_cartas jsonb); Type: ACL; Schema: public; Owner: -
@@ -24186,6 +26477,13 @@ REVOKE ALL ON FUNCTION public.torneos_publicar_listas_jornada(p_torneo uuid, p_j
 GRANT ALL ON FUNCTION public.torneos_publicar_listas_jornada(p_torneo uuid, p_jornada integer) TO authenticated;
 
 --
+-- Name: FUNCTION torneos_quitar_entrada(p_torneo uuid, p_usuario uuid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.torneos_quitar_entrada(p_torneo uuid, p_usuario uuid) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.torneos_quitar_entrada(p_torneo uuid, p_usuario uuid) TO authenticated;
+
+--
 -- Name: FUNCTION torneos_quitar_lista_jornada(p_torneo uuid, p_jornada integer); Type: ACL; Schema: public; Owner: -
 --
 
@@ -24201,11 +26499,24 @@ GRANT ALL ON FUNCTION public.torneos_quitar_repeticion(p_partida uuid, p_repetic
 GRANT ALL ON FUNCTION public.torneos_quitar_repeticion(p_partida uuid, p_repeticion text) TO service_role;
 
 --
+-- Name: FUNCTION torneos_reclamar_ausencia(p_partida uuid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.torneos_reclamar_ausencia(p_partida uuid) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.torneos_reclamar_ausencia(p_partida uuid) TO authenticated;
+
+--
 -- Name: FUNCTION torneos_repartir_xp(p_torneo uuid); Type: ACL; Schema: public; Owner: -
 --
 
 REVOKE ALL ON FUNCTION public.torneos_repartir_xp(p_torneo uuid) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.torneos_repartir_xp(p_torneo uuid) TO service_role;
+
+--
+-- Name: FUNCTION torneos_repetir_al_terminar(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.torneos_repetir_al_terminar() FROM PUBLIC;
 
 --
 -- Name: FUNCTION torneos_reportar(p_partida uuid, p_resultado text, p_juego smallint); Type: ACL; Schema: public; Owner: -
@@ -24228,6 +26539,24 @@ GRANT ALL ON FUNCTION public.torneos_resolver_como_juez(p_partida uuid, p_result
 REVOKE ALL ON FUNCTION public.torneos_tablon_escribir(p_torneo uuid, p_texto text, p_avisar boolean, p_auto boolean) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.torneos_tablon_escribir(p_torneo uuid, p_texto text, p_avisar boolean, p_auto boolean) TO authenticated;
 GRANT ALL ON FUNCTION public.torneos_tablon_escribir(p_torneo uuid, p_texto text, p_avisar boolean, p_auto boolean) TO service_role;
+
+--
+-- Name: FUNCTION tu_anio_avisar(p_anio integer, p_siempre boolean); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.tu_anio_avisar(p_anio integer, p_siempre boolean) FROM PUBLIC;
+
+--
+-- Name: FUNCTION tu_anio_comunidad_calcular(p_anio integer, p_siempre boolean); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.tu_anio_comunidad_calcular(p_anio integer, p_siempre boolean) FROM PUBLIC;
+
+--
+-- Name: FUNCTION vitales_comparar(p_dias integer, p_movil boolean); Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON FUNCTION public.vitales_comparar(p_dias integer, p_movil boolean) TO authenticated;
 
 --
 -- Name: FUNCTION vitales_resumen(p_dias integer); Type: ACL; Schema: public; Owner: -
@@ -24476,6 +26805,13 @@ GRANT SELECT ON TABLE public.retos_bonos TO authenticated;
 GRANT SELECT ON TABLE public.retos_resultados TO authenticated;
 
 --
+-- Name: TABLE tcg_card_colores; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT SELECT ON TABLE public.tcg_card_colores TO anon;
+GRANT SELECT ON TABLE public.tcg_card_colores TO authenticated;
+
+--
 -- Name: TABLE tcg_card_history; Type: ACL; Schema: public; Owner: -
 --
 
@@ -24549,10 +26885,23 @@ GRANT SELECT ON TABLE public.tienda_fotos_pedidas TO authenticated;
 GRANT SELECT ON TABLE public.tienda_lotes TO authenticated;
 
 --
+-- Name: TABLE tienda_novedades; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT SELECT ON TABLE public.tienda_novedades TO anon;
+GRANT SELECT ON TABLE public.tienda_novedades TO authenticated;
+
+--
 -- Name: TABLE tienda_ofertas; Type: ACL; Schema: public; Owner: -
 --
 
 GRANT SELECT ON TABLE public.tienda_ofertas TO authenticated;
+
+--
+-- Name: TABLE tienda_planes; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT SELECT ON TABLE public.tienda_planes TO authenticated;
 
 --
 -- Name: TABLE tienda_reservas; Type: ACL; Schema: public; Owner: -
@@ -24677,6 +27026,7 @@ GRANT SELECT ON TABLE public.tournament_matchday_closures TO authenticated;
 --
 
 GRANT SELECT ON TABLE public.tournament_matchday_decklists TO authenticated;
+GRANT SELECT ON TABLE public.tournament_matchday_decklists TO anon;
 
 --
 -- Name: TABLE tournament_prize_deliveries; Type: ACL; Schema: public; Owner: -
@@ -24739,6 +27089,20 @@ GRANT SELECT,DELETE ON TABLE public.tournament_updates TO authenticated;
 --
 
 GRANT SELECT ON TABLE public.trade_offer_items TO authenticated;
+
+--
+-- Name: TABLE tu_anio_comunidad; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT SELECT ON TABLE public.tu_anio_comunidad TO anon;
+GRANT SELECT ON TABLE public.tu_anio_comunidad TO authenticated;
+
+--
+-- Name: TABLE tu_anio_publico; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT SELECT ON TABLE public.tu_anio_publico TO anon;
+GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.tu_anio_publico TO authenticated;
 
 --
 -- Name: TABLE user_albums; Type: ACL; Schema: public; Owner: -

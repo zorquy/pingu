@@ -4,6 +4,25 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-03 (764) — PINGU-Claude (1527 — Lo que va lento, con datos de verdad)
+
+**Hecho**: D de la propuesta «PokeDoc como una app». /admin → Analítica →
+Técnico: la velocidad real solo en móvil de entrada (Móvil · PC · Todo), de
+peor a mejor, con el cambio frente al periodo anterior y un aviso de lo que
+empeoró. Nada de Google Play ni de app nativa por ahora (PINGU).
+
+**Ficheros**: `supabase-migration-1527-velocidad-movil.sql` (nueva),
+`admin/js/velocidad.js` (nuevo), `admin/js/admin.js`, `admin/css/admin.css`,
+`admin/index.html`, `normas/comunidad.md`, `supabase-esquema-actual.sql`
+(rehecho, no se rehacía desde la 1335).
+
+**Pruebas** (rama `pruebas`): nuevas `test-tanda-1527.mjs` (con PostgreSQL) y
+`test-tanda-1527-pantalla.mjs`; 821, 848 y 1066 en verde.
+
+**Pendiente**: ejecutar `supabase-migration-1527-velocidad-movil.sql` (hasta
+entonces, la tabla de antes). Sin subir, con la 1526. Siguen A (Mi colección
+más ligera), B (una consulta por ficha) y C (volver con el dedo).
+
 ## 2026-12-03 (763) — PINGU-Claude (1526 — Carga de una vez, en toda la web)
 
 **Hecho**: lo que quedaba de «Carga de una vez» (D, E y F). `ponerHtml` en la

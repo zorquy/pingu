@@ -55231,6 +55231,41 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1527 — Lo que va lento, con datos de verdad
+
+D de la propuesta «PokeDoc como una app» (PINGU: «vamos a ir con las pulidas
+de web para intentar que se parezca a la app»; Google Play y la app nativa,
+más adelante). La 821 apunta lo que tarda cada página en el navegador de la
+gente (una visita de cada cuatro, `page_vitals`) y /admin la pintaba por
+visitas, mezclando móvil y PC. Ahora /admin → Analítica → Técnico, «Lo que
+tarda de verdad»:
+
+- **Solo móvil de entrada**, con chips Móvil · PC · Todo.
+- **De peor a mejor** (`ordenarPorLentitud`, `admin/js/velocidad.js`): primero
+  lo que tiene más cifras en rojo y ámbar (`gravedad`), con el LCP de
+  desempate; una página con menos de 20 medidas (`MINIMO_DE_MEDIDAS`) va al
+  final y en gris, que su p75 lo mueve una sola visita.
+- **Comparado con el periodo anterior** igual de largo: debajo de cada cifra,
+  su cambio («+0,8 s», en rojo si empeora de verdad), y arriba el aviso «Va
+  peor que en los N días anteriores» con la página, en qué y cuánto
+  (`empeoradas`, `fraseDeEmpeoro`). Empeorar es pasar a la vez un umbral en
+  proporción y uno en absoluto (LCP +20 % y +0,3 s; INP +25 % y +50 ms; CLS
+  ×1,5 y +0,05) con medidas suficientes en las dos ventanas: es lo que avisa de
+  que un despliegue ha hecho daño sin saltar por ruido.
+- La base: `vitales_comparar(p_dias, p_movil)` (migración
+  `supabase-migration-1527-velocidad-movil.sql`), el p75 de ahora y el de
+  antes por página, con los permisos de quien llama (solo el equipo lee
+  `page_vitals`). Sin la migración, la tabla de la 821 y la línea que dice qué
+  ejecutar (`sinMigracion`).
+- Las cifras, con coma decimal («4,3 s»).
+
+`supabase-esquema-actual.sql` rehecho (no se rehacía desde la 1335).
+
+Pruebas: `test-tanda-1527.mjs` (lo puro, y la función contra PostgreSQL:
+sentencia a sentencia, dos veces, las dos ventanas, móvil, PC y todo, y que
+solo lee el equipo) y `test-tanda-1527-pantalla.mjs` (el orden, el aviso, los
+chips y sin la migración).
+
 ## Tanda 1526 — Carga de una vez, en toda la web
 
 La segunda mitad de la propuesta «Carga de una vez» (PINGU eligió lo
