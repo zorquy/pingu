@@ -70,7 +70,8 @@ for (const movil of [true, false]) {
       return ts.map((t) => { const q = t.querySelector('.mc-deseo-quien'); const f = t.querySelector('.mc-merc-foto').getBoundingClientRect(); const r = q?.getBoundingClientRect(); return { id: t.dataset.deseoCarta, alto: Math.round(t.getBoundingClientRect().height), q: q ? { aria: q.getAttribute('aria-label'), texto: q.innerText.replace(/\s+/g, ' ').trim(), sobre: r.left >= f.left && r.right <= f.right && r.bottom <= f.bottom && r.top >= f.top } : null } })
     })
     check('B: las dos baldosas que alguien da llevan la chapa sobre la foto, abajo', b.length === 2 && b.every((x) => x.q?.sobre && x.q.aria === 'La da 1 persona'), JSON.stringify(b))
-    check(movil ? '  …en el móvil, solo los avatares y la cifra' : '  …en el PC, «La da 1»', b.every((x) => (movil ? /^\S? ?1$/.test(x.q.texto.replace(/^L ?/, '')) : /La da 1/.test(x.q.texto))), JSON.stringify(b.map((x) => x.q.texto)))
+    // Desde la 1537 la chapa va abajo en el centro, de color lleno, y cabe entera también en el móvil.
+    check('  …y dice «La da 1» (también en el móvil)', b.every((x) => /La da 1/.test(x.q.texto)), JSON.stringify(b.map((x) => x.q.texto)))
     check('  …y todas miden lo mismo', new Set(b.map((x) => x.alto)).size === 1, JSON.stringify(b.map((x) => x.alto)))
     // E: el número siempre a la vista, aunque el nombre del set se corte.
     const e = await page.$eval('.mc-deseo-baldosa .mc-merc-set', (s) => { const n = s.querySelector('.mc-merc-set-n'), num = s.querySelector('.mc-merc-set-num'); return { num: num?.innerText, corta: n.scrollWidth > n.clientWidth, dentro: num.getBoundingClientRect().right <= s.getBoundingClientRect().right + 1 } })
