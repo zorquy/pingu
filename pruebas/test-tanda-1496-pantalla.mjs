@@ -100,14 +100,15 @@ console.log('── 2. «En curso» en filas ──')
 {
   const { ctx, page, errores } = await abrir({ ancho: 1440 })
   await enCurso(page)
-  const filas = await page.$$eval('#mcMisCambios details.cp-trato', (ts) => ts.map((x) => ({ quien: x.querySelector('.cp-trato-quien b')?.textContent, tipo: x.querySelector('.cp-trato-tipo')?.textContent, color: getComputedStyle(x.querySelector('.cp-trato-tipo')).color, toca: x.classList.contains('cp-toca'), pie: x.querySelector('.cp-trato-pie small')?.textContent, p: Number(x.querySelector('.cp-trato-anillo')?.style.getPropertyValue('--p')), alto: Math.round(x.getBoundingClientRect().height), ancho: Math.round(x.getBoundingClientRect().width) })))
+  const filas = await page.$$eval('#mcMisCambios details.cp-trato', (ts) => ts.map((x) => ({ quien: x.querySelector('.cp-trato-quien b')?.textContent, tipo: x.querySelector('.cp-trato-tipo')?.textContent, color: getComputedStyle(x.querySelector('.cp-trato-tipo')).color, toca: x.classList.contains('cp-toca'), pie: x.querySelector('.cp-trato-pie small')?.textContent, p: parseFloat(x.querySelector('.cp-trato-pasos .cp-t-ruta-via')?.style.getPropertyValue('--hecho')), alto: Math.round(x.getBoundingClientRect().height), ancho: Math.round(x.getBoundingClientRect().width) })))
   const de = (q) => filas.find((f) => f.quien === q) || {}
   check('«Te toca · 4» arriba', (await letras(page.locator('#mcMisCambios .cp-tratos-rot').first())) === 'Te toca · 4')
-  check('una fila por trato: bajas (menos de 100 px) y en una columna', filas.length === 4 && filas.every((f) => f.alto < 100) && new Set(filas.map((f) => f.ancho)).size === 1 && filas[0].ancho <= 820, JSON.stringify(filas.map((f) => [f.alto, f.ancho])))
+  // Desde la 1535 la fila lleva su camino en pequeño: baja, pero ya no de 100.
+  check('una fila por trato: bajas (menos de 140 px) y en una columna', filas.length === 4 && filas.every((f) => f.alto < 140) && new Set(filas.map((f) => f.ancho)).size === 1 && filas[0].ancho <= 820, JSON.stringify(filas.map((f) => [f.alto, f.ancho])))
   check('el tipo en su color: Compra, Venta y Cambio', de('Lauyks').tipo === 'Compra' && de('David').tipo === 'Venta' && de('KaruMi TCG').tipo === 'Cambio' && new Set([de('Lauyks').color, de('David').color, de('KaruMi TCG').color]).size === 3)
   check('«Te toca: págale 57,06 €» y, en la venta pagada, «Te toca: comprueba el pago»', de('Lauyks').pie === 'Te toca: págale 57,06 €' && de('David').pie === 'Te toca: comprueba el pago', `${de('Lauyks').pie} | ${de('David').pie}`)
   // La venta pagada sin comprobar va igual que la compra sin pagar: el pago no cuenta hasta confirmarlo.
-check('el anillo dice cuánto va (la venta sin comprobar, como la compra; la recibida, casi nada)', de('David').p === de('Lauyks').p && de('Íker').p < de('Lauyks').p && de('Íker').p > 0, JSON.stringify(filas.map((f) => [f.quien, f.p])))
+check('el camino dice cuánto va (la venta sin comprobar, como la compra; la recibida, al principio)', de('David').p === de('Lauyks').p && de('Íker').p < de('Lauyks').p && de('Íker').p >= 0, JSON.stringify(filas.map((f) => [f.quien, f.p])))
   if (CAPS) await page.screenshot({ path: `${CAPS}/1496-lista-pc.png` })
 
   console.log('── 3. La compra, como un recibo ──')
@@ -188,7 +189,7 @@ console.log('── 7. En Mensajes, la misma fila ──')
   await page.goto(`${BASE}/mensajes.html?c=conv-o1`, { waitUntil: 'domcontentloaded' })
   await page.waitForTimeout(2500)
   const t = page.locator('details.cp-trato').first()
-  check('la fila del trato con Lauyks: Compra, el anillo y «Te toca: págale 57,06 €»', (await t.count()) === 1 && (await letras(t.locator('.cp-trato-tipo'))) === 'Compra' && (await letras(t.locator('.cp-trato-pie small'))) === 'Te toca: págale 57,06 €' && (await t.locator('.cp-trato-anillo').count()) === 1 && (await page.locator('.cp-tratos-rot').count()) === 0)
+  check('la fila del trato con Lauyks: Compra, su camino y «Te toca: págale 57,06 €»', (await t.count()) === 1 && (await letras(t.locator('.cp-trato-tipo'))) === 'Compra' && (await letras(t.locator('.cp-trato-pie small'))) === 'Te toca: págale 57,06 €' && (await t.locator('.cp-trato-pasos').count()) === 1 && (await page.locator('.cp-tratos-rot').count()) === 0)
   await t.locator(':scope > summary').click()
   await page.waitForTimeout(900)
   check('  …y abierta, el recibo: «Págale 57,06 €» y su botón abajo', (await letras(t.locator('dialog .cp-t-ahora-tit'))) === 'Págale 57,06 €' && (await t.locator('dialog .cp-t-pie [data-cp-accion="pagado"]').isVisible()))
