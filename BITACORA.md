@@ -4,6 +4,20 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-04 (775) — PINGU-Claude (1538 — «Así funciona un trato», en escenas)
+
+**Hecho**: A de «Menos texto, más dibujo». La hoja del «?» cuenta los cuatro
+pasos como unas historias: su cara, el camino y tu colección arriba; la ficha
+del paso avanza, en el último las cartas vuelan a tu colección. Pasa sola cada
+3,2 s hasta el paso en que estás y para; tocar, la siguiente. «Para ir seguro»,
+en tres pastillas con icono (el texto entero sigue para el lector).
+
+**Ficheros**: `js/cambio-ayuda.js`, `css/cambio-ayuda.css`, `SCHEMA.md`, `novedades.json`.
+
+**Pruebas**: 1238 y 1241 en verde (los cuatro `.cay-paso` siguen en la página).
+
+**Pendiente**: sin subir. Faltan C (XP y logros), B (primeros pasos), D (novedades) y E (Colabora).
+
 ## 2026-12-04 (774) — PINGU-Claude (1537 — Las chapas, a la vista)
 
 **Hecho**: D (listas y Mercado) de «Tratos más visuales». Las chapas ya

@@ -55231,6 +55231,18 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1538 — «Así funciona un trato», en escenas
+
+`hojaHtml` (cambio-ayuda.js) mete los pasos en `.cay-historia[data-escena]`
+con `escenarioHtml` delante (barras, su inicial, el camino con una
+`.cay-ficha` por paso, la mesa y el sello). Todo lo mueve el CSS según
+`data-escena`; el JS solo cambia el número (`escena`) y, al abrir, `contar`
+avanza cada `ESCENA_MS` hasta el paso de ahora (o el último). Con
+`prefers-reduced-motion`, se abre en el de ahora, quieto. Tocar la historia
+pasa a la siguiente (de la 4 a la 1). Los cuatro `.cay-paso` siguen en el DOM
+(`data-cay-n`), escondidos salvo el de la escena. «Para ir seguro»: tres
+pastillas cortas (`SEGURO_CORTO`) con el texto entero en `.cay-lector`.
+
 ## Tanda 1537 — Las chapas, a la vista
 
 Solo CSS (`css/mi-coleccion.css`, tras `.mc-mercado-rejilla .mc-merc-chapas`):

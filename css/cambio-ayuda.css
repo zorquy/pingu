@@ -89,9 +89,61 @@ html:has(.cay-dialogo[open]) { overflow: hidden; }
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
-.cay-seguro { display: grid; gap: var(--e-xs); padding: var(--e-md); border-radius: var(--radius-lg); background: var(--ice); }
-.cay-seguro b { font-family: var(--font-display); font-size: var(--t-sm); }
-.cay-seguro ul { display: grid; gap: var(--e-xs); margin: 0; padding-left: var(--e-lg); color: var(--text-mid); font-size: var(--t-sm); line-height: 1.4; }
+/* «Para ir seguro» en pastillas (1538). */
+.cay-seguro { display: grid; justify-items: center; gap: var(--e-sm); }
+.cay-seguro b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.cay-seguro ul { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--e-xs); margin: 0; padding: 0; list-style: none; }
+.cay-seguro li { display: inline-flex; align-items: center; gap: var(--e-xs); padding: var(--e-xs) var(--e-md); border-radius: var(--radius-pill); background: var(--ice); color: var(--text-mid); font-size: var(--t-xs); font-weight: 600; }
+.cay-seguro li svg { flex: none; color: var(--acento); }
+.cay-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* LA HISTORIA (1538): el escenario arriba y, debajo, el paso de la escena. */
+.cay-historia { display: grid; gap: var(--e-md); padding: var(--e-md); border-radius: var(--radius-xl); background: radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--acento) 18%, var(--ice)), var(--ice) 70%); cursor: pointer; -webkit-user-select: none; user-select: none; }
+.cay-escenario { position: relative; display: grid; gap: var(--e-md); min-height: 216px; }
+.cay-barras { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--e-xs); }
+.cay-barras i { position: relative; height: 4px; overflow: hidden; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--text) 14%, transparent); }
+.cay-barras i::after { position: absolute; inset: 0; width: 0; background: var(--acento); content: ''; }
+.cay-lados { display: grid; grid-template-columns: 56px minmax(0, 1fr) 56px; align-items: start; gap: var(--e-xs); }
+.cay-quien { display: grid; justify-items: center; gap: var(--e-xs); color: var(--text-mid); font-size: var(--t-2xs); text-align: center; }
+.cay-quien small { max-width: 64px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cay-quien b { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--acento); color: var(--acento-texto); font-family: var(--font-display); font-size: var(--t-xl); }
+.cay-tuyo b { border: 2px solid var(--border-strong); border-radius: var(--radius-lg); background: var(--white); color: var(--acento); }
+.cay-via { position: relative; height: 48px; }
+.cay-via::before { position: absolute; top: 23px; right: 0; left: 0; border-top: 2px dashed var(--border-strong); content: ''; }
+.cay-via-hecho { position: absolute; top: 23px; left: 0; width: 0; height: 2px; background: var(--success); transition: width 1s ease; }
+.cay-ficha { position: absolute; top: 6px; left: 0; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--acento); color: var(--acento-texto); opacity: 0; transform: scale(0.5); transition: left 1.2s cubic-bezier(.5, 0, .3, 1), opacity 0.3s, transform 0.3s; }
+.cay-mesa { position: relative; height: 112px; }
+.cay-mesa i { position: absolute; top: 0; left: calc(50% - 40px); width: 80px; aspect-ratio: 245 / 342; max-height: 112px; border-radius: 6px; background: linear-gradient(150deg, color-mix(in srgb, var(--acento) 70%, var(--white)), var(--acento)); box-shadow: var(--shadow-lg); transition: transform 0.8s cubic-bezier(.3, 1.3, .5, 1), opacity 0.6s; }
+.cay-mesa i:first-child { transform: translateX(-18px) rotate(-8deg); }
+.cay-mesa i:last-child { transform: translateX(18px) rotate(7deg); }
+.cay-sello { position: absolute; bottom: 30px; left: calc(50% - 30px); display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: var(--success-solid); color: var(--blanco-fijo); transform: scale(0); transition: transform 0.5s cubic-bezier(.3, 1.6, .5, 1) 0.6s; }
+.cay-toca { margin: 0; color: var(--text-dim); font-size: var(--t-2xs); text-align: center; }
+.cay-historia .cay-pasos { min-height: 96px; }
+.cay-historia .cay-paso { display: none; padding: 0; text-align: center; }
+.cay-historia .cay-paso::before, .cay-historia .cay-paso-ico { display: none; }
+.cay-historia .cay-paso > span { grid-column: 1 / -1; }
+.cay-historia .cay-paso b { justify-content: center; font-size: var(--t-xl); }
+/* Cada escena: hasta dónde va el camino, qué ficha y dónde, las cartas. */
+.cay-historia[data-escena='0'] .cay-paso[data-cay-n='0'], .cay-historia[data-escena='1'] .cay-paso[data-cay-n='1'], .cay-historia[data-escena='2'] .cay-paso[data-cay-n='2'], .cay-historia[data-escena='3'] .cay-paso[data-cay-n='3'] { display: grid; animation: cay-entra 0.35s ease; }
+.cay-historia[data-escena='0'] .cay-ficha[data-f='0'] { left: 0; opacity: 1; transform: none; }
+.cay-historia[data-escena='1'] .cay-ficha[data-f='1'] { left: calc(33% - 18px); opacity: 1; transform: none; }
+.cay-historia[data-escena='2'] .cay-ficha[data-f='2'] { left: calc(70% - 18px); opacity: 1; transform: none; }
+.cay-historia[data-escena='1'] .cay-via-hecho { width: 33%; }
+.cay-historia[data-escena='2'] .cay-via-hecho { width: 70%; }
+.cay-historia[data-escena='3'] .cay-via-hecho { width: 100%; }
+.cay-historia[data-escena='2'] .cay-mesa i:first-child { transform: translateX(-10px) translateY(8px) scale(0.85) rotate(-4deg); }
+.cay-historia[data-escena='2'] .cay-mesa i:last-child { transform: translateX(10px) translateY(8px) scale(0.85) rotate(4deg); }
+.cay-historia[data-escena='3'] .cay-mesa i { opacity: 0; transform: translate(130px, -96px) scale(0.3); }
+.cay-historia[data-escena='3'] .cay-sello { transform: scale(1); }
+.cay-historia[data-escena='1'] [data-b='0']::after, .cay-historia[data-escena='2'] :is([data-b='0'], [data-b='1'])::after, .cay-historia[data-escena='3'] :is([data-b='0'], [data-b='1'], [data-b='2'], [data-b='3'])::after { width: 100%; }
+.cay-historia.cay-va[data-escena='0'] [data-b='0']::after, .cay-historia.cay-va[data-escena='1'] [data-b='1']::after, .cay-historia.cay-va[data-escena='2'] [data-b='2']::after { animation: cay-llena 3.2s linear forwards; }
+.cay-historia:not(.cay-va)[data-escena='0'] [data-b='0']::after, .cay-historia:not(.cay-va)[data-escena='1'] [data-b='1']::after, .cay-historia:not(.cay-va)[data-escena='2'] [data-b='2']::after { width: 100%; }
+@keyframes cay-llena { to { width: 100%; } }
+@keyframes cay-entra { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) {
+  .cay-ficha, .cay-via-hecho, .cay-mesa i, .cay-sello { transition: none; }
+  .cay-historia .cay-paso { animation: none !important; }
+}
 
 /* La franja de la primera vez, dentro del pop-up de un trato. */
 .cay-franja {

@@ -59,14 +59,33 @@ export const SEGURO = [
   'Confirma solo cuando lo tengas en la mano.',
   'Mira su confianza en su perfil y escríbele si tienes dudas.',
 ]
+// «Para ir seguro» en pastillas (1538): cada consejo, corto y con su icono;
+// el largo va en su `title` y para el lector.
+const SEGURO_CORTO = [['shield', 'PokeDoc no toca el dinero'], ['package', 'Confirma con ello en la mano'], ['eye', 'Mira su confianza']]
 
 const ICONO = { edit: () => icons.edit(16), check: () => icons.checkCircle(16), package: () => icons.package(16), star: () => icons.star(16) }
 
 export function pasosHtml(opts, paso = null) {
   return `<ol class="cay-pasos">${pasosDeAyuda(opts).map((p, i) => {
     const clase = paso == null ? '' : i < paso ? ' hecho' : i === paso ? ' ahora' : ''
-    return `<li class="cay-paso${clase}"><span class="cay-paso-ico" aria-hidden="true">${ICONO[p.icono]()}</span><span><b>${i + 1} · ${escapeHtml(p.titulo)}${clase === ' ahora' ? ' <span class="cay-tu">Ahora</span>' : ''}</b><p>${escapeHtml(p.texto)}</p></span></li>`
+    return `<li class="cay-paso${clase}" data-cay-n="${i}"><span class="cay-paso-ico" aria-hidden="true">${ICONO[p.icono]()}</span><span><b>${i + 1} · ${escapeHtml(p.titulo)}${clase === ' ahora' ? ' <span class="cay-tu">Ahora</span>' : ''}</b><p>${escapeHtml(p.texto)}</p></span></li>`
   }).join('')}</ol>`
+}
+
+// EL ESCENARIO (1538, «Menos texto, más dibujo»): los cuatro pasos como unas
+// historias. Arriba, su cara y tu colección con el camino entre las dos; la
+// ficha del paso avanza por él, y en el último las cartas vuelan a tu
+// colección. Cada escena es un `.cay-paso` (los cuatro siguen en la página:
+// el lector los lee todos); se ve el de `data-escena`.
+function escenarioHtml(opts) {
+  const ini = (opts.nombre || '?').trim()[0]?.toUpperCase() || '?'
+  const fichas = pasosDeAyuda(opts).map((p, i) => `<i class="cay-ficha" data-f="${i}">${ICONO[p.icono]()}</i>`).join('')
+  return `<div class="cay-escenario" data-cay-escenario aria-hidden="true">
+      <div class="cay-barras">${[0, 1, 2, 3].map((i) => `<i data-b="${i}"></i>`).join('')}</div>
+      <div class="cay-lados"><span class="cay-quien"><b>${escapeHtml(ini)}</b><small>${escapeHtml(opts.nombre || 'La otra persona')}</small></span><span class="cay-via"><span class="cay-via-hecho"></span>${fichas}</span><span class="cay-quien cay-tuyo"><b>${icons.cards(20)}</b><small>Tu colección</small></span></div>
+      <div class="cay-mesa"><i></i><i></i></div>
+      <span class="cay-sello">${icons.checkCircle(30)}</span>
+    </div>`
 }
 
 export function hojaHtml(opts = {}, paso = null) {
@@ -74,8 +93,12 @@ export function hojaHtml(opts = {}, paso = null) {
   return `<header class="cay-cab"><h2 id="cayTitulo">Así funciona un trato</h2><button type="button" class="cay-cerrar" data-cay-cerrar aria-label="Cerrar">${icons.x(18)}</button></header>
     <div class="cay-cuerpo">
       <div class="cay-tipos" role="group" aria-label="Tipo de trato">${TIPOS_DE_AYUDA.map(([id, n]) => `<button type="button" class="cay-tipo" data-cay-tipo="${id}" aria-pressed="${id === tipo}">${n}</button>`).join('')}</div>
-      ${pasosHtml({ ...opts, tipo }, paso)}
-      <div class="cay-seguro"><b>Para ir seguro</b><ul>${SEGURO.map((t) => `<li>${escapeHtml(t)}</li>`).join('')}</ul></div>
+      <div class="cay-historia" data-escena="0">
+        ${escenarioHtml({ ...opts, tipo })}
+        ${pasosHtml({ ...opts, tipo }, paso)}
+        <p class="cay-toca">Toca para seguir</p>
+      </div>
+      <div class="cay-seguro"><b>Para ir seguro</b><ul>${SEGURO.map((t, i) => `<li title="${escapeHtml(t)}">${icons[SEGURO_CORTO[i][0]](14)}<span aria-hidden="true">${escapeHtml(SEGURO_CORTO[i][1])}</span><span class="cay-lector">${escapeHtml(t)}</span></li>`).join('')}</ul></div>
     </div>`
 }
 
@@ -94,18 +117,43 @@ export async function abrirAyuda(opts = {}, paso = null) {
     document.body.appendChild(d)
     d.addEventListener('click', (e) => {
       if (e.target === d || e.target.closest('[data-cay-cerrar]')) return void d.close()
+      const h = e.target.closest('.cay-historia')
+      if (h) return void escena(d, (Number(h.dataset.escena) + 1) % 4, null)
       const t = e.target.closest('[data-cay-tipo]')
       if (!t) return
       const o = JSON.parse(d.dataset.opts || '{}')
       const mismo = t.dataset.cayTipo === o.tipo
-      d.innerHTML = hojaHtml({ ...o, tipo: t.dataset.cayTipo }, mismo ? (d.dataset.paso === '' ? null : Number(d.dataset.paso)) : null)
+      const p = mismo ? (d.dataset.paso === '' ? null : Number(d.dataset.paso)) : null
+      d.innerHTML = hojaHtml({ ...o, tipo: t.dataset.cayTipo }, p)
+      contar(d, p)
     })
+    d.addEventListener('close', () => clearTimeout(relojes.get(d)))
   }
   d.dataset.opts = JSON.stringify(opts)
   d.dataset.paso = paso == null ? '' : String(paso)
   d.innerHTML = hojaHtml(opts, paso)
   if (!d.open) d.showModal()
+  contar(d, paso)
   return d
+}
+
+// La historia avanza sola cada 3,2 s hasta el paso de ahora (o hasta el
+// final) y para ahí; tocarla pasa a la siguiente. Con «reducir movimiento»,
+// se queda en el paso de ahora sin moverse.
+const relojes = new WeakMap()
+export const ESCENA_MS = 3200
+function escena(d, n, hasta) {
+  const h = d.querySelector('.cay-historia')
+  if (!h) return
+  clearTimeout(relojes.get(d))
+  h.dataset.escena = String(n)
+  h.classList.toggle('cay-va', hasta != null && n < hasta)
+  if (hasta != null && n < hasta) relojes.set(d, setTimeout(() => escena(d, n + 1, hasta), ESCENA_MS))
+}
+function contar(d, paso) {
+  const fin = Math.min(paso ?? 3, 3)
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches
+  escena(d, quieto ? fin : 0, quieto ? null : fin)
 }
 
 // ¿Sale la franja de la primera vez? Solo a quien no ha cerrado ningún trato
