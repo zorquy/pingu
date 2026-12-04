@@ -4,6 +4,20 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-04 (773) — PINGU-Claude (1536 — Cruces: bandejas, flechas y balanza)
+
+**Hecho**: D (Cruces) de «Tratos más visuales». Entre «Te da» y «Le das», las
+flechas del cambio; las cartas de cada lado en abanico (el precio de cada una,
+en su etiqueta; el total, arriba); y la balanza SIEMPRE que haya valor: casi
+igual, en verde con «Casi igual: unos N € por lado».
+
+**Ficheros**: `js/mi-coleccion/tablon.js`, `css/mi-coleccion.css`, `SCHEMA.md`.
+
+**Pruebas**: 1510, 1100, 1208 y 1241 en verde; la 1042 tiene un rojo de antes
+(«Mensaje» en el móvil), igual sin la tanda.
+
+**Pendiente**: sin subir.
+
 ## 2026-12-04 (772) — PINGU-Claude (1535 — En curso: cada trato, su camino)
 
 **Hecho**: C de «Tratos más visuales». Cada fila de En curso lleva su camino en

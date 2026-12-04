@@ -55231,6 +55231,16 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1536 — Cruces: bandejas, flechas y balanza
+
+`ladosEnFotosHtml` (tablon.js) pone `.mc-cruce-flechas` entre los dos lados
+(solo se ve en la tarjeta, `.mc-cruce-t`, con su rejilla `1fr auto 1fr`) y la
+balanza siempre que `balanzaDe` dé algo: si `porLado` dice que casi cuadran,
+`.mc-cruce-balanza.mc-cruce-iguales` con la barra y «Casi igual: unos N € por
+lado» (`.mc-cruce-porlado`, en verde). En la tarjeta las cartas van en abanico
+(se montan 20 px y se giran) y el precio de cada una se esconde: va en su
+`aria-label` y el total, en el título del lado.
+
 ## Tanda 1535 — En curso: cada trato, su camino
 
 C de «Tratos más visuales». La fila (`tratosEnTarjetasHtml` → `tarjeta`) es una

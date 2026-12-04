@@ -13686,6 +13686,20 @@ html.mc-set-abierta .mc-hero { display: none; }
   .mc-cruce-fotos .mc-cruce-mas { width: 44px; }
 }
 
+/* Cruces (1536): flechas entre los dos lados, cartas en abanico y la balanza siempre. */
+.mc-cruce-flechas { display: none; }
+.mc-cruce-t .mc-cruce-lados { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; }
+.mc-cruce-t .mc-cruce-lado { align-self: stretch; }
+.mc-cruce-t .mc-cruce-flechas { display: grid; place-items: center; color: var(--acento); }
+.mc-cruce-t .mc-cruce-fotos { flex-wrap: nowrap; justify-content: center; gap: 0; padding-block: var(--e-xs); }
+.mc-cruce-t .mc-cruce-fotos > li + li { margin-left: -20px; }
+.mc-cruce-t .mc-cruce-fotos > li:nth-child(odd):not(:only-child) { transform: rotate(-5deg); }
+.mc-cruce-t .mc-cruce-fotos > li:nth-child(even) { transform: rotate(5deg) translateY(-2px); }
+.mc-cruce-t .mc-cruce-fotos .mc-cruce-precio { display: none; }
+.mc-cruce-t .mc-cruce-fotos .mc-cruce-mas { position: relative; z-index: 1; box-shadow: var(--shadow-sm); }
+.mc-cruce-t > .mc-cruce-balanza .mc-balanza-barra { height: 8px; }
+.mc-cruce-t > .mc-cruce-iguales p { color: var(--success); font-weight: 700; }
+
 @media (prefers-reduced-motion: reduce) {
   .mc-cruce-t .mc-cruce-carta { transition: none; }
   .mc-cruce-t .mc-cruce-carta:hover { transform: none; }

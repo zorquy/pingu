@@ -220,15 +220,18 @@ function ladosEnFotosHtml(p, op) {
       <p class="mc-cruce-titulo">${titulo}${filas.length ? ` <span>${filas.length}</span>` : ''}${total ? `<b>≈ ${escapeHtml(op.euros(total))}</b>` : ''}</p>
       ${filas.length ? fotosHtml(filas, op, filas.length > 3 ? 2 : 3, { lado: modo, nuevas: p.nuevas }) : `<p class="subtext mc-cruce-nada">${vacio}</p>`}
     </div>`
+  // La balanza siempre que haya valor (1536); casi igual, con «unos N € por lado».
   const igual = porLado(recibes, das, op.euros)
-  const b = igual ? null : balanzaDe(recibes, das, op.euros)
+  const b = balanzaDe(recibes, das, op.euros)
+  const barra = b ? `<span class="mc-balanza-barra"><i style="width:${b.pct}%"></i><i style="width:${100 - b.pct}%"></i></span>` : ''
   const pie = igual
-    ? `<p class="mc-cruce-porlado">${escapeHtml(igual)}</p>`
+    ? `<div class="mc-cruce-balanza mc-cruce-iguales" role="img" aria-label="${escapeHtml(`Casi igual: ${igual.toLowerCase()}`)}">${barra}<p class="mc-cruce-porlado">Casi igual: ${escapeHtml(igual.toLowerCase())}</p></div>`
     : b
-      ? `<div class="mc-cruce-balanza" role="img" aria-label="${escapeHtml(b.texto.replace(/<[^>]+>/g, ''))}"><span class="mc-balanza-barra"><i style="width:${b.pct}%"></i><i style="width:${100 - b.pct}%"></i></span><p>${b.texto}</p></div>`
+      ? `<div class="mc-cruce-balanza" role="img" aria-label="${escapeHtml(b.texto.replace(/<[^>]+>/g, ''))}">${barra}<p>${b.texto}</p></div>`
       : ''
   return `<div class="mc-cruce-lados">
       ${lado('Te da', p.teDa, recibes, 'Nada de tu lista', 'da')}
+      <span class="mc-cruce-flechas" aria-hidden="true">${icons.arrowLeftRight(18)}</span>
       ${lado('Le das', p.leDas, das, 'Nada de su lista', 'busca')}
     </div>${pie}`
 }
