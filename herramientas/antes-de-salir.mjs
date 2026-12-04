@@ -9,6 +9,7 @@
 //   2. Cada `<script src>` y `<link rel=stylesheet href>` de las páginas
 //      apunta a un fichero que existe.
 //   3. Los JSON que la web lee (novedades, manifiesto) se leen.
+//   4. Las funciones programadas llevan su horario escrito (la 1533).
 //
 // Es la misma regla que test-imports.mjs (rama `pruebas`), aquí sin las
 // pruebas: esto va en la rama que se despliega. Se corre también a mano:
@@ -103,6 +104,15 @@ for (const j of ['novedades.json', 'manifest.webmanifest']) {
   const f = join(RAIZ, j)
   if (!existsSync(f)) continue
   try { JSON.parse(readFileSync(f, 'utf8')) } catch (e) { fallos.push(`${j} no se puede leer: ${e.message}`) }
+}
+
+// 4. El horario de las funciones programadas, escrito (1533). Netlify lee
+// `export const config` SIN ejecutar el fichero: `schedule: CADA` (una
+// constante) no lo entiende, lo ignora sin avisar y la función no corre
+// nunca. Así se pasaron Telegram tres meses esperando al botón de /admin.
+for (const f of ficheros(join(RAIZ, 'netlify/functions'), /\.m?js$/)) {
+  const m = readFileSync(f, 'utf8').match(/^export const config = \{[^}]*\bschedule:\s*('[^']*'|"[^"]*"|[^,}\s]+)/m)
+  if (m && !/^['"]/.test(m[1])) fallos.push(`${relativo(f)} pone el horario en «${m[1]}»: Netlify solo entiende el texto escrito ('*/5 * * * *')`)
 }
 
 if (fallos.length) {

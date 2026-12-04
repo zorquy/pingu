@@ -55231,6 +55231,31 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1533 — Las noticias y los torneos salen solos por Telegram
+
+PINGU: «las noticias al publicarse no se van al Telegram, hay que darle al botón
+de Telegram del panel de admin». La función programada existía desde la 280
+(`telegram-noticias`, cada cinco minutos) y `telegram-torneos` desde la 287,
+pero ninguna llegó a correr nunca: las dos decían `export const config =
+{ schedule: CADA }`, con el horario en una constante. Netlify lee ese `config`
+SIN ejecutar el fichero (zip-it-and-ship-it, `parseObject` → `parsePrimitive`:
+solo textos, números, booleanos, listas y objetos escritos; un identificador
+vale `undefined`), así que la función se desplegaba como una normal, sin
+horario y sin avisar. El botón de /admin (282) y el de la ficha del torneo
+(302) eran el único camino.
+
+- `telegram-noticias.mjs` y `telegram-torneos.mjs`: `schedule: '*/5 * * * *'`,
+  escrito. Lo demás igual: 48 horas y de cinco en cinco las noticias; los
+  torneos públicos con inscripción abierta y fecha por delante, de tres en
+  tres. Al encenderse sale lo que esté abierto y sin anunciar (PINGU lo eligió).
+- `x-noticias.mjs` tenía lo mismo y se queda SIN horario, a propósito: a X se
+  publica con su botón (PINGU, 1533). Sin `config`.
+- `herramientas/antes-de-salir.mjs` (el `[build] command`), punto 4: una
+  función de `netlify/functions` cuyo `schedule` no empiece por comillas para
+  el despliegue.
+- Coste: una consulta a nuestra base cada cinco minutos por función, 288 al
+  día; lo mismo que `enviar-push` o `send-emails`, que ya van así.
+
 ## Tanda 1532 — Los porqués de los módulos que comparte la web
 
 Lo recomendado después de la 1528 y la 1529 (PINGU: «sigue con lo

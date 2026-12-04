@@ -25,8 +25,6 @@ import { mandarATelegram, mensajeDeTorneo, llavesQueFaltan, canalDe } from '../l
 
 const SUPABASE_URL = 'https://zqamujmfavwrsqlgbead.supabase.co'
 
-const CADA = '*/5 * * * *'
-
 // Un torneo abre las inscripciones y ya está: no hay ráfagas. Tres por
 // pasada es de sobra y deja la red puesta por si alguna vez se abren diez
 // de golpe.
@@ -113,4 +111,5 @@ export default async function handler() {
   return new Response(JSON.stringify(resultado), { status: 200, headers: { 'content-type': 'application/json' } })
 }
 
-export const config = { schedule: CADA }
+// El horario va ESCRITO, no en una constante: Netlify no la entiende (1533).
+export const config = { schedule: '*/5 * * * *' }

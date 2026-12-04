@@ -4,6 +4,27 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-04 (770) — PINGU-Claude (1533 — Noticias y torneos, solos por Telegram)
+
+**Hecho**: PINGU: «las noticias al publicarse no se van al Telegram, hay que
+darle al botón». `telegram-noticias` (280) y `telegram-torneos` (287) nunca
+corrieron solas: `schedule: CADA` en una constante, y Netlify solo lee el
+horario escrito (lo ignora sin avisar). Ahora va escrito. `x-noticias` tenía lo
+mismo y se queda sin horario a propósito (PINGU: X, con su botón). El
+despliegue se para si una función vuelve a ponerlo en una constante
+(`antes-de-salir.mjs`, punto 4).
+
+**Ficheros**: `netlify/functions/telegram-noticias.mjs`, `telegram-torneos.mjs`,
+`x-noticias.mjs`, `herramientas/antes-de-salir.mjs`, `normas/servidor.md`,
+`SCHEMA.md`, `novedades.json`.
+
+**Pruebas** (rama `pruebas`): nueva `test-tanda-1533.mjs`; la 902 ya no exige
+`schedule: CADA` (exigía el fallo).
+
+**Pendiente**: sin subir. Al subir, en menos de cinco minutos salen los torneos
+públicos abiertos sin anunciar (de tres en tres) y las noticias de las últimas
+48 horas que no se mandaran con el botón.
+
 ## 2026-12-03 (769) — PINGU-Claude (1532 — Los porqués de los módulos compartidos, a SCHEMA)
 
 **Hecho**: lo recomendado tras la 1529. Los porqués de varias líneas de los 327

@@ -141,4 +141,12 @@
   torneo (solo vale el respaldo de `torneo.js`, DESPUÉS del canal y tras su
   `return`) y carga un torneo de 64 en PostgreSQL con 60 conexiones a la vez
   (a la 1442: ficha en 3 ms, ~960 transacciones por segundo, cero fallos).
-
+- **El horario de una función programada va ESCRITO en su `config`** (tanda
+  1533). Netlify lee `export const config` sin ejecutar el fichero, y
+  `schedule: CADA` (una constante) lo deja en `undefined` sin avisar: la
+  función se despliega como una normal y no corre nunca. Les pasó a
+  `telegram-noticias`, `telegram-torneos` y `x-noticias` desde que nacieron
+  (280, 287, 902), y durante tres meses las noticias salieron por Telegram
+  solo con el botón de /admin. Lo para `herramientas/antes-de-salir.mjs` en el
+  despliegue. Y una prueba que lea el código no vale para esto: la 902
+  comprobaba que dijera `schedule: CADA` y salía verde.

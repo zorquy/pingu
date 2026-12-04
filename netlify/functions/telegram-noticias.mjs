@@ -42,10 +42,6 @@ import { mandarATelegram, mensajeDeNoticia, llavesQueFaltan } from '../lib/teleg
 
 const SUPABASE_URL = 'https://zqamujmfavwrsqlgbead.supabase.co'
 
-// Cada cuánto mira. Cinco minutos es el equilibrio: una noticia sale casi
-// al momento y no son 1.440 consultas al día por nada.
-const CADA = '*/5 * * * *'
-
 // Cuántas manda de una pasada. Si por lo que sea hay diez pendientes, se
 // sueltan de cinco en cinco: diez mensajes seguidos en un canal es lo que
 // hace que la gente lo silencie.
@@ -133,4 +129,7 @@ export default async function handler() {
   return new Response(JSON.stringify(resultado), { status: 200, headers: { 'content-type': 'application/json' } })
 }
 
-export const config = { schedule: CADA }
+// Cada cinco minutos: una noticia sale casi al momento. El horario va ESCRITO
+// aquí y no en una constante: Netlify lo lee sin ejecutar el fichero y una
+// constante no la entiende, así que la función no se programaba (1533).
+export const config = { schedule: '*/5 * * * *' }

@@ -1,7 +1,7 @@
 // Las noticias, a la cuenta de X de PokeDoc (tanda 902).
 //
-// La misma forma que telegram-noticias (280): cada cinco minutos mira las
-// noticias publicadas y sin mandar, publica, y marca cada una ANTES de
+// La misma forma que telegram-noticias (280): mira las noticias publicadas
+// y sin mandar, publica, y marca cada una ANTES de
 // seguir con la siguiente. Lo que difiere está aquí abajo:
 //
 //   · Lo que falla se apunta en el ESTADO (`scrydex_estado`, clave
@@ -23,10 +23,6 @@ import { publicarEnX, textoDeNoticia, llavesQueFaltan, clavesDe } from '../lib/x
 const SUPABASE_URL = 'https://zqamujmfavwrsqlgbead.supabase.co'
 
 export const CLAVE_ESTADO = 'x_noticias'
-
-// Cada cuánto mira: lo mismo que Telegram. Una noticia sale casi al
-// momento y no son 1.440 consultas al día por nada.
-const CADA = '*/5 * * * *'
 
 // Cuántas publica de una pasada. Cinco noticias seguidas en una cuenta
 // ya es mucho; si hay más pendientes, salen en la siguiente.
@@ -151,4 +147,6 @@ export default async function handler() {
   return new Response(JSON.stringify(resultado), { status: 200, headers: { 'content-type': 'application/json' } })
 }
 
-export const config = { schedule: CADA }
+// SIN horario, a propósito (PINGU, 1533): a X se publica con el botón de
+// /admin. Hasta la 1533 decía `schedule: CADA`, que Netlify no entiende, así
+// que nunca corrió sola; ponerle el horario escrito la encendería.
