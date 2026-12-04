@@ -186,6 +186,13 @@
   llegado?» con las cartas, el vuelo (con «reducir movimiento», no vuela) y
   «¡Trato hecho!» con lo tachado de «La quiero» (de `movimientos`), lo que vale,
   «¿Qué tal fue?» y Deshacer: lo que antes se avisaba antes, se dice después.
+- **La fila de «En curso» lleva SU camino y su botón** (tanda 1535): el mismo
+  `rutaHtml` en pequeño (`.cp-trato-pasos`, con el `aria-label` del paso) y
+  «Te toca» con un botón. Solo «Recibido» se hace desde la fila
+  (`data-cp-hacer`, NO `data-cp-accion`: el del trato sigue siendo el único con
+  ese nombre, y las pruebas lo buscan así); lo que necesita ver el trato
+  (pagar con su Bizum, el número del envío, elegir cómo aceptar) abre el trato
+  con su verbo. En Mensajes, la tira encogida no enseña el camino.
 - **Cómo funciona un trato se cuenta en UN sitio: `js/cambio-ayuda.js`**
   (tanda 1238, PINGU: «me ha dicho: ¿cómo funciona esto? Soy nuevo»): los
   cuatro pasos de ESE trato (`pasosDeAyuda`, por tipo, envío y quién mira), el

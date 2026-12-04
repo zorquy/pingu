@@ -4,6 +4,21 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-04 (772) — PINGU-Claude (1535 — En curso: cada trato, su camino)
+
+**Hecho**: C de «Tratos más visuales». Cada fila de En curso lleva su camino en
+pequeño (de su cara a la tuya), las cartas a la derecha y «Te toca» con su
+botón: «Cartas recibidas» o «Dinero recibido» se hace desde la fila; pagar,
+enviar o aceptar abren el trato con su verbo. Fuera el anillo.
+
+**Ficheros**: `js/cambio-propuesta.js`, `css/cambio-propuesta.css`,
+`css/mensajes.css`, `normas/coleccion.md`, `SCHEMA.md`.
+
+**Pruebas** (rama `pruebas`): 1496 mira el camino en vez del anillo y filas de
+menos de 140 px; 1100, el pop-up de una fila más alta. Las 25 de tratos, en verde.
+
+**Pendiente**: sin subir.
+
 ## 2026-12-04 (771) — PINGU-Claude (1534 — El trato abierto, visual, y cerrar como un momento)
 
 **Hecho**: A y B de «Tratos más visuales» (PINGU: «haz todo lo recomendado»).

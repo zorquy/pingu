@@ -953,10 +953,16 @@ function pasosHtml(o, yo, nombre, otro = null) {
     const nota = p.estado === 'si' ? cuandoCorto(p.cuando) : p.quien
     return `<li class="${p.estado === 'si' ? 'hecho' : p.estado === 'ahora' ? 'ahora' : ''}" data-paso="${p.id}"><span class="cp-paso-bola" aria-hidden="true">${icons[ICONO_DE_PASO[p.id]](14)}</span><span class="cp-paso-txt"><b>${escapeHtml(p.titulo)}</b> ${nota ? `<small>${escapeHtml(nota)}</small>` : ''}</span></li>`
   }).join('')}</ol>`
-  // Hasta dónde va el verde: hasta el punto de ahora (o el último hecho).
-  const hasta = pasos.length > 1 ? Math.max(0, ahora >= 0 ? ahora : hechos - 1) / (pasos.length - 1) : 1
-  const ruta = `<span class="cp-t-ruta" aria-hidden="true">${avatarHtml(otro || { id: o.de === yo ? o.para : o.de })}<span class="cp-t-ruta-via" style="--hecho:${(hasta * 100).toFixed(1)}%">${pasos.map((p) => `<i class="${p.estado === 'si' ? 'si' : p.estado === 'ahora' ? 'ahora' : ''}">${icons[ICONO_DE_PASO[p.id]](p.estado === 'ahora' ? 15 : 11)}</i>`).join('')}</span><span class="cp-t-ruta-tu">Tú</span></span>`
+  const ruta = rutaHtml(pasos, otro || { id: o.de === yo ? o.para : o.de })
   return `<div class="cp-t-pasos"><button type="button" class="cp-t-pasos-cab" data-cp-pasos aria-expanded="false">${ruta}<span class="cp-t-pasos-txt"><b>${escapeHtml(cab[0])}</b><span>${escapeHtml(cab[1])}</span><span class="cp-t-pasos-ver">Ver los pasos</span></span></button>${lista}</div>`
+}
+// El camino de su cara a la tuya (1534), grande en el trato y pequeño en la
+// fila de «En curso» (1535). El verde llega hasta el punto de ahora.
+function rutaHtml(pasos, otro, { clase = 'cp-t-ruta', atributos = 'aria-hidden="true"' } = {}) {
+  const ahora = pasos.findIndex((p) => p.estado === 'ahora')
+  const hechos = pasos.filter((p) => p.estado === 'si').length
+  const hasta = pasos.length > 1 ? Math.max(0, ahora >= 0 ? ahora : hechos - 1) / (pasos.length - 1) : 1
+  return `<span class="${clase}" ${atributos}>${avatarHtml(otro)}<span class="cp-t-ruta-via" style="--hecho:${(hasta * 100).toFixed(1)}%">${pasos.map((p) => `<i class="${p.estado === 'si' ? 'si' : p.estado === 'ahora' ? 'ahora' : ''}">${icons[ICONO_DE_PASO[p.id]](p.estado === 'ahora' ? 15 : 11)}</i>`).join('')}</span><span class="cp-t-ruta-tu">Tú</span></span>`
 }
 export function tarjetaHtml(o, { yo, otro, cartaDe, miDir = null, misCobros = null, masFuera = false, precios = null }) {
   const nombre = nombreDePersona(otro)
@@ -1338,14 +1344,15 @@ function engancharAcciones(caja, contexto, recargar) {
       }
       return
     }
-    const b = e.target.closest('[data-cp-accion]')
+    // El botón de la fila de «En curso» (1535) hace lo mismo que el del trato.
+    const b = e.target.closest('[data-cp-accion], [data-cp-hacer]')
     if (b && caja.contains(b)) {
       const { contexto, recargar } = contextosDeCaja.get(caja)
       const ctx = contexto()
       const o = ctx.ofertas.find((x) => x.id === b.dataset.oferta)
       if (!o) return
       const otro = ctx.perfiles.get(o.de === ctx.yo ? o.para : o.de) || { id: o.de === ctx.yo ? o.para : o.de }
-      const accion = b.dataset.cpAccion
+      const accion = b.dataset.cpAccion || b.dataset.cpHacer
       if (accion === 'editar') return void abrirPropuesta({ sesion: ctx.sesion, otro, anterior: o, alEnviar: recargar })
       // Anular pide una segunda pulsación: no hay vuelta atrás.
       if (accion === 'anular' && !b.dataset.seguro) {
@@ -1534,25 +1541,30 @@ function tratosEnTarjetasHtml(vivas, pasadas, { yo, estado, otroDe, toca, primer
     // toca ahora en el color del tipo.
     const pasosT = pasosDelTrato(o, yo, nombreDePersona(p))
     const ahora = pasosT.find((x) => x.estado === 'ahora')
-    const pasos = pasosT.map((x) => `<i class="${x.estado === 'si' ? 'hecho' : x.estado === 'ahora' ? 'ahora' : ''}" title="${escapeHtml(x.titulo)}"></i>`).join('')
     const tipo = tipoDe(o.items || [], yo)
     const como = o.envio_tipo === 'mano' || o.envio === 'mano' ? 'En mano' : o.envio === 'correo' ? 'Por correo' : ''
     // «Te toca: págale 57,06 €», corto; esperando, la frase entera.
     const pie = toca(o) && est.corto ? `<b>Te toca:</b> ${escapeHtml(est.corto[0].toLowerCase() + est.corto.slice(1))}` : escapeHtml(est.frase || est.texto)
-    // Una FILA por trato (1496, «Filas con anillo»): el anillo alrededor de la
-    // cara dice cuánto va (y el tipo, por su color); a la derecha, lo que recibes.
-    const hechos = pasosT.filter((x) => x.estado === 'si').length
+    // Una FILA por trato con SU CAMINO (1535, «Tratos más visuales»): quién y
+    // el tipo, a la derecha lo que te llega (o lo que das) en abanico, debajo
+    // el camino en pequeño y «Te toca» con su botón. «Recibido» se hace desde
+    // la fila; lo que necesita ver el trato (pagar con su Bizum, poner el
+    // número del envío, elegir cómo aceptar) abre el trato con su verbo.
     const verRecibes = recibes.length || queRecibe(o, yo).dinero > 0 || !das.length
+    const pop = dialogo(o, p, est)
+    const [, accion = '', texto = ''] = /<div class="cp-t-pie"><button[^>]*data-cp-accion="([^"]+)"[^>]*>([\s\S]*?)<\/button>/.exec(pop) || []
+    const VERBO = { pagado: 'Pagar', enviado: 'Enviarlo', aceptar: 'Verla', direccion: 'Poner tu dirección', cobro: 'Decir cómo cobras' }
+    const hacer = !toca(o) ? `<span class="cp-linea-ver">Ver</span>`
+      : accion === 'lo-tengo' ? `<button type="button" class="btn-primary cp-trato-hacer" data-cp-hacer="lo-tengo" data-oferta="${escapeHtml(o.id)}">${texto}</button>`
+        : `<span class="cp-linea-ver cp-trato-verbo">${escapeHtml(VERBO[accion] || 'Verlo')}</span>`
     return `<details class="cp-linea cp-trato cp-tipo-${tipo}${toca(o) ? ' cp-toca' : ''}" id="oferta-${escapeHtml(o.id)}">
       <summary>
-        <span class="cp-trato-anillo" style="--p:${Math.max(0.06, hechos / pasosT.length).toFixed(3)}" aria-hidden="true">${avatarHtml(p)}</span>
         <span class="cp-trato-cab"><span class="cp-trato-quien"><b>${escapeHtml(nombreDePersona(p))}</b><small>${escapeHtml([como, haceCuanto(o.updated_at || o.created_at)].filter(Boolean).join(' · '))}</small></span><span class="cp-trato-tipo">${TIPO_CORTO[tipo]}</span>${conEstado ? `<span class="cp-estado tono-${est.tono}">${escapeHtml(est.texto)}</span>` : ''}</span>
-        <span class="cp-trato-pie"><small>${pie}</small><span class="cp-linea-ver">${toca(o) ? 'Ver y responder' : 'Ver la propuesta'}</span></span>
         <span class="cp-trato-lados">${verRecibes ? ladoDeTratoHtml('Recibes', recibes, queRecibe(o, yo).dinero, estado.cartaDe) : ladoDeTratoHtml('Das', das, queRecibe(o, p.id).dinero, estado.cartaDe)}</span>
-        <span class="cp-trato-ir" aria-hidden="true">${icons.chevronRight(18)}</span>
-        <span class="cp-trato-pasos" role="img" aria-label="${ahora ? `Paso ${pasosT.indexOf(ahora) + 1} de ${pasosT.length}: ${escapeHtml(ahora.titulo)}` : `${pasosT.filter((x) => x.estado === 'si').length} de ${pasosT.length} pasos hechos`}">${pasos}</span>
+        ${rutaHtml(pasosT, p, { clase: 'cp-t-ruta cp-trato-pasos', atributos: `role="img" aria-label="${ahora ? `Paso ${pasosT.indexOf(ahora) + 1} de ${pasosT.length}: ${escapeHtml(ahora.titulo)}` : `${pasosT.filter((x) => x.estado === 'si').length} de ${pasosT.length} pasos hechos`}"` })}
+        <span class="cp-trato-pie"><small>${pie}</small>${hacer}</span>
       </summary>
-      ${dialogo(o, p, est)}
+      ${pop}
     </details>`
   }
   const fecha = (iso) => (iso ? new Date(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }) : '')

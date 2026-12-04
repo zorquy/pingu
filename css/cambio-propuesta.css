@@ -589,14 +589,12 @@ html:has(.cp-dialogo[open]) { overflow: hidden; }
 .cp-trato { position: relative; margin: 0; overflow: hidden; border-radius: var(--radius-lg); }
 .cp-trato > summary {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
-  grid-template-areas: 'ani cab lados ir' 'ani pie lados ir';
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'cab lados' 'ruta lados' 'pie pie';
   align-items: center;
-  gap: 2px var(--e-md);
+  gap: var(--e-xs) var(--e-md);
   padding: var(--e-md);
 }
-.cp-trato-anillo { grid-area: ani; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: conic-gradient(var(--cp-tipo, var(--acento)) calc(var(--p, 0) * 360deg), var(--border) 0); }
-.cp-trato-anillo .mini-avatar { width: 42px; height: 42px; box-shadow: 0 0 0 3px var(--white); }
 .cp-trato-cab { grid-area: cab; display: flex; align-items: center; gap: var(--e-sm); min-width: 0; }
 .cp-trato-quien { display: grid; flex: 0 1 auto; min-width: 0; }
 .cp-trato-quien b { overflow: hidden; font-family: var(--font-display); font-size: var(--t-md); text-overflow: ellipsis; white-space: nowrap; }
@@ -612,10 +610,21 @@ html:has(.cp-dialogo[open]) { overflow: hidden; }
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
-.cp-trato-pie { grid-area: pie; display: flex; min-width: 0; }
+.cp-trato-pie { grid-area: pie; display: flex; align-items: center; justify-content: space-between; gap: var(--e-sm); min-width: 0; }
 .cp-trato-pie small { overflow: hidden; color: var(--text-mid); font-size: var(--t-sm); text-overflow: ellipsis; white-space: nowrap; }
 .cp-trato-pie small b { color: var(--cp-tipo, var(--acento)); }
-.cp-trato .cp-linea-ver { display: none; }
+/* El botón de lo que te toca (1535): «Recibido» lo hace; lo demás abre el trato. */
+.cp-trato .cp-linea-ver, .cp-trato-hacer { flex: none; display: inline-flex; align-items: center; min-height: 36px; padding: 0 var(--e-md); border-radius: var(--radius-pill); font-size: var(--t-sm); font-weight: 700; }
+.cp-trato .cp-linea-ver { background: var(--ice); color: var(--text); }
+.cp-trato.cp-toca .cp-trato-verbo { background: var(--cp-tipo, var(--acento)); color: var(--blanco-fijo); }
+/* El camino, en pequeño (1535). */
+.cp-trato .cp-trato-pasos { grid-area: ruta; display: grid; grid-template-columns: 22px minmax(0, 1fr) 22px; max-width: 360px; }
+.cp-trato-pasos .mini-avatar, .cp-trato-pasos .cp-t-ruta-tu { width: 22px; height: 22px; font-size: var(--t-2xs); }
+.cp-trato-pasos .cp-t-ruta-via { height: 22px; }
+.cp-trato-pasos .cp-t-ruta-via i { width: 14px; height: 14px; border-width: 1.5px; }
+.cp-trato-pasos .cp-t-ruta-via i:not(.ahora) svg { display: none; }
+.cp-trato-pasos .cp-t-ruta-via i.ahora { width: 22px; height: 22px; box-shadow: 0 0 0 3px color-mix(in srgb, var(--cp-tipo, var(--acento)) 25%, transparent); }
+.cp-trato-pasos .cp-t-ruta-via i.ahora svg { width: 12px; height: 12px; }
 .cp-trato-lados { grid-area: lados; display: flex; align-items: center; }
 .cp-trato-lado { display: grid; min-width: 0; }
 .cp-trato-lado > small { display: none; }
@@ -626,8 +635,6 @@ html:has(.cp-dialogo[open]) { overflow: hidden; }
 .cp-trato-mas { color: var(--text-mid); font-size: var(--t-xs); font-weight: 700; }
 .cp-trato-dinero { color: var(--success); font-family: var(--font-marca); font-size: var(--t-md); font-variant-numeric: tabular-nums; }
 .cp-trato-nada { color: var(--text-dim); font-size: var(--t-sm); }
-.cp-trato-ir { grid-area: ir; display: grid; color: var(--text-dim); }
-.cp-trato-pasos { display: none; }
 .cp-trato.cp-toca { border-color: color-mix(in srgb, var(--cp-tipo, var(--acento)) 60%, var(--border)); }
 @media (max-width: 599px) {
   .cp-trato > summary { gap: 2px var(--e-sm); padding: var(--e-sm) var(--e-md); }
@@ -848,7 +855,7 @@ html:has(.cp-trato-dialogo[open]) { overflow: hidden; }
 
 /* Las tarjetas de «En curso», todas iguales: las cartas en abanico (una fila
    siempre) y las rayitas y el pie abajo, lleve una carta o cinco. */
-.cp-trato > summary { height: 100%; grid-template-rows: auto auto auto 1fr; }
+.cp-trato > summary { height: 100%; grid-template-rows: auto auto 1fr; }
 .cp-trato-pie { align-self: end; }
 .cp-trato-cosas { flex-wrap: nowrap; min-height: 56px; }
 .cp-trato-abanico { display: inline-flex; flex: none; align-items: center; padding-left: var(--e-xs); }

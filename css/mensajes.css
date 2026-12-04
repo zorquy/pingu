@@ -914,7 +914,7 @@
 .msg-trato-encogida .cp-trato > summary {
   grid-template-columns: auto minmax(0, 1fr) auto;
   grid-template-rows: auto;
-  grid-template-areas: 'lados pie ir';
+  grid-template-areas: 'lados pie pie';
   align-items: center;
 }
 
@@ -931,9 +931,8 @@
   white-space: nowrap;
 }
 
-.msg-trato-encogida .cp-trato-anillo,
 .msg-trato-encogida .cp-trato-cab,
-.msg-trato-encogida .cp-trato-pasos,
+.msg-trato-encogida .cp-trato .cp-trato-pasos,
 .msg-trato-encogida .cp-trato-lado > small {
   display: none;
 }

@@ -55231,6 +55231,20 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1535 — En curso: cada trato, su camino
+
+C de «Tratos más visuales». La fila (`tratosEnTarjetasHtml` → `tarjeta`) es una
+rejilla `'cab lados' 'ruta lados' 'pie pie'`: quién y el tipo; el abanico a la
+derecha; el camino de `rutaHtml` en pequeño (`.cp-t-ruta.cp-trato-pasos`, con
+`role="img"` y «Paso N de M: …»; sin iconos salvo el de ahora); y «Te toca» con
+su botón. El botón sale del de la barra del trato (`.cp-t-pie`): si es
+`lo-tengo`, un `button.cp-trato-hacer` con `data-cp-hacer` que el oyente trata
+igual que `data-cp-accion` (dentro del `summary` no abre el trato: el botón se
+queda la activación); si no, un `span` con su verbo (`Pagar`, `Enviarlo`,
+`Verla`…) que abre el trato. Esperando, «Ver». El anillo (1496) se va. En
+Mensajes la tira encogida esconde el camino (`.msg-trato-encogida .cp-trato
+.cp-trato-pasos`).
+
 ## Tanda 1534 — El trato abierto, visual, y cerrar como un momento
 
 A y B de la propuesta «Tratos más visuales» (PINGU: «aquí hay demasiado texto…
