@@ -4,6 +4,22 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-04 (774) — PINGU-Claude (1537 — Las chapas, a la vista)
+
+**Hecho**: D (listas y Mercado) de «Tratos más visuales». Las chapas ya
+existían, pero la de La quiero y Las que doy iba arriba a la izquierda, debajo
+de la campana. Ahora van abajo en el centro de la carta y de color lleno:
+«La dan N» en verde, «Busca N» en el color de Colección, y con su texto también
+en el móvil. En el Mercado vuelve «La buscas», en rosa, abajo en el centro
+(desde las 1217–1221 la decía solo el corazón relleno).
+
+**Ficheros**: `css/mi-coleccion.css`, `SCHEMA.md`, `novedades.json`.
+
+**Pruebas**: la 1061 pide «La da 1» también en el móvil; 1058, 770, 1047, 1057
+y 1262 en verde. La 1040 tiene rojos de /glosario y /torneos, que no se tocan.
+
+**Pendiente**: sin subir. Con esta, «Tratos más visuales» entera (1534–1537).
+
 ## 2026-12-04 (773) — PINGU-Claude (1536 — Cruces: bandejas, flechas y balanza)
 
 **Hecho**: D (Cruces) de «Tratos más visuales». Entre «Te da» y «Le das», las

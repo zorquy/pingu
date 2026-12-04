@@ -13863,6 +13863,12 @@ html.con-barra-movil #mcCambiosPanel .banda-s { display: none; }
 #mcPanelMercado .mc-mercado-quien { margin-right: auto; }
 .mc-mercado-rejilla .mc-merc-chapa { display: none; }
 .mc-mercado-rejilla .mc-merc-chapas { top: var(--e-xs); bottom: auto; }
+/* Las chapas de tus listas (1537): abajo en el centro, de color lleno (la campana tapaba la de arriba). */
+:is(.mc-deseo-baldosa, .mc-doy-baldosa) .mc-merc-chapas { top: auto; bottom: var(--e-sm); left: 50%; justify-content: center; max-width: calc(100% - var(--e-sm)); transform: translateX(-50%); }
+.mc-deseo-baldosa .mc-chapa-gente.mc-deseo-quien { background: var(--success-solid); color: var(--blanco-fijo); box-shadow: var(--shadow-sm); }
+.mc-doy-baldosa .mc-chapa-gente.mc-deseo-quien { background: var(--acento); color: var(--acento-texto); box-shadow: var(--shadow-sm); }
+:is(.mc-deseo-baldosa, .mc-doy-baldosa) .mc-merc-chapas .mc-merc-largo { display: inline; }
+.mc-mercado-rejilla .mc-merc-chapa.busca { display: inline-flex; top: auto; bottom: var(--e-sm); left: 50%; box-shadow: var(--shadow-sm); transform: translateX(-50%); white-space: nowrap; }
 #mcCambiosPanel > #mcMisCambios { margin: 0; }
 /* Con la banda a la vista (el PC), su cuenta y su nota de abajo sobran. */
 html:not(.con-barra-movil) section:has(#mcQuieroBanda:not(:empty)) :is(#mcQuieroCifra, .mc-quiero-nota),

@@ -55231,6 +55231,17 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1537 — Las chapas, a la vista
+
+Solo CSS (`css/mi-coleccion.css`, tras `.mc-mercado-rejilla .mc-merc-chapas`):
+en `.mc-deseo-baldosa` y `.mc-doy-baldosa` las `.mc-merc-chapas` van abajo en el
+centro (la regla de la rejilla las subía arriba a la izquierda, donde está la
+campana); `.mc-deseo-quien` de La quiero en `--success-solid` y la de Las que
+doy en `--acento`, con `.mc-merc-largo` visible también en el móvil (la de la
+versión sigue ganando: con su chapa, solo la cifra). En el Mercado,
+`.mc-merc-chapa.busca` («La buscas», de `chapaDeBaldosa`) se vuelve a ver, abajo
+en el centro; las demás `.mc-merc-chapa` siguen escondidas.
+
 ## Tanda 1536 — Cruces: bandejas, flechas y balanza
 
 `ladosEnFotosHtml` (tablon.js) pone `.mc-cruce-flechas` entre los dos lados
