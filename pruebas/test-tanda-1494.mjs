@@ -79,6 +79,8 @@ const pintar = (o, yo, otro) => page.evaluate(async ([o, yo, otro]) => {
   const vis = (el) => el && !el.closest('[hidden]')
   return {
     texto: d.innerText.replace(/\s+/g, ' '),
+    // Lo que solo informa va plegado en «Detalles» desde la 1534.
+    detalles: (d.querySelector('.cp-t-detalles-cuerpo')?.textContent || '').replace(/\s+/g, ' '),
     botones: [...d.querySelectorAll('button')].filter(vis).map((b) => b.textContent.trim()),
     campos: [...d.querySelectorAll('[data-cp-cobro]')].map((x) => `${x.dataset.cpCobro}:${x.hidden ? 'oculto' : 'visible'}`),
   }
@@ -98,7 +100,7 @@ const PINGU = { id: 'pingu-1', username: 'pingu', display_name: 'Pingu' }
   check('con su Bizum: «Págale 57,06 € por Bizum», el número, Copiar y «Ya te he pagado»', /Págale 57,06 € por Bizum/.test(c.texto) && /600 11 22 33/.test(c.texto) && c.botones.includes('Copiar') && c.botones.includes('Ya te he pagado'), c.texto.slice(0, 300))
   const pagado = { ...conBizum, pagado_para_at: '2026-11-30T10:00:00Z' }
   const p = await pintar(pagado, 'pingu-1', EVA)
-  check('ya pagado: «Pagado · 57,06 €», sin el botón', /Pagado · 57,06 €/.test(p.texto) && !p.botones.includes('Ya te he pagado'), p.texto.slice(0, 300))
+  check('ya pagado: «Pagado · 57,06 €» (en «Detalles»), sin el botón', /Pagado · 57,06 €/.test(p.detalles) && !p.botones.includes('Ya te he pagado'), p.texto.slice(0, 300))
   const pv = await pintar(pagado, 'eva-1', PINGU)
   check('  …y quien vende lee que ya le ha pagado, con «Dinero recibido»', /Pingu dice que ya te ha pagado/.test(pv.texto) && pv.botones.includes('Dinero recibido'), pv.texto.slice(0, 400))
   const mano = await pintar({ ...base(), envio_tipo: 'mano' }, 'pingu-1', EVA)

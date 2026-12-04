@@ -179,8 +179,11 @@ check('aceptado por certificado, con las dos direcciones', tablas.trade_offers[0
   await ir(page, '/mi-coleccion.html?ver=cambios')
   await abrirEnCurso(page)
   const tj = page.locator('#mcMisCambios .cp-tarjeta').first()
+  // Desde la 1534 el número va en su pastilla, a la vista, y a dónde, en «Detalles».
+  const seg = await texto(tj.locator('.cp-t-seg'))
+  await tj.locator('[data-cp-detalles]').click()
   const t = await texto(tj)
-  check('Admin ve que Lucía se lo ha enviado, con el número y Copiar', /Lucía te lo ha enviado a Av\. Libertad 3 · 41002 Sevilla\. Seguimiento: PK123456789ES/.test(t) && (await tj.locator('.cp-t-enviado [data-cp-copiar="PK123456789ES"]').count()) === 1, t)
+  check('Admin ve que Lucía se lo ha enviado, con el número y Copiar', /PK123456789ES/.test(seg) && /Lucía te lo ha enviado a Av\. Libertad 3 · 41002 Sevilla\./.test(t) && (await tj.locator('.cp-t-seg [data-cp-copiar="PK123456789ES"]').count()) === 1, `${seg} | ${t}`)
   check('y a él todavía le toca mandar lo suyo', /mándaselo a Lucía/i.test(await texto(page.locator('#mcMisCambios details.cp-linea').first())))
   if (OUT) await page.screenshot({ path: `${OUT}/env-recibe.jpg`, type: 'jpeg', quality: 72, fullPage: true })
   await tj.locator('[data-cp-accion="enviado"]').click()

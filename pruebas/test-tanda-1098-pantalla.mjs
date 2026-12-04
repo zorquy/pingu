@@ -168,6 +168,8 @@ console.log('── 3. Yo confirmo el dinero ──')
   await abrirEnCurso(page)
   const caja = page.locator('#mcMisCambios')
   const boton = (await caja.locator('[data-cp-accion="lo-tengo"]').innerText()).trim()
+  // Desde la 1534 el detalle va plegado en «Detalles del trato»: se abre, como una persona.
+  await caja.locator('[data-cp-detalles]').first().click()
   const quien = (await caja.locator('.cp-quien').innerText()).replace(/\s+/g, ' ')
   // Desde la 1099 va por correo, que paga quien compra; desde la 1108 el envío
   // sale de lo que vale la carta que viaja (38 €: certificado, 7,06 €), así

@@ -200,6 +200,8 @@ console.log('── 4. Yo la acepto: el envío lo elijo yo y lo paga ella ──
   tablas = await foto(page)
   const o = tablas.trade_offers.find((x) => x.version === 2)
   check('aceptada por ordinario, 1,45 €', o.estado === 'aceptada' && o.envio_tipo === 'normal' && o.envio_precio === 1.45, JSON.stringify(o))
+  // Desde la 1534 el detalle va plegado en «Detalles del trato»: se abre, como una persona.
+  await caja.locator('[data-cp-detalles]').first().click()
   const t2 = (await caja.innerText()).replace(/\s+/g, ' ')
   check('mi lado: 25 € + 1,45 € de envío, y «Dinero recibido»', /Recibes · 26,45 €/.test(t2) && /25,00 € \+ 1,45 € de envío/.test(t2) && (await caja.locator('[data-cp-accion="lo-tengo"]').innerText()).trim() === 'Dinero recibido', t2)
   check('  …y dice el envío', /Envío: Ordinario · 1,45 €, lo paga Lucía/.test(t2), t2)

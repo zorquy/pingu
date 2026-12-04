@@ -164,6 +164,8 @@ console.log('── 3. Lucía acepta poniendo la suya ──')
   const t2 = page.locator('#mcMisCambios .cp-tarjeta').first()
   const envia = await texto(t2.locator('.cp-t-envia'))
   check('ve «Envía a Admin · certificado» con la de Admin y Copiar', /Envía a Admin · certificado/.test(envia) && /Pingu Admin/.test(envia) && /41001 Sevilla/.test(envia) && /Copiar/.test(envia), envia)
+  // Desde la 1534 el detalle va plegado en «Detalles del trato»: se abre, como una persona.
+  await t2.locator('[data-cp-detalles]').click()
   check('y «Te lo manda a» con la suya', /Te lo manda a: C\/ Mayor 12, 3\.º B · 28013 Madrid/.test(await texto(t2)))
   // Desde la 1495 los pasos son los de ESTE trato, en vertical: la dirección,
   // hecha; y ahora, mandarlo.
