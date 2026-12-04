@@ -24,8 +24,8 @@ import { IDIOMAS, idiomaDe, precioDeFila, valorDe } from './cardmarket.js'
 import { normalizeSearch } from './texto.js'
 import { senasDe } from './mi-coleccion/borrador-cruce.js'
 import {
-  FICHERO_MIGRACION, COMOS, nombreDeComo, euros, balanceDe, dineroQueCuadra, dineroDeOferta, textoDeDinero, pagaParaRpc,
-  estadoDe, estaViva, loQueSeMueve, itemsParaRpc, queRecibe, textoDeRecibido, loQueEs,
+  FICHERO_MIGRACION, COMOS, nombreDeComo, euros, balanceDe, dineroQueCuadra, dineroDeOferta, pagaParaRpc,
+  estadoDe, estaViva, itemsParaRpc, queRecibe, textoDeRecibido, loQueEs,
   ENVIOS, envioDe, tipoDe, tituloDe, pagaElEnvio, repartirTotal, totalRedondo, enviosDe, ORDINARIO_HASTA, necesitaDireccion, faltaDireccion, vaPorCorreo, direccionCorta, lineasDeDireccion,
   sabeEnvios, enviadoDe, seguimientoDe, COMOS_CON_DATO, quienCobra, datoBonito,
   loQuePaga, sabePagos, pagadoDe, faltaComoCobrar, pasosDelTrato, cuandoCorto, faltaPagar, faltaMandar, faltaCobro, esperaPago, fraseDeMercado, puedeAvisarProblema, MOTIVOS_DE_PROBLEMA, sabeToques, puedeRecordar, diasQuieto, miToque, DIA_MS,
@@ -764,7 +764,7 @@ function direccionEnTarjetaHtml(o, { yo, nombre, miDir }) {
   const candado = `<p class="cp-t-privado">${icons.lock(13)}<span>Solo la ve ${escapeHtml(nombre)}, y solo para este ${o.items.some((it) => it.quien === otroId) && mando ? 'cambio' : 'trato'}.</span></p>`
   if (o.estado === 'enviada') {
     if (o.para === yo && recibo) return `<section class="cp-t-dir" data-cp-dir-aceptar><h4>¿A dónde te lo manda?</h4>${elegirHtml(mia || miDir)}${candado}</section>`
-    if (o.de === yo && mia) return `<p class="cp-t-envio-info">Tu dirección va con la propuesta (${escapeHtml(direccionCorta(mia))}). ${escapeHtml(nombre)} la verá si acepta.</p>`
+    if (o.de === yo && mia) return `<p class="cp-t-envio-info cp-a-detalles" data-det="dirección">Tu dirección va con la propuesta (${escapeHtml(direccionCorta(mia))}). ${escapeHtml(nombre)} la verá si acepta.</p>`
     return ''
   }
   if (o.estado !== 'aceptada') return ''
@@ -780,10 +780,14 @@ function direccionEnTarjetaHtml(o, { yo, nombre, miDir }) {
   }
   if (recibo && mia) {
     // Lo que te ha dicho que mandó, con su número para seguirlo (1103).
+    // Enviado (1534): el número, en su pastilla a mano (copiar y Correos); a
+    // dónde, en «Detalles».
     const seg = seguimientoDe(o, otroId)
+    const suEnvio = miEnvio(o, otroId)
+    if (enviadoDe(o, otroId) && seg) partes.push(`<div class="cp-t-seg">${icons.send(16)}<span class="cp-t-seg-txt"><small>Correos${suEnvio ? ` · ${escapeHtml(envioCorto(suEnvio).toLowerCase())}` : ''}</small><b>${escapeHtml(seg)}</b></span><span class="cp-t-enviado-botones"><button type="button" class="link-btn" data-cp-copiar="${escapeHtml(seg)}" data-cp-copiado="Número copiado.">Copiar</button>${correosHtml(seg)}</span></div>`)
     partes.push(enviadoDe(o, otroId)
-      ? `<p class="cp-t-envio-info cp-t-enviado">${icons.send(13)}<span>${escapeHtml(nombre)} te lo ha enviado a ${escapeHtml(direccionCorta(mia))}.${seg ? ` Seguimiento: <b>${escapeHtml(seg)}</b>` : ''}</span>${seg ? `<span class="cp-t-enviado-botones"><button type="button" class="link-btn" data-cp-copiar="${escapeHtml(seg)}" data-cp-copiado="Número copiado.">Copiar</button>${correosHtml(seg)}</span>` : ''}</p>`
-      : `<p class="cp-t-envio-info">Te lo manda a: ${escapeHtml(direccionCorta(mia))}.</p>`)
+      ? `<p class="cp-t-envio-info cp-a-detalles" data-det="dirección">${escapeHtml(nombre)} te lo ha enviado a ${escapeHtml(direccionCorta(mia))}.</p>`
+      : `<p class="cp-t-envio-info cp-a-detalles" data-det="dirección">Te lo manda a: ${escapeHtml(direccionCorta(mia))}.</p>`)
   }
   return partes.join('')
 }
@@ -832,7 +836,7 @@ function cobroEnTarjetaHtml(o, { yo, nombre, misCobros }) {
   if (o.estado === 'enviada') {
     if (!c) return ''
     if (o.para === yo && cobra === yo) return `<section class="cp-t-dir" data-cp-cobro-aceptar><h4>¿A qué ${o.dinero_como === 'bizum' ? 'número te hace el Bizum' : 'PayPal te paga'}?</h4>${cobroElegirHtml(o.dinero_como, mio?.dato || misCobros?.[o.dinero_como])}</section>`
-    if (o.de === yo && cobra === yo && mio) return `<p class="cp-t-envio-info">Tu ${escapeHtml(c.nombre)} va con la propuesta (${escapeHtml(datoBonito(mio.como, mio.dato))}). ${escapeHtml(nombre)} lo verá si acepta.</p>`
+    if (o.de === yo && cobra === yo && mio) return `<p class="cp-t-envio-info cp-a-detalles" data-det="pago">Tu ${escapeHtml(c.nombre)} va con la propuesta (${escapeHtml(datoBonito(mio.como, mio.dato))}). ${escapeHtml(nombre)} lo verá si acepta.</p>`
     return ''
   }
   if (o.estado !== 'aceptada') return ''
@@ -855,7 +859,7 @@ function cobroEnTarjetaHtml(o, { yo, nombre, misCobros }) {
   const paga = loQuePaga(o, yo)
   if (!(paga > 0)) return ''
   const porCorreo = vaPorCorreo(o)
-  if (porCorreo && sabePagos(o) && pagadoDe(o, yo)) return `<p class="cp-t-envio-info cp-t-enviado">${icons.checkCircle(13)}<span>Pagado · ${escapeHtml(euros(paga))}. Cuando le llegue, ${escapeHtml(nombre)} lo confirmará.</span></p>`
+  if (porCorreo && sabePagos(o) && pagadoDe(o, yo)) return `<p class="cp-t-envio-info cp-t-enviado cp-a-detalles" data-det="pago">${icons.checkCircle(13)}<span>Pagado · ${escapeHtml(euros(paga))}. Cuando le llegue, ${escapeHtml(nombre)} lo confirmará.</span></p>`
   const yaLoTiene = o.de === yo ? o.recibido_para_at : o.recibido_de_at
   const boton = porCorreo && sabePagos(o) && !yaLoTiene ? `<button type="button" class="btn-primary" data-cp-accion="pagado" data-oferta="${id}">Ya te he pagado</button>` : ''
   const como = suyo ? COMOS_CON_DATO[suyo.como] : null
@@ -907,18 +911,24 @@ function abanicoHtml(items, cartaDe, max = 3) {
   const minis = items.slice(0, max).map((it) => miniHtml(cartaDe(it), it)).join('')
   return `<span class="cp-t-abanico">${minis}${items.length > max ? `<span class="cp-t-abanico-mas">+${items.length - max}</span>` : ''}</span>`
 }
-// Lo que os cambiáis como un recibo (1496, la D): arriba en grande el lado
-// con cartas (lo que recibes si te llegan cartas; si no, lo que das) y debajo
-// el otro, en pequeño. El dinero, en ficha.
+// LA MESA (1534, «Tratos más visuales»): arriba, en grande, el lado con
+// cartas (lo que te llega; si no te llega ninguna, lo que das); el otro lado,
+// pequeño al lado, y debajo UNA línea con todo («Te llegan 2 cartas · pagas
+// 57,06 €»). El dinero va en esa línea; solo si no hay cartas, en ficha.
 function reciboHtml({ das, recibes, dasDinero, recibesDinero, cartaDe }) {
-  const lado = (titulo, items, dinero) => ({ titulo, items, dinero, tot: items.length ? `${cartasDe(nCartas(items))}${sumaDe(items) ? ` · ${euros(sumaDe(items))}` : ''}` : '' })
-  const r = lado('Recibes', recibes, recibesDinero)
-  const d = lado('Das', das, dasDinero)
-  const [grande, otro] = recibes.length || !das.length ? [r, d] : [d, r]
-  const ficha = (n) => (n > 0 ? `<b class="cp-t-ficha">${escapeHtml(euros(n))}</b>` : '')
-  return `<div class="cp-t-cambian" aria-label="Lo que os cambiáis">
-      <div class="cp-t-cambia cp-t-grande"><small>${grande.titulo}</small>${abanicoHtml(grande.items, cartaDe)}${grande.items.length ? `<span class="cp-t-cambia-tot">${escapeHtml(grande.tot)}</span>` : ''}${ficha(grande.dinero)}${!grande.items.length && !(grande.dinero > 0) ? '<span class="cp-t-cambia-tot">Nada</span>' : ''}</div>
-      <div class="cp-t-cambia cp-t-otro"><small>${otro.titulo}</small>${abanicoHtml(otro.items, cartaDe, 4)}${ficha(otro.dinero)}${otro.items.length ? `<span class="cp-t-cambia-tot">${escapeHtml(otro.tot)}</span>` : ''}${!otro.items.length && !(otro.dinero > 0) ? '<span class="cp-t-cambia-tot">Nada</span>' : ''}</div>
+  const recibesGrande = recibes.length || !das.length
+  const [grande, otro] = recibesGrande ? [recibes, das] : [das, recibes]
+  const partes = []
+  if (recibes.length) partes.push(`te ${nCartas(recibes) === 1 ? 'llega' : 'llegan'} <b>${cartasDe(nCartas(recibes))}</b>`)
+  if (das.length) partes.push(`das <b>${cartasDe(nCartas(das))}</b>`)
+  if (dasDinero > 0) partes.push(`pagas <b>${escapeHtml(euros(dasDinero))}</b>`)
+  if (recibesDinero > 0) partes.push(`cobras <b>${escapeHtml(euros(recibesDinero))}</b>`)
+  const linea = partes.join(' · ')
+  const dinero = recibesDinero > 0 ? recibesDinero : dasDinero
+  return `<div class="cp-t-cambian cp-t-mesa" aria-label="Lo que os cambiáis">
+      <div class="cp-t-cambia cp-t-grande">${grande.length ? abanicoHtml(grande, cartaDe) : dinero > 0 ? `<b class="cp-t-ficha">${escapeHtml(euros(dinero))}</b>` : ''}</div>
+      ${otro.length ? `<div class="cp-t-cambia cp-t-otro"><small>${recibesGrande ? 'Das' : 'Recibes'}</small>${abanicoHtml(otro, cartaDe, 4)}</div>` : ''}
+      ${linea ? `<p class="cp-t-mesa-tot">${linea[0].toUpperCase()}${linea.slice(1)}</p>` : ''}
     </div>`
 }
 // «Recuérdaselo» (1498): solo cuando esperas y lleva dos días quieto; hecho,
@@ -930,9 +940,11 @@ function toqueHtml(o, yo, nombre) {
   return t && Date.now() - new Date(t).getTime() < DIA_MS ? `<p class="cp-t-envio-info cp-t-toque-hecho">${icons.bell(13)} Se lo has recordado a ${escapeHtml(nombre)}. Mañana se lo puedes volver a recordar.</p>` : ''
 }
 
-// Los pasos, en una barra con el de ahora («Pagar · paso 3 de 6»); al
-// tocarla se abren en vertical, con quién y cuándo (1495).
-function pasosHtml(o, yo, nombre) {
+// LOS PASOS COMO UN CAMINO (1534): de su cara a la tuya, un punto por paso
+// con su icono, en verde lo hecho y grande el de ahora; debajo, el de ahora
+// («Enviado · paso 4 de 6») y, al tocarlo, la lista entera con quién y cuándo
+// (1495). Es la ruta de las cartas, no una barra que hay que descifrar.
+function pasosHtml(o, yo, nombre, otro = null) {
   const pasos = pasosDelTrato(o, yo, nombre)
   const ahora = pasos.findIndex((p) => p.estado === 'ahora')
   const hechos = pasos.filter((p) => p.estado === 'si').length
@@ -941,7 +953,10 @@ function pasosHtml(o, yo, nombre) {
     const nota = p.estado === 'si' ? cuandoCorto(p.cuando) : p.quien
     return `<li class="${p.estado === 'si' ? 'hecho' : p.estado === 'ahora' ? 'ahora' : ''}" data-paso="${p.id}"><span class="cp-paso-bola" aria-hidden="true">${icons[ICONO_DE_PASO[p.id]](14)}</span><span class="cp-paso-txt"><b>${escapeHtml(p.titulo)}</b> ${nota ? `<small>${escapeHtml(nota)}</small>` : ''}</span></li>`
   }).join('')}</ol>`
-  return `<div class="cp-t-pasos"><button type="button" class="cp-t-pasos-cab" data-cp-pasos aria-expanded="false"><b>${escapeHtml(cab[0])}</b><span>${escapeHtml(cab[1])}</span><span class="cp-t-pasos-ver">Ver los pasos</span><span class="cp-t-barra" aria-hidden="true">${pasos.map((p) => `<i class="${p.estado === 'si' ? 'si' : p.estado}"></i>`).join('')}</span></button>${lista}</div>`
+  // Hasta dónde va el verde: hasta el punto de ahora (o el último hecho).
+  const hasta = pasos.length > 1 ? Math.max(0, ahora >= 0 ? ahora : hechos - 1) / (pasos.length - 1) : 1
+  const ruta = `<span class="cp-t-ruta" aria-hidden="true">${avatarHtml(otro || { id: o.de === yo ? o.para : o.de })}<span class="cp-t-ruta-via" style="--hecho:${(hasta * 100).toFixed(1)}%">${pasos.map((p) => `<i class="${p.estado === 'si' ? 'si' : p.estado === 'ahora' ? 'ahora' : ''}">${icons[ICONO_DE_PASO[p.id]](p.estado === 'ahora' ? 15 : 11)}</i>`).join('')}</span><span class="cp-t-ruta-tu">Tú</span></span>`
+  return `<div class="cp-t-pasos"><button type="button" class="cp-t-pasos-cab" data-cp-pasos aria-expanded="false">${ruta}<span class="cp-t-pasos-txt"><b>${escapeHtml(cab[0])}</b><span>${escapeHtml(cab[1])}</span><span class="cp-t-pasos-ver">Ver los pasos</span></span></button>${lista}</div>`
 }
 export function tarjetaHtml(o, { yo, otro, cartaDe, miDir = null, misCobros = null, masFuera = false, precios = null }) {
   const nombre = nombreDePersona(otro)
@@ -987,7 +1002,8 @@ export function tarjetaHtml(o, { yo, otro, cartaDe, miDir = null, misCobros = nu
   // Lo que vale hoy en Cardmarket (1499): cada carta y, debajo, el total.
   const cmDe = precios ? (it) => valorDeCopia(precios, it) : null
   const mercado = cmDe ? fraseDeMercado({ tipo, das, recibes, dinero: dinero.cantidad || 0, cmDe }) : null
-  const frase = fraseSuelta(est.frase)
+  // El número de seguimiento ya va en su pastilla (1534): fuera de la frase.
+  const frase = fraseSuelta(est.frase).replace(/\s*\(seguimiento [^)]*\)/, '')
   const rotulo = est.tono === 'toca' && o.estado === 'aceptada' && !vaPorCorreo(o) && !yaYo && !yaEl ? 'Ahora os toca' : ROTULO_DE_TONO[est.tono] || ''
   const titulo = est.corto || est.texto
   // El envío: elegirlo (quien la recibe) o lo que se eligió.
@@ -1003,26 +1019,39 @@ export function tarjetaHtml(o, { yo, otro, cartaDe, miDir = null, misCobros = nu
     <h3 class="cp-t-ahora-tit">${escapeHtml(titulo)}</h3>
     ${frase && frase !== titulo ? `<p class="cp-t-ayuda">${escapeHtml(frase)}</p>` : ''}
     ${est.tono === 'espera' ? toqueHtml(o, yo, nombre) : ''}
-    ${envioHtml}
+    ${eligeEnvio ? envioHtml : envioHtml.replace('class="cp-t-envio-info"', 'class="cp-t-envio-info cp-a-detalles" data-det="envío"')}
     ${direccionEnTarjetaHtml(o, { yo, nombre, miDir })}
     ${cobroEnTarjetaHtml(o, { yo, nombre, misCobros })}
     ${o.estado === 'hecha' && o.porValorar ? valorarHtml(o.confirmacion, nombre) : ''}
     ${acciones || mas ? `<div class="cp-t-acciones">${acciones}${mas}</div>` : ''}`
   let principal = ''
   ahoraHtml = ahoraHtml.replace(/<button type="button" class="btn-primary"[^>]*>[\s\S]*?<\/button>/, (m) => { principal = m; return '' })
+  // «DETALLES DEL TRATO» (1534): lo que solo informa (a dónde va, cómo se
+  // pagó, el envío), el detalle carta a carta, Cardmarket y quién ha
+  // confirmado, plegado. A la vista se queda lo que hay que HACER.
+  const aDetalles = []
+  ahoraHtml = ahoraHtml.replace(/<p class="[^"]*cp-a-detalles[^"]*"[^>]*>[\s\S]*?<\/p>/g, (m) => { aDetalles.push(m); return '' })
+  const deQue = [...new Set([...aDetalles.map((m) => /data-det="([^"]+)"/.exec(m)?.[1]).filter(Boolean), 'precios', ...(mercado ? ['Cardmarket'] : [])])].slice(0, 3)
+  const detalles = `<div class="cp-t-detalles">
+      <button type="button" class="cp-t-detalles-cab" data-cp-detalles aria-expanded="false"><span>Detalles del trato</span><span class="cp-t-detalles-que">${deQue.map((x) => `<i>${escapeHtml(x)}</i>`).join('')}</span>${icons.chevronRight(16)}</button>
+      <div class="cp-t-detalles-cuerpo" hidden>
+        ${aDetalles.join('')}
+        <div class="cp-t-lados">
+          ${ladoHtml(`Das · ${euros(sumaDe(das) + (dinero.pagaYo ? dinero.cantidad : 0) + (pagoYo ? envioP : 0))}`, das, cartaDe, 'Nada', dinero.cantidad && dinero.pagaYo ? { ...dinero, envio: pagoYo ? envioP : 0 } : null, cmDe)}
+          ${ladoHtml(`Recibes · ${euros(sumaDe(recibes) + (dinero.cantidad && !dinero.pagaYo ? dinero.cantidad : 0) + (pagaEnvio && !pagoYo ? envioP : 0))}`, recibes, cartaDe, 'Nada', dinero.cantidad && !dinero.pagaYo ? { ...dinero, envio: pagaEnvio && !pagoYo ? envioP : 0 } : null, cmDe)}
+        </div>
+        ${mercado ? `<p class="cp-t-mercado">${icons.trendingUp(14)}<span>${escapeHtml(mercado)}</span></p>` : ''}
+        ${o.estado === 'aceptada' ? `<ul class="cp-quien" aria-label="Quién confirma qué">${filaQuien(escapeHtml(nombre), recibeEl, yaEl)}${filaQuien('Tú', recibo, yaYo)}</ul>` : ''}
+      </div>
+    </div>`
   return `<article class="cp-tarjeta tono-${est.tono} cp-tipo-${tipo}" data-oferta="${escapeHtml(o.id)}">
     <header class="cp-t-cab"><b>${escapeHtml(tituloDe(o, yo, nombre))}${o.version > 1 ? ` · ${o.version}.ª versión` : ''}</b><span class="cp-estado">${escapeHtml(est.texto)}</span></header>
     ${reciboHtml({ das, recibes, dasDinero: recibeEl.dinero, recibesDinero: recibo.dinero, cartaDe })}
-    ${conPasos ? pasosHtml(o, yo, nombre) : ''}
+    ${conPasos ? pasosHtml(o, yo, nombre, otro) : ''}
     <div class="cp-t-ahora tono-${est.tono}">
     ${ahoraHtml}
     </div>
-    <div class="cp-t-lados">
-      ${ladoHtml(`Das · ${euros(sumaDe(das) + (dinero.pagaYo ? dinero.cantidad : 0) + (pagoYo ? envioP : 0))}`, das, cartaDe, 'Nada', dinero.cantidad && dinero.pagaYo ? { ...dinero, envio: pagoYo ? envioP : 0 } : null, cmDe)}
-      ${ladoHtml(`Recibes · ${euros(sumaDe(recibes) + (dinero.cantidad && !dinero.pagaYo ? dinero.cantidad : 0) + (pagaEnvio && !pagoYo ? envioP : 0))}`, recibes, cartaDe, 'Nada', dinero.cantidad && !dinero.pagaYo ? { ...dinero, envio: pagaEnvio && !pagoYo ? envioP : 0 } : null, cmDe)}
-    </div>
-    ${mercado ? `<p class="cp-t-mercado">${icons.trendingUp(14)}<span>${escapeHtml(mercado)}</span></p>` : ''}
-    ${o.estado === 'aceptada' ? `<ul class="cp-quien" aria-label="Quién confirma qué">${filaQuien(escapeHtml(nombre), recibeEl, yaEl)}${filaQuien('Tú', recibo, yaYo)}</ul>` : ''}
+    ${detalles}
     ${o.nota ? `<p class="cp-t-nota">«${escapeHtml(o.nota)}»</p>` : ''}
     ${principal ? `<div class="cp-t-pie">${principal}</div>` : ''}
   </article>`
@@ -1060,37 +1089,141 @@ function abrirProblema(o, nombre, recargar) {
   d.showModal()
 }
 
-// Lo que va a pasar al cerrarlo, antes de hacerlo.
+// CERRAR UN TRATO ES UN MOMENTO (1534, «Tratos más visuales»; PINGU eligió
+// lo recomendado). Antes: una lista que contaba lo que iba a pasar. Ahora,
+// tres tiempos en la misma hoja (`#cpCerrar`):
+//   1. la pregunta: lo que te llega, en grande, y «¿Te han llegado?»;
+//   2. el vuelo: lo que te llega baja de su cara a tu álbum y lo que das sube
+//      del álbum a su cara (con «reducir movimiento», no vuela);
+//   3. «¡Trato hecho!»: lo nuevo en su hueco, lo tachado de «La quiero» (lo
+//      dice `movimientos`), lo que vale en Cardmarket, «¿Qué tal fue?» y
+//      Deshacer con su hora. Lo que antes se avisaba antes, se dice después.
+function hojaDeCierre() {
+  hojaInyectada('css/cambio-propuesta.css')
+  let d = $('cpCerrar')
+  if (!d) {
+    d = document.createElement('dialog')
+    d.id = 'cpCerrar'
+    d.className = 'cp-confirmar cp-cierre'
+    document.body.appendChild(d)
+  }
+  return d
+}
+const nombresDe = (items, cartaDe) => {
+  const n = items.map((it) => { const c = cartaDe(it); return c ? nombreDeCarta(c) : it.card_id })
+  return n.length > 3 ? `${n.slice(0, 2).join(', ')} y ${n.length - 2} más` : n.length > 1 ? `${n.slice(0, -1).join(', ')} y ${n.at(-1)}` : n[0] || ''
+}
 function confirmarCierre(o, { yo, otro, cartaDe }) {
   return new Promise((resolver) => {
-    hojaInyectada('css/cambio-propuesta.css')
-    let d = $('cpCerrar')
-    if (!d) {
-      d = document.createElement('dialog')
-      d.id = 'cpCerrar'
-      d.className = 'cp-confirmar'
-      document.body.appendChild(d)
-    }
-    const items = o.items.map((it) => ({ ...it, mia: it.quien === yo }))
-    const m = loQueSeMueve(items, dineroDeOferta(o, yo))
-    const fila = (it, signo) => {
-      const c = cartaDe(it)
-      return `<li class="${signo === '−' ? 'sale' : 'entra'}"><i>${signo}</i><span><b>${escapeHtml(c ? nombreDeCarta(c) : it.card_id)}</b> ${escapeHtml(senasDe(it))}${it.cantidad > 1 ? ` · ×${it.cantidad}` : ''} ${signo === '−' ? 'sale de tu colección' : 'entra en tu colección'}</span></li>`
-    }
-    d.innerHTML = `<h2>Cerrar el cambio con ${escapeHtml(nombreDePersona(otro))}</h2>
-      <ul class="cp-mueve">${m.salen.map((it) => fila(it, '−')).join('')}${m.entran.map((it) => fila(it, '+')).join('')}
-      ${m.dinero ? `<li class="din"><i>€</i><span>${escapeHtml(textoDeDinero(m.dinero, nombreDePersona(otro)))}: es cosa vuestra, no se apunta en tu colección</span></li>` : ''}</ul>
-      <p class="subtext">Lo que buscabas y te llega se tacha de «La quiero». Puedes deshacerlo durante un día.</p>
-      <div class="cp-pie"><button type="button" class="btn-secondary" data-r="no">Todavía no</button><button type="button" class="btn-primary" data-r="si">Mover las cartas</button></div>`
+    const d = hojaDeCierre()
+    const entran = o.items.filter((it) => it.quien !== yo)
+    const dinero = queRecibe(o, yo).dinero
+    const nombre = nombreDePersona(otro)
+    const una = nCartas(entran) === 1
+    d.innerHTML = `<div class="cp-cierre-pregunta">
+      ${entran.length ? `<span class="cp-cierre-cartas">${entran.slice(0, 3).map((it) => miniHtml(cartaDe(it), it)).join('')}</span>` : `<b class="cp-t-ficha cp-cierre-ficha">${escapeHtml(euros(dinero))}</b>`}
+      <h2>${entran.length ? (una ? '¿Te ha llegado?' : '¿Te han llegado?') : '¿Te ha llegado el pago?'}</h2>
+      <p class="subtext">${entran.length ? `${escapeHtml(nombresDe(entran, cartaDe))}, de ${escapeHtml(nombre)}.` : `${escapeHtml(euros(dinero))} de ${escapeHtml(nombre)}.`}</p>
+      <div class="cp-cierre-botones"><button type="button" class="btn-primary" data-r="si">${entran.length ? (una ? 'Sí, ya la tengo' : 'Sí, ya las tengo') : 'Sí, ya lo tengo'}</button><button type="button" class="btn-secondary" data-r="no">Todavía no</button></div>
+    </div>`
     d.onclick = (e) => {
       const r = e.target.closest('[data-r]')?.dataset.r || (e.target === d ? 'no' : null)
       if (!r) return
+      // Con «sí» la hoja se queda abierta: en ella vuelan las cartas.
+      if (r === 'si') { d.onclick = null; e.target.closest('[data-r]').disabled = true; return resolver(true) }
       d.close()
-      resolver(r === 'si')
+      resolver(false)
     }
     d.onclose = () => resolver(false)
-    d.showModal()
+    if (!d.open) d.showModal()
   })
+}
+const HUECOS = 6
+function albumHtml(items, cartaDe, { llenos = true, clase = '' } = {}) {
+  const huecos = Array.from({ length: Math.max(HUECOS, Math.ceil(items.length / 3) * 3) }, (_, n) => n)
+  return `<span class="cp-cierre-album ${clase}">${huecos.map((n) => `<span class="cp-cierre-hueco" data-hueco="${n}">${llenos && items[n] ? miniHtml(cartaDe(items[n]), items[n]) : ''}</span>`).join('')}</span>`
+}
+async function celebrarCierre(o, fila, { yo, otro, cartaDe, precios = null, recargar }) {
+  const d = hojaDeCierre()
+  const nombre = nombreDePersona(otro)
+  const entran = o.items.filter((it) => it.quien !== yo).slice(0, 9)
+  const salen = o.items.filter((it) => it.quien === yo).slice(0, 9)
+  d.onclick = null
+  d.onclose = () => recargar()
+  // 2. El vuelo.
+  d.innerHTML = `<div class="cp-cierre-escena">
+      <span class="cp-cierre-de">${avatarHtml(otro, 'mini-avatar cp-cierre-cara')}<span>${escapeHtml(nombre)}</span></span>
+      <span class="cp-cierre-mio">${albumHtml(salen, cartaDe)}<span>Tu colección</span></span>
+    </div>`
+  if (!d.open) d.showModal()
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (!quieto && (entran.length || salen.length)) {
+    const caja = d.getBoundingClientRect()
+    const centro = (el) => { const r = el.getBoundingClientRect(); return [r.left - caja.left + r.width / 2, r.top - caja.top + r.height / 2, r.width] }
+    const [cx, cy] = centro(d.querySelector('.cp-cierre-cara'))
+    const vuelos = []
+    const volar = (it, n, desde, hasta, ancho, sube) => {
+      const v = document.createElement('span')
+      v.className = 'cp-cierre-vuela'
+      v.innerHTML = miniHtml(cartaDe(it), it)
+      v.style.width = `${ancho}px`
+      d.appendChild(v)
+      const giro = n % 2 ? 14 : -14
+      const [x0, y0] = desde
+      const [x1, y1] = hasta
+      const medio = [(x0 + x1) / 2 + giro * 4, (y0 + y1) / 2]
+      const en = ([x, y], esc, rot) => `translate(${x - ancho / 2}px, ${y - (ancho * 342) / 245 / 2}px) scale(${esc}) rotate(${rot}deg)`
+      vuelos.push(v.animate([
+        { transform: en(desde, sube ? 1 : 0.35, 0), opacity: sube ? 1 : 0 },
+        { transform: en(medio, 1.3, giro), opacity: 1, offset: 0.45 },
+        { transform: en(hasta, sube ? 0.35 : 1, 0), opacity: sube ? 0 : 1 },
+      ], { duration: 1100, delay: n * 220, easing: 'cubic-bezier(.5, 0, .3, 1)', fill: 'forwards' }).finished)
+    }
+    const huecos = [...d.querySelectorAll('.cp-cierre-hueco')]
+    salen.forEach((it, n) => {
+      const h = huecos[n]
+      const [x, y, w] = centro(h)
+      h.innerHTML = ''
+      volar(it, n, [x, y], [cx, cy], w, true)
+    })
+    entran.forEach((it, n) => {
+      const h = huecos[n]
+      const [x, y, w] = centro(h)
+      volar(it, n + salen.length, [cx, cy], [x, y], w, false)
+    })
+    await Promise.all(vuelos).catch(() => {})
+    await new Promise((r) => setTimeout(r, 250))
+  }
+  // 3. Hecho.
+  const fuera = new Set((fila?.movimientos || []).filter((m) => m.op === 'deseo' && m.fila?.user_id === yo).map((m) => m.fila.card_id))
+  const valor = precios ? entran.reduce((n, it) => n + (valorDeCopia(precios, it) || 0) * (it.cantidad || 1), 0) : 0
+  const hasta = fila?.deshacer_hasta ? new Date(fila.deshacer_hasta) : null
+  const cuando = hasta ? `${hasta.toDateString() === new Date().toDateString() ? 'hoy' : 'mañana'} a las ${hasta.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}` : ''
+  const conf = fila?.confirmacion || o.confirmacion
+  const pildoras = [
+    fuera.size ? `<span>${icons.heart(13)}<b>${fuera.size}</b> fuera de «La quiero»</span>` : '',
+    valor > 0 ? `<span>En Cardmarket, <b>+${escapeHtml(euros(valor))}</b></span>` : '',
+    salen.length ? `<span>${icons.send(13)}<b>${nCartas(salen)}</b> para ${escapeHtml(nombre)}</span>` : '',
+  ].filter(Boolean)
+  d.innerHTML = `<div class="cp-cierre-hecho">
+      <span class="cp-cierre-sello" aria-hidden="true">${icons.checkCircle(30)}</span>
+      <h2>¡Trato hecho!</h2>
+      ${entran.length ? `<span class="cp-cierre-mio">${albumHtml(entran, cartaDe, { clase: 'cp-cierre-nuevas' })}<b class="cp-cierre-cuenta">+${nCartas(entran)}</b></span>` : ''}
+      ${pildoras.length ? `<span class="cp-cierre-pildoras">${pildoras.join('')}</span>` : ''}
+      ${conf ? valorarHtml(conf, nombre) : ''}
+      ${cuando ? `<p class="cp-cierre-deshacer">¿Te has equivocado? <button type="button" class="link-btn" data-cp-cierre-deshacer>Deshacer</button> · hasta ${escapeHtml(cuando)}</p>` : ''}
+      <button type="button" class="btn-primary" data-r="listo">Listo</button>
+    </div>`
+  engancharValorar(d)
+  d.onclick = async (e) => {
+    if (e.target.closest('[data-r="listo"]') || e.target === d) return d.close()
+    const b = e.target.closest('[data-cp-cierre-deshacer]')
+    if (!b) return
+    b.disabled = true
+    const r = await supabase.rpc('cambio_deshacer', { p_oferta: o.id })
+    showToast(r.error ? mensajeDe(r.error) : 'Deshecho: las cartas vuelven a donde estaban.', r.error ? 'error' : 'success')
+    d.close()
+  }
 }
 
 // Las acciones de las tarjetas de una caja. `contexto()`: { yo, ofertas,
@@ -1127,6 +1260,13 @@ function engancharAcciones(caja, contexto, recargar) {
       const lista = verPasos.nextElementSibling
       lista.hidden = !lista.hidden
       verPasos.setAttribute('aria-expanded', String(!lista.hidden))
+      return
+    }
+    const det = e.target.closest('[data-cp-detalles]')
+    if (det && caja.contains(det)) {
+      const cuerpo = det.nextElementSibling
+      cuerpo.hidden = !cuerpo.hidden
+      det.setAttribute('aria-expanded', String(!cuerpo.hidden))
       return
     }
     const mas = e.target.closest('[data-cp-mas]')
@@ -1267,21 +1407,16 @@ function engancharAcciones(caja, contexto, recargar) {
             : ['cambio_contestar', { p_oferta: o.id, p_accion: accion }]
       const { data, error } = await supabase.rpc(rpc[0], rpc[1])
       if (error) {
+        if ($('cpCerrar')?.open) $('cpCerrar').close()
         b.disabled = false
         showToast(mensajeDe(error), 'error')
         return
       }
       const fila = Array.isArray(data) ? data[0] : data
       if (fila?.estado === 'hecha') {
-        const salen = o.items.filter((it) => it.quien === ctx.yo).length
-        const entran = o.items.length - salen
-        showToast(`Cambio hecho: ${salen} ${salen === 1 ? 'carta sale' : 'cartas salen'} de tu colección y ${entran} ${entran === 1 ? 'entra' : 'entran'}.`, 'success', {
-          accion: { texto: 'Deshacer', alPulsar: async () => {
-            const r = await supabase.rpc('cambio_deshacer', { p_oferta: o.id })
-            showToast(r.error ? mensajeDe(r.error) : 'Deshecho: las cartas vuelven a donde estaban.', r.error ? 'error' : 'success')
-            recargar()
-          } },
-        })
+        // El momento (1534): vuelan las cartas y sale «¡Trato hecho!»; al
+        // cerrarlo se repinta.
+        return void celebrarCierre(o, fila, { yo: ctx.yo, otro, cartaDe: ctx.cartaDe, precios: ctx.precios, recargar })
       } else {
         showToast({ aceptar: 'Aceptada. Ahora os mandáis las cartas.', rechazar: 'Rechazada.', anular: 'Anulada.', 'lo-tengo': 'Apuntado. Cuando lo confirme la otra persona, se mueven las cartas.', enviado: `Apuntado: a ${nombreDePersona(otro)} le llega el aviso de que va en camino.`, pagado: `Apuntado: a ${nombreDePersona(otro)} le llega el aviso de que ya le has pagado.`, toque: `Hecho: a ${nombreDePersona(otro)} le llega que se lo recuerdas.`, deshacer: 'Deshecho: las cartas vuelven a donde estaban.' }[accion] || 'Hecho.', 'success')
       }

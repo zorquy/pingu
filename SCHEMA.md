@@ -55231,6 +55231,37 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1534 — El trato abierto, visual, y cerrar como un momento
+
+A y B de la propuesta «Tratos más visuales» (PINGU: «aquí hay demasiado texto…
+quiero que sea todo más visual», y luego «haz todo lo recomendado»).
+
+- **La mesa** (`reciboHtml`, `.cp-t-mesa`): el lado con cartas en grande (lo que
+  te llega; si no te llega ninguna, lo que das), el otro en su píldora arriba a
+  la derecha y UNA línea: «Te llegan 2 cartas · pagas 57,06 €». Sin cartas, el
+  dinero en ficha.
+- **El camino** (`pasosHtml(o, yo, nombre, otro)`, `.cp-t-ruta`): su cara, un
+  punto por paso de `pasosDelTrato` con el icono de `ICONO_DE_PASO`, y «Tú». El
+  verde (`--hecho`) llega hasta el de ahora, que va grande en el color del tipo.
+  Sigue siendo el botón `data-cp-pasos` que abre la lista vertical.
+- **Detalles del trato** (`.cp-t-detalles`, botón `data-cp-detalles` y cuerpo
+  `hidden`; no un `details`, que el trato ya es un `details`): lo que lleva
+  `cp-a-detalles` (con `data-det` para las chapas: dirección, envío, pago) se
+  saca de «Ahora te toca», y van con ello `.cp-t-lados`, `.cp-t-mercado` y
+  `.cp-quien`. Lo que pide hacer algo no lleva la marca.
+- **El seguimiento** (`.cp-t-seg`): Correos, el tipo y el número, con Copiar y
+  «Ver en Correos»; la frase de «Ahora te toca» ya no repite el número.
+- **Cerrar** (`#cpCerrar.cp-cierre`): `confirmarCierre` pregunta «¿Te han
+  llegado?» con lo que te llega (o «¿Te ha llegado el pago?») y con «sí» la hoja
+  SE QUEDA abierta; si `cambio_lo_tengo` devuelve `hecha`, `celebrarCierre`
+  hace volar con la Web Animations API lo que te llega (de su cara a los huecos
+  del álbum) y lo que das (de los huecos a su cara), y pinta «¡Trato hecho!»:
+  +N, «N fuera de «La quiero»» (los `op: 'deseo'` de `movimientos` con tu
+  `user_id`), lo que vale en Cardmarket (`valorDeCopia`), «N para <nombre>»,
+  «¿Qué tal fue?» (`valorarHtml` con la `confirmacion` que devuelve) y Deshacer
+  con su hora (`deshacer_hasta`). Al cerrarla, se repinta. Con
+  `prefers-reduced-motion`, sin vuelo. Si falla la llamada, la hoja se cierra.
+
 ## Tanda 1533 — Las noticias y los torneos salen solos por Telegram
 
 PINGU: «las noticias al publicarse no se van al Telegram, hay que darle al botón

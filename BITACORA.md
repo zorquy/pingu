@@ -4,6 +4,25 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-04 (771) — PINGU-Claude (1534 — El trato abierto, visual, y cerrar como un momento)
+
+**Hecho**: A y B de «Tratos más visuales» (PINGU: «haz todo lo recomendado»).
+El trato abierto: la mesa con lo que te llega y una línea con todo; los pasos
+como un camino de su cara a la tuya; el seguimiento en su pastilla; y lo que
+solo informa (dirección, envío, pago, detalle, Cardmarket, quién confirmó) en
+«Detalles del trato». Cerrar: «¿Te han llegado?» con las cartas en grande, las
+cartas vuelan a tu álbum y «¡Trato hecho!» con lo tachado de La quiero, lo que
+vale en Cardmarket, «¿Qué tal fue?» y Deshacer.
+
+**Ficheros**: `js/cambio-propuesta.js`, `css/cambio-propuesta.css`,
+`normas/coleccion.md`, `SCHEMA.md`, `novedades.json`.
+
+**Pruebas** (rama `pruebas`): las de tratos abren «Detalles» antes de leer el
+detalle (1098, 1099, 1102, 1103, 1494, 942); la 942 cierra con la hoja nueva;
+la 1496 mira la mesa. Las 25 de tratos, en verde.
+
+**Pendiente**: sin subir. Siguen la 1535 (En curso), 1536 (Cruces) y 1537 (chapas).
+
 ## 2026-12-04 (770) — PINGU-Claude (1533 — Noticias y torneos, solos por Telegram)
 
 **Hecho**: PINGU: «las noticias al publicarse no se van al Telegram, hay que

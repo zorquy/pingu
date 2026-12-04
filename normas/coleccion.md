@@ -172,6 +172,20 @@
   ahí, no en la tarjeta. Cambiarla y Anular van en «⋯», que es un BOTÓN con su
   menú: un `details` dentro del `details` del trato le da dos `summary` y las
   pruebas que abren la tarjeta por su `summary` dejan de saber cuál pulsar.
+- **Un trato abierto es la MESA, el CAMINO y lo que te toca; lo demás, en
+  «Detalles»** (tanda 1534, PINGU: «demasiado texto… quiero que sea todo más
+  visual»). Arriba, lo que te llega en grande con una línea («Te llegan 2 cartas
+  · pagas 57,06 €», `reciboHtml`); debajo, los pasos como un camino de su cara
+  a la tuya (`pasosHtml`, que sigue abriendo la lista con «Ver los pasos»); el
+  seguimiento, en su pastilla con Copiar y Correos (`.cp-t-seg`). Lo que solo
+  INFORMA (a dónde va, cómo se pagó, el envío ya elegido) lleva
+  `cp-a-detalles` y `tarjetaHtml` lo muda a «Detalles del trato» con el
+  detalle carta a carta, Cardmarket y quién ha confirmado. Lo que hay que
+  HACER (poner la dirección, elegir el envío, pagar) no se pliega nunca. Y
+  cerrar es un momento (`confirmarCierre` + `celebrarCierre`): «¿Te han
+  llegado?» con las cartas, el vuelo (con «reducir movimiento», no vuela) y
+  «¡Trato hecho!» con lo tachado de «La quiero» (de `movimientos`), lo que vale,
+  «¿Qué tal fue?» y Deshacer: lo que antes se avisaba antes, se dice después.
 - **Cómo funciona un trato se cuenta en UN sitio: `js/cambio-ayuda.js`**
   (tanda 1238, PINGU: «me ha dicho: ¿cómo funciona esto? Soy nuevo»): los
   cuatro pasos de ESE trato (`pasosDeAyuda`, por tipo, envío y quién mira), el

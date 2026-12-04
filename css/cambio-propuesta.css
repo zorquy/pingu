@@ -277,10 +277,21 @@ html:has(.cp-dialogo[open]) { overflow: hidden; }
 .cp-t-pasos-cab > span { color: var(--text-mid); font-size: var(--t-xs); }
 .cp-t-pasos-cab .cp-t-pasos-ver { color: var(--cp-tipo, var(--acento)); font-weight: 700; }
 .cp-t-pasos-cab[aria-expanded='true'] .cp-t-pasos-ver { color: var(--text-mid); }
-.cp-t-barra { grid-column: 1 / -1; display: flex; gap: 4px; }
-.cp-t-barra i { flex: 1; height: 6px; border-radius: var(--radius-pill); background: var(--border); }
-.cp-t-barra i.si { background: var(--success); }
-.cp-t-barra i.ahora { background: var(--cp-tipo, var(--acento)); }
+/* El camino (1534): su cara, un punto por paso y la tuya; el verde llega al de
+   ahora, que va grande y en el color del tipo. */
+.cp-t-pasos-cab { grid-template-columns: minmax(0, 1fr); gap: var(--e-sm); }
+.cp-t-ruta { display: grid; grid-template-columns: 32px minmax(0, 1fr) 32px; align-items: center; gap: var(--e-xs); }
+.cp-t-ruta .mini-avatar, .cp-t-ruta-tu { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-size: var(--t-xs); font-weight: 800; }
+.cp-t-ruta-tu { background: var(--acento); color: var(--acento-texto); }
+.cp-t-ruta-via { position: relative; display: flex; justify-content: space-between; align-items: center; height: 32px; }
+.cp-t-ruta-via::before { content: ''; position: absolute; top: 50%; right: 0; left: 0; border-top: 2px dashed var(--border-strong); }
+.cp-t-ruta-via::after { content: ''; position: absolute; top: calc(50% - 1px); left: 0; width: var(--hecho, 0%); height: 2px; background: var(--success); }
+.cp-t-ruta-via i { position: relative; z-index: 1; display: grid; place-items: center; width: 22px; height: 22px; border: 2px solid var(--border-strong); border-radius: 50%; background: var(--white); color: var(--text-dim); }
+.cp-t-ruta-via i.si { border-color: var(--success); background: var(--success); color: var(--blanco-fijo); }
+.cp-t-ruta-via i.ahora { width: 32px; height: 32px; border-color: var(--cp-tipo, var(--acento)); background: var(--cp-tipo, var(--acento)); color: var(--blanco-fijo); box-shadow: 0 0 0 4px color-mix(in srgb, var(--cp-tipo, var(--acento)) 25%, transparent); }
+.cp-t-pasos-txt { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: var(--e-xs) var(--e-sm); }
+.cp-t-pasos-txt b { color: var(--cp-tipo, var(--acento)); }
+.cp-t-pasos-txt > span { color: var(--text-mid); font-size: var(--t-xs); }
 .cp-pasos[hidden] { display: none; }
 
 /* «Algo va mal» (1500): los motivos, uno por fila. */
@@ -292,6 +303,31 @@ html:has(.cp-dialogo[open]) { overflow: hidden; }
 /* Lo que vale hoy en Cardmarket (1499), debajo del detalle: solo el dato. */
 .cp-t-mercado { display: flex; align-items: flex-start; gap: var(--e-xs); margin: 0; padding: var(--e-sm) var(--e-md); border-radius: var(--radius-md); background: var(--bg); color: var(--text-mid); font-size: var(--t-sm); }
 .cp-t-mercado svg { flex: none; margin-top: 2px; color: var(--navy); }
+
+/* La mesa (1534): una línea con todo debajo del abanico. */
+.cp-t-mesa-tot { margin: 0; color: var(--text-mid); font-size: var(--t-sm); }
+.cp-t-mesa-tot b { color: var(--text); }
+.cp-t-mesa .cp-t-otro { position: absolute; top: var(--e-md); right: var(--e-md); }
+.cp-t-mesa { position: relative; }
+
+/* «Detalles del trato» (1534): lo que solo informa, plegado. */
+.cp-t-detalles { display: grid; gap: var(--e-md); }
+.cp-t-detalles-cab { display: flex; align-items: center; gap: var(--e-sm); min-height: 44px; padding: var(--e-sm) var(--e-md); border: 1px solid var(--border); border-radius: var(--radius-lg); background: none; color: var(--text-mid); font: inherit; font-weight: 600; cursor: pointer; }
+.cp-t-detalles-cab > span:first-child { flex: 1; text-align: left; }
+.cp-t-detalles-que { display: flex; gap: var(--e-xs); }
+.cp-t-detalles-que i { padding: 2px var(--e-sm); border-radius: var(--radius-sm); background: var(--ice); color: var(--text); font-size: var(--t-2xs); font-style: normal; }
+.cp-t-detalles-cab svg { transition: transform 0.2s; }
+.cp-t-detalles-cab[aria-expanded='true'] svg { transform: rotate(90deg); }
+.cp-t-detalles-cuerpo { display: grid; gap: var(--e-md); }
+.cp-t-detalles-cuerpo[hidden] { display: none; }
+
+/* El seguimiento (1534): en su pastilla, con copiar y Correos a mano. */
+.cp-t-seg { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--e-xs) var(--e-sm); padding: var(--e-sm) var(--e-md); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--white); }
+.cp-t-seg > svg { color: var(--cp-tipo, var(--acento)); }
+.cp-t-seg-txt { display: grid; min-width: 0; }
+.cp-t-seg .cp-t-enviado-botones { grid-column: 2; display: flex; gap: var(--e-md); }
+.cp-t-seg-txt small { color: var(--text-mid); font-size: var(--t-2xs); }
+.cp-t-seg-txt b { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
 
 /* «Recuérdaselo» (1498): en pequeño, debajo de lo que esperas. */
 .cp-t-toque { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-xs) var(--e-sm); padding: var(--e-sm) var(--e-md); border-radius: var(--radius-md); background: var(--ice); color: var(--text-mid); font-size: var(--t-sm); }
@@ -353,12 +389,42 @@ html:has(.cp-dialogo[open]) { overflow: hidden; }
 .cp-confirmar[open] { display: grid; gap: var(--e-md); }
 .cp-confirmar h2 { margin: 0; font-size: var(--t-lg); }
 .cp-confirmar::backdrop { background: rgb(0 0 0 / 45%); }
-.cp-mueve { display: grid; gap: var(--e-xs); margin: 0; padding: 0; list-style: none; font-size: var(--t-sm); }
-.cp-mueve li { display: grid; grid-template-columns: 24px 1fr; gap: var(--e-sm); align-items: center; padding: var(--e-xs) var(--e-sm); border-radius: var(--radius-md); background: var(--bg); }
-.cp-mueve i { font-style: normal; font-weight: 800; text-align: center; }
-.cp-mueve .sale i { color: var(--danger); }
-.cp-mueve .entra i { color: var(--success); }
-.cp-mueve .din i { color: var(--warning); }
+
+/* CERRAR, COMO UN MOMENTO (1534): la pregunta con las cartas en grande, el
+   vuelo de su cara a tu álbum y «¡Trato hecho!». */
+.cp-cierre { position: fixed; overflow: hidden; }
+.cp-cierre-pregunta, .cp-cierre-hecho { display: grid; justify-items: center; gap: var(--e-md); text-align: center; }
+.cp-cierre h2 { font-family: var(--font-display); font-size: var(--t-2xl); }
+.cp-cierre-cartas { display: flex; justify-content: center; padding-block: var(--e-sm); }
+.cp-cierre-cartas .cp-mini { width: 104px; box-shadow: var(--shadow-lg); }
+.cp-cierre-cartas .cp-mini + .cp-mini { margin-left: -24px; }
+.cp-cierre-cartas .cp-mini:nth-child(1):not(:only-child) { transform: rotate(-6deg); }
+.cp-cierre-cartas .cp-mini:nth-child(2) { transform: rotate(5deg); }
+.cp-cierre-cartas .cp-mini:nth-child(3) { transform: rotate(10deg) translateY(6px); }
+.cp-cierre-ficha { padding: var(--e-sm) var(--e-md); font-size: var(--t-3xl); }
+.cp-cierre-botones { display: grid; gap: var(--e-sm); width: 100%; }
+.cp-cierre-botones .btn-primary, .cp-cierre-hecho > .btn-primary { width: 100%; min-height: 52px; border-radius: var(--radius-pill); font-size: var(--t-lg); }
+.cp-cierre-escena { display: grid; grid-template-rows: auto minmax(160px, 1fr) auto; justify-items: center; min-height: min(520px, 70dvh); }
+.cp-cierre-de, .cp-cierre-mio { display: grid; justify-items: center; gap: var(--e-xs); color: var(--text-mid); font-size: var(--t-sm); font-weight: 600; }
+.cp-cierre-de { grid-row: 1; }
+.cp-cierre-escena .cp-cierre-mio { grid-row: 3; }
+.cp-cierre-cara.mini-avatar { width: 56px; height: 56px; font-size: var(--t-xl); }
+.cp-cierre-album { display: grid; grid-template-columns: repeat(3, 64px); gap: var(--e-sm); padding: var(--e-md); border: 2px solid var(--border-strong); border-radius: var(--radius-xl); background: var(--ice); }
+.cp-cierre-hueco { display: block; aspect-ratio: 245 / 342; border: 1px dashed var(--border-strong); border-radius: 4px; }
+.cp-cierre-hueco:not(:empty) { border: 0; }
+.cp-cierre-hueco .cp-mini { width: 100%; }
+.cp-cierre-nuevas .cp-cierre-hueco:not(:empty) { border-radius: 5px; box-shadow: 0 0 0 2px var(--acento), 0 0 16px color-mix(in srgb, var(--acento) 55%, transparent); }
+.cp-cierre-vuela { position: absolute; top: 0; left: 0; z-index: 3; pointer-events: none; }
+.cp-cierre-vuela .cp-mini { width: 100%; box-shadow: var(--shadow-lg); }
+.cp-cierre-hecho .cp-cierre-mio { position: relative; }
+.cp-cierre-cuenta { position: absolute; top: calc(-1 * var(--e-sm)); right: calc(-1 * var(--e-sm)); padding: 2px var(--e-sm); border-radius: var(--radius-pill); background: var(--success-solid); color: var(--blanco-fijo); font-family: var(--font-display); }
+.cp-cierre-sello { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--success-solid); color: var(--blanco-fijo); }
+.cp-cierre-pildoras { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--e-xs); }
+.cp-cierre-pildoras > span { display: inline-flex; align-items: center; gap: var(--e-xs); padding: var(--e-xs) var(--e-md); border: 1px solid var(--border); border-radius: var(--radius-pill); color: var(--text-mid); font-size: var(--t-xs); }
+.cp-cierre-pildoras b { color: var(--text); }
+.cp-cierre-pildoras svg { color: var(--pink); }
+.cp-cierre-hecho .cv-valorar { width: 100%; }
+.cp-cierre-deshacer { margin: 0; color: var(--text-mid); font-size: var(--t-xs); }
 
 @media (max-width: 640px) {
   .cp-dialogo { inset: auto 0 0; width: 100%; max-height: 92dvh; margin: 0; border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
