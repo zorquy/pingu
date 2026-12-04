@@ -215,7 +215,9 @@ console.log('\n── 7. Lo estático: el pie, la etiqueta de X y el semáforo �
   const admin = leer('admin/js/admin.js')
   check('la lista de noticias pide x_sent_at y cae sin ella (624)', /pedir\(`\$\{columnas\}, telegram_sent_at, x_sent_at, x_post_id`\)/.test(admin) && (admin.match(/error\?\.code === '42703'/g) || []).length >= 2)
   check('  …con el botón «X» por noticia y el aviso de parada', /data-x-noticia=/.test(admin) && /async function pintarParadaDeX/.test(admin) && /reanudar: true/.test(admin))
-  check('la función corre cada cinco minutos', /schedule: CADA/.test(leer('netlify/functions/x-noticias.mjs')) && /const CADA = '\*\/5 \* \* \* \*'/.test(leer('netlify/functions/x-noticias.mjs')))
+  // Hasta la 1533 esto exigía `schedule: CADA`, que Netlify no entiende: la
+  // prueba vigilaba el fallo. Desde la 1533 a X se publica con el botón.
+  check('la función NO va programada (PINGU, 1533: X con su botón)', !/schedule/.test(leer('netlify/functions/x-noticias.mjs').replace(/^\s*\/\/.*$/gm, '')))
   check('las claves no están en el repo', !/X_API_SECRET\s*=\s*['"][A-Za-z0-9]{10,}/.test(leer('netlify/lib/x.mjs')))
 }
 

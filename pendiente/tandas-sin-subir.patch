@@ -1,8 +1,8 @@
 From 221379fb029c1fb219a60dafd9331fcc84b34e01 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 3 Dec 2026 14:57:15 +0000
-Subject: [PATCH] =?UTF-8?q?Tanda=201532:=20los=20porqu=C3=A9s=20de=20los?=
- =?UTF-8?q?=20m=C3=B3dulos=20compartidos,=20a=20SCHEMA?=
+Subject: [PATCH 1/2] =?UTF-8?q?Tanda=201532:=20los=20porqu=C3=A9s=20de=20l?=
+ =?UTF-8?q?os=20m=C3=B3dulos=20compartidos,=20a=20SCHEMA?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -71044,6 +71044,240 @@ index 68f95d74..7ae85ee8 100644
  - **Una frase de la interfaz es una AFIRMACIÓN sobre lo que hace el
    código** (tanda 447). El estado vacío de /mi-coleccion → Buscar decía
    «busca por nombre, ilustrador o número» y ofrecía «Mitsuhiro Arita» y
+-- 
+2.43.0
+
+
+From 56ef02bca92d558d7efc93891e2f40607293b61d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 4 Dec 2026 08:34:55 +0000
+Subject: [PATCH 2/2] Tanda 1533: las noticias y los torneos salen solos por
+ Telegram
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+telegram-noticias y telegram-torneos nunca llegaron a programarse:
+`schedule: CADA` y Netlify solo lee el horario escrito. Ahora va escrito;
+x-noticias se queda sin horario a propósito (X, con su botón). El
+despliegue se para si una función vuelve a ponerlo en una constante.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                             | 21 +++++++++++++++++++++
+ SCHEMA.md                               | 25 +++++++++++++++++++++++++
+ herramientas/antes-de-salir.mjs         | 10 ++++++++++
+ netlify/functions/telegram-noticias.mjs |  9 ++++-----
+ netlify/functions/telegram-torneos.mjs  |  5 ++---
+ netlify/functions/x-noticias.mjs        | 12 +++++-------
+ normas/servidor.md                      | 10 +++++++++-
+ novedades.json                          |  1 +
+ 8 files changed, 77 insertions(+), 16 deletions(-)
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 978db8fb..ca145247 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,27 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-04 (770) — PINGU-Claude (1533 — Noticias y torneos, solos por Telegram)
++
++**Hecho**: PINGU: «las noticias al publicarse no se van al Telegram, hay que
++darle al botón». `telegram-noticias` (280) y `telegram-torneos` (287) nunca
++corrieron solas: `schedule: CADA` en una constante, y Netlify solo lee el
++horario escrito (lo ignora sin avisar). Ahora va escrito. `x-noticias` tenía lo
++mismo y se queda sin horario a propósito (PINGU: X, con su botón). El
++despliegue se para si una función vuelve a ponerlo en una constante
++(`antes-de-salir.mjs`, punto 4).
++
++**Ficheros**: `netlify/functions/telegram-noticias.mjs`, `telegram-torneos.mjs`,
++`x-noticias.mjs`, `herramientas/antes-de-salir.mjs`, `normas/servidor.md`,
++`SCHEMA.md`, `novedades.json`.
++
++**Pruebas** (rama `pruebas`): nueva `test-tanda-1533.mjs`; la 902 ya no exige
++`schedule: CADA` (exigía el fallo).
++
++**Pendiente**: sin subir. Al subir, en menos de cinco minutos salen los torneos
++públicos abiertos sin anunciar (de tres en tres) y las noticias de las últimas
++48 horas que no se mandaran con el botón.
++
+ ## 2026-12-03 (769) — PINGU-Claude (1532 — Los porqués de los módulos compartidos, a SCHEMA)
+ 
+ **Hecho**: lo recomendado tras la 1529. Los porqués de varias líneas de los 327
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 463cb8f7..09edba7c 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55231,6 +55231,31 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
+ canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
+ jugadores con la migración 1438 en el PostgreSQL local.
+ 
++## Tanda 1533 — Las noticias y los torneos salen solos por Telegram
++
++PINGU: «las noticias al publicarse no se van al Telegram, hay que darle al botón
++de Telegram del panel de admin». La función programada existía desde la 280
++(`telegram-noticias`, cada cinco minutos) y `telegram-torneos` desde la 287,
++pero ninguna llegó a correr nunca: las dos decían `export const config =
++{ schedule: CADA }`, con el horario en una constante. Netlify lee ese `config`
++SIN ejecutar el fichero (zip-it-and-ship-it, `parseObject` → `parsePrimitive`:
++solo textos, números, booleanos, listas y objetos escritos; un identificador
++vale `undefined`), así que la función se desplegaba como una normal, sin
++horario y sin avisar. El botón de /admin (282) y el de la ficha del torneo
++(302) eran el único camino.
++
++- `telegram-noticias.mjs` y `telegram-torneos.mjs`: `schedule: '*/5 * * * *'`,
++  escrito. Lo demás igual: 48 horas y de cinco en cinco las noticias; los
++  torneos públicos con inscripción abierta y fecha por delante, de tres en
++  tres. Al encenderse sale lo que esté abierto y sin anunciar (PINGU lo eligió).
++- `x-noticias.mjs` tenía lo mismo y se queda SIN horario, a propósito: a X se
++  publica con su botón (PINGU, 1533). Sin `config`.
++- `herramientas/antes-de-salir.mjs` (el `[build] command`), punto 4: una
++  función de `netlify/functions` cuyo `schedule` no empiece por comillas para
++  el despliegue.
++- Coste: una consulta a nuestra base cada cinco minutos por función, 288 al
++  día; lo mismo que `enviar-push` o `send-emails`, que ya van así.
++
+ ## Tanda 1532 — Los porqués de los módulos que comparte la web
+ 
+ Lo recomendado después de la 1528 y la 1529 (PINGU: «sigue con lo
+diff --git a/herramientas/antes-de-salir.mjs b/herramientas/antes-de-salir.mjs
+index cdc704bd..47c03325 100644
+--- a/herramientas/antes-de-salir.mjs
++++ b/herramientas/antes-de-salir.mjs
+@@ -9,6 +9,7 @@
+ //   2. Cada `<script src>` y `<link rel=stylesheet href>` de las páginas
+ //      apunta a un fichero que existe.
+ //   3. Los JSON que la web lee (novedades, manifiesto) se leen.
++//   4. Las funciones programadas llevan su horario escrito (la 1533).
+ //
+ // Es la misma regla que test-imports.mjs (rama `pruebas`), aquí sin las
+ // pruebas: esto va en la rama que se despliega. Se corre también a mano:
+@@ -105,6 +106,15 @@ for (const j of ['novedades.json', 'manifest.webmanifest']) {
+   try { JSON.parse(readFileSync(f, 'utf8')) } catch (e) { fallos.push(`${j} no se puede leer: ${e.message}`) }
+ }
+ 
++// 4. El horario de las funciones programadas, escrito (1533). Netlify lee
++// `export const config` SIN ejecutar el fichero: `schedule: CADA` (una
++// constante) no lo entiende, lo ignora sin avisar y la función no corre
++// nunca. Así se pasaron Telegram tres meses esperando al botón de /admin.
++for (const f of ficheros(join(RAIZ, 'netlify/functions'), /\.m?js$/)) {
++  const m = readFileSync(f, 'utf8').match(/^export const config = \{[^}]*\bschedule:\s*('[^']*'|"[^"]*"|[^,}\s]+)/m)
++  if (m && !/^['"]/.test(m[1])) fallos.push(`${relativo(f)} pone el horario en «${m[1]}»: Netlify solo entiende el texto escrito ('*/5 * * * *')`)
++}
++
+ if (fallos.length) {
+   console.error(`✋ No se publica: ${fallos.length} ${fallos.length === 1 ? 'cosa rota' : 'cosas rotas'}.\n` + fallos.map((x) => `  · ${x}`).join('\n'))
+   process.exit(1)
+diff --git a/netlify/functions/telegram-noticias.mjs b/netlify/functions/telegram-noticias.mjs
+index f96eb3ac..001272b2 100644
+--- a/netlify/functions/telegram-noticias.mjs
++++ b/netlify/functions/telegram-noticias.mjs
+@@ -42,10 +42,6 @@ import { mandarATelegram, mensajeDeNoticia, llavesQueFaltan } from '../lib/teleg
+ 
+ const SUPABASE_URL = 'https://zqamujmfavwrsqlgbead.supabase.co'
+ 
+-// Cada cuánto mira. Cinco minutos es el equilibrio: una noticia sale casi
+-// al momento y no son 1.440 consultas al día por nada.
+-const CADA = '*/5 * * * *'
+-
+ // Cuántas manda de una pasada. Si por lo que sea hay diez pendientes, se
+ // sueltan de cinco en cinco: diez mensajes seguidos en un canal es lo que
+ // hace que la gente lo silencie.
+@@ -133,4 +129,7 @@ export default async function handler() {
+   return new Response(JSON.stringify(resultado), { status: 200, headers: { 'content-type': 'application/json' } })
+ }
+ 
+-export const config = { schedule: CADA }
++// Cada cinco minutos: una noticia sale casi al momento. El horario va ESCRITO
++// aquí y no en una constante: Netlify lo lee sin ejecutar el fichero y una
++// constante no la entiende, así que la función no se programaba (1533).
++export const config = { schedule: '*/5 * * * *' }
+diff --git a/netlify/functions/telegram-torneos.mjs b/netlify/functions/telegram-torneos.mjs
+index 10e4789a..89c5b3be 100644
+--- a/netlify/functions/telegram-torneos.mjs
++++ b/netlify/functions/telegram-torneos.mjs
+@@ -25,8 +25,6 @@ import { mandarATelegram, mensajeDeTorneo, llavesQueFaltan, canalDe } from '../l
+ 
+ const SUPABASE_URL = 'https://zqamujmfavwrsqlgbead.supabase.co'
+ 
+-const CADA = '*/5 * * * *'
+-
+ // Un torneo abre las inscripciones y ya está: no hay ráfagas. Tres por
+ // pasada es de sobra y deja la red puesta por si alguna vez se abren diez
+ // de golpe.
+@@ -113,4 +111,5 @@ export default async function handler() {
+   return new Response(JSON.stringify(resultado), { status: 200, headers: { 'content-type': 'application/json' } })
+ }
+ 
+-export const config = { schedule: CADA }
++// El horario va ESCRITO, no en una constante: Netlify no la entiende (1533).
++export const config = { schedule: '*/5 * * * *' }
+diff --git a/netlify/functions/x-noticias.mjs b/netlify/functions/x-noticias.mjs
+index 019f2499..5bc4403a 100644
+--- a/netlify/functions/x-noticias.mjs
++++ b/netlify/functions/x-noticias.mjs
+@@ -1,7 +1,7 @@
+ // Las noticias, a la cuenta de X de PokeDoc (tanda 902).
+ //
+-// La misma forma que telegram-noticias (280): cada cinco minutos mira las
+-// noticias publicadas y sin mandar, publica, y marca cada una ANTES de
++// La misma forma que telegram-noticias (280): mira las noticias publicadas
++// y sin mandar, publica, y marca cada una ANTES de
+ // seguir con la siguiente. Lo que difiere está aquí abajo:
+ //
+ //   · Lo que falla se apunta en el ESTADO (`scrydex_estado`, clave
+@@ -24,10 +24,6 @@ const SUPABASE_URL = 'https://zqamujmfavwrsqlgbead.supabase.co'
+ 
+ export const CLAVE_ESTADO = 'x_noticias'
+ 
+-// Cada cuánto mira: lo mismo que Telegram. Una noticia sale casi al
+-// momento y no son 1.440 consultas al día por nada.
+-const CADA = '*/5 * * * *'
+-
+ // Cuántas publica de una pasada. Cinco noticias seguidas en una cuenta
+ // ya es mucho; si hay más pendientes, salen en la siguiente.
+ const POR_PASADA = 3
+@@ -151,4 +147,6 @@ export default async function handler() {
+   return new Response(JSON.stringify(resultado), { status: 200, headers: { 'content-type': 'application/json' } })
+ }
+ 
+-export const config = { schedule: CADA }
++// SIN horario, a propósito (PINGU, 1533): a X se publica con el botón de
++// /admin. Hasta la 1533 decía `schedule: CADA`, que Netlify no entiende, así
++// que nunca corrió sola; ponerle el horario escrito la encendería.
+diff --git a/normas/servidor.md b/normas/servidor.md
+index 2e36ed86..c401c4e4 100644
+--- a/normas/servidor.md
++++ b/normas/servidor.md
+@@ -141,4 +141,12 @@
+   torneo (solo vale el respaldo de `torneo.js`, DESPUÉS del canal y tras su
+   `return`) y carga un torneo de 64 en PostgreSQL con 60 conexiones a la vez
+   (a la 1442: ficha en 3 ms, ~960 transacciones por segundo, cero fallos).
+-
++- **El horario de una función programada va ESCRITO en su `config`** (tanda
++  1533). Netlify lee `export const config` sin ejecutar el fichero, y
++  `schedule: CADA` (una constante) lo deja en `undefined` sin avisar: la
++  función se despliega como una normal y no corre nunca. Les pasó a
++  `telegram-noticias`, `telegram-torneos` y `x-noticias` desde que nacieron
++  (280, 287, 902), y durante tres meses las noticias salieron por Telegram
++  solo con el botón de /admin. Lo para `herramientas/antes-de-salir.mjs` en el
++  despliegue. Y una prueba que lea el código no vale para esto: la 902
++  comprobaba que dijera `schedule: CADA` y salía verde.
+diff --git a/novedades.json b/novedades.json
+index 986d1289..b2557bad 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,7 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2026-12-04", "tipo": "arreglo", "texto": "Las noticias y los torneos abiertos vuelven a salir solos en el canal de Telegram de la comunidad, a los pocos minutos de publicarse.", "enlace": "/noticias" },
+     { "fecha": "2026-12-15", "tipo": "nuevo", "texto": "Ya está aquí tu 2026 en PokeDoc: tus cartas del año en historias, con tu carta más cara, tu Pokémon, tu energía, tu forma de coleccionar y cómo vas frente a toda la comunidad. Al final, una imagen para compartir (los euros, solo si quieres). Y «El 2026 de PokeDoc», con lo que hemos coleccionado entre todos.", "enlace": "/tu-2026" },
+     { "fecha": "2026-12-03", "tipo": "mejora", "texto": "El perfil de otra persona carga de una vez, con su tarjeta de Cambios ya en su sitio: nada se mueve mientras llega.", "enlace": "/usuarios" },
+     { "fecha": "2026-12-03", "tipo": "nuevo", "texto": "En el iPhone, con PokeDoc en la pantalla de inicio, ya puedes volver atrás deslizando el dedo desde el borde izquierdo, como en cualquier app.", "enlace": "/foro" },
 -- 
 2.43.0
 
