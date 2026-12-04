@@ -28,7 +28,11 @@ console.log('── D3 · Colabora ──')
   const botones = await page.$$eval('.colabora-puesto', (xs) => xs.map((li) => li.querySelector('.colabora-accion')?.textContent.trim() || ''))
   check('cada puesto lleva su botón', botones.length === 6 && botones.every(Boolean), JSON.stringify(botones))
   check('«Crear uno» va al formulario de torneo', (await page.getAttribute('#colaboraCrearTorneo', 'href')) === '/torneos.html?crear=1')
+  // Desde la 1542 «Me apunto» marca la ficha y sale «Seguir con 1», que baja al formulario.
   await page.click('[data-apuntar="guias"]')
+  await page.waitForTimeout(300)
+  check('  …la ficha queda marcada y sale «Seguir con 1»', (await page.getAttribute('[data-apuntar="guias"]', 'aria-pressed')) === 'true' && (await page.innerText('[data-colabora-seguir]')) === 'Seguir con 1')
+  await page.click('[data-colabora-seguir]')
   await page.waitForTimeout(600)
   const m = await page.evaluate(() => ({
     marcada: document.querySelector('#colaboraRoles input[value="guias"]')?.checked,
@@ -36,9 +40,9 @@ console.log('── D3 · Colabora ──')
     formArriba: Math.round(document.getElementById('colaboraForm').getBoundingClientRect().top),
     vh: innerHeight,
   }))
-  check('«Me apunto» marca su casilla y baja al formulario', m.marcada && m.otras.join() === 'guias' && m.formArriba < m.vh / 2, JSON.stringify(m))
+  check('«Me apunto» marca su casilla y «Seguir» baja al formulario', m.marcada && m.otras.join() === 'guias' && m.formArriba < m.vh / 2, JSON.stringify(m))
   const alto = await page.$$eval('.colabora-puesto', (xs) => xs.filter((x) => !x.querySelector('#colaboraSinRespuesta:not([hidden])')).map((x) => Math.round(x.getBoundingClientRect().height)))
-  check('en el móvil, cada puesto es una fila baja con el botón al lado', alto.every((h) => h < 130), JSON.stringify(alto))
+  check('en el móvil, cada puesto es una ficha baja', alto.every((h) => h < 230), JSON.stringify(alto))
   check('sin errores', !err.length, err.join(' | '))
   await ctx.close()
 }

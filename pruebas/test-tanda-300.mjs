@@ -283,9 +283,9 @@ console.log('\n── 8. Los primeros pasos, con su barra ──')
   const { page } = await abrir('/index.html')
   const panel = page.locator('#primerosPasos .primeros-pasos')
   if (await panel.count()) {
-    check('el panel lleva barra de progreso', (await page.locator('.primeros-pasos-barra').count()) === 1)
-    const ancho = await page.locator('.primeros-pasos-barra i').evaluate((e) => e.style.width)
-    check('  …y la barra dice por dónde vas', /^\d+%$/.test(ancho), ancho)
+    // Desde la 1540 la barra es un camino: tres paradas, el logro y la mascota en la que toca.
+    check('el panel lleva su camino: tres paradas y el logro', (await page.locator('#primerosPasos .pp-parada').count()) === 4)
+    check('  …y marca por dónde vas', (await page.locator('#primerosPasos .pp-parada.paso-siguiente').count()) === 1 && (await page.locator('#primerosPasos .pp-mascota').count()) === 1)
   } else {
     check('el panel de primeros pasos no sale (ya hecho)', true)
   }

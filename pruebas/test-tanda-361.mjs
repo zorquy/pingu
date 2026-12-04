@@ -39,7 +39,8 @@ console.log('\n── 1. Lo que se ve sin cuenta ──')
   // tiene cuenta es justo a quien hay que convencer.
   check('los puestos se ven sin entrar', (await page.locator('.colabora-puesto').count()) === 6,
     String(await page.locator('.colabora-puesto').count()))
-  check('y el trato también', /voluntario y no hay dinero/i.test(await page.locator('.colabora-trato').innerText()))
+  // Desde la 1542 el trato son cuatro iconos con su palabra.
+  check('y el trato también', /Voluntario/.test(await page.locator('.colabora-trato').innerText()))
   // Pero el formulario no: pide sesión, y se dice POR QUÉ en vez de
   // enseñar campos que al enviar van a fallar.
   check('el formulario no sale', !(await page.locator('#colaboraForm').isVisible()))
@@ -60,8 +61,9 @@ console.log('\n── 2. Con cuenta, el formulario ──')
   const opciones = await page.locator('.colabora-opcion').count()
   check('una casilla por puesto', opciones === (await page.locator('.colabora-puesto').count()), String(opciones))
   // Y lo que se pulsa se puede pulsar: la fila entera, no la casilla.
-  const alto = await page.locator('.colabora-opcion').first().evaluate((n) => n.getBoundingClientRect().height)
-  check('las casillas se pueden dar con el dedo', alto >= 44, `${Math.round(alto)}px`)
+  // Desde la 1542 se elige tocando la ficha: su botón es lo que se pulsa.
+  const alto = await page.locator('[data-apuntar]').first().evaluate((n) => n.getBoundingClientRect().height)
+  check('las fichas se pueden dar con el dedo', alto >= 44, `${Math.round(alto)}px`)
   check('sin errores', errores.length === 0, errores.join(' | '))
   await page.close()
 }
