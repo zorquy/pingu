@@ -55231,6 +55231,15 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1539 — La experiencia que vuela
+
+`addXP` (gamification.js) llama a `vuelaXP(amount)` cuando el XP ya está
+guardado (los dos caminos). `vuelaXP` pide `js/xp-vuela.js` con `import()` y le
+pasa `ultimoToque`, el último `pointerdown` (oyente en captura, pasivo). El
+«+N XP» (`.xp-vuela`, fijo) va con la Web Animations API de ahí a
+`#navUserBtn`, que late al llegar; sin avatar o con
+`prefers-reduced-motion`, nada. El logro sigue con `showAchievementModal`.
+
 ## Tanda 1538 — «Así funciona un trato», en escenas
 
 `hojaHtml` (cambio-ayuda.js) mete los pasos en `.cay-historia[data-escena]`

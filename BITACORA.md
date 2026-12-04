@@ -4,6 +4,19 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-04 (776) — PINGU-Claude (1539 — La experiencia que vuela)
+
+**Hecho**: C de «Menos texto, más dibujo». Al ganar XP, un «+N XP» sale de
+donde has tocado y vuela a tu avatar de arriba, que late (`js/xp-vuela.js`, por
+`import()` desde `addXP`). El momento del logro NO se ha tocado: ya existía
+(`showAchievementModal`, con la mascota y confeti) y la propuesta se equivocaba
+al decir que no se anunciaba.
+
+**Ficheros**: `js/gamification.js`, `js/xp-vuela.js` y `css/xp-vuela.css`
+(nuevos), `SCHEMA.md`, `novedades.json`.
+
+**Pendiente**: sin subir.
+
 ## 2026-12-04 (775) — PINGU-Claude (1538 — «Así funciona un trato», en escenas)
 
 **Hecho**: A de «Menos texto, más dibujo». La hoja del «?» cuenta los cuatro

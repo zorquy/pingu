@@ -143,6 +143,11 @@ export function levelProgress(xp) {
 const noHayFuncion = (e) =>
   e?.code === 'PGRST202' || e?.code === '42883' || /could not find the function|does not exist/i.test(String(e?.message || ''))
 
+// Dónde tocaste la última vez: de ahí sale volando la XP (1539).
+let ultimoToque = null
+if (typeof addEventListener === 'function') addEventListener('pointerdown', (e) => { ultimoToque = [e.clientX, e.clientY] }, { capture: true, passive: true })
+const vuelaXP = (n) => import('./xp-vuela.js').then((m) => m.xpVuela(n, ultimoToque)).catch(() => {})
+
 export async function addXP(userId, amount) {
   if (!amount) return
 
@@ -153,6 +158,7 @@ export async function addXP(userId, amount) {
     if (!error && Number.isFinite(nuevo) && nuevo > 0) {
       const antes = calculateLevel(nuevo - amount)
       const ahora = calculateLevel(nuevo)
+      vuelaXP(amount)
       if (ahora !== antes) celebrarSubidaDeNivel(ahora)
       await checkAchievements(userId)
       return nuevo
@@ -177,6 +183,7 @@ export async function addXP(userId, amount) {
 
   // Ya está guardado: si con este XP se cruza un umbral, se celebra.
   if (newLevel !== nivelAntes) celebrarSubidaDeNivel(newLevel)
+  vuelaXP(amount)
 
   await checkAchievements(userId)
   return newXP

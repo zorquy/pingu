@@ -1,0 +1,2 @@
+/* La XP que vuela (1539): js/xp-vuela.js. */
+.xp-vuela { position: fixed; top: 0; left: 0; z-index: 9000; padding: var(--e-xs) var(--e-md); border-radius: var(--radius-pill); background: var(--success-solid); color: var(--blanco-fijo); font-family: var(--font-display); font-size: var(--t-md); font-weight: 800; white-space: nowrap; box-shadow: var(--shadow-lg); pointer-events: none; }

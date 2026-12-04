@@ -33,6 +33,7 @@
     }
   ],
   "entradas": [
+    { "fecha": "2026-12-04", "tipo": "mejora", "texto": "Cuando ganas experiencia, el «+XP» sale de donde tocaste y vuela hasta tu avatar.", "enlace": "/retos" },
     { "fecha": "2026-12-04", "tipo": "mejora", "texto": "«Así funciona un trato» ahora se cuenta en escenas, como unas historias: ves el camino de las cartas paso a paso hasta el que te toca.", "enlace": "/mi-coleccion?ver=cambios" },
     { "fecha": "2026-12-04", "tipo": "mejora", "texto": "En Cruces, entre lo que te dan y lo que das, una balanza con lo que vale cada lado; y en La quiero, Las que doy y el Mercado, una chapa sobre cada carta dice quién la da, quién la busca o si la buscas tú.", "enlace": "/mi-coleccion?ver=cambios" },
     { "fecha": "2026-12-04", "tipo": "mejora", "texto": "Los tratos, más visuales: las cartas en grande, los pasos como el camino de las cartas hasta ti y lo demás plegado en «Detalles». Y al cerrar uno, las cartas vuelan a tu colección.", "enlace": "/mi-coleccion?ver=cambios" },
