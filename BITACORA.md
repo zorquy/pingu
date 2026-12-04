@@ -4,6 +4,20 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-04 (777) — PINGU-Claude (1540 — Tus primeros pasos, como un camino)
+
+**Hecho**: B de «Menos texto, más dibujo». En Inicio, los tres pasos son un
+camino con tres paradas y el logro al final; la mascota espera en la que toca y,
+debajo, solo esa con su botón. Fuera la lista con párrafos y la frase del pie.
+
+**Ficheros**: `js/primeros-pasos.js`, `css/portada.css`, `css/components.css`
+(fuera los estilos de la lista), `SCHEMA.md`, `novedades.json`.
+
+**Pruebas** (rama `pruebas`): la 300 mira el camino en vez de la barra; 707,
+1012, 1187 y 1188 en verde. Portada: caben 38,6 KB.
+
+**Pendiente**: sin subir.
+
 ## 2026-12-04 (776) — PINGU-Claude (1539 — La experiencia que vuela)
 
 **Hecho**: C de «Menos texto, más dibujo». Al ganar XP, un «+N XP» sale de

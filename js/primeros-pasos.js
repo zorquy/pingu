@@ -55,21 +55,17 @@ export function siguientePaso(hecho) {
   return PASOS.find((p) => !hecho[p.clave]) || null
 }
 
+// Los pasos como un camino (1540): tres paradas y el logro, la mascota en la que toca y, debajo, solo esa con su botón.
+const ICONO_PASO = { leer: 'bookOpen', curso: 'graduationCap', foro: 'messageSquare' }
+const PARADAS = [[12, 76], [40, 30], [68, 76], [90, 30]]
 export function panelPrimerosPasosHtml(estado) {
   const siguiente = siguientePaso(estado.hecho)
-  const filas = PASOS.map((paso) => {
+  const n = siguiente ? PASOS.indexOf(siguiente) : PASOS.length
+  const paradas = [...PASOS.map((paso, i) => {
     const listo = estado.hecho[paso.clave]
-    const esSiguiente = siguiente?.clave === paso.clave
-    return `<li class="paso ${listo ? 'paso-hecho' : ''} ${esSiguiente ? 'paso-siguiente' : ''}">
-      <span class="paso-marca" aria-hidden="true">${listo ? icons.checkCircle(14) : ''}</span>
-      <span class="paso-texto">
-        <strong>${paso.titulo}</strong>
-        <small>${paso.texto}</small>
-      </span>
-      ${esSiguiente ? `<a class="btn-primary paso-boton" href="${paso.enlace}">${paso.boton}</a>` : ''}
-    </li>`
-  }).join('')
-
+    return `<li class="pp-parada${listo ? ' paso-hecho' : ''}${i === n ? ' paso-siguiente' : ''}" style="left:${PARADAS[i][0]}%;top:${PARADAS[i][1]}%"><i aria-hidden="true">${listo ? icons.checkCircle(20) : icons[ICONO_PASO[paso.clave]](20)}</i><span>${paso.titulo}${listo ? ' · hecho' : ''}</span></li>`
+  }), `<li class="pp-parada pp-premio" style="left:${PARADAS[3][0]}%;top:${PARADAS[3][1]}%"><i aria-hidden="true">${icons.medal(20)}</i><span>Tu primer logro</span></li>`].join('')
+  const [mx, my] = PARADAS[n]
   return `<div class="primeros-pasos">
     <div class="primeros-pasos-cabecera">
       <div>
@@ -78,9 +74,12 @@ export function panelPrimerosPasosHtml(estado) {
       </div>
       <span class="primeros-pasos-cuenta">${estado.hechos} de ${PASOS.length}</span>
     </div>
-    <span class="primeros-pasos-barra" aria-hidden="true"><i style="width:${Math.round((estado.hechos / PASOS.length) * 100)}%"></i></span>
-    <ul class="primeros-pasos-lista">${filas}</ul>
-    <p class="subtext primeros-pasos-pie">Al completar los tres te llevas tu primer logro.</p>
+    <div class="pp-sendero">
+      <svg class="pp-linea" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M12 76 C26 76 26 30 40 30 S54 76 68 76 S84 30 90 30" vector-effect="non-scaling-stroke"/></svg>
+      <ol class="pp-paradas">${paradas}</ol>
+      <span class="pp-mascota mascota-3d" data-mascota="contento" data-sin-globo style="left:${mx}%;top:${my}%" aria-hidden="true"></span>
+    </div>
+    ${siguiente ? `<div class="pp-ahora"><span class="paso-texto"><strong>${siguiente.titulo}</strong><small>${siguiente.texto}</small></span><a class="btn-primary paso-boton" href="${siguiente.enlace}">${siguiente.boton}</a></div>` : ''}
   </div>`
 }
 
@@ -109,6 +108,7 @@ export async function montarPrimerosPasos(contenedor, session) {
     }
     contenedor.innerHTML = panelPrimerosPasosHtml(estado)
     contenedor.classList.remove('hidden')
+    import('./mascota.js').then((m) => m.montarMascotas()).catch(() => {})
     acabar()
   } catch {
     acabar()

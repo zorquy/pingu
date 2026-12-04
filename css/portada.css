@@ -325,35 +325,21 @@
   padding: 16px 16px;
 }
 
-.primeros-pasos-barra {
-  display: block;
-  height: 6px;
-  margin: 12px 0 4px;
-  border-radius: var(--radius-pill);
-  background: var(--ice);
-  overflow: hidden;
-}
+/* El camino de los primeros pasos (1540): tres paradas y el logro, con la mascota en la que toca. */
+.pp-sendero { position: relative; height: 170px; margin: var(--e-sm) 0 var(--e-xl); }
+.pp-linea { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.pp-linea path { fill: none; stroke: var(--border-strong); stroke-width: 3; stroke-dasharray: 6 6; }
+.pp-paradas { margin: 0; padding: 0; list-style: none; }
+.pp-parada { position: absolute; display: grid; justify-items: center; gap: var(--e-xs); width: 92px; transform: translate(-50%, -22px); color: var(--text-mid); font-size: var(--t-2xs); font-weight: 700; line-height: 1.2; text-align: center; }
+.pp-parada i { display: grid; place-items: center; width: 44px; height: 44px; border: 2px solid var(--border-strong); border-radius: 50%; background: var(--white); color: var(--text-mid); font-style: normal; }
+.pp-parada.paso-hecho i { border-color: var(--success); background: var(--success-solid); color: var(--blanco-fijo); }
+.pp-parada.paso-siguiente { color: var(--text); }
+.pp-parada.paso-siguiente i { border-color: var(--acento); background: var(--acento); color: var(--acento-texto); box-shadow: 0 0 0 5px color-mix(in srgb, var(--acento) 22%, transparent); }
+.pp-premio i { border-color: var(--rarity-gold); color: var(--rarity-gold); }
+.pp-mascota { position: absolute; width: 52px; height: 52px; transform: translate(-50%, -100%) translateY(-22px); pointer-events: none; }
+.pp-ahora { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-sm) var(--e-md); padding: var(--e-md); border-radius: var(--radius-lg); background: var(--bg); }
+.pp-ahora .paso-boton { flex: 0 0 auto; width: auto; }
 
-.primeros-pasos-barra i {
-  display: block;
-  height: 100%;
-  background: var(--success);
-  border-radius: var(--radius-pill);
-  transition: width 0.3s var(--ease);
-}
-
-/* S780.184 */
-@media (min-width: 960px) {
-  .portada-lateral .paso {
-    flex-wrap: wrap;
-  }
-
-  .portada-lateral .paso-boton {
-    width: 100%;
-    margin-top: 8px;
-    justify-content: center;
-  }
-}
 
 /* Comunidad solo con sesión; con ella, su hueco desde el primer pintado (1200). */
 :root:not(.con-sesion) #homeActivity { display: none; }
@@ -385,7 +371,6 @@
   .retos-abajo > .reto-tarjetas,
   #lanzamientoSeccion > .lanzamiento-portada,
   :is(#torneoPortada, #eventoPortada) > * { height: 100%; }
-  #primerosPasos .primeros-pasos-lista { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e-md); }
 }
 
 /* S780.187 */

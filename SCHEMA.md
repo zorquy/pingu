@@ -55231,6 +55231,16 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1540 — Tus primeros pasos, como un camino
+
+`panelPrimerosPasosHtml` pinta `.pp-sendero`: un SVG con la línea
+(`viewBox` 0–100, sin escala de trazo) y cuatro `.pp-parada` en `PARADAS` (%),
+las tres de `PASOS` (con `paso-hecho` / `paso-siguiente`) y el logro
+(`.pp-premio`); la mascota (`.pp-mascota.mascota-3d`) va en la parada que toca
+y `montarPrimerosPasos` la monta con `montarMascotas()` tras pintar. Debajo,
+`.pp-ahora` con el texto y el `.paso-boton` del siguiente. Los estilos de la
+lista vieja salen de components.css y portada.css.
+
 ## Tanda 1539 — La experiencia que vuela
 
 `addXP` (gamification.js) llama a `vuelaXP(amount)` cuando el XP ya está
