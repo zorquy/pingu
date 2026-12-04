@@ -2,6 +2,7 @@ import { supabase } from './supabase.js'
 import { getSession } from './app.js'
 import { showToast } from './toast.js'
 import { escapeHtml } from './html.js'
+import { icons } from './icons.js'
 
 const $ = (id) => document.getElementById(id)
 
@@ -32,13 +33,33 @@ function ver(id, visible) {
 }
 
 const URL_COLABORA = '/colabora'
+// Las fichas se marcan tocándolas (1542): cada una marca su casilla del formulario, y abajo sale «Seguir con N».
+function pintarElegidos() {
+  const elegidos = new Set(rolesElegidos())
+  for (const b of document.querySelectorAll('[data-apuntar]')) {
+    const si = elegidos.has(b.dataset.apuntar)
+    b.setAttribute('aria-pressed', String(si))
+    b.textContent = si ? 'Apuntado' : b.dataset.apuntar === 'otra' ? 'Cuéntanos' : 'Apuntarme'
+    b.closest('.colabora-puesto')?.classList.toggle('elegido', si)
+  }
+  const n = elegidos.size
+  const seguir = $('colaboraSeguir')
+  if (seguir) {
+    seguir.hidden = !n
+    seguir.querySelector('button').textContent = n === 1 ? 'Seguir con 1' : `Seguir con ${n}`
+  }
+}
+function irAlFormulario() {
+  const form = $('colaboraForm')
+  form?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
+  form?.querySelector('select, input, textarea')?.focus({ preventScroll: true })
+}
 function apuntar(valor) {
   const casilla = document.querySelector(`#colaboraRoles input[value="${CSS.escape(valor)}"]`)
   const form = $('colaboraForm')
   if (casilla && form && !form.classList.contains('hidden')) {
-    casilla.checked = true
-    form.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
-    casilla.focus({ preventScroll: true })
+    casilla.checked = !casilla.checked
+    pintarElegidos()
     return
   }
   const destino = ['colaboraEntrar', 'colaboraYaEsta'].map($).find((x) => x && !x.classList.contains('hidden')) || $('colaboraFormTitulo')
@@ -66,10 +87,13 @@ async function pintarSinRespuesta() {
 
 async function arrancar() {
   pintarRoles()
+  for (const i of document.querySelectorAll('.colabora-ico[data-ico]')) i.innerHTML = icons[i.dataset.ico]?.(20) || ''
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-apuntar]')
     if (b) apuntar(b.dataset.apuntar)
+    if (e.target.closest('[data-colabora-seguir]')) irAlFormulario()
   })
+  $('colaboraRoles')?.addEventListener('change', pintarElegidos)
   void pintarSinRespuesta().catch(() => {})
 
   const session = await getSession()
@@ -98,6 +122,7 @@ async function arrancar() {
   // Lo que se eligió antes de entrar (`?quiere=`), ya marcado.
   const quiere = new URLSearchParams(location.search).get('quiere')
   if (quiere) document.querySelector(`#colaboraRoles input[value="${CSS.escape(quiere)}"]`)?.click()
+  pintarElegidos()
   $('colaboraForm').addEventListener('submit', (e) => {
     e.preventDefault()
     enviar(session.user.id).catch(() => showToast('No se ha podido enviar. Inténtalo en un rato.'))

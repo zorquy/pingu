@@ -152,7 +152,7 @@
   <main id="contenido" class="page-content container-narrow">
     <div class="page-header" style="padding-top: 8px;">
       <h1>Colabora con PokeDoc</h1>
-      <p>PokeDoc no lo lleva una empresa: lo lleva gente de la comunidad en su tiempo libre, y es gratis para todo el mundo. Si quieres que crezca, aquí tienes por dónde.</p>
+      <p>Lo llevamos gente de la comunidad en nuestro tiempo libre. Toca lo que te apetezca.</p>
     </div>
 
     <!-- Lo que hace falta, con lo que CUESTA cada cosa. Sin esto, la
@@ -160,52 +160,26 @@
          puede usar: hay que volver a escribir para saber qué sabe hacer.
          Con la lista delante, el que encaja se reconoce solo. -->
     <section class="colabora-puestos" aria-labelledby="colaboraQue">
-      <h2 id="colaboraQue">Qué hace falta</h2>
+      <h2 id="colaboraQue">¿Qué te apetece?</h2>
       <ul class="colabora-lista">
-        <li class="colabora-puesto" data-puesto="noticias">
-          <h3>Escribir noticias</h3>
-          <p>Lo que pasa en el TCG cada semana, contado en español. Una noticia a la semana, media hora larga.</p>
-          <button type="button" class="btn-secondary colabora-accion" data-apuntar="noticias">Apuntarme</button>
-        </li>
-        <li class="colabora-puesto" data-puesto="guias">
-          <h3>Escribir guías</h3>
-          <p>Explicar algo que sepas: reglas, coleccionismo, cómo detectar una falsa. A tu ritmo, sin calendario.</p>
-          <button type="button" class="btn-secondary colabora-accion" data-apuntar="guias">Apuntarme</button>
-        </li>
-        <li class="colabora-puesto" data-puesto="torneos">
-          <h3>Organizar torneos</h3>
-          <p>Montar y llevar torneos en PokeDoc. Tú decides formato y fechas; la herramienta ya está hecha.</p>
-          <a class="btn-primary colabora-accion" href="/torneos.html?crear=1" id="colaboraCrearTorneo">Crear uno</a>
-        </li>
-        <li class="colabora-puesto" data-puesto="foro">
-          <h3>Echar una mano en el foro</h3>
-          <p>Abrir conversación, responder a quien llega nuevo y avisar de lo que se vaya de madre.</p>
-          <button type="button" class="btn-secondary colabora-accion" data-apuntar="foro">Apuntarme</button>
-          <div class="colabora-sin-respuesta" id="colaboraSinRespuesta" hidden></div>
-        </li>
-        <li class="colabora-puesto" data-puesto="redes">
-          <h3>Diseño y redes</h3>
-          <p>Que lo que hacemos se vea. Miniaturas, redes, ideas.</p>
-          <button type="button" class="btn-secondary colabora-accion" data-apuntar="redes">Apuntarme</button>
-        </li>
-        <li class="colabora-puesto" data-puesto="otra">
-          <h3>Otra cosa</h3>
-          <p>Si se te ocurre algo que no está aquí, cuéntalo abajo. Casi todo lo bueno ha salido así.</p>
-          <button type="button" class="btn-secondary colabora-accion" data-apuntar="otra">Cuéntanos</button>
-        </li>
+        <li class="colabora-puesto colabora-azul" data-puesto="noticias"><span class="colabora-ico" data-ico="newspaper"></span><h3>Noticias</h3><p>Una a la semana, media hora larga.</p><button type="button" class="colabora-accion" data-apuntar="noticias" aria-pressed="false">Apuntarme</button></li>
+        <li class="colabora-puesto colabora-verde" data-puesto="guias"><span class="colabora-ico" data-ico="bookOpen"></span><h3>Guías</h3><p>Lo que sepas, a tu ritmo.</p><button type="button" class="colabora-accion" data-apuntar="guias" aria-pressed="false">Apuntarme</button></li>
+        <li class="colabora-puesto colabora-morado" data-puesto="torneos"><span class="colabora-ico" data-ico="trophy"></span><h3>Torneos</h3><p>La herramienta ya está hecha.</p><a class="colabora-accion" href="/torneos.html?crear=1" id="colaboraCrearTorneo">Crear uno</a></li>
+        <li class="colabora-puesto colabora-rosa" data-puesto="foro"><span class="colabora-ico" data-ico="messageSquare"></span><h3>El foro</h3><p>Recibir a quien llega y responder.</p><button type="button" class="colabora-accion" data-apuntar="foro" aria-pressed="false">Apuntarme</button><div class="colabora-sin-respuesta" id="colaboraSinRespuesta" hidden></div></li>
+        <li class="colabora-puesto colabora-ambar" data-puesto="redes"><span class="colabora-ico" data-ico="palette"></span><h3>Diseño y redes</h3><p>Que lo que hacemos se vea.</p><button type="button" class="colabora-accion" data-apuntar="redes" aria-pressed="false">Apuntarme</button></li>
+        <li class="colabora-puesto colabora-gris" data-puesto="otra"><span class="colabora-ico" data-ico="sparkles"></span><h3>Otra cosa</h3><p>Lo que se te ocurra.</p><button type="button" class="colabora-accion" data-apuntar="otra" aria-pressed="false">Cuéntanos</button></li>
       </ul>
+      <div class="colabora-seguir" id="colaboraSeguir" hidden><button type="button" class="btn-primary" data-colabora-seguir>Seguir</button></div>
     </section>
-
-    <section class="colabora-trato">
-      <h2>El trato, claro desde el principio</h2>
+    <section class="colabora-trato" aria-labelledby="colaboraTrato">
+      <h2 id="colaboraTrato">El trato</h2>
       <ul>
-        <li><strong>Es voluntario y no hay dinero.</strong> PokeDoc es gratis y no tiene ingresos: lo decimos antes de que preguntes.</li>
-        <li><strong>Tu nombre va delante.</strong> Lo que escribas lleva tu firma y tu enlace, y tu perfil queda como parte del equipo.</li>
-        <li><strong>Decides, no solo ejecutas.</strong> Quien lleva algo, lo lleva de verdad.</li>
-        <li><strong>Te puedes ir cuando quieras</strong>, sin explicaciones y sin mal rollo. Saber que puedes irte es lo que hace que apetezca quedarse.</li>
+        <li><span class="colabora-ico" data-ico="heart"></span><strong>Voluntario</strong><small>Sin dinero: PokeDoc no tiene ingresos.</small></li>
+        <li><span class="colabora-ico" data-ico="edit"></span><strong>Tu firma</strong><small>Lo tuyo lleva tu nombre y tu enlace.</small></li>
+        <li><span class="colabora-ico" data-ico="checkCircle"></span><strong>Tú decides</strong><small>Quien lleva algo, lo lleva de verdad.</small></li>
+        <li><span class="colabora-ico" data-ico="logOut"></span><strong>Te vas cuando quieras</strong><small>Sin explicaciones ni mal rollo.</small></li>
       </ul>
     </section>
-
     <!-- El formulario pide sesión a propósito: así cada solicitud llega
          con la persona detrás (sus mensajes, sus torneos, cuánto lleva),
          que es lo que hace falta para contestarla. -->

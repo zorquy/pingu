@@ -4,6 +4,20 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-04 (779) — PINGU-Claude (1542 — Colabora: elegir tocando)
+
+**Hecho**: E de «Menos texto, más dibujo». Los seis puestos son fichas con su
+dibujo y su color, dos por fila en el móvil; «Apuntarme» marca la ficha (y su
+casilla del formulario, que ya no se pregunta otra vez) y abajo sale «Seguir con
+N», que baja al formulario. El trato, en cuatro iconos con su palabra.
+
+**Ficheros**: `colabora.html`, `js/colabora.js`, `css/colabora.css`, `SCHEMA.md`, `novedades.json`.
+
+**Pruebas** (rama `pruebas`): 1153 pulsa «Seguir»; 361 mira las fichas y el
+trato nuevo. 1163 tiene un rojo de Mis partidas, de antes.
+
+**Pendiente**: nada; sube con la 1538–1541.
+
 ## 2026-12-04 (778) — PINGU-Claude (1541 — Novedades, cada cambio con su dibujo)
 
 **Hecho**: D de «Menos texto, más dibujo». Cada línea de /novedades lleva el

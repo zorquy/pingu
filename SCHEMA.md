@@ -55231,6 +55231,17 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1542 — Colabora: elegir tocando
+
+`colabora.html`: cada `.colabora-puesto` lleva `.colabora-ico[data-ico]` (el
+icono lo pone colabora.js de icons.js), su color en `--c` (`.colabora-azul`…)
+y su `[data-apuntar]` con `aria-pressed`. `apuntar` ya no baja al formulario:
+con el formulario a la vista, alterna la casilla de `#colaboraRoles` y
+`pintarElegidos` marca las fichas (`.elegido`) y enseña `#colaboraSeguir`
+(«Seguir con N», pegado abajo), que baja al formulario. El fieldset de las
+casillas se esconde por CSS (siguen siendo lo que se envía). Sin cuenta, como
+antes: al aviso de entrar con `?quiere=`.
+
 ## Tanda 1541 — Novedades, cada cambio con su dibujo
 
 `filaHtml` (novedades.js) pinta `.nv-dibujo.nv-sec-<color>` con el icono de
