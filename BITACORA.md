@@ -4,6 +4,19 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-04 (778) — PINGU-Claude (1541 — Novedades, cada cambio con su dibujo)
+
+**Hecho**: D de «Menos texto, más dibujo». Cada línea de /novedades lleva el
+dibujo de su sección (Tratos, Retos, Jugar, Aprender, Comunidad, Colección,
+Inicio…) en su color, el nombre de la sección y «Probarlo». La sección sale
+sola del enlace (`seccionDe`), sin tocar novedades.json.
+
+**Ficheros**: `js/novedades.js`, `css/novedades.css`, `SCHEMA.md`, `novedades.json`.
+
+**Pruebas**: 829 y 1215 como antes (los tres rojos de la 829 ya estaban).
+
+**Pendiente**: sin subir.
+
 ## 2026-12-04 (777) — PINGU-Claude (1540 — Tus primeros pasos, como un camino)
 
 **Hecho**: B de «Menos texto, más dibujo». En Inicio, los tres pasos son un

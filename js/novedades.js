@@ -1,4 +1,5 @@
 import { escapeHtml } from './html.js'
+import { icons } from './icons.js'
 import { TIPOS, porSemanas, destacadasDelMes, nombreDeMes, semanasNuevas, ultimaFecha, CLAVE_VISTO, cuentasDelMes } from './novedades-datos.js'
 
 const $ = (id) => document.getElementById(id)
@@ -43,9 +44,26 @@ export function destacadaHtml(d) {
   </article>`
 }
 
+// Cada cambio con el dibujo de su sección (1541), sacada de su enlace.
+const SECCIONES = [
+  [/^\/(mi-coleccion\?ver=cambios|mensajes)/, 'Tratos', 'arrowLeftRight', 'oro'],
+  [/^\/(retos|carta-del-dia|parejas|nueve|que-expansion|quien-es|mas-caro|ordena-precio|reto)/, 'Retos', 'zap', 'verde'],
+  [/^\/(torneo|mis-partidas|mazo|constructor|meta|laboratorio|repeticiones)/, 'Jugar', 'trophy', 'morado'],
+  [/^\/(aprender|guia|curso|glosario)/, 'Aprender', 'bookOpen', 'aprender'],
+  [/^\/(foro|noticias|usuario|perfil|eventos|evento|tema|avisos|novedades|colabora)/, 'Comunidad', 'messageSquare', 'rosa'],
+  [/^\/(mi-coleccion|cartas|carta|coleccion|lanzamientos|tienda|buscar)/, 'Colección', 'cards', 'oro'],
+  [/^\/tu-/, 'Tu año', 'sparkles', 'morado'],
+  [/^\/($|index|\?)/, 'Inicio', 'home', 'azul'],
+]
+export function seccionDe(enlace) {
+  const s = enlace && SECCIONES.find(([re]) => re.test(enlace))
+  return s ? { nombre: s[1], icono: s[2], color: s[3] } : { nombre: 'PokeDoc', icono: 'sparkles', color: 'azul' }
+}
+
 export function filaHtml(e) {
   const enlace = enlaceSeguro(e.enlace)
-  const dentro = `${chip(e.tipo)}<span class="nv-fila-texto">${escapeHtml(e.texto)}</span>${enlace ? '<span class="nv-ver">Ver</span>' : ''}`
+  const sec = seccionDe(enlace)
+  const dentro = `<span class="nv-dibujo nv-sec-${sec.color}" aria-hidden="true">${icons[sec.icono](22)}</span><span class="nv-fila-cuerpo"><span class="nv-fila-texto">${escapeHtml(e.texto)}</span><span class="nv-fila-pie">${chip(e.tipo)}<span class="nv-seccion">${sec.nombre}</span>${enlace ? '<span class="nv-ver">Probarlo</span>' : ''}</span></span>`
   // `nv-fila-<tipo>`: el punto de su color en la línea del tiempo (1210).
   const clase = `nv-fila nv-fila-${TIPOS[e.tipo] ? e.tipo : 'mejora'}`
   return enlace ? `<a class="${clase}" href="${escapeHtml(enlace)}">${dentro}</a>` : `<div class="${clase}">${dentro}</div>`

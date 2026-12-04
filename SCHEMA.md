@@ -55231,6 +55231,14 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1541 — Novedades, cada cambio con su dibujo
+
+`filaHtml` (novedades.js) pinta `.nv-dibujo.nv-sec-<color>` con el icono de
+`seccionDe(enlace)`: la primera de `SECCIONES` cuyo patrón casa con el enlace
+(el orden importa: Tratos antes que Colección); sin enlace o sin casar,
+«PokeDoc». Debajo del texto, `.nv-fila-pie` con el chip del tipo, el nombre de
+la sección y «Probarlo».
+
 ## Tanda 1540 — Tus primeros pasos, como un camino
 
 `panelPrimerosPasosHtml` pinta `.pp-sendero`: un SVG con la línea

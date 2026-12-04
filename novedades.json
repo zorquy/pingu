@@ -33,6 +33,7 @@
     }
   ],
   "entradas": [
+    { "fecha": "2026-12-04", "tipo": "mejora", "texto": "En Novedades, cada cambio lleva el dibujo de su sección y un «Probarlo» para ir directo.", "enlace": "/novedades" },
     { "fecha": "2026-12-04", "tipo": "mejora", "texto": "«Tus primeros pasos» en Inicio son ahora un camino: la mascota te espera en el paso que te toca y, al final, tu primer logro.", "enlace": "/" },
     { "fecha": "2026-12-04", "tipo": "mejora", "texto": "Cuando ganas experiencia, el «+XP» sale de donde tocaste y vuela hasta tu avatar.", "enlace": "/retos" },
     { "fecha": "2026-12-04", "tipo": "mejora", "texto": "«Así funciona un trato» ahora se cuenta en escenas, como unas historias: ves el camino de las cartas paso a paso hasta el que te toca.", "enlace": "/mi-coleccion?ver=cambios" },

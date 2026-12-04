@@ -209,3 +209,23 @@ a.nv-dest-dibujo:hover .nv-dest-arte { transform: scale(1.04) rotate(-2deg); }
   .nv-dest-portada .nv-dest-dibujo { height: auto; padding: 0; align-items: stretch; }
   .nv-dest-portada .nv-dest-texto { padding: var(--e-md); }
 }
+
+/* Cada cambio con el dibujo de su sección (1541). */
+.nv-fila { align-items: center; }
+.nv-dibujo { display: grid; flex: none; place-items: center; width: 48px; height: 48px; border-radius: var(--radius-lg); color: var(--blanco-fijo); }
+.nv-sec-oro { background: linear-gradient(135deg, #b8872a, #e4b44a); }
+.nv-sec-verde { background: linear-gradient(135deg, #0b8a60, #34d399); }
+.nv-sec-aprender { background: linear-gradient(135deg, #0f7f55, #2fb47c); }
+.nv-sec-morado { background: linear-gradient(135deg, #5f43d9, #9b7bff); }
+.nv-sec-rosa { background: linear-gradient(135deg, #c62a5c, #f06c9b); }
+.nv-sec-azul { background: linear-gradient(135deg, #1e5175, #63a8d6); }
+.nv-fila-cuerpo { display: grid; flex: 1; gap: var(--e-xs); min-width: 0; }
+.nv-fila-pie { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-xs) var(--e-sm); }
+.nv-fila-pie .nv-chip { min-width: 0; }
+.nv-seccion { color: var(--text-mid); font-size: var(--t-xs); font-weight: 600; }
+.nv-fila-pie .nv-ver { margin-left: auto; }
+@media (max-width: 599px) {
+  .nv-fila { flex-wrap: nowrap; align-items: flex-start; }
+  .nv-fila-texto { flex-basis: auto; order: 0; }
+  .nv-ver { order: 0; }
+}
