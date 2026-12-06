@@ -47,7 +47,9 @@ for (const [vista, ancho] of [['mercado'], ['quiero'], ['cambios'], ['quiero', 3
   const r = await medir(page)
   check('sin errores', errores.length === 0, errores.join(' | '))
   check('la fila de las cuatro vistas ocupa la cabecera entera', r.fila.ancho >= r.fila.cabeza - 1, JSON.stringify(r.fila))
-  check('  …y con 116 · 118 · 14 · 6 caben las cuatro sin salirse ni cortarse', r.fila.dentro && r.fila.sinCortar, JSON.stringify(r.fila))
+  // Desde la 1543 la fila se desliza por dentro si no cabe: lo que no puede es ensanchar la página (PINGU: «la página entera se desliza»).
+  const pagina = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth])
+  check('  …y con 116 · 118 · 14 · 6 no se corta ninguna ni ensancha la página', r.fila.sinCortar && pagina[0] <= pagina[1], JSON.stringify({ ...r.fila, pagina }))
   check('Evento flota: un círculo de 56 con su icono, abajo a la derecha', r.evento.pos === 'fixed' && r.evento.ancho === 56 && r.evento.alto === 56 && r.evento.texto === '' && r.evento.derecha === 24, JSON.stringify(r.evento))
   check('  …encima de la burbuja de Colección, sin tocarla', r.evento.hueco >= 8 && r.evento.hueco <= 24, JSON.stringify(r.evento))
   check('  …uno solo a la vista, a /evento y con su nombre para el lector', r.evento.visibles === 1 && r.evento.href === '/evento' && r.evento.etiqueta === 'Modo evento', JSON.stringify(r.evento))
