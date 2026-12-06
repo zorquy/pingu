@@ -4,6 +4,23 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-06 (781) — PINGU-Claude (1544 — Las filas de mandos tampoco se mueven en vertical)
+
+**Hecho**: PINGU, con captura: «y esos botones también se mueven» (la fila
+«Más recientes · Mostrar · Seleccionar» del Mercado, cortada por la mitad). Las
+filas `.mc-mandos` se deslizaban de lado sin `overflow-y: hidden`, y como eran
+3 px más altas que su caja también se deslizaban hacia arriba y abajo. La regla
+base lleva ya `overflow-y: hidden`, `padding-block` y `overscroll-behavior-x`
+(la regla de la 1199), y así todas las de Mi colección y /cartas.
+
+**Ficheros**: `css/mi-coleccion.css`, `SCHEMA.md`.
+
+**Pruebas**: 1041, 770, 1523, 1061 y 1033 en verde; recorridas en el móvil
+Mercado, Quiero, Doy, Cruces, Cartas, Buscar, Expansiones y /cartas: ni página
+ancha ni filas que se mueven en vertical.
+
+**Pendiente**: nada.
+
 ## 2026-12-06 (780) — PINGU-Claude (1543 — Mercado: la página ya no se desliza de lado)
 
 **Hecho**: PINGU, con captura del iPhone: «al intentar pasar el slide hacia la

@@ -55231,6 +55231,14 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1544 — Las filas de mandos tampoco se mueven en vertical
+
+`.mc-mandos` (y sus variantes con `.mc-botones-filtro` y la del Mercado) llevan
+`overflow-y: hidden` junto a `overflow-x: auto`, con `padding-block: var(--e-xs)`
+para la franja de toque y `overscroll-behavior-x: contain`. Con solo
+`overflow-x: auto` el eje Y pasa a `auto` y, con 3 px de más, la fila se
+desplazaba en vertical al tocarla.
+
 ## Tanda 1543 — Mercado: la página ya no se desliza de lado
 
 En el móvil, `.mc-deseos-cabeza .mc-deseos-seg` pasaba de `overflow: visible`
