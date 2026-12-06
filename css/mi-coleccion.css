@@ -10917,8 +10917,12 @@ html:not(.mc-puede-marcar) [data-seleccionar] {
 }
 
 @media (max-width: 599px) {
+  /* Se desliza por dentro (1543): con cuentas de tres cifras no cabe y, visible, arrastraba la página entera de lado. */
   .mc-deseos-cabeza .mc-deseos-seg {
-    overflow: visible;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: var(--e-xs);
+    overscroll-behavior-x: contain;
   }
 
   .mc-deseos-cabeza .mc-deseos-seg .seg-btn {

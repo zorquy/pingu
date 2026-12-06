@@ -55231,6 +55231,14 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1543 — Mercado: la página ya no se desliza de lado
+
+En el móvil, `.mc-deseos-cabeza .mc-deseos-seg` pasaba de `overflow: visible`
+a `overflow-x: auto; overflow-y: hidden` (con `padding-block` para la franja
+de 44 de los botones y `overscroll-behavior-x: contain`). Con cuentas de tres
+cifras la fila no cabe en 390 y, visible, ensanchaba el documento: deslizarla
+movía la página entera.
+
 ## Tanda 1542 — Colabora: elegir tocando
 
 `colabora.html`: cada `.colabora-puesto` lleva `.colabora-ico[data-ico]` (el

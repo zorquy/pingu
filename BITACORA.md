@@ -4,6 +4,22 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-06 (780) — PINGU-Claude (1543 — Mercado: la página ya no se desliza de lado)
+
+**Hecho**: PINGU, con captura del iPhone: «al intentar pasar el slide hacia la
+izquierda, la página entera se desliza». La fila Mercado · Quiero · Doy ·
+Cruces, con cuentas grandes (913 · 232 · 26…), no cabía en el móvil y una regla
+la tenía en `overflow: visible`, así que ensanchaba la página (414 de 390).
+Ahora se desliza por dentro (`overflow-x: auto`, `overflow-y: hidden`, como
+pide la 1199) y la página se queda quieta.
+
+**Ficheros**: `css/mi-coleccion.css`, `SCHEMA.md`, `novedades.json`.
+
+**Pruebas** (rama `pruebas`): la 1041 ya estaba en rojo por esto mismo; ahora
+pide que no se corte ninguna y que la página no se ensanche, y pasa.
+
+**Pendiente**: nada.
+
 ## 2026-12-04 (779) — PINGU-Claude (1542 — Colabora: elegir tocando)
 
 **Hecho**: E de «Menos texto, más dibujo». Los seis puestos son fichas con su
