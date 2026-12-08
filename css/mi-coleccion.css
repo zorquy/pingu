@@ -14335,8 +14335,9 @@ html.con-barra-movil .mc-prod-banda { display: none; }
   flex: 0 0 auto;
   width: auto;
   overflow: visible;
-  padding-block: 0;
-  margin-block: 0;
+  /* La franja de toque (::after, 4 px) cabe dentro (1546): sin hueco se salía y el iPhone arrastraba la fila en vertical, aun con overflow-y hidden. */
+  padding-block: var(--e-xs);
+  margin-block: calc(-1 * var(--e-xs));
 }
 .mc-mercado-mostrar,
 .mc-mercado-mostrar .mc-deseos-chips { display: flex; flex-wrap: wrap; gap: var(--e-xs); }

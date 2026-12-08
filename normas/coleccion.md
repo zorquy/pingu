@@ -439,7 +439,7 @@
   44 al dedo con la franja `::after` de `movil.css` (iconos y campos, 44 de
   verdad), y una fila de chips que se desliza de lado entra en la lista de la
   1199 (`overflow-y: hidden` y su `padding-block`), o la franja la deja
-  moverse en vertical y el iPhone la corta; (4) nada de párrafos de explicación encima: una línea y lo largo
+  moverse en vertical y el iPhone la corta. Ese `padding-block` no lo quita una regla más concreta (la del Mercado lo ponía a 0 y la fila se cortaba por la mitad, 1546): si hace falta pegarla, se devuelve con `margin-block` negativo; `overflow-y: hidden` solo NO basta, el iPhone arrastra igual lo que mide más que la caja (lo vigila `test-tanda-1546-pantalla.mjs`); (4) nada de párrafos de explicación encima: una línea y lo largo
   plegado (`<details>`) o al final; (5) lo que se viene a ver empieza antes de
   los 296 px de un iPhone de 844 (35 %). La 5 la vigila
   `test-tanda-1040-pantalla.mjs` en doce páginas: una página de lista nueva

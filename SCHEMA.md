@@ -55231,6 +55231,17 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1546 — La fila de botones del Mercado, entera
+
+`#mcPanelMercado .mc-una-fila > .mc-mercado-mandos` pasa de `padding-block: 0`
+a `padding-block: var(--e-xs)` con `margin-block: calc(-1 * var(--e-xs))`. La
+franja de toque de los botones (::after con `inset: -4px 0`, tanda 1038) se
+salía 3 px de la fila (39 de contenido, 36 de caja). Con `overflow-x: auto`, el
+iPhone deja arrastrar la fila en vertical si lo de dentro es más alto, aunque
+lleve `overflow-y: hidden` (la 1544 se lo puso y no bastó): se quedaba cortada
+por la mitad. `test-tanda-1546-pantalla.mjs` mira que ninguna fila deslizable
+de Mi colección ni de /cartas tenga `scrollHeight > clientHeight`.
+
 ## Tanda 1545 — La app instalada ya no se pellizca
 
 `js/sin-zoom.js` (`montarSinZoom`), montado por `barra-movil.js` junto a volver

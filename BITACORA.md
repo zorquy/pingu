@@ -4,6 +4,26 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-08 (783) — PINGU-Claude (1546 — La fila de botones del Mercado, entera)
+
+**Hecho**: PINGU, con captura: «¿y esto ya está arreglado?», la fila «Más
+recientes · Mostrar · Seleccionar» del Mercado cortada por la mitad otra vez.
+La 1544 no bastaba: cada botón lleva su franja de toque (::after, 4 px arriba
+y abajo, 1038) y `#mcPanelMercado .mc-una-fila > .mc-mercado-mandos` le ponía
+`padding-block: 0` a la fila, así que lo de dentro medía 39 y la fila 36. El
+iPhone deja arrastrar en vertical una fila así aunque lleve `overflow-y:
+hidden`. Ahora la fila lleva el hueco dentro (`padding-block`) y lo devuelve
+con `margin-block` negativo: se ve igual y mide lo justo.
+
+**Ficheros**: `css/mi-coleccion.css`, `normas/coleccion.md`, `SCHEMA.md`,
+`novedades.json`.
+
+**Pruebas** (rama `pruebas`): nueva `test-tanda-1546-pantalla.mjs` (todas las
+vistas de Mi colección y /cartas en el móvil: ninguna fila que se desliza de
+lado es más alta por dentro; roja sin el arreglo). 1041, 770 y 1523.
+
+**Pendiente**: nada. Sin subir, con la 1545.
+
 ## 2026-12-08 (782) — PINGU-Claude (1545 — La app instalada ya no se pellizca)
 
 **Hecho**: PINGU, con capturas de Cruces y luego de Mercado. Lo de Cruces era
