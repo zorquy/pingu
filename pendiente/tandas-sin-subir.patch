@@ -1,0 +1,157 @@
+From 7d35ce03e0b635ebe3f4ae81d5efd4ecec083646 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 8 Dec 2026 11:49:11 +0000
+Subject: [PATCH] =?UTF-8?q?Tanda=201545:=20en=20el=20iPhone=20instalado,?=
+ =?UTF-8?q?=20pellizcar=20ya=20no=20encoge=20ni=20mueve=20la=20p=C3=A1gina?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md        | 21 +++++++++++++++++++++
+ SCHEMA.md          | 12 ++++++++++++
+ css/movil.css      |  3 +++
+ js/barra-movil.js  |  2 ++
+ js/sin-zoom.js     | 16 ++++++++++++++++
+ normas/interfaz.md |  5 +++++
+ novedades.json     |  1 +
+ 7 files changed, 60 insertions(+)
+ create mode 100644 js/sin-zoom.js
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 2033e345..e88e22ac 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,27 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-08 (782) — PINGU-Claude (1545 — La app instalada ya no se pellizca)
++
++**Hecho**: PINGU, con capturas de Cruces y luego de Mercado. Lo de Cruces era
++la hoja de antes de la 1543 (la app del iPhone sigue con la página abierta
++hace días; con la de ahora no se ensancha, medido con sus mismas cuentas). Lo
++de Mercado: pellizcando con dos dedos la página entera se encogía y bailaba.
++Nuevo `js/sin-zoom.js`, que monta `barra-movil.js` solo en el iPhone instalado
++(`navigator.standalone`): cancela los gestos de pellizco de WebKit
++(`gesturestart`/`gesturechange`/`gestureend`) y pone `html.sin-zoom`
++(`touch-action: pan-x pan-y` en `movil.css`, sin doble toque que amplía). En
++Safari se sigue pudiendo ampliar. El pellizco de las columnas de Mi colección
++(731) va por `touchmove` y sigue.
++
++**Ficheros**: `js/sin-zoom.js` (nuevo), `js/barra-movil.js`, `css/movil.css`,
++`normas/interfaz.md`, `SCHEMA.md`, `novedades.json`.
++
++**Pruebas** (rama `pruebas`): nueva `test-tanda-1545-pantalla.mjs`; 1530, 732
++y 731 en verde.
++
++**Pendiente**: nada. Sin subir.
++
+ ## 2026-12-06 (781) — PINGU-Claude (1544 — Las filas de mandos tampoco se mueven en vertical)
+ 
+ **Hecho**: PINGU, con captura: «y esos botones también se mueven» (la fila
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 1dd85ee7..90dfd444 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55231,6 +55231,18 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
+ canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
+ jugadores con la migración 1438 en el PostgreSQL local.
+ 
++## Tanda 1545 — La app instalada ya no se pellizca
++
++`js/sin-zoom.js` (`montarSinZoom`), montado por `barra-movil.js` junto a volver
++con el dedo, solo con `navigator.standalone === true`. iOS no respeta
++`user-scalable=no` desde la versión 10, pero sí deja cancelar sus eventos de
++gesto (`gesturestart`, `gesturechange`, `gestureend`, propios de WebKit) con
++oyentes no pasivos: así el pellizco no encoge ni amplía la página. Además pone
++`html.sin-zoom`, que en `movil.css` lleva `touch-action: pan-x pan-y` para que
++el doble toque tampoco amplíe. Los pellizcos propios de la web (las columnas
++de Mi colección, tanda 731) van por `touchmove` y no se ven afectados. En
++Safari normal no se monta: quien necesite ampliar, puede.
++
+ ## Tanda 1544 — Las filas de mandos tampoco se mueven en vertical
+ 
+ `.mc-mandos` (y sus variantes con `.mc-botones-filtro` y la del Mercado) llevan
+diff --git a/css/movil.css b/css/movil.css
+index c5792908..bab7cadb 100644
+--- a/css/movil.css
++++ b/css/movil.css
+@@ -973,6 +973,9 @@
+   }
+ }
+ 
++/* 1545: en el iPhone instalado ni el pellizco ni el doble toque amplían la página (js/sin-zoom.js). */
++html.sin-zoom { touch-action: pan-x pan-y; }
++
+ /* 1530: volver con el dedo en el iPhone instalado (js/volver-con-dedo.js; el porqué, en SCHEMA). */
+ html.volviendo, html.volviendo-sale { overflow-x: clip; background: var(--border-strong); }
+ html.volviendo body { transform: translateX(var(--volver, 0)); box-shadow: var(--shadow-lg); transition: none; }
+diff --git a/js/barra-movil.js b/js/barra-movil.js
+index 1ca0d8c9..2f7c39a1 100644
+--- a/js/barra-movil.js
++++ b/js/barra-movil.js
+@@ -573,6 +573,8 @@ export function montarBarraMovil({ conSesion = false, doc = document, clave = cl
+       if (!m.estaInstalada(window)) return m.montarInstalar()
+       // En el iPhone instalado tampoco hay gesto de volver (1530): Android ya lo tiene.
+       if (window.navigator.standalone === true) import('./volver-con-dedo.js').then((v) => v.montarVolverConDedo()).catch(() => {})
++      // Ni pellizcar para encoger la página, como en una app (1545).
++      if (window.navigator.standalone === true) import('./sin-zoom.js').then((z) => z.montarSinZoom()).catch(() => {})
+       return import('./tirar-refrescar.js').then((t) => t.montarTirarRefrescar())
+     })
+     .catch(() => {})
+diff --git a/js/sin-zoom.js b/js/sin-zoom.js
+new file mode 100644
+index 00000000..b0880ddf
+--- /dev/null
++++ b/js/sin-zoom.js
+@@ -0,0 +1,16 @@
++// SIN ZOOM EN EL IPHONE INSTALADO (tanda 1545). PINGU pellizcó en Mercado y
++// la página entera se encogía y bailaba con hueco negro alrededor: en una app
++// eso no pasa. iOS no hace caso de `user-scalable=no` desde la versión 10,
++// así que se paran sus gestos de pellizco (`gesturestart` y compañía, solo de
++// WebKit) y el doble toque que amplía (`touch-action` en el CSS). Solo en la
++// app instalada: en Safari, quien necesite ampliar sigue pudiendo. Los
++// pellizcos propios (las columnas de Mi colección) van por `touchmove` y
++// siguen funcionando.
++export const GESTOS = ['gesturestart', 'gesturechange', 'gestureend']
++
++export function montarSinZoom({ doc = document } = {}) {
++  const parar = (e) => { if (e.cancelable !== false) e.preventDefault() }
++  for (const t of GESTOS) doc.addEventListener(t, parar, { passive: false })
++  doc.documentElement.classList.add('sin-zoom')
++  return parar
++}
+diff --git a/normas/interfaz.md b/normas/interfaz.md
+index 7ae85ee8..04a7c721 100644
+--- a/normas/interfaz.md
++++ b/normas/interfaz.md
+@@ -580,6 +580,11 @@
+   tenga su propio gesto de lado y no sea una fila que se desliza lleva
+   `data-sin-volver`; y un gesto que mueva la página mide con el ancho de cuando
+   EMPEZÓ, no con el de ahora (lo desplazado ensancha la vista).
++- **En el iPhone instalado la página no se pellizca** (tanda 1545):
++  `js/sin-zoom.js` cancela `gesturestart` y compañía y pone `html.sin-zoom`
++  (`touch-action: pan-x pan-y`). Un pellizco propio (como las columnas de Mi
++  colección) va por `touchmove` con `preventDefault`, nunca por los eventos de
++  gesto; y en Safari se deja ampliar.
+ - **Toda hoja de abajo se cierra arrastrando** (tanda 1505, PINGU eligió lo
+   recomendado de «Más app, segunda tanda»). Además de `HOJAS`,
+   `js/hoja-arrastre.js` trata como hoja cualquier `dialog` abierto que en el
+diff --git a/novedades.json b/novedades.json
+index a09e9969..aae585f7 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,7 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2026-12-08", "tipo": "arreglo", "texto": "En PokeDoc instalada en el iPhone, pellizcar con dos dedos ya no encoge ni mueve la página entera: se queda quieta, como una app.", "enlace": "/mi-coleccion?ver=mercado" },
+     { "fecha": "2026-12-06", "tipo": "arreglo", "texto": "En Deseos y cambios del móvil, deslizar la fila Mercado · Quiero · Doy · Cruces ya no mueve la página entera de lado.", "enlace": "/mi-coleccion?ver=mercado" },
+     { "fecha": "2026-12-04", "tipo": "mejora", "texto": "Colabora, más fácil: toca lo que te apetece hacer, cada cosa con su dibujo, y sigue con un botón.", "enlace": "/colabora" },
+     { "fecha": "2026-12-04", "tipo": "mejora", "texto": "En Novedades, cada cambio lleva el dibujo de su sección y un «Probarlo» para ir directo.", "enlace": "/novedades" },
+-- 
+2.43.0
+
