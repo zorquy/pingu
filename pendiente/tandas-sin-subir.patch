@@ -1,7 +1,7 @@
 From 7d35ce03e0b635ebe3f4ae81d5efd4ecec083646 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 8 Dec 2026 11:49:11 +0000
-Subject: [PATCH 1/2] =?UTF-8?q?Tanda=201545:=20en=20el=20iPhone=20instalad?=
+Subject: [PATCH 1/3] =?UTF-8?q?Tanda=201545:=20en=20el=20iPhone=20instalad?=
  =?UTF-8?q?o,=20pellizcar=20ya=20no=20encoge=20ni=20mueve=20la=20p=C3=A1gi?=
  =?UTF-8?q?na?=
 MIME-Version: 1.0
@@ -160,7 +160,7 @@ index a09e9969..aae585f7 100644
 From 58bfa0d7dfa64d1ace11197b11cc718a07eb56a2 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 8 Dec 2026 13:43:52 +0000
-Subject: [PATCH 2/2] Tanda 1546: la fila de botones del Mercado ya no se queda
+Subject: [PATCH 2/3] Tanda 1546: la fila de botones del Mercado ya no se queda
  cortada al deslizarla
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -267,6 +267,104 @@ index aae585f7..2faca49b 100644
      { "fecha": "2026-12-08", "tipo": "arreglo", "texto": "En PokeDoc instalada en el iPhone, pellizcar con dos dedos ya no encoge ni mueve la página entera: se queda quieta, como una app.", "enlace": "/mi-coleccion?ver=mercado" },
      { "fecha": "2026-12-06", "tipo": "arreglo", "texto": "En Deseos y cambios del móvil, deslizar la fila Mercado · Quiero · Doy · Cruces ya no mueve la página entera de lado.", "enlace": "/mi-coleccion?ver=mercado" },
      { "fecha": "2026-12-04", "tipo": "mejora", "texto": "Colabora, más fácil: toca lo que te apetece hacer, cada cosa con su dibujo, y sigue con un botón.", "enlace": "/colabora" },
+-- 
+2.43.0
+
+
+From 91b5fafd26210b1380e5d8994a7efc19608232fc Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 8 Dec 2026 13:54:20 +0000
+Subject: [PATCH 3/3] =?UTF-8?q?Tanda=201547:=20en=20el=20m=C3=B3vil,=20Cru?=
+ =?UTF-8?q?ces=20se=20ve=20en=20la=20fila=20de=20Deseos=20y=20cambios?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md          | 17 +++++++++++++++++
+ SCHEMA.md            |  8 ++++++++
+ css/mi-coleccion.css |  6 ++++++
+ novedades.json       |  1 +
+ 4 files changed, 32 insertions(+)
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 62d4cc1f..4790086c 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,23 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-08 (784) — PINGU-Claude (1547 — Cruces se ve en la fila de arriba)
++
++**Hecho**: PINGU: «¿y la fila de arriba? Cruces no se ve». Con el Mercado en
++cuatro cifras (1.116) las cuatro pestañas de Deseos y cambios pedían 425 px y
++en un iPhone hay 340: Cruces quedaba fuera, bajo el fundido, y no parecía que
++la fila se deslizara. En el móvil (< 600 px) esa fila va sin iconos y sin la
++cuenta del Mercado (ya la dice «N cartas a cambio» debajo): mide 303 y sobran
++37. Por debajo de 375 ya solo llevaba la cuenta la abierta (de antes).
++
++**Ficheros**: `css/mi-coleccion.css`, `SCHEMA.md`, `novedades.json`.
++
++**Pruebas** (rama `pruebas`): `test-tanda-1546-pantalla.mjs` mira además, a 390
++y 375 con cuentas de cuatro cifras, que las cuatro se ven enteras (roja sin el
++arreglo); 763 en verde.
++
++**Pendiente**: nada. Sin subir, con la 1545 y la 1546.
++
+ ## 2026-12-08 (783) — PINGU-Claude (1546 — La fila de botones del Mercado, entera)
+ 
+ **Hecho**: PINGU, con captura: «¿y esto ya está arreglado?», la fila «Más
+diff --git a/SCHEMA.md b/SCHEMA.md
+index f6ae3064..4cae8fd0 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55231,6 +55231,14 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
+ canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
+ jugadores con la migración 1438 en el PostgreSQL local.
+ 
++## Tanda 1547 — Cruces se ve en la fila de arriba
++
++En `@media (max-width: 599px)`, `.mc-deseos-cabeza .mc-deseos-seg` esconde
++`.seg-ico` y `[data-deseos-n='mercado']`. Con cuentas de cuatro cifras las
++cuatro pestañas medían 425 px para 340 en un iPhone de 390, y Cruces quedaba
++fuera. Sin eso miden 303. El número del Mercado no se pierde: su vista dice
++«N cartas a cambio». La 1546 (prueba) lo mide a 390 y 375.
++
+ ## Tanda 1546 — La fila de botones del Mercado, entera
+ 
+ `#mcPanelMercado .mc-una-fila > .mc-mercado-mandos` pasa de `padding-block: 0`
+diff --git a/css/mi-coleccion.css b/css/mi-coleccion.css
+index a7f8225a..0194ffcf 100644
+--- a/css/mi-coleccion.css
++++ b/css/mi-coleccion.css
+@@ -11090,6 +11090,12 @@ html:not(.mc-puede-marcar) [data-seleccionar] {
+   .mc-deseos-cabeza .mc-deseos-seg .seg-btn {
+     padding-inline: var(--e-xs);
+   }
++
++  /* Sin iconos ni la cuenta del Mercado, que ya dice «N cartas a cambio» debajo (1547): con cuatro cifras no cabían y Cruces quedaba fuera, tapado por el fundido. */
++  .mc-deseos-cabeza .mc-deseos-seg .seg-ico,
++  .mc-deseos-cabeza .mc-deseos-seg [data-deseos-n='mercado'] {
++    display: none;
++  }
+ }
+ 
+ /* En un teléfono estrecho, la cuenta solo en la vista abierta. */
+diff --git a/novedades.json b/novedades.json
+index 2faca49b..358a4a55 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,7 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2026-12-08", "tipo": "arreglo", "texto": "En Deseos y cambios del móvil, Mercado, Quiero, Doy y Cruces caben ahora en la fila de arriba: Cruces ya no queda escondida a la derecha.", "enlace": "/mi-coleccion?ver=cambios" },
+     { "fecha": "2026-12-08", "tipo": "arreglo", "texto": "En el Mercado del móvil, la fila «Más recientes · Mostrar · Seleccionar» ya no se queda cortada por la mitad al deslizarla.", "enlace": "/mi-coleccion?ver=mercado" },
+     { "fecha": "2026-12-08", "tipo": "arreglo", "texto": "En PokeDoc instalada en el iPhone, pellizcar con dos dedos ya no encoge ni mueve la página entera: se queda quieta, como una app.", "enlace": "/mi-coleccion?ver=mercado" },
+     { "fecha": "2026-12-06", "tipo": "arreglo", "texto": "En Deseos y cambios del móvil, deslizar la fila Mercado · Quiero · Doy · Cruces ya no mueve la página entera de lado.", "enlace": "/mi-coleccion?ver=mercado" },
 -- 
 2.43.0
 

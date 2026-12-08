@@ -30,6 +30,27 @@ for (const r of ['/mi-coleccion.html?ver=mercado', '/mi-coleccion.html?ver=quier
   check(`${r}: las filas que se deslizan de lado no se mueven en vertical`, x.filas.length === 0, x.filas.join(' | '))
   await ctx.close()
 }
+// 1547: con el Mercado en cuatro cifras, las cuatro pestañas caben enteras
+// (sin iconos ni la cuenta del Mercado en el móvil): Cruces no queda fuera.
+for (const ancho of [390, 375]) {
+  for (const vista of ['mercado', 'cambios']) {
+    const ctx = await b.newContext({ ...devices['iPhone 13'], viewport: { width: ancho, height: 844 }, locale: 'es-ES', serviceWorkers: 'block' })
+    await ctx.addInitScript(sembrar, 'user-1')
+    const p = await ctx.newPage()
+    await p.goto(`${BASE}/mi-coleccion.html?ver=${vista}`, { waitUntil: 'domcontentloaded' })
+    await p.waitForTimeout(3200)
+    const x = await p.evaluate(() => {
+      const v = { mercado: '1.116', quiero: '231', doy: '26', cruces: '11' }
+      document.querySelectorAll('[data-deseos-n]').forEach((n) => { n.textContent = v[n.dataset.deseosN] ?? n.textContent; n.classList.remove('cero') })
+      const s = [...document.querySelectorAll('.mc-deseos-cabeza .mc-deseos-seg')].find((e) => e.offsetWidth)
+      s.scrollLeft = 0
+      const rs = s.getBoundingClientRect()
+      return { cabe: s.scrollWidth <= s.clientWidth + 1, fuera: [...s.querySelectorAll('[data-deseos-vista]')].filter((b) => { const r = b.getBoundingClientRect(); return r.right > rs.right + 1 || r.left < rs.left - 1 }).map((b) => b.dataset.deseosVista) }
+    })
+    check(`${ancho} px, ${vista}: Mercado, Quiero, Doy y Cruces se ven enteras`, x.cabe && x.fuera.length === 0, JSON.stringify(x))
+    await ctx.close()
+  }
+}
 await b.close()
 console.log(fails ? `\n❌ ${fails} fallo(s)` : '\n✅ TODO BIEN')
 process.exit(fails ? 1 : 0)
