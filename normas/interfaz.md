@@ -580,6 +580,11 @@
   tenga su propio gesto de lado y no sea una fila que se desliza lleva
   `data-sin-volver`; y un gesto que mueva la página mide con el ancho de cuando
   EMPEZÓ, no con el de ahora (lo desplazado ensancha la vista).
+- **En el iPhone instalado la página no se pellizca** (tanda 1545):
+  `js/sin-zoom.js` cancela `gesturestart` y compañía y pone `html.sin-zoom`
+  (`touch-action: pan-x pan-y`). Un pellizco propio (como las columnas de Mi
+  colección) va por `touchmove` con `preventDefault`, nunca por los eventos de
+  gesto; y en Safari se deja ampliar.
 - **Toda hoja de abajo se cierra arrastrando** (tanda 1505, PINGU eligió lo
   recomendado de «Más app, segunda tanda»). Además de `HOJAS`,
   `js/hoja-arrastre.js` trata como hoja cualquier `dialog` abierto que en el

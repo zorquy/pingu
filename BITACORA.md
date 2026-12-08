@@ -4,6 +4,27 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-08 (782) — PINGU-Claude (1545 — La app instalada ya no se pellizca)
+
+**Hecho**: PINGU, con capturas de Cruces y luego de Mercado. Lo de Cruces era
+la hoja de antes de la 1543 (la app del iPhone sigue con la página abierta
+hace días; con la de ahora no se ensancha, medido con sus mismas cuentas). Lo
+de Mercado: pellizcando con dos dedos la página entera se encogía y bailaba.
+Nuevo `js/sin-zoom.js`, que monta `barra-movil.js` solo en el iPhone instalado
+(`navigator.standalone`): cancela los gestos de pellizco de WebKit
+(`gesturestart`/`gesturechange`/`gestureend`) y pone `html.sin-zoom`
+(`touch-action: pan-x pan-y` en `movil.css`, sin doble toque que amplía). En
+Safari se sigue pudiendo ampliar. El pellizco de las columnas de Mi colección
+(731) va por `touchmove` y sigue.
+
+**Ficheros**: `js/sin-zoom.js` (nuevo), `js/barra-movil.js`, `css/movil.css`,
+`normas/interfaz.md`, `SCHEMA.md`, `novedades.json`.
+
+**Pruebas** (rama `pruebas`): nueva `test-tanda-1545-pantalla.mjs`; 1530, 732
+y 731 en verde.
+
+**Pendiente**: nada. Sin subir.
+
 ## 2026-12-06 (781) — PINGU-Claude (1544 — Las filas de mandos tampoco se mueven en vertical)
 
 **Hecho**: PINGU, con captura: «y esos botones también se mueven» (la fila

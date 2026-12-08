@@ -573,6 +573,8 @@ export function montarBarraMovil({ conSesion = false, doc = document, clave = cl
       if (!m.estaInstalada(window)) return m.montarInstalar()
       // En el iPhone instalado tampoco hay gesto de volver (1530): Android ya lo tiene.
       if (window.navigator.standalone === true) import('./volver-con-dedo.js').then((v) => v.montarVolverConDedo()).catch(() => {})
+      // Ni pellizcar para encoger la página, como en una app (1545).
+      if (window.navigator.standalone === true) import('./sin-zoom.js').then((z) => z.montarSinZoom()).catch(() => {})
       return import('./tirar-refrescar.js').then((t) => t.montarTirarRefrescar())
     })
     .catch(() => {})

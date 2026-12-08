@@ -33,6 +33,7 @@
     }
   ],
   "entradas": [
+    { "fecha": "2026-12-08", "tipo": "arreglo", "texto": "En PokeDoc instalada en el iPhone, pellizcar con dos dedos ya no encoge ni mueve la página entera: se queda quieta, como una app.", "enlace": "/mi-coleccion?ver=mercado" },
     { "fecha": "2026-12-06", "tipo": "arreglo", "texto": "En Deseos y cambios del móvil, deslizar la fila Mercado · Quiero · Doy · Cruces ya no mueve la página entera de lado.", "enlace": "/mi-coleccion?ver=mercado" },
     { "fecha": "2026-12-04", "tipo": "mejora", "texto": "Colabora, más fácil: toca lo que te apetece hacer, cada cosa con su dibujo, y sigue con un botón.", "enlace": "/colabora" },
     { "fecha": "2026-12-04", "tipo": "mejora", "texto": "En Novedades, cada cambio lleva el dibujo de su sección y un «Probarlo» para ir directo.", "enlace": "/novedades" },

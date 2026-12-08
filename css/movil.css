@@ -973,6 +973,9 @@
   }
 }
 
+/* 1545: en el iPhone instalado ni el pellizco ni el doble toque amplían la página (js/sin-zoom.js). */
+html.sin-zoom { touch-action: pan-x pan-y; }
+
 /* 1530: volver con el dedo en el iPhone instalado (js/volver-con-dedo.js; el porqué, en SCHEMA). */
 html.volviendo, html.volviendo-sale { overflow-x: clip; background: var(--border-strong); }
 html.volviendo body { transform: translateX(var(--volver, 0)); box-shadow: var(--shadow-lg); transition: none; }

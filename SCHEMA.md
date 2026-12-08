@@ -55231,6 +55231,18 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1545 — La app instalada ya no se pellizca
+
+`js/sin-zoom.js` (`montarSinZoom`), montado por `barra-movil.js` junto a volver
+con el dedo, solo con `navigator.standalone === true`. iOS no respeta
+`user-scalable=no` desde la versión 10, pero sí deja cancelar sus eventos de
+gesto (`gesturestart`, `gesturechange`, `gestureend`, propios de WebKit) con
+oyentes no pasivos: así el pellizco no encoge ni amplía la página. Además pone
+`html.sin-zoom`, que en `movil.css` lleva `touch-action: pan-x pan-y` para que
+el doble toque tampoco amplíe. Los pellizcos propios de la web (las columnas
+de Mi colección, tanda 731) van por `touchmove` y no se ven afectados. En
+Safari normal no se monta: quien necesite ampliar, puede.
+
 ## Tanda 1544 — Las filas de mandos tampoco se mueven en vertical
 
 `.mc-mandos` (y sus variantes con `.mc-botones-filtro` y la del Mercado) llevan
