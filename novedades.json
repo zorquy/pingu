@@ -33,6 +33,7 @@
     }
   ],
   "entradas": [
+    { "fecha": "2026-12-08", "tipo": "arreglo", "texto": "En Deseos y cambios del móvil, Mercado, Quiero, Doy y Cruces caben ahora en la fila de arriba, con sus iconos: cada número va en una chapita en la esquina y Cruces ya no queda escondida a la derecha.", "enlace": "/mi-coleccion?ver=cambios" },
     { "fecha": "2026-12-08", "tipo": "arreglo", "texto": "En el Mercado del móvil, la fila «Más recientes · Mostrar · Seleccionar» ya no se queda cortada por la mitad al deslizarla.", "enlace": "/mi-coleccion?ver=mercado" },
     { "fecha": "2026-12-08", "tipo": "arreglo", "texto": "En PokeDoc instalada en el iPhone, pellizcar con dos dedos ya no encoge ni mueve la página entera: se queda quieta, como una app.", "enlace": "/mi-coleccion?ver=mercado" },
     { "fecha": "2026-12-06", "tipo": "arreglo", "texto": "En Deseos y cambios del móvil, deslizar la fila Mercado · Quiero · Doy · Cruces ya no mueve la página entera de lado.", "enlace": "/mi-coleccion?ver=mercado" },

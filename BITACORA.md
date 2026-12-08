@@ -4,6 +4,26 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-08 (784) — PINGU-Claude (1547 — Cruces se ve en la fila de arriba, con sus iconos)
+
+**Hecho**: PINGU: «¿y la fila de arriba? Cruces no se ve». Con el Mercado en
+cuatro cifras (1.116) las cuatro pestañas de Deseos y cambios pedían 425 px y
+en un iPhone hay 340: Cruces quedaba fuera, bajo el fundido. Primero quité los
+iconos; PINGU: «los iconos son necesarios», y de la propuesta con maquetas
+(A chapita en la esquina, B icono encima, C número solo en la abierta) eligió
+la recomendada, la A. En el móvil (< 600 px) cada número va en una chapita en
+la esquina de su pestaña (absoluta, sin ocupar sitio dentro): icono, nombre y
+número en las cuatro, 298 px, y caben también a 375 y 360. Fuera la regla de
+< 375 px que escondía los números de las cerradas: ya no hace falta.
+
+**Ficheros**: `css/mi-coleccion.css`, `SCHEMA.md`, `novedades.json`.
+
+**Pruebas** (rama `pruebas`): `test-tanda-1546-pantalla.mjs` mira además, a 390
+y 375 con cuentas de cuatro cifras, que las cuatro se ven enteras (roja sin el
+arreglo); 763 y 1510 en verde.
+
+**Pendiente**: nada.
+
 ## 2026-12-08 (783) — PINGU-Claude (1546 — La fila de botones del Mercado, entera)
 
 **Hecho**: PINGU, con captura: «¿y esto ya está arreglado?», la fila «Más

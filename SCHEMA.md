@@ -55231,6 +55231,18 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1547 — Cruces se ve en la fila de arriba, con sus iconos
+
+En `@media (max-width: 599px)`, cada `.mc-deseos-n` de `.mc-deseos-cabeza
+.mc-deseos-seg` es una chapita absoluta en la esquina de su pestaña (`top:
+calc(-1 * var(--e-xs))`, `right: 0`, borde del color de la fila), también en
+la abierta. Con cuentas de cuatro cifras las cuatro pestañas medían 425 px para
+340 en un iPhone de 390, y Cruces quedaba fuera; sin el número dentro miden
+298 y caben hasta en 360 (por eso sale la regla de < 375 px que escondía los
+números de las cerradas). La chapita no sube más de los 4 px de
+`padding-block` de la fila (1543), que con `overflow-y: hidden` la cortaría.
+La 1546 (prueba) mide que las cuatro caben a 390 y 375.
+
 ## Tanda 1546 — La fila de botones del Mercado, entera
 
 `#mcPanelMercado .mc-una-fila > .mc-mercado-mandos` pasa de `padding-block: 0`

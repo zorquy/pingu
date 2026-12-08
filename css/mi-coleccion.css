@@ -11090,12 +11090,25 @@ html:not(.mc-puede-marcar) [data-seleccionar] {
   .mc-deseos-cabeza .mc-deseos-seg .seg-btn {
     padding-inline: var(--e-xs);
   }
-}
 
-/* En un teléfono estrecho, la cuenta solo en la vista abierta. */
-@media (max-width: 374px) {
-  .mc-deseos-cabeza .mc-deseos-seg .seg-btn[aria-pressed='false'] .mc-deseos-n {
-    display: none;
+  /* Cada número, en una chapita en la esquina de su pestaña (1547, PINGU eligió la A): con el Mercado en cuatro cifras, icono + nombre + número no cabían y Cruces quedaba fuera. Arriba no pasa de los 4 px de hueco de la fila, que corta lo que sobresale. */
+  .mc-deseos-cabeza .mc-deseos-seg .seg-btn {
+    position: relative;
+  }
+
+  .mc-deseos-cabeza .mc-deseos-seg .mc-deseos-n,
+  .mc-deseos-cabeza .mc-deseos-seg .seg-btn[aria-pressed='true'] .mc-deseos-n {
+    position: absolute;
+    top: calc(-1 * var(--e-xs));
+    right: 0;
+    z-index: 1;
+    min-width: 0;
+    padding: 0 var(--e-xs);
+    border: 2px solid var(--white);
+    background: var(--text);
+    color: var(--bg);
+    line-height: 1.25;
+    pointer-events: none;
   }
 }
 
