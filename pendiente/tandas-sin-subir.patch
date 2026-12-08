@@ -1,8 +1,9 @@
 From 7d35ce03e0b635ebe3f4ae81d5efd4ecec083646 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 8 Dec 2026 11:49:11 +0000
-Subject: [PATCH] =?UTF-8?q?Tanda=201545:=20en=20el=20iPhone=20instalado,?=
- =?UTF-8?q?=20pellizcar=20ya=20no=20encoge=20ni=20mueve=20la=20p=C3=A1gina?=
+Subject: [PATCH 1/2] =?UTF-8?q?Tanda=201545:=20en=20el=20iPhone=20instalad?=
+ =?UTF-8?q?o,=20pellizcar=20ya=20no=20encoge=20ni=20mueve=20la=20p=C3=A1gi?=
+ =?UTF-8?q?na?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -152,6 +153,120 @@ index a09e9969..aae585f7 100644
      { "fecha": "2026-12-06", "tipo": "arreglo", "texto": "En Deseos y cambios del móvil, deslizar la fila Mercado · Quiero · Doy · Cruces ya no mueve la página entera de lado.", "enlace": "/mi-coleccion?ver=mercado" },
      { "fecha": "2026-12-04", "tipo": "mejora", "texto": "Colabora, más fácil: toca lo que te apetece hacer, cada cosa con su dibujo, y sigue con un botón.", "enlace": "/colabora" },
      { "fecha": "2026-12-04", "tipo": "mejora", "texto": "En Novedades, cada cambio lleva el dibujo de su sección y un «Probarlo» para ir directo.", "enlace": "/novedades" },
+-- 
+2.43.0
+
+
+From 58bfa0d7dfa64d1ace11197b11cc718a07eb56a2 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 8 Dec 2026 13:43:52 +0000
+Subject: [PATCH 2/2] Tanda 1546: la fila de botones del Mercado ya no se queda
+ cortada al deslizarla
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md          | 20 ++++++++++++++++++++
+ SCHEMA.md            | 11 +++++++++++
+ css/mi-coleccion.css |  5 +++--
+ normas/coleccion.md  |  2 +-
+ novedades.json       |  1 +
+ 5 files changed, 36 insertions(+), 3 deletions(-)
+
+diff --git a/BITACORA.md b/BITACORA.md
+index e88e22ac..62d4cc1f 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,26 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-08 (783) — PINGU-Claude (1546 — La fila de botones del Mercado, entera)
++
++**Hecho**: PINGU, con captura: «¿y esto ya está arreglado?», la fila «Más
++recientes · Mostrar · Seleccionar» del Mercado cortada por la mitad otra vez.
++La 1544 no bastaba: cada botón lleva su franja de toque (::after, 4 px arriba
++y abajo, 1038) y `#mcPanelMercado .mc-una-fila > .mc-mercado-mandos` le ponía
++`padding-block: 0` a la fila, así que lo de dentro medía 39 y la fila 36. El
++iPhone deja arrastrar en vertical una fila así aunque lleve `overflow-y:
++hidden`. Ahora la fila lleva el hueco dentro (`padding-block`) y lo devuelve
++con `margin-block` negativo: se ve igual y mide lo justo.
++
++**Ficheros**: `css/mi-coleccion.css`, `normas/coleccion.md`, `SCHEMA.md`,
++`novedades.json`.
++
++**Pruebas** (rama `pruebas`): nueva `test-tanda-1546-pantalla.mjs` (todas las
++vistas de Mi colección y /cartas en el móvil: ninguna fila que se desliza de
++lado es más alta por dentro; roja sin el arreglo). 1041, 770 y 1523.
++
++**Pendiente**: nada. Sin subir, con la 1545.
++
+ ## 2026-12-08 (782) — PINGU-Claude (1545 — La app instalada ya no se pellizca)
+ 
+ **Hecho**: PINGU, con capturas de Cruces y luego de Mercado. Lo de Cruces era
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 90dfd444..f6ae3064 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55231,6 +55231,17 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
+ canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
+ jugadores con la migración 1438 en el PostgreSQL local.
+ 
++## Tanda 1546 — La fila de botones del Mercado, entera
++
++`#mcPanelMercado .mc-una-fila > .mc-mercado-mandos` pasa de `padding-block: 0`
++a `padding-block: var(--e-xs)` con `margin-block: calc(-1 * var(--e-xs))`. La
++franja de toque de los botones (::after con `inset: -4px 0`, tanda 1038) se
++salía 3 px de la fila (39 de contenido, 36 de caja). Con `overflow-x: auto`, el
++iPhone deja arrastrar la fila en vertical si lo de dentro es más alto, aunque
++lleve `overflow-y: hidden` (la 1544 se lo puso y no bastó): se quedaba cortada
++por la mitad. `test-tanda-1546-pantalla.mjs` mira que ninguna fila deslizable
++de Mi colección ni de /cartas tenga `scrollHeight > clientHeight`.
++
+ ## Tanda 1545 — La app instalada ya no se pellizca
+ 
+ `js/sin-zoom.js` (`montarSinZoom`), montado por `barra-movil.js` junto a volver
+diff --git a/css/mi-coleccion.css b/css/mi-coleccion.css
+index 2d449f60..a7f8225a 100644
+--- a/css/mi-coleccion.css
++++ b/css/mi-coleccion.css
+@@ -14335,8 +14335,9 @@ html.con-barra-movil .mc-prod-banda { display: none; }
+   flex: 0 0 auto;
+   width: auto;
+   overflow: visible;
+-  padding-block: 0;
+-  margin-block: 0;
++  /* La franja de toque (::after, 4 px) cabe dentro (1546): sin hueco se salía y el iPhone arrastraba la fila en vertical, aun con overflow-y hidden. */
++  padding-block: var(--e-xs);
++  margin-block: calc(-1 * var(--e-xs));
+ }
+ .mc-mercado-mostrar,
+ .mc-mercado-mostrar .mc-deseos-chips { display: flex; flex-wrap: wrap; gap: var(--e-xs); }
+diff --git a/normas/coleccion.md b/normas/coleccion.md
+index 67e203e2..26db8322 100644
+--- a/normas/coleccion.md
++++ b/normas/coleccion.md
+@@ -439,7 +439,7 @@
+   44 al dedo con la franja `::after` de `movil.css` (iconos y campos, 44 de
+   verdad), y una fila de chips que se desliza de lado entra en la lista de la
+   1199 (`overflow-y: hidden` y su `padding-block`), o la franja la deja
+-  moverse en vertical y el iPhone la corta; (4) nada de párrafos de explicación encima: una línea y lo largo
++  moverse en vertical y el iPhone la corta. Ese `padding-block` no lo quita una regla más concreta (la del Mercado lo ponía a 0 y la fila se cortaba por la mitad, 1546): si hace falta pegarla, se devuelve con `margin-block` negativo; `overflow-y: hidden` solo NO basta, el iPhone arrastra igual lo que mide más que la caja (lo vigila `test-tanda-1546-pantalla.mjs`); (4) nada de párrafos de explicación encima: una línea y lo largo
+   plegado (`<details>`) o al final; (5) lo que se viene a ver empieza antes de
+   los 296 px de un iPhone de 844 (35 %). La 5 la vigila
+   `test-tanda-1040-pantalla.mjs` en doce páginas: una página de lista nueva
+diff --git a/novedades.json b/novedades.json
+index aae585f7..2faca49b 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,7 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2026-12-08", "tipo": "arreglo", "texto": "En el Mercado del móvil, la fila «Más recientes · Mostrar · Seleccionar» ya no se queda cortada por la mitad al deslizarla.", "enlace": "/mi-coleccion?ver=mercado" },
+     { "fecha": "2026-12-08", "tipo": "arreglo", "texto": "En PokeDoc instalada en el iPhone, pellizcar con dos dedos ya no encoge ni mueve la página entera: se queda quieta, como una app.", "enlace": "/mi-coleccion?ver=mercado" },
+     { "fecha": "2026-12-06", "tipo": "arreglo", "texto": "En Deseos y cambios del móvil, deslizar la fila Mercado · Quiero · Doy · Cruces ya no mueve la página entera de lado.", "enlace": "/mi-coleccion?ver=mercado" },
+     { "fecha": "2026-12-04", "tipo": "mejora", "texto": "Colabora, más fácil: toca lo que te apetece hacer, cada cosa con su dibujo, y sigue con un botón.", "enlace": "/colabora" },
 -- 
 2.43.0
 
