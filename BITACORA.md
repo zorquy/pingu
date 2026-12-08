@@ -4,6 +4,20 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-08 (785) — PINGU-Claude (sin tanda: Netlify estaba parado)
+
+**Hecho**: del 6 al 8 de diciembre Netlify no publicó nada: se habían acabado
+los créditos. La web en vivo se quedó en la 1542 (4 de diciembre) aunque la
+rama tenía hasta la 1547. PINGU metió créditos; este commit, solo con esta
+nota, vuelve a lanzar el despliegue con todo lo pendiente (1543–1547).
+Para mirar si un despliegue está en vivo: `curl https://pokedoc.es/huellas.txt`
+(la versión) o pedir un fichero nuevo de la tanda; pokedoc.es está ya en las
+direcciones permitidas del entorno.
+
+**Ficheros**: `BITACORA.md`.
+
+**Pendiente**: nada.
+
 ## 2026-12-08 (784) — PINGU-Claude (1547 — Cruces se ve en la fila de arriba, con sus iconos)
 
 **Hecho**: PINGU: «¿y la fila de arriba? Cruces no se ve». Con el Mercado en
