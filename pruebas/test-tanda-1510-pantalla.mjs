@@ -238,10 +238,10 @@ for (const movil of [false, true]) {
   if (movil) check('en el móvil no se sale por los lados', m.ancho <= 0, m.ancho)
   if (CAPS) await page.screenshot({ path: `${CAPS}/1510-cruces-${movil ? 'movil' : 'pc'}.png` })
   // «Ver» con la persona escondida por un filtro: vuelve a Todos y la ilumina.
-  await page.locator('[data-cruces-filtro="perfectos"]:visible').first().click()
+  await page.locator('[data-cruces-filtro="cambio"]:visible').first().click()
   await page.waitForTimeout(600)
   m = await marcas(page)
-  check('al repintar (Perfectos), la franja sigue y «Nuevo» también', m.franja && m.orden.join() === 'user-1', m.orden.join())
+  check('al repintar (Cambiáis, que era Perfectos hasta la 1548), la franja sigue y «Nuevo» también', m.franja && m.orden.join() === 'user-1', m.orden.join())
   await page.locator('[data-lo-nuevo-ir]').first().click()
   await page.waitForTimeout(900)
   const luz = await page.evaluate(() => ({ filtro: document.querySelector('[data-cruces-filtro="todos"]')?.getAttribute('aria-pressed'), luz: document.querySelector('[data-cruce="user-4"]')?.classList.contains('lo-nuevo-luz') }))
