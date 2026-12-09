@@ -1,7 +1,7 @@
 From a3e521e99f43be7830fe9856ccb68b09e4141a35 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 9 Dec 2026 17:35:18 +0000
-Subject: [PATCH 1/2] =?UTF-8?q?1548:=20Cruces=20=E2=80=94=20cada=20tarjeta?=
+Subject: [PATCH 1/3] =?UTF-8?q?1548:=20Cruces=20=E2=80=94=20cada=20tarjeta?=
  =?UTF-8?q?=20dice=20lo=20que=20es=20(Te=20compra=20/=20Te=20vende=20/=20C?=
  =?UTF-8?q?ambi=C3=A1is)?=
 MIME-Version: 1.0
@@ -356,7 +356,7 @@ index 50409cee..9f9fc090 100644
 From 271f5cc21ac286b46e74f7d9339172c78410a7f1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 9 Dec 2026 17:40:37 +0000
-Subject: [PATCH 2/2] =?UTF-8?q?1548:=20la=20bit=C3=A1cora=20y=20SCHEMA=20c?=
+Subject: [PATCH 2/3] =?UTF-8?q?1548:=20la=20bit=C3=A1cora=20y=20SCHEMA=20c?=
  =?UTF-8?q?uentan=20todas=20las=20pruebas=20adaptadas?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -399,6 +399,864 @@ index a57b39b9..45377993 100644
  
  ## Tanda 1547 — Cruces se ve en la fila de arriba, con sus iconos
  
+-- 
+2.43.0
+
+
+From 8b2f4adc63b8989be88c081b8df1b1eb2df154fc Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 9 Dec 2026 19:07:59 +0000
+Subject: [PATCH 3/3] =?UTF-8?q?1549:=20proponer=20paso=20a=20paso=20(Carta?=
+ =?UTF-8?q?s,=20Precio,=20Pago,=20Env=C3=ADo,=20Repasar)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Sin pestañas: el tipo lo dicen las cartas. Hueco de precio con atajos %,
+losas con icono para el pago y el envío, y un repaso con «Cambiar».
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md              |  25 +++
+ SCHEMA.md                |  51 +++++
+ css/cambio-propuesta.css | 137 +++++++++++++
+ js/cambio-propuesta.js   | 402 ++++++++++++++++++++++++---------------
+ js/icons.js              |   4 +
+ normas/coleccion.md      |   9 +
+ novedades.json           |   1 +
+ 7 files changed, 477 insertions(+), 152 deletions(-)
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 5ab07895..d6fe6d2f 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,31 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-09 (787) — PINGU-Claude (1549 — Proponer paso a paso)
++
++**Hecho**: PINGU, «sigue» tras la 1548. El editor de propuestas
++(js/cambio-propuesta.js) ya no es una pantalla con todo: Cartas («¿Qué os
++dais?», bandejas de fotos, un «+» por lado, tocar una carta para su precio o
++quitarla), Precio (venta/compra: el hueco grande para escribir y 100/90/80 %;
++cambio: «¿Cuadra?» con quién paga la diferencia), Pago (Bizum, PayPal, En mano,
++Otro, con icono; solo si hay dinero), Envío (correo con su tipo y precio
++calculados, o en mano) y Repasar (una línea por cosa con «Cambiar» y el
++botón que dice lo que mandas). Sin pestañas Cambio/Le vendo/Le compro: lo
++dicen las cartas. Lo que se guarda es igual: sin SQL. Dos fallos de verdad que
++cazaron las pruebas: en el móvil la hoja de elegir no llegaba al borde, y
++escribir un precio y tocar «Listo»/«Siguiente» sin salir del campo perdía el
++toque (el pie ahora es siempre el mismo botón y el repintado va después).
++
++**Ficheros**: `js/cambio-propuesta.js`, `css/cambio-propuesta.css`,
++`js/icons.js` (plus, smartphone, wallet, banknote), `normas/coleccion.md`,
++`SCHEMA.md`, `novedades.json`. Pruebas (rama pruebas): nueva
++`test-tanda-1549-pantalla.mjs`; adaptadas 942, 1045, 1098–1103, 1105–1110,
++1238, 1241 y 1269. Portada: 131,6 KB de 170.
++
++**Pendiente**: sin subir (con la 1548). Queda la tanda 3: la propuesta que te
++llega con la misma tarjeta del repaso («Aceptar · Cambiar algo · No,
++gracias») y repasar el PC. Sin SQL.
++
+ ## 2026-12-09 (786) — PINGU-Claude (1548 — Cruces: cada tarjeta dice lo que es)
+ 
+ **Hecho**: PINGU, con la captura de Cruces («hay un problema: le das…»; las
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 45377993..f4cc900d 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55231,6 +55231,57 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
+ canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
+ jugadores con la migración 1438 en el PostgreSQL local.
+ 
++## Tanda 1549 — Proponer paso a paso
++
++PINGU: «mejor ir eligiendo paso a paso en vez de una pantalla gigante… si
++estás de acuerdo con el precio, siguiente pantalla: ¿qué tipo de pago? Bizum,
++PayPal, en mano, con iconos… después, ¿qué tipo de envío?», y «mantener el
++hueco donde tú escribes el precio». Segunda de las tres tandas de «Proponer
++un trato, paso a paso». Lo que se guarda no cambia (las mismas RPC): sin SQL.
++
++- `pintarEditor` (js/cambio-propuesta.js) pinta UN paso: `ed.paso` en
++  `pasosDelEditor()` = cartas, precio, pago (solo con `ed.dinero.cantidad > 0`),
++  envío y repaso. La barra de pasos (`.cp-prog`, botones `data-cp-ir`) deja
++  volver o saltar; el «‹» de la cabecera (`#cpAtras`, `data-cp="atras"`) va al
++  anterior; «Siguiente» (`data-cp="siguiente"`) comprueba que haya cartas y, en
++  venta o compra, precio.
++- Sin pestañas Cambio · Le vendo · Le compro (`data-cp-modo` ya no existe): el
++  modo es `tipoDe(ed.items)` en cada pintado; quitar todas las de un lado lo
++  vuelve venta o compra, y volver a cambio borra el dinero (era el precio). El
++  `prefill.modo` del Mercado deja solo ese lado al abrir.
++- Cartas: dos bandejas de fotos (`.cp-bandeja`), un «+» por lado
++  (`data-cp-elegir` doy / suyas) y, dentro, un interruptor «Las que doy · Toda
++  mi colección» o «Las que da · Pedirle otra» (`.cp-sel-seg`). Elegir es una
++  rejilla de fotos. Tocar una carta (`data-cp-carta`) abre su hoja
++  (`ed.vista = 'carta'`, `pintarCarta`): precio, idioma si se la pides,
++  cuántas y «Quitar del trato».
++- Precio: venta o compra, el hueco grande (`#cpTotal`, se reparte con
++  `repartirTotal`), Cardmarket al lado, atajos 100 / 90 / 80 % con su cifra
++  (`data-cp-pct`), «Redondear» y una fila por carta si hay varias. Cambio:
++  «¿Cuadra el cambio?» con los dos platos, la frase («Las suyas valen N € más»)
++  y tres opciones (`data-cp-paga` yo / nadie / otro), la recomendada primero;
++  la elegida lleva `#cpDinero`.
++- Pago: cuatro losas con icono (`COMOS`; iconos nuevos `smartphone`, `wallet`,
++  `banknote` y `plus` en icons.js) y el adjunto del Bizum/PayPal. Envío: dos
++  losas, con el tipo y precio calculados (1108) en la de correo y el porqué
++  debajo; en un cambio, qué manda cada uno. Repaso: las dos caras, una línea
++  por cosa con «Cambiar» (`data-cp-ir`), el mensaje (`#cpNota`) y `#cpEnviar`
++  con lo que mandas (los textos de siempre).
++- El pie es SIEMPRE el mismo botón (`.cp-pie-pasos .cp-sig`, que cambia de id
++  entre `cpSiguiente` y `cpEnviar`): un campo que se repintaba al salir
++  cambiaba el botón que se estaba tocando y el toque se perdía. Por lo mismo,
++  los campos de precio se apuntan a cada tecla y se repintan 350 ms después de
++  salir (`repintarLuego`), no si ya escribes en otro campo.
++- El tamaño del hueco va en la caja (`.cp-hueco { font-size }` y el campo a
++  `1em`): en el móvil todo campo lleva `max(16px, 1em) !important` (style.css,
++  el zoom de iOS) y el tamaño puesto en el campo no valía.
++- En el PC, la ventana mide 600 de ancho y alto fijo (como en el móvil, 92dvh),
++  para que no salte de tamaño entre pasos.
++
++Prueba: `test-tanda-1549-pantalla.mjs` (rama pruebas). Adaptadas al recorrido
++por pasos: 942, 1045, 1098, 1099, 1100, 1101, 1102, 1103, 1105, 1106, 1107,
++1108, 1109, 1110, 1238, 1241 y 1269 (con `alRepaso` / `alPaso`).
++
+ ## Tanda 1548 — Cruces: cada tarjeta dice lo que es
+ 
+ PINGU, con la captura de Cruces: «hay un problema: le das…», y eligió lo
+diff --git a/css/cambio-propuesta.css b/css/cambio-propuesta.css
+index 08d09fdd..70553303 100644
+--- a/css/cambio-propuesta.css
++++ b/css/cambio-propuesta.css
+@@ -870,3 +870,140 @@ html:has(.cp-trato-dialogo[open]) { overflow: hidden; }
+   background: var(--white);
+ }
+ .cp-trato-cosas:has(.cp-trato-abanico) .cp-trato-dinero { margin-left: var(--e-xs); font-size: var(--t-md); }
++
++/* Proponer paso a paso (1549; el porqué en SCHEMA 1549): una pregunta por
++   pantalla, la barra de pasos arriba y el mismo botón abajo. */
++.cp-atras { display: grid; place-items: center; width: 44px; height: 44px; margin-left: calc(-1 * var(--e-sm)); border: 0; border-radius: 50%; background: none; color: var(--text-mid); cursor: pointer; }
++.cp-atras[hidden] { display: none; }
++.cp-paso-caja { display: grid; align-content: start; gap: var(--e-md); min-width: 0; }
++/* El botón de abajo, siempre abajo: el cuerpo en columna y el pie al final. */
++.cp-dialogo:has(.cp-paso-caja, .cp-carta-hoja, .cp-sel-seg) .cp-cuerpo { display: flex; flex-direction: column; }
++.cp-dialogo:has(.cp-paso-caja, .cp-carta-hoja, .cp-sel-seg) .cp-cuerpo > .cp-pie { position: sticky; bottom: calc(-1 * var(--e-lg)); z-index: 1; margin: auto calc(-1 * var(--e-lg)) calc(-1 * var(--e-lg)); padding: var(--e-sm) var(--e-lg) var(--e-lg); border-top: 1px solid var(--border); background: var(--white); }
++.cp-dialogo:has(.cp-carta-hoja, .cp-sel-seg) .cp-cuerpo > .cp-pie .btn-primary { flex: 1 1 100%; min-height: 48px; }
++.cp-pie-pasos { position: sticky; bottom: calc(-1 * var(--e-lg)); z-index: 1; margin: 0 calc(-1 * var(--e-lg)) calc(-1 * var(--e-lg)); padding: var(--e-sm) var(--e-lg) var(--e-lg); border-top: 1px solid var(--border); background: var(--white); }
++.cp-pie-pasos .cp-sig { flex: 1 1 100%; display: inline-flex; align-items: center; justify-content: center; gap: var(--e-sm); min-height: 48px; }
++.cp-pie-pasos .cp-error:empty { display: none; }
++.cp-prog { display: grid; grid-template-columns: repeat(var(--pasos), minmax(0, 1fr)); gap: var(--e-xs); }
++.cp-prog button { display: grid; gap: 4px; min-height: 32px; padding: 0; border: 0; background: none; color: var(--text-mid); font: inherit; font-size: var(--t-2xs); font-weight: 700; letter-spacing: 0.04em; text-align: left; text-transform: uppercase; cursor: pointer; }
++.cp-prog i { display: block; height: 4px; border-radius: var(--radius-pill); background: var(--border); }
++.cp-prog .on i { background: var(--acento); }
++.cp-prog [aria-current='step'] { color: var(--text); }
++.cp-preg { margin: 0; font-family: var(--font-display); font-size: var(--t-xl); font-weight: 800; line-height: 1.2; text-wrap: balance; }
++.cp-centro { margin: 0; text-align: center; }
++.cp-nota-info { display: flex; gap: var(--e-sm); align-items: flex-start; margin: 0; padding: var(--e-sm) var(--e-md); border-radius: var(--radius-md); background: var(--bg); color: var(--text-mid); font-size: var(--t-sm); }
++.cp-nota-info svg { flex: none; margin-top: 2px; color: var(--acento); }
++
++.cp-bandeja { display: grid; gap: var(--e-sm); padding: var(--e-md); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--white); }
++.cp-bandeja-cab { display: flex; align-items: center; gap: var(--e-sm); color: var(--text-mid); font-size: var(--t-xs); font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; }
++.cp-bandeja-cab .mini-avatar { width: 26px; height: 26px; font-size: var(--t-2xs); }
++.cp-bandeja-cab span:not(.mini-avatar) { flex: 1; }
++.cp-bandeja-cab b { color: var(--text); font-size: var(--t-md); letter-spacing: 0; text-transform: none; }
++.cp-tu { display: grid; place-items: center; background: var(--text-mid); color: var(--white); }
++.cp-tira { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: var(--e-sm); margin: 0; padding: 0 0 var(--e-sm); list-style: none; }
++.cp-tira-carta, .cp-tira-mas { position: relative; display: grid; justify-items: center; gap: 4px; width: 100%; padding: 0; border: 0; background: none; color: var(--text); font: inherit; cursor: pointer; }
++.cp-tira-carta .cp-mini { width: 100%; height: auto; aspect-ratio: 245 / 342; box-shadow: var(--shadow-sm); }
++.cp-tira-carta.pedida .cp-mini { outline: 2px dashed var(--acento); outline-offset: 2px; }
++.cp-tira-carta small { padding: 0 6px; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--white); font-size: var(--t-2xs); font-weight: 800; white-space: nowrap; }
++.cp-tira-n { position: absolute; top: 4px; right: 4px; padding: 0 5px; border-radius: var(--radius-pill); background: var(--text); color: var(--bg); font-size: var(--t-2xs); font-style: normal; font-weight: 800; }
++.cp-tira-mas { place-items: center; aspect-ratio: 245 / 342; border: 2px dashed var(--border-strong); border-radius: var(--radius-sm); color: var(--text-mid); }
++.cp-vacia { display: flex; align-items: center; gap: var(--e-sm); width: 100%; min-height: 56px; padding: var(--e-md); border: 2px dashed var(--border-strong); border-radius: var(--radius-md); background: none; color: var(--text-mid); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
++.cp-vacia svg { flex: none; color: var(--acento); }
++.cp-cruz { display: grid; place-items: center; margin: calc(-1 * var(--e-md)) 0; position: relative; z-index: 1; }
++.cp-cruz span { display: grid; place-items: center; width: 36px; height: 36px; border: 3px solid var(--white); border-radius: 50%; background: var(--acento); color: var(--acento-texto); }
++.cp-cruz svg { transform: rotate(90deg); }
++.cp-es { display: flex; justify-content: center; margin: 0; }
++.cp-es-chapa { display: inline-flex; align-items: center; gap: var(--e-xs); padding: var(--e-xs) var(--e-md); border-radius: var(--radius-pill); font-size: var(--t-xs); font-weight: 800; }
++.cp-es-chapa[data-modo='cambio'] { background: var(--success-bg); color: var(--success); }
++.cp-es-chapa[data-modo='vendo'] { background: color-mix(in srgb, var(--acento) 16%, transparent); color: var(--text); }
++.cp-es-chapa[data-modo='compro'] { background: color-mix(in srgb, var(--navy) 16%, transparent); color: var(--navy); }
++
++.cp-hueco { display: flex; align-items: center; gap: var(--e-sm); padding: var(--e-sm) var(--e-md); border: 2px solid var(--acento); border-radius: var(--radius-lg); background: var(--white); color: var(--text-mid); font-size: var(--t-3xl); }
++.cp-hueco input[type='number'] { flex: 1; min-width: 0; padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-family: var(--font-display); font-size: 1em; font-weight: 800; font-variant-numeric: tabular-nums; }
++/* El tamaño va en la caja: en el móvil los campos llevan «max(16px, 1em) !important» (style.css, el zoom de iOS). */
++.cp-hueco input[type='number']:focus { outline: none; }
++.cp-hueco:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--acento) 30%, transparent); }
++.cp-hueco-eur { color: var(--text); font-family: var(--font-display); font-size: 0.75em; font-weight: 800; }
++.cp-hueco-chico { font-size: var(--t-2xl); }
++.cp-ref { display: flex; justify-content: space-between; gap: var(--e-sm); margin: 0; color: var(--text-mid); font-size: var(--t-xs); }
++.cp-atajos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e-sm); }
++.cp-atajos button { display: grid; justify-items: center; min-height: 52px; padding: var(--e-xs); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--white); color: var(--text); font: inherit; cursor: pointer; }
++.cp-atajos b { font-variant-numeric: tabular-nums; }
++.cp-atajos small { color: var(--text-mid); font-size: var(--t-2xs); }
++.cp-atajos [aria-pressed='true'] { border-color: var(--acento); background: color-mix(in srgb, var(--acento) 14%, var(--white)); }
++.cp-redondear { justify-self: start; border: 1px dashed var(--acento); background: none; }
++.cp-porcarta { display: grid; gap: var(--e-xs); margin: 0; padding: 0; list-style: none; }
++.cp-porcarta button { display: flex; align-items: center; gap: var(--e-sm); width: 100%; min-height: 48px; padding: var(--e-xs) var(--e-sm); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--white); color: var(--text); font: inherit; font-size: var(--t-sm); text-align: left; cursor: pointer; }
++.cp-porcarta .cp-mini { width: 30px; height: 42px; flex: none; }
++.cp-porcarta span { flex: 1; min-width: 0; overflow: hidden; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
++.cp-porcarta em { color: var(--text-mid); font-style: normal; font-variant-numeric: tabular-nums; }
++.cp-porcarta svg { flex: none; color: var(--text-mid); }
++
++.cp-platos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-sm); }
++.cp-plato { display: grid; justify-items: center; gap: var(--e-xs); padding: var(--e-md) var(--e-sm); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--white); text-align: center; }
++.cp-plato.pesa { border-color: var(--acento); }
++.cp-plato small, .cp-recibo-lado small { color: var(--text-mid); font-size: var(--t-2xs); font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; }
++.cp-plato b { font-size: var(--t-lg); font-variant-numeric: tabular-nums; }
++.cp-plato-cartas { display: flex; align-items: center; gap: 3px; min-height: 46px; }
++.cp-plato-cartas .cp-mini { width: 32px; height: 45px; }
++.cp-plato-cartas em { color: var(--text-mid); font-size: var(--t-xs); font-style: normal; font-weight: 700; }
++.cp-frase { margin: 0; text-align: center; }
++.cp-frase b { color: var(--acento); }
++.cp-opcs { display: grid; gap: var(--e-sm); }
++.cp-opc { display: flex; align-items: center; gap: var(--e-sm); padding-right: var(--e-sm); border: 2px solid var(--border); border-radius: var(--radius-lg); background: var(--white); }
++.cp-opc.on { border-color: var(--acento); background: color-mix(in srgb, var(--acento) 10%, var(--white)); }
++.cp-opc > button { display: flex; flex: 1; align-items: center; gap: var(--e-md); min-width: 0; min-height: 60px; padding: var(--e-sm) var(--e-md); border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
++.cp-opc-ico { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: var(--radius-md); background: var(--bg); color: var(--text-mid); }
++.cp-opc.on .cp-opc-ico { background: var(--acento); color: var(--acento-texto); }
++.cp-opc-txt { display: grid; min-width: 0; line-height: 1.25; }
++.cp-opc-txt small { color: var(--text-mid); font-size: var(--t-xs); }
++.cp-opc-hueco { display: inline-flex; align-items: center; gap: 4px; padding: 4px var(--e-sm); border: 1px solid var(--acento); border-radius: var(--radius-md); background: var(--white); font-weight: 800; }
++.cp-opc-hueco input[type='number'] { width: 5.5ch; min-height: 36px; padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-variant-numeric: tabular-nums; text-align: right; }
++
++.cp-losas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-sm); }
++.cp-losa { display: grid; justify-items: center; align-content: start; gap: 6px; min-height: 120px; padding: var(--e-md) var(--e-sm); border: 2px solid var(--border); border-radius: var(--radius-xl); background: var(--white); color: var(--text); font: inherit; text-align: center; cursor: pointer; }
++.cp-losa-ico { display: grid; place-items: center; width: 52px; height: 52px; border-radius: var(--radius-lg); background: var(--bg); color: var(--text-mid); }
++.cp-losa small { color: var(--text-mid); font-size: var(--t-xs); }
++.cp-losa[aria-pressed='true'] { border-color: var(--acento); background: color-mix(in srgb, var(--acento) 10%, var(--white)); }
++.cp-losa[aria-pressed='true'] .cp-losa-ico { background: var(--acento); color: var(--acento-texto); }
++.cp-losa-ancha { grid-column: 1 / -1; grid-template-columns: auto minmax(0, 1fr); align-items: center; justify-items: start; min-height: 76px; text-align: left; }
++.cp-losa-txt { display: grid; line-height: 1.3; }
++
++.cp-recibo { overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--white); }
++.cp-recibo-cartas { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--e-sm); padding: var(--e-md); background: var(--bg); }
++.cp-recibo-lado { display: grid; justify-items: center; gap: var(--e-xs); text-align: center; }
++.cp-recibo-lado b { font-size: var(--t-lg); font-variant-numeric: tabular-nums; }
++.cp-recibo-fl { color: var(--acento); }
++.cp-recibo-lineas { margin: 0; padding: 0; list-style: none; }
++.cp-recibo-linea { display: flex; align-items: center; gap: var(--e-sm); min-height: 48px; padding: 0 var(--e-md); border-top: 1px solid var(--border); font-size: var(--t-sm); }
++.cp-recibo-linea svg { flex: none; color: var(--acento); }
++.cp-recibo-linea span { flex: 1; color: var(--text-mid); }
++.cp-recibo-linea b { text-align: right; }
++.cp-recibo-linea .link-btn { font-size: var(--t-xs); }
++
++.cp-sel-seg { display: flex; flex: 1; padding: 3px; border-radius: var(--radius-pill); background: var(--bg); }
++.cp-sel-seg button { flex: 1; min-height: 36px; padding: 0 var(--e-sm); border: 0; border-radius: var(--radius-pill); background: none; color: var(--text-mid); font: inherit; font-size: var(--t-sm); font-weight: 700; cursor: pointer; }
++.cp-sel-seg [aria-pressed='true'] { background: var(--white); color: var(--text); box-shadow: var(--shadow-sm); }
++.cp-carta-hoja { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: var(--e-md); align-items: start; }
++.cp-carta-hoja > .cp-mini { width: 120px; height: auto; aspect-ratio: 245 / 342; box-shadow: var(--shadow-md); }
++.cp-carta-datos { display: grid; gap: var(--e-xs); min-width: 0; }
++.cp-carta-datos > small { color: var(--text-mid); }
++.cp-carta-idioma { display: grid; gap: 2px; font-size: var(--t-xs); color: var(--text-mid); }
++.cp-quitar-trato { display: inline-flex; align-items: center; justify-self: start; gap: var(--e-xs); min-height: 44px; padding: 0 var(--e-md); border: 0; border-radius: var(--radius-pill); background: none; color: var(--danger); font: inherit; font-weight: 700; cursor: pointer; }
++/* Elegir cartas: una rejilla de fotos, como las tuyas en Mi colección. */
++.cp-opciones:has(.cp-opcion[data-cp-opcion]) { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: var(--e-sm); }
++.cp-opcion[data-cp-opcion] { position: relative; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; height: 100%; padding: var(--e-xs); text-align: center; }
++.cp-opcion[data-cp-opcion] .cp-check { position: absolute; top: 6px; right: 6px; z-index: 1; background: var(--white); }
++.cp-opcion[data-cp-opcion] .cp-mini { width: 100%; height: auto; aspect-ratio: 245 / 342; }
++.cp-opcion[data-cp-opcion] .cp-item-txt { display: grid; width: 100%; min-width: 0; }
++.cp-opcion[data-cp-opcion] .cp-item-txt b { overflow: hidden; font-size: var(--t-xs); text-overflow: ellipsis; white-space: nowrap; }
++.cp-opcion[data-cp-opcion] .cp-item-txt small { overflow: hidden; font-size: var(--t-2xs); text-overflow: ellipsis; white-space: nowrap; }
++.cp-opcion[data-cp-opcion] .cp-item-txt small:first-of-type { display: none; }
++@media (max-width: 599px) {
++  .cp-preg { font-size: var(--t-lg); }
++  .cp-losa:not(.cp-losa-ancha) { min-height: 108px; }
++  .cp-dialogo:has(.cp-paso-caja, .cp-carta-hoja, .cp-sel-seg) { height: 92dvh; }
++  .cp-opciones:has(.cp-opcion[data-cp-opcion]) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
++}
++@media (min-width: 641px) { .cp-dialogo:has(.cp-paso-caja, .cp-carta-hoja, .cp-sel-seg) { width: min(600px, calc(100vw - 32px)); } }
++.cp-dialogo:has(.cp-paso-caja) .cp-cab h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
++@media (min-width: 600px) { .cp-dialogo:has(.cp-paso-caja, .cp-carta-hoja, .cp-sel-seg) { height: min(680px, calc(100dvh - var(--e-xl) * 2)); } }
+diff --git a/js/cambio-propuesta.js b/js/cambio-propuesta.js
+index 75781f51..4787a79d 100644
+--- a/js/cambio-propuesta.js
++++ b/js/cambio-propuesta.js
+@@ -153,7 +153,7 @@ export async function abrirPropuesta({ sesion, otro, prefill = {}, anterior = nu
+   hojaInyectada('css/cambio-propuesta.css')
+   const d = dialogo()
+   const yo = sesion.user.id
+-  ed = { yo, otro, anterior, alEnviar, items: [], dinero: { cantidad: 0, pagaYo: false, como: null }, nota: '', vista: 'principal', cargando: true, error: null, modo: 'cambio', envio: anterior?.envio || 'correo', pct: null, modoPedido: prefill.modo || null, adjuntar: true, adjuntarCobro: true }
++  ed = { yo, otro, anterior, alEnviar, items: [], dinero: { cantidad: 0, pagaYo: false, como: null }, nota: '', vista: 'principal', paso: 'cartas', pintado: null, cargando: true, error: null, modo: 'cambio', envio: anterior?.envio || 'correo', pct: null, modoPedido: prefill.modo || null, adjuntar: true, adjuntarCobro: true }
+   pintarCabecera()
+   $('cpCuerpo').innerHTML = '<div class="skeleton cp-esqueleto"></div>'
+   if (!d.open) d.showModal()
+@@ -181,8 +181,11 @@ export async function abrirPropuesta({ sesion, otro, prefill = {}, anterior = nu
+       it.precioCm = valorDeCopia(precios, it)
+       if (it.precio == null) it.precio = it.precioCm
+     }
+-    // Cambio, venta o compra: lo que dice el cruce (o quien lo pide).
+-    ed.modo = ed.modoPedido || tipoDe(ed.items)
++    // Quien pide una venta o una compra (el Mercado) se queda con ese lado; lo
++    // demás lo dicen las cartas (1549: ya no hay pestañas).
++    if (ed.modoPedido === 'vendo' && ed.items.some((it) => it.mia)) ed.items = ed.items.filter((it) => it.mia)
++    if (ed.modoPedido === 'compro' && ed.items.some((it) => !it.mia)) ed.items = ed.items.filter((it) => !it.mia)
++    ed.modo = ed.items.length ? tipoDe(ed.items) : (ed.modoPedido || 'cambio')
+   } catch (err) {
+     if (ed) ed.error = mensajeDe(err)
+   }
+@@ -240,49 +243,30 @@ function itemsDeAnterior(o) {
+ 
+ function pintarCabecera() {
+   const p = ed.otro
+-  $('cpCab').innerHTML = `${avatarHtml(p, 'mini-avatar cp-cab-avatar')}
+-    <div class="cp-cab-texto"><h2 id="cpTitulo">${ed.anterior ? 'Cambiar la propuesta' : `Propuesta para ${escapeHtml(nombreDePersona(p))}`}</h2>
++  $('cpCab').innerHTML = `<button type="button" class="cp-atras" id="cpAtras" data-cp="atras" aria-label="Paso anterior" hidden>${icons.chevronLeft(20)}</button>${avatarHtml(p, 'mini-avatar cp-cab-avatar')}
++    <div class="cp-cab-texto"><h2 id="cpTitulo">${ed.anterior ? 'Cambiar la propuesta' : `Proponer a ${escapeHtml(nombreDePersona(p))}`}</h2>
+     <p class="mc-confianza" data-confianza="${escapeHtml(p.id)}"></p></div>
+     <button type="button" class="cp-ayuda" data-cp="ayuda" title="Cómo funciona un trato">${icons.helpCircle(16)}<span>Cómo funciona</span></button>
+     <button type="button" class="cp-cerrar" data-cp="cerrar" aria-label="Cerrar">✕</button>`
+   import('./cambios-hechos.js').then((m) => m.ponerConfianza($('cpCab'))).catch(() => {})
+ }
+ 
+-function itemHtml(it) {
+-  const c = ed.cartaDe?.(it)
+-  const nombre = c ? nombreDeCarta(c) : it.card_id
+-  const idiomas = it.pedida
+-    ? `<select class="cp-idioma" data-cp-idioma="${it.key}" aria-label="Idioma que le pides">${IDIOMAS.filter((i) => (i.id !== 'ja' || it.market === 'JP') && (i.id !== 'nl' || it.idioma === 'nl')).map((i) => `<option value="${i.id}"${i.id === it.idioma ? ' selected' : ''}>${escapeHtml(i.nombre)}</option>`).join('')}</select>`
+-    : ''
+-  return `<li class="cp-item${it.pedida ? ' pedida' : ''}" data-cp-item="${it.key}">
+-    ${miniHtml(c, it)}
+-    <span class="cp-item-txt">
+-      <b>${escapeHtml(nombre)}</b>
+-      <small>${escapeHtml(setDe(c))}</small>
+-      <small>${it.pedida ? `Se la pides · ${idiomas}` : escapeHtml(senasDe(it))}</small>
+-    </span>
+-    <span class="cp-item-der">
+-      <span class="cp-precio-caja">${it.precioCm != null && it.precio != null && Math.abs(it.precio - it.precioCm) >= 0.005 ? `<s title="Cardmarket hoy">${escapeHtml(euros(it.precioCm))}</s>` : ''}<label class="cp-precio-campo"><input type="number" min="0" max="100000" step="0.01" inputmode="decimal" data-cp-precio="${it.key}" value="${it.precio == null ? '' : it.precio}" placeholder="—" aria-label="Precio de ${escapeHtml(nombre)}${it.cantidad > 1 ? ' (cada una)' : ''}" /> €</label></span>
+-      ${it.max > 1 ? `<span class="cp-paso"><button type="button" data-cp-menos="${it.key}" aria-label="Una menos"${it.cantidad <= 1 ? ' disabled' : ''}>−</button><span>${it.cantidad}</span><button type="button" data-cp-mas="${it.key}" aria-label="Una más"${it.cantidad >= it.max ? ' disabled' : ''}>+</button></span>` : ''}
+-      <button type="button" class="cp-quitar" data-cp-quitar="${it.key}" aria-label="Quitar ${escapeHtml(nombre)}">✕</button>
+-    </span>
+-  </li>`
+-}
+-
+-// El dinero, como una línea más del lado que lo da (1098): «Te da» con solo
+-// dinero decía «Todavía nada».
+-function dineroItem(loPagoYo) {
+-  const { cantidad, pagaYo, como } = ed.dinero
+-  if (!(cantidad > 0) || pagaYo !== loPagoYo) return ''
+-  return `<li class="cp-item cp-item-din"><span class="cp-item-txt"><b>${loPagoYo ? 'Le pagas' : 'Te paga'} ${escapeHtml(euros(cantidad))}</b><small>${como ? escapeHtml(nombreDeComo(como)) : 'Cómo, abajo'}</small></span></li>`
+-}
++// ── Los pasos (1549, PINGU: «mejor ir eligiendo paso a paso en vez de una
++// pantalla gigante… con iconos para que sea más visual»): Cartas, Precio, Pago
++// (solo si hay dinero), Envío y Repasar. Qué es (cambio, venta, compra) sale de
++// las cartas: ya no hay pestañas.
++const NOMBRE_DE_PASO = { cartas: 'Cartas', precio: 'Precio', pago: 'Pago', envio: 'Envío', repaso: 'Repasar' }
++const pasosDelEditor = () => ['cartas', 'precio', ...(ed.dinero.cantidad > 0 ? ['pago'] : []), 'envio', 'repaso']
++const ICONO_DE_COMO = { bizum: 'smartphone', paypal: 'wallet', mano: 'banknote', otro: 'moreHorizontal' }
++const LEMA_DE_COMO = { bizum: 'Al momento', paypal: 'Amigos y familia', mano: 'En efectivo', otro: 'Lo habláis' }
++const CHAPA_DEL_MODO = { cambio: ['arrowLeftRight', 'Es un cambio'], vendo: ['tag', 'Es una venta'], compro: ['store', 'Es una compra'] }
++const laOLas = (n) => (n === 1 ? 'la' : 'las')
+ 
+ function balanceActual() {
+   return balanceDe(ed.items, ed.dinero)
+ }
+ 
+ const sumaDePrecios = (items) => Math.round(items.reduce((n, it) => n + (it.precio == null ? 0 : Number(it.precio) * (it.cantidad || 1)), 0) * 100) / 100
+-const MODOS = [['cambio', 'Cambio'], ['vendo', 'Le vendo'], ['compro', 'Le compro']]
+ 
+ // En una venta o una compra el dinero ES el precio de las cartas (1099): se
+ // sigue de lo que diga cada una.
+@@ -291,18 +275,6 @@ function dineroDelModo() {
+   if (ed.modo === 'compro') ed.dinero = { ...ed.dinero, cantidad: sumaDePrecios(ed.items.filter((it) => !it.mia)), pagaYo: true }
+ }
+ 
+-function ladoEditorHtml(mia, titulo, total, b) {
+-  const items = ed.items.filter((it) => it.mia === mia)
+-  const botones = mia
+-    ? '<button type="button" class="btn-secondary" data-cp-elegir="doy">+ De las que doy</button><button type="button" class="link-btn" data-cp-elegir="mias">+ Otra de mi colección</button>'
+-    : '<button type="button" class="btn-secondary" data-cp-elegir="suyas">+ De las que da</button><button type="button" class="link-btn" data-cp-elegir="pedir">+ Pedirle otra</button>'
+-  return `<section class="cp-lado" aria-label="${escapeHtml(titulo)}">
+-    <div class="cp-lado-cab"><h3>${escapeHtml(titulo)}</h3><b>${escapeHtml(euros(total))}</b></div>
+-    <ul class="cp-items">${items.map(itemHtml).join('') + (ed.modo === 'cambio' ? dineroItem(mia) : '') || '<li class="cp-vacio">Todavía nada.</li>'}</ul>
+-    <div class="cp-anadir">${botones}</div>
+-  </section>`
+-}
+-
+ // «Certificado · 7,06 €»: un envío en una línea.
+ const TIPO_DE_ENVIO = { normal: 'Ordinario', certificado: 'Certificado' }
+ const envioCorto = (e) => `${TIPO_DE_ENVIO[e.tipo]} · ${euros(e.precio)}`
+@@ -313,30 +285,6 @@ function enviosDelEditor() {
+   return enviosDe(ed.items, { yo: ed.yo, otro: ed.otro.id, dinero: ed.dinero.cantidad })
+ }
+ 
+-function envioHtml(nombre) {
+-  const envios = enviosDelEditor()
+-  const mio = envios.find((e) => e.quien === ed.yo)
+-  const suyo = envios.find((e) => e.quien !== ed.yo)
+-  const ayuda = ed.envio === 'mano'
+-    ? 'Os lo dais en mano: sin envío.'
+-    : !envios.length
+-      ? 'El envío se calcula con lo que mandéis: hasta 25 €, carta ordinaria; si no, certificado.'
+-      : ed.modo === 'vendo' && mio
+-        ? `${envioCorto(mio)} (${porQue(mio)}). Lo paga ${nombre}.`
+-        : ed.modo === 'compro' && suyo
+-          ? `${envioCorto(suyo)} (${porQue(suyo)}). Lo pagas tú.`
+-          : `${mio ? `Tú mandas ${envioCorto(mio).toLowerCase()}` : ''}${mio && suyo ? ' · ' : ''}${suyo ? `${nombre} te manda ${envioCorto(suyo).toLowerCase()}` : ''}. Cada uno paga lo que manda.`
+-  return `<section class="cp-envio" aria-label="Envío">
+-    <h3>Envío</h3>
+-    <div class="cp-chips" role="group" aria-label="Cómo os lo dais">
+-      <button type="button" class="cp-chip" data-cp-envio="correo" aria-pressed="${ed.envio === 'correo'}">Por correo</button>
+-      <button type="button" class="cp-chip" data-cp-envio="mano" aria-pressed="${ed.envio === 'mano'}">En mano</button>
+-    </div>
+-    <p class="subtext">${escapeHtml(ayuda)}</p>
+-    ${adjuntarHtml(nombre)}
+-  </section>`
+-}
+-
+ // Tu dirección con la propuesta (1102): si te mandan cartas por correo, la
+ // guardada va adjunta (la ve solo si acepta); sin guardada, se pide después.
+ function adjuntarHtml(nombre) {
+@@ -355,82 +303,217 @@ function adjuntarCobroHtml(nombre) {
+   return `<label class="cp-adjuntar"><input type="checkbox" data-cp-adjuntar-cobro${ed.adjuntarCobro ? ' checked' : ''}><span>Adjuntar mi ${escapeHtml(c.nombre)} <small>${escapeHtml(datoBonito(ed.dinero.como, dato))}. ${escapeHtml(nombre)} lo verá solo si acepta.</small></span></label>`
+ }
+ 
+-function pintarEditor() {
+-  if (!ed) return
+-  if (ed.error) {
+-    $('cpCuerpo').innerHTML = `<p class="empty-state">${escapeHtml(ed.error)}</p>`
+-    return
+-  }
+-  if (ed.vista !== 'principal') return pintarSelector()
+-  dineroDelModo()
+-  const b = balanceActual()
++const notaHtml = (texto) => `<p class="cp-nota-info">${icons.info(15)}<span>${escapeHtml(texto)}</span></p>`
++
++// La barra de pasos: cada uno se toca para volver (o saltar) a él.
++function progresoHtml() {
++  const pasos = pasosDelEditor().filter((p) => p !== 'repaso')
++  const ahora = ed.paso === 'repaso' ? pasos.length : pasos.indexOf(ed.paso)
++  return `<nav class="cp-prog" aria-label="Pasos" style="--pasos:${pasos.length}">${pasos.map((p, i) => `<button type="button" data-cp-ir="${p}" class="${i <= ahora ? 'on' : ''}"${p === ed.paso ? ' aria-current="step"' : ''}><i></i><span>${NOMBRE_DE_PASO[p]}</span></button>`).join('')}</nav>`
++}
++
++function cartaEnTiraHtml(it) {
++  const c = ed.cartaDe?.(it)
++  const nombre = c ? nombreDeCarta(c) : it.card_id
++  const precio = it.precio == null ? 'sin precio' : euros(it.precio)
++  return `<li><button type="button" class="cp-tira-carta${it.pedida ? ' pedida' : ''}" data-cp-carta="${it.key}" aria-label="${escapeHtml(`${nombre}${it.cantidad > 1 ? ` (${it.cantidad})` : ''} · ${precio}${it.pedida ? ' · se la pides' : ''}. Tócala para cambiarla`)}">${miniHtml(c, it)}${it.cantidad > 1 ? `<em class="cp-tira-n">×${it.cantidad}</em>` : ''}<small>${escapeHtml(it.precio == null ? 'Sin precio' : euros(it.precio))}</small></button></li>`
++}
++
++function bandejaHtml(mia) {
++  const nombre = nombreDePersona(ed.otro)
++  const items = ed.items.filter((it) => it.mia === mia)
++  const total = sumaDePrecios(items)
++  const quien = mia ? '<span class="mini-avatar cp-tu" aria-hidden="true">Tú</span>' : avatarHtml(ed.otro)
++  const elegir = mia ? 'doy' : 'suyas'
++  return `<section class="cp-bandeja" aria-label="${mia ? 'Le das' : 'Te da'}">
++    <div class="cp-bandeja-cab">${quien}<span>${mia ? 'Le das' : 'Te da'}</span>${total ? `<b>${escapeHtml(euros(total))}</b>` : ''}</div>
++    ${items.length
++      ? `<ul class="cp-tira">${items.map(cartaEnTiraHtml).join('')}<li><button type="button" class="cp-tira-mas" data-cp-elegir="${elegir}" aria-label="${mia ? 'Añadir otra tuya' : `Añadir otra de ${escapeHtml(nombre)}`}">${icons.plus(22)}</button></li></ul>`
++      : `<button type="button" class="cp-vacia" data-cp-elegir="${elegir}">${icons.plus(20)}<span>${mia ? 'Nada. Toca para añadir una tuya' : 'Nada. Toca para pedirle una carta'}</span></button>`}
++  </section>`
++}
++
++function pasoCartas() {
++  const [ico, texto] = CHAPA_DEL_MODO[ed.modo]
++  return `<p class="cp-preg">¿Qué os dais?</p>
++    ${bandejaHtml(false)}
++    <div class="cp-cruz" aria-hidden="true"><span>${icons.arrowLeftRight(16)}</span></div>
++    ${bandejaHtml(true)}
++    ${ed.items.length ? `<p class="cp-es"><span class="cp-es-chapa" data-modo="${ed.modo}">${icons[ico](14)}${texto}</span></p>` : ''}
++    ${ed.items.length ? '<p class="subtext cp-centro">Toca una carta para cambiar su precio o quitarla.</p>' : ''}`
++}
++
++function pasoPrecio() {
+   const nombre = nombreDePersona(ed.otro)
+-  const mias = ed.items.filter((it) => it.mia)
+-  const suyas = ed.items.filter((it) => !it.mia)
+-  const pestanias = `<div class="cp-modo" role="group" aria-label="Qué es">${MODOS.map(([id, texto]) => `<button type="button" class="cp-modo-btn" data-cp-modo="${id}" aria-pressed="${ed.modo === id}">${texto}</button>`).join('')}</div>`
+-  const nota = `<label class="cp-nota-campo"><span>Mensaje (opcional)</span><textarea id="cpNota" maxlength="500" rows="2" placeholder="Te la mando certificada el lunes…">${escapeHtml(ed.nota || '')}</textarea></label>`
+-  // Lo que cuesta el envío de una venta o compra, ya calculado (1108).
+-  const envioLote = ed.envio === 'correo' && ed.modo !== 'cambio' ? enviosDelEditor()[0] : null
+-  const conEnvio = envioLote ? ` + ${euros(envioLote.precio)} de envío` : ed.envio === 'correo' ? ' + envío' : ''
+   if (ed.modo !== 'cambio') {
+-    // VENTA O COMPRA: un lado, la caja de precio y el envío.
+     const vendo = ed.modo === 'vendo'
+-    const lado = vendo ? mias : suyas
++    const lado = ed.items.filter((it) => it.mia === vendo)
++    const n = lado.reduce((a, it) => a + (it.cantidad || 1), 0)
+     const cm = sumaDePrecios(lado.map((it) => ({ ...it, precio: it.precioCm })))
+     const sinPrecio = lado.filter((it) => it.precio == null).length
+-    const texto = ed.anterior ? `Mandar la contraoferta · ${euros(ed.dinero.cantidad)}${conEnvio}` : vendo ? `Ofrecer por ${euros(ed.dinero.cantidad)}${conEnvio}` : `Proponer la compra por ${euros(ed.dinero.cantidad)}${conEnvio}`
+-    $('cpCuerpo').innerHTML = `${pestanias}
+-      ${!suyas.length && vendo && !ed.anterior ? `<p class="cp-aviso-modo"><b>${escapeHtml(nombre)} no da nada de tu lista.</b> Le ofreces las cartas que busca a cambio de dinero.</p>` : ''}
+-      <div class="cp-lados cp-lados-uno">${ladoEditorHtml(vendo, vendo ? 'Le vendes' : 'Le compras', ed.dinero.cantidad, b)}</div>
+-      <section class="cp-dinero cp-precio-total" aria-label="Precio">
+-        <h3>Precio</h3>
+-        <div class="cp-chips" role="group" aria-label="Sobre Cardmarket">${[100, 90, 80].map((n) => `<button type="button" class="cp-chip" data-cp-pct="${n}" aria-pressed="${ed.pct === n}">${n} %</button>`).join('')}${lado.length && Math.abs(totalRedondo(ed.dinero.cantidad) - ed.dinero.cantidad) >= 0.005 ? `<button type="button" class="cp-chip" data-cp-redondear>Redondear a ${escapeHtml(euros(totalRedondo(ed.dinero.cantidad)))}</button>` : ''}</div>
+-        <p class="cp-importe"><label class="cp-total-campo"><span class="sr-only">Precio total</span><input type="number" id="cpTotal" min="0" max="100000" step="0.01" inputmode="decimal" value="${ed.dinero.cantidad ? ed.dinero.cantidad : ''}" placeholder="0"${lado.length ? '' : ' disabled'} /> €</label>${cm && Math.abs(cm - ed.dinero.cantidad) >= 0.005 ? `<s>${escapeHtml(euros(cm))} en Cardmarket</s>` : '<small>lo de Cardmarket hoy</small>'}</p>
+-        ${lado.length > 1 ? '<p class="subtext cp-total-ayuda">Cambia el total y se reparte entre las cartas; o toca el precio de una.</p>' : ''}
+-        ${sinPrecio ? `<p class="subtext">${sinPrecio === 1 ? 'Una carta no tiene precio' : `${sinPrecio} cartas no tienen precio`}: ponle el tuyo.</p>` : ''}
+-        <div class="cp-chips" role="group" aria-label="Cómo ${vendo ? 'te paga' : 'le pagas'}">${COMOS.map((c) => `<button type="button" class="cp-chip" data-cp-como="${c.id}" aria-pressed="${ed.dinero.como === c.id}">${c.nombre}</button>`).join('')}</div>
+-        ${adjuntarCobroHtml(nombre)}
+-        <p class="subtext cp-aviso-dinero">Cardmarket es orientativo: el precio es el que pongáis. El pago lo hacéis vosotros, fuera de PokeDoc.</p>
+-      </section>
+-      ${envioHtml(nombre)}
+-      ${nota}
+-      <div class="cp-pie"><p class="cp-error" id="cpError" role="alert"></p><button type="button" class="btn-primary" id="cpEnviar" data-cp="enviar">${escapeHtml(texto)}</button></div>`
+-    return
++    const redondo = totalRedondo(ed.dinero.cantidad)
++    return `<p class="cp-preg">¿Por cuánto se ${laOLas(n)} ${vendo ? 'vendes' : 'compras'}?</p>
++      <label class="cp-hueco"><span class="sr-only">Precio total</span><input type="number" id="cpTotal" min="0" max="100000" step="0.01" inputmode="decimal" value="${ed.dinero.cantidad ? (Number.isInteger(ed.dinero.cantidad) ? ed.dinero.cantidad : ed.dinero.cantidad.toFixed(2)) : ''}" placeholder="0"${lado.length ? '' : ' disabled'} /><span class="cp-hueco-eur">€</span>${icons.edit(18)}</label>
++      <p class="cp-ref"><span>${cm ? `Cardmarket: ${escapeHtml(euros(cm))}` : 'Sin precio en Cardmarket'}</span><span>Escribe el que quieras</span></p>
++      ${cm ? `<div class="cp-atajos" role="group" aria-label="Sobre Cardmarket">${[100, 90, 80].map((p) => `<button type="button" data-cp-pct="${p}" aria-pressed="${ed.pct === p}"><b>${escapeHtml(euros(Math.round(cm * p) / 100))}</b><small>${p} %</small></button>`).join('')}</div>` : ''}
++      ${lado.length && Math.abs(redondo - ed.dinero.cantidad) >= 0.005 ? `<button type="button" class="cp-chip cp-redondear" data-cp-redondear>Redondear a ${escapeHtml(euros(redondo))}</button>` : ''}
++      ${lado.length > 1 ? `<ul class="cp-porcarta">${lado.map((it) => { const c = ed.cartaDe?.(it); return `<li><button type="button" data-cp-carta="${it.key}">${miniHtml(c, it)}<span>${escapeHtml(c ? nombreDeCarta(c) : it.card_id)}${it.cantidad > 1 ? ` ×${it.cantidad}` : ''}</span><em>${escapeHtml(it.precio == null ? 'sin precio' : euros(it.precio))}</em>${icons.edit(15)}</button></li>` }).join('')}</ul>` : ''}
++      ${sinPrecio ? notaHtml(`${sinPrecio === 1 ? 'Una carta no tiene precio' : `${sinPrecio} cartas no tienen precio`}: escribe el tuyo.`) : ''}
++      ${!ed.items.some((it) => it.mia !== vendo) && vendo && !ed.anterior ? notaHtml(`${nombre} no da nada de tu lista: le ofreces las cartas a cambio de dinero.`) : ''}`
+   }
++  // Un cambio: ¿cuadra? Con lo que vale cada lado y quién pone la diferencia.
++  const solo = balanceDe(ed.items, {})
++  const dif = Math.round((solo.das - solo.recibes) * 100) / 100
++  const frase = Math.abs(dif) < 0.5 ? 'Valen lo mismo' : dif > 0 ? `Tus cartas valen <b>${escapeHtml(euros(dif))}</b> más` : `Las suyas valen <b>${escapeHtml(euros(-dif))}</b> más`
+   const sugerido = dineroQueCuadra(ed.items)
+-  // Lo pulsado manda aunque la cantidad sea 0 todavía: «Lucía te paga» con la
+-  // diferencia a su favor no enseñaba el campo y parecía no hacer nada (1107).
+   const paga = ed.dinero.cantidad > 0 ? (ed.dinero.pagaYo ? 'yo' : 'otro') : (ed.pagaElegido || 'nadie')
+-  const total = Math.max(b.das, b.recibes) || 1
+-  $('cpCuerpo').innerHTML = `${pestanias}
+-    <div class="cp-lados">
+-      ${ladoEditorHtml(true, 'Tú das', b.das, b)}
+-      ${ladoEditorHtml(false, 'Te da', b.recibes, b)}
++  const plato = (mia) => {
++    const items = ed.items.filter((it) => it.mia === mia)
++    return `<div class="cp-plato${(mia ? dif > 0.5 : dif < -0.5) ? ' pesa' : ''}"><small>${mia ? 'Le das' : 'Te da'}</small><span class="cp-plato-cartas">${items.slice(0, 3).map((it) => miniHtml(ed.cartaDe?.(it), it)).join('')}${items.length > 3 ? `<em>+${items.length - 3}</em>` : ''}</span><b>${escapeHtml(euros(sumaDePrecios(items)))}</b></div>`
++  }
++  const opc = (id, ico, titulo, lema) => `<div class="cp-opc${paga === id ? ' on' : ''}"><button type="button" data-cp-paga="${id}" aria-pressed="${paga === id}"><span class="cp-opc-ico">${icons[ico](20)}</span><span class="cp-opc-txt"><b>${escapeHtml(titulo)}</b>${lema ? `<small>${escapeHtml(lema)}</small>` : ''}</span></button>${paga === id && id !== 'nadie' ? `<label class="cp-opc-hueco"><span class="sr-only">Cuánto</span><input type="number" id="cpDinero" min="0" max="100000" step="0.01" inputmode="decimal" value="${ed.dinero.cantidad ? (Number.isInteger(ed.dinero.cantidad) ? ed.dinero.cantidad : ed.dinero.cantidad.toFixed(2)) : ''}" placeholder="0" /> €</label>` : ''}</div>`
++  const otro = opc('otro', 'coins', `Que ${nombre} te pague`, sugerido.cantidad > 0 && !sugerido.pagaYo ? `La diferencia: ${euros(sugerido.cantidad)}` : '')
++  const yo = opc('yo', 'coins', 'Le pagas tú', sugerido.cantidad > 0 && sugerido.pagaYo ? `La diferencia: ${euros(sugerido.cantidad)}` : '')
++  const nadie = opc('nadie', 'checkCircle', 'Así está bien', 'Sin dinero')
++  return `<p class="cp-preg">¿Cuadra el cambio?</p>
++    <div class="cp-platos">${plato(false)}${plato(true)}</div>
++    <p class="cp-frase">${frase}</p>
++    <div class="cp-opcs" role="group" aria-label="Quién pone dinero">${dif > 0.5 ? otro + nadie + yo : dif < -0.5 ? yo + nadie + otro : nadie + otro + yo}</div>
++    ${solo.sinPrecio ? notaHtml(`${solo.sinPrecio === 1 ? 'Una carta no tiene precio' : `${solo.sinPrecio} cartas no tienen precio`}: no cuentan en la cuenta. Tócala en Cartas para ponérselo.`) : ''}`
++}
++
++function pasoPago() {
++  const nombre = nombreDePersona(ed.otro)
++  const cuanto = euros(ed.dinero.cantidad)
++  return `<p class="cp-preg">${ed.dinero.pagaYo ? `¿Cómo le pagas los ${escapeHtml(cuanto)}?` : `¿Cómo te paga los ${escapeHtml(cuanto)}?`}</p>
++    <div class="cp-losas" role="group" aria-label="${ed.dinero.pagaYo ? 'Cómo le pagas' : 'Cómo te paga'}">${COMOS.map((c) => `<button type="button" class="cp-losa" data-cp-como="${c.id}" aria-pressed="${ed.dinero.como === c.id}"><span class="cp-losa-ico">${icons[ICONO_DE_COMO[c.id]](26)}</span><b>${escapeHtml(c.nombre)}</b><small>${LEMA_DE_COMO[c.id]}</small></button>`).join('')}</div>
++    ${adjuntarCobroHtml(nombre)}
++    ${notaHtml('PokeDoc no toca el dinero: os lo pagáis vosotros. Si no lo tienes claro, sáltalo y lo habláis.')}`
++}
++
++function pasoEnvio() {
++  const nombre = nombreDePersona(ed.otro)
++  const envios = enviosDelEditor()
++  const mio = envios.find((e) => e.quien === ed.yo)
++  const suyo = envios.find((e) => e.quien !== ed.yo)
++  const n = ed.items.filter((it) => it.mia === (ed.modo === 'vendo')).reduce((a, it) => a + (it.cantidad || 1), 0)
++  const preg = ed.modo === 'vendo' ? `¿Cómo se ${laOLas(n)} das?` : ed.modo === 'compro' ? `¿Cómo te ${laOLas(n)} da?` : '¿Cómo os lo dais?'
++  const correo = ed.modo === 'vendo' && mio ? `${envioCorto(mio)} · lo paga ${nombre}`
++    : ed.modo === 'compro' && suyo ? `${envioCorto(suyo)} · lo pagas tú`
++      : envios.length ? `${mio ? `Tú mandas ${envioCorto(mio).toLowerCase()}` : ''}${mio && suyo ? ' · ' : ''}${suyo ? `${nombre} te manda ${envioCorto(suyo).toLowerCase()}` : ''}` : 'Ordinario o certificado, según lo que vale'
++  const elegido = ed.modo === 'vendo' ? mio : ed.modo === 'compro' ? suyo : null
++  const losa = (id, ico, titulo, lema) => `<button type="button" class="cp-losa cp-losa-ancha" data-cp-envio="${id}" aria-pressed="${ed.envio === id}"><span class="cp-losa-ico">${icons[ico](24)}</span><span class="cp-losa-txt"><b>${titulo}</b><small>${escapeHtml(lema)}</small></span></button>`
++  return `<p class="cp-preg">${preg}</p>
++    <div class="cp-losas" role="group" aria-label="Cómo os lo dais">${losa('correo', 'mail', 'Por correo', correo)}${losa('mano', 'mapPin', 'En mano', 'Quedáis en persona')}</div>
++    ${ed.envio === 'correo' ? notaHtml(elegido ? `Va ${TIPO_DE_ENVIO[elegido.tipo].toLowerCase()} porque ${porQue(elegido)}. Hasta ${ORDINARIO_HASTA} €, ordinario; si no, certificado.` : envios.length ? `Cada uno paga lo que manda. Hasta ${ORDINARIO_HASTA} €, carta ordinaria; si no, certificado.` : `Hasta ${ORDINARIO_HASTA} €, carta ordinaria; si no, certificado. Sale solo con lo que mandéis.`) : ''}
++    ${adjuntarHtml(nombre)}`
++}
++
++// Lo que se lleva cada uno, para el repaso: sus cartas y, si paga, el dinero.
++function ladoDelRecibo(mia) {
++  const items = ed.items.filter((it) => it.mia === mia)
++  const dinero = ed.dinero.cantidad > 0 && ed.dinero.pagaYo === mia ? euros(ed.dinero.cantidad) : ''
++  return `<div class="cp-recibo-lado"><small>${mia ? 'Le das' : 'Te da'}</small>${items.length ? `<span class="cp-plato-cartas">${items.slice(0, 3).map((it) => miniHtml(ed.cartaDe?.(it), it)).join('')}${items.length > 3 ? `<em>+${items.length - 3}</em>` : ''}</span>` : ''}${dinero ? `<b>${items.length ? '+ ' : ''}${escapeHtml(dinero)}</b>` : ''}${!items.length && !dinero ? '<span class="subtext">Nada</span>' : ''}</div>`
++}
++
++function pasoRepaso() {
++  const env = ed.envio === 'mano' ? null : (ed.modo === 'vendo' ? enviosDelEditor().find((e) => e.quien === ed.yo) : ed.modo === 'compro' ? enviosDelEditor().find((e) => e.quien !== ed.yo) : null)
++  const linea = (paso, ico, titulo, valor) => `<li class="cp-recibo-linea">${icons[ico](17)}<span>${titulo}</span><b>${escapeHtml(valor)}</b><button type="button" class="link-btn" data-cp-ir="${paso}">Cambiar</button></li>`
++  const n = ed.items.reduce((a, it) => a + (it.cantidad || 1), 0)
++  const dinero = ed.modo === 'cambio'
++    ? (ed.dinero.cantidad > 0 ? `${ed.dinero.pagaYo ? 'Le pagas' : 'Te paga'} ${euros(ed.dinero.cantidad)}` : 'Sin dinero')
++    : euros(ed.dinero.cantidad)
++  return `<p class="cp-preg">Repasa y envía</p>
++    <div class="cp-recibo">
++      <div class="cp-recibo-cartas">${ladoDelRecibo(false)}<span class="cp-recibo-fl" aria-hidden="true">${icons.arrowLeftRight(18)}</span>${ladoDelRecibo(true)}</div>
++      <ul class="cp-recibo-lineas">
++        ${linea('cartas', 'cards', 'Cartas', `${n} ${n === 1 ? 'carta' : 'cartas'}`)}
++        ${linea('precio', 'tag', ed.modo === 'cambio' ? 'Dinero' : 'Precio', dinero)}
++        ${ed.dinero.cantidad > 0 ? linea('pago', ICONO_DE_COMO[ed.dinero.como] || 'coins', 'Pago', ed.dinero.como ? nombreDeComo(ed.dinero.como) : 'Lo habláis') : ''}
++        ${linea('envio', ed.envio === 'mano' ? 'mapPin' : 'mail', 'Envío', ed.envio === 'mano' ? 'En mano' : env ? envioCorto(env) : 'Por correo')}
++      </ul>
+     </div>
+-    <section class="cp-dinero" aria-label="Diferencia en dinero">
+-      <h3>Diferencia en dinero</h3>
+-      <div class="cp-chips" role="group" aria-label="Quién paga">
+-        <button type="button" class="cp-chip" data-cp-paga="nadie" aria-pressed="${paga === 'nadie'}">Nadie</button>
+-        <button type="button" class="cp-chip" data-cp-paga="otro" aria-pressed="${paga === 'otro'}">${escapeHtml(nombre)} te paga</button>
+-        <button type="button" class="cp-chip" data-cp-paga="yo" aria-pressed="${paga === 'yo'}">Le pagas</button>
++    <label class="cp-nota-campo"><span class="sr-only">Mensaje (opcional)</span><textarea id="cpNota" maxlength="500" rows="2" placeholder="Añade un mensaje (si quieres)">${escapeHtml(ed.nota || '')}</textarea></label>`
++}
++
++// El botón de abajo: «Siguiente» en cada paso y lo que mandas en el último.
++function textoDeEnviar() {
++  if (ed.modo === 'cambio') return ed.anterior ? 'Mandar la contraoferta' : 'Enviar propuesta'
++  const lote = ed.envio === 'correo' ? enviosDelEditor()[0] : null
++  const conEnvio = lote ? ` + ${euros(lote.precio)} de envío` : ed.envio === 'correo' ? ' + envío' : ''
++  if (ed.anterior) return `Mandar la contraoferta · ${euros(ed.dinero.cantidad)}${conEnvio}`
++  return ed.modo === 'vendo' ? `Ofrecer por ${euros(ed.dinero.cantidad)}${conEnvio}` : `Proponer la compra por ${euros(ed.dinero.cantidad)}${conEnvio}`
++}
++
++function pintarEditor() {
++  if (!ed) return
++  clearTimeout(esperaRepintar)
++  if (ed.error) {
++    $('cpCuerpo').innerHTML = `<p class="empty-state">${escapeHtml(ed.error)}</p>`
++    return
++  }
++  if (ed.vista === 'carta') return pintarCarta()
++  if (ed.vista !== 'principal') return pintarSelector()
++  const antes = ed.modo
++  ed.modo = ed.items.length ? tipoDe(ed.items) : (antes || 'cambio')
++  // De venta o compra a cambio, el dinero era el precio de las cartas: fuera.
++  if (ed.modo === 'cambio' && antes && antes !== 'cambio') { ed.dinero = { cantidad: 0, pagaYo: false, como: ed.dinero.como }; ed.pagaElegido = null }
++  dineroDelModo()
++  const pasos = pasosDelEditor()
++  if (!pasos.includes(ed.paso)) ed.paso = ed.paso === 'pago' ? 'envio' : 'cartas'
++  // El paso cambia dentro de `cpPaso`; el pie es SIEMPRE el mismo botón, para
++  // que un campo que se repinta al salir no se coma el toque en «Siguiente».
++  if (!$('cpPaso')) $('cpCuerpo').innerHTML = '<div class="cp-paso-caja" id="cpPaso"></div><div class="cp-pie cp-pie-pasos"><p class="cp-error" id="cpError" role="alert"></p><button type="button" class="btn-primary cp-sig"></button></div>'
++  const nuevo = ed.pintado !== ed.paso
++  ed.pintado = ed.paso
++  $('cpPaso').innerHTML = `${progresoHtml()}${{ cartas: pasoCartas, precio: pasoPrecio, pago: pasoPago, envio: pasoEnvio, repaso: pasoRepaso }[ed.paso]()}`
++  const boton = $('cpCuerpo').querySelector('.cp-sig')
++  const ultimo = ed.paso === 'repaso'
++  boton.id = ultimo ? 'cpEnviar' : 'cpSiguiente'
++  boton.dataset.cp = ultimo ? 'enviar' : 'siguiente'
++  boton.innerHTML = ultimo ? escapeHtml(textoDeEnviar()) : `${ed.paso === 'envio' ? 'Repasar' : 'Siguiente'}${icons.arrowRight(16)}`
++  boton.disabled = false
++  const atras = $('cpAtras')
++  if (atras) atras.hidden = ed.paso === 'cartas'
++  if (nuevo) {
++    $('cpError').textContent = ''
++    $('cpCuerpo').scrollTop = 0
++  }
++}
++
++function irAlPaso(paso, { comprobar = false } = {}) {
++  const pasos = pasosDelEditor()
++  const err = $('cpError')
++  if (comprobar && ed.paso === 'cartas' && !ed.items.length) { if (err) err.textContent = 'Añade al menos una carta.'; return }
++  if (comprobar && ed.paso === 'precio' && ed.modo !== 'cambio' && !(ed.dinero.cantidad > 0)) { if (err) err.textContent = 'Pon un precio.'; return }
++  if (pasos.includes(paso)) ed.paso = paso
++  pintarEditor()
++}
++const pasoDeAl = (salto) => { const pasos = pasosDelEditor(); return pasos[Math.max(0, Math.min(pasos.length - 1, pasos.indexOf(ed.paso) + salto))] }
++
++// Una carta del trato, tocada (1549): su precio, cuántas y quitarla.
++function pintarCarta() {
++  const it = ed.items.find((x) => x.key === ed.cartaKey)
++  if (!it) { ed.vista = 'principal'; return pintarEditor() }
++  const c = ed.cartaDe?.(it)
++  const nombre = c ? nombreDeCarta(c) : it.card_id
++  const idiomas = it.pedida
++    ? `<label class="cp-carta-idioma"><span>Idioma que le pides</span><select class="cp-idioma" data-cp-idioma="${it.key}">${IDIOMAS.filter((i) => (i.id !== 'ja' || it.market === 'JP') && (i.id !== 'nl' || it.idioma === 'nl')).map((i) => `<option value="${i.id}"${i.id === it.idioma ? ' selected' : ''}>${escapeHtml(i.nombre)}</option>`).join('')}</select></label>`
++    : ''
++  $('cpCuerpo').innerHTML = `<div class="cp-sel-cab"><button type="button" class="link-btn" data-cp="volver">‹ Volver</button><h3>${it.mia ? 'Le das' : it.pedida ? 'Se la pides' : 'Te da'}</h3></div>
++    <div class="cp-carta-hoja" data-cp-item="${it.key}">
++      ${miniHtml(c, it)}
++      <div class="cp-carta-datos">
++        <b>${escapeHtml(nombre)}</b>
++        <small>${escapeHtml(setDe(c))}</small>
++        ${it.pedida ? idiomas : `<small>${escapeHtml(senasDe(it))}</small>`}
++        <label class="cp-hueco cp-hueco-chico"><span class="sr-only">Precio de ${escapeHtml(nombre)}${it.cantidad > 1 ? ' (cada una)' : ''}</span><input type="number" min="0" max="100000" step="0.01" inputmode="decimal" data-cp-precio="${it.key}" value="${it.precio == null ? '' : it.precio}" placeholder="—" /><span class="cp-hueco-eur">€</span>${icons.edit(16)}</label>
++        <p class="cp-ref"><span>${it.precioCm == null ? 'Sin precio en Cardmarket' : `Cardmarket hoy: ${escapeHtml(euros(it.precioCm))}`}</span>${it.cantidad > 1 ? '<span>cada una</span>' : ''}</p>
++        ${it.max > 1 ? `<span class="cp-paso"><button type="button" data-cp-menos="${it.key}" aria-label="Una menos"${it.cantidad <= 1 ? ' disabled' : ''}>−</button><span>${it.cantidad}</span><button type="button" data-cp-mas="${it.key}" aria-label="Una más"${it.cantidad >= it.max ? ' disabled' : ''}>+</button></span>` : ''}
+       </div>
+-      ${paga === 'nadie' ? '' : `<div class="cp-dinero-fila">
+-        <label class="cp-cantidad"><span class="sr-only">Cuánto</span><input type="number" id="cpDinero" min="0" max="100000" step="0.01" inputmode="decimal" value="${ed.dinero.cantidad || ''}" /> €</label>
+-        <div class="cp-chips" role="group" aria-label="Cómo">${COMOS.map((c) => `<button type="button" class="cp-chip" data-cp-como="${c.id}" aria-pressed="${ed.dinero.como === c.id}">${c.nombre}</button>`).join('')}</div>
+-      </div>${adjuntarCobroHtml(nombre)}`}
+-      ${sugerido.cantidad > 0 && !(ed.dinero.cantidad === sugerido.cantidad && ed.dinero.pagaYo === sugerido.pagaYo)
+-        ? `<button type="button" class="link-btn cp-sugerir" data-cp="sugerir">${escapeHtml(sugerido.pagaYo ? `Proponer que le pagues la diferencia: ${euros(sugerido.cantidad)}` : `Proponer que te pague la diferencia: ${euros(sugerido.cantidad)}`)}</button>`
+-        : ''}
+-      <p class="subtext cp-aviso-dinero">Se apunta para que los dos estéis de acuerdo. El pago lo hacéis vosotros, fuera de PokeDoc: no se cobra ni se comprueba.</p>
+-    </section>
+-    <div class="cp-balanza" aria-live="polite">
+-      <div class="cp-barra" aria-hidden="true"><i class="a" style="width:${(b.das / total) * 50}%"></i><i class="b" style="width:${((b.recibes - b.dinero * (ed.dinero.pagaYo ? 0 : 1)) / total) * 50}%"></i>${!ed.dinero.pagaYo && b.dinero ? `<i class="m" style="width:${(b.dinero / total) * 50}%"></i>` : ''}</div>
+-      <p class="cp-balanza-texto"><span>Das ${escapeHtml(euros(b.das))} · recibes ${escapeHtml(euros(b.recibes))}</span><b class="${b.cuadra ? 'ok' : 'no'}">${mias.length || suyas.length ? (b.cuadra ? 'Cuadra' : b.diferencia > 0 ? `Recibes ${euros(b.diferencia)} más` : `Das ${euros(-b.diferencia)} más`) : ''}</b></p>
+-      ${b.sinPrecio ? `<p class="subtext">${b.sinPrecio === 1 ? 'Una carta no tiene precio' : `${b.sinPrecio} cartas no tienen precio`}: no cuentan en la cuenta.</p>` : ''}
+     </div>
+-    ${envioHtml(nombre)}
+-    ${nota}
+-    <div class="cp-pie"><p class="cp-error" id="cpError" role="alert"></p><button type="button" class="btn-primary" id="cpEnviar" data-cp="enviar">${ed.anterior ? 'Mandar la contraoferta' : 'Enviar propuesta'}</button></div>`
++    <button type="button" class="cp-quitar-trato" data-cp-quitar="${it.key}">${icons.trash(16)}Quitar del trato</button>
++    <div class="cp-pie"><button type="button" class="btn-primary" data-cp="volver">Listo</button></div>`
+ }
+ 
+ // ── Elegir cartas: una vista dentro de la misma hoja ──
+@@ -446,8 +529,11 @@ function opcionesDe(vista) {
+ function pintarSelector() {
+   const titulo = { doy: 'De las que das', mias: 'De tu colección', suyas: `De las que da ${nombreDePersona(ed.otro)}`, pedir: 'Pedirle otra carta' }[ed.vista]
+   const pedir = ed.vista === 'pedir'
++  // Las dos fuentes de cada lado en un interruptor (1549): un solo «+» por lado.
++  const pareja = ['doy', 'mias'].includes(ed.vista) ? [['doy', 'Las que doy'], ['mias', 'Toda mi colección']] : [['suyas', 'Las que da'], ['pedir', 'Pedirle otra']]
+   $('cpCuerpo').innerHTML = `
+-    <div class="cp-sel-cab"><button type="button" class="link-btn" data-cp="volver">‹ Volver</button><h3>${escapeHtml(titulo)}</h3></div>
++    <div class="cp-sel-cab"><button type="button" class="link-btn" data-cp="volver">‹ Volver</button><h3 class="sr-only">${escapeHtml(titulo)}</h3>
++      <div class="cp-sel-seg" role="group" aria-label="De dónde">${pareja.map(([v, t]) => `<button type="button" data-cp-elegir="${v}" aria-pressed="${ed.vista === v}">${t}</button>`).join('')}</div></div>
+     <label class="sr-only" for="cpBuscar">Buscar</label>
+     <input type="search" enterkeyhint="search" id="cpBuscar" class="cp-buscar" placeholder="${pedir ? 'Busca la carta: Charizard, Iono, 151/165…' : 'Busca por nombre o expansión'}" autocomplete="off" value="${escapeHtml(ed.buscar || '')}" />
+     ${pedir ? '<p class="subtext">Una que no tiene en «doy»: se la pides y él dice si la tiene.</p>' : ''}
+@@ -598,7 +684,7 @@ function alPulsarEnEditor(e) {
+   const d = $('cpDialogo')
+   if (e.target === d) return d.close()
+   if (!ed) return
+-  const t = e.target.closest('[data-cp], [data-cp-elegir], [data-cp-quitar], [data-cp-menos], [data-cp-mas], [data-cp-paga], [data-cp-como], [data-cp-opcion], [data-cp-pedir], [data-cp-modo], [data-cp-pct], [data-cp-envio], [data-cp-adjuntar], [data-cp-adjuntar-cobro], [data-cp-redondear]')
++  const t = e.target.closest('[data-cp], [data-cp-elegir], [data-cp-quitar], [data-cp-menos], [data-cp-mas], [data-cp-paga], [data-cp-como], [data-cp-opcion], [data-cp-pedir], [data-cp-pct], [data-cp-envio], [data-cp-adjuntar], [data-cp-adjuntar-cobro], [data-cp-redondear], [data-cp-ir], [data-cp-carta]')
+   if (!t) return
+   const ds = t.dataset
+   if (ds.cp === 'cerrar') return d.close()
+@@ -606,6 +692,10 @@ function alPulsarEnEditor(e) {
+   if (ds.cp === 'ayuda') return void abrirAyuda({ tipo: ed.modo || tipoDe(ed.items), correo: ed.envio === 'correo' ? null : false, propones: true, nombre: nombreDePersona(ed.otro) })
+   if (ds.cp === 'enviar') return void enviar()
+   if (ds.cp === 'volver') { ed.vista = 'principal'; return pintarEditor() }
++  if (ds.cp === 'siguiente') return irAlPaso(pasoDeAl(1), { comprobar: true })
++  if (ds.cp === 'atras') { if (ed.vista !== 'principal') { ed.vista = 'principal'; return pintarEditor() } return irAlPaso(pasoDeAl(-1)) }
++  if (ds.cpIr) { ed.vista = 'principal'; return irAlPaso(ds.cpIr) }
++  if (ds.cpCarta) { ed.vista = 'carta'; ed.cartaKey = ds.cpCarta; return pintarEditor() }
+   if (ds.cp === 'anadir') return anadirMarcadas()
+   if (ds.cp === 'sugerir') {
+     const s = dineroQueCuadra(ed.items)
+@@ -613,7 +703,7 @@ function alPulsarEnEditor(e) {
+     return pintarEditor()
+   }
+   if (ds.cpElegir) return abrirSelector(ds.cpElegir)
+-  if (ds.cpQuitar) { ed.items = ed.items.filter((it) => it.key !== ds.cpQuitar); return pintarEditor() }
++  if (ds.cpQuitar) { ed.items = ed.items.filter((it) => it.key !== ds.cpQuitar); ed.vista = 'principal'; return pintarEditor() }
+   const paso = ds.cpMenos || ds.cpMas
+   if (paso) {
+     const it = ed.items.find((x) => x.key === paso)
+@@ -631,14 +721,6 @@ function alPulsarEnEditor(e) {
+     return pintarEditor()
+   }
+   if (ds.cpComo) { ed.dinero.como = ed.dinero.como === ds.cpComo ? null : ds.cpComo; return pintarEditor() }
+-  if (ds.cpModo) {
+-    // Venta: solo lo tuyo; compra: solo lo suyo. Lo de la otra mano se va.
+-    ed.modo = ds.cpModo
+-    if (ed.modo === 'vendo') ed.items = ed.items.filter((it) => it.mia)
+-    if (ed.modo === 'compro') ed.items = ed.items.filter((it) => !it.mia)
+-    if (ed.modo === 'cambio') ed.dinero = { cantidad: 0, pagaYo: false, como: ed.dinero.como }
+-    return pintarEditor()
+-  }
+   if (ds.cpPct) {
+     ed.pct = Number(ds.cpPct)
+     for (const it of ed.items) if (it.mia === (ed.modo === 'vendo') && it.precioCm != null) it.precio = Math.round(it.precioCm * ed.pct) / 100
+@@ -658,21 +740,36 @@ function alPulsarEnEditor(e) {
+ }
+ 
+ // Repartir un total entre las cartas del lado que se vende o se compra.
+-function ponerTotal(total) {
++function ponerTotal(total, { pintar = true } = {}) {
++  clearTimeout(esperaRepintar)
+   const lado = ed.items.filter((it) => it.mia === (ed.modo === 'vendo'))
+   repartirTotal(lado, total).forEach((p, i) => { lado[i].precio = p })
+   ed.pct = null
+-  pintarEditor()
++  if (pintar) pintarEditor()
++  else dineroDelModo()
+ }
+ 
+ let esperaBuscar = null
++// Un campo de precio se apunta a cada tecla y se repinta un rato DESPUÉS de
++// salir (1549): repintar al salir cambiaba el botón que se estaba tocando
++// («Listo», «Siguiente», un atajo) y el toque se perdía. Si ya escribes en
++// otro campo, no se repinta: le quitaría el foco.
++let esperaRepintar = null
++function repintarLuego() {
++  clearTimeout(esperaRepintar)
++  esperaRepintar = setTimeout(() => {
++    const foco = document.activeElement
++    if (!ed || (foco?.closest?.('#cpDialogo') && /^(INPUT|TEXTAREA|SELECT)$/.test(foco.tagName))) return
++    pintarEditor()
++  }, 350)
++}
+ function alEscribirEnEditor(e) {
+   if (!ed) return
+   const t = e.target
+   if (t.id === 'cpNota') { ed.nota = t.value; return }
+   if (t.id === 'cpDinero') {
+     ed.dinero.cantidad = Math.max(0, Math.round((Number(String(t.value).replace(',', '.')) || 0) * 100) / 100)
+-    if (e.type === 'change') pintarEditor()
++    if (e.type === 'change') repintarLuego()
+     return
+   }
+   if (t.id === 'cpBuscar') {
+@@ -683,7 +780,9 @@ function alEscribirEnEditor(e) {
+   }
+   // El total de una venta o compra (1106): se reparte entre sus cartas.
+   if (t.id === 'cpTotal') {
+-    if (e.type === 'change') ponerTotal(Number(String(t.value).replace(',', '.')) || 0)
++    // A cada tecla se apunta (un «Siguiente» sin salir del campo lo lleva); al salir, se repinta.
++    ponerTotal(Number(String(t.value).replace(',', '.')) || 0, { pintar: false })
++    if (e.type === 'change') repintarLuego()
+     return
+   }
+   if (t.dataset.cpPrecio) {
+@@ -693,8 +792,7 @@ function alEscribirEnEditor(e) {
+       it.precio = v === '' ? null : Math.max(0, Math.round(Number(v) * 100) / 100)
+       ed.pct = null
+     }
+-    // Al salir del campo, y no a cada tecla: repintar le quitaría el foco.
+-    if (e.type === 'change') pintarEditor()
++    if (e.type === 'change') repintarLuego()
+     return
+   }
+   if (t.dataset.cpIdioma) {
+diff --git a/js/icons.js b/js/icons.js
+index d9e080be..3b35d2dd 100644
+--- a/js/icons.js
++++ b/js/icons.js
+@@ -120,6 +120,10 @@ export const icons = {
+   arrowUpLeft: (size) => icon('<line x1="17" y1="17" x2="7" y2="7"></line><polyline points="7 17 7 7 17 7"></polyline>', size),
+   arrowRight: (size) => icon('<path d="M5 12h14M13 6l6 6-6 6"></path>', size),
+   arrowDown: (size) => icon('<path d="M12 5v14M19 12l-7 7-7-7"></path>', size),
++  plus: (size) => icon('<path d="M12 5v14M5 12h14"></path>', size),
++  smartphone: (size) => icon('<rect x="6" y="2" width="12" height="20" rx="2.5"></rect><path d="M11 18h2"></path>', size),
++  wallet: (size) => icon('<path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path>', size),
++  banknote: (size) => icon('<rect x="2" y="6" width="20" height="12" rx="2"></rect><circle cx="12" cy="12" r="2.5"></circle><path d="M6 12h.01M18 12h.01"></path>', size),
+ }
+ 
+ export const ICON_NAMES = Object.keys(icons)
+diff --git a/normas/coleccion.md b/normas/coleccion.md
+index 2f218f55..c9e1869e 100644
+--- a/normas/coleccion.md
++++ b/normas/coleccion.md
+@@ -751,6 +751,15 @@
+   valen más. Un dato nuevo de un cruce que dependa de qué es sale de
+   `tipoDeCruce`, no de mirar `perfecto` o `teDa.length` a mano. Y la rejilla
+   no iguala filas (`grid-auto-rows: 1fr` dejaba huecos dentro de las bajas).
++- **Proponer es por PASOS** (tanda 1549, PINGU: «mejor ir eligiendo paso a
++  paso en vez de una pantalla gigante»): Cartas, Precio, Pago (solo con dinero),
++  Envío y Repasar (`pasosDelEditor`), una pregunta por pantalla y el mismo botón
++  abajo. Qué es (cambio, venta, compra) lo dicen las cartas (`tipoDe`): no
++  vuelvas a poner pestañas. Una opción nueva de la propuesta va en el paso que
++  le toca y en una línea del repaso con su «Cambiar»; no en una pantalla aparte
++  ni todo junto. Un campo del editor se apunta a cada tecla y se repinta con
++  `repintarLuego`, nunca al salir: el repintado se comía el toque en el botón.
++  Y el precio de una venta se ESCRIBE (el hueco); los % son atajos.
+ - **En Cruces, lo nuevo lleva «Nuevo»** (tanda 1510, PINGU: «no sé a qué tengo
+   que mirar»): la persona con algo nuevo sube arriba con el borde de la sección
+   y su chapa, y la carta concreta lleva «Nueva» (`js/mi-coleccion/cruces-nuevos.js`).
+diff --git a/novedades.json b/novedades.json
+index 9f9fc090..c1608a55 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,7 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2026-12-09", "tipo": "mejora", "texto": "Proponer un cambio, una venta o una compra va ahora paso a paso: qué os dais, el precio (lo escribes tú o eliges 100, 90 u 80 % de Cardmarket), cómo se paga, cómo os lo dais y un repaso final. Una pregunta por pantalla, con iconos.", "enlace": "/mi-coleccion?ver=cambios" },
+     { "fecha": "2026-12-09", "tipo": "mejora", "texto": "En Cruces, cada tarjeta dice lo que es: «Te compra», «Te vende» o «Cambiáis». Si solo te compra o te vende, ves sus cartas y lo que pagaríais, y en un cambio, cuáles valen más. Y puedes filtrar por cada tipo.", "enlace": "/mi-coleccion?ver=cambios" },
+     { "fecha": "2026-12-08", "tipo": "arreglo", "texto": "En Deseos y cambios del móvil, Mercado, Quiero, Doy y Cruces caben ahora en la fila de arriba, con sus iconos: cada número va en una chapita en la esquina y Cruces ya no queda escondida a la derecha.", "enlace": "/mi-coleccion?ver=cambios" },
+     { "fecha": "2026-12-08", "tipo": "arreglo", "texto": "En el Mercado del móvil, la fila «Más recientes · Mostrar · Seleccionar» ya no se queda cortada por la mitad al deslizarla.", "enlace": "/mi-coleccion?ver=mercado" },
 -- 
 2.43.0
 
