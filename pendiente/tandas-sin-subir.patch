@@ -1,9 +1,9 @@
 From a3e521e99f43be7830fe9856ccb68b09e4141a35 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 9 Dec 2026 17:35:18 +0000
-Subject: [PATCH] =?UTF-8?q?1548:=20Cruces=20=E2=80=94=20cada=20tarjeta=20d?=
- =?UTF-8?q?ice=20lo=20que=20es=20(Te=20compra=20/=20Te=20vende=20/=20Cambi?=
- =?UTF-8?q?=C3=A1is)?=
+Subject: [PATCH 1/2] =?UTF-8?q?1548:=20Cruces=20=E2=80=94=20cada=20tarjeta?=
+ =?UTF-8?q?=20dice=20lo=20que=20es=20(Te=20compra=20/=20Te=20vende=20/=20C?=
+ =?UTF-8?q?ambi=C3=A1is)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -349,6 +349,56 @@ index 50409cee..9f9fc090 100644
      { "fecha": "2026-12-08", "tipo": "arreglo", "texto": "En Deseos y cambios del móvil, Mercado, Quiero, Doy y Cruces caben ahora en la fila de arriba, con sus iconos: cada número va en una chapita en la esquina y Cruces ya no queda escondida a la derecha.", "enlace": "/mi-coleccion?ver=cambios" },
      { "fecha": "2026-12-08", "tipo": "arreglo", "texto": "En el Mercado del móvil, la fila «Más recientes · Mostrar · Seleccionar» ya no se queda cortada por la mitad al deslizarla.", "enlace": "/mi-coleccion?ver=mercado" },
      { "fecha": "2026-12-08", "tipo": "arreglo", "texto": "En PokeDoc instalada en el iPhone, pellizcar con dos dedos ya no encoge ni mueve la página entera: se queda quieta, como una app.", "enlace": "/mi-coleccion?ver=mercado" },
+-- 
+2.43.0
+
+
+From 271f5cc21ac286b46e74f7d9339172c78410a7f1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 9 Dec 2026 17:40:37 +0000
+Subject: [PATCH 2/2] =?UTF-8?q?1548:=20la=20bit=C3=A1cora=20y=20SCHEMA=20c?=
+ =?UTF-8?q?uentan=20todas=20las=20pruebas=20adaptadas?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md | 4 ++--
+ SCHEMA.md   | 4 ++--
+ 2 files changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/BITACORA.md b/BITACORA.md
+index e5e6e8c7..5ab07895 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -19,8 +19,8 @@ las tarjetas bajas.
+ 
+ **Ficheros**: `js/mi-coleccion/tablon.js`, `js/mi-coleccion/deseos.js`,
+ `css/mi-coleccion.css`, `normas/coleccion.md`, `SCHEMA.md`, `novedades.json`.
+-Pruebas (rama pruebas): nueva `test-tanda-1548-pantalla.mjs`; adaptadas 1042,
+-1100, 1208 y 1217 (las tres de 1217 que fallan ya fallaban antes).
++Pruebas (rama pruebas): nueva `test-tanda-1548-pantalla.mjs`; adaptadas 376,
++772, 1042, 1100, 1208, 1217 y 1510 (las tres de 1217 que fallan ya fallaban antes).
+ 
+ **Pendiente**: sin subir (PINGU no ha dicho «sube»). Siguen las tandas 2 (los
+ pasos de proponer: Cartas, Precio, Pago, Envío, Repasar) y 3 (la propuesta
+diff --git a/SCHEMA.md b/SCHEMA.md
+index a57b39b9..45377993 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55259,8 +55259,8 @@ tandas; las otras dos son los pasos de proponer y la propuesta recibida).
+   filas a la tarjeta más alta y una venta quedaba con un hueco vacío dentro.
+ - «Mensaje» es solo el sobre (`aria-label` «Escribir a …»), 44 × 44 también en el PC.
+ 
+-Prueba: `test-tanda-1548-pantalla.mjs` (rama pruebas). Adaptadas 1042, 1100,
+-1208 y 1217.
++Prueba: `test-tanda-1548-pantalla.mjs` (rama pruebas). Adaptadas 376, 772,
++1042, 1100, 1208, 1217 y 1510.
+ 
+ ## Tanda 1547 — Cruces se ve en la fila de arriba, con sus iconos
+ 
 -- 
 2.43.0
 
