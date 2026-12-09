@@ -19,8 +19,8 @@ las tarjetas bajas.
 
 **Ficheros**: `js/mi-coleccion/tablon.js`, `js/mi-coleccion/deseos.js`,
 `css/mi-coleccion.css`, `normas/coleccion.md`, `SCHEMA.md`, `novedades.json`.
-Pruebas (rama pruebas): nueva `test-tanda-1548-pantalla.mjs`; adaptadas 1042,
-1100, 1208 y 1217 (las tres de 1217 que fallan ya fallaban antes).
+Pruebas (rama pruebas): nueva `test-tanda-1548-pantalla.mjs`; adaptadas 376,
+772, 1042, 1100, 1208, 1217 y 1510 (las tres de 1217 que fallan ya fallaban antes).
 
 **Pendiente**: sin subir (PINGU no ha dicho «sube»). Siguen las tandas 2 (los
 pasos de proponer: Cartas, Precio, Pago, Envío, Repasar) y 3 (la propuesta

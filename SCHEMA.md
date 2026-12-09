@@ -55259,8 +55259,8 @@ tandas; las otras dos son los pasos de proponer y la propuesta recibida).
   filas a la tarjeta más alta y una venta quedaba con un hueco vacío dentro.
 - «Mensaje» es solo el sobre (`aria-label` «Escribir a …»), 44 × 44 también en el PC.
 
-Prueba: `test-tanda-1548-pantalla.mjs` (rama pruebas). Adaptadas 1042, 1100,
-1208 y 1217.
+Prueba: `test-tanda-1548-pantalla.mjs` (rama pruebas). Adaptadas 376, 772,
+1042, 1100, 1208, 1217 y 1510.
 
 ## Tanda 1547 — Cruces se ve en la fila de arriba, con sus iconos
 
