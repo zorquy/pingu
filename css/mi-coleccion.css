@@ -13718,6 +13718,33 @@ html.mc-set-abierta .mc-hero { display: none; }
 .mc-cruce-t .mc-cruce-fotos > li:nth-child(even) { transform: rotate(5deg) translateY(-2px); }
 .mc-cruce-t .mc-cruce-fotos .mc-cruce-precio { display: none; }
 .mc-cruce-t .mc-cruce-fotos .mc-cruce-mas { position: relative; z-index: 1; box-shadow: var(--shadow-sm); }
+
+/* Cruces (1548): la chapa dice qué es; venta y compra, sus cartas y el precio. */
+.mc-cruce-tipo {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--e-xs);
+  padding: var(--e-xs) var(--e-sm);
+  border-radius: var(--radius-pill);
+  font-size: var(--t-xs);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.mc-cruce-tipo[data-tipo='venta'] { background: color-mix(in srgb, var(--acento) 16%, transparent); color: var(--text); }
+.mc-cruce-tipo[data-tipo='venta'] svg { color: var(--acento); }
+.mc-cruce-tipo[data-tipo='compra'] { background: color-mix(in srgb, var(--navy) 16%, transparent); color: var(--navy); }
+.mc-cruce-tipo[data-tipo='cambio'] { background: var(--success-bg); color: var(--success); }
+.mc-cruce-t[data-tipo='compra']::before { background: linear-gradient(90deg, var(--navy), transparent 80%); }
+.mc-cruce-t .mc-cruce-solo { display: flex; align-items: center; gap: var(--e-md); }
+.mc-cruce-t .mc-cruce-solo .mc-cruce-fotos { justify-content: flex-start; gap: var(--e-xs); }
+.mc-cruce-t .mc-cruce-solo .mc-cruce-fotos > li + li { margin-left: 0; }
+.mc-cruce-t .mc-cruce-solo .mc-cruce-fotos > li { transform: none; }
+.mc-cruce-cifra { display: grid; justify-items: end; margin: 0 0 0 auto; line-height: 1.15; text-align: right; }
+.mc-cruce-cifra b { font-family: var(--font-display); font-size: var(--t-2xl); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mc-cruce-cifra small { color: var(--text-mid); font-size: var(--t-xs); }
+.mc-cruce-t > .mc-cruce-balanza p b { color: var(--text); }
+.mc-cruce-t .mc-cruce-acciones .mc-cambio-escribir { flex: 0 0 44px; min-width: 44px; padding-inline: 0; justify-content: center; }
 .mc-cruce-t > .mc-cruce-balanza .mc-balanza-barra { height: 8px; }
 .mc-cruce-t > .mc-cruce-iguales p { color: var(--success); font-weight: 700; }
 
@@ -13955,7 +13982,6 @@ html.con-barra-movil .mc-prod-banda { display: none; }
 @media (max-width: 374px) {
   .mc-seg.mc-lista-cats button:has(.pv-bandera) > span:not(.pv-bandera) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
-.mc-cruces-rejilla { grid-auto-rows: 1fr; }
 .mc-cruce-t { display: flex; flex-direction: column; }
 .mc-cruce-t > .mc-cruce-lados { flex: 1 0 auto; }
 .mc-cruce-t > .mc-cruce-acciones { margin-top: auto; }
@@ -14359,10 +14385,10 @@ html.con-barra-movil .mc-prod-banda { display: none; }
 .mc-quiero-barra .mc-quiero-busca { flex: 0 1 260px; min-width: 0; max-width: 260px; }
 /* Filtros va detrás de la lista y de «+», no delante como los iconos del móvil. */
 #mcQuieroFiltros, #mcDoyFiltros { order: 0; }
-/* Cruces: los tres caben sin deslizar (se estrechan un poco en el móvil). */
+/* Cruces: con un filtro por tipo (1548) ya no caben: la fila se desliza (la 1199). */
 @media (max-width: 599px) {
-  .mc-cruces-filtros { flex-wrap: nowrap; overflow: visible; gap: var(--e-xs); }
-  .mc-cruces-filtros .seg-btn { flex: 0 1 auto; min-width: 0; padding: 0 var(--e-md); gap: var(--e-xs); white-space: nowrap; }
+  .mc-cruces-filtros { gap: var(--e-xs); }
+  .mc-cruces-filtros .seg-btn { flex: 0 0 auto; padding: 0 var(--e-md); gap: var(--e-xs); white-space: nowrap; }
 }
 
 #mcEstanteriaFila #mcEstanteriaBusca { display: flex; }

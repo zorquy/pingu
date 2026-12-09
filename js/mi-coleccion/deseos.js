@@ -158,14 +158,19 @@ async function pintarCambios() {
   const gente = marcarNuevos(cruda, nuevosDesde(cruda, vistosDeAntes()), nuevosPorAvisos(cruda, window.__pdLoNuevo || [], nombreDeFila))
   apuntarVistos(cruda)
   const perfectos = gente.filter((p) => p.perfecto).length
-  const visibles = gente.filter((p) => (crucesFiltro === 'perfectos' ? p.perfecto : true))
+  // Un filtro por tipo de cruce (1548), y solo los que tienen a alguien.
+  const TIPOS = tablon.TIPOS_DE_CRUCE
+  const porTipo = { cambio: 0, venta: 0, compra: 0 }
+  for (const p of gente) porTipo[tablon.tipoDeCruce(p)]++
+  const visibles = gente.filter((p) => !TIPOS[crucesFiltro] || tablon.tipoDeCruce(p) === crucesFiltro)
   const curso = crucesFiltro === 'curso'
-  // Los tres chips; el número de «En curso» lo pone `pintarMisCambiosArriba`.
+  // El número de «En curso» lo pone `pintarMisCambiosArriba`.
   const vivas = $('mcMisCambios')?.dataset.vivas
+  const chip = (id, icono, texto, n, extra = '') => `<button type="button" class="seg-btn" data-cruces-filtro="${id}" aria-pressed="${crucesFiltro === id}"><span class="seg-ico seg-ico-chico" aria-hidden="true">${icons[icono](16)}</span>${texto} <span class="mc-deseos-n"${extra}>${n}</span></button>`
   const chips = `<div class="mc-cruces-filtros" role="group" aria-label="Qué enseñar">
-       <button type="button" class="seg-btn" data-cruces-filtro="todos" aria-pressed="${crucesFiltro === 'todos'}"><span class="seg-ico seg-ico-chico" aria-hidden="true">${icons.layoutGrid(16)}</span>Todos <span class="mc-deseos-n">${gente.length}</span></button>
-       <button type="button" class="seg-btn" data-cruces-filtro="perfectos" aria-pressed="${crucesFiltro === 'perfectos'}"><span class="seg-ico seg-ico-chico" aria-hidden="true">${icons.sparkles(16)}</span>Perfectos <span class="mc-deseos-n">${perfectos}</span></button>
-       <button type="button" class="seg-btn" data-cruces-filtro="curso" aria-pressed="${curso}"><span class="seg-ico seg-ico-chico" aria-hidden="true">${icons.clock(16)}</span>En curso <span class="mc-deseos-n" data-curso-n>${vivas ?? ''}</span></button>
+       ${chip('todos', 'layoutGrid', 'Todos', gente.length)}
+       ${Object.keys(TIPOS).filter((t) => porTipo[t] || crucesFiltro === t).map((t) => chip(t, TIPOS[t].icono, TIPOS[t].filtro, porTipo[t])).join('')}
+       ${chip('curso', 'clock', 'En curso', vivas ?? '', ' data-curso-n')}
      </div>`
   const valor = (f) => ctx.precioDeDeseo({ card_id: f.card_id, idioma: f.idioma })
   const sinNadie = () => {
@@ -195,7 +200,7 @@ async function pintarCambios() {
        ${chips}
        ${curso ? '<div data-curso-sitio></div>' : visibles.length
          ? `<div class="mc-cruces-rejilla en-cascada">${visibles.map((p) => tablon.cruceTarjetaHtml(p, { cartas: ctx.cartas, valor, euros })).join('')}</div>`
-         : '<p class="empty-state">Ningún cruce perfecto todavía.</p>'}`
+         : '<p class="empty-state">Ahora mismo, nadie en este grupo.</p>'}`
   if (mis) {
     const sitio = caja.querySelector('[data-curso-sitio]')
     // Sin nada apuntado (los pasos), los tratos que haya van arriba.
@@ -228,7 +233,7 @@ function bandaDeCruces(gente, perfectos, das) {
     cifras: [
       { n: ctx.deseos.length, texto: ctx.deseos.length === 1 ? 'carta buscas' : 'cartas buscas', accion: 'data-ir-quiero' },
       { n: das, texto: das === 1 ? 'carta das' : 'cartas das', accion: 'data-deseos-vista="doy"' },
-      { n: perfectos, texto: perfectos === 1 ? 'cruce perfecto' : 'cruces perfectos' },
+      { n: perfectos, texto: 'para cambiar' },
       { n: '—', texto: 'tratos en curso', accion: 'data-ir-curso' },
     ],
     derecha: abanicoHtml(fotos),

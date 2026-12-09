@@ -55231,6 +55231,37 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1548 — Cruces: cada tarjeta dice lo que es
+
+PINGU, con la captura de Cruces: «hay un problema: le das…», y eligió lo
+recomendado de «Proponer un trato, paso a paso» (esta es la primera de tres
+tandas; las otras dos son los pasos de proponer y la propuesta recibida).
+
+- `tipoDeCruce(p)` (tablon.js): `cambio` (los dos lados), `compra` (solo te da:
+  te vende) o `venta` (solo le das: te compra). `TIPOS_DE_CRUCE` lleva la
+  chapa, el nombre del filtro y el icono de cada uno, y `chapaDeCruceHtml`
+  pinta `.mc-cruce-tipo[data-tipo]` en la cabecera de la tarjeta (se van la
+  chapa «Cruce perfecto» y el «N encajan»). `verboDe`: «Proponer cambio»,
+  «Comprársela/s», «Vendérsela/s».
+- Venta y compra son UN lado (`soloHtml`, `.mc-cruce-lado.mc-cruce-solo` con
+  su `data-cruce-lado`, así cruces-nuevos sigue marcando la carta nueva): sus
+  fotos y la cifra grande con «te pagaría» / «le pagarías». Antes, media
+  tarjeta era «Nada de tu lista» y la balanza decía «Le das 25 € más», que en
+  una venta es lo que te pagarían.
+- `balanzaDe` devuelve null si un lado vale 0, y su frase dice de quién son las
+  cartas que valen más («Tus cartas valen / Las suyas valen N € más»). En la
+  tarjeta, sin barra: la frase se lee y la barra no decía cuál era cuál.
+- Filtros (deseos.js): Todos · Cambiáis · Te compran · Te venden · En curso,
+  solo los tipos con alguien (o el puesto). En el móvil la fila se desliza
+  (la regla de la 1199; la de «los tres caben» ya no vale). La cifra de la
+  banda dice «para cambiar».
+- `.mc-cruces-rejilla { grid-auto-rows: 1fr }` se fue: estiraba TODAS las
+  filas a la tarjeta más alta y una venta quedaba con un hueco vacío dentro.
+- «Mensaje» es solo el sobre (`aria-label` «Escribir a …»), 44 × 44 también en el PC.
+
+Prueba: `test-tanda-1548-pantalla.mjs` (rama pruebas). Adaptadas 1042, 1100,
+1208 y 1217.
+
 ## Tanda 1547 — Cruces se ve en la fila de arriba, con sus iconos
 
 En `@media (max-width: 599px)`, cada `.mc-deseos-n` de `.mc-deseos-cabeza

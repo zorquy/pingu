@@ -4,6 +4,28 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-09 (786) — PINGU-Claude (1548 — Cruces: cada tarjeta dice lo que es)
+
+**Hecho**: PINGU, con la captura de Cruces («hay un problema: le das…»; las
+propuestas de cambio, venta y compra «muy complicadas») pidió darle una vuelta
+a todo; eligió lo recomendado de «Proponer un trato, paso a paso» y «empieza
+por Cruces». Cada tarjeta lleva su chapa (Te compra / Te vende / Cambiáis).
+Venta y compra: un lado con las cartas y «≈ 42 € te pagaría», sin «Nada de tu
+lista» ni «Le das 25 € más». Cambio: dos lados y «Las suyas valen 590 € más»,
+sin barra. Botones «Vendérsela / Comprársela / Proponer cambio» y el sobre de
+Mensaje. Filtros Todos · Cambiáis · Te compran · Te venden · En curso (en el
+móvil, deslizando). Fuera el `grid-auto-rows: 1fr` que dejaba huecos dentro de
+las tarjetas bajas.
+
+**Ficheros**: `js/mi-coleccion/tablon.js`, `js/mi-coleccion/deseos.js`,
+`css/mi-coleccion.css`, `normas/coleccion.md`, `SCHEMA.md`, `novedades.json`.
+Pruebas (rama pruebas): nueva `test-tanda-1548-pantalla.mjs`; adaptadas 1042,
+1100, 1208 y 1217 (las tres de 1217 que fallan ya fallaban antes).
+
+**Pendiente**: sin subir (PINGU no ha dicho «sube»). Siguen las tandas 2 (los
+pasos de proponer: Cartas, Precio, Pago, Envío, Repasar) y 3 (la propuesta
+recibida y el PC). Sin SQL.
+
 ## 2026-12-08 (785) — PINGU-Claude (sin tanda: Netlify estaba parado)
 
 **Hecho**: del 6 al 8 de diciembre Netlify no publicó nada: se habían acabado

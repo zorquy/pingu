@@ -83,18 +83,32 @@ function nombresHtml(filas, { cartas, valor, euros }, max = 3) {
   }).join('')}${filas.length > max ? `<li class="mc-cruce-mas-n">+${filas.length - max} más</li>` : ''}</ul>`
 }
 
-export const verboDe = (p, corto = false) => (p.perfecto
-  ? (corto ? 'Proponer' : 'Proponer cambio')
-  : p.teDa.length ? (corto ? 'Comprar' : 'Proponer compra') : (corto ? 'Vender' : 'Ofrecer en venta'))
+// Qué es cada cruce (1548): una chapa lo dice, y con ella el verbo y el filtro.
+export const tipoDeCruce = (p) => (p.perfecto ? 'cambio' : p.teDa.length ? 'compra' : 'venta')
+export const TIPOS_DE_CRUCE = {
+  cambio: { chapa: 'Cambiáis', filtro: 'Cambiáis', icono: 'arrowLeftRight' },
+  venta: { chapa: 'Te compra', filtro: 'Te compran', icono: 'tag' },
+  compra: { chapa: 'Te vende', filtro: 'Te venden', icono: 'store' },
+}
+export const chapaDeCruceHtml = (tipo) => `<span class="mc-cruce-tipo" data-tipo="${tipo}">${icons[TIPOS_DE_CRUCE[tipo].icono](14)}${TIPOS_DE_CRUCE[tipo].chapa}</span>`
 
+export const verboDe = (p, corto = false) => {
+  const tipo = tipoDeCruce(p)
+  if (tipo === 'cambio') return corto ? 'Proponer' : 'Proponer cambio'
+  const varias = (tipo === 'compra' ? p.teDa : p.leDas).length > 1
+  if (tipo === 'compra') return corto ? 'Comprar' : varias ? 'Comprárselas' : 'Comprársela'
+  return corto ? 'Vender' : varias ? 'Vendérselas' : 'Vendérsela'
+}
+
+// Solo si hay algo en los dos lados (1548): en una venta, «Le das 25 € más» era lo que te pagaría.
 export function balanzaDe(recibes, das, euros) {
-  const total = (recibes || 0) + (das || 0)
-  if (!total) return null
-  const diferencia = (das || 0) - (recibes || 0)
-  const pct = Math.round(((recibes || 0) / total) * 100)
+  if (!recibes || !das) return null
+  const total = recibes + das
+  const diferencia = das - recibes
+  const pct = Math.round((recibes / total) * 100)
   const texto = Math.abs(diferencia) < 1
     ? 'Valen lo mismo'
-    : diferencia > 0 ? `Le das <b>${escapeHtml(euros(diferencia))}</b> más` : `Te da <b>${escapeHtml(euros(-diferencia))}</b> más`
+    : diferencia > 0 ? `Tus cartas valen <b>${escapeHtml(euros(diferencia))}</b> más` : `Las suyas valen <b>${escapeHtml(euros(-diferencia))}</b> más`
   return { pct, texto, pista: Math.abs(diferencia) < 1 ? '' : 'Puedes compensarlo con dinero en la propuesta' }
 }
 
@@ -172,25 +186,38 @@ export function cruceFilaHtml(p, op) {
 
 export function cruceTarjetaHtml(p, op) {
   const nombre = p.display_name || p.username || 'Alguien'
-  const encajan = p.teDa.length + p.leDas.length
+  const tipo = tipoDeCruce(p)
+  const que = tipo === 'cambio' ? 'Las dos listas encajan'
+    : tipo === 'compra' ? (p.teDa.length === 1 ? 'Tiene una que buscas' : `Tiene ${p.teDa.length} que buscas`)
+      : p.leDas.length === 1 ? 'Busca tu carta' : `Busca ${p.leDas.length} de las tuyas`
   // `data-ancla`: a donde lleva el «Ver» de la franja de lo nuevo (1510).
-  return `<article class="mc-cruce mc-cruce-t${p.perfecto ? ' perfecto' : ''}${p.nuevo ? ' es-nuevo' : ''}" data-cruce="${escapeHtml(p.user_id)}" data-ancla="cruce-${escapeHtml(p.user_id)}">
+  return `<article class="mc-cruce mc-cruce-t${p.perfecto ? ' perfecto' : ''}${p.nuevo ? ' es-nuevo' : ''}" data-cruce="${escapeHtml(p.user_id)}" data-tipo="${tipo}" data-ancla="cruce-${escapeHtml(p.user_id)}">
     <header class="mc-cruce-cabeza">
       ${avatarDe(p, nombre)}
       <div class="mc-cruce-quien">
         <a href="${escapeHtml(profileUrl(p))}"${atributosDeRango(p)}>${escapeHtml(nombre)}</a>${p.nuevo ? '<em class="mc-cruce-nuevo">Nuevo</em>' : ''}
-        <p class="subtext">${p.perfecto ? 'Las dos listas encajan' : p.teDa.length ? 'Tiene lo que buscas' : 'Busca lo que das'}</p>
+        <p class="subtext">${que}</p>
         <p class="mc-confianza" data-confianza="${escapeHtml(p.user_id)}"></p>
       </div>
-      ${p.perfecto ? `<span class="mc-chapa-reciproco">${icons.refreshCw(14)}Cruce perfecto</span>` : ''}
-      <span class="mc-cruce-encaje"><b>${encajan}</b><small>${encajan === 1 ? 'encaja' : 'encajan'}</small></span>
+      ${chapaDeCruceHtml(tipo)}
     </header>
-    ${ladosEnFotosHtml(p, op)}
+    ${tipo === 'cambio' ? ladosEnFotosHtml(p, op) : soloHtml(p, op, tipo)}
     <div class="mc-cruce-acciones">
-      <button type="button" class="btn-secondary mc-cambio-escribir" data-escribir="${escapeHtml(p.user_id)}" data-direccion="cruce" aria-label="Escribir a ${escapeHtml(nombre)}">${icons.mail(16)}<span class="mc-cruce-msg-t">Mensaje</span></button>
-      <button type="button" class="btn-primary mc-cambio-proponer" data-proponer="${escapeHtml(p.user_id)}">${icons.refreshCw(15)}${verboDe(p)}</button>
+      <button type="button" class="btn-secondary mc-cambio-escribir" data-escribir="${escapeHtml(p.user_id)}" data-direccion="cruce" aria-label="Escribir a ${escapeHtml(nombre)}" title="Escribir">${icons.messageSquare(18)}</button>
+      <button type="button" class="btn-primary mc-cambio-proponer" data-proponer="${escapeHtml(p.user_id)}">${icons[TIPOS_DE_CRUCE[tipo].icono](15)}${verboDe(p)}</button>
     </div>
   </article>`
+}
+
+// Venta o compra (1548): sus cartas y lo que se pagaría, sin un lado vacío al lado.
+function soloHtml(p, op, tipo) {
+  const filas = tipo === 'compra' ? p.teDa : p.leDas
+  const modo = tipo === 'compra' ? 'da' : 'busca'
+  const total = filas.reduce((a, f) => a + (op.valor(f) || 0), 0)
+  return `<div class="mc-cruce-lado mc-cruce-solo" data-cruce-lado="${modo}">
+      ${fotosHtml(filas, op, filas.length > 4 ? 3 : 4, { lado: modo, nuevas: p.nuevas })}
+      <p class="mc-cruce-cifra">${total ? `<b>≈ ${escapeHtml(op.euros(total))}</b><small>${tipo === 'compra' ? 'le pagarías' : 'te pagaría'}</small>` : '<b>Sin precio</b><small>lo ponéis vosotros</small>'}</p>
+    </div>`
 }
 
 function fotosHtml(filas, { cartas, valor, euros }, max = 4, { lado = '', nuevas = null } = {}) {
@@ -220,14 +247,13 @@ function ladosEnFotosHtml(p, op) {
       <p class="mc-cruce-titulo">${titulo}${filas.length ? ` <span>${filas.length}</span>` : ''}${total ? `<b>≈ ${escapeHtml(op.euros(total))}</b>` : ''}</p>
       ${filas.length ? fotosHtml(filas, op, filas.length > 3 ? 2 : 3, { lado: modo, nuevas: p.nuevas }) : `<p class="subtext mc-cruce-nada">${vacio}</p>`}
     </div>`
-  // La balanza siempre que haya valor (1536); casi igual, con «unos N € por lado».
+  // Una frase, sin barra (1548): «Tus cartas valen 23 € más» se lee; la barra no decía cuál.
   const igual = porLado(recibes, das, op.euros)
   const b = balanzaDe(recibes, das, op.euros)
-  const barra = b ? `<span class="mc-balanza-barra"><i style="width:${b.pct}%"></i><i style="width:${100 - b.pct}%"></i></span>` : ''
   const pie = igual
-    ? `<div class="mc-cruce-balanza mc-cruce-iguales" role="img" aria-label="${escapeHtml(`Casi igual: ${igual.toLowerCase()}`)}">${barra}<p class="mc-cruce-porlado">Casi igual: ${escapeHtml(igual.toLowerCase())}</p></div>`
+    ? `<div class="mc-cruce-balanza mc-cruce-iguales"><p class="mc-cruce-porlado">Casi igual: ${escapeHtml(igual.toLowerCase())}</p></div>`
     : b
-      ? `<div class="mc-cruce-balanza" role="img" aria-label="${escapeHtml(b.texto.replace(/<[^>]+>/g, ''))}">${barra}<p>${b.texto}</p></div>`
+      ? `<div class="mc-cruce-balanza"><p>${b.texto}</p></div>`
       : ''
   return `<div class="mc-cruce-lados">
       ${lado('Te da', p.teDa, recibes, 'Nada de tu lista', 'da')}

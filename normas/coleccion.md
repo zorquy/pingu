@@ -742,6 +742,15 @@
   puesto; por eso la foto en grande de `.carta-scan` espera 280 ms antes de
   abrirse (lightbox.js) y no se abre si llega el segundo toque. Una acción
   nueva del menú hace lo que hace su botón de la ficha, no otra copia.
+- **Una tarjeta de Cruces dice lo que es** (tanda 1548, PINGU: «hay un
+  problema: le das…»): `tipoDeCruce` (cambio / compra / venta) da su chapa, su
+  verbo y su filtro (`TIPOS_DE_CRUCE`). Una venta o una compra es UN lado con
+  sus cartas y lo que se pagaría («te pagaría» / «le pagarías»); nunca un lado
+  vacío al lado ni una balanza, que con un lado a 0 decía «Le das 25 € más».
+  La balanza (`balanzaDe`) es solo para dos lados y dice de quién son las que
+  valen más. Un dato nuevo de un cruce que dependa de qué es sale de
+  `tipoDeCruce`, no de mirar `perfecto` o `teDa.length` a mano. Y la rejilla
+  no iguala filas (`grid-auto-rows: 1fr` dejaba huecos dentro de las bajas).
 - **En Cruces, lo nuevo lleva «Nuevo»** (tanda 1510, PINGU: «no sé a qué tengo
   que mirar»): la persona con algo nuevo sube arriba con el borde de la sección
   y su chapa, y la carta concreta lleva «Nueva» (`js/mi-coleccion/cruces-nuevos.js`).
