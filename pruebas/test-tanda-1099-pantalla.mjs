@@ -203,7 +203,7 @@ console.log('── 4. Yo la acepto: el envío lo elijo yo y lo paga ella ──
   await abrirEnCurso(page)
   const caja = page.locator('#mcMisCambios')
   const t = (await caja.innerText()).replace(/\s+/g, ' ')
-  check('«Le vendes a Lucía · 2.ª versión», con «Lo paga Lucía» y el botón sin sumar', /Le vendes a Lucía · 2\.ª versión/.test(t) && /Lo paga Lucía/.test(t) && (await caja.locator('[data-cp-accion="aceptar"]').innerText()).trim() === 'Aceptar', t)
+  check('«Le vendes a Lucía · 2.ª versión», con «Lo paga Lucía» y el botón sin sumar', /Le vendes a Lucía · 2\.ª versión/.test(t) && /lo paga Lucía/i.test(t) && (await caja.locator('[data-cp-accion="aceptar"]').innerText()).trim() === 'Aceptar', t)
   await caja.locator('[data-cp-envio-elegir="normal"]').click()
   await caja.locator('[data-cp-accion="aceptar"]').click()
   await page.waitForTimeout(1500)

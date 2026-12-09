@@ -1,7 +1,7 @@
 From a3e521e99f43be7830fe9856ccb68b09e4141a35 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 9 Dec 2026 17:35:18 +0000
-Subject: [PATCH 1/3] =?UTF-8?q?1548:=20Cruces=20=E2=80=94=20cada=20tarjeta?=
+Subject: [PATCH 1/4] =?UTF-8?q?1548:=20Cruces=20=E2=80=94=20cada=20tarjeta?=
  =?UTF-8?q?=20dice=20lo=20que=20es=20(Te=20compra=20/=20Te=20vende=20/=20C?=
  =?UTF-8?q?ambi=C3=A1is)?=
 MIME-Version: 1.0
@@ -356,7 +356,7 @@ index 50409cee..9f9fc090 100644
 From 271f5cc21ac286b46e74f7d9339172c78410a7f1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 9 Dec 2026 17:40:37 +0000
-Subject: [PATCH 2/3] =?UTF-8?q?1548:=20la=20bit=C3=A1cora=20y=20SCHEMA=20c?=
+Subject: [PATCH 2/4] =?UTF-8?q?1548:=20la=20bit=C3=A1cora=20y=20SCHEMA=20c?=
  =?UTF-8?q?uentan=20todas=20las=20pruebas=20adaptadas?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -406,7 +406,7 @@ index a57b39b9..45377993 100644
 From 8b2f4adc63b8989be88c081b8df1b1eb2df154fc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 9 Dec 2026 19:07:59 +0000
-Subject: [PATCH 3/3] =?UTF-8?q?1549:=20proponer=20paso=20a=20paso=20(Carta?=
+Subject: [PATCH 3/4] =?UTF-8?q?1549:=20proponer=20paso=20a=20paso=20(Carta?=
  =?UTF-8?q?s,=20Precio,=20Pago,=20Env=C3=ADo,=20Repasar)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -1257,6 +1257,337 @@ index 9f9fc090..c1608a55 100644
      { "fecha": "2026-12-09", "tipo": "mejora", "texto": "En Cruces, cada tarjeta dice lo que es: «Te compra», «Te vende» o «Cambiáis». Si solo te compra o te vende, ves sus cartas y lo que pagaríais, y en un cambio, cuáles valen más. Y puedes filtrar por cada tipo.", "enlace": "/mi-coleccion?ver=cambios" },
      { "fecha": "2026-12-08", "tipo": "arreglo", "texto": "En Deseos y cambios del móvil, Mercado, Quiero, Doy y Cruces caben ahora en la fila de arriba, con sus iconos: cada número va en una chapita en la esquina y Cruces ya no queda escondida a la derecha.", "enlace": "/mi-coleccion?ver=cambios" },
      { "fecha": "2026-12-08", "tipo": "arreglo", "texto": "En el Mercado del móvil, la fila «Más recientes · Mostrar · Seleccionar» ya no se queda cortada por la mitad al deslizarla.", "enlace": "/mi-coleccion?ver=mercado" },
+-- 
+2.43.0
+
+
+From d788e98cdc492f5f7ca13e348a17361b28f115d5 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 9 Dec 2026 23:21:42 +0000
+Subject: [PATCH 4/4] =?UTF-8?q?1550=20=E2=80=94=20La=20propuesta=20que=20t?=
+ =?UTF-8?q?e=20llega:=20la=20tarjeta=20del=20repaso,=20lo=20que=20ha=20cam?=
+ =?UTF-8?q?biado=20y=20tres=20botones?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                 | 22 +++++++++++++
+ SCHEMA.md                   | 29 ++++++++++++++++++
+ css/cambio-propuesta.css    | 20 ++++++++++++
+ js/cambio-propuesta-puro.js | 34 +++++++++++++++++++++
+ js/cambio-propuesta.js      | 61 ++++++++++++++++++++++++++++++++++---
+ normas/coleccion.md         |  7 +++++
+ novedades.json              |  1 +
+ 7 files changed, 169 insertions(+), 5 deletions(-)
+
+diff --git a/BITACORA.md b/BITACORA.md
+index d6fe6d2f..6515d068 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,28 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-09 (788) — PINGU-Claude (1550 — La propuesta que te llega)
++
++**Hecho**: PINGU eligió «todas menos E y F» del «Repaso de la web»; esta es la
++A (y la tercera tanda de proponer por pasos). Una propuesta recibida
++(`estado = 'enviada'` y `para` eres tú) ya no es la tarjeta del trato con su
++camino y «Elige el envío y acepta»: es la tarjeta del repaso de proponer
++(`recibidaHtml` en js/cambio-propuesta.js): «Te da ⇄ Le das», una línea con
++icono por cosa (Pago, Envío con dos botones con icono para elegir, el mensaje)
++y abajo Aceptar, Cambiar algo y No, gracias. Si es otra versión, una franja
++dice qué ha cambiado (`cambiosDesde`, puro: precio, dinero, cartas, envío y
++pago), con lo de antes tachado; la anterior sale de la misma carga de
++`trade_offers` (`anteriorDe`). Sin SQL.
++
++**Ficheros**: `js/cambio-propuesta.js`, `js/cambio-propuesta-puro.js`,
++`css/cambio-propuesta.css`, `normas/coleccion.md`, `SCHEMA.md`,
++`novedades.json`. Pruebas (rama pruebas): nueva `test-tanda-1550-pantalla.mjs`;
++adaptadas 942, 1099, 1108, 1269 y 1496 (buscaban «Contraoferta», «Rechazar» y
++«Elige el envío y acepta»).
++
++**Pendiente**: sin subir (con la 1548 y la 1549). Siguen la B (Mensajes), la C
++(final de un reto) y la D (los 6 seguidos). Sin SQL.
++
+ ## 2026-12-09 (787) — PINGU-Claude (1549 — Proponer paso a paso)
+ 
+ **Hecho**: PINGU, «sigue» tras la 1548. El editor de propuestas
+diff --git a/SCHEMA.md b/SCHEMA.md
+index f4cc900d..f8084fba 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55231,6 +55231,35 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
+ canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
+ jugadores con la migración 1438 en el PostgreSQL local.
+ 
++## Tanda 1550 — La propuesta que te llega
++
++PINGU eligió «todas menos E y F» del «Repaso de la web»: esta es la A, que
++cierra las tres tandas de «Proponer un trato, paso a paso». Sin SQL.
++
++- `tarjetaHtml` (js/cambio-propuesta.js) desvía a `recibidaHtml` cuando
++  `o.estado === 'enviada' && o.para === yo`. Es la tarjeta del repaso de
++  proponer (`.cp-recibo`, `.cp-recibo-cartas`, `.cp-recibo-linea`): «Te da» y
++  «Le das» con sus miniaturas y el dinero en el lado de quien lo pone; una
++  línea por cosa con su icono (`ICONO_DE_COMO` para el pago; el envío, si lo
++  eliges tú, con dos `cp-chip cp-chip-ico` `data-cp-envio-elegir` con
++  `aria-checked`, que el oyente de siempre lee al aceptar; el mensaje con
++  `quote`). Sin `pasosHtml` ni «Ahora te toca»: aún no hay trato.
++- Abajo, `.cp-t-pie.cp-t-pie-tres`: el Aceptar de siempre (con su `data-base`
++  si pagas tú, que suma el envío elegido) y en `.cp-t-pie-dos` «Cambiar algo»
++  (`data-cp-accion="editar"`, abre los pasos con `anterior`) y «No, gracias»
++  (`rechazar`). La dirección y el cobro que pide aceptar siguen saliendo
++  (`direccionEnTarjetaHtml`, `cobroEnTarjetaHtml`), y «Detalles del trato»
++  también. La fila de «En curso» lee el botón del pie con
++  `/<div class="cp-t-pie[^"]*"><button/` (antes, la clase exacta).
++- `cambiosDesde(anterior, actual, yo)` (puro): `{ que, antes, ahora }` para
++  precio (venta o compra sin cambiar de lado), dinero (en un cambio: «te paga
++  5 €», «le pagas…», «sin dinero»), envío y pago; `{ que: 'cartas', texto }`
++  para «te pide / te da N cartas más/menos» u «otras cartas» si cuentan igual
++  y son otras. La anterior es `o.anterior` buscada en lo cargado
++  (`estado.todas`, `anteriorDe`): `cargarOfertas` trae también las
++  `cambiada`. Sin ella (más de 60 tratos), no hay franja.
++- Prueba: `test-tanda-1550-pantalla.mjs`.
++
+ ## Tanda 1549 — Proponer paso a paso
+ 
+ PINGU: «mejor ir eligiendo paso a paso en vez de una pantalla gigante… si
+diff --git a/css/cambio-propuesta.css b/css/cambio-propuesta.css
+index 70553303..89d9e801 100644
+--- a/css/cambio-propuesta.css
++++ b/css/cambio-propuesta.css
+@@ -1007,3 +1007,23 @@ html:has(.cp-trato-dialogo[open]) { overflow: hidden; }
+ @media (min-width: 641px) { .cp-dialogo:has(.cp-paso-caja, .cp-carta-hoja, .cp-sel-seg) { width: min(600px, calc(100vw - 32px)); } }
+ .cp-dialogo:has(.cp-paso-caja) .cp-cab h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+ @media (min-width: 600px) { .cp-dialogo:has(.cp-paso-caja, .cp-carta-hoja, .cp-sel-seg) { height: min(680px, calc(100dvh - var(--e-xl) * 2)); } }
++
++/* La propuesta que te llega (1550): la tarjeta del repaso, lo que cambió en
++   una franja y tres botones abajo. */
++.cp-recibida { display: grid; gap: var(--e-md); }
++.cp-cambiado { display: flex; gap: var(--e-sm); align-items: flex-start; margin: 0; padding: var(--e-sm) var(--e-md); border-radius: var(--radius-md); background: var(--warning-bg); color: var(--text); font-size: var(--t-sm); }
++.cp-cambiado svg { flex: none; margin-top: 2px; color: var(--warning); }
++.cp-cambiado s { color: var(--text-mid); }
++.cp-recibida .cp-recibo-linea b { margin-left: auto; }
++.cp-recibo-envio { flex-wrap: wrap; padding-block: var(--e-sm); }
++.cp-recibo-envio .cp-chips { flex: 1 1 100%; }
++.cp-recibo-porque { flex: 1 1 100%; color: var(--text-mid); font-size: var(--t-xs); }
++.cp-chip-ico { display: inline-flex; align-items: center; gap: var(--e-xs); border: 1px solid var(--border); }
++.cp-chip-ico[aria-checked='true'] { border-color: var(--acento); background: var(--acento); color: var(--acento-texto); }
++.cp-recibo-msj span { color: var(--text); font-style: italic; }
++.cp-t-pie-tres { gap: var(--e-sm); }
++.cp-t-pie-dos { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e-sm); }
++.cp-t-pie-dos .btn-secondary { min-height: 44px; border-radius: var(--radius-pill); }
++.cp-recibo-linea .cp-chip span { flex: none; color: inherit; }
++.cp-recibo-linea .cp-chip svg { color: inherit; }
++.cp-recibida .cp-recibo-cartas { align-items: start; }
+diff --git a/js/cambio-propuesta-puro.js b/js/cambio-propuesta-puro.js
+index 430c95b3..53e6ebd3 100644
+--- a/js/cambio-propuesta-puro.js
++++ b/js/cambio-propuesta-puro.js
+@@ -628,3 +628,37 @@ export function itemsParaRpc(items = []) {
+       ? { de: 'otro', linea: it.linea, cantidad: it.cantidad || 1, precio: it.precio ?? null }
+       : { de: 'otro', card_id: it.card_id, market: it.market || 'WEST', idioma: it.idioma || 'es', estado: it.estado || 'NM', variante: it.variante || 'normal', cantidad: it.cantidad || 1, precio: it.precio ?? null }))
+ }
++
++// QUÉ HA CAMBIADO desde la versión anterior (1550, «La propuesta que te
++// llega»): la franja de arriba de una contraoferta dice lo que cambió y nada
++// más, desde quien mira. Cada cosa es { que, antes, ahora } (el precio, el
++// pago, el envío) o { que, texto } (las cartas: «te pide 1 carta más»). Sin
++// la anterior, o si no cambió nada que se vea, una lista vacía.
++export function cambiosDesde(anterior, actual, yo) {
++  if (!anterior || !actual) return []
++  const fuera = []
++  const firmado = (o) => { const d = dineroDeOferta(o, yo); return d.pagaYo ? -d.cantidad : d.cantidad }
++  const [dA, dN] = [firmado(anterior), firmado(actual)]
++  if (centimos(dA) !== centimos(dN)) {
++    const tipo = tipoDe(actual.items || [], yo)
++    if (tipo !== 'cambio' && Math.sign(dA) === Math.sign(dN)) fuera.push({ que: 'precio', antes: euros(Math.abs(dA)), ahora: euros(Math.abs(dN)) })
++    else {
++      const frase = (x) => (!x ? 'sin dinero' : x > 0 ? `te paga ${euros(x)}` : `le pagas ${euros(-x)}`)
++      fuera.push({ que: 'dinero', antes: frase(dA), ahora: frase(dN) })
++    }
++  }
++  const cuenta = (o, mias) => (o.items || []).filter((it) => (it.quien === yo) === mias).reduce((a, it) => a + (Number(it.cantidad) || 1), 0)
++  const clave = (it) => `${it.card_id}|${it.idioma || ''}|${it.variante || ''}|${it.quien === yo ? 'y' : 'o'}`
++  const juego = (o) => (o.items || []).map(clave).sort().join(',')
++  for (const mias of [true, false]) {
++    const n = cuenta(actual, mias) - cuenta(anterior, mias)
++    const c = (k) => `${k} ${k === 1 ? 'carta' : 'cartas'}`
++    if (n) fuera.push({ que: 'cartas', texto: mias ? `te pide ${c(Math.abs(n))} ${n > 0 ? 'más' : 'menos'}` : `te da ${c(Math.abs(n))} ${n > 0 ? 'más' : 'menos'}` })
++  }
++  if (!fuera.some((x) => x.que === 'cartas') && juego(anterior) !== juego(actual)) fuera.push({ que: 'cartas', texto: 'otras cartas' })
++  const envio = (o) => (o.envio === 'mano' ? 'en mano' : o.envio === 'correo' ? 'por correo' : '')
++  if (envio(anterior) && envio(actual) && envio(anterior) !== envio(actual)) fuera.push({ que: 'envío', antes: envio(anterior), ahora: envio(actual) })
++  const como = (o) => nombreDeComo(o.dinero_como)
++  if (dN && como(anterior) && como(actual) && como(anterior) !== como(actual)) fuera.push({ que: 'pago', antes: como(anterior), ahora: como(actual) })
++  return fuera
++}
+diff --git a/js/cambio-propuesta.js b/js/cambio-propuesta.js
+index 4787a79d..2d7a0a28 100644
+--- a/js/cambio-propuesta.js
++++ b/js/cambio-propuesta.js
+@@ -28,7 +28,7 @@ import {
+   estadoDe, estaViva, itemsParaRpc, queRecibe, textoDeRecibido, loQueEs,
+   ENVIOS, envioDe, tipoDe, tituloDe, pagaElEnvio, repartirTotal, totalRedondo, enviosDe, ORDINARIO_HASTA, necesitaDireccion, faltaDireccion, vaPorCorreo, direccionCorta, lineasDeDireccion,
+   sabeEnvios, enviadoDe, seguimientoDe, COMOS_CON_DATO, quienCobra, datoBonito,
+-  loQuePaga, sabePagos, pagadoDe, faltaComoCobrar, pasosDelTrato, cuandoCorto, faltaPagar, faltaMandar, faltaCobro, esperaPago, fraseDeMercado, puedeAvisarProblema, MOTIVOS_DE_PROBLEMA, sabeToques, puedeRecordar, diasQuieto, miToque, DIA_MS,
++  loQuePaga, sabePagos, pagadoDe, faltaComoCobrar, pasosDelTrato, cambiosDesde, cuandoCorto, faltaPagar, faltaMandar, faltaCobro, esperaPago, fraseDeMercado, puedeAvisarProblema, MOTIVOS_DE_PROBLEMA, sabeToques, puedeRecordar, diasQuieto, miToque, DIA_MS,
+ } from './cambio-propuesta-puro.js'
+ import { confirmacionesPorId, miValoracion, valorarHtml, engancharValorar } from './cambios-hechos.js'
+ import { haceCuanto } from './foro-comun.js'
+@@ -1062,7 +1062,7 @@ function rutaHtml(pasos, otro, { clase = 'cp-t-ruta', atributos = 'aria-hidden="
+   const hasta = pasos.length > 1 ? Math.max(0, ahora >= 0 ? ahora : hechos - 1) / (pasos.length - 1) : 1
+   return `<span class="${clase}" ${atributos}>${avatarHtml(otro)}<span class="cp-t-ruta-via" style="--hecho:${(hasta * 100).toFixed(1)}%">${pasos.map((p) => `<i class="${p.estado === 'si' ? 'si' : p.estado === 'ahora' ? 'ahora' : ''}">${icons[ICONO_DE_PASO[p.id]](p.estado === 'ahora' ? 15 : 11)}</i>`).join('')}</span><span class="cp-t-ruta-tu">Tú</span></span>`
+ }
+-export function tarjetaHtml(o, { yo, otro, cartaDe, miDir = null, misCobros = null, masFuera = false, precios = null }) {
++export function tarjetaHtml(o, { yo, otro, cartaDe, miDir = null, misCobros = null, masFuera = false, precios = null, anterior = null }) {
+   const nombre = nombreDePersona(otro)
+   const das = o.items.filter((it) => it.quien === yo)
+   const recibes = o.items.filter((it) => it.quien !== yo)
+@@ -1148,6 +1148,12 @@ export function tarjetaHtml(o, { yo, otro, cartaDe, miDir = null, misCobros = nu
+         ${o.estado === 'aceptada' ? `<ul class="cp-quien" aria-label="Quién confirma qué">${filaQuien(escapeHtml(nombre), recibeEl, yaEl)}${filaQuien('Tú', recibo, yaYo)}</ul>` : ''}
+       </div>
+     </div>`
++  const cab = `<header class="cp-t-cab"><b>${escapeHtml(tituloDe(o, yo, nombre))}${o.version > 1 ? ` · ${o.version}.ª versión` : ''}</b><span class="cp-estado">${escapeHtml(est.texto)}</span></header>`
++  if (o.estado === 'enviada' && o.para === yo) {
++    return recibidaHtml(o, { yo, nombre, das, recibes, dinero, cartaDe, eligeEnvio, envioVenta, cadaUno, pagaEnvio, pagoYo, envioP, anterior, cab, detalles, est, tipo,
++      aceptar: acciones.match(/<button[^>]*data-cp-accion="aceptar"[\s\S]*?<\/button>/)?.[0] || '',
++      resto: `${direccionEnTarjetaHtml(o, { yo, nombre, miDir })}${cobroEnTarjetaHtml(o, { yo, nombre, misCobros })}` })
++  }
+   return `<article class="cp-tarjeta tono-${est.tono} cp-tipo-${tipo}" data-oferta="${escapeHtml(o.id)}">
+     <header class="cp-t-cab"><b>${escapeHtml(tituloDe(o, yo, nombre))}${o.version > 1 ? ` · ${o.version}.ª versión` : ''}</b><span class="cp-estado">${escapeHtml(est.texto)}</span></header>
+     ${reciboHtml({ das, recibes, dasDinero: recibeEl.dinero, recibesDinero: recibo.dinero, cartaDe })}
+@@ -1161,6 +1167,47 @@ export function tarjetaHtml(o, { yo, otro, cartaDe, miDir = null, misCobros = nu
+   </article>`
+ }
+ 
++// LA PROPUESTA QUE TE LLEGA (1550, PINGU eligió la A de «Repaso de la
++// web»): la misma tarjeta del repaso de proponer (lo que os dais con la flecha
++// y una línea con icono por cosa), arriba lo que ha cambiado si es otra
++// versión, y abajo tres botones: Aceptar, Cambiar algo y No, gracias. Sin el
++// camino de pasos ni frases: aún no hay trato, solo una pregunta.
++const mayuscula = (t) => (t ? t[0].toUpperCase() + t.slice(1) : t)
++function recibidaHtml(o, { yo, nombre, das, recibes, dinero, cartaDe, eligeEnvio, envioVenta, cadaUno, pagaEnvio, pagoYo, envioP, anterior, cab, detalles, est, tipo, aceptar, resto }) {
++  const lado = (mia) => {
++    const items = mia ? das : recibes
++    const pone = dinero.cantidad > 0 && dinero.pagaYo === mia ? euros(dinero.cantidad) : ''
++    return `<div class="cp-recibo-lado"><small>${mia ? 'Le das' : 'Te da'}</small>${items.length ? `<span class="cp-plato-cartas">${items.slice(0, 3).map((it) => miniHtml(cartaDe(it), it)).join('')}${items.length > 3 ? `<em>+${items.length - 3}</em>` : ''}</span>` : ''}${pone ? `<b>${items.length ? '+ ' : ''}${escapeHtml(pone)}</b>` : ''}${!items.length && !pone ? '<span class="subtext">Nada</span>' : ''}</div>`
++  }
++  const linea = (ico, titulo, valor, clase = '') => `<li class="cp-recibo-linea${clase}">${icons[ico](17)}<span>${titulo}</span>${valor ? `<b>${valor}</b>` : ''}</li>`
++  const lineas = []
++  if (dinero.cantidad > 0) lineas.push(linea(ICONO_DE_COMO[dinero.como] || 'coins', 'Pago', escapeHtml(dinero.como ? nombreDeComo(dinero.como) : 'Lo elegís al aceptar')))
++  if (eligeEnvio) {
++    const tipoCorreo = envioVenta ? envioVenta.tipo : enviosDe(o.items, { dinero: o.dinero }).some((e) => e.tipo === 'certificado') ? 'certificado' : 'normal'
++    const chip = (id, ico, texto, precio, si) => `<button type="button" class="cp-chip cp-chip-ico" role="radio" data-cp-envio-elegir="${id}" data-precio="${precio}" data-oferta="${escapeHtml(o.id)}" aria-checked="${si}">${icons[ico](16)}<span>${texto}</span></button>`
++    const quienPaga = envioVenta && pagaEnvio ? ` · lo ${pagoYo ? 'pagas tú' : `paga ${escapeHtml(nombre)}`}` : ''
++    lineas.push(`<li class="cp-recibo-linea cp-recibo-envio">${icons.mail(17)}<span>Envío</span><div class="cp-chips" role="radiogroup" aria-label="Envío">${chip(tipoCorreo, 'mail', envioVenta ? escapeHtml(`Por correo · ${envioCorto(envioVenta)}`) : 'Por correo', envioVenta ? envioVenta.precio : 0, true)}${chip('mano', 'mapPin', 'En mano', 0, false)}</div><small class="cp-recibo-porque">${envioVenta ? `${escapeHtml(mayuscula(porQue(envioVenta)))}${quienPaga}` : `${escapeHtml(cadaUno())} · cada uno paga lo que manda`}</small></li>`)
++  } else {
++    const mano = o.envio_tipo === 'mano' || o.envio === 'mano'
++    lineas.push(linea(mano ? 'mapPin' : 'mail', 'Envío', mano ? 'En mano' : envioVenta ? escapeHtml(envioCorto(envioVenta)) : 'Por correo'))
++  }
++  if (o.nota) lineas.push(`<li class="cp-recibo-linea cp-recibo-msj">${icons.quote(17)}<span>«${escapeHtml(o.nota)}»</span></li>`)
++  const cambios = cambiosDesde(anterior, o, yo)
++  const franja = cambios.length ? `<p class="cp-cambiado">${icons.refreshCw(15)}<span><b>Ha cambiado:</b> ${cambios.map((c) => (c.texto ? escapeHtml(c.texto) : `${c.que} <s>${escapeHtml(c.antes)}</s> ${escapeHtml(c.ahora)}`)).join(' · ')}</span></p>` : ''
++  const boton = (accion, texto) => `<button type="button" class="btn-secondary" data-cp-accion="${accion}" data-oferta="${escapeHtml(o.id)}">${texto}</button>`
++  return `<article class="cp-tarjeta cp-recibida tono-${est.tono} cp-tipo-${tipo}" data-oferta="${escapeHtml(o.id)}">
++    ${cab}
++    ${franja}
++    <div class="cp-recibo">
++      <div class="cp-recibo-cartas">${lado(false)}<span class="cp-recibo-fl" aria-hidden="true">${icons.arrowLeftRight(18)}</span>${lado(true)}</div>
++      <ul class="cp-recibo-lineas">${lineas.join('')}</ul>
++    </div>
++    ${resto}
++    ${detalles}
++    <div class="cp-t-pie cp-t-pie-tres">${aceptar}<span class="cp-t-pie-dos">${boton('editar', 'Cambiar algo')}${boton('rechazar', 'No, gracias')}</span></div>
++  </article>`
++}
++
+ // La hoja de «Algo va mal» (1500): qué pasa, una línea y «Avisar». Va en un
+ // `dialog` del documento (no dentro del pop-up del trato, que se cerraría).
+ function abrirProblema(o, nombre, recargar) {
+@@ -1550,6 +1597,7 @@ export async function pintarPropuestasCon(caja, { sesion, otro } = {}) {
+   }
+   const vivas = ofertas.filter(estaViva)
+   estado.ofertas = vivas
++  estado.todas = ofertas
+   caja.dataset.vivas = String(vivas.length)
+   // EN MENSAJES, LA TARJETA DEL TRATO (1269, PINGU eligió la recomendada:
+   // «Responder» sin salir de la conversación). Es la MISMA tarjeta de Cruces →
+@@ -1596,6 +1644,8 @@ const resumenDe = (o, yo) => `Das ${loQueEs(queRecibe(o, o.de === yo ? o.para :
+ // `#oferta-<id>` y sus botones): abierta ocupa la fila entera y enseña el
+ // trato completo.
+ const TIPO_CORTO = { vendo: 'Venta', compro: 'Compra', cambio: 'Cambio' }
++// La versión de antes de una contraoferta (1550), si vino en la misma carga.
++const anteriorDe = (estado, o) => (o.anterior && estado.todas?.find((x) => x.id === o.anterior)) || null
+ function sinTratosHtml() {
+   return `<div class="cp-sin-tratos"><span class="cp-sin-tratos-ico" aria-hidden="true">${icons.refreshCw(16)}</span><p><b>No tienes ningún trato en curso.</b><br>Cuando propongas un cambio, una venta o una compra, o te propongan uno, lo sigues aquí paso a paso.</p></div>`
+ }
+@@ -1628,7 +1678,7 @@ function tratosEnTarjetasHtml(vivas, pasadas, { yo, estado, otroDe, toca, primer
+           <button type="button" class="cp-dlg-ico" data-cp-cerrar aria-label="Cerrar">${icons.x(18)}</button>
+         </header>
+         ${primeraVez && estaViva(o) ? franjaHtml({ recibida: o.estado === 'enviada' && o.de !== yo, frase: 'Arriba, lo que os cambiáis; debajo, en qué paso vais (tócalo para verlos todos) y lo que te toca, con su botón abajo. El «?» te lo cuenta entero.', paso: pasoDeAyuda(o, yo) }) : ''}
+-        ${tarjetaHtml(o, { yo, otro: p, cartaDe: estado.cartaDe, miDir: estado.miDir, misCobros: estado.misCobros, masFuera: true, precios: estado.precios })}
++        ${tarjetaHtml(o, { yo, otro: p, cartaDe: estado.cartaDe, miDir: estado.miDir, misCobros: estado.misCobros, masFuera: true, precios: estado.precios, anterior: anteriorDe(estado, o) })}
+       </dialog>`
+   const tarjeta = (o) => {
+     const p = otroDe(o)
+@@ -1650,7 +1700,7 @@ function tratosEnTarjetasHtml(vivas, pasadas, { yo, estado, otroDe, toca, primer
+     // número del envío, elegir cómo aceptar) abre el trato con su verbo.
+     const verRecibes = recibes.length || queRecibe(o, yo).dinero > 0 || !das.length
+     const pop = dialogo(o, p, est)
+-    const [, accion = '', texto = ''] = /<div class="cp-t-pie"><button[^>]*data-cp-accion="([^"]+)"[^>]*>([\s\S]*?)<\/button>/.exec(pop) || []
++    const [, accion = '', texto = ''] = /<div class="cp-t-pie[^"]*"><button[^>]*data-cp-accion="([^"]+)"[^>]*>([\s\S]*?)<\/button>/.exec(pop) || []
+     const VERBO = { pagado: 'Pagar', enviado: 'Enviarlo', aceptar: 'Verla', direccion: 'Poner tu dirección', cobro: 'Decir cómo cobras' }
+     const hacer = !toca(o) ? `<span class="cp-linea-ver">Ver</span>`
+       : accion === 'lo-tengo' ? `<button type="button" class="btn-primary cp-trato-hacer" data-cp-hacer="lo-tengo" data-oferta="${escapeHtml(o.id)}">${texto}</button>`
+@@ -1787,6 +1837,7 @@ export async function pintarMisCambios(caja, { sesion, tarjetas = false } = {})
+     o.porValorar = Boolean(c && c.hecho_a_at && c.hecho_b_at && !miValoracion(c, yo))
+   }
+   estado.ofertas = ofertas
++  estado.todas = ofertas
+   estado.perfiles = await perfilesDe(ofertas.map((o) => (o.de === yo ? o.para : o.de)))
+   const vivas = ofertas.filter(estaViva)
+   const pasadas = ofertas.filter((o) => !estaViva(o))
+@@ -1824,7 +1875,7 @@ export async function pintarMisCambios(caja, { sesion, tarjetas = false } = {})
+       const est = estadoDe(o, yo, nombreDePersona(p))
+       return `<details class="cp-linea${toca(o) ? ' cp-toca' : ''}" id="oferta-${escapeHtml(o.id)}"${toca(o) ? ' open' : ''}>
+         <summary>${avatarHtml(p)}<span class="cp-linea-texto"><b>${escapeHtml(tituloDe(o, yo, nombreDePersona(p)))}</b><small>${escapeHtml(resumenDe(o, yo))}</small>${est.frase ? `<small class="cp-linea-frase">${escapeHtml(est.frase)}</small>` : ''}</span><span class="cp-estado tono-${est.tono}">${escapeHtml(est.texto)}</span><span class="cp-linea-ver" aria-hidden="true">Ver</span></summary>
+-        <div class="cp-con"><a class="cp-con-quien" href="${escapeHtml(profileUrl(p))}">${avatarHtml(p)}<span>${escapeHtml(nombreDePersona(p))}</span></a>${o.conversacion ? `<a class="link-btn" href="/mensajes.html?c=${escapeHtml(o.conversacion)}">Escribirle</a>` : ''}</div>${tarjetaHtml(o, { yo, otro: p, cartaDe: estado.cartaDe, miDir: estado.miDir, misCobros: estado.misCobros, precios: estado.precios })}
++        <div class="cp-con"><a class="cp-con-quien" href="${escapeHtml(profileUrl(p))}">${avatarHtml(p)}<span>${escapeHtml(nombreDePersona(p))}</span></a>${o.conversacion ? `<a class="link-btn" href="/mensajes.html?c=${escapeHtml(o.conversacion)}">Escribirle</a>` : ''}</div>${tarjetaHtml(o, { yo, otro: p, cartaDe: estado.cartaDe, miDir: estado.miDir, misCobros: estado.misCobros, precios: estado.precios, anterior: anteriorDe(estado, o) })}
+       </details>`
+     }).join('')}
+     ${pasadas.length ? `<details class="cp-pasadas"${pasadas.some((o) => o.porValorar) ? ' open' : ''}><summary>Los anteriores · ${pasadas.length}</summary><ul>${pasadas.map((o) => {
+diff --git a/normas/coleccion.md b/normas/coleccion.md
+index c9e1869e..3e18d459 100644
+--- a/normas/coleccion.md
++++ b/normas/coleccion.md
+@@ -771,3 +771,10 @@
+   avisos de cruces dicen QUIÉN (`@iker da una carta que buscas`) y hay el del
+   otro lado, «busca una carta que das» (`deseos_avisar`, uno por carta sin
+   leer); un aviso de cruces nuevo sigue esa forma y lleva su ancla.
++- **La propuesta que te llega es la tarjeta del repaso** (tanda 1550, PINGU
++  eligió la A de «Repaso de la web»): `recibidaHtml`, con «Te da ⇄ Le das», una
++  línea con icono por cosa y abajo Aceptar · Cambiar algo · No, gracias. Sin el
++  camino de pasos: hasta aceptarla no hay trato. Lo que cambió desde la versión
++  anterior lo dice `cambiosDesde` en una franja, con lo de antes tachado. Una
++  cosa nueva que se proponga (un dato del trato) sale también como línea aquí y
++  en `cambiosDesde`, o la otra persona no se entera de que la cambiaste.
+diff --git a/novedades.json b/novedades.json
+index c1608a55..c0a6dec8 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,7 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2026-12-09", "tipo": "mejora", "texto": "Cuando te mandan una propuesta, la ves como un recibo: lo que te da, lo que le das, cómo se paga y cómo os lo dais, con tres botones: Aceptar, Cambiar algo o No, gracias. Si te la han cambiado, arriba ves qué ha cambiado.", "enlace": "/mi-coleccion?ver=cambios" },
+     { "fecha": "2026-12-09", "tipo": "mejora", "texto": "Proponer un cambio, una venta o una compra va ahora paso a paso: qué os dais, el precio (lo escribes tú o eliges 100, 90 u 80 % de Cardmarket), cómo se paga, cómo os lo dais y un repaso final. Una pregunta por pantalla, con iconos.", "enlace": "/mi-coleccion?ver=cambios" },
+     { "fecha": "2026-12-09", "tipo": "mejora", "texto": "En Cruces, cada tarjeta dice lo que es: «Te compra», «Te vende» o «Cambiáis». Si solo te compra o te vende, ves sus cartas y lo que pagaríais, y en un cambio, cuáles valen más. Y puedes filtrar por cada tipo.", "enlace": "/mi-coleccion?ver=cambios" },
+     { "fecha": "2026-12-08", "tipo": "arreglo", "texto": "En Deseos y cambios del móvil, Mercado, Quiero, Doy y Cruces caben ahora en la fila de arriba, con sus iconos: cada número va en una chapita en la esquina y Cruces ya no queda escondida a la derecha.", "enlace": "/mi-coleccion?ver=cambios" },
 -- 
 2.43.0
 

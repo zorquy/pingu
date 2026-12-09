@@ -152,7 +152,7 @@ for (const movil of [true, false]) {
   await tarjeta.locator('summary').click()
   await page.waitForTimeout(500)
   const dlg = page.locator('#msgPropuestas dialog.cp-trato-dialogo[open]')
-  check('tocarla abre su pop-up aquí mismo, con los botones y el «?»', (await dlg.count()) === 1 && (await dlg.locator('[data-cp-ayuda]').count()) === 1 && (await dlg.locator('.cp-t-acciones button').count()) >= 1 && page.url().includes('/mensajes'), page.url())
+  check('tocarla abre su pop-up aquí mismo, con los botones y el «?»', (await dlg.count()) === 1 && (await dlg.locator('[data-cp-ayuda]').count()) === 1 && (await dlg.locator('[data-cp-accion]').count()) >= 1 && page.url().includes('/mensajes'), page.url())
   if (CAPS) await page.screenshot({ path: `${CAPS}/1269-${movil ? 'movil' : 'pc'}-popup.png` })
   await page.keyboard.press('Escape')
   await page.waitForTimeout(300)

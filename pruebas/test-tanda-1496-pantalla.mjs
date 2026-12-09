@@ -155,7 +155,8 @@ check('el camino dice cuánto va (la venta sin comprobar, como la compra; la rec
   await page.locator('#oferta-o4 > summary').click()
   await page.waitForTimeout(900)
   const d4 = page.locator('#oferta-o4 dialog.cp-trato-dialogo')
-  check('«Elige el envío y acepta»: Aceptar abajo; Contraoferta y Rechazar a la vista', (await letras(d4.locator('.cp-t-ahora-tit'))) === 'Elige el envío y acepta' && (await d4.locator('.cp-t-pie [data-cp-accion="aceptar"]').isVisible()) && (await d4.locator('.cp-t-ahora [data-cp-accion]').evaluateAll((bs) => bs.map((b) => b.textContent).join())) === 'Contraoferta,Rechazar')
+  // Desde la 1550 la recibida es la tarjeta del repaso con sus tres botones abajo.
+  check('la recibida: Aceptar, Cambiar algo y No, gracias, abajo', (await d4.locator('.cp-recibida').count()) === 1 && (await d4.locator('.cp-t-pie [data-cp-accion="aceptar"]').isVisible()) && (await d4.locator('.cp-t-pie [data-cp-accion]').evaluateAll((bs) => bs.map((b) => b.textContent).join())) === 'Aceptar,Cambiar algo,No, gracias')
   await page.keyboard.press('Escape')
   await page.waitForTimeout(400)
   check('sin errores', errores.length === 0, errores.join(' | '))
