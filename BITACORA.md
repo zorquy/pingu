@@ -4,6 +4,31 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-09 (787) — PINGU-Claude (1549 — Proponer paso a paso)
+
+**Hecho**: PINGU, «sigue» tras la 1548. El editor de propuestas
+(js/cambio-propuesta.js) ya no es una pantalla con todo: Cartas («¿Qué os
+dais?», bandejas de fotos, un «+» por lado, tocar una carta para su precio o
+quitarla), Precio (venta/compra: el hueco grande para escribir y 100/90/80 %;
+cambio: «¿Cuadra?» con quién paga la diferencia), Pago (Bizum, PayPal, En mano,
+Otro, con icono; solo si hay dinero), Envío (correo con su tipo y precio
+calculados, o en mano) y Repasar (una línea por cosa con «Cambiar» y el
+botón que dice lo que mandas). Sin pestañas Cambio/Le vendo/Le compro: lo
+dicen las cartas. Lo que se guarda es igual: sin SQL. Dos fallos de verdad que
+cazaron las pruebas: en el móvil la hoja de elegir no llegaba al borde, y
+escribir un precio y tocar «Listo»/«Siguiente» sin salir del campo perdía el
+toque (el pie ahora es siempre el mismo botón y el repintado va después).
+
+**Ficheros**: `js/cambio-propuesta.js`, `css/cambio-propuesta.css`,
+`js/icons.js` (plus, smartphone, wallet, banknote), `normas/coleccion.md`,
+`SCHEMA.md`, `novedades.json`. Pruebas (rama pruebas): nueva
+`test-tanda-1549-pantalla.mjs`; adaptadas 942, 1045, 1098–1103, 1105–1110,
+1238, 1241 y 1269. Portada: 131,6 KB de 170.
+
+**Pendiente**: sin subir (con la 1548). Queda la tanda 3: la propuesta que te
+llega con la misma tarjeta del repaso («Aceptar · Cambiar algo · No,
+gracias») y repasar el PC. Sin SQL.
+
 ## 2026-12-09 (786) — PINGU-Claude (1548 — Cruces: cada tarjeta dice lo que es)
 
 **Hecho**: PINGU, con la captura de Cruces («hay un problema: le das…»; las

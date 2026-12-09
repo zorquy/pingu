@@ -153,7 +153,7 @@ export async function abrirPropuesta({ sesion, otro, prefill = {}, anterior = nu
   hojaInyectada('css/cambio-propuesta.css')
   const d = dialogo()
   const yo = sesion.user.id
-  ed = { yo, otro, anterior, alEnviar, items: [], dinero: { cantidad: 0, pagaYo: false, como: null }, nota: '', vista: 'principal', cargando: true, error: null, modo: 'cambio', envio: anterior?.envio || 'correo', pct: null, modoPedido: prefill.modo || null, adjuntar: true, adjuntarCobro: true }
+  ed = { yo, otro, anterior, alEnviar, items: [], dinero: { cantidad: 0, pagaYo: false, como: null }, nota: '', vista: 'principal', paso: 'cartas', pintado: null, cargando: true, error: null, modo: 'cambio', envio: anterior?.envio || 'correo', pct: null, modoPedido: prefill.modo || null, adjuntar: true, adjuntarCobro: true }
   pintarCabecera()
   $('cpCuerpo').innerHTML = '<div class="skeleton cp-esqueleto"></div>'
   if (!d.open) d.showModal()
@@ -181,8 +181,11 @@ export async function abrirPropuesta({ sesion, otro, prefill = {}, anterior = nu
       it.precioCm = valorDeCopia(precios, it)
       if (it.precio == null) it.precio = it.precioCm
     }
-    // Cambio, venta o compra: lo que dice el cruce (o quien lo pide).
-    ed.modo = ed.modoPedido || tipoDe(ed.items)
+    // Quien pide una venta o una compra (el Mercado) se queda con ese lado; lo
+    // demás lo dicen las cartas (1549: ya no hay pestañas).
+    if (ed.modoPedido === 'vendo' && ed.items.some((it) => it.mia)) ed.items = ed.items.filter((it) => it.mia)
+    if (ed.modoPedido === 'compro' && ed.items.some((it) => !it.mia)) ed.items = ed.items.filter((it) => !it.mia)
+    ed.modo = ed.items.length ? tipoDe(ed.items) : (ed.modoPedido || 'cambio')
   } catch (err) {
     if (ed) ed.error = mensajeDe(err)
   }
@@ -240,67 +243,36 @@ function itemsDeAnterior(o) {
 
 function pintarCabecera() {
   const p = ed.otro
-  $('cpCab').innerHTML = `${avatarHtml(p, 'mini-avatar cp-cab-avatar')}
-    <div class="cp-cab-texto"><h2 id="cpTitulo">${ed.anterior ? 'Cambiar la propuesta' : `Propuesta para ${escapeHtml(nombreDePersona(p))}`}</h2>
+  $('cpCab').innerHTML = `<button type="button" class="cp-atras" id="cpAtras" data-cp="atras" aria-label="Paso anterior" hidden>${icons.chevronLeft(20)}</button>${avatarHtml(p, 'mini-avatar cp-cab-avatar')}
+    <div class="cp-cab-texto"><h2 id="cpTitulo">${ed.anterior ? 'Cambiar la propuesta' : `Proponer a ${escapeHtml(nombreDePersona(p))}`}</h2>
     <p class="mc-confianza" data-confianza="${escapeHtml(p.id)}"></p></div>
     <button type="button" class="cp-ayuda" data-cp="ayuda" title="Cómo funciona un trato">${icons.helpCircle(16)}<span>Cómo funciona</span></button>
     <button type="button" class="cp-cerrar" data-cp="cerrar" aria-label="Cerrar">✕</button>`
   import('./cambios-hechos.js').then((m) => m.ponerConfianza($('cpCab'))).catch(() => {})
 }
 
-function itemHtml(it) {
-  const c = ed.cartaDe?.(it)
-  const nombre = c ? nombreDeCarta(c) : it.card_id
-  const idiomas = it.pedida
-    ? `<select class="cp-idioma" data-cp-idioma="${it.key}" aria-label="Idioma que le pides">${IDIOMAS.filter((i) => (i.id !== 'ja' || it.market === 'JP') && (i.id !== 'nl' || it.idioma === 'nl')).map((i) => `<option value="${i.id}"${i.id === it.idioma ? ' selected' : ''}>${escapeHtml(i.nombre)}</option>`).join('')}</select>`
-    : ''
-  return `<li class="cp-item${it.pedida ? ' pedida' : ''}" data-cp-item="${it.key}">
-    ${miniHtml(c, it)}
-    <span class="cp-item-txt">
-      <b>${escapeHtml(nombre)}</b>
-      <small>${escapeHtml(setDe(c))}</small>
-      <small>${it.pedida ? `Se la pides · ${idiomas}` : escapeHtml(senasDe(it))}</small>
-    </span>
-    <span class="cp-item-der">
-      <span class="cp-precio-caja">${it.precioCm != null && it.precio != null && Math.abs(it.precio - it.precioCm) >= 0.005 ? `<s title="Cardmarket hoy">${escapeHtml(euros(it.precioCm))}</s>` : ''}<label class="cp-precio-campo"><input type="number" min="0" max="100000" step="0.01" inputmode="decimal" data-cp-precio="${it.key}" value="${it.precio == null ? '' : it.precio}" placeholder="—" aria-label="Precio de ${escapeHtml(nombre)}${it.cantidad > 1 ? ' (cada una)' : ''}" /> €</label></span>
-      ${it.max > 1 ? `<span class="cp-paso"><button type="button" data-cp-menos="${it.key}" aria-label="Una menos"${it.cantidad <= 1 ? ' disabled' : ''}>−</button><span>${it.cantidad}</span><button type="button" data-cp-mas="${it.key}" aria-label="Una más"${it.cantidad >= it.max ? ' disabled' : ''}>+</button></span>` : ''}
-      <button type="button" class="cp-quitar" data-cp-quitar="${it.key}" aria-label="Quitar ${escapeHtml(nombre)}">✕</button>
-    </span>
-  </li>`
-}
-
-// El dinero, como una línea más del lado que lo da (1098): «Te da» con solo
-// dinero decía «Todavía nada».
-function dineroItem(loPagoYo) {
-  const { cantidad, pagaYo, como } = ed.dinero
-  if (!(cantidad > 0) || pagaYo !== loPagoYo) return ''
-  return `<li class="cp-item cp-item-din"><span class="cp-item-txt"><b>${loPagoYo ? 'Le pagas' : 'Te paga'} ${escapeHtml(euros(cantidad))}</b><small>${como ? escapeHtml(nombreDeComo(como)) : 'Cómo, abajo'}</small></span></li>`
-}
+// ── Los pasos (1549, PINGU: «mejor ir eligiendo paso a paso en vez de una
+// pantalla gigante… con iconos para que sea más visual»): Cartas, Precio, Pago
+// (solo si hay dinero), Envío y Repasar. Qué es (cambio, venta, compra) sale de
+// las cartas: ya no hay pestañas.
+const NOMBRE_DE_PASO = { cartas: 'Cartas', precio: 'Precio', pago: 'Pago', envio: 'Envío', repaso: 'Repasar' }
+const pasosDelEditor = () => ['cartas', 'precio', ...(ed.dinero.cantidad > 0 ? ['pago'] : []), 'envio', 'repaso']
+const ICONO_DE_COMO = { bizum: 'smartphone', paypal: 'wallet', mano: 'banknote', otro: 'moreHorizontal' }
+const LEMA_DE_COMO = { bizum: 'Al momento', paypal: 'Amigos y familia', mano: 'En efectivo', otro: 'Lo habláis' }
+const CHAPA_DEL_MODO = { cambio: ['arrowLeftRight', 'Es un cambio'], vendo: ['tag', 'Es una venta'], compro: ['store', 'Es una compra'] }
+const laOLas = (n) => (n === 1 ? 'la' : 'las')
 
 function balanceActual() {
   return balanceDe(ed.items, ed.dinero)
 }
 
 const sumaDePrecios = (items) => Math.round(items.reduce((n, it) => n + (it.precio == null ? 0 : Number(it.precio) * (it.cantidad || 1)), 0) * 100) / 100
-const MODOS = [['cambio', 'Cambio'], ['vendo', 'Le vendo'], ['compro', 'Le compro']]
 
 // En una venta o una compra el dinero ES el precio de las cartas (1099): se
 // sigue de lo que diga cada una.
 function dineroDelModo() {
   if (ed.modo === 'vendo') ed.dinero = { ...ed.dinero, cantidad: sumaDePrecios(ed.items.filter((it) => it.mia)), pagaYo: false }
   if (ed.modo === 'compro') ed.dinero = { ...ed.dinero, cantidad: sumaDePrecios(ed.items.filter((it) => !it.mia)), pagaYo: true }
-}
-
-function ladoEditorHtml(mia, titulo, total, b) {
-  const items = ed.items.filter((it) => it.mia === mia)
-  const botones = mia
-    ? '<button type="button" class="btn-secondary" data-cp-elegir="doy">+ De las que doy</button><button type="button" class="link-btn" data-cp-elegir="mias">+ Otra de mi colección</button>'
-    : '<button type="button" class="btn-secondary" data-cp-elegir="suyas">+ De las que da</button><button type="button" class="link-btn" data-cp-elegir="pedir">+ Pedirle otra</button>'
-  return `<section class="cp-lado" aria-label="${escapeHtml(titulo)}">
-    <div class="cp-lado-cab"><h3>${escapeHtml(titulo)}</h3><b>${escapeHtml(euros(total))}</b></div>
-    <ul class="cp-items">${items.map(itemHtml).join('') + (ed.modo === 'cambio' ? dineroItem(mia) : '') || '<li class="cp-vacio">Todavía nada.</li>'}</ul>
-    <div class="cp-anadir">${botones}</div>
-  </section>`
 }
 
 // «Certificado · 7,06 €»: un envío en una línea.
@@ -311,30 +283,6 @@ const porQue = (e) => (e.tipo === 'normal' ? `vale ${euros(e.valor)}: carta ordi
 // El envío del editor, calculado con lo que lleva (1108).
 function enviosDelEditor() {
   return enviosDe(ed.items, { yo: ed.yo, otro: ed.otro.id, dinero: ed.dinero.cantidad })
-}
-
-function envioHtml(nombre) {
-  const envios = enviosDelEditor()
-  const mio = envios.find((e) => e.quien === ed.yo)
-  const suyo = envios.find((e) => e.quien !== ed.yo)
-  const ayuda = ed.envio === 'mano'
-    ? 'Os lo dais en mano: sin envío.'
-    : !envios.length
-      ? 'El envío se calcula con lo que mandéis: hasta 25 €, carta ordinaria; si no, certificado.'
-      : ed.modo === 'vendo' && mio
-        ? `${envioCorto(mio)} (${porQue(mio)}). Lo paga ${nombre}.`
-        : ed.modo === 'compro' && suyo
-          ? `${envioCorto(suyo)} (${porQue(suyo)}). Lo pagas tú.`
-          : `${mio ? `Tú mandas ${envioCorto(mio).toLowerCase()}` : ''}${mio && suyo ? ' · ' : ''}${suyo ? `${nombre} te manda ${envioCorto(suyo).toLowerCase()}` : ''}. Cada uno paga lo que manda.`
-  return `<section class="cp-envio" aria-label="Envío">
-    <h3>Envío</h3>
-    <div class="cp-chips" role="group" aria-label="Cómo os lo dais">
-      <button type="button" class="cp-chip" data-cp-envio="correo" aria-pressed="${ed.envio === 'correo'}">Por correo</button>
-      <button type="button" class="cp-chip" data-cp-envio="mano" aria-pressed="${ed.envio === 'mano'}">En mano</button>
-    </div>
-    <p class="subtext">${escapeHtml(ayuda)}</p>
-    ${adjuntarHtml(nombre)}
-  </section>`
 }
 
 // Tu dirección con la propuesta (1102): si te mandan cartas por correo, la
@@ -355,82 +303,217 @@ function adjuntarCobroHtml(nombre) {
   return `<label class="cp-adjuntar"><input type="checkbox" data-cp-adjuntar-cobro${ed.adjuntarCobro ? ' checked' : ''}><span>Adjuntar mi ${escapeHtml(c.nombre)} <small>${escapeHtml(datoBonito(ed.dinero.como, dato))}. ${escapeHtml(nombre)} lo verá solo si acepta.</small></span></label>`
 }
 
+const notaHtml = (texto) => `<p class="cp-nota-info">${icons.info(15)}<span>${escapeHtml(texto)}</span></p>`
+
+// La barra de pasos: cada uno se toca para volver (o saltar) a él.
+function progresoHtml() {
+  const pasos = pasosDelEditor().filter((p) => p !== 'repaso')
+  const ahora = ed.paso === 'repaso' ? pasos.length : pasos.indexOf(ed.paso)
+  return `<nav class="cp-prog" aria-label="Pasos" style="--pasos:${pasos.length}">${pasos.map((p, i) => `<button type="button" data-cp-ir="${p}" class="${i <= ahora ? 'on' : ''}"${p === ed.paso ? ' aria-current="step"' : ''}><i></i><span>${NOMBRE_DE_PASO[p]}</span></button>`).join('')}</nav>`
+}
+
+function cartaEnTiraHtml(it) {
+  const c = ed.cartaDe?.(it)
+  const nombre = c ? nombreDeCarta(c) : it.card_id
+  const precio = it.precio == null ? 'sin precio' : euros(it.precio)
+  return `<li><button type="button" class="cp-tira-carta${it.pedida ? ' pedida' : ''}" data-cp-carta="${it.key}" aria-label="${escapeHtml(`${nombre}${it.cantidad > 1 ? ` (${it.cantidad})` : ''} · ${precio}${it.pedida ? ' · se la pides' : ''}. Tócala para cambiarla`)}">${miniHtml(c, it)}${it.cantidad > 1 ? `<em class="cp-tira-n">×${it.cantidad}</em>` : ''}<small>${escapeHtml(it.precio == null ? 'Sin precio' : euros(it.precio))}</small></button></li>`
+}
+
+function bandejaHtml(mia) {
+  const nombre = nombreDePersona(ed.otro)
+  const items = ed.items.filter((it) => it.mia === mia)
+  const total = sumaDePrecios(items)
+  const quien = mia ? '<span class="mini-avatar cp-tu" aria-hidden="true">Tú</span>' : avatarHtml(ed.otro)
+  const elegir = mia ? 'doy' : 'suyas'
+  return `<section class="cp-bandeja" aria-label="${mia ? 'Le das' : 'Te da'}">
+    <div class="cp-bandeja-cab">${quien}<span>${mia ? 'Le das' : 'Te da'}</span>${total ? `<b>${escapeHtml(euros(total))}</b>` : ''}</div>
+    ${items.length
+      ? `<ul class="cp-tira">${items.map(cartaEnTiraHtml).join('')}<li><button type="button" class="cp-tira-mas" data-cp-elegir="${elegir}" aria-label="${mia ? 'Añadir otra tuya' : `Añadir otra de ${escapeHtml(nombre)}`}">${icons.plus(22)}</button></li></ul>`
+      : `<button type="button" class="cp-vacia" data-cp-elegir="${elegir}">${icons.plus(20)}<span>${mia ? 'Nada. Toca para añadir una tuya' : 'Nada. Toca para pedirle una carta'}</span></button>`}
+  </section>`
+}
+
+function pasoCartas() {
+  const [ico, texto] = CHAPA_DEL_MODO[ed.modo]
+  return `<p class="cp-preg">¿Qué os dais?</p>
+    ${bandejaHtml(false)}
+    <div class="cp-cruz" aria-hidden="true"><span>${icons.arrowLeftRight(16)}</span></div>
+    ${bandejaHtml(true)}
+    ${ed.items.length ? `<p class="cp-es"><span class="cp-es-chapa" data-modo="${ed.modo}">${icons[ico](14)}${texto}</span></p>` : ''}
+    ${ed.items.length ? '<p class="subtext cp-centro">Toca una carta para cambiar su precio o quitarla.</p>' : ''}`
+}
+
+function pasoPrecio() {
+  const nombre = nombreDePersona(ed.otro)
+  if (ed.modo !== 'cambio') {
+    const vendo = ed.modo === 'vendo'
+    const lado = ed.items.filter((it) => it.mia === vendo)
+    const n = lado.reduce((a, it) => a + (it.cantidad || 1), 0)
+    const cm = sumaDePrecios(lado.map((it) => ({ ...it, precio: it.precioCm })))
+    const sinPrecio = lado.filter((it) => it.precio == null).length
+    const redondo = totalRedondo(ed.dinero.cantidad)
+    return `<p class="cp-preg">¿Por cuánto se ${laOLas(n)} ${vendo ? 'vendes' : 'compras'}?</p>
+      <label class="cp-hueco"><span class="sr-only">Precio total</span><input type="number" id="cpTotal" min="0" max="100000" step="0.01" inputmode="decimal" value="${ed.dinero.cantidad ? (Number.isInteger(ed.dinero.cantidad) ? ed.dinero.cantidad : ed.dinero.cantidad.toFixed(2)) : ''}" placeholder="0"${lado.length ? '' : ' disabled'} /><span class="cp-hueco-eur">€</span>${icons.edit(18)}</label>
+      <p class="cp-ref"><span>${cm ? `Cardmarket: ${escapeHtml(euros(cm))}` : 'Sin precio en Cardmarket'}</span><span>Escribe el que quieras</span></p>
+      ${cm ? `<div class="cp-atajos" role="group" aria-label="Sobre Cardmarket">${[100, 90, 80].map((p) => `<button type="button" data-cp-pct="${p}" aria-pressed="${ed.pct === p}"><b>${escapeHtml(euros(Math.round(cm * p) / 100))}</b><small>${p} %</small></button>`).join('')}</div>` : ''}
+      ${lado.length && Math.abs(redondo - ed.dinero.cantidad) >= 0.005 ? `<button type="button" class="cp-chip cp-redondear" data-cp-redondear>Redondear a ${escapeHtml(euros(redondo))}</button>` : ''}
+      ${lado.length > 1 ? `<ul class="cp-porcarta">${lado.map((it) => { const c = ed.cartaDe?.(it); return `<li><button type="button" data-cp-carta="${it.key}">${miniHtml(c, it)}<span>${escapeHtml(c ? nombreDeCarta(c) : it.card_id)}${it.cantidad > 1 ? ` ×${it.cantidad}` : ''}</span><em>${escapeHtml(it.precio == null ? 'sin precio' : euros(it.precio))}</em>${icons.edit(15)}</button></li>` }).join('')}</ul>` : ''}
+      ${sinPrecio ? notaHtml(`${sinPrecio === 1 ? 'Una carta no tiene precio' : `${sinPrecio} cartas no tienen precio`}: escribe el tuyo.`) : ''}
+      ${!ed.items.some((it) => it.mia !== vendo) && vendo && !ed.anterior ? notaHtml(`${nombre} no da nada de tu lista: le ofreces las cartas a cambio de dinero.`) : ''}`
+  }
+  // Un cambio: ¿cuadra? Con lo que vale cada lado y quién pone la diferencia.
+  const solo = balanceDe(ed.items, {})
+  const dif = Math.round((solo.das - solo.recibes) * 100) / 100
+  const frase = Math.abs(dif) < 0.5 ? 'Valen lo mismo' : dif > 0 ? `Tus cartas valen <b>${escapeHtml(euros(dif))}</b> más` : `Las suyas valen <b>${escapeHtml(euros(-dif))}</b> más`
+  const sugerido = dineroQueCuadra(ed.items)
+  const paga = ed.dinero.cantidad > 0 ? (ed.dinero.pagaYo ? 'yo' : 'otro') : (ed.pagaElegido || 'nadie')
+  const plato = (mia) => {
+    const items = ed.items.filter((it) => it.mia === mia)
+    return `<div class="cp-plato${(mia ? dif > 0.5 : dif < -0.5) ? ' pesa' : ''}"><small>${mia ? 'Le das' : 'Te da'}</small><span class="cp-plato-cartas">${items.slice(0, 3).map((it) => miniHtml(ed.cartaDe?.(it), it)).join('')}${items.length > 3 ? `<em>+${items.length - 3}</em>` : ''}</span><b>${escapeHtml(euros(sumaDePrecios(items)))}</b></div>`
+  }
+  const opc = (id, ico, titulo, lema) => `<div class="cp-opc${paga === id ? ' on' : ''}"><button type="button" data-cp-paga="${id}" aria-pressed="${paga === id}"><span class="cp-opc-ico">${icons[ico](20)}</span><span class="cp-opc-txt"><b>${escapeHtml(titulo)}</b>${lema ? `<small>${escapeHtml(lema)}</small>` : ''}</span></button>${paga === id && id !== 'nadie' ? `<label class="cp-opc-hueco"><span class="sr-only">Cuánto</span><input type="number" id="cpDinero" min="0" max="100000" step="0.01" inputmode="decimal" value="${ed.dinero.cantidad ? (Number.isInteger(ed.dinero.cantidad) ? ed.dinero.cantidad : ed.dinero.cantidad.toFixed(2)) : ''}" placeholder="0" /> €</label>` : ''}</div>`
+  const otro = opc('otro', 'coins', `Que ${nombre} te pague`, sugerido.cantidad > 0 && !sugerido.pagaYo ? `La diferencia: ${euros(sugerido.cantidad)}` : '')
+  const yo = opc('yo', 'coins', 'Le pagas tú', sugerido.cantidad > 0 && sugerido.pagaYo ? `La diferencia: ${euros(sugerido.cantidad)}` : '')
+  const nadie = opc('nadie', 'checkCircle', 'Así está bien', 'Sin dinero')
+  return `<p class="cp-preg">¿Cuadra el cambio?</p>
+    <div class="cp-platos">${plato(false)}${plato(true)}</div>
+    <p class="cp-frase">${frase}</p>
+    <div class="cp-opcs" role="group" aria-label="Quién pone dinero">${dif > 0.5 ? otro + nadie + yo : dif < -0.5 ? yo + nadie + otro : nadie + otro + yo}</div>
+    ${solo.sinPrecio ? notaHtml(`${solo.sinPrecio === 1 ? 'Una carta no tiene precio' : `${solo.sinPrecio} cartas no tienen precio`}: no cuentan en la cuenta. Tócala en Cartas para ponérselo.`) : ''}`
+}
+
+function pasoPago() {
+  const nombre = nombreDePersona(ed.otro)
+  const cuanto = euros(ed.dinero.cantidad)
+  return `<p class="cp-preg">${ed.dinero.pagaYo ? `¿Cómo le pagas los ${escapeHtml(cuanto)}?` : `¿Cómo te paga los ${escapeHtml(cuanto)}?`}</p>
+    <div class="cp-losas" role="group" aria-label="${ed.dinero.pagaYo ? 'Cómo le pagas' : 'Cómo te paga'}">${COMOS.map((c) => `<button type="button" class="cp-losa" data-cp-como="${c.id}" aria-pressed="${ed.dinero.como === c.id}"><span class="cp-losa-ico">${icons[ICONO_DE_COMO[c.id]](26)}</span><b>${escapeHtml(c.nombre)}</b><small>${LEMA_DE_COMO[c.id]}</small></button>`).join('')}</div>
+    ${adjuntarCobroHtml(nombre)}
+    ${notaHtml('PokeDoc no toca el dinero: os lo pagáis vosotros. Si no lo tienes claro, sáltalo y lo habláis.')}`
+}
+
+function pasoEnvio() {
+  const nombre = nombreDePersona(ed.otro)
+  const envios = enviosDelEditor()
+  const mio = envios.find((e) => e.quien === ed.yo)
+  const suyo = envios.find((e) => e.quien !== ed.yo)
+  const n = ed.items.filter((it) => it.mia === (ed.modo === 'vendo')).reduce((a, it) => a + (it.cantidad || 1), 0)
+  const preg = ed.modo === 'vendo' ? `¿Cómo se ${laOLas(n)} das?` : ed.modo === 'compro' ? `¿Cómo te ${laOLas(n)} da?` : '¿Cómo os lo dais?'
+  const correo = ed.modo === 'vendo' && mio ? `${envioCorto(mio)} · lo paga ${nombre}`
+    : ed.modo === 'compro' && suyo ? `${envioCorto(suyo)} · lo pagas tú`
+      : envios.length ? `${mio ? `Tú mandas ${envioCorto(mio).toLowerCase()}` : ''}${mio && suyo ? ' · ' : ''}${suyo ? `${nombre} te manda ${envioCorto(suyo).toLowerCase()}` : ''}` : 'Ordinario o certificado, según lo que vale'
+  const elegido = ed.modo === 'vendo' ? mio : ed.modo === 'compro' ? suyo : null
+  const losa = (id, ico, titulo, lema) => `<button type="button" class="cp-losa cp-losa-ancha" data-cp-envio="${id}" aria-pressed="${ed.envio === id}"><span class="cp-losa-ico">${icons[ico](24)}</span><span class="cp-losa-txt"><b>${titulo}</b><small>${escapeHtml(lema)}</small></span></button>`
+  return `<p class="cp-preg">${preg}</p>
+    <div class="cp-losas" role="group" aria-label="Cómo os lo dais">${losa('correo', 'mail', 'Por correo', correo)}${losa('mano', 'mapPin', 'En mano', 'Quedáis en persona')}</div>
+    ${ed.envio === 'correo' ? notaHtml(elegido ? `Va ${TIPO_DE_ENVIO[elegido.tipo].toLowerCase()} porque ${porQue(elegido)}. Hasta ${ORDINARIO_HASTA} €, ordinario; si no, certificado.` : envios.length ? `Cada uno paga lo que manda. Hasta ${ORDINARIO_HASTA} €, carta ordinaria; si no, certificado.` : `Hasta ${ORDINARIO_HASTA} €, carta ordinaria; si no, certificado. Sale solo con lo que mandéis.`) : ''}
+    ${adjuntarHtml(nombre)}`
+}
+
+// Lo que se lleva cada uno, para el repaso: sus cartas y, si paga, el dinero.
+function ladoDelRecibo(mia) {
+  const items = ed.items.filter((it) => it.mia === mia)
+  const dinero = ed.dinero.cantidad > 0 && ed.dinero.pagaYo === mia ? euros(ed.dinero.cantidad) : ''
+  return `<div class="cp-recibo-lado"><small>${mia ? 'Le das' : 'Te da'}</small>${items.length ? `<span class="cp-plato-cartas">${items.slice(0, 3).map((it) => miniHtml(ed.cartaDe?.(it), it)).join('')}${items.length > 3 ? `<em>+${items.length - 3}</em>` : ''}</span>` : ''}${dinero ? `<b>${items.length ? '+ ' : ''}${escapeHtml(dinero)}</b>` : ''}${!items.length && !dinero ? '<span class="subtext">Nada</span>' : ''}</div>`
+}
+
+function pasoRepaso() {
+  const env = ed.envio === 'mano' ? null : (ed.modo === 'vendo' ? enviosDelEditor().find((e) => e.quien === ed.yo) : ed.modo === 'compro' ? enviosDelEditor().find((e) => e.quien !== ed.yo) : null)
+  const linea = (paso, ico, titulo, valor) => `<li class="cp-recibo-linea">${icons[ico](17)}<span>${titulo}</span><b>${escapeHtml(valor)}</b><button type="button" class="link-btn" data-cp-ir="${paso}">Cambiar</button></li>`
+  const n = ed.items.reduce((a, it) => a + (it.cantidad || 1), 0)
+  const dinero = ed.modo === 'cambio'
+    ? (ed.dinero.cantidad > 0 ? `${ed.dinero.pagaYo ? 'Le pagas' : 'Te paga'} ${euros(ed.dinero.cantidad)}` : 'Sin dinero')
+    : euros(ed.dinero.cantidad)
+  return `<p class="cp-preg">Repasa y envía</p>
+    <div class="cp-recibo">
+      <div class="cp-recibo-cartas">${ladoDelRecibo(false)}<span class="cp-recibo-fl" aria-hidden="true">${icons.arrowLeftRight(18)}</span>${ladoDelRecibo(true)}</div>
+      <ul class="cp-recibo-lineas">
+        ${linea('cartas', 'cards', 'Cartas', `${n} ${n === 1 ? 'carta' : 'cartas'}`)}
+        ${linea('precio', 'tag', ed.modo === 'cambio' ? 'Dinero' : 'Precio', dinero)}
+        ${ed.dinero.cantidad > 0 ? linea('pago', ICONO_DE_COMO[ed.dinero.como] || 'coins', 'Pago', ed.dinero.como ? nombreDeComo(ed.dinero.como) : 'Lo habláis') : ''}
+        ${linea('envio', ed.envio === 'mano' ? 'mapPin' : 'mail', 'Envío', ed.envio === 'mano' ? 'En mano' : env ? envioCorto(env) : 'Por correo')}
+      </ul>
+    </div>
+    <label class="cp-nota-campo"><span class="sr-only">Mensaje (opcional)</span><textarea id="cpNota" maxlength="500" rows="2" placeholder="Añade un mensaje (si quieres)">${escapeHtml(ed.nota || '')}</textarea></label>`
+}
+
+// El botón de abajo: «Siguiente» en cada paso y lo que mandas en el último.
+function textoDeEnviar() {
+  if (ed.modo === 'cambio') return ed.anterior ? 'Mandar la contraoferta' : 'Enviar propuesta'
+  const lote = ed.envio === 'correo' ? enviosDelEditor()[0] : null
+  const conEnvio = lote ? ` + ${euros(lote.precio)} de envío` : ed.envio === 'correo' ? ' + envío' : ''
+  if (ed.anterior) return `Mandar la contraoferta · ${euros(ed.dinero.cantidad)}${conEnvio}`
+  return ed.modo === 'vendo' ? `Ofrecer por ${euros(ed.dinero.cantidad)}${conEnvio}` : `Proponer la compra por ${euros(ed.dinero.cantidad)}${conEnvio}`
+}
+
 function pintarEditor() {
   if (!ed) return
+  clearTimeout(esperaRepintar)
   if (ed.error) {
     $('cpCuerpo').innerHTML = `<p class="empty-state">${escapeHtml(ed.error)}</p>`
     return
   }
+  if (ed.vista === 'carta') return pintarCarta()
   if (ed.vista !== 'principal') return pintarSelector()
+  const antes = ed.modo
+  ed.modo = ed.items.length ? tipoDe(ed.items) : (antes || 'cambio')
+  // De venta o compra a cambio, el dinero era el precio de las cartas: fuera.
+  if (ed.modo === 'cambio' && antes && antes !== 'cambio') { ed.dinero = { cantidad: 0, pagaYo: false, como: ed.dinero.como }; ed.pagaElegido = null }
   dineroDelModo()
-  const b = balanceActual()
-  const nombre = nombreDePersona(ed.otro)
-  const mias = ed.items.filter((it) => it.mia)
-  const suyas = ed.items.filter((it) => !it.mia)
-  const pestanias = `<div class="cp-modo" role="group" aria-label="Qué es">${MODOS.map(([id, texto]) => `<button type="button" class="cp-modo-btn" data-cp-modo="${id}" aria-pressed="${ed.modo === id}">${texto}</button>`).join('')}</div>`
-  const nota = `<label class="cp-nota-campo"><span>Mensaje (opcional)</span><textarea id="cpNota" maxlength="500" rows="2" placeholder="Te la mando certificada el lunes…">${escapeHtml(ed.nota || '')}</textarea></label>`
-  // Lo que cuesta el envío de una venta o compra, ya calculado (1108).
-  const envioLote = ed.envio === 'correo' && ed.modo !== 'cambio' ? enviosDelEditor()[0] : null
-  const conEnvio = envioLote ? ` + ${euros(envioLote.precio)} de envío` : ed.envio === 'correo' ? ' + envío' : ''
-  if (ed.modo !== 'cambio') {
-    // VENTA O COMPRA: un lado, la caja de precio y el envío.
-    const vendo = ed.modo === 'vendo'
-    const lado = vendo ? mias : suyas
-    const cm = sumaDePrecios(lado.map((it) => ({ ...it, precio: it.precioCm })))
-    const sinPrecio = lado.filter((it) => it.precio == null).length
-    const texto = ed.anterior ? `Mandar la contraoferta · ${euros(ed.dinero.cantidad)}${conEnvio}` : vendo ? `Ofrecer por ${euros(ed.dinero.cantidad)}${conEnvio}` : `Proponer la compra por ${euros(ed.dinero.cantidad)}${conEnvio}`
-    $('cpCuerpo').innerHTML = `${pestanias}
-      ${!suyas.length && vendo && !ed.anterior ? `<p class="cp-aviso-modo"><b>${escapeHtml(nombre)} no da nada de tu lista.</b> Le ofreces las cartas que busca a cambio de dinero.</p>` : ''}
-      <div class="cp-lados cp-lados-uno">${ladoEditorHtml(vendo, vendo ? 'Le vendes' : 'Le compras', ed.dinero.cantidad, b)}</div>
-      <section class="cp-dinero cp-precio-total" aria-label="Precio">
-        <h3>Precio</h3>
-        <div class="cp-chips" role="group" aria-label="Sobre Cardmarket">${[100, 90, 80].map((n) => `<button type="button" class="cp-chip" data-cp-pct="${n}" aria-pressed="${ed.pct === n}">${n} %</button>`).join('')}${lado.length && Math.abs(totalRedondo(ed.dinero.cantidad) - ed.dinero.cantidad) >= 0.005 ? `<button type="button" class="cp-chip" data-cp-redondear>Redondear a ${escapeHtml(euros(totalRedondo(ed.dinero.cantidad)))}</button>` : ''}</div>
-        <p class="cp-importe"><label class="cp-total-campo"><span class="sr-only">Precio total</span><input type="number" id="cpTotal" min="0" max="100000" step="0.01" inputmode="decimal" value="${ed.dinero.cantidad ? ed.dinero.cantidad : ''}" placeholder="0"${lado.length ? '' : ' disabled'} /> €</label>${cm && Math.abs(cm - ed.dinero.cantidad) >= 0.005 ? `<s>${escapeHtml(euros(cm))} en Cardmarket</s>` : '<small>lo de Cardmarket hoy</small>'}</p>
-        ${lado.length > 1 ? '<p class="subtext cp-total-ayuda">Cambia el total y se reparte entre las cartas; o toca el precio de una.</p>' : ''}
-        ${sinPrecio ? `<p class="subtext">${sinPrecio === 1 ? 'Una carta no tiene precio' : `${sinPrecio} cartas no tienen precio`}: ponle el tuyo.</p>` : ''}
-        <div class="cp-chips" role="group" aria-label="Cómo ${vendo ? 'te paga' : 'le pagas'}">${COMOS.map((c) => `<button type="button" class="cp-chip" data-cp-como="${c.id}" aria-pressed="${ed.dinero.como === c.id}">${c.nombre}</button>`).join('')}</div>
-        ${adjuntarCobroHtml(nombre)}
-        <p class="subtext cp-aviso-dinero">Cardmarket es orientativo: el precio es el que pongáis. El pago lo hacéis vosotros, fuera de PokeDoc.</p>
-      </section>
-      ${envioHtml(nombre)}
-      ${nota}
-      <div class="cp-pie"><p class="cp-error" id="cpError" role="alert"></p><button type="button" class="btn-primary" id="cpEnviar" data-cp="enviar">${escapeHtml(texto)}</button></div>`
-    return
+  const pasos = pasosDelEditor()
+  if (!pasos.includes(ed.paso)) ed.paso = ed.paso === 'pago' ? 'envio' : 'cartas'
+  // El paso cambia dentro de `cpPaso`; el pie es SIEMPRE el mismo botón, para
+  // que un campo que se repinta al salir no se coma el toque en «Siguiente».
+  if (!$('cpPaso')) $('cpCuerpo').innerHTML = '<div class="cp-paso-caja" id="cpPaso"></div><div class="cp-pie cp-pie-pasos"><p class="cp-error" id="cpError" role="alert"></p><button type="button" class="btn-primary cp-sig"></button></div>'
+  const nuevo = ed.pintado !== ed.paso
+  ed.pintado = ed.paso
+  $('cpPaso').innerHTML = `${progresoHtml()}${{ cartas: pasoCartas, precio: pasoPrecio, pago: pasoPago, envio: pasoEnvio, repaso: pasoRepaso }[ed.paso]()}`
+  const boton = $('cpCuerpo').querySelector('.cp-sig')
+  const ultimo = ed.paso === 'repaso'
+  boton.id = ultimo ? 'cpEnviar' : 'cpSiguiente'
+  boton.dataset.cp = ultimo ? 'enviar' : 'siguiente'
+  boton.innerHTML = ultimo ? escapeHtml(textoDeEnviar()) : `${ed.paso === 'envio' ? 'Repasar' : 'Siguiente'}${icons.arrowRight(16)}`
+  boton.disabled = false
+  const atras = $('cpAtras')
+  if (atras) atras.hidden = ed.paso === 'cartas'
+  if (nuevo) {
+    $('cpError').textContent = ''
+    $('cpCuerpo').scrollTop = 0
   }
-  const sugerido = dineroQueCuadra(ed.items)
-  // Lo pulsado manda aunque la cantidad sea 0 todavía: «Lucía te paga» con la
-  // diferencia a su favor no enseñaba el campo y parecía no hacer nada (1107).
-  const paga = ed.dinero.cantidad > 0 ? (ed.dinero.pagaYo ? 'yo' : 'otro') : (ed.pagaElegido || 'nadie')
-  const total = Math.max(b.das, b.recibes) || 1
-  $('cpCuerpo').innerHTML = `${pestanias}
-    <div class="cp-lados">
-      ${ladoEditorHtml(true, 'Tú das', b.das, b)}
-      ${ladoEditorHtml(false, 'Te da', b.recibes, b)}
-    </div>
-    <section class="cp-dinero" aria-label="Diferencia en dinero">
-      <h3>Diferencia en dinero</h3>
-      <div class="cp-chips" role="group" aria-label="Quién paga">
-        <button type="button" class="cp-chip" data-cp-paga="nadie" aria-pressed="${paga === 'nadie'}">Nadie</button>
-        <button type="button" class="cp-chip" data-cp-paga="otro" aria-pressed="${paga === 'otro'}">${escapeHtml(nombre)} te paga</button>
-        <button type="button" class="cp-chip" data-cp-paga="yo" aria-pressed="${paga === 'yo'}">Le pagas</button>
+}
+
+function irAlPaso(paso, { comprobar = false } = {}) {
+  const pasos = pasosDelEditor()
+  const err = $('cpError')
+  if (comprobar && ed.paso === 'cartas' && !ed.items.length) { if (err) err.textContent = 'Añade al menos una carta.'; return }
+  if (comprobar && ed.paso === 'precio' && ed.modo !== 'cambio' && !(ed.dinero.cantidad > 0)) { if (err) err.textContent = 'Pon un precio.'; return }
+  if (pasos.includes(paso)) ed.paso = paso
+  pintarEditor()
+}
+const pasoDeAl = (salto) => { const pasos = pasosDelEditor(); return pasos[Math.max(0, Math.min(pasos.length - 1, pasos.indexOf(ed.paso) + salto))] }
+
+// Una carta del trato, tocada (1549): su precio, cuántas y quitarla.
+function pintarCarta() {
+  const it = ed.items.find((x) => x.key === ed.cartaKey)
+  if (!it) { ed.vista = 'principal'; return pintarEditor() }
+  const c = ed.cartaDe?.(it)
+  const nombre = c ? nombreDeCarta(c) : it.card_id
+  const idiomas = it.pedida
+    ? `<label class="cp-carta-idioma"><span>Idioma que le pides</span><select class="cp-idioma" data-cp-idioma="${it.key}">${IDIOMAS.filter((i) => (i.id !== 'ja' || it.market === 'JP') && (i.id !== 'nl' || it.idioma === 'nl')).map((i) => `<option value="${i.id}"${i.id === it.idioma ? ' selected' : ''}>${escapeHtml(i.nombre)}</option>`).join('')}</select></label>`
+    : ''
+  $('cpCuerpo').innerHTML = `<div class="cp-sel-cab"><button type="button" class="link-btn" data-cp="volver">‹ Volver</button><h3>${it.mia ? 'Le das' : it.pedida ? 'Se la pides' : 'Te da'}</h3></div>
+    <div class="cp-carta-hoja" data-cp-item="${it.key}">
+      ${miniHtml(c, it)}
+      <div class="cp-carta-datos">
+        <b>${escapeHtml(nombre)}</b>
+        <small>${escapeHtml(setDe(c))}</small>
+        ${it.pedida ? idiomas : `<small>${escapeHtml(senasDe(it))}</small>`}
+        <label class="cp-hueco cp-hueco-chico"><span class="sr-only">Precio de ${escapeHtml(nombre)}${it.cantidad > 1 ? ' (cada una)' : ''}</span><input type="number" min="0" max="100000" step="0.01" inputmode="decimal" data-cp-precio="${it.key}" value="${it.precio == null ? '' : it.precio}" placeholder="—" /><span class="cp-hueco-eur">€</span>${icons.edit(16)}</label>
+        <p class="cp-ref"><span>${it.precioCm == null ? 'Sin precio en Cardmarket' : `Cardmarket hoy: ${escapeHtml(euros(it.precioCm))}`}</span>${it.cantidad > 1 ? '<span>cada una</span>' : ''}</p>
+        ${it.max > 1 ? `<span class="cp-paso"><button type="button" data-cp-menos="${it.key}" aria-label="Una menos"${it.cantidad <= 1 ? ' disabled' : ''}>−</button><span>${it.cantidad}</span><button type="button" data-cp-mas="${it.key}" aria-label="Una más"${it.cantidad >= it.max ? ' disabled' : ''}>+</button></span>` : ''}
       </div>
-      ${paga === 'nadie' ? '' : `<div class="cp-dinero-fila">
-        <label class="cp-cantidad"><span class="sr-only">Cuánto</span><input type="number" id="cpDinero" min="0" max="100000" step="0.01" inputmode="decimal" value="${ed.dinero.cantidad || ''}" /> €</label>
-        <div class="cp-chips" role="group" aria-label="Cómo">${COMOS.map((c) => `<button type="button" class="cp-chip" data-cp-como="${c.id}" aria-pressed="${ed.dinero.como === c.id}">${c.nombre}</button>`).join('')}</div>
-      </div>${adjuntarCobroHtml(nombre)}`}
-      ${sugerido.cantidad > 0 && !(ed.dinero.cantidad === sugerido.cantidad && ed.dinero.pagaYo === sugerido.pagaYo)
-        ? `<button type="button" class="link-btn cp-sugerir" data-cp="sugerir">${escapeHtml(sugerido.pagaYo ? `Proponer que le pagues la diferencia: ${euros(sugerido.cantidad)}` : `Proponer que te pague la diferencia: ${euros(sugerido.cantidad)}`)}</button>`
-        : ''}
-      <p class="subtext cp-aviso-dinero">Se apunta para que los dos estéis de acuerdo. El pago lo hacéis vosotros, fuera de PokeDoc: no se cobra ni se comprueba.</p>
-    </section>
-    <div class="cp-balanza" aria-live="polite">
-      <div class="cp-barra" aria-hidden="true"><i class="a" style="width:${(b.das / total) * 50}%"></i><i class="b" style="width:${((b.recibes - b.dinero * (ed.dinero.pagaYo ? 0 : 1)) / total) * 50}%"></i>${!ed.dinero.pagaYo && b.dinero ? `<i class="m" style="width:${(b.dinero / total) * 50}%"></i>` : ''}</div>
-      <p class="cp-balanza-texto"><span>Das ${escapeHtml(euros(b.das))} · recibes ${escapeHtml(euros(b.recibes))}</span><b class="${b.cuadra ? 'ok' : 'no'}">${mias.length || suyas.length ? (b.cuadra ? 'Cuadra' : b.diferencia > 0 ? `Recibes ${euros(b.diferencia)} más` : `Das ${euros(-b.diferencia)} más`) : ''}</b></p>
-      ${b.sinPrecio ? `<p class="subtext">${b.sinPrecio === 1 ? 'Una carta no tiene precio' : `${b.sinPrecio} cartas no tienen precio`}: no cuentan en la cuenta.</p>` : ''}
     </div>
-    ${envioHtml(nombre)}
-    ${nota}
-    <div class="cp-pie"><p class="cp-error" id="cpError" role="alert"></p><button type="button" class="btn-primary" id="cpEnviar" data-cp="enviar">${ed.anterior ? 'Mandar la contraoferta' : 'Enviar propuesta'}</button></div>`
+    <button type="button" class="cp-quitar-trato" data-cp-quitar="${it.key}">${icons.trash(16)}Quitar del trato</button>
+    <div class="cp-pie"><button type="button" class="btn-primary" data-cp="volver">Listo</button></div>`
 }
 
 // ── Elegir cartas: una vista dentro de la misma hoja ──
@@ -446,8 +529,11 @@ function opcionesDe(vista) {
 function pintarSelector() {
   const titulo = { doy: 'De las que das', mias: 'De tu colección', suyas: `De las que da ${nombreDePersona(ed.otro)}`, pedir: 'Pedirle otra carta' }[ed.vista]
   const pedir = ed.vista === 'pedir'
+  // Las dos fuentes de cada lado en un interruptor (1549): un solo «+» por lado.
+  const pareja = ['doy', 'mias'].includes(ed.vista) ? [['doy', 'Las que doy'], ['mias', 'Toda mi colección']] : [['suyas', 'Las que da'], ['pedir', 'Pedirle otra']]
   $('cpCuerpo').innerHTML = `
-    <div class="cp-sel-cab"><button type="button" class="link-btn" data-cp="volver">‹ Volver</button><h3>${escapeHtml(titulo)}</h3></div>
+    <div class="cp-sel-cab"><button type="button" class="link-btn" data-cp="volver">‹ Volver</button><h3 class="sr-only">${escapeHtml(titulo)}</h3>
+      <div class="cp-sel-seg" role="group" aria-label="De dónde">${pareja.map(([v, t]) => `<button type="button" data-cp-elegir="${v}" aria-pressed="${ed.vista === v}">${t}</button>`).join('')}</div></div>
     <label class="sr-only" for="cpBuscar">Buscar</label>
     <input type="search" enterkeyhint="search" id="cpBuscar" class="cp-buscar" placeholder="${pedir ? 'Busca la carta: Charizard, Iono, 151/165…' : 'Busca por nombre o expansión'}" autocomplete="off" value="${escapeHtml(ed.buscar || '')}" />
     ${pedir ? '<p class="subtext">Una que no tiene en «doy»: se la pides y él dice si la tiene.</p>' : ''}
@@ -598,7 +684,7 @@ function alPulsarEnEditor(e) {
   const d = $('cpDialogo')
   if (e.target === d) return d.close()
   if (!ed) return
-  const t = e.target.closest('[data-cp], [data-cp-elegir], [data-cp-quitar], [data-cp-menos], [data-cp-mas], [data-cp-paga], [data-cp-como], [data-cp-opcion], [data-cp-pedir], [data-cp-modo], [data-cp-pct], [data-cp-envio], [data-cp-adjuntar], [data-cp-adjuntar-cobro], [data-cp-redondear]')
+  const t = e.target.closest('[data-cp], [data-cp-elegir], [data-cp-quitar], [data-cp-menos], [data-cp-mas], [data-cp-paga], [data-cp-como], [data-cp-opcion], [data-cp-pedir], [data-cp-pct], [data-cp-envio], [data-cp-adjuntar], [data-cp-adjuntar-cobro], [data-cp-redondear], [data-cp-ir], [data-cp-carta]')
   if (!t) return
   const ds = t.dataset
   if (ds.cp === 'cerrar') return d.close()
@@ -606,6 +692,10 @@ function alPulsarEnEditor(e) {
   if (ds.cp === 'ayuda') return void abrirAyuda({ tipo: ed.modo || tipoDe(ed.items), correo: ed.envio === 'correo' ? null : false, propones: true, nombre: nombreDePersona(ed.otro) })
   if (ds.cp === 'enviar') return void enviar()
   if (ds.cp === 'volver') { ed.vista = 'principal'; return pintarEditor() }
+  if (ds.cp === 'siguiente') return irAlPaso(pasoDeAl(1), { comprobar: true })
+  if (ds.cp === 'atras') { if (ed.vista !== 'principal') { ed.vista = 'principal'; return pintarEditor() } return irAlPaso(pasoDeAl(-1)) }
+  if (ds.cpIr) { ed.vista = 'principal'; return irAlPaso(ds.cpIr) }
+  if (ds.cpCarta) { ed.vista = 'carta'; ed.cartaKey = ds.cpCarta; return pintarEditor() }
   if (ds.cp === 'anadir') return anadirMarcadas()
   if (ds.cp === 'sugerir') {
     const s = dineroQueCuadra(ed.items)
@@ -613,7 +703,7 @@ function alPulsarEnEditor(e) {
     return pintarEditor()
   }
   if (ds.cpElegir) return abrirSelector(ds.cpElegir)
-  if (ds.cpQuitar) { ed.items = ed.items.filter((it) => it.key !== ds.cpQuitar); return pintarEditor() }
+  if (ds.cpQuitar) { ed.items = ed.items.filter((it) => it.key !== ds.cpQuitar); ed.vista = 'principal'; return pintarEditor() }
   const paso = ds.cpMenos || ds.cpMas
   if (paso) {
     const it = ed.items.find((x) => x.key === paso)
@@ -631,14 +721,6 @@ function alPulsarEnEditor(e) {
     return pintarEditor()
   }
   if (ds.cpComo) { ed.dinero.como = ed.dinero.como === ds.cpComo ? null : ds.cpComo; return pintarEditor() }
-  if (ds.cpModo) {
-    // Venta: solo lo tuyo; compra: solo lo suyo. Lo de la otra mano se va.
-    ed.modo = ds.cpModo
-    if (ed.modo === 'vendo') ed.items = ed.items.filter((it) => it.mia)
-    if (ed.modo === 'compro') ed.items = ed.items.filter((it) => !it.mia)
-    if (ed.modo === 'cambio') ed.dinero = { cantidad: 0, pagaYo: false, como: ed.dinero.como }
-    return pintarEditor()
-  }
   if (ds.cpPct) {
     ed.pct = Number(ds.cpPct)
     for (const it of ed.items) if (it.mia === (ed.modo === 'vendo') && it.precioCm != null) it.precio = Math.round(it.precioCm * ed.pct) / 100
@@ -658,21 +740,36 @@ function alPulsarEnEditor(e) {
 }
 
 // Repartir un total entre las cartas del lado que se vende o se compra.
-function ponerTotal(total) {
+function ponerTotal(total, { pintar = true } = {}) {
+  clearTimeout(esperaRepintar)
   const lado = ed.items.filter((it) => it.mia === (ed.modo === 'vendo'))
   repartirTotal(lado, total).forEach((p, i) => { lado[i].precio = p })
   ed.pct = null
-  pintarEditor()
+  if (pintar) pintarEditor()
+  else dineroDelModo()
 }
 
 let esperaBuscar = null
+// Un campo de precio se apunta a cada tecla y se repinta un rato DESPUÉS de
+// salir (1549): repintar al salir cambiaba el botón que se estaba tocando
+// («Listo», «Siguiente», un atajo) y el toque se perdía. Si ya escribes en
+// otro campo, no se repinta: le quitaría el foco.
+let esperaRepintar = null
+function repintarLuego() {
+  clearTimeout(esperaRepintar)
+  esperaRepintar = setTimeout(() => {
+    const foco = document.activeElement
+    if (!ed || (foco?.closest?.('#cpDialogo') && /^(INPUT|TEXTAREA|SELECT)$/.test(foco.tagName))) return
+    pintarEditor()
+  }, 350)
+}
 function alEscribirEnEditor(e) {
   if (!ed) return
   const t = e.target
   if (t.id === 'cpNota') { ed.nota = t.value; return }
   if (t.id === 'cpDinero') {
     ed.dinero.cantidad = Math.max(0, Math.round((Number(String(t.value).replace(',', '.')) || 0) * 100) / 100)
-    if (e.type === 'change') pintarEditor()
+    if (e.type === 'change') repintarLuego()
     return
   }
   if (t.id === 'cpBuscar') {
@@ -683,7 +780,9 @@ function alEscribirEnEditor(e) {
   }
   // El total de una venta o compra (1106): se reparte entre sus cartas.
   if (t.id === 'cpTotal') {
-    if (e.type === 'change') ponerTotal(Number(String(t.value).replace(',', '.')) || 0)
+    // A cada tecla se apunta (un «Siguiente» sin salir del campo lo lleva); al salir, se repinta.
+    ponerTotal(Number(String(t.value).replace(',', '.')) || 0, { pintar: false })
+    if (e.type === 'change') repintarLuego()
     return
   }
   if (t.dataset.cpPrecio) {
@@ -693,8 +792,7 @@ function alEscribirEnEditor(e) {
       it.precio = v === '' ? null : Math.max(0, Math.round(Number(v) * 100) / 100)
       ed.pct = null
     }
-    // Al salir del campo, y no a cada tecla: repintar le quitaría el foco.
-    if (e.type === 'change') pintarEditor()
+    if (e.type === 'change') repintarLuego()
     return
   }
   if (t.dataset.cpIdioma) {

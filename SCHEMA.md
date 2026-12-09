@@ -55231,6 +55231,57 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1549 — Proponer paso a paso
+
+PINGU: «mejor ir eligiendo paso a paso en vez de una pantalla gigante… si
+estás de acuerdo con el precio, siguiente pantalla: ¿qué tipo de pago? Bizum,
+PayPal, en mano, con iconos… después, ¿qué tipo de envío?», y «mantener el
+hueco donde tú escribes el precio». Segunda de las tres tandas de «Proponer
+un trato, paso a paso». Lo que se guarda no cambia (las mismas RPC): sin SQL.
+
+- `pintarEditor` (js/cambio-propuesta.js) pinta UN paso: `ed.paso` en
+  `pasosDelEditor()` = cartas, precio, pago (solo con `ed.dinero.cantidad > 0`),
+  envío y repaso. La barra de pasos (`.cp-prog`, botones `data-cp-ir`) deja
+  volver o saltar; el «‹» de la cabecera (`#cpAtras`, `data-cp="atras"`) va al
+  anterior; «Siguiente» (`data-cp="siguiente"`) comprueba que haya cartas y, en
+  venta o compra, precio.
+- Sin pestañas Cambio · Le vendo · Le compro (`data-cp-modo` ya no existe): el
+  modo es `tipoDe(ed.items)` en cada pintado; quitar todas las de un lado lo
+  vuelve venta o compra, y volver a cambio borra el dinero (era el precio). El
+  `prefill.modo` del Mercado deja solo ese lado al abrir.
+- Cartas: dos bandejas de fotos (`.cp-bandeja`), un «+» por lado
+  (`data-cp-elegir` doy / suyas) y, dentro, un interruptor «Las que doy · Toda
+  mi colección» o «Las que da · Pedirle otra» (`.cp-sel-seg`). Elegir es una
+  rejilla de fotos. Tocar una carta (`data-cp-carta`) abre su hoja
+  (`ed.vista = 'carta'`, `pintarCarta`): precio, idioma si se la pides,
+  cuántas y «Quitar del trato».
+- Precio: venta o compra, el hueco grande (`#cpTotal`, se reparte con
+  `repartirTotal`), Cardmarket al lado, atajos 100 / 90 / 80 % con su cifra
+  (`data-cp-pct`), «Redondear» y una fila por carta si hay varias. Cambio:
+  «¿Cuadra el cambio?» con los dos platos, la frase («Las suyas valen N € más»)
+  y tres opciones (`data-cp-paga` yo / nadie / otro), la recomendada primero;
+  la elegida lleva `#cpDinero`.
+- Pago: cuatro losas con icono (`COMOS`; iconos nuevos `smartphone`, `wallet`,
+  `banknote` y `plus` en icons.js) y el adjunto del Bizum/PayPal. Envío: dos
+  losas, con el tipo y precio calculados (1108) en la de correo y el porqué
+  debajo; en un cambio, qué manda cada uno. Repaso: las dos caras, una línea
+  por cosa con «Cambiar» (`data-cp-ir`), el mensaje (`#cpNota`) y `#cpEnviar`
+  con lo que mandas (los textos de siempre).
+- El pie es SIEMPRE el mismo botón (`.cp-pie-pasos .cp-sig`, que cambia de id
+  entre `cpSiguiente` y `cpEnviar`): un campo que se repintaba al salir
+  cambiaba el botón que se estaba tocando y el toque se perdía. Por lo mismo,
+  los campos de precio se apuntan a cada tecla y se repintan 350 ms después de
+  salir (`repintarLuego`), no si ya escribes en otro campo.
+- El tamaño del hueco va en la caja (`.cp-hueco { font-size }` y el campo a
+  `1em`): en el móvil todo campo lleva `max(16px, 1em) !important` (style.css,
+  el zoom de iOS) y el tamaño puesto en el campo no valía.
+- En el PC, la ventana mide 600 de ancho y alto fijo (como en el móvil, 92dvh),
+  para que no salte de tamaño entre pasos.
+
+Prueba: `test-tanda-1549-pantalla.mjs` (rama pruebas). Adaptadas al recorrido
+por pasos: 942, 1045, 1098, 1099, 1100, 1101, 1102, 1103, 1105, 1106, 1107,
+1108, 1109, 1110, 1238, 1241 y 1269 (con `alRepaso` / `alPaso`).
+
 ## Tanda 1548 — Cruces: cada tarjeta dice lo que es
 
 PINGU, con la captura de Cruces: «hay un problema: le das…», y eligió lo

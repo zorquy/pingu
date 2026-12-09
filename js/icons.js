@@ -120,6 +120,10 @@ export const icons = {
   arrowUpLeft: (size) => icon('<line x1="17" y1="17" x2="7" y2="7"></line><polyline points="7 17 7 7 17 7"></polyline>', size),
   arrowRight: (size) => icon('<path d="M5 12h14M13 6l6 6-6 6"></path>', size),
   arrowDown: (size) => icon('<path d="M12 5v14M19 12l-7 7-7-7"></path>', size),
+  plus: (size) => icon('<path d="M12 5v14M5 12h14"></path>', size),
+  smartphone: (size) => icon('<rect x="6" y="2" width="12" height="20" rx="2.5"></rect><path d="M11 18h2"></path>', size),
+  wallet: (size) => icon('<path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path>', size),
+  banknote: (size) => icon('<rect x="2" y="6" width="20" height="12" rx="2"></rect><circle cx="12" cy="12" r="2.5"></circle><path d="M6 12h.01M18 12h.01"></path>', size),
 }
 
 export const ICON_NAMES = Object.keys(icons)

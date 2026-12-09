@@ -751,6 +751,15 @@
   valen más. Un dato nuevo de un cruce que dependa de qué es sale de
   `tipoDeCruce`, no de mirar `perfecto` o `teDa.length` a mano. Y la rejilla
   no iguala filas (`grid-auto-rows: 1fr` dejaba huecos dentro de las bajas).
+- **Proponer es por PASOS** (tanda 1549, PINGU: «mejor ir eligiendo paso a
+  paso en vez de una pantalla gigante»): Cartas, Precio, Pago (solo con dinero),
+  Envío y Repasar (`pasosDelEditor`), una pregunta por pantalla y el mismo botón
+  abajo. Qué es (cambio, venta, compra) lo dicen las cartas (`tipoDe`): no
+  vuelvas a poner pestañas. Una opción nueva de la propuesta va en el paso que
+  le toca y en una línea del repaso con su «Cambiar»; no en una pantalla aparte
+  ni todo junto. Un campo del editor se apunta a cada tecla y se repinta con
+  `repintarLuego`, nunca al salir: el repintado se comía el toque en el botón.
+  Y el precio de una venta se ESCRIBE (el hueco); los % son atajos.
 - **En Cruces, lo nuevo lleva «Nuevo»** (tanda 1510, PINGU: «no sé a qué tengo
   que mirar»): la persona con algo nuevo sube arriba con el borde de la sección
   y su chapa, y la carta concreta lleva «Nueva» (`js/mi-coleccion/cruces-nuevos.js`).
