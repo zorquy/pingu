@@ -1,0 +1,354 @@
+From a3e521e99f43be7830fe9856ccb68b09e4141a35 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 9 Dec 2026 17:35:18 +0000
+Subject: [PATCH] =?UTF-8?q?1548:=20Cruces=20=E2=80=94=20cada=20tarjeta=20d?=
+ =?UTF-8?q?ice=20lo=20que=20es=20(Te=20compra=20/=20Te=20vende=20/=20Cambi?=
+ =?UTF-8?q?=C3=A1is)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Venta y compra, un lado con sus cartas y lo que se pagaría; cambio, dos lados
+y de quién son las que valen más. Filtros por tipo y verbos claros.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md               | 22 +++++++++++++
+ SCHEMA.md                 | 31 ++++++++++++++++++
+ css/mi-coleccion.css      | 34 +++++++++++++++++---
+ js/mi-coleccion/deseos.js | 19 ++++++-----
+ js/mi-coleccion/tablon.js | 66 +++++++++++++++++++++++++++------------
+ normas/coleccion.md       |  9 ++++++
+ novedades.json            |  1 +
+ 7 files changed, 151 insertions(+), 31 deletions(-)
+
+diff --git a/BITACORA.md b/BITACORA.md
+index e15ca97d..e5e6e8c7 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,28 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-09 (786) — PINGU-Claude (1548 — Cruces: cada tarjeta dice lo que es)
++
++**Hecho**: PINGU, con la captura de Cruces («hay un problema: le das…»; las
++propuestas de cambio, venta y compra «muy complicadas») pidió darle una vuelta
++a todo; eligió lo recomendado de «Proponer un trato, paso a paso» y «empieza
++por Cruces». Cada tarjeta lleva su chapa (Te compra / Te vende / Cambiáis).
++Venta y compra: un lado con las cartas y «≈ 42 € te pagaría», sin «Nada de tu
++lista» ni «Le das 25 € más». Cambio: dos lados y «Las suyas valen 590 € más»,
++sin barra. Botones «Vendérsela / Comprársela / Proponer cambio» y el sobre de
++Mensaje. Filtros Todos · Cambiáis · Te compran · Te venden · En curso (en el
++móvil, deslizando). Fuera el `grid-auto-rows: 1fr` que dejaba huecos dentro de
++las tarjetas bajas.
++
++**Ficheros**: `js/mi-coleccion/tablon.js`, `js/mi-coleccion/deseos.js`,
++`css/mi-coleccion.css`, `normas/coleccion.md`, `SCHEMA.md`, `novedades.json`.
++Pruebas (rama pruebas): nueva `test-tanda-1548-pantalla.mjs`; adaptadas 1042,
++1100, 1208 y 1217 (las tres de 1217 que fallan ya fallaban antes).
++
++**Pendiente**: sin subir (PINGU no ha dicho «sube»). Siguen las tandas 2 (los
++pasos de proponer: Cartas, Precio, Pago, Envío, Repasar) y 3 (la propuesta
++recibida y el PC). Sin SQL.
++
+ ## 2026-12-08 (785) — PINGU-Claude (sin tanda: Netlify estaba parado)
+ 
+ **Hecho**: del 6 al 8 de diciembre Netlify no publicó nada: se habían acabado
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 7773711e..a57b39b9 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55231,6 +55231,37 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
+ canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
+ jugadores con la migración 1438 en el PostgreSQL local.
+ 
++## Tanda 1548 — Cruces: cada tarjeta dice lo que es
++
++PINGU, con la captura de Cruces: «hay un problema: le das…», y eligió lo
++recomendado de «Proponer un trato, paso a paso» (esta es la primera de tres
++tandas; las otras dos son los pasos de proponer y la propuesta recibida).
++
++- `tipoDeCruce(p)` (tablon.js): `cambio` (los dos lados), `compra` (solo te da:
++  te vende) o `venta` (solo le das: te compra). `TIPOS_DE_CRUCE` lleva la
++  chapa, el nombre del filtro y el icono de cada uno, y `chapaDeCruceHtml`
++  pinta `.mc-cruce-tipo[data-tipo]` en la cabecera de la tarjeta (se van la
++  chapa «Cruce perfecto» y el «N encajan»). `verboDe`: «Proponer cambio»,
++  «Comprársela/s», «Vendérsela/s».
++- Venta y compra son UN lado (`soloHtml`, `.mc-cruce-lado.mc-cruce-solo` con
++  su `data-cruce-lado`, así cruces-nuevos sigue marcando la carta nueva): sus
++  fotos y la cifra grande con «te pagaría» / «le pagarías». Antes, media
++  tarjeta era «Nada de tu lista» y la balanza decía «Le das 25 € más», que en
++  una venta es lo que te pagarían.
++- `balanzaDe` devuelve null si un lado vale 0, y su frase dice de quién son las
++  cartas que valen más («Tus cartas valen / Las suyas valen N € más»). En la
++  tarjeta, sin barra: la frase se lee y la barra no decía cuál era cuál.
++- Filtros (deseos.js): Todos · Cambiáis · Te compran · Te venden · En curso,
++  solo los tipos con alguien (o el puesto). En el móvil la fila se desliza
++  (la regla de la 1199; la de «los tres caben» ya no vale). La cifra de la
++  banda dice «para cambiar».
++- `.mc-cruces-rejilla { grid-auto-rows: 1fr }` se fue: estiraba TODAS las
++  filas a la tarjeta más alta y una venta quedaba con un hueco vacío dentro.
++- «Mensaje» es solo el sobre (`aria-label` «Escribir a …»), 44 × 44 también en el PC.
++
++Prueba: `test-tanda-1548-pantalla.mjs` (rama pruebas). Adaptadas 1042, 1100,
++1208 y 1217.
++
+ ## Tanda 1547 — Cruces se ve en la fila de arriba, con sus iconos
+ 
+ En `@media (max-width: 599px)`, cada `.mc-deseos-n` de `.mc-deseos-cabeza
+diff --git a/css/mi-coleccion.css b/css/mi-coleccion.css
+index 72c3b751..4e0706c1 100644
+--- a/css/mi-coleccion.css
++++ b/css/mi-coleccion.css
+@@ -13718,6 +13718,33 @@ html.mc-set-abierta .mc-hero { display: none; }
+ .mc-cruce-t .mc-cruce-fotos > li:nth-child(even) { transform: rotate(5deg) translateY(-2px); }
+ .mc-cruce-t .mc-cruce-fotos .mc-cruce-precio { display: none; }
+ .mc-cruce-t .mc-cruce-fotos .mc-cruce-mas { position: relative; z-index: 1; box-shadow: var(--shadow-sm); }
++
++/* Cruces (1548): la chapa dice qué es; venta y compra, sus cartas y el precio. */
++.mc-cruce-tipo {
++  display: inline-flex;
++  flex-shrink: 0;
++  align-items: center;
++  gap: var(--e-xs);
++  padding: var(--e-xs) var(--e-sm);
++  border-radius: var(--radius-pill);
++  font-size: var(--t-xs);
++  font-weight: 700;
++  white-space: nowrap;
++}
++.mc-cruce-tipo[data-tipo='venta'] { background: color-mix(in srgb, var(--acento) 16%, transparent); color: var(--text); }
++.mc-cruce-tipo[data-tipo='venta'] svg { color: var(--acento); }
++.mc-cruce-tipo[data-tipo='compra'] { background: color-mix(in srgb, var(--navy) 16%, transparent); color: var(--navy); }
++.mc-cruce-tipo[data-tipo='cambio'] { background: var(--success-bg); color: var(--success); }
++.mc-cruce-t[data-tipo='compra']::before { background: linear-gradient(90deg, var(--navy), transparent 80%); }
++.mc-cruce-t .mc-cruce-solo { display: flex; align-items: center; gap: var(--e-md); }
++.mc-cruce-t .mc-cruce-solo .mc-cruce-fotos { justify-content: flex-start; gap: var(--e-xs); }
++.mc-cruce-t .mc-cruce-solo .mc-cruce-fotos > li + li { margin-left: 0; }
++.mc-cruce-t .mc-cruce-solo .mc-cruce-fotos > li { transform: none; }
++.mc-cruce-cifra { display: grid; justify-items: end; margin: 0 0 0 auto; line-height: 1.15; text-align: right; }
++.mc-cruce-cifra b { font-family: var(--font-display); font-size: var(--t-2xl); font-variant-numeric: tabular-nums; white-space: nowrap; }
++.mc-cruce-cifra small { color: var(--text-mid); font-size: var(--t-xs); }
++.mc-cruce-t > .mc-cruce-balanza p b { color: var(--text); }
++.mc-cruce-t .mc-cruce-acciones .mc-cambio-escribir { flex: 0 0 44px; min-width: 44px; padding-inline: 0; justify-content: center; }
+ .mc-cruce-t > .mc-cruce-balanza .mc-balanza-barra { height: 8px; }
+ .mc-cruce-t > .mc-cruce-iguales p { color: var(--success); font-weight: 700; }
+ 
+@@ -13955,7 +13982,6 @@ html.con-barra-movil .mc-prod-banda { display: none; }
+ @media (max-width: 374px) {
+   .mc-seg.mc-lista-cats button:has(.pv-bandera) > span:not(.pv-bandera) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+ }
+-.mc-cruces-rejilla { grid-auto-rows: 1fr; }
+ .mc-cruce-t { display: flex; flex-direction: column; }
+ .mc-cruce-t > .mc-cruce-lados { flex: 1 0 auto; }
+ .mc-cruce-t > .mc-cruce-acciones { margin-top: auto; }
+@@ -14359,10 +14385,10 @@ html.con-barra-movil .mc-prod-banda { display: none; }
+ .mc-quiero-barra .mc-quiero-busca { flex: 0 1 260px; min-width: 0; max-width: 260px; }
+ /* Filtros va detrás de la lista y de «+», no delante como los iconos del móvil. */
+ #mcQuieroFiltros, #mcDoyFiltros { order: 0; }
+-/* Cruces: los tres caben sin deslizar (se estrechan un poco en el móvil). */
++/* Cruces: con un filtro por tipo (1548) ya no caben: la fila se desliza (la 1199). */
+ @media (max-width: 599px) {
+-  .mc-cruces-filtros { flex-wrap: nowrap; overflow: visible; gap: var(--e-xs); }
+-  .mc-cruces-filtros .seg-btn { flex: 0 1 auto; min-width: 0; padding: 0 var(--e-md); gap: var(--e-xs); white-space: nowrap; }
++  .mc-cruces-filtros { gap: var(--e-xs); }
++  .mc-cruces-filtros .seg-btn { flex: 0 0 auto; padding: 0 var(--e-md); gap: var(--e-xs); white-space: nowrap; }
+ }
+ 
+ #mcEstanteriaFila #mcEstanteriaBusca { display: flex; }
+diff --git a/js/mi-coleccion/deseos.js b/js/mi-coleccion/deseos.js
+index ea2aaf9c..d208ce93 100644
+--- a/js/mi-coleccion/deseos.js
++++ b/js/mi-coleccion/deseos.js
+@@ -158,14 +158,19 @@ async function pintarCambios() {
+   const gente = marcarNuevos(cruda, nuevosDesde(cruda, vistosDeAntes()), nuevosPorAvisos(cruda, window.__pdLoNuevo || [], nombreDeFila))
+   apuntarVistos(cruda)
+   const perfectos = gente.filter((p) => p.perfecto).length
+-  const visibles = gente.filter((p) => (crucesFiltro === 'perfectos' ? p.perfecto : true))
++  // Un filtro por tipo de cruce (1548), y solo los que tienen a alguien.
++  const TIPOS = tablon.TIPOS_DE_CRUCE
++  const porTipo = { cambio: 0, venta: 0, compra: 0 }
++  for (const p of gente) porTipo[tablon.tipoDeCruce(p)]++
++  const visibles = gente.filter((p) => !TIPOS[crucesFiltro] || tablon.tipoDeCruce(p) === crucesFiltro)
+   const curso = crucesFiltro === 'curso'
+-  // Los tres chips; el número de «En curso» lo pone `pintarMisCambiosArriba`.
++  // El número de «En curso» lo pone `pintarMisCambiosArriba`.
+   const vivas = $('mcMisCambios')?.dataset.vivas
++  const chip = (id, icono, texto, n, extra = '') => `<button type="button" class="seg-btn" data-cruces-filtro="${id}" aria-pressed="${crucesFiltro === id}"><span class="seg-ico seg-ico-chico" aria-hidden="true">${icons[icono](16)}</span>${texto} <span class="mc-deseos-n"${extra}>${n}</span></button>`
+   const chips = `<div class="mc-cruces-filtros" role="group" aria-label="Qué enseñar">
+-       <button type="button" class="seg-btn" data-cruces-filtro="todos" aria-pressed="${crucesFiltro === 'todos'}"><span class="seg-ico seg-ico-chico" aria-hidden="true">${icons.layoutGrid(16)}</span>Todos <span class="mc-deseos-n">${gente.length}</span></button>
+-       <button type="button" class="seg-btn" data-cruces-filtro="perfectos" aria-pressed="${crucesFiltro === 'perfectos'}"><span class="seg-ico seg-ico-chico" aria-hidden="true">${icons.sparkles(16)}</span>Perfectos <span class="mc-deseos-n">${perfectos}</span></button>
+-       <button type="button" class="seg-btn" data-cruces-filtro="curso" aria-pressed="${curso}"><span class="seg-ico seg-ico-chico" aria-hidden="true">${icons.clock(16)}</span>En curso <span class="mc-deseos-n" data-curso-n>${vivas ?? ''}</span></button>
++       ${chip('todos', 'layoutGrid', 'Todos', gente.length)}
++       ${Object.keys(TIPOS).filter((t) => porTipo[t] || crucesFiltro === t).map((t) => chip(t, TIPOS[t].icono, TIPOS[t].filtro, porTipo[t])).join('')}
++       ${chip('curso', 'clock', 'En curso', vivas ?? '', ' data-curso-n')}
+      </div>`
+   const valor = (f) => ctx.precioDeDeseo({ card_id: f.card_id, idioma: f.idioma })
+   const sinNadie = () => {
+@@ -195,7 +200,7 @@ async function pintarCambios() {
+        ${chips}
+        ${curso ? '<div data-curso-sitio></div>' : visibles.length
+          ? `<div class="mc-cruces-rejilla en-cascada">${visibles.map((p) => tablon.cruceTarjetaHtml(p, { cartas: ctx.cartas, valor, euros })).join('')}</div>`
+-         : '<p class="empty-state">Ningún cruce perfecto todavía.</p>'}`
++         : '<p class="empty-state">Ahora mismo, nadie en este grupo.</p>'}`
+   if (mis) {
+     const sitio = caja.querySelector('[data-curso-sitio]')
+     // Sin nada apuntado (los pasos), los tratos que haya van arriba.
+@@ -228,7 +233,7 @@ function bandaDeCruces(gente, perfectos, das) {
+     cifras: [
+       { n: ctx.deseos.length, texto: ctx.deseos.length === 1 ? 'carta buscas' : 'cartas buscas', accion: 'data-ir-quiero' },
+       { n: das, texto: das === 1 ? 'carta das' : 'cartas das', accion: 'data-deseos-vista="doy"' },
+-      { n: perfectos, texto: perfectos === 1 ? 'cruce perfecto' : 'cruces perfectos' },
++      { n: perfectos, texto: 'para cambiar' },
+       { n: '—', texto: 'tratos en curso', accion: 'data-ir-curso' },
+     ],
+     derecha: abanicoHtml(fotos),
+diff --git a/js/mi-coleccion/tablon.js b/js/mi-coleccion/tablon.js
+index c48ad1de..eda4061c 100644
+--- a/js/mi-coleccion/tablon.js
++++ b/js/mi-coleccion/tablon.js
+@@ -83,18 +83,32 @@ function nombresHtml(filas, { cartas, valor, euros }, max = 3) {
+   }).join('')}${filas.length > max ? `<li class="mc-cruce-mas-n">+${filas.length - max} más</li>` : ''}</ul>`
+ }
+ 
+-export const verboDe = (p, corto = false) => (p.perfecto
+-  ? (corto ? 'Proponer' : 'Proponer cambio')
+-  : p.teDa.length ? (corto ? 'Comprar' : 'Proponer compra') : (corto ? 'Vender' : 'Ofrecer en venta'))
++// Qué es cada cruce (1548): una chapa lo dice, y con ella el verbo y el filtro.
++export const tipoDeCruce = (p) => (p.perfecto ? 'cambio' : p.teDa.length ? 'compra' : 'venta')
++export const TIPOS_DE_CRUCE = {
++  cambio: { chapa: 'Cambiáis', filtro: 'Cambiáis', icono: 'arrowLeftRight' },
++  venta: { chapa: 'Te compra', filtro: 'Te compran', icono: 'tag' },
++  compra: { chapa: 'Te vende', filtro: 'Te venden', icono: 'store' },
++}
++export const chapaDeCruceHtml = (tipo) => `<span class="mc-cruce-tipo" data-tipo="${tipo}">${icons[TIPOS_DE_CRUCE[tipo].icono](14)}${TIPOS_DE_CRUCE[tipo].chapa}</span>`
++
++export const verboDe = (p, corto = false) => {
++  const tipo = tipoDeCruce(p)
++  if (tipo === 'cambio') return corto ? 'Proponer' : 'Proponer cambio'
++  const varias = (tipo === 'compra' ? p.teDa : p.leDas).length > 1
++  if (tipo === 'compra') return corto ? 'Comprar' : varias ? 'Comprárselas' : 'Comprársela'
++  return corto ? 'Vender' : varias ? 'Vendérselas' : 'Vendérsela'
++}
+ 
++// Solo si hay algo en los dos lados (1548): en una venta, «Le das 25 € más» era lo que te pagaría.
+ export function balanzaDe(recibes, das, euros) {
+-  const total = (recibes || 0) + (das || 0)
+-  if (!total) return null
+-  const diferencia = (das || 0) - (recibes || 0)
+-  const pct = Math.round(((recibes || 0) / total) * 100)
++  if (!recibes || !das) return null
++  const total = recibes + das
++  const diferencia = das - recibes
++  const pct = Math.round((recibes / total) * 100)
+   const texto = Math.abs(diferencia) < 1
+     ? 'Valen lo mismo'
+-    : diferencia > 0 ? `Le das <b>${escapeHtml(euros(diferencia))}</b> más` : `Te da <b>${escapeHtml(euros(-diferencia))}</b> más`
++    : diferencia > 0 ? `Tus cartas valen <b>${escapeHtml(euros(diferencia))}</b> más` : `Las suyas valen <b>${escapeHtml(euros(-diferencia))}</b> más`
+   return { pct, texto, pista: Math.abs(diferencia) < 1 ? '' : 'Puedes compensarlo con dinero en la propuesta' }
+ }
+ 
+@@ -172,27 +186,40 @@ export function cruceFilaHtml(p, op) {
+ 
+ export function cruceTarjetaHtml(p, op) {
+   const nombre = p.display_name || p.username || 'Alguien'
+-  const encajan = p.teDa.length + p.leDas.length
++  const tipo = tipoDeCruce(p)
++  const que = tipo === 'cambio' ? 'Las dos listas encajan'
++    : tipo === 'compra' ? (p.teDa.length === 1 ? 'Tiene una que buscas' : `Tiene ${p.teDa.length} que buscas`)
++      : p.leDas.length === 1 ? 'Busca tu carta' : `Busca ${p.leDas.length} de las tuyas`
+   // `data-ancla`: a donde lleva el «Ver» de la franja de lo nuevo (1510).
+-  return `<article class="mc-cruce mc-cruce-t${p.perfecto ? ' perfecto' : ''}${p.nuevo ? ' es-nuevo' : ''}" data-cruce="${escapeHtml(p.user_id)}" data-ancla="cruce-${escapeHtml(p.user_id)}">
++  return `<article class="mc-cruce mc-cruce-t${p.perfecto ? ' perfecto' : ''}${p.nuevo ? ' es-nuevo' : ''}" data-cruce="${escapeHtml(p.user_id)}" data-tipo="${tipo}" data-ancla="cruce-${escapeHtml(p.user_id)}">
+     <header class="mc-cruce-cabeza">
+       ${avatarDe(p, nombre)}
+       <div class="mc-cruce-quien">
+         <a href="${escapeHtml(profileUrl(p))}"${atributosDeRango(p)}>${escapeHtml(nombre)}</a>${p.nuevo ? '<em class="mc-cruce-nuevo">Nuevo</em>' : ''}
+-        <p class="subtext">${p.perfecto ? 'Las dos listas encajan' : p.teDa.length ? 'Tiene lo que buscas' : 'Busca lo que das'}</p>
++        <p class="subtext">${que}</p>
+         <p class="mc-confianza" data-confianza="${escapeHtml(p.user_id)}"></p>
+       </div>
+-      ${p.perfecto ? `<span class="mc-chapa-reciproco">${icons.refreshCw(14)}Cruce perfecto</span>` : ''}
+-      <span class="mc-cruce-encaje"><b>${encajan}</b><small>${encajan === 1 ? 'encaja' : 'encajan'}</small></span>
++      ${chapaDeCruceHtml(tipo)}
+     </header>
+-    ${ladosEnFotosHtml(p, op)}
++    ${tipo === 'cambio' ? ladosEnFotosHtml(p, op) : soloHtml(p, op, tipo)}
+     <div class="mc-cruce-acciones">
+-      <button type="button" class="btn-secondary mc-cambio-escribir" data-escribir="${escapeHtml(p.user_id)}" data-direccion="cruce" aria-label="Escribir a ${escapeHtml(nombre)}">${icons.mail(16)}<span class="mc-cruce-msg-t">Mensaje</span></button>
+-      <button type="button" class="btn-primary mc-cambio-proponer" data-proponer="${escapeHtml(p.user_id)}">${icons.refreshCw(15)}${verboDe(p)}</button>
++      <button type="button" class="btn-secondary mc-cambio-escribir" data-escribir="${escapeHtml(p.user_id)}" data-direccion="cruce" aria-label="Escribir a ${escapeHtml(nombre)}" title="Escribir">${icons.messageSquare(18)}</button>
++      <button type="button" class="btn-primary mc-cambio-proponer" data-proponer="${escapeHtml(p.user_id)}">${icons[TIPOS_DE_CRUCE[tipo].icono](15)}${verboDe(p)}</button>
+     </div>
+   </article>`
+ }
+ 
++// Venta o compra (1548): sus cartas y lo que se pagaría, sin un lado vacío al lado.
++function soloHtml(p, op, tipo) {
++  const filas = tipo === 'compra' ? p.teDa : p.leDas
++  const modo = tipo === 'compra' ? 'da' : 'busca'
++  const total = filas.reduce((a, f) => a + (op.valor(f) || 0), 0)
++  return `<div class="mc-cruce-lado mc-cruce-solo" data-cruce-lado="${modo}">
++      ${fotosHtml(filas, op, filas.length > 4 ? 3 : 4, { lado: modo, nuevas: p.nuevas })}
++      <p class="mc-cruce-cifra">${total ? `<b>≈ ${escapeHtml(op.euros(total))}</b><small>${tipo === 'compra' ? 'le pagarías' : 'te pagaría'}</small>` : '<b>Sin precio</b><small>lo ponéis vosotros</small>'}</p>
++    </div>`
++}
++
+ function fotosHtml(filas, { cartas, valor, euros }, max = 4, { lado = '', nuevas = null } = {}) {
+   return `<ul class="mc-cruce-fotos">${filas.slice(0, max).map((f) => {
+     const nueva = Boolean(nuevas?.has(claveDeFila(lado, f)))
+@@ -220,14 +247,13 @@ function ladosEnFotosHtml(p, op) {
+       <p class="mc-cruce-titulo">${titulo}${filas.length ? ` <span>${filas.length}</span>` : ''}${total ? `<b>≈ ${escapeHtml(op.euros(total))}</b>` : ''}</p>
+       ${filas.length ? fotosHtml(filas, op, filas.length > 3 ? 2 : 3, { lado: modo, nuevas: p.nuevas }) : `<p class="subtext mc-cruce-nada">${vacio}</p>`}
+     </div>`
+-  // La balanza siempre que haya valor (1536); casi igual, con «unos N € por lado».
++  // Una frase, sin barra (1548): «Tus cartas valen 23 € más» se lee; la barra no decía cuál.
+   const igual = porLado(recibes, das, op.euros)
+   const b = balanzaDe(recibes, das, op.euros)
+-  const barra = b ? `<span class="mc-balanza-barra"><i style="width:${b.pct}%"></i><i style="width:${100 - b.pct}%"></i></span>` : ''
+   const pie = igual
+-    ? `<div class="mc-cruce-balanza mc-cruce-iguales" role="img" aria-label="${escapeHtml(`Casi igual: ${igual.toLowerCase()}`)}">${barra}<p class="mc-cruce-porlado">Casi igual: ${escapeHtml(igual.toLowerCase())}</p></div>`
++    ? `<div class="mc-cruce-balanza mc-cruce-iguales"><p class="mc-cruce-porlado">Casi igual: ${escapeHtml(igual.toLowerCase())}</p></div>`
+     : b
+-      ? `<div class="mc-cruce-balanza" role="img" aria-label="${escapeHtml(b.texto.replace(/<[^>]+>/g, ''))}">${barra}<p>${b.texto}</p></div>`
++      ? `<div class="mc-cruce-balanza"><p>${b.texto}</p></div>`
+       : ''
+   return `<div class="mc-cruce-lados">
+       ${lado('Te da', p.teDa, recibes, 'Nada de tu lista', 'da')}
+diff --git a/normas/coleccion.md b/normas/coleccion.md
+index 26db8322..2f218f55 100644
+--- a/normas/coleccion.md
++++ b/normas/coleccion.md
+@@ -742,6 +742,15 @@
+   puesto; por eso la foto en grande de `.carta-scan` espera 280 ms antes de
+   abrirse (lightbox.js) y no se abre si llega el segundo toque. Una acción
+   nueva del menú hace lo que hace su botón de la ficha, no otra copia.
++- **Una tarjeta de Cruces dice lo que es** (tanda 1548, PINGU: «hay un
++  problema: le das…»): `tipoDeCruce` (cambio / compra / venta) da su chapa, su
++  verbo y su filtro (`TIPOS_DE_CRUCE`). Una venta o una compra es UN lado con
++  sus cartas y lo que se pagaría («te pagaría» / «le pagarías»); nunca un lado
++  vacío al lado ni una balanza, que con un lado a 0 decía «Le das 25 € más».
++  La balanza (`balanzaDe`) es solo para dos lados y dice de quién son las que
++  valen más. Un dato nuevo de un cruce que dependa de qué es sale de
++  `tipoDeCruce`, no de mirar `perfecto` o `teDa.length` a mano. Y la rejilla
++  no iguala filas (`grid-auto-rows: 1fr` dejaba huecos dentro de las bajas).
+ - **En Cruces, lo nuevo lleva «Nuevo»** (tanda 1510, PINGU: «no sé a qué tengo
+   que mirar»): la persona con algo nuevo sube arriba con el borde de la sección
+   y su chapa, y la carta concreta lleva «Nueva» (`js/mi-coleccion/cruces-nuevos.js`).
+diff --git a/novedades.json b/novedades.json
+index 50409cee..9f9fc090 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,7 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2026-12-09", "tipo": "mejora", "texto": "En Cruces, cada tarjeta dice lo que es: «Te compra», «Te vende» o «Cambiáis». Si solo te compra o te vende, ves sus cartas y lo que pagaríais, y en un cambio, cuáles valen más. Y puedes filtrar por cada tipo.", "enlace": "/mi-coleccion?ver=cambios" },
+     { "fecha": "2026-12-08", "tipo": "arreglo", "texto": "En Deseos y cambios del móvil, Mercado, Quiero, Doy y Cruces caben ahora en la fila de arriba, con sus iconos: cada número va en una chapita en la esquina y Cruces ya no queda escondida a la derecha.", "enlace": "/mi-coleccion?ver=cambios" },
+     { "fecha": "2026-12-08", "tipo": "arreglo", "texto": "En el Mercado del móvil, la fila «Más recientes · Mostrar · Seleccionar» ya no se queda cortada por la mitad al deslizarla.", "enlace": "/mi-coleccion?ver=mercado" },
+     { "fecha": "2026-12-08", "tipo": "arreglo", "texto": "En PokeDoc instalada en el iPhone, pellizcar con dos dedos ya no encoge ni mueve la página entera: se queda quieta, como una app.", "enlace": "/mi-coleccion?ver=mercado" },
+-- 
+2.43.0
+
