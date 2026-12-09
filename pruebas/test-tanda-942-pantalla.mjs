@@ -30,6 +30,9 @@ const check = (l, ok, extra = '') => {
   console.log(`${ok ? '  ok ' : '  FALLA '} ${l}${extra ? ' — ' + String(extra).slice(0, 280) : ''}`)
 }
 const BASE = process.env.PD_BASE || 'http://localhost:8892'
+// Desde la 1549 se propone por pasos: al repaso con «Siguiente», o a un paso tocando su barra.
+const alRepaso = async (page) => { for (let i = 0; i < 6 && !(await page.$('#cpEnviar')); i++) { await page.click('#cpSiguiente'); await page.waitForTimeout(150) } }
+const alPaso = async (page, paso) => { await page.click(`#cpDialogo [data-cp-ir="${paso}"]`); await page.waitForTimeout(150) }
 const CAPS = process.env.PD_CAPS || ''
 
 const SETS = [
@@ -140,28 +143,37 @@ console.log('\n── 2. Desde Cruces ──')
   await page.waitForTimeout(1800)
   const d = page.locator('#cpDialogo')
   check('se abre el editor, a un lado en el PC', await d.evaluate((x) => x.open))
-  const ladoMio = () => page.locator('#cpDialogo .cp-lado').nth(0).innerText()
-  const ladoSuyo = () => page.locator('#cpDialogo .cp-lado').nth(1).innerText()
+  // Desde la 1549, por pasos: cada lado es una bandeja de fotos (el nombre, en
+  // su etiqueta); la diferencia, en «Precio»; el pago, en su paso.
+  const lado = (nombre) => page.locator(`#cpDialogo .cp-bandeja[aria-label="${nombre}"]`).evaluate((b) => [...b.querySelectorAll('[data-cp-carta]')].map((x) => x.getAttribute('aria-label')).join(' | '))
+  const ladoMio = () => lado('Le das')
+  const ladoSuyo = () => lado('Te da')
   check('  …relleno: das tu Mew ex y te da su Umbreon', /Mew ex/.test(await ladoMio()) && /Umbreon VMAX/.test(await ladoSuyo()), `${await ladoMio()} | ${await ladoSuyo()}`)
   check('  …con los precios de hoy (38 € y 612 €)', /38,00/.test(await ladoMio()) && /612,00/.test(await ladoSuyo()))
-  check('  …y la sugerencia de la diferencia: que le pagues 574 €', /le pagues la diferencia: 574,00/.test(await page.locator('#cpDialogo').innerText()))
-  // Pedirle otra: el Pikachu ex que no da.
+  await alPaso(page, 'precio')
+  check('  …y la sugerencia de la diferencia: que le pagues 574 €', /La diferencia: 574,00/.test(await page.locator('#cpDialogo .cp-opcs').innerText()))
+  // Pedirle otra: el Pikachu ex que no da (en el «+» de su lado).
+  await alPaso(page, 'cartas')
+  await page.click('#cpDialogo .cp-bandeja[aria-label="Te da"] [data-cp-elegir="suyas"]')
   await page.click('#cpDialogo [data-cp-elegir="pedir"]')
   await page.fill('#cpBuscar', 'pikachu')
   await page.waitForTimeout(1200)
   await page.click('#cpDialogo [data-cp-pedir="sv8-238"]')
   await page.waitForTimeout(800)
-  check('«Pedirle otra»: Pikachu ex, marcada «Se la pides»', /Pikachu ex/.test(await ladoSuyo()) && /Se la pides/.test(await ladoSuyo()), await ladoSuyo())
+  check('«Pedirle otra»: Pikachu ex, marcada «se la pides»', /Pikachu ex/.test(await ladoSuyo()) && /se la pides/.test(await ladoSuyo()), await ladoSuyo())
+  await alPaso(page, 'precio')
   await page.click('#cpDialogo [data-cp-paga="yo"]')
   await page.waitForTimeout(300)
   check('«Le pagas»: pone la diferencia con los precios de hoy', Number(await page.inputValue('#cpDinero')) === Math.round((612 + 84.9 - 38) * 100) / 100, await page.inputValue('#cpDinero'))
   await page.fill('#cpDinero', '600')
-  await page.locator('#cpDinero').dispatchEvent('change')
+  await page.click('#cpSiguiente')
   await page.click('#cpDialogo [data-cp-como="bizum"]')
   await page.waitForTimeout(300)
-  check('  …y la balanza lo cuenta', /Das 638,00 € · recibes 696,90 €/.test(await page.locator('.cp-balanza').innerText()), await page.locator('.cp-balanza').innerText())
-  check('  …y avisa de que el pago es cosa vuestra', /no se cobra ni se comprueba/.test(await page.locator('.cp-dinero').innerText()))
+  check('  …y avisa de que el pago es cosa vuestra', /PokeDoc no toca el dinero/.test(await page.locator('#cpDialogo #cpPaso').innerText()))
+  await alRepaso(page)
+  check('  …y el repaso lo cuenta', /Le pagas 600,00 €/.test(await page.locator('#cpDialogo .cp-recibo').innerText()) && /Bizum/.test(await page.locator('#cpDialogo .cp-recibo').innerText()), await page.locator('#cpDialogo .cp-recibo').innerText())
   await page.fill('#cpNota', 'Te la mando certificada')
+  await alRepaso(page)
   await page.click('#cpEnviar')
   await page.waitForTimeout(1500)
   tablas = await foto(page)
@@ -287,8 +299,11 @@ console.log('\n── 5. El Mercado ──')
   await page.waitForTimeout(1800)
   // Íker da y tú no le das nada: desde la 1099 se abre en «Le compro», con
   // un lado (el suyo).
-  const ladoIker = await page.locator('#cpDialogo .cp-lado').last().innerText().catch(() => '')
-  check('  …y abre el editor en «Le compro» con su Umbreon (en inglés) ya puesto', (await page.$eval('#cpDialogo', (x) => x.open)) && (await page.locator('#cpDialogo [data-cp-modo="compro"][aria-pressed="true"]').count()) === 1 && /Umbreon VMAX/.test(ladoIker) && /Inglés/.test(ladoIker), ladoIker)
+  // Desde la 1549: «Es una compra», y su carta se toca para ver sus señas.
+  const chapa = (await page.locator('#cpDialogo .cp-es-chapa').innerText().catch(() => '')).trim()
+  await page.locator('#cpDialogo .cp-bandeja[aria-label="Te da"] [data-cp-carta]').first().click().catch(() => {})
+  const ladoIker = await page.locator('#cpDialogo .cp-carta-hoja').innerText().catch(() => '')
+  check('  …y abre el editor como «Es una compra» con su Umbreon (en inglés) ya puesto', (await page.$eval('#cpDialogo', (x) => x.open)) && chapa === 'Es una compra' && /Umbreon VMAX/.test(ladoIker) && /Inglés/.test(ladoIker), `${chapa} | ${ladoIker}`)
   check('sin errores', errores.length === 0, errores.join(' | '))
   await ctx.close()
 }
@@ -314,7 +329,7 @@ console.log('\n── 7. En el iPhone ──')
   const caja = await page.locator('#cpDialogo').boundingBox()
   const alto = await page.evaluate(() => innerHeight)
   check('el editor sale desde abajo, a lo ancho', caja && caja.width >= 380 && Math.abs(caja.y + caja.height - alto) < 4, `${JSON.stringify(caja)} · ${alto}`)
-  check('  …con los dos lados uno encima del otro', await page.evaluate(() => { const l = document.querySelectorAll('#cpDialogo .cp-lado'); return l.length === 2 && l[1].getBoundingClientRect().top > l[0].getBoundingClientRect().bottom - 1 }))
+  check('  …con los dos lados uno encima del otro', await page.evaluate(() => { const l = document.querySelectorAll('#cpDialogo .cp-bandeja'); return l.length === 2 && l[1].getBoundingClientRect().top > l[0].getBoundingClientRect().bottom - 1 }))
   check('la página no se sale de lado', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
   check('sin errores', errores.length === 0, errores.join(' | '))
   await ctx.close()

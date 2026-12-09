@@ -24,6 +24,9 @@ const check = (l, ok, extra = '') => {
   console.log(`${ok ? '  ok ' : '  FALLA '} ${l}${extra ? ' — ' + String(extra).slice(0, 280) : ''}`)
 }
 const BASE = process.env.PD_BASE || 'http://localhost:8892'
+// Desde la 1549 se propone por pasos: al repaso con «Siguiente», o a un paso tocando su barra.
+const alRepaso = async (page) => { for (let i = 0; i < 6 && !(await page.$('#cpEnviar')); i++) { await page.click('#cpSiguiente'); await page.waitForTimeout(150) } }
+const alPaso = async (page, paso) => { await page.click(`#cpDialogo [data-cp-ir="${paso}"]`); await page.waitForTimeout(150) }
 const CAPS = process.env.PD_CAPS || ''
 
 const SETS = [
@@ -104,6 +107,7 @@ let tablas
   await ir(page, '/mi-coleccion.html?ver=cambios')
   await page.locator('#mcCambiosPanel [data-cruce="user-1"] [data-proponer]').click()
   await page.waitForTimeout(1800)
+  await alRepaso(page)
   await page.click('#cpEnviar')
   await page.waitForTimeout(1500)
   tablas = await foto(page)
@@ -119,6 +123,7 @@ let tablas
     await m.abrirPropuesta({ sesion: await getSession(), otro: { id: 'admin-1', username: 'pingu' }, prefill: { suyas: [{ card_id: 'sv3pt5-151', idioma: 'es' }] } })
   })
   await page.waitForTimeout(1800)
+  await alRepaso(page)
   await page.click('#cpEnviar')
   await page.waitForTimeout(1500)
   tablas = await foto(page)

@@ -25,6 +25,9 @@ const check = (l, ok, extra = '') => {
   console.log(`${ok ? '  ok ' : '  FALLA '} ${l}${extra ? ' — ' + String(extra).slice(0, 280) : ''}`)
 }
 const BASE = process.env.PD_BASE || 'http://localhost:8892'
+// Desde la 1549 se propone por pasos: al repaso con «Siguiente», o a un paso tocando su barra.
+const alRepaso = async (page) => { for (let i = 0; i < 6 && !(await page.$('#cpEnviar')); i++) { await page.click('#cpSiguiente'); await page.waitForTimeout(150) } }
+const alPaso = async (page, paso) => { await page.click(`#cpDialogo [data-cp-ir="${paso}"]`); await page.waitForTimeout(150) }
 const CAPS = process.env.PD_CAPS || ''
 
 const SETS = [
@@ -127,8 +130,10 @@ let tablas
   await ir(page, '/mi-coleccion.html?ver=cambios')
   await page.locator('#mcCambiosPanel [data-cruce="user-1"] [data-proponer]').click()
   await page.waitForTimeout(1800)
+  await alPaso(page, 'envio')
   const adj = page.locator('#cpDialogo [data-cp-adjuntar]')
   check('«Adjuntar mi dirección», marcado y con la línea de la guardada', (await adj.isChecked().catch(() => false)) && /Constitución 4, 1\.º · 41001 Sevilla/.test(await texto(page.locator('#cpDialogo .cp-adjuntar'))))
+  await alRepaso(page)
   await page.click('#cpEnviar')
   await page.waitForTimeout(1500)
   tablas = await foto(page)
@@ -191,7 +196,9 @@ console.log('── 4. Sin guardada: Admin la pone después ──')
     await ir(page, '/mi-coleccion.html?ver=cambios')
     await page.locator('#mcCambiosPanel [data-cruce="user-1"] [data-proponer]').click()
     await page.waitForTimeout(1800)
-    check('sin guardada: «te pediremos tu dirección»', /te pediremos tu dirección/.test(await texto(page.locator('#cpDialogo .cp-envio'))))
+    await alPaso(page, 'envio')
+    check('sin guardada: «te pediremos tu dirección»', /te pediremos tu dirección/.test(await texto(page.locator('#cpDialogo #cpPaso'))))
+    await alRepaso(page)
     await page.click('#cpEnviar')
     await page.waitForTimeout(1500)
     t4 = await foto(page)
@@ -273,7 +280,9 @@ console.log('── 6. Sin la migración ──')
     await ir(page, '/mi-coleccion.html?ver=cambios')
     await page.locator('#mcCambiosPanel [data-cruce="user-1"] [data-proponer]').click()
     await page.waitForTimeout(1800)
+    await alPaso(page, 'envio')
     check('el editor no habla de la dirección', (await page.locator('#cpDialogo .cp-adjuntar, #cpDialogo .cp-adjuntar-no').count()) === 0)
+    await alRepaso(page)
     await page.click('#cpEnviar')
     await page.waitForTimeout(1500)
     t6 = await foto(page)

@@ -21,6 +21,9 @@ const check = (l, ok, extra = '') => {
   console.log(`${ok ? '  ok ' : '  FALLA '} ${l}${extra ? ' — ' + String(extra).slice(0, 280) : ''}`)
 }
 const BASE = process.env.PD_BASE || 'http://localhost:8892'
+// Desde la 1549 se propone por pasos: al repaso con «Siguiente», o a un paso tocando su barra.
+const alRepaso = async (page) => { for (let i = 0; i < 6 && !(await page.$('#cpEnviar')); i++) { await page.click('#cpSiguiente'); await page.waitForTimeout(150) } }
+const alPaso = async (page, paso) => { await page.click(`#cpDialogo [data-cp-ir="${paso}"]`); await page.waitForTimeout(150) }
 const CAPS = process.env.PD_CAPS || ''
 
 const SETS = [
@@ -114,11 +117,15 @@ async function proponerYAceptar(envio, extra = {}, venta20 = false) {
     await page.locator('#mcCambiosPanel [data-cruce="user-1"] [data-proponer]').click()
     await page.waitForTimeout(1800)
     if (venta20) {
-      await page.click('#cpDialogo [data-cp-modo="vendo"]')
+      // Desde la 1549: quitar su carta (tocándola) deja una venta; el precio, en su paso.
+      await page.locator('#cpDialogo .cp-bandeja[aria-label="Te da"] [data-cp-carta]').first().click()
+      await page.click('#cpDialogo [data-cp-quitar]')
+      await page.click('#cpSiguiente')
       await page.locator('#cpTotal').fill('20')
       await page.locator('#cpTotal').dispatchEvent('change')
       await page.waitForTimeout(300)
     }
+    await alRepaso(page)
     await page.click('#cpEnviar')
     await page.waitForTimeout(1500)
     t = await foto(page)

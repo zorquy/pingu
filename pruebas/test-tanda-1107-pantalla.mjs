@@ -25,6 +25,9 @@ const check = (l, ok, extra = '') => {
   console.log(`${ok ? '  ok ' : '  FALLA '} ${l}${extra ? ' — ' + String(extra).slice(0, 280) : ''}`)
 }
 const BASE = process.env.PD_BASE || 'http://localhost:8892'
+// Desde la 1549 se propone por pasos: al repaso con «Siguiente», o a un paso tocando su barra.
+const alRepaso = async (page) => { for (let i = 0; i < 6 && !(await page.$('#cpEnviar')); i++) { await page.click('#cpSiguiente'); await page.waitForTimeout(150) } }
+const alPaso = async (page, paso) => { await page.click(`#cpDialogo [data-cp-ir="${paso}"]`); await page.waitForTimeout(150) }
 const CAPS = process.env.PD_CAPS || ''
 
 const SETS = [
@@ -116,16 +119,27 @@ async function proponer({ modo, como, extra = {} }) {
   await ir(page, '/mi-coleccion.html?ver=cambios')
   await page.locator('#mcCambiosPanel [data-cruce="user-1"] [data-proponer]').click()
   await page.waitForTimeout(1800)
-  if (modo) await page.click(`#cpDialogo [data-cp-modo="${modo}"]`)
+  // Desde la 1549 no hay pestañas: venta o compra quitando el otro lado (tocando
+  // su carta), y el cambio con dinero eligiendo quién paga en «Precio».
+  if (modo === 'vendo' || modo === 'compro') {
+    await page.locator(`#cpDialogo .cp-bandeja[aria-label="${modo === 'vendo' ? 'Te da' : 'Le das'}"] [data-cp-carta]`).first().click()
+    await page.click('#cpDialogo [data-cp-quitar]')
+    await page.click('#cpSiguiente')
+  }
   if (modo === 'cambio') {
-    // Sin lo de Lucía, la diferencia la paga ella: cobra quien propone.
-    await page.locator('#cpDialogo .cp-lado').nth(1).locator('[data-cp-quitar]').first().click()
+    // La diferencia la paga ella: cobra quien propone.
+    await page.click('#cpSiguiente')
     await page.click('#cpDialogo [data-cp-paga="otro"]')
+    await page.fill('#cpDinero', '20')
     await page.waitForTimeout(300)
   }
+  await page.click('#cpSiguiente')
   await page.click(`#cpDialogo [data-cp-como="${como}"]`)
-  await page.click('#cpDialogo [data-cp-envio="mano"]')
+  await page.waitForTimeout(200)
   const adjunto = await texto(page.locator('#cpDialogo .cp-adjuntar, #cpDialogo .cp-adjuntar-no').last())
+  await alPaso(page, 'envio')
+  await page.click('#cpDialogo [data-cp-envio="mano"]')
+  await alRepaso(page)
   await page.click('#cpEnviar')
   await page.waitForTimeout(1500)
   const t = await foto(page)

@@ -21,6 +21,9 @@ const check = (l, ok, extra = '') => {
   console.log(`${ok ? '  ok ' : '  FALLA '} ${l}${extra ? ' — ' + String(extra).slice(0, 280) : ''}`)
 }
 const BASE = process.env.PD_BASE || 'http://localhost:8892'
+// Desde la 1549 se propone por pasos: al repaso con «Siguiente», o a un paso tocando su barra.
+const alRepaso = async (page) => { for (let i = 0; i < 6 && !(await page.$('#cpEnviar')); i++) { await page.click('#cpSiguiente'); await page.waitForTimeout(150) } }
+const alPaso = async (page, paso) => { await page.click(`#cpDialogo [data-cp-ir="${paso}"]`); await page.waitForTimeout(150) }
 const CAPS = process.env.PD_CAPS || ''
 
 const SETS = [
@@ -155,7 +158,9 @@ console.log('── 4. Un trato que se cierra pregunta «¿Qué tal fue?» ─�
     await ir(page, '/mi-coleccion.html?ver=cambios')
     await page.locator('#mcCambiosPanel [data-cruce="user-1"] [data-proponer]').click()
     await page.waitForTimeout(1800)
+    await alPaso(page, 'envio')
     await page.click('#cpDialogo [data-cp-envio="mano"]')
+    await alRepaso(page)
     await page.click('#cpEnviar')
     await page.waitForTimeout(1500)
     t = await foto(page)

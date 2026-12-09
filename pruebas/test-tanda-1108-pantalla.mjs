@@ -23,6 +23,9 @@ const check = (l, ok, extra = '') => {
   console.log(`${ok ? '  ok ' : '  FALLA '} ${l}${extra ? ' — ' + String(extra).slice(0, 280) : ''}`)
 }
 const BASE = process.env.PD_BASE || 'http://localhost:8892'
+// Desde la 1549 se propone por pasos: al repaso con «Siguiente», o a un paso tocando su barra.
+const alRepaso = async (page) => { for (let i = 0; i < 6 && !(await page.$('#cpEnviar')); i++) { await page.click('#cpSiguiente'); await page.waitForTimeout(150) } }
+const alPaso = async (page, paso) => { await page.click(`#cpDialogo [data-cp-ir="${paso}"]`); await page.waitForTimeout(150) }
 const CAPS = process.env.PD_CAPS || ''
 
 const SETS = [
@@ -129,15 +132,20 @@ let tablas
   await ir(page, '/mi-coleccion.html?ver=cambios')
   await page.locator('#mcCambiosPanel [data-cruce="user-1"] [data-proponer]').click()
   await page.waitForTimeout(1800)
-  await page.click('#cpDialogo [data-cp-modo="vendo"]')
-  const ayuda = () => texto(page.locator('#cpDialogo .cp-envio .subtext').first())
-  check('38 €: «Certificado · 7,06 € (… más de 25 €: Paq Ligero). Lo paga Lucía.»', /Certificado · 7,06 €/.test(await ayuda()) && /más de 25 €: Paq Ligero/.test(await ayuda()) && /Lo paga Lucía/.test(await ayuda()), await ayuda())
+  // Desde la 1549: quitar su carta (tocándola) deja una venta; el envío, en su paso.
+  await page.locator('#cpDialogo .cp-bandeja[aria-label="Te da"] [data-cp-carta]').first().click()
+  await page.click('#cpDialogo [data-cp-quitar]')
+  await alPaso(page, 'envio')
+  const ayuda = () => texto(page.locator('#cpDialogo #cpPaso'))
+  check('38 €: «Certificado · 7,06 € · lo paga Lucía», porque vale más de 25 €: Paq Ligero', /Certificado · 7,06 €/.test(await ayuda()) && /más de 25 €: Paq Ligero/.test(await ayuda()) && /lo paga Lucía/.test(await ayuda()), await ayuda())
+  await alRepaso(page)
   check('el botón: «Ofrecer por 38,00 € + 7,06 € de envío»', /Ofrecer por 38,00 € \+ 7,06 € de envío/.test(await page.locator('#cpEnviar').innerText()))
+  await alPaso(page, 'precio')
   await page.locator('#cpTotal').fill('20')
-  await page.locator('#cpTotal').dispatchEvent('change')
-  await page.waitForTimeout(300)
-  check('a 20 €: «Ordinario · 1,45 € (vale 20,00 €: carta ordinaria)»', /Ordinario · 1,45 €/.test(await ayuda()) && /carta ordinaria/.test(await ayuda()), await ayuda())
+  await alPaso(page, 'envio')
+  check('a 20 €: «Ordinario · 1,45 €», porque vale 20,00 €: carta ordinaria', /Ordinario · 1,45 €/.test(await ayuda()) && /carta ordinaria/.test(await ayuda()), await ayuda())
   if (OUT) await page.screenshot({ path: `${OUT}/envio-editor.jpg`, type: 'jpeg', quality: 72 })
+  await alRepaso(page)
   await page.click('#cpEnviar')
   await page.waitForTimeout(1500)
   tablas = await foto(page)
@@ -174,7 +182,9 @@ console.log('── 3. Un cambio: cada uno el suyo ──')
     await ir(page, '/mi-coleccion.html?ver=cambios')
     await page.locator('#mcCambiosPanel [data-cruce="user-1"] [data-proponer]').click()
     await page.waitForTimeout(1800)
-    check('el editor: «Tú mandas certificado · 7,06 € · Lucía te manda certificado · 125,95 €»', /Tú mandas certificado · 7,06 € · Lucía te manda certificado · 125,95 €/.test(await texto(page.locator('#cpDialogo .cp-envio .subtext').first())), await texto(page.locator('#cpDialogo .cp-envio .subtext').first()))
+    await alPaso(page, 'envio')
+    check('el editor: «Tú mandas certificado · 7,06 € · Lucía te manda certificado · 125,95 €»', /Tú mandas certificado · 7,06 € · Lucía te manda certificado · 125,95 €/.test(await texto(page.locator('#cpDialogo [data-cp-envio="correo"]'))), await texto(page.locator('#cpDialogo [data-cp-envio="correo"]')))
+    await alRepaso(page)
     await page.click('#cpEnviar')
     await page.waitForTimeout(1500)
     t = await foto(page)

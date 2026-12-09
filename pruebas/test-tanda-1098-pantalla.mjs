@@ -108,15 +108,20 @@ let tablas
   await ir(page, '/mi-coleccion.html?ver=cambios')
   await page.locator('#mcCambiosPanel [data-cruce="user-1"] [data-proponer]').click()
   await page.waitForTimeout(1800)
-  await page.locator('#cpDialogo .cp-lado').nth(1).locator('[data-cp-quitar]').first().click()
+  // Desde la 1549, por pasos: se le quita su carta (tocándola) y queda una
+  // venta: el dinero es el precio, lo paga ella y va en su lado del repaso.
+  await page.locator('#cpDialogo .cp-bandeja[aria-label="Te da"] [data-cp-carta]').first().click()
+  await page.click('#cpDialogo [data-cp-quitar]')
   await page.waitForTimeout(300)
-  await page.click('#cpDialogo [data-cp-paga="otro"]')
-  await page.fill('#cpDinero', '20')
-  await page.locator('#cpDinero').dispatchEvent('change')
+  await page.click('#cpSiguiente')
+  await page.fill('#cpTotal', '20')
+  await page.click('#cpSiguiente')
   await page.click('#cpDialogo [data-cp-como="bizum"]')
+  await page.click('#cpSiguiente')
+  await page.click('#cpSiguiente')
   await page.waitForTimeout(300)
-  const suyo = (await page.locator('#cpDialogo .cp-lado').nth(1).innerText()).replace(/\s+/g, ' ')
-  check('en el editor, «Te da» lleva el dinero y su total', /te da 20,00 €/i.test(suyo) && /Te paga 20,00 €/.test(suyo) && !/Todavía nada/.test(suyo), suyo)
+  const suyo = (await page.locator('#cpDialogo .cp-recibo-lado').nth(0).innerText()).replace(/\s+/g, ' ')
+  check('en el repaso, «Te da» lleva el dinero', /te da 20,00 €/i.test(suyo) && !/Nada/.test(suyo), suyo)
   await page.click('#cpEnviar')
   await page.waitForTimeout(1500)
   tablas = await foto(page)
@@ -174,7 +179,8 @@ console.log('── 3. Yo confirmo el dinero ──')
   // Desde la 1099 va por correo, que paga quien compra; desde la 1108 el envío
   // sale de lo que vale la carta que viaja (38 €: certificado, 7,06 €), así
   // que a mí me llegan 27,06 €.
-  check('mi botón dice «Dinero recibido» (20 € y 7,06 € de envío), y ella ya confirmó su carta', boton === 'Dinero recibido' && /Lucía · 1 carta Carta recibida ✓/.test(quien) && /Tú · 27,06 € Pendiente/.test(quien), `${boton} | ${quien}`)
+  // Desde la 1549 es una venta por 20 €: la carta vale lo que se pide, así que va ordinaria (1,45 €).
+  check('mi botón dice «Dinero recibido» (20 € y 1,45 € de envío), y ella ya confirmó su carta', boton === 'Dinero recibido' && /Lucía · 1 carta Carta recibida ✓/.test(quien) && /Tú · 21,45 € Pendiente/.test(quien), `${boton} | ${quien}`)
   await caja.locator('[data-cp-accion="lo-tengo"]').click()
   await page.waitForTimeout(600)
   await page.locator('#cpCerrar [data-r="si"]').click()

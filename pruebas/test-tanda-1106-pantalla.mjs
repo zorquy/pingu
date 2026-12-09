@@ -21,6 +21,9 @@ const check = (l, ok, extra = '') => {
   console.log(`${ok ? '  ok ' : '  FALLA '} ${l}${extra ? ' — ' + String(extra).slice(0, 280) : ''}`)
 }
 const BASE = process.env.PD_BASE || 'http://localhost:8892'
+// Desde la 1549 se propone por pasos: al repaso con «Siguiente», o a un paso tocando su barra.
+const alRepaso = async (page) => { for (let i = 0; i < 6 && !(await page.$('#cpEnviar')); i++) { await page.click('#cpSiguiente'); await page.waitForTimeout(150) } }
+const alPaso = async (page, paso) => { await page.click(`#cpDialogo [data-cp-ir="${paso}"]`); await page.waitForTimeout(150) }
 const CAPS = process.env.PD_CAPS || ''
 
 const SETS = [
@@ -121,33 +124,37 @@ console.log('── 2. Un lote en «Le vendo» ──')
     m.abrirPropuesta({ sesion: data.session, otro: { id: 'user-1', display_name: 'Lucía' }, prefill: { modo: 'vendo', mias: [{ card_id: 'sv3pt5-151' }, { card_id: 'sv2-269' }, { card_id: 'sv8-238' }] } })
   })
   await page.waitForTimeout(2000)
+  // Desde la 1549, por pasos: el total en «Precio», con una fila por carta
+  // (que se toca para cambiarla) y Cardmarket al lado.
+  await page.click('#cpSiguiente')
+  await page.waitForTimeout(300)
   const total = page.locator('#cpTotal')
-  const precios = () => page.$$eval('#cpDialogo [data-cp-precio]', (is) => is.map((i) => Number(i.value)))
-  check('el total es un campo y vale lo de Cardmarket (38 + 42 + 84,90)', (await total.inputValue()) === '164.9', await total.inputValue())
-  check('sale «Cambia el total y se reparte…»', await page.locator('#cpDialogo .cp-total-ayuda').isVisible())
+  const precios = () => page.$$eval('#cpDialogo .cp-porcarta em', (es) => es.map((e) => Number(e.textContent.replace(/[^\d,]/g, '').replace(',', '.'))))
+  check('el total es un campo y vale lo de Cardmarket (38 + 42 + 84,90)', (await total.inputValue()) === '164.90', await total.inputValue())
+  check('debajo, una fila por carta', (await page.locator('#cpDialogo .cp-porcarta [data-cp-carta]').count()) === 3)
   await total.fill('150')
-  await total.dispatchEvent('change')
-  await page.waitForTimeout(400)
+  await total.blur()
+  await page.waitForTimeout(500)
   const p = await precios()
   check('150 € repartidos: cada carta baja en proporción y suman 150', Math.round(p.reduce((a, b) => a + b, 0) * 100) === 15000 && p[0] < 38 && p[2] < 84.9, JSON.stringify(p))
-  check('cada carta enseña su Cardmarket tachado', (await page.locator('#cpDialogo .cp-precio-caja s').count()) === 3)
-  check('el total dice 150 y el de Cardmarket tachado', (await total.inputValue()) === '150' && /164,90 € en Cardmarket/.test(await page.locator('#cpDialogo .cp-importe').innerText()))
+  check('el total dice 150 y Cardmarket sigue al lado', (await total.inputValue()) === '150' && /Cardmarket: 164,90 €/.test(await page.locator('#cpDialogo .cp-ref').innerText()))
   await total.fill('149.99')
-  await total.dispatchEvent('change')
-  await page.waitForTimeout(400)
+  await total.blur()
+  await page.waitForTimeout(500)
   const redondear = page.locator('#cpDialogo [data-cp-redondear]')
   check('con céntimos sale «Redondear a 150,00 €»', /Redondear a 150,00 €/.test(await redondear.innerText().catch(() => '')))
   if (OUT) await page.screenshot({ path: `${OUT}/total-lote.jpg`, type: 'jpeg', quality: 72, fullPage: true })
   await redondear.click()
   await page.waitForTimeout(400)
   check('al tocarlo, 150 y el botón se va', (await total.inputValue()) === '150' && (await redondear.count()) === 0)
-  // Una carta a mano: 4,99 → 5 en el campo de la carta, y el total la sigue.
-  const campo = page.locator('#cpDialogo [data-cp-precio]').first()
-  await campo.fill('40')
-  await campo.dispatchEvent('change')
+  // Una carta a mano (tocando su fila): el total la sigue.
+  await page.locator('#cpDialogo .cp-porcarta [data-cp-carta]').first().click()
+  await page.locator('#cpDialogo [data-cp-precio]').fill('40')
+  await page.click('#cpDialogo .cp-pie [data-cp="volver"]')
   await page.waitForTimeout(400)
   const q = await precios()
   check('tocar el precio de una carta mueve el total', Math.abs(Number(await total.inputValue()) - q.reduce((a, b) => a + b, 0)) < 0.005 && q[0] === 40, JSON.stringify(q))
+  await alRepaso(page)
   await page.click('#cpEnviar')
   await page.waitForTimeout(1500)
   const t = await page.evaluate(() => ({ o: window.__TABLAS__.trade_offers.at(-1), its: window.__TABLAS__.trade_offer_items }))

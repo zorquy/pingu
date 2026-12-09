@@ -93,7 +93,9 @@ for (const movil of [false, true]) {
   // Que la página de detrás se pueda desplazar (si no, no se prueba nada).
   await page.evaluate(() => { document.body.style.minHeight = '3000px' })
   await page.click('[data-cruce="user-1"] [data-proponer]')
-  await page.waitForSelector('#cpDialogo[open] [data-cp-elegir="mias"]', { timeout: 8000 })
+  // Desde la 1549, un «+» por lado y, dentro, «Las que doy · Toda mi colección».
+  await page.waitForSelector('#cpDialogo[open] .cp-bandeja[aria-label="Le das"] [data-cp-elegir="doy"]', { timeout: 8000 })
+  await page.click('#cpDialogo .cp-bandeja[aria-label="Le das"] [data-cp-elegir="doy"]')
   await page.click('#cpDialogo [data-cp-elegir="mias"]')
   await page.waitForTimeout(800)
   const g = await page.evaluate(() => {
