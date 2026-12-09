@@ -141,20 +141,21 @@ console.log('── 3. Los cruces, por persona ──')
   const quien = await page.$$eval('#mcCambiosPanel .mc-cruce', (cs) => cs.map((c) => `${c.dataset.cruce}${c.classList.contains('perfecto') ? '!' : ''}`))
   check('Lucía (perfecta) primero; luego Íker y Dani', quien[0] === 'user-1!' && quien.slice(1).sort().join() === 'user-2,user-4', quien.join())
   const lucia = await page.$eval('[data-cruce="user-1"]', (c) => c.innerText.replace(/\s+/g, ' '))
-  check('Lucía: «Te da» 1 (≈ 612 €) y «Le das» 1, «Cruce perfecto»', /Cruce perfecto/.test(lucia) && /te da/i.test(lucia) && /le das/i.test(lucia) && /612,00/.test(lucia), lucia)
+  check('Lucía: «Te da» 1 (≈ 612 €) y «Le das» 1, «Cambiáis» (era «Cruce perfecto» hasta la 1548)', /Cambiáis/.test(lucia) && /te da/i.test(lucia) && /le das/i.test(lucia) && /612,00/.test(lucia), lucia)
   // Desde la 1042 la diferencia la dice la balanza: «Te da 590,60 € más».
-  check('  …con la diferencia de valor (612 − 21,40)', /Te da 590,60\s€ más/.test(lucia), lucia)
+  check('  …con la diferencia de valor (612 − 21,40)', /Las suyas valen 590,60\s€ más/.test(lucia), lucia)
   check('  …y las cartas de cada lado', (await page.locator('[data-cruce="user-1"] .mc-cruce-lado:first-child .mc-cruce-carta').count()) === 1 && (await page.locator('[data-cruce="user-1"] .mc-cruce-lado:last-child .mc-cruce-carta').count()) === 1)
   // Desde la 1208, una tarjeta como las demás: «Tiene lo que buscas» y su lado de «Le das» vacío.
-  check('Íker: solo «te da», en su tarjeta', await page.$eval('[data-cruce="user-4"]', (c) => c.classList.contains('mc-cruce-t') && /Tiene lo que buscas/.test(c.innerText) && /Nada de su lista/.test(c.innerText)))
+  // Desde la 1548, sin el lado vacío: «Te vende» y lo que le pagarías.
+  check('Íker: solo «te da», en su tarjeta', await page.$eval('[data-cruce="user-4"]', (c) => c.classList.contains('mc-cruce-t') && /Te vende/.test(c.innerText) && /le pagarías/.test(c.innerText) && !/Nada de su lista/.test(c.innerText)))
   // Desde la 1208, en la banda: el título y la cifra de los perfectos.
-  check('la cabecera: 3 personas · 1 cruce perfecto', /3 personas encajan contigo/.test((await page.textContent('#mcCambiosPanel .banda-s h2')) || '') && /1\s*cruce perfecto/.test((await page.textContent('#mcCambiosPanel .banda-s')).replace(/\s+/g, ' ')), await page.textContent('#mcCambiosPanel .banda-s'))
+  check('la cabecera: 3 personas · 1 para cambiar', /3 personas encajan contigo/.test((await page.textContent('#mcCambiosPanel .banda-s h2')) || '') && /1\s*para cambiar/.test((await page.textContent('#mcCambiosPanel .banda-s')).replace(/\s+/g, ' ')), await page.textContent('#mcCambiosPanel .banda-s'))
   if (CAPS) await page.screenshot({ path: `${CAPS}/773-cruces.png`, fullPage: true })
-  await page.click('[data-cruces-filtro="perfectos"]')
+  await page.click('[data-cruces-filtro="cambio"]')
   await page.waitForTimeout(800)
-  check('«Solo perfectos»: Lucía', (await page.$$eval('.mc-cruce', (cs) => cs.map((c) => c.dataset.cruce))).join() === 'user-1')
-  // «Gente que sigo» se fue en la 1217 (PINGU: Todos, Perfectos y En curso).
-  check('los filtros son Todos · Perfectos · En curso', (await page.$$eval('[data-cruces-filtro]', (bs) => bs.map((b) => b.dataset.crucesFiltro))).join() === 'todos,perfectos,curso')
+  check('«Cambiáis» (era «Perfectos» hasta la 1548): Lucía', (await page.$$eval('.mc-cruce', (cs) => cs.map((c) => c.dataset.cruce))).join() === 'user-1')
+  // Desde la 1548, uno por tipo de cruce que tenga a alguien.
+  check('los filtros son Todos · Cambiáis · Te compran · Te venden · En curso', (await page.$$eval('[data-cruces-filtro]', (bs) => bs.map((b) => b.dataset.crucesFiltro))).join() === 'todos,cambio,venta,compra,curso')
   await page.click('[data-cruces-filtro="todos"]')
   await page.waitForTimeout(800)
   await Promise.all([page.waitForURL(/mensajes\.html/), page.click('[data-cruce="user-1"] [data-escribir]')])
