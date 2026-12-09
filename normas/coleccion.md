@@ -771,3 +771,10 @@
   avisos de cruces dicen QUIÉN (`@iker da una carta que buscas`) y hay el del
   otro lado, «busca una carta que das» (`deseos_avisar`, uno por carta sin
   leer); un aviso de cruces nuevo sigue esa forma y lleva su ancla.
+- **La propuesta que te llega es la tarjeta del repaso** (tanda 1550, PINGU
+  eligió la A de «Repaso de la web»): `recibidaHtml`, con «Te da ⇄ Le das», una
+  línea con icono por cosa y abajo Aceptar · Cambiar algo · No, gracias. Sin el
+  camino de pasos: hasta aceptarla no hay trato. Lo que cambió desde la versión
+  anterior lo dice `cambiosDesde` en una franja, con lo de antes tachado. Una
+  cosa nueva que se proponga (un dato del trato) sale también como línea aquí y
+  en `cambiosDesde`, o la otra persona no se entera de que la cambiaste.

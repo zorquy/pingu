@@ -628,3 +628,37 @@ export function itemsParaRpc(items = []) {
       ? { de: 'otro', linea: it.linea, cantidad: it.cantidad || 1, precio: it.precio ?? null }
       : { de: 'otro', card_id: it.card_id, market: it.market || 'WEST', idioma: it.idioma || 'es', estado: it.estado || 'NM', variante: it.variante || 'normal', cantidad: it.cantidad || 1, precio: it.precio ?? null }))
 }
+
+// QUÉ HA CAMBIADO desde la versión anterior (1550, «La propuesta que te
+// llega»): la franja de arriba de una contraoferta dice lo que cambió y nada
+// más, desde quien mira. Cada cosa es { que, antes, ahora } (el precio, el
+// pago, el envío) o { que, texto } (las cartas: «te pide 1 carta más»). Sin
+// la anterior, o si no cambió nada que se vea, una lista vacía.
+export function cambiosDesde(anterior, actual, yo) {
+  if (!anterior || !actual) return []
+  const fuera = []
+  const firmado = (o) => { const d = dineroDeOferta(o, yo); return d.pagaYo ? -d.cantidad : d.cantidad }
+  const [dA, dN] = [firmado(anterior), firmado(actual)]
+  if (centimos(dA) !== centimos(dN)) {
+    const tipo = tipoDe(actual.items || [], yo)
+    if (tipo !== 'cambio' && Math.sign(dA) === Math.sign(dN)) fuera.push({ que: 'precio', antes: euros(Math.abs(dA)), ahora: euros(Math.abs(dN)) })
+    else {
+      const frase = (x) => (!x ? 'sin dinero' : x > 0 ? `te paga ${euros(x)}` : `le pagas ${euros(-x)}`)
+      fuera.push({ que: 'dinero', antes: frase(dA), ahora: frase(dN) })
+    }
+  }
+  const cuenta = (o, mias) => (o.items || []).filter((it) => (it.quien === yo) === mias).reduce((a, it) => a + (Number(it.cantidad) || 1), 0)
+  const clave = (it) => `${it.card_id}|${it.idioma || ''}|${it.variante || ''}|${it.quien === yo ? 'y' : 'o'}`
+  const juego = (o) => (o.items || []).map(clave).sort().join(',')
+  for (const mias of [true, false]) {
+    const n = cuenta(actual, mias) - cuenta(anterior, mias)
+    const c = (k) => `${k} ${k === 1 ? 'carta' : 'cartas'}`
+    if (n) fuera.push({ que: 'cartas', texto: mias ? `te pide ${c(Math.abs(n))} ${n > 0 ? 'más' : 'menos'}` : `te da ${c(Math.abs(n))} ${n > 0 ? 'más' : 'menos'}` })
+  }
+  if (!fuera.some((x) => x.que === 'cartas') && juego(anterior) !== juego(actual)) fuera.push({ que: 'cartas', texto: 'otras cartas' })
+  const envio = (o) => (o.envio === 'mano' ? 'en mano' : o.envio === 'correo' ? 'por correo' : '')
+  if (envio(anterior) && envio(actual) && envio(anterior) !== envio(actual)) fuera.push({ que: 'envío', antes: envio(anterior), ahora: envio(actual) })
+  const como = (o) => nombreDeComo(o.dinero_como)
+  if (dN && como(anterior) && como(actual) && como(anterior) !== como(actual)) fuera.push({ que: 'pago', antes: como(anterior), ahora: como(actual) })
+  return fuera
+}

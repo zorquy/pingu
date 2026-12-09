@@ -4,6 +4,28 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-09 (788) — PINGU-Claude (1550 — La propuesta que te llega)
+
+**Hecho**: PINGU eligió «todas menos E y F» del «Repaso de la web»; esta es la
+A (y la tercera tanda de proponer por pasos). Una propuesta recibida
+(`estado = 'enviada'` y `para` eres tú) ya no es la tarjeta del trato con su
+camino y «Elige el envío y acepta»: es la tarjeta del repaso de proponer
+(`recibidaHtml` en js/cambio-propuesta.js): «Te da ⇄ Le das», una línea con
+icono por cosa (Pago, Envío con dos botones con icono para elegir, el mensaje)
+y abajo Aceptar, Cambiar algo y No, gracias. Si es otra versión, una franja
+dice qué ha cambiado (`cambiosDesde`, puro: precio, dinero, cartas, envío y
+pago), con lo de antes tachado; la anterior sale de la misma carga de
+`trade_offers` (`anteriorDe`). Sin SQL.
+
+**Ficheros**: `js/cambio-propuesta.js`, `js/cambio-propuesta-puro.js`,
+`css/cambio-propuesta.css`, `normas/coleccion.md`, `SCHEMA.md`,
+`novedades.json`. Pruebas (rama pruebas): nueva `test-tanda-1550-pantalla.mjs`;
+adaptadas 942, 1099, 1108, 1269 y 1496 (buscaban «Contraoferta», «Rechazar» y
+«Elige el envío y acepta»).
+
+**Pendiente**: sin subir (con la 1548 y la 1549). Siguen la B (Mensajes), la C
+(final de un reto) y la D (los 6 seguidos). Sin SQL.
+
 ## 2026-12-09 (787) — PINGU-Claude (1549 — Proponer paso a paso)
 
 **Hecho**: PINGU, «sigue» tras la 1548. El editor de propuestas

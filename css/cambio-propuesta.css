@@ -1007,3 +1007,23 @@ html:has(.cp-trato-dialogo[open]) { overflow: hidden; }
 @media (min-width: 641px) { .cp-dialogo:has(.cp-paso-caja, .cp-carta-hoja, .cp-sel-seg) { width: min(600px, calc(100vw - 32px)); } }
 .cp-dialogo:has(.cp-paso-caja) .cp-cab h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (min-width: 600px) { .cp-dialogo:has(.cp-paso-caja, .cp-carta-hoja, .cp-sel-seg) { height: min(680px, calc(100dvh - var(--e-xl) * 2)); } }
+
+/* La propuesta que te llega (1550): la tarjeta del repaso, lo que cambió en
+   una franja y tres botones abajo. */
+.cp-recibida { display: grid; gap: var(--e-md); }
+.cp-cambiado { display: flex; gap: var(--e-sm); align-items: flex-start; margin: 0; padding: var(--e-sm) var(--e-md); border-radius: var(--radius-md); background: var(--warning-bg); color: var(--text); font-size: var(--t-sm); }
+.cp-cambiado svg { flex: none; margin-top: 2px; color: var(--warning); }
+.cp-cambiado s { color: var(--text-mid); }
+.cp-recibida .cp-recibo-linea b { margin-left: auto; }
+.cp-recibo-envio { flex-wrap: wrap; padding-block: var(--e-sm); }
+.cp-recibo-envio .cp-chips { flex: 1 1 100%; }
+.cp-recibo-porque { flex: 1 1 100%; color: var(--text-mid); font-size: var(--t-xs); }
+.cp-chip-ico { display: inline-flex; align-items: center; gap: var(--e-xs); border: 1px solid var(--border); }
+.cp-chip-ico[aria-checked='true'] { border-color: var(--acento); background: var(--acento); color: var(--acento-texto); }
+.cp-recibo-msj span { color: var(--text); font-style: italic; }
+.cp-t-pie-tres { gap: var(--e-sm); }
+.cp-t-pie-dos { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e-sm); }
+.cp-t-pie-dos .btn-secondary { min-height: 44px; border-radius: var(--radius-pill); }
+.cp-recibo-linea .cp-chip span { flex: none; color: inherit; }
+.cp-recibo-linea .cp-chip svg { color: inherit; }
+.cp-recibida .cp-recibo-cartas { align-items: start; }

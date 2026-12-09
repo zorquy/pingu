@@ -55231,6 +55231,35 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1550 — La propuesta que te llega
+
+PINGU eligió «todas menos E y F» del «Repaso de la web»: esta es la A, que
+cierra las tres tandas de «Proponer un trato, paso a paso». Sin SQL.
+
+- `tarjetaHtml` (js/cambio-propuesta.js) desvía a `recibidaHtml` cuando
+  `o.estado === 'enviada' && o.para === yo`. Es la tarjeta del repaso de
+  proponer (`.cp-recibo`, `.cp-recibo-cartas`, `.cp-recibo-linea`): «Te da» y
+  «Le das» con sus miniaturas y el dinero en el lado de quien lo pone; una
+  línea por cosa con su icono (`ICONO_DE_COMO` para el pago; el envío, si lo
+  eliges tú, con dos `cp-chip cp-chip-ico` `data-cp-envio-elegir` con
+  `aria-checked`, que el oyente de siempre lee al aceptar; el mensaje con
+  `quote`). Sin `pasosHtml` ni «Ahora te toca»: aún no hay trato.
+- Abajo, `.cp-t-pie.cp-t-pie-tres`: el Aceptar de siempre (con su `data-base`
+  si pagas tú, que suma el envío elegido) y en `.cp-t-pie-dos` «Cambiar algo»
+  (`data-cp-accion="editar"`, abre los pasos con `anterior`) y «No, gracias»
+  (`rechazar`). La dirección y el cobro que pide aceptar siguen saliendo
+  (`direccionEnTarjetaHtml`, `cobroEnTarjetaHtml`), y «Detalles del trato»
+  también. La fila de «En curso» lee el botón del pie con
+  `/<div class="cp-t-pie[^"]*"><button/` (antes, la clase exacta).
+- `cambiosDesde(anterior, actual, yo)` (puro): `{ que, antes, ahora }` para
+  precio (venta o compra sin cambiar de lado), dinero (en un cambio: «te paga
+  5 €», «le pagas…», «sin dinero»), envío y pago; `{ que: 'cartas', texto }`
+  para «te pide / te da N cartas más/menos» u «otras cartas» si cuentan igual
+  y son otras. La anterior es `o.anterior` buscada en lo cargado
+  (`estado.todas`, `anteriorDe`): `cargarOfertas` trae también las
+  `cambiada`. Sin ella (más de 60 tratos), no hay franja.
+- Prueba: `test-tanda-1550-pantalla.mjs`.
+
 ## Tanda 1549 — Proponer paso a paso
 
 PINGU: «mejor ir eligiendo paso a paso en vez de una pantalla gigante… si
