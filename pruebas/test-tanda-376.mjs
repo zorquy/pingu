@@ -102,7 +102,7 @@ console.log('\n── 1. La doble coincidencia va primero y va marcada ──')
   check('salen las dos personas que la dan', (await gente.count()) === 2, String(await gente.count()))
   check('la recíproca va PRIMERA', /Bea/.test(limpio(await gente.first().textContent())),
     limpio(await gente.first().textContent()).slice(0, 80))
-  check('  …y lleva su chapa', (await gente.first().locator('.mc-chapa-reciproco').count()) === 1)
+  check('  …y lleva su chapa', (await gente.first().locator('.mc-cruce-tipo[data-tipo="cambio"]').count()) === 1) // «Cambiáis» desde la 1548
   check('  …y la otra no', (await gente.nth(1).locator('.mc-chapa-reciproco').count()) === 0,
     limpio(await gente.nth(1).textContent()).slice(0, 80))
   // Y el marco se ve de verdad, no solo la chapa: se mide el borde.
@@ -111,13 +111,13 @@ console.log('\n── 1. La doble coincidencia va primero y va marcada ──')
   check('  …y se distingue en el marco', borde !== bordeOtra, `${borde} vs ${bordeOtra}`)
 
   // Y arriba se dice cuántas hay, que es lo que hace volver.
-  check('la cabecera cuenta los cruces perfectos (1208: en la banda)', /1\s*cruce perfecto/.test(limpio(await page.locator('#mcCambiosPanel .banda-s').textContent())),
+  check('la cabecera cuenta los cruces perfectos (1208: en la banda; «para cambiar» desde la 1548)', /1\s*para cambiar/.test(limpio(await page.locator('#mcCambiosPanel .banda-s').textContent())),
     limpio(await page.locator('#mcCambiosPanel .banda-s').textContent()).slice(0, 140))
 
   // Y la otra dirección: Bea busca lo que doy, en SU tarjeta («Le das»).
   check('la otra dirección también sale, en la tarjeta de Bea', (await gente.first().locator('.mc-cruce-lado').nth(1).locator('.mc-cruce-carta').count()) === 1)
   // Desde la 1208 quien solo da va en su tarjeta, como los demás.
-  check('  …y Carlos no busca nada mío', await gente.nth(1).evaluate((e) => e.classList.contains('mc-cruce-t') && /^Tiene lo que buscas/.test(e.querySelector('.mc-cruce-quien .subtext')?.textContent || '')))
+  check('  …y Carlos no busca nada mío', await gente.nth(1).evaluate((e) => e.classList.contains('mc-cruce-t') && /^Tiene (una|\d+) que buscas/.test(e.querySelector('.mc-cruce-quien .subtext')?.textContent || '')))
   await page.close()
 }
 
@@ -136,7 +136,7 @@ console.log('\n── 2. Se agrupa por PERSONA, no por carta ──')
   // Desde la 1213, las cuatro en foto (hasta cuatro a la vista; con más, «+N»).
   check('  …con las cuatro cartas dentro', (await gente.first().locator('.mc-cruce-carta').count()) === 4,
     String(await gente.first().locator('.mc-cruce-carta').count()))
-  check('  …y lo dice', /Te da 4/.test(limpio(await gente.first().textContent())),
+  check('  …y lo dice', /Tiene 4 que buscas/.test(limpio(await gente.first().textContent())),
     limpio(await gente.first().textContent()).slice(0, 120))
   check('  …y un solo botón de escribir', (await gente.first().locator('[data-escribir]').count()) === 1)
   await page.close()
