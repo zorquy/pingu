@@ -24,7 +24,8 @@ console.log('── 1217 · Cruces: Todos · Perfectos · En curso, y la banda s
 {
   const { ctx, p, errores } = await abrir('/mi-coleccion?ver=cambios')
   const filtros = await p.$$eval('[data-cruces-filtro]', (bs) => bs.map((x) => x.dataset.crucesFiltro).join())
-  check('los chips son Todos, Perfectos y En curso', filtros === 'todos,perfectos,curso', filtros)
+  // Desde la 1548, uno por tipo de cruce entre Todos y En curso.
+  check('los chips son Todos, los tipos que haya y En curso', /^todos(,(cambio|venta|compra))*,curso$/.test(filtros), filtros)
   check('  …la banda se ve en el PC', await visible(p, '#mcCambiosPanel .banda-s'))
   check('  …sin errores', !errores.length, errores.join(' | '))
   await ctx.close()

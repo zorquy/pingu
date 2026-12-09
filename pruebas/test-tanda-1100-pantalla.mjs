@@ -103,7 +103,7 @@ console.log('── 1. Los cruces ──')
   check('el cruce perfecto: cada carta con su nombre y su precio', /Umbreon VMAX/.test(etiquetas) && /612,00 €/.test(t) && /Mew ex/.test(etiquetas) && /38,00 €/.test(t) && (await lucia.locator('.mc-cruce-fotos .mc-cruce-carta').count()) === 2, etiquetas + ' — ' + t)
   check('  …y «Proponer cambio»', /Proponer cambio/.test(await lucia.locator('[data-proponer]').innerText()))
   // Desde la 1208 todas son tarjetas, con el verbo entero.
-  check('quien solo tiene lo que buscas: «Proponer compra»', (await page.locator('#mcCambiosPanel [data-cruce="user-4"] [data-proponer]').innerText()).trim() === 'Proponer compra')
+  check('quien solo tiene lo que buscas: «Comprársela» (1548)', (await page.locator('#mcCambiosPanel [data-cruce="user-4"] [data-proponer]').innerText()).trim() === 'Comprársela')
   check('sin errores', errores.length === 0, errores.join(' | '))
   await ctx.close()
 }
