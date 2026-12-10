@@ -662,3 +662,32 @@ export function cambiosDesde(anterior, actual, yo) {
   if (dN && como(anterior) && como(actual) && como(anterior) !== como(actual)) fuera.push({ que: 'pago', antes: como(anterior), ahora: como(actual) })
   return fuera
 }
+
+// RESPUESTAS RÁPIDAS (1551, «Repaso de la web», B): lo que se suele escribir
+// en cada momento de un trato, para tocarlo y mandarlo (se queda en la caja,
+// se puede cambiar). Sale de lo mismo que «Te toca» (`estadoDe`), desde quien
+// mira; con nada que decir, solo «¡Gracias!».
+export function respuestasRapidas(o, yo) {
+  if (!o || !yo) return []
+  const otro = o.de === yo ? o.para : o.de
+  const mias = []
+  if (o.estado === 'enviada') {
+    if (o.para === yo) mias.push('Lo miro y te digo', '¿Podemos quedar en mano?')
+    else mias.push('¿Has podido mirarla?', 'Sin prisa')
+  } else if (o.estado === 'aceptada') {
+    const yaTengo = yo === o.de ? o.recibido_de_at : o.recibido_para_at
+    if (!vaPorCorreo(o)) mias.push('¿Dónde quedamos?', '¿Te va bien mañana?')
+    else {
+      const loTieneEl = yo === o.de ? o.recibido_para_at : o.recibido_de_at
+      const pago = sabePagos(o) && loQuePaga(o, yo) > 0 && !loTieneEl
+      if (pago) mias.push(pagadoDe(o, yo) ? '¿Te ha llegado el pago?' : 'Ahora te pago')
+      if (esperaPago(o, yo) && !pagadoDe(o, otro)) mias.push('Avísame cuando lo pagues')
+      else if (faltaMandar(o, yo)) mias.push('Te lo mando hoy')
+      else if (enviadoDe(o, yo) && !loTieneEl) mias.push('Ya te lo he mandado')
+      const meMandan = (o.items || []).some((it) => it.quien === otro)
+      if (meMandan && !yaTengo && !(pago && !pagadoDe(o, yo))) mias.push(enviadoDe(o, otro) ? '¡Me ha llegado!' : '¿Me lo mandas hoy?')
+    }
+  }
+  mias.push('¡Gracias!')
+  return [...new Set(mias)].slice(0, 3)
+}

@@ -192,7 +192,8 @@
   (`data-cp-hacer`, NO `data-cp-accion`: el del trato sigue siendo el único con
   ese nombre, y las pruebas lo buscan así); lo que necesita ver el trato
   (pagar con su Bizum, el número del envío, elegir cómo aceptar) abre el trato
-  con su verbo. En Mensajes, la tira encogida no enseña el camino.
+  con su verbo. En Mensajes la fila es una FRANJA fina con la ruta CON NOMBRES
+  (`rutaConNombresHtml`, 1551), encogida o no.
 - **Cómo funciona un trato se cuenta en UN sitio: `js/cambio-ayuda.js`**
   (tanda 1238, PINGU: «me ha dicho: ¿cómo funciona esto? Soy nuevo»): los
   cuatro pasos de ESE trato (`pasosDeAyuda`, por tipo, envío y quién mira), el

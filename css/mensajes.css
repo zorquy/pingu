@@ -1531,3 +1531,157 @@ button.msg-reaccion {
 /* En una conversación tampoco recarga el gesto del navegador (1259): se
    actualiza sola, y tirar hacia abajo es subir por los mensajes. */
 html:has(body.msg-hilo-abierto) { overscroll-behavior-y: none; }
+
+/* ── 1551 · La charla delante («Repaso de la web», B) ──
+   En el móvil, una conversación abierta es como la de una app: UNA cabecera
+   (la suya: volver, foto, nombre y «En línea») y abajo la caja de escribir;
+   sin la barra de arriba ni la de abajo, que repetían «volver». */
+@media (max-width: 900px) {
+  body.msg-hilo-abierto .navbar,
+  body.msg-hilo-abierto > .bm,
+  body.msg-hilo-abierto .bm-burbuja {
+    display: none;
+  }
+  html.con-barra-movil body.msg-hilo-abierto,
+  html.con-burbuja-movil body.msg-hilo-abierto {
+    padding-bottom: 0;
+  }
+  body.msg-hilo-abierto .page-content {
+    padding-top: calc(var(--e-xs) + env(safe-area-inset-top, 0px));
+  }
+  body.msg-hilo-abierto .msg-compositor {
+    padding-bottom: calc(var(--e-xs) + var(--seguro-abajo));
+  }
+  /* El velo de la barra de abajo (movil.css) se va con ella. */
+  html.con-barra-movil body.msg-hilo-abierto::after {
+    display: none;
+  }
+}
+
+/* El trato, una FRANJA fina: la carta a la izquierda, la ruta con el nombre
+   de cada paso y, debajo, lo que toca con su botón. No tapa la charla. */
+.msg-trato .cp-trato > summary,
+.msg-trato-encogida .cp-trato > summary {
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  grid-template-areas: 'lados ruta' 'lados pie';
+  align-items: center;
+  gap: 2px var(--e-sm);
+  padding: var(--e-xs) var(--e-sm);
+}
+.msg-trato .cp-trato-cab { display: none; }
+.msg-trato .cp-trato-lados { padding: 0; background: transparent; }
+.msg-trato .cp-trato-lado > small { display: none; }
+.msg-trato .cp-trato-abanico .cp-mini { width: 26px; }
+.msg-trato .cp-trato .cp-trato-pasos { max-width: none; }
+.msg-trato-encogida .cp-trato .cp-trato-pasos { display: flex; }
+.msg-trato .cp-trato-pie small { font-size: var(--t-xs); -webkit-line-clamp: 1; }
+.msg-trato .cp-trato .cp-ruta-nombres {
+  display: flex;
+  gap: 0;
+  align-items: flex-start;
+  min-width: 0;
+}
+.cp-rn {
+  position: relative;
+  display: grid;
+  flex: 1 1 0;
+  justify-items: center;
+  gap: 1px;
+  min-width: 0;
+  color: var(--text-mid);
+}
+.cp-rn + .cp-rn::before {
+  content: '';
+  position: absolute;
+  top: 10px;
+  right: calc(50% + 12px);
+  left: calc(-50% + 12px);
+  border-top: 2px dashed var(--border);
+}
+.cp-rn.si + .cp-rn::before,
+.cp-rn.si + .cp-rn.ahora::before { border-top-style: solid; border-color: var(--success); }
+.cp-rn i {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid var(--border);
+  border-radius: 50%;
+  background: var(--white);
+}
+.cp-rn.si i { border-color: var(--success); background: var(--success); color: var(--blanco-fijo); }
+.cp-rn.ahora i { border-color: var(--cp-tipo, var(--acento)); background: var(--cp-tipo, var(--acento)); color: var(--blanco-fijo); box-shadow: 0 0 0 3px color-mix(in srgb, var(--cp-tipo, var(--acento)) 22%, transparent); }
+.cp-rn small {
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.cp-rn.si small { color: var(--text-mid); }
+.cp-rn.ahora small { color: var(--text); }
+
+/* La píldora de los avisos del trato: el último, y «+N» con los de antes. */
+.msg-pila-mas {
+  flex: none;
+  min-width: 28px;
+  min-height: 24px;
+  padding: 0 var(--e-xs);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--white);
+  color: var(--text-mid);
+  font: inherit;
+  font-size: var(--t-xs);
+  font-weight: 700;
+  cursor: pointer;
+}
+.msg-pila-mas[aria-expanded='true'] { background: var(--ice); color: var(--text); }
+.msg-pila {
+  display: grid;
+  gap: 2px;
+  margin: var(--e-xs) auto 0;
+  padding: var(--e-xs) var(--e-sm);
+  border-radius: var(--radius-md);
+  background: var(--white);
+  list-style: none;
+  font-size: var(--t-xs);
+}
+.msg-pila[hidden] { display: none; }
+.msg-pila li { display: flex; align-items: center; gap: var(--e-xs); min-width: 0; color: var(--text-mid); }
+.msg-pila li a { overflow: hidden; color: inherit; text-decoration: none; text-overflow: ellipsis; white-space: nowrap; }
+.msg-pila li time { margin-left: auto; color: var(--text-mid); }
+
+/* Respuestas rápidas, encima de la caja: una fila que se desliza. */
+.msg-rapidas {
+  display: flex;
+  gap: var(--e-xs);
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 2px;
+  scrollbar-width: none;
+}
+.msg-rapidas[hidden] { display: none; }
+.msg-rapidas::-webkit-scrollbar { display: none; }
+.msg-rapida {
+  flex: none;
+  min-height: 34px;
+  padding: 0 var(--e-md);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--white);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--t-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.msg-rapida:hover { border-color: var(--acento); }
+@media (min-width: 901px) {
+  .msg-trato .cp-trato .cp-ruta-nombres { max-width: 480px; }
+  .cp-rn small { font-size: var(--t-2xs); letter-spacing: 0; }
+}

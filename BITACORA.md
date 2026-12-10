@@ -4,6 +4,29 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-09 (789) — PINGU-Claude (1551 — Mensajes: la charla delante)
+
+**Hecho**: la B del «Repaso de la web». En el móvil, una conversación abierta
+lleva UNA cabecera (la suya) y sin la barra de arriba, la de abajo ni su velo:
+la caja de escribir va pegada abajo. El trato de arriba es una franja fina: la
+carta, la ruta con el NOMBRE de cada paso (`rutaConNombresHtml`: Aceptado ·
+Dirección · Pagado · Envío · Llega · Hecho) y lo que toca con su botón. Los
+avisos del trato seguidos del mismo día van en UNA píldora con el último y
+«+N» (`pila` en `lineasDelHilo`), que se abre ahí mismo. Y encima de la caja,
+respuestas rápidas según el paso (`respuestasRapidas`: «Ahora te pago»,
+«¿Me lo mandas hoy?», «¡Me ha llegado!»…), que se quedan en la caja al
+tocarlas. «Hace 2 h» en la cabecera no se ha hecho: la base solo sabe quién
+está en línea ahora (15 minutos), no cuándo estuvo. Sin SQL.
+
+**Ficheros**: `js/mensajes.js`, `js/mensajes-puro.js`, `js/cambio-propuesta.js`,
+`js/cambio-propuesta-puro.js`, `css/mensajes.css`, `normas/comunidad.md`,
+`normas/coleccion.md`, `SCHEMA.md`, `novedades.json`. Pruebas (rama
+pruebas): nueva `test-tanda-1551-pantalla.mjs`; adaptada la 1497 (los avisos
+seguidos, ahora en la píldora).
+
+**Pendiente**: sin subir (con la 1548, 1549 y 1550). Siguen la C (final de un
+reto) y la D (los 6 seguidos). Sin SQL.
+
 ## 2026-12-09 (788) — PINGU-Claude (1550 — La propuesta que te llega)
 
 **Hecho**: PINGU eligió «todas menos E y F» del «Repaso de la web»; esta es la

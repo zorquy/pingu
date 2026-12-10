@@ -55231,6 +55231,36 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1551 — Mensajes: la charla delante
+
+PINGU eligió «todas menos E y F» del «Repaso de la web»: esta es la B. Sin SQL.
+
+- Móvil (≤ 900 px), `body.msg-hilo-abierto` (mensajes.css, al final): fuera
+  `.navbar`, `body > .bm`, `.bm-burbuja` y el velo `body::after` de movil.css;
+  el `padding-bottom` del cuerpo a 0 (ganaba `html.con-barra-movil
+  body:has(> .bm)`, igualada en especificidad y puesta después); arriba, el
+  `safe-area-inset-top`, y abajo, `--seguro-abajo` en `.msg-compositor`.
+  `medirHilo` ya mide sin barra (mira si `.bm` se ve).
+- La franja del trato: `tratosEnTarjetasHtml` con `conEstado` (Mensajes) pinta
+  `rutaConNombresHtml` en vez de `rutaHtml` (mismo `cp-trato-pasos` y
+  `aria-label`); cada paso es `.cp-rn` con su icono y su nombre corto
+  (`NOMBRE_CORTO`, hecho / por hacer). En mensajes.css el `summary` pasa a
+  `'lados ruta' 'lados pie'`, sin cabecera; la ruta se queda en una fila a 360
+  px con la letra a 9,5 px y la carta a 26 px; en el PC, 480 px como mucho.
+- La píldora: `lineasDelHilo` (mensajes-puro.js), tras lo de siempre, junta las
+  líneas visibles seguidas del mismo día (`etiquetaDeDia`) sin un mensaje entre
+  medias: la primera lleva `pila` (cada paso con `titulo`, `extra`, `pasada`,
+  `at`, `evento`, `enlace`) y las demás quedan `oculta` con `en` a ella (y lo
+  que ya apuntaba a una escondida se reapunta: el «Visto»). `burbujaHtml` pinta
+  el último y `[data-pila]` «+N», que abre `ol.msg-pila` (oyente del clic de
+  `#threadMessages`).
+- Respuestas rápidas: `respuestasRapidas(o, yo)` (cambio-propuesta-puro.js),
+  como mucho tres y siempre «¡Gracias!» al final. `pintarPropuestasCon` las
+  deja en `#msgPropuestas` (`data-rapidas` y el evento `pd-rapidas`) y
+  mensajes.js las pinta en `#msgRapidas`, encima de la caja; tocar una la mete
+  en la caja y la enfoca; con texto escrito se esconden.
+- Prueba: `test-tanda-1551-pantalla.mjs`.
+
 ## Tanda 1550 — La propuesta que te llega
 
 PINGU eligió «todas menos E y F» del «Repaso de la web»: esta es la A, que

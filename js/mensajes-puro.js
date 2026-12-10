@@ -186,6 +186,31 @@ export function lineasDelHilo(mensajes = [], miId = null, nombre = 'La otra pers
     out.set(x.m.id, { titulo: con, extra: [], pasada: false })
     previa = x
   }
+  // LA PÍLDORA (1551, «Repaso de la web», B): los avisos de tratos seguidos
+  // del mismo día, sin un mensaje entre medias, van en UNA línea que enseña el
+  // último («se va actualizando») y guarda los de antes en su «+N». Antes era
+  // una línea suelta por paso y llenaban la pantalla.
+  let cabeza = null
+  for (const m of lista) {
+    const l = out.get(m.id)
+    if (!l) { cabeza = null; continue }
+    if (l.oculta) continue
+    const p = propuestaDe(m)
+    const paso = { titulo: l.titulo, extra: l.extra, pasada: l.pasada, at: m.created_at, evento: p?.evento || null, enlace: p?.enlace || null }
+    if (cabeza && etiquetaDeDia(cabeza.created_at) === etiquetaDeDia(m.created_at)) {
+      out.get(cabeza.id).pila.push(paso)
+      out.set(m.id, { oculta: true, en: cabeza.id })
+      continue
+    }
+    l.pila = [paso]
+    cabeza = m
+  }
+  // Lo escondido apunta a la línea que se ve (el «Visto» va ahí).
+  for (const [id, l] of out) {
+    let en = l.en
+    for (let n = 0; en && out.get(en)?.oculta && out.get(en).en && n < 50; n++) en = out.get(en).en
+    if (en !== l.en) out.set(id, { ...l, en })
+  }
   return out
 }
 

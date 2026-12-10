@@ -625,3 +625,13 @@
   mensaje ajeno (no eliminado) le dan tu ❤. El atajo PONE, nunca quita:
   `cambiarReaccion` alterna, así que solo se llama si tu reacción no es ya
   `love` (si era otra, la cambia por el ❤, como el selector).
+- **Una conversación abierta en el móvil es como la de una app** (tanda 1551,
+  PINGU eligió la B de «Repaso de la web»): UNA cabecera, la suya (volver,
+  foto, nombre, «En línea»); sin la barra de arriba ni la de abajo ni su velo
+  (`body.msg-hilo-abierto` en mensajes.css). Lo que se añada a la cabecera de
+  la página (`.navbar`) no sale ahí: si hace falta en una conversación, va en
+  `.msg-cabecera`. Los avisos de un trato seguidos del mismo día son UNA
+  píldora (`pila` de `lineasDelHilo`: el último y «+N»); un mensaje entre
+  medias la corta. Y las respuestas rápidas salen de `respuestasRapidas`
+  (cambio-propuesta-puro.js) según el paso del trato de arriba: tocarlas las
+  deja en la caja, nunca las manda solas. Una frase nueva va ahí, con su caso.

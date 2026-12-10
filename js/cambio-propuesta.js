@@ -28,7 +28,7 @@ import {
   estadoDe, estaViva, itemsParaRpc, queRecibe, textoDeRecibido, loQueEs,
   ENVIOS, envioDe, tipoDe, tituloDe, pagaElEnvio, repartirTotal, totalRedondo, enviosDe, ORDINARIO_HASTA, necesitaDireccion, faltaDireccion, vaPorCorreo, direccionCorta, lineasDeDireccion,
   sabeEnvios, enviadoDe, seguimientoDe, COMOS_CON_DATO, quienCobra, datoBonito,
-  loQuePaga, sabePagos, pagadoDe, faltaComoCobrar, pasosDelTrato, cambiosDesde, cuandoCorto, faltaPagar, faltaMandar, faltaCobro, esperaPago, fraseDeMercado, puedeAvisarProblema, MOTIVOS_DE_PROBLEMA, sabeToques, puedeRecordar, diasQuieto, miToque, DIA_MS,
+  loQuePaga, sabePagos, pagadoDe, faltaComoCobrar, pasosDelTrato, cambiosDesde, respuestasRapidas, cuandoCorto, faltaPagar, faltaMandar, faltaCobro, esperaPago, fraseDeMercado, puedeAvisarProblema, MOTIVOS_DE_PROBLEMA, sabeToques, puedeRecordar, diasQuieto, miToque, DIA_MS,
 } from './cambio-propuesta-puro.js'
 import { confirmacionesPorId, miValoracion, valorarHtml, engancharValorar } from './cambios-hechos.js'
 import { haceCuanto } from './foro-comun.js'
@@ -1062,6 +1062,16 @@ function rutaHtml(pasos, otro, { clase = 'cp-t-ruta', atributos = 'aria-hidden="
   const hasta = pasos.length > 1 ? Math.max(0, ahora >= 0 ? ahora : hechos - 1) / (pasos.length - 1) : 1
   return `<span class="${clase}" ${atributos}>${avatarHtml(otro)}<span class="cp-t-ruta-via" style="--hecho:${(hasta * 100).toFixed(1)}%">${pasos.map((p) => `<i class="${p.estado === 'si' ? 'si' : p.estado === 'ahora' ? 'ahora' : ''}">${icons[ICONO_DE_PASO[p.id]](p.estado === 'ahora' ? 15 : 11)}</i>`).join('')}</span><span class="cp-t-ruta-tu">Tú</span></span>`
 }
+// EN MENSAJES, LA RUTA CON NOMBRES (1551, «Repaso de la web», B): la franja
+// fina de arriba de la conversación dice cada paso con su icono Y su nombre
+// corto («Aceptado · Pago · Envío · Llega»): los puntos solos no decían nada.
+const NOMBRE_CORTO = { aceptar: ['Aceptado', 'Aceptar'], direccion: ['Dirección'], pagar: ['Pagado', 'Pago'], enviar: ['Enviado', 'Envío'], llega: ['Llegó', 'Llega'], mano: ['En mano'], hecho: ['Hecho'] }
+function rutaConNombresHtml(pasos, atributos) {
+  return `<span class="cp-t-ruta cp-trato-pasos cp-ruta-nombres" ${atributos}>${pasos.map((p) => {
+    const [si, no = si] = NOMBRE_CORTO[p.id] || [p.titulo]
+    return `<span class="cp-rn${p.estado === 'si' ? ' si' : p.estado === 'ahora' ? ' ahora' : ''}"><i>${icons[ICONO_DE_PASO[p.id]](p.estado === 'ahora' ? 14 : 12)}</i><small>${escapeHtml(p.estado === 'si' ? si : no)}</small></span>`
+  }).join('')}</span>`
+}
 export function tarjetaHtml(o, { yo, otro, cartaDe, miDir = null, misCobros = null, masFuera = false, precios = null, anterior = null }) {
   const nombre = nombreDePersona(otro)
   const das = o.items.filter((it) => it.quien === yo)
@@ -1605,10 +1615,13 @@ export async function pintarPropuestasCon(caja, { sesion, otro } = {}) {
   // se hace aquí y allí no puede salir distinto. Hasta la 1268 era una tira que
   // llevaba a Cruces (1100). Sin trato vivo no hay nada: «Proponer cambio» va
   // en la cabecera (1221) y lo pasado está en el historial de Cruces.
+  // Las respuestas rápidas del trato de arriba (1551): las pinta Mensajes.
+  const avisarRapidas = (lista) => { caja.dataset.rapidas = JSON.stringify(lista); caja.dispatchEvent(new CustomEvent('pd-rapidas', { detail: lista })) }
   if (!vivas.length) {
     caja.innerHTML = ''
     caja.hidden = true
     caja.classList.remove('cp-caja-tira')
+    avisarRapidas([])
     return
   }
   ;[estado.cartaDe, estado.miDir, estado.misCobros, estado.precios] = await Promise.all([
@@ -1628,6 +1641,7 @@ export async function pintarPropuestasCon(caja, { sesion, otro } = {}) {
   // En Mensajes la cara y el nombre sobran (ya se sabe con quién) y en su
   // sitio va en qué está, «Te toca» (`conEstado`).
   caja.innerHTML = tratosEnTarjetasHtml(vivas, [], { yo, estado, otroDe: () => otro, toca, conEstado: true })
+  avisarRapidas(respuestasRapidas(vivas[0], yo))
   for (const id of abiertos) { const d = id && caja.querySelector(`details.cp-trato[id="${CSS.escape(id)}"]`); if (d) d.open = true }
   engancharAcciones(caja, () => estado, recargar)
   engancharDialogos(caja)
@@ -1709,7 +1723,7 @@ function tratosEnTarjetasHtml(vivas, pasadas, { yo, estado, otroDe, toca, primer
       <summary>
         <span class="cp-trato-cab"><span class="cp-trato-quien"><b>${escapeHtml(nombreDePersona(p))}</b><small>${escapeHtml([como, haceCuanto(o.updated_at || o.created_at)].filter(Boolean).join(' · '))}</small></span><span class="cp-trato-tipo">${TIPO_CORTO[tipo]}</span>${conEstado ? `<span class="cp-estado tono-${est.tono}">${escapeHtml(est.texto)}</span>` : ''}</span>
         <span class="cp-trato-lados">${verRecibes ? ladoDeTratoHtml('Recibes', recibes, queRecibe(o, yo).dinero, estado.cartaDe) : ladoDeTratoHtml('Das', das, queRecibe(o, p.id).dinero, estado.cartaDe)}</span>
-        ${rutaHtml(pasosT, p, { clase: 'cp-t-ruta cp-trato-pasos', atributos: `role="img" aria-label="${ahora ? `Paso ${pasosT.indexOf(ahora) + 1} de ${pasosT.length}: ${escapeHtml(ahora.titulo)}` : `${pasosT.filter((x) => x.estado === 'si').length} de ${pasosT.length} pasos hechos`}"` })}
+        ${(conEstado ? rutaConNombresHtml : (ps, at) => rutaHtml(ps, p, { clase: 'cp-t-ruta cp-trato-pasos', atributos: at }))(pasosT, `role="img" aria-label="${ahora ? `Paso ${pasosT.indexOf(ahora) + 1} de ${pasosT.length}: ${escapeHtml(ahora.titulo)}` : `${pasosT.filter((x) => x.estado === 'si').length} de ${pasosT.length} pasos hechos`}"`)}
         <span class="cp-trato-pie"><small>${pie}</small>${hacer}</span>
       </summary>
       ${pop}

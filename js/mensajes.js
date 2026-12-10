@@ -287,13 +287,21 @@ function burbujaHtml(m, { mia, mencionados, urls, visto, miId, carta, cita = nul
   const prop0 = !m.deleted_at && linea ? propuestaDe(m) : null
   if (prop0) {
     if (linea.oculta) return visto ? `<span class="msg-visto">${icons.checkCircle(12)} Visto${visto === true ? '' : ` ${visto}`}</span>` : ''
-    const icono = (ICONO_DE_EVENTO[prop0.evento] || icons.refreshCw)(13)
-    return `<div class="msg-burbuja msg-trato-linea${linea.pasada ? ' pasada' : ''}${mia ? ' mia' : ''}" data-id="${m.id}" id="msg-${m.id}">
-      <div class="msg-propuesta" data-evento="${escapeHtml(prop0.evento)}" title="${escapeHtml(prop0.texto)}">
+    // La píldora (1551): enseña el ÚLTIMO aviso de los seguidos y guarda los
+    // de antes en «+N», que se abre ahí mismo.
+    const pila = linea.pila?.length ? linea.pila : [{ titulo: linea.titulo, extra: linea.extra, pasada: linea.pasada, at: m.created_at, evento: prop0.evento, enlace: prop0.enlace }]
+    const ult = pila[pila.length - 1]
+    const icono = (ICONO_DE_EVENTO[ult.evento || prop0.evento] || icons.refreshCw)(13)
+    const texto = (x) => `<b>${escapeHtml(x.titulo)}</b>${x.extra.map((y) => ` · ${escapeHtml(y)}`).join('')}`
+    const antes = pila.slice(0, -1)
+    return `<div class="msg-burbuja msg-trato-linea${ult.pasada ? ' pasada' : ''}${mia ? ' mia' : ''}${antes.length ? ' con-pila' : ''}" data-id="${m.id}" id="msg-${m.id}">
+      <div class="msg-propuesta" data-evento="${escapeHtml(ult.evento || prop0.evento)}" title="${escapeHtml(prop0.texto)}">
         <span class="msg-propuesta-icono" aria-hidden="true">${icono}</span>
-        <a class="msg-propuesta-texto msg-propuesta-ver" href="${escapeHtml(prop0.enlace)}" data-trato-ver><b>${escapeHtml(linea.titulo)}</b>${linea.extra.map((x) => ` · ${escapeHtml(x)}`).join('')}${linea.pasada ? ' <span class="msg-propuesta-mas">Ver</span>' : ''}</a>
-        <time datetime="${escapeHtml(m.created_at)}">${horaDe(m.created_at)}</time>
+        <a class="msg-propuesta-texto msg-propuesta-ver" href="${escapeHtml(ult.enlace || prop0.enlace)}" data-trato-ver>${texto(ult)}${ult.pasada ? ' <span class="msg-propuesta-mas">Ver</span>' : ''}</a>
+        <time datetime="${escapeHtml(ult.at || m.created_at)}">${horaDe(ult.at || m.created_at)}</time>
+        ${antes.length ? `<button type="button" class="msg-pila-mas" aria-expanded="false" aria-label="Ver los ${antes.length} pasos de antes" data-pila>+${antes.length}</button>` : ''}
       </div>
+      ${antes.length ? `<ol class="msg-pila" hidden>${antes.map((x) => `<li><span aria-hidden="true">${(ICONO_DE_EVENTO[x.evento] || icons.refreshCw)(12)}</span><a href="${escapeHtml(x.enlace || prop0.enlace)}" data-trato-ver>${texto(x)}</a><time datetime="${escapeHtml(x.at)}">${horaDe(x.at)}</time></li>`).join('')}</ol>` : ''}
     </div>${visto ? `<span class="msg-visto">${icons.checkCircle(12)} Visto${visto === true ? '' : ` ${visto}`}</span>` : ''}`
   }
   if (m.deleted_at) {
@@ -387,6 +395,7 @@ async function renderThread(session, conversationId) {
         <div class="msg-respondiendo" id="msgRespondiendo" hidden></div>
         <div id="msgCartaPendiente" hidden></div>
         <div class="msg-adjuntos" id="msgAdjuntos" hidden></div>
+        <div class="msg-rapidas" id="msgRapidas" role="group" aria-label="Respuestas rápidas" hidden></div>
         <div class="msg-linea">
           <button type="button" class="msg-clip" id="msgClip" aria-label="Adjuntar una carta o una foto" title="Adjuntar">${icons.paperclip(18)}</button>
           <textarea id="msgBody" class="msg-caja" rows="1" placeholder="Escribe un mensaje…" aria-label="Mensaje"></textarea>
@@ -419,6 +428,15 @@ async function renderThread(session, conversationId) {
   scrollEl?.addEventListener('touchmove', encoger, { passive: true, signal: sig })
   document.getElementById('msgBody')?.addEventListener('focus', encoger, { signal: sig })
   root.querySelector('#threadMessages')?.addEventListener('click', (e) => {
+    // «+N» de la píldora (1551): los pasos de antes, ahí mismo.
+    const mas = e.target.closest?.('[data-pila]')
+    if (mas) {
+      const abierto = mas.getAttribute('aria-expanded') === 'true'
+      mas.setAttribute('aria-expanded', String(!abierto))
+      const ol = mas.closest('.msg-trato-linea')?.querySelector('.msg-pila')
+      if (ol) ol.hidden = abierto
+      return
+    }
     const a = e.target.closest?.('[data-trato-ver]')
     const id = a && /#oferta-(.+)$/.exec(a.getAttribute('href') || '')?.[1]
     const d = id && document.querySelector(`#msgPropuestas details[id="oferta-${CSS.escape(id)}"]`)
@@ -870,6 +888,27 @@ async function renderThread(session, conversationId) {
   }
   caja.addEventListener('input', ajustarAlto)
   ajustarAlto()
+
+  // ── Respuestas rápidas (1551): las del paso del trato de arriba; tocar una
+  // la deja en la caja para mandarla o cambiarla. Con algo escrito, se van.
+  const rapidas = document.getElementById('msgRapidas')
+  const cajaTratos = document.getElementById('msgPropuestas')
+  let listaRapidas = []
+  try { listaRapidas = JSON.parse(cajaTratos?.dataset.rapidas || '[]') } catch {}
+  const pintarRapidas = () => {
+    rapidas.innerHTML = listaRapidas.map((t) => `<button type="button" class="msg-rapida" data-rapida>${escapeHtml(t)}</button>`).join('')
+    rapidas.hidden = !listaRapidas.length || caja.value.trim() !== ''
+  }
+  cajaTratos?.addEventListener('pd-rapidas', (e) => { listaRapidas = e.detail || []; pintarRapidas() }, { signal: sig })
+  rapidas.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-rapida]')
+    if (!b) return
+    caja.value = b.textContent
+    caja.dispatchEvent(new Event('input'))
+    caja.focus()
+  })
+  caja.addEventListener('input', () => { rapidas.hidden = !listaRapidas.length || caja.value.trim() !== '' })
+  pintarRapidas()
   caja.addEventListener('focus', () => setTimeout(() => bajarAlFinal(), 300))
 
   // ── Las fotos pendientes de enviar ──
@@ -993,6 +1032,7 @@ async function renderThread(session, conversationId) {
       pintarCartaPendiente()
       caja.value = ''
       ajustarAlto()
+      rapidas.hidden = !listaRapidas.length
       for (const p of pendientes) URL.revokeObjectURL(p.url)
       pendientes.length = 0
       pintarPendientes()

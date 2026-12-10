@@ -33,6 +33,7 @@
     }
   ],
   "entradas": [
+    { "fecha": "2026-12-09", "tipo": "mejora", "texto": "Mensajes, más de app: en el móvil la conversación ocupa toda la pantalla con una sola cabecera, el trato va en una franja fina con el nombre de cada paso, los avisos del trato se juntan en uno y tienes respuestas rápidas según cómo vaya («¿Me lo mandas hoy?», «¡Me ha llegado!»).", "enlace": "/mensajes" },
     { "fecha": "2026-12-09", "tipo": "mejora", "texto": "Cuando te mandan una propuesta, la ves como un recibo: lo que te da, lo que le das, cómo se paga y cómo os lo dais, con tres botones: Aceptar, Cambiar algo o No, gracias. Si te la han cambiado, arriba ves qué ha cambiado.", "enlace": "/mi-coleccion?ver=cambios" },
     { "fecha": "2026-12-09", "tipo": "mejora", "texto": "Proponer un cambio, una venta o una compra va ahora paso a paso: qué os dais, el precio (lo escribes tú o eliges 100, 90 u 80 % de Cardmarket), cómo se paga, cómo os lo dais y un repaso final. Una pregunta por pantalla, con iconos.", "enlace": "/mi-coleccion?ver=cambios" },
     { "fecha": "2026-12-09", "tipo": "mejora", "texto": "En Cruces, cada tarjeta dice lo que es: «Te compra», «Te vende» o «Cambiáis». Si solo te compra o te vende, ves sus cartas y lo que pagaríais, y en un cambio, cuáles valen más. Y puedes filtrar por cada tipo.", "enlace": "/mi-coleccion?ver=cambios" },
