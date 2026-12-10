@@ -851,3 +851,45 @@
   .rt-cabecera .rt-cifras .banda-s-cifra { flex-direction: row; align-items: baseline; gap: var(--e-xs); }
   .rt-cabecera .rt-cifras .banda-s-cifra b { font-size: var(--t-md); }
 }
+
+/* ── 1553 · Los seis seguidos («Repaso de la web», D) ──
+   La semana con una llamita por día jugado y el botón al siguiente reto. */
+.rt-seis {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e-sm) var(--e-md);
+  margin-top: var(--e-sm);
+}
+.rt-seis:has(#rtSemana:empty) { display: none; }
+.rt-semana { display: flex; gap: 6px; }
+.rt-sem-dia { display: grid; justify-items: center; gap: 2px; color: var(--text-mid); font-size: var(--t-2xs); font-weight: 700; }
+.rt-sem-dia i {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1.5px dashed var(--border);
+  border-radius: 50%;
+}
+.rt-sem-dia.si i { border: 0; background: var(--warning-bg); color: var(--warning); }
+.rt-sem-dia.hoy i { box-shadow: 0 0 0 2px var(--acento); }
+.rt-sem-dia.hoy small { color: var(--text); }
+.rt-sem-dia.luego { opacity: 0.45; }
+.rt-seguir {
+  display: inline-grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  column-gap: var(--e-xs);
+  min-height: 48px;
+  padding-inline: var(--e-lg);
+  border-radius: var(--radius-pill);
+  text-decoration: none;
+}
+.rt-seguir small { grid-column: 2; margin-top: -2px; font-size: var(--t-2xs); font-weight: 600; opacity: 0.85; }
+.rt-seguir svg { grid-row: span 2; }
+@media (max-width: 600px) {
+  .rt-seis { display: grid; }
+  .rt-semana { justify-content: space-between; }
+  .rt-seguir { width: 100%; justify-content: center; }
+}

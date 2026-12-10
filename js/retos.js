@@ -118,6 +118,40 @@ function ponerPuestoEnPildora(puesto) {
   if (puestoEnLiga) dia.insertAdjacentHTML('beforeend', puestoHtml(puestoEnLiga))
 }
 
+// LOS SEIS SEGUIDOS (1553, «Repaso de la web», D): la semana con una llamita
+// por día jugado y el botón que lleva al siguiente reto sin hacer; el
+// «Siguiente» del final de cada reto ya encadena con el que falta, así que se
+// hacen los seis sin volver a esta lista. Puro: lo prueba Node.
+const LETRAS = ['L', 'M', 'X', 'J', 'V', 'S', 'D']
+export function semanaHtml(dias, hoyDia) {
+  const cuantos = Array.isArray(dias) ? Object.fromEntries(dias.map((d) => [d, 1])) : dias || {}
+  const h = new Date(`${hoyDia}T00:00:00Z`)
+  const lunes = new Date(h.getTime() - ((h.getUTCDay() + 6) % 7) * 864e5)
+  let jugados = 0
+  const celdas = LETRAS.map((letra, i) => {
+    const d = new Date(lunes.getTime() + i * 864e5).toISOString().slice(0, 10)
+    const si = Number(cuantos[d]) > 0
+    if (si) jugados++
+    const clase = [si ? 'si' : '', d === hoyDia ? 'hoy' : '', d > hoyDia ? 'luego' : ''].filter(Boolean).join(' ')
+    return `<span class="rt-sem-dia${clase ? ` ${clase}` : ''}"><i>${si ? icons.flame(14) : ''}</i><small>${d === hoyDia ? 'Hoy' : letra}</small></span>`
+  })
+  return `<div class="rt-semana" role="img" aria-label="Esta semana: ${jugados} ${jugados === 1 ? 'día jugado' : 'días jugados'}">${celdas.join('')}</div>`
+}
+export function seguirHtml(hechos) {
+  const falta = RETOS.filter((r) => !hechos.has(r.juego))
+  if (!falta.length) return ''
+  const texto = falta.length === RETOS.length ? 'Empezar los seis' : `Seguir: ${falta.length === 1 ? 'queda 1' : `quedan ${falta.length}`}`
+  return `<a class="btn-primary rt-seguir" href="${escapeHtml(falta[0].ruta)}">${icons.zap(16)}<span>${texto}</span><small>${escapeHtml(falta[0].titulo)}</small></a>`
+}
+// Sin cuenta, los días salen de lo que cada reto apunta en este navegador.
+function diasDelNavegador() {
+  const dias = {}
+  for (const k of ['carta-del-dia-acertados', 'mas-caro-jugados', 'quien-es-acertados', 'ordena-precio-acertados', 'que-expansion-jugados', 'parejas-jugados']) {
+    try { for (const d of JSON.parse(localStorage.getItem(`pokedoc-${k}`) || '[]')) if (typeof d === 'string') dias[d] = 1 } catch {}
+  }
+  return dias
+}
+
 // La píldora de arriba, el anillo y la frase del día perfecto.
 let pararCuenta = () => {}
 function pintarDia(hechos, numeros, session) {
@@ -223,6 +257,11 @@ async function arrancar() {
     if (r?.hecho) hechos++
   }
   pintarDia(hechos, numeros, session)
+  const hechosHoy = new Set(Object.keys(ID_ESTADO).filter((j) => resumenDe(j, numeros)?.hecho))
+  const dias = { ...diasDelNavegador(), ...(numeros?.dias || {}) }
+  if (hechosHoy.size) dias[hoy] = dias[hoy] || hechosHoy.size
+  if ($('rtSemana')) $('rtSemana').innerHTML = semanaHtml(dias, hoy)
+  if ($('rtSeguir')) $('rtSeguir').innerHTML = seguirHtml(hechosHoy)
   prepararHistorial(session, numeros)
   pintarLigaLado(session, numeros).catch(() => {})
 }

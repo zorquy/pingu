@@ -646,3 +646,11 @@
   `test-tanda-1552-pantalla.mjs`, que mide que el botón de seguir quede encima
   de la barra de abajo de un iPhone 13 sin bajar. Un repaso largo va en una
   fila que se desliza, no en una lista hacia abajo.
+- **En /retos, arriba, la semana y «Seguir»** (tanda 1553, PINGU eligió la D de
+  «Repaso de la web»): `semanaHtml` (de lunes a domingo, una llamita por día
+  jugado; con cuenta, de `numeros.dias`, y sin ella, de las listas de días que
+  apunta cada reto en el navegador) y `seguirHtml` (al primer reto sin hacer,
+  en el orden de `RETOS`; con los seis hechos, nada). Los seis se encadenan con
+  el «Siguiente» del final de cada reto (`siguienteReto`): no hay otro modo de
+  jugar ni otra página. Un reto nuevo con su lista de días en el navegador la
+  añade a `diasDelNavegador`.

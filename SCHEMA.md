@@ -55231,6 +55231,22 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1553 — Los seis seguidos
+
+PINGU eligió «todas menos E y F» del «Repaso de la web»: esta es la D. Sin SQL.
+
+- retos.html: `#rtSeis` (con `#rtSemana` y `#rtSeguir`) en la banda, tras
+  `#rtDia`; se esconde mientras `#rtSemana` está vacío (`:has`).
+- js/retos.js: `semanaHtml(dias, hoy)` (días como lista o mapa día → cuántos;
+  la semana empieza el lunes en UTC, como `hoyISO`) y `seguirHtml(hechos)` (un
+  `Set` de juegos hechos hoy; el primero sin hacer en `RETOS`). `arrancar` junta
+  los días del navegador (`diasDelNavegador`: las seis listas `pokedoc-*-jugados`
+  / `-acertados`) con `numeros.dias` de la base y apunta hoy si ya hay alguno
+  hecho (la base puede llegar sin el de hoy).
+- css/retos.css, al final: `.rt-semana`, `.rt-sem-dia` (`si`, `hoy`, `luego`) y
+  `.rt-seguir`; en el móvil el botón a lo ancho.
+- Prueba: `test-tanda-1553-pantalla.mjs`.
+
 ## Tanda 1552 — El final de un reto, en una pantalla
 
 PINGU eligió «todas menos E y F» del «Repaso de la web»: esta es la C. Sin SQL.

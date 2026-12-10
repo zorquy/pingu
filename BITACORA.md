@@ -4,6 +4,23 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-09 (791) — PINGU-Claude (1553 — Los seis seguidos)
+
+**Hecho**: la D del «Repaso de la web». En /retos, debajo de la frase del día
+perfecto, la semana de lunes a domingo con una llamita por día jugado («Hoy»
+marcado, lo que viene en tenue) y un botón grande «Empezar los seis» /
+«Seguir: quedan N» con el nombre del siguiente reto sin hacer; con los seis
+hechos no sale. Desde el final de cada reto, «Siguiente» ya lleva al que falta,
+así que se juegan los seis sin volver a la lista. Con cuenta los días salen de
+la base; sin ella, de lo que cada reto apunta en el navegador. Sin SQL.
+
+**Ficheros**: `js/retos.js`, `retos.html`, `css/retos.css`,
+`normas/comunidad.md`, `SCHEMA.md`, `novedades.json`. Prueba (rama pruebas):
+nueva `test-tanda-1553-pantalla.mjs`.
+
+**Pendiente**: sin subir, con 1548–1552: seis tandas esperando el «sube» de
+PINGU. Sin SQL en ninguna.
+
 ## 2026-12-09 (790) — PINGU-Claude (1552 — El final de un reto, en una pantalla)
 
 **Hecho**: la C del «Repaso de la web». El final de los seis retos cabe sin
