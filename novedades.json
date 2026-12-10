@@ -33,6 +33,7 @@
     }
   ],
   "entradas": [
+    { "fecha": "2026-12-10", "tipo": "mejora", "texto": "Un torneo que no empieza a su hora ya no se queda pidiendo plazas: avisa al organizador y, si acaba el día sin empezar, se cancela solo y avisa a quien estuviera apuntado.", "enlace": "/torneos" },
     { "fecha": "2026-12-09", "tipo": "nuevo", "texto": "En Retos, arriba, tu semana con una llamita por cada día que juegas y un botón para seguir con el siguiente reto que te falta: los seis seguidos, camino del día perfecto.", "enlace": "/retos" },
     { "fecha": "2026-12-09", "tipo": "mejora", "texto": "Al acabar un reto, todo cabe en la pantalla del móvil: tu resultado, un botón para seguir con el siguiente y tres iconos para retar a un amigo, compartir o jugar otra vez. En «¿Más caro?» el repaso son tarjetas que deslizas.", "enlace": "/retos" },
     { "fecha": "2026-12-09", "tipo": "mejora", "texto": "Mensajes, más de app: en el móvil la conversación ocupa toda la pantalla con una sola cabecera, el trato va en una franja fina con el nombre de cada paso, los avisos del trato se juntan en uno y tienes respuestas rápidas según cómo vaya («¿Me lo mandas hoy?», «¡Me ha llegado!»).", "enlace": "/mensajes" },

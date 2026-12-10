@@ -6522,3 +6522,18 @@ a.t-campeon-tu:hover { color: var(--acento); }
 .tav-aviso:hover { background: var(--ice); }
 .tav-aviso span { font-size: var(--t-sm); color: var(--text-mid); }
 .tav li small { flex: none; font-size: var(--t-xs); color: var(--text-mid); }
+
+/* Pasada su hora sin empezar (1554): la chapa y el borde en ámbar. */
+.tf-chapa.sin-empezar { background: var(--warning-bg); color: var(--warning); }
+.tf.torneo-tarjeta:has(.tf-chapa.sin-empezar) { --c: var(--warning); }
+.torneo-sin-empezar { display: grid; gap: var(--e-sm); margin-bottom: var(--e-md); padding: var(--e-md); border: 1px solid color-mix(in srgb, var(--warning) 40%, transparent); border-radius: var(--radius-lg); background: var(--warning-bg); }
+.torneo-sin-empezar > b { font: 700 var(--t-lg)/1.25 var(--font-display); }
+.torneo-sin-empezar p { margin: 0; font-size: var(--t-sm); }
+.torneo-sin-empezar .btn-primary { min-height: 44px; border-radius: var(--radius-pill); }
+.torneo-sin-empezar-dos { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e-sm); }
+.torneo-sin-empezar-dos .btn-secondary { min-height: 44px; border-radius: var(--radius-pill); }
+.torneo-sin-empezar-no { color: var(--danger); }
+.torneo-sin-empezar-jugador { display: flex; gap: var(--e-sm); align-items: flex-start; margin: 0; color: var(--text-mid); font-size: var(--t-sm); }
+.torneo-sin-empezar-jugador svg { flex: none; margin-top: 2px; color: var(--warning); }
+.torneo-sin-empezar-jugador b { color: var(--text); }
+.tficha-dato.aviso b { color: var(--warning); }

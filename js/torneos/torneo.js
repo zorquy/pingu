@@ -1,3 +1,4 @@
+import { sinEmpezar, textoSinEmpezar } from './sin-empezar.js'
 import { datosDeFicha, datosDeFichaHtml } from './arena-ficha.js'
 import { inicialesDe, esImagenSinFondo } from './arena-lista.js'
 import { tipoPrincipal } from '../chapa-tipo.js'
@@ -310,6 +311,9 @@ function pintarFicha() {
       $('btnAbrirInscripciones').addEventListener('click', () => cambiarEstado('registration_open', 'Inscripciones abiertas. ¡A correr la voz!'))
   } else if (torneo.status === 'registration_open' && esUnaLiga()) {
     pintarSiCambia(acciones, '')
+  } else if (torneo.status === 'registration_open' && sinEmpezar(torneo)) {
+    // Pasada su hora (1554): lo que toca hacer va en la caja de encima.
+    pintarSiCambia(acciones, '')
   } else if (torneo.status === 'registration_open') {
     if (pintarSiCambia(acciones, '<button class="btn-secondary" id="btnCerrarInscripciones">Cerrar inscripciones</button>'))
       $('btnCerrarInscripciones').addEventListener('click', cerrarInscripciones)
@@ -319,6 +323,7 @@ function pintarFicha() {
   } else {
     pintarSiCambia(acciones, '')
   }
+  pintarSinEmpezar(acciones)
   const mas = $('torneoMasMenu') || acciones
   if (mando() && torneo.status !== 'draft') pintarAnuncioForo(mas)
   ponerBotonCalendario(ficha, acciones)
@@ -338,6 +343,33 @@ function pintarFicha() {
     engancharBorrar)
   // El «⋯» solo sale si tiene algo dentro.
   $('torneoMas')?.classList.toggle('hidden', !$('torneoMasMenu')?.children.length)
+}
+
+// PASADA SU HORA SIN EMPEZAR (1554): a quien lo lleva, una caja encima de
+// sus botones con lo que puede hacer (empezarlo si ya se puede generar la
+// ronda, cambiar la fecha o cancelarlo); si no hace nada, al acabar el día se
+// cancela solo (el barredor). Los botones pulsan los de siempre.
+function pintarSinEmpezar(acciones) {
+  let caja = $('torneoSinEmpezar')
+  if (!mando() || !sinEmpezar(torneo)) { caja?.remove(); return }
+  if (!caja) {
+    caja = document.createElement('div')
+    caja.id = 'torneoSinEmpezar'
+    caja.className = 'torneo-sin-empezar'
+    acciones.before(caja)
+    caja.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-sin-empezar]')
+      if (!b) return
+      const id = { empezar: 'btnGenerarPareos', fecha: 'btnEditarTorneo', cancelar: 'btnCancelarTorneo' }[b.dataset.sinEmpezar]
+      const destino = $(id)
+      if (destino) destino.click()
+      else if (b.dataset.sinEmpezar === 'empezar') showToast('Cierra las inscripciones y genera la ronda 1 en Rondas.', 'info')
+    })
+  }
+  const empezar = $('btnGenerarPareos') ? '<button type="button" class="btn-primary" data-sin-empezar="empezar">Empezar ahora</button>' : ''
+  pintarSiCambia(caja, `<b>Tu torneo ${escapeHtml(textoSinEmpezar(torneo).replace('Sin empezar · ', ''))}</b>
+    <p>Aún no ha empezado. Si no lo empiezas ni le cambias la fecha, al acabar el día se cancela solo y avisamos a quien esté apuntado.</p>
+    ${empezar}<span class="torneo-sin-empezar-dos"><button type="button" class="btn-secondary" data-sin-empezar="fecha">Cambiar la fecha</button><button type="button" class="btn-secondary torneo-sin-empezar-no" data-sin-empezar="cancelar">Cancelar</button></span>`)
 }
 
 async function dejarDeRepetir() {
@@ -935,6 +967,11 @@ function pintarMiPlazaDentro(caja) {
       <button class="btn-secondary" id="btnSalirCola">Salir de la lista</button>`)) return
     engancharEditarTcgLive()
     engancharSalirCola()
+    return
+  }
+  // Pasada su hora sin empezar (1554), ya no se piden plazas.
+  if (sinEmpezar(torneo)) {
+    pintarSiCambia(caja, `<p class="torneo-sin-empezar-jugador">${icons.clock(16)} <span><b>${escapeHtml(textoSinEmpezar(torneo))}</b><br>Ya no se piden plazas. Si no empieza hoy, se cancela solo.</span></p>`)
     return
   }
   const ligaAbierta =

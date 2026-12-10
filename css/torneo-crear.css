@@ -188,3 +188,6 @@ html:has(.tc-dialogo[open]) { overflow: hidden; }
 .tc-aviso-persona svg { flex: none; margin-top: 2px; color: var(--acento); }
 .tc-persona[hidden], .tc-online[hidden], .tc-extra[hidden] { display: none; }
 .tc-reco { display: inline-block; margin-left: 6px; padding: 0 8px; border-radius: var(--radius-pill); background: var(--success-bg); color: var(--success); font-size: var(--t-2xs); font-weight: 700; vertical-align: middle; }
+
+/* El aviso de medianoche (1554) va escondido hasta que hace falta. */
+.tc-aviso-persona[hidden] { display: none; }

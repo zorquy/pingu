@@ -4,6 +4,32 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-10 (792) — PINGU-Claude (1554 — Un torneo que no empieza se cierra solo)
+
+**Hecho**: PINGU, con «Mega bob» (miércoles 9 a las 00:00, nadie lo empezó y
+el jueves seguía con «Pedir plaza»), eligió lo recomendado. Pasada su hora sin
+empezar: en /torneos la fila lleva «Sin empezar · debía ser a las …» en ámbar,
+sin «Pedir plaza» (a quien lo organiza, «Decidir») y no sale destacado; en la
+ficha, la cabecera dice «Sin empezar», a quien mira «Ya no se piden plazas» y a
+quien lo organiza una caja con Empezar ahora (si ya se puede generar la ronda),
+Cambiar la fecha y Cancelar. El barredor avisa al organizador una hora después
+(campanita y push, tipo nuevo `torneo_sin_empezar`, una vez) y, en cuanto en
+España es otro día, lo cancela y avisa a los apuntados («No llegó a empezar…»).
+Las ligas no entran, y uno colgado de hace más de tres días (los que haya al
+subirlo) se cancela sin avisar a nadie. Y al crear uno a las 00:00 pregunta «¿Seguro que a
+medianoche?» antes de seguir. Sin SQL. «Mega bob» se cancelará solo en la
+primera pasada del barredor tras subirlo.
+
+**Ficheros**: `js/torneos/sin-empezar.js` (nuevo), `netlify/functions/torneos-barredor.mjs`,
+`js/torneos/torneos.js`, `js/torneos/arena-lista.js`, `js/torneos/arena-ficha.js`,
+`js/torneos/torneo.js`, `js/torneos/crear.js`, `css/torneos.css`,
+`css/torneo-crear.css`, `js/avisos-prefs.js`, `js/notifications.js`,
+`normas/jugar.md`, `SCHEMA.md`, `novedades.json`. Pruebas (rama pruebas):
+`test-tanda-1554.mjs` (lo puro y el barredor) y `test-tanda-1554-pantalla.mjs`.
+
+**Pendiente**: sin subir. La base aún deja inscribirse a deshoras si alguien
+llama a la función a mano (la web ya no lo ofrece); si hiciera falta, migración.
+
 ## 2026-12-09 (791) — PINGU-Claude (1553 — Los seis seguidos)
 
 **Hecho**: la D del «Repaso de la web». En /retos, debajo de la frase del día

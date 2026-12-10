@@ -10,7 +10,7 @@ export const GRUPOS_CAMPANITA = [
   { id: 'seguidos', titulo: 'Guías nuevas de quien sigues', tipos: ['followed_guide_published'] },
   { id: 'torneo', titulo: 'Tu torneo: la ronda, tu partida, la plaza, la jornada de tu liga y el final', tipos: ['torneo_ronda', 'torneo_partida', 'torneo_final', 'torneo_cancelado', 'torneo_recordatorio', 'torneo_plaza', 'torneo_jornada'] },
   { id: 'torneo-apertura', titulo: 'Torneos nuevos con inscripciones abiertas', tipos: ['torneo_apertura'] },
-  { id: 'torneo-juez', titulo: 'Cuando llaman a un juez en un torneo tuyo', tipos: ['torneo_juez'] },
+  { id: 'torneo-juez', titulo: 'En un torneo tuyo: cuando llaman a un juez o no ha empezado a su hora', tipos: ['torneo_juez', 'torneo_sin_empezar'] },
   { id: 'cambios', titulo: 'Cuando alguien da una carta que buscas', tipos: ['trade_match', 'trade_match_seguido'] },
   { id: 'cambios-buscan', titulo: 'Cuando alguien busca una carta que das', tipos: ['trade_busca'] },
   { id: 'tiendas', titulo: 'Cuando una tienda tiene una carta que buscas', tipos: ['tienda_la_tiene'] },
@@ -81,7 +81,7 @@ export const SECCIONES_AVISOS = [
     { id: 'torneo', titulo: 'Tu torneo: la ronda, tu partida, la plaza, la jornada de tu liga y el final', tipos: ['torneo_ronda', 'torneo_partida', 'torneo_final', 'torneo_cancelado', 'torneo_recordatorio', 'torneo_plaza', 'torneo_jornada'] },
     { id: 'torneo-aviso', titulo: 'Avisos del organizador durante un torneo', tipos: ['torneo_aviso'] },
     { id: 'torneo-apertura', titulo: 'Torneos nuevos con inscripciones abiertas', tipos: ['torneo_apertura'] },
-    { id: 'torneo-juez', titulo: 'Cuando llaman a un juez en un torneo tuyo', tipos: ['torneo_juez'] },
+    { id: 'torneo-juez', titulo: 'En un torneo tuyo: cuando llaman a un juez o no ha empezado a su hora', tipos: ['torneo_juez', 'torneo_sin_empezar'] },
   ] },
   { id: 'cambios', titulo: 'Cambios y tiendas', filas: [
     { id: 'cambios', titulo: 'Cuando alguien da una carta que buscas', tipos: ['trade_match', 'trade_match_seguido'] },

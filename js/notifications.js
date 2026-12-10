@@ -33,6 +33,8 @@ export const NOTIFICATION_TYPES = {
   torneo_apertura: 'Torneos nuevos con inscripciones abiertas',
   // Solo le llega a quien organiza o arbitra un torneo.
   torneo_juez: 'Cuando llaman a un juez en un torneo tuyo',
+  // Solo a quien organiza (1554): su torneo no empezó a su hora o se canceló solo.
+  torneo_sin_empezar: 'Cuando un torneo tuyo no empieza a su hora',
   trade_match: 'Cuando alguien da una carta que buscas',
   trade_match_seguido: 'Cuando alguien a quien sigues da una carta que buscas',
   // El otro lado (1510): alguien apunta en «La quiero» una carta que das.

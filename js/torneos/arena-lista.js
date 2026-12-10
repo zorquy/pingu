@@ -1,6 +1,7 @@
 import { escapeHtml } from '../html.js'
 import { icons } from '../icons.js'
 import { chapaTipoHtml, tipoPrincipal } from '../chapa-tipo.js'
+import { sinEmpezar } from './sin-empezar.js'
 
 const DIA = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb']
 const hora = (d) => d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
@@ -41,7 +42,7 @@ export function porMeses(torneos, { recientes = false, cuando = (t) => t.start_a
 const carasHtml = (caras = []) => (caras.length ? `<span class="tf-caras" aria-hidden="true">${caras.slice(0, 3).join('')}</span>` : '')
 
 export function filaArenaHtml(t, d = {}) {
-  const { tipo = tipoPrincipal(t), ocupadas = 0, caras = [], viva = false, rotuloVivo = '', accion = null, inscrito = false, oficial = false, privado = '', precio = '', premio = '', estructura = '', ciudad = '', repite = '', campeon = null, puesto = null, soyCampeon = false, jugaste = false, jugaron = 0, masMenu = '', cuando = t.start_at, nota = '', mia = false, organiza = '', cancelado = '', aMedias = false, lider = null } = d
+  const { tipo = tipoPrincipal(t), ocupadas = 0, caras = [], viva = false, rotuloVivo = '', accion = null, inscrito = false, oficial = false, privado = '', precio = '', premio = '', estructura = '', ciudad = '', repite = '', campeon = null, puesto = null, soyCampeon = false, jugaste = false, jugaron = 0, masMenu = '', cuando = t.start_at, nota = '', mia = false, organiza = '', cancelado = '', aMedias = false, lider = null, sinEmpezar: parado = '' } = d
   const hecho = ['finished', 'cancelled'].includes(t.status)
   const f = new Date(cuando)
   const url = `/torneo?slug=${encodeURIComponent(t.slug)}`
@@ -70,7 +71,9 @@ export function filaArenaHtml(t, d = {}) {
     privado,
     // Un cancelado dice hasta dónde se jugó (1501): a medias, en naranja.
     t.status === 'cancelled' ? `<span class="tf-chapa ${aMedias ? 'medias' : 'suave'}">${escapeHtml(cancelado || 'Cancelado')}</span>` : '',
-    t.status === 'registration_closed' ? '<span class="tf-chapa suave">Inscripción cerrada</span>' : '',
+    // Pasada su hora sin empezar (1554): lo dice en ámbar y no pide plaza.
+    parado ? `<span class="tf-chapa sin-empezar">${escapeHtml(parado)}</span>` : '',
+    !parado && t.status === 'registration_closed' ? '<span class="tf-chapa suave">Inscripción cerrada</span>' : '',
     t.status === 'draft' ? '<span class="tf-chapa suave">Borrador</span>' : '',
     hecho && soyCampeon ? `<span class="tf-chapa oro">${icons.trophy(11)} Campeón</span>` : hecho && puesto ? `<span class="tf-chapa tuya">Quedaste ${puesto}.º</span>` : hecho && jugaste ? '<span class="tf-chapa suave">Jugaste</span>' : '',
   ].filter(Boolean).join('')
@@ -139,8 +142,9 @@ export function destacadoHtml(t, d = {}) {
   </article>`
 }
 
-export function elegirDestacado(proximos, { mio = () => false, oficial = () => false } = {}) {
-  const abiertos = (proximos || []).filter((t) => ['registration_open', 'registration_closed'].includes(t.status))
+export function elegirDestacado(proximos, { mio = () => false, oficial = () => false, ahora = new Date() } = {}) {
+  // Uno que ya debía haber empezado no se destaca (1554).
+  const abiertos = (proximos || []).filter((t) => ['registration_open', 'registration_closed'].includes(t.status) && !sinEmpezar(t, ahora))
   const tuyo = abiertos.find(mio)
   if (tuyo) return { t: tuyo, motivo: 'Tu próximo torneo' }
   const ofi = abiertos.find(oficial)

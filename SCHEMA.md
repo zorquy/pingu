@@ -55231,6 +55231,43 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1554 — Un torneo que no empieza se cierra solo
+
+PINGU eligió lo recomendado de «Torneos que no empiezan». Sin SQL.
+
+- `js/torneos/sin-empezar.js` (puro, lo importa también el barredor):
+  `sinEmpezar(t, ahora)` (estado `registration_open`/`registration_closed`, no
+  liga, `start_at` pasado), `tocaAvisarle` (una hora pasada, `AVISO_TRAS_MS`, y
+  aún no toca cancelar), `tocaCancelarlo` (el día de ahora en `Europe/Madrid` es
+  posterior al de `start_at`) y `textoSinEmpezar(t, ahora, { zona })` («Sin
+  empezar · debía ser [el martes 8] a las 00:00», en la hora de quien mira por
+  defecto, como el resto de la ficha).
+- Barredor, paso «0a-uno», antes del aviso de cancelado: pide los que esperan
+  con la hora pasada (`format=neq.league`). Al cancelar, `PATCH` con
+  `status=in.(registration_open,registration_closed)` en el filtro y
+  `prefer: return=representation` (si vuelve vacío, lo han empezado: nada), con
+  `cancel_notified_at` en el mismo `PATCH`; avisa a los inscritos por los tres
+  canales (`torneo_cancelado`) y al organizador por push y campanita
+  (`torneo_sin_empezar`); uno de hace más de tres días se cancela sin avisar
+  (los colgados de antes de la tanda). El aviso de la hora mira antes si el organizador ya
+  tiene una campanita `torneo_sin_empezar` con ese enlace. Devuelve
+  `cancelSolos` y `avisosSinEmpezar`.
+- `torneo_sin_empezar` va en la fila del organizador de `GRUPOS_CAMPANITA` y de
+  `SECCIONES_AVISOS` (con `torneo_juez`) y en `NOTIFICATION_TYPES`; sin correo.
+- Web: `filaArenaHtml` recibe `sinEmpezar` (la chapa `.tf-chapa.sin-empezar`,
+  que también tiñe el borde con `--c`); `elegirDestacado` lo salta; la fila del
+  organizador lleva «Decidir» (`?ver=torneo`). En la ficha, `datosDeFicha` da
+  «Sin empezar» (clase `aviso`), `pintarSinEmpezar` (torneo.js) pone
+  `#torneoSinEmpezar` delante de `#torneoAdminAcciones` y sus botones pulsan
+  `btnGenerarPareos`, `btnEditarTorneo` o `btnCancelarTorneo`; sin «Cerrar
+  inscripciones»; y la inscripción, a quien no está dentro, dice «Ya no se
+  piden plazas».
+- Crear: en `siguiente()` (crear.js), con la pregunta del cuándo a `T00:00`, la
+  primera vez se queda, enseña `#torneoMedianoche` y avisa; la segunda, sigue.
+  `pintarChipsDeFecha` lo esconde al cambiar la hora (y `.tc-aviso-persona`
+  necesitaba su `[hidden]`: su `display: flex` le ganaba).
+- Pruebas: `test-tanda-1554.mjs` y `test-tanda-1554-pantalla.mjs`.
+
 ## Tanda 1553 — Los seis seguidos
 
 PINGU eligió «todas menos E y F» del «Repaso de la web»: esta es la D. Sin SQL.

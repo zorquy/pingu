@@ -105,7 +105,8 @@ function htmlDelDialogo(esAdmin) {
       </div>
       <label class="tc-campo">O elige día y hora
         <input type="datetime-local" id="torneoFecha" />
-      </label>`)}
+      </label>
+      <p class="tc-aviso-persona" id="torneoMedianoche" hidden>${icons.clock(16)}<span>Empieza <b>a medianoche</b> (00:00). Si era por la tarde, cambia la hora; si no, sigue.</span></p>`)}
 
     ${pregunta('jornadas', '¿Cuándo es cada jornada?', 'Una fila por jornada, en orden. La primera es el día que empieza.', `
       <div class="tc-fila-botones">
@@ -332,6 +333,8 @@ function marcarOpciones() {
 }
 
 function pintarChipsDeFecha() {
+  const nota = $('torneoMedianoche')
+  if (nota && !/T00:00/.test($('torneoFecha').value)) nota.hidden = true
   const caja = document.querySelector('[data-chips="dia"]')
   const valor = $('torneoFecha').value
   caja.innerHTML = diasRapidos()
@@ -540,10 +543,21 @@ function ir(id, { hacia = 'adelante' } = {}) {
   else primero?.focus({ preventScroll: true })
 }
 
+// ¿A medianoche? (1554): «Mega bob» se creó a las 00:00, seguramente sin
+// tocar la hora. La primera vez se pregunta; si vuelves a pulsar, sigue.
+let medianocheVista = ''
 function siguiente() {
   const aviso = fallo(actual)
   if (aviso) {
     showToast(aviso)
+    return
+  }
+  const fecha = $('torneoFecha').value
+  if (actual === 'cuando' && /T00:00/.test(fecha) && medianocheVista !== fecha) {
+    medianocheVista = fecha
+    const nota = $('torneoMedianoche')
+    if (nota) nota.hidden = false
+    showToast('¿Seguro que a medianoche? Si es así, pulsa otra vez «Siguiente».', 'info')
     return
   }
   const lista = preguntasQueTocan()

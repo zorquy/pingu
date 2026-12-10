@@ -1,5 +1,6 @@
 import webpush from 'web-push'
 import { fechaLargaEs, horaEs } from '../lib/fechas.mjs'
+import { tocaCancelarlo, tocaAvisarle } from '../../js/torneos/sin-empezar.js'
 
 // El barredor de torneos: pasa cada minuto por las rondas activas y hace
 // lo que en TrainerArena hacían los jobs de BullMQ (decisión de
@@ -84,6 +85,8 @@ export async function procesar({ env = process.env, rest = restReal, enviar = nu
   let cancelaciones = 0
   let recordatorios = 0
   let borrados = 0
+  let cancelSolos = 0
+  let avisosSinEmpezar = 0
 
   async function avisar(subs, cuerpo) {
     for (const s of subs || []) {
@@ -271,6 +274,62 @@ export async function procesar({ env = process.env, rest = restReal, enviar = nu
     } catch (e) {
       console.error('aviso de apertura aparcado:', e?.message || e)
     }
+  }
+
+  // 0a-uno. UN TORNEO QUE NO EMPIEZA (tanda 1554, js/torneos/sin-empezar.js).
+  //     Una hora pasada su hora sin empezar, aviso a quien lo organiza (una
+  //     vez: se mira si ya tiene esa campanita); y acabado el día en España,
+  //     se cancela solo y se avisa a los apuntados con su propio texto (por
+  //     eso se marca `cancel_notified_at` a la vez: el paso de abajo diría
+  //     «el organizador lo ha cancelado»). Una liga no entra.
+  try {
+    const parados = await rest(
+      `tournaments?status=in.(registration_open,registration_closed)&format=neq.league&start_at=lte.${ahora.toISOString()}&select=id,slug,name,start_at,status,format,admin_id`,
+      clave
+    )
+    for (const t of parados || []) {
+      const link = new URL(`/torneo?slug=${encodeURIComponent(t.slug)}`, sitio).href
+      if (tocaCancelarlo(t, ahora)) {
+        // Solo si sigue esperando: el organizador puede haberlo empezado ahora.
+        const hecho = await rest(`tournaments?id=eq.${t.id}&status=in.(registration_open,registration_closed)`, clave, {
+          method: 'PATCH',
+          headers: { prefer: 'return=representation' },
+          body: JSON.stringify({ status: 'cancelled', cancel_notified_at: ahora.toISOString() }),
+        })
+        if (!hecho?.length) continue
+        cancelSolos++
+        // Uno colgado de hace más de tres días (los que había al subir esto)
+        // se cancela sin avisar: a nadie le sirve enterarse semanas después.
+        if (ahora.getTime() - new Date(t.start_at).getTime() > 3 * 24 * 3600e3) continue
+        const inscritos = await rest(`tournament_registrations?tournament_id=eq.${t.id}&status=in.(active,waitlisted)&select=user_id`, clave)
+        const ids = (inscritos || []).map((i) => i.user_id).filter((id) => id !== t.admin_id)
+        if (ids.length) {
+          await avisarPorTodo(ids, {
+            title: `Torneo cancelado — ${t.name}`,
+            body: 'No llegó a empezar el día que tocaba y se ha cancelado solo. No hace falta que hagas nada.',
+            tag: 'torneo-cancelado',
+            link,
+            tipo: 'torneo_cancelado',
+            subject: `Se ha cancelado «${t.name}»`,
+            preview: 'El torneo en el que te habías apuntado no llegó a empezar y se ha cancelado solo. No tienes que hacer nada.',
+            thread: `torneo-cancelado-${t.id}`,
+          })
+        }
+        const aviso = { title: `Se ha cancelado solo «${t.name}»`, body: 'No llegó a empezar el día que tocaba. Si quieres jugarlo, duplícalo con otra fecha.', link }
+        await avisarJugadoresPorId([t.admin_id], { ...aviso, tag: 'torneo-sin-empezar' })
+        campanas += await campanita([t.admin_id], { ...aviso, tipo: 'torneo_sin_empezar' })
+      } else if (tocaAvisarle(t, ahora)) {
+        const ya = await rest(`user_notifications?recipient_id=eq.${t.admin_id}&type=eq.torneo_sin_empezar&link=eq.${encodeURIComponent(link)}&select=id&limit=1`, clave)
+        if (ya?.length) continue
+        const aLas = horaEs(t.start_at)
+        const aviso = { title: `${t.name} debía empezar${aLas ? ` a las ${aLas}` : ''}`, body: 'Empiézalo, cámbiale la fecha o cancélalo. Si no, al acabar el día se cancela solo.', link }
+        await avisarJugadoresPorId([t.admin_id], { ...aviso, tag: 'torneo-sin-empezar' })
+        campanas += await campanita([t.admin_id], { ...aviso, tipo: 'torneo_sin_empezar' })
+        avisosSinEmpezar++
+      }
+    }
+  } catch (e) {
+    console.error('torneos sin empezar aparcado:', e?.message || e)
   }
 
   // 0a-bis. TORNEO CANCELADO (tanda 223). El agujero más gordo que
@@ -595,7 +654,7 @@ export async function procesar({ env = process.env, rest = restReal, enviar = nu
     clave
   )
   if (!rondas || rondas.length === 0)
-    return { ok: true, rondas: 0, aperturas, promociones, avisados, caducadas, correos, campanas, cancelaciones, recordatorios, borrados, finales, llamadasAvisadas, xpTorneos, xpRepartido }
+    return { ok: true, rondas: 0, aperturas, promociones, avisados, caducadas, correos, campanas, cancelaciones, recordatorios, borrados, cancelSolos, avisosSinEmpezar, finales, llamadasAvisadas, xpTorneos, xpRepartido }
 
   const idsTorneos = [...new Set(rondas.map((r) => r.tournament_id))]
   const torneos = await rest(
@@ -816,6 +875,8 @@ export async function procesar({ env = process.env, rest = restReal, enviar = nu
     correos,
     campanas,
     cancelaciones,
+    cancelSolos,
+    avisosSinEmpezar,
     finales,
     llamadasAvisadas,
     recordatorios,

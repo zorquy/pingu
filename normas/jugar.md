@@ -673,3 +673,18 @@ lista y de la cabecera las de la 1454, 1460, 1463, 1464, 1468 y 1375:
   solo si el navegador dio el cerrojo; «Quitar» se recuerda en el navegador
   (`pd-pantalla-libre`). Otra pantalla de juego que lo necesite llama a la
   misma función, no pide otro cerrojo.
+- **Un torneo que no empieza a su hora se cancela solo** (tanda 1554, PINGU
+  eligió lo recomendado de «Torneos que no empiezan»). Lo decide
+  `js/torneos/sin-empezar.js`, el MISMO para la web y el barredor: abierto o
+  cerrado, sin empezar y con la hora pasada es «sin empezar» (ni borradores ni
+  ligas); a la hora de más, a quien lo organiza le llega `torneo_sin_empezar`
+  (campanita y push, una vez: se mira si ya la tiene); y en cuanto en España es
+  otro día, el barredor lo pasa a `cancelled` (solo si sigue esperando) y avisa
+  a los apuntados con su propio texto, marcando `cancel_notified_at` a la vez
+  para que el paso de siempre no diga «el organizador lo ha cancelado» (uno
+  de hace más de tres días, sin avisar a nadie). En la
+  web, pasada la hora no se pide plaza (la ficha lo dice y la lista enseña la
+  chapa ámbar) y quien lo lleva tiene la caja con Empezar / Cambiar la fecha /
+  Cancelar, que pulsan los botones de siempre. La base no frena aún una
+  inscripción a deshoras (`torneos_inscribirse`): si hiciera falta, es su
+  migración. Y crear uno a las 00:00 pregunta antes de seguir.

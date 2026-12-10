@@ -14,6 +14,7 @@ import { chapaTipoHtml, tipoPrincipal } from '../chapa-tipo.js'
 import { CARTELES, cartelHtml, cartelesHtml, campeonHtml, campeonesHtml } from './carteles.js'
 import { ciudadDe, ciudadesDe, tramoDe, TRAMOS, ordenarProximos, terminadosPorMes, filtrarTorneos, borradoresDe, textoDeRepite } from './agenda-puro.js'
 import { filaArenaHtml, destacadoHtml, elegirDestacado, porMeses } from './arena-lista.js'
+import { sinEmpezar, textoSinEmpezar } from './sin-empezar.js'
 
 const $ = (id) => document.getElementById(id)
 
@@ -829,7 +830,13 @@ async function cargarLista(session, perfil = null) {
     const r = viva ? rondaViva(t) : null
     const rotuloVivo = liga ? `J${sig?.n || ''} jornada` : r ? (r.phase === 'top_cut' ? 'Top cut' : `R${r.round_number} de ${t.swiss_rounds}`) : 'R —'
     const ligaTuya = liga && !viva && mio && t.status === 'in_progress'
-    const accion = hecho
+    // Pasada su hora sin empezar (1554): nadie pide plaza; quien lo lleva lo
+    // empieza o lo cancela desde la ficha.
+    const parado = !hecho && !viva && sinEmpezar(t)
+    const llevo = Boolean(yo) && t.admin_id === yo
+    const accion = parado
+      ? (llevo ? { texto: 'Empezar o cancelar', corto: 'Decidir', clase: 'btn-primary', ver: 'torneo' } : { texto: 'Ver el torneo', corto: 'Ver', clase: 'btn-secondary' })
+      : hecho
       ? { texto: 'Resultados y mazos', corto: 'Ver', clase: 'btn-secondary' }
       : ligaTuya
         ? { texto: 'Tu lista', clase: 'btn-primary', ver: 'jugar' }
@@ -875,6 +882,7 @@ async function cargarLista(session, perfil = null) {
       cancelado: t.status === 'cancelled' ? textoDeCancelado(hastaDe(t), { top: t.top_cut_size }) : '',
       aMedias: Boolean(hastaDe(t)?.jugada),
       lider: gente[liderDe[t.id]] ? { nombre: gente[liderDe[t.id]].username, cara: caraHtml(gente[liderDe[t.id]]) } : null,
+      sinEmpezar: parado ? textoSinEmpezar(t) : '',
     })
   }
   const destacadoArena = (t, motivo) => {

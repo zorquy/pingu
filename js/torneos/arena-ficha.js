@@ -2,6 +2,7 @@ import { escapeHtml } from '../html.js'
 import { numJornadas, rondasPorJornada, hastaDondeSeJugo, textoDeCancelado } from './rondas-jornada.js'
 import { jornadasDeLiga } from './liga-en-curso.js'
 import { cuentaDeCabecera } from './cabecera.js'
+import { sinEmpezar } from './sin-empezar.js'
 
 const DIA = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb']
 const hora = (d) => d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
@@ -37,6 +38,9 @@ export function datosDeFicha(t, { ronda = null, rondas = null, todas = null, act
   } else if (enJuego) {
     const corte = ronda?.phase === 'top_cut'
     estado = { b: corte ? `Top ${t.top_cut_size}` : `Ronda ${ronda?.round_number || 1}`, s: corte ? 'en juego' : `de ${t.swiss_rounds} · en juego`, clase: 'vivo' }
+  } else if (sinEmpezar(t, new Date(ahora))) {
+    // Pasada su hora sin empezar (1554): ni «Abierto» ni «Cerrado».
+    estado = { b: 'Sin empezar', s: 'si no empieza hoy, se cancela', clase: 'aviso' }
   } else if (t.modalidad === 'presencial' && t.inscripcion === 'organizador' && !liga) {
     estado = { b: 'En la puerta', s: 'te apuntan al llegar', clase: 'abierto' }
   } else estado = t.status === 'registration_open' ? { b: 'Abierto', s: 'inscripción', clase: 'abierto' } : { b: 'Cerrado', s: 'inscripción', clase: 'suave' }
