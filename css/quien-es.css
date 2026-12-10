@@ -134,3 +134,8 @@
     font-size: var(--t-md);
   }
 }
+
+/* Acabado (1552): las cuatro opciones sobran (el nombre lo dice el final) y
+   el Pokémon, más pequeño, deja el final a la vista sin bajar. */
+.rj-acabado .qe-opciones { display: none; }
+.rj-acabado .qe-escena { width: min(100%, 180px); margin-inline: auto; }

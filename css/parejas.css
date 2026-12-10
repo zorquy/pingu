@@ -154,3 +154,9 @@
     transition: none;
   }
 }
+
+/* Acabado (1552): la mesa de doce sobra (las seis salen en el final) y las
+   seis van en una fila. */
+.rj-acabado .pa-mesa { display: none; }
+.rj-acabado .pa-repaso { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--e-xs); }
+.rj-acabado .pa-repaso span { font-size: var(--t-2xs); }

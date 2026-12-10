@@ -16,7 +16,7 @@ import { xpDe, xpSiAciertasCarta } from './retos-xp.js'
 import { estadisticas, misNumeros } from './retos-datos.js'
 import { partida } from './reto-arbitro.js'
 import { showToast } from './toast.js'
-import { premiosHtml, repartoHtml, cuentaAtras, genteHtml, salidasHtml, avisoLibreHtml } from './retos-ui.js'
+import { premiosHtml, repartoHtml, cuentaAtras, genteHtml, salidasHtml, avisoLibreHtml, marcarAcabado } from './retos-ui.js'
 import { llegadaDeReta, caraACaraHtml, engancharReta } from './reta-amigo.js'
 import { hechoHoy } from './retos-siguiente.js'
 import { libreDeDireccion, claveLibre } from './retos-libre.js'
@@ -176,6 +176,7 @@ function pintarIntentos() {
 
 // ── El final ──
 function pintarFinal() {
+  marcarAcabado(terminado())
   const final = $('cdFinal')
   if (!terminado()) {
     final.classList.add('hidden')

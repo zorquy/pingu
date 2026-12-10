@@ -210,7 +210,7 @@
 /* El final: la nota grande a un lado, las cinco rondas al otro. */
 .mcr-final {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: var(--e-lg);
   align-items: start;
 }
@@ -251,51 +251,43 @@
   color: var(--blanco-fijo);
 }
 
+/* El repaso (1552): tarjetas con las dos fotos que se deslizan de lado. */
 .mcr-rondas {
-  display: grid;
+  display: flex;
   gap: var(--e-sm);
   margin: 0;
-  padding: 0;
+  padding: 2px 0 var(--e-xs);
+  overflow-x: auto;
+  overflow-y: hidden;
   list-style: none;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
 }
-
+.mcr-rondas::-webkit-scrollbar { display: none; }
 .mcr-ronda {
+  position: relative;
   display: grid;
-  grid-template-columns: 24px minmax(0, 1fr) 16px minmax(0, 1fr);
-  gap: var(--e-sm);
-  align-items: center;
-  padding: var(--e-sm) var(--e-md);
+  flex: none;
+  gap: var(--e-xs);
+  width: 132px;
+  padding: var(--e-xs);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   background: var(--white);
-  font-size: var(--t-sm);
+  font-size: 11px;
+  scroll-snap-align: start;
 }
-
-.mcr-ronda .ok {
-  color: var(--success);
-}
-
-.mcr-ronda .mal {
-  color: var(--danger);
-}
-
-.mcr-ronda span {
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.mcr-ronda span:nth-child(2) {
-  text-align: right;
-}
-
-.mcr-ronda em {
-  display: block;
-  color: var(--text-mid);
-  font-size: var(--t-xs);
-  font-style: normal;
-}
+.mcr-ronda.mal { border-color: color-mix(in srgb, var(--danger) 45%, var(--border)); }
+.mcr-ronda-fotos { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.mcr-ronda-fotos img, .mcr-ronda-sin { width: 100%; height: auto; aspect-ratio: 245 / 342; border-radius: 4px; background: var(--bg); object-fit: cover; }
+.mcr-ronda-precios { display: flex; align-items: center; justify-content: center; gap: 3px; font-weight: 700; white-space: nowrap; }
+.mcr-ronda-precios em { font-style: normal; font-variant-numeric: tabular-nums; }
+.mcr-ronda-ico { display: inline-grid; color: var(--success); }
+.mcr-ronda.mal .mcr-ronda-ico, .mcr-ronda.mal b { color: var(--danger); }
+.mcr-repaso { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e-xs); min-width: 0; }
+.rj-repaso-tit { margin: 0; color: var(--text-mid); font-size: var(--t-xs); font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; }
+/* Acabado, la pareja grande sobra: el repaso ya enseña las cinco. */
+.rj-acabado .mcr-par, .rj-acabado #mcrDiferencia { display: none; }
 
 .mcr-leyenda {
   margin: 0;
@@ -349,7 +341,7 @@
   }
 
   .mcr-final {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .mcr-final-cab {
@@ -360,10 +352,9 @@
     font-size: var(--t-2xl);
   }
 
-  .mcr-ronda {
-    grid-template-columns: 20px minmax(0, 1fr) 12px minmax(0, 1fr);
-    gap: var(--e-xs);
-    padding: var(--e-sm);
-    font-size: var(--t-xs);
-  }
 }
+
+/* Sobre el ámbar del final, «Guarda tu día» en su franja clara con su letra,
+   y la cuenta atrás sin caja. */
+.mcr-final-cab .rj-cuenta[data-guarda] b { color: var(--text); }
+.mcr-final-cab .rj-cuenta[data-guarda] small { color: var(--text-mid); }

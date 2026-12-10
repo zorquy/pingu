@@ -8,7 +8,7 @@ import { xpDe, xpSiAciertasOrdena } from './retos-xp.js'
 import { estadisticas, misNumeros } from './retos-datos.js'
 import { partida } from './reto-arbitro.js'
 import { showToast } from './toast.js'
-import { premiosHtml, cuentaAtras, genteHtml, salidasHtml, avisoLibreHtml } from './retos-ui.js'
+import { premiosHtml, cuentaAtras, genteHtml, salidasHtml, avisoLibreHtml, marcarAcabado } from './retos-ui.js'
 import { llegadaDeReta, caraACaraHtml, engancharReta } from './reta-amigo.js'
 import { hechoHoy } from './retos-siguiente.js'
 import { rachaDeDias } from './reto-compartir.js'
@@ -99,6 +99,7 @@ function pintarBote() {
 }
 
 function pintarFinal() {
+  marcarAcabado(terminado())
   const f = $('opFinal')
   $('opAcciones').classList.toggle('hidden', terminado())
   if (!terminado()) { f.classList.add('hidden'); return }

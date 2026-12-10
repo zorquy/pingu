@@ -635,3 +635,14 @@
   medias la corta. Y las respuestas rápidas salen de `respuestasRapidas`
   (cambio-propuesta-puro.js) según el paso del trato de arriba: tocarlas las
   deja en la caja, nunca las manda solas. Una frase nueva va ahí, con su caso.
+- **El final de un reto cabe en una pantalla del móvil** (tanda 1552, PINGU
+  eligió la C de «Repaso de la web»): `salidasHtml` es UN botón grande para
+  seguir y tres iconos con su palabra (Retar, Compartir, Otra vez, con su
+  `aria-label` largo); los premios son chapas de una fila y «Guarda tu día» una
+  franja (`.rj-cuenta[data-guarda]`). Al acabar, `marcarAcabado` pone
+  `rj-acabado` en el `<body>` y cada reto esconde lo que ya no se juega (la
+  pareja grande, las opciones, la mesa de Parejas, los intentos de Ordena). Un
+  reto nuevo llama a `marcarAcabado(terminado())` en su `pintarFinal` y entra en
+  `test-tanda-1552-pantalla.mjs`, que mide que el botón de seguir quede encima
+  de la barra de abajo de un iPhone 13 sin bajar. Un repaso largo va en una
+  fila que se desliza, no en una lista hacia abajo.

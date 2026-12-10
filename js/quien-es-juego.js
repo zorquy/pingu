@@ -9,7 +9,7 @@ import { estadisticas, misNumeros } from './retos-datos.js'
 import { partida } from './reto-arbitro.js'
 import { traerRetoConFotos } from './reto-fotos.js'
 import { showToast } from './toast.js'
-import { premiosHtml, cuentaAtras, genteHtml, salidasHtml, avisoLibreHtml } from './retos-ui.js'
+import { premiosHtml, cuentaAtras, genteHtml, salidasHtml, avisoLibreHtml, marcarAcabado } from './retos-ui.js'
 import { llegadaDeReta, caraACaraHtml, engancharReta } from './reta-amigo.js'
 import { hechoHoy } from './retos-siguiente.js'
 import { rachaDeDias } from './reto-compartir.js'
@@ -84,6 +84,7 @@ function pintarBote() {
 }
 
 function pintarFinal() {
+  marcarAcabado(terminado())
   const f = $('qeFinal')
   if (!terminado() || !buena) { f.classList.add('hidden'); return }
   const n = fallos().length + 1

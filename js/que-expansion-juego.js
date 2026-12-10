@@ -8,7 +8,7 @@ import { RONDAS, numeroDelDia, textoParaCompartir, ENLACE } from './que-expansio
 import { xpDe, mejorQue } from './retos-xp.js'
 import { estadisticas, misNumeros } from './retos-datos.js'
 import { partida } from './reto-arbitro.js'
-import { premiosHtml, cuentaAtras, salidasHtml, avisoLibreHtml } from './retos-ui.js'
+import { premiosHtml, cuentaAtras, salidasHtml, avisoLibreHtml, marcarAcabado } from './retos-ui.js'
 import { llegadaDeReta, caraACaraHtml, engancharReta } from './reta-amigo.js'
 import { hechoHoy } from './retos-siguiente.js'
 import { rachaDeDias } from './reto-compartir.js'
@@ -84,6 +84,7 @@ function pintarRonda(revelar = null) {
 }
 
 function pintarFinal() {
+  marcarAcabado(terminado())
   const f = $('qxFinal')
   document.querySelector('.qx-lado').classList.toggle('hidden', terminado())
   $('qxCarta').classList.toggle('hidden', terminado())

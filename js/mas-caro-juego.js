@@ -8,7 +8,7 @@ import { xpDe, xpDelSiguienteCaro, mejorQue } from './retos-xp.js'
 import { estadisticas, misNumeros } from './retos-datos.js'
 import { partida } from './reto-arbitro.js'
 import { showToast } from './toast.js'
-import { premiosHtml, cuentaAtras, salidasHtml, avisoLibreHtml } from './retos-ui.js'
+import { premiosHtml, cuentaAtras, salidasHtml, avisoLibreHtml, marcarAcabado } from './retos-ui.js'
 import { llegadaDeReta, caraACaraHtml, engancharReta } from './reta-amigo.js'
 import { hechoHoy } from './retos-siguiente.js'
 import { libreDeDireccion, claveLibre } from './retos-libre.js'
@@ -124,6 +124,7 @@ function diferenciaHtml(pa, pb) {
 }
 
 function pintarFinal() {
+  marcarAcabado(terminado())
   const final = $('mcrFinal')
   if (!terminado()) {
     final.classList.add('hidden')
@@ -137,7 +138,10 @@ function pintarFinal() {
     const a = cartas[i]
     const b = cartas[i + 1]
     const signo = Number(precios[i + 1]) > Number(precios[i]) ? '&lt;' : '&gt;'
-    return `<li class="mcr-ronda"><span class="${bien ? 'ok' : 'mal'}" aria-label="${bien ? 'acierto' : 'fallo'}">${bien ? icons.checkCircle(18) : icons.xCircle(18)}</span><span>${escapeHtml(nombreDeCarta(a))}<em>${euros(precios[i])}</em></span><b aria-hidden="true">${signo}</b><span>${escapeHtml(nombreDeCarta(b))}<em>${euros(precios[i + 1])}</em></span></li>`
+    // El repaso, en tarjetas que se deslizan (1552): las dos fotos y los dos
+    // precios; el nombre, para el lector y al pasar el ratón.
+    const foto = (c) => (c?.foto ? `<img src="${escapeHtml(c.foto)}" alt="" width="245" height="342" loading="lazy" />` : '<span class="mcr-ronda-sin"></span>')
+    return `<li class="mcr-ronda ${bien ? 'ok' : 'mal'}" title="${escapeHtml(`${nombreDeCarta(a)} ${euros(precios[i])} ${signo === '&lt;' ? '<' : '>'} ${nombreDeCarta(b)} ${euros(precios[i + 1])}`)}"><span class="mcr-ronda-fotos" aria-hidden="true">${foto(a)}${foto(b)}</span><span class="mcr-ronda-precios"><span class="mcr-ronda-ico" aria-label="${bien ? 'acierto' : 'fallo'}">${bien ? icons.checkCircle(14) : icons.xCircle(14)}</span><em>${euros(precios[i])}</em><b aria-hidden="true">${signo}</b><em>${euros(precios[i + 1])}</em></span><span class="sr-only">${escapeHtml(nombreDeCarta(a))} y ${escapeHtml(nombreDeCarta(b))}</span></li>`
   }).join('')
   // «Reta a un amigo» (1493): tu marcador, para el cara a cara y el enlace.
   const marcador = { p: aciertos }
@@ -151,7 +155,8 @@ function pintarFinal() {
       ${libre ? '' : caraACaraHtml({ juego: 'caro', dia, ...marcador })}<div id="mcrPremios"></div>
       ${salidasHtml({ juego: 'caro', ruta: '/mas-caro', dia: hoy, libre, compartirId: 'mcrCompartir', cuentaId: 'mcrCuenta' , reta: true })}
     </div>
-    <ol class="mcr-rondas" aria-label="Las cinco rondas">${rondas}</ol>`
+    <div class="mcr-repaso"><p class="rj-repaso-tit">Repaso · desliza</p>
+    <ol class="mcr-rondas" aria-label="Las cinco rondas">${rondas}</ol></div>`
   final.classList.remove('hidden')
   $('mcrCompartir')?.addEventListener('click', compartir)
   if (!libre) engancharReta(final, { juego: 'caro', ruta: '/mas-caro', dia, titulo: '¿Más caro o más barato?', ...marcador })

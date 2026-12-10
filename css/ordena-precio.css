@@ -189,3 +189,9 @@
     font-size: var(--t-lg);
   }
 }
+
+/* Acabado (1552): las cuatro, ya con su precio, en UNA fila; el final se ve
+   sin bajar. */
+.rj-acabado .op-cartas { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--e-xs); }
+/* Los intentos de antes ya los cuenta el final («Ordenadas en 2»). */
+.rj-acabado .op-intentos { display: none; }

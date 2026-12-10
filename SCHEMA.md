@@ -55231,6 +55231,35 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1552 — El final de un reto, en una pantalla
+
+PINGU eligió «todas menos E y F» del «Repaso de la web»: esta es la C. Sin SQL.
+
+- `salidasHtml` (js/retos-ui.js): el principal igual (`.rj-siguiente`) y debajo
+  `.rj-salidas-iconos` con tres `.rj-ico` (bola de 44 px con su icono y la
+  palabra corta; `aria-label` con la larga): `data-reta` («Retar a un amigo»),
+  el de compartir con su `id` de siempre y `.rj-otra` («Jugar otra vez» / «Otra
+  más»). La cuenta atrás (`.rj-salidas > .rj-cuenta`) va sin caja: compartía la
+  clase con «Guarda tu día» y heredaba su fondo.
+- `premiosHtml`: «Guarda tu día» es `.rj-cuenta[data-guarda]` (una franja: el
+  título, una línea y «Crear cuenta»; la prueba 1487 mira `class="rj-cuenta"`
+  tal cual). Los `.rj-premio` son chapas en fila.
+- `marcarAcabado(si)` pone `rj-acabado` en el `<body>`; cada `pintarFinal` la
+  llama primero. Con ella: `.mcr-par` y `#mcrDiferencia` fuera (mas-caro.css);
+  `.qe-opciones` fuera y `.qe-escena` a 180 px (quien-es.css); `.pa-mesa` fuera
+  y `.pa-repaso` en seis columnas (parejas.css); `.op-cartas` en cuatro y
+  `.op-intentos` fuera (ordena-precio.css); `.cd-recorte` a 200 px y fuera
+  `.cd-intento-vacio`, `.cd-leyenda` y `.cd-gastados` (carta-del-dia.css).
+- El repaso de «¿Más caro?» (`.mcr-repaso` > `.mcr-rondas`): una fila con
+  `overflow-x: auto` y `scroll-snap`, cada ronda con las dos fotos (`c.foto`) y
+  los precios; el nombre va en el `title` y en un `.sr-only`. Cada `.mcr-ronda`
+  lleva `position: relative`: sin ella, el `.sr-only` (absoluto) se escapaba del
+  recorte de la fila y ensanchaba la página a 589 px. Y la rejilla del final va
+  en `minmax(0, 1fr)`, o la fila se comía el ancho por su contenido.
+- Prueba: `test-tanda-1552-pantalla.mjs` (cinco retos terminados sembrando su
+  ficha; «¿Qué carta es?» necesita la carta en el catálogo del doble y se mira
+  en las suyas).
+
 ## Tanda 1551 — Mensajes: la charla delante
 
 PINGU eligió «todas menos E y F» del «Repaso de la web»: esta es la B. Sin SQL.

@@ -508,3 +508,10 @@
     animation: none;
   }
 }
+
+/* Acabado (1552): la carta, más pequeña; las filas vacías y la leyenda
+   sobran. El final queda a la vista sin bajar. */
+.rj-acabado .cd-recorte { width: min(100%, 200px); margin-inline: auto; }
+.rj-acabado .cd-intento-vacio,
+.rj-acabado .cd-leyenda,
+.rj-acabado .cd-gastados { display: none; }

@@ -30,8 +30,10 @@ export function premiosHtml(guardado, { posible = 0, volver = '/retos', racha = 
   } else if (guardado?.nuevo === false) {
     premios.push(`<div class="rj-premio xp"><b>+${guardado.xp || 0} XP</b><small>ya contados hoy</small></div>`)
   }
+  // Sin cuenta, una franja de una línea con su botón (1552): antes era una
+  // caja con su párrafo en medio del final.
   const cuenta = guardado?.sinCuenta
-    ? `<div class="rj-cuenta"><span><b>Guarda tu día${posible > 0 ? ` y sus ${posible} XP` : ''}</b><small>Crea tu cuenta gratis: tu racha, tu XP y la liga de la semana.</small></span><a class="btn-primary" href="/auth.html?registro=1&amp;volver=${encodeURIComponent(volver)}">Crear mi cuenta</a></div>`
+    ? `<div class="rj-cuenta" data-guarda><span><b>Guarda tu día${posible > 0 ? ` y sus ${posible} XP` : ''}</b><small>Tu racha y la liga, con tu cuenta gratis</small></span><a class="btn-primary" href="/auth.html?registro=1&amp;volver=${encodeURIComponent(volver)}">Crear cuenta</a></div>`
     : ''
   if (racha >= 2) premios.push(`<div class="rj-premio racha"><b>${racha} días</b><small>${escapeHtml(rachaTexto)}</small></div>`)
   const liga = guardado?.liga ? textoSaltoLiga(guardado.liga.antes, guardado.liga.despues) : ''
@@ -63,12 +65,22 @@ export function salidasHtml({ juego, ruta, dia, libre = null, compartirId = '', 
     : siguiente
       ? `<a class="btn-primary rj-siguiente" href="${escapeHtml(siguiente.ruta)}">Siguiente: ${escapeHtml(siguiente.titulo)} →</a>`
       : '<a class="btn-primary rj-siguiente" href="/retos">Todos hechos por hoy · Volver a los retos</a>'
-  const compartir = libre ? '' : `<button type="button" class="btn-secondary" id="${escapeHtml(compartirId)}">${icons.share(16)} Compartir</button>`
-  const otra = `<a class="btn-secondary rj-otra" href="${escapeHtml(rutaLibre(ruta, otraLibre(libre)))}">${icons.refreshCw(16)} ${libre ? 'Otra más' : 'Jugar otra vez'}</a>`
-  const retar = reta && !libre ? `<button type="button" class="btn-secondary rj-reta" data-reta>${icons.users(16)} Retar a un amigo</button>` : ''
-  return `<div class="rj-salidas">${principal}${retar}<div class="rj-salidas-fila">${compartir}${otra}</div>${cuentaId ? `<span class="rj-cuenta" id="${escapeHtml(cuentaId)}"></span>` : ''}</div>`
+  // Debajo del botón grande, tres iconos con su palabra (1552, «Repaso de la
+  // web», C): Retar, Compartir y Otra vez. Antes eran tres botones anchos más
+  // y el final no cabía en la pantalla.
+  const ico = (icono, texto, attrs, tag = 'button') => `<${tag} ${tag === 'button' ? 'type="button" ' : ''}class="rj-ico ${attrs.clase || ''}"${attrs.id ? ` id="${escapeHtml(attrs.id)}"` : ''}${attrs.href ? ` href="${escapeHtml(attrs.href)}"` : ''}${attrs.extra || ''} aria-label="${attrs.label}"><span class="rj-ico-bola" aria-hidden="true">${icono}</span><span aria-hidden="true">${texto}</span></${tag}>`
+  const retar = reta && !libre ? ico(icons.users(20), 'Retar', { clase: 'rj-reta', extra: ' data-reta', label: 'Retar a un amigo' }) : ''
+  const compartir = libre ? '' : ico(icons.share(20), 'Compartir', { id: compartirId, label: 'Compartir' })
+  const otra = ico(icons.refreshCw(20), libre ? 'Otra más' : 'Otra vez', { clase: 'rj-otra', href: rutaLibre(ruta, otraLibre(libre)), label: libre ? 'Otra más' : 'Jugar otra vez' }, 'a')
+  return `<div class="rj-salidas">${principal}<div class="rj-salidas-iconos">${retar}${compartir}${otra}</div>${cuentaId ? `<span class="rj-cuenta" id="${escapeHtml(cuentaId)}"></span>` : ''}</div>`
 }
 
 export function avisoLibreHtml(hechaHoy, ruta) {
   return `<p class="rj-libre" role="note">${icons.refreshCw(16)}<span><b>Partida libre:</b> esta no da XP. ${hechaHoy ? 'La de hoy ya la tienes.' : `<a href="${escapeHtml(ruta)}">Juega antes la de hoy</a>, que sí da.`}</span></p>`
+}
+
+// Acabado (1552): la página lo sabe para esconder lo que ya no se juega (la
+// pareja grande, las opciones) y dejar el final arriba, en una pantalla.
+export function marcarAcabado(si) {
+  document.body.classList.toggle('rj-acabado', Boolean(si))
 }

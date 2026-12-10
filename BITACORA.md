@@ -4,6 +4,29 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-09 (790) — PINGU-Claude (1552 — El final de un reto, en una pantalla)
+
+**Hecho**: la C del «Repaso de la web». El final de los seis retos cabe sin
+bajar en un iPhone: debajo del botón «Siguiente» van tres iconos con su palabra
+(Retar, Compartir, Otra vez) en vez de tres botones anchos; los premios son
+chapas de una fila y «Guarda tu día» una franja con «Crear cuenta». Al acabar,
+la página se marca (`rj-acabado`, `marcarAcabado` en retos-ui.js) y cada reto
+esconde lo que ya no se juega: la pareja grande de «¿Más caro?» (su repaso son
+ahora tarjetas con las dos fotos que se deslizan), las opciones de «¿Quién
+es?» (y el Pokémon más pequeño), la mesa de Parejas (las seis, en una fila),
+los intentos de Ordena (las cuatro, en una fila) y, en «¿Qué carta es?», la
+carta más pequeña sin filas vacías ni leyenda. En «¿Más caro?» el botón de
+seguir pasa de 916 a 531 px. Sin SQL.
+
+**Ficheros**: `js/retos-ui.js`, los seis `js/*-juego.js`, `css/retos-juego.css`,
+`css/mas-caro.css`, `css/quien-es.css`, `css/ordena-precio.css`,
+`css/parejas.css`, `css/carta-del-dia.css`, `normas/comunidad.md`,
+`SCHEMA.md`, `novedades.json`. Pruebas (rama pruebas): nueva
+`test-tanda-1552-pantalla.mjs`; adaptadas 860, 871, 989, 1487 y 1493 (los
+textos de los botones de antes).
+
+**Pendiente**: sin subir (con 1548–1551). Sigue la D (los 6 seguidos). Sin SQL.
+
 ## 2026-12-09 (789) — PINGU-Claude (1551 — Mensajes: la charla delante)
 
 **Hecho**: la B del «Repaso de la web». En el móvil, una conversación abierta

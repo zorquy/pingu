@@ -9,7 +9,7 @@ import { PAREJAS, numeroDelDia, xpQueQueda, xpDeMovimientos, textoParaCompartir,
 import { estadisticas, misNumeros } from './retos-datos.js'
 import { partida } from './reto-arbitro.js'
 import { showToast } from './toast.js'
-import { premiosHtml, cuentaAtras, salidasHtml, avisoLibreHtml } from './retos-ui.js'
+import { premiosHtml, cuentaAtras, salidasHtml, avisoLibreHtml, marcarAcabado } from './retos-ui.js'
 import { llegadaDeReta, caraACaraHtml, engancharReta } from './reta-amigo.js'
 import { hechoHoy } from './retos-siguiente.js'
 import { rachaDeDias } from './reto-compartir.js'
@@ -79,6 +79,7 @@ function pintarMarcador() {
 }
 
 function pintarFinal() {
+  marcarAcabado(terminado())
   const f = $('paFinal')
   if (!terminado()) { f.classList.add('hidden'); return }
   const m = estado.movimientos

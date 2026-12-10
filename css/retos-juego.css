@@ -377,3 +377,60 @@
 .rj-reta-enlace { display: flex; gap: var(--e-sm); }
 .rj-reta-enlace input { flex: 1; min-width: 0; padding: var(--e-sm); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg); color: var(--text-mid); font-size: var(--t-sm); }
 .rj-reta-caja .btn-primary { display: flex; justify-content: center; min-height: 44px; align-items: center; }
+
+/* ── 1552 · El final en una pantalla («Repaso de la web», C) ──
+   Un botón grande para seguir y, debajo, tres iconos con su palabra; los
+   premios en chapas de una fila; «Guarda tu día» en una franja. */
+.rj-salidas-iconos {
+  display: flex;
+  justify-content: center;
+  gap: var(--e-lg);
+}
+.rj-salidas .rj-ico {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: 64px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--t-xs);
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+.rj-ico-bola {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--ice);
+  color: var(--navy);
+}
+.rj-ico:hover .rj-ico-bola { background: color-mix(in srgb, var(--ice) 70%, var(--navy)); color: var(--blanco-fijo); }
+.rj-salidas { gap: var(--e-md); padding-top: var(--e-sm); }
+.rj-salidas > .rj-cuenta { justify-self: center; padding: 0; border: 0; background: none; }
+.rj-premios { gap: var(--e-xs); }
+.rj-premio {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--e-xs);
+  min-width: 0;
+  padding: var(--e-xs) var(--e-sm);
+  border-radius: var(--radius-pill);
+}
+.rj-premio b { font-size: var(--t-md); }
+.rj-premio small { font-size: var(--t-xs); }
+.rj-cuenta[data-guarda] {
+  flex-wrap: nowrap;
+  gap: var(--e-sm);
+  padding: var(--e-sm) var(--e-sm) var(--e-sm) var(--e-md);
+}
+.rj-cuenta[data-guarda] b { font-size: var(--t-md); }
+.rj-cuenta[data-guarda] small { font-size: var(--t-xs); }
+.rj-cuenta[data-guarda] .btn-primary { flex: none; min-height: 40px; padding-inline: var(--e-md); }
+.rj-final { gap: var(--e-sm); }
