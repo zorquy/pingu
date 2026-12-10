@@ -28,7 +28,11 @@ const encogida = () => {
 const medir = (page) => page.evaluate(() => {
   const r = (s) => document.querySelector(s)?.getBoundingClientRect()
   const comp = r('.msg-compositor'), bm = r('body > .bm')
-  return { compAbajo: Math.round(comp.bottom), barra: Math.round(bm.top), hueco: Math.round(bm.top - comp.bottom) }
+  // Desde la 1551 la conversación del móvil va sin la barra de abajo: el
+  // borde es el de la pantalla.
+  const el = document.querySelector('body > .bm')
+  const borde = el && getComputedStyle(el).display !== 'none' ? bm.top : innerHeight
+  return { compAbajo: Math.round(comp.bottom), barra: Math.round(borde), hueco: Math.round(borde - comp.bottom) }
 })
 
 const b = await chromium.launch()

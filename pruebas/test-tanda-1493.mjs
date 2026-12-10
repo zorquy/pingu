@@ -44,7 +44,7 @@ console.log('\n── 1. Lo puro ──')
 console.log('\n── 2. El botón ──')
 {
   const con = UI.salidasHtml({ juego: 'caro', ruta: '/mas-caro', dia: hoy, compartirId: 'x', reta: true })
-  check('al acabar: «Retar a un amigo» con su `data-reta`', /data-reta>[\s\S]*Retar a un amigo<\/button>/.test(con))
+  check('al acabar: «Retar a un amigo» con su `data-reta`', /data-reta aria-label="Retar a un amigo">[\s\S]*Retar<\/span><\/button>/.test(con))
   check('  …no en una partida libre, ni sin pedirlo', !/data-reta/.test(UI.salidasHtml({ juego: 'caro', ruta: '/mas-caro', dia: hoy, libre: 3, reta: true })) && !/data-reta/.test(UI.salidasHtml({ juego: 'caro', ruta: '/mas-caro', dia: hoy })))
   for (const f of ['quien-es', 'carta-del-dia', 'mas-caro', 'ordena-precio', 'parejas', 'que-expansion']) {
     const s = readFileSync(`${RAIZ}/js/${f}-juego.js`, 'utf8')

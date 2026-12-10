@@ -1,7 +1,7 @@
 From a3e521e99f43be7830fe9856ccb68b09e4141a35 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 9 Dec 2026 17:35:18 +0000
-Subject: [PATCH 1/4] =?UTF-8?q?1548:=20Cruces=20=E2=80=94=20cada=20tarjeta?=
+Subject: [PATCH 1/7] =?UTF-8?q?1548:=20Cruces=20=E2=80=94=20cada=20tarjeta?=
  =?UTF-8?q?=20dice=20lo=20que=20es=20(Te=20compra=20/=20Te=20vende=20/=20C?=
  =?UTF-8?q?ambi=C3=A1is)?=
 MIME-Version: 1.0
@@ -356,7 +356,7 @@ index 50409cee..9f9fc090 100644
 From 271f5cc21ac286b46e74f7d9339172c78410a7f1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 9 Dec 2026 17:40:37 +0000
-Subject: [PATCH 2/4] =?UTF-8?q?1548:=20la=20bit=C3=A1cora=20y=20SCHEMA=20c?=
+Subject: [PATCH 2/7] =?UTF-8?q?1548:=20la=20bit=C3=A1cora=20y=20SCHEMA=20c?=
  =?UTF-8?q?uentan=20todas=20las=20pruebas=20adaptadas?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -406,7 +406,7 @@ index a57b39b9..45377993 100644
 From 8b2f4adc63b8989be88c081b8df1b1eb2df154fc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 9 Dec 2026 19:07:59 +0000
-Subject: [PATCH 3/4] =?UTF-8?q?1549:=20proponer=20paso=20a=20paso=20(Carta?=
+Subject: [PATCH 3/7] =?UTF-8?q?1549:=20proponer=20paso=20a=20paso=20(Carta?=
  =?UTF-8?q?s,=20Precio,=20Pago,=20Env=C3=ADo,=20Repasar)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -1264,7 +1264,7 @@ index 9f9fc090..c1608a55 100644
 From d788e98cdc492f5f7ca13e348a17361b28f115d5 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 9 Dec 2026 23:21:42 +0000
-Subject: [PATCH 4/4] =?UTF-8?q?1550=20=E2=80=94=20La=20propuesta=20que=20t?=
+Subject: [PATCH 4/7] =?UTF-8?q?1550=20=E2=80=94=20La=20propuesta=20que=20t?=
  =?UTF-8?q?e=20llega:=20la=20tarjeta=20del=20repaso,=20lo=20que=20ha=20cam?=
  =?UTF-8?q?biado=20y=20tres=20botones?=
 MIME-Version: 1.0
@@ -1588,6 +1588,1338 @@ index c1608a55..c0a6dec8 100644
      { "fecha": "2026-12-09", "tipo": "mejora", "texto": "Proponer un cambio, una venta o una compra va ahora paso a paso: qué os dais, el precio (lo escribes tú o eliges 100, 90 u 80 % de Cardmarket), cómo se paga, cómo os lo dais y un repaso final. Una pregunta por pantalla, con iconos.", "enlace": "/mi-coleccion?ver=cambios" },
      { "fecha": "2026-12-09", "tipo": "mejora", "texto": "En Cruces, cada tarjeta dice lo que es: «Te compra», «Te vende» o «Cambiáis». Si solo te compra o te vende, ves sus cartas y lo que pagaríais, y en un cambio, cuáles valen más. Y puedes filtrar por cada tipo.", "enlace": "/mi-coleccion?ver=cambios" },
      { "fecha": "2026-12-08", "tipo": "arreglo", "texto": "En Deseos y cambios del móvil, Mercado, Quiero, Doy y Cruces caben ahora en la fila de arriba, con sus iconos: cada número va en una chapita en la esquina y Cruces ya no queda escondida a la derecha.", "enlace": "/mi-coleccion?ver=cambios" },
+-- 
+2.43.0
+
+
+From 9bd1167fd5e15df9b35f7077d274516d284a9c8a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 10 Dec 2026 00:11:55 +0000
+Subject: [PATCH 5/7] =?UTF-8?q?1551=20=E2=80=94=20Mensajes:=20una=20cabece?=
+ =?UTF-8?q?ra,=20el=20trato=20en=20franja=20con=20nombres,=20la=20p=C3=ADl?=
+ =?UTF-8?q?dora=20de=20avisos=20y=20respuestas=20r=C3=A1pidas?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                 |  23 ++++++
+ SCHEMA.md                   |  30 +++++++
+ css/mensajes.css            | 154 ++++++++++++++++++++++++++++++++++++
+ js/cambio-propuesta-puro.js |  29 +++++++
+ js/cambio-propuesta.js      |  18 ++++-
+ js/mensajes-puro.js         |  25 ++++++
+ js/mensajes.js              |  50 ++++++++++--
+ normas/coleccion.md         |   3 +-
+ normas/comunidad.md         |  10 +++
+ novedades.json              |   1 +
+ 10 files changed, 335 insertions(+), 8 deletions(-)
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 6515d068..fe478447 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,29 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-09 (789) — PINGU-Claude (1551 — Mensajes: la charla delante)
++
++**Hecho**: la B del «Repaso de la web». En el móvil, una conversación abierta
++lleva UNA cabecera (la suya) y sin la barra de arriba, la de abajo ni su velo:
++la caja de escribir va pegada abajo. El trato de arriba es una franja fina: la
++carta, la ruta con el NOMBRE de cada paso (`rutaConNombresHtml`: Aceptado ·
++Dirección · Pagado · Envío · Llega · Hecho) y lo que toca con su botón. Los
++avisos del trato seguidos del mismo día van en UNA píldora con el último y
++«+N» (`pila` en `lineasDelHilo`), que se abre ahí mismo. Y encima de la caja,
++respuestas rápidas según el paso (`respuestasRapidas`: «Ahora te pago»,
++«¿Me lo mandas hoy?», «¡Me ha llegado!»…), que se quedan en la caja al
++tocarlas. «Hace 2 h» en la cabecera no se ha hecho: la base solo sabe quién
++está en línea ahora (15 minutos), no cuándo estuvo. Sin SQL.
++
++**Ficheros**: `js/mensajes.js`, `js/mensajes-puro.js`, `js/cambio-propuesta.js`,
++`js/cambio-propuesta-puro.js`, `css/mensajes.css`, `normas/comunidad.md`,
++`normas/coleccion.md`, `SCHEMA.md`, `novedades.json`. Pruebas (rama
++pruebas): nueva `test-tanda-1551-pantalla.mjs`; adaptada la 1497 (los avisos
++seguidos, ahora en la píldora).
++
++**Pendiente**: sin subir (con la 1548, 1549 y 1550). Siguen la C (final de un
++reto) y la D (los 6 seguidos). Sin SQL.
++
+ ## 2026-12-09 (788) — PINGU-Claude (1550 — La propuesta que te llega)
+ 
+ **Hecho**: PINGU eligió «todas menos E y F» del «Repaso de la web»; esta es la
+diff --git a/SCHEMA.md b/SCHEMA.md
+index f8084fba..c1f63768 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55231,6 +55231,36 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
+ canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
+ jugadores con la migración 1438 en el PostgreSQL local.
+ 
++## Tanda 1551 — Mensajes: la charla delante
++
++PINGU eligió «todas menos E y F» del «Repaso de la web»: esta es la B. Sin SQL.
++
++- Móvil (≤ 900 px), `body.msg-hilo-abierto` (mensajes.css, al final): fuera
++  `.navbar`, `body > .bm`, `.bm-burbuja` y el velo `body::after` de movil.css;
++  el `padding-bottom` del cuerpo a 0 (ganaba `html.con-barra-movil
++  body:has(> .bm)`, igualada en especificidad y puesta después); arriba, el
++  `safe-area-inset-top`, y abajo, `--seguro-abajo` en `.msg-compositor`.
++  `medirHilo` ya mide sin barra (mira si `.bm` se ve).
++- La franja del trato: `tratosEnTarjetasHtml` con `conEstado` (Mensajes) pinta
++  `rutaConNombresHtml` en vez de `rutaHtml` (mismo `cp-trato-pasos` y
++  `aria-label`); cada paso es `.cp-rn` con su icono y su nombre corto
++  (`NOMBRE_CORTO`, hecho / por hacer). En mensajes.css el `summary` pasa a
++  `'lados ruta' 'lados pie'`, sin cabecera; la ruta se queda en una fila a 360
++  px con la letra a 9,5 px y la carta a 26 px; en el PC, 480 px como mucho.
++- La píldora: `lineasDelHilo` (mensajes-puro.js), tras lo de siempre, junta las
++  líneas visibles seguidas del mismo día (`etiquetaDeDia`) sin un mensaje entre
++  medias: la primera lleva `pila` (cada paso con `titulo`, `extra`, `pasada`,
++  `at`, `evento`, `enlace`) y las demás quedan `oculta` con `en` a ella (y lo
++  que ya apuntaba a una escondida se reapunta: el «Visto»). `burbujaHtml` pinta
++  el último y `[data-pila]` «+N», que abre `ol.msg-pila` (oyente del clic de
++  `#threadMessages`).
++- Respuestas rápidas: `respuestasRapidas(o, yo)` (cambio-propuesta-puro.js),
++  como mucho tres y siempre «¡Gracias!» al final. `pintarPropuestasCon` las
++  deja en `#msgPropuestas` (`data-rapidas` y el evento `pd-rapidas`) y
++  mensajes.js las pinta en `#msgRapidas`, encima de la caja; tocar una la mete
++  en la caja y la enfoca; con texto escrito se esconden.
++- Prueba: `test-tanda-1551-pantalla.mjs`.
++
+ ## Tanda 1550 — La propuesta que te llega
+ 
+ PINGU eligió «todas menos E y F» del «Repaso de la web»: esta es la A, que
+diff --git a/css/mensajes.css b/css/mensajes.css
+index e9554942..5c415a1a 100644
+--- a/css/mensajes.css
++++ b/css/mensajes.css
+@@ -1531,3 +1531,157 @@ button.msg-reaccion {
+ /* En una conversación tampoco recarga el gesto del navegador (1259): se
+    actualiza sola, y tirar hacia abajo es subir por los mensajes. */
+ html:has(body.msg-hilo-abierto) { overscroll-behavior-y: none; }
++
++/* ── 1551 · La charla delante («Repaso de la web», B) ──
++   En el móvil, una conversación abierta es como la de una app: UNA cabecera
++   (la suya: volver, foto, nombre y «En línea») y abajo la caja de escribir;
++   sin la barra de arriba ni la de abajo, que repetían «volver». */
++@media (max-width: 900px) {
++  body.msg-hilo-abierto .navbar,
++  body.msg-hilo-abierto > .bm,
++  body.msg-hilo-abierto .bm-burbuja {
++    display: none;
++  }
++  html.con-barra-movil body.msg-hilo-abierto,
++  html.con-burbuja-movil body.msg-hilo-abierto {
++    padding-bottom: 0;
++  }
++  body.msg-hilo-abierto .page-content {
++    padding-top: calc(var(--e-xs) + env(safe-area-inset-top, 0px));
++  }
++  body.msg-hilo-abierto .msg-compositor {
++    padding-bottom: calc(var(--e-xs) + var(--seguro-abajo));
++  }
++  /* El velo de la barra de abajo (movil.css) se va con ella. */
++  html.con-barra-movil body.msg-hilo-abierto::after {
++    display: none;
++  }
++}
++
++/* El trato, una FRANJA fina: la carta a la izquierda, la ruta con el nombre
++   de cada paso y, debajo, lo que toca con su botón. No tapa la charla. */
++.msg-trato .cp-trato > summary,
++.msg-trato-encogida .cp-trato > summary {
++  grid-template-columns: auto minmax(0, 1fr);
++  grid-template-rows: auto auto;
++  grid-template-areas: 'lados ruta' 'lados pie';
++  align-items: center;
++  gap: 2px var(--e-sm);
++  padding: var(--e-xs) var(--e-sm);
++}
++.msg-trato .cp-trato-cab { display: none; }
++.msg-trato .cp-trato-lados { padding: 0; background: transparent; }
++.msg-trato .cp-trato-lado > small { display: none; }
++.msg-trato .cp-trato-abanico .cp-mini { width: 26px; }
++.msg-trato .cp-trato .cp-trato-pasos { max-width: none; }
++.msg-trato-encogida .cp-trato .cp-trato-pasos { display: flex; }
++.msg-trato .cp-trato-pie small { font-size: var(--t-xs); -webkit-line-clamp: 1; }
++.msg-trato .cp-trato .cp-ruta-nombres {
++  display: flex;
++  gap: 0;
++  align-items: flex-start;
++  min-width: 0;
++}
++.cp-rn {
++  position: relative;
++  display: grid;
++  flex: 1 1 0;
++  justify-items: center;
++  gap: 1px;
++  min-width: 0;
++  color: var(--text-mid);
++}
++.cp-rn + .cp-rn::before {
++  content: '';
++  position: absolute;
++  top: 10px;
++  right: calc(50% + 12px);
++  left: calc(-50% + 12px);
++  border-top: 2px dashed var(--border);
++}
++.cp-rn.si + .cp-rn::before,
++.cp-rn.si + .cp-rn.ahora::before { border-top-style: solid; border-color: var(--success); }
++.cp-rn i {
++  position: relative;
++  z-index: 1;
++  display: grid;
++  place-items: center;
++  width: 22px;
++  height: 22px;
++  border: 1.5px solid var(--border);
++  border-radius: 50%;
++  background: var(--white);
++}
++.cp-rn.si i { border-color: var(--success); background: var(--success); color: var(--blanco-fijo); }
++.cp-rn.ahora i { border-color: var(--cp-tipo, var(--acento)); background: var(--cp-tipo, var(--acento)); color: var(--blanco-fijo); box-shadow: 0 0 0 3px color-mix(in srgb, var(--cp-tipo, var(--acento)) 22%, transparent); }
++.cp-rn small {
++  font-size: 9.5px;
++  font-weight: 600;
++  letter-spacing: -0.02em;
++  line-height: 1.2;
++  white-space: nowrap;
++}
++.cp-rn.si small { color: var(--text-mid); }
++.cp-rn.ahora small { color: var(--text); }
++
++/* La píldora de los avisos del trato: el último, y «+N» con los de antes. */
++.msg-pila-mas {
++  flex: none;
++  min-width: 28px;
++  min-height: 24px;
++  padding: 0 var(--e-xs);
++  border: 1px solid var(--border);
++  border-radius: var(--radius-pill);
++  background: var(--white);
++  color: var(--text-mid);
++  font: inherit;
++  font-size: var(--t-xs);
++  font-weight: 700;
++  cursor: pointer;
++}
++.msg-pila-mas[aria-expanded='true'] { background: var(--ice); color: var(--text); }
++.msg-pila {
++  display: grid;
++  gap: 2px;
++  margin: var(--e-xs) auto 0;
++  padding: var(--e-xs) var(--e-sm);
++  border-radius: var(--radius-md);
++  background: var(--white);
++  list-style: none;
++  font-size: var(--t-xs);
++}
++.msg-pila[hidden] { display: none; }
++.msg-pila li { display: flex; align-items: center; gap: var(--e-xs); min-width: 0; color: var(--text-mid); }
++.msg-pila li a { overflow: hidden; color: inherit; text-decoration: none; text-overflow: ellipsis; white-space: nowrap; }
++.msg-pila li time { margin-left: auto; color: var(--text-mid); }
++
++/* Respuestas rápidas, encima de la caja: una fila que se desliza. */
++.msg-rapidas {
++  display: flex;
++  gap: var(--e-xs);
++  overflow-x: auto;
++  overflow-y: hidden;
++  padding-block: 2px;
++  scrollbar-width: none;
++}
++.msg-rapidas[hidden] { display: none; }
++.msg-rapidas::-webkit-scrollbar { display: none; }
++.msg-rapida {
++  flex: none;
++  min-height: 34px;
++  padding: 0 var(--e-md);
++  border: 1px solid var(--border);
++  border-radius: var(--radius-pill);
++  background: var(--white);
++  color: var(--text);
++  font: inherit;
++  font-size: var(--t-sm);
++  font-weight: 600;
++  white-space: nowrap;
++  cursor: pointer;
++}
++.msg-rapida:hover { border-color: var(--acento); }
++@media (min-width: 901px) {
++  .msg-trato .cp-trato .cp-ruta-nombres { max-width: 480px; }
++  .cp-rn small { font-size: var(--t-2xs); letter-spacing: 0; }
++}
+diff --git a/js/cambio-propuesta-puro.js b/js/cambio-propuesta-puro.js
+index 53e6ebd3..99afe50a 100644
+--- a/js/cambio-propuesta-puro.js
++++ b/js/cambio-propuesta-puro.js
+@@ -662,3 +662,32 @@ export function cambiosDesde(anterior, actual, yo) {
+   if (dN && como(anterior) && como(actual) && como(anterior) !== como(actual)) fuera.push({ que: 'pago', antes: como(anterior), ahora: como(actual) })
+   return fuera
+ }
++
++// RESPUESTAS RÁPIDAS (1551, «Repaso de la web», B): lo que se suele escribir
++// en cada momento de un trato, para tocarlo y mandarlo (se queda en la caja,
++// se puede cambiar). Sale de lo mismo que «Te toca» (`estadoDe`), desde quien
++// mira; con nada que decir, solo «¡Gracias!».
++export function respuestasRapidas(o, yo) {
++  if (!o || !yo) return []
++  const otro = o.de === yo ? o.para : o.de
++  const mias = []
++  if (o.estado === 'enviada') {
++    if (o.para === yo) mias.push('Lo miro y te digo', '¿Podemos quedar en mano?')
++    else mias.push('¿Has podido mirarla?', 'Sin prisa')
++  } else if (o.estado === 'aceptada') {
++    const yaTengo = yo === o.de ? o.recibido_de_at : o.recibido_para_at
++    if (!vaPorCorreo(o)) mias.push('¿Dónde quedamos?', '¿Te va bien mañana?')
++    else {
++      const loTieneEl = yo === o.de ? o.recibido_para_at : o.recibido_de_at
++      const pago = sabePagos(o) && loQuePaga(o, yo) > 0 && !loTieneEl
++      if (pago) mias.push(pagadoDe(o, yo) ? '¿Te ha llegado el pago?' : 'Ahora te pago')
++      if (esperaPago(o, yo) && !pagadoDe(o, otro)) mias.push('Avísame cuando lo pagues')
++      else if (faltaMandar(o, yo)) mias.push('Te lo mando hoy')
++      else if (enviadoDe(o, yo) && !loTieneEl) mias.push('Ya te lo he mandado')
++      const meMandan = (o.items || []).some((it) => it.quien === otro)
++      if (meMandan && !yaTengo && !(pago && !pagadoDe(o, yo))) mias.push(enviadoDe(o, otro) ? '¡Me ha llegado!' : '¿Me lo mandas hoy?')
++    }
++  }
++  mias.push('¡Gracias!')
++  return [...new Set(mias)].slice(0, 3)
++}
+diff --git a/js/cambio-propuesta.js b/js/cambio-propuesta.js
+index 2d7a0a28..1637b117 100644
+--- a/js/cambio-propuesta.js
++++ b/js/cambio-propuesta.js
+@@ -28,7 +28,7 @@ import {
+   estadoDe, estaViva, itemsParaRpc, queRecibe, textoDeRecibido, loQueEs,
+   ENVIOS, envioDe, tipoDe, tituloDe, pagaElEnvio, repartirTotal, totalRedondo, enviosDe, ORDINARIO_HASTA, necesitaDireccion, faltaDireccion, vaPorCorreo, direccionCorta, lineasDeDireccion,
+   sabeEnvios, enviadoDe, seguimientoDe, COMOS_CON_DATO, quienCobra, datoBonito,
+-  loQuePaga, sabePagos, pagadoDe, faltaComoCobrar, pasosDelTrato, cambiosDesde, cuandoCorto, faltaPagar, faltaMandar, faltaCobro, esperaPago, fraseDeMercado, puedeAvisarProblema, MOTIVOS_DE_PROBLEMA, sabeToques, puedeRecordar, diasQuieto, miToque, DIA_MS,
++  loQuePaga, sabePagos, pagadoDe, faltaComoCobrar, pasosDelTrato, cambiosDesde, respuestasRapidas, cuandoCorto, faltaPagar, faltaMandar, faltaCobro, esperaPago, fraseDeMercado, puedeAvisarProblema, MOTIVOS_DE_PROBLEMA, sabeToques, puedeRecordar, diasQuieto, miToque, DIA_MS,
+ } from './cambio-propuesta-puro.js'
+ import { confirmacionesPorId, miValoracion, valorarHtml, engancharValorar } from './cambios-hechos.js'
+ import { haceCuanto } from './foro-comun.js'
+@@ -1062,6 +1062,16 @@ function rutaHtml(pasos, otro, { clase = 'cp-t-ruta', atributos = 'aria-hidden="
+   const hasta = pasos.length > 1 ? Math.max(0, ahora >= 0 ? ahora : hechos - 1) / (pasos.length - 1) : 1
+   return `<span class="${clase}" ${atributos}>${avatarHtml(otro)}<span class="cp-t-ruta-via" style="--hecho:${(hasta * 100).toFixed(1)}%">${pasos.map((p) => `<i class="${p.estado === 'si' ? 'si' : p.estado === 'ahora' ? 'ahora' : ''}">${icons[ICONO_DE_PASO[p.id]](p.estado === 'ahora' ? 15 : 11)}</i>`).join('')}</span><span class="cp-t-ruta-tu">Tú</span></span>`
+ }
++// EN MENSAJES, LA RUTA CON NOMBRES (1551, «Repaso de la web», B): la franja
++// fina de arriba de la conversación dice cada paso con su icono Y su nombre
++// corto («Aceptado · Pago · Envío · Llega»): los puntos solos no decían nada.
++const NOMBRE_CORTO = { aceptar: ['Aceptado', 'Aceptar'], direccion: ['Dirección'], pagar: ['Pagado', 'Pago'], enviar: ['Enviado', 'Envío'], llega: ['Llegó', 'Llega'], mano: ['En mano'], hecho: ['Hecho'] }
++function rutaConNombresHtml(pasos, atributos) {
++  return `<span class="cp-t-ruta cp-trato-pasos cp-ruta-nombres" ${atributos}>${pasos.map((p) => {
++    const [si, no = si] = NOMBRE_CORTO[p.id] || [p.titulo]
++    return `<span class="cp-rn${p.estado === 'si' ? ' si' : p.estado === 'ahora' ? ' ahora' : ''}"><i>${icons[ICONO_DE_PASO[p.id]](p.estado === 'ahora' ? 14 : 12)}</i><small>${escapeHtml(p.estado === 'si' ? si : no)}</small></span>`
++  }).join('')}</span>`
++}
+ export function tarjetaHtml(o, { yo, otro, cartaDe, miDir = null, misCobros = null, masFuera = false, precios = null, anterior = null }) {
+   const nombre = nombreDePersona(otro)
+   const das = o.items.filter((it) => it.quien === yo)
+@@ -1605,10 +1615,13 @@ export async function pintarPropuestasCon(caja, { sesion, otro } = {}) {
+   // se hace aquí y allí no puede salir distinto. Hasta la 1268 era una tira que
+   // llevaba a Cruces (1100). Sin trato vivo no hay nada: «Proponer cambio» va
+   // en la cabecera (1221) y lo pasado está en el historial de Cruces.
++  // Las respuestas rápidas del trato de arriba (1551): las pinta Mensajes.
++  const avisarRapidas = (lista) => { caja.dataset.rapidas = JSON.stringify(lista); caja.dispatchEvent(new CustomEvent('pd-rapidas', { detail: lista })) }
+   if (!vivas.length) {
+     caja.innerHTML = ''
+     caja.hidden = true
+     caja.classList.remove('cp-caja-tira')
++    avisarRapidas([])
+     return
+   }
+   ;[estado.cartaDe, estado.miDir, estado.misCobros, estado.precios] = await Promise.all([
+@@ -1628,6 +1641,7 @@ export async function pintarPropuestasCon(caja, { sesion, otro } = {}) {
+   // En Mensajes la cara y el nombre sobran (ya se sabe con quién) y en su
+   // sitio va en qué está, «Te toca» (`conEstado`).
+   caja.innerHTML = tratosEnTarjetasHtml(vivas, [], { yo, estado, otroDe: () => otro, toca, conEstado: true })
++  avisarRapidas(respuestasRapidas(vivas[0], yo))
+   for (const id of abiertos) { const d = id && caja.querySelector(`details.cp-trato[id="${CSS.escape(id)}"]`); if (d) d.open = true }
+   engancharAcciones(caja, () => estado, recargar)
+   engancharDialogos(caja)
+@@ -1709,7 +1723,7 @@ function tratosEnTarjetasHtml(vivas, pasadas, { yo, estado, otroDe, toca, primer
+       <summary>
+         <span class="cp-trato-cab"><span class="cp-trato-quien"><b>${escapeHtml(nombreDePersona(p))}</b><small>${escapeHtml([como, haceCuanto(o.updated_at || o.created_at)].filter(Boolean).join(' · '))}</small></span><span class="cp-trato-tipo">${TIPO_CORTO[tipo]}</span>${conEstado ? `<span class="cp-estado tono-${est.tono}">${escapeHtml(est.texto)}</span>` : ''}</span>
+         <span class="cp-trato-lados">${verRecibes ? ladoDeTratoHtml('Recibes', recibes, queRecibe(o, yo).dinero, estado.cartaDe) : ladoDeTratoHtml('Das', das, queRecibe(o, p.id).dinero, estado.cartaDe)}</span>
+-        ${rutaHtml(pasosT, p, { clase: 'cp-t-ruta cp-trato-pasos', atributos: `role="img" aria-label="${ahora ? `Paso ${pasosT.indexOf(ahora) + 1} de ${pasosT.length}: ${escapeHtml(ahora.titulo)}` : `${pasosT.filter((x) => x.estado === 'si').length} de ${pasosT.length} pasos hechos`}"` })}
++        ${(conEstado ? rutaConNombresHtml : (ps, at) => rutaHtml(ps, p, { clase: 'cp-t-ruta cp-trato-pasos', atributos: at }))(pasosT, `role="img" aria-label="${ahora ? `Paso ${pasosT.indexOf(ahora) + 1} de ${pasosT.length}: ${escapeHtml(ahora.titulo)}` : `${pasosT.filter((x) => x.estado === 'si').length} de ${pasosT.length} pasos hechos`}"`)}
+         <span class="cp-trato-pie"><small>${pie}</small>${hacer}</span>
+       </summary>
+       ${pop}
+diff --git a/js/mensajes-puro.js b/js/mensajes-puro.js
+index 47c47925..61fb85e9 100644
+--- a/js/mensajes-puro.js
++++ b/js/mensajes-puro.js
+@@ -186,6 +186,31 @@ export function lineasDelHilo(mensajes = [], miId = null, nombre = 'La otra pers
+     out.set(x.m.id, { titulo: con, extra: [], pasada: false })
+     previa = x
+   }
++  // LA PÍLDORA (1551, «Repaso de la web», B): los avisos de tratos seguidos
++  // del mismo día, sin un mensaje entre medias, van en UNA línea que enseña el
++  // último («se va actualizando») y guarda los de antes en su «+N». Antes era
++  // una línea suelta por paso y llenaban la pantalla.
++  let cabeza = null
++  for (const m of lista) {
++    const l = out.get(m.id)
++    if (!l) { cabeza = null; continue }
++    if (l.oculta) continue
++    const p = propuestaDe(m)
++    const paso = { titulo: l.titulo, extra: l.extra, pasada: l.pasada, at: m.created_at, evento: p?.evento || null, enlace: p?.enlace || null }
++    if (cabeza && etiquetaDeDia(cabeza.created_at) === etiquetaDeDia(m.created_at)) {
++      out.get(cabeza.id).pila.push(paso)
++      out.set(m.id, { oculta: true, en: cabeza.id })
++      continue
++    }
++    l.pila = [paso]
++    cabeza = m
++  }
++  // Lo escondido apunta a la línea que se ve (el «Visto» va ahí).
++  for (const [id, l] of out) {
++    let en = l.en
++    for (let n = 0; en && out.get(en)?.oculta && out.get(en).en && n < 50; n++) en = out.get(en).en
++    if (en !== l.en) out.set(id, { ...l, en })
++  }
+   return out
+ }
+ 
+diff --git a/js/mensajes.js b/js/mensajes.js
+index ac043bcf..0551f706 100644
+--- a/js/mensajes.js
++++ b/js/mensajes.js
+@@ -287,13 +287,21 @@ function burbujaHtml(m, { mia, mencionados, urls, visto, miId, carta, cita = nul
+   const prop0 = !m.deleted_at && linea ? propuestaDe(m) : null
+   if (prop0) {
+     if (linea.oculta) return visto ? `<span class="msg-visto">${icons.checkCircle(12)} Visto${visto === true ? '' : ` ${visto}`}</span>` : ''
+-    const icono = (ICONO_DE_EVENTO[prop0.evento] || icons.refreshCw)(13)
+-    return `<div class="msg-burbuja msg-trato-linea${linea.pasada ? ' pasada' : ''}${mia ? ' mia' : ''}" data-id="${m.id}" id="msg-${m.id}">
+-      <div class="msg-propuesta" data-evento="${escapeHtml(prop0.evento)}" title="${escapeHtml(prop0.texto)}">
++    // La píldora (1551): enseña el ÚLTIMO aviso de los seguidos y guarda los
++    // de antes en «+N», que se abre ahí mismo.
++    const pila = linea.pila?.length ? linea.pila : [{ titulo: linea.titulo, extra: linea.extra, pasada: linea.pasada, at: m.created_at, evento: prop0.evento, enlace: prop0.enlace }]
++    const ult = pila[pila.length - 1]
++    const icono = (ICONO_DE_EVENTO[ult.evento || prop0.evento] || icons.refreshCw)(13)
++    const texto = (x) => `<b>${escapeHtml(x.titulo)}</b>${x.extra.map((y) => ` · ${escapeHtml(y)}`).join('')}`
++    const antes = pila.slice(0, -1)
++    return `<div class="msg-burbuja msg-trato-linea${ult.pasada ? ' pasada' : ''}${mia ? ' mia' : ''}${antes.length ? ' con-pila' : ''}" data-id="${m.id}" id="msg-${m.id}">
++      <div class="msg-propuesta" data-evento="${escapeHtml(ult.evento || prop0.evento)}" title="${escapeHtml(prop0.texto)}">
+         <span class="msg-propuesta-icono" aria-hidden="true">${icono}</span>
+-        <a class="msg-propuesta-texto msg-propuesta-ver" href="${escapeHtml(prop0.enlace)}" data-trato-ver><b>${escapeHtml(linea.titulo)}</b>${linea.extra.map((x) => ` · ${escapeHtml(x)}`).join('')}${linea.pasada ? ' <span class="msg-propuesta-mas">Ver</span>' : ''}</a>
+-        <time datetime="${escapeHtml(m.created_at)}">${horaDe(m.created_at)}</time>
++        <a class="msg-propuesta-texto msg-propuesta-ver" href="${escapeHtml(ult.enlace || prop0.enlace)}" data-trato-ver>${texto(ult)}${ult.pasada ? ' <span class="msg-propuesta-mas">Ver</span>' : ''}</a>
++        <time datetime="${escapeHtml(ult.at || m.created_at)}">${horaDe(ult.at || m.created_at)}</time>
++        ${antes.length ? `<button type="button" class="msg-pila-mas" aria-expanded="false" aria-label="Ver los ${antes.length} pasos de antes" data-pila>+${antes.length}</button>` : ''}
+       </div>
++      ${antes.length ? `<ol class="msg-pila" hidden>${antes.map((x) => `<li><span aria-hidden="true">${(ICONO_DE_EVENTO[x.evento] || icons.refreshCw)(12)}</span><a href="${escapeHtml(x.enlace || prop0.enlace)}" data-trato-ver>${texto(x)}</a><time datetime="${escapeHtml(x.at)}">${horaDe(x.at)}</time></li>`).join('')}</ol>` : ''}
+     </div>${visto ? `<span class="msg-visto">${icons.checkCircle(12)} Visto${visto === true ? '' : ` ${visto}`}</span>` : ''}`
+   }
+   if (m.deleted_at) {
+@@ -387,6 +395,7 @@ async function renderThread(session, conversationId) {
+         <div class="msg-respondiendo" id="msgRespondiendo" hidden></div>
+         <div id="msgCartaPendiente" hidden></div>
+         <div class="msg-adjuntos" id="msgAdjuntos" hidden></div>
++        <div class="msg-rapidas" id="msgRapidas" role="group" aria-label="Respuestas rápidas" hidden></div>
+         <div class="msg-linea">
+           <button type="button" class="msg-clip" id="msgClip" aria-label="Adjuntar una carta o una foto" title="Adjuntar">${icons.paperclip(18)}</button>
+           <textarea id="msgBody" class="msg-caja" rows="1" placeholder="Escribe un mensaje…" aria-label="Mensaje"></textarea>
+@@ -419,6 +428,15 @@ async function renderThread(session, conversationId) {
+   scrollEl?.addEventListener('touchmove', encoger, { passive: true, signal: sig })
+   document.getElementById('msgBody')?.addEventListener('focus', encoger, { signal: sig })
+   root.querySelector('#threadMessages')?.addEventListener('click', (e) => {
++    // «+N» de la píldora (1551): los pasos de antes, ahí mismo.
++    const mas = e.target.closest?.('[data-pila]')
++    if (mas) {
++      const abierto = mas.getAttribute('aria-expanded') === 'true'
++      mas.setAttribute('aria-expanded', String(!abierto))
++      const ol = mas.closest('.msg-trato-linea')?.querySelector('.msg-pila')
++      if (ol) ol.hidden = abierto
++      return
++    }
+     const a = e.target.closest?.('[data-trato-ver]')
+     const id = a && /#oferta-(.+)$/.exec(a.getAttribute('href') || '')?.[1]
+     const d = id && document.querySelector(`#msgPropuestas details[id="oferta-${CSS.escape(id)}"]`)
+@@ -870,6 +888,27 @@ async function renderThread(session, conversationId) {
+   }
+   caja.addEventListener('input', ajustarAlto)
+   ajustarAlto()
++
++  // ── Respuestas rápidas (1551): las del paso del trato de arriba; tocar una
++  // la deja en la caja para mandarla o cambiarla. Con algo escrito, se van.
++  const rapidas = document.getElementById('msgRapidas')
++  const cajaTratos = document.getElementById('msgPropuestas')
++  let listaRapidas = []
++  try { listaRapidas = JSON.parse(cajaTratos?.dataset.rapidas || '[]') } catch {}
++  const pintarRapidas = () => {
++    rapidas.innerHTML = listaRapidas.map((t) => `<button type="button" class="msg-rapida" data-rapida>${escapeHtml(t)}</button>`).join('')
++    rapidas.hidden = !listaRapidas.length || caja.value.trim() !== ''
++  }
++  cajaTratos?.addEventListener('pd-rapidas', (e) => { listaRapidas = e.detail || []; pintarRapidas() }, { signal: sig })
++  rapidas.addEventListener('click', (e) => {
++    const b = e.target.closest('[data-rapida]')
++    if (!b) return
++    caja.value = b.textContent
++    caja.dispatchEvent(new Event('input'))
++    caja.focus()
++  })
++  caja.addEventListener('input', () => { rapidas.hidden = !listaRapidas.length || caja.value.trim() !== '' })
++  pintarRapidas()
+   caja.addEventListener('focus', () => setTimeout(() => bajarAlFinal(), 300))
+ 
+   // ── Las fotos pendientes de enviar ──
+@@ -993,6 +1032,7 @@ async function renderThread(session, conversationId) {
+       pintarCartaPendiente()
+       caja.value = ''
+       ajustarAlto()
++      rapidas.hidden = !listaRapidas.length
+       for (const p of pendientes) URL.revokeObjectURL(p.url)
+       pendientes.length = 0
+       pintarPendientes()
+diff --git a/normas/coleccion.md b/normas/coleccion.md
+index 3e18d459..22edc301 100644
+--- a/normas/coleccion.md
++++ b/normas/coleccion.md
+@@ -192,7 +192,8 @@
+   (`data-cp-hacer`, NO `data-cp-accion`: el del trato sigue siendo el único con
+   ese nombre, y las pruebas lo buscan así); lo que necesita ver el trato
+   (pagar con su Bizum, el número del envío, elegir cómo aceptar) abre el trato
+-  con su verbo. En Mensajes, la tira encogida no enseña el camino.
++  con su verbo. En Mensajes la fila es una FRANJA fina con la ruta CON NOMBRES
++  (`rutaConNombresHtml`, 1551), encogida o no.
+ - **Cómo funciona un trato se cuenta en UN sitio: `js/cambio-ayuda.js`**
+   (tanda 1238, PINGU: «me ha dicho: ¿cómo funciona esto? Soy nuevo»): los
+   cuatro pasos de ESE trato (`pasosDeAyuda`, por tipo, envío y quién mira), el
+diff --git a/normas/comunidad.md b/normas/comunidad.md
+index e01dbd61..da45379f 100644
+--- a/normas/comunidad.md
++++ b/normas/comunidad.md
+@@ -625,3 +625,13 @@
+   mensaje ajeno (no eliminado) le dan tu ❤. El atajo PONE, nunca quita:
+   `cambiarReaccion` alterna, así que solo se llama si tu reacción no es ya
+   `love` (si era otra, la cambia por el ❤, como el selector).
++- **Una conversación abierta en el móvil es como la de una app** (tanda 1551,
++  PINGU eligió la B de «Repaso de la web»): UNA cabecera, la suya (volver,
++  foto, nombre, «En línea»); sin la barra de arriba ni la de abajo ni su velo
++  (`body.msg-hilo-abierto` en mensajes.css). Lo que se añada a la cabecera de
++  la página (`.navbar`) no sale ahí: si hace falta en una conversación, va en
++  `.msg-cabecera`. Los avisos de un trato seguidos del mismo día son UNA
++  píldora (`pila` de `lineasDelHilo`: el último y «+N»); un mensaje entre
++  medias la corta. Y las respuestas rápidas salen de `respuestasRapidas`
++  (cambio-propuesta-puro.js) según el paso del trato de arriba: tocarlas las
++  deja en la caja, nunca las manda solas. Una frase nueva va ahí, con su caso.
+diff --git a/novedades.json b/novedades.json
+index c0a6dec8..8d1c6e86 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,7 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2026-12-09", "tipo": "mejora", "texto": "Mensajes, más de app: en el móvil la conversación ocupa toda la pantalla con una sola cabecera, el trato va en una franja fina con el nombre de cada paso, los avisos del trato se juntan en uno y tienes respuestas rápidas según cómo vaya («¿Me lo mandas hoy?», «¡Me ha llegado!»).", "enlace": "/mensajes" },
+     { "fecha": "2026-12-09", "tipo": "mejora", "texto": "Cuando te mandan una propuesta, la ves como un recibo: lo que te da, lo que le das, cómo se paga y cómo os lo dais, con tres botones: Aceptar, Cambiar algo o No, gracias. Si te la han cambiado, arriba ves qué ha cambiado.", "enlace": "/mi-coleccion?ver=cambios" },
+     { "fecha": "2026-12-09", "tipo": "mejora", "texto": "Proponer un cambio, una venta o una compra va ahora paso a paso: qué os dais, el precio (lo escribes tú o eliges 100, 90 u 80 % de Cardmarket), cómo se paga, cómo os lo dais y un repaso final. Una pregunta por pantalla, con iconos.", "enlace": "/mi-coleccion?ver=cambios" },
+     { "fecha": "2026-12-09", "tipo": "mejora", "texto": "En Cruces, cada tarjeta dice lo que es: «Te compra», «Te vende» o «Cambiáis». Si solo te compra o te vende, ves sus cartas y lo que pagaríais, y en un cambio, cuáles valen más. Y puedes filtrar por cada tipo.", "enlace": "/mi-coleccion?ver=cambios" },
+-- 
+2.43.0
+
+
+From b6560cee58d7cc935cda9b69ce0ad1ad30d35e79 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 10 Dec 2026 00:11:55 +0000
+Subject: [PATCH 6/7] =?UTF-8?q?1552=20=E2=80=94=20El=20final=20de=20un=20r?=
+ =?UTF-8?q?eto,=20en=20una=20pantalla=20del=20m=C3=B3vil?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md               | 23 ++++++++++++
+ SCHEMA.md                 | 29 +++++++++++++++
+ css/carta-del-dia.css     |  7 ++++
+ css/mas-caro.css          | 77 +++++++++++++++++----------------------
+ css/ordena-precio.css     |  6 +++
+ css/parejas.css           |  6 +++
+ css/quien-es.css          |  5 +++
+ css/retos-juego.css       | 57 +++++++++++++++++++++++++++++
+ js/carta-del-dia-juego.js |  3 +-
+ js/mas-caro-juego.js      | 11 ++++--
+ js/ordena-precio-juego.js |  3 +-
+ js/parejas-juego.js       |  3 +-
+ js/que-expansion-juego.js |  3 +-
+ js/quien-es-juego.js      |  3 +-
+ js/retos-ui.js            | 22 ++++++++---
+ normas/comunidad.md       | 11 ++++++
+ novedades.json            |  1 +
+ 17 files changed, 214 insertions(+), 56 deletions(-)
+
+diff --git a/BITACORA.md b/BITACORA.md
+index fe478447..6e6402a2 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,29 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-09 (790) — PINGU-Claude (1552 — El final de un reto, en una pantalla)
++
++**Hecho**: la C del «Repaso de la web». El final de los seis retos cabe sin
++bajar en un iPhone: debajo del botón «Siguiente» van tres iconos con su palabra
++(Retar, Compartir, Otra vez) en vez de tres botones anchos; los premios son
++chapas de una fila y «Guarda tu día» una franja con «Crear cuenta». Al acabar,
++la página se marca (`rj-acabado`, `marcarAcabado` en retos-ui.js) y cada reto
++esconde lo que ya no se juega: la pareja grande de «¿Más caro?» (su repaso son
++ahora tarjetas con las dos fotos que se deslizan), las opciones de «¿Quién
++es?» (y el Pokémon más pequeño), la mesa de Parejas (las seis, en una fila),
++los intentos de Ordena (las cuatro, en una fila) y, en «¿Qué carta es?», la
++carta más pequeña sin filas vacías ni leyenda. En «¿Más caro?» el botón de
++seguir pasa de 916 a 531 px. Sin SQL.
++
++**Ficheros**: `js/retos-ui.js`, los seis `js/*-juego.js`, `css/retos-juego.css`,
++`css/mas-caro.css`, `css/quien-es.css`, `css/ordena-precio.css`,
++`css/parejas.css`, `css/carta-del-dia.css`, `normas/comunidad.md`,
++`SCHEMA.md`, `novedades.json`. Pruebas (rama pruebas): nueva
++`test-tanda-1552-pantalla.mjs`; adaptadas 860, 871, 989, 1487 y 1493 (los
++textos de los botones de antes).
++
++**Pendiente**: sin subir (con 1548–1551). Sigue la D (los 6 seguidos). Sin SQL.
++
+ ## 2026-12-09 (789) — PINGU-Claude (1551 — Mensajes: la charla delante)
+ 
+ **Hecho**: la B del «Repaso de la web». En el móvil, una conversación abierta
+diff --git a/SCHEMA.md b/SCHEMA.md
+index c1f63768..fdb17242 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55231,6 +55231,35 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
+ canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
+ jugadores con la migración 1438 en el PostgreSQL local.
+ 
++## Tanda 1552 — El final de un reto, en una pantalla
++
++PINGU eligió «todas menos E y F» del «Repaso de la web»: esta es la C. Sin SQL.
++
++- `salidasHtml` (js/retos-ui.js): el principal igual (`.rj-siguiente`) y debajo
++  `.rj-salidas-iconos` con tres `.rj-ico` (bola de 44 px con su icono y la
++  palabra corta; `aria-label` con la larga): `data-reta` («Retar a un amigo»),
++  el de compartir con su `id` de siempre y `.rj-otra` («Jugar otra vez» / «Otra
++  más»). La cuenta atrás (`.rj-salidas > .rj-cuenta`) va sin caja: compartía la
++  clase con «Guarda tu día» y heredaba su fondo.
++- `premiosHtml`: «Guarda tu día» es `.rj-cuenta[data-guarda]` (una franja: el
++  título, una línea y «Crear cuenta»; la prueba 1487 mira `class="rj-cuenta"`
++  tal cual). Los `.rj-premio` son chapas en fila.
++- `marcarAcabado(si)` pone `rj-acabado` en el `<body>`; cada `pintarFinal` la
++  llama primero. Con ella: `.mcr-par` y `#mcrDiferencia` fuera (mas-caro.css);
++  `.qe-opciones` fuera y `.qe-escena` a 180 px (quien-es.css); `.pa-mesa` fuera
++  y `.pa-repaso` en seis columnas (parejas.css); `.op-cartas` en cuatro y
++  `.op-intentos` fuera (ordena-precio.css); `.cd-recorte` a 200 px y fuera
++  `.cd-intento-vacio`, `.cd-leyenda` y `.cd-gastados` (carta-del-dia.css).
++- El repaso de «¿Más caro?» (`.mcr-repaso` > `.mcr-rondas`): una fila con
++  `overflow-x: auto` y `scroll-snap`, cada ronda con las dos fotos (`c.foto`) y
++  los precios; el nombre va en el `title` y en un `.sr-only`. Cada `.mcr-ronda`
++  lleva `position: relative`: sin ella, el `.sr-only` (absoluto) se escapaba del
++  recorte de la fila y ensanchaba la página a 589 px. Y la rejilla del final va
++  en `minmax(0, 1fr)`, o la fila se comía el ancho por su contenido.
++- Prueba: `test-tanda-1552-pantalla.mjs` (cinco retos terminados sembrando su
++  ficha; «¿Qué carta es?» necesita la carta en el catálogo del doble y se mira
++  en las suyas).
++
+ ## Tanda 1551 — Mensajes: la charla delante
+ 
+ PINGU eligió «todas menos E y F» del «Repaso de la web»: esta es la B. Sin SQL.
+diff --git a/css/carta-del-dia.css b/css/carta-del-dia.css
+index be338298..0e9df7be 100644
+--- a/css/carta-del-dia.css
++++ b/css/carta-del-dia.css
+@@ -508,3 +508,10 @@
+     animation: none;
+   }
+ }
++
++/* Acabado (1552): la carta, más pequeña; las filas vacías y la leyenda
++   sobran. El final queda a la vista sin bajar. */
++.rj-acabado .cd-recorte { width: min(100%, 200px); margin-inline: auto; }
++.rj-acabado .cd-intento-vacio,
++.rj-acabado .cd-leyenda,
++.rj-acabado .cd-gastados { display: none; }
+diff --git a/css/mas-caro.css b/css/mas-caro.css
+index 7c40ef35..54501251 100644
+--- a/css/mas-caro.css
++++ b/css/mas-caro.css
+@@ -210,7 +210,7 @@
+ /* El final: la nota grande a un lado, las cinco rondas al otro. */
+ .mcr-final {
+   display: grid;
+-  grid-template-columns: 1fr 1fr;
++  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+   gap: var(--e-lg);
+   align-items: start;
+ }
+@@ -251,51 +251,43 @@
+   color: var(--blanco-fijo);
+ }
+ 
++/* El repaso (1552): tarjetas con las dos fotos que se deslizan de lado. */
+ .mcr-rondas {
+-  display: grid;
++  display: flex;
+   gap: var(--e-sm);
+   margin: 0;
+-  padding: 0;
++  padding: 2px 0 var(--e-xs);
++  overflow-x: auto;
++  overflow-y: hidden;
+   list-style: none;
++  scroll-snap-type: x mandatory;
++  scrollbar-width: none;
+ }
+-
++.mcr-rondas::-webkit-scrollbar { display: none; }
+ .mcr-ronda {
++  position: relative;
+   display: grid;
+-  grid-template-columns: 24px minmax(0, 1fr) 16px minmax(0, 1fr);
+-  gap: var(--e-sm);
+-  align-items: center;
+-  padding: var(--e-sm) var(--e-md);
++  flex: none;
++  gap: var(--e-xs);
++  width: 132px;
++  padding: var(--e-xs);
+   border: 1px solid var(--border);
+   border-radius: var(--radius-md);
+   background: var(--white);
+-  font-size: var(--t-sm);
+-}
+-
+-.mcr-ronda .ok {
+-  color: var(--success);
+-}
+-
+-.mcr-ronda .mal {
+-  color: var(--danger);
+-}
+-
+-.mcr-ronda span {
+-  min-width: 0;
+-  overflow: hidden;
+-  white-space: nowrap;
+-  text-overflow: ellipsis;
+-}
+-
+-.mcr-ronda span:nth-child(2) {
+-  text-align: right;
+-}
+-
+-.mcr-ronda em {
+-  display: block;
+-  color: var(--text-mid);
+-  font-size: var(--t-xs);
+-  font-style: normal;
+-}
++  font-size: 11px;
++  scroll-snap-align: start;
++}
++.mcr-ronda.mal { border-color: color-mix(in srgb, var(--danger) 45%, var(--border)); }
++.mcr-ronda-fotos { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
++.mcr-ronda-fotos img, .mcr-ronda-sin { width: 100%; height: auto; aspect-ratio: 245 / 342; border-radius: 4px; background: var(--bg); object-fit: cover; }
++.mcr-ronda-precios { display: flex; align-items: center; justify-content: center; gap: 3px; font-weight: 700; white-space: nowrap; }
++.mcr-ronda-precios em { font-style: normal; font-variant-numeric: tabular-nums; }
++.mcr-ronda-ico { display: inline-grid; color: var(--success); }
++.mcr-ronda.mal .mcr-ronda-ico, .mcr-ronda.mal b { color: var(--danger); }
++.mcr-repaso { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e-xs); min-width: 0; }
++.rj-repaso-tit { margin: 0; color: var(--text-mid); font-size: var(--t-xs); font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; }
++/* Acabado, la pareja grande sobra: el repaso ya enseña las cinco. */
++.rj-acabado .mcr-par, .rj-acabado #mcrDiferencia { display: none; }
+ 
+ .mcr-leyenda {
+   margin: 0;
+@@ -349,7 +341,7 @@
+   }
+ 
+   .mcr-final {
+-    grid-template-columns: 1fr;
++    grid-template-columns: minmax(0, 1fr);
+   }
+ 
+   .mcr-final-cab {
+@@ -360,10 +352,9 @@
+     font-size: var(--t-2xl);
+   }
+ 
+-  .mcr-ronda {
+-    grid-template-columns: 20px minmax(0, 1fr) 12px minmax(0, 1fr);
+-    gap: var(--e-xs);
+-    padding: var(--e-sm);
+-    font-size: var(--t-xs);
+-  }
+ }
++
++/* Sobre el ámbar del final, «Guarda tu día» en su franja clara con su letra,
++   y la cuenta atrás sin caja. */
++.mcr-final-cab .rj-cuenta[data-guarda] b { color: var(--text); }
++.mcr-final-cab .rj-cuenta[data-guarda] small { color: var(--text-mid); }
+diff --git a/css/ordena-precio.css b/css/ordena-precio.css
+index 71a0209d..5b4e7c6a 100644
+--- a/css/ordena-precio.css
++++ b/css/ordena-precio.css
+@@ -189,3 +189,9 @@
+     font-size: var(--t-lg);
+   }
+ }
++
++/* Acabado (1552): las cuatro, ya con su precio, en UNA fila; el final se ve
++   sin bajar. */
++.rj-acabado .op-cartas { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--e-xs); }
++/* Los intentos de antes ya los cuenta el final («Ordenadas en 2»). */
++.rj-acabado .op-intentos { display: none; }
+diff --git a/css/parejas.css b/css/parejas.css
+index c07a9273..f66c4716 100644
+--- a/css/parejas.css
++++ b/css/parejas.css
+@@ -154,3 +154,9 @@
+     transition: none;
+   }
+ }
++
++/* Acabado (1552): la mesa de doce sobra (las seis salen en el final) y las
++   seis van en una fila. */
++.rj-acabado .pa-mesa { display: none; }
++.rj-acabado .pa-repaso { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--e-xs); }
++.rj-acabado .pa-repaso span { font-size: var(--t-2xs); }
+diff --git a/css/quien-es.css b/css/quien-es.css
+index 18e34408..70df77ff 100644
+--- a/css/quien-es.css
++++ b/css/quien-es.css
+@@ -134,3 +134,8 @@
+     font-size: var(--t-md);
+   }
+ }
++
++/* Acabado (1552): las cuatro opciones sobran (el nombre lo dice el final) y
++   el Pokémon, más pequeño, deja el final a la vista sin bajar. */
++.rj-acabado .qe-opciones { display: none; }
++.rj-acabado .qe-escena { width: min(100%, 180px); margin-inline: auto; }
+diff --git a/css/retos-juego.css b/css/retos-juego.css
+index 2fae5c01..8d705ebf 100644
+--- a/css/retos-juego.css
++++ b/css/retos-juego.css
+@@ -377,3 +377,60 @@
+ .rj-reta-enlace { display: flex; gap: var(--e-sm); }
+ .rj-reta-enlace input { flex: 1; min-width: 0; padding: var(--e-sm); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg); color: var(--text-mid); font-size: var(--t-sm); }
+ .rj-reta-caja .btn-primary { display: flex; justify-content: center; min-height: 44px; align-items: center; }
++
++/* ── 1552 · El final en una pantalla («Repaso de la web», C) ──
++   Un botón grande para seguir y, debajo, tres iconos con su palabra; los
++   premios en chapas de una fila; «Guarda tu día» en una franja. */
++.rj-salidas-iconos {
++  display: flex;
++  justify-content: center;
++  gap: var(--e-lg);
++}
++.rj-salidas .rj-ico {
++  display: grid;
++  justify-items: center;
++  gap: 2px;
++  min-width: 64px;
++  min-height: 0;
++  padding: 0;
++  border: 0;
++  background: none;
++  color: var(--text);
++  font: inherit;
++  font-size: var(--t-xs);
++  font-weight: 700;
++  text-decoration: none;
++  cursor: pointer;
++}
++.rj-ico-bola {
++  display: grid;
++  place-items: center;
++  width: 44px;
++  height: 44px;
++  border-radius: 50%;
++  background: var(--ice);
++  color: var(--navy);
++}
++.rj-ico:hover .rj-ico-bola { background: color-mix(in srgb, var(--ice) 70%, var(--navy)); color: var(--blanco-fijo); }
++.rj-salidas { gap: var(--e-md); padding-top: var(--e-sm); }
++.rj-salidas > .rj-cuenta { justify-self: center; padding: 0; border: 0; background: none; }
++.rj-premios { gap: var(--e-xs); }
++.rj-premio {
++  display: inline-flex;
++  align-items: baseline;
++  gap: var(--e-xs);
++  min-width: 0;
++  padding: var(--e-xs) var(--e-sm);
++  border-radius: var(--radius-pill);
++}
++.rj-premio b { font-size: var(--t-md); }
++.rj-premio small { font-size: var(--t-xs); }
++.rj-cuenta[data-guarda] {
++  flex-wrap: nowrap;
++  gap: var(--e-sm);
++  padding: var(--e-sm) var(--e-sm) var(--e-sm) var(--e-md);
++}
++.rj-cuenta[data-guarda] b { font-size: var(--t-md); }
++.rj-cuenta[data-guarda] small { font-size: var(--t-xs); }
++.rj-cuenta[data-guarda] .btn-primary { flex: none; min-height: 40px; padding-inline: var(--e-md); }
++.rj-final { gap: var(--e-sm); }
+diff --git a/js/carta-del-dia-juego.js b/js/carta-del-dia-juego.js
+index 77d03781..6264e40c 100644
+--- a/js/carta-del-dia-juego.js
++++ b/js/carta-del-dia-juego.js
+@@ -16,7 +16,7 @@ import { xpDe, xpSiAciertasCarta } from './retos-xp.js'
+ import { estadisticas, misNumeros } from './retos-datos.js'
+ import { partida } from './reto-arbitro.js'
+ import { showToast } from './toast.js'
+-import { premiosHtml, repartoHtml, cuentaAtras, genteHtml, salidasHtml, avisoLibreHtml } from './retos-ui.js'
++import { premiosHtml, repartoHtml, cuentaAtras, genteHtml, salidasHtml, avisoLibreHtml, marcarAcabado } from './retos-ui.js'
+ import { llegadaDeReta, caraACaraHtml, engancharReta } from './reta-amigo.js'
+ import { hechoHoy } from './retos-siguiente.js'
+ import { libreDeDireccion, claveLibre } from './retos-libre.js'
+@@ -176,6 +176,7 @@ function pintarIntentos() {
+ 
+ // ── El final ──
+ function pintarFinal() {
++  marcarAcabado(terminado())
+   const final = $('cdFinal')
+   if (!terminado()) {
+     final.classList.add('hidden')
+diff --git a/js/mas-caro-juego.js b/js/mas-caro-juego.js
+index 8670b777..6aa9f913 100644
+--- a/js/mas-caro-juego.js
++++ b/js/mas-caro-juego.js
+@@ -8,7 +8,7 @@ import { xpDe, xpDelSiguienteCaro, mejorQue } from './retos-xp.js'
+ import { estadisticas, misNumeros } from './retos-datos.js'
+ import { partida } from './reto-arbitro.js'
+ import { showToast } from './toast.js'
+-import { premiosHtml, cuentaAtras, salidasHtml, avisoLibreHtml } from './retos-ui.js'
++import { premiosHtml, cuentaAtras, salidasHtml, avisoLibreHtml, marcarAcabado } from './retos-ui.js'
+ import { llegadaDeReta, caraACaraHtml, engancharReta } from './reta-amigo.js'
+ import { hechoHoy } from './retos-siguiente.js'
+ import { libreDeDireccion, claveLibre } from './retos-libre.js'
+@@ -124,6 +124,7 @@ function diferenciaHtml(pa, pb) {
+ }
+ 
+ function pintarFinal() {
++  marcarAcabado(terminado())
+   const final = $('mcrFinal')
+   if (!terminado()) {
+     final.classList.add('hidden')
+@@ -137,7 +138,10 @@ function pintarFinal() {
+     const a = cartas[i]
+     const b = cartas[i + 1]
+     const signo = Number(precios[i + 1]) > Number(precios[i]) ? '&lt;' : '&gt;'
+-    return `<li class="mcr-ronda"><span class="${bien ? 'ok' : 'mal'}" aria-label="${bien ? 'acierto' : 'fallo'}">${bien ? icons.checkCircle(18) : icons.xCircle(18)}</span><span>${escapeHtml(nombreDeCarta(a))}<em>${euros(precios[i])}</em></span><b aria-hidden="true">${signo}</b><span>${escapeHtml(nombreDeCarta(b))}<em>${euros(precios[i + 1])}</em></span></li>`
++    // El repaso, en tarjetas que se deslizan (1552): las dos fotos y los dos
++    // precios; el nombre, para el lector y al pasar el ratón.
++    const foto = (c) => (c?.foto ? `<img src="${escapeHtml(c.foto)}" alt="" width="245" height="342" loading="lazy" />` : '<span class="mcr-ronda-sin"></span>')
++    return `<li class="mcr-ronda ${bien ? 'ok' : 'mal'}" title="${escapeHtml(`${nombreDeCarta(a)} ${euros(precios[i])} ${signo === '&lt;' ? '<' : '>'} ${nombreDeCarta(b)} ${euros(precios[i + 1])}`)}"><span class="mcr-ronda-fotos" aria-hidden="true">${foto(a)}${foto(b)}</span><span class="mcr-ronda-precios"><span class="mcr-ronda-ico" aria-label="${bien ? 'acierto' : 'fallo'}">${bien ? icons.checkCircle(14) : icons.xCircle(14)}</span><em>${euros(precios[i])}</em><b aria-hidden="true">${signo}</b><em>${euros(precios[i + 1])}</em></span><span class="sr-only">${escapeHtml(nombreDeCarta(a))} y ${escapeHtml(nombreDeCarta(b))}</span></li>`
+   }).join('')
+   // «Reta a un amigo» (1493): tu marcador, para el cara a cara y el enlace.
+   const marcador = { p: aciertos }
+@@ -151,7 +155,8 @@ function pintarFinal() {
+       ${libre ? '' : caraACaraHtml({ juego: 'caro', dia, ...marcador })}<div id="mcrPremios"></div>
+       ${salidasHtml({ juego: 'caro', ruta: '/mas-caro', dia: hoy, libre, compartirId: 'mcrCompartir', cuentaId: 'mcrCuenta' , reta: true })}
+     </div>
+-    <ol class="mcr-rondas" aria-label="Las cinco rondas">${rondas}</ol>`
++    <div class="mcr-repaso"><p class="rj-repaso-tit">Repaso · desliza</p>
++    <ol class="mcr-rondas" aria-label="Las cinco rondas">${rondas}</ol></div>`
+   final.classList.remove('hidden')
+   $('mcrCompartir')?.addEventListener('click', compartir)
+   if (!libre) engancharReta(final, { juego: 'caro', ruta: '/mas-caro', dia, titulo: '¿Más caro o más barato?', ...marcador })
+diff --git a/js/ordena-precio-juego.js b/js/ordena-precio-juego.js
+index 42e707c1..f710bc59 100644
+--- a/js/ordena-precio-juego.js
++++ b/js/ordena-precio-juego.js
+@@ -8,7 +8,7 @@ import { xpDe, xpSiAciertasOrdena } from './retos-xp.js'
+ import { estadisticas, misNumeros } from './retos-datos.js'
+ import { partida } from './reto-arbitro.js'
+ import { showToast } from './toast.js'
+-import { premiosHtml, cuentaAtras, genteHtml, salidasHtml, avisoLibreHtml } from './retos-ui.js'
++import { premiosHtml, cuentaAtras, genteHtml, salidasHtml, avisoLibreHtml, marcarAcabado } from './retos-ui.js'
+ import { llegadaDeReta, caraACaraHtml, engancharReta } from './reta-amigo.js'
+ import { hechoHoy } from './retos-siguiente.js'
+ import { rachaDeDias } from './reto-compartir.js'
+@@ -99,6 +99,7 @@ function pintarBote() {
+ }
+ 
+ function pintarFinal() {
++  marcarAcabado(terminado())
+   const f = $('opFinal')
+   $('opAcciones').classList.toggle('hidden', terminado())
+   if (!terminado()) { f.classList.add('hidden'); return }
+diff --git a/js/parejas-juego.js b/js/parejas-juego.js
+index b73824a4..3c0a0fb2 100644
+--- a/js/parejas-juego.js
++++ b/js/parejas-juego.js
+@@ -9,7 +9,7 @@ import { PAREJAS, numeroDelDia, xpQueQueda, xpDeMovimientos, textoParaCompartir,
+ import { estadisticas, misNumeros } from './retos-datos.js'
+ import { partida } from './reto-arbitro.js'
+ import { showToast } from './toast.js'
+-import { premiosHtml, cuentaAtras, salidasHtml, avisoLibreHtml } from './retos-ui.js'
++import { premiosHtml, cuentaAtras, salidasHtml, avisoLibreHtml, marcarAcabado } from './retos-ui.js'
+ import { llegadaDeReta, caraACaraHtml, engancharReta } from './reta-amigo.js'
+ import { hechoHoy } from './retos-siguiente.js'
+ import { rachaDeDias } from './reto-compartir.js'
+@@ -79,6 +79,7 @@ function pintarMarcador() {
+ }
+ 
+ function pintarFinal() {
++  marcarAcabado(terminado())
+   const f = $('paFinal')
+   if (!terminado()) { f.classList.add('hidden'); return }
+   const m = estado.movimientos
+diff --git a/js/que-expansion-juego.js b/js/que-expansion-juego.js
+index 052cabf4..08d6863c 100644
+--- a/js/que-expansion-juego.js
++++ b/js/que-expansion-juego.js
+@@ -8,7 +8,7 @@ import { RONDAS, numeroDelDia, textoParaCompartir, ENLACE } from './que-expansio
+ import { xpDe, mejorQue } from './retos-xp.js'
+ import { estadisticas, misNumeros } from './retos-datos.js'
+ import { partida } from './reto-arbitro.js'
+-import { premiosHtml, cuentaAtras, salidasHtml, avisoLibreHtml } from './retos-ui.js'
++import { premiosHtml, cuentaAtras, salidasHtml, avisoLibreHtml, marcarAcabado } from './retos-ui.js'
+ import { llegadaDeReta, caraACaraHtml, engancharReta } from './reta-amigo.js'
+ import { hechoHoy } from './retos-siguiente.js'
+ import { rachaDeDias } from './reto-compartir.js'
+@@ -84,6 +84,7 @@ function pintarRonda(revelar = null) {
+ }
+ 
+ function pintarFinal() {
++  marcarAcabado(terminado())
+   const f = $('qxFinal')
+   document.querySelector('.qx-lado').classList.toggle('hidden', terminado())
+   $('qxCarta').classList.toggle('hidden', terminado())
+diff --git a/js/quien-es-juego.js b/js/quien-es-juego.js
+index b13b16a2..ec5e6c54 100644
+--- a/js/quien-es-juego.js
++++ b/js/quien-es-juego.js
+@@ -9,7 +9,7 @@ import { estadisticas, misNumeros } from './retos-datos.js'
+ import { partida } from './reto-arbitro.js'
+ import { traerRetoConFotos } from './reto-fotos.js'
+ import { showToast } from './toast.js'
+-import { premiosHtml, cuentaAtras, genteHtml, salidasHtml, avisoLibreHtml } from './retos-ui.js'
++import { premiosHtml, cuentaAtras, genteHtml, salidasHtml, avisoLibreHtml, marcarAcabado } from './retos-ui.js'
+ import { llegadaDeReta, caraACaraHtml, engancharReta } from './reta-amigo.js'
+ import { hechoHoy } from './retos-siguiente.js'
+ import { rachaDeDias } from './reto-compartir.js'
+@@ -84,6 +84,7 @@ function pintarBote() {
+ }
+ 
+ function pintarFinal() {
++  marcarAcabado(terminado())
+   const f = $('qeFinal')
+   if (!terminado() || !buena) { f.classList.add('hidden'); return }
+   const n = fallos().length + 1
+diff --git a/js/retos-ui.js b/js/retos-ui.js
+index 47bd82bc..41c3d1e1 100644
+--- a/js/retos-ui.js
++++ b/js/retos-ui.js
+@@ -30,8 +30,10 @@ export function premiosHtml(guardado, { posible = 0, volver = '/retos', racha =
+   } else if (guardado?.nuevo === false) {
+     premios.push(`<div class="rj-premio xp"><b>+${guardado.xp || 0} XP</b><small>ya contados hoy</small></div>`)
+   }
++  // Sin cuenta, una franja de una línea con su botón (1552): antes era una
++  // caja con su párrafo en medio del final.
+   const cuenta = guardado?.sinCuenta
+-    ? `<div class="rj-cuenta"><span><b>Guarda tu día${posible > 0 ? ` y sus ${posible} XP` : ''}</b><small>Crea tu cuenta gratis: tu racha, tu XP y la liga de la semana.</small></span><a class="btn-primary" href="/auth.html?registro=1&amp;volver=${encodeURIComponent(volver)}">Crear mi cuenta</a></div>`
++    ? `<div class="rj-cuenta" data-guarda><span><b>Guarda tu día${posible > 0 ? ` y sus ${posible} XP` : ''}</b><small>Tu racha y la liga, con tu cuenta gratis</small></span><a class="btn-primary" href="/auth.html?registro=1&amp;volver=${encodeURIComponent(volver)}">Crear cuenta</a></div>`
+     : ''
+   if (racha >= 2) premios.push(`<div class="rj-premio racha"><b>${racha} días</b><small>${escapeHtml(rachaTexto)}</small></div>`)
+   const liga = guardado?.liga ? textoSaltoLiga(guardado.liga.antes, guardado.liga.despues) : ''
+@@ -63,12 +65,22 @@ export function salidasHtml({ juego, ruta, dia, libre = null, compartirId = '',
+     : siguiente
+       ? `<a class="btn-primary rj-siguiente" href="${escapeHtml(siguiente.ruta)}">Siguiente: ${escapeHtml(siguiente.titulo)} →</a>`
+       : '<a class="btn-primary rj-siguiente" href="/retos">Todos hechos por hoy · Volver a los retos</a>'
+-  const compartir = libre ? '' : `<button type="button" class="btn-secondary" id="${escapeHtml(compartirId)}">${icons.share(16)} Compartir</button>`
+-  const otra = `<a class="btn-secondary rj-otra" href="${escapeHtml(rutaLibre(ruta, otraLibre(libre)))}">${icons.refreshCw(16)} ${libre ? 'Otra más' : 'Jugar otra vez'}</a>`
+-  const retar = reta && !libre ? `<button type="button" class="btn-secondary rj-reta" data-reta>${icons.users(16)} Retar a un amigo</button>` : ''
+-  return `<div class="rj-salidas">${principal}${retar}<div class="rj-salidas-fila">${compartir}${otra}</div>${cuentaId ? `<span class="rj-cuenta" id="${escapeHtml(cuentaId)}"></span>` : ''}</div>`
++  // Debajo del botón grande, tres iconos con su palabra (1552, «Repaso de la
++  // web», C): Retar, Compartir y Otra vez. Antes eran tres botones anchos más
++  // y el final no cabía en la pantalla.
++  const ico = (icono, texto, attrs, tag = 'button') => `<${tag} ${tag === 'button' ? 'type="button" ' : ''}class="rj-ico ${attrs.clase || ''}"${attrs.id ? ` id="${escapeHtml(attrs.id)}"` : ''}${attrs.href ? ` href="${escapeHtml(attrs.href)}"` : ''}${attrs.extra || ''} aria-label="${attrs.label}"><span class="rj-ico-bola" aria-hidden="true">${icono}</span><span aria-hidden="true">${texto}</span></${tag}>`
++  const retar = reta && !libre ? ico(icons.users(20), 'Retar', { clase: 'rj-reta', extra: ' data-reta', label: 'Retar a un amigo' }) : ''
++  const compartir = libre ? '' : ico(icons.share(20), 'Compartir', { id: compartirId, label: 'Compartir' })
++  const otra = ico(icons.refreshCw(20), libre ? 'Otra más' : 'Otra vez', { clase: 'rj-otra', href: rutaLibre(ruta, otraLibre(libre)), label: libre ? 'Otra más' : 'Jugar otra vez' }, 'a')
++  return `<div class="rj-salidas">${principal}<div class="rj-salidas-iconos">${retar}${compartir}${otra}</div>${cuentaId ? `<span class="rj-cuenta" id="${escapeHtml(cuentaId)}"></span>` : ''}</div>`
+ }
+ 
+ export function avisoLibreHtml(hechaHoy, ruta) {
+   return `<p class="rj-libre" role="note">${icons.refreshCw(16)}<span><b>Partida libre:</b> esta no da XP. ${hechaHoy ? 'La de hoy ya la tienes.' : `<a href="${escapeHtml(ruta)}">Juega antes la de hoy</a>, que sí da.`}</span></p>`
+ }
++
++// Acabado (1552): la página lo sabe para esconder lo que ya no se juega (la
++// pareja grande, las opciones) y dejar el final arriba, en una pantalla.
++export function marcarAcabado(si) {
++  document.body.classList.toggle('rj-acabado', Boolean(si))
++}
+diff --git a/normas/comunidad.md b/normas/comunidad.md
+index da45379f..79325c33 100644
+--- a/normas/comunidad.md
++++ b/normas/comunidad.md
+@@ -635,3 +635,14 @@
+   medias la corta. Y las respuestas rápidas salen de `respuestasRapidas`
+   (cambio-propuesta-puro.js) según el paso del trato de arriba: tocarlas las
+   deja en la caja, nunca las manda solas. Una frase nueva va ahí, con su caso.
++- **El final de un reto cabe en una pantalla del móvil** (tanda 1552, PINGU
++  eligió la C de «Repaso de la web»): `salidasHtml` es UN botón grande para
++  seguir y tres iconos con su palabra (Retar, Compartir, Otra vez, con su
++  `aria-label` largo); los premios son chapas de una fila y «Guarda tu día» una
++  franja (`.rj-cuenta[data-guarda]`). Al acabar, `marcarAcabado` pone
++  `rj-acabado` en el `<body>` y cada reto esconde lo que ya no se juega (la
++  pareja grande, las opciones, la mesa de Parejas, los intentos de Ordena). Un
++  reto nuevo llama a `marcarAcabado(terminado())` en su `pintarFinal` y entra en
++  `test-tanda-1552-pantalla.mjs`, que mide que el botón de seguir quede encima
++  de la barra de abajo de un iPhone 13 sin bajar. Un repaso largo va en una
++  fila que se desliza, no en una lista hacia abajo.
+diff --git a/novedades.json b/novedades.json
+index 8d1c6e86..6d83ccdb 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,7 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2026-12-09", "tipo": "mejora", "texto": "Al acabar un reto, todo cabe en la pantalla del móvil: tu resultado, un botón para seguir con el siguiente y tres iconos para retar a un amigo, compartir o jugar otra vez. En «¿Más caro?» el repaso son tarjetas que deslizas.", "enlace": "/retos" },
+     { "fecha": "2026-12-09", "tipo": "mejora", "texto": "Mensajes, más de app: en el móvil la conversación ocupa toda la pantalla con una sola cabecera, el trato va en una franja fina con el nombre de cada paso, los avisos del trato se juntan en uno y tienes respuestas rápidas según cómo vaya («¿Me lo mandas hoy?», «¡Me ha llegado!»).", "enlace": "/mensajes" },
+     { "fecha": "2026-12-09", "tipo": "mejora", "texto": "Cuando te mandan una propuesta, la ves como un recibo: lo que te da, lo que le das, cómo se paga y cómo os lo dais, con tres botones: Aceptar, Cambiar algo o No, gracias. Si te la han cambiado, arriba ves qué ha cambiado.", "enlace": "/mi-coleccion?ver=cambios" },
+     { "fecha": "2026-12-09", "tipo": "mejora", "texto": "Proponer un cambio, una venta o una compra va ahora paso a paso: qué os dais, el precio (lo escribes tú o eliges 100, 90 u 80 % de Cardmarket), cómo se paga, cómo os lo dais y un repaso final. Una pregunta por pantalla, con iconos.", "enlace": "/mi-coleccion?ver=cambios" },
+-- 
+2.43.0
+
+
+From 0309cbb0234f9ff982284421e080913d05eb403c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 10 Dec 2026 00:11:55 +0000
+Subject: [PATCH 7/7] =?UTF-8?q?1553=20=E2=80=94=20Los=20seis=20seguidos:?=
+ =?UTF-8?q?=20la=20semana=20con=20llamitas=20y=20=C2=ABSeguir=C2=BB=20en?=
+ =?UTF-8?q?=20Retos?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md         | 17 +++++++++++++++++
+ SCHEMA.md           | 16 ++++++++++++++++
+ css/retos.css       | 42 ++++++++++++++++++++++++++++++++++++++++++
+ js/retos.js         | 39 +++++++++++++++++++++++++++++++++++++++
+ normas/comunidad.md |  8 ++++++++
+ novedades.json      |  1 +
+ retos.html          |  1 +
+ 7 files changed, 124 insertions(+)
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 6e6402a2..98589e70 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,23 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-09 (791) — PINGU-Claude (1553 — Los seis seguidos)
++
++**Hecho**: la D del «Repaso de la web». En /retos, debajo de la frase del día
++perfecto, la semana de lunes a domingo con una llamita por día jugado («Hoy»
++marcado, lo que viene en tenue) y un botón grande «Empezar los seis» /
++«Seguir: quedan N» con el nombre del siguiente reto sin hacer; con los seis
++hechos no sale. Desde el final de cada reto, «Siguiente» ya lleva al que falta,
++así que se juegan los seis sin volver a la lista. Con cuenta los días salen de
++la base; sin ella, de lo que cada reto apunta en el navegador. Sin SQL.
++
++**Ficheros**: `js/retos.js`, `retos.html`, `css/retos.css`,
++`normas/comunidad.md`, `SCHEMA.md`, `novedades.json`. Prueba (rama pruebas):
++nueva `test-tanda-1553-pantalla.mjs`.
++
++**Pendiente**: sin subir, con 1548–1552: seis tandas esperando el «sube» de
++PINGU. Sin SQL en ninguna.
++
+ ## 2026-12-09 (790) — PINGU-Claude (1552 — El final de un reto, en una pantalla)
+ 
+ **Hecho**: la C del «Repaso de la web». El final de los seis retos cabe sin
+diff --git a/SCHEMA.md b/SCHEMA.md
+index fdb17242..c0caa609 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55231,6 +55231,22 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
+ canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
+ jugadores con la migración 1438 en el PostgreSQL local.
+ 
++## Tanda 1553 — Los seis seguidos
++
++PINGU eligió «todas menos E y F» del «Repaso de la web»: esta es la D. Sin SQL.
++
++- retos.html: `#rtSeis` (con `#rtSemana` y `#rtSeguir`) en la banda, tras
++  `#rtDia`; se esconde mientras `#rtSemana` está vacío (`:has`).
++- js/retos.js: `semanaHtml(dias, hoy)` (días como lista o mapa día → cuántos;
++  la semana empieza el lunes en UTC, como `hoyISO`) y `seguirHtml(hechos)` (un
++  `Set` de juegos hechos hoy; el primero sin hacer en `RETOS`). `arrancar` junta
++  los días del navegador (`diasDelNavegador`: las seis listas `pokedoc-*-jugados`
++  / `-acertados`) con `numeros.dias` de la base y apunta hoy si ya hay alguno
++  hecho (la base puede llegar sin el de hoy).
++- css/retos.css, al final: `.rt-semana`, `.rt-sem-dia` (`si`, `hoy`, `luego`) y
++  `.rt-seguir`; en el móvil el botón a lo ancho.
++- Prueba: `test-tanda-1553-pantalla.mjs`.
++
+ ## Tanda 1552 — El final de un reto, en una pantalla
+ 
+ PINGU eligió «todas menos E y F» del «Repaso de la web»: esta es la C. Sin SQL.
+diff --git a/css/retos.css b/css/retos.css
+index c5fecf17..4eafb411 100644
+--- a/css/retos.css
++++ b/css/retos.css
+@@ -851,3 +851,45 @@
+   .rt-cabecera .rt-cifras .banda-s-cifra { flex-direction: row; align-items: baseline; gap: var(--e-xs); }
+   .rt-cabecera .rt-cifras .banda-s-cifra b { font-size: var(--t-md); }
+ }
++
++/* ── 1553 · Los seis seguidos («Repaso de la web», D) ──
++   La semana con una llamita por día jugado y el botón al siguiente reto. */
++.rt-seis {
++  display: flex;
++  flex-wrap: wrap;
++  align-items: center;
++  gap: var(--e-sm) var(--e-md);
++  margin-top: var(--e-sm);
++}
++.rt-seis:has(#rtSemana:empty) { display: none; }
++.rt-semana { display: flex; gap: 6px; }
++.rt-sem-dia { display: grid; justify-items: center; gap: 2px; color: var(--text-mid); font-size: var(--t-2xs); font-weight: 700; }
++.rt-sem-dia i {
++  display: grid;
++  place-items: center;
++  width: 28px;
++  height: 28px;
++  border: 1.5px dashed var(--border);
++  border-radius: 50%;
++}
++.rt-sem-dia.si i { border: 0; background: var(--warning-bg); color: var(--warning); }
++.rt-sem-dia.hoy i { box-shadow: 0 0 0 2px var(--acento); }
++.rt-sem-dia.hoy small { color: var(--text); }
++.rt-sem-dia.luego { opacity: 0.45; }
++.rt-seguir {
++  display: inline-grid;
++  grid-template-columns: auto auto;
++  align-items: center;
++  column-gap: var(--e-xs);
++  min-height: 48px;
++  padding-inline: var(--e-lg);
++  border-radius: var(--radius-pill);
++  text-decoration: none;
++}
++.rt-seguir small { grid-column: 2; margin-top: -2px; font-size: var(--t-2xs); font-weight: 600; opacity: 0.85; }
++.rt-seguir svg { grid-row: span 2; }
++@media (max-width: 600px) {
++  .rt-seis { display: grid; }
++  .rt-semana { justify-content: space-between; }
++  .rt-seguir { width: 100%; justify-content: center; }
++}
+diff --git a/js/retos.js b/js/retos.js
+index 04b121c7..e527a465 100644
+--- a/js/retos.js
++++ b/js/retos.js
+@@ -118,6 +118,40 @@ function ponerPuestoEnPildora(puesto) {
+   if (puestoEnLiga) dia.insertAdjacentHTML('beforeend', puestoHtml(puestoEnLiga))
+ }
+ 
++// LOS SEIS SEGUIDOS (1553, «Repaso de la web», D): la semana con una llamita
++// por día jugado y el botón que lleva al siguiente reto sin hacer; el
++// «Siguiente» del final de cada reto ya encadena con el que falta, así que se
++// hacen los seis sin volver a esta lista. Puro: lo prueba Node.
++const LETRAS = ['L', 'M', 'X', 'J', 'V', 'S', 'D']
++export function semanaHtml(dias, hoyDia) {
++  const cuantos = Array.isArray(dias) ? Object.fromEntries(dias.map((d) => [d, 1])) : dias || {}
++  const h = new Date(`${hoyDia}T00:00:00Z`)
++  const lunes = new Date(h.getTime() - ((h.getUTCDay() + 6) % 7) * 864e5)
++  let jugados = 0
++  const celdas = LETRAS.map((letra, i) => {
++    const d = new Date(lunes.getTime() + i * 864e5).toISOString().slice(0, 10)
++    const si = Number(cuantos[d]) > 0
++    if (si) jugados++
++    const clase = [si ? 'si' : '', d === hoyDia ? 'hoy' : '', d > hoyDia ? 'luego' : ''].filter(Boolean).join(' ')
++    return `<span class="rt-sem-dia${clase ? ` ${clase}` : ''}"><i>${si ? icons.flame(14) : ''}</i><small>${d === hoyDia ? 'Hoy' : letra}</small></span>`
++  })
++  return `<div class="rt-semana" role="img" aria-label="Esta semana: ${jugados} ${jugados === 1 ? 'día jugado' : 'días jugados'}">${celdas.join('')}</div>`
++}
++export function seguirHtml(hechos) {
++  const falta = RETOS.filter((r) => !hechos.has(r.juego))
++  if (!falta.length) return ''
++  const texto = falta.length === RETOS.length ? 'Empezar los seis' : `Seguir: ${falta.length === 1 ? 'queda 1' : `quedan ${falta.length}`}`
++  return `<a class="btn-primary rt-seguir" href="${escapeHtml(falta[0].ruta)}">${icons.zap(16)}<span>${texto}</span><small>${escapeHtml(falta[0].titulo)}</small></a>`
++}
++// Sin cuenta, los días salen de lo que cada reto apunta en este navegador.
++function diasDelNavegador() {
++  const dias = {}
++  for (const k of ['carta-del-dia-acertados', 'mas-caro-jugados', 'quien-es-acertados', 'ordena-precio-acertados', 'que-expansion-jugados', 'parejas-jugados']) {
++    try { for (const d of JSON.parse(localStorage.getItem(`pokedoc-${k}`) || '[]')) if (typeof d === 'string') dias[d] = 1 } catch {}
++  }
++  return dias
++}
++
+ // La píldora de arriba, el anillo y la frase del día perfecto.
+ let pararCuenta = () => {}
+ function pintarDia(hechos, numeros, session) {
+@@ -223,6 +257,11 @@ async function arrancar() {
+     if (r?.hecho) hechos++
+   }
+   pintarDia(hechos, numeros, session)
++  const hechosHoy = new Set(Object.keys(ID_ESTADO).filter((j) => resumenDe(j, numeros)?.hecho))
++  const dias = { ...diasDelNavegador(), ...(numeros?.dias || {}) }
++  if (hechosHoy.size) dias[hoy] = dias[hoy] || hechosHoy.size
++  if ($('rtSemana')) $('rtSemana').innerHTML = semanaHtml(dias, hoy)
++  if ($('rtSeguir')) $('rtSeguir').innerHTML = seguirHtml(hechosHoy)
+   prepararHistorial(session, numeros)
+   pintarLigaLado(session, numeros).catch(() => {})
+ }
+diff --git a/normas/comunidad.md b/normas/comunidad.md
+index 79325c33..fcd3ecb3 100644
+--- a/normas/comunidad.md
++++ b/normas/comunidad.md
+@@ -646,3 +646,11 @@
+   `test-tanda-1552-pantalla.mjs`, que mide que el botón de seguir quede encima
+   de la barra de abajo de un iPhone 13 sin bajar. Un repaso largo va en una
+   fila que se desliza, no en una lista hacia abajo.
++- **En /retos, arriba, la semana y «Seguir»** (tanda 1553, PINGU eligió la D de
++  «Repaso de la web»): `semanaHtml` (de lunes a domingo, una llamita por día
++  jugado; con cuenta, de `numeros.dias`, y sin ella, de las listas de días que
++  apunta cada reto en el navegador) y `seguirHtml` (al primer reto sin hacer,
++  en el orden de `RETOS`; con los seis hechos, nada). Los seis se encadenan con
++  el «Siguiente» del final de cada reto (`siguienteReto`): no hay otro modo de
++  jugar ni otra página. Un reto nuevo con su lista de días en el navegador la
++  añade a `diasDelNavegador`.
+diff --git a/novedades.json b/novedades.json
+index 6d83ccdb..548a505b 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,7 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2026-12-09", "tipo": "nuevo", "texto": "En Retos, arriba, tu semana con una llamita por cada día que juegas y un botón para seguir con el siguiente reto que te falta: los seis seguidos, camino del día perfecto.", "enlace": "/retos" },
+     { "fecha": "2026-12-09", "tipo": "mejora", "texto": "Al acabar un reto, todo cabe en la pantalla del móvil: tu resultado, un botón para seguir con el siguiente y tres iconos para retar a un amigo, compartir o jugar otra vez. En «¿Más caro?» el repaso son tarjetas que deslizas.", "enlace": "/retos" },
+     { "fecha": "2026-12-09", "tipo": "mejora", "texto": "Mensajes, más de app: en el móvil la conversación ocupa toda la pantalla con una sola cabecera, el trato va en una franja fina con el nombre de cada paso, los avisos del trato se juntan en uno y tienes respuestas rápidas según cómo vaya («¿Me lo mandas hoy?», «¡Me ha llegado!»).", "enlace": "/mensajes" },
+     { "fecha": "2026-12-09", "tipo": "mejora", "texto": "Cuando te mandan una propuesta, la ves como un recibo: lo que te da, lo que le das, cómo se paga y cómo os lo dais, con tres botones: Aceptar, Cambiar algo o No, gracias. Si te la han cambiado, arriba ves qué ha cambiado.", "enlace": "/mi-coleccion?ver=cambios" },
+diff --git a/retos.html b/retos.html
+index ff1983f3..afecf014 100644
+--- a/retos.html
++++ b/retos.html
+@@ -175,6 +175,7 @@
+           <p id="rtPerfectoTexto">Día perfecto: completa los seis de hoy y llévate +25 XP extra.</p>
+         </div>
+         <div class="banda-s-cifras rt-cifras" id="rtDia" aria-live="polite"><span class="sr-only" id="rtHechos">0/6 hoy</span></div>
++        <div class="rt-seis" id="rtSeis"><div id="rtSemana"></div><div id="rtSeguir"></div></div>
+       </div>
+       <div class="banda-s-derecha"><span class="rt-anillo" id="rtAnillo" aria-hidden="true"></span></div>
+     </header>
 -- 
 2.43.0
 

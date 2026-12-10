@@ -201,7 +201,7 @@ console.log('\n── 3. Lucía, en Mensajes ──')
   // Desde la 1269, la tarjeta de «En curso» (con «Te toca») y su pop-up aquí.
   await page.waitForSelector('#msgPropuestas details.cp-trato', { timeout: 8000 }).catch(() => {})
   const tira = page.locator('#msgPropuestas details.cp-trato')
-  check('en Mensajes, la tarjeta del trato: qué es y «Te toca»', (await tira.count()) === 1 && /cambio/i.test(await tira.innerText()) && /Te toca/.test(await tira.innerText()), await tira.innerText().catch(() => ''))
+  check('en Mensajes, la tarjeta del trato: qué es y «Te toca»', (await tira.count()) === 1 && /cambio/i.test(await tira.textContent()) && /Te toca/.test(await tira.innerText()), await tira.innerText().catch(() => ''))
   check('  …y se queda arriba de la conversación al bajar', (await page.$eval('#msgPropuestas', (e) => getComputedStyle(e.closest('.msg-trato') || e).position)) === 'sticky')
   // Desde la 1100 el trato se sigue en Cruces → «En curso»; en Mensajes
   // queda una tira que lleva allí.

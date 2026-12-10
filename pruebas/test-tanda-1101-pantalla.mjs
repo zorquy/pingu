@@ -159,7 +159,8 @@ for (const sin of [false, true]) {
     const y = await abrirCon(tablas, 'admin-1', { movil: true })
     await y.page.route(/\/mensajes\.html/, (q) => q.continue())
     await ir(y.page, `/mensajes.html?c=${o.conversacion}`)
-    const titulos = await y.page.locator('#threadMessages .msg-propuesta b').allInnerTexts()
+    // Desde la 1551 los avisos seguidos van en una píldora: los de antes en su «+N».
+    const titulos = [...await y.page.locator('#threadMessages .msg-pila li b').allTextContents(), ...await y.page.locator('#threadMessages .msg-propuesta b').allTextContents()]
     check('al aceptarla, la siguiente dice «Lucía ha aceptado la propuesta»', titulos.join('|') === 'Has mandado una propuesta|Lucía ha aceptado la propuesta', titulos.join('|'))
     if (OUT) await y.page.screenshot({ path: `${OUT}/msg-aceptada.jpg`, type: 'jpeg', quality: 72 })
     await y.ctx.close()

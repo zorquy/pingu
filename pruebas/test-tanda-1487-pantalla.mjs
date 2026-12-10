@@ -22,7 +22,7 @@ console.log('── 1. Lo puro: el final de un reto sin cuenta ──')
 {
   const { premiosHtml } = await import(`${RAIZ}/js/retos-ui.js`)
   const sin = premiosHtml({ sinCuenta: true }, { posible: 30, volver: '/carta-del-dia' })
-  check('sin cuenta: «Guarda tu día» con sus XP y el botón al registro', /class="rj-cuenta"/.test(sin) && /y sus 30 XP/.test(sin) && /auth\.html\?registro=1&amp;volver=%2Fcarta-del-dia/.test(sin) && />Crear mi cuenta</.test(sin), sin)
+  check('sin cuenta: «Guarda tu día» con sus XP y el botón al registro', /class="rj-cuenta"/.test(sin) && /y sus 30 XP/.test(sin) && /auth\.html\?registro=1&amp;volver=%2Fcarta-del-dia/.test(sin) && />Crear cuenta</.test(sin), sin)
   const con = premiosHtml({ nuevo: true, xp: 20 }, { posible: 30 })
   check('con cuenta, ni rastro del aviso', !/rj-cuenta/.test(con) && /\+20 XP/.test(con), con)
 }

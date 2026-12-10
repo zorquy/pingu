@@ -142,7 +142,9 @@ console.log('  · el hilo (móvil)')
   // del móvil y sin pie ni botón de subir a la vista.
   const pantalla = await p.evaluate(() => {
     const c = document.getElementById('msgCompositor').getBoundingClientRect()
-    const bm = document.querySelector('body > .bm')?.getBoundingClientRect()
+    const bmEl = document.querySelector('body > .bm')
+    // Desde la 1551 la conversación del móvil va sin la barra de abajo.
+    const bm = bmEl && getComputedStyle(bmEl).display !== 'none' ? bmEl.getBoundingClientRect() : null
     const el = document.getElementById('msgScroll')
     return { cBottom: c.bottom, bmTop: bm?.top ?? window.innerHeight, alto: window.innerHeight, scrollDentro: getComputedStyle(el).overflowY === 'auto', pie: getComputedStyle(document.querySelector('.footer')).display, subir: getComputedStyle(document.querySelector('.volver-arriba')).display, scrollY: window.scrollY }
   })

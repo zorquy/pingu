@@ -87,9 +87,10 @@ console.log('── 2. Al acabar la silueta de hoy ──')
   const sig = await caja(page, '#qeFinal .rj-salidas .rj-siguiente')
   check('«Siguiente: ¿De qué expansión es? →» (se salta el de ordenar, que está hecho), de 44 px y a lo ancho', sig?.visible && sig.texto === 'Siguiente: ¿De qué expansión es? →' && sig.href === '/que-expansion' && sig.alto >= 44 && sig.ancho > 300, JSON.stringify(sig))
   const otra = await caja(page, '#qeFinal .rj-salidas .rj-otra')
-  check('  …y debajo «Jugar otra vez», a una partida libre', otra?.visible && /^\/quien-es\?libre=\d+$/.test(otra.href) && otra.texto === 'Jugar otra vez' && otra.alto >= 44, JSON.stringify(otra))
+  check('  …y debajo «Jugar otra vez», a una partida libre', otra?.visible && /^\/quien-es\?libre=\d+$/.test(otra.href) && otra.texto === 'Otra vez' && otra.alto >= 44, JSON.stringify(otra))
   check('  …sin «Volver a los retos» (988)', (await page.locator('#qeFinal .rj-volver-retos').count()) === 0)
-  check('  …y Compartir ya no es el botón grande', (await page.locator('#qeCompartir.btn-secondary').count()) === 1)
+  // Desde la 1552, Compartir es uno de los tres iconos de debajo.
+  check('  …y Compartir ya no es el botón grande', (await page.locator('#qeCompartir.rj-ico').count()) === 1)
   await ctx.close()
 }
 

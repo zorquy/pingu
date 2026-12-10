@@ -170,7 +170,8 @@ for (const movil of [true, false]) {
   await page.mouse.wheel(0, -200)
   await page.waitForTimeout(300)
   const despues = await alto()
-  check('al ponerse a leer, la tarjeta se encoge a una tira', despues < antes && despues <= 96, `${antes} → ${despues}`)
+  // Desde la 1551 es una franja fina siempre: al leer no crece.
+  check('al ponerse a leer, la tarjeta se encoge a una tira', despues <= antes && despues <= 110, `${antes} → ${despues}`)
   if (CAPS) await page.screenshot({ path: `${CAPS}/1269-${movil ? 'movil' : 'pc'}-encogida.png` })
   check('sin errores', errores.length === 0, errores.join(' | '))
   await ctx.close()

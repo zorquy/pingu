@@ -31,11 +31,15 @@ const M = await import(`${RAIZ}/js/mensajes-puro.js`)
   const L = [m('yo', t(1, 17, 0), 'Te he mandado una propuesta de cambio: doy 1 carta', 'v1', 'cambio_propuesta'), m('yo', t(5, 12, 44), 'He anulado la propuesta de cambio.', 'v1', 'cambio_anulado'), m('el', t(30, 11, 36), '¿Cómo pago?'), m('yo', t(30, 12, 3), 'Te he mandado una propuesta de cambio: doy 0 cartas', 'o1', 'cambio_propuesta'), m('el', t(30, 12, 11), 'He aceptado tu propuesta.', 'o1', 'cambio_aceptado'), m('el', t(30, 12, 11), 'Ya tienes mi Bizum para pagarme.', 'o1', 'cambio_cobro'), m('yo', t(30, 14, 43), 'Ya te he pagado 57,06 € por Bizum.', 'o1', 'cambio_pagado'), m('el', t(30, 14, 46), 'Ya me ha llegado lo tuyo.', 'o1', 'cambio_recibido')]
   const r = M.lineasDelHilo(L, 'yo', 'Lauyks')
   const v = (id) => r.get(id) || {}
+  // Desde la 1551 los avisos seguidos del mismo día van en UNA píldora: cada
+  // paso sigue con su frase, dentro de la `pila` de la línea que se ve.
+  const pasos = (rr) => [...rr.values()].filter((l) => !l.oculta).flatMap((l) => l.pila || [l])
+  const paso = (titulo) => pasos(r).find((p) => p.titulo === titulo)
   check('una propuesta pasada se queda en una línea: «Propuesta anulada»', v('x1').oculta && v('x2').pasada && v('x2').titulo === 'Propuesta anulada')
-  check('lo de la misma persona, seguido, en una línea: «Lauyks ha aceptado la propuesta · ha puesto su Bizum»', v('x5').titulo === 'Lauyks ha aceptado la propuesta' && v('x5').extra.join() === 'ha puesto su Bizum' && v('x6').oculta && v('x6').en === 'x5')
-  check('cada frase, como una persona: «Has pagado 57,06 €», «Lauyks ya tiene lo tuyo»', v('x7').titulo === 'Has pagado 57,06 €' && v('x8').titulo === 'Lauyks ya tiene lo tuyo' && v('x4').titulo === 'Has mandado una propuesta')
+  check('lo de la misma persona, seguido, en una línea: «Lauyks ha aceptado la propuesta · ha puesto su Bizum»', paso('Lauyks ha aceptado la propuesta')?.extra.join() === 'ha puesto su Bizum' && v('x6').oculta && !r.get(v('x6').en)?.oculta)
+  check('cada frase, como una persona: «Has pagado 57,06 €», «Lauyks ya tiene lo tuyo»', Boolean(paso('Has pagado 57,06 €') && paso('Lauyks ya tiene lo tuyo') && paso('Has mandado una propuesta')))
   check('que te ha pagado lo DICE quien paga', M.fraseDeEvento('cambio_pagado', { mia: false, nombre: 'Lauyks', texto: 'Ya te he pagado 57,06 € por Bizum.' })[0] === 'Lauyks dice que te ha pagado 57,06 €')
-  check('una contraoferta deja en una línea la propuesta de antes', (() => { const r2 = M.lineasDelHilo([m('el', t(30, 9, 0), 'Te he mandado una propuesta de cambio', 'a', 'cambio_propuesta'), m('yo', t(30, 9, 30), 'He cambiado la propuesta de cambio: doy 1', 'b', 'cambio_propuesta')], 'yo', 'L'); return r2.get(`x${n - 1}`).pasada && r2.get(`x${n - 1}`).titulo === 'Propuesta cambiada por otra' && r2.get(`x${n}`).titulo === 'Has cambiado la propuesta' })())
+  check('una contraoferta deja en una línea la propuesta de antes', (() => { const r2 = M.lineasDelHilo([m('el', t(30, 9, 0), 'Te he mandado una propuesta de cambio', 'a', 'cambio_propuesta'), m('yo', t(30, 9, 30), 'He cambiado la propuesta de cambio: doy 1', 'b', 'cambio_propuesta')], 'yo', 'L'); const ps = pasos(r2); return ps.length === 2 && ps[0].pasada && ps[0].titulo === 'Propuesta cambiada por otra' && ps[1].titulo === 'Has cambiado la propuesta' })())
 }
 
 const SETS = [{ id: 'swsh7', name: 'Cielos Evolutivos', serie_id: 'swsh', market: 'WEST', release_date: '2021-08-27', card_count_official: 203 }, { id: 'sv3pt5', name: '151', serie_id: 'sv', market: 'WEST', release_date: '2023-09-22', card_count_official: 165 }, { id: 'sv2', name: 'Evoluciones en Paldea', serie_id: 'sv', market: 'WEST', release_date: '2023-06-09', card_count_official: 193 }, { id: 'sv8', name: 'Chispas Fulgurantes', serie_id: 'sv', market: 'WEST', release_date: '2024-11-08', card_count_official: 191 }]
@@ -121,9 +125,11 @@ for (const movil of [false, true]) {
   page.on('pageerror', (e) => { if (!/ViewTransition/.test(String(e))) errores.push(String(e).slice(0, 160)) })
   const q = movil ? '[móvil]' : '[PC]'
   const lineas = await page.$$eval('#threadMessages .msg-trato-linea', (ls) => ls.map((l) => ({ t: l.querySelector('.msg-propuesta-texto').textContent.replace(/\s+/g, ' ').trim(), fondo: getComputedStyle(l).backgroundColor, meta: l.querySelectorAll('.msg-meta, [data-delete-msg], [data-report]').length, pasada: l.classList.contains('pasada') })))
-  const textos = lineas.map((l) => l.t)
+  // Lo de antes de cada píldora (1551), en su «+N».
+  const enPila = await page.$$eval('#threadMessages .msg-pila li', (ls) => ls.map((l) => ({ t: l.querySelector('a').textContent.replace(/\s+/g, ' ').trim(), pasada: false })))
+  const textos = [...lineas, ...enPila].map((l) => l.t)
   check(`${q} las líneas de hoy, como personas`, textos.includes('Has mandado una propuesta') && textos.includes('Lauyks ha aceptado la propuesta · ha puesto su Bizum') && textos.includes('Has pagado 57,06 €') && textos.includes('Lauyks ya tiene lo tuyo'), JSON.stringify(textos))
-  check(`${q} lo pasado, una línea por propuesta («Propuesta anulada» ×3)`, lineas.filter((l) => l.pasada).length === 3 && lineas.filter((l) => l.pasada).every((l) => /^Propuesta anulada/.test(l.t)), JSON.stringify(textos))
+  check(`${q} lo pasado, una línea por propuesta («Propuesta anulada» ×3)`, textos.filter((t) => /^Propuesta anulada/.test(t)).length === 3, JSON.stringify(textos))
   check(`${q} sin globo (ni el bloque rosa), sin bandera ni papelera`, lineas.every((l) => l.fondo === 'rgba(0, 0, 0, 0)' && l.meta === 0), JSON.stringify(lineas.map((l) => [l.fondo, l.meta])))
   check(`${q} y sin un día vacío`, await page.$$eval('#threadMessages .msg-dia', (ds) => ds.every((d) => d.nextElementSibling && !d.nextElementSibling.classList.contains('msg-dia'))))
   if (movil) check(`${q} la tarjeta de arriba, sin el estado encima de la carta`, !(await page.locator('.msg-trato .cp-trato-cab .cp-estado').isVisible()))
