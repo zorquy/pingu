@@ -536,6 +536,8 @@ export async function initNavbar() {
   // La velocidad de verdad (SCHEMA 821): una visita de cada cuatro.
   import('./vitales.js').then((m) => m.medirVitales()).catch(() => {})
   import('./en-linea.js').then(({ latidoEnLinea }) => latidoEnLinea()).catch(() => {})
+  // El check de creador junto a cada nombre enlazado (1559).
+  import('./marca-creador.js').then((m) => m.vigilarCreadores()).catch(() => {})
   renderNavUser(session).catch(() => {})
   if (deTienda && conBarra) {
     import('./tienda-marco.js').then((m) => m.montarMarcoDeTienda()).catch(() => {})

@@ -106,6 +106,20 @@ function miniHtml(carta, f, titulo = '') {
 
 const setDe = (carta) => (carta ? [nombreDeSet(carta.tcg_sets) || carta.set_id, carta.local_id].filter(Boolean).join(' · ') : '')
 
+// El nombre de la otra persona lleva SIEMPRE a su perfil (1559, PINGU: «cuando
+// clicas al nombre no te lleva a su usuario»). Dentro de un `summary` el enlace
+// navega sin abrir ni cerrar el trato.
+function nombreEnlace(p, texto = nombreDePersona(p)) {
+  return p?.username || p?.id ? `<a class="cp-nombre" href="${escapeHtml(profileUrl(p))}">${escapeHtml(texto)}</a>` : escapeHtml(texto)
+}
+// «Cambio con Misty», con «Misty» enlazado.
+function tituloHtml(o, yo, p) {
+  const n = nombreDePersona(p)
+  const t = tituloDe(o, yo, n)
+  const i = t.lastIndexOf(n)
+  return i < 0 ? escapeHtml(t) : `${escapeHtml(t.slice(0, i))}${nombreEnlace(p, n)}${escapeHtml(t.slice(i + n.length))}`
+}
+
 function avatarHtml(p, clase = 'mini-avatar') {
   return `<span class="${clase}" style="${avatarStyle(p)}">${p?.avatar_url ? '' : escapeHtml(getInitial(nombreDePersona(p)))}</span>`
 }
@@ -1158,14 +1172,14 @@ export function tarjetaHtml(o, { yo, otro, cartaDe, miDir = null, misCobros = nu
         ${o.estado === 'aceptada' ? `<ul class="cp-quien" aria-label="Quién confirma qué">${filaQuien(escapeHtml(nombre), recibeEl, yaEl)}${filaQuien('Tú', recibo, yaYo)}</ul>` : ''}
       </div>
     </div>`
-  const cab = `<header class="cp-t-cab"><b>${escapeHtml(tituloDe(o, yo, nombre))}${o.version > 1 ? ` · ${o.version}.ª versión` : ''}</b><span class="cp-estado">${escapeHtml(est.texto)}</span></header>`
+  const cab = `<header class="cp-t-cab"><b>${tituloHtml(o, yo, otro)}${o.version > 1 ? ` · ${o.version}.ª versión` : ''}</b><span class="cp-estado">${escapeHtml(est.texto)}</span></header>`
   if (o.estado === 'enviada' && o.para === yo) {
     return recibidaHtml(o, { yo, nombre, das, recibes, dinero, cartaDe, eligeEnvio, envioVenta, cadaUno, pagaEnvio, pagoYo, envioP, anterior, cab, detalles, est, tipo,
       aceptar: acciones.match(/<button[^>]*data-cp-accion="aceptar"[\s\S]*?<\/button>/)?.[0] || '',
       resto: `${direccionEnTarjetaHtml(o, { yo, nombre, miDir })}${cobroEnTarjetaHtml(o, { yo, nombre, misCobros })}` })
   }
   return `<article class="cp-tarjeta tono-${est.tono} cp-tipo-${tipo}" data-oferta="${escapeHtml(o.id)}">
-    <header class="cp-t-cab"><b>${escapeHtml(tituloDe(o, yo, nombre))}${o.version > 1 ? ` · ${o.version}.ª versión` : ''}</b><span class="cp-estado">${escapeHtml(est.texto)}</span></header>
+    <header class="cp-t-cab"><b>${tituloHtml(o, yo, otro)}${o.version > 1 ? ` · ${o.version}.ª versión` : ''}</b><span class="cp-estado">${escapeHtml(est.texto)}</span></header>
     ${reciboHtml({ das, recibes, dasDinero: recibeEl.dinero, recibesDinero: recibo.dinero, cartaDe })}
     ${conPasos ? pasosHtml(o, yo, nombre, otro) : ''}
     <div class="cp-t-ahora tono-${est.tono}">
@@ -1685,7 +1699,7 @@ function tratosEnTarjetasHtml(vivas, pasadas, { yo, estado, otroDe, toca, primer
       <dialog class="cp-trato-dialogo cp-tipo-${tipoDe(o.items || [], yo)}" aria-labelledby="ofertaT-${escapeHtml(o.id)}">
         <header class="cp-dlg-cab">
           <a class="cp-dlg-quien" href="${escapeHtml(profileUrl(p))}">${avatarHtml(p)}</a>
-          <span class="cp-dlg-texto"><b id="ofertaT-${escapeHtml(o.id)}">${escapeHtml(tituloDe(o, yo, nombreDePersona(p)))}${o.version > 1 ? ` · ${o.version}.ª versión` : ''}</b><small>${escapeHtml(haceCuanto(o.updated_at || o.created_at))}<span class="cp-dlg-conf" data-confianza="${escapeHtml(p.id)}"></span></small></span>
+          <span class="cp-dlg-texto"><b id="ofertaT-${escapeHtml(o.id)}">${tituloHtml(o, yo, p)}${o.version > 1 ? ` · ${o.version}.ª versión` : ''}</b><small>${escapeHtml(haceCuanto(o.updated_at || o.created_at))}<span class="cp-dlg-conf" data-confianza="${escapeHtml(p.id)}"></span></small></span>
           <span class="cp-estado tono-${est.tono}">${escapeHtml(est.texto)}</span>
           ${estaViva(o) ? botonAyudaHtml(o, yo, nombreDePersona(p)) : ''}
           ${masHtml(o, yo, nombreDePersona(p))}
@@ -1721,7 +1735,7 @@ function tratosEnTarjetasHtml(vivas, pasadas, { yo, estado, otroDe, toca, primer
         : `<span class="cp-linea-ver cp-trato-verbo">${escapeHtml(VERBO[accion] || 'Verlo')}</span>`
     return `<details class="cp-linea cp-trato cp-tipo-${tipo}${toca(o) ? ' cp-toca' : ''}" id="oferta-${escapeHtml(o.id)}">
       <summary>
-        <span class="cp-trato-cab"><span class="cp-trato-quien"><b>${escapeHtml(nombreDePersona(p))}</b><small>${escapeHtml([como, haceCuanto(o.updated_at || o.created_at)].filter(Boolean).join(' · '))}</small></span><span class="cp-trato-tipo">${TIPO_CORTO[tipo]}</span>${conEstado ? `<span class="cp-estado tono-${est.tono}">${escapeHtml(est.texto)}</span>` : ''}</span>
+        <span class="cp-trato-cab"><span class="cp-trato-quien"><b>${nombreEnlace(p)}</b><small>${escapeHtml([como, haceCuanto(o.updated_at || o.created_at)].filter(Boolean).join(' · '))}</small></span><span class="cp-trato-tipo">${TIPO_CORTO[tipo]}</span>${conEstado ? `<span class="cp-estado tono-${est.tono}">${escapeHtml(est.texto)}</span>` : ''}</span>
         <span class="cp-trato-lados">${verRecibes ? ladoDeTratoHtml('Recibes', recibes, queRecibe(o, yo).dinero, estado.cartaDe) : ladoDeTratoHtml('Das', das, queRecibe(o, p.id).dinero, estado.cartaDe)}</span>
         ${(conEstado ? rutaConNombresHtml : (ps, at) => rutaHtml(ps, p, { clase: 'cp-t-ruta cp-trato-pasos', atributos: at }))(pasosT, `role="img" aria-label="${ahora ? `Paso ${pasosT.indexOf(ahora) + 1} de ${pasosT.length}: ${escapeHtml(ahora.titulo)}` : `${pasosT.filter((x) => x.estado === 'si').length} de ${pasosT.length} pasos hechos`}"`)}
         <span class="cp-trato-pie"><small>${pie}</small>${hacer}</span>
@@ -1750,7 +1764,7 @@ function tratosEnTarjetasHtml(vivas, pasadas, { yo, estado, otroDe, toca, primer
     const das = (o.items || []).filter((it) => it.quien === yo)
     const recibes = (o.items || []).filter((it) => it.quien !== yo)
     return `<details class="cp-hist${o.estado === 'hecha' ? ' cp-hist-hecho' : ''}" id="oferta-${escapeHtml(o.id)}">
-      <summary>${avatarHtml(p)}<span class="cp-hist-quien"><b>${escapeHtml(nombreDePersona(p))}</b><small>${escapeHtml(como(o))}</small></span><span class="cp-hist-cosas" aria-hidden="true">${lado(das, queRecibe(o, p.id).dinero)}<span class="cp-hist-flecha">⇄</span>${lado(recibes, queRecibe(o, yo).dinero)}</span><span class="cp-estado tono-${est.tono}">${escapeHtml(est.texto)}</span><small class="cp-hist-dia">${escapeHtml(fecha(o.updated_at || o.created_at))}</small></summary>
+      <summary>${avatarHtml(p)}<span class="cp-hist-quien"><b>${nombreEnlace(p)}</b><small>${escapeHtml(como(o))}</small></span><span class="cp-hist-cosas" aria-hidden="true">${lado(das, queRecibe(o, p.id).dinero)}<span class="cp-hist-flecha">⇄</span>${lado(recibes, queRecibe(o, yo).dinero)}</span><span class="cp-estado tono-${est.tono}">${escapeHtml(est.texto)}</span><small class="cp-hist-dia">${escapeHtml(fecha(o.updated_at || o.created_at))}</small></summary>
       ${dialogo(o, p, est)}
     </details>`
   }
@@ -1888,7 +1902,7 @@ export async function pintarMisCambios(caja, { sesion, tarjetas = false } = {}) 
       const p = otroDe(o)
       const est = estadoDe(o, yo, nombreDePersona(p))
       return `<details class="cp-linea${toca(o) ? ' cp-toca' : ''}" id="oferta-${escapeHtml(o.id)}"${toca(o) ? ' open' : ''}>
-        <summary>${avatarHtml(p)}<span class="cp-linea-texto"><b>${escapeHtml(tituloDe(o, yo, nombreDePersona(p)))}</b><small>${escapeHtml(resumenDe(o, yo))}</small>${est.frase ? `<small class="cp-linea-frase">${escapeHtml(est.frase)}</small>` : ''}</span><span class="cp-estado tono-${est.tono}">${escapeHtml(est.texto)}</span><span class="cp-linea-ver" aria-hidden="true">Ver</span></summary>
+        <summary>${avatarHtml(p)}<span class="cp-linea-texto"><b>${tituloHtml(o, yo, p)}</b><small>${escapeHtml(resumenDe(o, yo))}</small>${est.frase ? `<small class="cp-linea-frase">${escapeHtml(est.frase)}</small>` : ''}</span><span class="cp-estado tono-${est.tono}">${escapeHtml(est.texto)}</span><span class="cp-linea-ver" aria-hidden="true">Ver</span></summary>
         <div class="cp-con"><a class="cp-con-quien" href="${escapeHtml(profileUrl(p))}">${avatarHtml(p)}<span>${escapeHtml(nombreDePersona(p))}</span></a>${o.conversacion ? `<a class="link-btn" href="/mensajes.html?c=${escapeHtml(o.conversacion)}">Escribirle</a>` : ''}</div>${tarjetaHtml(o, { yo, otro: p, cartaDe: estado.cartaDe, miDir: estado.miDir, misCobros: estado.misCobros, precios: estado.precios, anterior: anteriorDe(estado, o) })}
       </details>`
     }).join('')}

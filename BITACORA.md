@@ -4,6 +4,25 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-11 (797) — PINGU-Claude (1559 — El nombre lleva a su perfil; el check de creador en toda la web)
+
+**Hecho**: (1) en los tratos, el nombre de la otra persona es un enlace a su
+perfil: la fila de «En curso», «Los anteriores» (los tratos ya hechos), el
+título del pop-up y la tarjeta (`nombreEnlace` y `tituloHtml` en
+`js/cambio-propuesta.js`; dentro de un `summary` navega sin abrir el trato).
+(2) `js/marca-creador.js`: pide UNA vez la lista de creadores (media hora en
+`sessionStorage`) y pone un check pequeño (`.creador-check-mini`, en
+`components.css`) junto a cada enlace a `/usuario/<nombre>` con texto, también
+en lo que se pinte después (vigilante). Lo arranca `app.js` en todas las páginas.
+
+**Ficheros**: `js/cambio-propuesta.js`, `js/marca-creador.js` (nuevo),
+`js/app.js`, `css/components.css`, `SCHEMA.md`, `normas/comunidad.md`,
+`novedades.json`. Prueba: `test-tanda-1559-pantalla.mjs`.
+
+**Pendiente**: sin SQL. Quedan sin enlace, a propósito: las sugerencias de
+«Nuevo mensaje» (tocarlas abre la conversación) y el «último mensaje de X» del
+foro (toda la fila ya es un enlace al hilo).
+
 ## 2026-12-11 (796) — PINGU-Claude (1558 — Creadores, más sencillo; las noticias no cuentan)
 
 **Hecho**: segunda vuelta de /creadores (PINGU: «no se ve los creadores como

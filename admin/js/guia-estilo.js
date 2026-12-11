@@ -56,7 +56,7 @@ export const APARTADOS = [
   { id: 'navegar', titulo: 'Iconos para moverse', donde: '1514: el icono de un chip que sigue diciendo su nombre (`.seg-ico-chico`), el título de un tramo (`.tramo-ico`), los datos (`datoHtml`, `barrasDeNivel` de js/datos-icono.js), las migas (`migasHtml`, js/migas.js), la sala del foro (`iconoDeSala`) y el pie (js/pie-iconos.js)' },
   { id: 'chapas', titulo: 'Chapas de una carta', donde: 'estado, gradeo, versión e idioma: sus funciones, en toda la web' },
   { id: 'tipos', titulo: 'Tipos de torneo', donde: 'js/chapa-tipo.js, `chapaTipoHtml` (1462): un color por tipo (`--tipo-*`), siempre con icono y texto; lo que se pulsa sigue en `--acento`' },
-  { id: 'nombres', titulo: 'Nombres con rango', donde: 'js/rangos.js, `atributosDeRango`' },
+  { id: 'nombres', titulo: 'Nombres con rango', donde: 'js/rangos.js, `atributosDeRango`. Un nombre va SIEMPRE enlazado a su perfil, y el check de creador lo pone solo js/marca-creador.js (1559)' },
   { id: 'juego', titulo: 'El panel de juego', donde: '`.panel-juego` y las fichas `--juego-*` (1404): SOLO el escenario de Jugar (el cara a cara, «Tu combate», las pantallas que celebran); lo de alrededor, con las tarjetas del tema' },
   { id: 'vacio', titulo: 'Una pantalla vacía', donde: 'js/vacio.js, `vacioHtml` (1325)' },
   { id: 'avisos', titulo: 'Avisos y pop-ups', donde: 'js/toast.js, `showToast`; `.modal-overlay` en components.css' },

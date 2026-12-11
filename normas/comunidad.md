@@ -674,7 +674,12 @@
   `js/creadores.js`) es SOLO la lista (1558, PINGU: «no se ve los creadores
   como tal»): una tarjeta por creador sin portadas, el de la semana
   (`deLaSemana`, sin guardar nada) con su chapita y el primero. Lo que ha hecho
-  cada uno vive en su perfil; aquí solo se cuenta. Un sitio nuevo donde salga
-  un creador pinta el mismo check; un post nuevo de otra red entra en
+  cada uno vive en su perfil; aquí solo se cuenta. El check sale SOLO en toda la
+  web (1559, `js/marca-creador.js`) junto a cada enlace a `/usuario/<nombre>`
+  con texto: un sitio nuevo donde salga un nombre lo ENLAZA a su perfil y ya
+  lleva el check (si pinta el suyo grande, `.creador-check`, no se repite;
+  `data-sin-check` lo quita). Un nombre de usuario lleva SIEMPRE a su perfil
+  (PINGU: «cuando clicas al nombre no te lleva a su usuario»), salvo que toda
+  la fila ya sea un enlace a otra cosa; un post nuevo de otra red entra en
   `ENLACE_DE_POST` y en el `check` de la migración a la vez.
 

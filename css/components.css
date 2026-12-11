@@ -3194,3 +3194,7 @@ body.portada-compacta .page-content {
   color: var(--acento);
   vertical-align: -2px;
 }
+
+/* El check de creador que pone js/marca-creador.js junto a cada nombre (1559). */
+.creador-check-mini { display: inline-grid; width: 14px; height: 14px; margin-left: 4px; border-radius: 50%; background: var(--pink); color: var(--blanco-fijo); vertical-align: -2px; place-items: center; }
+.creador-check-mini svg { width: 9px; height: 9px; }

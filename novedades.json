@@ -33,6 +33,7 @@
     }
   ],
   "entradas": [
+    { "fecha": "2026-12-11", "tipo": "mejora", "texto": "En tus cambios, el nombre de la otra persona ahora te lleva a su perfil, también en los tratos que ya has hecho. Y los creadores llevan su check junto al nombre en toda la web: el foro, Gente, los tratos…", "enlace": "/mi-coleccion?ver=cambios" },
     { "fecha": "2026-12-11", "tipo": "mejora", "texto": "Creadores, más sencillo: una tarjeta por creador con su foto, sus temas, sus redes y lo que lleva hecho, y el de la semana marcado y el primero. Las noticias de PokeDoc ya no cuentan como de quien las escribe.", "enlace": "/creadores" },
     { "fecha": "2026-12-11", "tipo": "nuevo", "texto": "Comunidad → Creadores: las cuentas de cartas que colaboran con PokeDoc, con el creador de la semana, lo último que han hecho con PokeDoc y todos sus perfiles.", "enlace": "/creadores" },
     { "fecha": "2026-12-11", "tipo": "nuevo", "texto": "Ya puedes poner tu Instagram, X, TikTok y YouTube en tu perfil, desde «Editar perfil». Y los creadores llevan su check junto al nombre y una pestaña con lo que hacen con PokeDoc.", "enlace": "/perfil" },

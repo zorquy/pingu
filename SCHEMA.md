@@ -55231,6 +55231,28 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1559 — El nombre lleva a su perfil; el check de creador en toda la web
+
+- PINGU: «el check de creador de contenido debería verse en todos los lados…
+  en cualquier sitio donde salga el nombre» y «siempre que aparezca un nombre
+  de usuario, debería llevarte a tu perfil… en cruces, los cruces que yo ya he
+  hecho… cuando clicas al nombre no te lleva a su usuario».
+- `js/cambio-propuesta.js`: `nombreEnlace(p)` (`a.cp-nombre` a `profileUrl`) y
+  `tituloHtml(o, yo, p)` («Cambio con <a>Misty</a>»). Van en `.cp-trato-quien`
+  (En curso), `.cp-hist-quien` (Los anteriores), el título del pop-up y el de
+  `tarjetaHtml`. Un enlace dentro de `summary` navega sin el `toggle`.
+- `js/marca-creador.js` (lo arranca `app.js` tras `en-linea.js`): `creadores()`
+  pide `user_profiles.username` con `is_creator` (sin la columna, nada) y lo
+  guarda 30 min en `sessionStorage` (`pd-creadores`); `marcar()` recorre los
+  `a[href*="/usuario/"]` con texto (más de una letra: la inicial de una foto no
+  cuenta) y mete `.creador-check-mini` en su `b`/`strong`/`[class*=nombre]` o al
+  final. Salta los que ya llevan `.creador-check` (perfil, /creadores) y los
+  marcados con `data-sin-check`. Un `MutationObserver` repasa lo que se pinte.
+  Es una imagen con `title` (no el botón con texto del perfil): dentro de un
+  enlace no puede ir nada que se enfoque.
+- `css/components.css`: `.creador-check-mini` (14 px, rosa).
+- Prueba: `test-tanda-1559-pantalla.mjs`.
+
 ## Tanda 1558 — Creadores, más sencillo; las noticias no cuentan
 
 - PINGU vio /creadores con datos de verdad: «hay tantas cosas en esta pantalla
