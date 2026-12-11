@@ -46,9 +46,10 @@ console.log('── 1. Tu perfil en el PC ──')
   // La cabecera ancha y, debajo de las pestañas, la columna de la derecha (cambios).
   const col = await page.evaluate(() => {
     const r = (s) => document.querySelector(s).getBoundingClientRect()
-    return { hero: Math.round(r('#profileHero').width), cuerpoR: r('.perfil-cuerpo').right, trL: r('#perfilTrueque').left, pegada: getComputedStyle(document.querySelector('.perfil-lado')).position }
+    return { hero: Math.round(r('#profileHero').width), cuerpo: Math.round(r('.perfil-cuerpo').width), tr: Math.round(r('#perfilTrueque').width), lado: document.querySelectorAll('.perfil-lado').length, dentro: Boolean(document.querySelector('#ptab-resumen > #perfilTrueque')) }
   })
-  check('la cabecera a lo ancho; cambios en la columna de la derecha, quieta', col.hero > 1000 && col.trL > col.cuerpoR && col.pegada === 'sticky', JSON.stringify(col))
+  // 1560 (PINGU eligió la A de «Perfil, otra vuelta»): una columna; cambios, una banda del Resumen.
+  check('la cabecera a lo ancho; cambios, una banda del Resumen a todo el ancho (1560: sin columna derecha)', col.hero > 1000 && col.lado === 0 && col.dentro && col.tr >= col.cuerpo - 2, JSON.stringify(col))
   // 1555: el nivel con su icono y su color en el avatar; la racha junto al @.
   const cab = await page.evaluate(() => ({
     nivel: document.getElementById('btnLevelInfo')?.title,
@@ -77,10 +78,10 @@ console.log('── 2. Tu perfil en el móvil ──')
 {
   const { ctx, page, errores } = await abrir('/perfil.html', true)
   check('sin errores', errores.length === 0, errores.join(' | '))
-  // 1555: quién es con sus cifras, las pestañas justo debajo, lo de la pestaña y
-  // la tarjeta de cambios al final del Resumen.
-  const orden = await page.evaluate(() => ['#profileHero', '#profileTabs', '#perfilResumen', '#perfilTrueque'].map((s) => Math.round(document.querySelector(s).getBoundingClientRect().top)))
-  check('en una columna: quién es, las pestañas, el Resumen y la tarjeta de cambios', orden.every((y, i) => i === 0 || y > orden[i - 1]), orden.join(' < '))
+  // 1555: quién es con sus cifras y las pestañas justo debajo; desde la 1560,
+  // la tarjeta de cambios es una banda del Resumen, ANTES de la vitrina.
+  const orden = await page.evaluate(() => ['#profileHero', '#profileTabs', '#perfilTrueque', '#perfilResumen .pr-bloque[data-pr="vitrina"]'].map((s) => Math.round(document.querySelector(s).getBoundingClientRect().top)))
+  check('en una columna: quién es, las pestañas, la banda de cambios y la vitrina', orden.every((y, i) => i === 0 || y > orden[i - 1]), orden.join(' < '))
   check('  …sin desbordar de lado', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
   const enFila = await page.evaluate(() => new Set([...document.querySelectorAll('#perfilCifras .pc-cifra')].filter((c) => c.getBoundingClientRect().width > 0).map((c) => Math.round(c.getBoundingClientRect().top))).size === 1)
   check('  …las cuatro cifras en UNA fila', enFila)
