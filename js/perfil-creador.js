@@ -1,22 +1,25 @@
 // La pestaña «Con PokeDoc» de un creador (tanda 1556): sus posts con PokeDoc
-// (enlace a su red y portada) junto a sus guías y noticias, de más nueva a más
-// vieja; en la tuya, el cuadro para colgar uno. Y el bloque del Resumen, que en
-// un creador va el primero. Lo que pinta se lee de la base: sin la migración
-// 1556 la consulta de posts falla y se queda en sus guías y noticias.
+// (enlace a su red y portada) junto a sus guías, de más nueva a más vieja; en
+// la tuya, el cuadro para colgar uno. Y el bloque del Resumen, que en un
+// creador va el primero. Las NOTICIAS no entran (1558, PINGU: «se han escrito
+// como equipo»): las firma quien las escribe, pero habla PokeDoc. Sin la
+// migración 1556 la consulta de posts falla y se queda en sus guías.
 import { supabase } from './supabase.js'
 import { escapeHtml } from './html.js'
 import { icons } from './icons.js'
 import { rutaDeArticulo, cuandoFue } from './articulos.js'
 import { redDeEnlace, ENLACE_DE_POST } from './perfil-redes.js'
 
+export const esNoticia = (g) => g?.kind === 'news'
+
 export async function cosasConPokedoc(userId, { limite = 30 } = {}) {
   const [posts, articulos] = await Promise.all([
     supabase.from('creador_posts').select('id, enlace, titulo, portada, publicado_el, created_at').eq('user_id', userId).order('publicado_el', { ascending: false }).limit(limite).then((r) => (r.error ? [] : r.data || []), () => []),
-    supabase.from('guides').select('slug, title, kind, cover_image, published_at').eq('author_id', userId).eq('review_status', 'approved').order('published_at', { ascending: false }).limit(limite).then((r) => (r.error ? [] : r.data || []), () => []),
+    supabase.from('guides').select('slug, title, kind, cover_image, published_at').eq('author_id', userId).eq('review_status', 'approved').order('published_at', { ascending: false }).limit(limite * 3).then((r) => (r.error ? [] : r.data || []), () => []),
   ])
   const todo = [
     ...posts.map((p) => ({ tipo: 'post', id: p.id, titulo: p.titulo, href: p.enlace, portada: p.portada, fecha: p.publicado_el || p.created_at, red: redDeEnlace(p.enlace) })),
-    ...articulos.map((g) => ({ tipo: g.kind === 'news' ? 'noticia' : 'guia', titulo: g.title, href: rutaDeArticulo(g.kind, g.slug), portada: g.cover_image, fecha: g.published_at })),
+    ...articulos.filter((g) => !esNoticia(g)).map((g) => ({ tipo: 'guia', titulo: g.title, href: rutaDeArticulo(g.kind, g.slug), portada: g.cover_image, fecha: g.published_at })),
   ]
   return todo.sort((a, b) => String(b.fecha || '').localeCompare(String(a.fecha || '')))
 }
@@ -53,7 +56,7 @@ let enganchado = false
 export async function pintarConPokedoc(caja, { userId, propia = false } = {}) {
   if (!caja || !userId) return []
   const items = await cosasConPokedoc(userId)
-  const vacio = propia ? 'Aquí saldrá lo que hagas con PokeDoc: tus posts, tus guías y tus noticias.' : 'Todavía no ha colgado nada con PokeDoc.'
+  const vacio = propia ? 'Aquí saldrá lo que hagas con PokeDoc: tus posts y tus guías.' : 'Todavía no ha colgado nada con PokeDoc.'
   caja.innerHTML = `${propia ? formularioHtml() : ''}${items.length ? listaHtml(items, { borrar: propia }) : `<p class="empty-state">${vacio}</p>`}`
   if (propia && !enganchado) {
     enganchado = true

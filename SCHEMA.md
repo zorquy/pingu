@@ -55231,6 +55231,24 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1558 — Creadores, más sencillo; las noticias no cuentan
+
+- PINGU vio /creadores con datos de verdad: «hay tantas cosas en esta pantalla
+  que no se ve los creadores como tal… demasiadas imágenes», y que las noticias
+  que firma «se han escrito como equipo». Eligió la A de la segunda vuelta.
+- `js/creadores.js`: solo la rejilla de tarjetas (`tarjetaHtml`: `.cr-ban`,
+  `.cr-foto`, `.cr-quien` con `checkHtml`, `.cr-bio`, `.cr-temas`, `.cr-pie` con
+  redes y `cuentaHtml`, «N guías · N posts ›» a `perfil#conpokedoc`). El de la
+  semana (`deLaSemana`) lleva `.cr-semana` y va el primero. `datos()` ya solo
+  cuenta (pide `user_id`/`author_id` y fecha, no títulos ni portadas).
+- `js/perfil-creador.js`: `esNoticia` (kind `news`) fuera de `cosasConPokedoc`;
+  pide `limite * 3` artículos para que las noticias filtradas no se coman las
+  guías. Una noticia habla PokeDoc aunque la firme alguien.
+- `css/creadores.css`: la cabecera `.cr-cab` de una línea en todas partes y
+  `.cr-unete` (solo PC). Los chips usan `aria-pressed` (la pieza común no pinta
+  `active`).
+- Prueba: `test-tanda-1558-pantalla.mjs`.
+
 ## Tanda 1557 — Comunidad → Creadores
 
 PINGU eligió lo recomendado de «Perfil y Creadores» (página de creadores). Usa

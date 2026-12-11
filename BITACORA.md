@@ -4,6 +4,26 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-11 (796) — PINGU-Claude (1558 — Creadores, más sencillo; las noticias no cuentan)
+
+**Hecho**: segunda vuelta de /creadores (PINGU: «no se ve los creadores como
+tal… demasiadas imágenes»; eligió la A). Cabecera de una línea en todas partes
+(en el PC, «¿Haces contenido? Únete» a la derecha), fuera el destacado grande,
+«Lo último» y las portadas: una tarjeta por creador (banner fino, foto, nombre
+con check, frase, temas, redes, Seguir y «N guías · N posts ›», que lleva a su
+`#conpokedoc`). El de la semana es una chapita en su tarjeta y va el primero.
+Las NOTICIAS ya no cuentan como contenido del creador (PINGU: «se han escrito
+como equipo»): ni aquí ni en «Con PokeDoc» del perfil (`esNoticia` en
+`js/perfil-creador.js`); en Noticias siguen firmadas igual. El chip «Todos»
+ahora sí sale marcado (usaba `active`, que la pieza común no pinta).
+
+**Ficheros**: `js/creadores.js`, `css/creadores.css`, `creadores.html`,
+`js/perfil-creador.js`, `SCHEMA.md`, `normas/comunidad.md`, `novedades.json`.
+Pruebas: `test-tanda-1558-pantalla.mjs` (nueva), `test-tanda-1557-pantalla.mjs`
+(adaptada).
+
+**Pendiente**: nada de esta tanda. Sin SQL.
+
 ## 2026-12-11 (795) — PINGU-Claude (1557 — Comunidad → Creadores)
 
 **Hecho**: página nueva /creadores (Comunidad → Creadores, en el menú de las 53

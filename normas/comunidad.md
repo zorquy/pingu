@@ -666,12 +666,15 @@
   (`checkHtml` de `js/perfil-redes.js`, con su texto al pasar o tocar) y la
   pestaña «Con PokeDoc» (`js/perfil-creador.js`): sus posts (`creador_posts`,
   enlace a SU red y portada en el cubo `creadores`, en su carpeta) junto a sus
-  guías y noticias, que ya llevan su `author_id`. Las redes de CUALQUIERA van en
+  guías, que ya llevan su `author_id` (las NOTICIAS no, 1558: habla PokeDoc
+  aunque las firme alguien; `esNoticia`). Las redes de CUALQUIERA van en
   el perfil como nombre de cuenta (`red_*`, nunca una dirección: la arma
   `REDES`) y son UN elemento que `colocarRedes` mueve: al lado del nombre en el
   móvil, al final de las cifras en el PC. Comunidad → Creadores (`/creadores`,
-  `js/creadores.js`) es la lista: el de la semana (`deLaSemana`, sin guardar
-  nada), lo último con PokeDoc y todos con sus temas. Un sitio nuevo donde salga
+  `js/creadores.js`) es SOLO la lista (1558, PINGU: «no se ve los creadores
+  como tal»): una tarjeta por creador sin portadas, el de la semana
+  (`deLaSemana`, sin guardar nada) con su chapita y el primero. Lo que ha hecho
+  cada uno vive en su perfil; aquí solo se cuenta. Un sitio nuevo donde salga
   un creador pinta el mismo check; un post nuevo de otra red entra en
   `ENLACE_DE_POST` y en el `check` de la migración a la vez.
 

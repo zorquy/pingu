@@ -33,6 +33,7 @@
     }
   ],
   "entradas": [
+    { "fecha": "2026-12-11", "tipo": "mejora", "texto": "Creadores, más sencillo: una tarjeta por creador con su foto, sus temas, sus redes y lo que lleva hecho, y el de la semana marcado y el primero. Las noticias de PokeDoc ya no cuentan como de quien las escribe.", "enlace": "/creadores" },
     { "fecha": "2026-12-11", "tipo": "nuevo", "texto": "Comunidad → Creadores: las cuentas de cartas que colaboran con PokeDoc, con el creador de la semana, lo último que han hecho con PokeDoc y todos sus perfiles.", "enlace": "/creadores" },
     { "fecha": "2026-12-11", "tipo": "nuevo", "texto": "Ya puedes poner tu Instagram, X, TikTok y YouTube en tu perfil, desde «Editar perfil». Y los creadores llevan su check junto al nombre y una pestaña con lo que hacen con PokeDoc.", "enlace": "/perfil" },
     { "fecha": "2026-12-11", "tipo": "mejora", "texto": "Tu perfil, más sencillo: tu nivel con su icono y su color alrededor de tu foto, tus cifras en una fila y las pestañas justo debajo, que se quedan arriba al bajar. En el móvil caben todas, con «Más» para el resto.", "enlace": "/perfil" },
