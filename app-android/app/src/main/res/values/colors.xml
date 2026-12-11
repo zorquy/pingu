@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Los de css/style.css: el azul navy (#1e5175) arriba, como el theme_color del
+     manifest; abajo, el fondo de la barra del móvil en claro y en oscuro. -->
+<resources>
+    <color name="barraArriba">#1E5175</color>
+    <color name="barraArribaOscuro">#0B1219</color>
+    <color name="barraAbajo">#FFFFFF</color>
+    <color name="barraAbajoOscuro">#1A2733</color>
+    <color name="fondoArranque">#1E5175</color>
+    <color name="fondoIcono">#1E5175</color>
+</resources>

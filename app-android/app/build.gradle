@@ -1,0 +1,36 @@
+// La app de Android de PokeDoc es una «Trusted Web Activity»: abre pokedoc.es a
+// pantalla completa con el Chrome del móvil. No lleva copia de la web, así que
+// cada push le llega sin reinstalar; el APK solo cambia por el icono, el nombre
+// o los colores. La llave de firma NUNCA va en el repo: se firma fuera
+// (ver ../LEEME.md).
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'es.pokedoc.app'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'es.pokedoc.app'
+        minSdk 24
+        targetSdk 35
+        versionCode 1
+        versionName '0.1-pruebas'
+    }
+
+    buildTypes {
+        release { minifyEnabled false }
+    }
+
+    // La revisión de lint baja medio Maven para una app que es una sola actividad
+    // de una librería de Google: no aporta y hace la compilación frágil.
+    lint { checkReleaseBuilds false }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0'
+}
