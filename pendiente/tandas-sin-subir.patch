@@ -1,4 +1,4 @@
-From cde586a5b39321df5798e44c9c2e3b892ba03506 Mon Sep 17 00:00:00 2001
+From 64be66714d83c3d136695ed1a5a46293cb43b7c9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 11 Dec 2026 23:31:19 +0000
 Subject: [PATCH] =?UTF-8?q?1562=20=E2=80=94=20El=20perfil=20en=20cuatro=20?=
@@ -15,18 +15,18 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
 ---
  BITACORA.md            |  27 +++++++
- SCHEMA.md              |  34 +++++++++
- css/perfil.css         |  53 ++++++++------
- js/perfil-cabecera.js  |  33 ++++-----
- js/perfil-pestanias.js | 160 +++++++++++++++++------------------------
- js/perfil-trueque.js   |  17 +++--
+ SCHEMA.md              |  36 +++++++++
+ css/perfil.css         |  54 ++++++++------
+ js/perfil-cabecera.js  |  33 +++------
+ js/perfil-pestanias.js | 163 +++++++++++++++++------------------------
+ js/perfil-trueque.js   |  17 ++++-
  js/perfil.js           |   1 +
  js/usuario.js          |   1 +
  normas/comunidad.md    |  43 ++++-------
  novedades.json         |   1 +
  perfil.html            |  78 ++++++++------------
  usuario.html           |  78 +++++++++-----------
- 12 files changed, 260 insertions(+), 266 deletions(-)
+ 12 files changed, 266 insertions(+), 266 deletions(-)
 
 diff --git a/BITACORA.md b/BITACORA.md
 index 42d3706d..004ca1dc 100644
@@ -67,10 +67,10 @@ index 42d3706d..004ca1dc 100644
  
  **Hecho**: PINGU: «que en el editor de la noticia haya… firmada por la gente del
 diff --git a/SCHEMA.md b/SCHEMA.md
-index 65f32670..edf3b65c 100644
+index 65f32670..48261f3d 100644
 --- a/SCHEMA.md
 +++ b/SCHEMA.md
-@@ -55231,6 +55231,40 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
+@@ -55231,6 +55231,42 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
  canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
  jugadores con la migración 1438 en el PostgreSQL local.
  
@@ -106,16 +106,18 @@ index 65f32670..edf3b65c 100644
 +  acentos de cada sección), la pestaña activa subrayada en su color, redes sin
 +  caja, `.pt-rep` con fondo; en el PC «Proponer» de la tarjeta se esconde (va
 +  arriba, 1273).
++- `ptab-cambios` espera a la vitrina (`.vitrina-lista` en `.perfil-cuerpo`, la pone
++  `vitrinaLista`): antes, la vitrina al llegar lo empujaba (CLS 0,107 en /perfil).
 +- Prueba: `test-tanda-1562-pantalla.mjs`.
 +
  ## Tanda 1561 — Una noticia firmada como creador de contenido
  
  - PINGU: una noticia la firma el equipo (no cuenta como del creador, 1558), pero
 diff --git a/css/perfil.css b/css/perfil.css
-index a66e0f69..89601ed4 100644
+index a66e0f69..f1d8f2a6 100644
 --- a/css/perfil.css
 +++ b/css/perfil.css
-@@ -2657,27 +2657,36 @@ html.con-barra-movil .perfil-rejilla > .perfil-pestanas { overflow: visible; }
+@@ -2657,27 +2657,37 @@ html.con-barra-movil .perfil-rejilla > .perfil-pestanas { overflow: visible; }
  .pe-redes legend { margin-bottom: var(--e-xs); font-weight: 700; }
  .pe-red { display: grid; grid-template-columns: 24px minmax(0, 1fr); align-items: center; gap: var(--e-sm); color: var(--text-mid); }
  
@@ -150,6 +152,7 @@ index a66e0f69..89601ed4 100644
 +.perfil-rejilla > .perfil-pestanas .tab-btn.pest-grupo { flex: 1 1 0; justify-content: center; }
 +.perfil-cuerpo > .tab-panel.active ~ .tab-panel.active { margin-top: var(--e-lg); }
 +.grupo-cab .perfil-cifras { margin: 0; }
++.perfil-cuerpo:not(.vitrina-lista) > #ptab-cambios { display: none !important; }
 +.grupo-cifras .pc-cifra[hidden] { display: none; }
 +/* Las redes, en iconos sin caja al final de quién es. */
 +#heroInfo .perfil-redes { display: flex; flex-wrap: wrap; gap: 0; margin: var(--e-xs) 0 0 calc(var(--e-sm) * -1); }
@@ -224,7 +227,7 @@ index aca423c0..9c42bb23 100644
 +  }
  }
 diff --git a/js/perfil-pestanias.js b/js/perfil-pestanias.js
-index 24ef640f..64b7b4b9 100644
+index 24ef640f..e8d750bf 100644
 --- a/js/perfil-pestanias.js
 +++ b/js/perfil-pestanias.js
 @@ -3,39 +3,58 @@ import { icons } from './icons.js'
@@ -297,7 +300,7 @@ index 24ef640f..64b7b4b9 100644
    const btn = botonDe(nombre)
    if (!btn) return
    btn.querySelector('.pest-cuenta')?.remove()
-@@ -44,47 +63,52 @@ export function contarPestania(nombre, n) {
+@@ -44,47 +63,55 @@ export function contarPestania(nombre, n) {
    chapa.className = 'pest-cuenta'
    chapa.textContent = n > 99 ? '99+' : String(n)
    btn.appendChild(chapa)
@@ -314,6 +317,9 @@ index 24ef640f..64b7b4b9 100644
 -  const pedida = nombreReal(pedidaEnDireccion())
 -  if (visible && !laHaTocado && (pedida === 'vitrina' || (!pedida && !hayResumen() && (conCartas || propia)))) abrirPestania('vitrina')
 +  conCartas = Boolean(hay)
++  // Lo de Cambios espera a la vitrina, que va encima: si sale antes, la vitrina
++  // al llegar lo empuja (un salto, 1526).
++  document.querySelector('.perfil-cuerpo')?.classList.add('vitrina-lista')
 +  refrescarGrupos()
 +  abrirLaQueTengaAlgo({ aunqueVacia: true })
  }
@@ -371,7 +377,7 @@ index 24ef640f..64b7b4b9 100644
      if (ic && !btn.querySelector('.pest-ic')) btn.insertAdjacentHTML('afterbegin', `<span class="pest-ic" aria-hidden="true">${ic(15)}</span>`)
    }
  }
-@@ -95,83 +119,27 @@ export function montarPestanias({ alAbrir: cb, propia: esMia = false } = {}) {
+@@ -95,83 +122,27 @@ export function montarPestanias({ alAbrir: cb, propia: esMia = false } = {}) {
    ponerIconos(caja)
    alAbrir = cb
    propia = esMia
