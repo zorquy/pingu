@@ -2362,3 +2362,304 @@ button.perfil-logro-destacado,
 @media (max-width: 999px) {
   .perfil-esperando .perfil-cuerpo { visibility: hidden; }
 }
+
+/* ── El perfil más sencillo (1555, PINGU eligió lo recomendado de «Perfil y
+   Creadores»): el nivel en el avatar, una fila de cifras y las pestañas justo
+   debajo de la cabecera. SCHEMA 1555. */
+.profile-hero-avatar-wrap.con-nivel { position: relative; isolation: isolate; }
+.profile-hero-avatar-wrap.con-nivel::before {
+  position: absolute;
+  z-index: -1;
+  inset: -6px;
+  border-radius: 50%;
+  background: conic-gradient(var(--nivel) var(--nivel-pct), var(--border) 0);
+  content: '';
+}
+.con-nivel .profile-hero-avatar { box-shadow: 0 0 0 4px var(--white); }
+/* El botón mide 44 para el dedo (la 312); el círculo que se ve es su ::before,
+   de 36 (32 en el móvil, 48 en el PC). */
+.perfil-nivel-ico {
+  position: absolute;
+  z-index: 1;
+  right: -8px;
+  bottom: -8px;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--blanco-fijo);
+  cursor: pointer;
+  place-items: center;
+}
+.perfil-nivel-ico::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 4px;
+  border: 3px solid var(--white);
+  border-radius: 50%;
+  background: var(--nivel);
+}
+.nivel-especial .perfil-nivel-ico::before { background: linear-gradient(135deg, #fde68a, #eab308 55%, #b45309); }
+.nivel-especial::before { background: conic-gradient(#eab308 100%, #eab308 0); }
+/* Con el lápiz de tu foto: el nivel abajo, el lápiz arriba. */
+#heroAvatarWrap .profile-hero-avatar-edit { top: -2px; bottom: auto; }
+.perfil-arroba { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--e-xs); }
+.perfil-nivel-nombre,
+.perfil-racha-linea { display: inline-flex; align-items: center; gap: var(--e-xs); font-weight: 700; }
+/* El nombre en el color del texto (se lee en claro y en oscuro: un amarillo de
+   Campeón sobre blanco no llega al contraste); el color del nivel, en su icono. */
+.perfil-nivel-nombre { color: var(--text); }
+.perfil-nivel-nombre svg { color: var(--nivel); }
+.perfil-racha-linea { color: var(--warning); }
+.profile-bio { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+/* El esqueleto de la bio guarda sus dos líneas: si guardara una, al llegar la
+   bio de verdad la fila de cifras y todo lo de abajo bajarían (la 1526). */
+.profile-bio.perfil-esq { min-height: 2lh; }
+
+/* La fila de cifras (cartas, torneos, logros, seguidores). */
+.perfil-cifras {
+  display: flex;
+  margin: var(--e-md) var(--e-lg) 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--white);
+}
+.perfil-cifras-js { display: contents; }
+.pc-cifra {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 56px;
+  padding: var(--e-sm) var(--e-xs);
+  border: 0;
+  border-left: 1px solid var(--border);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.perfil-cifras > :first-child .pc-cifra:first-child,
+.perfil-cifras-js:empty + .pc-cifra { border-left: 0; }
+.pc-cifra[hidden] { display: none; }
+.pc-cifra b { font-family: var(--font-display); font-size: var(--t-lg); line-height: 1.1; }
+.pc-cifra small { overflow: hidden; max-width: 100%; color: var(--text-mid); font-size: var(--t-xs); text-overflow: ellipsis; white-space: nowrap; }
+.pc-cifra:hover { background: var(--ice); }
+.perfil-cifras .pc-cifra:first-child { border-radius: var(--radius-lg) 0 0 var(--radius-lg); }
+.perfil-cifras > .pc-cifra:last-of-type { border-radius: 0 var(--radius-lg) var(--radius-lg) 0; }
+
+/* Las pestañas, pegadas debajo de la cabecera y quietas al bajar: subrayadas,
+   con su icono, y en el móvil cinco a lo ancho («Más» lleva el resto). */
+.perfil-rejilla > .perfil-pestanas {
+  position: sticky;
+  z-index: 4;
+  top: 64px;
+  display: flex;
+  gap: var(--e-xs);
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0 var(--e-sm);
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: var(--bg);
+}
+.perfil-rejilla > .perfil-pestanas .tab-btn,
+.perfil-rejilla > .perfil-pestanas .tab-btn.active {
+  margin-bottom: -1px;
+  padding: 0 var(--e-sm);
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--text-mid);
+  font-weight: 700;
+}
+.perfil-rejilla > .perfil-pestanas .tab-btn.active { border-bottom-color: var(--acento); color: var(--text); }
+.perfil-rejilla > .perfil-pestanas .tab-btn:hover { background: none; color: var(--text); }
+.perfil-rejilla > .perfil-pestanas .tab-btn.en-mas { display: none; }
+.pest-mas[hidden] { display: none; }
+.pest-mas-menu {
+  position: absolute;
+  z-index: 6;
+  top: 100%;
+  right: var(--e-sm);
+  display: flex;
+  flex-direction: column;
+  min-width: 200px;
+  padding: var(--e-xs);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--white);
+  box-shadow: var(--shadow-lg);
+}
+.pest-mas-menu[hidden] { display: none; }
+.pest-mas-menu button {
+  display: flex;
+  align-items: center;
+  gap: var(--e-sm);
+  min-height: 44px;
+  padding: 0 var(--e-md);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+}
+.pest-mas-menu button:hover { background: var(--ice); }
+.pest-mas-menu .pest-cuenta { margin-left: auto; }
+.perfil-rejilla > .perfil-cuerpo { padding-top: var(--e-md); }
+
+@media (min-width: 1000px) {
+  .perfil-rejilla > .perfil-pestanas { grid-column: 1 / -1; padding: 0 var(--e-md); }
+  .perfil-rejilla > .perfil-pestanas .tab-btn { min-height: 48px; font-size: var(--t-md); }
+  .perfil-rejilla .perfil-cifras { width: max-content; max-width: calc(100% - var(--e-xl) * 2); margin: 0 var(--e-xl) var(--e-lg); }
+  .perfil-rejilla .pc-cifra { flex: 0 0 auto; padding: var(--e-sm) var(--e-xl); }
+  .perfil-rejilla .profile-hero-body { padding-bottom: var(--e-md); }
+  .perfil-rejilla .con-nivel::before { inset: -8px; }
+  .perfil-rejilla .perfil-nivel-ico { right: 4px; bottom: 4px; width: 48px; height: 48px; }
+  .perfil-rejilla .perfil-nivel-ico::before { inset: 0; border-width: 4px; }
+  .perfil-rejilla .perfil-nivel-ico svg { width: 22px; height: 22px; }
+  .perfil-rejilla #heroAvatarWrap .profile-hero-avatar-edit { top: 6px; right: 6px; }
+}
+
+@media (max-width: 999px) {
+  .perfil-rejilla > .perfil-pestanas { order: 1; }
+  /* Debajo de lo de la pestaña: en un creador, lo primero es «Con PokeDoc». */
+  .perfil-rejilla > .perfil-cuerpo { order: 2; }
+  .perfil-lado .perfil-trueque { order: 3; }
+  /* La tarjeta de cambios va con el Resumen, no encima de cada pestaña. */
+  .perfil-rejilla:has(#ptab-resumen:not(.active)) .perfil-lado .perfil-trueque { display: none; }
+  /* Y espera al Resumen: si sale antes, se pinta justo bajo las pestañas y el
+     Resumen, al llegar, la empuja hacia abajo (un salto, la 1526). */
+  .perfil-rejilla:has(#perfilResumen > .skeleton:only-child) .perfil-lado .perfil-trueque { display: none; }
+  .perfil-lado .perfil-trueque { margin-top: var(--e-md); }
+}
+
+@media (max-width: 599px) {
+  .perfil-rejilla > .perfil-pestanas { top: 70px; margin-inline: calc(var(--e-md) * -1); width: auto; padding: 0; gap: 0; }
+  .perfil-rejilla > .perfil-pestanas .tab-btn,
+  .perfil-rejilla > .perfil-pestanas .tab-btn.active {
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 0;
+    min-width: 0;
+    min-height: 56px;
+    padding: var(--e-xs) 0;
+    font-size: var(--t-2xs);
+  }
+  .perfil-rejilla > .perfil-pestanas .pest-ic svg { width: 20px; height: 20px; }
+  .perfil-rejilla > .perfil-pestanas .tab-btn .pest-cuenta { display: none; }
+  .perfil-cifras { margin: var(--e-md) var(--e-md) 0; }
+  /* La de otra persona, como la tuya (deja el modo compacto de la 1167: ahora
+     las pestañas van justo debajo y lo que vienes a ver ya no empieza abajo). */
+  .perfil-ajena .profile-hero-banner,
+  .perfil-ajena .profile-hero-banner-vacio { height: 96px; }
+  .perfil-ajena .profile-hero-body { grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: var(--e-sm) var(--e-md); padding: 0 var(--e-md); }
+  .perfil-ajena .profile-hero-avatar-wrap { grid-row: 1; grid-column: 1; margin-top: -40px; }
+  .perfil-ajena .profile-hero-avatar { width: 80px; height: 80px; font-size: var(--t-2xl); }
+  .perfil-ajena .perfil-acciones { grid-row: 1; grid-column: 2; justify-content: flex-end; margin: 0; }
+  .perfil-ajena .perfil-acciones > * { flex: 0 1 auto; }
+  .perfil-ajena .profile-hero-info { display: block; grid-row: 2; grid-column: 1 / -1; }
+  .perfil-ajena .profile-hero-info h1 { font-size: var(--t-xl); }
+  .perfil-ajena .perfil-arroba { margin-top: var(--e-xs); font-size: var(--t-sm); }
+  #heroAvatarWrap .perfil-nivel-ico { right: -10px; bottom: -10px; }
+  #heroAvatarWrap .perfil-nivel-ico::before { inset: 6px; }
+  #heroAvatarWrap .perfil-nivel-ico svg { width: 16px; height: 16px; }
+}
+/* La fila de pestañas del perfil no se desliza (caben cinco), así que no
+   recorta: el menú de «Más» cuelga de ella (movil.css le pone overflow-y). */
+html.con-barra-movil .perfil-rejilla > .perfil-pestanas { overflow: visible; }
+
+/* ── Creadores (1556): el check, las redes y «Con PokeDoc». SCHEMA 1556. ── */
+.creador-check {
+  position: relative;
+  display: inline-grid;
+  width: 22px;
+  height: 22px;
+  margin-left: var(--e-xs);
+  border-radius: 50%;
+  background: var(--pink);
+  color: var(--blanco-fijo);
+  vertical-align: middle;
+  place-items: center;
+  cursor: help;
+}
+.creador-check svg { width: 14px; height: 14px; stroke-width: 3.4; }
+.creador-check-tip {
+  position: absolute;
+  z-index: 8;
+  bottom: calc(100% + var(--e-sm));
+  left: 50%;
+  display: none;
+  width: max-content;
+  max-width: 240px;
+  padding: var(--e-sm) var(--e-md);
+  border-radius: var(--radius-md);
+  background: var(--text);
+  box-shadow: var(--shadow-lg);
+  color: var(--bg);
+  font-size: var(--t-xs);
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: left;
+  transform: translateX(-50%);
+}
+.creador-check-tip b { display: block; font-size: var(--t-sm); }
+.creador-check:hover .creador-check-tip,
+.creador-check:focus .creador-check-tip { display: block; }
+.perfil-nombre { flex-wrap: wrap; }
+.perfil-redes { display: inline-flex; gap: var(--e-xs); margin-left: auto; }
+.perfil-red {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--white);
+  color: var(--text);
+  place-items: center;
+}
+.perfil-red:hover { border-color: var(--pink); color: var(--pink); }
+.perfil-cifras > .perfil-redes { align-items: center; margin: 0; padding: 0 var(--e-md); border-left: 1px solid var(--border); }
+@media (pointer: coarse) { .perfil-red { min-width: 44px; min-height: 44px; } }
+
+/* La lista de «Con PokeDoc»: portada, título y su chapa (post, noticia, guía). */
+.cpk-lista { display: flex; flex-direction: column; gap: var(--e-sm); margin: 0; padding: 0; list-style: none; }
+.cpk-fila { display: flex; align-items: center; gap: var(--e-sm); padding: var(--e-sm); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--white); }
+.cpk-enlace { display: grid; flex: 1 1 auto; grid-template-columns: 72px minmax(0, 1fr); align-items: center; gap: var(--e-md); min-width: 0; color: var(--text); text-decoration: none; }
+.cpk-portada { display: grid; overflow: hidden; width: 72px; height: 72px; border-radius: var(--radius-md); background: var(--ice); color: var(--text-mid); place-items: center; }
+.cpk-portada img { width: 100%; height: 100%; object-fit: cover; }
+.cpk-t { display: flex; flex-direction: column; gap: var(--e-xs); min-width: 0; }
+.cpk-t b { overflow: hidden; font-family: var(--font-display); font-size: var(--t-md); line-height: 1.25; text-overflow: ellipsis; }
+.cpk-t small { display: flex; align-items: center; gap: var(--e-sm); color: var(--text-mid); font-size: var(--t-xs); }
+.cpk-chapa { padding: 0 var(--e-sm); border-radius: var(--radius-pill); background: var(--pink-bg); color: var(--pink); font-weight: 800; }
+.cpk-chapa[data-chapa='noticia'] { background: var(--ice); color: var(--navy); }
+.cpk-chapa[data-chapa='guia'] { background: var(--success-bg); color: var(--success); }
+.cpk-borrar { display: grid; flex: 0 0 auto; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--text-mid); place-items: center; }
+.cpk-borrar.cpk-seguro { background: var(--danger-bg); color: var(--danger); }
+.cpk-nuevo { display: flex; flex-direction: column; gap: var(--e-sm); margin: 0 0 var(--e-lg); padding: var(--e-lg); border: 1px dashed var(--border-strong); border-radius: var(--radius-lg); }
+.cpk-nuevo h3 { margin: 0; font-size: var(--t-lg); }
+.cpk-nuevo .subtext { margin: 0; }
+.cpk-campo { display: flex; flex-direction: column; gap: var(--e-xs); font-size: var(--t-sm); font-weight: 700; }
+.cpk-campo input { min-height: 44px; font-size: var(--t-md); }
+.cpk-error { margin: 0; color: var(--danger); font-size: var(--t-sm); }
+.cpk-error[hidden] { display: none; }
+.cpk-nuevo .btn-primary { align-self: flex-start; }
+.pr-conpokedoc .cpk-portada { width: 56px; height: 56px; }
+.pr-conpokedoc .cpk-enlace { grid-template-columns: 56px minmax(0, 1fr); }
+
+/* Las redes en «Editar perfil». */
+.pe-redes { display: flex; flex-direction: column; gap: var(--e-sm); margin: 0; padding: 0; border: 0; }
+.pe-redes legend { margin-bottom: var(--e-xs); font-weight: 700; }
+.pe-red { display: grid; grid-template-columns: 24px minmax(0, 1fr); align-items: center; gap: var(--e-sm); color: var(--text-mid); }

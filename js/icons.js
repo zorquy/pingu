@@ -115,6 +115,12 @@ export const icons = {
   chevronLeft: (size) => icon('<polyline points="15 18 9 12 15 6"></polyline>', size),
   chevronRight: (size) => icon('<polyline points="9 18 15 12 9 6"></polyline>', size),
   paperclip: (size) => icon('<path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>', size),
+  // Las redes de un perfil (1556): Instagram, TikTok y YouTube, de trazo como el resto.
+  instagram: (size) => icon('<rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.5" cy="6.5" r="1" fill="currentColor"></circle>', size),
+  tiktok: (size) => icon('<path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"></path><path d="M14 3c.5 2.5 2.5 4.5 5 4.8"></path>', size),
+  youtube: (size) => icon('<rect x="2" y="5" width="20" height="14" rx="4"></rect><path d="M10 9l5 3-5 3z" fill="currentColor"></path>', size),
+  // El check de creador (1556): el círculo lo pone su chapa; aquí, la marca.
+  check: (size) => icon('<polyline points="5 12 10 17 19 7"></polyline>', size),
   camera: (size) => icon('<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle>', size),
   x: (size) => icon('<line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line>', size),
   arrowUpLeft: (size) => icon('<line x1="17" y1="17" x2="7" y2="7"></line><polyline points="7 17 7 7 17 7"></polyline>', size),

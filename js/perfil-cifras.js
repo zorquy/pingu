@@ -1,5 +1,4 @@
 import { escapeHtml } from './html.js'
-import { icons } from './icons.js'
 import { fotosDe, imgDeFoto, engancharCadena } from './fotos-cadena.js'
 
 // La colección entera de alguien, en la vista con buscador y filtros (944).
@@ -7,28 +6,22 @@ export const urlDeColeccion = (username) => `/mi-coleccion?u=${encodeURIComponen
 
 const n = (v) => (typeof v === 'number' && Number.isFinite(v) ? v.toLocaleString('es-ES', { useGrouping: 'always' }) : '—')
 
-export function cifrasHtml({ cartas = null, guias = null, servido = null, torneos = null, propia = false, coleccion = '', privada = false } = {}) {
-  const conServido = typeof servido === 'number' && servido > 0
-  const losa = (seccion, icono, valor, rotulo, { href = '', ver = '', title = '', nota = '' } = {}) => {
-    const dentro = `<span class="perfil-losa-dib" aria-hidden="true">${icono}</span><span class="perfil-losa-t"><span class="rotulo">${rotulo}</span><span class="valor">${valor}</span>${nota}</span>`
+// La fila de cifras de la cabecera (1555, PINGU: «demasiadas cosas»): cartas y
+// torneos aquí; los logros y los seguidores los pone la cabecera en su celda
+// (`franjaLogros`, `btnShowFollowers`). Las guías van en su pestaña.
+export function cifrasHtml({ cartas = null, torneos = null, propia = false, coleccion = '', privada = false } = {}) {
+  const celda = (clave, valor, rotulo, { href = '', ver = '', title = '' } = {}) => {
+    const dentro = `<b>${valor}</b><small>${rotulo}</small>`
     const t = title ? ` title="${escapeHtml(title)}"` : ''
-    const attrs = `class="perfil-cifra perfil-losa" data-losa="${seccion}"${t}`
+    const attrs = `class="pc-cifra" data-cifra="${clave}"${t}`
     if (href) return `<a ${attrs} href="${escapeHtml(href)}">${dentro}</a>`
     if (ver) return `<button type="button" ${attrs} data-ver="${ver}">${dentro}</button>`
-    return `<div ${attrs}>${dentro}</div>`
+    return `<span ${attrs}>${dentro}</span>`
   }
-  const notaServido = conServido ? `<small class="perfil-cifra-nota">${icons.sprout(12)} le han servido a ${n(servido)}</small>` : ''
-  return (
-    (privada && !propia
-      ? losa('cartas', icons.cards(20), '—', 'Cartas', { nota: '<small class="perfil-losa-sub">colección privada</small>' })
-      : losa('cartas', icons.cards(20), n(cartas), 'Cartas', { href: propia ? '/mi-coleccion' : coleccion, nota: `<small class="perfil-losa-sub">en ${propia ? 'tu' : 'su'} colección</small>` })) +
-    losa('aprender', icons.bookOpen(20), n(guias), 'Guías', {
-      ver: 'guides',
-      title: conServido ? (servido === 1 ? 'A 1 persona le han servido sus guías' : `A ${n(servido)} personas les han servido sus guías`) : '',
-      nota: notaServido || '<small class="perfil-losa-sub">publicadas</small>',
-    }) +
-    losa('jugar', icons.trophy(20), n(torneos), 'Torneos', { ver: 'torneos', nota: '<small class="perfil-losa-sub">jugados</small>' })
-  )
+  const cartasCelda = privada && !propia
+    ? celda('cartas', '—', 'cartas', { title: 'Colección privada' })
+    : celda('cartas', n(cartas), cartas === 1 ? 'carta' : 'cartas', { href: propia ? '/mi-coleccion' : coleccion })
+  return cartasCelda + celda('torneos', n(torneos), torneos === 1 ? 'torneo' : 'torneos', { ver: 'torneos' })
 }
 
 export function ponerCartasEnLosa(lote, vitrina) {

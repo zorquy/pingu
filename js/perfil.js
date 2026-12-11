@@ -7,9 +7,10 @@ import { MOSTRAR_PLANES } from './planes.js'
 import { getAllAchievements, contributorTier, levelLadderHtml, tierLadderHtml } from './gamification.js'
 import { servidoDeAutor } from './guias-servido.js'
 import { sugerenciasPendientes, resolverSugerencia } from './guide-suggestions.js'
-import { montarPestanias, contarPestania, abrirLaQueTengaAlgo, abrirPestania, vitrinaLista } from './perfil-pestanias.js'
+import { montarPestanias, contarPestania, abrirLaQueTengaAlgo, abrirPestania, vitrinaLista, pestaniaLista } from './perfil-pestanias.js'
 import { pintarTorneosDe } from './perfil-torneos.js'
-import { pintarFranja, ponerLogrosEnFranja, arrobaHtml, medalleroHtml, pintarSocial } from './perfil-cabecera.js'
+import { pintarFranja, ponerLogrosEnFranja, arrobaHtml, medalleroHtml, pintarSocial, colocarRedes, ponerCifraCreador } from './perfil-cabecera.js'
+import { esCreador, checkHtml, redesHtml, REDES, conRedes, nombreDeCuenta, TEMAS } from './perfil-redes.js'
 import { showToast } from './toast.js'
 import { vistaVigilada, claveDeVista } from './ultima-vista.js'
 import { cifrasHtml, contarCartasYTorneos, ponerCartasEnLosa } from './perfil-cifras.js'
@@ -54,14 +55,15 @@ async function loadProfile(session, { fresco = false } = {}) {
     <!-- El nombre es el <h1> de la página desde la tanda 313: era
          la única pantalla del sitio sin ninguno, y el título de una
          ficha de persona es la persona. -->
-    <div class="perfil-nombre"><h1>${escapeHtml(name)}${MOSTRAR_PLANES && profile?.is_pro ? ' <span class="badge badge-pro">Pro</span>' : ''}</h1><span id="rangoHueco"></span></div>
-    ${arrobaHtml(profile?.username, profile?.created_at)}
+    <div class="perfil-nombre"><h1>${escapeHtml(name)}${MOSTRAR_PLANES && profile?.is_pro ? ' <span class="badge badge-pro">Pro</span>' : ''}${esCreador(profile) ? checkHtml() : ''}</h1><span id="rangoHueco"></span>${redesHtml(profile) ? `<span class="perfil-redes" id="perfilRedes">${redesHtml(profile)}</span>` : ''}</div>
+    ${arrobaHtml(profile?.username, profile?.created_at, { xp, racha: profile?.current_streak })}
     ${profile?.bio ? `<p class="profile-bio">${escapeHtml(profile.bio)}</p>` : ''}`
 
-  // El nivel y la racha, en la franja de debajo (1273).
-  pintarFranja({ xp, racha: profile?.current_streak })
-  // Sin la franja (un HTML guardado de antes que el JS) no hay botón (1386).
-  document.getElementById('btnLevelInfo')?.addEventListener('click', () => openModal(levelLadderHtml(xp)))
+  // El nivel, en el avatar con su icono y su color (1555); la racha va en la línea del @.
+  pintarFranja({ xp })
+  colocarRedes()
+  const btnNivel = document.getElementById('btnLevelInfo')
+  if (btnNivel) btnNivel.onclick = () => openModal(levelLadderHtml(xp))
 
   return profile
 }
@@ -81,10 +83,13 @@ async function loadStats(session, profile) {
   const tier = contributorTier(approvedGuidesCount || 0)
 
   const lote = document.getElementById('profileStats')
-  lote.innerHTML = cifrasHtml({ cartas, guias: approvedGuidesCount ?? null, servido, torneos, propia: true })
+  lote.innerHTML = cifrasHtml({ cartas, torneos, propia: true })
   for (const b of lote.querySelectorAll('[data-ver]')) b.addEventListener('click', () => abrirPestania(b.dataset.ver))
   // Si la vitrina llegó antes que las cifras, sus cartas a la losa ya (1270).
   ponerCartasEnLosa(lote, document.getElementById('perfilVitrina'))
+  ponerCifraCreador()
+  // Tus guías, en su pestaña (1555: ya no tienen cifra en la cabecera).
+  contarPestania('guides', approvedGuidesCount || 0)
 
   const hueco = document.getElementById('rangoHueco')
   if (hueco && approvedGuidesCount > 0) {
@@ -495,6 +500,20 @@ document.getElementById('btnEditProfile')?.addEventListener('click', () => {
       <p class="subtext" id="peUsernameError" style="margin:0; color:var(--danger); display:none;">Ese nombre de usuario ya está en uso, prueba con otro.</p>
     </div>
     <div class="form-group"><label>Sobre ti</label><textarea id="peBio" placeholder="Cuéntanos algo sobre ti...">${escapeHtml(currentProfile?.bio || '')}</textarea></div>
+    ${
+      conRedes(currentProfile)
+        ? `<fieldset class="form-group pe-redes"><legend>Tus redes</legend><p class="subtext">Salen en tu perfil. Pon tu nombre de usuario o el enlace a tu perfil.</p>
+      ${REDES.map((r) => `<label class="pe-red">${icons[r.icono](18)}<span class="sr-only">${r.nombre}</span><input id="pe_${r.col}" value="${escapeHtml(currentProfile?.[r.col] || '')}" placeholder="${r.nombre}" autocomplete="off" autocapitalize="none" spellcheck="false" /></label>`).join('')}
+    </fieldset>`
+        : ''
+    }
+    ${
+      esCreador(currentProfile)
+        ? `<fieldset class="form-group pe-temas"><legend>De qué hablas</legend><p class="subtext">Para que te encuentren en Comunidad → Creadores.</p>
+      <div class="pe-temas-chips">${TEMAS.map((t) => `<label class="chip"><input type="checkbox" value="${t.id}" ${(currentProfile?.creador_temas || []).includes(t.id) ? 'checked' : ''} /> ${t.nombre}</label>`).join('')}</div>
+    </fieldset>`
+        : ''
+    }
     <div class="form-group">
       <label>Firma del foro</label>
       <p class="subtext" style="margin:0 0 6px;">Sale al pie de tus mensajes del foro. El mismo editor que los mensajes:
@@ -586,6 +605,19 @@ document.getElementById('btnEditProfile')?.addEventListener('click', () => {
       showcase_achievement: document.getElementById('peShowcase').value || null,
     }
 
+    // Las redes (1556): el nombre de la cuenta, aunque peguen el enlace entero.
+    if (conRedes(currentProfile)) {
+      for (const r of REDES) {
+        const cuenta = nombreDeCuenta(r, document.getElementById(`pe_${r.col}`)?.value)
+        if (cuenta === null) {
+          showToast(`Esa cuenta de ${r.nombre} no parece buena: pon tu nombre de usuario.`)
+          return
+        }
+        payload[r.col] = cuenta || null
+      }
+    }
+    if (esCreador(currentProfile)) payload.creador_temas = [...document.querySelectorAll('.pe-temas input:checked')].map((i) => i.value)
+
     const { sanitizeRichText } = await import('./richtext-format.js')
     const firmaLimpia = sanitizeRichText(firmaHtml || '')
     const firmaTexto = firmaLimpia.replace(/<[^>]*>/g, '').trim()
@@ -628,19 +660,33 @@ async function contarMisTorneos(session) {
   contarPestania('torneos', count || 0)
 }
 
+function montarConPokedoc(userId, propia) {
+  pestaniaLista('conpokedoc', true)
+  return import('./perfil-creador.js')
+    .then((m) =>
+      m.pintarConPokedoc(document.getElementById('perfilConPokedoc'), { userId, propia }).then((items) => {
+        ponerCifraCreador(items.length)
+        return m.bloqueResumenHtml(items)
+      })
+    )
+    .catch(() => '')
+}
+
 async function init() {
   const session = await requireAuth()
   if (!session) return
   currentSession = session
-  vistaVigilada(claveDeVista('perfil', session.user.id), ['heroInfo', 'franjaNivel', 'heroAvatar', 'profileStats', 'perfilTrueque', 'followersCount', 'followingCount', 'achievementsCount', 'achievementsGrid', 'myGuidesList'], { atributos: ['heroBanner', 'heroAvatar'] })
+  vistaVigilada(claveDeVista('perfil', session.user.id), ['heroInfo', 'btnLevelInfo', 'franjaLogros', 'heroAvatar', 'profileStats', 'perfilTrueque', 'followersCount', 'followingCount', 'achievementsCount', 'achievementsGrid', 'myGuidesList'], { atributos: ['heroBanner', 'heroAvatar', 'heroAvatarWrap'] })
 
   const profile = await loadProfile(session)
   import('./perfil-trueque.js').then((m) => m.montarTrueque(document.getElementById('perfilTrueque'), { persona: { ...(currentProfile || {}), id: session.user.id }, sesion: session, propia: true })).catch(() => {})
-  import('./invitar.js').then((m) => m.montarTarjetaInvitar(document.getElementById('perfilInvitar'), { perfil: { ...(currentProfile || {}), id: session.user.id }, uid: session.user.id })).catch(() => { const c = document.getElementById('perfilInvitar'); if (c && !c.childElementCount) c.hidden = true })
+  // «Invita a tus amigos» ya no va en el perfil (1555): está en el menú «Tú» y en Ajustes.
   import('./perfil-cambios.js').then((m) => m.pintarCambiosDe(document.getElementById('perfilCambios'), { ...(currentProfile || {}), id: session.user.id }, session, { propia: true })).catch(() => {})
   import('./perfil-coleccion.js').then((m) => m.pintarColeccionDe(document.getElementById('perfilColeccion'), { ...(currentProfile || {}), id: session.user.id }, { propia: true, avisar: showToast })).catch(() => {})
+  // Un creador (1556): su pestaña «Con PokeDoc», su cifra y, en el Resumen, lo primero.
+  const conPokedoc = esCreador(currentProfile) ? montarConPokedoc(session.user.id, true) : ''
   const resumen = import('./perfil-resumen.js')
-  resumen.then((m) => m.pintarResumen(document.getElementById('perfilResumen'), { userId: session.user.id, propia: true, logros: currentProfile?.achievements || [] })).catch(() => {})
+  resumen.then((m) => m.pintarResumen(document.getElementById('perfilResumen'), { userId: session.user.id, propia: true, logros: currentProfile?.achievements || [], arriba: conPokedoc })).catch(() => {})
   import('./vitrina.js')
     .then((m) => m.montarVitrina(document.getElementById('perfilVitrina'), session.user.id, { propia: true, avisar: showToast, usuario: currentProfile?.username || '', nombre: currentProfile?.display_name || currentProfile?.username || '' }))
     .then((r) => {

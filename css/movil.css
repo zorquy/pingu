@@ -290,6 +290,7 @@
      dejaban una franja por la que se leía el texto de detrás. */
   .mc-rotulo-pegado,
   .glosario-mandos,
+  .perfil-rejilla > .perfil-pestanas,
   .av-chips,
   .com-chips,
   .nv-filtros {
@@ -297,6 +298,7 @@
   }
   html.bm-escondidas .mc-rotulo-pegado,
   html.bm-escondidas .glosario-mandos,
+  html.bm-escondidas .perfil-rejilla > .perfil-pestanas,
   html.bm-escondidas :is(.av-chips, .com-chips, .nv-filtros) {
     top: 0;
   }

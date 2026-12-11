@@ -1,30 +1,8 @@
-import { levelProgress, levelBadgeHtml, LEVEL_THRESHOLDS } from './gamification.js'
-import { milesXp } from './niveles.js'
+import { milesXp, nivelDeXp, NIVELES } from './niveles.js'
 import { icons } from './icons.js'
 import { escapeHtml } from './html.js'
 import { avatarStyle, getInitial, profileUrl } from './app.js'
 import { abrirPestania } from './perfil-pestanias.js'
-
-// Puro: el botón del nivel (tocarlo abre la escalera, `btnLevelInfo`).
-export function nivelDeFranjaHtml(xp = 0) {
-  const p = levelProgress(Number(xp) || 0)
-  const i = LEVEL_THRESHOLDS.findIndex((l) => l.level === p.level)
-  const sig = LEVEL_THRESHOLDS[i + 1]
-  const cifra = sig ? `${milesXp(xp)} / ${milesXp(sig.min)} XP` : `${milesXp(xp)} XP`
-  const falta = sig ? `${milesXp(sig.min - xp)} XP para ${sig.level}` : 'Nivel máximo'
-  return `<button type="button" class="pf-nivel-btn" id="btnLevelInfo" title="Ver los niveles">
-      <span class="pf-rotulo">Nivel</span>
-      <span class="pf-nivel-l">${levelBadgeHtml(p.level)}<b>${cifra}</b><span class="pf-falta">${escapeHtml(falta)}</span></span>
-      <span class="pf-barra" aria-hidden="true"><i style="--pct:${sig ? p.pct : 100}"></i></span>
-    </button>`
-}
-
-// La racha solo si la hay: un «0 días» no cuenta nada (como en la hoja «Tú»).
-export function rachaDeFranjaHtml(racha = 0) {
-  const dias = Number(racha) || 0
-  if (dias <= 0) return ''
-  return `<span class="pf-rotulo">Racha</span><b class="pf-grande perfil-racha">${icons.flame(18)}${dias.toLocaleString('es-ES')} <em>${dias === 1 ? 'día' : 'días'}</em></b>`
-}
 
 // «En PokeDoc desde marzo de 2026», de la fecha de alta; sin fecha, nada.
 export function desdeTexto(iso) {
@@ -33,27 +11,60 @@ export function desdeTexto(iso) {
   return `En PokeDoc desde ${d.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })}`
 }
 
-// La línea de debajo del nombre: «@pingu · En PokeDoc desde marzo de 2026».
-export function arrobaHtml(username, creado) {
-  const partes = [username ? `@${escapeHtml(username)}` : '', desdeTexto(creado)].filter(Boolean)
-  return partes.length ? `<p class="perfil-arroba">${partes.join('<span aria-hidden="true"> · </span>')}</p>` : ''
+// El nivel de una XP con lo que pinta el perfil (1555): su nombre, color e
+// icono (los de niveles.js), cuánto lleva hacia el siguiente y la frase.
+export function nivelDePerfil(xp = 0) {
+  const total = Number(xp) || 0
+  const n = nivelDeXp(total)
+  const sig = NIVELES[NIVELES.indexOf(n) + 1]
+  const pct = sig ? Math.max(4, Math.min(100, Math.round(((total - n.min) / (sig.min - n.min)) * 100))) : 100
+  const frase = sig ? `${n.level} · ${milesXp(total)} XP · ${milesXp(sig.min - total)} para ${sig.level}` : `${n.level} · ${milesXp(total)} XP · nivel máximo`
+  return { ...n, pct, frase }
 }
 
-export function pintarFranja({ xp = 0, racha = 0 } = {}) {
-  const nivel = document.getElementById('franjaNivel')
-  if (nivel) nivel.innerHTML = nivelDeFranjaHtml(xp)
-  const celda = document.getElementById('franjaRacha')
-  if (celda) {
-    celda.innerHTML = rachaDeFranjaHtml(racha)
-    celda.hidden = !celda.innerHTML
+// La línea de debajo del nombre (1555): «@pingu · ★ Experto · 🔥 12 días».
+// La fecha de alta va en el `title` del @ (sin fila propia).
+export function arrobaHtml(username, creado, { xp = null, racha = 0 } = {}) {
+  const desde = desdeTexto(creado)
+  const partes = [username ? `<span${desde ? ` title="${escapeHtml(desde)}"` : ''}>@${escapeHtml(username)}</span>` : '']
+  if (xp !== null) {
+    const n = nivelDePerfil(xp)
+    partes.push(`<span class="perfil-nivel-nombre" style="--nivel:${n.color}">${(icons[n.icono] || icons.star)(14)}${escapeHtml(n.level)}</span>`)
+  }
+  const dias = Number(racha) || 0
+  if (dias > 0) partes.push(`<span class="perfil-racha-linea">${icons.flame(14)}${dias.toLocaleString('es-ES')} ${dias === 1 ? 'día' : 'días'}</span>`)
+  const hay = partes.filter(Boolean)
+  return hay.length ? `<p class="perfil-arroba">${hay.join('<span aria-hidden="true"> · </span>')}</p>` : ''
+}
+
+// El nivel en el avatar (1555, PINGU: «el icono de cada nivel con su color
+// según el nivel que seas, en vez de un número»): el anillo de su color se
+// llena hacia el siguiente y el icono va en la esquina; tocarlo abre la escalera.
+export function pintarFranja({ xp = 0 } = {}) {
+  const n = nivelDePerfil(xp)
+  const envoltorio = document.getElementById('heroAvatarWrap')
+  if (envoltorio) {
+    envoltorio.classList.add('con-nivel')
+    envoltorio.classList.toggle('nivel-especial', Boolean(n.especial))
+    envoltorio.style.setProperty('--nivel', n.color)
+    envoltorio.style.setProperty('--nivel-pct', `${n.pct}%`)
+  }
+  const btn = document.getElementById('btnLevelInfo')
+  if (btn) {
+    btn.innerHTML = (icons[n.icono] || icons.star)(18)
+    btn.title = n.frase
+    btn.setAttribute('aria-label', `Nivel: ${n.frase}`)
+    btn.hidden = false
   }
 }
 
-// Los logros, cuando se saben: «39 de 64». Tocarlos abre su pestaña.
+// Los logros, cuando se saben, en su celda de la fila de cifras (1555). Tocarlos abre su pestaña.
 export function ponerLogrosEnFranja(ganados, total) {
   const celda = document.getElementById('franjaLogros')
   if (!celda) return
-  celda.innerHTML = `<span class="pf-rotulo">Logros</span><b class="pf-grande">${Number(ganados || 0).toLocaleString('es-ES')}${total ? ` <em>de ${Number(total).toLocaleString('es-ES')}</em>` : ''}</b>`
+  const n = Number(ganados || 0)
+  celda.innerHTML = `<b>${n.toLocaleString('es-ES')}</b><small>${n === 1 ? 'logro' : 'logros'}</small>`
+  celda.title = total ? `${n.toLocaleString('es-ES')} de ${Number(total).toLocaleString('es-ES')} logros` : ''
   celda.hidden = false
   celda.onclick = () => {
     abrirPestania('logros')
@@ -98,4 +109,34 @@ export function pintarSocial({ seguidores = [], siguiendo = 0, conocidos = new S
       : ''
     tarjeta.querySelector('[data-ps-ver]')?.addEventListener('click', () => $('btnShowFollowers')?.click())
   }
+}
+
+// Las redes de la persona (1556): en el PC al final de la fila de cifras, en el
+// móvil al lado del nombre. Es UN elemento y se mueve según el ancho.
+const PC = '(min-width: 1000px)'
+let redesAtentas = false
+export function colocarRedes() {
+  const todas = [...document.querySelectorAll('.perfil-redes')]
+  const redes = todas.at(-1)
+  for (const vieja of todas.slice(0, -1)) vieja.remove()
+  if (!redes) return
+  const destino = matchMedia(PC).matches ? document.getElementById('perfilCifras') : document.querySelector('#heroInfo .perfil-nombre')
+  if (destino && redes.parentElement !== destino) destino.appendChild(redes)
+  if (!redesAtentas) {
+    redesAtentas = true
+    matchMedia(PC).addEventListener?.('change', colocarRedes)
+  }
+}
+
+// En un creador, la segunda cifra es «con PokeDoc» en vez de torneos (1556).
+export function ponerCifraCreador(n) {
+  const fila = document.getElementById('perfilCifras')
+  if (!fila) return
+  if (typeof n === 'number') fila.dataset.conPokedoc = String(n)
+  const cuenta = Number(fila.dataset.conPokedoc)
+  const celda = fila.querySelector('[data-cifra="torneos"]')
+  if (!celda || !Number.isFinite(cuenta) || fila.dataset.conPokedoc === undefined) return
+  celda.dataset.cifra = 'conpokedoc'
+  celda.dataset.ver = 'conpokedoc'
+  celda.innerHTML = `<b>${cuenta.toLocaleString('es-ES')}</b><small>con PokeDoc</small>`
 }

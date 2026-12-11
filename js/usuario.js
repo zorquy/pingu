@@ -5,7 +5,8 @@ import { escapeHtml, getInitial, getSession, getProfile, profileUrl, profilePara
 import { urlParaCss } from './html.js'
 import { contributorTier, getAllAchievements, levelLadderHtml, tierLadderHtml } from './gamification.js'
 import { pintarTorneosDe } from './perfil-torneos.js'
-import { pintarFranja, ponerLogrosEnFranja, arrobaHtml, medalleroHtml, pintarSocial } from './perfil-cabecera.js'
+import { pintarFranja, ponerLogrosEnFranja, arrobaHtml, medalleroHtml, pintarSocial, colocarRedes, ponerCifraCreador } from './perfil-cabecera.js'
+import { esCreador, checkHtml, redesHtml } from './perfil-redes.js'
 import { showToast } from './toast.js'
 import { tarjetaDeGuia } from './guia-tarjeta.js'
 import { cifrasHtml, contarCartasYTorneos, urlDeColeccion, ponerCartasEnLosa } from './perfil-cifras.js'
@@ -13,7 +14,7 @@ import { createNotification } from './notifications.js'
 import { icons } from './icons.js'
 import { inlineIconHtml } from './content-icon.js'
 import { MOSTRAR_PLANES } from './planes.js'
-import { montarPestanias, contarPestania, abrirLaQueTengaAlgo, abrirPestania, vitrinaLista } from './perfil-pestanias.js'
+import { montarPestanias, contarPestania, abrirLaQueTengaAlgo, abrirPestania, vitrinaLista, pestaniaLista } from './perfil-pestanias.js'
 import { atributosDeRango, COLUMNAS_RANGO } from './rangos.js'
 import { vistaVigilada, claveDeVista } from './ultima-vista.js'
 import { rachaVisible } from './racha-visible.js'
@@ -107,8 +108,8 @@ async function loadHeader() {
     <!-- El nombre es el <h1> de la página desde la tanda 313: era
          la única pantalla del sitio sin ninguno, y el título de una
          ficha de persona es la persona. -->
-    <div class="perfil-nombre"><h1>${escapeHtml(name)}${MOSTRAR_PLANES && profile.is_pro ? ' <span class="badge badge-pro">Pro</span>' : ''}</h1><span id="rangoHueco"></span></div>
-    ${arrobaHtml(profile.username, profile.created_at)}
+    <div class="perfil-nombre"><h1>${escapeHtml(name)}${MOSTRAR_PLANES && profile.is_pro ? ' <span class="badge badge-pro">Pro</span>' : ''}${esCreador(profile) ? checkHtml() : ''}</h1><span id="rangoHueco"></span>${redesHtml(profile) ? `<span class="perfil-redes" id="perfilRedes">${redesHtml(profile)}</span>` : ''}</div>
+    ${arrobaHtml(profile.username, profile.created_at, { xp, racha: rachaVisible(profile) })}
     ${profile.bio ? `<p class="profile-bio">${escapeHtml(profile.bio)}</p>` : ''}
 `
   // Su logro destacado ya no va en la cabecera (1271): arriba de Logros, en grande.
@@ -119,10 +120,11 @@ async function loadHeader() {
     destacado.onclick = () => abrirFichaDeLogro(showcase)
   }
 
-  // El nivel y la racha, en la franja de debajo (1273).
-  pintarFranja({ xp, racha: rachaVisible(profile) })
-  // Sin la franja (un HTML guardado de antes que el JS) no hay botón (1386).
-  document.getElementById('btnLevelInfo')?.addEventListener('click', () => openModal(levelLadderHtml(xp)))
+  // El nivel, en el avatar con su icono y su color (1555); la racha va en la línea del @.
+  pintarFranja({ xp })
+  colocarRedes()
+  const btnNivel = document.getElementById('btnLevelInfo')
+  if (btnNivel) btnNivel.onclick = () => openModal(levelLadderHtml(xp))
 
   return true
 }
@@ -152,11 +154,13 @@ async function loadReputationAndGuides() {
   const lote = document.getElementById('profileStats')
   // Con la colección pública, «Cartas» la abre entera (944).
   const coleccion = profile?.coleccion_publica && profile.username ? urlDeColeccion(profile.username) : ''
-  lote.innerHTML = cifrasHtml({ cartas, guias: approvedCount ?? null, servido, torneos, coleccion, privada: profile?.coleccion_publica === false })
+  lote.innerHTML = cifrasHtml({ cartas, torneos, coleccion, privada: profile?.coleccion_publica === false })
   for (const b of lote.querySelectorAll('[data-ver]')) b.addEventListener('click', () => abrirPestania(b.dataset.ver))
   // Si la vitrina llegó antes que las cifras, sus cartas a la losa ya (1270).
   ponerCartasEnLosa(lote, document.getElementById('perfilVitrina'))
+  ponerCifraCreador()
   contarPestania('torneos', torneos || 0)
+  pestaniaLista('torneos', (torneos || 0) > 0)
 
   const hueco = document.getElementById('rangoHueco')
   if (hueco && approvedCount > 0) {
@@ -165,6 +169,7 @@ async function loadReputationAndGuides() {
   } else hueco?.remove()
 
   contarPestania('guides', approvedCount || 0)
+  pestaniaLista('guides', (approvedCount || 0) > 0)
 
   const container = document.getElementById('publishedGuides')
   if (!guides || guides.length === 0) {
@@ -337,6 +342,7 @@ async function loadAchievementsGrid() {
   document.getElementById('achievementsCount').textContent = `${unlocked.length} de ${achievementsCache.length}`
   ponerLogrosEnFranja(unlocked.length, achievementsCache.length)
   contarPestania('logros', unlocked.length)
+  pestaniaLista('logros', (unlocked.length) > 0)
   const grid = document.getElementById('achievementsGrid')
   grid.innerHTML = achievementsCache.map((a) => achievementTileHtml(a, unlocked)).join('')
   // Tocar un logro abre su ficha (1117): lo que hizo o cómo se consigue.
@@ -356,7 +362,7 @@ async function loadMedallero() {
 async function init() {
   currentSession = await getSession()
   // El puesto de cambios (1426) no es el perfil: no se pinta lo de la última vez.
-  if ((usernameParam || profileId) && !esEvento) vistaVigilada(claveDeVista(`usuario:${(usernameParam || profileId).toLowerCase()}`, currentSession?.user?.id), ['heroInfo', 'franjaNivel', 'heroAvatar', 'profileStats', 'perfilTrueque', 'followersCount', 'followingCount', 'achievementsCount', 'achievementsGrid', 'publishedGuides'], { atributos: ['heroBanner', 'heroAvatar'] })
+  if ((usernameParam || profileId) && !esEvento) vistaVigilada(claveDeVista(`usuario:${(usernameParam || profileId).toLowerCase()}`, currentSession?.user?.id), ['heroInfo', 'btnLevelInfo', 'franjaLogros', 'heroAvatar', 'profileStats', 'perfilTrueque', 'followersCount', 'followingCount', 'achievementsCount', 'achievementsGrid', 'publishedGuides'], { atributos: ['heroBanner', 'heroAvatar', 'heroAvatarWrap'] })
   const main = document.querySelector('main')
   const cuerpoListo = () => main?.classList.remove('perfil-esperando')
   if (document.documentElement.classList.contains('uv-actualizando')) cuerpoListo()
@@ -419,7 +425,19 @@ async function init() {
   // Lo que da y lo que busca (887): la pestaña Cambios y la chapa de arriba.
   import('./perfil-cambios.js').then((m) => m.pintarCambiosDe(document.getElementById('perfilCambios'), profile, currentSession)).catch(() => {})
   const resumen = import('./perfil-resumen.js')
-  resumen.then((m) => m.pintarResumen(document.getElementById('perfilResumen'), { userId: profile.id, logros: profile?.achievements || [] })).catch(() => {})
+  // Un creador (1556): su pestaña «Con PokeDoc», su cifra y, en el Resumen, lo primero.
+  const conPokedoc = esCreador(profile)
+    ? (pestaniaLista('conpokedoc', true),
+      import('./perfil-creador.js')
+        .then((m) =>
+          m.pintarConPokedoc(document.getElementById('perfilConPokedoc'), { userId: profile.id }).then((items) => {
+            ponerCifraCreador(items.length)
+            return m.bloqueResumenHtml(items)
+          })
+        )
+        .catch(() => ''))
+    : ''
+  resumen.then((m) => m.pintarResumen(document.getElementById('perfilResumen'), { userId: profile.id, logros: profile?.achievements || [], arriba: conPokedoc })).catch(() => {})
   const vitrina = import('./vitrina.js').then((m) => m.montarVitrina(document.getElementById('perfilVitrina'), profile?.id || profileId, { nombre: profile?.display_name || profile?.username || '' })).catch(() => null)
   const coleccion = import('./perfil-coleccion.js').then((m) => m.pintarColeccionDe(document.getElementById('perfilColeccion'), profile)).catch(() => false)
   Promise.all([vitrina, coleccion]).then(([r, hayColeccion]) => {
@@ -437,7 +455,10 @@ async function init() {
 
 async function contarElForo() {
   const { contarActividadDelForo } = await import('./foro-actividad.js')
-  contarPestania('foro', await contarActividadDelForo(profileId))
+  // En el perfil de otra persona, una pestaña vacía no sale (1555, PINGU eligió lo recomendado).
+  const enElForo = await contarActividadDelForo(profileId)
+  contarPestania('foro', enElForo)
+  pestaniaLista('foro', enElForo > 0)
 }
 
 init()
