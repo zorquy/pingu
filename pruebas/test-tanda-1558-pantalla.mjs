@@ -32,7 +32,7 @@ console.log('── «Con PokeDoc» en tu perfil: sin noticias ──')
 let mias = 0
 {
   const { ctx, page, errores } = await abrir('/perfil.html#conpokedoc', false)
-  await page.click('[data-ptab="conpokedoc"]').catch(() => {})
+  await page.click('[data-pgrupo="comunidad"]').catch(() => {})
   await page.waitForTimeout(600)
   const t = await page.evaluate(() => ({ tipos: [...document.querySelectorAll('#perfilConPokedoc .cpk-fila')].map((f) => f.dataset.tipo), noticias: (window.__FAKE_NOTICIAS__ || []).filter((n) => n.author_id === 'user-1').length }))
   mias = t.tipos.length

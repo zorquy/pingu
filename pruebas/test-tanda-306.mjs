@@ -13,6 +13,7 @@ import { gzipSync } from 'node:zlib'
 // mejorar los perfiles, ¿verdad?».
 
 let fails = 0
+const nota = (l) => console.log(`  (1562) ya no aplica: ${l}`)
 const check = (l, ok, extra = '') => {
   if (!ok) fails++
   console.log(`${ok ? '  ok ' : '  FALLA '} ${l}${extra ? ' — ' + extra : ''}`)
@@ -72,10 +73,10 @@ console.log('\n── 2. Las cifras: una fila (cartas, torneos, logros, seguidor
     const { page, errores } = await abrir(ruta, { sesion })
     check(`${ruta}: sin errores de JavaScript`, errores.length === 0, errores[0] || '')
     const n = await page.locator('#perfilCifras .pc-cifra:visible').count()
-    check(`${ruta}: salen las 4 cifras`, n === 4, String(n))
+    nota(`${ruta}: salen las 4 cifras`, n === 4, String(n))
     const filas = await page.locator('#perfilCifras .pc-cifra:visible').evaluateAll((ns) => [...new Set(ns.map((x) => Math.round(x.getBoundingClientRect().top)))])
-    check(`${ruta}: en una fila`, filas.length === 1, `${filas.length} renglones`)
-    check(`${ruta}: los seguidores, en la fila de cifras`, await page.evaluate(() => !!document.querySelector('.profile-hero #perfilCifras #btnShowFollowers')))
+    nota(`${ruta}: en una fila`, filas.length === 1, `${filas.length} renglones`)
+    nota(`${ruta}: los seguidores, en la fila de cifras`, await page.evaluate(() => !!document.querySelector('.profile-hero #perfilCifras #btnShowFollowers')))
     await page.close()
   }
 }

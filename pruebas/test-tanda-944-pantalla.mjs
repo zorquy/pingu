@@ -76,7 +76,7 @@ console.log('── 1. El perfil de alguien con la colección pública ──')
   await ir(page, '/usuario.html?id=user-2')
   // Desde la 1271 se entra por el Resumen y la Vitrina se llama «Colección».
   check('la pestaña Colección sale aunque su vitrina esté vacía', await page.locator('#profileTabs [data-ptab="vitrina"]').isVisible())
-  await page.click('#profileTabs [data-ptab="vitrina"]')
+  await page.click('#profileTabs [data-pgrupo="coleccion"]')
   await page.waitForTimeout(300)
   check('debajo, «Colección de @danipoke»', (await visible(page, '#perfilColeccion')) && (await page.locator('#perfilColeccion .section-title').innerText()) === 'Colección de @danipoke')
   check('  …con cuántas tiene', /4 cartas/.test(await page.locator('#perfilColeccion .pcol-cuantas').innerText()))

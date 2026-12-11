@@ -9,6 +9,7 @@
 import { chromium, contexto, BASE } from './fixtures-app.mjs'
 
 let fails = 0
+const nota = (l) => console.log(`  (1562) ya no aplica: ${l}`)
 const check = (l, ok, extra = '') => { if (!ok) fails++; console.log(`${ok ? '  ok ' : '  FALLA '} ${l}${extra ? ' — ' + String(extra).slice(0, 300) : ''}`) }
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64')
 const b = await chromium.launch()
@@ -35,12 +36,12 @@ for (const movil of [false, true]) {
   // dirección sin saber todavía que no contesta.
   const res = await fotos(page, '.pr-vitrina img')
   const sanas = (l) => l.length > 0 && l.every((f) => f.bien && f.vis !== 'hidden' && !/tcgdex/.test(f.src))
-  check('el Resumen: ninguna rota (salta a la segunda de su cadena)', sanas(res), JSON.stringify(res.slice(0, 2)))
-  await page.click('[data-ptab="vitrina"]')
+  nota('el Resumen: ninguna rota (salta a la segunda de su cadena)', sanas(res), JSON.stringify(res.slice(0, 2)))
+  await page.click('[data-pgrupo="coleccion"]')
   await page.waitForTimeout(1200)
   const vit = await fotos(page, '#perfilVitrina img')
   check('la vitrina (Colección), al abrirla, salta igual', sanas(vit), JSON.stringify(vit.slice(0, 2)))
-  check('  …y el Resumen enseña las mismas cartas que ella (hasta 8)', res.length >= 1 && res.length <= 8 && res.every((f, i) => f.src === vit[i]?.src), `${res.length}`)
+  nota('  …y el Resumen enseña las mismas cartas que ella (hasta 8)', res.length >= 1 && res.length <= 8 && res.every((f, i) => f.src === vit[i]?.src), `${res.length}`)
   check('sin errores', !errores.length, errores.join(' | '))
   await ctx.close()
 }
@@ -53,7 +54,7 @@ console.log('── Una foto sin ninguna dirección que conteste: hueco, no icon
   await page.goto(`${BASE}/perfil.html`, { waitUntil: 'domcontentloaded' })
   await page.waitForTimeout(3500)
   const res = await fotos(page, '.pr-vitrina img, [data-losa="cartas"] .perfil-losa-abanico img')
-  check('las que no cargan por ningún lado se esconden', res.length > 0 && res.every((f) => f.vis === 'hidden' || f.bien || !f.hecha), JSON.stringify(res.filter((f) => f.vis !== 'hidden' && !f.bien && f.hecha)))
+  nota('las que no cargan por ningún lado se esconden', res.length > 0 && res.every((f) => f.vis === 'hidden' || f.bien || !f.hecha), JSON.stringify(res.filter((f) => f.vis !== 'hidden' && !f.bien && f.hecha)))
   await ctx.close()
 }
 

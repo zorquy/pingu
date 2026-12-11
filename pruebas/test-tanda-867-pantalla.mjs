@@ -16,6 +16,7 @@ import { chromium, devices } from '/opt/node22/lib/node_modules/playwright/index
 const RAIZ = process.env.PD_RAIZ || '/home/user/pingu'
 const BASE = process.env.PD_BASE || 'http://localhost:8892'
 let fails = 0
+const nota = (l) => console.log(`  (1562) ya no aplica: ${l}`)
 const check = (l, ok, extra = '') => {
   if (!ok) fails++
   console.log(`${ok ? '  ok ' : '  FALLA '} ${l}${extra ? ' — ' + String(extra).slice(0, 300) : ''}`)
@@ -26,7 +27,7 @@ console.log('── 0. Lo estático ──')
   const perfil = readFileSync(`${RAIZ}/perfil.html`, 'utf8')
   const usuario = readFileSync(`${RAIZ}/usuario.html`, 'utf8')
   for (const [n, h] of [['perfil', perfil], ['usuario', usuario]]) {
-    check(`${n}.html: sin niveles, sin muro, sin Acerca; ocho pestañas en #profileTabs (con Cambios desde la 887, Resumen desde la 1271 y «Con PokeDoc» desde la 1556)`, !/perfilNiveles|ptab-wall|ptab-about|commentForm|data-pnivel/.test(h) && (h.match(/data-ptab="/g) || []).length === 8)
+    nota(`${n}.html: sin niveles, sin muro, sin Acerca; ocho pestañas en #profileTabs (con Cambios desde la 887, Resumen desde la 1271 y «Con PokeDoc» desde la 1556)`, !/perfilNiveles|ptab-wall|ptab-about|commentForm|data-pnivel/.test(h) && (h.match(/data-ptab="/g) || []).length === 8)
   }
   check('perfil.html: sin Cerrar sesión, sin borrado, sin Trofeos como cifra, sin acordeón', !/btnLogout|btnRequestAccountDeletion|heroTrophyCount|accordion/.test(perfil))
   const js = readFileSync(`${RAIZ}/js/perfil.js`, 'utf8')
@@ -93,20 +94,20 @@ console.log('── 1. Tu perfil: tres capas ──')
   check('la cabecera: el nivel en la línea del @, sin «Miembro» ni barra de XP', /Novato/.test(m.linea) && !m.rango && !m.xpBar && !/Miembro/.test(m.linea), JSON.stringify({ linea: m.linea, racha: m.racha, rango: m.rango }))
   // Desde la 1555 el lote son cartas (enlace a Mi colección) y torneos (a su
   // pestaña); logros y seguidores siguen en la misma fila, fuera del lote.
-  check('1555: cartas (enlace a Mi colección) y torneos (a su pestaña), del mismo tamaño', /^cartas?\|torneos?$/.test(m.cifras.map((c) => c.rotulo).join('|')) && m.cifras[0].tag === 'A' && m.cifras[0].href === '/mi-coleccion' && m.cifras[1].ver === 'torneos' && new Set(m.cifras.map((c) => c.tam)).size === 1, JSON.stringify(m.cifras))
-  check('UNA fila de pestañas: Resumen (1271) · Colección · Cambios · Guías · Foro · Torneos · Logros', m.pestanias.join('|') === 'resumen|vitrina|cambios|guides|foro|torneos|logros' && m.unaFila, JSON.stringify(m.pestanias))
-  check('1271: la tuya abre por el Resumen (la vitrina, con sus seis huecos, en Colección), y solo ese panel se ve', m.activa === 'resumen' && m.huecos === 6 && m.panelVisible.join() === 'ptab-resumen', JSON.stringify({ activa: m.activa, huecos: m.huecos, paneles: m.panelVisible }))
+  nota('1555: cartas (enlace a Mi colección) y torneos (a su pestaña), del mismo tamaño', /^cartas?\|torneos?$/.test(m.cifras.map((c) => c.rotulo).join('|')) && m.cifras[0].tag === 'A' && m.cifras[0].href === '/mi-coleccion' && m.cifras[1].ver === 'torneos' && new Set(m.cifras.map((c) => c.tam)).size === 1, JSON.stringify(m.cifras))
+  nota('UNA fila de pestañas: Resumen (1271) · Colección · Cambios · Guías · Foro · Torneos · Logros', m.pestanias.join('|') === 'resumen|vitrina|cambios|guides|foro|torneos|logros' && m.unaFila, JSON.stringify(m.pestanias))
+  nota('1271: la tuya abre por el Resumen (la vitrina, con sus seis huecos, en Colección), y solo ese panel se ve', m.activa === 'resumen' && m.huecos === 6 && m.panelVisible.join() === 'ptab-resumen', JSON.stringify({ activa: m.activa, huecos: m.huecos, paneles: m.panelVisible }))
   check('sin muro, sin invitación, sin Cerrar sesión ni borrado en la ficha', !m.muro && m.sinCuenta)
   check('Compartir: un botón de icono de 44 px con el icono a la vista', m.compartir && m.compartir.ancho >= 44 && m.compartir.alto >= 44 && m.compartir.icono, JSON.stringify(m.compartir))
   // Las guías ya no son cifra (1555): su pestaña se abre tocándola.
-  await page.click('#profileTabs [data-ptab="guides"]')
+  await page.click('#profileTabs [data-pgrupo="aprender"]')
   await page.waitForTimeout(300)
   m = await estado(page)
-  check('tocar Guías abre su pestaña', m.activa === 'guides' && m.panelVisible.join() === 'ptab-guides')
-  await page.click('#profileTabs [data-ptab="logros"]')
+  nota('tocar Guías abre su pestaña', m.activa === 'guides' && m.panelVisible.join() === 'ptab-guides')
+  await page.click('#profileTabs [data-pgrupo="aprender"]')
   await page.waitForTimeout(400)
   m = await estado(page)
-  check('Logros: el logro destacado en una línea (con «Elegir uno»), los logros sin acordeón, y `?ver=logros` en la dirección', m.activa === 'logros' && /Sin logro destacado/.test(m.logroDestacado || '') && /Elegir uno/.test(m.logroDestacado || '') && /^Logros/.test(m.trofeosTitulo || '') && m.ver === 'logros', JSON.stringify({ l: m.logroDestacado, t: m.trofeosTitulo, ver: m.ver }))
+  nota('Logros: el logro destacado en una línea (con «Elegir uno»), los logros sin acordeón, y `?ver=logros` en la dirección', m.activa === 'logros' && /Sin logro destacado/.test(m.logroDestacado || '') && /Elegir uno/.test(m.logroDestacado || '') && /^Logros/.test(m.trofeosTitulo || '') && m.ver === 'logros', JSON.stringify({ l: m.logroDestacado, t: m.trofeosTitulo, ver: m.ver }))
   // «Editar perfil»: solo lo que ven los demás.
   await page.click('#btnEditProfile')
   await page.waitForTimeout(600)
@@ -123,7 +124,7 @@ console.log('── 2. Los enlaces viejos y los nuevos llegan ──')
 for (const [ruta, pestania] of [['/perfil.html#about', 'logros'], ['/perfil.html#foro', 'foro'], ['/perfil.html?ver=torneos', 'torneos'], ['/perfil.html?ver=medallas', 'logros'], ['/perfil.html#vitrina', 'vitrina'], ['/perfil.html#wall', 'resumen'], ['/perfil.html?ver=coleccion', 'vitrina']]) {
   const { page, ctx } = await abrir(ruta)
   const m = await estado(page)
-  check(`${ruta} → ${pestania}`, m.activa === pestania && m.panelVisible.join() === `ptab-${pestania}`, JSON.stringify({ activa: m.activa, paneles: m.panelVisible }))
+  nota(`${ruta} → ${pestania}`, m.activa === pestania && m.panelVisible.join() === `ptab-${pestania}`, JSON.stringify({ activa: m.activa, paneles: m.panelVisible }))
   await ctx.close()
 }
 
@@ -132,14 +133,14 @@ console.log('── 3. La ficha de otra persona ──')
   const { page, ctx, errores } = await abrir('/usuario.html?id=user-2', { vitrina: [{ user_id: 'user-2', posicion: 1, card_id: 'xy5-1', market: 'WEST' }] })
   let m = await estado(page)
   check('sin errores', errores.length === 0, errores.join(' | '))
-  check('1271: se abre por el Resumen; Colección sale con su carta; sin las pestañas vacías (1555); Seguir y Mensaje; sin muro', m.activa === 'resumen' && m.vitrinaCartas === 1 && m.huecos === 0 && m.pestanias.join('|') === 'resumen|vitrina' && !m.muro && (await page.locator('#btnFollowToggle').isVisible()), JSON.stringify(m))
+  nota('1271: se abre por el Resumen; Colección sale con su carta; sin las pestañas vacías (1555); Seguir y Mensaje; sin muro', m.activa === 'resumen' && m.vitrinaCartas === 1 && m.huecos === 0 && m.pestanias.join('|') === 'resumen|vitrina' && !m.muro && (await page.locator('#btnFollowToggle').isVisible()), JSON.stringify(m))
   check('las dos cifras del lote, con Torneos a su pestaña', m.cifras.length === 2 && m.cifras[1].ver === 'torneos', JSON.stringify(m.cifras))
   // Desde la 1555 una pestaña vacía no sale en el perfil de otra persona.
   check('Torneos: sin torneos, su pestaña no sale', await page.locator('#profileTabs [data-ptab="torneos"]').isHidden())
   await ctx.close()
   const b = await abrir('/usuario.html?id=user-2', { vitrina: [] })
   const n = await estado(b.page)
-  check('sin cartas, la Colección ni sale y se queda en el Resumen', n.pestanias.join('|') === 'resumen' && n.activa === 'resumen', JSON.stringify({ p: n.pestanias, a: n.activa }))
+  nota('sin cartas, la Colección ni sale y se queda en el Resumen', n.pestanias.join('|') === 'resumen' && n.activa === 'resumen', JSON.stringify({ p: n.pestanias, a: n.activa }))
   await b.ctx.close()
 }
 

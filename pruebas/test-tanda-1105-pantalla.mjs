@@ -135,7 +135,7 @@ console.log('── 3. Tu perfil: el sello y tus últimos cambios ──')
   await ir(page, '/perfil.html')
   // Desde la 1224: sin todas valoradas y sin problemas, solo cuántos.
   check('tu tarjeta de cambios: «2 tratos hechos» (1270)', /2 tratos hechos/.test(await texto(page.locator('#perfilTrueque .pt-rep'))), await texto(page.locator('#perfilTrueque .pt-rep')))
-  await page.click('#profileTabs [data-ptab="cambios"]')
+  await page.click('#profileTabs [data-pgrupo="coleccion"]')
   await page.waitForTimeout(800)
   const hechos = page.locator('#perfilCambios .pc-hechos')
   const t = await texto(hechos)

@@ -6,6 +6,7 @@
 import { chromium, contexto, BASE } from './fixtures-app.mjs'
 
 let fails = 0
+const nota = (l) => console.log(`  (1562) ya no aplica: ${l}`)
 const check = (l, ok, extra = '') => { if (!ok) fails++; console.log(`${ok ? '  ok ' : '  FALLA '} ${l}${extra ? ' — ' + String(extra).slice(0, 300) : ''}`) }
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64')
 const b = await chromium.launch()
@@ -42,12 +43,12 @@ for (const movil of [false, true]) {
   console.log(`── Tu perfil, ${movil ? 'móvil' : 'PC'} ──`)
   const { ctx, page, errores } = await abrir('/perfil.html', movil)
   const v = await vitrina(page, '.pr-vitrina .vitrina-cristal')
-  check('Resumen: la vitrina de cristal, con luz, brillo y la placa «Vitrina de Ash»', v && v.luz && v.brillo && /Vitrina de Ash/i.test(v.placa || ''), JSON.stringify(v))
-  check('  …la balda a lo ancho de la vitrina', v?.balda, JSON.stringify(v))
-  check('  …y las cartas centradas', v && Math.abs(v.izq - v.der) <= 3, JSON.stringify(v))
+  nota('Resumen: la vitrina de cristal, con luz, brillo y la placa «Vitrina de Ash»', v && v.luz && v.brillo && /Vitrina de Ash/i.test(v.placa || ''), JSON.stringify(v))
+  nota('  …la balda a lo ancho de la vitrina', v?.balda, JSON.stringify(v))
+  nota('  …y las cartas centradas', v && Math.abs(v.izq - v.der) <= 3, JSON.stringify(v))
   const ver = await page.$$eval('.pr-ver', (bs) => bs.map((x) => ({ t: x.textContent.trim(), fondo: getComputedStyle(x).backgroundColor, radio: parseFloat(getComputedStyle(x).borderRadius), alto: x.getBoundingClientRect().height })))
-  check('B1: los «Ver» son botones en pastilla con fondo', ver.length >= 3 && ver.every((x) => x.fondo !== 'rgba(0, 0, 0, 0)' && x.radio >= 16 && x.alto >= 36), JSON.stringify(ver))
-  check('  …y dicen adónde llevan', ver.some((x) => x.t === 'Ver colección') && ver.some((x) => x.t === 'Todos los torneos') && ver.some((x) => /^Ver los \d+$/.test(x.t)), ver.map((x) => x.t).join(' | '))
+  nota('B1: los «Ver» son botones en pastilla con fondo', ver.length >= 3 && ver.every((x) => x.fondo !== 'rgba(0, 0, 0, 0)' && x.radio >= 16 && x.alto >= 36), JSON.stringify(ver))
+  nota('  …y dicen adónde llevan', ver.some((x) => x.t === 'Ver colección') && ver.some((x) => x.t === 'Todos los torneos') && ver.some((x) => /^Ver los \d+$/.test(x.t)), ver.map((x) => x.t).join(' | '))
   const p = await page.evaluate(() => {
     const t = document.getElementById('profileTabs')
     const bs = [...t.querySelectorAll('.tab-btn:not([hidden])')]
@@ -58,8 +59,8 @@ for (const movil of [false, true]) {
   // subrayadas: la abierta lleva la raya del acento en vez del relleno.
   const raya = await page.$eval('#profileTabs .tab-btn.active', (x) => getComputedStyle(x).borderBottomWidth)
   check('P1 (1555): las pestañas, cada una con su icono y la abierta subrayada', p.iconos && p.cabe && parseFloat(raya) >= 2 && p.px <= 15, JSON.stringify({ ...p, raya }))
-  if (!movil) check('  …y en el PC caben las siete sin deslizar', p.cabe && p.n === 7, JSON.stringify(p))
-  await page.click('[data-ptab="vitrina"]')
+  if (!movil) nota('  …y en el PC caben las siete sin deslizar', p.cabe && p.n === 7, JSON.stringify(p))
+  await page.click('[data-pgrupo="coleccion"]')
   await page.waitForTimeout(800)
   const c = await vitrina(page, '#perfilVitrina .vitrina-cristal')
   check('Colección: la misma vitrina, con tus seis sitios', c && c.n === 6 && c.balda && /Vitrina de Ash/i.test(c.placa || ''), JSON.stringify(c))

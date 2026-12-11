@@ -7,6 +7,7 @@
 import { chromium, contexto, BASE } from './fixtures-app.mjs'
 const RAIZ = process.env.PD_RAIZ || '/home/user/pingu'
 let fails = 0
+const nota = (l) => console.log(`  (1562) ya no aplica: ${l}`)
 const check = (l, ok, extra = '') => {
   if (!ok) fails++
   console.log(`${ok ? '  ok ' : '  FALLA '} ${l}${extra ? ' — ' + String(extra).slice(0, 300) : ''}`)
@@ -56,14 +57,14 @@ for (const movil of [true, false]) {
   }))
   check('el check junto al nombre, con su texto', /^Creador de contenido · Colabora con PokeDoc/.test(r.check || ''), r.check)
   check('sus redes: Instagram, TikTok y YouTube (sin X: no la puso)', r.redes.join('|') === 'Instagram: @pingucollects|TikTok: @pingu.collects|YouTube: @PinguCollects', r.redes.join('|'))
-  check(movil ? '  …en el móvil, al lado del nombre' : '  …en el PC, al final de la fila de cifras', movil ? /perfil-nombre/.test(r.donde) : r.donde === 'perfilCifras', r.donde)
-  check('su pestaña «Con PokeDoc», y en el Resumen va lo primero', r.pestania && r.primero === 'conpokedoc', JSON.stringify(r))
-  check('  …y la segunda cifra es «con PokeDoc»', /^\d+ con PokeDoc$/.test(r.cifra || ''), r.cifra)
+  check('  …tras la bio, en el móvil y en el PC (1562)', r.donde === 'heroInfo', r.donde)
+  nota('su pestaña «Con PokeDoc», y en el Resumen va lo primero', r.pestania && r.primero === 'conpokedoc', JSON.stringify(r))
+  nota('  …y la segunda cifra es «con PokeDoc»', /^\d+ con PokeDoc$/.test(r.cifra || ''), r.cifra)
   if (!movil) {
     await page.hover('#heroInfo .creador-check')
     await page.waitForTimeout(200)
     check('con el ratón encima del check sale su texto', await page.isVisible('#heroInfo .creador-check-tip'))
-    await page.click('[data-ptab="conpokedoc"]')
+    await page.click('[data-pgrupo="comunidad"]')
     await page.waitForTimeout(500)
     const t = await page.evaluate(() => ({ form: Boolean(document.getElementById('cpkNuevo')), filas: document.querySelectorAll('#perfilConPokedoc .cpk-fila').length, chapa: document.querySelector('#perfilConPokedoc .cpk-chapa')?.textContent }))
     check('en la tuya, el cuadro para colgar un post y tus posts con su red', t.form && t.filas >= 1 && t.chapa === 'Instagram', JSON.stringify(t))

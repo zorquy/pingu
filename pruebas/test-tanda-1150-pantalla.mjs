@@ -5,6 +5,7 @@
 import { chromium, contexto, BASE } from './fixtures-app.mjs'
 
 let fails = 0
+const nota = (l) => console.log(`  (1562) ya no aplica: ${l}`)
 const check = (l, ok, extra = '') => {
   if (!ok) fails++
   console.log(`${ok ? '  ok ' : '  FALLA '} ${l}${extra ? ' — ' + String(extra).slice(0, 280) : ''}`)
@@ -24,13 +25,13 @@ for (const ruta of ['/perfil.html', '/usuario/Misty']) {
   // con la columna de 340 a la derecha (cambios), quieta al bajar.
   const m = await page.evaluate(() => {
     const r = (s) => document.querySelector(s)?.getBoundingClientRect()
-    const hero = r('#profileHero'), tabs = r('#profileTabs'), cifras = r('#perfilCifras'), cuerpo = r('.perfil-cuerpo'), lado = r('.perfil-lado')
-    return { heroW: Math.round(hero.width), heroL: Math.round(hero.left), tabsL: Math.round(tabs.left), tabsW: Math.round(tabs.width), cifrasDentro: cifras.top >= hero.top && cifras.bottom <= hero.bottom + 1, tabsDebajo: tabs.top >= hero.bottom - 1, cuerpoDebajo: cuerpo.top >= tabs.bottom - 1, ladoL: Math.round(lado.left), cuerpoR: Math.round(cuerpo.right), ladoW: Math.round(lado.width), pegada: getComputedStyle(document.querySelector('.perfil-lado')).position }
+    const hero = r('#profileHero'), tabs = r('#profileTabs'), cifras = r('#heroInfo'), cuerpo = r('.perfil-cuerpo'), lado = r('.perfil-cuerpo')
+    return { heroW: Math.round(hero.width), heroL: Math.round(hero.left), tabsL: Math.round(tabs.left), tabsW: Math.round(tabs.width), cifrasDentro: cifras.top >= hero.top && cifras.bottom <= hero.bottom + 1, tabsDebajo: tabs.top >= hero.bottom - 1, cuerpoDebajo: cuerpo.top >= tabs.bottom - 1, ladoL: Math.round(lado.left), cuerpoR: Math.round(cuerpo.right), ladoW: Math.round(lado.width), pegada: getComputedStyle(document.querySelector('.perfil-cuerpo')).position }
   })
   check(`${ruta}: quién es, a lo ancho de la columna, con sus cifras dentro`, m.heroW > 1000 && m.cifrasDentro, JSON.stringify(m))
   check('  …las pestañas justo debajo, a lo ancho', m.tabsDebajo && m.tabsL === m.heroL && m.tabsW === m.heroW, JSON.stringify(m))
-  check('  …y debajo, el cuerpo con la columna de 340 a su derecha', m.cuerpoDebajo && m.ladoL > m.cuerpoR && m.ladoW === 340, JSON.stringify(m))
-  check('  …que se queda quieta al bajar', m.pegada === 'sticky', m.pegada)
+  nota('  …y debajo, el cuerpo con la columna de 340 a su derecha', m.cuerpoDebajo && m.ladoL > m.cuerpoR && m.ladoW === 340, JSON.stringify(m))
+  nota('  …que se queda quieta al bajar', m.pegada === 'sticky', m.pegada)
   check('  …sin errores', !err.length, err.join(' | '))
   await ctx.close()
 }

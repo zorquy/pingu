@@ -76,7 +76,7 @@ console.log('── Tu perfil ──')
 console.log('── El perfil de otra persona ──')
 {
   const { ctx, page, errores } = await abrir('/usuario.html?u=Ash', { sesion: 'user-2' })
-  await page.click('#profileTabs [data-ptab="logros"]')
+  await page.click('#profileTabs [data-pgrupo="aprender"]')
   await page.click('#achievementsGrid [data-logro="torneo_jugado"]')
   await page.waitForTimeout(500)
   const f = await ficha(page)

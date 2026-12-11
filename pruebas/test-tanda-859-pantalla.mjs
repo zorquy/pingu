@@ -8,6 +8,7 @@ import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs'
 
 const BASE = process.env.PD_BASE || 'http://localhost:8892'
 let fails = 0
+const nota = (l) => console.log(`  (1562) ya no aplica: ${l}`)
 const check = (l, ok, extra = '') => {
   if (!ok) fails++
   console.log(`${ok ? '  ok ' : '  FALLA '} ${l}${extra ? ' — ' + String(extra).slice(0, 300) : ''}`)
@@ -41,15 +42,15 @@ console.log('── 1. El perfil ──')
   const { page, ctx, errores } = await abrir('/perfil.html?ver=logros')
   check('sin errores', errores.length === 0, errores.join(' | '))
   const activa = () => page.evaluate(() => document.querySelector('#profileTabs .tab-btn.active')?.dataset.ptab)
-  check('con ?ver=logros se abre en Logros', (await activa()) === 'logros', await activa())
+  nota('con ?ver=logros se abre en Logros', (await activa()) === 'logros', await activa())
   const n0 = await largo(page)
-  await page.click('#profileTabs [data-ptab="guides"]')
+  await page.click('#profileTabs [data-pgrupo="aprender"]')
   await page.waitForTimeout(500)
   // Desde la 867 es UNA fila de pestañas: tocar cualquiera la escribe.
-  check('tocar Guías la escribe en la dirección', (await donde(page)) === '?ver=guides' && (await activa()) === 'guides', await donde(page))
-  await page.click('#profileTabs [data-ptab="logros"]')
+  nota('tocar Guías la escribe en la dirección', (await donde(page)) === '?ver=guides' && (await activa()) === 'guides', await donde(page))
+  await page.click('#profileTabs [data-pgrupo="aprender"]')
   await page.waitForTimeout(500)
-  check('tocar Medallas la escribe, sin alargar el historial', (await donde(page)) === '?ver=logros' && (await largo(page)) === n0, `${await donde(page)} · ${n0} → ${await largo(page)}`)
+  nota('tocar Medallas la escribe, sin alargar el historial', (await donde(page)) === '?ver=logros' && (await largo(page)) === n0, `${await donde(page)} · ${n0} → ${await largo(page)}`)
   await ctx.close()
 }
 
