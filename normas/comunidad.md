@@ -141,8 +141,13 @@
   (`repartirPestanias`, por `PRIORIDAD`); en el perfil de OTRA persona una
   pestaña vacía no sale (`pestaniaLista`). El Resumen: vitrina, último torneo,
   logros y última guía (el foro, en su pestaña), y en un creador lo primero es
-  «Con PokeDoc». A la derecha en el PC, solo la tarjeta de cambios; en el móvil
-  va al final del Resumen. «Invita a tus amigos» está en el menú «Tú» y en
+  «Con PokeDoc». UNA columna también en el PC (1560, PINGU: «no sé si lo de
+  cambios queda correcto ahí», eligió la A): la confianza es un SELLO junto a
+  las cifras (`#perfilSello`, `selloTexto`: «N tratos hechos · todos bien», sin
+  «todos bien» si hubo un problema) y la tarjeta de cambios es una banda del
+  Resumen tras «Con PokeDoc» y antes de la vitrina (vive FUERA de
+  `#perfilResumen`, que se repinta; el orden lo pone `order`). No hay columna
+  derecha: lo que vaya ahí, al Resumen. «Invita a tus amigos» está en el menú «Tú» y en
   Ajustes, no en el perfil. Algo nuevo de quién es va en la cabecera o en una
   celda de la fila de cifras, no en otra línea; una pestaña nueva lleva su
   icono (`ICONO_DE_PESTANIA`), su sitio en `PRIORIDAD` y su bloque en el

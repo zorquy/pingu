@@ -11,6 +11,11 @@
 // al montarse), las cuentas de lo que da y busca (`ponerCuentas`, desde la
 // pestaña Cambios, que ya las calcula) y el cruce (`ponerComun`, cuando lo pinta
 // la pestaña). Cada una repinta; sin tratos ni nada que dar o buscar, no sale.
+//
+// Desde la 1560 (PINGU eligió la A de «Perfil, otra vuelta»), la tarjeta va en
+// el Resumen como una banda y la confianza sube a la cabecera, junto a las
+// cifras, en un SELLO (`selloTexto`): es lo primero que mira quien piensa en
+// cambiar contigo. Con algún trato con problema, el sello no dice «todos bien».
 import { escapeHtml } from './html.js'
 import { icons } from './icons.js'
 import { reputacionDe, nivelDe, textoDeConfianza, NOMBRE_DE_NIVEL } from './cambios-hechos.js'
@@ -38,7 +43,7 @@ export function truequeHtml({ rep = null, cuentas = null, comun = null, propia =
   const accion = propia
     ? '<a class="btn-secondary pt-accion" href="/mi-coleccion?ver=cambios">Tus cambios</a>'
     : conSesion
-      ? `<button type="button" class="btn-primary pt-accion" data-pt-proponer>${icons.refreshCw(15)}<span>Proponer</span></button>`
+      ? `<button type="button" class="btn-primary pt-accion" data-pt-proponer>${icons.refreshCw(15)}<span>Proponer cambio</span></button>`
       : `<a class="btn-secondary pt-accion" href="/auth.html?registro=1&amp;volver=${encodeURIComponent(typeof location !== 'undefined' ? location.pathname + location.search : '/')}">Entra para cambiar</a>`
   const cifra = (valor, texto) => `<button type="button" class="pt-cifra" data-pt-ver><b>${n(valor)}</b><small>${texto}</small></button>`
   const teDa = Number(comun?.teDa) || 0
@@ -54,7 +59,30 @@ export function truequeHtml({ rep = null, cuentas = null, comun = null, propia =
     ${lineaComun}`
 }
 
+// Puro: el texto del sello de la cabecera, o '' sin tratos.
+export function selloTexto(rep) {
+  const hechos = Number(rep?.hechos) || 0
+  if (!hechos) return ''
+  const cuantos = hechos === 1 ? '1 trato hecho' : `${n(hechos)} tratos hechos`
+  const nivel = nivelDe(rep)
+  if (nivel === 'muy' || nivel === 'fiar') return `${NOMBRE_DE_NIVEL[nivel]} · ${cuantos}`
+  const problemas = rep?.problemas == null ? 0 : Number(rep.problemas) || 0
+  const bien = Number(rep?.bien) || 0
+  return !problemas && bien >= hechos ? `${cuantos} · todos bien` : cuantos
+}
+
+function pintarSello() {
+  const b = document.getElementById('perfilSello')
+  if (!b || estado.rep === undefined) return
+  const t = selloTexto(estado.rep)
+  b.hidden = !t
+  b.dataset.nivel = nivelDe(estado.rep)
+  const html = t ? `${icons.shield(15)}<span>${escapeHtml(t)}</span>` : ''
+  if (b.innerHTML !== html) b.innerHTML = html
+}
+
 function pintar() {
+  pintarSello()
   const { caja } = estado
   if (!caja) return
   const html = truequeHtml({
@@ -84,6 +112,7 @@ const irACambios = () => {
 export async function montarTrueque(caja, { persona, sesion = null, propia = false, adelanto = null } = {}) {
   if (!caja || !persona?.id) return
   Object.assign(estado, { caja, persona, sesion, propia, rep: adelanto ? adelanto.rep : undefined, cuentas: adelanto?.cuentas || estado.cuentas })
+  document.getElementById('perfilSello')?.addEventListener('click', irACambios)
   caja.addEventListener('click', (e) => {
     if (e.target.closest('[data-pt-ver]')) return irACambios()
     if (e.target.closest('[data-pt-proponer]')) {

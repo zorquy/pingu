@@ -2068,7 +2068,7 @@ button.pf-logros:hover em { color: var(--text); }
 @media (min-width: 1000px) {
   .perfil-rejilla {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 340px;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--e-lg);
     align-items: start;
     padding-top: var(--e-xl);
@@ -2537,13 +2537,6 @@ button.perfil-logro-destacado,
   .perfil-rejilla > .perfil-pestanas { order: 1; }
   /* Debajo de lo de la pestaña: en un creador, lo primero es «Con PokeDoc». */
   .perfil-rejilla > .perfil-cuerpo { order: 2; }
-  .perfil-lado .perfil-trueque { order: 3; }
-  /* La tarjeta de cambios va con el Resumen, no encima de cada pestaña. */
-  .perfil-rejilla:has(#ptab-resumen:not(.active)) .perfil-lado .perfil-trueque { display: none; }
-  /* Y espera al Resumen: si sale antes, se pinta justo bajo las pestañas y el
-     Resumen, al llegar, la empuja hacia abajo (un salto, la 1526). */
-  .perfil-rejilla:has(#perfilResumen > .skeleton:only-child) .perfil-lado .perfil-trueque { display: none; }
-  .perfil-lado .perfil-trueque { margin-top: var(--e-md); }
 }
 
 @media (max-width: 599px) {
@@ -2663,3 +2656,28 @@ html.con-barra-movil .perfil-rejilla > .perfil-pestanas { overflow: visible; }
 .pe-redes { display: flex; flex-direction: column; gap: var(--e-sm); margin: 0; padding: 0; border: 0; }
 .pe-redes legend { margin-bottom: var(--e-xs); font-weight: 700; }
 .pe-red { display: grid; grid-template-columns: 24px minmax(0, 1fr); align-items: center; gap: var(--e-sm); color: var(--text-mid); }
+
+/* ── 1560: una columna (PINGU eligió la A de «Perfil, otra vuelta»). La
+   confianza, en un sello junto a las cifras; la tarjeta de cambios, una banda
+   del Resumen justo tras «Con PokeDoc». El orden lo pone `order`: el Resumen lo
+   repinta js/perfil-resumen.js y la banda vive fuera de él. SCHEMA 1560. ── */
+.perfil-sello { display: inline-flex; align-items: center; gap: var(--e-xs); min-height: 36px; margin: var(--e-sm) var(--e-md) 0; padding: 0 var(--e-md); border: 0; border-radius: var(--radius-pill); background: var(--success-bg); color: var(--text); font: inherit; font-size: var(--t-sm); font-weight: 700; cursor: pointer; }
+.perfil-sello svg { flex: 0 0 auto; color: var(--success); }
+.perfil-sello[hidden] { display: none; }
+.perfil-sello:hover { filter: brightness(0.97); }
+#ptab-resumen.active { display: flex; flex-direction: column; gap: var(--e-lg); }
+#ptab-resumen > .perfil-resumen { display: contents; }
+#ptab-resumen .pr-bloque, #ptab-resumen .pr-vacio { order: 2; }
+#ptab-resumen .pr-bloque[data-pr='conpokedoc'] { order: 0; }
+#ptab-resumen > .perfil-trueque { order: 1; }
+/* Mientras llega el Resumen, la banda espera: si sale antes, el Resumen la empuja (1526). */
+#ptab-resumen:has(#perfilResumen > .skeleton:only-child) > .perfil-trueque { display: none; }
+@media (min-width: 1000px) {
+  #ptab-resumen.active { gap: var(--e-xl); }
+  .perfil-rejilla .perfil-cifras { display: inline-flex; vertical-align: middle; }
+  .perfil-rejilla .perfil-sello { margin: 0 0 var(--e-lg); vertical-align: middle; }
+  #ptab-resumen > .perfil-trueque { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; gap: var(--e-md) var(--e-xl); }
+  #ptab-resumen > .perfil-trueque:empty, #ptab-resumen > .perfil-trueque[hidden] { display: none; }
+  #ptab-resumen > .perfil-trueque > .pt-cab, #ptab-resumen > .perfil-trueque > .pt-comun { grid-column: 1 / -1; }
+  #ptab-resumen > .perfil-trueque [data-pt-proponer] { display: inline-flex; }
+}

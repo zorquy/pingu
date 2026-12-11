@@ -202,6 +202,7 @@
         <button class="pc-cifra" id="btnShowFollowers" type="button"><b id="followersCount">0</b><small id="seguidoresRotulo">seguidores</small></button>
         <button class="pc-cifra" id="btnShowFollowing" type="button" hidden><b id="followingCount">0</b><small>sigues</small></button>
       </div>
+      <button type="button" class="perfil-sello" id="perfilSello" hidden></button>
     </div>
 
     <div class="tabs perfil-pestanas" id="profileTabs" role="tablist" aria-label="El perfil">
@@ -221,7 +222,10 @@
     <!-- La vitrina (743, J4): seis cartas que eliges tú. La pinta
          js/vitrina.js; sin supabase-migration-vitrina.sql no sale. -->
     <!-- Resumen (1271, js/perfil-resumen.js): lo último de cada cosa. Es la de entrada. -->
-    <div class="tab-panel active" id="ptab-resumen"><div class="perfil-resumen" id="perfilResumen"><div class="skeleton" style="height: 90px;"></div></div></div>
+    <!-- Una columna (1560, PINGU eligió la A de «Perfil, otra vuelta»): la
+         tarjeta de cambios (js/perfil-trueque.js) va en el Resumen, como una
+         banda tras «Con PokeDoc»; el orden lo pone el CSS. -->
+    <div class="tab-panel active" id="ptab-resumen"><div class="perfil-resumen" id="perfilResumen"><div class="skeleton" style="height: 90px;"></div></div><section class="perfil-trueque" id="perfilTrueque" aria-label="Cambios"></section></div>
     <!-- Lo que hace un creador con PokeDoc (1556, js/perfil-creador.js). -->
     <div class="tab-panel" id="ptab-conpokedoc"><div id="perfilConPokedoc"></div></div>
     <div class="tab-panel" id="ptab-vitrina">
@@ -262,12 +266,6 @@
       <div id="completedCourses" hidden></div>
     </div>
     </div>
-    <!-- A la derecha en el PC (1273): la tarjeta de cambios (1270,
-         js/perfil-trueque.js) y los seguidores en caras (pintarSocial). Sin
-         tratos ni nada que cambiar, la de cambios no sale. -->
-    <aside class="perfil-lado" aria-label="Cambios y seguidores">
-      <section class="perfil-trueque" id="perfilTrueque" aria-label="Cambios"></section>
-    </aside>
     </div>
   </main>
 

@@ -55231,6 +55231,26 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1560 — El perfil en una columna, con el sello de tratos
+
+- PINGU: «no sé si lo de cambios queda correcto ahí… ¿se podría optimizar?».
+  Eligió la A: una columna, la confianza junto a las cifras.
+- `perfil.html` / `usuario.html`: sin `aside.perfil-lado`; `#perfilTrueque` va
+  dentro de `#ptab-resumen`, DETRÁS de `#perfilResumen` (que repinta
+  `pintarResumen`); `button#perfilSello` tras `#perfilCifras`, en la cabecera.
+- `css/perfil.css` (bloque 1560): `#ptab-resumen.active` es flex en columna y
+  `#perfilResumen` `display: contents`, así que `order` coloca «Con PokeDoc» (0),
+  la banda (1) y lo demás (2). La banda espera al Resumen (`:has(... .skeleton)`,
+  1526). En el PC, las cifras y el sello en una línea (`inline-flex`) y la banda
+  en dos columnas (reputación | da y busca). El sello: texto en `--text` sobre
+  `--success-bg` y el escudo en `--success` (el verde sobre verde no llegaba a
+  4,5 de contraste).
+- `js/perfil-trueque.js`: `selloTexto(rep)` (puro) y `pintarSello()`, que pinta
+  cada vez que la tarjeta; el sello lleva a la pestaña Cambios. «Proponer» pasa
+  a «Proponer cambio».
+- Prueba: `test-tanda-1560-pantalla.mjs`; `test-tanda-1270-pantalla.mjs` mira ya
+  una columna.
+
 ## Tanda 1559 — El nombre lleva a su perfil; el check de creador en toda la web
 
 - PINGU: «el check de creador de contenido debería verse en todos los lados…

@@ -4,6 +4,24 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-11 (798) — PINGU-Claude (1560 — El perfil en una columna, con el sello de tratos)
+
+**Hecho**: PINGU eligió la A de «Perfil, otra vuelta». Fuera la columna derecha
+del PC (`.perfil-lado`, que solo tenía la tarjeta de cambios y dejaba hueco).
+El sello `#perfilSello` («2 tratos hechos · todos bien», `selloTexto` en
+`js/perfil-trueque.js`) va en la cabecera junto a las cifras y lleva a Cambios.
+La tarjeta de cambios es una banda del Resumen, tras «Con PokeDoc» y antes de la
+vitrina, en el PC y en el móvil; en el perfil de otra persona su botón dice
+«Proponer cambio».
+
+**Ficheros**: `perfil.html`, `usuario.html`, `css/perfil.css`,
+`js/perfil-trueque.js`, `SCHEMA.md`, `normas/comunidad.md`, `novedades.json`.
+Pruebas: `test-tanda-1560-pantalla.mjs` (nueva), `test-tanda-1270-pantalla.mjs`
+(adaptada a una columna).
+
+**Pendiente**: sin SQL. Quedan reglas muertas de `.perfil-lado` en
+`css/perfil.css` (no casan con nada); se pueden barrer otro día.
+
 ## 2026-12-11 (797) — PINGU-Claude (1559 — El nombre lleva a su perfil; el check de creador en toda la web)
 
 **Hecho**: (1) en los tratos, el nombre de la otra persona es un enlace a su
