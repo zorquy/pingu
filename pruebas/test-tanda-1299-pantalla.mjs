@@ -54,7 +54,10 @@ for (const movil of [false, true]) {
     const act = t.querySelector('.tab-btn.active')
     return { iconos: bs.every((x) => x.querySelector('.pest-ic svg')), cabe: t.scrollWidth <= t.clientWidth + 1, radio: parseFloat(getComputedStyle(t).borderRadius), fondoAct: getComputedStyle(act).backgroundColor, px: parseFloat(getComputedStyle(act).fontSize), n: bs.length }
   })
-  check('P1: las pestañas en cápsula, cada una con su icono', p.iconos && p.radio >= 16 && p.fondoAct !== 'rgba(0, 0, 0, 0)' && p.px <= 15, JSON.stringify(p))
+  // Desde la 1555 (PINGU, «Perfil y Creadores») van pegadas bajo la cabecera,
+  // subrayadas: la abierta lleva la raya del acento en vez del relleno.
+  const raya = await page.$eval('#profileTabs .tab-btn.active', (x) => getComputedStyle(x).borderBottomWidth)
+  check('P1 (1555): las pestañas, cada una con su icono y la abierta subrayada', p.iconos && p.cabe && parseFloat(raya) >= 2 && p.px <= 15, JSON.stringify({ ...p, raya }))
   if (!movil) check('  …y en el PC caben las siete sin deslizar', p.cabe && p.n === 7, JSON.stringify(p))
   await page.click('[data-ptab="vitrina"]')
   await page.waitForTimeout(800)

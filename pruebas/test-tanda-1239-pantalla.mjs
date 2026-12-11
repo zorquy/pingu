@@ -87,7 +87,7 @@ const datos = (page) => page.evaluate(() => {
   check('apuntar una sección no apunta otra', reglas.otra === true)
   check('ni en una ficha ni en una página sin sección', reglas.ficha === false && reglas.sinSeccion === false)
   check('sin almacén del navegador no sale (si no, saldría en cada página)', reglas.sinAlmacen === false)
-  check('cinco secciones con sus páginas', JSON.stringify(reglas.cuentas) === '{"inicio":4,"aprender":4,"cartas":8,"comunidad":3,"jugar":3}' /* Tiendas, de Comunidad a Colección (1482) */, JSON.stringify(reglas.cuentas))
+  check('cinco secciones con sus páginas', JSON.stringify(reglas.cuentas) === '{"inicio":4,"aprender":4,"cartas":8,"comunidad":4,"jugar":3}' /* Tiendas, de Comunidad a Colección (1482); Creadores entra en Comunidad (1557) */, JSON.stringify(reglas.cuentas))
   check('sin errores', errores.length === 0, errores.join(' | '))
   await ctx.close()
 }
@@ -144,7 +144,7 @@ const datos = (page) => page.evaluate(() => {
   check('Esc la cierra', !(await abierta(page)))
   await ir(page, '/foro.html?bienvenida=1')
   const f = await datos(page)
-  check('Comunidad: Foro, Eventos y Gente, en una columna (Tiendas se fue a Colección, 1482)', f?.filas.join('|') === 'Foro|Eventos|Gente' && f.columnas === 1, JSON.stringify(f?.filas))
+  check('Comunidad: Foro, Eventos, Gente y Creadores, en una columna (Tiendas se fue a Colección, 1482; Creadores, 1557)', f?.filas.join('|') === 'Foro|Eventos|Gente|Creadores' && f.columnas === 1, JSON.stringify(f?.filas))
   if (CAPS) await page.screenshot({ path: `${CAPS}/1239-comunidad-movil.png` })
   check('sin errores', errores.length === 0, errores.join(' | '))
   await ctx.close()

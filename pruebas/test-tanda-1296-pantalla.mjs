@@ -34,10 +34,8 @@ for (const movil of [false, true]) {
   // fotos «lazy» ni se han pedido): por eso la copia se llevaba la primera
   // dirección sin saber todavía que no contesta.
   const res = await fotos(page, '.pr-vitrina img')
-  const losa = await fotos(page, '[data-losa="cartas"] .perfil-losa-abanico img')
   const sanas = (l) => l.length > 0 && l.every((f) => f.bien && f.vis !== 'hidden' && !/tcgdex/.test(f.src))
   check('el Resumen: ninguna rota (salta a la segunda de su cadena)', sanas(res), JSON.stringify(res.slice(0, 2)))
-  check('la losa de «Cartas» también: tres, ninguna rota', losa.length === 3 && sanas(losa), JSON.stringify(losa))
   await page.click('[data-ptab="vitrina"]')
   await page.waitForTimeout(1200)
   const vit = await fotos(page, '#perfilVitrina img')
@@ -62,16 +60,18 @@ console.log('── Una foto sin ninguna dirección que conteste: hueco, no icon
 console.log('── Colección privada de otra persona ──')
 {
   const { ctx, page, errores } = await abrir('/usuario/Misty', false, `window.__FAKE_PERFILES__ = [{ id: 'user-2', coleccion_publica: false }]`)
-  const t = await page.locator('[data-losa="cartas"]').innerText().then((s) => s.replace(/\s+/g, ' ').trim()).catch(() => '')
-  check('la losa dice «—» y «colección privada», no «0»', /—/.test(t) && /colección privada/i.test(t) && !/\b0\b/.test(t), t)
+  // Desde la 1555 la cifra de cartas va en la fila de la cabecera: «—» y el
+  // porqué al pasar por encima.
+  const c = await page.locator('[data-cifra="cartas"]').evaluate((e) => ({ t: e.textContent.replace(/\s+/g, ' ').trim(), title: e.title })).catch(() => ({}))
+  check('la cifra dice «—» y «Colección privada», no «0»', /—/.test(c.t) && /colección privada/i.test(c.title) && !/\b0\b/.test(c.t), JSON.stringify(c))
   check('sin errores', !errores.length, errores.join(' | '))
   await ctx.close()
 }
 console.log('── Colección pública de otra persona: la cifra de siempre ──')
 {
   const { ctx, page } = await abrir('/usuario/Misty', false)
-  const t = await page.locator('[data-losa="cartas"]').innerText().then((s) => s.replace(/\s+/g, ' ').trim()).catch(() => '')
-  check('sin «colección privada»', !/privada/i.test(t), t)
+  const c = await page.locator('[data-cifra="cartas"]').evaluate((e) => `${e.textContent} ${e.title}`).catch(() => '')
+  check('sin «colección privada»', !/privada/i.test(c), c)
   await ctx.close()
 }
 await b.close()

@@ -58,10 +58,13 @@ async function abrir(ruta) {
   const p = await page.evaluate(() => {
     const izq = (sel) => { const e = document.querySelector(sel); return e ? Math.round(e.getBoundingClientRect().left) : null }
     const ver = [...document.querySelectorAll('main button, main a')].map((x) => x.textContent.replace(/\s+/g, ' ').trim()).filter((t) => /^Ver (el|los|las)/.test(t))
-    return { acciones: izq('.perfil-acciones'), nivel: izq('.pf-nivel'), losas: izq('#profileStats'), ver }
+    // Desde la 1555 la fila de cifras (#perfilCifras) sustituye a las losas y
+    // el nivel va en el avatar: la vara es que el nombre y la fila empiecen
+    // al mismo margen.
+    return { nombre: izq('#heroInfo'), cifras: izq('#perfilCifras'), ver }
   })
   check('Perfil: con un logro dice «Ver el logro», nunca «Ver los 1»', p.ver.some((t) => /^Ver el logro/.test(t)) && !p.ver.some((t) => /Ver los 1\b/.test(t)), JSON.stringify(p.ver))
-  check('Perfil (móvil): botones, nivel y losas al mismo margen', p.acciones != null && Math.abs(p.acciones - p.losas) <= 1 && Math.abs(p.nivel - p.losas) <= 1, JSON.stringify(p))
+  check('Perfil (móvil): el nombre y la fila de cifras al mismo margen', p.nombre != null && p.cifras != null && Math.abs(p.nombre - p.cifras) <= 1, JSON.stringify(p))
   check('Perfil: sin errores', errores.length === 0, errores.join(' | '))
   await ctx.close()
 }

@@ -36,26 +36,13 @@ async function abrir(ruta, movil, quien = 'user-1', extra = TRAIDOS) {
 }
 const texto = (page, sel) => page.locator(sel).first().innerText().then((t) => t.replace(/\s+/g, ' ').trim()).catch(() => '')
 
+// Desde la 1555 (PINGU eligió lo recomendado de «Perfil y Creadores») la
+// tarjeta ya no va en tu perfil: está en el menú «Tú» (la hoja con la imagen,
+// abajo) y en Ajustes → Invitar a un amigo (el enlace y a cuántos has traído).
 for (const movil of [false, true]) {
-  console.log(`── Tu perfil, ${movil ? 'móvil' : 'PC'} ──`)
+  console.log(`── Tu perfil, ${movil ? 'móvil' : 'PC'}: sin la tarjeta ──`)
   const { ctx, page, errores } = await abrir('/perfil.html', movil)
-  const t = await texto(page, '#perfilInvitar')
-  check('la tarjeta sale, con tu enlace', (await page.isVisible('#perfilInvitar')) && /Invita a tus amigos/.test(t) && /\/r\/Ash/i.test(t), t)
-  check('  …«Has traído a 2» con sus caras', /Has traído a 2 personas/.test(t) && (await page.locator('#perfilInvitar .inv-caras .mini-avatar').count()) === 2, t)
-  check('  …y «3 más para Embajador de oro»', /3 más para «Embajador de oro» · \+150 XP/.test(t))
-  const sitio = await page.evaluate(() => {
-    const r = (s) => document.querySelector(s)?.getBoundingClientRect()
-    return { inv: r('#perfilInvitar'), tr: r('#perfilTrueque'), tabs: r('#profileTabs'), lado: getComputedStyle(document.querySelector('.perfil-lado')).display }
-  })
-  if (movil) check('  …en el móvil, antes de las pestañas y sin el texto largo', sitio.inv.bottom <= sitio.tabs.top + 1 && !(await page.isVisible('#perfilInvitar .inv-lema')), JSON.stringify(sitio))
-  else check('  …en el PC, en la columna de la derecha', sitio.inv.left > sitio.tabs.right - 1, JSON.stringify(sitio))
-  await page.screenshot({ path: `/tmp/1298-perfil-${movil ? 'movil' : 'pc'}.png`, fullPage: !movil })
-  await page.click('[data-inv-compartir]')
-  await page.waitForSelector('.ch-caja', { timeout: 8000 }).catch(() => {})
-  await page.waitForTimeout(1500)
-  const hoja = await page.evaluate(() => ({ t: document.querySelector('.ch-titulo')?.textContent, lienzo: !!document.querySelector('.ch-caja canvas, .ch-caja img') }))
-  check('«Compartir invitación» abre la hoja con la imagen', hoja.t === 'Invita a tus amigos' && hoja.lienzo, JSON.stringify(hoja))
-  if (!movil) await page.screenshot({ path: '/tmp/1298-hoja.png' })
+  check('la tarjeta ya no está en tu perfil', !(await page.$('#perfilInvitar')))
   check('sin errores', !errores.length, errores.join(' | '))
   await ctx.close()
 }

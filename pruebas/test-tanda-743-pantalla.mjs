@@ -64,9 +64,10 @@ console.log('── 2. Tu perfil ──')
 {
   const { page, ctx, errores } = await abrir('/perfil.html', { vitrina: [{ posicion: 1, card_id: 'xy5-2', market: 'WEST' }] })
   check('sin errores', errores.length === 0, errores.join(' | '))
-  const cifras = await page.$$eval('#profileStats .perfil-cifra', (cs) => cs.map((c) => `${c.querySelector('.rotulo').textContent}:${c.querySelector('.valor').textContent.trim()}`))
-  // Desde la 867 la racha va en la cabecera: el lote son cartas, guías y torneos.
-  check('las cifras del lote: cartas (las ocho tuyas), guías y torneos', JSON.stringify(cifras.map((c) => c.split(':')[0])) === JSON.stringify(['Cartas', 'Guías', 'Torneos']) && cifras[0] === 'Cartas:8', JSON.stringify(cifras))
+  const cifras = await page.$$eval('#profileStats .pc-cifra', (cs) => cs.map((c) => `${c.querySelector('small').textContent}:${c.querySelector('b').textContent.trim()}`))
+  // Desde la 1555 el lote son cartas y torneos (las guías, en su pestaña); la
+  // fila sigue con logros y seguidores fuera de #profileStats.
+  check('las cifras del lote: cartas (las ocho tuyas) y torneos', JSON.stringify(cifras.map((c) => c.split(':')[0])) === JSON.stringify(['cartas', 'torneos']) && cifras[0] === 'cartas:8', JSON.stringify(cifras))
   const v = await vitrina(page)
   check('la vitrina, con tu carta, cinco huecos y «Cambiar»', v?.visto && JSON.stringify(v.cartas) === JSON.stringify(['Carta 2']) && v.huecos === 5 && v.boton === 'Cambiar', JSON.stringify(v))
   // Desde la 1271 se entra por el Resumen: la vitrina está en «Colección».
@@ -107,7 +108,7 @@ console.log('── 3. El perfil de otra persona ──')
 console.log('── 4. Sin la migración ──')
 {
   const { page, ctx, errores } = await abrir('/perfil.html', { sinTabla: true })
-  check('la vitrina no sale y el perfil sigue (sin errores)', (await vitrina(page))?.visto === false && errores.length === 0 && (await page.locator('#profileStats .perfil-cifra').count()) > 0, errores.join(' | '))
+  check('la vitrina no sale y el perfil sigue (sin errores)', (await vitrina(page))?.visto === false && errores.length === 0 && (await page.locator('#profileStats .pc-cifra').count()) > 0, errores.join(' | '))
   await ctx.close()
 }
 

@@ -55,13 +55,14 @@ const abrir = async (ruta) => {
   await page.waitForTimeout(3200)
   return { ctx, page, errores }
 }
-const valorGuias = (page) => page.locator('#profileStats [data-losa="aprender"] .valor').first().innerText().catch(() => '')
+// Desde la 1555 las guías no tienen cifra en la cabecera: las cuenta su pestaña.
+const valorGuias = (page) => page.locator('#profileTabs [data-ptab="guides"] .pest-cuenta').first().textContent().catch(() => '')
 
 console.log('── 2. Tu perfil ──')
 {
   const { ctx, page, errores } = await abrir('/perfil.html')
   check('sin errores', errores.length === 0, errores.join(' | '))
-  check('la losa dice 2 guías, no 4', (await valorGuias(page)).trim() === '2', await valorGuias(page))
+  check('la pestaña Guías dice 2, no 4', (await valorGuias(page)).trim() === '2', await valorGuias(page))
   await page.locator('[data-tab="guides"], [data-ptab="guides"], button:has-text("Guías")').first().click().catch(() => {})
   await page.waitForTimeout(800)
   const lista = (await page.locator('#myGuidesList').innerText().catch(() => '')).replace(/\s+/g, ' ')
@@ -74,7 +75,7 @@ console.log('── 3. El perfil de otra persona ──')
 {
   const { ctx, page, errores } = await abrir('/usuario?id=user-2')
   check('sin errores', errores.length === 0, errores.join(' | '))
-  check('la losa dice 2 guías, no 4', (await valorGuias(page)).trim() === '2', await valorGuias(page))
+  check('la pestaña Guías dice 2, no 4', (await valorGuias(page)).trim() === '2', await valorGuias(page))
   const lista = (await page.locator('#publishedGuides').innerText().catch(() => '')).replace(/\s+/g, ' ')
   check('su pestaña Guías: sus dos guías y ninguna noticia', /GUIA de Misty uno/.test(lista) && /GUIA de Misty dos/.test(lista) && !/NOTICIA/.test(lista), lista.slice(0, 200))
   await ctx.close()

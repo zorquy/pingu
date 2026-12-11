@@ -63,31 +63,31 @@ console.log('\n── 1. Un perfil es UNA tarjeta, no tres cajas ──')
 }
 
 // ═════════════════════════════════════════════════════════════════════
-console.log('\n── 2. Las cifras: tres losas y los seguidores en caras (1270) ──')
+console.log('\n── 2. Las cifras: una fila (cartas, torneos, logros, seguidores) desde la 1555 ──')
 {
-  // Desde la 1270 la tira de cinco se partió (PINGU: «cartas, guías y torneos
-  // es muy importante… los seguidores aparte»): tres LOSAS en su fila y los
-  // seguidores en una línea con caras, dentro de la tarjeta de quién es.
+  // La 1270 partió la tira en tres losas y los seguidores aparte; la 1555
+  // (PINGU: «demasiadas cosas») lo junta en UNA fila de cifras bajo el nombre:
+  // cartas, torneos, logros y seguidores, en un solo renglón.
   for (const [ruta, sesion] of [['/usuario?u=Ash', 'user-2'], ['/perfil', 'user-1']]) {
     const { page, errores } = await abrir(ruta, { sesion })
     check(`${ruta}: sin errores de JavaScript`, errores.length === 0, errores[0] || '')
-    const n = await page.locator('#profileStats .perfil-losa').count()
-    check(`${ruta}: salen las 3 losas`, n === 3, String(n))
-    const filas = await page.locator('#profileStats .perfil-losa').evaluateAll((ns) => [...new Set(ns.map((x) => Math.round(x.getBoundingClientRect().top)))])
+    const n = await page.locator('#perfilCifras .pc-cifra:visible').count()
+    check(`${ruta}: salen las 4 cifras`, n === 4, String(n))
+    const filas = await page.locator('#perfilCifras .pc-cifra:visible').evaluateAll((ns) => [...new Set(ns.map((x) => Math.round(x.getBoundingClientRect().top)))])
     check(`${ruta}: en una fila`, filas.length === 1, `${filas.length} renglones`)
-    check(`${ruta}: los seguidores, en la tarjeta de quién es`, await page.evaluate(() => !!document.querySelector('.profile-hero #perfilSocial #btnShowFollowers') && !document.querySelector('.perfil-cifras')))
+    check(`${ruta}: los seguidores, en la fila de cifras`, await page.evaluate(() => !!document.querySelector('.profile-hero #perfilCifras #btnShowFollowers')))
     await page.close()
   }
 }
 
 // ═════════════════════════════════════════════════════════════════════
-console.log('\n── 3. Nada más puede colarse entre las losas ──')
+console.log('\n── 3. Nada más puede colarse entre las cifras ──')
 {
   // La forma del fallo de la 306 (algo colgado con `.after()` que cae entre
-  // las cifras), ahora con las losas: en #profileStats solo hay losas.
+  // las cifras): en #profileStats solo hay cifras.
   const { page } = await abrir('/perfil', { sesion: 'user-1' })
-  const intrusos = await page.evaluate(() => [...document.querySelectorAll('#profileStats > *')].filter((n) => !n.classList.contains('perfil-losa')).map((n) => n.id || n.className))
-  check('entre las losas solo hay losas', intrusos.length === 0, intrusos.join(', '))
+  const intrusos = await page.evaluate(() => [...document.querySelectorAll('#profileStats > *')].filter((n) => !n.classList.contains('pc-cifra')).map((n) => n.id || n.className))
+  check('entre las cifras solo hay cifras', intrusos.length === 0, intrusos.join(', '))
   const invitarFuera = await page.evaluate(() => {
     const p = document.getElementById('panelInvitar')
     return !p || !p.closest('#profileStats')

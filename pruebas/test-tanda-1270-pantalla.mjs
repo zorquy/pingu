@@ -34,39 +34,38 @@ console.log('── 1. Tu perfil en el PC ──')
 {
   const { ctx, page, errores } = await abrir('/perfil.html', false)
   check('sin errores', errores.length === 0, errores.join(' | '))
-  const losas = await page.$$eval('#profileStats .perfil-losa', (ls) => ls.map((l) => ({ q: l.dataset.losa, r: l.querySelector('.rotulo').textContent, top: Math.round(l.getBoundingClientRect().top) })))
-  check('tres losas en una fila: Cartas, Guías y Torneos, cada una de su sección', losas.map((l) => `${l.q}:${l.r}`).join('|') === 'cartas:Cartas|aprender:Guías|jugar:Torneos' && new Set(losas.map((l) => l.top)).size === 1, JSON.stringify(losas))
-  check('  …la de la colección, con las cartas de tu vitrina en abanico', (await page.locator('[data-losa="cartas"] .perfil-losa-abanico img').count()) >= 1)
-  const social = await texto(page, '#perfilSocial')
-  const seguidores = await texto(page, '#perfilSeguidores')
-  check('los seguidores en caras: «3 seguidores» y «Sigues a 3» en la franja; «entre ellos Misty y Lance» en su tarjeta (1273)', /3 seguidores/.test(social) && /Sigues a 3/.test(social) && (await page.locator('#seguidoresCaras .mini-avatar').count()) === 3 && /Entre ellos Misty y Lance/.test(seguidores) && (await page.locator('#perfilSeguidores .ps-caras a').count()) === 3, `${social} || ${seguidores}`)
+  // Desde la 1555 (PINGU, «Perfil y Creadores»): una fila de cifras dentro de
+  // la cabecera —cartas, torneos, logros y seguidores—; los seguidores se ven al
+  // tocar su cifra y su tarjeta se fue.
+  const cifras = await page.$$eval('#perfilCifras .pc-cifra', (cs) => cs.filter((c) => c.getBoundingClientRect().width > 0).map((c) => [...c.children].map((x) => x.textContent.trim()).join(' ')))
+  check('1555: una fila de cifras: cartas, torneos, logros y seguidores', cifras.join('|') === '14 cartas|3 torneos|4 logros|3 seguidores', cifras.join('|'))
+  check('  …y sin la tarjeta de seguidores ni las losas', (await page.locator('#perfilSeguidores, .perfil-losa, .perfil-franja').count()) === 0)
   const tarjeta = await texto(page, '#perfilTrueque')
   check('la tarjeta de cambios: reputación, 2 que das y 3 que buscas, y «Tus cambios»', /Nuevo en los cambios/.test(tarjeta) && /2 cartas que das/.test(tarjeta) && /3 cartas que buscas/.test(tarjeta) && /Tus cambios/.test(tarjeta), tarjeta)
   check('  …y ya no hay sello ni chapa sueltos en la cabecera', (await page.locator('.perfil-confianza, .perfil-chapa-cambia').count()) === 0)
-  // 1273: la cabecera ancha, con la franja de progreso, y la columna de la derecha.
+  // La cabecera ancha y, debajo de las pestañas, la columna de la derecha (cambios).
   const col = await page.evaluate(() => {
     const r = (s) => document.querySelector(s).getBoundingClientRect()
-    return { hero: Math.round(r('#profileHero').width), tabsR: r('#profileTabs').right, trL: r('#perfilTrueque').left, segTop: r('#perfilSeguidores').top, trBottom: r('#perfilTrueque').bottom, pegada: getComputedStyle(document.querySelector('.perfil-lado')).position }
+    return { hero: Math.round(r('#profileHero').width), cuerpoR: r('.perfil-cuerpo').right, trL: r('#perfilTrueque').left, pegada: getComputedStyle(document.querySelector('.perfil-lado')).position }
   })
-  check('1273: la cabecera a lo ancho; cambios y seguidores en la columna de la derecha, quieta', col.hero > 1000 && col.trL > col.tabsR && col.segTop > col.trBottom - 1 && col.pegada === 'sticky', JSON.stringify(col))
-  const franja = await page.evaluate(() => ({
-    nivel: document.querySelector('#franjaNivel .pf-nivel-l')?.textContent.replace(/\s+/g, ' ').trim(),
-    barra: document.querySelector('#franjaNivel .pf-barra i')?.style.getPropertyValue('--pct'),
-    racha: document.getElementById('franjaRacha')?.textContent.replace(/\s+/g, ' ').trim(),
-    logros: document.getElementById('franjaLogros')?.textContent.replace(/\s+/g, ' ').trim(),
+  check('la cabecera a lo ancho; cambios en la columna de la derecha, quieta', col.hero > 1000 && col.trL > col.cuerpoR && col.pegada === 'sticky', JSON.stringify(col))
+  // 1555: el nivel con su icono y su color en el avatar; la racha junto al @.
+  const cab = await page.evaluate(() => ({
+    nivel: document.getElementById('btnLevelInfo')?.title,
+    icono: Boolean(document.querySelector('#btnLevelInfo svg')),
+    anillo: document.getElementById('heroAvatarWrap')?.style.getPropertyValue('--nivel-pct'),
     arroba: document.querySelector('#heroInfo .perfil-arroba')?.textContent.replace(/\s+/g, ' ').trim(),
-    una: new Set([...document.querySelectorAll('#franjaNivel .pf-nivel-l > *')].map((e) => Math.round(e.getBoundingClientRect().top + e.getBoundingClientRect().height / 2))).size === 1,
+    desde: document.querySelector('#heroInfo .perfil-arroba [title]')?.title,
   }))
-  check('  …la franja: «Experto · 4.820 / 6.000 XP · 1.180 XP para As» en UNA línea, con su barra', /Experto/.test(franja.nivel) && /4\.820 \/ 6\.000 XP/.test(franja.nivel) && /1\.180 XP para As/.test(franja.nivel) && franja.una && Number(franja.barra) > 0, JSON.stringify(franja))
-  check('  …racha (12 días) y logros (4 de N)', /12 días/.test(franja.racha) && /^Logros\s*4 de \d+/.test(franja.logros), JSON.stringify(franja))
-  check('  …y «En PokeDoc desde marzo de 2026» al lado del @', /@Ash · En PokeDoc desde marzo de 2026/.test(franja.arroba), franja.arroba)
+  check('1555: el nivel en el avatar: su icono y «Experto · 4.820 XP · 1.180 para As» al pasar', cab.icono && cab.nivel === 'Experto · 4.820 XP · 1.180 para As' && parseInt(cab.anillo) > 0, JSON.stringify(cab))
+  check('  …y junto al @ su nombre y la racha; «En PokeDoc desde…» con el ratón encima del @', /@Ash · Experto · 12 días/.test(cab.arroba) && cab.desde === 'En PokeDoc desde marzo de 2026', JSON.stringify(cab))
   const letra = await page.evaluate(() => ({ tab: parseFloat(getComputedStyle(document.querySelector('#profileTabs .tab-btn')).fontSize), titulo: parseFloat(getComputedStyle(document.querySelector('#perfilResumen .pr-cab h3')).fontSize), nombre: parseFloat(getComputedStyle(document.querySelector('#heroInfo h1')).fontSize) }))
-  check('  …a tamaño de PC: pestañas a 13 (en su cápsula, 1299), títulos del Resumen a 20 y el nombre a 34', letra.tab === 13 && letra.titulo === 20 && letra.nombre === 34, JSON.stringify(letra))
+  check('  …a tamaño de PC: pestañas a 14, títulos del Resumen a 20 y el nombre a 34', letra.tab === 14 && letra.titulo === 20 && letra.nombre === 34, JSON.stringify(letra))
   // 1271: se entra por el Resumen.
   const pest = await page.$$eval('#profileTabs .tab-btn:not([hidden])', (bs) => bs.map((x) => `${x.dataset.ptab}:${[...x.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim()}${x.classList.contains('active') ? '*' : ''}`))
   check('1271: las pestañas empiezan por «Resumen» (abierta) y la Vitrina se llama «Colección»', pest[0] === 'resumen:Resumen*' && pest[1] === 'vitrina:Colección', pest.join(' | '))
   const resumen = await texto(page, '#perfilResumen')
-  check('  …el Resumen: tu vitrina, tu último torneo, lo último del foro y tus logros', /Vitrina/.test(resumen) && /Tu último torneo/.test(resumen) && /En el foro/.test(resumen) && /Logros/.test(resumen) && (await page.locator('#perfilResumen .pr-cartas img').count()) >= 1, resumen)
+  check('  …el Resumen: tu vitrina, tu último torneo y tus logros (el foro, en su pestaña desde la 1555)', /Vitrina/.test(resumen) && /Tu último torneo/.test(resumen) && !/En el foro/.test(resumen) && /Logros/.test(resumen) && (await page.locator('#perfilResumen .pr-cartas img').count()) >= 1, resumen)
   await page.locator('#perfilResumen [data-pr-ver="torneos"]').click()
   await page.waitForTimeout(800)
   check('  …y su «Torneos ›» abre la pestaña, con tres cifras arriba', (await page.locator('[data-ptab="torneos"]').getAttribute('class')).includes('active') && /torneos?/.test(await texto(page, '#misTorneos .perfil-tres-cifras')) && /mejor puesto/.test(await texto(page, '#misTorneos .perfil-tres-cifras')), await texto(page, '#misTorneos .perfil-tres-cifras'))
@@ -78,11 +77,13 @@ console.log('── 2. Tu perfil en el móvil ──')
 {
   const { ctx, page, errores } = await abrir('/perfil.html', true)
   check('sin errores', errores.length === 0, errores.join(' | '))
-  const orden = await page.evaluate(() => ['#profileHero', '#profileStats', '#perfilTrueque', '#profileTabs'].map((s) => Math.round(document.querySelector(s).getBoundingClientRect().top)))
-  check('en una columna: quién es, las losas, la tarjeta de cambios y las pestañas', orden.every((y, i) => i === 0 || y > orden[i - 1]), orden.join(' < '))
+  // 1555: quién es con sus cifras, las pestañas justo debajo, lo de la pestaña y
+  // la tarjeta de cambios al final del Resumen.
+  const orden = await page.evaluate(() => ['#profileHero', '#profileTabs', '#perfilResumen', '#perfilTrueque'].map((s) => Math.round(document.querySelector(s).getBoundingClientRect().top)))
+  check('en una columna: quién es, las pestañas, el Resumen y la tarjeta de cambios', orden.every((y, i) => i === 0 || y > orden[i - 1]), orden.join(' < '))
   check('  …sin desbordar de lado', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
-  const fila = await page.evaluate(() => { const a = document.getElementById('franjaRacha').getBoundingClientRect(), b = document.getElementById('btnShowFollowing').getBoundingClientRect(); return Math.abs((a.top + a.height / 2) - (b.top + b.height / 2)) < 8 && !document.getElementById('perfilSeguidores').getBoundingClientRect().height })
-  check('  …1273: la racha y los seguidores en UNA fila, y sin la tarjeta de seguidores', fila)
+  const enFila = await page.evaluate(() => new Set([...document.querySelectorAll('#perfilCifras .pc-cifra')].filter((c) => c.getBoundingClientRect().width > 0).map((c) => Math.round(c.getBoundingClientRect().top))).size === 1)
+  check('  …las cuatro cifras en UNA fila', enFila)
   if (OUT) await page.screenshot({ path: `${OUT}/1270-perfil-movil.png` })
   await ctx.close()
 }
@@ -91,15 +92,18 @@ console.log('── 3. El perfil de otra persona ──')
 {
   const { ctx, page, errores } = await abrir('/usuario/Misty', false)
   check('sin errores', errores.length === 0, errores.join(' | '))
-  check('su resumen: su último torneo, el foro y sus logros', /Su último torneo/.test(await texto(page, '#perfilResumen')) && /En el foro/.test(await texto(page, '#perfilResumen')))
+  check('su resumen: su último torneo (el foro, en su pestaña desde la 1555)', /Su último torneo/.test(await texto(page, '#perfilResumen')) && !/En el foro/.test(await texto(page, '#perfilResumen')))
   check('1273: Seguir, Mensaje y Proponer arriba; la tarjeta de cambios sin su Proponer', (await page.locator('#btnProponerCambio').isVisible()) && !(await page.locator('#perfilTrueque [data-pt-proponer]').isVisible().catch(() => false)))
   check('el logro destacado ya no va en la cabecera', (await page.locator('#heroInfo .perfil-logro-chapa').count()) === 0)
   await page.click('#profileTabs [data-ptab="logros"]')
   await page.waitForTimeout(400)
   check('  …va arriba de Logros, en grande, si lo tiene', (await page.locator('#logroDestacado').isHidden()) || /Su logro destacado/.test(await texto(page, '#logroDestacado')))
-  await page.click('#profileTabs [data-ptab="guides"]')
-  await page.waitForTimeout(400)
-  check('sus guías, en portadas (o su frase si no tiene)', (await page.locator('#publishedGuides .guia-tarjeta').count()) > 0 || /Todavía no tiene guías/.test(await texto(page, '#publishedGuides')))
+  // 1555: en el perfil de otra persona, una pestaña vacía no sale.
+  if (await page.locator('#profileTabs [data-ptab="guides"]').isVisible()) {
+    await page.click('#profileTabs [data-ptab="guides"]')
+    await page.waitForTimeout(400)
+    check('sus guías, en portadas', (await page.locator('#publishedGuides .guia-tarjeta').count()) > 0)
+  } else check('sin guías, su pestaña no sale (1555)', (await page.locator('#publishedGuides .guia-tarjeta').count()) === 0)
   check('los títulos que repetían la pestaña, solo para el lector', await page.$eval('#ptab-foro .section-title', (h) => h.classList.contains('sr-only')))
   await ctx.close()
 }

@@ -87,13 +87,12 @@ console.log('\n── 2. El autor ve la cuenta y quién ──')
 console.log('\n── 3. Lo que era una media de estrellas ──')
 {
   const { cifrasHtml } = await import(`${RAIZ}/js/perfil-cifras.js`)
+  // Desde la 1555 (PINGU: «demasiadas cosas» en el perfil) las guías dejan la
+  // fila de cifras y viven en su pestaña; el brote sigue en cada guía (arriba).
   const caja = cifrasHtml({ cartas: 10, guias: 3, servido: 13, torneos: 1 })
-  check('el perfil: «Guías» con el brote y a cuántos les han servido', /perfil-cifra-nota[^>]*>.*13<\/small>/.test(caja) && /A 13 personas les han servido sus guías/.test(caja) && !/★|star/.test(caja), caja.slice(0, 300))
-  check('  …sin nada si no les ha servido a nadie (o no se sabe)', !/perfil-cifra-nota/.test(cifrasHtml({ guias: 3, servido: 0 })) && !/perfil-cifra-nota/.test(cifrasHtml({ guias: 3, servido: null })))
+  check('el perfil: la fila de cifras ya no lleva Guías ni estrellas (1555)', !/guías|perfil-cifra-nota/.test(caja) && !/★|star/.test(caja), caja.slice(0, 300))
   const { page, errores } = await abrir('/perfil', 'admin-1')
   check('/perfil sin errores', errores.length === 0, errores.join(' | '))
-  const nota = ((await page.textContent('#profileStats .perfil-cifra-nota').catch(() => '')) || '').trim()
-  check('  …y su cifra dice 2 (las de su guía publicada)', /(^|\s)2$/.test(nota), nota)
   await page.close()
 }
 

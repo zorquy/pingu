@@ -26,7 +26,7 @@ console.log('── 0. Lo estático ──')
   const perfil = readFileSync(`${RAIZ}/perfil.html`, 'utf8')
   const usuario = readFileSync(`${RAIZ}/usuario.html`, 'utf8')
   for (const [n, h] of [['perfil', perfil], ['usuario', usuario]]) {
-    check(`${n}.html: sin niveles, sin muro, sin Acerca; siete pestañas en #profileTabs (con Cambios desde la 887 y Resumen desde la 1271)`, !/perfilNiveles|ptab-wall|ptab-about|commentForm|data-pnivel/.test(h) && (h.match(/data-ptab="/g) || []).length === 7)
+    check(`${n}.html: sin niveles, sin muro, sin Acerca; ocho pestañas en #profileTabs (con Cambios desde la 887, Resumen desde la 1271 y «Con PokeDoc» desde la 1556)`, !/perfilNiveles|ptab-wall|ptab-about|commentForm|data-pnivel/.test(h) && (h.match(/data-ptab="/g) || []).length === 8)
   }
   check('perfil.html: sin Cerrar sesión, sin borrado, sin Trofeos como cifra, sin acordeón', !/btnLogout|btnRequestAccountDeletion|heroTrophyCount|accordion/.test(perfil))
   const js = readFileSync(`${RAIZ}/js/perfil.js`, 'utf8')
@@ -60,16 +60,16 @@ async function abrir(ruta, { vitrina = [], sesion = 'user-1', movil = false } = 
 const estado = (page) => page.evaluate(() => {
   const ve = (sel) => { const e = document.querySelector(sel); return !!e && getComputedStyle(e).display !== 'none' && !e.hidden && e.getBoundingClientRect().height > 0 }
   const tabs = [...document.querySelectorAll('#profileTabs .tab-btn')]
-  const cifras = [...document.querySelectorAll('#profileStats .perfil-losa')]
-  const tops = tabs.filter((b) => !b.hidden).map((b) => Math.round(b.getBoundingClientRect().top))
+  const cifras = [...document.querySelectorAll('#profileStats .pc-cifra')]
+  const tops = tabs.filter((b) => !b.hidden && b.offsetParent !== null).map((b) => Math.round(b.getBoundingClientRect().top))
   return {
     pestanias: tabs.filter((b) => !b.hidden).map((b) => b.dataset.ptab),
     unaFila: new Set(tops).size === 1,
     activa: tabs.find((b) => b.classList.contains('active'))?.dataset.ptab,
     panelVisible: [...document.querySelectorAll('.tab-panel[id^="ptab-"]')].filter((p) => getComputedStyle(p).display !== 'none').map((p) => p.id),
-    cifras: cifras.map((c) => ({ tag: c.tagName, rotulo: c.querySelector('.rotulo')?.textContent.trim(), href: c.getAttribute('href'), ver: c.dataset.ver, tam: Math.round(parseFloat(getComputedStyle(c.querySelector('.valor')).fontSize)) })),
-    linea: document.querySelector('#franjaNivel .pf-nivel-l')?.textContent.replace(/\s+/g, ' ').trim(),
-    racha: ve('#franjaRacha .perfil-racha'),
+    cifras: cifras.map((c) => ({ tag: c.tagName, rotulo: c.querySelector('small')?.textContent.trim(), href: c.getAttribute('href'), ver: c.dataset.ver, tam: Math.round(parseFloat(getComputedStyle(c.querySelector('b')).fontSize)) })),
+    linea: document.querySelector('.perfil-arroba')?.textContent.replace(/\s+/g, ' ').trim(),
+    racha: ve('.perfil-arroba .perfil-racha-linea'),
     rango: Boolean(document.getElementById('btnTierInfo')),
     xpBar: Boolean(document.querySelector('.profile-xp-bar')),
     huecos: document.querySelectorAll('#perfilVitrina .vitrina-hueco').length,
@@ -88,17 +88,21 @@ console.log('── 1. Tu perfil: tres capas ──')
   const { page, ctx, errores } = await abrir('/perfil.html')
   let m = await estado(page)
   check('sin errores', errores.length === 0, errores.join(' | '))
-  check('la cabecera: nivel y racha en una línea, sin «Miembro» (cero guías) ni barra de XP', /Novato/.test(m.linea) && m.racha && !m.rango && !m.xpBar && !/Miembro/.test(m.linea), JSON.stringify({ linea: m.linea, racha: m.racha, rango: m.rango }))
-  check('1270: tres losas: Cartas (enlace a Mi colección), Guías y Torneos (a su pestaña)', m.cifras.map((c) => c.rotulo).join('|') === 'Cartas|Guías|Torneos' && m.cifras[0].tag === 'A' && m.cifras[0].href === '/mi-coleccion' && m.cifras[1].ver === 'guides' && m.cifras[2].ver === 'torneos' && new Set(m.cifras.map((c) => c.tam)).size === 1, JSON.stringify(m.cifras))
+  // Desde la 1555: «@usuario · Nivel · racha» en una línea bajo el nombre, sin
+  // barra de XP (el nivel es el anillo del avatar). La racha sale si la hay.
+  check('la cabecera: el nivel en la línea del @, sin «Miembro» ni barra de XP', /Novato/.test(m.linea) && !m.rango && !m.xpBar && !/Miembro/.test(m.linea), JSON.stringify({ linea: m.linea, racha: m.racha, rango: m.rango }))
+  // Desde la 1555 el lote son cartas (enlace a Mi colección) y torneos (a su
+  // pestaña); logros y seguidores siguen en la misma fila, fuera del lote.
+  check('1555: cartas (enlace a Mi colección) y torneos (a su pestaña), del mismo tamaño', /^cartas?\|torneos?$/.test(m.cifras.map((c) => c.rotulo).join('|')) && m.cifras[0].tag === 'A' && m.cifras[0].href === '/mi-coleccion' && m.cifras[1].ver === 'torneos' && new Set(m.cifras.map((c) => c.tam)).size === 1, JSON.stringify(m.cifras))
   check('UNA fila de pestañas: Resumen (1271) · Colección · Cambios · Guías · Foro · Torneos · Logros', m.pestanias.join('|') === 'resumen|vitrina|cambios|guides|foro|torneos|logros' && m.unaFila, JSON.stringify(m.pestanias))
   check('1271: la tuya abre por el Resumen (la vitrina, con sus seis huecos, en Colección), y solo ese panel se ve', m.activa === 'resumen' && m.huecos === 6 && m.panelVisible.join() === 'ptab-resumen', JSON.stringify({ activa: m.activa, huecos: m.huecos, paneles: m.panelVisible }))
   check('sin muro, sin invitación, sin Cerrar sesión ni borrado en la ficha', !m.muro && m.sinCuenta)
   check('Compartir: un botón de icono de 44 px con el icono a la vista', m.compartir && m.compartir.ancho >= 44 && m.compartir.alto >= 44 && m.compartir.icono, JSON.stringify(m.compartir))
-  // La cifra de Guías abre su pestaña.
-  await page.click('#profileStats [data-ver="guides"]')
+  // Las guías ya no son cifra (1555): su pestaña se abre tocándola.
+  await page.click('#profileTabs [data-ptab="guides"]')
   await page.waitForTimeout(300)
   m = await estado(page)
-  check('tocar la cifra de Guías abre la pestaña Guías', m.activa === 'guides' && m.panelVisible.join() === 'ptab-guides')
+  check('tocar Guías abre su pestaña', m.activa === 'guides' && m.panelVisible.join() === 'ptab-guides')
   await page.click('#profileTabs [data-ptab="logros"]')
   await page.waitForTimeout(400)
   m = await estado(page)
@@ -128,15 +132,14 @@ console.log('── 3. La ficha de otra persona ──')
   const { page, ctx, errores } = await abrir('/usuario.html?id=user-2', { vitrina: [{ user_id: 'user-2', posicion: 1, card_id: 'xy5-1', market: 'WEST' }] })
   let m = await estado(page)
   check('sin errores', errores.length === 0, errores.join(' | '))
-  check('1271: se abre por el Resumen; Colección sale con su carta; la misma fila de pestañas; Seguir y Mensaje; sin muro', m.activa === 'resumen' && m.vitrinaCartas === 1 && m.huecos === 0 && m.pestanias.join('|') === 'resumen|vitrina|guides|foro|torneos|logros' && !m.muro && (await page.locator('#btnFollowToggle').isVisible()), JSON.stringify(m))
-  check('las tres losas, sin enlace en Cartas (la colección de otro no se abre)', m.cifras.length === 3 && m.cifras[0].tag === 'DIV' && m.cifras[1].ver === 'guides', JSON.stringify(m.cifras))
-  await page.click('#profileTabs [data-ptab="torneos"]')
-  await page.waitForTimeout(800)
-  check('Torneos: la pestaña se pinta (vacía, lo dice)', /Todavía no ha jugado/.test(await page.locator('#misTorneos').textContent()))
+  check('1271: se abre por el Resumen; Colección sale con su carta; sin las pestañas vacías (1555); Seguir y Mensaje; sin muro', m.activa === 'resumen' && m.vitrinaCartas === 1 && m.huecos === 0 && m.pestanias.join('|') === 'resumen|vitrina' && !m.muro && (await page.locator('#btnFollowToggle').isVisible()), JSON.stringify(m))
+  check('las dos cifras del lote, con Torneos a su pestaña', m.cifras.length === 2 && m.cifras[1].ver === 'torneos', JSON.stringify(m.cifras))
+  // Desde la 1555 una pestaña vacía no sale en el perfil de otra persona.
+  check('Torneos: sin torneos, su pestaña no sale', await page.locator('#profileTabs [data-ptab="torneos"]').isHidden())
   await ctx.close()
   const b = await abrir('/usuario.html?id=user-2', { vitrina: [] })
   const n = await estado(b.page)
-  check('sin cartas, la Colección ni sale y se queda en el Resumen', n.pestanias.join('|') === 'resumen|guides|foro|torneos|logros' && n.activa === 'resumen', JSON.stringify({ p: n.pestanias, a: n.activa }))
+  check('sin cartas, la Colección ni sale y se queda en el Resumen', n.pestanias.join('|') === 'resumen' && n.activa === 'resumen', JSON.stringify({ p: n.pestanias, a: n.activa }))
   await b.ctx.close()
 }
 
@@ -146,7 +149,8 @@ console.log('── 4. En el iPhone ──')
   check('sin errores', errores.length === 0, errores.join(' | '))
   const m = await estado(page)
   // Desde la 1038 las pestañas miden 36 a la vista y llegan a 44 con su franja (::after).
-  const toca = await page.evaluate(() => [...document.querySelectorAll('#profileTabs .tab-btn, #profileStats .perfil-losa')].map((b) => { const a = getComputedStyle(b, '::after'); const f = a.position === 'absolute' ? -parseFloat(a.top) - parseFloat(a.bottom) : 0; return Math.round(b.getBoundingClientRect().height + (f || 0)) }))
+  // Desde la 1555 solo cuentan las que se ven: las que no caben van a «Más».
+  const toca = await page.evaluate(() => [...document.querySelectorAll('#profileTabs .tab-btn, #perfilCifras .pc-cifra')].filter((b) => b.offsetParent !== null).map((b) => { const a = getComputedStyle(b, '::after'); const f = a.position === 'absolute' ? -parseFloat(a.top) - parseFloat(a.bottom) : 0; return Math.round(b.getBoundingClientRect().height + (f || 0)) }))
   check('la fila de pestañas y las cifras, de 44 px; sin desbordar', m.unaFila && toca.every((h) => h >= 44) && (await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)), JSON.stringify(toca))
   await ctx.close()
 }
