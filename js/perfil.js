@@ -88,6 +88,7 @@ async function loadStats(session, profile) {
   // Si la vitrina llegó antes que las cifras, sus cartas a la losa ya (1270).
   ponerCartasEnLosa(lote, document.getElementById('perfilVitrina'))
   ponerCifraCreador()
+  import('./perfil-trueque.js').then((m) => m.ponerCartas({ n: cartas, href: '/mi-coleccion' })).catch(() => {})
   // Tus guías, en su pestaña (1555: ya no tienen cifra en la cabecera).
   contarPestania('guides', approvedGuidesCount || 0)
 

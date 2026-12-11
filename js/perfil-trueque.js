@@ -22,18 +22,19 @@ import { reputacionDe, nivelDe, textoDeConfianza, NOMBRE_DE_NIVEL } from './camb
 import { abrirPestania } from './perfil-pestanias.js'
 import { ponerHtml } from './pintar-sin-tirar.js'
 
-const estado = { caja: null, persona: null, sesion: null, propia: false, rep: null, cuentas: null, comun: null }
+const estado = { caja: null, persona: null, sesion: null, propia: false, rep: null, cuentas: null, comun: null, cartas: null }
 
 const n = (v) => (Number(v) || 0).toLocaleString('es-ES')
 const mesYAnio = (iso) => new Date(iso).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })
 
 // Puro: lo prueba node. `rep` de `reputacionDe`, `cuentas` { da, busca },
 // `comun` { teDa, leDas } o null (no se sabe todavía / sin sesión).
-export function truequeHtml({ rep = null, cuentas = null, comun = null, propia = false, conSesion = false, nombre = '' } = {}) {
+export function truequeHtml({ rep = null, cuentas = null, comun = null, propia = false, conSesion = false, nombre = '', cartas = null } = {}) {
   const hechos = Number(rep?.hechos) || 0
   const da = Number(cuentas?.da) || 0
   const busca = Number(cuentas?.busca) || 0
-  if (!hechos && !da && !busca) return ''
+  const tiene = Number(cartas?.n) || 0
+  if (!hechos && !da && !busca && !tiene) return ''
   const nivel = nivelDe(rep)
   const titulo = NOMBRE_DE_NIVEL[nivel] || (hechos === 1 ? '1 trato hecho' : `${n(hechos)} tratos hechos`)
   const detalle = [hechos ? textoDeConfianza(rep).split(' · ').filter((x) => x !== titulo && x !== NOMBRE_DE_NIVEL[nivel]).join(' · ') || null : 'Aún sin tratos en PokeDoc', rep?.primero ? `desde ${mesYAnio(rep.primero)}` : null]
@@ -55,7 +56,7 @@ export function truequeHtml({ rep = null, cuentas = null, comun = null, propia =
       <button type="button" class="pt-rep-boton" data-pt-ver title="Sus tratos y lo que da y busca">${escudo}<span class="pt-rep-t"><b>${escapeHtml(titulo)}</b><small>${escapeHtml(detalle)}</small></span></button>
       ${accion}
     </div>
-    ${da || busca ? `<div class="pt-dabusca">${cifra(da, `${da === 1 ? 'carta' : 'cartas'} que ${propia ? 'das' : 'da'}`)}${cifra(busca, `${busca === 1 ? 'carta' : 'cartas'} que ${propia ? 'buscas' : 'busca'}`)}</div>` : ''}
+    ${da || busca || tiene ? `<div class="pt-dabusca">${tiene ? `<${cartas.href ? `a href="${escapeHtml(cartas.href)}"` : 'span'} class="pt-cifra pt-cartas"><b>${cartas.privada ? '—' : n(tiene)}</b><small>${tiene === 1 ? 'carta' : 'cartas'}</small></${cartas.href ? 'a' : 'span'}>` : ''}${cifra(da, `para cambiar`)}${cifra(busca, `${propia ? 'buscas' : 'busca'}`)}</div>` : ''}
     ${lineaComun}`
 }
 
@@ -92,6 +93,7 @@ function pintar() {
     propia: estado.propia,
     conSesion: Boolean(estado.sesion?.user?.id),
     nombre: estado.persona?.display_name || estado.persona?.username || '',
+    cartas: estado.cartas,
   })
   // Sin tirar (1526): se pinta hasta tres veces (lo de siempre, la reputación y
   // las cuentas) y lo igual se queda. Vacía no se ve por CSS (`:empty`). Y lo
@@ -127,6 +129,13 @@ export async function montarTrueque(caja, { persona, sesion = null, propia = fal
 
 export function ponerCuentas(cuentas) {
   estado.cuentas = cuentas
+  pintar()
+}
+
+// Las cartas de su colección (1562): la tarjeta abre la parte «Colección», con
+// sus cifras: cartas, para cambiar y busca. `{ n, href, privada }`.
+export function ponerCartas(cartas) {
+  estado.cartas = cartas
   pintar()
 }
 

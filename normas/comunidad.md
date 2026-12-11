@@ -127,36 +127,19 @@
   sale ahí. Y la barra pegada (`js/barra-pegada.js`) lleva el índice
   de una guía (`indice`) y un botón a la derecha (`accion`, `ponerAccion`): un
   tema la monta UNA vez, no en cada repintado.
-- **El perfil es una cabecera ANCHA con UNA fila de cifras y, justo debajo,
-  las pestañas** (tanda 1555, PINGU: «hay demasiadas cosas… el menú se corta»,
-  eligió lo recomendado de «Perfil y Creadores»; antes, 1270–1273). Quién es a
-  lo ancho: el nivel es el ANILLO del avatar con el icono y el color de su nivel
-  (`pintarFranja`, de `NIVELES`: nunca un número de nivel), la línea del @ lleva
-  el nombre del nivel y la racha (`arrobaHtml`; «En PokeDoc desde…» va en el
-  `title` del @) y la bio en dos líneas. Las cifras son cuatro en una fila
-  (`#perfilCifras`: cartas y torneos de `cifrasHtml`, logros en `franjaLogros`,
-  seguidores en `btnShowFollowers`); en un creador la segunda es «con PokeDoc»
-  (`ponerCifraCreador`). Las pestañas van pegadas bajo la cabecera y quietas al
-  bajar; en el móvil son cinco con icono y el resto en «Más»
-  (`repartirPestanias`, por `PRIORIDAD`); en el perfil de OTRA persona una
-  pestaña vacía no sale (`pestaniaLista`). El Resumen: vitrina, último torneo,
-  logros y última guía (el foro, en su pestaña), y en un creador lo primero es
-  «Con PokeDoc». UNA columna también en el PC (1560, PINGU: «no sé si lo de
-  cambios queda correcto ahí», eligió la A): la confianza es un SELLO junto a
-  las cifras (`#perfilSello`, `selloTexto`: «N tratos hechos · todos bien», sin
-  «todos bien» si hubo un problema) y la tarjeta de cambios es una banda del
-  Resumen tras «Con PokeDoc» y antes de la vitrina (vive FUERA de
-  `#perfilResumen`, que se repinta; el orden lo pone `order`). No hay columna
-  derecha: lo que vaya ahí, al Resumen. «Invita a tus amigos» está en el menú «Tú» y en
-  Ajustes, no en el perfil. Algo nuevo de quién es va en la cabecera o en una
-  celda de la fila de cifras, no en otra línea; una pestaña nueva lleva su
-  icono (`ICONO_DE_PESTANIA`), su sitio en `PRIORIDAD` y su bloque en el
-  Resumen con su «Ver ›».
-  La ficha de OTRA persona llega en una consulta (1531, `ficha_de_persona`): un
-  dato nuevo de su cabecera o de su tarjeta de Cambios va dentro de esa función
-  (contado como la web, con su prueba contra PostgreSQL), no en otra consulta
-  suelta detrás de la persona; y en el móvil su cuerpo espera a la tarjeta
-  (`perfil-esperando`).
+- **El perfil es quién es y CUATRO PARTES** (tanda 1562, PINGU: «estamos
+  mostrando demasiadas cosas así de primeras», eligió la 1 de «Perfil desde
+  cero»; antes, 1270–1273, 1555 y 1560). Arriba solo quién es: banner, foto con
+  el ANILLO de su nivel (`pintarFranja`, de `NIVELES`: nunca un número), nombre
+  con check, la línea del @ con nivel y racha (`arrobaHtml`), la bio y las redes
+  tras ella (`colocarRedes`). NADA de cifras ni sellos en la cabecera. Debajo,
+  las cuatro partes de la web como pestañas (`GRUPOS` de
+  `js/perfil-pestanias.js`), cada una con su color: Colección, Aprender, Jugar y
+  Comunidad. Algo nuevo del perfil va en la parte a la que pertenece (su panel o
+  su `[data-grupo-cab]`), nunca arriba ni en una pestaña nueva: si es una
+  pestaña de antes, entra en `GRUPOS`. En el perfil de otra persona una parte
+  sin nada no sale (`pestaniaLista`) y se abre por la que más tenga; la tuya,
+  por Colección. «Invita a tus amigos» está en el menú «Tú» y en Ajustes.
 - **El perfil tiene la pestaña «Cambios»** (tanda 887, pedida por
   soyfedeegb en el foro): lo que da y lo que busca una persona, con
   vuestro cruce arriba y la chapa «Cambia · da N · busca M» en la

@@ -55231,6 +55231,42 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1562 — El perfil en cuatro partes
+
+- PINGU: «el planteamiento de los perfiles no sé si está bien… estamos
+  mostrando demasiadas cosas así de primeras» → «Perfil desde cero», eligió la
+  1: cuatro pestañas de color, por la que tenga más, la racha junto al nombre.
+- `perfil.html` / `usuario.html`: fuera `#perfilCifras` y `#perfilSello` de la
+  cabecera y el panel `ptab-resumen`. Las pestañas son `[data-pgrupo]`
+  (coleccion, aprender, jugar, comunidad); las de antes (`[data-ptab]`) siguen,
+  con `.pest-vieja` (`display: none`), porque dicen si una cosa tiene algo y
+  cuántas. En `.perfil-cuerpo`, por partes: `[data-grupo-cab="coleccion"]`
+  (`#perfilTrueque`, y `#profileStats` escondido), `ptab-vitrina`,
+  `ptab-cambios`; `[data-grupo-cab="aprender"]` (cifras `data-cifra-de="guides"`
+  y `#franjaLogros`), `ptab-guides`, `ptab-logros`; `ptab-torneos`;
+  `[data-grupo-cab="comunidad"]` (`#btnShowFollowers`, `#btnShowFollowing`,
+  `data-cifra-de="foro"`, `data-cifra-de="conpokedoc"`), `ptab-conpokedoc`,
+  `ptab-foro`.
+- `js/perfil-pestanias.js`: `GRUPOS`, `grupoDe`, `refrescarGrupos` (una parte
+  sale si alguno de sus paneles sale), `abrirPestania(nombre)` acepta parte o
+  pestaña de antes y abre la parte entera (paneles + cabecera, y `alAbrir` de
+  cada panel). `abrirLaQueTengaAlgo`: la tuya por la primera; la de otra persona
+  por `PESO` (suma de `cuentas` de sus pestañas, Colección con cartas pesa
+  1000). `contarPestania` escribe también en `[data-cifra-de]`. Sin «Más»
+  (`repartirPestanias` vacía). `?ver=` escribe la parte.
+- `js/perfil-trueque.js`: `ponerCartas({ n, href, privada })` (lo llaman
+  perfil.js y usuario.js con `cifrasHtml`); la tarjeta lleva cartas, para
+  cambiar y busca. La confianza (`.pt-rep`) va a lo ancho con fondo.
+- `js/perfil-cabecera.js`: `colocarRedes` las deja al final de `#heroInfo`;
+  `ponerCifraCreador(n)` rellena `[data-cifra-de="conpokedoc"]`.
+- `css/perfil.css` (bloque 1562): `--g-coleccion/aprender/jugar/comunidad` (los
+  acentos de cada sección), la pestaña activa subrayada en su color, redes sin
+  caja, `.pt-rep` con fondo; en el PC «Proponer» de la tarjeta se esconde (va
+  arriba, 1273).
+- `ptab-cambios` espera a la vitrina (`.vitrina-lista` en `.perfil-cuerpo`, la pone
+  `vitrinaLista`): antes, la vitrina al llegar lo empujaba (CLS 0,107 en /perfil).
+- Prueba: `test-tanda-1562-pantalla.mjs`.
+
 ## Tanda 1561 — Una noticia firmada como creador de contenido
 
 - PINGU: una noticia la firma el equipo (no cuenta como del creador, 1558), pero

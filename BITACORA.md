@@ -4,6 +4,33 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-12 (800) — PINGU-Claude (1562 — El perfil en cuatro partes)
+
+**Hecho**: PINGU: «quizá me puedes hacer algo desde cero… todo lo que tenemos lo
+podemos hacer en esas 4 pestañas» (eligió la 1 de «Perfil desde cero»). Arriba
+solo quién es: banner, foto con el anillo del nivel, nombre con check, @, nivel
+y racha, bio y las redes en iconos tras la bio (sin fila de cifras ni sello).
+Debajo, cuatro pestañas con el color de su parte de la web: Colección (la
+tarjeta de cambios con la confianza A LO ANCHO —PINGU: «queda un poco raro…
+ladeado»— y cartas, para cambiar y busca; vitrina; colección; da y busca),
+Aprender (guías y logros, con sus cifras), Jugar (torneos) y Comunidad
+(seguidores, foro y «con PokeDoc»; Con PokeDoc y su actividad en el foro). Se
+acabó el Resumen y el «Más». La tuya abre por Colección; la de otra persona, por
+la parte en la que más tenga, y sin las partes vacías. `?ver=` de antes lleva a
+su parte.
+
+**Ficheros**: `perfil.html`, `usuario.html`, `js/perfil-pestanias.js`
+(`GRUPOS`), `js/perfil-cabecera.js` (`colocarRedes`, `ponerCifraCreador`),
+`js/perfil-trueque.js` (`ponerCartas`), `js/perfil.js`, `js/usuario.js`,
+`css/perfil.css`, `SCHEMA.md`, `normas/comunidad.md`, `novedades.json`. Prueba:
+`test-tanda-1562-pantalla.mjs` (sustituye a las de la 1555 y la 1560, borradas);
+adaptadas 1270, 867, 306, 1374, 1167, 1150, 1296, 1299, 1557, 887, 859 (las
+comprobaciones de lo que ya no existe quedan como «nota (1562)»).
+
+**Pendiente**: sin SQL. En `css/perfil.css` quedan reglas muertas (Resumen,
+`.perfil-lado`, sello, «Más»), y `perfil-resumen.js` ya no pinta nada (perfil.js
+y usuario.js aún lo importan): barrer en otra tanda.
+
 ## 2026-12-11 (799) — PINGU-Claude (1561 — Una noticia firmada como creador de contenido)
 
 **Hecho**: PINGU: «que en el editor de la noticia haya… firmada por la gente del

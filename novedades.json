@@ -33,6 +33,7 @@
     }
   ],
   "entradas": [
+    { "fecha": "2026-12-12", "tipo": "mejora", "texto": "Los perfiles, desde cero: arriba solo quién eres, y debajo cuatro pestañas como la web (Colección, Aprender, Jugar y Comunidad), cada una con lo suyo. Tus tratos hechos salen a lo ancho, al abrir Colección.", "enlace": "/perfil" },
     { "fecha": "2026-12-11", "tipo": "nuevo", "texto": "Si eres del equipo y creador de contenido, puedes firmar una noticia como tuya: sale con tu nombre y cuenta en Creadores y en tu perfil.", "enlace": "/creadores" },
     { "fecha": "2026-12-11", "tipo": "mejora", "texto": "Los perfiles, en una sola columna: junto a las cifras sale un sello con los tratos que has hecho («2 tratos hechos · todos bien»), y tus cambios van en el Resumen, justo antes de la vitrina.", "enlace": "/perfil" },
     { "fecha": "2026-12-11", "tipo": "mejora", "texto": "En tus cambios, el nombre de la otra persona ahora te lleva a su perfil, también en los tratos que ya has hecho. Y los creadores llevan su check junto al nombre en toda la web: el foro, Gente, los tratos…", "enlace": "/mi-coleccion?ver=cambios" },

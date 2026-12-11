@@ -111,32 +111,23 @@ export function pintarSocial({ seguidores = [], siguiendo = 0, conocidos = new S
   }
 }
 
-// Las redes de la persona (1556): en el PC al final de la fila de cifras, en el
-// móvil al lado del nombre. Es UN elemento y se mueve según el ancho.
-const PC = '(min-width: 1000px)'
-let redesAtentas = false
+// Las redes de la persona (1556): desde la 1562, en iconos pequeños al final de
+// quién es (tras la bio), en el móvil y en el PC. Es UN elemento: si se pinta
+// dos veces, se queda el último.
 export function colocarRedes() {
   const todas = [...document.querySelectorAll('.perfil-redes')]
   const redes = todas.at(-1)
   for (const vieja of todas.slice(0, -1)) vieja.remove()
-  if (!redes) return
-  const destino = matchMedia(PC).matches ? document.getElementById('perfilCifras') : document.querySelector('#heroInfo .perfil-nombre')
-  if (destino && redes.parentElement !== destino) destino.appendChild(redes)
-  if (!redesAtentas) {
-    redesAtentas = true
-    matchMedia(PC).addEventListener?.('change', colocarRedes)
-  }
+  const destino = document.getElementById('heroInfo')
+  if (redes && destino && redes.parentElement !== destino) destino.appendChild(redes)
 }
 
-// En un creador, la segunda cifra es «con PokeDoc» en vez de torneos (1556).
+// En un creador, «N con PokeDoc» en las cifras de Comunidad (1556; 1562).
 export function ponerCifraCreador(n) {
-  const fila = document.getElementById('perfilCifras')
-  if (!fila) return
-  if (typeof n === 'number') fila.dataset.conPokedoc = String(n)
-  const cuenta = Number(fila.dataset.conPokedoc)
-  const celda = fila.querySelector('[data-cifra="torneos"]')
-  if (!celda || !Number.isFinite(cuenta) || fila.dataset.conPokedoc === undefined) return
-  celda.dataset.cifra = 'conpokedoc'
-  celda.dataset.ver = 'conpokedoc'
-  celda.innerHTML = `<b>${cuenta.toLocaleString('es-ES')}</b><small>con PokeDoc</small>`
+  if (typeof n !== 'number') return
+  for (const c of document.querySelectorAll('[data-cifra-de="conpokedoc"]')) {
+    c.hidden = false
+    const b = c.querySelector('b')
+    if (b) b.textContent = n.toLocaleString('es-ES')
+  }
 }

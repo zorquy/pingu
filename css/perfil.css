@@ -2657,27 +2657,37 @@ html.con-barra-movil .perfil-rejilla > .perfil-pestanas { overflow: visible; }
 .pe-redes legend { margin-bottom: var(--e-xs); font-weight: 700; }
 .pe-red { display: grid; grid-template-columns: 24px minmax(0, 1fr); align-items: center; gap: var(--e-sm); color: var(--text-mid); }
 
-/* ── 1560: una columna (PINGU eligió la A de «Perfil, otra vuelta»). La
-   confianza, en un sello junto a las cifras; la tarjeta de cambios, una banda
-   del Resumen justo tras «Con PokeDoc». El orden lo pone `order`: el Resumen lo
-   repinta js/perfil-resumen.js y la banda vive fuera de él. SCHEMA 1560. ── */
-.perfil-sello { display: inline-flex; align-items: center; gap: var(--e-xs); min-height: 36px; margin: var(--e-sm) var(--e-md) 0; padding: 0 var(--e-md); border: 0; border-radius: var(--radius-pill); background: var(--success-bg); color: var(--text); font: inherit; font-size: var(--t-sm); font-weight: 700; cursor: pointer; }
-.perfil-sello svg { flex: 0 0 auto; color: var(--success); }
-.perfil-sello[hidden] { display: none; }
-.perfil-sello:hover { filter: brightness(0.97); }
-#ptab-resumen.active { display: flex; flex-direction: column; gap: var(--e-lg); }
-#ptab-resumen > .perfil-resumen { display: contents; }
-#ptab-resumen .pr-bloque, #ptab-resumen .pr-vacio { order: 2; }
-#ptab-resumen .pr-bloque[data-pr='conpokedoc'] { order: 0; }
-#ptab-resumen > .perfil-trueque { order: 1; }
-/* Mientras llega el Resumen, la banda espera: si sale antes, el Resumen la empuja (1526). */
-#ptab-resumen:has(#perfilResumen > .skeleton:only-child) > .perfil-trueque { display: none; }
+/* ── 1562: las cuatro partes (PINGU eligió la 1 de «Perfil desde cero»).
+   Arriba solo quién es (sin la fila de cifras ni el sello); debajo, cuatro
+   pestañas con el color de su parte de la web. Cada parte abre su cabecera
+   (`.grupo-cab`, sus cifras) y sus paneles, uno debajo de otro. SCHEMA 1562. ── */
+:root { --g-coleccion: #9a5f06; --g-aprender: #0f7f55; --g-jugar: #5f43d9; --g-comunidad: #c62a5c; }
+:root[data-theme='dark'] { --g-coleccion: #e4b44a; --g-aprender: #2fb47c; --g-jugar: #9b7bff; --g-comunidad: #f06c9b; }
+.perfil-pestanas .pest-vieja { display: none !important; }
+.perfil-pestanas [data-pgrupo='coleccion'] { --g: var(--g-coleccion); }
+.perfil-pestanas [data-pgrupo='aprender'] { --g: var(--g-aprender); }
+.perfil-pestanas [data-pgrupo='jugar'] { --g: var(--g-jugar); }
+.perfil-pestanas [data-pgrupo='comunidad'] { --g: var(--g-comunidad); }
+.perfil-pestanas .pest-grupo .pest-ic { color: var(--g); }
+.perfil-rejilla > .perfil-pestanas .tab-btn.pest-grupo.active { border-bottom: 3px solid var(--g); color: var(--g); }
+.perfil-rejilla > .perfil-pestanas .tab-btn.pest-grupo { flex: 1 1 0; justify-content: center; }
+.perfil-cuerpo > .tab-panel.active ~ .tab-panel.active { margin-top: var(--e-lg); }
+.grupo-cab .perfil-cifras { margin: 0; }
+.perfil-cuerpo:not(.vitrina-lista) > #ptab-cambios { display: none !important; }
+.grupo-cifras .pc-cifra[hidden] { display: none; }
+/* Las redes, en iconos sin caja al final de quién es. */
+#heroInfo .perfil-redes { display: flex; flex-wrap: wrap; gap: 0; margin: var(--e-xs) 0 0 calc(var(--e-sm) * -1); }
+#heroInfo .perfil-red { width: 32px; height: 32px; border: 0; background: none; color: var(--text-mid); }
+#heroInfo .perfil-red:hover { color: var(--g-comunidad); }
+/* La tarjeta de cambios abre Colección: la confianza A LO ANCHO (PINGU: «queda
+   un poco raro ahí… ladeado»), con su botón, y debajo cartas, para cambiar y busca. */
+.grupo-cab > .perfil-trueque .pt-rep { padding: var(--e-sm) var(--e-md); border-radius: var(--radius-lg); background: var(--success-bg); }
+.grupo-cab > .perfil-trueque .pt-rep[data-nivel='nuevo'] { background: var(--ice); }
+.grupo-cab > .perfil-trueque .pt-dabusca { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: var(--e-sm); }
+/* «Proponer» va arriba en el PC (1273), con Seguir y Mensaje; en el móvil, en la tarjeta. */
+@media (min-width: 1000px) { .grupo-cab > .perfil-trueque [data-pt-proponer] { display: none; } }
+.pt-cartas { color: var(--text); text-decoration: none; }
 @media (min-width: 1000px) {
-  #ptab-resumen.active { gap: var(--e-xl); }
-  .perfil-rejilla .perfil-cifras { display: inline-flex; vertical-align: middle; }
-  .perfil-rejilla .perfil-sello { margin: 0 0 var(--e-lg); vertical-align: middle; }
-  #ptab-resumen > .perfil-trueque { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; gap: var(--e-md) var(--e-xl); }
-  #ptab-resumen > .perfil-trueque:empty, #ptab-resumen > .perfil-trueque[hidden] { display: none; }
-  #ptab-resumen > .perfil-trueque > .pt-cab, #ptab-resumen > .perfil-trueque > .pt-comun { grid-column: 1 / -1; }
-  #ptab-resumen > .perfil-trueque [data-pt-proponer] { display: inline-flex; }
+  .perfil-rejilla .profile-hero-body { padding-bottom: var(--e-lg); }
 }
+

@@ -3,39 +3,58 @@ import { icons } from './icons.js'
 
 const CONTENEDOR = 'profileTabs'
 
-const ALIAS = { about: 'logros', medallas: 'logros', coleccion: 'vitrina', actividad: null, wall: null, muro: null }
+// LAS CUATRO PARTES (1562, PINGU eligió la 1 de «Perfil desde cero»: «todo lo que
+// tenemos lo podemos hacer en esas 4 pestañas… colección, aprende, jugar y
+// comunidad»). Las pestañas que se ven son las cuatro partes de la web; las de
+// antes siguen en el HTML, escondidas (`.pest-vieja`), porque son las que dicen
+// si una cosa tiene algo (`pestaniaLista`) y cuántas (`contarPestania`). Abrir
+// una parte abre todos sus paneles, uno debajo de otro, con su cabecera
+// (`[data-grupo-cab]`: sus cifras). Una parte sin nada no sale.
+export const GRUPOS = { coleccion: ['vitrina', 'cambios'], aprender: ['guides', 'logros'], jugar: ['torneos'], comunidad: ['conpokedoc', 'foro'] }
+const grupoDe = (n) => (n in GRUPOS ? n : Object.keys(GRUPOS).find((g) => GRUPOS[g].includes(n)) || null)
 
-const ORDEN = ['cambios', 'guides', 'foro', 'torneos', 'logros']
+const ALIAS = { about: 'logros', medallas: 'logros', resumen: 'coleccion', actividad: null, wall: null, muro: null }
 
 const cuentas = {}
 let laHaTocado = false
 let alAbrir = null
 let propia = false
+let conCartas = false
 
-const botones = () => [...document.querySelectorAll(`#${CONTENEDOR} .tab-btn:not(.pest-mas)`)]
-const hayResumen = () => botones().some((b) => b.dataset.ptab === 'resumen')
+const botones = () => [...document.querySelectorAll(`#${CONTENEDOR} .tab-btn[data-ptab]`)]
+const grupos = () => [...document.querySelectorAll(`#${CONTENEDOR} .tab-btn[data-pgrupo]`)]
 const botonDe = (nombre) => botones().find((b) => b.dataset.ptab === nombre)
+const grupoBtn = (g) => grupos().find((b) => b.dataset.pgrupo === g)
 // /evento/<usuario> (1029) pide Cambios sin decirlo en la consulta.
 const pedidaEnDireccion = () => new URLSearchParams(location.search).get('ver') || window.location.hash.replace('#', '') || (/^\/evento\//.test(location.pathname) ? 'cambios' : '')
 const nombreReal = (nombre) => (nombre in ALIAS ? ALIAS[nombre] : nombre)
+// Una parte se ve si alguno de sus paneles se ve (los de la tuya, siempre).
+const vivos = (g) => GRUPOS[g].filter((n) => botonDe(n) && !botonDe(n).hidden)
+
+function refrescarGrupos() {
+  for (const b of grupos()) b.hidden = !vivos(b.dataset.pgrupo).length
+}
 
 export function abrirPestania(nombre) {
-  const n = nombreReal(nombre)
-  if (!n) return false
-  const btn = botonDe(n)
+  const g = grupoDe(nombreReal(nombre))
+  if (!g) return false
+  const btn = grupoBtn(g)
   if (!btn || btn.hidden) return false
-  for (const b of botones()) {
+  for (const b of grupos()) {
     b.classList.toggle('active', b === btn)
     b.setAttribute('aria-selected', String(b === btn))
   }
-  for (const p of document.querySelectorAll('.tab-panel[id^="ptab-"]')) p.classList.toggle('active', p.id === `ptab-${n}`)
-  marcarMas()
-  alAbrir?.(n)
+  const dentro = vivos(g)
+  for (const b of botones()) b.classList.toggle('active', dentro.includes(b.dataset.ptab))
+  for (const p of document.querySelectorAll('.tab-panel[id^="ptab-"]')) p.classList.toggle('active', dentro.includes(p.id.slice(5)))
+  for (const p of document.querySelectorAll('.tab-panel[data-grupo-cab]')) p.classList.toggle('active', p.dataset.grupoCab === g)
+  for (const n of dentro) alAbrir?.(n)
   return true
 }
 
 export function contarPestania(nombre, n) {
   cuentas[nombre] = n
+  for (const c of document.querySelectorAll(`[data-cifra-de="${nombre}"] b`)) c.textContent = (Number(n) || 0).toLocaleString('es-ES')
   const btn = botonDe(nombre)
   if (!btn) return
   btn.querySelector('.pest-cuenta')?.remove()
@@ -44,47 +63,55 @@ export function contarPestania(nombre, n) {
   chapa.className = 'pest-cuenta'
   chapa.textContent = n > 99 ? '99+' : String(n)
   btn.appendChild(chapa)
-  if (btn.classList.contains('en-mas')) repartirPestanias()
 }
 
-export function vitrinaLista({ visible, conCartas }) {
+export function vitrinaLista({ visible, conCartas: hay }) {
   const btn = botonDe('vitrina')
   if (!btn) return
   btn.hidden = !visible
-  repartirPestanias()
-  if (!visible && btn.classList.contains('active')) abrirLaQueTengaAlgo({ aunqueVacia: true })
-  const pedida = nombreReal(pedidaEnDireccion())
-  if (visible && !laHaTocado && (pedida === 'vitrina' || (!pedida && !hayResumen() && (conCartas || propia)))) abrirPestania('vitrina')
+  conCartas = Boolean(hay)
+  // Lo de Cambios espera a la vitrina, que va encima: si sale antes, la vitrina
+  // al llegar lo empuja (un salto, 1526).
+  document.querySelector('.perfil-cuerpo')?.classList.add('vitrina-lista')
+  refrescarGrupos()
+  abrirLaQueTengaAlgo({ aunqueVacia: true })
 }
 
 export function pestaniaLista(nombre, visible) {
   const btn = botonDe(nombre)
   if (!btn) return
   btn.hidden = !visible
-  repartirPestanias()
-  if (!visible && btn.classList.contains('active')) abrirLaQueTengaAlgo({ aunqueVacia: true })
-  const pedida = nombreReal(pedidaEnDireccion())
-  if (visible && pedida === nombre && !btn.classList.contains('active')) abrirPestania(nombre)
+  refrescarGrupos()
+  const pedida = grupoDe(nombreReal(pedidaEnDireccion()))
+  const activa = grupos().find((b) => b.classList.contains('active'))?.dataset.pgrupo
+  // Si cambia lo que se ve de la parte abierta, se vuelve a abrir (sus paneles).
+  if (activa && activa === grupoDe(nombre)) abrirPestania(activa)
+  else if (visible && pedida === grupoDe(nombre) && !laHaTocado) abrirPestania(nombre)
+  if (!visible) abrirLaQueTengaAlgo({ aunqueVacia: true })
 }
 
+// Por cuál se abre (1562, PINGU eligió «la que tenga más»): la tuya, por
+// Colección; la de otra persona, por la parte en la que más tenga.
+const PESO = (g) => (g === 'coleccion' ? (conCartas ? 1000 : 0) : 0) + GRUPOS[g].reduce((a, n) => a + (Number(cuentas[n]) || 0), 0)
 export function abrirLaQueTengaAlgo({ aunqueVacia = false } = {}) {
   if (laHaTocado || nombreReal(pedidaEnDireccion())) return
-  // Con «Resumen» (1271) se queda en él; si la que estaba abierta se va, a él.
-  if (hayResumen()) {
-    if (!botones().some((b) => b.classList.contains('active') && !b.hidden)) abrirPestania('resumen')
+  const activa = grupos().find((b) => b.classList.contains('active') && !b.hidden)
+  const visibles = grupos().filter((b) => !b.hidden).map((b) => b.dataset.pgrupo)
+  if (!visibles.length) return
+  if (propia) {
+    if (!activa) abrirPestania(visibles[0])
     return
   }
-  const vitrina = botonDe('vitrina')
-  if (vitrina && !vitrina.hidden && vitrina.classList.contains('active')) return
-  const conAlgo = ORDEN.find((n) => cuentas[n] > 0 && botonDe(n))
-  if (conAlgo) abrirPestania(conAlgo)
-  else if (aunqueVacia) abrirPestania(ORDEN.find((n) => botonDe(n)))
+  const mejor = [...visibles].sort((a, b) => PESO(b) - PESO(a))[0]
+  if (PESO(mejor) > 0 || aunqueVacia || !activa) {
+    if (activa?.dataset.pgrupo !== mejor) abrirPestania(mejor)
+  }
 }
 
-const ICONO_DE_PESTANIA = { resumen: 'home', conpokedoc: 'sparkles', vitrina: 'cards', cambios: 'arrowLeftRight', guides: 'bookOpen', foro: 'messageSquare', torneos: 'trophy', logros: 'star' }
+const ICONO_DE_PESTANIA = { resumen: 'home', conpokedoc: 'sparkles', vitrina: 'cards', cambios: 'arrowLeftRight', guides: 'bookOpen', foro: 'messageSquare', torneos: 'trophy', logros: 'star', coleccion: 'cards', aprender: 'bookOpen', jugar: 'trophy', comunidad: 'messageSquare' }
 export function ponerIconos(raiz = document) {
-  for (const btn of raiz.querySelectorAll('[data-ptab]')) {
-    const ic = icons[ICONO_DE_PESTANIA[btn.dataset.ptab]]
+  for (const btn of raiz.querySelectorAll('[data-ptab], [data-pgrupo]')) {
+    const ic = icons[ICONO_DE_PESTANIA[btn.dataset.ptab || btn.dataset.pgrupo]]
     if (ic && !btn.querySelector('.pest-ic')) btn.insertAdjacentHTML('afterbegin', `<span class="pest-ic" aria-hidden="true">${ic(15)}</span>`)
   }
 }
@@ -95,83 +122,27 @@ export function montarPestanias({ alAbrir: cb, propia: esMia = false } = {}) {
   ponerIconos(caja)
   alAbrir = cb
   propia = esMia
-  for (const btn of botones()) {
+  for (const btn of [...botones(), ...grupos()]) {
     btn.addEventListener('click', (e) => {
+      const cual = btn.dataset.pgrupo || btn.dataset.ptab
       if (e.isTrusted) laHaTocado = true
-      abrirPestania(btn.dataset.ptab)
+      abrirPestania(cual)
       if (e.isTrusted) {
         const url = new URL(location.href)
-        url.searchParams.set('ver', btn.dataset.ptab)
+        url.searchParams.set('ver', grupoDe(cual) || cual)
         url.hash = ''
         history.replaceState(null, '', url)
       }
     })
   }
+  refrescarGrupos()
   abrirLaDelHash()
-  repartirPestanias()
-  matchMedia(MOVIL).addEventListener?.('change', () => repartirPestanias())
 }
 
-// En el móvil caben cinco (1555, PINGU: «el menú… se corta»): si hay más, las
-// de menos uso van en «Más», una hoja pequeña debajo. El botón de verdad de
-// cada pestaña no se duplica: «Más» lo pulsa.
-const MOVIL = '(max-width: 599px)'
-const PRIORIDAD = ['resumen', 'conpokedoc', 'vitrina', 'cambios', 'torneos', 'logros', 'guides', 'foro']
-const peso = (b) => {
-  const i = PRIORIDAD.indexOf(b.dataset.ptab)
-  return i < 0 ? PRIORIDAD.length : i
-}
-export function repartirPestanias() {
-  const caja = document.getElementById(CONTENEDOR)
-  if (!caja) return
-  let mas = caja.querySelector('.pest-mas')
-  for (const b of botones()) b.classList.remove('en-mas')
-  const vis = botones().filter((b) => !b.hidden)
-  if (!matchMedia(MOVIL).matches || vis.length <= 5) {
-    if (mas) mas.hidden = true
-    caja.querySelector('.pest-mas-menu')?.setAttribute('hidden', '')
-    return
-  }
-  const fuera = [...vis].sort((a, b) => peso(a) - peso(b)).slice(4)
-  for (const b of fuera) b.classList.add('en-mas')
-  if (!mas) {
-    caja.insertAdjacentHTML('beforeend', `<button type="button" class="tab-btn pest-mas" aria-haspopup="menu" aria-expanded="false"><span class="pest-ic" aria-hidden="true">${icons.moreHorizontal(15)}</span>Más</button><div class="pest-mas-menu" role="menu" hidden></div>`)
-    mas = caja.querySelector('.pest-mas')
-    const menu = caja.querySelector('.pest-mas-menu')
-    const cerrar = () => {
-      menu.hidden = true
-      mas.setAttribute('aria-expanded', 'false')
-    }
-    mas.addEventListener('click', () => {
-      menu.hidden = !menu.hidden
-      mas.setAttribute('aria-expanded', String(!menu.hidden))
-    })
-    menu.addEventListener('click', (e) => {
-      const ir = e.target.closest('[data-pest-ir]')
-      if (!ir) return
-      cerrar()
-      botonDe(ir.dataset.pestIr)?.click()
-    })
-    document.addEventListener('click', (e) => {
-      if (!menu.hidden && !e.target.closest('.pest-mas, .pest-mas-menu')) cerrar()
-    })
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !menu.hidden) {
-        cerrar()
-        mas.focus()
-      }
-    })
-  }
-  mas.hidden = false
-  caja.querySelector('.pest-mas-menu').innerHTML = fuera.map((b) => `<button type="button" role="menuitem" data-pest-ir="${b.dataset.ptab}">${b.innerHTML}</button>`).join('')
-  marcarMas()
-}
-function marcarMas() {
-  const mas = document.querySelector(`#${CONTENEDOR} .pest-mas`)
-  if (mas) mas.classList.toggle('active', botones().some((b) => b.classList.contains('en-mas') && b.classList.contains('active')))
-}
+// Sin «Más» (1562): cuatro partes caben siempre. Se queda por si alguien la llama.
+export function repartirPestanias() {}
 
 export function abrirLaDelHash() {
   const nombre = nombreReal(pedidaEnDireccion())
-  if (nombre && nombre !== 'vitrina') abrirPestania(nombre)
+  if (nombre) abrirPestania(nombre)
 }

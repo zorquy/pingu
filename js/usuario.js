@@ -159,6 +159,7 @@ async function loadReputationAndGuides() {
   // Si la vitrina llegó antes que las cifras, sus cartas a la losa ya (1270).
   ponerCartasEnLosa(lote, document.getElementById('perfilVitrina'))
   ponerCifraCreador()
+  import('./perfil-trueque.js').then((m) => m.ponerCartas({ n: cartas, href: coleccion, privada: profile?.coleccion_publica === false })).catch(() => {})
   contarPestania('torneos', torneos || 0)
   pestaniaLista('torneos', (torneos || 0) > 0)
 
