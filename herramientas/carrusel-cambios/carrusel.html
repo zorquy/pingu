@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<link rel="stylesheet" href="/css/style.css">
+<title>Carrusel cambios</title></head>
+<body style="background:#0b1219">
+<script type="module">
+// El carrusel de «Cambia cartas en 5 pasos» (tandas 1548-1550; PINGU: «la 2»).
+// Con EL MARCO de las redes (js/redes-marco.js) en el oro de Colección, las
+// ilustraciones de verdad (TCGdex) y capturas de la web funcionando
+// (capturas.mjs, móvil oscuro).
+import { pintarMarco, prepararMarco, TITULAR, TEXTO, acentoDe } from '/js/redes-marco.js'
+import { redondeado } from '/js/imagen-compartir.js'
+
+const ORO = acentoDe('coleccion')
+const VERDE = '#2fb47c', AZUL = '#7cbae4'
+const TOTAL = 7
+const ENLACE = 'pokedoc.es/mi-coleccion'
+const alfa = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})` }
+const cargar = async (src) => { const i = new Image(); i.src = src; await i.decode(); return i }
+const ART = {}
+for (const id of ['swsh-swsh7-215', 'sv-sv03.5-205', 'sv-sv04.5-232', 'sv-sv08-238', 'sv-sv03.5-199', 'sv-sv02-269']) ART[id] = await cargar(`/carrusel-arte/${id}.webp`)
+const P = {}
+for (const n of ['cruces', 'cartas', 'precio-cambio', 'pago', 'envio', 'repasar', 'precio-venta', 'recibida']) P[n] = await cargar(`/carrusel-arte/pantalla-${n}.png`)
+
+function texto(ctx, t, x, y, { cuerpo = 24, peso = 600, color = '#e8f1f7', fuente = TEXTO, alinear = 'left', base = 'alphabetic' } = {}) {
+  ctx.save(); ctx.font = `${peso} ${cuerpo}px ${fuente}`; ctx.fillStyle = color; ctx.textAlign = alinear; ctx.textBaseline = base
+  ctx.fillText(t, x, y); const w = ctx.measureText(t).width; ctx.restore(); return w
+}
+function halo(ctx, cx, cy, r, color = ORO, a = 0.35) {
+  const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r)
+  g.addColorStop(0, alfa(color, a)); g.addColorStop(1, alfa(color, 0))
+  ctx.fillStyle = g; ctx.fillRect(cx - r, cy - r, r * 2, r * 2)
+}
+function pildora(ctx, t, { x, y, cuerpo, fondo = ORO, color = '#0b1219', alinear = 'left', peso = 800 }) {
+  ctx.save(); ctx.font = `${peso} ${cuerpo}px ${TITULAR}`
+  const w = ctx.measureText(t).width + cuerpo * 1.4, h = cuerpo * 1.9
+  const x0 = alinear === 'center' ? x - w / 2 : alinear === 'right' ? x - w : x
+  ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = cuerpo; ctx.shadowOffsetY = cuerpo * 0.3
+  ctx.fillStyle = fondo; redondeado(ctx, x0, y, w, h, h / 2); ctx.fill()
+  ctx.shadowColor = 'transparent'
+  ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, x0 + w / 2, y + h / 2 + 1)
+  ctx.restore(); return { w, h, x0 }
+}
+// Una carta real con sus esquinas, su sombra y un brillo que la cruza.
+function carta(ctx, img, { x, y, w, angulo = 0, sombra = true, brillo = true, alfaImg = 1 }) {
+  const h = w * img.height / img.width, r = w * 0.045
+  ctx.save()
+  ctx.translate(x + w / 2, y + h / 2); ctx.rotate((angulo * Math.PI) / 180)
+  if (sombra) { ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = w * 0.14; ctx.shadowOffsetY = w * 0.06 }
+  ctx.fillStyle = '#0b1219'; redondeado(ctx, -w / 2, -h / 2, w, h, r); ctx.fill()
+  ctx.shadowColor = 'transparent'
+  ctx.save(); redondeado(ctx, -w / 2, -h / 2, w, h, r); ctx.clip()
+  ctx.globalAlpha = alfaImg; ctx.drawImage(img, -w / 2, -h / 2, w, h); ctx.globalAlpha = 1
+  if (brillo) {
+    const g = ctx.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2)
+    g.addColorStop(0.35, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(255,255,255,0.18)'); g.addColorStop(0.62, 'rgba(255,255,255,0)')
+    ctx.fillStyle = g; ctx.fillRect(-w / 2, -h / 2, w, h)
+  }
+  ctx.restore(); ctx.restore()
+  return h
+}
+// Una hoja de binder 3×3: el fondo oscuro de la web, las fundas y las cartas.
+function hoja(ctx, ids, { x, y, w, hueco = null, destacada = null, numeros = false }) {
+  const pad = w * 0.045, gap = w * 0.022
+  const cw = (w - pad * 2 - gap * 2) / 3, ch = cw * 342 / 245
+  const h = pad * 2 + ch * 3 + gap * 2
+  ctx.save()
+  ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 50; ctx.shadowOffsetY = 22
+  ctx.fillStyle = '#16212c'; redondeado(ctx, x, y, w, h, w * 0.035); ctx.fill()
+  ctx.shadowColor = 'transparent'
+  ctx.strokeStyle = '#2a3b4c'; ctx.lineWidth = 3; ctx.stroke()
+  ctx.restore()
+  ids.forEach((id, i) => {
+    const cx = x + pad + (i % 3) * (cw + gap), cy = y + pad + Math.floor(i / 3) * (ch + gap)
+    ctx.save(); ctx.fillStyle = '#1e2c39'; redondeado(ctx, cx - 4, cy - 4, cw + 8, ch + 8, 10); ctx.fill(); ctx.restore()
+    if (id) carta(ctx, ART[id], { x: cx, y: cy, w: cw, sombra: false, brillo: false })
+    else {
+      ctx.save(); ctx.setLineDash([10, 8]); ctx.lineWidth = 3; ctx.strokeStyle = alfa(ORO, 0.9)
+      redondeado(ctx, cx + 4, cy + 4, cw - 8, ch - 8, 10); ctx.stroke(); ctx.restore()
+    }
+    if (numeros) texto(ctx, String(i + 1), cx + cw - 14, cy + ch - 14, { cuerpo: 26, peso: 800, color: '#ffffff', fuente: TITULAR, alinear: 'right' })
+  })
+  return { h, celda: (i) => ({ x: x + pad + (i % 3) * (cw + gap), y: y + pad + Math.floor(i / 3) * (ch + gap), w: cw, h: ch }) }
+}
+// Un móvil con una captura dentro (390×797 de la web, bajo una barra con la hora).
+function movil(ctx, img, { x, y, w, angulo = 0 }) {
+  const esc = w / 430, sw = 390, sh = 844, h = 930 * esc
+  ctx.save()
+  ctx.translate(x + w / 2, y + h / 2); ctx.rotate((angulo * Math.PI) / 180)
+  ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 70 * esc; ctx.shadowOffsetY = 34 * esc
+  ctx.fillStyle = '#05090d'; redondeado(ctx, -w / 2, -h / 2, w, h, 64 * esc); ctx.fill()
+  ctx.shadowColor = 'transparent'
+  ctx.strokeStyle = '#3a4c5c'; ctx.lineWidth = 3 * esc; ctx.stroke()
+  const bx = -w / 2 + 20 * esc, by = -h / 2 + 43 * esc
+  ctx.save(); redondeado(ctx, bx, by, sw * esc, sh * esc, 46 * esc); ctx.clip()
+  ctx.fillStyle = '#0f1a24'; ctx.fillRect(bx, by, sw * esc, sh * esc)
+  const est = 47 * esc
+  ctx.drawImage(img, bx, by + est, sw * esc, (sw * img.height / img.width) * esc)
+  ctx.fillStyle = '#0f1a24'; ctx.fillRect(bx, by, sw * esc, est)
+  texto(ctx, '9:41', bx + 34 * esc, by + 32 * esc, { cuerpo: 16 * esc, peso: 700, color: '#ffffff' })
+  ctx.restore()
+  ctx.fillStyle = '#05090d'; redondeado(ctx, -55 * esc, -h / 2 + 52 * esc, 110 * esc, 30 * esc, 15 * esc); ctx.fill()
+  ctx.restore()
+  return h
+}
+function flecha(ctx, x1, y1, x2, y2, { color = ORO, grosor = 8 } = {}) {
+  ctx.save(); ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = grosor; ctx.lineCap = 'round'
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke()
+  const a = Math.atan2(y2 - y1, x2 - x1), l = grosor * 3
+  ctx.beginPath(); ctx.moveTo(x2 + Math.cos(a) * 4, y2 + Math.sin(a) * 4)
+  ctx.lineTo(x2 - l * Math.cos(a - 0.5), y2 - l * Math.sin(a - 0.5)); ctx.lineTo(x2 - l * Math.cos(a + 0.5), y2 - l * Math.sin(a + 0.5)); ctx.closePath(); ctx.fill()
+  ctx.restore()
+}
+
+// Dos móviles en abanico, el segundo un poco más arriba.
+function dos(ctx, k, a, b, { colorA = ORO, colorB = ORO } = {}) {
+  const w = Math.min(410, Math.floor(k.h * 430 / 930))
+  const h = 930 * w / 430
+  halo(ctx, k.x + k.w * 0.28, k.y + k.h * 0.5, 420, colorA, 0.28)
+  halo(ctx, k.x + k.w * 0.74, k.y + k.h * 0.45, 420, colorB, 0.28)
+  movil(ctx, a, { x: k.x + 6, y: k.y + (k.h - h) / 2 + 22, w, angulo: -4 })
+  movil(ctx, b, { x: k.x + k.w - w - 6, y: k.y + (k.h - h) / 2 - 12, w, angulo: 4 })
+}
+// Un paso numerado: el círculo de oro con su número y la palabra debajo.
+function paso(ctx, n, t, cx, cy, { r = 34, color = ORO } = {}) {
+  ctx.save(); ctx.fillStyle = color; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill(); ctx.restore()
+  texto(ctx, String(n), cx, cy + 2, { cuerpo: r * 1.15, peso: 800, fuente: TITULAR, alinear: 'center', base: 'middle', color: '#0b1219' })
+  texto(ctx, t, cx, cy + r + 36, { cuerpo: 26, peso: 700, fuente: TITULAR, alinear: 'center', color: '#e8f1f7' })
+}
+
+const BASE = { seccion: 'coleccion', chapa: 'Nuevo · Deseos y cambios', enlace: ENLACE }
+const PIEZAS = [
+  { nombre: 'cambios-1', titulo: 'Cambia cartas *en 5 pasos*', entradilla: 'PokeDoc te dice con quién cambiar y proponer es tan fácil como ir eligiendo.',
+    pieza: async (ctx, k) => {
+      const yp = k.y + k.h - 80
+      const cy = k.y + 30
+      // Las cartas, las píldoras y los pasos sin pisarse: la carta se ajusta al hueco.
+      const h = Math.min(k.w * 0.4 * 825 / 600, yp - 70 - 60 - 40 - cy)
+      const w = h * 600 / 825
+      halo(ctx, k.x + k.w * 0.25, cy + h / 2, 430, '#6f7bd8', 0.4)
+      halo(ctx, k.x + k.w * 0.75, cy + h / 2, 430, ORO, 0.38)
+      carta(ctx, ART['swsh-swsh7-215'], { x: k.x + 40, y: cy + 14, w, angulo: -7 })
+      carta(ctx, ART['sv-sv03.5-205'], { x: k.x + k.w - w - 40, y: cy, w, angulo: 7 })
+      // Las dos flechas del cambio, entre las cartas.
+      const mx = k.x + k.w / 2, my = cy + h * 0.45
+      flecha(ctx, mx - 70, my - 34, mx + 70, my - 34, { grosor: 10 })
+      flecha(ctx, mx + 70, my + 34, mx - 70, my + 34, { grosor: 10, color: '#ffffff' })
+      pildora(ctx, 'Te da Lucía', { x: k.x + 40 + w / 2, y: cy + h + 34, cuerpo: 28, alinear: 'center', fondo: '#26384a', color: '#ffffff' })
+      pildora(ctx, 'Le das tú', { x: k.x + k.w - 40 - w / 2, y: cy + h + 34, cuerpo: 28, alinear: 'center' })
+      // Los cinco pasos, en fila, abajo.
+      const pasos = ['Cartas', 'Precio', 'Pago', 'Envío', 'Repasar']
+      const sep = (k.w - 120) / 4
+      ctx.save(); ctx.strokeStyle = alfa(ORO, 0.5); ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(k.x + 60, yp); ctx.lineTo(k.x + k.w - 60, yp); ctx.stroke(); ctx.restore()
+      pasos.forEach((t, i) => paso(ctx, i + 1, t, k.x + 60 + i * sep, yp, { r: 30 }))
+    } },
+  { nombre: 'cambios-2', titulo: '*Cruces*: con quién cambiar', entradilla: 'Cruzamos lo que buscas con lo que dan los demás. Cada tarjeta dice qué es.',
+    pieza: async (ctx, k) => {
+      const w = Math.min(440, Math.floor(k.h * 430 / 930)), h = 930 * w / 430
+      halo(ctx, k.x + w / 2, k.y + k.h / 2, 460, ORO, 0.3)
+      movil(ctx, P.cruces, { x: k.x + 10, y: k.y + (k.h - h) / 2, w, angulo: -3 })
+      const x = k.x + w + 70, chapas = [['Cambiáis', VERDE, 'Os dais cartas'], ['Te compra', ORO, 'Busca una que das'], ['Te vende', AZUL, 'Da una que buscas']]
+      const alto = 190, y0 = k.y + (k.h - (alto * 3 + 40 * 2)) / 2
+      chapas.forEach(([t, c, s], i) => {
+        const y = y0 + i * (alto + 40)
+        ctx.save(); ctx.fillStyle = 'rgba(255,255,255,0.06)'; redondeado(ctx, x, y, k.x + k.w - x, alto, 30); ctx.fill()
+        ctx.strokeStyle = alfa(c, 0.55); ctx.lineWidth = 3; ctx.stroke(); ctx.restore()
+        pildora(ctx, t, { x: x + 30, y: y + 34, cuerpo: 32, fondo: c, color: '#0b1219' })
+        texto(ctx, s, x + 32, y + 150, { cuerpo: 30, peso: 600, color: '#cfe3f1' })
+      })
+    } },
+  { nombre: 'cambios-3', titulo: '*Qué os dais* y si cuadra', entradilla: 'Las cartas llegan ya puestas. Si un lado vale más, eliges quién paga la diferencia.',
+    pieza: async (ctx, k) => dos(ctx, k, P.cartas, P['precio-cambio'], { colorA: '#6f7bd8' }) },
+  { nombre: 'cambios-4', titulo: '¿Venta? *Tú pones el precio*', entradilla: 'Escríbelo o usa los atajos: 100, 90 u 80 % de Cardmarket. Y cómo se paga, con un toque.',
+    pieza: async (ctx, k) => dos(ctx, k, P['precio-venta'], P.pago, { colorB: AZUL }) },
+  { nombre: 'cambios-5', titulo: 'Envío y *repaso*', entradilla: 'Por correo o en mano, con lo que cuesta ya calculado. Lo repasas todo y lo envías.',
+    pieza: async (ctx, k) => dos(ctx, k, P.envio, P.repasar, { colorA: VERDE }) },
+  { nombre: 'cambios-6', titulo: 'Te llega como *un recibo*', entradilla: 'Lo que te da, lo que le das y cómo. Aceptar, Cambiar algo o No, gracias.',
+    pieza: async (ctx, k) => {
+      const w = Math.min(440, Math.floor(k.h * 430 / 930)), h = 930 * w / 430
+      halo(ctx, k.x + k.w * 0.6, k.y + k.h / 2, 520, ORO, 0.3)
+      const xm = k.x + k.w - w - 30
+      movil(ctx, P.recibida, { x: xm, y: k.y + (k.h - h) / 2, w, angulo: 2 })
+      // A la izquierda, la carta que te ofrecen y los tres botones debajo, sin pisarse.
+      const ancho = xm - k.x - 50, cw = Math.min(250, ancho * 0.8)
+      const cx = k.x + (ancho - cw) / 2
+      carta(ctx, ART['sv-sv08-238'], { x: cx, y: k.y + 40, w: cw, angulo: -6 })
+      const y0 = k.y + 40 + cw * 1.375 + 70
+      const bot = [['Aceptar', ORO, '#0b1219'], ['Cambiar algo', '#26384a', '#ffffff'], ['No, gracias', '#26384a', '#ffffff']]
+      bot.forEach(([t, f, c], i) => pildora(ctx, t, { x: k.x + ancho / 2, y: y0 + i * 96, cuerpo: 32, alinear: 'center', fondo: f, color: c }))
+    } },
+  { nombre: 'cambios-7', titulo: 'Pruébalo en *Deseos y cambios*', entradilla: 'Gratis, con tus cartas, en pokedoc.es.',
+    pieza: async (ctx, k) => {
+      halo(ctx, k.x + k.w / 2, k.y + k.h / 2, k.w * 0.6, ORO, 0.3)
+      const pasos = [
+        ['1', 'Apunta lo que buscas', 'en «La quiero»'],
+        ['2', 'Marca lo que das', 'en «Las que doy»'],
+        ['3', 'Mira tus Cruces', 'y propón en 5 pasos'],
+      ]
+      const alto = Math.min(140, (k.h - 300) / 3)
+      pasos.forEach(([n, t, s], i) => {
+        const y = k.y + 10 + i * (alto + 18)
+        ctx.save(); ctx.fillStyle = 'rgba(255,255,255,0.07)'; redondeado(ctx, k.x, y, k.w, alto, 30); ctx.fill()
+        ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore()
+        ctx.save(); ctx.fillStyle = ORO; ctx.beginPath(); ctx.arc(k.x + 80, y + alto / 2, 46, 0, Math.PI * 2); ctx.fill(); ctx.restore()
+        texto(ctx, n, k.x + 80, y + alto / 2 + 2, { cuerpo: 54, peso: 800, fuente: TITULAR, alinear: 'center', base: 'middle', color: '#0b1219' })
+        texto(ctx, t, k.x + 160, y + alto / 2 - 8, { cuerpo: 46, peso: 800, fuente: TITULAR, color: '#ffffff' })
+        texto(ctx, s, k.x + 160, y + alto / 2 + 40, { cuerpo: 28, peso: 500, color: '#cfe3f1' })
+      })
+      const yA = k.y + 10 + 3 * (alto + 18) + 10, cw = Math.min(190, (k.y + k.h - yA) * 600 / 825 - 10)
+      if (cw > 80) [['sv-sv03.5-199', -12, -1], ['swsh-swsh7-215', 0, 0], ['sv-sv02-269', 12, 1]].forEach(([id, ang, i]) => carta(ctx, ART[id], { x: k.x + k.w / 2 - cw / 2 + i * cw * 0.78, y: yA + Math.abs(i) * 16, w: cw, angulo: ang }))
+    } },
+]
+
+await prepararMarco()
+const salida = {}
+for (const [i, p] of PIEZAS.entries()) {
+  const lienzo = document.createElement('canvas')
+  const { ctx, caja } = pintarMarco(lienzo, { ...BASE, formato: 'historia', titulo: p.titulo, entradilla: p.entradilla, chapaPie: `${i + 1}/${TOTAL}` })
+  await p.pieza(ctx, caja)
+  salida[p.nombre] = lienzo.toDataURL('image/png')
+}
+window.__carrusel = salida
+</script>
+</body></html>
