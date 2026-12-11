@@ -4,6 +4,28 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-11 (799) — PINGU-Claude (1561 — Una noticia firmada como creador de contenido)
+
+**Hecho**: PINGU: «que en el editor de la noticia haya… firmada por la gente del
+equipo o firmada como creador de contenido si tienes el rol». Columna
+`guides.firma` ('equipo' | 'creador', por defecto 'equipo') con un disparador que
+solo deja 'creador' a quien tiene la marca y en una noticia. En el editor, la
+opción «Firma: Equipo PokeDoc / Como creador de contenido» solo la ve quien es
+creador y solo en una noticia. La noticia firmada así sale con su nombre, la
+chapa «Creador de contenido» (en vez de «Redacción») y su tarjeta al final, y
+cuenta como suya en Creadores («N noticias») y en «Con PokeDoc». La del equipo,
+como siempre: «Noticia de PokeDoc».
+
+**Ficheros**: `supabase-migration-1561-noticia-firmada-como-creador.sql` (nueva),
+`editor-guia.html`, `js/editor-guia.js`, `js/guia.js`, `js/perfil-creador.js`,
+`js/creadores.js`, `SCHEMA.md`, `normas/comunidad.md`, `novedades.json`.
+Pruebas: `test-tanda-1561.mjs` (PostgreSQL) y `test-tanda-1561-pantalla.mjs`.
+
+**Pendiente**: ejecutar la migración 1561. Sin ella todo sigue funcionando
+(Creadores y «Con PokeDoc» piden otra vez sin `firma`, y el editor solo manda la
+firma si eliges «creador»), pero no se puede firmar como creador. La caja
+JSON-LD de una noticia sigue diciendo que el autor es PokeDoc.
+
 ## 2026-12-11 (798) — PINGU-Claude (1560 — El perfil en una columna, con el sello de tratos)
 
 **Hecho**: PINGU eligió la A de «Perfil, otra vuelta». Fuera la columna derecha

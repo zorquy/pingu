@@ -672,7 +672,10 @@
   pestaña «Con PokeDoc» (`js/perfil-creador.js`): sus posts (`creador_posts`,
   enlace a SU red y portada en el cubo `creadores`, en su carpeta) junto a sus
   guías, que ya llevan su `author_id` (las NOTICIAS no, 1558: habla PokeDoc
-  aunque las firme alguien; `esNoticia`). Las redes de CUALQUIERA van en
+  aunque las firme alguien; `esNoticia`), salvo la que su autor firma como
+  creador (1561: `guides.firma = 'creador'`, que solo deja la base a un creador
+  en una noticia; `cuentaComoSuya`). Un sitio nuevo que cuente lo de un creador
+  usa `cuentaComoSuya`, no `kind`. Las redes de CUALQUIERA van en
   el perfil como nombre de cuenta (`red_*`, nunca una dirección: la arma
   `REDES`) y son UN elemento que `colocarRedes` mueve: al lado del nombre en el
   móvil, al final de las cifras en el PC. Comunidad → Creadores (`/creadores`,

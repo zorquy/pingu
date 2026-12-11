@@ -215,6 +215,18 @@
               <option value="news">Noticia</option>
             </select>
           </div>
+          <!-- Cómo firma una noticia quien es del equipo y además creador (1561,
+               PINGU): como equipo (no cuenta como suya en Creadores) o como
+               creador de contenido. La base solo deja «creador» a quien tiene la
+               marca y en una noticia (supabase-migration-1561). -->
+          <div class="form-group hidden" id="mgFirmaCampo">
+            <label id="mgFirmaRotulo">Firma</label>
+            <div class="seg" role="group" aria-labelledby="mgFirmaRotulo">
+              <button type="button" class="seg-btn" data-firma="equipo" aria-pressed="true">Equipo PokeDoc</button>
+              <button type="button" class="seg-btn" data-firma="creador" aria-pressed="false">Como creador de contenido</button>
+            </div>
+            <p class="subtext" id="mgFirmaAyuda">Firmada como creador, sale con tu nombre y cuenta como tuya en Creadores y en tu perfil.</p>
+          </div>
           <div class="form-group"><label>Nivel</label>
             <select id="mgLevel">
               <option value="beginner">Básico</option>

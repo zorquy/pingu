@@ -2,14 +2,15 @@
 // tal… demasiadas imágenes», eligió la A de la segunda vuelta): solo los
 // creadores, una tarjeta cada uno, y el de la semana es una chapita en la suya,
 // que va la primera. Lo que ha hecho cada uno está en su perfil («Con
-// PokeDoc»); aquí solo se cuenta. Las noticias no cuentan: habla PokeDoc. Un
+// PokeDoc»); aquí solo se cuenta. Las noticias no cuentan (habla PokeDoc), salvo
+// las que firma como creador (1561). Un
 // creador es un usuario con la marca (`is_creator`, migración 1556).
 import { supabase } from './supabase.js'
 import { escapeHtml, urlParaCss } from './html.js'
 import { icons } from './icons.js'
 import { avatarStyle, getInitial, getSession, profileUrl } from './app.js'
 import { checkHtml, redesHtml, TEMAS, nombreDeTema } from './perfil-redes.js'
-import { esNoticia } from './perfil-creador.js'
+import { esNoticia, cuentaComoSuya } from './perfil-creador.js'
 
 const caja = document.getElementById('creadores')
 const nombre = (p) => p?.display_name || p?.username || 'Alguien'
@@ -38,11 +39,15 @@ async function datos() {
   if (!ids.length) return { gente: [], cosas: [] }
   const [posts, articulos] = await Promise.all([
     supabase.from('creador_posts').select('user_id, publicado_el').in('user_id', ids).limit(1000).then((r) => r.data || [], () => []),
-    supabase.from('guides').select('kind, published_at, author_id').in('author_id', ids).eq('review_status', 'approved').limit(1000).then((r) => r.data || [], () => []),
+    // Sin la migración 1561 no hay `firma`: se pide otra vez sin ella.
+    (async () => {
+      const pedir = (cols) => supabase.from('guides').select(cols).in('author_id', ids).eq('review_status', 'approved').limit(1000).then((r) => (r.error ? null : r.data || []), () => null)
+      return (await pedir('kind, firma, published_at, author_id')) || (await pedir('kind, published_at, author_id')) || []
+    })(),
   ])
   const cosas = [
     ...posts.map((p) => ({ tipo: 'post', autor: p.user_id, fecha: p.publicado_el })),
-    ...articulos.filter((g) => !esNoticia(g)).map((g) => ({ tipo: 'guia', autor: g.author_id, fecha: g.published_at })),
+    ...articulos.filter(cuentaComoSuya).map((g) => ({ tipo: esNoticia(g) ? 'noticia' : 'guia', autor: g.author_id, fecha: g.published_at })),
   ]
   return { gente, cosas }
 }
@@ -59,7 +64,7 @@ function bannerEstilo(p) {
 // «3 guías · 2 posts ›», que lleva a su pestaña «Con PokeDoc».
 function cuentaHtml(p, suyas) {
   const n = (t) => suyas.filter((c) => c.tipo === t).length
-  const partes = [[n('guia'), 'guía', 'guías'], [n('post'), 'post', 'posts']].filter(([k]) => k).map(([k, uno, varios]) => `${k} ${k === 1 ? uno : varios}`)
+  const partes = [[n('guia'), 'guía', 'guías'], [n('noticia'), 'noticia', 'noticias'], [n('post'), 'post', 'posts']].filter(([k]) => k).map(([k, uno, varios]) => `${k} ${k === 1 ? uno : varios}`)
   return `<a class="cr-cuenta" href="${escapeHtml(profileUrl(p))}#conpokedoc">${partes.length ? escapeHtml(partes.join(' · ')) : 'Ver perfil'}${icons.chevronRight(14)}</a>`
 }
 

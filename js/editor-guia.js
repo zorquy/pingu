@@ -19,6 +19,9 @@ const guideId = params.get('id')
 
 let currentSession = null
 let existingGuide = null
+// La firma de una noticia (1561): solo la elige quien es creador.
+let puedoFirmarComoCreador = false
+const firmaElegida = () => document.querySelector('#mgFirmaCampo [aria-pressed="true"]')?.dataset.firma || 'equipo'
 let courseBlocks = []
 let refBlocks = []
 let coverImageUrl = ''
@@ -119,6 +122,7 @@ const estadoDelBotonPrincipal = () =>
 
 function vestirSegunElTipo() {
   const noticia = esNoticia()
+  document.getElementById('mgFirmaCampo')?.classList.toggle('hidden', !(noticia && puedoFirmarComoCreador))
   const estado = existingGuide?.review_status
   const editando = !!existingGuide?.id
   document.getElementById('editorTitle').textContent =
@@ -190,6 +194,9 @@ function buildPayload(reviewStatus) {
     description: document.getElementById('mgDescription').value.trim(),
     level: document.getElementById('mgLevel').value,
     ...(soyRedactor ? { kind: document.getElementById('mgKind').value } : {}),
+    // Solo se manda si hay algo que decir (elegida «creador», o lo era): sin la
+    // migración 1561 la columna no existe y guardar fallaría entero.
+    ...(puedoFirmarComoCreador && esNoticia() && (firmaElegida() === 'creador' || existingGuide?.firma === 'creador') ? { firma: firmaElegida() } : {}),
     ...(soyRedaccion
       ? {
           tambien_en_nombre: document.getElementById('mgTambienNombre').value.trim() || null,
@@ -323,6 +330,13 @@ async function init() {
     // Una noticia publicada no vuelve a guía (la base tampoco lo deja).
     tipo.disabled = !soyAdmin && existingGuide?.kind === 'news' && existingGuide?.review_status === 'approved'
     tipo.addEventListener('change', vestirSegunElTipo)
+    puedoFirmarComoCreador = !!miPerfil?.is_creator
+    if (puedoFirmarComoCreador) {
+      const campo = document.getElementById('mgFirmaCampo')
+      const poner = (f) => { for (const b of campo.querySelectorAll('[data-firma]')) b.setAttribute('aria-pressed', String(b.dataset.firma === f)) }
+      poner(existingGuide?.firma === 'creador' ? 'creador' : 'equipo')
+      campo.addEventListener('click', (e) => { const b = e.target.closest('[data-firma]'); if (b) poner(b.dataset.firma) })
+    }
     vestirSegunElTipo()
   }
 

@@ -2,7 +2,7 @@
 // (enlace a su red y portada) junto a sus guías, de más nueva a más vieja; en
 // la tuya, el cuadro para colgar uno. Y el bloque del Resumen, que en un
 // creador va el primero. Las NOTICIAS no entran (1558, PINGU: «se han escrito
-// como equipo»): las firma quien las escribe, pero habla PokeDoc. Sin la
+// como equipo»), salvo las que firma como creador (1561, `cuentaComoSuya`). Sin la
 // migración 1556 la consulta de posts falla y se queda en sus guías.
 import { supabase } from './supabase.js'
 import { escapeHtml } from './html.js'
@@ -11,15 +11,22 @@ import { rutaDeArticulo, cuandoFue } from './articulos.js'
 import { redDeEnlace, ENLACE_DE_POST } from './perfil-redes.js'
 
 export const esNoticia = (g) => g?.kind === 'news'
+// Cuenta como suya: sus guías y las noticias que firma como creador (1561).
+export const cuentaComoSuya = (g) => !esNoticia(g) || g?.firma === 'creador'
 
 export async function cosasConPokedoc(userId, { limite = 30 } = {}) {
   const [posts, articulos] = await Promise.all([
     supabase.from('creador_posts').select('id, enlace, titulo, portada, publicado_el, created_at').eq('user_id', userId).order('publicado_el', { ascending: false }).limit(limite).then((r) => (r.error ? [] : r.data || []), () => []),
-    supabase.from('guides').select('slug, title, kind, cover_image, published_at').eq('author_id', userId).eq('review_status', 'approved').order('published_at', { ascending: false }).limit(limite * 3).then((r) => (r.error ? [] : r.data || []), () => []),
+    // Sin la migración 1561 no hay `firma`: se pide otra vez sin ella (y entonces
+    // ninguna noticia cuenta como suya).
+    (async () => {
+      const pedir = (cols) => supabase.from('guides').select(cols).eq('author_id', userId).eq('review_status', 'approved').order('published_at', { ascending: false }).limit(limite * 3).then((r) => (r.error ? null : r.data || []), () => null)
+      return (await pedir('slug, title, kind, firma, cover_image, published_at')) || (await pedir('slug, title, kind, cover_image, published_at')) || []
+    })(),
   ])
   const todo = [
     ...posts.map((p) => ({ tipo: 'post', id: p.id, titulo: p.titulo, href: p.enlace, portada: p.portada, fecha: p.publicado_el || p.created_at, red: redDeEnlace(p.enlace) })),
-    ...articulos.filter((g) => !esNoticia(g)).map((g) => ({ tipo: 'guia', titulo: g.title, href: rutaDeArticulo(g.kind, g.slug), portada: g.cover_image, fecha: g.published_at })),
+    ...articulos.filter(cuentaComoSuya).map((g) => ({ tipo: esNoticia(g) ? 'noticia' : 'guia', titulo: g.title, href: rutaDeArticulo(g.kind, g.slug), portada: g.cover_image, fecha: g.published_at })),
   ]
   return todo.sort((a, b) => String(b.fecha || '').localeCompare(String(a.fecha || '')))
 }

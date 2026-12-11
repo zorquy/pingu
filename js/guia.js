@@ -104,12 +104,12 @@ async function pintarMasDelTema(guide, esNoticia) {
   caja.classList.remove('hidden')
 }
 
-function autorFinalHtml(author, nombre, estiloAvatar) {
+function autorFinalHtml(author, nombre, estiloAvatar, comoCreador = false) {
   return `
     <a class="mini-avatar gf-avatar" href="${profileUrl(author)}" style="${estiloAvatar}" aria-hidden="true" tabindex="-1">${author.avatar_url ? '' : getInitial(nombre)}</a>
     <div class="gf-autor-texto">
-      <span class="gf-autor-quien">Escrita por</span>
-      <a class="gf-autor-nombre" href="${profileUrl(author)}"${atributosDeRango(author)}>${escapeHtml(nombre)}</a>${author.is_writer ? '<span class="guia-chapa-redaccion">Redacción</span>' : ''}
+      <span class="gf-autor-quien">${comoCreador ? 'Noticia de' : 'Escrita por'}</span>
+      <a class="gf-autor-nombre" href="${profileUrl(author)}"${atributosDeRango(author)}>${escapeHtml(nombre)}</a>${comoCreador ? '<span class="guia-chapa-redaccion guia-chapa-creador">Creador de contenido</span>' : author.is_writer ? '<span class="guia-chapa-redaccion">Redacción</span>' : ''}
       <span class="gf-autor-cuenta" id="guiaAutorCuenta"></span>
     </div>
     <div class="gf-autor-botones">
@@ -200,7 +200,9 @@ async function init() {
   supabase.from('guides').update({ view_count: (guide.view_count || 0) + 1 }).eq('id', guide.id)
 
   let author = null
-  if (guide.author_id && !esNoticia) {
+  // Una noticia firma PokeDoc, salvo la que su autor firma como creador (1561).
+  const firmaCreador = esNoticia && guide.firma === 'creador'
+  if (guide.author_id && (!esNoticia || firmaCreador)) {
     const pedir = (extra) => supabase
       .from('user_profiles')
       .select(`id, display_name, username, avatar_url, ${COLUMNAS_RANGO}${extra}`)
@@ -225,7 +227,7 @@ async function init() {
         <span class="subtext" style="margin:0; display:block;">${
           author ? (guide.review_status === 'pending' ? 'Escrita por' : 'Publicada por') : esNoticia ? 'Noticia de' : 'Guía oficial de'
         }</span>
-        ${author ? `<a href="${profileUrl(author)}"${atributosDeRango(author, 'font-weight:700; color:var(--navy)')}>${escapeHtml(authorName)}</a>${author.is_writer ? '<span class="guia-chapa-redaccion" title="Redacción de PokeDoc">Redacción</span>' : ''}${authorBadge}` : `<strong>${escapeHtml(authorName)}</strong>`}
+        ${author ? `<a href="${profileUrl(author)}"${atributosDeRango(author, 'font-weight:700; color:var(--navy)')}>${escapeHtml(authorName)}</a>${firmaCreador ? '<span class="guia-chapa-redaccion guia-chapa-creador" title="La firma como creador de contenido">Creador de contenido</span>' : author.is_writer ? '<span class="guia-chapa-redaccion" title="Redacción de PokeDoc">Redacción</span>' : ''}${authorBadge}` : `<strong>${escapeHtml(authorName)}</strong>`}
       </div>
     </div>`
 
@@ -343,7 +345,7 @@ async function init() {
     <div id="articleEndSentinel" aria-hidden="true"></div>
     <div class="gf">
       ${
-        author && !esNoticia ? `<div class="gf-autor" id="guiaAutor">${autorFinalHtml(author, authorName, authorAvatarStyle)}</div>` : ''
+        author && (!esNoticia || firmaCreador) ? `<div class="gf-autor" id="guiaAutor">${autorFinalHtml(author, authorName, authorAvatarStyle, firmaCreador)}</div>` : ''
       }
       <div class="gf-servido">
         <div id="guideHelpful"></div>

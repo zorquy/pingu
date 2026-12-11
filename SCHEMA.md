@@ -55231,6 +55231,27 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1561 — Una noticia firmada como creador de contenido
+
+- PINGU: una noticia la firma el equipo (no cuenta como del creador, 1558), pero
+  quien es del equipo y creador tiene que poder firmarla como creador.
+- Migración `supabase-migration-1561-noticia-firmada-como-creador.sql`:
+  `guides.firma text not null default 'equipo'` con `guides_firma_valida`
+  ('equipo' | 'creador') y el disparador `guides_firma_de_creador` (BEFORE INSERT
+  OR UPDATE OF firma, kind, author_id), que la devuelve a 'equipo' si no es una
+  noticia o el autor no es creador (`es_creador`, de la 1556). Necesita la 1556.
+- `editor-guia.html` / `js/editor-guia.js`: `#mgFirmaCampo` (un `.seg` con
+  `data-firma`), visible si `esNoticia()` y el perfil tiene `is_creator`
+  (`puedoFirmarComoCreador`). `buildPayload` solo manda `firma` a quien puede
+  elegirla.
+- `js/guia.js`: `firmaCreador` (noticia con firma 'creador') pide el autor, pinta
+  «Publicada por» con la chapa `.guia-chapa-creador` y su tarjeta final
+  (`autorFinalHtml(..., comoCreador)`, «Noticia de»).
+- `js/perfil-creador.js`: `cuentaComoSuya(g)` (guía, o noticia firmada como
+  creador); la usan `cosasConPokedoc` y `js/creadores.js` («N noticias»).
+- Pruebas: `test-tanda-1561.mjs` (PostgreSQL, tras la 1556) y
+  `test-tanda-1561-pantalla.mjs`.
+
 ## Tanda 1560 — El perfil en una columna, con el sello de tratos
 
 - PINGU: «no sé si lo de cambios queda correcto ahí… ¿se podría optimizar?».
