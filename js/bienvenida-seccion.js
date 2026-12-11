@@ -61,6 +61,7 @@ export const BIENVENIDAS = {
       { nombre: 'Foro', icono: 'messageSquare', href: '/foro', clave: 'foro', texto: 'Pregunta, comparte y habla de lo que quieras. Sigue un tema y te avisamos de lo nuevo.' },
       { nombre: 'Eventos', icono: 'calendar', href: '/eventos', clave: 'eventos', texto: 'Card shows, trade days y quedadas en España: di «Voy» y apúntalo en tu calendario.' },
       { nombre: 'Gente', icono: 'users', href: '/usuarios', clave: 'usuarios', texto: 'Otros coleccionistas y jugadores: mira su vitrina y escríbeles.' },
+      { nombre: 'Creadores', icono: 'sparkles', href: '/creadores', clave: 'creadores', texto: 'Las cuentas de cartas que colaboran con PokeDoc: sus posts, sus guías y sus noticias.' },
     ],
   },
   jugar: {

@@ -103,7 +103,7 @@ export function destinoDe(seccion, conSesion) {
 }
 
 // El icono de cada página de una sección (lo que hay en js/icons.js).
-export const ICONO_DE_PAGINA = { index: 'home', noticias: 'newspaper', aprender: 'bookOpen', retos: 'zap', guardados: 'bookmark', cartas: 'cards', lanzamientos: 'calendar', novedades: 'sparkles', 'mi-coleccion': 'layers', foro: 'messageSquare', eventos: 'calendar', tiendas: 'store', usuarios: 'users', torneos: 'trophy', meta: 'layers', constructor: 'edit', laboratorio: 'lightbulb', mazos: 'package', 'mis-partidas': 'gamepad', repeticiones: 'eye' }
+export const ICONO_DE_PAGINA = { index: 'home', noticias: 'newspaper', aprender: 'bookOpen', retos: 'zap', guardados: 'bookmark', cartas: 'cards', lanzamientos: 'calendar', novedades: 'sparkles', 'mi-coleccion': 'layers', foro: 'messageSquare', eventos: 'calendar', tiendas: 'store', usuarios: 'users', creadores: 'sparkles', torneos: 'trophy', meta: 'layers', constructor: 'edit', laboratorio: 'lightbulb', mazos: 'package', 'mis-partidas': 'gamepad', repeticiones: 'eye' }
 export const iconoDePagina = (clave) => ICONO_DE_PAGINA[clave] || 'compass'
 // En una burbuja la palabra es corta («Guías y cursos» pide el doble que
 // «Guías»). Jugar ya va corto desde la 1358: Torneos, Mazos, Partidas.

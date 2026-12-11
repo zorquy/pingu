@@ -33,6 +33,9 @@
     }
   ],
   "entradas": [
+    { "fecha": "2026-12-11", "tipo": "nuevo", "texto": "Comunidad → Creadores: las cuentas de cartas que colaboran con PokeDoc, con el creador de la semana, lo último que han hecho con PokeDoc y todos sus perfiles.", "enlace": "/creadores" },
+    { "fecha": "2026-12-11", "tipo": "nuevo", "texto": "Ya puedes poner tu Instagram, X, TikTok y YouTube en tu perfil, desde «Editar perfil». Y los creadores llevan su check junto al nombre y una pestaña con lo que hacen con PokeDoc.", "enlace": "/perfil" },
+    { "fecha": "2026-12-11", "tipo": "mejora", "texto": "Tu perfil, más sencillo: tu nivel con su icono y su color alrededor de tu foto, tus cifras en una fila y las pestañas justo debajo, que se quedan arriba al bajar. En el móvil caben todas, con «Más» para el resto.", "enlace": "/perfil" },
     { "fecha": "2026-12-10", "tipo": "mejora", "texto": "Un torneo que no empieza a su hora ya no se queda pidiendo plazas: avisa al organizador y, si acaba el día sin empezar, se cancela solo y avisa a quien estuviera apuntado.", "enlace": "/torneos" },
     { "fecha": "2026-12-09", "tipo": "nuevo", "texto": "En Retos, arriba, tu semana con una llamita por cada día que juegas y un botón para seguir con el siguiente reto que te falta: los seis seguidos, camino del día perfecto.", "enlace": "/retos" },
     { "fecha": "2026-12-09", "tipo": "mejora", "texto": "Al acabar un reto, todo cabe en la pantalla del móvil: tu resultado, un botón para seguir con el siguiente y tres iconos para retar a un amigo, compartir o jugar otra vez. En «¿Más caro?» el repaso son tarjetas que deslizas.", "enlace": "/retos" },

@@ -55231,6 +55231,86 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1557 — Comunidad → Creadores
+
+PINGU eligió lo recomendado de «Perfil y Creadores» (página de creadores). Usa
+lo de la migración 1556; sin ella, la página dice que no ha podido traerlos.
+
+- `creadores.html` (de la plantilla de `eventos.html`: barra, pie, arranque y
+  temporada) con `js/creadores.js` y `css/creadores.css`. Pide
+  `user_profiles` con `is_creator` (y quita a los vetados en el navegador),
+  `creador_posts` de esos y sus `guides` aprobadas; lo junta todo por fecha.
+- El de la semana: `deLaSemana(creadores, cosas)`, el que toca por
+  `semanaDelAnio` entre los que tienen algo, ordenados por usuario: el mismo
+  para todos y sin guardar nada.
+- Los chips de temas salen de los `creador_temas` que hay; un tema esconde las
+  tarjetas que no lo llevan. «Seguir» va contra `user_follows` (cambia ya y
+  deshace si falla, 896). «¿Haces contenido de cartas?» lleva a /colabora.
+- En el menú: «Creadores» detrás de «Gente» en el desplegable de Comunidad de
+  las 53 páginas (desktop y móvil), `ICONO_DE_PAGINA.creadores = 'sparkles'`,
+  su fila en `BIENVENIDAS` (bienvenida-seccion), su tarjeta fija
+  (`tarjetas-fijas.mjs`, `creadores`) y su entrada en `PAGINAS`
+  (enlaces-internos, con la misma frase). `cartas.html` regenerado.
+- Prueba: `test-tanda-1557-pantalla.mjs` (también la 1556 en pantalla).
+
+## Tanda 1556 — La marca de creador, las redes y «Con PokeDoc»
+
+Migración `supabase-migration-1556-creadores.sql` (se puede ejecutar dos veces):
+
+- `user_profiles`: `is_creator` (solo el equipo: `solo_admin_da_titulos` y la
+  rama INSERT de `perfil_guarda_columnas`, redefinidas desde la 1282),
+  `creador_temas text[]` (los elige el creador; `check` contra la lista de
+  `TEMAS`) y `red_instagram`, `red_x`, `red_tiktok`, `red_youtube` (nombre de
+  cuenta con su `check` de forma; la dirección la arma la web).
+- `creador_posts` (enlace de Instagram, TikTok, YouTube o X por `check`,
+  título, portada con `url_de_imagen_segura`, `publicado_el`). RLS: lo lee todo
+  el mundo si su autor es creador y no está vetado (`es_creador`, security
+  definer); lo pone y cambia el propio creador o el equipo; lo quita su autor.
+- Cubo público `creadores` (2 MB, webp/jpeg/png): sube y cambia cada uno en su
+  carpeta y solo si es creador.
+- `cuenta_borrar` (la de la 1314) borra `creador_posts` y vacía las cuatro redes.
+
+Web: `js/perfil-redes.js` (puro: `REDES`, `nombreDeCuenta`, `redesHtml`,
+`esCreador`, `checkHtml`, `ENLACE_DE_POST`, `TEMAS`), `js/perfil-creador.js`
+(la pestaña: `cosasConPokedoc`, `pintarConPokedoc` con el cuadro para colgar y
+quitar con dos toques, `bloqueResumenHtml`), `colocarRedes` y
+`ponerCifraCreador` en perfil-cabecera. El editor del perfil enseña las redes
+solo si la fila ya trae las columnas (`conRedes`) y los temas solo a un
+creador. `pintarResumen` acepta `arriba` (lo de un creador, primero). Iconos
+nuevos: `instagram`, `tiktok`, `youtube` y `check`. En /admin, el rol
+«Creador de contenido» y su filtro. Prueba: `test-tanda-1556.mjs` (contra
+PostgreSQL: sentencia a sentencia y dos veces, la marca, las redes, los posts,
+el veto y borrar la cuenta).
+
+## Tanda 1555 — El perfil, más sencillo
+
+PINGU eligió lo recomendado de «Perfil y Creadores». Sin SQL.
+
+- Cabecera: el nivel es el anillo de `#heroAvatarWrap` (`--nivel`,
+  `--nivel-pct`) con el icono del nivel en `#btnLevelInfo` (`nivelDePerfil`,
+  de `NIVELES`; el título dice «Experto · 4.820 XP · 1.180 para As» y tocarlo
+  abre la escalera de siempre). `arrobaHtml(usuario, alta, { xp, racha })`
+  pinta «@ · nivel · racha» y deja «En PokeDoc desde…» en el `title` del @. La
+  franja (`perfil-franja`) y las losas se fueron: `#perfilCifras` dentro de la
+  cabecera, con `#profileStats` en `display: contents` (cartas y torneos de
+  `cifrasHtml`), `franjaLogros` y `btnShowFollowers` como celdas; «Sigues a»
+  queda escondido. Las guías ya no tienen cifra: su pestaña lleva la cuenta
+  (también en la tuya, `contarPestania('guides')`).
+- Pestañas: fuera de `.perfil-cuerpo`, justo debajo de la cabecera, pegadas
+  (64 px en el PC, 70 en el móvil y 0 con `bm-escondidas`, movil.css),
+  subrayadas. En el móvil, cinco a lo ancho con icono encima; si hay más,
+  `repartirPestanias` esconde las de menos `PRIORIDAD` (`en-mas`) y pinta
+  «Más» con su menú, que pulsa el botón de verdad. movil.css pone
+  `overflow-y: hidden` a la fila; aquí se devuelve a `visible` para el menú.
+- En el perfil de otra persona, `pestaniaLista` esconde guías, torneos, logros
+  y foro sin nada. Y deja el modo compacto de la 1167: banner de 96 y avatar de
+  80, como el tuyo.
+- Resumen: fuera el bloque del foro (`ultimoDelForo` borrado); orden vitrina,
+  torneo, logros, guía. Fuera la tarjeta de seguidores y la de invitar del
+  perfil (siguen en el menú «Tú» y en Ajustes).
+- Pruebas adaptadas al dibujo nuevo: 1150, 1167, 1270, 1284, 1296, 1298 y 1299;
+  nueva `test-tanda-1555-pantalla.mjs`.
+
 ## Tanda 1554 — Un torneo que no empieza se cierra solo
 
 PINGU eligió lo recomendado de «Torneos que no empiezan». Sin SQL.

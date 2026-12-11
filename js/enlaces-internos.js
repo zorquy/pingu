@@ -35,6 +35,7 @@ import { euros } from './cardmarket.js'
 export const PAGINAS = {
   '/': { sec: 'inicio', icono: 'home', chapa: 'PokeDoc', titulo: 'La comunidad española de Pokémon TCG', texto: 'Tu colección con precios, el foro, torneos, guías y un reto cada día.' },
   '/eventos': { sec: 'comunidad', icono: 'calendar', chapa: 'Eventos', titulo: 'Card shows, trade days y quedadas en España', texto: 'La agenda de Pokémon TCG, y quién de PokeDoc va a cada uno.' },
+  '/creadores': { sec: 'comunidad', icono: 'sparkles', chapa: 'Creadores', titulo: 'Los creadores de PokeDoc', texto: 'Cuentas de cartas Pokémon que colaboran con PokeDoc: sus posts, sus guías y sus noticias.' },
   '/foro': { sec: 'comunidad', icono: 'messageSquare', chapa: 'Foro', titulo: 'El foro de Pokémon TCG en español', texto: 'Mazos, colecciones, cambios, dudas de reglas y lo que salga.' },
   '/cartas': { sec: 'cartas', icono: 'cards', chapa: 'Cartas', titulo: 'Todas las cartas de Pokémon TCG, con su precio', texto: 'Cada expansión, en español y japonés, con el precio de Cardmarket por idioma.' },
   '/aprender': { sec: 'aprender', icono: 'graduationCap', chapa: 'Aprender', titulo: 'Aprende de Pokémon TCG', texto: 'Guías y cursos de la comunidad para jugar y coleccionar, desde cero.' },

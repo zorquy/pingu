@@ -4,6 +4,69 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-11 (795) — PINGU-Claude (1557 — Comunidad → Creadores)
+
+**Hecho**: página nueva /creadores (Comunidad → Creadores, en el menú de las 53
+páginas tras «Gente»). Arriba los temas (Precios, Aperturas, Japonés,
+Competitivo…), el «Creador de la semana» (uno distinto cada semana, por turno)
+con sus últimos posts, «Lo último con PokeDoc» en una fila que se desliza
+(posts de Instagram/TikTok/YouTube/X y guías aprobadas, de todos), y todos los
+creadores con su check, sus redes, «Seguir» (user_follows, al momento) y sus
+tres últimas cosas. Al final, «¿Haces contenido de cartas? Escríbenos» → /colabora.
+Tarjeta fija para compartir, enlaces internos y fila en la bienvenida de secciones.
+
+**Ficheros**: `creadores.html`, `js/creadores.js`, `css/creadores.css` (nuevos),
+las 53 páginas con menú, `js/barra-movil.js`, `js/bienvenida-seccion.js`,
+`js/enlaces-internos.js`, `netlify/lib/tarjetas-fijas.mjs`, generados
+(barra móvil, cartas, precargas), `SCHEMA.md`, `novedades.json`. Prueba:
+`test-tanda-1557-pantalla.mjs`.
+
+**Pendiente**: sin la migración de la 1556 la página dice «No hemos podido traer
+a los creadores». Falta poner la marca a PINGU e IBAI en /admin → Usuarios.
+
+## 2026-12-11 (794) — PINGU-Claude (1556 — La marca de creador, las redes y «Con PokeDoc»)
+
+**Hecho**: un creador es un usuario normal con la MARCA `is_creator` (la pone
+/admin → Usuarios, rol «Creador de contenido»; el trigger `solo_admin_da_titulos`
+la protege). Lleva un check rosa junto al nombre («Creador de contenido · Colabora
+con PokeDoc…» al pasar o tocar), sus temas, y la pestaña «Con PokeDoc» primera tras
+Resumen: sus posts (pega el enlace de Instagram/TikTok/YouTube/X, título y
+portada, que sube al bucket `creadores`) y sus guías aprobadas; en su Resumen eso
+va arriba, y la segunda cifra pasa a «con PokeDoc». Las redes (Instagram, X,
+TikTok, YouTube) las puede poner CUALQUIERA en Editar perfil: en el PC al final
+de la fila de cifras, en el móvil junto al nombre.
+
+**Ficheros**: `supabase-migration-1556-creadores.sql` (columnas, `creador_posts`,
+`es_creador`, RLS, bucket, `cuenta_borrar` con lo nuevo), `js/perfil-redes.js`,
+`js/perfil-creador.js` (nuevos), `js/perfil.js`, `js/usuario.js`, `js/icons.js`,
+`css/perfil.css`, `admin/js/usuarios-admin.js`, `normas/comunidad.md`,
+`SCHEMA.md`, `novedades.json`. Prueba: `test-tanda-1556.mjs` (PG).
+
+**Pendiente**: la MIGRACIÓN la ejecuta PINGU. Sin ella el perfil sigue bien (las
+columnas nuevas no se piden en ningún `select`: llegan por `select('*')` y
+`to_jsonb`), pero no salen los campos de redes ni /creadores.
+
+## 2026-12-11 (793) — PINGU-Claude (1555 — El perfil, más sencillo)
+
+**Hecho**: el perfil (el tuyo y el de otra persona) con la cabecera limpia:
+avatar con un anillo del color de tu nivel que se llena hacia el siguiente y el
+ICONO del nivel en la esquina (nunca un número; al tocarlo, «Experto · 4.820 XP ·
+1.180 para As»); debajo «@usuario · Nivel · 🔥racha», la bio en dos líneas, y UNA
+fila de cifras: cartas, torneos, logros y seguidores. Las pestañas van justo bajo
+la cabecera y se quedan fijas al bajar; en el móvil son cinco con icono y lo que
+no cabe va a «Más». En el perfil de otra persona no salen las pestañas vacías.
+Resumen más corto (vitrina, último torneo, logros, guía); «En el foro» a su
+pestaña e «Invita a tus amigos» fuera del perfil (sigue en el menú Tú).
+
+**Ficheros**: `perfil.html`, `usuario.html`, `js/perfil.js`, `js/usuario.js`,
+`js/perfil-cabecera.js`, `js/perfil-cifras.js`, `js/perfil-resumen.js`,
+`js/perfil-pestanias.js`, `css/perfil.css`, `css/movil.css`,
+`normas/comunidad.md`, `SCHEMA.md`, `novedades.json`. Pruebas:
+`test-tanda-1555-pantalla.mjs` y adaptadas 1150, 1167, 1270, 1284, 1296, 1298,
+1299, 1374.
+
+**Pendiente**: nada.
+
 ## 2026-12-10 (792) — PINGU-Claude (1554 — Un torneo que no empieza se cierra solo)
 
 **Hecho**: PINGU, con «Mega bob» (miércoles 9 a las 00:00, nadie lo empezó y

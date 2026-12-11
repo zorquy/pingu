@@ -1,0 +1,92 @@
+/* Comunidad → Creadores (tanda 1557). El check de creador lo trae perfil.css
+   en el perfil; aquí va el suyo, que esta página no baja perfil.css. SCHEMA 1557. */
+#creadores { display: flex; flex-direction: column; gap: var(--e-xl); }
+.cr-chips { display: flex; flex-wrap: wrap; gap: var(--e-sm); }
+.cr-tit { margin: 0 0 var(--e-md); font-family: var(--font-display); font-size: var(--t-xl); }
+.cr-nombre { display: inline-flex; align-items: center; gap: var(--e-xs); font-family: var(--font-display); }
+
+.creador-check { position: relative; display: inline-grid; width: 20px; height: 20px; border-radius: 50%; background: var(--pink); color: var(--blanco-fijo); place-items: center; cursor: help; }
+.creador-check svg { width: 13px; height: 13px; stroke-width: 3.4; }
+.creador-check-tip { position: absolute; z-index: 8; bottom: calc(100% + var(--e-sm)); left: 50%; display: none; width: max-content; max-width: 240px; padding: var(--e-sm) var(--e-md); border-radius: var(--radius-md); background: var(--text); box-shadow: var(--shadow-lg); color: var(--bg); font-size: var(--t-xs); font-weight: 500; line-height: 1.35; text-align: left; transform: translateX(-50%); }
+.creador-check-tip b { display: block; font-size: var(--t-sm); }
+.creador-check:hover .creador-check-tip,
+.creador-check:focus .creador-check-tip { display: block; }
+
+.cr-avatar { display: inline-grid; flex: 0 0 auto; border-radius: 50%; background-color: var(--navy); background-position: center; background-size: cover; color: var(--blanco-fijo); font-family: var(--font-display); font-weight: 800; place-items: center; }
+.cr-redes { display: flex; flex-wrap: wrap; gap: var(--e-xs); }
+.cr-redes:empty { display: none; }
+.perfil-red { display: grid; width: 36px; height: 36px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--white); color: var(--text); place-items: center; }
+.perfil-red:hover { border-color: var(--pink); color: var(--pink); }
+@media (pointer: coarse) { .perfil-red { min-width: 44px; min-height: 44px; } }
+
+/* Una portada de post: la foto (o su dibujo), la chapa y el título encima. */
+.cr-post { position: relative; display: flex; overflow: hidden; flex-direction: column; justify-content: flex-end; aspect-ratio: 4 / 5; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--ice); color: var(--blanco-fijo); text-decoration: none; }
+.cr-post img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cr-post-sin { position: absolute; inset: 0; display: grid; color: var(--text-mid); place-items: center; }
+.cr-post-t { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: var(--e-xs); padding: var(--e-sm); background: linear-gradient(transparent, rgba(5, 9, 13, 0.85)); }
+.cr-post-t b { display: -webkit-box; overflow: hidden; font-size: var(--t-sm); line-height: 1.25; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.cr-chapa { padding: 0 var(--e-sm); border-radius: var(--radius-pill); background: var(--pink); color: var(--blanco-fijo); font-size: var(--t-2xs); font-weight: 800; }
+.cr-chapa[data-chapa='noticia'] { background: var(--navy-solid); }
+.cr-chapa[data-chapa='guia'] { background: var(--success-solid); }
+.cr-post-mini .cr-post-t b { font-size: var(--t-xs); -webkit-line-clamp: 2; }
+
+/* El creador de la semana. */
+.cr-destacado { display: grid; overflow: hidden; grid-template-columns: minmax(0, 1fr); border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--white); }
+.cr-dest-ban { position: relative; height: 112px; background: linear-gradient(120deg, #6b2a8f, #c62a5c 55%, #f5a524); background-position: center; background-size: cover; }
+.cr-dest-lab { position: absolute; top: var(--e-md); left: var(--e-md); padding: var(--e-xs) var(--e-md); border-radius: var(--radius-pill); background: rgba(5, 9, 13, 0.72); color: var(--blanco-fijo); font-size: var(--t-xs); font-weight: 800; }
+.cr-dest-cuerpo { display: flex; flex-direction: column; gap: var(--e-sm); margin-top: -36px; padding: 0 var(--e-lg); }
+.cr-dest-quien { display: flex; align-items: flex-end; gap: var(--e-md); color: var(--text); text-decoration: none; }
+.cr-dest-quien .cr-avatar { border: 4px solid var(--white); font-size: var(--t-2xl); }
+.cr-dest-quien b { font-size: var(--t-xl); }
+.cr-dest-quien small { display: block; color: var(--text-mid); }
+.cr-bio { margin: 0; color: var(--text); }
+.cr-dest-posts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e-sm); padding: var(--e-md) var(--e-lg) var(--e-lg); }
+
+/* Lo último: una fila que se desliza en el móvil. */
+.cr-carril { display: grid; grid-auto-columns: 140px; grid-auto-flow: column; gap: var(--e-md); overflow-x: auto; padding-bottom: var(--e-sm); scroll-snap-type: x mandatory; }
+.cr-carril-item { display: flex; flex-direction: column; gap: var(--e-xs); min-width: 0; scroll-snap-align: start; }
+.cr-de { display: flex; align-items: center; gap: var(--e-xs); overflow: hidden; color: var(--text); font-size: var(--t-xs); font-weight: 700; text-decoration: none; text-overflow: ellipsis; white-space: nowrap; }
+.cr-de .cr-avatar { font-size: var(--t-2xs); }
+.cr-cuando { color: var(--text-mid); font-size: var(--t-2xs); }
+
+/* Todos. */
+.cr-rejilla { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e-md); }
+.cr-tarjeta { display: flex; flex-direction: column; gap: var(--e-sm); padding: var(--e-md); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--white); }
+.cr-tarjeta[hidden] { display: none; }
+.cr-tarjeta-arriba { display: flex; align-items: center; justify-content: space-between; gap: var(--e-sm); }
+.cr-tarjeta-quien { display: flex; align-items: center; gap: var(--e-sm); min-width: 0; color: var(--text); text-decoration: none; }
+.cr-tarjeta-quien small { display: block; color: var(--text-mid); font-size: var(--t-xs); }
+.cr-temas { display: flex; flex-wrap: wrap; gap: var(--e-xs); }
+.cr-temas span { padding: 0 var(--e-sm); border-radius: var(--radius-pill); background: var(--pink-bg); color: var(--pink); font-size: var(--t-xs); font-weight: 700; }
+.cr-tres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e-xs); }
+.cr-aun { margin: 0; color: var(--text-mid); font-size: var(--t-sm); }
+.cr-vacio { margin: 0; }
+
+.cr-ven { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: var(--e-md); padding: var(--e-lg); border: 1px dashed var(--border-strong); border-radius: var(--radius-lg); color: var(--text); text-decoration: none; }
+.cr-ven-ico { display: grid; width: 44px; height: 44px; border-radius: var(--radius-md); background: var(--pink-bg); color: var(--pink); place-items: center; }
+.cr-ven b { display: block; font-family: var(--font-display); font-size: var(--t-md); }
+.cr-ven small { color: var(--text-mid); }
+
+@media (min-width: 700px) {
+  .cr-rejilla { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1000px) {
+  .cr-destacado { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); grid-template-rows: auto 1fr; }
+  .cr-dest-ban { grid-column: 1 / -1; height: 150px; }
+  .cr-dest-posts { padding: var(--e-lg); }
+  .cr-carril { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-columns: auto; grid-auto-flow: row; overflow: visible; }
+  .cr-carril-item:nth-child(n + 7) { display: none; }
+  .cr-rejilla { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cr-carril { scroll-behavior: auto; }
+}
+
+/* En el móvil, la cabecera de una línea de las listas (893), como la de Eventos. */
+@media (max-width: 900px) {
+  .cr-cab.banda-s { min-height: 0; padding: var(--e-xs) 0; overflow: visible; border: 0; border-radius: 0; background: none; }
+  .cr-cab.banda-s .banda-s-ceja { display: none; }
+  .cr-cab.banda-s h1 { position: static; width: auto; height: auto; clip-path: none; }
+  .cr-cab.banda-s h1::after { content: ''; }
+}
+.cr-dest-cuerpo { position: relative; }

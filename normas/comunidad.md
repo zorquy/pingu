@@ -127,21 +127,25 @@
   sale ahí. Y la barra pegada (`js/barra-pegada.js`) lleva el índice
   de una guía (`indice`) y un botón a la derecha (`accion`, `ponerAccion`): un
   tema la monta UNA vez, no en cada repintado.
-- **El perfil es una cabecera ANCHA con su franja, tres losas y, debajo, las
-  pestañas con una columna a la derecha** (tandas 1270, 1271 y 1273, PINGU eligió
-  lo recomendado): quién es a lo ancho (nombre con su rango al lado, «@ · En
-  PokeDoc desde…» por `arrobaHtml`, la descripción en letra de lectura) y la
-  FRANJA de progreso (`pintarFranja`, `ponerLogrosEnFranja`: nivel con la barra
-  entera y lo que falta, racha, logros y seguidores en caras); las losas de
-  colección, guías y torneos (`cifrasHtml`); y a la derecha, en 340 px quietos,
-  la tarjeta de cambios (`js/perfil-trueque.js`) y la de seguidores
-  (`pintarSocial` → `#perfilSeguidores`). Todo dentro de la columna de 1.160
-  (1272, PINGU: «coge todo el ancho»), y en el PC a tamaño de PC (pestañas a 16,
-  títulos del Resumen a 20). En el móvil, una columna: lo mismo sin la tarjeta
-  de seguidores. Se entra por «Resumen» (`js/perfil-resumen.js`) y nada salta
-  solo a otra pestaña; la Vitrina se llama «Colección». Algo nuevo de quién es
-  va en la cabecera o en una celda de la franja, no en otra línea de chapas;
-  algo de los cambios, en su tarjeta; y una pestaña nueva lleva su bloque en el
+- **El perfil es una cabecera ANCHA con UNA fila de cifras y, justo debajo,
+  las pestañas** (tanda 1555, PINGU: «hay demasiadas cosas… el menú se corta»,
+  eligió lo recomendado de «Perfil y Creadores»; antes, 1270–1273). Quién es a
+  lo ancho: el nivel es el ANILLO del avatar con el icono y el color de su nivel
+  (`pintarFranja`, de `NIVELES`: nunca un número de nivel), la línea del @ lleva
+  el nombre del nivel y la racha (`arrobaHtml`; «En PokeDoc desde…» va en el
+  `title` del @) y la bio en dos líneas. Las cifras son cuatro en una fila
+  (`#perfilCifras`: cartas y torneos de `cifrasHtml`, logros en `franjaLogros`,
+  seguidores en `btnShowFollowers`); en un creador la segunda es «con PokeDoc»
+  (`ponerCifraCreador`). Las pestañas van pegadas bajo la cabecera y quietas al
+  bajar; en el móvil son cinco con icono y el resto en «Más»
+  (`repartirPestanias`, por `PRIORIDAD`); en el perfil de OTRA persona una
+  pestaña vacía no sale (`pestaniaLista`). El Resumen: vitrina, último torneo,
+  logros y última guía (el foro, en su pestaña), y en un creador lo primero es
+  «Con PokeDoc». A la derecha en el PC, solo la tarjeta de cambios; en el móvil
+  va al final del Resumen. «Invita a tus amigos» está en el menú «Tú» y en
+  Ajustes, no en el perfil. Algo nuevo de quién es va en la cabecera o en una
+  celda de la fila de cifras, no en otra línea; una pestaña nueva lleva su
+  icono (`ICONO_DE_PESTANIA`), su sitio en `PRIORIDAD` y su bloque en el
   Resumen con su «Ver ›».
   La ficha de OTRA persona llega en una consulta (1531, `ficha_de_persona`): un
   dato nuevo de su cabecera o de su tarjeta de Cambios va dentro de esa función
@@ -654,3 +658,20 @@
   el «Siguiente» del final de cada reto (`siguienteReto`): no hay otro modo de
   jugar ni otra página. Un reto nuevo con su lista de días en el navegador la
   añade a `diasDelNavegador`.
+- **Un creador es un usuario con la MARCA, no otra ficha** (tandas 1556 y 1557,
+  PINGU: «¿deberíamos hacer otro tipo de perfil de creador?», eligió lo
+  recomendado). `is_creator` lo pone el equipo en /admin → Usuarios (rol en
+  `ROLES`; nadie se lo da a sí mismo: `solo_admin_da_titulos`); sus temas los
+  elige él (`creador_temas`, de `TEMAS`). Lleva el check junto al nombre
+  (`checkHtml` de `js/perfil-redes.js`, con su texto al pasar o tocar) y la
+  pestaña «Con PokeDoc» (`js/perfil-creador.js`): sus posts (`creador_posts`,
+  enlace a SU red y portada en el cubo `creadores`, en su carpeta) junto a sus
+  guías y noticias, que ya llevan su `author_id`. Las redes de CUALQUIERA van en
+  el perfil como nombre de cuenta (`red_*`, nunca una dirección: la arma
+  `REDES`) y son UN elemento que `colocarRedes` mueve: al lado del nombre en el
+  móvil, al final de las cifras en el PC. Comunidad → Creadores (`/creadores`,
+  `js/creadores.js`) es la lista: el de la semana (`deLaSemana`, sin guardar
+  nada), lo último con PokeDoc y todos con sus temas. Un sitio nuevo donde salga
+  un creador pinta el mismo check; un post nuevo de otra red entra en
+  `ENLACE_DE_POST` y en el `check` de la migración a la vez.
+
