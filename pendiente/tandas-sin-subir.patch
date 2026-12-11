@@ -1,7 +1,7 @@
 From 1cf020cec5c53af9fe36666bd2d0eace951b11e8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 11 Dec 2026 16:38:15 +0000
-Subject: [PATCH 1/3] =?UTF-8?q?1558=20=E2=80=94=20Creadores,=20m=C3=A1s=20?=
+Subject: [PATCH 1/4] =?UTF-8?q?1558=20=E2=80=94=20Creadores,=20m=C3=A1s=20?=
  =?UTF-8?q?sencillo;=20las=20noticias=20no=20cuentan?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -434,7 +434,7 @@ index 82867083..366ec386 100644
 From bcd86b2c74d7f4fcbdb475d978550c7932ec2f88 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 11 Dec 2026 16:41:18 +0000
-Subject: [PATCH 2/3] =?UTF-8?q?1559=20=E2=80=94=20El=20nombre=20lleva=20a?=
+Subject: [PATCH 2/4] =?UTF-8?q?1559=20=E2=80=94=20El=20nombre=20lleva=20a?=
  =?UTF-8?q?=20su=20perfil;=20el=20check=20de=20creador=20en=20toda=20la=20?=
  =?UTF-8?q?web?=
 MIME-Version: 1.0
@@ -759,7 +759,7 @@ index 366ec386..b0e9a86a 100644
 From 7e6a8957932d14e812a2784a41021440ab48958a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 11 Dec 2026 17:11:00 +0000
-Subject: [PATCH 3/3] =?UTF-8?q?1560=20=E2=80=94=20El=20perfil=20en=20una?=
+Subject: [PATCH 3/4] =?UTF-8?q?1560=20=E2=80=94=20El=20perfil=20en=20una?=
  =?UTF-8?q?=20columna,=20con=20el=20sello=20de=20tratos?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -1068,6 +1068,366 @@ index b6916039..90cc02a4 100644
      </div>
    </main>
  
+-- 
+2.43.0
+
+
+From bcbcf33768d224b1e1efc108ec2f701b19e28ac5 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 11 Dec 2026 17:54:56 +0000
+Subject: [PATCH 4/4] =?UTF-8?q?1561=20=E2=80=94=20Una=20noticia=20firmada?=
+ =?UTF-8?q?=20como=20creador=20de=20contenido?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+En el editor, quien es del equipo y creador elige la firma de una noticia:
+equipo PokeDoc o creador de contenido. Firmada como creador sale con su nombre
+y la chapa, y cuenta como suya en Creadores y en Con PokeDoc. Migración 1561:
+la columna firma y su candado.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                                   | 21 ++++++++++++
+ SCHEMA.md                                     | 21 ++++++++++++
+ editor-guia.html                              | 12 +++++++
+ js/creadores.js                               | 11 ++++---
+ js/editor-guia.js                             | 13 ++++++++
+ js/guia.js                                    | 14 ++++----
+ js/perfil-creador.js                          |  8 +++--
+ normas/comunidad.md                           |  5 ++-
+ novedades.json                                |  1 +
+ ...tion-1561-noticia-firmada-como-creador.sql | 33 +++++++++++++++++++
+ 10 files changed, 124 insertions(+), 15 deletions(-)
+ create mode 100644 supabase-migration-1561-noticia-firmada-como-creador.sql
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 0e2f95a6..5e376b04 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,27 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-11 (799) — PINGU-Claude (1561 — Una noticia firmada como creador de contenido)
++
++**Hecho**: PINGU: «que en el editor de la noticia haya… firmada por la gente del
++equipo o firmada como creador de contenido si tienes el rol». Columna
++`guides.firma` ('equipo' | 'creador', por defecto 'equipo') con un disparador que
++solo deja 'creador' a quien tiene la marca y en una noticia. En el editor, la
++opción «Firma: Equipo PokeDoc / Como creador de contenido» solo la ve quien es
++creador y solo en una noticia. La noticia firmada así sale con su nombre, la
++chapa «Creador de contenido» (en vez de «Redacción») y su tarjeta al final, y
++cuenta como suya en Creadores («N noticias») y en «Con PokeDoc». La del equipo,
++como siempre: «Noticia de PokeDoc».
++
++**Ficheros**: `supabase-migration-1561-noticia-firmada-como-creador.sql` (nueva),
++`editor-guia.html`, `js/editor-guia.js`, `js/guia.js`, `js/perfil-creador.js`,
++`js/creadores.js`, `SCHEMA.md`, `normas/comunidad.md`, `novedades.json`.
++Pruebas: `test-tanda-1561.mjs` (PostgreSQL) y `test-tanda-1561-pantalla.mjs`.
++
++**Pendiente**: EJECUTAR la migración 1561 ANTES de subir: Creadores y «Con
++PokeDoc» piden ya la columna `firma`, y sin ella esas consultas fallan enteras.
++La caja JSON-LD de una noticia sigue diciendo que el autor es PokeDoc.
++
+ ## 2026-12-11 (798) — PINGU-Claude (1560 — El perfil en una columna, con el sello de tratos)
+ 
+ **Hecho**: PINGU eligió la A de «Perfil, otra vuelta». Fuera la columna derecha
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 7dd35259..65f32670 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55231,6 +55231,27 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
+ canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
+ jugadores con la migración 1438 en el PostgreSQL local.
+ 
++## Tanda 1561 — Una noticia firmada como creador de contenido
++
++- PINGU: una noticia la firma el equipo (no cuenta como del creador, 1558), pero
++  quien es del equipo y creador tiene que poder firmarla como creador.
++- Migración `supabase-migration-1561-noticia-firmada-como-creador.sql`:
++  `guides.firma text not null default 'equipo'` con `guides_firma_valida`
++  ('equipo' | 'creador') y el disparador `guides_firma_de_creador` (BEFORE INSERT
++  OR UPDATE OF firma, kind, author_id), que la devuelve a 'equipo' si no es una
++  noticia o el autor no es creador (`es_creador`, de la 1556). Necesita la 1556.
++- `editor-guia.html` / `js/editor-guia.js`: `#mgFirmaCampo` (un `.seg` con
++  `data-firma`), visible si `esNoticia()` y el perfil tiene `is_creator`
++  (`puedoFirmarComoCreador`). `buildPayload` solo manda `firma` a quien puede
++  elegirla.
++- `js/guia.js`: `firmaCreador` (noticia con firma 'creador') pide el autor, pinta
++  «Publicada por» con la chapa `.guia-chapa-creador` y su tarjeta final
++  (`autorFinalHtml(..., comoCreador)`, «Noticia de»).
++- `js/perfil-creador.js`: `cuentaComoSuya(g)` (guía, o noticia firmada como
++  creador); la usan `cosasConPokedoc` y `js/creadores.js` («N noticias»).
++- Pruebas: `test-tanda-1561.mjs` (PostgreSQL, tras la 1556) y
++  `test-tanda-1561-pantalla.mjs`.
++
+ ## Tanda 1560 — El perfil en una columna, con el sello de tratos
+ 
+ - PINGU: «no sé si lo de cambios queda correcto ahí… ¿se podría optimizar?».
+diff --git a/editor-guia.html b/editor-guia.html
+index ee695858..07926e51 100644
+--- a/editor-guia.html
++++ b/editor-guia.html
+@@ -215,6 +215,18 @@
+               <option value="news">Noticia</option>
+             </select>
+           </div>
++          <!-- Cómo firma una noticia quien es del equipo y además creador (1561,
++               PINGU): como equipo (no cuenta como suya en Creadores) o como
++               creador de contenido. La base solo deja «creador» a quien tiene la
++               marca y en una noticia (supabase-migration-1561). -->
++          <div class="form-group hidden" id="mgFirmaCampo">
++            <label id="mgFirmaRotulo">Firma</label>
++            <div class="seg" role="group" aria-labelledby="mgFirmaRotulo">
++              <button type="button" class="seg-btn" data-firma="equipo" aria-pressed="true">Equipo PokeDoc</button>
++              <button type="button" class="seg-btn" data-firma="creador" aria-pressed="false">Como creador de contenido</button>
++            </div>
++            <p class="subtext" id="mgFirmaAyuda">Firmada como creador, sale con tu nombre y cuenta como tuya en Creadores y en tu perfil.</p>
++          </div>
+           <div class="form-group"><label>Nivel</label>
+             <select id="mgLevel">
+               <option value="beginner">Básico</option>
+diff --git a/js/creadores.js b/js/creadores.js
+index 566dbb96..2402c24c 100644
+--- a/js/creadores.js
++++ b/js/creadores.js
+@@ -2,14 +2,15 @@
+ // tal… demasiadas imágenes», eligió la A de la segunda vuelta): solo los
+ // creadores, una tarjeta cada uno, y el de la semana es una chapita en la suya,
+ // que va la primera. Lo que ha hecho cada uno está en su perfil («Con
+-// PokeDoc»); aquí solo se cuenta. Las noticias no cuentan: habla PokeDoc. Un
++// PokeDoc»); aquí solo se cuenta. Las noticias no cuentan (habla PokeDoc), salvo
++// las que firma como creador (1561). Un
+ // creador es un usuario con la marca (`is_creator`, migración 1556).
+ import { supabase } from './supabase.js'
+ import { escapeHtml, urlParaCss } from './html.js'
+ import { icons } from './icons.js'
+ import { avatarStyle, getInitial, getSession, profileUrl } from './app.js'
+ import { checkHtml, redesHtml, TEMAS, nombreDeTema } from './perfil-redes.js'
+-import { esNoticia } from './perfil-creador.js'
++import { esNoticia, cuentaComoSuya } from './perfil-creador.js'
+ 
+ const caja = document.getElementById('creadores')
+ const nombre = (p) => p?.display_name || p?.username || 'Alguien'
+@@ -38,11 +39,11 @@ async function datos() {
+   if (!ids.length) return { gente: [], cosas: [] }
+   const [posts, articulos] = await Promise.all([
+     supabase.from('creador_posts').select('user_id, publicado_el').in('user_id', ids).limit(1000).then((r) => r.data || [], () => []),
+-    supabase.from('guides').select('kind, published_at, author_id').in('author_id', ids).eq('review_status', 'approved').limit(1000).then((r) => r.data || [], () => []),
++    supabase.from('guides').select('kind, firma, published_at, author_id').in('author_id', ids).eq('review_status', 'approved').limit(1000).then((r) => r.data || [], () => []),
+   ])
+   const cosas = [
+     ...posts.map((p) => ({ tipo: 'post', autor: p.user_id, fecha: p.publicado_el })),
+-    ...articulos.filter((g) => !esNoticia(g)).map((g) => ({ tipo: 'guia', autor: g.author_id, fecha: g.published_at })),
++    ...articulos.filter(cuentaComoSuya).map((g) => ({ tipo: esNoticia(g) ? 'noticia' : 'guia', autor: g.author_id, fecha: g.published_at })),
+   ]
+   return { gente, cosas }
+ }
+@@ -59,7 +60,7 @@ function bannerEstilo(p) {
+ // «3 guías · 2 posts ›», que lleva a su pestaña «Con PokeDoc».
+ function cuentaHtml(p, suyas) {
+   const n = (t) => suyas.filter((c) => c.tipo === t).length
+-  const partes = [[n('guia'), 'guía', 'guías'], [n('post'), 'post', 'posts']].filter(([k]) => k).map(([k, uno, varios]) => `${k} ${k === 1 ? uno : varios}`)
++  const partes = [[n('guia'), 'guía', 'guías'], [n('noticia'), 'noticia', 'noticias'], [n('post'), 'post', 'posts']].filter(([k]) => k).map(([k, uno, varios]) => `${k} ${k === 1 ? uno : varios}`)
+   return `<a class="cr-cuenta" href="${escapeHtml(profileUrl(p))}#conpokedoc">${partes.length ? escapeHtml(partes.join(' · ')) : 'Ver perfil'}${icons.chevronRight(14)}</a>`
+ }
+ 
+diff --git a/js/editor-guia.js b/js/editor-guia.js
+index a3822dfe..d1d6ee3f 100644
+--- a/js/editor-guia.js
++++ b/js/editor-guia.js
+@@ -19,6 +19,9 @@ const guideId = params.get('id')
+ 
+ let currentSession = null
+ let existingGuide = null
++// La firma de una noticia (1561): solo la elige quien es creador.
++let puedoFirmarComoCreador = false
++const firmaElegida = () => document.querySelector('#mgFirmaCampo [aria-pressed="true"]')?.dataset.firma || 'equipo'
+ let courseBlocks = []
+ let refBlocks = []
+ let coverImageUrl = ''
+@@ -119,6 +122,7 @@ const estadoDelBotonPrincipal = () =>
+ 
+ function vestirSegunElTipo() {
+   const noticia = esNoticia()
++  document.getElementById('mgFirmaCampo')?.classList.toggle('hidden', !(noticia && puedoFirmarComoCreador))
+   const estado = existingGuide?.review_status
+   const editando = !!existingGuide?.id
+   document.getElementById('editorTitle').textContent =
+@@ -190,6 +194,8 @@ function buildPayload(reviewStatus) {
+     description: document.getElementById('mgDescription').value.trim(),
+     level: document.getElementById('mgLevel').value,
+     ...(soyRedactor ? { kind: document.getElementById('mgKind').value } : {}),
++    // Sin la marca no se manda: sin la migración 1561 la columna no existe.
++    ...(puedoFirmarComoCreador ? { firma: esNoticia() ? firmaElegida() : 'equipo' } : {}),
+     ...(soyRedaccion
+       ? {
+           tambien_en_nombre: document.getElementById('mgTambienNombre').value.trim() || null,
+@@ -323,6 +329,13 @@ async function init() {
+     // Una noticia publicada no vuelve a guía (la base tampoco lo deja).
+     tipo.disabled = !soyAdmin && existingGuide?.kind === 'news' && existingGuide?.review_status === 'approved'
+     tipo.addEventListener('change', vestirSegunElTipo)
++    puedoFirmarComoCreador = !!miPerfil?.is_creator
++    if (puedoFirmarComoCreador) {
++      const campo = document.getElementById('mgFirmaCampo')
++      const poner = (f) => { for (const b of campo.querySelectorAll('[data-firma]')) b.setAttribute('aria-pressed', String(b.dataset.firma === f)) }
++      poner(existingGuide?.firma === 'creador' ? 'creador' : 'equipo')
++      campo.addEventListener('click', (e) => { const b = e.target.closest('[data-firma]'); if (b) poner(b.dataset.firma) })
++    }
+     vestirSegunElTipo()
+   }
+ 
+diff --git a/js/guia.js b/js/guia.js
+index 146ab4e6..93331d60 100644
+--- a/js/guia.js
++++ b/js/guia.js
+@@ -104,12 +104,12 @@ async function pintarMasDelTema(guide, esNoticia) {
+   caja.classList.remove('hidden')
+ }
+ 
+-function autorFinalHtml(author, nombre, estiloAvatar) {
++function autorFinalHtml(author, nombre, estiloAvatar, comoCreador = false) {
+   return `
+     <a class="mini-avatar gf-avatar" href="${profileUrl(author)}" style="${estiloAvatar}" aria-hidden="true" tabindex="-1">${author.avatar_url ? '' : getInitial(nombre)}</a>
+     <div class="gf-autor-texto">
+-      <span class="gf-autor-quien">Escrita por</span>
+-      <a class="gf-autor-nombre" href="${profileUrl(author)}"${atributosDeRango(author)}>${escapeHtml(nombre)}</a>${author.is_writer ? '<span class="guia-chapa-redaccion">Redacción</span>' : ''}
++      <span class="gf-autor-quien">${comoCreador ? 'Noticia de' : 'Escrita por'}</span>
++      <a class="gf-autor-nombre" href="${profileUrl(author)}"${atributosDeRango(author)}>${escapeHtml(nombre)}</a>${comoCreador ? '<span class="guia-chapa-redaccion guia-chapa-creador">Creador de contenido</span>' : author.is_writer ? '<span class="guia-chapa-redaccion">Redacción</span>' : ''}
+       <span class="gf-autor-cuenta" id="guiaAutorCuenta"></span>
+     </div>
+     <div class="gf-autor-botones">
+@@ -200,7 +200,9 @@ async function init() {
+   supabase.from('guides').update({ view_count: (guide.view_count || 0) + 1 }).eq('id', guide.id)
+ 
+   let author = null
+-  if (guide.author_id && !esNoticia) {
++  // Una noticia firma PokeDoc, salvo la que su autor firma como creador (1561).
++  const firmaCreador = esNoticia && guide.firma === 'creador'
++  if (guide.author_id && (!esNoticia || firmaCreador)) {
+     const pedir = (extra) => supabase
+       .from('user_profiles')
+       .select(`id, display_name, username, avatar_url, ${COLUMNAS_RANGO}${extra}`)
+@@ -225,7 +227,7 @@ async function init() {
+         <span class="subtext" style="margin:0; display:block;">${
+           author ? (guide.review_status === 'pending' ? 'Escrita por' : 'Publicada por') : esNoticia ? 'Noticia de' : 'Guía oficial de'
+         }</span>
+-        ${author ? `<a href="${profileUrl(author)}"${atributosDeRango(author, 'font-weight:700; color:var(--navy)')}>${escapeHtml(authorName)}</a>${author.is_writer ? '<span class="guia-chapa-redaccion" title="Redacción de PokeDoc">Redacción</span>' : ''}${authorBadge}` : `<strong>${escapeHtml(authorName)}</strong>`}
++        ${author ? `<a href="${profileUrl(author)}"${atributosDeRango(author, 'font-weight:700; color:var(--navy)')}>${escapeHtml(authorName)}</a>${firmaCreador ? '<span class="guia-chapa-redaccion guia-chapa-creador" title="La firma como creador de contenido">Creador de contenido</span>' : author.is_writer ? '<span class="guia-chapa-redaccion" title="Redacción de PokeDoc">Redacción</span>' : ''}${authorBadge}` : `<strong>${escapeHtml(authorName)}</strong>`}
+       </div>
+     </div>`
+ 
+@@ -343,7 +345,7 @@ async function init() {
+     <div id="articleEndSentinel" aria-hidden="true"></div>
+     <div class="gf">
+       ${
+-        author && !esNoticia ? `<div class="gf-autor" id="guiaAutor">${autorFinalHtml(author, authorName, authorAvatarStyle)}</div>` : ''
++        author && (!esNoticia || firmaCreador) ? `<div class="gf-autor" id="guiaAutor">${autorFinalHtml(author, authorName, authorAvatarStyle, firmaCreador)}</div>` : ''
+       }
+       <div class="gf-servido">
+         <div id="guideHelpful"></div>
+diff --git a/js/perfil-creador.js b/js/perfil-creador.js
+index 9f7a54a0..0fb2b903 100644
+--- a/js/perfil-creador.js
++++ b/js/perfil-creador.js
+@@ -2,7 +2,7 @@
+ // (enlace a su red y portada) junto a sus guías, de más nueva a más vieja; en
+ // la tuya, el cuadro para colgar uno. Y el bloque del Resumen, que en un
+ // creador va el primero. Las NOTICIAS no entran (1558, PINGU: «se han escrito
+-// como equipo»): las firma quien las escribe, pero habla PokeDoc. Sin la
++// como equipo»), salvo las que firma como creador (1561, `cuentaComoSuya`). Sin la
+ // migración 1556 la consulta de posts falla y se queda en sus guías.
+ import { supabase } from './supabase.js'
+ import { escapeHtml } from './html.js'
+@@ -11,15 +11,17 @@ import { rutaDeArticulo, cuandoFue } from './articulos.js'
+ import { redDeEnlace, ENLACE_DE_POST } from './perfil-redes.js'
+ 
+ export const esNoticia = (g) => g?.kind === 'news'
++// Cuenta como suya: sus guías y las noticias que firma como creador (1561).
++export const cuentaComoSuya = (g) => !esNoticia(g) || g?.firma === 'creador'
+ 
+ export async function cosasConPokedoc(userId, { limite = 30 } = {}) {
+   const [posts, articulos] = await Promise.all([
+     supabase.from('creador_posts').select('id, enlace, titulo, portada, publicado_el, created_at').eq('user_id', userId).order('publicado_el', { ascending: false }).limit(limite).then((r) => (r.error ? [] : r.data || []), () => []),
+-    supabase.from('guides').select('slug, title, kind, cover_image, published_at').eq('author_id', userId).eq('review_status', 'approved').order('published_at', { ascending: false }).limit(limite * 3).then((r) => (r.error ? [] : r.data || []), () => []),
++    supabase.from('guides').select('slug, title, kind, firma, cover_image, published_at').eq('author_id', userId).eq('review_status', 'approved').order('published_at', { ascending: false }).limit(limite * 3).then((r) => (r.error ? [] : r.data || []), () => []),
+   ])
+   const todo = [
+     ...posts.map((p) => ({ tipo: 'post', id: p.id, titulo: p.titulo, href: p.enlace, portada: p.portada, fecha: p.publicado_el || p.created_at, red: redDeEnlace(p.enlace) })),
+-    ...articulos.filter((g) => !esNoticia(g)).map((g) => ({ tipo: 'guia', titulo: g.title, href: rutaDeArticulo(g.kind, g.slug), portada: g.cover_image, fecha: g.published_at })),
++    ...articulos.filter(cuentaComoSuya).map((g) => ({ tipo: esNoticia(g) ? 'noticia' : 'guia', titulo: g.title, href: rutaDeArticulo(g.kind, g.slug), portada: g.cover_image, fecha: g.published_at })),
+   ]
+   return todo.sort((a, b) => String(b.fecha || '').localeCompare(String(a.fecha || '')))
+ }
+diff --git a/normas/comunidad.md b/normas/comunidad.md
+index 6377b4dc..fcf43c0f 100644
+--- a/normas/comunidad.md
++++ b/normas/comunidad.md
+@@ -672,7 +672,10 @@
+   pestaña «Con PokeDoc» (`js/perfil-creador.js`): sus posts (`creador_posts`,
+   enlace a SU red y portada en el cubo `creadores`, en su carpeta) junto a sus
+   guías, que ya llevan su `author_id` (las NOTICIAS no, 1558: habla PokeDoc
+-  aunque las firme alguien; `esNoticia`). Las redes de CUALQUIERA van en
++  aunque las firme alguien; `esNoticia`), salvo la que su autor firma como
++  creador (1561: `guides.firma = 'creador'`, que solo deja la base a un creador
++  en una noticia; `cuentaComoSuya`). Un sitio nuevo que cuente lo de un creador
++  usa `cuentaComoSuya`, no `kind`. Las redes de CUALQUIERA van en
+   el perfil como nombre de cuenta (`red_*`, nunca una dirección: la arma
+   `REDES`) y son UN elemento que `colocarRedes` mueve: al lado del nombre en el
+   móvil, al final de las cifras en el PC. Comunidad → Creadores (`/creadores`,
+diff --git a/novedades.json b/novedades.json
+index a05b35dc..e52402c0 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,7 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2026-12-11", "tipo": "nuevo", "texto": "Si eres del equipo y creador de contenido, puedes firmar una noticia como tuya: sale con tu nombre y cuenta en Creadores y en tu perfil.", "enlace": "/creadores" },
+     { "fecha": "2026-12-11", "tipo": "mejora", "texto": "Los perfiles, en una sola columna: junto a las cifras sale un sello con los tratos que has hecho («2 tratos hechos · todos bien»), y tus cambios van en el Resumen, justo antes de la vitrina.", "enlace": "/perfil" },
+     { "fecha": "2026-12-11", "tipo": "mejora", "texto": "En tus cambios, el nombre de la otra persona ahora te lleva a su perfil, también en los tratos que ya has hecho. Y los creadores llevan su check junto al nombre en toda la web: el foro, Gente, los tratos…", "enlace": "/mi-coleccion?ver=cambios" },
+     { "fecha": "2026-12-11", "tipo": "mejora", "texto": "Creadores, más sencillo: una tarjeta por creador con su foto, sus temas, sus redes y lo que lleva hecho, y el de la semana marcado y el primero. Las noticias de PokeDoc ya no cuentan como de quien las escribe.", "enlace": "/creadores" },
+diff --git a/supabase-migration-1561-noticia-firmada-como-creador.sql b/supabase-migration-1561-noticia-firmada-como-creador.sql
+new file mode 100644
+index 00000000..45e207ec
+--- /dev/null
++++ b/supabase-migration-1561-noticia-firmada-como-creador.sql
+@@ -0,0 +1,33 @@
++-- Tanda 1561 — Una noticia firmada como creador de contenido.
++--
++-- PINGU: en el editor de una noticia, quien es del equipo y ademas tiene la
++-- marca de creador elige como firma: como equipo de PokeDoc (lo de siempre: no
++-- cuenta como suya en Creadores) o como creador de contenido (sale con su
++-- nombre y cuenta como aportacion suya en Creadores y en Con PokeDoc).
++-- Se puede ejecutar dos veces. SCHEMA 1561.
++
++-- ── 1. La firma, en el articulo ──
++alter table public.guides add column if not exists firma text not null default 'equipo';
++do $$
++begin
++  alter table public.guides add constraint guides_firma_valida check (firma in ('equipo', 'creador'));
++exception when duplicate_object then null;
++end $$;
++
++-- ── 2. Solo firma como creador quien tiene la marca (y solo en noticias) ──
++-- Si no, la base la deja en equipo: el candado de verdad esta aqui, el editor
++-- solo esconde la opcion a quien no puede usarla.
++create or replace function public.guides_firma_de_creador()
++returns trigger language plpgsql security definer set search_path = public as $$
++begin
++  if new.firma = 'creador' and (new.kind is distinct from 'news' or not public.es_creador(new.author_id)) then
++    new.firma := 'equipo';
++  end if;
++  return new;
++end;
++$$;
++revoke all on function public.guides_firma_de_creador() from public;
++
++drop trigger if exists guides_firma_de_creador on public.guides;
++create trigger guides_firma_de_creador before insert or update of firma, kind, author_id on public.guides
++  for each row execute function public.guides_firma_de_creador();
 -- 
 2.43.0
 
