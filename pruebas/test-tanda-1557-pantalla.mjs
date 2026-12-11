@@ -2,7 +2,8 @@
 // Creadores»): el check junto al nombre con su texto, las redes (al lado del
 // nombre en el móvil, al final de las cifras en el PC), la pestaña «Con PokeDoc»
 // que en su Resumen va primero y su cifra, y Comunidad → Creadores: el de la
-// semana, lo último con PokeDoc, todos con sus temas y «¿Haces contenido…?».
+// semana (1558: chapita en su tarjeta, la primera), todos con sus temas y
+// «¿Haces contenido…?».
 import { chromium, contexto, BASE } from './fixtures-app.mjs'
 const RAIZ = process.env.PD_RAIZ || '/home/user/pingu'
 let fails = 0
@@ -82,8 +83,8 @@ for (const movil of [true, false]) {
   const { ctx, page, errores } = await abrir('/creadores', movil)
   const r = await page.evaluate(() => ({
     h1: document.querySelector('h1')?.textContent.trim(),
-    semana: document.querySelector('.cr-destacado .cr-nombre')?.textContent.trim(),
-    ultimo: document.querySelectorAll('.cr-carril .cr-post').length,
+    semana: document.querySelector('.cr-de-semana .cr-nombre')?.textContent.trim(),
+    primera: document.querySelector('.cr-rejilla > .cr-tarjeta')?.classList.contains('cr-de-semana'),
     tarjetas: [...document.querySelectorAll('.cr-tarjeta .cr-nombre')].map((n) => n.textContent.trim()),
     checks: document.querySelectorAll('.cr-tarjeta .creador-check').length,
     chips: [...document.querySelectorAll('[data-tema]')].map((c) => c.textContent.trim()),
@@ -91,7 +92,7 @@ for (const movil of [true, false]) {
     seguir: document.querySelectorAll('.cr-tarjeta [data-seguir]').length,
     desborda: document.documentElement.scrollWidth > innerWidth + 1,
   }))
-  check('la página: «Creadores», el de la semana y lo último', r.h1 === 'Creadores' && Boolean(r.semana) && r.ultimo === 2, JSON.stringify(r))
+  check('la página: «Creadores» y el de la semana, el primero (1558)', r.h1 === 'Creadores' && Boolean(r.semana) && r.primera, JSON.stringify(r))
   check('  …todos, con su check (y «Seguir» a los que no eres tú)', r.tarjetas.length === 2 && r.checks === 2 && r.seguir === 1, JSON.stringify(r))
   check('  …los temas que tienen, como filtro', r.chips.join('|') === 'Todos|Precios|Aperturas|Japonés', r.chips.join('|'))
   check('  …y «¿Haces contenido de cartas?» lleva a Colabora', r.ven === '/colabora')

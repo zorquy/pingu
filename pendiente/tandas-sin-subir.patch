@@ -1,0 +1,757 @@
+From 1cf020cec5c53af9fe36666bd2d0eace951b11e8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 11 Dec 2026 16:38:15 +0000
+Subject: [PATCH 1/2] =?UTF-8?q?1558=20=E2=80=94=20Creadores,=20m=C3=A1s=20?=
+ =?UTF-8?q?sencillo;=20las=20noticias=20no=20cuentan?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Una tarjeta por creador (banner fino, foto, nombre con check, frase, temas,
+redes y lo que lleva hecho), el de la semana con su chapita y el primero, la
+cabecera de una línea. Fuera el destacado grande, Lo último y las portadas.
+Las noticias ya no cuentan como contenido del creador.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md          | 20 +++++++++++
+ SCHEMA.md            | 18 ++++++++++
+ creadores.html       |  7 ++--
+ css/creadores.css    | 83 +++++++++++++++-----------------------------
+ js/creadores.js      | 81 +++++++++++++++++++-----------------------
+ js/perfil-creador.js | 17 +++++----
+ normas/comunidad.md  |  9 +++--
+ novedades.json       |  1 +
+ 8 files changed, 122 insertions(+), 114 deletions(-)
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 479963e8..420c2ba3 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,26 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-11 (796) — PINGU-Claude (1558 — Creadores, más sencillo; las noticias no cuentan)
++
++**Hecho**: segunda vuelta de /creadores (PINGU: «no se ve los creadores como
++tal… demasiadas imágenes»; eligió la A). Cabecera de una línea en todas partes
++(en el PC, «¿Haces contenido? Únete» a la derecha), fuera el destacado grande,
++«Lo último» y las portadas: una tarjeta por creador (banner fino, foto, nombre
++con check, frase, temas, redes, Seguir y «N guías · N posts ›», que lleva a su
++`#conpokedoc`). El de la semana es una chapita en su tarjeta y va el primero.
++Las NOTICIAS ya no cuentan como contenido del creador (PINGU: «se han escrito
++como equipo»): ni aquí ni en «Con PokeDoc» del perfil (`esNoticia` en
++`js/perfil-creador.js`); en Noticias siguen firmadas igual. El chip «Todos»
++ahora sí sale marcado (usaba `active`, que la pieza común no pinta).
++
++**Ficheros**: `js/creadores.js`, `css/creadores.css`, `creadores.html`,
++`js/perfil-creador.js`, `SCHEMA.md`, `normas/comunidad.md`, `novedades.json`.
++Pruebas: `test-tanda-1558-pantalla.mjs` (nueva), `test-tanda-1557-pantalla.mjs`
++(adaptada).
++
++**Pendiente**: nada de esta tanda. Sin SQL.
++
+ ## 2026-12-11 (795) — PINGU-Claude (1557 — Comunidad → Creadores)
+ 
+ **Hecho**: página nueva /creadores (Comunidad → Creadores, en el menú de las 53
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 5bf77a18..b1dbf763 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55231,6 +55231,24 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
+ canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
+ jugadores con la migración 1438 en el PostgreSQL local.
+ 
++## Tanda 1558 — Creadores, más sencillo; las noticias no cuentan
++
++- PINGU vio /creadores con datos de verdad: «hay tantas cosas en esta pantalla
++  que no se ve los creadores como tal… demasiadas imágenes», y que las noticias
++  que firma «se han escrito como equipo». Eligió la A de la segunda vuelta.
++- `js/creadores.js`: solo la rejilla de tarjetas (`tarjetaHtml`: `.cr-ban`,
++  `.cr-foto`, `.cr-quien` con `checkHtml`, `.cr-bio`, `.cr-temas`, `.cr-pie` con
++  redes y `cuentaHtml`, «N guías · N posts ›» a `perfil#conpokedoc`). El de la
++  semana (`deLaSemana`) lleva `.cr-semana` y va el primero. `datos()` ya solo
++  cuenta (pide `user_id`/`author_id` y fecha, no títulos ni portadas).
++- `js/perfil-creador.js`: `esNoticia` (kind `news`) fuera de `cosasConPokedoc`;
++  pide `limite * 3` artículos para que las noticias filtradas no se coman las
++  guías. Una noticia habla PokeDoc aunque la firme alguien.
++- `css/creadores.css`: la cabecera `.cr-cab` de una línea en todas partes y
++  `.cr-unete` (solo PC). Los chips usan `aria-pressed` (la pieza común no pinta
++  `active`).
++- Prueba: `test-tanda-1558-pantalla.mjs`.
++
+ ## Tanda 1557 — Comunidad → Creadores
+ 
+ PINGU eligió lo recomendado de «Perfil y Creadores» (página de creadores). Usa
+diff --git a/creadores.html b/creadores.html
+index bd1c6904..4dc53d91 100644
+--- a/creadores.html
++++ b/creadores.html
+@@ -147,15 +147,16 @@
+   <!-- /barra-movil -->
+ 
+   <main id="contenido" class="page-content container">
+-    <!-- Comunidad → Creadores (1557, PINGU eligió lo recomendado de «Perfil y
+-         Creadores»): el creador de la semana, lo último que han hecho con
+-         PokeDoc y todos, con su perfil. Lo pinta js/creadores.js. -->
++    <!-- Comunidad → Creadores (1557; 1558, la A de la segunda vuelta): una
++         tarjeta por creador, el de la semana el primero con su chapita. Lo
++         pinta js/creadores.js. -->
+     <div class="page-header cab-lista banda-s cr-cab" id="creadoresCabecera">
+       <div class="banda-s-texto">
+         <span class="banda-s-ceja">Comunidad · Creadores</span>
+         <h1>Creadores</h1>
+         <p class="banda-s-lema cab-lema">Cuentas de cartas que colaboran con PokeDoc<span class="cab-largo">. Síguelas aquí y en sus redes</span>.</p>
+       </div>
++      <a class="cr-unete" href="/colabora">¿Haces contenido? Únete<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg></a>
+     </div>
+     <div id="creadores" aria-live="polite"><div class="skeleton" style="height: 420px;"></div></div>
+   </main>
+diff --git a/css/creadores.css b/css/creadores.css
+index d4c1496c..e47e6c03 100644
+--- a/css/creadores.css
++++ b/css/creadores.css
+@@ -1,6 +1,6 @@
+ /* Comunidad → Creadores (tanda 1557). El check de creador lo trae perfil.css
+    en el perfil; aquí va el suyo, que esta página no baja perfil.css. SCHEMA 1557. */
+-#creadores { display: flex; flex-direction: column; gap: var(--e-xl); }
++#creadores { display: flex; flex-direction: column; gap: var(--e-xl); margin-top: var(--e-md); }
+ .cr-chips { display: flex; flex-wrap: wrap; gap: var(--e-sm); }
+ .cr-tit { margin: 0 0 var(--e-md); font-family: var(--font-display); font-size: var(--t-xl); }
+ .cr-nombre { display: inline-flex; align-items: center; gap: var(--e-xs); font-family: var(--font-display); }
+@@ -19,47 +19,28 @@
+ .perfil-red:hover { border-color: var(--pink); color: var(--pink); }
+ @media (pointer: coarse) { .perfil-red { min-width: 44px; min-height: 44px; } }
+ 
+-/* Una portada de post: la foto (o su dibujo), la chapa y el título encima. */
+-.cr-post { position: relative; display: flex; overflow: hidden; flex-direction: column; justify-content: flex-end; aspect-ratio: 4 / 5; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--ice); color: var(--blanco-fijo); text-decoration: none; }
+-.cr-post img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+-.cr-post-sin { position: absolute; inset: 0; display: grid; color: var(--text-mid); place-items: center; }
+-.cr-post-t { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: var(--e-xs); padding: var(--e-sm); background: linear-gradient(transparent, rgba(5, 9, 13, 0.85)); }
+-.cr-post-t b { display: -webkit-box; overflow: hidden; font-size: var(--t-sm); line-height: 1.25; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+-.cr-chapa { padding: 0 var(--e-sm); border-radius: var(--radius-pill); background: var(--pink); color: var(--blanco-fijo); font-size: var(--t-2xs); font-weight: 800; }
+-.cr-chapa[data-chapa='noticia'] { background: var(--navy-solid); }
+-.cr-chapa[data-chapa='guia'] { background: var(--success-solid); }
+-.cr-post-mini .cr-post-t b { font-size: var(--t-xs); -webkit-line-clamp: 2; }
+-
+-/* El creador de la semana. */
+-.cr-destacado { display: grid; overflow: hidden; grid-template-columns: minmax(0, 1fr); border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--white); }
+-.cr-dest-ban { position: relative; height: 112px; background: linear-gradient(120deg, #6b2a8f, #c62a5c 55%, #f5a524); background-position: center; background-size: cover; }
+-.cr-dest-lab { position: absolute; top: var(--e-md); left: var(--e-md); padding: var(--e-xs) var(--e-md); border-radius: var(--radius-pill); background: rgba(5, 9, 13, 0.72); color: var(--blanco-fijo); font-size: var(--t-xs); font-weight: 800; }
+-.cr-dest-cuerpo { display: flex; flex-direction: column; gap: var(--e-sm); margin-top: -36px; padding: 0 var(--e-lg); }
+-.cr-dest-quien { display: flex; align-items: flex-end; gap: var(--e-md); color: var(--text); text-decoration: none; }
+-.cr-dest-quien .cr-avatar { border: 4px solid var(--white); font-size: var(--t-2xl); }
+-.cr-dest-quien b { font-size: var(--t-xl); }
+-.cr-dest-quien small { display: block; color: var(--text-mid); }
+-.cr-bio { margin: 0; color: var(--text); }
+-.cr-dest-posts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e-sm); padding: var(--e-md) var(--e-lg) var(--e-lg); }
+-
+-/* Lo último: una fila que se desliza en el móvil. */
+-.cr-carril { display: grid; grid-auto-columns: 140px; grid-auto-flow: column; gap: var(--e-md); overflow-x: auto; padding-bottom: var(--e-sm); scroll-snap-type: x mandatory; }
+-.cr-carril-item { display: flex; flex-direction: column; gap: var(--e-xs); min-width: 0; scroll-snap-align: start; }
+-.cr-de { display: flex; align-items: center; gap: var(--e-xs); overflow: hidden; color: var(--text); font-size: var(--t-xs); font-weight: 700; text-decoration: none; text-overflow: ellipsis; white-space: nowrap; }
+-.cr-de .cr-avatar { font-size: var(--t-2xs); }
+-.cr-cuando { color: var(--text-mid); font-size: var(--t-2xs); }
+-
+-/* Todos. */
++/* Una tarjeta por creador (1558): banner fino, foto, nombre, frase, temas,
++   redes y lo que lleva hecho. El de la semana, con su chapita y el primero. */
+ .cr-rejilla { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e-md); }
+-.cr-tarjeta { display: flex; flex-direction: column; gap: var(--e-sm); padding: var(--e-md); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--white); }
++.cr-tarjeta { display: flex; overflow: hidden; flex-direction: column; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--white); }
+ .cr-tarjeta[hidden] { display: none; }
+-.cr-tarjeta-arriba { display: flex; align-items: center; justify-content: space-between; gap: var(--e-sm); }
+-.cr-tarjeta-quien { display: flex; align-items: center; gap: var(--e-sm); min-width: 0; color: var(--text); text-decoration: none; }
+-.cr-tarjeta-quien small { display: block; color: var(--text-mid); font-size: var(--t-xs); }
+-.cr-temas { display: flex; flex-wrap: wrap; gap: var(--e-xs); }
++.cr-ban { position: relative; height: 64px; background: linear-gradient(120deg, var(--navy), var(--pink)); background-position: center; background-size: cover; }
++.cr-semana { position: absolute; top: var(--e-sm); left: var(--e-sm); display: inline-flex; align-items: center; gap: var(--e-xs); padding: 2px var(--e-md); border-radius: var(--radius-pill); background: var(--pink-bg); box-shadow: var(--shadow-sm); color: var(--pink); font-size: var(--t-2xs); font-weight: 800; }
++.cr-cuerpo { display: flex; flex: 1; flex-direction: column; gap: var(--e-xs); padding: 0 var(--e-md) var(--e-md); }
++.cr-arriba { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: var(--e-sm); min-height: 40px; margin-top: -30px; }
++.cr-foto { position: relative; z-index: 1; display: block; border-radius: 50%; }
++.cr-foto .cr-avatar { border: 4px solid var(--white); font-size: var(--t-xl); }
++.cr-seguir { min-height: 36px; padding: 0 var(--e-lg); font-size: var(--t-sm); }
++.cr-quien { display: flex; flex-direction: column; min-width: 0; margin-top: var(--e-xs); color: var(--text); text-decoration: none; }
++.cr-quien .cr-nombre { font-size: var(--t-lg); }
++.cr-quien small { color: var(--text-mid); font-size: var(--t-xs); }
++.cr-bio { display: -webkit-box; overflow: hidden; margin: var(--e-xs) 0 0; color: var(--text); font-size: var(--t-sm); -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
++.cr-temas { display: flex; flex-wrap: wrap; gap: var(--e-xs); margin-top: var(--e-xs); }
+ .cr-temas span { padding: 0 var(--e-sm); border-radius: var(--radius-pill); background: var(--pink-bg); color: var(--pink); font-size: var(--t-xs); font-weight: 700; }
+-.cr-tres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e-xs); }
+-.cr-aun { margin: 0; color: var(--text-mid); font-size: var(--t-sm); }
++.cr-pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-sm); margin-top: auto; padding-top: var(--e-md); border-top: 1px solid var(--border); }
++.cr-tarjeta .cr-pie { margin-top: var(--e-sm); }
++.cr-cuenta { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; margin-left: auto; color: var(--text); font-size: var(--t-sm); font-weight: 700; text-decoration: none; }
++.cr-cuenta:hover { color: var(--pink); }
+ .cr-vacio { margin: 0; }
+ 
+ .cr-ven { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: var(--e-md); padding: var(--e-lg); border: 1px dashed var(--border-strong); border-radius: var(--radius-lg); color: var(--text); text-decoration: none; }
+@@ -71,22 +52,14 @@
+   .cr-rejilla { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+ }
+ @media (min-width: 1000px) {
+-  .cr-destacado { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); grid-template-rows: auto 1fr; }
+-  .cr-dest-ban { grid-column: 1 / -1; height: 150px; }
+-  .cr-dest-posts { padding: var(--e-lg); }
+-  .cr-carril { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-columns: auto; grid-auto-flow: row; overflow: visible; }
+-  .cr-carril-item:nth-child(n + 7) { display: none; }
+   .cr-rejilla { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+ }
+-@media (prefers-reduced-motion: reduce) {
+-  .cr-carril { scroll-behavior: auto; }
+-}
+ 
+-/* En el móvil, la cabecera de una línea de las listas (893), como la de Eventos. */
+-@media (max-width: 900px) {
+-  .cr-cab.banda-s { min-height: 0; padding: var(--e-xs) 0; overflow: visible; border: 0; border-radius: 0; background: none; }
+-  .cr-cab.banda-s .banda-s-ceja { display: none; }
+-  .cr-cab.banda-s h1 { position: static; width: auto; height: auto; clip-path: none; }
+-  .cr-cab.banda-s h1::after { content: ''; }
+-}
+-.cr-dest-cuerpo { position: relative; }
++/* La cabecera, de una línea en todas partes (1558: «la cabecera aquí sobra»),
++   como la de Eventos en el móvil (893). En el PC, «Únete» a la derecha. */
++.cr-cab.banda-s { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--e-sm); min-height: 0; padding: var(--e-xs) 0; overflow: visible; border: 0; border-radius: 0; background: none; }
++.cr-cab.banda-s::before, .cr-cab.banda-s::after { display: none; }
++.cr-cab.banda-s .banda-s-ceja { display: none; }
++.cr-cab.banda-s h1 { position: static; width: auto; height: auto; clip-path: none; }
++.cr-unete { display: none; align-items: center; gap: 2px; color: var(--pink); font-size: var(--t-sm); font-weight: 700; text-decoration: none; }
++@media (min-width: 901px) { .cr-unete { display: inline-flex; } }
+diff --git a/js/creadores.js b/js/creadores.js
+index 2a984f13..566dbb96 100644
+--- a/js/creadores.js
++++ b/js/creadores.js
+@@ -1,13 +1,15 @@
+-// Comunidad → Creadores (tanda 1557, PINGU eligió lo recomendado de «Perfil y
+-// Creadores»): el creador de la semana, lo último que han hecho con PokeDoc
+-// (sus posts, guías y noticias) y todos, con sus temas y su perfil. Un creador
+-// es un usuario con la marca (`is_creator`, migración 1556): no hay otra ficha.
++// Comunidad → Creadores (tanda 1557; 1558, PINGU: «no se ve los creadores como
++// tal… demasiadas imágenes», eligió la A de la segunda vuelta): solo los
++// creadores, una tarjeta cada uno, y el de la semana es una chapita en la suya,
++// que va la primera. Lo que ha hecho cada uno está en su perfil («Con
++// PokeDoc»); aquí solo se cuenta. Las noticias no cuentan: habla PokeDoc. Un
++// creador es un usuario con la marca (`is_creator`, migración 1556).
+ import { supabase } from './supabase.js'
+ import { escapeHtml, urlParaCss } from './html.js'
+ import { icons } from './icons.js'
+ import { avatarStyle, getInitial, getSession, profileUrl } from './app.js'
+-import { rutaDeArticulo, cuandoFue } from './articulos.js'
+-import { checkHtml, redesHtml, redDeEnlace, TEMAS, nombreDeTema } from './perfil-redes.js'
++import { checkHtml, redesHtml, TEMAS, nombreDeTema } from './perfil-redes.js'
++import { esNoticia } from './perfil-creador.js'
+ 
+ const caja = document.getElementById('creadores')
+ const nombre = (p) => p?.display_name || p?.username || 'Alguien'
+@@ -35,26 +37,16 @@ async function datos() {
+   const ids = (gente || []).map((p) => p.id)
+   if (!ids.length) return { gente: [], cosas: [] }
+   const [posts, articulos] = await Promise.all([
+-    supabase.from('creador_posts').select('id, user_id, enlace, titulo, portada, publicado_el').in('user_id', ids).order('publicado_el', { ascending: false }).limit(60).then((r) => r.data || [], () => []),
+-    supabase.from('guides').select('slug, title, kind, cover_image, published_at, author_id').in('author_id', ids).eq('review_status', 'approved').order('published_at', { ascending: false }).limit(60).then((r) => r.data || [], () => []),
++    supabase.from('creador_posts').select('user_id, publicado_el').in('user_id', ids).limit(1000).then((r) => r.data || [], () => []),
++    supabase.from('guides').select('kind, published_at, author_id').in('author_id', ids).eq('review_status', 'approved').limit(1000).then((r) => r.data || [], () => []),
+   ])
+   const cosas = [
+-    ...posts.map((p) => ({ tipo: 'post', autor: p.user_id, titulo: p.titulo, href: p.enlace, portada: p.portada, fecha: p.publicado_el, red: redDeEnlace(p.enlace) })),
+-    ...articulos.map((g) => ({ tipo: g.kind === 'news' ? 'noticia' : 'guia', autor: g.author_id, titulo: g.title, href: rutaDeArticulo(g.kind, g.slug), portada: g.cover_image, fecha: g.published_at })),
+-  ].sort((a, b) => String(b.fecha || '').localeCompare(String(a.fecha || '')))
++    ...posts.map((p) => ({ tipo: 'post', autor: p.user_id, fecha: p.publicado_el })),
++    ...articulos.filter((g) => !esNoticia(g)).map((g) => ({ tipo: 'guia', autor: g.author_id, fecha: g.published_at })),
++  ]
+   return { gente, cosas }
+ }
+ 
+-const chapa = (c) => (c.tipo === 'post' ? c.red || 'Post' : c.tipo === 'noticia' ? 'Noticia' : 'Guía')
+-
+-function portadaHtml(c, clase = 'cr-post') {
+-  const fuera = c.tipo === 'post'
+-  const foto = c.portada ? `<img src="${escapeHtml(c.portada)}" alt="" loading="lazy">` : `<span class="cr-post-sin" aria-hidden="true">${(c.tipo === 'post' ? icons.link : c.tipo === 'noticia' ? icons.newspaper : icons.bookOpen)(28)}</span>`
+-  return `<a class="${clase}" href="${escapeHtml(c.href)}"${fuera ? ' target="_blank" rel="noopener"' : ''} data-tipo="${c.tipo}">
+-    ${foto}<span class="cr-post-t"><span class="cr-chapa" data-chapa="${c.tipo}">${escapeHtml(chapa(c))}</span><b>${escapeHtml(c.titulo)}</b></span>
+-  </a>`
+-}
+-
+ function avatarHtml(p, tam = 52) {
+   return `<span class="cr-avatar" style="width:${tam}px;height:${tam}px;${avatarStyle(p)}">${p.avatar_url ? '' : escapeHtml(getInitial(nombre(p)))}</span>`
+ }
+@@ -64,28 +56,27 @@ function bannerEstilo(p) {
+   return foto ? `background-image:url(${foto})` : ''
+ }
+ 
+-function destacadoHtml(p, suyas) {
+-  return `<section class="cr-destacado" aria-label="Creador de la semana">
+-    <div class="cr-dest-ban" style="${bannerEstilo(p)}"><span class="cr-dest-lab">Creador de la semana</span></div>
+-    <div class="cr-dest-cuerpo">
+-      <a class="cr-dest-quien" href="${escapeHtml(profileUrl(p))}">${avatarHtml(p, 72)}<span><b class="cr-nombre">${escapeHtml(nombre(p))}${checkHtml()}</b><small>@${escapeHtml(p.username || '')}</small></span></a>
+-      ${p.bio ? `<p class="cr-bio">${escapeHtml(p.bio)}</p>` : ''}
+-      <div class="cr-redes">${redesHtml(p)}</div>
+-    </div>
+-    <div class="cr-dest-posts">${suyas.slice(0, 3).map((c) => portadaHtml(c)).join('')}</div>
+-  </section>`
++// «3 guías · 2 posts ›», que lleva a su pestaña «Con PokeDoc».
++function cuentaHtml(p, suyas) {
++  const n = (t) => suyas.filter((c) => c.tipo === t).length
++  const partes = [[n('guia'), 'guía', 'guías'], [n('post'), 'post', 'posts']].filter(([k]) => k).map(([k, uno, varios]) => `${k} ${k === 1 ? uno : varios}`)
++  return `<a class="cr-cuenta" href="${escapeHtml(profileUrl(p))}#conpokedoc">${partes.length ? escapeHtml(partes.join(' · ')) : 'Ver perfil'}${icons.chevronRight(14)}</a>`
+ }
+ 
+-function tarjetaHtml(p, suyas, siguiendo) {
++function tarjetaHtml(p, suyas, siguiendo, semana) {
+   const temas = (p.creador_temas || []).map(nombreDeTema).filter(Boolean)
+-  return `<article class="cr-tarjeta" data-temas="${escapeHtml((p.creador_temas || []).join(' '))}">
+-    <div class="cr-tarjeta-arriba">
+-      <a class="cr-tarjeta-quien" href="${escapeHtml(profileUrl(p))}">${avatarHtml(p)}<span><b class="cr-nombre">${escapeHtml(nombre(p))}${checkHtml({ tam: 12 })}</b><small>@${escapeHtml(p.username || '')}</small></span></a>
+-      ${siguiendo === null ? '' : `<button type="button" class="${siguiendo ? 'btn-secondary' : 'btn-primary'} cr-seguir" data-seguir="${escapeHtml(p.id)}" aria-pressed="${siguiendo}">${siguiendo ? 'Siguiendo' : 'Seguir'}</button>`}
++  return `<article class="cr-tarjeta${semana ? ' cr-de-semana' : ''}" data-temas="${escapeHtml((p.creador_temas || []).join(' '))}">
++    <div class="cr-ban" style="${bannerEstilo(p)}">${semana ? `<span class="cr-semana">${icons.star(12)} De la semana</span>` : ''}</div>
++    <div class="cr-cuerpo">
++      <div class="cr-arriba">
++        <a class="cr-foto" href="${escapeHtml(profileUrl(p))}" tabindex="-1" aria-hidden="true">${avatarHtml(p, 64)}</a>
++        ${siguiendo === null ? '' : `<button type="button" class="${siguiendo ? 'btn-secondary' : 'btn-primary'} cr-seguir" data-seguir="${escapeHtml(p.id)}" aria-pressed="${siguiendo}">${siguiendo ? 'Siguiendo' : 'Seguir'}</button>`}
++      </div>
++      <a class="cr-quien" href="${escapeHtml(profileUrl(p))}"><b class="cr-nombre">${escapeHtml(nombre(p))}${checkHtml({ tam: 12 })}</b><small>@${escapeHtml(p.username || '')}</small></a>
++      ${p.bio ? `<p class="cr-bio">${escapeHtml(p.bio)}</p>` : ''}
++      ${temas.length ? `<div class="cr-temas">${temas.map((t) => `<span>${escapeHtml(t)}</span>`).join('')}</div>` : ''}
++      <div class="cr-pie"><div class="cr-redes">${redesHtml(p, { tam: 15 })}</div>${cuentaHtml(p, suyas)}</div>
+     </div>
+-    ${temas.length ? `<div class="cr-temas">${temas.map((t) => `<span>${escapeHtml(t)}</span>`).join('')}</div>` : ''}
+-    ${suyas.length ? `<div class="cr-tres">${suyas.slice(0, 3).map((c) => portadaHtml(c, 'cr-post cr-post-mini')).join('')}</div>` : '<p class="cr-aun">Todavía no ha colgado nada con PokeDoc.</p>'}
+-    <div class="cr-redes">${redesHtml(p, { tam: 15 })}</div>
+   </article>`
+ }
+ 
+@@ -107,18 +98,16 @@ async function pintar() {
+   const deQuien = (id) => cosas.filter((c) => c.autor === id)
+   const semana = deLaSemana(gente, cosas)
+   const temasConGente = TEMAS.filter((t) => gente.some((p) => (p.creador_temas || []).includes(t.id)))
+-  const porId = new Map(gente.map((p) => [p.id, p]))
+-  const orden = [...gente].sort((a, b) => deQuien(b.id).length - deQuien(a.id).length || nombre(a).localeCompare(nombre(b)))
++  // El de la semana va el primero; los demás, por lo que han hecho.
++  const orden = [...gente].sort((a, b) => (b === semana) - (a === semana) || deQuien(b.id).length - deQuien(a.id).length || nombre(a).localeCompare(nombre(b)))
+   caja.innerHTML = `
+-    ${temasConGente.length ? `<div class="cr-chips" role="group" aria-label="Temas"><button type="button" class="chip-filtro active" data-tema="">Todos</button>${temasConGente.map((t) => `<button type="button" class="chip-filtro" data-tema="${t.id}">${escapeHtml(t.nombre)}</button>`).join('')}</div>` : ''}
+-    ${semana ? destacadoHtml(semana, deQuien(semana.id)) : ''}
+-    ${cosas.length ? `<section class="cr-ultimo"><h2 class="cr-tit">Lo último con PokeDoc</h2><div class="cr-carril">${cosas.slice(0, 12).map((c) => `<div class="cr-carril-item">${portadaHtml(c)}<a class="cr-de" href="${escapeHtml(profileUrl(porId.get(c.autor) || {}))}">${avatarHtml(porId.get(c.autor) || {}, 20)}${escapeHtml(nombre(porId.get(c.autor)))}</a><small class="cr-cuando">${c.fecha ? escapeHtml(cuandoFue(c.fecha)) : ''}</small></div>`).join('')}</div></section>` : ''}
+-    <section class="cr-todos"><h2 class="cr-tit">Todos los creadores</h2><div class="cr-rejilla">${orden.map((p) => tarjetaHtml(p, deQuien(p.id), yo && yo !== p.id ? sigo.has(p.id) : null)).join('')}</div></section>
++    ${temasConGente.length ? `<div class="cr-chips" role="group" aria-label="Temas"><button type="button" class="chip-filtro" aria-pressed="true" data-tema="">Todos</button>${temasConGente.map((t) => `<button type="button" class="chip-filtro" aria-pressed="false" data-tema="${t.id}">${escapeHtml(t.nombre)}</button>`).join('')}</div>` : ''}
++    <div class="cr-rejilla">${orden.map((p) => tarjetaHtml(p, deQuien(p.id), yo && yo !== p.id ? sigo.has(p.id) : null, p === semana)).join('')}</div>
+     ${VEN}`
+   caja.addEventListener('click', async (e) => {
+     const chip = e.target.closest('[data-tema]')
+     if (chip) {
+-      for (const c of caja.querySelectorAll('[data-tema]')) c.classList.toggle('active', c === chip)
++      for (const c of caja.querySelectorAll('[data-tema]')) c.setAttribute('aria-pressed', String(c === chip))
+       for (const t of caja.querySelectorAll('.cr-tarjeta')) t.hidden = Boolean(chip.dataset.tema) && !t.dataset.temas.split(' ').includes(chip.dataset.tema)
+       return
+     }
+diff --git a/js/perfil-creador.js b/js/perfil-creador.js
+index 8653ca49..9f7a54a0 100644
+--- a/js/perfil-creador.js
++++ b/js/perfil-creador.js
+@@ -1,22 +1,25 @@
+ // La pestaña «Con PokeDoc» de un creador (tanda 1556): sus posts con PokeDoc
+-// (enlace a su red y portada) junto a sus guías y noticias, de más nueva a más
+-// vieja; en la tuya, el cuadro para colgar uno. Y el bloque del Resumen, que en
+-// un creador va el primero. Lo que pinta se lee de la base: sin la migración
+-// 1556 la consulta de posts falla y se queda en sus guías y noticias.
++// (enlace a su red y portada) junto a sus guías, de más nueva a más vieja; en
++// la tuya, el cuadro para colgar uno. Y el bloque del Resumen, que en un
++// creador va el primero. Las NOTICIAS no entran (1558, PINGU: «se han escrito
++// como equipo»): las firma quien las escribe, pero habla PokeDoc. Sin la
++// migración 1556 la consulta de posts falla y se queda en sus guías.
+ import { supabase } from './supabase.js'
+ import { escapeHtml } from './html.js'
+ import { icons } from './icons.js'
+ import { rutaDeArticulo, cuandoFue } from './articulos.js'
+ import { redDeEnlace, ENLACE_DE_POST } from './perfil-redes.js'
+ 
++export const esNoticia = (g) => g?.kind === 'news'
++
+ export async function cosasConPokedoc(userId, { limite = 30 } = {}) {
+   const [posts, articulos] = await Promise.all([
+     supabase.from('creador_posts').select('id, enlace, titulo, portada, publicado_el, created_at').eq('user_id', userId).order('publicado_el', { ascending: false }).limit(limite).then((r) => (r.error ? [] : r.data || []), () => []),
+-    supabase.from('guides').select('slug, title, kind, cover_image, published_at').eq('author_id', userId).eq('review_status', 'approved').order('published_at', { ascending: false }).limit(limite).then((r) => (r.error ? [] : r.data || []), () => []),
++    supabase.from('guides').select('slug, title, kind, cover_image, published_at').eq('author_id', userId).eq('review_status', 'approved').order('published_at', { ascending: false }).limit(limite * 3).then((r) => (r.error ? [] : r.data || []), () => []),
+   ])
+   const todo = [
+     ...posts.map((p) => ({ tipo: 'post', id: p.id, titulo: p.titulo, href: p.enlace, portada: p.portada, fecha: p.publicado_el || p.created_at, red: redDeEnlace(p.enlace) })),
+-    ...articulos.map((g) => ({ tipo: g.kind === 'news' ? 'noticia' : 'guia', titulo: g.title, href: rutaDeArticulo(g.kind, g.slug), portada: g.cover_image, fecha: g.published_at })),
++    ...articulos.filter((g) => !esNoticia(g)).map((g) => ({ tipo: 'guia', titulo: g.title, href: rutaDeArticulo(g.kind, g.slug), portada: g.cover_image, fecha: g.published_at })),
+   ]
+   return todo.sort((a, b) => String(b.fecha || '').localeCompare(String(a.fecha || '')))
+ }
+@@ -53,7 +56,7 @@ let enganchado = false
+ export async function pintarConPokedoc(caja, { userId, propia = false } = {}) {
+   if (!caja || !userId) return []
+   const items = await cosasConPokedoc(userId)
+-  const vacio = propia ? 'Aquí saldrá lo que hagas con PokeDoc: tus posts, tus guías y tus noticias.' : 'Todavía no ha colgado nada con PokeDoc.'
++  const vacio = propia ? 'Aquí saldrá lo que hagas con PokeDoc: tus posts y tus guías.' : 'Todavía no ha colgado nada con PokeDoc.'
+   caja.innerHTML = `${propia ? formularioHtml() : ''}${items.length ? listaHtml(items, { borrar: propia }) : `<p class="empty-state">${vacio}</p>`}`
+   if (propia && !enganchado) {
+     enganchado = true
+diff --git a/normas/comunidad.md b/normas/comunidad.md
+index 781d2f26..edb7f760 100644
+--- a/normas/comunidad.md
++++ b/normas/comunidad.md
+@@ -666,12 +666,15 @@
+   (`checkHtml` de `js/perfil-redes.js`, con su texto al pasar o tocar) y la
+   pestaña «Con PokeDoc» (`js/perfil-creador.js`): sus posts (`creador_posts`,
+   enlace a SU red y portada en el cubo `creadores`, en su carpeta) junto a sus
+-  guías y noticias, que ya llevan su `author_id`. Las redes de CUALQUIERA van en
++  guías, que ya llevan su `author_id` (las NOTICIAS no, 1558: habla PokeDoc
++  aunque las firme alguien; `esNoticia`). Las redes de CUALQUIERA van en
+   el perfil como nombre de cuenta (`red_*`, nunca una dirección: la arma
+   `REDES`) y son UN elemento que `colocarRedes` mueve: al lado del nombre en el
+   móvil, al final de las cifras en el PC. Comunidad → Creadores (`/creadores`,
+-  `js/creadores.js`) es la lista: el de la semana (`deLaSemana`, sin guardar
+-  nada), lo último con PokeDoc y todos con sus temas. Un sitio nuevo donde salga
++  `js/creadores.js`) es SOLO la lista (1558, PINGU: «no se ve los creadores
++  como tal»): una tarjeta por creador sin portadas, el de la semana
++  (`deLaSemana`, sin guardar nada) con su chapita y el primero. Lo que ha hecho
++  cada uno vive en su perfil; aquí solo se cuenta. Un sitio nuevo donde salga
+   un creador pinta el mismo check; un post nuevo de otra red entra en
+   `ENLACE_DE_POST` y en el `check` de la migración a la vez.
+ 
+diff --git a/novedades.json b/novedades.json
+index 82867083..366ec386 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,7 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2026-12-11", "tipo": "mejora", "texto": "Creadores, más sencillo: una tarjeta por creador con su foto, sus temas, sus redes y lo que lleva hecho, y el de la semana marcado y el primero. Las noticias de PokeDoc ya no cuentan como de quien las escribe.", "enlace": "/creadores" },
+     { "fecha": "2026-12-11", "tipo": "nuevo", "texto": "Comunidad → Creadores: las cuentas de cartas que colaboran con PokeDoc, con el creador de la semana, lo último que han hecho con PokeDoc y todos sus perfiles.", "enlace": "/creadores" },
+     { "fecha": "2026-12-11", "tipo": "nuevo", "texto": "Ya puedes poner tu Instagram, X, TikTok y YouTube en tu perfil, desde «Editar perfil». Y los creadores llevan su check junto al nombre y una pestaña con lo que hacen con PokeDoc.", "enlace": "/perfil" },
+     { "fecha": "2026-12-11", "tipo": "mejora", "texto": "Tu perfil, más sencillo: tu nivel con su icono y su color alrededor de tu foto, tus cifras en una fila y las pestañas justo debajo, que se quedan arriba al bajar. En el móvil caben todas, con «Más» para el resto.", "enlace": "/perfil" },
+-- 
+2.43.0
+
+
+From bcd86b2c74d7f4fcbdb475d978550c7932ec2f88 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 11 Dec 2026 16:41:18 +0000
+Subject: [PATCH 2/2] =?UTF-8?q?1559=20=E2=80=94=20El=20nombre=20lleva=20a?=
+ =?UTF-8?q?=20su=20perfil;=20el=20check=20de=20creador=20en=20toda=20la=20?=
+ =?UTF-8?q?web?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+En los tratos (En curso, Los anteriores, el pop-up y la tarjeta) el nombre de
+la otra persona enlaza a su perfil. js/marca-creador.js pide una vez la lista
+de creadores y pone un check pequeño junto a cada enlace a un perfil.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md             | 19 +++++++++++
+ SCHEMA.md               | 22 ++++++++++++
+ admin/js/guia-estilo.js |  2 +-
+ css/components.css      |  4 +++
+ js/app.js               |  2 ++
+ js/cambio-propuesta.js  | 26 ++++++++++----
+ js/marca-creador.js     | 76 +++++++++++++++++++++++++++++++++++++++++
+ normas/comunidad.md     |  9 +++--
+ novedades.json          |  1 +
+ 9 files changed, 152 insertions(+), 9 deletions(-)
+ create mode 100644 js/marca-creador.js
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 420c2ba3..16e7390e 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,25 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-11 (797) — PINGU-Claude (1559 — El nombre lleva a su perfil; el check de creador en toda la web)
++
++**Hecho**: (1) en los tratos, el nombre de la otra persona es un enlace a su
++perfil: la fila de «En curso», «Los anteriores» (los tratos ya hechos), el
++título del pop-up y la tarjeta (`nombreEnlace` y `tituloHtml` en
++`js/cambio-propuesta.js`; dentro de un `summary` navega sin abrir el trato).
++(2) `js/marca-creador.js`: pide UNA vez la lista de creadores (media hora en
++`sessionStorage`) y pone un check pequeño (`.creador-check-mini`, en
++`components.css`) junto a cada enlace a `/usuario/<nombre>` con texto, también
++en lo que se pinte después (vigilante). Lo arranca `app.js` en todas las páginas.
++
++**Ficheros**: `js/cambio-propuesta.js`, `js/marca-creador.js` (nuevo),
++`js/app.js`, `css/components.css`, `SCHEMA.md`, `normas/comunidad.md`,
++`novedades.json`. Prueba: `test-tanda-1559-pantalla.mjs`.
++
++**Pendiente**: sin SQL. Quedan sin enlace, a propósito: las sugerencias de
++«Nuevo mensaje» (tocarlas abre la conversación) y el «último mensaje de X» del
++foro (toda la fila ya es un enlace al hilo).
++
+ ## 2026-12-11 (796) — PINGU-Claude (1558 — Creadores, más sencillo; las noticias no cuentan)
+ 
+ **Hecho**: segunda vuelta de /creadores (PINGU: «no se ve los creadores como
+diff --git a/SCHEMA.md b/SCHEMA.md
+index b1dbf763..bb3f5667 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55231,6 +55231,28 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
+ canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
+ jugadores con la migración 1438 en el PostgreSQL local.
+ 
++## Tanda 1559 — El nombre lleva a su perfil; el check de creador en toda la web
++
++- PINGU: «el check de creador de contenido debería verse en todos los lados…
++  en cualquier sitio donde salga el nombre» y «siempre que aparezca un nombre
++  de usuario, debería llevarte a tu perfil… en cruces, los cruces que yo ya he
++  hecho… cuando clicas al nombre no te lleva a su usuario».
++- `js/cambio-propuesta.js`: `nombreEnlace(p)` (`a.cp-nombre` a `profileUrl`) y
++  `tituloHtml(o, yo, p)` («Cambio con <a>Misty</a>»). Van en `.cp-trato-quien`
++  (En curso), `.cp-hist-quien` (Los anteriores), el título del pop-up y el de
++  `tarjetaHtml`. Un enlace dentro de `summary` navega sin el `toggle`.
++- `js/marca-creador.js` (lo arranca `app.js` tras `en-linea.js`): `creadores()`
++  pide `user_profiles.username` con `is_creator` (sin la columna, nada) y lo
++  guarda 30 min en `sessionStorage` (`pd-creadores`); `marcar()` recorre los
++  `a[href*="/usuario/"]` con texto (más de una letra: la inicial de una foto no
++  cuenta) y mete `.creador-check-mini` en su `b`/`strong`/`[class*=nombre]` o al
++  final. Salta los que ya llevan `.creador-check` (perfil, /creadores) y los
++  marcados con `data-sin-check`. Un `MutationObserver` repasa lo que se pinte.
++  Es una imagen con `title` (no el botón con texto del perfil): dentro de un
++  enlace no puede ir nada que se enfoque.
++- `css/components.css`: `.creador-check-mini` (14 px, rosa).
++- Prueba: `test-tanda-1559-pantalla.mjs`.
++
+ ## Tanda 1558 — Creadores, más sencillo; las noticias no cuentan
+ 
+ - PINGU vio /creadores con datos de verdad: «hay tantas cosas en esta pantalla
+diff --git a/admin/js/guia-estilo.js b/admin/js/guia-estilo.js
+index 5fcca89f..e89ceb94 100644
+--- a/admin/js/guia-estilo.js
++++ b/admin/js/guia-estilo.js
+@@ -56,7 +56,7 @@ export const APARTADOS = [
+   { id: 'navegar', titulo: 'Iconos para moverse', donde: '1514: el icono de un chip que sigue diciendo su nombre (`.seg-ico-chico`), el título de un tramo (`.tramo-ico`), los datos (`datoHtml`, `barrasDeNivel` de js/datos-icono.js), las migas (`migasHtml`, js/migas.js), la sala del foro (`iconoDeSala`) y el pie (js/pie-iconos.js)' },
+   { id: 'chapas', titulo: 'Chapas de una carta', donde: 'estado, gradeo, versión e idioma: sus funciones, en toda la web' },
+   { id: 'tipos', titulo: 'Tipos de torneo', donde: 'js/chapa-tipo.js, `chapaTipoHtml` (1462): un color por tipo (`--tipo-*`), siempre con icono y texto; lo que se pulsa sigue en `--acento`' },
+-  { id: 'nombres', titulo: 'Nombres con rango', donde: 'js/rangos.js, `atributosDeRango`' },
++  { id: 'nombres', titulo: 'Nombres con rango', donde: 'js/rangos.js, `atributosDeRango`. Un nombre va SIEMPRE enlazado a su perfil, y el check de creador lo pone solo js/marca-creador.js (1559)' },
+   { id: 'juego', titulo: 'El panel de juego', donde: '`.panel-juego` y las fichas `--juego-*` (1404): SOLO el escenario de Jugar (el cara a cara, «Tu combate», las pantallas que celebran); lo de alrededor, con las tarjetas del tema' },
+   { id: 'vacio', titulo: 'Una pantalla vacía', donde: 'js/vacio.js, `vacioHtml` (1325)' },
+   { id: 'avisos', titulo: 'Avisos y pop-ups', donde: 'js/toast.js, `showToast`; `.modal-overlay` en components.css' },
+diff --git a/css/components.css b/css/components.css
+index b797cfee..34c6fa73 100644
+--- a/css/components.css
++++ b/css/components.css
+@@ -3194,3 +3194,7 @@ body.portada-compacta .page-content {
+   color: var(--acento);
+   vertical-align: -2px;
+ }
++
++/* El check de creador que pone js/marca-creador.js junto a cada nombre (1559). */
++.creador-check-mini { display: inline-grid; width: 14px; height: 14px; margin-left: 4px; border-radius: 50%; background: var(--pink); color: var(--blanco-fijo); vertical-align: -2px; place-items: center; }
++.creador-check-mini svg { width: 9px; height: 9px; }
+diff --git a/js/app.js b/js/app.js
+index 50dfacaf..e8fab778 100644
+--- a/js/app.js
++++ b/js/app.js
+@@ -536,6 +536,8 @@ export async function initNavbar() {
+   // La velocidad de verdad (SCHEMA 821): una visita de cada cuatro.
+   import('./vitales.js').then((m) => m.medirVitales()).catch(() => {})
+   import('./en-linea.js').then(({ latidoEnLinea }) => latidoEnLinea()).catch(() => {})
++  // El check de creador junto a cada nombre enlazado (1559).
++  import('./marca-creador.js').then((m) => m.vigilarCreadores()).catch(() => {})
+   renderNavUser(session).catch(() => {})
+   if (deTienda && conBarra) {
+     import('./tienda-marco.js').then((m) => m.montarMarcoDeTienda()).catch(() => {})
+diff --git a/js/cambio-propuesta.js b/js/cambio-propuesta.js
+index 1637b117..4f70fac2 100644
+--- a/js/cambio-propuesta.js
++++ b/js/cambio-propuesta.js
+@@ -106,6 +106,20 @@ function miniHtml(carta, f, titulo = '') {
+ 
+ const setDe = (carta) => (carta ? [nombreDeSet(carta.tcg_sets) || carta.set_id, carta.local_id].filter(Boolean).join(' · ') : '')
+ 
++// El nombre de la otra persona lleva SIEMPRE a su perfil (1559, PINGU: «cuando
++// clicas al nombre no te lleva a su usuario»). Dentro de un `summary` el enlace
++// navega sin abrir ni cerrar el trato.
++function nombreEnlace(p, texto = nombreDePersona(p)) {
++  return p?.username || p?.id ? `<a class="cp-nombre" href="${escapeHtml(profileUrl(p))}">${escapeHtml(texto)}</a>` : escapeHtml(texto)
++}
++// «Cambio con Misty», con «Misty» enlazado.
++function tituloHtml(o, yo, p) {
++  const n = nombreDePersona(p)
++  const t = tituloDe(o, yo, n)
++  const i = t.lastIndexOf(n)
++  return i < 0 ? escapeHtml(t) : `${escapeHtml(t.slice(0, i))}${nombreEnlace(p, n)}${escapeHtml(t.slice(i + n.length))}`
++}
++
+ function avatarHtml(p, clase = 'mini-avatar') {
+   return `<span class="${clase}" style="${avatarStyle(p)}">${p?.avatar_url ? '' : escapeHtml(getInitial(nombreDePersona(p)))}</span>`
+ }
+@@ -1158,14 +1172,14 @@ export function tarjetaHtml(o, { yo, otro, cartaDe, miDir = null, misCobros = nu
+         ${o.estado === 'aceptada' ? `<ul class="cp-quien" aria-label="Quién confirma qué">${filaQuien(escapeHtml(nombre), recibeEl, yaEl)}${filaQuien('Tú', recibo, yaYo)}</ul>` : ''}
+       </div>
+     </div>`
+-  const cab = `<header class="cp-t-cab"><b>${escapeHtml(tituloDe(o, yo, nombre))}${o.version > 1 ? ` · ${o.version}.ª versión` : ''}</b><span class="cp-estado">${escapeHtml(est.texto)}</span></header>`
++  const cab = `<header class="cp-t-cab"><b>${tituloHtml(o, yo, otro)}${o.version > 1 ? ` · ${o.version}.ª versión` : ''}</b><span class="cp-estado">${escapeHtml(est.texto)}</span></header>`
+   if (o.estado === 'enviada' && o.para === yo) {
+     return recibidaHtml(o, { yo, nombre, das, recibes, dinero, cartaDe, eligeEnvio, envioVenta, cadaUno, pagaEnvio, pagoYo, envioP, anterior, cab, detalles, est, tipo,
+       aceptar: acciones.match(/<button[^>]*data-cp-accion="aceptar"[\s\S]*?<\/button>/)?.[0] || '',
+       resto: `${direccionEnTarjetaHtml(o, { yo, nombre, miDir })}${cobroEnTarjetaHtml(o, { yo, nombre, misCobros })}` })
+   }
+   return `<article class="cp-tarjeta tono-${est.tono} cp-tipo-${tipo}" data-oferta="${escapeHtml(o.id)}">
+-    <header class="cp-t-cab"><b>${escapeHtml(tituloDe(o, yo, nombre))}${o.version > 1 ? ` · ${o.version}.ª versión` : ''}</b><span class="cp-estado">${escapeHtml(est.texto)}</span></header>
++    <header class="cp-t-cab"><b>${tituloHtml(o, yo, otro)}${o.version > 1 ? ` · ${o.version}.ª versión` : ''}</b><span class="cp-estado">${escapeHtml(est.texto)}</span></header>
+     ${reciboHtml({ das, recibes, dasDinero: recibeEl.dinero, recibesDinero: recibo.dinero, cartaDe })}
+     ${conPasos ? pasosHtml(o, yo, nombre, otro) : ''}
+     <div class="cp-t-ahora tono-${est.tono}">
+@@ -1685,7 +1699,7 @@ function tratosEnTarjetasHtml(vivas, pasadas, { yo, estado, otroDe, toca, primer
+       <dialog class="cp-trato-dialogo cp-tipo-${tipoDe(o.items || [], yo)}" aria-labelledby="ofertaT-${escapeHtml(o.id)}">
+         <header class="cp-dlg-cab">
+           <a class="cp-dlg-quien" href="${escapeHtml(profileUrl(p))}">${avatarHtml(p)}</a>
+-          <span class="cp-dlg-texto"><b id="ofertaT-${escapeHtml(o.id)}">${escapeHtml(tituloDe(o, yo, nombreDePersona(p)))}${o.version > 1 ? ` · ${o.version}.ª versión` : ''}</b><small>${escapeHtml(haceCuanto(o.updated_at || o.created_at))}<span class="cp-dlg-conf" data-confianza="${escapeHtml(p.id)}"></span></small></span>
++          <span class="cp-dlg-texto"><b id="ofertaT-${escapeHtml(o.id)}">${tituloHtml(o, yo, p)}${o.version > 1 ? ` · ${o.version}.ª versión` : ''}</b><small>${escapeHtml(haceCuanto(o.updated_at || o.created_at))}<span class="cp-dlg-conf" data-confianza="${escapeHtml(p.id)}"></span></small></span>
+           <span class="cp-estado tono-${est.tono}">${escapeHtml(est.texto)}</span>
+           ${estaViva(o) ? botonAyudaHtml(o, yo, nombreDePersona(p)) : ''}
+           ${masHtml(o, yo, nombreDePersona(p))}
+@@ -1721,7 +1735,7 @@ function tratosEnTarjetasHtml(vivas, pasadas, { yo, estado, otroDe, toca, primer
+         : `<span class="cp-linea-ver cp-trato-verbo">${escapeHtml(VERBO[accion] || 'Verlo')}</span>`
+     return `<details class="cp-linea cp-trato cp-tipo-${tipo}${toca(o) ? ' cp-toca' : ''}" id="oferta-${escapeHtml(o.id)}">
+       <summary>
+-        <span class="cp-trato-cab"><span class="cp-trato-quien"><b>${escapeHtml(nombreDePersona(p))}</b><small>${escapeHtml([como, haceCuanto(o.updated_at || o.created_at)].filter(Boolean).join(' · '))}</small></span><span class="cp-trato-tipo">${TIPO_CORTO[tipo]}</span>${conEstado ? `<span class="cp-estado tono-${est.tono}">${escapeHtml(est.texto)}</span>` : ''}</span>
++        <span class="cp-trato-cab"><span class="cp-trato-quien"><b>${nombreEnlace(p)}</b><small>${escapeHtml([como, haceCuanto(o.updated_at || o.created_at)].filter(Boolean).join(' · '))}</small></span><span class="cp-trato-tipo">${TIPO_CORTO[tipo]}</span>${conEstado ? `<span class="cp-estado tono-${est.tono}">${escapeHtml(est.texto)}</span>` : ''}</span>
+         <span class="cp-trato-lados">${verRecibes ? ladoDeTratoHtml('Recibes', recibes, queRecibe(o, yo).dinero, estado.cartaDe) : ladoDeTratoHtml('Das', das, queRecibe(o, p.id).dinero, estado.cartaDe)}</span>
+         ${(conEstado ? rutaConNombresHtml : (ps, at) => rutaHtml(ps, p, { clase: 'cp-t-ruta cp-trato-pasos', atributos: at }))(pasosT, `role="img" aria-label="${ahora ? `Paso ${pasosT.indexOf(ahora) + 1} de ${pasosT.length}: ${escapeHtml(ahora.titulo)}` : `${pasosT.filter((x) => x.estado === 'si').length} de ${pasosT.length} pasos hechos`}"`)}
+         <span class="cp-trato-pie"><small>${pie}</small>${hacer}</span>
+@@ -1750,7 +1764,7 @@ function tratosEnTarjetasHtml(vivas, pasadas, { yo, estado, otroDe, toca, primer
+     const das = (o.items || []).filter((it) => it.quien === yo)
+     const recibes = (o.items || []).filter((it) => it.quien !== yo)
+     return `<details class="cp-hist${o.estado === 'hecha' ? ' cp-hist-hecho' : ''}" id="oferta-${escapeHtml(o.id)}">
+-      <summary>${avatarHtml(p)}<span class="cp-hist-quien"><b>${escapeHtml(nombreDePersona(p))}</b><small>${escapeHtml(como(o))}</small></span><span class="cp-hist-cosas" aria-hidden="true">${lado(das, queRecibe(o, p.id).dinero)}<span class="cp-hist-flecha">⇄</span>${lado(recibes, queRecibe(o, yo).dinero)}</span><span class="cp-estado tono-${est.tono}">${escapeHtml(est.texto)}</span><small class="cp-hist-dia">${escapeHtml(fecha(o.updated_at || o.created_at))}</small></summary>
++      <summary>${avatarHtml(p)}<span class="cp-hist-quien"><b>${nombreEnlace(p)}</b><small>${escapeHtml(como(o))}</small></span><span class="cp-hist-cosas" aria-hidden="true">${lado(das, queRecibe(o, p.id).dinero)}<span class="cp-hist-flecha">⇄</span>${lado(recibes, queRecibe(o, yo).dinero)}</span><span class="cp-estado tono-${est.tono}">${escapeHtml(est.texto)}</span><small class="cp-hist-dia">${escapeHtml(fecha(o.updated_at || o.created_at))}</small></summary>
+       ${dialogo(o, p, est)}
+     </details>`
+   }
+@@ -1888,7 +1902,7 @@ export async function pintarMisCambios(caja, { sesion, tarjetas = false } = {})
+       const p = otroDe(o)
+       const est = estadoDe(o, yo, nombreDePersona(p))
+       return `<details class="cp-linea${toca(o) ? ' cp-toca' : ''}" id="oferta-${escapeHtml(o.id)}"${toca(o) ? ' open' : ''}>
+-        <summary>${avatarHtml(p)}<span class="cp-linea-texto"><b>${escapeHtml(tituloDe(o, yo, nombreDePersona(p)))}</b><small>${escapeHtml(resumenDe(o, yo))}</small>${est.frase ? `<small class="cp-linea-frase">${escapeHtml(est.frase)}</small>` : ''}</span><span class="cp-estado tono-${est.tono}">${escapeHtml(est.texto)}</span><span class="cp-linea-ver" aria-hidden="true">Ver</span></summary>
++        <summary>${avatarHtml(p)}<span class="cp-linea-texto"><b>${tituloHtml(o, yo, p)}</b><small>${escapeHtml(resumenDe(o, yo))}</small>${est.frase ? `<small class="cp-linea-frase">${escapeHtml(est.frase)}</small>` : ''}</span><span class="cp-estado tono-${est.tono}">${escapeHtml(est.texto)}</span><span class="cp-linea-ver" aria-hidden="true">Ver</span></summary>
+         <div class="cp-con"><a class="cp-con-quien" href="${escapeHtml(profileUrl(p))}">${avatarHtml(p)}<span>${escapeHtml(nombreDePersona(p))}</span></a>${o.conversacion ? `<a class="link-btn" href="/mensajes.html?c=${escapeHtml(o.conversacion)}">Escribirle</a>` : ''}</div>${tarjetaHtml(o, { yo, otro: p, cartaDe: estado.cartaDe, miDir: estado.miDir, misCobros: estado.misCobros, precios: estado.precios, anterior: anteriorDe(estado, o) })}
+       </details>`
+     }).join('')}
+diff --git a/js/marca-creador.js b/js/marca-creador.js
+new file mode 100644
+index 00000000..c2bc8760
+--- /dev/null
++++ b/js/marca-creador.js
+@@ -0,0 +1,76 @@
++// El check de creador en TODA la web (tanda 1559, PINGU: «debería verse en todos
++// los lados… en el foro, en actividad, en cualquier sitio donde salga el
++// nombre»). En vez de pedir `is_creator` en cada una de las ~70 consultas que
++// traen un nombre, se pide UNA vez la lista de creadores (unos pocos nombres de
++// usuario, guardada media hora en el navegador) y se le pone el check a cada
++// enlace a un perfil (`/usuario/<nombre>`) con texto. Lo que se pinte después
++// (listas que cargan, el foro al paginar) lo coge el vigilante.
++//
++// No se le pone: a un enlace sin texto (solo la foto), al que ya lleva uno (el
++// perfil y /creadores pintan el suyo, con su texto al pasar) ni al marcado con
++// `data-sin-check`. Dentro de un enlace no puede ir algo que se enfoque, así que
++// este check es una imagen con su `title`, no el botoncito del perfil.
++import { supabase } from './supabase.js'
++
++const CLAVE = 'pd-creadores'
++const VIDA = 30 * 60 * 1000
++const TEXTO = 'Creador de contenido · Colabora con PokeDoc'
++const SVG = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>'
++
++let nombres = null
++
++async function creadores() {
++  try {
++    const g = JSON.parse(sessionStorage.getItem(CLAVE) || 'null')
++    if (g && Date.now() - g.t < VIDA) return new Set(g.n)
++  } catch {}
++  const { data, error } = await supabase.from('user_profiles').select('username').eq('is_creator', true).limit(500)
++  // Sin la migración 1556 no hay columna: sin checks, sin romper nada.
++  if (error) return new Set()
++  const n = (data || []).map((p) => String(p.username || '').toLowerCase()).filter(Boolean)
++  try { sessionStorage.setItem(CLAVE, JSON.stringify({ t: Date.now(), n })) } catch {}
++  return new Set(n)
++}
++
++export function usuarioDeEnlace(href) {
++  const m = /^(?:https?:\/\/[^/]+)?\/usuario\/([^/?#]+)/.exec(String(href || ''))
++  if (!m) return ''
++  try { return decodeURIComponent(m[1]).toLowerCase() } catch { return m[1].toLowerCase() }
++}
++
++// Dentro del enlace, el sitio del nombre: su `b`/`strong` si lo tiene (para que
++// el check no quede detrás de la «@» o la fecha), y si no, el propio enlace.
++function dondeVa(a) {
++  const n = a.querySelector('b, strong, .nombre, [class*="nombre"]')
++  return n && n.textContent.trim() ? n : a
++}
++
++export function marcar(raiz = document) {
++  if (!nombres?.size) return 0
++  let puestos = 0
++  for (const a of raiz.querySelectorAll('a[href*="/usuario/"]')) {
++    if (a.dataset.sinCheck !== undefined || a.dataset.marcaCreador) continue
++    if (!nombres.has(usuarioDeEnlace(a.getAttribute('href')))) continue
++    // Sin texto aún (un esqueleto que se rellena luego), o solo la inicial de
++    // la foto: se mira otra vez.
++    if (a.textContent.trim().length < 2) continue
++    a.dataset.marcaCreador = '1'
++    if (a.querySelector('.creador-check, .creador-check-mini') || a.parentElement?.querySelector(':scope > .creador-check')) continue
++    const sitio = dondeVa(a)
++    sitio.insertAdjacentHTML('beforeend', `<span class="creador-check-mini" role="img" aria-label="${TEXTO}" title="${TEXTO}">${SVG}</span>`)
++    puestos++
++  }
++  return puestos
++}
++
++export async function vigilarCreadores() {
++  nombres = await creadores()
++  if (!nombres.size) return
++  marcar()
++  let pendiente = false
++  new MutationObserver(() => {
++    if (pendiente) return
++    pendiente = true
++    setTimeout(() => { pendiente = false; marcar() }, 150)
++  }).observe(document.body, { childList: true, subtree: true })
++}
+diff --git a/normas/comunidad.md b/normas/comunidad.md
+index edb7f760..290d2c1e 100644
+--- a/normas/comunidad.md
++++ b/normas/comunidad.md
+@@ -674,7 +674,12 @@
+   `js/creadores.js`) es SOLO la lista (1558, PINGU: «no se ve los creadores
+   como tal»): una tarjeta por creador sin portadas, el de la semana
+   (`deLaSemana`, sin guardar nada) con su chapita y el primero. Lo que ha hecho
+-  cada uno vive en su perfil; aquí solo se cuenta. Un sitio nuevo donde salga
+-  un creador pinta el mismo check; un post nuevo de otra red entra en
++  cada uno vive en su perfil; aquí solo se cuenta. El check sale SOLO en toda la
++  web (1559, `js/marca-creador.js`) junto a cada enlace a `/usuario/<nombre>`
++  con texto: un sitio nuevo donde salga un nombre lo ENLAZA a su perfil y ya
++  lleva el check (si pinta el suyo grande, `.creador-check`, no se repite;
++  `data-sin-check` lo quita). Un nombre de usuario lleva SIEMPRE a su perfil
++  (PINGU: «cuando clicas al nombre no te lleva a su usuario»), salvo que toda
++  la fila ya sea un enlace a otra cosa; un post nuevo de otra red entra en
+   `ENLACE_DE_POST` y en el `check` de la migración a la vez.
+ 
+diff --git a/novedades.json b/novedades.json
+index 366ec386..b0e9a86a 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,7 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2026-12-11", "tipo": "mejora", "texto": "En tus cambios, el nombre de la otra persona ahora te lleva a su perfil, también en los tratos que ya has hecho. Y los creadores llevan su check junto al nombre en toda la web: el foro, Gente, los tratos…", "enlace": "/mi-coleccion?ver=cambios" },
+     { "fecha": "2026-12-11", "tipo": "mejora", "texto": "Creadores, más sencillo: una tarjeta por creador con su foto, sus temas, sus redes y lo que lleva hecho, y el de la semana marcado y el primero. Las noticias de PokeDoc ya no cuentan como de quien las escribe.", "enlace": "/creadores" },
+     { "fecha": "2026-12-11", "tipo": "nuevo", "texto": "Comunidad → Creadores: las cuentas de cartas que colaboran con PokeDoc, con el creador de la semana, lo último que han hecho con PokeDoc y todos sus perfiles.", "enlace": "/creadores" },
+     { "fecha": "2026-12-11", "tipo": "nuevo", "texto": "Ya puedes poner tu Instagram, X, TikTok y YouTube en tu perfil, desde «Editar perfil». Y los creadores llevan su check junto al nombre y una pestaña con lo que hacen con PokeDoc.", "enlace": "/perfil" },
+-- 
+2.43.0
+
