@@ -1,8 +1,8 @@
 From 986202c237e0dd295bf8d849b276f532525a36d4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 12 Dec 2026 20:35:16 +0000
-Subject: [PATCH] =?UTF-8?q?1563=20=E2=80=94=20El=20check,=20solo=20junto?=
- =?UTF-8?q?=20al=20nombre;=20la=20chapa=20=C2=ABCreador=C2=BB?=
+Subject: [PATCH 1/2] =?UTF-8?q?1563=20=E2=80=94=20El=20check,=20solo=20jun?=
+ =?UTF-8?q?to=20al=20nombre;=20la=20chapa=20=C2=ABCreador=C2=BB?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -163,6 +163,385 @@ index 39ccc8d2..225c2400 100644
      { "fecha": "2026-12-12", "tipo": "mejora", "texto": "Los perfiles, desde cero: arriba solo quién eres, y debajo cuatro pestañas como la web (Colección, Aprender, Jugar y Comunidad), cada una con lo suyo. Tus tratos hechos salen a lo ancho, al abrir Colección.", "enlace": "/perfil" },
      { "fecha": "2026-12-11", "tipo": "nuevo", "texto": "Si eres del equipo y creador de contenido, puedes firmar una noticia como tuya: sale con tu nombre y cuenta en Creadores y en tu perfil.", "enlace": "/creadores" },
      { "fecha": "2026-12-11", "tipo": "mejora", "texto": "Los perfiles, en una sola columna: junto a las cifras sale un sello con los tratos que has hecho («2 tratos hechos · todos bien»), y tus cambios van en el Resumen, justo antes de la vitrina.", "enlace": "/perfil" },
+-- 
+2.43.0
+
+
+From 939d29c1204a387e2bf0c410fbf686a518e55f86 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 12 Dec 2026 21:46:19 +0000
+Subject: [PATCH 2/2] =?UTF-8?q?1564:=20cada=20cat=C3=A1logo,=20sus=20rarez?=
+ =?UTF-8?q?as=20(japonesas=20en=20el=20filtro)=20y=20la=20lupa=20busca=20p?=
+ =?UTF-8?q?or=20rareza?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                |  23 ++++++++
+ SCHEMA.md                  |  18 ++++++
+ js/buscar-cartas.js        |  11 ++++
+ js/carta-traducciones.js   |   2 +-
+ js/mi-coleccion.js         |  26 +++++++--
+ js/mi-coleccion/filtros.js |   2 +-
+ js/rarezas-nombres.js      | 109 +++++++++++++++++++++++++++++++++++++
+ js/rarezas.js              |   4 +-
+ normas/catalogo.md         |   7 +++
+ novedades.json             |   1 +
+ 10 files changed, 194 insertions(+), 9 deletions(-)
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 3108aeeb..ac9522cd 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,29 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-12 (802) — PINGU-Claude (1564 — Cada catálogo, sus rarezas; la lupa busca por rareza)
++
++**Hecho**: PINGU: con el catálogo japonés, el filtro de Rareza de /cartas (y
++Buscar) enseñaba las occidentales. Ahora `RAREZAS_JP` (rarezas-nombres.js) da
++las japonesas (C, U, R, RR, RRR, AR, SR, SAR, UR, CHR, CSR, S, SSR, ACE, MUR,
++Promo) y `mapaDeGrupo` elige por catálogo; al cambiar de catálogo se quitan
++las rarezas puestas que el otro no tiene. Cada opción japonesa busca TODAS sus
++grafías (`formasDeRarezaJp`: la AR también como «Illustration rare», que es
++como la rellena TCGdex). Y la lupa y Buscar entienden una rareza al final de lo
++escrito («Pikachu SAR», «charizard sir», «rara ilustración especial»):
++`rarezaEnBusqueda` la convierte en filtro; si así no sale nada, se busca como
++antes. Las letras sueltas (C, U, R, S) no cuentan.
++
++**Ficheros**: `js/rarezas-nombres.js`, `js/rarezas.js`,
++`js/carta-traducciones.js`, `js/mi-coleccion.js`, `js/mi-coleccion/filtros.js`,
++`js/buscar-cartas.js`, `normas/catalogo.md`, `SCHEMA.md`, `novedades.json`.
++Prueba: `test-tanda-1564-pantalla.mjs`.
++
++**Pendiente**: sin SQL. No he podido mirar en la base real con qué grafías
++están guardadas las japonesas (Supabase no se alcanza desde aquí): si alguna
++opción sale vacía, `select rarity, count(*) from tcg_cards where market = 'JP'
++group by 1` dice cuál falta en `FORMAS_JP`.
++
+ ## 2026-12-12 (801) — PINGU-Claude (1563 — El check, solo junto al nombre; la chapa «Creador»)
+ 
+ **Hecho**: al sacar las capturas del carrusel de Creadores salió que el check de
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 2651d8a9..a42a48b5 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55231,6 +55231,24 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
+ canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
+ jugadores con la migración 1438 en el PostgreSQL local.
+ 
++## Tanda 1564 — Cada catálogo, sus rarezas; la lupa busca por rareza
++
++- `js/rarezas-nombres.js`: `RAREZAS_JP` (clave como la escribe Scrydex →
++  rótulo; con letras entre paréntesis solo si su sello no las pinta),
++  `FORMAS_JP` + `formasDeRarezaJp(clave)` (las grafías guardadas: la AR también
++  «Illustration rare», la SAR «Special illustration rare»; con sus variantes de
++  mayúsculas) y `rarezaEnBusqueda(texto, market)` → `{ clave, resto, formas }`
++  si lo escrito ACABA en una rareza de ese catálogo (nombre, español o siglas:
++  SIR, IR, HR, RR… / AR, SAR, SR, CHR…; nunca una letra sola).
++- `js/mi-coleccion/filtros.js`: el grupo `rarity` lleva `mapaJp: 'RAREZAS_JP'`.
++- `js/mi-coleccion.js`: `mapaDeGrupo(g, market)` en `pintarGruposDelCatalogo`;
++  `variantesDeValor(clave, market)` (antes `flatMap(variantesDeValor)` le pasaba
++  el índice como segundo argumento); `podarFiltrosDelCatalogo()` y repintado de
++  los grupos en `cambiarVista` cuando cambia el mercado.
++- `js/buscar-cartas.js`: `buscarComoEnCartas` prueba primero con la rareza
++  como filtro (`in('rarity', formas)`) y lo que queda como nombre; si no sale
++  nada, sigue como antes. Lo usan la lupa (`buscador.js`) y Buscar.
++
+ ## Tanda 1563 — El check, solo junto al nombre; la chapa «Creador»
+ 
+ - `js/marca-creador.js`: `creadores()` devuelve un `Map` usuario → nombre
+diff --git a/js/buscar-cartas.js b/js/buscar-cartas.js
+index 53c49ef2..a0e601c3 100644
+--- a/js/buscar-cartas.js
++++ b/js/buscar-cartas.js
+@@ -1,6 +1,7 @@
+ import { supabase } from './supabase.js'
+ import { normalizeSearch } from './texto.js'
+ import { esDelTCG, deSetVisible } from './catalogo-series.js'
++import { rarezaEnBusqueda } from './rarezas-nombres.js'
+ import { entenderBusqueda, partirBusqueda, filtroDeNumero, conPrefijoPegado, prefijoSuelto, expansionEnBusqueda, tocaProbarExpansion } from './mi-coleccion/busqueda.js'
+ 
+ // Ni TCG Pocket (694) ni las cartas de un set escondido (826).
+@@ -80,6 +81,16 @@ export async function buscarPorIlustrador(texto, limite = 60, { columnas, market
+ export async function buscarComoEnCartas(crudo, limite, { sets = [], ...opciones } = {}) {
+   const leida = entenderBusqueda(crudo, sets)
+   const texto = normalizeSearch(leida.texto)
++  // «Pikachu SAR» o «rara ilustración especial» (1564): la rareza va como
++  // filtro y lo que queda, como nombre. Si así no sale nada, se busca como
++  // se escribió, por si la palabra era parte del nombre.
++  const rareza = rarezaEnBusqueda(texto, opciones.market)
++  if (rareza) {
++    const filtrar = opciones.filtrar
++    const conRareza = { ...opciones, sets, setIds: leida.setIds, filtrar: (q) => (filtrar ? filtrar(q) : q).in('rarity', rareza.formas) }
++    const lista = await buscarCartas(rareza.resto, limite, conRareza)
++    if (lista.length) return { lista, porIlustrador: false, rareza: rareza.clave, leida: { ...leida, ...partirBusqueda(rareza.resto) } }
++  }
+   let lista = await buscarCartas(texto, limite, { ...opciones, sets, setIds: leida.setIds })
+   // «mew 151» puede ser el set o el Pokémon: si como set no hay nada, como nombre.
+   if (!lista.length && leida.codigo) lista = await buscarCartas(normalizeSearch(crudo), limite, { ...opciones, sets })
+diff --git a/js/carta-traducciones.js b/js/carta-traducciones.js
+index ac20c915..a3ad188a 100644
+--- a/js/carta-traducciones.js
++++ b/js/carta-traducciones.js
+@@ -21,7 +21,7 @@ export const ENTRENADORES_ES = {
+ 
+ export const CATEGORIAS_ES = { Pokemon: 'Pokémon', Trainer: 'Entrenador', Energy: 'Energía' }
+ 
+-export { RAREZAS_ES, rarezaEs, rarezaDeCarta, rarezaCrudaDeCarta, formasDeRareza, marcaDeRarezaHtml, marcaDeCartaHtml } from './rarezas.js'
++export { RAREZAS_ES, RAREZAS_JP, formasDeRarezaJp, rarezaEs, rarezaDeCarta, rarezaCrudaDeCarta, formasDeRareza, marcaDeRarezaHtml, marcaDeCartaHtml } from './rarezas.js'
+ import { rarezaEs as rarezaEsImpl } from './rarezas.js'
+ 
+ const traducir = (tabla, valor) => {
+diff --git a/js/mi-coleccion.js b/js/mi-coleccion.js
+index b7353b76..59ba8cf4 100644
+--- a/js/mi-coleccion.js
++++ b/js/mi-coleccion.js
+@@ -11,7 +11,7 @@ import { normalizeSearch } from './tcgdex.js'
+ import { tieneCJK, variantesDeMarcas } from './texto.js'
+ import { rutaDeCarta, urlDeLogo, urlDeLogoPorPartes } from './carta-ruta.js'
+ import { cadenaDeEscaneo, atributosDeEscaneo } from './escaneo-carta.js'
+-import { rarezaEs, rarezaDeCarta, rarezaCrudaDeCarta, marcaDeCartaHtml, categoriaEs, tipoEs, entrenadorEs, faseEs, familiaDeBrillo, formasDeRareza, marcaDeRarezaHtml, CATEGORIAS_ES, TIPOS_ES, ENTRENADORES_ES, RAREZAS_ES } from './carta-traducciones.js'
++import { rarezaEs, rarezaDeCarta, rarezaCrudaDeCarta, marcaDeCartaHtml, categoriaEs, tipoEs, entrenadorEs, faseEs, familiaDeBrillo, formasDeRareza, marcaDeRarezaHtml, CATEGORIAS_ES, TIPOS_ES, ENTRENADORES_ES, RAREZAS_ES, RAREZAS_JP, formasDeRarezaJp } from './carta-traducciones.js'
+ import { esDelTCG, padreDeColeccion, idsDeColeccion, plegarHermanos, registrarEpisodios, variacionSemanal, eraDeSet, nombreDeSet, nombreDeCarta, nombresDeCartaParaBuscar, logosDePago, deSetVisible } from './catalogo-series.js'
+ import {
+   IDIOMAS,
+@@ -3224,13 +3224,26 @@ const filtrosCatalogo = filtrosCatalogoVacios()
+ let ordenCatalogo = 'salida'
+ let sentidoCatalogo = null
+ 
+-const MAPAS = { CATEGORIAS_ES, TIPOS_ES, ENTRENADORES_ES, RAREZAS_ES }
++const MAPAS = { CATEGORIAS_ES, TIPOS_ES, ENTRENADORES_ES, RAREZAS_ES, RAREZAS_JP }
++
++// Cada catálogo, sus opciones (tanda 1564): el japonés tiene sus rarezas.
++const mapaDeGrupo = (g, market = mercado) => MAPAS[(market === 'JP' && g.mapaJp) || g.mapa] || {}
++
++// Al cambiar de catálogo, fuera lo que el nuevo no tiene: una SAR puesta en
++// el japonés dejaría el occidental filtrando por algo que no existe, sin
++// una opción visible para quitarla.
++function podarFiltrosDelCatalogo() {
++  for (const g of FILTROS_CATALOGO) {
++    const mapa = mapaDeGrupo(g)
++    for (const v of [...filtrosCatalogo[g.id]]) if (!(v in mapa)) filtrosCatalogo[g.id].delete(v)
++  }
++}
+ 
+ function pintarGruposDelCatalogo() {
+   const cuerpo = $('mcBuscarGrupos')
+   if (!cuerpo) return
+   meterEnLaHoja(cuerpo, FILTROS_CATALOGO.map((g) => {
+-    const mapa = MAPAS[g.mapa] || {}
++    const mapa = mapaDeGrupo(g)
+     const energia = claveEnLaHoja(g.id) === 'energia'
+     const filas = EN_FILAS.has(g.id)
+     const entradas = Object.entries(mapa)
+@@ -3450,7 +3463,8 @@ function abrirEscaner() {
+ let seleccion = null
+ let turnoBusqueda = 0
+ 
+-function variantesDeValor(clave) {
++function variantesDeValor(clave, market = mercado) {
++  if (market === 'JP' && clave in RAREZAS_JP) return formasDeRarezaJp(clave)
+   const traducciones = [CATEGORIAS_ES, TIPOS_ES, ENTRENADORES_ES, RAREZAS_ES]
+     .map((m) => m[clave])
+     .filter((v) => v && v !== clave)
+@@ -3467,7 +3481,7 @@ function opcionesDeBuscar({ filtros: fcat = null, market = mercado, sets = null,
+     sets: sets || (() => setsPara(market)),
+     filtrar: (q) => {
+       for (const g of FILTROS_CATALOGO) {
+-        const puestos = [...(fcat?.[g.id] || [])].flatMap(variantesDeValor)
++        const puestos = [...(fcat?.[g.id] || [])].flatMap((v) => variantesDeValor(v, market))
+         if (!puestos.length) continue
+         q = g.array ? q.overlaps(g.columna, puestos) : q.in(g.columna, puestos)
+       }
+@@ -5419,6 +5433,8 @@ async function cambiarVista(nuevo) {
+   pintarVistas()
+   prepararOpcionesDeFormulario()
+   if (mercado === antes) return repintar()
++  podarFiltrosDelCatalogo()
++  pintarGruposDelCatalogo()
+   todosLosSets = null
+   erasAMano = null
+   album = { set: null, cartas: [], pagina: 0, soloFaltan: false, split: album.split, vista: album.vista, idioma: '', sentido: album.sentido }
+diff --git a/js/mi-coleccion/filtros.js b/js/mi-coleccion/filtros.js
+index 8e00d3c5..09a43242 100644
+--- a/js/mi-coleccion/filtros.js
++++ b/js/mi-coleccion/filtros.js
+@@ -103,7 +103,7 @@ export const FILTROS_CATALOGO = [
+   { id: 'category', nombre: 'Tipo de carta', columna: 'category', mapa: 'CATEGORIAS_ES' },
+   { id: 'types', nombre: 'Tipo de energía', columna: 'types', mapa: 'TIPOS_ES', array: true },
+   { id: 'trainer_type', nombre: 'Tipo de entrenador', columna: 'trainer_type', mapa: 'ENTRENADORES_ES' },
+-  { id: 'rarity', nombre: 'Rareza', columna: 'rarity', prefiere: 'rarity_en', mapa: 'RAREZAS_ES' },
++  { id: 'rarity', nombre: 'Rareza', columna: 'rarity', prefiere: 'rarity_en', mapa: 'RAREZAS_ES', mapaJp: 'RAREZAS_JP' },
+ ]
+ 
+ export function filtrosCatalogoVacios() {
+diff --git a/js/rarezas-nombres.js b/js/rarezas-nombres.js
+index 4434b1d1..cb2fffda 100644
+--- a/js/rarezas-nombres.js
++++ b/js/rarezas-nombres.js
+@@ -116,5 +116,114 @@ export function formasDeRareza(valor) {
+   return [...todas]
+ }
+ 
++// Las rarezas del catálogo JAPONÉS (tanda 1564). No son las occidentales:
++// allí hay AR, SAR, SR, RRR, CHR, CSR, SSR… y el filtro enseñaba las de
++// aquí. La clave es como la escribe Scrydex (de donde viene el japonés) y
++// el rótulo lleva las letras con las que se conocen, salvo si ya las pinta
++// su sello (AR, SAR, SR, RRR, CHR, CSR, SSR: `MARCAS` de rarezas.js). FORMAS_JP dice con qué
++// otras grafías puede estar guardada cada una: lo que TCGdex rellena llama
++// «Illustration rare» a la AR y «Special illustration rare» a la SAR, y una
++// carta no puede quedarse fuera del filtro por cómo se escribió.
++export const RAREZAS_JP = {
++  Common: 'Común (C)',
++  Uncommon: 'Infrecuente (U)',
++  Rare: 'Rara (R)',
++  'Double rare': 'Rara Doble (RR)',
++  'Triple Rare': 'Triple Rare',
++  'Art Rare': 'Art Rare',
++  'Super Rare': 'Super Rare',
++  'Special Art Rare': 'Special Art Rare',
++  'Ultra Rare': 'Ultra Rare (UR)',
++  'Character Rare': 'Character Rare',
++  'Character Super Rare': 'Character Super Rare',
++  'Shiny rare': 'Shiny Rare (S)',
++  'Shiny Super Rare': 'Shiny Super Rare',
++  'ACE SPEC Rare': 'ACE SPEC (ACE)',
++  'Mega hyper rare': 'Mega Ultra Rare (MUR)',
++  Promo: 'Promo',
++}
++
++const FORMAS_JP = {
++  Rare: ['Rare Holo', 'Holo Rare'],
++  'Double rare': ['Double Rare'],
++  'Art Rare': ['Illustration rare', 'Illustration Rare'],
++  'Special Art Rare': ['Special illustration rare', 'Special Illustration Rare'],
++  'Shiny rare': ['Shiny Rare', 'Rare Shiny'],
++  'Shiny Super Rare': ['Shiny Ultra Rare'],
++  'ACE SPEC Rare': ['Rare ACE'],
++  'Mega hyper rare': ['Mega Hyper Rare', 'Mega Ultra Rare'],
++}
++
++// Todas las grafías con las que una rareza japonesa puede estar guardada,
++// también en minúsculas tras la primera palabra (TCGGO escribe «rare»).
++export function formasDeRarezaJp(clave) {
++  return conSusMayusculas([clave, ...(FORMAS_JP[clave] || [])])
++}
++
++function conSusMayusculas(base) {
++  const todas = new Set()
++  for (const f of base) {
++    todas.add(f)
++    todas.add(f[0].toUpperCase() + f.slice(1).toLowerCase())
++    todas.add(f.replace(/(^|\s)(\p{L})/gu, (_, e, l) => e + l.toUpperCase()))
++  }
++  return [...todas]
++}
++
++// «Pikachu SAR», «rara ilustración especial», «art rare» en la lupa o en
++// Buscar (tanda 1564): la rareza no está en el nombre de la carta, así que
++// se buscaba como nombre y no salía nada. Se reconoce AL FINAL de lo escrito
++// (o como todo lo escrito) y se devuelve lo que queda y las grafías con las
++// que buscarla en `rarity`. Cada catálogo, las suyas. Las letras sueltas
++// (C, U, R, S) no cuentan: «Mew S» o «Pikachu C» no son una rareza.
++const SIGLAS_WEST = { RR: 'Double rare', UR: 'Ultra Rare', IR: 'Illustration rare', SIR: 'Special illustration rare', HR: 'Hyper rare', SR: 'Ultra Rare', ACE: 'ACE SPEC Rare', MUR: 'Mega hyper rare' }
++const SIGLAS_JP = { RR: 'Double rare', RRR: 'Triple Rare', AR: 'Art Rare', SR: 'Super Rare', SAR: 'Special Art Rare', UR: 'Ultra Rare', CHR: 'Character Rare', CSR: 'Character Super Rare', SSR: 'Shiny Super Rare', ACE: 'ACE SPEC Rare', MUR: 'Mega hyper rare' }
++const plano = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[()]/g, ' ').replace(/\s+/g, ' ').trim()
++
++let frasesCache = null
++function frasesDeRareza(market) {
++  frasesCache ||= {}
++  if (frasesCache[market]) return frasesCache[market]
++  const lista = []
++  const meter = (frase, clave) => {
++    const f = plano(frase)
++    if (f && f.length > 1) lista.push([f, clave])
++  }
++  if (market === 'JP') {
++    for (const [clave, rotulo] of Object.entries(RAREZAS_JP)) {
++      meter(clave, clave)
++      meter(rotulo.replace(/\s*\([^)]*\)\s*$/, ''), clave)
++      meter(rarezaEs(clave), clave)
++      for (const f of FORMAS_JP[clave] || []) meter(f, clave)
++    }
++    for (const [sigla, clave] of Object.entries(SIGLAS_JP)) meter(sigla, clave)
++  } else {
++    for (const [clave, es] of Object.entries(RAREZAS_ES)) {
++      if (clave === 'None') continue
++      meter(clave, clave)
++      meter(es, clave)
++      for (const f of OTRAS_FORMAS[es] || []) meter(f, clave)
++    }
++    for (const [sigla, clave] of Object.entries(SIGLAS_WEST)) meter(sigla, clave)
++  }
++  // La más larga primero: «rara ilustración especial» antes que «rara».
++  lista.sort((a, b) => b[0].length - a[0].length)
++  return (frasesCache[market] = lista)
++}
++
++export function rarezaEnBusqueda(texto, market = 'WEST') {
++  const t = plano(texto)
++  if (!t) return null
++  for (const [frase, clave] of frasesDeRareza(market)) {
++    if (t === frase || t.endsWith(` ${frase}`)) {
++      const formas = market === 'JP'
++        ? formasDeRarezaJp(clave)
++        : conSusMayusculas([clave, RAREZAS_ES[clave], ...formasDeRareza(clave)].filter(Boolean))
++      return { clave, resto: t.slice(0, t.length - frase.length).trim(), formas }
++    }
++  }
++  return null
++}
++
+ // Para pruebas y para quien quiera recorrerlas.
+ export { OTRAS_FORMAS, RAREZAS_SCRYDEX }
+diff --git a/js/rarezas.js b/js/rarezas.js
+index 09275161..5960dc45 100644
+--- a/js/rarezas.js
++++ b/js/rarezas.js
+@@ -1,6 +1,6 @@
+-import { rarezaEs, rarezaConocida, OTRAS_FORMAS, RAREZAS_ES, RAREZAS_SCRYDEX, rarezaDeCarta, rarezaCrudaDeCarta, formasDeRareza } from './rarezas-nombres.js'
++import { rarezaEs, rarezaConocida, OTRAS_FORMAS, RAREZAS_ES, RAREZAS_SCRYDEX, RAREZAS_JP, formasDeRarezaJp, rarezaDeCarta, rarezaCrudaDeCarta, formasDeRareza } from './rarezas-nombres.js'
+ 
+-export { rarezaEs, rarezaConocida, rarezaDeCarta, rarezaCrudaDeCarta, formasDeRareza, RAREZAS_ES, RAREZAS_SCRYDEX }
++export { rarezaEs, rarezaConocida, rarezaDeCarta, rarezaCrudaDeCarta, formasDeRareza, RAREZAS_ES, RAREZAS_SCRYDEX, RAREZAS_JP, formasDeRarezaJp }
+ 
+ const ESTRELLA = 'M12 3.2 14.2 8.9 20.3 9.3 15.6 13.2 17.1 19.2 12 15.9 6.9 19.2 8.4 13.2 3.7 9.3 9.8 8.9Z'
+ const ESTRELLA_IZQ = 'M7 4.5 8.6 8.6 13 8.9 9.6 11.7 10.7 16 7 13.6 3.3 16 4.4 11.7 1 8.9 5.4 8.6Z'
+diff --git a/normas/catalogo.md b/normas/catalogo.md
+index b0cd9df6..94ab7546 100644
+--- a/normas/catalogo.md
++++ b/normas/catalogo.md
+@@ -428,6 +428,13 @@
+   `tcggo-precios`— copia el precio del día de las cartas que alguien
+   TIENE. Si añades algo que le pida a TCGGO desde el navegador, pasa por
+   el mismo patrón: freno propio y «se sirve lo que haya» cuando se gasta.
++- **Cada catálogo tiene SUS rarezas** (tanda 1564): el japonés no tiene
++  «Rara Ilustración Especial», tiene SAR. Un filtro de rareza con opciones
++  fijas las saca del mapa de SU catálogo (`mapaDeGrupo`, `mapaJp`) y busca
++  cada opción por todas sus grafías (`formasDeRarezaJp`), porque una misma
++  rareza llega escrita distinto según la fuente (Scrydex «Art Rare», TCGdex
++  «Illustration rare»). Al cambiar de catálogo, lo puesto que el otro no
++  tiene se quita: si no, filtra por algo invisible.
+ - **De TCGGO se guarda solo lo que es «singles», y la rareza con UNA
+   grafía** (tanda 644). Su `/cards` lista lo que VENDE (también sobres y
+   cajas, con `type`), y escribe «rare» donde Scrydex escribía «Rare»: un
+diff --git a/novedades.json b/novedades.json
+index 225c2400..87526937 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,7 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2026-12-12", "tipo": "mejora", "texto": "Cada catálogo, sus rarezas: con el japonés, el filtro de Rareza enseña las japonesas (AR, SAR, SR, CHR…). Y ya puedes buscar por rareza: «Pikachu SAR» o «rara ilustración especial».", "enlace": "/cartas" },
+     { "fecha": "2026-12-12", "tipo": "arreglo", "texto": "El check de creador ya solo sale junto al nombre, no en enlaces como «1 post».", "enlace": "/creadores" },
+     { "fecha": "2026-12-12", "tipo": "mejora", "texto": "Los perfiles, desde cero: arriba solo quién eres, y debajo cuatro pestañas como la web (Colección, Aprender, Jugar y Comunidad), cada una con lo suyo. Tus tratos hechos salen a lo ancho, al abrir Colección.", "enlace": "/perfil" },
+     { "fecha": "2026-12-11", "tipo": "nuevo", "texto": "Si eres del equipo y creador de contenido, puedes firmar una noticia como tuya: sale con tu nombre y cuenta en Creadores y en tu perfil.", "enlace": "/creadores" },
 -- 
 2.43.0
 
