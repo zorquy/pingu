@@ -1,0 +1,168 @@
+From 986202c237e0dd295bf8d849b276f532525a36d4 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 12 Dec 2026 20:35:16 +0000
+Subject: [PATCH] =?UTF-8?q?1563=20=E2=80=94=20El=20check,=20solo=20junto?=
+ =?UTF-8?q?=20al=20nombre;=20la=20chapa=20=C2=ABCreador=C2=BB?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md         | 16 ++++++++++++++++
+ SCHEMA.md           |  9 +++++++++
+ css/guia.css        |  1 +
+ js/guia.js          |  2 +-
+ js/marca-creador.js | 24 +++++++++++++++---------
+ novedades.json      |  1 +
+ 6 files changed, 43 insertions(+), 10 deletions(-)
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 004ca1dc..3108aeeb 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,22 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-12 (801) — PINGU-Claude (1563 — El check, solo junto al nombre; la chapa «Creador»)
++
++**Hecho**: al sacar las capturas del carrusel de Creadores salió que el check de
++`marca-creador.js` se ponía en CUALQUIER enlace a un perfil de creador con texto:
++en /creadores, tras «1 post ›». Ahora pide también `display_name` (clave
++`pd-creadores-2`) y solo lo pone si el texto del enlace lleva su nombre o su @.
++Y en la firma de arriba de una noticia firmada como creador, la chapa dice
++«Creador» y no parte en dos líneas en el móvil (la tarjeta del final sigue con
++«Creador de contenido»).
++
++**Ficheros**: `js/marca-creador.js`, `js/guia.js`, `css/guia.css`, `SCHEMA.md`,
++`novedades.json`. Pruebas: `test-tanda-1559-pantalla.mjs` y
++`test-tanda-1561-pantalla.mjs` (adaptadas).
++
++**Pendiente**: sin SQL.
++
+ ## 2026-12-12 (800) — PINGU-Claude (1562 — El perfil en cuatro partes)
+ 
+ **Hecho**: PINGU: «quizá me puedes hacer algo desde cero… todo lo que tenemos lo
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 48261f3d..2651d8a9 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55231,6 +55231,15 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
+ canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
+ jugadores con la migración 1438 en el PostgreSQL local.
+ 
++## Tanda 1563 — El check, solo junto al nombre; la chapa «Creador»
++
++- `js/marca-creador.js`: `creadores()` devuelve un `Map` usuario → nombre
++  (`select('username, display_name')`, `sessionStorage` `pd-creadores-2`) y
++  `marcar()` solo marca un enlace cuyo texto contiene su @ o su nombre (salía
++  tras «1 post ›» en /creadores).
++- `js/guia.js`: en la firma de arriba, `.guia-chapa-creador` dice «Creador»
++  (`white-space: nowrap` en `css/guia.css`).
++
+ ## Tanda 1562 — El perfil en cuatro partes
+ 
+ - PINGU: «el planteamiento de los perfiles no sé si está bien… estamos
+diff --git a/css/guia.css b/css/guia.css
+index 3b2117e8..a758a7a1 100644
+--- a/css/guia.css
++++ b/css/guia.css
+@@ -489,6 +489,7 @@ a.rater-name:hover {
+ }
+ 
+ /* ── Redacción (1282): la chapa de la firma y «También en…» ── */
++.guia-chapa-creador { white-space: nowrap; }
+ .guia-chapa-redaccion {
+   margin-left: var(--e-xs);
+   padding: 0 var(--e-sm);
+diff --git a/js/guia.js b/js/guia.js
+index 93331d60..03274644 100644
+--- a/js/guia.js
++++ b/js/guia.js
+@@ -227,7 +227,7 @@ async function init() {
+         <span class="subtext" style="margin:0; display:block;">${
+           author ? (guide.review_status === 'pending' ? 'Escrita por' : 'Publicada por') : esNoticia ? 'Noticia de' : 'Guía oficial de'
+         }</span>
+-        ${author ? `<a href="${profileUrl(author)}"${atributosDeRango(author, 'font-weight:700; color:var(--navy)')}>${escapeHtml(authorName)}</a>${firmaCreador ? '<span class="guia-chapa-redaccion guia-chapa-creador" title="La firma como creador de contenido">Creador de contenido</span>' : author.is_writer ? '<span class="guia-chapa-redaccion" title="Redacción de PokeDoc">Redacción</span>' : ''}${authorBadge}` : `<strong>${escapeHtml(authorName)}</strong>`}
++        ${author ? `<a href="${profileUrl(author)}"${atributosDeRango(author, 'font-weight:700; color:var(--navy)')}>${escapeHtml(authorName)}</a>${firmaCreador ? '<span class="guia-chapa-redaccion guia-chapa-creador" title="La firma como creador de contenido">Creador</span>' : author.is_writer ? '<span class="guia-chapa-redaccion" title="Redacción de PokeDoc">Redacción</span>' : ''}${authorBadge}` : `<strong>${escapeHtml(authorName)}</strong>`}
+       </div>
+     </div>`
+ 
+diff --git a/js/marca-creador.js b/js/marca-creador.js
+index c2bc8760..adfeabaf 100644
+--- a/js/marca-creador.js
++++ b/js/marca-creador.js
+@@ -4,7 +4,8 @@
+ // traen un nombre, se pide UNA vez la lista de creadores (unos pocos nombres de
+ // usuario, guardada media hora en el navegador) y se le pone el check a cada
+ // enlace a un perfil (`/usuario/<nombre>`) con texto. Lo que se pinte después
+-// (listas que cargan, el foro al paginar) lo coge el vigilante.
++// (listas que cargan, el foro al paginar) lo coge el vigilante. Solo en un
++// enlace cuyo texto lleva su nombre o su @ (1562b: salía tras «1 post ›»).
+ //
+ // No se le pone: a un enlace sin texto (solo la foto), al que ya lleva uno (el
+ // perfil y /creadores pintan el suyo, con su texto al pasar) ni al marcado con
+@@ -12,7 +13,7 @@
+ // este check es una imagen con su `title`, no el botoncito del perfil.
+ import { supabase } from './supabase.js'
+ 
+-const CLAVE = 'pd-creadores'
++const CLAVE = 'pd-creadores-2'
+ const VIDA = 30 * 60 * 1000
+ const TEXTO = 'Creador de contenido · Colabora con PokeDoc'
+ const SVG = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>'
+@@ -22,14 +23,14 @@ let nombres = null
+ async function creadores() {
+   try {
+     const g = JSON.parse(sessionStorage.getItem(CLAVE) || 'null')
+-    if (g && Date.now() - g.t < VIDA) return new Set(g.n)
++    if (g && Date.now() - g.t < VIDA) return new Map(g.n)
+   } catch {}
+-  const { data, error } = await supabase.from('user_profiles').select('username').eq('is_creator', true).limit(500)
++  const { data, error } = await supabase.from('user_profiles').select('username, display_name').eq('is_creator', true).limit(500)
+   // Sin la migración 1556 no hay columna: sin checks, sin romper nada.
+-  if (error) return new Set()
+-  const n = (data || []).map((p) => String(p.username || '').toLowerCase()).filter(Boolean)
++  if (error) return new Map()
++  const n = (data || []).filter((p) => p.username).map((p) => [String(p.username).toLowerCase(), String(p.display_name || '').toLowerCase()])
+   try { sessionStorage.setItem(CLAVE, JSON.stringify({ t: Date.now(), n })) } catch {}
+-  return new Set(n)
++  return new Map(n)
+ }
+ 
+ export function usuarioDeEnlace(href) {
+@@ -50,10 +51,15 @@ export function marcar(raiz = document) {
+   let puestos = 0
+   for (const a of raiz.querySelectorAll('a[href*="/usuario/"]')) {
+     if (a.dataset.sinCheck !== undefined || a.dataset.marcaCreador) continue
+-    if (!nombres.has(usuarioDeEnlace(a.getAttribute('href')))) continue
++    const quien = usuarioDeEnlace(a.getAttribute('href'))
++    if (!nombres.has(quien)) continue
+     // Sin texto aún (un esqueleto que se rellena luego), o solo la inicial de
+     // la foto: se mira otra vez.
+-    if (a.textContent.trim().length < 2) continue
++    const t = a.textContent.trim().toLowerCase()
++    if (t.length < 2) continue
++    // Solo si el enlace DICE su nombre (PINGU vio el check tras «1 post ›» en
++    // /creadores): un «Ver perfil» o «3 guías» que lleva a su perfil no lo lleva.
++    if (!t.includes(quien) && !(nombres.get(quien) && t.includes(nombres.get(quien)))) continue
+     a.dataset.marcaCreador = '1'
+     if (a.querySelector('.creador-check, .creador-check-mini') || a.parentElement?.querySelector(':scope > .creador-check')) continue
+     const sitio = dondeVa(a)
+diff --git a/novedades.json b/novedades.json
+index 39ccc8d2..225c2400 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,7 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2026-12-12", "tipo": "arreglo", "texto": "El check de creador ya solo sale junto al nombre, no en enlaces como «1 post».", "enlace": "/creadores" },
+     { "fecha": "2026-12-12", "tipo": "mejora", "texto": "Los perfiles, desde cero: arriba solo quién eres, y debajo cuatro pestañas como la web (Colección, Aprender, Jugar y Comunidad), cada una con lo suyo. Tus tratos hechos salen a lo ancho, al abrir Colección.", "enlace": "/perfil" },
+     { "fecha": "2026-12-11", "tipo": "nuevo", "texto": "Si eres del equipo y creador de contenido, puedes firmar una noticia como tuya: sale con tu nombre y cuenta en Creadores y en tu perfil.", "enlace": "/creadores" },
+     { "fecha": "2026-12-11", "tipo": "mejora", "texto": "Los perfiles, en una sola columna: junto a las cifras sale un sello con los tratos que has hecho («2 tratos hechos · todos bien»), y tus cambios van en el Resumen, justo antes de la vitrina.", "enlace": "/perfil" },
+-- 
+2.43.0
+

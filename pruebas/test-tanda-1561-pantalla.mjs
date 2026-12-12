@@ -58,7 +58,7 @@ const perfiles = [{ id: 'user-2', username: 'pingu', display_name: 'PINGU', is_w
   const { page, errores } = await abrir('/guia?slug=mas-caidas-2026', { __FAKE_SESSION__: 'none', __FAKE_PERFILES__: perfiles, __FAKE_GUIAS__: [noticia({ firma: 'creador' })] })
   check('sin errores', !errores.length, errores[0])
   const firma = await page.locator('.guide-author').textContent().catch(() => '')
-  check('firmada como creador: su nombre arriba con la chapa', /PINGU/.test(firma) && (await page.locator('.guide-author .guia-chapa-creador').textContent().catch(() => '')) === 'Creador de contenido', firma.replace(/\s+/g, ' '))
+  check('firmada como creador: su nombre arriba con la chapa', /PINGU/.test(firma) && (await page.locator('.guide-author .guia-chapa-creador').textContent().catch(() => '')) === 'Creador', firma.replace(/\s+/g, ' '))
   check('  …su nombre lleva a su perfil', /\/usuario\/pingu/.test((await page.locator('.guide-author a[href*="/usuario/"]').first().getAttribute('href').catch(() => '')) || ''))
   check('  …y su tarjeta al final', await page.locator('#guiaAutor').count() === 1)
   await page.close()

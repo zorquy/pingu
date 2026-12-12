@@ -127,7 +127,10 @@ console.log('── El check en el resto de la web ──')
     const r = await page.evaluate(() => {
       const enl = [...document.querySelectorAll('a[href*="/usuario/"]')].filter((a) => a.offsetParent)
       const de = (re) => enl.filter((a) => re.test(decodeURIComponent(a.getAttribute('href'))) && a.textContent.trim().length > 1)
-      const misty = de(/\/usuario\/Misty(\b|$|[?#])/)
+      const deMisty = de(/\/usuario\/Misty(\b|$|[?#])/)
+      // Solo los que dicen su nombre (1562b): «1 post ›» o «Ver perfil» no llevan check.
+      const misty = deMisty.filter((a) => /misty/i.test(a.textContent))
+      const sinNombre = deMisty.filter((a) => !/misty/i.test(a.textContent) && a.querySelector('.creador-check-mini')).length
       const otros = enl.filter((a) => !/\/usuario\/Misty(\b|$|[?#])/.test(decodeURIComponent(a.getAttribute('href'))))
       return {
         misty: misty.length,
@@ -135,11 +138,12 @@ console.log('── El check en el resto de la web ──')
         dobles: misty.filter((a) => a.querySelectorAll('.creador-check-mini, .creador-check').length > 1).length,
         otros: otros.filter((a) => a.querySelector('.creador-check-mini')).length,
         soloFoto: enl.filter((a) => a.textContent.trim().length < 2 && a.querySelector('.creador-check-mini')).length,
+        sinNombre,
       }
     })
     if (ruta === '/usuario/Misty') check(`${ruta}: sin checks pequeños de más (el suyo ya va en la cabecera)`, r.dobles === 0 && r.otros === 0, JSON.stringify(r))
     else check(`${ruta}: el nombre de Misty (creadora) con su check, una vez`, r.misty === 0 || (r.conCheck === r.misty && r.dobles === 0), JSON.stringify(r))
-    check('  …nadie más lo lleva, ni una foto sola', r.otros === 0 && r.soloFoto === 0, JSON.stringify(r))
+    check('  …nadie más lo lleva, ni una foto sola, ni un enlace sin su nombre («1 post ›»)', r.otros === 0 && r.soloFoto === 0 && r.sinNombre === 0, JSON.stringify(r))
     check('  …sin errores', !errores.length, errores.join(' | '))
     await ctx.close()
   }

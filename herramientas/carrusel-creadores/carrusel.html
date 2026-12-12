@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<link rel="stylesheet" href="/css/style.css">
+<title>Carrusel creadores</title></head>
+<body style="background:#0b1219">
+<script type="module">
+// El carrusel «¿Haces contenido de cartas?» para la cuenta de PokeDoc (PINGU:
+// «un post para creadores de contenido… para que creadores que usen la app
+// interesados se afilien»). Con EL MARCO de las redes (js/redes-marco.js) en el
+// rosa de Comunidad, cartas de verdad (TCGdex) y capturas de la web funcionando
+// (capturas.mjs, móvil oscuro). Las personas de las capturas son de ejemplo.
+import { pintarMarco, prepararMarco, TITULAR, TEXTO, acentoDe } from '/js/redes-marco.js'
+import { redondeado } from '/js/imagen-compartir.js'
+import { icons } from '/js/icons.js'
+
+const ROSA = acentoDe('comunidad')
+const ORO = '#e4b44a', VERDE = '#2fb47c', AZUL = '#7cbae4'
+const TOTAL = 6
+const ENLACE = 'pokedoc.es/creadores'
+const alfa = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})` }
+const cargar = async (src) => { const i = new Image(); i.src = src; await i.decode(); return i }
+const icono = (nombre, color, t = 96) => cargar('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(icons[nombre](t).replace(/currentColor/g, color).replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"')))
+const ART = {}
+for (const id of ['swsh-swsh7-215', 'sv-sv03.5-205', 'sv-sv04.5-232', 'sv-sv08-238', 'sv-sv03.5-199', 'sv-sv02-269']) ART[id] = await cargar(`/carrusel-arte/${id}.webp`)
+const P = {}
+for (const n of ['perfil', 'creadores', 'noticia']) P[n] = await cargar(`/carrusel-arte/pantalla-${n}.png`)
+function texto(ctx, t, x, y, { cuerpo = 24, peso = 600, color = '#e8f1f7', fuente = TEXTO, alinear = 'left', base = 'alphabetic' } = {}) {
+  ctx.save(); ctx.font = `${peso} ${cuerpo}px ${fuente}`; ctx.fillStyle = color; ctx.textAlign = alinear; ctx.textBaseline = base
+  ctx.fillText(t, x, y); const w = ctx.measureText(t).width; ctx.restore(); return w
+}
+function halo(ctx, cx, cy, r, color = ROSA, a = 0.35) {
+  const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r)
+  g.addColorStop(0, alfa(color, a)); g.addColorStop(1, alfa(color, 0))
+  ctx.fillStyle = g; ctx.fillRect(cx - r, cy - r, r * 2, r * 2)
+}
+function pildora(ctx, t, { x, y, cuerpo, fondo = ROSA, color = '#0b1219', alinear = 'left', peso = 800 }) {
+  ctx.save(); ctx.font = `${peso} ${cuerpo}px ${TITULAR}`
+  const w = ctx.measureText(t).width + cuerpo * 1.4, h = cuerpo * 1.9
+  const x0 = alinear === 'center' ? x - w / 2 : alinear === 'right' ? x - w : x
+  ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = cuerpo; ctx.shadowOffsetY = cuerpo * 0.3
+  ctx.fillStyle = fondo; redondeado(ctx, x0, y, w, h, h / 2); ctx.fill()
+  ctx.shadowColor = 'transparent'
+  ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, x0 + w / 2, y + h / 2 + 1)
+  ctx.restore(); return { w, h, x0 }
+}
+// Una carta real con sus esquinas, su sombra y un brillo que la cruza.
+function carta(ctx, img, { x, y, w, angulo = 0, sombra = true, brillo = true, alfaImg = 1 }) {
+  const h = w * img.height / img.width, r = w * 0.045
+  ctx.save()
+  ctx.translate(x + w / 2, y + h / 2); ctx.rotate((angulo * Math.PI) / 180)
+  if (sombra) { ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = w * 0.14; ctx.shadowOffsetY = w * 0.06 }
+  ctx.fillStyle = '#0b1219'; redondeado(ctx, -w / 2, -h / 2, w, h, r); ctx.fill()
+  ctx.shadowColor = 'transparent'
+  ctx.save(); redondeado(ctx, -w / 2, -h / 2, w, h, r); ctx.clip()
+  ctx.globalAlpha = alfaImg; ctx.drawImage(img, -w / 2, -h / 2, w, h); ctx.globalAlpha = 1
+  if (brillo) {
+    const g = ctx.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2)
+    g.addColorStop(0.35, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(255,255,255,0.18)'); g.addColorStop(0.62, 'rgba(255,255,255,0)')
+    ctx.fillStyle = g; ctx.fillRect(-w / 2, -h / 2, w, h)
+  }
+  ctx.restore(); ctx.restore()
+  return h
+}
+// Un móvil con una captura dentro (390×797 de la web, bajo una barra con la hora).
+function movil(ctx, img, { x, y, w, angulo = 0 }) {
+  const esc = w / 430, sw = 390, sh = 844, h = 930 * esc
+  ctx.save()
+  ctx.translate(x + w / 2, y + h / 2); ctx.rotate((angulo * Math.PI) / 180)
+  ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 70 * esc; ctx.shadowOffsetY = 34 * esc
+  ctx.fillStyle = '#05090d'; redondeado(ctx, -w / 2, -h / 2, w, h, 64 * esc); ctx.fill()
+  ctx.shadowColor = 'transparent'
+  ctx.strokeStyle = '#3a4c5c'; ctx.lineWidth = 3 * esc; ctx.stroke()
+  const bx = -w / 2 + 20 * esc, by = -h / 2 + 43 * esc
+  ctx.save(); redondeado(ctx, bx, by, sw * esc, sh * esc, 46 * esc); ctx.clip()
+  ctx.fillStyle = '#0f1a24'; ctx.fillRect(bx, by, sw * esc, sh * esc)
+  const est = 47 * esc
+  ctx.drawImage(img, bx, by + est, sw * esc, (sw * img.height / img.width) * esc)
+  ctx.fillStyle = '#0f1a24'; ctx.fillRect(bx, by, sw * esc, est)
+  texto(ctx, '9:41', bx + 34 * esc, by + 32 * esc, { cuerpo: 16 * esc, peso: 700, color: '#ffffff' })
+  ctx.restore()
+  ctx.fillStyle = '#05090d'; redondeado(ctx, -55 * esc, -h / 2 + 52 * esc, 110 * esc, 30 * esc, 15 * esc); ctx.fill()
+  ctx.restore()
+  return h
+}
+function flecha(ctx, x1, y1, x2, y2, { color = ROSA, grosor = 8 } = {}) {
+  ctx.save(); ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = grosor; ctx.lineCap = 'round'
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke()
+  const a = Math.atan2(y2 - y1, x2 - x1), l = grosor * 3
+  ctx.beginPath(); ctx.moveTo(x2 + Math.cos(a) * 4, y2 + Math.sin(a) * 4)
+  ctx.lineTo(x2 - l * Math.cos(a - 0.5), y2 - l * Math.sin(a - 0.5)); ctx.lineTo(x2 - l * Math.cos(a + 0.5), y2 - l * Math.sin(a + 0.5)); ctx.closePath(); ctx.fill()
+  ctx.restore()
+}
+
+
+const ORO_ = ORO
+// Un círculo con un icono dentro (el check de creador, una red…).
+async function insignia(ctx, nombre, cx, cy, r, { fondo = ROSA, color = '#ffffff' } = {}) {
+  ctx.save(); ctx.shadowColor = alfa(fondo, 0.6); ctx.shadowBlur = r * 0.8
+  ctx.fillStyle = fondo; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill(); ctx.restore()
+  const img = await icono(nombre, color)
+  const t = r * 1.1
+  ctx.drawImage(img, cx - t / 2, cy - t / 2, t, t)
+}
+// Una ficha a la derecha del móvil: icono, título y una línea.
+async function ficha(ctx, x, y, w, h, nombre, titulo, linea, color = ROSA) {
+  ctx.save(); ctx.fillStyle = 'rgba(255,255,255,0.06)'; redondeado(ctx, x, y, w, h, 28); ctx.fill()
+  ctx.strokeStyle = alfa(color, 0.5); ctx.lineWidth = 3; ctx.stroke(); ctx.restore()
+  await insignia(ctx, nombre, x + 56, y + h / 2, 34, { fondo: color })
+  texto(ctx, titulo, x + 110, y + h / 2 - 6, { cuerpo: 34, peso: 800, fuente: TITULAR, color: '#ffffff' })
+  texto(ctx, linea, x + 110, y + h / 2 + 34, { cuerpo: 24, peso: 500, color: '#cfe3f1' })
+}
+async function movilYFichas(ctx, k, img, fichas, { angulo = -3 } = {}) {
+  const w = Math.min(430, Math.floor(k.h * 430 / 930)), h = 930 * w / 430
+  halo(ctx, k.x + w / 2, k.y + k.h / 2, 460, ROSA, 0.3)
+  movil(ctx, img, { x: k.x + 6, y: k.y + (k.h - h) / 2, w, angulo })
+  const x = k.x + w + 50, ancho = k.x + k.w - x, alto = 150, gap = 30
+  const y0 = k.y + (k.h - (alto * fichas.length + gap * (fichas.length - 1))) / 2
+  for (const [i, f] of fichas.entries()) await ficha(ctx, x, y0 + i * (alto + gap), ancho, alto, ...f)
+}
+
+const BASE = { seccion: 'comunidad', chapa: 'Creadores de PokeDoc', enlace: ENLACE }
+const PIEZAS = [
+  { nombre: 'creadores-1', titulo: '¿Haces contenido *de cartas*?', entradilla: 'Únete a Creadores de PokeDoc: tu check, tu perfil y tus posts, delante de toda la comunidad.',
+    pieza: async (ctx, k) => {
+      // De abajo arriba, sin pisarse: las redes, la píldora, el check y las cartas.
+      const cx = k.x + k.w / 2
+      const yRedes = k.y + k.h - 8, yPil = yRedes - 50 - 66, r = 78, yCheck = yPil - 26 - r
+      const cw = Math.min(240, k.w * 0.25), chh = cw * 1.39
+      const yCartas = Math.max(k.y + 10, yCheck - r * 0.4 - chh)
+      halo(ctx, cx, yCartas + chh / 2, 520, ROSA, 0.4)
+      carta(ctx, ART['sv-sv03.5-199'], { x: cx - cw * 1.6, y: yCartas + 30, w: cw, angulo: -14 })
+      carta(ctx, ART['swsh-swsh7-215'], { x: cx + cw * 0.6, y: yCartas + 30, w: cw, angulo: 14 })
+      carta(ctx, ART['sv-sv08-238'], { x: cx - cw / 2, y: yCartas, w: cw, angulo: 0 })
+      await insignia(ctx, 'check', cx, yCheck, r)
+      pildora(ctx, 'Creador de contenido', { x: cx, y: yPil, cuerpo: 34, alinear: 'center', fondo: ROSA, color: '#ffffff' })
+      texto(ctx, 'Instagram · TikTok · YouTube · X', cx, yRedes, { cuerpo: 30, peso: 700, alinear: 'center', color: '#cfe3f1' })
+    } },
+  { nombre: 'creadores-2', titulo: '*Tu perfil*, con tu check', entradilla: 'Tu nombre lleva el check en toda la web, tus redes a un toque y tus posts en tu perfil.',
+    pieza: async (ctx, k) => movilYFichas(ctx, k, P.perfil, [
+      ['check', 'El check', 'junto a tu nombre, en toda la web'],
+      ['instagram', 'Tus redes', 'Instagram, TikTok, YouTube y X'],
+      ['sparkles', 'Tus posts', 'en tu pestaña «Con PokeDoc»'],
+    ]) },
+  { nombre: 'creadores-3', titulo: 'Sales en *Creadores*', entradilla: 'La página de las cuentas de cartas que colaboran con PokeDoc. Cada semana, un creador destacado.',
+    pieza: async (ctx, k) => movilYFichas(ctx, k, P.creadores, [
+      ['star', 'De la semana', 'destacado arriba, para todos'],
+      ['users', 'Te siguen', 'con un toque, desde la web'],
+      ['messageSquare', 'Por temas', 'precios, aperturas, competitivo…'],
+    ], { angulo: 3 }) },
+  { nombre: 'creadores-4', titulo: 'Guías y noticias *con tu firma*', entradilla: 'Escribe en PokeDoc con tu nombre y mete tu vídeo de YouTube o enlaza tu web.',
+    pieza: async (ctx, k) => movilYFichas(ctx, k, P.noticia, [
+      ['bookOpen', 'Tus guías', 'firmadas por ti'],
+      ['newspaper', 'Tus noticias', 'con la chapa «Creador»'],
+      ['youtube', 'Tu vídeo dentro', 'o tu web, enlazada'],
+    ]) },
+  { nombre: 'creadores-5', titulo: '*Más alcance* para los dos', entradilla: 'Tu vídeo enlaza a tu guía y tu guía a tu vídeo: Google os encuentra a los dos.',
+    pieza: async (ctx, k) => {
+      const caja = async (x, y, w, h, nombre, t, s, color) => {
+        ctx.save(); ctx.fillStyle = alfa(color, 0.14); redondeado(ctx, x, y, w, h, 34); ctx.fill()
+        ctx.strokeStyle = alfa(color, 0.7); ctx.lineWidth = 4; ctx.stroke(); ctx.restore()
+        await insignia(ctx, nombre, x + w / 2, y + 100, 56, { fondo: color })
+        texto(ctx, t, x + w / 2, y + 210, { cuerpo: 40, peso: 800, fuente: TITULAR, alinear: 'center', color: '#ffffff' })
+        texto(ctx, s, x + w / 2, y + 256, { cuerpo: 26, peso: 500, alinear: 'center', color: '#cfe3f1' })
+      }
+      const w = (k.w - 120) / 2, h = 300, y = k.y + 30
+      halo(ctx, k.x + k.w / 2, y + h / 2, 480, ROSA, 0.25)
+      await caja(k.x, y, w, h, 'youtube', 'Tu vídeo', 'en tu canal', '#e0484f')
+      await caja(k.x + k.w - w, y, w, h, 'bookOpen', 'Tu guía', 'en PokeDoc', VERDE)
+      flecha(ctx, k.x + w + 14, y + h / 2 - 30, k.x + k.w - w - 14, y + h / 2 - 30, { color: '#ffffff', grosor: 9 })
+      flecha(ctx, k.x + k.w - w - 14, y + h / 2 + 30, k.x + w + 14, y + h / 2 + 30, { color: ROSA, grosor: 9 })
+      const y2 = y + h + 110, w2 = k.w * 0.7
+      flecha(ctx, k.x + w / 2, y + h + 14, k.x + k.w / 2 - 40, y2 - 10, { color: alfa('#ffffff', 0.7), grosor: 7 })
+      flecha(ctx, k.x + k.w - w / 2, y + h + 14, k.x + k.w / 2 + 40, y2 - 10, { color: alfa('#ffffff', 0.7), grosor: 7 })
+      await caja(k.x + (k.w - w2) / 2, y2, w2, h, 'search', 'Más gente os encuentra', 'en Google y en PokeDoc', AZUL)
+    } },
+  { nombre: 'creadores-6', titulo: 'Cómo *unirte*', entradilla: 'Es gratis. Escríbenos y te contamos.',
+    pieza: async (ctx, k) => {
+      halo(ctx, k.x + k.w / 2, k.y + k.h / 2, k.w * 0.6, ROSA, 0.28)
+      const pasos = [
+        ['1', 'Crea tu cuenta', 'gratis, en pokedoc.es'],
+        ['2', 'Escríbenos', 'por DM a @pokedoc_es o en pokedoc.es/colabora'],
+        ['3', 'Te damos el check', 'y empiezas a colgar tus posts'],
+      ]
+      const alto = Math.min(160, (k.h - 320) / 3)
+      pasos.forEach(([n, t, s], i) => {
+        const y = k.y + 10 + i * (alto + 22)
+        ctx.save(); ctx.fillStyle = 'rgba(255,255,255,0.07)'; redondeado(ctx, k.x, y, k.w, alto, 30); ctx.fill()
+        ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore()
+        ctx.save(); ctx.fillStyle = ROSA; ctx.beginPath(); ctx.arc(k.x + 80, y + alto / 2, 46, 0, Math.PI * 2); ctx.fill(); ctx.restore()
+        texto(ctx, n, k.x + 80, y + alto / 2 + 2, { cuerpo: 54, peso: 800, fuente: TITULAR, alinear: 'center', base: 'middle', color: '#ffffff' })
+        texto(ctx, t, k.x + 160, y + alto / 2 - 8, { cuerpo: 46, peso: 800, fuente: TITULAR, color: '#ffffff' })
+        texto(ctx, s, k.x + 160, y + alto / 2 + 40, { cuerpo: 26, peso: 500, color: '#cfe3f1' })
+      })
+      const yA = k.y + 10 + 3 * (alto + 22) + 20
+      const r = Math.min(80, (k.y + k.h - yA) / 2 - 10)
+      if (r > 40) await insignia(ctx, 'check', k.x + k.w / 2, yA + r + 10, r)
+    } },
+]
+
+await prepararMarco()
+const salida = {}
+for (const [i, p] of PIEZAS.entries()) {
+  const lienzo = document.createElement('canvas')
+  const { ctx, caja } = pintarMarco(lienzo, { ...BASE, formato: 'historia', titulo: p.titulo, entradilla: p.entradilla, chapaPie: `${i + 1}/${TOTAL}` })
+  await p.pieza(ctx, caja)
+  salida[p.nombre] = lienzo.toDataURL('image/png')
+}
+window.__carrusel = salida
+</script>
+</body></html>
