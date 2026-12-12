@@ -489,6 +489,7 @@ a.rater-name:hover {
 }
 
 /* ── Redacción (1282): la chapa de la firma y «También en…» ── */
+.guia-chapa-creador { white-space: nowrap; }
 .guia-chapa-redaccion {
   margin-left: var(--e-xs);
   padding: 0 var(--e-sm);

@@ -227,7 +227,7 @@ async function init() {
         <span class="subtext" style="margin:0; display:block;">${
           author ? (guide.review_status === 'pending' ? 'Escrita por' : 'Publicada por') : esNoticia ? 'Noticia de' : 'Guía oficial de'
         }</span>
-        ${author ? `<a href="${profileUrl(author)}"${atributosDeRango(author, 'font-weight:700; color:var(--navy)')}>${escapeHtml(authorName)}</a>${firmaCreador ? '<span class="guia-chapa-redaccion guia-chapa-creador" title="La firma como creador de contenido">Creador de contenido</span>' : author.is_writer ? '<span class="guia-chapa-redaccion" title="Redacción de PokeDoc">Redacción</span>' : ''}${authorBadge}` : `<strong>${escapeHtml(authorName)}</strong>`}
+        ${author ? `<a href="${profileUrl(author)}"${atributosDeRango(author, 'font-weight:700; color:var(--navy)')}>${escapeHtml(authorName)}</a>${firmaCreador ? '<span class="guia-chapa-redaccion guia-chapa-creador" title="La firma como creador de contenido">Creador</span>' : author.is_writer ? '<span class="guia-chapa-redaccion" title="Redacción de PokeDoc">Redacción</span>' : ''}${authorBadge}` : `<strong>${escapeHtml(authorName)}</strong>`}
       </div>
     </div>`
 

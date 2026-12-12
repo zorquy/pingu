@@ -55231,6 +55231,15 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1563 — El check, solo junto al nombre; la chapa «Creador»
+
+- `js/marca-creador.js`: `creadores()` devuelve un `Map` usuario → nombre
+  (`select('username, display_name')`, `sessionStorage` `pd-creadores-2`) y
+  `marcar()` solo marca un enlace cuyo texto contiene su @ o su nombre (salía
+  tras «1 post ›» en /creadores).
+- `js/guia.js`: en la firma de arriba, `.guia-chapa-creador` dice «Creador»
+  (`white-space: nowrap` en `css/guia.css`).
+
 ## Tanda 1562 — El perfil en cuatro partes
 
 - PINGU: «el planteamiento de los perfiles no sé si está bien… estamos

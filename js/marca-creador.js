@@ -4,7 +4,8 @@
 // traen un nombre, se pide UNA vez la lista de creadores (unos pocos nombres de
 // usuario, guardada media hora en el navegador) y se le pone el check a cada
 // enlace a un perfil (`/usuario/<nombre>`) con texto. Lo que se pinte después
-// (listas que cargan, el foro al paginar) lo coge el vigilante.
+// (listas que cargan, el foro al paginar) lo coge el vigilante. Solo en un
+// enlace cuyo texto lleva su nombre o su @ (1562b: salía tras «1 post ›»).
 //
 // No se le pone: a un enlace sin texto (solo la foto), al que ya lleva uno (el
 // perfil y /creadores pintan el suyo, con su texto al pasar) ni al marcado con
@@ -12,7 +13,7 @@
 // este check es una imagen con su `title`, no el botoncito del perfil.
 import { supabase } from './supabase.js'
 
-const CLAVE = 'pd-creadores'
+const CLAVE = 'pd-creadores-2'
 const VIDA = 30 * 60 * 1000
 const TEXTO = 'Creador de contenido · Colabora con PokeDoc'
 const SVG = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>'
@@ -22,14 +23,14 @@ let nombres = null
 async function creadores() {
   try {
     const g = JSON.parse(sessionStorage.getItem(CLAVE) || 'null')
-    if (g && Date.now() - g.t < VIDA) return new Set(g.n)
+    if (g && Date.now() - g.t < VIDA) return new Map(g.n)
   } catch {}
-  const { data, error } = await supabase.from('user_profiles').select('username').eq('is_creator', true).limit(500)
+  const { data, error } = await supabase.from('user_profiles').select('username, display_name').eq('is_creator', true).limit(500)
   // Sin la migración 1556 no hay columna: sin checks, sin romper nada.
-  if (error) return new Set()
-  const n = (data || []).map((p) => String(p.username || '').toLowerCase()).filter(Boolean)
+  if (error) return new Map()
+  const n = (data || []).filter((p) => p.username).map((p) => [String(p.username).toLowerCase(), String(p.display_name || '').toLowerCase()])
   try { sessionStorage.setItem(CLAVE, JSON.stringify({ t: Date.now(), n })) } catch {}
-  return new Set(n)
+  return new Map(n)
 }
 
 export function usuarioDeEnlace(href) {
@@ -50,10 +51,15 @@ export function marcar(raiz = document) {
   let puestos = 0
   for (const a of raiz.querySelectorAll('a[href*="/usuario/"]')) {
     if (a.dataset.sinCheck !== undefined || a.dataset.marcaCreador) continue
-    if (!nombres.has(usuarioDeEnlace(a.getAttribute('href')))) continue
+    const quien = usuarioDeEnlace(a.getAttribute('href'))
+    if (!nombres.has(quien)) continue
     // Sin texto aún (un esqueleto que se rellena luego), o solo la inicial de
     // la foto: se mira otra vez.
-    if (a.textContent.trim().length < 2) continue
+    const t = a.textContent.trim().toLowerCase()
+    if (t.length < 2) continue
+    // Solo si el enlace DICE su nombre (PINGU vio el check tras «1 post ›» en
+    // /creadores): un «Ver perfil» o «3 guías» que lleva a su perfil no lo lleva.
+    if (!t.includes(quien) && !(nombres.get(quien) && t.includes(nombres.get(quien)))) continue
     a.dataset.marcaCreador = '1'
     if (a.querySelector('.creador-check, .creador-check-mini') || a.parentElement?.querySelector(':scope > .creador-check')) continue
     const sitio = dondeVa(a)

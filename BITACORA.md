@@ -4,6 +4,22 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-12 (801) — PINGU-Claude (1563 — El check, solo junto al nombre; la chapa «Creador»)
+
+**Hecho**: al sacar las capturas del carrusel de Creadores salió que el check de
+`marca-creador.js` se ponía en CUALQUIER enlace a un perfil de creador con texto:
+en /creadores, tras «1 post ›». Ahora pide también `display_name` (clave
+`pd-creadores-2`) y solo lo pone si el texto del enlace lleva su nombre o su @.
+Y en la firma de arriba de una noticia firmada como creador, la chapa dice
+«Creador» y no parte en dos líneas en el móvil (la tarjeta del final sigue con
+«Creador de contenido»).
+
+**Ficheros**: `js/marca-creador.js`, `js/guia.js`, `css/guia.css`, `SCHEMA.md`,
+`novedades.json`. Pruebas: `test-tanda-1559-pantalla.mjs` y
+`test-tanda-1561-pantalla.mjs` (adaptadas).
+
+**Pendiente**: sin SQL.
+
 ## 2026-12-12 (800) — PINGU-Claude (1562 — El perfil en cuatro partes)
 
 **Hecho**: PINGU: «quizá me puedes hacer algo desde cero… todo lo que tenemos lo
