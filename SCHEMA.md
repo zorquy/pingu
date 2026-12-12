@@ -55231,6 +55231,24 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1564 — Cada catálogo, sus rarezas; la lupa busca por rareza
+
+- `js/rarezas-nombres.js`: `RAREZAS_JP` (clave como la escribe Scrydex →
+  rótulo; con letras entre paréntesis solo si su sello no las pinta),
+  `FORMAS_JP` + `formasDeRarezaJp(clave)` (las grafías guardadas: la AR también
+  «Illustration rare», la SAR «Special illustration rare»; con sus variantes de
+  mayúsculas) y `rarezaEnBusqueda(texto, market)` → `{ clave, resto, formas }`
+  si lo escrito ACABA en una rareza de ese catálogo (nombre, español o siglas:
+  SIR, IR, HR, RR… / AR, SAR, SR, CHR…; nunca una letra sola).
+- `js/mi-coleccion/filtros.js`: el grupo `rarity` lleva `mapaJp: 'RAREZAS_JP'`.
+- `js/mi-coleccion.js`: `mapaDeGrupo(g, market)` en `pintarGruposDelCatalogo`;
+  `variantesDeValor(clave, market)` (antes `flatMap(variantesDeValor)` le pasaba
+  el índice como segundo argumento); `podarFiltrosDelCatalogo()` y repintado de
+  los grupos en `cambiarVista` cuando cambia el mercado.
+- `js/buscar-cartas.js`: `buscarComoEnCartas` prueba primero con la rareza
+  como filtro (`in('rarity', formas)`) y lo que queda como nombre; si no sale
+  nada, sigue como antes. Lo usan la lupa (`buscador.js`) y Buscar.
+
 ## Tanda 1563 — El check, solo junto al nombre; la chapa «Creador»
 
 - `js/marca-creador.js`: `creadores()` devuelve un `Map` usuario → nombre

@@ -21,7 +21,7 @@ export const ENTRENADORES_ES = {
 
 export const CATEGORIAS_ES = { Pokemon: 'Pokémon', Trainer: 'Entrenador', Energy: 'Energía' }
 
-export { RAREZAS_ES, rarezaEs, rarezaDeCarta, rarezaCrudaDeCarta, formasDeRareza, marcaDeRarezaHtml, marcaDeCartaHtml } from './rarezas.js'
+export { RAREZAS_ES, RAREZAS_JP, formasDeRarezaJp, rarezaEs, rarezaDeCarta, rarezaCrudaDeCarta, formasDeRareza, marcaDeRarezaHtml, marcaDeCartaHtml } from './rarezas.js'
 import { rarezaEs as rarezaEsImpl } from './rarezas.js'
 
 const traducir = (tabla, valor) => {

@@ -103,7 +103,7 @@ export const FILTROS_CATALOGO = [
   { id: 'category', nombre: 'Tipo de carta', columna: 'category', mapa: 'CATEGORIAS_ES' },
   { id: 'types', nombre: 'Tipo de energía', columna: 'types', mapa: 'TIPOS_ES', array: true },
   { id: 'trainer_type', nombre: 'Tipo de entrenador', columna: 'trainer_type', mapa: 'ENTRENADORES_ES' },
-  { id: 'rarity', nombre: 'Rareza', columna: 'rarity', prefiere: 'rarity_en', mapa: 'RAREZAS_ES' },
+  { id: 'rarity', nombre: 'Rareza', columna: 'rarity', prefiere: 'rarity_en', mapa: 'RAREZAS_ES', mapaJp: 'RAREZAS_JP' },
 ]
 
 export function filtrosCatalogoVacios() {

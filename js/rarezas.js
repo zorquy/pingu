@@ -1,6 +1,6 @@
-import { rarezaEs, rarezaConocida, OTRAS_FORMAS, RAREZAS_ES, RAREZAS_SCRYDEX, rarezaDeCarta, rarezaCrudaDeCarta, formasDeRareza } from './rarezas-nombres.js'
+import { rarezaEs, rarezaConocida, OTRAS_FORMAS, RAREZAS_ES, RAREZAS_SCRYDEX, RAREZAS_JP, formasDeRarezaJp, rarezaDeCarta, rarezaCrudaDeCarta, formasDeRareza } from './rarezas-nombres.js'
 
-export { rarezaEs, rarezaConocida, rarezaDeCarta, rarezaCrudaDeCarta, formasDeRareza, RAREZAS_ES, RAREZAS_SCRYDEX }
+export { rarezaEs, rarezaConocida, rarezaDeCarta, rarezaCrudaDeCarta, formasDeRareza, RAREZAS_ES, RAREZAS_SCRYDEX, RAREZAS_JP, formasDeRarezaJp }
 
 const ESTRELLA = 'M12 3.2 14.2 8.9 20.3 9.3 15.6 13.2 17.1 19.2 12 15.9 6.9 19.2 8.4 13.2 3.7 9.3 9.8 8.9Z'
 const ESTRELLA_IZQ = 'M7 4.5 8.6 8.6 13 8.9 9.6 11.7 10.7 16 7 13.6 3.3 16 4.4 11.7 1 8.9 5.4 8.6Z'

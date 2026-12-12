@@ -33,6 +33,7 @@
     }
   ],
   "entradas": [
+    { "fecha": "2026-12-12", "tipo": "mejora", "texto": "Cada catálogo, sus rarezas: con el japonés, el filtro de Rareza enseña las japonesas (AR, SAR, SR, CHR…). Y ya puedes buscar por rareza: «Pikachu SAR» o «rara ilustración especial».", "enlace": "/cartas" },
     { "fecha": "2026-12-12", "tipo": "arreglo", "texto": "El check de creador ya solo sale junto al nombre, no en enlaces como «1 post».", "enlace": "/creadores" },
     { "fecha": "2026-12-12", "tipo": "mejora", "texto": "Los perfiles, desde cero: arriba solo quién eres, y debajo cuatro pestañas como la web (Colección, Aprender, Jugar y Comunidad), cada una con lo suyo. Tus tratos hechos salen a lo ancho, al abrir Colección.", "enlace": "/perfil" },
     { "fecha": "2026-12-11", "tipo": "nuevo", "texto": "Si eres del equipo y creador de contenido, puedes firmar una noticia como tuya: sale con tu nombre y cuenta en Creadores y en tu perfil.", "enlace": "/creadores" },

@@ -4,6 +4,29 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-12 (802) — PINGU-Claude (1564 — Cada catálogo, sus rarezas; la lupa busca por rareza)
+
+**Hecho**: PINGU: con el catálogo japonés, el filtro de Rareza de /cartas (y
+Buscar) enseñaba las occidentales. Ahora `RAREZAS_JP` (rarezas-nombres.js) da
+las japonesas (C, U, R, RR, RRR, AR, SR, SAR, UR, CHR, CSR, S, SSR, ACE, MUR,
+Promo) y `mapaDeGrupo` elige por catálogo; al cambiar de catálogo se quitan
+las rarezas puestas que el otro no tiene. Cada opción japonesa busca TODAS sus
+grafías (`formasDeRarezaJp`: la AR también como «Illustration rare», que es
+como la rellena TCGdex). Y la lupa y Buscar entienden una rareza al final de lo
+escrito («Pikachu SAR», «charizard sir», «rara ilustración especial»):
+`rarezaEnBusqueda` la convierte en filtro; si así no sale nada, se busca como
+antes. Las letras sueltas (C, U, R, S) no cuentan.
+
+**Ficheros**: `js/rarezas-nombres.js`, `js/rarezas.js`,
+`js/carta-traducciones.js`, `js/mi-coleccion.js`, `js/mi-coleccion/filtros.js`,
+`js/buscar-cartas.js`, `normas/catalogo.md`, `SCHEMA.md`, `novedades.json`.
+Prueba: `test-tanda-1564-pantalla.mjs`.
+
+**Pendiente**: sin SQL. No he podido mirar en la base real con qué grafías
+están guardadas las japonesas (Supabase no se alcanza desde aquí): si alguna
+opción sale vacía, `select rarity, count(*) from tcg_cards where market = 'JP'
+group by 1` dice cuál falta en `FORMAS_JP`.
+
 ## 2026-12-12 (801) — PINGU-Claude (1563 — El check, solo junto al nombre; la chapa «Creador»)
 
 **Hecho**: al sacar las capturas del carrusel de Creadores salió que el check de

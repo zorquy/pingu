@@ -11,7 +11,7 @@ import { normalizeSearch } from './tcgdex.js'
 import { tieneCJK, variantesDeMarcas } from './texto.js'
 import { rutaDeCarta, urlDeLogo, urlDeLogoPorPartes } from './carta-ruta.js'
 import { cadenaDeEscaneo, atributosDeEscaneo } from './escaneo-carta.js'
-import { rarezaEs, rarezaDeCarta, rarezaCrudaDeCarta, marcaDeCartaHtml, categoriaEs, tipoEs, entrenadorEs, faseEs, familiaDeBrillo, formasDeRareza, marcaDeRarezaHtml, CATEGORIAS_ES, TIPOS_ES, ENTRENADORES_ES, RAREZAS_ES } from './carta-traducciones.js'
+import { rarezaEs, rarezaDeCarta, rarezaCrudaDeCarta, marcaDeCartaHtml, categoriaEs, tipoEs, entrenadorEs, faseEs, familiaDeBrillo, formasDeRareza, marcaDeRarezaHtml, CATEGORIAS_ES, TIPOS_ES, ENTRENADORES_ES, RAREZAS_ES, RAREZAS_JP, formasDeRarezaJp } from './carta-traducciones.js'
 import { esDelTCG, padreDeColeccion, idsDeColeccion, plegarHermanos, registrarEpisodios, variacionSemanal, eraDeSet, nombreDeSet, nombreDeCarta, nombresDeCartaParaBuscar, logosDePago, deSetVisible } from './catalogo-series.js'
 import {
   IDIOMAS,
@@ -3224,13 +3224,26 @@ const filtrosCatalogo = filtrosCatalogoVacios()
 let ordenCatalogo = 'salida'
 let sentidoCatalogo = null
 
-const MAPAS = { CATEGORIAS_ES, TIPOS_ES, ENTRENADORES_ES, RAREZAS_ES }
+const MAPAS = { CATEGORIAS_ES, TIPOS_ES, ENTRENADORES_ES, RAREZAS_ES, RAREZAS_JP }
+
+// Cada catálogo, sus opciones (tanda 1564): el japonés tiene sus rarezas.
+const mapaDeGrupo = (g, market = mercado) => MAPAS[(market === 'JP' && g.mapaJp) || g.mapa] || {}
+
+// Al cambiar de catálogo, fuera lo que el nuevo no tiene: una SAR puesta en
+// el japonés dejaría el occidental filtrando por algo que no existe, sin
+// una opción visible para quitarla.
+function podarFiltrosDelCatalogo() {
+  for (const g of FILTROS_CATALOGO) {
+    const mapa = mapaDeGrupo(g)
+    for (const v of [...filtrosCatalogo[g.id]]) if (!(v in mapa)) filtrosCatalogo[g.id].delete(v)
+  }
+}
 
 function pintarGruposDelCatalogo() {
   const cuerpo = $('mcBuscarGrupos')
   if (!cuerpo) return
   meterEnLaHoja(cuerpo, FILTROS_CATALOGO.map((g) => {
-    const mapa = MAPAS[g.mapa] || {}
+    const mapa = mapaDeGrupo(g)
     const energia = claveEnLaHoja(g.id) === 'energia'
     const filas = EN_FILAS.has(g.id)
     const entradas = Object.entries(mapa)
@@ -3450,7 +3463,8 @@ function abrirEscaner() {
 let seleccion = null
 let turnoBusqueda = 0
 
-function variantesDeValor(clave) {
+function variantesDeValor(clave, market = mercado) {
+  if (market === 'JP' && clave in RAREZAS_JP) return formasDeRarezaJp(clave)
   const traducciones = [CATEGORIAS_ES, TIPOS_ES, ENTRENADORES_ES, RAREZAS_ES]
     .map((m) => m[clave])
     .filter((v) => v && v !== clave)
@@ -3467,7 +3481,7 @@ function opcionesDeBuscar({ filtros: fcat = null, market = mercado, sets = null,
     sets: sets || (() => setsPara(market)),
     filtrar: (q) => {
       for (const g of FILTROS_CATALOGO) {
-        const puestos = [...(fcat?.[g.id] || [])].flatMap(variantesDeValor)
+        const puestos = [...(fcat?.[g.id] || [])].flatMap((v) => variantesDeValor(v, market))
         if (!puestos.length) continue
         q = g.array ? q.overlaps(g.columna, puestos) : q.in(g.columna, puestos)
       }
@@ -5419,6 +5433,8 @@ async function cambiarVista(nuevo) {
   pintarVistas()
   prepararOpcionesDeFormulario()
   if (mercado === antes) return repintar()
+  podarFiltrosDelCatalogo()
+  pintarGruposDelCatalogo()
   todosLosSets = null
   erasAMano = null
   album = { set: null, cartas: [], pagina: 0, soloFaltan: false, split: album.split, vista: album.vista, idioma: '', sentido: album.sentido }

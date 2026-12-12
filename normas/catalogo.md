@@ -428,6 +428,13 @@
   `tcggo-precios`— copia el precio del día de las cartas que alguien
   TIENE. Si añades algo que le pida a TCGGO desde el navegador, pasa por
   el mismo patrón: freno propio y «se sirve lo que haya» cuando se gasta.
+- **Cada catálogo tiene SUS rarezas** (tanda 1564): el japonés no tiene
+  «Rara Ilustración Especial», tiene SAR. Un filtro de rareza con opciones
+  fijas las saca del mapa de SU catálogo (`mapaDeGrupo`, `mapaJp`) y busca
+  cada opción por todas sus grafías (`formasDeRarezaJp`), porque una misma
+  rareza llega escrita distinto según la fuente (Scrydex «Art Rare», TCGdex
+  «Illustration rare»). Al cambiar de catálogo, lo puesto que el otro no
+  tiene se quita: si no, filtra por algo invisible.
 - **De TCGGO se guarda solo lo que es «singles», y la rareza con UNA
   grafía** (tanda 644). Su `/cards` lista lo que VENDE (también sobres y
   cajas, con `type`), y escribe «rare» donde Scrydex escribía «Rare»: un

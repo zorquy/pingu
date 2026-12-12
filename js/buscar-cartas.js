@@ -1,6 +1,7 @@
 import { supabase } from './supabase.js'
 import { normalizeSearch } from './texto.js'
 import { esDelTCG, deSetVisible } from './catalogo-series.js'
+import { rarezaEnBusqueda } from './rarezas-nombres.js'
 import { entenderBusqueda, partirBusqueda, filtroDeNumero, conPrefijoPegado, prefijoSuelto, expansionEnBusqueda, tocaProbarExpansion } from './mi-coleccion/busqueda.js'
 
 // Ni TCG Pocket (694) ni las cartas de un set escondido (826).
@@ -80,6 +81,16 @@ export async function buscarPorIlustrador(texto, limite = 60, { columnas, market
 export async function buscarComoEnCartas(crudo, limite, { sets = [], ...opciones } = {}) {
   const leida = entenderBusqueda(crudo, sets)
   const texto = normalizeSearch(leida.texto)
+  // «Pikachu SAR» o «rara ilustración especial» (1564): la rareza va como
+  // filtro y lo que queda, como nombre. Si así no sale nada, se busca como
+  // se escribió, por si la palabra era parte del nombre.
+  const rareza = rarezaEnBusqueda(texto, opciones.market)
+  if (rareza) {
+    const filtrar = opciones.filtrar
+    const conRareza = { ...opciones, sets, setIds: leida.setIds, filtrar: (q) => (filtrar ? filtrar(q) : q).in('rarity', rareza.formas) }
+    const lista = await buscarCartas(rareza.resto, limite, conRareza)
+    if (lista.length) return { lista, porIlustrador: false, rareza: rareza.clave, leida: { ...leida, ...partirBusqueda(rareza.resto) } }
+  }
   let lista = await buscarCartas(texto, limite, { ...opciones, sets, setIds: leida.setIds })
   // «mew 151» puede ser el set o el Pokémon: si como set no hay nada, como nombre.
   if (!lista.length && leida.codigo) lista = await buscarCartas(normalizeSearch(crudo), limite, { ...opciones, sets })
