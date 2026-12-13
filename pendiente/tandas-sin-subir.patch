@@ -1,7 +1,7 @@
 From 986202c237e0dd295bf8d849b276f532525a36d4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 12 Dec 2026 20:35:16 +0000
-Subject: [PATCH 1/5] =?UTF-8?q?1563=20=E2=80=94=20El=20check,=20solo=20jun?=
+Subject: [PATCH 1/8] =?UTF-8?q?1563=20=E2=80=94=20El=20check,=20solo=20jun?=
  =?UTF-8?q?to=20al=20nombre;=20la=20chapa=20=C2=ABCreador=C2=BB?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -170,7 +170,7 @@ index 39ccc8d2..225c2400 100644
 From 939d29c1204a387e2bf0c410fbf686a518e55f86 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 12 Dec 2026 21:46:19 +0000
-Subject: [PATCH 2/5] =?UTF-8?q?1564:=20cada=20cat=C3=A1logo,=20sus=20rarez?=
+Subject: [PATCH 2/8] =?UTF-8?q?1564:=20cada=20cat=C3=A1logo,=20sus=20rarez?=
  =?UTF-8?q?as=20(japonesas=20en=20el=20filtro)=20y=20la=20lupa=20busca=20p?=
  =?UTF-8?q?or=20rareza?=
 MIME-Version: 1.0
@@ -549,7 +549,7 @@ index 225c2400..87526937 100644
 From 4b9b87cec1743949f3f9362541a6eba9d8d81a76 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 13 Dec 2026 00:16:44 +0000
-Subject: [PATCH 3/5] 1565: los logros del perfil, como en Steam
+Subject: [PATCH 3/8] 1565: los logros del perfil, como en Steam
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -1107,7 +1107,7 @@ index e4c69e0b..0d4b0759 100644
 From c73ce2c86d41c736107ac1e58a2aa7f37f8088a4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 13 Dec 2026 00:25:30 +0000
-Subject: [PATCH 4/5] 1566: Aprender con portadas y Jugar con los torneos en
+Subject: [PATCH 4/8] 1566: Aprender con portadas y Jugar con los torneos en
  filas
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -1519,7 +1519,7 @@ index ce4dc3e9..5dd36577 100644
 From c8bc0c89c2a8c5d689655bf219b179123c8e7cb6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 13 Dec 2026 00:45:06 +0000
-Subject: [PATCH 5/5] 1567: Comunidad sin bajar y los tratos una vez, con su
+Subject: [PATCH 5/8] 1567: Comunidad sin bajar y los tratos una vez, con su
  carita
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -2088,6 +2088,697 @@ index 0d4b0759..9f558ba0 100644
      <div class="tab-panel" id="ptab-conpokedoc"><div id="perfilConPokedoc"></div></div>
      <div class="tab-panel" id="ptab-foro">
        <h2 class="section-title">En el foro</h2>
+-- 
+2.43.0
+
+
+From 206e10f9fbeed743f28cba40a7eb085a81d3a95f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 13 Dec 2026 00:54:03 +0000
+Subject: [PATCH 6/8] 1568: el Glosario, por temas y plegado
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md         |  17 ++++++
+ SCHEMA.md           |  14 +++++
+ css/glosario.css    |  34 ++++++++++++
+ glosario.html       |   8 +--
+ js/glosario.js      | 122 ++++++++++++++++++++++----------------------
+ normas/comunidad.md |   4 ++
+ novedades.json      |   1 +
+ 7 files changed, 135 insertions(+), 65 deletions(-)
+
+diff --git a/BITACORA.md b/BITACORA.md
+index bbd3c04e..2cabe72c 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,23 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-13 (806) — PINGU-Claude (1568 — El Glosario, por temas y plegado)
++
++**Hecho**: PINGU dijo «adelante» a la propuesta. El Glosario (64 términos)
++medía 10.700 px en el móvil; ahora 4.400. `TEMAS` en `js/glosario.js` (Jugar ·
++Cartas · Torneos · Coleccionar, con su icono) y chips `#glosarioTemas` en vez
++del índice de letras; cada término es un `details.glosario-termino` (icono,
++nombre, inglés y la primera línea; al abrirlo, la explicación, el ejemplo,
++«También» y tres del mismo tema). Buscar abre lo que casa; sin nada, lo dice.
++`#id` abre ese término (la palabra de hoy enlaza así). En el PC, dos columnas.
++
++**Ficheros**: `js/glosario.js`, `glosario.html`, `css/glosario.css`,
++`normas/comunidad.md`, `SCHEMA.md`, `novedades.json`. Prueba:
++`test-tanda-1568-pantalla.mjs`; la 896, la 1144 y la 1039 dejan sus partes del
++glosario viejo en notas.
++
++**Pendiente**: sin SQL.
++
+ ## 2026-12-13 (805) — PINGU-Claude (1567 — Comunidad sin bajar; los tratos una vez, con su carita)
+ 
+ **Hecho**: Comunidad del perfil: «con PokeDoc» y «en el foro» son botones
+diff --git a/SCHEMA.md b/SCHEMA.md
+index fc52342b..8950de07 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55231,6 +55231,20 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
+ canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
+ jugadores con la migración 1438 en el PostgreSQL local.
+ 
++## Tanda 1568 — El Glosario, por temas y plegado
++
++- `js/glosario.js`: `TEMAS` [{ id, nombre, icono, ids }] y `temaDe(id)`;
++  `pintarGlosario` pinta `details.glosario-termino[data-tema]` con `summary`
++  (`.glosario-ico`, `.glosario-sum`, `.glosario-linea`) y `.glosario-cuerpo`
++  (`.glosario-def`, `.glosa-ejemplo`, `.glosario-otros`, `.glosario-rel`).
++  `pintarMandos(caja, lista, { temas, buscar })`: chips `[data-tema-ver]`,
++  filtro por tema y texto (abre lo que casa), `.glosario-vacio`, y
++  `abrirDeLaDireccion` con `hashchange`. Fuera el índice de letras y su
++  `marcarLetraActual`.
++- `glosario.html`: `#glosarioTemas` en lugar de `#glosarioLetras`; la cifra
++  «letras» pasa a «temas».
++- `css/glosario.css`: bloque «1568».
++
+ ## Tanda 1567 — Comunidad sin bajar; los tratos una vez, con su carita
+ 
+ - `js/cambios-hechos.js`: `CARITAS`, `caritaDe(rep)` → `{ clave, texto, pct }`
+diff --git a/css/glosario.css b/css/glosario.css
+index 8390cd4e..760aae6c 100644
+--- a/css/glosario.css
++++ b/css/glosario.css
+@@ -293,3 +293,37 @@
+ @media (min-width: 900px) and (max-width: 1099px) {
+   .glosario-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+ }
++
++/* ── 1568: por temas y plegado ──
++   Los chips de tema al lado del buscador (en el móvil, una fila que se
++   desliza); cada término es un <details>: su icono, el nombre y la primera
++   línea; al abrirlo, la explicación, el ejemplo y tres del mismo tema. En el
++   PC, dos columnas. */
++.glosario-temas { display: flex; gap: var(--e-xs); flex: 1 1 100%; overflow-x: auto; scrollbar-width: none; }
++.glosario-temas::-webkit-scrollbar { display: none; }
++.glosario-temas .chip-filtro { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; }
++.glosario-temas .chip-filtro b { opacity: 0.7; font-weight: 700; }
++.glosario-temas .chip-filtro[aria-pressed='true'] { background: var(--acento); color: var(--acento-texto); border-color: transparent; }
++.glosario-lista { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; columns: auto; }
++details.glosario-termino { display: block; padding: 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: none; }
++details.glosario-termino > summary { list-style: none; display: flex; align-items: center; gap: var(--e-sm); min-height: 56px; padding: var(--e-sm) 0; cursor: pointer; }
++details.glosario-termino > summary::-webkit-details-marker { display: none; }
++details.glosario-termino > summary::after { content: '▾'; flex: none; color: var(--text-dim); }
++details.glosario-termino[open] > summary::after { content: '▴'; }
++.glosario-ico { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: var(--radius-md); background: color-mix(in srgb, var(--acento) 15%, var(--white)); color: var(--acento); }
++.glosario-sum { flex: 1; min-width: 0; display: grid; gap: 1px; }
++.glosario-sum b { font-size: var(--t-md); font-family: var(--font-display); }
++.glosario-linea { color: var(--text-mid); font-size: var(--t-xs); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
++details.glosario-termino[open] .glosario-linea { display: none; }
++.glosario-cuerpo { display: grid; gap: var(--e-sm); padding: 0 0 var(--e-md) calc(34px + var(--e-sm)); }
++.glosario-rel { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
++.glosario-rel a { padding: 2px 10px; border: 1px solid var(--border-strong); border-radius: var(--radius-pill); font-size: var(--t-xs); text-decoration: none; }
++details.glosario-termino:target { margin: 0; padding: 0; background: none; }
++details.glosario-termino:target > summary .glosario-sum b { color: var(--acento); }
++.glosario-vacio { margin: var(--e-lg) 0; color: var(--text-mid); text-align: center; }
++@media (min-width: 900px) {
++  .glosario-temas { flex: 1 1 auto; justify-content: flex-end; }
++  .glosario-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--e-2xl); }
++  details.glosario-termino { padding: 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: none; }
++}
++.glosario-cuerpo .glosario-def { font-size: var(--t-sm); }
+diff --git a/glosario.html b/glosario.html
+index 9d8651c0..7253292c 100644
+--- a/glosario.html
++++ b/glosario.html
+@@ -153,7 +153,7 @@
+         <p class="banda-s-lema cab-lema">Las palabras del juego en español, en inglés y en jerga, con un ejemplo. En las guías y en el foro salen subrayadas con puntos: tócalas y sale aquí su definición.</p>
+         <div class="banda-s-cifras">
+           <span class="banda-s-cifra"><b id="glosarioNTerminos">—</b><small>términos</small></span>
+-          <span class="banda-s-cifra"><b id="glosarioNLetras">—</b><small>letras</small></span>
++          <span class="banda-s-cifra"><b id="glosarioNLetras">4</b><small>temas</small></span>
+         </div>
+       </div>
+     </section>
+@@ -162,10 +162,10 @@
+          medía 7.000 px seguidos. Lo pinta js/glosario.js. -->
+     <div class="glosario-mandos" id="glosarioMandos">
+       <input type="search" enterkeyhint="search" id="glosarioBuscar" placeholder="Busca un término" aria-label="Buscar en el glosario" autocomplete="off" />
+-      <nav class="glosario-letras" id="glosarioLetras" aria-label="Por letra"></nav>
++      <div class="glosario-temas" id="glosarioTemas" role="group" aria-label="Por tema"></div>
+     </div>
+-    <!-- 1143 (V3): como un diccionario, cada término abierto; en el PC las
+-         letras van en un índice pegado a la derecha (lo mueve el CSS). -->
++    <!-- 1568: por temas, cada término plegado (nombre y primera línea); en el
++         PC, en dos columnas. Lo pinta js/glosario.js. -->
+     <div class="glosario-lista" id="glosarioLista"></div>
+   </main>
+ 
+diff --git a/js/glosario.js b/js/glosario.js
+index 8ea5a155..e0e00805 100644
+--- a/js/glosario.js
++++ b/js/glosario.js
+@@ -3,6 +3,7 @@ import { escapeHtml } from './html.js'
+ import { GLOSARIO, formasDelGlosario, primerasApariciones } from './glosario-datos.js'
+ import { normalizeSearch } from './texto.js'
+ import { glosarioApagado } from './glosario-ajuste.js'
++import { icons } from './icons.js'
+ 
+ const POR_ID = new Map(GLOSARIO.map((g) => [g.id, g]))
+ const NO_ENTRAR = 'a, button, code, pre, h1, h2, h3, h4, .glosa, .glosa-pop, textarea, input, select'
+@@ -113,81 +114,80 @@ function abrir(b, { alPasar = false } = {}) {
+ // La letra por la que se ordena un término (sin acento: «Ñ» y «N» van juntas).
+ export const letraDe = (termino) => normalizeSearch(termino).charAt(0).toUpperCase()
+ 
++// LOS TEMAS (tanda 1568, PINGU eligió los recomendados: «Jugar · Cartas ·
++// Torneos · Coleccionar»). 64 términos seguidos medían 10.700 px en el móvil;
++// por temas y cada uno PLEGADO (su nombre y la primera línea; al tocarlo, lo
++// demás) caben en unas tres pantallas. Un término nuevo va en su tema aquí;
++// el que no está, cae en «Jugar».
++export const TEMAS = [
++  { id: 'jugar', nombre: 'Jugar', icono: 'zap', ids: ['activo', 'banca', 'premio', 'ko', 'retirar', 'mulligan', 'basico', 'evolucion', 'brick', 'checkmate', 'donk', 'whiff', 'misplay', 'gust', 'outs', 'wincon', 'stall', 'chip', 'ohko', 'tempo', 'setup', 'sack', 'deckout', 'lock', 'snipe', 'salir'] },
++  { id: 'cartas', nombre: 'Cartas', icono: 'layers', ids: ['entrenador', 'partidario', 'objeto', 'estadio', 'herramienta', 'ex', 'tech', 'consistencia', 'motor'] },
++  { id: 'torneos', nombre: 'Torneos', icono: 'trophy', ids: ['formato', 'marca', 'rotacion', 'meta', 'decklist', 'suizo', 'topcut', 'tcglive', 'matchup', 'mirror', 'bo3'] },
++  { id: 'coleccionar', nombre: 'Coleccionar', icono: 'gem', ids: ['sir', 'ir', 'reverse', 'holo', 'fullart', 'nm', 'gradeo', 'setmaestro', 'secreta', 'binder', 'chase', 'pullrate', 'godpack', 'hit', 'bulk', 'fundas', 'sellado'] },
++]
++export const temaDe = (id) => TEMAS.find((t) => t.ids.includes(id)) || TEMAS[0]
++
+ export function pintarGlosario(caja) {
+   const lista = [...GLOSARIO].sort((a, b) => a.termino.localeCompare(b.termino, 'es'))
+-  let letra = ''
+   caja.innerHTML = lista.map((g) => {
+-    const l = letraDe(g.termino)
+-    const titulo = l !== letra ? `<h2 class="glosario-letra" id="letra-${l}">${l}</h2>` : ''
+-    letra = l
++    const tema = temaDe(g.id)
+     const vistos = new Set([normalizeSearch(g.termino), normalizeSearch(g.en || '')])
+     const otros = g.alias.filter((a) => { const k = normalizeSearch(a); if (vistos.has(k)) return false; vistos.add(k); return true })
+-    return `${titulo}
+-    <article class="glosario-termino" id="${escapeHtml(g.id)}" data-letra="${l}">
+-      <h3>${escapeHtml(g.termino)}${g.en && normalizeSearch(g.en) !== normalizeSearch(g.termino) ? ` <span class="glosario-en" lang="en">${escapeHtml(g.en)}</span>` : ''}</h3>
+-      <p class="glosario-def">${escapeHtml(g.def)}</p>
+-      ${g.ejemplo ? `<p class="glosa-ejemplo">${escapeHtml(g.ejemplo)}</p>` : ''}
+-      ${otros.length ? `<p class="glosario-otros">También: ${otros.map((a) => escapeHtml(a)).join(', ')}</p>` : ''}
+-    </article>`
++    const relacionados = tema.ids.filter((x) => x !== g.id && POR_ID.has(x)).slice(0, 3).map((x) => POR_ID.get(x))
++    return `
++    <details class="glosario-termino" id="${escapeHtml(g.id)}" data-letra="${letraDe(g.termino)}" data-tema="${tema.id}">
++      <summary>
++        <span class="glosario-ico" aria-hidden="true">${icons[tema.icono]?.(16) || ''}</span>
++        <span class="glosario-sum"><b>${escapeHtml(g.termino)}${g.en && normalizeSearch(g.en) !== normalizeSearch(g.termino) ? ` <span class="glosario-en" lang="en">${escapeHtml(g.en)}</span>` : ''}</b><span class="glosario-linea">${escapeHtml(g.def)}</span></span>
++      </summary>
++      <div class="glosario-cuerpo">
++        <p class="glosario-def">${escapeHtml(g.def)}</p>
++        ${g.ejemplo ? `<p class="glosa-ejemplo">${escapeHtml(g.ejemplo)}</p>` : ''}
++        ${otros.length ? `<p class="glosario-otros">También: ${otros.map((a) => escapeHtml(a)).join(', ')}</p>` : ''}
++        ${relacionados.length ? `<p class="glosario-rel">${relacionados.map((r) => `<a href="#${escapeHtml(r.id)}">${escapeHtml(r.termino)}</a>`).join('')}</p>` : ''}
++      </div>
++    </details>`
+   }).join('')
+ }
+ 
+-export function pintarMandos(caja, lista, { letras, buscar }) {
+-  const presentes = [...new Set([...GLOSARIO].map((g) => letraDe(g.termino)))].sort()
+-  letras.innerHTML = presentes.map((l) => `<a href="#letra-${l}">${l}</a>`).join('')
++// Abre el término de la dirección (#sir) o de un enlace de dentro, y lo enseña.
++function abrirDeLaDireccion(lista) {
++  const id = decodeURIComponent(location.hash.slice(1))
++  const d = id && lista.querySelector(`details.glosario-termino[id="${CSS.escape(id)}"]`)
++  if (!d) return
++  d.hidden = false
++  d.open = true
++  requestAnimationFrame(() => d.scrollIntoView({ block: 'start' }))
++}
++
++export function pintarMandos(caja, lista, { temas, buscar }) {
++  const cuenta = (id) => GLOSARIO.filter((g) => temaDe(g.id).id === id).length
++  temas.innerHTML = `<button type="button" class="chip-filtro" data-tema-ver="" aria-pressed="true">Todos <b>${GLOSARIO.length}</b></button>${TEMAS.map((t) => `<button type="button" class="chip-filtro" data-tema-ver="${t.id}" aria-pressed="false">${icons[t.icono]?.(14) || ''}${escapeHtml(t.nombre)} <b>${cuenta(t.id)}</b></button>`).join('')}`
++  let tema = ''
+   const filtrar = () => {
+     const q = normalizeSearch(buscar.value.trim())
+     for (const d of lista.querySelectorAll('.glosario-termino')) {
+       const g = POR_ID.get(d.id)
+-      const casa = !q || normalizeSearch([g.termino, g.en, ...g.alias, g.def].join(' ')).includes(q)
++      const casa = (!q || normalizeSearch([g.termino, g.en, ...g.alias, g.def].join(' ')).includes(q)) && (!tema || d.dataset.tema === tema)
+       d.hidden = !casa
++      // Buscando, lo que casa se abre: es lo que se quería leer.
++      if (q) d.open = casa
+     }
+-    for (const h of lista.querySelectorAll('.glosario-letra')) h.hidden = !lista.querySelector(`.glosario-termino[data-letra="${h.id.slice(6)}"]:not([hidden])`)
+-    for (const a of letras.querySelectorAll('a')) {
+-      const vacia = !lista.querySelector(`.glosario-termino[data-letra="${a.textContent}"]:not([hidden])`)
+-      a.classList.toggle('glosario-letra-vacia', vacia)
+-      a.classList.toggle('disabled', vacia)
+-      if (vacia) a.setAttribute('aria-disabled', 'true')
+-      else a.removeAttribute('aria-disabled')
+-    }
+-  }
+-  buscar.addEventListener('input', filtrar)
+-  marcarLetraActual(lista, letras)
+-}
+-
+-function marcarLetraActual(lista, letras) {
+-  if (typeof IntersectionObserver === 'undefined') return
+-  const titulos = [...lista.querySelectorAll('.glosario-letra')]
+-  const poner = (l) => {
+-    for (const a of letras.querySelectorAll('a')) {
+-      const es = a.textContent === l
+-      a.classList.toggle('glosario-letra-actual', es)
+-      if (es) a.setAttribute('aria-current', 'true')
+-      else a.removeAttribute('aria-current')
+-    }
++    const vacio = lista.querySelector('.glosario-vacio')
++    const nada = !lista.querySelector('.glosario-termino:not([hidden])')
++    if (nada && !vacio) lista.insertAdjacentHTML('beforeend', '<p class="glosario-vacio">No hay ningún término así. Prueba con otra palabra o en «Todos».</p>')
++    if (!nada) vacio?.remove()
+   }
+-  let tocada = 0
+-  const marcar = () => {
+-    if (Date.now() - tocada < 800) return
+-    const tope = 180
+-    const izquierda = Math.min(...titulos.filter((h) => !h.hidden).map((h) => h.getBoundingClientRect().left))
+-    let actual = titulos[0]
+-    for (const h of titulos) {
+-      const r = h.getBoundingClientRect()
+-      if (!h.hidden && Math.abs(r.left - izquierda) < 8 && r.top <= tope) actual = h
+-    }
+-    poner(actual?.id.slice(6))
+-  }
+-  letras.addEventListener('click', (e) => {
+-    const a = e.target.closest('a')
+-    if (!a || a.classList.contains('disabled')) return
+-    tocada = Date.now()
+-    poner(a.textContent)
++  temas.addEventListener('click', (e) => {
++    const b = e.target.closest('[data-tema-ver]')
++    if (!b) return
++    tema = b.dataset.temaVer
++    for (const x of temas.querySelectorAll('[data-tema-ver]')) x.setAttribute('aria-pressed', String(x === b))
++    filtrar()
+   })
+-  const obs = new IntersectionObserver(marcar, { rootMargin: '-120px 0px -40% 0px' })
+-  titulos.forEach((h) => obs.observe(h))
+-  window.addEventListener('scroll', () => requestAnimationFrame(marcar), { passive: true })
+-  marcar()
++  buscar.addEventListener('input', filtrar)
++  window.addEventListener('hashchange', () => abrirDeLaDireccion(lista))
++  abrirDeLaDireccion(lista)
+ }
+ 
+ export function palabraDelDia(fecha = new Date(), lista = GLOSARIO) {
+@@ -215,7 +215,7 @@ if (typeof document !== 'undefined' && document.getElementById('glosarioLista'))
+   pintarGlosario(lista)
+   const poner = (id, n) => { const el = document.getElementById(id); if (el) el.textContent = String(n) }
+   poner('glosarioNTerminos', GLOSARIO.length)
+-  poner('glosarioNLetras', new Set(GLOSARIO.map((g) => letraDe(g.termino))).size)
++  poner('glosarioNLetras', TEMAS.length)
+   void pintarHoy(document.getElementById('glosarioHoy')).catch(() => {})
+-  if (document.getElementById('glosarioLetras')) pintarMandos(document.getElementById('glosarioMandos'), lista, { letras: document.getElementById('glosarioLetras'), buscar: document.getElementById('glosarioBuscar') })
++  if (document.getElementById('glosarioTemas')) pintarMandos(document.getElementById('glosarioMandos'), lista, { temas: document.getElementById('glosarioTemas'), buscar: document.getElementById('glosarioBuscar') })
+ }
+diff --git a/normas/comunidad.md b/normas/comunidad.md
+index 9d7e859d..33ef2655 100644
+--- a/normas/comunidad.md
++++ b/normas/comunidad.md
+@@ -533,6 +533,10 @@
+   Logros (`admin/js/logros-admin.js`, 1118), y se dan o quitan a mano solo
+   por `admin_logro_dar` / `admin_logro_quitar`, que mueven su XP y lo apuntan
+   en `logros_a_mano`: no escribas `achievements` de otra persona a pelo.
++- **El Glosario va por temas y cada término plegado** (tanda 1568): `TEMAS`
++  en `js/glosario.js` (Jugar · Cartas · Torneos · Coleccionar). Un término
++  nuevo en `glosario-datos.js` se apunta también en su tema; la 1568 lo
++  vigila (sin tema cae en «Jugar»). Un enlace a `#id` abre ese término.
+ - **Comunidad, en el perfil, sin bajar** (tanda 1567): las cifras «con
+   PokeDoc» y «en el foro» son botones (`[data-com-ver]`, `verEnComunidad` en
+   `js/perfil-pestanias.js`) y debajo se ve una cosa; el foro (`foro-actividad.js`)
+diff --git a/novedades.json b/novedades.json
+index 5f6604e6..7f111e4f 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,7 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2026-12-13", "tipo": "mejora", "texto": "El Glosario, por temas (Jugar, Cartas, Torneos y Coleccionar) y cada palabra plegada: ves el nombre y la primera línea, y al tocarla, la explicación y su ejemplo.", "enlace": "/glosario" },
+     { "fecha": "2026-12-13", "tipo": "mejora", "texto": "En los perfiles, cómo le han ido los tratos a alguien se ve con una carita de color, de verde a rojo; al tocarla salen todos sus tratos. Y en Comunidad, lo que ha hecho con PokeDoc y lo del foro se ven tocando sus cifras, sin bajar.", "enlace": "/perfil" },
+     { "fecha": "2026-12-13", "tipo": "mejora", "texto": "En los perfiles, las guías salen con su portada (y en el tuyo, Editar en el «⋯» de cada una), y los torneos jugados como en Torneos: fecha, logo, tu puesto y quién ganó, con los últimos 3 a la vista.", "enlace": "/perfil" },
+     { "fecha": "2026-12-13", "tipo": "mejora", "texto": "Los logros de tu perfil, más visuales: una barra con lo que llevas, tus medallas en fila y las que te faltan con su dibujo en gris. «Ver todos» te dice qué hay que hacer para cada una y cuánta gente la tiene.", "enlace": "/perfil" },
+-- 
+2.43.0
+
+
+From f185e987a8500d1ee31db2120fe66c15b4d25894 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 13 Dec 2026 01:12:02 +0000
+Subject: [PATCH 7/8] 1569: avisos con caras y cartas
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md           | 21 +++++++++++++++
+ SCHEMA.md             | 12 +++++++++
+ css/avisos-pagina.css | 14 ++++++++++
+ css/perfil.css        |  5 ++++
+ js/avisos-caras.js    | 59 +++++++++++++++++++++++++++++++++++++++++++
+ js/avisos-grupos.js   |  2 +-
+ js/avisos.js          |  1 +
+ normas/comunidad.md   |  6 +++++
+ novedades.json        |  1 +
+ 9 files changed, 120 insertions(+), 1 deletion(-)
+ create mode 100644 js/avisos-caras.js
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 2cabe72c..c38e5662 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,27 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-13 (807) — PINGU-Claude (1569 — Avisos con caras y cartas)
++
++**Hecho**: la B de la propuesta. `js/avisos-caras.js` (`ponerCaras`, desde
++`avisos.js` tras cada pintado): de cada fila saca el usuario (`/usuario/<x>`
++del enlace o, en los tipos que empiezan por el nombre, la primera palabra del
++título) y la carta (`?carta=` / `/carta?id=`), pregunta en DOS consultas
++(`user_profiles` por `username`, `tcg_cards` por `id`) y pone la foto o la
++carta donde estaba el icono, que pasa a una chapita en la esquina. Donde hay
++algo que hacer, su píldora: Proponer (cruces), Ir a mi mesa (partida), Ver
++perfil (te sigue), Ver (tienda). `filaDeGrupo` lleva `data-tipo` y `data-n`.
++De paso: en /perfil (móvil) el texto de la franja de Cambios se metía debajo de
++«Tus cambios» (lo cazaba la 1233); ahora parte en su caja.
++
++**Ficheros**: `js/avisos-caras.js` (nuevo), `js/avisos.js`,
++`js/avisos-grupos.js`, `css/avisos-pagina.css`, `css/perfil.css`,
++`normas/comunidad.md`, `SCHEMA.md`, `novedades.json`. Prueba:
++`test-tanda-1569-pantalla.mjs`.
++
++**Pendiente**: sin SQL. La 1233 sigue roja en /torneos (las losas del
++destacado) y /cartas (el selector de catálogo contra «Filtros»): ya lo estaba.
++
+ ## 2026-12-13 (806) — PINGU-Claude (1568 — El Glosario, por temas y plegado)
+ 
+ **Hecho**: PINGU dijo «adelante» a la propuesta. El Glosario (64 términos)
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 8950de07..04dda02c 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55231,6 +55231,18 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
+ canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
+ jugadores con la migración 1438 en el PostgreSQL local.
+ 
++## Tanda 1569 — Avisos con caras y cartas
++
++- `js/avisos-caras.js` (nuevo): `pistasDeAviso({ tipo, titulo, link, n })` →
++  `{ usuario, carta }`; `accionDeAviso(tipo)`; `ponerCaras(lista)` marca cada
++  `.nav-bell-item` con `data-caras`, añade `.av-accion` y, con lo que contesten
++  `user_profiles` (`username, avatar_url`) y `tcg_cards` (`id, market,
++  image_path`), mete `img.av-cara` / `img.av-carta` en `.av-ico.av-con-foto`.
++- `js/avisos-grupos.js` `filaDeGrupo`: `data-tipo` y `data-n`.
++- `js/avisos.js`: tras `vestirFilas`, `import('./avisos-caras.js')`.
++- `css/avisos-pagina.css`: bloque «1569». `css/perfil.css`: `.pt-rep-t`
++  parte el texto (no se mete bajo `.pt-accion`).
++
+ ## Tanda 1568 — El Glosario, por temas y plegado
+ 
+ - `js/glosario.js`: `TEMAS` [{ id, nombre, icono, ids }] y `temaDe(id)`;
+diff --git a/css/avisos-pagina.css b/css/avisos-pagina.css
+index c25b5a7d..64ab8a4c 100644
+--- a/css/avisos-pagina.css
++++ b/css/avisos-pagina.css
+@@ -113,3 +113,17 @@
+   }
+   .av-cab.banda-s .banda-s-cifras { flex-wrap: nowrap; }
+ }
++
++/* ── 1569: avisos con caras y cartas ──
++   La foto de quién o la carta va donde estaba el icono, y el icono del tipo
++   pasa a una chapita en su esquina. La píldora de lo que se puede hacer, a la
++   derecha (la fila entera ya es el enlace). */
++.nav-bell-item:has(.av-con-foto) { grid-template-columns: 42px minmax(0, 1fr); }
++.av-ico.av-con-foto { position: relative; width: 42px; height: 42px; border-radius: 50%; background: none; overflow: visible; }
++.av-ico.av-con-foto > img { width: 42px; height: 42px; object-fit: cover; border-radius: 50%; }
++.av-ico.av-con-foto > img.av-carta { width: 32px; height: 44px; border-radius: 4px; box-shadow: 0 2px 6px rgb(0 0 0 / 30%); }
++.av-ico.av-con-foto > svg { position: absolute; right: -4px; bottom: -4px; width: 20px; height: 20px; padding: 3px; border-radius: 50%; background: var(--tag); color: var(--white); box-shadow: 0 0 0 2px var(--white); }
++.nav-bell-item:has(.av-accion) { grid-template-columns: auto minmax(0, 1fr) auto; }
++.nav-bell-item:has(.av-ico) > .av-accion { grid-column: 3; grid-row: 1 / span 3; align-self: center; padding: 5px 12px; border-radius: var(--radius-pill); background: var(--navy); color: var(--white); font-size: var(--t-xs); font-weight: 700; white-space: nowrap; }
++:root[data-theme='dark'] .nav-bell-item:has(.av-ico) > .av-accion { color: #0b1219; }
++.nav-bell-item:has(.av-ico) > .av-accion:only-child { display: none; }
+diff --git a/css/perfil.css b/css/perfil.css
+index dfcbfd8a..ae787227 100644
+--- a/css/perfil.css
++++ b/css/perfil.css
+@@ -3007,3 +3007,8 @@ button.foro-act-cifra[aria-pressed='true'] { border-color: var(--g-comunidad, va
+ .pt-hoja-dicho { font-size: var(--t-xs); font-weight: 700; color: var(--success); }
+ .pt-hoja-dicho[data-dicho='problema'] { color: var(--danger); }
+ .pt-hoja-fila .cv-valorar { flex-basis: 100%; }
++/* 1569: en el móvil «Nuevo en los cambios» se metía debajo de «Tus cambios»
++   (la 1233 lo cazaba): el texto parte en su caja en vez de salirse. */
++.pt-rep-t { grid-template-columns: minmax(0, 1fr); }
++.pt-rep-t b, .pt-rep-t small { min-width: 0; overflow-wrap: anywhere; }
++.pt-rep-boton { overflow: hidden; }
+diff --git a/js/avisos-caras.js b/js/avisos-caras.js
+new file mode 100644
+index 00000000..006262c7
+--- /dev/null
++++ b/js/avisos-caras.js
+@@ -0,0 +1,59 @@
++// Los avisos con caras y cartas (tanda 1569, PINGU dijo «adelante» a la B:
++// «que salga quién (su foto) o qué (la carta)»). Un aviso no guarda quién lo
++// hizo ni de qué carta habla: solo su título y su enlace. De ahí se saca: el
++// usuario de `/usuario/<nombre>` o, en los que empiezan por el nombre («Misty
++// ha respondido…»), la primera palabra; la carta, de `?carta=` o `/carta?id=`.
++// Dos consultas para toda la página; lo que no casa se queda con su icono,
++// que pasa a la esquina cuando hay cara o carta. Y donde hay algo que hacer
++// de un toque, su píldora (la fila entera ya es el enlace).
++import { supabase } from './supabase.js'
++import { escapeHtml } from './html.js'
++import { urlDeImagen } from './carta-ruta.js'
++
++// Los tipos cuyo título empieza por quien lo hizo.
++const NOMBRE_DELANTE = new Set(['forum_reply', 'comment_reply', 'guide_comment', 'new_follower', 'forum_mention', 'mention', 'forum_reaction', 'guide_suggestion'])
++
++// Puro: lo que se puede sacar de un aviso.
++export function pistasDeAviso({ tipo = '', titulo = '', link = '', n = 1 } = {}) {
++  const l = String(link || '')
++  const usuarioEnlace = l.match(/\/usuario\/([^/?#]+)/)?.[1]
++  const usuarioTitulo = Number(n) === 1 && NOMBRE_DELANTE.has(tipo) ? String(titulo).match(/^([\p{L}\p{N}_.-]{2,30})\s/u)?.[1] : null
++  const carta = l.match(/[?&]carta=([^&#]+)/)?.[1] || l.match(/\/carta\?id=([^&#]+)/)?.[1] || null
++  return {
++    usuario: usuarioEnlace ? decodeURIComponent(usuarioEnlace) : usuarioTitulo || null,
++    carta: carta ? decodeURIComponent(carta) : null,
++  }
++}
++
++// Puro: la píldora de lo que se puede hacer, o null.
++const ACCIONES = { trade_match: 'Proponer', trade_match_seguido: 'Proponer', trade_busca: 'Proponer', torneo_partida: 'Ir a mi mesa', new_follower: 'Ver perfil', tienda_la_tiene: 'Ver' }
++export const accionDeAviso = (tipo) => ACCIONES[tipo] || null
++
++export async function ponerCaras(lista) {
++  if (!lista) return
++  const filas = [...lista.querySelectorAll('.nav-bell-item:not([data-caras])')]
++  if (!filas.length) return
++  const pistas = filas.map((f) => {
++    f.dataset.caras = '1'
++    const accion = accionDeAviso(f.dataset.tipo)
++    if (accion && !f.querySelector('.av-accion')) f.insertAdjacentHTML('beforeend', `<span class="av-accion" aria-hidden="true">${escapeHtml(accion)}</span>`)
++    return pistasDeAviso({ tipo: f.dataset.tipo, titulo: f.querySelector('.nav-bell-item-title')?.firstChild?.textContent || '', link: f.getAttribute('href'), n: f.dataset.n })
++  })
++  const usuarios = [...new Set(pistas.map((p) => p.usuario).filter(Boolean))].slice(0, 60)
++  const cartas = [...new Set(pistas.map((p) => p.carta).filter(Boolean))].slice(0, 60)
++  const [{ data: gente }, { data: fotos }] = await Promise.all([
++    usuarios.length ? supabase.from('user_profiles').select('username, avatar_url').in('username', usuarios) : { data: [] },
++    cartas.length ? supabase.from('tcg_cards').select('id, market, image_path').in('id', cartas) : { data: [] },
++  ]).catch(() => [{ data: [] }, { data: [] }])
++  const cara = new Map((gente || []).filter((p) => p.avatar_url).map((p) => [p.username.toLowerCase(), p.avatar_url]))
++  const foto = new Map((fotos || []).map((c) => [c.id, urlDeImagen(c.image_path, 'low', c.market)]).filter(([, u]) => u))
++  filas.forEach((f, i) => {
++    const p = pistas[i]
++    const ico = f.querySelector('.av-ico')
++    if (!ico) return
++    const img = (p.carta && foto.get(p.carta)) ? { src: foto.get(p.carta), clase: 'av-carta' } : (p.usuario && cara.get(p.usuario.toLowerCase())) ? { src: cara.get(p.usuario.toLowerCase()), clase: 'av-cara' } : null
++    if (!img) return
++    ico.classList.add('av-con-foto')
++    ico.insertAdjacentHTML('afterbegin', `<img class="${img.clase}" src="${escapeHtml(img.src)}" alt="" loading="lazy" onerror="this.parentElement.classList.remove('av-con-foto');this.remove()">`)
++  })
++}
+diff --git a/js/avisos-grupos.js b/js/avisos-grupos.js
+index cc0bb8ec..fbcfa544 100644
+--- a/js/avisos-grupos.js
++++ b/js/avisos-grupos.js
+@@ -94,7 +94,7 @@ const etiquetaDeSeccion = (tipo) => {
+ // Una fila es un GRUPO: al pulsarla se marcan leídos todos los suyos.
+ function filaDeGrupo(g) {
+   return `
+-    <a class="nav-bell-item${g.leido ? '' : ' unread'}" href="${escapeHtml(g.link || '#')}" data-notif-id="${escapeHtml(g.ids[0])}" data-notif-ids="${escapeHtml(g.ids.join(','))}">
++    <a class="nav-bell-item${g.leido ? '' : ' unread'}" href="${escapeHtml(g.link || '#')}" data-notif-id="${escapeHtml(g.ids[0])}" data-notif-ids="${escapeHtml(g.ids.join(','))}" data-tipo="${escapeHtml(g.tipo || '')}" data-n="${g.n}">
+       <span class="nav-bell-item-title">${escapeHtml(g.titulo)}${g.n > 1 ? ` <span class="nav-bell-cuenta">${g.n}</span>` : ''}${etiquetaDeSeccion(g.tipo)}</span>
+       ${g.cuerpo ? `<span class="nav-bell-item-body">${escapeHtml(g.cuerpo)}</span>` : ''}
+       <span class="nav-bell-item-date">${timeAgo(g.fecha)}</span>
+diff --git a/js/avisos.js b/js/avisos.js
+index 0ae735e4..e13629ac 100644
+--- a/js/avisos.js
++++ b/js/avisos.js
+@@ -82,6 +82,7 @@ export async function montar() {
+     const visibles = avisos.filter((a) => casaConChip(a, activo))
+     lista.innerHTML = visibles.length ? tramosHtml(visibles, { porTramo: true, meses: true }) : seAcabo ? vacioHtml(activo) : ''
+     vestirFilas(lista)
++    import('./avisos-caras.js').then((m) => m.ponerCaras(lista)).catch(() => {})
+     const nSin = document.getElementById('avNSinLeer')
+     if (nSin) {
+       nSin.textContent = String(cuentas.todos || 0)
+diff --git a/normas/comunidad.md b/normas/comunidad.md
+index 33ef2655..e0a8b463 100644
+--- a/normas/comunidad.md
++++ b/normas/comunidad.md
+@@ -533,6 +533,12 @@
+   Logros (`admin/js/logros-admin.js`, 1118), y se dan o quitan a mano solo
+   por `admin_logro_dar` / `admin_logro_quitar`, que mueven su XP y lo apuntan
+   en `logros_a_mano`: no escribas `achievements` de otra persona a pelo.
++- **Un aviso enseña quién o qué con lo que YA lleva** (tanda 1569,
++  `js/avisos-caras.js`): la tabla no guarda el autor ni la carta, así que la
++  cara sale del usuario de `/usuario/<nombre>` (o del principio del título en
++  los tipos de `NOMBRE_DELANTE`) y la carta de `?carta=` / `/carta?id=`. Un
++  aviso nuevo que quiera cara o carta lleva ese enlace. Las píldoras de acción
++  (`ACCIONES`) son texto dentro del enlace de la fila, no botones aparte.
+ - **El Glosario va por temas y cada término plegado** (tanda 1568): `TEMAS`
+   en `js/glosario.js` (Jugar · Cartas · Torneos · Coleccionar). Un término
+   nuevo en `glosario-datos.js` se apunta también en su tema; la 1568 lo
+diff --git a/novedades.json b/novedades.json
+index 7f111e4f..a193f243 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,7 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2026-12-13", "tipo": "mejora", "texto": "Tus avisos, con caras y cartas: sale la foto de quien te sigue o te responde, o la carta de la que habla, y un botón para lo que puedes hacer ahí mismo (Proponer, Ir a mi mesa…).", "enlace": "/avisos" },
+     { "fecha": "2026-12-13", "tipo": "mejora", "texto": "El Glosario, por temas (Jugar, Cartas, Torneos y Coleccionar) y cada palabra plegada: ves el nombre y la primera línea, y al tocarla, la explicación y su ejemplo.", "enlace": "/glosario" },
+     { "fecha": "2026-12-13", "tipo": "mejora", "texto": "En los perfiles, cómo le han ido los tratos a alguien se ve con una carita de color, de verde a rojo; al tocarla salen todos sus tratos. Y en Comunidad, lo que ha hecho con PokeDoc y lo del foro se ven tocando sus cifras, sin bajar.", "enlace": "/perfil" },
+     { "fecha": "2026-12-13", "tipo": "mejora", "texto": "En los perfiles, las guías salen con su portada (y en el tuyo, Editar en el «⋯» de cada una), y los torneos jugados como en Torneos: fecha, logo, tu puesto y quién ganó, con los últimos 3 a la vista.", "enlace": "/perfil" },
+-- 
+2.43.0
+
+
+From db15d4a856e5da79a5b38643574c3ddc700a583d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 13 Dec 2026 01:19:46 +0000
+Subject: [PATCH 8/8] =?UTF-8?q?1570:=20nada=20se=20pisa=20en=20el=20m?=
+ =?UTF-8?q?=C3=B3vil=20(Filtros=20de=20Expansiones=20y=20las=20losas=20del?=
+ =?UTF-8?q?=20torneo)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md          | 15 +++++++++++++++
+ SCHEMA.md            |  9 +++++++++
+ css/mi-coleccion.css |  3 +++
+ css/torneos.css      |  3 +++
+ js/mi-coleccion.js   |  4 +++-
+ novedades.json       |  1 +
+ 6 files changed, 34 insertions(+), 1 deletion(-)
+
+diff --git a/BITACORA.md b/BITACORA.md
+index c38e5662..c24e6bd1 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,21 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-13 (808) — PINGU-Claude (1570 — Nada se pisa en el móvil: «Filtros» de Expansiones y las losas del torneo)
++
++**Hecho**: la 1233 (nada se pisa a 390 px) llevaba roja desde antes de la
++1563 en /cartas y /torneos. En /cartas, el botón «Filtros» de Expansiones
++(`#mcEstanteriaOrdenAbrir`) es de solo icono en el móvil, pero `pintarIconos`
++veía la flechita (`.mc-boton-v`) y no le ponía el suyo: quedaba un círculo con
++«Filtros» saliéndose. Ahora no cuenta esa flechita y en el móvil se ven solo el
++icono (el texto sigue para el lector). En /torneos, «Sáb 26» se salía 6 px de su
++losa en el destacado: las losas pueden encoger y el texto se corta con «…».
++
++**Ficheros**: `js/mi-coleccion.js`, `css/mi-coleccion.css`, `css/torneos.css`,
++`SCHEMA.md`, `novedades.json`. Prueba: la 1233, verde entera.
++
++**Pendiente**: sin SQL.
++
+ ## 2026-12-13 (807) — PINGU-Claude (1569 — Avisos con caras y cartas)
+ 
+ **Hecho**: la B de la propuesta. `js/avisos-caras.js` (`ponerCaras`, desde
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 04dda02c..f2e09c46 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55231,6 +55231,15 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
+ canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
+ jugadores con la migración 1438 en el PostgreSQL local.
+ 
++## Tanda 1570 — Nada se pisa en el móvil
++
++- `js/mi-coleccion.js` `pintarIconos`: un `[data-icono]` ya pintado es el que
++  tiene un `svg` que no es `.mc-boton-v`.
++- `css/mi-coleccion.css`: en el móvil, `.mc-estanteria-orden` esconde su
++  `.mc-chip-texto` (solo lector) y su `.mc-boton-v`.
++- `css/torneos.css` (≤ 900 px): `.tdest-losa` con `min-width: 0` y su `b` con
++  puntos suspensivos.
++
+ ## Tanda 1569 — Avisos con caras y cartas
+ 
+ - `js/avisos-caras.js` (nuevo): `pistasDeAviso({ tipo, titulo, link, n })` →
+diff --git a/css/mi-coleccion.css b/css/mi-coleccion.css
+index 4e0706c1..6a6fccc2 100644
+--- a/css/mi-coleccion.css
++++ b/css/mi-coleccion.css
+@@ -11023,6 +11023,9 @@ html:not(.mc-puede-marcar) [data-seleccionar] {
+     min-width: 44px;
+     padding: 0;
+   }
++  /* 1570: en el móvil, solo su icono (el texto se queda para el lector). */
++  .mc-estanteria-orden .mc-chip-texto { position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important; clip-path: inset(50%) !important; }
++  .mc-estanteria-orden .mc-boton-v { display: none; }
+ 
+   [data-modo='catalogo'] .mc-hero h1 {
+     position: absolute;
+diff --git a/css/torneos.css b/css/torneos.css
+index 6fa1d1ff..a2b9f31f 100644
+--- a/css/torneos.css
++++ b/css/torneos.css
+@@ -6397,6 +6397,9 @@ a.t-campeon-tu:hover { color: var(--acento); }
+   .tdest-cuerpo { display: grid; grid-template-columns: auto minmax(0, 1fr); padding: 0 var(--e-lg) var(--e-lg); gap: var(--e-md); }
+   .tdest-losas, .tdest-accion { grid-column: 1 / -1; }
+   .tdest-losas { grid-template-columns: repeat(3, minmax(0, 1fr)); padding-top: 0; }
++  /* 1570: «Sáb 26» se salía 6 px de su losa a 390 (lo cazaba la 1233). */
++  .tdest-losa { min-width: 0; padding-inline: var(--e-xs); }
++  .tdest-losa b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: var(--t-md); }
+   .tdest-accion { grid-template-columns: auto 1fr; align-items: center; justify-items: stretch; padding-top: 0; }
+   .tdest-accion .torneo-pie-accion { justify-content: center; }
+ }
+diff --git a/js/mi-coleccion.js b/js/mi-coleccion.js
+index 59ba8cf4..ece969ac 100644
+--- a/js/mi-coleccion.js
++++ b/js/mi-coleccion.js
+@@ -4044,7 +4044,9 @@ function repintar() {
+ 
+ function pintarIconos() {
+   for (const el of document.querySelectorAll('[data-icono]')) {
+-    if (el.querySelector('svg')) continue
++    // La flechita del desplegable (`.mc-boton-v`) no es SU icono (1570: el
++    // botón «Filtros» de Expansiones se quedaba sin él y con el texto apretado).
++    if (el.querySelector(':scope > svg:not(.mc-boton-v)')) continue
+     const dibujar = ICONOS_COLECCION[el.dataset.icono] || icons[el.dataset.icono]
+     if (dibujar) el.insertAdjacentHTML('afterbegin', dibujar(18))
+   }
+diff --git a/novedades.json b/novedades.json
+index a193f243..1e6a336f 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,7 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2026-12-13", "tipo": "arreglo", "texto": "En el móvil, el botón de Filtros de las expansiones ya sale con su icono (antes el texto se salía), y la fecha del torneo destacado ya no se pisa con las plazas.", "enlace": "/cartas" },
+     { "fecha": "2026-12-13", "tipo": "mejora", "texto": "Tus avisos, con caras y cartas: sale la foto de quien te sigue o te responde, o la carta de la que habla, y un botón para lo que puedes hacer ahí mismo (Proponer, Ir a mi mesa…).", "enlace": "/avisos" },
+     { "fecha": "2026-12-13", "tipo": "mejora", "texto": "El Glosario, por temas (Jugar, Cartas, Torneos y Coleccionar) y cada palabra plegada: ves el nombre y la primera línea, y al tocarla, la explicación y su ejemplo.", "enlace": "/glosario" },
+     { "fecha": "2026-12-13", "tipo": "mejora", "texto": "En los perfiles, cómo le han ido los tratos a alguien se ve con una carita de color, de verde a rojo; al tocarla salen todos sus tratos. Y en Comunidad, lo que ha hecho con PokeDoc y lo del foro se ven tocando sus cifras, sin bajar.", "enlace": "/perfil" },
 -- 
 2.43.0
 

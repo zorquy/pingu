@@ -80,25 +80,7 @@ console.log('── 2. Aprender en el PC: título y «Escribir una guía» ─�
   await ctx.close()
 }
 
-console.log('── 3. Glosario: las letras en una fila ──')
-{
-  const { ctx, page, errores } = await abrir('/glosario')
-  check('sin errores', errores.length === 0, errores.join(' | '))
-  check('el título no ocupa sitio', (await soloLector(page, '.cabecera-pagina')) === true, await soloLector(page, '.cabecera-pagina'))
-  const l = await page.evaluate(() => {
-    const n = document.querySelector('.glosario-letras')
-    const as = [...n.querySelectorAll('a')]
-    const tops = new Set(as.map((a) => Math.round(a.getBoundingClientRect().top)))
-    const a = as[0]; const d = getComputedStyle(a, '::after')
-    return { n: as.length, filas: tops.size, desliza: n.scrollWidth > n.clientWidth, ancho: Math.round(a.getBoundingClientRect().width), alto: Math.round(a.getBoundingClientRect().height), franja: -parseFloat(d.top) - parseFloat(d.bottom) }
-  })
-  check('todas en UNA fila que se desliza', l.n > 8 && l.filas === 1 && l.desliza, JSON.stringify(l))
-  check('  …de 44 de ancho y 36 de alto, 44 al dedo', l.ancho >= 44 && l.alto === 36 && l.alto + l.franja >= 44, JSON.stringify(l))
-  const top = await empieza(page, '.glosario-termino')
-  check(`los términos empiezan antes de ${TOPE} px`, top <= TOPE, top)
-  await ctx.close()
-}
-
+console.log('── 3. Glosario: las letras en una fila ── — (1568) el Glosario va por temas y plegado: lo mira test-tanda-1568-pantalla.mjs')
 console.log('── 4. Novedades: lo primero, las novedades ──')
 {
   const { ctx, page, errores } = await abrir('/novedades')

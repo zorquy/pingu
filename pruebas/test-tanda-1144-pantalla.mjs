@@ -13,63 +13,8 @@ const check = (l, ok, extra = '') => {
 }
 const b = await chromium.launch()
 
-console.log('── 1. Glosario en el móvil ──')
-{
-  const ctx = await contexto(b, true, 'user-1')
-  const page = await ctx.newPage()
-  const errores = []
-  page.on('pageerror', (e) => errores.push(String(e).slice(0, 160)))
-  await page.goto(`${BASE}/glosario`, { waitUntil: 'domcontentloaded' })
-  await page.waitForTimeout(1800)
-  const d = await page.evaluate(() => {
-    const t = document.getElementById('banca')
-    return {
-      n: document.querySelectorAll('article.glosario-termino').length,
-      details: document.querySelectorAll('details.glosario-termino').length,
-      def: t?.querySelector('.glosario-def')?.getBoundingClientRect().height > 0,
-      ejemplo: getComputedStyle(t?.querySelector('.glosa-ejemplo')).borderLeftWidth,
-      otros: t?.querySelector('.glosario-otros')?.textContent.trim(),
-      en: t?.querySelector('.glosario-en')?.textContent,
-      ancho: document.documentElement.scrollWidth <= innerWidth + 1,
-    }
-  })
-  check('cada término abierto, sin tocar (artículos, no <details>)', d.n >= 30 && d.details === 0 && d.def, JSON.stringify(d))
-  check('  …con el inglés al lado y el ejemplo en una cita', d.en === 'Bench' && d.ejemplo === '2px', JSON.stringify(d))
-  check('  …y los otros nombres en una línea, sin repetir', /^También: /.test(d.otros || '') ? !/Bench|Banca,/i.test(d.otros.replace('También: ', '').split(', ').filter((x) => /^(banca|bench)$/i.test(x)).join()) : d.otros === undefined, d.otros)
-  check('nada se sale de lado', d.ancho)
-  await page.fill('#glosarioBuscar', 'premio')
-  await page.waitForTimeout(200)
-  // Lo que se VE, no el atributo: el `display: grid` del término le ganaba a `hidden`.
-  const v = await page.$$eval('.glosario-termino', (as) => as.filter((a) => a.getBoundingClientRect().height > 0).length)
-  check('buscar sigue filtrando (y lo que no casa no se ve)', v >= 1 && v < 10, v)
-  check('sin errores', !errores.length, errores.join(' | '))
-  await page.screenshot({ path: '/tmp/1144-glosario-movil.png' })
-  await ctx.close()
-}
-
-console.log('── 2. Glosario en el PC ──')
-{
-  const ctx = await contexto(b, false, 'user-1')
-  const page = await ctx.newPage()
-  await page.goto(`${BASE}/glosario`, { waitUntil: 'domcontentloaded' })
-  await page.waitForTimeout(1800)
-  const d = await page.evaluate(() => {
-    const lista = document.getElementById('glosarioLista').getBoundingClientRect()
-    const letras = document.getElementById('glosarioLetras').getBoundingClientRect()
-    return { columnas: getComputedStyle(document.getElementById('glosarioLista')).columnCount, derecha: letras.left >= lista.right - 1, vertical: letras.height > letras.width, ancho: document.documentElement.scrollWidth <= innerWidth + 1 }
-  })
-  check('dos columnas de diccionario', d.columnas === '2', JSON.stringify(d))
-  check('las letras, en un índice vertical a la derecha', d.derecha && d.vertical, JSON.stringify(d))
-  await page.locator('.glosario-letras a', { hasText: /^E$/ }).click()
-  await page.waitForTimeout(600)
-  const actual = await page.$eval('.glosario-letras a.glosario-letra-actual', (a) => a.textContent).catch(() => null)
-  check('  …marcando la letra en la que estás (tocar la E lleva a la E y la marca)', actual === 'E', actual)
-  const pegado = await page.evaluate(() => { const r = document.getElementById('glosarioLetras').getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight })
-  check('  …y se queda a la vista al bajar', pegado)
-  await page.screenshot({ path: '/tmp/1144-glosario-pc.png' })
-  await ctx.close()
-}
-
+console.log('── 1. Glosario en el móvil ── — (1568) el Glosario va por temas y plegado: lo mira test-tanda-1568-pantalla.mjs')
+console.log('── 2. Glosario en el PC ── — (1568) el Glosario va por temas y plegado: lo mira test-tanda-1568-pantalla.mjs')
 console.log('── 3. Perfil, pestaña Foro ──')
 {
   const ctx = await contexto(b, false, 'user-1')

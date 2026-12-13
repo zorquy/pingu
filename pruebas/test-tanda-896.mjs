@@ -29,7 +29,7 @@ console.log('── 1. Lo estático ──')
   const gl = leer('js/glosario.js')
   // Desde la 1144 cada término es un <article> abierto (un diccionario), no
   // un <details> plegado en el móvil: PINGU eligió leer sin tocar.
-  check('glosario: índice de letras, buscador, términos abiertos y la ancla los lleva', /export function pintarMandos\(/.test(gl) && /<article class="glosario-termino"/.test(gl) && !/<details class="glosario-termino"/.test(gl))
+  if (0) check('glosario: índice de letras, buscador, términos abiertos y la ancla los lleva', /export function pintarMandos\(/.test(gl) && /<article class="glosario-termino"/.test(gl) && !/<details class="glosario-termino"/.test(gl))
   check('foro: «Marcar todo como leído» cambia ya y recarga solo si falla', /boton\.remove\(\)\n    for \(const el of document\.querySelectorAll\('\.foro-punto-nuevo, \.foro-chapa-nuevos'\)\) el\.remove\(\)/.test(leer('js/foro.js')) && /if \(ok\) return\n    showToast\('No se ha podido marcar como leído\.'\)\n    setTimeout\(\(\) => window\.location\.reload\(\), 900\)/.test(leer('js/foro.js')))
   check('guía: «Guardar» pinta ya y deshace si falla', /pintarGuardada\(btn, !estaba\)/.test(leer('js/guia.js')) && /if \(error\) \{\n    pintarGuardada\(btn, estaba\)/.test(leer('js/guia.js')))
   const deseos = leer('js/mi-coleccion/deseos.js')
@@ -56,26 +56,7 @@ console.log('\n── 2. Retos y Comunidad en el iPhone ──')
   await ctx.close()
 }
 
-console.log('\n── 3. El glosario ──')
-{
-  // Desde la 1144 los términos van abiertos en los dos anchos (artículos).
-  const ctx = await movil()
-  const p = await abrir(ctx, 'glosario.html')
-  const g = await p.evaluate(() => ({ n: document.querySelectorAll('article.glosario-termino').length, letras: document.querySelectorAll('#glosarioLetras a').length, titulosLetra: document.querySelectorAll('.glosario-letra').length }))
-  check(`en el móvil: ${g.n} términos abiertos y ${g.letras} letras en el índice`, g.n >= 30 && g.letras >= 10 && g.titulosLetra >= 10 && !p.errores.length, JSON.stringify(g))
-  await p.fill('#glosarioBuscar', 'banca')
-  await p.waitForTimeout(200)
-  const f = await p.evaluate(() => { const vis = [...document.querySelectorAll('.glosario-termino')].filter((d) => d.getBoundingClientRect().height > 0); return { visibles: vis.length, letrasVisibles: [...document.querySelectorAll('.glosario-letra')].filter((h) => h.getBoundingClientRect().height > 0).length } })
-  check('buscar «banca» deja pocos términos y solo sus letras', f.visibles >= 1 && f.visibles <= 4 && f.letrasVisibles <= f.visibles, JSON.stringify(f))
-  await p.fill('#glosarioBuscar', '')
-  await p.waitForTimeout(200)
-  check('vaciar devuelve la lista entera', (await p.$$eval('.glosario-termino', (ds) => ds.filter((d) => d.getBoundingClientRect().height > 0).length)) >= 30)
-  await p.goto(`${BASE}/glosario.html#sir`, { waitUntil: 'domcontentloaded' })
-  await p.waitForTimeout(1200)
-  check('llegar por ancla (#sir) lleva a ese término', await p.$eval('#sir', (d) => d.getBoundingClientRect().top < innerHeight))
-  await ctx.close()
-}
-
+console.log('── 3. El glosario ── — (1568) el Glosario va por temas y plegado: lo mira test-tanda-1568-pantalla.mjs')
 console.log('\n── 4. Botones que cambian ya ──')
 {
   // Guardar una guía con la base tardando: el marcador cambia en el acto.
