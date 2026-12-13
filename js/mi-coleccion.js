@@ -4044,7 +4044,9 @@ function repintar() {
 
 function pintarIconos() {
   for (const el of document.querySelectorAll('[data-icono]')) {
-    if (el.querySelector('svg')) continue
+    // La flechita del desplegable (`.mc-boton-v`) no es SU icono (1570: el
+    // botón «Filtros» de Expansiones se quedaba sin él y con el texto apretado).
+    if (el.querySelector(':scope > svg:not(.mc-boton-v)')) continue
     const dibujar = ICONOS_COLECCION[el.dataset.icono] || icons[el.dataset.icono]
     if (dibujar) el.insertAdjacentHTML('afterbegin', dibujar(18))
   }

@@ -33,6 +33,7 @@
     }
   ],
   "entradas": [
+    { "fecha": "2026-12-13", "tipo": "arreglo", "texto": "En el móvil, el botón de Filtros de las expansiones ya sale con su icono (antes el texto se salía), y la fecha del torneo destacado ya no se pisa con las plazas.", "enlace": "/cartas" },
     { "fecha": "2026-12-13", "tipo": "mejora", "texto": "Tus avisos, con caras y cartas: sale la foto de quien te sigue o te responde, o la carta de la que habla, y un botón para lo que puedes hacer ahí mismo (Proponer, Ir a mi mesa…).", "enlace": "/avisos" },
     { "fecha": "2026-12-13", "tipo": "mejora", "texto": "El Glosario, por temas (Jugar, Cartas, Torneos y Coleccionar) y cada palabra plegada: ves el nombre y la primera línea, y al tocarla, la explicación y su ejemplo.", "enlace": "/glosario" },
     { "fecha": "2026-12-13", "tipo": "mejora", "texto": "En los perfiles, cómo le han ido los tratos a alguien se ve con una carita de color, de verde a rojo; al tocarla salen todos sus tratos. Y en Comunidad, lo que ha hecho con PokeDoc y lo del foro se ven tocando sus cifras, sin bajar.", "enlace": "/perfil" },

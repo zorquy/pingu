@@ -55231,6 +55231,15 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1570 — Nada se pisa en el móvil
+
+- `js/mi-coleccion.js` `pintarIconos`: un `[data-icono]` ya pintado es el que
+  tiene un `svg` que no es `.mc-boton-v`.
+- `css/mi-coleccion.css`: en el móvil, `.mc-estanteria-orden` esconde su
+  `.mc-chip-texto` (solo lector) y su `.mc-boton-v`.
+- `css/torneos.css` (≤ 900 px): `.tdest-losa` con `min-width: 0` y su `b` con
+  puntos suspensivos.
+
 ## Tanda 1569 — Avisos con caras y cartas
 
 - `js/avisos-caras.js` (nuevo): `pistasDeAviso({ tipo, titulo, link, n })` →

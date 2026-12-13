@@ -6397,6 +6397,9 @@ a.t-campeon-tu:hover { color: var(--acento); }
   .tdest-cuerpo { display: grid; grid-template-columns: auto minmax(0, 1fr); padding: 0 var(--e-lg) var(--e-lg); gap: var(--e-md); }
   .tdest-losas, .tdest-accion { grid-column: 1 / -1; }
   .tdest-losas { grid-template-columns: repeat(3, minmax(0, 1fr)); padding-top: 0; }
+  /* 1570: «Sáb 26» se salía 6 px de su losa a 390 (lo cazaba la 1233). */
+  .tdest-losa { min-width: 0; padding-inline: var(--e-xs); }
+  .tdest-losa b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: var(--t-md); }
   .tdest-accion { grid-template-columns: auto 1fr; align-items: center; justify-items: stretch; padding-top: 0; }
   .tdest-accion .torneo-pie-accion { justify-content: center; }
 }

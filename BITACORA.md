@@ -4,6 +4,21 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-13 (808) — PINGU-Claude (1570 — Nada se pisa en el móvil: «Filtros» de Expansiones y las losas del torneo)
+
+**Hecho**: la 1233 (nada se pisa a 390 px) llevaba roja desde antes de la
+1563 en /cartas y /torneos. En /cartas, el botón «Filtros» de Expansiones
+(`#mcEstanteriaOrdenAbrir`) es de solo icono en el móvil, pero `pintarIconos`
+veía la flechita (`.mc-boton-v`) y no le ponía el suyo: quedaba un círculo con
+«Filtros» saliéndose. Ahora no cuenta esa flechita y en el móvil se ven solo el
+icono (el texto sigue para el lector). En /torneos, «Sáb 26» se salía 6 px de su
+losa en el destacado: las losas pueden encoger y el texto se corta con «…».
+
+**Ficheros**: `js/mi-coleccion.js`, `css/mi-coleccion.css`, `css/torneos.css`,
+`SCHEMA.md`, `novedades.json`. Prueba: la 1233, verde entera.
+
+**Pendiente**: sin SQL.
+
 ## 2026-12-13 (807) — PINGU-Claude (1569 — Avisos con caras y cartas)
 
 **Hecho**: la B de la propuesta. `js/avisos-caras.js` (`ponerCaras`, desde

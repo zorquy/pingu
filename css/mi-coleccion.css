@@ -11023,6 +11023,9 @@ html:not(.mc-puede-marcar) [data-seleccionar] {
     min-width: 44px;
     padding: 0;
   }
+  /* 1570: en el móvil, solo su icono (el texto se queda para el lector). */
+  .mc-estanteria-orden .mc-chip-texto { position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important; clip-path: inset(50%) !important; }
+  .mc-estanteria-orden .mc-boton-v { display: none; }
 
   [data-modo='catalogo'] .mc-hero h1 {
     position: absolute;
