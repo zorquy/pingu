@@ -55231,6 +55231,27 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1567 — Comunidad sin bajar; los tratos una vez, con su carita
+
+- `js/cambios-hechos.js`: `CARITAS`, `caritaDe(rep)` → `{ clave, texto, pct }`
+  (claves excelente/muybien/bien/regular/mal/nuevo) y `caritaSvg(clave, tam)`
+  (`svg.carita[data-carita]`).
+- `js/perfil-tratos.js` (nuevo): `abrirTratos({ userId, propia, nombre })` →
+  `dialog.pl-hoja.pt-hoja` con `.pt-hoja-cab` (carita, %, `.pt-barra`,
+  `.pt-hoja-cifras`) y, si es tuyo, `.pt-hoja-fila` por trato de
+  `ultimosHechos(userId, 50)` con `valorarHtml` / `engancharValorar`.
+- `js/perfil-trueque.js`: la carita en `.pt-rep-boton`, que ahora lleva
+  `data-pt-tratos` (abre la hoja). `js/perfil-cambios.js` ya no llama a
+  `ponerHechos` ni `ponerReputacion`.
+- `perfil.html` / `usuario.html`: en `[data-grupo-cab="comunidad"]`, «con
+  PokeDoc» y «en el foro» son `button.pc-cifra[data-com-ver]`, antes que
+  seguidores. `js/perfil-pestanias.js`: `verEnComunidad` (clase `com-fuera`).
+- `js/foro-actividad.js`: cifras `button.foro-act-cifra[data-foro-ver]`,
+  `.foro-act-una` con `section[data-foro-sec].activa`, 3 filas y
+  `[data-foro-mas]` (añade `.toda`).
+- `js/perfil-creador.js`: el formulario dentro de `details.cpk-colgar`.
+- `css/perfil.css`: bloques «1567».
+
 ## Tanda 1566 — Aprender con portadas; Jugar con los torneos en filas
 
 - `js/perfil.js` `loadMyGuides`: pide también `kind, description, level,

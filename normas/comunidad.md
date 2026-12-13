@@ -533,6 +533,11 @@
   Logros (`admin/js/logros-admin.js`, 1118), y se dan o quitan a mano solo
   por `admin_logro_dar` / `admin_logro_quitar`, que mueven su XP y lo apuntan
   en `logros_a_mano`: no escribas `achievements` de otra persona a pelo.
+- **Comunidad, en el perfil, sin bajar** (tanda 1567): las cifras «con
+  PokeDoc» y «en el foro» son botones (`[data-com-ver]`, `verEnComunidad` en
+  `js/perfil-pestanias.js`) y debajo se ve una cosa; el foro (`foro-actividad.js`)
+  enseña Temas · Mensajes · Comentarios de uno en uno, con 3 filas y «Ver los N».
+  El formulario de colgar un post va plegado en «Colgar un post».
 - **En el perfil, los logros son UNA tarjeta, como en Steam** (tanda 1565,
   `js/perfil-logros.js`): barra, destacado, las medallas conseguidas en su
   color y las que faltan con SU icono en gris (nunca un candado: el icono dice

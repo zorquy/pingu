@@ -178,3 +178,37 @@ export function engancharValorar(caja, alAcabar = null) {
     }
   })
 }
+
+// ── LA CARITA (tanda 1567, PINGU: «que te ponga… caritas… la carita verde, la
+// un poco menos verde, la amarilla, la naranja y la roja, que va de todo
+// perfecto a mal, dependiendo… del porcentaje»). Puro: de la reputación a su
+// carita. El tanto por ciento es el de tratos que EL OTRO dijo que fueron bien
+// entre los valorados; sin valorar ninguno, cuenta como bien (nadie se quejó).
+export const CARITAS = {
+  excelente: { texto: 'Excelente', desde: 98 },
+  muybien: { texto: 'Muy bien', desde: 95 },
+  bien: { texto: 'Bien', desde: 85 },
+  regular: { texto: 'Regular', desde: 70 },
+  mal: { texto: 'Mal', desde: 0 },
+  nuevo: { texto: 'Nuevo en los cambios', desde: null },
+}
+export function caritaDe(r) {
+  const hechos = Number(r?.hechos) || 0
+  if (!hechos) return { clave: 'nuevo', texto: CARITAS.nuevo.texto, pct: null }
+  const bien = Number(r?.bien) || 0
+  const problemas = r?.problemas == null ? 0 : Number(r.problemas) || 0
+  const valorados = bien + problemas
+  const pct = valorados ? Math.round((bien / valorados) * 100) : 100
+  const clave = ['excelente', 'muybien', 'bien', 'regular'].find((k) => pct >= CARITAS[k].desde) || 'mal'
+  return { clave, texto: CARITAS[clave].texto, pct }
+}
+const BOCAS = {
+  excelente: 'M12 21c3 3.4 9 3.4 12 0',
+  muybien: 'M12.5 21c2.6 2.4 8.4 2.4 11 0',
+  bien: 'M12.5 22h11',
+  regular: 'M12 24c3-3.2 9-3.2 12 0',
+  mal: 'M12 25c3-4.2 9-4.2 12 0',
+  nuevo: 'M12.5 22h11',
+}
+export const caritaSvg = (clave, tam = 36) =>
+  `<svg class="carita" data-carita="${clave}" width="${tam}" height="${tam}" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17"/><circle class="ojo" cx="12.5" cy="14" r="2.2"/><circle class="ojo" cx="23.5" cy="14" r="2.2"/><path class="boca" d="${BOCAS[clave] || BOCAS.nuevo}"/></svg>`

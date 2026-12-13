@@ -316,10 +316,13 @@ export async function pintarCambiosDe(caja, persona, sesion, { propia = false } 
     caja.insertAdjacentHTML('afterbegin', html)
     ;(await import('./cambios-hechos.js')).engancharValorar(caja)
   }
+  // Los tratos ya no se repiten aquí (1567, PINGU: «ya está arriba, no hace
+  // falta que esté abajo»): la franja de arriba lleva la carita y su hoja
+  // (`js/perfil-tratos.js`) la reputación entera y tus últimos tratos.
+  void ponerHechos
+  void ponerReputacion
   if (!total) {
     caja.innerHTML = vaciaHtml(propia, { daVacio: true, buscaVacio: true })
-    void ponerHechos()
-    void ponerReputacion()
     return cuentas
   }
 
@@ -362,8 +365,6 @@ export async function pintarCambiosDe(caja, persona, sesion, { propia = false } 
         : `<h2 class="section-title">${quienBusca} 0 cartas</h2>${vaciaHtml(propia, { daVacio: false, buscaVacio: true })}`}
     </section>`
 
-  void ponerHechos()
-  void ponerReputacion()
   // Las flechas pasan una «pantalla» de la fila; «Ver todas», la hoja.
   const listas = {
     pcRejillaDa: { titulo: `Lo que ${propia ? 'das' : `da ${nombre}`}`, items: itemsDa, textoSolo: hayDeLoMio(itemsDa) ? 'Las que buscas' : '' },

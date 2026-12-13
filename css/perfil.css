@@ -2940,3 +2940,70 @@ html:has(.pl-hoja[open]) { overflow: hidden; }
 .ptf-mas[open] > summary { margin-bottom: var(--e-sm); }
 .ptf-mas[open] > summary::after { content: '▴'; }
 @media (max-width: 420px) { .ptf-campeon { display: none; } }
+
+/* ── 1567: Comunidad sin bajar ──
+   Las cifras «con PokeDoc» y «en el foro» son botones: debajo, una de las dos.
+   «Con PokeDoc», portadas que se deslizan; el formulario, plegado en un botón.
+   El foro, Temas · Mensajes · Comentarios con sus 3 últimos. */
+.tab-panel.com-fuera { display: none !important; }
+.grupo-cifras button.pc-cifra[aria-pressed='true'] { border-color: var(--g-comunidad, var(--navy)); box-shadow: inset 0 -3px 0 var(--g-comunidad, var(--navy)); }
+.grupo-cifras button.pc-cifra[aria-pressed='true'] b { color: var(--g-comunidad, var(--navy)); }
+#perfilConPokedoc .cpk-lista { flex-direction: row; gap: var(--e-sm); overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: var(--e-xs); scrollbar-width: thin; }
+#perfilConPokedoc .cpk-fila { position: relative; flex: 0 0 132px; flex-direction: column; align-items: stretch; padding: 0; border: 0; background: none; scroll-snap-align: start; }
+#perfilConPokedoc .cpk-enlace { display: grid; grid-template-columns: 1fr; gap: var(--e-xs); }
+#perfilConPokedoc .cpk-portada { width: 100%; height: auto; aspect-ratio: 4 / 5; border-radius: var(--radius-md); }
+#perfilConPokedoc .cpk-t b { font-size: var(--t-xs); white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+#perfilConPokedoc .cpk-t small { flex-wrap: wrap; gap: 2px 6px; font-size: var(--t-2xs); }
+#perfilConPokedoc .cpk-borrar { position: absolute; top: 4px; right: 4px; width: 36px; height: 36px; background: rgb(0 0 0 / 55%); color: #fff; }
+@media (min-width: 900px) { #perfilConPokedoc .cpk-fila { flex-basis: 150px; } }
+.cpk-colgar { margin: 0 0 var(--e-md); }
+.cpk-colgar > summary { list-style: none; display: inline-flex; cursor: pointer; }
+.cpk-colgar > summary::-webkit-details-marker { display: none; }
+.cpk-colgar[open] > summary { margin-bottom: var(--e-sm); }
+.cpk-colgar .cpk-nuevo { margin-bottom: 0; }
+.foro-act-una { grid-template-columns: 1fr; }
+.foro-act-una > section:not(.activa) { display: none; }
+.foro-act-una > section:not(.toda) .foro-act-lista > li:nth-child(n + 4) { display: none; }
+.foro-act-una > section:not(.toda) .foro-act-recorte { display: none; }
+button.foro-act-cifra { border: 1px solid transparent; font: inherit; font-size: var(--t-sm); cursor: pointer; }
+button.foro-act-cifra[aria-pressed='true'] { border-color: var(--g-comunidad, var(--navy)); background: color-mix(in srgb, var(--g-comunidad, var(--navy)) 14%, var(--white)); color: var(--text); }
+.foro-act-mas { margin-top: var(--e-sm); min-height: 44px; }
+
+/* ── 1567: la carita de los tratos y su hoja ──
+   De verde a rojo según el tanto por ciento de tratos que fueron bien. */
+.carita { flex: none; }
+.carita circle:not(.ojo) { fill: var(--text-dim); }
+.carita .ojo { fill: #0b1219; }
+.carita .boca { fill: none; stroke: #0b1219; stroke-width: 2.4; stroke-linecap: round; }
+.carita[data-carita='excelente'] circle:not(.ojo) { fill: #16a34a; }
+.carita[data-carita='muybien'] circle:not(.ojo) { fill: #4ade80; }
+.carita[data-carita='bien'] circle:not(.ojo) { fill: #facc15; }
+.carita[data-carita='regular'] circle:not(.ojo) { fill: #fb923c; }
+.carita[data-carita='mal'] circle:not(.ojo) { fill: #ef4444; }
+.pt-rep-boton > svg:last-child:not(.carita) { margin-left: auto; color: var(--text-mid); }
+.pt-hoja-cab { padding: var(--e-lg) var(--e-lg) var(--e-md); border-bottom: 1px solid var(--border); }
+.pt-hoja-quien { display: flex; align-items: center; gap: var(--e-md); margin-right: 52px; }
+.pt-hoja-quien h2 { margin: 0 0 2px; font-size: var(--t-xl); }
+.pt-hoja-quien p { margin: 0; color: var(--text-mid); font-size: var(--t-sm); }
+.pt-barra { margin-top: var(--e-md); }
+.pt-barra[data-carita='excelente'] i { background: #16a34a; }
+.pt-barra[data-carita='muybien'] i { background: #4ade80; }
+.pt-barra[data-carita='bien'] i { background: #facc15; }
+.pt-barra[data-carita='regular'] i { background: #fb923c; }
+.pt-barra[data-carita='mal'] i { background: #ef4444; }
+.pt-hoja-cifras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e-sm); margin-top: var(--e-md); }
+.pt-hoja-cifras div { display: grid; justify-items: center; padding: var(--e-sm); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg); }
+.pt-hoja-cifras b { font-family: var(--font-display); font-size: var(--t-lg); }
+.pt-hoja-cifras small { color: var(--text-mid); font-size: var(--t-2xs); }
+.pt-hoja-lista { overflow-y: auto; padding: var(--e-sm) var(--e-lg) calc(var(--e-lg) + var(--seguro-abajo, 0px)); }
+.pt-hoja-sub { margin: var(--e-xs) 0; font-size: var(--t-md); }
+.pt-hoja-nota { margin: var(--e-sm) 0; color: var(--text-mid); font-size: var(--t-sm); }
+.pt-hoja-filas { margin: 0; padding: 0; list-style: none; }
+.pt-hoja-fila { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-sm); padding: 10px 0; border-bottom: 1px solid var(--border); }
+.pt-hoja-fila:last-child { border-bottom: 0; }
+.pt-hoja-t { flex: 1; min-width: 0; display: grid; }
+.pt-hoja-t b { font-size: var(--t-sm); }
+.pt-hoja-t small { color: var(--text-mid); font-size: var(--t-xs); }
+.pt-hoja-dicho { font-size: var(--t-xs); font-weight: 700; color: var(--success); }
+.pt-hoja-dicho[data-dicho='problema'] { color: var(--danger); }
+.pt-hoja-fila .cv-valorar { flex-basis: 100%; }

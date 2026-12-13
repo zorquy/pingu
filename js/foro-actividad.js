@@ -164,39 +164,62 @@ export async function pintarActividadDelForo(contenedor, userId, { esMio = false
   const nMensajes = totalMensajes ?? listaMensajes.length
   // Las cifras en chapas, como las de la cabecera del perfil (1144, V5): antes
   // eran cuatro números grandes con su rótulo en mayúsculas.
-  const cifra = (n, uno, varios) => `<span class="foro-act-cifra"><strong>${n}</strong> ${n === 1 ? uno : varios}</span>`
+  // Sin bajar (1567, PINGU: «tienes que scrollear hasta abajo para llegar a
+  // lo del foro»): las tres cifras son botones y debajo se ve UNA lista, con
+  // sus 3 últimos y «Ver los N» para el resto de lo que ha llegado.
+  const VISTOS = 3
+  const cifra = (n, uno, varios, ver) =>
+    ver
+      ? `<button type="button" class="foro-act-cifra" data-foro-ver="${ver}" aria-pressed="false"><strong>${n}</strong> ${n === 1 ? uno : varios}</button>`
+      : `<span class="foro-act-cifra"><strong>${n}</strong> ${n === 1 ? uno : varios}</span>`
   const recorte = (total) => (total > CUANTOS ? `<p class="subtext foro-act-recorte">Los últimos ${CUANTOS} de ${total}.</p>` : '')
+  const mas = (lista) => (lista.length > VISTOS ? `<button type="button" class="link-btn foro-act-mas" data-foro-mas>Ver ${lista.length === CUANTOS ? 'más' : `los ${lista.length}`}</button>` : '')
+  const primera = listaTemas.length ? 'temas' : respuestas.length ? 'mensajes' : listaComentarios.length ? 'comentarios' : 'temas'
   contenedor.innerHTML = `
     <div class="foro-act-numeros">
-      ${cifra(nMensajes, 'mensaje', 'mensajes')}
-      ${cifra(nTemas, 'tema abierto', 'temas abiertos')}
-      ${cifra(nComentarios, 'comentario en noticias y guías', 'comentarios en noticias y guías')}
+      ${cifra(nTemas, 'tema abierto', 'temas abiertos', 'temas')}
+      ${cifra(nMensajes, 'mensaje', 'mensajes', 'mensajes')}
+      ${cifra(nComentarios, 'comentario en noticias y guías', 'comentarios en noticias y guías', 'comentarios')}
       ${gracias === null ? '' : cifra(gracias, 'reacción recibida', 'reacciones recibidas')}
     </div>
-    <div class="foro-act-columnas">
-      <section>
+    <div class="foro-act-columnas foro-act-una">
+      <section data-foro-sec="temas">
         <h3 class="foro-act-titular">${icons.messageSquare(15)} Temas abiertos <span>${nTemas}</span></h3>
         ${
           listaTemas.length
-            ? `<ul class="foro-act-lista">${listaTemas.map((t) => filaTema(t, foroPorId)).join('')}</ul>${recorte(nTemas)}`
+            ? `<ul class="foro-act-lista">${listaTemas.map((t) => filaTema(t, foroPorId)).join('')}</ul>${mas(listaTemas)}${recorte(nTemas)}`
             : `<p class="subtext foro-act-vacio">${quien} abierto ningún tema en el foro.</p>`
         }
       </section>
-      <section>
+      <section data-foro-sec="mensajes">
         <h3 class="foro-act-titular">${icons.quote(15)} Mensajes <span>${nMensajes}</span></h3>
         ${
           respuestas.length
-            ? `<ul class="foro-act-lista">${respuestas.map((m) => filaMensaje(m, temaPorId)).join('')}</ul>${recorte(nMensajes)}`
+            ? `<ul class="foro-act-lista">${respuestas.map((m) => filaMensaje(m, temaPorId)).join('')}</ul>${mas(respuestas)}${recorte(nMensajes)}`
             : `<p class="subtext foro-act-vacio">${quien} escrito ningún mensaje en el foro.</p>`
         }
       </section>
-      <section>
+      <section data-foro-sec="comentarios">
         <h3 class="foro-act-titular">${icons.messageSquare(15)} Comentarios en noticias y guías <span>${nComentarios}</span></h3>
         ${
           listaComentarios.length
-            ? `<ul class="foro-act-lista">${listaComentarios.map((c) => filaComentario(c, articuloPorId)).join('')}</ul>${recorte(nComentarios)}`
+            ? `<ul class="foro-act-lista">${listaComentarios.map((c) => filaComentario(c, articuloPorId)).join('')}</ul>${mas(listaComentarios)}${recorte(nComentarios)}`
             : `<p class="subtext foro-act-vacio">${quien} comentado ninguna noticia ni guía.</p>`
         }
       </section>
     </div>`
+  const ver = (que) => {
+    for (const b of contenedor.querySelectorAll('[data-foro-ver]')) b.setAttribute('aria-pressed', String(b.dataset.foroVer === que))
+    for (const sec of contenedor.querySelectorAll('[data-foro-sec]')) sec.classList.toggle('activa', sec.dataset.foroSec === que)
+  }
+  ver(primera)
+  contenedor.onclick = (e) => {
+    const b = e.target.closest('[data-foro-ver]')
+    if (b) return ver(b.dataset.foroVer)
+    const m = e.target.closest('[data-foro-mas]')
+    if (m) {
+      m.closest('section')?.classList.add('toda')
+      m.remove()
+    }
+  }
 }

@@ -4,6 +4,31 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-13 (805) — PINGU-Claude (1567 — Comunidad sin bajar; los tratos una vez, con su carita)
+
+**Hecho**: Comunidad del perfil: «con PokeDoc» y «en el foro» son botones
+(`[data-com-ver]`, `verEnComunidad` en `perfil-pestanias.js`) y debajo se ve
+una cosa (`.com-fuera` esconde la otra). «Con PokeDoc» son portadas que se
+deslizan y el formulario va plegado en «Colgar un post» (`details.cpk-colgar`).
+El foro (`foro-actividad.js`): Temas · Mensajes · Comentarios son botones
+(`[data-foro-ver]`), se ve una lista con 3 filas y «Ver los N». Colección: la
+franja de Cambios lleva la carita (`caritaDe` / `caritaSvg` en
+`cambios-hechos.js`: Excelente ≥98, Muy bien ≥95, Bien ≥85, Regular ≥70, Mal;
+gris sin tratos) en vez del escudo, y al tocarla abre `dialog.pt-hoja`
+(`js/perfil-tratos.js`): carita grande, el %, barra, tratos por tipo y, en tu
+perfil, cada trato con con quién, cuándo y cómo fue o «¿Qué tal fue?». En la
+pestaña ya no se repiten la reputación ni «Tus últimos cambios».
+
+**Ficheros**: `js/perfil-tratos.js` (nuevo), `js/cambios-hechos.js`,
+`js/perfil-trueque.js`, `js/perfil-cambios.js`, `js/perfil-pestanias.js`,
+`js/foro-actividad.js`, `js/perfil-creador.js`, `perfil.html`, `usuario.html`,
+`css/perfil.css`, `normas/coleccion.md`, `normas/comunidad.md`, `SCHEMA.md`,
+`novedades.json`. Pruebas: `test-tanda-1567-pantalla.mjs`; adaptadas la 1105 y
+la 1557.
+
+**Pendiente**: sin SQL. El tipo de cada trato (cambio, venta o compra) no se
+guarda por trato a la vista: la hoja da las cuentas por tipo, no cada fila.
+
 ## 2026-12-13 (804) — PINGU-Claude (1566 — Aprender con portadas; Jugar con los torneos en filas)
 
 **Hecho**: tus guías (/perfil → Aprender) dejan de ser filas con «Ver/Editar»:

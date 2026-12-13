@@ -203,6 +203,13 @@
   suelta. La franja de la primera vez sale a quien no tiene ningún trato hecho
   (`tocaPrimeraVez`) hasta «Entendido». Y las tarjetas de «En curso» miden lo
   mismo: las cartas van en abanico (tres y «+N»), nunca en fila que crece.
+- **Cómo le han ido los tratos a alguien se dice con UNA carita** (tanda 1567,
+  `caritaDe` + `caritaSvg` en `js/cambios-hechos.js`): Excelente ≥98 %, Muy
+  bien ≥95, Bien ≥85, Regular ≥70, Mal; sin tratos, «Nuevo» en gris; sin
+  valorar ninguno cuenta como bien. En el perfil sale UNA vez (la franja de
+  Cambios) y su hoja (`js/perfil-tratos.js`) lleva lo demás; no vuelvas a
+  pintar la reputación ni «Tus últimos cambios» en la pestaña. En el perfil de
+  otra persona, con quién cambió no sale nunca.
 - **La reputación de los cambios es UNA: `reputacionDe` + `nivelDe` +
   `textoDeConfianza`** (`js/cambios-hechos.js`, tanda 1224, PINGU: «que otros
   usuarios vean que has completado trades»): sale de `reputacion_de` (la

@@ -18,7 +18,7 @@
 // cambiar contigo. Con algún trato con problema, el sello no dice «todos bien».
 import { escapeHtml } from './html.js'
 import { icons } from './icons.js'
-import { reputacionDe, nivelDe, textoDeConfianza, NOMBRE_DE_NIVEL } from './cambios-hechos.js'
+import { reputacionDe, nivelDe, textoDeConfianza, NOMBRE_DE_NIVEL, caritaDe, caritaSvg } from './cambios-hechos.js'
 import { abrirPestania } from './perfil-pestanias.js'
 import { ponerHtml } from './pintar-sin-tirar.js'
 
@@ -40,7 +40,10 @@ export function truequeHtml({ rep = null, cuentas = null, comun = null, propia =
   const detalle = [hechos ? textoDeConfianza(rep).split(' · ').filter((x) => x !== titulo && x !== NOMBRE_DE_NIVEL[nivel]).join(' · ') || null : 'Aún sin tratos en PokeDoc', rep?.primero ? `desde ${mesYAnio(rep.primero)}` : null]
     .filter(Boolean)
     .join(' · ')
-  const escudo = `<svg class="pt-escudo" viewBox="0 0 44 48" aria-hidden="true"><path d="M22 2 4 9v13c0 12 8 21 18 24 10-3 18-12 18-24V9L22 2Z"/>${hechos ? '<path class="pt-ok" d="m14 24 6 6 11-12"/>' : ''}</svg>`
+  // La carita de color según cómo le han ido los tratos (1567), donde estaba
+  // el escudo; al tocarla, la hoja con todos sus tratos.
+  const cara = caritaDe(rep)
+  const escudo = caritaSvg(cara.clave, 40)
   const accion = propia
     ? '<a class="btn-secondary pt-accion" href="/mi-coleccion?ver=cambios">Tus cambios</a>'
     : conSesion
@@ -53,7 +56,7 @@ export function truequeHtml({ rep = null, cuentas = null, comun = null, propia =
   const lineaComun = comun && !propia && partes.length ? `<p class="pt-comun">${partes.join(' · ')}</p>` : ''
   return `<header class="pt-cab"><h2>Cambios</h2><button type="button" class="ps-ver" data-pt-ver>Ver ${icons.chevronRight(14)}</button></header>
     <div class="pt-rep" data-nivel="${nivel}">
-      <button type="button" class="pt-rep-boton" data-pt-ver title="Sus tratos y lo que da y busca">${escudo}<span class="pt-rep-t"><b>${escapeHtml(titulo)}</b><small>${escapeHtml(detalle)}</small></span></button>
+      <button type="button" class="pt-rep-boton" data-pt-tratos title="${propia ? 'Tus tratos y cómo te han ido' : 'Sus tratos y cómo le han ido'}">${escudo}<span class="pt-rep-t"><b>${escapeHtml(hechos ? `${cara.texto} · ${titulo}` : titulo)}</b><small>${escapeHtml(detalle)}</small></span>${hechos ? icons.chevronRight(16) : ''}</button>
       ${accion}
     </div>
     ${da || busca || tiene ? `<div class="pt-dabusca">${tiene ? `<${cartas.href ? `a href="${escapeHtml(cartas.href)}"` : 'span'} class="pt-cifra pt-cartas"><b>${cartas.privada ? '—' : n(tiene)}</b><small>${tiene === 1 ? 'carta' : 'cartas'}</small></${cartas.href ? 'a' : 'span'}>` : ''}${cifra(da, `para cambiar`)}${cifra(busca, `${propia ? 'buscas' : 'busca'}`)}</div>` : ''}
@@ -116,6 +119,9 @@ export async function montarTrueque(caja, { persona, sesion = null, propia = fal
   Object.assign(estado, { caja, persona, sesion, propia, rep: adelanto ? adelanto.rep : undefined, cuentas: adelanto?.cuentas || estado.cuentas })
   document.getElementById('perfilSello')?.addEventListener('click', irACambios)
   caja.addEventListener('click', (e) => {
+    if (e.target.closest('[data-pt-tratos]')) {
+      return import('./perfil-tratos.js').then((m) => m.abrirTratos({ userId: persona.id, propia, nombre: persona.display_name || persona.username || '' })).catch(() => {})
+    }
     if (e.target.closest('[data-pt-ver]')) return irACambios()
     if (e.target.closest('[data-pt-proponer]')) {
       import('./cambio-propuesta.js').then((m) => m.abrirPropuesta({ sesion, otro: persona })).catch(() => {})

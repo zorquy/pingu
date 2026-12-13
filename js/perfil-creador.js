@@ -49,7 +49,9 @@ export function filaHtml(item, { borrar = false } = {}) {
 
 export const listaHtml = (items, opciones) => `<ul class="cpk-lista">${items.map((i) => filaHtml(i, opciones)).join('')}</ul>`
 
-const formularioHtml = () => `<form class="cpk-nuevo" id="cpkNuevo">
+// Plegado en un botón (1567, PINGU: «arriba se ve todo lo que has colgado…
+// y tienes que scrollear»): el formulario se abre al tocar «Colgar un post».
+const formularioHtml = () => `<details class="cpk-colgar"><summary class="btn-primary">${icons.plus(16)} Colgar un post</summary><form class="cpk-nuevo" id="cpkNuevo">
     <h3>Cuelga un post con PokeDoc</h3>
     <p class="subtext">El enlace a tu post de Instagram, TikTok, YouTube o X, un título y, si quieres, su portada.</p>
     <label class="cpk-campo"><span>Enlace</span><input type="url" id="cpkEnlace" required placeholder="https://www.instagram.com/p/…" inputmode="url"></label>
@@ -57,7 +59,7 @@ const formularioHtml = () => `<form class="cpk-nuevo" id="cpkNuevo">
     <label class="cpk-campo"><span>Portada</span><input type="file" id="cpkPortada" accept="image/*"></label>
     <p class="cpk-error" id="cpkError" hidden></p>
     <button type="submit" class="btn-primary" id="cpkEnviar">${icons.plus(16)} Colgar</button>
-  </form>`
+  </form></details>`
 
 let enganchado = false
 export async function pintarConPokedoc(caja, { userId, propia = false } = {}) {

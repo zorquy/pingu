@@ -49,7 +49,22 @@ export function abrirPestania(nombre) {
   for (const p of document.querySelectorAll('.tab-panel[id^="ptab-"]')) p.classList.toggle('active', dentro.includes(p.id.slice(5)))
   for (const p of document.querySelectorAll('.tab-panel[data-grupo-cab]')) p.classList.toggle('active', p.dataset.grupoCab === g)
   for (const n of dentro) alAbrir?.(n)
+  if (g === 'comunidad') verEnComunidad()
   return true
+}
+
+// COMUNIDAD SIN BAJAR (1567, PINGU: «tienes que scrollear hasta abajo para
+// llegar a lo del foro»): sus cifras «con PokeDoc» y «en el foro» son botones,
+// y debajo se ve una de las dos cosas. Empieza por «con PokeDoc» si la hay.
+let enComunidad = null
+function verEnComunidad(que = enComunidad) {
+  const hay = (n) => Boolean(botonDe(n) && !botonDe(n).hidden && document.getElementById(`ptab-${n}`))
+  const opciones = ['conpokedoc', 'foro'].filter(hay)
+  const cual = opciones.includes(que) ? que : opciones[0]
+  if (!cual) return
+  enComunidad = cual
+  for (const n of ['conpokedoc', 'foro']) document.getElementById(`ptab-${n}`)?.classList.toggle('com-fuera', opciones.length > 1 && n !== cual)
+  for (const b of document.querySelectorAll('[data-com-ver]')) b.setAttribute('aria-pressed', String(opciones.length > 1 && b.dataset.comVer === cual))
 }
 
 export function contarPestania(nombre, n) {
@@ -135,6 +150,7 @@ export function montarPestanias({ alAbrir: cb, propia: esMia = false } = {}) {
       }
     })
   }
+  for (const b of document.querySelectorAll('[data-com-ver]')) b.addEventListener('click', () => verEnComunidad(b.dataset.comVer))
   refrescarGrupos()
   abrirLaDelHash()
 }
