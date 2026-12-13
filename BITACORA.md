@@ -4,6 +4,23 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-13 (806) — PINGU-Claude (1568 — El Glosario, por temas y plegado)
+
+**Hecho**: PINGU dijo «adelante» a la propuesta. El Glosario (64 términos)
+medía 10.700 px en el móvil; ahora 4.400. `TEMAS` en `js/glosario.js` (Jugar ·
+Cartas · Torneos · Coleccionar, con su icono) y chips `#glosarioTemas` en vez
+del índice de letras; cada término es un `details.glosario-termino` (icono,
+nombre, inglés y la primera línea; al abrirlo, la explicación, el ejemplo,
+«También» y tres del mismo tema). Buscar abre lo que casa; sin nada, lo dice.
+`#id` abre ese término (la palabra de hoy enlaza así). En el PC, dos columnas.
+
+**Ficheros**: `js/glosario.js`, `glosario.html`, `css/glosario.css`,
+`normas/comunidad.md`, `SCHEMA.md`, `novedades.json`. Prueba:
+`test-tanda-1568-pantalla.mjs`; la 896, la 1144 y la 1039 dejan sus partes del
+glosario viejo en notas.
+
+**Pendiente**: sin SQL.
+
 ## 2026-12-13 (805) — PINGU-Claude (1567 — Comunidad sin bajar; los tratos una vez, con su carita)
 
 **Hecho**: Comunidad del perfil: «con PokeDoc» y «en el foro» son botones

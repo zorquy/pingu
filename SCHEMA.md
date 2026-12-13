@@ -55231,6 +55231,20 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1568 — El Glosario, por temas y plegado
+
+- `js/glosario.js`: `TEMAS` [{ id, nombre, icono, ids }] y `temaDe(id)`;
+  `pintarGlosario` pinta `details.glosario-termino[data-tema]` con `summary`
+  (`.glosario-ico`, `.glosario-sum`, `.glosario-linea`) y `.glosario-cuerpo`
+  (`.glosario-def`, `.glosa-ejemplo`, `.glosario-otros`, `.glosario-rel`).
+  `pintarMandos(caja, lista, { temas, buscar })`: chips `[data-tema-ver]`,
+  filtro por tema y texto (abre lo que casa), `.glosario-vacio`, y
+  `abrirDeLaDireccion` con `hashchange`. Fuera el índice de letras y su
+  `marcarLetraActual`.
+- `glosario.html`: `#glosarioTemas` en lugar de `#glosarioLetras`; la cifra
+  «letras» pasa a «temas».
+- `css/glosario.css`: bloque «1568».
+
 ## Tanda 1567 — Comunidad sin bajar; los tratos una vez, con su carita
 
 - `js/cambios-hechos.js`: `CARITAS`, `caritaDe(rep)` → `{ clave, texto, pct }`

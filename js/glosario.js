@@ -3,6 +3,7 @@ import { escapeHtml } from './html.js'
 import { GLOSARIO, formasDelGlosario, primerasApariciones } from './glosario-datos.js'
 import { normalizeSearch } from './texto.js'
 import { glosarioApagado } from './glosario-ajuste.js'
+import { icons } from './icons.js'
 
 const POR_ID = new Map(GLOSARIO.map((g) => [g.id, g]))
 const NO_ENTRAR = 'a, button, code, pre, h1, h2, h3, h4, .glosa, .glosa-pop, textarea, input, select'
@@ -113,81 +114,80 @@ function abrir(b, { alPasar = false } = {}) {
 // La letra por la que se ordena un término (sin acento: «Ñ» y «N» van juntas).
 export const letraDe = (termino) => normalizeSearch(termino).charAt(0).toUpperCase()
 
+// LOS TEMAS (tanda 1568, PINGU eligió los recomendados: «Jugar · Cartas ·
+// Torneos · Coleccionar»). 64 términos seguidos medían 10.700 px en el móvil;
+// por temas y cada uno PLEGADO (su nombre y la primera línea; al tocarlo, lo
+// demás) caben en unas tres pantallas. Un término nuevo va en su tema aquí;
+// el que no está, cae en «Jugar».
+export const TEMAS = [
+  { id: 'jugar', nombre: 'Jugar', icono: 'zap', ids: ['activo', 'banca', 'premio', 'ko', 'retirar', 'mulligan', 'basico', 'evolucion', 'brick', 'checkmate', 'donk', 'whiff', 'misplay', 'gust', 'outs', 'wincon', 'stall', 'chip', 'ohko', 'tempo', 'setup', 'sack', 'deckout', 'lock', 'snipe', 'salir'] },
+  { id: 'cartas', nombre: 'Cartas', icono: 'layers', ids: ['entrenador', 'partidario', 'objeto', 'estadio', 'herramienta', 'ex', 'tech', 'consistencia', 'motor'] },
+  { id: 'torneos', nombre: 'Torneos', icono: 'trophy', ids: ['formato', 'marca', 'rotacion', 'meta', 'decklist', 'suizo', 'topcut', 'tcglive', 'matchup', 'mirror', 'bo3'] },
+  { id: 'coleccionar', nombre: 'Coleccionar', icono: 'gem', ids: ['sir', 'ir', 'reverse', 'holo', 'fullart', 'nm', 'gradeo', 'setmaestro', 'secreta', 'binder', 'chase', 'pullrate', 'godpack', 'hit', 'bulk', 'fundas', 'sellado'] },
+]
+export const temaDe = (id) => TEMAS.find((t) => t.ids.includes(id)) || TEMAS[0]
+
 export function pintarGlosario(caja) {
   const lista = [...GLOSARIO].sort((a, b) => a.termino.localeCompare(b.termino, 'es'))
-  let letra = ''
   caja.innerHTML = lista.map((g) => {
-    const l = letraDe(g.termino)
-    const titulo = l !== letra ? `<h2 class="glosario-letra" id="letra-${l}">${l}</h2>` : ''
-    letra = l
+    const tema = temaDe(g.id)
     const vistos = new Set([normalizeSearch(g.termino), normalizeSearch(g.en || '')])
     const otros = g.alias.filter((a) => { const k = normalizeSearch(a); if (vistos.has(k)) return false; vistos.add(k); return true })
-    return `${titulo}
-    <article class="glosario-termino" id="${escapeHtml(g.id)}" data-letra="${l}">
-      <h3>${escapeHtml(g.termino)}${g.en && normalizeSearch(g.en) !== normalizeSearch(g.termino) ? ` <span class="glosario-en" lang="en">${escapeHtml(g.en)}</span>` : ''}</h3>
-      <p class="glosario-def">${escapeHtml(g.def)}</p>
-      ${g.ejemplo ? `<p class="glosa-ejemplo">${escapeHtml(g.ejemplo)}</p>` : ''}
-      ${otros.length ? `<p class="glosario-otros">También: ${otros.map((a) => escapeHtml(a)).join(', ')}</p>` : ''}
-    </article>`
+    const relacionados = tema.ids.filter((x) => x !== g.id && POR_ID.has(x)).slice(0, 3).map((x) => POR_ID.get(x))
+    return `
+    <details class="glosario-termino" id="${escapeHtml(g.id)}" data-letra="${letraDe(g.termino)}" data-tema="${tema.id}">
+      <summary>
+        <span class="glosario-ico" aria-hidden="true">${icons[tema.icono]?.(16) || ''}</span>
+        <span class="glosario-sum"><b>${escapeHtml(g.termino)}${g.en && normalizeSearch(g.en) !== normalizeSearch(g.termino) ? ` <span class="glosario-en" lang="en">${escapeHtml(g.en)}</span>` : ''}</b><span class="glosario-linea">${escapeHtml(g.def)}</span></span>
+      </summary>
+      <div class="glosario-cuerpo">
+        <p class="glosario-def">${escapeHtml(g.def)}</p>
+        ${g.ejemplo ? `<p class="glosa-ejemplo">${escapeHtml(g.ejemplo)}</p>` : ''}
+        ${otros.length ? `<p class="glosario-otros">También: ${otros.map((a) => escapeHtml(a)).join(', ')}</p>` : ''}
+        ${relacionados.length ? `<p class="glosario-rel">${relacionados.map((r) => `<a href="#${escapeHtml(r.id)}">${escapeHtml(r.termino)}</a>`).join('')}</p>` : ''}
+      </div>
+    </details>`
   }).join('')
 }
 
-export function pintarMandos(caja, lista, { letras, buscar }) {
-  const presentes = [...new Set([...GLOSARIO].map((g) => letraDe(g.termino)))].sort()
-  letras.innerHTML = presentes.map((l) => `<a href="#letra-${l}">${l}</a>`).join('')
+// Abre el término de la dirección (#sir) o de un enlace de dentro, y lo enseña.
+function abrirDeLaDireccion(lista) {
+  const id = decodeURIComponent(location.hash.slice(1))
+  const d = id && lista.querySelector(`details.glosario-termino[id="${CSS.escape(id)}"]`)
+  if (!d) return
+  d.hidden = false
+  d.open = true
+  requestAnimationFrame(() => d.scrollIntoView({ block: 'start' }))
+}
+
+export function pintarMandos(caja, lista, { temas, buscar }) {
+  const cuenta = (id) => GLOSARIO.filter((g) => temaDe(g.id).id === id).length
+  temas.innerHTML = `<button type="button" class="chip-filtro" data-tema-ver="" aria-pressed="true">Todos <b>${GLOSARIO.length}</b></button>${TEMAS.map((t) => `<button type="button" class="chip-filtro" data-tema-ver="${t.id}" aria-pressed="false">${icons[t.icono]?.(14) || ''}${escapeHtml(t.nombre)} <b>${cuenta(t.id)}</b></button>`).join('')}`
+  let tema = ''
   const filtrar = () => {
     const q = normalizeSearch(buscar.value.trim())
     for (const d of lista.querySelectorAll('.glosario-termino')) {
       const g = POR_ID.get(d.id)
-      const casa = !q || normalizeSearch([g.termino, g.en, ...g.alias, g.def].join(' ')).includes(q)
+      const casa = (!q || normalizeSearch([g.termino, g.en, ...g.alias, g.def].join(' ')).includes(q)) && (!tema || d.dataset.tema === tema)
       d.hidden = !casa
+      // Buscando, lo que casa se abre: es lo que se quería leer.
+      if (q) d.open = casa
     }
-    for (const h of lista.querySelectorAll('.glosario-letra')) h.hidden = !lista.querySelector(`.glosario-termino[data-letra="${h.id.slice(6)}"]:not([hidden])`)
-    for (const a of letras.querySelectorAll('a')) {
-      const vacia = !lista.querySelector(`.glosario-termino[data-letra="${a.textContent}"]:not([hidden])`)
-      a.classList.toggle('glosario-letra-vacia', vacia)
-      a.classList.toggle('disabled', vacia)
-      if (vacia) a.setAttribute('aria-disabled', 'true')
-      else a.removeAttribute('aria-disabled')
-    }
+    const vacio = lista.querySelector('.glosario-vacio')
+    const nada = !lista.querySelector('.glosario-termino:not([hidden])')
+    if (nada && !vacio) lista.insertAdjacentHTML('beforeend', '<p class="glosario-vacio">No hay ningún término así. Prueba con otra palabra o en «Todos».</p>')
+    if (!nada) vacio?.remove()
   }
-  buscar.addEventListener('input', filtrar)
-  marcarLetraActual(lista, letras)
-}
-
-function marcarLetraActual(lista, letras) {
-  if (typeof IntersectionObserver === 'undefined') return
-  const titulos = [...lista.querySelectorAll('.glosario-letra')]
-  const poner = (l) => {
-    for (const a of letras.querySelectorAll('a')) {
-      const es = a.textContent === l
-      a.classList.toggle('glosario-letra-actual', es)
-      if (es) a.setAttribute('aria-current', 'true')
-      else a.removeAttribute('aria-current')
-    }
-  }
-  let tocada = 0
-  const marcar = () => {
-    if (Date.now() - tocada < 800) return
-    const tope = 180
-    const izquierda = Math.min(...titulos.filter((h) => !h.hidden).map((h) => h.getBoundingClientRect().left))
-    let actual = titulos[0]
-    for (const h of titulos) {
-      const r = h.getBoundingClientRect()
-      if (!h.hidden && Math.abs(r.left - izquierda) < 8 && r.top <= tope) actual = h
-    }
-    poner(actual?.id.slice(6))
-  }
-  letras.addEventListener('click', (e) => {
-    const a = e.target.closest('a')
-    if (!a || a.classList.contains('disabled')) return
-    tocada = Date.now()
-    poner(a.textContent)
+  temas.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-tema-ver]')
+    if (!b) return
+    tema = b.dataset.temaVer
+    for (const x of temas.querySelectorAll('[data-tema-ver]')) x.setAttribute('aria-pressed', String(x === b))
+    filtrar()
   })
-  const obs = new IntersectionObserver(marcar, { rootMargin: '-120px 0px -40% 0px' })
-  titulos.forEach((h) => obs.observe(h))
-  window.addEventListener('scroll', () => requestAnimationFrame(marcar), { passive: true })
-  marcar()
+  buscar.addEventListener('input', filtrar)
+  window.addEventListener('hashchange', () => abrirDeLaDireccion(lista))
+  abrirDeLaDireccion(lista)
 }
 
 export function palabraDelDia(fecha = new Date(), lista = GLOSARIO) {
@@ -215,7 +215,7 @@ if (typeof document !== 'undefined' && document.getElementById('glosarioLista'))
   pintarGlosario(lista)
   const poner = (id, n) => { const el = document.getElementById(id); if (el) el.textContent = String(n) }
   poner('glosarioNTerminos', GLOSARIO.length)
-  poner('glosarioNLetras', new Set(GLOSARIO.map((g) => letraDe(g.termino))).size)
+  poner('glosarioNLetras', TEMAS.length)
   void pintarHoy(document.getElementById('glosarioHoy')).catch(() => {})
-  if (document.getElementById('glosarioLetras')) pintarMandos(document.getElementById('glosarioMandos'), lista, { letras: document.getElementById('glosarioLetras'), buscar: document.getElementById('glosarioBuscar') })
+  if (document.getElementById('glosarioTemas')) pintarMandos(document.getElementById('glosarioMandos'), lista, { temas: document.getElementById('glosarioTemas'), buscar: document.getElementById('glosarioBuscar') })
 }

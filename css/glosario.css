@@ -293,3 +293,37 @@
 @media (min-width: 900px) and (max-width: 1099px) {
   .glosario-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* ── 1568: por temas y plegado ──
+   Los chips de tema al lado del buscador (en el móvil, una fila que se
+   desliza); cada término es un <details>: su icono, el nombre y la primera
+   línea; al abrirlo, la explicación, el ejemplo y tres del mismo tema. En el
+   PC, dos columnas. */
+.glosario-temas { display: flex; gap: var(--e-xs); flex: 1 1 100%; overflow-x: auto; scrollbar-width: none; }
+.glosario-temas::-webkit-scrollbar { display: none; }
+.glosario-temas .chip-filtro { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; }
+.glosario-temas .chip-filtro b { opacity: 0.7; font-weight: 700; }
+.glosario-temas .chip-filtro[aria-pressed='true'] { background: var(--acento); color: var(--acento-texto); border-color: transparent; }
+.glosario-lista { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; columns: auto; }
+details.glosario-termino { display: block; padding: 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: none; }
+details.glosario-termino > summary { list-style: none; display: flex; align-items: center; gap: var(--e-sm); min-height: 56px; padding: var(--e-sm) 0; cursor: pointer; }
+details.glosario-termino > summary::-webkit-details-marker { display: none; }
+details.glosario-termino > summary::after { content: '▾'; flex: none; color: var(--text-dim); }
+details.glosario-termino[open] > summary::after { content: '▴'; }
+.glosario-ico { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: var(--radius-md); background: color-mix(in srgb, var(--acento) 15%, var(--white)); color: var(--acento); }
+.glosario-sum { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.glosario-sum b { font-size: var(--t-md); font-family: var(--font-display); }
+.glosario-linea { color: var(--text-mid); font-size: var(--t-xs); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+details.glosario-termino[open] .glosario-linea { display: none; }
+.glosario-cuerpo { display: grid; gap: var(--e-sm); padding: 0 0 var(--e-md) calc(34px + var(--e-sm)); }
+.glosario-rel { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+.glosario-rel a { padding: 2px 10px; border: 1px solid var(--border-strong); border-radius: var(--radius-pill); font-size: var(--t-xs); text-decoration: none; }
+details.glosario-termino:target { margin: 0; padding: 0; background: none; }
+details.glosario-termino:target > summary .glosario-sum b { color: var(--acento); }
+.glosario-vacio { margin: var(--e-lg) 0; color: var(--text-mid); text-align: center; }
+@media (min-width: 900px) {
+  .glosario-temas { flex: 1 1 auto; justify-content: flex-end; }
+  .glosario-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--e-2xl); }
+  details.glosario-termino { padding: 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: none; }
+}
+.glosario-cuerpo .glosario-def { font-size: var(--t-sm); }
