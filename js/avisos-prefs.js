@@ -7,7 +7,7 @@ export const GRUPOS_CAMPANITA = [
   { id: 'respuestas', titulo: 'Respuestas a tus comentarios', tipos: ['comment_reply'] },
   { id: 'foro', titulo: 'Respuestas y reacciones en el foro', tipos: ['forum_reply', 'forum_reaction', 'forum_solucion'] },
   { id: 'seguidores', titulo: 'Nuevos seguidores', tipos: ['new_follower'] },
-  { id: 'seguidos', titulo: 'Guías nuevas de quien sigues', tipos: ['followed_guide_published'] },
+  { id: 'seguidos', titulo: 'Guías nuevas de quien sigues, y los posts de los creadores que sigues', tipos: ['followed_guide_published', 'creador_post'] },
   { id: 'torneo', titulo: 'Tu torneo: la ronda, tu partida, la plaza, la jornada de tu liga y el final', tipos: ['torneo_ronda', 'torneo_partida', 'torneo_final', 'torneo_cancelado', 'torneo_recordatorio', 'torneo_plaza', 'torneo_jornada'] },
   { id: 'torneo-apertura', titulo: 'Torneos nuevos con inscripciones abiertas', tipos: ['torneo_apertura'] },
   { id: 'torneo-juez', titulo: 'En un torneo tuyo: cuando llaman a un juez o no ha empezado a su hora', tipos: ['torneo_juez', 'torneo_sin_empezar'] },
@@ -74,7 +74,7 @@ export const SECCIONES_AVISOS = [
   ] },
   { id: 'gente', titulo: 'Gente', filas: [
     { id: 'seguidores', titulo: 'Nuevos seguidores', tipos: ['new_follower'] },
-    { id: 'seguidos', titulo: 'Guías nuevas de quien sigues', tipos: ['followed_guide_published'] },
+    { id: 'seguidos', titulo: 'Guías nuevas de quien sigues, y los posts de los creadores que sigues', tipos: ['followed_guide_published', 'creador_post'] },
     { id: 'invitados', titulo: 'Cuando alguien que invitaste juega su primer reto', tipos: ['invitado_premio'] },
   ] },
   { id: 'torneos', titulo: 'Torneos', filas: [

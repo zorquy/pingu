@@ -55231,6 +55231,18 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1574 — Seguir a un creador te avisa de lo que cuelga
+
+- `js/perfil-creador.js` `avisarDePost(userId, titulo)`: su `username` y
+  `display_name`, sus seguidores (`user_follows`), y un `createNotification` por
+  seguidor distinto (`type: 'creador_post'`, `link: /usuario/<nombre>#conpokedoc`).
+  `colgar` la llama tras el insert, sin esperarla y sin dejar que su fallo
+  deshaga el post.
+- `js/avisos-prefs.js`: la fila `seguidos` (campanita y Ajustes) lleva
+  `['followed_guide_published', 'creador_post']`. `js/notifications.js`: su nombre.
+- Sin SQL: `user_notifications` no tiene `check` de tipos y su política de
+  insert deja escribir a otro (`recipient_id <> auth.uid()`).
+
 ## Tanda 1573 — El de la semana se gana, «Únete» de creador y tu ficha
 
 - `js/creadores.js`: `lunesDe(fecha)`, `aportesDeLaSemanaPasada(cosas, fecha)`

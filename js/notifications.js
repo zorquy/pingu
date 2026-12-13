@@ -19,6 +19,8 @@ export const NOTIFICATION_TYPES = {
   forum_solucion: 'Cuando tu respuesta resuelve una duda',
   new_follower: 'Nuevos seguidores',
   followed_guide_published: 'Guías nuevas de quien sigues',
+  // 1574: un creador que sigues cuelga un post con PokeDoc.
+  creador_post: 'Posts nuevos de los creadores que sigues',
   guide_approved: 'Tu guía ha sido aprobada',
   guide_rejected: 'Tu guía ha sido rechazada',
   torneo_ronda: 'Cuando empieza tu ronda de torneo',

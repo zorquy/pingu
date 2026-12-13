@@ -4,6 +4,26 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-13 (812) — PINGU-Claude (1574 — Seguir a un creador te avisa de lo que cuelga)
+
+**Hecho**: el tercer extra de «Creadores, segunda vuelta». Las guías ya
+avisaban a quien sigue al autor («Guías nuevas de quien sigues»,
+`followed_guide_published`, desde editor-guia.js); faltaban los posts. Al colgar
+uno en «Con PokeDoc», `avisarDePost` (js/perfil-creador.js) manda a cada
+seguidor (una vez por persona, nunca a ti) `creador_post`: «<Nombre> ha colgado
+un post nuevo», el título y el enlace a su `/usuario/<nombre>#conpokedoc` (de
+ahí sale su cara en el aviso, 1569). Va por `createNotification`, que respeta lo
+que cada uno tiene apagado, y en Ajustes se apaga con la misma fila que las
+guías de quien sigues. Si avisar falla, el post se queda colgado igual.
+
+**Ficheros**: `js/perfil-creador.js`, `js/avisos-prefs.js`, `js/notifications.js`,
+`normas/comunidad.md`, `SCHEMA.md`, `novedades.json`. Pruebas: la 1574 (nueva),
+1557, 1573 y 1149. La 1569 falla en «quien te sigue sale con su cara» igual
+con el código de la 1571: no es de estas tandas.
+
+**Pendiente**: sin SQL. Las tres tandas de «Creadores, segunda vuelta» (1572 a
+1574) están sin subir.
+
 ## 2026-12-13 (811) — PINGU-Claude (1573 — Creadores, segunda vuelta II: el de la semana se gana, «Únete» de creador y tu ficha)
 
 **Hecho**: lo recomendado de «Creadores, segunda vuelta». (1) El creador de la

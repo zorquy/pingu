@@ -122,6 +122,25 @@ export async function pintarConPokedoc(caja, { userId, propia = false, perfil = 
   return items
 }
 
+// Seguir a un creador te avisa de lo que cuelga (1574, PINGU eligió los tres
+// extras): como «Guías nuevas de quien sigues» (editor-guia.js), un aviso a cada
+// seguidor por `createNotification`, que respeta lo que cada uno tiene apagado.
+// El enlace es su perfil («Con PokeDoc»): de ahí sale su cara en el aviso.
+export async function avisarDePost(userId, titulo) {
+  const [{ data: yo }, { data: seguidores }] = await Promise.all([
+    supabase.from('user_profiles').select('username, display_name').eq('id', userId).single(),
+    supabase.from('user_follows').select('follower_id').eq('following_id', userId),
+  ])
+  if (!yo?.username || !seguidores?.length) return 0
+  const { createNotification } = await import('./notifications.js')
+  const nombre = yo.display_name || yo.username
+  // Una vez por persona, aunque llegue repetida.
+  for (const id of new Set(seguidores.map((s) => s.follower_id))) {
+    await createNotification({ recipientId: id, actorId: userId, type: 'creador_post', title: `${nombre} ha colgado un post nuevo`, body: titulo, link: `/usuario/${encodeURIComponent(yo.username)}#conpokedoc` })
+  }
+  return new Set(seguidores.map((s) => s.follower_id)).size
+}
+
 async function colgar(caja, userId) {
   const $ = (id) => caja.querySelector(`#${id}`)
   const error = $('cpkError')
@@ -149,6 +168,8 @@ async function colgar(caja, userId) {
     }
     const { error: e2 } = await supabase.from('creador_posts').insert({ user_id: userId, enlace, titulo, portada })
     if (e2) throw e2
+    // Avisar a quien te sigue no puede tumbar lo ya colgado.
+    avisarDePost(userId, titulo).catch(() => {})
     await pintarConPokedoc(caja, { userId, propia: true })
   } catch {
     decir('No se ha podido colgar. Prueba otra vez en un momento.')
