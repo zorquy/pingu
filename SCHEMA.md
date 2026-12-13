@@ -55231,6 +55231,18 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1569 — Avisos con caras y cartas
+
+- `js/avisos-caras.js` (nuevo): `pistasDeAviso({ tipo, titulo, link, n })` →
+  `{ usuario, carta }`; `accionDeAviso(tipo)`; `ponerCaras(lista)` marca cada
+  `.nav-bell-item` con `data-caras`, añade `.av-accion` y, con lo que contesten
+  `user_profiles` (`username, avatar_url`) y `tcg_cards` (`id, market,
+  image_path`), mete `img.av-cara` / `img.av-carta` en `.av-ico.av-con-foto`.
+- `js/avisos-grupos.js` `filaDeGrupo`: `data-tipo` y `data-n`.
+- `js/avisos.js`: tras `vestirFilas`, `import('./avisos-caras.js')`.
+- `css/avisos-pagina.css`: bloque «1569». `css/perfil.css`: `.pt-rep-t`
+  parte el texto (no se mete bajo `.pt-accion`).
+
 ## Tanda 1568 — El Glosario, por temas y plegado
 
 - `js/glosario.js`: `TEMAS` [{ id, nombre, icono, ids }] y `temaDe(id)`;

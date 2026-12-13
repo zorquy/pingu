@@ -113,3 +113,17 @@
   }
   .av-cab.banda-s .banda-s-cifras { flex-wrap: nowrap; }
 }
+
+/* ── 1569: avisos con caras y cartas ──
+   La foto de quién o la carta va donde estaba el icono, y el icono del tipo
+   pasa a una chapita en su esquina. La píldora de lo que se puede hacer, a la
+   derecha (la fila entera ya es el enlace). */
+.nav-bell-item:has(.av-con-foto) { grid-template-columns: 42px minmax(0, 1fr); }
+.av-ico.av-con-foto { position: relative; width: 42px; height: 42px; border-radius: 50%; background: none; overflow: visible; }
+.av-ico.av-con-foto > img { width: 42px; height: 42px; object-fit: cover; border-radius: 50%; }
+.av-ico.av-con-foto > img.av-carta { width: 32px; height: 44px; border-radius: 4px; box-shadow: 0 2px 6px rgb(0 0 0 / 30%); }
+.av-ico.av-con-foto > svg { position: absolute; right: -4px; bottom: -4px; width: 20px; height: 20px; padding: 3px; border-radius: 50%; background: var(--tag); color: var(--white); box-shadow: 0 0 0 2px var(--white); }
+.nav-bell-item:has(.av-accion) { grid-template-columns: auto minmax(0, 1fr) auto; }
+.nav-bell-item:has(.av-ico) > .av-accion { grid-column: 3; grid-row: 1 / span 3; align-self: center; padding: 5px 12px; border-radius: var(--radius-pill); background: var(--navy); color: var(--white); font-size: var(--t-xs); font-weight: 700; white-space: nowrap; }
+:root[data-theme='dark'] .nav-bell-item:has(.av-ico) > .av-accion { color: #0b1219; }
+.nav-bell-item:has(.av-ico) > .av-accion:only-child { display: none; }

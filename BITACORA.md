@@ -4,6 +4,27 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-13 (807) — PINGU-Claude (1569 — Avisos con caras y cartas)
+
+**Hecho**: la B de la propuesta. `js/avisos-caras.js` (`ponerCaras`, desde
+`avisos.js` tras cada pintado): de cada fila saca el usuario (`/usuario/<x>`
+del enlace o, en los tipos que empiezan por el nombre, la primera palabra del
+título) y la carta (`?carta=` / `/carta?id=`), pregunta en DOS consultas
+(`user_profiles` por `username`, `tcg_cards` por `id`) y pone la foto o la
+carta donde estaba el icono, que pasa a una chapita en la esquina. Donde hay
+algo que hacer, su píldora: Proponer (cruces), Ir a mi mesa (partida), Ver
+perfil (te sigue), Ver (tienda). `filaDeGrupo` lleva `data-tipo` y `data-n`.
+De paso: en /perfil (móvil) el texto de la franja de Cambios se metía debajo de
+«Tus cambios» (lo cazaba la 1233); ahora parte en su caja.
+
+**Ficheros**: `js/avisos-caras.js` (nuevo), `js/avisos.js`,
+`js/avisos-grupos.js`, `css/avisos-pagina.css`, `css/perfil.css`,
+`normas/comunidad.md`, `SCHEMA.md`, `novedades.json`. Prueba:
+`test-tanda-1569-pantalla.mjs`.
+
+**Pendiente**: sin SQL. La 1233 sigue roja en /torneos (las losas del
+destacado) y /cartas (el selector de catálogo contra «Filtros»): ya lo estaba.
+
 ## 2026-12-13 (806) — PINGU-Claude (1568 — El Glosario, por temas y plegado)
 
 **Hecho**: PINGU dijo «adelante» a la propuesta. El Glosario (64 términos)

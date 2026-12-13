@@ -533,6 +533,12 @@
   Logros (`admin/js/logros-admin.js`, 1118), y se dan o quitan a mano solo
   por `admin_logro_dar` / `admin_logro_quitar`, que mueven su XP y lo apuntan
   en `logros_a_mano`: no escribas `achievements` de otra persona a pelo.
+- **Un aviso enseña quién o qué con lo que YA lleva** (tanda 1569,
+  `js/avisos-caras.js`): la tabla no guarda el autor ni la carta, así que la
+  cara sale del usuario de `/usuario/<nombre>` (o del principio del título en
+  los tipos de `NOMBRE_DELANTE`) y la carta de `?carta=` / `/carta?id=`. Un
+  aviso nuevo que quiera cara o carta lleva ese enlace. Las píldoras de acción
+  (`ACCIONES`) son texto dentro del enlace de la fila, no botones aparte.
 - **El Glosario va por temas y cada término plegado** (tanda 1568): `TEMAS`
   en `js/glosario.js` (Jugar · Cartas · Torneos · Coleccionar). Un término
   nuevo en `glosario-datos.js` se apunta también en su tema; la 1568 lo

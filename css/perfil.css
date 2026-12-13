@@ -3007,3 +3007,8 @@ button.foro-act-cifra[aria-pressed='true'] { border-color: var(--g-comunidad, va
 .pt-hoja-dicho { font-size: var(--t-xs); font-weight: 700; color: var(--success); }
 .pt-hoja-dicho[data-dicho='problema'] { color: var(--danger); }
 .pt-hoja-fila .cv-valorar { flex-basis: 100%; }
+/* 1569: en el móvil «Nuevo en los cambios» se metía debajo de «Tus cambios»
+   (la 1233 lo cazaba): el texto parte en su caja en vez de salirse. */
+.pt-rep-t { grid-template-columns: minmax(0, 1fr); }
+.pt-rep-t b, .pt-rep-t small { min-width: 0; overflow-wrap: anywhere; }
+.pt-rep-boton { overflow: hidden; }

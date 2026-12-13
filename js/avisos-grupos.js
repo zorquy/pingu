@@ -94,7 +94,7 @@ const etiquetaDeSeccion = (tipo) => {
 // Una fila es un GRUPO: al pulsarla se marcan leídos todos los suyos.
 function filaDeGrupo(g) {
   return `
-    <a class="nav-bell-item${g.leido ? '' : ' unread'}" href="${escapeHtml(g.link || '#')}" data-notif-id="${escapeHtml(g.ids[0])}" data-notif-ids="${escapeHtml(g.ids.join(','))}">
+    <a class="nav-bell-item${g.leido ? '' : ' unread'}" href="${escapeHtml(g.link || '#')}" data-notif-id="${escapeHtml(g.ids[0])}" data-notif-ids="${escapeHtml(g.ids.join(','))}" data-tipo="${escapeHtml(g.tipo || '')}" data-n="${g.n}">
       <span class="nav-bell-item-title">${escapeHtml(g.titulo)}${g.n > 1 ? ` <span class="nav-bell-cuenta">${g.n}</span>` : ''}${etiquetaDeSeccion(g.tipo)}</span>
       ${g.cuerpo ? `<span class="nav-bell-item-body">${escapeHtml(g.cuerpo)}</span>` : ''}
       <span class="nav-bell-item-date">${timeAgo(g.fecha)}</span>

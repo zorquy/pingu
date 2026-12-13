@@ -82,6 +82,7 @@ export async function montar() {
     const visibles = avisos.filter((a) => casaConChip(a, activo))
     lista.innerHTML = visibles.length ? tramosHtml(visibles, { porTramo: true, meses: true }) : seAcabo ? vacioHtml(activo) : ''
     vestirFilas(lista)
+    import('./avisos-caras.js').then((m) => m.ponerCaras(lista)).catch(() => {})
     const nSin = document.getElementById('avNSinLeer')
     if (nSin) {
       nSin.textContent = String(cuentas.todos || 0)
