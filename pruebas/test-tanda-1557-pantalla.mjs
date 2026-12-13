@@ -68,6 +68,8 @@ for (const movil of [true, false]) {
     await page.waitForTimeout(500)
     const t = await page.evaluate(() => ({ form: Boolean(document.getElementById('cpkNuevo')), filas: document.querySelectorAll('#perfilConPokedoc .cpk-fila').length, chapa: document.querySelector('#perfilConPokedoc .cpk-chapa')?.textContent }))
     check('en la tuya, el cuadro para colgar un post y tus posts con su red', t.form && t.filas >= 1 && t.chapa === 'Instagram', JSON.stringify(t))
+    // Desde la 1567 el formulario va plegado en «Colgar un post».
+    await page.evaluate(() => { const d = document.querySelector('.cpk-colgar'); if (d) d.open = true })
     await page.fill('#cpkEnlace', 'https://ejemplo.com/x')
     await page.fill('#cpkTitulo', 'Prueba')
     await page.click('#cpkEnviar')

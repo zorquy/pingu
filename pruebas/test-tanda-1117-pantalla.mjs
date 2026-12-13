@@ -25,7 +25,7 @@ console.log('── Lo puro ──')
 console.log('── Un solo nombre ──')
 for (const pagina of ['perfil.html', 'usuario.html']) {
   const h = readFileSync(`${RAIZ}/${pagina}`, 'utf8').replace(/<!--[\s\S]*?-->/g, '')
-  check(`${pagina}: pestaña «Logros», sin «Medallas» ni «Trofeos»`, /data-ptab="logros"[^>]*>Logros</.test(h) && !/>Medallas</.test(h) && !/>Trofeos /.test(h) && /section-title">Logros </.test(h))
+  check(`${pagina}: pestaña «Logros», sin «Medallas» ni «Trofeos»`, /data-ptab="logros"[^>]*>Logros</.test(h) && !/>Medallas</.test(h) && !/>Trofeos /.test(h) && (/section-title">Logros </.test(h) || /section-title">Logros</.test(readFileSync(`${RAIZ}/js/perfil-logros.js`, 'utf8'))))
 }
 
 const LOGROS = [

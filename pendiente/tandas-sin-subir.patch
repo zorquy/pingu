@@ -1,7 +1,7 @@
 From 986202c237e0dd295bf8d849b276f532525a36d4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 12 Dec 2026 20:35:16 +0000
-Subject: [PATCH 1/2] =?UTF-8?q?1563=20=E2=80=94=20El=20check,=20solo=20jun?=
+Subject: [PATCH 1/5] =?UTF-8?q?1563=20=E2=80=94=20El=20check,=20solo=20jun?=
  =?UTF-8?q?to=20al=20nombre;=20la=20chapa=20=C2=ABCreador=C2=BB?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -170,7 +170,7 @@ index 39ccc8d2..225c2400 100644
 From 939d29c1204a387e2bf0c410fbf686a518e55f86 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 12 Dec 2026 21:46:19 +0000
-Subject: [PATCH 2/2] =?UTF-8?q?1564:=20cada=20cat=C3=A1logo,=20sus=20rarez?=
+Subject: [PATCH 2/5] =?UTF-8?q?1564:=20cada=20cat=C3=A1logo,=20sus=20rarez?=
  =?UTF-8?q?as=20(japonesas=20en=20el=20filtro)=20y=20la=20lupa=20busca=20p?=
  =?UTF-8?q?or=20rareza?=
 MIME-Version: 1.0
@@ -542,6 +542,1552 @@ index 225c2400..87526937 100644
      { "fecha": "2026-12-12", "tipo": "arreglo", "texto": "El check de creador ya solo sale junto al nombre, no en enlaces como «1 post».", "enlace": "/creadores" },
      { "fecha": "2026-12-12", "tipo": "mejora", "texto": "Los perfiles, desde cero: arriba solo quién eres, y debajo cuatro pestañas como la web (Colección, Aprender, Jugar y Comunidad), cada una con lo suyo. Tus tratos hechos salen a lo ancho, al abrir Colección.", "enlace": "/perfil" },
      { "fecha": "2026-12-11", "tipo": "nuevo", "texto": "Si eres del equipo y creador de contenido, puedes firmar una noticia como tuya: sale con tu nombre y cuenta en Creadores y en tu perfil.", "enlace": "/creadores" },
+-- 
+2.43.0
+
+
+From 4b9b87cec1743949f3f9362541a6eba9d8d81a76 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 13 Dec 2026 00:16:44 +0000
+Subject: [PATCH 3/5] 1565: los logros del perfil, como en Steam
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md          |  22 ++++++
+ SCHEMA.md            |  17 +++++
+ css/perfil.css       | 114 +++++++++++++++++++++++++++++++
+ js/logro-objetivo.js |  21 ++++++
+ js/perfil-logros.js  | 157 +++++++++++++++++++++++++++++++++++++++++++
+ js/perfil.js         |  27 ++++----
+ js/usuario.js        |  22 +++---
+ normas/comunidad.md  |   7 ++
+ novedades.json       |   1 +
+ perfil.html          |   1 -
+ usuario.html         |   1 -
+ 11 files changed, 359 insertions(+), 31 deletions(-)
+ create mode 100644 js/perfil-logros.js
+
+diff --git a/BITACORA.md b/BITACORA.md
+index ac9522cd..fa06edd5 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,28 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-13 (803) — PINGU-Claude (1565 — Los logros del perfil, como en Steam)
++
++**Hecho**: PINGU quiso los logros como en Steam. La rejilla de baldosas pasa a
++UNA tarjeta (`js/perfil-logros.js`, en `#achievementsGrid` con la clase
++`pl-tarjeta`): «N de M» y su barra, los raros (los tiene menos del 5 %), el
++destacado dentro, una fila con las conseguidas (de la más nueva a la más vieja)
++y otra con las que faltan con SU icono en gris (antes, candado). «Ver todos» y
++los «+N» abren `dialog.pl-hoja` con una fila por logro: qué hay que hacer, si lo
++tienes, cuánta gente lo tiene y el avance si se sabe la cifra (XP, guías
++aprobadas); filtros Todos · Conseguidos · Por conseguir · Los más raros. Tocar
++una medalla o una fila abre la ficha de siempre. Fuera el `h2` «Logros» viejo de
++perfil.html y usuario.html (la tarjeta lleva el suyo) y `achievementTileHtml`.
++Lo puro (`avanceDeLogro`, `ordenarLogros`) va en `js/logro-objetivo.js`.
++
++**Ficheros**: `js/perfil-logros.js` (nuevo), `js/logro-objetivo.js`,
++`js/perfil.js`, `js/usuario.js`, `perfil.html`, `usuario.html`,
++`css/perfil.css`, `normas/comunidad.md`, `SCHEMA.md`, `novedades.json`.
++Prueba: `test-tanda-1565-pantalla.mjs` (y la 1117, adaptada).
++
++**Pendiente**: sin SQL. La base no guarda la fecha de cada logro: si PINGU la
++quiere («Desbloqueado el 14 sept»), hace falta una tabla con la fecha.
++
+ ## 2026-12-12 (802) — PINGU-Claude (1564 — Cada catálogo, sus rarezas; la lupa busca por rareza)
+ 
+ **Hecho**: PINGU: con el catálogo japonés, el filtro de Rareza de /cartas (y
+diff --git a/SCHEMA.md b/SCHEMA.md
+index a42a48b5..4a5efe8d 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55231,6 +55231,23 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
+ canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
+ jugadores con la migración 1438 en el PostgreSQL local.
+ 
++## Tanda 1565 — Los logros del perfil, como en Steam
++
++- `js/perfil-logros.js` (nuevo): `pintarLogros(caja, { todos, tengo, nombre,
++  propia, cifras, destacado, alTocar })` pinta la tarjeta en `#achievementsGrid`
++  (clase `pl-tarjeta`): cuenta y barra, raros (`< 5 %` en `logros_reparto`), el
++  nodo `#logroDestacado` dentro, dos filas de `.pl-med` (9 pintadas; en el móvil
++  se ven 6, `.solo-pc` / `.solo-movil` y dos «+N») y `.pl-ver`. «Ver todos» abre
++  `dialog.pl-hoja` (clase propia, no `logro-ficha`) con `.pl-fila-logro` por
++  logro y filtros `[data-pl-filtro]` todos/mios/faltan/raros.
++- `js/logro-objetivo.js`: `avanceDeLogro(logro, cifras)` → `{ lleva, meta }` si
++  la condición se cuenta (`count > 1`) y la cifra está; `ordenarLogros(todos,
++  tengo, porcentaje)` → `{ mios, faltan }`.
++- `js/perfil.js` / `js/usuario.js`: `loadAchievements` / `loadAchievementsGrid`
++  llaman a `pintarLogros`; `cifras` = `total_xp` (y `approved_guides_count` en
++  el tuyo, de `guiasAprobadas`). Fuera `achievementTileHtml` y el `h2` viejo.
++- `css/perfil.css`: bloque «1565».
++
+ ## Tanda 1564 — Cada catálogo, sus rarezas; la lupa busca por rareza
+ 
+ - `js/rarezas-nombres.js`: `RAREZAS_JP` (clave como la escribe Scrydex →
+diff --git a/css/perfil.css b/css/perfil.css
+index f1d8f2a6..0ac54717 100644
+--- a/css/perfil.css
++++ b/css/perfil.css
+@@ -2691,3 +2691,117 @@ html.con-barra-movil .perfil-rejilla > .perfil-pestanas { overflow: visible; }
+   .perfil-rejilla .profile-hero-body { padding-bottom: var(--e-lg); }
+ }
+ 
++
++/* ── 1565: los logros como en Steam ──
++   La tarjeta (barra, destacado, dos filas de medallas, «Ver todos») y la
++   hoja con una fila por logro. Las que faltan llevan SU icono en gris. */
++.achievements-grid.pl-tarjeta {
++  display: block;
++  background: var(--white);
++  border: 1px solid var(--border);
++  border-radius: var(--radius-lg);
++  padding: var(--e-md);
++}
++.pl-cab { display: flex; align-items: baseline; justify-content: space-between; gap: var(--e-sm); }
++.pl-cab .section-title { margin: 0; }
++.pl-cuenta { color: var(--text-mid); font-size: var(--t-sm); white-space: nowrap; }
++.pl-cuenta b { color: var(--text); }
++.pl-barra { height: 8px; border-radius: 99px; background: var(--bg); border: 1px solid var(--border); overflow: hidden; margin: var(--e-xs) 0 2px; }
++.pl-barra i { display: block; height: 100%; border-radius: inherit; background: var(--g-aprender, var(--success)); }
++.pl-pie { margin: 0 0 var(--e-sm); color: var(--text-mid); font-size: var(--t-xs); }
++.pl-tarjeta .perfil-logro-destacado { margin: 0 0 var(--e-sm); padding: var(--e-xs) var(--e-sm); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg); }
++.pl-fila { display: flex; flex-wrap: nowrap; gap: 6px; align-items: center; }
++.pl-sub { margin: var(--e-sm) 0 6px; color: var(--text-mid); font-size: var(--t-xs); font-weight: 700; }
++.pl-vacio { margin: var(--e-xs) 0; color: var(--text-mid); font-size: var(--t-sm); }
++.pl-med {
++  flex: none;
++  width: 44px;
++  height: 44px;
++  border: 0;
++  border-radius: 50%;
++  display: inline-grid;
++  place-items: center;
++  padding: 0;
++  font: inherit;
++  cursor: pointer;
++  box-shadow: inset 0 -3px 0 rgb(0 0 0 / 12%), 0 1px 3px rgb(0 0 0 / 18%);
++}
++button.pl-med:focus-visible, .pl-mas:focus-visible { outline: none; box-shadow: var(--shadow-ring); }
++.pl-med.apagada { background: var(--bg); color: var(--text-dim); box-shadow: inset 0 0 0 1.5px var(--border-strong); filter: grayscale(1); }
++.pl-med.apagada img { filter: grayscale(1) opacity(0.55); }
++.pl-mas {
++  flex: none;
++  min-width: 44px;
++  height: 44px;
++  border: 1px solid var(--border-strong);
++  border-radius: var(--radius-md);
++  background: none;
++  color: var(--text-mid);
++  font-family: inherit;
++  font-weight: 700;
++  font-size: var(--t-xs);
++  cursor: pointer;
++}
++.pl-ver { width: 100%; margin-top: var(--e-md); justify-content: center; }
++.pl-tarjeta .solo-pc { display: none; }
++@media (min-width: 600px) {
++  .pl-tarjeta .solo-pc { display: inline-grid; }
++  .pl-tarjeta .solo-movil { display: none; }
++  .pl-ver { width: auto; float: none; display: flex; margin-left: auto; }
++}
++@media (max-width: 380px) {
++  .pl-med, .pl-mas { width: 38px; min-width: 38px; height: 38px; }
++}
++
++/* La hoja «Ver todos»: como la ficha de un logro (centrada en el PC, hoja
++   desde abajo en el móvil), con su propia clase para no confundirse con ella. */
++.pl-hoja[open] {
++  position: fixed;
++  inset: 0;
++  width: min(560px, calc(100vw - var(--e-xl) * 2));
++  max-height: calc(100dvh - var(--e-xl) * 2);
++  margin: auto;
++  padding: 0;
++  border: 1px solid var(--border);
++  border-radius: var(--radius-xl);
++  background: var(--white);
++  color: var(--text);
++  overflow: hidden;
++  display: flex;
++  flex-direction: column;
++}
++.pl-hoja::backdrop { background: rgb(0 0 0 / 55%); }
++html:has(.pl-hoja[open]) { overflow: hidden; }
++@media (max-width: 599px) {
++  .pl-hoja[open] { width: 100vw; max-width: none; max-height: 92dvh; margin: auto 0 0; border: 0; border-radius: var(--radius-xl) var(--radius-xl) 0 0; }
++}
++.pl-hoja-cab { padding: var(--e-lg) var(--e-lg) var(--e-sm); border-bottom: 1px solid var(--border); }
++.pl-hoja-cab h2 { margin: 0 52px 2px 0; font-size: var(--t-lg); }
++.pl-filtros { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--e-sm); }
++.pl-lista { overflow-y: auto; padding: 0 var(--e-lg) calc(var(--e-lg) + var(--seguro-abajo, 0px)); }
++.pl-fila-logro {
++  display: flex;
++  align-items: center;
++  gap: var(--e-sm);
++  width: 100%;
++  padding: 10px 0;
++  border: 0;
++  border-bottom: 1px solid var(--border);
++  background: none;
++  color: inherit;
++  font: inherit;
++  text-align: left;
++  cursor: pointer;
++}
++.pl-fila-logro:last-child { border-bottom: 0; }
++.pl-fila-logro .pl-med { cursor: inherit; }
++.pl-fila-t { flex: 1; min-width: 0; display: grid; gap: 1px; }
++.pl-fila-t b { font-size: var(--t-sm); }
++.pl-fila-t span { color: var(--text-mid); font-size: var(--t-xs); line-height: 1.35; }
++.pl-fila-logro.falta .pl-fila-t b { color: var(--text-mid); }
++.pl-fila-d { flex: none; max-width: 34%; display: grid; justify-items: end; gap: 3px; text-align: right; font-size: var(--t-2xs); color: var(--text-dim); }
++.pl-ok { display: inline-flex; align-items: center; gap: 4px; color: var(--success); font-weight: 700; font-size: var(--t-xs); }
++.pl-avance { color: var(--text-mid); font-size: var(--t-xs); }
++.pl-avance b { color: var(--text); }
++.pl-mini { width: 64px; height: 5px; border-radius: 99px; background: var(--bg); overflow: hidden; }
++.pl-mini i { display: block; height: 100%; background: var(--g-aprender, var(--success)); }
+diff --git a/js/logro-objetivo.js b/js/logro-objetivo.js
+index 870e895a..0960ac2c 100644
+--- a/js/logro-objetivo.js
++++ b/js/logro-objetivo.js
+@@ -122,3 +122,24 @@ export function familiaDeLogro(logro) {
+ }
+ 
+ export const TIPOS_CON_FRASE = Object.keys(FRASES)
++
++// Lo puro de la tarjeta de logros del perfil (1565, js/perfil-logros.js).
++// Puro: cuánto lleva de un logro que se cuenta, si la ficha sabe la cifra.
++// `cifras`: { tipo de condición → número } (lo que la página ya tiene a mano).
++export function avanceDeLogro(logro, cifras = {}) {
++  const tipo = logro?.condition?.type
++  const meta = Number(logro?.condition?.count)
++  const lleva = cifras?.[tipo]
++  if (!tipo || !(meta > 1) || lleva == null || !Number.isFinite(Number(lleva))) return null
++  return { lleva: Math.min(Number(lleva), meta), meta }
++}
++
++// Puro: el orden de la tarjeta. Los conseguidos, del más nuevo al más viejo
++// (la lista de la base va en orden de llegada); los que faltan, primero los
++// que más gente tiene (los más a mano).
++export function ordenarLogros(todos = [], tengo = [], porcentaje = {}) {
++  const pos = new Map(tengo.map((id, i) => [id, i]))
++  const mios = todos.filter((l) => pos.has(l.id)).sort((a, b) => pos.get(b.id) - pos.get(a.id))
++  const faltan = todos.filter((l) => !pos.has(l.id)).sort((a, b) => (porcentaje[b.id] ?? -1) - (porcentaje[a.id] ?? -1))
++  return { mios, faltan }
++}
+diff --git a/js/perfil-logros.js b/js/perfil-logros.js
+new file mode 100644
+index 00000000..03201343
+--- /dev/null
++++ b/js/perfil-logros.js
+@@ -0,0 +1,157 @@
++// Los logros del perfil, como en Steam (tanda 1565, PINGU: «en Steam van por
++// filas, es más visual… que te muestre el icono del logro, solo que en gris…
++// que se vea qué hay que hacer para desbloquear ese logro»). Una tarjeta con
++// la barra de lo conseguido, el destacado, dos filas de medallas (las tuyas en
++// su color y las que faltan con SU icono en gris, no un candado) y «Ver todos»,
++// que abre una hoja con una fila por logro: qué hay que hacer, cuánta gente lo
++// tiene y, si se puede contar, cuánto te falta. La base guarda los logros como
++// una lista sin fecha (`achievements text[]`, en el orden en que llegaron), así
++// que «cuándo» no se dice: el más reciente es el último de la lista.
++import { escapeHtml, achievementIconHtml } from './app.js'
++import { icons } from './icons.js'
++import { objetivoDeLogro, textoDeReparto, avanceDeLogro, ordenarLogros } from './logro-objetivo.js'
++import { supabase } from './supabase.js'
++
++// Cuántas medallas caben en una fila: en el móvil 6, en el PC 9. Se pintan
++// las 9 y el CSS esconde las de más en el móvil; el «+N» va en dos versiones.
++const EN_MOVIL = 6
++const EN_PC = 9
++
++// Un logro «raro» lo tiene menos del 5 % (como el «raro» de Steam).
++const RARO = 5
++
++let reparto = null
++function pedirReparto() {
++  reparto ??= supabase.rpc('logros_reparto').then(({ data, error }) => (error ? [] : data || []), () => [])
++  return reparto
++}
++
++const medalla = (l, tiene, extra = '') =>
++  `<button type="button" class="pl-med icon rarity-${escapeHtml(l.rarity || 'bronze')}${tiene ? '' : ' apagada'}${extra}" data-logro="${escapeHtml(l.id)}" title="${escapeHtml(l.title)}" aria-label="${escapeHtml(`${l.title}${tiene ? '' : ' (por conseguir)'}`)}">${achievementIconHtml(l, 20)}</button>`
++
++function filaDeMedallas(lista, tiene) {
++  const vistas = lista.slice(0, EN_PC).map((l, i) => medalla(l, tiene, i >= EN_MOVIL ? ' solo-pc' : '')).join('')
++  const masMovil = lista.length - EN_MOVIL
++  const masPc = lista.length - EN_PC
++  return `<div class="pl-fila">${vistas}${masMovil > 0 ? `<button type="button" class="pl-mas solo-movil" data-logros-todos="${tiene ? 'mios' : 'faltan'}">+${masMovil}</button>` : ''}${masPc > 0 ? `<button type="button" class="pl-mas solo-pc" data-logros-todos="${tiene ? 'mios' : 'faltan'}">+${masPc}</button>` : ''}</div>`
++}
++
++// Pinta la tarjeta en `caja`. `tengo`: los ids de la persona. `alTocar(l)`:
++// abrir la ficha de un logro. `destacado`: el nodo del logro destacado, que
++// la página ya rellena y aquí solo se coloca dentro de la tarjeta.
++export async function pintarLogros(caja, { todos = [], tengo = [], nombre = '', propia = false, cifras = {}, destacado = null, alTocar } = {}) {
++  if (!caja) return
++  const total = todos.length
++  const n = tengo.filter((id) => todos.some((l) => l.id === id)).length
++  const pct = total ? Math.round((n / total) * 100) : 0
++  const pintar = (porcentaje = {}) => {
++    const { mios, faltan } = ordenarLogros(todos, tengo, porcentaje)
++    const raros = mios.filter((l) => porcentaje[l.id] != null && porcentaje[l.id] < RARO).length
++    caja.classList.add('pl-tarjeta')
++    caja.innerHTML = `
++      <div class="pl-cab"><h2 class="section-title">Logros</h2><span class="pl-cuenta"><b>${n}</b> de ${total}</span></div>
++      <div class="pl-barra" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${n}" aria-label="Logros conseguidos"><i style="width:${pct}%"></i></div>
++      <p class="pl-pie">${pct} %${raros ? ` · ${raros === 1 ? '1 raro' : `${raros} raros`} (los tiene menos del ${RARO} %)` : ''}</p>
++      <div class="pl-destacado-hueco"></div>
++      ${mios.length ? filaDeMedallas(mios, true) : `<p class="pl-vacio">${propia ? 'Aún no tienes ningún logro: el primero llega solo usando PokeDoc.' : 'Aún no tiene ningún logro.'}</p>`}
++      ${faltan.length ? `<p class="pl-sub">Por conseguir</p>${filaDeMedallas(faltan, false)}` : ''}
++      <button type="button" class="btn-secondary pl-ver" data-logros-todos="todos">Ver todos los logros ${icons.chevronRight ? icons.chevronRight(16) : ''}</button>`
++    if (destacado) caja.querySelector('.pl-destacado-hueco').replaceWith(destacado)
++    else caja.querySelector('.pl-destacado-hueco').remove()
++  }
++  pintar()
++  caja.onclick = (e) => {
++    const todosBtn = e.target.closest('[data-logros-todos]')
++    if (todosBtn) return abrirTodos({ todos, tengo, nombre, propia, cifras, alTocar, filtro: todosBtn.dataset.logrosTodos })
++    const l = todos.find((x) => x.id === e.target.closest('.pl-med[data-logro]')?.dataset.logro)
++    if (l) alTocar?.(l)
++  }
++  // Con lo que dice la base de cuánta gente tiene cada uno, otra vez: los
++  // raros y el orden de los que faltan. Si no llega, la tarjeta ya está.
++  const filas = await pedirReparto()
++  if (!filas.length) return
++  const porcentaje = Object.fromEntries(filas.filter((f) => Number(f.total)).map((f) => [f.id, (Number(f.personas) / Number(f.total)) * 100]))
++  const destacadoVivo = caja.querySelector('#logroDestacado')
++  pintar(porcentaje)
++  if (destacadoVivo && !caja.contains(destacadoVivo)) caja.querySelector('.pl-cab')?.after(destacadoVivo)
++}
++
++// ── «Ver todos»: la hoja con una fila por logro ──
++let hoja = null
++function crearHoja() {
++  const d = document.createElement('dialog')
++  d.className = 'pl-hoja'
++  d.setAttribute('aria-labelledby', 'plHojaTitulo')
++  document.body.append(d)
++  d.addEventListener('click', (e) => {
++    if (e.target === d || e.target.closest('[data-logro-cerrar]')) d.close()
++  })
++  return d
++}
++
++const FILTROS = [
++  ['todos', 'Todos'],
++  ['mios', 'Conseguidos'],
++  ['faltan', 'Por conseguir'],
++  ['raros', 'Los más raros'],
++]
++
++async function abrirTodos({ todos, tengo, nombre, propia, cifras, alTocar, filtro = 'todos' }) {
++  hoja ??= crearHoja()
++  const filas = await pedirReparto()
++  const datos = Object.fromEntries(filas.map((f) => [f.id, f]))
++  const porcentaje = Object.fromEntries(filas.filter((f) => Number(f.total)).map((f) => [f.id, (Number(f.personas) / Number(f.total)) * 100]))
++  const { mios, faltan } = ordenarLogros(todos, tengo, porcentaje)
++  const n = mios.length
++  const total = todos.length
++  const lista = (que) => {
++    if (que === 'mios') return mios
++    if (que === 'faltan') return faltan
++    if (que === 'raros') return [...todos].filter((l) => porcentaje[l.id] != null).sort((a, b) => porcentaje[a.id] - porcentaje[b.id])
++    return [...mios, ...faltan]
++  }
++  const fila = (l) => {
++    const tiene = tengo.includes(l.id)
++    const texto = tiene ? l.description || objetivoDeLogro(l) : objetivoDeLogro(l) || l.description || 'Sigue usando PokeDoc: este se da a mano.'
++    const f = datos[l.id]
++    const gente = f ? textoDeReparto(Number(f.personas), Number(f.total)) : ''
++    const avance = tiene ? null : avanceDeLogro(l, cifras)
++    const derecha = tiene
++      ? `<span class="pl-ok">${icons.checkCircle ? icons.checkCircle(14) : ''} Conseguido</span>${gente ? `<small>${escapeHtml(gente)}</small>` : ''}`
++      : avance
++        ? `<span class="pl-avance"><b>${avance.lleva.toLocaleString('es-ES')}</b> / ${avance.meta.toLocaleString('es-ES')}</span><span class="pl-mini"><i style="width:${Math.round((avance.lleva / avance.meta) * 100)}%"></i></span>`
++        : `<small>${escapeHtml(gente || '')}</small>`
++    return `<button type="button" class="pl-fila-logro${tiene ? '' : ' falta'}" data-logro="${escapeHtml(l.id)}">
++      <span class="pl-med icon rarity-${escapeHtml(l.rarity || 'bronze')}${tiene ? '' : ' apagada'}">${achievementIconHtml(l, 20)}</span>
++      <span class="pl-fila-t"><b>${escapeHtml(l.title)}</b><span>${escapeHtml(texto || '')}</span></span>
++      <span class="pl-fila-d">${derecha}</span>
++    </button>`
++  }
++  const pintar = (que) => {
++    hoja.querySelector('[data-pl-lista]').innerHTML = lista(que).map(fila).join('') || '<p class="pl-vacio">Nada por aquí.</p>'
++    for (const b of hoja.querySelectorAll('[data-pl-filtro]')) b.setAttribute('aria-pressed', String(b.dataset.plFiltro === que))
++  }
++  hoja.innerHTML = `
++    <button type="button" class="logro-ficha-cerrar" data-logro-cerrar aria-label="Cerrar">✕</button>
++    <div class="pl-hoja-cab">
++      <h2 id="plHojaTitulo">${propia ? 'Tus logros' : `Logros de ${escapeHtml(nombre || 'esta persona')}`}</h2>
++      <span class="pl-cuenta"><b>${n}</b> de ${total}</span>
++      <div class="pl-barra"><i style="width:${total ? Math.round((n / total) * 100) : 0}%"></i></div>
++      <div class="pl-filtros" role="group" aria-label="Qué logros ver">${FILTROS.filter(([id]) => id !== 'raros' || filas.length)
++        .map(([id, t]) => `<button type="button" class="chip-filtro" data-pl-filtro="${id}" aria-pressed="false">${t}${id === 'mios' ? ` ${n}` : id === 'faltan' ? ` ${total - n}` : ''}</button>`)
++        .join('')}</div>
++    </div>
++    <div class="pl-lista" data-pl-lista></div>`
++  hoja.querySelector('.pl-filtros').onclick = (e) => {
++    const b = e.target.closest('[data-pl-filtro]')
++    if (b) pintar(b.dataset.plFiltro)
++  }
++  hoja.querySelector('[data-pl-lista]').onclick = (e) => {
++    const l = todos.find((x) => x.id === e.target.closest('[data-logro]')?.dataset.logro)
++    if (!l) return
++    hoja.close()
++    alTocar?.(l)
++  }
++  pintar(filtro)
++  if (!hoja.open) hoja.showModal()
++}
+diff --git a/js/perfil.js b/js/perfil.js
+index 9945fe69..e4f69634 100644
+--- a/js/perfil.js
++++ b/js/perfil.js
+@@ -81,6 +81,7 @@ async function loadStats(session, profile) {
+     servidoDeAutor(session.user.id),
+   ])
+   const tier = contributorTier(approvedGuidesCount || 0)
++  guiasAprobadas = approvedGuidesCount ?? null
+ 
+   const lote = document.getElementById('profileStats')
+   lote.innerHTML = cifrasHtml({ cartas, torneos, propia: true })
+@@ -99,27 +100,19 @@ async function loadStats(session, profile) {
+   } else hueco?.remove()
+ }
+ 
+-function achievementTileHtml(a, unlocked) {
+-  const isUnlocked = unlocked.includes(a.id)
+-  return `
+-      <button type="button" class="achievement-tile ${isUnlocked ? '' : 'locked'}" data-logro="${escapeHtml(a.id)}">
+-        <span class="icon rarity-${a.rarity || 'bronze'}">${isUnlocked ? achievementIconHtml(a, 22) : icons.lock(22)}</span>
+-        <span class="name">${escapeHtml(a.title)}</span>
+-      </button>`
+-}
++// Para el avance de los logros de guías en «Ver todos» (1565).
++let guiasAprobadas = null
+ 
+ async function loadAchievements(profile) {
+   const unlocked = profile?.achievements || []
+   const grid = document.getElementById('achievementsGrid')
+   achievementsCache = await getAllAchievements()
+-  document.getElementById('achievementsCount').textContent = `${unlocked.length} de ${achievementsCache.length}`
++  const cuentaVieja = document.getElementById('achievementsCount')
++  if (cuentaVieja) cuentaVieja.textContent = `${unlocked.length} de ${achievementsCache.length}`
+   ponerLogrosEnFranja(unlocked.length, achievementsCache.length)
+-  grid.innerHTML = achievementsCache.map((a) => achievementTileHtml(a, unlocked)).join('')
+-  import('./logros-reparto.js').then((m) => m.ponerReparto(grid)).catch(() => {})
+   contarPestania('logros', unlocked.length)
+-  grid.onclick = (e) => {
+-    const logro = achievementsCache.find((a) => a.id === e.target.closest('[data-logro]')?.dataset.logro)
+-    if (!logro) return
++  // La tarjeta como en Steam (1565): medallas en fila y «Ver todos».
++  const abrir = (logro) =>
+     import('./logro-ficha.js').then((m) =>
+       m.abrirLogro(logro, {
+         tiene: unlocked.includes(logro.id),
+@@ -131,7 +124,11 @@ async function loadAchievements(profile) {
+         },
+       })
+     )
+-  }
++  import('./perfil-logros.js').then((m) => m.pintarLogros(grid, {
++    todos: achievementsCache, tengo: unlocked, propia: true, alTocar: abrir,
++    destacado: document.getElementById('logroDestacado'),
++    cifras: { total_xp: profile?.total_xp, approved_guides_count: guiasAprobadas },
++  })).catch(() => {})
+   const destacado = achievementsCache.find((a) => a.id === profile?.showcase_achievement)
+   const linea = document.getElementById('logroDestacado')
+   if (linea) {
+diff --git a/js/usuario.js b/js/usuario.js
+index 374eb6ad..6f78ebad 100644
+--- a/js/usuario.js
++++ b/js/usuario.js
+@@ -322,15 +322,6 @@ async function loadFollowSummary() {
+ }
+ 
+ // ── Logros ──
+-function achievementTileHtml(a, unlocked) {
+-  const isUnlocked = unlocked.includes(a.id)
+-  return `
+-      <button type="button" class="achievement-tile ${isUnlocked ? '' : 'locked'}" data-logro="${escapeHtml(a.id)}">
+-        <span class="icon rarity-${a.rarity || 'bronze'}">${isUnlocked ? achievementIconHtml(a, 22) : icons.lock(22)}</span>
+-        <span class="name">${escapeHtml(a.title)}</span>
+-      </button>`
+-}
+-
+ function abrirFichaDeLogro(logro) {
+   if (!logro) return
+   const nombre = profile?.display_name || profile?.username || ''
+@@ -340,15 +331,18 @@ function abrirFichaDeLogro(logro) {
+ async function loadAchievementsGrid() {
+   const unlocked = profile?.achievements || []
+   achievementsCache = await getAllAchievements()
+-  document.getElementById('achievementsCount').textContent = `${unlocked.length} de ${achievementsCache.length}`
++  const cuentaVieja = document.getElementById('achievementsCount')
++  if (cuentaVieja) cuentaVieja.textContent = `${unlocked.length} de ${achievementsCache.length}`
+   ponerLogrosEnFranja(unlocked.length, achievementsCache.length)
+   contarPestania('logros', unlocked.length)
+   pestaniaLista('logros', (unlocked.length) > 0)
+   const grid = document.getElementById('achievementsGrid')
+-  grid.innerHTML = achievementsCache.map((a) => achievementTileHtml(a, unlocked)).join('')
+-  // Tocar un logro abre su ficha (1117): lo que hizo o cómo se consigue.
+-  grid.onclick = (e) => abrirFichaDeLogro(achievementsCache.find((a) => a.id === e.target.closest('[data-logro]')?.dataset.logro))
+-  import('./logros-reparto.js').then((m) => m.ponerReparto(document.getElementById('achievementsGrid'))).catch(() => {})
++  // La tarjeta como en Steam (1565); tocar un logro abre su ficha (1117).
++  import('./perfil-logros.js').then((m) => m.pintarLogros(grid, {
++    todos: achievementsCache, tengo: unlocked, nombre: profile?.display_name || profile?.username || '',
++    alTocar: abrirFichaDeLogro, destacado: document.getElementById('logroDestacado'),
++    cifras: { total_xp: profile?.total_xp },
++  })).catch(() => {})
+ }
+ 
+ async function loadMedallero() {
+diff --git a/normas/comunidad.md b/normas/comunidad.md
+index 09f95fcd..da3c93c4 100644
+--- a/normas/comunidad.md
++++ b/normas/comunidad.md
+@@ -533,6 +533,13 @@
+   Logros (`admin/js/logros-admin.js`, 1118), y se dan o quitan a mano solo
+   por `admin_logro_dar` / `admin_logro_quitar`, que mueven su XP y lo apuntan
+   en `logros_a_mano`: no escribas `achievements` de otra persona a pelo.
++- **En el perfil, los logros son UNA tarjeta, como en Steam** (tanda 1565,
++  `js/perfil-logros.js`): barra, destacado, las medallas conseguidas en su
++  color y las que faltan con SU icono en gris (nunca un candado: el icono dice
++  qué es), y «Ver todos» abre la hoja con una fila por logro (qué hay que
++  hacer, cuánta gente lo tiene, el avance si la página sabe la cifra: pásala
++  en `cifras`). La base NO guarda cuándo se consiguió cada uno: no pintes
++  fechas; el más reciente es el último de `achievements`.
+ - **El Pokémon de un tema de Aprender sale de `pokemonDelTema`**
+   (`js/temas-pokemon.js`, tanda 1226, PINGU: «unos Pokémon ahí random»):
+   `categories.pokemon` y, sin ella, las palabras del nombre; lo que no casa
+diff --git a/novedades.json b/novedades.json
+index 87526937..ce4dc3e9 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,7 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2026-12-13", "tipo": "mejora", "texto": "Los logros de tu perfil, más visuales: una barra con lo que llevas, tus medallas en fila y las que te faltan con su dibujo en gris. «Ver todos» te dice qué hay que hacer para cada una y cuánta gente la tiene.", "enlace": "/perfil" },
+     { "fecha": "2026-12-12", "tipo": "mejora", "texto": "Cada catálogo, sus rarezas: con el japonés, el filtro de Rareza enseña las japonesas (AR, SAR, SR, CHR…). Y ya puedes buscar por rareza: «Pikachu SAR» o «rara ilustración especial».", "enlace": "/cartas" },
+     { "fecha": "2026-12-12", "tipo": "arreglo", "texto": "El check de creador ya solo sale junto al nombre, no en enlaces como «1 post».", "enlace": "/creadores" },
+     { "fecha": "2026-12-12", "tipo": "mejora", "texto": "Los perfiles, desde cero: arriba solo quién eres, y debajo cuatro pestañas como la web (Colección, Aprender, Jugar y Comunidad), cada una con lo suyo. Tus tratos hechos salen a lo ancho, al abrir Colección.", "enlace": "/perfil" },
+diff --git a/perfil.html b/perfil.html
+index 2aeca4f3..1e3dfb17 100644
+--- a/perfil.html
++++ b/perfil.html
+@@ -231,7 +231,6 @@
+     <div class="tab-panel" id="ptab-logros">
+       <div class="perfil-medallero" id="medalleroPerfil" hidden></div>
+       <p class="perfil-logro-destacado" id="logroDestacado" hidden></p>
+-      <h2 class="section-title">Logros <span class="perfil-trofeos-cuenta" id="achievementsCount"></span></h2>
+       <div class="achievements-grid" id="achievementsGrid"></div>
+       <div id="completedCourses" hidden></div>
+     </div>
+diff --git a/usuario.html b/usuario.html
+index e4c69e0b..0d4b0759 100644
+--- a/usuario.html
++++ b/usuario.html
+@@ -247,7 +247,6 @@
+       <!-- Su logro destacado, arriba y en grande (1271; hasta entonces en la cabecera). -->
+       <button type="button" class="perfil-logro-destacado" id="logroDestacado" hidden></button>
+       <div class="perfil-medallero" id="medalleroPerfil" hidden></div>
+-      <h2 class="section-title">Logros <span class="perfil-trofeos-cuenta" id="achievementsCount"></span></h2>
+       <div class="achievements-grid" id="achievementsGrid"></div>
+     </div>
+     <div class="tab-panel" id="ptab-torneos">
+-- 
+2.43.0
+
+
+From c73ce2c86d41c736107ac1e58a2aa7f37f8088a4 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 13 Dec 2026 00:25:30 +0000
+Subject: [PATCH 4/5] 1566: Aprender con portadas y Jugar con los torneos en
+ filas
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md          |  18 ++++++
+ SCHEMA.md            |  16 +++++
+ css/perfil.css       | 135 +++++++++++++++++++++++++++++++++++++++++++
+ js/perfil-torneos.js |  59 ++++++++++++++-----
+ js/perfil.js         |  47 ++++++++++-----
+ novedades.json       |   1 +
+ 6 files changed, 248 insertions(+), 28 deletions(-)
+
+diff --git a/BITACORA.md b/BITACORA.md
+index fa06edd5..5fc7edd2 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,24 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-13 (804) — PINGU-Claude (1566 — Aprender con portadas; Jugar con los torneos en filas)
++
++**Hecho**: tus guías (/perfil → Aprender) dejan de ser filas con «Ver/Editar»:
++`tarjetaDeGuia` (la de Aprender) dentro de `.mi-guia`, con la chapa del estado
++si no está publicada, el «⋯» (`[data-mi-guia-menu]` → `.mi-guia-menu` con Ver,
++Editar y Borrar), lo que ha pasado y las correcciones. En el perfil, las
++portadas son pequeñas: 2 por fila en el móvil y 4 en el PC (`.perfil-guias`,
++también en el perfil de otra persona); se ven 4 y «Ver las N guías». En Jugar,
++los torneos van en filas `.ptf` como en Torneos → Terminados (fecha, logo,
++«Oficial», tu puesto, jugadores y quién ganó, banner tenue); de los jugados, 3 y
++el resto en `details.ptf-mas`. Fila propia y ligera: `css/torneos.css` pesa 322 KB.
++
++**Ficheros**: `js/perfil.js`, `js/perfil-torneos.js`, `css/perfil.css`,
++`SCHEMA.md`, `novedades.json`. Prueba: `test-tanda-1566-pantalla.mjs`.
++
++**Pendiente**: sin SQL. La 253 y la 1395 fallan igual que antes (piden las
++pestañas viejas, de la 1562).
++
+ ## 2026-12-13 (803) — PINGU-Claude (1565 — Los logros del perfil, como en Steam)
+ 
+ **Hecho**: PINGU quiso los logros como en Steam. La rejilla de baldosas pasa a
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 4a5efe8d..08fcc3ee 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55231,6 +55231,22 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
+ canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
+ jugadores con la migración 1438 en el PostgreSQL local.
+ 
++## Tanda 1566 — Aprender con portadas; Jugar con los torneos en filas
++
++- `js/perfil.js` `loadMyGuides`: pide también `kind, description, level,
++  estimated_mins, cover_image, guide_rarity, categories(name, slug, emoji)` y
++  pinta `.guia-rejilla.perfil-guias.mis-guias` con un `.mi-guia` por guía:
++  `tarjetaDeGuia`, `.mi-guia-estado`, `[data-mi-guia-menu]` + `.mi-guia-menu`
++  (los `[data-edit]` / `[data-delete]` de siempre), `statsHtml` y
++  `[data-sugerencias]`. Desde la 5.ª, `.mi-guia-mas-tarde` hasta
++  `[data-mis-guias-todas]` (añade `.todas`).
++- `js/perfil-torneos.js`: el `select` de `tournaments` pide `image_url,
++  banner_url, modalidad, is_official, admin_id`; una consulta a `user_profiles`
++  (campeones y organizadores, para «Oficial») y otra a
++  `tournament_registrations` (jugadores por torneo). Cada torneo es un `a.ptf`;
++  `grupo(…, { tope: 3 })` deja el resto en `details.ptf-mas`.
++- `css/perfil.css`: `.perfil-guias` compacto (2 / 4 columnas) y el bloque «1566».
++
+ ## Tanda 1565 — Los logros del perfil, como en Steam
+ 
+ - `js/perfil-logros.js` (nuevo): `pintarLogros(caja, { todos, tengo, nombre,
+diff --git a/css/perfil.css b/css/perfil.css
+index 0ac54717..322e7e1c 100644
+--- a/css/perfil.css
++++ b/css/perfil.css
+@@ -2295,6 +2295,71 @@ button.perfil-logro-destacado,
+ /* Las guías de alguien, en portadas (el molde de Aprender). */
+ .perfil-guias { margin-top: var(--e-xs); }
+ 
++/* 1566: en el perfil, portadas pequeñas — dos por fila en el móvil y cuatro
++   en el PC — con el título en dos líneas y sin descripción ni etiquetas. */
++.perfil-guias.guia-rejilla { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-sm); }
++@media (min-width: 900px) { .perfil-guias.guia-rejilla { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
++.perfil-guias .guia-arte { height: 84px; }
++.perfil-guias .guia-cuerpo { padding: var(--e-sm) var(--e-md) var(--e-md); gap: var(--e-xs); }
++.perfil-guias .guia-titulo { font-size: var(--t-sm); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
++.perfil-guias .guia-desc, .perfil-guias .guia-etiquetas, .perfil-guias .guia-chapa-tema, .perfil-guias .guia-chapa-min { display: none; }
++.mi-guia { position: relative; display: grid; align-content: start; gap: var(--e-xs); min-width: 0; }
++.mis-guias:not(.todas) .mi-guia-mas-tarde { display: none; }
++.mi-guia-estado { position: absolute; top: var(--e-sm); left: var(--e-sm); z-index: 2; }
++.mi-guia-boton {
++  position: absolute;
++  top: 6px;
++  right: 6px;
++  z-index: 2;
++  width: 36px;
++  height: 36px;
++  display: grid;
++  place-items: center;
++  border: 0;
++  border-radius: 50%;
++  background: rgb(0 0 0 / 55%);
++  color: #fff;
++  cursor: pointer;
++}
++.mi-guia-boton:focus-visible { outline: none; box-shadow: var(--shadow-ring); }
++.mi-guia-menu {
++  position: absolute;
++  top: 46px;
++  right: 6px;
++  z-index: 3;
++  display: grid;
++  min-width: 140px;
++  padding: var(--e-xs);
++  border: 1px solid var(--border-strong);
++  border-radius: var(--radius-md);
++  background: var(--white);
++  box-shadow: var(--shadow-lg, 0 10px 30px rgb(0 0 0 / 30%));
++}
++.mi-guia-menu[hidden] { display: none; }
++.mi-guia-menu a, .mi-guia-menu button {
++  min-height: 40px;
++  display: flex;
++  align-items: center;
++  padding: 0 var(--e-sm);
++  border: 0;
++  border-radius: var(--radius-sm);
++  background: none;
++  color: var(--text);
++  font: inherit;
++  font-size: var(--t-sm);
++  font-weight: 600;
++  text-decoration: none;
++  text-align: left;
++  cursor: pointer;
++}
++.mi-guia-menu a:hover, .mi-guia-menu button:hover { background: var(--bg); }
++.mi-guia-menu .danger { color: var(--danger); }
++.mi-guia .my-guide-stats { margin: 0; display: flex; flex-wrap: wrap; gap: 2px 8px; font-size: var(--t-2xs); color: var(--text-mid); }
++.mi-guia .my-guide-reason { margin: 0; font-size: var(--t-2xs); }
++.mi-guia .my-guide-sugerencias { justify-self: start; }
++.perfil-ver-mas { width: 100%; justify-content: center; margin-top: var(--e-md); }
++@media (min-width: 600px) { .perfil-ver-mas { width: auto; } }
++
+ /* Tu temporada de liga (1323): una tarjeta por liga con la línea del puesto. */
+ .pl-ligas { display: grid; gap: var(--e-md); margin-bottom: var(--e-lg); }
+ .pl-liga { padding: var(--e-md) var(--e-lg); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--white); }
+@@ -2805,3 +2870,73 @@ html:has(.pl-hoja[open]) { overflow: hidden; }
+ .pl-avance b { color: var(--text); }
+ .pl-mini { width: 64px; height: 5px; border-radius: 99px; background: var(--bg); overflow: hidden; }
+ .pl-mini i { display: block; height: 100%; background: var(--g-aprender, var(--success)); }
++
++/* ── 1566: los torneos del perfil, como en Torneos → Terminados ──
++   Fila ligera propia (la hoja de /torneos pesa demasiado): la fecha en su
++   losa, el logo, el nombre con sus chapas y quién ganó; el banner, tenue a
++   la derecha. Los jugados, 3 y el resto en un desplegable. */
++.ptf-lista { display: grid; gap: var(--e-sm); }
++.ptf {
++  position: relative;
++  display: flex;
++  align-items: center;
++  gap: var(--e-sm);
++  min-height: 68px;
++  padding: var(--e-sm) var(--e-md) var(--e-sm) var(--e-sm);
++  border: 1px solid var(--border);
++  border-radius: var(--radius-lg);
++  background: var(--white);
++  box-shadow: inset 3px 0 0 var(--g-jugar, var(--navy));
++  color: inherit;
++  text-decoration: none;
++  overflow: hidden;
++  isolation: isolate;
++}
++.ptf::after {
++  content: '';
++  position: absolute;
++  inset: 0 0 0 auto;
++  width: 50%;
++  z-index: -1;
++  background: var(--banner, none) center / cover no-repeat;
++  opacity: 0.35;
++  -webkit-mask-image: linear-gradient(90deg, transparent, #000 75%);
++  mask-image: linear-gradient(90deg, transparent, #000 75%);
++}
++.ptf:hover { border-color: var(--border-strong); }
++.ptf:focus-visible { outline: none; box-shadow: var(--shadow-ring); }
++.ptf-fecha { flex: none; width: 44px; height: 50px; display: grid; place-content: center; text-align: center; border-radius: var(--radius-md); background: color-mix(in srgb, var(--g-jugar, var(--navy)) 14%, var(--white)); line-height: 1.05; }
++.ptf-fecha small { font-size: var(--t-2xs); font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--g-jugar, var(--navy)); }
++.ptf-fecha b { font-family: var(--font-display); font-size: var(--t-lg); }
++.ptf-logo { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: var(--radius-md); background: var(--bg); color: var(--g-jugar, var(--navy)); overflow: hidden; }
++.ptf-logo img { width: 100%; height: 100%; object-fit: cover; }
++.ptf-texto { flex: 1; min-width: 0; display: grid; gap: 3px; }
++.ptf-texto strong { font-size: var(--t-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
++.ptf-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; color: var(--text-mid); font-size: var(--t-2xs); }
++.ptf-chapa { display: inline-flex; align-items: center; gap: 3px; padding: 1px 7px; border: 1px solid var(--border-strong); border-radius: 99px; color: var(--text-mid); font-weight: 700; }
++.ptf-chapa.oficial { color: var(--rarity-gold); border-color: color-mix(in srgb, var(--rarity-gold) 45%, transparent); }
++.ptf-chapa.oro { color: var(--rarity-gold); background: color-mix(in srgb, var(--rarity-gold) 14%, transparent); border-color: transparent; }
++.ptf-chapa.tuya { color: var(--g-jugar, var(--navy)); background: color-mix(in srgb, var(--g-jugar, var(--navy)) 16%, transparent); border-color: transparent; }
++.ptf-chapa.vivo { color: var(--success); border-color: color-mix(in srgb, var(--success) 45%, transparent); }
++.ptf-campeon { flex: none; display: grid; text-align: right; font-size: var(--t-2xs); color: var(--text-mid); max-width: 30%; }
++.ptf-campeon b { color: var(--text); font-size: var(--t-xs); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
++.ptf-mas { margin-top: var(--e-sm); }
++.ptf-mas > summary {
++  list-style: none;
++  display: flex;
++  justify-content: center;
++  align-items: center;
++  gap: 6px;
++  min-height: 44px;
++  border: 1px dashed color-mix(in srgb, var(--g-jugar, var(--navy)) 50%, transparent);
++  border-radius: var(--radius-lg);
++  color: var(--g-jugar, var(--navy));
++  font-weight: 700;
++  font-size: var(--t-sm);
++  cursor: pointer;
++}
++.ptf-mas > summary::-webkit-details-marker { display: none; }
++.ptf-mas > summary::after { content: '▾'; }
++.ptf-mas[open] > summary { margin-bottom: var(--e-sm); }
++.ptf-mas[open] > summary::after { content: '▴'; }
++@media (max-width: 420px) { .ptf-campeon { display: none; } }
+diff --git a/js/perfil-torneos.js b/js/perfil-torneos.js
+index 9e36adf3..866af85d 100644
+--- a/js/perfil-torneos.js
++++ b/js/perfil-torneos.js
+@@ -6,6 +6,7 @@ import { esLogroDeTorneo, siguienteHito } from './torneos/palmares.js'
+ import { arquetipoDeMazo, claveDeArquetipo, dexesDeNombre } from './torneos/arquetipos.js'
+ import { idDeArte } from './torneos/sprites-pokemon.js'
+ import { artePokemonHtml } from './arte-pokemon.js'
++import { icons } from './icons.js'
+ 
+ const vacio = (propia) =>
+   propia
+@@ -67,7 +68,7 @@ export async function pintarTorneosDe(caja, { userId, propia = false, logros = [
+   const [{ data: torneos }, definiciones] = await Promise.all([
+     supabase
+       .from('tournaments')
+-      .select('id, slug, name, status, start_at, champion_id, podium, format, swiss_rounds, rounds_per_matchday, matchday_dates, pairing_seed')
++      .select('id, slug, name, status, start_at, champion_id, podium, format, swiss_rounds, rounds_per_matchday, matchday_dates, pairing_seed, image_url, banner_url, modalidad, is_official, admin_id')
+       .in('id', [...new Set(inscripciones.map((i) => i.tournament_id))])
+       .order('start_at', { ascending: false }),
+     getAllAchievements().catch(() => []),
+@@ -83,24 +84,56 @@ export async function pintarTorneosDe(caja, { userId, propia = false, logros = [
+     else if (['registration_open', 'registration_closed'].includes(t.status) && inscrito !== 'dropped') apuntado.push(t)
+   }
+ 
+-  const fila = (t, detalle) => `
+-    <a class="mis-torneos-fila" href="/torneo?slug=${encodeURIComponent(t.slug)}">
+-      <span class="mis-torneos-nombre">${escapeHtml(t.name)}</span>
+-      <span class="subtext">${escapeHtml(String(t.start_at || '').slice(0, 10))}</span>
+-      ${detalle}
++  // Cada torneo como en Torneos → Terminados (1566, PINGU: «deberían ser más
++  // visuales… como se ven en el apartado de jugar de torneos ya terminados»):
++  // la fecha en su losa, el logo, el nombre con «Oficial» y tu puesto, y quién
++  // ganó. Una fila ligera propia: la hoja de /torneos pesa demasiado para
++  // bajarla aquí. Los jugados, 3 a la vista y el resto en un desplegable.
++  const ids = [...new Set((torneos || []).flatMap((t) => [t.champion_id, t.admin_id]).filter(Boolean))]
++  const [{ data: gente }, { data: inscritos }] = await Promise.all([
++    ids.length ? supabase.from('user_profiles').select('id, username, avatar_url, is_admin').in('id', ids) : { data: [] },
++    jugados.length ? supabase.from('tournament_registrations').select('tournament_id').in('tournament_id', jugados.map((t) => t.id)).neq('status', 'dropped') : { data: [] },
++  ]).catch(() => [{ data: [] }, { data: [] }])
++  const quien = new Map((gente || []).map((p) => [p.id, p]))
++  const cuantos = new Map()
++  for (const r of inscritos || []) cuantos.set(r.tournament_id, (cuantos.get(r.tournament_id) || 0) + 1)
++  const fila = (t, chapa) => {
++    const f = new Date(t.start_at)
++    const ok = !Number.isNaN(f.getTime())
++    const oficial = t.is_official ?? Boolean(quien.get(t.admin_id)?.is_admin)
++    const campeon = t.status === 'finished' ? quien.get(t.champion_id) : null
++    const jugaron = cuantos.get(t.id)
++    const donde = t.modalidad === 'presencial' ? 'En persona' : t.format === 'league' ? 'Liga online' : 'Online'
++    return `
++    <a class="ptf" href="/torneo?slug=${encodeURIComponent(t.slug)}"${t.banner_url ? ` style="--banner:url('${escapeHtml(t.banner_url)}')"` : ''}>
++      <span class="ptf-fecha">${ok ? `<small>${escapeHtml(f.toLocaleString('es-ES', { month: 'short' }).replace('.', ''))}</small><b>${f.getDate()}</b>` : ''}</span>
++      <span class="ptf-logo">${t.image_url ? `<img src="${escapeHtml(t.image_url)}" alt="" loading="lazy" onerror="this.remove()" />` : icons.trophy(18)}</span>
++      <span class="ptf-texto">
++        <strong>${escapeHtml(t.name)}</strong>
++        <span class="ptf-sub">${oficial ? '<span class="ptf-chapa oficial">Oficial</span>' : ''}${chapa}<span>${escapeHtml(donde)}${jugaron ? ` · ${jugaron} jugador${jugaron === 1 ? '' : 'es'}` : ''}</span></span>
++      </span>
++      ${campeon ? `<span class="ptf-campeon"><small>Campeón</small><b>${escapeHtml(campeon.username || '')}</b></span>` : ''}
+     </a>`
++  }
+   const puestoDe = (t) => {
+-    if (t.champion_id === userId) return '<span class="mis-torneos-puesto oro">Campeón</span>'
++    if (t.champion_id === userId) return `<span class="ptf-chapa oro">${icons.trophy(11)} Campeón</span>`
+     const p = Array.isArray(t.podium) ? t.podium.indexOf(userId) : -1
+-    if (p > 0) return `<span class="mis-torneos-puesto">${p + 1}º</span>`
+-    return '<span class="mis-torneos-puesto subtext">Jugado</span>'
++    if (p > 0) return `<span class="ptf-chapa tuya">${propia ? 'Quedaste' : 'Quedó'} ${p + 1}.º</span>`
++    return `<span class="ptf-chapa">${propia ? 'Jugaste' : 'Jugó'}</span>`
++  }
++  const grupo = (titulo, filas, { tope = 0 } = {}) => {
++    if (!filas.length) return ''
++    const vistas = tope ? filas.slice(0, tope) : filas
++    const resto = tope ? filas.slice(tope) : []
++    return `<h3 class="mis-torneos-grupo">${titulo}</h3><div class="ptf-lista">${vistas.join('')}</div>${
++      resto.length ? `<details class="ptf-mas"><summary>Ver los ${filas.length} torneos</summary><div class="ptf-lista">${resto.join('')}</div></details>` : ''
++    }`
+   }
+-  const grupo = (titulo, filas) => (filas.length ? `<h3 class="mis-torneos-grupo">${titulo}</h3>${filas.join('')}` : '')
+ 
+   const lista =
+-    grupo('Jugando ahora', jugando.map((t) => fila(t, '<span class="mis-torneos-puesto vivo">En juego</span>'))) +
+-    grupo(propia ? 'Apuntado' : 'Apuntado a', apuntado.map((t) => fila(t, `<span class="mis-torneos-puesto subtext">${estadoInscripcion.get(t.id) === 'waitlisted' ? 'En lista de espera' : 'Inscrito'}</span>`))) +
+-    grupo('Jugados', jugados.map((t) => fila(t, puestoDe(t))))
++    grupo('Jugando ahora', jugando.map((t) => fila(t, '<span class="ptf-chapa vivo">En juego</span>'))) +
++    grupo(propia ? 'Apuntado' : 'Apuntado a', apuntado.map((t) => fila(t, `<span class="ptf-chapa">${estadoInscripcion.get(t.id) === 'waitlisted' ? 'En lista de espera' : 'Inscrito'}</span>`))) +
++    grupo('Jugados', jugados.map((t) => fila(t, puestoDe(t))), { tope: 3 })
+   const vitrina = jugados.length
+     ? `<section class="perfil-vitrina" aria-label="Vitrina de torneos">
+         <span class="perfil-vitrina-brillo" aria-hidden="true"></span>
+diff --git a/js/perfil.js b/js/perfil.js
+index e4f69634..d68a4073 100644
+--- a/js/perfil.js
++++ b/js/perfil.js
+@@ -15,6 +15,7 @@ import { showToast } from './toast.js'
+ import { vistaVigilada, claveDeVista } from './ultima-vista.js'
+ import { cifrasHtml, contarCartasYTorneos, ponerCartasEnLosa } from './perfil-cifras.js'
+ import { estadoDeGuia, ESTADOS } from './guia-estado.js'
++import { tarjetaDeGuia } from './guia-tarjeta.js'
+ import { atributosDeRango, COLUMNAS_RANGO } from './rangos.js'
+ 
+ let currentSession = null
+@@ -312,7 +313,7 @@ async function loadMyGuides(session) {
+   const [{ data }, stats] = await Promise.all([
+     supabase
+       .from('guides')
+-      .select('id, title, slug, cover_emoji, review_status, published_at, rejection_reason, categories(name)')
++      .select('id, title, slug, kind, description, level, estimated_mins, cover_image, guide_rarity, cover_emoji, review_status, published_at, rejection_reason, categories(name, slug, emoji)')
+       .eq('author_id', session.user.id)
+       .eq('kind', 'guide')
+       .order('submitted_at', { ascending: false, nullsFirst: false }),
+@@ -329,23 +330,25 @@ async function loadMyGuides(session) {
+     return
+   }
+ 
+-  container.innerHTML = myGuidesCache
+-    .map((g) => {
++  // Tarjetas con su portada, como las de Aprender (1566, PINGU: «las guías se
++  // muestran así como una lista… está horrible»). Lo tuyo va encima: el estado
++  // si no está publicada, «⋯» con Ver, Editar y Borrar, y lo que ha pasado.
++  // Se ven 4; «Ver las N» enseña el resto.
++  const VISIBLES = 4
++  container.innerHTML = `<div class="guia-rejilla perfil-guias mis-guias">${myGuidesCache
++    .map((g, i) => {
+       const status = estadoDeGuia(g)
+       const canEdit = ['draft', 'rejected', 'pending', 'approved'].includes(g.review_status)
+       const canDelete = g.review_status === 'draft' || g.review_status === 'rejected'
+       return `
+-      <div class="my-guide-row">
+-        <span class="my-guide-title" title="${escapeHtml(g.title || 'Sin título')}">${inlineIconHtml(g.cover_emoji, 16, 'bookOpen')}${escapeHtml(g.title || 'Sin título')}</span>
+-        <span class="badge ${status.clase}">${escapeHtml(status.texto)}</span>
+-        <span class="my-guide-actions">
+-          ${
+-            g.slug
+-              ? `<a class="my-guide-ver" href="/guia?slug=${encodeURIComponent(g.slug)}">${status === ESTADOS.publicada ? 'Ver' : 'Vista previa'}</a>`
+-              : ''
+-          }
+-          ${canEdit ? `<button data-edit="${g.id}">Editar</button>` : ''}
+-          ${canDelete ? `<button class="danger" data-delete="${g.id}">Borrar</button>` : ''}
++      <div class="mi-guia${i >= VISIBLES ? ' mi-guia-mas-tarde' : ''}" data-mi-guia="${g.id}">
++        ${tarjetaDeGuia({ ...g, title: g.title || 'Sin título' })}
++        ${status === ESTADOS.publicada ? '' : `<span class="badge mi-guia-estado ${status.clase}">${escapeHtml(status.texto)}</span>`}
++        <button type="button" class="mi-guia-boton" data-mi-guia-menu aria-haspopup="true" aria-expanded="false" aria-label="${escapeHtml(`Opciones de «${g.title || 'Sin título'}»`)}">${icons.moreHorizontal ? icons.moreHorizontal(18) : '⋯'}</button>
++        <span class="mi-guia-menu" hidden>
++          ${g.slug ? `<a class="my-guide-ver" href="/guia?slug=${encodeURIComponent(g.slug)}">${status === ESTADOS.publicada ? 'Ver' : 'Vista previa'}</a>` : ''}
++          ${canEdit ? `<button type="button" data-edit="${g.id}">Editar</button>` : ''}
++          ${canDelete ? `<button type="button" class="danger" data-delete="${g.id}">Borrar</button>` : ''}
+         </span>
+         ${g.review_status === 'rejected' && g.rejection_reason ? `<p class="my-guide-reason">Motivo del rechazo: ${escapeHtml(g.rejection_reason)}</p>` : ''}
+         ${statsHtml(stats[g.id])}
+@@ -358,7 +361,21 @@ async function loadMyGuides(session) {
+         }
+       </div>`
+     })
+-    .join('')
++    .join('')}</div>${myGuidesCache.length > VISIBLES ? `<button type="button" class="btn-secondary perfil-ver-mas" data-mis-guias-todas>Ver las ${myGuidesCache.length} guías</button>` : ''}`
++
++  container.querySelector('[data-mis-guias-todas]')?.addEventListener('click', (e) => {
++    container.querySelector('.mis-guias').classList.add('todas')
++    e.currentTarget.remove()
++  })
++  // El «⋯» de cada tarjeta: abre su menú y cierra los demás.
++  container.onclick = (e) => {
++    const boton = e.target.closest('[data-mi-guia-menu]')
++    for (const m of container.querySelectorAll('.mi-guia-menu')) {
++      const suyo = boton && m.previousElementSibling === boton
++      m.hidden = suyo ? !m.hidden : true
++      m.previousElementSibling?.setAttribute('aria-expanded', String(!m.hidden))
++    }
++  }
+ 
+   container.querySelectorAll('[data-sugerencias]').forEach((btn) =>
+     btn.addEventListener('click', () => {
+diff --git a/novedades.json b/novedades.json
+index ce4dc3e9..5dd36577 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,7 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2026-12-13", "tipo": "mejora", "texto": "En los perfiles, las guías salen con su portada (y en el tuyo, Editar en el «⋯» de cada una), y los torneos jugados como en Torneos: fecha, logo, tu puesto y quién ganó, con los últimos 3 a la vista.", "enlace": "/perfil" },
+     { "fecha": "2026-12-13", "tipo": "mejora", "texto": "Los logros de tu perfil, más visuales: una barra con lo que llevas, tus medallas en fila y las que te faltan con su dibujo en gris. «Ver todos» te dice qué hay que hacer para cada una y cuánta gente la tiene.", "enlace": "/perfil" },
+     { "fecha": "2026-12-12", "tipo": "mejora", "texto": "Cada catálogo, sus rarezas: con el japonés, el filtro de Rareza enseña las japonesas (AR, SAR, SR, CHR…). Y ya puedes buscar por rareza: «Pikachu SAR» o «rara ilustración especial».", "enlace": "/cartas" },
+     { "fecha": "2026-12-12", "tipo": "arreglo", "texto": "El check de creador ya solo sale junto al nombre, no en enlaces como «1 post».", "enlace": "/creadores" },
+-- 
+2.43.0
+
+
+From c8bc0c89c2a8c5d689655bf219b179123c8e7cb6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 13 Dec 2026 00:45:06 +0000
+Subject: [PATCH 5/5] 1567: Comunidad sin bajar y los tratos una vez, con su
+ carita
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md            | 25 +++++++++++++++
+ SCHEMA.md              | 21 +++++++++++++
+ css/perfil.css         | 67 ++++++++++++++++++++++++++++++++++++++++
+ js/cambios-hechos.js   | 34 ++++++++++++++++++++
+ js/foro-actividad.js   | 45 ++++++++++++++++++++-------
+ js/perfil-cambios.js   |  9 +++---
+ js/perfil-creador.js   |  6 ++--
+ js/perfil-pestanias.js | 16 ++++++++++
+ js/perfil-tratos.js    | 70 ++++++++++++++++++++++++++++++++++++++++++
+ js/perfil-trueque.js   | 12 ++++++--
+ normas/coleccion.md    |  7 +++++
+ normas/comunidad.md    |  5 +++
+ novedades.json         |  1 +
+ perfil.html            |  2 +-
+ usuario.html           |  2 +-
+ 15 files changed, 300 insertions(+), 22 deletions(-)
+ create mode 100644 js/perfil-tratos.js
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 5fc7edd2..bbd3c04e 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,31 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-13 (805) — PINGU-Claude (1567 — Comunidad sin bajar; los tratos una vez, con su carita)
++
++**Hecho**: Comunidad del perfil: «con PokeDoc» y «en el foro» son botones
++(`[data-com-ver]`, `verEnComunidad` en `perfil-pestanias.js`) y debajo se ve
++una cosa (`.com-fuera` esconde la otra). «Con PokeDoc» son portadas que se
++deslizan y el formulario va plegado en «Colgar un post» (`details.cpk-colgar`).
++El foro (`foro-actividad.js`): Temas · Mensajes · Comentarios son botones
++(`[data-foro-ver]`), se ve una lista con 3 filas y «Ver los N». Colección: la
++franja de Cambios lleva la carita (`caritaDe` / `caritaSvg` en
++`cambios-hechos.js`: Excelente ≥98, Muy bien ≥95, Bien ≥85, Regular ≥70, Mal;
++gris sin tratos) en vez del escudo, y al tocarla abre `dialog.pt-hoja`
++(`js/perfil-tratos.js`): carita grande, el %, barra, tratos por tipo y, en tu
++perfil, cada trato con con quién, cuándo y cómo fue o «¿Qué tal fue?». En la
++pestaña ya no se repiten la reputación ni «Tus últimos cambios».
++
++**Ficheros**: `js/perfil-tratos.js` (nuevo), `js/cambios-hechos.js`,
++`js/perfil-trueque.js`, `js/perfil-cambios.js`, `js/perfil-pestanias.js`,
++`js/foro-actividad.js`, `js/perfil-creador.js`, `perfil.html`, `usuario.html`,
++`css/perfil.css`, `normas/coleccion.md`, `normas/comunidad.md`, `SCHEMA.md`,
++`novedades.json`. Pruebas: `test-tanda-1567-pantalla.mjs`; adaptadas la 1105 y
++la 1557.
++
++**Pendiente**: sin SQL. El tipo de cada trato (cambio, venta o compra) no se
++guarda por trato a la vista: la hoja da las cuentas por tipo, no cada fila.
++
+ ## 2026-12-13 (804) — PINGU-Claude (1566 — Aprender con portadas; Jugar con los torneos en filas)
+ 
+ **Hecho**: tus guías (/perfil → Aprender) dejan de ser filas con «Ver/Editar»:
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 08fcc3ee..fc52342b 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55231,6 +55231,27 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
+ canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
+ jugadores con la migración 1438 en el PostgreSQL local.
+ 
++## Tanda 1567 — Comunidad sin bajar; los tratos una vez, con su carita
++
++- `js/cambios-hechos.js`: `CARITAS`, `caritaDe(rep)` → `{ clave, texto, pct }`
++  (claves excelente/muybien/bien/regular/mal/nuevo) y `caritaSvg(clave, tam)`
++  (`svg.carita[data-carita]`).
++- `js/perfil-tratos.js` (nuevo): `abrirTratos({ userId, propia, nombre })` →
++  `dialog.pl-hoja.pt-hoja` con `.pt-hoja-cab` (carita, %, `.pt-barra`,
++  `.pt-hoja-cifras`) y, si es tuyo, `.pt-hoja-fila` por trato de
++  `ultimosHechos(userId, 50)` con `valorarHtml` / `engancharValorar`.
++- `js/perfil-trueque.js`: la carita en `.pt-rep-boton`, que ahora lleva
++  `data-pt-tratos` (abre la hoja). `js/perfil-cambios.js` ya no llama a
++  `ponerHechos` ni `ponerReputacion`.
++- `perfil.html` / `usuario.html`: en `[data-grupo-cab="comunidad"]`, «con
++  PokeDoc» y «en el foro» son `button.pc-cifra[data-com-ver]`, antes que
++  seguidores. `js/perfil-pestanias.js`: `verEnComunidad` (clase `com-fuera`).
++- `js/foro-actividad.js`: cifras `button.foro-act-cifra[data-foro-ver]`,
++  `.foro-act-una` con `section[data-foro-sec].activa`, 3 filas y
++  `[data-foro-mas]` (añade `.toda`).
++- `js/perfil-creador.js`: el formulario dentro de `details.cpk-colgar`.
++- `css/perfil.css`: bloques «1567».
++
+ ## Tanda 1566 — Aprender con portadas; Jugar con los torneos en filas
+ 
+ - `js/perfil.js` `loadMyGuides`: pide también `kind, description, level,
+diff --git a/css/perfil.css b/css/perfil.css
+index 322e7e1c..dfcbfd8a 100644
+--- a/css/perfil.css
++++ b/css/perfil.css
+@@ -2940,3 +2940,70 @@ html:has(.pl-hoja[open]) { overflow: hidden; }
+ .ptf-mas[open] > summary { margin-bottom: var(--e-sm); }
+ .ptf-mas[open] > summary::after { content: '▴'; }
+ @media (max-width: 420px) { .ptf-campeon { display: none; } }
++
++/* ── 1567: Comunidad sin bajar ──
++   Las cifras «con PokeDoc» y «en el foro» son botones: debajo, una de las dos.
++   «Con PokeDoc», portadas que se deslizan; el formulario, plegado en un botón.
++   El foro, Temas · Mensajes · Comentarios con sus 3 últimos. */
++.tab-panel.com-fuera { display: none !important; }
++.grupo-cifras button.pc-cifra[aria-pressed='true'] { border-color: var(--g-comunidad, var(--navy)); box-shadow: inset 0 -3px 0 var(--g-comunidad, var(--navy)); }
++.grupo-cifras button.pc-cifra[aria-pressed='true'] b { color: var(--g-comunidad, var(--navy)); }
++#perfilConPokedoc .cpk-lista { flex-direction: row; gap: var(--e-sm); overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: var(--e-xs); scrollbar-width: thin; }
++#perfilConPokedoc .cpk-fila { position: relative; flex: 0 0 132px; flex-direction: column; align-items: stretch; padding: 0; border: 0; background: none; scroll-snap-align: start; }
++#perfilConPokedoc .cpk-enlace { display: grid; grid-template-columns: 1fr; gap: var(--e-xs); }
++#perfilConPokedoc .cpk-portada { width: 100%; height: auto; aspect-ratio: 4 / 5; border-radius: var(--radius-md); }
++#perfilConPokedoc .cpk-t b { font-size: var(--t-xs); white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
++#perfilConPokedoc .cpk-t small { flex-wrap: wrap; gap: 2px 6px; font-size: var(--t-2xs); }
++#perfilConPokedoc .cpk-borrar { position: absolute; top: 4px; right: 4px; width: 36px; height: 36px; background: rgb(0 0 0 / 55%); color: #fff; }
++@media (min-width: 900px) { #perfilConPokedoc .cpk-fila { flex-basis: 150px; } }
++.cpk-colgar { margin: 0 0 var(--e-md); }
++.cpk-colgar > summary { list-style: none; display: inline-flex; cursor: pointer; }
++.cpk-colgar > summary::-webkit-details-marker { display: none; }
++.cpk-colgar[open] > summary { margin-bottom: var(--e-sm); }
++.cpk-colgar .cpk-nuevo { margin-bottom: 0; }
++.foro-act-una { grid-template-columns: 1fr; }
++.foro-act-una > section:not(.activa) { display: none; }
++.foro-act-una > section:not(.toda) .foro-act-lista > li:nth-child(n + 4) { display: none; }
++.foro-act-una > section:not(.toda) .foro-act-recorte { display: none; }
++button.foro-act-cifra { border: 1px solid transparent; font: inherit; font-size: var(--t-sm); cursor: pointer; }
++button.foro-act-cifra[aria-pressed='true'] { border-color: var(--g-comunidad, var(--navy)); background: color-mix(in srgb, var(--g-comunidad, var(--navy)) 14%, var(--white)); color: var(--text); }
++.foro-act-mas { margin-top: var(--e-sm); min-height: 44px; }
++
++/* ── 1567: la carita de los tratos y su hoja ──
++   De verde a rojo según el tanto por ciento de tratos que fueron bien. */
++.carita { flex: none; }
++.carita circle:not(.ojo) { fill: var(--text-dim); }
++.carita .ojo { fill: #0b1219; }
++.carita .boca { fill: none; stroke: #0b1219; stroke-width: 2.4; stroke-linecap: round; }
++.carita[data-carita='excelente'] circle:not(.ojo) { fill: #16a34a; }
++.carita[data-carita='muybien'] circle:not(.ojo) { fill: #4ade80; }
++.carita[data-carita='bien'] circle:not(.ojo) { fill: #facc15; }
++.carita[data-carita='regular'] circle:not(.ojo) { fill: #fb923c; }
++.carita[data-carita='mal'] circle:not(.ojo) { fill: #ef4444; }
++.pt-rep-boton > svg:last-child:not(.carita) { margin-left: auto; color: var(--text-mid); }
++.pt-hoja-cab { padding: var(--e-lg) var(--e-lg) var(--e-md); border-bottom: 1px solid var(--border); }
++.pt-hoja-quien { display: flex; align-items: center; gap: var(--e-md); margin-right: 52px; }
++.pt-hoja-quien h2 { margin: 0 0 2px; font-size: var(--t-xl); }
++.pt-hoja-quien p { margin: 0; color: var(--text-mid); font-size: var(--t-sm); }
++.pt-barra { margin-top: var(--e-md); }
++.pt-barra[data-carita='excelente'] i { background: #16a34a; }
++.pt-barra[data-carita='muybien'] i { background: #4ade80; }
++.pt-barra[data-carita='bien'] i { background: #facc15; }
++.pt-barra[data-carita='regular'] i { background: #fb923c; }
++.pt-barra[data-carita='mal'] i { background: #ef4444; }
++.pt-hoja-cifras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e-sm); margin-top: var(--e-md); }
++.pt-hoja-cifras div { display: grid; justify-items: center; padding: var(--e-sm); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg); }
++.pt-hoja-cifras b { font-family: var(--font-display); font-size: var(--t-lg); }
++.pt-hoja-cifras small { color: var(--text-mid); font-size: var(--t-2xs); }
++.pt-hoja-lista { overflow-y: auto; padding: var(--e-sm) var(--e-lg) calc(var(--e-lg) + var(--seguro-abajo, 0px)); }
++.pt-hoja-sub { margin: var(--e-xs) 0; font-size: var(--t-md); }
++.pt-hoja-nota { margin: var(--e-sm) 0; color: var(--text-mid); font-size: var(--t-sm); }
++.pt-hoja-filas { margin: 0; padding: 0; list-style: none; }
++.pt-hoja-fila { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-sm); padding: 10px 0; border-bottom: 1px solid var(--border); }
++.pt-hoja-fila:last-child { border-bottom: 0; }
++.pt-hoja-t { flex: 1; min-width: 0; display: grid; }
++.pt-hoja-t b { font-size: var(--t-sm); }
++.pt-hoja-t small { color: var(--text-mid); font-size: var(--t-xs); }
++.pt-hoja-dicho { font-size: var(--t-xs); font-weight: 700; color: var(--success); }
++.pt-hoja-dicho[data-dicho='problema'] { color: var(--danger); }
++.pt-hoja-fila .cv-valorar { flex-basis: 100%; }
+diff --git a/js/cambios-hechos.js b/js/cambios-hechos.js
+index 30e4407e..fce92d68 100644
+--- a/js/cambios-hechos.js
++++ b/js/cambios-hechos.js
+@@ -178,3 +178,37 @@ export function engancharValorar(caja, alAcabar = null) {
+     }
+   })
+ }
++
++// ── LA CARITA (tanda 1567, PINGU: «que te ponga… caritas… la carita verde, la
++// un poco menos verde, la amarilla, la naranja y la roja, que va de todo
++// perfecto a mal, dependiendo… del porcentaje»). Puro: de la reputación a su
++// carita. El tanto por ciento es el de tratos que EL OTRO dijo que fueron bien
++// entre los valorados; sin valorar ninguno, cuenta como bien (nadie se quejó).
++export const CARITAS = {
++  excelente: { texto: 'Excelente', desde: 98 },
++  muybien: { texto: 'Muy bien', desde: 95 },
++  bien: { texto: 'Bien', desde: 85 },
++  regular: { texto: 'Regular', desde: 70 },
++  mal: { texto: 'Mal', desde: 0 },
++  nuevo: { texto: 'Nuevo en los cambios', desde: null },
++}
++export function caritaDe(r) {
++  const hechos = Number(r?.hechos) || 0
++  if (!hechos) return { clave: 'nuevo', texto: CARITAS.nuevo.texto, pct: null }
++  const bien = Number(r?.bien) || 0
++  const problemas = r?.problemas == null ? 0 : Number(r.problemas) || 0
++  const valorados = bien + problemas
++  const pct = valorados ? Math.round((bien / valorados) * 100) : 100
++  const clave = ['excelente', 'muybien', 'bien', 'regular'].find((k) => pct >= CARITAS[k].desde) || 'mal'
++  return { clave, texto: CARITAS[clave].texto, pct }
++}
++const BOCAS = {
++  excelente: 'M12 21c3 3.4 9 3.4 12 0',
++  muybien: 'M12.5 21c2.6 2.4 8.4 2.4 11 0',
++  bien: 'M12.5 22h11',
++  regular: 'M12 24c3-3.2 9-3.2 12 0',
++  mal: 'M12 25c3-4.2 9-4.2 12 0',
++  nuevo: 'M12.5 22h11',
++}
++export const caritaSvg = (clave, tam = 36) =>
++  `<svg class="carita" data-carita="${clave}" width="${tam}" height="${tam}" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17"/><circle class="ojo" cx="12.5" cy="14" r="2.2"/><circle class="ojo" cx="23.5" cy="14" r="2.2"/><path class="boca" d="${BOCAS[clave] || BOCAS.nuevo}"/></svg>`
+diff --git a/js/foro-actividad.js b/js/foro-actividad.js
+index fb915b93..0a16af0c 100644
+--- a/js/foro-actividad.js
++++ b/js/foro-actividad.js
+@@ -164,39 +164,62 @@ export async function pintarActividadDelForo(contenedor, userId, { esMio = false
+   const nMensajes = totalMensajes ?? listaMensajes.length
+   // Las cifras en chapas, como las de la cabecera del perfil (1144, V5): antes
+   // eran cuatro números grandes con su rótulo en mayúsculas.
+-  const cifra = (n, uno, varios) => `<span class="foro-act-cifra"><strong>${n}</strong> ${n === 1 ? uno : varios}</span>`
++  // Sin bajar (1567, PINGU: «tienes que scrollear hasta abajo para llegar a
++  // lo del foro»): las tres cifras son botones y debajo se ve UNA lista, con
++  // sus 3 últimos y «Ver los N» para el resto de lo que ha llegado.
++  const VISTOS = 3
++  const cifra = (n, uno, varios, ver) =>
++    ver
++      ? `<button type="button" class="foro-act-cifra" data-foro-ver="${ver}" aria-pressed="false"><strong>${n}</strong> ${n === 1 ? uno : varios}</button>`
++      : `<span class="foro-act-cifra"><strong>${n}</strong> ${n === 1 ? uno : varios}</span>`
+   const recorte = (total) => (total > CUANTOS ? `<p class="subtext foro-act-recorte">Los últimos ${CUANTOS} de ${total}.</p>` : '')
++  const mas = (lista) => (lista.length > VISTOS ? `<button type="button" class="link-btn foro-act-mas" data-foro-mas>Ver ${lista.length === CUANTOS ? 'más' : `los ${lista.length}`}</button>` : '')
++  const primera = listaTemas.length ? 'temas' : respuestas.length ? 'mensajes' : listaComentarios.length ? 'comentarios' : 'temas'
+   contenedor.innerHTML = `
+     <div class="foro-act-numeros">
+-      ${cifra(nMensajes, 'mensaje', 'mensajes')}
+-      ${cifra(nTemas, 'tema abierto', 'temas abiertos')}
+-      ${cifra(nComentarios, 'comentario en noticias y guías', 'comentarios en noticias y guías')}
++      ${cifra(nTemas, 'tema abierto', 'temas abiertos', 'temas')}
++      ${cifra(nMensajes, 'mensaje', 'mensajes', 'mensajes')}
++      ${cifra(nComentarios, 'comentario en noticias y guías', 'comentarios en noticias y guías', 'comentarios')}
+       ${gracias === null ? '' : cifra(gracias, 'reacción recibida', 'reacciones recibidas')}
+     </div>
+-    <div class="foro-act-columnas">
+-      <section>
++    <div class="foro-act-columnas foro-act-una">
++      <section data-foro-sec="temas">
+         <h3 class="foro-act-titular">${icons.messageSquare(15)} Temas abiertos <span>${nTemas}</span></h3>
+         ${
+           listaTemas.length
+-            ? `<ul class="foro-act-lista">${listaTemas.map((t) => filaTema(t, foroPorId)).join('')}</ul>${recorte(nTemas)}`
++            ? `<ul class="foro-act-lista">${listaTemas.map((t) => filaTema(t, foroPorId)).join('')}</ul>${mas(listaTemas)}${recorte(nTemas)}`
+             : `<p class="subtext foro-act-vacio">${quien} abierto ningún tema en el foro.</p>`
+         }
+       </section>
+-      <section>
++      <section data-foro-sec="mensajes">
+         <h3 class="foro-act-titular">${icons.quote(15)} Mensajes <span>${nMensajes}</span></h3>
+         ${
+           respuestas.length
+-            ? `<ul class="foro-act-lista">${respuestas.map((m) => filaMensaje(m, temaPorId)).join('')}</ul>${recorte(nMensajes)}`
++            ? `<ul class="foro-act-lista">${respuestas.map((m) => filaMensaje(m, temaPorId)).join('')}</ul>${mas(respuestas)}${recorte(nMensajes)}`
+             : `<p class="subtext foro-act-vacio">${quien} escrito ningún mensaje en el foro.</p>`
+         }
+       </section>
+-      <section>
++      <section data-foro-sec="comentarios">
+         <h3 class="foro-act-titular">${icons.messageSquare(15)} Comentarios en noticias y guías <span>${nComentarios}</span></h3>
+         ${
+           listaComentarios.length
+-            ? `<ul class="foro-act-lista">${listaComentarios.map((c) => filaComentario(c, articuloPorId)).join('')}</ul>${recorte(nComentarios)}`
++            ? `<ul class="foro-act-lista">${listaComentarios.map((c) => filaComentario(c, articuloPorId)).join('')}</ul>${mas(listaComentarios)}${recorte(nComentarios)}`
+             : `<p class="subtext foro-act-vacio">${quien} comentado ninguna noticia ni guía.</p>`
+         }
+       </section>
+     </div>`
++  const ver = (que) => {
++    for (const b of contenedor.querySelectorAll('[data-foro-ver]')) b.setAttribute('aria-pressed', String(b.dataset.foroVer === que))
++    for (const sec of contenedor.querySelectorAll('[data-foro-sec]')) sec.classList.toggle('activa', sec.dataset.foroSec === que)
++  }
++  ver(primera)
++  contenedor.onclick = (e) => {
++    const b = e.target.closest('[data-foro-ver]')
++    if (b) return ver(b.dataset.foroVer)
++    const m = e.target.closest('[data-foro-mas]')
++    if (m) {
++      m.closest('section')?.classList.add('toda')
++      m.remove()
++    }
++  }
+ }
+diff --git a/js/perfil-cambios.js b/js/perfil-cambios.js
+index c60f46ca..39a0e9f3 100644
+--- a/js/perfil-cambios.js
++++ b/js/perfil-cambios.js
+@@ -316,10 +316,13 @@ export async function pintarCambiosDe(caja, persona, sesion, { propia = false }
+     caja.insertAdjacentHTML('afterbegin', html)
+     ;(await import('./cambios-hechos.js')).engancharValorar(caja)
+   }
++  // Los tratos ya no se repiten aquí (1567, PINGU: «ya está arriba, no hace
++  // falta que esté abajo»): la franja de arriba lleva la carita y su hoja
++  // (`js/perfil-tratos.js`) la reputación entera y tus últimos tratos.
++  void ponerHechos
++  void ponerReputacion
+   if (!total) {
+     caja.innerHTML = vaciaHtml(propia, { daVacio: true, buscaVacio: true })
+-    void ponerHechos()
+-    void ponerReputacion()
+     return cuentas
+   }
+ 
+@@ -362,8 +365,6 @@ export async function pintarCambiosDe(caja, persona, sesion, { propia = false }
+         : `<h2 class="section-title">${quienBusca} 0 cartas</h2>${vaciaHtml(propia, { daVacio: false, buscaVacio: true })}`}
+     </section>`
+ 
+-  void ponerHechos()
+-  void ponerReputacion()
+   // Las flechas pasan una «pantalla» de la fila; «Ver todas», la hoja.
+   const listas = {
+     pcRejillaDa: { titulo: `Lo que ${propia ? 'das' : `da ${nombre}`}`, items: itemsDa, textoSolo: hayDeLoMio(itemsDa) ? 'Las que buscas' : '' },
+diff --git a/js/perfil-creador.js b/js/perfil-creador.js
+index b216460e..d4dc0a22 100644
+--- a/js/perfil-creador.js
++++ b/js/perfil-creador.js
+@@ -49,7 +49,9 @@ export function filaHtml(item, { borrar = false } = {}) {
+ 
+ export const listaHtml = (items, opciones) => `<ul class="cpk-lista">${items.map((i) => filaHtml(i, opciones)).join('')}</ul>`
+ 
+-const formularioHtml = () => `<form class="cpk-nuevo" id="cpkNuevo">
++// Plegado en un botón (1567, PINGU: «arriba se ve todo lo que has colgado…
++// y tienes que scrollear»): el formulario se abre al tocar «Colgar un post».
++const formularioHtml = () => `<details class="cpk-colgar"><summary class="btn-primary">${icons.plus(16)} Colgar un post</summary><form class="cpk-nuevo" id="cpkNuevo">
+     <h3>Cuelga un post con PokeDoc</h3>
+     <p class="subtext">El enlace a tu post de Instagram, TikTok, YouTube o X, un título y, si quieres, su portada.</p>
+     <label class="cpk-campo"><span>Enlace</span><input type="url" id="cpkEnlace" required placeholder="https://www.instagram.com/p/…" inputmode="url"></label>
+@@ -57,7 +59,7 @@ const formularioHtml = () => `<form class="cpk-nuevo" id="cpkNuevo">
+     <label class="cpk-campo"><span>Portada</span><input type="file" id="cpkPortada" accept="image/*"></label>
+     <p class="cpk-error" id="cpkError" hidden></p>
+     <button type="submit" class="btn-primary" id="cpkEnviar">${icons.plus(16)} Colgar</button>
+-  </form>`
++  </form></details>`
+ 
+ let enganchado = false
+ export async function pintarConPokedoc(caja, { userId, propia = false } = {}) {
+diff --git a/js/perfil-pestanias.js b/js/perfil-pestanias.js
+index e8d750bf..be3263f1 100644
+--- a/js/perfil-pestanias.js
++++ b/js/perfil-pestanias.js
+@@ -49,9 +49,24 @@ export function abrirPestania(nombre) {
+   for (const p of document.querySelectorAll('.tab-panel[id^="ptab-"]')) p.classList.toggle('active', dentro.includes(p.id.slice(5)))
+   for (const p of document.querySelectorAll('.tab-panel[data-grupo-cab]')) p.classList.toggle('active', p.dataset.grupoCab === g)
+   for (const n of dentro) alAbrir?.(n)
++  if (g === 'comunidad') verEnComunidad()
+   return true
+ }
+ 
++// COMUNIDAD SIN BAJAR (1567, PINGU: «tienes que scrollear hasta abajo para
++// llegar a lo del foro»): sus cifras «con PokeDoc» y «en el foro» son botones,
++// y debajo se ve una de las dos cosas. Empieza por «con PokeDoc» si la hay.
++let enComunidad = null
++function verEnComunidad(que = enComunidad) {
++  const hay = (n) => Boolean(botonDe(n) && !botonDe(n).hidden && document.getElementById(`ptab-${n}`))
++  const opciones = ['conpokedoc', 'foro'].filter(hay)
++  const cual = opciones.includes(que) ? que : opciones[0]
++  if (!cual) return
++  enComunidad = cual
++  for (const n of ['conpokedoc', 'foro']) document.getElementById(`ptab-${n}`)?.classList.toggle('com-fuera', opciones.length > 1 && n !== cual)
++  for (const b of document.querySelectorAll('[data-com-ver]')) b.setAttribute('aria-pressed', String(opciones.length > 1 && b.dataset.comVer === cual))
++}
++
+ export function contarPestania(nombre, n) {
+   cuentas[nombre] = n
+   for (const c of document.querySelectorAll(`[data-cifra-de="${nombre}"] b`)) c.textContent = (Number(n) || 0).toLocaleString('es-ES')
+@@ -135,6 +150,7 @@ export function montarPestanias({ alAbrir: cb, propia: esMia = false } = {}) {
+       }
+     })
+   }
++  for (const b of document.querySelectorAll('[data-com-ver]')) b.addEventListener('click', () => verEnComunidad(b.dataset.comVer))
+   refrescarGrupos()
+   abrirLaDelHash()
+ }
+diff --git a/js/perfil-tratos.js b/js/perfil-tratos.js
+new file mode 100644
+index 00000000..76239daa
+--- /dev/null
++++ b/js/perfil-tratos.js
+@@ -0,0 +1,70 @@
++// La hoja de los tratos del perfil (tanda 1567, PINGU: «al darle a los tratos
++// hechos… que te saque un pop-up… con todos los cambios que has hecho, si ha
++// ido bien, si ha ido mal… con caritas»). Arriba la carita de la persona, su
++// tanto por ciento y sus tratos por tipo; en TU perfil, además, cada trato con
++// con quién, cuándo y cómo fue (o «¿Qué tal fue?» si no lo has dicho). En el de
++// otra persona no sale con quién: eso nunca se enseña (1224).
++import { supabase } from './supabase.js'
++import { escapeHtml } from './html.js'
++import { hojaInyectada } from './hoja.js'
++import { reputacionDe, caritaDe, caritaSvg, nivelDe, NOMBRE_DE_NIVEL, ultimosHechos, miValoracion, elOtroDe, valorarHtml, engancharValorar } from './cambios-hechos.js'
++
++const mesYAnio = (iso) => new Date(iso).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })
++const n = (v) => (Number(v) || 0).toLocaleString('es-ES')
++
++let hoja = null
++function crearHoja() {
++  const d = document.createElement('dialog')
++  d.className = 'pl-hoja pt-hoja'
++  d.setAttribute('aria-labelledby', 'ptHojaTitulo')
++  document.body.append(d)
++  d.addEventListener('click', (e) => {
++    if (e.target === d || e.target.closest('[data-pt-cerrar]')) d.close()
++  })
++  return d
++}
++
++export async function abrirTratos({ userId, propia = false, nombre = '' } = {}) {
++  if (!userId) return
++  hojaInyectada('css/cambios-hechos.css')
++  hoja ??= crearHoja()
++  hoja.innerHTML = '<div class="pt-hoja-cab"><div class="skeleton" style="height: 90px;"></div></div>'
++  if (!hoja.open) hoja.showModal()
++  const r = await reputacionDe(userId).catch(() => null)
++  const cara = caritaDe(r)
++  const hechos = Number(r?.hechos) || 0
++  const nivel = nivelDe(r)
++  const porTipo = r?.cambios == null ? '' : `<div class="pt-hoja-cifras">${[['cambios', 'cambio', 'cambios'], ['ventas', 'venta', 'ventas'], ['compras', 'compra', 'compras']].map(([k, uno, varios]) => `<div><b>${n(r[k])}</b><small>${Number(r[k]) === 1 ? uno : varios}</small></div>`).join('')}</div>`
++  const datos = [
++    hechos ? `${hechos === 1 ? '1 trato' : `${n(hechos)} tratos`} · el ${cara.pct} % fueron bien` : (propia ? 'Aún no has cerrado ningún trato.' : 'Aún no ha cerrado ningún trato.'),
++    NOMBRE_DE_NIVEL[nivel] && hechos ? NOMBRE_DE_NIVEL[nivel] : '',
++    r?.primero ? `Cambiando en PokeDoc desde ${mesYAnio(r.primero)}` : '',
++  ].filter(Boolean)
++  hoja.innerHTML = `
++    <button type="button" class="logro-ficha-cerrar" data-pt-cerrar aria-label="Cerrar">✕</button>
++    <div class="pt-hoja-cab">
++      <div class="pt-hoja-quien">${caritaSvg(cara.clave, 64)}<div><h2 id="ptHojaTitulo">${escapeHtml(cara.texto)}</h2>${datos.map((d) => `<p>${escapeHtml(d)}</p>`).join('')}</div></div>
++      ${hechos ? `<div class="pl-barra pt-barra" data-carita="${cara.clave}"><i style="width:${cara.pct}%"></i></div>` : ''}
++      ${porTipo}
++    </div>
++    <div class="pt-hoja-lista" data-pt-lista>${propia ? '<div class="skeleton" style="height: 60px;"></div>' : `<p class="pt-hoja-nota">Con quién cambia ${escapeHtml(nombre || 'esta persona')} no se enseña: solo cómo le han ido.</p>`}</div>`
++  if (!propia) return
++  const lista = hoja.querySelector('[data-pt-lista]')
++  const filas = (await ultimosHechos(userId, 50).catch(() => null)) || []
++  if (!filas.length) {
++    lista.innerHTML = '<p class="pt-hoja-nota">Cuando cierres un trato con alguien, saldrá aquí.</p>'
++    return
++  }
++  const ids = [...new Set(filas.map((f) => elOtroDe(f, userId)))]
++  const { data } = await supabase.from('user_profiles').select('id,username,display_name').in('id', ids)
++  const gente = new Map((data || []).map((p) => [p.id, p]))
++  const fecha = (f) => new Date(f.hecho_b_at > f.hecho_a_at ? f.hecho_b_at : f.hecho_a_at).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })
++  lista.innerHTML = `<h3 class="pt-hoja-sub">Tus tratos</h3><ul class="pt-hoja-filas">${filas.map((f) => {
++    const p = gente.get(elOtroDe(f, userId))
++    const quien = p?.display_name || p?.username || 'Alguien'
++    const dicho = miValoracion(f, userId)
++    const clave = dicho === 'bien' ? 'excelente' : dicho === 'problema' ? 'mal' : 'nuevo'
++    return `<li class="pt-hoja-fila">${caritaSvg(clave, 32)}<span class="pt-hoja-t"><b>Con ${p?.username ? `<a href="/usuario/${encodeURIComponent(p.username)}">${escapeHtml(quien)}</a>` : escapeHtml(quien)}</b><small>${escapeHtml(fecha(f))}</small></span>${dicho ? `<span class="pt-hoja-dicho" data-dicho="${dicho}">${dicho === 'bien' ? 'Fue bien' : 'Algo fue mal'}</span>` : valorarHtml(f.id, quien)}</li>`
++  }).join('')}</ul>`
++  engancharValorar(lista)
++}
+diff --git a/js/perfil-trueque.js b/js/perfil-trueque.js
+index 50a1ac08..7d2ac4ff 100644
+--- a/js/perfil-trueque.js
++++ b/js/perfil-trueque.js
+@@ -18,7 +18,7 @@
+ // cambiar contigo. Con algún trato con problema, el sello no dice «todos bien».
+ import { escapeHtml } from './html.js'
+ import { icons } from './icons.js'
+-import { reputacionDe, nivelDe, textoDeConfianza, NOMBRE_DE_NIVEL } from './cambios-hechos.js'
++import { reputacionDe, nivelDe, textoDeConfianza, NOMBRE_DE_NIVEL, caritaDe, caritaSvg } from './cambios-hechos.js'
+ import { abrirPestania } from './perfil-pestanias.js'
+ import { ponerHtml } from './pintar-sin-tirar.js'
+ 
+@@ -40,7 +40,10 @@ export function truequeHtml({ rep = null, cuentas = null, comun = null, propia =
+   const detalle = [hechos ? textoDeConfianza(rep).split(' · ').filter((x) => x !== titulo && x !== NOMBRE_DE_NIVEL[nivel]).join(' · ') || null : 'Aún sin tratos en PokeDoc', rep?.primero ? `desde ${mesYAnio(rep.primero)}` : null]
+     .filter(Boolean)
+     .join(' · ')
+-  const escudo = `<svg class="pt-escudo" viewBox="0 0 44 48" aria-hidden="true"><path d="M22 2 4 9v13c0 12 8 21 18 24 10-3 18-12 18-24V9L22 2Z"/>${hechos ? '<path class="pt-ok" d="m14 24 6 6 11-12"/>' : ''}</svg>`
++  // La carita de color según cómo le han ido los tratos (1567), donde estaba
++  // el escudo; al tocarla, la hoja con todos sus tratos.
++  const cara = caritaDe(rep)
++  const escudo = caritaSvg(cara.clave, 40)
+   const accion = propia
+     ? '<a class="btn-secondary pt-accion" href="/mi-coleccion?ver=cambios">Tus cambios</a>'
+     : conSesion
+@@ -53,7 +56,7 @@ export function truequeHtml({ rep = null, cuentas = null, comun = null, propia =
+   const lineaComun = comun && !propia && partes.length ? `<p class="pt-comun">${partes.join(' · ')}</p>` : ''
+   return `<header class="pt-cab"><h2>Cambios</h2><button type="button" class="ps-ver" data-pt-ver>Ver ${icons.chevronRight(14)}</button></header>
+     <div class="pt-rep" data-nivel="${nivel}">
+-      <button type="button" class="pt-rep-boton" data-pt-ver title="Sus tratos y lo que da y busca">${escudo}<span class="pt-rep-t"><b>${escapeHtml(titulo)}</b><small>${escapeHtml(detalle)}</small></span></button>
++      <button type="button" class="pt-rep-boton" data-pt-tratos title="${propia ? 'Tus tratos y cómo te han ido' : 'Sus tratos y cómo le han ido'}">${escudo}<span class="pt-rep-t"><b>${escapeHtml(hechos ? `${cara.texto} · ${titulo}` : titulo)}</b><small>${escapeHtml(detalle)}</small></span>${hechos ? icons.chevronRight(16) : ''}</button>
+       ${accion}
+     </div>
+     ${da || busca || tiene ? `<div class="pt-dabusca">${tiene ? `<${cartas.href ? `a href="${escapeHtml(cartas.href)}"` : 'span'} class="pt-cifra pt-cartas"><b>${cartas.privada ? '—' : n(tiene)}</b><small>${tiene === 1 ? 'carta' : 'cartas'}</small></${cartas.href ? 'a' : 'span'}>` : ''}${cifra(da, `para cambiar`)}${cifra(busca, `${propia ? 'buscas' : 'busca'}`)}</div>` : ''}
+@@ -116,6 +119,9 @@ export async function montarTrueque(caja, { persona, sesion = null, propia = fal
+   Object.assign(estado, { caja, persona, sesion, propia, rep: adelanto ? adelanto.rep : undefined, cuentas: adelanto?.cuentas || estado.cuentas })
+   document.getElementById('perfilSello')?.addEventListener('click', irACambios)
+   caja.addEventListener('click', (e) => {
++    if (e.target.closest('[data-pt-tratos]')) {
++      return import('./perfil-tratos.js').then((m) => m.abrirTratos({ userId: persona.id, propia, nombre: persona.display_name || persona.username || '' })).catch(() => {})
++    }
+     if (e.target.closest('[data-pt-ver]')) return irACambios()
+     if (e.target.closest('[data-pt-proponer]')) {
+       import('./cambio-propuesta.js').then((m) => m.abrirPropuesta({ sesion, otro: persona })).catch(() => {})
+diff --git a/normas/coleccion.md b/normas/coleccion.md
+index 22edc301..d2fc8afe 100644
+--- a/normas/coleccion.md
++++ b/normas/coleccion.md
+@@ -203,6 +203,13 @@
+   suelta. La franja de la primera vez sale a quien no tiene ningún trato hecho
+   (`tocaPrimeraVez`) hasta «Entendido». Y las tarjetas de «En curso» miden lo
+   mismo: las cartas van en abanico (tres y «+N»), nunca en fila que crece.
++- **Cómo le han ido los tratos a alguien se dice con UNA carita** (tanda 1567,
++  `caritaDe` + `caritaSvg` en `js/cambios-hechos.js`): Excelente ≥98 %, Muy
++  bien ≥95, Bien ≥85, Regular ≥70, Mal; sin tratos, «Nuevo» en gris; sin
++  valorar ninguno cuenta como bien. En el perfil sale UNA vez (la franja de
++  Cambios) y su hoja (`js/perfil-tratos.js`) lleva lo demás; no vuelvas a
++  pintar la reputación ni «Tus últimos cambios» en la pestaña. En el perfil de
++  otra persona, con quién cambió no sale nunca.
+ - **La reputación de los cambios es UNA: `reputacionDe` + `nivelDe` +
+   `textoDeConfianza`** (`js/cambios-hechos.js`, tanda 1224, PINGU: «que otros
+   usuarios vean que has completado trades»): sale de `reputacion_de` (la
+diff --git a/normas/comunidad.md b/normas/comunidad.md
+index da3c93c4..9d7e859d 100644
+--- a/normas/comunidad.md
++++ b/normas/comunidad.md
+@@ -533,6 +533,11 @@
+   Logros (`admin/js/logros-admin.js`, 1118), y se dan o quitan a mano solo
+   por `admin_logro_dar` / `admin_logro_quitar`, que mueven su XP y lo apuntan
+   en `logros_a_mano`: no escribas `achievements` de otra persona a pelo.
++- **Comunidad, en el perfil, sin bajar** (tanda 1567): las cifras «con
++  PokeDoc» y «en el foro» son botones (`[data-com-ver]`, `verEnComunidad` en
++  `js/perfil-pestanias.js`) y debajo se ve una cosa; el foro (`foro-actividad.js`)
++  enseña Temas · Mensajes · Comentarios de uno en uno, con 3 filas y «Ver los N».
++  El formulario de colgar un post va plegado en «Colgar un post».
+ - **En el perfil, los logros son UNA tarjeta, como en Steam** (tanda 1565,
+   `js/perfil-logros.js`): barra, destacado, las medallas conseguidas en su
+   color y las que faltan con SU icono en gris (nunca un candado: el icono dice
+diff --git a/novedades.json b/novedades.json
+index 5dd36577..5f6604e6 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,7 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2026-12-13", "tipo": "mejora", "texto": "En los perfiles, cómo le han ido los tratos a alguien se ve con una carita de color, de verde a rojo; al tocarla salen todos sus tratos. Y en Comunidad, lo que ha hecho con PokeDoc y lo del foro se ven tocando sus cifras, sin bajar.", "enlace": "/perfil" },
+     { "fecha": "2026-12-13", "tipo": "mejora", "texto": "En los perfiles, las guías salen con su portada (y en el tuyo, Editar en el «⋯» de cada una), y los torneos jugados como en Torneos: fecha, logo, tu puesto y quién ganó, con los últimos 3 a la vista.", "enlace": "/perfil" },
+     { "fecha": "2026-12-13", "tipo": "mejora", "texto": "Los logros de tu perfil, más visuales: una barra con lo que llevas, tus medallas en fila y las que te faltan con su dibujo en gris. «Ver todos» te dice qué hay que hacer para cada una y cuánta gente la tiene.", "enlace": "/perfil" },
+     { "fecha": "2026-12-12", "tipo": "mejora", "texto": "Cada catálogo, sus rarezas: con el japonés, el filtro de Rareza enseña las japonesas (AR, SAR, SR, CHR…). Y ya puedes buscar por rareza: «Pikachu SAR» o «rara ilustración especial».", "enlace": "/cartas" },
+diff --git a/perfil.html b/perfil.html
+index 1e3dfb17..672cba83 100644
+--- a/perfil.html
++++ b/perfil.html
+@@ -238,7 +238,7 @@
+       <h2 class="section-title sr-only">Torneos</h2>
+       <div id="misTorneos"><div class="skeleton" style="height: 90px;"></div></div>
+     </div>
+-    <div class="tab-panel grupo-cab" data-grupo-cab="comunidad"><div class="perfil-cifras grupo-cifras"><button class="pc-cifra" id="btnShowFollowers" type="button"><b id="followersCount">0</b><small id="seguidoresRotulo">seguidores</small></button><button class="pc-cifra" id="btnShowFollowing" type="button" hidden><b id="followingCount">0</b><small>sigues</small></button><span class="pc-cifra" data-cifra-de="foro"><b>0</b><small>en el foro</small></span><span class="pc-cifra" data-cifra-de="conpokedoc" hidden><b>0</b><small>con PokeDoc</small></span></div></div>
++    <div class="tab-panel grupo-cab" data-grupo-cab="comunidad"><div class="perfil-cifras grupo-cifras"><button type="button" class="pc-cifra" data-cifra-de="conpokedoc" data-com-ver="conpokedoc" aria-pressed="false" hidden><b>0</b><small>con PokeDoc</small></button><button type="button" class="pc-cifra" data-cifra-de="foro" data-com-ver="foro" aria-pressed="false"><b>0</b><small>en el foro</small></button><button class="pc-cifra" id="btnShowFollowers" type="button"><b id="followersCount">0</b><small id="seguidoresRotulo">seguidores</small></button><button class="pc-cifra" id="btnShowFollowing" type="button" hidden><b id="followingCount">0</b><small>sigues</small></button></div></div>
+     <div class="tab-panel" id="ptab-conpokedoc"><div id="perfilConPokedoc"></div></div>
+     <div class="tab-panel" id="ptab-foro">
+       <h2 class="section-title">En el foro</h2>
+diff --git a/usuario.html b/usuario.html
+index 0d4b0759..9f558ba0 100644
+--- a/usuario.html
++++ b/usuario.html
+@@ -253,7 +253,7 @@
+       <h2 class="section-title sr-only">Torneos</h2>
+       <div id="misTorneos"><div class="skeleton" style="height: 90px;"></div></div>
+     </div>
+-    <div class="tab-panel grupo-cab" data-grupo-cab="comunidad"><div class="perfil-cifras grupo-cifras"><button class="pc-cifra" id="btnShowFollowers" type="button"><b id="followersCount">0</b><small id="seguidoresRotulo">seguidores</small></button><button class="pc-cifra" id="btnShowFollowing" type="button" hidden><b id="followingCount">0</b><small>sigue</small></button><span class="pc-cifra" data-cifra-de="foro"><b>0</b><small>en el foro</small></span><span class="pc-cifra" data-cifra-de="conpokedoc" hidden><b>0</b><small>con PokeDoc</small></span></div></div>
++    <div class="tab-panel grupo-cab" data-grupo-cab="comunidad"><div class="perfil-cifras grupo-cifras"><button type="button" class="pc-cifra" data-cifra-de="conpokedoc" data-com-ver="conpokedoc" aria-pressed="false" hidden><b>0</b><small>con PokeDoc</small></button><button type="button" class="pc-cifra" data-cifra-de="foro" data-com-ver="foro" aria-pressed="false"><b>0</b><small>en el foro</small></button><button class="pc-cifra" id="btnShowFollowers" type="button"><b id="followersCount">0</b><small id="seguidoresRotulo">seguidores</small></button><button class="pc-cifra" id="btnShowFollowing" type="button" hidden><b id="followingCount">0</b><small>sigue</small></button></div></div>
+     <div class="tab-panel" id="ptab-conpokedoc"><div id="perfilConPokedoc"></div></div>
+     <div class="tab-panel" id="ptab-foro">
+       <h2 class="section-title">En el foro</h2>
 -- 
 2.43.0
 
