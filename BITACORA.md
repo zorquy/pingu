@@ -4,6 +4,28 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-13 (803) — PINGU-Claude (1565 — Los logros del perfil, como en Steam)
+
+**Hecho**: PINGU quiso los logros como en Steam. La rejilla de baldosas pasa a
+UNA tarjeta (`js/perfil-logros.js`, en `#achievementsGrid` con la clase
+`pl-tarjeta`): «N de M» y su barra, los raros (los tiene menos del 5 %), el
+destacado dentro, una fila con las conseguidas (de la más nueva a la más vieja)
+y otra con las que faltan con SU icono en gris (antes, candado). «Ver todos» y
+los «+N» abren `dialog.pl-hoja` con una fila por logro: qué hay que hacer, si lo
+tienes, cuánta gente lo tiene y el avance si se sabe la cifra (XP, guías
+aprobadas); filtros Todos · Conseguidos · Por conseguir · Los más raros. Tocar
+una medalla o una fila abre la ficha de siempre. Fuera el `h2` «Logros» viejo de
+perfil.html y usuario.html (la tarjeta lleva el suyo) y `achievementTileHtml`.
+Lo puro (`avanceDeLogro`, `ordenarLogros`) va en `js/logro-objetivo.js`.
+
+**Ficheros**: `js/perfil-logros.js` (nuevo), `js/logro-objetivo.js`,
+`js/perfil.js`, `js/usuario.js`, `perfil.html`, `usuario.html`,
+`css/perfil.css`, `normas/comunidad.md`, `SCHEMA.md`, `novedades.json`.
+Prueba: `test-tanda-1565-pantalla.mjs` (y la 1117, adaptada).
+
+**Pendiente**: sin SQL. La base no guarda la fecha de cada logro: si PINGU la
+quiere («Desbloqueado el 14 sept»), hace falta una tabla con la fecha.
+
 ## 2026-12-12 (802) — PINGU-Claude (1564 — Cada catálogo, sus rarezas; la lupa busca por rareza)
 
 **Hecho**: PINGU: con el catálogo japonés, el filtro de Rareza de /cartas (y

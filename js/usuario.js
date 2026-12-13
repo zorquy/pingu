@@ -322,15 +322,6 @@ async function loadFollowSummary() {
 }
 
 // ── Logros ──
-function achievementTileHtml(a, unlocked) {
-  const isUnlocked = unlocked.includes(a.id)
-  return `
-      <button type="button" class="achievement-tile ${isUnlocked ? '' : 'locked'}" data-logro="${escapeHtml(a.id)}">
-        <span class="icon rarity-${a.rarity || 'bronze'}">${isUnlocked ? achievementIconHtml(a, 22) : icons.lock(22)}</span>
-        <span class="name">${escapeHtml(a.title)}</span>
-      </button>`
-}
-
 function abrirFichaDeLogro(logro) {
   if (!logro) return
   const nombre = profile?.display_name || profile?.username || ''
@@ -340,15 +331,18 @@ function abrirFichaDeLogro(logro) {
 async function loadAchievementsGrid() {
   const unlocked = profile?.achievements || []
   achievementsCache = await getAllAchievements()
-  document.getElementById('achievementsCount').textContent = `${unlocked.length} de ${achievementsCache.length}`
+  const cuentaVieja = document.getElementById('achievementsCount')
+  if (cuentaVieja) cuentaVieja.textContent = `${unlocked.length} de ${achievementsCache.length}`
   ponerLogrosEnFranja(unlocked.length, achievementsCache.length)
   contarPestania('logros', unlocked.length)
   pestaniaLista('logros', (unlocked.length) > 0)
   const grid = document.getElementById('achievementsGrid')
-  grid.innerHTML = achievementsCache.map((a) => achievementTileHtml(a, unlocked)).join('')
-  // Tocar un logro abre su ficha (1117): lo que hizo o cómo se consigue.
-  grid.onclick = (e) => abrirFichaDeLogro(achievementsCache.find((a) => a.id === e.target.closest('[data-logro]')?.dataset.logro))
-  import('./logros-reparto.js').then((m) => m.ponerReparto(document.getElementById('achievementsGrid'))).catch(() => {})
+  // La tarjeta como en Steam (1565); tocar un logro abre su ficha (1117).
+  import('./perfil-logros.js').then((m) => m.pintarLogros(grid, {
+    todos: achievementsCache, tengo: unlocked, nombre: profile?.display_name || profile?.username || '',
+    alTocar: abrirFichaDeLogro, destacado: document.getElementById('logroDestacado'),
+    cifras: { total_xp: profile?.total_xp },
+  })).catch(() => {})
 }
 
 async function loadMedallero() {

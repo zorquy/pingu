@@ -122,3 +122,24 @@ export function familiaDeLogro(logro) {
 }
 
 export const TIPOS_CON_FRASE = Object.keys(FRASES)
+
+// Lo puro de la tarjeta de logros del perfil (1565, js/perfil-logros.js).
+// Puro: cuánto lleva de un logro que se cuenta, si la ficha sabe la cifra.
+// `cifras`: { tipo de condición → número } (lo que la página ya tiene a mano).
+export function avanceDeLogro(logro, cifras = {}) {
+  const tipo = logro?.condition?.type
+  const meta = Number(logro?.condition?.count)
+  const lleva = cifras?.[tipo]
+  if (!tipo || !(meta > 1) || lleva == null || !Number.isFinite(Number(lleva))) return null
+  return { lleva: Math.min(Number(lleva), meta), meta }
+}
+
+// Puro: el orden de la tarjeta. Los conseguidos, del más nuevo al más viejo
+// (la lista de la base va en orden de llegada); los que faltan, primero los
+// que más gente tiene (los más a mano).
+export function ordenarLogros(todos = [], tengo = [], porcentaje = {}) {
+  const pos = new Map(tengo.map((id, i) => [id, i]))
+  const mios = todos.filter((l) => pos.has(l.id)).sort((a, b) => pos.get(b.id) - pos.get(a.id))
+  const faltan = todos.filter((l) => !pos.has(l.id)).sort((a, b) => (porcentaje[b.id] ?? -1) - (porcentaje[a.id] ?? -1))
+  return { mios, faltan }
+}

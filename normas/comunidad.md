@@ -533,6 +533,13 @@
   Logros (`admin/js/logros-admin.js`, 1118), y se dan o quitan a mano solo
   por `admin_logro_dar` / `admin_logro_quitar`, que mueven su XP y lo apuntan
   en `logros_a_mano`: no escribas `achievements` de otra persona a pelo.
+- **En el perfil, los logros son UNA tarjeta, como en Steam** (tanda 1565,
+  `js/perfil-logros.js`): barra, destacado, las medallas conseguidas en su
+  color y las que faltan con SU icono en gris (nunca un candado: el icono dice
+  qué es), y «Ver todos» abre la hoja con una fila por logro (qué hay que
+  hacer, cuánta gente lo tiene, el avance si la página sabe la cifra: pásala
+  en `cifras`). La base NO guarda cuándo se consiguió cada uno: no pintes
+  fechas; el más reciente es el último de `achievements`.
 - **El Pokémon de un tema de Aprender sale de `pokemonDelTema`**
   (`js/temas-pokemon.js`, tanda 1226, PINGU: «unos Pokémon ahí random»):
   `categories.pokemon` y, sin ella, las palabras del nombre; lo que no casa

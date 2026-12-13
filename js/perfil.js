@@ -81,6 +81,7 @@ async function loadStats(session, profile) {
     servidoDeAutor(session.user.id),
   ])
   const tier = contributorTier(approvedGuidesCount || 0)
+  guiasAprobadas = approvedGuidesCount ?? null
 
   const lote = document.getElementById('profileStats')
   lote.innerHTML = cifrasHtml({ cartas, torneos, propia: true })
@@ -99,27 +100,19 @@ async function loadStats(session, profile) {
   } else hueco?.remove()
 }
 
-function achievementTileHtml(a, unlocked) {
-  const isUnlocked = unlocked.includes(a.id)
-  return `
-      <button type="button" class="achievement-tile ${isUnlocked ? '' : 'locked'}" data-logro="${escapeHtml(a.id)}">
-        <span class="icon rarity-${a.rarity || 'bronze'}">${isUnlocked ? achievementIconHtml(a, 22) : icons.lock(22)}</span>
-        <span class="name">${escapeHtml(a.title)}</span>
-      </button>`
-}
+// Para el avance de los logros de guías en «Ver todos» (1565).
+let guiasAprobadas = null
 
 async function loadAchievements(profile) {
   const unlocked = profile?.achievements || []
   const grid = document.getElementById('achievementsGrid')
   achievementsCache = await getAllAchievements()
-  document.getElementById('achievementsCount').textContent = `${unlocked.length} de ${achievementsCache.length}`
+  const cuentaVieja = document.getElementById('achievementsCount')
+  if (cuentaVieja) cuentaVieja.textContent = `${unlocked.length} de ${achievementsCache.length}`
   ponerLogrosEnFranja(unlocked.length, achievementsCache.length)
-  grid.innerHTML = achievementsCache.map((a) => achievementTileHtml(a, unlocked)).join('')
-  import('./logros-reparto.js').then((m) => m.ponerReparto(grid)).catch(() => {})
   contarPestania('logros', unlocked.length)
-  grid.onclick = (e) => {
-    const logro = achievementsCache.find((a) => a.id === e.target.closest('[data-logro]')?.dataset.logro)
-    if (!logro) return
+  // La tarjeta como en Steam (1565): medallas en fila y «Ver todos».
+  const abrir = (logro) =>
     import('./logro-ficha.js').then((m) =>
       m.abrirLogro(logro, {
         tiene: unlocked.includes(logro.id),
@@ -131,7 +124,11 @@ async function loadAchievements(profile) {
         },
       })
     )
-  }
+  import('./perfil-logros.js').then((m) => m.pintarLogros(grid, {
+    todos: achievementsCache, tengo: unlocked, propia: true, alTocar: abrir,
+    destacado: document.getElementById('logroDestacado'),
+    cifras: { total_xp: profile?.total_xp, approved_guides_count: guiasAprobadas },
+  })).catch(() => {})
   const destacado = achievementsCache.find((a) => a.id === profile?.showcase_achievement)
   const linea = document.getElementById('logroDestacado')
   if (linea) {

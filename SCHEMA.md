@@ -55231,6 +55231,23 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1565 — Los logros del perfil, como en Steam
+
+- `js/perfil-logros.js` (nuevo): `pintarLogros(caja, { todos, tengo, nombre,
+  propia, cifras, destacado, alTocar })` pinta la tarjeta en `#achievementsGrid`
+  (clase `pl-tarjeta`): cuenta y barra, raros (`< 5 %` en `logros_reparto`), el
+  nodo `#logroDestacado` dentro, dos filas de `.pl-med` (9 pintadas; en el móvil
+  se ven 6, `.solo-pc` / `.solo-movil` y dos «+N») y `.pl-ver`. «Ver todos» abre
+  `dialog.pl-hoja` (clase propia, no `logro-ficha`) con `.pl-fila-logro` por
+  logro y filtros `[data-pl-filtro]` todos/mios/faltan/raros.
+- `js/logro-objetivo.js`: `avanceDeLogro(logro, cifras)` → `{ lleva, meta }` si
+  la condición se cuenta (`count > 1`) y la cifra está; `ordenarLogros(todos,
+  tengo, porcentaje)` → `{ mios, faltan }`.
+- `js/perfil.js` / `js/usuario.js`: `loadAchievements` / `loadAchievementsGrid`
+  llaman a `pintarLogros`; `cifras` = `total_xp` (y `approved_guides_count` en
+  el tuyo, de `guiasAprobadas`). Fuera `achievementTileHtml` y el `h2` viejo.
+- `css/perfil.css`: bloque «1565».
+
 ## Tanda 1564 — Cada catálogo, sus rarezas; la lupa busca por rareza
 
 - `js/rarezas-nombres.js`: `RAREZAS_JP` (clave como la escribe Scrydex →

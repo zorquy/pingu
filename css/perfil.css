@@ -2691,3 +2691,117 @@ html.con-barra-movil .perfil-rejilla > .perfil-pestanas { overflow: visible; }
   .perfil-rejilla .profile-hero-body { padding-bottom: var(--e-lg); }
 }
 
+
+/* ── 1565: los logros como en Steam ──
+   La tarjeta (barra, destacado, dos filas de medallas, «Ver todos») y la
+   hoja con una fila por logro. Las que faltan llevan SU icono en gris. */
+.achievements-grid.pl-tarjeta {
+  display: block;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--e-md);
+}
+.pl-cab { display: flex; align-items: baseline; justify-content: space-between; gap: var(--e-sm); }
+.pl-cab .section-title { margin: 0; }
+.pl-cuenta { color: var(--text-mid); font-size: var(--t-sm); white-space: nowrap; }
+.pl-cuenta b { color: var(--text); }
+.pl-barra { height: 8px; border-radius: 99px; background: var(--bg); border: 1px solid var(--border); overflow: hidden; margin: var(--e-xs) 0 2px; }
+.pl-barra i { display: block; height: 100%; border-radius: inherit; background: var(--g-aprender, var(--success)); }
+.pl-pie { margin: 0 0 var(--e-sm); color: var(--text-mid); font-size: var(--t-xs); }
+.pl-tarjeta .perfil-logro-destacado { margin: 0 0 var(--e-sm); padding: var(--e-xs) var(--e-sm); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg); }
+.pl-fila { display: flex; flex-wrap: nowrap; gap: 6px; align-items: center; }
+.pl-sub { margin: var(--e-sm) 0 6px; color: var(--text-mid); font-size: var(--t-xs); font-weight: 700; }
+.pl-vacio { margin: var(--e-xs) 0; color: var(--text-mid); font-size: var(--t-sm); }
+.pl-med {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+  box-shadow: inset 0 -3px 0 rgb(0 0 0 / 12%), 0 1px 3px rgb(0 0 0 / 18%);
+}
+button.pl-med:focus-visible, .pl-mas:focus-visible { outline: none; box-shadow: var(--shadow-ring); }
+.pl-med.apagada { background: var(--bg); color: var(--text-dim); box-shadow: inset 0 0 0 1.5px var(--border-strong); filter: grayscale(1); }
+.pl-med.apagada img { filter: grayscale(1) opacity(0.55); }
+.pl-mas {
+  flex: none;
+  min-width: 44px;
+  height: 44px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--text-mid);
+  font-family: inherit;
+  font-weight: 700;
+  font-size: var(--t-xs);
+  cursor: pointer;
+}
+.pl-ver { width: 100%; margin-top: var(--e-md); justify-content: center; }
+.pl-tarjeta .solo-pc { display: none; }
+@media (min-width: 600px) {
+  .pl-tarjeta .solo-pc { display: inline-grid; }
+  .pl-tarjeta .solo-movil { display: none; }
+  .pl-ver { width: auto; float: none; display: flex; margin-left: auto; }
+}
+@media (max-width: 380px) {
+  .pl-med, .pl-mas { width: 38px; min-width: 38px; height: 38px; }
+}
+
+/* La hoja «Ver todos»: como la ficha de un logro (centrada en el PC, hoja
+   desde abajo en el móvil), con su propia clase para no confundirse con ella. */
+.pl-hoja[open] {
+  position: fixed;
+  inset: 0;
+  width: min(560px, calc(100vw - var(--e-xl) * 2));
+  max-height: calc(100dvh - var(--e-xl) * 2);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--white);
+  color: var(--text);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.pl-hoja::backdrop { background: rgb(0 0 0 / 55%); }
+html:has(.pl-hoja[open]) { overflow: hidden; }
+@media (max-width: 599px) {
+  .pl-hoja[open] { width: 100vw; max-width: none; max-height: 92dvh; margin: auto 0 0; border: 0; border-radius: var(--radius-xl) var(--radius-xl) 0 0; }
+}
+.pl-hoja-cab { padding: var(--e-lg) var(--e-lg) var(--e-sm); border-bottom: 1px solid var(--border); }
+.pl-hoja-cab h2 { margin: 0 52px 2px 0; font-size: var(--t-lg); }
+.pl-filtros { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--e-sm); }
+.pl-lista { overflow-y: auto; padding: 0 var(--e-lg) calc(var(--e-lg) + var(--seguro-abajo, 0px)); }
+.pl-fila-logro {
+  display: flex;
+  align-items: center;
+  gap: var(--e-sm);
+  width: 100%;
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.pl-fila-logro:last-child { border-bottom: 0; }
+.pl-fila-logro .pl-med { cursor: inherit; }
+.pl-fila-t { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.pl-fila-t b { font-size: var(--t-sm); }
+.pl-fila-t span { color: var(--text-mid); font-size: var(--t-xs); line-height: 1.35; }
+.pl-fila-logro.falta .pl-fila-t b { color: var(--text-mid); }
+.pl-fila-d { flex: none; max-width: 34%; display: grid; justify-items: end; gap: 3px; text-align: right; font-size: var(--t-2xs); color: var(--text-dim); }
+.pl-ok { display: inline-flex; align-items: center; gap: 4px; color: var(--success); font-weight: 700; font-size: var(--t-xs); }
+.pl-avance { color: var(--text-mid); font-size: var(--t-xs); }
+.pl-avance b { color: var(--text); }
+.pl-mini { width: 64px; height: 5px; border-radius: 99px; background: var(--bg); overflow: hidden; }
+.pl-mini i { display: block; height: 100%; background: var(--g-aprender, var(--success)); }
