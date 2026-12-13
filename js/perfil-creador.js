@@ -8,7 +8,7 @@ import { supabase } from './supabase.js'
 import { escapeHtml } from './html.js'
 import { icons } from './icons.js'
 import { rutaDeArticulo, cuandoFue } from './articulos.js'
-import { redDeEnlace, ENLACE_DE_POST } from './perfil-redes.js'
+import { redDeEnlace, ENLACE_DE_POST, REDES } from './perfil-redes.js'
 
 export const esNoticia = (g) => g?.kind === 'news'
 // Cuenta como suya: sus guías y las noticias que firma como creador (1561).
@@ -61,12 +61,36 @@ const formularioHtml = () => `<details class="cpk-colgar"><summary class="btn-pr
     <button type="submit" class="btn-primary" id="cpkEnviar">${icons.plus(16)} Colgar</button>
   </form></details>`
 
+// Tu ficha de creador (1573, PINGU eligió los tres extras): en TU perfil, lo que
+// le falta a tu tarjeta de /creadores para no salir vacía. Solo la ves tú y se
+// va sola cuando está completa.
+export function pasosDeFicha(p) {
+  return [
+    { id: 'foto', texto: 'Tu foto', hecho: Boolean(p?.avatar_url) },
+    { id: 'redes', texto: 'Tus redes', hecho: REDES.some((r) => String(p?.[r.col] || '').trim()) },
+    { id: 'temas', texto: 'De qué hablas', hecho: (p?.creador_temas || []).length > 0 },
+    { id: 'bio', texto: 'Una frase sobre ti', hecho: Boolean(String(p?.bio || '').trim()) },
+  ]
+}
+export function fichaHtml(p) {
+  if (!p?.is_creator) return ''
+  const pasos = pasosDeFicha(p)
+  const hechos = pasos.filter((x) => x.hecho).length
+  if (hechos === pasos.length) return ''
+  return `<div class="cpk-ficha">
+    <p class="cpk-ficha-cab">${icons.sparkles(18)}<b>Tu ficha de creador · ${hechos} de ${pasos.length}</b></p>
+    <div class="cpk-ficha-barra" role="progressbar" aria-valuemin="0" aria-valuemax="${pasos.length}" aria-valuenow="${hechos}"><i style="width:${Math.round((hechos / pasos.length) * 100)}%"></i></div>
+    <ul class="cpk-ficha-pasos">${pasos.map((x) => `<li${x.hecho ? ' class="hecho"' : ''}>${(x.hecho ? icons.check : icons.plus)(14)}<span>${x.texto}</span>${x.hecho ? '' : '<button type="button" class="link-btn" data-ficha-editar>Ponerlo</button>'}</li>`).join('')}</ul>
+    <p class="subtext">Solo la ves tú. Una ficha completa sale mejor en Creadores.</p>
+  </div>`
+}
+
 let enganchado = false
-export async function pintarConPokedoc(caja, { userId, propia = false } = {}) {
+export async function pintarConPokedoc(caja, { userId, propia = false, perfil = null } = {}) {
   if (!caja || !userId) return []
   const items = await cosasConPokedoc(userId)
   const vacio = propia ? 'Aquí saldrá lo que hagas con PokeDoc: tus posts y tus guías.' : 'Todavía no ha colgado nada con PokeDoc.'
-  caja.innerHTML = `${propia ? formularioHtml() : ''}${items.length ? listaHtml(items, { borrar: propia }) : `<p class="empty-state">${vacio}</p>`}`
+  caja.innerHTML = `${propia ? fichaHtml(perfil) + formularioHtml() : ''}${items.length ? listaHtml(items, { borrar: propia }) : `<p class="empty-state">${vacio}</p>`}`
   if (propia && !enganchado) {
     enganchado = true
     caja.addEventListener('submit', (e) => {
@@ -75,6 +99,7 @@ export async function pintarConPokedoc(caja, { userId, propia = false } = {}) {
       colgar(caja, userId)
     })
     caja.addEventListener('click', async (e) => {
+      if (e.target.closest('[data-ficha-editar]')) return void document.getElementById('btnEditProfile')?.click()
       const b = e.target.closest('[data-cpk-borrar]')
       if (!b) return
       // Dos toques: el primero pregunta (sin `confirm`, que el iPhone instalado esconde).

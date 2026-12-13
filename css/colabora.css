@@ -166,6 +166,7 @@ fieldset.colabora-campo {
 .colabora-verde { --c: #0f7f55; }
 .colabora-morado { --c: #5f43d9; }
 .colabora-rosa { --c: #c62a5c; }
+.colabora-creador { --c: var(--navy); }
 .colabora-ambar { --c: #9a5f06; }
 .colabora-gris { --c: var(--text-mid); }
 .colabora-puesto.elegido { border-color: var(--c); }

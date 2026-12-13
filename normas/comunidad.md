@@ -686,7 +686,12 @@
   móvil, al final de las cifras en el PC. Comunidad → Creadores (`/creadores`,
   `js/creadores.js`) es SOLO la lista (1558, PINGU: «no se ve los creadores
   como tal»): una tarjeta por creador y el de la semana (`deLaSemana`, sin
-  guardar nada) el primero, doble y con su borde. Desde la 1572 cada tarjeta
+  guardar nada) el primero, doble y con su borde. El de la semana se lo GANA
+  (1573): el que más aportó la semana pasada, sin repetir si otro aportó, con
+  su porqué; si nadie aportó, turnos. Quien quiere ser creador entra por
+  `/colabora?quiere=creador` (casilla «Soy creador de contenido», redes
+  obligatorias); y en su perfil un creador ve «Tu ficha de creador» hasta
+  completarla (`fichaHtml`). Desde la 1572 cada tarjeta
   lleva «Lo último» en miniaturas (para que ninguna quede vacía) y Seguir en la
   fila del nombre, DEBAJO del banner. El check es del azul de PokeDoc (`--navy`,
   tick en `--bg`), nunca rosa, que es el color de Comunidad y sus chapas. El

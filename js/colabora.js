@@ -7,6 +7,9 @@ import { icons } from './icons.js'
 const $ = (id) => document.getElementById(id)
 
 const PUESTOS = [
+  // 1573 (PINGU, «Creadores, segunda vuelta»): «Únete» de /creadores llega aquí
+  // con `?quiere=creador`, y la solicitud dice que es un creador y sus redes.
+  ['creador', 'Soy creador de contenido'],
   ['noticias', 'Escribir noticias'],
   ['guias', 'Escribir guías'],
   ['torneos', 'Organizar torneos'],
@@ -42,6 +45,8 @@ function pintarElegidos() {
     b.textContent = si ? 'Apuntado' : b.dataset.apuntar === 'otra' ? 'Cuéntanos' : 'Apuntarme'
     b.closest('.colabora-puesto')?.classList.toggle('elegido', si)
   }
+  // Un creador deja sus redes (y no tiene que escribirnos cinco líneas).
+  $('colaboraRedesCampo')?.classList.toggle('hidden', !elegidos.has('creador'))
   const n = elegidos.size
   const seguir = $('colaboraSeguir')
   if (seguir) {
@@ -137,7 +142,20 @@ async function enviar(userId) {
     showToast('Marca al menos una cosa que te gustaría llevar.')
     return
   }
-  if (muestra.length < 40) {
+  // La base admite hasta seis (`collab_applications_largos_check`).
+  if (roles.length > 6) {
+    showToast('Marca como mucho seis.')
+    return
+  }
+  const creador = roles.includes('creador')
+  const redes = ($('colaboraRedes')?.value || '').trim()
+  if (creador && redes.length < 4) {
+    showToast('Pega el enlace de al menos una de tus redes: es lo que miramos para darte el check.')
+    $('colaboraRedes')?.focus()
+    return
+  }
+  const soloCreador = creador && roles.length === 1
+  if (!soloCreador && muestra.length < 40) {
     showToast('Escríbenos unas líneas tuyas: es lo que más nos dice de ti.')
     return
   }
@@ -148,9 +166,9 @@ async function enviar(userId) {
     user_id: userId,
     roles,
     horas: $('colaboraHoras').value,
-    experiencia: $('colaboraExperiencia').value.trim() || null,
+    experiencia: [creador ? `Redes: ${redes}` : '', $('colaboraExperiencia').value.trim()].filter(Boolean).join(' · ').slice(0, 600) || null,
     por_que: $('colaboraPorQue').value.trim() || null,
-    muestra,
+    muestra: muestra || null,
   })
   boton.disabled = false
 

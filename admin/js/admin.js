@@ -2598,7 +2598,7 @@ const ESTADOS_COLABORA = {
 }
 
 const PUESTOS_COLABORA = {
-  noticias: 'Noticias', guias: 'Guías', torneos: 'Torneos',
+  creador: 'Creador de contenido', noticias: 'Noticias', guias: 'Guías', torneos: 'Torneos',
   foro: 'Foro', redes: 'Diseño y redes', otra: 'Otra cosa',
 }
 

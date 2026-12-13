@@ -4,6 +4,30 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-13 (811) — PINGU-Claude (1573 — Creadores, segunda vuelta II: el de la semana se gana, «Únete» de creador y tu ficha)
+
+**Hecho**: lo recomendado de «Creadores, segunda vuelta». (1) El creador de la
+semana ya no va por turnos: `deLaSemana` (js/creadores.js) da el puesto al que
+más aportó la semana PASADA (lunes a domingo; guías, noticias que firma y posts),
+sin guardar nada; nadie repite dos semanas seguidas si otro aportó (mira tres
+semanas atrás), un empate va por turnos y, si nadie aportó, vuelven los turnos de
+antes. Su tarjeta dice por qué (`porqueDeLaSemana`). (2) «Únete» y la caja de
+abajo de /creadores llevan a `/colabora?quiere=creador`, donde hay una ficha y
+una casilla «Soy creador de contenido» (primera de `PUESTOS`, color `--navy`):
+pide las redes (obligatorias, van en `experiencia` como «Redes: …») y no obliga a
+escribir las cinco líneas si solo se marca eso; /admin → Colabora lo nombra. (3)
+En TU perfil, «Con PokeDoc» abre con «Tu ficha de creador · N de 4» (foto, redes,
+de qué hablas, una frase), con «Ponerlo» que abre Editar perfil; se va sola
+completa y nunca sale en el perfil de otra persona.
+
+**Ficheros**: `js/creadores.js`, `creadores.html`, `colabora.html`,
+`js/colabora.js`, `css/colabora.css`, `admin/js/admin.js`, `js/perfil-creador.js`,
+`js/perfil.js`, `css/perfil.css`, `normas/comunidad.md`, `SCHEMA.md`,
+`novedades.json`. Pruebas: la 1573 (nueva), la 1557 (el enlace de «¿Haces
+contenido?» admite `?quiere=creador`), 1558, 1562, 1567 y 1572.
+
+**Pendiente**: sin SQL. Falta la 1574 (avisos al seguir a un creador).
+
 ## 2026-12-13 (810) — PINGU-Claude (1572 — Creadores, segunda vuelta I: el check azul y fino, la tarjeta nueva)
 
 **Hecho**: PINGU eligió lo recomendado de «Creadores, segunda vuelta». El check

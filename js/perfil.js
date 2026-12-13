@@ -679,7 +679,7 @@ function montarConPokedoc(userId, propia) {
   pestaniaLista('conpokedoc', true)
   return import('./perfil-creador.js')
     .then((m) =>
-      m.pintarConPokedoc(document.getElementById('perfilConPokedoc'), { userId, propia }).then((items) => {
+      m.pintarConPokedoc(document.getElementById('perfilConPokedoc'), { userId, propia, perfil: propia ? currentProfile : null }).then((items) => {
         ponerCifraCreador(items.length)
         return m.bloqueResumenHtml(items)
       })

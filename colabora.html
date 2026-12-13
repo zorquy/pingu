@@ -164,6 +164,7 @@
     <section class="colabora-puestos" aria-labelledby="colaboraQue">
       <h2 id="colaboraQue">¿Qué te apetece?</h2>
       <ul class="colabora-lista">
+        <li class="colabora-puesto colabora-creador" data-puesto="creador"><span class="colabora-ico" data-ico="checkCircle"></span><h3>Creador de contenido</h3><p>Haces posts o vídeos de cartas: el check y tu sitio en Creadores.</p><button type="button" class="colabora-accion" data-apuntar="creador" aria-pressed="false">Apuntarme</button></li>
         <li class="colabora-puesto colabora-azul" data-puesto="noticias"><span class="colabora-ico" data-ico="newspaper"></span><h3>Noticias</h3><p>Una a la semana, media hora larga.</p><button type="button" class="colabora-accion" data-apuntar="noticias" aria-pressed="false">Apuntarme</button></li>
         <li class="colabora-puesto colabora-verde" data-puesto="guias"><span class="colabora-ico" data-ico="bookOpen"></span><h3>Guías</h3><p>Lo que sepas, a tu ritmo.</p><button type="button" class="colabora-accion" data-apuntar="guias" aria-pressed="false">Apuntarme</button></li>
         <li class="colabora-puesto colabora-morado" data-puesto="torneos"><span class="colabora-ico" data-ico="trophy"></span><h3>Torneos</h3><p>La herramienta ya está hecha.</p><a class="colabora-accion" href="/torneos.html?crear=1" id="colaboraCrearTorneo">Crear uno</a></li>
@@ -203,6 +204,10 @@
           <legend>¿Qué te gustaría llevar?</legend>
           <div class="colabora-opciones" id="colaboraRoles"></div>
         </fieldset>
+
+        <label class="colabora-campo hidden" id="colaboraRedesCampo">Tus redes
+          <input type="text" id="colaboraRedes" maxlength="200" placeholder="instagram.com/tucuenta, tu canal de YouTube…" />
+        </label>
 
         <label class="colabora-campo">¿Cuánto tiempo al mes, de verdad?
           <select id="colaboraHoras">

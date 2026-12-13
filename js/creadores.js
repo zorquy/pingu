@@ -26,10 +26,57 @@ export function semanaDelAnio(fecha = new Date()) {
   const inicio = new Date(Date.UTC(d.getUTCFullYear(), 0, 1))
   return Math.ceil(((d - inicio) / 864e5 + 1) / 7)
 }
-export function deLaSemana(creadores, cosas, fecha = new Date()) {
-  const conAlgo = creadores.filter((c) => cosas.some((x) => x.autor === c.id)).sort((a, b) => String(a.username).localeCompare(String(b.username)))
-  if (!conAlgo.length) return null
-  return conAlgo[semanaDelAnio(fecha) % conAlgo.length]
+// El creador de la semana se lo GANA (1573, PINGU eligió «el que más aporta»):
+// el que más aportó la semana pasada (de lunes a domingo: guías, noticias que
+// firma y posts), sin guardar nada, así que es el mismo para todos y no cambia
+// en la semana. Nadie repite dos semanas seguidas si otro también aportó; un
+// empate se reparte por turnos; y si nadie aportó nada, vuelven los turnos.
+export function lunesDe(fecha) {
+  const d = new Date(fecha.getFullYear(), fecha.getMonth(), fecha.getDate())
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7))
+  return d
+}
+export function aportesDeLaSemanaPasada(cosas, fecha = new Date()) {
+  const hasta = lunesDe(fecha)
+  const desde = new Date(hasta)
+  desde.setDate(desde.getDate() - 7)
+  const cuenta = new Map()
+  for (const c of cosas) {
+    const t = new Date(c.fecha)
+    if (!(t >= desde && t < hasta)) continue
+    const de = cuenta.get(c.autor) || { total: 0, post: 0, guia: 0, noticia: 0 }
+    de.total++
+    de[c.tipo] = (de[c.tipo] || 0) + 1
+    cuenta.set(c.autor, de)
+  }
+  return cuenta
+}
+const porNombre = (a, b) => String(a.username).localeCompare(String(b.username))
+export function deLaSemana(creadores, cosas, fecha = new Date(), atras = 3) {
+  const cuenta = aportesDeLaSemanaPasada(cosas, fecha)
+  const con = creadores.filter((c) => cuenta.get(c.id)?.total > 0)
+  if (!con.length) {
+    const conAlgo = creadores.filter((c) => cosas.some((x) => x.autor === c.id)).sort(porNombre)
+    return conAlgo.length ? conAlgo[semanaDelAnio(fecha) % conAlgo.length] : null
+  }
+  let candidatos = con
+  if (atras > 0 && con.length > 1) {
+    const antes = new Date(lunesDe(fecha))
+    antes.setDate(antes.getDate() - 7)
+    const anterior = deLaSemana(creadores, cosas, antes, atras - 1)
+    candidatos = con.filter((c) => c !== anterior)
+  }
+  const max = Math.max(...candidatos.map((c) => cuenta.get(c.id).total))
+  const empatados = candidatos.filter((c) => cuenta.get(c.id).total === max).sort(porNombre)
+  return empatados[semanaDelAnio(fecha) % empatados.length]
+}
+// «4 aportes la semana pasada: 2 posts y 2 guías».
+export function porqueDeLaSemana(c, cosas, fecha = new Date()) {
+  const n = aportesDeLaSemanaPasada(cosas, fecha).get(c?.id)
+  if (!n?.total) return ''
+  const partes = [[n.post, 'post', 'posts'], [n.guia, 'guía', 'guías'], [n.noticia, 'noticia', 'noticias']].filter(([k]) => k).map(([k, uno, varios]) => `${k} ${k === 1 ? uno : varios}`)
+  const lista = partes.length > 1 ? `${partes.slice(0, -1).join(', ')} y ${partes.at(-1)}` : partes[0]
+  return `${n.total} ${n.total === 1 ? 'aporte' : 'aportes'} la semana pasada: ${lista}`
 }
 
 async function datos() {
@@ -103,7 +150,7 @@ function tarjetaHtml(p, suyas, siguiendo, semana, porque = '') {
   </article>`
 }
 
-const VEN = `<a class="cr-ven" href="/colabora"><span class="cr-ven-ico" aria-hidden="true">${icons.sparkles(22)}</span><span><b>¿Haces contenido de cartas?</b><small>Escríbenos y te contamos cómo aparecer aquí.</small></span>${icons.chevronRight(18)}</a>`
+const VEN = `<a class="cr-ven" href="/colabora?quiere=creador#colaboraFormTitulo"><span class="cr-ven-ico" aria-hidden="true">${icons.sparkles(22)}</span><span><b>¿Haces contenido de cartas?</b><small>Escríbenos y te contamos cómo aparecer aquí.</small></span>${icons.chevronRight(18)}</a>`
 
 async function pintar() {
   if (!caja) return
@@ -125,7 +172,7 @@ async function pintar() {
   const orden = [...gente].sort((a, b) => (b === semana) - (a === semana) || deQuien(b.id).length - deQuien(a.id).length || nombre(a).localeCompare(nombre(b)))
   caja.innerHTML = `
     ${temasConGente.length ? `<div class="cr-chips" role="group" aria-label="Temas"><button type="button" class="chip-filtro" aria-pressed="true" data-tema="">Todos</button>${temasConGente.map((t) => `<button type="button" class="chip-filtro" aria-pressed="false" data-tema="${t.id}">${escapeHtml(t.nombre)}</button>`).join('')}</div>` : ''}
-    <div class="cr-rejilla">${orden.map((p) => tarjetaHtml(p, deQuien(p.id), yo && yo !== p.id ? sigo.has(p.id) : null, p === semana)).join('')}</div>
+    <div class="cr-rejilla">${orden.map((p) => tarjetaHtml(p, deQuien(p.id), yo && yo !== p.id ? sigo.has(p.id) : null, p === semana, p === semana ? porqueDeLaSemana(p, cosas) : '')).join('')}</div>
     ${VEN}`
   caja.addEventListener('click', async (e) => {
     const chip = e.target.closest('[data-tema]')

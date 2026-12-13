@@ -3012,3 +3012,15 @@ button.foro-act-cifra[aria-pressed='true'] { border-color: var(--g-comunidad, va
 .pt-rep-t { grid-template-columns: minmax(0, 1fr); }
 .pt-rep-t b, .pt-rep-t small { min-width: 0; overflow-wrap: anywhere; }
 .pt-rep-boton { overflow: hidden; }
+
+/* Tu ficha de creador (1573): lo que le falta a tu tarjeta de /creadores. SCHEMA 1573. */
+.cpk-ficha { display: grid; gap: var(--e-sm); margin-bottom: var(--e-md); padding: var(--e-md); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--white); }
+.cpk-ficha-cab { display: flex; align-items: center; gap: var(--e-sm); margin: 0; color: var(--navy); }
+.cpk-ficha-cab b { color: var(--text); }
+.cpk-ficha-barra { overflow: hidden; height: 8px; border-radius: var(--radius-pill); background: var(--ice); }
+.cpk-ficha-barra i { display: block; height: 100%; border-radius: inherit; background: var(--navy); }
+.cpk-ficha-pasos { display: grid; gap: var(--e-xs); margin: 0; padding: 0; list-style: none; font-size: var(--t-sm); }
+.cpk-ficha-pasos li { display: flex; align-items: center; gap: var(--e-sm); min-height: 32px; }
+.cpk-ficha-pasos li.hecho { color: var(--success); }
+.cpk-ficha-pasos .link-btn { margin-left: auto; }
+.cpk-ficha .subtext { margin: 0; }

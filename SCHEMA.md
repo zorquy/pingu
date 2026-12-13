@@ -55231,6 +55231,23 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1573 — El de la semana se gana, «Únete» de creador y tu ficha
+
+- `js/creadores.js`: `lunesDe(fecha)`, `aportesDeLaSemanaPasada(cosas, fecha)`
+  (por autor: `total`, `post`, `guia`, `noticia` entre el lunes anterior y este
+  lunes, hora local), `deLaSemana(creadores, cosas, fecha, atras = 3)` (el de más
+  aportes; sin el de la semana anterior si hay otro con aportes; empate por
+  `semanaDelAnio % n` por nombre de usuario; sin aportes de nadie, los turnos de
+  antes) y `porqueDeLaSemana(c, cosas, fecha)`.
+- Colabora: `PUESTOS` empieza por `creador`; `#colaboraRedesCampo` sale con él
+  marcado; `enviar` exige redes (≥ 4 caracteres), no exige la muestra si solo es
+  creador, limita a seis roles (el `check` de la base) y guarda `experiencia =
+  "Redes: … · <lo de experiencia>"`. La ficha `[data-puesto="creador"]` lleva
+  `.colabora-creador` (`--c: var(--navy)`).
+- `js/perfil-creador.js`: `pasosDeFicha(p)` y `fichaHtml(p)` (nada si no es
+  creador o la tiene completa); `pintarConPokedoc` recibe `perfil` (solo en el
+  tuyo) y `[data-ficha-editar]` pulsa `#btnEditProfile`.
+
 ## Tanda 1572 — El check azul y fino, y la tarjeta nueva de Creadores
 
 - El check (`.creador-check` en perfil.css y creadores.css, `.creador-check-mini`
