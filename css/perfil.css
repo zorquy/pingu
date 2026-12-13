@@ -2647,8 +2647,8 @@ html.con-barra-movil .perfil-rejilla > .perfil-pestanas { overflow: visible; }
   height: 22px;
   margin-left: var(--e-xs);
   border-radius: 50%;
-  background: var(--pink);
-  color: var(--blanco-fijo);
+  background: var(--navy);
+  color: var(--bg);
   vertical-align: middle;
   place-items: center;
   cursor: help;

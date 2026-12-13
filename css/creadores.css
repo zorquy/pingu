@@ -5,7 +5,7 @@
 .cr-tit { margin: 0 0 var(--e-md); font-family: var(--font-display); font-size: var(--t-xl); }
 .cr-nombre { display: inline-flex; align-items: center; gap: var(--e-xs); font-family: var(--font-display); }
 
-.creador-check { position: relative; display: inline-grid; width: 20px; height: 20px; border-radius: 50%; background: var(--pink); color: var(--blanco-fijo); place-items: center; cursor: help; }
+.creador-check { position: relative; display: inline-grid; width: 20px; height: 20px; border-radius: 50%; background: var(--navy); color: var(--bg); place-items: center; cursor: help; }
 .creador-check svg { width: 13px; height: 13px; stroke-width: 3.4; }
 .creador-check-tip { position: absolute; z-index: 8; bottom: calc(100% + var(--e-sm)); left: 50%; display: none; width: max-content; max-width: 240px; padding: var(--e-sm) var(--e-md); border-radius: var(--radius-md); background: var(--text); box-shadow: var(--shadow-lg); color: var(--bg); font-size: var(--t-xs); font-weight: 500; line-height: 1.35; text-align: left; transform: translateX(-50%); }
 .creador-check-tip b { display: block; font-size: var(--t-sm); }
@@ -19,26 +19,38 @@
 .perfil-red:hover { border-color: var(--pink); color: var(--pink); }
 @media (pointer: coarse) { .perfil-red { min-width: 44px; min-height: 44px; } }
 
-/* Una tarjeta por creador (1558): banner fino, foto, nombre, frase, temas,
-   redes y lo que lleva hecho. El de la semana, con su chapita y el primero. */
+/* Una tarjeta por creador (1572): banner fino, foto + nombre + Seguir en una
+   fila, lo último en miniaturas y abajo redes y cifras. El de la semana, doble
+   y con borde dorado. SCHEMA 1572. */
 .cr-rejilla { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e-md); }
 .cr-tarjeta { display: flex; overflow: hidden; flex-direction: column; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--white); }
 .cr-tarjeta[hidden] { display: none; }
-.cr-ban { position: relative; height: 64px; background: linear-gradient(120deg, var(--navy), var(--pink)); background-position: center; background-size: cover; }
-.cr-semana { position: absolute; top: var(--e-sm); left: var(--e-sm); display: inline-flex; align-items: center; gap: var(--e-xs); padding: 2px var(--e-md); border-radius: var(--radius-pill); background: var(--pink-bg); box-shadow: var(--shadow-sm); color: var(--pink); font-size: var(--t-2xs); font-weight: 800; }
-.cr-cuerpo { display: flex; flex: 1; flex-direction: column; gap: var(--e-xs); padding: 0 var(--e-md) var(--e-md); }
-.cr-arriba { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: var(--e-sm); min-height: 40px; margin-top: -30px; }
-.cr-foto { position: relative; z-index: 1; display: block; border-radius: 50%; }
-.cr-foto .cr-avatar { border: 4px solid var(--white); font-size: var(--t-xl); }
-.cr-seguir { min-height: 36px; padding: 0 var(--e-lg); font-size: var(--t-sm); }
-.cr-quien { display: flex; flex-direction: column; min-width: 0; margin-top: var(--e-xs); color: var(--text); text-decoration: none; }
-.cr-quien .cr-nombre { font-size: var(--t-lg); }
-.cr-quien small { color: var(--text-mid); font-size: var(--t-xs); }
-.cr-bio { display: -webkit-box; overflow: hidden; margin: var(--e-xs) 0 0; color: var(--text); font-size: var(--t-sm); -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.cr-temas { display: flex; flex-wrap: wrap; gap: var(--e-xs); margin-top: var(--e-xs); }
+.cr-de-semana { border-color: var(--warning); box-shadow: 0 0 0 1px var(--warning); }
+.cr-ban { position: relative; height: 48px; background: linear-gradient(120deg, var(--navy), var(--pink)); background-position: center; background-size: cover; }
+.cr-de-semana .cr-ban { height: 64px; }
+.cr-semana { position: absolute; top: var(--e-sm); right: var(--e-sm); display: inline-flex; align-items: center; gap: var(--e-xs); padding: 2px var(--e-md); border-radius: var(--radius-pill); background: var(--warning-bg); box-shadow: var(--shadow-sm); color: var(--warning); font-size: var(--t-xs); font-weight: 800; }
+.cr-cuerpo { display: flex; flex: 1; flex-direction: column; gap: var(--e-sm); padding: 0 var(--e-md) var(--e-md); }
+.cr-cab-fila { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: var(--e-md); }
+.cr-foto { position: relative; z-index: 1; display: block; margin-top: -28px; border-radius: 50%; }
+.cr-foto .cr-avatar { border: 4px solid var(--white); font-size: var(--t-lg); }
+.cr-quien { display: flex; flex-direction: column; min-width: 0; padding-top: var(--e-sm); color: var(--text); text-decoration: none; }
+.cr-quien .cr-nombre .creador-check { margin-left: var(--e-xs); vertical-align: -2px; }
+.cr-quien .cr-nombre { display: block; overflow: hidden; font-size: var(--t-lg); text-overflow: ellipsis; white-space: nowrap; }
+.cr-quien small { overflow: hidden; color: var(--text-mid); font-size: var(--t-xs); text-overflow: ellipsis; white-space: nowrap; }
+.cr-seguir { min-height: 36px; margin-top: var(--e-sm); padding: 0 var(--e-lg); font-size: var(--t-sm); }
+.cr-porque { display: flex; align-items: center; gap: var(--e-xs); margin: 0; color: var(--warning); font-size: var(--t-sm); font-weight: 700; }
+.cr-bio { display: -webkit-box; overflow: hidden; margin: 0; color: var(--text); font-size: var(--t-sm); -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.cr-temas { display: flex; flex-wrap: wrap; gap: var(--e-xs); }
 .cr-temas span { padding: 0 var(--e-sm); border-radius: var(--radius-pill); background: var(--pink-bg); color: var(--pink); font-size: var(--t-xs); font-weight: 700; }
-.cr-pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-sm); margin-top: auto; padding-top: var(--e-md); border-top: 1px solid var(--border); }
-.cr-tarjeta .cr-pie { margin-top: var(--e-sm); }
+.cr-ultimo { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: var(--e-sm); }
+.cr-mini { position: relative; display: block; overflow: hidden; aspect-ratio: 4 / 5; border-radius: var(--radius-md); background: var(--ice); color: var(--navy); }
+.cr-mini img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cr-mini-sin { display: grid; width: 100%; height: 100%; place-items: center; }
+.cr-mini-chapa { position: absolute; bottom: var(--e-xs); left: var(--e-xs); padding: 0 var(--e-sm); border-radius: var(--radius-pill); background: var(--white); color: var(--text); font-size: var(--t-2xs); font-weight: 800; }
+.cr-nada { display: grid; min-height: 72px; margin: 0; padding: var(--e-md); border: 1px dashed var(--border-strong); border-radius: var(--radius-md); color: var(--text-mid); font-size: var(--t-sm); text-align: center; place-items: center; }
+.cr-pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-sm); margin-top: auto; padding-top: var(--e-sm); border-top: 1px solid var(--border); }
+.cr-seguidores { display: inline-flex; align-items: center; gap: var(--e-xs); margin-left: auto; color: var(--text-mid); font-size: var(--t-xs); font-weight: 700; }
+.cr-seguidores + .cr-cuenta { margin-left: 0; }
 .cr-cuenta { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; margin-left: auto; color: var(--text); font-size: var(--t-sm); font-weight: 700; text-decoration: none; }
 .cr-cuenta:hover { color: var(--pink); }
 .cr-vacio { margin: 0; }
@@ -50,6 +62,7 @@
 
 @media (min-width: 700px) {
   .cr-rejilla { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cr-de-semana { grid-column: span 2; }
 }
 @media (min-width: 1000px) {
   .cr-rejilla { grid-template-columns: repeat(3, minmax(0, 1fr)); }

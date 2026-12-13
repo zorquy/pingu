@@ -3196,5 +3196,6 @@ body.portada-compacta .page-content {
 }
 
 /* El check de creador que pone js/marca-creador.js junto a cada nombre (1559). */
-.creador-check-mini { display: inline-grid; width: 14px; height: 14px; margin-left: 4px; border-radius: 50%; background: var(--pink); color: var(--blanco-fijo); vertical-align: -2px; place-items: center; }
-.creador-check-mini svg { width: 9px; height: 9px; }
+.creador-check-mini { display: inline-grid; width: 12px; height: 12px; margin-left: 2px; border-radius: 50%; background: var(--navy); color: var(--bg); vertical-align: -1px; place-items: center; }
+.creador-check-mini svg { width: 8px; height: 8px; }
+.creador-nombre-fin { white-space: nowrap; }

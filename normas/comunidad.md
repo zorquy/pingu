@@ -685,11 +685,14 @@
   `REDES`) y son UN elemento que `colocarRedes` mueve: al lado del nombre en el
   móvil, al final de las cifras en el PC. Comunidad → Creadores (`/creadores`,
   `js/creadores.js`) es SOLO la lista (1558, PINGU: «no se ve los creadores
-  como tal»): una tarjeta por creador sin portadas, el de la semana
-  (`deLaSemana`, sin guardar nada) con su chapita y el primero. Lo que ha hecho
-  cada uno vive en su perfil; aquí solo se cuenta. El check sale SOLO en toda la
-  web (1559, `js/marca-creador.js`) junto a cada enlace a `/usuario/<nombre>`
-  con texto: un sitio nuevo donde salga un nombre lo ENLAZA a su perfil y ya
+  como tal»): una tarjeta por creador y el de la semana (`deLaSemana`, sin
+  guardar nada) el primero, doble y con su borde. Desde la 1572 cada tarjeta
+  lleva «Lo último» en miniaturas (para que ninguna quede vacía) y Seguir en la
+  fila del nombre, DEBAJO del banner. El check es del azul de PokeDoc (`--navy`,
+  tick en `--bg`), nunca rosa, que es el color de Comunidad y sus chapas. El
+  check sale SOLO en toda la web (1559, `js/marca-creador.js`) junto a cada
+  enlace a `/usuario/<nombre>` con texto, pegado a la última palabra
+  (`pegarAlNombre`, 1572: no salta solo a la línea de abajo): un sitio nuevo donde salga un nombre lo ENLAZA a su perfil y ya
   lleva el check (si pinta el suyo grande, `.creador-check`, no se repite;
   `data-sin-check` lo quita). Un nombre de usuario lleva SIEMPRE a su perfil
   (PINGU: «cuando clicas al nombre no te lleva a su usuario»), salvo que toda

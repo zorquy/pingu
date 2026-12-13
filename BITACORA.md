@@ -4,6 +4,27 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-13 (810) — PINGU-Claude (1572 — Creadores, segunda vuelta I: el check azul y fino, la tarjeta nueva)
+
+**Hecho**: PINGU eligió lo recomendado de «Creadores, segunda vuelta». El check
+de creador pasa del rosa (se confundía con las chapas y avisos de Comunidad)
+al azul de PokeDoc (`--navy`, con el tick en `--bg`: claro sobre marino en el
+tema claro, oscuro sobre azul claro en el oscuro). El pequeño (`marca-creador.js`)
+mide 12 px, va centrado y pegado a la última palabra del nombre en un
+`.creador-nombre-fin` sin cortes (`pegarAlNombre`), para que no salte solo a la
+línea de abajo. En /creadores la tarjeta es nueva: foto, nombre y Seguir en
+una fila por debajo del banner (antes «Siguiendo» iba montado encima), «Lo
+último» en miniaturas (sus guías y posts; si no hay, «Aún no ha colgado nada»),
+abajo redes, seguidores y «N guías · N posts ›»; la del creador de la semana,
+doble desde 700 px, con borde ámbar y su chapa a la derecha.
+
+**Ficheros**: `js/marca-creador.js`, `js/creadores.js`, `css/components.css`,
+`css/creadores.css`, `css/perfil.css`, `normas/comunidad.md`, `SCHEMA.md`,
+`novedades.json`. Pruebas: la 1572 (nueva), 1557, 1558, 1559, 1562 y la 1233.
+
+**Pendiente**: sin SQL. Siguen la 1573 (creador de la semana por aportes,
+«Únete» de creador y la ficha) y la 1574 (avisos al seguir a un creador).
+
 ## 2026-12-13 (809) — PINGU-Claude (1571 — Mis partidas: el segundo campo del mazo ya no borra el primero)
 
 **Hecho**: RySTCGs en el foro: al apuntar el mazo del rival, «o escoges el mazo

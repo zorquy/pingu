@@ -33,6 +33,7 @@
     }
   ],
   "entradas": [
+    { "fecha": "2026-12-13", "tipo": "mejora", "texto": "Creadores, renovado: el check de creador ahora es azul y más fino, y cada tarjeta enseña lo último que ha hecho (sus guías y posts), sus seguidores y el botón de Seguir en su sitio. El creador de la semana va en grande.", "enlace": "/creadores" },
     { "fecha": "2026-12-13", "tipo": "arreglo", "texto": "En Mis partidas, al apuntar un mazo, elegir el segundo Pokémon ya no borra el primero: puedes poner «Dragapult» y luego «Blaziken». Y si los dos forman un mazo conocido, se guarda como ese mazo.", "enlace": "/mis-partidas" },
     { "fecha": "2026-12-13", "tipo": "arreglo", "texto": "En el móvil, el botón de Filtros de las expansiones ya sale con su icono (antes el texto se salía), y la fecha del torneo destacado ya no se pisa con las plazas.", "enlace": "/cartas" },
     { "fecha": "2026-12-13", "tipo": "mejora", "texto": "Tus avisos, con caras y cartas: sale la foto de quien te sigue o te responde, o la carta de la que habla, y un botón para lo que puedes hacer ahí mismo (Proponer, Ir a mi mesa…).", "enlace": "/avisos" },

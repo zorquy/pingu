@@ -55231,6 +55231,27 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1572 — El check azul y fino, y la tarjeta nueva de Creadores
+
+- El check (`.creador-check` en perfil.css y creadores.css, `.creador-check-mini`
+  en components.css) va en `background: var(--navy); color: var(--bg)`: en
+  claro, tick casi blanco sobre marino; en oscuro, tick oscuro sobre el azul
+  claro. El pequeño mide 12 px (`vertical-align: -1px`).
+- `js/marca-creador.js` `pegarAlNombre(sitio, html)`: parte el último nodo de
+  texto del nombre y mete su última palabra y el check en
+  `span.creador-nombre-fin` (`white-space: nowrap`), sin tocar el texto que se lee.
+- `js/creadores.js`: `datos()` pide de `creador_posts` enlace, título y
+  portada, de `guides` slug, título y `cover_image`, y los seguidores de cada
+  uno (`user_follows`); `cosas` lleva `titulo`, `href` y `portada`, de más nueva
+  a más vieja. `ultimoHtml(suyas, n)` pinta n miniaturas (`.cr-mini`, 4:5, con
+  su chapa Post/Guía/Noticia) o `.cr-nada`. `tarjetaHtml(p, suyas, siguiendo,
+  semana, porque)`: `.cr-cab-fila` (foto con `margin-top: -28px`, nombre y
+  Seguir), `.cr-porque` solo en la de la semana, bio, temas, lo último y
+  `.cr-pie` con redes, `.cr-seguidores` y `cuentaHtml` (que sigue contando solo
+  aportes: la 1558 la compara con «Con PokeDoc»).
+- `css/creadores.css`: `.cr-de-semana` con borde `--warning` y `grid-column:
+  span 2` desde 700 px; su banner 64 px y la chapa a la derecha.
+
 ## Tanda 1571 — El segundo campo del mazo ya no borra el primero
 
 - `js/torneos/selector-mazo.js`: `baseDeCarta` (quita ex, V, VSTAR…),

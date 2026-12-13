@@ -1,8 +1,8 @@
 // Comunidad → Creadores (tanda 1557; 1558, PINGU: «no se ve los creadores como
-// tal… demasiadas imágenes», eligió la A de la segunda vuelta): solo los
-// creadores, una tarjeta cada uno, y el de la semana es una chapita en la suya,
-// que va la primera. Lo que ha hecho cada uno está en su perfil («Con
-// PokeDoc»); aquí solo se cuenta. Las noticias no cuentan (habla PokeDoc), salvo
+// tal»): solo los creadores, una tarjeta cada uno. Desde la 1572 («Creadores,
+// segunda vuelta») cada tarjeta lleva arriba foto, nombre y Seguir en una fila,
+// lo último que ha hecho en miniaturas (para que ninguna quede vacía) y abajo
+// sus redes y cifras; la del de la semana, doble y con su borde dorado. Las noticias no cuentan (habla PokeDoc), salvo
 // las que firma como creador (1561). Un
 // creador es un usuario con la marca (`is_creator`, migración 1556).
 import { supabase } from './supabase.js'
@@ -11,6 +11,7 @@ import { icons } from './icons.js'
 import { avatarStyle, getInitial, getSession, profileUrl } from './app.js'
 import { checkHtml, redesHtml, TEMAS, nombreDeTema } from './perfil-redes.js'
 import { esNoticia, cuentaComoSuya } from './perfil-creador.js'
+import { rutaDeArticulo } from './articulos.js'
 
 const caja = document.getElementById('creadores')
 const nombre = (p) => p?.display_name || p?.username || 'Alguien'
@@ -37,18 +38,22 @@ async function datos() {
   const gente = (data || []).filter((p) => !p.is_banned)
   const ids = (gente || []).map((p) => p.id)
   if (!ids.length) return { gente: [], cosas: [] }
-  const [posts, articulos] = await Promise.all([
-    supabase.from('creador_posts').select('user_id, publicado_el').in('user_id', ids).limit(1000).then((r) => r.data || [], () => []),
+  const [posts, articulos, seguidores] = await Promise.all([
+    supabase.from('creador_posts').select('user_id, enlace, titulo, portada, publicado_el, created_at').in('user_id', ids).order('publicado_el', { ascending: false }).limit(1000).then((r) => r.data || [], () => []),
     // Sin la migración 1561 no hay `firma`: se pide otra vez sin ella.
     (async () => {
-      const pedir = (cols) => supabase.from('guides').select(cols).in('author_id', ids).eq('review_status', 'approved').limit(1000).then((r) => (r.error ? null : r.data || []), () => null)
-      return (await pedir('kind, firma, published_at, author_id')) || (await pedir('kind, published_at, author_id')) || []
+      const pedir = (cols) => supabase.from('guides').select(cols).in('author_id', ids).eq('review_status', 'approved').order('published_at', { ascending: false }).limit(1000).then((r) => (r.error ? null : r.data || []), () => null)
+      return (await pedir('slug, title, kind, firma, cover_image, published_at, author_id')) || (await pedir('slug, title, kind, cover_image, published_at, author_id')) || []
     })(),
+    supabase.from('user_follows').select('following_id').in('following_id', ids).limit(5000).then((r) => r.data || [], () => []),
   ])
   const cosas = [
-    ...posts.map((p) => ({ tipo: 'post', autor: p.user_id, fecha: p.publicado_el })),
-    ...articulos.filter(cuentaComoSuya).map((g) => ({ tipo: esNoticia(g) ? 'noticia' : 'guia', autor: g.author_id, fecha: g.published_at })),
-  ]
+    ...posts.map((p) => ({ tipo: 'post', autor: p.user_id, fecha: p.publicado_el || p.created_at, titulo: p.titulo, href: p.enlace, portada: p.portada })),
+    ...articulos.filter(cuentaComoSuya).map((g) => ({ tipo: esNoticia(g) ? 'noticia' : 'guia', autor: g.author_id, fecha: g.published_at, titulo: g.title, href: rutaDeArticulo(g.kind, g.slug), portada: g.cover_image })),
+  ].sort((a, b) => String(b.fecha || '').localeCompare(String(a.fecha || '')))
+  const cuantos = new Map()
+  for (const f of seguidores) cuantos.set(f.following_id, (cuantos.get(f.following_id) || 0) + 1)
+  for (const p of gente) p.seguidores = cuantos.get(p.id) || 0
   return { gente, cosas }
 }
 
@@ -68,19 +73,32 @@ function cuentaHtml(p, suyas) {
   return `<a class="cr-cuenta" href="${escapeHtml(profileUrl(p))}#conpokedoc">${partes.length ? escapeHtml(partes.join(' · ')) : 'Ver perfil'}${icons.chevronRight(14)}</a>`
 }
 
-function tarjetaHtml(p, suyas, siguiendo, semana) {
+// Lo último que ha hecho, en miniaturas: su portada o, sin ella, el dibujo de lo que es.
+const ICONO_DE = { post: 'link', guia: 'bookOpen', noticia: 'newspaper' }
+const CHAPA_DE = { post: 'Post', guia: 'Guía', noticia: 'Noticia' }
+function ultimoHtml(suyas, cuantas) {
+  if (!suyas.length) return '<p class="cr-nada">Aún no ha colgado nada con PokeDoc.</p>'
+  return `<div class="cr-ultimo" style="--n:${cuantas}">${suyas.slice(0, cuantas).map((c) => {
+    const fuera = c.tipo === 'post'
+    return `<a class="cr-mini" href="${escapeHtml(c.href || '#')}"${fuera ? ' target="_blank" rel="noopener"' : ''} title="${escapeHtml(c.titulo || '')}">${c.portada ? `<img src="${escapeHtml(c.portada)}" alt="" loading="lazy">` : `<span class="cr-mini-sin" aria-hidden="true">${icons[ICONO_DE[c.tipo]](22)}</span>`}<span class="cr-mini-chapa">${CHAPA_DE[c.tipo]}</span><span class="sr-only">${escapeHtml(c.titulo || '')}</span></a>`
+  }).join('')}</div>`
+}
+
+function tarjetaHtml(p, suyas, siguiendo, semana, porque = '') {
   const temas = (p.creador_temas || []).map(nombreDeTema).filter(Boolean)
   return `<article class="cr-tarjeta${semana ? ' cr-de-semana' : ''}" data-temas="${escapeHtml((p.creador_temas || []).join(' '))}">
-    <div class="cr-ban" style="${bannerEstilo(p)}">${semana ? `<span class="cr-semana">${icons.star(12)} De la semana</span>` : ''}</div>
+    <div class="cr-ban" style="${bannerEstilo(p)}">${semana ? `<span class="cr-semana">${icons.star(12)} Creador de la semana</span>` : ''}</div>
     <div class="cr-cuerpo">
-      <div class="cr-arriba">
-        <a class="cr-foto" href="${escapeHtml(profileUrl(p))}" tabindex="-1" aria-hidden="true">${avatarHtml(p, 64)}</a>
+      <div class="cr-cab-fila">
+        <a class="cr-foto" href="${escapeHtml(profileUrl(p))}" tabindex="-1" aria-hidden="true">${avatarHtml(p, 56)}</a>
+        <a class="cr-quien" href="${escapeHtml(profileUrl(p))}"><b class="cr-nombre">${escapeHtml(nombre(p))}${checkHtml({ tam: 12 })}</b><small>@${escapeHtml(p.username || '')}</small></a>
         ${siguiendo === null ? '' : `<button type="button" class="${siguiendo ? 'btn-secondary' : 'btn-primary'} cr-seguir" data-seguir="${escapeHtml(p.id)}" aria-pressed="${siguiendo}">${siguiendo ? 'Siguiendo' : 'Seguir'}</button>`}
       </div>
-      <a class="cr-quien" href="${escapeHtml(profileUrl(p))}"><b class="cr-nombre">${escapeHtml(nombre(p))}${checkHtml({ tam: 12 })}</b><small>@${escapeHtml(p.username || '')}</small></a>
+      ${semana && porque ? `<p class="cr-porque">${icons.flame(14)} ${escapeHtml(porque)}</p>` : ''}
       ${p.bio ? `<p class="cr-bio">${escapeHtml(p.bio)}</p>` : ''}
       ${temas.length ? `<div class="cr-temas">${temas.map((t) => `<span>${escapeHtml(t)}</span>`).join('')}</div>` : ''}
-      <div class="cr-pie"><div class="cr-redes">${redesHtml(p, { tam: 15 })}</div>${cuentaHtml(p, suyas)}</div>
+      ${ultimoHtml(suyas, semana ? 4 : 3)}
+      <div class="cr-pie"><div class="cr-redes">${redesHtml(p, { tam: 15 })}</div>${p.seguidores ? `<span class="cr-seguidores">${icons.users(14)} ${p.seguidores} ${p.seguidores === 1 ? 'seguidor' : 'seguidores'}</span>` : ''}${cuentaHtml(p, suyas)}</div>
     </div>
   </article>`
 }

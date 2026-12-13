@@ -46,6 +46,26 @@ function dondeVa(a) {
   return n && n.textContent.trim() ? n : a
 }
 
+// El check va pegado a la ÚLTIMA palabra del nombre (1572, PINGU: «queda como un
+// poco abajo»): si el nombre cae al final de una línea, el check no salta solo a
+// la siguiente; se lleva la palabra con él.
+function pegarAlNombre(sitio, html) {
+  const paseo = document.createTreeWalker(sitio, NodeFilter.SHOW_TEXT)
+  let ultimo = null
+  while (paseo.nextNode()) if (paseo.currentNode.textContent.trim()) ultimo = paseo.currentNode
+  if (!ultimo) return void sitio.insertAdjacentHTML('beforeend', html)
+  const t = ultimo.textContent
+  const fin = t.trimEnd()
+  const corte = Math.max(fin.lastIndexOf(' '), fin.lastIndexOf(' ')) + 1
+  const junto = document.createElement('span')
+  junto.className = 'creador-nombre-fin'
+  junto.textContent = fin.slice(corte)
+  junto.insertAdjacentHTML('beforeend', html)
+  ultimo.textContent = t.slice(0, corte)
+  ultimo.after(junto)
+  if (t.length > fin.length) junto.after(document.createTextNode(t.slice(fin.length)))
+}
+
 export function marcar(raiz = document) {
   if (!nombres?.size) return 0
   let puestos = 0
@@ -62,8 +82,7 @@ export function marcar(raiz = document) {
     if (!t.includes(quien) && !(nombres.get(quien) && t.includes(nombres.get(quien)))) continue
     a.dataset.marcaCreador = '1'
     if (a.querySelector('.creador-check, .creador-check-mini') || a.parentElement?.querySelector(':scope > .creador-check')) continue
-    const sitio = dondeVa(a)
-    sitio.insertAdjacentHTML('beforeend', `<span class="creador-check-mini" role="img" aria-label="${TEXTO}" title="${TEXTO}">${SVG}</span>`)
+    pegarAlNombre(dondeVa(a), `<span class="creador-check-mini" role="img" aria-label="${TEXTO}" title="${TEXTO}">${SVG}</span>`)
     puestos++
   }
   return puestos
