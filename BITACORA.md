@@ -4,6 +4,24 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-13 (804) — PINGU-Claude (1566 — Aprender con portadas; Jugar con los torneos en filas)
+
+**Hecho**: tus guías (/perfil → Aprender) dejan de ser filas con «Ver/Editar»:
+`tarjetaDeGuia` (la de Aprender) dentro de `.mi-guia`, con la chapa del estado
+si no está publicada, el «⋯» (`[data-mi-guia-menu]` → `.mi-guia-menu` con Ver,
+Editar y Borrar), lo que ha pasado y las correcciones. En el perfil, las
+portadas son pequeñas: 2 por fila en el móvil y 4 en el PC (`.perfil-guias`,
+también en el perfil de otra persona); se ven 4 y «Ver las N guías». En Jugar,
+los torneos van en filas `.ptf` como en Torneos → Terminados (fecha, logo,
+«Oficial», tu puesto, jugadores y quién ganó, banner tenue); de los jugados, 3 y
+el resto en `details.ptf-mas`. Fila propia y ligera: `css/torneos.css` pesa 322 KB.
+
+**Ficheros**: `js/perfil.js`, `js/perfil-torneos.js`, `css/perfil.css`,
+`SCHEMA.md`, `novedades.json`. Prueba: `test-tanda-1566-pantalla.mjs`.
+
+**Pendiente**: sin SQL. La 253 y la 1395 fallan igual que antes (piden las
+pestañas viejas, de la 1562).
+
 ## 2026-12-13 (803) — PINGU-Claude (1565 — Los logros del perfil, como en Steam)
 
 **Hecho**: PINGU quiso los logros como en Steam. La rejilla de baldosas pasa a

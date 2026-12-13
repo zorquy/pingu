@@ -55231,6 +55231,22 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1566 — Aprender con portadas; Jugar con los torneos en filas
+
+- `js/perfil.js` `loadMyGuides`: pide también `kind, description, level,
+  estimated_mins, cover_image, guide_rarity, categories(name, slug, emoji)` y
+  pinta `.guia-rejilla.perfil-guias.mis-guias` con un `.mi-guia` por guía:
+  `tarjetaDeGuia`, `.mi-guia-estado`, `[data-mi-guia-menu]` + `.mi-guia-menu`
+  (los `[data-edit]` / `[data-delete]` de siempre), `statsHtml` y
+  `[data-sugerencias]`. Desde la 5.ª, `.mi-guia-mas-tarde` hasta
+  `[data-mis-guias-todas]` (añade `.todas`).
+- `js/perfil-torneos.js`: el `select` de `tournaments` pide `image_url,
+  banner_url, modalidad, is_official, admin_id`; una consulta a `user_profiles`
+  (campeones y organizadores, para «Oficial») y otra a
+  `tournament_registrations` (jugadores por torneo). Cada torneo es un `a.ptf`;
+  `grupo(…, { tope: 3 })` deja el resto en `details.ptf-mas`.
+- `css/perfil.css`: `.perfil-guias` compacto (2 / 4 columnas) y el bloque «1566».
+
 ## Tanda 1565 — Los logros del perfil, como en Steam
 
 - `js/perfil-logros.js` (nuevo): `pintarLogros(caja, { todos, tengo, nombre,

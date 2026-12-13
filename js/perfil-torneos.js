@@ -6,6 +6,7 @@ import { esLogroDeTorneo, siguienteHito } from './torneos/palmares.js'
 import { arquetipoDeMazo, claveDeArquetipo, dexesDeNombre } from './torneos/arquetipos.js'
 import { idDeArte } from './torneos/sprites-pokemon.js'
 import { artePokemonHtml } from './arte-pokemon.js'
+import { icons } from './icons.js'
 
 const vacio = (propia) =>
   propia
@@ -67,7 +68,7 @@ export async function pintarTorneosDe(caja, { userId, propia = false, logros = [
   const [{ data: torneos }, definiciones] = await Promise.all([
     supabase
       .from('tournaments')
-      .select('id, slug, name, status, start_at, champion_id, podium, format, swiss_rounds, rounds_per_matchday, matchday_dates, pairing_seed')
+      .select('id, slug, name, status, start_at, champion_id, podium, format, swiss_rounds, rounds_per_matchday, matchday_dates, pairing_seed, image_url, banner_url, modalidad, is_official, admin_id')
       .in('id', [...new Set(inscripciones.map((i) => i.tournament_id))])
       .order('start_at', { ascending: false }),
     getAllAchievements().catch(() => []),
@@ -83,24 +84,56 @@ export async function pintarTorneosDe(caja, { userId, propia = false, logros = [
     else if (['registration_open', 'registration_closed'].includes(t.status) && inscrito !== 'dropped') apuntado.push(t)
   }
 
-  const fila = (t, detalle) => `
-    <a class="mis-torneos-fila" href="/torneo?slug=${encodeURIComponent(t.slug)}">
-      <span class="mis-torneos-nombre">${escapeHtml(t.name)}</span>
-      <span class="subtext">${escapeHtml(String(t.start_at || '').slice(0, 10))}</span>
-      ${detalle}
+  // Cada torneo como en Torneos → Terminados (1566, PINGU: «deberían ser más
+  // visuales… como se ven en el apartado de jugar de torneos ya terminados»):
+  // la fecha en su losa, el logo, el nombre con «Oficial» y tu puesto, y quién
+  // ganó. Una fila ligera propia: la hoja de /torneos pesa demasiado para
+  // bajarla aquí. Los jugados, 3 a la vista y el resto en un desplegable.
+  const ids = [...new Set((torneos || []).flatMap((t) => [t.champion_id, t.admin_id]).filter(Boolean))]
+  const [{ data: gente }, { data: inscritos }] = await Promise.all([
+    ids.length ? supabase.from('user_profiles').select('id, username, avatar_url, is_admin').in('id', ids) : { data: [] },
+    jugados.length ? supabase.from('tournament_registrations').select('tournament_id').in('tournament_id', jugados.map((t) => t.id)).neq('status', 'dropped') : { data: [] },
+  ]).catch(() => [{ data: [] }, { data: [] }])
+  const quien = new Map((gente || []).map((p) => [p.id, p]))
+  const cuantos = new Map()
+  for (const r of inscritos || []) cuantos.set(r.tournament_id, (cuantos.get(r.tournament_id) || 0) + 1)
+  const fila = (t, chapa) => {
+    const f = new Date(t.start_at)
+    const ok = !Number.isNaN(f.getTime())
+    const oficial = t.is_official ?? Boolean(quien.get(t.admin_id)?.is_admin)
+    const campeon = t.status === 'finished' ? quien.get(t.champion_id) : null
+    const jugaron = cuantos.get(t.id)
+    const donde = t.modalidad === 'presencial' ? 'En persona' : t.format === 'league' ? 'Liga online' : 'Online'
+    return `
+    <a class="ptf" href="/torneo?slug=${encodeURIComponent(t.slug)}"${t.banner_url ? ` style="--banner:url('${escapeHtml(t.banner_url)}')"` : ''}>
+      <span class="ptf-fecha">${ok ? `<small>${escapeHtml(f.toLocaleString('es-ES', { month: 'short' }).replace('.', ''))}</small><b>${f.getDate()}</b>` : ''}</span>
+      <span class="ptf-logo">${t.image_url ? `<img src="${escapeHtml(t.image_url)}" alt="" loading="lazy" onerror="this.remove()" />` : icons.trophy(18)}</span>
+      <span class="ptf-texto">
+        <strong>${escapeHtml(t.name)}</strong>
+        <span class="ptf-sub">${oficial ? '<span class="ptf-chapa oficial">Oficial</span>' : ''}${chapa}<span>${escapeHtml(donde)}${jugaron ? ` · ${jugaron} jugador${jugaron === 1 ? '' : 'es'}` : ''}</span></span>
+      </span>
+      ${campeon ? `<span class="ptf-campeon"><small>Campeón</small><b>${escapeHtml(campeon.username || '')}</b></span>` : ''}
     </a>`
-  const puestoDe = (t) => {
-    if (t.champion_id === userId) return '<span class="mis-torneos-puesto oro">Campeón</span>'
-    const p = Array.isArray(t.podium) ? t.podium.indexOf(userId) : -1
-    if (p > 0) return `<span class="mis-torneos-puesto">${p + 1}º</span>`
-    return '<span class="mis-torneos-puesto subtext">Jugado</span>'
   }
-  const grupo = (titulo, filas) => (filas.length ? `<h3 class="mis-torneos-grupo">${titulo}</h3>${filas.join('')}` : '')
+  const puestoDe = (t) => {
+    if (t.champion_id === userId) return `<span class="ptf-chapa oro">${icons.trophy(11)} Campeón</span>`
+    const p = Array.isArray(t.podium) ? t.podium.indexOf(userId) : -1
+    if (p > 0) return `<span class="ptf-chapa tuya">${propia ? 'Quedaste' : 'Quedó'} ${p + 1}.º</span>`
+    return `<span class="ptf-chapa">${propia ? 'Jugaste' : 'Jugó'}</span>`
+  }
+  const grupo = (titulo, filas, { tope = 0 } = {}) => {
+    if (!filas.length) return ''
+    const vistas = tope ? filas.slice(0, tope) : filas
+    const resto = tope ? filas.slice(tope) : []
+    return `<h3 class="mis-torneos-grupo">${titulo}</h3><div class="ptf-lista">${vistas.join('')}</div>${
+      resto.length ? `<details class="ptf-mas"><summary>Ver los ${filas.length} torneos</summary><div class="ptf-lista">${resto.join('')}</div></details>` : ''
+    }`
+  }
 
   const lista =
-    grupo('Jugando ahora', jugando.map((t) => fila(t, '<span class="mis-torneos-puesto vivo">En juego</span>'))) +
-    grupo(propia ? 'Apuntado' : 'Apuntado a', apuntado.map((t) => fila(t, `<span class="mis-torneos-puesto subtext">${estadoInscripcion.get(t.id) === 'waitlisted' ? 'En lista de espera' : 'Inscrito'}</span>`))) +
-    grupo('Jugados', jugados.map((t) => fila(t, puestoDe(t))))
+    grupo('Jugando ahora', jugando.map((t) => fila(t, '<span class="ptf-chapa vivo">En juego</span>'))) +
+    grupo(propia ? 'Apuntado' : 'Apuntado a', apuntado.map((t) => fila(t, `<span class="ptf-chapa">${estadoInscripcion.get(t.id) === 'waitlisted' ? 'En lista de espera' : 'Inscrito'}</span>`))) +
+    grupo('Jugados', jugados.map((t) => fila(t, puestoDe(t))), { tope: 3 })
   const vitrina = jugados.length
     ? `<section class="perfil-vitrina" aria-label="Vitrina de torneos">
         <span class="perfil-vitrina-brillo" aria-hidden="true"></span>

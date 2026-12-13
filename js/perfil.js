@@ -15,6 +15,7 @@ import { showToast } from './toast.js'
 import { vistaVigilada, claveDeVista } from './ultima-vista.js'
 import { cifrasHtml, contarCartasYTorneos, ponerCartasEnLosa } from './perfil-cifras.js'
 import { estadoDeGuia, ESTADOS } from './guia-estado.js'
+import { tarjetaDeGuia } from './guia-tarjeta.js'
 import { atributosDeRango, COLUMNAS_RANGO } from './rangos.js'
 
 let currentSession = null
@@ -312,7 +313,7 @@ async function loadMyGuides(session) {
   const [{ data }, stats] = await Promise.all([
     supabase
       .from('guides')
-      .select('id, title, slug, cover_emoji, review_status, published_at, rejection_reason, categories(name)')
+      .select('id, title, slug, kind, description, level, estimated_mins, cover_image, guide_rarity, cover_emoji, review_status, published_at, rejection_reason, categories(name, slug, emoji)')
       .eq('author_id', session.user.id)
       .eq('kind', 'guide')
       .order('submitted_at', { ascending: false, nullsFirst: false }),
@@ -329,23 +330,25 @@ async function loadMyGuides(session) {
     return
   }
 
-  container.innerHTML = myGuidesCache
-    .map((g) => {
+  // Tarjetas con su portada, como las de Aprender (1566, PINGU: «las guías se
+  // muestran así como una lista… está horrible»). Lo tuyo va encima: el estado
+  // si no está publicada, «⋯» con Ver, Editar y Borrar, y lo que ha pasado.
+  // Se ven 4; «Ver las N» enseña el resto.
+  const VISIBLES = 4
+  container.innerHTML = `<div class="guia-rejilla perfil-guias mis-guias">${myGuidesCache
+    .map((g, i) => {
       const status = estadoDeGuia(g)
       const canEdit = ['draft', 'rejected', 'pending', 'approved'].includes(g.review_status)
       const canDelete = g.review_status === 'draft' || g.review_status === 'rejected'
       return `
-      <div class="my-guide-row">
-        <span class="my-guide-title" title="${escapeHtml(g.title || 'Sin título')}">${inlineIconHtml(g.cover_emoji, 16, 'bookOpen')}${escapeHtml(g.title || 'Sin título')}</span>
-        <span class="badge ${status.clase}">${escapeHtml(status.texto)}</span>
-        <span class="my-guide-actions">
-          ${
-            g.slug
-              ? `<a class="my-guide-ver" href="/guia?slug=${encodeURIComponent(g.slug)}">${status === ESTADOS.publicada ? 'Ver' : 'Vista previa'}</a>`
-              : ''
-          }
-          ${canEdit ? `<button data-edit="${g.id}">Editar</button>` : ''}
-          ${canDelete ? `<button class="danger" data-delete="${g.id}">Borrar</button>` : ''}
+      <div class="mi-guia${i >= VISIBLES ? ' mi-guia-mas-tarde' : ''}" data-mi-guia="${g.id}">
+        ${tarjetaDeGuia({ ...g, title: g.title || 'Sin título' })}
+        ${status === ESTADOS.publicada ? '' : `<span class="badge mi-guia-estado ${status.clase}">${escapeHtml(status.texto)}</span>`}
+        <button type="button" class="mi-guia-boton" data-mi-guia-menu aria-haspopup="true" aria-expanded="false" aria-label="${escapeHtml(`Opciones de «${g.title || 'Sin título'}»`)}">${icons.moreHorizontal ? icons.moreHorizontal(18) : '⋯'}</button>
+        <span class="mi-guia-menu" hidden>
+          ${g.slug ? `<a class="my-guide-ver" href="/guia?slug=${encodeURIComponent(g.slug)}">${status === ESTADOS.publicada ? 'Ver' : 'Vista previa'}</a>` : ''}
+          ${canEdit ? `<button type="button" data-edit="${g.id}">Editar</button>` : ''}
+          ${canDelete ? `<button type="button" class="danger" data-delete="${g.id}">Borrar</button>` : ''}
         </span>
         ${g.review_status === 'rejected' && g.rejection_reason ? `<p class="my-guide-reason">Motivo del rechazo: ${escapeHtml(g.rejection_reason)}</p>` : ''}
         ${statsHtml(stats[g.id])}
@@ -358,7 +361,21 @@ async function loadMyGuides(session) {
         }
       </div>`
     })
-    .join('')
+    .join('')}</div>${myGuidesCache.length > VISIBLES ? `<button type="button" class="btn-secondary perfil-ver-mas" data-mis-guias-todas>Ver las ${myGuidesCache.length} guías</button>` : ''}`
+
+  container.querySelector('[data-mis-guias-todas]')?.addEventListener('click', (e) => {
+    container.querySelector('.mis-guias').classList.add('todas')
+    e.currentTarget.remove()
+  })
+  // El «⋯» de cada tarjeta: abre su menú y cierra los demás.
+  container.onclick = (e) => {
+    const boton = e.target.closest('[data-mi-guia-menu]')
+    for (const m of container.querySelectorAll('.mi-guia-menu')) {
+      const suyo = boton && m.previousElementSibling === boton
+      m.hidden = suyo ? !m.hidden : true
+      m.previousElementSibling?.setAttribute('aria-expanded', String(!m.hidden))
+    }
+  }
 
   container.querySelectorAll('[data-sugerencias]').forEach((btn) =>
     btn.addEventListener('click', () => {

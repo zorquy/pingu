@@ -33,6 +33,7 @@
     }
   ],
   "entradas": [
+    { "fecha": "2026-12-13", "tipo": "mejora", "texto": "En los perfiles, las guías salen con su portada (y en el tuyo, Editar en el «⋯» de cada una), y los torneos jugados como en Torneos: fecha, logo, tu puesto y quién ganó, con los últimos 3 a la vista.", "enlace": "/perfil" },
     { "fecha": "2026-12-13", "tipo": "mejora", "texto": "Los logros de tu perfil, más visuales: una barra con lo que llevas, tus medallas en fila y las que te faltan con su dibujo en gris. «Ver todos» te dice qué hay que hacer para cada una y cuánta gente la tiene.", "enlace": "/perfil" },
     { "fecha": "2026-12-12", "tipo": "mejora", "texto": "Cada catálogo, sus rarezas: con el japonés, el filtro de Rareza enseña las japonesas (AR, SAR, SR, CHR…). Y ya puedes buscar por rareza: «Pikachu SAR» o «rara ilustración especial».", "enlace": "/cartas" },
     { "fecha": "2026-12-12", "tipo": "arreglo", "texto": "El check de creador ya solo sale junto al nombre, no en enlaces como «1 post».", "enlace": "/creadores" },
