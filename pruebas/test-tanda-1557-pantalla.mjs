@@ -98,7 +98,7 @@ for (const movil of [true, false]) {
   check('la página: «Creadores» y el de la semana, el primero (1558)', r.h1 === 'Creadores' && Boolean(r.semana) && r.primera, JSON.stringify(r))
   check('  …todos, con su check (y «Seguir» a los que no eres tú)', r.tarjetas.length === 2 && r.checks === 2 && r.seguir === 1, JSON.stringify(r))
   check('  …los temas que tienen, como filtro', r.chips.join('|') === 'Todos|Precios|Aperturas|Japonés', r.chips.join('|'))
-  check('  …y «¿Haces contenido de cartas?» lleva a Colabora', r.ven === '/colabora')
+  check('  …y «¿Haces contenido de cartas?» lleva a Colabora', /^\/colabora(\?quiere=creador)?/.test(r.ven || ''), r.ven) // desde la 1573, con «Soy creador» marcado
   await page.click('[data-tema="aperturas"]')
   const vis = await page.$$eval('.cr-tarjeta', (ts) => ts.filter((t) => !t.hidden).map((t) => t.querySelector('.cr-nombre').textContent.trim()))
   check('  …un tema deja solo a los suyos', vis.length === 1 && /Misty/.test(vis[0]), vis.join('|'))
