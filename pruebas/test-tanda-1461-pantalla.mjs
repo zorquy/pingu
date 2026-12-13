@@ -1,7 +1,8 @@
 // Tanda 1461 — Los arquetipos del catálogo en el buscador de Mis partidas.
 // Se quitaron en la 238 (salían sin sprite) y vuelven con el catálogo de
 // Limitless de la 1460: con los DOS sprites de sus iconos y guardados por su
-// id (`a:<id>`). Un arquetipo es el mazo entero: no se junta con el otro campo.
+// id (`a:<id>`). Un arquetipo es el mazo entero: no se junta con el otro campo
+// (desde la 1571, un Pokémon a su lado lo deja en su Pokémon principal).
 import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs'
 
 const BASE = process.env.PD_BASE || 'http://localhost:8892'
@@ -91,7 +92,8 @@ console.log('── 2. Elegido: dos sprites en el campo, y es el mazo entero ─
   // Al revés: con el arquetipo puesto, elegir un Pokémon en el otro campo
   // manda lo último que se elige.
   await elegir(page, 'selRival2', 'pidgeot', 'Pidgeot')
-  check('elegir un Pokémon al lado de un arquetipo quita el arquetipo', (await campo(page, 'selRival1')).texto === '' && (await campo(page, 'selRival2')).texto === 'Pidgeot')
+  // Desde la 1571 no lo borra: el mazo se queda en su Pokémon principal.
+  check('elegir un Pokémon al lado de un arquetipo deja su Pokémon principal (1571)', (await campo(page, 'selRival1')).texto === 'Dragapult' && (await campo(page, 'selRival2')).texto === 'Pidgeot')
   // Dos Pokémon siguen juntándose como siempre.
   await elegir(page, 'selRival1', 'charizard', 'Charizard')
   check('  …y dos Pokémon se juntan como siempre', (await campo(page, 'selRival1')).texto === 'Charizard' && (await campo(page, 'selRival2')).texto === 'Pidgeot')
