@@ -79,9 +79,13 @@
   porque salían sin sprite). Salen con los sprites de sus DOS iconos y la
   chapa «Mazo», delante de la especie suelta a igualdad, y se guardan por su
   id (`a:<id>`), que es como agrupan los de los torneos. Un arquetipo es el
-  mazo ENTERO: lo último que se elige en un par de campos manda y vacía al de
-  al lado si uno de los dos es un arquetipo (`mazoDe` se quedaría con el
-  arquetipo y callaría el otro campo). El que se llama como una especie
+  mazo ENTERO y va en el PRIMER campo (elegido en el segundo, pasa al primero),
+  pero desde la 1571 (RySTCGs: «si escoges algo de la segunda opción te quita
+  completamente la primera») nada se vacía: un Pokémon al lado de un arquetipo
+  lo deja en su Pokémon principal (`especieDeArquetipo`) y se suman; y dos
+  sueltos que son los dos iconos de un arquetipo se guardan como él
+  (`arquetipoDePareja` en `mazoDe`). No vuelvas a vaciar el campo de al lado:
+  con «Dragapult» siendo un arquetipo, eso impedía apuntar Dragapult + otro. El que se llama como una especie
   ocupa su sitio, que la especie sola ya caería en él al agrupar
   (`claveCanonicaDeMazo`). Al editar, el campo vuelve con sus sprites por
   `opcionDeArquetipo`, pero con el nombre GUARDADO.

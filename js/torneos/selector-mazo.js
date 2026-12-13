@@ -18,6 +18,33 @@ export function opcionDeArquetipo(a) {
   const sprites = (a.iconos || []).map((i) => (i?.nombre ? spriteDeCarta(i.nombre) : null)).filter(Boolean).slice(0, 2)
   return { tipo: 'arquetipo', valor: `a:${a.id}`, nombre: a.nombre, sprite: sprites[0] || null, sprites }
 }
+// El Pokémon principal de un arquetipo, como opción suelta (1571): con un mazo
+// en el primer campo, elegir algo en el segundo no lo borra, lo deja en su
+// Pokémon y le suma el segundo (RySTCGs en el foro: «si escoges algo de la
+// segunda opción te quita completamente la primera»).
+const SUFIJO_TCG = /\s+(ex|EX|GX|V|VMAX|VSTAR|BREAK|LV\.X)$/
+export const baseDeCarta = (nombre) => String(nombre || '').trim().replace(SUFIJO_TCG, '').trim()
+export function especieDeArquetipo(a) {
+  const icono = (a?.iconos || []).find((i) => i?.nombre)
+  const base = baseDeCarta(icono?.nombre || a?.nombre)
+  if (!base) return null
+  return { tipo: 'pokemon', valor: `d:${base.toLowerCase()}`, nombre: base, sprite: spriteDeCarta(icono?.nombre || base) || null }
+}
+// El arquetipo que forman uno o dos nombres sueltos, si hay uno (1571): Dragapult
+// y Dusknoir son el «Dragapult Dusknoir» del catálogo, y así agrupan con los de
+// los torneos. Con uno solo, el que se llama como él.
+export function arquetipoDePareja(nombres, catalogo = []) {
+  const quiero = nombres.map((n) => aplastar(baseDeCarta(n))).filter(Boolean)
+  if (!quiero.length) return null
+  const activos = (catalogo || []).filter((a) => a?.id && a?.nombre && a.activo !== false)
+  if (quiero.length === 1) return activos.find((a) => aplastar(a.nombre) === quiero[0]) || null
+  const clave = [...quiero].sort().join('|')
+  return activos.find((a) => {
+    const iconos = (a.iconos || []).map((i) => aplastar(baseDeCarta(i?.nombre))).filter(Boolean)
+    return iconos.length === 2 && [...iconos].sort().join('|') === clave
+  }) || null
+}
+
 function opcionesDeArquetipos(q, catalogo) {
   const fuera = []
   for (const a of catalogo || []) {

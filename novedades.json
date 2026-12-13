@@ -33,6 +33,7 @@
     }
   ],
   "entradas": [
+    { "fecha": "2026-12-13", "tipo": "arreglo", "texto": "En Mis partidas, al apuntar un mazo, elegir el segundo Pokémon ya no borra el primero: puedes poner «Dragapult» y luego «Blaziken». Y si los dos forman un mazo conocido, se guarda como ese mazo.", "enlace": "/mis-partidas" },
     { "fecha": "2026-12-13", "tipo": "arreglo", "texto": "En el móvil, el botón de Filtros de las expansiones ya sale con su icono (antes el texto se salía), y la fecha del torneo destacado ya no se pisa con las plazas.", "enlace": "/cartas" },
     { "fecha": "2026-12-13", "tipo": "mejora", "texto": "Tus avisos, con caras y cartas: sale la foto de quien te sigue o te responde, o la carta de la que habla, y un botón para lo que puedes hacer ahí mismo (Proponer, Ir a mi mesa…).", "enlace": "/avisos" },
     { "fecha": "2026-12-13", "tipo": "mejora", "texto": "El Glosario, por temas (Jugar, Cartas, Torneos y Coleccionar) y cada palabra plegada: ves el nombre y la primera línea, y al tocarla, la explicación y su ejemplo.", "enlace": "/glosario" },

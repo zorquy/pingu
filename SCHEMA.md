@@ -55231,6 +55231,19 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1571 — El segundo campo del mazo ya no borra el primero
+
+- `js/torneos/selector-mazo.js`: `baseDeCarta` (quita ex, V, VSTAR…),
+  `especieDeArquetipo(a)` (su primer icono como Pokémon suelto, `d:<base>`) y
+  `arquetipoDePareja(nombres, catalogo)` (dos bases que son los dos iconos de un
+  arquetipo activo, en cualquier orden; con uno, el que se llama como él).
+- `js/mis-partidas.js` `alElegir`: arquetipo en el primero vacía el segundo;
+  arquetipo en el segundo pasa al primero; Pokémon al lado de un arquetipo lo
+  deja en `especieDeArquetipo` (o lo vacía si es el mismo Pokémon). `mazoDe`
+  guarda una pareja suelta como su arquetipo si `arquetipoDePareja` lo encuentra.
+- Pruebas: `test-tanda-1571-pantalla.mjs`; la 1461 cambia su comprobación de
+  «quita el arquetipo» por «deja su Pokémon principal».
+
 ## Tanda 1570 — Nada se pisa en el móvil
 
 - `js/mi-coleccion.js` `pintarIconos`: un `[data-icono]` ya pintado es el que

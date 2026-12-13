@@ -4,6 +4,26 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-13 (809) — PINGU-Claude (1571 — Mis partidas: el segundo campo del mazo ya no borra el primero)
+
+**Hecho**: RySTCGs en el foro: al apuntar el mazo del rival, «o escoges el mazo
+en la primera opción que ya te pone los 2 pokemon o si escoges algo de la
+segunda opción te quita completamente la primera». Desde la 1461 un arquetipo
+es el mazo entero y vaciaba el campo de al lado; y como el que se llama como
+una especie («Dragapult») ocupa su sitio en el buscador, ya no se podía apuntar
+«Dragapult + Blaziken». Ahora (`alElegir` en `js/mis-partidas.js`): un Pokémon
+al lado de un mazo deja el mazo en su Pokémon principal (`especieDeArquetipo`)
+y suma el segundo; un mazo elegido en el segundo campo pasa al primero; y dos
+sueltos que son un mazo del catálogo se guardan como él (`arquetipoDePareja`
+en `mazoDe`: Dragapult + Dusknoir = `a:dragapult-dusknoir`).
+
+**Ficheros**: `js/torneos/selector-mazo.js`, `js/mis-partidas.js`,
+`normas/jugar.md`, `SCHEMA.md`, `novedades.json`. Pruebas: la 1571 (nueva) y la
+1461 adaptada (ya no se vacía el primero). La 1070 se cuelga en su parte 2 igual
+que sin este cambio.
+
+**Pendiente**: sin SQL. Contestar a RySTCGs en el foro cuando se suba.
+
 ## 2026-12-13 (808) — PINGU-Claude (1570 — Nada se pisa en el móvil: «Filtros» de Expansiones y las losas del torneo)
 
 **Hecho**: la 1233 (nada se pisa a 390 px) llevaba roja desde antes de la

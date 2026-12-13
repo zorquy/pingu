@@ -4,7 +4,7 @@ import { showToast } from './toast.js'
 import { arquetipoDeMazo, claveDeArquetipo, claveCanonicaDeMazo, dexesDeNombre } from './torneos/arquetipos.js'
 import { urlDeSprite, spriteDeCarta, spriteDeObjeto, atributosDeRespaldo, idDeArte } from './torneos/sprites-pokemon.js'
 import { porcentaje, miResultado, filtrarTorneos, pestaniaConAlgo, rotuloDeRonda, ordenDeRondas } from './matriz-partidas.js'
-import { montarSelectorMazo, opcionDeArquetipo } from './torneos/selector-mazo.js'
+import { montarSelectorMazo, opcionDeArquetipo, especieDeArquetipo, arquetipoDePareja } from './torneos/selector-mazo.js'
 import {
   arquetipoDeMazoGuardado,
   mazoDeJugador,
@@ -895,6 +895,9 @@ function mazoDe(sel1, sel2) {
   const partes = [a, b].filter(Boolean)
   if (!partes.length) return null
   const catalogado = partes.find((p) => p.valor.startsWith('a:'))
+  // Dos Pokémon que son un mazo del catálogo se guardan como ese mazo (1571).
+  const pareja = catalogado ? null : arquetipoDePareja(partes.map((p) => p.nombre), catalogo)
+  if (pareja) return { clave: `a:${pareja.id}`, nombre: pareja.nombre }
   return {
     clave: catalogado ? catalogado.valor : `d:${partes.map((p) => p.nombre).join(' ').toLowerCase()}`,
     nombre: catalogado ? catalogado.nombre : partes.map((p) => p.nombre).join(' '),
@@ -1557,9 +1560,25 @@ async function init() {
     ['tmio2', 'selTorneoMio2', 'Y el segundo (opcional)…', 'tmio1'],
   ]) {
     const avisar = clave.startsWith('mio') ? () => elegirSuelta?.alCambiarMano() : clave.startsWith('tmio') ? () => elegirTorneo?.alCambiarMano() : null
+    // Un mazo del catálogo va en el PRIMER campo y es el mazo entero; un
+    // Pokémon al lado de un mazo no lo borra: el mazo se queda en su Pokémon
+    // principal y se le suma el segundo (1571, que corrige la 1461).
+    const esPrimero = clave.endsWith('1')
     const alElegir = (o) => {
       const otro = selectores[hermano]
-      if (o && otro?.valor() && (o.tipo === 'arquetipo' || otro.valor().valor?.startsWith('a:'))) otro.limpiar()
+      const este = selectores[clave]
+      const delOtro = otro?.valor()
+      if (o?.tipo === 'arquetipo') {
+        if (esPrimero) otro?.limpiar()
+        else {
+          otro?.poner(o)
+          este?.poner(null)
+        }
+      } else if (o && delOtro?.valor?.startsWith('a:')) {
+        const especie = especieDeArquetipo(catalogo.find((a) => `a:${a.id}` === delOtro.valor))
+        if (especie && especie.nombre.toLowerCase() !== o.nombre.toLowerCase()) otro.poner(especie)
+        else otro.limpiar()
+      }
       avisar?.()
     }
     selectores[clave] = montarSelectorMazo($(caja), { catalogo, marcador, alElegir })
