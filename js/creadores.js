@@ -113,11 +113,15 @@ function bannerEstilo(p) {
   return foto ? `background-image:url(${foto})` : ''
 }
 
-// «3 guías · 2 posts ›», que lleva a su pestaña «Con PokeDoc».
+// «43 seguidores ›», que lleva a su pestaña «Con PokeDoc» (tanda 1576: el pie en UNA
+// línea). Lo que lleva hecho («3 guías · 2 posts») ya no se escribe en la tarjeta —se
+// ve en su perfil—, pero va en el title y para lectores de pantalla.
 function cuentaHtml(p, suyas) {
   const n = (t) => suyas.filter((c) => c.tipo === t).length
   const partes = [[n('guia'), 'guía', 'guías'], [n('noticia'), 'noticia', 'noticias'], [n('post'), 'post', 'posts']].filter(([k]) => k).map(([k, uno, varios]) => `${k} ${k === 1 ? uno : varios}`)
-  return `<a class="cr-cuenta" href="${escapeHtml(profileUrl(p))}#conpokedoc">${partes.length ? escapeHtml(partes.join(' · ')) : 'Ver perfil'}${icons.chevronRight(14)}</a>`
+  const hecho = partes.join(' · ')
+  const texto = p.seguidores ? `${p.seguidores} ${p.seguidores === 1 ? 'seguidor' : 'seguidores'}` : 'Ver perfil'
+  return `<a class="cr-cuenta" href="${escapeHtml(profileUrl(p))}#conpokedoc"${hecho ? ` title="${escapeHtml(hecho)}"` : ''}><span class="cr-seguidores">${texto}</span>${hecho ? `<span class="sr-only">: ${escapeHtml(hecho)}</span>` : ''}${icons.chevronRight(14)}</a>`
 }
 
 // Lo último que ha hecho, en cuadraditos iguales (tanda 1575): su portada o, sin ella,
@@ -125,29 +129,38 @@ function cuentaHtml(p, suyas) {
 // para lectores de pantalla y en el title.
 const ICONO_DE = { post: 'link', guia: 'bookOpen', noticia: 'newspaper' }
 const CHAPA_DE = { post: 'Post', guia: 'Guía', noticia: 'Noticia' }
+// Siempre cuatro huecos (1576): los que faltan, punteados, para que todas las tarjetas
+// midan lo mismo; sin nada, «Aún nada con PokeDoc» dentro de esos huecos.
+const HUECO = '<span class="cr-hueco" aria-hidden="true"></span>'
 function ultimoHtml(suyas, cuantas) {
-  if (!suyas.length) return '<p class="cr-nada">Aún no ha colgado nada con PokeDoc.</p>'
+  if (!suyas.length) return `<div class="cr-ultimo cr-ultimo-vacio">${HUECO.repeat(cuantas)}<p class="cr-nada">Aún nada con PokeDoc</p></div>`
   return `<div class="cr-ultimo">${suyas.slice(0, cuantas).map((c) => {
     const fuera = c.tipo === 'post'
     return `<a class="cr-mini" href="${escapeHtml(c.href || '#')}"${fuera ? ' target="_blank" rel="noopener"' : ''} title="${escapeHtml(`${CHAPA_DE[c.tipo]}: ${c.titulo || ''}`)}">${c.portada ? `<img src="${escapeHtml(c.portada)}" alt="" loading="lazy">` : `<span class="cr-mini-sin" aria-hidden="true">${icons[ICONO_DE[c.tipo]](18)}</span>`}<span class="sr-only">${escapeHtml(`${CHAPA_DE[c.tipo]}: ${c.titulo || ''}`)}</span></a>`
-  }).join('')}</div>`
+  }).join('')}${HUECO.repeat(Math.max(0, cuantas - suyas.length))}</div>`
+}
+
+// Sus temas en UNA línea gris («Precios · Japonés · Competitivo · +3»), sin pastillas
+// (1576, PINGU: «muy cargado»); sin temas, su frase; sin nada, «Creador de contenido».
+function lineaDe(p, temas) {
+  if (temas.length) return temas.slice(0, 3).join(' · ') + (temas.length > 3 ? ` · +${temas.length - 3}` : '')
+  return p.bio || 'Creador de contenido'
 }
 
 function tarjetaHtml(p, suyas, siguiendo, semana, porque = '') {
   const temas = (p.creador_temas || []).map(nombreDeTema).filter(Boolean)
   return `<article class="cr-tarjeta${semana ? ' cr-de-semana' : ''}" data-temas="${escapeHtml((p.creador_temas || []).join(' '))}">
-    <div class="cr-ban" style="${bannerEstilo(p)}">${semana ? `<span class="cr-semana">${icons.star(12)} Creador de la semana</span>` : ''}</div>
+    <div class="cr-ban" style="${bannerEstilo(p)}">${semana ? `<span class="cr-semana"${porque ? ` title="${escapeHtml(porque)}"` : ''}>${icons.star(12)} Creador de la semana${porque ? ` · ${escapeHtml(porque.split(' la semana')[0])}` : ''}</span>` : ''}</div>
     <div class="cr-cuerpo">
       <div class="cr-cab-fila">
-        <a class="cr-foto" href="${escapeHtml(profileUrl(p))}" tabindex="-1" aria-hidden="true">${avatarHtml(p, 56)}</a>
+        <a class="cr-foto" href="${escapeHtml(profileUrl(p))}" tabindex="-1" aria-hidden="true">${avatarHtml(p, 48)}</a>
         <a class="cr-quien" href="${escapeHtml(profileUrl(p))}"><b class="cr-nombre">${escapeHtml(nombre(p))}${checkHtml({ tam: 12 })}</b><small>@${escapeHtml(p.username || '')}</small></a>
         ${siguiendo === null ? '' : `<button type="button" class="${siguiendo ? 'btn-secondary' : 'btn-primary'} cr-seguir" data-seguir="${escapeHtml(p.id)}" aria-pressed="${siguiendo}">${siguiendo ? 'Siguiendo' : 'Seguir'}</button>`}
       </div>
-      ${semana && porque ? `<p class="cr-porque">${icons.flame(14)} ${escapeHtml(porque)}</p>` : ''}
-      ${p.bio ? `<p class="cr-bio">${escapeHtml(p.bio)}</p>` : ''}
-      ${temas.length ? `<div class="cr-temas">${temas.map((t) => `<span>${escapeHtml(t)}</span>`).join('')}</div>` : ''}
+      ${semana && porque ? `<p class="cr-porque sr-only">${escapeHtml(porque)}</p>` : ''}
+      <p class="cr-linea"${temas.length && p.bio ? ` title="${escapeHtml(p.bio)}"` : ''}>${escapeHtml(lineaDe(p, temas))}</p>
       ${ultimoHtml(suyas, 4)}
-      <div class="cr-pie"><div class="cr-redes">${redesHtml(p, { tam: 15 })}</div>${p.seguidores ? `<span class="cr-seguidores">${icons.users(14)} ${p.seguidores} ${p.seguidores === 1 ? 'seguidor' : 'seguidores'}</span>` : ''}${cuentaHtml(p, suyas)}</div>
+      <div class="cr-pie"><div class="cr-redes">${redesHtml(p, { tam: 16 })}</div>${cuentaHtml(p, suyas)}</div>
     </div>
   </article>`
 }

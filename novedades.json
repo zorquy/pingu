@@ -33,6 +33,7 @@
     }
   ],
   "entradas": [
+    { "fecha": "2026-12-14", "tipo": "mejora", "texto": "Creadores, más limpio: cada tarjeta enseña lo justo (de qué habla en una línea, lo último que ha colgado, sus redes y sus seguidores) y todas miden lo mismo. En el móvil, los temas van en una fila que se desliza.", "enlace": "/creadores" },
     { "fecha": "2026-12-14", "tipo": "mejora", "texto": "Creadores, más ordenado: todas las tarjetas miden lo mismo, el creador de la semana va el primero con su borde dorado y lo último de cada uno sale en cuatro cuadraditos pequeños.", "enlace": "/creadores" },
     { "fecha": "2026-12-13", "tipo": "nuevo", "texto": "Si sigues a un creador, te avisamos cuando cuelga un post nuevo con PokeDoc (como ya pasaba con sus guías). Se puede apagar en Ajustes.", "enlace": "/creadores" },
     { "fecha": "2026-12-13", "tipo": "mejora", "texto": "El creador de la semana ahora se lo gana quien más aportó la semana pasada, y su tarjeta dice por qué. Si haces contenido de cartas, «Únete» en Creadores te lleva directo a apuntarte como creador con tus redes.", "enlace": "/creadores" },

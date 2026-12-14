@@ -2,6 +2,8 @@
    en el perfil; aquí va el suyo, que esta página no baja perfil.css. SCHEMA 1557. */
 #creadores { display: flex; flex-direction: column; gap: var(--e-xl); margin-top: var(--e-md); }
 .cr-chips { display: flex; flex-wrap: wrap; gap: var(--e-sm); }
+/* En el móvil, los temas en una fila que se desliza (1576): en tres líneas tapaban a los creadores. */
+@media (max-width: 699px) { .cr-chips { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(-1 * var(--e-lg)); padding-inline: var(--e-lg); scrollbar-width: none; } .cr-chips::-webkit-scrollbar { display: none; } .cr-chips > * { flex: none; } }
 .cr-tit { margin: 0 0 var(--e-md); font-family: var(--font-display); font-size: var(--t-xl); }
 .cr-nombre { display: inline-flex; align-items: center; gap: var(--e-xs); font-family: var(--font-display); }
 
@@ -18,6 +20,10 @@
 .perfil-red { display: grid; width: 36px; height: 36px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--white); color: var(--text); place-items: center; }
 .perfil-red:hover { border-color: var(--pink); color: var(--pink); }
 @media (pointer: coarse) { .perfil-red { min-width: 44px; min-height: 44px; } }
+.cr-pie .cr-redes { flex-wrap: nowrap; gap: 0; }
+.cr-pie .perfil-red { width: 32px; height: 32px; border: 0; background: none; color: var(--text-mid); }
+.cr-pie .perfil-red:hover { color: var(--pink); }
+@media (pointer: coarse) { .cr-pie .perfil-red { min-width: 40px; min-height: 40px; } }
 
 /* Una tarjeta por creador (1572): banner fino, foto + nombre + Seguir en una
    fila, lo último en miniaturas y abajo redes y cifras. El de la semana, doble
@@ -26,31 +32,30 @@
 .cr-tarjeta { display: flex; overflow: hidden; flex-direction: column; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--white); }
 .cr-tarjeta[hidden] { display: none; }
 .cr-de-semana { border-color: var(--warning); box-shadow: 0 0 0 1px var(--warning); }
-.cr-ban { position: relative; height: 48px; background: linear-gradient(120deg, var(--navy), var(--pink)); background-position: center; background-size: cover; }
+.cr-ban { position: relative; height: 40px; background: linear-gradient(120deg, var(--navy), var(--pink)); background-position: center; background-size: cover; }
 .cr-semana { position: absolute; top: var(--e-sm); right: var(--e-sm); display: inline-flex; align-items: center; gap: var(--e-xs); padding: 2px var(--e-md); border-radius: var(--radius-pill); background: var(--warning-bg); box-shadow: var(--shadow-sm); color: var(--warning); font-size: var(--t-xs); font-weight: 800; }
 .cr-cuerpo { display: flex; flex: 1; flex-direction: column; gap: var(--e-sm); padding: 0 var(--e-md) var(--e-md); }
 .cr-cab-fila { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: var(--e-md); }
-.cr-foto { position: relative; z-index: 1; display: block; margin-top: -28px; border-radius: 50%; }
-.cr-foto .cr-avatar { border: 4px solid var(--white); font-size: var(--t-lg); }
+.cr-foto { position: relative; z-index: 1; display: block; margin-top: -22px; border-radius: 50%; }
+.cr-foto .cr-avatar { border: 3px solid var(--white); font-size: var(--t-lg); }
 .cr-quien { display: flex; flex-direction: column; min-width: 0; padding-top: var(--e-sm); color: var(--text); text-decoration: none; }
 .cr-quien .cr-nombre .creador-check { margin-left: var(--e-xs); vertical-align: -2px; }
-.cr-quien .cr-nombre { display: block; overflow: hidden; font-size: var(--t-lg); text-overflow: ellipsis; white-space: nowrap; }
+.cr-quien .cr-nombre { display: block; overflow: hidden; font-size: var(--t-md); text-overflow: ellipsis; white-space: nowrap; }
 .cr-quien small { overflow: hidden; color: var(--text-mid); font-size: var(--t-xs); text-overflow: ellipsis; white-space: nowrap; }
-.cr-seguir { min-height: 36px; margin-top: var(--e-sm); padding: 0 var(--e-lg); font-size: var(--t-sm); }
-.cr-porque { display: flex; align-items: center; gap: var(--e-xs); margin: 0; color: var(--warning); font-size: var(--t-sm); font-weight: 700; }
-.cr-bio { display: -webkit-box; overflow: hidden; margin: 0; color: var(--text); font-size: var(--t-sm); -webkit-box-orient: vertical; -webkit-line-clamp: 1; }
-.cr-temas { display: flex; flex-wrap: wrap; gap: var(--e-xs); }
-.cr-temas span { padding: 0 var(--e-sm); border-radius: var(--radius-pill); background: var(--pink-bg); color: var(--pink); font-size: var(--t-xs); font-weight: 700; }
+.cr-seguir { min-height: 34px; margin-top: 6px; padding: 0 var(--e-md); font-size: var(--t-xs); }
 /* Todas las tarjetas iguales (tanda 1575): cuatro cuadraditos fijos, pegados encima del pie, tenga uno o cuatro. */
 .cr-ultimo { display: grid; grid-template-columns: repeat(4, 56px); gap: 6px; margin-top: auto; }
 .cr-mini { position: relative; display: block; overflow: hidden; width: 56px; aspect-ratio: 1 / 1; border-radius: var(--radius-sm); background: var(--ice); color: var(--navy); }
 .cr-mini img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .cr-mini-sin { display: grid; width: 100%; height: 100%; place-items: center; }
-.cr-nada { display: grid; min-height: 56px; margin: auto 0 0; padding: var(--e-sm); border: 1px dashed var(--border-strong); border-radius: var(--radius-md); color: var(--text-mid); font-size: var(--t-xs); text-align: center; place-items: center; }
-.cr-pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-sm); padding-top: var(--e-sm); border-top: 1px solid var(--border); }
-.cr-seguidores { display: inline-flex; align-items: center; gap: var(--e-xs); margin-left: auto; color: var(--text-mid); font-size: var(--t-xs); font-weight: 700; }
-.cr-seguidores + .cr-cuenta { margin-left: 0; }
-.cr-cuenta { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; margin-left: auto; color: var(--text); font-size: var(--t-sm); font-weight: 700; text-decoration: none; }
+/* Ficha limpia (1576): una línea de temas o frase, cuatro huecos siempre y el pie en una línea. */
+.cr-linea { margin: 0; overflow: hidden; color: var(--text-mid); font-size: var(--t-sm); text-overflow: ellipsis; white-space: nowrap; }
+.cr-hueco { width: 56px; height: 56px; border: 1px dashed var(--border-strong); border-radius: var(--radius-sm); opacity: .55; }
+.cr-ultimo-vacio { position: relative; }
+.cr-ultimo-vacio .cr-hueco { opacity: .35; }
+.cr-nada { position: absolute; inset: 0; display: grid; margin: 0; color: var(--text-mid); font-size: var(--t-xs); place-items: center; pointer-events: none; }
+.cr-pie { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: var(--e-sm); padding-top: var(--e-sm); border-top: 1px solid var(--border); }
+.cr-cuenta { display: inline-flex; flex: none; align-items: center; gap: 2px; min-height: 44px; margin-left: auto; color: var(--text-mid); font-size: var(--t-xs); font-weight: 600; text-decoration: none; white-space: nowrap; }
 .cr-cuenta:hover { color: var(--pink); }
 .cr-vacio { margin: 0; }
 

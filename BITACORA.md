@@ -4,6 +4,20 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-14 (814) — PINGU-Claude (1576 — Creadores, ficha limpia)
+
+**Hecho**: PINGU vio /creadores «muy cargado». Eligió la ficha limpia: cinco filas
+fijas en cada tarjeta (banner fino · foto, nombre y Seguir · una línea gris con
+temas o frase · cuatro huecos para posts · pie en una línea con redes sin caja y «N
+seguidores ›»); el porqué del de la semana, en su chapa; en el móvil, los temas en
+una fila que se desliza. Sin SQL. NO subida (hoy ya iban dos).
+
+**Ficheros**: js/creadores.js, css/creadores.css, normas/comunidad.md, SCHEMA.md,
+novedades.json. En `pruebas`: test-tanda-1576-pantalla.mjs (nueva) y 1558 (lee lo
+hecho del title).
+
+**Pendiente**: subirla cuando PINGU diga «sube».
+
 ## 2026-12-14 (813) — PINGU-Claude (1575 — Creadores, todas las tarjetas iguales)
 
 **Hecho**: PINGU vio /creadores en vivo y no le gustó lo irregular (la del

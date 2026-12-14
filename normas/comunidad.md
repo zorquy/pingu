@@ -689,7 +689,12 @@
   guardar nada) el primero y con su borde, pero del MISMO tamaño que los
   demás (1575, PINGU: «no me gusta que sea irregular… todos iguales»): todas
   las tarjetas iguales, «Lo último» en 4 cuadraditos de 56 px pegados al pie y
-  la frase en una línea. Nada de tarjetas dobles ni miniaturas que crecen. El de la semana se lo GANA
+  la frase en una línea. Nada de tarjetas dobles ni miniaturas que crecen.
+  Y la ficha es LIMPIA (1576, PINGU: «muy cargado»): cinco filas fijas (banner
+  fino · foto, nombre y Seguir · UNA línea gris con temas o frase, sin pastillas ·
+  cuatro huecos siempre, punteados los que faltan · el pie en una línea con las
+  redes sin caja y «N seguidores ›»). El porqué del de la semana va en su chapa.
+  Nada nuevo en la tarjeta sin quitar otra cosa: lo demás se ve en su perfil. El de la semana se lo GANA
   (1573): el que más aportó la semana pasada, sin repetir si otro aportó, con
   su porqué; si nadie aportó, turnos. Quien quiere ser creador entra por
   `/colabora?quiere=creador` (casilla «Soy creador de contenido», redes

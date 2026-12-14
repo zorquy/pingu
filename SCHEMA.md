@@ -55231,6 +55231,32 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1576 — Creadores, ficha limpia
+
+PINGU, con /creadores en vivo: «¿no lo ves como muy cargado?». Cada tarjeta enseñaba
+siete cosas (porqué, frase, hasta seis pastillas de temas, posts, cuatro botones de
+redes, seguidores y cuentas) y cada una las colocaba donde cabían. Eligió la A de la
+propuesta «Creadores más ligero» (ficha limpia, redes como iconos sueltos).
+
+- `js/creadores.js`:
+  - `lineaDe(p, temas)`: UNA línea gris, sus temas («Precios · Japonés · Competitivo
+    · +2») o, sin temas, su frase; sin nada, «Creador de contenido». Si hay temas y
+    frase, la frase va en el `title`. Fuera `.cr-bio` y `.cr-temas`.
+  - `ultimoHtml` rellena SIEMPRE cuatro huecos (`.cr-hueco`, punteados); sin nada,
+    cuatro huecos con «Aún nada con PokeDoc» encima (`.cr-ultimo-vacio` + `.cr-nada`).
+  - `cuentaHtml` escribe «N seguidores ›» (o «Ver perfil ›») y lo hecho («3 guías · 2
+    posts») va en el `title` y en un `sr-only`. Fuera el `.cr-seguidores` suelto del pie.
+  - El porqué del de la semana entra en la chapa («Creador de la semana · 5 aportes»,
+    entero en el `title`) y queda como `.cr-porque.sr-only` para lectores de pantalla.
+  - Foto de 48 px.
+- `css/creadores.css`: banner de 40 px; nombre en `--t-md`; Seguir más pequeño; las
+  redes del pie sin caja (`.cr-pie .perfil-red`, 32 px, 40 en táctil); el pie sin
+  saltar de línea; en el móvil los temas en una fila que se desliza.
+- Prueba: `test-tanda-1576-pantalla.mjs` (mismo alto en PC y móvil; porqué en la
+  chapa; sin pastillas y con «+N»; cuatro huecos; pie en una línea sin cajas;
+  seguidores con lo hecho en el title; filtros en una fila en el móvil). La 1558 lee lo
+  hecho del `title` de `.cr-cuenta`.
+
 ## Tanda 1575 — Creadores, todas las tarjetas iguales
 
 PINGU, con la captura de /creadores delante: «no me gusta que sea irregular… Si
