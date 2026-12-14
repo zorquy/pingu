@@ -82,7 +82,8 @@ for (const movil of [false, true]) {
   check('«Lo último» en miniaturas, o «Aún no ha colgado nada»', r.every((t) => t.minis > 0 || t.nada) && r.some((t) => t.minis > 0) && r.some((t) => t.nada), JSON.stringify(r.map((t) => [t.minis, t.nada])))
   check('los seguidores salen en el pie', r.some((t) => /seguidor/.test(t.seguidores)), JSON.stringify(r.map((t) => t.seguidores)))
   check('el check de la tarjeta va en el azul de PokeDoc', r.every((t) => t.check === nav), `${r[0]?.check} / ${nav}`)
-  if (!movil) check('en el PC, la de la semana es doble', r[0].ancho > r[1].ancho * 1.6, `${r[0].ancho} frente a ${r[1].ancho}`)
+  // Desde la 1575 la de la semana mide lo mismo que las demás (PINGU: «todas iguales»).
+  if (!movil) check('en el PC, la de la semana mide lo mismo que las demás (1575)', Math.abs(r[0].ancho - r[1].ancho) <= 1, `${r[0].ancho} frente a ${r[1].ancho}`)
   const sobra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
   check('la página no se sale por los lados', sobra <= 0, sobra)
   check('sin errores', !errores.length, errores.join(' | '))
