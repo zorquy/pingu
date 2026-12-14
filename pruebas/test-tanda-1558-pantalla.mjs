@@ -56,7 +56,8 @@ for (const movil of [true, false]) {
       semana: document.querySelectorAll('.cr-semana').length,
       primera: document.querySelector('.cr-rejilla > .cr-tarjeta')?.classList.contains('cr-de-semana'),
       partes: [...document.querySelectorAll('.cr-tarjeta')].map((t) => ({ ban: Boolean(t.querySelector('.cr-ban')), foto: Boolean(t.querySelector('.cr-foto .cr-avatar')), check: Boolean(t.querySelector('.cr-nombre .creador-check')), redes: t.querySelectorAll('.cr-redes .perfil-red').length, cuenta: t.querySelector('.cr-cuenta')?.textContent.trim(), href: t.querySelector('.cr-cuenta')?.getAttribute('href') })),
-      mia: yo ? yo.querySelector('.cr-cuenta').textContent.trim() : null,
+      // Desde la 1576 el pie dice los seguidores; lo hecho va en el title del enlace.
+      mia: yo ? (yo.querySelector('.cr-cuenta').getAttribute('title') || '').trim() : null,
       fotoEncima: (() => { const t = document.querySelector('.cr-tarjeta'); const f = t.querySelector('.cr-foto').getBoundingClientRect(); const ban = t.querySelector('.cr-ban').getBoundingClientRect(); const el = document.elementFromPoint(f.left + f.width / 2, ban.bottom - 4); return Boolean(el && el.closest('.cr-foto')) })(),
       desborda: document.documentElement.scrollWidth > innerWidth + 1,
     }
