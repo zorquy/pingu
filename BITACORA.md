@@ -4,6 +4,20 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-14 (813) — PINGU-Claude (1575 — Creadores, todas las tarjetas iguales)
+
+**Hecho**: PINGU vio /creadores en vivo y no le gustó lo irregular (la del
+creador de la semana, doble y con miniaturas enormes). Eligió la A: todas las
+tarjetas del mismo tamaño, la de la semana la primera con su borde dorado, y lo
+último de cada uno en 4 cuadraditos de 56 px pegados al pie; la frase en una
+línea. Sin SQL.
+
+**Ficheros**: css/creadores.css, js/creadores.js, normas/comunidad.md,
+SCHEMA.md, novedades.json. En `pruebas`: test-tanda-1575-pantalla.mjs (nueva) y
+1572 (ya no espera la doble).
+
+**Pendiente**: nada. Sigue sin respuesta la propuesta «PokeDoc, más app».
+
 ## 2026-12-13 (812) — PINGU-Claude (1574 — Seguir a un creador te avisa de lo que cuelga)
 
 **Hecho**: el tercer extra de «Creadores, segunda vuelta». Las guías ya

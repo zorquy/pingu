@@ -686,7 +686,10 @@
   móvil, al final de las cifras en el PC. Comunidad → Creadores (`/creadores`,
   `js/creadores.js`) es SOLO la lista (1558, PINGU: «no se ve los creadores
   como tal»): una tarjeta por creador y el de la semana (`deLaSemana`, sin
-  guardar nada) el primero, doble y con su borde. El de la semana se lo GANA
+  guardar nada) el primero y con su borde, pero del MISMO tamaño que los
+  demás (1575, PINGU: «no me gusta que sea irregular… todos iguales»): todas
+  las tarjetas iguales, «Lo último» en 4 cuadraditos de 56 px pegados al pie y
+  la frase en una línea. Nada de tarjetas dobles ni miniaturas que crecen. El de la semana se lo GANA
   (1573): el que más aportó la semana pasada, sin repetir si otro aportó, con
   su porqué; si nadie aportó, turnos. Quien quiere ser creador entra por
   `/colabora?quiere=creador` (casilla «Soy creador de contenido», redes

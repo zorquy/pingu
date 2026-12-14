@@ -55231,6 +55231,26 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1575 — Creadores, todas las tarjetas iguales
+
+PINGU, con la captura de /creadores delante: «no me gusta que sea irregular… Si
+pones un creador de la semana, ponlo arriba del todo. Pero yo no haría
+diferenciación de tamaños… Y cada post de ahí pequeñito». Eligió la A de la
+propuesta «Creadores, todos iguales», con 4 posts pequeños.
+
+- `css/creadores.css`: la de la semana ya no ocupa dos columnas ni tiene banner
+  más alto; solo conserva el borde dorado, la chapa y el porqué. `.cr-ultimo` es
+  `repeat(4, 56px)` con `margin-top: auto` (y `.cr-nada` igual), así que los
+  cuadraditos quedan a la misma altura en todas las tarjetas de una fila,
+  pegados al pie; el pie ya no lleva el `margin-top: auto`. `.cr-mini` es un
+  cuadrado de 56 px; `.cr-bio` se corta en UNA línea. Fuera `.cr-mini-chapa`.
+- `js/creadores.js`: `ultimoHtml` saca siempre 4 (también la de la semana), sin
+  `--n`, y el tipo («Post», «Guía», «Noticia») va en el `title` y en el texto
+  para lectores de pantalla en vez de en una chapa que en 56 px no cabía.
+- Prueba: `test-tanda-1575-pantalla.mjs` (mismo ancho; en el PC, mismo alto por
+  fila y «Lo último» a la misma altura; cuadraditos de 56 px, como mucho 4, sin
+  chapa; frase en una línea). La 1572 ya no espera la tarjeta doble.
+
 ## Tanda 1574 — Seguir a un creador te avisa de lo que cuelga
 
 - `js/perfil-creador.js` `avisarDePost(userId, titulo)`: su `username` y

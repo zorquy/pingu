@@ -120,14 +120,16 @@ function cuentaHtml(p, suyas) {
   return `<a class="cr-cuenta" href="${escapeHtml(profileUrl(p))}#conpokedoc">${partes.length ? escapeHtml(partes.join(' · ')) : 'Ver perfil'}${icons.chevronRight(14)}</a>`
 }
 
-// Lo último que ha hecho, en miniaturas: su portada o, sin ella, el dibujo de lo que es.
+// Lo último que ha hecho, en cuadraditos iguales (tanda 1575): su portada o, sin ella,
+// el dibujo de lo que es. Sin chapa a la vista —en 56 px no cabe—: el tipo va en el texto
+// para lectores de pantalla y en el title.
 const ICONO_DE = { post: 'link', guia: 'bookOpen', noticia: 'newspaper' }
 const CHAPA_DE = { post: 'Post', guia: 'Guía', noticia: 'Noticia' }
 function ultimoHtml(suyas, cuantas) {
   if (!suyas.length) return '<p class="cr-nada">Aún no ha colgado nada con PokeDoc.</p>'
-  return `<div class="cr-ultimo" style="--n:${cuantas}">${suyas.slice(0, cuantas).map((c) => {
+  return `<div class="cr-ultimo">${suyas.slice(0, cuantas).map((c) => {
     const fuera = c.tipo === 'post'
-    return `<a class="cr-mini" href="${escapeHtml(c.href || '#')}"${fuera ? ' target="_blank" rel="noopener"' : ''} title="${escapeHtml(c.titulo || '')}">${c.portada ? `<img src="${escapeHtml(c.portada)}" alt="" loading="lazy">` : `<span class="cr-mini-sin" aria-hidden="true">${icons[ICONO_DE[c.tipo]](22)}</span>`}<span class="cr-mini-chapa">${CHAPA_DE[c.tipo]}</span><span class="sr-only">${escapeHtml(c.titulo || '')}</span></a>`
+    return `<a class="cr-mini" href="${escapeHtml(c.href || '#')}"${fuera ? ' target="_blank" rel="noopener"' : ''} title="${escapeHtml(`${CHAPA_DE[c.tipo]}: ${c.titulo || ''}`)}">${c.portada ? `<img src="${escapeHtml(c.portada)}" alt="" loading="lazy">` : `<span class="cr-mini-sin" aria-hidden="true">${icons[ICONO_DE[c.tipo]](18)}</span>`}<span class="sr-only">${escapeHtml(`${CHAPA_DE[c.tipo]}: ${c.titulo || ''}`)}</span></a>`
   }).join('')}</div>`
 }
 
@@ -144,7 +146,7 @@ function tarjetaHtml(p, suyas, siguiendo, semana, porque = '') {
       ${semana && porque ? `<p class="cr-porque">${icons.flame(14)} ${escapeHtml(porque)}</p>` : ''}
       ${p.bio ? `<p class="cr-bio">${escapeHtml(p.bio)}</p>` : ''}
       ${temas.length ? `<div class="cr-temas">${temas.map((t) => `<span>${escapeHtml(t)}</span>`).join('')}</div>` : ''}
-      ${ultimoHtml(suyas, semana ? 4 : 3)}
+      ${ultimoHtml(suyas, 4)}
       <div class="cr-pie"><div class="cr-redes">${redesHtml(p, { tam: 15 })}</div>${p.seguidores ? `<span class="cr-seguidores">${icons.users(14)} ${p.seguidores} ${p.seguidores === 1 ? 'seguidor' : 'seguidores'}</span>` : ''}${cuentaHtml(p, suyas)}</div>
     </div>
   </article>`
