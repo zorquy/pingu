@@ -55231,6 +55231,25 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1580 — Lo que decía el registro de errores (15 de diciembre)
+
+PINGU pasó el CSV de /admin → errores. Casi todo era ruido conocido: extensiones del
+navegador (Talisman, MetaMask, `__firefox__`, `chrome-extension://`), páginas viejas en
+caché con módulos nuevos (los «does not provide an export named…», que ya se recargan
+solas, 1236) y enlaces de correo caducados (`otp_expired`, que auth-vuelta.js ya explica).
+Lo de verdad:
+
+- **Tipos en kanji** en las cartas japonesas (草, 無, 悪…): `puntoDeEnergia` los pintaba
+  como «Tipo sin traducir». `tipoNormal` (js/carta-nucleo.js) los pasa a su nombre.
+- **La Pokédex**: `pintarEspecieFiltrada` corría cuando el módulo ya se había soltado (al
+  cambiar de catálogo con los precios llegando) — «reading 'gruposDeEspecieHtml'». Sale
+  si no está.
+- **La CSP en modo informe** (netlify.toml): el modo evento guarda fotos de TCGGO y
+  Scrydex con `fetch` y el script de Netlify (RUM) llama a su servidor; los tres hosts
+  entran en `connect-src`. Era un informe, no bloqueaba, pero llenaba el registro y
+  bloquearía el día que la CSP se haga obligatoria.
+- Prueba: `test-tanda-1580.mjs`.
+
 ## Tanda 1579 — «Tu 2026»: la imagen de compartir es el póster
 
 PINGU vio tres propuestas («Una imagen que dé ganas de compartir») y eligió la B, el

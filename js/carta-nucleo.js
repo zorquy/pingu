@@ -139,7 +139,13 @@ export const COLUMNAS_FICHA =
   'trainer_type,energy_type,suffix,description,regulation_mark,detalle_at,detalle_lang,cm_id_product_propio,tp_id_product_propio,' +
   'tcg_sets(id,name,name_en,serie_id,serie_name_en,release_date,card_count_official,card_count_total,tcg_online_code,logo_scrydex,logo_tcggo,logo_path)'
 
-function puntoDeEnergia(tipo) {
+// Las cartas japonesas traen el tipo en kanji (草, 炎…): era el «Tipo sin traducir» del
+// registro de errores (1580). Se pasan al nombre en inglés, que es el que conoce la web.
+const TIPO_DE_KANJI = { '草': 'Grass', '炎': 'Fire', '水': 'Water', '雷': 'Lightning', '超': 'Psychic', '闘': 'Fighting', '悪': 'Darkness', '鋼': 'Metal', '無': 'Colorless', '竜': 'Dragon', 'フェアリー': 'Fairy' }
+export const tipoNormal = (tipo) => TIPO_DE_KANJI[tipo] || tipo
+
+function puntoDeEnergia(crudo) {
+  const tipo = tipoNormal(crudo)
   const conocido = TIPOS_CONOCIDOS.includes(tipo)
   const es = conocido ? tipoEs(tipo) : `Tipo sin traducir: ${String(tipo ?? '—')}`
   return (

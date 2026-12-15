@@ -815,3 +815,7 @@
   calco japonés solo SUBE la cuenta (`cuentaQueSube`, con las sueltas que
   acaba de escribir). Una pantalla nueva que enseñe «tienes N de M» de una
   expansión pasa por `totalCon`, no por `totalDe` a secas.
+- **El tipo de una carta japonesa puede llegar en kanji** (tanda 1580: el registro
+  de errores decía «Tipo sin traducir: 草 | 無»). Lo que pinte energías por su tipo
+  pasa antes por `tipoNormal` de `js/carta-nucleo.js` (草 → Grass, 無 → Colorless…),
+  que es el nombre que conocen `TIPOS_ES`, el CSS y `LETRA_DE_TIPO`.

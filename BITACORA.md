@@ -4,6 +4,20 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-15 (818) — PINGU-Claude (1580 — Lo que decía el registro de errores)
+
+**Hecho**: repaso del CSV de errores del 15. Arreglado: tipos en kanji de las cartas
+japonesas (salían «sin traducir»), la Pokédex al cambiar de catálogo con una especie
+abierta, y la CSP de informe (fotos de TCGGO/Scrydex del modo evento y el script de
+Netlify). Lo demás era ruido de extensiones, cachés viejas (se recargan solas) o enlaces
+de correo caducados. Sin SQL. NO subida (hoy ya iban tres).
+
+**Ficheros**: js/carta-nucleo.js, js/mi-coleccion/pokedex-ui.js, netlify.toml,
+normas/catalogo.md, SCHEMA.md, novedades.json. En `pruebas`: test-tanda-1580.mjs.
+
+**Pendiente**: subirla con lo siguiente. La 1386 («el botón del nivel, con ?.») ya
+fallaba antes de esta tanda.
+
 ## 2026-12-15 (817) — PINGU-Claude (1579 — «Tu 2026»: la imagen de compartir es el póster)
 
 **Hecho**: PINGU eligió la B de las tres propuestas. La imagen de compartir de «Tu 2026»

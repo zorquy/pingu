@@ -118,6 +118,9 @@ function ordenarEspecie(lista) {
 
 let soloTengo = false
 function pintarEspecieFiltrada() {
+  // Si se cambió de catálogo mientras llegaban los precios, el módulo de la Pokédex ya no
+  // está (vuelve a null): no hay nada que pintar (1580, «reading 'gruposDeEspecieHtml'»).
+  if (!ctx.pokedex) return
   const caja = $('mcPokedexPanel')
   if (!caja || ctx.especieAbierta == null) return
   const mias = ctx.lineas.filter((l) => !ctx.pdxIdioma || l.idioma === ctx.pdxIdioma)
