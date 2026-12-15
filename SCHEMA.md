@@ -55231,6 +55231,22 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1583 — «La doy» también en la ficha de Mi colección
+
+La ficha de Mi colección no es la de /carta: es el diálogo `#mcEditor` con sus propios
+redondos (`#mcEdQuiero`, `#mcEdCompartir`), y ahí faltaba el botón. Ahora `#mcEdDoy` va
+entre los dos. Lo común (`pintarDoy`, `darUna`, `abrirCualesDas`, `copiaCorta`) vive en
+`js/la-doy.js`; cada ficha le pasa su `guardar(linea, cuantas)`:
+
+- /carta: `actualizar` y vuelve a leer las líneas (`refrescarTengo`).
+- Mi colección: `datos.actualizar` + `cambiarLinea` (su lista en memoria), pone el mismo
+  número en `#mcEdCambio` si esa línea está abierta, y `repintar()`.
+
+Sin copias, Mi colección usa su propia hoja de añadir con `anadir.darla = true`: el botón
+dice «Añadir y darla» y la línea va con `cambio = cantidad`. `pintarDoyDeFicha(id)` se
+llama al abrir la ficha y tras guardar el editor. En modo tienda y en la colección de
+otra persona el botón no sale.
+
 ## Tanda 1582 — El botón «La doy»
 
 Marcar que das una carta eran tres pasos (abrir la carta, Editar, «la doy») y la gente

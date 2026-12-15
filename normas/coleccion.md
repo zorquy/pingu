@@ -791,3 +791,9 @@
   (`#cmDoy`) no guarda nada aparte: escribe `user_collection.cambio` de cada línea, con
   el tope de su cantidad. Si algún día se cambia cómo se da una carta, se cambia en los
   dos sitios a la vez, o «Las que doy», Cruces y el Mercado dirán otra cosa que el botón.
+
+- **Hay DOS fichas de carta** (tanda 1583): la de /carta (`js/carta-mercado.js`, que
+  también usa la ficha rápida) y la de Mi colección (`#mcEditor` en `js/mi-coleccion.js`).
+  Un botón nuevo en una tiene que ir en la otra, o la gente no lo ve donde más mira: la
+  1582 puso «La doy» solo en /carta y PINGU no lo encontraba. Lo común va en un módulo
+  aparte (`js/la-doy.js`, `js/la-quiero.js`) que usan las dos.

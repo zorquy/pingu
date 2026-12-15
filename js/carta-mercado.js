@@ -19,6 +19,7 @@ import { precioDeFila, precioParaIdioma, idiomasParaAnadirEn, versionesDeLosIdio
 import { idiomasDeSet, reglasDeVersiones, sinReglas, hayReglas } from './idiomas-de-set.js'
 import { engancharAvisos } from './avisos-precio.js'
 import * as laQuiero from './la-quiero.js'
+import { pintarDoy, darUna, abrirCualesDas } from './la-doy.js'
 import { deseosDeCarta } from './mi-coleccion/cambios.js'
 import { supabase } from './supabase.js'
 import { variantesDeCarta, versionDeVariante, TODAS, seSabenVariantes, corregirVersionesImposibles } from './mi-coleccion/variantes.js'
@@ -363,27 +364,9 @@ function montarAcciones(carta, sesion, { idiomas, variantes, seSabe = true, esta
     await tengoListo
     if (!mias.length) return abrirAnadir(carta, sesion, { idiomas, variantes, seSabe, mias, alGuardar: refrescarTengo, darla: true })
     const dadas = mias.reduce((a, l) => a + (Number(l.cambio) || 0), 0)
-    if (mias.length === 1 && !dadas) {
-      const l = mias[0]
-      l.cambio = 1
-      pintarDoy($('cmDoy'), mias)
-      try {
-        await actualizar(l.id, { cambio: 1 })
-      } catch (err) {
-        showToast(err.message || 'No se ha podido guardar.', 'error')
-        return refrescarTengo()
-      }
-      const { avisoConDeshacer } = await import('./mi-coleccion/deshacer.js')
-      avisoConDeshacer({
-        html: `<span><b>La das</b> · 1 copia (${escapeHtml(copiaCorta(l))})</span>`,
-        alDeshacer: async () => {
-          try { await actualizar(l.id, { cambio: 0 }) } catch (err) { showToast(err.message || 'No se ha podido deshacer.', 'error') }
-          await refrescarTengo()
-        },
-      })
-      return refrescarTengo()
-    }
-    abrirCualesDas(carta, mias, refrescarTengo)
+    const guardar = (l, v) => { l.cambio = v; pintarDoy($('cmDoy'), mias); return actualizar(l.id, { cambio: v }) }
+    if (mias.length === 1 && !dadas) return darUna(mias[0], { guardar, alCambiar: refrescarTengo })
+    abrirCualesDas(carta, mias, { guardar: (l, v) => actualizar(l.id, { cambio: v }), alCambiar: refrescarTengo })
   })
   if (location.hash === '#doy') {
     history.replaceState(null, '', location.pathname + location.search)
@@ -590,90 +573,4 @@ async function pintarQuienLaDa(carta) {
   } catch {
     // Sin migración o sin red: la ficha se queda como estaba.
   }
-}
-
-// ── «La doy» (1582) ──
-// Una copia en corto: «ES · NM» y la versión si no es la normal.
-function copiaCorta(l) {
-  const v = l.variante && l.variante !== 'normal' ? varianteDe(l.variante)?.nombre || l.variante : ''
-  return [String(l.idioma || '').toUpperCase(), l.estado, v].filter(Boolean).join(' · ')
-}
-
-function pintarDoy(boton, mias) {
-  if (!boton) return
-  const dadas = (mias || []).reduce((a, l) => a + (Number(l.cambio) || 0), 0)
-  boton.classList.remove('hidden')
-  boton.setAttribute('aria-pressed', String(dadas > 0))
-  boton.title = dadas ? `La das (${dadas})` : 'La doy'
-  const cuenta = boton.querySelector('.mc-doy-cuenta')
-  if (cuenta) { cuenta.hidden = !dadas; cuenta.textContent = dadas ? String(dadas) : '' }
-  const sr = boton.querySelector('.sr-only')
-  if (sr) sr.textContent = dadas ? `La das: ${dadas} ${dadas === 1 ? 'copia' : 'copias'}` : 'La doy'
-}
-
-// «¿Cuáles das?»: cada copia tuya con cuántas das (de 0 a las que tienes).
-function abrirCualesDas(carta, mias, alGuardar) {
-  let d = $('cmDoyDialogo')
-  if (!d) {
-    document.body.insertAdjacentHTML('beforeend', `
-      <dialog class="mc-bandeja mc-anadir-dialogo mc-doy-dialogo" id="cmDoyDialogo" aria-labelledby="cmDoyTitulo">
-        <form class="mc-ad-form" id="cmDoyForm">
-          <button type="button" class="mc-ad-tirador" id="cmDoyCerrar" aria-label="Cerrar"></button>
-          <div class="mc-doy-cabeza"><span class="mc-doy-ico" aria-hidden="true">${icons.arrowLeftRight(20)}</span><span><h2 class="mc-ad-nombre" id="cmDoyTitulo">¿Cuáles das?</h2><p class="mc-ad-set" id="cmDoySub"></p></span></div>
-          <div class="mc-doy-lista" id="cmDoyLista"></div>
-          <button type="submit" class="btn-primary mc-ad-guardar" id="cmDoyGuardar">Listo</button>
-          <button type="button" class="mc-enlace-chico mc-doy-ninguna" id="cmDoyNinguna">Ya no la doy</button>
-        </form>
-      </dialog>`)
-    d = $('cmDoyDialogo')
-    $('cmDoyCerrar').addEventListener('click', () => d.close())
-    d.addEventListener('click', (e) => { if (e.target === d) d.close() })
-  }
-  const n = mias.reduce((a, l) => a + (Number(l.cantidad) || 0), 0)
-  $('cmDoySub').textContent = `Tienes ${n} ${n === 1 ? 'copia' : 'copias'} de ${nombreDeCarta(carta)}`
-  const valores = new Map(mias.map((l) => [l.id, Math.min(Number(l.cambio) || 0, Number(l.cantidad) || 0)]))
-  const rotular = () => {
-    const total = [...valores.values()].reduce((a, b) => a + b, 0)
-    $('cmDoyGuardar').textContent = total ? `Listo · das ${total}` : 'Listo · no das ninguna'
-  }
-  $('cmDoyLista').innerHTML = mias.map((l) => `
-    <div class="mc-doy-fila" data-linea="${escapeHtml(String(l.id))}">
-      <span class="mc-doy-copia"><b>${escapeHtml(copiaCorta(l))}</b><small>tienes ${Number(l.cantidad) || 0}</small></span>
-      <span class="mc-contador-mando">
-        <button type="button" class="mc-contador-btn" data-doy="-1" aria-label="Dar una menos">−</button>
-        <output class="mc-doy-n">${valores.get(l.id)}</output>
-        <button type="button" class="mc-contador-btn" data-doy="1" aria-label="Dar una más">+</button>
-      </span>
-    </div>`).join('')
-  rotular()
-  $('cmDoyLista').onclick = (e) => {
-    const b = e.target.closest('[data-doy]')
-    if (!b) return
-    const fila = b.closest('[data-linea]')
-    const l = mias.find((x) => String(x.id) === fila.dataset.linea)
-    const v = Math.max(0, Math.min(Number(l.cantidad) || 0, valores.get(l.id) + Number(b.dataset.doy)))
-    valores.set(l.id, v)
-    fila.querySelector('.mc-doy-n').textContent = String(v)
-    rotular()
-  }
-  const guardar = async () => {
-    $('cmDoyGuardar').disabled = true
-    try {
-      for (const l of mias) {
-        const v = valores.get(l.id)
-        if (v !== (Number(l.cambio) || 0)) await actualizar(l.id, { cambio: v })
-      }
-      d.close()
-      const total = [...valores.values()].reduce((a, b) => a + b, 0)
-      showToast(total ? `La das: ${total} ${total === 1 ? 'copia' : 'copias'}. Sale en «Las que doy» y en Cruces.` : 'Ya no la das.', 'success')
-      await alGuardar()
-    } catch (err) {
-      showToast(err.message || 'No se ha podido guardar.', 'error')
-    } finally {
-      $('cmDoyGuardar').disabled = false
-    }
-  }
-  $('cmDoyForm').onsubmit = (e) => { e.preventDefault(); guardar() }
-  $('cmDoyNinguna').onclick = () => { for (const l of mias) valores.set(l.id, 0); guardar() }
-  if (!d.open) d.showModal()
 }

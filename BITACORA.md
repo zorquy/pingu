@@ -4,6 +4,21 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-15 (821) — PINGU-Claude (1583 — «La doy» también en la ficha de Mi colección)
+
+**Hecho**: PINGU no veía el botón: la 1582 lo puso en la ficha de /carta, pero la de Mi
+colección (la que se abre desde Cartas, el álbum o Deseos) es otra (`mcEd*`). Ahora
+también lleva «La doy» junto al corazón, con lo mismo: un toque con una copia (y
+Deshacer), «¿Cuáles das?» con varias, «Añadir y darla» si no la tienes. La lógica común
+se ha mudado a `js/la-doy.js`, que usan las dos fichas. Escondido en modo tienda y en
+la colección de otra persona. Sin SQL.
+
+**Ficheros**: js/la-doy.js (nuevo), js/carta-mercado.js, js/mi-coleccion.js,
+mi-coleccion.html, css/mi-coleccion.css, normas/coleccion.md, SCHEMA.md. En `pruebas`:
+test-tanda-1582-pantalla.mjs (sección 6, Mi colección).
+
+**Pendiente**: subir cuando PINGU diga «sube».
+
 ## 2026-12-15 (820) — PINGU-Claude (1582 — El botón «La doy»)
 
 **Hecho**: en la ficha de una carta, un botón redondo «La doy» (flechas de cambiar)

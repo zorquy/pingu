@@ -33,7 +33,7 @@
     }
   ],
   "entradas": [
-    { "fecha": "2026-12-15", "tipo": "nuevo", "texto": "Marcar que das una carta ya es un toque: en su ficha, junto al corazón, está el botón «La doy». Si tienes varias copias eliges cuáles, y si aún no la tienes la añades ya dándola. También al mantener pulsada una carta.", "enlace": "/mi-coleccion" },
+    { "fecha": "2026-12-15", "tipo": "nuevo", "texto": "Marcar que das una carta ya es un toque: en su ficha (también la de Mi colección), junto al corazón, está el botón «La doy». Si tienes varias copias eliges cuáles, y si aún no la tienes la añades ya dándola. También al mantener pulsada una carta.", "enlace": "/mi-coleccion" },
     { "fecha": "2026-12-15", "tipo": "mejora", "texto": "Los torneos en persona en los que te apuntan al llegar ya no dicen «0/32 plazas» ni ofrecen «Apuntarme»: hasta el día enseñan de cuántos jugadores son, y el mismo día, cuántos hay ya en la sala.", "enlace": "/torneos" },
     { "fecha": "2026-12-15", "tipo": "arreglo", "texto": "En la ficha de las cartas japonesas, los costes de los ataques, las debilidades y la retirada ya salen con su símbolo de energía.", "enlace": "/cartas" },
     { "fecha": "2026-12-15", "tipo": "mejora", "texto": "Tu 2026 en PokeDoc tiene nueva imagen para compartir: tu número de cartas en grande, tus cinco cartas del año en abanico, tu Pokémon, tu energía, tu forma de coleccionar y tus meses, del color de tu energía.", "enlace": "/tu-2026" },

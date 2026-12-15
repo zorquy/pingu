@@ -34,6 +34,7 @@ import { tiendaRecordada, recordarTienda } from './tienda-puertas.js'
 import { engancharAvisos, abrirAviso } from './avisos-precio.js'
 // «La quiero» (751): el corazón de la ficha.
 import * as laQuiero from './la-quiero.js'
+import { pintarDoy, darUna, abrirCualesDas } from './la-doy.js'
 import { preguntarIdioma } from './idioma-deseo.js'
 import * as albumes from './mi-coleccion/albumes.js'
 import { gruposDeEstanteria } from './mi-coleccion/estanteria.js'
@@ -215,7 +216,7 @@ function idiomaDeLaVista() {
   return (lista.find((i) => i.id === vista) || lista[0])?.id
 }
 
-const anadir = { carta: null, variante: null, base: null, idiomas: null, reglas: sinReglas() }
+const anadir = { carta: null, variante: null, base: null, idiomas: null, reglas: sinReglas(), darla: false }
 
 const cartasDeFuera = new Map()
 const preciosDeFuera = new Map()
@@ -239,6 +240,7 @@ function abrirAnadir(cardId, variante = null, base = null) {
   anadir.carta = c
   anadir.variante = variante
   anadir.base = base
+  anadir.darla = false
   anadir.reglas = sinReglas()
   const d = $('mcAnadirDialogo')
   pintarCartaDeAnadir(variante)
@@ -327,7 +329,7 @@ function prepararAnadir() {
 // El botón dice lo que va a hacer (712): «Añadir 3 copias», no «Guardar».
 function rotularGuardar() {
   const n = Math.max(1, Math.min(999, Math.round(Number($('mcAdCantidad')?.value) || 1)))
-  $('mcAdGuardar').textContent = modoTienda ? `Añadir ${n} al stock` : `Añadir ${n} ${n === 1 ? 'copia' : 'copias'}`
+  $('mcAdGuardar').textContent = modoTienda ? `Añadir ${n} al stock` : anadir.darla ? (n === 1 ? 'Añadir y darla' : `Añadir ${n} y darlas`) : `Añadir ${n} ${n === 1 ? 'copia' : 'copias'}`
 }
 
 function pintarIdiomasDeAnadir(idiomas, puesto) {
@@ -359,6 +361,8 @@ async function guardarAnadir(e) {
     variante: $('mcAdVariante').value,
     cantidad: Math.max(1, Math.min(999, Math.round(Number($('mcAdCantidad').value) || 1))),
   }
+  // «La doy» sin tenerla (1583): entra ya dándola entera.
+  if (anadir.darla && !modoTienda) linea.cambio = linea.cantidad
   // Gradeada (1234): la etiqueta de la cápsula, y el estado NM (no aplica).
   const gradeo = modoTienda ? anadir.gradeo?.valor() : null
   if (gradeo) Object.assign(linea, { gradeo, estado: 'NM' })
@@ -521,6 +525,17 @@ function pintarAccionesDeFicha(l) {
   const aviso = $('mcEdAviso')
   if (aviso) aviso.dataset.aviso = l.card_id || ''
   pintarLoseta(l.card_id || null)
+  pintarDoyDeFicha(l.card_id || null)
+}
+
+// «La doy» de la ficha (1583): las copias de la carta abierta, de todos los idiomas.
+const lineasDeLaCartaAbierta = (id = cartaAbierta) => (id ? lineasDeTodas().filter((x) => x.card_id === id) : [])
+function pintarDoyDeFicha(id = cartaAbierta) {
+  const b = $('mcEdDoy')
+  if (!b) return
+  if (!esMia || !sesion || modoTienda || !id) { b.classList.add('hidden'); return }
+  b.dataset.carta = id
+  pintarDoy(b, lineasDeLaCartaAbierta(id))
 }
 
 // La línea que la ficha tiene abierta, o null si es una carta que no tienes.
@@ -1902,6 +1917,7 @@ async function guardarEditor({ retardo = 0 } = {}) {
     }
     const nueva = await datos.actualizar(id, cambios)
     cambiarLinea(id, nueva)
+    pintarDoyDeFicha()
     if (aviso) {
       aviso.textContent = 'Guardado'
       aviso.classList.add('visible')
@@ -4214,6 +4230,34 @@ function enganchar() {
     pintarLoseta(id)
     refrescarCorazones()
     if (pestania === 'quiero') void abrirQuiero()
+  })
+
+  // «La doy» (1583): lo mismo que el botón de /carta, con la lista de aquí.
+  $('mcEdDoy')?.addEventListener('click', () => {
+    if (sesion?.local) return pedirCuenta('marcar las cartas que das')
+    const id = $('mcEdDoy').dataset.carta || cartaAbierta
+    if (!id) return
+    const mias = lineasDeLaCartaAbierta(id)
+    if (!mias.length) {
+      abrirAnadir(id, versionDeLaFicha)
+      anadir.darla = true
+      rotularGuardar()
+      return
+    }
+    const guardar = async (l, v) => {
+      const nueva = await datos.actualizar(l.id, { cambio: v })
+      cambiarLinea(l.id, nueva)
+      if ($('mcEditor').dataset.linea === l.id) $('mcEdCambio').value = String(v)
+      return nueva
+    }
+    const alCambiar = () => { pintarDoyDeFicha(id); repintar() }
+    const dadas = mias.reduce((a, l) => a + (Number(l.cambio) || 0), 0)
+    if (mias.length === 1 && !dadas) {
+      mias[0].cambio = 1
+      pintarDoy($('mcEdDoy'), mias)
+      return darUna(mias[0], { guardar, alCambiar })
+    }
+    abrirCualesDas(cartaPorId(id) || { id }, mias, { guardar, alCambiar })
   })
 
   // Cómo la quieres (1064): la fila de la ficha abre la ventana del corazón.

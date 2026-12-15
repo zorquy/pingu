@@ -14926,3 +14926,8 @@ dialog[data-unico] [data-hoja] > h3 { display: none; }
   background: var(--acento);
   color: var(--acento-texto);
 }
+
+/* «La doy» en la ficha (1583): en el móvil los redondos llevan fondo de cristal; el
+   que ya das, verde como en /carta. Y nada de darla en modo tienda. */
+.mc-editor .mc-ficha-flotan .mc-ficha-doy[aria-pressed='true'] { background: var(--success); color: var(--bg); border-color: var(--success); }
+body[data-tienda] #mcEdDoy { display: none; }
