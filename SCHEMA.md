@@ -55231,6 +55231,28 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1579 — «Tu 2026»: la imagen de compartir es el póster
+
+PINGU vio tres propuestas («Una imagen que dé ganas de compartir») y eligió la B, el
+póster: «no hablas de la carta más cara, sino de cuántas cartas tienes, tu Pokémon, tu
+tipo, tu forma de coleccionar y el gráfico». Una sola imagen, no a elegir.
+
+- `js/tu-anio-imagen.js` (nuevo): `pintarPoster(lienzo, r, { formato, piezas, el, marco,
+  invitar })`, en `larga` (1080×1920), `historia` (1080×1350) y `apaisada` (1200×630).
+  `PALETAS` por letra de energía (sin energía, el azul de la marca); el número con
+  `ajustar` (encoge si no cabe); `abanico` de hasta cinco cartas (la del medio, encima y
+  más grande); `chapas` (Pokémon, energía, forma; sin dibujo, la inicial); `barras` de
+  los doce meses con el más alto en oro; el pie «¿Y el tuyo?» o, en la historia, la
+  píldora del QR de quien comparte (`estamparInvitacion`, ahora exportada de
+  compartir-hoja.js). La historia deja libres arriba y abajo lo que tapa Instagram.
+  `iconoComoImagen(svg, color)` pasa un icono de icons.js a imagen para el lienzo.
+- `js/tu-anio-compartir.js`: carga las piezas una vez (fotos de las cartas, el arte
+  oficial del Pokémon por jsDelivr y GitHub, el SVG de la energía y el icono de la
+  forma) y pide `historiaPropia: true`. Fuera `pintarFilas` y `lineaCorta`.
+- `js/tu-anio-datos.js`: `abanico` (las cinco del año que más valen); `portada` sigue
+  con tres.
+- Prueba: `test-tanda-1579-pantalla.mjs`.
+
 ## Tanda 1578 — Las historias de 1080×1920, bien en el iPhone
 
 PINGU, con la imagen de historia de su «Tu 2026»: «las imágenes se suelen generar mal

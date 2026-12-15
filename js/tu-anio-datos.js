@@ -66,17 +66,19 @@ export async function datosDeTuAnio(anio = ANIO) {
     nombre: perfil?.display_name || perfil?.username || '',
     // Tres cartas del año para la portada: las que más valen (o las últimas).
     portada: sinTumbar(() => portadaDe(lineas, busca, valorDe, anio), []),
+    // Las cinco del año para el abanico del póster de compartir (1579).
+    abanico: sinTumbar(() => portadaDe(lineas, busca, valorDe, anio, 5), []),
   }
 }
 
-function portadaDe(lineas, busca, valorDe, anio) {
+function portadaDe(lineas, busca, valorDe, anio, cuantas = 3) {
   const delAnio = lineas.filter((l) => String(l.created_at || '').startsWith(String(anio)))
-  const base = delAnio.length >= 3 ? delAnio : lineas
+  const base = delAnio.length >= Math.min(3, cuantas) ? delAnio : lineas
   const vistas = new Set()
   return base
     .map((l) => ({ c: busca(l), v: valorDe(l) || 0 }))
     .filter((x) => x.c && !vistas.has(x.c.id) && vistas.add(x.c.id))
     .sort((a, b) => b.v - a.v)
-    .slice(0, 3)
+    .slice(0, cuantas)
     .map((x) => x.c)
 }

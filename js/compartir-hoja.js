@@ -136,7 +136,7 @@ export function historiaDe(vertical, doc = document, invita = null) {
   return lienzo
 }
 
-function estamparInvitacion(ctx, { W, H, abajo, invita }) {
+export function estamparInvitacion(ctx, { W, H, abajo, invita }) {
   const hueco = H - abajo
   const alto = Math.min(176, Math.round(hueco * 0.62))
   if (alto < 96) return

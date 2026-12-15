@@ -33,6 +33,7 @@
     }
   ],
   "entradas": [
+    { "fecha": "2026-12-15", "tipo": "mejora", "texto": "Tu 2026 en PokeDoc tiene nueva imagen para compartir: tu número de cartas en grande, tus cinco cartas del año en abanico, tu Pokémon, tu energía, tu forma de coleccionar y tus meses, del color de tu energía.", "enlace": "/tu-2026" },
     { "fecha": "2026-12-15", "tipo": "arreglo", "texto": "Las imágenes para historias de Instagram ya salen bien desde el iPhone: el fondo va desenfocado, en vez de una segunda copia de la imagen detrás.", "enlace": "/tu-2026" },
     { "fecha": "2026-12-15", "tipo": "arreglo", "texto": "Tu 2026 en PokeDoc: si no se puede calcular tu año, ahora lo dice y puedes reintentar (antes decía que no tenías cartas). Y la carta que más se ha añadido entre todos ya sale con su foto.", "enlace": "/tu-2026" },
     { "fecha": "2026-12-14", "tipo": "mejora", "texto": "Creadores, más limpio: cada tarjeta enseña lo justo (de qué habla en una línea, lo último que ha colgado, sus redes y sus seguidores) y todas miden lo mismo. En el móvil, los temas van en una fila que se desliza.", "enlace": "/creadores" },

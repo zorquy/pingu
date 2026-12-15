@@ -4,6 +4,19 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-15 (817) — PINGU-Claude (1579 — «Tu 2026»: la imagen de compartir es el póster)
+
+**Hecho**: PINGU eligió la B de las tres propuestas. La imagen de compartir de «Tu 2026»
+es ahora un póster: tu número de cartas en gigante, el abanico de tus cinco del año, tu
+Pokémon, tu energía, tu forma y tus meses en barras, sobre el color de tu energía; en
+historia (dibujada entera), publicación y X. Sin SQL. NO subida (hoy ya iban dos).
+
+**Ficheros**: js/tu-anio-imagen.js (nuevo), js/tu-anio-compartir.js,
+js/tu-anio-datos.js, js/compartir-hoja.js (exporta `estamparInvitacion`),
+normas/comunidad.md, SCHEMA.md, novedades.json. En `pruebas`: test-tanda-1579-pantalla.mjs.
+
+**Pendiente**: subirla cuando PINGU diga «sube».
+
 ## 2026-12-15 (816) — PINGU-Claude (1578 — Las historias, bien en el iPhone)
 
 **Hecho**: ARREGLO URGENTE. Toda imagen de historia (1080×1920) salía en el iPhone con

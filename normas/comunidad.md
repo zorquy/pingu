@@ -386,6 +386,11 @@
   falla, sale sin ello. La carta del año de todos se completa con la del
   catálogo (la pasada nocturna solo trae `image_path`). Y las pruebas que miran
   «antes del 15» tienen que mirar la fecha: el día llega.
+  La imagen de compartir es el PÓSTER (1579, `js/tu-anio-imagen.js`, PINGU eligió
+  la B): tu número, el abanico de tus cinco del año (`abanico`), tu Pokémon, tu
+  energía, tu forma y tus meses, sobre el color de tu energía. UNA imagen en tres
+  medidas, y la historia la dibuja él entero (`historiaPropia`). Sin euros por
+  defecto; con «Con euros», una línea con lo que vale tu colección.
 - **Lo que no existe se pinta CON SALIDA** (tanda 1149): una guía, noticia,
   tema o persona que no está pasa por `pintarNoEncontrado` (`js/no-encontrado.js`:
   la mascota de la 404, el buscador relleno con la dirección y las parecidas), y
