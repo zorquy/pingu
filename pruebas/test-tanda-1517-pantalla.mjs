@@ -68,7 +68,10 @@ async function abrir(ruta, { movil = true, sesion = 'user-1', ancho = null } = {
 console.log('\n── /tu-anio.html ──')
 {
   const { ctx, page, errores } = await abrir('/tu-anio.html')
-  check('antes del 15 (hoy), «muy pronto»', (await page.$eval('#taEntrada', (e) => e.dataset.estado)) === 'antes')
+  // Desde el 15 de diciembre ya no es «antes» (1577: la prueba dependía del día de hoy).
+  const yaAbierto = Date.now() >= Date.parse('2026-12-15T00:00:00+01:00')
+  const est = await page.$eval('#taEntrada', (e) => e.dataset.estado)
+  check(yaAbierto ? 'desde el 15, ya no dice «muy pronto»' : 'antes del 15 (hoy), «muy pronto»', yaAbierto ? est !== 'antes' : est === 'antes', est)
   check('sin errores', !errores.length, errores.join(' | '))
   await ctx.close()
 }

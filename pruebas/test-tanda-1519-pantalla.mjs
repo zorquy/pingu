@@ -78,7 +78,10 @@ for (const [sesion, movil] of [['user-1', true], ['none', true], ['user-1', fals
 }
 {
   const { ctx, page, errores } = await abrir('/tu-anio.html')
-  check('antes del 15 (sin ?probar), tampoco', (await page.$eval('#taPokedoc', (s) => s.hidden)) === true)
+  // Desde el 15 de diciembre sí sale sin ?probar (1577: la prueba dependía del día de hoy).
+  const yaAbierto = Date.now() >= Date.parse('2026-12-15T00:00:00+01:00')
+  const oculta = await page.$eval('#taPokedoc', (s) => s.hidden)
+  check(yaAbierto ? 'desde el 15, sale también sin ?probar' : 'antes del 15 (sin ?probar), tampoco', yaAbierto ? oculta === false : oculta === true)
   await ctx.close()
 }
 
