@@ -1,0 +1,153 @@
+From b18383ed00806a21d026e8f2b052b36dcdcd56a1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 15 Dec 2026 14:14:06 +0000
+Subject: [PATCH] =?UTF-8?q?1580:=20lo=20que=20dec=C3=ADa=20el=20registro?=
+ =?UTF-8?q?=20de=20errores?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Los tipos en kanji de las cartas japonesas ya se traducen, la Pokédex no pinta
+una especie sin su módulo y la CSP en modo informe deja las fotos del modo evento
+y el script de Netlify.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                   | 14 ++++++++++++++
+ SCHEMA.md                     | 19 +++++++++++++++++++
+ js/carta-nucleo.js            |  8 +++++++-
+ js/mi-coleccion/pokedex-ui.js |  3 +++
+ netlify.toml                  |  2 +-
+ normas/catalogo.md            |  4 ++++
+ novedades.json                |  1 +
+ 7 files changed, 49 insertions(+), 2 deletions(-)
+
+diff --git a/BITACORA.md b/BITACORA.md
+index be9a42e0..075b3ac5 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,20 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-15 (818) — PINGU-Claude (1580 — Lo que decía el registro de errores)
++
++**Hecho**: repaso del CSV de errores del 15. Arreglado: tipos en kanji de las cartas
++japonesas (salían «sin traducir»), la Pokédex al cambiar de catálogo con una especie
++abierta, y la CSP de informe (fotos de TCGGO/Scrydex del modo evento y el script de
++Netlify). Lo demás era ruido de extensiones, cachés viejas (se recargan solas) o enlaces
++de correo caducados. Sin SQL. NO subida (hoy ya iban tres).
++
++**Ficheros**: js/carta-nucleo.js, js/mi-coleccion/pokedex-ui.js, netlify.toml,
++normas/catalogo.md, SCHEMA.md, novedades.json. En `pruebas`: test-tanda-1580.mjs.
++
++**Pendiente**: subirla con lo siguiente. La 1386 («el botón del nivel, con ?.») ya
++fallaba antes de esta tanda.
++
+ ## 2026-12-15 (817) — PINGU-Claude (1579 — «Tu 2026»: la imagen de compartir es el póster)
+ 
+ **Hecho**: PINGU eligió la B de las tres propuestas. La imagen de compartir de «Tu 2026»
+diff --git a/SCHEMA.md b/SCHEMA.md
+index cbc1bab3..1ba3da28 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55231,6 +55231,25 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
+ canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
+ jugadores con la migración 1438 en el PostgreSQL local.
+ 
++## Tanda 1580 — Lo que decía el registro de errores (15 de diciembre)
++
++PINGU pasó el CSV de /admin → errores. Casi todo era ruido conocido: extensiones del
++navegador (Talisman, MetaMask, `__firefox__`, `chrome-extension://`), páginas viejas en
++caché con módulos nuevos (los «does not provide an export named…», que ya se recargan
++solas, 1236) y enlaces de correo caducados (`otp_expired`, que auth-vuelta.js ya explica).
++Lo de verdad:
++
++- **Tipos en kanji** en las cartas japonesas (草, 無, 悪…): `puntoDeEnergia` los pintaba
++  como «Tipo sin traducir». `tipoNormal` (js/carta-nucleo.js) los pasa a su nombre.
++- **La Pokédex**: `pintarEspecieFiltrada` corría cuando el módulo ya se había soltado (al
++  cambiar de catálogo con los precios llegando) — «reading 'gruposDeEspecieHtml'». Sale
++  si no está.
++- **La CSP en modo informe** (netlify.toml): el modo evento guarda fotos de TCGGO y
++  Scrydex con `fetch` y el script de Netlify (RUM) llama a su servidor; los tres hosts
++  entran en `connect-src`. Era un informe, no bloqueaba, pero llenaba el registro y
++  bloquearía el día que la CSP se haga obligatoria.
++- Prueba: `test-tanda-1580.mjs`.
++
+ ## Tanda 1579 — «Tu 2026»: la imagen de compartir es el póster
+ 
+ PINGU vio tres propuestas («Una imagen que dé ganas de compartir») y eligió la B, el
+diff --git a/js/carta-nucleo.js b/js/carta-nucleo.js
+index c5c83156..96f8d401 100644
+--- a/js/carta-nucleo.js
++++ b/js/carta-nucleo.js
+@@ -139,7 +139,13 @@ export const COLUMNAS_FICHA =
+   'trainer_type,energy_type,suffix,description,regulation_mark,detalle_at,detalle_lang,cm_id_product_propio,tp_id_product_propio,' +
+   'tcg_sets(id,name,name_en,serie_id,serie_name_en,release_date,card_count_official,card_count_total,tcg_online_code,logo_scrydex,logo_tcggo,logo_path)'
+ 
+-function puntoDeEnergia(tipo) {
++// Las cartas japonesas traen el tipo en kanji (草, 炎…): era el «Tipo sin traducir» del
++// registro de errores (1580). Se pasan al nombre en inglés, que es el que conoce la web.
++const TIPO_DE_KANJI = { '草': 'Grass', '炎': 'Fire', '水': 'Water', '雷': 'Lightning', '超': 'Psychic', '闘': 'Fighting', '悪': 'Darkness', '鋼': 'Metal', '無': 'Colorless', '竜': 'Dragon', 'フェアリー': 'Fairy' }
++export const tipoNormal = (tipo) => TIPO_DE_KANJI[tipo] || tipo
++
++function puntoDeEnergia(crudo) {
++  const tipo = tipoNormal(crudo)
+   const conocido = TIPOS_CONOCIDOS.includes(tipo)
+   const es = conocido ? tipoEs(tipo) : `Tipo sin traducir: ${String(tipo ?? '—')}`
+   return (
+diff --git a/js/mi-coleccion/pokedex-ui.js b/js/mi-coleccion/pokedex-ui.js
+index 541bad4f..d9e5fc0b 100644
+--- a/js/mi-coleccion/pokedex-ui.js
++++ b/js/mi-coleccion/pokedex-ui.js
+@@ -118,6 +118,9 @@ function ordenarEspecie(lista) {
+ 
+ let soloTengo = false
+ function pintarEspecieFiltrada() {
++  // Si se cambió de catálogo mientras llegaban los precios, el módulo de la Pokédex ya no
++  // está (vuelve a null): no hay nada que pintar (1580, «reading 'gruposDeEspecieHtml'»).
++  if (!ctx.pokedex) return
+   const caja = $('mcPokedexPanel')
+   if (!caja || ctx.especieAbierta == null) return
+   const mias = ctx.lineas.filter((l) => !ctx.pdxIdioma || l.idioma === ctx.pdxIdioma)
+diff --git a/netlify.toml b/netlify.toml
+index 096476ff..0e0486fa 100644
+--- a/netlify.toml
++++ b/netlify.toml
+@@ -74,7 +74,7 @@
+     # (js/error-log.js). Tras un par de semanas sin sorpresas se cambia el
+     # nombre a Content-Security-Policy. Un sitio nuevo del que cargue algo la
+     # web (un script, una conexión, un iframe) se añade aquí.
+-    Content-Security-Policy-Report-Only = "default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' blob: https:; connect-src 'self' https://zqamujmfavwrsqlgbead.supabase.co wss://zqamujmfavwrsqlgbead.supabase.co https://api.tcgdex.net https://assets.tcgdex.net https://cdn.jsdelivr.net https://raw.githubusercontent.com https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com https://www.youtube-nocookie.com https://www.youtube.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
++    Content-Security-Policy-Report-Only = "default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' blob: https:; connect-src 'self' https://zqamujmfavwrsqlgbead.supabase.co wss://zqamujmfavwrsqlgbead.supabase.co https://api.tcgdex.net https://assets.tcgdex.net https://cdn.jsdelivr.net https://raw.githubusercontent.com https://challenges.cloudflare.com https://images.tcggo.com https://images.scrydex.com https://ingesteer.services-prod.nsvcs.net; frame-src https://challenges.cloudflare.com https://www.youtube-nocookie.com https://www.youtube.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+ 
+ # js/vendor/ es la excepción: son librerías empaquetadas (Supabase,
+ # DOMPurify) que solo cambian cuando se regeneran a mano. Revalidar 210 KB
+diff --git a/normas/catalogo.md b/normas/catalogo.md
+index 94ab7546..0ab9f12b 100644
+--- a/normas/catalogo.md
++++ b/normas/catalogo.md
+@@ -815,3 +815,7 @@
+   calco japonés solo SUBE la cuenta (`cuentaQueSube`, con las sueltas que
+   acaba de escribir). Una pantalla nueva que enseñe «tienes N de M» de una
+   expansión pasa por `totalCon`, no por `totalDe` a secas.
++- **El tipo de una carta japonesa puede llegar en kanji** (tanda 1580: el registro
++  de errores decía «Tipo sin traducir: 草 | 無»). Lo que pinte energías por su tipo
++  pasa antes por `tipoNormal` de `js/carta-nucleo.js` (草 → Grass, 無 → Colorless…),
++  que es el nombre que conocen `TIPOS_ES`, el CSS y `LETRA_DE_TIPO`.
+diff --git a/novedades.json b/novedades.json
+index ffdde668..2c70241d 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,7 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2026-12-15", "tipo": "arreglo", "texto": "En la ficha de las cartas japonesas, los costes de los ataques, las debilidades y la retirada ya salen con su símbolo de energía.", "enlace": "/cartas" },
+     { "fecha": "2026-12-15", "tipo": "mejora", "texto": "Tu 2026 en PokeDoc tiene nueva imagen para compartir: tu número de cartas en grande, tus cinco cartas del año en abanico, tu Pokémon, tu energía, tu forma de coleccionar y tus meses, del color de tu energía.", "enlace": "/tu-2026" },
+     { "fecha": "2026-12-15", "tipo": "arreglo", "texto": "Las imágenes para historias de Instagram ya salen bien desde el iPhone: el fondo va desenfocado, en vez de una segunda copia de la imagen detrás.", "enlace": "/tu-2026" },
+     { "fecha": "2026-12-15", "tipo": "arreglo", "texto": "Tu 2026 en PokeDoc: si no se puede calcular tu año, ahora lo dice y puedes reintentar (antes decía que no tenías cartas). Y la carta que más se ha añadido entre todos ya sale con su foto.", "enlace": "/tu-2026" },
+-- 
+2.43.0
+
