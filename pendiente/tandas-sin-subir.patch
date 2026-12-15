@@ -1,8 +1,8 @@
 From b18383ed00806a21d026e8f2b052b36dcdcd56a1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 15 Dec 2026 14:14:06 +0000
-Subject: [PATCH] =?UTF-8?q?1580:=20lo=20que=20dec=C3=ADa=20el=20registro?=
- =?UTF-8?q?=20de=20errores?=
+Subject: [PATCH 1/2] =?UTF-8?q?1580:=20lo=20que=20dec=C3=ADa=20el=20regist?=
+ =?UTF-8?q?ro=20de=20errores?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -148,6 +148,350 @@ index ffdde668..2c70241d 100644
      { "fecha": "2026-12-15", "tipo": "mejora", "texto": "Tu 2026 en PokeDoc tiene nueva imagen para compartir: tu número de cartas en grande, tus cinco cartas del año en abanico, tu Pokémon, tu energía, tu forma de coleccionar y tus meses, del color de tu energía.", "enlace": "/tu-2026" },
      { "fecha": "2026-12-15", "tipo": "arreglo", "texto": "Las imágenes para historias de Instagram ya salen bien desde el iPhone: el fondo va desenfocado, en vez de una segunda copia de la imagen detrás.", "enlace": "/tu-2026" },
      { "fecha": "2026-12-15", "tipo": "arreglo", "texto": "Tu 2026 en PokeDoc: si no se puede calcular tu año, ahora lo dice y puedes reintentar (antes decía que no tenías cartas). Y la carta que más se ha añadido entre todos ya sale con su foto.", "enlace": "/tu-2026" },
+-- 
+2.43.0
+
+
+From 980fdfb122f3bf5b5e562014d1fc9a1c2e0395b2 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 15 Dec 2026 14:36:54 +0000
+Subject: [PATCH 2/2] =?UTF-8?q?1581:=20los=20torneos=20=C2=ABen=20la=20pue?=
+ =?UTF-8?q?rta=C2=BB?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+En los torneos en persona donde apunta el organizador, hasta el día se enseña el
+tamaño («Hasta 32» o «Sin límite») y la chapa «En la puerta» en vez de «0/32 plazas»
+y «Apuntarme»; el mismo día vuelve el contador de los que ya están en la sala. Al
+crearlos sin tocar las plazas, quedan sin límite.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                | 15 +++++++++++++++
+ SCHEMA.md                  | 20 ++++++++++++++++++++
+ css/torneos.css            |  3 +++
+ js/torneos/arena-ficha.js  |  8 +++++++-
+ js/torneos/arena-lista.js  | 26 +++++++++++++++++++++-----
+ js/torneos/crear.js        |  7 +++++++
+ js/torneos/en-la-puerta.js | 26 ++++++++++++++++++++++++++
+ js/torneos/sala.js         |  8 ++++++--
+ normas/jugar.md            |  6 +++++-
+ novedades.json             |  1 +
+ 10 files changed, 111 insertions(+), 9 deletions(-)
+ create mode 100644 js/torneos/en-la-puerta.js
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 075b3ac5..0cba7ef5 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,21 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-15 (819) — PINGU-Claude (1581 — Los torneos «en la puerta»)
++
++**Hecho**: en los torneos en persona donde apunta el organizador, hasta el día ya no se
++cuentan plazas («0/32 · quedan 32») ni sale «Apuntarme»: la ficha, la sala, la lista y el
++destacado dicen «Hasta 32» o «Sin límite» y la chapa «En la puerta»; el día vuelve el
++contador («ya en la sala»). Al crearlos sin tocar plazas, «Sin límite». Sin SQL. NO
++subida.
++
++**Ficheros**: js/torneos/en-la-puerta.js (nuevo), js/torneos/arena-ficha.js,
++js/torneos/sala.js, js/torneos/arena-lista.js, js/torneos/crear.js, css/torneos.css,
++normas/jugar.md, SCHEMA.md, novedades.json. En `pruebas`: test-tanda-1581-pantalla.mjs.
++
++**Pendiente**: subir 1580 y 1581 cuando PINGU diga «sube» (antes del sábado 19, que es la
++Copa Tradeitto 2).
++
+ ## 2026-12-15 (818) — PINGU-Claude (1580 — Lo que decía el registro de errores)
+ 
+ **Hecho**: repaso del CSV de errores del 15. Arreglado: tipos en kanji de las cartas
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 1ba3da28..1dc843e9 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55231,6 +55231,26 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
+ canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
+ jugadores con la migración 1438 en el PostgreSQL local.
+ 
++## Tanda 1581 — Los torneos «en la puerta»
++
++PINGU, con la Copa Tradeitto 2 (en persona, «Solo tú los apuntas»): «pone 0 de 32 plazas,
++como que falta gente por apuntarse, pero no puedes apuntarte». Y en la lista y el destacado
++salía «Apuntarme». Eligió lo recomendado de la propuesta «Torneos en la puerta».
++
++- `js/torneos/en-la-puerta.js` (nuevo): `esEnLaPuerta(t)` (presencial + `inscripcion =
++  'organizador'`, no liga), `yaEsElDia(t, ahora)` (desde las 00:00 de España del día que
++  empieza, o ya empezado), `antesDelDia` y `tamanoDe(t)` («Hasta 32» / «Sin límite»).
++- `arena-ficha.js`: la cifra de jugadores dice el tamaño antes del día y, el día, «N/32 ·
++  ya en la sala · quedan M»; el estado «En la puerta» dice «apuntándose ahora» el día.
++- `sala.js`: antes del día, la caja de la gente es «Hasta 32 jugadores · Se apunta en la
++  puerta, el mismo día» (sin caras ni barra).
++- `arena-lista.js`: `accionEnLaPuerta` cambia «Apuntarme» por la chapa `.tf-puerta` «En la
++  puerta» (o «Ver» el día); la columna de plazas y la losa del destacado, el tamaño.
++- `crear.js`: elegir «Solo tú los apuntas» sin haber tocado las plazas deja «Sin límite»
++  (`plazasTocadas`; al duplicar, las suyas).
++- `css/torneos.css`: `.tf-puerta`, `.sala-puerta-ico`.
++- Prueba: `test-tanda-1581-pantalla.mjs`.
++
+ ## Tanda 1580 — Lo que decía el registro de errores (15 de diciembre)
+ 
+ PINGU pasó el CSV de /admin → errores. Casi todo era ruido conocido: extensiones del
+diff --git a/css/torneos.css b/css/torneos.css
+index a2b9f31f..80059e95 100644
+--- a/css/torneos.css
++++ b/css/torneos.css
+@@ -5109,6 +5109,8 @@ button.torneo-tj { cursor: pointer; }
+ .sala-cara-mas { display: grid; place-items: center; border-radius: 50%; background: var(--ice); color: var(--text-mid); font: 800 var(--t-2xs) var(--font-marca); }
+ .sala-gente-texto { flex: 1; display: grid; gap: 4px; min-width: 0; }
+ .sala-gente-texto b { font-family: var(--font-marca); font-size: var(--t-md); }
++/* En la puerta, antes del día (1581): el tamaño, con el pin, sin caras ni barra. */
++.sala-puerta-ico { display: grid; flex: none; width: 34px; height: 34px; border-radius: 50%; background: color-mix(in srgb, var(--success) 16%, transparent); color: var(--success); place-items: center; }
+ .sala-gente-texto small { color: var(--text-mid); font-size: var(--t-xs); }
+ .sala-barra { height: 7px; border-radius: 999px; background: var(--ice); overflow: hidden; }
+ .sala-barra i { display: block; height: 100%; border-radius: 999px; background: var(--success); }
+@@ -6300,6 +6302,7 @@ a.t-campeon-tu:hover { color: var(--acento); }
+ .tf-der { display: flex; align-items: center; gap: var(--e-sm); flex: none; }
+ .tf-der .torneo-pie-accion { min-height: 40px; padding: 0 var(--e-lg); border-radius: var(--radius-pill); display: inline-flex; align-items: center; white-space: nowrap; }
+ .tf-inscrito { display: inline-flex; align-items: center; gap: var(--e-xs); color: var(--success); font-weight: 700; text-decoration: none; background: color-mix(in srgb, var(--success) 14%, var(--white)); }
++.tf-puerta { display: inline-flex; align-items: center; gap: var(--e-xs); min-height: 44px; padding: 0 var(--e-lg); border: 1px solid color-mix(in srgb, var(--success) 45%, transparent); border-radius: var(--radius-pill); background: color-mix(in srgb, var(--success) 14%, var(--white)); color: var(--success); font-weight: 800; text-decoration: none; white-space: nowrap; }
+ .tf-hecha .tf-fecha { background: var(--ice); color: var(--text-mid); }
+ 
+ .tf-sub-cuando { display: none; font-weight: 700; color: var(--text); text-transform: capitalize; }
+diff --git a/js/torneos/arena-ficha.js b/js/torneos/arena-ficha.js
+index dedde54b..11c2cbc5 100644
+--- a/js/torneos/arena-ficha.js
++++ b/js/torneos/arena-ficha.js
+@@ -3,6 +3,7 @@ import { numJornadas, rondasPorJornada, hastaDondeSeJugo, textoDeCancelado } fro
+ import { jornadasDeLiga } from './liga-en-curso.js'
+ import { cuentaDeCabecera } from './cabecera.js'
+ import { sinEmpezar } from './sin-empezar.js'
++import { esEnLaPuerta, yaEsElDia, tamanoDe } from './en-la-puerta.js'
+ 
+ const DIA = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb']
+ const hora = (d) => d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
+@@ -27,6 +28,11 @@ export function datosDeFicha(t, { ronda = null, rondas = null, todas = null, act
+     b: `${activos}${t.max_players && !fin && !enJuego ? `/${t.max_players}` : ''}`,
+     s: hasta?.jugada === false ? 'apuntados' : fin ? 'jugaron' : enJuego ? 'jugando' : t.max_players ? (t.max_players - activos > 0 ? `plazas · quedan ${t.max_players - activos}` : 'plazas · completo') : 'apuntados',
+   }
++  // En la puerta (1581): hasta el día, el tamaño; el día, los que ya están en la sala.
++  const puerta = esEnLaPuerta(t) && !fin && !enJuego && t.status !== 'cancelled'
++  const elDia = puerta && yaEsElDia(t, ahora)
++  if (puerta && !elDia) Object.assign(jugadores, { b: tamanoDe(t).grande, s: 'jugadores · plazas en la puerta' })
++  else if (elDia) Object.assign(jugadores, { s: t.max_players ? (t.max_players - activos > 0 ? `ya en la sala · quedan ${t.max_players - activos}` : 'ya en la sala · completo') : 'ya en la sala' })
+   let estado
+   if (t.status === 'cancelled') estado = { b: liga ? 'Cancelada' : 'Cancelado', s: textoDeCancelado(hasta, { corto: false, top: t.top_cut_size }), clase: 'suave' }
+   else if (fin) estado = { b: 'Terminado', s: campeon ? `ganó ${campeon}` : 'resultados', clase: 'oro' }
+@@ -42,7 +48,7 @@ export function datosDeFicha(t, { ronda = null, rondas = null, todas = null, act
+     // Pasada su hora sin empezar (1554): ni «Abierto» ni «Cerrado».
+     estado = { b: 'Sin empezar', s: 'si no empieza hoy, se cancela', clase: 'aviso' }
+   } else if (t.modalidad === 'presencial' && t.inscripcion === 'organizador' && !liga) {
+-    estado = { b: 'En la puerta', s: 'te apuntan al llegar', clase: 'abierto' }
++    estado = { b: 'En la puerta', s: yaEsElDia(t, ahora) ? 'apuntándose ahora' : 'te apuntan al llegar', clase: 'abierto' }
+   } else estado = t.status === 'registration_open' ? { b: 'Abierto', s: 'inscripción', clase: 'abierto' } : { b: 'Cerrado', s: 'inscripción', clase: 'suave' }
+   return [
+     { ...cuando, rotulo: 'Cuándo' },
+diff --git a/js/torneos/arena-lista.js b/js/torneos/arena-lista.js
+index e041af24..bdab4550 100644
+--- a/js/torneos/arena-lista.js
++++ b/js/torneos/arena-lista.js
+@@ -2,6 +2,14 @@ import { escapeHtml } from '../html.js'
+ import { icons } from '../icons.js'
+ import { chapaTipoHtml, tipoPrincipal } from '../chapa-tipo.js'
+ import { sinEmpezar } from './sin-empezar.js'
++import { esEnLaPuerta, yaEsElDia, tamanoDe } from './en-la-puerta.js'
++
++// En la puerta (1581): nadie se apunta por la web, así que no hay «Apuntarme». Hasta el día,
++// la chapa «En la puerta»; el día, «Ver».
++function accionEnLaPuerta(t, accion) {
++  if (!esEnLaPuerta(t) || accion?.clase !== 'torneo-btn-apuntarse') return accion
++  return yaEsElDia(t) ? { texto: 'Ver el torneo', corto: 'Ver', clase: 'btn-secondary' } : { texto: 'En la puerta', clase: 'tf-puerta', icono: 'mapPin' }
++}
+ 
+ const DIA = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb']
+ const hora = (d) => d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
+@@ -78,6 +86,8 @@ export function filaArenaHtml(t, d = {}) {
+     hecho && soyCampeon ? `<span class="tf-chapa oro">${icons.trophy(11)} Campeón</span>` : hecho && puesto ? `<span class="tf-chapa tuya">Quedaste ${puesto}.º</span>` : hecho && jugaste ? '<span class="tf-chapa suave">Jugaste</span>' : '',
+   ].filter(Boolean).join('')
+   // La columna de la gente: quién va (caras y plazas) o quién ganó.
++  const puerta = !hecho && !viva && esEnLaPuerta(t)
++  const puertaAntes = puerta && !yaEsElDia(t)
+   const sinLimite = t.max_players == null
+   // Casi lleno (el 80 %, como la barra de antes, 297): «quedan N» en naranja.
+   const apurada = !hecho && !viva && !sinLimite && t.max_players > 0 && ocupadas / t.max_players >= 0.8
+@@ -88,11 +98,14 @@ export function filaArenaHtml(t, d = {}) {
+         // Un cancelado a medias no tiene campeón: quién iba primero (1501).
+         ? `<span class="tf-campeon tf-iba"><span class="tf-campeon-cara">${lider.cara}</span><span class="tf-campeon-texto"><b>${escapeHtml(lider.nombre)}</b><small>Iba primero</small></span></span>`
+         : ''
+-    : `${carasHtml(caras)}<span class="tf-plazas${apurada ? ' apurada' : ''}"><b class="torneo-ocupacion-cifra">${ocupadas}${sinLimite ? '' : `/${t.max_players}`}</b><small>${viva ? 'jugando' : sinLimite ? 'apuntados' : t.max_players - ocupadas > 0 ? `quedan ${t.max_players - ocupadas}` : 'completo'}</small></span>`
++    : puertaAntes
++      ? `<span class="tf-plazas"><b class="torneo-ocupacion-cifra">${escapeHtml(tamanoDe(t).corto)}</b><small>${tamanoDe(t).rotulo}</small></span>`
++      : `${carasHtml(caras)}<span class="tf-plazas${apurada ? ' apurada' : ''}"><b class="torneo-ocupacion-cifra">${ocupadas}${sinLimite ? '' : `/${t.max_players}`}</b><small>${viva ? 'jugando' : puerta ? 'en la sala' : sinLimite ? 'apuntados' : t.max_players - ocupadas > 0 ? `quedan ${t.max_players - ocupadas}` : 'completo'}</small></span>`
++  const acc = accionEnLaPuerta(t, accion)
+   const boton = inscrito
+     ? `<a class="tf-inscrito torneo-pie-accion" href="${url}" aria-label="Estás inscrito: ver ${escapeHtml(t.name)}">${icons.checkCircle(14)}<span>Inscrito</span></a>`
+-    : accion
+-      ? `<a class="${accion.clase} torneo-pie-accion" href="${url}${accion.ver ? `&ver=${accion.ver}` : ''}"${accion.corto ? ` aria-label="${escapeHtml(accion.texto)}: ${escapeHtml(t.name)}"` : ''}>${escapeHtml(accion.corto || accion.texto)}</a>`
++    : acc
++      ? `<a class="${acc.clase} torneo-pie-accion" href="${url}${acc.ver ? `&ver=${acc.ver}` : ''}"${acc.corto ? ` aria-label="${escapeHtml(acc.texto)}: ${escapeHtml(t.name)}"` : ''}>${acc.icono ? icons[acc.icono](14) : ''}${escapeHtml(acc.corto || acc.texto)}</a>`
+       : ''
+   const banner = t.banner_url ? `<span class="tf-banner" style="background-image:url('${escapeHtml(t.banner_url)}')" aria-hidden="true"></span>` : '<span class="tf-banner sin-banner" aria-hidden="true"></span>'
+   const clases = ['tf', 'torneo-tarjeta', viva ? 'tf-viva' : '', mia ? 'tf-mia torneo-tarjeta-mia' : '', hecho ? 'tf-hecha' : '', t.status === 'draft' ? 'tf-borrador' : ''].filter(Boolean).join(' ')
+@@ -118,6 +131,9 @@ export function destacadoHtml(t, d = {}) {
+   const url = `/torneo?slug=${encodeURIComponent(t.slug)}`
+   const losa = (b, s) => `<span class="tdest-losa"><b>${b}</b><small>${s}</small></span>`
+   const sinLimite = t.max_players == null
++  const puerta = esEnLaPuerta(t)
++  const puertaAntes = puerta && !yaEsElDia(t)
++  const acc = accionEnLaPuerta(t, accion)
+   return `<article class="tdest torneo-tarjeta" data-torneo-id="${escapeHtml(String(t.id))}" data-tipo-torneo="${tipo}">
+     <a class="tdest-arte${t.banner_url ? ' con-banner' : ' sin-banner'}" href="${url}" tabindex="-1" aria-hidden="true"${t.banner_url ? ` style="--banner:url('${escapeHtml(t.banner_url)}')"` : ''}>
+       ${t.banner_url ? '' : `<span class="tdest-marca">${icons[MARCA[tipo]]?.(140) || ''}</span>`}
+@@ -131,12 +147,12 @@ export function destacadoHtml(t, d = {}) {
+       </div>
+       <div class="tdest-losas">
+         ${losa(`${DIA[f.getDay()]} ${f.getDate()}`, escapeHtml(hora(f)))}
+-        ${losa(`${ocupadas}${sinLimite ? '' : `/${t.max_players}`}`, sinLimite ? 'apuntados' : 'plazas')}
++        ${puertaAntes ? losa(escapeHtml(tamanoDe(t).corto), tamanoDe(t).rotulo) : losa(`${ocupadas}${sinLimite ? '' : `/${t.max_players}`}`, puerta ? 'en la sala' : sinLimite ? 'apuntados' : 'plazas')}
+         ${losa(escapeHtml(estructura || '—'), 'formato')}
+       </div>
+       <div class="tdest-accion">
+         ${carasHtml(caras)}
+-        ${inscrito && tuyo ? `<a class="btn-secondary tdest-tuyo" href="${url}&ver=${tuyo.ver}">${escapeHtml(tuyo.texto)}</a>` : ''}${inscrito ? `<a class="tf-inscrito torneo-pie-accion" href="${url}" aria-label="Estás inscrito: ver ${escapeHtml(t.name)}">${icons.checkCircle(14)} Estás dentro</a>` : accion ? `<a class="${accion.clase} torneo-pie-accion" href="${url}">${escapeHtml(accion.texto)}</a>` : ''}
++        ${inscrito && tuyo ? `<a class="btn-secondary tdest-tuyo" href="${url}&ver=${tuyo.ver}">${escapeHtml(tuyo.texto)}</a>` : ''}${inscrito ? `<a class="tf-inscrito torneo-pie-accion" href="${url}" aria-label="Estás inscrito: ver ${escapeHtml(t.name)}">${icons.checkCircle(14)} Estás dentro</a>` : acc ? `<a class="${acc.clase} torneo-pie-accion" href="${url}">${acc.icono ? icons[acc.icono](14) : ''}${escapeHtml(acc.corto && acc.clase === 'btn-secondary' ? acc.corto : acc.texto)}</a>` : ''}
+       </div>
+     </div>
+   </article>`
+diff --git a/js/torneos/crear.js b/js/torneos/crear.js
+index fd56486c..0ed984fb 100644
+--- a/js/torneos/crear.js
++++ b/js/torneos/crear.js
+@@ -275,6 +275,7 @@ let contexto = { session: null, perfil: null, alCrear: () => {} }
+ 
+ const esLiga = () => $('torneoTipo').value === 'league'
+ const sinLimite = () => $('torneoSinLimite').checked
++let plazasTocadas = false
+ const rondasPorJornadaElegidas = () => Math.max(1, Number($('torneoRondasJornada')?.value) || 1)
+ const enPersona = () => $('torneoModalidad')?.value === 'presencial'
+ const aplica = (id) => (id !== 'jornadas' || esLiga()) && (id !== 'lugar' || enPersona())
+@@ -630,6 +631,7 @@ function pintarResumen() {
+ 
+ // ── Montar una vez ──
+ function montar() {
++  plazasTocadas = false
+   if ($('torneoCrear')) return
+   document.body.insertAdjacentHTML('beforeend', htmlDelDialogo(Boolean(contexto.perfil?.is_admin)))
+   const dialogo = $('torneoCrear')
+@@ -641,6 +643,10 @@ function montar() {
+     const b = e.target.closest('.tc-opcion')
+     if (b) {
+       const { campo, valor } = b.dataset
++      // Si las plazas aún no se han tocado, «Solo tú los apuntas» deja «Sin límite» (1581):
++      // en la puerta no sabes cuántos vendrán.
++      if (campo === 'torneoPlazas' || campo === 'torneoSinLimite' || (campo === 'otra' && valor === 'plazas')) plazasTocadas = true
++      if (campo === 'torneoInscripcion' && valor === 'organizador' && !plazasTocadas) $('torneoSinLimite').checked = true
+       if (campo === 'otra') {
+         if (valor === 'plazas') {
+           $('torneoSinLimite').checked = false
+@@ -967,6 +973,7 @@ function cargarPlantilla(viejo) {
+     $('torneoLugar').value = viejo.lugar || ''
+     $('torneoDireccion').value = viejo.direccion || ''
+     $('torneoInscripcion').value = viejo.inscripcion || 'pedir'
++    plazasTocadas = true // al duplicar, sus plazas son las que eligió
+   }
+   if (viejo.precio_entrada != null) $('torneoPrecio').value = String(viejo.precio_entrada).replace('.', ',')
+   // Duplicar NO copia «se repite»: la serie ya crea sus torneos sola, y una
+diff --git a/js/torneos/en-la-puerta.js b/js/torneos/en-la-puerta.js
+new file mode 100644
+index 00000000..29a2172a
+--- /dev/null
++++ b/js/torneos/en-la-puerta.js
+@@ -0,0 +1,26 @@
++// LOS TORNEOS «EN LA PUERTA» (tanda 1581). En persona con «Solo tú los apuntas»
++// (`inscripcion = 'organizador'`) nadie se apunta por la web: la lista la hace quien
++// organiza el mismo día, en la puerta. Antes, la web contaba «0/32 · quedan 32» (como si
++// no fuera nadie) y ofrecía «Apuntarme». PINGU: hasta el día, el TAMAÑO («Hasta 32» o
++// «Sin límite»); el día, la gente de verdad («18/32 ya en la sala»).
++const diaEnEspana = (ms) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date(ms))
++
++export const esEnLaPuerta = (t) => Boolean(t) && t.modalidad === 'presencial' && t.inscripcion === 'organizador' && t.format !== 'league'
++
++// ¿Ya es el día? Desde las 00:00 (hora de España) del día que empieza, o si ya empezó.
++export function yaEsElDia(t, ahora = Date.now()) {
++  if (!t) return false
++  if (['in_progress', 'finished', 'cancelled'].includes(t.status)) return true
++  const ms = Date.parse(t.start_at || '')
++  if (!Number.isFinite(ms)) return false
++  return diaEnEspana(ms) <= diaEnEspana(Number(ahora) || Date.now())
++}
++
++// Antes del día, en vez de un contador, el tamaño.
++export const antesDelDia = (t, ahora = Date.now()) => esEnLaPuerta(t) && !yaEsElDia(t, ahora)
++
++export function tamanoDe(t) {
++  return t?.max_players
++    ? { grande: `Hasta ${t.max_players}`, corto: String(t.max_players), rotulo: 'plazas', frase: `Hasta ${t.max_players} jugadores` }
++    : { grande: 'Sin límite', corto: 'Sin límite', rotulo: 'de plazas', frase: 'Sin límite de jugadores' }
++}
+diff --git a/js/torneos/sala.js b/js/torneos/sala.js
+index 09b03c53..42bd478e 100644
+--- a/js/torneos/sala.js
++++ b/js/torneos/sala.js
+@@ -1,6 +1,7 @@
+ import { escapeHtml } from '../html.js'
+ import { icons } from '../icons.js'
+ import { caraHtml } from './caras.js'
++import { antesDelDia, tamanoDe } from './en-la-puerta.js'
+ 
+ export const ANTES_DE_EMPEZAR = new Set(['draft', 'registration_open', 'registration_closed'])
+ 
+@@ -49,10 +50,13 @@ export function salaHtml(t, gente = [], ahora = Date.now()) {
+     <div class="sala-tres">
+       ${dia}
+       ${sitio}
+-      <div class="sala-gente">
++      ${antesDelDia(t, ahora)
++        // En la puerta (1581): hasta el día no hay lista, solo el tamaño.
++        ? `<div class="sala-gente sala-puerta"><span class="sala-puerta-ico" aria-hidden="true">${icons.mapPin(16)}</span><span class="sala-gente-texto"><b>${escapeHtml(tamanoDe(t).frase)}</b><small>Se apunta en la puerta, el mismo día. Hasta entonces no hay lista.</small></span></div>`
++        : `<div class="sala-gente">
+         <span class="sala-caras">${caras}${mas}</span>
+         <span class="sala-gente-texto"><b>${total ? `${gente.length}/${total}` : gente.length} en la sala</b><small>${total ? (quedan ? `quedan ${quedan}` : 'completo') : 'sin límite de plazas'}</small>${total ? `<span class="sala-barra" aria-hidden="true"><i style="width:${parte.toFixed(0)}%"></i></span>` : ''}</span>
+-      </div>
++      </div>`}
+     </div>
+     <div class="sala-tira">${pastillasDeFormato(t)
+       .map(([ico, n, rot]) => `<span class="sala-pastilla">${ico}<b>${escapeHtml(String(n))}</b>${rot ? `<small>${escapeHtml(rot)}</small>` : ''}</span>`)
+diff --git a/normas/jugar.md b/normas/jugar.md
+index e4e62445..81876c6a 100644
+--- a/normas/jugar.md
++++ b/normas/jugar.md
+@@ -376,7 +376,11 @@ sigue creando aunque la migración no esté.
+ Con **«Solo tú los apuntas»** no hay inscripciones (1484, PINGU: «sin querer le
+ di a abrir inscripciones… nadie se pueda apuntar hasta que el día del evento»):
+ el borrador se PUBLICA (`registration_open` por debajo), no salen «Cerrar» ni
+-«Reabrir», y la cabecera dice «En la puerta». Cómo se apunta la gente se
++«Reabrir», y la cabecera dice «En la puerta». Y en un torneo «en la puerta» NO se cuentan plazas
++antes del día (1581, `js/torneos/en-la-puerta.js`): la ficha, la sala, la lista y el
++destacado dicen el TAMAÑO («Hasta 32», «Sin límite») y no hay «Apuntarme» (la chapa
++«En la puerta»); el contador vuelve el mismo día («0/32 · ya en la sala»). Una pieza
++nueva que cuente plazas de un torneo mira antes `antesDelDia(t)`. Cómo se apunta la gente se
+ cambia en Editar hasta la ronda 1. Y **la imagen de un torneo que es un logo
+ recortado va sin caja** (1485): la marca la pone la subida en el nombre del
+ fichero (`torneo-sinfondo-…`, `js/torneos/imagen-torneo.js`) y la lee
+diff --git a/novedades.json b/novedades.json
+index 2c70241d..bb2f1a8a 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,7 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2026-12-15", "tipo": "mejora", "texto": "Los torneos en persona en los que te apuntan al llegar ya no dicen «0/32 plazas» ni ofrecen «Apuntarme»: hasta el día enseñan de cuántos jugadores son, y el mismo día, cuántos hay ya en la sala.", "enlace": "/torneos" },
+     { "fecha": "2026-12-15", "tipo": "arreglo", "texto": "En la ficha de las cartas japonesas, los costes de los ataques, las debilidades y la retirada ya salen con su símbolo de energía.", "enlace": "/cartas" },
+     { "fecha": "2026-12-15", "tipo": "mejora", "texto": "Tu 2026 en PokeDoc tiene nueva imagen para compartir: tu número de cartas en grande, tus cinco cartas del año en abanico, tu Pokémon, tu energía, tu forma de coleccionar y tus meses, del color de tu energía.", "enlace": "/tu-2026" },
+     { "fecha": "2026-12-15", "tipo": "arreglo", "texto": "Las imágenes para historias de Instagram ya salen bien desde el iPhone: el fondo va desenfocado, en vez de una segunda copia de la imagen detrás.", "enlace": "/tu-2026" },
 -- 
 2.43.0
 
