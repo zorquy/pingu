@@ -786,3 +786,8 @@
   anterior lo dice `cambiosDesde` en una franja, con lo de antes tachado. Una
   cosa nueva que se proponga (un dato del trato) sale también como línea aquí y
   en `cambiosDesde`, o la otra persona no se entera de que la cambiaste.
+
+- **«La doy» es el mismo `cambio` que Editar** (tanda 1582). El botón de la ficha
+  (`#cmDoy`) no guarda nada aparte: escribe `user_collection.cambio` de cada línea, con
+  el tope de su cantidad. Si algún día se cambia cómo se da una carta, se cambia en los
+  dos sitios a la vez, o «Las que doy», Cruces y el Mercado dirán otra cosa que el botón.

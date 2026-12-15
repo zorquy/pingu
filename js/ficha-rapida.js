@@ -109,7 +109,12 @@ export async function abrirCartaDeEnlace(url, { luego = null } = {}) {
   if (d.open) d.scrollTop = 0
   else d.showModal()
   pintarMercado(carta)
-    .then(() => { if (luego === 'anadir' && mio === turno) document.getElementById('cmAnadir')?.click() })
+    .then(() => {
+      if (mio !== turno) return
+      if (luego === 'anadir') document.getElementById('cmAnadir')?.click()
+      // «La doy» desde el menú de mantener pulsada (1582).
+      if (luego === 'doy') document.getElementById('cmDoy')?.click()
+    })
     .catch((err) => showToast(err?.message || 'No se ha podido cargar el precio.', 'error'))
   return true
 }

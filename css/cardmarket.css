@@ -773,6 +773,20 @@ details[open] > .pv-gradeadas-cab::after { transform: rotate(-90deg); }
   height: 20px;
 }
 
+/* «La doy» (1582): verde con cuántas das, como el corazón se pone rosa. */
+.mc-ficha-doy { position: relative; }
+.mc-ficha-redondo.mc-ficha-doy[aria-pressed='true'] { border-color: var(--success); background: var(--success); color: var(--bg); }
+.mc-doy-cuenta { position: absolute; top: -4px; right: -4px; display: grid; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--text); color: var(--bg); font-size: var(--t-2xs); font-weight: 800; line-height: 1; place-items: center; }
+.mc-doy-cuenta[hidden] { display: none; }
+.mc-doy-cabeza { display: flex; align-items: center; gap: var(--e-md); }
+.mc-doy-ico { display: grid; flex: none; width: 42px; height: 42px; border-radius: 50%; background: color-mix(in srgb, var(--success) 16%, transparent); color: var(--success); place-items: center; }
+.mc-doy-lista { display: grid; gap: var(--e-sm); }
+.mc-doy-fila { display: flex; align-items: center; gap: var(--e-md); padding: var(--e-sm) var(--e-md); border-radius: var(--radius-md); background: var(--bg); }
+.mc-doy-copia { display: grid; flex: 1; min-width: 0; }
+.mc-doy-copia small { color: var(--text-mid); font-size: var(--t-xs); }
+.mc-doy-n { min-width: 2ch; font-weight: 800; font-size: var(--t-lg); text-align: center; }
+.mc-doy-ninguna { justify-self: center; color: var(--pink); }
+
 .mc-paso,
 .mc-paso-centro {
   min-height: 56px;

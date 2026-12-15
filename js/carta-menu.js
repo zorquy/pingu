@@ -43,7 +43,7 @@ export async function abrirMenuDeCarta(enlace, { x = null, y = null } = {}) {
     <div class="cmenu-caja" role="menu" aria-label="Qué hacer con esta carta">
       ${img ? `<img class="cmenu-carta" src="${escapeHtml(img.currentSrc || img.src)}" alt="">` : ''}
       <div class="cmenu-lista">
-        ${session ? fila('anadir', 'Añadir a mi colección', icons.layers(18)) + fila('quiero', 'La quiero', icons.heart(18)) : ''}
+        ${session ? fila('anadir', 'Añadir a mi colección', icons.layers(18)) + fila('quiero', 'La quiero', icons.heart(18)) + fila('doy', 'La doy', icons.arrowLeftRight(18)) : ''}
         ${fila('compartir', 'Compartir', icons.share(18))}
         ${fila('ficha', 'Ver la ficha', icons.chevronRight(18))}
       </div>
@@ -86,8 +86,8 @@ export async function abrirMenuDeCarta(enlace, { x = null, y = null } = {}) {
     // (1388); «Añadir» sí abre la ficha rápida con su hoja.
     if (accion === 'ficha' && url.searchParams.get('ver') === 'buscar') {
       location.href = enlace.href
-    } else if (accion === 'ficha' || accion === 'anadir') {
-      const ok = await abrirCartaDeEnlace(url, { luego: accion === 'anadir' ? 'anadir' : null }).catch(() => false)
+    } else if (accion === 'ficha' || accion === 'anadir' || accion === 'doy') {
+      const ok = await abrirCartaDeEnlace(url, { luego: accion === 'ficha' ? null : accion }).catch(() => false)
       if (!ok) location.href = enlace.href
     } else if (accion === 'compartir') {
       const titulo = enlace.textContent.trim().split('\n')[0] || 'Una carta en PokeDoc'

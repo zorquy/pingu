@@ -213,7 +213,7 @@ function montarAcciones(carta, sesion, { idiomas, variantes, seSabe = true, esta
   if (!figura || $('cartaAcciones')) return
   const volver = `/auth.html?volver=${encodeURIComponent(location.pathname)}`
   const buscarla = `/mi-coleccion?ver=buscar&q=${encodeURIComponent(nombreDeCarta(carta) || carta.name || '')}`
-  const redondos = `<span class="carta-redondos">${sesion ? `<button type="button" class="mc-ficha-redondo mc-ficha-quiero hidden" id="cmQuiero" aria-pressed="false" title="La quiero"><i aria-hidden="true">${laQuiero.corazon(20)}</i><span class="sr-only">La quiero</span></button>` : ''}<button type="button" class="mc-ficha-redondo" id="cmCompartir" title="Compartir" aria-label="Compartir la carta"><i aria-hidden="true">${icons.share(20)}</i></button></span>`
+  const redondos = `<span class="carta-redondos">${sesion ? `<button type="button" class="mc-ficha-redondo mc-ficha-quiero hidden" id="cmQuiero" aria-pressed="false" title="La quiero"><i aria-hidden="true">${laQuiero.corazon(20)}</i><span class="sr-only">La quiero</span></button>` : ''}${sesion ? `<button type="button" class="mc-ficha-redondo mc-ficha-doy hidden" id="cmDoy" aria-pressed="false" title="La doy"><i aria-hidden="true">${icons.arrowLeftRight(20)}</i><b class="mc-doy-cuenta" hidden></b><span class="sr-only">La doy</span></button>` : ''}<button type="button" class="mc-ficha-redondo" id="cmCompartir" title="Compartir" aria-label="Compartir la carta"><i aria-hidden="true">${icons.share(20)}</i></button></span>`
   figura.insertAdjacentHTML('beforeend', sesion
     ? `<div class="carta-acciones mc-sin-copias" id="cartaAcciones" data-esperando>
         <span class="carta-pasos">
@@ -301,6 +301,7 @@ function montarAcciones(carta, sesion, { idiomas, variantes, seSabe = true, esta
     $('cmAnadirOtra')?.classList.toggle('hidden', !con)
     const tienes = $('cmTienes')
     if (tienes) tienes.textContent = con ? `Tienes ${n}` : ''
+    pintarDoy($('cmDoy'), mias)
     const mas = $('cmAnadir')
     mas.setAttribute('aria-label', con ? 'Una copia más, igual que la tuya' : 'Añadir a mi colección')
     mas.title = con ? 'Una copia más, igual que la tuya' : 'Añadir a mi colección'
@@ -356,6 +357,38 @@ function montarAcciones(carta, sesion, { idiomas, variantes, seSabe = true, esta
   $('cmAnadir').addEventListener('click', () => (laQueSuma() ? pasar(1) : abrir()))
   $('cmMenos').addEventListener('click', () => pasar(-1))
   $('cmAnadirOtra').addEventListener('click', abrir)
+  // «La doy» (1582): sin copias, añadir ya dándola; con una que aún no das, un toque y
+  // la das (con Deshacer); con varias o si ya la das, «¿Cuáles das?».
+  $('cmDoy')?.addEventListener('click', async () => {
+    await tengoListo
+    if (!mias.length) return abrirAnadir(carta, sesion, { idiomas, variantes, seSabe, mias, alGuardar: refrescarTengo, darla: true })
+    const dadas = mias.reduce((a, l) => a + (Number(l.cambio) || 0), 0)
+    if (mias.length === 1 && !dadas) {
+      const l = mias[0]
+      l.cambio = 1
+      pintarDoy($('cmDoy'), mias)
+      try {
+        await actualizar(l.id, { cambio: 1 })
+      } catch (err) {
+        showToast(err.message || 'No se ha podido guardar.', 'error')
+        return refrescarTengo()
+      }
+      const { avisoConDeshacer } = await import('./mi-coleccion/deshacer.js')
+      avisoConDeshacer({
+        html: `<span><b>La das</b> · 1 copia (${escapeHtml(copiaCorta(l))})</span>`,
+        alDeshacer: async () => {
+          try { await actualizar(l.id, { cambio: 0 }) } catch (err) { showToast(err.message || 'No se ha podido deshacer.', 'error') }
+          await refrescarTengo()
+        },
+      })
+      return refrescarTengo()
+    }
+    abrirCualesDas(carta, mias, refrescarTengo)
+  })
+  if (location.hash === '#doy') {
+    history.replaceState(null, '', location.pathname + location.search)
+    tengoListo.finally(() => $('cmDoy')?.click())
+  }
   if (location.hash === '#anadir') {
     history.replaceState(null, '', location.pathname + location.search)
     tengoListo.finally(abrir)
@@ -376,9 +409,11 @@ function chipsDeAnadir(idiomas, puesto) {
 }
 const idiomaDeLaHoja = () => $('cmAdIdiomas').querySelector('.mc-idioma-chip.activo')?.dataset.idioma || idiomasDeLaHoja[0]?.id
 const repintarIdiomas = () => { $('cmAdIdiomas').innerHTML = chipsDeAnadir(idiomasDeLaHoja, idiomaDeLaHoja()) }
+// Si la hoja se abrió desde «La doy» (1582), el botón dice que la añades dándola.
+let anadirDandola = false
 function rotularGuardarCarta() {
   const n = Math.max(1, Math.min(999, Math.round(Number($('cmAdCantidad')?.value) || 1)))
-  $('cmAdGuardar').textContent = `Añadir ${n} ${n === 1 ? 'copia' : 'copias'}`
+  $('cmAdGuardar').textContent = anadirDandola ? (n === 1 ? 'Añadir y darla' : `Añadir ${n} y darlas`) : `Añadir ${n} ${n === 1 ? 'copia' : 'copias'}`
 }
 function dialogoDeAnadir() {
   let d = $('cmAdDialogo')
@@ -452,8 +487,9 @@ function aplicarVersionesDeLaHoja() {
   repintarIdiomas()
 }
 
-function abrirAnadir(carta, sesion, { idiomas, variantes, seSabe = true, mias, alGuardar }) {
+function abrirAnadir(carta, sesion, { idiomas, variantes, seSabe = true, mias, alGuardar, darla = false }) {
   const d = dialogoDeAnadir()
+  anadirDandola = darla
   const set = carta.tcg_sets || null
   const escaneo = atributosDeEscaneo(cadenaDeEscaneo(carta, set?.tcg_online_code))
   $('cmAdCarta').innerHTML = escaneo ? `<img ${escaneo} alt="" width="245" height="342" loading="eager" />` : ''
@@ -505,6 +541,8 @@ function abrirAnadir(carta, sesion, { idiomas, variantes, seSabe = true, mias, a
       variante: $('cmAdVariante').value || 'normal',
       cantidad: Math.max(1, Math.min(999, Math.round(Number($('cmAdCantidad').value) || 1))),
     }
+    // Desde «La doy» (1582): entra ya dándola, todas las copias que añades.
+    if (darla) linea.cambio = linea.cantidad
     // Lo que pagaste, solo si lo has escrito: un cero no es «no lo sé».
     const pagado = Number(String($('cmAdCompra').value || '').replace(',', '.'))
     if (Number.isFinite(pagado) && pagado > 0) linea.precio_compra = pagado
@@ -512,7 +550,7 @@ function abrirAnadir(carta, sesion, { idiomas, variantes, seSabe = true, mias, a
       const nueva = await anadir(sesion.user.id, linea, carta.market || MERCADO)
       recordarIdioma(idioma)
       d.close()
-      showToast(`${nombreDeCarta(carta)} añadida en ${idiomaDe(nueva.idioma).nombre.toLowerCase()}${deseosTachadosPor(nueva).length ? ' · sale de «La quiero»' : ''}.`, 'success')
+      showToast(`${nombreDeCarta(carta)} añadida en ${idiomaDe(nueva.idioma).nombre.toLowerCase()}${darla ? ' · ya la das' : ''}${deseosTachadosPor(nueva).length ? ' · sale de «La quiero»' : ''}.`, 'success')
       await alGuardar()
     } catch (err) {
       showToast(err.message, 'error')
@@ -552,4 +590,90 @@ async function pintarQuienLaDa(carta) {
   } catch {
     // Sin migración o sin red: la ficha se queda como estaba.
   }
+}
+
+// ── «La doy» (1582) ──
+// Una copia en corto: «ES · NM» y la versión si no es la normal.
+function copiaCorta(l) {
+  const v = l.variante && l.variante !== 'normal' ? varianteDe(l.variante)?.nombre || l.variante : ''
+  return [String(l.idioma || '').toUpperCase(), l.estado, v].filter(Boolean).join(' · ')
+}
+
+function pintarDoy(boton, mias) {
+  if (!boton) return
+  const dadas = (mias || []).reduce((a, l) => a + (Number(l.cambio) || 0), 0)
+  boton.classList.remove('hidden')
+  boton.setAttribute('aria-pressed', String(dadas > 0))
+  boton.title = dadas ? `La das (${dadas})` : 'La doy'
+  const cuenta = boton.querySelector('.mc-doy-cuenta')
+  if (cuenta) { cuenta.hidden = !dadas; cuenta.textContent = dadas ? String(dadas) : '' }
+  const sr = boton.querySelector('.sr-only')
+  if (sr) sr.textContent = dadas ? `La das: ${dadas} ${dadas === 1 ? 'copia' : 'copias'}` : 'La doy'
+}
+
+// «¿Cuáles das?»: cada copia tuya con cuántas das (de 0 a las que tienes).
+function abrirCualesDas(carta, mias, alGuardar) {
+  let d = $('cmDoyDialogo')
+  if (!d) {
+    document.body.insertAdjacentHTML('beforeend', `
+      <dialog class="mc-bandeja mc-anadir-dialogo mc-doy-dialogo" id="cmDoyDialogo" aria-labelledby="cmDoyTitulo">
+        <form class="mc-ad-form" id="cmDoyForm">
+          <button type="button" class="mc-ad-tirador" id="cmDoyCerrar" aria-label="Cerrar"></button>
+          <div class="mc-doy-cabeza"><span class="mc-doy-ico" aria-hidden="true">${icons.arrowLeftRight(20)}</span><span><h2 class="mc-ad-nombre" id="cmDoyTitulo">¿Cuáles das?</h2><p class="mc-ad-set" id="cmDoySub"></p></span></div>
+          <div class="mc-doy-lista" id="cmDoyLista"></div>
+          <button type="submit" class="btn-primary mc-ad-guardar" id="cmDoyGuardar">Listo</button>
+          <button type="button" class="mc-enlace-chico mc-doy-ninguna" id="cmDoyNinguna">Ya no la doy</button>
+        </form>
+      </dialog>`)
+    d = $('cmDoyDialogo')
+    $('cmDoyCerrar').addEventListener('click', () => d.close())
+    d.addEventListener('click', (e) => { if (e.target === d) d.close() })
+  }
+  const n = mias.reduce((a, l) => a + (Number(l.cantidad) || 0), 0)
+  $('cmDoySub').textContent = `Tienes ${n} ${n === 1 ? 'copia' : 'copias'} de ${nombreDeCarta(carta)}`
+  const valores = new Map(mias.map((l) => [l.id, Math.min(Number(l.cambio) || 0, Number(l.cantidad) || 0)]))
+  const rotular = () => {
+    const total = [...valores.values()].reduce((a, b) => a + b, 0)
+    $('cmDoyGuardar').textContent = total ? `Listo · das ${total}` : 'Listo · no das ninguna'
+  }
+  $('cmDoyLista').innerHTML = mias.map((l) => `
+    <div class="mc-doy-fila" data-linea="${escapeHtml(String(l.id))}">
+      <span class="mc-doy-copia"><b>${escapeHtml(copiaCorta(l))}</b><small>tienes ${Number(l.cantidad) || 0}</small></span>
+      <span class="mc-contador-mando">
+        <button type="button" class="mc-contador-btn" data-doy="-1" aria-label="Dar una menos">−</button>
+        <output class="mc-doy-n">${valores.get(l.id)}</output>
+        <button type="button" class="mc-contador-btn" data-doy="1" aria-label="Dar una más">+</button>
+      </span>
+    </div>`).join('')
+  rotular()
+  $('cmDoyLista').onclick = (e) => {
+    const b = e.target.closest('[data-doy]')
+    if (!b) return
+    const fila = b.closest('[data-linea]')
+    const l = mias.find((x) => String(x.id) === fila.dataset.linea)
+    const v = Math.max(0, Math.min(Number(l.cantidad) || 0, valores.get(l.id) + Number(b.dataset.doy)))
+    valores.set(l.id, v)
+    fila.querySelector('.mc-doy-n').textContent = String(v)
+    rotular()
+  }
+  const guardar = async () => {
+    $('cmDoyGuardar').disabled = true
+    try {
+      for (const l of mias) {
+        const v = valores.get(l.id)
+        if (v !== (Number(l.cambio) || 0)) await actualizar(l.id, { cambio: v })
+      }
+      d.close()
+      const total = [...valores.values()].reduce((a, b) => a + b, 0)
+      showToast(total ? `La das: ${total} ${total === 1 ? 'copia' : 'copias'}. Sale en «Las que doy» y en Cruces.` : 'Ya no la das.', 'success')
+      await alGuardar()
+    } catch (err) {
+      showToast(err.message || 'No se ha podido guardar.', 'error')
+    } finally {
+      $('cmDoyGuardar').disabled = false
+    }
+  }
+  $('cmDoyForm').onsubmit = (e) => { e.preventDefault(); guardar() }
+  $('cmDoyNinguna').onclick = () => { for (const l of mias) valores.set(l.id, 0); guardar() }
+  if (!d.open) d.showModal()
 }

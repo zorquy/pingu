@@ -55231,6 +55231,27 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1582 — El botón «La doy»
+
+Marcar que das una carta eran tres pasos (abrir la carta, Editar, «la doy») y la gente
+se quejaba. Ahora la ficha (`js/carta-mercado.js`, `montarAcciones`, que usan /carta y la
+ficha rápida de Mi colección) lleva `#cmDoy` junto al corazón, solo con sesión.
+
+- **Qué guarda**: nada nuevo. Es `user_collection.cambio` (copias que das de esa línea,
+  ≤ cantidad), el mismo que Editar, así que «Las que doy», Cruces y el Mercado lo ven
+  igual.
+- **Un toque con una sola línea sin dar**: `actualizar(id, { cambio: 1 })` y aviso «La
+  das · 1 copia (ES · NM)» con Deshacer, que lo vuelve a 0.
+- **Sin copias**: `abrirAnadir(..., darla = true)`; la línea nueva va con `cambio =
+  cantidad` y el botón de guardar dice «Añadir y darla».
+- **Varias copias, o ya la das**: `abrirCualesDas` (`#cmDoyDialogo`), una fila por línea
+  con − / + topados en su cantidad; «Listo» guarda solo las que cambian; «Ya no la doy»
+  las pone todas a 0.
+- **`pintarDoy`**: `aria-pressed` y la chapita con el total que das.
+- **Menú de mantener pulsada** (`js/carta-menu.js`): fila «La doy», que abre la ficha
+  con `luego: 'doy'` y `ficha-rapida.js` pulsa `#cmDoy` al pintarla. `#doy` en la URL de
+  /carta hace lo mismo.
+
 ## Tanda 1581 — Los torneos «en la puerta»
 
 PINGU, con la Copa Tradeitto 2 (en persona, «Solo tú los apuntas»): «pone 0 de 32 plazas,

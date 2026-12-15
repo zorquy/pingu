@@ -4,6 +4,22 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-15 (820) — PINGU-Claude (1582 — El botón «La doy»)
+
+**Hecho**: en la ficha de una carta, un botón redondo «La doy» (flechas de cambiar)
+junto al corazón. Con una copia, un toque la da (aviso con Deshacer); si no la tienes,
+la hoja de añadir dice «Añadir y darla» y entra ya dándola; con varias, «¿Cuáles das?»
+con − / + por copia y «Ya no la doy». Verde con el número de copias que das. También en
+el menú de mantener pulsada una carta. Por dentro es el mismo `cambio` de siempre. Sin
+SQL.
+
+**Ficheros**: js/carta-mercado.js, js/ficha-rapida.js, js/carta-menu.js,
+css/cardmarket.css, normas/coleccion.md, SCHEMA.md, novedades.json. En `pruebas`:
+test-tanda-1582-pantalla.mjs (nuevo), test-tanda-1506-pantalla.mjs (el menú tiene 5
+filas).
+
+**Pendiente**: nada; sube con 1580 y 1581.
+
 ## 2026-12-15 (819) — PINGU-Claude (1581 — Los torneos «en la puerta»)
 
 **Hecho**: en los torneos en persona donde apunta el organizador, hasta el día ya no se
