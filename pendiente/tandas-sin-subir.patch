@@ -1,0 +1,495 @@
+From b819b31d8b970ae8f8772b92eaba307e785a2b53 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 15 Dec 2026 22:37:25 +0000
+Subject: [PATCH] =?UTF-8?q?1583:=20=C2=ABLa=20doy=C2=BB=20tambi=C3=A9n=20e?=
+ =?UTF-8?q?n=20la=20ficha=20de=20Mi=20colecci=C3=B3n?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+La 1582 lo puso solo en la ficha de /carta. La de Mi colección es otra
+y no lo tenía. La lógica común pasa a js/la-doy.js.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md          |  15 ++++++
+ SCHEMA.md            |  16 ++++++
+ css/mi-coleccion.css |   5 ++
+ js/carta-mercado.js  | 111 ++----------------------------------------
+ js/la-doy.js         | 113 +++++++++++++++++++++++++++++++++++++++++++
+ js/mi-coleccion.js   |  48 +++++++++++++++++-
+ mi-coleccion.html    |   1 +
+ normas/coleccion.md  |   6 +++
+ novedades.json       |   2 +-
+ 9 files changed, 207 insertions(+), 110 deletions(-)
+ create mode 100644 js/la-doy.js
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 8127583c..83f740b9 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,21 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-15 (821) — PINGU-Claude (1583 — «La doy» también en la ficha de Mi colección)
++
++**Hecho**: PINGU no veía el botón: la 1582 lo puso en la ficha de /carta, pero la de Mi
++colección (la que se abre desde Cartas, el álbum o Deseos) es otra (`mcEd*`). Ahora
++también lleva «La doy» junto al corazón, con lo mismo: un toque con una copia (y
++Deshacer), «¿Cuáles das?» con varias, «Añadir y darla» si no la tienes. La lógica común
++se ha mudado a `js/la-doy.js`, que usan las dos fichas. Escondido en modo tienda y en
++la colección de otra persona. Sin SQL.
++
++**Ficheros**: js/la-doy.js (nuevo), js/carta-mercado.js, js/mi-coleccion.js,
++mi-coleccion.html, css/mi-coleccion.css, normas/coleccion.md, SCHEMA.md. En `pruebas`:
++test-tanda-1582-pantalla.mjs (sección 6, Mi colección).
++
++**Pendiente**: subir cuando PINGU diga «sube».
++
+ ## 2026-12-15 (820) — PINGU-Claude (1582 — El botón «La doy»)
+ 
+ **Hecho**: en la ficha de una carta, un botón redondo «La doy» (flechas de cambiar)
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 2df8e7a6..74ca2d36 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55231,6 +55231,22 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
+ canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
+ jugadores con la migración 1438 en el PostgreSQL local.
+ 
++## Tanda 1583 — «La doy» también en la ficha de Mi colección
++
++La ficha de Mi colección no es la de /carta: es el diálogo `#mcEditor` con sus propios
++redondos (`#mcEdQuiero`, `#mcEdCompartir`), y ahí faltaba el botón. Ahora `#mcEdDoy` va
++entre los dos. Lo común (`pintarDoy`, `darUna`, `abrirCualesDas`, `copiaCorta`) vive en
++`js/la-doy.js`; cada ficha le pasa su `guardar(linea, cuantas)`:
++
++- /carta: `actualizar` y vuelve a leer las líneas (`refrescarTengo`).
++- Mi colección: `datos.actualizar` + `cambiarLinea` (su lista en memoria), pone el mismo
++  número en `#mcEdCambio` si esa línea está abierta, y `repintar()`.
++
++Sin copias, Mi colección usa su propia hoja de añadir con `anadir.darla = true`: el botón
++dice «Añadir y darla» y la línea va con `cambio = cantidad`. `pintarDoyDeFicha(id)` se
++llama al abrir la ficha y tras guardar el editor. En modo tienda y en la colección de
++otra persona el botón no sale.
++
+ ## Tanda 1582 — El botón «La doy»
+ 
+ Marcar que das una carta eran tres pasos (abrir la carta, Editar, «la doy») y la gente
+diff --git a/css/mi-coleccion.css b/css/mi-coleccion.css
+index 6a6fccc2..81d26584 100644
+--- a/css/mi-coleccion.css
++++ b/css/mi-coleccion.css
+@@ -14926,3 +14926,8 @@ dialog[data-unico] [data-hoja] > h3 { display: none; }
+   background: var(--acento);
+   color: var(--acento-texto);
+ }
++
++/* «La doy» en la ficha (1583): en el móvil los redondos llevan fondo de cristal; el
++   que ya das, verde como en /carta. Y nada de darla en modo tienda. */
++.mc-editor .mc-ficha-flotan .mc-ficha-doy[aria-pressed='true'] { background: var(--success); color: var(--bg); border-color: var(--success); }
++body[data-tienda] #mcEdDoy { display: none; }
+diff --git a/js/carta-mercado.js b/js/carta-mercado.js
+index 4056fdb5..80c20a41 100644
+--- a/js/carta-mercado.js
++++ b/js/carta-mercado.js
+@@ -19,6 +19,7 @@ import { precioDeFila, precioParaIdioma, idiomasParaAnadirEn, versionesDeLosIdio
+ import { idiomasDeSet, reglasDeVersiones, sinReglas, hayReglas } from './idiomas-de-set.js'
+ import { engancharAvisos } from './avisos-precio.js'
+ import * as laQuiero from './la-quiero.js'
++import { pintarDoy, darUna, abrirCualesDas } from './la-doy.js'
+ import { deseosDeCarta } from './mi-coleccion/cambios.js'
+ import { supabase } from './supabase.js'
+ import { variantesDeCarta, versionDeVariante, TODAS, seSabenVariantes, corregirVersionesImposibles } from './mi-coleccion/variantes.js'
+@@ -363,27 +364,9 @@ function montarAcciones(carta, sesion, { idiomas, variantes, seSabe = true, esta
+     await tengoListo
+     if (!mias.length) return abrirAnadir(carta, sesion, { idiomas, variantes, seSabe, mias, alGuardar: refrescarTengo, darla: true })
+     const dadas = mias.reduce((a, l) => a + (Number(l.cambio) || 0), 0)
+-    if (mias.length === 1 && !dadas) {
+-      const l = mias[0]
+-      l.cambio = 1
+-      pintarDoy($('cmDoy'), mias)
+-      try {
+-        await actualizar(l.id, { cambio: 1 })
+-      } catch (err) {
+-        showToast(err.message || 'No se ha podido guardar.', 'error')
+-        return refrescarTengo()
+-      }
+-      const { avisoConDeshacer } = await import('./mi-coleccion/deshacer.js')
+-      avisoConDeshacer({
+-        html: `<span><b>La das</b> · 1 copia (${escapeHtml(copiaCorta(l))})</span>`,
+-        alDeshacer: async () => {
+-          try { await actualizar(l.id, { cambio: 0 }) } catch (err) { showToast(err.message || 'No se ha podido deshacer.', 'error') }
+-          await refrescarTengo()
+-        },
+-      })
+-      return refrescarTengo()
+-    }
+-    abrirCualesDas(carta, mias, refrescarTengo)
++    const guardar = (l, v) => { l.cambio = v; pintarDoy($('cmDoy'), mias); return actualizar(l.id, { cambio: v }) }
++    if (mias.length === 1 && !dadas) return darUna(mias[0], { guardar, alCambiar: refrescarTengo })
++    abrirCualesDas(carta, mias, { guardar: (l, v) => actualizar(l.id, { cambio: v }), alCambiar: refrescarTengo })
+   })
+   if (location.hash === '#doy') {
+     history.replaceState(null, '', location.pathname + location.search)
+@@ -591,89 +574,3 @@ async function pintarQuienLaDa(carta) {
+     // Sin migración o sin red: la ficha se queda como estaba.
+   }
+ }
+-
+-// ── «La doy» (1582) ──
+-// Una copia en corto: «ES · NM» y la versión si no es la normal.
+-function copiaCorta(l) {
+-  const v = l.variante && l.variante !== 'normal' ? varianteDe(l.variante)?.nombre || l.variante : ''
+-  return [String(l.idioma || '').toUpperCase(), l.estado, v].filter(Boolean).join(' · ')
+-}
+-
+-function pintarDoy(boton, mias) {
+-  if (!boton) return
+-  const dadas = (mias || []).reduce((a, l) => a + (Number(l.cambio) || 0), 0)
+-  boton.classList.remove('hidden')
+-  boton.setAttribute('aria-pressed', String(dadas > 0))
+-  boton.title = dadas ? `La das (${dadas})` : 'La doy'
+-  const cuenta = boton.querySelector('.mc-doy-cuenta')
+-  if (cuenta) { cuenta.hidden = !dadas; cuenta.textContent = dadas ? String(dadas) : '' }
+-  const sr = boton.querySelector('.sr-only')
+-  if (sr) sr.textContent = dadas ? `La das: ${dadas} ${dadas === 1 ? 'copia' : 'copias'}` : 'La doy'
+-}
+-
+-// «¿Cuáles das?»: cada copia tuya con cuántas das (de 0 a las que tienes).
+-function abrirCualesDas(carta, mias, alGuardar) {
+-  let d = $('cmDoyDialogo')
+-  if (!d) {
+-    document.body.insertAdjacentHTML('beforeend', `
+-      <dialog class="mc-bandeja mc-anadir-dialogo mc-doy-dialogo" id="cmDoyDialogo" aria-labelledby="cmDoyTitulo">
+-        <form class="mc-ad-form" id="cmDoyForm">
+-          <button type="button" class="mc-ad-tirador" id="cmDoyCerrar" aria-label="Cerrar"></button>
+-          <div class="mc-doy-cabeza"><span class="mc-doy-ico" aria-hidden="true">${icons.arrowLeftRight(20)}</span><span><h2 class="mc-ad-nombre" id="cmDoyTitulo">¿Cuáles das?</h2><p class="mc-ad-set" id="cmDoySub"></p></span></div>
+-          <div class="mc-doy-lista" id="cmDoyLista"></div>
+-          <button type="submit" class="btn-primary mc-ad-guardar" id="cmDoyGuardar">Listo</button>
+-          <button type="button" class="mc-enlace-chico mc-doy-ninguna" id="cmDoyNinguna">Ya no la doy</button>
+-        </form>
+-      </dialog>`)
+-    d = $('cmDoyDialogo')
+-    $('cmDoyCerrar').addEventListener('click', () => d.close())
+-    d.addEventListener('click', (e) => { if (e.target === d) d.close() })
+-  }
+-  const n = mias.reduce((a, l) => a + (Number(l.cantidad) || 0), 0)
+-  $('cmDoySub').textContent = `Tienes ${n} ${n === 1 ? 'copia' : 'copias'} de ${nombreDeCarta(carta)}`
+-  const valores = new Map(mias.map((l) => [l.id, Math.min(Number(l.cambio) || 0, Number(l.cantidad) || 0)]))
+-  const rotular = () => {
+-    const total = [...valores.values()].reduce((a, b) => a + b, 0)
+-    $('cmDoyGuardar').textContent = total ? `Listo · das ${total}` : 'Listo · no das ninguna'
+-  }
+-  $('cmDoyLista').innerHTML = mias.map((l) => `
+-    <div class="mc-doy-fila" data-linea="${escapeHtml(String(l.id))}">
+-      <span class="mc-doy-copia"><b>${escapeHtml(copiaCorta(l))}</b><small>tienes ${Number(l.cantidad) || 0}</small></span>
+-      <span class="mc-contador-mando">
+-        <button type="button" class="mc-contador-btn" data-doy="-1" aria-label="Dar una menos">−</button>
+-        <output class="mc-doy-n">${valores.get(l.id)}</output>
+-        <button type="button" class="mc-contador-btn" data-doy="1" aria-label="Dar una más">+</button>
+-      </span>
+-    </div>`).join('')
+-  rotular()
+-  $('cmDoyLista').onclick = (e) => {
+-    const b = e.target.closest('[data-doy]')
+-    if (!b) return
+-    const fila = b.closest('[data-linea]')
+-    const l = mias.find((x) => String(x.id) === fila.dataset.linea)
+-    const v = Math.max(0, Math.min(Number(l.cantidad) || 0, valores.get(l.id) + Number(b.dataset.doy)))
+-    valores.set(l.id, v)
+-    fila.querySelector('.mc-doy-n').textContent = String(v)
+-    rotular()
+-  }
+-  const guardar = async () => {
+-    $('cmDoyGuardar').disabled = true
+-    try {
+-      for (const l of mias) {
+-        const v = valores.get(l.id)
+-        if (v !== (Number(l.cambio) || 0)) await actualizar(l.id, { cambio: v })
+-      }
+-      d.close()
+-      const total = [...valores.values()].reduce((a, b) => a + b, 0)
+-      showToast(total ? `La das: ${total} ${total === 1 ? 'copia' : 'copias'}. Sale en «Las que doy» y en Cruces.` : 'Ya no la das.', 'success')
+-      await alGuardar()
+-    } catch (err) {
+-      showToast(err.message || 'No se ha podido guardar.', 'error')
+-    } finally {
+-      $('cmDoyGuardar').disabled = false
+-    }
+-  }
+-  $('cmDoyForm').onsubmit = (e) => { e.preventDefault(); guardar() }
+-  $('cmDoyNinguna').onclick = () => { for (const l of mias) valores.set(l.id, 0); guardar() }
+-  if (!d.open) d.showModal()
+-}
+diff --git a/js/la-doy.js b/js/la-doy.js
+new file mode 100644
+index 00000000..71738345
+--- /dev/null
++++ b/js/la-doy.js
+@@ -0,0 +1,113 @@
++// «La doy» (1582, y en la ficha de Mi colección desde la 1583): lo que comparten
++// el botón de /carta y el de la ficha de Mi colección. Quien llama dice cómo se
++// guarda (`guardar(linea, cuantas)` devuelve la línea nueva), porque Mi colección
++// lleva su propia lista en memoria y /carta no.
++import { escapeHtml } from './app.js'
++import { icons } from './icons.js'
++import { showToast } from './toast.js'
++import { nombreDeCarta } from './catalogo-series.js'
++import { varianteDe } from './cardmarket.js'
++
++export function copiaCorta(l) {
++  const v = l.variante && l.variante !== 'normal' ? varianteDe(l.variante)?.nombre || l.variante : ''
++  return [String(l.idioma || '').toUpperCase(), l.estado, v].filter(Boolean).join(' · ')
++}
++
++export function pintarDoy(boton, mias) {
++  if (!boton) return
++  const dadas = (mias || []).reduce((a, l) => a + (Number(l.cambio) || 0), 0)
++  boton.classList.remove('hidden')
++  boton.setAttribute('aria-pressed', String(dadas > 0))
++  boton.title = dadas ? `La das (${dadas})` : 'La doy'
++  const cuenta = boton.querySelector('.mc-doy-cuenta')
++  if (cuenta) { cuenta.hidden = !dadas; cuenta.textContent = dadas ? String(dadas) : '' }
++  const sr = boton.querySelector('.sr-only')
++  if (sr) sr.textContent = dadas ? `La das: ${dadas} ${dadas === 1 ? 'copia' : 'copias'}` : 'La doy'
++}
++
++// Una sola copia que aún no das: un toque, y el aviso con Deshacer.
++export async function darUna(l, { guardar, alCambiar }) {
++  try {
++    await guardar(l, 1)
++  } catch (err) {
++    showToast(err.message || 'No se ha podido guardar.', 'error')
++    return alCambiar()
++  }
++  await alCambiar()
++  const { avisoConDeshacer } = await import('./mi-coleccion/deshacer.js')
++  avisoConDeshacer({
++    html: `<span><b>La das</b> · 1 copia (${escapeHtml(copiaCorta(l))})</span>`,
++    alDeshacer: async () => {
++      try { await guardar(l, 0) } catch (err) { showToast(err.message || 'No se ha podido deshacer.', 'error') }
++      await alCambiar()
++    },
++  })
++}
++
++// «¿Cuáles das?»: cada copia tuya con cuántas das (de 0 a las que tienes).
++export function abrirCualesDas(carta, mias, { guardar, alCambiar }) {
++  const $ = (id) => document.getElementById(id)
++  let d = $('cmDoyDialogo')
++  if (!d) {
++    document.body.insertAdjacentHTML('beforeend', `
++      <dialog class="mc-bandeja mc-anadir-dialogo mc-doy-dialogo" id="cmDoyDialogo" aria-labelledby="cmDoyTitulo">
++        <form class="mc-ad-form" id="cmDoyForm">
++          <button type="button" class="mc-ad-tirador" id="cmDoyCerrar" aria-label="Cerrar"></button>
++          <div class="mc-doy-cabeza"><span class="mc-doy-ico" aria-hidden="true">${icons.arrowLeftRight(20)}</span><span><h2 class="mc-ad-nombre" id="cmDoyTitulo">¿Cuáles das?</h2><p class="mc-ad-set" id="cmDoySub"></p></span></div>
++          <div class="mc-doy-lista" id="cmDoyLista"></div>
++          <button type="submit" class="btn-primary mc-ad-guardar" id="cmDoyGuardar">Listo</button>
++          <button type="button" class="mc-enlace-chico mc-doy-ninguna" id="cmDoyNinguna">Ya no la doy</button>
++        </form>
++      </dialog>`)
++    d = $('cmDoyDialogo')
++    $('cmDoyCerrar').addEventListener('click', () => d.close())
++    d.addEventListener('click', (e) => { if (e.target === d) d.close() })
++  }
++  const n = mias.reduce((a, l) => a + (Number(l.cantidad) || 0), 0)
++  $('cmDoySub').textContent = `Tienes ${n} ${n === 1 ? 'copia' : 'copias'} de ${nombreDeCarta(carta)}`
++  const valores = new Map(mias.map((l) => [l.id, Math.min(Number(l.cambio) || 0, Number(l.cantidad) || 0)]))
++  const rotular = () => {
++    const total = [...valores.values()].reduce((a, b) => a + b, 0)
++    $('cmDoyGuardar').textContent = total ? `Listo · das ${total}` : 'Listo · no das ninguna'
++  }
++  $('cmDoyLista').innerHTML = mias.map((l) => `
++    <div class="mc-doy-fila" data-linea="${escapeHtml(String(l.id))}">
++      <span class="mc-doy-copia"><b>${escapeHtml(copiaCorta(l))}</b><small>tienes ${Number(l.cantidad) || 0}</small></span>
++      <span class="mc-contador-mando">
++        <button type="button" class="mc-contador-btn" data-doy="-1" aria-label="Dar una menos">−</button>
++        <output class="mc-doy-n">${valores.get(l.id)}</output>
++        <button type="button" class="mc-contador-btn" data-doy="1" aria-label="Dar una más">+</button>
++      </span>
++    </div>`).join('')
++  rotular()
++  $('cmDoyLista').onclick = (e) => {
++    const b = e.target.closest('[data-doy]')
++    if (!b) return
++    const fila = b.closest('[data-linea]')
++    const l = mias.find((x) => String(x.id) === fila.dataset.linea)
++    const v = Math.max(0, Math.min(Number(l.cantidad) || 0, valores.get(l.id) + Number(b.dataset.doy)))
++    valores.set(l.id, v)
++    fila.querySelector('.mc-doy-n').textContent = String(v)
++    rotular()
++  }
++  const listo = async () => {
++    $('cmDoyGuardar').disabled = true
++    try {
++      for (const l of mias) {
++        const v = valores.get(l.id)
++        if (v !== (Number(l.cambio) || 0)) await guardar(l, v)
++      }
++      d.close()
++      const total = [...valores.values()].reduce((a, b) => a + b, 0)
++      showToast(total ? `La das: ${total} ${total === 1 ? 'copia' : 'copias'}. Sale en «Las que doy» y en Cruces.` : 'Ya no la das.', 'success')
++      await alCambiar()
++    } catch (err) {
++      showToast(err.message || 'No se ha podido guardar.', 'error')
++    } finally {
++      $('cmDoyGuardar').disabled = false
++    }
++  }
++  $('cmDoyForm').onsubmit = (e) => { e.preventDefault(); listo() }
++  $('cmDoyNinguna').onclick = () => { for (const l of mias) valores.set(l.id, 0); listo() }
++  if (!d.open) d.showModal()
++}
+diff --git a/js/mi-coleccion.js b/js/mi-coleccion.js
+index ece969ac..6917638e 100644
+--- a/js/mi-coleccion.js
++++ b/js/mi-coleccion.js
+@@ -34,6 +34,7 @@ import { tiendaRecordada, recordarTienda } from './tienda-puertas.js'
+ import { engancharAvisos, abrirAviso } from './avisos-precio.js'
+ // «La quiero» (751): el corazón de la ficha.
+ import * as laQuiero from './la-quiero.js'
++import { pintarDoy, darUna, abrirCualesDas } from './la-doy.js'
+ import { preguntarIdioma } from './idioma-deseo.js'
+ import * as albumes from './mi-coleccion/albumes.js'
+ import { gruposDeEstanteria } from './mi-coleccion/estanteria.js'
+@@ -215,7 +216,7 @@ function idiomaDeLaVista() {
+   return (lista.find((i) => i.id === vista) || lista[0])?.id
+ }
+ 
+-const anadir = { carta: null, variante: null, base: null, idiomas: null, reglas: sinReglas() }
++const anadir = { carta: null, variante: null, base: null, idiomas: null, reglas: sinReglas(), darla: false }
+ 
+ const cartasDeFuera = new Map()
+ const preciosDeFuera = new Map()
+@@ -239,6 +240,7 @@ function abrirAnadir(cardId, variante = null, base = null) {
+   anadir.carta = c
+   anadir.variante = variante
+   anadir.base = base
++  anadir.darla = false
+   anadir.reglas = sinReglas()
+   const d = $('mcAnadirDialogo')
+   pintarCartaDeAnadir(variante)
+@@ -327,7 +329,7 @@ function prepararAnadir() {
+ // El botón dice lo que va a hacer (712): «Añadir 3 copias», no «Guardar».
+ function rotularGuardar() {
+   const n = Math.max(1, Math.min(999, Math.round(Number($('mcAdCantidad')?.value) || 1)))
+-  $('mcAdGuardar').textContent = modoTienda ? `Añadir ${n} al stock` : `Añadir ${n} ${n === 1 ? 'copia' : 'copias'}`
++  $('mcAdGuardar').textContent = modoTienda ? `Añadir ${n} al stock` : anadir.darla ? (n === 1 ? 'Añadir y darla' : `Añadir ${n} y darlas`) : `Añadir ${n} ${n === 1 ? 'copia' : 'copias'}`
+ }
+ 
+ function pintarIdiomasDeAnadir(idiomas, puesto) {
+@@ -359,6 +361,8 @@ async function guardarAnadir(e) {
+     variante: $('mcAdVariante').value,
+     cantidad: Math.max(1, Math.min(999, Math.round(Number($('mcAdCantidad').value) || 1))),
+   }
++  // «La doy» sin tenerla (1583): entra ya dándola entera.
++  if (anadir.darla && !modoTienda) linea.cambio = linea.cantidad
+   // Gradeada (1234): la etiqueta de la cápsula, y el estado NM (no aplica).
+   const gradeo = modoTienda ? anadir.gradeo?.valor() : null
+   if (gradeo) Object.assign(linea, { gradeo, estado: 'NM' })
+@@ -521,6 +525,17 @@ function pintarAccionesDeFicha(l) {
+   const aviso = $('mcEdAviso')
+   if (aviso) aviso.dataset.aviso = l.card_id || ''
+   pintarLoseta(l.card_id || null)
++  pintarDoyDeFicha(l.card_id || null)
++}
++
++// «La doy» de la ficha (1583): las copias de la carta abierta, de todos los idiomas.
++const lineasDeLaCartaAbierta = (id = cartaAbierta) => (id ? lineasDeTodas().filter((x) => x.card_id === id) : [])
++function pintarDoyDeFicha(id = cartaAbierta) {
++  const b = $('mcEdDoy')
++  if (!b) return
++  if (!esMia || !sesion || modoTienda || !id) { b.classList.add('hidden'); return }
++  b.dataset.carta = id
++  pintarDoy(b, lineasDeLaCartaAbierta(id))
+ }
+ 
+ // La línea que la ficha tiene abierta, o null si es una carta que no tienes.
+@@ -1902,6 +1917,7 @@ async function guardarEditor({ retardo = 0 } = {}) {
+     }
+     const nueva = await datos.actualizar(id, cambios)
+     cambiarLinea(id, nueva)
++    pintarDoyDeFicha()
+     if (aviso) {
+       aviso.textContent = 'Guardado'
+       aviso.classList.add('visible')
+@@ -4216,6 +4232,34 @@ function enganchar() {
+     if (pestania === 'quiero') void abrirQuiero()
+   })
+ 
++  // «La doy» (1583): lo mismo que el botón de /carta, con la lista de aquí.
++  $('mcEdDoy')?.addEventListener('click', () => {
++    if (sesion?.local) return pedirCuenta('marcar las cartas que das')
++    const id = $('mcEdDoy').dataset.carta || cartaAbierta
++    if (!id) return
++    const mias = lineasDeLaCartaAbierta(id)
++    if (!mias.length) {
++      abrirAnadir(id, versionDeLaFicha)
++      anadir.darla = true
++      rotularGuardar()
++      return
++    }
++    const guardar = async (l, v) => {
++      const nueva = await datos.actualizar(l.id, { cambio: v })
++      cambiarLinea(l.id, nueva)
++      if ($('mcEditor').dataset.linea === l.id) $('mcEdCambio').value = String(v)
++      return nueva
++    }
++    const alCambiar = () => { pintarDoyDeFicha(id); repintar() }
++    const dadas = mias.reduce((a, l) => a + (Number(l.cambio) || 0), 0)
++    if (mias.length === 1 && !dadas) {
++      mias[0].cambio = 1
++      pintarDoy($('mcEdDoy'), mias)
++      return darUna(mias[0], { guardar, alCambiar })
++    }
++    abrirCualesDas(cartaPorId(id) || { id }, mias, { guardar, alCambiar })
++  })
++
+   // Cómo la quieres (1064): la fila de la ficha abre la ventana del corazón.
+   $('mcEdDeseos')?.addEventListener('click', (e) => {
+     const b = e.target.closest('[data-cambiar-deseo-ficha]')
+diff --git a/mi-coleccion.html b/mi-coleccion.html
+index be8d0957..742ab456 100644
+--- a/mi-coleccion.html
++++ b/mi-coleccion.html
+@@ -1707,6 +1707,7 @@
+           </div>
+           <div class="mc-ficha-flotan">
+             <button type="button" class="mc-ficha-redondo mc-ficha-quiero hidden" id="mcEdQuiero" aria-pressed="false" title="La quiero"><i aria-hidden="true" data-icono-quiero></i><span class="sr-only">La quiero</span></button>
++            <button type="button" class="mc-ficha-redondo mc-ficha-doy hidden" id="mcEdDoy" aria-pressed="false" title="La doy"><i aria-hidden="true" data-icono="arrowLeftRight"></i><b class="mc-doy-cuenta" hidden></b><span class="sr-only">La doy</span></button>
+             <button type="button" class="mc-ficha-redondo" id="mcEdCompartir" title="Compartir" aria-label="Compartir la carta"><i aria-hidden="true" data-icono="share"></i></button>
+           </div>
+         </div>
+diff --git a/normas/coleccion.md b/normas/coleccion.md
+index 9e67f8bd..4bdb90a9 100644
+--- a/normas/coleccion.md
++++ b/normas/coleccion.md
+@@ -791,3 +791,9 @@
+   (`#cmDoy`) no guarda nada aparte: escribe `user_collection.cambio` de cada línea, con
+   el tope de su cantidad. Si algún día se cambia cómo se da una carta, se cambia en los
+   dos sitios a la vez, o «Las que doy», Cruces y el Mercado dirán otra cosa que el botón.
++
++- **Hay DOS fichas de carta** (tanda 1583): la de /carta (`js/carta-mercado.js`, que
++  también usa la ficha rápida) y la de Mi colección (`#mcEditor` en `js/mi-coleccion.js`).
++  Un botón nuevo en una tiene que ir en la otra, o la gente no lo ve donde más mira: la
++  1582 puso «La doy» solo en /carta y PINGU no lo encontraba. Lo común va en un módulo
++  aparte (`js/la-doy.js`, `js/la-quiero.js`) que usan las dos.
+diff --git a/novedades.json b/novedades.json
+index a35fc2b5..12e75410 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,7 +33,7 @@
+     }
+   ],
+   "entradas": [
+-    { "fecha": "2026-12-15", "tipo": "nuevo", "texto": "Marcar que das una carta ya es un toque: en su ficha, junto al corazón, está el botón «La doy». Si tienes varias copias eliges cuáles, y si aún no la tienes la añades ya dándola. También al mantener pulsada una carta.", "enlace": "/mi-coleccion" },
++    { "fecha": "2026-12-15", "tipo": "nuevo", "texto": "Marcar que das una carta ya es un toque: en su ficha (también la de Mi colección), junto al corazón, está el botón «La doy». Si tienes varias copias eliges cuáles, y si aún no la tienes la añades ya dándola. También al mantener pulsada una carta.", "enlace": "/mi-coleccion" },
+     { "fecha": "2026-12-15", "tipo": "mejora", "texto": "Los torneos en persona en los que te apuntan al llegar ya no dicen «0/32 plazas» ni ofrecen «Apuntarme»: hasta el día enseñan de cuántos jugadores son, y el mismo día, cuántos hay ya en la sala.", "enlace": "/torneos" },
+     { "fecha": "2026-12-15", "tipo": "arreglo", "texto": "En la ficha de las cartas japonesas, los costes de los ataques, las debilidades y la retirada ya salen con su símbolo de energía.", "enlace": "/cartas" },
+     { "fecha": "2026-12-15", "tipo": "mejora", "texto": "Tu 2026 en PokeDoc tiene nueva imagen para compartir: tu número de cartas en grande, tus cinco cartas del año en abanico, tu Pokémon, tu energía, tu forma de coleccionar y tus meses, del color de tu energía.", "enlace": "/tu-2026" },
+-- 
+2.43.0
+
