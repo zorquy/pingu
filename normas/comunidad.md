@@ -378,6 +378,14 @@
   una vez por ola y DESPUÉS de las fiestas (`fiestaPrimero`): una ventana nueva
   de esas fechas mira si hay otra que va antes. El año que viene se cambian `ANIO` y `VENTANA`, la línea de
   temporada y el redirect de netlify.toml; nada más.
+  Un FALLO no es «no tienes cartas» (1577: el día 15, PINGU, con miles, vio
+  «Aún no hay cartas este año»): `datosDeTuAnio` deja subir el error de leer tus
+  cartas y la página dice «No hemos podido calcular tu año» con el detalle y
+  «Reintentar», y lo apunta en el registro de errores. Lo secundario (portada,
+  «tú frente a PokeDoc», el precio de una línea rara) va con `sinTumbar`: si
+  falla, sale sin ello. La carta del año de todos se completa con la del
+  catálogo (la pasada nocturna solo trae `image_path`). Y las pruebas que miran
+  «antes del 15» tienen que mirar la fecha: el día llega.
 - **Lo que no existe se pinta CON SALIDA** (tanda 1149): una guía, noticia,
   tema o persona que no está pasa por `pintarNoEncontrado` (`js/no-encontrado.js`:
   la mascota de la 404, el buscador relleno con la dirección y las parecidas), y

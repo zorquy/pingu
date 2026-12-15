@@ -6,6 +6,9 @@ import { resumenDelAnio, frenteAPokedoc, ANIO } from './tu-anio-puro.js'
 import { comunidadDe } from './tu-anio-publico.js'
 
 const nada = (p) => p.catch(() => null)
+// Una pieza secundaria (la portada, «tú frente a PokeDoc») no puede tumbar el año
+// entero (1577): si falla, sale sin ella.
+const sinTumbar = (f, porDefecto = null) => { try { return f() } catch { return porDefecto } }
 
 async function contarDelAnio(tabla, columna, campo, uid, anio) {
   const { count, error } = await supabase.from(tabla).select(columna, { count: 'exact', head: true })
@@ -20,7 +23,8 @@ export async function datosDeTuAnio(anio = ANIO) {
   if (!uid) return null
   const [perfil, lineas, historico, numeros, mensajes, guias, torneos, comunidad] = await Promise.all([
     nada(getProfile(uid)),
-    datos.lineasDeTodo(uid).catch(() => []),
+    // Sin `.catch`: si no se pueden leer tus cartas, es un fallo, no «aún no hay cartas» (1577).
+    datos.lineasDeTodo(uid),
     datos.valorHistorico(uid, 400).catch(() => []),
     nada(import('./retos-datos.js').then((m) => m.misNumeros(366))),
     nada(contarDelAnio('forum_posts', 'created_at', 'author_id', uid, anio)),
@@ -41,9 +45,11 @@ export async function datosDeTuAnio(anio = ANIO) {
     cartas = c
     guardados = g
   }
-  const busca = (l) => cartas.get(datos.claveDeLineaEnMercado(l)) || null
-  const valorDe = (l) => valorDeLinea(l, datos.precioDeLinea(l, guardados)) || null
-  const valorHoy = lineas.length ? Math.round(datos.valorDeLineas(lineas, guardados) * 100) / 100 : null
+  // Una línea rara (un precio a medias, una versión sin fila) cuenta como sin precio o sin
+  // carta: no tumba el año de nadie (1577).
+  const busca = (l) => sinTumbar(() => cartas.get(datos.claveDeLineaEnMercado(l)) || null)
+  const valorDe = (l) => sinTumbar(() => valorDeLinea(l, datos.precioDeLinea(l, guardados)) || null)
+  const valorHoy = lineas.length ? sinTumbar(() => Math.round(datos.valorDeLineas(lineas, guardados) * 100) / 100) : null
   const resumen = resumenDelAnio({
     anio, lineas, busca, valorDe, historico, valorHoy,
     extra: {
@@ -55,11 +61,11 @@ export async function datosDeTuAnio(anio = ANIO) {
   })
   return {
     ...resumen,
-    frente: frenteAPokedoc(resumen, comunidad),
+    frente: sinTumbar(() => frenteAPokedoc(resumen, comunidad)),
     usuario: perfil?.username || '',
     nombre: perfil?.display_name || perfil?.username || '',
     // Tres cartas del año para la portada: las que más valen (o las últimas).
-    portada: portadaDe(lineas, busca, valorDe, anio),
+    portada: sinTumbar(() => portadaDe(lineas, busca, valorDe, anio), []),
   }
 }
 

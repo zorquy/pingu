@@ -4,6 +4,22 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-15 (815) — PINGU-Claude (1577 — «Tu 2026»: un fallo no es «no tienes cartas»)
+
+**Hecho**: ARREGLO URGENTE (salió hoy y no iba). /tu-2026 le decía a PINGU «Aún no hay
+cartas este año»: cualquier error al leer las cartas acababa en «vacío». Ahora un fallo
+se dice («No hemos podido calcular tu año», con el detalle y Reintentar), se apunta en el
+registro de errores, y lo secundario no tumba el año. La carta del año de todos se
+completa con la del catálogo (salía en el dorso). «333 coleccionistas añadieron cartas».
+Sin SQL. Subida junto con la 1576.
+
+**Ficheros**: js/tu-anio-datos.js, js/tu-anio.js, css/tu-anio.css, normas/comunidad.md,
+SCHEMA.md, novedades.json. En `pruebas`: test-tanda-1577-pantalla.mjs (nueva), 1517 y 1519
+(ya no dan por hecho que hoy es antes del 15).
+
+**Pendiente**: si a PINGU le sigue fallando, el detalle de la página (o /admin →
+errores) dice qué; con eso se arregla la causa.
+
 ## 2026-12-14 (814) — PINGU-Claude (1576 — Creadores, ficha limpia)
 
 **Hecho**: PINGU vio /creadores «muy cargado». Eligió la ficha limpia: cinco filas

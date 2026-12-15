@@ -55231,6 +55231,30 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1577 — «Tu 2026»: un fallo no es «no tienes cartas»
+
+PINGU, el día 15 en producción: su /tu-2026 decía «Aún no hay cartas este año» (tiene
+miles), «La carta que más se añadió» salía en el dorso y «333 coleccionistas» no se
+entendía. Desde aquí no se llega a la base real, así que no se ha visto QUÉ fallaba; lo
+que sí se ha visto es que cualquier fallo acababa en «vacío»: `lineasDeTodo(uid).catch(()
+=> [])` y `datosDeTuAnio().catch(() => null)` convertían un error en «no tienes cartas».
+
+- `js/tu-anio-datos.js`: `lineasDeTodo` ya no se atrapa; `sinTumbar(f, porDefecto)`
+  para lo secundario (`frenteAPokedoc`, `portadaDe`, el valor de hoy, y `busca`/`valorDe`
+  línea a línea: una línea rara cuenta como sin carta o sin precio).
+- `js/tu-anio.js`: si `datosDeTuAnio` falla, primero `recargarSiDesajuste` (una página
+  vieja en caché con módulos nuevos se recarga sola), si no, `logClientError` al
+  registro de errores y el estado `error`: «No hemos podido calcular tu año», el
+  detalle (`.ta-detalle`, para mandarlo en una captura) y «Reintentar»
+  (`[data-ta-reintentar]`). `montarPokedoc` completa `p.carta` con la del catálogo
+  (`cartasPorClaves`): la fila de `tu_anio_comunidad` solo trae `image_path`, y la foto
+  puede vivir en TCGGO o Scrydex. La cifra dice «coleccionistas añadieron cartas».
+- `css/tu-anio.css`: `.ta-detalle`.
+- Pruebas: `test-tanda-1577-pantalla.mjs` (con `__FAKE_FALLA__.user_collection`, el
+  estado de fallo con detalle y Reintentar; sin él, tu año; la carta completada; la
+  cifra). La 1517 y la 1519 miraban «antes del 15» con la fecha de HOY: ahora miran si
+  el 15 ya ha llegado.
+
 ## Tanda 1576 — Creadores, ficha limpia
 
 PINGU, con /creadores en vivo: «¿no lo ves como muy cargado?». Cada tarjeta enseñaba

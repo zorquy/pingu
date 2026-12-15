@@ -92,6 +92,8 @@
 .ta-medio { font-size: var(--t-2xl); }
 .ta-oro { color: var(--ta-oro); }
 .ta-suave { margin: 0; font-size: var(--t-md); line-height: 1.4; opacity: 0.84; }
+/* El detalle de un fallo (1577), para que se pueda mandar en una captura. */
+.ta-detalle { font-family: ui-monospace, monospace; font-size: var(--t-xs); overflow-wrap: anywhere; opacity: 0.7; }
 .ta-tachado { margin: 0; font: 800 var(--t-2xl) var(--font-display); opacity: 0.72; text-decoration: line-through; }
 .ta-chapa {
   display: inline-flex;

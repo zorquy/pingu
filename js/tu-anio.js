@@ -152,7 +152,8 @@ export function pokedocHtml(p) {
   if (!p) return ''
   const max = Math.max(...p.meses, 1)
   const cifras = [
-    { icono: 'users', n: enteros(p.coleccionistas), t: 'coleccionistas' },
+    // Quienes AÑADIERON cartas este año, no todas las cuentas (1577).
+    { icono: 'users', n: enteros(p.coleccionistas), t: 'coleccionistas añadieron cartas' },
     { icono: 'cards', n: enteros(p.cartas), t: 'cartas añadidas' },
     p.expansion ? { icono: 'layers', n: p.expansion.nombre, t: 'la expansión del año' } : null,
     p.mesTop !== null ? { icono: 'calendar', n: nombreDeMes(p.mesTop), t: 'el mes más fuerte' } : null,
@@ -174,6 +175,14 @@ async function montarPokedoc({ doc }) {
   const [{ comunidadDe }, { elAnioDePokedoc }] = await Promise.all([import('./tu-anio-publico.js'), import('./tu-anio-puro.js')])
   const p = elAnioDePokedoc(await comunidadDe().catch(() => null))
   if (!p) return
+  // La carta del año llega de la pasada nocturna solo con `image_path`; si su foto vive en
+  // TCGGO o Scrydex se quedaba en el dorso (1577). Se trae la carta entera del catálogo.
+  if (p.carta?.id) {
+    const datos = await import('./mi-coleccion/datos.js').catch(() => null)
+    const mapa = await datos?.cartasPorClaves([{ card_id: p.carta.id, market: p.carta.market }]).catch(() => null)
+    const entera = mapa?.get(datos.claveDeCarta(p.carta.id, p.carta.market))
+    if (entera) p.carta = { ...entera, cartas: p.carta.cartas }
+  }
   caja.innerHTML = pokedocHtml(p)
   caja.hidden = false
 }
@@ -188,6 +197,12 @@ function entradaHtml({ estado, r }) {
     return `<span class="ta-ante">Ya está aquí</span><h1 class="ta-titulo">Tu ${ANIO} en PokeDoc</h1>
       <p class="ta-suave">Apunta tus cartas y mira tu año: tu Pokémon, tu energía, lo que vale tu colección y tu forma de coleccionar. Gratis.</p>
       <span class="ta-botones"><a class="ta-boton" href="/auth.html?registro=1&amp;volver=%2Ftu-2026">Crear mi cuenta</a><a class="ta-boton ta-boton-sec" href="/auth.html?volver=%2Ftu-2026">Ya tengo cuenta</a></span>`
+  }
+  if (estado === 'error') {
+    return `<span class="ta-ante">Tu ${ANIO}</span><h1 class="ta-titulo">No hemos podido calcular tu año</h1>
+      <p class="ta-suave">Suele ser la conexión. Prueba otra vez en un momento; si sigue, avísanos con este detalle:</p>
+      ${r?.mensaje ? `<p class="ta-suave ta-detalle">${escapeHtml(r.mensaje).slice(0, 220)}</p>` : ''}
+      <span class="ta-botones"><button type="button" class="ta-boton" data-ta-reintentar>Reintentar</button></span>`
   }
   if (estado === 'vacio') {
     return `<span class="ta-ante">Tu ${ANIO}</span><h1 class="ta-titulo">Aún no hay cartas este año</h1>
@@ -239,7 +254,19 @@ export async function montarTuAnio({ doc = document, win = window } = {}) {
   }
   if (!s) return pinta('sin-cuenta')
   pinta('cargando')
-  const r = await datosDeTuAnio().catch(() => null)
+  // Un fallo NO es «aún no hay cartas» (1577: PINGU, con miles, vio «Aún no hay cartas
+  // este año»): se dice, se apunta en el registro de errores y se puede reintentar.
+  let r = null
+  try {
+    r = await datosDeTuAnio()
+  } catch (e) {
+    const log = await import('./error-log.js').catch(() => null)
+    if (log?.recargarSiDesajuste(e)) return null
+    log?.logClientError(`Tu ${ANIO}: ${e?.message || e}`, e?.stack || '')
+    pinta('error', { mensaje: e?.message || String(e || '') })
+    caja.addEventListener('click', (ev) => { if (ev.target.closest('[data-ta-reintentar]')) win.location.reload() })
+    return null
+  }
   if (!r || (!r.cartas && !r.forma)) return pinta('vacio')
   pinta('listo', r)
   caja.addEventListener('click', (e) => { if (e.target.closest('[data-ta-ver]')) abrirHistorias(r, { doc, win }) })
