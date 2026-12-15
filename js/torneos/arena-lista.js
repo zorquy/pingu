@@ -2,6 +2,14 @@ import { escapeHtml } from '../html.js'
 import { icons } from '../icons.js'
 import { chapaTipoHtml, tipoPrincipal } from '../chapa-tipo.js'
 import { sinEmpezar } from './sin-empezar.js'
+import { esEnLaPuerta, yaEsElDia, tamanoDe } from './en-la-puerta.js'
+
+// En la puerta (1581): nadie se apunta por la web, así que no hay «Apuntarme». Hasta el día,
+// la chapa «En la puerta»; el día, «Ver».
+function accionEnLaPuerta(t, accion) {
+  if (!esEnLaPuerta(t) || accion?.clase !== 'torneo-btn-apuntarse') return accion
+  return yaEsElDia(t) ? { texto: 'Ver el torneo', corto: 'Ver', clase: 'btn-secondary' } : { texto: 'En la puerta', clase: 'tf-puerta', icono: 'mapPin' }
+}
 
 const DIA = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb']
 const hora = (d) => d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
@@ -78,6 +86,8 @@ export function filaArenaHtml(t, d = {}) {
     hecho && soyCampeon ? `<span class="tf-chapa oro">${icons.trophy(11)} Campeón</span>` : hecho && puesto ? `<span class="tf-chapa tuya">Quedaste ${puesto}.º</span>` : hecho && jugaste ? '<span class="tf-chapa suave">Jugaste</span>' : '',
   ].filter(Boolean).join('')
   // La columna de la gente: quién va (caras y plazas) o quién ganó.
+  const puerta = !hecho && !viva && esEnLaPuerta(t)
+  const puertaAntes = puerta && !yaEsElDia(t)
   const sinLimite = t.max_players == null
   // Casi lleno (el 80 %, como la barra de antes, 297): «quedan N» en naranja.
   const apurada = !hecho && !viva && !sinLimite && t.max_players > 0 && ocupadas / t.max_players >= 0.8
@@ -88,11 +98,14 @@ export function filaArenaHtml(t, d = {}) {
         // Un cancelado a medias no tiene campeón: quién iba primero (1501).
         ? `<span class="tf-campeon tf-iba"><span class="tf-campeon-cara">${lider.cara}</span><span class="tf-campeon-texto"><b>${escapeHtml(lider.nombre)}</b><small>Iba primero</small></span></span>`
         : ''
-    : `${carasHtml(caras)}<span class="tf-plazas${apurada ? ' apurada' : ''}"><b class="torneo-ocupacion-cifra">${ocupadas}${sinLimite ? '' : `/${t.max_players}`}</b><small>${viva ? 'jugando' : sinLimite ? 'apuntados' : t.max_players - ocupadas > 0 ? `quedan ${t.max_players - ocupadas}` : 'completo'}</small></span>`
+    : puertaAntes
+      ? `<span class="tf-plazas"><b class="torneo-ocupacion-cifra">${escapeHtml(tamanoDe(t).corto)}</b><small>${tamanoDe(t).rotulo}</small></span>`
+      : `${carasHtml(caras)}<span class="tf-plazas${apurada ? ' apurada' : ''}"><b class="torneo-ocupacion-cifra">${ocupadas}${sinLimite ? '' : `/${t.max_players}`}</b><small>${viva ? 'jugando' : puerta ? 'en la sala' : sinLimite ? 'apuntados' : t.max_players - ocupadas > 0 ? `quedan ${t.max_players - ocupadas}` : 'completo'}</small></span>`
+  const acc = accionEnLaPuerta(t, accion)
   const boton = inscrito
     ? `<a class="tf-inscrito torneo-pie-accion" href="${url}" aria-label="Estás inscrito: ver ${escapeHtml(t.name)}">${icons.checkCircle(14)}<span>Inscrito</span></a>`
-    : accion
-      ? `<a class="${accion.clase} torneo-pie-accion" href="${url}${accion.ver ? `&ver=${accion.ver}` : ''}"${accion.corto ? ` aria-label="${escapeHtml(accion.texto)}: ${escapeHtml(t.name)}"` : ''}>${escapeHtml(accion.corto || accion.texto)}</a>`
+    : acc
+      ? `<a class="${acc.clase} torneo-pie-accion" href="${url}${acc.ver ? `&ver=${acc.ver}` : ''}"${acc.corto ? ` aria-label="${escapeHtml(acc.texto)}: ${escapeHtml(t.name)}"` : ''}>${acc.icono ? icons[acc.icono](14) : ''}${escapeHtml(acc.corto || acc.texto)}</a>`
       : ''
   const banner = t.banner_url ? `<span class="tf-banner" style="background-image:url('${escapeHtml(t.banner_url)}')" aria-hidden="true"></span>` : '<span class="tf-banner sin-banner" aria-hidden="true"></span>'
   const clases = ['tf', 'torneo-tarjeta', viva ? 'tf-viva' : '', mia ? 'tf-mia torneo-tarjeta-mia' : '', hecho ? 'tf-hecha' : '', t.status === 'draft' ? 'tf-borrador' : ''].filter(Boolean).join(' ')
@@ -118,6 +131,9 @@ export function destacadoHtml(t, d = {}) {
   const url = `/torneo?slug=${encodeURIComponent(t.slug)}`
   const losa = (b, s) => `<span class="tdest-losa"><b>${b}</b><small>${s}</small></span>`
   const sinLimite = t.max_players == null
+  const puerta = esEnLaPuerta(t)
+  const puertaAntes = puerta && !yaEsElDia(t)
+  const acc = accionEnLaPuerta(t, accion)
   return `<article class="tdest torneo-tarjeta" data-torneo-id="${escapeHtml(String(t.id))}" data-tipo-torneo="${tipo}">
     <a class="tdest-arte${t.banner_url ? ' con-banner' : ' sin-banner'}" href="${url}" tabindex="-1" aria-hidden="true"${t.banner_url ? ` style="--banner:url('${escapeHtml(t.banner_url)}')"` : ''}>
       ${t.banner_url ? '' : `<span class="tdest-marca">${icons[MARCA[tipo]]?.(140) || ''}</span>`}
@@ -131,12 +147,12 @@ export function destacadoHtml(t, d = {}) {
       </div>
       <div class="tdest-losas">
         ${losa(`${DIA[f.getDay()]} ${f.getDate()}`, escapeHtml(hora(f)))}
-        ${losa(`${ocupadas}${sinLimite ? '' : `/${t.max_players}`}`, sinLimite ? 'apuntados' : 'plazas')}
+        ${puertaAntes ? losa(escapeHtml(tamanoDe(t).corto), tamanoDe(t).rotulo) : losa(`${ocupadas}${sinLimite ? '' : `/${t.max_players}`}`, puerta ? 'en la sala' : sinLimite ? 'apuntados' : 'plazas')}
         ${losa(escapeHtml(estructura || '—'), 'formato')}
       </div>
       <div class="tdest-accion">
         ${carasHtml(caras)}
-        ${inscrito && tuyo ? `<a class="btn-secondary tdest-tuyo" href="${url}&ver=${tuyo.ver}">${escapeHtml(tuyo.texto)}</a>` : ''}${inscrito ? `<a class="tf-inscrito torneo-pie-accion" href="${url}" aria-label="Estás inscrito: ver ${escapeHtml(t.name)}">${icons.checkCircle(14)} Estás dentro</a>` : accion ? `<a class="${accion.clase} torneo-pie-accion" href="${url}">${escapeHtml(accion.texto)}</a>` : ''}
+        ${inscrito && tuyo ? `<a class="btn-secondary tdest-tuyo" href="${url}&ver=${tuyo.ver}">${escapeHtml(tuyo.texto)}</a>` : ''}${inscrito ? `<a class="tf-inscrito torneo-pie-accion" href="${url}" aria-label="Estás inscrito: ver ${escapeHtml(t.name)}">${icons.checkCircle(14)} Estás dentro</a>` : acc ? `<a class="${acc.clase} torneo-pie-accion" href="${url}">${acc.icono ? icons[acc.icono](14) : ''}${escapeHtml(acc.corto && acc.clase === 'btn-secondary' ? acc.corto : acc.texto)}</a>` : ''}
       </div>
     </div>
   </article>`

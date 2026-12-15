@@ -3,6 +3,7 @@ import { numJornadas, rondasPorJornada, hastaDondeSeJugo, textoDeCancelado } fro
 import { jornadasDeLiga } from './liga-en-curso.js'
 import { cuentaDeCabecera } from './cabecera.js'
 import { sinEmpezar } from './sin-empezar.js'
+import { esEnLaPuerta, yaEsElDia, tamanoDe } from './en-la-puerta.js'
 
 const DIA = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb']
 const hora = (d) => d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
@@ -27,6 +28,11 @@ export function datosDeFicha(t, { ronda = null, rondas = null, todas = null, act
     b: `${activos}${t.max_players && !fin && !enJuego ? `/${t.max_players}` : ''}`,
     s: hasta?.jugada === false ? 'apuntados' : fin ? 'jugaron' : enJuego ? 'jugando' : t.max_players ? (t.max_players - activos > 0 ? `plazas · quedan ${t.max_players - activos}` : 'plazas · completo') : 'apuntados',
   }
+  // En la puerta (1581): hasta el día, el tamaño; el día, los que ya están en la sala.
+  const puerta = esEnLaPuerta(t) && !fin && !enJuego && t.status !== 'cancelled'
+  const elDia = puerta && yaEsElDia(t, ahora)
+  if (puerta && !elDia) Object.assign(jugadores, { b: tamanoDe(t).grande, s: 'jugadores · plazas en la puerta' })
+  else if (elDia) Object.assign(jugadores, { s: t.max_players ? (t.max_players - activos > 0 ? `ya en la sala · quedan ${t.max_players - activos}` : 'ya en la sala · completo') : 'ya en la sala' })
   let estado
   if (t.status === 'cancelled') estado = { b: liga ? 'Cancelada' : 'Cancelado', s: textoDeCancelado(hasta, { corto: false, top: t.top_cut_size }), clase: 'suave' }
   else if (fin) estado = { b: 'Terminado', s: campeon ? `ganó ${campeon}` : 'resultados', clase: 'oro' }
@@ -42,7 +48,7 @@ export function datosDeFicha(t, { ronda = null, rondas = null, todas = null, act
     // Pasada su hora sin empezar (1554): ni «Abierto» ni «Cerrado».
     estado = { b: 'Sin empezar', s: 'si no empieza hoy, se cancela', clase: 'aviso' }
   } else if (t.modalidad === 'presencial' && t.inscripcion === 'organizador' && !liga) {
-    estado = { b: 'En la puerta', s: 'te apuntan al llegar', clase: 'abierto' }
+    estado = { b: 'En la puerta', s: yaEsElDia(t, ahora) ? 'apuntándose ahora' : 'te apuntan al llegar', clase: 'abierto' }
   } else estado = t.status === 'registration_open' ? { b: 'Abierto', s: 'inscripción', clase: 'abierto' } : { b: 'Cerrado', s: 'inscripción', clase: 'suave' }
   return [
     { ...cuando, rotulo: 'Cuándo' },

@@ -275,6 +275,7 @@ let contexto = { session: null, perfil: null, alCrear: () => {} }
 
 const esLiga = () => $('torneoTipo').value === 'league'
 const sinLimite = () => $('torneoSinLimite').checked
+let plazasTocadas = false
 const rondasPorJornadaElegidas = () => Math.max(1, Number($('torneoRondasJornada')?.value) || 1)
 const enPersona = () => $('torneoModalidad')?.value === 'presencial'
 const aplica = (id) => (id !== 'jornadas' || esLiga()) && (id !== 'lugar' || enPersona())
@@ -630,6 +631,7 @@ function pintarResumen() {
 
 // ── Montar una vez ──
 function montar() {
+  plazasTocadas = false
   if ($('torneoCrear')) return
   document.body.insertAdjacentHTML('beforeend', htmlDelDialogo(Boolean(contexto.perfil?.is_admin)))
   const dialogo = $('torneoCrear')
@@ -641,6 +643,10 @@ function montar() {
     const b = e.target.closest('.tc-opcion')
     if (b) {
       const { campo, valor } = b.dataset
+      // Si las plazas aún no se han tocado, «Solo tú los apuntas» deja «Sin límite» (1581):
+      // en la puerta no sabes cuántos vendrán.
+      if (campo === 'torneoPlazas' || campo === 'torneoSinLimite' || (campo === 'otra' && valor === 'plazas')) plazasTocadas = true
+      if (campo === 'torneoInscripcion' && valor === 'organizador' && !plazasTocadas) $('torneoSinLimite').checked = true
       if (campo === 'otra') {
         if (valor === 'plazas') {
           $('torneoSinLimite').checked = false
@@ -967,6 +973,7 @@ function cargarPlantilla(viejo) {
     $('torneoLugar').value = viejo.lugar || ''
     $('torneoDireccion').value = viejo.direccion || ''
     $('torneoInscripcion').value = viejo.inscripcion || 'pedir'
+    plazasTocadas = true // al duplicar, sus plazas son las que eligió
   }
   if (viejo.precio_entrada != null) $('torneoPrecio').value = String(viejo.precio_entrada).replace('.', ',')
   // Duplicar NO copia «se repite»: la serie ya crea sus torneos sola, y una

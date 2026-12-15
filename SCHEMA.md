@@ -55231,6 +55231,26 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1581 — Los torneos «en la puerta»
+
+PINGU, con la Copa Tradeitto 2 (en persona, «Solo tú los apuntas»): «pone 0 de 32 plazas,
+como que falta gente por apuntarse, pero no puedes apuntarte». Y en la lista y el destacado
+salía «Apuntarme». Eligió lo recomendado de la propuesta «Torneos en la puerta».
+
+- `js/torneos/en-la-puerta.js` (nuevo): `esEnLaPuerta(t)` (presencial + `inscripcion =
+  'organizador'`, no liga), `yaEsElDia(t, ahora)` (desde las 00:00 de España del día que
+  empieza, o ya empezado), `antesDelDia` y `tamanoDe(t)` («Hasta 32» / «Sin límite»).
+- `arena-ficha.js`: la cifra de jugadores dice el tamaño antes del día y, el día, «N/32 ·
+  ya en la sala · quedan M»; el estado «En la puerta» dice «apuntándose ahora» el día.
+- `sala.js`: antes del día, la caja de la gente es «Hasta 32 jugadores · Se apunta en la
+  puerta, el mismo día» (sin caras ni barra).
+- `arena-lista.js`: `accionEnLaPuerta` cambia «Apuntarme» por la chapa `.tf-puerta` «En la
+  puerta» (o «Ver» el día); la columna de plazas y la losa del destacado, el tamaño.
+- `crear.js`: elegir «Solo tú los apuntas» sin haber tocado las plazas deja «Sin límite»
+  (`plazasTocadas`; al duplicar, las suyas).
+- `css/torneos.css`: `.tf-puerta`, `.sala-puerta-ico`.
+- Prueba: `test-tanda-1581-pantalla.mjs`.
+
 ## Tanda 1580 — Lo que decía el registro de errores (15 de diciembre)
 
 PINGU pasó el CSV de /admin → errores. Casi todo era ruido conocido: extensiones del

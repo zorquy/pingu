@@ -4,6 +4,21 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-15 (819) — PINGU-Claude (1581 — Los torneos «en la puerta»)
+
+**Hecho**: en los torneos en persona donde apunta el organizador, hasta el día ya no se
+cuentan plazas («0/32 · quedan 32») ni sale «Apuntarme»: la ficha, la sala, la lista y el
+destacado dicen «Hasta 32» o «Sin límite» y la chapa «En la puerta»; el día vuelve el
+contador («ya en la sala»). Al crearlos sin tocar plazas, «Sin límite». Sin SQL. NO
+subida.
+
+**Ficheros**: js/torneos/en-la-puerta.js (nuevo), js/torneos/arena-ficha.js,
+js/torneos/sala.js, js/torneos/arena-lista.js, js/torneos/crear.js, css/torneos.css,
+normas/jugar.md, SCHEMA.md, novedades.json. En `pruebas`: test-tanda-1581-pantalla.mjs.
+
+**Pendiente**: subir 1580 y 1581 cuando PINGU diga «sube» (antes del sábado 19, que es la
+Copa Tradeitto 2).
+
 ## 2026-12-15 (818) — PINGU-Claude (1580 — Lo que decía el registro de errores)
 
 **Hecho**: repaso del CSV de errores del 15. Arreglado: tipos en kanji de las cartas

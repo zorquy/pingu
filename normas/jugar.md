@@ -376,7 +376,11 @@ sigue creando aunque la migración no esté.
 Con **«Solo tú los apuntas»** no hay inscripciones (1484, PINGU: «sin querer le
 di a abrir inscripciones… nadie se pueda apuntar hasta que el día del evento»):
 el borrador se PUBLICA (`registration_open` por debajo), no salen «Cerrar» ni
-«Reabrir», y la cabecera dice «En la puerta». Cómo se apunta la gente se
+«Reabrir», y la cabecera dice «En la puerta». Y en un torneo «en la puerta» NO se cuentan plazas
+antes del día (1581, `js/torneos/en-la-puerta.js`): la ficha, la sala, la lista y el
+destacado dicen el TAMAÑO («Hasta 32», «Sin límite») y no hay «Apuntarme» (la chapa
+«En la puerta»); el contador vuelve el mismo día («0/32 · ya en la sala»). Una pieza
+nueva que cuente plazas de un torneo mira antes `antesDelDia(t)`. Cómo se apunta la gente se
 cambia en Editar hasta la ronda 1. Y **la imagen de un torneo que es un logo
 recortado va sin caja** (1485): la marca la pone la subida en el nombre del
 fichero (`torneo-sinfondo-…`, `js/torneos/imagen-torneo.js`) y la lee

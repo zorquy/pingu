@@ -5109,6 +5109,8 @@ button.torneo-tj { cursor: pointer; }
 .sala-cara-mas { display: grid; place-items: center; border-radius: 50%; background: var(--ice); color: var(--text-mid); font: 800 var(--t-2xs) var(--font-marca); }
 .sala-gente-texto { flex: 1; display: grid; gap: 4px; min-width: 0; }
 .sala-gente-texto b { font-family: var(--font-marca); font-size: var(--t-md); }
+/* En la puerta, antes del día (1581): el tamaño, con el pin, sin caras ni barra. */
+.sala-puerta-ico { display: grid; flex: none; width: 34px; height: 34px; border-radius: 50%; background: color-mix(in srgb, var(--success) 16%, transparent); color: var(--success); place-items: center; }
 .sala-gente-texto small { color: var(--text-mid); font-size: var(--t-xs); }
 .sala-barra { height: 7px; border-radius: 999px; background: var(--ice); overflow: hidden; }
 .sala-barra i { display: block; height: 100%; border-radius: 999px; background: var(--success); }
@@ -6300,6 +6302,7 @@ a.t-campeon-tu:hover { color: var(--acento); }
 .tf-der { display: flex; align-items: center; gap: var(--e-sm); flex: none; }
 .tf-der .torneo-pie-accion { min-height: 40px; padding: 0 var(--e-lg); border-radius: var(--radius-pill); display: inline-flex; align-items: center; white-space: nowrap; }
 .tf-inscrito { display: inline-flex; align-items: center; gap: var(--e-xs); color: var(--success); font-weight: 700; text-decoration: none; background: color-mix(in srgb, var(--success) 14%, var(--white)); }
+.tf-puerta { display: inline-flex; align-items: center; gap: var(--e-xs); min-height: 44px; padding: 0 var(--e-lg); border: 1px solid color-mix(in srgb, var(--success) 45%, transparent); border-radius: var(--radius-pill); background: color-mix(in srgb, var(--success) 14%, var(--white)); color: var(--success); font-weight: 800; text-decoration: none; white-space: nowrap; }
 .tf-hecha .tf-fecha { background: var(--ice); color: var(--text-mid); }
 
 .tf-sub-cuando { display: none; font-weight: 700; color: var(--text); text-transform: capitalize; }

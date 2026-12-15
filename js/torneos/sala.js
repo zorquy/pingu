@@ -1,6 +1,7 @@
 import { escapeHtml } from '../html.js'
 import { icons } from '../icons.js'
 import { caraHtml } from './caras.js'
+import { antesDelDia, tamanoDe } from './en-la-puerta.js'
 
 export const ANTES_DE_EMPEZAR = new Set(['draft', 'registration_open', 'registration_closed'])
 
@@ -49,10 +50,13 @@ export function salaHtml(t, gente = [], ahora = Date.now()) {
     <div class="sala-tres">
       ${dia}
       ${sitio}
-      <div class="sala-gente">
+      ${antesDelDia(t, ahora)
+        // En la puerta (1581): hasta el día no hay lista, solo el tamaño.
+        ? `<div class="sala-gente sala-puerta"><span class="sala-puerta-ico" aria-hidden="true">${icons.mapPin(16)}</span><span class="sala-gente-texto"><b>${escapeHtml(tamanoDe(t).frase)}</b><small>Se apunta en la puerta, el mismo día. Hasta entonces no hay lista.</small></span></div>`
+        : `<div class="sala-gente">
         <span class="sala-caras">${caras}${mas}</span>
         <span class="sala-gente-texto"><b>${total ? `${gente.length}/${total}` : gente.length} en la sala</b><small>${total ? (quedan ? `quedan ${quedan}` : 'completo') : 'sin límite de plazas'}</small>${total ? `<span class="sala-barra" aria-hidden="true"><i style="width:${parte.toFixed(0)}%"></i></span>` : ''}</span>
-      </div>
+      </div>`}
     </div>
     <div class="sala-tira">${pastillasDeFormato(t)
       .map(([ico, n, rot]) => `<span class="sala-pastilla">${ico}<b>${escapeHtml(String(n))}</b>${rot ? `<small>${escapeHtml(rot)}</small>` : ''}</span>`)

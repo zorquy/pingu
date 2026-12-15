@@ -33,6 +33,7 @@
     }
   ],
   "entradas": [
+    { "fecha": "2026-12-15", "tipo": "mejora", "texto": "Los torneos en persona en los que te apuntan al llegar ya no dicen «0/32 plazas» ni ofrecen «Apuntarme»: hasta el día enseñan de cuántos jugadores son, y el mismo día, cuántos hay ya en la sala.", "enlace": "/torneos" },
     { "fecha": "2026-12-15", "tipo": "arreglo", "texto": "En la ficha de las cartas japonesas, los costes de los ataques, las debilidades y la retirada ya salen con su símbolo de energía.", "enlace": "/cartas" },
     { "fecha": "2026-12-15", "tipo": "mejora", "texto": "Tu 2026 en PokeDoc tiene nueva imagen para compartir: tu número de cartas en grande, tus cinco cartas del año en abanico, tu Pokémon, tu energía, tu forma de coleccionar y tus meses, del color de tu energía.", "enlace": "/tu-2026" },
     { "fecha": "2026-12-15", "tipo": "arreglo", "texto": "Las imágenes para historias de Instagram ya salen bien desde el iPhone: el fondo va desenfocado, en vez de una segunda copia de la imagen detrás.", "enlace": "/tu-2026" },
