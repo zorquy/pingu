@@ -68,6 +68,30 @@ export const ALTO_HISTORIA = 1920
 // `invita` (1327, G1): { corto, qr } de quien comparte. Va en la franja de
 // abajo, la del fondo desenfocado, que en una historia está libre siempre: una
 // píldora blanca con el QR a /r/<tú>/<qué> y tu dirección corta.
+// Encoger a 1/32 en dos pasos y ampliar en dos con suavizado: un desenfoque de ~32 px que no
+// depende de `ctx.filter` (que Safari ignora en el lienzo).
+export function desenfocado(ctx, imagen, { x, y, w, h }, doc = document) {
+  const paso = (fuente, ancho, alto) => {
+    const c = doc.createElement('canvas')
+    c.width = Math.max(1, Math.round(ancho))
+    c.height = Math.max(1, Math.round(alto))
+    const k = c.getContext('2d')
+    k.imageSmoothingEnabled = true
+    k.imageSmoothingQuality = 'high'
+    k.drawImage(fuente, 0, 0, c.width, c.height)
+    return c
+  }
+  // Bajar y volver a subir por un paso intermedio: de golpe, se ven los cuadros.
+  const medio = paso(imagen, w / 8, h / 8)
+  const chico = paso(medio, w / 32, h / 32)
+  const suave = paso(paso(chico, w / 16, h / 16), w / 6, h / 6)
+  ctx.save()
+  ctx.imageSmoothingEnabled = true
+  ctx.imageSmoothingQuality = 'high'
+  ctx.drawImage(suave, x, y, w, h)
+  ctx.restore()
+}
+
 export function historiaDe(vertical, doc = document, invita = null) {
   const W = vertical.width || 1080
   const H = Math.round((W * ALTO_HISTORIA) / 1080)
@@ -78,10 +102,13 @@ export function historiaDe(vertical, doc = document, invita = null) {
   const escala = Math.max(W / vertical.width, H / vertical.height)
   const fw = vertical.width * escala
   const fh = vertical.height * escala
-  ctx.save()
-  ctx.filter = 'blur(48px) brightness(0.7)'
-  ctx.drawImage(vertical, (W - fw) / 2, (H - fh) / 2, fw, fh)
-  ctx.restore()
+  // El fondo desenfocado SIN `ctx.filter` (1578): Safari en el iPhone no lo aplica y
+  // dejaba el fondo nítido, otra copia de la imagen detrás de la imagen (PINGU: «las
+  // imágenes se suelen generar mal para stories»). Se encoge mucho y se vuelve a
+  // ampliar con suavizado, que desenfoca igual en todos, y se oscurece encima.
+  desenfocado(ctx, vertical, { x: (W - fw) / 2, y: (H - fh) / 2, w: fw, h: fh }, doc)
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.32)'
+  ctx.fillRect(0, 0, W, H)
   // La vertical, a lo ancho y con un margen pequeño, centrada.
   const m = Math.round(W * 0.04)
   const w = W - m * 2

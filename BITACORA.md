@@ -4,6 +4,17 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-15 (816) — PINGU-Claude (1578 — Las historias, bien en el iPhone)
+
+**Hecho**: ARREGLO URGENTE. Toda imagen de historia (1080×1920) salía en el iPhone con
+una copia nítida de la imagen de fondo: `ctx.filter` (el desenfoque) no existe en el
+lienzo de Safari. Ahora se desenfoca encogiendo y ampliando (`desenfocado()`). Sin SQL.
+
+**Ficheros**: js/compartir-hoja.js, normas/interfaz.md, SCHEMA.md, novedades.json. En
+`pruebas`: test-tanda-1578-pantalla.mjs (nueva).
+
+**Pendiente**: nada.
+
 ## 2026-12-15 (815) — PINGU-Claude (1577 — «Tu 2026»: un fallo no es «no tienes cartas»)
 
 **Hecho**: ARREGLO URGENTE (salió hoy y no iba). /tu-2026 le decía a PINGU «Aún no hay

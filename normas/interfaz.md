@@ -640,3 +640,10 @@
   aviso (el de Google Play en Ajustes) o un botón de «cargar más» no son
   esperas. Y el bloque de «menos movimiento» va en varias líneas, con su `}`
   solo al final: el barrido de la 313 no ve la versión de una línea.
+- **Nada de `ctx.filter` en un lienzo** (tanda 1578): Safari (el iPhone) no lo
+  aplica y no avisa. La historia de 1080×1920 (`historiaDe`) ponía de fondo la
+  imagen ampliada con `blur()`, y en el iPhone salía NÍTIDA: otra copia
+  recortada detrás de la imagen. Para desenfocar, `desenfocado()` de
+  `js/compartir-hoja.js` (encoger y ampliar con suavizado); para oscurecer, un
+  `fillRect` semitransparente encima. Lo vigila `test-tanda-1578-pantalla.mjs`,
+  que apaga `filter` como Safari.

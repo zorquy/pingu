@@ -55231,6 +55231,22 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1578 — Las historias de 1080×1920, bien en el iPhone
+
+PINGU, con la imagen de historia de su «Tu 2026»: «las imágenes se suelen generar mal
+para stories». `historiaDe` (`js/compartir-hoja.js`) mete la vertical de 1080×1350 en un
+lienzo de 1080×1920 con fondo de ella misma ampliada y desenfocada con `ctx.filter =
+'blur(48px) brightness(0.7)'`. Safari no aplica `filter` en el lienzo (no da error): el
+fondo salía nítido, una copia recortada detrás. Pasaba en TODAS las historias de la web
+(compartir carta, reto, colección, torneo…), no solo en «Tu 2026».
+
+- `desenfocado(ctx, imagen, caja, doc)`: encoge a 1/8 y 1/32 y vuelve a ampliar por 1/16
+  y 1/6 con `imageSmoothingQuality = 'high'` (de golpe se ven los cuadros). Encima, un
+  `fillRect` negro al 32 % hace de `brightness`.
+- Prueba: `test-tanda-1578-pantalla.mjs` apaga `filter` como Safari y mira que el fondo
+  sale liso (salto entre píxeles < 40 con una vertical de rayas) y el centro, nítido. Con
+  el código de antes, el fondo salta 192.
+
 ## Tanda 1577 — «Tu 2026»: un fallo no es «no tienes cartas»
 
 PINGU, el día 15 en producción: su /tu-2026 decía «Aún no hay cartas este año» (tiene
