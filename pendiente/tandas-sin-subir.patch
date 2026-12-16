@@ -1,7 +1,7 @@
 From 7c8f7813dd671ed0afe07c7db84d050116549dce Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 16 Dec 2026 16:02:32 +0000
-Subject: [PATCH 1/2] =?UTF-8?q?1588:=20la=20pesta=C3=B1a=20Cursos=20de=20A?=
+Subject: [PATCH 1/3] =?UTF-8?q?1588:=20la=20pesta=C3=B1a=20Cursos=20de=20A?=
  =?UTF-8?q?prender,=20con=20los=20temas=20como=20mundos?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -1001,7 +1001,7 @@ index 24d08047..7160224a 100644
 From 8bb1e8458cd63799fcb46ceecafce299d02db79c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 16 Dec 2026 16:13:12 +0000
-Subject: [PATCH 2/2] 1589: los retos, grandes en el PC y con teclas
+Subject: [PATCH 2/3] 1589: los retos, grandes en el PC y con teclas
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -1294,6 +1294,382 @@ index 53fdc6f4..cdcb6201 100644
 +  <script type="module" src="js/retos-teclas.js"></script>
  </body>
  </html>
+-- 
+2.43.0
+
+
+From 27bf07068c9ccbc33a50bb1501008efe41d7abdb Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 16 Dec 2026 16:24:05 +0000
+Subject: [PATCH 3/3] 1590: el curso de la semana, con el doble de XP
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Uno cada lunes: el que elija el equipo (site_settings, sin SQL) o por
+turnos entre los publicados antes de ese lunes. Sale arriba de Aprender ›
+Cursos y, si lo eligió el equipo, en Inicio junto al repaso. Terminarlo o
+subir de medalla da el doble. El medallero del perfil lleva a Cursos.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md           | 17 ++++++++++++
+ SCHEMA.md             | 15 +++++++++++
+ aprender.html         |  1 +
+ css/aprender.css      | 16 ++++++++++++
+ js/aprender-cursos.js | 14 ++++++++++
+ js/aprender.js        | 12 +++++++--
+ js/curso-semana.js    | 61 +++++++++++++++++++++++++++++++++++++++++++
+ js/curso.js           | 18 +++++++++++--
+ js/home.js            | 18 +++++++++++--
+ js/perfil-cabecera.js |  2 +-
+ normas/comunidad.md   |  5 ++++
+ novedades.json        |  1 +
+ 12 files changed, 173 insertions(+), 7 deletions(-)
+ create mode 100644 js/curso-semana.js
+
+diff --git a/BITACORA.md b/BITACORA.md
+index a4d31627..a8f050a8 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,23 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-16 (828) — PINGU-Claude (1590 — El curso de la semana)
++
++**Hecho**: primera parte de la E de «Cursos por temas». Un curso cada lunes con el doble
++de XP al terminarlo (y al subir de medalla). Lo elige el equipo en /admin → Cursos (llega
++en la F; se guarda en `site_settings`, clave `curso_semana`, sin SQL) o, si nadie lo
++eligió, va por turnos entre los cursos publicados antes de ese lunes (uno nuevo no lo
++cambia a mitad de semana). Sale arriba de Aprender › Cursos (portada, ×2, cuántos lo han
++hecho y los días que le quedan) y, si lo eligió el equipo, en Inicio al lado del repaso.
++Al terminarlo, el final dice «×2 por ser el curso de la semana». El repaso en Inicio y el
++medallero del perfil ya existían: el medallero ahora lleva a la pestaña Cursos.
++
++**Ficheros**: js/curso-semana.js (nuevo), js/curso.js, js/aprender.js, js/aprender-cursos.js,
++css/aprender.css, js/home.js, js/perfil-cabecera.js, SCHEMA.md, novedades.json,
++normas/comunidad.md. En `pruebas`: test-tanda-1590-pantalla.mjs.
++
++**Pendiente**: 1591 (insignia por tema, diploma y aro; con SQL) y la F.
++
+ ## 2026-12-16 (827) — PINGU-Claude (1589 — Los retos, grandes en el PC)
+ 
+ **Hecho**: tanda D de «Cursos por temas». Desde 1100 px los retos crecen: ¿Quién es ese
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 319523cf..9a54c523 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55231,6 +55231,21 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
+ canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
+ jugadores con la migración 1438 en el PostgreSQL local.
+ 
++## Tanda 1590 — El curso de la semana
++
++`js/curso-semana.js` (puro salvo `leerElegido` y `cursosPublicados`, que reciben el
++cliente). `site_settings` clave `curso_semana`, valor `{ semana: 'YYYY-MM-DD' (su lunes,
++UTC), guide_id, slug, title }`: vale solo esa semana (`elegidoDeLaSemana`). Sin él,
++`porTurnos(cursos, lunes)`: entre los publicados antes de ese lunes, ordenados por fecha,
++el del índice `round(lunes / 7 días) mod n`.
++
++- **Aprender › Cursos**: `semanaHtml` arriba de todo (lee el ajuste una vez por carga).
++- **curso.js**: `cerrarYGuardar` multiplica por `MULTIPLICADOR_SEMANA` (2) la XP de
++  terminar (primera vez) y la de subir de medalla, y lo dice en `#rewardXp`. `xp_sumar`
++  sigue con su tope por llamada (500) y por día.
++- **Inicio** (home.js, junto al repaso): solo el elegido a mano, que trae slug y título; el
++  turno necesitaría bajar todas las guías con sus bloques, y eso en la portada no.
++
+ ## Tanda 1589 — Los retos, grandes en el PC
+ 
+ Tanda D de «Cursos por temas». Cada reto tiene su bloque `@media (min-width: 1100px)` al
+diff --git a/aprender.html b/aprender.html
+index 97be9db2..f0e68b5b 100644
+--- a/aprender.html
++++ b/aprender.html
+@@ -74,6 +74,7 @@
+   <link rel="modulepreload" href="/js/texto.js" />
+   <link rel="modulepreload" href="/js/temas-pokemon.js" />
+   <link rel="modulepreload" href="/js/aprender-cursos.js" />
++  <link rel="modulepreload" href="/js/curso-semana.js" />
+   <link rel="modulepreload" href="/js/medallero.js" />
+   <link rel="modulepreload" href="/js/espera-prerender.js" />
+   <link rel="modulepreload" href="/js/guia-tarjeta.js" />
+diff --git a/css/aprender.css b/css/aprender.css
+index 4316aaba..b573f1b3 100644
+--- a/css/aprender.css
++++ b/css/aprender.css
+@@ -759,3 +759,19 @@
+   .ac-seguir .ac-boton { padding: var(--e-sm) var(--e-md); }
+ }
+ .ap-lupa[hidden] { display: none; }
++
++/* El curso de la semana (1590): arriba de Cursos, en oro sobre el color de su tema. */
++.ac-semana { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 120px; gap: var(--e-lg); align-items: center; margin-bottom: var(--e-md); padding: var(--e-lg) var(--e-xl); overflow: hidden; border: 1px solid color-mix(in srgb, #e4b44a 45%, var(--border)); border-radius: var(--radius-xl); background: radial-gradient(80% 140% at 100% 0%, color-mix(in srgb, #e4b44a 30%, transparent), transparent 60%), linear-gradient(135deg, color-mix(in srgb, var(--c) 35%, #0d2236), #0d1b2a); color: #fff; text-decoration: none; }
++.ac-semana-texto { display: grid; justify-items: start; gap: var(--e-xs); min-width: 0; }
++.ac-semana-chapa { display: inline-flex; align-items: center; gap: var(--e-xs); padding: 2px var(--e-sm); border-radius: var(--radius-pill); background: #e4b44a; color: #2a1d00; font-size: var(--t-xs); font-weight: 800; }
++.ac-semana b { font: 800 var(--t-2xl)/1.1 var(--font-display); }
++.ac-semana small { color: #c4dcec; font-size: var(--t-sm); }
++.ac-semana-boton { margin-top: var(--e-sm); padding: var(--e-sm) var(--e-lg); border-radius: var(--radius-lg); background: #e4b44a; box-shadow: 0 3px 0 #8a6510; color: #2a1d00; font-weight: 800; }
++.ac-semana-portada { display: grid; place-items: center; overflow: hidden; height: 120px; border-radius: var(--radius-lg); background: rgb(255 255 255 / 8%); transform: rotate(4deg); box-shadow: 0 12px 24px rgb(0 0 0 / 40%); }
++.ac-semana-portada img { width: 100%; height: 100%; object-fit: cover; }
++.ac-semana-portada .cu-arte { object-fit: contain; padding: var(--e-sm); }
++@media (max-width: 599px) {
++  .ac-semana { grid-template-columns: minmax(0, 1fr) 84px; padding: var(--e-md); }
++  .ac-semana b { font-size: var(--t-xl); }
++  .ac-semana-portada { height: 96px; }
++}
+diff --git a/js/aprender-cursos.js b/js/aprender-cursos.js
+index 2977ac86..764c9f9f 100644
+--- a/js/aprender-cursos.js
++++ b/js/aprender-cursos.js
+@@ -194,3 +194,17 @@ export function detalleHtml(c, cat, cifra) {
+ 
+ // Para comparar la mejor medalla (la del perfil usa medallero.js).
+ export const pesoDeMedalla = (m) => PESO_MEDALLA[m] || 0
++
++// El curso de la semana (1590): arriba de Cursos, con su portada, el ×2 y los
++// días que le quedan. Si ya lo has hecho, dice tu medalla en vez de «Jugar».
++export function semanaHtml(c, cat, { cifra = null, dias = 7 } = {}) {
++  if (!c) return ''
++  const gente = cifra ? textoDeCompletados(cifra) : ''
++  const datos = [n(c.preguntas, 'pregunta', 'preguntas'), c.mins ? `${c.mins} min` : '', gente, dias === 1 ? 'queda 1 día' : `quedan ${dias} días`].filter(Boolean).join(' · ')
++  return `<a class="ac-semana" href="/curso.html?slug=${encodeURIComponent(c.g.slug)}" style="--c:${colorDelTema(cat)}">
++    <span class="ac-semana-texto"><span class="ac-semana-chapa">${icons.zap(14)} Curso de la semana · ×2 XP</span>
++      <b>${escapeHtml(c.g.title)}</b><small>${escapeHtml(datos)}</small>
++      <span class="ac-semana-boton">${c.medalla ? `Tu medalla: ${NOMBRE_MEDALLA[c.medalla]} · Jugar otra vez` : 'Jugar'}</span></span>
++    <span class="ac-semana-portada">${portadaDe(c.g, cat)}</span>
++  </a>`
++}
+diff --git a/js/aprender.js b/js/aprender.js
+index 1052cbad..2c65597a 100644
+--- a/js/aprender.js
++++ b/js/aprender.js
+@@ -11,7 +11,8 @@ import { filaDeGuia } from './guia-fila.js'
+ import { ponerCifrasDeCursos } from './cursos-cifras.js'
+ import { normalizeSearch } from './texto.js'
+ import { pokemonDelTema, porqueDelPokemon } from './temas-pokemon.js'
+-import { cursosDe, cifrasDeCursosPropias, seguirCursoHtml, mundosHtml, temaHtml, detalleHtml, teTocaDe } from './aprender-cursos.js'
++import { cursosDe, cifrasDeCursosPropias, seguirCursoHtml, mundosHtml, temaHtml, detalleHtml, teTocaDe, semanaHtml } from './aprender-cursos.js'
++import { leerElegido, cursoDeLaSemana, diasQueQuedan } from './curso-semana.js'
+ import { cifrasDeCursos } from './cursos-cifras.js'
+ import { medallasPorCurso } from './medallero.js'
+ 
+@@ -301,6 +302,7 @@ async function loadCategories(session) {
+ 
+   // ── Cursos (1588) ──
+   let medallas = null
++  let elegidoSemana = undefined
+   async function montarCursos(slug) {
+     pintarAlCambiar = null
+     // Sin buscador: los cursos se encuentran por su tema.
+@@ -318,7 +320,13 @@ async function loadCategories(session) {
+     const cat = temaDeSlug(slug)
+     const suyos = cat ? cursos.filter((c) => c.g.category_id === cat.id) : []
+     if (!cat || !suyos.length) {
+-      list.innerHTML = `${session ? seguirCursoHtml(cursos, progreso, (id) => porId.get(id)) : ''}
++      // El curso de la semana (1590), arriba: lo elegido en /admin o el turno.
++      if (elegidoSemana === undefined) elegidoSemana = await leerElegido(supabase)
++      const idSemana = cursoDeLaSemana(elegidoSemana, cursos.map((c) => ({ id: c.g.id, published_at: c.g.published_at })))
++      const semana = cursos.find((c) => c.g.id === idSemana) || null
++      const cifraSemana = semana ? (await cifrasDeCursos([semana.g.id])).get(semana.g.id) : null
++      list.innerHTML = `${semanaHtml(semana, semana ? porId.get(semana.g.category_id) : null, { cifra: cifraSemana, dias: diasQueQuedan() })}
++        ${session ? seguirCursoHtml(cursos, progreso, (id) => porId.get(id)) : ''}
+         <h2 class="ac-sub">Elige un tema</h2>
+         ${mundosHtml(categories || [], cursos, Boolean(session))}`
+       list.querySelector('.ac-mundos')?.addEventListener('click', (e) => {
+diff --git a/js/curso-semana.js b/js/curso-semana.js
+new file mode 100644
+index 00000000..a6865c31
+--- /dev/null
++++ b/js/curso-semana.js
+@@ -0,0 +1,61 @@
++// El curso de la semana (tanda 1590, «Cursos por temas», los motivos para hacer
++// cursos): uno cada lunes con el doble de XP al terminarlo. Lo elige el equipo
++// en /admin → Cursos (`site_settings`, clave `curso_semana`: { semana, guide_id,
++// slug, title }); si esa semana nadie lo eligió, va por turnos entre los cursos
++// publicados ANTES de ese lunes, para que uno nuevo no lo cambie a mitad de
++// semana. Lo puro se prueba en Node; `leerElegido` lee la base.
++export const CLAVE = 'curso_semana'
++export const MULTIPLICADOR = 2
++const DIA = 864e5
++
++// El lunes de la semana de `t` (en UTC, como el resto de fechas de los retos).
++export function lunesDe(t = Date.now()) {
++  const d = new Date(t)
++  d.setUTCHours(0, 0, 0, 0)
++  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7))
++  return d.toISOString().slice(0, 10)
++}
++
++// Por turnos: entre los cursos que ya estaban antes de ese lunes, ordenados por
++// fecha, el que toca por el número de semana. `cursos`: [{ id, published_at }].
++export function porTurnos(cursos, lunes) {
++  const antes = (cursos || [])
++    .filter((c) => c?.id && Date.parse(c.published_at || '') < Date.parse(lunes))
++    .sort((a, b) => Date.parse(a.published_at) - Date.parse(b.published_at) || String(a.id).localeCompare(String(b.id)))
++  if (!antes.length) return null
++  const semana = Math.round(Date.parse(lunes) / (7 * DIA))
++  return antes[((semana % antes.length) + antes.length) % antes.length].id
++}
++
++// El elegido a mano vale solo su semana.
++export const elegidoDeLaSemana = (valor, lunes) => (valor && valor.semana === lunes && valor.guide_id ? valor.guide_id : null)
++
++// El de esta semana: el elegido o, si no, por turnos.
++export const cursoDeLaSemana = (valor, cursos, ahora = Date.now()) => {
++  const lunes = lunesDe(ahora)
++  const elegido = elegidoDeLaSemana(valor, lunes)
++  return elegido && (cursos || []).some((c) => c.id === elegido) ? elegido : porTurnos(cursos, lunes)
++}
++
++// Cuántos días le quedan (el domingo es el último: «queda 1 día»).
++export const diasQueQuedan = (ahora = Date.now()) => Math.max(1, 7 - Math.floor((ahora - Date.parse(lunesDe(ahora))) / DIA))
++
++export async function leerElegido(supabase) {
++  try {
++    const { data } = await supabase.from('site_settings').select('value').eq('key', CLAVE).maybeSingle()
++    return data?.value || null
++  } catch {
++    return null
++  }
++}
++
++// Los cursos publicados ({ id, published_at }), para el turno. Solo cuentan
++// las guías con preguntas (`esPracticaDe` es esPractica de guia-contenido.js).
++export async function cursosPublicados(supabase, esPracticaDe) {
++  try {
++    const { data } = await supabase.from('guides').select('id, published_at, blocks').eq('kind', 'guide').not('published_at', 'is', null)
++    return (data || []).filter((g) => Array.isArray(g.blocks) && g.blocks.some(esPracticaDe)).map((g) => ({ id: g.id, published_at: g.published_at }))
++  } catch {
++    return []
++  }
++}
+diff --git a/js/curso.js b/js/curso.js
+index 7294950f..dfa024d2 100644
+--- a/js/curso.js
++++ b/js/curso.js
+@@ -1326,8 +1326,21 @@ function showExplanation(isCorrect, block) {
+   explanationEl.classList.remove('hidden')
+ }
+ 
++// ¿Es el curso de la semana? (1590, js/curso-semana.js). Lo elegido en /admin o, si no, el turno.
++async function esElCursoDeLaSemana(id) {
++  const { leerElegido, cursosPublicados, cursoDeLaSemana } = await import('./curso-semana.js')
++  const valor = await leerElegido(supabase)
++  const lista = await cursosPublicados(supabase, esPractica)
++  return cursoDeLaSemana(valor, lista) === id
++}
++const MULTIPLICADOR_SEMANA = 2
++
+ async function cerrarYGuardar(resumen) {
+-  const xpCurso = guide.xp_reward || 20
++  // El curso de la semana (1590) da el doble: al terminarlo la primera vez y al
++  // subir de medalla. Sin saberlo (sin red), lo normal.
++  const deLaSemana = await esElCursoDeLaSemana(guide.id).catch(() => false)
++  const por = deLaSemana ? MULTIPLICADOR_SEMANA : 1
++  const xpCurso = (guide.xp_reward || 20) * por
+   const avisar = (texto) => {
+     const warning = document.getElementById('rewardSaveWarning')
+     if (warning) {
+@@ -1346,7 +1359,7 @@ async function cerrarYGuardar(resumen) {
+   const guardada = await guardarPartida(session.user.id, guide.id, resumen, Date.now() - empezadoEn)
+ 
+   const medallaFinal = guardada ? guardada.medal : resumen.medal
+-  const ganadoPorMedalla = xpPorMejoraDeMedalla(mejorAnterior?.medal, medallaFinal)
++  const ganadoPorMedalla = xpPorMejoraDeMedalla(mejorAnterior?.medal, medallaFinal) * por
+   if (ganadoPorMedalla > 0) {
+     try {
+       await addXP(session.user.id, ganadoPorMedalla)
+@@ -1360,6 +1373,7 @@ async function cerrarYGuardar(resumen) {
+     const trozos = []
+     if (esPrimeraPartida) trozos.push(`+${xpCurso} XP por terminar el curso`)
+     if (ganadoPorMedalla > 0) trozos.push(`+${ganadoPorMedalla} XP por subir a ${NOMBRE_MEDALLA[medallaFinal].toLowerCase()}`)
++    if (trozos.length && deLaSemana) trozos.push('×2 por ser el curso de la semana')
+     if (trozos.length) {
+       elXp.textContent = trozos.join(' · ')
+       elXp.classList.remove('hidden')
+diff --git a/js/home.js b/js/home.js
+index ad2c7a2e..a307ee35 100644
+--- a/js/home.js
++++ b/js/home.js
+@@ -299,6 +299,11 @@ async function cargarReto() {
+     return
+   }
+ 
++  // A la vez que lo demás (no retrasa los retos): ver `semana`, más abajo.
++  const semanaP = import('./curso-semana.js').then(async (m) => {
++    const v = await m.leerElegido(supabase)
++    return m.elegidoDeLaSemana(v, m.lunesDe()) && v.slug ? v : null
++  }).catch(() => null)
+   const [retos, { cuantasParaRepasar }, hoyMod] = await Promise.all([import('./portada-retos.js'), import('./curso-datos.js'), import('./hoy.js').catch(() => null)])
+   const datos = hoyMod ? await hoyMod.datosDeHoy(session.user.id) : null
+   const [estado, porRepasar, comunidad] = await Promise.all([
+@@ -306,12 +311,21 @@ async function cargarReto() {
+     datos ? Number(datos.repaso) || 0 : cuantasParaRepasar(session.user.id).catch(() => 0),
+     datos ? datos.comunidad || null : retos.comunidadDeHoy().catch(() => null),
+   ])
++  // El curso de la semana (1590), al lado del repaso: solo el elegido en /admin
++  // (el turno sale en Aprender, que ya tiene la lista de cursos; aquí costaría
++  // bajarla entera).
++  const semana = await semanaP
+   const repaso =
+-    porRepasar > 0
++    (porRepasar > 0
+       ? `<a class="reto-hoy-repaso tr-repaso" href="/curso.html?reto=repaso">
+            ${icons.refreshCw(15)} ${porRepasar} ${porRepasar === 1 ? 'pregunta' : 'preguntas'} por repasar
+          </a>`
+-      : ''
++      : '') +
++    (semana
++      ? `<a class="reto-hoy-repaso tr-repaso" href="/curso.html?slug=${encodeURIComponent(semana.slug)}">
++           ${icons.zap(15)} Curso de la semana: ${escapeHtml(semana.title || 'juégalo')} · ×2 XP
++         </a>`
++      : '')
+   if (!estado) {
+     ponerHtml(document.getElementById('retoTarjetas'), heroeReto({
+       rotulo: 'Retos de hoy',
+diff --git a/js/perfil-cabecera.js b/js/perfil-cabecera.js
+index 9c42bb23..91e066e4 100644
+--- a/js/perfil-cabecera.js
++++ b/js/perfil-cabecera.js
+@@ -78,7 +78,7 @@ export function medalleroHtml(medallas) {
+   const jugados = cuenta.oro + cuenta.plata + cuenta.bronce
+   if (!jugados) return ''
+   const texto = `${cuenta.oro} ${cuenta.oro === 1 ? 'oro' : 'oros'}, ${cuenta.plata} ${cuenta.plata === 1 ? 'plata' : 'platas'} y ${cuenta.bronce} ${cuenta.bronce === 1 ? 'bronce' : 'bronces'} en ${jugados} ${jugados === 1 ? 'curso' : 'cursos'}`
+-  return `<a class="medallero" href="/aprender" aria-label="Medallero de los cursos: ${texto}">
++  return `<a class="medallero" href="/aprender?ver=cursos" aria-label="Medallero de los cursos: ${texto}">
+     <span class="medallero-titulo">${icons.trophy(14)}</span>
+     <span class="medalla-chip medalla-oro">${cuenta.oro}</span>
+     <span class="medalla-chip medalla-plata">${cuenta.plata}</span>
+diff --git a/normas/comunidad.md b/normas/comunidad.md
+index 6264a987..c9dbce12 100644
+--- a/normas/comunidad.md
++++ b/normas/comunidad.md
+@@ -747,6 +747,11 @@
+   cae solo en su tema (`category_id`) y su nivel (`level`): no hay listas que mantener.
+   Lo de cursos (seguir, medallas, oros) va en la pestaña Cursos, no en Guías. Y un número
+   de gente sale de `cifrasDeCursos` o no sale: nunca un «0» ni un «sé el primero» sin datos.
++- **El curso de la semana sale de UN sitio: `cursoDeLaSemana`** (tanda 1590,
++  `js/curso-semana.js`). Lo elegido en `site_settings.curso_semana` vale solo su semana;
++  sin él, el turno, que mira solo los cursos de antes de ese lunes. Quien lo pinte o dé su
++  XP (Aprender, el curso, Inicio) lo pregunta ahí: dos cálculos distintos acabarían
++  dando el ×2 a un curso y anunciando otro.
+ - **Ser creador se pide en /creadores/unete, no en Colabora** (tanda 1587). Colabora es
+   para echar una mano (noticias, guías, foro…); un enlace nuevo a «hazte creador» va a
+   `/creadores/unete`. Lo que la solicitud manda va en `experiencia` con el formato de
+diff --git a/novedades.json b/novedades.json
+index d5494952..5898a09b 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,7 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2026-12-16", "tipo": "nuevo", "texto": "Cada semana hay un curso de la semana que da el doble de XP. Lo tienes arriba de Aprender › Cursos, con los días que le quedan.", "enlace": "/aprender?ver=cursos" },
+     { "fecha": "2026-12-16", "tipo": "mejora", "texto": "En el ordenador, los retos se ven en grande: la silueta y las cartas mucho más grandes, las respuestas al lado y puedes contestar con las teclas 1, 2, 3 y 4.", "enlace": "/retos" },
+     { "fecha": "2026-12-16", "tipo": "nuevo", "texto": "Los cursos tienen su pestaña en Aprender: sigue el que llevas a medias, elige un tema y avanza por su camino de Básico a Avanzado, con tus medallas en cada parada y lo nuevo marcado.", "enlace": "/aprender?ver=cursos" },
+     { "fecha": "2026-12-16", "tipo": "nuevo", "texto": "¿Haces contenido de cartas? «Únete como creador» te cuenta qué te damos (el check, tu sitio en Creadores, datos de precios), qué te pedimos, y trae un kit para tus posts y vídeos que puedes descargar. La solicitud se manda desde ahí mismo.", "enlace": "/creadores/unete" },
 -- 
 2.43.0
 
