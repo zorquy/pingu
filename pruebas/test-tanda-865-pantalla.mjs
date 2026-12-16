@@ -73,12 +73,13 @@ console.log('── 1. El PC: cuatro capas ──')
   const c = await capas(page)
   // 1039: sin medallero; el título con «Escribir una guía» y sin párrafo.
   check('la cabecera: el título, sin medallero y sin párrafo', c.h1?.visible && !c.medallero && c.texto === null, JSON.stringify({ h1: c.h1, m: c.medallero }))
-  check('lo tuyo: «sigue donde lo dejaste»', c.seguir?.visible)
+  // «Sigue donde lo dejaste» es de un curso: desde la 1588 va en la pestaña Cursos.
+  check('Guías sin «sigue donde lo dejaste» (ahora en Cursos)', !c.seguir?.visible)
   // Desde la 1226 (PINGU eligió la A): tres por fila, para que el nombre quepa.
   check('los temas: las seis en DOS filas de tres, de menos de 220 px', c.baldosas.length === 6 && new Set(c.baldosas.slice(0, 3)).size === 1 && new Set(c.baldosas.slice(3)).size === 1 && c.baldosas[3] > c.baldosas[0] && c.temas.alto < 220, JSON.stringify({ tops: c.baldosas, alto: c.temas?.alto }))
   // 1039: de los mandos solo queda el buscador (nivel, «Sin leer», «Con curso» y la cuenta se fueron).
   check('una sola fila de mandos: el buscador; sin chips de tema ni de nivel', c.buscar && !c.chips && c.chipsTema === 0 && !c.cuenta, JSON.stringify({ b: c.buscar, ch: c.chips, tema: c.chipsTema, cuenta: c.cuenta }))
-  check('sin títulos de sección, y la primera guía antes de los 520 px', c.secciones === 0 && c.primeraGuia && c.primeraGuia.top < 520, JSON.stringify({ secciones: c.secciones, y: c.primeraGuia?.top }))
+  check('sin títulos de sección, y la primera guía antes de los 620 px (desde la 1588, con las pestañas)', c.secciones === 0 && c.primeraGuia && c.primeraGuia.top < 620, JSON.stringify({ secciones: c.secciones, y: c.primeraGuia?.top }))
   // El buscador sigue funcionando.
   await page.fill('#apBuscar', 'número 7')
   await page.waitForTimeout(300)

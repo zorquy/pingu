@@ -389,13 +389,15 @@ console.log('\n── 3. E · Las guías se ven al entrar en /aprender ──')
   // sección del sitio con dirección de parámetro.
   check('  …con su enlace a la guía', /^\/guia\/[^?]/.test((await page.locator('.guia-tarjeta-enlace, a.guia-portada').first().getAttribute('href')) || ''),
     (await page.locator('.guia-tarjeta-enlace, a.guia-portada').first().getAttribute('href')) || '')
-  // La franja de seguir: el curso empezado y sin terminar más reciente.
-  const seguir = page.locator('.aprender-seguir')
-  check('hay «sigue donde lo dejaste»', await seguir.isVisible())
+  // La franja de seguir: el curso empezado y sin terminar más reciente. Desde la
+  // 1588 vive en la pestaña Cursos (en Guías ya no está).
+  check('en Guías ya no está «sigue donde lo dejaste»', (await page.locator('.aprender-seguir, .ac-seguir').count()) === 0)
+  await page.click('#apPestanas [data-ap-ver="cursos"]')
+  const seguir = page.locator('.ac-seguir')
+  await seguir.waitFor({ timeout: 5000 }).catch(() => {})
+  check('hay «sigue donde lo dejaste» (en Cursos)', await seguir.isVisible())
   check('  …con el curso a medias, no el terminado', (await seguir.textContent())?.includes('Guía número 1'), await seguir.textContent())
-  check('  …y dice por dónde va', (await seguir.textContent())?.includes('Bloque 2 de 4'), await seguir.textContent())
-  const vuelta = await page.locator('.aprender-aro').evaluate((e) => Number(getComputedStyle(e).getPropertyValue('--vuelta')))
-  check('  …y el aro va a medias', vuelta > 0 && vuelta < 1, String(vuelta))
+  check('  …y dice por dónde va', (await seguir.textContent())?.includes('pantalla 2 de 4'), await seguir.textContent())
   await page.close()
 }
 

@@ -1,0 +1,999 @@
+From 7c8f7813dd671ed0afe07c7db84d050116549dce Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 16 Dec 2026 16:02:32 +0000
+Subject: [PATCH] =?UTF-8?q?1588:=20la=20pesta=C3=B1a=20Cursos=20de=20Apren?=
+ =?UTF-8?q?der,=20con=20los=20temas=20como=20mundos?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Aprender tiene Guías · Cursos · Retos. Cursos: «Sigue» con el que llevas
+a medias, los temas como mundos con su Pokémon, su aro de hechos, los oros
+y lo nuevo; dentro, el camino por nivel con la medalla de cada curso y
+«Te toca», y en el PC la ficha del elegido al lado. Guías ya no lleva lo
+de los cursos. Sin rutas a mano y sin SQL.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md           |  20 ++
+ SCHEMA.md             |  20 ++
+ aprender.html         |  23 ++-
+ css/aprender.css      | 108 +++++++++++
+ js/aprender-cursos.js | 196 +++++++++++++++++++
+ js/aprender.js        | 426 ++++++++++++++++++++++++------------------
+ normas/comunidad.md   |   5 +
+ novedades.json        |   1 +
+ 8 files changed, 605 insertions(+), 194 deletions(-)
+ create mode 100644 js/aprender-cursos.js
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 5ed326cd..78c82891 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,26 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-16 (826) — PINGU-Claude (1588 — La pestaña Cursos)
++
++**Hecho**: tanda C de «Cursos por temas». Aprender tiene pestañas Guías · Cursos · Retos
++(las dos primeras cambian sin recargar, con la dirección al día: `?ver=cursos&tema=`).
++Guías ya no lleva nada de cursos: fuera «Sigue donde lo dejaste», las cifras «cursos» y
++«empezadas» y el chip «Solo cursos»; su banda dice guías y leídas. Cursos: la banda dice
++cursos, hechos y oros; «Sigue» con el curso a medias; «Elige un tema» con los temas como
++mundos (su Pokémon, su color, un aro con lo hecho, los oros y «Nuevo» las dos primeras
++semanas). Dentro de un tema, el camino por nivel (Básico, Intermedio, Avanzado; dentro, por
++orden de colección y fecha) con la medalla de cada uno, «Te toca» en el primero sin hacer y
++lo nuevo marcado; en el PC, al lado, la ficha del curso elegido (preguntas, minutos, nivel,
++las tres medallas, cuántos lo han hecho, «Leer la guía» y «Jugar»). Sin rutas a mano: un
++curso nuevo cae solo en su tema y su nivel. Sin SQL.
++
++**Ficheros**: js/aprender-cursos.js (nuevo), js/aprender.js, aprender.html, css/aprender.css,
++normas/comunidad.md, SCHEMA.md, novedades.json. En `pruebas`: test-tanda-1588-pantalla.mjs;
++ajustadas 299 y 865 («Sigue» está en Cursos) y 1338 (sin «Solo cursos»).
++
++**Pendiente**: D (retos grandes en el PC), E (incentivos) y F (editor y panel de cursos).
++
+ ## 2026-12-16 (825) — PINGU-Claude (1587 — Únete como creador)
+ 
+ **Hecho**: página propia para quien hace contenido, /creadores/unete (PINGU eligió lo
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 80889ac4..89500cb0 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55231,6 +55231,26 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
+ canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
+ jugadores con la migración 1438 en el PostgreSQL local.
+ 
++## Tanda 1588 — La pestaña Cursos
++
++Tanda C de «Cursos por temas». Aprender tiene dos vistas con la misma carga
++(`js/aprender.js`: `montarGuias` y `montarCursos`, `irA(ver, tema)`), y la dirección
++manda: `/aprender`, `/aprender?tema=…`, `/aprender?ver=cursos` y `?ver=cursos&tema=…`.
++Un solo `popstate` para las dos.
++
++- **Lo puro** (`js/aprender-cursos.js`): `cursosDe` (solo guías con preguntas; el orden
++  del camino es nivel → `collection_order` → fecha de publicación, lo antiguo antes;
++  «hecho» = medalla o `user_progress.status = completed`; «nuevo» = publicado hace menos
++  de 14 días y sin hacer), `teTocaDe` (el primero sin hacer), `cifrasDeCursosPropias`,
++  `seguirCursoHtml`, `mundosHtml`, `temaHtml`, `detalleHtml`. Las medallas salen de
++  `medallasPorCurso` (medallero.js) y las cifras de gente de `cifrasDeCursos` (1585).
++- **El color de un mundo** sale de su Pokémon (`colorDelTema`, los seis de
++  temas-pokemon.js); otro tema lleva el acento.
++- **En el PC** (≥ 1024 px) tocar un curso del camino lo enseña en `#acDetalle`; en el
++  móvil el enlace lleva a jugarlo.
++- **Guías** pierde «Sigue», «cursos/empezadas» y «Solo cursos». `ordenConDestacada`
++  queda exportada, pero ya no se usa (no hay «Sigue» encima de la lista).
++
+ ## Tanda 1587 — Únete como creador
+ 
+ Página propia para quien hace contenido (/creadores/unete → `creadores-unete.html`, por
+diff --git a/aprender.html b/aprender.html
+index ec9826cb..97be9db2 100644
+--- a/aprender.html
++++ b/aprender.html
+@@ -68,17 +68,19 @@
+   <link rel="modulepreload" href="/js/articulos.js" />
+   <link rel="modulepreload" href="/js/ultima-vista.js" />
+   <link rel="modulepreload" href="/js/guia-contenido.js" />
+-  <link rel="modulepreload" href="/js/guia-tarjeta.js" />
+   <link rel="modulepreload" href="/js/guia-portada.js" />
+   <link rel="modulepreload" href="/js/guia-fila.js" />
+   <link rel="modulepreload" href="/js/cursos-cifras.js" />
+   <link rel="modulepreload" href="/js/texto.js" />
+   <link rel="modulepreload" href="/js/temas-pokemon.js" />
++  <link rel="modulepreload" href="/js/aprender-cursos.js" />
++  <link rel="modulepreload" href="/js/medallero.js" />
+   <link rel="modulepreload" href="/js/espera-prerender.js" />
+-  <link rel="modulepreload" href="/js/energia-de-texto.js" />
+-  <link rel="modulepreload" href="/js/datos-icono.js" />
++  <link rel="modulepreload" href="/js/guia-tarjeta.js" />
+   <link rel="modulepreload" href="/js/arte-pokemon.js" />
++  <link rel="modulepreload" href="/js/energia-de-texto.js" />
+   <link rel="modulepreload" href="/js/hoja.js" />
++  <link rel="modulepreload" href="/js/datos-icono.js" />
+   <link rel="modulepreload" href="/js/niveles.js" />
+   <!-- /precargas -->
+   <link rel="stylesheet" href="css/style.css" />
+@@ -184,10 +186,9 @@
+       <div class="banda-s-texto">
+         <span class="banda-s-ceja">Aprender · Guías</span>
+         <h1>Aprende Pokémon TCG</h1>
+-        <div class="banda-s-cifras">
+-          <span class="banda-s-cifra"><b id="apNGuias">—</b><small>guías</small></span>
+-          <span class="banda-s-cifra"><b id="apNCursos">—</b><small>cursos</small></span>
+-          <span class="banda-s-cifra" id="apEmpezadasCifra" hidden><b id="apNEmpezadas">—</b><small>empezadas</small></span>
++        <div class="banda-s-cifras" id="apCifras">
++          <span class="banda-s-cifra"><b>—</b><small>guías</small></span>
++          <span class="banda-s-cifra"><b>—</b><small>leídas</small></span>
+         </div>
+       </div>
+       <div class="banda-s-derecha">
+@@ -195,6 +196,14 @@
+         <a class="btn-primary ap-escribir" href="/editor-guia.html" title="Cualquiera puede escribir una guía: la revisamos y sale aquí" aria-label="Escribir una guía"><span data-icono="edit" aria-hidden="true"></span><span class="cab-largo">Escribir una guía</span></a>
+       </div>
+     </section>
++    <!-- Guías · Cursos · Retos (1588, «Cursos por temas»): los cursos tienen su
++         pestaña; Retos es su página. Las dos primeras cambian sin recargar
++         (js/aprender.js); sin JavaScript son enlaces normales. -->
++    <nav class="ap-pestanas" id="apPestanas" aria-label="Aprender">
++      <a href="/aprender" data-ap-ver="guias" aria-current="page"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>Guías</a>
++      <a href="/aprender?ver=cursos" data-ap-ver="cursos"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>Cursos</a>
++      <a href="/retos"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>Retos</a>
++    </nav>
+     <!-- En el móvil la caja de buscar vive aquí, debajo de la banda, y sale al
+          tocar la lupa (1229); js/aprender.js la muda. En el PC, no se usa. -->
+     <div class="ap-buscar-sitio" id="apBuscarSitio" hidden></div>
+diff --git a/css/aprender.css b/css/aprender.css
+index d6f0881e..4316aaba 100644
+--- a/css/aprender.css
++++ b/css/aprender.css
+@@ -651,3 +651,111 @@
+ /* Dentro de un grupo, todas del mismo tamaño: con dos o tres guías, la grande dejaba un hueco. */
+ .ap-grupo + .ap-portadas > .guia-portada:first-child { grid-column: auto; }
+ .ap-grupo + .ap-portadas > .guia-portada:first-child .guia-portada-sobre strong { font-size: inherit; }
++
++/* ── Guías · Cursos · Retos (1588) ── */
++.ap-pestanas { display: flex; gap: var(--e-xs); width: max-content; max-width: 100%; margin: 0 0 var(--e-lg); padding: var(--e-xs); border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--white); }
++.ap-pestanas a { display: inline-flex; align-items: center; justify-content: center; gap: var(--e-xs); padding: var(--e-sm) var(--e-lg); border-radius: var(--radius-pill); color: var(--text-mid); font-size: var(--t-md); font-weight: 700; text-decoration: none; }
++.ap-pestanas a[aria-current='page'] { background: var(--acento); color: var(--acento-texto); }
++.ap-pestanas a:not([aria-current='page']):hover { background: var(--ice); color: var(--text); }
++@media (max-width: 599px) {
++  .ap-pestanas { width: 100%; }
++  .ap-pestanas a { flex: 1; padding-inline: var(--e-sm); }
++}
++
++/* ── La vista Cursos (1588) ── */
++.ac-sub { margin: var(--e-lg) 0 var(--e-md); font-family: var(--font-display); font-size: var(--t-xl); }
++.ac-med { display: inline-block; width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 -2px 0 rgb(0 0 0 / 25%); }
++.ac-med.oro { background: #e4b44a; } .ac-med.plata { background: #c9d3db; } .ac-med.bronce { background: #c98a5a; }
++
++/* Sigue donde lo dejaste */
++.ac-seguir { display: flex; align-items: center; gap: var(--e-md); padding: var(--e-md); border: 1px solid color-mix(in srgb, var(--c) 40%, var(--border)); border-radius: var(--radius-xl); background: linear-gradient(120deg, color-mix(in srgb, var(--c) 14%, var(--white)), var(--white)); color: var(--text); text-decoration: none; }
++.ac-seguir-portada { display: grid; flex: none; place-items: center; overflow: hidden; width: 64px; height: 64px; border-radius: var(--radius-lg); background: color-mix(in srgb, var(--c) 30%, var(--bg)); }
++.ac-seguir-portada img { width: 100%; height: 100%; object-fit: cover; }
++.ac-seguir-portada .cu-arte { object-fit: contain; padding: var(--e-xs); }
++.ac-seguir-texto { display: grid; flex: 1; gap: 2px; min-width: 0; }
++.ac-rotulo { color: var(--acento); font-size: var(--t-2xs); font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
++.ac-seguir-texto b { overflow: hidden; font-family: var(--font-display); font-size: var(--t-lg); text-overflow: ellipsis; white-space: nowrap; }
++.ac-seguir-texto small { color: var(--text-mid); font-size: var(--t-xs); }
++.ac-barra { display: block; height: 6px; margin-top: var(--e-xs); overflow: hidden; border-radius: 3px; background: var(--ice); }
++.ac-barra i { display: block; height: 100%; border-radius: inherit; background: var(--acento); }
++.ac-boton { flex: none; padding: var(--e-sm) var(--e-lg); border-radius: var(--radius-lg); background: var(--acento); box-shadow: 0 3px 0 color-mix(in srgb, var(--acento) 55%, #000); color: var(--acento-texto); font-weight: 800; }
++
++/* Los temas como mundos */
++.ac-mundos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e-lg); }
++.ac-mundo { position: relative; display: grid; grid-template-rows: 170px auto; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--white); box-shadow: 0 5px 0 color-mix(in srgb, var(--c) 35%, var(--border)); color: var(--text); text-decoration: none; transition: transform .15s var(--ease, ease); }
++.ac-mundo:hover { transform: translateY(-3px); }
++.ac-mundo-escena { position: relative; display: grid; place-items: center; overflow: hidden; background: radial-gradient(70% 90% at 50% 115%, color-mix(in srgb, var(--c) 70%, #000), transparent 70%), linear-gradient(180deg, color-mix(in srgb, var(--c) 28%, var(--bg)), color-mix(in srgb, var(--c) 55%, var(--bg))); }
++.ac-mundo-arte { width: 140px; height: 140px; object-fit: contain; filter: drop-shadow(0 10px 16px rgb(0 0 0 / 35%)); }
++.ac-aro { position: absolute; top: var(--e-md); left: var(--e-md); display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: conic-gradient(var(--c) calc(var(--p) * 1%), rgb(255 255 255 / 22%) 0); }
++.ac-aro b { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--bg); color: var(--text); font: 800 var(--t-sm) var(--font-display); }
++.ac-oros { position: absolute; top: var(--e-md); right: var(--e-md); display: inline-flex; align-items: center; gap: var(--e-xs); padding: 3px var(--e-sm); border-radius: var(--radius-pill); background: rgb(0 0 0 / 45%); color: #fff; font-size: var(--t-xs); font-weight: 700; }
++.ac-nuevo { position: absolute; right: var(--e-md); bottom: var(--e-sm); padding: 2px var(--e-sm); border-radius: var(--radius-pill); background: #f06c9b; color: #2a0614; font-size: var(--t-2xs); font-weight: 800; }
++.ac-mundo-texto { display: grid; gap: 2px; padding: var(--e-md) var(--e-lg) var(--e-lg); }
++.ac-mundo-texto b { font: 800 var(--t-lg)/1.15 var(--font-display); }
++.ac-mundo-texto small { color: var(--text-mid); font-size: var(--t-sm); }
++
++/* Dentro de un tema: el camino por nivel y, en el PC, la ficha al lado */
++.ac-tema { display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); gap: var(--e-2xl); align-items: start; }
++.ac-tema-izq { display: grid; gap: var(--e-md); }
++.ac-tema-cab { position: relative; display: grid; gap: var(--e-sm); overflow: hidden; padding: var(--e-lg) 130px var(--e-lg) var(--e-lg); border: 1px solid color-mix(in srgb, var(--c) 40%, var(--border)); border-radius: var(--radius-xl); background: radial-gradient(70% 120% at 100% 0%, color-mix(in srgb, var(--c) 40%, transparent), transparent 65%), var(--white); }
++.ac-tema-cab h2 { margin: 0; font-family: var(--font-display); font-size: var(--t-2xl); }
++.ac-volver { display: inline-flex; align-items: center; gap: 2px; width: max-content; padding: 0; border: 0; background: none; color: var(--text-mid); font: inherit; font-size: var(--t-sm); font-weight: 700; cursor: pointer; }
++.ac-tema-cifras { display: flex; gap: var(--e-lg); color: var(--text-mid); font-size: var(--t-sm); }
++.ac-tema-cifras b { display: block; color: var(--text); font: 800 var(--t-xl) var(--font-display); }
++.ac-tema-arte { position: absolute; top: 50%; right: var(--e-md); width: 110px; height: 110px; object-fit: contain; transform: translateY(-50%); filter: drop-shadow(0 8px 14px rgb(0 0 0 / 30%)); }
++.ac-camino { display: grid; gap: var(--e-sm); margin: 0; padding: 0; list-style: none; }
++.ac-tramo { display: flex; align-items: center; gap: var(--e-sm); margin-top: var(--e-md); color: var(--text-mid); font-size: var(--t-xs); font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
++.ac-tramo::after { content: ''; flex: 1; height: 1px; background: var(--border); }
++.ac-nivel { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: var(--e-md); align-items: center; padding: var(--e-sm) var(--e-md); border: 2px solid transparent; border-radius: var(--radius-xl); color: var(--text); text-decoration: none; }
++.ac-camino li:nth-child(even) .ac-nivel { margin-left: var(--e-xl); }
++.ac-nivel:hover { background: var(--white); }
++.ac-nivel.ac-aqui { border-color: var(--acento); background: color-mix(in srgb, var(--acento) 10%, var(--white)); }
++.ac-nivel.ac-elegido { border-color: var(--c); background: var(--white); }
++.ac-bola { display: grid; place-items: center; width: 58px; height: 58px; border: 4px solid var(--border); border-radius: 50%; background: var(--white); box-shadow: 0 4px 0 var(--border); color: var(--text-dim); font: 800 var(--t-xl) var(--font-display); }
++.ac-bola.ac-oro { border-color: #e4b44a; background: color-mix(in srgb, #e4b44a 16%, var(--white)); box-shadow: 0 4px 0 #8a6510; color: #b88613; }
++.ac-bola.ac-plata { border-color: #c9d3db; box-shadow: 0 4px 0 #7d8a94; color: #7d8a94; }
++.ac-bola.ac-bronce { border-color: #c98a5a; box-shadow: 0 4px 0 #7a4f2f; color: #a46a3c; }
++.ac-bola.ac-hecho { border-color: var(--success); color: var(--success); }
++.ac-bola.ac-toca { border-color: color-mix(in srgb, var(--acento) 60%, #fff); background: var(--acento); box-shadow: 0 4px 0 color-mix(in srgb, var(--acento) 55%, #000), 0 0 0 6px color-mix(in srgb, var(--acento) 22%, transparent); color: var(--acento-texto); }
++.ac-nivel-texto { display: grid; justify-items: start; gap: 2px; min-width: 0; }
++.ac-nivel-texto b { font: 800 var(--t-lg)/1.2 var(--font-display); }
++.ac-nivel-texto small { color: var(--text-mid); font-size: var(--t-xs); }
++.ac-chip { display: inline-block; padding: 1px var(--e-sm); border-radius: var(--radius-pill); background: var(--ice); color: var(--text-mid); font-size: var(--t-2xs); font-weight: 800; }
++.ac-chip-oro { background: #e4b44a; color: #2a1d00; } .ac-chip-plata { background: #c9d3db; color: #1d262d; } .ac-chip-bronce { background: #c98a5a; color: #2a1405; }
++.ac-chip-toca { background: var(--acento); color: var(--acento-texto); }
++.ac-chip-nuevo { background: #f06c9b; color: #2a0614; }
++.ac-detalle { position: sticky; top: 90px; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--e-xl); padding: var(--e-xl); border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--white); }
++.ac-detalle:empty { display: none; }
++.ac-detalle-portada { display: grid; place-items: center; overflow: hidden; aspect-ratio: 3 / 4; border-radius: var(--radius-lg); background: color-mix(in srgb, var(--c) 30%, var(--bg)); }
++.ac-detalle-portada img { width: 100%; height: 100%; object-fit: cover; }
++.ac-detalle-portada .cu-arte { object-fit: contain; padding: var(--e-lg); }
++.ac-detalle-info { display: grid; align-content: start; justify-items: start; gap: var(--e-md); min-width: 0; }
++.ac-detalle-info h3 { margin: 0; font-family: var(--font-display); font-size: var(--t-2xl); line-height: 1.1; }
++.ac-datos { display: flex; flex-wrap: wrap; gap: var(--e-xs); }
++.ac-datos span { padding: 3px var(--e-md); border-radius: var(--radius-pill); background: var(--ice); font-size: var(--t-sm); font-weight: 700; }
++.ac-medallas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e-sm); width: 100%; }
++.ac-medallas span { display: grid; justify-items: center; gap: 2px; padding: var(--e-sm) var(--e-xs); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--bg); color: var(--text-mid); font-size: var(--t-xs); text-align: center; }
++.ac-medallas .ac-med { width: 26px; height: 26px; margin-bottom: 2px; }
++.ac-medallas b { color: var(--text); font-size: var(--t-sm); }
++.ac-gente { display: flex; align-items: center; gap: var(--e-xs); margin: 0; color: var(--text-mid); font-size: var(--t-sm); }
++.ac-detalle-botones { display: flex; flex-wrap: wrap; gap: var(--e-sm); }
++.ac-detalle-botones a { display: inline-flex; align-items: center; gap: var(--e-xs); }
++
++@media (max-width: 1023px) {
++  .ac-tema { grid-template-columns: minmax(0, 1fr); }
++  .ac-detalle { display: none; }
++}
++@media (max-width: 900px) {
++  .ac-mundos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-md); }
++  .ac-mundo { grid-template-rows: 118px auto; }
++  .ac-mundo-arte { width: 96px; height: 96px; }
++  .ac-aro { top: var(--e-sm); left: var(--e-sm); width: 42px; height: 42px; }
++  .ac-aro b { width: 32px; height: 32px; font-size: var(--t-2xs); }
++  .ac-oros { display: none; }
++  .ac-mundo-texto { padding: var(--e-sm) var(--e-md) var(--e-md); }
++  .ac-mundo-texto b { font-size: var(--t-md); }
++  .ac-tema-cab { padding-right: 96px; }
++  .ac-tema-arte { width: 80px; height: 80px; }
++  .ac-seguir .ac-boton { padding: var(--e-sm) var(--e-md); }
++}
++.ap-lupa[hidden] { display: none; }
+diff --git a/js/aprender-cursos.js b/js/aprender-cursos.js
+new file mode 100644
+index 00000000..2977ac86
+--- /dev/null
++++ b/js/aprender-cursos.js
+@@ -0,0 +1,196 @@
++// La pestaña Cursos de Aprender (tanda 1588, la C de «Cursos por temas»; PINGU
++// eligió lo recomendado). Los cursos siguen unidos a su guía (un curso es el
++// «ponte a prueba» de una guía), pero aquí tienen su sitio: «Sigue» con el que
++// llevas a medias, los seis temas como mundos con su Pokémon, y dentro de un
++// tema el camino por nivel. Sin rutas a mano: un curso nuevo cae solo en su
++// tema y su nivel. Puro: lo pinta js/aprender.js con lo que ya ha cargado.
++import { escapeHtml } from './html.js'
++import { icons } from './icons.js'
++import { esPractica } from './guia-contenido.js'
++import { pokemonDelTema } from './temas-pokemon.js'
++import { artePokemonHtml } from './arte-pokemon.js'
++import { textoDeCompletados } from './cursos-cifras.js'
++
++// El color de cada mundo, por su Pokémon (los seis de temas-pokemon.js); un
++// tema con otro Pokémon o sin él lleva el acento de la sección.
++const COLOR_DEL_POKEMON = { 172: '#2fb47c', 201: '#4f9fd6', 52: '#e4b44a', 142: '#c98a5a', 132: '#f06c9b', 65: '#9b7bff' }
++export const colorDelTema = (c) => COLOR_DEL_POKEMON[pokemonDelTema(c)] || 'var(--acento)'
++
++export const NIVELES = [['beginner', 'Básico'], ['intermediate', 'Intermedio'], ['advanced', 'Avanzado']]
++const ORDEN_NIVEL = Object.fromEntries(NIVELES.map(([k], i) => [k, i]))
++const PESO_MEDALLA = { oro: 3, plata: 2, bronce: 1 }
++// «Nuevo» dura dos semanas desde que se publica (y se va al hacerlo).
++const DIAS_DE_NUEVO = 14
++const NOMBRES_CORTOS = {
++  'comprar, vender & mercado': 'Comprar y vender',
++  '¿es real o fake?': '¿Real o fake?',
++  'historia & curiosidades': 'Historia',
++  'mazos & estrategia': 'Mazos y estrategia',
++}
++const corto = (nombre) => NOMBRES_CORTOS[String(nombre || '').trim().toLowerCase()] || nombre || ''
++const n = (x, uno, varios) => `${x} ${x === 1 ? uno : varios}`
++
++// Cada curso con lo que hace falta para pintarlo, y el orden del camino: por
++// nivel, y dentro de un nivel por su orden en la colección y luego por fecha
++// (lo antiguo antes: se construye de lo básico a lo nuevo).
++export function cursosDe(guias, { progreso = {}, medallas = {}, ahora = Date.now() } = {}) {
++  return guias
++    .filter((g) => Array.isArray(g.blocks) && g.blocks.some(esPractica))
++    .map((g) => {
++      const medalla = medallas[g.id] || null
++      const hecho = Boolean(medalla) || progreso[g.id]?.status === 'completed'
++      const publicado = Date.parse(g.published_at || '') || 0
++      return {
++        g,
++        preguntas: g.blocks.filter(esPractica).length,
++        mins: Number(g.estimated_mins) || null,
++        nivel: ORDEN_NIVEL[g.level] !== undefined ? g.level : null,
++        medalla,
++        hecho,
++        nuevo: !hecho && publicado > 0 && ahora - publicado < DIAS_DE_NUEVO * 864e5,
++      }
++    })
++    .sort((a, b) => {
++      const na = ORDEN_NIVEL[a.nivel] ?? 9
++      const nb = ORDEN_NIVEL[b.nivel] ?? 9
++      if (na !== nb) return na - nb
++      const oa = a.g.collection_order ?? Infinity
++      const ob = b.g.collection_order ?? Infinity
++      if (oa !== ob) return oa - ob
++      return (Date.parse(a.g.published_at || '') || 0) - (Date.parse(b.g.published_at || '') || 0)
++    })
++}
++
++// Lo que dice la banda en Cursos: cuántos, cuántos hechos y cuántos oros.
++export function cifrasDeCursosPropias(cursos, conSesion) {
++  const hechos = cursos.filter((c) => c.hecho).length
++  const oros = cursos.filter((c) => c.medalla === 'oro').length
++  return conSesion
++    ? [[cursos.length, cursos.length === 1 ? 'curso' : 'cursos'], [hechos, hechos === 1 ? 'hecho' : 'hechos'], [oros, oros === 1 ? 'oro' : 'oros']]
++    : [[cursos.length, cursos.length === 1 ? 'curso' : 'cursos']]
++}
++
++const portadaDe = (g, cat) => (g.cover_image ? `<img src="${escapeHtml(g.cover_image)}" alt="" loading="lazy" decoding="async" />` : cat && pokemonDelTema(cat) ? artePokemonHtml(pokemonDelTema(cat), 'cu-arte') : '')
++
++// «Sigue»: el curso que llevas a medias (el último que empezaste).
++export function seguirCursoHtml(cursos, progreso, categoriaDe) {
++  const empezados = cursos
++    .map((c) => ({ c, p: progreso[c.g.id] }))
++    .filter(({ c, p }) => p && !c.hecho && p.status !== 'completed' && (p.current_block || 0) > 0)
++    .sort((a, b) => new Date(b.p.started_at || 0) - new Date(a.p.started_at || 0))
++  if (!empezados.length) return ''
++  const { c, p } = empezados[0]
++  const total = c.g.blocks.length
++  const vas = Math.min(p.current_block, total)
++  const pct = total ? Math.round((vas / total) * 100) : 0
++  const cat = categoriaDe(c.g.category_id)
++  return `<a class="ac-seguir" href="/curso.html?slug=${encodeURIComponent(c.g.slug)}" style="--c:${colorDelTema(cat)}">
++    <span class="ac-seguir-portada">${portadaDe(c.g, cat)}</span>
++    <span class="ac-seguir-texto"><span class="ac-rotulo">Sigue donde lo dejaste</span><b>${escapeHtml(c.g.title)}</b>
++      <small>${escapeHtml(corto(cat?.name))}${cat ? ' · ' : ''}vas por la pantalla ${vas} de ${total}</small>
++      <span class="ac-barra" aria-hidden="true"><i style="width:${pct}%"></i></span></span>
++    <span class="ac-boton">Seguir</span>
++  </a>`
++}
++
++// Los temas como mundos: su Pokémon, su color, un aro con lo hecho, los oros y
++// lo nuevo. Solo los temas que ya tienen algún curso.
++export function mundosHtml(categorias, cursos, conSesion) {
++  const piezas = categorias.map((cat) => {
++    const suyos = cursos.filter((c) => c.g.category_id === cat.id)
++    if (!suyos.length) return ''
++    const hechos = suyos.filter((c) => c.hecho).length
++    const oros = suyos.filter((c) => c.medalla === 'oro').length
++    const nuevos = suyos.filter((c) => c.nuevo).length
++    const dex = pokemonDelTema(cat)
++    const pct = Math.round((hechos / suyos.length) * 100)
++    const sub = conSesion ? `${n(suyos.length, 'curso', 'cursos')} · ${hechos} ${hechos === 1 ? 'hecho' : 'hechos'}` : n(suyos.length, 'curso', 'cursos')
++    return `<a class="ac-mundo" href="/aprender?ver=cursos&tema=${encodeURIComponent(cat.slug)}" data-ac-tema="${escapeHtml(cat.slug)}" style="--c:${colorDelTema(cat)};--p:${pct}">
++      <span class="ac-mundo-escena">${dex ? artePokemonHtml(dex, 'ac-mundo-arte') : ''}
++        ${conSesion ? `<span class="ac-aro" aria-hidden="true"><b>${hechos}/${suyos.length}</b></span>` : ''}
++        ${oros ? `<span class="ac-oros" title="${n(oros, 'oro', 'oros')}"><i class="ac-med oro" aria-hidden="true"></i>${oros}</span>` : ''}
++        ${nuevos ? `<span class="ac-nuevo">${nuevos === 1 ? 'Nuevo' : `${nuevos} nuevos`}</span>` : ''}</span>
++      <span class="ac-mundo-texto"><b>${escapeHtml(corto(cat.name))}</b><small>${escapeHtml(sub)}</small></span>
++    </a>`
++  }).join('')
++  return piezas ? `<div class="ac-mundos en-cascada">${piezas}</div>` : ''
++}
++
++// El que «te toca» en un tema: el primero sin hacer, en el orden del camino.
++export const teTocaDe = (suyos) => suyos.find((c) => !c.hecho) || null
++
++function bolaHtml(c, i, toca) {
++  if (c.medalla) return `<span class="ac-bola ac-${c.medalla}" aria-hidden="true">${icons.star(22)}</span>`
++  if (toca) return `<span class="ac-bola ac-toca" aria-hidden="true">${icons.arrowRight(22)}</span>`
++  if (c.hecho) return `<span class="ac-bola ac-hecho" aria-hidden="true">${icons.check(22)}</span>`
++  return `<span class="ac-bola" aria-hidden="true">${i}</span>`
++}
++const NOMBRE_MEDALLA = { oro: 'Oro', plata: 'Plata', bronce: 'Bronce' }
++function chipDe(c, toca) {
++  if (c.medalla) return `<span class="ac-chip ac-chip-${c.medalla}">${NOMBRE_MEDALLA[c.medalla]}</span>`
++  if (toca) return '<span class="ac-chip ac-chip-toca">Te toca</span>'
++  if (c.nuevo) return '<span class="ac-chip ac-chip-nuevo">Nuevo</span>'
++  if (c.hecho) return '<span class="ac-chip">Hecho</span>'
++  return ''
++}
++const datosDe = (c) => [n(c.preguntas, 'pregunta', 'preguntas'), c.mins ? `${c.mins} min` : ''].filter(Boolean).join(' · ')
++
++// Dentro de un tema: su cabecera y el camino por nivel; en el PC, al lado, la
++// ficha del curso elegido (`detalleHtml`).
++export function temaHtml(cat, cursos, conSesion) {
++  const suyos = cursos.filter((c) => c.g.category_id === cat.id)
++  const toca = teTocaDe(suyos)
++  const hechos = suyos.filter((c) => c.hecho).length
++  const oros = suyos.filter((c) => c.medalla === 'oro').length
++  const dex = pokemonDelTema(cat)
++  let i = 0
++  let tramo = undefined
++  const camino = suyos.map((c) => {
++    const cabeza = c.nivel !== tramo ? `<li class="ac-tramo">${escapeHtml(NIVELES.find(([k]) => k === c.nivel)?.[1] || 'Más cursos')}</li>` : ''
++    tramo = c.nivel
++    i++
++    const esToca = conSesion && c === toca
++    return `${cabeza}<li><a class="ac-nivel${esToca ? ' ac-aqui' : ''}" href="/curso.html?slug=${encodeURIComponent(c.g.slug)}" data-ac-curso="${escapeHtml(c.g.id)}">
++      ${bolaHtml(c, i, esToca)}<span class="ac-nivel-texto"><b>${escapeHtml(c.g.title)}</b><small>${escapeHtml(datosDe(c))}</small>${chipDe(c, esToca)}</span></a></li>`
++  }).join('')
++  return `<div class="ac-tema" style="--c:${colorDelTema(cat)}">
++    <div class="ac-tema-izq">
++      <section class="ac-tema-cab">
++        <button type="button" class="ac-volver" data-ac-volver>${icons.chevronLeft(16)} Cursos</button>
++        <h2>${escapeHtml(corto(cat.name))}</h2>
++        <div class="ac-tema-cifras">
++          <span><b>${conSesion ? `${hechos} de ${suyos.length}` : suyos.length}</b>${conSesion ? 'hechos' : suyos.length === 1 ? 'curso' : 'cursos'}</span>
++          ${conSesion ? `<span><b>${oros}</b>${oros === 1 ? 'oro' : 'oros'}</span>` : ''}
++        </div>
++        ${dex ? artePokemonHtml(dex, 'ac-tema-arte') : ''}
++      </section>
++      <ol class="ac-camino">${camino}</ol>
++    </div>
++    <aside class="ac-detalle" id="acDetalle" aria-live="polite"></aside>
++  </div>`
++}
++
++// La ficha de un curso (en el PC, al lado del camino): portada, lo que dura,
++// las tres medallas, cuántos lo han hecho y los dos botones.
++export function detalleHtml(c, cat, cifra) {
++  if (!c) return ''
++  // Sin cifras (sin la migración 1585 o sin red), nada: nunca un «sé el primero» que no es verdad.
++  const gente = cifra ? textoDeCompletados(cifra) : ''
++  return `<div class="ac-detalle-portada">${portadaDe(c.g, cat)}</div>
++    <div class="ac-detalle-info">
++      ${chipDe(c, false)}
++      <h3>${escapeHtml(c.g.title)}</h3>
++      <div class="ac-datos"><span>${escapeHtml(n(c.preguntas, 'pregunta', 'preguntas'))}</span>${c.mins ? `<span>${c.mins} min</span>` : ''}${c.nivel ? `<span>${escapeHtml(NIVELES.find(([k]) => k === c.nivel)[1])}</span>` : ''}</div>
++      <div class="ac-medallas" aria-label="Medallas que puedes sacar">
++        <span><i class="ac-med bronce"></i><b>Bronce</b>la mitad</span><span><i class="ac-med plata"></i><b>Plata</b>8 de cada 10</span><span><i class="ac-med oro"></i><b>Oro</b>todas</span>
++      </div>
++      ${gente ? `<p class="ac-gente">${icons.users(15)} ${escapeHtml(gente)}</p>` : ''}
++      <div class="ac-detalle-botones">
++        <a class="btn-secondary" href="/guia/${encodeURIComponent(c.g.slug)}">${icons.bookOpen(16)} Leer la guía</a>
++        <a class="btn-primary" href="/curso.html?slug=${encodeURIComponent(c.g.slug)}">${c.medalla ? 'Jugar otra vez' : 'Jugar'}</a>
++      </div>
++    </div>`
++}
++
++// Para comparar la mejor medalla (la del perfil usa medallero.js).
++export const pesoDeMedalla = (m) => PESO_MEDALLA[m] || 0
+diff --git a/js/aprender.js b/js/aprender.js
+index 0235f92a..1052cbad 100644
+--- a/js/aprender.js
++++ b/js/aprender.js
+@@ -3,7 +3,6 @@ import { conVueltaAtrasDeTipo } from './articulos.js'
+ import { escapeHtml, getSession, tintClassForKey, categoryIconHtml } from './app.js'
+ import { vistaVigilada, claveDeVista } from './ultima-vista.js'
+ import { guideHasCourse } from './guia-contenido.js'
+-import { avanceDeGuia } from './guia-tarjeta.js'
+ import { portadaDeGuia, artePokemonHtml } from './guia-portada.js'
+ import { icons } from './icons.js'
+ // El lápiz de «Escribir una guía» (1015, L10): en el móvil el botón es solo él.
+@@ -12,6 +11,9 @@ import { filaDeGuia } from './guia-fila.js'
+ import { ponerCifrasDeCursos } from './cursos-cifras.js'
+ import { normalizeSearch } from './texto.js'
+ import { pokemonDelTema, porqueDelPokemon } from './temas-pokemon.js'
++import { cursosDe, cifrasDeCursosPropias, seguirCursoHtml, mundosHtml, temaHtml, detalleHtml, teTocaDe } from './aprender-cursos.js'
++import { cifrasDeCursos } from './cursos-cifras.js'
++import { medallasPorCurso } from './medallero.js'
+ 
+ let temaDeLaUrl = null
+ try {
+@@ -67,24 +69,6 @@ document.getElementById('apBuscarSitio')?.addEventListener('click', (e) => {
+   document.getElementById('apLupa')?.focus()
+ })
+ 
+-function ponerSeguir() {
+-  const seguir = document.querySelector('.aprender-seguir')
+-  const banda = document.querySelector('.ap-cab .banda-s-derecha')
+-  const lista = document.getElementById('categoriesList')
+-  if (!seguir || !banda || !lista) return
+-  if (!estrecho.matches) banda.prepend(seguir)
+-  else if (seguir.parentElement !== lista) lista.prepend(seguir)
+-}
+-estrecho.addEventListener?.('change', ponerSeguir)
+-
+-function guiaSeguida(guias, progreso) {
+-  const empezados = guias
+-    .map((g) => ({ g, p: progreso[g.id] }))
+-    .filter(({ g, p }) => p && p.status !== 'completed' && (p.current_block || 0) > 0 && guideHasCourse(g))
+-    .sort((a, b) => new Date(b.p.started_at || 0) - new Date(a.p.started_at || 0))
+-  return empezados[0] || null
+-}
+-
+ export function ordenConDestacada(visibles, seguidaId, buscando = false) {
+   if (buscando || !seguidaId || visibles[0]?.id !== seguidaId || visibles.length < 2) return visibles
+   const seguida = visibles[0]
+@@ -92,25 +76,6 @@ export function ordenConDestacada(visibles, seguidaId, buscando = false) {
+   return [otra, ...visibles.filter((g) => g !== otra)]
+ }
+ 
+-function seguirHtml(guias, progreso) {
+-  const seguida = guiaSeguida(guias, progreso)
+-  if (!seguida) return ''
+-  const { g, p } = seguida
+-  const bloques = Array.isArray(g.blocks) ? g.blocks.length : 0
+-  const pct = bloques ? Math.round((Math.min(p.current_block, bloques) / bloques) * 100) : 0
+-  return `
+-  <a class="aprender-seguir" href="/curso.html?slug=${encodeURIComponent(g.slug)}">
+-    <span class="aprender-aro" style="--vuelta:${pct / 100}"><b>${pct}%</b></span>
+-    <span class="aprender-seguir-texto">
+-      <span class="aprender-seguir-rotulo">Sigue donde lo dejaste</span>
+-      <strong>${escapeHtml(g.title)}</strong>
+-      <span class="aprender-seguir-sub">Bloque ${Math.min(p.current_block, bloques)} de ${bloques}</span>
+-      <span class="aprender-seguir-barra" aria-hidden="true"><i style="width:${pct}%"></i></span>
+-    </span>
+-    <span class="aprender-seguir-boton"><span class="aprender-seguir-palabra">Continuar</span> →</span>
+-  </a>`
+-}
+-
+ async function loadCategories(session) {
+   const list = document.getElementById('categoriesList')
+   const { data: categories } = await supabase.from('categories').select('*').order('order_pos')
+@@ -132,11 +97,6 @@ async function loadCategories(session) {
+     return
+   }
+ 
+-  // Las cifras de la banda (1211): de las guías ya cargadas, sin otra consulta.
+-  const poner = (id, n) => { const el = document.getElementById(id); if (el) el.textContent = String(n) }
+-  poner('apNGuias', guias.length)
+-  poner('apNCursos', guias.filter((g) => guideHasCourse(g)).length)
+-
+   const progreso = {}
+   if (session) {
+     const { data: filas } = await supabase
+@@ -144,181 +104,273 @@ async function loadCategories(session) {
+       .select('guide_id, status, read_at, current_block, started_at')
+       .eq('user_id', session.user.id)
+     for (const f of filas || []) progreso[f.guide_id] = f
+-    // Las que llevas a medias (1217, la maqueta): solo con sesión.
+-    poner('apNEmpezadas', guias.filter((g) => { const a = avanceDeGuia(g, progreso); return a > 0 && a < 100 }).length)
+-    document.getElementById('apEmpezadasCifra')?.removeAttribute('hidden')
+   }
+ 
+   const porSlug = new Map((categories || []).map((c) => [c.slug, c]))
++  const porId = new Map((categories || []).map((c) => [c.id, c]))
+   const temaDeSlug = (slug) => (slug && porSlug.get(slug)) || null
+-  let tema = temaDeSlug(temaDeLaUrl)
+-  temaDeLaUrl = null
+-  if (tema) orden = 'orden'
+ 
+-  list.innerHTML = `
+-    ${seguirHtml(guias, progreso)}
++  // Las dos vistas (1588): Guías y Cursos, con la misma carga y sin recargar al
++  // cambiar. La dirección dice cuál (`?ver=cursos`) y el tema (`&tema=`).
++  const vistas = { guias: (slug) => montarGuias(slug || null), cursos: (slug) => montarCursos(slug) }
++  const irA = (ver, slug = null, { apuntar = true } = {}) => {
++    if (apuntar) {
++      const q = new URLSearchParams()
++      if (ver === 'cursos') q.set('ver', 'cursos')
++      if (slug) q.set('tema', slug)
++      const url = `/aprender${q.toString() ? `?${q}` : ''}`
++      try { history.pushState({ ver, tema: slug }, '', url) } catch {}
++    }
++    marcarPestana(ver)
++    return ver === 'cursos' ? vistas.cursos(slug) : vistas.guias(slug)
++  }
++  document.getElementById('apPestanas')?.addEventListener('click', (e) => {
++    const a = e.target.closest('[data-ap-ver]')
++    if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return
++    e.preventDefault()
++    if (a.getAttribute('aria-current') === 'page') return
++    busqueda = ''
++    irA(a.dataset.apVer)
++  })
++  window.addEventListener('popstate', () => {
++    let q = null
++    try { q = new URLSearchParams(location.search) } catch {}
++    irA(q?.get('ver') === 'cursos' ? 'cursos' : 'guias', q?.get('tema') || null, { apuntar: false })
++  })
++
++  // ── Guías ──
++  function montarGuias(slugPedido = undefined) {
++    // Las cifras de la banda (1211): de las guías ya cargadas, sin otra consulta.
++    // Desde la 1588, solo de guías: los cursos tienen su pestaña.
++    const leidas = guias.filter((g) => leida(g, progreso)).length
++    ponerBanda('Aprender · Guías', session ? [[guias.length, guias.length === 1 ? 'guía' : 'guías'], [leidas, leidas === 1 ? 'leída' : 'leídas']] : [[guias.length, guias.length === 1 ? 'guía' : 'guías'], [(categories || []).length, 'temas']])
++    let tema = temaDeSlug(slugPedido === undefined ? temaDeLaUrl : slugPedido)
++    temaDeLaUrl = null
++    if (tema) orden = 'orden'
++    else if (orden === 'orden') orden = 'recientes'
++
++    list.innerHTML = `
+     ${temasHtml(categories || [], guias, progreso, session)}
+     <div class="ap-tema-linea" id="apTemaLinea" hidden></div>
+     <div class="ap-herramientas">
+       <label class="ap-buscar">${icons.search(16)}<input type="search" id="apBuscar" enterkeyhint="search" placeholder="Busca una guía" aria-label="Buscar guías" autocomplete="off" /></label>
+       <div class="ap-orden" role="group" aria-label="Ordenar">
+         ${[['orden', 'En orden'], ['recientes', 'Recientes'], ['utiles', 'Más útiles'], ['cortas', 'Cortas']].map(([k, t]) => `<button type="button" class="seg-btn" data-ap-orden="${k}" aria-pressed="${orden === k}"${k === 'orden' && !tema ? ' hidden' : ''}>${t}</button>`).join('')}
+-        ${guias.some((g) => guideHasCourse(g)) ? `<button type="button" class="seg-btn ap-solo-cursos" id="apSoloCursos" aria-pressed="false">${icons.graduationCap(14)} Solo cursos</button>` : ''}
+       </div>
+     </div>
+     <div class="ap-lista" id="apLista"></div>`
+-  const caja = { lista: list.querySelector('#apLista'), linea: list.querySelector('#apTemaLinea'), temas: list.querySelector('#apTemas') }
+-  const seguidaId = guiaSeguida(guias, progreso)?.g.id || null
+-  ponerEscribir()
+-  ponerSeguir()
+-  ponerBuscador()
++    const caja = { lista: list.querySelector('#apLista'), linea: list.querySelector('#apTemaLinea'), temas: list.querySelector('#apTemas') }
++    ponerEscribir()
++    ponerBuscador()
++    document.getElementById('apLupa')?.removeAttribute('hidden')
+ 
+-  // El tema de cada guía, para la chapa-enlace de la tarjeta (866).
+-  const temaDe = new Map((categories || []).map((c) => [c.id, { nombre: c.name, slug: c.slug, emoji: c.emoji || '' }]))
+-  let grupos = null
+-  const pedirGrupos = async () => {
+-    if (grupos) return grupos
+-    try {
+-      const { data } = await supabase.from('guide_collections').select('id, title')
+-      grupos = new Map((data || []).map((x) => [x.id, x.title]))
+-    } catch { grupos = new Map() }
+-    return grupos
+-  }
+-  let soloCursos = false
+-
+-  const pintarTemaElegido = () => {
+-    caja.temas?.classList.toggle('con-tema', Boolean(tema))
+-    for (const b of caja.temas?.querySelectorAll('.ap-baldosa') || []) {
+-      const es = Boolean(tema) && b.dataset.tema === tema.slug
+-      b.classList.toggle('on', es)
+-      if (es) b.setAttribute('aria-current', 'true')
+-      else b.removeAttribute('aria-current')
+-    }
+-    const suyas = tema ? guias.filter((g) => g.category_id === tema.id) : []
+-    const leidas = suyas.filter((g) => leida(g, progreso)).length
+-    caja.linea.hidden = !tema
+-    caja.linea.innerHTML = tema
+-      ? `<b class="ap-tema-linea-nombre">${escapeHtml(tema.name)}</b>
+-         ${tema.description ? `<span class="ap-tema-linea-desc">${escapeHtml(tema.description)}</span>` : ''}
+-         ${session ? `<span class="ap-tema-linea-leidas">${leidas} de ${suyas.length} ${suyas.length === 1 ? 'leída' : 'leídas'}</span>` : ''}
+-         <button type="button" class="btn-secondary ap-tema-quitar" data-ap-quitar>${icons.x(14)} Quitar</button>`
+-      : ''
+-    const chipOrden = list.querySelector('[data-ap-orden="orden"]')
+-    if (chipOrden) chipOrden.hidden = !tema
+-    const input = document.getElementById('apBuscar')
+-    if (input) {
+-      input.placeholder = tema ? `Busca en ${tema.name}` : 'Busca una guía'
+-      input.setAttribute('aria-label', tema ? `Buscar en ${tema.name}` : 'Buscar guías')
++    // El tema de cada guía, para la chapa-enlace de la tarjeta (866).
++    const temaDe = new Map((categories || []).map((c) => [c.id, { nombre: c.name, slug: c.slug, emoji: c.emoji || '' }]))
++    let grupos = null
++    const pedirGrupos = async () => {
++      if (grupos) return grupos
++      try {
++        const { data } = await supabase.from('guide_collections').select('id, title')
++        grupos = new Map((data || []).map((x) => [x.id, x.title]))
++      } catch { grupos = new Map() }
++      return grupos
+     }
+-    document.title = tema ? `${tema.name} · Aprender · PokeDoc` : 'Aprender — PokeDoc'
+-  }
+ 
+-  const pintar = async () => {
+-    const q = normalizeSearch(busqueda)
+-    const filtradas = guias.filter((g) => {
+-      if (tema && g.category_id !== tema.id) return false
+-      if (soloCursos && !guideHasCourse(g)) return false
+-      return !q || normalizeSearch(`${g.title || ''} ${g.description || ''}`).includes(q)
+-    })
+-    const visibles = ordenar(filtradas)
+-    if (!visibles.length) {
+-      caja.lista.innerHTML = `<p class="empty-state">${q ? 'Ninguna guía habla de eso. Prueba con otra palabra.' : soloCursos ? 'Todavía no hay cursos aquí.' : 'Todavía no hay guías en este tema.'}</p>`
+-      return
++    const pintarTemaElegido = () => {
++      caja.temas?.classList.toggle('con-tema', Boolean(tema))
++      for (const b of caja.temas?.querySelectorAll('.ap-baldosa') || []) {
++        const es = Boolean(tema) && b.dataset.tema === tema.slug
++        b.classList.toggle('on', es)
++        if (es) b.setAttribute('aria-current', 'true')
++        else b.removeAttribute('aria-current')
++      }
++      const suyas = tema ? guias.filter((g) => g.category_id === tema.id) : []
++      const leidasDelTema = suyas.filter((g) => leida(g, progreso)).length
++      caja.linea.hidden = !tema
++      caja.linea.innerHTML = tema
++        ? `<b class="ap-tema-linea-nombre">${escapeHtml(tema.name)}</b>
++           ${tema.description ? `<span class="ap-tema-linea-desc">${escapeHtml(tema.description)}</span>` : ''}
++           ${session ? `<span class="ap-tema-linea-leidas">${leidasDelTema} de ${suyas.length} ${suyas.length === 1 ? 'leída' : 'leídas'}</span>` : ''}
++           <button type="button" class="btn-secondary ap-tema-quitar" data-ap-quitar>${icons.x(14)} Quitar</button>`
++        : ''
++      const chipOrden = list.querySelector('[data-ap-orden="orden"]')
++      if (chipOrden) chipOrden.hidden = !tema
++      const input = document.getElementById('apBuscar')
++      if (input) {
++        input.placeholder = tema ? `Busca en ${tema.name}` : 'Busca una guía'
++        input.setAttribute('aria-label', tema ? `Buscar en ${tema.name}` : 'Buscar guías')
++      }
++      document.title = tema ? `${tema.name} · Aprender · PokeDoc` : 'Aprender — PokeDoc'
+     }
+-    const pieza = (g) => (movil.matches ? filaDeGuia : portadaDeGuia)(g, { progreso, tema: temaDe.get(g.category_id) || null })
+-    const envolver = (html) => (movil.matches ? `<div class="ap-filas">${html}</div>` : `<div class="ap-portadas en-cascada">${html}</div>`)
+-    // «En orden» con grupos: cada grupo con su título encima (si hay dos o más).
+-    const ids = [...new Set(visibles.map((g) => g.collection_id).filter(Boolean))]
+-    if (tema && orden === 'orden' && !q && ids.length >= 2) {
+-      const nombres = await pedirGrupos()
+-      const bloques = []
+-      let actual = undefined
+-      for (const g of visibles) {
+-        const grupo = g.collection_id || null
+-        if (grupo !== actual) {
+-          actual = grupo
+-          bloques.push({ titulo: grupo ? nombres.get(grupo) || '' : 'Más guías', guias: [] })
++
++    const pintar = async () => {
++      if (!caja.lista.isConnected) return
++      const q = normalizeSearch(busqueda)
++      const filtradas = guias.filter((g) => {
++        if (tema && g.category_id !== tema.id) return false
++        return !q || normalizeSearch(`${g.title || ''} ${g.description || ''}`).includes(q)
++      })
++      const visibles = ordenar(filtradas)
++      if (!visibles.length) {
++        caja.lista.innerHTML = `<p class="empty-state">${q ? 'Ninguna guía habla de eso. Prueba con otra palabra.' : 'Todavía no hay guías en este tema.'}</p>`
++        return
++      }
++      const pieza = (g) => (movil.matches ? filaDeGuia : portadaDeGuia)(g, { progreso, tema: temaDe.get(g.category_id) || null })
++      const envolver = (html) => (movil.matches ? `<div class="ap-filas">${html}</div>` : `<div class="ap-portadas en-cascada">${html}</div>`)
++      // «En orden» con grupos: cada grupo con su título encima (si hay dos o más).
++      const ids = [...new Set(visibles.map((g) => g.collection_id).filter(Boolean))]
++      if (tema && orden === 'orden' && !q && ids.length >= 2) {
++        const nombres = await pedirGrupos()
++        const bloques = []
++        let actual = undefined
++        for (const g of visibles) {
++          const grupo = g.collection_id || null
++          if (grupo !== actual) {
++            actual = grupo
++            bloques.push({ titulo: grupo ? nombres.get(grupo) || '' : 'Más guías', guias: [] })
++          }
++          bloques[bloques.length - 1].guias.push(g)
+         }
+-        bloques[bloques.length - 1].guias.push(g)
++        caja.lista.innerHTML = bloques.map((b) => `${b.titulo ? `<h2 class="ap-grupo">${escapeHtml(b.titulo)}</h2>` : ''}${envolver(b.guias.map(pieza).join(''))}`).join('')
++        void ponerCifrasDeCursos(caja.lista)
++        return
+       }
+-      caja.lista.innerHTML = bloques.map((b) => `${b.titulo ? `<h2 class="ap-grupo">${escapeHtml(b.titulo)}</h2>` : ''}${envolver(b.guias.map(pieza).join(''))}`).join('')
++      caja.lista.innerHTML = envolver(visibles.map(pieza).join(''))
+       void ponerCifrasDeCursos(caja.lista)
+-      return
+     }
+-    const lista = movil.matches || q || tema ? visibles : ordenConDestacada(visibles, seguidaId, false)
+-    caja.lista.innerHTML = envolver(lista.map(pieza).join(''))
+-    void ponerCifrasDeCursos(caja.lista)
+-  }
+ 
+-  const ordenar = (lista) => {
+-    if (orden === 'orden' && tema) {
+-      return [...lista].sort((a, b) => {
+-        const oa = a.collection_order ?? Infinity
+-        const ob = b.collection_order ?? Infinity
+-        return oa !== ob ? oa - ob : new Date(b.published_at || 0) - new Date(a.published_at || 0)
+-      })
+-    }
+-    if (orden === 'cortas') return [...lista].sort((a, b) => (a.estimated_mins || 99) - (b.estimated_mins || 99))
+-    if (orden === 'utiles' && servidoDe) return [...lista].sort((a, b) => (servidoDe[b.id] || 0) - (servidoDe[a.id] || 0))
+-    return lista
+-  }
+-  const marcarOrden = () => { for (const x of list.querySelectorAll('[data-ap-orden]')) x.setAttribute('aria-pressed', String(x.dataset.apOrden === orden)) }
+-  list.querySelector('.ap-orden').addEventListener('click', async (e) => {
+-    const cursos = e.target.closest('#apSoloCursos')
+-    if (cursos) {
+-      soloCursos = !soloCursos
+-      cursos.setAttribute('aria-pressed', String(soloCursos))
+-      return pintar()
+-    }
+-    const b = e.target.closest('[data-ap-orden]')
+-    if (!b) return
+-    orden = b.dataset.apOrden
+-    marcarOrden()
+-    if (orden === 'utiles' && !servidoDe) {
+-      try {
+-        const { servidoPorGuia } = await import('./guias-servido.js')
+-        servidoDe = (await servidoPorGuia(guias.map((g) => g.id))) || {}
+-      } catch { servidoDe = {} }
++    const ordenar = (lista) => {
++      if (orden === 'orden' && tema) {
++        return [...lista].sort((a, b) => {
++          const oa = a.collection_order ?? Infinity
++          const ob = b.collection_order ?? Infinity
++          return oa !== ob ? oa - ob : new Date(b.published_at || 0) - new Date(a.published_at || 0)
++        })
++      }
++      if (orden === 'cortas') return [...lista].sort((a, b) => (a.estimated_mins || 99) - (b.estimated_mins || 99))
++      if (orden === 'utiles' && servidoDe) return [...lista].sort((a, b) => (servidoDe[b.id] || 0) - (servidoDe[a.id] || 0))
++      return lista
+     }
+-    pintar()
+-  })
++    const marcarOrden = () => { for (const x of list.querySelectorAll('[data-ap-orden]')) x.setAttribute('aria-pressed', String(x.dataset.apOrden === orden)) }
++    list.querySelector('.ap-orden').addEventListener('click', async (e) => {
++      const b = e.target.closest('[data-ap-orden]')
++      if (!b) return
++      orden = b.dataset.apOrden
++      marcarOrden()
++      if (orden === 'utiles' && !servidoDe) {
++        try {
++          const { servidoPorGuia } = await import('./guias-servido.js')
++          servidoDe = (await servidoPorGuia(guias.map((g) => g.id))) || {}
++        } catch { servidoDe = {} }
++      }
++      pintar()
++    })
+ 
+-  // Elegir o quitar un tema: sin recargar, con la dirección al día.
+-  const ponerTema = (nuevo, { apuntar = true } = {}) => {
+-    tema = nuevo
+-    if (tema && orden === 'recientes') orden = 'orden'
+-    if (!tema && orden === 'orden') orden = 'recientes'
+-    marcarOrden()
+-    if (apuntar) {
++    // Elegir o quitar un tema: sin recargar, con la dirección al día.
++    const ponerTema = (nuevo) => {
++      tema = nuevo
++      if (tema && orden === 'recientes') orden = 'orden'
++      if (!tema && orden === 'orden') orden = 'recientes'
++      marcarOrden()
+       const url = tema ? `/aprender?tema=${encodeURIComponent(tema.slug)}` : '/aprender'
+-      try { history.pushState({ tema: tema?.slug || null }, '', url) } catch {}
++      try { history.pushState({ ver: 'guias', tema: tema?.slug || null }, '', url) } catch {}
++      pintarTemaElegido()
++      pintar()
+     }
++    caja.temas?.addEventListener('click', (e) => {
++      const b = e.target.closest('.ap-baldosa[data-tema]')
++      if (!b || e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return
++      e.preventDefault()
++      const elegido = temaDeSlug(b.dataset.tema)
++      ponerTema(tema && elegido && tema.id === elegido.id ? null : elegido)
++    })
++    caja.linea.addEventListener('click', (e) => {
++      if (e.target.closest('[data-ap-quitar]')) ponerTema(null)
++    })
++
++    document.getElementById('apBuscar').addEventListener('input', (e) => {
++      busqueda = e.target.value
++      pintar()
++    })
++    pintarAlCambiar = pintar
+     pintarTemaElegido()
+     pintar()
+   }
+-  caja.temas?.addEventListener('click', (e) => {
+-    const b = e.target.closest('.ap-baldosa[data-tema]')
+-    if (!b || e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return
+-    e.preventDefault()
+-    const elegido = temaDeSlug(b.dataset.tema)
+-    ponerTema(tema && elegido && tema.id === elegido.id ? null : elegido)
+-  })
+-  caja.linea.addEventListener('click', (e) => {
+-    if (e.target.closest('[data-ap-quitar]')) ponerTema(null)
+-  })
+-  window.addEventListener('popstate', () => {
+-    let slug = null
+-    try { slug = new URLSearchParams(location.search).get('tema') } catch {}
+-    ponerTema(temaDeSlug(slug), { apuntar: false })
+-  })
++  let pintarAlCambiar = null
++  movil.addEventListener?.('change', () => pintarAlCambiar?.())
+ 
+-  document.getElementById('apBuscar').addEventListener('input', (e) => {
+-    busqueda = e.target.value
+-    pintar()
+-  })
+-  movil.addEventListener?.('change', pintar)
+-  pintarTemaElegido()
+-  pintar()
++  // ── Cursos (1588) ──
++  let medallas = null
++  async function montarCursos(slug) {
++    pintarAlCambiar = null
++    // Sin buscador: los cursos se encuentran por su tema.
++    document.getElementById('apLupa')?.setAttribute('hidden', '')
++    const sitio = document.getElementById('apBuscarSitio')
++    if (sitio) sitio.hidden = true
++    if (medallas === null) medallas = session ? await medallasPorCurso(session.user.id) : {}
++    const cursos = cursosDe(guias, { progreso, medallas })
++    ponerBanda('Aprender · Cursos', cifrasDeCursosPropias(cursos, Boolean(session)))
++    if (!cursos.length) {
++      list.innerHTML = '<p class="empty-state">Todavía no hay cursos. Llegan con las guías: cada curso pone a prueba lo que cuenta una.</p>'
++      document.title = 'Cursos · Aprender · PokeDoc'
++      return
++    }
++    const cat = temaDeSlug(slug)
++    const suyos = cat ? cursos.filter((c) => c.g.category_id === cat.id) : []
++    if (!cat || !suyos.length) {
++      list.innerHTML = `${session ? seguirCursoHtml(cursos, progreso, (id) => porId.get(id)) : ''}
++        <h2 class="ac-sub">Elige un tema</h2>
++        ${mundosHtml(categories || [], cursos, Boolean(session))}`
++      list.querySelector('.ac-mundos')?.addEventListener('click', (e) => {
++        const a = e.target.closest('[data-ac-tema]')
++        if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return
++        e.preventDefault()
++        irA('cursos', a.dataset.acTema)
++        scrollTo({ top: 0 })
++      })
++      document.title = 'Cursos · Aprender · PokeDoc'
++      return
++    }
++    list.innerHTML = temaHtml(cat, cursos, Boolean(session))
++    document.title = `${cat.name} · Cursos · PokeDoc`
++    const detalle = list.querySelector('#acDetalle')
++    const cifras = await cifrasDeCursos(suyos.map((c) => c.g.id))
++    const elegir = (c) => {
++      if (!c || !detalle?.isConnected) return
++      detalle.innerHTML = detalleHtml(c, cat, cifras.get(c.g.id))
++      for (const a of list.querySelectorAll('[data-ac-curso]')) a.classList.toggle('ac-elegido', a.dataset.acCurso === c.g.id)
++    }
++    elegir(teTocaDe(suyos) || suyos[0])
++    list.querySelector('.ac-tema')?.addEventListener('click', (e) => {
++      if (e.target.closest('[data-ac-volver]')) return irA('cursos', null)
++      const a = e.target.closest('[data-ac-curso]')
++      // En el PC, tocar un curso lo enseña al lado; en el móvil, se juega.
++      if (!a || !anchoParaDetalle.matches || e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return
++      e.preventDefault()
++      elegir(suyos.find((c) => c.g.id === a.dataset.acCurso))
++    })
++  }
++
++  const ver = (() => { try { return new URLSearchParams(location.search).get('ver') } catch { return null } })()
++  marcarPestana(ver === 'cursos' ? 'cursos' : 'guias')
++  if (ver === 'cursos') await montarCursos(temaDeLaUrl)
++  else montarGuias()
++}
++
++const anchoParaDetalle = typeof matchMedia === 'function' ? matchMedia('(min-width: 1024px)') : { matches: false }
++
++// La banda de arriba: la ceja y las cifras de la vista que se ve.
++function ponerBanda(ceja, cifras) {
++  const c = document.querySelector('.ap-cab .banda-s-ceja')
++  if (c) c.textContent = ceja
++  const caja = document.getElementById('apCifras')
++  if (caja) caja.innerHTML = cifras.map(([n, txt]) => `<span class="banda-s-cifra"><b>${escapeHtml(String(n))}</b><small>${escapeHtml(txt)}</small></span>`).join('')
++}
++function marcarPestana(ver) {
++  for (const a of document.querySelectorAll('#apPestanas [data-ap-ver]')) {
++    if (a.dataset.apVer === ver) a.setAttribute('aria-current', 'page')
++    else a.removeAttribute('aria-current')
++  }
+ }
+ 
+ const leida = (g, progreso) => Boolean(progreso[g.id]?.read_at) || progreso[g.id]?.status === 'completed'
+diff --git a/normas/comunidad.md b/normas/comunidad.md
+index 73da6f98..6264a987 100644
+--- a/normas/comunidad.md
++++ b/normas/comunidad.md
+@@ -742,6 +742,11 @@
+   pie (`pintarFranja`), no dentro de la tarjeta. Y no vuelve «Anterior»: el curso va hacia
+   delante y lo fallado vuelve al final.
+ 
++- **Los cursos se ven en su pestaña, por tema y nivel, sin rutas a mano** (tanda 1588,
++  `js/aprender-cursos.js`). Un curso sigue siendo el «ponte a prueba» de una guía, y
++  cae solo en su tema (`category_id`) y su nivel (`level`): no hay listas que mantener.
++  Lo de cursos (seguir, medallas, oros) va en la pestaña Cursos, no en Guías. Y un número
++  de gente sale de `cifrasDeCursos` o no sale: nunca un «0» ni un «sé el primero» sin datos.
+ - **Ser creador se pide en /creadores/unete, no en Colabora** (tanda 1587). Colabora es
+   para echar una mano (noticias, guías, foro…); un enlace nuevo a «hazte creador» va a
+   `/creadores/unete`. Lo que la solicitud manda va en `experiencia` con el formato de
+diff --git a/novedades.json b/novedades.json
+index 24d08047..7160224a 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,7 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2026-12-16", "tipo": "nuevo", "texto": "Los cursos tienen su pestaña en Aprender: sigue el que llevas a medias, elige un tema y avanza por su camino de Básico a Avanzado, con tus medallas en cada parada y lo nuevo marcado.", "enlace": "/aprender?ver=cursos" },
+     { "fecha": "2026-12-16", "tipo": "nuevo", "texto": "¿Haces contenido de cartas? «Únete como creador» te cuenta qué te damos (el check, tu sitio en Creadores, datos de precios), qué te pedimos, y trae un kit para tus posts y vídeos que puedes descargar. La solicitud se manda desde ahí mismo.", "enlace": "/creadores/unete" },
+     { "fecha": "2026-12-16", "tipo": "mejora", "texto": "Los cursos se juegan como un juego: una portada con lo que te llevas, botones grandes (en el ordenador, con las teclas 1, 2, 3…), una franja que te dice por qué al responder, todo en grande en el ordenador y, al acabar, el siguiente curso del tema.", "enlace": "/aprender" },
+     { "fecha": "2026-12-16", "tipo": "mejora", "texto": "Cada guía dice cuántas veces se ha leído, y cada curso cuánta gente lo ha completado.", "enlace": "/aprender" },
+-- 
+2.43.0
+
