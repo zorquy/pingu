@@ -107,7 +107,7 @@ const perdida = (pred) => res.perdidas.find((p) => pred(p.entrada))
 check('sin sello, tres Acerola sin número NO se eligen a ciegas', /hay 3 cartas que se llaman así/.test(perdida((x) => x.cardmarket === 3)?.motivo || ''), perdida((x) => x.cardmarket === 3)?.motivo)
 check('dos Pokémon con el mismo nombre y sin ataques no se eligen aunque lleven sello', /hay 2 cartas/.test(perdida((x) => x.cardmarket === 4)?.motivo || ''), perdida((x) => x.cardmarket === 4)?.motivo)
 check('la fila que no dice si la tienes o te falta sale con su porqué', perdida((x) => x.destino === 'nada')?.motivo === 'el fichero no dice si la tienes o te falta')
-check('una japonesa en el catálogo occidental dice que se elija el japonés', /elige el catálogo Japonés/.test(perdida((x) => x.cardmarket === 5)?.motivo || ''), perdida((x) => x.cardmarket === 5)?.motivo)
+check('una japonesa en el catálogo occidental dice cómo traerla (desde la 1592, el selector «Catálogo»)', /es japonesa: en «Catálogo», elige «Según el idioma» o «Japonés»/.test(perdida((x) => x.cardmarket === 5)?.motivo || ''), perdida((x) => x.cardmarket === 5)?.motivo)
 check('lo de siempre (expansión y número) sigue igual', res.listas.find((l) => l.entrada.numero === '121')?.carta.id === 'xy1-121')
 check('«Burning Shadows: Additionals» son cartas de Burning Shadows', de(6)?.carta.id === 'sm3-112', JSON.stringify(de(6)?.carta))
 

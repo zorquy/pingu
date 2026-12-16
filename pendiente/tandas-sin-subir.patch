@@ -1,7 +1,7 @@
 From 7c8f7813dd671ed0afe07c7db84d050116549dce Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 16 Dec 2026 16:02:32 +0000
-Subject: [PATCH 1/3] =?UTF-8?q?1588:=20la=20pesta=C3=B1a=20Cursos=20de=20A?=
+Subject: [PATCH 1/4] =?UTF-8?q?1588:=20la=20pesta=C3=B1a=20Cursos=20de=20A?=
  =?UTF-8?q?prender,=20con=20los=20temas=20como=20mundos?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -1001,7 +1001,7 @@ index 24d08047..7160224a 100644
 From 8bb1e8458cd63799fcb46ceecafce299d02db79c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 16 Dec 2026 16:13:12 +0000
-Subject: [PATCH 2/3] 1589: los retos, grandes en el PC y con teclas
+Subject: [PATCH 2/4] 1589: los retos, grandes en el PC y con teclas
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -1301,7 +1301,7 @@ index 53fdc6f4..cdcb6201 100644
 From 27bf07068c9ccbc33a50bb1501008efe41d7abdb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 16 Dec 2026 16:24:05 +0000
-Subject: [PATCH 3/3] 1590: el curso de la semana, con el doble de XP
+Subject: [PATCH 3/4] 1590: el curso de la semana, con el doble de XP
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -1670,6 +1670,315 @@ index d5494952..5898a09b 100644
      { "fecha": "2026-12-16", "tipo": "mejora", "texto": "En el ordenador, los retos se ven en grande: la silueta y las cartas mucho más grandes, las respuestas al lado y puedes contestar con las teclas 1, 2, 3 y 4.", "enlace": "/retos" },
      { "fecha": "2026-12-16", "tipo": "nuevo", "texto": "Los cursos tienen su pestaña en Aprender: sigue el que llevas a medias, elige un tema y avanza por su camino de Básico a Avanzado, con tus medallas en cada parada y lo nuevo marcado.", "enlace": "/aprender?ver=cursos" },
      { "fecha": "2026-12-16", "tipo": "nuevo", "texto": "¿Haces contenido de cartas? «Únete como creador» te cuenta qué te damos (el check, tu sitio en Creadores, datos de precios), qué te pedimos, y trae un kit para tus posts y vídeos que puedes descargar. La solicitud se manda desde ahí mismo.", "enlace": "/creadores/unete" },
+-- 
+2.43.0
+
+
+From cc076947c55b6c9ca15ed7d4009d488ddf2ea489 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 16 Dec 2026 19:23:06 +0000
+Subject: [PATCH 4/4] 1592: importar occidentales y japonesas de una vez
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+El importador de CSV busca cada línea en el catálogo de su idioma y, si
+no conoce la expansión, prueba en el otro. Selector «Catálogo» (según el
+idioma, todo occidental o todo japonés). Cada grupo se guarda con su
+mercado. Y los botones ya usan el catálogo de cada apertura, no el de la
+primera. Lo pidió Mikel.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                     | 19 ++++++++
+ SCHEMA.md                       | 15 ++++++
+ js/mi-coleccion/importar-csv.js | 13 +++++-
+ js/mi-coleccion/importar.js     | 82 ++++++++++++++++++++++++++-------
+ mi-coleccion.html               |  9 ++++
+ normas/coleccion.md             |  6 +++
+ novedades.json                  |  1 +
+ 7 files changed, 128 insertions(+), 17 deletions(-)
+
+diff --git a/BITACORA.md b/BITACORA.md
+index a8f050a8..91cc451c 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,25 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-16 (829) — PINGU-Claude (1592 — Importar occidentales y japonesas de una vez)
++
++**Hecho**: lo pidió Mikel por Telegram: «tengo tanto español como japonés… sin tener que
++cambiar la región para importar». El importador de CSV de Mi colección busca cada línea en
++el catálogo de su idioma (la japonesa en el japonés, el resto en el occidental) y, si en el
++suyo no conoce la expansión, la prueba en el otro (sus «Mew · SVF · 005» y «Hatenna · SD ·
++044», que salían «no conozco la expansión»). Selector nuevo «Catálogo»: «Según el idioma»
++(por defecto), «Todo al occidental» o «Todo al japonés». Se guarda cada grupo con su
++mercado, y una carta que acaba en el japonés sin idioma en el fichero queda en japonés.
++De paso: los botones del importador se enganchaban una vez y se quedaban con el catálogo
++de la primera apertura; ahora usan el de cada una.
++
++**Ficheros**: js/mi-coleccion/importar.js, js/mi-coleccion/importar-csv.js, mi-coleccion.html,
++SCHEMA.md, novedades.json, normas/coleccion.md. En `pruebas`: test-tanda-1592-pantalla.mjs;
++1459 con el aviso nuevo.
++
++**Pendiente**: confirmar con Mikel que SVF y SD entran (no he podido mirar desde aquí si
++esas dos expansiones están en el catálogo japonés). Y lo de cursos: 1591 y la F.
++
+ ## 2026-12-16 (828) — PINGU-Claude (1590 — El curso de la semana)
+ 
+ **Hecho**: primera parte de la E de «Cursos por temas». Un curso cada lunes con el doble
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 9a54c523..a607cd4a 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55231,6 +55231,21 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
+ canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
+ jugadores con la migración 1438 en el PostgreSQL local.
+ 
++## Tanda 1592 — Importar occidentales y japonesas de una vez
++
++`js/mi-coleccion/importar.js` (`analizar`): las entradas se reparten por
++`mercadoDeEntrada(e, modo)` (`modo` = `#mcImpCatalogo`: 'auto' por idioma —'ja' al JP—,
++o 'WEST'/'JP' forzado) y `emparejar` corre una vez por mercado con sus `tcg_sets` y sus
++cartas. En 'auto', las perdidas con `merecePorElOtro` («no conozco la expansión…», «es
++japonesa…») se buscan en el otro mercado. Las listas vuelven al orden del fichero.
++`entradasDe` añade `idiomaDelFichero`; una línea que cae en JP sin él pasa a `idioma: 'ja'`.
++`confirmar` llama a `anadirVarias` por mercado (`l.market`), de 200 en 200.
++
++- `abrirImportar` guarda lo de cada apertura en `abierto` ({ sesion, mercado, alTerminar }):
++  los botones se enganchan una vez y antes se quedaban con el mercado de la primera.
++- El aviso para una japonesa en el occidental ahora dice: «en «Catálogo», elige «Según el
++  idioma» o «Japonés»». El importador de tiendas (`tienda-importar.js`) no cambia.
++
+ ## Tanda 1590 — El curso de la semana
+ 
+ `js/curso-semana.js` (puro salvo `leerElegido` y `cursosPublicados`, que reciben el
+diff --git a/js/mi-coleccion/importar-csv.js b/js/mi-coleccion/importar-csv.js
+index 9a896d23..05c606db 100644
+--- a/js/mi-coleccion/importar-csv.js
++++ b/js/mi-coleccion/importar-csv.js
+@@ -264,6 +264,8 @@ export function entradasDe(filas, columnas, { idiomaSiFalta = 'es', origen = nul
+       cantidad,
+       estado: estadoDe(celda(fila, 'estado')),
+       idioma: columnas.idioma === undefined ? idiomaSiFalta : idiomaDe(celda(fila, 'idioma'), idiomaSiFalta),
++      // ¿Lo dice el fichero? (1592) Si no, y la carta acaba en el catálogo japonés, es japonesa.
++      idiomaDelFichero: columnas.idioma !== undefined && Boolean(String(celda(fila, 'idioma')).trim()),
+       variante: thc
+         ? varianteDeTheHobbyClub(celda(fila, 'variante'))
+         : columnas.variante === undefined && /^(1|true|yes|si|sí|x)$/i.test(celda(fila, 'foil').trim()) ? 'reverse' : varianteDe(celda(fila, 'variante')),
+@@ -423,7 +425,7 @@ export async function emparejar(entradas, { sets, cartasDeSet, cartaPorId = asyn
+       }
+     }
+     if (!carta) {
+-      if (e.idioma === 'ja' && mercado !== 'JP') motivo = 'es japonesa: elige el catálogo Japonés y vuelve a importar el fichero'
++      if (e.idioma === 'ja' && mercado !== 'JP') motivo = 'es japonesa: en «Catálogo», elige «Según el idioma» o «Japonés»'
+       perdidas.push({ entrada: e, motivo })
+       continue
+     }
+@@ -453,6 +455,15 @@ export async function emparejar(entradas, { sets, cartasDeSet, cartaPorId = asyn
+   return { listas, perdidas }
+ }
+ 
++// En qué catálogo se busca cada línea (1592, Mikel: «tengo tanto español como
++// japonés… sin tener que cambiar la región»). `modo`: 'auto' (por su idioma: la
++// japonesa en el japonés, el resto en el occidental), 'WEST' o 'JP' (todas ahí).
++export const mercadoDeEntrada = (e, modo = 'auto') => (modo === 'WEST' || modo === 'JP' ? modo : e?.idioma === 'ja' ? 'JP' : 'WEST')
++
++// Si en su catálogo no se conoce la expansión (o es japonesa y se buscó en el
++// occidental), se prueba en el otro: un CSV no siempre trae bien el idioma.
++export const merecePorElOtro = (perdida) => /^(no conozco la expansión|es japonesa)/.test(perdida?.motivo || '')
++
+ export function juntarLineas(lineas) {
+   const porClave = new Map()
+   for (const l of lineas || []) {
+diff --git a/js/mi-coleccion/importar.js b/js/mi-coleccion/importar.js
+index 2d8ad4a0..4bb0f44f 100644
+--- a/js/mi-coleccion/importar.js
++++ b/js/mi-coleccion/importar.js
+@@ -3,7 +3,7 @@ import { escapeHtml } from '../html.js'
+ import { showToast } from '../toast.js'
+ import * as datos from './datos.js'
+ import { nombreDeCarta } from '../catalogo-series.js'
+-import { leerCsv, reconocerColumnas, faltanColumnas, entradasDe, emparejar, exportarCsv, juntarLineas, deseosDeImportar, destinoDe } from './importar-csv.js'
++import { leerCsv, reconocerColumnas, faltanColumnas, entradasDe, emparejar, exportarCsv, juntarLineas, deseosDeImportar, destinoDe, mercadoDeEntrada, merecePorElOtro } from './importar-csv.js'
+ import { APPS, pasosDe, perdidasHtml, csvDePerdidas } from './importar-apps.js'
+ import { consultaDeTcgdex, idDeTcgdex } from './cardmarket-wants.js'
+ 
+@@ -77,17 +77,51 @@ async function analizar({ mercado }) {
+   }
+   const entradas = entradasDe(filas.slice(1), columnas, { idiomaSiFalta: $('mcImpIdioma').value, origen })
+   estado.textContent = `Buscando ${entradas.length} cartas en el catálogo…`
+-  const sets = await setsConCodigo(mercado)
+-  nombreDeSet = new Map(sets.map((s) => [s.id, s.name || s.name_en]))
+-  emparejado = await emparejar(entradas, {
+-    sets,
+-    cartasDeSet: (setId) => datos.cartasDeSet(setId, mercado),
+-    cartaPorId: async (id) => (await datos.cartasPorIds([id], mercado)).get(id) || null,
++  // Cada línea en el catálogo de su idioma (1592), sin cambiar de región antes:
++  // un CSV con españolas y japonesas entra de una vez. «Catálogo» lo puede forzar.
++  const modo = $('mcImpCatalogo')?.value || 'auto'
++  const setsDe = new Map()
++  const conSets = async (m) => {
++    if (!setsDe.has(m)) setsDe.set(m, await setsConCodigo(m))
++    return setsDe.get(m)
++  }
++  const buscarEn = async (m, lote) => emparejar(lote, {
++    sets: await conSets(m),
++    cartasDeSet: (setId) => datos.cartasDeSet(setId, m),
++    cartaPorId: async (id) => (await datos.cartasPorIds([id], m)).get(id) || null,
+     // El id de producto de Cardmarket (1459): el de su export y el de TheHobbyClub.
+-    cartasPorCardmarket: (ids) => datos.cartasPorCardmarket(ids, mercado),
+-    ataquesDe: (ids) => ataquesEnIngles(ids, mercado),
+-    mercado,
++    cartasPorCardmarket: (ids) => datos.cartasPorCardmarket(ids, m),
++    ataquesDe: (ids) => ataquesEnIngles(ids, m),
++    mercado: m,
+   })
++  emparejado = { listas: [], perdidas: [] }
++  for (const m of ['WEST', 'JP']) {
++    const lote = entradas.filter((e) => mercadoDeEntrada(e, modo) === m)
++    if (!lote.length) continue
++    const r = await buscarEn(m, lote)
++    emparejado.listas.push(...r.listas)
++    emparejado.perdidas.push(...r.perdidas)
++  }
++  // Las de una expansión que su catálogo no conoce, en el otro (solo en «Según el idioma»).
++  if (modo === 'auto') {
++    const otra = emparejado.perdidas.filter(merecePorElOtro)
++    for (const m of ['WEST', 'JP']) {
++      const lote = otra.filter((p) => mercadoDeEntrada(p.entrada, 'auto') !== m).map((p) => p.entrada)
++      if (!lote.length) continue
++      const r = await buscarEn(m, lote)
++      const halladas = new Set(r.listas.map((l) => l.entrada))
++      emparejado.listas.push(...r.listas)
++      emparejado.perdidas = emparejado.perdidas.filter((p) => !halladas.has(p.entrada))
++    }
++  }
++  // Una carta del catálogo japonés sin idioma en el fichero es japonesa, no del
++  // idioma de «si el fichero no lo dice» (que piensa en las occidentales).
++  for (const l of emparejado.listas) if ((l.linea.market || l.carta.market) === 'JP' && !l.entrada.idiomaDelFichero) l.linea.idioma = 'ja'
++  // En el orden del fichero, como antes.
++  const orden = new Map(entradas.map((e, i) => [e, i]))
++  emparejado.listas.sort((x, y) => orden.get(x.entrada) - orden.get(y.entrada))
++  emparejado.perdidas.sort((x, y) => orden.get(x.entrada) - orden.get(y.entrada))
++  nombreDeSet = new Map([...setsDe.values()].flat().map((s) => [s.id, s.name || s.name_en]))
+   emparejado.origen = origen
+   estado.textContent = ''
+   pintarResumen({ columnas, origen, sinUsar })
+@@ -178,12 +212,19 @@ async function confirmar({ sesion, mercado, alTerminar }) {
+     const lineas = juntarLineas(aLaColeccion.map((l) => l.linea)).map((l) => (elegido === 'cambio' ? { ...l, cambio: l.cantidad } : l))
+     let puestas = 0
+     let tachados = 0
+-    for (let i = 0; i < lineas.length; i += 200) {
+-      const trozo = lineas.slice(i, i + 200)
+-      const hechas = await datos.anadirVarias(sesion.user.id, trozo, mercado)
++    // Por catálogo (1592): un fichero puede traer occidentales y japonesas.
++    const trozos = []
++    for (const m of [...new Set(lineas.map((l) => l.market || mercado))]) {
++      const suyas = lineas.filter((l) => (l.market || mercado) === m)
++      for (let i = 0; i < suyas.length; i += 200) trozos.push({ m, trozo: suyas.slice(i, i + 200) })
++    }
++    let hechasYa = 0
++    for (const { m, trozo } of trozos) {
++      const hechas = await datos.anadirVarias(sesion.user.id, trozo, m)
++      hechasYa += trozo.length
+       puestas += hechas.length
+       tachados += new Set(datos.deseosTachadosPor(hechas).map((f) => f.card_id)).size
+-      boton.textContent = `Guardando… ${Math.min(i + 200, lineas.length)} de ${lineas.length}`
++      boton.textContent = `Guardando… ${hechasYa} de ${lineas.length}`
+     }
+     // Lo que te falta, a «La quiero» (1459), y si se pidió, en su lista.
+     let deseos = 0
+@@ -255,12 +296,19 @@ function montarApps() {
+   })
+ }
+ 
++let abierto = { sesion: null, mercado: 'WEST', alTerminar: null }
++
+ // Abre la bandeja de importar. `alTerminar` recarga la colección.
+ export function abrirImportar({ sesion, mercado = 'WEST', alTerminar } = {}) {
+   const d = $('mcImportarDialogo')
+   if (!d) return
+   emparejado = null
+   sesionAbierta = sesion || null
++  // Lo de ESTA apertura (1592): los botones se enganchan una vez y antes se
++  // quedaban con el catálogo y la sesión de la primera.
++  abierto = { sesion, mercado, alTerminar }
++  const cat = $('mcImpCatalogo')
++  if (cat && !cat.dataset.tocado) cat.value = 'auto'
+   montarApps()
+   $('mcImpTexto').value = ''
+   $('mcImpEstado').textContent = ''
+@@ -277,8 +325,10 @@ export function abrirImportar({ sesion, mercado = 'WEST', alTerminar } = {}) {
+         showToast(err.message, 'error')
+       }
+     })
+-    $('mcImpAnalizar')?.addEventListener('click', () => analizar({ mercado }).catch((err) => { $('mcImpEstado').textContent = err.message }))
++    $('mcImpAnalizar')?.addEventListener('click', () => analizar({ mercado: abierto.mercado }).catch((err) => { $('mcImpEstado').textContent = err.message }))
+     $('mcImpVolver')?.addEventListener('click', () => pintarPaso(1))
++    // Si lo eliges tú, se queda para la próxima vez que abras el importador.
++    $('mcImpCatalogo')?.addEventListener('change', (e) => { e.target.dataset.tocado = '1' })
+     // Cambiar «Adónde van» con el resumen delante lo repinta sin releer.
+     $('mcImpDestino')?.addEventListener('change', () => {
+       if (!emparejado) return
+@@ -286,7 +336,7 @@ export function abrirImportar({ sesion, mercado = 'WEST', alTerminar } = {}) {
+       if (filas.length) pintarResumen(reconocerColumnas(filas[0]))
+       pintarCajaDeListas()
+     })
+-    $('mcImpConfirmar')?.addEventListener('click', () => confirmar({ sesion, mercado, alTerminar }))
++    $('mcImpConfirmar')?.addEventListener('click', () => confirmar(abierto))
+     $('mcImportarCerrar')?.addEventListener('click', () => d.close())
+     $('mcImpPerdidas')?.addEventListener('click', (e) => {
+       if (!e.target.closest('[data-imp-descargar-perdidas]') || !emparejado?.perdidas?.length) return
+diff --git a/mi-coleccion.html b/mi-coleccion.html
+index c7bd882b..3465fd4d 100644
+--- a/mi-coleccion.html
++++ b/mi-coleccion.html
+@@ -1058,6 +1058,15 @@
+                   <option value="ja">Japonés</option>
+                 </select>
+               </label>
++              <!-- Catálogo (1592, Mikel): cada carta en el de su idioma, sin tener
++                   que cambiar de región antes de importar. -->
++              <label class="mc-imp-campo">Catálogo
++                <select id="mcImpCatalogo" class="mc-chapa-select">
++                  <option value="auto">Según el idioma de cada carta (japonesas al japonés)</option>
++                  <option value="WEST">Todo al occidental</option>
++                  <option value="JP">Todo al japonés</option>
++                </select>
++              </label>
+               <!-- Adónde van (1459): «Las que doy» es lo que vendes en Cardmarket;
+                    «La quiero», tus Wants. Lo que el fichero marca como que te
+                    FALTA (TheHobbyClub) va a «La quiero» siempre. -->
+diff --git a/normas/coleccion.md b/normas/coleccion.md
+index 4bdb90a9..6f7e7c24 100644
+--- a/normas/coleccion.md
++++ b/normas/coleccion.md
+@@ -797,3 +797,9 @@
+   Un botón nuevo en una tiene que ir en la otra, o la gente no lo ve donde más mira: la
+   1582 puso «La doy» solo en /carta y PINGU no lo encontraba. Lo común va en un módulo
+   aparte (`js/la-doy.js`, `js/la-quiero.js`) que usan las dos.
++
++- **El importador busca cada línea en el catálogo de SU idioma** (tanda 1592, Mikel). No
++  se le pide a nadie que cambie de región para importar: `mercadoDeEntrada` reparte y, si
++  no conoce la expansión en el suyo, prueba en el otro. Lo que se guarda lleva el `market`
++  de la carta encontrada, nunca el de la página. Y lo que se engancha una vez en un diálogo
++  que se abre muchas veces lee lo de ESA apertura (`abierto`), no lo de la primera.
+diff --git a/novedades.json b/novedades.json
+index 5898a09b..be64259f 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,7 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2026-12-16", "tipo": "mejora", "texto": "Al importar tu colección desde un CSV, las cartas japonesas van solas al catálogo japonés y las demás al occidental: ya no hace falta cambiar de región ni importar dos veces. Y si quieres, puedes elegir mandarlas todas a uno.", "enlace": "/mi-coleccion" },
+     { "fecha": "2026-12-16", "tipo": "nuevo", "texto": "Cada semana hay un curso de la semana que da el doble de XP. Lo tienes arriba de Aprender › Cursos, con los días que le quedan.", "enlace": "/aprender?ver=cursos" },
+     { "fecha": "2026-12-16", "tipo": "mejora", "texto": "En el ordenador, los retos se ven en grande: la silueta y las cartas mucho más grandes, las respuestas al lado y puedes contestar con las teclas 1, 2, 3 y 4.", "enlace": "/retos" },
+     { "fecha": "2026-12-16", "tipo": "nuevo", "texto": "Los cursos tienen su pestaña en Aprender: sigue el que llevas a medias, elige un tema y avanza por su camino de Básico a Avanzado, con tus medallas en cada parada y lo nuevo marcado.", "enlace": "/aprender?ver=cursos" },
 -- 
 2.43.0
 
