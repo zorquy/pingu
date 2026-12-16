@@ -1,8 +1,8 @@
 From 7c8f7813dd671ed0afe07c7db84d050116549dce Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 16 Dec 2026 16:02:32 +0000
-Subject: [PATCH] =?UTF-8?q?1588:=20la=20pesta=C3=B1a=20Cursos=20de=20Apren?=
- =?UTF-8?q?der,=20con=20los=20temas=20como=20mundos?=
+Subject: [PATCH 1/2] =?UTF-8?q?1588:=20la=20pesta=C3=B1a=20Cursos=20de=20A?=
+ =?UTF-8?q?prender,=20con=20los=20temas=20como=20mundos?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -994,6 +994,306 @@ index 24d08047..7160224a 100644
      { "fecha": "2026-12-16", "tipo": "nuevo", "texto": "¿Haces contenido de cartas? «Únete como creador» te cuenta qué te damos (el check, tu sitio en Creadores, datos de precios), qué te pedimos, y trae un kit para tus posts y vídeos que puedes descargar. La solicitud se manda desde ahí mismo.", "enlace": "/creadores/unete" },
      { "fecha": "2026-12-16", "tipo": "mejora", "texto": "Los cursos se juegan como un juego: una portada con lo que te llevas, botones grandes (en el ordenador, con las teclas 1, 2, 3…), una franja que te dice por qué al responder, todo en grande en el ordenador y, al acabar, el siguiente curso del tema.", "enlace": "/aprender" },
      { "fecha": "2026-12-16", "tipo": "mejora", "texto": "Cada guía dice cuántas veces se ha leído, y cada curso cuánta gente lo ha completado.", "enlace": "/aprender" },
+-- 
+2.43.0
+
+
+From 8bb1e8458cd63799fcb46ceecafce299d02db79c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 16 Dec 2026 16:13:12 +0000
+Subject: [PATCH 2/2] 1589: los retos, grandes en el PC y con teclas
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Desde 1100 px: ¿Quién es? con la tele grande y los nombres al lado,
+numerados; las cartas de ¿Qué carta es? y ¿De qué expansión? a 440 px y
+las de ¿Más caro? a 340; Ordena y Parejas más anchas. El 1, 2, 3… pulsan
+la opción en ¿Quién es?, ¿De qué expansión? y ¿Más caro?. En el móvil,
+igual. Sin SQL.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md           | 17 +++++++++++++++++
+ SCHEMA.md             | 13 +++++++++++++
+ css/carta-del-dia.css |  7 +++++++
+ css/mas-caro.css      |  6 ++++++
+ css/ordena-precio.css |  6 ++++++
+ css/parejas.css       |  6 ++++++
+ css/que-expansion.css | 11 +++++++++++
+ css/quien-es.css      | 14 ++++++++++++++
+ js/retos-teclas.js    | 23 +++++++++++++++++++++++
+ mas-caro.html         |  2 ++
+ normas/interfaz.md    |  6 ++++++
+ novedades.json        |  1 +
+ que-expansion.html    |  2 ++
+ quien-es.html         |  2 ++
+ 14 files changed, 116 insertions(+)
+ create mode 100644 js/retos-teclas.js
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 78c82891..a4d31627 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,23 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-16 (827) — PINGU-Claude (1589 — Los retos, grandes en el PC)
++
++**Hecho**: tanda D de «Cursos por temas». Desde 1100 px los retos crecen: ¿Quién es ese
++Pokémon? lleva la tele a la izquierda (más de 500 px) y los cuatro nombres al lado, uno
++debajo de otro y con su número; ¿De qué expansión es? y ¿Qué carta es? ponen la carta a
++440 px (antes 320 y 340); ¿Más caro o más barato? a 340 px (antes 280); Ordena por precio y
++Parejas van más anchas. Y el teclado: el 1, 2, 3… pulsan la opción de ese número en ¿Quién
++es?, ¿De qué expansión? y ¿Más caro? (`js/retos-teclas.js`; no hace nada mientras escribes).
++En el móvil, todo igual. Sin SQL.
++
++**Ficheros**: js/retos-teclas.js (nuevo), quien-es.html, que-expansion.html, mas-caro.html,
++css/quien-es.css, css/que-expansion.css, css/carta-del-dia.css, css/mas-caro.css,
++css/ordena-precio.css, css/parejas.css, SCHEMA.md, novedades.json, normas/interfaz.md.
++En `pruebas`: test-tanda-1589-pantalla.mjs.
++
++**Pendiente**: E (incentivos de cursos) y F (editor y panel de cursos).
++
+ ## 2026-12-16 (826) — PINGU-Claude (1588 — La pestaña Cursos)
+ 
+ **Hecho**: tanda C de «Cursos por temas». Aprender tiene pestañas Guías · Cursos · Retos
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 89500cb0..319523cf 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55231,6 +55231,19 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
+ canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
+ jugadores con la migración 1438 en el PostgreSQL local.
+ 
++## Tanda 1589 — Los retos, grandes en el PC
++
++Tanda D de «Cursos por temas». Cada reto tiene su bloque `@media (min-width: 1100px)` al
++final de su hoja (página a 1180 px; ¿Quién es? en dos columnas `1.3fr / 1fr` con la tele
++en `grid-row: span 2`; las cartas de ¿Qué carta es? y ¿De qué expansión? a 440 px; las de
++¿Más caro? a 340 px). El número de cada opción es un contador CSS (`::before` en
++`.qe-opcion`, `::after` en `.qx-opcion`), sin tocar el JS del juego.
++
++- **Teclas** (`js/retos-teclas.js`): un `keydown` en el documento; `opcionDeTecla(n)` da la
++  n-ésima de `.qe-opcion, .qx-opcion, .mcr-boton` que se ve y no está desactivada. No actúa
++  con Ctrl/Cmd/Alt, repetida, ni dentro de un campo o un `dialog` abierto. Lo cargan
++  quien-es.html, que-expansion.html y mas-caro.html.
++
+ ## Tanda 1588 — La pestaña Cursos
+ 
+ Tanda C de «Cursos por temas». Aprender tiene dos vistas con la misma carga
+diff --git a/css/carta-del-dia.css b/css/carta-del-dia.css
+index 0e9df7be..9f74c61d 100644
+--- a/css/carta-del-dia.css
++++ b/css/carta-del-dia.css
+@@ -515,3 +515,10 @@
+ .rj-acabado .cd-intento-vacio,
+ .rj-acabado .cd-leyenda,
+ .rj-acabado .cd-gastados { display: none; }
++
++/* En el PC, grande (1589): la carta borrosa a 440 px. */
++@media (min-width: 1100px) {
++  .cd-pagina { max-width: 1180px; }
++  .cd-tablero { grid-template-columns: 440px 1fr; gap: var(--e-2xl); }
++  .cd-recorte { width: min(100%, 440px); }
++}
+diff --git a/css/mas-caro.css b/css/mas-caro.css
+index 54501251..c474cf90 100644
+--- a/css/mas-caro.css
++++ b/css/mas-caro.css
+@@ -358,3 +358,9 @@
+    y la cuenta atrás sin caja. */
+ .mcr-final-cab .rj-cuenta[data-guarda] b { color: var(--text); }
+ .mcr-final-cab .rj-cuenta[data-guarda] small { color: var(--text-mid); }
++
++/* En el PC, grande (1589): las dos cartas a 340 px (1 y 2 eligen, retos-teclas.js). */
++@media (min-width: 1100px) {
++  .mcr-pagina { max-width: 1180px; }
++  .mcr-foto { width: min(100%, 340px); }
++}
+diff --git a/css/ordena-precio.css b/css/ordena-precio.css
+index 5b4e7c6a..cbd6a22c 100644
+--- a/css/ordena-precio.css
++++ b/css/ordena-precio.css
+@@ -195,3 +195,9 @@
+ .rj-acabado .op-cartas { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--e-xs); }
+ /* Los intentos de antes ya los cuenta el final («Ordenadas en 2»). */
+ .rj-acabado .op-intentos { display: none; }
++
++/* En el PC, grande (1589): las cuatro cartas, más anchas. */
++@media (min-width: 1100px) {
++  .op-pagina { max-width: 1180px; }
++  .op-cartas { gap: var(--e-xl); }
++}
+diff --git a/css/parejas.css b/css/parejas.css
+index f66c4716..45f63743 100644
+--- a/css/parejas.css
++++ b/css/parejas.css
+@@ -160,3 +160,9 @@
+ .rj-acabado .pa-mesa { display: none; }
+ .rj-acabado .pa-repaso { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--e-xs); }
+ .rj-acabado .pa-repaso span { font-size: var(--t-2xs); }
++
++/* En el PC, grande (1589): la mesa al ancho de los otros retos. */
++@media (min-width: 1100px) {
++  .pa-pagina { max-width: 1080px; }
++  .pa-mesa { gap: var(--e-lg); }
++}
+diff --git a/css/que-expansion.css b/css/que-expansion.css
+index 95dc33b0..7ae158fe 100644
+--- a/css/que-expansion.css
++++ b/css/que-expansion.css
+@@ -201,3 +201,14 @@
+     font-size: var(--t-sm);
+   }
+ }
++
++/* En el PC, grande (1589): la carta a 440 px y las colecciones al lado, cada
++   una con su tecla (1, 2, 3, 4; retos-teclas.js). */
++@media (min-width: 1100px) {
++  .qx-pagina { max-width: 1180px; }
++  .qx-tablero { grid-template-columns: 440px 1fr; gap: var(--e-2xl); }
++  .qx-carta { width: min(100%, 440px); }
++  .qx-opciones { counter-reset: qx; }
++  .qx-opcion { position: relative; min-height: 88px; }
++  .qx-opcion::after { counter-increment: qx; content: counter(qx); position: absolute; top: var(--e-sm); right: var(--e-sm); display: grid; place-items: center; width: 26px; height: 26px; border-radius: var(--radius-sm); background: var(--ice); color: var(--text-mid); font-size: var(--t-xs); font-weight: 700; }
++}
+diff --git a/css/quien-es.css b/css/quien-es.css
+index 70df77ff..13c46759 100644
+--- a/css/quien-es.css
++++ b/css/quien-es.css
+@@ -139,3 +139,17 @@
+    el Pokémon, más pequeño, deja el final a la vista sin bajar. */
+ .rj-acabado .qe-opciones { display: none; }
+ .rj-acabado .qe-escena { width: min(100%, 180px); margin-inline: auto; }
++
++/* En el PC, grande (1589, «Cursos por temas»: «en el PC debería ser más grande»):
++   la tele a la izquierda, ocupando media pantalla, y los cuatro nombres al lado,
++   uno debajo de otro y con su tecla (1, 2, 3, 4; retos-teclas.js). */
++@media (min-width: 1100px) {
++  .qe-pagina { max-width: 1180px; }
++  .qe-tablero { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: var(--e-2xl); align-items: center; }
++  .qe-escena { grid-row: span 2; }
++  .qe-opciones { grid-template-columns: 1fr; gap: var(--e-md); counter-reset: qe; }
++  .qe-opcion { display: flex; align-items: center; gap: var(--e-md); min-height: 72px; padding: var(--e-md) var(--e-lg); font-size: var(--t-xl); text-align: left; }
++  .qe-opcion::before { counter-increment: qe; content: counter(qe); display: grid; flex: none; place-items: center; width: 32px; height: 32px; border-radius: var(--radius-md); background: var(--ice); color: var(--text-mid); font: 700 var(--t-sm) var(--font-body, inherit); }
++  .rj-acabado .qe-tablero { grid-template-columns: 1fr; }
++  .rj-acabado .qe-escena { grid-row: auto; }
++}
+diff --git a/js/retos-teclas.js b/js/retos-teclas.js
+new file mode 100644
+index 00000000..608bca7f
+--- /dev/null
++++ b/js/retos-teclas.js
+@@ -0,0 +1,23 @@
++// Los retos con el teclado (tanda 1589, «Cursos por temas»: en el PC, grande y
++// con teclas). En ¿Quién es ese Pokémon?, ¿De qué expansión es? y ¿Más caro o
++// más barato?, el 1, 2, 3… pulsan la opción de ese número, la que se ve y se
++// puede tocar. No hace nada mientras escribes en un campo ni con Ctrl/Cmd/Alt.
++const OPCIONES = '.qe-opcion, .qx-opcion, .mcr-boton'
++
++export function opcionDeTecla(tecla, raiz = document) {
++  const n = Number(tecla)
++  if (!Number.isInteger(n) || n < 1 || n > 9) return null
++  const vivas = [...raiz.querySelectorAll(OPCIONES)].filter((b) => !b.disabled && b.offsetParent !== null)
++  return vivas[n - 1] || null
++}
++
++if (typeof document !== 'undefined') {
++  document.addEventListener('keydown', (e) => {
++    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return
++    if (e.target.closest?.('input, textarea, select, [contenteditable="true"], dialog[open]')) return
++    const boton = opcionDeTecla(e.key)
++    if (!boton) return
++    e.preventDefault()
++    boton.click()
++  })
++}
+diff --git a/mas-caro.html b/mas-caro.html
+index 6604f2dc..0a88b506 100644
+--- a/mas-caro.html
++++ b/mas-caro.html
+@@ -54,6 +54,7 @@
+   <link rel="modulepreload" href="/js/html.js" />
+   <!-- precargas: las escribe generar-precargas.mjs (1315) -->
+   <link rel="modulepreload" href="/js/mas-caro-juego.js" />
++  <link rel="modulepreload" href="/js/retos-teclas.js" />
+   <link rel="modulepreload" href="/js/avatar.js" />
+   <link rel="modulepreload" href="/js/tienda-puertas.js" />
+   <link rel="modulepreload" href="/js/arte-de.js" />
+@@ -266,5 +267,6 @@
+ 
+   <script type="module" src="js/app.js"></script>
+   <script type="module" src="js/mas-caro-juego.js"></script>
++  <script type="module" src="js/retos-teclas.js"></script>
+ </body>
+ </html>
+diff --git a/normas/interfaz.md b/normas/interfaz.md
+index 2fdc2d42..91a422ce 100644
+--- a/normas/interfaz.md
++++ b/normas/interfaz.md
+@@ -647,3 +647,9 @@
+   `js/compartir-hoja.js` (encoger y ampliar con suavizado); para oscurecer, un
+   `fillRect` semitransparente encima. Lo vigila `test-tanda-1578-pantalla.mjs`,
+   que apaga `filter` como Safari.
++
++- **En el PC, lo que se juega se ve en grande** (tanda 1589, PINGU: «en el ordenador
++  debería tener una interfaz más grande»). Un reto o un curso nuevo lleva su bloque
++  `@media (min-width: 1100px)`: la imagen grande a la izquierda y las respuestas al lado;
++  si se elige entre opciones, que respondan al 1, 2, 3… (`js/retos-teclas.js` en los
++  retos; en los cursos, el `keydown` de curso.js). En el móvil, una columna.
+diff --git a/novedades.json b/novedades.json
+index 7160224a..d5494952 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,7 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2026-12-16", "tipo": "mejora", "texto": "En el ordenador, los retos se ven en grande: la silueta y las cartas mucho más grandes, las respuestas al lado y puedes contestar con las teclas 1, 2, 3 y 4.", "enlace": "/retos" },
+     { "fecha": "2026-12-16", "tipo": "nuevo", "texto": "Los cursos tienen su pestaña en Aprender: sigue el que llevas a medias, elige un tema y avanza por su camino de Básico a Avanzado, con tus medallas en cada parada y lo nuevo marcado.", "enlace": "/aprender?ver=cursos" },
+     { "fecha": "2026-12-16", "tipo": "nuevo", "texto": "¿Haces contenido de cartas? «Únete como creador» te cuenta qué te damos (el check, tu sitio en Creadores, datos de precios), qué te pedimos, y trae un kit para tus posts y vídeos que puedes descargar. La solicitud se manda desde ahí mismo.", "enlace": "/creadores/unete" },
+     { "fecha": "2026-12-16", "tipo": "mejora", "texto": "Los cursos se juegan como un juego: una portada con lo que te llevas, botones grandes (en el ordenador, con las teclas 1, 2, 3…), una franja que te dice por qué al responder, todo en grande en el ordenador y, al acabar, el siguiente curso del tema.", "enlace": "/aprender" },
+diff --git a/que-expansion.html b/que-expansion.html
+index b1bb728a..53ff1fa0 100644
+--- a/que-expansion.html
++++ b/que-expansion.html
+@@ -54,6 +54,7 @@
+   <link rel="modulepreload" href="/js/html.js" />
+   <!-- precargas: las escribe generar-precargas.mjs (1315) -->
+   <link rel="modulepreload" href="/js/que-expansion-juego.js" />
++  <link rel="modulepreload" href="/js/retos-teclas.js" />
+   <link rel="modulepreload" href="/js/avatar.js" />
+   <link rel="modulepreload" href="/js/tienda-puertas.js" />
+   <link rel="modulepreload" href="/js/arte-de.js" />
+@@ -239,5 +240,6 @@
+ 
+   <script type="module" src="js/app.js"></script>
+   <script type="module" src="js/que-expansion-juego.js"></script>
++  <script type="module" src="js/retos-teclas.js"></script>
+ </body>
+ </html>
+diff --git a/quien-es.html b/quien-es.html
+index 53fdc6f4..cdcb6201 100644
+--- a/quien-es.html
++++ b/quien-es.html
+@@ -54,6 +54,7 @@
+   <link rel="modulepreload" href="/js/html.js" />
+   <!-- precargas: las escribe generar-precargas.mjs (1315) -->
+   <link rel="modulepreload" href="/js/quien-es-juego.js" />
++  <link rel="modulepreload" href="/js/retos-teclas.js" />
+   <link rel="modulepreload" href="/js/avatar.js" />
+   <link rel="modulepreload" href="/js/tienda-puertas.js" />
+   <link rel="modulepreload" href="/js/arte-de.js" />
+@@ -238,5 +239,6 @@
+ 
+   <script type="module" src="js/app.js"></script>
+   <script type="module" src="js/quien-es-juego.js"></script>
++  <script type="module" src="js/retos-teclas.js"></script>
+ </body>
+ </html>
 -- 
 2.43.0
 
