@@ -133,7 +133,7 @@ console.log('── 5. Y quien llegue al curso por la dirección, lo oye claro �
   await page.close()
   const { page: bueno } = await abrir('/curso.html?slug=mi-guia', CON_PREGUNTA)
   const t2 = await bueno.locator('body').innerText()
-  check('  …y el curso de verdad sí arranca', !/todavía no está disponible/i.test(t2) && /Continuar/.test(t2), t2.slice(0, 160))
+  check('  …y el curso de verdad sí arranca', !/todavía no está disponible/i.test(t2) && /Continuar|Empezar/.test(t2), t2.slice(0, 160))
   await bueno.close()
 }
 

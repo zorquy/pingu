@@ -72,7 +72,7 @@ console.log('── 3. El curso: no suma lecturas y las **negritas** salen en ne
   await p.waitForTimeout(2500)
   const vistas = await p.evaluate(() => (window.__TABLAS__?.guides || []).find((g) => g.slug === 'como-empezar')?.view_count)
   check('abrir el curso no cambia las lecturas de la guía', vistas === 3412, vistas)
-  await p.locator('button:visible', { hasText: /Continuar/ }).first().click()
+  await p.click('#btnContinue')
   await p.waitForTimeout(900)
   const negritas = await p.$$eval('.block-body strong', (xs) => xs.map((x) => x.textContent))
   const texto = await p.evaluate(() => document.querySelector('.block-body')?.textContent || '')

@@ -1,7 +1,7 @@
 From 05043e053f36e29a27efd74755726cc69f5c101b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 16 Dec 2026 12:09:29 +0000
-Subject: [PATCH] 1584: banderas en el perfil, Creadores por Con PokeDoc y
+Subject: [PATCH 1/3] 1584: banderas en el perfil, Creadores por Con PokeDoc y
  portadas solas
 
 En Da/Busca del perfil, los idiomas con bandera. Desde Creadores el
@@ -501,6 +501,853 @@ index 12e75410..3ea073d3 100644
      { "fecha": "2026-12-15", "tipo": "nuevo", "texto": "Marcar que das una carta ya es un toque: en su ficha (también la de Mi colección), junto al corazón, está el botón «La doy». Si tienes varias copias eliges cuáles, y si aún no la tienes la añades ya dándola. También al mantener pulsada una carta.", "enlace": "/mi-coleccion" },
      { "fecha": "2026-12-15", "tipo": "mejora", "texto": "Los torneos en persona en los que te apuntan al llegar ya no dicen «0/32 plazas» ni ofrecen «Apuntarme»: hasta el día enseñan de cuántos jugadores son, y el mismo día, cuántos hay ya en la sala.", "enlace": "/torneos" },
      { "fecha": "2026-12-15", "tipo": "arreglo", "texto": "En la ficha de las cartas japonesas, los costes de los ataques, las debilidades y la retirada ya salen con su símbolo de energía.", "enlace": "/cartas" },
+-- 
+2.43.0
+
+
+From 8b8b0b2799680046d00167aacc0648a89302667b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 16 Dec 2026 13:49:53 +0000
+Subject: [PATCH 2/3] =?UTF-8?q?1585:=20lecturas=20y=20completados=20de=20g?=
+ =?UTF-8?q?u=C3=ADas=20y=20cursos,=20a=20la=20vista?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Las lecturas en la guía, la fila y la portada; cuántos han hecho cada
+curso (cifras_de_cursos, migración 1585). El curso ya no suma lecturas
+y las **negritas** salen en negrita.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                                  | 18 +++++++
+ SCHEMA.md                                    | 19 ++++++++
+ js/aprender.js                               |  5 +-
+ js/curso.js                                  | 11 +++--
+ js/cursos-cifras.js                          | 49 ++++++++++++++++++++
+ js/guia-fila.js                              |  5 +-
+ js/guia-portada.js                           |  3 +-
+ js/guia.js                                   | 12 ++++-
+ novedades.json                               |  1 +
+ supabase-migration-1585-cifras-de-cursos.sql | 25 ++++++++++
+ 10 files changed, 140 insertions(+), 8 deletions(-)
+ create mode 100644 js/cursos-cifras.js
+ create mode 100644 supabase-migration-1585-cifras-de-cursos.sql
+
+diff --git a/BITACORA.md b/BITACORA.md
+index f1523d8e..8936cd85 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,24 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-16 (823) — PINGU-Claude (1585 — Lecturas y completados, a la vista)
++
++**Hecho**: tanda A de «Cursos por temas». Cada guía dice sus lecturas (`view_count`) en
++su cabecera, en la fila del móvil y en la portada del PC (desde 10). Su recuadro del curso
++dice cuántos lo han completado, y en Aprender «Con curso» pasa a «Curso · 214 lo han
++hecho». Esos totales salen de la función nueva `cifras_de_cursos` (migración 1585): la RLS
++no deja sumar filas ajenas y esconder la actividad no puede sacar a nadie del total. Abrir
++el curso ya no suma lecturas a la guía. Las **negritas** de un bloque de curso salen en
++negrita (salían con asteriscos).
++
++**Ficheros**: supabase-migration-1585-cifras-de-cursos.sql (nueva), js/cursos-cifras.js
++(nuevo), js/guia.js, js/guia-fila.js, js/guia-portada.js, js/aprender.js, js/curso.js,
++SCHEMA.md, novedades.json. En `pruebas`: test-tanda-1585.mjs (base),
++test-tanda-1585-pantalla.mjs y `cifras_de_cursos` en el doble de Supabase.
++
++**Pendiente**: EJECUTAR la migración 1585 (sin ella no sale la cifra del curso, nada se
++rompe). Sigue la tanda B (el curso nuevo).
++
+ ## 2026-12-16 (822) — PINGU-Claude (1584 — Banderas en el perfil, Creadores por «Con PokeDoc» y portadas solas)
+ 
+ **Hecho**: tres cosas de PINGU. (1) En «Da / Busca» del perfil, los idiomas van con su
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 49364667..2b27ea52 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55231,6 +55231,25 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
+ canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
+ jugadores con la migración 1438 en el PostgreSQL local.
+ 
++## Tanda 1585 — Lecturas y completados, a la vista
++
++Tanda A de «Cursos por temas» (PINGU eligió lo recomendado).
++
++- **`cifras_de_cursos(p_ids uuid[] default null)`** (migración 1585, `security definer`):
++  `guide_id, completados, oros` de las guías publicadas y aprobadas. `completados` =
++  filas de `user_progress` con `completed_at`; `oros` = personas distintas con un intento
++  `medal = 'oro'` en `course_attempts`. Ejecutable por anon y authenticated. No devuelve
++  quién: quien esconde su actividad cuenta igual.
++- **`js/cursos-cifras.js`**: `cifrasDeCursos(ids)` (guarda lo pedido; sin la función,
++  un mapa vacío), `textoDeCompletados`, `textoDeLecturas` (desde 10), `miles` (= `milesXp`,
++  con punto también en cuatro cifras) y `ponerCifrasDeCursos(raiz)`, que cambia cada
++  `[data-curso-de]` de una lista ya pintada a «Curso · N lo han hecho».
++- **Dónde salen**: la cabecera de la guía (`.gh-dato` con el ojo), el recuadro
++  `.guia-cta-curso` (`[data-curso-cifra]`), la fila del móvil (`guia-fila.js`) y la píldora
++  de minutos de la portada del PC (`guia-portada.js`). Aprender pide `view_count`.
++- **El curso ya no suma `view_count`**: las lecturas son de la guía.
++- **`textoCurso`** en `js/curso.js`: `parseBBCode` + `**negrita**`.
++
+ ## Tanda 1584 — Banderas en el perfil, Creadores por «Con PokeDoc» y portadas solas
+ 
+ - **Banderas** (`js/perfil-cambios.js`, `baldosaHtml`): los idiomas de la fila van como
+diff --git a/js/aprender.js b/js/aprender.js
+index 4a77cf2d..0235f92a 100644
+--- a/js/aprender.js
++++ b/js/aprender.js
+@@ -9,6 +9,7 @@ import { icons } from './icons.js'
+ // El lápiz de «Escribir una guía» (1015, L10): en el móvil el botón es solo él.
+ for (const el of document.querySelectorAll('.ap-cab [data-icono]')) el.innerHTML = icons[el.dataset.icono]?.(16) || ''
+ import { filaDeGuia } from './guia-fila.js'
++import { ponerCifrasDeCursos } from './cursos-cifras.js'
+ import { normalizeSearch } from './texto.js'
+ import { pokemonDelTema, porqueDelPokemon } from './temas-pokemon.js'
+ 
+@@ -114,7 +115,7 @@ async function loadCategories(session) {
+   const list = document.getElementById('categoriesList')
+   const { data: categories } = await supabase.from('categories').select('*').order('order_pos')
+ 
+-  const COLUMNAS = 'id, slug, title, description, category_id, collection_id, collection_order, blocks, level, estimated_mins, cover_image, guide_rarity, published_at'
++  const COLUMNAS = 'id, slug, title, description, category_id, collection_id, collection_order, blocks, level, estimated_mins, cover_image, guide_rarity, published_at, view_count'
+   const pedirGuias = (filtrar) => {
+     const q = supabase.from('guides').select(COLUMNAS).not('published_at', 'is', null).order('published_at', { ascending: false })
+     return filtrar ? q.eq('kind', 'guide') : q
+@@ -241,10 +242,12 @@ async function loadCategories(session) {
+         bloques[bloques.length - 1].guias.push(g)
+       }
+       caja.lista.innerHTML = bloques.map((b) => `${b.titulo ? `<h2 class="ap-grupo">${escapeHtml(b.titulo)}</h2>` : ''}${envolver(b.guias.map(pieza).join(''))}`).join('')
++      void ponerCifrasDeCursos(caja.lista)
+       return
+     }
+     const lista = movil.matches || q || tema ? visibles : ordenConDestacada(visibles, seguidaId, false)
+     caja.lista.innerHTML = envolver(lista.map(pieza).join(''))
++    void ponerCifrasDeCursos(caja.lista)
+   }
+ 
+   const ordenar = (lista) => {
+diff --git a/js/curso.js b/js/curso.js
+index 50e39f4d..a3c49308 100644
+--- a/js/curso.js
++++ b/js/curso.js
+@@ -3,6 +3,9 @@ import { escapeHtml, getSession, burstConfetti } from './app.js'
+ import { guideHasReference, guideHasCourse } from './guia-contenido.js'
+ import { markCourseStarted, markCourseCompleted, addXP, incrementQuizCorrect } from './gamification.js'
+ import { parseBBCode } from './bbcode.js'
++// El texto de un bloque: el BBCode de siempre y, además, **negrita** (1585), que es
++// como lo escribe mucha gente y como sale a veces de la IA; salía con asteriscos.
++const textoCurso = (t) => parseBBCode(t).replace(/\*\*([^*\n]+?)\*\*/g, '<strong>$1</strong>')
+ import { showToast } from './toast.js'
+ import { icons } from './icons.js'
+ import { contentIconHtml } from './content-icon.js'
+@@ -131,7 +134,7 @@ function renderHook(b) {
+     <div class="block block-hook">
+       <span class="block-emoji">${contentIconHtml(b.emoji, 34, 'sparkles')}</span>
+       <h1 class="block-headline">${escapeHtml(b.headline || '')}</h1>
+-      <p class="block-subtext">${parseBBCode(b.subtext || '')}</p>
++      <p class="block-subtext">${textoCurso(b.subtext || '')}</p>
+     </div>`
+ }
+ 
+@@ -149,8 +152,8 @@ function renderConceptLike(b, extraClass, label) {
+       </div>
+       ${b.image_url ? `<img loading="lazy" src="${escapeHtml(b.image_url)}" class="block-image"${huecoDeImagen(b.image_ratio)} onerror="this.style.display='none'">` : ''}
+       <h2 class="block-title">${escapeHtml(b.title || '')}</h2>
+-      <p class="block-body">${parseBBCode(b.body || '')}</p>
+-      ${b.highlight ? `<div class="block-highlight">${parseBBCode(b.highlight)}</div>` : ''}
++      <p class="block-body">${textoCurso(b.body || '')}</p>
++      ${b.highlight ? `<div class="block-highlight">${textoCurso(b.highlight)}</div>` : ''}
+     </div>`
+ }
+ 
+@@ -1629,7 +1632,7 @@ async function loadCourse() {
+   empezadoEn = Date.now()
+   pintarHud()
+ 
+-  supabase.from('guides').update({ view_count: (guide.view_count || 0) + 1 }).eq('id', guide.id)
++  // Abrir el curso NO suma lecturas a la guía (1585): «lecturas» son de la guía.
+ 
+   if (MOSTRAR_PLANES && guide.is_pro) {
+     let isPro = false
+diff --git a/js/cursos-cifras.js b/js/cursos-cifras.js
+new file mode 100644
+index 00000000..1518e7b7
+--- /dev/null
++++ b/js/cursos-cifras.js
+@@ -0,0 +1,49 @@
++// Las cifras de los cursos (tanda 1585): cuántos lo han completado y cuántos con
++// oro, de `cifras_de_cursos` (migración 1585). Sin la migración, o sin red, no hay
++// cifras y quien pinta no pone nada: nunca un «0» que no es verdad.
++import { supabase } from './supabase.js'
++
++const guardadas = new Map()
++
++export async function cifrasDeCursos(ids) {
++  const faltan = [...new Set((ids || []).filter(Boolean))].filter((id) => !guardadas.has(id))
++  if (faltan.length) {
++    try {
++      const { data, error } = await supabase.rpc('cifras_de_cursos', { p_ids: faltan })
++      if (!error && Array.isArray(data)) {
++        for (const f of data) guardadas.set(f.guide_id, { completados: Number(f.completados) || 0, oros: Number(f.oros) || 0 })
++      }
++    } catch {
++      // Sin la función todavía: sin cifras.
++    }
++  }
++  return new Map((ids || []).filter((id) => guardadas.has(id)).map((id) => [id, guardadas.get(id)]))
++}
++
++// Con punto desde los miles («3.412»): `toLocaleString` en español no lo pone con 4 cifras.
++export { milesXp as miles } from './niveles.js'
++import { milesXp as miles } from './niveles.js'
++
++// «214 lo han completado» / «1 lo ha completado». Con cero, nada (se lee «sé el primero»).
++export function textoDeCompletados(c) {
++  const n = Number(c?.completados) || 0
++  if (!n) return 'Sé el primero en completarlo'
++  return `${miles(n)} ${n === 1 ? 'lo ha completado' : 'lo han completado'}`
++}
++
++// Las lecturas de una guía (view_count): a partir de 10, que con menos parece vacía.
++export const textoDeLecturas = (n) => (Number(n) >= 10 ? `${miles(n)} lecturas` : '')
++
++// En una lista ya pintada (Aprender, 1585): cada «Con curso» con `data-curso-de`
++// pasa a decir cuántos lo han hecho, cuando llegan las cifras.
++export async function ponerCifrasDeCursos(raiz) {
++  const huecos = [...(raiz?.querySelectorAll('[data-curso-de]') || [])]
++  if (!huecos.length) return
++  const cifras = await cifrasDeCursos(huecos.map((h) => h.dataset.cursoDe))
++  for (const h of huecos) {
++    const n = cifras.get(h.dataset.cursoDe)?.completados || 0
++    if (!n || !h.isConnected) continue
++    const texto = [...h.childNodes].reverse().find((x) => x.nodeType === 3)
++    if (texto) texto.textContent = `Curso · ${miles(n)} ${n === 1 ? 'lo ha hecho' : 'lo han hecho'}`
++  }
++}
+diff --git a/js/guia-fila.js b/js/guia-fila.js
+index 8751d063..dd97ae66 100644
+--- a/js/guia-fila.js
++++ b/js/guia-fila.js
+@@ -5,6 +5,7 @@ import { rutaDeArticulo } from './articulos.js'
+ import { NIVELES } from './guia-tarjeta.js'
+ import { hojaInyectada } from './hoja.js'
+ import { datoHtml, barrasDeNivel } from './datos-icono.js'
++import { textoDeLecturas } from './cursos-cifras.js'
+ 
+ export const hoja = typeof document !== 'undefined' ? hojaInyectada('css/guia-fila.css') : Promise.resolve()
+ 
+@@ -24,7 +25,9 @@ export function filaDeGuia(g, { progreso = null, tema = null } = {}) {
+     g.kind === 'news' ? '' : datoHtml('compass', nombreTema),
+     g.kind === 'news' ? datoHtml('newspaper', 'Noticia') : datoHtml('', NIVELES[g.level], { dibujo: barrasDeNivel(g.level) }),
+     g.estimated_mins ? datoHtml('clock', `${g.estimated_mins} min`) : '',
+-    guideHasCourse(g) ? datoHtml('graduationCap', 'Con curso') : '',
++    // Lecturas y cuántos han hecho el curso (1585): el curso lo rellena `ponerCifrasDeCursos`.
++    g.kind === 'news' ? '' : datoHtml('eye', textoDeLecturas(g.view_count)),
++    guideHasCourse(g) ? datoHtml('graduationCap', 'Con curso').replace('<span class="dato"', `<span class="dato" data-curso-de="${escapeHtml(g.id)}"`) : '',
+   ].join('')
+   const energia = g.cover_image ? null : energiaDeTexto(`${g.title || ''} ${g.description || ''}`)
+   return `
+diff --git a/js/guia-portada.js b/js/guia-portada.js
+index 71953ff1..0f7a1075 100644
+--- a/js/guia-portada.js
++++ b/js/guia-portada.js
+@@ -3,6 +3,7 @@ import { avanceDeGuia } from './guia-tarjeta.js'
+ import { pokemonDe, artePokemonHtml } from './arte-pokemon.js'
+ import { rutaDeArticulo } from './articulos.js'
+ import { icons } from './icons.js'
++import { miles } from './cursos-cifras.js'
+ 
+ export { pokemonDe, artePokemonHtml }
+ export function portadaDeGuia(g, { progreso = null, tema = null } = {}) {
+@@ -13,7 +14,7 @@ export function portadaDeGuia(g, { progreso = null, tema = null } = {}) {
+     : artePokemonHtml(pokemonDe(g.slug || g.id), 'guia-portada-arte')
+   return `<a class="guia-portada arte-${arteDe(t?.slug || g.category_id || g)}" href="${rutaDeArticulo(g.kind, g.slug)}">
+     ${foto}
+-    ${g.estimated_mins ? `<span class="guia-portada-mins">${g.estimated_mins} min</span>` : ''}
++    ${g.estimated_mins || Number(g.view_count) >= 10 ? `<span class="guia-portada-mins">${[g.estimated_mins ? `${g.estimated_mins} min` : '', Number(g.view_count) >= 10 ? `${icons.eye(11)} ${miles(g.view_count)}` : ''].filter(Boolean).join(' · ')}</span>` : ''}
+     ${pct >= 100 ? `<span class="guia-portada-leida">${icons.checkCircle(12)}Leída</span>` : ''}
+     <span class="guia-portada-sobre">
+       ${t?.nombre ? `<span class="guia-portada-tema">${escapeHtml(t.nombre)}</span>` : ''}
+diff --git a/js/guia.js b/js/guia.js
+index 03274644..7715789e 100644
+--- a/js/guia.js
++++ b/js/guia.js
+@@ -18,6 +18,7 @@ import { laVeLaGente, estadoDeGuia } from './guia-estado.js'
+ import { atributosDeRango, COLUMNAS_RANGO } from './rangos.js'
+ import { portadaDeArticuloHtml, importanteHtml, minutosQueQuedan, numerarApartados, indiceHtml } from './articulo-cabecera.js'
+ import { apuntarVisto } from './vistos.js'
++import { cifrasDeCursos, textoDeCompletados, textoDeLecturas } from './cursos-cifras.js'
+ 
+ const slug = slugDeArticuloEnLaUrl()
+ 
+@@ -300,6 +301,7 @@ async function init() {
+               : ''
+           }
+           <span class="gh-dato" title="Tiempo de lectura estimado">${icons.clock(14)} ${minutosLectura} min</span>
++          ${!esNoticia && textoDeLecturas(guide.view_count) ? `<span class="gh-dato" title="Veces que se ha abierto esta guía">${icons.eye(14)} ${textoDeLecturas(guide.view_count)}</span>` : ''}
+           ${apartados >= 2 ? `<span class="gh-dato">${icons.listOrdered(14)} ${apartados} apartados</span>` : ''}
+           ${MOSTRAR_PLANES && !esNoticia ? `<span class="badge ${guide.is_pro ? 'badge-pro' : 'badge-free'}">${guide.is_pro ? 'Pro' : 'Gratis'}</span>` : ''}
+         </div>
+@@ -325,7 +327,7 @@ async function init() {
+     <div class="guia-cta-curso">
+       <div>
+         <h2>Esta guía tiene curso</h2>
+-        <p class="subtext">Preguntas, racha y medalla · ${guide.estimated_mins || 5} min</p>
++        <p class="subtext">Preguntas, racha y medalla · ${guide.estimated_mins || 5} min<span class="guia-cta-cifra" data-curso-cifra="${escapeHtml(guide.id)}"></span></p>
+       </div>
+       <a class="btn-primary guia-ir-al-curso" href="/curso.html?slug=${encodeURIComponent(guide.slug)}">${icons.zap(15)} Hacer el curso</a>
+     </div>`
+@@ -475,6 +477,14 @@ async function init() {
+   }
+ 
+   setupReadTracking(session, guide, esNoticia)
++  // Cuántos han hecho su curso (1585): llega después y se pone en la línea del recuadro.
++  if (hayCurso) {
++    cifrasDeCursos([guide.id]).then((m) => {
++      const c = m.get(guide.id)
++      const hueco = document.querySelector(`[data-curso-cifra="${CSS.escape(guide.id)}"]`)
++      if (c && hueco) hueco.textContent = ` · ${textoDeCompletados(c)}`
++    })
++  }
+ 
+   initGuideForum({
+     containerEl: document.getElementById('forumContainer'),
+diff --git a/novedades.json b/novedades.json
+index 3ea073d3..ab537d15 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,7 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2026-12-16", "tipo": "mejora", "texto": "Cada guía dice cuántas veces se ha leído, y cada curso cuánta gente lo ha completado.", "enlace": "/aprender" },
+     { "fecha": "2026-12-16", "tipo": "mejora", "texto": "Si cuelgas un post con PokeDoc sin portada, ahora coge la del propio post de Instagram, TikTok, YouTube o X. Y los que ya tenías sin portada la cogen solos al abrir tu perfil.", "enlace": "/creadores" },
+     { "fecha": "2026-12-16", "tipo": "mejora", "texto": "En el perfil de otra persona, las cartas que da y busca enseñan sus idiomas con banderas, como en el Mercado. Y desde Creadores, el perfil se abre por lo que ha hecho con PokeDoc.", "enlace": "/creadores" },
+     { "fecha": "2026-12-15", "tipo": "nuevo", "texto": "Marcar que das una carta ya es un toque: en su ficha (también la de Mi colección), junto al corazón, está el botón «La doy». Si tienes varias copias eliges cuáles, y si aún no la tienes la añades ya dándola. También al mantener pulsada una carta.", "enlace": "/mi-coleccion" },
+diff --git a/supabase-migration-1585-cifras-de-cursos.sql b/supabase-migration-1585-cifras-de-cursos.sql
+new file mode 100644
+index 00000000..495f0cd5
+--- /dev/null
++++ b/supabase-migration-1585-cifras-de-cursos.sql
+@@ -0,0 +1,25 @@
++-- Tanda 1585 — Las cifras de cada curso, a la vista (PINGU eligió lo recomendado de
++-- «Cursos por temas»): cuántas personas han completado cada curso y cuántas con
++-- oro. Están en user_progress (completed_at) y course_attempts (medal), pero la RLS
++-- solo deja leer las filas propias; esta función da los TOTALES, sin decir quién.
++-- Se puede ejecutar más de una vez.
++
++create or replace function public.cifras_de_cursos(p_ids uuid[] default null)
++returns table (guide_id uuid, completados bigint, oros bigint)
++language sql
++stable
++security definer
++set search_path = public, pg_catalog
++as $$
++  select
++    g.id,
++    (select count(*) from user_progress up where up.guide_id = g.id and up.completed_at is not null),
++    (select count(distinct a.user_id) from course_attempts a where a.guide_id = g.id and a.medal = 'oro')
++  from guides g
++  where g.published_at is not null
++    and g.review_status = 'approved'
++    and (p_ids is null or g.id = any (p_ids))
++$$;
++
++revoke all on function public.cifras_de_cursos(uuid[]) from public;
++grant execute on function public.cifras_de_cursos(uuid[]) to anon, authenticated;
+-- 
+2.43.0
+
+
+From 9a1d38139baf1e14c262fec045a1ed1f2615ab14 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 16 Dec 2026 14:07:08 +0000
+Subject: [PATCH 3/3] 1586: el curso, como un juego
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Portada con lo que te llevas, sin Anterior, opciones grandes con
+teclado, franja verde o roja con el porqué, dos columnas grandes en
+el PC y, al final, la medalla grande y el siguiente curso del tema.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md         |  18 +++++++
+ SCHEMA.md           |  21 ++++++++
+ css/curso.css       | 113 ++++++++++++++++++++++++++++++++++++++++++++
+ curso.html          |   2 +
+ js/curso-escena.js  |  95 +++++++++++++++++++++++++++++++++++++
+ js/curso.js         |  76 +++++++++++++++++++++++++++--
+ normas/comunidad.md |   7 +++
+ novedades.json      |   1 +
+ 8 files changed, 329 insertions(+), 4 deletions(-)
+ create mode 100644 js/curso-escena.js
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 8936cd85..27eca3c4 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,24 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-16 (824) — PINGU-Claude (1586 — El curso, como un juego)
++
++**Hecho**: tanda B de «Cursos por temas». El primer gancho de un curso es su PORTADA:
++la portada de la guía (o el Pokémon de su tema), título, preguntas, minutos, nivel, las
++tres medallas, cuántos lo han completado y «Sale de la guía». Sin «Anterior». Opciones
++grandes y numeradas (en el PC, las teclas 1-9 eligen e Intro sigue). Al responder, una
++franja verde o roja abajo con la mascota y el porqué (ya no dentro de la tarjeta). En el
++PC, lo que se lee y las preguntas de elegir van en dos columnas de 1.180 px, con la
++imagen grande a la izquierda. El final: medalla grande y redonda en su color, y el
++siguiente curso del tema (por nivel y fecha, el primero que no has hecho). Solo en modo
++curso; el repaso sigue igual salvo el final. Sin SQL.
++
++**Ficheros**: js/curso-escena.js (nuevo), js/curso.js, css/curso.css, curso.html,
++normas/comunidad.md, SCHEMA.md, novedades.json. En `pruebas`: test-tanda-1586-pantalla.mjs;
++548 (la primera pantalla dice «Empezar») y 1585-pantalla (pulsa #btnContinue).
++
++**Pendiente**: tanda C (la pestaña Cursos con los temas) y D (retos grandes en el PC).
++
+ ## 2026-12-16 (823) — PINGU-Claude (1585 — Lecturas y completados, a la vista)
+ 
+ **Hecho**: tanda A de «Cursos por temas». Cada guía dice sus lecturas (`view_count`) en
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 2b27ea52..c256ccff 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55231,6 +55231,27 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
+ canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
+ jugadores con la migración 1438 en el PostgreSQL local.
+ 
++## Tanda 1586 — El curso, como un juego
++
++Tanda B de «Cursos por temas». Todo en `js/curso-escena.js` y solo con `modo === 'curso'`:
++
++- **Portada** (`portadaHtml`): sustituye al primer `hook` (`renderHook`, `b === secuencia[0]`).
++  El botón dice «Empezar». La cifra de completados llega después (`despuesDePintar`,
++  `[data-curso-cifra]`, de la 1585).
++- **Escena** (`conEscena`): en el PC (≥ 1024 px) envuelve el bloque en `.curso-escena` con
++  `.curso-vis` (imagen del bloque, portada de la guía o `pokemonDelTema` de su tema) y
++  `.curso-col`. Van así los de leer (`DE_LEER`) y lo jugable que no es de tablero
++  (`esPractica` y no `DE_TABLERO`). En el móvil solo la portada lleva imagen, arriba.
++- **Franja** (`#cursoFranja` en el pie, `pintarFranja` desde `resolver`): `.bien` o `.mal`,
++  mascota, título y el porqué con el % de la comunidad. La `.quiz-explanation` de dentro se
++  esconde con `.con-franja`. `quitarFranja` al pintar el bloque siguiente.
++- **Sin «Anterior»**: `btnPrevious` siempre escondido.
++- **Teclado**: 1-9 pulsan la opción n de `.quiz-option, .tf-option, .fillblank-option`;
++  Intro, «Continuar».
++- **Final**: `#rewardSiguiente` con `siguienteDelTema` (cursos de la misma categoría, por
++  nivel y fecha, el primero sin `completed`). La medalla, redonda y grande en su color.
++- La guía se pide con `categories(slug, name, pokemon)`.
++
+ ## Tanda 1585 — Lecturas y completados, a la vista
+ 
+ Tanda A de «Cursos por temas» (PINGU eligió lo recomendado).
+diff --git a/css/curso.css b/css/curso.css
+index 6fdf4d46..1af747b5 100644
+--- a/css/curso.css
++++ b/css/curso.css
+@@ -1598,3 +1598,116 @@
+   font-size: var(--t-xs);
+   text-align: center;
+ }
++
++/* ── El curso como juego (1586, «Cursos por temas») ──
++   Botones grandes y con número (se pueden pulsar con el teclado), la franja de abajo
++   al responder, la portada y, en el PC, la escena en dos columnas: lo que se ve a la
++   izquierda y la pregunta a la derecha. */
++.curso-progress-bar { top: 24px; left: 110px; right: 190px; height: 10px; border-radius: 6px; }
++.curso-progress-fill { border-radius: 6px; background: var(--success); }
++.curso-progress-fill.progress-racha { background: linear-gradient(90deg, #e4b44a, #ffcf5a); }
++.btn-back { border-radius: 999px; }
++
++.quiz-options { counter-reset: op; }
++.quiz-option, .tf-option, .fillblank-option { position: relative; border-width: 2px; border-radius: var(--radius-lg); box-shadow: 0 4px 0 var(--border); font-weight: 700; transition: transform .1s var(--ease), box-shadow .1s var(--ease), border-color .15s var(--ease), background .15s var(--ease); }
++.quiz-option:active:not(:disabled), .tf-option:active:not(:disabled), .fillblank-option:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--border); }
++.quiz-option { counter-increment: op; display: flex; align-items: center; gap: 12px; padding: 16px; }
++.quiz-option::before { content: counter(op); display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 9px; background: var(--ice); color: var(--text-mid); font-size: var(--t-sm); font-weight: 700; }
++.quiz-option.correct { box-shadow: 0 4px 0 color-mix(in srgb, var(--success) 60%, #000); } .quiz-option.correct::before { background: var(--success); color: var(--bg); }
++.quiz-option.incorrect { box-shadow: 0 4px 0 color-mix(in srgb, var(--danger) 60%, #000); } .quiz-option.incorrect::before { background: var(--danger); color: var(--bg); }
++.btn-continue { border-radius: var(--radius-lg); box-shadow: 0 5px 0 color-mix(in srgb, var(--navy) 55%, #000); }
++.btn-continue:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px 0 color-mix(in srgb, var(--navy) 55%, #000); }
++
++/* La franja: ocupa el pie y lleva el botón debajo. */
++.curso-footer { flex-wrap: wrap; }
++.curso-franja { flex: 1 1 100%; display: flex; align-items: center; gap: 14px; max-width: 1180px; margin: 0 auto; padding: 4px 4px 6px; }
++.curso-franja.hidden { display: none; }
++.curso-franja-masc { flex: none; width: 52px; height: 52px; object-fit: contain; }
++.curso-franja-texto { display: grid; gap: 2px; min-width: 0; }
++.curso-franja-texto b { font-size: var(--t-lg); font-weight: 800; }
++.curso-franja-texto span { color: var(--text-mid); font-size: var(--t-sm); line-height: 1.4; }
++.curso-franja.bien b { color: var(--success); } .curso-franja.mal b { color: var(--danger); }
++.curso-layout.con-franja .curso-footer { background: color-mix(in srgb, var(--success) 14%, var(--bg)); border-top: 3px solid var(--success); }
++.curso-layout.con-franja:has(.curso-franja.mal) .curso-footer { background: color-mix(in srgb, var(--danger) 12%, var(--bg)); border-top-color: var(--danger); }
++.curso-layout.con-franja .curso-footer .btn-continue { background: var(--success); color: var(--bg); box-shadow: 0 5px 0 color-mix(in srgb, var(--success) 55%, #000); }
++.curso-layout.con-franja:has(.curso-franja.mal) .curso-footer .btn-continue { background: var(--danger); box-shadow: 0 5px 0 color-mix(in srgb, var(--danger) 55%, #000); }
++.curso-layout.con-franja .quiz-explanation { display: none; }
++.curso-layout.con-franja .curso-stage { padding-bottom: 210px; }
++
++/* La portada */
++/* Colores fijos: el azul de la casa con texto blanco, igual en claro y en oscuro. */
++.curso-portada { text-align: left; align-items: stretch; gap: 14px; padding: 28px; color: #fff; background: radial-gradient(90% 120% at 100% 0%, rgb(228 180 74 / 24%), transparent 60%), linear-gradient(160deg, #1e5175, #163d59); }
++.curso-portada .curso-portada-titulo { color: #fff; }
++.curso-portada-tema { width: max-content; padding: 3px 10px; border-radius: 999px; background: rgb(255 255 255 / 16%); color: #fff; font-size: var(--t-xs); font-weight: 700; }
++.curso-portada-titulo { font-size: var(--t-2xl); line-height: 1.05; }
++.curso-portada p.curso-portada-gancho, .curso-portada p.curso-portada-gente { color: #c4dcec; }
++.curso-chips { display: flex; flex-wrap: wrap; gap: 6px; } .curso-chips span { padding: 5px 12px; border-radius: 999px; background: rgb(255 255 255 / 14%); color: #fff; font-weight: 700; font-size: var(--t-sm); }
++.curso-medallas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
++.curso-medallas span { display: grid; justify-items: center; gap: 2px; padding: 10px 6px; border-radius: var(--radius-md); background: rgb(0 0 0 / 22%); font-size: var(--t-xs); color: #c4dcec; }
++.curso-medallas i { width: 30px; height: 30px; border-radius: 50%; margin-bottom: 4px; box-shadow: inset 0 -3px 0 rgb(0 0 0 / 25%); }
++.curso-medallas b { color: #fff; font-size: var(--t-sm); }
++.m-bronce i { background: #c98a5a; } .m-plata i { background: #c9d3db; } .m-oro i { background: #e4b44a; }
++.curso-portada-gente { min-height: 1.4em; font-weight: 600; }
++.curso-portada-guia { color: #fff; font-size: var(--t-sm); font-weight: 600; display: inline-flex; gap: 6px; align-items: center; text-decoration: underline; text-underline-offset: 3px; }
++
++/* La escena: en el móvil la imagen solo en la portada, arriba; en el PC, dos columnas. */
++.curso-escena { width: 100%; display: grid; gap: 16px; justify-items: center; }
++.curso-vis { display: none; }
++.curso-escena-portada .curso-vis { display: grid; place-items: center; width: 100%; max-width: 540px; height: 180px; border-radius: var(--radius-xl); background: radial-gradient(60% 70% at 50% 40%, color-mix(in srgb, #e4b44a 26%, transparent), transparent 70%), var(--white); border: 1px solid var(--border); overflow: hidden; }
++.curso-vis-img { max-width: 62%; max-height: 150px; border-radius: 12px; box-shadow: 0 22px 44px rgb(0 0 0 / 35%); transform: rotate(-3deg); }
++.curso-vis-portada { max-width: 100%; max-height: none; width: 100%; height: 100%; object-fit: cover; border-radius: 0; transform: none; box-shadow: none; }
++.curso-vis-arte { width: 62%; max-width: 260px; filter: drop-shadow(0 18px 30px rgb(0 0 0 / 35%)); }
++.curso-col { width: 100%; display: flex; justify-content: center; }
++
++/* El final: el siguiente del tema */
++.reward-siguiente:empty { display: none; }
++.curso-siguiente { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: var(--radius-lg); background: var(--white); border: 1px solid var(--border); color: var(--text); text-decoration: none; text-align: left; }
++.curso-siguiente img { width: 64px; height: 48px; object-fit: cover; border-radius: 8px; }
++.curso-siguiente-ico { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; background: var(--ice); color: var(--navy); }
++.curso-siguiente > span:not(.curso-siguiente-ico) { flex: 1; display: grid; min-width: 0; } .curso-siguiente small { color: var(--text-mid); } .curso-siguiente b { font-weight: 800; }
++
++@media (min-width: 1024px) {
++  .curso-stage { padding: 96px 40px 140px; }
++  .block { max-width: 600px; }
++  .block-question { font-size: var(--t-2xl); }
++  .curso-portada-titulo { font-size: var(--t-3xl); }
++  .quiz-option, .tf-option { padding: 20px; font-size: var(--t-lg); }
++  .curso-escena { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; max-width: 1180px; align-items: center; }
++  .curso-vis, .curso-escena-portada .curso-vis { display: grid; place-items: center; width: 100%; max-width: none; height: auto; min-height: 480px; border-radius: 28px; background: radial-gradient(60% 60% at 50% 40%, color-mix(in srgb, #e4b44a 24%, transparent), transparent 70%), var(--white); border: 1px solid var(--border); overflow: hidden; }
++  .curso-vis-img { max-height: 440px; }
++  .curso-escena .block-image { display: none; }
++  .curso-escena .block { max-width: none; }
++  .curso-col { justify-content: stretch; }
++  .curso-franja-masc { width: 64px; height: 64px; }
++  .curso-franja-texto b { font-size: var(--t-xl); }
++  .curso-layout.con-franja .curso-footer .btn-continue { flex: 0 0 260px; max-width: 260px; }
++  .curso-footer { justify-content: flex-end; padding-inline: max(40px, calc((100vw - 1180px) / 2)); }
++  .curso-layout.con-franja .curso-footer { flex-wrap: nowrap; }
++  .curso-franja { margin: 0; }
++}
++@media (max-width: 600px) { .curso-progress-bar { left: 92px; right: 150px; } }
++
++/* El final (1586): la tarjeta en el oscuro de la web con el brillo del oro, y la
++   medalla grande y redonda en su color. Los colores de dentro, fijos (va sobre un
++   fondo que ya no es el azul de antes). */
++.block-reward { background: radial-gradient(70% 50% at 50% 0%, rgb(228 180 74 / 22%), transparent 70%), #13202b; color: #e8eef2; border: 1px solid #26394a; max-width: 600px; }
++.block-reward .card-stack { display: none; }
++.reward-medalla { background: none; padding: 8px 0 0; gap: 6px; }
++.reward-medalla::after { display: none; }
++.reward-medalla-icono { display: grid; place-items: center; width: 150px; height: 150px; border-radius: 50%; margin-bottom: 6px; color: #4a3500 !important; box-shadow: 0 0 0 10px rgb(255 255 255 / 6%), 0 22px 44px rgb(0 0 0 / 45%); }
++.reward-medalla-icono svg { width: 64px; height: 64px; }
++.reward-medalla-oro .reward-medalla-icono { background: radial-gradient(circle at 35% 30%, #ffe7a3, #e4b44a 45%, #8a6510); box-shadow: 0 0 0 10px rgb(228 180 74 / 18%), 0 0 0 22px rgb(228 180 74 / 7%), 0 22px 44px rgb(0 0 0 / 45%); }
++.reward-medalla-plata .reward-medalla-icono { background: radial-gradient(circle at 35% 30%, #ffffff, #c9d3db 45%, #6f7c86); color: #2b3640 !important; }
++.reward-medalla-bronce .reward-medalla-icono { background: radial-gradient(circle at 35% 30%, #f3c9a2, #c98a5a 45%, #6e4222); color: #3a1f0c !important; }
++.reward-medalla-ninguna .reward-medalla-icono { background: #1a2733; color: #9fb3bd !important; opacity: 1; }
++.reward-medalla strong { font-size: var(--t-2xl); color: #fff; }
++.reward-medalla small { color: #9fb3bd; }
++.block-reward .xp-display { color: #e4b44a; }
++.block-reward .reward-desglose { color: #c4d2da; }
++.block-reward .btn-primary { background: #2fb47c; color: #062418; box-shadow: 0 4px 0 #156b47; }
++.block-reward .btn-primary:hover { background: #3cc58b; }
++.block-reward .btn-secondary { color: #e8eef2; border-color: #26394a; }
++.block-reward .btn-secondary:hover { background: rgb(255 255 255 / 6%); }
++.block-reward .curso-siguiente { background: #1a2733; border-color: #26394a; color: #e8eef2; } .block-reward .curso-siguiente small { color: #9fb3bd; }
++.block-reward .reward-desglose, .block-reward .reward-desglose li, .block-reward .reward-record, .block-reward .reward-xp, .block-reward .reward-liga { color: #c4d2da; }
++.block-reward .reward-desglose strong { color: #fff; }
+diff --git a/curso.html b/curso.html
+index 3d2c84a0..008d6da9 100644
+--- a/curso.html
++++ b/curso.html
+@@ -126,6 +126,8 @@
+     </div>
+ 
+     <div class="curso-footer">
++      <!-- La franja al responder (1586): verde o roja, con el porqué. -->
++      <div class="curso-franja hidden" id="cursoFranja" aria-live="polite"></div>
+       <button class="btn-previous hidden" id="btnPrevious">← Anterior</button>
+       <button class="btn-continue" id="btnContinue">Continuar →</button>
+     </div>
+diff --git a/js/curso-escena.js b/js/curso-escena.js
+new file mode 100644
+index 00000000..a505bdd1
+--- /dev/null
++++ b/js/curso-escena.js
+@@ -0,0 +1,95 @@
++// El curso como juego (tanda 1586, «Cursos por temas», PINGU eligió lo recomendado):
++// la portada del curso, la escena de dos columnas del PC, la franja de abajo al
++// responder y el siguiente curso del tema. Solo en modo «curso»: el reto diario y el
++// repaso siguen como estaban.
++import { escapeHtml } from './app.js'
++import { icons } from './icons.js'
++import { artePokemonHtml } from './arte-pokemon.js'
++import { pokemonDelTema } from './temas-pokemon.js'
++import { MEDALLAS, esPractica } from './curso-juego.js'
++import { guideHasCourse } from './guia-contenido.js'
++
++// Los bloques que van en dos columnas en el PC: lo que se lee y las preguntas de
++// elegir. Los que se juegan con el tablero entero (unir, ordenar, tocar zonas, las
++// cartas…) necesitan todo el ancho. Lo jugable lo dice `esPractica`, no una copia
++// de la lista (la guarda de la 548).
++const DE_LEER = new Set(['hook', 'concept', 'warning', 'tip', 'example'])
++const DE_TABLERO = new Set(['match', 'order', 'cartaquiz', 'zonas', 'intruso', 'desliza', 'memoria', 'diferencias', 'clasifica', 'checklist'])
++const conEscenaElTipo = (b) => DE_LEER.has(b?.type) || (esPractica(b) && !DE_TABLERO.has(b.type))
++
++// Lo que se ve a la izquierda: la imagen del bloque, la portada de la guía o el
++// Pokémon de su tema (el de Aprender, `pokemonDelTema`). Sin nada, sin columna.
++export function visualHtml(block, guide) {
++  if (block?.image_url) return `<img class="curso-vis-img" src="${escapeHtml(block.image_url)}" alt="" onerror="this.remove()">`
++  if (guide?.cover_image) return `<img class="curso-vis-img curso-vis-portada" src="${escapeHtml(guide.cover_image)}" alt="" onerror="this.remove()">`
++  const dex = guide?.categories ? pokemonDelTema(guide.categories) : null
++  return dex ? artePokemonHtml(dex, 'curso-vis-arte') : ''
++}
++
++export function conEscena(block, html, { guide, modo }) {
++  if (modo !== 'curso' || !conEscenaElTipo(block)) return html
++  const vis = visualHtml(block, guide)
++  if (!vis) return html
++  return `<div class="curso-escena${block.type === 'hook' ? ' curso-escena-portada' : ''}">
++    <div class="curso-vis" aria-hidden="true">${vis}</div>
++    <div class="curso-col">${html}</div>
++  </div>`
++}
++
++const NOMBRE_NIVEL = { beginner: 'Básico', intermediate: 'Intermedio', advanced: 'Avanzado' }
++
++// La portada: el gancho de siempre, con lo que te llevas antes de empezar.
++export function portadaHtml(b, { guide, preguntas, hayGuia }) {
++  const tema = guide?.categories?.name || ''
++  const chips = [
++    preguntas ? `${preguntas} ${preguntas === 1 ? 'pregunta' : 'preguntas'}` : '',
++    guide?.estimated_mins ? `${guide.estimated_mins} min` : '',
++    NOMBRE_NIVEL[guide?.level] || '',
++  ].filter(Boolean)
++  const pct = (m) => Math.round(MEDALLAS[m].minimo * 100)
++  return `
++    <div class="block block-hook curso-portada">
++      ${tema ? `<span class="curso-portada-tema">${escapeHtml(tema)}</span>` : ''}
++      <h1 class="block-headline curso-portada-titulo">${escapeHtml(guide?.title || b.headline || '')}</h1>
++      ${b.headline && b.headline !== guide?.title ? `<p class="block-subtext curso-portada-gancho">${escapeHtml(b.headline)}</p>` : ''}
++      ${chips.length ? `<div class="curso-chips">${chips.map((c) => `<span>${escapeHtml(c)}</span>`).join('')}</div>` : ''}
++      <div class="curso-medallas" aria-label="Medallas que puedes sacar">
++        <span class="m-bronce"><i></i><b>Bronce</b>${pct('bronce')} %</span>
++        <span class="m-plata"><i></i><b>Plata</b>${pct('plata')} %</span>
++        <span class="m-oro"><i></i><b>Oro</b>todas</span>
++      </div>
++      <p class="curso-portada-gente" data-curso-cifra="${escapeHtml(guide?.id || '')}"></p>
++      ${hayGuia && guide?.slug ? `<a class="curso-portada-guia" href="/guia/${encodeURIComponent(guide.slug)}">${icons.bookOpen(14)} Sale de la guía «${escapeHtml(guide.title)}»</a>` : ''}
++    </div>`
++}
++
++// La franja de abajo al responder: verde o roja, con la mascota y el porqué.
++export function franjaHtml(acierto, { titulo, texto }) {
++  return `<img class="curso-franja-masc" src="/assets/images/mascota.webp" alt="" width="56" height="56">
++    <span class="curso-franja-texto"><b>${escapeHtml(titulo || (acierto ? '¡Eso es!' : '¡Casi!'))}</b>${texto ? `<span>${escapeHtml(texto)}</span>` : ''}</span>`
++}
++
++// El siguiente curso del mismo tema: el primero que no has hecho, por nivel
++// (Básico, Intermedio, Avanzado) y por fecha, como el camino de la pestaña Cursos.
++const ORDEN = { beginner: 0, intermediate: 1, advanced: 2 }
++export async function siguienteDelTema(supabase, guide, session) {
++  if (!guide?.category_id) return null
++  const { data } = await supabase.from('guides').select('id, slug, title, level, published_at, blocks, cover_image').eq('category_id', guide.category_id).not('published_at', 'is', null).neq('id', guide.id)
++  const cursos = (data || []).filter((g) => guideHasCourse(g))
++  if (!cursos.length) return null
++  let hechos = new Set()
++  if (session) {
++    const { data: prog } = await supabase.from('user_progress').select('guide_id, status').eq('user_id', session.user.id).in('guide_id', cursos.map((g) => g.id))
++    hechos = new Set((prog || []).filter((p) => p.status === 'completed').map((p) => p.guide_id))
++  }
++  const ordenados = cursos.sort((a, b) => (ORDEN[a.level] ?? 1) - (ORDEN[b.level] ?? 1) || String(a.published_at).localeCompare(String(b.published_at)))
++  return ordenados.find((g) => !hechos.has(g.id)) || null
++}
++
++export function siguienteHtml(g) {
++  if (!g) return ''
++  return `<a class="curso-siguiente" href="/curso.html?slug=${encodeURIComponent(g.slug)}">
++    ${g.cover_image ? `<img src="${escapeHtml(g.cover_image)}" alt="" loading="lazy">` : `<span class="curso-siguiente-ico" aria-hidden="true">${icons.graduationCap(22)}</span>`}
++    <span><small>Siguiente del tema</small><b>${escapeHtml(g.title)}</b></span>${icons.chevronRight(18)}
++  </a>`
++}
+diff --git a/js/curso.js b/js/curso.js
+index a3c49308..7294950f 100644
+--- a/js/curso.js
++++ b/js/curso.js
+@@ -38,6 +38,8 @@ import { siguienteReto, hechoHoy, siguienteRetoHtml } from './retos-siguiente.js
+ import { CLAVE_RETO_LOCAL } from './mi-dia.js'
+ import { sonar, vibrar, estallido, comboGrande, mascotaDice, silenciado, alternarSilencio } from './curso-estimulos.js'
+ import { clasificacionSemanal } from './liga.js'
++import { conEscena, portadaHtml, franjaHtml, siguienteDelTema, siguienteHtml } from './curso-escena.js'
++import { cifrasDeCursos, textoDeCompletados } from './cursos-cifras.js'
+ import { puestoDe, textoSaltoLiga } from './liga-salto.js'
+ import {
+   registrarRespuesta,
+@@ -130,6 +132,10 @@ async function persistIndex(index) {
+ }
+ 
+ function renderHook(b) {
++  // El primer gancho de un curso es su portada (1586): lo que te llevas antes de empezar.
++  if (modo === 'curso' && guide && b === secuencia[0]) {
++    return portadaHtml(b, { guide, preguntas: secuencia.filter((x) => esPractica(x) && !x.__repesca).length, hayGuia: guideHasReference(guide) })
++  }
+   return `
+     <div class="block block-hook">
+       <span class="block-emoji">${contentIconHtml(b.emoji, 34, 'sparkles')}</span>
+@@ -506,6 +512,7 @@ function renderReward(b) {
+       <p class="reward-liga hidden" id="rewardLiga"></p>
+       ${!session ? '<p style="color: var(--ice); font-size: var(--t-sm);">Crea una cuenta para guardar tu marca y tu XP.</p>' : ''}
+       <p class="reward-save-warning hidden" id="rewardSaveWarning"></p>
++      ${modo === 'curso' ? '<div class="reward-siguiente" id="rewardSiguiente"></div>' : ''}
+       <div class="reward-tabla" id="rewardTabla"></div>
+       <div class="reward-actions">
+         ${
+@@ -685,9 +692,67 @@ function resolver(block, acierto) {
+     else apuntarParaRepasar(session.user.id, idCurso, clave, block)
+   }
+ 
++  pintarFranja(block, acierto)
+   desbloquearContinuar()
+ }
+ 
++// ── La franja de abajo (1586) ──
++// Verde o roja, con la mascota y el porqué, encima de «Continuar». Solo en un curso.
++const franja = document.getElementById('cursoFranja')
++function pintarFranja(block, acierto) {
++  if (modo !== 'curso' || !franja) return
++  const mult = multiplicadorDe(partida?.racha || 0)
++  const titulo = block.__repesca
++    ? (acierto ? '¡Esta vez sí!' : 'Otra vez no…')
++    : acierto ? (partida?.racha >= 2 ? `¡Eso es! Racha ×${mult > 1 ? mult : partida.racha}` : '¡Eso es!') : '¡Casi!'
++  const texto = `${block.explanation || (acierto ? '' : 'Mira la buena en verde: vuelve al final para que la repases.')}${porcentajeComunidad(block)}`.trim()
++  franja.className = `curso-franja ${acierto ? 'bien' : 'mal'}`
++  franja.innerHTML = franjaHtml(acierto, { titulo, texto })
++  document.querySelector('.curso-layout')?.classList.add('con-franja')
++}
++function quitarFranja() {
++  if (!franja) return
++  franja.className = 'curso-franja hidden'
++  franja.innerHTML = ''
++  document.querySelector('.curso-layout')?.classList.remove('con-franja')
++}
++
++// Lo que llega después de pintar: cuántos han hecho el curso en la portada, y el
++// siguiente del tema en el final.
++function despuesDePintar(block) {
++  const hueco = stage.querySelector('[data-curso-cifra]')
++  if (hueco && guide) {
++    cifrasDeCursos([guide.id]).then((m) => {
++      const c = m.get(guide.id)
++      if (c && hueco.isConnected) hueco.textContent = textoDeCompletados(c)
++    })
++  }
++  if (block.type === 'reward' && guide) {
++    siguienteDelTema(supabase, guide, session).then((g) => {
++      const sitio = document.getElementById('rewardSiguiente')
++      if (sitio && g) sitio.innerHTML = siguienteHtml(g)
++    }).catch(() => {})
++  }
++}
++
++// Con el teclado en el PC (1586): 1, 2, 3… eligen y Intro sigue.
++document.addEventListener('keydown', (e) => {
++  if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName || '')) return
++  if (e.key === 'Enter' && !btnContinue.disabled && btnContinue.style.display !== 'none') {
++    if (e.target?.closest?.('button, a')) return
++    e.preventDefault()
++    btnContinue.click()
++    return
++  }
++  const n = Number(e.key)
++  if (!Number.isInteger(n) || n < 1 || n > 9) return
++  const opciones = [...stage.querySelectorAll('.quiz-option, .tf-option, .fillblank-option')].filter((b) => !b.disabled && b.offsetParent !== null)
++  if (opciones[n - 1]) {
++    e.preventDefault()
++    opciones[n - 1].click()
++  }
++})
++
+ function setupQuiz(block) {
+   stage.querySelectorAll('.quiz-option').forEach((btn) => {
+     btn.addEventListener('click', function onClick() {
+@@ -1489,8 +1554,10 @@ async function setupBlockLogic(block) {
+ function renderBlock(index, direction = 'forward') {
+   const block = secuencia[index]
+   btnContinue.style.display = ''
+-  btnContinue.textContent = index === secuencia.length - 1 ? 'Finalizar' : 'Continuar →'
+-  btnPrevious.classList.toggle('hidden', index === 0 || block.type === 'reward')
++  btnContinue.textContent = index === secuencia.length - 1 ? 'Finalizar' : modo === 'curso' && index === 0 && block.type === 'hook' ? 'Empezar' : 'Continuar →'
++  // Sin «Anterior» (1586): el curso va hacia delante, como los retos; lo fallado vuelve al final.
++  btnPrevious.classList.add('hidden')
++  quitarFranja()
+ 
+   const outClass = direction === 'forward' ? 'slide-out-left' : 'slide-out-right'
+   const inClass = direction === 'forward' ? 'slide-in-right' : 'slide-in-left'
+@@ -1498,13 +1565,14 @@ function renderBlock(index, direction = 'forward') {
+   stage.classList.add(outClass)
+ 
+   setTimeout(() => {
+-    stage.innerHTML = getBlockHTML(block)
++    stage.innerHTML = conEscena(block, getBlockHTML(block), { guide, modo })
+     stage.classList.remove(outClass)
+     stage.classList.add(inClass)
+     setTimeout(() => stage.classList.remove(inClass), 300)
+ 
+     updateProgress()
+     setupBlockLogic(block)
++    if (modo === 'curso') despuesDePintar(block)
+   }, 300)
+ }
+ 
+@@ -1613,7 +1681,7 @@ async function loadCourse() {
+ 
+   const { data, error } = await supabase
+     .from('guides')
+-    .select('*, categories(slug)')
++    .select('*, categories(slug, name, pokemon)')
+     .eq('slug', slug)
+     .single()
+ 
+diff --git a/normas/comunidad.md b/normas/comunidad.md
+index f0e39750..034af105 100644
+--- a/normas/comunidad.md
++++ b/normas/comunidad.md
+@@ -734,3 +734,10 @@
+   la sube al cubo `creadores`. La de YouTube sí se puede enlazar (`i.ytimg.com`, sale del
+   ID del vídeo y no caduca). Y la función solo baja de los servidores de fotos de cada red
+   (`imagenPermitida`), para no servir de puente a cualquier dirección.
++
++- **El curso tiene portada, escena y franja** (tanda 1586, `js/curso-escena.js`): el primer
++  `hook` de un curso se pinta como su portada, y el bloque se envuelve en `conEscena` (dos
++  columnas en el PC). Un tipo de bloque nuevo que se juegue con el tablero entero va en
++  `DE_TABLERO`; si es para leer, en `DE_LEER`. El porqué al responder va en la franja del
++  pie (`pintarFranja`), no dentro de la tarjeta. Y no vuelve «Anterior»: el curso va hacia
++  delante y lo fallado vuelve al final.
+diff --git a/novedades.json b/novedades.json
+index ab537d15..42cb4ca3 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,7 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2026-12-16", "tipo": "mejora", "texto": "Los cursos se juegan como un juego: una portada con lo que te llevas, botones grandes (en el ordenador, con las teclas 1, 2, 3…), una franja que te dice por qué al responder, todo en grande en el ordenador y, al acabar, el siguiente curso del tema.", "enlace": "/aprender" },
+     { "fecha": "2026-12-16", "tipo": "mejora", "texto": "Cada guía dice cuántas veces se ha leído, y cada curso cuánta gente lo ha completado.", "enlace": "/aprender" },
+     { "fecha": "2026-12-16", "tipo": "mejora", "texto": "Si cuelgas un post con PokeDoc sin portada, ahora coge la del propio post de Instagram, TikTok, YouTube o X. Y los que ya tenías sin portada la cogen solos al abrir tu perfil.", "enlace": "/creadores" },
+     { "fecha": "2026-12-16", "tipo": "mejora", "texto": "En el perfil de otra persona, las cartas que da y busca enseñan sus idiomas con banderas, como en el Mercado. Y desde Creadores, el perfil se abre por lo que ha hecho con PokeDoc.", "enlace": "/creadores" },
 -- 
 2.43.0
 
