@@ -3,7 +3,7 @@
 //     (de lunes a domingo), sin repetir dos semanas seguidas si otro aportó; un
 //     empate va por turnos y, si nadie aportó, vuelven los turnos de antes. Su
 //     tarjeta dice por qué («2 aportes la semana pasada: 2 posts»).
-//   · «Únete» de /creadores lleva a Colabora con «Soy creador de contenido»
+//   · «Únete» de /creadores lleva a Colabora con «Soy creador de contenido» (desde la 1587, a /creadores/unete)
 //     marcado; un creador deja sus redes (obligatorias) y no tiene que escribir
 //     cinco líneas; la solicitud lleva «Redes: …».
 //   · En TU perfil, «Tu ficha de creador · N de 4» con lo que te falta; se va
@@ -81,34 +81,14 @@ console.log('── 1. /creadores: el de la semana dice por qué ──')
   const quienes = await page.evaluate(() => (window.__FAKE_PERFILES__ || []).filter((p) => p.id === 'user-2').map((p) => p.username))
   check('el de la semana es quien aportó la semana pasada', r.quien === `@${quienes[0]}`, JSON.stringify(r))
   check('  …con su porqué', /^2 aportes la semana pasada: 2 posts$/.test(r.porque || ''), r.porque)
-  check('«Únete» y la caja de abajo llevan a Colabora como creador', /quiere=creador/.test(r.unete || '') && /quiere=creador/.test(r.ven || ''), JSON.stringify(r))
+  // Desde la 1587, a «Únete como creador» (antes, a Colabora con `?quiere=creador`).
+  check('«Únete» y la caja de abajo llevan a «Únete como creador»', r.unete === '/creadores/unete' && r.ven === '/creadores/unete', JSON.stringify(r))
   check('sin errores', !errores.length, errores.join(' | '))
   await ctx.close()
 }
 
-console.log('── 2. Colabora: «Soy creador de contenido» y sus redes ──')
-{
-  const ctx = await contexto(b, true, 'user-1', () => { window.__FAKE_FILAS__ = { ...(window.__FAKE_FILAS__ || {}), collab_applications: [] } })
-  const page = await ctx.newPage()
-  const errores = []; page.on('pageerror', (e) => errores.push(String(e).slice(0, 160)))
-  await page.goto(`${BASE}/colabora?quiere=creador#colaboraFormTitulo`, { waitUntil: 'domcontentloaded' })
-  await page.waitForTimeout(3000)
-  const r = await page.evaluate(() => ({ marcado: document.querySelector('#colaboraRoles input[value="creador"]')?.checked, redes: !document.getElementById('colaboraRedesCampo')?.classList.contains('hidden'), ficha: document.querySelector('[data-puesto="creador"]')?.classList.contains('elegido') }))
-  check('llega con «Soy creador de contenido» marcado y su ficha elegida', r.marcado && r.ficha, JSON.stringify(r))
-  check('  …y el campo de redes a la vista', r.redes)
-  await page.fill('#colaboraPorQue', 'Me gusta la web.')
-  await page.click('#colaboraEnviar')
-  await page.waitForTimeout(500)
-  const sinRedes = await page.evaluate(() => (window.__TABLAS__?.collab_applications || []).length)
-  check('sin redes no se envía', sinRedes === 0, sinRedes)
-  await page.fill('#colaboraRedes', 'instagram.com/holobros_oficial')
-  await page.click('#colaboraEnviar')
-  await page.waitForTimeout(1200)
-  const fila = await page.evaluate(() => (window.__TABLAS__?.collab_applications || []).at(-1))
-  check('con sus redes se envía sin tener que escribir cinco líneas', fila?.roles?.includes('creador') && /^Redes: instagram\.com\/holobros_oficial/.test(fila?.experiencia || ''), JSON.stringify(fila))
-  check('sin errores', !errores.length, errores.join(' | '))
-  await ctx.close()
-}
+// ── 2. (Colabora como creador) — desde la 1587 la solicitud de creador vive en
+// /creadores/unete, con su formulario; la prueba es test-tanda-1587-pantalla.mjs.
 
 console.log('── 3. Tu ficha de creador en tu perfil ──')
 for (const [nombre, perfil, sale] of [['a medias', { is_creator: true, avatar_url: null, bio: '', creador_temas: [], red_instagram: 'pingu' }, true], ['completa', { is_creator: true, avatar_url: 'https://example.com/a.png', bio: 'Hola', creador_temas: ['precios'], red_instagram: 'pingu' }, false]]) {
