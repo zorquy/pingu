@@ -236,6 +236,12 @@
   to = "/eventos.html?e=:slug"
   status = 200
 
+# Únete como creador (1587): su página cuelga de Creadores en la dirección.
+[[redirects]]
+  from = "/creadores/unete"
+  to = "/creadores-unete.html"
+  status = 200
+
 # «Tu 2026 en PokeDoc» (1517): la dirección del año, la que sale en la imagen
 # que se comparte. La página es una para todos los años (tu-anio.html).
 [[redirects]]

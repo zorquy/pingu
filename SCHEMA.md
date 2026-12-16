@@ -55231,6 +55231,29 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1587 — Únete como creador
+
+Página propia para quien hace contenido (/creadores/unete → `creadores-unete.html`, por
+`netlify.toml`). Colabora es para echar una mano; esto, para quien ya publica.
+
+- **La solicitud, sin SQL**: va a `collab_applications` con `roles = ['creador']` y
+  `horas = 'media'` (la tabla lo exige). Sus redes, temas y post viajan en `experiencia`
+  como líneas `Redes: instagram @x · youtube @y`, `Temas: precios, coleccion` y
+  `Post: https://…` (`textoDeSolicitud` / `solicitudDeTexto`, `js/creador-solicitud.js`),
+  legibles en /admin tal cual. La nota va en `muestra`. Una solicitud viva por persona
+  (`collab_applications_una_viva_idx`): quien ya tiene una ve «Ya tienes una solicitud».
+- **«Darle el check»** (/admin → Colabora): `cambiosParaElCheck` pone `is_creator` y copia
+  las redes y los temas de la solicitud SOLO donde el perfil está vacío; la solicitud pasa a
+  `aceptada`. Las de antes de la 1587 («Redes: texto a mano») se enseñan enteras.
+- **El kit** (`assets/kit-creadores/`): versiones para descargar de las piezas de la
+  propuesta, sin huecos de «@tu_cuenta» ni precios de ejemplo (la plantilla de un puesto
+  del ranking, con precios inventados, no se descarga). Las grandes en JPG (calidad 90),
+  las transparentes en PNG; miniaturas en `mini/` (webp) y todo en un ZIP.
+- **Colabora**: sin la ficha ni el campo de redes de creador; `?quiere=creador` (enlaces de
+  la 1573) redirige a `/creadores/unete#solicitud`.
+- **Sección**: `creadores-unete` está en Comunidad (`SECCION_DE`), para que el generador de
+  la barra le ponga `data-seccion="comunidad"` (el rosa) y `data-detalle` (volver a Creadores).
+
 ## Tanda 1586 — El curso, como un juego
 
 Tanda B de «Cursos por temas». Todo en `js/curso-escena.js` y solo con `modo === 'curso'`:

@@ -16,6 +16,8 @@ import { iniciarColecciones } from './colecciones.js'
 import { iniciarTiendas } from './tiendas.js'
 import { pokemonDelTema } from '../../js/temas-pokemon.js'
 import { sinMigracion } from '../../js/sin-migracion.js'
+import { solicitudDeTexto, cambiosParaElCheck } from '../../js/creador-solicitud.js'
+import { REDES, nombreDeTema } from '../../js/perfil-redes.js'
 import { ordenarPorLentitud, empeoradas, cambioDe, textoDeCambio, fraseDeEmpeoro, empeora, MINIMO_DE_MEDIDAS } from './velocidad.js'
 
 let categories = []
@@ -2604,6 +2606,20 @@ const PUESTOS_COLABORA = {
 
 const HORAS_COLABORA = { poca: 'Poco tiempo', media: 'Un rato por semana', mucha: 'Bastante' }
 
+// Una solicitud de creador (1587, /creadores/unete): sus redes enlazadas, de
+// qué habla y su post, y «Darle el check», que pone la marca y le copia las
+// redes y los temas que mandó donde su perfil los tenga vacíos.
+function creadorDeSolicitudHtml(f, p) {
+  const sol = solicitudDeTexto(f.experiencia)
+  const redes = REDES.filter((r) => sol.redes[r.col]).map((r) => `<a href="${escapeHtml(r.url(sol.redes[r.col]))}" target="_blank" rel="noopener">${escapeHtml(r.nombre)} @${escapeHtml(sol.redes[r.col])}</a>`)
+  const entendido = redes.length || sol.temas.length || sol.post
+  return `${redes.length ? `<p class="admin-note"><strong>Redes:</strong> ${redes.join(' · ')}</p>` : ''}
+    ${sol.temas.length ? `<p class="admin-note"><strong>Habla de:</strong> ${escapeHtml(sol.temas.map(nombreDeTema).join(', '))}</p>` : ''}
+    ${sol.post ? `<p class="admin-note"><strong>Un post suyo:</strong> <a href="${escapeHtml(sol.post)}" target="_blank" rel="noopener">${escapeHtml(sol.post)}</a></p>` : ''}
+    ${!entendido && f.experiencia ? `<p class="admin-note"><strong>Ha dejado:</strong> ${escapeHtml(f.experiencia)}</p>` : ''}
+    <div class="foro-admin-fila">${p?.is_creator ? '<span class="admin-note">Ya lleva el check de creador.</span>' : p ? `<button class="btn-primary" data-colabora-check="${escapeHtml(f.id)}">Darle el check</button>` : ''}</div>`
+}
+
 async function loadColabora() {
   const caja = document.getElementById('colaboraLista')
   const resumen = document.getElementById('colaboraResumen')
@@ -2638,7 +2654,8 @@ async function loadColabora() {
 
   const ids = [...new Set(filas.map((f) => f.user_id))]
   const [perfiles, mensajes, torneos] = await Promise.all([
-    supabase.from('user_profiles').select('id,username,display_name,avatar_url,created_at').in('id', ids),
+    // Con lo de creador (1587): «Darle el check» solo rellena lo que el perfil tenga vacío.
+    supabase.from('user_profiles').select('id,username,display_name,avatar_url,created_at,is_creator,creador_temas,red_instagram,red_x,red_tiktok,red_youtube').in('id', ids),
     supabase.from('forum_posts').select('author_id').in('author_id', ids),
     supabase.from('tournament_registrations').select('user_id').in('user_id', ids),
   ])
@@ -2671,7 +2688,7 @@ async function loadColabora() {
           <strong>${mensajesDe.get(f.user_id) || 0}</strong> mensajes en el foro ·
           <strong>${torneosDe.get(f.user_id) || 0}</strong> torneos jugados
         </p>
-        ${f.experiencia ? `<p class="admin-note"><strong>Ha hecho:</strong> ${escapeHtml(f.experiencia)}</p>` : ''}
+        ${(f.roles || []).includes('creador') ? creadorDeSolicitudHtml(f, p) : f.experiencia ? `<p class="admin-note"><strong>Ha hecho:</strong> ${escapeHtml(f.experiencia)}</p>` : ''}
         ${f.por_que ? `<p class="admin-note"><strong>Por qué:</strong> ${escapeHtml(f.por_que)}</p>` : ''}
         ${f.muestra ? `<blockquote class="admin-cita">${escapeHtml(f.muestra)}</blockquote>` : ''}
         <div class="foro-admin-fila">
@@ -2686,6 +2703,24 @@ async function loadColabora() {
       </div>`
     })
     .join('')
+
+  caja.querySelectorAll('[data-colabora-check]').forEach((b) =>
+    b.addEventListener('click', async () => {
+      const f = filas.find((x) => x.id === b.dataset.colaboraCheck)
+      const p = perfilDe.get(f?.user_id)
+      if (!f || !p) return
+      b.disabled = true
+      const { error } = await supabase.from('user_profiles').update(cambiosParaElCheck(p, solicitudDeTexto(f.experiencia))).eq('id', p.id)
+      if (error) {
+        b.disabled = false
+        showToast('No se ha podido dar el check: ' + error.message, 'error')
+        return
+      }
+      await supabase.from('collab_applications').update({ status: 'aceptada', updated_at: new Date().toISOString() }).eq('id', f.id)
+      showToast('Hecho: ya lleva el check de creador.', 'success')
+      loadColabora().catch(() => {})
+    })
+  )
 
   caja.querySelectorAll('[data-colabora-guardar]').forEach((b) =>
     b.addEventListener('click', async () => {

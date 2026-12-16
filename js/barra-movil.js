@@ -39,7 +39,7 @@ export const SECCION_DE = {
   // cartas, con deseos y cambios»): /tiendas, la ficha de cada tienda
   // (/tiendas/<tienda>, cuya clave es `tiendas`), su panel y Para tiendas.
   'Colección': ['cartas', 'mi-coleccion', 'carta', 'coleccion', 'ilustrador', 'evento', 'tiendas', 'tienda', 'para-tiendas'],
-  Comunidad: ['foro', 'usuarios', 'tema', 'usuario', 'mensajes', 'buscar', 'colabora'],
+  Comunidad: ['foro', 'usuarios', 'tema', 'usuario', 'mensajes', 'buscar', 'colabora', 'creadores-unete'],
   Jugar: ['torneos', 'torneo', 'meta', 'mazo-meta', 'meta-torneo', 'constructor', 'laboratorio', 'mazos', 'mis-partidas', 'repeticiones'],
   Inicio: ['index', 'noticias', 'lanzamientos', 'novedades'],
 }

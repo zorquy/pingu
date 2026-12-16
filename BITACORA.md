@@ -4,6 +4,32 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-16 (825) — PINGU-Claude (1587 — Únete como creador)
+
+**Hecho**: página propia para quien hace contenido, /creadores/unete (PINGU eligió lo
+recomendado de «Únete como creador»; las Lamincards se quedan para más adelante). Arriba,
+qué es y las caras de los creadores que ya están; «Qué es ser creador», «Lo que te damos /
+Lo que te pedimos», «Cómo funciona» y el kit para creadores (8 piezas y un ZIP en
+`assets/kit-creadores/`: tres últimos slides, portada de ranking, historia, pantalla final
+de YouTube, el sello de datos y los logos; sin «@tu_cuenta» ni precios inventados). Su
+formulario: tus redes (con lo que ya tengas puesto), de qué hablas, un post y una nota; va a
+`collab_applications` con el rol 'creador' y lo suyo en `experiencia` como texto que /admin
+vuelve a leer (`js/creador-solicitud.js`). Sin SQL. Colabora ya no tiene la ficha de creador
+(un enlace a la página nueva; `?quiere=creador` redirige). «Únete» de Creadores lleva aquí.
+En /admin → Colabora, la solicitud de creador enseña sus redes y temas y trae «Darle el
+check» (la marca, y sus redes y temas donde el perfil esté vacío; la solicitud, aceptada).
+`generar-precargas.mjs` puso al día de paso las precargas de las tandas 1584–1586.
+
+**Ficheros**: creadores-unete.html, css/creadores-unete.css, js/creadores-unete.js y
+js/creador-solicitud.js (nuevos), assets/kit-creadores/ (nuevo), colabora.html,
+js/colabora.js, css/colabora.css, creadores.html, js/creadores.js, admin/js/admin.js,
+js/barra-movil.js, js/enlaces-internos.js, netlify.toml, netlify/functions/sitemap.mjs,
+precargas de 15 páginas, normas/comunidad.md, SCHEMA.md, novedades.json. En `pruebas`:
+test-tanda-1587-pantalla.mjs; ajustadas 1557 y 1573 («Únete» lleva aquí) y 312 (54 páginas
+con pie).
+
+**Pendiente**: las plantillas editables (Canva) del kit, y la tanda C de cursos.
+
 ## 2026-12-16 (824) — PINGU-Claude (1586 — El curso, como un juego)
 
 **Hecho**: tanda B de «Cursos por temas». El primer gancho de un curso es su PORTADA:

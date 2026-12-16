@@ -33,6 +33,7 @@
     }
   ],
   "entradas": [
+    { "fecha": "2026-12-16", "tipo": "nuevo", "texto": "¿Haces contenido de cartas? «Únete como creador» te cuenta qué te damos (el check, tu sitio en Creadores, datos de precios), qué te pedimos, y trae un kit para tus posts y vídeos que puedes descargar. La solicitud se manda desde ahí mismo.", "enlace": "/creadores/unete" },
     { "fecha": "2026-12-16", "tipo": "mejora", "texto": "Los cursos se juegan como un juego: una portada con lo que te llevas, botones grandes (en el ordenador, con las teclas 1, 2, 3…), una franja que te dice por qué al responder, todo en grande en el ordenador y, al acabar, el siguiente curso del tema.", "enlace": "/aprender" },
     { "fecha": "2026-12-16", "tipo": "mejora", "texto": "Cada guía dice cuántas veces se ha leído, y cada curso cuánta gente lo ha completado.", "enlace": "/aprender" },
     { "fecha": "2026-12-16", "tipo": "mejora", "texto": "Si cuelgas un post con PokeDoc sin portada, ahora coge la del propio post de Instagram, TikTok, YouTube o X. Y los que ya tenías sin portada la cogen solos al abrir tu perfil.", "enlace": "/creadores" },

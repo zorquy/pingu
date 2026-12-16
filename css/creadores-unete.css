@@ -1,0 +1,109 @@
+/* Únete como creador (/creadores/unete, tanda 1587). Solo la usa esta página.
+   El acento es el rosa de Comunidad (seccion.css, por data-seccion). */
+.cu { display: grid; gap: var(--e-2xl); padding-bottom: var(--e-2xl); }
+.cu h1, .cu h2, .cu h3 { margin: 0; font-family: var(--font-display); letter-spacing: -.01em; text-wrap: balance; }
+.cu p { margin: 0; }
+.cu ul, .cu ol { margin: 0; padding: 0; list-style: none; }
+.cu [data-ico] { display: inline-grid; place-items: center; }
+/* Los avisos y el formulario se muestran de uno en uno con `hidden`: que su display no lo pise. */
+.cu [hidden] { display: none !important; }
+
+/* Arriba: lo que es, en dos botones, y tres piezas del kit en abanico. */
+.cu-hero { position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: var(--e-xl); align-items: center; padding: var(--e-2xl); border: 1px solid color-mix(in srgb, var(--acento) 30%, var(--border)); border-radius: var(--radius-xl); background: radial-gradient(70% 120% at 100% 0%, color-mix(in srgb, var(--acento) 24%, transparent), transparent 60%), var(--white); }
+.cu-ceja { color: var(--acento); font-size: var(--t-xs); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.cu-hero h1 { margin-top: var(--e-sm); font-size: var(--t-3xl); line-height: 1.05; }
+.cu-hero-texto > p { max-width: 46ch; margin-top: var(--e-md); color: var(--text-mid); font-size: var(--t-lg); }
+.cu-botones { display: flex; flex-wrap: wrap; gap: var(--e-sm); margin-top: var(--e-lg); }
+.cu-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--e-sm); padding: var(--e-md) var(--e-lg); border: 0; border-radius: var(--radius-lg); background: var(--acento); box-shadow: 0 4px 0 color-mix(in srgb, var(--acento) 55%, #000); color: var(--acento-texto); font: inherit; font-weight: 800; text-decoration: none; cursor: pointer; }
+.cu-btn:disabled { opacity: .6; cursor: default; }
+.cu-btn-gris { border: 1px solid var(--border); background: var(--white); box-shadow: 0 4px 0 var(--border); color: var(--text); }
+.cu-caras { display: flex; align-items: center; gap: var(--e-sm); margin-top: var(--e-lg); color: var(--text-mid); font-size: var(--t-sm); }
+.cu-caras-fotos { display: flex; flex: none; }
+.cu-cara { width: 30px; height: 30px; margin-left: -8px; border: 2px solid var(--white); border-radius: 50%; background-size: cover; background-position: center; display: grid; place-items: center; color: #fff; font-size: var(--t-xs); font-weight: 800; }
+.cu-cara:first-child { margin-left: 0; }
+.cu-escena { position: relative; height: 260px; }
+.cu-escena img { position: absolute; width: 150px; height: auto; border-radius: var(--radius-md); box-shadow: 0 18px 36px rgba(0, 0, 0, .35); }
+.cu-escena img:nth-child(1) { left: 8%; top: 30px; transform: rotate(-8deg); }
+.cu-escena img:nth-child(2) { left: 36%; top: 0; z-index: 1; transform: rotate(3deg); }
+.cu-escena img:nth-child(3) { left: 62%; top: 40px; transform: rotate(10deg); }
+
+.cu-sec { display: grid; gap: var(--e-md); scroll-margin-top: 80px; }
+.cu-sec > h2, .cu-kit-cab h2 { font-size: var(--t-2xl); }
+.cu-intro { max-width: 70ch; color: var(--text-mid); }
+
+/* Qué es: tres tarjetas. */
+.cu-tres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e-md); }
+.cu-carta { display: grid; align-content: start; gap: var(--e-sm); padding: var(--e-lg); border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--white); }
+.cu-carta h3 { font-size: var(--t-lg); }
+.cu-carta p { color: var(--text-mid); font-size: var(--t-md); }
+.cu-ico { width: 46px; height: 46px; border-radius: var(--radius-lg); }
+.cu-azul { background: color-mix(in srgb, var(--navy) 16%, transparent); color: var(--navy); }
+.cu-rosa { background: color-mix(in srgb, var(--acento) 16%, transparent); color: var(--acento); }
+.cu-verde { background: color-mix(in srgb, var(--success) 16%, transparent); color: var(--success); }
+
+/* Lo que te damos / lo que te pedimos, lado a lado. */
+.cu-dos { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--e-lg); }
+.cu-lista { display: grid; align-content: start; gap: var(--e-md); padding: var(--e-lg); border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--white); }
+.cu-lista h2 { font-size: var(--t-xl); }
+.cu-lista ul { display: grid; gap: var(--e-md); }
+.cu-lista li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: var(--e-md); color: var(--text-mid); font-size: var(--t-md); }
+.cu-lista li b { color: var(--text); }
+.cu-lista li > span { width: 26px; height: 26px; border-radius: var(--radius-sm); }
+.cu-da li > span { background: color-mix(in srgb, var(--success) 16%, transparent); color: var(--success); }
+.cu-pide li > span { background: color-mix(in srgb, var(--acento) 16%, transparent); color: var(--acento); }
+
+/* Cómo funciona: tres pasos numerados. */
+.cu-pasos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e-md); counter-reset: paso; }
+.cu-pasos li { counter-increment: paso; display: grid; grid-template-columns: 38px minmax(0, 1fr); column-gap: var(--e-md); align-items: center; padding: var(--e-md) var(--e-lg); border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--white); }
+.cu-pasos li::before { content: counter(paso); grid-row: span 2; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--acento); color: var(--acento-texto); font: 800 var(--t-lg) var(--font-display); }
+.cu-pasos small { color: var(--text-mid); font-size: var(--t-sm); }
+
+/* El kit: cada pieza con su miniatura y su botón. */
+.cu-kit-cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-md); }
+.cu-kit { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--e-md); }
+.cu-pieza { display: grid; grid-template-rows: auto auto 1fr auto; gap: var(--e-xs); padding: var(--e-sm); border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--white); }
+.cu-pieza b { margin-top: var(--e-xs); font-size: var(--t-md); }
+.cu-pieza small { color: var(--text-mid); font-size: var(--t-xs); }
+.cu-mini { display: grid; place-items: center; overflow: hidden; aspect-ratio: 4 / 5; border-radius: var(--radius-lg); background: #0b1219; }
+.cu-mini img { width: 100%; height: 100%; object-fit: cover; }
+.cu-contener img { object-fit: contain; padding: var(--e-md); }
+/* El sello es transparente: sobre cuadros, como en un editor de imágenes. */
+.cu-cuadros { background: repeating-conic-gradient(#8a98a3 0 25%, #a9b5be 0 50%) 0 0 / 18px 18px; }
+.cu-bajar { display: inline-flex; align-items: center; justify-content: center; gap: var(--e-xs); margin-top: var(--e-xs); padding: var(--e-sm); border-radius: var(--radius-md); background: var(--ice); color: var(--text); font-size: var(--t-sm); font-weight: 700; text-decoration: none; }
+.cu-bajar:hover { background: color-mix(in srgb, var(--acento) 14%, var(--ice)); }
+
+/* La solicitud. */
+.cu-aviso { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-md); padding: var(--e-lg); border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--white); color: var(--text-mid); }
+.cu-gracias { border-color: color-mix(in srgb, var(--success) 45%, var(--border)); color: var(--text); }
+.cu-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--e-lg); padding: var(--e-xl); border: 2px solid color-mix(in srgb, var(--acento) 40%, var(--border)); border-radius: var(--radius-xl); background: var(--white); }
+.cu-ancho { grid-column: 1 / -1; }
+.cu-campo { display: grid; align-content: start; gap: var(--e-sm); min-width: 0; margin: 0; padding: 0; border: 0; }
+.cu-etiqueta { padding: 0; color: var(--text-mid); font-size: var(--t-sm); font-weight: 700; }
+.cu-form input[type="url"], .cu-form input[type="text"], .cu-form textarea { width: 100%; padding: var(--e-md); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--bg); color: var(--text); font: inherit; }
+.cu-yo { display: flex; align-items: center; gap: var(--e-md); padding: var(--e-sm) var(--e-md); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--bg); }
+.cu-yo .cu-cara { width: 36px; height: 36px; margin: 0; border: 0; }
+.cu-yo small { display: block; color: var(--text-mid); font-size: var(--t-xs); }
+.cu-redes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-sm); }
+.cu-red { display: flex; align-items: center; gap: var(--e-sm); padding: 0 var(--e-md); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--bg); color: var(--text-mid); }
+.cu-red:focus-within { border-color: var(--acento); }
+.cu-red input[type="text"] { padding-inline: 0; border: 0; background: transparent; outline: none; }
+.cu-red.mal { border-color: var(--danger, #c0394b); }
+.cu-chips { display: flex; flex-wrap: wrap; gap: var(--e-sm); }
+.cu-chip { position: relative; }
+.cu-chip input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.cu-chip span { display: inline-block; padding: var(--e-xs) var(--e-md); border: 1px solid var(--border); border-radius: var(--radius-pill); color: var(--text-mid); font-size: var(--t-md); font-weight: 600; }
+.cu-chip input:checked + span { border-color: transparent; background: var(--acento); color: var(--acento-texto); }
+.cu-chip input:focus-visible + span { outline: 2px solid var(--acento); outline-offset: 2px; }
+.cu-acepto { display: flex; align-items: flex-start; gap: var(--e-sm); color: var(--text-mid); font-size: var(--t-md); }
+.cu-acepto input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--acento); }
+
+@media (max-width: 900px) {
+  .cu-hero { grid-template-columns: 1fr; padding: var(--e-lg); }
+  .cu-hero h1 { font-size: var(--t-2xl); }
+  .cu-escena { order: -1; height: 170px; }
+  .cu-escena img { width: 96px; }
+  .cu-tres, .cu-dos, .cu-pasos { grid-template-columns: 1fr; }
+  .cu-kit { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cu-form { grid-template-columns: 1fr; padding: var(--e-lg); }
+  .cu-redes { grid-template-columns: 1fr; }
+}

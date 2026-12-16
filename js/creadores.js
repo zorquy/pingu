@@ -169,7 +169,7 @@ function tarjetaHtml(p, suyas, siguiendo, semana, porque = '') {
   </article>`
 }
 
-const VEN = `<a class="cr-ven" href="/colabora?quiere=creador#colaboraFormTitulo"><span class="cr-ven-ico" aria-hidden="true">${icons.sparkles(22)}</span><span><b>¿Haces contenido de cartas?</b><small>Escríbenos y te contamos cómo aparecer aquí.</small></span>${icons.chevronRight(18)}</a>`
+const VEN = `<a class="cr-ven" href="/creadores/unete"><span class="cr-ven-ico" aria-hidden="true">${icons.sparkles(22)}</span><span><b>¿Haces contenido de cartas?</b><small>Escríbenos y te contamos cómo aparecer aquí.</small></span>${icons.chevronRight(18)}</a>`
 
 async function pintar() {
   if (!caja) return

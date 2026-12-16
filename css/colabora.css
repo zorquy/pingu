@@ -166,7 +166,6 @@ fieldset.colabora-campo {
 .colabora-verde { --c: #0f7f55; }
 .colabora-morado { --c: #5f43d9; }
 .colabora-rosa { --c: #c62a5c; }
-.colabora-creador { --c: var(--navy); }
 .colabora-ambar { --c: #9a5f06; }
 .colabora-gris { --c: var(--text-mid); }
 .colabora-puesto.elegido { border-color: var(--c); }
@@ -183,3 +182,8 @@ fieldset.colabora-campo {
 .colabora-trato small { color: var(--text-mid); font-size: var(--t-xs); }
 .colabora-form .colabora-campo:has(#colaboraRoles) { display: none; }
 html.con-barra-movil .colabora-seguir { bottom: calc(var(--e-md) + 72px); }
+
+/* El enlace a «Únete como creador» (1587): los creadores tienen su página. */
+.colabora-a-creadores { display: flex; align-items: center; gap: var(--e-md); margin-bottom: var(--e-md); padding: var(--e-md) var(--e-lg); border: 1px solid color-mix(in srgb, var(--acento) 35%, var(--border)); border-radius: var(--radius-lg); background: color-mix(in srgb, var(--acento) 8%, var(--white)); color: var(--text-mid); font-size: var(--t-md); text-decoration: none; }
+.colabora-a-creadores b { color: var(--text); }
+.colabora-a-creadores .colabora-ico { display: grid; flex: none; place-items: center; width: 36px; height: 36px; border-radius: var(--radius-md); background: var(--acento); color: var(--acento-texto); }

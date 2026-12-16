@@ -60,6 +60,8 @@ const ESTATICAS = [
   // formulario pide sesión, pero la página es un escaparate y quien
   // todavía no tiene cuenta es justo a quien hay que convencer.
   ['/colabora', '0.5'],
+  // Para quien hace contenido de cartas (1587): qué le damos y su solicitud.
+  ['/creadores/unete', '0.5'],
   ['/tiendas', '0.6'],
   // Pedir acceso, en su página desde la 1244.
   ['/para-tiendas', '0.4'],

@@ -741,3 +741,10 @@
   `DE_TABLERO`; si es para leer, en `DE_LEER`. El porqué al responder va en la franja del
   pie (`pintarFranja`), no dentro de la tarjeta. Y no vuelve «Anterior»: el curso va hacia
   delante y lo fallado vuelve al final.
+
+- **Ser creador se pide en /creadores/unete, no en Colabora** (tanda 1587). Colabora es
+  para echar una mano (noticias, guías, foro…); un enlace nuevo a «hazte creador» va a
+  `/creadores/unete`. Lo que la solicitud manda va en `experiencia` con el formato de
+  `js/creador-solicitud.js`: si se cambia ese texto, /admin deja de entenderlo, así que se
+  cambia ahí y en ningún otro sitio. Y una pieza nueva del kit no lleva huecos de
+  «@tu_cuenta» ni datos inventados: se descarga tal cual.
