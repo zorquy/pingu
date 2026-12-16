@@ -79,6 +79,9 @@ function initSidebar() {
         avisosMontados = true
         import('./avisos-admin.js').then((m) => m.montarAvisos(document.getElementById('avisosPanel')))
       }
+      // Cursos (1594): el panel de cada curso y el curso de la semana. Se vuelve a
+      // pedir al abrirlo: las cifras cambian mientras se juega.
+      if (btn.dataset.section === 'cursos') import('./cursos-admin.js').then((m) => m.montarCursos(document.getElementById('cursosPanel')))
       // Redes (1335): lo que se puede compartir en las redes de PokeDoc.
       if (btn.dataset.section === 'redes' && !redesMontadas) {
         redesMontadas = true

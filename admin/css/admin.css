@@ -1632,3 +1632,50 @@ img.icono-bola.icono-version { display: inline-block; image-rendering: pixelated
 .tdpa-mandos select { min-height: 44px; padding: 0 var(--e-md); border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--white); color: var(--text); font: inherit; }
 .tdpa-check { display: inline-flex; align-items: center; gap: var(--e-xs); min-height: 44px; font-size: var(--t-sm); font-weight: 600; }
 .tdpa-mandos button { min-height: 44px; }
+
+/* /admin → Cursos (1594): el curso de la semana arriba y una ficha por curso con
+   su embudo. Las barras van en el color de cada paso y el número delante: lo que
+   se lee es el número, la barra solo compara. */
+.cur-semana { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-md); padding: var(--e-md) var(--e-lg); border: 1.5px solid var(--rarity-gold); border-radius: var(--radius-md); background: var(--rarity-gold-bg); margin-bottom: var(--e-lg); }
+.cur-semana-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cur-semana-eti { font-size: var(--t-2xs); font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--text-mid); }
+.cur-semana-txt b { font-size: var(--t-lg); }
+.cur-semana-txt small { color: var(--text-mid); font-size: var(--t-xs); }
+.cur-semana-elegir { display: flex; flex-wrap: wrap; gap: var(--e-sm); align-items: center; }
+.cur-semana-elegir select, .cur-orden select { max-width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--white); color: var(--text); font: inherit; }
+.cur-resumen { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-sm) var(--e-lg); margin-bottom: var(--e-md); color: var(--text-mid); font-size: var(--t-sm); }
+.cur-resumen b { color: var(--text); font-size: var(--t-md); }
+.cur-orden { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
+.cur-aviso { color: var(--warning); }
+.cur-lista { display: grid; gap: var(--e-md); grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); }
+.cur-ficha { display: flex; flex-direction: column; gap: var(--e-md); padding: var(--e-md) var(--e-lg); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--white); min-width: 0; }
+.cur-ficha.de-semana { border-color: var(--rarity-gold); box-shadow: 0 0 0 1px var(--rarity-gold); }
+.cur-cab { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--e-sm); }
+.cur-titulo { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cur-titulo a { color: var(--text); text-decoration: none; }
+.cur-titulo a:hover b { text-decoration: underline; }
+.cur-titulo small { color: var(--text-mid); font-size: var(--t-xs); }
+.cur-chapa { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; font-size: var(--t-2xs); font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--rarity-gold-bg); color: var(--rarity-gold); }
+.cur-editar { flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; }
+.cur-embudo { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.cur-fase { display: grid; grid-template-columns: 4.5em minmax(0, 11em) 1fr; align-items: center; gap: var(--e-sm); font-size: var(--t-xs); }
+.cur-fase-n { font-weight: 800; font-size: var(--t-sm); text-align: right; font-variant-numeric: tabular-nums; }
+.cur-fase-nombre { color: var(--text-mid); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cur-fase-nombre b { color: var(--text); }
+.cur-barra { height: 10px; border-radius: 999px; background: var(--bg); overflow: hidden; }
+.cur-barra span { display: block; height: 100%; border-radius: 999px; background: var(--navy); }
+.cur-lecturas .cur-barra span { background: var(--ice-dark); }
+.cur-acaban .cur-barra span { background: var(--success); }
+.cur-oro .cur-barra span { background: var(--rarity-gold); }
+.cur-pies { display: flex; flex-direction: column; gap: 4px; border-top: 1px solid var(--border); padding-top: var(--e-sm); }
+.cur-pie { margin: 0; font-size: var(--t-xs); color: var(--text); display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.cur-pie svg { color: var(--text-mid); }
+.cur-tenue { color: var(--text-mid); }
+.cur-pct { padding: 0 6px; border-radius: 999px; background: var(--success-bg); color: var(--success); }
+.cur-pct.regular { background: var(--warning-bg); color: var(--warning); }
+.cur-pct.mal { background: var(--danger-bg); color: var(--danger); }
+@media (max-width: 600px) {
+  .cur-fase { grid-template-columns: 3.5em minmax(0, 1fr); }
+  .cur-barra { grid-column: 1 / -1; }
+  .cur-orden { margin-left: 0; }
+}

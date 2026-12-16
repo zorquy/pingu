@@ -4,6 +4,23 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-16 (832) — PINGU-Claude (1594 — /admin → Cursos)
+
+**Hecho**: segunda parte de la F de «Cursos por temas». Sección nueva «Cursos» en /admin
+(Contenido): arriba el curso de la semana (el que toca, «Elegir para esta semana» y
+«Volver al turno»); debajo, una ficha por curso con su embudo (leen la guía → empiezan →
+lo acaban, con su % → con oro), en qué pantalla lo deja más gente y su peor pregunta con
+el enlace al editor. Se ordena por más abandono, más empezados, peor pregunta o más nuevos.
+
+**SQL**: `supabase-migration-1594-panel-de-cursos.sql` (la función `panel_de_cursos`, solo
+para el equipo). Sin ella el panel enseña acabados y oros y avisa de que falta.
+
+**Ficheros**: admin/js/cursos-admin.js (nuevo), admin/index.html, admin/js/admin.js,
+admin/css/admin.css, la migración, SCHEMA.md, novedades.json, normas/comunidad.md. En
+`pruebas`: test-tanda-1594.mjs (base) y test-tanda-1594-pantalla.mjs.
+
+**Pendiente**: nada de la F. Ejecutar las migraciones 1591 y 1594.
+
 ## 2026-12-16 (831) — PINGU-Claude (1593 — El editor de cursos que se ve como el curso)
 
 **Hecho**: primera parte de la F de «Cursos por temas». En /admin, editor de una guía →

@@ -55247,6 +55247,27 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1594 — /admin → Cursos
+
+- **La función** (migración 1594): `panel_de_cursos()` devuelve por guía publicada
+  (`kind = 'guide'`) `empezados` (user_progress con status started/completed o
+  completed_at: la fila de solo leer no cuenta), `acabados`, `intentos`, `oros`, `platas`,
+  `bronces` (personas distintas) y `dejan` (jsonb `{ current_block: cuántos }` de los
+  started sin acabar). security definer; si no `is_admin()`, error 42501. Solo para
+  `authenticated`.
+- **El panel**: `admin/js/cursos-admin.js` (`montarCursos`), sección `cursos` de
+  admin/index.html (se pide cada vez que se abre). Por curso (los que tienen un bloque
+  `esPractica`): `embudo` (lecturas de `view_count` → empiezan → acaban, con su % → oro),
+  `dondeLoDejan(dejan, bloques)` (la pantalla con más abandonos, con su tipo y su texto) y
+  `peorPregunta(bloques, stats)` (question_stats, ≥ `MINIMO_RESPUESTAS`). Orden: más
+  abandono (por defecto), más empezados, peor pregunta o más nuevos.
+- **Sin la función** (PGRST202): acabados y oros de `cifras_de_cursos`, sin el paso de
+  empezar ni dónde lo dejan, y un aviso con el nombre de la migración. Con 42501 (sin
+  doble factor), el aviso lo dice.
+- **El curso de la semana**: arriba, el de `cursoDeLaSemana`; «Elegir para esta semana»
+  hace upsert de `site_settings` `curso_semana` = `{ semana: lunesDe(), guide_id, slug,
+  title }` y «Volver al turno» borra la fila.
+
 ## Tanda 1593 — El editor de cursos que se ve como el curso
 
 `js/curso-editor-visual.js` (`montarEditorVisual`), enganchado en `admin/js/editor-guia.js`

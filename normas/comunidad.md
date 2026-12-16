@@ -764,6 +764,12 @@
   % de aciertos. Lo nuevo que guarde algo en curso.js mira `vistaEditor` antes. Y el editor
   cambia la lista de bloques DENTRO del array (`splice`), no la sustituye: el autoguardado
   y el payload leen esa misma lista.
+- **Las cuentas de toda la gente salen de una función del equipo, nunca de leer filas**
+  (tanda 1594). El panel de /admin → Cursos pide `panel_de_cursos()` (security definer,
+  `is_admin()` con su doble factor, solo cuentas): user_progress y course_attempts solo
+  dejan ver lo propio, y un `select` desde /admin daría «0» sin error. Sin la función, el
+  panel dice que falta y no enseña un «0 empiezan» falso. Y el curso de la semana se elige
+  ahí con `{ semana, guide_id, slug, title }`: Inicio necesita el slug y el título.
 - **Ser creador se pide en /creadores/unete, no en Colabora** (tanda 1587). Colabora es
   para echar una mano (noticias, guías, foro…); un enlace nuevo a «hazte creador» va a
   `/creadores/unete`. Lo que la solicitud manda va en `experiencia` con el formato de

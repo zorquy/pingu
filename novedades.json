@@ -33,6 +33,7 @@
     }
   ],
   "entradas": [
+    { "fecha": "2026-12-16", "tipo": "mejora", "texto": "El equipo tiene un panel de cursos: cuánta gente empieza y acaba cada curso, en qué pantalla lo deja y qué pregunta falla más, para ir mejorándolos. Y desde ahí elegimos el curso de la semana." },
     { "fecha": "2026-12-16", "tipo": "mejora", "texto": "Para quien hace cursos: el editor enseña las pantallas del curso en una tira que se ordena arrastrando, añade piezas con su icono, dice el % de aciertos de cada pregunta y, al lado, un móvil con la pantalla tal cual la verá la gente." },
     { "fecha": "2026-12-16", "tipo": "nuevo", "texto": "Completa todos los cursos de un tema de Aprender y te llevas su insignia, con un diploma para compartir. Si la pones de logro destacado, tu foto del perfil lleva un aro del color del tema.", "enlace": "/aprender?ver=cursos" },
     { "fecha": "2026-12-16", "tipo": "mejora", "texto": "Al importar tu colección desde un CSV, las cartas japonesas van solas al catálogo japonés y las demás al occidental: ya no hace falta cambiar de región ni importar dos veces. Y si quieres, puedes elegir mandarlas todas a uno.", "enlace": "/mi-coleccion" },
