@@ -55231,6 +55231,27 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1584 — Banderas en el perfil, Creadores por «Con PokeDoc» y portadas solas
+
+- **Banderas** (`js/perfil-cambios.js`, `baldosaHtml`): los idiomas de la fila van como
+  `banderaHtml` (de `precio-vista.js`) en `.pc-carta-fila`, junto al precio; el nombre,
+  en `title` y `sr-only`. Las `.pv-bandera` viven en `css/cardmarket.css`, que se inyecta
+  aquí como ya hacía la tienda. Sin idioma: «Cualquier idioma» en las señas.
+- **Creadores → perfil**: `aSuContenido(p)` = `profileUrl(p)` + `?ver=conpokedoc` en la
+  foto, el nombre y la cuenta. En `perfil-pestanias.js`, `abrirPestania('conpokedoc')`
+  le pasa la de dentro a `verEnComunidad`, y `verEnComunidad` solo se queda con la que ya
+  estaba si la persona la ha ELEGIDO (`comElegida`); si no, la primera del orden. Antes,
+  si el foro llegaba antes que «Con PokeDoc», se quedaba en el foro.
+- **Portadas** (`js/portada-post.js`, puro): `idDeYoutube`, `miniaturaDeYoutube`,
+  `portadaDePost(enlace, portada)` (la puesta o la de YouTube), `redDePost`,
+  `imagenDePagina(html)` (og:image, og:image:secure_url, twitter:image) e
+  `imagenPermitida` (solo cdninstagram, fbcdn, tiktokcdn, ibyteimg, i.ytimg y pbs.twimg).
+  La función `netlify/functions/portada-post.mjs?url=` busca dónde está (YouTube por ID,
+  TikTok por su oEmbed, Instagram y X leyendo la página con el agente del robot de
+  Facebook) y devuelve LA IMAGEN (hasta 5 MB, caché de un día). La web la sube al cubo
+  `creadores` con `subirPortada`, porque las direcciones de Instagram y TikTok caducan.
+  `rellenarPortadas` lo hace con los posts de tu perfil que no la tienen, 4 por visita.
+
 ## Tanda 1583 — «La doy» también en la ficha de Mi colección
 
 La ficha de Mi colección no es la de /carta: es el diálogo `#mcEditor` con sus propios

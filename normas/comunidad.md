@@ -728,3 +728,9 @@
   la fila ya sea un enlace a otra cosa; un post nuevo de otra red entra en
   `ENLACE_DE_POST` y en el `check` de la migración a la vez.
 
+- **La portada de un post enlazado se GUARDA, no se enlaza** (tanda 1584). Las
+  direcciones de imagen de Instagram y TikTok llevan firma y caducan en días: una portada
+  que apunte a ellas sale rota la semana siguiente. `portada-post` baja la imagen y la web
+  la sube al cubo `creadores`. La de YouTube sí se puede enlazar (`i.ytimg.com`, sale del
+  ID del vídeo y no caduca). Y la función solo baja de los servidores de fotos de cada red
+  (`imagenPermitida`), para no servir de puente a cualquier dirección.

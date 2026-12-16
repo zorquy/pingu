@@ -33,6 +33,8 @@
     }
   ],
   "entradas": [
+    { "fecha": "2026-12-16", "tipo": "mejora", "texto": "Si cuelgas un post con PokeDoc sin portada, ahora coge la del propio post de Instagram, TikTok, YouTube o X. Y los que ya tenías sin portada la cogen solos al abrir tu perfil.", "enlace": "/creadores" },
+    { "fecha": "2026-12-16", "tipo": "mejora", "texto": "En el perfil de otra persona, las cartas que da y busca enseñan sus idiomas con banderas, como en el Mercado. Y desde Creadores, el perfil se abre por lo que ha hecho con PokeDoc.", "enlace": "/creadores" },
     { "fecha": "2026-12-15", "tipo": "nuevo", "texto": "Marcar que das una carta ya es un toque: en su ficha (también la de Mi colección), junto al corazón, está el botón «La doy». Si tienes varias copias eliges cuáles, y si aún no la tienes la añades ya dándola. También al mantener pulsada una carta.", "enlace": "/mi-coleccion" },
     { "fecha": "2026-12-15", "tipo": "mejora", "texto": "Los torneos en persona en los que te apuntan al llegar ya no dicen «0/32 plazas» ni ofrecen «Apuntarme»: hasta el día enseñan de cuántos jugadores son, y el mismo día, cuántos hay ya en la sala.", "enlace": "/torneos" },
     { "fecha": "2026-12-15", "tipo": "arreglo", "texto": "En la ficha de las cartas japonesas, los costes de los ataques, las debilidades y la retirada ya salen con su símbolo de energía.", "enlace": "/cartas" },

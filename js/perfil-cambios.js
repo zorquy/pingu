@@ -23,6 +23,7 @@ import { nombreDeCarta, nombreDeSet } from './catalogo-series.js'
 import { cadenaDeEscaneo, atributosDeEscaneo } from './escaneo-carta.js'
 import { idiomaDe, estadoDe, precioDeFila, valorDe } from './cardmarket.js'
 import { conVariante } from './deseo-version.js'
+import { banderaHtml } from './precio-vista.js'
 import { nombreDeVariante } from './mi-coleccion/variantes.js'
 import { contarPestania, pestaniaLista, abrirPestania, abrirLaQueTengaAlgo } from './perfil-pestanias.js'
 
@@ -117,12 +118,19 @@ function baldosaHtml(fila, carta, { sello = null, precio = null, cuanto = '', de
   const nombre = carta ? nombreDeCarta(carta) : fila.card_id
   const escaneo = carta ? atributosDeEscaneo(cadenaDeEscaneo(carta)) : null
   const set = carta ? `${nombreDeSet(carta.tcg_sets) || carta.set_id || ''}${carta.local_id ? ` · ${carta.local_id}` : ''}` : ''
-  const idiomas = fila.idiomas.length ? fila.idiomas.map((i) => idiomaDe(i).nombre).join(', ') : 'cualquier idioma'
-  const estados = fila.estados.length ? ` · ${fila.estados.map((e) => estadoDe(e).nombre).join(', ')}` : ''
+  // Los idiomas, con su bandera como en el Mercado (1584); el nombre va para
+  // quien no la ve. Sin idioma apuntado, «cualquier idioma» en las señas.
+  const nombresIdioma = fila.idiomas.map((i) => idiomaDe(i).nombre).join(', ')
+  const banderas = fila.idiomas.slice(0, 4).map((i) => banderaHtml(i)).join('')
   // La versión (1047): de lo que da, si no es la normal (como `senasDe`);
   // de lo que busca, la que pide, también la normal.
   const versiones = (fila.variantes || []).filter((v) => deseo || v !== 'normal')
-  const version = versiones.length ? `${versiones.map((v) => nombreDeVariante(v)).join(', ')} · ` : ''
+  const senas = [
+    cuanto.replace(/ · $/, ''),
+    versiones.map((v) => nombreDeVariante(v)).join(', '),
+    fila.idiomas.length ? '' : 'cualquier idioma',
+    fila.estados.map((e) => estadoDe(e).nombre).join(', '),
+  ].filter(Boolean).join(' · ').replace(/^./, (c) => c.toUpperCase())
   return `<li class="pc-carta">
     <a class="pc-carta-foto" href="${carta ? escapeHtml(rutaDeCarta(carta)) : '#'}" aria-label="${escapeHtml(nombre)}">
       ${sello ? `<span class="pc-sello${sello === 'La das' ? ' pc-sello-das' : sello === 'La tienes' ? ' pc-sello-tienes' : ''}">${escapeHtml(sello)}</span>` : ''}
@@ -131,8 +139,8 @@ function baldosaHtml(fila, carta, { sello = null, precio = null, cuanto = '', de
     </a>
     <span class="pc-carta-nombre">${escapeHtml(nombre)}</span>
     ${set ? `<span class="pc-carta-set">${escapeHtml(set)}</span>` : ''}
-    <span class="pc-carta-senas">${escapeHtml(`${cuanto}${version}${idiomas}${estados}`)}</span>
-    ${precio ? `<span class="pc-carta-precio">${escapeHtml(precio)}</span>` : ''}
+    ${senas ? `<span class="pc-carta-senas">${escapeHtml(senas)}</span>` : ''}
+    ${precio || banderas ? `<span class="pc-carta-fila">${precio ? `<span class="pc-carta-precio">${escapeHtml(precio)}</span>` : ''}${banderas ? `<span class="pc-carta-idiomas" title="${escapeHtml(nombresIdioma)}">${banderas}<span class="sr-only">${escapeHtml(nombresIdioma)}</span></span>` : ''}</span>` : ''}
   </li>`
 }
 
@@ -285,6 +293,8 @@ export async function pintarCambiosDe(caja, persona, sesion, { propia = false } 
   if (!caja || !persona?.id) return null
   listaVista = null
   hojaInyectada('css/perfil-cambios.css')
+  // Las banderas (.pv-bandera) viven en cardmarket.css, como en la tienda (1263).
+  hojaInyectada('css/cardmarket.css')
   const miId = sesion?.user?.id || null
   let datos
   try {

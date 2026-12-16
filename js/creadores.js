@@ -9,9 +9,13 @@ import { supabase } from './supabase.js'
 import { escapeHtml, urlParaCss } from './html.js'
 import { icons } from './icons.js'
 import { avatarStyle, getInitial, getSession, profileUrl } from './app.js'
+import { portadaDePost } from './portada-post.js'
 import { checkHtml, redesHtml, TEMAS, nombreDeTema } from './perfil-redes.js'
 import { esNoticia, cuentaComoSuya } from './perfil-creador.js'
 import { rutaDeArticulo } from './articulos.js'
+
+// Desde Creadores se va a lo que hace (1584): su perfil por «Con PokeDoc».
+const aSuContenido = (p) => { const u = profileUrl(p); return `${u}${u.includes('?') ? '&' : '?'}ver=conpokedoc` }
 
 const caja = document.getElementById('creadores')
 const nombre = (p) => p?.display_name || p?.username || 'Alguien'
@@ -95,7 +99,7 @@ async function datos() {
     supabase.from('user_follows').select('following_id').in('following_id', ids).limit(5000).then((r) => r.data || [], () => []),
   ])
   const cosas = [
-    ...posts.map((p) => ({ tipo: 'post', autor: p.user_id, fecha: p.publicado_el || p.created_at, titulo: p.titulo, href: p.enlace, portada: p.portada })),
+    ...posts.map((p) => ({ tipo: 'post', autor: p.user_id, fecha: p.publicado_el || p.created_at, titulo: p.titulo, href: p.enlace, portada: portadaDePost(p.enlace, p.portada) })),
     ...articulos.filter(cuentaComoSuya).map((g) => ({ tipo: esNoticia(g) ? 'noticia' : 'guia', autor: g.author_id, fecha: g.published_at, titulo: g.title, href: rutaDeArticulo(g.kind, g.slug), portada: g.cover_image })),
   ].sort((a, b) => String(b.fecha || '').localeCompare(String(a.fecha || '')))
   const cuantos = new Map()
@@ -121,7 +125,7 @@ function cuentaHtml(p, suyas) {
   const partes = [[n('guia'), 'guía', 'guías'], [n('noticia'), 'noticia', 'noticias'], [n('post'), 'post', 'posts']].filter(([k]) => k).map(([k, uno, varios]) => `${k} ${k === 1 ? uno : varios}`)
   const hecho = partes.join(' · ')
   const texto = p.seguidores ? `${p.seguidores} ${p.seguidores === 1 ? 'seguidor' : 'seguidores'}` : 'Ver perfil'
-  return `<a class="cr-cuenta" href="${escapeHtml(profileUrl(p))}#conpokedoc"${hecho ? ` title="${escapeHtml(hecho)}"` : ''}><span class="cr-seguidores">${texto}</span>${hecho ? `<span class="sr-only">: ${escapeHtml(hecho)}</span>` : ''}${icons.chevronRight(14)}</a>`
+  return `<a class="cr-cuenta" href="${escapeHtml(aSuContenido(p))}"${hecho ? ` title="${escapeHtml(hecho)}"` : ''}><span class="cr-seguidores">${texto}</span>${hecho ? `<span class="sr-only">: ${escapeHtml(hecho)}</span>` : ''}${icons.chevronRight(14)}</a>`
 }
 
 // Lo último que ha hecho, en cuadraditos iguales (tanda 1575): su portada o, sin ella,
@@ -153,8 +157,8 @@ function tarjetaHtml(p, suyas, siguiendo, semana, porque = '') {
     <div class="cr-ban" style="${bannerEstilo(p)}">${semana ? `<span class="cr-semana"${porque ? ` title="${escapeHtml(porque)}"` : ''}>${icons.star(12)} Creador de la semana${porque ? ` · ${escapeHtml(porque.split(' la semana')[0])}` : ''}</span>` : ''}</div>
     <div class="cr-cuerpo">
       <div class="cr-cab-fila">
-        <a class="cr-foto" href="${escapeHtml(profileUrl(p))}" tabindex="-1" aria-hidden="true">${avatarHtml(p, 48)}</a>
-        <a class="cr-quien" href="${escapeHtml(profileUrl(p))}"><b class="cr-nombre">${escapeHtml(nombre(p))}${checkHtml({ tam: 12 })}</b><small>@${escapeHtml(p.username || '')}</small></a>
+        <a class="cr-foto" href="${escapeHtml(aSuContenido(p))}" tabindex="-1" aria-hidden="true">${avatarHtml(p, 48)}</a>
+        <a class="cr-quien" href="${escapeHtml(aSuContenido(p))}"><b class="cr-nombre">${escapeHtml(nombre(p))}${checkHtml({ tam: 12 })}</b><small>@${escapeHtml(p.username || '')}</small></a>
         ${siguiendo === null ? '' : `<button type="button" class="${siguiendo ? 'btn-secondary' : 'btn-primary'} cr-seguir" data-seguir="${escapeHtml(p.id)}" aria-pressed="${siguiendo}">${siguiendo ? 'Siguiendo' : 'Seguir'}</button>`}
       </div>
       ${semana && porque ? `<p class="cr-porque sr-only">${escapeHtml(porque)}</p>` : ''}

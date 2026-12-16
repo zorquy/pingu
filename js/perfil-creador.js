@@ -9,6 +9,7 @@ import { escapeHtml } from './html.js'
 import { icons } from './icons.js'
 import { rutaDeArticulo, cuandoFue } from './articulos.js'
 import { redDeEnlace, ENLACE_DE_POST, REDES } from './perfil-redes.js'
+import { portadaDePost, redDePost } from './portada-post.js'
 
 export const esNoticia = (g) => g?.kind === 'news'
 // Cuenta como suya: sus guías y las noticias que firma como creador (1561).
@@ -25,7 +26,7 @@ export async function cosasConPokedoc(userId, { limite = 30 } = {}) {
     })(),
   ])
   const todo = [
-    ...posts.map((p) => ({ tipo: 'post', id: p.id, titulo: p.titulo, href: p.enlace, portada: p.portada, fecha: p.publicado_el || p.created_at, red: redDeEnlace(p.enlace) })),
+    ...posts.map((p) => ({ tipo: 'post', id: p.id, titulo: p.titulo, href: p.enlace, portada: portadaDePost(p.enlace, p.portada), guardada: p.portada, fecha: p.publicado_el || p.created_at, red: redDeEnlace(p.enlace) })),
     ...articulos.filter(cuentaComoSuya).map((g) => ({ tipo: esNoticia(g) ? 'noticia' : 'guia', titulo: g.title, href: rutaDeArticulo(g.kind, g.slug), portada: g.cover_image, fecha: g.published_at })),
   ]
   return todo.sort((a, b) => String(b.fecha || '').localeCompare(String(a.fecha || '')))
@@ -38,7 +39,7 @@ export function filaHtml(item, { borrar = false } = {}) {
   const portada = item.portada
     ? `<img src="${escapeHtml(item.portada)}" alt="" loading="lazy" width="72" height="72">`
     : `<span class="cpk-sin" aria-hidden="true">${(item.tipo === 'post' ? icons.link : item.tipo === 'noticia' ? icons.newspaper : icons.bookOpen)(22)}</span>`
-  return `<li class="cpk-fila" data-tipo="${item.tipo}">
+  return `<li class="cpk-fila" data-tipo="${item.tipo}"${item.id ? ` data-post="${escapeHtml(String(item.id))}"` : ''}>
     <a class="cpk-enlace" href="${escapeHtml(item.href)}"${fuera ? ' target="_blank" rel="noopener"' : ''}>
       <span class="cpk-portada">${portada}</span>
       <span class="cpk-t"><b>${escapeHtml(item.titulo)}</b><small><span class="cpk-chapa" data-chapa="${item.tipo}">${escapeHtml(CHAPA[item.tipo](item))}</span>${item.fecha ? escapeHtml(cuandoFue(item.fecha)) : ''}</small></span>
@@ -53,7 +54,7 @@ export const listaHtml = (items, opciones) => `<ul class="cpk-lista">${items.map
 // y tienes que scrollear»): el formulario se abre al tocar «Colgar un post».
 const formularioHtml = () => `<details class="cpk-colgar"><summary class="btn-primary">${icons.plus(16)} Colgar un post</summary><form class="cpk-nuevo" id="cpkNuevo">
     <h3>Cuelga un post con PokeDoc</h3>
-    <p class="subtext">El enlace a tu post de Instagram, TikTok, YouTube o X, un título y, si quieres, su portada.</p>
+    <p class="subtext">El enlace a tu post de Instagram, TikTok, YouTube o X, un título y, si quieres, su portada (si no la pones, cogemos la del post).</p>
     <label class="cpk-campo"><span>Enlace</span><input type="url" id="cpkEnlace" required placeholder="https://www.instagram.com/p/…" inputmode="url"></label>
     <label class="cpk-campo"><span>Título</span><input type="text" id="cpkTitulo" required maxlength="120" placeholder="Top 10 más caras de Umbreon"></label>
     <label class="cpk-campo"><span>Portada</span><input type="file" id="cpkPortada" accept="image/*"></label>
@@ -91,6 +92,7 @@ export async function pintarConPokedoc(caja, { userId, propia = false, perfil = 
   const items = await cosasConPokedoc(userId)
   const vacio = propia ? 'Aquí saldrá lo que hagas con PokeDoc: tus posts y tus guías.' : 'Todavía no ha colgado nada con PokeDoc.'
   caja.innerHTML = `${propia ? fichaHtml(perfil) + formularioHtml() : ''}${items.length ? listaHtml(items, { borrar: propia }) : `<p class="empty-state">${vacio}</p>`}`
+  if (propia) void rellenarPortadas(caja, items, userId)
   if (propia && !enganchado) {
     enganchado = true
     caja.addEventListener('submit', (e) => {
@@ -158,14 +160,9 @@ async function colgar(caja, userId) {
   try {
     let portada = null
     const archivo = $('cpkPortada').files?.[0]
-    if (archivo) {
-      const { comprimirImagen, extensionDe } = await import('./imagen-comprimir.js')
-      const { blob, tipo } = await comprimirImagen(archivo, { ladoMax: 800 })
-      const ruta = `${userId}/${Date.now()}.${extensionDe(tipo)}`
-      const { error: e1 } = await supabase.storage.from('creadores').upload(ruta, blob, { contentType: tipo, upsert: false })
-      if (e1) throw e1
-      portada = supabase.storage.from('creadores').getPublicUrl(ruta).data.publicUrl
-    }
+    if (archivo) portada = await subirPortada(archivo, userId)
+    // Sin portada (1584): la del propio post. Si la red no la da, se cuelga sin ella.
+    else portada = await portadaDelEnlace(enlace, userId).catch(() => null)
     const { error: e2 } = await supabase.from('creador_posts').insert({ user_id: userId, enlace, titulo, portada })
     if (e2) throw e2
     // Avisar a quien te sigue no puede tumbar lo ya colgado.
@@ -174,6 +171,42 @@ async function colgar(caja, userId) {
   } catch {
     decir('No se ha podido colgar. Prueba otra vez en un momento.')
     boton.disabled = false
+  }
+}
+
+async function subirPortada(archivo, userId) {
+  const { comprimirImagen, extensionDe } = await import('./imagen-comprimir.js')
+  const { blob, tipo } = await comprimirImagen(archivo, { ladoMax: 800 })
+  const ruta = `${userId}/${Date.now()}.${extensionDe(tipo)}`
+  const { error } = await supabase.storage.from('creadores').upload(ruta, blob, { contentType: tipo, upsert: false })
+  if (error) throw error
+  return supabase.storage.from('creadores').getPublicUrl(ruta).data.publicUrl
+}
+
+// La portada que da la red (1584), bajada por `portada-post` y SUBIDA como las que
+// elige el creador: las de Instagram y TikTok caducan en unos días; la copia, no.
+// YouTube no hace falta guardarla: su miniatura sale del enlace (`portadaDePost`).
+export async function portadaDelEnlace(enlace, userId) {
+  if (redDePost(enlace) === 'youtube') return null
+  const r = await fetch(`/.netlify/functions/portada-post?url=${encodeURIComponent(enlace)}`)
+  if (!r.ok) return null
+  const blob = await r.blob()
+  if (!blob.size || !/^image\//.test(blob.type)) return null
+  return subirPortada(new File([blob], 'portada', { type: blob.type }), userId)
+}
+
+// Los que ya colgaste sin portada (1584): al abrir TU perfil se buscan, unos pocos
+// cada vez, y se cambia la fila en cuanto llega.
+async function rellenarPortadas(caja, items, userId) {
+  const faltan = items.filter((i) => i.tipo === 'post' && !i.guardada && redDePost(i.href) && redDePost(i.href) !== 'youtube').slice(0, 4)
+  for (const i of faltan) {
+    const portada = await portadaDelEnlace(i.href, userId).catch(() => null)
+    if (!portada) continue
+    const { error } = await supabase.from('creador_posts').update({ portada }).eq('id', i.id)
+    if (error) continue
+    i.portada = i.guardada = portada
+    const hueco = caja.querySelector(`.cpk-fila[data-post="${CSS.escape(String(i.id))}"] .cpk-portada`)
+    if (hueco) hueco.innerHTML = `<img src="${escapeHtml(portada)}" alt="" loading="lazy" width="72" height="72">`
   }
 }
 

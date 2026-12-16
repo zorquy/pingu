@@ -49,18 +49,23 @@ export function abrirPestania(nombre) {
   for (const p of document.querySelectorAll('.tab-panel[id^="ptab-"]')) p.classList.toggle('active', dentro.includes(p.id.slice(5)))
   for (const p of document.querySelectorAll('.tab-panel[data-grupo-cab]')) p.classList.toggle('active', p.dataset.grupoCab === g)
   for (const n of dentro) alAbrir?.(n)
-  if (g === 'comunidad') verEnComunidad()
+  // Si piden una de dentro (?ver=conpokedoc desde Creadores, 1584), esa.
+  if (g === 'comunidad') verEnComunidad(GRUPOS.comunidad.includes(nombreReal(nombre)) ? nombreReal(nombre) : undefined)
   return true
 }
 
 // COMUNIDAD SIN BAJAR (1567, PINGU: «tienes que scrollear hasta abajo para
 // llegar a lo del foro»): sus cifras «con PokeDoc» y «en el foro» son botones,
 // y debajo se ve una de las dos cosas. Empieza por «con PokeDoc» si la hay.
+// «Con PokeDoc» suele llegar DESPUÉS que el foro (1584, PINGU: desde Creadores se
+// abría «en el foro»): mientras la persona no elija, manda el orden, no lo
+// primero que llegó.
 let enComunidad = null
-function verEnComunidad(que = enComunidad) {
+let comElegida = false
+function verEnComunidad(que) {
   const hay = (n) => Boolean(botonDe(n) && !botonDe(n).hidden && document.getElementById(`ptab-${n}`))
   const opciones = ['conpokedoc', 'foro'].filter(hay)
-  const cual = opciones.includes(que) ? que : opciones[0]
+  const cual = opciones.includes(que) ? que : comElegida && opciones.includes(enComunidad) ? enComunidad : opciones[0]
   if (!cual) return
   enComunidad = cual
   for (const n of ['conpokedoc', 'foro']) document.getElementById(`ptab-${n}`)?.classList.toggle('com-fuera', opciones.length > 1 && n !== cual)
@@ -150,7 +155,7 @@ export function montarPestanias({ alAbrir: cb, propia: esMia = false } = {}) {
       }
     })
   }
-  for (const b of document.querySelectorAll('[data-com-ver]')) b.addEventListener('click', () => verEnComunidad(b.dataset.comVer))
+  for (const b of document.querySelectorAll('[data-com-ver]')) b.addEventListener('click', () => { comElegida = true; verEnComunidad(b.dataset.comVer) })
   refrescarGrupos()
   abrirLaDelHash()
 }

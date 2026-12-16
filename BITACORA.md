@@ -4,6 +4,25 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-16 (822) — PINGU-Claude (1584 — Banderas en el perfil, Creadores por «Con PokeDoc» y portadas solas)
+
+**Hecho**: tres cosas de PINGU. (1) En «Da / Busca» del perfil, los idiomas van con su
+bandera junto al precio, como en el Mercado (antes, «Inglés, Español» en texto). (2) Desde
+Creadores el perfil se abre por Comunidad → «Con PokeDoc» (`?ver=conpokedoc`), y en
+Comunidad manda el orden («Con PokeDoc» primero) mientras la persona no elija, aunque el
+foro llegue antes. (3) Un post sin portada coge la del propio post: YouTube por su enlace
+(`i.ytimg.com`, sin guardar nada); Instagram, TikTok y X por la función nueva
+`portada-post` (og:image / oEmbed), que la web sube al cubo `creadores` como si la eligiera
+el creador. Al abrir tu perfil se rellenan las que faltan (4 por visita). Sin SQL.
+
+**Ficheros**: js/portada-post.js (nuevo), netlify/functions/portada-post.mjs (nuevo),
+js/perfil-creador.js, js/creadores.js, js/perfil-cambios.js, js/perfil-pestanias.js,
+css/perfil-cambios.css, normas/comunidad.md, SCHEMA.md, novedades.json. En `pruebas`:
+test-tanda-1584-pantalla.mjs.
+
+**Pendiente**: comprobar en producción que Instagram da la og:image al robot (desde aquí
+no hay red a instagram.com). Si no la da, esos posts siguen sin portada, como antes.
+
 ## 2026-12-15 (821) — PINGU-Claude (1583 — «La doy» también en la ficha de Mi colección)
 
 **Hecho**: PINGU no veía el botón: la 1582 lo puso en la ficha de /carta, pero la de Mi
