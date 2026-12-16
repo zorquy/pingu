@@ -4,6 +4,26 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-16 (826) — PINGU-Claude (1588 — La pestaña Cursos)
+
+**Hecho**: tanda C de «Cursos por temas». Aprender tiene pestañas Guías · Cursos · Retos
+(las dos primeras cambian sin recargar, con la dirección al día: `?ver=cursos&tema=`).
+Guías ya no lleva nada de cursos: fuera «Sigue donde lo dejaste», las cifras «cursos» y
+«empezadas» y el chip «Solo cursos»; su banda dice guías y leídas. Cursos: la banda dice
+cursos, hechos y oros; «Sigue» con el curso a medias; «Elige un tema» con los temas como
+mundos (su Pokémon, su color, un aro con lo hecho, los oros y «Nuevo» las dos primeras
+semanas). Dentro de un tema, el camino por nivel (Básico, Intermedio, Avanzado; dentro, por
+orden de colección y fecha) con la medalla de cada uno, «Te toca» en el primero sin hacer y
+lo nuevo marcado; en el PC, al lado, la ficha del curso elegido (preguntas, minutos, nivel,
+las tres medallas, cuántos lo han hecho, «Leer la guía» y «Jugar»). Sin rutas a mano: un
+curso nuevo cae solo en su tema y su nivel. Sin SQL.
+
+**Ficheros**: js/aprender-cursos.js (nuevo), js/aprender.js, aprender.html, css/aprender.css,
+normas/comunidad.md, SCHEMA.md, novedades.json. En `pruebas`: test-tanda-1588-pantalla.mjs;
+ajustadas 299 y 865 («Sigue» está en Cursos) y 1338 (sin «Solo cursos»).
+
+**Pendiente**: D (retos grandes en el PC), E (incentivos) y F (editor y panel de cursos).
+
 ## 2026-12-16 (825) — PINGU-Claude (1587 — Únete como creador)
 
 **Hecho**: página propia para quien hace contenido, /creadores/unete (PINGU eligió lo

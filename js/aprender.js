@@ -3,7 +3,6 @@ import { conVueltaAtrasDeTipo } from './articulos.js'
 import { escapeHtml, getSession, tintClassForKey, categoryIconHtml } from './app.js'
 import { vistaVigilada, claveDeVista } from './ultima-vista.js'
 import { guideHasCourse } from './guia-contenido.js'
-import { avanceDeGuia } from './guia-tarjeta.js'
 import { portadaDeGuia, artePokemonHtml } from './guia-portada.js'
 import { icons } from './icons.js'
 // El lápiz de «Escribir una guía» (1015, L10): en el móvil el botón es solo él.
@@ -12,6 +11,9 @@ import { filaDeGuia } from './guia-fila.js'
 import { ponerCifrasDeCursos } from './cursos-cifras.js'
 import { normalizeSearch } from './texto.js'
 import { pokemonDelTema, porqueDelPokemon } from './temas-pokemon.js'
+import { cursosDe, cifrasDeCursosPropias, seguirCursoHtml, mundosHtml, temaHtml, detalleHtml, teTocaDe } from './aprender-cursos.js'
+import { cifrasDeCursos } from './cursos-cifras.js'
+import { medallasPorCurso } from './medallero.js'
 
 let temaDeLaUrl = null
 try {
@@ -67,48 +69,11 @@ document.getElementById('apBuscarSitio')?.addEventListener('click', (e) => {
   document.getElementById('apLupa')?.focus()
 })
 
-function ponerSeguir() {
-  const seguir = document.querySelector('.aprender-seguir')
-  const banda = document.querySelector('.ap-cab .banda-s-derecha')
-  const lista = document.getElementById('categoriesList')
-  if (!seguir || !banda || !lista) return
-  if (!estrecho.matches) banda.prepend(seguir)
-  else if (seguir.parentElement !== lista) lista.prepend(seguir)
-}
-estrecho.addEventListener?.('change', ponerSeguir)
-
-function guiaSeguida(guias, progreso) {
-  const empezados = guias
-    .map((g) => ({ g, p: progreso[g.id] }))
-    .filter(({ g, p }) => p && p.status !== 'completed' && (p.current_block || 0) > 0 && guideHasCourse(g))
-    .sort((a, b) => new Date(b.p.started_at || 0) - new Date(a.p.started_at || 0))
-  return empezados[0] || null
-}
-
 export function ordenConDestacada(visibles, seguidaId, buscando = false) {
   if (buscando || !seguidaId || visibles[0]?.id !== seguidaId || visibles.length < 2) return visibles
   const seguida = visibles[0]
   const otra = visibles.find((g) => g.id !== seguidaId && g.category_id === seguida.category_id) || visibles[1]
   return [otra, ...visibles.filter((g) => g !== otra)]
-}
-
-function seguirHtml(guias, progreso) {
-  const seguida = guiaSeguida(guias, progreso)
-  if (!seguida) return ''
-  const { g, p } = seguida
-  const bloques = Array.isArray(g.blocks) ? g.blocks.length : 0
-  const pct = bloques ? Math.round((Math.min(p.current_block, bloques) / bloques) * 100) : 0
-  return `
-  <a class="aprender-seguir" href="/curso.html?slug=${encodeURIComponent(g.slug)}">
-    <span class="aprender-aro" style="--vuelta:${pct / 100}"><b>${pct}%</b></span>
-    <span class="aprender-seguir-texto">
-      <span class="aprender-seguir-rotulo">Sigue donde lo dejaste</span>
-      <strong>${escapeHtml(g.title)}</strong>
-      <span class="aprender-seguir-sub">Bloque ${Math.min(p.current_block, bloques)} de ${bloques}</span>
-      <span class="aprender-seguir-barra" aria-hidden="true"><i style="width:${pct}%"></i></span>
-    </span>
-    <span class="aprender-seguir-boton"><span class="aprender-seguir-palabra">Continuar</span> →</span>
-  </a>`
 }
 
 async function loadCategories(session) {
@@ -132,11 +97,6 @@ async function loadCategories(session) {
     return
   }
 
-  // Las cifras de la banda (1211): de las guías ya cargadas, sin otra consulta.
-  const poner = (id, n) => { const el = document.getElementById(id); if (el) el.textContent = String(n) }
-  poner('apNGuias', guias.length)
-  poner('apNCursos', guias.filter((g) => guideHasCourse(g)).length)
-
   const progreso = {}
   if (session) {
     const { data: filas } = await supabase
@@ -144,181 +104,273 @@ async function loadCategories(session) {
       .select('guide_id, status, read_at, current_block, started_at')
       .eq('user_id', session.user.id)
     for (const f of filas || []) progreso[f.guide_id] = f
-    // Las que llevas a medias (1217, la maqueta): solo con sesión.
-    poner('apNEmpezadas', guias.filter((g) => { const a = avanceDeGuia(g, progreso); return a > 0 && a < 100 }).length)
-    document.getElementById('apEmpezadasCifra')?.removeAttribute('hidden')
   }
 
   const porSlug = new Map((categories || []).map((c) => [c.slug, c]))
+  const porId = new Map((categories || []).map((c) => [c.id, c]))
   const temaDeSlug = (slug) => (slug && porSlug.get(slug)) || null
-  let tema = temaDeSlug(temaDeLaUrl)
-  temaDeLaUrl = null
-  if (tema) orden = 'orden'
 
-  list.innerHTML = `
-    ${seguirHtml(guias, progreso)}
+  // Las dos vistas (1588): Guías y Cursos, con la misma carga y sin recargar al
+  // cambiar. La dirección dice cuál (`?ver=cursos`) y el tema (`&tema=`).
+  const vistas = { guias: (slug) => montarGuias(slug || null), cursos: (slug) => montarCursos(slug) }
+  const irA = (ver, slug = null, { apuntar = true } = {}) => {
+    if (apuntar) {
+      const q = new URLSearchParams()
+      if (ver === 'cursos') q.set('ver', 'cursos')
+      if (slug) q.set('tema', slug)
+      const url = `/aprender${q.toString() ? `?${q}` : ''}`
+      try { history.pushState({ ver, tema: slug }, '', url) } catch {}
+    }
+    marcarPestana(ver)
+    return ver === 'cursos' ? vistas.cursos(slug) : vistas.guias(slug)
+  }
+  document.getElementById('apPestanas')?.addEventListener('click', (e) => {
+    const a = e.target.closest('[data-ap-ver]')
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return
+    e.preventDefault()
+    if (a.getAttribute('aria-current') === 'page') return
+    busqueda = ''
+    irA(a.dataset.apVer)
+  })
+  window.addEventListener('popstate', () => {
+    let q = null
+    try { q = new URLSearchParams(location.search) } catch {}
+    irA(q?.get('ver') === 'cursos' ? 'cursos' : 'guias', q?.get('tema') || null, { apuntar: false })
+  })
+
+  // ── Guías ──
+  function montarGuias(slugPedido = undefined) {
+    // Las cifras de la banda (1211): de las guías ya cargadas, sin otra consulta.
+    // Desde la 1588, solo de guías: los cursos tienen su pestaña.
+    const leidas = guias.filter((g) => leida(g, progreso)).length
+    ponerBanda('Aprender · Guías', session ? [[guias.length, guias.length === 1 ? 'guía' : 'guías'], [leidas, leidas === 1 ? 'leída' : 'leídas']] : [[guias.length, guias.length === 1 ? 'guía' : 'guías'], [(categories || []).length, 'temas']])
+    let tema = temaDeSlug(slugPedido === undefined ? temaDeLaUrl : slugPedido)
+    temaDeLaUrl = null
+    if (tema) orden = 'orden'
+    else if (orden === 'orden') orden = 'recientes'
+
+    list.innerHTML = `
     ${temasHtml(categories || [], guias, progreso, session)}
     <div class="ap-tema-linea" id="apTemaLinea" hidden></div>
     <div class="ap-herramientas">
       <label class="ap-buscar">${icons.search(16)}<input type="search" id="apBuscar" enterkeyhint="search" placeholder="Busca una guía" aria-label="Buscar guías" autocomplete="off" /></label>
       <div class="ap-orden" role="group" aria-label="Ordenar">
         ${[['orden', 'En orden'], ['recientes', 'Recientes'], ['utiles', 'Más útiles'], ['cortas', 'Cortas']].map(([k, t]) => `<button type="button" class="seg-btn" data-ap-orden="${k}" aria-pressed="${orden === k}"${k === 'orden' && !tema ? ' hidden' : ''}>${t}</button>`).join('')}
-        ${guias.some((g) => guideHasCourse(g)) ? `<button type="button" class="seg-btn ap-solo-cursos" id="apSoloCursos" aria-pressed="false">${icons.graduationCap(14)} Solo cursos</button>` : ''}
       </div>
     </div>
     <div class="ap-lista" id="apLista"></div>`
-  const caja = { lista: list.querySelector('#apLista'), linea: list.querySelector('#apTemaLinea'), temas: list.querySelector('#apTemas') }
-  const seguidaId = guiaSeguida(guias, progreso)?.g.id || null
-  ponerEscribir()
-  ponerSeguir()
-  ponerBuscador()
+    const caja = { lista: list.querySelector('#apLista'), linea: list.querySelector('#apTemaLinea'), temas: list.querySelector('#apTemas') }
+    ponerEscribir()
+    ponerBuscador()
+    document.getElementById('apLupa')?.removeAttribute('hidden')
 
-  // El tema de cada guía, para la chapa-enlace de la tarjeta (866).
-  const temaDe = new Map((categories || []).map((c) => [c.id, { nombre: c.name, slug: c.slug, emoji: c.emoji || '' }]))
-  let grupos = null
-  const pedirGrupos = async () => {
-    if (grupos) return grupos
-    try {
-      const { data } = await supabase.from('guide_collections').select('id, title')
-      grupos = new Map((data || []).map((x) => [x.id, x.title]))
-    } catch { grupos = new Map() }
-    return grupos
-  }
-  let soloCursos = false
-
-  const pintarTemaElegido = () => {
-    caja.temas?.classList.toggle('con-tema', Boolean(tema))
-    for (const b of caja.temas?.querySelectorAll('.ap-baldosa') || []) {
-      const es = Boolean(tema) && b.dataset.tema === tema.slug
-      b.classList.toggle('on', es)
-      if (es) b.setAttribute('aria-current', 'true')
-      else b.removeAttribute('aria-current')
-    }
-    const suyas = tema ? guias.filter((g) => g.category_id === tema.id) : []
-    const leidas = suyas.filter((g) => leida(g, progreso)).length
-    caja.linea.hidden = !tema
-    caja.linea.innerHTML = tema
-      ? `<b class="ap-tema-linea-nombre">${escapeHtml(tema.name)}</b>
-         ${tema.description ? `<span class="ap-tema-linea-desc">${escapeHtml(tema.description)}</span>` : ''}
-         ${session ? `<span class="ap-tema-linea-leidas">${leidas} de ${suyas.length} ${suyas.length === 1 ? 'leída' : 'leídas'}</span>` : ''}
-         <button type="button" class="btn-secondary ap-tema-quitar" data-ap-quitar>${icons.x(14)} Quitar</button>`
-      : ''
-    const chipOrden = list.querySelector('[data-ap-orden="orden"]')
-    if (chipOrden) chipOrden.hidden = !tema
-    const input = document.getElementById('apBuscar')
-    if (input) {
-      input.placeholder = tema ? `Busca en ${tema.name}` : 'Busca una guía'
-      input.setAttribute('aria-label', tema ? `Buscar en ${tema.name}` : 'Buscar guías')
-    }
-    document.title = tema ? `${tema.name} · Aprender · PokeDoc` : 'Aprender — PokeDoc'
-  }
-
-  const pintar = async () => {
-    const q = normalizeSearch(busqueda)
-    const filtradas = guias.filter((g) => {
-      if (tema && g.category_id !== tema.id) return false
-      if (soloCursos && !guideHasCourse(g)) return false
-      return !q || normalizeSearch(`${g.title || ''} ${g.description || ''}`).includes(q)
-    })
-    const visibles = ordenar(filtradas)
-    if (!visibles.length) {
-      caja.lista.innerHTML = `<p class="empty-state">${q ? 'Ninguna guía habla de eso. Prueba con otra palabra.' : soloCursos ? 'Todavía no hay cursos aquí.' : 'Todavía no hay guías en este tema.'}</p>`
-      return
-    }
-    const pieza = (g) => (movil.matches ? filaDeGuia : portadaDeGuia)(g, { progreso, tema: temaDe.get(g.category_id) || null })
-    const envolver = (html) => (movil.matches ? `<div class="ap-filas">${html}</div>` : `<div class="ap-portadas en-cascada">${html}</div>`)
-    // «En orden» con grupos: cada grupo con su título encima (si hay dos o más).
-    const ids = [...new Set(visibles.map((g) => g.collection_id).filter(Boolean))]
-    if (tema && orden === 'orden' && !q && ids.length >= 2) {
-      const nombres = await pedirGrupos()
-      const bloques = []
-      let actual = undefined
-      for (const g of visibles) {
-        const grupo = g.collection_id || null
-        if (grupo !== actual) {
-          actual = grupo
-          bloques.push({ titulo: grupo ? nombres.get(grupo) || '' : 'Más guías', guias: [] })
-        }
-        bloques[bloques.length - 1].guias.push(g)
-      }
-      caja.lista.innerHTML = bloques.map((b) => `${b.titulo ? `<h2 class="ap-grupo">${escapeHtml(b.titulo)}</h2>` : ''}${envolver(b.guias.map(pieza).join(''))}`).join('')
-      void ponerCifrasDeCursos(caja.lista)
-      return
-    }
-    const lista = movil.matches || q || tema ? visibles : ordenConDestacada(visibles, seguidaId, false)
-    caja.lista.innerHTML = envolver(lista.map(pieza).join(''))
-    void ponerCifrasDeCursos(caja.lista)
-  }
-
-  const ordenar = (lista) => {
-    if (orden === 'orden' && tema) {
-      return [...lista].sort((a, b) => {
-        const oa = a.collection_order ?? Infinity
-        const ob = b.collection_order ?? Infinity
-        return oa !== ob ? oa - ob : new Date(b.published_at || 0) - new Date(a.published_at || 0)
-      })
-    }
-    if (orden === 'cortas') return [...lista].sort((a, b) => (a.estimated_mins || 99) - (b.estimated_mins || 99))
-    if (orden === 'utiles' && servidoDe) return [...lista].sort((a, b) => (servidoDe[b.id] || 0) - (servidoDe[a.id] || 0))
-    return lista
-  }
-  const marcarOrden = () => { for (const x of list.querySelectorAll('[data-ap-orden]')) x.setAttribute('aria-pressed', String(x.dataset.apOrden === orden)) }
-  list.querySelector('.ap-orden').addEventListener('click', async (e) => {
-    const cursos = e.target.closest('#apSoloCursos')
-    if (cursos) {
-      soloCursos = !soloCursos
-      cursos.setAttribute('aria-pressed', String(soloCursos))
-      return pintar()
-    }
-    const b = e.target.closest('[data-ap-orden]')
-    if (!b) return
-    orden = b.dataset.apOrden
-    marcarOrden()
-    if (orden === 'utiles' && !servidoDe) {
+    // El tema de cada guía, para la chapa-enlace de la tarjeta (866).
+    const temaDe = new Map((categories || []).map((c) => [c.id, { nombre: c.name, slug: c.slug, emoji: c.emoji || '' }]))
+    let grupos = null
+    const pedirGrupos = async () => {
+      if (grupos) return grupos
       try {
-        const { servidoPorGuia } = await import('./guias-servido.js')
-        servidoDe = (await servidoPorGuia(guias.map((g) => g.id))) || {}
-      } catch { servidoDe = {} }
+        const { data } = await supabase.from('guide_collections').select('id, title')
+        grupos = new Map((data || []).map((x) => [x.id, x.title]))
+      } catch { grupos = new Map() }
+      return grupos
     }
-    pintar()
-  })
 
-  // Elegir o quitar un tema: sin recargar, con la dirección al día.
-  const ponerTema = (nuevo, { apuntar = true } = {}) => {
-    tema = nuevo
-    if (tema && orden === 'recientes') orden = 'orden'
-    if (!tema && orden === 'orden') orden = 'recientes'
-    marcarOrden()
-    if (apuntar) {
-      const url = tema ? `/aprender?tema=${encodeURIComponent(tema.slug)}` : '/aprender'
-      try { history.pushState({ tema: tema?.slug || null }, '', url) } catch {}
+    const pintarTemaElegido = () => {
+      caja.temas?.classList.toggle('con-tema', Boolean(tema))
+      for (const b of caja.temas?.querySelectorAll('.ap-baldosa') || []) {
+        const es = Boolean(tema) && b.dataset.tema === tema.slug
+        b.classList.toggle('on', es)
+        if (es) b.setAttribute('aria-current', 'true')
+        else b.removeAttribute('aria-current')
+      }
+      const suyas = tema ? guias.filter((g) => g.category_id === tema.id) : []
+      const leidasDelTema = suyas.filter((g) => leida(g, progreso)).length
+      caja.linea.hidden = !tema
+      caja.linea.innerHTML = tema
+        ? `<b class="ap-tema-linea-nombre">${escapeHtml(tema.name)}</b>
+           ${tema.description ? `<span class="ap-tema-linea-desc">${escapeHtml(tema.description)}</span>` : ''}
+           ${session ? `<span class="ap-tema-linea-leidas">${leidasDelTema} de ${suyas.length} ${suyas.length === 1 ? 'leída' : 'leídas'}</span>` : ''}
+           <button type="button" class="btn-secondary ap-tema-quitar" data-ap-quitar>${icons.x(14)} Quitar</button>`
+        : ''
+      const chipOrden = list.querySelector('[data-ap-orden="orden"]')
+      if (chipOrden) chipOrden.hidden = !tema
+      const input = document.getElementById('apBuscar')
+      if (input) {
+        input.placeholder = tema ? `Busca en ${tema.name}` : 'Busca una guía'
+        input.setAttribute('aria-label', tema ? `Buscar en ${tema.name}` : 'Buscar guías')
+      }
+      document.title = tema ? `${tema.name} · Aprender · PokeDoc` : 'Aprender — PokeDoc'
     }
+
+    const pintar = async () => {
+      if (!caja.lista.isConnected) return
+      const q = normalizeSearch(busqueda)
+      const filtradas = guias.filter((g) => {
+        if (tema && g.category_id !== tema.id) return false
+        return !q || normalizeSearch(`${g.title || ''} ${g.description || ''}`).includes(q)
+      })
+      const visibles = ordenar(filtradas)
+      if (!visibles.length) {
+        caja.lista.innerHTML = `<p class="empty-state">${q ? 'Ninguna guía habla de eso. Prueba con otra palabra.' : 'Todavía no hay guías en este tema.'}</p>`
+        return
+      }
+      const pieza = (g) => (movil.matches ? filaDeGuia : portadaDeGuia)(g, { progreso, tema: temaDe.get(g.category_id) || null })
+      const envolver = (html) => (movil.matches ? `<div class="ap-filas">${html}</div>` : `<div class="ap-portadas en-cascada">${html}</div>`)
+      // «En orden» con grupos: cada grupo con su título encima (si hay dos o más).
+      const ids = [...new Set(visibles.map((g) => g.collection_id).filter(Boolean))]
+      if (tema && orden === 'orden' && !q && ids.length >= 2) {
+        const nombres = await pedirGrupos()
+        const bloques = []
+        let actual = undefined
+        for (const g of visibles) {
+          const grupo = g.collection_id || null
+          if (grupo !== actual) {
+            actual = grupo
+            bloques.push({ titulo: grupo ? nombres.get(grupo) || '' : 'Más guías', guias: [] })
+          }
+          bloques[bloques.length - 1].guias.push(g)
+        }
+        caja.lista.innerHTML = bloques.map((b) => `${b.titulo ? `<h2 class="ap-grupo">${escapeHtml(b.titulo)}</h2>` : ''}${envolver(b.guias.map(pieza).join(''))}`).join('')
+        void ponerCifrasDeCursos(caja.lista)
+        return
+      }
+      caja.lista.innerHTML = envolver(visibles.map(pieza).join(''))
+      void ponerCifrasDeCursos(caja.lista)
+    }
+
+    const ordenar = (lista) => {
+      if (orden === 'orden' && tema) {
+        return [...lista].sort((a, b) => {
+          const oa = a.collection_order ?? Infinity
+          const ob = b.collection_order ?? Infinity
+          return oa !== ob ? oa - ob : new Date(b.published_at || 0) - new Date(a.published_at || 0)
+        })
+      }
+      if (orden === 'cortas') return [...lista].sort((a, b) => (a.estimated_mins || 99) - (b.estimated_mins || 99))
+      if (orden === 'utiles' && servidoDe) return [...lista].sort((a, b) => (servidoDe[b.id] || 0) - (servidoDe[a.id] || 0))
+      return lista
+    }
+    const marcarOrden = () => { for (const x of list.querySelectorAll('[data-ap-orden]')) x.setAttribute('aria-pressed', String(x.dataset.apOrden === orden)) }
+    list.querySelector('.ap-orden').addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-ap-orden]')
+      if (!b) return
+      orden = b.dataset.apOrden
+      marcarOrden()
+      if (orden === 'utiles' && !servidoDe) {
+        try {
+          const { servidoPorGuia } = await import('./guias-servido.js')
+          servidoDe = (await servidoPorGuia(guias.map((g) => g.id))) || {}
+        } catch { servidoDe = {} }
+      }
+      pintar()
+    })
+
+    // Elegir o quitar un tema: sin recargar, con la dirección al día.
+    const ponerTema = (nuevo) => {
+      tema = nuevo
+      if (tema && orden === 'recientes') orden = 'orden'
+      if (!tema && orden === 'orden') orden = 'recientes'
+      marcarOrden()
+      const url = tema ? `/aprender?tema=${encodeURIComponent(tema.slug)}` : '/aprender'
+      try { history.pushState({ ver: 'guias', tema: tema?.slug || null }, '', url) } catch {}
+      pintarTemaElegido()
+      pintar()
+    }
+    caja.temas?.addEventListener('click', (e) => {
+      const b = e.target.closest('.ap-baldosa[data-tema]')
+      if (!b || e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return
+      e.preventDefault()
+      const elegido = temaDeSlug(b.dataset.tema)
+      ponerTema(tema && elegido && tema.id === elegido.id ? null : elegido)
+    })
+    caja.linea.addEventListener('click', (e) => {
+      if (e.target.closest('[data-ap-quitar]')) ponerTema(null)
+    })
+
+    document.getElementById('apBuscar').addEventListener('input', (e) => {
+      busqueda = e.target.value
+      pintar()
+    })
+    pintarAlCambiar = pintar
     pintarTemaElegido()
     pintar()
   }
-  caja.temas?.addEventListener('click', (e) => {
-    const b = e.target.closest('.ap-baldosa[data-tema]')
-    if (!b || e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return
-    e.preventDefault()
-    const elegido = temaDeSlug(b.dataset.tema)
-    ponerTema(tema && elegido && tema.id === elegido.id ? null : elegido)
-  })
-  caja.linea.addEventListener('click', (e) => {
-    if (e.target.closest('[data-ap-quitar]')) ponerTema(null)
-  })
-  window.addEventListener('popstate', () => {
-    let slug = null
-    try { slug = new URLSearchParams(location.search).get('tema') } catch {}
-    ponerTema(temaDeSlug(slug), { apuntar: false })
-  })
+  let pintarAlCambiar = null
+  movil.addEventListener?.('change', () => pintarAlCambiar?.())
 
-  document.getElementById('apBuscar').addEventListener('input', (e) => {
-    busqueda = e.target.value
-    pintar()
-  })
-  movil.addEventListener?.('change', pintar)
-  pintarTemaElegido()
-  pintar()
+  // ── Cursos (1588) ──
+  let medallas = null
+  async function montarCursos(slug) {
+    pintarAlCambiar = null
+    // Sin buscador: los cursos se encuentran por su tema.
+    document.getElementById('apLupa')?.setAttribute('hidden', '')
+    const sitio = document.getElementById('apBuscarSitio')
+    if (sitio) sitio.hidden = true
+    if (medallas === null) medallas = session ? await medallasPorCurso(session.user.id) : {}
+    const cursos = cursosDe(guias, { progreso, medallas })
+    ponerBanda('Aprender · Cursos', cifrasDeCursosPropias(cursos, Boolean(session)))
+    if (!cursos.length) {
+      list.innerHTML = '<p class="empty-state">Todavía no hay cursos. Llegan con las guías: cada curso pone a prueba lo que cuenta una.</p>'
+      document.title = 'Cursos · Aprender · PokeDoc'
+      return
+    }
+    const cat = temaDeSlug(slug)
+    const suyos = cat ? cursos.filter((c) => c.g.category_id === cat.id) : []
+    if (!cat || !suyos.length) {
+      list.innerHTML = `${session ? seguirCursoHtml(cursos, progreso, (id) => porId.get(id)) : ''}
+        <h2 class="ac-sub">Elige un tema</h2>
+        ${mundosHtml(categories || [], cursos, Boolean(session))}`
+      list.querySelector('.ac-mundos')?.addEventListener('click', (e) => {
+        const a = e.target.closest('[data-ac-tema]')
+        if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return
+        e.preventDefault()
+        irA('cursos', a.dataset.acTema)
+        scrollTo({ top: 0 })
+      })
+      document.title = 'Cursos · Aprender · PokeDoc'
+      return
+    }
+    list.innerHTML = temaHtml(cat, cursos, Boolean(session))
+    document.title = `${cat.name} · Cursos · PokeDoc`
+    const detalle = list.querySelector('#acDetalle')
+    const cifras = await cifrasDeCursos(suyos.map((c) => c.g.id))
+    const elegir = (c) => {
+      if (!c || !detalle?.isConnected) return
+      detalle.innerHTML = detalleHtml(c, cat, cifras.get(c.g.id))
+      for (const a of list.querySelectorAll('[data-ac-curso]')) a.classList.toggle('ac-elegido', a.dataset.acCurso === c.g.id)
+    }
+    elegir(teTocaDe(suyos) || suyos[0])
+    list.querySelector('.ac-tema')?.addEventListener('click', (e) => {
+      if (e.target.closest('[data-ac-volver]')) return irA('cursos', null)
+      const a = e.target.closest('[data-ac-curso]')
+      // En el PC, tocar un curso lo enseña al lado; en el móvil, se juega.
+      if (!a || !anchoParaDetalle.matches || e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return
+      e.preventDefault()
+      elegir(suyos.find((c) => c.g.id === a.dataset.acCurso))
+    })
+  }
+
+  const ver = (() => { try { return new URLSearchParams(location.search).get('ver') } catch { return null } })()
+  marcarPestana(ver === 'cursos' ? 'cursos' : 'guias')
+  if (ver === 'cursos') await montarCursos(temaDeLaUrl)
+  else montarGuias()
+}
+
+const anchoParaDetalle = typeof matchMedia === 'function' ? matchMedia('(min-width: 1024px)') : { matches: false }
+
+// La banda de arriba: la ceja y las cifras de la vista que se ve.
+function ponerBanda(ceja, cifras) {
+  const c = document.querySelector('.ap-cab .banda-s-ceja')
+  if (c) c.textContent = ceja
+  const caja = document.getElementById('apCifras')
+  if (caja) caja.innerHTML = cifras.map(([n, txt]) => `<span class="banda-s-cifra"><b>${escapeHtml(String(n))}</b><small>${escapeHtml(txt)}</small></span>`).join('')
+}
+function marcarPestana(ver) {
+  for (const a of document.querySelectorAll('#apPestanas [data-ap-ver]')) {
+    if (a.dataset.apVer === ver) a.setAttribute('aria-current', 'page')
+    else a.removeAttribute('aria-current')
+  }
 }
 
 const leida = (g, progreso) => Boolean(progreso[g.id]?.read_at) || progreso[g.id]?.status === 'completed'

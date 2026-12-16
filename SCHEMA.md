@@ -55231,6 +55231,26 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1588 — La pestaña Cursos
+
+Tanda C de «Cursos por temas». Aprender tiene dos vistas con la misma carga
+(`js/aprender.js`: `montarGuias` y `montarCursos`, `irA(ver, tema)`), y la dirección
+manda: `/aprender`, `/aprender?tema=…`, `/aprender?ver=cursos` y `?ver=cursos&tema=…`.
+Un solo `popstate` para las dos.
+
+- **Lo puro** (`js/aprender-cursos.js`): `cursosDe` (solo guías con preguntas; el orden
+  del camino es nivel → `collection_order` → fecha de publicación, lo antiguo antes;
+  «hecho» = medalla o `user_progress.status = completed`; «nuevo» = publicado hace menos
+  de 14 días y sin hacer), `teTocaDe` (el primero sin hacer), `cifrasDeCursosPropias`,
+  `seguirCursoHtml`, `mundosHtml`, `temaHtml`, `detalleHtml`. Las medallas salen de
+  `medallasPorCurso` (medallero.js) y las cifras de gente de `cifrasDeCursos` (1585).
+- **El color de un mundo** sale de su Pokémon (`colorDelTema`, los seis de
+  temas-pokemon.js); otro tema lleva el acento.
+- **En el PC** (≥ 1024 px) tocar un curso del camino lo enseña en `#acDetalle`; en el
+  móvil el enlace lleva a jugarlo.
+- **Guías** pierde «Sigue», «cursos/empezadas» y «Solo cursos». `ordenConDestacada`
+  queda exportada, pero ya no se usa (no hay «Sigue» encima de la lista).
+
 ## Tanda 1587 — Únete como creador
 
 Página propia para quien hace contenido (/creadores/unete → `creadores-unete.html`, por

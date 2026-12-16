@@ -68,17 +68,19 @@
   <link rel="modulepreload" href="/js/articulos.js" />
   <link rel="modulepreload" href="/js/ultima-vista.js" />
   <link rel="modulepreload" href="/js/guia-contenido.js" />
-  <link rel="modulepreload" href="/js/guia-tarjeta.js" />
   <link rel="modulepreload" href="/js/guia-portada.js" />
   <link rel="modulepreload" href="/js/guia-fila.js" />
   <link rel="modulepreload" href="/js/cursos-cifras.js" />
   <link rel="modulepreload" href="/js/texto.js" />
   <link rel="modulepreload" href="/js/temas-pokemon.js" />
+  <link rel="modulepreload" href="/js/aprender-cursos.js" />
+  <link rel="modulepreload" href="/js/medallero.js" />
   <link rel="modulepreload" href="/js/espera-prerender.js" />
-  <link rel="modulepreload" href="/js/energia-de-texto.js" />
-  <link rel="modulepreload" href="/js/datos-icono.js" />
+  <link rel="modulepreload" href="/js/guia-tarjeta.js" />
   <link rel="modulepreload" href="/js/arte-pokemon.js" />
+  <link rel="modulepreload" href="/js/energia-de-texto.js" />
   <link rel="modulepreload" href="/js/hoja.js" />
+  <link rel="modulepreload" href="/js/datos-icono.js" />
   <link rel="modulepreload" href="/js/niveles.js" />
   <!-- /precargas -->
   <link rel="stylesheet" href="css/style.css" />
@@ -184,10 +186,9 @@
       <div class="banda-s-texto">
         <span class="banda-s-ceja">Aprender · Guías</span>
         <h1>Aprende Pokémon TCG</h1>
-        <div class="banda-s-cifras">
-          <span class="banda-s-cifra"><b id="apNGuias">—</b><small>guías</small></span>
-          <span class="banda-s-cifra"><b id="apNCursos">—</b><small>cursos</small></span>
-          <span class="banda-s-cifra" id="apEmpezadasCifra" hidden><b id="apNEmpezadas">—</b><small>empezadas</small></span>
+        <div class="banda-s-cifras" id="apCifras">
+          <span class="banda-s-cifra"><b>—</b><small>guías</small></span>
+          <span class="banda-s-cifra"><b>—</b><small>leídas</small></span>
         </div>
       </div>
       <div class="banda-s-derecha">
@@ -195,6 +196,14 @@
         <a class="btn-primary ap-escribir" href="/editor-guia.html" title="Cualquiera puede escribir una guía: la revisamos y sale aquí" aria-label="Escribir una guía"><span data-icono="edit" aria-hidden="true"></span><span class="cab-largo">Escribir una guía</span></a>
       </div>
     </section>
+    <!-- Guías · Cursos · Retos (1588, «Cursos por temas»): los cursos tienen su
+         pestaña; Retos es su página. Las dos primeras cambian sin recargar
+         (js/aprender.js); sin JavaScript son enlaces normales. -->
+    <nav class="ap-pestanas" id="apPestanas" aria-label="Aprender">
+      <a href="/aprender" data-ap-ver="guias" aria-current="page"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>Guías</a>
+      <a href="/aprender?ver=cursos" data-ap-ver="cursos"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>Cursos</a>
+      <a href="/retos"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>Retos</a>
+    </nav>
     <!-- En el móvil la caja de buscar vive aquí, debajo de la banda, y sale al
          tocar la lupa (1229); js/aprender.js la muda. En el PC, no se usa. -->
     <div class="ap-buscar-sitio" id="apBuscarSitio" hidden></div>

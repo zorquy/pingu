@@ -742,6 +742,11 @@
   pie (`pintarFranja`), no dentro de la tarjeta. Y no vuelve «Anterior»: el curso va hacia
   delante y lo fallado vuelve al final.
 
+- **Los cursos se ven en su pestaña, por tema y nivel, sin rutas a mano** (tanda 1588,
+  `js/aprender-cursos.js`). Un curso sigue siendo el «ponte a prueba» de una guía, y
+  cae solo en su tema (`category_id`) y su nivel (`level`): no hay listas que mantener.
+  Lo de cursos (seguir, medallas, oros) va en la pestaña Cursos, no en Guías. Y un número
+  de gente sale de `cifrasDeCursos` o no sale: nunca un «0» ni un «sé el primero» sin datos.
 - **Ser creador se pide en /creadores/unete, no en Colabora** (tanda 1587). Colabora es
   para echar una mano (noticias, guías, foro…); un enlace nuevo a «hazte creador» va a
   `/creadores/unete`. Lo que la solicitud manda va en `experiencia` con el formato de
