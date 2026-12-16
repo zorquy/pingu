@@ -1,0 +1,506 @@
+From 05043e053f36e29a27efd74755726cc69f5c101b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 16 Dec 2026 12:09:29 +0000
+Subject: [PATCH] 1584: banderas en el perfil, Creadores por Con PokeDoc y
+ portadas solas
+
+En Da/Busca del perfil, los idiomas con bandera. Desde Creadores el
+perfil se abre por Con PokeDoc. Un post sin portada coge la del post
+(YouTube por su enlace; Instagram, TikTok y X por portada-post) y la
+guarda.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                        | 19 ++++++++++
+ SCHEMA.md                          | 21 +++++++++++
+ css/perfil-cambios.css             |  4 ++
+ js/creadores.js                    | 12 ++++--
+ js/perfil-cambios.js               | 20 +++++++---
+ js/perfil-creador.js               | 55 ++++++++++++++++++++++------
+ js/perfil-pestanias.js             | 13 +++++--
+ js/portada-post.js                 | 59 ++++++++++++++++++++++++++++++
+ netlify/functions/portada-post.mjs | 51 ++++++++++++++++++++++++++
+ normas/comunidad.md                |  6 +++
+ novedades.json                     |  2 +
+ 11 files changed, 238 insertions(+), 24 deletions(-)
+ create mode 100644 js/portada-post.js
+ create mode 100644 netlify/functions/portada-post.mjs
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 83f740b9..f1523d8e 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,25 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-16 (822) — PINGU-Claude (1584 — Banderas en el perfil, Creadores por «Con PokeDoc» y portadas solas)
++
++**Hecho**: tres cosas de PINGU. (1) En «Da / Busca» del perfil, los idiomas van con su
++bandera junto al precio, como en el Mercado (antes, «Inglés, Español» en texto). (2) Desde
++Creadores el perfil se abre por Comunidad → «Con PokeDoc» (`?ver=conpokedoc`), y en
++Comunidad manda el orden («Con PokeDoc» primero) mientras la persona no elija, aunque el
++foro llegue antes. (3) Un post sin portada coge la del propio post: YouTube por su enlace
++(`i.ytimg.com`, sin guardar nada); Instagram, TikTok y X por la función nueva
++`portada-post` (og:image / oEmbed), que la web sube al cubo `creadores` como si la eligiera
++el creador. Al abrir tu perfil se rellenan las que faltan (4 por visita). Sin SQL.
++
++**Ficheros**: js/portada-post.js (nuevo), netlify/functions/portada-post.mjs (nuevo),
++js/perfil-creador.js, js/creadores.js, js/perfil-cambios.js, js/perfil-pestanias.js,
++css/perfil-cambios.css, normas/comunidad.md, SCHEMA.md, novedades.json. En `pruebas`:
++test-tanda-1584-pantalla.mjs.
++
++**Pendiente**: comprobar en producción que Instagram da la og:image al robot (desde aquí
++no hay red a instagram.com). Si no la da, esos posts siguen sin portada, como antes.
++
+ ## 2026-12-15 (821) — PINGU-Claude (1583 — «La doy» también en la ficha de Mi colección)
+ 
+ **Hecho**: PINGU no veía el botón: la 1582 lo puso en la ficha de /carta, pero la de Mi
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 74ca2d36..49364667 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55231,6 +55231,27 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
+ canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
+ jugadores con la migración 1438 en el PostgreSQL local.
+ 
++## Tanda 1584 — Banderas en el perfil, Creadores por «Con PokeDoc» y portadas solas
++
++- **Banderas** (`js/perfil-cambios.js`, `baldosaHtml`): los idiomas de la fila van como
++  `banderaHtml` (de `precio-vista.js`) en `.pc-carta-fila`, junto al precio; el nombre,
++  en `title` y `sr-only`. Las `.pv-bandera` viven en `css/cardmarket.css`, que se inyecta
++  aquí como ya hacía la tienda. Sin idioma: «Cualquier idioma» en las señas.
++- **Creadores → perfil**: `aSuContenido(p)` = `profileUrl(p)` + `?ver=conpokedoc` en la
++  foto, el nombre y la cuenta. En `perfil-pestanias.js`, `abrirPestania('conpokedoc')`
++  le pasa la de dentro a `verEnComunidad`, y `verEnComunidad` solo se queda con la que ya
++  estaba si la persona la ha ELEGIDO (`comElegida`); si no, la primera del orden. Antes,
++  si el foro llegaba antes que «Con PokeDoc», se quedaba en el foro.
++- **Portadas** (`js/portada-post.js`, puro): `idDeYoutube`, `miniaturaDeYoutube`,
++  `portadaDePost(enlace, portada)` (la puesta o la de YouTube), `redDePost`,
++  `imagenDePagina(html)` (og:image, og:image:secure_url, twitter:image) e
++  `imagenPermitida` (solo cdninstagram, fbcdn, tiktokcdn, ibyteimg, i.ytimg y pbs.twimg).
++  La función `netlify/functions/portada-post.mjs?url=` busca dónde está (YouTube por ID,
++  TikTok por su oEmbed, Instagram y X leyendo la página con el agente del robot de
++  Facebook) y devuelve LA IMAGEN (hasta 5 MB, caché de un día). La web la sube al cubo
++  `creadores` con `subirPortada`, porque las direcciones de Instagram y TikTok caducan.
++  `rellenarPortadas` lo hace con los posts de tu perfil que no la tienen, 4 por visita.
++
+ ## Tanda 1583 — «La doy» también en la ficha de Mi colección
+ 
+ La ficha de Mi colección no es la de /carta: es el diálogo `#mcEditor` con sus propios
+diff --git a/css/perfil-cambios.css b/css/perfil-cambios.css
+index 7d41276e..775a4342 100644
+--- a/css/perfil-cambios.css
++++ b/css/perfil-cambios.css
+@@ -194,3 +194,7 @@
+ .pc-hechos-lista li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--e-sm); padding: var(--e-sm) var(--e-md); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--white); font-size: var(--t-sm); }
+ .pc-hechos-lista .cv-valorar { flex: 1 1 100%; }
+ .pc-hechos-dicho { color: var(--success); font-weight: 700; }
++
++/* El precio y las banderas de sus idiomas en una línea (1584), como en el Mercado. */
++.pc-carta-fila { display: flex; align-items: center; gap: var(--e-xs); min-width: 0; }
++.pc-carta-idiomas { display: inline-flex; gap: 2px; flex: none; }
+diff --git a/js/creadores.js b/js/creadores.js
+index 1859a0f8..2a6bb5a7 100644
+--- a/js/creadores.js
++++ b/js/creadores.js
+@@ -9,10 +9,14 @@ import { supabase } from './supabase.js'
+ import { escapeHtml, urlParaCss } from './html.js'
+ import { icons } from './icons.js'
+ import { avatarStyle, getInitial, getSession, profileUrl } from './app.js'
++import { portadaDePost } from './portada-post.js'
+ import { checkHtml, redesHtml, TEMAS, nombreDeTema } from './perfil-redes.js'
+ import { esNoticia, cuentaComoSuya } from './perfil-creador.js'
+ import { rutaDeArticulo } from './articulos.js'
+ 
++// Desde Creadores se va a lo que hace (1584): su perfil por «Con PokeDoc».
++const aSuContenido = (p) => { const u = profileUrl(p); return `${u}${u.includes('?') ? '&' : '?'}ver=conpokedoc` }
++
+ const caja = document.getElementById('creadores')
+ const nombre = (p) => p?.display_name || p?.username || 'Alguien'
+ const COLUMNAS = 'id, username, display_name, avatar_url, banner_url, banner_color, bio, creador_temas, red_instagram, red_x, red_tiktok, red_youtube'
+@@ -95,7 +99,7 @@ async function datos() {
+     supabase.from('user_follows').select('following_id').in('following_id', ids).limit(5000).then((r) => r.data || [], () => []),
+   ])
+   const cosas = [
+-    ...posts.map((p) => ({ tipo: 'post', autor: p.user_id, fecha: p.publicado_el || p.created_at, titulo: p.titulo, href: p.enlace, portada: p.portada })),
++    ...posts.map((p) => ({ tipo: 'post', autor: p.user_id, fecha: p.publicado_el || p.created_at, titulo: p.titulo, href: p.enlace, portada: portadaDePost(p.enlace, p.portada) })),
+     ...articulos.filter(cuentaComoSuya).map((g) => ({ tipo: esNoticia(g) ? 'noticia' : 'guia', autor: g.author_id, fecha: g.published_at, titulo: g.title, href: rutaDeArticulo(g.kind, g.slug), portada: g.cover_image })),
+   ].sort((a, b) => String(b.fecha || '').localeCompare(String(a.fecha || '')))
+   const cuantos = new Map()
+@@ -121,7 +125,7 @@ function cuentaHtml(p, suyas) {
+   const partes = [[n('guia'), 'guía', 'guías'], [n('noticia'), 'noticia', 'noticias'], [n('post'), 'post', 'posts']].filter(([k]) => k).map(([k, uno, varios]) => `${k} ${k === 1 ? uno : varios}`)
+   const hecho = partes.join(' · ')
+   const texto = p.seguidores ? `${p.seguidores} ${p.seguidores === 1 ? 'seguidor' : 'seguidores'}` : 'Ver perfil'
+-  return `<a class="cr-cuenta" href="${escapeHtml(profileUrl(p))}#conpokedoc"${hecho ? ` title="${escapeHtml(hecho)}"` : ''}><span class="cr-seguidores">${texto}</span>${hecho ? `<span class="sr-only">: ${escapeHtml(hecho)}</span>` : ''}${icons.chevronRight(14)}</a>`
++  return `<a class="cr-cuenta" href="${escapeHtml(aSuContenido(p))}"${hecho ? ` title="${escapeHtml(hecho)}"` : ''}><span class="cr-seguidores">${texto}</span>${hecho ? `<span class="sr-only">: ${escapeHtml(hecho)}</span>` : ''}${icons.chevronRight(14)}</a>`
+ }
+ 
+ // Lo último que ha hecho, en cuadraditos iguales (tanda 1575): su portada o, sin ella,
+@@ -153,8 +157,8 @@ function tarjetaHtml(p, suyas, siguiendo, semana, porque = '') {
+     <div class="cr-ban" style="${bannerEstilo(p)}">${semana ? `<span class="cr-semana"${porque ? ` title="${escapeHtml(porque)}"` : ''}>${icons.star(12)} Creador de la semana${porque ? ` · ${escapeHtml(porque.split(' la semana')[0])}` : ''}</span>` : ''}</div>
+     <div class="cr-cuerpo">
+       <div class="cr-cab-fila">
+-        <a class="cr-foto" href="${escapeHtml(profileUrl(p))}" tabindex="-1" aria-hidden="true">${avatarHtml(p, 48)}</a>
+-        <a class="cr-quien" href="${escapeHtml(profileUrl(p))}"><b class="cr-nombre">${escapeHtml(nombre(p))}${checkHtml({ tam: 12 })}</b><small>@${escapeHtml(p.username || '')}</small></a>
++        <a class="cr-foto" href="${escapeHtml(aSuContenido(p))}" tabindex="-1" aria-hidden="true">${avatarHtml(p, 48)}</a>
++        <a class="cr-quien" href="${escapeHtml(aSuContenido(p))}"><b class="cr-nombre">${escapeHtml(nombre(p))}${checkHtml({ tam: 12 })}</b><small>@${escapeHtml(p.username || '')}</small></a>
+         ${siguiendo === null ? '' : `<button type="button" class="${siguiendo ? 'btn-secondary' : 'btn-primary'} cr-seguir" data-seguir="${escapeHtml(p.id)}" aria-pressed="${siguiendo}">${siguiendo ? 'Siguiendo' : 'Seguir'}</button>`}
+       </div>
+       ${semana && porque ? `<p class="cr-porque sr-only">${escapeHtml(porque)}</p>` : ''}
+diff --git a/js/perfil-cambios.js b/js/perfil-cambios.js
+index 39a0e9f3..1c94e661 100644
+--- a/js/perfil-cambios.js
++++ b/js/perfil-cambios.js
+@@ -23,6 +23,7 @@ import { nombreDeCarta, nombreDeSet } from './catalogo-series.js'
+ import { cadenaDeEscaneo, atributosDeEscaneo } from './escaneo-carta.js'
+ import { idiomaDe, estadoDe, precioDeFila, valorDe } from './cardmarket.js'
+ import { conVariante } from './deseo-version.js'
++import { banderaHtml } from './precio-vista.js'
+ import { nombreDeVariante } from './mi-coleccion/variantes.js'
+ import { contarPestania, pestaniaLista, abrirPestania, abrirLaQueTengaAlgo } from './perfil-pestanias.js'
+ 
+@@ -117,12 +118,19 @@ function baldosaHtml(fila, carta, { sello = null, precio = null, cuanto = '', de
+   const nombre = carta ? nombreDeCarta(carta) : fila.card_id
+   const escaneo = carta ? atributosDeEscaneo(cadenaDeEscaneo(carta)) : null
+   const set = carta ? `${nombreDeSet(carta.tcg_sets) || carta.set_id || ''}${carta.local_id ? ` · ${carta.local_id}` : ''}` : ''
+-  const idiomas = fila.idiomas.length ? fila.idiomas.map((i) => idiomaDe(i).nombre).join(', ') : 'cualquier idioma'
+-  const estados = fila.estados.length ? ` · ${fila.estados.map((e) => estadoDe(e).nombre).join(', ')}` : ''
++  // Los idiomas, con su bandera como en el Mercado (1584); el nombre va para
++  // quien no la ve. Sin idioma apuntado, «cualquier idioma» en las señas.
++  const nombresIdioma = fila.idiomas.map((i) => idiomaDe(i).nombre).join(', ')
++  const banderas = fila.idiomas.slice(0, 4).map((i) => banderaHtml(i)).join('')
+   // La versión (1047): de lo que da, si no es la normal (como `senasDe`);
+   // de lo que busca, la que pide, también la normal.
+   const versiones = (fila.variantes || []).filter((v) => deseo || v !== 'normal')
+-  const version = versiones.length ? `${versiones.map((v) => nombreDeVariante(v)).join(', ')} · ` : ''
++  const senas = [
++    cuanto.replace(/ · $/, ''),
++    versiones.map((v) => nombreDeVariante(v)).join(', '),
++    fila.idiomas.length ? '' : 'cualquier idioma',
++    fila.estados.map((e) => estadoDe(e).nombre).join(', '),
++  ].filter(Boolean).join(' · ').replace(/^./, (c) => c.toUpperCase())
+   return `<li class="pc-carta">
+     <a class="pc-carta-foto" href="${carta ? escapeHtml(rutaDeCarta(carta)) : '#'}" aria-label="${escapeHtml(nombre)}">
+       ${sello ? `<span class="pc-sello${sello === 'La das' ? ' pc-sello-das' : sello === 'La tienes' ? ' pc-sello-tienes' : ''}">${escapeHtml(sello)}</span>` : ''}
+@@ -131,8 +139,8 @@ function baldosaHtml(fila, carta, { sello = null, precio = null, cuanto = '', de
+     </a>
+     <span class="pc-carta-nombre">${escapeHtml(nombre)}</span>
+     ${set ? `<span class="pc-carta-set">${escapeHtml(set)}</span>` : ''}
+-    <span class="pc-carta-senas">${escapeHtml(`${cuanto}${version}${idiomas}${estados}`)}</span>
+-    ${precio ? `<span class="pc-carta-precio">${escapeHtml(precio)}</span>` : ''}
++    ${senas ? `<span class="pc-carta-senas">${escapeHtml(senas)}</span>` : ''}
++    ${precio || banderas ? `<span class="pc-carta-fila">${precio ? `<span class="pc-carta-precio">${escapeHtml(precio)}</span>` : ''}${banderas ? `<span class="pc-carta-idiomas" title="${escapeHtml(nombresIdioma)}">${banderas}<span class="sr-only">${escapeHtml(nombresIdioma)}</span></span>` : ''}</span>` : ''}
+   </li>`
+ }
+ 
+@@ -285,6 +293,8 @@ export async function pintarCambiosDe(caja, persona, sesion, { propia = false }
+   if (!caja || !persona?.id) return null
+   listaVista = null
+   hojaInyectada('css/perfil-cambios.css')
++  // Las banderas (.pv-bandera) viven en cardmarket.css, como en la tienda (1263).
++  hojaInyectada('css/cardmarket.css')
+   const miId = sesion?.user?.id || null
+   let datos
+   try {
+diff --git a/js/perfil-creador.js b/js/perfil-creador.js
+index cb5f7adb..d65a7462 100644
+--- a/js/perfil-creador.js
++++ b/js/perfil-creador.js
+@@ -9,6 +9,7 @@ import { escapeHtml } from './html.js'
+ import { icons } from './icons.js'
+ import { rutaDeArticulo, cuandoFue } from './articulos.js'
+ import { redDeEnlace, ENLACE_DE_POST, REDES } from './perfil-redes.js'
++import { portadaDePost, redDePost } from './portada-post.js'
+ 
+ export const esNoticia = (g) => g?.kind === 'news'
+ // Cuenta como suya: sus guías y las noticias que firma como creador (1561).
+@@ -25,7 +26,7 @@ export async function cosasConPokedoc(userId, { limite = 30 } = {}) {
+     })(),
+   ])
+   const todo = [
+-    ...posts.map((p) => ({ tipo: 'post', id: p.id, titulo: p.titulo, href: p.enlace, portada: p.portada, fecha: p.publicado_el || p.created_at, red: redDeEnlace(p.enlace) })),
++    ...posts.map((p) => ({ tipo: 'post', id: p.id, titulo: p.titulo, href: p.enlace, portada: portadaDePost(p.enlace, p.portada), guardada: p.portada, fecha: p.publicado_el || p.created_at, red: redDeEnlace(p.enlace) })),
+     ...articulos.filter(cuentaComoSuya).map((g) => ({ tipo: esNoticia(g) ? 'noticia' : 'guia', titulo: g.title, href: rutaDeArticulo(g.kind, g.slug), portada: g.cover_image, fecha: g.published_at })),
+   ]
+   return todo.sort((a, b) => String(b.fecha || '').localeCompare(String(a.fecha || '')))
+@@ -38,7 +39,7 @@ export function filaHtml(item, { borrar = false } = {}) {
+   const portada = item.portada
+     ? `<img src="${escapeHtml(item.portada)}" alt="" loading="lazy" width="72" height="72">`
+     : `<span class="cpk-sin" aria-hidden="true">${(item.tipo === 'post' ? icons.link : item.tipo === 'noticia' ? icons.newspaper : icons.bookOpen)(22)}</span>`
+-  return `<li class="cpk-fila" data-tipo="${item.tipo}">
++  return `<li class="cpk-fila" data-tipo="${item.tipo}"${item.id ? ` data-post="${escapeHtml(String(item.id))}"` : ''}>
+     <a class="cpk-enlace" href="${escapeHtml(item.href)}"${fuera ? ' target="_blank" rel="noopener"' : ''}>
+       <span class="cpk-portada">${portada}</span>
+       <span class="cpk-t"><b>${escapeHtml(item.titulo)}</b><small><span class="cpk-chapa" data-chapa="${item.tipo}">${escapeHtml(CHAPA[item.tipo](item))}</span>${item.fecha ? escapeHtml(cuandoFue(item.fecha)) : ''}</small></span>
+@@ -53,7 +54,7 @@ export const listaHtml = (items, opciones) => `<ul class="cpk-lista">${items.map
+ // y tienes que scrollear»): el formulario se abre al tocar «Colgar un post».
+ const formularioHtml = () => `<details class="cpk-colgar"><summary class="btn-primary">${icons.plus(16)} Colgar un post</summary><form class="cpk-nuevo" id="cpkNuevo">
+     <h3>Cuelga un post con PokeDoc</h3>
+-    <p class="subtext">El enlace a tu post de Instagram, TikTok, YouTube o X, un título y, si quieres, su portada.</p>
++    <p class="subtext">El enlace a tu post de Instagram, TikTok, YouTube o X, un título y, si quieres, su portada (si no la pones, cogemos la del post).</p>
+     <label class="cpk-campo"><span>Enlace</span><input type="url" id="cpkEnlace" required placeholder="https://www.instagram.com/p/…" inputmode="url"></label>
+     <label class="cpk-campo"><span>Título</span><input type="text" id="cpkTitulo" required maxlength="120" placeholder="Top 10 más caras de Umbreon"></label>
+     <label class="cpk-campo"><span>Portada</span><input type="file" id="cpkPortada" accept="image/*"></label>
+@@ -91,6 +92,7 @@ export async function pintarConPokedoc(caja, { userId, propia = false, perfil =
+   const items = await cosasConPokedoc(userId)
+   const vacio = propia ? 'Aquí saldrá lo que hagas con PokeDoc: tus posts y tus guías.' : 'Todavía no ha colgado nada con PokeDoc.'
+   caja.innerHTML = `${propia ? fichaHtml(perfil) + formularioHtml() : ''}${items.length ? listaHtml(items, { borrar: propia }) : `<p class="empty-state">${vacio}</p>`}`
++  if (propia) void rellenarPortadas(caja, items, userId)
+   if (propia && !enganchado) {
+     enganchado = true
+     caja.addEventListener('submit', (e) => {
+@@ -158,14 +160,9 @@ async function colgar(caja, userId) {
+   try {
+     let portada = null
+     const archivo = $('cpkPortada').files?.[0]
+-    if (archivo) {
+-      const { comprimirImagen, extensionDe } = await import('./imagen-comprimir.js')
+-      const { blob, tipo } = await comprimirImagen(archivo, { ladoMax: 800 })
+-      const ruta = `${userId}/${Date.now()}.${extensionDe(tipo)}`
+-      const { error: e1 } = await supabase.storage.from('creadores').upload(ruta, blob, { contentType: tipo, upsert: false })
+-      if (e1) throw e1
+-      portada = supabase.storage.from('creadores').getPublicUrl(ruta).data.publicUrl
+-    }
++    if (archivo) portada = await subirPortada(archivo, userId)
++    // Sin portada (1584): la del propio post. Si la red no la da, se cuelga sin ella.
++    else portada = await portadaDelEnlace(enlace, userId).catch(() => null)
+     const { error: e2 } = await supabase.from('creador_posts').insert({ user_id: userId, enlace, titulo, portada })
+     if (e2) throw e2
+     // Avisar a quien te sigue no puede tumbar lo ya colgado.
+@@ -177,6 +174,42 @@ async function colgar(caja, userId) {
+   }
+ }
+ 
++async function subirPortada(archivo, userId) {
++  const { comprimirImagen, extensionDe } = await import('./imagen-comprimir.js')
++  const { blob, tipo } = await comprimirImagen(archivo, { ladoMax: 800 })
++  const ruta = `${userId}/${Date.now()}.${extensionDe(tipo)}`
++  const { error } = await supabase.storage.from('creadores').upload(ruta, blob, { contentType: tipo, upsert: false })
++  if (error) throw error
++  return supabase.storage.from('creadores').getPublicUrl(ruta).data.publicUrl
++}
++
++// La portada que da la red (1584), bajada por `portada-post` y SUBIDA como las que
++// elige el creador: las de Instagram y TikTok caducan en unos días; la copia, no.
++// YouTube no hace falta guardarla: su miniatura sale del enlace (`portadaDePost`).
++export async function portadaDelEnlace(enlace, userId) {
++  if (redDePost(enlace) === 'youtube') return null
++  const r = await fetch(`/.netlify/functions/portada-post?url=${encodeURIComponent(enlace)}`)
++  if (!r.ok) return null
++  const blob = await r.blob()
++  if (!blob.size || !/^image\//.test(blob.type)) return null
++  return subirPortada(new File([blob], 'portada', { type: blob.type }), userId)
++}
++
++// Los que ya colgaste sin portada (1584): al abrir TU perfil se buscan, unos pocos
++// cada vez, y se cambia la fila en cuanto llega.
++async function rellenarPortadas(caja, items, userId) {
++  const faltan = items.filter((i) => i.tipo === 'post' && !i.guardada && redDePost(i.href) && redDePost(i.href) !== 'youtube').slice(0, 4)
++  for (const i of faltan) {
++    const portada = await portadaDelEnlace(i.href, userId).catch(() => null)
++    if (!portada) continue
++    const { error } = await supabase.from('creador_posts').update({ portada }).eq('id', i.id)
++    if (error) continue
++    i.portada = i.guardada = portada
++    const hueco = caja.querySelector(`.cpk-fila[data-post="${CSS.escape(String(i.id))}"] .cpk-portada`)
++    if (hueco) hueco.innerHTML = `<img src="${escapeHtml(portada)}" alt="" loading="lazy" width="72" height="72">`
++  }
++}
++
+ // El bloque del Resumen de un creador: sus tres últimas cosas con PokeDoc.
+ export function bloqueResumenHtml(items) {
+   if (!items?.length) return ''
+diff --git a/js/perfil-pestanias.js b/js/perfil-pestanias.js
+index be3263f1..660eb382 100644
+--- a/js/perfil-pestanias.js
++++ b/js/perfil-pestanias.js
+@@ -49,18 +49,23 @@ export function abrirPestania(nombre) {
+   for (const p of document.querySelectorAll('.tab-panel[id^="ptab-"]')) p.classList.toggle('active', dentro.includes(p.id.slice(5)))
+   for (const p of document.querySelectorAll('.tab-panel[data-grupo-cab]')) p.classList.toggle('active', p.dataset.grupoCab === g)
+   for (const n of dentro) alAbrir?.(n)
+-  if (g === 'comunidad') verEnComunidad()
++  // Si piden una de dentro (?ver=conpokedoc desde Creadores, 1584), esa.
++  if (g === 'comunidad') verEnComunidad(GRUPOS.comunidad.includes(nombreReal(nombre)) ? nombreReal(nombre) : undefined)
+   return true
+ }
+ 
+ // COMUNIDAD SIN BAJAR (1567, PINGU: «tienes que scrollear hasta abajo para
+ // llegar a lo del foro»): sus cifras «con PokeDoc» y «en el foro» son botones,
+ // y debajo se ve una de las dos cosas. Empieza por «con PokeDoc» si la hay.
++// «Con PokeDoc» suele llegar DESPUÉS que el foro (1584, PINGU: desde Creadores se
++// abría «en el foro»): mientras la persona no elija, manda el orden, no lo
++// primero que llegó.
+ let enComunidad = null
+-function verEnComunidad(que = enComunidad) {
++let comElegida = false
++function verEnComunidad(que) {
+   const hay = (n) => Boolean(botonDe(n) && !botonDe(n).hidden && document.getElementById(`ptab-${n}`))
+   const opciones = ['conpokedoc', 'foro'].filter(hay)
+-  const cual = opciones.includes(que) ? que : opciones[0]
++  const cual = opciones.includes(que) ? que : comElegida && opciones.includes(enComunidad) ? enComunidad : opciones[0]
+   if (!cual) return
+   enComunidad = cual
+   for (const n of ['conpokedoc', 'foro']) document.getElementById(`ptab-${n}`)?.classList.toggle('com-fuera', opciones.length > 1 && n !== cual)
+@@ -150,7 +155,7 @@ export function montarPestanias({ alAbrir: cb, propia: esMia = false } = {}) {
+       }
+     })
+   }
+-  for (const b of document.querySelectorAll('[data-com-ver]')) b.addEventListener('click', () => verEnComunidad(b.dataset.comVer))
++  for (const b of document.querySelectorAll('[data-com-ver]')) b.addEventListener('click', () => { comElegida = true; verEnComunidad(b.dataset.comVer) })
+   refrescarGrupos()
+   abrirLaDelHash()
+ }
+diff --git a/js/portada-post.js b/js/portada-post.js
+new file mode 100644
+index 00000000..2c564813
+--- /dev/null
++++ b/js/portada-post.js
+@@ -0,0 +1,59 @@
++// La portada de un post enlazado (tanda 1584, PINGU: «si dejas algo sin portada,
++// que coja la preview»). Lo puro, que comparten la web y la función
++// `netlify/functions/portada-post.mjs`: qué red es, la miniatura de YouTube (que
++// no necesita pedir nada) y leer la `og:image` de la página de un post.
++
++// El ID de un vídeo de YouTube: watch?v=, youtu.be/, shorts/, live/ y embed/.
++export function idDeYoutube(url) {
++  let u
++  try { u = new URL(url) } catch { return null }
++  const host = u.hostname.replace(/^(www|m)\./, '')
++  let id = null
++  if (host === 'youtu.be') id = u.pathname.slice(1).split('/')[0]
++  else if (host === 'youtube.com') id = u.searchParams.get('v') || (u.pathname.match(/^\/(shorts|live|embed)\/([^/?]+)/) || [])[2] || null
++  return id && /^[A-Za-z0-9_-]{6,20}$/.test(id) ? id : null
++}
++
++// La de YouTube sale de su ID, sin pedir nada: se pinta tal cual (hqdefault
++// existe siempre; la grande, no en todos los vídeos).
++export const miniaturaDeYoutube = (url) => {
++  const id = idDeYoutube(url)
++  return id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : null
++}
++
++// Lo que se pinta de un post: su portada o, si no tiene y es de YouTube, la miniatura.
++export const portadaDePost = (enlace, portada) => portada || miniaturaDeYoutube(enlace) || null
++
++export function redDePost(url) {
++  let h
++  try { h = new URL(url).hostname.replace(/^(www|m)\./, '') } catch { return null }
++  if (h === 'instagram.com') return 'instagram'
++  if (h === 'tiktok.com') return 'tiktok'
++  if (h === 'youtube.com' || h === 'youtu.be') return 'youtube'
++  if (h === 'x.com' || h === 'twitter.com') return 'x'
++  return null
++}
++
++// La imagen que la red da para la vista previa: og:image, o twitter:image. Con
++// las comillas en cualquier orden de atributos y las &amp; deshechas.
++export function imagenDePagina(html) {
++  const metas = String(html || '').match(/<meta\b[^>]*>/gi) || []
++  for (const clave of ['og:image:secure_url', 'og:image', 'twitter:image', 'twitter:image:src']) {
++    for (const m of metas) {
++      const prop = (m.match(/\b(?:property|name)\s*=\s*["']([^"']+)["']/i) || [])[1]
++      if ((prop || '').toLowerCase() !== clave) continue
++      const contenido = (m.match(/\bcontent\s*=\s*["']([^"']+)["']/i) || [])[1]
++      if (contenido && /^https:\/\//i.test(contenido)) return contenido.replace(/&amp;/g, '&')
++    }
++  }
++  return null
++}
++
++// De dónde se deja bajar la imagen: los servidores de fotos de cada red, y
++// ninguno más (que la función no sirva de puente para cualquier cosa).
++const HOSTS_DE_IMAGEN = [/\.cdninstagram\.com$/, /\.fbcdn\.net$/, /\.tiktokcdn(-[a-z]+)?\.com$/, /\.tiktokcdn\.com$/, /^i\.ytimg\.com$/, /^pbs\.twimg\.com$/, /\.ibyteimg\.com$/]
++export function imagenPermitida(url) {
++  let u
++  try { u = new URL(url) } catch { return false }
++  return u.protocol === 'https:' && HOSTS_DE_IMAGEN.some((r) => r.test(u.hostname))
++}
+diff --git a/netlify/functions/portada-post.mjs b/netlify/functions/portada-post.mjs
+new file mode 100644
+index 00000000..5a8fb59b
+--- /dev/null
++++ b/netlify/functions/portada-post.mjs
+@@ -0,0 +1,51 @@
++// La portada de un post de Instagram, TikTok, YouTube o X (tanda 1584): la web
++// la pide al colgar un post sin portada, y la sube a su almacén como si la
++// hubiera elegido el creador (los enlaces de Instagram y TikTok caducan; la
++// copia, no). Devuelve LA IMAGEN, no su dirección.
++//
++// Patrón inyectable: `pedir` se cambia en las pruebas.
++import { redDePost, idDeYoutube, imagenDePagina, imagenPermitida } from '../../js/portada-post.js'
++import { ENLACE_DE_POST } from '../../js/perfil-redes.js'
++
++// Las redes dan su vista previa a los «robots» que leen enlaces (el de Facebook,
++// que es quien hace las de WhatsApp), no a un navegador sin sesión.
++const ROBOT = 'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)'
++const MAX = 5 * 1024 * 1024
++
++export async function dondeEstaLaPortada(enlace, pedir) {
++  const red = redDePost(enlace)
++  if (red === 'youtube') {
++    const id = idDeYoutube(enlace)
++    return id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : null
++  }
++  if (red === 'tiktok') {
++    const r = await pedir(`https://www.tiktok.com/oembed?url=${encodeURIComponent(enlace)}`)
++    if (!r.ok) return null
++    return (await r.json().catch(() => null))?.thumbnail_url || null
++  }
++  if (red === 'instagram' || red === 'x') {
++    const r = await pedir(enlace, { headers: { 'user-agent': ROBOT, 'accept-language': 'es-ES,es;q=0.9' } })
++    if (!r.ok) return null
++    return imagenDePagina(await r.text())
++  }
++  return null
++}
++
++export async function portadaDePost(enlace, { pedir = fetch } = {}) {
++  if (!ENLACE_DE_POST.test(String(enlace || ''))) return { error: 'Ese enlace no es de un post de Instagram, TikTok, YouTube o X.', estado: 400 }
++  const donde = await dondeEstaLaPortada(enlace, pedir).catch(() => null)
++  if (!donde || !imagenPermitida(donde)) return { error: 'Esa red no da portada para este post.', estado: 404 }
++  const r = await pedir(donde, { headers: { 'user-agent': ROBOT } }).catch(() => null)
++  const tipo = r?.headers?.get('content-type') || ''
++  if (!r?.ok || !/^image\//.test(tipo)) return { error: 'No se ha podido bajar la portada.', estado: 502 }
++  const bytes = new Uint8Array(await r.arrayBuffer())
++  if (!bytes.length || bytes.length > MAX) return { error: 'La portada es demasiado grande.', estado: 502 }
++  return { bytes, tipo }
++}
++
++export default async (req) => {
++  const enlace = new URL(req.url).searchParams.get('url') || ''
++  const r = await portadaDePost(enlace)
++  if (r.error) return Response.json({ error: r.error }, { status: r.estado, headers: { 'cache-control': 'no-store' } })
++  return new Response(r.bytes, { headers: { 'content-type': r.tipo, 'cache-control': 'public, max-age=86400', 'netlify-cdn-cache-control': 'public, durable, max-age=86400' } })
++}
+diff --git a/normas/comunidad.md b/normas/comunidad.md
+index 59131e77..f0e39750 100644
+--- a/normas/comunidad.md
++++ b/normas/comunidad.md
+@@ -728,3 +728,9 @@
+   la fila ya sea un enlace a otra cosa; un post nuevo de otra red entra en
+   `ENLACE_DE_POST` y en el `check` de la migración a la vez.
+ 
++- **La portada de un post enlazado se GUARDA, no se enlaza** (tanda 1584). Las
++  direcciones de imagen de Instagram y TikTok llevan firma y caducan en días: una portada
++  que apunte a ellas sale rota la semana siguiente. `portada-post` baja la imagen y la web
++  la sube al cubo `creadores`. La de YouTube sí se puede enlazar (`i.ytimg.com`, sale del
++  ID del vídeo y no caduca). Y la función solo baja de los servidores de fotos de cada red
++  (`imagenPermitida`), para no servir de puente a cualquier dirección.
+diff --git a/novedades.json b/novedades.json
+index 12e75410..3ea073d3 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,8 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2026-12-16", "tipo": "mejora", "texto": "Si cuelgas un post con PokeDoc sin portada, ahora coge la del propio post de Instagram, TikTok, YouTube o X. Y los que ya tenías sin portada la cogen solos al abrir tu perfil.", "enlace": "/creadores" },
++    { "fecha": "2026-12-16", "tipo": "mejora", "texto": "En el perfil de otra persona, las cartas que da y busca enseñan sus idiomas con banderas, como en el Mercado. Y desde Creadores, el perfil se abre por lo que ha hecho con PokeDoc.", "enlace": "/creadores" },
+     { "fecha": "2026-12-15", "tipo": "nuevo", "texto": "Marcar que das una carta ya es un toque: en su ficha (también la de Mi colección), junto al corazón, está el botón «La doy». Si tienes varias copias eliges cuáles, y si aún no la tienes la añades ya dándola. También al mantener pulsada una carta.", "enlace": "/mi-coleccion" },
+     { "fecha": "2026-12-15", "tipo": "mejora", "texto": "Los torneos en persona en los que te apuntan al llegar ya no dicen «0/32 plazas» ni ofrecen «Apuntarme»: hasta el día enseñan de cuántos jugadores son, y el mismo día, cuántos hay ya en la sala.", "enlace": "/torneos" },
+     { "fecha": "2026-12-15", "tipo": "arreglo", "texto": "En la ficha de las cartas japonesas, los costes de los ataques, las debilidades y la retirada ya salen con su símbolo de energía.", "enlace": "/cartas" },
+-- 
+2.43.0
+
