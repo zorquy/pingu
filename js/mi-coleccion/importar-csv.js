@@ -264,6 +264,8 @@ export function entradasDe(filas, columnas, { idiomaSiFalta = 'es', origen = nul
       cantidad,
       estado: estadoDe(celda(fila, 'estado')),
       idioma: columnas.idioma === undefined ? idiomaSiFalta : idiomaDe(celda(fila, 'idioma'), idiomaSiFalta),
+      // ¿Lo dice el fichero? (1592) Si no, y la carta acaba en el catálogo japonés, es japonesa.
+      idiomaDelFichero: columnas.idioma !== undefined && Boolean(String(celda(fila, 'idioma')).trim()),
       variante: thc
         ? varianteDeTheHobbyClub(celda(fila, 'variante'))
         : columnas.variante === undefined && /^(1|true|yes|si|sí|x)$/i.test(celda(fila, 'foil').trim()) ? 'reverse' : varianteDe(celda(fila, 'variante')),
@@ -423,7 +425,7 @@ export async function emparejar(entradas, { sets, cartasDeSet, cartaPorId = asyn
       }
     }
     if (!carta) {
-      if (e.idioma === 'ja' && mercado !== 'JP') motivo = 'es japonesa: elige el catálogo Japonés y vuelve a importar el fichero'
+      if (e.idioma === 'ja' && mercado !== 'JP') motivo = 'es japonesa: en «Catálogo», elige «Según el idioma» o «Japonés»'
       perdidas.push({ entrada: e, motivo })
       continue
     }
@@ -452,6 +454,15 @@ export async function emparejar(entradas, { sets, cartasDeSet, cartaPorId = asyn
   }
   return { listas, perdidas }
 }
+
+// En qué catálogo se busca cada línea (1592, Mikel: «tengo tanto español como
+// japonés… sin tener que cambiar la región»). `modo`: 'auto' (por su idioma: la
+// japonesa en el japonés, el resto en el occidental), 'WEST' o 'JP' (todas ahí).
+export const mercadoDeEntrada = (e, modo = 'auto') => (modo === 'WEST' || modo === 'JP' ? modo : e?.idioma === 'ja' ? 'JP' : 'WEST')
+
+// Si en su catálogo no se conoce la expansión (o es japonesa y se buscó en el
+// occidental), se prueba en el otro: un CSV no siempre trae bien el idioma.
+export const merecePorElOtro = (perdida) => /^(no conozco la expansión|es japonesa)/.test(perdida?.motivo || '')
 
 export function juntarLineas(lineas) {
   const porClave = new Map()

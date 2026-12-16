@@ -4,6 +4,25 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-16 (829) — PINGU-Claude (1592 — Importar occidentales y japonesas de una vez)
+
+**Hecho**: lo pidió Mikel por Telegram: «tengo tanto español como japonés… sin tener que
+cambiar la región para importar». El importador de CSV de Mi colección busca cada línea en
+el catálogo de su idioma (la japonesa en el japonés, el resto en el occidental) y, si en el
+suyo no conoce la expansión, la prueba en el otro (sus «Mew · SVF · 005» y «Hatenna · SD ·
+044», que salían «no conozco la expansión»). Selector nuevo «Catálogo»: «Según el idioma»
+(por defecto), «Todo al occidental» o «Todo al japonés». Se guarda cada grupo con su
+mercado, y una carta que acaba en el japonés sin idioma en el fichero queda en japonés.
+De paso: los botones del importador se enganchaban una vez y se quedaban con el catálogo
+de la primera apertura; ahora usan el de cada una.
+
+**Ficheros**: js/mi-coleccion/importar.js, js/mi-coleccion/importar-csv.js, mi-coleccion.html,
+SCHEMA.md, novedades.json, normas/coleccion.md. En `pruebas`: test-tanda-1592-pantalla.mjs;
+1459 con el aviso nuevo.
+
+**Pendiente**: confirmar con Mikel que SVF y SD entran (no he podido mirar desde aquí si
+esas dos expansiones están en el catálogo japonés). Y lo de cursos: 1591 y la F.
+
 ## 2026-12-16 (828) — PINGU-Claude (1590 — El curso de la semana)
 
 **Hecho**: primera parte de la E de «Cursos por temas». Un curso cada lunes con el doble

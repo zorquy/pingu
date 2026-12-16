@@ -55231,6 +55231,21 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1592 — Importar occidentales y japonesas de una vez
+
+`js/mi-coleccion/importar.js` (`analizar`): las entradas se reparten por
+`mercadoDeEntrada(e, modo)` (`modo` = `#mcImpCatalogo`: 'auto' por idioma —'ja' al JP—,
+o 'WEST'/'JP' forzado) y `emparejar` corre una vez por mercado con sus `tcg_sets` y sus
+cartas. En 'auto', las perdidas con `merecePorElOtro` («no conozco la expansión…», «es
+japonesa…») se buscan en el otro mercado. Las listas vuelven al orden del fichero.
+`entradasDe` añade `idiomaDelFichero`; una línea que cae en JP sin él pasa a `idioma: 'ja'`.
+`confirmar` llama a `anadirVarias` por mercado (`l.market`), de 200 en 200.
+
+- `abrirImportar` guarda lo de cada apertura en `abierto` ({ sesion, mercado, alTerminar }):
+  los botones se enganchan una vez y antes se quedaban con el mercado de la primera.
+- El aviso para una japonesa en el occidental ahora dice: «en «Catálogo», elige «Según el
+  idioma» o «Japonés»». El importador de tiendas (`tienda-importar.js`) no cambia.
+
 ## Tanda 1590 — El curso de la semana
 
 `js/curso-semana.js` (puro salvo `leerElegido` y `cursosPublicados`, que reciben el

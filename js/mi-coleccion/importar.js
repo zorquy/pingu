@@ -3,7 +3,7 @@ import { escapeHtml } from '../html.js'
 import { showToast } from '../toast.js'
 import * as datos from './datos.js'
 import { nombreDeCarta } from '../catalogo-series.js'
-import { leerCsv, reconocerColumnas, faltanColumnas, entradasDe, emparejar, exportarCsv, juntarLineas, deseosDeImportar, destinoDe } from './importar-csv.js'
+import { leerCsv, reconocerColumnas, faltanColumnas, entradasDe, emparejar, exportarCsv, juntarLineas, deseosDeImportar, destinoDe, mercadoDeEntrada, merecePorElOtro } from './importar-csv.js'
 import { APPS, pasosDe, perdidasHtml, csvDePerdidas } from './importar-apps.js'
 import { consultaDeTcgdex, idDeTcgdex } from './cardmarket-wants.js'
 
@@ -77,17 +77,51 @@ async function analizar({ mercado }) {
   }
   const entradas = entradasDe(filas.slice(1), columnas, { idiomaSiFalta: $('mcImpIdioma').value, origen })
   estado.textContent = `Buscando ${entradas.length} cartas en el catálogo…`
-  const sets = await setsConCodigo(mercado)
-  nombreDeSet = new Map(sets.map((s) => [s.id, s.name || s.name_en]))
-  emparejado = await emparejar(entradas, {
-    sets,
-    cartasDeSet: (setId) => datos.cartasDeSet(setId, mercado),
-    cartaPorId: async (id) => (await datos.cartasPorIds([id], mercado)).get(id) || null,
+  // Cada línea en el catálogo de su idioma (1592), sin cambiar de región antes:
+  // un CSV con españolas y japonesas entra de una vez. «Catálogo» lo puede forzar.
+  const modo = $('mcImpCatalogo')?.value || 'auto'
+  const setsDe = new Map()
+  const conSets = async (m) => {
+    if (!setsDe.has(m)) setsDe.set(m, await setsConCodigo(m))
+    return setsDe.get(m)
+  }
+  const buscarEn = async (m, lote) => emparejar(lote, {
+    sets: await conSets(m),
+    cartasDeSet: (setId) => datos.cartasDeSet(setId, m),
+    cartaPorId: async (id) => (await datos.cartasPorIds([id], m)).get(id) || null,
     // El id de producto de Cardmarket (1459): el de su export y el de TheHobbyClub.
-    cartasPorCardmarket: (ids) => datos.cartasPorCardmarket(ids, mercado),
-    ataquesDe: (ids) => ataquesEnIngles(ids, mercado),
-    mercado,
+    cartasPorCardmarket: (ids) => datos.cartasPorCardmarket(ids, m),
+    ataquesDe: (ids) => ataquesEnIngles(ids, m),
+    mercado: m,
   })
+  emparejado = { listas: [], perdidas: [] }
+  for (const m of ['WEST', 'JP']) {
+    const lote = entradas.filter((e) => mercadoDeEntrada(e, modo) === m)
+    if (!lote.length) continue
+    const r = await buscarEn(m, lote)
+    emparejado.listas.push(...r.listas)
+    emparejado.perdidas.push(...r.perdidas)
+  }
+  // Las de una expansión que su catálogo no conoce, en el otro (solo en «Según el idioma»).
+  if (modo === 'auto') {
+    const otra = emparejado.perdidas.filter(merecePorElOtro)
+    for (const m of ['WEST', 'JP']) {
+      const lote = otra.filter((p) => mercadoDeEntrada(p.entrada, 'auto') !== m).map((p) => p.entrada)
+      if (!lote.length) continue
+      const r = await buscarEn(m, lote)
+      const halladas = new Set(r.listas.map((l) => l.entrada))
+      emparejado.listas.push(...r.listas)
+      emparejado.perdidas = emparejado.perdidas.filter((p) => !halladas.has(p.entrada))
+    }
+  }
+  // Una carta del catálogo japonés sin idioma en el fichero es japonesa, no del
+  // idioma de «si el fichero no lo dice» (que piensa en las occidentales).
+  for (const l of emparejado.listas) if ((l.linea.market || l.carta.market) === 'JP' && !l.entrada.idiomaDelFichero) l.linea.idioma = 'ja'
+  // En el orden del fichero, como antes.
+  const orden = new Map(entradas.map((e, i) => [e, i]))
+  emparejado.listas.sort((x, y) => orden.get(x.entrada) - orden.get(y.entrada))
+  emparejado.perdidas.sort((x, y) => orden.get(x.entrada) - orden.get(y.entrada))
+  nombreDeSet = new Map([...setsDe.values()].flat().map((s) => [s.id, s.name || s.name_en]))
   emparejado.origen = origen
   estado.textContent = ''
   pintarResumen({ columnas, origen, sinUsar })
@@ -178,12 +212,19 @@ async function confirmar({ sesion, mercado, alTerminar }) {
     const lineas = juntarLineas(aLaColeccion.map((l) => l.linea)).map((l) => (elegido === 'cambio' ? { ...l, cambio: l.cantidad } : l))
     let puestas = 0
     let tachados = 0
-    for (let i = 0; i < lineas.length; i += 200) {
-      const trozo = lineas.slice(i, i + 200)
-      const hechas = await datos.anadirVarias(sesion.user.id, trozo, mercado)
+    // Por catálogo (1592): un fichero puede traer occidentales y japonesas.
+    const trozos = []
+    for (const m of [...new Set(lineas.map((l) => l.market || mercado))]) {
+      const suyas = lineas.filter((l) => (l.market || mercado) === m)
+      for (let i = 0; i < suyas.length; i += 200) trozos.push({ m, trozo: suyas.slice(i, i + 200) })
+    }
+    let hechasYa = 0
+    for (const { m, trozo } of trozos) {
+      const hechas = await datos.anadirVarias(sesion.user.id, trozo, m)
+      hechasYa += trozo.length
       puestas += hechas.length
       tachados += new Set(datos.deseosTachadosPor(hechas).map((f) => f.card_id)).size
-      boton.textContent = `Guardando… ${Math.min(i + 200, lineas.length)} de ${lineas.length}`
+      boton.textContent = `Guardando… ${hechasYa} de ${lineas.length}`
     }
     // Lo que te falta, a «La quiero» (1459), y si se pidió, en su lista.
     let deseos = 0
@@ -255,12 +296,19 @@ function montarApps() {
   })
 }
 
+let abierto = { sesion: null, mercado: 'WEST', alTerminar: null }
+
 // Abre la bandeja de importar. `alTerminar` recarga la colección.
 export function abrirImportar({ sesion, mercado = 'WEST', alTerminar } = {}) {
   const d = $('mcImportarDialogo')
   if (!d) return
   emparejado = null
   sesionAbierta = sesion || null
+  // Lo de ESTA apertura (1592): los botones se enganchan una vez y antes se
+  // quedaban con el catálogo y la sesión de la primera.
+  abierto = { sesion, mercado, alTerminar }
+  const cat = $('mcImpCatalogo')
+  if (cat && !cat.dataset.tocado) cat.value = 'auto'
   montarApps()
   $('mcImpTexto').value = ''
   $('mcImpEstado').textContent = ''
@@ -277,8 +325,10 @@ export function abrirImportar({ sesion, mercado = 'WEST', alTerminar } = {}) {
         showToast(err.message, 'error')
       }
     })
-    $('mcImpAnalizar')?.addEventListener('click', () => analizar({ mercado }).catch((err) => { $('mcImpEstado').textContent = err.message }))
+    $('mcImpAnalizar')?.addEventListener('click', () => analizar({ mercado: abierto.mercado }).catch((err) => { $('mcImpEstado').textContent = err.message }))
     $('mcImpVolver')?.addEventListener('click', () => pintarPaso(1))
+    // Si lo eliges tú, se queda para la próxima vez que abras el importador.
+    $('mcImpCatalogo')?.addEventListener('change', (e) => { e.target.dataset.tocado = '1' })
     // Cambiar «Adónde van» con el resumen delante lo repinta sin releer.
     $('mcImpDestino')?.addEventListener('change', () => {
       if (!emparejado) return
@@ -286,7 +336,7 @@ export function abrirImportar({ sesion, mercado = 'WEST', alTerminar } = {}) {
       if (filas.length) pintarResumen(reconocerColumnas(filas[0]))
       pintarCajaDeListas()
     })
-    $('mcImpConfirmar')?.addEventListener('click', () => confirmar({ sesion, mercado, alTerminar }))
+    $('mcImpConfirmar')?.addEventListener('click', () => confirmar(abierto))
     $('mcImportarCerrar')?.addEventListener('click', () => d.close())
     $('mcImpPerdidas')?.addEventListener('click', (e) => {
       if (!e.target.closest('[data-imp-descargar-perdidas]') || !emparejado?.perdidas?.length) return

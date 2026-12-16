@@ -797,3 +797,9 @@
   Un botón nuevo en una tiene que ir en la otra, o la gente no lo ve donde más mira: la
   1582 puso «La doy» solo en /carta y PINGU no lo encontraba. Lo común va en un módulo
   aparte (`js/la-doy.js`, `js/la-quiero.js`) que usan las dos.
+
+- **El importador busca cada línea en el catálogo de SU idioma** (tanda 1592, Mikel). No
+  se le pide a nadie que cambie de región para importar: `mercadoDeEntrada` reparte y, si
+  no conoce la expansión en el suyo, prueba en el otro. Lo que se guarda lleva el `market`
+  de la carta encontrada, nunca el de la página. Y lo que se engancha una vez en un diálogo
+  que se abre muchas veces lee lo de ESA apertura (`abierto`), no lo de la primera.
