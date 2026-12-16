@@ -3424,6 +3424,12 @@ export const supabase = {
     // nombre sin mayúsculas ni comodines, la reputación y las dos cuentas de la
     // tarjeta de Cambios como las cuenta la web. Con `__SIN_1531__`, la base
     // sin la migración. La de verdad se prueba contra PostgreSQL (test-tanda-1531).
+    // Los totales de cada curso (1585). Sin __FAKE_CIFRAS_CURSOS__, como sin la migración.
+    if (nombre === 'cifras_de_cursos') {
+      const todas = typeof window !== 'undefined' ? window.__FAKE_CIFRAS_CURSOS__ : null
+      if (!todas) return { data: null, error: { code: 'PGRST202', message: 'Could not find the function public.cifras_de_cursos' } }
+      return { data: todas.filter((f) => !args.p_ids || args.p_ids.includes(f.guide_id)), error: null }
+    }
     if (nombre === 'ficha_de_persona') {
       if (typeof window !== 'undefined' && (window.__SIN_1531__ || window.__SIN_1224__)) return { data: null, error: { code: 'PGRST202', message: 'Could not find the function public.ficha_de_persona' } }
       const buscado = String(args.p_usuario || '').trim().toLowerCase()
