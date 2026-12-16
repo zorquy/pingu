@@ -757,6 +757,13 @@
   si otra página quiere darla, calcula lo mismo (todos los cursos publicados del tema,
   hechos) y lo pasa. Y el color de un tema sale de `colorDelTema` (temas-pokemon.js) en
   Cursos y en el aro del perfil: no se copia la tabla de colores.
+- **La vista previa del editor de cursos no guarda nada** (tanda 1593). Es
+  `curso.html?vista=editor` dentro de un marco, y vive de lo que le manda el editor por
+  `postMessage` (`pokedoc-vista-curso`). Con `vistaEditor` no llama a
+  `registrarRespuesta` ni guarda progreso: probar una pregunta en /admin no puede tocar su
+  % de aciertos. Lo nuevo que guarde algo en curso.js mira `vistaEditor` antes. Y el editor
+  cambia la lista de bloques DENTRO del array (`splice`), no la sustituye: el autoguardado
+  y el payload leen esa misma lista.
 - **Ser creador se pide en /creadores/unete, no en Colabora** (tanda 1587). Colabora es
   para echar una mano (noticias, guías, foro…); un enlace nuevo a «hazte creador» va a
   `/creadores/unete`. Lo que la solicitud manda va en `experiencia` con el formato de

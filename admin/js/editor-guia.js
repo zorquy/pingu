@@ -15,6 +15,8 @@ import { inlineIconHtml } from '../../js/content-icon.js'
 import { addXP } from '../../js/gamification.js'
 import { createNotification } from '../../js/notifications.js'
 import { tarjetaDeEnlace, tarjetaCaducada } from '../../js/noticia-compartir.js'
+import { montarEditorVisual } from '../../js/curso-editor-visual.js'
+import { estadisticasDelCurso } from '../../js/curso-datos.js'
 
 const params = new URLSearchParams(window.location.search)
 const guideId = params.get('id')
@@ -162,11 +164,41 @@ function renderRef() {
 
 function renderCourse() {
   renderCourseBlockEditor(document.getElementById('blockEditorList'), courseBlocks, (file) => uploadGuideImage(currentSession.user.id, file))
+  editorVisual().alPintar()
+}
+
+// La tira, la paleta y el móvil (1593). Se monta una vez; la lista de bloques
+// también se repinta sola al quitar o cambiar de tipo un bloque (block-editor.js
+// no llama a renderCourse), así que la tira la vigila con un MutationObserver.
+let visual = null
+function editorVisual() {
+  if (visual) return visual
+  visual = montarEditorVisual({
+    bloques: () => courseBlocks,
+    // Se cambia el contenido y no la lista: el autoguardado y el payload la leen.
+    ponerBloques: (nuevos) => courseBlocks.splice(0, courseBlocks.length, ...nuevos),
+    repintar: () => renderCourse(),
+    guia: () => {
+      const cat = categories.find((c) => String(c.id) === String(document.getElementById('gCategory')?.value))
+      return {
+        title: document.getElementById('gTitle')?.value.trim() || 'Sin título',
+        level: document.getElementById('gLevel')?.value,
+        estimated_mins: Number(document.getElementById('gMins')?.value) || 5,
+        cover_image: coverImageUrl || null,
+        categories: cat ? { slug: cat.slug, name: cat.name, pokemon: cat.pokemon } : null,
+      }
+    },
+  })
+  const lista = document.getElementById('blockEditorList')
+  if (lista) new MutationObserver(() => visual.alPintar()).observe(lista, { childList: true })
+  // El % de aciertos de cada pregunta, si el curso ya está publicado y respondido.
+  if (guideId) estadisticasDelCurso(guideId).then((st) => visual.ponerStats?.(st)).catch(() => {})
+  return visual
 }
 
 async function loadCategoriesAndCollections(selectedCategoryId) {
   const [{ data: cats }, { data: cols }] = await Promise.all([
-    supabase.from('categories').select('id, name').order('order_pos'),
+    supabase.from('categories').select('id, name, slug, pokemon').order('order_pos'),
     supabase.from('guide_collections').select('*').order('created_at'),
   ])
   categories = cats || []

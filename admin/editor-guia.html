@@ -35,6 +35,8 @@
   <link rel="modulepreload" href="/js/gamification.js" />
   <link rel="modulepreload" href="/js/notifications.js" />
   <link rel="modulepreload" href="/js/noticia-compartir.js" />
+  <link rel="modulepreload" href="/js/curso-editor-visual.js" />
+  <link rel="modulepreload" href="/js/curso-datos.js" />
   <link rel="modulepreload" href="/js/espera-prerender.js" />
   <link rel="modulepreload" href="/js/avatar.js" />
   <link rel="modulepreload" href="/js/tienda-puertas.js" />
@@ -53,6 +55,8 @@
   <link rel="modulepreload" href="/js/articulos.js" />
   <link rel="modulepreload" href="/js/compartir-x.js" />
   <link rel="modulepreload" href="/js/redes-marco.js" />
+  <link rel="modulepreload" href="/js/guia-contenido.js" />
+  <link rel="modulepreload" href="/js/curso-juego.js" />
   <link rel="modulepreload" href="/js/tcgdex.js" />
   <link rel="modulepreload" href="/js/carta-ruta.js" />
   <link rel="modulepreload" href="/js/escaneo-carta.js" />
@@ -177,8 +181,19 @@
         <div id="refPreviewPanel" class="editor-ref-preview hidden"></div>
 
         <div id="courseBlockEditorContent" class="hidden">
-          <div id="blockEditorList" class="editor-block-list"></div>
-          <button class="btn-secondary" id="btnAddCourseBlock">+ Añadir bloque</button>
+          <div class="cev">
+            <div class="cev-obra">
+              <div class="cev-cabeza"><b>Pantallas del curso</b><small>Toca una para editarla · arrástrala para moverla</small></div>
+              <div class="cev-tira" id="cevTira" role="toolbar" aria-label="Pantallas del curso"></div>
+              <div class="cev-paleta" id="cevPaleta" aria-label="Añadir una pantalla detrás de la elegida"></div>
+              <div id="blockEditorList" class="editor-block-list"></div>
+              <button class="btn-secondary" id="btnAddCourseBlock">+ Añadir bloque</button>
+            </div>
+            <aside class="cev-movil" aria-label="Vista previa en el móvil">
+              <div class="cev-marco"><iframe id="cevVista" src="/curso.html?vista=editor" title="Vista previa del curso" loading="lazy"></iframe></div>
+              <p class="cev-vista-pie" id="cevVistaPie"></p>
+            </aside>
+          </div>
         </div>
       </section>
     </div>

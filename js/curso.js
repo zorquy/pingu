@@ -68,6 +68,9 @@ let preguntasDeHoy = []
 // Días seguidos de reto, contando hoy (tanda 568). Cero hasta que se guarda.
 let rachaDeHoy = 0
 let modo = 'curso'
+// La vista previa del editor de /admin (1593): pinta lo que le manda el editor
+// y no guarda nada (ni respuestas en las cifras de la pregunta, ni progreso).
+let vistaEditor = false
 
 const stage = document.getElementById('cursoStage')
 const progressFill = document.getElementById('progressFill')
@@ -686,7 +689,7 @@ function resolver(block, acierto) {
   if (!acierto && !repesca && !yaRespondida) encolarRepesca(block, clave)
 
   const idCurso = block.__guideId || guide?.id
-  if (!yaRespondida) registrarRespuesta(idCurso, clave, acierto)
+  if (!yaRespondida && !vistaEditor) registrarRespuesta(idCurso, clave, acierto)
   if (session && clave && idCurso) {
     if (acierto) quitarDelRepaso(session.user.id, idCurso, clave)
     else apuntarParaRepasar(session.user.id, idCurso, clave, block)
@@ -1703,6 +1706,11 @@ async function loadCourse() {
     return
   }
 
+  if (params.get('vista') === 'editor' && window.parent !== window) {
+    esperarAlEditor()
+    return
+  }
+
   const slug = params.get('slug')
   // Sin curso no hay nada que enseñar aquí: a la lista de Aprender (780, LO9).
   if (!slug) {
@@ -1769,11 +1777,34 @@ async function loadCourse() {
   renderBlock(currentIndex)
 }
 
+// El editor manda el curso entero cada vez que cambia algo, y la pantalla elegida.
+function esperarAlEditor() {
+  vistaEditor = true
+  document.documentElement.classList.add('vista-editor')
+  window.addEventListener('message', (e) => {
+    if (e.origin !== location.origin || e.data?.tipo !== 'pokedoc-vista-curso') return
+    const { guide: g, blocks, indice } = e.data
+    if (!Array.isArray(blocks) || !blocks.length) {
+      stage.innerHTML = '<p class="empty-state">Añade una pantalla y la verás aquí.</p>'
+      btnContinue.style.display = 'none'
+      return
+    }
+    guide = { id: null, ...g, blocks }
+    secuencia = blocks.map((b) => ({ ...b }))
+    categorySlug = g?.categories?.slug || null
+    partida = nuevaPartida(secuencia.filter(esPractica).length)
+    currentIndex = Math.max(0, Math.min(Number(indice) || 0, secuencia.length - 1))
+    pintarHud()
+    renderBlock(currentIndex)
+  })
+  window.parent.postMessage({ tipo: 'pokedoc-vista-lista' }, location.origin)
+}
+
 btnContinue.addEventListener('click', () => {
   if (btnContinue.disabled) return
   if (currentIndex < secuencia.length - 1) {
     currentIndex++
-    persistIndex(currentIndex)
+    if (!vistaEditor) persistIndex(currentIndex)
     renderBlock(currentIndex, 'forward')
   }
 })

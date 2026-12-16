@@ -55247,6 +55247,32 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1593 — El editor de cursos que se ve como el curso
+
+`js/curso-editor-visual.js` (`montarEditorVisual`), enganchado en `admin/js/editor-guia.js`
+(`editorVisual()`, se monta una vez y `renderCourse` llama a `alPintar`). En
+`admin/editor-guia.html`, dentro de `#courseBlockEditorContent`: `#cevTira`, `#cevPaleta`,
+la lista de siempre (`#blockEditorList`) y `#cevVista` (iframe a `/curso.html?vista=editor`).
+
+- **La tira**: una `.cev-pantalla[data-cev-i]` por bloque (número, icono y nombre de
+  `COURSE_BLOCK_LABELS`, `textoCorto`). Tocarla elige ese bloque (`.cev-elegido` en su
+  formulario y lo lleva a la vista). Se ordena arrastrando (drag and drop) o con
+  Alt + ← / →; `mover(lista, de, a)` es puro.
+- **El % de aciertos**: `aciertoDe(stats, bloque)` con `estadisticasDelCurso(guideId)` y
+  `claveDePregunta`, solo con `MINIMO_RESPUESTAS` (10) o más; `tonoDeAcierto`: < 40 `mal`,
+  < 60 `regular`. Sale en la tira y en la cabecera del formulario.
+- **La paleta**: `PIEZAS` (Explicar / Preguntar, por `esPractica`) añade una copia de
+  `COURSE_BLOCK_DEFAULTS[tipo]` detrás de la elegida.
+- **El móvil** (≥ 1200 px; en menos quitaría sitio a los formularios): el editor manda
+  `{ tipo: 'pokedoc-vista-curso', guide, blocks, indice }` (con 300 ms de calma al
+  escribir) cuando la vista dice `pokedoc-vista-lista`. curso.js con `?vista=editor`
+  dentro de un marco: `esperarAlEditor()`, `vistaEditor = true`, sin sesión ni consultas,
+  y sin `registrarRespuesta` ni `persistIndex`. `.vista-editor .btn-back` oculto.
+- `renderCourseBlockEditor` repinta la lista sola al quitar o cambiar de tipo un bloque:
+  un `MutationObserver` (childList) de `#blockEditorList` vuelve a pintar la tira.
+- `loadCategoriesAndCollections` pide ahora también `slug` y `pokemon` (la portada de la
+  vista lleva el tema).
+
 ## Tanda 1592 — Importar occidentales y japonesas de una vez
 
 `js/mi-coleccion/importar.js` (`analizar`): las entradas se reparten por

@@ -4,6 +4,24 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-16 (831) — PINGU-Claude (1593 — El editor de cursos que se ve como el curso)
+
+**Hecho**: primera parte de la F de «Cursos por temas». En /admin, editor de una guía →
+Curso interactivo: arriba, la tira con las pantallas del curso en orden (número, icono,
+nombre y lo primero que dice), que se ordena arrastrando o con Alt + flechas; el % de
+aciertos de cada pregunta ya respondida por 10 o más (en rojo por debajo del 40 %), también
+en la cabecera de su formulario; la paleta de piezas con su icono, que añade detrás de la
+elegida; y en pantallas anchas, un móvil al lado con la pantalla elegida tal cual
+(curso.html?vista=editor, que no guarda nada: ni respuestas ni progreso).
+
+**Ficheros**: js/curso-editor-visual.js (nuevo), admin/editor-guia.html,
+admin/js/editor-guia.js, js/curso.js, css/editor-guia.css, css/curso.css, SCHEMA.md,
+novedades.json, normas/comunidad.md. En `pruebas`: test-tanda-1593-pantalla.mjs.
+
+**Pendiente**: el panel /admin → Cursos (1594), con la elección del curso de la semana. El
+editor de guías público (/editor-guia.html, el de quien no es admin) sigue con la lista de
+siempre: los cursos los hace el equipo.
+
 ## 2026-12-16 (830) — PINGU-Claude (1591 — Insignia por tema, diploma y aro)
 
 **Hecho**: segunda parte de la E de «Cursos por temas». Un logro por cada tema de

@@ -1711,3 +1711,6 @@
 .block-reward .curso-siguiente { background: #1a2733; border-color: #26394a; color: #e8eef2; } .block-reward .curso-siguiente small { color: #9fb3bd; }
 .block-reward .reward-desglose, .block-reward .reward-desglose li, .block-reward .reward-record, .block-reward .reward-xp, .block-reward .reward-liga { color: #c4d2da; }
 .block-reward .reward-desglose strong { color: #fff; }
+
+/* Dentro del móvil del editor de /admin (1593): «Salir» no lleva a ningún sitio. */
+.vista-editor .btn-back { visibility: hidden; }
