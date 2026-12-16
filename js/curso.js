@@ -1326,8 +1326,21 @@ function showExplanation(isCorrect, block) {
   explanationEl.classList.remove('hidden')
 }
 
+// ¿Es el curso de la semana? (1590, js/curso-semana.js). Lo elegido en /admin o, si no, el turno.
+async function esElCursoDeLaSemana(id) {
+  const { leerElegido, cursosPublicados, cursoDeLaSemana } = await import('./curso-semana.js')
+  const valor = await leerElegido(supabase)
+  const lista = await cursosPublicados(supabase, esPractica)
+  return cursoDeLaSemana(valor, lista) === id
+}
+const MULTIPLICADOR_SEMANA = 2
+
 async function cerrarYGuardar(resumen) {
-  const xpCurso = guide.xp_reward || 20
+  // El curso de la semana (1590) da el doble: al terminarlo la primera vez y al
+  // subir de medalla. Sin saberlo (sin red), lo normal.
+  const deLaSemana = await esElCursoDeLaSemana(guide.id).catch(() => false)
+  const por = deLaSemana ? MULTIPLICADOR_SEMANA : 1
+  const xpCurso = (guide.xp_reward || 20) * por
   const avisar = (texto) => {
     const warning = document.getElementById('rewardSaveWarning')
     if (warning) {
@@ -1346,7 +1359,7 @@ async function cerrarYGuardar(resumen) {
   const guardada = await guardarPartida(session.user.id, guide.id, resumen, Date.now() - empezadoEn)
 
   const medallaFinal = guardada ? guardada.medal : resumen.medal
-  const ganadoPorMedalla = xpPorMejoraDeMedalla(mejorAnterior?.medal, medallaFinal)
+  const ganadoPorMedalla = xpPorMejoraDeMedalla(mejorAnterior?.medal, medallaFinal) * por
   if (ganadoPorMedalla > 0) {
     try {
       await addXP(session.user.id, ganadoPorMedalla)
@@ -1360,6 +1373,7 @@ async function cerrarYGuardar(resumen) {
     const trozos = []
     if (esPrimeraPartida) trozos.push(`+${xpCurso} XP por terminar el curso`)
     if (ganadoPorMedalla > 0) trozos.push(`+${ganadoPorMedalla} XP por subir a ${NOMBRE_MEDALLA[medallaFinal].toLowerCase()}`)
+    if (trozos.length && deLaSemana) trozos.push('×2 por ser el curso de la semana')
     if (trozos.length) {
       elXp.textContent = trozos.join(' · ')
       elXp.classList.remove('hidden')

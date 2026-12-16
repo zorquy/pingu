@@ -759,3 +759,19 @@
   .ac-seguir .ac-boton { padding: var(--e-sm) var(--e-md); }
 }
 .ap-lupa[hidden] { display: none; }
+
+/* El curso de la semana (1590): arriba de Cursos, en oro sobre el color de su tema. */
+.ac-semana { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 120px; gap: var(--e-lg); align-items: center; margin-bottom: var(--e-md); padding: var(--e-lg) var(--e-xl); overflow: hidden; border: 1px solid color-mix(in srgb, #e4b44a 45%, var(--border)); border-radius: var(--radius-xl); background: radial-gradient(80% 140% at 100% 0%, color-mix(in srgb, #e4b44a 30%, transparent), transparent 60%), linear-gradient(135deg, color-mix(in srgb, var(--c) 35%, #0d2236), #0d1b2a); color: #fff; text-decoration: none; }
+.ac-semana-texto { display: grid; justify-items: start; gap: var(--e-xs); min-width: 0; }
+.ac-semana-chapa { display: inline-flex; align-items: center; gap: var(--e-xs); padding: 2px var(--e-sm); border-radius: var(--radius-pill); background: #e4b44a; color: #2a1d00; font-size: var(--t-xs); font-weight: 800; }
+.ac-semana b { font: 800 var(--t-2xl)/1.1 var(--font-display); }
+.ac-semana small { color: #c4dcec; font-size: var(--t-sm); }
+.ac-semana-boton { margin-top: var(--e-sm); padding: var(--e-sm) var(--e-lg); border-radius: var(--radius-lg); background: #e4b44a; box-shadow: 0 3px 0 #8a6510; color: #2a1d00; font-weight: 800; }
+.ac-semana-portada { display: grid; place-items: center; overflow: hidden; height: 120px; border-radius: var(--radius-lg); background: rgb(255 255 255 / 8%); transform: rotate(4deg); box-shadow: 0 12px 24px rgb(0 0 0 / 40%); }
+.ac-semana-portada img { width: 100%; height: 100%; object-fit: cover; }
+.ac-semana-portada .cu-arte { object-fit: contain; padding: var(--e-sm); }
+@media (max-width: 599px) {
+  .ac-semana { grid-template-columns: minmax(0, 1fr) 84px; padding: var(--e-md); }
+  .ac-semana b { font-size: var(--t-xl); }
+  .ac-semana-portada { height: 96px; }
+}

@@ -78,7 +78,7 @@ export function medalleroHtml(medallas) {
   const jugados = cuenta.oro + cuenta.plata + cuenta.bronce
   if (!jugados) return ''
   const texto = `${cuenta.oro} ${cuenta.oro === 1 ? 'oro' : 'oros'}, ${cuenta.plata} ${cuenta.plata === 1 ? 'plata' : 'platas'} y ${cuenta.bronce} ${cuenta.bronce === 1 ? 'bronce' : 'bronces'} en ${jugados} ${jugados === 1 ? 'curso' : 'cursos'}`
-  return `<a class="medallero" href="/aprender" aria-label="Medallero de los cursos: ${texto}">
+  return `<a class="medallero" href="/aprender?ver=cursos" aria-label="Medallero de los cursos: ${texto}">
     <span class="medallero-titulo">${icons.trophy(14)}</span>
     <span class="medalla-chip medalla-oro">${cuenta.oro}</span>
     <span class="medalla-chip medalla-plata">${cuenta.plata}</span>

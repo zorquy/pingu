@@ -33,6 +33,7 @@
     }
   ],
   "entradas": [
+    { "fecha": "2026-12-16", "tipo": "nuevo", "texto": "Cada semana hay un curso de la semana que da el doble de XP. Lo tienes arriba de Aprender › Cursos, con los días que le quedan.", "enlace": "/aprender?ver=cursos" },
     { "fecha": "2026-12-16", "tipo": "mejora", "texto": "En el ordenador, los retos se ven en grande: la silueta y las cartas mucho más grandes, las respuestas al lado y puedes contestar con las teclas 1, 2, 3 y 4.", "enlace": "/retos" },
     { "fecha": "2026-12-16", "tipo": "nuevo", "texto": "Los cursos tienen su pestaña en Aprender: sigue el que llevas a medias, elige un tema y avanza por su camino de Básico a Avanzado, con tus medallas en cada parada y lo nuevo marcado.", "enlace": "/aprender?ver=cursos" },
     { "fecha": "2026-12-16", "tipo": "nuevo", "texto": "¿Haces contenido de cartas? «Únete como creador» te cuenta qué te damos (el check, tu sitio en Creadores, datos de precios), qué te pedimos, y trae un kit para tus posts y vídeos que puedes descargar. La solicitud se manda desde ahí mismo.", "enlace": "/creadores/unete" },

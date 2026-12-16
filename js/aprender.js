@@ -11,7 +11,8 @@ import { filaDeGuia } from './guia-fila.js'
 import { ponerCifrasDeCursos } from './cursos-cifras.js'
 import { normalizeSearch } from './texto.js'
 import { pokemonDelTema, porqueDelPokemon } from './temas-pokemon.js'
-import { cursosDe, cifrasDeCursosPropias, seguirCursoHtml, mundosHtml, temaHtml, detalleHtml, teTocaDe } from './aprender-cursos.js'
+import { cursosDe, cifrasDeCursosPropias, seguirCursoHtml, mundosHtml, temaHtml, detalleHtml, teTocaDe, semanaHtml } from './aprender-cursos.js'
+import { leerElegido, cursoDeLaSemana, diasQueQuedan } from './curso-semana.js'
 import { cifrasDeCursos } from './cursos-cifras.js'
 import { medallasPorCurso } from './medallero.js'
 
@@ -301,6 +302,7 @@ async function loadCategories(session) {
 
   // ── Cursos (1588) ──
   let medallas = null
+  let elegidoSemana = undefined
   async function montarCursos(slug) {
     pintarAlCambiar = null
     // Sin buscador: los cursos se encuentran por su tema.
@@ -318,7 +320,13 @@ async function loadCategories(session) {
     const cat = temaDeSlug(slug)
     const suyos = cat ? cursos.filter((c) => c.g.category_id === cat.id) : []
     if (!cat || !suyos.length) {
-      list.innerHTML = `${session ? seguirCursoHtml(cursos, progreso, (id) => porId.get(id)) : ''}
+      // El curso de la semana (1590), arriba: lo elegido en /admin o el turno.
+      if (elegidoSemana === undefined) elegidoSemana = await leerElegido(supabase)
+      const idSemana = cursoDeLaSemana(elegidoSemana, cursos.map((c) => ({ id: c.g.id, published_at: c.g.published_at })))
+      const semana = cursos.find((c) => c.g.id === idSemana) || null
+      const cifraSemana = semana ? (await cifrasDeCursos([semana.g.id])).get(semana.g.id) : null
+      list.innerHTML = `${semanaHtml(semana, semana ? porId.get(semana.g.category_id) : null, { cifra: cifraSemana, dias: diasQueQuedan() })}
+        ${session ? seguirCursoHtml(cursos, progreso, (id) => porId.get(id)) : ''}
         <h2 class="ac-sub">Elige un tema</h2>
         ${mundosHtml(categories || [], cursos, Boolean(session))}`
       list.querySelector('.ac-mundos')?.addEventListener('click', (e) => {

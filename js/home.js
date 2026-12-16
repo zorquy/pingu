@@ -299,6 +299,11 @@ async function cargarReto() {
     return
   }
 
+  // A la vez que lo demás (no retrasa los retos): ver `semana`, más abajo.
+  const semanaP = import('./curso-semana.js').then(async (m) => {
+    const v = await m.leerElegido(supabase)
+    return m.elegidoDeLaSemana(v, m.lunesDe()) && v.slug ? v : null
+  }).catch(() => null)
   const [retos, { cuantasParaRepasar }, hoyMod] = await Promise.all([import('./portada-retos.js'), import('./curso-datos.js'), import('./hoy.js').catch(() => null)])
   const datos = hoyMod ? await hoyMod.datosDeHoy(session.user.id) : null
   const [estado, porRepasar, comunidad] = await Promise.all([
@@ -306,12 +311,21 @@ async function cargarReto() {
     datos ? Number(datos.repaso) || 0 : cuantasParaRepasar(session.user.id).catch(() => 0),
     datos ? datos.comunidad || null : retos.comunidadDeHoy().catch(() => null),
   ])
+  // El curso de la semana (1590), al lado del repaso: solo el elegido en /admin
+  // (el turno sale en Aprender, que ya tiene la lista de cursos; aquí costaría
+  // bajarla entera).
+  const semana = await semanaP
   const repaso =
-    porRepasar > 0
+    (porRepasar > 0
       ? `<a class="reto-hoy-repaso tr-repaso" href="/curso.html?reto=repaso">
            ${icons.refreshCw(15)} ${porRepasar} ${porRepasar === 1 ? 'pregunta' : 'preguntas'} por repasar
          </a>`
-      : ''
+      : '') +
+    (semana
+      ? `<a class="reto-hoy-repaso tr-repaso" href="/curso.html?slug=${encodeURIComponent(semana.slug)}">
+           ${icons.zap(15)} Curso de la semana: ${escapeHtml(semana.title || 'juégalo')} · ×2 XP
+         </a>`
+      : '')
   if (!estado) {
     ponerHtml(document.getElementById('retoTarjetas'), heroeReto({
       rotulo: 'Retos de hoy',

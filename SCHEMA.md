@@ -55231,6 +55231,21 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1590 — El curso de la semana
+
+`js/curso-semana.js` (puro salvo `leerElegido` y `cursosPublicados`, que reciben el
+cliente). `site_settings` clave `curso_semana`, valor `{ semana: 'YYYY-MM-DD' (su lunes,
+UTC), guide_id, slug, title }`: vale solo esa semana (`elegidoDeLaSemana`). Sin él,
+`porTurnos(cursos, lunes)`: entre los publicados antes de ese lunes, ordenados por fecha,
+el del índice `round(lunes / 7 días) mod n`.
+
+- **Aprender › Cursos**: `semanaHtml` arriba de todo (lee el ajuste una vez por carga).
+- **curso.js**: `cerrarYGuardar` multiplica por `MULTIPLICADOR_SEMANA` (2) la XP de
+  terminar (primera vez) y la de subir de medalla, y lo dice en `#rewardXp`. `xp_sumar`
+  sigue con su tope por llamada (500) y por día.
+- **Inicio** (home.js, junto al repaso): solo el elegido a mano, que trae slug y título; el
+  turno necesitaría bajar todas las guías con sus bloques, y eso en la portada no.
+
 ## Tanda 1589 — Los retos, grandes en el PC
 
 Tanda D de «Cursos por temas». Cada reto tiene su bloque `@media (min-width: 1100px)` al

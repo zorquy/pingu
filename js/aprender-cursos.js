@@ -194,3 +194,17 @@ export function detalleHtml(c, cat, cifra) {
 
 // Para comparar la mejor medalla (la del perfil usa medallero.js).
 export const pesoDeMedalla = (m) => PESO_MEDALLA[m] || 0
+
+// El curso de la semana (1590): arriba de Cursos, con su portada, el ×2 y los
+// días que le quedan. Si ya lo has hecho, dice tu medalla en vez de «Jugar».
+export function semanaHtml(c, cat, { cifra = null, dias = 7 } = {}) {
+  if (!c) return ''
+  const gente = cifra ? textoDeCompletados(cifra) : ''
+  const datos = [n(c.preguntas, 'pregunta', 'preguntas'), c.mins ? `${c.mins} min` : '', gente, dias === 1 ? 'queda 1 día' : `quedan ${dias} días`].filter(Boolean).join(' · ')
+  return `<a class="ac-semana" href="/curso.html?slug=${encodeURIComponent(c.g.slug)}" style="--c:${colorDelTema(cat)}">
+    <span class="ac-semana-texto"><span class="ac-semana-chapa">${icons.zap(14)} Curso de la semana · ×2 XP</span>
+      <b>${escapeHtml(c.g.title)}</b><small>${escapeHtml(datos)}</small>
+      <span class="ac-semana-boton">${c.medalla ? `Tu medalla: ${NOMBRE_MEDALLA[c.medalla]} · Jugar otra vez` : 'Jugar'}</span></span>
+    <span class="ac-semana-portada">${portadaDe(c.g, cat)}</span>
+  </a>`
+}

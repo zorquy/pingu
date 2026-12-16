@@ -4,6 +4,23 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-16 (828) — PINGU-Claude (1590 — El curso de la semana)
+
+**Hecho**: primera parte de la E de «Cursos por temas». Un curso cada lunes con el doble
+de XP al terminarlo (y al subir de medalla). Lo elige el equipo en /admin → Cursos (llega
+en la F; se guarda en `site_settings`, clave `curso_semana`, sin SQL) o, si nadie lo
+eligió, va por turnos entre los cursos publicados antes de ese lunes (uno nuevo no lo
+cambia a mitad de semana). Sale arriba de Aprender › Cursos (portada, ×2, cuántos lo han
+hecho y los días que le quedan) y, si lo eligió el equipo, en Inicio al lado del repaso.
+Al terminarlo, el final dice «×2 por ser el curso de la semana». El repaso en Inicio y el
+medallero del perfil ya existían: el medallero ahora lleva a la pestaña Cursos.
+
+**Ficheros**: js/curso-semana.js (nuevo), js/curso.js, js/aprender.js, js/aprender-cursos.js,
+css/aprender.css, js/home.js, js/perfil-cabecera.js, SCHEMA.md, novedades.json,
+normas/comunidad.md. En `pruebas`: test-tanda-1590-pantalla.mjs.
+
+**Pendiente**: 1591 (insignia por tema, diploma y aro; con SQL) y la F.
+
 ## 2026-12-16 (827) — PINGU-Claude (1589 — Los retos, grandes en el PC)
 
 **Hecho**: tanda D de «Cursos por temas». Desde 1100 px los retos crecen: ¿Quién es ese

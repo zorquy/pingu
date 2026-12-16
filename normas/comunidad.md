@@ -747,6 +747,11 @@
   cae solo en su tema (`category_id`) y su nivel (`level`): no hay listas que mantener.
   Lo de cursos (seguir, medallas, oros) va en la pestaña Cursos, no en Guías. Y un número
   de gente sale de `cifrasDeCursos` o no sale: nunca un «0» ni un «sé el primero» sin datos.
+- **El curso de la semana sale de UN sitio: `cursoDeLaSemana`** (tanda 1590,
+  `js/curso-semana.js`). Lo elegido en `site_settings.curso_semana` vale solo su semana;
+  sin él, el turno, que mira solo los cursos de antes de ese lunes. Quien lo pinte o dé su
+  XP (Aprender, el curso, Inicio) lo pregunta ahí: dos cálculos distintos acabarían
+  dando el ×2 a un curso y anunciando otro.
 - **Ser creador se pide en /creadores/unete, no en Colabora** (tanda 1587). Colabora es
   para echar una mano (noticias, guías, foro…); un enlace nuevo a «hazte creador» va a
   `/creadores/unete`. Lo que la solicitud manda va en `experiencia` con el formato de
