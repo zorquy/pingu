@@ -27,7 +27,23 @@ async function abrir({ titulo, texto, nombre, imagen }) {
   })
 }
 
+// El diploma de un tema (1591): los logros `cursos_tema` se comparten como
+// diploma, con el tema en grande.
+export const esDeTema = (logro) => logro?.condition?.type === 'cursos_tema'
+export const temaDelLogro = (logro) => String(logro?.title || '').replace(/^[^:]*:\s*/, '').trim()
+export function textoDeDiploma(logro) {
+  return [`🎓 He completado todos los cursos de «${temaDelLogro(logro)}» en PokeDoc`, ENLACE].join('\n')
+}
+
 export function compartirLogro(logro) {
+  if (esDeTema(logro)) {
+    return abrir({
+      titulo: 'Diploma',
+      texto: textoDeDiploma(logro),
+      nombre: `diploma-${String(logro.condition?.tema || 'tema').toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+      imagen: { arriba: 'PokeDoc · cursos', titulo: 'Diploma · tema completado', cuenta: temaDelLogro(logro), detalle: 'Todos los cursos del tema, hechos', seccion: 'aprender' },
+    })
+  }
   return abrir({
     titulo: 'Logro desbloqueado',
     texto: textoDeLogro({ titulo: logro.title, descripcion: logro.description || '' }),

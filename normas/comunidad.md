@@ -752,6 +752,11 @@
   sin él, el turno, que mira solo los cursos de antes de ese lunes. Quien lo pinte o dé su
   XP (Aprender, el curso, Inicio) lo pregunta ahí: dos cálculos distintos acabarían
   dando el ×2 a un curso y anunciando otro.
+- **La insignia de un tema la da el curso al acabar, no cualquier comprobación**
+  (tanda 1591). `cursos_tema` solo vale con `extra.temasCompletos`, que rellena curso.js:
+  si otra página quiere darla, calcula lo mismo (todos los cursos publicados del tema,
+  hechos) y lo pasa. Y el color de un tema sale de `colorDelTema` (temas-pokemon.js) en
+  Cursos y en el aro del perfil: no se copia la tabla de colores.
 - **Ser creador se pide en /creadores/unete, no en Colabora** (tanda 1587). Colabora es
   para echar una mano (noticias, guías, foro…); un enlace nuevo a «hazte creador» va a
   `/creadores/unete`. Lo que la solicitud manda va en `experiencia` con el formato de

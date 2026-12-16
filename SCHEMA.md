@@ -55231,6 +55231,22 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1591 — Insignia por tema, diploma y aro
+
+- **Los logros** (migración 1591): `achievement_definitions` con `id = 'tema_' || slug`,
+  `condition = { type: 'cursos_tema', tema: slug, count: 1 }`, `objetivo` propio, oro y
+  100 XP. Uno por categoría con slug y nombre; `on conflict do update`, así que volver a
+  pasarla añade los temas nuevos.
+- **Cómo se consigue**: `achievementValue` da 1 si `stats.temasCompletos` (de
+  `extra.temasCompletos`) incluye el tema. Solo lo rellena curso.js al acabar un curso
+  (`temasCompletosTrasEste`: los cursos publicados del tema contra tus `user_progress`
+  completados, este incluido). En cualquier otra llamada a `checkAchievements` no se gana
+  ni se pierde.
+- **El diploma**: `compartirLogro` con `esDeTema` → «Diploma · tema completado», el tema en
+  grande y la sección Aprender.
+- **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
+  `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
+
 ## Tanda 1592 — Importar occidentales y japonesas de una vez
 
 `js/mi-coleccion/importar.js` (`analizar`): las entradas se reparten por

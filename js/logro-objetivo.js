@@ -31,6 +31,8 @@ const FRASES = {
   retos_jugados: (n) => `Juega ${n} retos diarios.`,
   carta_primera: () => 'Acierta «¿Qué carta es?» a la primera.',
   carta_aciertos: (n) => `Acierta ${n} cartas en «¿Qué carta es?».`,
+  // Uno por tema (1591): la frase propia va en `objetivo` («Completa todos los cursos de …»).
+  cursos_tema: () => 'Completa todos los cursos de un tema de Aprender.',
   caro_perfectos: (n) => (UNO(n) ? 'Haz cinco de cinco en «¿Más caro o más barato?».' : `Haz ${n} veces cinco de cinco en «¿Más caro o más barato?».`),
 }
 
@@ -91,6 +93,7 @@ export const FAMILIAS = {
 export const TIPOS = [
   { tipo: 'completed_guides_count', etiqueta: 'Cursos completados', familia: 'cursos' },
   { tipo: 'quiz_correct_count', etiqueta: 'Preguntas acertadas en los cursos', familia: 'cursos' },
+  { tipo: 'cursos_tema', etiqueta: 'Todos los cursos de un tema', familia: 'cursos' },
   { tipo: 'total_xp', etiqueta: 'XP total', familia: 'cursos' },
   { tipo: 'forum_posts_count', etiqueta: 'Mensajes en el foro', familia: 'foro' },
   { tipo: 'forum_threads_count', etiqueta: 'Temas abiertos en el foro', familia: 'foro' },

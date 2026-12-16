@@ -4,6 +4,27 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-16 (830) — PINGU-Claude (1591 — Insignia por tema, diploma y aro)
+
+**Hecho**: segunda parte de la E de «Cursos por temas». Un logro por cada tema de
+Aprender («Tema completo: …», oro, +100 XP) al completar TODOS sus cursos: lo comprueba el
+curso al acabar (`temasCompletosTrasEste` → `checkAchievements` con `temasCompletos`, regla
+`cursos_tema`). Al compartirlo sale como diploma (`compartirLogro`, «Diploma · tema
+completado»). Y si lo pones de logro destacado, tu foto del perfil (la tuya y la que ven los
+demás) lleva un aro del color del tema. El color de cada tema vive ahora en
+`temas-pokemon.js` (`colorDelTema`), que usan Cursos y el perfil.
+
+**SQL**: `supabase-migration-1591-insignias-de-temas.sql` (filas en achievement_definitions,
+una por tema; se puede volver a pasar cuando haya un tema nuevo). Sin ella no hay
+insignias y no se rompe nada.
+
+**Ficheros**: js/perfil-aro.js (nuevo), js/curso.js, js/gamification.js, js/logro-objetivo.js,
+js/logro-compartir.js, js/temas-pokemon.js, js/aprender-cursos.js, js/perfil.js, js/usuario.js,
+css/perfil.css, la migración, SCHEMA.md, novedades.json, normas/comunidad.md. En `pruebas`:
+test-tanda-1591.mjs (base) y test-tanda-1591-pantalla.mjs.
+
+**Pendiente**: la F (editor y panel de cursos, con la elección del curso de la semana).
+
 ## 2026-12-16 (829) — PINGU-Claude (1592 — Importar occidentales y japonesas de una vez)
 
 **Hecho**: lo pidió Mikel por Telegram: «tengo tanto español como japonés… sin tener que

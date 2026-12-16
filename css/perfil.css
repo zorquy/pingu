@@ -3024,3 +3024,8 @@ button.foro-act-cifra[aria-pressed='true'] { border-color: var(--g-comunidad, va
 .cpk-ficha-pasos li.hecho { color: var(--success); }
 .cpk-ficha-pasos .link-btn { margin-left: auto; }
 .cpk-ficha .subtext { margin: 0; }
+
+/* El aro del tema (1591): tu logro destacado es el de completar un tema de
+   Aprender, y tu foto lleva su color. Con `outline`, que sigue la curva y no
+   pisa las sombras que ya pone cada tamaño de la foto. */
+.profile-hero-avatar-wrap.con-aro-tema .profile-hero-avatar { outline: 4px solid var(--aro-tema); outline-offset: 3px; }

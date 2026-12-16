@@ -1,7 +1,7 @@
 import { supabase } from './supabase.js'
 import { escapeHtml, getSession, burstConfetti } from './app.js'
 import { guideHasReference, guideHasCourse } from './guia-contenido.js'
-import { markCourseStarted, markCourseCompleted, addXP, incrementQuizCorrect } from './gamification.js'
+import { markCourseStarted, markCourseCompleted, addXP, incrementQuizCorrect, checkAchievements } from './gamification.js'
 import { parseBBCode } from './bbcode.js'
 // El texto de un bloque: el BBCode de siempre y, además, **negrita** (1585), que es
 // como lo escribe mucha gente y como sale a veces de la IA; salía con asteriscos.
@@ -1397,6 +1397,23 @@ async function cerrarYGuardar(resumen) {
     const filas = await clasificacionDeCurso(guide.id)
     tabla.innerHTML = tablaHtml(filas, session.user.id)
   }
+  // ¿Con este se completa su tema? (1591) Entonces, su insignia (los logros
+  // `cursos_tema`, uno por tema; sin la migración no hay ninguno y no pasa nada).
+  void temasCompletosTrasEste()
+    .then((temas) => (temas.length ? checkAchievements(session.user.id, { temasCompletos: temas }) : null))
+    .catch(() => {})
+}
+
+// El tema de esta guía, si ya tienes hechos todos sus cursos (este incluido).
+async function temasCompletosTrasEste() {
+  const slug = guide?.categories?.slug
+  if (!slug || !guide.category_id) return []
+  const { data: delTema } = await supabase.from('guides').select('id, blocks').eq('kind', 'guide').eq('category_id', guide.category_id).not('published_at', 'is', null)
+  const ids = (delTema || []).filter((g) => Array.isArray(g.blocks) && g.blocks.some(esPractica)).map((g) => g.id)
+  if (!ids.length) return []
+  const { data: hechos } = await supabase.from('user_progress').select('guide_id').eq('user_id', session.user.id).eq('status', 'completed').in('guide_id', ids)
+  const tengo = new Set([guide.id, ...(hechos || []).map((h) => h.guide_id)])
+  return ids.every((id) => tengo.has(id)) ? [slug] : []
 }
 
 async function pintarSaltoLiga(ligaAntes) {

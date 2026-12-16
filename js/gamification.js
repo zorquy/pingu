@@ -373,6 +373,9 @@ function achievementValue(condition, stats) {
       return stats.retos?.caroPerfectos || 0
     case 'retos_jugados':
       return stats.retos?.jugados || 0
+    // Todos los cursos de un tema (1591): lo sabe el curso al acabar (`extra.temasCompletos`).
+    case 'cursos_tema':
+      return (stats.temasCompletos || []).includes(condition.tema) ? 1 : 0
     case 'completed_guides_count':
     default:
       return stats.completedCount
@@ -461,6 +464,7 @@ export async function checkAchievements(userId, extra = null) {
     invitado: privado?.referred_by ? 1 : 0,
     coleccion: extra?.coleccion || null,
     retos,
+    temasCompletos: extra?.temasCompletos || [],
     primerosPasos:
       ((leidasCount || 0) > 0 ? 1 : 0) +
       ((completedCount || 0) > 0 ? 1 : 0) +

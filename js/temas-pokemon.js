@@ -30,3 +30,8 @@ export function pokemonDelTema(c) {
 }
 
 export const porqueDelPokemon = (dex) => POKEMON_CON_SENTIDO[dex] || null
+
+// El color de un tema, por su Pokémon (1588, los mundos de Cursos; desde la 1591
+// también el aro del perfil de quien completó el tema). Otro, el acento.
+const COLOR_DEL_POKEMON = { 172: '#2fb47c', 201: '#4f9fd6', 52: '#e4b44a', 142: '#c98a5a', 132: '#f06c9b', 65: '#9b7bff' }
+export const colorDelTema = (c) => COLOR_DEL_POKEMON[pokemonDelTema(c)] || 'var(--acento)'

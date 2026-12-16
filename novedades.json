@@ -33,6 +33,7 @@
     }
   ],
   "entradas": [
+    { "fecha": "2026-12-16", "tipo": "nuevo", "texto": "Completa todos los cursos de un tema de Aprender y te llevas su insignia, con un diploma para compartir. Si la pones de logro destacado, tu foto del perfil lleva un aro del color del tema.", "enlace": "/aprender?ver=cursos" },
     { "fecha": "2026-12-16", "tipo": "mejora", "texto": "Al importar tu colección desde un CSV, las cartas japonesas van solas al catálogo japonés y las demás al occidental: ya no hace falta cambiar de región ni importar dos veces. Y si quieres, puedes elegir mandarlas todas a uno.", "enlace": "/mi-coleccion" },
     { "fecha": "2026-12-16", "tipo": "nuevo", "texto": "Cada semana hay un curso de la semana que da el doble de XP. Lo tienes arriba de Aprender › Cursos, con los días que le quedan.", "enlace": "/aprender?ver=cursos" },
     { "fecha": "2026-12-16", "tipo": "mejora", "texto": "En el ordenador, los retos se ven en grande: la silueta y las cartas mucho más grandes, las respuestas al lado y puedes contestar con las teclas 1, 2, 3 y 4.", "enlace": "/retos" },

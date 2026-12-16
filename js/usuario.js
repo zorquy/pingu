@@ -103,6 +103,8 @@ async function loadHeader() {
 
   const achievements = await logros
   const showcase = achievements.find((a) => a.id === profile.showcase_achievement)
+  // El aro del tema en su foto (1591), si su destacado es el de completar un tema.
+  import('./perfil-aro.js').then((m) => m.ponerAroDeTema(document.getElementById('heroAvatarWrap'), showcase)).catch(() => {})
 
   document.getElementById('heroInfo').innerHTML = `
     <!-- El nombre es el <h1> de la página desde la tanda 313: era

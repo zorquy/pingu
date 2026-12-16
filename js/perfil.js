@@ -131,6 +131,8 @@ async function loadAchievements(profile) {
     cifras: { total_xp: profile?.total_xp, approved_guides_count: guiasAprobadas },
   })).catch(() => {})
   const destacado = achievementsCache.find((a) => a.id === profile?.showcase_achievement)
+  // El aro del tema en tu foto (1591), si el destacado es el de completar un tema.
+  import('./perfil-aro.js').then((m) => m.ponerAroDeTema(document.getElementById('heroAvatarWrap'), destacado)).catch(() => {})
   const linea = document.getElementById('logroDestacado')
   if (linea) {
     linea.hidden = false

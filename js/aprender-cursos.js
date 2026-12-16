@@ -7,14 +7,12 @@
 import { escapeHtml } from './html.js'
 import { icons } from './icons.js'
 import { esPractica } from './guia-contenido.js'
-import { pokemonDelTema } from './temas-pokemon.js'
+import { pokemonDelTema, colorDelTema } from './temas-pokemon.js'
 import { artePokemonHtml } from './arte-pokemon.js'
 import { textoDeCompletados } from './cursos-cifras.js'
 
-// El color de cada mundo, por su Pokémon (los seis de temas-pokemon.js); un
-// tema con otro Pokémon o sin él lleva el acento de la sección.
-const COLOR_DEL_POKEMON = { 172: '#2fb47c', 201: '#4f9fd6', 52: '#e4b44a', 142: '#c98a5a', 132: '#f06c9b', 65: '#9b7bff' }
-export const colorDelTema = (c) => COLOR_DEL_POKEMON[pokemonDelTema(c)] || 'var(--acento)'
+// El color de cada mundo, por su Pokémon: vive en temas-pokemon.js (1591, lo usa el perfil).
+export { colorDelTema }
 
 export const NIVELES = [['beginner', 'Básico'], ['intermediate', 'Intermedio'], ['advanced', 'Avanzado']]
 const ORDEN_NIVEL = Object.fromEntries(NIVELES.map(([k], i) => [k, i]))
