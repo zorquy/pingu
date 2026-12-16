@@ -1,7 +1,7 @@
 From 7c8f7813dd671ed0afe07c7db84d050116549dce Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 16 Dec 2026 16:02:32 +0000
-Subject: [PATCH 1/4] =?UTF-8?q?1588:=20la=20pesta=C3=B1a=20Cursos=20de=20A?=
+Subject: [PATCH 1/5] =?UTF-8?q?1588:=20la=20pesta=C3=B1a=20Cursos=20de=20A?=
  =?UTF-8?q?prender,=20con=20los=20temas=20como=20mundos?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -1001,7 +1001,7 @@ index 24d08047..7160224a 100644
 From 8bb1e8458cd63799fcb46ceecafce299d02db79c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 16 Dec 2026 16:13:12 +0000
-Subject: [PATCH 2/4] 1589: los retos, grandes en el PC y con teclas
+Subject: [PATCH 2/5] 1589: los retos, grandes en el PC y con teclas
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -1301,7 +1301,7 @@ index 53fdc6f4..cdcb6201 100644
 From 27bf07068c9ccbc33a50bb1501008efe41d7abdb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 16 Dec 2026 16:24:05 +0000
-Subject: [PATCH 3/4] 1590: el curso de la semana, con el doble de XP
+Subject: [PATCH 3/5] 1590: el curso de la semana, con el doble de XP
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -1677,7 +1677,7 @@ index d5494952..5898a09b 100644
 From cc076947c55b6c9ca15ed7d4009d488ddf2ea489 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 16 Dec 2026 19:23:06 +0000
-Subject: [PATCH 4/4] 1592: importar occidentales y japonesas de una vez
+Subject: [PATCH 4/5] 1592: importar occidentales y japonesas de una vez
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -1979,6 +1979,376 @@ index 5898a09b..be64259f 100644
      { "fecha": "2026-12-16", "tipo": "nuevo", "texto": "Cada semana hay un curso de la semana que da el doble de XP. Lo tienes arriba de Aprender › Cursos, con los días que le quedan.", "enlace": "/aprender?ver=cursos" },
      { "fecha": "2026-12-16", "tipo": "mejora", "texto": "En el ordenador, los retos se ven en grande: la silueta y las cartas mucho más grandes, las respuestas al lado y puedes contestar con las teclas 1, 2, 3 y 4.", "enlace": "/retos" },
      { "fecha": "2026-12-16", "tipo": "nuevo", "texto": "Los cursos tienen su pestaña en Aprender: sigue el que llevas a medias, elige un tema y avanza por su camino de Básico a Avanzado, con tus medallas en cada parada y lo nuevo marcado.", "enlace": "/aprender?ver=cursos" },
+-- 
+2.43.0
+
+
+From c5537be59177882887b634ab1a33e9b77af9d0bd Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 16 Dec 2026 21:27:51 +0000
+Subject: [PATCH 5/5] 1591: insignia por tema, diploma y aro en la foto
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Completar todos los cursos de un tema da su logro (cursos_tema, uno por
+tema, por la migración 1591), que se comparte como diploma. Puesto de
+destacado, la foto del perfil lleva un aro del color del tema.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                                   | 21 ++++++++++++++
+ SCHEMA.md                                     | 16 +++++++++++
+ css/perfil.css                                |  5 ++++
+ js/aprender-cursos.js                         |  8 ++----
+ js/curso.js                                   | 19 ++++++++++++-
+ js/gamification.js                            |  4 +++
+ js/logro-compartir.js                         | 16 +++++++++++
+ js/logro-objetivo.js                          |  3 ++
+ js/perfil-aro.js                              | 23 +++++++++++++++
+ js/perfil.js                                  |  2 ++
+ js/temas-pokemon.js                           |  5 ++++
+ js/usuario.js                                 |  2 ++
+ normas/comunidad.md                           |  5 ++++
+ novedades.json                                |  1 +
+ ...base-migration-1591-insignias-de-temas.sql | 28 +++++++++++++++++++
+ 15 files changed, 152 insertions(+), 6 deletions(-)
+ create mode 100644 js/perfil-aro.js
+ create mode 100644 supabase-migration-1591-insignias-de-temas.sql
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 91cc451c..3e2ecedb 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,27 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-16 (830) — PINGU-Claude (1591 — Insignia por tema, diploma y aro)
++
++**Hecho**: segunda parte de la E de «Cursos por temas». Un logro por cada tema de
++Aprender («Tema completo: …», oro, +100 XP) al completar TODOS sus cursos: lo comprueba el
++curso al acabar (`temasCompletosTrasEste` → `checkAchievements` con `temasCompletos`, regla
++`cursos_tema`). Al compartirlo sale como diploma (`compartirLogro`, «Diploma · tema
++completado»). Y si lo pones de logro destacado, tu foto del perfil (la tuya y la que ven los
++demás) lleva un aro del color del tema. El color de cada tema vive ahora en
++`temas-pokemon.js` (`colorDelTema`), que usan Cursos y el perfil.
++
++**SQL**: `supabase-migration-1591-insignias-de-temas.sql` (filas en achievement_definitions,
++una por tema; se puede volver a pasar cuando haya un tema nuevo). Sin ella no hay
++insignias y no se rompe nada.
++
++**Ficheros**: js/perfil-aro.js (nuevo), js/curso.js, js/gamification.js, js/logro-objetivo.js,
++js/logro-compartir.js, js/temas-pokemon.js, js/aprender-cursos.js, js/perfil.js, js/usuario.js,
++css/perfil.css, la migración, SCHEMA.md, novedades.json, normas/comunidad.md. En `pruebas`:
++test-tanda-1591.mjs (base) y test-tanda-1591-pantalla.mjs.
++
++**Pendiente**: la F (editor y panel de cursos, con la elección del curso de la semana).
++
+ ## 2026-12-16 (829) — PINGU-Claude (1592 — Importar occidentales y japonesas de una vez)
+ 
+ **Hecho**: lo pidió Mikel por Telegram: «tengo tanto español como japonés… sin tener que
+diff --git a/SCHEMA.md b/SCHEMA.md
+index a607cd4a..ca829c8b 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55231,6 +55231,22 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
+ canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
+ jugadores con la migración 1438 en el PostgreSQL local.
+ 
++## Tanda 1591 — Insignia por tema, diploma y aro
++
++- **Los logros** (migración 1591): `achievement_definitions` con `id = 'tema_' || slug`,
++  `condition = { type: 'cursos_tema', tema: slug, count: 1 }`, `objetivo` propio, oro y
++  100 XP. Uno por categoría con slug y nombre; `on conflict do update`, así que volver a
++  pasarla añade los temas nuevos.
++- **Cómo se consigue**: `achievementValue` da 1 si `stats.temasCompletos` (de
++  `extra.temasCompletos`) incluye el tema. Solo lo rellena curso.js al acabar un curso
++  (`temasCompletosTrasEste`: los cursos publicados del tema contra tus `user_progress`
++  completados, este incluido). En cualquier otra llamada a `checkAchievements` no se gana
++  ni se pierde.
++- **El diploma**: `compartirLogro` con `esDeTema` → «Diploma · tema completado», el tema en
++  grande y la sección Aprender.
++- **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
++  `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
++
+ ## Tanda 1592 — Importar occidentales y japonesas de una vez
+ 
+ `js/mi-coleccion/importar.js` (`analizar`): las entradas se reparten por
+diff --git a/css/perfil.css b/css/perfil.css
+index ccd66e93..a0278462 100644
+--- a/css/perfil.css
++++ b/css/perfil.css
+@@ -3024,3 +3024,8 @@ button.foro-act-cifra[aria-pressed='true'] { border-color: var(--g-comunidad, va
+ .cpk-ficha-pasos li.hecho { color: var(--success); }
+ .cpk-ficha-pasos .link-btn { margin-left: auto; }
+ .cpk-ficha .subtext { margin: 0; }
++
++/* El aro del tema (1591): tu logro destacado es el de completar un tema de
++   Aprender, y tu foto lleva su color. Con `outline`, que sigue la curva y no
++   pisa las sombras que ya pone cada tamaño de la foto. */
++.profile-hero-avatar-wrap.con-aro-tema .profile-hero-avatar { outline: 4px solid var(--aro-tema); outline-offset: 3px; }
+diff --git a/js/aprender-cursos.js b/js/aprender-cursos.js
+index 764c9f9f..58bcbdc9 100644
+--- a/js/aprender-cursos.js
++++ b/js/aprender-cursos.js
+@@ -7,14 +7,12 @@
+ import { escapeHtml } from './html.js'
+ import { icons } from './icons.js'
+ import { esPractica } from './guia-contenido.js'
+-import { pokemonDelTema } from './temas-pokemon.js'
++import { pokemonDelTema, colorDelTema } from './temas-pokemon.js'
+ import { artePokemonHtml } from './arte-pokemon.js'
+ import { textoDeCompletados } from './cursos-cifras.js'
+ 
+-// El color de cada mundo, por su Pokémon (los seis de temas-pokemon.js); un
+-// tema con otro Pokémon o sin él lleva el acento de la sección.
+-const COLOR_DEL_POKEMON = { 172: '#2fb47c', 201: '#4f9fd6', 52: '#e4b44a', 142: '#c98a5a', 132: '#f06c9b', 65: '#9b7bff' }
+-export const colorDelTema = (c) => COLOR_DEL_POKEMON[pokemonDelTema(c)] || 'var(--acento)'
++// El color de cada mundo, por su Pokémon: vive en temas-pokemon.js (1591, lo usa el perfil).
++export { colorDelTema }
+ 
+ export const NIVELES = [['beginner', 'Básico'], ['intermediate', 'Intermedio'], ['advanced', 'Avanzado']]
+ const ORDEN_NIVEL = Object.fromEntries(NIVELES.map(([k], i) => [k, i]))
+diff --git a/js/curso.js b/js/curso.js
+index dfa024d2..a8b4aaa1 100644
+--- a/js/curso.js
++++ b/js/curso.js
+@@ -1,7 +1,7 @@
+ import { supabase } from './supabase.js'
+ import { escapeHtml, getSession, burstConfetti } from './app.js'
+ import { guideHasReference, guideHasCourse } from './guia-contenido.js'
+-import { markCourseStarted, markCourseCompleted, addXP, incrementQuizCorrect } from './gamification.js'
++import { markCourseStarted, markCourseCompleted, addXP, incrementQuizCorrect, checkAchievements } from './gamification.js'
+ import { parseBBCode } from './bbcode.js'
+ // El texto de un bloque: el BBCode de siempre y, además, **negrita** (1585), que es
+ // como lo escribe mucha gente y como sale a veces de la IA; salía con asteriscos.
+@@ -1397,6 +1397,23 @@ async function cerrarYGuardar(resumen) {
+     const filas = await clasificacionDeCurso(guide.id)
+     tabla.innerHTML = tablaHtml(filas, session.user.id)
+   }
++  // ¿Con este se completa su tema? (1591) Entonces, su insignia (los logros
++  // `cursos_tema`, uno por tema; sin la migración no hay ninguno y no pasa nada).
++  void temasCompletosTrasEste()
++    .then((temas) => (temas.length ? checkAchievements(session.user.id, { temasCompletos: temas }) : null))
++    .catch(() => {})
++}
++
++// El tema de esta guía, si ya tienes hechos todos sus cursos (este incluido).
++async function temasCompletosTrasEste() {
++  const slug = guide?.categories?.slug
++  if (!slug || !guide.category_id) return []
++  const { data: delTema } = await supabase.from('guides').select('id, blocks').eq('kind', 'guide').eq('category_id', guide.category_id).not('published_at', 'is', null)
++  const ids = (delTema || []).filter((g) => Array.isArray(g.blocks) && g.blocks.some(esPractica)).map((g) => g.id)
++  if (!ids.length) return []
++  const { data: hechos } = await supabase.from('user_progress').select('guide_id').eq('user_id', session.user.id).eq('status', 'completed').in('guide_id', ids)
++  const tengo = new Set([guide.id, ...(hechos || []).map((h) => h.guide_id)])
++  return ids.every((id) => tengo.has(id)) ? [slug] : []
+ }
+ 
+ async function pintarSaltoLiga(ligaAntes) {
+diff --git a/js/gamification.js b/js/gamification.js
+index 094a7e5e..801935f6 100644
+--- a/js/gamification.js
++++ b/js/gamification.js
+@@ -373,6 +373,9 @@ function achievementValue(condition, stats) {
+       return stats.retos?.caroPerfectos || 0
+     case 'retos_jugados':
+       return stats.retos?.jugados || 0
++    // Todos los cursos de un tema (1591): lo sabe el curso al acabar (`extra.temasCompletos`).
++    case 'cursos_tema':
++      return (stats.temasCompletos || []).includes(condition.tema) ? 1 : 0
+     case 'completed_guides_count':
+     default:
+       return stats.completedCount
+@@ -461,6 +464,7 @@ export async function checkAchievements(userId, extra = null) {
+     invitado: privado?.referred_by ? 1 : 0,
+     coleccion: extra?.coleccion || null,
+     retos,
++    temasCompletos: extra?.temasCompletos || [],
+     primerosPasos:
+       ((leidasCount || 0) > 0 ? 1 : 0) +
+       ((completedCount || 0) > 0 ? 1 : 0) +
+diff --git a/js/logro-compartir.js b/js/logro-compartir.js
+index b21f3cd2..847f3baf 100644
+--- a/js/logro-compartir.js
++++ b/js/logro-compartir.js
+@@ -27,7 +27,23 @@ async function abrir({ titulo, texto, nombre, imagen }) {
+   })
+ }
+ 
++// El diploma de un tema (1591): los logros `cursos_tema` se comparten como
++// diploma, con el tema en grande.
++export const esDeTema = (logro) => logro?.condition?.type === 'cursos_tema'
++export const temaDelLogro = (logro) => String(logro?.title || '').replace(/^[^:]*:\s*/, '').trim()
++export function textoDeDiploma(logro) {
++  return [`🎓 He completado todos los cursos de «${temaDelLogro(logro)}» en PokeDoc`, ENLACE].join('\n')
++}
++
+ export function compartirLogro(logro) {
++  if (esDeTema(logro)) {
++    return abrir({
++      titulo: 'Diploma',
++      texto: textoDeDiploma(logro),
++      nombre: `diploma-${String(logro.condition?.tema || 'tema').toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
++      imagen: { arriba: 'PokeDoc · cursos', titulo: 'Diploma · tema completado', cuenta: temaDelLogro(logro), detalle: 'Todos los cursos del tema, hechos', seccion: 'aprender' },
++    })
++  }
+   return abrir({
+     titulo: 'Logro desbloqueado',
+     texto: textoDeLogro({ titulo: logro.title, descripcion: logro.description || '' }),
+diff --git a/js/logro-objetivo.js b/js/logro-objetivo.js
+index 0960ac2c..022d05c9 100644
+--- a/js/logro-objetivo.js
++++ b/js/logro-objetivo.js
+@@ -31,6 +31,8 @@ const FRASES = {
+   retos_jugados: (n) => `Juega ${n} retos diarios.`,
+   carta_primera: () => 'Acierta «¿Qué carta es?» a la primera.',
+   carta_aciertos: (n) => `Acierta ${n} cartas en «¿Qué carta es?».`,
++  // Uno por tema (1591): la frase propia va en `objetivo` («Completa todos los cursos de …»).
++  cursos_tema: () => 'Completa todos los cursos de un tema de Aprender.',
+   caro_perfectos: (n) => (UNO(n) ? 'Haz cinco de cinco en «¿Más caro o más barato?».' : `Haz ${n} veces cinco de cinco en «¿Más caro o más barato?».`),
+ }
+ 
+@@ -91,6 +93,7 @@ export const FAMILIAS = {
+ export const TIPOS = [
+   { tipo: 'completed_guides_count', etiqueta: 'Cursos completados', familia: 'cursos' },
+   { tipo: 'quiz_correct_count', etiqueta: 'Preguntas acertadas en los cursos', familia: 'cursos' },
++  { tipo: 'cursos_tema', etiqueta: 'Todos los cursos de un tema', familia: 'cursos' },
+   { tipo: 'total_xp', etiqueta: 'XP total', familia: 'cursos' },
+   { tipo: 'forum_posts_count', etiqueta: 'Mensajes en el foro', familia: 'foro' },
+   { tipo: 'forum_threads_count', etiqueta: 'Temas abiertos en el foro', familia: 'foro' },
+diff --git a/js/perfil-aro.js b/js/perfil-aro.js
+new file mode 100644
+index 00000000..a0bfdba7
+--- /dev/null
++++ b/js/perfil-aro.js
+@@ -0,0 +1,23 @@
++// El aro del tema (1591, «Cursos por temas»): si tu logro destacado es el de
++// completar un tema (`cursos_tema`), tu foto del perfil lleva un aro de su
++// color. Sin columna nueva: lo dice el logro que eliges destacar.
++import { colorDelTema } from './temas-pokemon.js'
++
++export function aroDeLogro(logro) {
++  if (logro?.condition?.type !== 'cursos_tema') return null
++  const tema = String(logro.title || '').replace(/^[^:]*:\s*/, '').trim()
++  return { color: colorDelTema({ name: tema, slug: logro.condition.tema }), tema }
++}
++
++export function ponerAroDeTema(caja, logro) {
++  if (!caja) return
++  const aro = aroDeLogro(logro)
++  caja.classList.toggle('con-aro-tema', Boolean(aro))
++  if (aro) {
++    caja.style.setProperty('--aro-tema', aro.color)
++    caja.title = `Completó todos los cursos de «${aro.tema}»`
++  } else {
++    caja.style.removeProperty('--aro-tema')
++    caja.removeAttribute('title')
++  }
++}
+diff --git a/js/perfil.js b/js/perfil.js
+index dda7280a..dc6ce143 100644
+--- a/js/perfil.js
++++ b/js/perfil.js
+@@ -131,6 +131,8 @@ async function loadAchievements(profile) {
+     cifras: { total_xp: profile?.total_xp, approved_guides_count: guiasAprobadas },
+   })).catch(() => {})
+   const destacado = achievementsCache.find((a) => a.id === profile?.showcase_achievement)
++  // El aro del tema en tu foto (1591), si el destacado es el de completar un tema.
++  import('./perfil-aro.js').then((m) => m.ponerAroDeTema(document.getElementById('heroAvatarWrap'), destacado)).catch(() => {})
+   const linea = document.getElementById('logroDestacado')
+   if (linea) {
+     linea.hidden = false
+diff --git a/js/temas-pokemon.js b/js/temas-pokemon.js
+index a5a39f3c..707476b5 100644
+--- a/js/temas-pokemon.js
++++ b/js/temas-pokemon.js
+@@ -30,3 +30,8 @@ export function pokemonDelTema(c) {
+ }
+ 
+ export const porqueDelPokemon = (dex) => POKEMON_CON_SENTIDO[dex] || null
++
++// El color de un tema, por su Pokémon (1588, los mundos de Cursos; desde la 1591
++// también el aro del perfil de quien completó el tema). Otro, el acento.
++const COLOR_DEL_POKEMON = { 172: '#2fb47c', 201: '#4f9fd6', 52: '#e4b44a', 142: '#c98a5a', 132: '#f06c9b', 65: '#9b7bff' }
++export const colorDelTema = (c) => COLOR_DEL_POKEMON[pokemonDelTema(c)] || 'var(--acento)'
+diff --git a/js/usuario.js b/js/usuario.js
+index 6f78ebad..af319a9a 100644
+--- a/js/usuario.js
++++ b/js/usuario.js
+@@ -103,6 +103,8 @@ async function loadHeader() {
+ 
+   const achievements = await logros
+   const showcase = achievements.find((a) => a.id === profile.showcase_achievement)
++  // El aro del tema en su foto (1591), si su destacado es el de completar un tema.
++  import('./perfil-aro.js').then((m) => m.ponerAroDeTema(document.getElementById('heroAvatarWrap'), showcase)).catch(() => {})
+ 
+   document.getElementById('heroInfo').innerHTML = `
+     <!-- El nombre es el <h1> de la página desde la tanda 313: era
+diff --git a/normas/comunidad.md b/normas/comunidad.md
+index c9dbce12..785f24be 100644
+--- a/normas/comunidad.md
++++ b/normas/comunidad.md
+@@ -752,6 +752,11 @@
+   sin él, el turno, que mira solo los cursos de antes de ese lunes. Quien lo pinte o dé su
+   XP (Aprender, el curso, Inicio) lo pregunta ahí: dos cálculos distintos acabarían
+   dando el ×2 a un curso y anunciando otro.
++- **La insignia de un tema la da el curso al acabar, no cualquier comprobación**
++  (tanda 1591). `cursos_tema` solo vale con `extra.temasCompletos`, que rellena curso.js:
++  si otra página quiere darla, calcula lo mismo (todos los cursos publicados del tema,
++  hechos) y lo pasa. Y el color de un tema sale de `colorDelTema` (temas-pokemon.js) en
++  Cursos y en el aro del perfil: no se copia la tabla de colores.
+ - **Ser creador se pide en /creadores/unete, no en Colabora** (tanda 1587). Colabora es
+   para echar una mano (noticias, guías, foro…); un enlace nuevo a «hazte creador» va a
+   `/creadores/unete`. Lo que la solicitud manda va en `experiencia` con el formato de
+diff --git a/novedades.json b/novedades.json
+index be64259f..6e8d9bf2 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,7 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2026-12-16", "tipo": "nuevo", "texto": "Completa todos los cursos de un tema de Aprender y te llevas su insignia, con un diploma para compartir. Si la pones de logro destacado, tu foto del perfil lleva un aro del color del tema.", "enlace": "/aprender?ver=cursos" },
+     { "fecha": "2026-12-16", "tipo": "mejora", "texto": "Al importar tu colección desde un CSV, las cartas japonesas van solas al catálogo japonés y las demás al occidental: ya no hace falta cambiar de región ni importar dos veces. Y si quieres, puedes elegir mandarlas todas a uno.", "enlace": "/mi-coleccion" },
+     { "fecha": "2026-12-16", "tipo": "nuevo", "texto": "Cada semana hay un curso de la semana que da el doble de XP. Lo tienes arriba de Aprender › Cursos, con los días que le quedan.", "enlace": "/aprender?ver=cursos" },
+     { "fecha": "2026-12-16", "tipo": "mejora", "texto": "En el ordenador, los retos se ven en grande: la silueta y las cartas mucho más grandes, las respuestas al lado y puedes contestar con las teclas 1, 2, 3 y 4.", "enlace": "/retos" },
+diff --git a/supabase-migration-1591-insignias-de-temas.sql b/supabase-migration-1591-insignias-de-temas.sql
+new file mode 100644
+index 00000000..0ec76181
+--- /dev/null
++++ b/supabase-migration-1591-insignias-de-temas.sql
+@@ -0,0 +1,28 @@
++-- Tanda 1591 — Insignia por tema («Cursos por temas», los motivos para hacer cursos).
++-- Un logro por cada tema de Aprender: se consigue al completar TODOS sus cursos.
++-- Lo comprueba la web al acabar un curso (`cursos_tema` en js/gamification.js),
++-- y si lo pones de logro destacado, tu foto del perfil lleva el aro de su color.
++-- Se puede ejecutar dos veces: un tema nuevo saca su logro al volver a pasarla.
++-- Sin tablas nuevas ni funciones: solo filas en achievement_definitions.
++
++insert into public.achievement_definitions (id, title, description, emoji, rarity, xp_reward, is_active, condition, objetivo)
++select
++  'tema_' || c.slug,
++  'Tema completo: ' || c.name,
++  'Completaste todos los cursos de «' || c.name || '».',
++  'graduationCap',
++  'gold',
++  100,
++  true,
++  jsonb_build_object('type', 'cursos_tema', 'tema', c.slug, 'count', 1),
++  'Completa todos los cursos de «' || c.name || '».'
++from public.categories c
++where coalesce(trim(c.slug), '') <> '' and coalesce(trim(c.name), '') <> ''
++on conflict (id) do update set
++  title = excluded.title,
++  description = excluded.description,
++  emoji = excluded.emoji,
++  rarity = excluded.rarity,
++  xp_reward = excluded.xp_reward,
++  condition = excluded.condition,
++  objetivo = excluded.objetivo;
 -- 
 2.43.0
 
