@@ -4,6 +4,24 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-16 (824) — PINGU-Claude (1586 — El curso, como un juego)
+
+**Hecho**: tanda B de «Cursos por temas». El primer gancho de un curso es su PORTADA:
+la portada de la guía (o el Pokémon de su tema), título, preguntas, minutos, nivel, las
+tres medallas, cuántos lo han completado y «Sale de la guía». Sin «Anterior». Opciones
+grandes y numeradas (en el PC, las teclas 1-9 eligen e Intro sigue). Al responder, una
+franja verde o roja abajo con la mascota y el porqué (ya no dentro de la tarjeta). En el
+PC, lo que se lee y las preguntas de elegir van en dos columnas de 1.180 px, con la
+imagen grande a la izquierda. El final: medalla grande y redonda en su color, y el
+siguiente curso del tema (por nivel y fecha, el primero que no has hecho). Solo en modo
+curso; el repaso sigue igual salvo el final. Sin SQL.
+
+**Ficheros**: js/curso-escena.js (nuevo), js/curso.js, css/curso.css, curso.html,
+normas/comunidad.md, SCHEMA.md, novedades.json. En `pruebas`: test-tanda-1586-pantalla.mjs;
+548 (la primera pantalla dice «Empezar») y 1585-pantalla (pulsa #btnContinue).
+
+**Pendiente**: tanda C (la pestaña Cursos con los temas) y D (retos grandes en el PC).
+
 ## 2026-12-16 (823) — PINGU-Claude (1585 — Lecturas y completados, a la vista)
 
 **Hecho**: tanda A de «Cursos por temas». Cada guía dice sus lecturas (`view_count`) en

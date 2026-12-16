@@ -55231,6 +55231,27 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1586 — El curso, como un juego
+
+Tanda B de «Cursos por temas». Todo en `js/curso-escena.js` y solo con `modo === 'curso'`:
+
+- **Portada** (`portadaHtml`): sustituye al primer `hook` (`renderHook`, `b === secuencia[0]`).
+  El botón dice «Empezar». La cifra de completados llega después (`despuesDePintar`,
+  `[data-curso-cifra]`, de la 1585).
+- **Escena** (`conEscena`): en el PC (≥ 1024 px) envuelve el bloque en `.curso-escena` con
+  `.curso-vis` (imagen del bloque, portada de la guía o `pokemonDelTema` de su tema) y
+  `.curso-col`. Van así los de leer (`DE_LEER`) y lo jugable que no es de tablero
+  (`esPractica` y no `DE_TABLERO`). En el móvil solo la portada lleva imagen, arriba.
+- **Franja** (`#cursoFranja` en el pie, `pintarFranja` desde `resolver`): `.bien` o `.mal`,
+  mascota, título y el porqué con el % de la comunidad. La `.quiz-explanation` de dentro se
+  esconde con `.con-franja`. `quitarFranja` al pintar el bloque siguiente.
+- **Sin «Anterior»**: `btnPrevious` siempre escondido.
+- **Teclado**: 1-9 pulsan la opción n de `.quiz-option, .tf-option, .fillblank-option`;
+  Intro, «Continuar».
+- **Final**: `#rewardSiguiente` con `siguienteDelTema` (cursos de la misma categoría, por
+  nivel y fecha, el primero sin `completed`). La medalla, redonda y grande en su color.
+- La guía se pide con `categories(slug, name, pokemon)`.
+
 ## Tanda 1585 — Lecturas y completados, a la vista
 
 Tanda A de «Cursos por temas» (PINGU eligió lo recomendado).

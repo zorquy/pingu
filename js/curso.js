@@ -38,6 +38,8 @@ import { siguienteReto, hechoHoy, siguienteRetoHtml } from './retos-siguiente.js
 import { CLAVE_RETO_LOCAL } from './mi-dia.js'
 import { sonar, vibrar, estallido, comboGrande, mascotaDice, silenciado, alternarSilencio } from './curso-estimulos.js'
 import { clasificacionSemanal } from './liga.js'
+import { conEscena, portadaHtml, franjaHtml, siguienteDelTema, siguienteHtml } from './curso-escena.js'
+import { cifrasDeCursos, textoDeCompletados } from './cursos-cifras.js'
 import { puestoDe, textoSaltoLiga } from './liga-salto.js'
 import {
   registrarRespuesta,
@@ -130,6 +132,10 @@ async function persistIndex(index) {
 }
 
 function renderHook(b) {
+  // El primer gancho de un curso es su portada (1586): lo que te llevas antes de empezar.
+  if (modo === 'curso' && guide && b === secuencia[0]) {
+    return portadaHtml(b, { guide, preguntas: secuencia.filter((x) => esPractica(x) && !x.__repesca).length, hayGuia: guideHasReference(guide) })
+  }
   return `
     <div class="block block-hook">
       <span class="block-emoji">${contentIconHtml(b.emoji, 34, 'sparkles')}</span>
@@ -506,6 +512,7 @@ function renderReward(b) {
       <p class="reward-liga hidden" id="rewardLiga"></p>
       ${!session ? '<p style="color: var(--ice); font-size: var(--t-sm);">Crea una cuenta para guardar tu marca y tu XP.</p>' : ''}
       <p class="reward-save-warning hidden" id="rewardSaveWarning"></p>
+      ${modo === 'curso' ? '<div class="reward-siguiente" id="rewardSiguiente"></div>' : ''}
       <div class="reward-tabla" id="rewardTabla"></div>
       <div class="reward-actions">
         ${
@@ -685,8 +692,66 @@ function resolver(block, acierto) {
     else apuntarParaRepasar(session.user.id, idCurso, clave, block)
   }
 
+  pintarFranja(block, acierto)
   desbloquearContinuar()
 }
+
+// ── La franja de abajo (1586) ──
+// Verde o roja, con la mascota y el porqué, encima de «Continuar». Solo en un curso.
+const franja = document.getElementById('cursoFranja')
+function pintarFranja(block, acierto) {
+  if (modo !== 'curso' || !franja) return
+  const mult = multiplicadorDe(partida?.racha || 0)
+  const titulo = block.__repesca
+    ? (acierto ? '¡Esta vez sí!' : 'Otra vez no…')
+    : acierto ? (partida?.racha >= 2 ? `¡Eso es! Racha ×${mult > 1 ? mult : partida.racha}` : '¡Eso es!') : '¡Casi!'
+  const texto = `${block.explanation || (acierto ? '' : 'Mira la buena en verde: vuelve al final para que la repases.')}${porcentajeComunidad(block)}`.trim()
+  franja.className = `curso-franja ${acierto ? 'bien' : 'mal'}`
+  franja.innerHTML = franjaHtml(acierto, { titulo, texto })
+  document.querySelector('.curso-layout')?.classList.add('con-franja')
+}
+function quitarFranja() {
+  if (!franja) return
+  franja.className = 'curso-franja hidden'
+  franja.innerHTML = ''
+  document.querySelector('.curso-layout')?.classList.remove('con-franja')
+}
+
+// Lo que llega después de pintar: cuántos han hecho el curso en la portada, y el
+// siguiente del tema en el final.
+function despuesDePintar(block) {
+  const hueco = stage.querySelector('[data-curso-cifra]')
+  if (hueco && guide) {
+    cifrasDeCursos([guide.id]).then((m) => {
+      const c = m.get(guide.id)
+      if (c && hueco.isConnected) hueco.textContent = textoDeCompletados(c)
+    })
+  }
+  if (block.type === 'reward' && guide) {
+    siguienteDelTema(supabase, guide, session).then((g) => {
+      const sitio = document.getElementById('rewardSiguiente')
+      if (sitio && g) sitio.innerHTML = siguienteHtml(g)
+    }).catch(() => {})
+  }
+}
+
+// Con el teclado en el PC (1586): 1, 2, 3… eligen y Intro sigue.
+document.addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName || '')) return
+  if (e.key === 'Enter' && !btnContinue.disabled && btnContinue.style.display !== 'none') {
+    if (e.target?.closest?.('button, a')) return
+    e.preventDefault()
+    btnContinue.click()
+    return
+  }
+  const n = Number(e.key)
+  if (!Number.isInteger(n) || n < 1 || n > 9) return
+  const opciones = [...stage.querySelectorAll('.quiz-option, .tf-option, .fillblank-option')].filter((b) => !b.disabled && b.offsetParent !== null)
+  if (opciones[n - 1]) {
+    e.preventDefault()
+    opciones[n - 1].click()
+  }
+})
 
 function setupQuiz(block) {
   stage.querySelectorAll('.quiz-option').forEach((btn) => {
@@ -1489,8 +1554,10 @@ async function setupBlockLogic(block) {
 function renderBlock(index, direction = 'forward') {
   const block = secuencia[index]
   btnContinue.style.display = ''
-  btnContinue.textContent = index === secuencia.length - 1 ? 'Finalizar' : 'Continuar →'
-  btnPrevious.classList.toggle('hidden', index === 0 || block.type === 'reward')
+  btnContinue.textContent = index === secuencia.length - 1 ? 'Finalizar' : modo === 'curso' && index === 0 && block.type === 'hook' ? 'Empezar' : 'Continuar →'
+  // Sin «Anterior» (1586): el curso va hacia delante, como los retos; lo fallado vuelve al final.
+  btnPrevious.classList.add('hidden')
+  quitarFranja()
 
   const outClass = direction === 'forward' ? 'slide-out-left' : 'slide-out-right'
   const inClass = direction === 'forward' ? 'slide-in-right' : 'slide-in-left'
@@ -1498,13 +1565,14 @@ function renderBlock(index, direction = 'forward') {
   stage.classList.add(outClass)
 
   setTimeout(() => {
-    stage.innerHTML = getBlockHTML(block)
+    stage.innerHTML = conEscena(block, getBlockHTML(block), { guide, modo })
     stage.classList.remove(outClass)
     stage.classList.add(inClass)
     setTimeout(() => stage.classList.remove(inClass), 300)
 
     updateProgress()
     setupBlockLogic(block)
+    if (modo === 'curso') despuesDePintar(block)
   }, 300)
 }
 
@@ -1613,7 +1681,7 @@ async function loadCourse() {
 
   const { data, error } = await supabase
     .from('guides')
-    .select('*, categories(slug)')
+    .select('*, categories(slug, name, pokemon)')
     .eq('slug', slug)
     .single()
 

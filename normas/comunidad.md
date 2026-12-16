@@ -734,3 +734,10 @@
   la sube al cubo `creadores`. La de YouTube sí se puede enlazar (`i.ytimg.com`, sale del
   ID del vídeo y no caduca). Y la función solo baja de los servidores de fotos de cada red
   (`imagenPermitida`), para no servir de puente a cualquier dirección.
+
+- **El curso tiene portada, escena y franja** (tanda 1586, `js/curso-escena.js`): el primer
+  `hook` de un curso se pinta como su portada, y el bloque se envuelve en `conEscena` (dos
+  columnas en el PC). Un tipo de bloque nuevo que se juegue con el tablero entero va en
+  `DE_TABLERO`; si es para leer, en `DE_LEER`. El porqué al responder va en la franja del
+  pie (`pintarFranja`), no dentro de la tarjeta. Y no vuelve «Anterior»: el curso va hacia
+  delante y lo fallado vuelve al final.

@@ -1598,3 +1598,116 @@
   font-size: var(--t-xs);
   text-align: center;
 }
+
+/* ── El curso como juego (1586, «Cursos por temas») ──
+   Botones grandes y con número (se pueden pulsar con el teclado), la franja de abajo
+   al responder, la portada y, en el PC, la escena en dos columnas: lo que se ve a la
+   izquierda y la pregunta a la derecha. */
+.curso-progress-bar { top: 24px; left: 110px; right: 190px; height: 10px; border-radius: 6px; }
+.curso-progress-fill { border-radius: 6px; background: var(--success); }
+.curso-progress-fill.progress-racha { background: linear-gradient(90deg, #e4b44a, #ffcf5a); }
+.btn-back { border-radius: 999px; }
+
+.quiz-options { counter-reset: op; }
+.quiz-option, .tf-option, .fillblank-option { position: relative; border-width: 2px; border-radius: var(--radius-lg); box-shadow: 0 4px 0 var(--border); font-weight: 700; transition: transform .1s var(--ease), box-shadow .1s var(--ease), border-color .15s var(--ease), background .15s var(--ease); }
+.quiz-option:active:not(:disabled), .tf-option:active:not(:disabled), .fillblank-option:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--border); }
+.quiz-option { counter-increment: op; display: flex; align-items: center; gap: 12px; padding: 16px; }
+.quiz-option::before { content: counter(op); display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 9px; background: var(--ice); color: var(--text-mid); font-size: var(--t-sm); font-weight: 700; }
+.quiz-option.correct { box-shadow: 0 4px 0 color-mix(in srgb, var(--success) 60%, #000); } .quiz-option.correct::before { background: var(--success); color: var(--bg); }
+.quiz-option.incorrect { box-shadow: 0 4px 0 color-mix(in srgb, var(--danger) 60%, #000); } .quiz-option.incorrect::before { background: var(--danger); color: var(--bg); }
+.btn-continue { border-radius: var(--radius-lg); box-shadow: 0 5px 0 color-mix(in srgb, var(--navy) 55%, #000); }
+.btn-continue:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px 0 color-mix(in srgb, var(--navy) 55%, #000); }
+
+/* La franja: ocupa el pie y lleva el botón debajo. */
+.curso-footer { flex-wrap: wrap; }
+.curso-franja { flex: 1 1 100%; display: flex; align-items: center; gap: 14px; max-width: 1180px; margin: 0 auto; padding: 4px 4px 6px; }
+.curso-franja.hidden { display: none; }
+.curso-franja-masc { flex: none; width: 52px; height: 52px; object-fit: contain; }
+.curso-franja-texto { display: grid; gap: 2px; min-width: 0; }
+.curso-franja-texto b { font-size: var(--t-lg); font-weight: 800; }
+.curso-franja-texto span { color: var(--text-mid); font-size: var(--t-sm); line-height: 1.4; }
+.curso-franja.bien b { color: var(--success); } .curso-franja.mal b { color: var(--danger); }
+.curso-layout.con-franja .curso-footer { background: color-mix(in srgb, var(--success) 14%, var(--bg)); border-top: 3px solid var(--success); }
+.curso-layout.con-franja:has(.curso-franja.mal) .curso-footer { background: color-mix(in srgb, var(--danger) 12%, var(--bg)); border-top-color: var(--danger); }
+.curso-layout.con-franja .curso-footer .btn-continue { background: var(--success); color: var(--bg); box-shadow: 0 5px 0 color-mix(in srgb, var(--success) 55%, #000); }
+.curso-layout.con-franja:has(.curso-franja.mal) .curso-footer .btn-continue { background: var(--danger); box-shadow: 0 5px 0 color-mix(in srgb, var(--danger) 55%, #000); }
+.curso-layout.con-franja .quiz-explanation { display: none; }
+.curso-layout.con-franja .curso-stage { padding-bottom: 210px; }
+
+/* La portada */
+/* Colores fijos: el azul de la casa con texto blanco, igual en claro y en oscuro. */
+.curso-portada { text-align: left; align-items: stretch; gap: 14px; padding: 28px; color: #fff; background: radial-gradient(90% 120% at 100% 0%, rgb(228 180 74 / 24%), transparent 60%), linear-gradient(160deg, #1e5175, #163d59); }
+.curso-portada .curso-portada-titulo { color: #fff; }
+.curso-portada-tema { width: max-content; padding: 3px 10px; border-radius: 999px; background: rgb(255 255 255 / 16%); color: #fff; font-size: var(--t-xs); font-weight: 700; }
+.curso-portada-titulo { font-size: var(--t-2xl); line-height: 1.05; }
+.curso-portada p.curso-portada-gancho, .curso-portada p.curso-portada-gente { color: #c4dcec; }
+.curso-chips { display: flex; flex-wrap: wrap; gap: 6px; } .curso-chips span { padding: 5px 12px; border-radius: 999px; background: rgb(255 255 255 / 14%); color: #fff; font-weight: 700; font-size: var(--t-sm); }
+.curso-medallas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.curso-medallas span { display: grid; justify-items: center; gap: 2px; padding: 10px 6px; border-radius: var(--radius-md); background: rgb(0 0 0 / 22%); font-size: var(--t-xs); color: #c4dcec; }
+.curso-medallas i { width: 30px; height: 30px; border-radius: 50%; margin-bottom: 4px; box-shadow: inset 0 -3px 0 rgb(0 0 0 / 25%); }
+.curso-medallas b { color: #fff; font-size: var(--t-sm); }
+.m-bronce i { background: #c98a5a; } .m-plata i { background: #c9d3db; } .m-oro i { background: #e4b44a; }
+.curso-portada-gente { min-height: 1.4em; font-weight: 600; }
+.curso-portada-guia { color: #fff; font-size: var(--t-sm); font-weight: 600; display: inline-flex; gap: 6px; align-items: center; text-decoration: underline; text-underline-offset: 3px; }
+
+/* La escena: en el móvil la imagen solo en la portada, arriba; en el PC, dos columnas. */
+.curso-escena { width: 100%; display: grid; gap: 16px; justify-items: center; }
+.curso-vis { display: none; }
+.curso-escena-portada .curso-vis { display: grid; place-items: center; width: 100%; max-width: 540px; height: 180px; border-radius: var(--radius-xl); background: radial-gradient(60% 70% at 50% 40%, color-mix(in srgb, #e4b44a 26%, transparent), transparent 70%), var(--white); border: 1px solid var(--border); overflow: hidden; }
+.curso-vis-img { max-width: 62%; max-height: 150px; border-radius: 12px; box-shadow: 0 22px 44px rgb(0 0 0 / 35%); transform: rotate(-3deg); }
+.curso-vis-portada { max-width: 100%; max-height: none; width: 100%; height: 100%; object-fit: cover; border-radius: 0; transform: none; box-shadow: none; }
+.curso-vis-arte { width: 62%; max-width: 260px; filter: drop-shadow(0 18px 30px rgb(0 0 0 / 35%)); }
+.curso-col { width: 100%; display: flex; justify-content: center; }
+
+/* El final: el siguiente del tema */
+.reward-siguiente:empty { display: none; }
+.curso-siguiente { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: var(--radius-lg); background: var(--white); border: 1px solid var(--border); color: var(--text); text-decoration: none; text-align: left; }
+.curso-siguiente img { width: 64px; height: 48px; object-fit: cover; border-radius: 8px; }
+.curso-siguiente-ico { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; background: var(--ice); color: var(--navy); }
+.curso-siguiente > span:not(.curso-siguiente-ico) { flex: 1; display: grid; min-width: 0; } .curso-siguiente small { color: var(--text-mid); } .curso-siguiente b { font-weight: 800; }
+
+@media (min-width: 1024px) {
+  .curso-stage { padding: 96px 40px 140px; }
+  .block { max-width: 600px; }
+  .block-question { font-size: var(--t-2xl); }
+  .curso-portada-titulo { font-size: var(--t-3xl); }
+  .quiz-option, .tf-option { padding: 20px; font-size: var(--t-lg); }
+  .curso-escena { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; max-width: 1180px; align-items: center; }
+  .curso-vis, .curso-escena-portada .curso-vis { display: grid; place-items: center; width: 100%; max-width: none; height: auto; min-height: 480px; border-radius: 28px; background: radial-gradient(60% 60% at 50% 40%, color-mix(in srgb, #e4b44a 24%, transparent), transparent 70%), var(--white); border: 1px solid var(--border); overflow: hidden; }
+  .curso-vis-img { max-height: 440px; }
+  .curso-escena .block-image { display: none; }
+  .curso-escena .block { max-width: none; }
+  .curso-col { justify-content: stretch; }
+  .curso-franja-masc { width: 64px; height: 64px; }
+  .curso-franja-texto b { font-size: var(--t-xl); }
+  .curso-layout.con-franja .curso-footer .btn-continue { flex: 0 0 260px; max-width: 260px; }
+  .curso-footer { justify-content: flex-end; padding-inline: max(40px, calc((100vw - 1180px) / 2)); }
+  .curso-layout.con-franja .curso-footer { flex-wrap: nowrap; }
+  .curso-franja { margin: 0; }
+}
+@media (max-width: 600px) { .curso-progress-bar { left: 92px; right: 150px; } }
+
+/* El final (1586): la tarjeta en el oscuro de la web con el brillo del oro, y la
+   medalla grande y redonda en su color. Los colores de dentro, fijos (va sobre un
+   fondo que ya no es el azul de antes). */
+.block-reward { background: radial-gradient(70% 50% at 50% 0%, rgb(228 180 74 / 22%), transparent 70%), #13202b; color: #e8eef2; border: 1px solid #26394a; max-width: 600px; }
+.block-reward .card-stack { display: none; }
+.reward-medalla { background: none; padding: 8px 0 0; gap: 6px; }
+.reward-medalla::after { display: none; }
+.reward-medalla-icono { display: grid; place-items: center; width: 150px; height: 150px; border-radius: 50%; margin-bottom: 6px; color: #4a3500 !important; box-shadow: 0 0 0 10px rgb(255 255 255 / 6%), 0 22px 44px rgb(0 0 0 / 45%); }
+.reward-medalla-icono svg { width: 64px; height: 64px; }
+.reward-medalla-oro .reward-medalla-icono { background: radial-gradient(circle at 35% 30%, #ffe7a3, #e4b44a 45%, #8a6510); box-shadow: 0 0 0 10px rgb(228 180 74 / 18%), 0 0 0 22px rgb(228 180 74 / 7%), 0 22px 44px rgb(0 0 0 / 45%); }
+.reward-medalla-plata .reward-medalla-icono { background: radial-gradient(circle at 35% 30%, #ffffff, #c9d3db 45%, #6f7c86); color: #2b3640 !important; }
+.reward-medalla-bronce .reward-medalla-icono { background: radial-gradient(circle at 35% 30%, #f3c9a2, #c98a5a 45%, #6e4222); color: #3a1f0c !important; }
+.reward-medalla-ninguna .reward-medalla-icono { background: #1a2733; color: #9fb3bd !important; opacity: 1; }
+.reward-medalla strong { font-size: var(--t-2xl); color: #fff; }
+.reward-medalla small { color: #9fb3bd; }
+.block-reward .xp-display { color: #e4b44a; }
+.block-reward .reward-desglose { color: #c4d2da; }
+.block-reward .btn-primary { background: #2fb47c; color: #062418; box-shadow: 0 4px 0 #156b47; }
+.block-reward .btn-primary:hover { background: #3cc58b; }
+.block-reward .btn-secondary { color: #e8eef2; border-color: #26394a; }
+.block-reward .btn-secondary:hover { background: rgb(255 255 255 / 6%); }
+.block-reward .curso-siguiente { background: #1a2733; border-color: #26394a; color: #e8eef2; } .block-reward .curso-siguiente small { color: #9fb3bd; }
+.block-reward .reward-desglose, .block-reward .reward-desglose li, .block-reward .reward-record, .block-reward .reward-xp, .block-reward .reward-liga { color: #c4d2da; }
+.block-reward .reward-desglose strong { color: #fff; }
