@@ -55231,6 +55231,25 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1585 — Lecturas y completados, a la vista
+
+Tanda A de «Cursos por temas» (PINGU eligió lo recomendado).
+
+- **`cifras_de_cursos(p_ids uuid[] default null)`** (migración 1585, `security definer`):
+  `guide_id, completados, oros` de las guías publicadas y aprobadas. `completados` =
+  filas de `user_progress` con `completed_at`; `oros` = personas distintas con un intento
+  `medal = 'oro'` en `course_attempts`. Ejecutable por anon y authenticated. No devuelve
+  quién: quien esconde su actividad cuenta igual.
+- **`js/cursos-cifras.js`**: `cifrasDeCursos(ids)` (guarda lo pedido; sin la función,
+  un mapa vacío), `textoDeCompletados`, `textoDeLecturas` (desde 10), `miles` (= `milesXp`,
+  con punto también en cuatro cifras) y `ponerCifrasDeCursos(raiz)`, que cambia cada
+  `[data-curso-de]` de una lista ya pintada a «Curso · N lo han hecho».
+- **Dónde salen**: la cabecera de la guía (`.gh-dato` con el ojo), el recuadro
+  `.guia-cta-curso` (`[data-curso-cifra]`), la fila del móvil (`guia-fila.js`) y la píldora
+  de minutos de la portada del PC (`guia-portada.js`). Aprender pide `view_count`.
+- **El curso ya no suma `view_count`**: las lecturas son de la guía.
+- **`textoCurso`** en `js/curso.js`: `parseBBCode` + `**negrita**`.
+
 ## Tanda 1584 — Banderas en el perfil, Creadores por «Con PokeDoc» y portadas solas
 
 - **Banderas** (`js/perfil-cambios.js`, `baldosaHtml`): los idiomas de la fila van como

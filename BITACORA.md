@@ -4,6 +4,24 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-16 (823) — PINGU-Claude (1585 — Lecturas y completados, a la vista)
+
+**Hecho**: tanda A de «Cursos por temas». Cada guía dice sus lecturas (`view_count`) en
+su cabecera, en la fila del móvil y en la portada del PC (desde 10). Su recuadro del curso
+dice cuántos lo han completado, y en Aprender «Con curso» pasa a «Curso · 214 lo han
+hecho». Esos totales salen de la función nueva `cifras_de_cursos` (migración 1585): la RLS
+no deja sumar filas ajenas y esconder la actividad no puede sacar a nadie del total. Abrir
+el curso ya no suma lecturas a la guía. Las **negritas** de un bloque de curso salen en
+negrita (salían con asteriscos).
+
+**Ficheros**: supabase-migration-1585-cifras-de-cursos.sql (nueva), js/cursos-cifras.js
+(nuevo), js/guia.js, js/guia-fila.js, js/guia-portada.js, js/aprender.js, js/curso.js,
+SCHEMA.md, novedades.json. En `pruebas`: test-tanda-1585.mjs (base),
+test-tanda-1585-pantalla.mjs y `cifras_de_cursos` en el doble de Supabase.
+
+**Pendiente**: EJECUTAR la migración 1585 (sin ella no sale la cifra del curso, nada se
+rompe). Sigue la tanda B (el curso nuevo).
+
 ## 2026-12-16 (822) — PINGU-Claude (1584 — Banderas en el perfil, Creadores por «Con PokeDoc» y portadas solas)
 
 **Hecho**: tres cosas de PINGU. (1) En «Da / Busca» del perfil, los idiomas van con su

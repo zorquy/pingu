@@ -9,6 +9,7 @@ import { icons } from './icons.js'
 // El lápiz de «Escribir una guía» (1015, L10): en el móvil el botón es solo él.
 for (const el of document.querySelectorAll('.ap-cab [data-icono]')) el.innerHTML = icons[el.dataset.icono]?.(16) || ''
 import { filaDeGuia } from './guia-fila.js'
+import { ponerCifrasDeCursos } from './cursos-cifras.js'
 import { normalizeSearch } from './texto.js'
 import { pokemonDelTema, porqueDelPokemon } from './temas-pokemon.js'
 
@@ -114,7 +115,7 @@ async function loadCategories(session) {
   const list = document.getElementById('categoriesList')
   const { data: categories } = await supabase.from('categories').select('*').order('order_pos')
 
-  const COLUMNAS = 'id, slug, title, description, category_id, collection_id, collection_order, blocks, level, estimated_mins, cover_image, guide_rarity, published_at'
+  const COLUMNAS = 'id, slug, title, description, category_id, collection_id, collection_order, blocks, level, estimated_mins, cover_image, guide_rarity, published_at, view_count'
   const pedirGuias = (filtrar) => {
     const q = supabase.from('guides').select(COLUMNAS).not('published_at', 'is', null).order('published_at', { ascending: false })
     return filtrar ? q.eq('kind', 'guide') : q
@@ -241,10 +242,12 @@ async function loadCategories(session) {
         bloques[bloques.length - 1].guias.push(g)
       }
       caja.lista.innerHTML = bloques.map((b) => `${b.titulo ? `<h2 class="ap-grupo">${escapeHtml(b.titulo)}</h2>` : ''}${envolver(b.guias.map(pieza).join(''))}`).join('')
+      void ponerCifrasDeCursos(caja.lista)
       return
     }
     const lista = movil.matches || q || tema ? visibles : ordenConDestacada(visibles, seguidaId, false)
     caja.lista.innerHTML = envolver(lista.map(pieza).join(''))
+    void ponerCifrasDeCursos(caja.lista)
   }
 
   const ordenar = (lista) => {

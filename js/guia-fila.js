@@ -5,6 +5,7 @@ import { rutaDeArticulo } from './articulos.js'
 import { NIVELES } from './guia-tarjeta.js'
 import { hojaInyectada } from './hoja.js'
 import { datoHtml, barrasDeNivel } from './datos-icono.js'
+import { textoDeLecturas } from './cursos-cifras.js'
 
 export const hoja = typeof document !== 'undefined' ? hojaInyectada('css/guia-fila.css') : Promise.resolve()
 
@@ -24,7 +25,9 @@ export function filaDeGuia(g, { progreso = null, tema = null } = {}) {
     g.kind === 'news' ? '' : datoHtml('compass', nombreTema),
     g.kind === 'news' ? datoHtml('newspaper', 'Noticia') : datoHtml('', NIVELES[g.level], { dibujo: barrasDeNivel(g.level) }),
     g.estimated_mins ? datoHtml('clock', `${g.estimated_mins} min`) : '',
-    guideHasCourse(g) ? datoHtml('graduationCap', 'Con curso') : '',
+    // Lecturas y cuántos han hecho el curso (1585): el curso lo rellena `ponerCifrasDeCursos`.
+    g.kind === 'news' ? '' : datoHtml('eye', textoDeLecturas(g.view_count)),
+    guideHasCourse(g) ? datoHtml('graduationCap', 'Con curso').replace('<span class="dato"', `<span class="dato" data-curso-de="${escapeHtml(g.id)}"`) : '',
   ].join('')
   const energia = g.cover_image ? null : energiaDeTexto(`${g.title || ''} ${g.description || ''}`)
   return `

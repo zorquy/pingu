@@ -33,6 +33,7 @@
     }
   ],
   "entradas": [
+    { "fecha": "2026-12-16", "tipo": "mejora", "texto": "Cada guía dice cuántas veces se ha leído, y cada curso cuánta gente lo ha completado.", "enlace": "/aprender" },
     { "fecha": "2026-12-16", "tipo": "mejora", "texto": "Si cuelgas un post con PokeDoc sin portada, ahora coge la del propio post de Instagram, TikTok, YouTube o X. Y los que ya tenías sin portada la cogen solos al abrir tu perfil.", "enlace": "/creadores" },
     { "fecha": "2026-12-16", "tipo": "mejora", "texto": "En el perfil de otra persona, las cartas que da y busca enseñan sus idiomas con banderas, como en el Mercado. Y desde Creadores, el perfil se abre por lo que ha hecho con PokeDoc.", "enlace": "/creadores" },
     { "fecha": "2026-12-15", "tipo": "nuevo", "texto": "Marcar que das una carta ya es un toque: en su ficha (también la de Mi colección), junto al corazón, está el botón «La doy». Si tienes varias copias eliges cuáles, y si aún no la tienes la añades ya dándola. También al mantener pulsada una carta.", "enlace": "/mi-coleccion" },

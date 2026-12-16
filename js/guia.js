@@ -18,6 +18,7 @@ import { laVeLaGente, estadoDeGuia } from './guia-estado.js'
 import { atributosDeRango, COLUMNAS_RANGO } from './rangos.js'
 import { portadaDeArticuloHtml, importanteHtml, minutosQueQuedan, numerarApartados, indiceHtml } from './articulo-cabecera.js'
 import { apuntarVisto } from './vistos.js'
+import { cifrasDeCursos, textoDeCompletados, textoDeLecturas } from './cursos-cifras.js'
 
 const slug = slugDeArticuloEnLaUrl()
 
@@ -300,6 +301,7 @@ async function init() {
               : ''
           }
           <span class="gh-dato" title="Tiempo de lectura estimado">${icons.clock(14)} ${minutosLectura} min</span>
+          ${!esNoticia && textoDeLecturas(guide.view_count) ? `<span class="gh-dato" title="Veces que se ha abierto esta guía">${icons.eye(14)} ${textoDeLecturas(guide.view_count)}</span>` : ''}
           ${apartados >= 2 ? `<span class="gh-dato">${icons.listOrdered(14)} ${apartados} apartados</span>` : ''}
           ${MOSTRAR_PLANES && !esNoticia ? `<span class="badge ${guide.is_pro ? 'badge-pro' : 'badge-free'}">${guide.is_pro ? 'Pro' : 'Gratis'}</span>` : ''}
         </div>
@@ -325,7 +327,7 @@ async function init() {
     <div class="guia-cta-curso">
       <div>
         <h2>Esta guía tiene curso</h2>
-        <p class="subtext">Preguntas, racha y medalla · ${guide.estimated_mins || 5} min</p>
+        <p class="subtext">Preguntas, racha y medalla · ${guide.estimated_mins || 5} min<span class="guia-cta-cifra" data-curso-cifra="${escapeHtml(guide.id)}"></span></p>
       </div>
       <a class="btn-primary guia-ir-al-curso" href="/curso.html?slug=${encodeURIComponent(guide.slug)}">${icons.zap(15)} Hacer el curso</a>
     </div>`
@@ -475,6 +477,14 @@ async function init() {
   }
 
   setupReadTracking(session, guide, esNoticia)
+  // Cuántos han hecho su curso (1585): llega después y se pone en la línea del recuadro.
+  if (hayCurso) {
+    cifrasDeCursos([guide.id]).then((m) => {
+      const c = m.get(guide.id)
+      const hueco = document.querySelector(`[data-curso-cifra="${CSS.escape(guide.id)}"]`)
+      if (c && hueco) hueco.textContent = ` · ${textoDeCompletados(c)}`
+    })
+  }
 
   initGuideForum({
     containerEl: document.getElementById('forumContainer'),

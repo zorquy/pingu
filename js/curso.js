@@ -3,6 +3,9 @@ import { escapeHtml, getSession, burstConfetti } from './app.js'
 import { guideHasReference, guideHasCourse } from './guia-contenido.js'
 import { markCourseStarted, markCourseCompleted, addXP, incrementQuizCorrect } from './gamification.js'
 import { parseBBCode } from './bbcode.js'
+// El texto de un bloque: el BBCode de siempre y, además, **negrita** (1585), que es
+// como lo escribe mucha gente y como sale a veces de la IA; salía con asteriscos.
+const textoCurso = (t) => parseBBCode(t).replace(/\*\*([^*\n]+?)\*\*/g, '<strong>$1</strong>')
 import { showToast } from './toast.js'
 import { icons } from './icons.js'
 import { contentIconHtml } from './content-icon.js'
@@ -131,7 +134,7 @@ function renderHook(b) {
     <div class="block block-hook">
       <span class="block-emoji">${contentIconHtml(b.emoji, 34, 'sparkles')}</span>
       <h1 class="block-headline">${escapeHtml(b.headline || '')}</h1>
-      <p class="block-subtext">${parseBBCode(b.subtext || '')}</p>
+      <p class="block-subtext">${textoCurso(b.subtext || '')}</p>
     </div>`
 }
 
@@ -149,8 +152,8 @@ function renderConceptLike(b, extraClass, label) {
       </div>
       ${b.image_url ? `<img loading="lazy" src="${escapeHtml(b.image_url)}" class="block-image"${huecoDeImagen(b.image_ratio)} onerror="this.style.display='none'">` : ''}
       <h2 class="block-title">${escapeHtml(b.title || '')}</h2>
-      <p class="block-body">${parseBBCode(b.body || '')}</p>
-      ${b.highlight ? `<div class="block-highlight">${parseBBCode(b.highlight)}</div>` : ''}
+      <p class="block-body">${textoCurso(b.body || '')}</p>
+      ${b.highlight ? `<div class="block-highlight">${textoCurso(b.highlight)}</div>` : ''}
     </div>`
 }
 
@@ -1629,7 +1632,7 @@ async function loadCourse() {
   empezadoEn = Date.now()
   pintarHud()
 
-  supabase.from('guides').update({ view_count: (guide.view_count || 0) + 1 }).eq('id', guide.id)
+  // Abrir el curso NO suma lecturas a la guía (1585): «lecturas» son de la guía.
 
   if (MOSTRAR_PLANES && guide.is_pro) {
     let isPro = false
