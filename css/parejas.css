@@ -160,3 +160,9 @@
 .rj-acabado .pa-mesa { display: none; }
 .rj-acabado .pa-repaso { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--e-xs); }
 .rj-acabado .pa-repaso span { font-size: var(--t-2xs); }
+
+/* En el PC, grande (1589): la mesa al ancho de los otros retos. */
+@media (min-width: 1100px) {
+  .pa-pagina { max-width: 1080px; }
+  .pa-mesa { gap: var(--e-lg); }
+}

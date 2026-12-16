@@ -139,3 +139,17 @@
    el Pokémon, más pequeño, deja el final a la vista sin bajar. */
 .rj-acabado .qe-opciones { display: none; }
 .rj-acabado .qe-escena { width: min(100%, 180px); margin-inline: auto; }
+
+/* En el PC, grande (1589, «Cursos por temas»: «en el PC debería ser más grande»):
+   la tele a la izquierda, ocupando media pantalla, y los cuatro nombres al lado,
+   uno debajo de otro y con su tecla (1, 2, 3, 4; retos-teclas.js). */
+@media (min-width: 1100px) {
+  .qe-pagina { max-width: 1180px; }
+  .qe-tablero { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: var(--e-2xl); align-items: center; }
+  .qe-escena { grid-row: span 2; }
+  .qe-opciones { grid-template-columns: 1fr; gap: var(--e-md); counter-reset: qe; }
+  .qe-opcion { display: flex; align-items: center; gap: var(--e-md); min-height: 72px; padding: var(--e-md) var(--e-lg); font-size: var(--t-xl); text-align: left; }
+  .qe-opcion::before { counter-increment: qe; content: counter(qe); display: grid; flex: none; place-items: center; width: 32px; height: 32px; border-radius: var(--radius-md); background: var(--ice); color: var(--text-mid); font: 700 var(--t-sm) var(--font-body, inherit); }
+  .rj-acabado .qe-tablero { grid-template-columns: 1fr; }
+  .rj-acabado .qe-escena { grid-row: auto; }
+}

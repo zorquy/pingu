@@ -647,3 +647,9 @@
   `js/compartir-hoja.js` (encoger y ampliar con suavizado); para oscurecer, un
   `fillRect` semitransparente encima. Lo vigila `test-tanda-1578-pantalla.mjs`,
   que apaga `filter` como Safari.
+
+- **En el PC, lo que se juega se ve en grande** (tanda 1589, PINGU: «en el ordenador
+  debería tener una interfaz más grande»). Un reto o un curso nuevo lleva su bloque
+  `@media (min-width: 1100px)`: la imagen grande a la izquierda y las respuestas al lado;
+  si se elige entre opciones, que respondan al 1, 2, 3… (`js/retos-teclas.js` en los
+  retos; en los cursos, el `keydown` de curso.js). En el móvil, una columna.

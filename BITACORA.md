@@ -4,6 +4,23 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-16 (827) — PINGU-Claude (1589 — Los retos, grandes en el PC)
+
+**Hecho**: tanda D de «Cursos por temas». Desde 1100 px los retos crecen: ¿Quién es ese
+Pokémon? lleva la tele a la izquierda (más de 500 px) y los cuatro nombres al lado, uno
+debajo de otro y con su número; ¿De qué expansión es? y ¿Qué carta es? ponen la carta a
+440 px (antes 320 y 340); ¿Más caro o más barato? a 340 px (antes 280); Ordena por precio y
+Parejas van más anchas. Y el teclado: el 1, 2, 3… pulsan la opción de ese número en ¿Quién
+es?, ¿De qué expansión? y ¿Más caro? (`js/retos-teclas.js`; no hace nada mientras escribes).
+En el móvil, todo igual. Sin SQL.
+
+**Ficheros**: js/retos-teclas.js (nuevo), quien-es.html, que-expansion.html, mas-caro.html,
+css/quien-es.css, css/que-expansion.css, css/carta-del-dia.css, css/mas-caro.css,
+css/ordena-precio.css, css/parejas.css, SCHEMA.md, novedades.json, normas/interfaz.md.
+En `pruebas`: test-tanda-1589-pantalla.mjs.
+
+**Pendiente**: E (incentivos de cursos) y F (editor y panel de cursos).
+
 ## 2026-12-16 (826) — PINGU-Claude (1588 — La pestaña Cursos)
 
 **Hecho**: tanda C de «Cursos por temas». Aprender tiene pestañas Guías · Cursos · Retos

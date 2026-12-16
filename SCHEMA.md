@@ -55231,6 +55231,19 @@ vigilancia estática de `escuchar({ tablas })` sobre tablas de torneo sin
 canal) y carga con `pgbench` (60 clientes, 15 s) contra un torneo de 64
 jugadores con la migración 1438 en el PostgreSQL local.
 
+## Tanda 1589 — Los retos, grandes en el PC
+
+Tanda D de «Cursos por temas». Cada reto tiene su bloque `@media (min-width: 1100px)` al
+final de su hoja (página a 1180 px; ¿Quién es? en dos columnas `1.3fr / 1fr` con la tele
+en `grid-row: span 2`; las cartas de ¿Qué carta es? y ¿De qué expansión? a 440 px; las de
+¿Más caro? a 340 px). El número de cada opción es un contador CSS (`::before` en
+`.qe-opcion`, `::after` en `.qx-opcion`), sin tocar el JS del juego.
+
+- **Teclas** (`js/retos-teclas.js`): un `keydown` en el documento; `opcionDeTecla(n)` da la
+  n-ésima de `.qe-opcion, .qx-opcion, .mcr-boton` que se ve y no está desactivada. No actúa
+  con Ctrl/Cmd/Alt, repetida, ni dentro de un campo o un `dialog` abierto. Lo cargan
+  quien-es.html, que-expansion.html y mas-caro.html.
+
 ## Tanda 1588 — La pestaña Cursos
 
 Tanda C de «Cursos por temas». Aprender tiene dos vistas con la misma carga

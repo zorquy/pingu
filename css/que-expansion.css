@@ -201,3 +201,14 @@
     font-size: var(--t-sm);
   }
 }
+
+/* En el PC, grande (1589): la carta a 440 px y las colecciones al lado, cada
+   una con su tecla (1, 2, 3, 4; retos-teclas.js). */
+@media (min-width: 1100px) {
+  .qx-pagina { max-width: 1180px; }
+  .qx-tablero { grid-template-columns: 440px 1fr; gap: var(--e-2xl); }
+  .qx-carta { width: min(100%, 440px); }
+  .qx-opciones { counter-reset: qx; }
+  .qx-opcion { position: relative; min-height: 88px; }
+  .qx-opcion::after { counter-increment: qx; content: counter(qx); position: absolute; top: var(--e-sm); right: var(--e-sm); display: grid; place-items: center; width: 26px; height: 26px; border-radius: var(--radius-sm); background: var(--ice); color: var(--text-mid); font-size: var(--t-xs); font-weight: 700; }
+}

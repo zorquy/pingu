@@ -358,3 +358,9 @@
    y la cuenta atrás sin caja. */
 .mcr-final-cab .rj-cuenta[data-guarda] b { color: var(--text); }
 .mcr-final-cab .rj-cuenta[data-guarda] small { color: var(--text-mid); }
+
+/* En el PC, grande (1589): las dos cartas a 340 px (1 y 2 eligen, retos-teclas.js). */
+@media (min-width: 1100px) {
+  .mcr-pagina { max-width: 1180px; }
+  .mcr-foto { width: min(100%, 340px); }
+}

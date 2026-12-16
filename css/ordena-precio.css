@@ -195,3 +195,9 @@
 .rj-acabado .op-cartas { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--e-xs); }
 /* Los intentos de antes ya los cuenta el final («Ordenadas en 2»). */
 .rj-acabado .op-intentos { display: none; }
+
+/* En el PC, grande (1589): las cuatro cartas, más anchas. */
+@media (min-width: 1100px) {
+  .op-pagina { max-width: 1180px; }
+  .op-cartas { gap: var(--e-xl); }
+}

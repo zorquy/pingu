@@ -515,3 +515,10 @@
 .rj-acabado .cd-intento-vacio,
 .rj-acabado .cd-leyenda,
 .rj-acabado .cd-gastados { display: none; }
+
+/* En el PC, grande (1589): la carta borrosa a 440 px. */
+@media (min-width: 1100px) {
+  .cd-pagina { max-width: 1180px; }
+  .cd-tablero { grid-template-columns: 440px 1fr; gap: var(--e-2xl); }
+  .cd-recorte { width: min(100%, 440px); }
+}
