@@ -71,24 +71,27 @@ for (const movil of [true, false]) {
   const ctx = await contexto(b, movil, 'user-1', CONMIO)
   const p = await ctx.newPage()
   const errores = []
-  p.on('pageerror', (e) => errores.push(String(e)))
+  p.on('pageerror', (e) => { if (!/Transition was aborted/.test(String(e))) errores.push(String(e)) })
   await p.goto(`${BASE}/aprender.html`, { waitUntil: 'networkidle' })
   let r = await p.evaluate(() => ({
-    pest: [...document.querySelectorAll('#apPestanas a')].map((a) => a.textContent.trim() + (a.getAttribute('aria-current') ? '*' : '')).join('|'),
+    pest: !!document.getElementById('apPestanas'),
+    menu: [...document.querySelector('.nav-links .nav-grupo .nav-sub')?.querySelectorAll('a') || []].map((a) => a.textContent.trim() + ' ' + a.getAttribute('href')).join('|'),
     seguir: !!document.querySelector('.aprender-seguir, .ac-seguir'),
     solo: !!document.getElementById('apSoloCursos'),
     banda: [...document.querySelectorAll('#apCifras .banda-s-cifra')].map((x) => x.textContent.trim()).join('|'),
     ceja: document.querySelector('.ap-cab .banda-s-ceja')?.textContent,
     guias: document.querySelectorAll('#apLista .guia-portada, #apLista .guia-fila').length,
   }))
-  check('tres pestañas, Guías la de ahora', r.pest === 'Guías*|Cursos|Retos', r.pest)
+  // Desde la 1595, sin fila de pestañas: Cursos es una entrada del menú de Aprender, como Retos.
+  check('sin fila de pestañas encima', !r.pest)
+  check('el menú de Aprender: Guías, Cursos, Retos…', r.menu.startsWith('Guías /aprender.html|Cursos /cursos|Retos diarios /retos'), r.menu)
   check('Guías no lleva «Sigue» ni «Solo cursos»', !r.seguir && !r.solo)
   r.banda = await banda(p)
   check('la banda de Guías: guías y leídas', r.banda === '14 guías|0 leídas' && r.ceja === 'Aprender · Guías', r.banda)
   check('las 14 guías, con y sin curso', r.guias === 14, r.guias)
 
   console.log(`── 3. Cursos (${d}) ──`)
-  await p.click('#apPestanas [data-ap-ver="cursos"]')
+  await p.goto(`${BASE}/cursos`, { waitUntil: 'networkidle' })
   await p.waitForSelector('.ac-mundo', { timeout: 5000 }).catch(() => {})
   r = await p.evaluate(() => ({
     url: location.pathname + location.search,
@@ -100,7 +103,12 @@ for (const movil of [true, false]) {
     ancho: document.documentElement.scrollWidth <= innerWidth,
   }))
   r.banda = await banda(p)
-  check('sin recargar, con la dirección al día', r.url === '/aprender?ver=cursos', r.url)
+  check('Cursos tiene su dirección, /cursos', r.url === '/cursos', r.url)
+  if (!movil) {
+    const lat = await p.evaluate(() => [...document.querySelectorAll('.lat-paginas a[aria-current="page"]')].map((a) => a.textContent.trim()).join('|'))
+    check('  …y en el menú de la izquierda la marcada es Cursos, no Guías', lat === 'Cursos', lat)
+  }
+  check('  …con su título', /Cursos · Aprender/.test(await p.title()), await p.title())
   check('la banda de Cursos: 13 cursos, 3 hechos, 2 oros', r.banda === '13 cursos|3 hechos|2 oros' && r.ceja === 'Aprender · Cursos', r.banda)
   check('«Sigue» con el que llevas a medias', /Sigue donde lo dejaste.*Leer la rareza y el número.*Identificar cartas.*pantalla 4 de 9/.test(r.seguir || ''), r.seguir)
   check('seis mundos, con nombre corto, su Pokémon y su color', r.mundos.length === 6 && r.mundos.map((m) => m.n).join('|') === 'Primeros pasos|Identificar cartas|Comprar y vender|Historia|¿Real o fake?|Mazos y estrategia' && r.mundos.every((m) => m.arte && m.color), JSON.stringify(r.mundos.map((m) => m.n)))
@@ -122,7 +130,7 @@ for (const movil of [true, false]) {
     detalle: (() => { const d = document.getElementById('acDetalle'); return d && getComputedStyle(d).display !== 'none' ? d.textContent.replace(/\s+/g, ' ').trim() : '' })(),
     ancho: document.documentElement.scrollWidth <= innerWidth,
   }))
-  check('la dirección lleva el tema', r.url === '/aprender?ver=cursos&tema=mazos', r.url)
+  check('la dirección lleva el tema', r.url === '/cursos?tema=mazos', r.url)
   check('su cabecera: nombre, hechos y oros', r.titulo === 'Mazos y estrategia' && /1 de 4\s*hechos/.test(r.cifras) && /1\s*oro/.test(r.cifras), r.cifras)
   check('el camino por nivel', r.tramos === 'Básico|Intermedio|Avanzado', r.tramos)
   check('el hecho con su medalla, el siguiente «Te toca», el nuevo marcado', r.nodos[0].chip === 'Oro' && /ac-oro/.test(r.nodos[0].bola) && r.nodos[1].chip === 'Te toca' && /ac-toca/.test(r.nodos[1].bola) && r.nodos[2].chip === 'Nuevo', JSON.stringify(r.nodos.map((n) => n.chip)))
@@ -140,10 +148,10 @@ for (const movil of [true, false]) {
   console.log(`── 5. Volver (${d}) ──`)
   await p.goBack()
   await p.waitForSelector('.ac-mundo', { timeout: 4000 }).catch(() => {})
-  check('«atrás» vuelve a los temas', await p.evaluate(() => document.querySelectorAll('.ac-mundo').length === 6 && location.search === '?ver=cursos'))
+  check('«atrás» vuelve a los temas', await p.evaluate(() => document.querySelectorAll('.ac-mundo').length === 6 && location.pathname === '/cursos' && location.search === ''))
   await p.goBack()
   await p.waitForSelector('#apLista', { timeout: 4000 }).catch(() => {})
-  check('  …y otra vez, a Guías', await p.evaluate(() => !!document.getElementById('apLista') && document.querySelector('#apPestanas [aria-current]')?.dataset.apVer === 'guias'))
+  check('  …y otra vez, a Guías', await p.evaluate(() => !!document.getElementById('apLista') && !document.querySelector('.ac-mundo') && /^\/aprender/.test(location.pathname)))
   check('sin errores', !errores.length, errores.join(' | '))
   await ctx.close()
 }
@@ -153,10 +161,11 @@ console.log('── 6. Sin cuenta, y entrando directo a un tema ──')
   const ctx = await contexto(b, true, 'none', SEMILLA)
   const p = await ctx.newPage()
   const errores = []
-  p.on('pageerror', (e) => errores.push(String(e)))
+  p.on('pageerror', (e) => { if (!/Transition was aborted/.test(String(e))) errores.push(String(e)) })
+  // El enlace de antes (?ver=cursos) entra en Cursos y se queda en /cursos.
   await p.goto(`${BASE}/aprender.html?ver=cursos`, { waitUntil: 'networkidle' })
   const r = await p.evaluate(() => ({
-    pest: document.querySelector('#apPestanas [aria-current]')?.dataset.apVer,
+    pest: location.pathname === '/cursos' && document.querySelectorAll('.ac-mundo').length === 6 ? 'cursos' : location.pathname,
     seguir: !!document.querySelector('.ac-seguir'),
     aros: document.querySelectorAll('.ac-aro').length,
     banda: document.getElementById('apCifras').textContent.replace(/\s+/g, ' ').trim(),
@@ -164,7 +173,7 @@ console.log('── 6. Sin cuenta, y entrando directo a un tema ──')
   }))
   r.banda = await banda(p)
   check('entra en Cursos, sin «Sigue» ni aros, y la banda solo cuenta cursos', r.pest === 'cursos' && !r.seguir && r.aros === 0 && r.banda === '13 cursos' && r.sub === '3 cursos', JSON.stringify(r))
-  await p.goto(`${BASE}/aprender.html?ver=cursos&tema=real-fake`, { waitUntil: 'networkidle' })
+  await p.goto(`${BASE}/cursos?tema=real-fake`, { waitUntil: 'networkidle' })
   const t = await p.evaluate(() => ({ h: document.querySelector('.ac-tema-cab h2')?.textContent, toca: document.querySelectorAll('.ac-chip-toca').length, n: document.querySelectorAll('.ac-nivel').length }))
   check('directo a un tema: su camino, sin «Te toca» (no sabemos qué llevas)', t.h === '¿Real o fake?' && t.n === 2 && t.toca === 0, JSON.stringify(t))
   check('sin errores', !errores.length, errores.join(' | '))

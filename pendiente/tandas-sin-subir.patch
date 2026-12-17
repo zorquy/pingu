@@ -1,0 +1,2245 @@
+From 0849bb3efdd6b67351a13313307332945db2f064 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 17 Dec 2026 07:32:06 +0000
+Subject: [PATCH] =?UTF-8?q?1595:=20Cursos=20en=20el=20men=C3=BA=20de=20Apr?=
+ =?UTF-8?q?ender=20(/cursos),=20sin=20la=20fila=20de=20pesta=C3=B1as?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ 404.html                      |  9 ++++---
+ BITACORA.md                   | 16 ++++++++++++
+ SCHEMA.md                     | 17 +++++++++++++
+ ajustes.html                  |  9 ++++---
+ aprender.html                 | 14 +++++------
+ avisos.html                   |  9 ++++---
+ buscar.html                   |  9 ++++---
+ carta-del-dia.html            |  9 ++++---
+ carta.html                    |  9 ++++---
+ cartas.html                   |  9 ++++---
+ colabora.html                 |  9 ++++---
+ coleccion.html                |  9 ++++---
+ constructor.html              |  9 ++++---
+ creadores-unete.html          |  9 ++++---
+ creadores.html                |  9 ++++---
+ css/aprender.css              | 10 --------
+ editor-guia.html              |  9 ++++---
+ evento.html                   |  9 ++++---
+ eventos.html                  |  9 ++++---
+ foro.html                     |  9 ++++---
+ glosario.html                 |  9 ++++---
+ guardados.html                |  9 ++++---
+ guia.html                     |  9 ++++---
+ ilustrador.html               |  9 ++++---
+ index.html                    |  9 ++++---
+ js/aprender-cursos.js         |  2 +-
+ js/aprender.js                | 46 +++++++++++++++++------------------
+ js/atajos-barra.js            |  1 +
+ js/barra-movil.js             |  4 +--
+ js/bienvenida-seccion.js      |  3 ++-
+ js/perfil-cabecera.js         |  2 +-
+ laboratorio.html              |  9 ++++---
+ lanzamientos.html             |  9 ++++---
+ mas-caro.html                 |  9 ++++---
+ mazo-meta.html                |  9 ++++---
+ mazos.html                    |  9 ++++---
+ mensajes.html                 |  9 ++++---
+ meta-torneo.html              |  9 ++++---
+ meta.html                     |  9 ++++---
+ mi-coleccion.html             |  9 ++++---
+ mis-partidas.html             |  9 ++++---
+ netlify.toml                  | 14 +++++++++++
+ netlify/functions/sitemap.mjs |  1 +
+ normas/comunidad.md           |  7 +++++-
+ noticias.html                 |  9 ++++---
+ novedades.html                |  9 ++++---
+ novedades.json                |  7 +++---
+ nueve.html                    |  9 ++++---
+ ordena-precio.html            |  9 ++++---
+ para-tiendas.html             |  9 ++++---
+ parejas.html                  |  9 ++++---
+ perfil.html                   |  9 ++++---
+ privacidad.html               |  9 ++++---
+ que-expansion.html            |  9 ++++---
+ quien-es.html                 |  9 ++++---
+ repeticiones.html             |  9 ++++---
+ retos.html                    |  9 ++++---
+ sobre.html                    |  9 ++++---
+ tema.html                     |  9 ++++---
+ terminos.html                 |  9 ++++---
+ tienda.html                   |  9 ++++---
+ tiendas.html                  |  9 ++++---
+ torneo.html                   |  9 ++++---
+ torneos.html                  |  9 ++++---
+ tu-anio.html                  |  9 ++++---
+ usuario.html                  |  9 ++++---
+ usuarios.html                 |  9 ++++---
+ 67 files changed, 412 insertions(+), 209 deletions(-)
+
+diff --git a/404.html b/404.html
+index 85b5e4f2..e58126f1 100644
+--- a/404.html
++++ b/404.html
+@@ -67,7 +67,8 @@
+         <div class="nav-grupo">
+           <button type="button" class="nav-grupo-btn" aria-expanded="false">Aprender</button>
+           <div class="nav-sub">
+-            <a href="/aprender.html">Guías y cursos</a>
++            <a href="/aprender.html">Guías</a>
++            <a href="/cursos">Cursos</a>
+             <a href="/retos">Retos diarios</a>
+             <a href="/guardados.html">Guardados</a>
+             <a href="/glosario">Glosario</a>
+@@ -105,7 +106,8 @@
+       <a href="/novedades">Novedades</a>
+       <details class="nav-menu-grupo" name="nav-menu">
+         <summary>Aprender</summary>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/guardados.html">Guardados</a>
+         <a href="/glosario">Glosario</a>
+@@ -180,7 +182,8 @@
+       </div>
+       <div class="pie-col">
+         <p class="pie-titulo">Aprender</p>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/noticias">Noticias</a>
+         <a href="/glosario">Glosario</a>
+diff --git a/BITACORA.md b/BITACORA.md
+index 403094ab..09cb143d 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,22 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-17 (833) — PINGU-Claude (1595 — Cursos en el menú de Aprender)
++
++**Hecho**: lo pidió PINGU: la fila Guías · Cursos · Retos encima de Aprender sobraba,
++porque Retos ya tiene su sitio en el submenú. Ahora Cursos también: una entrada del menú
++de Aprender (lateral del PC, menú y burbuja del móvil, atajos) con su icono y su
++dirección, /cursos, que se marca al estar ahí. La fila se ha quitado. «Guías y cursos»
++se llama «Guías». El enlace viejo (/aprender?ver=cursos) lleva a /cursos.
++
++**Ficheros**: los 54 HTML con menú, aprender.html, js/aprender.js, js/aprender-cursos.js,
++js/barra-movil.js, js/atajos-barra.js, js/bienvenida-seccion.js, js/perfil-cabecera.js,
++css/aprender.css, netlify.toml, netlify/functions/sitemap.mjs, novedades.json, SCHEMA.md,
++normas/comunidad.md. En `pruebas`: servir.py (/cursos) y las pruebas 1588, 1590, 299, 865
++y 1239 al día.
++
++**Pendiente**: nada.
++
+ ## 2026-12-16 (832) — PINGU-Claude (1594 — /admin → Cursos)
+ 
+ **Hecho**: segunda parte de la F de «Cursos por temas». Sección nueva «Cursos» en /admin
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 3a35c70d..fe9a1067 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55247,6 +55247,23 @@ jugadores con la migración 1438 en el PostgreSQL local.
+ - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
+   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
+ 
++## Tanda 1595 — Cursos en el menú de Aprender
++
++- **La dirección**: `/cursos` (netlify.toml, reescritura 200 a /aprender.html; en
++  servir.py igual). `/aprender?ver=cursos` va a `/cursos` (301 con `force` y
++  `query = { ver = "cursos" }`) y, si llega igual, aprender.js lo cambia con
++  `replaceState`. `vistaDeLaUrl()` decide la vista por la ruta o por `?ver=cursos`;
++  `irA` escribe `/cursos?tema=…` o `/aprender?tema=…`. El sitemap lleva /cursos.
++- **El menú**: en el `nav-sub` de Aprender de todos los HTML (y en el menú del móvil),
++  «Guías y cursos» pasa a «Guías» y detrás va `<a href="/cursos">Cursos</a>`. Con la
++  clave `cursos`, la lateral la marca sola (`cubrePagina`); icono `graduationCap`
++  (`ICONO_DE_PAGINA`) y en `SECCION_DE.Aprender`. También en los atajos de la barra y
++  en la bienvenida de la sección.
++- **Fuera**: la fila `#apPestanas` (Guías · Cursos · Retos) de aprender.html, su CSS
++  (`.ap-pestanas`) y `marcarPestana`.
++- Los enlaces de dentro (los mundos de Cursos, el medallero del perfil, novedades)
++  van a `/cursos`.
++
+ ## Tanda 1594 — /admin → Cursos
+ 
+ - **La función** (migración 1594): `panel_de_cursos()` devuelve por guía publicada
+diff --git a/ajustes.html b/ajustes.html
+index 539638c8..0cabf9ee 100644
+--- a/ajustes.html
++++ b/ajustes.html
+@@ -80,7 +80,8 @@
+         <div class="nav-grupo">
+           <button type="button" class="nav-grupo-btn" aria-expanded="false">Aprender</button>
+           <div class="nav-sub">
+-            <a href="/aprender.html">Guías y cursos</a>
++            <a href="/aprender.html">Guías</a>
++            <a href="/cursos">Cursos</a>
+             <a href="/retos">Retos diarios</a>
+             <a href="/guardados.html">Guardados</a>
+             <a href="/glosario">Glosario</a>
+@@ -118,7 +119,8 @@
+       <a href="/novedades">Novedades</a>
+       <details class="nav-menu-grupo" name="nav-menu">
+         <summary>Aprender</summary>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/guardados.html">Guardados</a>
+         <a href="/glosario">Glosario</a>
+@@ -175,7 +177,8 @@
+       </div>
+       <div class="pie-col">
+         <p class="pie-titulo">Aprender</p>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/noticias">Noticias</a>
+         <a href="/glosario">Glosario</a>
+diff --git a/aprender.html b/aprender.html
+index f0e68b5b..14400fff 100644
+--- a/aprender.html
++++ b/aprender.html
+@@ -111,7 +111,8 @@
+         <div class="nav-grupo">
+           <button type="button" class="nav-grupo-btn" aria-expanded="false">Aprender</button>
+           <div class="nav-sub">
+-            <a href="/aprender.html">Guías y cursos</a>
++            <a href="/aprender.html">Guías</a>
++            <a href="/cursos">Cursos</a>
+             <a href="/retos">Retos diarios</a>
+             <a href="/guardados.html">Guardados</a>
+             <a href="/glosario">Glosario</a>
+@@ -149,7 +150,8 @@
+       <a href="/novedades">Novedades</a>
+       <details class="nav-menu-grupo" name="nav-menu">
+         <summary>Aprender</summary>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/guardados.html">Guardados</a>
+         <a href="/glosario">Glosario</a>
+@@ -200,11 +202,6 @@
+     <!-- Guías · Cursos · Retos (1588, «Cursos por temas»): los cursos tienen su
+          pestaña; Retos es su página. Las dos primeras cambian sin recargar
+          (js/aprender.js); sin JavaScript son enlaces normales. -->
+-    <nav class="ap-pestanas" id="apPestanas" aria-label="Aprender">
+-      <a href="/aprender" data-ap-ver="guias" aria-current="page"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>Guías</a>
+-      <a href="/aprender?ver=cursos" data-ap-ver="cursos"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>Cursos</a>
+-      <a href="/retos"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>Retos</a>
+-    </nav>
+     <!-- En el móvil la caja de buscar vive aquí, debajo de la banda, y sale al
+          tocar la lupa (1229); js/aprender.js la muda. En el PC, no se usa. -->
+     <div class="ap-buscar-sitio" id="apBuscarSitio" hidden></div>
+@@ -276,7 +273,8 @@
+       </div>
+       <div class="pie-col">
+         <p class="pie-titulo">Aprender</p>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/noticias">Noticias</a>
+         <a href="/glosario">Glosario</a>
+diff --git a/avisos.html b/avisos.html
+index 47e434a1..a5dcc748 100644
+--- a/avisos.html
++++ b/avisos.html
+@@ -75,7 +75,8 @@
+         <div class="nav-grupo">
+           <button type="button" class="nav-grupo-btn" aria-expanded="false">Aprender</button>
+           <div class="nav-sub">
+-            <a href="/aprender.html">Guías y cursos</a>
++            <a href="/aprender.html">Guías</a>
++            <a href="/cursos">Cursos</a>
+             <a href="/retos">Retos diarios</a>
+             <a href="/guardados.html">Guardados</a>
+             <a href="/glosario">Glosario</a>
+@@ -113,7 +114,8 @@
+       <a href="/novedades">Novedades</a>
+       <details class="nav-menu-grupo" name="nav-menu">
+         <summary>Aprender</summary>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/guardados.html">Guardados</a>
+         <a href="/glosario">Glosario</a>
+@@ -185,7 +187,8 @@
+       </div>
+       <div class="pie-col">
+         <p class="pie-titulo">Aprender</p>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/noticias">Noticias</a>
+         <a href="/glosario">Glosario</a>
+diff --git a/buscar.html b/buscar.html
+index a9dd3785..a6a76fd0 100644
+--- a/buscar.html
++++ b/buscar.html
+@@ -109,7 +109,8 @@
+         <div class="nav-grupo">
+           <button type="button" class="nav-grupo-btn" aria-expanded="false">Aprender</button>
+           <div class="nav-sub">
+-            <a href="/aprender.html">Guías y cursos</a>
++            <a href="/aprender.html">Guías</a>
++            <a href="/cursos">Cursos</a>
+             <a href="/retos">Retos diarios</a>
+             <a href="/guardados.html">Guardados</a>
+             <a href="/glosario">Glosario</a>
+@@ -147,7 +148,8 @@
+       <a href="/novedades">Novedades</a>
+       <details class="nav-menu-grupo" name="nav-menu">
+         <summary>Aprender</summary>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/guardados.html">Guardados</a>
+         <a href="/glosario">Glosario</a>
+@@ -213,7 +215,8 @@
+       </div>
+       <div class="pie-col">
+         <p class="pie-titulo">Aprender</p>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/noticias">Noticias</a>
+         <a href="/glosario">Glosario</a>
+diff --git a/carta-del-dia.html b/carta-del-dia.html
+index 66e76faa..e46829f2 100644
+--- a/carta-del-dia.html
++++ b/carta-del-dia.html
+@@ -129,7 +129,8 @@
+         <div class="nav-grupo">
+           <button type="button" class="nav-grupo-btn" aria-expanded="false">Aprender</button>
+           <div class="nav-sub">
+-            <a href="/aprender.html">Guías y cursos</a>
++            <a href="/aprender.html">Guías</a>
++            <a href="/cursos">Cursos</a>
+             <a href="/retos">Retos diarios</a>
+             <a href="/guardados.html">Guardados</a>
+             <a href="/glosario">Glosario</a>
+@@ -167,7 +168,8 @@
+       <a href="/novedades">Novedades</a>
+       <details class="nav-menu-grupo" name="nav-menu">
+         <summary>Aprender</summary>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/guardados.html">Guardados</a>
+         <a href="/glosario">Glosario</a>
+@@ -256,7 +258,8 @@
+       </div>
+       <div class="pie-col">
+         <p class="pie-titulo">Aprender</p>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/noticias">Noticias</a>
+         <a href="/glosario">Glosario</a>
+diff --git a/carta.html b/carta.html
+index 8d3f358d..905f12a7 100644
+--- a/carta.html
++++ b/carta.html
+@@ -127,7 +127,8 @@
+         <div class="nav-grupo">
+           <button type="button" class="nav-grupo-btn" aria-expanded="false">Aprender</button>
+           <div class="nav-sub">
+-            <a href="/aprender.html">Guías y cursos</a>
++            <a href="/aprender.html">Guías</a>
++            <a href="/cursos">Cursos</a>
+             <a href="/retos">Retos diarios</a>
+             <a href="/guardados.html">Guardados</a>
+             <a href="/glosario">Glosario</a>
+@@ -165,7 +166,8 @@
+       <a href="/novedades">Novedades</a>
+       <details class="nav-menu-grupo" name="nav-menu">
+         <summary>Aprender</summary>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/guardados.html">Guardados</a>
+         <a href="/glosario">Glosario</a>
+@@ -277,7 +279,8 @@
+       </div>
+       <div class="pie-col">
+         <p class="pie-titulo">Aprender</p>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/noticias">Noticias</a>
+         <a href="/glosario">Glosario</a>
+diff --git a/cartas.html b/cartas.html
+index 79ea1e2b..6345daf3 100644
+--- a/cartas.html
++++ b/cartas.html
+@@ -157,7 +157,8 @@
+         <div class="nav-grupo">
+           <button type="button" class="nav-grupo-btn" aria-expanded="false">Aprender</button>
+           <div class="nav-sub">
+-            <a href="/aprender.html">Guías y cursos</a>
++            <a href="/aprender.html">Guías</a>
++            <a href="/cursos">Cursos</a>
+             <a href="/retos">Retos diarios</a>
+             <a href="/guardados.html">Guardados</a>
+             <a href="/glosario">Glosario</a>
+@@ -195,7 +196,8 @@
+       <a href="/novedades">Novedades</a>
+       <details class="nav-menu-grupo" name="nav-menu">
+         <summary>Aprender</summary>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/guardados.html">Guardados</a>
+         <a href="/glosario">Glosario</a>
+@@ -2154,7 +2156,8 @@
+       </div>
+       <div class="pie-col">
+         <p class="pie-titulo">Aprender</p>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/noticias">Noticias</a>
+         <a href="/glosario">Glosario</a>
+diff --git a/colabora.html b/colabora.html
+index 314a5e0f..c445d456 100644
+--- a/colabora.html
++++ b/colabora.html
+@@ -87,7 +87,8 @@
+         <div class="nav-grupo">
+           <button type="button" class="nav-grupo-btn" aria-expanded="false">Aprender</button>
+           <div class="nav-sub">
+-            <a href="/aprender.html">Guías y cursos</a>
++            <a href="/aprender.html">Guías</a>
++            <a href="/cursos">Cursos</a>
+             <a href="/retos">Retos diarios</a>
+             <a href="/guardados.html">Guardados</a>
+             <a href="/glosario">Glosario</a>
+@@ -125,7 +126,8 @@
+       <a href="/novedades">Novedades</a>
+       <details class="nav-menu-grupo" name="nav-menu">
+         <summary>Aprender</summary>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/guardados.html">Guardados</a>
+         <a href="/glosario">Glosario</a>
+@@ -256,7 +258,8 @@
+       </div>
+       <div class="pie-col">
+         <p class="pie-titulo">Aprender</p>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/noticias">Noticias</a>
+         <a href="/glosario">Glosario</a>
+diff --git a/coleccion.html b/coleccion.html
+index 6fc67ff2..2ea2aba4 100644
+--- a/coleccion.html
++++ b/coleccion.html
+@@ -104,7 +104,8 @@
+         <div class="nav-grupo">
+           <button type="button" class="nav-grupo-btn" aria-expanded="false">Aprender</button>
+           <div class="nav-sub">
+-            <a href="/aprender.html">Guías y cursos</a>
++            <a href="/aprender.html">Guías</a>
++            <a href="/cursos">Cursos</a>
+             <a href="/retos">Retos diarios</a>
+             <a href="/guardados.html">Guardados</a>
+             <a href="/glosario">Glosario</a>
+@@ -142,7 +143,8 @@
+       <a href="/novedades">Novedades</a>
+       <details class="nav-menu-grupo" name="nav-menu">
+         <summary>Aprender</summary>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/guardados.html">Guardados</a>
+         <a href="/glosario">Glosario</a>
+@@ -248,7 +250,8 @@
+       </div>
+       <div class="pie-col">
+         <p class="pie-titulo">Aprender</p>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/noticias">Noticias</a>
+         <a href="/glosario">Glosario</a>
+diff --git a/constructor.html b/constructor.html
+index fc46f575..b95b7614 100644
+--- a/constructor.html
++++ b/constructor.html
+@@ -103,7 +103,8 @@
+         <div class="nav-grupo">
+           <button type="button" class="nav-grupo-btn" aria-expanded="false">Aprender</button>
+           <div class="nav-sub">
+-            <a href="/aprender.html">Guías y cursos</a>
++            <a href="/aprender.html">Guías</a>
++            <a href="/cursos">Cursos</a>
+             <a href="/retos">Retos diarios</a>
+             <a href="/guardados.html">Guardados</a>
+             <a href="/glosario">Glosario</a>
+@@ -141,7 +142,8 @@
+       <a href="/novedades">Novedades</a>
+       <details class="nav-menu-grupo" name="nav-menu">
+         <summary>Aprender</summary>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/guardados.html">Guardados</a>
+         <a href="/glosario">Glosario</a>
+@@ -462,7 +464,8 @@
+       </div>
+       <div class="pie-col">
+         <p class="pie-titulo">Aprender</p>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/noticias">Noticias</a>
+         <a href="/glosario">Glosario</a>
+diff --git a/creadores-unete.html b/creadores-unete.html
+index 20e61609..be840251 100644
+--- a/creadores-unete.html
++++ b/creadores-unete.html
+@@ -83,7 +83,8 @@
+         <div class="nav-grupo">
+           <button type="button" class="nav-grupo-btn" aria-expanded="false">Aprender</button>
+           <div class="nav-sub">
+-            <a href="/aprender.html">Guías y cursos</a>
++            <a href="/aprender.html">Guías</a>
++            <a href="/cursos">Cursos</a>
+             <a href="/retos">Retos diarios</a>
+             <a href="/guardados.html">Guardados</a>
+             <a href="/glosario">Glosario</a>
+@@ -121,7 +122,8 @@
+       <a href="/novedades">Novedades</a>
+       <details class="nav-menu-grupo" name="nav-menu">
+         <summary>Aprender</summary>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/guardados.html">Guardados</a>
+         <a href="/glosario">Glosario</a>
+@@ -249,7 +251,8 @@
+       </div>
+       <div class="pie-col">
+         <p class="pie-titulo">Aprender</p>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/noticias">Noticias</a>
+         <a href="/glosario">Glosario</a>
+diff --git a/creadores.html b/creadores.html
+index 53d06603..28859095 100644
+--- a/creadores.html
++++ b/creadores.html
+@@ -84,7 +84,8 @@
+         <div class="nav-grupo">
+           <button type="button" class="nav-grupo-btn" aria-expanded="false">Aprender</button>
+           <div class="nav-sub">
+-            <a href="/aprender.html">Guías y cursos</a>
++            <a href="/aprender.html">Guías</a>
++            <a href="/cursos">Cursos</a>
+             <a href="/retos">Retos diarios</a>
+             <a href="/guardados.html">Guardados</a>
+             <a href="/glosario">Glosario</a>
+@@ -122,7 +123,8 @@
+       <a href="/novedades">Novedades</a>
+       <details class="nav-menu-grupo" name="nav-menu">
+         <summary>Aprender</summary>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/guardados.html">Guardados</a>
+         <a href="/glosario">Glosario</a>
+@@ -180,7 +182,8 @@
+       </div>
+       <div class="pie-col">
+         <p class="pie-titulo">Aprender</p>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/noticias">Noticias</a>
+         <a href="/glosario">Glosario</a>
+diff --git a/css/aprender.css b/css/aprender.css
+index b573f1b3..f26ebff0 100644
+--- a/css/aprender.css
++++ b/css/aprender.css
+@@ -652,16 +652,6 @@
+ .ap-grupo + .ap-portadas > .guia-portada:first-child { grid-column: auto; }
+ .ap-grupo + .ap-portadas > .guia-portada:first-child .guia-portada-sobre strong { font-size: inherit; }
+ 
+-/* ── Guías · Cursos · Retos (1588) ── */
+-.ap-pestanas { display: flex; gap: var(--e-xs); width: max-content; max-width: 100%; margin: 0 0 var(--e-lg); padding: var(--e-xs); border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--white); }
+-.ap-pestanas a { display: inline-flex; align-items: center; justify-content: center; gap: var(--e-xs); padding: var(--e-sm) var(--e-lg); border-radius: var(--radius-pill); color: var(--text-mid); font-size: var(--t-md); font-weight: 700; text-decoration: none; }
+-.ap-pestanas a[aria-current='page'] { background: var(--acento); color: var(--acento-texto); }
+-.ap-pestanas a:not([aria-current='page']):hover { background: var(--ice); color: var(--text); }
+-@media (max-width: 599px) {
+-  .ap-pestanas { width: 100%; }
+-  .ap-pestanas a { flex: 1; padding-inline: var(--e-sm); }
+-}
+-
+ /* ── La vista Cursos (1588) ── */
+ .ac-sub { margin: var(--e-lg) 0 var(--e-md); font-family: var(--font-display); font-size: var(--t-xl); }
+ .ac-med { display: inline-block; width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 -2px 0 rgb(0 0 0 / 25%); }
+diff --git a/editor-guia.html b/editor-guia.html
+index 07926e51..83fcac62 100644
+--- a/editor-guia.html
++++ b/editor-guia.html
+@@ -100,7 +100,8 @@
+         <div class="nav-grupo">
+           <button type="button" class="nav-grupo-btn" aria-expanded="false">Aprender</button>
+           <div class="nav-sub">
+-            <a href="/aprender.html">Guías y cursos</a>
++            <a href="/aprender.html">Guías</a>
++            <a href="/cursos">Cursos</a>
+             <a href="/retos">Retos diarios</a>
+             <a href="/guardados.html">Guardados</a>
+             <a href="/glosario">Glosario</a>
+@@ -138,7 +139,8 @@
+       <a href="/novedades">Novedades</a>
+       <details class="nav-menu-grupo" name="nav-menu">
+         <summary>Aprender</summary>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/guardados.html">Guardados</a>
+         <a href="/glosario">Glosario</a>
+@@ -301,7 +303,8 @@
+       </div>
+       <div class="pie-col">
+         <p class="pie-titulo">Aprender</p>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/noticias">Noticias</a>
+         <a href="/glosario">Glosario</a>
+diff --git a/evento.html b/evento.html
+index 8cd1f59b..ec8b0b53 100644
+--- a/evento.html
++++ b/evento.html
+@@ -76,7 +76,8 @@
+         <div class="nav-grupo">
+           <button type="button" class="nav-grupo-btn" aria-expanded="false">Aprender</button>
+           <div class="nav-sub">
+-            <a href="/aprender.html">Guías y cursos</a>
++            <a href="/aprender.html">Guías</a>
++            <a href="/cursos">Cursos</a>
+             <a href="/retos">Retos diarios</a>
+             <a href="/guardados.html">Guardados</a>
+             <a href="/glosario">Glosario</a>
+@@ -114,7 +115,8 @@
+       <a href="/novedades">Novedades</a>
+       <details class="nav-menu-grupo" name="nav-menu">
+         <summary>Aprender</summary>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/guardados.html">Guardados</a>
+         <a href="/glosario">Glosario</a>
+@@ -204,7 +206,8 @@
+       </div>
+       <div class="pie-col">
+         <p class="pie-titulo">Aprender</p>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/noticias">Noticias</a>
+         <a href="/glosario">Glosario</a>
+diff --git a/eventos.html b/eventos.html
+index 9c154372..ae5fce7a 100644
+--- a/eventos.html
++++ b/eventos.html
+@@ -84,7 +84,8 @@
+         <div class="nav-grupo">
+           <button type="button" class="nav-grupo-btn" aria-expanded="false">Aprender</button>
+           <div class="nav-sub">
+-            <a href="/aprender.html">Guías y cursos</a>
++            <a href="/aprender.html">Guías</a>
++            <a href="/cursos">Cursos</a>
+             <a href="/retos">Retos diarios</a>
+             <a href="/guardados.html">Guardados</a>
+             <a href="/glosario">Glosario</a>
+@@ -122,7 +123,8 @@
+       <a href="/novedades">Novedades</a>
+       <details class="nav-menu-grupo" name="nav-menu">
+         <summary>Aprender</summary>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/guardados.html">Guardados</a>
+         <a href="/glosario">Glosario</a>
+@@ -180,7 +182,8 @@
+       </div>
+       <div class="pie-col">
+         <p class="pie-titulo">Aprender</p>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/noticias">Noticias</a>
+         <a href="/glosario">Glosario</a>
+diff --git a/foro.html b/foro.html
+index 55085ff1..ab3ddf6c 100644
+--- a/foro.html
++++ b/foro.html
+@@ -117,7 +117,8 @@
+         <div class="nav-grupo">
+           <button type="button" class="nav-grupo-btn" aria-expanded="false">Aprender</button>
+           <div class="nav-sub">
+-            <a href="/aprender.html">Guías y cursos</a>
++            <a href="/aprender.html">Guías</a>
++            <a href="/cursos">Cursos</a>
+             <a href="/retos">Retos diarios</a>
+             <a href="/guardados.html">Guardados</a>
+             <a href="/glosario">Glosario</a>
+@@ -155,7 +156,8 @@
+       <a href="/novedades">Novedades</a>
+       <details class="nav-menu-grupo" name="nav-menu">
+         <summary>Aprender</summary>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/guardados.html">Guardados</a>
+         <a href="/glosario">Glosario</a>
+@@ -229,7 +231,8 @@
+       </div>
+       <div class="pie-col">
+         <p class="pie-titulo">Aprender</p>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/noticias">Noticias</a>
+         <a href="/glosario">Glosario</a>
+diff --git a/glosario.html b/glosario.html
+index 7253292c..a95f015d 100644
+--- a/glosario.html
++++ b/glosario.html
+@@ -79,7 +79,8 @@
+         <div class="nav-grupo">
+           <button type="button" class="nav-grupo-btn" aria-expanded="false">Aprender</button>
+           <div class="nav-sub">
+-            <a href="/aprender.html">Guías y cursos</a>
++            <a href="/aprender.html">Guías</a>
++            <a href="/cursos">Cursos</a>
+             <a href="/retos">Retos diarios</a>
+             <a href="/guardados.html">Guardados</a>
+             <a href="/glosario">Glosario</a>
+@@ -117,7 +118,8 @@
+       <a href="/novedades">Novedades</a>
+       <details class="nav-menu-grupo" name="nav-menu">
+         <summary>Aprender</summary>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/guardados.html">Guardados</a>
+         <a href="/glosario">Glosario</a>
+@@ -186,7 +188,8 @@
+       </div>
+       <div class="pie-col">
+         <p class="pie-titulo">Aprender</p>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/noticias">Noticias</a>
+         <a href="/glosario">Glosario</a>
+diff --git a/guardados.html b/guardados.html
+index 4bec6f43..74743d8f 100644
+--- a/guardados.html
++++ b/guardados.html
+@@ -87,7 +87,8 @@
+         <div class="nav-grupo">
+           <button type="button" class="nav-grupo-btn" aria-expanded="false">Aprender</button>
+           <div class="nav-sub">
+-            <a href="/aprender.html">Guías y cursos</a>
++            <a href="/aprender.html">Guías</a>
++            <a href="/cursos">Cursos</a>
+             <a href="/retos">Retos diarios</a>
+             <a href="/guardados.html">Guardados</a>
+             <a href="/glosario">Glosario</a>
+@@ -125,7 +126,8 @@
+       <a href="/novedades">Novedades</a>
+       <details class="nav-menu-grupo" name="nav-menu">
+         <summary>Aprender</summary>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/guardados.html">Guardados</a>
+         <a href="/glosario">Glosario</a>
+@@ -194,7 +196,8 @@
+       </div>
+       <div class="pie-col">
+         <p class="pie-titulo">Aprender</p>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/noticias">Noticias</a>
+         <a href="/glosario">Glosario</a>
+diff --git a/guia.html b/guia.html
+index 21c38e87..ac7755bb 100644
+--- a/guia.html
++++ b/guia.html
+@@ -130,7 +130,8 @@
+         <div class="nav-grupo">
+           <button type="button" class="nav-grupo-btn" aria-expanded="false">Aprender</button>
+           <div class="nav-sub">
+-            <a href="/aprender.html">Guías y cursos</a>
++            <a href="/aprender.html">Guías</a>
++            <a href="/cursos">Cursos</a>
+             <a href="/retos">Retos diarios</a>
+             <a href="/guardados.html">Guardados</a>
+             <a href="/glosario">Glosario</a>
+@@ -168,7 +169,8 @@
+       <a href="/novedades">Novedades</a>
+       <details class="nav-menu-grupo" name="nav-menu">
+         <summary>Aprender</summary>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/guardados.html">Guardados</a>
+         <a href="/glosario">Glosario</a>
+@@ -236,7 +238,8 @@
+       </div>
+       <div class="pie-col">
+         <p class="pie-titulo">Aprender</p>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/noticias">Noticias</a>
+         <a href="/glosario">Glosario</a>
+diff --git a/ilustrador.html b/ilustrador.html
+index c44374e1..6d9942f9 100644
+--- a/ilustrador.html
++++ b/ilustrador.html
+@@ -77,7 +77,8 @@
+         <div class="nav-grupo">
+           <button type="button" class="nav-grupo-btn" aria-expanded="false">Aprender</button>
+           <div class="nav-sub">
+-            <a href="/aprender.html">Guías y cursos</a>
++            <a href="/aprender.html">Guías</a>
++            <a href="/cursos">Cursos</a>
+             <a href="/retos">Retos diarios</a>
+             <a href="/guardados.html">Guardados</a>
+             <a href="/glosario">Glosario</a>
+@@ -115,7 +116,8 @@
+       <a href="/novedades">Novedades</a>
+       <details class="nav-menu-grupo" name="nav-menu">
+         <summary>Aprender</summary>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/guardados.html">Guardados</a>
+         <a href="/glosario">Glosario</a>
+@@ -171,7 +173,8 @@
+       </div>
+       <div class="pie-col">
+         <p class="pie-titulo">Aprender</p>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/noticias">Noticias</a>
+         <a href="/glosario">Glosario</a>
+diff --git a/index.html b/index.html
+index abb53f9e..e7f1cea8 100644
+--- a/index.html
++++ b/index.html
+@@ -123,7 +123,8 @@
+         <div class="nav-grupo">
+           <button type="button" class="nav-grupo-btn" aria-expanded="false">Aprender</button>
+           <div class="nav-sub">
+-            <a href="/aprender.html">Guías y cursos</a>
++            <a href="/aprender.html">Guías</a>
++            <a href="/cursos">Cursos</a>
+             <a href="/retos">Retos diarios</a>
+             <a href="/guardados.html">Guardados</a>
+             <a href="/glosario">Glosario</a>
+@@ -163,7 +164,8 @@
+       <a href="/novedades">Novedades</a>
+       <details class="nav-menu-grupo" name="nav-menu">
+         <summary>Aprender</summary>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/guardados.html">Guardados</a>
+         <a href="/glosario">Glosario</a>
+@@ -324,7 +326,8 @@
+       </div>
+       <div class="pie-col">
+         <p class="pie-titulo">Aprender</p>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/noticias">Noticias</a>
+         <a href="/glosario">Glosario</a>
+diff --git a/js/aprender-cursos.js b/js/aprender-cursos.js
+index 58bcbdc9..b10c902a 100644
+--- a/js/aprender-cursos.js
++++ b/js/aprender-cursos.js
+@@ -103,7 +103,7 @@ export function mundosHtml(categorias, cursos, conSesion) {
+     const dex = pokemonDelTema(cat)
+     const pct = Math.round((hechos / suyos.length) * 100)
+     const sub = conSesion ? `${n(suyos.length, 'curso', 'cursos')} · ${hechos} ${hechos === 1 ? 'hecho' : 'hechos'}` : n(suyos.length, 'curso', 'cursos')
+-    return `<a class="ac-mundo" href="/aprender?ver=cursos&tema=${encodeURIComponent(cat.slug)}" data-ac-tema="${escapeHtml(cat.slug)}" style="--c:${colorDelTema(cat)};--p:${pct}">
++    return `<a class="ac-mundo" href="/cursos?tema=${encodeURIComponent(cat.slug)}" data-ac-tema="${escapeHtml(cat.slug)}" style="--c:${colorDelTema(cat)};--p:${pct}">
+       <span class="ac-mundo-escena">${dex ? artePokemonHtml(dex, 'ac-mundo-arte') : ''}
+         ${conSesion ? `<span class="ac-aro" aria-hidden="true"><b>${hechos}/${suyos.length}</b></span>` : ''}
+         ${oros ? `<span class="ac-oros" title="${n(oros, 'oro', 'oros')}"><i class="ac-med oro" aria-hidden="true"></i>${oros}</span>` : ''}
+diff --git a/js/aprender.js b/js/aprender.js
+index 2c65597a..55657019 100644
+--- a/js/aprender.js
++++ b/js/aprender.js
+@@ -111,32 +111,25 @@ async function loadCategories(session) {
+   const porId = new Map((categories || []).map((c) => [c.id, c]))
+   const temaDeSlug = (slug) => (slug && porSlug.get(slug)) || null
+ 
+-  // Las dos vistas (1588): Guías y Cursos, con la misma carga y sin recargar al
+-  // cambiar. La dirección dice cuál (`?ver=cursos`) y el tema (`&tema=`).
++  // Las dos vistas (1588): Guías y Cursos, con la misma carga. Desde la 1595 Cursos
++  // tiene su dirección, /cursos (la misma página: netlify.toml la sirve con
++  // aprender.html), y su entrada en el menú de Aprender, como Retos: PINGU no
++  // quería una fila de pestañas encima. `?ver=cursos` sigue valiendo (enlaces viejos).
++  // Dentro de Cursos, el tema va en `?tema=` y se cambia sin recargar.
+   const vistas = { guias: (slug) => montarGuias(slug || null), cursos: (slug) => montarCursos(slug) }
+   const irA = (ver, slug = null, { apuntar = true } = {}) => {
+     if (apuntar) {
+       const q = new URLSearchParams()
+-      if (ver === 'cursos') q.set('ver', 'cursos')
+       if (slug) q.set('tema', slug)
+-      const url = `/aprender${q.toString() ? `?${q}` : ''}`
++      const url = `${ver === 'cursos' ? '/cursos' : '/aprender'}${q.toString() ? `?${q}` : ''}`
+       try { history.pushState({ ver, tema: slug }, '', url) } catch {}
+     }
+-    marcarPestana(ver)
+     return ver === 'cursos' ? vistas.cursos(slug) : vistas.guias(slug)
+   }
+-  document.getElementById('apPestanas')?.addEventListener('click', (e) => {
+-    const a = e.target.closest('[data-ap-ver]')
+-    if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return
+-    e.preventDefault()
+-    if (a.getAttribute('aria-current') === 'page') return
+-    busqueda = ''
+-    irA(a.dataset.apVer)
+-  })
+   window.addEventListener('popstate', () => {
+     let q = null
+     try { q = new URLSearchParams(location.search) } catch {}
+-    irA(q?.get('ver') === 'cursos' ? 'cursos' : 'guias', q?.get('tema') || null, { apuntar: false })
++    irA(vistaDeLaUrl(), q?.get('tema') || null, { apuntar: false })
+   })
+ 
+   // ── Guías ──
+@@ -359,12 +352,25 @@ async function loadCategories(session) {
+     })
+   }
+ 
+-  const ver = (() => { try { return new URLSearchParams(location.search).get('ver') } catch { return null } })()
+-  marcarPestana(ver === 'cursos' ? 'cursos' : 'guias')
+-  if (ver === 'cursos') await montarCursos(temaDeLaUrl)
++  // El enlace viejo (/aprender?ver=cursos) se queda en /cursos, la dirección de su
++  // entrada del menú. Netlify ya lo manda allí; esto es por si llega de otro modo.
++  if (location.pathname.startsWith('/aprender') && vistaDeLaUrl() === 'cursos') {
++    const q = new URLSearchParams(location.search)
++    q.delete('ver')
++    try { history.replaceState(history.state, '', `/cursos${q.toString() ? `?${q}` : ''}`) } catch {}
++  }
++  if (vistaDeLaUrl() === 'cursos') await montarCursos(temaDeLaUrl)
+   else montarGuias()
+ }
+ 
++// Cursos es /cursos (1595) o, en los enlaces de antes, /aprender?ver=cursos.
++function vistaDeLaUrl() {
++  try {
++    if (/^\/cursos\/?$/.test(location.pathname)) return 'cursos'
++    return new URLSearchParams(location.search).get('ver') === 'cursos' ? 'cursos' : 'guias'
++  } catch { return 'guias' }
++}
++
+ const anchoParaDetalle = typeof matchMedia === 'function' ? matchMedia('(min-width: 1024px)') : { matches: false }
+ 
+ // La banda de arriba: la ceja y las cifras de la vista que se ve.
+@@ -374,12 +380,6 @@ function ponerBanda(ceja, cifras) {
+   const caja = document.getElementById('apCifras')
+   if (caja) caja.innerHTML = cifras.map(([n, txt]) => `<span class="banda-s-cifra"><b>${escapeHtml(String(n))}</b><small>${escapeHtml(txt)}</small></span>`).join('')
+ }
+-function marcarPestana(ver) {
+-  for (const a of document.querySelectorAll('#apPestanas [data-ap-ver]')) {
+-    if (a.dataset.apVer === ver) a.setAttribute('aria-current', 'page')
+-    else a.removeAttribute('aria-current')
+-  }
+-}
+ 
+ const leida = (g, progreso) => Boolean(progreso[g.id]?.read_at) || progreso[g.id]?.status === 'completed'
+ 
+diff --git a/js/atajos-barra.js b/js/atajos-barra.js
+index 88d414d0..2a961a12 100644
+--- a/js/atajos-barra.js
++++ b/js/atajos-barra.js
+@@ -15,6 +15,7 @@ export const ATAJOS = {
+     { texto: 'Novedades', sub: 'Lo nuevo de PokeDoc', href: '/novedades' },
+   ],
+   Aprender: [
++    { texto: 'Cursos', sub: 'Ponte a prueba con medalla', href: '/cursos' },
+     { texto: 'Retos de hoy', sub: 'Tu racha, cada día', href: '/retos' },
+     { texto: 'Guardados', sub: 'Tus guías y noticias', href: '/guardados', cuenta: true },
+     { texto: 'Glosario', sub: 'Qué significa cada cosa', href: '/glosario' },
+diff --git a/js/barra-movil.js b/js/barra-movil.js
+index d755f703..d20936df 100644
+--- a/js/barra-movil.js
++++ b/js/barra-movil.js
+@@ -34,7 +34,7 @@ export const ORDEN = ['Inicio', 'Aprender', 'Colección', 'Comunidad', 'Jugar']
+ // Una página que no está en ningún desplegable (la ficha de una carta, un
+ // tema del foro, un torneo…) pertenece a la sección de lo que enseña.
+ export const SECCION_DE = {
+-  Aprender: ['aprender', 'retos', 'guardados', 'guia', 'curso', 'categoria', 'carta-del-dia', 'mas-caro', 'quien-es', 'ordena-precio', 'que-expansion', 'parejas', 'nueve', 'glosario'],
++  Aprender: ['aprender', 'cursos', 'retos', 'guardados', 'guia', 'curso', 'categoria', 'carta-del-dia', 'mas-caro', 'quien-es', 'ordena-precio', 'que-expansion', 'parejas', 'nueve', 'glosario'],
+   // Tiendas, de Comunidad a Colección (1482, PINGU: «van de la mano con las
+   // cartas, con deseos y cambios»): /tiendas, la ficha de cada tienda
+   // (/tiendas/<tienda>, cuya clave es `tiendas`), su panel y Para tiendas.
+@@ -103,7 +103,7 @@ export function destinoDe(seccion, conSesion) {
+ }
+ 
+ // El icono de cada página de una sección (lo que hay en js/icons.js).
+-export const ICONO_DE_PAGINA = { index: 'home', noticias: 'newspaper', aprender: 'bookOpen', retos: 'zap', guardados: 'bookmark', cartas: 'cards', lanzamientos: 'calendar', novedades: 'sparkles', 'mi-coleccion': 'layers', foro: 'messageSquare', eventos: 'calendar', tiendas: 'store', usuarios: 'users', creadores: 'sparkles', torneos: 'trophy', meta: 'layers', constructor: 'edit', laboratorio: 'lightbulb', mazos: 'package', 'mis-partidas': 'gamepad', repeticiones: 'eye' }
++export const ICONO_DE_PAGINA = { index: 'home', noticias: 'newspaper', aprender: 'bookOpen', cursos: 'graduationCap', retos: 'zap', guardados: 'bookmark', cartas: 'cards', lanzamientos: 'calendar', novedades: 'sparkles', 'mi-coleccion': 'layers', foro: 'messageSquare', eventos: 'calendar', tiendas: 'store', usuarios: 'users', creadores: 'sparkles', torneos: 'trophy', meta: 'layers', constructor: 'edit', laboratorio: 'lightbulb', mazos: 'package', 'mis-partidas': 'gamepad', repeticiones: 'eye' }
+ export const iconoDePagina = (clave) => ICONO_DE_PAGINA[clave] || 'compass'
+ // En una burbuja la palabra es corta («Guías y cursos» pide el doble que
+ // «Guías»). Jugar ya va corto desde la 1358: Torneos, Mazos, Partidas.
+diff --git a/js/bienvenida-seccion.js b/js/bienvenida-seccion.js
+index 76785d4e..386cd707 100644
+--- a/js/bienvenida-seccion.js
++++ b/js/bienvenida-seccion.js
+@@ -32,7 +32,8 @@ export const BIENVENIDAS = {
+     nombre: 'Aprender', icono: 'bookOpen', titulo: 'Aprende a jugar y a coleccionar',
+     lema: 'Guías, retos para cada día y las palabras del juego.',
+     paginas: [
+-      { nombre: 'Guías y cursos', icono: 'graduationCap', href: '/aprender', clave: 'aprender', texto: 'Guías para empezar y para mejorar. Un curso es la guía preguntándote, con medalla al final.' },
++      { nombre: 'Guías', icono: 'bookOpen', href: '/aprender', clave: 'aprender', texto: 'Guías para empezar y para mejorar, por temas y niveles.' },
++      { nombre: 'Cursos', icono: 'graduationCap', href: '/cursos', clave: 'cursos', texto: 'Cada curso es una guía preguntándote: por temas, con medalla al final y un curso de la semana con el doble de XP.' },
+       { nombre: 'Retos diarios', icono: 'flame', href: '/retos', clave: 'retos', texto: 'Seis retos nuevos cada día: suma experiencia, cuida la racha y sube en la liga de la semana.' },
+       { nombre: 'Guardados', icono: 'bookmark', href: '/guardados', clave: 'guardados', texto: 'Las guías y noticias que guardas para leer luego.' },
+       { nombre: 'Glosario', icono: 'lightbulb', href: '/glosario', clave: 'glosario', texto: 'SIR, reverse, mulligan, banca… cada palabra con su ejemplo.' },
+diff --git a/js/perfil-cabecera.js b/js/perfil-cabecera.js
+index 91e066e4..bdff9640 100644
+--- a/js/perfil-cabecera.js
++++ b/js/perfil-cabecera.js
+@@ -78,7 +78,7 @@ export function medalleroHtml(medallas) {
+   const jugados = cuenta.oro + cuenta.plata + cuenta.bronce
+   if (!jugados) return ''
+   const texto = `${cuenta.oro} ${cuenta.oro === 1 ? 'oro' : 'oros'}, ${cuenta.plata} ${cuenta.plata === 1 ? 'plata' : 'platas'} y ${cuenta.bronce} ${cuenta.bronce === 1 ? 'bronce' : 'bronces'} en ${jugados} ${jugados === 1 ? 'curso' : 'cursos'}`
+-  return `<a class="medallero" href="/aprender?ver=cursos" aria-label="Medallero de los cursos: ${texto}">
++  return `<a class="medallero" href="/cursos" aria-label="Medallero de los cursos: ${texto}">
+     <span class="medallero-titulo">${icons.trophy(14)}</span>
+     <span class="medalla-chip medalla-oro">${cuenta.oro}</span>
+     <span class="medalla-chip medalla-plata">${cuenta.plata}</span>
+diff --git a/laboratorio.html b/laboratorio.html
+index a294d4c2..751d1922 100644
+--- a/laboratorio.html
++++ b/laboratorio.html
+@@ -109,7 +109,8 @@
+         <div class="nav-grupo">
+           <button type="button" class="nav-grupo-btn" aria-expanded="false">Aprender</button>
+           <div class="nav-sub">
+-            <a href="/aprender.html">Guías y cursos</a>
++            <a href="/aprender.html">Guías</a>
++            <a href="/cursos">Cursos</a>
+             <a href="/retos">Retos diarios</a>
+             <a href="/guardados.html">Guardados</a>
+             <a href="/glosario">Glosario</a>
+@@ -147,7 +148,8 @@
+       <a href="/novedades">Novedades</a>
+       <details class="nav-menu-grupo" name="nav-menu">
+         <summary>Aprender</summary>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/guardados.html">Guardados</a>
+         <a href="/glosario">Glosario</a>
+@@ -242,7 +244,8 @@
+       </div>
+       <div class="pie-col">
+         <p class="pie-titulo">Aprender</p>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/noticias">Noticias</a>
+         <a href="/glosario">Glosario</a>
+diff --git a/lanzamientos.html b/lanzamientos.html
+index f6f1b254..18ba7267 100644
+--- a/lanzamientos.html
++++ b/lanzamientos.html
+@@ -86,7 +86,8 @@
+         <div class="nav-grupo">
+           <button type="button" class="nav-grupo-btn" aria-expanded="false">Aprender</button>
+           <div class="nav-sub">
+-            <a href="/aprender.html">Guías y cursos</a>
++            <a href="/aprender.html">Guías</a>
++            <a href="/cursos">Cursos</a>
+             <a href="/retos">Retos diarios</a>
+             <a href="/guardados.html">Guardados</a>
+             <a href="/glosario">Glosario</a>
+@@ -124,7 +125,8 @@
+       <a href="/novedades">Novedades</a>
+       <details class="nav-menu-grupo" name="nav-menu">
+         <summary>Aprender</summary>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/guardados.html">Guardados</a>
+         <a href="/glosario">Glosario</a>
+@@ -217,7 +219,8 @@
+       </div>
+       <div class="pie-col">
+         <p class="pie-titulo">Aprender</p>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/noticias">Noticias</a>
+         <a href="/glosario">Glosario</a>
+diff --git a/mas-caro.html b/mas-caro.html
+index 0a88b506..eb0dba8a 100644
+--- a/mas-caro.html
++++ b/mas-caro.html
+@@ -111,7 +111,8 @@
+         <div class="nav-grupo">
+           <button type="button" class="nav-grupo-btn" aria-expanded="false">Aprender</button>
+           <div class="nav-sub">
+-            <a href="/aprender.html">Guías y cursos</a>
++            <a href="/aprender.html">Guías</a>
++            <a href="/cursos">Cursos</a>
+             <a href="/retos">Retos diarios</a>
+             <a href="/guardados.html">Guardados</a>
+             <a href="/glosario">Glosario</a>
+@@ -149,7 +150,8 @@
+       <a href="/novedades">Novedades</a>
+       <details class="nav-menu-grupo" name="nav-menu">
+         <summary>Aprender</summary>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/guardados.html">Guardados</a>
+         <a href="/glosario">Glosario</a>
+@@ -231,7 +233,8 @@
+       </div>
+       <div class="pie-col">
+         <p class="pie-titulo">Aprender</p>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/noticias">Noticias</a>
+         <a href="/glosario">Glosario</a>
+diff --git a/mazo-meta.html b/mazo-meta.html
+index be1808df..b831a8ae 100644
+--- a/mazo-meta.html
++++ b/mazo-meta.html
+@@ -98,7 +98,8 @@
+         <div class="nav-grupo">
+           <button type="button" class="nav-grupo-btn" aria-expanded="false">Aprender</button>
+           <div class="nav-sub">
+-            <a href="/aprender.html">Guías y cursos</a>
++            <a href="/aprender.html">Guías</a>
++            <a href="/cursos">Cursos</a>
+             <a href="/retos">Retos diarios</a>
+             <a href="/guardados.html">Guardados</a>
+             <a href="/glosario">Glosario</a>
+@@ -136,7 +137,8 @@
+       <a href="/novedades">Novedades</a>
+       <details class="nav-menu-grupo" name="nav-menu">
+         <summary>Aprender</summary>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/guardados.html">Guardados</a>
+         <a href="/glosario">Glosario</a>
+@@ -248,7 +250,8 @@
+       </div>
+       <div class="pie-col">
+         <p class="pie-titulo">Aprender</p>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/noticias">Noticias</a>
+         <a href="/glosario">Glosario</a>
+diff --git a/mazos.html b/mazos.html
+index f5ff8e0f..85077492 100644
+--- a/mazos.html
++++ b/mazos.html
+@@ -92,7 +92,8 @@
+         <div class="nav-grupo">
+           <button type="button" class="nav-grupo-btn" aria-expanded="false">Aprender</button>
+           <div class="nav-sub">
+-            <a href="/aprender.html">Guías y cursos</a>
++            <a href="/aprender.html">Guías</a>
++            <a href="/cursos">Cursos</a>
+             <a href="/retos">Retos diarios</a>
+             <a href="/guardados.html">Guardados</a>
+             <a href="/glosario">Glosario</a>
+@@ -130,7 +131,8 @@
+       <a href="/novedades">Novedades</a>
+       <details class="nav-menu-grupo" name="nav-menu">
+         <summary>Aprender</summary>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/guardados.html">Guardados</a>
+         <a href="/glosario">Glosario</a>
+@@ -226,7 +228,8 @@
+       </div>
+       <div class="pie-col">
+         <p class="pie-titulo">Aprender</p>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/noticias">Noticias</a>
+         <a href="/glosario">Glosario</a>
+diff --git a/mensajes.html b/mensajes.html
+index d8df69fb..674f542d 100644
+--- a/mensajes.html
++++ b/mensajes.html
+@@ -78,7 +78,8 @@
+         <div class="nav-grupo">
+           <button type="button" class="nav-grupo-btn" aria-expanded="false">Aprender</button>
+           <div class="nav-sub">
+-            <a href="/aprender.html">Guías y cursos</a>
++            <a href="/aprender.html">Guías</a>
++            <a href="/cursos">Cursos</a>
+             <a href="/retos">Retos diarios</a>
+             <a href="/guardados.html">Guardados</a>
+             <a href="/glosario">Glosario</a>
+@@ -116,7 +117,8 @@
+       <a href="/novedades">Novedades</a>
+       <details class="nav-menu-grupo" name="nav-menu">
+         <summary>Aprender</summary>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/guardados.html">Guardados</a>
+         <a href="/glosario">Glosario</a>
+@@ -168,7 +170,8 @@
+       </div>
+       <div class="pie-col">
+         <p class="pie-titulo">Aprender</p>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/noticias">Noticias</a>
+         <a href="/glosario">Glosario</a>
+diff --git a/meta-torneo.html b/meta-torneo.html
+index 53ef0530..6311c1c8 100644
+--- a/meta-torneo.html
++++ b/meta-torneo.html
+@@ -98,7 +98,8 @@
+         <div class="nav-grupo">
+           <button type="button" class="nav-grupo-btn" aria-expanded="false">Aprender</button>
+           <div class="nav-sub">
+-            <a href="/aprender.html">Guías y cursos</a>
++            <a href="/aprender.html">Guías</a>
++            <a href="/cursos">Cursos</a>
+             <a href="/retos">Retos diarios</a>
+             <a href="/guardados.html">Guardados</a>
+             <a href="/glosario">Glosario</a>
+@@ -136,7 +137,8 @@
+       <a href="/novedades">Novedades</a>
+       <details class="nav-menu-grupo" name="nav-menu">
+         <summary>Aprender</summary>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/guardados.html">Guardados</a>
+         <a href="/glosario">Glosario</a>
+@@ -211,7 +213,8 @@
+       </div>
+       <div class="pie-col">
+         <p class="pie-titulo">Aprender</p>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/noticias">Noticias</a>
+         <a href="/glosario">Glosario</a>
+diff --git a/meta.html b/meta.html
+index ea4597b5..8ecf2921 100644
+--- a/meta.html
++++ b/meta.html
+@@ -91,7 +91,8 @@
+         <div class="nav-grupo">
+           <button type="button" class="nav-grupo-btn" aria-expanded="false">Aprender</button>
+           <div class="nav-sub">
+-            <a href="/aprender.html">Guías y cursos</a>
++            <a href="/aprender.html">Guías</a>
++            <a href="/cursos">Cursos</a>
+             <a href="/retos">Retos diarios</a>
+             <a href="/guardados.html">Guardados</a>
+             <a href="/glosario">Glosario</a>
+@@ -129,7 +130,8 @@
+       <a href="/novedades">Novedades</a>
+       <details class="nav-menu-grupo" name="nav-menu">
+         <summary>Aprender</summary>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/guardados.html">Guardados</a>
+         <a href="/glosario">Glosario</a>
+@@ -231,7 +233,8 @@
+       </div>
+       <div class="pie-col">
+         <p class="pie-titulo">Aprender</p>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/noticias">Noticias</a>
+         <a href="/glosario">Glosario</a>
+diff --git a/mi-coleccion.html b/mi-coleccion.html
+index 3465fd4d..da3f5685 100644
+--- a/mi-coleccion.html
++++ b/mi-coleccion.html
+@@ -139,7 +139,8 @@
+         <div class="nav-grupo">
+           <button type="button" class="nav-grupo-btn" aria-expanded="false">Aprender</button>
+           <div class="nav-sub">
+-            <a href="/aprender.html">Guías y cursos</a>
++            <a href="/aprender.html">Guías</a>
++            <a href="/cursos">Cursos</a>
+             <a href="/retos">Retos diarios</a>
+             <a href="/guardados.html">Guardados</a>
+             <a href="/glosario">Glosario</a>
+@@ -177,7 +178,8 @@
+       <a href="/novedades">Novedades</a>
+       <details class="nav-menu-grupo" name="nav-menu">
+         <summary>Aprender</summary>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/guardados.html">Guardados</a>
+         <a href="/glosario">Glosario</a>
+@@ -2168,7 +2170,8 @@
+       </div>
+       <div class="pie-col">
+         <p class="pie-titulo">Aprender</p>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/noticias">Noticias</a>
+         <a href="/glosario">Glosario</a>
+diff --git a/mis-partidas.html b/mis-partidas.html
+index 0b861d72..3fd951fe 100644
+--- a/mis-partidas.html
++++ b/mis-partidas.html
+@@ -100,7 +100,8 @@
+         <div class="nav-grupo">
+           <button type="button" class="nav-grupo-btn" aria-expanded="false">Aprender</button>
+           <div class="nav-sub">
+-            <a href="/aprender.html">Guías y cursos</a>
++            <a href="/aprender.html">Guías</a>
++            <a href="/cursos">Cursos</a>
+             <a href="/retos">Retos diarios</a>
+             <a href="/guardados.html">Guardados</a>
+             <a href="/glosario">Glosario</a>
+@@ -138,7 +139,8 @@
+       <a href="/novedades">Novedades</a>
+       <details class="nav-menu-grupo" name="nav-menu">
+         <summary>Aprender</summary>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/guardados.html">Guardados</a>
+         <a href="/glosario">Glosario</a>
+@@ -510,7 +512,8 @@
+       </div>
+       <div class="pie-col">
+         <p class="pie-titulo">Aprender</p>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/noticias">Noticias</a>
+         <a href="/glosario">Glosario</a>
+diff --git a/netlify.toml b/netlify.toml
+index 5f5b2023..3436878a 100644
+--- a/netlify.toml
++++ b/netlify.toml
+@@ -237,6 +237,20 @@
+   status = 200
+ 
+ # Únete como creador (1587): su página cuelga de Creadores en la dirección.
++# Cursos tiene su entrada en el menú de Aprender (1595): es la misma página que
++# /aprender, en su vista de cursos. El enlace de antes (?ver=cursos) va allí.
++[[redirects]]
++  from = "/aprender"
++  to = "/cursos"
++  status = 301
++  force = true
++  query = { ver = "cursos" }
++
++[[redirects]]
++  from = "/cursos"
++  to = "/aprender.html"
++  status = 200
++
+ [[redirects]]
+   from = "/creadores/unete"
+   to = "/creadores-unete.html"
+diff --git a/netlify/functions/sitemap.mjs b/netlify/functions/sitemap.mjs
+index 7a9607cf..2733310f 100644
+--- a/netlify/functions/sitemap.mjs
++++ b/netlify/functions/sitemap.mjs
+@@ -41,6 +41,7 @@ const ESTATICAS = [
+   ['/aprender', '0.9'],
+   // Los retos diarios (tanda 569): el índice de los minijuegos, que es a
+   // lo que apunta el texto que la gente comparte.
++  ['/cursos', '0.7'],
+   ['/retos', '0.7'],
+   ['/carta-del-dia', '0.7'],
+   ['/mas-caro', '0.7'],
+diff --git a/normas/comunidad.md b/normas/comunidad.md
+index 590df8e8..46bd6da4 100644
+--- a/normas/comunidad.md
++++ b/normas/comunidad.md
+@@ -745,7 +745,12 @@
+ - **Los cursos se ven en su pestaña, por tema y nivel, sin rutas a mano** (tanda 1588,
+   `js/aprender-cursos.js`). Un curso sigue siendo el «ponte a prueba» de una guía, y
+   cae solo en su tema (`category_id`) y su nivel (`level`): no hay listas que mantener.
+-  Lo de cursos (seguir, medallas, oros) va en la pestaña Cursos, no en Guías. Y un número
++  Lo de cursos (seguir, medallas, oros) va en Cursos, no en Guías. Y desde la 1595 Cursos
++  es `/cursos`, una entrada del menú de Aprender como Retos (la misma página que
++  /aprender, servida por netlify.toml): nada de filas de pestañas encima de una página
++  para ir a otra del mismo menú (PINGU: «Retos ya tiene su sitio en el submenú»). Una
++  página nueva de una sección va en el `nav-sub` de TODOS los HTML, con su icono en
++  `ICONO_DE_PAGINA` y su clave en `SECCION_DE`. Y un número
+   de gente sale de `cifrasDeCursos` o no sale: nunca un «0» ni un «sé el primero» sin datos.
+ - **El curso de la semana sale de UN sitio: `cursoDeLaSemana`** (tanda 1590,
+   `js/curso-semana.js`). Lo elegido en `site_settings.curso_semana` vale solo su semana;
+diff --git a/noticias.html b/noticias.html
+index b69bc3aa..1f6658d3 100644
+--- a/noticias.html
++++ b/noticias.html
+@@ -90,7 +90,8 @@
+         <div class="nav-grupo">
+           <button type="button" class="nav-grupo-btn" aria-expanded="false">Aprender</button>
+           <div class="nav-sub">
+-            <a href="/aprender.html">Guías y cursos</a>
++            <a href="/aprender.html">Guías</a>
++            <a href="/cursos">Cursos</a>
+             <a href="/retos">Retos diarios</a>
+             <a href="/guardados.html">Guardados</a>
+             <a href="/glosario">Glosario</a>
+@@ -128,7 +129,8 @@
+       <a href="/novedades">Novedades</a>
+       <details class="nav-menu-grupo" name="nav-menu">
+         <summary>Aprender</summary>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/guardados.html">Guardados</a>
+         <a href="/glosario">Glosario</a>
+@@ -246,7 +248,8 @@
+       </div>
+       <div class="pie-col">
+         <p class="pie-titulo">Aprender</p>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/noticias">Noticias</a>
+         <a href="/glosario">Glosario</a>
+diff --git a/novedades.html b/novedades.html
+index 02363724..833161d5 100644
+--- a/novedades.html
++++ b/novedades.html
+@@ -76,7 +76,8 @@
+         <div class="nav-grupo">
+           <button type="button" class="nav-grupo-btn" aria-expanded="false">Aprender</button>
+           <div class="nav-sub">
+-            <a href="/aprender.html">Guías y cursos</a>
++            <a href="/aprender.html">Guías</a>
++            <a href="/cursos">Cursos</a>
+             <a href="/retos">Retos diarios</a>
+             <a href="/guardados.html">Guardados</a>
+             <a href="/glosario">Glosario</a>
+@@ -114,7 +115,8 @@
+       <a href="/novedades">Novedades</a>
+       <details class="nav-menu-grupo" name="nav-menu">
+         <summary>Aprender</summary>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/guardados.html">Guardados</a>
+         <a href="/glosario">Glosario</a>
+@@ -189,7 +191,8 @@
+       </div>
+       <div class="pie-col">
+         <p class="pie-titulo">Aprender</p>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/noticias">Noticias</a>
+         <a href="/glosario">Glosario</a>
+diff --git a/novedades.json b/novedades.json
+index 1847e0ac..658a1752 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,13 +33,14 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2026-12-17", "tipo": "mejora", "texto": "Los cursos tienen su sitio en el menú de Aprender, junto a Guías y Retos, y su propia dirección: pokedoc.es/cursos.", "enlace": "/cursos" },
+     { "fecha": "2026-12-16", "tipo": "mejora", "texto": "El equipo tiene un panel de cursos: cuánta gente empieza y acaba cada curso, en qué pantalla lo deja y qué pregunta falla más, para ir mejorándolos. Y desde ahí elegimos el curso de la semana." },
+     { "fecha": "2026-12-16", "tipo": "mejora", "texto": "Para quien hace cursos: el editor enseña las pantallas del curso en una tira que se ordena arrastrando, añade piezas con su icono, dice el % de aciertos de cada pregunta y, al lado, un móvil con la pantalla tal cual la verá la gente." },
+-    { "fecha": "2026-12-16", "tipo": "nuevo", "texto": "Completa todos los cursos de un tema de Aprender y te llevas su insignia, con un diploma para compartir. Si la pones de logro destacado, tu foto del perfil lleva un aro del color del tema.", "enlace": "/aprender?ver=cursos" },
++    { "fecha": "2026-12-16", "tipo": "nuevo", "texto": "Completa todos los cursos de un tema de Aprender y te llevas su insignia, con un diploma para compartir. Si la pones de logro destacado, tu foto del perfil lleva un aro del color del tema.", "enlace": "/cursos" },
+     { "fecha": "2026-12-16", "tipo": "mejora", "texto": "Al importar tu colección desde un CSV, las cartas japonesas van solas al catálogo japonés y las demás al occidental: ya no hace falta cambiar de región ni importar dos veces. Y si quieres, puedes elegir mandarlas todas a uno.", "enlace": "/mi-coleccion" },
+-    { "fecha": "2026-12-16", "tipo": "nuevo", "texto": "Cada semana hay un curso de la semana que da el doble de XP. Lo tienes arriba de Aprender › Cursos, con los días que le quedan.", "enlace": "/aprender?ver=cursos" },
++    { "fecha": "2026-12-16", "tipo": "nuevo", "texto": "Cada semana hay un curso de la semana que da el doble de XP. Lo tienes arriba de Aprender › Cursos, con los días que le quedan.", "enlace": "/cursos" },
+     { "fecha": "2026-12-16", "tipo": "mejora", "texto": "En el ordenador, los retos se ven en grande: la silueta y las cartas mucho más grandes, las respuestas al lado y puedes contestar con las teclas 1, 2, 3 y 4.", "enlace": "/retos" },
+-    { "fecha": "2026-12-16", "tipo": "nuevo", "texto": "Los cursos tienen su pestaña en Aprender: sigue el que llevas a medias, elige un tema y avanza por su camino de Básico a Avanzado, con tus medallas en cada parada y lo nuevo marcado.", "enlace": "/aprender?ver=cursos" },
++    { "fecha": "2026-12-16", "tipo": "nuevo", "texto": "Los cursos tienen su pestaña en Aprender: sigue el que llevas a medias, elige un tema y avanza por su camino de Básico a Avanzado, con tus medallas en cada parada y lo nuevo marcado.", "enlace": "/cursos" },
+     { "fecha": "2026-12-16", "tipo": "nuevo", "texto": "¿Haces contenido de cartas? «Únete como creador» te cuenta qué te damos (el check, tu sitio en Creadores, datos de precios), qué te pedimos, y trae un kit para tus posts y vídeos que puedes descargar. La solicitud se manda desde ahí mismo.", "enlace": "/creadores/unete" },
+     { "fecha": "2026-12-16", "tipo": "mejora", "texto": "Los cursos se juegan como un juego: una portada con lo que te llevas, botones grandes (en el ordenador, con las teclas 1, 2, 3…), una franja que te dice por qué al responder, todo en grande en el ordenador y, al acabar, el siguiente curso del tema.", "enlace": "/aprender" },
+     { "fecha": "2026-12-16", "tipo": "mejora", "texto": "Cada guía dice cuántas veces se ha leído, y cada curso cuánta gente lo ha completado.", "enlace": "/aprender" },
+diff --git a/nueve.html b/nueve.html
+index 4333005e..3d6e00a1 100644
+--- a/nueve.html
++++ b/nueve.html
+@@ -93,7 +93,8 @@
+         <div class="nav-grupo">
+           <button type="button" class="nav-grupo-btn" aria-expanded="false">Aprender</button>
+           <div class="nav-sub">
+-            <a href="/aprender.html">Guías y cursos</a>
++            <a href="/aprender.html">Guías</a>
++            <a href="/cursos">Cursos</a>
+             <a href="/retos">Retos diarios</a>
+             <a href="/guardados.html">Guardados</a>
+             <a href="/glosario">Glosario</a>
+@@ -131,7 +132,8 @@
+       <a href="/novedades">Novedades</a>
+       <details class="nav-menu-grupo" name="nav-menu">
+         <summary>Aprender</summary>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/guardados.html">Guardados</a>
+         <a href="/glosario">Glosario</a>
+@@ -224,7 +226,8 @@
+       </div>
+       <div class="pie-col">
+         <p class="pie-titulo">Aprender</p>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/noticias">Noticias</a>
+         <a href="/glosario">Glosario</a>
+diff --git a/ordena-precio.html b/ordena-precio.html
+index ad3c41fb..60b908c6 100644
+--- a/ordena-precio.html
++++ b/ordena-precio.html
+@@ -109,7 +109,8 @@
+         <div class="nav-grupo">
+           <button type="button" class="nav-grupo-btn" aria-expanded="false">Aprender</button>
+           <div class="nav-sub">
+-            <a href="/aprender.html">Guías y cursos</a>
++            <a href="/aprender.html">Guías</a>
++            <a href="/cursos">Cursos</a>
+             <a href="/retos">Retos diarios</a>
+             <a href="/guardados.html">Guardados</a>
+             <a href="/glosario">Glosario</a>
+@@ -147,7 +148,8 @@
+       <a href="/novedades">Novedades</a>
+       <details class="nav-menu-grupo" name="nav-menu">
+         <summary>Aprender</summary>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/guardados.html">Guardados</a>
+         <a href="/glosario">Glosario</a>
+@@ -208,7 +210,8 @@
+       </div>
+       <div class="pie-col">
+         <p class="pie-titulo">Aprender</p>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/noticias">Noticias</a>
+         <a href="/glosario">Glosario</a>
+diff --git a/para-tiendas.html b/para-tiendas.html
+index 552d3909..43c41bfe 100644
+--- a/para-tiendas.html
++++ b/para-tiendas.html
+@@ -88,7 +88,8 @@
+         <div class="nav-grupo">
+           <button type="button" class="nav-grupo-btn" aria-expanded="false">Aprender</button>
+           <div class="nav-sub">
+-            <a href="/aprender.html">Guías y cursos</a>
++            <a href="/aprender.html">Guías</a>
++            <a href="/cursos">Cursos</a>
+             <a href="/retos">Retos diarios</a>
+             <a href="/guardados.html">Guardados</a>
+             <a href="/glosario">Glosario</a>
+@@ -126,7 +127,8 @@
+       <a href="/novedades">Novedades</a>
+       <details class="nav-menu-grupo" name="nav-menu">
+         <summary>Aprender</summary>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/guardados.html">Guardados</a>
+         <a href="/glosario">Glosario</a>
+@@ -384,7 +386,8 @@
+       </div>
+       <div class="pie-col">
+         <p class="pie-titulo">Aprender</p>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/noticias">Noticias</a>
+         <a href="/glosario">Glosario</a>
+diff --git a/parejas.html b/parejas.html
+index a77f7044..9339e20f 100644
+--- a/parejas.html
++++ b/parejas.html
+@@ -109,7 +109,8 @@
+         <div class="nav-grupo">
+           <button type="button" class="nav-grupo-btn" aria-expanded="false">Aprender</button>
+           <div class="nav-sub">
+-            <a href="/aprender.html">Guías y cursos</a>
++            <a href="/aprender.html">Guías</a>
++            <a href="/cursos">Cursos</a>
+             <a href="/retos">Retos diarios</a>
+             <a href="/guardados.html">Guardados</a>
+             <a href="/glosario">Glosario</a>
+@@ -147,7 +148,8 @@
+       <a href="/novedades">Novedades</a>
+       <details class="nav-menu-grupo" name="nav-menu">
+         <summary>Aprender</summary>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/guardados.html">Guardados</a>
+         <a href="/glosario">Glosario</a>
+@@ -216,7 +218,8 @@
+       </div>
+       <div class="pie-col">
+         <p class="pie-titulo">Aprender</p>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/noticias">Noticias</a>
+         <a href="/glosario">Glosario</a>
+diff --git a/perfil.html b/perfil.html
+index 4cde65e8..1fbf9398 100644
+--- a/perfil.html
++++ b/perfil.html
+@@ -105,7 +105,8 @@
+         <div class="nav-grupo">
+           <button type="button" class="nav-grupo-btn" aria-expanded="false">Aprender</button>
+           <div class="nav-sub">
+-            <a href="/aprender.html">Guías y cursos</a>
++            <a href="/aprender.html">Guías</a>
++            <a href="/cursos">Cursos</a>
+             <a href="/retos">Retos diarios</a>
+             <a href="/guardados.html">Guardados</a>
+             <a href="/glosario">Glosario</a>
+@@ -143,7 +144,8 @@
+       <a href="/novedades">Novedades</a>
+       <details class="nav-menu-grupo" name="nav-menu">
+         <summary>Aprender</summary>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/guardados.html">Guardados</a>
+         <a href="/glosario">Glosario</a>
+@@ -270,7 +272,8 @@
+       </div>
+       <div class="pie-col">
+         <p class="pie-titulo">Aprender</p>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/noticias">Noticias</a>
+         <a href="/glosario">Glosario</a>
+diff --git a/privacidad.html b/privacidad.html
+index be408649..0f62abee 100644
+--- a/privacidad.html
++++ b/privacidad.html
+@@ -86,7 +86,8 @@
+         <div class="nav-grupo">
+           <button type="button" class="nav-grupo-btn" aria-expanded="false">Aprender</button>
+           <div class="nav-sub">
+-            <a href="/aprender.html">Guías y cursos</a>
++            <a href="/aprender.html">Guías</a>
++            <a href="/cursos">Cursos</a>
+             <a href="/retos">Retos diarios</a>
+             <a href="/guardados.html">Guardados</a>
+             <a href="/glosario">Glosario</a>
+@@ -124,7 +125,8 @@
+       <a href="/novedades">Novedades</a>
+       <details class="nav-menu-grupo" name="nav-menu">
+         <summary>Aprender</summary>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/guardados.html">Guardados</a>
+         <a href="/glosario">Glosario</a>
+@@ -284,7 +286,8 @@
+       </div>
+       <div class="pie-col">
+         <p class="pie-titulo">Aprender</p>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/noticias">Noticias</a>
+         <a href="/glosario">Glosario</a>
+diff --git a/que-expansion.html b/que-expansion.html
+index 53ff1fa0..97b1a4c0 100644
+--- a/que-expansion.html
++++ b/que-expansion.html
+@@ -109,7 +109,8 @@
+         <div class="nav-grupo">
+           <button type="button" class="nav-grupo-btn" aria-expanded="false">Aprender</button>
+           <div class="nav-sub">
+-            <a href="/aprender.html">Guías y cursos</a>
++            <a href="/aprender.html">Guías</a>
++            <a href="/cursos">Cursos</a>
+             <a href="/retos">Retos diarios</a>
+             <a href="/guardados.html">Guardados</a>
+             <a href="/glosario">Glosario</a>
+@@ -147,7 +148,8 @@
+       <a href="/novedades">Novedades</a>
+       <details class="nav-menu-grupo" name="nav-menu">
+         <summary>Aprender</summary>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/guardados.html">Guardados</a>
+         <a href="/glosario">Glosario</a>
+@@ -204,7 +206,8 @@
+       </div>
+       <div class="pie-col">
+         <p class="pie-titulo">Aprender</p>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/noticias">Noticias</a>
+         <a href="/glosario">Glosario</a>
+diff --git a/quien-es.html b/quien-es.html
+index cdcb6201..c007b018 100644
+--- a/quien-es.html
++++ b/quien-es.html
+@@ -109,7 +109,8 @@
+         <div class="nav-grupo">
+           <button type="button" class="nav-grupo-btn" aria-expanded="false">Aprender</button>
+           <div class="nav-sub">
+-            <a href="/aprender.html">Guías y cursos</a>
++            <a href="/aprender.html">Guías</a>
++            <a href="/cursos">Cursos</a>
+             <a href="/retos">Retos diarios</a>
+             <a href="/guardados.html">Guardados</a>
+             <a href="/glosario">Glosario</a>
+@@ -147,7 +148,8 @@
+       <a href="/novedades">Novedades</a>
+       <details class="nav-menu-grupo" name="nav-menu">
+         <summary>Aprender</summary>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/guardados.html">Guardados</a>
+         <a href="/glosario">Glosario</a>
+@@ -203,7 +205,8 @@
+       </div>
+       <div class="pie-col">
+         <p class="pie-titulo">Aprender</p>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/noticias">Noticias</a>
+         <a href="/glosario">Glosario</a>
+diff --git a/repeticiones.html b/repeticiones.html
+index 8a07861b..69068500 100644
+--- a/repeticiones.html
++++ b/repeticiones.html
+@@ -119,7 +119,8 @@
+         <div class="nav-grupo">
+           <button type="button" class="nav-grupo-btn" aria-expanded="false">Aprender</button>
+           <div class="nav-sub">
+-            <a href="/aprender.html">Guías y cursos</a>
++            <a href="/aprender.html">Guías</a>
++            <a href="/cursos">Cursos</a>
+             <a href="/retos">Retos diarios</a>
+             <a href="/guardados.html">Guardados</a>
+             <a href="/glosario">Glosario</a>
+@@ -157,7 +158,8 @@
+       <a href="/novedades">Novedades</a>
+       <details class="nav-menu-grupo" name="nav-menu">
+         <summary>Aprender</summary>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/guardados.html">Guardados</a>
+         <a href="/glosario">Glosario</a>
+@@ -364,7 +366,8 @@ Azul ha ganado el lanzamiento de moneda.
+       </div>
+       <div class="pie-col">
+         <p class="pie-titulo">Aprender</p>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/noticias">Noticias</a>
+         <a href="/glosario">Glosario</a>
+diff --git a/retos.html b/retos.html
+index 9d92e314..7aea1558 100644
+--- a/retos.html
++++ b/retos.html
+@@ -96,7 +96,8 @@
+         <div class="nav-grupo">
+           <button type="button" class="nav-grupo-btn" aria-expanded="false">Aprender</button>
+           <div class="nav-sub">
+-            <a href="/aprender.html">Guías y cursos</a>
++            <a href="/aprender.html">Guías</a>
++            <a href="/cursos">Cursos</a>
+             <a href="/retos">Retos diarios</a>
+             <a href="/guardados.html">Guardados</a>
+             <a href="/glosario">Glosario</a>
+@@ -134,7 +135,8 @@
+       <a href="/novedades">Novedades</a>
+       <details class="nav-menu-grupo" name="nav-menu">
+         <summary>Aprender</summary>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/guardados.html">Guardados</a>
+         <a href="/glosario">Glosario</a>
+@@ -236,7 +238,8 @@
+       </div>
+       <div class="pie-col">
+         <p class="pie-titulo">Aprender</p>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/noticias">Noticias</a>
+         <a href="/glosario">Glosario</a>
+diff --git a/sobre.html b/sobre.html
+index c5936167..7dc21ce8 100644
+--- a/sobre.html
++++ b/sobre.html
+@@ -83,7 +83,8 @@
+         <div class="nav-grupo">
+           <button type="button" class="nav-grupo-btn" aria-expanded="false">Aprender</button>
+           <div class="nav-sub">
+-            <a href="/aprender.html">Guías y cursos</a>
++            <a href="/aprender.html">Guías</a>
++            <a href="/cursos">Cursos</a>
+             <a href="/retos">Retos diarios</a>
+             <a href="/guardados.html">Guardados</a>
+             <a href="/glosario">Glosario</a>
+@@ -121,7 +122,8 @@
+       <a href="/novedades">Novedades</a>
+       <details class="nav-menu-grupo" name="nav-menu">
+         <summary>Aprender</summary>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/guardados.html">Guardados</a>
+         <a href="/glosario">Glosario</a>
+@@ -301,7 +303,8 @@
+       </div>
+       <div class="pie-col">
+         <p class="pie-titulo">Aprender</p>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/noticias">Noticias</a>
+         <a href="/glosario">Glosario</a>
+diff --git a/tema.html b/tema.html
+index 45aca3cb..a7125566 100644
+--- a/tema.html
++++ b/tema.html
+@@ -133,7 +133,8 @@
+         <div class="nav-grupo">
+           <button type="button" class="nav-grupo-btn" aria-expanded="false">Aprender</button>
+           <div class="nav-sub">
+-            <a href="/aprender.html">Guías y cursos</a>
++            <a href="/aprender.html">Guías</a>
++            <a href="/cursos">Cursos</a>
+             <a href="/retos">Retos diarios</a>
+             <a href="/guardados.html">Guardados</a>
+             <a href="/glosario">Glosario</a>
+@@ -171,7 +172,8 @@
+       <a href="/novedades">Novedades</a>
+       <details class="nav-menu-grupo" name="nav-menu">
+         <summary>Aprender</summary>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/guardados.html">Guardados</a>
+         <a href="/glosario">Glosario</a>
+@@ -233,7 +235,8 @@
+       </div>
+       <div class="pie-col">
+         <p class="pie-titulo">Aprender</p>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/noticias">Noticias</a>
+         <a href="/glosario">Glosario</a>
+diff --git a/terminos.html b/terminos.html
+index 08e2de56..0d3913b0 100644
+--- a/terminos.html
++++ b/terminos.html
+@@ -85,7 +85,8 @@
+         <div class="nav-grupo">
+           <button type="button" class="nav-grupo-btn" aria-expanded="false">Aprender</button>
+           <div class="nav-sub">
+-            <a href="/aprender.html">Guías y cursos</a>
++            <a href="/aprender.html">Guías</a>
++            <a href="/cursos">Cursos</a>
+             <a href="/retos">Retos diarios</a>
+             <a href="/guardados.html">Guardados</a>
+             <a href="/glosario">Glosario</a>
+@@ -123,7 +124,8 @@
+       <a href="/novedades">Novedades</a>
+       <details class="nav-menu-grupo" name="nav-menu">
+         <summary>Aprender</summary>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/guardados.html">Guardados</a>
+         <a href="/glosario">Glosario</a>
+@@ -222,7 +224,8 @@
+       </div>
+       <div class="pie-col">
+         <p class="pie-titulo">Aprender</p>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/noticias">Noticias</a>
+         <a href="/glosario">Glosario</a>
+diff --git a/tienda.html b/tienda.html
+index 04a4b1ab..bc1ef04c 100644
+--- a/tienda.html
++++ b/tienda.html
+@@ -89,7 +89,8 @@
+         <div class="nav-grupo">
+           <button type="button" class="nav-grupo-btn" aria-expanded="false">Aprender</button>
+           <div class="nav-sub">
+-            <a href="/aprender.html">Guías y cursos</a>
++            <a href="/aprender.html">Guías</a>
++            <a href="/cursos">Cursos</a>
+             <a href="/retos">Retos diarios</a>
+             <a href="/guardados.html">Guardados</a>
+             <a href="/glosario">Glosario</a>
+@@ -127,7 +128,8 @@
+       <a href="/novedades">Novedades</a>
+       <details class="nav-menu-grupo" name="nav-menu">
+         <summary>Aprender</summary>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/guardados.html">Guardados</a>
+         <a href="/glosario">Glosario</a>
+@@ -335,7 +337,8 @@
+       </div>
+       <div class="pie-col">
+         <p class="pie-titulo">Aprender</p>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/noticias">Noticias</a>
+         <a href="/glosario">Glosario</a>
+diff --git a/tiendas.html b/tiendas.html
+index 944b2d9e..33deb942 100644
+--- a/tiendas.html
++++ b/tiendas.html
+@@ -106,7 +106,8 @@
+         <div class="nav-grupo">
+           <button type="button" class="nav-grupo-btn" aria-expanded="false">Aprender</button>
+           <div class="nav-sub">
+-            <a href="/aprender.html">Guías y cursos</a>
++            <a href="/aprender.html">Guías</a>
++            <a href="/cursos">Cursos</a>
+             <a href="/retos">Retos diarios</a>
+             <a href="/guardados.html">Guardados</a>
+             <a href="/glosario">Glosario</a>
+@@ -144,7 +145,8 @@
+       <a href="/novedades">Novedades</a>
+       <details class="nav-menu-grupo" name="nav-menu">
+         <summary>Aprender</summary>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/guardados.html">Guardados</a>
+         <a href="/glosario">Glosario</a>
+@@ -236,7 +238,8 @@
+       </div>
+       <div class="pie-col">
+         <p class="pie-titulo">Aprender</p>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/noticias">Noticias</a>
+         <a href="/glosario">Glosario</a>
+diff --git a/torneo.html b/torneo.html
+index e4931568..49e8abee 100644
+--- a/torneo.html
++++ b/torneo.html
+@@ -156,7 +156,8 @@
+         <div class="nav-grupo">
+           <button type="button" class="nav-grupo-btn" aria-expanded="false">Aprender</button>
+           <div class="nav-sub">
+-            <a href="/aprender.html">Guías y cursos</a>
++            <a href="/aprender.html">Guías</a>
++            <a href="/cursos">Cursos</a>
+             <a href="/retos">Retos diarios</a>
+             <a href="/guardados.html">Guardados</a>
+             <a href="/glosario">Glosario</a>
+@@ -194,7 +195,8 @@
+       <a href="/novedades">Novedades</a>
+       <details class="nav-menu-grupo" name="nav-menu">
+         <summary>Aprender</summary>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/guardados.html">Guardados</a>
+         <a href="/glosario">Glosario</a>
+@@ -504,7 +506,8 @@
+       </div>
+       <div class="pie-col">
+         <p class="pie-titulo">Aprender</p>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/noticias">Noticias</a>
+         <a href="/glosario">Glosario</a>
+diff --git a/torneos.html b/torneos.html
+index 05d5f6d1..eb6919e4 100644
+--- a/torneos.html
++++ b/torneos.html
+@@ -82,7 +82,8 @@
+         <div class="nav-grupo">
+           <button type="button" class="nav-grupo-btn" aria-expanded="false">Aprender</button>
+           <div class="nav-sub">
+-            <a href="/aprender.html">Guías y cursos</a>
++            <a href="/aprender.html">Guías</a>
++            <a href="/cursos">Cursos</a>
+             <a href="/retos">Retos diarios</a>
+             <a href="/guardados.html">Guardados</a>
+             <a href="/glosario">Glosario</a>
+@@ -120,7 +121,8 @@
+       <a href="/novedades">Novedades</a>
+       <details class="nav-menu-grupo" name="nav-menu">
+         <summary>Aprender</summary>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/guardados.html">Guardados</a>
+         <a href="/glosario">Glosario</a>
+@@ -251,7 +253,8 @@
+       </div>
+       <div class="pie-col">
+         <p class="pie-titulo">Aprender</p>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/noticias">Noticias</a>
+         <a href="/glosario">Glosario</a>
+diff --git a/tu-anio.html b/tu-anio.html
+index fdb1a4d8..85aec5f2 100644
+--- a/tu-anio.html
++++ b/tu-anio.html
+@@ -102,7 +102,8 @@
+         <div class="nav-grupo">
+           <button type="button" class="nav-grupo-btn" aria-expanded="false">Aprender</button>
+           <div class="nav-sub">
+-            <a href="/aprender.html">Guías y cursos</a>
++            <a href="/aprender.html">Guías</a>
++            <a href="/cursos">Cursos</a>
+             <a href="/retos">Retos diarios</a>
+             <a href="/guardados.html">Guardados</a>
+             <a href="/glosario">Glosario</a>
+@@ -140,7 +141,8 @@
+       <a href="/novedades">Novedades</a>
+       <details class="nav-menu-grupo" name="nav-menu">
+         <summary>Aprender</summary>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/guardados.html">Guardados</a>
+         <a href="/glosario">Glosario</a>
+@@ -195,7 +197,8 @@
+       </div>
+       <div class="pie-col">
+         <p class="pie-titulo">Aprender</p>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/noticias">Noticias</a>
+         <a href="/glosario">Glosario</a>
+diff --git a/usuario.html b/usuario.html
+index 9f558ba0..a4b0c138 100644
+--- a/usuario.html
++++ b/usuario.html
+@@ -120,7 +120,8 @@
+         <div class="nav-grupo">
+           <button type="button" class="nav-grupo-btn" aria-expanded="false">Aprender</button>
+           <div class="nav-sub">
+-            <a href="/aprender.html">Guías y cursos</a>
++            <a href="/aprender.html">Guías</a>
++            <a href="/cursos">Cursos</a>
+             <a href="/retos">Retos diarios</a>
+             <a href="/guardados.html">Guardados</a>
+             <a href="/glosario">Glosario</a>
+@@ -158,7 +159,8 @@
+       <a href="/novedades">Novedades</a>
+       <details class="nav-menu-grupo" name="nav-menu">
+         <summary>Aprender</summary>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/guardados.html">Guardados</a>
+         <a href="/glosario">Glosario</a>
+@@ -285,7 +287,8 @@
+       </div>
+       <div class="pie-col">
+         <p class="pie-titulo">Aprender</p>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/noticias">Noticias</a>
+         <a href="/glosario">Glosario</a>
+diff --git a/usuarios.html b/usuarios.html
+index 1eea2846..50efa1c4 100644
+--- a/usuarios.html
++++ b/usuarios.html
+@@ -107,7 +107,8 @@
+         <div class="nav-grupo">
+           <button type="button" class="nav-grupo-btn" aria-expanded="false">Aprender</button>
+           <div class="nav-sub">
+-            <a href="/aprender.html">Guías y cursos</a>
++            <a href="/aprender.html">Guías</a>
++            <a href="/cursos">Cursos</a>
+             <a href="/retos">Retos diarios</a>
+             <a href="/guardados.html">Guardados</a>
+             <a href="/glosario">Glosario</a>
+@@ -145,7 +146,8 @@
+       <a href="/novedades">Novedades</a>
+       <details class="nav-menu-grupo" name="nav-menu">
+         <summary>Aprender</summary>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/guardados.html">Guardados</a>
+         <a href="/glosario">Glosario</a>
+@@ -284,7 +286,8 @@
+       </div>
+       <div class="pie-col">
+         <p class="pie-titulo">Aprender</p>
+-        <a href="/aprender.html">Guías y cursos</a>
++        <a href="/aprender.html">Guías</a>
++        <a href="/cursos">Cursos</a>
+         <a href="/retos">Retos diarios</a>
+         <a href="/noticias">Noticias</a>
+         <a href="/glosario">Glosario</a>
+-- 
+2.43.0
+

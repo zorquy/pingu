@@ -86,7 +86,8 @@ console.log('── 1. El PC: cuatro capas ──')
   check('el buscador filtra', (await page.locator('#apLista .guia-portada, #apLista .guia-tarjeta').count()) === 1)
   // El menú de Aprender lleva Glosario.
   const menu = await page.evaluate(() => [...document.querySelectorAll('.nav-grupo .nav-sub a')].map((a) => a.textContent.trim()))
-  check('el menú «Aprender» del PC: Guías y cursos · Retos diarios · Guardados · Glosario', menu.slice(0, 4).join('|') === 'Guías y cursos|Retos diarios|Guardados|Glosario', menu.join('|'))
+  // Cursos, con su entrada desde la 1595 (antes iba en «Guías y cursos»).
+  check('el menú «Aprender» del PC: Guías · Cursos · Retos diarios · Guardados · Glosario', menu.slice(0, 5).join('|') === 'Guías|Cursos|Retos diarios|Guardados|Glosario', menu.join('|'))
   await ctx.close()
 }
 
@@ -99,7 +100,7 @@ console.log('── 2. El iPhone ──')
   // Desde la 1338 (PINGU: «así no hay que deslizar y se ven todas»), tres por fila y sin deslizar.
   check('los temas a la vista, tres por fila, sin deslizar', (await page.evaluate(() => { const z = document.getElementById('apTemas'); const filas = new Set([...z.querySelectorAll('.ap-baldosa')].map((x) => Math.round(x.getBoundingClientRect().top))); return z.scrollWidth <= z.clientWidth + 2 && [...z.querySelectorAll('.ap-baldosa')].length <= filas.size * 3 })))
   const burbuja = await page.evaluate(() => [...document.querySelectorAll('.bm-burbuja a')].map((a) => a.textContent.trim()))
-  check('la burbuja de Aprender: Guías · Retos · Guardados · Glosario', burbuja.join('|') === 'Guías|Retos|Guardados|Glosario', burbuja.join('|'))
+  check('la burbuja de Aprender: Guías · Cursos · Retos · Guardados · Glosario', burbuja.join('|') === 'Guías|Cursos|Retos|Guardados|Glosario', burbuja.join('|'))
   await ctx.close()
 }
 

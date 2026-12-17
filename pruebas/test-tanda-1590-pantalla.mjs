@@ -47,7 +47,7 @@ for (const movil of [true, false]) {
   const p = await ctx.newPage()
   const errores = []
   p.on('pageerror', (e) => errores.push(String(e).slice(0, 180)))
-  await p.goto(`${BASE}/aprender.html?ver=cursos`, { waitUntil: 'domcontentloaded' })
+  await p.goto(`${BASE}/cursos`, { waitUntil: 'domcontentloaded' })
   await p.waitForSelector('.ac-semana', { timeout: 6000 }).catch(() => {})
   const r = await p.evaluate(() => ({ t: document.querySelector('.ac-semana')?.textContent.replace(/\s+/g, ' ').trim(), href: document.querySelector('.ac-semana')?.getAttribute('href'), primero: document.querySelector('#categoriesList > *')?.className, ancho: document.documentElement.scrollWidth <= innerWidth }))
   check(`${movil ? 'móvil' : 'PC'}: la tarjeta, arriba del todo, con el ×2, la gente y los días`, /Curso de la semana · ×2 XP/.test(r.t || '') && /Cómo empezar a jugar/.test(r.t) && /214 lo han completado/.test(r.t) && /(queda 1 día|quedan \d días)/.test(r.t) && /Jugar/.test(r.t) && r.href === '/curso.html?slug=como-empezar' && /ac-semana/.test(r.primero || ''), JSON.stringify(r))
@@ -58,7 +58,7 @@ for (const movil of [true, false]) {
 {
   const ctx = await contexto(b, false, 'user-1', FIX)
   const p = await ctx.newPage()
-  await p.goto(`${BASE}/aprender.html?ver=cursos`, { waitUntil: 'domcontentloaded' })
+  await p.goto(`${BASE}/cursos`, { waitUntil: 'domcontentloaded' })
   await p.waitForSelector('.ac-mundo, .ac-semana', { timeout: 6000 }).catch(() => {})
   await p.waitForTimeout(500)
   check('sin elegir, por turnos: también sale (los cursos de antes de este lunes)', (await p.locator('.ac-semana').count()) === 1)

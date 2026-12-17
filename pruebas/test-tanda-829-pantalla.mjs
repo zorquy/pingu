@@ -40,8 +40,8 @@ check('el mes más reciente tiene exactamente tres destacadas, cada una con su d
 // Cada enlace lleva a una página que existe (la regla de la 510: un camino
 // escrito es un enlace que nadie comprueba).
 // /tu-2026 (1517) es una redirección de netlify.toml a tu-anio.html, y /creadores/unete
-// (1587), a creadores-unete.html.
-const RUTAS = new Set(['/', '/foro', '/retos', '/glosario', '/cartas', '/mi-coleccion', '/evento', '/novedades', '/noticias', '/tu-2026', '/creadores/unete'])
+// (1587), a creadores-unete.html; /cursos (1595), a aprender.html.
+const RUTAS = new Set(['/', '/foro', '/retos', '/glosario', '/cartas', '/mi-coleccion', '/evento', '/novedades', '/noticias', '/tu-2026', '/creadores/unete', '/cursos'])
 const existe = (h) => {
   const ruta = h.split(/[?#]/)[0]
   // /foro/<foro> y /tema/<id> son redirecciones de netlify.toml, no ficheros.

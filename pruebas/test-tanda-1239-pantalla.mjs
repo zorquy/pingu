@@ -87,7 +87,7 @@ const datos = (page) => page.evaluate(() => {
   check('apuntar una sección no apunta otra', reglas.otra === true)
   check('ni en una ficha ni en una página sin sección', reglas.ficha === false && reglas.sinSeccion === false)
   check('sin almacén del navegador no sale (si no, saldría en cada página)', reglas.sinAlmacen === false)
-  check('cinco secciones con sus páginas', JSON.stringify(reglas.cuentas) === '{"inicio":4,"aprender":4,"cartas":8,"comunidad":4,"jugar":3}' /* Tiendas, de Comunidad a Colección (1482); Creadores entra en Comunidad (1557) */, JSON.stringify(reglas.cuentas))
+  check('cinco secciones con sus páginas', JSON.stringify(reglas.cuentas) === '{"inicio":4,"aprender":5,"cartas":8,"comunidad":4,"jugar":3}' /* Tiendas, de Comunidad a Colección (1482); Creadores entra en Comunidad (1557); Cursos en Aprender (1595) */, JSON.stringify(reglas.cuentas))
   check('sin errores', errores.length === 0, errores.join(' | '))
   await ctx.close()
 }
@@ -176,7 +176,7 @@ for (const movil of [false, true]) {
     await boton.evaluate((b) => b.click())
     await page.waitForTimeout(800)
     const d = await datos(page)
-    check(`${movil ? 'móvil' : 'PC'}: abre la de Aprender con «Guías y cursos» marcada`, (await abierta(page)) && d?.titulo === 'Aprende a jugar y a coleccionar' && JSON.stringify(d.aqui) === '["Guías y cursos"]', JSON.stringify(d))
+    check(`${movil ? 'móvil' : 'PC'}: abre la de Aprender con «Guías» marcada`, (await abierta(page)) && d?.titulo === 'Aprende a jugar y a coleccionar' && JSON.stringify(d.aqui) === '["Guías"]', JSON.stringify(d))
     check(`${movil ? 'móvil' : 'PC'}: el menú se cierra`, await page.evaluate(() => document.getElementById('navUserDropdown')?.classList.contains('hidden')))
     if (CAPS && !movil) await page.screenshot({ path: `${CAPS}/1239-aprender-pc.png` })
     await page.click('#bvsDialogo .bvs-entendido')

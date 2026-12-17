@@ -392,7 +392,7 @@ console.log('\n── 3. E · Las guías se ven al entrar en /aprender ──')
   // La franja de seguir: el curso empezado y sin terminar más reciente. Desde la
   // 1588 vive en la pestaña Cursos (en Guías ya no está).
   check('en Guías ya no está «sigue donde lo dejaste»', (await page.locator('.aprender-seguir, .ac-seguir').count()) === 0)
-  await page.click('#apPestanas [data-ap-ver="cursos"]')
+  await page.goto(`${BASE}/cursos`, { waitUntil: 'domcontentloaded' })
   const seguir = page.locator('.ac-seguir')
   await seguir.waitFor({ timeout: 5000 }).catch(() => {})
   check('hay «sigue donde lo dejaste» (en Cursos)', await seguir.isVisible())
