@@ -96,7 +96,8 @@ console.log('── 4. Acabar y compartir ──')
   // es el que se publica en X, y se ve en su pestaña.
   await page.click('#mcrCompartir')
   await page.waitForTimeout(800)
-  check('«Compartir» abre la hoja con Instagram y X', (await page.locator('.ch-hoja[open] [data-ch-red]').count()) === 2)
+  // Desde la 1598, Enviar · Instagram · X.
+  check('«Compartir» abre la hoja con Enviar, Instagram y X', (await page.locator('.ch-hoja[open] [data-ch-red]').count()) === 3)
   await page.click('[data-ch-red="x"]')
   await page.waitForTimeout(1000)
   const texto = await page.locator('#chTextoX').innerText()
@@ -107,6 +108,8 @@ console.log('── 4. Acabar y compartir ──')
   await page.waitForTimeout(1000)
   const historia = await page.locator('#chPrevia img').evaluate((img) => ({ w: img.naturalWidth, h: img.naturalHeight })).catch(() => null)
   check('la historia se pinta a 1080×1920', historia?.w === 1080 && historia?.h === 1920, JSON.stringify(historia))
+  await page.click('[data-ch-red="instagram"]').catch(() => {}) // 1598: Historia y Publicación están en Instagram
+  await page.waitForTimeout(300)
   await page.click('[data-ch-forma="publicacion"]')
   await page.waitForTimeout(1000)
   const previa = await page.locator('#chPrevia img').evaluate((img) => ({ w: img.naturalWidth, h: img.naturalHeight })).catch(() => null)

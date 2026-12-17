@@ -1,7 +1,7 @@
 From 0849bb3efdd6b67351a13313307332945db2f064 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 17 Dec 2026 07:32:06 +0000
-Subject: [PATCH 1/2] =?UTF-8?q?1595:=20Cursos=20en=20el=20men=C3=BA=20de?=
+Subject: [PATCH 1/4] =?UTF-8?q?1595:=20Cursos=20en=20el=20men=C3=BA=20de?=
  =?UTF-8?q?=20Aprender=20(/cursos),=20sin=20la=20fila=20de=20pesta=C3=B1as?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -2247,7 +2247,7 @@ index 1eea2846..50efa1c4 100644
 From 20d72f1eaa8850bd37e930c9a950631e74b451da Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 17 Dec 2026 07:41:27 +0000
-Subject: [PATCH 2/2] =?UTF-8?q?1596:=20las=20lecturas=20de=20las=20gu?=
+Subject: [PATCH 2/4] =?UTF-8?q?1596:=20las=20lecturas=20de=20las=20gu?=
  =?UTF-8?q?=C3=ADas,=20contadas=20por=20la=20base=20(y=20las=20de=20antes,?=
  =?UTF-8?q?=20de=20la=20anal=C3=ADtica)?=
 MIME-Version: 1.0
@@ -2408,6 +2408,533 @@ index 00000000..8f836a3a
 +) v
 +where g.id = v.id
 +  and v.visitas > coalesce(g.view_count, 0);
+-- 
+2.43.0
+
+
+From 43c5773d4c419ffc2ff9c6a298c1244b8f6e99a1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 17 Dec 2026 07:49:04 +0000
+Subject: [PATCH 3/4] =?UTF-8?q?1597:=20las=20portadas=20de=20Instagram=20p?=
+ =?UTF-8?q?or=20su=20p=C3=A1gina=20de=20insertar,=20y=20=C2=ABPoner=20port?=
+ =?UTF-8?q?ada=C2=BB=20a=20mano?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                        | 14 ++++++++++++++
+ SCHEMA.md                          | 13 +++++++++++++
+ css/perfil.css                     |  8 +++++++-
+ js/perfil-creador.js               | 23 +++++++++++++++++++++++
+ js/portada-post.js                 | 26 ++++++++++++++++++++++++++
+ netlify/functions/portada-post.mjs | 15 +++++++++++----
+ normas/comunidad.md                |  5 +++++
+ novedades.json                     |  1 +
+ 8 files changed, 100 insertions(+), 5 deletions(-)
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 4863afc5..8e5dd36c 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,20 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-17 (835) — PINGU-Claude (1597 — Las portadas de Instagram, y ponerlas a mano)
++
++**Hecho**: dos posts de Instagram de PINGU seguían sin portada. La web ya intentaba
++rellenarlas al abrir su perfil, pero Instagram no le da la vista previa al servidor. Ahora
++la función prueba también la página de insertar del post, y en tu perfil un post sin
++portada lleva «Poner portada» para elegirla a mano.
++
++**Ficheros**: js/portada-post.js, netlify/functions/portada-post.mjs, js/perfil-creador.js,
++css/perfil.css, SCHEMA.md, novedades.json, normas/comunidad.md. En `pruebas`:
++test-tanda-1597-portadas.mjs.
++
++**Pendiente**: comprobar en vivo si la página de insertar sí da la foto (desde aquí no se
++llega a Instagram).
++
+ ## 2026-12-17 (834) — PINGU-Claude (1596 — Las lecturas de las guías, contadas)
+ 
+ **Hecho**: PINGU no veía las lecturas de la 1585. No se contaban: la guía sumaba su
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 803d7861..cfd19b93 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55247,6 +55247,19 @@ jugadores con la migración 1438 en el PostgreSQL local.
+ - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
+   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
+ 
++## Tanda 1597 — Las portadas de Instagram, y ponerlas a mano
++
++- **La función** `portada-post`: para Instagram, si la página del post (pedida como
++  `facebookexternalhit`) no trae una og:image permitida, pide `embedDeInstagram(enlace)`
++  (`/p|reel|tv/<código>/embed/captioned/`, como un navegador) y saca la foto con
++  `imagenDeEmbed` (la `<img class="EmbeddedMediaImage">` o el `display_url`). Las dos en
++  js/portada-post.js. X no tiene esa página: si no hay og:image, se queda sin portada.
++- **«Poner portada»**: en TU «Con PokeDoc», un post sin portada (y que no es de YouTube,
++  que la saca de su enlace) lleva `.cpk-poner` con un `input[type=file][data-cpk-portada]`.
++  Al elegir: `subirPortada` (comprimida, al almacén `creadores`) y `update` de
++  `creador_posts.portada`. `rellenarPortadas` también quita el botón si la portada llega
++  sola.
++
+ ## Tanda 1596 — Las lecturas de las guías, contadas
+ 
+ - **El fallo**: js/guia.js hacía `supabase.from('guides').update({ view_count: … })` sin
+diff --git a/css/perfil.css b/css/perfil.css
+index a0278462..14176c6b 100644
+--- a/css/perfil.css
++++ b/css/perfil.css
+@@ -2955,7 +2955,13 @@ html:has(.pl-hoja[open]) { overflow: hidden; }
+ #perfilConPokedoc .cpk-t b { font-size: var(--t-xs); white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+ #perfilConPokedoc .cpk-t small { flex-wrap: wrap; gap: 2px 6px; font-size: var(--t-2xs); }
+ #perfilConPokedoc .cpk-borrar { position: absolute; top: 4px; right: 4px; width: 36px; height: 36px; background: rgb(0 0 0 / 55%); color: #fff; }
+-@media (min-width: 900px) { #perfilConPokedoc .cpk-fila { flex-basis: 150px; } }
++/* «Poner portada» (1597): en la lista, al lado; en las portadas, encima del hueco. */
++.cpk-poner { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 4px; min-height: 36px; padding: 0 8px; white-space: nowrap; border: 1px dashed var(--border-strong, var(--border)); border-radius: 999px; color: var(--text-mid); font-size: var(--t-2xs); font-weight: 700; cursor: pointer; }
++.cpk-poner:hover { color: var(--text); border-color: var(--text-mid); }
++.cpk-poner.cpk-subiendo { opacity: .5; pointer-events: none; }
++#perfilConPokedoc .cpk-fila { --ancho: 132px; }
++#perfilConPokedoc .cpk-poner { position: absolute; left: 8px; right: 8px; top: calc(var(--ancho) * 1.25 - 44px); justify-content: center; background: var(--white); }
++@media (min-width: 900px) { #perfilConPokedoc .cpk-fila { flex-basis: 150px; --ancho: 150px; } }
+ .cpk-colgar { margin: 0 0 var(--e-md); }
+ .cpk-colgar > summary { list-style: none; display: inline-flex; cursor: pointer; }
+ .cpk-colgar > summary::-webkit-details-marker { display: none; }
+diff --git a/js/perfil-creador.js b/js/perfil-creador.js
+index d65a7462..8733fb2c 100644
+--- a/js/perfil-creador.js
++++ b/js/perfil-creador.js
+@@ -44,6 +44,7 @@ export function filaHtml(item, { borrar = false } = {}) {
+       <span class="cpk-portada">${portada}</span>
+       <span class="cpk-t"><b>${escapeHtml(item.titulo)}</b><small><span class="cpk-chapa" data-chapa="${item.tipo}">${escapeHtml(CHAPA[item.tipo](item))}</span>${item.fecha ? escapeHtml(cuandoFue(item.fecha)) : ''}</small></span>
+     </a>
++    ${borrar && item.tipo === 'post' && !item.portada ? `<label class="cpk-poner">${icons.image(14)}<span>Poner portada</span><input type="file" accept="image/*" data-cpk-portada="${escapeHtml(item.id)}" hidden></label>` : ''}
+     ${borrar && item.tipo === 'post' ? `<button type="button" class="cpk-borrar" data-cpk-borrar="${escapeHtml(item.id)}" aria-label="Quitar «${escapeHtml(item.titulo)}»">${icons.trash(16)}</button>` : ''}
+   </li>`
+ }
+@@ -100,6 +101,27 @@ export async function pintarConPokedoc(caja, { userId, propia = false, perfil =
+       e.preventDefault()
+       colgar(caja, userId)
+     })
++    // Poner la portada a mano (1597): si la red no la da (Instagram, a veces), la
++    // eliges tú, como al colgarlo.
++    caja.addEventListener('change', async (e) => {
++      const input = e.target.closest('[data-cpk-portada]')
++      const archivo = input?.files?.[0]
++      if (!archivo) return
++      const label = input.closest('.cpk-poner')
++      label?.classList.add('cpk-subiendo')
++      try {
++        const portada = await subirPortada(archivo, userId)
++        const { error } = await supabase.from('creador_posts').update({ portada }).eq('id', input.dataset.cpkPortada)
++        if (error) throw error
++        const hueco = input.closest('.cpk-fila')?.querySelector('.cpk-portada')
++        if (hueco) hueco.innerHTML = `<img src="${escapeHtml(portada)}" alt="" loading="lazy" width="72" height="72">`
++        label?.remove()
++      } catch {
++        label?.classList.remove('cpk-subiendo')
++        const { showToast } = await import('./toast.js')
++        showToast('No se ha podido poner la portada. Prueba otra vez.')
++      }
++    })
+     caja.addEventListener('click', async (e) => {
+       if (e.target.closest('[data-ficha-editar]')) return void document.getElementById('btnEditProfile')?.click()
+       const b = e.target.closest('[data-cpk-borrar]')
+@@ -207,6 +229,7 @@ async function rellenarPortadas(caja, items, userId) {
+     i.portada = i.guardada = portada
+     const hueco = caja.querySelector(`.cpk-fila[data-post="${CSS.escape(String(i.id))}"] .cpk-portada`)
+     if (hueco) hueco.innerHTML = `<img src="${escapeHtml(portada)}" alt="" loading="lazy" width="72" height="72">`
++    caja.querySelector(`.cpk-fila[data-post="${CSS.escape(String(i.id))}"] .cpk-poner`)?.remove()
+   }
+ }
+ 
+diff --git a/js/portada-post.js b/js/portada-post.js
+index 2c564813..ce352bd1 100644
+--- a/js/portada-post.js
++++ b/js/portada-post.js
+@@ -49,6 +49,32 @@ export function imagenDePagina(html) {
+   return null
+ }
+ 
++// Instagram a menudo no da su vista previa a un servidor (1597: a la función le
++// llegaba la página de entrar, sin og:image). La página para INSERTAR el post en
++// otra web sí sale sin sesión y trae la foto: la de /embed/captioned/.
++export function embedDeInstagram(url) {
++  let u
++  try { u = new URL(url) } catch { return null }
++  if (!/^(www\.|m\.)?instagram\.com$/.test(u.hostname)) return null
++  const m = u.pathname.match(/^\/(?:[^/]+\/)?(p|reel|reels|tv)\/([A-Za-z0-9_-]+)/)
++  if (!m) return null
++  return `https://www.instagram.com/${m[1] === 'reels' ? 'reel' : m[1]}/${m[2]}/embed/captioned/`
++}
++
++// La foto de esa página: la <img class="EmbeddedMediaImage">, o si no, el
++// `display_url` de sus datos (con las barras y los & escapados).
++export function imagenDeEmbed(html) {
++  const texto = String(html || '')
++  for (const img of texto.match(/<img\b[^>]*>/gi) || []) {
++    if (!/\bclass\s*=\s*["'][^"']*EmbeddedMediaImage/i.test(img)) continue
++    const src = (img.match(/\bsrc\s*=\s*["']([^"']+)["']/i) || [])[1]
++    if (src && /^https:\/\//i.test(src)) return src.replace(/&amp;/g, '&')
++  }
++  const d = texto.match(/\\?"display_url\\?"\s*:\s*\\?"(https:[^"\\]*(?:\\.[^"\\]*)*)\\?"/)
++  if (d) return d[1].replace(/\\u0026/g, '&').replace(/\\\//g, '/').replace(/\\/g, '')
++  return null
++}
++
+ // De dónde se deja bajar la imagen: los servidores de fotos de cada red, y
+ // ninguno más (que la función no sirva de puente para cualquier cosa).
+ const HOSTS_DE_IMAGEN = [/\.cdninstagram\.com$/, /\.fbcdn\.net$/, /\.tiktokcdn(-[a-z]+)?\.com$/, /\.tiktokcdn\.com$/, /^i\.ytimg\.com$/, /^pbs\.twimg\.com$/, /\.ibyteimg\.com$/]
+diff --git a/netlify/functions/portada-post.mjs b/netlify/functions/portada-post.mjs
+index 5a8fb59b..7aa42798 100644
+--- a/netlify/functions/portada-post.mjs
++++ b/netlify/functions/portada-post.mjs
+@@ -4,12 +4,14 @@
+ // copia, no). Devuelve LA IMAGEN, no su dirección.
+ //
+ // Patrón inyectable: `pedir` se cambia en las pruebas.
+-import { redDePost, idDeYoutube, imagenDePagina, imagenPermitida } from '../../js/portada-post.js'
++import { redDePost, idDeYoutube, imagenDePagina, imagenPermitida, embedDeInstagram, imagenDeEmbed } from '../../js/portada-post.js'
+ import { ENLACE_DE_POST } from '../../js/perfil-redes.js'
+ 
+ // Las redes dan su vista previa a los «robots» que leen enlaces (el de Facebook,
+ // que es quien hace las de WhatsApp), no a un navegador sin sesión.
+ const ROBOT = 'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)'
++// La página de insertar es para navegadores: se pide como uno.
++const NAVEGADOR = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'
+ const MAX = 5 * 1024 * 1024
+ 
+ export async function dondeEstaLaPortada(enlace, pedir) {
+@@ -24,9 +26,14 @@ export async function dondeEstaLaPortada(enlace, pedir) {
+     return (await r.json().catch(() => null))?.thumbnail_url || null
+   }
+   if (red === 'instagram' || red === 'x') {
+-    const r = await pedir(enlace, { headers: { 'user-agent': ROBOT, 'accept-language': 'es-ES,es;q=0.9' } })
+-    if (!r.ok) return null
+-    return imagenDePagina(await r.text())
++    const r = await pedir(enlace, { headers: { 'user-agent': ROBOT, 'accept-language': 'es-ES,es;q=0.9' } }).catch(() => null)
++    const deLaPagina = r?.ok ? imagenDePagina(await r.text().catch(() => '')) : null
++    if (deLaPagina && imagenPermitida(deLaPagina)) return deLaPagina
++    // Instagram, sin vista previa para el servidor (1597): la página de insertar.
++    const embed = red === 'instagram' ? embedDeInstagram(enlace) : null
++    if (!embed) return deLaPagina
++    const e = await pedir(embed, { headers: { 'user-agent': NAVEGADOR, 'accept-language': 'es-ES,es;q=0.9' } }).catch(() => null)
++    return e?.ok ? imagenDeEmbed(await e.text().catch(() => '')) : null
+   }
+   return null
+ }
+diff --git a/normas/comunidad.md b/normas/comunidad.md
+index 8ba06791..37ff314a 100644
+--- a/normas/comunidad.md
++++ b/normas/comunidad.md
+@@ -762,6 +762,11 @@
+   si otra página quiere darla, calcula lo mismo (todos los cursos publicados del tema,
+   hechos) y lo pasa. Y el color de un tema sale de `colorDelTema` (temas-pokemon.js) en
+   Cursos y en el aro del perfil: no se copia la tabla de colores.
++- **Instagram no le da su vista previa a un servidor** (tanda 1597). La portada de un
++  post se intenta con la og:image (como el robot de WhatsApp) y, si no llega, con la
++  página de insertar (`/embed/captioned/`). Aun así puede fallar: por eso un post tuyo
++  sin portada lleva «Poner portada». Lo que dependa de leer Instagram desde la función
++  tiene siempre su camino a mano.
+ - **Una cifra que suma cualquiera va por una función, nunca por un update desde la
+   web** (tanda 1596). Las lecturas de las guías se sumaban con `update guides` sin
+   esperar la consulta (supabase-js no la manda hasta que se espera) y, aunque saliera, la
+diff --git a/novedades.json b/novedades.json
+index f5c3f34b..94e1b680 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,7 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2026-12-17", "tipo": "arreglo", "texto": "Los posts de Instagram que colgaste sin portada ahora la cogen mejor. Y si Instagram no la da, en tu perfil tienes «Poner portada» para elegirla tú.", "enlace": "/creadores" },
+     { "fecha": "2026-12-17", "tipo": "arreglo", "texto": "Las lecturas de las guías no se estaban contando. Ya se cuentan, y cada guía ha recuperado las visitas que tuvo antes.", "enlace": "/aprender" },
+     { "fecha": "2026-12-17", "tipo": "mejora", "texto": "Los cursos tienen su sitio en el menú de Aprender, junto a Guías y Retos, y su propia dirección: pokedoc.es/cursos.", "enlace": "/cursos" },
+     { "fecha": "2026-12-16", "tipo": "mejora", "texto": "El equipo tiene un panel de cursos: cuánta gente empieza y acaba cada curso, en qué pantalla lo deja y qué pregunta falla más, para ir mejorándolos. Y desde ahí elegimos el curso de la semana." },
+-- 
+2.43.0
+
+
+From 4c2a6dc652f8ace171380ecdbf41ea128c9a3d8b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 17 Dec 2026 08:14:03 +0000
+Subject: [PATCH 4/4] =?UTF-8?q?1598:=20compartir=20abre=20en=20=C2=ABEnvia?=
+ =?UTF-8?q?r=C2=BB=20(WhatsApp=20y=20dem=C3=A1s)=20con=20la=20apaisada,=20?=
+ =?UTF-8?q?o=20solo=20el=20enlace?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md             | 15 ++++++++++
+ SCHEMA.md               | 16 +++++++++++
+ css/compartir-hoja.css  |  5 ++++
+ js/compartir-hoja.js    | 64 +++++++++++++++++++++++++++++++++++++++--
+ js/noticia-compartir.js |  1 +
+ js/redes-compartir.js   |  3 ++
+ normas/comunidad.md     |  7 +++++
+ novedades.json          |  1 +
+ 8 files changed, 109 insertions(+), 3 deletions(-)
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 8e5dd36c..2acb9e85 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,21 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-17 (836) — PINGU-Claude (1598 — Compartir: lo primero, «Enviar»)
++
++**Hecho**: lo pidió PINGU y eligió lo recomendado. La hoja de compartir abre en una
++pestaña nueva, «Enviar» (WhatsApp, Telegram…), con la imagen apaisada y el texto con el
++enlace; «Solo el enlace» manda solo el texto (de entrada en guías, noticias, eventos,
++torneos y lanzamientos). En el ordenador, «Enviar por WhatsApp» abre WhatsApp Web.
++Instagram y X, igual.
++
++**Ficheros**: js/compartir-hoja.js, js/noticia-compartir.js, js/redes-compartir.js,
++css/compartir-hoja.css, SCHEMA.md, novedades.json, normas/comunidad.md. En `pruebas`:
++test-tanda-1598-pantalla.mjs, y 583, 871, 873, 880 y 1409 al día (Historia y Publicación
++están en Instagram). 1070, 1157 y el aviso de nivel de la 873 ya fallaban antes.
++
++**Pendiente**: nada.
++
+ ## 2026-12-17 (835) — PINGU-Claude (1597 — Las portadas de Instagram, y ponerlas a mano)
+ 
+ **Hecho**: dos posts de Instagram de PINGU seguían sin portada. La web ya intentaba
+diff --git a/SCHEMA.md b/SCHEMA.md
+index cfd19b93..4e60e258 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55247,6 +55247,22 @@ jugadores con la migración 1438 en el PostgreSQL local.
+ - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
+   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
+ 
++## Tanda 1598 — Compartir: lo primero, «Enviar»
++
++`js/compartir-hoja.js` (`abrirHojaCompartir`), una para toda la web:
++- **Pestañas**: Enviar · Instagram · X (`data-ch-red="enviar|instagram|x"`). Abre en
++  Enviar, con la forma `FORMAS.enviar` (pide la apaisada, 1200 × 630).
++- **Con la imagen / Solo el enlace** (`#chModo`, `data-ch-modo`): de entrada lo que diga
++  quien llama con `enviar` ('imagen' por defecto; 'enlace' en `noticia-compartir.js` y
++  `redes-compartir.js`: guías, eventos, torneos, lanzamientos). En «Solo el enlace» la
++  previa es el texto y no hay Descargar.
++- **«Enviar…»** (`data-ch-enviar`, `mandar()`): con la imagen y si el navegador deja
++  mandar ficheros (`puedeMandarFicheros`), `navigator.share({ files, text })`; solo el
++  enlace, `navigator.share({ text })`; si no hay hoja del sistema, `window.open` de
++  `enlaceDeWhatsApp(texto)` (wa.me) y el botón dice «Enviar por WhatsApp».
++- En Enviar: «Enviar…» a lo ancho, «Copiar» y «Descargar»; «Compartir…» queda para
++  Instagram y X, que siguen como estaban.
++
+ ## Tanda 1597 — Las portadas de Instagram, y ponerlas a mano
+ 
+ - **La función** `portada-post`: para Instagram, si la página del post (pedida como
+diff --git a/css/compartir-hoja.css b/css/compartir-hoja.css
+index 04ecbaf2..fffa5435 100644
+--- a/css/compartir-hoja.css
++++ b/css/compartir-hoja.css
+@@ -244,3 +244,8 @@
+     background: var(--border-strong);
+   }
+ }
++
++/* «Enviar» (1598): su botón a lo ancho, y debajo Copiar y Descargar. */
++.ch-acciones > .ch-enviar {
++  grid-column: 1 / -1;
++}
+diff --git a/js/compartir-hoja.js b/js/compartir-hoja.js
+index d90aab19..e0934390 100644
+--- a/js/compartir-hoja.js
++++ b/js/compartir-hoja.js
+@@ -56,6 +56,9 @@ const iconoDescargar = (s) => icon('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-
+ // Las formas que se pueden mandar: de qué red son, qué dibujo piden a la
+ // pantalla y cómo se llama el fichero.
+ export const FORMAS = {
++  // «Enviar» (1598, PINGU: «la opción principal debería ser compartir en WhatsApp…
++  // que luego tú elijas la aplicación»): la apaisada, que en un chat se ve entera.
++  enviar: { red: 'enviar', nombre: 'Enviar', pide: 'apaisada', sufijo: '', medida: 'Apaisada · se ve entera en un chat' },
+   historia: { red: 'instagram', nombre: 'Historia', pide: 'historia', sufijo: '-historia', medida: '1080 × 1920 · vertical, para una historia' },
+   publicacion: { red: 'instagram', nombre: 'Publicación', pide: 'historia', sufijo: '', medida: '1080 × 1350 · para el muro, sin recortes' },
+   apaisada: { red: 'x', nombre: 'Para X', pide: 'apaisada', sufijo: '-x', medida: '1200 × 630 · apaisada, como la tarjeta de X' },
+@@ -264,11 +267,21 @@ function guardarEleccion(clave, eleccion) {
+   }
+ }
+ 
+-export async function abrirHojaCompartir({ titulo = 'Compartir', texto = '', imagen = null, nombre = 'pokedoc', x = null, historiaPropia = false, opciones = null, invitar = true } = {}) {
++// Qué manda «Enviar» de entrada (1598): lo tuyo (un reto, un logro, tu año…) con la
++// imagen; una guía o una noticia (`enviar: 'enlace'`), solo el texto con su enlace,
++// porque WhatsApp ya pinta la tarjeta de la página con su portada.
++// En el ordenador, sin hoja del sistema que mande ficheros, abre WhatsApp Web con el texto.
++export const enlaceDeWhatsApp = (texto) => `https://wa.me/?text=${encodeURIComponent(String(texto || ''))}`
++function puedeMandarFicheros() {
++  try { return Boolean(navigator.canShare?.({ files: [new File([new Uint8Array([0])], 'p.png', { type: 'image/png' })] })) } catch { return false }
++}
++
++export async function abrirHojaCompartir({ titulo = 'Compartir', texto = '', imagen = null, nombre = 'pokedoc', x = null, historiaPropia = false, opciones = null, invitar = true, enviar = 'imagen' } = {}) {
+   await hojaInyectada('css/compartir-hoja.css')
+   const d = asegurarDialogo()
+   const conImagen = typeof imagen === 'function'
+-  let forma = 'historia'
++  let forma = 'enviar'
++  let modo = enviar === 'enlace' ? 'enlace' : 'imagen'
+   const lienzos = {}
+   // Tu dirección para la historia (1327): se pide una vez, mientras se dibuja.
+   const invitacion = typeof imagen === 'function' && invitar ? invitacionDe(nombre) : Promise.resolve(null)
+@@ -294,12 +307,17 @@ export async function abrirHojaCompartir({ titulo = 'Compartir', texto = '', ima
+       </div>
+       ${conImagen ? `
+       <div class="seg ch-pestanas" role="tablist" aria-label="Dónde compartir">
++        <button type="button" class="seg-btn" role="tab" data-ch-red="enviar">${icons.send(16)} Enviar</button>
+         <button type="button" class="seg-btn" role="tab" data-ch-red="instagram">${iconoInstagram(16)} Instagram</button>
+         <button type="button" class="seg-btn" role="tab" data-ch-red="x" aria-label="X">${icons.xLogo(16)}</button>
+       </div>
+       <div class="seg ch-formas" id="chFormas" role="group" aria-label="Qué forma">
+         <button type="button" class="seg-btn" data-ch-forma="historia">Historia</button>
+         <button type="button" class="seg-btn" data-ch-forma="publicacion">Publicación</button>
++      </div>
++      <div class="seg ch-formas" id="chModo" role="group" aria-label="Qué se manda">
++        <button type="button" class="seg-btn" data-ch-modo="imagen">${icons.image(16)} Con la imagen</button>
++        <button type="button" class="seg-btn" data-ch-modo="enlace">${icons.link(16)} Solo el enlace</button>
+       </div>` : ''}
+       ${disenos ? `
+       <div class="seg ch-disenos" role="group" aria-label="Diseño">
+@@ -317,6 +335,8 @@ export async function abrirHojaCompartir({ titulo = 'Compartir', texto = '', ima
+       <p class="ch-nota" id="chNota"></p>
+       ${conImagen ? `<pre class="ch-texto ch-texto-x" id="chTextoX" hidden>${escapeHtml(textoX())}</pre>` : ''}
+       <div class="ch-acciones">
++        ${conImagen ? `<button type="button" class="btn-primary ch-compartir ch-enviar" data-ch-enviar>${icons.send(16)} <span>Enviar…</span></button>
++        <button type="button" class="btn-secondary ch-copiar" data-ch-copiar data-ch-solo-enviar>${icons.link(16)} Copiar</button>` : ''}
+         <button type="button" class="btn-primary ch-compartir" data-ch-compartir>${icons.share(16)} Compartir…</button>
+         ${conImagen
+           ? `<button type="button" class="btn-secondary ch-descargar" data-ch-descargar>${iconoDescargar(16)} Descargar</button>
+@@ -359,10 +379,25 @@ export async function abrirHojaCompartir({ titulo = 'Compartir', texto = '', ima
+     d.querySelector('[data-ch-puesto]')?.setAttribute('aria-pressed', String(eleccion.puesto))
+     for (const b of d.querySelectorAll('[data-ch-interruptor]')) b.setAttribute('aria-pressed', String(Boolean(eleccion[b.dataset.chInterruptor])))
+     d.querySelector('#chFormas').hidden = red() !== 'instagram'
++    // «Enviar»: con la imagen o solo el texto con el enlace; sus botones, y los de
++    // Instagram y X, cada uno en su pestaña.
++    const enEnviar = red() === 'enviar'
++    d.querySelector('#chModo').hidden = !enEnviar
++    for (const b of d.querySelectorAll('[data-ch-modo]')) b.setAttribute('aria-pressed', String(b.dataset.chModo === modo))
++    d.querySelector('[data-ch-enviar]').hidden = !enEnviar
++    d.querySelector('[data-ch-enviar] span').textContent = navigator.share && (modo === 'enlace' || puedeMandarFicheros()) ? 'Enviar…' : 'Enviar por WhatsApp'
++    d.querySelector('[data-ch-solo-enviar]').hidden = !enEnviar
++    d.querySelector('[data-ch-compartir]').hidden = enEnviar
++    d.querySelector('[data-ch-descargar]').hidden = enEnviar && modo === 'enlace'
+     d.querySelector('[data-ch-x]').hidden = red() !== 'x'
+     d.querySelector('[data-ch-x]').href = direccionX()
+     d.querySelector('#chTextoX').hidden = red() !== 'x'
+     d.querySelector('#chTextoX').textContent = textoX()
++    if (enEnviar && modo === 'enlace') {
++      previa.innerHTML = `<pre class="ch-texto">${escapeHtml(textoAhora())}</pre>`
++      nota.textContent = 'Se manda el texto con su enlace, y la app pinta la tarjeta de la página.'
++      return
++    }
+     nota.textContent = FORMAS[forma].medida
+     previa.innerHTML = `<p class="ch-cargando">Dibujando la imagen…</p>`
+     try {
+@@ -382,9 +417,15 @@ export async function abrirHojaCompartir({ titulo = 'Compartir', texto = '', ima
+     if (e.target === d) return
+     const r = e.target.closest('[data-ch-red]')
+     if (r) {
+-      forma = r.dataset.chRed === 'x' ? 'apaisada' : 'historia'
++      forma = { x: 'apaisada', instagram: 'historia', enviar: 'enviar' }[r.dataset.chRed] || 'enviar'
+       return pintar()
+     }
++    const mo = e.target.closest('[data-ch-modo]')
++    if (mo) {
++      modo = mo.dataset.chModo === 'enlace' ? 'enlace' : 'imagen'
++      return pintar()
++    }
++    if (e.target.closest('[data-ch-enviar]')) return mandar()
+     const f = e.target.closest('[data-ch-forma]')
+     if (f) {
+       forma = f.dataset.chForma
+@@ -428,6 +469,23 @@ export async function abrirHojaCompartir({ titulo = 'Compartir', texto = '', ima
+     }
+   }
+ 
++  // «Enviar»: la hoja del sistema (WhatsApp, Telegram, Mensajes…) con la imagen y el
++  // texto, o solo con el texto; sin ella (el ordenador), WhatsApp Web con el texto.
++  async function mandar() {
++    const t = textoAhora()
++    try {
++      if (modo === 'imagen' && puedeMandarFicheros()) {
++        const { comoBlob } = await import('./imagen-compartir.js')
++        const archivo = new File([await comoBlob(await lienzoDe('enviar'))], fichero(), { type: 'image/png' })
++        return await navigator.share({ files: [archivo], text: t })
++      }
++      if (navigator.share && (modo === 'enlace' || !conImagen)) return await navigator.share({ text: t })
++    } catch (err) {
++      if (err?.name === 'AbortError') return
++    }
++    window.open(enlaceDeWhatsApp(t), '_blank', 'noopener')
++  }
++
+   pintar()
+   if (!d.open) d.showModal()
+   return d
+diff --git a/js/noticia-compartir.js b/js/noticia-compartir.js
+index 73c2a579..8a55e492 100644
+--- a/js/noticia-compartir.js
++++ b/js/noticia-compartir.js
+@@ -44,6 +44,7 @@ export async function compartirNoticia(guide) {
+   }
+   return abrirHojaCompartir({
+     invitar: false, // (1327) ya es una invitación, o es de PokeDoc y no de quien la comparte
++    enviar: 'enlace', // (1598) WhatsApp ya pinta su tarjeta, con su portada
+     titulo: 'Compartir la noticia',
+     texto: textoConEnlace({ ...datos, url }),
+     imagen,
+diff --git a/js/redes-compartir.js b/js/redes-compartir.js
+index a2c81e72..7b3dd7b8 100644
+--- a/js/redes-compartir.js
++++ b/js/redes-compartir.js
+@@ -14,6 +14,9 @@ export async function compartirPieza(pieza, { titulo = 'Compartir' } = {}) {
+   return abrirHojaCompartir({
+     // Es de PokeDoc, no de quien lo comparte: sin «únete con mi enlace» (1327).
+     invitar: false,
++    // Una guía, un evento…: contenido de PokeDoc con su página. Por «Enviar», el
++    // enlace, que WhatsApp pinta con su tarjeta (1598).
++    enviar: 'enlace',
+     titulo,
+     texto: `${pieza.x.texto}\n\n${pieza.url}`,
+     imagen,
+diff --git a/normas/comunidad.md b/normas/comunidad.md
+index 37ff314a..85a00185 100644
+--- a/normas/comunidad.md
++++ b/normas/comunidad.md
+@@ -762,6 +762,13 @@
+   si otra página quiere darla, calcula lo mismo (todos los cursos publicados del tema,
+   hechos) y lo pasa. Y el color de un tema sale de `colorDelTema` (temas-pokemon.js) en
+   Cursos y en el aro del perfil: no se copia la tabla de colores.
++- **Compartir abre en «Enviar»** (tanda 1598, PINGU: «la opción principal debería ser
++  compartir en WhatsApp… que luego tú elijas la aplicación»). La hoja común
++  (`compartir-hoja.js`) tiene Enviar · Instagram · X, y Enviar manda la APAISADA (la
++  vertical es solo para historias). Quien llama dice qué va de entrada: lo tuyo, con la
++  imagen; contenido de PokeDoc con su página (guía, noticia, evento, torneo), con
++  `enviar: 'enlace'`, porque la app ya pinta su tarjeta. Sin hoja del sistema, WhatsApp
++  Web (`enlaceDeWhatsApp`). Una pantalla nueva que comparta pasa por esta hoja.
+ - **Instagram no le da su vista previa a un servidor** (tanda 1597). La portada de un
+   post se intenta con la og:image (como el robot de WhatsApp) y, si no llega, con la
+   página de insertar (`/embed/captioned/`). Aun así puede fallar: por eso un post tuyo
+diff --git a/novedades.json b/novedades.json
+index 94e1b680..1ec9e4e5 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,7 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2026-12-17", "tipo": "mejora", "texto": "Compartir abre primero en «Enviar»: mandas tu resultado por WhatsApp, Telegram o la app que quieras, con su imagen apaisada y el enlace. Instagram y X siguen al lado. En el ordenador, «Enviar por WhatsApp» abre WhatsApp Web.", "enlace": "/retos" },
+     { "fecha": "2026-12-17", "tipo": "arreglo", "texto": "Los posts de Instagram que colgaste sin portada ahora la cogen mejor. Y si Instagram no la da, en tu perfil tienes «Poner portada» para elegirla tú.", "enlace": "/creadores" },
+     { "fecha": "2026-12-17", "tipo": "arreglo", "texto": "Las lecturas de las guías no se estaban contando. Ya se cuentan, y cada guía ha recuperado las visitas que tuvo antes.", "enlace": "/aprender" },
+     { "fecha": "2026-12-17", "tipo": "mejora", "texto": "Los cursos tienen su sitio en el menú de Aprender, junto a Guías y Retos, y su propia dirección: pokedoc.es/cursos.", "enlace": "/cursos" },
 -- 
 2.43.0
 

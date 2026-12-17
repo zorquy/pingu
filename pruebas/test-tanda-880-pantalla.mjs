@@ -66,7 +66,8 @@ console.log('── 1. La ficha de la noticia: la hoja con el texto, la portada 
   await page.waitForTimeout(1200)
   const hoja = page.locator('.ch-hoja[open]')
   check('se abre la hoja común, «Compartir la noticia»', (await hoja.count()) === 1 && (await page.locator('#chTitulo').innerText()) === 'Compartir la noticia')
-  check('  …con Instagram y X (988)', (await page.locator('[data-ch-red]').count()) === 2 && (await page.locator('[data-ch-pestana]').count()) === 0)
+  // Desde la 1598, Enviar · Instagram · X; una noticia abre en «Solo el enlace».
+  check('  …con Enviar, Instagram y X (1598), y en «Solo el enlace»', (await page.locator('[data-ch-red]').count()) === 3 && (await page.locator('[data-ch-pestana]').count()) === 0 && (await page.locator('[data-ch-modo="enlace"]').getAttribute('aria-pressed')) === 'true')
   await pestana(page, '[data-ch-red="x"]')
   const esperado = textoConEnlace({ titulo: NOTICIA.title, descripcion: NOTICIA.description, url: URL_NOTICIA })
   check('en X, el texto es título + entradilla + enlace a /noticias/<slug>', (await page.locator('#chTextoX').innerText()) === esperado, await page.locator('#chTextoX').innerText())
@@ -84,9 +85,9 @@ console.log('── 1. La ficha de la noticia: la hoja con el texto, la portada 
   const p2 = await pixel(page, 540, 920)
   check('  …también con la portada, en medio', p2 && p2[0] > 150 && p2[1] < 60, JSON.stringify(p2))
   await page.click('[data-ch-compartir]')
-  await page.waitForTimeout(800)
+  await page.waitForFunction(() => window.__compartido, null, { timeout: 8000 }).catch(() => {})
   const c = await page.evaluate(() => window.__compartido)
-  check('«Compartir…» en una imagen manda «noticia-mega-heatran.png» con el texto', c?.ficheros?.[0] === 'noticia-mega-heatran.png' && c?.text === esperado, JSON.stringify(c))
+  check('«Compartir…» en una imagen manda «noticia-mega-heatran.png» con el texto', c?.ficheros?.[0] === 'noticia-mega-heatran.png' && c?.text === esperado, JSON.stringify(c) + ' ESPERADO ' + JSON.stringify(esperado))
   check('sin errores', errores.length === 0, errores.join(' | '))
   await ctx.close()
 }
@@ -112,6 +113,8 @@ console.log('\n── 3. Una guía: la hoja con su portada dibujada (1336) ─�
   const { ctx, page, errores } = await abrir('/guia/guia-1', { noticias: [], guias: [{ id: 'guia-1', slug: 'guia-1', title: 'Cómo construir tu primer mazo', description: 'Paso a paso.' }] })
   await page.click('#btnCompartir')
   await page.waitForTimeout(600)
+  // Abre en Enviar · Solo el enlace (1598): la imagen, en Instagram.
+  await page.click('.ch-hoja[open] [data-ch-red="instagram"]').catch(() => {})
   await page.waitForSelector('.ch-hoja[open] #chPrevia canvas, .ch-hoja[open] #chPrevia img', { timeout: 15000 }).catch(() => {})
   const x = await page.locator('[data-ch-x]').getAttribute('href').catch(() => '')
   check('la hoja con su imagen y «Publicar en X» con la dirección de la guía', (await page.locator('.ch-hoja[open] #chPrevia canvas, .ch-hoja[open] #chPrevia img').count()) === 1 && (x || '').includes(encodeURIComponent('https://pokedoc.es/guia/guia-1')), x)

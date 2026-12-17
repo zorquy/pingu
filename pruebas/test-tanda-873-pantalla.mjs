@@ -40,6 +40,7 @@ const medida = (page) => page.locator('#chPrevia img').evaluate((img) => ({ w: i
 // Desde la 988: Instagram (Historia 1080×1920 y Publicación 1080×1350) y X.
 async function pestana(page, sel) { await page.click(sel); await page.waitForTimeout(1000) }
 async function dosFormatos(page, que) {
+  await pestana(page, '[data-ch-red="instagram"]') // 1598: la hoja abre en «Enviar»
   await pestana(page, '[data-ch-forma="historia"]')
   check(`${que}: la historia mide 1080×1920`, JSON.stringify(await medida(page)) === '{"w":1080,"h":1920}', JSON.stringify(await medida(page)))
   if (CAPS) await page.screenshot({ path: `${CAPS}/873-${que.replace(/\W+/g, '-')}-historia.png` })

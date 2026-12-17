@@ -101,12 +101,16 @@ for (const [nombre, opts] of [['PC claro', {}], ['móvil oscuro', { movil: true,
   await page.click('#mcAlbPagina')
   await page.waitForSelector('#chPrevia img.ch-imagen', { timeout: 20000 }).catch(() => {})
   check('abre la hoja de compartir', await page.evaluate(() => /Compartir la página/.test(document.querySelector('.ch-titulo')?.textContent || '')))
+  await page.click('[data-ch-red="instagram"]').catch(() => {}) // 1598: Historia y Publicación están en Instagram
+  await page.waitForTimeout(300)
   await page.click('[data-ch-forma="publicacion"]')
   await page.waitForTimeout(800)
   let a = await azulada(page)
   check('la publicación se dibuja (1080×1350)', a && a.w === 1080 && a.h === 1350, JSON.stringify(a))
   check('  …con las cartas azules de la página', a && a.azul > 0.12, JSON.stringify(a))
   check('  …y sin las rojas, que no están en ella', a && a.rojo < 0.01, JSON.stringify(a))
+  await page.click('[data-ch-red="instagram"]').catch(() => {}) // 1598: Historia y Publicación están en Instagram
+  await page.waitForTimeout(300)
   await page.click('[data-ch-forma="historia"]').catch(() => {})
   await page.waitForTimeout(800)
   a = await azulada(page)
