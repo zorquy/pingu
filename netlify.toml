@@ -237,6 +237,20 @@
   status = 200
 
 # Únete como creador (1587): su página cuelga de Creadores en la dirección.
+# Cursos tiene su entrada en el menú de Aprender (1595): es la misma página que
+# /aprender, en su vista de cursos. El enlace de antes (?ver=cursos) va allí.
+[[redirects]]
+  from = "/aprender"
+  to = "/cursos"
+  status = 301
+  force = true
+  query = { ver = "cursos" }
+
+[[redirects]]
+  from = "/cursos"
+  to = "/aprender.html"
+  status = 200
+
 [[redirects]]
   from = "/creadores/unete"
   to = "/creadores-unete.html"

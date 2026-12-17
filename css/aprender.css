@@ -652,16 +652,6 @@
 .ap-grupo + .ap-portadas > .guia-portada:first-child { grid-column: auto; }
 .ap-grupo + .ap-portadas > .guia-portada:first-child .guia-portada-sobre strong { font-size: inherit; }
 
-/* ── Guías · Cursos · Retos (1588) ── */
-.ap-pestanas { display: flex; gap: var(--e-xs); width: max-content; max-width: 100%; margin: 0 0 var(--e-lg); padding: var(--e-xs); border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--white); }
-.ap-pestanas a { display: inline-flex; align-items: center; justify-content: center; gap: var(--e-xs); padding: var(--e-sm) var(--e-lg); border-radius: var(--radius-pill); color: var(--text-mid); font-size: var(--t-md); font-weight: 700; text-decoration: none; }
-.ap-pestanas a[aria-current='page'] { background: var(--acento); color: var(--acento-texto); }
-.ap-pestanas a:not([aria-current='page']):hover { background: var(--ice); color: var(--text); }
-@media (max-width: 599px) {
-  .ap-pestanas { width: 100%; }
-  .ap-pestanas a { flex: 1; padding-inline: var(--e-sm); }
-}
-
 /* ── La vista Cursos (1588) ── */
 .ac-sub { margin: var(--e-lg) 0 var(--e-md); font-family: var(--font-display); font-size: var(--t-xl); }
 .ac-med { display: inline-block; width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 -2px 0 rgb(0 0 0 / 25%); }

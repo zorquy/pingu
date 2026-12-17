@@ -55247,6 +55247,23 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1595 — Cursos en el menú de Aprender
+
+- **La dirección**: `/cursos` (netlify.toml, reescritura 200 a /aprender.html; en
+  servir.py igual). `/aprender?ver=cursos` va a `/cursos` (301 con `force` y
+  `query = { ver = "cursos" }`) y, si llega igual, aprender.js lo cambia con
+  `replaceState`. `vistaDeLaUrl()` decide la vista por la ruta o por `?ver=cursos`;
+  `irA` escribe `/cursos?tema=…` o `/aprender?tema=…`. El sitemap lleva /cursos.
+- **El menú**: en el `nav-sub` de Aprender de todos los HTML (y en el menú del móvil),
+  «Guías y cursos» pasa a «Guías» y detrás va `<a href="/cursos">Cursos</a>`. Con la
+  clave `cursos`, la lateral la marca sola (`cubrePagina`); icono `graduationCap`
+  (`ICONO_DE_PAGINA`) y en `SECCION_DE.Aprender`. También en los atajos de la barra y
+  en la bienvenida de la sección.
+- **Fuera**: la fila `#apPestanas` (Guías · Cursos · Retos) de aprender.html, su CSS
+  (`.ap-pestanas`) y `marcarPestana`.
+- Los enlaces de dentro (los mundos de Cursos, el medallero del perfil, novedades)
+  van a `/cursos`.
+
 ## Tanda 1594 — /admin → Cursos
 
 - **La función** (migración 1594): `panel_de_cursos()` devuelve por guía publicada

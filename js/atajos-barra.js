@@ -15,6 +15,7 @@ export const ATAJOS = {
     { texto: 'Novedades', sub: 'Lo nuevo de PokeDoc', href: '/novedades' },
   ],
   Aprender: [
+    { texto: 'Cursos', sub: 'Ponte a prueba con medalla', href: '/cursos' },
     { texto: 'Retos de hoy', sub: 'Tu racha, cada día', href: '/retos' },
     { texto: 'Guardados', sub: 'Tus guías y noticias', href: '/guardados', cuenta: true },
     { texto: 'Glosario', sub: 'Qué significa cada cosa', href: '/glosario' },

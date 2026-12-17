@@ -41,6 +41,7 @@ const ESTATICAS = [
   ['/aprender', '0.9'],
   // Los retos diarios (tanda 569): el índice de los minijuegos, que es a
   // lo que apunta el texto que la gente comparte.
+  ['/cursos', '0.7'],
   ['/retos', '0.7'],
   ['/carta-del-dia', '0.7'],
   ['/mas-caro', '0.7'],

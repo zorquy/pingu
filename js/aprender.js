@@ -111,32 +111,25 @@ async function loadCategories(session) {
   const porId = new Map((categories || []).map((c) => [c.id, c]))
   const temaDeSlug = (slug) => (slug && porSlug.get(slug)) || null
 
-  // Las dos vistas (1588): Guías y Cursos, con la misma carga y sin recargar al
-  // cambiar. La dirección dice cuál (`?ver=cursos`) y el tema (`&tema=`).
+  // Las dos vistas (1588): Guías y Cursos, con la misma carga. Desde la 1595 Cursos
+  // tiene su dirección, /cursos (la misma página: netlify.toml la sirve con
+  // aprender.html), y su entrada en el menú de Aprender, como Retos: PINGU no
+  // quería una fila de pestañas encima. `?ver=cursos` sigue valiendo (enlaces viejos).
+  // Dentro de Cursos, el tema va en `?tema=` y se cambia sin recargar.
   const vistas = { guias: (slug) => montarGuias(slug || null), cursos: (slug) => montarCursos(slug) }
   const irA = (ver, slug = null, { apuntar = true } = {}) => {
     if (apuntar) {
       const q = new URLSearchParams()
-      if (ver === 'cursos') q.set('ver', 'cursos')
       if (slug) q.set('tema', slug)
-      const url = `/aprender${q.toString() ? `?${q}` : ''}`
+      const url = `${ver === 'cursos' ? '/cursos' : '/aprender'}${q.toString() ? `?${q}` : ''}`
       try { history.pushState({ ver, tema: slug }, '', url) } catch {}
     }
-    marcarPestana(ver)
     return ver === 'cursos' ? vistas.cursos(slug) : vistas.guias(slug)
   }
-  document.getElementById('apPestanas')?.addEventListener('click', (e) => {
-    const a = e.target.closest('[data-ap-ver]')
-    if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return
-    e.preventDefault()
-    if (a.getAttribute('aria-current') === 'page') return
-    busqueda = ''
-    irA(a.dataset.apVer)
-  })
   window.addEventListener('popstate', () => {
     let q = null
     try { q = new URLSearchParams(location.search) } catch {}
-    irA(q?.get('ver') === 'cursos' ? 'cursos' : 'guias', q?.get('tema') || null, { apuntar: false })
+    irA(vistaDeLaUrl(), q?.get('tema') || null, { apuntar: false })
   })
 
   // ── Guías ──
@@ -359,10 +352,23 @@ async function loadCategories(session) {
     })
   }
 
-  const ver = (() => { try { return new URLSearchParams(location.search).get('ver') } catch { return null } })()
-  marcarPestana(ver === 'cursos' ? 'cursos' : 'guias')
-  if (ver === 'cursos') await montarCursos(temaDeLaUrl)
+  // El enlace viejo (/aprender?ver=cursos) se queda en /cursos, la dirección de su
+  // entrada del menú. Netlify ya lo manda allí; esto es por si llega de otro modo.
+  if (location.pathname.startsWith('/aprender') && vistaDeLaUrl() === 'cursos') {
+    const q = new URLSearchParams(location.search)
+    q.delete('ver')
+    try { history.replaceState(history.state, '', `/cursos${q.toString() ? `?${q}` : ''}`) } catch {}
+  }
+  if (vistaDeLaUrl() === 'cursos') await montarCursos(temaDeLaUrl)
   else montarGuias()
+}
+
+// Cursos es /cursos (1595) o, en los enlaces de antes, /aprender?ver=cursos.
+function vistaDeLaUrl() {
+  try {
+    if (/^\/cursos\/?$/.test(location.pathname)) return 'cursos'
+    return new URLSearchParams(location.search).get('ver') === 'cursos' ? 'cursos' : 'guias'
+  } catch { return 'guias' }
 }
 
 const anchoParaDetalle = typeof matchMedia === 'function' ? matchMedia('(min-width: 1024px)') : { matches: false }
@@ -373,12 +379,6 @@ function ponerBanda(ceja, cifras) {
   if (c) c.textContent = ceja
   const caja = document.getElementById('apCifras')
   if (caja) caja.innerHTML = cifras.map(([n, txt]) => `<span class="banda-s-cifra"><b>${escapeHtml(String(n))}</b><small>${escapeHtml(txt)}</small></span>`).join('')
-}
-function marcarPestana(ver) {
-  for (const a of document.querySelectorAll('#apPestanas [data-ap-ver]')) {
-    if (a.dataset.apVer === ver) a.setAttribute('aria-current', 'page')
-    else a.removeAttribute('aria-current')
-  }
 }
 
 const leida = (g, progreso) => Boolean(progreso[g.id]?.read_at) || progreso[g.id]?.status === 'completed'

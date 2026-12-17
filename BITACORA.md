@@ -4,6 +4,22 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-17 (833) — PINGU-Claude (1595 — Cursos en el menú de Aprender)
+
+**Hecho**: lo pidió PINGU: la fila Guías · Cursos · Retos encima de Aprender sobraba,
+porque Retos ya tiene su sitio en el submenú. Ahora Cursos también: una entrada del menú
+de Aprender (lateral del PC, menú y burbuja del móvil, atajos) con su icono y su
+dirección, /cursos, que se marca al estar ahí. La fila se ha quitado. «Guías y cursos»
+se llama «Guías». El enlace viejo (/aprender?ver=cursos) lleva a /cursos.
+
+**Ficheros**: los 54 HTML con menú, aprender.html, js/aprender.js, js/aprender-cursos.js,
+js/barra-movil.js, js/atajos-barra.js, js/bienvenida-seccion.js, js/perfil-cabecera.js,
+css/aprender.css, netlify.toml, netlify/functions/sitemap.mjs, novedades.json, SCHEMA.md,
+normas/comunidad.md. En `pruebas`: servir.py (/cursos) y las pruebas 1588, 1590, 299, 865
+y 1239 al día.
+
+**Pendiente**: nada.
+
 ## 2026-12-16 (832) — PINGU-Claude (1594 — /admin → Cursos)
 
 **Hecho**: segunda parte de la F de «Cursos por temas». Sección nueva «Cursos» en /admin

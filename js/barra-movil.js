@@ -34,7 +34,7 @@ export const ORDEN = ['Inicio', 'Aprender', 'Colección', 'Comunidad', 'Jugar']
 // Una página que no está en ningún desplegable (la ficha de una carta, un
 // tema del foro, un torneo…) pertenece a la sección de lo que enseña.
 export const SECCION_DE = {
-  Aprender: ['aprender', 'retos', 'guardados', 'guia', 'curso', 'categoria', 'carta-del-dia', 'mas-caro', 'quien-es', 'ordena-precio', 'que-expansion', 'parejas', 'nueve', 'glosario'],
+  Aprender: ['aprender', 'cursos', 'retos', 'guardados', 'guia', 'curso', 'categoria', 'carta-del-dia', 'mas-caro', 'quien-es', 'ordena-precio', 'que-expansion', 'parejas', 'nueve', 'glosario'],
   // Tiendas, de Comunidad a Colección (1482, PINGU: «van de la mano con las
   // cartas, con deseos y cambios»): /tiendas, la ficha de cada tienda
   // (/tiendas/<tienda>, cuya clave es `tiendas`), su panel y Para tiendas.
@@ -103,7 +103,7 @@ export function destinoDe(seccion, conSesion) {
 }
 
 // El icono de cada página de una sección (lo que hay en js/icons.js).
-export const ICONO_DE_PAGINA = { index: 'home', noticias: 'newspaper', aprender: 'bookOpen', retos: 'zap', guardados: 'bookmark', cartas: 'cards', lanzamientos: 'calendar', novedades: 'sparkles', 'mi-coleccion': 'layers', foro: 'messageSquare', eventos: 'calendar', tiendas: 'store', usuarios: 'users', creadores: 'sparkles', torneos: 'trophy', meta: 'layers', constructor: 'edit', laboratorio: 'lightbulb', mazos: 'package', 'mis-partidas': 'gamepad', repeticiones: 'eye' }
+export const ICONO_DE_PAGINA = { index: 'home', noticias: 'newspaper', aprender: 'bookOpen', cursos: 'graduationCap', retos: 'zap', guardados: 'bookmark', cartas: 'cards', lanzamientos: 'calendar', novedades: 'sparkles', 'mi-coleccion': 'layers', foro: 'messageSquare', eventos: 'calendar', tiendas: 'store', usuarios: 'users', creadores: 'sparkles', torneos: 'trophy', meta: 'layers', constructor: 'edit', laboratorio: 'lightbulb', mazos: 'package', 'mis-partidas': 'gamepad', repeticiones: 'eye' }
 export const iconoDePagina = (clave) => ICONO_DE_PAGINA[clave] || 'compass'
 // En una burbuja la palabra es corta («Guías y cursos» pide el doble que
 // «Guías»). Jugar ya va corto desde la 1358: Torneos, Mazos, Partidas.

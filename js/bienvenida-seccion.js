@@ -32,7 +32,8 @@ export const BIENVENIDAS = {
     nombre: 'Aprender', icono: 'bookOpen', titulo: 'Aprende a jugar y a coleccionar',
     lema: 'Guías, retos para cada día y las palabras del juego.',
     paginas: [
-      { nombre: 'Guías y cursos', icono: 'graduationCap', href: '/aprender', clave: 'aprender', texto: 'Guías para empezar y para mejorar. Un curso es la guía preguntándote, con medalla al final.' },
+      { nombre: 'Guías', icono: 'bookOpen', href: '/aprender', clave: 'aprender', texto: 'Guías para empezar y para mejorar, por temas y niveles.' },
+      { nombre: 'Cursos', icono: 'graduationCap', href: '/cursos', clave: 'cursos', texto: 'Cada curso es una guía preguntándote: por temas, con medalla al final y un curso de la semana con el doble de XP.' },
       { nombre: 'Retos diarios', icono: 'flame', href: '/retos', clave: 'retos', texto: 'Seis retos nuevos cada día: suma experiencia, cuida la racha y sube en la liga de la semana.' },
       { nombre: 'Guardados', icono: 'bookmark', href: '/guardados', clave: 'guardados', texto: 'Las guías y noticias que guardas para leer luego.' },
       { nombre: 'Glosario', icono: 'lightbulb', href: '/glosario', clave: 'glosario', texto: 'SIR, reverse, mulligan, banca… cada palabra con su ejemplo.' },

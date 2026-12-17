@@ -103,7 +103,7 @@ export function mundosHtml(categorias, cursos, conSesion) {
     const dex = pokemonDelTema(cat)
     const pct = Math.round((hechos / suyos.length) * 100)
     const sub = conSesion ? `${n(suyos.length, 'curso', 'cursos')} · ${hechos} ${hechos === 1 ? 'hecho' : 'hechos'}` : n(suyos.length, 'curso', 'cursos')
-    return `<a class="ac-mundo" href="/aprender?ver=cursos&tema=${encodeURIComponent(cat.slug)}" data-ac-tema="${escapeHtml(cat.slug)}" style="--c:${colorDelTema(cat)};--p:${pct}">
+    return `<a class="ac-mundo" href="/cursos?tema=${encodeURIComponent(cat.slug)}" data-ac-tema="${escapeHtml(cat.slug)}" style="--c:${colorDelTema(cat)};--p:${pct}">
       <span class="ac-mundo-escena">${dex ? artePokemonHtml(dex, 'ac-mundo-arte') : ''}
         ${conSesion ? `<span class="ac-aro" aria-hidden="true"><b>${hechos}/${suyos.length}</b></span>` : ''}
         ${oros ? `<span class="ac-oros" title="${n(oros, 'oro', 'oros')}"><i class="ac-med oro" aria-hidden="true"></i>${oros}</span>` : ''}

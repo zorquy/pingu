@@ -745,7 +745,12 @@
 - **Los cursos se ven en su pestaña, por tema y nivel, sin rutas a mano** (tanda 1588,
   `js/aprender-cursos.js`). Un curso sigue siendo el «ponte a prueba» de una guía, y
   cae solo en su tema (`category_id`) y su nivel (`level`): no hay listas que mantener.
-  Lo de cursos (seguir, medallas, oros) va en la pestaña Cursos, no en Guías. Y un número
+  Lo de cursos (seguir, medallas, oros) va en Cursos, no en Guías. Y desde la 1595 Cursos
+  es `/cursos`, una entrada del menú de Aprender como Retos (la misma página que
+  /aprender, servida por netlify.toml): nada de filas de pestañas encima de una página
+  para ir a otra del mismo menú (PINGU: «Retos ya tiene su sitio en el submenú»). Una
+  página nueva de una sección va en el `nav-sub` de TODOS los HTML, con su icono en
+  `ICONO_DE_PAGINA` y su clave en `SECCION_DE`. Y un número
   de gente sale de `cifrasDeCursos` o no sale: nunca un «0» ni un «sé el primero» sin datos.
 - **El curso de la semana sale de UN sitio: `cursoDeLaSemana`** (tanda 1590,
   `js/curso-semana.js`). Lo elegido en `site_settings.curso_semana` vale solo su semana;
