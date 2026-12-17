@@ -762,6 +762,13 @@
   si otra página quiere darla, calcula lo mismo (todos los cursos publicados del tema,
   hechos) y lo pasa. Y el color de un tema sale de `colorDelTema` (temas-pokemon.js) en
   Cursos y en el aro del perfil: no se copia la tabla de colores.
+- **Compartir abre en «Enviar»** (tanda 1598, PINGU: «la opción principal debería ser
+  compartir en WhatsApp… que luego tú elijas la aplicación»). La hoja común
+  (`compartir-hoja.js`) tiene Enviar · Instagram · X, y Enviar manda la APAISADA (la
+  vertical es solo para historias). Quien llama dice qué va de entrada: lo tuyo, con la
+  imagen; contenido de PokeDoc con su página (guía, noticia, evento, torneo), con
+  `enviar: 'enlace'`, porque la app ya pinta su tarjeta. Sin hoja del sistema, WhatsApp
+  Web (`enlaceDeWhatsApp`). Una pantalla nueva que comparta pasa por esta hoja.
 - **Instagram no le da su vista previa a un servidor** (tanda 1597). La portada de un
   post se intenta con la og:image (como el robot de WhatsApp) y, si no llega, con la
   página de insertar (`/embed/captioned/`). Aun así puede fallar: por eso un post tuyo

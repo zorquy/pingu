@@ -244,3 +244,8 @@
     background: var(--border-strong);
   }
 }
+
+/* «Enviar» (1598): su botón a lo ancho, y debajo Copiar y Descargar. */
+.ch-acciones > .ch-enviar {
+  grid-column: 1 / -1;
+}

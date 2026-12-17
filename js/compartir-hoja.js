@@ -56,6 +56,9 @@ const iconoDescargar = (s) => icon('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-
 // Las formas que se pueden mandar: de qué red son, qué dibujo piden a la
 // pantalla y cómo se llama el fichero.
 export const FORMAS = {
+  // «Enviar» (1598, PINGU: «la opción principal debería ser compartir en WhatsApp…
+  // que luego tú elijas la aplicación»): la apaisada, que en un chat se ve entera.
+  enviar: { red: 'enviar', nombre: 'Enviar', pide: 'apaisada', sufijo: '', medida: 'Apaisada · se ve entera en un chat' },
   historia: { red: 'instagram', nombre: 'Historia', pide: 'historia', sufijo: '-historia', medida: '1080 × 1920 · vertical, para una historia' },
   publicacion: { red: 'instagram', nombre: 'Publicación', pide: 'historia', sufijo: '', medida: '1080 × 1350 · para el muro, sin recortes' },
   apaisada: { red: 'x', nombre: 'Para X', pide: 'apaisada', sufijo: '-x', medida: '1200 × 630 · apaisada, como la tarjeta de X' },
@@ -264,11 +267,21 @@ function guardarEleccion(clave, eleccion) {
   }
 }
 
-export async function abrirHojaCompartir({ titulo = 'Compartir', texto = '', imagen = null, nombre = 'pokedoc', x = null, historiaPropia = false, opciones = null, invitar = true } = {}) {
+// Qué manda «Enviar» de entrada (1598): lo tuyo (un reto, un logro, tu año…) con la
+// imagen; una guía o una noticia (`enviar: 'enlace'`), solo el texto con su enlace,
+// porque WhatsApp ya pinta la tarjeta de la página con su portada.
+// En el ordenador, sin hoja del sistema que mande ficheros, abre WhatsApp Web con el texto.
+export const enlaceDeWhatsApp = (texto) => `https://wa.me/?text=${encodeURIComponent(String(texto || ''))}`
+function puedeMandarFicheros() {
+  try { return Boolean(navigator.canShare?.({ files: [new File([new Uint8Array([0])], 'p.png', { type: 'image/png' })] })) } catch { return false }
+}
+
+export async function abrirHojaCompartir({ titulo = 'Compartir', texto = '', imagen = null, nombre = 'pokedoc', x = null, historiaPropia = false, opciones = null, invitar = true, enviar = 'imagen' } = {}) {
   await hojaInyectada('css/compartir-hoja.css')
   const d = asegurarDialogo()
   const conImagen = typeof imagen === 'function'
-  let forma = 'historia'
+  let forma = 'enviar'
+  let modo = enviar === 'enlace' ? 'enlace' : 'imagen'
   const lienzos = {}
   // Tu dirección para la historia (1327): se pide una vez, mientras se dibuja.
   const invitacion = typeof imagen === 'function' && invitar ? invitacionDe(nombre) : Promise.resolve(null)
@@ -294,12 +307,17 @@ export async function abrirHojaCompartir({ titulo = 'Compartir', texto = '', ima
       </div>
       ${conImagen ? `
       <div class="seg ch-pestanas" role="tablist" aria-label="Dónde compartir">
+        <button type="button" class="seg-btn" role="tab" data-ch-red="enviar">${icons.send(16)} Enviar</button>
         <button type="button" class="seg-btn" role="tab" data-ch-red="instagram">${iconoInstagram(16)} Instagram</button>
         <button type="button" class="seg-btn" role="tab" data-ch-red="x" aria-label="X">${icons.xLogo(16)}</button>
       </div>
       <div class="seg ch-formas" id="chFormas" role="group" aria-label="Qué forma">
         <button type="button" class="seg-btn" data-ch-forma="historia">Historia</button>
         <button type="button" class="seg-btn" data-ch-forma="publicacion">Publicación</button>
+      </div>
+      <div class="seg ch-formas" id="chModo" role="group" aria-label="Qué se manda">
+        <button type="button" class="seg-btn" data-ch-modo="imagen">${icons.image(16)} Con la imagen</button>
+        <button type="button" class="seg-btn" data-ch-modo="enlace">${icons.link(16)} Solo el enlace</button>
       </div>` : ''}
       ${disenos ? `
       <div class="seg ch-disenos" role="group" aria-label="Diseño">
@@ -317,6 +335,8 @@ export async function abrirHojaCompartir({ titulo = 'Compartir', texto = '', ima
       <p class="ch-nota" id="chNota"></p>
       ${conImagen ? `<pre class="ch-texto ch-texto-x" id="chTextoX" hidden>${escapeHtml(textoX())}</pre>` : ''}
       <div class="ch-acciones">
+        ${conImagen ? `<button type="button" class="btn-primary ch-compartir ch-enviar" data-ch-enviar>${icons.send(16)} <span>Enviar…</span></button>
+        <button type="button" class="btn-secondary ch-copiar" data-ch-copiar data-ch-solo-enviar>${icons.link(16)} Copiar</button>` : ''}
         <button type="button" class="btn-primary ch-compartir" data-ch-compartir>${icons.share(16)} Compartir…</button>
         ${conImagen
           ? `<button type="button" class="btn-secondary ch-descargar" data-ch-descargar>${iconoDescargar(16)} Descargar</button>
@@ -359,10 +379,25 @@ export async function abrirHojaCompartir({ titulo = 'Compartir', texto = '', ima
     d.querySelector('[data-ch-puesto]')?.setAttribute('aria-pressed', String(eleccion.puesto))
     for (const b of d.querySelectorAll('[data-ch-interruptor]')) b.setAttribute('aria-pressed', String(Boolean(eleccion[b.dataset.chInterruptor])))
     d.querySelector('#chFormas').hidden = red() !== 'instagram'
+    // «Enviar»: con la imagen o solo el texto con el enlace; sus botones, y los de
+    // Instagram y X, cada uno en su pestaña.
+    const enEnviar = red() === 'enviar'
+    d.querySelector('#chModo').hidden = !enEnviar
+    for (const b of d.querySelectorAll('[data-ch-modo]')) b.setAttribute('aria-pressed', String(b.dataset.chModo === modo))
+    d.querySelector('[data-ch-enviar]').hidden = !enEnviar
+    d.querySelector('[data-ch-enviar] span').textContent = navigator.share && (modo === 'enlace' || puedeMandarFicheros()) ? 'Enviar…' : 'Enviar por WhatsApp'
+    d.querySelector('[data-ch-solo-enviar]').hidden = !enEnviar
+    d.querySelector('[data-ch-compartir]').hidden = enEnviar
+    d.querySelector('[data-ch-descargar]').hidden = enEnviar && modo === 'enlace'
     d.querySelector('[data-ch-x]').hidden = red() !== 'x'
     d.querySelector('[data-ch-x]').href = direccionX()
     d.querySelector('#chTextoX').hidden = red() !== 'x'
     d.querySelector('#chTextoX').textContent = textoX()
+    if (enEnviar && modo === 'enlace') {
+      previa.innerHTML = `<pre class="ch-texto">${escapeHtml(textoAhora())}</pre>`
+      nota.textContent = 'Se manda el texto con su enlace, y la app pinta la tarjeta de la página.'
+      return
+    }
     nota.textContent = FORMAS[forma].medida
     previa.innerHTML = `<p class="ch-cargando">Dibujando la imagen…</p>`
     try {
@@ -382,9 +417,15 @@ export async function abrirHojaCompartir({ titulo = 'Compartir', texto = '', ima
     if (e.target === d) return
     const r = e.target.closest('[data-ch-red]')
     if (r) {
-      forma = r.dataset.chRed === 'x' ? 'apaisada' : 'historia'
+      forma = { x: 'apaisada', instagram: 'historia', enviar: 'enviar' }[r.dataset.chRed] || 'enviar'
       return pintar()
     }
+    const mo = e.target.closest('[data-ch-modo]')
+    if (mo) {
+      modo = mo.dataset.chModo === 'enlace' ? 'enlace' : 'imagen'
+      return pintar()
+    }
+    if (e.target.closest('[data-ch-enviar]')) return mandar()
     const f = e.target.closest('[data-ch-forma]')
     if (f) {
       forma = f.dataset.chForma
@@ -426,6 +467,23 @@ export async function abrirHojaCompartir({ titulo = 'Compartir', texto = '', ima
       }
       return copiar(textoAhora())
     }
+  }
+
+  // «Enviar»: la hoja del sistema (WhatsApp, Telegram, Mensajes…) con la imagen y el
+  // texto, o solo con el texto; sin ella (el ordenador), WhatsApp Web con el texto.
+  async function mandar() {
+    const t = textoAhora()
+    try {
+      if (modo === 'imagen' && puedeMandarFicheros()) {
+        const { comoBlob } = await import('./imagen-compartir.js')
+        const archivo = new File([await comoBlob(await lienzoDe('enviar'))], fichero(), { type: 'image/png' })
+        return await navigator.share({ files: [archivo], text: t })
+      }
+      if (navigator.share && (modo === 'enlace' || !conImagen)) return await navigator.share({ text: t })
+    } catch (err) {
+      if (err?.name === 'AbortError') return
+    }
+    window.open(enlaceDeWhatsApp(t), '_blank', 'noopener')
   }
 
   pintar()

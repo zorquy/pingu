@@ -44,6 +44,7 @@ export async function compartirNoticia(guide) {
   }
   return abrirHojaCompartir({
     invitar: false, // (1327) ya es una invitación, o es de PokeDoc y no de quien la comparte
+    enviar: 'enlace', // (1598) WhatsApp ya pinta su tarjeta, con su portada
     titulo: 'Compartir la noticia',
     texto: textoConEnlace({ ...datos, url }),
     imagen,

@@ -55247,6 +55247,22 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1598 — Compartir: lo primero, «Enviar»
+
+`js/compartir-hoja.js` (`abrirHojaCompartir`), una para toda la web:
+- **Pestañas**: Enviar · Instagram · X (`data-ch-red="enviar|instagram|x"`). Abre en
+  Enviar, con la forma `FORMAS.enviar` (pide la apaisada, 1200 × 630).
+- **Con la imagen / Solo el enlace** (`#chModo`, `data-ch-modo`): de entrada lo que diga
+  quien llama con `enviar` ('imagen' por defecto; 'enlace' en `noticia-compartir.js` y
+  `redes-compartir.js`: guías, eventos, torneos, lanzamientos). En «Solo el enlace» la
+  previa es el texto y no hay Descargar.
+- **«Enviar…»** (`data-ch-enviar`, `mandar()`): con la imagen y si el navegador deja
+  mandar ficheros (`puedeMandarFicheros`), `navigator.share({ files, text })`; solo el
+  enlace, `navigator.share({ text })`; si no hay hoja del sistema, `window.open` de
+  `enlaceDeWhatsApp(texto)` (wa.me) y el botón dice «Enviar por WhatsApp».
+- En Enviar: «Enviar…» a lo ancho, «Copiar» y «Descargar»; «Compartir…» queda para
+  Instagram y X, que siguen como estaban.
+
 ## Tanda 1597 — Las portadas de Instagram, y ponerlas a mano
 
 - **La función** `portada-post`: para Instagram, si la página del post (pedida como

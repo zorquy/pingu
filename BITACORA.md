@@ -4,6 +4,21 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-17 (836) — PINGU-Claude (1598 — Compartir: lo primero, «Enviar»)
+
+**Hecho**: lo pidió PINGU y eligió lo recomendado. La hoja de compartir abre en una
+pestaña nueva, «Enviar» (WhatsApp, Telegram…), con la imagen apaisada y el texto con el
+enlace; «Solo el enlace» manda solo el texto (de entrada en guías, noticias, eventos,
+torneos y lanzamientos). En el ordenador, «Enviar por WhatsApp» abre WhatsApp Web.
+Instagram y X, igual.
+
+**Ficheros**: js/compartir-hoja.js, js/noticia-compartir.js, js/redes-compartir.js,
+css/compartir-hoja.css, SCHEMA.md, novedades.json, normas/comunidad.md. En `pruebas`:
+test-tanda-1598-pantalla.mjs, y 583, 871, 873, 880 y 1409 al día (Historia y Publicación
+están en Instagram). 1070, 1157 y el aviso de nivel de la 873 ya fallaban antes.
+
+**Pendiente**: nada.
+
 ## 2026-12-17 (835) — PINGU-Claude (1597 — Las portadas de Instagram, y ponerlas a mano)
 
 **Hecho**: dos posts de Instagram de PINGU seguían sin portada. La web ya intentaba

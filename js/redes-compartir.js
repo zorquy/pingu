@@ -14,6 +14,9 @@ export async function compartirPieza(pieza, { titulo = 'Compartir' } = {}) {
   return abrirHojaCompartir({
     // Es de PokeDoc, no de quien lo comparte: sin «únete con mi enlace» (1327).
     invitar: false,
+    // Una guía, un evento…: contenido de PokeDoc con su página. Por «Enviar», el
+    // enlace, que WhatsApp pinta con su tarjeta (1598).
+    enviar: 'enlace',
     titulo,
     texto: `${pieza.x.texto}\n\n${pieza.url}`,
     imagen,
