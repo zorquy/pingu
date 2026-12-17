@@ -1,8 +1,8 @@
 From 0849bb3efdd6b67351a13313307332945db2f064 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 17 Dec 2026 07:32:06 +0000
-Subject: [PATCH] =?UTF-8?q?1595:=20Cursos=20en=20el=20men=C3=BA=20de=20Apr?=
- =?UTF-8?q?ender=20(/cursos),=20sin=20la=20fila=20de=20pesta=C3=B1as?=
+Subject: [PATCH 1/2] =?UTF-8?q?1595:=20Cursos=20en=20el=20men=C3=BA=20de?=
+ =?UTF-8?q?=20Aprender=20(/cursos),=20sin=20la=20fila=20de=20pesta=C3=B1as?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -2240,6 +2240,174 @@ index 1eea2846..50efa1c4 100644
          <a href="/retos">Retos diarios</a>
          <a href="/noticias">Noticias</a>
          <a href="/glosario">Glosario</a>
+-- 
+2.43.0
+
+
+From 20d72f1eaa8850bd37e930c9a950631e74b451da Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 17 Dec 2026 07:41:27 +0000
+Subject: [PATCH 2/2] =?UTF-8?q?1596:=20las=20lecturas=20de=20las=20gu?=
+ =?UTF-8?q?=C3=ADas,=20contadas=20por=20la=20base=20(y=20las=20de=20antes,?=
+ =?UTF-8?q?=20de=20la=20anal=C3=ADtica)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                                   | 15 +++++++
+ SCHEMA.md                                     | 14 +++++++
+ js/guia.js                                    |  5 ++-
+ normas/comunidad.md                           |  6 +++
+ novedades.json                                |  1 +
+ supabase-migration-1596-lecturas-de-guias.sql | 40 +++++++++++++++++++
+ 6 files changed, 80 insertions(+), 1 deletion(-)
+ create mode 100644 supabase-migration-1596-lecturas-de-guias.sql
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 09cb143d..4863afc5 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,21 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-17 (834) — PINGU-Claude (1596 — Las lecturas de las guías, contadas)
++
++**Hecho**: PINGU no veía las lecturas de la 1585. No se contaban: la guía sumaba su
++lectura con un update que nunca salía (sin esperar la consulta) y que la RLS solo deja al
++autor. Ahora la suma la base (`sumar_lectura_de_guia`) y la migración recupera las de
++antes de las visitas de la analítica (page_views, sin robots).
++
++**SQL**: `supabase-migration-1596-lecturas-de-guias.sql`. Sin ella, la guía sigue sin
++sumar (falla callada) y no se rompe nada.
++
++**Ficheros**: js/guia.js, la migración, SCHEMA.md, novedades.json, normas/comunidad.md.
++En `pruebas`: test-tanda-1596.mjs (base) y test-tanda-1596-pantalla.mjs.
++
++**Pendiente**: ejecutar la migración 1596.
++
+ ## 2026-12-17 (833) — PINGU-Claude (1595 — Cursos en el menú de Aprender)
+ 
+ **Hecho**: lo pidió PINGU: la fila Guías · Cursos · Retos encima de Aprender sobraba,
+diff --git a/SCHEMA.md b/SCHEMA.md
+index fe9a1067..803d7861 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55247,6 +55247,20 @@ jugadores con la migración 1438 en el PostgreSQL local.
+ - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
+   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
+ 
++## Tanda 1596 — Las lecturas de las guías, contadas
++
++- **El fallo**: js/guia.js hacía `supabase.from('guides').update({ view_count: … })` sin
++  `await` ni `.then`, así que la consulta no salía; y la RLS (`guides_author_update`)
++  solo deja al autor. `view_count` se quedó casi a cero en todas.
++- **La función** (migración 1596): `sumar_lectura_de_guia(p_guia uuid)`, security
++  definer, `view_count + 1` solo en guías publicadas; para anon y authenticated. No
++  cambia `updated_at` (`guides_marca_actualizacion` no mira `view_count`).
++- **Lo de antes**: la migración pone a cada guía publicada sus visitas de `page_views`
++  (`/guia/<slug>` o `/noticias/<slug>`, `is_bot` no verdadero) si son más que las suyas.
++- guia.js llama a `supabase.rpc('sumar_lectura_de_guia', …).then(…)` al abrirla. La
++  cifra («N lecturas», desde 10, `textoDeLecturas`) sale en la cabecera de la guía, en
++  su fila del móvil y en su portada del PC (1585).
++
+ ## Tanda 1595 — Cursos en el menú de Aprender
+ 
+ - **La dirección**: `/cursos` (netlify.toml, reescritura 200 a /aprender.html; en
+diff --git a/js/guia.js b/js/guia.js
+index 7715789e..99a8f14d 100644
+--- a/js/guia.js
++++ b/js/guia.js
+@@ -198,7 +198,10 @@ async function init() {
+ 
+   document.title = `${guide.title} — PokeDoc`
+   apuntarVisto({ tipo: 'guia', id: guide.id, titulo: guide.title, href: location.pathname, noticia: guide.kind === 'news' })
+-  supabase.from('guides').update({ view_count: (guide.view_count || 0) + 1 }).eq('id', guide.id)
++  // La lectura la suma la base (1596): el update de antes nunca salía (sin esperar,
++  // supabase-js no manda la consulta) y la RLS no deja tocar la guía a quien no es
++  // su autor. Sin la migración, falla y no pasa nada.
++  supabase.rpc('sumar_lectura_de_guia', { p_guia: guide.id }).then(() => {}, () => {})
+ 
+   let author = null
+   // Una noticia firma PokeDoc, salvo la que su autor firma como creador (1561).
+diff --git a/normas/comunidad.md b/normas/comunidad.md
+index 46bd6da4..8ba06791 100644
+--- a/normas/comunidad.md
++++ b/normas/comunidad.md
+@@ -762,6 +762,12 @@
+   si otra página quiere darla, calcula lo mismo (todos los cursos publicados del tema,
+   hechos) y lo pasa. Y el color de un tema sale de `colorDelTema` (temas-pokemon.js) en
+   Cursos y en el aro del perfil: no se copia la tabla de colores.
++- **Una cifra que suma cualquiera va por una función, nunca por un update desde la
++  web** (tanda 1596). Las lecturas de las guías se sumaban con `update guides` sin
++  esperar la consulta (supabase-js no la manda hasta que se espera) y, aunque saliera, la
++  RLS solo deja al autor: `view_count` llevaba desde el principio casi a cero y nadie lo
++  vio, porque no daba error. Ahora es `sumar_lectura_de_guia` (como `forum_ver_tema`). Una
++  consulta que no se espera ni se encadena con `.then` NO SE MANDA.
+ - **La vista previa del editor de cursos no guarda nada** (tanda 1593). Es
+   `curso.html?vista=editor` dentro de un marco, y vive de lo que le manda el editor por
+   `postMessage` (`pokedoc-vista-curso`). Con `vistaEditor` no llama a
+diff --git a/novedades.json b/novedades.json
+index 658a1752..f5c3f34b 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,7 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2026-12-17", "tipo": "arreglo", "texto": "Las lecturas de las guías no se estaban contando. Ya se cuentan, y cada guía ha recuperado las visitas que tuvo antes.", "enlace": "/aprender" },
+     { "fecha": "2026-12-17", "tipo": "mejora", "texto": "Los cursos tienen su sitio en el menú de Aprender, junto a Guías y Retos, y su propia dirección: pokedoc.es/cursos.", "enlace": "/cursos" },
+     { "fecha": "2026-12-16", "tipo": "mejora", "texto": "El equipo tiene un panel de cursos: cuánta gente empieza y acaba cada curso, en qué pantalla lo deja y qué pregunta falla más, para ir mejorándolos. Y desde ahí elegimos el curso de la semana." },
+     { "fecha": "2026-12-16", "tipo": "mejora", "texto": "Para quien hace cursos: el editor enseña las pantallas del curso en una tira que se ordena arrastrando, añade piezas con su icono, dice el % de aciertos de cada pregunta y, al lado, un móvil con la pantalla tal cual la verá la gente." },
+diff --git a/supabase-migration-1596-lecturas-de-guias.sql b/supabase-migration-1596-lecturas-de-guias.sql
+new file mode 100644
+index 00000000..8f836a3a
+--- /dev/null
++++ b/supabase-migration-1596-lecturas-de-guias.sql
+@@ -0,0 +1,40 @@
++-- Tanda 1596: las lecturas de cada guía, contadas de verdad.
++--
++-- La guía sumaba su lectura desde el navegador con un update a guides que nunca
++-- salía (la consulta no se esperaba, y supabase-js no la manda hasta entonces) y
++-- que, aunque saliera, la RLS solo deja al autor. Así que view_count se quedó
++-- casi a cero y «N lecturas» (que sale desde 10) no se veía en ninguna guía.
++--
++-- Ahora la suma una función, como forum_ver_tema con los temas del foro. Y para
++-- no empezar de cero, cada guía publicada toma las visitas a su página que ya
++-- guarda la analítica (page_views, sin robots), si son más que las que tiene.
++
++create or replace function public.sumar_lectura_de_guia(p_guia uuid)
++returns void
++language sql
++security definer
++set search_path = public, pg_catalog
++as $$
++  update guides
++  set view_count = coalesce(view_count, 0) + 1
++  where id = p_guia
++    and published_at is not null;
++$$;
++
++revoke all on function public.sumar_lectura_de_guia(uuid) from public;
++grant execute on function public.sumar_lectura_de_guia(uuid) to anon, authenticated;
++
++update guides g
++set view_count = v.visitas
++from (
++  select g2.id, count(pv.id) as visitas
++  from guides g2
++  join page_views pv
++    on pv.path in ('/guia/' || g2.slug, '/noticias/' || g2.slug)
++   and coalesce(pv.is_bot, false) = false
++  where g2.published_at is not null
++    and g2.slug is not null
++  group by g2.id
++) v
++where g.id = v.id
++  and v.visitas > coalesce(g.view_count, 0);
 -- 
 2.43.0
 
