@@ -29,6 +29,8 @@ await page.waitForTimeout(400)
 await page.evaluate(() => { const d = document.querySelector('.cpk-colgar'); if (d) d.open = true })
 await page.fill('#cpkEnlace', 'https://www.instagram.com/p/Cxyz123/')
 await page.fill('#cpkTitulo', 'Top 10 cartas que más suben')
+// Desde la 1602 hay que decir cómo sale PokeDoc para colgarlo.
+await page.click('.cpk-nuevo .cpk-teja:has(input[value="datos"])').catch(() => {})
 await page.click('#cpkEnviar')
 await page.waitForTimeout(1800)
 const r = await page.evaluate(() => {

@@ -118,6 +118,8 @@ console.log('── 4. Tu perfil: colgar sin portada coge la del post, y rellena
   await page.evaluate(() => { const d = document.querySelector('.cpk-colgar'); if (d) d.open = true })
   await page.fill('#cpkEnlace', 'https://www.tiktok.com/@pingu/video/7300000000000000001')
   await page.fill('#cpkTitulo', 'Mi Top 5 de Umbreon')
+  // Desde la 1602 hay que decir cómo sale PokeDoc para colgarlo.
+  await page.click('.cpk-nuevo .cpk-teja:has(input[value="datos"])').catch(() => {})
   await page.click('#cpkEnviar')
   await page.waitForTimeout(2500)
   const nuevo = await page.evaluate(() => window.__TABLAS__.creador_posts.find((p) => p.titulo === 'Mi Top 5 de Umbreon') || null)

@@ -72,6 +72,8 @@ for (const movil of [true, false]) {
     await page.evaluate(() => { const d = document.querySelector('.cpk-colgar'); if (d) d.open = true })
     await page.fill('#cpkEnlace', 'https://ejemplo.com/x')
     await page.fill('#cpkTitulo', 'Prueba')
+    // Desde la 1602 hay que decir cómo sale PokeDoc para colgarlo.
+    await page.click('.cpk-nuevo .cpk-teja:has(input[value="datos"])').catch(() => {})
     await page.click('#cpkEnviar')
     await page.waitForTimeout(300)
     check('  …un enlace que no es de sus redes no se cuelga, y lo dice', /Instagram, TikTok, YouTube o X/.test(await page.textContent('#cpkError')))

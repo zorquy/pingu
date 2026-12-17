@@ -1,7 +1,7 @@
 From 0a126df9b9643a7f13d74d2ac25979c9f4215982 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 17 Dec 2026 09:03:51 +0000
-Subject: [PATCH 1/2] 1600: /noticias sin banda, y debajo de la grande filas
+Subject: [PATCH 1/3] 1600: /noticias sin banda, y debajo de la grande filas
  completas
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -261,7 +261,7 @@ index c3746a83..f8598a66 100644
 From 6ab3547ce4ff13ce15c138721e2b15d71bf956ed Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 17 Dec 2026 09:23:31 +0000
-Subject: [PATCH 2/2] 1601: la ficha completa de una carta, con su foto y sus
+Subject: [PATCH 2/3] 1601: la ficha completa de una carta, con su foto y sus
  ataques
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -595,6 +595,711 @@ index f8598a66..013d4d07 100644
      { "fecha": "2026-12-17", "tipo": "mejora", "texto": "Noticias, más limpia: arriba directamente la última noticia, y debajo las anteriores en filas completas, sin ninguna suelta.", "enlace": "/noticias" },
      { "fecha": "2026-12-17", "tipo": "mejora", "texto": "Si tienes varias copias iguales de una carta, ahora puedes separar una para editarla sola: por ejemplo, gradear una en PSA y dejar la otra en raw.", "enlace": "/mi-coleccion" },
      { "fecha": "2026-12-17", "tipo": "mejora", "texto": "En Deseos y cambios, las cartas gradeadas llevan su chapa (PSA en rojo) en la miniatura, y cada copia se ve con iconos: su bandera, su estado, su versión y su gradeo.", "enlace": "/mi-coleccion?ver=mercado" },
+-- 
+2.43.0
+
+
+From 5ef36b62ee7fcec4847ce339025b43f8a5d1380c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 17 Dec 2026 12:36:18 +0000
+Subject: [PATCH 3/3] 1602: solo posts donde sale PokeDoc
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Al colgar se dice cómo sale PokeDoc (datos, web, mención con minuto o
+colaboración); cada post lleva esa chapa y la de su red en su color; en
+Únete, qué cuenta y qué no; el equipo quita un post con motivo y aviso.
+Migración 1602 (columnas como y minuto, y el disparador que lo exige).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                                   |  22 ++
+ SCHEMA.md                                     |  31 ++
+ creadores-unete.html                          |  19 ++
+ css/creadores-unete.css                       |   9 +
+ css/perfil.css                                |  71 ++++
+ js/perfil-creador.js                          | 303 ++++++++++++++----
+ js/usuario.js                                 |   2 +-
+ normas/comunidad.md                           |  10 +
+ novedades.json                                |   1 +
+ supabase-migration-1602-posts-con-pokedoc.sql |  42 +++
+ 10 files changed, 450 insertions(+), 60 deletions(-)
+ create mode 100644 supabase-migration-1602-posts-con-pokedoc.sql
+
+diff --git a/BITACORA.md b/BITACORA.md
+index e99452bf..9a8d74c8 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,28 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-17 (840) — PINGU-Claude (1602 — Solo posts donde sale PokeDoc)
++
++**Hecho**: lo pidió PINGU («alguien hace una apertura… y viene a PokeDoc y lo pone. Qué
++morro») y eligió lo recomendado de la propuesta, con un añadido: la chapa de cada red en
++su color (Instagram degradado naranja-morado, YouTube rojo, TikTok y X en negro).
++- Únete como creador: sección «Qué cuenta como post con PokeDoc» (Sí / No), en `#cuenta`.
++- Colgar un post: la regla encima y «¿Cómo sale PokeDoc?» obligatorio (Uso sus datos,
++  Enseño la web, Lo menciono, Colaboración). Con «Lo menciono» en YouTube, el minuto: el
++  enlace salta ahí.
++- Cada post lleva la chapa de su red y la de cómo sale PokeDoc. Los de antes: su dueño ve
++  «¿Cómo?» y lo dice en un toque; el equipo ve «Sin decir».
++- El equipo, en el perfil de un creador: un ⋯ en cada post que abre «Quitar», con el
++  motivo y «Avisar» marcado. Le llega un aviso que enlaza a «Qué cuenta».
++
++**Ficheros**: supabase-migration-1602-posts-con-pokedoc.sql (NUEVA), js/perfil-creador.js,
++js/usuario.js, css/perfil.css, creadores-unete.html, css/creadores-unete.css, SCHEMA.md,
++novedades.json, normas/comunidad.md. En `pruebas`: test-tanda-1602.mjs (base y lo puro),
++test-tanda-1602-pantalla.mjs; 1557, 1574 y 1584 eligen «cómo» antes de colgar.
++
++**Pendiente**: EJECUTAR la migración 1602. Sin ella la web cuelga como antes (sin «cómo»)
++y no se rompe nada, pero no hay chapas ni la base obliga a decirlo.
++
+ ## 2026-12-17 (839) — PINGU-Claude (1601 — La ficha completa de una carta, con su foto y sus ataques)
+ 
+ **Hecho**: lo vio PINGU con el Drampa del McDonald's 2024: en el pop-up de Mi colección
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 0fc28118..1697fe5c 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55247,6 +55247,37 @@ jugadores con la migración 1438 en el PostgreSQL local.
+ - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
+   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
+ 
++## Tanda 1602 — Solo posts donde sale PokeDoc
++
++PINGU: creadores que cuelgan en su perfil posts que no tienen nada que ver con PokeDoc.
++Eligió lo recomendado: la regla escrita, decir cómo sale PokeDoc al colgar, la chapa en
++cada post (y la de la red en su color, que añadió él) y el equipo que quita lo que no cuadra.
++
++- **Base** (`supabase-migration-1602-posts-con-pokedoc.sql`): `creador_posts.como`
++  (`datos` · `web` · `mencion` · `colab`, `creador_posts_como_ok`) y `minuto` (segundos,
++  solo con `mencion`, `creador_posts_minuto_ok`). El disparador `creador_posts_dice_como`
++  no deja INSERTAR sin `como` (23514, «Di como sale PokeDoc»); los de antes se quedan con
++  `como` nulo y se pueden decir con un update (la política de la 1556 ya lo deja).
++  Quitar un post de otro lo dejaba ya la 1556 al equipo (`creador_posts_quita`).
++- **js/perfil-creador.js**: `COMO` (las cuatro, con su icono y su chapa), `segundosDe` /
++  `minutoDe` («3:20» ↔ 200), `enlaceConMinuto` (solo YouTube entiende `t=` en la
++  dirección), `chapaRedHtml` (`data-red`) y `chapaComoHtml` (la chapa; «¿Cómo?» para el
++  dueño; «Sin decir» para el equipo). `pintarConPokedoc` recibe `equipo` (lo pasa
++  usuario.js con `isViewerAdmin`) y guarda lo suyo en `caja._cpk`; los manejadores se
++  enganchan UNA vez por caja (`data-cpk-enganchado`; antes era una variable del módulo).
++  Las hojas son un `<dialog class="cpk-hoja">` (centrado en el PC, desde abajo en el
++  móvil; hoja-arrastre.js la arrastra sola). `quitarPost` borra y, si se marca, manda
++  `avisoDeQuitado` (tipo `creador_post_quitado`, que NO está en `NOTIFICATION_TYPES`:
++  no se puede apagar). Sin la 1602 la consulta se repite sin `como, minuto` y el insert
++  sin ellas (menos si el error es el del disparador).
++- **css/perfil.css**: la regla, las tejas, `.cpk-chapa[data-red]` con los colores de
++  marca (fijos en los dos temas, letra blanca), `.cpk-como`, el ⋯ del equipo y la hoja.
++- **Únete** (`creadores-unete.html`): «Qué cuenta como post con PokeDoc» en `#cuenta`,
++  debajo de «Lo que te damos / Lo que te pedimos». El aviso y el formulario enlazan aquí.
++
++Pruebas: `test-tanda-1602.mjs` (la migración sentencia a sentencia y dos veces, sus
++límites, y lo puro) y `test-tanda-1602-pantalla.mjs` (móvil y PC).
++
+ ## Tanda 1601 — La ficha completa de una carta, con su foto y sus ataques
+ 
+ PINGU, con el Drampa del McDonald's 2024 (`2024sv-15`): el pop-up de Mi colección lo
+diff --git a/creadores-unete.html b/creadores-unete.html
+index be840251..4f13bb90 100644
+--- a/creadores-unete.html
++++ b/creadores-unete.html
+@@ -191,6 +191,25 @@
+         </ul></div>
+       </section>
+ 
++      <!-- Qué cuenta (1602, PINGU: «hay que dejar claro que los posts tienen que ser de
++           PokeDoc»): ejemplos de verdad a cada lado. El aviso de un post quitado enlaza aquí. -->
++      <section class="cu-sec" id="cuenta" aria-labelledby="cuCuenta">
++        <h2 id="cuCuenta">Qué cuenta como post con PokeDoc</h2>
++        <div class="cu-cuenta">
++          <div class="cu-lista cu-si"><h3>Sí</h3><ul>
++            <li><span data-ico="check"></span><p><b>Usas sus datos:</b> tu top de las que más han bajado, con el sello «Datos: pokedoc.es».</p></li>
++            <li><span data-ico="check"></span><p><b>Enseñas la web:</b> tu colección, un álbum o tu año en PokeDoc en pantalla.</p></li>
++            <li><span data-ico="check"></span><p><b>Lo mencionas:</b> en un vídeo cuentas de dónde sacas los precios.</p></li>
++            <li><span data-ico="check"></span><p><b>Colaboración:</b> un post conjunto con @pokedoc_es.</p></li>
++          </ul></div>
++          <div class="cu-lista cu-no"><h3>No</h3><ul>
++            <li><span data-ico="x"></span><p><b>Una apertura de sobres</b> en la que PokeDoc no sale.</p></li>
++            <li><span data-ico="x"></span><p><b>Tus vídeos de siempre</b> solo para traer gente a tu canal.</p></li>
++            <li><span data-ico="x"></span><p><b>Sorteos o publicidad</b> de tu tienda o de otra marca.</p></li>
++          </ul><p class="cu-nota">Esos, en tus redes, que tu perfil ya las enlaza. Si un post no tiene que ver, el equipo lo quita y te avisa.</p></div>
++        </div>
++      </section>
++
+       <section class="cu-sec" aria-labelledby="cuComo">
+         <h2 id="cuComo">Cómo funciona</h2>
+         <ol class="cu-pasos">
+diff --git a/css/creadores-unete.css b/css/creadores-unete.css
+index 6f97ed42..a1c53d81 100644
+--- a/css/creadores-unete.css
++++ b/css/creadores-unete.css
+@@ -107,3 +107,12 @@
+   .cu-form { grid-template-columns: 1fr; padding: var(--e-lg); }
+   .cu-redes { grid-template-columns: 1fr; }
+ }
++
++/* Qué cuenta como post con PokeDoc (1602): Sí y No, lado a lado en el PC. */
++.cu-cuenta { display: grid; gap: var(--e-md); }
++@media (min-width: 700px) { .cu-cuenta { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
++.cu-cuenta .cu-lista h3 { font-size: var(--t-xl); }
++.cu-lista li > span { display: grid; place-items: center; }
++.cu-si li > span { background: color-mix(in srgb, var(--success) 16%, transparent); color: var(--success); }
++.cu-no li > span { background: var(--danger-bg); color: var(--danger); }
++.cu-nota { color: var(--text-mid); font-size: var(--t-sm); }
+diff --git a/css/perfil.css b/css/perfil.css
+index 14176c6b..312d4d53 100644
+--- a/css/perfil.css
++++ b/css/perfil.css
+@@ -3035,3 +3035,74 @@ button.foro-act-cifra[aria-pressed='true'] { border-color: var(--g-comunidad, va
+    Aprender, y tu foto lleva su color. Con `outline`, que sigue la curva y no
+    pisa las sombras que ya pone cada tamaño de la foto. */
+ .profile-hero-avatar-wrap.con-aro-tema .profile-hero-avatar { outline: 4px solid var(--aro-tema); outline-offset: 3px; }
++
++/* ── 1602: solo posts donde sale PokeDoc ──
++   La regla encima del formulario, las cuatro tejas de «¿Cómo sale PokeDoc?», la
++   chapa de cada post y la de su red en SU color (PINGU: «Instagram un color como
++   de Instagram… YouTube rojo»). Los colores de marca son fijos en los dos temas:
++   van con letra blanca, que se lee igual sobre claro y sobre oscuro. */
++.cpk-regla { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: var(--e-sm); margin: 0; padding: var(--e-md); border-radius: var(--radius-lg); background: color-mix(in srgb, var(--navy) 12%, transparent); color: var(--text-mid); font-size: var(--t-sm); }
++.cpk-regla svg { margin-top: 2px; color: var(--navy); }
++.cpk-regla b { display: block; color: var(--text); font-size: var(--t-md); }
++.cpk-regla a { color: var(--navy); font-weight: 700; white-space: nowrap; }
++.cpk-como-elige { display: grid; gap: var(--e-sm); margin: 0; padding: 0; border: 0; }
++.cpk-como-elige legend { margin-bottom: var(--e-xs); color: var(--text); font-size: var(--t-sm); font-weight: 800; }
++.cpk-tejas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-sm); }
++@media (min-width: 700px) { .cpk-nuevo .cpk-tejas { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
++.cpk-teja { position: relative; display: grid; justify-items: start; align-content: start; gap: 4px; min-height: 88px; padding: var(--e-md); border: 1.5px solid var(--border); border-radius: var(--radius-lg); background: var(--white); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
++.cpk-teja input { position: absolute; opacity: 0; pointer-events: none; }
++.cpk-teja svg { color: var(--text-mid); }
++.cpk-teja b { font-size: var(--t-sm); }
++.cpk-teja small { color: var(--text-mid); font-size: var(--t-xs); line-height: 1.3; }
++.cpk-teja:has(input:checked), .cpk-teja:hover { border-color: var(--navy); }
++.cpk-teja:has(input:checked) { background: color-mix(in srgb, var(--navy) 10%, var(--white)); }
++.cpk-teja:has(input:checked) svg { color: var(--navy); }
++.cpk-teja:has(input:focus-visible) { outline: 2px solid var(--navy); outline-offset: 2px; }
++.cpk-minuto { display: grid; grid-template-columns: minmax(0, 1fr) 96px; align-items: center; gap: var(--e-sm); color: var(--text); font-size: var(--t-sm); }
++.cpk-minuto[hidden] { display: none; }
++.cpk-minuto input { padding: 8px 10px; border: 1px solid var(--border-strong, var(--border)); border-radius: var(--radius-md); background: var(--bg); color: var(--text); font: inherit; text-align: center; }
++.cpk-minuto small { grid-column: 1 / -1; color: var(--text-mid); font-size: var(--t-xs); }
++
++.cpk-chapa[data-red] { color: #fff; }
++.cpk-chapa[data-red='instagram'] { background: linear-gradient(45deg, #f58529, #dd2a7b 55%, #8134af); }
++.cpk-chapa[data-red='youtube'] { background: #e62117; }
++.cpk-chapa[data-red='tiktok'] { background: #111; box-shadow: inset 2px 0 #25f4ee, inset -2px 0 #fe2c55; }
++.cpk-chapa[data-red='x'] { background: #111; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 25%); }
++.cpk-como-fila { display: flex; }
++.cpk-como { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px 1px 6px; border: 0; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--navy) 14%, transparent); color: var(--navy); font: inherit; font-size: var(--t-2xs); font-weight: 800; white-space: nowrap; }
++.cpk-como-sin { background: none; border: 1px dashed var(--border-strong, var(--border)); color: var(--text-mid); }
++button.cpk-como-falta { min-height: 28px; border: 1px dashed var(--border-strong, var(--border)); background: none; color: var(--text-mid); cursor: pointer; }
++button.cpk-como-falta:hover { color: var(--text); border-color: var(--text-mid); }
++.cpk-equipo { display: grid; flex: 0 0 auto; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--text-mid); place-items: center; cursor: pointer; }
++#perfilConPokedoc .cpk-equipo { position: absolute; top: 4px; right: 4px; width: 36px; height: 36px; background: rgb(0 0 0 / 55%); color: #fff; }
++
++/* La hoja de «¿Cómo?» y la de quitar: centrada en el PC, desde abajo en el móvil. */
++.cpk-hoja { box-sizing: border-box; width: min(460px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - var(--e-xl) * 2); inset: 0; margin: auto; padding: 0; overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--white); color: var(--text); box-shadow: var(--shadow-lg); }
++.cpk-hoja[open] { position: fixed; display: block; }
++.cpk-hoja::backdrop { background: rgb(0 0 0 / 45%); }
++html:has(.cpk-hoja[open]) { overflow: hidden; }
++.cpk-hoja-cuerpo { display: grid; gap: var(--e-md); margin: 0; padding: var(--e-lg); }
++.cpk-hoja-cab { display: grid; gap: 2px; margin: 0; }
++.cpk-hoja-cab b { font-size: var(--t-lg); line-height: 1.25; }
++.cpk-hoja-cab small, .cpk-hoja-nota { color: var(--text-mid); font-size: var(--t-sm); margin: 0; }
++.cpk-hoja-post { display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: center; gap: var(--e-md); }
++.cpk-hoja-post img, .cpk-hoja-post .cpk-sin { width: 56px; height: 70px; border-radius: var(--radius-md); object-fit: cover; background: var(--ice); display: grid; place-items: center; color: var(--text-mid); }
++.cpk-hoja-post p { display: grid; gap: 2px; margin: 0; min-width: 0; }
++.cpk-hoja-post b { font-size: var(--t-lg); line-height: 1.2; overflow-wrap: anywhere; }
++.cpk-hoja-post small { color: var(--text-mid); font-size: var(--t-sm); }
++.cpk-motivos { display: flex; flex-wrap: wrap; gap: var(--e-sm); margin: 0; padding: 0; border: 0; }
++.cpk-motivo { position: relative; display: inline-flex; min-height: 40px; align-items: center; padding: 0 14px; border: 1.5px solid var(--border); border-radius: var(--radius-pill); font-size: var(--t-sm); font-weight: 700; cursor: pointer; }
++.cpk-motivo input { position: absolute; opacity: 0; pointer-events: none; }
++.cpk-motivo:has(input:checked) { border-color: var(--danger); background: var(--danger-bg); color: var(--danger); }
++.cpk-motivo:has(input:focus-visible) { outline: 2px solid var(--navy); outline-offset: 2px; }
++.cpk-avisar { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: var(--e-sm); align-items: start; font-size: var(--t-sm); cursor: pointer; }
++.cpk-avisar input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--navy); }
++.cpk-avisar small { display: block; color: var(--text-mid); font-size: var(--t-xs); }
++.cpk-hoja-botones { display: grid; grid-template-columns: 1fr 1.4fr; gap: var(--e-sm); }
++.cpk-hoja-btn { min-height: 48px; padding: 0 var(--e-md); border: 1px solid var(--border-strong, var(--border)); border-radius: var(--radius-pill); background: none; color: var(--text); font: inherit; font-weight: 800; cursor: pointer; }
++.cpk-hoja-btn.cpk-quitar { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-color: var(--danger-solid); background: var(--danger-solid); color: #fff; }
++.cpk-hoja-btn:disabled { opacity: .6; }
++@media (max-width: 640px) {
++  .cpk-hoja { inset: auto 0 0; width: 100%; max-height: 92dvh; margin: 0; border-radius: var(--radius-xl) var(--radius-xl) 0 0; }
++  .cpk-hoja-cuerpo { padding-bottom: calc(var(--e-lg) + var(--seguro-abajo, 0px)); }
++}
+diff --git a/js/perfil-creador.js b/js/perfil-creador.js
+index 8733fb2c..f865d96e 100644
+--- a/js/perfil-creador.js
++++ b/js/perfil-creador.js
+@@ -17,7 +17,11 @@ export const cuentaComoSuya = (g) => !esNoticia(g) || g?.firma === 'creador'
+ 
+ export async function cosasConPokedoc(userId, { limite = 30 } = {}) {
+   const [posts, articulos] = await Promise.all([
+-    supabase.from('creador_posts').select('id, enlace, titulo, portada, publicado_el, created_at').eq('user_id', userId).order('publicado_el', { ascending: false }).limit(limite).then((r) => (r.error ? [] : r.data || []), () => []),
++    // Sin la migración 1602 no hay `como` ni `minuto`: se pide otra vez sin ellas.
++    (async () => {
++      const pedir = (cols) => supabase.from('creador_posts').select(cols).eq('user_id', userId).order('publicado_el', { ascending: false }).limit(limite).then((r) => (r.error ? null : r.data || []), () => null)
++      return (await pedir('id, enlace, titulo, portada, publicado_el, created_at, como, minuto')) || (await pedir('id, enlace, titulo, portada, publicado_el, created_at')) || []
++    })(),
+     // Sin la migración 1561 no hay `firma`: se pide otra vez sin ella (y entonces
+     // ninguna noticia cuenta como suya).
+     (async () => {
+@@ -26,7 +30,7 @@ export async function cosasConPokedoc(userId, { limite = 30 } = {}) {
+     })(),
+   ])
+   const todo = [
+-    ...posts.map((p) => ({ tipo: 'post', id: p.id, titulo: p.titulo, href: p.enlace, portada: portadaDePost(p.enlace, p.portada), guardada: p.portada, fecha: p.publicado_el || p.created_at, red: redDeEnlace(p.enlace) })),
++    ...posts.map((p) => ({ tipo: 'post', id: p.id, titulo: p.titulo, href: enlaceConMinuto(p.enlace, p.minuto), portada: portadaDePost(p.enlace, p.portada), guardada: p.portada, fecha: p.publicado_el || p.created_at, red: redDeEnlace(p.enlace), como: p.como || null, minuto: p.minuto ?? null })),
+     ...articulos.filter(cuentaComoSuya).map((g) => ({ tipo: esNoticia(g) ? 'noticia' : 'guia', titulo: g.title, href: rutaDeArticulo(g.kind, g.slug), portada: g.cover_image, fecha: g.published_at })),
+   ]
+   return todo.sort((a, b) => String(b.fecha || '').localeCompare(String(a.fecha || '')))
+@@ -34,7 +38,62 @@ export async function cosasConPokedoc(userId, { limite = 30 } = {}) {
+ 
+ const CHAPA = { post: (i) => i.red || 'Post', noticia: () => 'Noticia', guia: () => 'Guía' }
+ 
+-export function filaHtml(item, { borrar = false } = {}) {
++// Solo posts donde sale PokeDoc (1602, PINGU: «son aportes que deberían ser aportes de
++// PokeDoc»): al colgar uno se dice CÓMO sale, y cada post lleva esa chapa. La base solo
++// deja estos (`creador_posts_como_ok`) y no deja colgar sin decirlo; los de antes de la
++// 1602 se quedan sin decir y su dueño lo dice con «¿Cómo?».
++export const COMO = [
++  { id: 'datos', icono: 'barChart', titulo: 'Uso sus datos', sub: 'Precios, tops, gráficas', chapa: 'Datos' },
++  { id: 'web', icono: 'smartphone', titulo: 'Enseño la web', sub: 'Sale en pantalla', chapa: 'Web' },
++  { id: 'mencion', icono: 'volume2', titulo: 'Lo menciono', sub: 'En el vídeo o el texto', chapa: 'Mención' },
++  { id: 'colab', icono: 'users', titulo: 'Colaboración', sub: 'Con @pokedoc_es', chapa: 'Colab' },
++]
++const comoDe = (id) => COMO.find((c) => c.id === id) || null
++
++// El minuto de una mención, en segundos: «3:20», «1:02:05» o «95».
++export function segundosDe(texto) {
++  const t = String(texto ?? '').trim()
++  if (!t) return null
++  if (!/^\d{1,3}(:\d{1,2}){0,2}$/.test(t)) return NaN
++  const partes = t.split(':').map(Number)
++  if (partes.slice(1).some((n) => n > 59)) return NaN
++  return partes.reduce((total, n) => total * 60 + n, 0)
++}
++export function minutoDe(seg) {
++  if (!Number.isFinite(seg)) return ''
++  const h = Math.floor(seg / 3600)
++  const m = Math.floor((seg % 3600) / 60)
++  const s = String(seg % 60).padStart(2, '0')
++  return h ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`
++}
++// El enlace salta a ese minuto (solo YouTube lo entiende en la dirección).
++export function enlaceConMinuto(enlace, seg) {
++  if (!Number.isFinite(seg) || seg <= 0 || redDePost(enlace) !== 'youtube') return enlace
++  try {
++    const u = new URL(enlace)
++    u.searchParams.set('t', `${seg}s`)
++    return u.toString()
++  } catch {
++    return enlace
++  }
++}
++
++// La chapa de la red, en su color (1602, PINGU: «que Instagram tenga un color como
++// de Instagram… YouTube rojo»): `data-red` la pinta en perfil.css.
++function chapaRedHtml(item) {
++  const red = redDePost(item.href)
++  return `<span class="cpk-chapa"${item.tipo === 'post' && red ? ` data-red="${red}"` : ''} data-chapa="${item.tipo}">${escapeHtml(CHAPA[item.tipo](item))}</span>`
++}
++function chapaComoHtml(item, { borrar, equipo }) {
++  if (item.tipo !== 'post') return ''
++  const c = comoDe(item.como)
++  if (c) return `<span class="cpk-como" data-como="${c.id}">${icons[c.icono](12)}${escapeHtml(c.chapa)}${c.id === 'mencion' && item.minuto ? ` ${minutoDe(item.minuto)}` : ''}</span>`
++  if (borrar) return `<button type="button" class="cpk-como cpk-como-falta" data-cpk-como="${escapeHtml(String(item.id))}">${icons.plus(12)}¿Cómo?</button>`
++  if (equipo) return '<span class="cpk-como cpk-como-sin">Sin decir</span>'
++  return ''
++}
++
++export function filaHtml(item, { borrar = false, equipo = false } = {}) {
+   const fuera = item.tipo === 'post'
+   const portada = item.portada
+     ? `<img src="${escapeHtml(item.portada)}" alt="" loading="lazy" width="72" height="72">`
+@@ -42,9 +101,11 @@ export function filaHtml(item, { borrar = false } = {}) {
+   return `<li class="cpk-fila" data-tipo="${item.tipo}"${item.id ? ` data-post="${escapeHtml(String(item.id))}"` : ''}>
+     <a class="cpk-enlace" href="${escapeHtml(item.href)}"${fuera ? ' target="_blank" rel="noopener"' : ''}>
+       <span class="cpk-portada">${portada}</span>
+-      <span class="cpk-t"><b>${escapeHtml(item.titulo)}</b><small><span class="cpk-chapa" data-chapa="${item.tipo}">${escapeHtml(CHAPA[item.tipo](item))}</span>${item.fecha ? escapeHtml(cuandoFue(item.fecha)) : ''}</small></span>
++      <span class="cpk-t"><b>${escapeHtml(item.titulo)}</b><small>${chapaRedHtml(item)}${item.fecha ? escapeHtml(cuandoFue(item.fecha)) : ''}</small></span>
+     </a>
++    ${item.tipo === 'post' && (item.como || borrar || equipo) ? `<span class="cpk-como-fila">${chapaComoHtml(item, { borrar, equipo })}</span>` : ''}
+     ${borrar && item.tipo === 'post' && !item.portada ? `<label class="cpk-poner">${icons.image(14)}<span>Poner portada</span><input type="file" accept="image/*" data-cpk-portada="${escapeHtml(item.id)}" hidden></label>` : ''}
++    ${equipo && !borrar && item.tipo === 'post' ? `<button type="button" class="cpk-equipo" data-cpk-equipo="${escapeHtml(item.id)}" aria-label="Opciones del equipo para «${escapeHtml(item.titulo)}»">${icons.moreHorizontal(18)}</button>` : ''}
+     ${borrar && item.tipo === 'post' ? `<button type="button" class="cpk-borrar" data-cpk-borrar="${escapeHtml(item.id)}" aria-label="Quitar «${escapeHtml(item.titulo)}»">${icons.trash(16)}</button>` : ''}
+   </li>`
+ }
+@@ -55,9 +116,11 @@ export const listaHtml = (items, opciones) => `<ul class="cpk-lista">${items.map
+ // y tienes que scrollear»): el formulario se abre al tocar «Colgar un post».
+ const formularioHtml = () => `<details class="cpk-colgar"><summary class="btn-primary">${icons.plus(16)} Colgar un post</summary><form class="cpk-nuevo" id="cpkNuevo">
+     <h3>Cuelga un post con PokeDoc</h3>
+-    <p class="subtext">El enlace a tu post de Instagram, TikTok, YouTube o X, un título y, si quieres, su portada (si no la pones, cogemos la del post).</p>
++    <p class="cpk-regla">${icons.shield(20)}<span><b>Solo posts donde salga PokeDoc</b>Sus datos, la web o una mención. Tus otros vídeos, en tus redes: si un post no tiene que ver, el equipo lo quita. <a href="/creadores/unete#cuenta">Qué cuenta</a></span></p>
+     <label class="cpk-campo"><span>Enlace</span><input type="url" id="cpkEnlace" required placeholder="https://www.instagram.com/p/…" inputmode="url"></label>
+     <label class="cpk-campo"><span>Título</span><input type="text" id="cpkTitulo" required maxlength="120" placeholder="Top 10 más caras de Umbreon"></label>
++    <fieldset class="cpk-como-elige"><legend>¿Cómo sale PokeDoc?</legend><div class="cpk-tejas">${COMO.map((c) => `<label class="cpk-teja"><input type="radio" name="cpkComo" value="${c.id}">${icons[c.icono](20)}<b>${c.titulo}</b><small>${c.sub}</small></label>`).join('')}</div></fieldset>
++    <label class="cpk-minuto" id="cpkMinutoCaja" hidden><span>¿En qué minuto lo dices?</span><input type="text" id="cpkMinuto" inputmode="numeric" placeholder="3:20" maxlength="8"><small>Opcional. El enlace saltará justo ahí.</small></label>
+     <label class="cpk-campo"><span>Portada</span><input type="file" id="cpkPortada" accept="image/*"></label>
+     <p class="cpk-error" id="cpkError" hidden></p>
+     <button type="submit" class="btn-primary" id="cpkEnviar">${icons.plus(16)} Colgar</button>
+@@ -87,65 +150,180 @@ export function fichaHtml(p) {
+   </div>`
+ }
+ 
+-let enganchado = false
+-export async function pintarConPokedoc(caja, { userId, propia = false, perfil = null } = {}) {
++export async function pintarConPokedoc(caja, { userId, propia = false, perfil = null, equipo = false } = {}) {
+   if (!caja || !userId) return []
+   const items = await cosasConPokedoc(userId)
+   const vacio = propia ? 'Aquí saldrá lo que hagas con PokeDoc: tus posts y tus guías.' : 'Todavía no ha colgado nada con PokeDoc.'
+-  caja.innerHTML = `${propia ? fichaHtml(perfil) + formularioHtml() : ''}${items.length ? listaHtml(items, { borrar: propia }) : `<p class="empty-state">${vacio}</p>`}`
++  caja.innerHTML = `${propia ? fichaHtml(perfil) + formularioHtml() : ''}${items.length ? listaHtml(items, { borrar: propia, equipo: equipo && !propia }) : `<p class="empty-state">${vacio}</p>`}`
+   if (propia) void rellenarPortadas(caja, items, userId)
+-  if (propia && !enganchado) {
+-    enganchado = true
+-    caja.addEventListener('submit', (e) => {
+-      if (e.target.id !== 'cpkNuevo') return
+-      e.preventDefault()
+-      colgar(caja, userId)
+-    })
+-    // Poner la portada a mano (1597): si la red no la da (Instagram, a veces), la
+-    // eliges tú, como al colgarlo.
+-    caja.addEventListener('change', async (e) => {
+-      const input = e.target.closest('[data-cpk-portada]')
+-      const archivo = input?.files?.[0]
+-      if (!archivo) return
+-      const label = input.closest('.cpk-poner')
+-      label?.classList.add('cpk-subiendo')
+-      try {
+-        const portada = await subirPortada(archivo, userId)
+-        const { error } = await supabase.from('creador_posts').update({ portada }).eq('id', input.dataset.cpkPortada)
+-        if (error) throw error
+-        const hueco = input.closest('.cpk-fila')?.querySelector('.cpk-portada')
+-        if (hueco) hueco.innerHTML = `<img src="${escapeHtml(portada)}" alt="" loading="lazy" width="72" height="72">`
+-        label?.remove()
+-      } catch {
+-        label?.classList.remove('cpk-subiendo')
+-        const { showToast } = await import('./toast.js')
+-        showToast('No se ha podido poner la portada. Prueba otra vez.')
+-      }
+-    })
+-    caja.addEventListener('click', async (e) => {
+-      if (e.target.closest('[data-ficha-editar]')) return void document.getElementById('btnEditProfile')?.click()
+-      const b = e.target.closest('[data-cpk-borrar]')
+-      if (!b) return
+-      // Dos toques: el primero pregunta (sin `confirm`, que el iPhone instalado esconde).
+-      if (!b.dataset.seguro) {
+-        b.dataset.seguro = '1'
+-        b.classList.add('cpk-seguro')
+-        b.setAttribute('aria-label', 'Toca otra vez para quitarlo')
+-        setTimeout(() => {
+-          delete b.dataset.seguro
+-          b.classList.remove('cpk-seguro')
+-        }, 3000)
+-        return
+-      }
+-      const fila = b.closest('.cpk-fila')
+-      fila?.remove()
+-      const { error } = await supabase.from('creador_posts').delete().eq('id', b.dataset.cpkBorrar)
+-      if (error) pintarConPokedoc(caja, { userId, propia })
+-    })
+-  }
++  // Lo que usan los manejadores, al día: se enganchan UNA vez por caja.
++  caja._cpk = { userId, propia, perfil, equipo, items }
++  if (caja.dataset.cpkEnganchado) return items
++  caja.dataset.cpkEnganchado = '1'
++  caja.addEventListener('submit', (e) => {
++    if (e.target.id !== 'cpkNuevo' || !caja._cpk.propia) return
++    e.preventDefault()
++    colgar(caja, caja._cpk.userId)
++  })
++  // El minuto solo tiene sentido en una mención de un vídeo de YouTube (1602).
++  caja.addEventListener('input', (e) => {
++    ponerMinuto(caja)
++    // Elegir cómo sale PokeDoc quita el aviso de que faltaba.
++    if (e.target.name === 'cpkComo') { const err = caja.querySelector('#cpkError'); if (err) err.hidden = true }
++  })
++  // Poner la portada a mano (1597): si la red no la da (Instagram, a veces), la
++  // eliges tú, como al colgarlo.
++  caja.addEventListener('change', async (e) => {
++    ponerMinuto(caja)
++    const input = e.target.closest('[data-cpk-portada]')
++    const archivo = input?.files?.[0]
++    if (!archivo || !caja._cpk.propia) return
++    const label = input.closest('.cpk-poner')
++    label?.classList.add('cpk-subiendo')
++    try {
++      const portada = await subirPortada(archivo, caja._cpk.userId)
++      const { error } = await supabase.from('creador_posts').update({ portada }).eq('id', input.dataset.cpkPortada)
++      if (error) throw error
++      const hueco = input.closest('.cpk-fila')?.querySelector('.cpk-portada')
++      if (hueco) hueco.innerHTML = `<img src="${escapeHtml(portada)}" alt="" loading="lazy" width="72" height="72">`
++      label?.remove()
++    } catch {
++      label?.classList.remove('cpk-subiendo')
++      const { showToast } = await import('./toast.js')
++      showToast('No se ha podido poner la portada. Prueba otra vez.')
++    }
++  })
++  caja.addEventListener('click', async (e) => {
++    if (e.target.closest('[data-ficha-editar]')) return void document.getElementById('btnEditProfile')?.click()
++    const como = e.target.closest('[data-cpk-como]')
++    if (como) return void elegirComo(caja, como.dataset.cpkComo)
++    const equipoBtn = e.target.closest('[data-cpk-equipo]')
++    if (equipoBtn) return void quitarPost(caja, equipoBtn.dataset.cpkEquipo)
++    const b = e.target.closest('[data-cpk-borrar]')
++    if (!b) return
++    // Dos toques: el primero pregunta (sin `confirm`, que el iPhone instalado esconde).
++    if (!b.dataset.seguro) {
++      b.dataset.seguro = '1'
++      b.classList.add('cpk-seguro')
++      b.setAttribute('aria-label', 'Toca otra vez para quitarlo')
++      setTimeout(() => {
++        delete b.dataset.seguro
++        b.classList.remove('cpk-seguro')
++      }, 3000)
++      return
++    }
++    const fila = b.closest('.cpk-fila')
++    fila?.remove()
++    const { error } = await supabase.from('creador_posts').delete().eq('id', b.dataset.cpkBorrar)
++    if (error) pintarConPokedoc(caja, caja._cpk)
++  })
+   return items
+ }
+ 
++function ponerMinuto(caja) {
++  const hueco = caja.querySelector('#cpkMinutoCaja')
++  if (!hueco) return
++  const enlace = caja.querySelector('#cpkEnlace')?.value.trim() || ''
++  const como = caja.querySelector('input[name="cpkComo"]:checked')?.value
++  hueco.hidden = !(como === 'mencion' && redDePost(enlace) === 'youtube')
++}
++
++// Una hoja (1602): en el móvil sube desde abajo y se cierra arrastrando
++// (hoja-arrastre.js la reconoce sola); en el PC, centrada.
++function abrirHoja(html, etiqueta) {
++  const d = document.createElement('dialog')
++  d.className = 'cpk-hoja'
++  d.setAttribute('aria-label', etiqueta)
++  d.innerHTML = html
++  document.body.append(d)
++  d.addEventListener('close', () => d.remove())
++  d.addEventListener('click', (e) => {
++    if (e.target === d || e.target.closest('[data-cpk-cerrar]')) d.close()
++  })
++  d.showModal()
++  return d
++}
++
++// «¿Cómo?» en un post tuyo de antes de la 1602: lo dices en un toque.
++function elegirComo(caja, id) {
++  const item = caja._cpk.items.find((i) => String(i.id) === String(id))
++  if (!item) return
++  const d = abrirHoja(`<div class="cpk-hoja-cuerpo">
++      <p class="cpk-hoja-cab"><b>¿Cómo sale PokeDoc en «${escapeHtml(item.titulo)}»?</b><small>Así lo verá quien entre en tu perfil.</small></p>
++      <div class="cpk-tejas">${COMO.map((c) => `<button type="button" class="cpk-teja" data-cpk-elige="${c.id}">${icons[c.icono](20)}<b>${c.titulo}</b><small>${c.sub}</small></button>`).join('')}</div>
++      <p class="cpk-hoja-nota">¿No sale PokeDoc? Mejor quítalo: en tu perfil van solo los posts con PokeDoc.</p>
++      <button type="button" class="cpk-hoja-btn" data-cpk-cerrar>Ahora no</button>
++    </div>`, 'Cómo sale PokeDoc')
++  d.addEventListener('click', async (e) => {
++    const b = e.target.closest('[data-cpk-elige]')
++    if (!b) return
++    b.disabled = true
++    const { error } = await supabase.from('creador_posts').update({ como: b.dataset.cpkElige }).eq('id', item.id)
++    d.close()
++    if (error) {
++      const { showToast } = await import('./toast.js')
++      return showToast('No se ha podido guardar. Prueba otra vez.')
++    }
++    item.como = b.dataset.cpkElige
++    const fila = caja.querySelector(`.cpk-fila[data-post="${CSS.escape(String(item.id))}"] .cpk-como-fila`)
++    if (fila) fila.innerHTML = chapaComoHtml(item, { borrar: true })
++  })
++}
++
++// Quitar un post que no es de PokeDoc (1602, solo el equipo; la base ya lo dejaba
++// desde la 1556). Con el motivo y, si se marca, un aviso al creador.
++export const MOTIVOS = [
++  { id: 'no-sale', texto: 'No sale PokeDoc' },
++  { id: 'publicidad', texto: 'Es publicidad' },
++  { id: 'roto', texto: 'Enlace roto o repetido' },
++  { id: 'otro', texto: 'Otro motivo' },
++]
++export function avisoDeQuitado(titulo, motivo) {
++  const m = MOTIVOS.find((x) => x.id === motivo) || MOTIVOS[0]
++  return {
++    type: 'creador_post_quitado',
++    title: `Hemos quitado «${titulo}» de tu perfil`,
++    body: `${m.texto}. En tu perfil van los posts donde sale PokeDoc: sus datos, la web o una mención.`,
++    link: '/creadores/unete#cuenta',
++  }
++}
++function quitarPost(caja, id) {
++  const item = caja._cpk.items.find((i) => String(i.id) === String(id))
++  if (!item) return
++  const d = abrirHoja(`<form class="cpk-hoja-cuerpo" method="dialog">
++      <div class="cpk-hoja-post">${item.portada ? `<img src="${escapeHtml(item.portada)}" alt="" width="56" height="70">` : `<span class="cpk-sin" aria-hidden="true">${icons.link(20)}</span>`}<p><b>Quitar «${escapeHtml(item.titulo)}»</b><small>${escapeHtml(item.red || 'Post')} · solo lo ve el equipo</small></p></div>
++      <fieldset class="cpk-motivos"><legend class="sr-only">Motivo</legend>${MOTIVOS.map((m, i) => `<label class="cpk-motivo"><input type="radio" name="cpkMotivo" value="${m.id}"${i ? '' : ' checked'}><span>${m.texto}</span></label>`).join('')}</fieldset>
++      <label class="cpk-avisar"><input type="checkbox" id="cpkAvisar" checked><span>Avisar con el motivo<small>Le llega un aviso con lo que cuenta como post con PokeDoc.</small></span></label>
++      <p class="cpk-error" hidden></p>
++      <div class="cpk-hoja-botones"><button type="button" class="cpk-hoja-btn" data-cpk-cerrar>Cancelar</button><button type="submit" class="cpk-hoja-btn cpk-quitar">${icons.trash(18)} Quitar post</button></div>
++    </form>`, 'Quitar post')
++  d.querySelector('form').addEventListener('submit', async (e) => {
++    e.preventDefault()
++    const boton = d.querySelector('.cpk-quitar')
++    boton.disabled = true
++    const motivo = d.querySelector('input[name="cpkMotivo"]:checked')?.value || 'no-sale'
++    const avisar = d.querySelector('#cpkAvisar').checked
++    const { error } = await supabase.from('creador_posts').delete().eq('id', item.id)
++    if (error) {
++      boton.disabled = false
++      const p = d.querySelector('.cpk-error')
++      p.textContent = 'No se ha podido quitar. Prueba otra vez.'
++      p.hidden = false
++      return
++    }
++    if (avisar) {
++      const { data } = await supabase.auth.getSession()
++      const { createNotification } = await import('./notifications.js')
++      createNotification({ recipientId: caja._cpk.userId, actorId: data?.session?.user?.id || null, ...avisoDeQuitado(item.titulo, motivo) }).catch(() => {})
++    }
++    d.close()
++    caja._cpk.items = caja._cpk.items.filter((i) => i !== item)
++    caja.querySelector(`.cpk-fila[data-post="${CSS.escape(String(item.id))}"]`)?.remove()
++    const { showToast } = await import('./toast.js')
++    showToast(avisar ? 'Post quitado. Le hemos avisado.' : 'Post quitado.')
++  })
++}
++
+ // Seguir a un creador te avisa de lo que cuelga (1574, PINGU eligió los tres
+ // extras): como «Guías nuevas de quien sigues» (editor-guia.js), un aviso a cada
+ // seguidor por `createNotification`, que respeta lo que cada uno tiene apagado.
+@@ -176,6 +354,11 @@ async function colgar(caja, userId) {
+   }
+   if (!ENLACE_DE_POST.test(enlace)) return decir('El enlace tiene que ser de un post de Instagram, TikTok, YouTube o X.')
+   if (!titulo) return decir('Ponle un título.')
++  const como = caja.querySelector('input[name="cpkComo"]:checked')?.value
++  if (!comoDe(como)) return decir('Di cómo sale PokeDoc en este post.')
++  const caja2 = $('cpkMinutoCaja')
++  const minuto = como === 'mencion' && caja2 && !caja2.hidden ? segundosDe($('cpkMinuto').value) : null
++  if (Number.isNaN(minuto)) return decir('El minuto, así: 3:20.')
+   decir('')
+   const boton = $('cpkEnviar')
+   boton.disabled = true
+@@ -185,11 +368,13 @@ async function colgar(caja, userId) {
+     if (archivo) portada = await subirPortada(archivo, userId)
+     // Sin portada (1584): la del propio post. Si la red no la da, se cuelga sin ella.
+     else portada = await portadaDelEnlace(enlace, userId).catch(() => null)
+-    const { error: e2 } = await supabase.from('creador_posts').insert({ user_id: userId, enlace, titulo, portada })
++    let { error: e2 } = await supabase.from('creador_posts').insert({ user_id: userId, enlace, titulo, portada, como, minuto })
++    // Sin la migración 1602 no existen esas columnas: se cuelga como antes.
++    if (e2 && /como|minuto|column/i.test(e2.message || '') && e2.code !== '23514') ({ error: e2 } = await supabase.from('creador_posts').insert({ user_id: userId, enlace, titulo, portada }))
+     if (e2) throw e2
+     // Avisar a quien te sigue no puede tumbar lo ya colgado.
+     avisarDePost(userId, titulo).catch(() => {})
+-    await pintarConPokedoc(caja, { userId, propia: true })
++    await pintarConPokedoc(caja, { ...caja._cpk, userId, propia: true })
+   } catch {
+     decir('No se ha podido colgar. Prueba otra vez en un momento.')
+     boton.disabled = false
+diff --git a/js/usuario.js b/js/usuario.js
+index af319a9a..05bae6e9 100644
+--- a/js/usuario.js
++++ b/js/usuario.js
+@@ -427,7 +427,7 @@ async function init() {
+     ? (pestaniaLista('conpokedoc', true),
+       import('./perfil-creador.js')
+         .then((m) =>
+-          m.pintarConPokedoc(document.getElementById('perfilConPokedoc'), { userId: profile.id }).then((items) => {
++          m.pintarConPokedoc(document.getElementById('perfilConPokedoc'), { userId: profile.id, equipo: isViewerAdmin }).then((items) => {
+             ponerCifraCreador(items.length)
+             return m.bloqueResumenHtml(items)
+           })
+diff --git a/normas/comunidad.md b/normas/comunidad.md
+index b9f9e926..8139376b 100644
+--- a/normas/comunidad.md
++++ b/normas/comunidad.md
+@@ -728,6 +728,16 @@
+   la fila ya sea un enlace a otra cosa; un post nuevo de otra red entra en
+   `ENLACE_DE_POST` y en el `check` de la migración a la vez.
+ 
++- **En el perfil de un creador van SOLO posts donde sale PokeDoc** (tanda 1602, PINGU:
++  «son aportes que deberían ser aportes de PokeDoc»). Al colgar se dice cómo sale
++  (`COMO` en js/perfil-creador.js, lo mismo que deja `creador_posts_como_ok`; la base
++  no deja colgar sin decirlo) y cada post lleva esa chapa y la de su red en SU color
++  (`.cpk-chapa[data-red]`: Instagram degradado, YouTube rojo, TikTok y X en negro). Una
++  forma nueva de salir PokeDoc va en `COMO` y en el `check` a la vez. El equipo quita un
++  post desde el ⋯ del perfil, con motivo y aviso (`creador_post_quitado`, que no se apaga);
++  lo que cuenta y lo que no está en /creadores/unete#cuenta, y ahí enlazan el formulario
++  y el aviso.
++
+ - **La portada de un post enlazado se GUARDA, no se enlaza** (tanda 1584). Las
+   direcciones de imagen de Instagram y TikTok llevan firma y caducan en días: una portada
+   que apunte a ellas sale rota la semana siguiente. `portada-post` baja la imagen y la web
+diff --git a/novedades.json b/novedades.json
+index 013d4d07..be4573bd 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,7 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2026-12-17", "tipo": "mejora", "texto": "Creadores: al colgar un post dices cómo sale PokeDoc (usas sus datos, enseñas la web, lo mencionas o es una colaboración), y cada post lleva su chapa y la de su red en su color. Y en «Únete» está claro qué cuenta como post con PokeDoc.", "enlace": "/creadores/unete" },
+     { "fecha": "2026-12-17", "tipo": "arreglo", "texto": "La ficha completa de algunas cartas (como las del McDonald's) salía con el dorso en vez de la carta y con los ataques sin nombre. Ya sale con su foto y sus ataques.", "enlace": "/carta.html?id=2024sv-15" },
+     { "fecha": "2026-12-17", "tipo": "mejora", "texto": "Noticias, más limpia: arriba directamente la última noticia, y debajo las anteriores en filas completas, sin ninguna suelta.", "enlace": "/noticias" },
+     { "fecha": "2026-12-17", "tipo": "mejora", "texto": "Si tienes varias copias iguales de una carta, ahora puedes separar una para editarla sola: por ejemplo, gradear una en PSA y dejar la otra en raw.", "enlace": "/mi-coleccion" },
+diff --git a/supabase-migration-1602-posts-con-pokedoc.sql b/supabase-migration-1602-posts-con-pokedoc.sql
+new file mode 100644
+index 00000000..72e0423e
+--- /dev/null
++++ b/supabase-migration-1602-posts-con-pokedoc.sql
+@@ -0,0 +1,42 @@
++-- Tanda 1602 — Solo posts donde sale PokeDoc.
++--
++-- PINGU: hay creadores que cuelgan posts que no tienen que ver con PokeDoc (una
++-- apertura de sobres para traer gente a su canal). Eligió lo recomendado: al
++-- colgar un post hay que decir COMO sale PokeDoc (sus datos, la web, una mencion
++-- o una colaboracion) y, si es una mencion en un video, el minuto. Los posts
++-- que ya hay se quedan sin decir: su dueño lo dice en un toque. Quitar un post
++-- de otro ya lo dejaba la 1556 al equipo (creador_posts_quita).
++-- Se puede ejecutar dos veces. SCHEMA 1602.
++
++alter table public.creador_posts add column if not exists como text;
++alter table public.creador_posts add column if not exists minuto integer;
++
++do $$
++begin
++  alter table public.creador_posts add constraint creador_posts_como_ok
++    check (como is null or como in ('datos', 'web', 'mencion', 'colab'));
++exception when duplicate_object then null;
++end $$;
++
++-- El minuto va en segundos (3:20 son 200), y solo con sentido en una mencion.
++do $$
++begin
++  alter table public.creador_posts add constraint creador_posts_minuto_ok
++    check (minuto is null or (minuto between 0 and 86400 and como = 'mencion'));
++exception when duplicate_object then null;
++end $$;
++
++-- Lo nuevo tiene que decirlo: un post colgado sin decir como sale PokeDoc no
++-- entra. Los de antes se quedan como estaban (la regla mira solo al insertar).
++create or replace function public.creador_post_dice_como()
++returns trigger language plpgsql set search_path = public as $$
++begin
++  if new.como is null then
++    raise exception 'Di como sale PokeDoc en este post' using errcode = '23514';
++  end if;
++  return new;
++end $$;
++
++drop trigger if exists creador_posts_dice_como on public.creador_posts;
++create trigger creador_posts_dice_como before insert on public.creador_posts
++  for each row execute function public.creador_post_dice_como();
 -- 
 2.43.0
 
