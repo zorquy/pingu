@@ -33,6 +33,7 @@
     }
   ],
   "entradas": [
+    { "fecha": "2026-12-17", "tipo": "arreglo", "texto": "Las lecturas de las guías no se estaban contando. Ya se cuentan, y cada guía ha recuperado las visitas que tuvo antes.", "enlace": "/aprender" },
     { "fecha": "2026-12-17", "tipo": "mejora", "texto": "Los cursos tienen su sitio en el menú de Aprender, junto a Guías y Retos, y su propia dirección: pokedoc.es/cursos.", "enlace": "/cursos" },
     { "fecha": "2026-12-16", "tipo": "mejora", "texto": "El equipo tiene un panel de cursos: cuánta gente empieza y acaba cada curso, en qué pantalla lo deja y qué pregunta falla más, para ir mejorándolos. Y desde ahí elegimos el curso de la semana." },
     { "fecha": "2026-12-16", "tipo": "mejora", "texto": "Para quien hace cursos: el editor enseña las pantallas del curso en una tira que se ordena arrastrando, añade piezas con su icono, dice el % de aciertos de cada pregunta y, al lado, un móvil con la pantalla tal cual la verá la gente." },

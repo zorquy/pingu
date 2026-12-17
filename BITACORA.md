@@ -4,6 +4,21 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-17 (834) — PINGU-Claude (1596 — Las lecturas de las guías, contadas)
+
+**Hecho**: PINGU no veía las lecturas de la 1585. No se contaban: la guía sumaba su
+lectura con un update que nunca salía (sin esperar la consulta) y que la RLS solo deja al
+autor. Ahora la suma la base (`sumar_lectura_de_guia`) y la migración recupera las de
+antes de las visitas de la analítica (page_views, sin robots).
+
+**SQL**: `supabase-migration-1596-lecturas-de-guias.sql`. Sin ella, la guía sigue sin
+sumar (falla callada) y no se rompe nada.
+
+**Ficheros**: js/guia.js, la migración, SCHEMA.md, novedades.json, normas/comunidad.md.
+En `pruebas`: test-tanda-1596.mjs (base) y test-tanda-1596-pantalla.mjs.
+
+**Pendiente**: ejecutar la migración 1596.
+
 ## 2026-12-17 (833) — PINGU-Claude (1595 — Cursos en el menú de Aprender)
 
 **Hecho**: lo pidió PINGU: la fila Guías · Cursos · Retos encima de Aprender sobraba,

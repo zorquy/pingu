@@ -762,6 +762,12 @@
   si otra página quiere darla, calcula lo mismo (todos los cursos publicados del tema,
   hechos) y lo pasa. Y el color de un tema sale de `colorDelTema` (temas-pokemon.js) en
   Cursos y en el aro del perfil: no se copia la tabla de colores.
+- **Una cifra que suma cualquiera va por una función, nunca por un update desde la
+  web** (tanda 1596). Las lecturas de las guías se sumaban con `update guides` sin
+  esperar la consulta (supabase-js no la manda hasta que se espera) y, aunque saliera, la
+  RLS solo deja al autor: `view_count` llevaba desde el principio casi a cero y nadie lo
+  vio, porque no daba error. Ahora es `sumar_lectura_de_guia` (como `forum_ver_tema`). Una
+  consulta que no se espera ni se encadena con `.then` NO SE MANDA.
 - **La vista previa del editor de cursos no guarda nada** (tanda 1593). Es
   `curso.html?vista=editor` dentro de un marco, y vive de lo que le manda el editor por
   `postMessage` (`pokedoc-vista-curso`). Con `vistaEditor` no llama a

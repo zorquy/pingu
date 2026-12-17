@@ -198,7 +198,10 @@ async function init() {
 
   document.title = `${guide.title} — PokeDoc`
   apuntarVisto({ tipo: 'guia', id: guide.id, titulo: guide.title, href: location.pathname, noticia: guide.kind === 'news' })
-  supabase.from('guides').update({ view_count: (guide.view_count || 0) + 1 }).eq('id', guide.id)
+  // La lectura la suma la base (1596): el update de antes nunca salía (sin esperar,
+  // supabase-js no manda la consulta) y la RLS no deja tocar la guía a quien no es
+  // su autor. Sin la migración, falla y no pasa nada.
+  supabase.rpc('sumar_lectura_de_guia', { p_guia: guide.id }).then(() => {}, () => {})
 
   let author = null
   // Una noticia firma PokeDoc, salvo la que su autor firma como creador (1561).

@@ -55247,6 +55247,20 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1596 — Las lecturas de las guías, contadas
+
+- **El fallo**: js/guia.js hacía `supabase.from('guides').update({ view_count: … })` sin
+  `await` ni `.then`, así que la consulta no salía; y la RLS (`guides_author_update`)
+  solo deja al autor. `view_count` se quedó casi a cero en todas.
+- **La función** (migración 1596): `sumar_lectura_de_guia(p_guia uuid)`, security
+  definer, `view_count + 1` solo en guías publicadas; para anon y authenticated. No
+  cambia `updated_at` (`guides_marca_actualizacion` no mira `view_count`).
+- **Lo de antes**: la migración pone a cada guía publicada sus visitas de `page_views`
+  (`/guia/<slug>` o `/noticias/<slug>`, `is_bot` no verdadero) si son más que las suyas.
+- guia.js llama a `supabase.rpc('sumar_lectura_de_guia', …).then(…)` al abrirla. La
+  cifra («N lecturas», desde 10, `textoDeLecturas`) sale en la cabecera de la guía, en
+  su fila del móvil y en su portada del PC (1585).
+
 ## Tanda 1595 — Cursos en el menú de Aprender
 
 - **La dirección**: `/cursos` (netlify.toml, reescritura 200 a /aprender.html; en
