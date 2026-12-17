@@ -326,3 +326,20 @@ export function esOtraVistaDeMensajes(href, actual) {
     return false
   }
 }
+
+// El alto de una conversación abierta (1604, PINGU con capturas del iPhone: con el
+// teclado, la caja de escribir quedaba a media pantalla; al cerrarlo, un hueco debajo).
+// Dos errores de la misma cuenta:
+//  · con el teclado, iOS DESPLAZA la página para enseñar la caja (`scrollY`), y se
+//    sumaba al sitio donde empieza el hilo: salía más corto justo eso. Lo visible es
+//    la ventana visual, y el hilo empieza en `rectTop - offsetTop` dentro de ella;
+//  · sin teclado, iOS (sobre todo instalada) deja `innerHeight` y la ventana visual
+//    encogidas un rato tras cerrarlo (lo de la 776). `pantalla` es `100svh`, que el
+//    teclado no toca, así que se toma la mayor de las tres.
+// Todo en píxeles CSS; `barra` es lo que tapa abajo (la de la web, si se ve).
+export function altoDeHilo({ escribiendo = false, vvAlto = null, vvArriba = 0, innerHeight = 0, pantalla = 0, rectTop = 0, scrollY = 0, barra = 0, minimo = 320 } = {}) {
+  const conTeclado = escribiendo && Number.isFinite(vvAlto) && vvAlto > 0
+  const ventana = conTeclado ? vvAlto : Math.max(innerHeight || 0, vvAlto || 0, pantalla || 0)
+  const arriba = conTeclado ? rectTop - (vvArriba || 0) : rectTop + (scrollY || 0)
+  return Math.max(minimo, Math.floor(ventana - arriba - barra - 8))
+}

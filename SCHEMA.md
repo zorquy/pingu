@@ -55247,6 +55247,28 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1604 — La caja de escribir, pegada abajo con y sin teclado
+
+PINGU, capturas del iPhone en una conversación: con el teclado, la caja de escribir a
+media pantalla y un hueco hasta el teclado; al cerrarlo, un hueco debajo.
+
+- **La cuenta** es `altoDeHilo` (js/mensajes-puro.js), que usa `medirHilo` (js/mensajes.js):
+  - con el teclado (un campo con foco y `visualViewport`): lo visible es la ventana
+    visual, y el hilo empieza en `rectTop - offsetTop` DENTRO de ella. Antes se sumaba
+    `scrollY`, lo que iOS desplaza la página para enseñar la caja: el hilo salía más corto
+    justo eso, y la caja quedaba por encima del teclado;
+  - sin teclado: la mayor entre `innerHeight`, la ventana visual y `pantalla`, que es una
+    sonda fija con `height: 100svh` (el teclado no la encoge). iOS, sobre todo instalada,
+    deja `innerHeight` y la ventana visual cortos un rato tras cerrar el teclado (lo de la
+    776) y se medía con eso. `svh` y no `lvh`: en Safari, `lvh` cuenta lo que tapan sus
+    barras y la caja quedaría debajo.
+- **Al soltar el campo en el móvil** (`focusout`, 350 ms), si iOS dejó la página
+  desplazada se vuelve arriba antes de medir: en una conversación la página no se mueve,
+  se mueven los mensajes.
+
+Pruebas: `test-tanda-1604-pantalla.mjs` imita lo que hace iOS (ventana visual más baja,
+página desplazada, `innerHeight` corto). Con el código de antes falla en los dos casos.
+
 ## Tanda 1603 — Las señas con iconos, también fuera del Mercado
 
 PINGU, con una captura de «Das 15 cartas»: «ponme el icono de Holo y el icono de Near

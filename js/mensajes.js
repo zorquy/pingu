@@ -21,7 +21,7 @@ import { conVueltaAtras, terminoParaFiltro } from './busqueda.js'
 import { perfilesMencionados, enlazarMenciones, porNombre } from './menciones.js'
 import { atributosDeRango } from './rangos.js'
 import { showToast } from './toast.js'
-import { agruparPorDia, horaDe, ultimoVisto, resumenDeUltimo, adjuntosDe, cartasDe, propuestaDe, cabenAdjuntos, enterEnvia, MAX_FOTOS, estaArchivada, REACCIONES_MENSAJE, reaccionesDeMensaje, citaDe, ofertaTiendaDe, ultimosDeOfertas, fotosTiendaDe, esOtraVistaDeMensajes, lineasDelHilo } from './mensajes-puro.js'
+import { altoDeHilo, agruparPorDia, horaDe, ultimoVisto, resumenDeUltimo, adjuntosDe, cartasDe, propuestaDe, cabenAdjuntos, enterEnvia, MAX_FOTOS, estaArchivada, REACCIONES_MENSAJE, reaccionesDeMensaje, citaDe, ofertaTiendaDe, ultimosDeOfertas, fotosTiendaDe, esOtraVistaDeMensajes, lineasDelHilo } from './mensajes-puro.js'
 import { esqueletoFilas } from './html.js'
 import { dobleToque, corazonEn } from './doble-toque.js'
 
@@ -505,17 +505,24 @@ async function renderThread(session, conversationId) {
     const a = document.activeElement
     return !!a && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && !/^(button|submit|checkbox|radio|file)$/.test(a.type)) || a.isContentEditable)
   }
+  // El alto de la pantalla con sus barras a la vista (`100svh`), que el teclado no
+  // encoge: con él se mide sin teclado aunque iOS deje `innerHeight` corto un rato
+  // (1604). No `lvh`: en Safari cuenta lo que tapan sus barras y la caja quedaría debajo.
+  const sonda = document.createElement('div')
+  sonda.setAttribute('aria-hidden', 'true')
+  sonda.style.cssText = 'position:fixed;top:0;left:-9px;width:1px;height:100vh;height:100svh;visibility:hidden;pointer-events:none'
+  document.body.append(sonda)
+  alSoltar.push(() => sonda.remove())
   function medirHilo() {
     const vv = window.visualViewport
-    const altoVentana = vv && escribiendo() ? vv.height : Math.max(window.innerHeight, vv ? vv.height : 0)
-    const arriba = hilo.getBoundingClientRect().top + window.scrollY - (vv && escribiendo() ? vv.offsetTop : 0)
+    const conTeclado = Boolean(vv) && escribiendo()
     const barra = document.querySelector('body > .bm')
     let abajo = 0
     if (barra && getComputedStyle(barra).display !== 'none') {
       const r = barra.getBoundingClientRect()
-      abajo = Math.max(0, Math.min(r.bottom, altoVentana) - r.top)
+      abajo = Math.max(0, Math.min(r.bottom, conTeclado ? vv.height : window.innerHeight) - r.top)
     }
-    const alto = Math.max(320, Math.floor(altoVentana - arriba - abajo - 8))
+    const alto = altoDeHilo({ escribiendo: conTeclado, vvAlto: vv?.height ?? null, vvArriba: vv?.offsetTop || 0, innerHeight: window.innerHeight, pantalla: sonda.offsetHeight, rectTop: hilo.getBoundingClientRect().top, scrollY: window.scrollY, barra: abajo })
     hilo.style.setProperty('--msg-alto', `${alto}px`)
   }
   window.scrollTo(0, 0)
@@ -528,7 +535,12 @@ async function renderThread(session, conversationId) {
   vigiaClases.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
   alSoltar.push(() => vigiaClases.disconnect())
   for (const ms of [250, 1000]) setTimeout(() => { if (sigue()) { medirHilo(); siPegado() } }, ms)
-  document.addEventListener('focusout', () => setTimeout(() => { if (sigue()) medirHilo() }, 350), { signal: sig })
+  // Al soltar el campo en el móvil, la página a su sitio: iOS la deja desplazada (1604).
+  document.addEventListener('focusout', () => setTimeout(() => {
+    if (!sigue()) return
+    if (!escribiendo() && window.scrollY > 0 && window.matchMedia?.('(max-width: 900px)').matches) window.scrollTo(0, 0)
+    medirHilo()
+  }, 350), { signal: sig })
   window.addEventListener('pageshow', () => { medirHilo(); siPegado() }, { signal: sig })
   document.addEventListener('visibilitychange', () => { if (!document.hidden) medirHilo() }, { signal: sig })
 

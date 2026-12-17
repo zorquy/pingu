@@ -323,6 +323,11 @@
   Panel a la vista. Lo que se lee (portada, foro, guías, noticias, perfiles) se
   queda en su columna. Una pantalla nueva que sea una rejilla de cartas fuera de
   Mi colección lleva la misma regla.
+- **Lo que mide la pantalla con el teclado va por `altoDeHilo`** (tanda 1604, la caja de
+  escribir de Mensajes): con el teclado, la ventana visual y lo que hay DENTRO de ella
+  (`rectTop - offsetTop`), nunca sumando `scrollY`, que es lo que iOS desplaza la página;
+  sin teclado, también `100svh` (una sonda fija), porque iOS deja `innerHeight` corto un
+  rato tras cerrarlo. Una pantalla nueva que se mida contra el teclado hace lo mismo.
 - **El hueco de abajo es `var(--seguro-abajo)`, nunca `env(safe-area-inset-bottom)`
   a pelo** (tanda 1135): iOS a veces lo deja con el alto del teclado y la barra
   de abajo crecía hasta media pantalla con la burbuja flotando. El token lleva

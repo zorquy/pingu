@@ -4,6 +4,26 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-17 (842) — PINGU-Claude (1604 — La caja de escribir, pegada abajo con y sin teclado)
+
+**Hecho**: PINGU, con dos capturas del iPhone en una conversación: «mira cómo está lo del
+teclado, sigue igual». Con el teclado, la caja de escribir quedaba a media pantalla con un
+hueco hasta el teclado; al cerrarlo, un hueco debajo. Las dos cosas eran la misma cuenta
+(`medirHilo`, js/mensajes.js): con el teclado se sumaba lo que iOS desplaza la página para
+enseñar la caja (el hilo salía más corto justo eso), y sin teclado se medía con un
+`innerHeight` que iOS deja corto un rato tras cerrarlo (el fallo de la 776). Ahora la
+cuenta es `altoDeHilo` (js/mensajes-puro.js): con teclado, la ventana visual y el hilo
+medido desde ella; sin teclado, la mayor entre `innerHeight`, la ventana visual y
+`100svh` (una sonda fija, que el teclado no encoge). Y al soltar el campo en el móvil,
+la página vuelve a su sitio si iOS la dejó desplazada.
+
+**Ficheros**: js/mensajes.js, js/mensajes-puro.js, SCHEMA.md, novedades.json,
+normas/interfaz.md. En `pruebas`: test-tanda-1604-pantalla.mjs (en rojo con el código de
+antes, en los dos casos de las capturas).
+
+**Pendiente**: que PINGU lo mire en su iPhone: aquí se imita lo que hace iOS, no es un
+iPhone de verdad.
+
 ## 2026-12-17 (841) — PINGU-Claude (1603 — Las señas con iconos, también fuera del Mercado)
 
 **Hecho**: lo pidió PINGU con una captura de «Das 15 cartas» de su perfil («ponme el icono
