@@ -103,6 +103,8 @@
 :root[data-theme='dark'] .av-ico[data-seccion='comunidad'] { --tag: #f06c9b; }
 :root[data-theme='dark'] .av-ico[data-seccion='cartas'] { --tag: #e4b44a; }
 :root[data-theme='dark'] .av-ico[data-seccion='jugar'] { --tag: #9b7bff; }
+.av-ico[data-seccion='norma'] { --tag: #b45309; }
+:root[data-theme='dark'] .av-ico[data-seccion='norma'] { --tag: #f59e0b; }
 /* En el móvil, la tira de la banda: sus cifras a la izquierda y «Marcar
    todo» a la derecha, como Guías, Novedades o Gente (1359; antes iba sin
    banda y el botón flotaba solo). El título y la frase, como en las demás. */

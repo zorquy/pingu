@@ -1569,6 +1569,8 @@ tcg-deck {
   color: var(--text);
 }
 
+/* La nota del equipo en el aviso de un post quitado (1602), como cita. */
+.av-cita { display: block; margin-top: 6px; padding: 4px 10px; border-left: 3px solid var(--navy); border-radius: 6px; background: color-mix(in srgb, var(--navy) 10%, transparent); color: var(--text); font-style: italic; }
 .nav-bell-item-body {
   font-size: var(--t-xs);
   color: var(--text-mid);

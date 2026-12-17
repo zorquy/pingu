@@ -55247,6 +55247,48 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1602 — Solo posts donde sale PokeDoc
+
+PINGU: creadores que cuelgan en su perfil posts que no tienen nada que ver con PokeDoc.
+Eligió lo recomendado: la regla escrita, decir cómo sale PokeDoc al colgar, la chapa en
+cada post (y la de la red en su color, que añadió él) y el equipo que quita lo que no cuadra.
+
+- **Base** (`supabase-migration-1602-posts-con-pokedoc.sql`): `creador_posts.como`
+  (`datos` · `web` · `mencion` · `colab`, `creador_posts_como_ok`) y `minuto` (segundos,
+  solo con `mencion`, `creador_posts_minuto_ok`). El disparador `creador_posts_dice_como`
+  no deja INSERTAR sin `como` (23514, «Di como sale PokeDoc»); los de antes se quedan con
+  `como` nulo y se pueden decir con un update (la política de la 1556 ya lo deja).
+  Quitar un post de otro lo dejaba ya la 1556 al equipo (`creador_posts_quita`).
+- **js/perfil-creador.js**: `COMO` (las cuatro, con su icono y su chapa), `segundosDe` /
+  `minutoDe` («3:20» ↔ 200), `enlaceConMinuto` (solo YouTube entiende `t=` en la
+  dirección), `chapaRedHtml` (`data-red`) y `chapaComoHtml` (la chapa; «¿Cómo?» para el
+  dueño; «Sin decir» para el equipo). `pintarConPokedoc` recibe `equipo` (lo pasa
+  usuario.js con `isViewerAdmin`) y guarda lo suyo en `caja._cpk`; los manejadores se
+  enganchan UNA vez por caja (`data-cpk-enganchado`; antes era una variable del módulo).
+  Las hojas son un `<dialog class="cpk-hoja">` (centrado en el PC, desde abajo en el
+  móvil; hoja-arrastre.js la arrastra sola). Sin la 1602 la consulta se repite sin
+  `como, minuto` y el insert sin ellas (menos si el error es el del disparador).
+- **Quitar avisa SIEMPRE** (segunda propuesta de PINGU, eligió lo recomendado): la
+  hoja no tiene casilla; tiene el motivo, una nota (≤ 280, obligatoria con «otro») y
+  «Así le llegará». Lo hace `quitar_post_de_creador(p_post, p_motivo, p_nota)` (security
+  definer, `is_admin()`): borra, deja el aviso `creador_post_quitado` y encola el correo
+  (`enqueue_email`). El texto de cada motivo está DOS veces, en su `case` y en
+  `TEXTO_DE_MOTIVO` (la vista previa): test-tanda-1602.mjs compara los cuatro. El cuerpo
+  es «porqué» + `\n«nota»`; `cuerpoDeQuitadoHtml` (js/avisos-grupos.js, que baja la
+  campana) pinta la nota como cita (`.av-cita`). En Avisos: escudo ámbar
+  (`data-seccion="norma"`), «Qué cuenta» (`ACCIONES`) y cada uno SUELTO (`SUELTOS`: dos
+  quitados no se juntan). El tipo no está en `NOTIFICATION_TYPES` ni en `EMAIL_TYPES`
+  (no se apaga en Ajustes), pero sí en la baja (`baja-correo.mjs`: un tipo que no conoce
+  apaga TODOS los correos) y en `TEXTOS_POR_TIPO` / `EJEMPLOS_DE_CORREO`. Sin la
+  función (sin la 1602), la web borra y avisa ella misma, sin correo.
+- **css/perfil.css**: la regla, las tejas, `.cpk-chapa[data-red]` con los colores de
+  marca (fijos en los dos temas, letra blanca), `.cpk-como`, el ⋯ del equipo y la hoja.
+- **Únete** (`creadores-unete.html`): «Qué cuenta como post con PokeDoc» en `#cuenta`,
+  debajo de «Lo que te damos / Lo que te pedimos». El aviso y el formulario enlazan aquí.
+
+Pruebas: `test-tanda-1602.mjs` (la migración sentencia a sentencia y dos veces, sus
+límites, y lo puro) y `test-tanda-1602-pantalla.mjs` (móvil y PC).
+
 ## Tanda 1601 — La ficha completa de una carta, con su foto y sus ataques
 
 PINGU, con el Drampa del McDonald's 2024 (`2024sv-15`): el pop-up de Mi colección lo

@@ -107,3 +107,12 @@
   .cu-form { grid-template-columns: 1fr; padding: var(--e-lg); }
   .cu-redes { grid-template-columns: 1fr; }
 }
+
+/* Qué cuenta como post con PokeDoc (1602): Sí y No, lado a lado en el PC. */
+.cu-cuenta { display: grid; gap: var(--e-md); }
+@media (min-width: 700px) { .cu-cuenta { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.cu-cuenta .cu-lista h3 { font-size: var(--t-xl); }
+.cu-lista li > span { display: grid; place-items: center; }
+.cu-si li > span { background: color-mix(in srgb, var(--success) 16%, transparent); color: var(--success); }
+.cu-no li > span { background: var(--danger-bg); color: var(--danger); }
+.cu-nota { color: var(--text-mid); font-size: var(--t-sm); }

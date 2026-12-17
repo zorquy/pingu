@@ -427,7 +427,7 @@ async function init() {
     ? (pestaniaLista('conpokedoc', true),
       import('./perfil-creador.js')
         .then((m) =>
-          m.pintarConPokedoc(document.getElementById('perfilConPokedoc'), { userId: profile.id }).then((items) => {
+          m.pintarConPokedoc(document.getElementById('perfilConPokedoc'), { userId: profile.id, equipo: isViewerAdmin, nombre: profile.display_name || profile.username }).then((items) => {
             ponerCifraCreador(items.length)
             return m.bloqueResumenHtml(items)
           })

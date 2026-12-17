@@ -143,6 +143,8 @@ export const TEXTOS_POR_TIPO = {
   // Tiendas (1067): van a un email sin cuenta, desde tienda-decidir.
   tienda_aceptada: { cta: 'Crear la cuenta de la tienda', pie: 'Recibes este correo porque pediste acceso para tu tienda en PokeDoc.' },
   tienda_rechazada: { cta: 'Ir a PokeDoc', pie: 'Recibes este correo porque pediste acceso para tu tienda en PokeDoc.' },
+  // 1602: el equipo quita un post de un creador (quitar_post_de_creador).
+  creador_post_quitado: { cta: 'Ver qué cuenta', pie: 'Recibes este correo porque el equipo ha quitado un post de tu perfil de creador.' },
 }
 
 // ── De qué va este correo, de un vistazo (tanda 350) ──
@@ -191,6 +193,7 @@ export const FAMILIA_POR_TIPO = {
   torneo_jornada: 'torneos',
   tienda_aceptada: 'tiendas',
   tienda_rechazada: 'tiendas',
+  creador_post_quitado: 'social',
 }
 
 export function familiaDeTipo(tipo) {
@@ -1095,6 +1098,13 @@ export const EJEMPLOS_DE_CORREO = [
     subject: 'Tu solicitud de tienda en PokeDoc',
     preview: 'Hola, Ane: gracias por querer traer El Rincón del Entrenador a PokeDoc. De momento no podemos abrir más tiendas; te escribiremos cuando abramos.',
     link: '/',
+  },
+  {
+    type: 'creador_post_quitado',
+    donde: 'Al quitar un post desde el perfil de un creador (quitar_post_de_creador, migración 1602)',
+    subject: 'Hemos quitado un post de tu perfil',
+    preview: '«Abro una caja de 36 sobres» no es un post con PokeDoc: en tu perfil van los posts donde sale la web, sus datos o una mención.',
+    link: '/creadores/unete#cuenta',
   },
   {
     type: 'weekly_digest',

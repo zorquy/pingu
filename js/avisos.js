@@ -11,7 +11,9 @@ function vestirFilas(lista) {
     if (fila.querySelector('.av-ico')) continue
     const etiqueta = fila.querySelector('.nav-bell-seccion')
     const llave = etiqueta?.dataset.seccion || 'ti'
-    fila.insertAdjacentHTML('afterbegin', `<span class="av-ico" data-seccion="${llave}" aria-hidden="true">${(ICONO_DE_SECCION[llave] || icons.bell)(16)}</span>`)
+    // Un post quitado (1602) lleva un escudo: es una norma, no un aviso cualquiera.
+    const norma = fila.dataset.tipo === 'creador_post_quitado'
+    fila.insertAdjacentHTML('afterbegin', `<span class="av-ico" data-seccion="${norma ? 'norma' : llave}" aria-hidden="true">${(norma ? icons.shield : ICONO_DE_SECCION[llave] || icons.bell)(16)}</span>`)
     const fecha = fila.querySelector('.nav-bell-item-date')
     if (fecha) fecha.textContent = `${etiqueta ? etiqueta.textContent : 'Para ti'} · ${fecha.textContent}`
     etiqueta?.remove()

@@ -3,6 +3,16 @@ import { hojaInyectada } from './hoja.js'
 import { seccionDeAviso } from './numeros-seccion.js'
 
 const POR_TIPO = new Set(['new_follower'])
+// Cada post quitado va suelto (1602): juntos, el segundo perdería su porqué.
+const SUELTOS = new Set(['creador_post_quitado'])
+
+// El cuerpo del aviso de un post quitado (1602): el porqué y, en la línea de abajo, la
+// nota del equipo, que se pinta como cita. Lo usa también la vista previa del equipo.
+export function cuerpoDeQuitadoHtml(body) {
+  const [texto, ...nota] = String(body || '').split('\n')
+  const cita = nota.join(' ').trim()
+  return `${escapeHtml(texto)}${cita ? `<span class="av-cita">${escapeHtml(cita)} — Equipo PokeDoc</span>` : ''}`
+}
 
 const TITULOS = {
   guide_comment: (n) => `${n} comentarios nuevos en tu guía`,
@@ -48,7 +58,7 @@ export const TRAMOS = ['Hoy', 'Ayer', 'Esta semana', 'Antes']
 export function agruparAvisos(lista, ahora = Date.now(), { porTramo = false, meses = false } = {}) {
   const grupos = new Map()
   for (const a of lista || []) {
-    const base = POR_TIPO.has(a.type) ? a.type : `${a.type}|${a.type === 'forum_reaction' ? a.link || '' : sinAncla(a.link)}`
+    const base = SUELTOS.has(a.type) ? `${a.type}|${a.id}` : POR_TIPO.has(a.type) ? a.type : `${a.type}|${a.type === 'forum_reaction' ? a.link || '' : sinAncla(a.link)}`
     const clave = porTramo ? `${tramoDe(a.created_at, ahora, { meses })}|${base}` : base
     const g = grupos.get(clave)
     if (g) {
@@ -96,7 +106,7 @@ function filaDeGrupo(g) {
   return `
     <a class="nav-bell-item${g.leido ? '' : ' unread'}" href="${escapeHtml(g.link || '#')}" data-notif-id="${escapeHtml(g.ids[0])}" data-notif-ids="${escapeHtml(g.ids.join(','))}" data-tipo="${escapeHtml(g.tipo || '')}" data-n="${g.n}">
       <span class="nav-bell-item-title">${escapeHtml(g.titulo)}${g.n > 1 ? ` <span class="nav-bell-cuenta">${g.n}</span>` : ''}${etiquetaDeSeccion(g.tipo)}</span>
-      ${g.cuerpo ? `<span class="nav-bell-item-body">${escapeHtml(g.cuerpo)}</span>` : ''}
+      ${g.cuerpo ? `<span class="nav-bell-item-body">${g.tipo === 'creador_post_quitado' ? cuerpoDeQuitadoHtml(g.cuerpo) : escapeHtml(g.cuerpo)}</span>` : ''}
       <span class="nav-bell-item-date">${timeAgo(g.fecha)}</span>
     </a>`
 }

@@ -26,7 +26,7 @@ export function pistasDeAviso({ tipo = '', titulo = '', link = '', n = 1 } = {})
 }
 
 // Puro: la píldora de lo que se puede hacer, o null.
-const ACCIONES = { trade_match: 'Proponer', trade_match_seguido: 'Proponer', trade_busca: 'Proponer', torneo_partida: 'Ir a mi mesa', new_follower: 'Ver perfil', tienda_la_tiene: 'Ver' }
+const ACCIONES = { trade_match: 'Proponer', trade_match_seguido: 'Proponer', trade_busca: 'Proponer', torneo_partida: 'Ir a mi mesa', new_follower: 'Ver perfil', tienda_la_tiene: 'Ver', creador_post_quitado: 'Qué cuenta' }
 export const accionDeAviso = (tipo) => ACCIONES[tipo] || null
 
 export async function ponerCaras(lista) {

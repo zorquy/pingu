@@ -728,6 +728,19 @@
   la fila ya sea un enlace a otra cosa; un post nuevo de otra red entra en
   `ENLACE_DE_POST` y en el `check` de la migración a la vez.
 
+- **En el perfil de un creador van SOLO posts donde sale PokeDoc** (tanda 1602, PINGU:
+  «son aportes que deberían ser aportes de PokeDoc»). Al colgar se dice cómo sale
+  (`COMO` en js/perfil-creador.js, lo mismo que deja `creador_posts_como_ok`; la base
+  no deja colgar sin decirlo) y cada post lleva esa chapa y la de su red en SU color
+  (`.cpk-chapa[data-red]`: Instagram degradado, YouTube rojo, TikTok y X en negro). Una
+  forma nueva de salir PokeDoc va en `COMO` y en el `check` a la vez. El equipo quita un
+  post desde el ⋯ del perfil y SIEMPRE se avisa, por la web y por correo
+  (`quitar_post_de_creador`; PINGU: «al borrar algo de un creador se le debería
+  avisar»). Un motivo nuevo va en `MOTIVOS`/`TEXTO_DE_MOTIVO` y en el `case` de la
+  función a la vez (la prueba compara los textos);
+  lo que cuenta y lo que no está en /creadores/unete#cuenta, y ahí enlazan el formulario
+  y el aviso.
+
 - **La portada de un post enlazado se GUARDA, no se enlaza** (tanda 1584). Las
   direcciones de imagen de Instagram y TikTok llevan firma y caducan en días: una portada
   que apunte a ellas sale rota la semana siguiente. `portada-post` baja la imagen y la web

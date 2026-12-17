@@ -4,6 +4,34 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-17 (840) — PINGU-Claude (1602 — Solo posts donde sale PokeDoc)
+
+**Hecho**: lo pidió PINGU («alguien hace una apertura… y viene a PokeDoc y lo pone. Qué
+morro») y eligió lo recomendado de la propuesta, con un añadido: la chapa de cada red en
+su color (Instagram degradado naranja-morado, YouTube rojo, TikTok y X en negro).
+- Únete como creador: sección «Qué cuenta como post con PokeDoc» (Sí / No), en `#cuenta`.
+- Colgar un post: la regla encima y «¿Cómo sale PokeDoc?» obligatorio (Uso sus datos,
+  Enseño la web, Lo menciono, Colaboración). Con «Lo menciono» en YouTube, el minuto: el
+  enlace salta ahí.
+- Cada post lleva la chapa de su red y la de cómo sale PokeDoc. Los de antes: su dueño ve
+  «¿Cómo?» y lo dice en un toque; el equipo ve «Sin decir».
+- El equipo, en el perfil de un creador: un ⋯ en cada post que abre «Quitar», con el
+  motivo. Y se avisa SIEMPRE (segunda propuesta, «al borrar algo de un creador se le
+  debería avisar»): el porqué según el motivo, una nota del equipo (obligatoria con
+  «Otro motivo») que sale como cita, «Así le llegará» en la hoja, y aviso con escudo y
+  «Qué cuenta» en Avisos, más un correo. Lo hace la base (`quitar_post_de_creador`).
+
+**Ficheros**: supabase-migration-1602-posts-con-pokedoc.sql (NUEVA), js/perfil-creador.js,
+js/usuario.js, js/avisos.js, js/avisos-grupos.js, js/avisos-caras.js, js/email-plantilla.js,
+netlify/functions/baja-correo.mjs, css/perfil.css, css/avisos-pagina.css, css/components.css,
+creadores-unete.html, css/creadores-unete.css, SCHEMA.md, novedades.json,
+normas/comunidad.md. En `pruebas`: test-tanda-1602.mjs (base y lo puro),
+test-tanda-1602-pantalla.mjs; 1557, 1574 y 1584 eligen «cómo» antes de colgar;
+test-correos.mjs sabe que este correo no tiene casilla en Ajustes.
+
+**Pendiente**: EJECUTAR la migración 1602. Sin ella la web cuelga como antes (sin «cómo»)
+y no se rompe nada, pero no hay chapas ni la base obliga a decirlo.
+
 ## 2026-12-17 (839) — PINGU-Claude (1601 — La ficha completa de una carta, con su foto y sus ataques)
 
 **Hecho**: lo vio PINGU con el Drampa del McDonald's 2024: en el pop-up de Mi colección
