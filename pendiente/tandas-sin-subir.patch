@@ -1,0 +1,259 @@
+From 0a126df9b9643a7f13d74d2ac25979c9f4215982 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 17 Dec 2026 09:03:51 +0000
+Subject: [PATCH] 1600: /noticias sin banda, y debajo de la grande filas
+ completas
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md           | 14 ++++++++++++++
+ SCHEMA.md             | 12 ++++++++++++
+ css/noticias.css      |  7 ++++++-
+ js/noticias-grupos.js | 16 +++++++++++++++-
+ js/noticias.js        | 22 ++++++----------------
+ normas/comunidad.md   |  5 +++++
+ noticias.html         | 24 ++++++++----------------
+ novedades.json        |  1 +
+ 8 files changed, 67 insertions(+), 34 deletions(-)
+
+diff --git a/BITACORA.md b/BITACORA.md
+index e604333b..6594e33c 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,20 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-17 (838) — PINGU-Claude (1600 — /noticias sin banda, y filas completas)
++
++**Hecho**: lo pidió PINGU. /noticias empieza directamente por la última noticia: fuera
++la caja con «Noticias», el lema y las cifras de esta semana y este mes (el título sigue
++para buscadores, sin verse; «Escribir noticia» va suelto, a la derecha, para quien puede).
++Y debajo de la grande, siempre un número par: la primera página trae la grande y doce,
++las demás doce, todo en «Antes».
++
++**Ficheros**: noticias.html, js/noticias.js, js/noticias-grupos.js, css/noticias.css,
++SCHEMA.md, novedades.json, normas/comunidad.md. En `pruebas`: test-noticias.mjs al día
++(con 14 sale la página 2).
++
++**Pendiente**: nada.
++
+ ## 2026-12-17 (837) — PINGU-Claude (1599 — Separar una copia, y las gradeadas a la vista)
+ 
+ **Hecho**: dos cosas que le dijeron a PINGU.
+diff --git a/SCHEMA.md b/SCHEMA.md
+index e7ae69b5..4f5cda91 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55247,6 +55247,18 @@ jugadores con la migración 1438 en el PostgreSQL local.
+ - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
+   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
+ 
++## Tanda 1600 — /noticias sin banda, y filas completas
++
++- **Sin banda**: `.noticias-cabecera` (con el h1 «Noticias de Pokémon TCG» y su lema)
++  queda solo para buscadores y lectores de pantalla, también en el PC (ya lo estaba en
++  el móvil). Fuera las cifras de esta semana y este mes (`cuentasDeNoticias` se queda
++  sin usar). «Escribir noticia» va en `#noticiasEscribir` (`.noticias-escribir`, a la
++  derecha, `:empty` sin hueco). Los temas ya no se mudan a la banda.
++- **Filas completas**: `rangoDePagina(p)` (noticias-grupos.js): la página 1 pide 13
++  (`PRIMERA`: la grande y 12), las demás 12, desde `13 + (p − 2) · 12`; `paginasDe`
++  cuenta igual. Todas van en un solo bloque `ANTES` (sin «Esta semana» aparte, que
++  partía en impares).
++
+ ## Tanda 1599 — Separar una copia, y las gradeadas a la vista en el Mercado
+ 
+ - **Separar una copia**: `datos.separarUna(userId, linea)` (js/mi-coleccion/datos.js) con
+diff --git a/css/noticias.css b/css/noticias.css
+index 90e62f20..a9118ee7 100644
+--- a/css/noticias.css
++++ b/css/noticias.css
+@@ -418,7 +418,8 @@
+   .noticias-rejilla > .noticia-tarjeta { grid-column: span 3; }
+   .noticias-rejilla > .noticia-tarjeta.noticia-fila { grid-column: span 6; }
+ }
+-html.con-barra-movil .noticias-cabecera {
++/* Sin banda, en el móvil y en el PC (1600): el título queda para buscadores. */
++.noticias-cabecera {
+   position: absolute;
+   width: 1px;
+   height: 1px;
+@@ -433,3 +434,7 @@ html.con-barra-movil .noticias-cabecera {
+    verdad; el brillo necesita su tamaño, que `.noticia-portada` pone en cover. */
+ .noticia-titular-esq .noticia-portada { background-size: 200% 100%; }
+ .noticia-titular-esq:hover { border-color: var(--border); box-shadow: none; }
++
++/* «Escribir noticia» suelto, a la derecha, solo si está (1600). */
++.noticias-escribir { display: flex; justify-content: flex-end; margin-bottom: var(--e-md); }
++.noticias-escribir:empty { display: none; }
+diff --git a/js/noticias-grupos.js b/js/noticias-grupos.js
+index 862a7daf..b48fb9d3 100644
+--- a/js/noticias-grupos.js
++++ b/js/noticias-grupos.js
+@@ -50,9 +50,23 @@ export function grupoSemanaOAntes(iso, ahora = new Date()) {
+ }
+ 
+ export const POR_PAGINA = 12
++// La primera página lleva la última en grande Y doce debajo (1600, PINGU: «queda
++// irregular: a la izquierda hay una noticia abajo del todo y a la derecha no»): con
++// doce por página y la grande dentro, debajo quedaban once. Las demás, doce.
++export const ANTES = { clave: 'antes', rotulo: 'Antes' }
++export const PRIMERA = POR_PAGINA + 1
++export function rangoDePagina(p) {
++  const n = Math.max(1, Number(p) || 1)
++  const cuantas = n === 1 ? PRIMERA : POR_PAGINA
++  const desde = n === 1 ? 0 : PRIMERA + (n - 2) * POR_PAGINA
++  return { desde, hasta: desde + cuantas - 1, cuantas }
++}
+ export function paginaDeDireccion(busqueda = '', total = Infinity) {
+   const p = Number.parseInt(new URLSearchParams(busqueda).get('p') || '1', 10)
+   const n = Number.isFinite(p) && p >= 1 ? p : 1
+   return Math.min(n, Math.max(1, total))
+ }
+-export const paginasDe = (total) => Math.max(1, Math.ceil((Number(total) || 0) / POR_PAGINA))
++export const paginasDe = (total) => {
++  const t = Number(total) || 0
++  return t <= PRIMERA ? 1 : 1 + Math.ceil((t - PRIMERA) / POR_PAGINA)
++}
+diff --git a/js/noticias.js b/js/noticias.js
+index 69b9ad76..988edd7a 100644
+--- a/js/noticias.js
++++ b/js/noticias.js
+@@ -5,14 +5,16 @@ import { urlParaCss } from './html.js'
+ import { icons } from './icons.js'
+ import { faltaElTipo, rutaDeArticulo, cuandoFue, fechaMaquina } from './articulos.js'
+ import { urlDeLogo } from './carta-ruta.js'
+-import { tarjetasPorGrupo as porGrupos, cuentasDeNoticias, grupoSemanaOAntes, POR_PAGINA, paginaDeDireccion, paginasDe } from './noticias-grupos.js'
++import { tarjetasPorGrupo as porGrupos, ANTES, rangoDePagina, paginaDeDireccion, paginasDe } from './noticias-grupos.js'
+ import { paginacionHtml } from './paginacion.js'
+ import { ponerHtml } from './pintar-sin-tirar.js'
+ 
+ const enlaceDeNoticia = (slug) => rutaDeArticulo('news', slug)
+ 
+ // Por semanas (1152, D1): `js/noticias-grupos.js`.
+-const tarjetasPorGrupo = (lista, anterior) => porGrupos(lista, anterior, tarjetaHtml, new Date(), grupoSemanaOAntes)
++// Todas en un solo bloque «Antes» (1600): con «Esta semana» aparte, un bloque impar
++// dejaba una suelta.
++const tarjetasPorGrupo = (lista, anterior) => porGrupos(lista, anterior, tarjetaHtml, new Date(), () => ANTES)
+ 
+ let setsConLogo = []
+ async function cargarSetsConLogo() {
+@@ -75,7 +77,7 @@ async function pedir(pagina) {
+     .eq('kind', 'news')
+     .not('published_at', 'is', null)
+     .order('published_at', { ascending: false })
+-    .range((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA - 1)
++    .range(rangoDePagina(pagina).desde, rangoDePagina(pagina).hasta)
+   if (temaElegido) q = q.eq('category_id', temaElegido)
+   const { data, error, count } = await q
+   if (faltaElTipo(error)) {
+@@ -83,7 +85,7 @@ async function pedir(pagina) {
+     return { noticias: [], total: 0, error: null }
+   }
+   if (error) return { noticias: [], total: 0, error }
+-  const noticias = (data || []).slice(0, POR_PAGINA)
++  const noticias = (data || []).slice(0, rangoDePagina(pagina).cuantas)
+   return { noticias, total: Number.isFinite(count) ? count : noticias.length, error: null }
+ }
+ 
+@@ -119,10 +121,6 @@ async function pintarTemas() {
+   const html = chipsDeTemas(data, temaElegido)
+   caja.innerHTML = html
+   caja.hidden = !html
+-  const cabecera = document.querySelector('.noticias-cabecera')
+-  if (html && cabecera && !document.documentElement.classList.contains('con-barra-movil') && caja.parentElement !== cabecera) {
+-    cabecera.insertBefore(caja, document.getElementById('noticiasEscribir'))
+-  }
+   if (caja.dataset.enganchado) return
+   caja.dataset.enganchado = '1'
+   caja.addEventListener('click', (e) => {
+@@ -159,7 +157,6 @@ export async function pintarNoticias({ sinCache = false } = {}) {
+   if (noticias.length === 0) {
+     titular.innerHTML = `<p class="empty-state">Todavía no hay noticias publicadas. Vuelve pronto.</p>`
+     masCaja.innerHTML = ''
+-    for (const id of ['noticiasNSemana', 'noticiasNMes']) { const el = document.getElementById(id); if (el) el.textContent = '0' }
+     rejilla.innerHTML = ''
+     rejilla.removeAttribute('aria-hidden')
+     guardarVista(clave, tomarPartes(['noticiaTitular', 'noticiasRejilla']))
+@@ -169,13 +166,6 @@ export async function pintarNoticias({ sinCache = false } = {}) {
+   // En la primera, la última en grande; en las demás, todo en filas.
+   const [primera, ...resto] = pagina === 1 ? noticias : [null, ...noticias]
+   ponerHtml(titular, primera ? titularHtml(primera) : '')
+-  if (pagina === 1) {
+-    const cuentas = cuentasDeNoticias(noticias, total > noticias.length)
+-    for (const [id, n] of [['noticiasNSemana', cuentas.semana], ['noticiasNMes', cuentas.mes]]) {
+-      const el = document.getElementById(id)
+-      if (el) el.textContent = n
+-    }
+-  }
+   ponerHtml(rejilla, tarjetasPorGrupo(resto, null).html)
+   rejilla.removeAttribute('aria-hidden')
+   guardarVista(clave, tomarPartes(['noticiaTitular', 'noticiasRejilla']))
+diff --git a/normas/comunidad.md b/normas/comunidad.md
+index 85a00185..b9f9e926 100644
+--- a/normas/comunidad.md
++++ b/normas/comunidad.md
+@@ -762,6 +762,11 @@
+   si otra página quiere darla, calcula lo mismo (todos los cursos publicados del tema,
+   hechos) y lo pasa. Y el color de un tema sale de `colorDelTema` (temas-pokemon.js) en
+   Cursos y en el aro del perfil: no se copia la tabla de colores.
++- **/noticias sin banda, y debajo de la grande siempre un número par** (tanda 1600,
++  PINGU: «no importa cuántas haya esta semana… a la izquierda hay una abajo del todo y
++  a la derecha no»). La primera página trae la grande y doce (`PRIMERA`), las demás
++  doce (`rangoDePagina`), todo en un bloque «Antes». Cambiar cuántas van por página
++  pasa por `rangoDePagina` y `paginasDe` (noticias-grupos.js), las dos a la vez.
+ - **Compartir abre en «Enviar»** (tanda 1598, PINGU: «la opción principal debería ser
+   compartir en WhatsApp… que luego tú elijas la aplicación»). La hoja común
+   (`compartir-hoja.js`) tiene Enviar · Instagram · X, y Enviar manda la APAISADA (la
+diff --git a/noticias.html b/noticias.html
+index 1f6658d3..86e55943 100644
+--- a/noticias.html
++++ b/noticias.html
+@@ -157,23 +157,15 @@
+   <!-- /barra-movil -->
+ 
+   <main id="contenido" class="page-content container">
+-    <!-- La banda de la sección (1210, lo de la portada): el título, cuántas
+-         van esta semana y este mes (las pone js/noticias.js; nacen con guion)
+-         y, a la derecha, «Escribir noticia» para quien puede. -->
+-    <section class="banda-s cabecera-pagina noticias-cabecera">
+-      <div class="banda-s-texto">
+-        <span class="banda-s-ceja">Lo que pasa en el TCG</span>
+-        <h1>Noticias</h1>
+-        <p class="banda-s-lema cab-lema">Cartas reveladas, sets, torneos y cambios de formato, contado en español.</p>
+-        <div class="banda-s-cifras">
+-          <span class="banda-s-cifra"><b id="noticiasNSemana">—</b><small>esta semana</small></span>
+-          <span class="banda-s-cifra"><b id="noticiasNMes">—</b><small>este mes</small></span>
+-        </div>
+-      </div>
+-      <!-- «Escribir noticia» lo rellena js/noticias.js, y solo para
+-           administración. Se queda vacío para todos los demás. -->
+-      <div class="banda-s-derecha" id="noticiasEscribir"></div>
++    <!-- Sin banda (1600, PINGU: «no importa cuántas haya esta semana ni este mes.
++         Lo importante es ver la última noticia y las anteriores»): el título
++         sigue para buscadores y lectores de pantalla, sin verse, y «Escribir
++         noticia» (lo rellena js/noticias.js, solo para quien puede) va suelto. -->
++    <section class="noticias-cabecera">
++      <h1>Noticias de Pokémon TCG</h1>
++      <p>Cartas reveladas, sets, torneos y cambios de formato, contado en español.</p>
+     </section>
++    <div class="noticias-escribir" id="noticiasEscribir"></div>
+ 
+     <!-- La última noticia, grande. La rellena js/noticias.js: aquí se
+          queda el hueco para que la página no dé el salto al cargar. -->
+diff --git a/novedades.json b/novedades.json
+index c3746a83..f8598a66 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,7 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2026-12-17", "tipo": "mejora", "texto": "Noticias, más limpia: arriba directamente la última noticia, y debajo las anteriores en filas completas, sin ninguna suelta.", "enlace": "/noticias" },
+     { "fecha": "2026-12-17", "tipo": "mejora", "texto": "Si tienes varias copias iguales de una carta, ahora puedes separar una para editarla sola: por ejemplo, gradear una en PSA y dejar la otra en raw.", "enlace": "/mi-coleccion" },
+     { "fecha": "2026-12-17", "tipo": "mejora", "texto": "En Deseos y cambios, las cartas gradeadas llevan su chapa (PSA en rojo) en la miniatura, y cada copia se ve con iconos: su bandera, su estado, su versión y su gradeo.", "enlace": "/mi-coleccion?ver=mercado" },
+     { "fecha": "2026-12-17", "tipo": "mejora", "texto": "Compartir abre primero en «Enviar»: mandas tu resultado por WhatsApp, Telegram o la app que quieras, con su imagen apaisada y el enlace. Instagram y X siguen al lado. En el ordenador, «Enviar por WhatsApp» abre WhatsApp Web.", "enlace": "/retos" },
+-- 
+2.43.0
+
