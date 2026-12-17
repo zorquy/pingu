@@ -44,6 +44,7 @@ export function filaHtml(item, { borrar = false } = {}) {
       <span class="cpk-portada">${portada}</span>
       <span class="cpk-t"><b>${escapeHtml(item.titulo)}</b><small><span class="cpk-chapa" data-chapa="${item.tipo}">${escapeHtml(CHAPA[item.tipo](item))}</span>${item.fecha ? escapeHtml(cuandoFue(item.fecha)) : ''}</small></span>
     </a>
+    ${borrar && item.tipo === 'post' && !item.portada ? `<label class="cpk-poner">${icons.image(14)}<span>Poner portada</span><input type="file" accept="image/*" data-cpk-portada="${escapeHtml(item.id)}" hidden></label>` : ''}
     ${borrar && item.tipo === 'post' ? `<button type="button" class="cpk-borrar" data-cpk-borrar="${escapeHtml(item.id)}" aria-label="Quitar «${escapeHtml(item.titulo)}»">${icons.trash(16)}</button>` : ''}
   </li>`
 }
@@ -99,6 +100,27 @@ export async function pintarConPokedoc(caja, { userId, propia = false, perfil = 
       if (e.target.id !== 'cpkNuevo') return
       e.preventDefault()
       colgar(caja, userId)
+    })
+    // Poner la portada a mano (1597): si la red no la da (Instagram, a veces), la
+    // eliges tú, como al colgarlo.
+    caja.addEventListener('change', async (e) => {
+      const input = e.target.closest('[data-cpk-portada]')
+      const archivo = input?.files?.[0]
+      if (!archivo) return
+      const label = input.closest('.cpk-poner')
+      label?.classList.add('cpk-subiendo')
+      try {
+        const portada = await subirPortada(archivo, userId)
+        const { error } = await supabase.from('creador_posts').update({ portada }).eq('id', input.dataset.cpkPortada)
+        if (error) throw error
+        const hueco = input.closest('.cpk-fila')?.querySelector('.cpk-portada')
+        if (hueco) hueco.innerHTML = `<img src="${escapeHtml(portada)}" alt="" loading="lazy" width="72" height="72">`
+        label?.remove()
+      } catch {
+        label?.classList.remove('cpk-subiendo')
+        const { showToast } = await import('./toast.js')
+        showToast('No se ha podido poner la portada. Prueba otra vez.')
+      }
     })
     caja.addEventListener('click', async (e) => {
       if (e.target.closest('[data-ficha-editar]')) return void document.getElementById('btnEditProfile')?.click()
@@ -207,6 +229,7 @@ async function rellenarPortadas(caja, items, userId) {
     i.portada = i.guardada = portada
     const hueco = caja.querySelector(`.cpk-fila[data-post="${CSS.escape(String(i.id))}"] .cpk-portada`)
     if (hueco) hueco.innerHTML = `<img src="${escapeHtml(portada)}" alt="" loading="lazy" width="72" height="72">`
+    caja.querySelector(`.cpk-fila[data-post="${CSS.escape(String(i.id))}"] .cpk-poner`)?.remove()
   }
 }
 

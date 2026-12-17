@@ -49,6 +49,32 @@ export function imagenDePagina(html) {
   return null
 }
 
+// Instagram a menudo no da su vista previa a un servidor (1597: a la función le
+// llegaba la página de entrar, sin og:image). La página para INSERTAR el post en
+// otra web sí sale sin sesión y trae la foto: la de /embed/captioned/.
+export function embedDeInstagram(url) {
+  let u
+  try { u = new URL(url) } catch { return null }
+  if (!/^(www\.|m\.)?instagram\.com$/.test(u.hostname)) return null
+  const m = u.pathname.match(/^\/(?:[^/]+\/)?(p|reel|reels|tv)\/([A-Za-z0-9_-]+)/)
+  if (!m) return null
+  return `https://www.instagram.com/${m[1] === 'reels' ? 'reel' : m[1]}/${m[2]}/embed/captioned/`
+}
+
+// La foto de esa página: la <img class="EmbeddedMediaImage">, o si no, el
+// `display_url` de sus datos (con las barras y los & escapados).
+export function imagenDeEmbed(html) {
+  const texto = String(html || '')
+  for (const img of texto.match(/<img\b[^>]*>/gi) || []) {
+    if (!/\bclass\s*=\s*["'][^"']*EmbeddedMediaImage/i.test(img)) continue
+    const src = (img.match(/\bsrc\s*=\s*["']([^"']+)["']/i) || [])[1]
+    if (src && /^https:\/\//i.test(src)) return src.replace(/&amp;/g, '&')
+  }
+  const d = texto.match(/\\?"display_url\\?"\s*:\s*\\?"(https:[^"\\]*(?:\\.[^"\\]*)*)\\?"/)
+  if (d) return d[1].replace(/\\u0026/g, '&').replace(/\\\//g, '/').replace(/\\/g, '')
+  return null
+}
+
 // De dónde se deja bajar la imagen: los servidores de fotos de cada red, y
 // ninguno más (que la función no sirva de puente para cualquier cosa).
 const HOSTS_DE_IMAGEN = [/\.cdninstagram\.com$/, /\.fbcdn\.net$/, /\.tiktokcdn(-[a-z]+)?\.com$/, /\.tiktokcdn\.com$/, /^i\.ytimg\.com$/, /^pbs\.twimg\.com$/, /\.ibyteimg\.com$/]

@@ -762,6 +762,11 @@
   si otra página quiere darla, calcula lo mismo (todos los cursos publicados del tema,
   hechos) y lo pasa. Y el color de un tema sale de `colorDelTema` (temas-pokemon.js) en
   Cursos y en el aro del perfil: no se copia la tabla de colores.
+- **Instagram no le da su vista previa a un servidor** (tanda 1597). La portada de un
+  post se intenta con la og:image (como el robot de WhatsApp) y, si no llega, con la
+  página de insertar (`/embed/captioned/`). Aun así puede fallar: por eso un post tuyo
+  sin portada lleva «Poner portada». Lo que dependa de leer Instagram desde la función
+  tiene siempre su camino a mano.
 - **Una cifra que suma cualquiera va por una función, nunca por un update desde la
   web** (tanda 1596). Las lecturas de las guías se sumaban con `update guides` sin
   esperar la consulta (supabase-js no la manda hasta que se espera) y, aunque saliera, la

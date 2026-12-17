@@ -4,12 +4,14 @@
 // copia, no). Devuelve LA IMAGEN, no su dirección.
 //
 // Patrón inyectable: `pedir` se cambia en las pruebas.
-import { redDePost, idDeYoutube, imagenDePagina, imagenPermitida } from '../../js/portada-post.js'
+import { redDePost, idDeYoutube, imagenDePagina, imagenPermitida, embedDeInstagram, imagenDeEmbed } from '../../js/portada-post.js'
 import { ENLACE_DE_POST } from '../../js/perfil-redes.js'
 
 // Las redes dan su vista previa a los «robots» que leen enlaces (el de Facebook,
 // que es quien hace las de WhatsApp), no a un navegador sin sesión.
 const ROBOT = 'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)'
+// La página de insertar es para navegadores: se pide como uno.
+const NAVEGADOR = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'
 const MAX = 5 * 1024 * 1024
 
 export async function dondeEstaLaPortada(enlace, pedir) {
@@ -24,9 +26,14 @@ export async function dondeEstaLaPortada(enlace, pedir) {
     return (await r.json().catch(() => null))?.thumbnail_url || null
   }
   if (red === 'instagram' || red === 'x') {
-    const r = await pedir(enlace, { headers: { 'user-agent': ROBOT, 'accept-language': 'es-ES,es;q=0.9' } })
-    if (!r.ok) return null
-    return imagenDePagina(await r.text())
+    const r = await pedir(enlace, { headers: { 'user-agent': ROBOT, 'accept-language': 'es-ES,es;q=0.9' } }).catch(() => null)
+    const deLaPagina = r?.ok ? imagenDePagina(await r.text().catch(() => '')) : null
+    if (deLaPagina && imagenPermitida(deLaPagina)) return deLaPagina
+    // Instagram, sin vista previa para el servidor (1597): la página de insertar.
+    const embed = red === 'instagram' ? embedDeInstagram(enlace) : null
+    if (!embed) return deLaPagina
+    const e = await pedir(embed, { headers: { 'user-agent': NAVEGADOR, 'accept-language': 'es-ES,es;q=0.9' } }).catch(() => null)
+    return e?.ok ? imagenDeEmbed(await e.text().catch(() => '')) : null
   }
   return null
 }

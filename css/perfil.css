@@ -2955,7 +2955,13 @@ html:has(.pl-hoja[open]) { overflow: hidden; }
 #perfilConPokedoc .cpk-t b { font-size: var(--t-xs); white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 #perfilConPokedoc .cpk-t small { flex-wrap: wrap; gap: 2px 6px; font-size: var(--t-2xs); }
 #perfilConPokedoc .cpk-borrar { position: absolute; top: 4px; right: 4px; width: 36px; height: 36px; background: rgb(0 0 0 / 55%); color: #fff; }
-@media (min-width: 900px) { #perfilConPokedoc .cpk-fila { flex-basis: 150px; } }
+/* «Poner portada» (1597): en la lista, al lado; en las portadas, encima del hueco. */
+.cpk-poner { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 4px; min-height: 36px; padding: 0 8px; white-space: nowrap; border: 1px dashed var(--border-strong, var(--border)); border-radius: 999px; color: var(--text-mid); font-size: var(--t-2xs); font-weight: 700; cursor: pointer; }
+.cpk-poner:hover { color: var(--text); border-color: var(--text-mid); }
+.cpk-poner.cpk-subiendo { opacity: .5; pointer-events: none; }
+#perfilConPokedoc .cpk-fila { --ancho: 132px; }
+#perfilConPokedoc .cpk-poner { position: absolute; left: 8px; right: 8px; top: calc(var(--ancho) * 1.25 - 44px); justify-content: center; background: var(--white); }
+@media (min-width: 900px) { #perfilConPokedoc .cpk-fila { flex-basis: 150px; --ancho: 150px; } }
 .cpk-colgar { margin: 0 0 var(--e-md); }
 .cpk-colgar > summary { list-style: none; display: inline-flex; cursor: pointer; }
 .cpk-colgar > summary::-webkit-details-marker { display: none; }

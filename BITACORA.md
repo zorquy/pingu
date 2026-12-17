@@ -4,6 +4,20 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-17 (835) — PINGU-Claude (1597 — Las portadas de Instagram, y ponerlas a mano)
+
+**Hecho**: dos posts de Instagram de PINGU seguían sin portada. La web ya intentaba
+rellenarlas al abrir su perfil, pero Instagram no le da la vista previa al servidor. Ahora
+la función prueba también la página de insertar del post, y en tu perfil un post sin
+portada lleva «Poner portada» para elegirla a mano.
+
+**Ficheros**: js/portada-post.js, netlify/functions/portada-post.mjs, js/perfil-creador.js,
+css/perfil.css, SCHEMA.md, novedades.json, normas/comunidad.md. En `pruebas`:
+test-tanda-1597-portadas.mjs.
+
+**Pendiente**: comprobar en vivo si la página de insertar sí da la foto (desde aquí no se
+llega a Instagram).
+
 ## 2026-12-17 (834) — PINGU-Claude (1596 — Las lecturas de las guías, contadas)
 
 **Hecho**: PINGU no veía las lecturas de la 1585. No se contaban: la guía sumaba su

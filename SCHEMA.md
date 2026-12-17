@@ -55247,6 +55247,19 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1597 — Las portadas de Instagram, y ponerlas a mano
+
+- **La función** `portada-post`: para Instagram, si la página del post (pedida como
+  `facebookexternalhit`) no trae una og:image permitida, pide `embedDeInstagram(enlace)`
+  (`/p|reel|tv/<código>/embed/captioned/`, como un navegador) y saca la foto con
+  `imagenDeEmbed` (la `<img class="EmbeddedMediaImage">` o el `display_url`). Las dos en
+  js/portada-post.js. X no tiene esa página: si no hay og:image, se queda sin portada.
+- **«Poner portada»**: en TU «Con PokeDoc», un post sin portada (y que no es de YouTube,
+  que la saca de su enlace) lleva `.cpk-poner` con un `input[type=file][data-cpk-portada]`.
+  Al elegir: `subirPortada` (comprimida, al almacén `creadores`) y `update` de
+  `creador_posts.portada`. `rellenarPortadas` también quita el botón si la portada llega
+  sola.
+
 ## Tanda 1596 — Las lecturas de las guías, contadas
 
 - **El fallo**: js/guia.js hacía `supabase.from('guides').update({ view_count: … })` sin
