@@ -18,8 +18,8 @@ const POSTS = (uid) => `window.__FAKE_PERFILES__ = (window.__FAKE_PERFILES__ || 
 const SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="50"><rect width="40" height="50" fill="#468"/></svg>'
 
 const b = await chromium.launch()
-async function abrir(movil, quien, url, uid = quien) {
-  const ctx = await contexto(b, movil, quien, POSTS(uid))
+async function abrir(movil, quien, url, uid = quien, extra = '') {
+  const ctx = await contexto(b, movil, quien, POSTS(uid) + extra)
   await ctx.route(/portadas\.test/, (r) => r.fulfill({ status: 200, contentType: 'image/svg+xml', body: SVG }))
   await ctx.route(/i\.ytimg\.com|\/\.netlify\/functions\/portada-post/, (r) => r.fulfill({ status: 404, body: '' }))
   const page = await ctx.newPage()
@@ -92,18 +92,31 @@ for (const movil of [true, false]) {
   }
   console.log(`── El equipo, en el perfil de un creador (${d}) ──`)
   {
-    const { ctx, page, errores } = await abrir(movil, 'admin-1', '/usuario/misty#conpokedoc', 'user-2')
+    // En el móvil, con la función de la base (1602); en el PC, sin ella (el respaldo).
+    const extra = movil ? 'window.__RPC_RESPUESTAS__ = Object.assign(window.__RPC_RESPUESTAS__ || {}, { quitar_post_de_creador: null });' : "window.__RPC_ERRORES__ = Object.assign(window.__RPC_ERRORES__ || {}, { quitar_post_de_creador: { code: 'PGRST202', message: 'no existe' } });"
+    const { ctx, page, errores } = await abrir(movil, 'admin-1', '/usuario/misty#conpokedoc', 'user-2', extra)
     const r = await page.evaluate(() => ({ equipo: document.querySelectorAll('.cpk-fila .cpk-equipo').length, borrar: document.querySelectorAll('.cpk-borrar').length, sin: document.querySelector('.cpk-fila[data-post="p3"] .cpk-como-sin')?.textContent.trim(), pedir: !!document.querySelector('[data-cpk-como]') }))
     check(`${d}: un ⋯ en cada post, «Sin decir» en el de antes y nada de lo del dueño`, r.equipo === 3 && r.borrar === 0 && r.sin === 'Sin decir' && !r.pedir, JSON.stringify(r))
     await page.click('.cpk-fila[data-post="p3"] .cpk-equipo')
     await page.waitForSelector('dialog.cpk-hoja[open]')
-    const h = await page.evaluate(() => ({ motivos: [...document.querySelectorAll('.cpk-motivo')].map((m) => m.textContent.trim()), marcado: document.querySelector('input[name="cpkMotivo"]:checked')?.value, avisar: document.querySelector('#cpkAvisar')?.checked, titulo: document.querySelector('.cpk-hoja-post b')?.textContent }))
-    check(`${d}: la hoja de quitar: el post, cuatro motivos («No sale PokeDoc» marcado) y avisar marcado`, h.motivos.length === 4 && h.marcado === 'no-sale' && h.avisar && /Abro una caja/.test(h.titulo), JSON.stringify(h))
+    const leer = () => page.evaluate(() => ({ motivos: [...document.querySelectorAll('.cpk-motivo')].map((m) => m.textContent.trim()), marcado: document.querySelector('input[name="cpkMotivo"]:checked')?.value, casilla: !!document.querySelector('dialog.cpk-hoja input[type="checkbox"]'), nota: !!document.querySelector('#cpkNota'), titulo: document.querySelector('.cpk-hoja-post b')?.textContent, previa: document.querySelector('.cpk-previa')?.innerText || '', boton: document.querySelector('.cpk-quitar')?.textContent.trim(), cita: document.querySelector('.cpk-previa .av-cita')?.textContent || '' }))
+    const h = await leer()
+    check(`${d}: la hoja de quitar: el post, cuatro motivos («No sale PokeDoc» marcado), la nota y SIN casilla de avisar`, h.motivos.length === 4 && h.marcado === 'no-sale' && !h.casilla && h.nota && /Abro una caja/.test(h.titulo) && h.boton === 'Quitar y avisar', JSON.stringify(h))
+    check(`${d}: «Así le llegará» enseña el aviso del motivo`, /Hemos quitado un post de tu perfil/.test(h.previa) && /«Abro una caja» no es un post con PokeDoc/.test(h.previa) && /También por correo/.test(h.previa), h.previa)
+    await page.click('.cpk-motivo:has(input[value="otro"])')
+    await page.click('.cpk-quitar')
+    await page.waitForTimeout(300)
+    const sinNota = await page.evaluate(() => ({ error: document.querySelector('dialog.cpk-hoja .cpk-error')?.textContent, abierta: !!document.querySelector('dialog.cpk-hoja[open]'), llamadas: (window.__RPCS__ || []).filter((r) => r.nombre === 'quitar_post_de_creador').length }))
+    check(`${d}: con «Otro motivo» y sin nota no se quita`, /cuéntale por qué/.test(sinNota.error || '') && sinNota.abierta && sinNota.llamadas === 0, JSON.stringify(sinNota))
     await page.click('.cpk-motivo:has(input[value="publicidad"])')
+    await page.fill('#cpkNota', 'Los sorteos, mejor en tus redes.')
+    const h2 = await leer()
+    check(`${d}: la vista previa cambia con el motivo y lleva la nota como cita`, /es publicidad/.test(h2.previa) && /Los sorteos, mejor en tus redes\./.test(h2.cita) && /Equipo PokeDoc/.test(h2.cita), JSON.stringify(h2))
     await page.click('.cpk-quitar')
     await page.waitForTimeout(1500)
-    const tras = await page.evaluate(() => ({ queda: window.__TABLAS__.creador_posts.some((p) => p.id === 'p3'), fila: !!document.querySelector('.cpk-fila[data-post="p3"]'), aviso: (window.__TABLAS__.user_notifications || []).find((n) => n.type === 'creador_post_quitado') }))
-    check(`${d}: quitar lo borra, lo saca de la lista y le avisa con el motivo`, !tras.queda && !tras.fila && tras.aviso?.recipient_id === 'user-2' && /^Es publicidad\./.test(tras.aviso?.body || '') && tras.aviso?.link === '/creadores/unete#cuenta', JSON.stringify(tras))
+    const tras = await page.evaluate(() => ({ rpc: (window.__RPCS__ || []).find((r) => r.nombre === 'quitar_post_de_creador')?.args, queda: window.__TABLAS__.creador_posts.some((p) => p.id === 'p3'), fila: !!document.querySelector('.cpk-fila[data-post="p3"]'), aviso: (window.__TABLAS__.user_notifications || []).find((n) => n.type === 'creador_post_quitado'), toast: document.body.innerText.match(/Post quitado[^\n]*/)?.[0] }))
+    if (movil) check(`${d}: quitar pide a la base quitar y avisar, con motivo y nota, y lo saca de la lista`, tras.rpc?.p_post === 'p3' && tras.rpc?.p_motivo === 'publicidad' && tras.rpc?.p_nota === 'Los sorteos, mejor en tus redes.' && !tras.fila && /Le hemos avisado a Misty/.test(tras.toast || ''), JSON.stringify(tras))
+    else check(`${d}: sin la migración, se quita y se avisa desde la web con el mismo texto`, !tras.queda && !tras.fila && tras.aviso?.recipient_id === 'user-2' && tras.aviso?.title === 'Hemos quitado un post de tu perfil' && /es publicidad/.test(tras.aviso?.body || '') && /\n«Los sorteos, mejor en tus redes\.»$/.test(tras.aviso?.body || '') && tras.aviso?.link === '/creadores/unete#cuenta', JSON.stringify(tras))
     check(`${d}: sin errores`, !errores.length, errores.join(' | '))
     await ctx.close()
   }
@@ -126,6 +139,28 @@ for (const movil of [true, false]) {
     check(`${d}: sin errores`, !errores.length, errores.join(' | '))
     await ctx.close()
   }
+}
+console.log('── El aviso, en Avisos ──')
+for (const movil of [true, false]) {
+  const d = movil ? 'móvil' : 'PC'
+  const ahora = Date.now()
+  const AV = `window.__FAKE_FILAS__ = Object.assign(window.__FAKE_FILAS__ || {}, { user_notifications: [
+    { id: 'q1', recipient_id: 'user-1', type: 'creador_post_quitado', title: 'Hemos quitado un post de tu perfil', body: '«Abro una caja» no es un post con PokeDoc: en tu perfil van los posts donde sale la web, sus datos o una mención.\\n«Si lo haces usando PokeDoc, ese sí cuenta.»', link: '/creadores/unete#cuenta', read_at: null, created_at: '${new Date(ahora - 60000).toISOString()}' },
+    { id: 'q2', recipient_id: 'user-1', type: 'creador_post_quitado', title: 'Hemos quitado un post de tu perfil', body: '«Sorteo» es publicidad: en tu perfil no van sorteos ni anuncios, solo posts donde sale PokeDoc.', link: '/creadores/unete#cuenta', read_at: null, created_at: '${new Date(ahora - 120000).toISOString()}' },
+  ] });`
+  const ctx = await contexto(b, movil, 'user-1', AV)
+  const page = await ctx.newPage()
+  const errores = []
+  page.on('pageerror', (e) => errores.push(String(e).slice(0, 180)))
+  await page.goto(`${BASE}/avisos.html`, { waitUntil: 'domcontentloaded' })
+  await page.waitForSelector('[data-tipo="creador_post_quitado"]', { timeout: 10000 }).catch(() => {})
+  await page.waitForTimeout(800)
+  const r = await page.evaluate(() => [...document.querySelectorAll('.nav-bell-item[data-tipo="creador_post_quitado"]')].map((f) => ({ ico: f.querySelector('.av-ico')?.dataset.seccion, color: getComputedStyle(f.querySelector('.av-ico')).color, accion: f.querySelector('.av-accion')?.textContent, cita: f.querySelector('.av-cita')?.textContent || '', cuerpo: f.querySelector('.nav-bell-item-body')?.textContent || '', href: f.getAttribute('href') })))
+  check(`${d}: dos posts quitados, dos avisos (no se juntan)`, r.length === 2, JSON.stringify(r))
+  check(`${d}: con escudo ámbar, «Qué cuenta» y enlace a lo que cuenta`, r.every((x) => x.ico === 'norma' && x.accion === 'Qué cuenta' && x.href === '/creadores/unete#cuenta') && !/rgb\(31, 81, 117\)/.test(r[0]?.color || ''), JSON.stringify(r))
+  check(`${d}: la nota del equipo, como cita; sin nota, sin cita`, /Si lo haces usando PokeDoc/.test(r[0]?.cita) && /Equipo PokeDoc/.test(r[0]?.cita) && r[1]?.cita === '' && !/\n/.test(r[0]?.cuerpo.split('«Si')[0] || ''), JSON.stringify(r))
+  check(`${d}: sin errores`, !errores.length, errores.join(' | '))
+  await ctx.close()
 }
 await b.close()
 console.log(fails ? `\n${fails} FALLAN` : '\nTODO BIEN')

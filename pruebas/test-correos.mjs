@@ -179,6 +179,9 @@ console.log('\n── 11. Las listas de tipos siguen cuadrando ──')
   // su recordatorio de los tres días se apaga con «vuelve». Su enlace de baja
   // apaga SOLO ese tipo, así que la baja los conoce.
   for (const t of ['bienvenida', 'bienvenida_racha']) YA_NO_SE_MANDAN.add(t)
+  // Y el de un post quitado (1602): se avisa SIEMPRE, sin casilla en Ajustes; su
+  // enlace de baja apaga solo ese tipo.
+  YA_NO_SE_MANDAN.add('creador_post_quitado')
   const faltanEnBaja = [...ui].filter((t) => !baja.has(t))
   const sobranEnBaja = [...baja].filter((t) => !ui.has(t) && !YA_NO_SE_MANDAN.has(t))
   const sinTexto = [...ui].filter((t) => t !== 'weekly_digest' && !conTexto.has(t))

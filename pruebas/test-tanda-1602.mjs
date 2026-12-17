@@ -91,6 +91,37 @@ check('un «cómo» que no existe, no', ins(['como', "'sorteo'"]).status !== 0)
 check('el minuto solo en una mención', ins(['como, minuto', "'datos', 200"]).status !== 0 && ins(['como, minuto', "'mencion', 200"]).status === 0)
 check('y con un minuto que tenga sentido', ins(['como, minuto', "'mencion', -5"]).status !== 0)
 check('el de antes se puede decir después (update)', f(`update creador_posts set como = 'web' where titulo = 'Uno de antes';`).status === 0 && q(`select como from creador_posts where titulo = 'Uno de antes'`).stdout.trim() === 'web')
+// Quitar y avisar (la función del equipo)
+const js = await import(`${RAIZ}/js/perfil-creador.js`).catch(() => null)
+f(`insert into auth.users (id) values ('${U(2)}'), ('${U(3)}') on conflict do nothing;
+insert into user_profiles (id, username, is_admin) values ('${U(2)}', 'jefa', true), ('${U(3)}', 'cualquiera', false) on conflict (id) do update set is_admin = excluded.is_admin;
+create or replace function public.sesion_cumple_mfa() returns boolean language sql stable as $f$ select true $f$;`)
+const como = (uid, sql) => f(`set prueba.uid = '${uid}'; ${sql}`)
+const nuevo = (titulo) => q(`insert into creador_posts (user_id, enlace, titulo, como) values ('${U(1)}', 'https://www.instagram.com/p/x/', '${titulo}', 'datos') returning id`).stdout.trim().split('\n')[0]
+const p1 = nuevo('Abro una caja')
+const nadie = como(U(3), `select quitar_post_de_creador('${p1}', 'no-sale', null);`)
+check('quien no es del equipo no puede quitar un post', nadie.status !== 0 && /Solo el equipo/.test(nadie.stderr), nadie.stderr)
+const sinNota = como(U(2), `select quitar_post_de_creador('${p1}', 'otro', '  ');`)
+check('con «otro» hace falta la nota', sinNota.status !== 0 && /escribe la nota/.test(sinNota.stderr), sinNota.stderr)
+check('un motivo que no existe, no', como(U(2), `select quitar_post_de_creador('${p1}', 'porque si', null);`).status !== 0)
+const bien = como(U(2), `select quitar_post_de_creador('${p1}', 'publicidad', 'Los sorteos, en tus redes.');`)
+check('el equipo lo quita', bien.status === 0 && q(`select count(*) from creador_posts where id = '${p1}'`).stdout.trim() === '0', bien.stderr)
+const av = q(`select title || '|' || body || '|' || link from user_notifications where recipient_id = '${U(1)}' and type = 'creador_post_quitado'`).stdout.trim()
+check('y le deja el aviso, con el porqué y la nota', /^Hemos quitado un post de tu perfil\|«Abro una caja» es publicidad/.test(av) && /\n«Los sorteos, en tus redes\.»\|\/creadores\/unete#cuenta$/.test(av), av)
+const correo = q(`select type || '|' || subject from email_outbox where recipient_id = '${U(1)}'`).stdout.trim()
+check('y un correo', correo === 'creador_post_quitado|Hemos quitado un post de tu perfil', correo)
+check('un post que ya no existe avisa del error, sin avisar a nadie', como(U(2), `select quitar_post_de_creador('${p1}', 'roto', null);`).status !== 0)
+if (js) {
+  const iguales = []
+  for (const m of js.MOTIVOS.map((x) => x.id)) {
+    const id = nuevo('Mi «post»')
+    como(U(2), `select quitar_post_de_creador('${id}', '${m}', ${m === 'otro' ? "'Nota'" : 'null'});`)
+    const base = q(`select body from user_notifications where recipient_id = '${U(1)}' and type = 'creador_post_quitado' order by created_at desc, id limit 1`).stdout.replace(/\n$/, '')
+    const web = js.avisoDeQuitado('Mi «post»', m, m === 'otro' ? 'Nota' : '').body
+    if (base !== web) iguales.push(`${m}: base «${base}» ≠ web «${web}»`)
+  }
+  check('la vista previa de la web dice LO MISMO que la base, con los cuatro motivos', !iguales.length, iguales.join(' | '))
+}
 q(`drop database if exists ${BD}`, 'postgres')
 
 console.log('── 2. Lo puro ──')
@@ -103,8 +134,10 @@ if (c.error) {
   check('minutoDe: 200 → 3:20 y 3725 → 1:02:05', c.minutoDe(200) === '3:20' && c.minutoDe(3725) === '1:02:05')
   check('el enlace de YouTube salta al minuto', c.enlaceConMinuto('https://www.youtube.com/watch?v=abc', 200) === 'https://www.youtube.com/watch?v=abc&t=200s' && c.enlaceConMinuto('https://youtu.be/abc', 65) === 'https://youtu.be/abc?t=65s')
   check('  …los de otra red, sin tocar', c.enlaceConMinuto('https://www.tiktok.com/@a/video/1', 200) === 'https://www.tiktok.com/@a/video/1' && c.enlaceConMinuto('https://youtu.be/abc', null) === 'https://youtu.be/abc')
-  const a = c.avisoDeQuitado('Abro una caja', 'publicidad')
-  check('el aviso al quitar dice cuál, por qué y dónde mirar', a.type === 'creador_post_quitado' && /Abro una caja/.test(a.title) && /^Es publicidad\./.test(a.body) && a.link === '/creadores/unete#cuenta', JSON.stringify(a))
+  const a = c.avisoDeQuitado('Abro una caja', 'publicidad', ' Nota ')
+  check('el aviso al quitar: título fijo, el porqué del motivo y la nota en otra línea', a.type === 'creador_post_quitado' && a.title === 'Hemos quitado un post de tu perfil' && /^«Abro una caja» es publicidad/.test(a.body) && /\n«Nota»$/.test(a.body) && a.link === '/creadores/unete#cuenta', JSON.stringify(a))
+  const g = await import(`${RAIZ}/js/avisos-grupos.js`)
+  check('en Avisos, la nota va como cita y el texto escapado', g.cuerpoDeQuitadoHtml('«<b>x</b>» no es\n«Ojo»') === '«&lt;b&gt;x&lt;/b&gt;» no es<span class="av-cita">«Ojo» — Equipo PokeDoc</span>', g.cuerpoDeQuitadoHtml('«<b>x</b>» no es\n«Ojo»'))
   check('cuatro formas de salir PokeDoc, las mismas que deja la base', c.COMO.map((x) => x.id).join() === 'datos,web,mencion,colab')
 }
 

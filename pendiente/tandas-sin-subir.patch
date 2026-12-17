@@ -599,7 +599,7 @@ index f8598a66..013d4d07 100644
 2.43.0
 
 
-From 5ef36b62ee7fcec4847ce339025b43f8a5d1380c Mon Sep 17 00:00:00 2001
+From 62440741913bffd83dbc8debfbf65810150a9dcb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 17 Dec 2026 12:36:18 +0000
 Subject: [PATCH 3/3] 1602: solo posts donde sale PokeDoc
@@ -615,24 +615,31 @@ Migración 1602 (columnas como y minuto, y el disparador que lo exige).
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
 ---
- BITACORA.md                                   |  22 ++
- SCHEMA.md                                     |  31 ++
- creadores-unete.html                          |  19 ++
+ BITACORA.md                                   |  28 ++
+ SCHEMA.md                                     |  42 +++
+ creadores-unete.html                          |  19 +
+ css/avisos-pagina.css                         |   2 +
+ css/components.css                            |   2 +
  css/creadores-unete.css                       |   9 +
- css/perfil.css                                |  71 ++++
- js/perfil-creador.js                          | 303 ++++++++++++++----
+ css/perfil.css                                |  84 +++++
+ js/avisos-caras.js                            |   2 +-
+ js/avisos-grupos.js                           |  14 +-
+ js/avisos.js                                  |   4 +-
+ js/email-plantilla.js                         |  10 +
+ js/perfil-creador.js                          | 334 ++++++++++++++----
  js/usuario.js                                 |   2 +-
- normas/comunidad.md                           |  10 +
+ netlify/functions/baja-correo.mjs             |   2 +
+ normas/comunidad.md                           |  13 +
  novedades.json                                |   1 +
- supabase-migration-1602-posts-con-pokedoc.sql |  42 +++
- 10 files changed, 450 insertions(+), 60 deletions(-)
+ supabase-migration-1602-posts-con-pokedoc.sql |  86 +++++
+ 17 files changed, 590 insertions(+), 64 deletions(-)
  create mode 100644 supabase-migration-1602-posts-con-pokedoc.sql
 
 diff --git a/BITACORA.md b/BITACORA.md
-index e99452bf..9a8d74c8 100644
+index e99452bf..406e7f4e 100644
 --- a/BITACORA.md
 +++ b/BITACORA.md
-@@ -4,6 +4,28 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+@@ -4,6 +4,34 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
  antes de cada push (ver CLAUDE.md). Formato:
  
  ```
@@ -648,12 +655,18 @@ index e99452bf..9a8d74c8 100644
 +- Cada post lleva la chapa de su red y la de cómo sale PokeDoc. Los de antes: su dueño ve
 +  «¿Cómo?» y lo dice en un toque; el equipo ve «Sin decir».
 +- El equipo, en el perfil de un creador: un ⋯ en cada post que abre «Quitar», con el
-+  motivo y «Avisar» marcado. Le llega un aviso que enlaza a «Qué cuenta».
++  motivo. Y se avisa SIEMPRE (segunda propuesta, «al borrar algo de un creador se le
++  debería avisar»): el porqué según el motivo, una nota del equipo (obligatoria con
++  «Otro motivo») que sale como cita, «Así le llegará» en la hoja, y aviso con escudo y
++  «Qué cuenta» en Avisos, más un correo. Lo hace la base (`quitar_post_de_creador`).
 +
 +**Ficheros**: supabase-migration-1602-posts-con-pokedoc.sql (NUEVA), js/perfil-creador.js,
-+js/usuario.js, css/perfil.css, creadores-unete.html, css/creadores-unete.css, SCHEMA.md,
-+novedades.json, normas/comunidad.md. En `pruebas`: test-tanda-1602.mjs (base y lo puro),
-+test-tanda-1602-pantalla.mjs; 1557, 1574 y 1584 eligen «cómo» antes de colgar.
++js/usuario.js, js/avisos.js, js/avisos-grupos.js, js/avisos-caras.js, js/email-plantilla.js,
++netlify/functions/baja-correo.mjs, css/perfil.css, css/avisos-pagina.css, css/components.css,
++creadores-unete.html, css/creadores-unete.css, SCHEMA.md, novedades.json,
++normas/comunidad.md. En `pruebas`: test-tanda-1602.mjs (base y lo puro),
++test-tanda-1602-pantalla.mjs; 1557, 1574 y 1584 eligen «cómo» antes de colgar;
++test-correos.mjs sabe que este correo no tiene casilla en Ajustes.
 +
 +**Pendiente**: EJECUTAR la migración 1602. Sin ella la web cuelga como antes (sin «cómo»)
 +y no se rompe nada, pero no hay chapas ni la base obliga a decirlo.
@@ -662,10 +675,10 @@ index e99452bf..9a8d74c8 100644
  
  **Hecho**: lo vio PINGU con el Drampa del McDonald's 2024: en el pop-up de Mi colección
 diff --git a/SCHEMA.md b/SCHEMA.md
-index 0fc28118..1697fe5c 100644
+index 0fc28118..8a8f8ccb 100644
 --- a/SCHEMA.md
 +++ b/SCHEMA.md
-@@ -55247,6 +55247,37 @@ jugadores con la migración 1438 en el PostgreSQL local.
+@@ -55247,6 +55247,48 @@ jugadores con la migración 1438 en el PostgreSQL local.
  - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
    `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
  
@@ -688,10 +701,21 @@ index 0fc28118..1697fe5c 100644
 +  usuario.js con `isViewerAdmin`) y guarda lo suyo en `caja._cpk`; los manejadores se
 +  enganchan UNA vez por caja (`data-cpk-enganchado`; antes era una variable del módulo).
 +  Las hojas son un `<dialog class="cpk-hoja">` (centrado en el PC, desde abajo en el
-+  móvil; hoja-arrastre.js la arrastra sola). `quitarPost` borra y, si se marca, manda
-+  `avisoDeQuitado` (tipo `creador_post_quitado`, que NO está en `NOTIFICATION_TYPES`:
-+  no se puede apagar). Sin la 1602 la consulta se repite sin `como, minuto` y el insert
-+  sin ellas (menos si el error es el del disparador).
++  móvil; hoja-arrastre.js la arrastra sola). Sin la 1602 la consulta se repite sin
++  `como, minuto` y el insert sin ellas (menos si el error es el del disparador).
++- **Quitar avisa SIEMPRE** (segunda propuesta de PINGU, eligió lo recomendado): la
++  hoja no tiene casilla; tiene el motivo, una nota (≤ 280, obligatoria con «otro») y
++  «Así le llegará». Lo hace `quitar_post_de_creador(p_post, p_motivo, p_nota)` (security
++  definer, `is_admin()`): borra, deja el aviso `creador_post_quitado` y encola el correo
++  (`enqueue_email`). El texto de cada motivo está DOS veces, en su `case` y en
++  `TEXTO_DE_MOTIVO` (la vista previa): test-tanda-1602.mjs compara los cuatro. El cuerpo
++  es «porqué» + `\n«nota»`; `cuerpoDeQuitadoHtml` (js/avisos-grupos.js, que baja la
++  campana) pinta la nota como cita (`.av-cita`). En Avisos: escudo ámbar
++  (`data-seccion="norma"`), «Qué cuenta» (`ACCIONES`) y cada uno SUELTO (`SUELTOS`: dos
++  quitados no se juntan). El tipo no está en `NOTIFICATION_TYPES` ni en `EMAIL_TYPES`
++  (no se apaga en Ajustes), pero sí en la baja (`baja-correo.mjs`: un tipo que no conoce
++  apaga TODOS los correos) y en `TEXTOS_POR_TIPO` / `EJEMPLOS_DE_CORREO`. Sin la
++  función (sin la 1602), la web borra y avisa ella misma, sin correo.
 +- **css/perfil.css**: la regla, las tejas, `.cpk-chapa[data-red]` con los colores de
 +  marca (fijos en los dos temas, letra blanca), `.cpk-como`, el ⋯ del equipo y la hoja.
 +- **Únete** (`creadores-unete.html`): «Qué cuenta como post con PokeDoc» en `#cuenta`,
@@ -733,6 +757,32 @@ index be840251..4f13bb90 100644
        <section class="cu-sec" aria-labelledby="cuComo">
          <h2 id="cuComo">Cómo funciona</h2>
          <ol class="cu-pasos">
+diff --git a/css/avisos-pagina.css b/css/avisos-pagina.css
+index 64ab8a4c..c204cc74 100644
+--- a/css/avisos-pagina.css
++++ b/css/avisos-pagina.css
+@@ -103,6 +103,8 @@
+ :root[data-theme='dark'] .av-ico[data-seccion='comunidad'] { --tag: #f06c9b; }
+ :root[data-theme='dark'] .av-ico[data-seccion='cartas'] { --tag: #e4b44a; }
+ :root[data-theme='dark'] .av-ico[data-seccion='jugar'] { --tag: #9b7bff; }
++.av-ico[data-seccion='norma'] { --tag: #b45309; }
++:root[data-theme='dark'] .av-ico[data-seccion='norma'] { --tag: #f59e0b; }
+ /* En el móvil, la tira de la banda: sus cifras a la izquierda y «Marcar
+    todo» a la derecha, como Guías, Novedades o Gente (1359; antes iba sin
+    banda y el botón flotaba solo). El título y la frase, como en las demás. */
+diff --git a/css/components.css b/css/components.css
+index 3b8e992f..87697058 100644
+--- a/css/components.css
++++ b/css/components.css
+@@ -1569,6 +1569,8 @@ tcg-deck {
+   color: var(--text);
+ }
+ 
++/* La nota del equipo en el aviso de un post quitado (1602), como cita. */
++.av-cita { display: block; margin-top: 6px; padding: 4px 10px; border-left: 3px solid var(--navy); border-radius: 6px; background: color-mix(in srgb, var(--navy) 10%, transparent); color: var(--text); font-style: italic; }
+ .nav-bell-item-body {
+   font-size: var(--t-xs);
+   color: var(--text-mid);
 diff --git a/css/creadores-unete.css b/css/creadores-unete.css
 index 6f97ed42..a1c53d81 100644
 --- a/css/creadores-unete.css
@@ -751,10 +801,10 @@ index 6f97ed42..a1c53d81 100644
 +.cu-no li > span { background: var(--danger-bg); color: var(--danger); }
 +.cu-nota { color: var(--text-mid); font-size: var(--t-sm); }
 diff --git a/css/perfil.css b/css/perfil.css
-index 14176c6b..312d4d53 100644
+index 14176c6b..0fee85a0 100644
 --- a/css/perfil.css
 +++ b/css/perfil.css
-@@ -3035,3 +3035,74 @@ button.foro-act-cifra[aria-pressed='true'] { border-color: var(--g-comunidad, va
+@@ -3035,3 +3035,87 @@ button.foro-act-cifra[aria-pressed='true'] { border-color: var(--g-comunidad, va
     Aprender, y tu foto lleva su color. Con `outline`, que sigue la curva y no
     pisa las sombras que ya pone cada tamaño de la foto. */
  .profile-hero-avatar-wrap.con-aro-tema .profile-hero-avatar { outline: 4px solid var(--aro-tema); outline-offset: 3px; }
@@ -829,11 +879,134 @@ index 14176c6b..312d4d53 100644
 +  .cpk-hoja { inset: auto 0 0; width: 100%; max-height: 92dvh; margin: 0; border-radius: var(--radius-xl) var(--radius-xl) 0 0; }
 +  .cpk-hoja-cuerpo { padding-bottom: calc(var(--e-lg) + var(--seguro-abajo, 0px)); }
 +}
++/* La nota y «Así le llegará» (1602, avisar siempre). */
++.cpk-nota { display: grid; gap: 4px; font-size: var(--t-sm); font-weight: 700; }
++.cpk-nota small { color: var(--text-mid); font-weight: 400; }
++.cpk-nota textarea { min-height: 64px; padding: 8px 10px; border: 1px solid var(--border-strong, var(--border)); border-radius: var(--radius-md); background: var(--bg); color: var(--text); font: inherit; font-weight: 400; resize: vertical; }
++.cpk-previa { display: grid; gap: 6px; padding: var(--e-md); border: 1px dashed var(--border-strong, var(--border)); border-radius: var(--radius-lg); background: var(--bg); }
++.cpk-previa > small { color: var(--text-mid); font-size: var(--t-2xs); font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
++.cpk-previa .cpk-previa-pie { font-weight: 400; letter-spacing: 0; text-transform: none; }
++.cpk-previa-fila { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 10px; align-items: start; }
++.cpk-previa-ico { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: color-mix(in srgb, #b45309 18%, transparent); color: #b45309; }
++:root[data-theme='dark'] .cpk-previa-ico { background: color-mix(in srgb, #f59e0b 20%, transparent); color: #f59e0b; }
++.cpk-previa b { display: block; font-size: var(--t-sm); line-height: 1.3; }
++.cpk-previa p { margin: 2px 0 0; color: var(--text-mid); font-size: var(--t-xs); line-height: 1.4; }
++.cpk-previa .av-cita { font-size: var(--t-xs); }
+diff --git a/js/avisos-caras.js b/js/avisos-caras.js
+index 006262c7..8a34fe7f 100644
+--- a/js/avisos-caras.js
++++ b/js/avisos-caras.js
+@@ -26,7 +26,7 @@ export function pistasDeAviso({ tipo = '', titulo = '', link = '', n = 1 } = {})
+ }
+ 
+ // Puro: la píldora de lo que se puede hacer, o null.
+-const ACCIONES = { trade_match: 'Proponer', trade_match_seguido: 'Proponer', trade_busca: 'Proponer', torneo_partida: 'Ir a mi mesa', new_follower: 'Ver perfil', tienda_la_tiene: 'Ver' }
++const ACCIONES = { trade_match: 'Proponer', trade_match_seguido: 'Proponer', trade_busca: 'Proponer', torneo_partida: 'Ir a mi mesa', new_follower: 'Ver perfil', tienda_la_tiene: 'Ver', creador_post_quitado: 'Qué cuenta' }
+ export const accionDeAviso = (tipo) => ACCIONES[tipo] || null
+ 
+ export async function ponerCaras(lista) {
+diff --git a/js/avisos-grupos.js b/js/avisos-grupos.js
+index fbcfa544..65f33b5f 100644
+--- a/js/avisos-grupos.js
++++ b/js/avisos-grupos.js
+@@ -3,6 +3,16 @@ import { hojaInyectada } from './hoja.js'
+ import { seccionDeAviso } from './numeros-seccion.js'
+ 
+ const POR_TIPO = new Set(['new_follower'])
++// Cada post quitado va suelto (1602): juntos, el segundo perdería su porqué.
++const SUELTOS = new Set(['creador_post_quitado'])
++
++// El cuerpo del aviso de un post quitado (1602): el porqué y, en la línea de abajo, la
++// nota del equipo, que se pinta como cita. Lo usa también la vista previa del equipo.
++export function cuerpoDeQuitadoHtml(body) {
++  const [texto, ...nota] = String(body || '').split('\n')
++  const cita = nota.join(' ').trim()
++  return `${escapeHtml(texto)}${cita ? `<span class="av-cita">${escapeHtml(cita)} — Equipo PokeDoc</span>` : ''}`
++}
+ 
+ const TITULOS = {
+   guide_comment: (n) => `${n} comentarios nuevos en tu guía`,
+@@ -48,7 +58,7 @@ export const TRAMOS = ['Hoy', 'Ayer', 'Esta semana', 'Antes']
+ export function agruparAvisos(lista, ahora = Date.now(), { porTramo = false, meses = false } = {}) {
+   const grupos = new Map()
+   for (const a of lista || []) {
+-    const base = POR_TIPO.has(a.type) ? a.type : `${a.type}|${a.type === 'forum_reaction' ? a.link || '' : sinAncla(a.link)}`
++    const base = SUELTOS.has(a.type) ? `${a.type}|${a.id}` : POR_TIPO.has(a.type) ? a.type : `${a.type}|${a.type === 'forum_reaction' ? a.link || '' : sinAncla(a.link)}`
+     const clave = porTramo ? `${tramoDe(a.created_at, ahora, { meses })}|${base}` : base
+     const g = grupos.get(clave)
+     if (g) {
+@@ -96,7 +106,7 @@ function filaDeGrupo(g) {
+   return `
+     <a class="nav-bell-item${g.leido ? '' : ' unread'}" href="${escapeHtml(g.link || '#')}" data-notif-id="${escapeHtml(g.ids[0])}" data-notif-ids="${escapeHtml(g.ids.join(','))}" data-tipo="${escapeHtml(g.tipo || '')}" data-n="${g.n}">
+       <span class="nav-bell-item-title">${escapeHtml(g.titulo)}${g.n > 1 ? ` <span class="nav-bell-cuenta">${g.n}</span>` : ''}${etiquetaDeSeccion(g.tipo)}</span>
+-      ${g.cuerpo ? `<span class="nav-bell-item-body">${escapeHtml(g.cuerpo)}</span>` : ''}
++      ${g.cuerpo ? `<span class="nav-bell-item-body">${g.tipo === 'creador_post_quitado' ? cuerpoDeQuitadoHtml(g.cuerpo) : escapeHtml(g.cuerpo)}</span>` : ''}
+       <span class="nav-bell-item-date">${timeAgo(g.fecha)}</span>
+     </a>`
+ }
+diff --git a/js/avisos.js b/js/avisos.js
+index e13629ac..c66684d0 100644
+--- a/js/avisos.js
++++ b/js/avisos.js
+@@ -11,7 +11,9 @@ function vestirFilas(lista) {
+     if (fila.querySelector('.av-ico')) continue
+     const etiqueta = fila.querySelector('.nav-bell-seccion')
+     const llave = etiqueta?.dataset.seccion || 'ti'
+-    fila.insertAdjacentHTML('afterbegin', `<span class="av-ico" data-seccion="${llave}" aria-hidden="true">${(ICONO_DE_SECCION[llave] || icons.bell)(16)}</span>`)
++    // Un post quitado (1602) lleva un escudo: es una norma, no un aviso cualquiera.
++    const norma = fila.dataset.tipo === 'creador_post_quitado'
++    fila.insertAdjacentHTML('afterbegin', `<span class="av-ico" data-seccion="${norma ? 'norma' : llave}" aria-hidden="true">${(norma ? icons.shield : ICONO_DE_SECCION[llave] || icons.bell)(16)}</span>`)
+     const fecha = fila.querySelector('.nav-bell-item-date')
+     if (fecha) fecha.textContent = `${etiqueta ? etiqueta.textContent : 'Para ti'} · ${fecha.textContent}`
+     etiqueta?.remove()
+diff --git a/js/email-plantilla.js b/js/email-plantilla.js
+index b3a166ab..7e0d847e 100644
+--- a/js/email-plantilla.js
++++ b/js/email-plantilla.js
+@@ -143,6 +143,8 @@ export const TEXTOS_POR_TIPO = {
+   // Tiendas (1067): van a un email sin cuenta, desde tienda-decidir.
+   tienda_aceptada: { cta: 'Crear la cuenta de la tienda', pie: 'Recibes este correo porque pediste acceso para tu tienda en PokeDoc.' },
+   tienda_rechazada: { cta: 'Ir a PokeDoc', pie: 'Recibes este correo porque pediste acceso para tu tienda en PokeDoc.' },
++  // 1602: el equipo quita un post de un creador (quitar_post_de_creador).
++  creador_post_quitado: { cta: 'Ver qué cuenta', pie: 'Recibes este correo porque el equipo ha quitado un post de tu perfil de creador.' },
+ }
+ 
+ // ── De qué va este correo, de un vistazo (tanda 350) ──
+@@ -191,6 +193,7 @@ export const FAMILIA_POR_TIPO = {
+   torneo_jornada: 'torneos',
+   tienda_aceptada: 'tiendas',
+   tienda_rechazada: 'tiendas',
++  creador_post_quitado: 'social',
+ }
+ 
+ export function familiaDeTipo(tipo) {
+@@ -1096,6 +1099,13 @@ export const EJEMPLOS_DE_CORREO = [
+     preview: 'Hola, Ane: gracias por querer traer El Rincón del Entrenador a PokeDoc. De momento no podemos abrir más tiendas; te escribiremos cuando abramos.',
+     link: '/',
+   },
++  {
++    type: 'creador_post_quitado',
++    donde: 'Al quitar un post desde el perfil de un creador (quitar_post_de_creador, migración 1602)',
++    subject: 'Hemos quitado un post de tu perfil',
++    preview: '«Abro una caja de 36 sobres» no es un post con PokeDoc: en tu perfil van los posts donde sale la web, sus datos o una mención.',
++    link: '/creadores/unete#cuenta',
++  },
+   {
+     type: 'weekly_digest',
+     donde: 'Función programada (netlify/functions/resumen-semanal.mjs), lunes 08:10 UTC',
 diff --git a/js/perfil-creador.js b/js/perfil-creador.js
-index 8733fb2c..f865d96e 100644
+index 8733fb2c..e674dbbc 100644
 --- a/js/perfil-creador.js
 +++ b/js/perfil-creador.js
-@@ -17,7 +17,11 @@ export const cuentaComoSuya = (g) => !esNoticia(g) || g?.firma === 'creador'
+@@ -10,6 +10,7 @@ import { icons } from './icons.js'
+ import { rutaDeArticulo, cuandoFue } from './articulos.js'
+ import { redDeEnlace, ENLACE_DE_POST, REDES } from './perfil-redes.js'
+ import { portadaDePost, redDePost } from './portada-post.js'
++import { cuerpoDeQuitadoHtml } from './avisos-grupos.js'
+ 
+ export const esNoticia = (g) => g?.kind === 'news'
+ // Cuenta como suya: sus guías y las noticias que firma como creador (1561).
+@@ -17,7 +18,11 @@ export const cuentaComoSuya = (g) => !esNoticia(g) || g?.firma === 'creador'
  
  export async function cosasConPokedoc(userId, { limite = 30 } = {}) {
    const [posts, articulos] = await Promise.all([
@@ -846,7 +1019,7 @@ index 8733fb2c..f865d96e 100644
      // Sin la migración 1561 no hay `firma`: se pide otra vez sin ella (y entonces
      // ninguna noticia cuenta como suya).
      (async () => {
-@@ -26,7 +30,7 @@ export async function cosasConPokedoc(userId, { limite = 30 } = {}) {
+@@ -26,7 +31,7 @@ export async function cosasConPokedoc(userId, { limite = 30 } = {}) {
      })(),
    ])
    const todo = [
@@ -855,7 +1028,7 @@ index 8733fb2c..f865d96e 100644
      ...articulos.filter(cuentaComoSuya).map((g) => ({ tipo: esNoticia(g) ? 'noticia' : 'guia', titulo: g.title, href: rutaDeArticulo(g.kind, g.slug), portada: g.cover_image, fecha: g.published_at })),
    ]
    return todo.sort((a, b) => String(b.fecha || '').localeCompare(String(a.fecha || '')))
-@@ -34,7 +38,62 @@ export async function cosasConPokedoc(userId, { limite = 30 } = {}) {
+@@ -34,7 +39,62 @@ export async function cosasConPokedoc(userId, { limite = 30 } = {}) {
  
  const CHAPA = { post: (i) => i.red || 'Post', noticia: () => 'Noticia', guia: () => 'Guía' }
  
@@ -919,7 +1092,7 @@ index 8733fb2c..f865d96e 100644
    const fuera = item.tipo === 'post'
    const portada = item.portada
      ? `<img src="${escapeHtml(item.portada)}" alt="" loading="lazy" width="72" height="72">`
-@@ -42,9 +101,11 @@ export function filaHtml(item, { borrar = false } = {}) {
+@@ -42,9 +102,11 @@ export function filaHtml(item, { borrar = false } = {}) {
    return `<li class="cpk-fila" data-tipo="${item.tipo}"${item.id ? ` data-post="${escapeHtml(String(item.id))}"` : ''}>
      <a class="cpk-enlace" href="${escapeHtml(item.href)}"${fuera ? ' target="_blank" rel="noopener"' : ''}>
        <span class="cpk-portada">${portada}</span>
@@ -932,7 +1105,7 @@ index 8733fb2c..f865d96e 100644
      ${borrar && item.tipo === 'post' ? `<button type="button" class="cpk-borrar" data-cpk-borrar="${escapeHtml(item.id)}" aria-label="Quitar «${escapeHtml(item.titulo)}»">${icons.trash(16)}</button>` : ''}
    </li>`
  }
-@@ -55,9 +116,11 @@ export const listaHtml = (items, opciones) => `<ul class="cpk-lista">${items.map
+@@ -55,9 +117,11 @@ export const listaHtml = (items, opciones) => `<ul class="cpk-lista">${items.map
  // y tienes que scrollear»): el formulario se abre al tocar «Colgar un post».
  const formularioHtml = () => `<details class="cpk-colgar"><summary class="btn-primary">${icons.plus(16)} Colgar un post</summary><form class="cpk-nuevo" id="cpkNuevo">
      <h3>Cuelga un post con PokeDoc</h3>
@@ -945,13 +1118,13 @@ index 8733fb2c..f865d96e 100644
      <label class="cpk-campo"><span>Portada</span><input type="file" id="cpkPortada" accept="image/*"></label>
      <p class="cpk-error" id="cpkError" hidden></p>
      <button type="submit" class="btn-primary" id="cpkEnviar">${icons.plus(16)} Colgar</button>
-@@ -87,65 +150,180 @@ export function fichaHtml(p) {
+@@ -87,65 +151,210 @@ export function fichaHtml(p) {
    </div>`
  }
  
 -let enganchado = false
 -export async function pintarConPokedoc(caja, { userId, propia = false, perfil = null } = {}) {
-+export async function pintarConPokedoc(caja, { userId, propia = false, perfil = null, equipo = false } = {}) {
++export async function pintarConPokedoc(caja, { userId, propia = false, perfil = null, equipo = false, nombre = null } = {}) {
    if (!caja || !userId) return []
    const items = await cosasConPokedoc(userId)
    const vacio = propia ? 'Aquí saldrá lo que hagas con PokeDoc: tus posts y tus guías.' : 'Todavía no ha colgado nada con PokeDoc.'
@@ -1008,7 +1181,7 @@ index 8733fb2c..f865d96e 100644
 -    })
 -  }
 +  // Lo que usan los manejadores, al día: se enganchan UNA vez por caja.
-+  caja._cpk = { userId, propia, perfil, equipo, items }
++  caja._cpk = { userId, propia, perfil, equipo, nombre, items }
 +  if (caja.dataset.cpkEnganchado) return items
 +  caja.dataset.cpkEnganchado = '1'
 +  caja.addEventListener('submit', (e) => {
@@ -1121,64 +1294,94 @@ index 8733fb2c..f865d96e 100644
 +  })
 +}
 +
-+// Quitar un post que no es de PokeDoc (1602, solo el equipo; la base ya lo dejaba
-+// desde la 1556). Con el motivo y, si se marca, un aviso al creador.
++// Quitar un post que no es de PokeDoc (1602, solo el equipo). Se avisa SIEMPRE
++// (PINGU eligió lo recomendado de la propuesta del aviso): el porqué según el motivo,
++// la nota del equipo como cita (obligatoria con «Otro motivo»), un aviso en la web y
++// un correo. Lo hace `quitar_post_de_creador` en la base; estos textos son la vista
++// previa y tienen que decir LO MISMO que su `case` (lo vigila test-tanda-1602.mjs).
 +export const MOTIVOS = [
 +  { id: 'no-sale', texto: 'No sale PokeDoc' },
 +  { id: 'publicidad', texto: 'Es publicidad' },
 +  { id: 'roto', texto: 'Enlace roto o repetido' },
 +  { id: 'otro', texto: 'Otro motivo' },
 +]
-+export function avisoDeQuitado(titulo, motivo) {
-+  const m = MOTIVOS.find((x) => x.id === motivo) || MOTIVOS[0]
++export const TEXTO_DE_MOTIVO = {
++  'no-sale': (t) => `«${t}» no es un post con PokeDoc: en tu perfil van los posts donde sale la web, sus datos o una mención.`,
++  publicidad: (t) => `«${t}» es publicidad: en tu perfil no van sorteos ni anuncios, solo posts donde sale PokeDoc.`,
++  roto: (t) => `«${t}» tenía el enlace roto o ya estaba colgado. Si fue un error, vuelve a colgarlo con el enlace bueno.`,
++  otro: (t) => `«${t}» no cumple lo que cuenta como post con PokeDoc.`,
++}
++export const MAX_NOTA = 280
++export function avisoDeQuitado(titulo, motivo, nota = '') {
++  const texto = (TEXTO_DE_MOTIVO[motivo] || TEXTO_DE_MOTIVO['no-sale'])(titulo)
++  const limpia = String(nota || '').trim()
 +  return {
 +    type: 'creador_post_quitado',
-+    title: `Hemos quitado «${titulo}» de tu perfil`,
-+    body: `${m.texto}. En tu perfil van los posts donde sale PokeDoc: sus datos, la web o una mención.`,
++    title: 'Hemos quitado un post de tu perfil',
++    body: limpia ? `${texto}\n«${limpia}»` : texto,
 +    link: '/creadores/unete#cuenta',
 +  }
 +}
++
 +function quitarPost(caja, id) {
 +  const item = caja._cpk.items.find((i) => String(i.id) === String(id))
 +  if (!item) return
++  const nombre = caja._cpk.nombre || 'el creador'
 +  const d = abrirHoja(`<form class="cpk-hoja-cuerpo" method="dialog">
 +      <div class="cpk-hoja-post">${item.portada ? `<img src="${escapeHtml(item.portada)}" alt="" width="56" height="70">` : `<span class="cpk-sin" aria-hidden="true">${icons.link(20)}</span>`}<p><b>Quitar «${escapeHtml(item.titulo)}»</b><small>${escapeHtml(item.red || 'Post')} · solo lo ve el equipo</small></p></div>
 +      <fieldset class="cpk-motivos"><legend class="sr-only">Motivo</legend>${MOTIVOS.map((m, i) => `<label class="cpk-motivo"><input type="radio" name="cpkMotivo" value="${m.id}"${i ? '' : ' checked'}><span>${m.texto}</span></label>`).join('')}</fieldset>
-+      <label class="cpk-avisar"><input type="checkbox" id="cpkAvisar" checked><span>Avisar con el motivo<small>Le llega un aviso con lo que cuenta como post con PokeDoc.</small></span></label>
++      <label class="cpk-nota"><span>Nota para ${escapeHtml(nombre)} <small id="cpkNotaPista">(opcional)</small></span><textarea id="cpkNota" maxlength="${MAX_NOTA}" rows="2" placeholder="Por ejemplo: si lo haces usando PokeDoc para ver lo que vale, ese sí cuenta."></textarea></label>
++      <div class="cpk-previa" aria-live="polite"><small>Así le llegará</small><div class="cpk-previa-fila"><span class="cpk-previa-ico" aria-hidden="true">${icons.shield(16)}</span><div><b></b><p></p></div></div><small class="cpk-previa-pie">También por correo.</small></div>
 +      <p class="cpk-error" hidden></p>
-+      <div class="cpk-hoja-botones"><button type="button" class="cpk-hoja-btn" data-cpk-cerrar>Cancelar</button><button type="submit" class="cpk-hoja-btn cpk-quitar">${icons.trash(18)} Quitar post</button></div>
++      <div class="cpk-hoja-botones"><button type="button" class="cpk-hoja-btn" data-cpk-cerrar>Cancelar</button><button type="submit" class="cpk-hoja-btn cpk-quitar">${icons.trash(18)} Quitar y avisar</button></div>
 +    </form>`, 'Quitar post')
++  const motivo = () => d.querySelector('input[name="cpkMotivo"]:checked')?.value || 'no-sale'
++  const nota = () => d.querySelector('#cpkNota').value.trim()
++  const previa = () => {
++    const a = avisoDeQuitado(item.titulo, motivo(), nota())
++    d.querySelector('.cpk-previa b').textContent = a.title
++    d.querySelector('.cpk-previa p').innerHTML = cuerpoDeQuitadoHtml(a.body)
++    d.querySelector('#cpkNotaPista').textContent = motivo() === 'otro' ? '(obligatoria con «Otro motivo»)' : '(opcional)'
++  }
++  previa()
++  // Al cambiar algo, el aviso de que faltaba la nota se va.
++  const cambio = () => { previa(); d.querySelector('.cpk-error').hidden = true }
++  d.addEventListener('input', cambio)
++  d.addEventListener('change', cambio)
 +  d.querySelector('form').addEventListener('submit', async (e) => {
 +    e.preventDefault()
++    const error = d.querySelector('.cpk-error')
++    const decir = (t) => { error.textContent = t; error.hidden = !t }
++    if (motivo() === 'otro' && !nota()) return decir('Con «Otro motivo», cuéntale por qué en la nota.')
++    decir('')
 +    const boton = d.querySelector('.cpk-quitar')
 +    boton.disabled = true
-+    const motivo = d.querySelector('input[name="cpkMotivo"]:checked')?.value || 'no-sale'
-+    const avisar = d.querySelector('#cpkAvisar').checked
-+    const { error } = await supabase.from('creador_posts').delete().eq('id', item.id)
-+    if (error) {
-+      boton.disabled = false
-+      const p = d.querySelector('.cpk-error')
-+      p.textContent = 'No se ha podido quitar. Prueba otra vez.'
-+      p.hidden = false
-+      return
++    let { error: e1 } = await supabase.rpc('quitar_post_de_creador', { p_post: item.id, p_motivo: motivo(), p_nota: nota() || null })
++    // Sin la migración 1602 no está la función: se quita y se avisa desde aquí (sin correo).
++    if (e1 && (e1.code === 'PGRST202' || e1.code === '42883')) {
++      ;({ error: e1 } = await supabase.from('creador_posts').delete().eq('id', item.id))
++      if (!e1) {
++        const { data } = await supabase.auth.getSession()
++        const { createNotification } = await import('./notifications.js')
++        createNotification({ recipientId: caja._cpk.userId, actorId: data?.session?.user?.id || null, ...avisoDeQuitado(item.titulo, motivo(), nota()) }).catch(() => {})
++      }
 +    }
-+    if (avisar) {
-+      const { data } = await supabase.auth.getSession()
-+      const { createNotification } = await import('./notifications.js')
-+      createNotification({ recipientId: caja._cpk.userId, actorId: data?.session?.user?.id || null, ...avisoDeQuitado(item.titulo, motivo) }).catch(() => {})
++    if (e1) {
++      boton.disabled = false
++      return decir('No se ha podido quitar. Prueba otra vez.')
 +    }
 +    d.close()
 +    caja._cpk.items = caja._cpk.items.filter((i) => i !== item)
 +    caja.querySelector(`.cpk-fila[data-post="${CSS.escape(String(item.id))}"]`)?.remove()
 +    const { showToast } = await import('./toast.js')
-+    showToast(avisar ? 'Post quitado. Le hemos avisado.' : 'Post quitado.')
++    showToast(`Post quitado. Le hemos avisado a ${nombre}.`)
 +  })
 +}
 +
  // Seguir a un creador te avisa de lo que cuelga (1574, PINGU eligió los tres
  // extras): como «Guías nuevas de quien sigues» (editor-guia.js), un aviso a cada
  // seguidor por `createNotification`, que respeta lo que cada uno tiene apagado.
-@@ -176,6 +354,11 @@ async function colgar(caja, userId) {
+@@ -176,6 +385,11 @@ async function colgar(caja, userId) {
    }
    if (!ENLACE_DE_POST.test(enlace)) return decir('El enlace tiene que ser de un post de Instagram, TikTok, YouTube o X.')
    if (!titulo) return decir('Ponle un título.')
@@ -1190,7 +1393,7 @@ index 8733fb2c..f865d96e 100644
    decir('')
    const boton = $('cpkEnviar')
    boton.disabled = true
-@@ -185,11 +368,13 @@ async function colgar(caja, userId) {
+@@ -185,11 +399,13 @@ async function colgar(caja, userId) {
      if (archivo) portada = await subirPortada(archivo, userId)
      // Sin portada (1584): la del propio post. Si la red no la da, se cuelga sin ella.
      else portada = await portadaDelEnlace(enlace, userId).catch(() => null)
@@ -1207,7 +1410,7 @@ index 8733fb2c..f865d96e 100644
      decir('No se ha podido colgar. Prueba otra vez en un momento.')
      boton.disabled = false
 diff --git a/js/usuario.js b/js/usuario.js
-index af319a9a..05bae6e9 100644
+index af319a9a..b0eddf66 100644
 --- a/js/usuario.js
 +++ b/js/usuario.js
 @@ -427,7 +427,7 @@ async function init() {
@@ -1215,15 +1418,28 @@ index af319a9a..05bae6e9 100644
        import('./perfil-creador.js')
          .then((m) =>
 -          m.pintarConPokedoc(document.getElementById('perfilConPokedoc'), { userId: profile.id }).then((items) => {
-+          m.pintarConPokedoc(document.getElementById('perfilConPokedoc'), { userId: profile.id, equipo: isViewerAdmin }).then((items) => {
++          m.pintarConPokedoc(document.getElementById('perfilConPokedoc'), { userId: profile.id, equipo: isViewerAdmin, nombre: profile.display_name || profile.username }).then((items) => {
              ponerCifraCreador(items.length)
              return m.bloqueResumenHtml(items)
            })
+diff --git a/netlify/functions/baja-correo.mjs b/netlify/functions/baja-correo.mjs
+index 0a189bd6..1016b27a 100644
+--- a/netlify/functions/baja-correo.mjs
++++ b/netlify/functions/baja-correo.mjs
+@@ -39,6 +39,8 @@ const NOMBRES = {
+   new_follower: 'los avisos de seguidores nuevos',
+   guide_approved: 'los avisos de cuando se aprueba tu guía',
+   guide_rejected: 'los avisos de cuando tu guía necesita cambios',
++  // 1602: sin esta clave, la baja desde ese correo apagaría todos.
++  creador_post_quitado: 'los avisos de cuando quitamos un post de tu perfil',
+   // Solo lo recibe el equipo, pero tiene que estar aquí igual: un tipo
+   // que esta lista no reconoce apaga TODOS los correos de esa persona
+   // (ver más abajo), y darse de baja de "guías para revisar" no puede
 diff --git a/normas/comunidad.md b/normas/comunidad.md
-index b9f9e926..8139376b 100644
+index b9f9e926..0bab4a26 100644
 --- a/normas/comunidad.md
 +++ b/normas/comunidad.md
-@@ -728,6 +728,16 @@
+@@ -728,6 +728,19 @@
    la fila ya sea un enlace a otra cosa; un post nuevo de otra red entra en
    `ENLACE_DE_POST` y en el `check` de la migración a la vez.
  
@@ -1233,7 +1449,10 @@ index b9f9e926..8139376b 100644
 +  no deja colgar sin decirlo) y cada post lleva esa chapa y la de su red en SU color
 +  (`.cpk-chapa[data-red]`: Instagram degradado, YouTube rojo, TikTok y X en negro). Una
 +  forma nueva de salir PokeDoc va en `COMO` y en el `check` a la vez. El equipo quita un
-+  post desde el ⋯ del perfil, con motivo y aviso (`creador_post_quitado`, que no se apaga);
++  post desde el ⋯ del perfil y SIEMPRE se avisa, por la web y por correo
++  (`quitar_post_de_creador`; PINGU: «al borrar algo de un creador se le debería
++  avisar»). Un motivo nuevo va en `MOTIVOS`/`TEXTO_DE_MOTIVO` y en el `case` de la
++  función a la vez (la prueba compara los textos);
 +  lo que cuenta y lo que no está en /creadores/unete#cuenta, y ahí enlazan el formulario
 +  y el aviso.
 +
@@ -1241,23 +1460,23 @@ index b9f9e926..8139376b 100644
    direcciones de imagen de Instagram y TikTok llevan firma y caducan en días: una portada
    que apunte a ellas sale rota la semana siguiente. `portada-post` baja la imagen y la web
 diff --git a/novedades.json b/novedades.json
-index 013d4d07..be4573bd 100644
+index 013d4d07..5c15179a 100644
 --- a/novedades.json
 +++ b/novedades.json
 @@ -33,6 +33,7 @@
      }
    ],
    "entradas": [
-+    { "fecha": "2026-12-17", "tipo": "mejora", "texto": "Creadores: al colgar un post dices cómo sale PokeDoc (usas sus datos, enseñas la web, lo mencionas o es una colaboración), y cada post lleva su chapa y la de su red en su color. Y en «Únete» está claro qué cuenta como post con PokeDoc.", "enlace": "/creadores/unete" },
++    { "fecha": "2026-12-17", "tipo": "mejora", "texto": "Creadores: al colgar un post dices cómo sale PokeDoc (usas sus datos, enseñas la web, lo mencionas o es una colaboración), y cada post lleva su chapa y la de su red en su color. Y en «Únete» está claro qué cuenta como post con PokeDoc; si el equipo quita uno, te avisamos de por qué.", "enlace": "/creadores/unete" },
      { "fecha": "2026-12-17", "tipo": "arreglo", "texto": "La ficha completa de algunas cartas (como las del McDonald's) salía con el dorso en vez de la carta y con los ataques sin nombre. Ya sale con su foto y sus ataques.", "enlace": "/carta.html?id=2024sv-15" },
      { "fecha": "2026-12-17", "tipo": "mejora", "texto": "Noticias, más limpia: arriba directamente la última noticia, y debajo las anteriores en filas completas, sin ninguna suelta.", "enlace": "/noticias" },
      { "fecha": "2026-12-17", "tipo": "mejora", "texto": "Si tienes varias copias iguales de una carta, ahora puedes separar una para editarla sola: por ejemplo, gradear una en PSA y dejar la otra en raw.", "enlace": "/mi-coleccion" },
 diff --git a/supabase-migration-1602-posts-con-pokedoc.sql b/supabase-migration-1602-posts-con-pokedoc.sql
 new file mode 100644
-index 00000000..72e0423e
+index 00000000..4745349b
 --- /dev/null
 +++ b/supabase-migration-1602-posts-con-pokedoc.sql
-@@ -0,0 +1,42 @@
+@@ -0,0 +1,86 @@
 +-- Tanda 1602 — Solo posts donde sale PokeDoc.
 +--
 +-- PINGU: hay creadores que cuelgan posts que no tienen que ver con PokeDoc (una
@@ -1300,6 +1519,50 @@ index 00000000..72e0423e
 +drop trigger if exists creador_posts_dice_como on public.creador_posts;
 +create trigger creador_posts_dice_como before insert on public.creador_posts
 +  for each row execute function public.creador_post_dice_como();
++
++-- Quitar un post y avisar SIEMPRE (PINGU eligio lo recomendado de la propuesta del aviso):
++-- el porque segun el motivo, la nota del equipo si la hay (obligatoria con otro motivo),
++-- un aviso en la web y un correo. Solo el equipo, con su doble factor (is_admin).
++-- Los textos son los mismos que la vista previa de js/perfil-creador.js (TEXTO_DE_MOTIVO).
++create or replace function public.quitar_post_de_creador(p_post uuid, p_motivo text, p_nota text default null)
++returns void language plpgsql security definer set search_path = public as $$
++declare
++  v_user uuid;
++  v_titulo text;
++  v_nota text := nullif(btrim(coalesce(p_nota, '')), '');
++  v_texto text;
++begin
++  if not public.is_admin() then
++    raise exception 'Solo el equipo puede quitar un post' using errcode = '42501';
++  end if;
++  if p_motivo is null or p_motivo not in ('no-sale', 'publicidad', 'roto', 'otro') then
++    raise exception 'Motivo desconocido' using errcode = '22023';
++  end if;
++  if p_motivo = 'otro' and v_nota is null then
++    raise exception 'Con otro motivo, escribe la nota' using errcode = '22023';
++  end if;
++  if v_nota is not null and char_length(v_nota) > 280 then
++    raise exception 'La nota, como mucho 280 letras' using errcode = '22023';
++  end if;
++  v_user := (select p.user_id from public.creador_posts p where p.id = p_post);
++  v_titulo := (select p.titulo from public.creador_posts p where p.id = p_post);
++  if v_user is null then
++    raise exception 'Ese post ya no existe' using errcode = 'P0002';
++  end if;
++  v_texto := case p_motivo
++    when 'no-sale' then '«' || v_titulo || '» no es un post con PokeDoc: en tu perfil van los posts donde sale la web, sus datos o una mención.'
++    when 'publicidad' then '«' || v_titulo || '» es publicidad: en tu perfil no van sorteos ni anuncios, solo posts donde sale PokeDoc.'
++    when 'roto' then '«' || v_titulo || '» tenía el enlace roto o ya estaba colgado. Si fue un error, vuelve a colgarlo con el enlace bueno.'
++    else '«' || v_titulo || '» no cumple lo que cuenta como post con PokeDoc.'
++  end || coalesce(chr(10) || '«' || v_nota || '»', '');
++
++  delete from public.creador_posts where id = p_post;
++  insert into public.user_notifications (recipient_id, type, title, body, link)
++    values (v_user, 'creador_post_quitado', 'Hemos quitado un post de tu perfil', v_texto, '/creadores/unete#cuenta');
++  perform public.enqueue_email(v_user, 'creador_post_quitado', 'Hemos quitado un post de tu perfil', v_texto, '/creadores/unete#cuenta', null);
++end $$;
++revoke all on function public.quitar_post_de_creador(uuid, text, text) from public;
++grant execute on function public.quitar_post_de_creador(uuid, text, text) to authenticated;
 -- 
 2.43.0
 
