@@ -11,6 +11,7 @@ import { claveDeFila } from './cruces-nuevos.js'
 const nombreDe = (c) => nombreDeCarta(c) || '—'
 // El borrador del mensaje vive aparte (887): lo usa también el cruce del perfil.
 import { senasDe, borradorDe, borradorDeCruce } from './borrador-cruce.js'
+import { senasHtml } from '../senas-copia.js'
 export { senasDe, borradorDe, borradorDeCruce }
 
 export function sinLoDeTratosVivos(tiene = [], busca = [], tratos = [], yo = null) {
@@ -78,7 +79,7 @@ function nombresHtml(filas, { cartas, valor, euros }, max = 3) {
     const nombre = nombreDe(c)
     const v = valor(f)
     return `<li><a class="mc-cruce-carta" href="${c ? escapeHtml(rutaDeCarta(c)) : '#'}"${c ? ` data-carta="${escapeHtml(c.id)}"` : ''} aria-label="${escapeHtml(`${nombre} · ${senasDe(f)}`)}"><span class="mc-carta-sinfoto">${escapeHtml(nombre)}</span>${escaneo ? `<img ${escaneo} alt="" width="245" height="342" loading="lazy" />` : ''}${chapaDeVersionHtml(f.variante || 'normal', { nombre: false })}</a>
-      <span class="mc-cruce-nombre"><b>${escapeHtml(nombre)}</b><small>${escapeHtml([c?.local_id ? `#${c.local_id}` : '', senasDe(f)].filter(Boolean).join(' · '))}</small></span>
+      <span class="mc-cruce-nombre"><b>${escapeHtml(nombre)}</b><small>${c?.local_id ? `${escapeHtml(`#${c.local_id}`)} ` : ''}${senasHtml(f)}</small></span>
       ${v ? `<span class="mc-cruce-precio">${escapeHtml(euros(v))}</span>` : ''}</li>`
   }).join('')}${filas.length > max ? `<li class="mc-cruce-mas-n">+${filas.length - max} más</li>` : ''}</ul>`
 }

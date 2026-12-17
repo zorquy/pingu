@@ -145,6 +145,17 @@ export async function quienDaEsta(cardId, limite = 20) {
   return data || []
 }
 
+// El mejor gradeo que alguien ofrece de cada carta (1599): para la chapa de PSA en
+// la miniatura del Mercado, como en el escaparate de una tienda. Sin la migración,
+// ninguna (y el Mercado sigue igual).
+export async function gradeadasDe(ids) {
+  const lista = [...new Set((ids || []).filter(Boolean))].slice(0, 200)
+  if (!lista.length) return new Map()
+  const { data, error } = await supabase.rpc('mercado_gradeadas', { p_ids: lista })
+  if (error || !Array.isArray(data)) return new Map()
+  return new Map(data.map((f) => [f.card_id, f.gradeo]))
+}
+
 export const FICHERO_MERCADO = 'supabase-migration-mercado.sql'
 export let mercadoConTiendas = null
 export async function mercado({ market = 'WEST', idioma = null, texto = '', sets = null, soloMias = false, orden = 'nuevo', limite = 60, desde = 0, quien = 'todos' } = {}) {

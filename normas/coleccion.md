@@ -634,6 +634,15 @@
   botón «Cartas» y su regla de esconderse), no como un botón más del menú; y
   lo que busque un botón de pestaña no lo busca solo en `#mcMenu` (la
   bienvenida y los álbumes de la lateral lo hacían). /cartas no lleva la fila.
+- **Varias copias iguales son UNA línea, y Editar las cambia todas** (tanda 1599, una
+  usuaria: «una en raw y otra en PSA… editas ambas copias sí o sí»). Con 2 o más, el
+  editor lo dice y ofrece «Separar una copia» (`datos.separarUna`): inserta una línea de
+  1 a pelo (NO por `anadir`, que la juntaría con la igual) y baja la otra; si lo segundo
+  falla, se borra la nueva. Dos líneas iguales pueden convivir: no hay clave única.
+- **Las señas de una copia se pintan con iconos** (tanda 1599, `js/senas-copia.js`,
+  `senasHtml`): la bandera sola, la chapa del estado o la de su casa de gradeo (PSA roja),
+  el icono de la versión. «Español · Mint · Holo» en texto queda para títulos, lectores de
+  pantalla y mensajes (`senasDe`). Una pantalla nueva que enseñe copias usa `senasHtml`.
 - **Añadir una carta pasa SIEMPRE por `datos.anadir`, nunca por
   `actualizar`** (tanda 650). El bloque de añadir solo salía en la ficha
   de una carta que NO tenías; con una tuya, el único camino era el

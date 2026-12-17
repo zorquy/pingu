@@ -33,6 +33,7 @@ import {
 import { confirmacionesPorId, miValoracion, valorarHtml, engancharValorar } from './cambios-hechos.js'
 import { haceCuanto } from './foro-comun.js'
 import { abrirAyuda, abrirDesdeBoton, franjaHtml, pasoDeAyuda, quitarFranjas, tocaPrimeraVez } from './cambio-ayuda.js'
+import { senasHtml } from './senas-copia.js'
 import {
   miDireccion, guardarMiDireccion, ponerEnTrato, direccionesDe, direccionHtml, elegirHtml, leerElegida, abrirFormulario, faltaLaMigracion,
   miCobro, guardarMiCobro, ponerCobroEnTrato, cobrosDe, cobroElegirHtml, leerCobro,
@@ -520,7 +521,7 @@ function pintarCarta() {
       <div class="cp-carta-datos">
         <b>${escapeHtml(nombre)}</b>
         <small>${escapeHtml(setDe(c))}</small>
-        ${it.pedida ? idiomas : `<small>${escapeHtml(senasDe(it))}</small>`}
+        ${it.pedida ? idiomas : `<small>${senasHtml(it)}</small>`}
         <label class="cp-hueco cp-hueco-chico"><span class="sr-only">Precio de ${escapeHtml(nombre)}${it.cantidad > 1 ? ' (cada una)' : ''}</span><input type="number" min="0" max="100000" step="0.01" inputmode="decimal" data-cp-precio="${it.key}" value="${it.precio == null ? '' : it.precio}" placeholder="—" /><span class="cp-hueco-eur">€</span>${icons.edit(16)}</label>
         <p class="cp-ref"><span>${it.precioCm == null ? 'Sin precio en Cardmarket' : `Cardmarket hoy: ${escapeHtml(euros(it.precioCm))}`}</span>${it.cantidad > 1 ? '<span>cada una</span>' : ''}</p>
         ${it.max > 1 ? `<span class="cp-paso"><button type="button" data-cp-menos="${it.key}" aria-label="Una menos"${it.cantidad <= 1 ? ' disabled' : ''}>−</button><span>${it.cantidad}</span><button type="button" data-cp-mas="${it.key}" aria-label="Una más"${it.cantidad >= it.max ? ' disabled' : ''}>+</button></span>` : ''}
@@ -565,7 +566,7 @@ function opcionHtml({ l, ya, libres }, marcada) {
   return `<li><button type="button" class="cp-opcion${marcada || ya ? ' marcada' : ''}" data-cp-opcion="${escapeHtml(l.id)}"${ya || sin ? ' disabled' : ''} aria-pressed="${Boolean(marcada || ya)}">
       <span class="cp-check" aria-hidden="true">${marcada || ya ? '✓' : ''}</span>
       ${miniHtml(c, l)}
-      <span class="cp-item-txt"><b>${escapeHtml(nombre)}</b><small>${escapeHtml(setDe(c))}</small><small>${escapeHtml(senasDe(l))}${ya ? ' · ya está' : sin ? ' · reservada en otro cambio' : libres > 1 ? ` · ${libres} libres` : ''}</small></span>
+      <span class="cp-item-txt"><b>${escapeHtml(nombre)}</b><small>${escapeHtml(setDe(c))}</small><small>${senasHtml(l)}${ya ? ' · ya está' : sin ? ' · reservada en otro cambio' : libres > 1 ? ` · ${libres} libres` : ''}</small></span>
       <b class="cp-precio">${precio == null ? '' : escapeHtml(euros(precio))}</b>
     </button></li>`
 }

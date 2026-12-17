@@ -4,6 +4,29 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-17 (837) — PINGU-Claude (1599 — Separar una copia, y las gradeadas a la vista)
+
+**Hecho**: dos cosas que le dijeron a PINGU.
+- Con dos copias iguales (una línea con 2), no se podía gradear solo una: Editar cambia
+  la línea entera. Ahora lo avisa y ofrece «Separar una copia», que la saca a su línea y
+  la abre para editarla sola.
+- En Deseos y cambios, las señas de cada copia van con iconos (bandera sola, chapa del
+  estado o de su gradeo, icono de la versión) en el Mercado, /carta, Cruces y Proponer; y
+  la miniatura del Mercado lleva la chapa de PSA (roja) de la mejor gradeada, como en el
+  escaparate de una tienda.
+
+**SQL**: `supabase-migration-1599-mercado-gradeadas.sql` (la función
+`mercado_gradeadas`). Sin ella, el Mercado sale sin la chapa en la miniatura y nada más.
+
+**Ficheros**: js/senas-copia.js (nuevo), js/mi-coleccion/datos.js, js/coleccion-local.js,
+js/mi-coleccion.js, mi-coleccion.html, js/mi-coleccion/mercado.js,
+js/mi-coleccion/cambios.js, js/mi-coleccion/tablon.js, js/carta-mercado.js,
+js/cambio-propuesta.js, css/components.css, css/mi-coleccion.css, la migración, SCHEMA.md,
+novedades.json, normas/coleccion.md. En `pruebas`: test-tanda-1599.mjs (base) y
+test-tanda-1599-pantalla.mjs.
+
+**Pendiente**: ejecutar la migración 1599.
+
 ## 2026-12-17 (836) — PINGU-Claude (1598 — Compartir: lo primero, «Enviar»)
 
 **Hecho**: lo pidió PINGU y eligió lo recomendado. La hoja de compartir abre en una

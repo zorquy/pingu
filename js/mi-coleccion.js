@@ -1737,6 +1737,7 @@ function abrirEditor(l) {
   })
   $('mcEdCantidad').value = l.cantidad
   $('mcEdCambio').value = Number(l.cambio) || 0
+  pintarSeparar(l, tuya)
   pintarGradeo(l.gradeo)
   $('mcEdValor').value = l.valor_manual ?? ''
   $('mcEdCompra').value = l.precio_compra ?? ''
@@ -1875,6 +1876,39 @@ function leerEditor() {
   }
 }
 
+// «Separar una copia» (1599, PINGU: «si tienes dos copias, una en raw y otra en PSA,
+// no te deja hacer distinción»): con 2 o más en la línea, lo de debajo cambia TODAS.
+function pintarSeparar(l, tuya = true) {
+  const caja = $('mcEdSeparar')
+  if (!caja) return
+  const n = Number(l?.cantidad) || 0
+  const se = tuya && !modoTienda && n > 1
+  caja.classList.toggle('hidden', !se)
+  if (se) $('mcEdSepararTexto').textContent = `Esto cambia tus ${n} copias a la vez. ¿Una es distinta (gradeada, otro estado…)? `
+}
+
+async function separarCopia() {
+  const d = $('mcEditor')
+  const l = lineas.find((x) => x.id === d.dataset.linea) || lineasTodo.find((x) => x.id === d.dataset.linea)
+  if (!l || (Number(l.cantidad) || 0) < 2) return
+  await cerrarGuardadoPendiente()
+  const boton = $('mcEdSepararBtn')
+  if (boton) boton.disabled = true
+  try {
+    const r = await datos.separarUna(sesion?.user?.id, lineas.find((x) => x.id === l.id) || l)
+    if (!r) return
+    cambiarLinea(r.queda.id, r.queda)
+    meterLineaSinMirar(r.nueva, cartas.get(r.nueva.card_id) || null)
+    abrirEditor(r.nueva)
+    repintar()
+    showToast('Separada: ahora editas solo esta copia. Ponle su gradeo, su estado o su precio.', 'success')
+  } catch (err) {
+    showToast(err?.message || 'No se ha podido separar la copia.', 'error')
+  } finally {
+    if (boton) boton.disabled = false
+  }
+}
+
 function pintarNota(texto, abierta = false) {
   const puesta = $('mcEdNotaPuesta')
   const campo = $('mcEdNotaCampo')
@@ -1917,6 +1951,7 @@ async function guardarEditor({ retardo = 0 } = {}) {
     }
     const nueva = await datos.actualizar(id, cambios)
     cambiarLinea(id, nueva)
+    pintarSeparar(nueva)
     pintarDoyDeFicha()
     if (aviso) {
       aviso.textContent = 'Guardado'
@@ -4171,6 +4206,7 @@ function enganchar() {
       if (err?.name !== 'AbortError') showToast('No se ha podido compartir. Copia la dirección de la ficha completa.', 'error')
     }
   })
+  $('mcEdSepararBtn')?.addEventListener('click', () => void separarCopia())
   $('mcEdOtrasCopias')?.addEventListener('click', (e) => {
     const b = e.target.closest('[data-linea-otra]')
     const otra = b && (lineas.find((x) => x.id === b.dataset.lineaOtra) || lineasTodo.find((x) => x.id === b.dataset.lineaOtra))

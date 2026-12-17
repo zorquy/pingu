@@ -28,6 +28,7 @@ import { especiesPorNombres, especiePorDex } from './pokedex-especies.js'
 import { atributosDeRango } from './rangos.js'
 import { segmentar } from './mi-coleccion/segmentado.js'
 import { cadenaDeEscaneo, atributosDeEscaneo } from './escaneo-carta.js'
+import { senasHtml } from './senas-copia.js'
 
 // El oyente de «La quiero» de la ficha pintada (1063).
 let quitarOyenteDeTachar = null
@@ -64,12 +65,6 @@ function enlaceDeEspecie(carta) {
   const nombre = especiePorDex(dexes[0])
   if (!nombre) return ''
   return `<a class="link-btn carta-mercado-ir" href="/mi-coleccion?ver=pokedex&amp;dex=${dexes[0]}">Todas las cartas de ${escapeHtml(nombre)}</a>`
-}
-
-const senasDe = (l) => {
-  const p = [idiomaDe(l.idioma).nombre, estadoDe(l.estado).id]
-  if (l.variante && l.variante !== 'normal') p.push(varianteDe(l.variante).nombre)
-  return p.join(' · ')
 }
 
 function colocarPrecioAlLado(caja) {
@@ -561,7 +556,7 @@ async function pintarQuienLaDa(carta) {
               <a class="mini-avatar" href="${escapeHtml(profileUrl(f))}" style="${avatarStyle(f)}">${f.avatar_url ? '' : escapeHtml(getInitial(nombre))}</a>
               <div>
                 <a href="${escapeHtml(profileUrl(f))}"${atributosDeRango(f)}>${escapeHtml(nombre)}</a>
-                <p class="subtext">${escapeHtml(senasDe(f))}${f.cambio > 1 ? ` · da ${f.cambio}` : ''}</p>
+                <p class="subtext">${senasHtml(f, { cuantas: Number(f.cambio) })}</p>
               </div>
               <a class="link-btn" href="/mensajes.html?with=${encodeURIComponent(f.user_id)}">${icons.mail(15)}Escribir</a>
             </li>`

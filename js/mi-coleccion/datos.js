@@ -304,6 +304,26 @@ export async function actualizar(id, cambios) {
   return data[0]
 }
 
+// «Separar una copia» (1599): de una línea con 2 o más, una pasa a su propia línea
+// para editarla sola (gradearla, otro estado, otro precio…). Se inserta directa: `anadir`
+// la juntaría otra vez con la igual. Una tienda no: su stock va por otro camino.
+export async function separarUna(userId, linea) {
+  if (deTienda || !linea?.id || (Number(linea.cantidad) || 0) < 2) return null
+  if (deNavegador) return enNavegador.separar(linea.id)
+  const copia = { user_id: userId, card_id: linea.card_id, market: linea.market || 'WEST', idioma: linea.idioma, estado: linea.estado, variante: linea.variante || 'normal', gradeo: linea.gradeo || null, valor_manual: linea.valor_manual ?? null, precio_compra: linea.precio_compra ?? null, cantidad: 1 }
+  const { data, error } = await supabase.from('user_collection').insert(copia).select(COLUMNAS_LINEA).single()
+  if (error) throw traducir(error)
+  const quedan = Number(linea.cantidad) - 1
+  try {
+    const queda = await actualizar(linea.id, { cantidad: quedan, cambio: Math.min(Number(linea.cambio) || 0, quedan) })
+    return { queda, nueva: data }
+  } catch (err) {
+    // Si no se ha podido bajar la otra, se deshace: mejor nada que una copia de más.
+    await supabase.from('user_collection').delete().eq('id', data.id)
+    throw err
+  }
+}
+
 export async function borrar(id) {
   if (deNavegador) return enNavegador.borrar(id)
   const { data, error } = await supabase.from(deTienda ? 'tienda_stock' : 'user_collection').delete().eq('id', id).select('id')

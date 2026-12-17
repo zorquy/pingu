@@ -55247,6 +55247,28 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1599 — Separar una copia, y las gradeadas a la vista en el Mercado
+
+- **Separar una copia**: `datos.separarUna(userId, linea)` (js/mi-coleccion/datos.js) con
+  `cantidad ≥ 2`: inserta en `user_collection` una línea igual con `cantidad: 1` (sin
+  `cambio` ni notas) y deja la otra en `cantidad − 1` y `cambio` como mucho eso; si eso
+  falla, borra la nueva. Sin cuenta, `separar(id)` de js/coleccion-local.js. Una tienda
+  no (su stock va aparte). En mi-coleccion.html, `#mcEdSeparar` (con
+  `#mcEdSepararTexto` y `#mcEdSepararBtn`) arriba de `#mcEdCopiaCampos`; lo pinta
+  `pintarSeparar(l, tuya)` (en `abrirEditor` y al guardar), y `separarCopia()` mete la
+  nueva (`meterLineaSinMirar`) y la abre en el editor.
+- **`senasHtml(f, { cuantas })`** (js/senas-copia.js): `.senas` con `.senas-iconos`
+  (aria-hidden: `banderaHtml`, `chapaDeGradeoHtml` o `chapaDeEstadoHtml`,
+  `chapaDeVersionHtml` si no es la normal, `×N`) y las señas en texto en `.sr-only` y en
+  el `title`. Lo usan el Mercado (personas y «Das…»), /carta (quién la da), Cruces y
+  Proponer.
+- **La gradeada en la miniatura** (migración 1599): `mercado_gradeadas(p_ids text[])`
+  (hasta 200) devuelve `card_id, gradeo`: de cada carta, la copia gradeada a cambio con
+  la nota más alta, con los filtros de `intercambios_de_carta` (cambio libre, sin
+  baneados, no tuyas). `gradeadasDe(ids)` (cambios.js) la pide en cada tanda del Mercado
+  (`pedirUna`) y `baldosaHtml` pinta `chapaDeGradeoHtml(f.gradeo, { clase:
+  'mc-merc-gradeo' })` abajo a la derecha de la foto. Sin la migración, sin chapa.
+
 ## Tanda 1598 — Compartir: lo primero, «Enviar»
 
 `js/compartir-hoja.js` (`abrirHojaCompartir`), una para toda la web:

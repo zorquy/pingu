@@ -33,6 +33,8 @@
     }
   ],
   "entradas": [
+    { "fecha": "2026-12-17", "tipo": "mejora", "texto": "Si tienes varias copias iguales de una carta, ahora puedes separar una para editarla sola: por ejemplo, gradear una en PSA y dejar la otra en raw.", "enlace": "/mi-coleccion" },
+    { "fecha": "2026-12-17", "tipo": "mejora", "texto": "En Deseos y cambios, las cartas gradeadas llevan su chapa (PSA en rojo) en la miniatura, y cada copia se ve con iconos: su bandera, su estado, su versión y su gradeo.", "enlace": "/mi-coleccion?ver=mercado" },
     { "fecha": "2026-12-17", "tipo": "mejora", "texto": "Compartir abre primero en «Enviar»: mandas tu resultado por WhatsApp, Telegram o la app que quieras, con su imagen apaisada y el enlace. Instagram y X siguen al lado. En el ordenador, «Enviar por WhatsApp» abre WhatsApp Web.", "enlace": "/retos" },
     { "fecha": "2026-12-17", "tipo": "arreglo", "texto": "Los posts de Instagram que colgaste sin portada ahora la cogen mejor. Y si Instagram no la da, en tu perfil tienes «Poner portada» para elegirla tú.", "enlace": "/creadores" },
     { "fecha": "2026-12-17", "tipo": "arreglo", "texto": "Las lecturas de las guías no se estaban contando. Ya se cuentan, y cada guía ha recuperado las visitas que tuvo antes.", "enlace": "/aprender" },

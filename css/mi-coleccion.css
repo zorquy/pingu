@@ -14931,3 +14931,11 @@ dialog[data-unico] [data-hoja] > h3 { display: none; }
    que ya das, verde como en /carta. Y nada de darla en modo tienda. */
 .mc-editor .mc-ficha-flotan .mc-ficha-doy[aria-pressed='true'] { background: var(--success); color: var(--bg); border-color: var(--success); }
 body[data-tienda] #mcEdDoy { display: none; }
+
+/* «Separar una copia» (1599): a lo ancho, encima de los campos que cambian todas. */
+.mc-ed-separar { flex: 1 1 100%; grid-column: 1 / -1; margin: 0; padding: var(--e-sm) var(--e-md); border-radius: var(--radius-sm); background: var(--ice); color: var(--text-mid); font-size: var(--t-sm); }
+.mc-ed-separar .link-btn { font-weight: 700; }
+
+/* La gradeada del Mercado (1599): su chapa de casa (PSA roja…) sobre la foto,
+   abajo a la derecha, como en el escaparate de una tienda. */
+.mc-merc-abrir .mc-merc-gradeo { position: absolute; right: var(--e-xs); bottom: var(--e-xs); z-index: 2; font-size: var(--t-xs); box-shadow: 0 2px 6px rgb(0 0 0 / 35%); }

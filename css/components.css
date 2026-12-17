@@ -3199,3 +3199,8 @@ body.portada-compacta .page-content {
 .creador-check-mini { display: inline-grid; width: 12px; height: 12px; margin-left: 2px; border-radius: 50%; background: var(--navy); color: var(--bg); vertical-align: -1px; place-items: center; }
 .creador-check-mini svg { width: 8px; height: 8px; }
 .creador-nombre-fin { white-space: nowrap; }
+/* Las señas de una copia con iconos (1599, js/senas-copia.js): bandera, estado o
+   gradeo, versión y cuántas, en una fila. */
+.senas, .senas-iconos { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--e-xs); vertical-align: middle; }
+.senas .chapa-estado, .senas .chapa-gradeo { font-size: var(--t-2xs); }
+.senas-n { color: var(--text-mid); font-size: var(--t-xs); font-weight: 700; }

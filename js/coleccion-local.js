@@ -55,6 +55,21 @@ export function anadir(linea, mercado = 'WEST', { almacen = almacenWeb(), ahora 
   return { ...puesta }
 }
 
+// Sacar UNA copia de una línea a la suya (1599, «una en raw y otra en PSA»): sin
+// juntarla con la igual, que es lo que haría `anadir`.
+export function separar(id, { almacen = almacenWeb(), ahora = new Date() } = {}) {
+  const todas = leer(almacen)
+  const l = todas.find((x) => x.id === id)
+  if (!l || (Number(l.cantidad) || 0) < 2) return null
+  l.cantidad = Number(l.cantidad) - 1
+  l.cambio = Math.min(Number(l.cambio) || 0, l.cantidad)
+  l.updated_at = ahora.toISOString()
+  const nueva = { ...l, id: idNueva(), cantidad: 1, cambio: 0, created_at: ahora.toISOString(), updated_at: ahora.toISOString() }
+  todas.push(nueva)
+  if (!escribir(todas, almacen)) throw new Error('Este navegador no deja guardar nada. Crea tu cuenta para apuntar tus cartas.')
+  return { queda: { ...l }, nueva: { ...nueva } }
+}
+
 export function actualizar(id, cambios, { almacen = almacenWeb(), ahora = new Date() } = {}) {
   const todas = leer(almacen)
   const l = todas.find((x) => x.id === id)

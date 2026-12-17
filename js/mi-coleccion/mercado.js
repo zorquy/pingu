@@ -11,7 +11,7 @@ import { banderaHtml } from '../precio-vista.js'
 import { euros, idiomaDe } from '../cardmarket.js'
 import { crecerDesde } from './gestos-ficha.js'
 import { entenderBusqueda } from './busqueda.js'
-import { mercado as pedirMercado, quienDaEsta, mercadoConTiendas } from './cambios.js'
+import { mercado as pedirMercado, quienDaEsta, mercadoConTiendas, gradeadasDe } from './cambios.js'
 import { supabase } from '../supabase.js'
 import { tiendasQueTienen, enTiendasHtml, fotosDeTiendas, engancharEnTiendas } from '../en-tiendas.js'
 import { senasDe, borradorDe } from './tablon.js'
@@ -23,6 +23,8 @@ import * as listasDeseo from './listas-deseo.js'
 import { lineaDeSetHtml } from './linea-set.js'
 import { segmentar } from './segmentado.js'
 import { porPagina, catalogoDe, elegirCatalogo, hastaDe, ordenDe, selectorDeCatalogoHtml, catalogoDelClic, catalogoALaBarra, listaQueCrece, listaDeDireccion } from './tramos.js'
+import { senasHtml } from '../senas-copia.js'
+import { chapaDeGradeoHtml } from '../gradeo-elegir.js'
 
 const $ = (id) => document.getElementById(id)
 // A un lado, encima de la rejilla, en cuanto no es un móvil (939).
@@ -109,6 +111,7 @@ function baldosaHtml(f) {
     <button type="button" class="mc-merc-abrir" data-merc-ficha="${escapeHtml(f.card_id)}" aria-label="${escapeHtml(`Ver quién da ${nombre}: ${quien.toLowerCase()}${tengo ? ` (tienes ${tengo})` : ''}`)}">
       <span class="mc-merc-foto"><span class="mc-carta-sinfoto">${escapeHtml(nombre)}</span>${escaneo ? `<img ${escaneo} alt="" width="245" height="342" loading="lazy" />` : ''}${tengo ? ctx.marcaDeTengo?.(tengo) || '' : ''}${personas || tiendas ? `<span class="mc-merc-chapas"><span class="mc-chapa-gente">${avataresHtml(f.gente || [], 3, buscanLoMio)}<span class="mc-merc-texto"><span class="mc-merc-largo">${corto}</span>${personas + tiendas}</span></span></span>` : ''}</span>
       ${chapa ? `<span class="mc-merc-chapa ${chapa.clase}">${chapa.texto}</span>` : ''}
+      ${f.gradeo ? chapaDeGradeoHtml(f.gradeo, { clase: 'mc-merc-gradeo' }) : ''}
     </button>
     <button type="button" class="mc-merc-corazon${busco ? ' puesto' : ''}" data-merc-quiero="${escapeHtml(f.card_id)}" aria-pressed="${busco}" aria-label="${escapeHtml(`${busco ? 'Ya buscas' : 'La quiero:'} ${nombre}`)}">${ICONOS_COLECCION.corazon(16)}</button>
     <span class="mc-merc-nombre">${escapeHtml(nombre)}</span>
@@ -172,6 +175,9 @@ async function pedirUna(m, desde, limite) {
     desde,
     quien: estado.quien,
   })).map((f) => ({ ...f, market: f.market || m }))
+  // Las gradeadas, con su chapa en la miniatura (1599).
+  const gradeadas = await gradeadasDe(filasM.map((f) => f.card_id)).catch(() => new Map())
+  for (const f of filasM) if (gradeadas.has(f.card_id)) f.gradeo = gradeadas.get(f.card_id)
   return filasM
 }
 async function pedirTanda(m, desde, limite) {
@@ -461,7 +467,7 @@ function personaHtml(p, carta, modo = 'da') {
   const reservada = p.copias.every((f) => f.reservada)
   const lineas = p.copias.map((f) => modo === 'busca'
     ? `<li>Busca ${f.idioma ? `en ${escapeHtml(idiomaDe(f.idioma).nombre.toLowerCase())}` : 'en cualquier idioma'}</li>`
-    : `<li>${banderaHtml(f.idioma || 'es')} ${escapeHtml(senasDe(f))}${Number(f.cambio) > 1 ? ` · ${Number(f.cambio)}` : ''}${f.reservada && !reservada ? ' <span class="mc-merf-reservada">Reservada</span>' : ''}</li>`).join('')
+    : `<li>${senasHtml(f, { cuantas: Number(f.cambio) })}${f.reservada && !reservada ? ' <span class="mc-merf-reservada">Reservada</span>' : ''}</li>`).join('')
   return `<li class="mc-merf-persona${suyas ? ' con-cruce' : ''}">
     <a class="mini-avatar${suyas ? ' cruce' : ''}" href="${escapeHtml(profileUrl(p))}" style="${avatarStyle(p)}">${p.avatar_url ? '' : escapeHtml(getInitial(nombre))}</a>
     <div class="mc-merf-quien">
@@ -537,7 +543,7 @@ function doyHtml(c) {
   const mias = (ctx.loQueDoy?.() || []).filter((l) => l.card_id === c.id)
   if (!mias.length) return ''
   const das = mias.reduce((n, l) => n + (Number(l.cambio) || 0), 0)
-  return `<p class="mc-merf-doy">${icons.refreshCw(15)}<span>Das ${das === 1 ? '1 copia' : `${das} copias`} · ${escapeHtml(mias.map((l) => senasDe(l)).join(' / '))}</span></p>`
+  return `<p class="mc-merf-doy">${icons.refreshCw(15)}<span>Das ${das === 1 ? '1 copia' : `${das} copias`}</span>${mias.map((l) => senasHtml(l)).join('')}</p>`
 }
 
 let gentePorCarta = new Map()
