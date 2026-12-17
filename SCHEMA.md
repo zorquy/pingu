@@ -55247,6 +55247,34 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1601 — La ficha completa de una carta, con su foto y sus ataques
+
+PINGU, con el Drampa del McDonald's 2024 (`2024sv-15`): el pop-up de Mi colección lo
+enseñaba bien y /carta salía con el dorso y «◯ 20» / «◯◯◯ 100+» sin nombre.
+
+- **Dos listas de columnas, dos cadenas.** /carta la pinta primero el servidor
+  (`netlify/edge-functions/meta-social.js`, `COLUMNAS_CARTA`), y esa lista no pedía
+  `image_tcggo` ni `tcg_sets.serie_id`. Sin `image_path`, `cadenaDeEscaneo` no podía montar
+  la ruta de TCGdex a mano ni usar TCGGO, y quedaba solo pokemontcg.io. El cliente pide
+  `COLUMNAS_FICHA` (js/carta-nucleo.js), que sí las lleva: por eso el pop-up iba bien.
+  Ahora las dos piden lo que la cadena usa. Si se toca una, se mira la otra.
+- **El dorso de pokemontcg.io.** Para una carta que no tiene, pokemontcg.io contesta 404
+  con una imagen de 640 × 892 (el dorso). El navegador la pinta y no salta `onerror`.
+  `esDorsoDePokemonTCG(img)` y `AL_CARGAR_SIN_DORSO` (js/escaneo-carta.js) la tratan como
+  fallo: `atributosDeEscaneo` y `atributosDeImagen` añaden un `onload` que llama al
+  `onerror` cuando la cadena lleva pokemontcg.io; `cargarImagen` (lienzo de compartir) la
+  rechaza; `probarCadena` (retos) salta a la siguiente.
+- **Ataques sin nombre.** TCGdex trae algunas cartas en español a medias. `faltanNombres`
+  y `completarNombres` (js/carta-detalle.js): los nombres (y el texto si falta) salen de
+  otro idioma, posición a posición y solo si las dos listas miden igual; si no cambia
+  nada, se devuelven los mismos arrays (así /carta no repinta para nada).
+  `detalleEnEspanol` pide el inglés cuando el español los trae sin nombre (lo usa también
+  la pasada `cartas-detalle`). Para las ya guardadas, `conNombresDeTCGdex` en js/carta.js
+  los coge al abrir la ficha.
+
+Pruebas: `test-tanda-1601.mjs` (lo puro, las columnas del servidor, el dorso en <img>,
+lienzo y `probarCadena`, y /carta con una carta guardada sin nombres).
+
 ## Tanda 1600 — /noticias sin banda, y filas completas
 
 - **Sin banda**: `.noticias-cabecera` (con el h1 «Noticias de Pokémon TCG» y su lema)

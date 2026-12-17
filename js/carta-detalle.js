@@ -58,12 +58,49 @@ export function urlDeCartaEnIdioma(cardId, idioma) {
   return `${API}/${idioma}/cards/${encodeURIComponent(cardId)}`
 }
 
+// Ataques y habilidades sin nombre (1601): TCGdex trae algunas cartas en español a
+// medias —el coste y el daño, pero no el nombre— (el Drampa del McDonald's 2024), y la
+// ficha pintaba «◯ 20» sin decir qué ataque era. El nombre se coge de otro idioma,
+// posición a posición, y solo si las dos listas tienen el mismo largo.
+const MOVIMIENTOS = ['attacks', 'abilities']
+const sinNombre = (m) => !String(m?.name ?? '').trim()
+
+export function faltanNombres(fila) {
+  return MOVIMIENTOS.some((k) => Array.isArray(fila?.[k]) && fila[k].some(sinNombre))
+}
+
+export function completarNombres(fila, otra) {
+  if (!fila || !otra) return fila
+  const lista = { ...fila }
+  for (const k of MOVIMIENTOS) {
+    const mios = fila[k]
+    const suyos = otra[k]
+    if (!Array.isArray(mios) || !Array.isArray(suyos) || mios.length !== suyos.length) continue
+    const nuevos = mios.map((m, i) => {
+      const s = suyos[i]
+      if (!sinNombre(m) || sinNombre(s)) return m
+      return { ...m, name: String(s.name).trim(), ...(m?.effect || !s?.effect ? {} : { effect: s.effect }) }
+    })
+    if (nuevos.some((m, i) => m !== mios[i])) lista[k] = nuevos
+  }
+  return lista
+}
+
 export async function detalleEnEspanol(cardId, pedir, idiomas = IDIOMAS_DE_FICHA) {
   for (const idioma of idiomas) {
     const carta = await pedir(urlDeCartaEnIdioma(cardId, idioma))
     if (!carta) continue
-    const fila = detalleDeCarta(carta)
+    let fila = detalleDeCarta(carta)
     if (!fila) continue
+    if (idioma !== 'en' && faltanNombres(fila)) {
+      let en = null
+      try {
+        en = await pedir(urlDeCartaEnIdioma(cardId, 'en'))
+      } catch {
+        // sin el inglés se queda como venía
+      }
+      if (en) fila = completarNombres(fila, detalleDeCarta(en))
+    }
     const nombre = typeof carta.name === 'string' && carta.name.trim() ? carta.name.trim() : null
     return { fila, idioma, nombre }
   }

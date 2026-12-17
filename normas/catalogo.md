@@ -541,6 +541,14 @@
   nada apunta a `tcg_cards`, así que las líneas de colección de una carta
   borrada se quedan HUÉRFANAS sin error — por eso se reapuntan antes, y la
   que no tiene a dónde ir no se borra.
+- **pokemontcg.io no da error cuando no tiene una carta** (tanda 1601): contesta 404
+  CON el dorso (640 × 892) y el navegador lo pinta. Toda <img> o lienzo que use la
+  cadena va por `atributosDeEscaneo` / `cargarImagen` / `probarCadena`, que lo cuentan
+  como fallo; no montes otra carga suelta. Y **el servidor y el cliente piden las mismas
+  columnas para la foto** (`COLUMNAS_CARTA` en meta-social.js y `COLUMNAS_FICHA`): el
+  Drampa del McDonald's 2024 salía con el dorso en /carta porque el servidor no pedía
+  `image_tcggo` ni `serie_id`. Los ataques sin nombre de TCGdex en español se completan
+  con el inglés (`completarNombres`).
 - **La cadena de escaneos va TCGdex → TCGGO → Scrydex → Limitless →
   pokemontcg** (tanda 660; Scrydex iba primero desde la 509 y se dio de
   baja en la 641). Una fuente que ya no se paga no va delante de las que

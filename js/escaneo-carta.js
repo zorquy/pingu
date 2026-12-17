@@ -22,6 +22,15 @@ export function imagenDeLimitless(set, numero, tamanio = 'SM') {
 
 const POKEMONTCG = 'https://images.pokemontcg.io'
 
+// pokemontcg.io no da error cuando no tiene una carta (1601): contesta 404 CON una
+// imagen, el dorso de 640 × 892, y el navegador la pinta como si fuera la carta. Así
+// salía el Drampa del McDonald's 2024 en /carta. Esa imagen se trata como un fallo.
+export function esDorsoDePokemonTCG(img) {
+  return Boolean(img && img.naturalWidth === 640 && img.naturalHeight === 892 && /images\.pokemontcg\.io/.test(img.currentSrc || img.src || ''))
+}
+export const AL_CARGAR_SIN_DORSO =
+  "if(this.naturalWidth===640&&this.naturalHeight===892&&/images\\.pokemontcg\\.io/.test(this.currentSrc||this.src)&&this.onerror)this.onerror()"
+
 const MCDONALDS = /^(\d{4})(swsh|sv|sm|xy|bw)$/i
 
 export function setDePokemonTCG(setId) {
@@ -81,5 +90,6 @@ export function atributosDeEscaneo(cadena, alAgotarse = 'this.remove()') {
     "var r=(this.dataset.respaldos||'').split(' ').filter(Boolean);" +
     "if(r.length){this.src=r.shift();this.dataset.respaldos=r.join(' ')}" +
     `else{${alAgotarse}}`
-  return `src="${primera}"${resto.length ? ` data-respaldos="${resto.join(' ')}"` : ''} onerror="${salto}"`
+  const dorso = cadena.some((u) => u.startsWith(POKEMONTCG)) ? ` onload="${AL_CARGAR_SIN_DORSO}"` : ''
+  return `src="${primera}"${resto.length ? ` data-respaldos="${resto.join(' ')}"` : ''} onerror="${salto}"${dorso}`
 }

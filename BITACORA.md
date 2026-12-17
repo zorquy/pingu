@@ -4,6 +4,28 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-17 (839) — PINGU-Claude (1601 — La ficha completa de una carta, con su foto y sus ataques)
+
+**Hecho**: lo vio PINGU con el Drampa del McDonald's 2024: en el pop-up de Mi colección
+salía bien, y en la ficha completa (/carta) salía el dorso y los ataques sin nombre.
+- La foto: el servidor pintaba /carta pidiendo menos columnas que el cliente (sin
+  `image_tcggo` ni el `serie_id` del set), así que su cadena se quedaba solo con
+  pokemontcg.io. Y pokemontcg.io, cuando no tiene una carta, contesta 404 CON una imagen
+  (el dorso de 640 × 892), que el navegador pinta sin dar error. Ahora el servidor pide
+  esas dos columnas, y el dorso cuenta como fallo en toda <img> de cadena, en el lienzo
+  de compartir y en `probarCadena`.
+- Los ataques: TCGdex trae esa carta en español con coste y daño pero sin nombre. Al
+  buscar el detalle, los nombres que faltan salen del inglés (posición a posición, si
+  las dos listas miden igual); y las que ya se guardaron así los cogen al abrir /carta.
+
+**Ficheros**: netlify/edge-functions/meta-social.js, js/escaneo-carta.js,
+js/imagen-carta.js, js/imagen-compartir.js, js/reto-fotos.js, js/carta-detalle.js,
+js/carta.js, SCHEMA.md, novedades.json, normas/catalogo.md. En `pruebas`:
+test-tanda-1601.mjs.
+
+**Pendiente**: las cartas que ya están guardadas sin nombre en la base se arreglan al
+pintarse, no en la base (la pasada de detalle las coge con nombre si se vuelven a pedir).
+
 ## 2026-12-17 (838) — PINGU-Claude (1600 — /noticias sin banda, y filas completas)
 
 **Hecho**: lo pidió PINGU. /noticias empieza directamente por la última noticia: fuera

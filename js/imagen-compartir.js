@@ -1,10 +1,12 @@
+import { esDorsoDePokemonTCG } from './escaneo-carta.js'
 import { showToast } from './toast.js'
 
 export function cargarImagen(url) {
   return new Promise((resolve, reject) => {
     const img = new Image()
     img.crossOrigin = 'anonymous'
-    img.onload = () => resolve(img)
+    // El dorso de pokemontcg.io llega como imagen buena (1601): se cuenta como fallo.
+    img.onload = () => (esDorsoDePokemonTCG(img) ? reject(new Error('dorso')) : resolve(img))
     img.onerror = () => reject(new Error('no carga'))
     img.src = url
   })

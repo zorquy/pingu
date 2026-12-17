@@ -1,6 +1,6 @@
 import { letraDeEnergia } from './constructor/nucleo.js'
 export { imagenDeLimitless } from './escaneo-carta.js'
-import { imagenDeLimitless } from './escaneo-carta.js'
+import { imagenDeLimitless, AL_CARGAR_SIN_DORSO } from './escaneo-carta.js'
 
 // Las ocho letras de las básicas, que son las de los ficheros.
 export const LETRAS_DE_ENERGIA = ['G', 'R', 'W', 'L', 'P', 'F', 'D', 'M']
@@ -63,5 +63,6 @@ const SALTO =
 export function atributosDeImagen(cadena) {
   const [primera, ...resto] = cadena
   if (!primera) return null
-  return `src="${primera}"${resto.length ? ` data-respaldos="${resto.join(' ')}"` : ''} onerror="${SALTO}"`
+  const dorso = cadena.some((u) => /images\.pokemontcg\.io/.test(u)) ? ` onload="${AL_CARGAR_SIN_DORSO}"` : ''
+  return `src="${primera}"${resto.length ? ` data-respaldos="${resto.join(' ')}"` : ''} onerror="${SALTO}"${dorso}`
 }

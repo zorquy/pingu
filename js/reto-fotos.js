@@ -1,4 +1,4 @@
-import { cadenaDeEscaneo } from './escaneo-carta.js'
+import { cadenaDeEscaneo, esDorsoDePokemonTCG } from './escaneo-carta.js'
 
 export const TEXTO_SIN_FOTO = 'Una de las cartas de hoy no tiene foto y la estamos cambiando. Vuelve en un rato.'
 
@@ -11,8 +11,8 @@ export function probarCadena(cadena, ms = 6000) {
     const acabar = (r) => { if (!hecho) { hecho = true; clearTimeout(reloj); fin(r) } }
     const reloj = setTimeout(() => acabar('tarde'), ms)
     const img = new Image()
-    img.onload = () => acabar(img.naturalWidth > 0 ? 'ok' : 'falla')
     img.onerror = () => { i++; if (i < cadena.length) img.src = cadena[i]; else acabar('falla') }
+    img.onload = () => (esDorsoDePokemonTCG(img) ? img.onerror() : acabar(img.naturalWidth > 0 ? 'ok' : 'falla'))
     img.src = cadena[0]
   })
 }

@@ -1,6 +1,6 @@
 import { supabase } from './supabase.js'
 import { esDelTCG } from './catalogo-series.js'
-import { detalleEnEspanol, IDIOMAS_DE_FICHA } from './carta-detalle.js'
+import { detalleEnEspanol, IDIOMAS_DE_FICHA, faltanNombres, completarNombres, detalleDeCarta, urlDeCartaEnIdioma } from './carta-detalle.js'
 import { legalidadDeCarta, marcasLegales } from './carta-legalidad.js'
 import { logClientError } from './error-log.js'
 // El precio de Cardmarket y «Añadir a mi colección» (tanda 365).
@@ -59,7 +59,9 @@ async function cargar() {
     .in('name_key', clavesDeJuego(carta))
   const juego = unirJuego(juegoFilas)
 
-  const completa = carta.detalle_at ? carta : await conDetalleDeTCGdex(carta)
+  let completa = carta.detalle_at ? carta : await conDetalleDeTCGdex(carta)
+  // Las que ya se guardaron con los ataques sin nombre (1601) los cogen del inglés al abrirlas.
+  if (faltanNombres(completa)) completa = await conNombresDeTCGdex(completa)
 
   const ley = await legalidadDeCarta(completa)
   const mejorQueLoPintado = completa !== carta
@@ -112,6 +114,19 @@ async function conDetalleDeTCGdex(carta, idiomas = undefined) {
     mezcla.detalle_lang = encontrado.idioma
     mezcla.detalle_at = carta.detalle_at || new Date().toISOString()
     return mezcla
+  } catch {
+    return carta
+  }
+}
+
+async function conNombresDeTCGdex(carta) {
+  try {
+    const res = await fetch(urlDeCartaEnIdioma(carta.id, 'en'), { headers: { Accept: 'application/json' } })
+    if (!res.ok) return carta
+    const otra = detalleDeCarta(await res.json())
+    const lista = completarNombres(carta, otra)
+    // Si el inglés tampoco los tiene, la misma carta: así no se repinta para nada.
+    return lista.attacks === carta.attacks && lista.abilities === carta.abilities ? carta : lista
   } catch {
     return carta
   }
