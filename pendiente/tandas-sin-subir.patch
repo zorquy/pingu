@@ -1,7 +1,7 @@
 From 0a126df9b9643a7f13d74d2ac25979c9f4215982 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 17 Dec 2026 09:03:51 +0000
-Subject: [PATCH] 1600: /noticias sin banda, y debajo de la grande filas
+Subject: [PATCH 1/2] 1600: /noticias sin banda, y debajo de la grande filas
  completas
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -254,6 +254,347 @@ index c3746a83..f8598a66 100644
      { "fecha": "2026-12-17", "tipo": "mejora", "texto": "Si tienes varias copias iguales de una carta, ahora puedes separar una para editarla sola: por ejemplo, gradear una en PSA y dejar la otra en raw.", "enlace": "/mi-coleccion" },
      { "fecha": "2026-12-17", "tipo": "mejora", "texto": "En Deseos y cambios, las cartas gradeadas llevan su chapa (PSA en rojo) en la miniatura, y cada copia se ve con iconos: su bandera, su estado, su versión y su gradeo.", "enlace": "/mi-coleccion?ver=mercado" },
      { "fecha": "2026-12-17", "tipo": "mejora", "texto": "Compartir abre primero en «Enviar»: mandas tu resultado por WhatsApp, Telegram o la app que quieras, con su imagen apaisada y el enlace. Instagram y X siguen al lado. En el ordenador, «Enviar por WhatsApp» abre WhatsApp Web.", "enlace": "/retos" },
+-- 
+2.43.0
+
+
+From 6ab3547ce4ff13ce15c138721e2b15d71bf956ed Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 17 Dec 2026 09:23:31 +0000
+Subject: [PATCH 2/2] 1601: la ficha completa de una carta, con su foto y sus
+ ataques
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+El servidor pide image_tcggo y serie_id como el cliente; el dorso de
+pokemontcg.io (404 con imagen) cuenta como fallo; los ataques sin nombre
+de TCGdex en español se completan con el inglés.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                           | 22 +++++++++++++++
+ SCHEMA.md                             | 28 +++++++++++++++++++
+ js/carta-detalle.js                   | 39 ++++++++++++++++++++++++++-
+ js/carta.js                           | 19 +++++++++++--
+ js/escaneo-carta.js                   | 12 ++++++++-
+ js/imagen-carta.js                    |  5 ++--
+ js/imagen-compartir.js                |  4 ++-
+ js/reto-fotos.js                      |  4 +--
+ netlify/edge-functions/meta-social.js |  7 +++--
+ normas/catalogo.md                    |  8 ++++++
+ novedades.json                        |  1 +
+ 11 files changed, 138 insertions(+), 11 deletions(-)
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 6594e33c..e99452bf 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,28 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-17 (839) — PINGU-Claude (1601 — La ficha completa de una carta, con su foto y sus ataques)
++
++**Hecho**: lo vio PINGU con el Drampa del McDonald's 2024: en el pop-up de Mi colección
++salía bien, y en la ficha completa (/carta) salía el dorso y los ataques sin nombre.
++- La foto: el servidor pintaba /carta pidiendo menos columnas que el cliente (sin
++  `image_tcggo` ni el `serie_id` del set), así que su cadena se quedaba solo con
++  pokemontcg.io. Y pokemontcg.io, cuando no tiene una carta, contesta 404 CON una imagen
++  (el dorso de 640 × 892), que el navegador pinta sin dar error. Ahora el servidor pide
++  esas dos columnas, y el dorso cuenta como fallo en toda <img> de cadena, en el lienzo
++  de compartir y en `probarCadena`.
++- Los ataques: TCGdex trae esa carta en español con coste y daño pero sin nombre. Al
++  buscar el detalle, los nombres que faltan salen del inglés (posición a posición, si
++  las dos listas miden igual); y las que ya se guardaron así los cogen al abrir /carta.
++
++**Ficheros**: netlify/edge-functions/meta-social.js, js/escaneo-carta.js,
++js/imagen-carta.js, js/imagen-compartir.js, js/reto-fotos.js, js/carta-detalle.js,
++js/carta.js, SCHEMA.md, novedades.json, normas/catalogo.md. En `pruebas`:
++test-tanda-1601.mjs.
++
++**Pendiente**: las cartas que ya están guardadas sin nombre en la base se arreglan al
++pintarse, no en la base (la pasada de detalle las coge con nombre si se vuelven a pedir).
++
+ ## 2026-12-17 (838) — PINGU-Claude (1600 — /noticias sin banda, y filas completas)
+ 
+ **Hecho**: lo pidió PINGU. /noticias empieza directamente por la última noticia: fuera
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 4f5cda91..0fc28118 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55247,6 +55247,34 @@ jugadores con la migración 1438 en el PostgreSQL local.
+ - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
+   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
+ 
++## Tanda 1601 — La ficha completa de una carta, con su foto y sus ataques
++
++PINGU, con el Drampa del McDonald's 2024 (`2024sv-15`): el pop-up de Mi colección lo
++enseñaba bien y /carta salía con el dorso y «◯ 20» / «◯◯◯ 100+» sin nombre.
++
++- **Dos listas de columnas, dos cadenas.** /carta la pinta primero el servidor
++  (`netlify/edge-functions/meta-social.js`, `COLUMNAS_CARTA`), y esa lista no pedía
++  `image_tcggo` ni `tcg_sets.serie_id`. Sin `image_path`, `cadenaDeEscaneo` no podía montar
++  la ruta de TCGdex a mano ni usar TCGGO, y quedaba solo pokemontcg.io. El cliente pide
++  `COLUMNAS_FICHA` (js/carta-nucleo.js), que sí las lleva: por eso el pop-up iba bien.
++  Ahora las dos piden lo que la cadena usa. Si se toca una, se mira la otra.
++- **El dorso de pokemontcg.io.** Para una carta que no tiene, pokemontcg.io contesta 404
++  con una imagen de 640 × 892 (el dorso). El navegador la pinta y no salta `onerror`.
++  `esDorsoDePokemonTCG(img)` y `AL_CARGAR_SIN_DORSO` (js/escaneo-carta.js) la tratan como
++  fallo: `atributosDeEscaneo` y `atributosDeImagen` añaden un `onload` que llama al
++  `onerror` cuando la cadena lleva pokemontcg.io; `cargarImagen` (lienzo de compartir) la
++  rechaza; `probarCadena` (retos) salta a la siguiente.
++- **Ataques sin nombre.** TCGdex trae algunas cartas en español a medias. `faltanNombres`
++  y `completarNombres` (js/carta-detalle.js): los nombres (y el texto si falta) salen de
++  otro idioma, posición a posición y solo si las dos listas miden igual; si no cambia
++  nada, se devuelven los mismos arrays (así /carta no repinta para nada).
++  `detalleEnEspanol` pide el inglés cuando el español los trae sin nombre (lo usa también
++  la pasada `cartas-detalle`). Para las ya guardadas, `conNombresDeTCGdex` en js/carta.js
++  los coge al abrir la ficha.
++
++Pruebas: `test-tanda-1601.mjs` (lo puro, las columnas del servidor, el dorso en <img>,
++lienzo y `probarCadena`, y /carta con una carta guardada sin nombres).
++
+ ## Tanda 1600 — /noticias sin banda, y filas completas
+ 
+ - **Sin banda**: `.noticias-cabecera` (con el h1 «Noticias de Pokémon TCG» y su lema)
+diff --git a/js/carta-detalle.js b/js/carta-detalle.js
+index 529cd85a..42758aec 100644
+--- a/js/carta-detalle.js
++++ b/js/carta-detalle.js
+@@ -58,12 +58,49 @@ export function urlDeCartaEnIdioma(cardId, idioma) {
+   return `${API}/${idioma}/cards/${encodeURIComponent(cardId)}`
+ }
+ 
++// Ataques y habilidades sin nombre (1601): TCGdex trae algunas cartas en español a
++// medias —el coste y el daño, pero no el nombre— (el Drampa del McDonald's 2024), y la
++// ficha pintaba «◯ 20» sin decir qué ataque era. El nombre se coge de otro idioma,
++// posición a posición, y solo si las dos listas tienen el mismo largo.
++const MOVIMIENTOS = ['attacks', 'abilities']
++const sinNombre = (m) => !String(m?.name ?? '').trim()
++
++export function faltanNombres(fila) {
++  return MOVIMIENTOS.some((k) => Array.isArray(fila?.[k]) && fila[k].some(sinNombre))
++}
++
++export function completarNombres(fila, otra) {
++  if (!fila || !otra) return fila
++  const lista = { ...fila }
++  for (const k of MOVIMIENTOS) {
++    const mios = fila[k]
++    const suyos = otra[k]
++    if (!Array.isArray(mios) || !Array.isArray(suyos) || mios.length !== suyos.length) continue
++    const nuevos = mios.map((m, i) => {
++      const s = suyos[i]
++      if (!sinNombre(m) || sinNombre(s)) return m
++      return { ...m, name: String(s.name).trim(), ...(m?.effect || !s?.effect ? {} : { effect: s.effect }) }
++    })
++    if (nuevos.some((m, i) => m !== mios[i])) lista[k] = nuevos
++  }
++  return lista
++}
++
+ export async function detalleEnEspanol(cardId, pedir, idiomas = IDIOMAS_DE_FICHA) {
+   for (const idioma of idiomas) {
+     const carta = await pedir(urlDeCartaEnIdioma(cardId, idioma))
+     if (!carta) continue
+-    const fila = detalleDeCarta(carta)
++    let fila = detalleDeCarta(carta)
+     if (!fila) continue
++    if (idioma !== 'en' && faltanNombres(fila)) {
++      let en = null
++      try {
++        en = await pedir(urlDeCartaEnIdioma(cardId, 'en'))
++      } catch {
++        // sin el inglés se queda como venía
++      }
++      if (en) fila = completarNombres(fila, detalleDeCarta(en))
++    }
+     const nombre = typeof carta.name === 'string' && carta.name.trim() ? carta.name.trim() : null
+     return { fila, idioma, nombre }
+   }
+diff --git a/js/carta.js b/js/carta.js
+index f7f1616d..a78b27df 100644
+--- a/js/carta.js
++++ b/js/carta.js
+@@ -1,6 +1,6 @@
+ import { supabase } from './supabase.js'
+ import { esDelTCG } from './catalogo-series.js'
+-import { detalleEnEspanol, IDIOMAS_DE_FICHA } from './carta-detalle.js'
++import { detalleEnEspanol, IDIOMAS_DE_FICHA, faltanNombres, completarNombres, detalleDeCarta, urlDeCartaEnIdioma } from './carta-detalle.js'
+ import { legalidadDeCarta, marcasLegales } from './carta-legalidad.js'
+ import { logClientError } from './error-log.js'
+ // El precio de Cardmarket y «Añadir a mi colección» (tanda 365).
+@@ -59,7 +59,9 @@ async function cargar() {
+     .in('name_key', clavesDeJuego(carta))
+   const juego = unirJuego(juegoFilas)
+ 
+-  const completa = carta.detalle_at ? carta : await conDetalleDeTCGdex(carta)
++  let completa = carta.detalle_at ? carta : await conDetalleDeTCGdex(carta)
++  // Las que ya se guardaron con los ataques sin nombre (1601) los cogen del inglés al abrirlas.
++  if (faltanNombres(completa)) completa = await conNombresDeTCGdex(completa)
+ 
+   const ley = await legalidadDeCarta(completa)
+   const mejorQueLoPintado = completa !== carta
+@@ -117,6 +119,19 @@ async function conDetalleDeTCGdex(carta, idiomas = undefined) {
+   }
+ }
+ 
++async function conNombresDeTCGdex(carta) {
++  try {
++    const res = await fetch(urlDeCartaEnIdioma(carta.id, 'en'), { headers: { Accept: 'application/json' } })
++    if (!res.ok) return carta
++    const otra = detalleDeCarta(await res.json())
++    const lista = completarNombres(carta, otra)
++    // Si el inglés tampoco los tiene, la misma carta: así no se repinta para nada.
++    return lista.attacks === carta.attacks && lista.abilities === carta.abilities ? carta : lista
++  } catch {
++    return carta
++  }
++}
++
+ function pintar(carta, set, play = null, legalidad = null, repintarIgual = false) {
+   // Para «Lo último que has visto» de /buscar (1504).
+   apuntarVisto({ tipo: 'carta', id: carta.id })
+diff --git a/js/escaneo-carta.js b/js/escaneo-carta.js
+index b7b63eee..1d7977f5 100644
+--- a/js/escaneo-carta.js
++++ b/js/escaneo-carta.js
+@@ -22,6 +22,15 @@ export function imagenDeLimitless(set, numero, tamanio = 'SM') {
+ 
+ const POKEMONTCG = 'https://images.pokemontcg.io'
+ 
++// pokemontcg.io no da error cuando no tiene una carta (1601): contesta 404 CON una
++// imagen, el dorso de 640 × 892, y el navegador la pinta como si fuera la carta. Así
++// salía el Drampa del McDonald's 2024 en /carta. Esa imagen se trata como un fallo.
++export function esDorsoDePokemonTCG(img) {
++  return Boolean(img && img.naturalWidth === 640 && img.naturalHeight === 892 && /images\.pokemontcg\.io/.test(img.currentSrc || img.src || ''))
++}
++export const AL_CARGAR_SIN_DORSO =
++  "if(this.naturalWidth===640&&this.naturalHeight===892&&/images\\.pokemontcg\\.io/.test(this.currentSrc||this.src)&&this.onerror)this.onerror()"
++
+ const MCDONALDS = /^(\d{4})(swsh|sv|sm|xy|bw)$/i
+ 
+ export function setDePokemonTCG(setId) {
+@@ -81,5 +90,6 @@ export function atributosDeEscaneo(cadena, alAgotarse = 'this.remove()') {
+     "var r=(this.dataset.respaldos||'').split(' ').filter(Boolean);" +
+     "if(r.length){this.src=r.shift();this.dataset.respaldos=r.join(' ')}" +
+     `else{${alAgotarse}}`
+-  return `src="${primera}"${resto.length ? ` data-respaldos="${resto.join(' ')}"` : ''} onerror="${salto}"`
++  const dorso = cadena.some((u) => u.startsWith(POKEMONTCG)) ? ` onload="${AL_CARGAR_SIN_DORSO}"` : ''
++  return `src="${primera}"${resto.length ? ` data-respaldos="${resto.join(' ')}"` : ''} onerror="${salto}"${dorso}`
+ }
+diff --git a/js/imagen-carta.js b/js/imagen-carta.js
+index 946bee44..04f8c7b9 100644
+--- a/js/imagen-carta.js
++++ b/js/imagen-carta.js
+@@ -1,6 +1,6 @@
+ import { letraDeEnergia } from './constructor/nucleo.js'
+ export { imagenDeLimitless } from './escaneo-carta.js'
+-import { imagenDeLimitless } from './escaneo-carta.js'
++import { imagenDeLimitless, AL_CARGAR_SIN_DORSO } from './escaneo-carta.js'
+ 
+ // Las ocho letras de las básicas, que son las de los ficheros.
+ export const LETRAS_DE_ENERGIA = ['G', 'R', 'W', 'L', 'P', 'F', 'D', 'M']
+@@ -63,5 +63,6 @@ const SALTO =
+ export function atributosDeImagen(cadena) {
+   const [primera, ...resto] = cadena
+   if (!primera) return null
+-  return `src="${primera}"${resto.length ? ` data-respaldos="${resto.join(' ')}"` : ''} onerror="${SALTO}"`
++  const dorso = cadena.some((u) => /images\.pokemontcg\.io/.test(u)) ? ` onload="${AL_CARGAR_SIN_DORSO}"` : ''
++  return `src="${primera}"${resto.length ? ` data-respaldos="${resto.join(' ')}"` : ''} onerror="${SALTO}"${dorso}`
+ }
+diff --git a/js/imagen-compartir.js b/js/imagen-compartir.js
+index 05911704..78c78a04 100644
+--- a/js/imagen-compartir.js
++++ b/js/imagen-compartir.js
+@@ -1,10 +1,12 @@
++import { esDorsoDePokemonTCG } from './escaneo-carta.js'
+ import { showToast } from './toast.js'
+ 
+ export function cargarImagen(url) {
+   return new Promise((resolve, reject) => {
+     const img = new Image()
+     img.crossOrigin = 'anonymous'
+-    img.onload = () => resolve(img)
++    // El dorso de pokemontcg.io llega como imagen buena (1601): se cuenta como fallo.
++    img.onload = () => (esDorsoDePokemonTCG(img) ? reject(new Error('dorso')) : resolve(img))
+     img.onerror = () => reject(new Error('no carga'))
+     img.src = url
+   })
+diff --git a/js/reto-fotos.js b/js/reto-fotos.js
+index c671242c..06f013f5 100644
+--- a/js/reto-fotos.js
++++ b/js/reto-fotos.js
+@@ -1,4 +1,4 @@
+-import { cadenaDeEscaneo } from './escaneo-carta.js'
++import { cadenaDeEscaneo, esDorsoDePokemonTCG } from './escaneo-carta.js'
+ 
+ export const TEXTO_SIN_FOTO = 'Una de las cartas de hoy no tiene foto y la estamos cambiando. Vuelve en un rato.'
+ 
+@@ -11,8 +11,8 @@ export function probarCadena(cadena, ms = 6000) {
+     const acabar = (r) => { if (!hecho) { hecho = true; clearTimeout(reloj); fin(r) } }
+     const reloj = setTimeout(() => acabar('tarde'), ms)
+     const img = new Image()
+-    img.onload = () => acabar(img.naturalWidth > 0 ? 'ok' : 'falla')
+     img.onerror = () => { i++; if (i < cadena.length) img.src = cadena[i]; else acabar('falla') }
++    img.onload = () => (esDorsoDePokemonTCG(img) ? img.onerror() : acabar(img.naturalWidth > 0 ? 'ok' : 'falla'))
+     img.src = cadena[0]
+   })
+ }
+diff --git a/netlify/edge-functions/meta-social.js b/netlify/edge-functions/meta-social.js
+index 9a01aaea..bdb13b2e 100644
+--- a/netlify/edge-functions/meta-social.js
++++ b/netlify/edge-functions/meta-social.js
+@@ -1075,11 +1075,14 @@ async function metaDeTorneo(url) {
+ // etiquetas: una ficha de carta se comparte poco y se busca mucho. Por
+ // eso pinta el núcleo entero en el servidor y por eso decide aquí si la
+ // página merece salir en Google.
++// image_tcggo y serie_id (1601): sin ellas la cadena de la foto se quedaba solo con
++// pokemontcg.io, que para las cartas que no tiene da un dorso, y así salía el Drampa
++// del McDonald's 2024. Son las mismas que usa la foto en el cliente (COLUMNAS_FICHA).
+ const COLUMNAS_CARTA =
+-  'id,market,set_id,local_id,name,name_es,name_key,name_en,image_path,image_scrydex,category,rarity,rarity_en,types,hp,illustrator,' +
++  'id,market,set_id,local_id,name,name_es,name_key,name_en,image_path,image_scrydex,image_tcggo,category,rarity,rarity_en,types,hp,illustrator,' +
+   'stage,evolve_from,retreat,attacks,abilities,weaknesses,resistances,' +
+   'trainer_type,energy_type,suffix,description,regulation_mark,detalle_at,' +
+-  'tcg_sets(id,name,name_en,serie_name_en,release_date,card_count_official,card_count_total,tcg_online_code)'
++  'tcg_sets(id,name,name_en,serie_id,serie_name_en,release_date,card_count_official,card_count_total,tcg_online_code)'
+ 
+ // Lo que `nucleoDeCarta` necesita para decir si una carta se puede
+ // jugar: las marcas legales de la temporada y si hay una reimpresión
+diff --git a/normas/catalogo.md b/normas/catalogo.md
+index 0ab9f12b..266ec558 100644
+--- a/normas/catalogo.md
++++ b/normas/catalogo.md
+@@ -541,6 +541,14 @@
+   nada apunta a `tcg_cards`, así que las líneas de colección de una carta
+   borrada se quedan HUÉRFANAS sin error — por eso se reapuntan antes, y la
+   que no tiene a dónde ir no se borra.
++- **pokemontcg.io no da error cuando no tiene una carta** (tanda 1601): contesta 404
++  CON el dorso (640 × 892) y el navegador lo pinta. Toda <img> o lienzo que use la
++  cadena va por `atributosDeEscaneo` / `cargarImagen` / `probarCadena`, que lo cuentan
++  como fallo; no montes otra carga suelta. Y **el servidor y el cliente piden las mismas
++  columnas para la foto** (`COLUMNAS_CARTA` en meta-social.js y `COLUMNAS_FICHA`): el
++  Drampa del McDonald's 2024 salía con el dorso en /carta porque el servidor no pedía
++  `image_tcggo` ni `serie_id`. Los ataques sin nombre de TCGdex en español se completan
++  con el inglés (`completarNombres`).
+ - **La cadena de escaneos va TCGdex → TCGGO → Scrydex → Limitless →
+   pokemontcg** (tanda 660; Scrydex iba primero desde la 509 y se dio de
+   baja en la 641). Una fuente que ya no se paga no va delante de las que
+diff --git a/novedades.json b/novedades.json
+index f8598a66..013d4d07 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,7 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2026-12-17", "tipo": "arreglo", "texto": "La ficha completa de algunas cartas (como las del McDonald's) salía con el dorso en vez de la carta y con los ataques sin nombre. Ya sale con su foto y sus ataques.", "enlace": "/carta.html?id=2024sv-15" },
+     { "fecha": "2026-12-17", "tipo": "mejora", "texto": "Noticias, más limpia: arriba directamente la última noticia, y debajo las anteriores en filas completas, sin ninguna suelta.", "enlace": "/noticias" },
+     { "fecha": "2026-12-17", "tipo": "mejora", "texto": "Si tienes varias copias iguales de una carta, ahora puedes separar una para editarla sola: por ejemplo, gradear una en PSA y dejar la otra en raw.", "enlace": "/mi-coleccion" },
+     { "fecha": "2026-12-17", "tipo": "mejora", "texto": "En Deseos y cambios, las cartas gradeadas llevan su chapa (PSA en rojo) en la miniatura, y cada copia se ve con iconos: su bandera, su estado, su versión y su gradeo.", "enlace": "/mi-coleccion?ver=mercado" },
 -- 
 2.43.0
 
