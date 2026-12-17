@@ -198,3 +198,6 @@
 /* El precio y las banderas de sus idiomas en una línea (1584), como en el Mercado. */
 .pc-carta-fila { display: flex; align-items: center; gap: var(--e-xs); min-width: 0; }
 .pc-carta-idiomas { display: inline-flex; gap: 2px; flex: none; }
+/* Las señas con iconos (1603): una línea, sin partirse, como antes el texto. */
+.pc-carta-senas.senas { display: flex; flex-wrap: nowrap; min-height: 20px; }
+.pc-carta-senas .senas-iconos { flex-wrap: nowrap; }

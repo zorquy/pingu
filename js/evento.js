@@ -10,6 +10,8 @@ import { nombreDeCarta, nombreDeSet } from './catalogo-series.js'
 import { rutaDeCarta } from './carta-ruta.js'
 import { conVariante } from './deseo-version.js'
 import { nombreDeVariante } from './mi-coleccion/variantes.js'
+import { chapaDeVersionHtml } from './mi-coleccion/iconos-version.js'
+import { hojaInyectada } from './hoja.js'
 
 const $ = (id) => document.getElementById(id)
 // Clave nueva (1029): lo guardado por la feria eran nombres sin foto.
@@ -45,8 +47,9 @@ function fila(l, carta, precio = null, { deseo = false } = {}) {
   const c = carta || { id: l.card_id, market: l.market, local_id: '' }
   const cadena = c.set_id ? cadenaDeEscaneo(c) : []
   const version = l.variante && (deseo || l.variante !== 'normal') ? nombreDeVariante(l.variante) : ''
-  const num = [carta ? `${carta.tcg_sets?.tcg_online_code || carta.set_id} ${carta.local_id}` : '', version].filter(Boolean).join(' · ')
-  return { id: l.card_id, market: c.market || l.market || 'WEST', n: l.cambio || l.cantidad || 1, idioma: l.idioma || null, nombre: carta ? nombreDeCarta(carta) : l.card_id, num, set: carta ? nombreDeSet(carta.tcg_sets) || carta.set_id : '', setDia: carta?.tcg_sets?.release_date || '', local: carta?.local_id || '', precio, foto: cadena[0] || '', cadena, carta: c, ruta: rutaDeCarta(c) }
+  const codigo = carta ? `${carta.tcg_sets?.tcg_online_code || carta.set_id} ${carta.local_id}` : ''
+  const num = [codigo, version].filter(Boolean).join(' · ')
+  return { codigo, variante: version ? l.variante : null, id: l.card_id, market: c.market || l.market || 'WEST', n: l.cambio || l.cantidad || 1, idioma: l.idioma || null, nombre: carta ? nombreDeCarta(carta) : l.card_id, num, set: carta ? nombreDeSet(carta.tcg_sets) || carta.set_id : '', setDia: carta?.tcg_sets?.release_date || '', local: carta?.local_id || '', precio, foto: cadena[0] || '', cadena, carta: c, ruta: rutaDeCarta(c) }
 }
 
 export function filtrarLista(filas = [], { texto = '', catalogo = '', set = '', orden = 'set' } = {}) {
@@ -138,8 +141,10 @@ let lista = 'busco'
 const filtro = { texto: '', catalogo: '', set: '', orden: 'set' }
 
 function cartaHtml(f) {
+  // La versión con su icono (1603); la chapa vive en cardmarket.css.
+  if (f.variante) hojaInyectada('css/cardmarket.css')
   const foto = f.cadena?.length ? `<img ${atributosDeEscaneo(f.cadena)} alt="" width="245" height="342" loading="lazy" />` : '<span class="evento-sinfoto"></span>'
-  return `<li><a class="evento-carta" href="${escapeHtml(f.ruta || '#')}">${foto}${f.n > 1 ? `<span class="evento-cuantas">×${f.n}</span>` : ''}<b>${escapeHtml(f.nombre)}</b>${f.num ? `<small>${escapeHtml(f.num)}</small>` : ''}<em class="evento-precio">${f.precio ? escapeHtml(euros(f.precio)) : 'Sin precio'}</em></a></li>`
+  return `<li><a class="evento-carta" href="${escapeHtml(f.ruta || '#')}">${foto}${f.n > 1 ? `<span class="evento-cuantas">×${f.n}</span>` : ''}<b>${escapeHtml(f.nombre)}</b>${f.num ? `<small>${escapeHtml(f.codigo ?? f.num)}${f.variante ? `${chapaDeVersionHtml(f.variante, { nombre: false, enLinea: true })}<span class="sr-only"> · ${escapeHtml(nombreDeVariante(f.variante))}</span>` : ''}</small>` : ''}<em class="evento-precio">${f.precio ? escapeHtml(euros(f.precio)) : 'Sin precio'}</em></a></li>`
 }
 
 // Occidental y japonés, cada uno con su rótulo (1033); con uno solo, sin rótulo.

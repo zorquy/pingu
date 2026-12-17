@@ -4,6 +4,24 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-17 (841) — PINGU-Claude (1603 — Las señas con iconos, también fuera del Mercado)
+
+**Hecho**: lo pidió PINGU con una captura de «Das 15 cartas» de su perfil («ponme el icono
+de Holo y el icono de Near Mint»). Lo que la 1599 hizo en el Mercado, ahora en:
+la tira «Da / Busca» del perfil (y del puesto de un evento, que la usa), «La quiero» en
+la ficha de Mi colección, la carta que se enseña en Mensajes, la que eliges para
+enseñar y la oferta a una tienda en Mensajes, y la versión en la lista de un evento.
+Chapa del estado (o del gradeo), icono de la versión y bandera; las palabras siguen para
+el lector de pantalla y al pasar el ratón.
+
+**Ficheros**: js/perfil-cambios.js, css/perfil-cambios.css, js/mi-coleccion/deseos.js,
+js/mensajes-carta.js, js/mensajes-carta-elegir.js, js/mensajes-oferta.js, js/evento.js,
+SCHEMA.md, novedades.json, normas/coleccion.md. En `pruebas`: test-tanda-1603-pantalla.mjs;
+test-tanda-1140-pantalla.mjs mira la bandera y la chapa en vez de «ES · NM».
+
+**Pendiente**: el panel y el escaparate de las tiendas (stock, etiquetas, ficha de tienda)
+siguen con las señas en texto: no se han tocado en esta tanda.
+
 ## 2026-12-17 (840) — PINGU-Claude (1602 — Solo posts donde sale PokeDoc)
 
 **Hecho**: lo pidió PINGU («alguien hace una apertura… y viene a PokeDoc y lo pone. Qué

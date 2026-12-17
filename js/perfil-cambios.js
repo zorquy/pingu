@@ -25,6 +25,8 @@ import { idiomaDe, estadoDe, precioDeFila, valorDe } from './cardmarket.js'
 import { conVariante } from './deseo-version.js'
 import { banderaHtml } from './precio-vista.js'
 import { nombreDeVariante } from './mi-coleccion/variantes.js'
+import { chapaDeEstadoHtml } from './estado-chapa.js'
+import { chapaDeVersionHtml } from './mi-coleccion/iconos-version.js'
 import { contarPestania, pestaniaLista, abrirPestania, abrirLaQueTengaAlgo } from './perfil-pestanias.js'
 
 // Lo puro (qué es una baldosa, la chapa, los sellos) vive aparte y sin
@@ -131,6 +133,15 @@ function baldosaHtml(fila, carta, { sello = null, precio = null, cuanto = '', de
     fila.idiomas.length ? '' : 'cualquier idioma',
     fila.estados.map((e) => estadoDe(e).nombre).join(', '),
   ].filter(Boolean).join(' · ').replace(/^./, (c) => c.toUpperCase())
+  // Con iconos (1603, PINGU: «ponme el icono de holo y el de Near Mint»): la chapa
+  // de cada estado y el icono de cada versión, como en el Mercado (senas-copia.js).
+  // Las palabras siguen ahí para el lector de pantalla y al pasar el ratón.
+  const iconos = [
+    ...fila.estados.map((e) => chapaDeEstadoHtml(e)),
+    ...versiones.map((v) => chapaDeVersionHtml(v, { nombre: false, enLinea: true })),
+  ].join('')
+  const cuantoTexto = cuanto.replace(/ · $/, '')
+  const senasHtml = senas ? `<span class="pc-carta-senas senas" title="${escapeHtml(senas)}"><span class="senas-iconos" aria-hidden="true">${cuantoTexto ? `<span class="senas-n">${escapeHtml(cuantoTexto)}</span>` : ''}${iconos}${fila.idiomas.length ? '' : '<span class="senas-n">Cualquier idioma</span>'}</span><span class="sr-only">${escapeHtml(senas)}</span></span>` : ''
   return `<li class="pc-carta">
     <a class="pc-carta-foto" href="${carta ? escapeHtml(rutaDeCarta(carta)) : '#'}" aria-label="${escapeHtml(nombre)}">
       ${sello ? `<span class="pc-sello${sello === 'La das' ? ' pc-sello-das' : sello === 'La tienes' ? ' pc-sello-tienes' : ''}">${escapeHtml(sello)}</span>` : ''}
@@ -139,7 +150,7 @@ function baldosaHtml(fila, carta, { sello = null, precio = null, cuanto = '', de
     </a>
     <span class="pc-carta-nombre">${escapeHtml(nombre)}</span>
     ${set ? `<span class="pc-carta-set">${escapeHtml(set)}</span>` : ''}
-    ${senas ? `<span class="pc-carta-senas">${escapeHtml(senas)}</span>` : ''}
+    ${senasHtml}
     ${precio || banderas ? `<span class="pc-carta-fila">${precio ? `<span class="pc-carta-precio">${escapeHtml(precio)}</span>` : ''}${banderas ? `<span class="pc-carta-idiomas" title="${escapeHtml(nombresIdioma)}">${banderas}<span class="sr-only">${escapeHtml(nombresIdioma)}</span></span>` : ''}</span>` : ''}
   </li>`
 }

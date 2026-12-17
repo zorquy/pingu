@@ -643,6 +643,10 @@
   `senasHtml`): la bandera sola, la chapa del estado o la de su casa de gradeo (PSA roja),
   el icono de la versión. «Español · Mint · Holo» en texto queda para títulos, lectores de
   pantalla y mensajes (`senasDe`). Una pantalla nueva que enseñe copias usa `senasHtml`.
+  Desde la 1603 (PINGU: «ponme el icono de Holo y el de Near Mint») también la tira
+  «Da / Busca» del perfil, «La quiero» en la ficha, Mensajes y la lista de un evento: en
+  ningún sitio de cambios se escribe ya «Near Mint · Holo» a la vista. Si la página no
+  carga cardmarket.css (banderas y chapa de versión), se pide con `hojaInyectada`.
 - **Añadir una carta pasa SIEMPRE por `datos.anadir`, nunca por
   `actualizar`** (tanda 650). El bloque de añadir solo salía en la ficha
   de una carta que NO tenías; con una tuya, el único camino era el

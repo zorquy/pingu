@@ -18,6 +18,8 @@ import { nombreDeCarta } from './catalogo-series.js'
 import { COLUMNAS_CARTA_DE_SET } from './mi-coleccion/columnas-set.js'
 import { nombreDeVariante } from './mi-coleccion/variantes.js'
 import { chapaDeEstadoHtml } from './estado-chapa.js'
+import { banderaHtml } from './precio-vista.js'
+import { chapaDeVersionHtml } from './mi-coleccion/iconos-version.js'
 import { chapaDeGradeoHtml } from './gradeo-elegir.js'
 import { hojaInyectada } from './hoja.js'
 import { NOMBRE_PAGO, puntoDeOferta, textoDePaso, totalDeOferta, margenDe } from './tiendas-puro.js'
@@ -93,6 +95,8 @@ function tarjetaHtml(o) {
   const foto = c ? atributosDeEscaneo(cadenaDeEscaneo(c)) : p?.image ? `src="${escapeHtml(p.image)}" onerror="this.remove()"` : null
   const punto = puntoDeOferta(o, o.soy)
   const nombres = { soy: o.soy, nombreTienda: o.tienda?.nombre || 'La tienda', nombreComprador: o.comprador?.nombre || 'Quien compra' }
+  // Bandera y versión con icono (1603); viven en cardmarket.css.
+  hojaInyectada('css/cardmarket.css')
   const marca = o.gradeo ? chapaDeGradeoHtml(o.gradeo) : o.product_id ? '' : chapaDeEstadoHtml(o.estado_carta)
   const envio = o.envio === 'correo' ? `Por correo · ${euros(o.envio_precio)}` : 'En mano'
   const margen = o.soy === 'tienda' && o.coste != null ? margenDe(Number(o.precio), Number(o.coste)) : null
@@ -102,7 +106,7 @@ function tarjetaHtml(o) {
       <span class="msg-oft-que">
         <small>${o.soy === 'tienda' ? `Te quiere comprar ${escapeHtml(o.comprador?.nombre || '')}` : `Compra en ${escapeHtml(o.tienda?.nombre || 'la tienda')}`}</small>
         <b>${escapeHtml(nombre)}</b>
-        <span class="msg-oft-chapas">${marca}<span>${escapeHtml(String(o.idioma || '').toUpperCase())}</span>${o.variante && o.variante !== 'normal' ? `<span>${escapeHtml(nombreDeVariante(o.variante))}</span>` : ''}${o.unidades > 1 ? `<span>× ${o.unidades}</span>` : ''}</span>
+        <span class="msg-oft-chapas">${marca}${o.idioma ? `<span title="${escapeHtml(String(o.idioma).toUpperCase())}">${banderaHtml(o.idioma)}</span>` : ''}${o.variante && o.variante !== 'normal' ? `<span title="${escapeHtml(nombreDeVariante(o.variante))}">${chapaDeVersionHtml(o.variante, { nombre: false, enLinea: true })}<span class="sr-only">${escapeHtml(nombreDeVariante(o.variante))}</span></span>` : ''}${o.unidades > 1 ? `<span>× ${o.unidades}</span>` : ''}</span>
       </span>
       <span class="msg-oft-chapa">${escapeHtml(punto.chapa)}</span>
     </div>

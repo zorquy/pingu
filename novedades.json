@@ -33,6 +33,7 @@
     }
   ],
   "entradas": [
+    { "fecha": "2026-12-17", "tipo": "mejora", "texto": "Más iconos y menos texto: en lo que da y busca cada perfil, en Mensajes y en «La quiero», el estado, la versión (holo, reverse…) y el idioma de cada carta se ven con su chapa, su icono y su bandera.", "enlace": "/mi-coleccion?ver=mercado" },
     { "fecha": "2026-12-17", "tipo": "mejora", "texto": "Creadores: al colgar un post dices cómo sale PokeDoc (usas sus datos, enseñas la web, lo mencionas o es una colaboración), y cada post lleva su chapa y la de su red en su color. Y en «Únete» está claro qué cuenta como post con PokeDoc; si el equipo quita uno, te avisamos de por qué.", "enlace": "/creadores/unete" },
     { "fecha": "2026-12-17", "tipo": "arreglo", "texto": "La ficha completa de algunas cartas (como las del McDonald's) salía con el dorso en vez de la carta y con los ataques sin nombre. Ya sale con su foto y sus ataques.", "enlace": "/carta.html?id=2024sv-15" },
     { "fecha": "2026-12-17", "tipo": "mejora", "texto": "Noticias, más limpia: arriba directamente la última noticia, y debajo las anteriores en filas completas, sin ninguna suelta.", "enlace": "/noticias" },

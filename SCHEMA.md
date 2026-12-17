@@ -55247,6 +55247,29 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1603 — Las señas con iconos, también fuera del Mercado
+
+PINGU, con una captura de «Das 15 cartas»: «ponme el icono de Holo y el icono de Near
+Mint». La 1599 lo hizo en el Mercado, /carta, Cruces y Proponer (`senasHtml`,
+js/senas-copia.js); faltaban:
+
+- **La tira «Da / Busca» del perfil** (`baldosaHtml` de js/perfil-cambios.js, que usa
+  también el puesto de un evento): «Da N» en texto, una `chapaDeEstadoHtml` por estado y
+  un `chapaDeVersionHtml(…, { nombre: false, enLinea: true })` por versión, en UNA línea
+  (`.pc-carta-senas.senas`, sin partirse); «Cualquier idioma» sigue en palabras. El texto
+  de siempre va en `title` y en un `.sr-only`.
+- **«La quiero» en la ficha** (`pintarDeseoDeFicha`, js/mi-coleccion/deseos.js): las
+  banderas y el icono de la versión; el `aria-label` sigue en palabras.
+- **Mensajes**: la carta enseñada (`detalleHtml`, js/mensajes-carta.js) y la que eliges
+  (`senasDeLinea`, js/mensajes-carta-elegir.js) con `senasHtml`; la oferta a una tienda
+  (js/mensajes-oferta.js) con la bandera y el icono de la versión. Un sellado sigue
+  diciendo «Sellado». Las banderas y la chapa de versión viven en cardmarket.css, que
+  esas páginas no cargan: se pide con `hojaInyectada` al pintar.
+- **Evento** (js/evento.js): `codigo` (el código y el número) y `variante` aparte; `num`
+  sigue igual porque lo usan la búsqueda y el texto que se copia.
+
+Pruebas: `test-tanda-1603-pantalla.mjs` (móvil y PC).
+
 ## Tanda 1602 — Solo posts donde sale PokeDoc
 
 PINGU: creadores que cuelgan en su perfil posts que no tienen nada que ver con PokeDoc.

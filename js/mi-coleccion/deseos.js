@@ -1364,7 +1364,7 @@ export function pintarDeseoDeFicha(id = $('mcEdQuiero')?.dataset.quiero || null)
   caja.innerHTML = deseosPorCartaYVersion(mios).map((g) => {
     const idiomas = g.filas.some((x) => !x.idioma) ? 'cualquier idioma' : g.filas.map((x) => idiomaDe(x.idioma).nombre).join(', ')
     const texto = `${idiomas}${g.variante ? ` · ${nombreDeVariante(g.variante)}` : ''}`
-    return `<button type="button" class="mc-fila mc-fila-deseo" data-cambiar-deseo-ficha="${escapeHtml(g.card_id)}" data-cambiar-version="${escapeHtml(g.variante || '')}" aria-label="${escapeHtml(`La quieres en ${texto}. Cambiar`)}"><i class="mc-fila-ico" aria-hidden="true">${laQuiero.corazon(18)}</i><span class="mc-fila-texto"><small>La quieres</small><b>${escapeHtml(texto.charAt(0).toUpperCase() + texto.slice(1))}</b></span><i class="mc-fila-flecha" aria-hidden="true">${icons.edit(16)}</i></button>`
+    return `<button type="button" class="mc-fila mc-fila-deseo" data-cambiar-deseo-ficha="${escapeHtml(g.card_id)}" data-cambiar-version="${escapeHtml(g.variante || '')}" aria-label="${escapeHtml(`La quieres en ${texto}. Cambiar`)}"><i class="mc-fila-ico" aria-hidden="true">${laQuiero.corazon(18)}</i><span class="mc-fila-texto"><small>La quieres</small><b class="senas" aria-hidden="true">${g.filas.some((x) => !x.idioma) ? '<span>Cualquier idioma</span>' : g.filas.map((x) => banderaHtml(x.idioma)).join('')}${g.variante ? chapaDeVersionHtml(g.variante, { nombre: false, enLinea: true }) : ''}</b></span><i class="mc-fila-flecha" aria-hidden="true">${icons.edit(16)}</i></button>`
   }).join('')
 }
 

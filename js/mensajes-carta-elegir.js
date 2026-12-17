@@ -16,6 +16,8 @@ import { buscarComoEnCartas } from './buscar-cartas.js'
 import { cadenaDeEscaneo, atributosDeEscaneo } from './escaneo-carta.js'
 import { nombreDeCarta } from './catalogo-series.js'
 import { nombreDeVariante } from './mi-coleccion/variantes.js'
+import { senasHtml } from './senas-copia.js'
+import { hojaInyectada } from './hoja.js'
 import { COLUMNAS_CARTA_DE_SET } from './mi-coleccion/columnas-set.js'
 
 // El adjunto de una carta elegida: lo justo para pintarla (la foto sale del
@@ -57,6 +59,12 @@ const detalleDeLinea = (l) =>
     .filter(Boolean)
     .join(' · ')
 
+// Con iconos (1603): la copia como en el Mercado, y cuántas tienes en palabras.
+function senasDeLinea(l) {
+  hojaInyectada('css/cardmarket.css')
+  return `${senasHtml(l)} ${escapeHtml(l.cantidad > 1 ? `tienes ${l.cantidad}` : 'la tienes')}`
+}
+
 let dialogo = null
 function crear() {
   if (dialogo) return dialogo
@@ -78,7 +86,7 @@ const filaHtml = ({ carta, linea }, i, precio) => {
   const set = carta.tcg_sets?.tcg_online_code ? `${carta.tcg_sets.tcg_online_code} ${carta.local_id || ''}`.trim() : carta.local_id || ''
   return `<button type="button" class="msg-elegir-fila" data-i="${i}">
     <span class="msg-elegir-foto">${foto ? `<img ${foto} alt="" width="245" height="342" loading="lazy" />` : ''}</span>
-    <span class="msg-elegir-texto"><strong>${escapeHtml(nombreDeCarta(carta) || carta.name || '')}</strong><small>${escapeHtml([set, linea ? detalleDeLinea(linea) : null].filter(Boolean).join(' · '))}</small></span>
+    <span class="msg-elegir-texto"><strong>${escapeHtml(nombreDeCarta(carta) || carta.name || '')}</strong><small>${escapeHtml(set)}${linea ? `${set ? ' · ' : ''}${senasDeLinea(linea)}` : ''}</small></span>
     ${precio != null ? `<span class="msg-elegir-precio">${escapeHtml(euros(precio))}</span>` : ''}
   </button>`
 }

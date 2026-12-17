@@ -18,6 +18,8 @@ import { nombreDeCarta } from './catalogo-series.js'
 import { rutaDeCarta } from './carta-ruta.js'
 import { rutaDeProducto } from './productos.js'
 import { nombreDeVariante } from './mi-coleccion/variantes.js'
+import { senasHtml } from './senas-copia.js'
+import { hojaInyectada } from './hoja.js'
 import { COLUMNAS_CARTA_DE_SET } from './mi-coleccion/columnas-set.js'
 import { adjuntoDeCarta } from './mensajes-puro.js'
 
@@ -43,6 +45,13 @@ function detalleDe(a) {
   if (a.product_id) return 'Sellado'
   return [String(a.idioma || '').toUpperCase(), a.estado, a.variante && a.variante !== 'normal' ? nombreDeVariante(a.variante) : null].filter(Boolean).join(' · ')
 }
+// Con iconos (1603): bandera, chapa del estado (o del gradeo) y la versión, como en
+// el Mercado; las banderas y la chapa de versión viven en cardmarket.css.
+function detalleHtml(a) {
+  if (a.product_id || !(a.idioma || a.estado || a.variante)) return escapeHtml(detalleDe(a))
+  hojaInyectada('css/cardmarket.css')
+  return senasHtml({ idioma: a.idioma, estado: a.estado, variante: a.variante, gradeo: a.gradeo })
+}
 
 // Lo que dice encima de la carta: la de una tienda es una pregunta (1080);
 // la del clip (1140), algo que enseñas, tuyo o del catálogo.
@@ -66,7 +75,7 @@ export function cartaHtml(a, { miId = null, mia = false, pendiente = false } = {
     <span class="msg-carta-texto">
       <small class="msg-carta-que">${escapeHtml(queDice(a, { mia, pendiente }))}</small>
       <strong>${escapeHtml(nombre)}</strong>
-      <span>${escapeHtml(detalleDe(a))}</span>
+      <span>${detalleHtml(a)}</span>
       ${Number.isFinite(precio) && a.precio != null ? `<span class="msg-carta-precio">${escapeHtml(euros(precio))}${cuando}</span>` : ''}
       ${!pendiente && miId && a.tienda === miId ? `<span class="msg-carta-botones"><button type="button" class="btn-primary msg-carta-vender" data-vender-carta="${escapeHtml(a.stock_id)}">Vender esta carta</button><button type="button" class="btn-secondary msg-carta-vender" data-apartar-carta="${escapeHtml(a.stock_id)}">Reservar</button></span>` : ''}
     </span>
