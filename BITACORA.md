@@ -4,6 +4,20 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-17 (838) — PINGU-Claude (1600 — /noticias sin banda, y filas completas)
+
+**Hecho**: lo pidió PINGU. /noticias empieza directamente por la última noticia: fuera
+la caja con «Noticias», el lema y las cifras de esta semana y este mes (el título sigue
+para buscadores, sin verse; «Escribir noticia» va suelto, a la derecha, para quien puede).
+Y debajo de la grande, siempre un número par: la primera página trae la grande y doce,
+las demás doce, todo en «Antes».
+
+**Ficheros**: noticias.html, js/noticias.js, js/noticias-grupos.js, css/noticias.css,
+SCHEMA.md, novedades.json, normas/comunidad.md. En `pruebas`: test-noticias.mjs al día
+(con 14 sale la página 2).
+
+**Pendiente**: nada.
+
 ## 2026-12-17 (837) — PINGU-Claude (1599 — Separar una copia, y las gradeadas a la vista)
 
 **Hecho**: dos cosas que le dijeron a PINGU.

@@ -762,6 +762,11 @@
   si otra página quiere darla, calcula lo mismo (todos los cursos publicados del tema,
   hechos) y lo pasa. Y el color de un tema sale de `colorDelTema` (temas-pokemon.js) en
   Cursos y en el aro del perfil: no se copia la tabla de colores.
+- **/noticias sin banda, y debajo de la grande siempre un número par** (tanda 1600,
+  PINGU: «no importa cuántas haya esta semana… a la izquierda hay una abajo del todo y
+  a la derecha no»). La primera página trae la grande y doce (`PRIMERA`), las demás
+  doce (`rangoDePagina`), todo en un bloque «Antes». Cambiar cuántas van por página
+  pasa por `rangoDePagina` y `paginasDe` (noticias-grupos.js), las dos a la vez.
 - **Compartir abre en «Enviar»** (tanda 1598, PINGU: «la opción principal debería ser
   compartir en WhatsApp… que luego tú elijas la aplicación»). La hoja común
   (`compartir-hoja.js`) tiene Enviar · Instagram · X, y Enviar manda la APAISADA (la

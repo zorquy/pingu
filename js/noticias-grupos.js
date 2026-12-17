@@ -50,9 +50,23 @@ export function grupoSemanaOAntes(iso, ahora = new Date()) {
 }
 
 export const POR_PAGINA = 12
+// La primera página lleva la última en grande Y doce debajo (1600, PINGU: «queda
+// irregular: a la izquierda hay una noticia abajo del todo y a la derecha no»): con
+// doce por página y la grande dentro, debajo quedaban once. Las demás, doce.
+export const ANTES = { clave: 'antes', rotulo: 'Antes' }
+export const PRIMERA = POR_PAGINA + 1
+export function rangoDePagina(p) {
+  const n = Math.max(1, Number(p) || 1)
+  const cuantas = n === 1 ? PRIMERA : POR_PAGINA
+  const desde = n === 1 ? 0 : PRIMERA + (n - 2) * POR_PAGINA
+  return { desde, hasta: desde + cuantas - 1, cuantas }
+}
 export function paginaDeDireccion(busqueda = '', total = Infinity) {
   const p = Number.parseInt(new URLSearchParams(busqueda).get('p') || '1', 10)
   const n = Number.isFinite(p) && p >= 1 ? p : 1
   return Math.min(n, Math.max(1, total))
 }
-export const paginasDe = (total) => Math.max(1, Math.ceil((Number(total) || 0) / POR_PAGINA))
+export const paginasDe = (total) => {
+  const t = Number(total) || 0
+  return t <= PRIMERA ? 1 : 1 + Math.ceil((t - PRIMERA) / POR_PAGINA)
+}

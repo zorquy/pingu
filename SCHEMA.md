@@ -55247,6 +55247,18 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1600 — /noticias sin banda, y filas completas
+
+- **Sin banda**: `.noticias-cabecera` (con el h1 «Noticias de Pokémon TCG» y su lema)
+  queda solo para buscadores y lectores de pantalla, también en el PC (ya lo estaba en
+  el móvil). Fuera las cifras de esta semana y este mes (`cuentasDeNoticias` se queda
+  sin usar). «Escribir noticia» va en `#noticiasEscribir` (`.noticias-escribir`, a la
+  derecha, `:empty` sin hueco). Los temas ya no se mudan a la banda.
+- **Filas completas**: `rangoDePagina(p)` (noticias-grupos.js): la página 1 pide 13
+  (`PRIMERA`: la grande y 12), las demás 12, desde `13 + (p − 2) · 12`; `paginasDe`
+  cuenta igual. Todas van en un solo bloque `ANTES` (sin «Esta semana» aparte, que
+  partía en impares).
+
 ## Tanda 1599 — Separar una copia, y las gradeadas a la vista en el Mercado
 
 - **Separar una copia**: `datos.separarUna(userId, linea)` (js/mi-coleccion/datos.js) con

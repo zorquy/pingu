@@ -418,7 +418,8 @@
   .noticias-rejilla > .noticia-tarjeta { grid-column: span 3; }
   .noticias-rejilla > .noticia-tarjeta.noticia-fila { grid-column: span 6; }
 }
-html.con-barra-movil .noticias-cabecera {
+/* Sin banda, en el móvil y en el PC (1600): el título queda para buscadores. */
+.noticias-cabecera {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -433,3 +434,7 @@ html.con-barra-movil .noticias-cabecera {
    verdad; el brillo necesita su tamaño, que `.noticia-portada` pone en cover. */
 .noticia-titular-esq .noticia-portada { background-size: 200% 100%; }
 .noticia-titular-esq:hover { border-color: var(--border); box-shadow: none; }
+
+/* «Escribir noticia» suelto, a la derecha, solo si está (1600). */
+.noticias-escribir { display: flex; justify-content: flex-end; margin-bottom: var(--e-md); }
+.noticias-escribir:empty { display: none; }

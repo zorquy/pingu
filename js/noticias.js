@@ -5,14 +5,16 @@ import { urlParaCss } from './html.js'
 import { icons } from './icons.js'
 import { faltaElTipo, rutaDeArticulo, cuandoFue, fechaMaquina } from './articulos.js'
 import { urlDeLogo } from './carta-ruta.js'
-import { tarjetasPorGrupo as porGrupos, cuentasDeNoticias, grupoSemanaOAntes, POR_PAGINA, paginaDeDireccion, paginasDe } from './noticias-grupos.js'
+import { tarjetasPorGrupo as porGrupos, ANTES, rangoDePagina, paginaDeDireccion, paginasDe } from './noticias-grupos.js'
 import { paginacionHtml } from './paginacion.js'
 import { ponerHtml } from './pintar-sin-tirar.js'
 
 const enlaceDeNoticia = (slug) => rutaDeArticulo('news', slug)
 
 // Por semanas (1152, D1): `js/noticias-grupos.js`.
-const tarjetasPorGrupo = (lista, anterior) => porGrupos(lista, anterior, tarjetaHtml, new Date(), grupoSemanaOAntes)
+// Todas en un solo bloque «Antes» (1600): con «Esta semana» aparte, un bloque impar
+// dejaba una suelta.
+const tarjetasPorGrupo = (lista, anterior) => porGrupos(lista, anterior, tarjetaHtml, new Date(), () => ANTES)
 
 let setsConLogo = []
 async function cargarSetsConLogo() {
@@ -75,7 +77,7 @@ async function pedir(pagina) {
     .eq('kind', 'news')
     .not('published_at', 'is', null)
     .order('published_at', { ascending: false })
-    .range((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA - 1)
+    .range(rangoDePagina(pagina).desde, rangoDePagina(pagina).hasta)
   if (temaElegido) q = q.eq('category_id', temaElegido)
   const { data, error, count } = await q
   if (faltaElTipo(error)) {
@@ -83,7 +85,7 @@ async function pedir(pagina) {
     return { noticias: [], total: 0, error: null }
   }
   if (error) return { noticias: [], total: 0, error }
-  const noticias = (data || []).slice(0, POR_PAGINA)
+  const noticias = (data || []).slice(0, rangoDePagina(pagina).cuantas)
   return { noticias, total: Number.isFinite(count) ? count : noticias.length, error: null }
 }
 
@@ -119,10 +121,6 @@ async function pintarTemas() {
   const html = chipsDeTemas(data, temaElegido)
   caja.innerHTML = html
   caja.hidden = !html
-  const cabecera = document.querySelector('.noticias-cabecera')
-  if (html && cabecera && !document.documentElement.classList.contains('con-barra-movil') && caja.parentElement !== cabecera) {
-    cabecera.insertBefore(caja, document.getElementById('noticiasEscribir'))
-  }
   if (caja.dataset.enganchado) return
   caja.dataset.enganchado = '1'
   caja.addEventListener('click', (e) => {
@@ -159,7 +157,6 @@ export async function pintarNoticias({ sinCache = false } = {}) {
   if (noticias.length === 0) {
     titular.innerHTML = `<p class="empty-state">Todavía no hay noticias publicadas. Vuelve pronto.</p>`
     masCaja.innerHTML = ''
-    for (const id of ['noticiasNSemana', 'noticiasNMes']) { const el = document.getElementById(id); if (el) el.textContent = '0' }
     rejilla.innerHTML = ''
     rejilla.removeAttribute('aria-hidden')
     guardarVista(clave, tomarPartes(['noticiaTitular', 'noticiasRejilla']))
@@ -169,13 +166,6 @@ export async function pintarNoticias({ sinCache = false } = {}) {
   // En la primera, la última en grande; en las demás, todo en filas.
   const [primera, ...resto] = pagina === 1 ? noticias : [null, ...noticias]
   ponerHtml(titular, primera ? titularHtml(primera) : '')
-  if (pagina === 1) {
-    const cuentas = cuentasDeNoticias(noticias, total > noticias.length)
-    for (const [id, n] of [['noticiasNSemana', cuentas.semana], ['noticiasNMes', cuentas.mes]]) {
-      const el = document.getElementById(id)
-      if (el) el.textContent = n
-    }
-  }
   ponerHtml(rejilla, tarjetasPorGrupo(resto, null).html)
   rejilla.removeAttribute('aria-hidden')
   guardarVista(clave, tomarPartes(['noticiaTitular', 'noticiasRejilla']))
