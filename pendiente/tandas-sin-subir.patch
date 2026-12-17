@@ -1,7 +1,7 @@
 From 0849bb3efdd6b67351a13313307332945db2f064 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 17 Dec 2026 07:32:06 +0000
-Subject: [PATCH 1/4] =?UTF-8?q?1595:=20Cursos=20en=20el=20men=C3=BA=20de?=
+Subject: [PATCH 1/5] =?UTF-8?q?1595:=20Cursos=20en=20el=20men=C3=BA=20de?=
  =?UTF-8?q?=20Aprender=20(/cursos),=20sin=20la=20fila=20de=20pesta=C3=B1as?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -2247,7 +2247,7 @@ index 1eea2846..50efa1c4 100644
 From 20d72f1eaa8850bd37e930c9a950631e74b451da Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 17 Dec 2026 07:41:27 +0000
-Subject: [PATCH 2/4] =?UTF-8?q?1596:=20las=20lecturas=20de=20las=20gu?=
+Subject: [PATCH 2/5] =?UTF-8?q?1596:=20las=20lecturas=20de=20las=20gu?=
  =?UTF-8?q?=C3=ADas,=20contadas=20por=20la=20base=20(y=20las=20de=20antes,?=
  =?UTF-8?q?=20de=20la=20anal=C3=ADtica)?=
 MIME-Version: 1.0
@@ -2415,7 +2415,7 @@ index 00000000..8f836a3a
 From 43c5773d4c419ffc2ff9c6a298c1244b8f6e99a1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 17 Dec 2026 07:49:04 +0000
-Subject: [PATCH 3/4] =?UTF-8?q?1597:=20las=20portadas=20de=20Instagram=20p?=
+Subject: [PATCH 3/5] =?UTF-8?q?1597:=20las=20portadas=20de=20Instagram=20p?=
  =?UTF-8?q?or=20su=20p=C3=A1gina=20de=20insertar,=20y=20=C2=ABPoner=20port?=
  =?UTF-8?q?ada=C2=BB=20a=20mano?=
 MIME-Version: 1.0
@@ -2661,7 +2661,7 @@ index f5c3f34b..94e1b680 100644
 From 4c2a6dc652f8ace171380ecdbf41ea128c9a3d8b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 17 Dec 2026 08:14:03 +0000
-Subject: [PATCH 4/4] =?UTF-8?q?1598:=20compartir=20abre=20en=20=C2=ABEnvia?=
+Subject: [PATCH 4/5] =?UTF-8?q?1598:=20compartir=20abre=20en=20=C2=ABEnvia?=
  =?UTF-8?q?r=C2=BB=20(WhatsApp=20y=20dem=C3=A1s)=20con=20la=20apaisada,=20?=
  =?UTF-8?q?o=20solo=20el=20enlace?=
 MIME-Version: 1.0
@@ -2935,6 +2935,566 @@ index 94e1b680..1ec9e4e5 100644
      { "fecha": "2026-12-17", "tipo": "arreglo", "texto": "Los posts de Instagram que colgaste sin portada ahora la cogen mejor. Y si Instagram no la da, en tu perfil tienes «Poner portada» para elegirla tú.", "enlace": "/creadores" },
      { "fecha": "2026-12-17", "tipo": "arreglo", "texto": "Las lecturas de las guías no se estaban contando. Ya se cuentan, y cada guía ha recuperado las visitas que tuvo antes.", "enlace": "/aprender" },
      { "fecha": "2026-12-17", "tipo": "mejora", "texto": "Los cursos tienen su sitio en el menú de Aprender, junto a Guías y Retos, y su propia dirección: pokedoc.es/cursos.", "enlace": "/cursos" },
+-- 
+2.43.0
+
+
+From fb3653300030d6d3e902b23c3c7554c6ac40cfbd Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 17 Dec 2026 08:31:10 +0000
+Subject: [PATCH 5/5] 1599: separar una copia para editarla sola, y las
+ gradeadas a la vista en el Mercado
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                                   | 23 ++++++++++++
+ SCHEMA.md                                     | 22 ++++++++++++
+ carta.html                                    |  5 +++
+ css/components.css                            |  5 +++
+ css/mi-coleccion.css                          |  8 +++++
+ js/cambio-propuesta.js                        |  5 +--
+ js/carta-mercado.js                           |  9 ++---
+ js/coleccion-local.js                         | 15 ++++++++
+ js/mi-coleccion.js                            | 36 +++++++++++++++++++
+ js/mi-coleccion/cambios.js                    | 11 ++++++
+ js/mi-coleccion/datos.js                      | 20 +++++++++++
+ js/mi-coleccion/mercado.js                    | 12 +++++--
+ js/mi-coleccion/tablon.js                     |  3 +-
+ js/senas-copia.js                             | 24 +++++++++++++
+ mi-coleccion.html                             |  3 ++
+ normas/coleccion.md                           |  9 +++++
+ novedades.json                                |  2 ++
+ supabase-migration-1599-mercado-gradeadas.sql | 30 ++++++++++++++++
+ 18 files changed, 229 insertions(+), 13 deletions(-)
+ create mode 100644 js/senas-copia.js
+ create mode 100644 supabase-migration-1599-mercado-gradeadas.sql
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 2acb9e85..e604333b 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,29 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-17 (837) — PINGU-Claude (1599 — Separar una copia, y las gradeadas a la vista)
++
++**Hecho**: dos cosas que le dijeron a PINGU.
++- Con dos copias iguales (una línea con 2), no se podía gradear solo una: Editar cambia
++  la línea entera. Ahora lo avisa y ofrece «Separar una copia», que la saca a su línea y
++  la abre para editarla sola.
++- En Deseos y cambios, las señas de cada copia van con iconos (bandera sola, chapa del
++  estado o de su gradeo, icono de la versión) en el Mercado, /carta, Cruces y Proponer; y
++  la miniatura del Mercado lleva la chapa de PSA (roja) de la mejor gradeada, como en el
++  escaparate de una tienda.
++
++**SQL**: `supabase-migration-1599-mercado-gradeadas.sql` (la función
++`mercado_gradeadas`). Sin ella, el Mercado sale sin la chapa en la miniatura y nada más.
++
++**Ficheros**: js/senas-copia.js (nuevo), js/mi-coleccion/datos.js, js/coleccion-local.js,
++js/mi-coleccion.js, mi-coleccion.html, js/mi-coleccion/mercado.js,
++js/mi-coleccion/cambios.js, js/mi-coleccion/tablon.js, js/carta-mercado.js,
++js/cambio-propuesta.js, css/components.css, css/mi-coleccion.css, la migración, SCHEMA.md,
++novedades.json, normas/coleccion.md. En `pruebas`: test-tanda-1599.mjs (base) y
++test-tanda-1599-pantalla.mjs.
++
++**Pendiente**: ejecutar la migración 1599.
++
+ ## 2026-12-17 (836) — PINGU-Claude (1598 — Compartir: lo primero, «Enviar»)
+ 
+ **Hecho**: lo pidió PINGU y eligió lo recomendado. La hoja de compartir abre en una
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 4e60e258..e7ae69b5 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55247,6 +55247,28 @@ jugadores con la migración 1438 en el PostgreSQL local.
+ - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
+   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
+ 
++## Tanda 1599 — Separar una copia, y las gradeadas a la vista en el Mercado
++
++- **Separar una copia**: `datos.separarUna(userId, linea)` (js/mi-coleccion/datos.js) con
++  `cantidad ≥ 2`: inserta en `user_collection` una línea igual con `cantidad: 1` (sin
++  `cambio` ni notas) y deja la otra en `cantidad − 1` y `cambio` como mucho eso; si eso
++  falla, borra la nueva. Sin cuenta, `separar(id)` de js/coleccion-local.js. Una tienda
++  no (su stock va aparte). En mi-coleccion.html, `#mcEdSeparar` (con
++  `#mcEdSepararTexto` y `#mcEdSepararBtn`) arriba de `#mcEdCopiaCampos`; lo pinta
++  `pintarSeparar(l, tuya)` (en `abrirEditor` y al guardar), y `separarCopia()` mete la
++  nueva (`meterLineaSinMirar`) y la abre en el editor.
++- **`senasHtml(f, { cuantas })`** (js/senas-copia.js): `.senas` con `.senas-iconos`
++  (aria-hidden: `banderaHtml`, `chapaDeGradeoHtml` o `chapaDeEstadoHtml`,
++  `chapaDeVersionHtml` si no es la normal, `×N`) y las señas en texto en `.sr-only` y en
++  el `title`. Lo usan el Mercado (personas y «Das…»), /carta (quién la da), Cruces y
++  Proponer.
++- **La gradeada en la miniatura** (migración 1599): `mercado_gradeadas(p_ids text[])`
++  (hasta 200) devuelve `card_id, gradeo`: de cada carta, la copia gradeada a cambio con
++  la nota más alta, con los filtros de `intercambios_de_carta` (cambio libre, sin
++  baneados, no tuyas). `gradeadasDe(ids)` (cambios.js) la pide en cada tanda del Mercado
++  (`pedirUna`) y `baldosaHtml` pinta `chapaDeGradeoHtml(f.gradeo, { clase:
++  'mc-merc-gradeo' })` abajo a la derecha de la foto. Sin la migración, sin chapa.
++
+ ## Tanda 1598 — Compartir: lo primero, «Enviar»
+ 
+ `js/compartir-hoja.js` (`abrirHojaCompartir`), una para toda la web:
+diff --git a/carta.html b/carta.html
+index 905f12a7..2df2b9dd 100644
+--- a/carta.html
++++ b/carta.html
+@@ -84,6 +84,7 @@
+   <link rel="modulepreload" href="/js/rangos.js" />
+   <link rel="modulepreload" href="/js/mi-coleccion/segmentado.js" />
+   <link rel="modulepreload" href="/js/escaneo-carta.js" />
++  <link rel="modulepreload" href="/js/senas-copia.js" />
+   <link rel="modulepreload" href="/js/normalizar.js" />
+   <link rel="modulepreload" href="/js/coleccion-filtros.js" />
+   <link rel="modulepreload" href="/js/carta-traducciones.js" />
+@@ -101,9 +102,13 @@
+   <link rel="modulepreload" href="/js/mi-coleccion/iconos-version.js" />
+   <link rel="modulepreload" href="/js/torneos/arquetipos.js" />
+   <link rel="modulepreload" href="/js/torneos/sprites-pokemon.js" />
++  <link rel="modulepreload" href="/js/estado-chapa.js" />
++  <link rel="modulepreload" href="/js/gradeo-elegir.js" />
++  <link rel="modulepreload" href="/js/mi-coleccion/borrador-cruce.js" />
+   <link rel="modulepreload" href="/js/rareza-escala.js" />
+   <link rel="modulepreload" href="/js/rarezas.js" />
+   <link rel="modulepreload" href="/js/torneos/evoluciones.js" />
++  <link rel="modulepreload" href="/js/mi-coleccion/gradeo.js" />
+   <!-- /precargas -->
+   <link rel="stylesheet" href="/css/style.css" />
+   <link rel="stylesheet" href="/css/components.css" />
+diff --git a/css/components.css b/css/components.css
+index a4899863..3b8e992f 100644
+--- a/css/components.css
++++ b/css/components.css
+@@ -3199,3 +3199,8 @@ body.portada-compacta .page-content {
+ .creador-check-mini { display: inline-grid; width: 12px; height: 12px; margin-left: 2px; border-radius: 50%; background: var(--navy); color: var(--bg); vertical-align: -1px; place-items: center; }
+ .creador-check-mini svg { width: 8px; height: 8px; }
+ .creador-nombre-fin { white-space: nowrap; }
++/* Las señas de una copia con iconos (1599, js/senas-copia.js): bandera, estado o
++   gradeo, versión y cuántas, en una fila. */
++.senas, .senas-iconos { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--e-xs); vertical-align: middle; }
++.senas .chapa-estado, .senas .chapa-gradeo { font-size: var(--t-2xs); }
++.senas-n { color: var(--text-mid); font-size: var(--t-xs); font-weight: 700; }
+diff --git a/css/mi-coleccion.css b/css/mi-coleccion.css
+index 81d26584..13f04ac1 100644
+--- a/css/mi-coleccion.css
++++ b/css/mi-coleccion.css
+@@ -14931,3 +14931,11 @@ dialog[data-unico] [data-hoja] > h3 { display: none; }
+    que ya das, verde como en /carta. Y nada de darla en modo tienda. */
+ .mc-editor .mc-ficha-flotan .mc-ficha-doy[aria-pressed='true'] { background: var(--success); color: var(--bg); border-color: var(--success); }
+ body[data-tienda] #mcEdDoy { display: none; }
++
++/* «Separar una copia» (1599): a lo ancho, encima de los campos que cambian todas. */
++.mc-ed-separar { flex: 1 1 100%; grid-column: 1 / -1; margin: 0; padding: var(--e-sm) var(--e-md); border-radius: var(--radius-sm); background: var(--ice); color: var(--text-mid); font-size: var(--t-sm); }
++.mc-ed-separar .link-btn { font-weight: 700; }
++
++/* La gradeada del Mercado (1599): su chapa de casa (PSA roja…) sobre la foto,
++   abajo a la derecha, como en el escaparate de una tienda. */
++.mc-merc-abrir .mc-merc-gradeo { position: absolute; right: var(--e-xs); bottom: var(--e-xs); z-index: 2; font-size: var(--t-xs); box-shadow: 0 2px 6px rgb(0 0 0 / 35%); }
+diff --git a/js/cambio-propuesta.js b/js/cambio-propuesta.js
+index 4f70fac2..314bea51 100644
+--- a/js/cambio-propuesta.js
++++ b/js/cambio-propuesta.js
+@@ -33,6 +33,7 @@ import {
+ import { confirmacionesPorId, miValoracion, valorarHtml, engancharValorar } from './cambios-hechos.js'
+ import { haceCuanto } from './foro-comun.js'
+ import { abrirAyuda, abrirDesdeBoton, franjaHtml, pasoDeAyuda, quitarFranjas, tocaPrimeraVez } from './cambio-ayuda.js'
++import { senasHtml } from './senas-copia.js'
+ import {
+   miDireccion, guardarMiDireccion, ponerEnTrato, direccionesDe, direccionHtml, elegirHtml, leerElegida, abrirFormulario, faltaLaMigracion,
+   miCobro, guardarMiCobro, ponerCobroEnTrato, cobrosDe, cobroElegirHtml, leerCobro,
+@@ -520,7 +521,7 @@ function pintarCarta() {
+       <div class="cp-carta-datos">
+         <b>${escapeHtml(nombre)}</b>
+         <small>${escapeHtml(setDe(c))}</small>
+-        ${it.pedida ? idiomas : `<small>${escapeHtml(senasDe(it))}</small>`}
++        ${it.pedida ? idiomas : `<small>${senasHtml(it)}</small>`}
+         <label class="cp-hueco cp-hueco-chico"><span class="sr-only">Precio de ${escapeHtml(nombre)}${it.cantidad > 1 ? ' (cada una)' : ''}</span><input type="number" min="0" max="100000" step="0.01" inputmode="decimal" data-cp-precio="${it.key}" value="${it.precio == null ? '' : it.precio}" placeholder="—" /><span class="cp-hueco-eur">€</span>${icons.edit(16)}</label>
+         <p class="cp-ref"><span>${it.precioCm == null ? 'Sin precio en Cardmarket' : `Cardmarket hoy: ${escapeHtml(euros(it.precioCm))}`}</span>${it.cantidad > 1 ? '<span>cada una</span>' : ''}</p>
+         ${it.max > 1 ? `<span class="cp-paso"><button type="button" data-cp-menos="${it.key}" aria-label="Una menos"${it.cantidad <= 1 ? ' disabled' : ''}>−</button><span>${it.cantidad}</span><button type="button" data-cp-mas="${it.key}" aria-label="Una más"${it.cantidad >= it.max ? ' disabled' : ''}>+</button></span>` : ''}
+@@ -565,7 +566,7 @@ function opcionHtml({ l, ya, libres }, marcada) {
+   return `<li><button type="button" class="cp-opcion${marcada || ya ? ' marcada' : ''}" data-cp-opcion="${escapeHtml(l.id)}"${ya || sin ? ' disabled' : ''} aria-pressed="${Boolean(marcada || ya)}">
+       <span class="cp-check" aria-hidden="true">${marcada || ya ? '✓' : ''}</span>
+       ${miniHtml(c, l)}
+-      <span class="cp-item-txt"><b>${escapeHtml(nombre)}</b><small>${escapeHtml(setDe(c))}</small><small>${escapeHtml(senasDe(l))}${ya ? ' · ya está' : sin ? ' · reservada en otro cambio' : libres > 1 ? ` · ${libres} libres` : ''}</small></span>
++      <span class="cp-item-txt"><b>${escapeHtml(nombre)}</b><small>${escapeHtml(setDe(c))}</small><small>${senasHtml(l)}${ya ? ' · ya está' : sin ? ' · reservada en otro cambio' : libres > 1 ? ` · ${libres} libres` : ''}</small></span>
+       <b class="cp-precio">${precio == null ? '' : escapeHtml(euros(precio))}</b>
+     </button></li>`
+ }
+diff --git a/js/carta-mercado.js b/js/carta-mercado.js
+index 80c20a41..debf6dee 100644
+--- a/js/carta-mercado.js
++++ b/js/carta-mercado.js
+@@ -28,6 +28,7 @@ import { especiesPorNombres, especiePorDex } from './pokedex-especies.js'
+ import { atributosDeRango } from './rangos.js'
+ import { segmentar } from './mi-coleccion/segmentado.js'
+ import { cadenaDeEscaneo, atributosDeEscaneo } from './escaneo-carta.js'
++import { senasHtml } from './senas-copia.js'
+ 
+ // El oyente de «La quiero» de la ficha pintada (1063).
+ let quitarOyenteDeTachar = null
+@@ -66,12 +67,6 @@ function enlaceDeEspecie(carta) {
+   return `<a class="link-btn carta-mercado-ir" href="/mi-coleccion?ver=pokedex&amp;dex=${dexes[0]}">Todas las cartas de ${escapeHtml(nombre)}</a>`
+ }
+ 
+-const senasDe = (l) => {
+-  const p = [idiomaDe(l.idioma).nombre, estadoDe(l.estado).id]
+-  if (l.variante && l.variante !== 'normal') p.push(varianteDe(l.variante).nombre)
+-  return p.join(' · ')
+-}
+-
+ function colocarPrecioAlLado(caja) {
+   if (caja.dataset.colocado) return
+   caja.dataset.colocado = '1'
+@@ -561,7 +556,7 @@ async function pintarQuienLaDa(carta) {
+               <a class="mini-avatar" href="${escapeHtml(profileUrl(f))}" style="${avatarStyle(f)}">${f.avatar_url ? '' : escapeHtml(getInitial(nombre))}</a>
+               <div>
+                 <a href="${escapeHtml(profileUrl(f))}"${atributosDeRango(f)}>${escapeHtml(nombre)}</a>
+-                <p class="subtext">${escapeHtml(senasDe(f))}${f.cambio > 1 ? ` · da ${f.cambio}` : ''}</p>
++                <p class="subtext">${senasHtml(f, { cuantas: Number(f.cambio) })}</p>
+               </div>
+               <a class="link-btn" href="/mensajes.html?with=${encodeURIComponent(f.user_id)}">${icons.mail(15)}Escribir</a>
+             </li>`
+diff --git a/js/coleccion-local.js b/js/coleccion-local.js
+index 49c33b6c..dd819f08 100644
+--- a/js/coleccion-local.js
++++ b/js/coleccion-local.js
+@@ -55,6 +55,21 @@ export function anadir(linea, mercado = 'WEST', { almacen = almacenWeb(), ahora
+   return { ...puesta }
+ }
+ 
++// Sacar UNA copia de una línea a la suya (1599, «una en raw y otra en PSA»): sin
++// juntarla con la igual, que es lo que haría `anadir`.
++export function separar(id, { almacen = almacenWeb(), ahora = new Date() } = {}) {
++  const todas = leer(almacen)
++  const l = todas.find((x) => x.id === id)
++  if (!l || (Number(l.cantidad) || 0) < 2) return null
++  l.cantidad = Number(l.cantidad) - 1
++  l.cambio = Math.min(Number(l.cambio) || 0, l.cantidad)
++  l.updated_at = ahora.toISOString()
++  const nueva = { ...l, id: idNueva(), cantidad: 1, cambio: 0, created_at: ahora.toISOString(), updated_at: ahora.toISOString() }
++  todas.push(nueva)
++  if (!escribir(todas, almacen)) throw new Error('Este navegador no deja guardar nada. Crea tu cuenta para apuntar tus cartas.')
++  return { queda: { ...l }, nueva: { ...nueva } }
++}
++
+ export function actualizar(id, cambios, { almacen = almacenWeb(), ahora = new Date() } = {}) {
+   const todas = leer(almacen)
+   const l = todas.find((x) => x.id === id)
+diff --git a/js/mi-coleccion.js b/js/mi-coleccion.js
+index 6917638e..f4f807e8 100644
+--- a/js/mi-coleccion.js
++++ b/js/mi-coleccion.js
+@@ -1737,6 +1737,7 @@ function abrirEditor(l) {
+   })
+   $('mcEdCantidad').value = l.cantidad
+   $('mcEdCambio').value = Number(l.cambio) || 0
++  pintarSeparar(l, tuya)
+   pintarGradeo(l.gradeo)
+   $('mcEdValor').value = l.valor_manual ?? ''
+   $('mcEdCompra').value = l.precio_compra ?? ''
+@@ -1875,6 +1876,39 @@ function leerEditor() {
+   }
+ }
+ 
++// «Separar una copia» (1599, PINGU: «si tienes dos copias, una en raw y otra en PSA,
++// no te deja hacer distinción»): con 2 o más en la línea, lo de debajo cambia TODAS.
++function pintarSeparar(l, tuya = true) {
++  const caja = $('mcEdSeparar')
++  if (!caja) return
++  const n = Number(l?.cantidad) || 0
++  const se = tuya && !modoTienda && n > 1
++  caja.classList.toggle('hidden', !se)
++  if (se) $('mcEdSepararTexto').textContent = `Esto cambia tus ${n} copias a la vez. ¿Una es distinta (gradeada, otro estado…)? `
++}
++
++async function separarCopia() {
++  const d = $('mcEditor')
++  const l = lineas.find((x) => x.id === d.dataset.linea) || lineasTodo.find((x) => x.id === d.dataset.linea)
++  if (!l || (Number(l.cantidad) || 0) < 2) return
++  await cerrarGuardadoPendiente()
++  const boton = $('mcEdSepararBtn')
++  if (boton) boton.disabled = true
++  try {
++    const r = await datos.separarUna(sesion?.user?.id, lineas.find((x) => x.id === l.id) || l)
++    if (!r) return
++    cambiarLinea(r.queda.id, r.queda)
++    meterLineaSinMirar(r.nueva, cartas.get(r.nueva.card_id) || null)
++    abrirEditor(r.nueva)
++    repintar()
++    showToast('Separada: ahora editas solo esta copia. Ponle su gradeo, su estado o su precio.', 'success')
++  } catch (err) {
++    showToast(err?.message || 'No se ha podido separar la copia.', 'error')
++  } finally {
++    if (boton) boton.disabled = false
++  }
++}
++
+ function pintarNota(texto, abierta = false) {
+   const puesta = $('mcEdNotaPuesta')
+   const campo = $('mcEdNotaCampo')
+@@ -1917,6 +1951,7 @@ async function guardarEditor({ retardo = 0 } = {}) {
+     }
+     const nueva = await datos.actualizar(id, cambios)
+     cambiarLinea(id, nueva)
++    pintarSeparar(nueva)
+     pintarDoyDeFicha()
+     if (aviso) {
+       aviso.textContent = 'Guardado'
+@@ -4171,6 +4206,7 @@ function enganchar() {
+       if (err?.name !== 'AbortError') showToast('No se ha podido compartir. Copia la dirección de la ficha completa.', 'error')
+     }
+   })
++  $('mcEdSepararBtn')?.addEventListener('click', () => void separarCopia())
+   $('mcEdOtrasCopias')?.addEventListener('click', (e) => {
+     const b = e.target.closest('[data-linea-otra]')
+     const otra = b && (lineas.find((x) => x.id === b.dataset.lineaOtra) || lineasTodo.find((x) => x.id === b.dataset.lineaOtra))
+diff --git a/js/mi-coleccion/cambios.js b/js/mi-coleccion/cambios.js
+index 040b8f16..8cfb9674 100644
+--- a/js/mi-coleccion/cambios.js
++++ b/js/mi-coleccion/cambios.js
+@@ -145,6 +145,17 @@ export async function quienDaEsta(cardId, limite = 20) {
+   return data || []
+ }
+ 
++// El mejor gradeo que alguien ofrece de cada carta (1599): para la chapa de PSA en
++// la miniatura del Mercado, como en el escaparate de una tienda. Sin la migración,
++// ninguna (y el Mercado sigue igual).
++export async function gradeadasDe(ids) {
++  const lista = [...new Set((ids || []).filter(Boolean))].slice(0, 200)
++  if (!lista.length) return new Map()
++  const { data, error } = await supabase.rpc('mercado_gradeadas', { p_ids: lista })
++  if (error || !Array.isArray(data)) return new Map()
++  return new Map(data.map((f) => [f.card_id, f.gradeo]))
++}
++
+ export const FICHERO_MERCADO = 'supabase-migration-mercado.sql'
+ export let mercadoConTiendas = null
+ export async function mercado({ market = 'WEST', idioma = null, texto = '', sets = null, soloMias = false, orden = 'nuevo', limite = 60, desde = 0, quien = 'todos' } = {}) {
+diff --git a/js/mi-coleccion/datos.js b/js/mi-coleccion/datos.js
+index ea4d636b..98acf735 100644
+--- a/js/mi-coleccion/datos.js
++++ b/js/mi-coleccion/datos.js
+@@ -304,6 +304,26 @@ export async function actualizar(id, cambios) {
+   return data[0]
+ }
+ 
++// «Separar una copia» (1599): de una línea con 2 o más, una pasa a su propia línea
++// para editarla sola (gradearla, otro estado, otro precio…). Se inserta directa: `anadir`
++// la juntaría otra vez con la igual. Una tienda no: su stock va por otro camino.
++export async function separarUna(userId, linea) {
++  if (deTienda || !linea?.id || (Number(linea.cantidad) || 0) < 2) return null
++  if (deNavegador) return enNavegador.separar(linea.id)
++  const copia = { user_id: userId, card_id: linea.card_id, market: linea.market || 'WEST', idioma: linea.idioma, estado: linea.estado, variante: linea.variante || 'normal', gradeo: linea.gradeo || null, valor_manual: linea.valor_manual ?? null, precio_compra: linea.precio_compra ?? null, cantidad: 1 }
++  const { data, error } = await supabase.from('user_collection').insert(copia).select(COLUMNAS_LINEA).single()
++  if (error) throw traducir(error)
++  const quedan = Number(linea.cantidad) - 1
++  try {
++    const queda = await actualizar(linea.id, { cantidad: quedan, cambio: Math.min(Number(linea.cambio) || 0, quedan) })
++    return { queda, nueva: data }
++  } catch (err) {
++    // Si no se ha podido bajar la otra, se deshace: mejor nada que una copia de más.
++    await supabase.from('user_collection').delete().eq('id', data.id)
++    throw err
++  }
++}
++
+ export async function borrar(id) {
+   if (deNavegador) return enNavegador.borrar(id)
+   const { data, error } = await supabase.from(deTienda ? 'tienda_stock' : 'user_collection').delete().eq('id', id).select('id')
+diff --git a/js/mi-coleccion/mercado.js b/js/mi-coleccion/mercado.js
+index 5a983793..1c5bd5d3 100644
+--- a/js/mi-coleccion/mercado.js
++++ b/js/mi-coleccion/mercado.js
+@@ -11,7 +11,7 @@ import { banderaHtml } from '../precio-vista.js'
+ import { euros, idiomaDe } from '../cardmarket.js'
+ import { crecerDesde } from './gestos-ficha.js'
+ import { entenderBusqueda } from './busqueda.js'
+-import { mercado as pedirMercado, quienDaEsta, mercadoConTiendas } from './cambios.js'
++import { mercado as pedirMercado, quienDaEsta, mercadoConTiendas, gradeadasDe } from './cambios.js'
+ import { supabase } from '../supabase.js'
+ import { tiendasQueTienen, enTiendasHtml, fotosDeTiendas, engancharEnTiendas } from '../en-tiendas.js'
+ import { senasDe, borradorDe } from './tablon.js'
+@@ -23,6 +23,8 @@ import * as listasDeseo from './listas-deseo.js'
+ import { lineaDeSetHtml } from './linea-set.js'
+ import { segmentar } from './segmentado.js'
+ import { porPagina, catalogoDe, elegirCatalogo, hastaDe, ordenDe, selectorDeCatalogoHtml, catalogoDelClic, catalogoALaBarra, listaQueCrece, listaDeDireccion } from './tramos.js'
++import { senasHtml } from '../senas-copia.js'
++import { chapaDeGradeoHtml } from '../gradeo-elegir.js'
+ 
+ const $ = (id) => document.getElementById(id)
+ // A un lado, encima de la rejilla, en cuanto no es un móvil (939).
+@@ -109,6 +111,7 @@ function baldosaHtml(f) {
+     <button type="button" class="mc-merc-abrir" data-merc-ficha="${escapeHtml(f.card_id)}" aria-label="${escapeHtml(`Ver quién da ${nombre}: ${quien.toLowerCase()}${tengo ? ` (tienes ${tengo})` : ''}`)}">
+       <span class="mc-merc-foto"><span class="mc-carta-sinfoto">${escapeHtml(nombre)}</span>${escaneo ? `<img ${escaneo} alt="" width="245" height="342" loading="lazy" />` : ''}${tengo ? ctx.marcaDeTengo?.(tengo) || '' : ''}${personas || tiendas ? `<span class="mc-merc-chapas"><span class="mc-chapa-gente">${avataresHtml(f.gente || [], 3, buscanLoMio)}<span class="mc-merc-texto"><span class="mc-merc-largo">${corto}</span>${personas + tiendas}</span></span></span>` : ''}</span>
+       ${chapa ? `<span class="mc-merc-chapa ${chapa.clase}">${chapa.texto}</span>` : ''}
++      ${f.gradeo ? chapaDeGradeoHtml(f.gradeo, { clase: 'mc-merc-gradeo' }) : ''}
+     </button>
+     <button type="button" class="mc-merc-corazon${busco ? ' puesto' : ''}" data-merc-quiero="${escapeHtml(f.card_id)}" aria-pressed="${busco}" aria-label="${escapeHtml(`${busco ? 'Ya buscas' : 'La quiero:'} ${nombre}`)}">${ICONOS_COLECCION.corazon(16)}</button>
+     <span class="mc-merc-nombre">${escapeHtml(nombre)}</span>
+@@ -172,6 +175,9 @@ async function pedirUna(m, desde, limite) {
+     desde,
+     quien: estado.quien,
+   })).map((f) => ({ ...f, market: f.market || m }))
++  // Las gradeadas, con su chapa en la miniatura (1599).
++  const gradeadas = await gradeadasDe(filasM.map((f) => f.card_id)).catch(() => new Map())
++  for (const f of filasM) if (gradeadas.has(f.card_id)) f.gradeo = gradeadas.get(f.card_id)
+   return filasM
+ }
+ async function pedirTanda(m, desde, limite) {
+@@ -461,7 +467,7 @@ function personaHtml(p, carta, modo = 'da') {
+   const reservada = p.copias.every((f) => f.reservada)
+   const lineas = p.copias.map((f) => modo === 'busca'
+     ? `<li>Busca ${f.idioma ? `en ${escapeHtml(idiomaDe(f.idioma).nombre.toLowerCase())}` : 'en cualquier idioma'}</li>`
+-    : `<li>${banderaHtml(f.idioma || 'es')} ${escapeHtml(senasDe(f))}${Number(f.cambio) > 1 ? ` · ${Number(f.cambio)}` : ''}${f.reservada && !reservada ? ' <span class="mc-merf-reservada">Reservada</span>' : ''}</li>`).join('')
++    : `<li>${senasHtml(f, { cuantas: Number(f.cambio) })}${f.reservada && !reservada ? ' <span class="mc-merf-reservada">Reservada</span>' : ''}</li>`).join('')
+   return `<li class="mc-merf-persona${suyas ? ' con-cruce' : ''}">
+     <a class="mini-avatar${suyas ? ' cruce' : ''}" href="${escapeHtml(profileUrl(p))}" style="${avatarStyle(p)}">${p.avatar_url ? '' : escapeHtml(getInitial(nombre))}</a>
+     <div class="mc-merf-quien">
+@@ -537,7 +543,7 @@ function doyHtml(c) {
+   const mias = (ctx.loQueDoy?.() || []).filter((l) => l.card_id === c.id)
+   if (!mias.length) return ''
+   const das = mias.reduce((n, l) => n + (Number(l.cambio) || 0), 0)
+-  return `<p class="mc-merf-doy">${icons.refreshCw(15)}<span>Das ${das === 1 ? '1 copia' : `${das} copias`} · ${escapeHtml(mias.map((l) => senasDe(l)).join(' / '))}</span></p>`
++  return `<p class="mc-merf-doy">${icons.refreshCw(15)}<span>Das ${das === 1 ? '1 copia' : `${das} copias`}</span>${mias.map((l) => senasHtml(l)).join('')}</p>`
+ }
+ 
+ let gentePorCarta = new Map()
+diff --git a/js/mi-coleccion/tablon.js b/js/mi-coleccion/tablon.js
+index eda4061c..d39b6ff7 100644
+--- a/js/mi-coleccion/tablon.js
++++ b/js/mi-coleccion/tablon.js
+@@ -11,6 +11,7 @@ import { claveDeFila } from './cruces-nuevos.js'
+ const nombreDe = (c) => nombreDeCarta(c) || '—'
+ // El borrador del mensaje vive aparte (887): lo usa también el cruce del perfil.
+ import { senasDe, borradorDe, borradorDeCruce } from './borrador-cruce.js'
++import { senasHtml } from '../senas-copia.js'
+ export { senasDe, borradorDe, borradorDeCruce }
+ 
+ export function sinLoDeTratosVivos(tiene = [], busca = [], tratos = [], yo = null) {
+@@ -78,7 +79,7 @@ function nombresHtml(filas, { cartas, valor, euros }, max = 3) {
+     const nombre = nombreDe(c)
+     const v = valor(f)
+     return `<li><a class="mc-cruce-carta" href="${c ? escapeHtml(rutaDeCarta(c)) : '#'}"${c ? ` data-carta="${escapeHtml(c.id)}"` : ''} aria-label="${escapeHtml(`${nombre} · ${senasDe(f)}`)}"><span class="mc-carta-sinfoto">${escapeHtml(nombre)}</span>${escaneo ? `<img ${escaneo} alt="" width="245" height="342" loading="lazy" />` : ''}${chapaDeVersionHtml(f.variante || 'normal', { nombre: false })}</a>
+-      <span class="mc-cruce-nombre"><b>${escapeHtml(nombre)}</b><small>${escapeHtml([c?.local_id ? `#${c.local_id}` : '', senasDe(f)].filter(Boolean).join(' · '))}</small></span>
++      <span class="mc-cruce-nombre"><b>${escapeHtml(nombre)}</b><small>${c?.local_id ? `${escapeHtml(`#${c.local_id}`)} ` : ''}${senasHtml(f)}</small></span>
+       ${v ? `<span class="mc-cruce-precio">${escapeHtml(euros(v))}</span>` : ''}</li>`
+   }).join('')}${filas.length > max ? `<li class="mc-cruce-mas-n">+${filas.length - max} más</li>` : ''}</ul>`
+ }
+diff --git a/js/senas-copia.js b/js/senas-copia.js
+new file mode 100644
+index 00000000..47166542
+--- /dev/null
++++ b/js/senas-copia.js
+@@ -0,0 +1,24 @@
++// Las señas de una copia con ICONOS (tanda 1599, PINGU: «pone la bandera y luego
++// español: es redundante. Mint debería poner el icono que usamos para los estados, y
++// holo su icono: que sea todo iconos») — en el Mercado, la ficha de una carta, Cruces
++// y al proponer. La bandera sola (el idioma va en su título), la chapa del estado (o,
++// si está gradeada, la de su casa: PSA roja…), el icono de la versión si no es la
++// normal y cuántas. Lo que lee un lector de pantalla y lo que se copia en un mensaje
++// sigue siendo `senasDe` (borrador-cruce.js), en texto.
++import { escapeHtml } from './html.js'
++import { banderaHtml } from './precio-vista.js'
++import { chapaDeEstadoHtml } from './estado-chapa.js'
++import { chapaDeGradeoHtml } from './gradeo-elegir.js'
++import { chapaDeVersionHtml } from './mi-coleccion/iconos-version.js'
++import { senasDe } from './mi-coleccion/borrador-cruce.js'
++
++export function senasHtml(f, { cuantas = 0, idioma = true } = {}) {
++  if (!f) return ''
++  const partes = []
++  if (idioma && f.idioma) partes.push(banderaHtml(f.idioma))
++  partes.push(f.gradeo ? chapaDeGradeoHtml(f.gradeo) : chapaDeEstadoHtml(f.estado || 'NM'))
++  if (f.variante && f.variante !== 'normal') partes.push(chapaDeVersionHtml(f.variante, { nombre: false, enLinea: true }))
++  if (cuantas > 1) partes.push(`<span class="senas-n">×${cuantas}</span>`)
++  // Los iconos, escondidos al lector de pantalla: lee las señas en palabras, una vez.
++  return `<span class="senas" title="${escapeHtml(senasDe(f))}"><span class="senas-iconos" aria-hidden="true">${partes.join('')}</span><span class="sr-only">${escapeHtml(senasDe(f))}</span></span>`
++}
+diff --git a/mi-coleccion.html b/mi-coleccion.html
+index da3f5685..ba0366ae 100644
+--- a/mi-coleccion.html
++++ b/mi-coleccion.html
+@@ -1765,6 +1765,9 @@
+           </div>
+         </div>
+         <div class="mc-editor-campos hidden" id="mcEdCopiaCampos">
++          <!-- Varias copias iguales son UNA línea (1599): lo de abajo cambia todas.
++               «Separar una» saca una a la suya para editarla sola (raw y PSA). -->
++          <p class="mc-ed-separar hidden" id="mcEdSeparar"><span id="mcEdSepararTexto"></span><button type="button" class="link-btn" id="mcEdSepararBtn">Separar una copia</button></p>
+           <label>Idioma <select id="mcEdIdioma"></select></label>
+           <label>Estado <select id="mcEdEstado"></select></label>
+           <label>Versión <select id="mcEdVariante"></select></label>
+diff --git a/normas/coleccion.md b/normas/coleccion.md
+index 6f7e7c24..f7b41807 100644
+--- a/normas/coleccion.md
++++ b/normas/coleccion.md
+@@ -634,6 +634,15 @@
+   botón «Cartas» y su regla de esconderse), no como un botón más del menú; y
+   lo que busque un botón de pestaña no lo busca solo en `#mcMenu` (la
+   bienvenida y los álbumes de la lateral lo hacían). /cartas no lleva la fila.
++- **Varias copias iguales son UNA línea, y Editar las cambia todas** (tanda 1599, una
++  usuaria: «una en raw y otra en PSA… editas ambas copias sí o sí»). Con 2 o más, el
++  editor lo dice y ofrece «Separar una copia» (`datos.separarUna`): inserta una línea de
++  1 a pelo (NO por `anadir`, que la juntaría con la igual) y baja la otra; si lo segundo
++  falla, se borra la nueva. Dos líneas iguales pueden convivir: no hay clave única.
++- **Las señas de una copia se pintan con iconos** (tanda 1599, `js/senas-copia.js`,
++  `senasHtml`): la bandera sola, la chapa del estado o la de su casa de gradeo (PSA roja),
++  el icono de la versión. «Español · Mint · Holo» en texto queda para títulos, lectores de
++  pantalla y mensajes (`senasDe`). Una pantalla nueva que enseñe copias usa `senasHtml`.
+ - **Añadir una carta pasa SIEMPRE por `datos.anadir`, nunca por
+   `actualizar`** (tanda 650). El bloque de añadir solo salía en la ficha
+   de una carta que NO tenías; con una tuya, el único camino era el
+diff --git a/novedades.json b/novedades.json
+index 1ec9e4e5..c3746a83 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,8 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2026-12-17", "tipo": "mejora", "texto": "Si tienes varias copias iguales de una carta, ahora puedes separar una para editarla sola: por ejemplo, gradear una en PSA y dejar la otra en raw.", "enlace": "/mi-coleccion" },
++    { "fecha": "2026-12-17", "tipo": "mejora", "texto": "En Deseos y cambios, las cartas gradeadas llevan su chapa (PSA en rojo) en la miniatura, y cada copia se ve con iconos: su bandera, su estado, su versión y su gradeo.", "enlace": "/mi-coleccion?ver=mercado" },
+     { "fecha": "2026-12-17", "tipo": "mejora", "texto": "Compartir abre primero en «Enviar»: mandas tu resultado por WhatsApp, Telegram o la app que quieras, con su imagen apaisada y el enlace. Instagram y X siguen al lado. En el ordenador, «Enviar por WhatsApp» abre WhatsApp Web.", "enlace": "/retos" },
+     { "fecha": "2026-12-17", "tipo": "arreglo", "texto": "Los posts de Instagram que colgaste sin portada ahora la cogen mejor. Y si Instagram no la da, en tu perfil tienes «Poner portada» para elegirla tú.", "enlace": "/creadores" },
+     { "fecha": "2026-12-17", "tipo": "arreglo", "texto": "Las lecturas de las guías no se estaban contando. Ya se cuentan, y cada guía ha recuperado las visitas que tuvo antes.", "enlace": "/aprender" },
+diff --git a/supabase-migration-1599-mercado-gradeadas.sql b/supabase-migration-1599-mercado-gradeadas.sql
+new file mode 100644
+index 00000000..f2096911
+--- /dev/null
++++ b/supabase-migration-1599-mercado-gradeadas.sql
+@@ -0,0 +1,30 @@
++-- Tanda 1599: las cartas gradeadas, a la vista en el Mercado.
++--
++-- PINGU: «esta carta está en PSA 8, lo sé porque si la abres te pone PSA 8…
++-- debería estar con la etiqueta roja de PSA», como en el escaparate de una tienda.
++-- La lista del Mercado (mercado_con_tiendas) no trae el gradeo de cada copia, y
++-- cambiarle lo que devuelve obliga a rehacerla entera. Esta función, aparte, da
++-- para las cartas que se ven el mejor gradeo que alguien ofrece de cada una, con
++-- los mismos filtros que intercambios_de_carta (lo que ya se ve al abrirla).
++
++create or replace function public.mercado_gradeadas(p_ids text[])
++returns table (card_id text, gradeo text)
++language sql
++stable
++security definer
++set search_path = public, pg_catalog
++as $$
++  select distinct on (c.card_id) c.card_id, c.gradeo
++  from public.user_collection c
++  join public.user_profiles p on p.id = c.user_id
++  where c.card_id = any ((coalesce(p_ids, array[]::text[]))[1:200])
++    and c.gradeo is not null
++    and c.cambio > 0
++    and public.cambio_libres_de(c.id, c.cambio, c.cantidad) > 0
++    and not coalesce(p.is_banned, false)
++    and c.user_id is distinct from auth.uid()
++  order by c.card_id, (regexp_match(c.gradeo, '[0-9]+(?:[.][0-9]+)?'))[1]::numeric desc nulls last, c.updated_at desc;
++$$;
++
++revoke all on function public.mercado_gradeadas(text[]) from public;
++grant execute on function public.mercado_gradeadas(text[]) to anon, authenticated;
 -- 
 2.43.0
 
