@@ -1,7 +1,7 @@
 From 0a126df9b9643a7f13d74d2ac25979c9f4215982 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 17 Dec 2026 09:03:51 +0000
-Subject: [PATCH 1/3] 1600: /noticias sin banda, y debajo de la grande filas
+Subject: [PATCH 1/4] 1600: /noticias sin banda, y debajo de la grande filas
  completas
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -261,7 +261,7 @@ index c3746a83..f8598a66 100644
 From 6ab3547ce4ff13ce15c138721e2b15d71bf956ed Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 17 Dec 2026 09:23:31 +0000
-Subject: [PATCH 2/3] 1601: la ficha completa de una carta, con su foto y sus
+Subject: [PATCH 2/4] 1601: la ficha completa de una carta, con su foto y sus
  ataques
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -602,7 +602,7 @@ index f8598a66..013d4d07 100644
 From 62440741913bffd83dbc8debfbf65810150a9dcb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 17 Dec 2026 12:36:18 +0000
-Subject: [PATCH 3/3] 1602: solo posts donde sale PokeDoc
+Subject: [PATCH 3/4] 1602: solo posts donde sale PokeDoc
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -1563,6 +1563,331 @@ index 00000000..4745349b
 +end $$;
 +revoke all on function public.quitar_post_de_creador(uuid, text, text) from public;
 +grant execute on function public.quitar_post_de_creador(uuid, text, text) to authenticated;
+-- 
+2.43.0
+
+
+From 23ce1e1d8605d4b4e8c28301c8b4b1a205a2f87f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 17 Dec 2026 13:10:51 +0000
+Subject: [PATCH 4/4] =?UTF-8?q?1603:=20las=20se=C3=B1as=20con=20iconos=20t?=
+ =?UTF-8?q?ambi=C3=A9n=20fuera=20del=20Mercado?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+La tira Da / Busca del perfil (y del puesto de un evento), La quiero en
+la ficha, la carta en Mensajes (enseñada, elegida y la oferta) y la
+lista de un evento: chapa del estado o del gradeo, icono de la versión
+y bandera, con las palabras para el lector de pantalla.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                 | 18 ++++++++++++++++++
+ SCHEMA.md                   | 23 +++++++++++++++++++++++
+ css/perfil-cambios.css      |  3 +++
+ js/evento.js                | 11 ++++++++---
+ js/mensajes-carta-elegir.js | 10 +++++++++-
+ js/mensajes-carta.js        | 11 ++++++++++-
+ js/mensajes-oferta.js       |  6 +++++-
+ js/mi-coleccion/deseos.js   |  2 +-
+ js/perfil-cambios.js        | 13 ++++++++++++-
+ normas/coleccion.md         |  4 ++++
+ novedades.json              |  1 +
+ 11 files changed, 94 insertions(+), 8 deletions(-)
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 406e7f4e..7cc5214f 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,24 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-17 (841) — PINGU-Claude (1603 — Las señas con iconos, también fuera del Mercado)
++
++**Hecho**: lo pidió PINGU con una captura de «Das 15 cartas» de su perfil («ponme el icono
++de Holo y el icono de Near Mint»). Lo que la 1599 hizo en el Mercado, ahora en:
++la tira «Da / Busca» del perfil (y del puesto de un evento, que la usa), «La quiero» en
++la ficha de Mi colección, la carta que se enseña en Mensajes, la que eliges para
++enseñar y la oferta a una tienda en Mensajes, y la versión en la lista de un evento.
++Chapa del estado (o del gradeo), icono de la versión y bandera; las palabras siguen para
++el lector de pantalla y al pasar el ratón.
++
++**Ficheros**: js/perfil-cambios.js, css/perfil-cambios.css, js/mi-coleccion/deseos.js,
++js/mensajes-carta.js, js/mensajes-carta-elegir.js, js/mensajes-oferta.js, js/evento.js,
++SCHEMA.md, novedades.json, normas/coleccion.md. En `pruebas`: test-tanda-1603-pantalla.mjs;
++test-tanda-1140-pantalla.mjs mira la bandera y la chapa en vez de «ES · NM».
++
++**Pendiente**: el panel y el escaparate de las tiendas (stock, etiquetas, ficha de tienda)
++siguen con las señas en texto: no se han tocado en esta tanda.
++
+ ## 2026-12-17 (840) — PINGU-Claude (1602 — Solo posts donde sale PokeDoc)
+ 
+ **Hecho**: lo pidió PINGU («alguien hace una apertura… y viene a PokeDoc y lo pone. Qué
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 8a8f8ccb..d8df00df 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55247,6 +55247,29 @@ jugadores con la migración 1438 en el PostgreSQL local.
+ - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
+   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
+ 
++## Tanda 1603 — Las señas con iconos, también fuera del Mercado
++
++PINGU, con una captura de «Das 15 cartas»: «ponme el icono de Holo y el icono de Near
++Mint». La 1599 lo hizo en el Mercado, /carta, Cruces y Proponer (`senasHtml`,
++js/senas-copia.js); faltaban:
++
++- **La tira «Da / Busca» del perfil** (`baldosaHtml` de js/perfil-cambios.js, que usa
++  también el puesto de un evento): «Da N» en texto, una `chapaDeEstadoHtml` por estado y
++  un `chapaDeVersionHtml(…, { nombre: false, enLinea: true })` por versión, en UNA línea
++  (`.pc-carta-senas.senas`, sin partirse); «Cualquier idioma» sigue en palabras. El texto
++  de siempre va en `title` y en un `.sr-only`.
++- **«La quiero» en la ficha** (`pintarDeseoDeFicha`, js/mi-coleccion/deseos.js): las
++  banderas y el icono de la versión; el `aria-label` sigue en palabras.
++- **Mensajes**: la carta enseñada (`detalleHtml`, js/mensajes-carta.js) y la que eliges
++  (`senasDeLinea`, js/mensajes-carta-elegir.js) con `senasHtml`; la oferta a una tienda
++  (js/mensajes-oferta.js) con la bandera y el icono de la versión. Un sellado sigue
++  diciendo «Sellado». Las banderas y la chapa de versión viven en cardmarket.css, que
++  esas páginas no cargan: se pide con `hojaInyectada` al pintar.
++- **Evento** (js/evento.js): `codigo` (el código y el número) y `variante` aparte; `num`
++  sigue igual porque lo usan la búsqueda y el texto que se copia.
++
++Pruebas: `test-tanda-1603-pantalla.mjs` (móvil y PC).
++
+ ## Tanda 1602 — Solo posts donde sale PokeDoc
+ 
+ PINGU: creadores que cuelgan en su perfil posts que no tienen nada que ver con PokeDoc.
+diff --git a/css/perfil-cambios.css b/css/perfil-cambios.css
+index 775a4342..a4fcf268 100644
+--- a/css/perfil-cambios.css
++++ b/css/perfil-cambios.css
+@@ -198,3 +198,6 @@
+ /* El precio y las banderas de sus idiomas en una línea (1584), como en el Mercado. */
+ .pc-carta-fila { display: flex; align-items: center; gap: var(--e-xs); min-width: 0; }
+ .pc-carta-idiomas { display: inline-flex; gap: 2px; flex: none; }
++/* Las señas con iconos (1603): una línea, sin partirse, como antes el texto. */
++.pc-carta-senas.senas { display: flex; flex-wrap: nowrap; min-height: 20px; }
++.pc-carta-senas .senas-iconos { flex-wrap: nowrap; }
+diff --git a/js/evento.js b/js/evento.js
+index 069b14fc..1118247f 100644
+--- a/js/evento.js
++++ b/js/evento.js
+@@ -10,6 +10,8 @@ import { nombreDeCarta, nombreDeSet } from './catalogo-series.js'
+ import { rutaDeCarta } from './carta-ruta.js'
+ import { conVariante } from './deseo-version.js'
+ import { nombreDeVariante } from './mi-coleccion/variantes.js'
++import { chapaDeVersionHtml } from './mi-coleccion/iconos-version.js'
++import { hojaInyectada } from './hoja.js'
+ 
+ const $ = (id) => document.getElementById(id)
+ // Clave nueva (1029): lo guardado por la feria eran nombres sin foto.
+@@ -45,8 +47,9 @@ function fila(l, carta, precio = null, { deseo = false } = {}) {
+   const c = carta || { id: l.card_id, market: l.market, local_id: '' }
+   const cadena = c.set_id ? cadenaDeEscaneo(c) : []
+   const version = l.variante && (deseo || l.variante !== 'normal') ? nombreDeVariante(l.variante) : ''
+-  const num = [carta ? `${carta.tcg_sets?.tcg_online_code || carta.set_id} ${carta.local_id}` : '', version].filter(Boolean).join(' · ')
+-  return { id: l.card_id, market: c.market || l.market || 'WEST', n: l.cambio || l.cantidad || 1, idioma: l.idioma || null, nombre: carta ? nombreDeCarta(carta) : l.card_id, num, set: carta ? nombreDeSet(carta.tcg_sets) || carta.set_id : '', setDia: carta?.tcg_sets?.release_date || '', local: carta?.local_id || '', precio, foto: cadena[0] || '', cadena, carta: c, ruta: rutaDeCarta(c) }
++  const codigo = carta ? `${carta.tcg_sets?.tcg_online_code || carta.set_id} ${carta.local_id}` : ''
++  const num = [codigo, version].filter(Boolean).join(' · ')
++  return { codigo, variante: version ? l.variante : null, id: l.card_id, market: c.market || l.market || 'WEST', n: l.cambio || l.cantidad || 1, idioma: l.idioma || null, nombre: carta ? nombreDeCarta(carta) : l.card_id, num, set: carta ? nombreDeSet(carta.tcg_sets) || carta.set_id : '', setDia: carta?.tcg_sets?.release_date || '', local: carta?.local_id || '', precio, foto: cadena[0] || '', cadena, carta: c, ruta: rutaDeCarta(c) }
+ }
+ 
+ export function filtrarLista(filas = [], { texto = '', catalogo = '', set = '', orden = 'set' } = {}) {
+@@ -138,8 +141,10 @@ let lista = 'busco'
+ const filtro = { texto: '', catalogo: '', set: '', orden: 'set' }
+ 
+ function cartaHtml(f) {
++  // La versión con su icono (1603); la chapa vive en cardmarket.css.
++  if (f.variante) hojaInyectada('css/cardmarket.css')
+   const foto = f.cadena?.length ? `<img ${atributosDeEscaneo(f.cadena)} alt="" width="245" height="342" loading="lazy" />` : '<span class="evento-sinfoto"></span>'
+-  return `<li><a class="evento-carta" href="${escapeHtml(f.ruta || '#')}">${foto}${f.n > 1 ? `<span class="evento-cuantas">×${f.n}</span>` : ''}<b>${escapeHtml(f.nombre)}</b>${f.num ? `<small>${escapeHtml(f.num)}</small>` : ''}<em class="evento-precio">${f.precio ? escapeHtml(euros(f.precio)) : 'Sin precio'}</em></a></li>`
++  return `<li><a class="evento-carta" href="${escapeHtml(f.ruta || '#')}">${foto}${f.n > 1 ? `<span class="evento-cuantas">×${f.n}</span>` : ''}<b>${escapeHtml(f.nombre)}</b>${f.num ? `<small>${escapeHtml(f.codigo ?? f.num)}${f.variante ? `${chapaDeVersionHtml(f.variante, { nombre: false, enLinea: true })}<span class="sr-only"> · ${escapeHtml(nombreDeVariante(f.variante))}</span>` : ''}</small>` : ''}<em class="evento-precio">${f.precio ? escapeHtml(euros(f.precio)) : 'Sin precio'}</em></a></li>`
+ }
+ 
+ // Occidental y japonés, cada uno con su rótulo (1033); con uno solo, sin rótulo.
+diff --git a/js/mensajes-carta-elegir.js b/js/mensajes-carta-elegir.js
+index 9963b2a8..950ed215 100644
+--- a/js/mensajes-carta-elegir.js
++++ b/js/mensajes-carta-elegir.js
+@@ -16,6 +16,8 @@ import { buscarComoEnCartas } from './buscar-cartas.js'
+ import { cadenaDeEscaneo, atributosDeEscaneo } from './escaneo-carta.js'
+ import { nombreDeCarta } from './catalogo-series.js'
+ import { nombreDeVariante } from './mi-coleccion/variantes.js'
++import { senasHtml } from './senas-copia.js'
++import { hojaInyectada } from './hoja.js'
+ import { COLUMNAS_CARTA_DE_SET } from './mi-coleccion/columnas-set.js'
+ 
+ // El adjunto de una carta elegida: lo justo para pintarla (la foto sale del
+@@ -57,6 +59,12 @@ const detalleDeLinea = (l) =>
+     .filter(Boolean)
+     .join(' · ')
+ 
++// Con iconos (1603): la copia como en el Mercado, y cuántas tienes en palabras.
++function senasDeLinea(l) {
++  hojaInyectada('css/cardmarket.css')
++  return `${senasHtml(l)} ${escapeHtml(l.cantidad > 1 ? `tienes ${l.cantidad}` : 'la tienes')}`
++}
++
+ let dialogo = null
+ function crear() {
+   if (dialogo) return dialogo
+@@ -78,7 +86,7 @@ const filaHtml = ({ carta, linea }, i, precio) => {
+   const set = carta.tcg_sets?.tcg_online_code ? `${carta.tcg_sets.tcg_online_code} ${carta.local_id || ''}`.trim() : carta.local_id || ''
+   return `<button type="button" class="msg-elegir-fila" data-i="${i}">
+     <span class="msg-elegir-foto">${foto ? `<img ${foto} alt="" width="245" height="342" loading="lazy" />` : ''}</span>
+-    <span class="msg-elegir-texto"><strong>${escapeHtml(nombreDeCarta(carta) || carta.name || '')}</strong><small>${escapeHtml([set, linea ? detalleDeLinea(linea) : null].filter(Boolean).join(' · '))}</small></span>
++    <span class="msg-elegir-texto"><strong>${escapeHtml(nombreDeCarta(carta) || carta.name || '')}</strong><small>${escapeHtml(set)}${linea ? `${set ? ' · ' : ''}${senasDeLinea(linea)}` : ''}</small></span>
+     ${precio != null ? `<span class="msg-elegir-precio">${escapeHtml(euros(precio))}</span>` : ''}
+   </button>`
+ }
+diff --git a/js/mensajes-carta.js b/js/mensajes-carta.js
+index 3563b887..ceeb41b5 100644
+--- a/js/mensajes-carta.js
++++ b/js/mensajes-carta.js
+@@ -18,6 +18,8 @@ import { nombreDeCarta } from './catalogo-series.js'
+ import { rutaDeCarta } from './carta-ruta.js'
+ import { rutaDeProducto } from './productos.js'
+ import { nombreDeVariante } from './mi-coleccion/variantes.js'
++import { senasHtml } from './senas-copia.js'
++import { hojaInyectada } from './hoja.js'
+ import { COLUMNAS_CARTA_DE_SET } from './mi-coleccion/columnas-set.js'
+ import { adjuntoDeCarta } from './mensajes-puro.js'
+ 
+@@ -43,6 +45,13 @@ function detalleDe(a) {
+   if (a.product_id) return 'Sellado'
+   return [String(a.idioma || '').toUpperCase(), a.estado, a.variante && a.variante !== 'normal' ? nombreDeVariante(a.variante) : null].filter(Boolean).join(' · ')
+ }
++// Con iconos (1603): bandera, chapa del estado (o del gradeo) y la versión, como en
++// el Mercado; las banderas y la chapa de versión viven en cardmarket.css.
++function detalleHtml(a) {
++  if (a.product_id || !(a.idioma || a.estado || a.variante)) return escapeHtml(detalleDe(a))
++  hojaInyectada('css/cardmarket.css')
++  return senasHtml({ idioma: a.idioma, estado: a.estado, variante: a.variante, gradeo: a.gradeo })
++}
+ 
+ // Lo que dice encima de la carta: la de una tienda es una pregunta (1080);
+ // la del clip (1140), algo que enseñas, tuyo o del catálogo.
+@@ -66,7 +75,7 @@ export function cartaHtml(a, { miId = null, mia = false, pendiente = false } = {
+     <span class="msg-carta-texto">
+       <small class="msg-carta-que">${escapeHtml(queDice(a, { mia, pendiente }))}</small>
+       <strong>${escapeHtml(nombre)}</strong>
+-      <span>${escapeHtml(detalleDe(a))}</span>
++      <span>${detalleHtml(a)}</span>
+       ${Number.isFinite(precio) && a.precio != null ? `<span class="msg-carta-precio">${escapeHtml(euros(precio))}${cuando}</span>` : ''}
+       ${!pendiente && miId && a.tienda === miId ? `<span class="msg-carta-botones"><button type="button" class="btn-primary msg-carta-vender" data-vender-carta="${escapeHtml(a.stock_id)}">Vender esta carta</button><button type="button" class="btn-secondary msg-carta-vender" data-apartar-carta="${escapeHtml(a.stock_id)}">Reservar</button></span>` : ''}
+     </span>
+diff --git a/js/mensajes-oferta.js b/js/mensajes-oferta.js
+index e886870b..610dbf9d 100644
+--- a/js/mensajes-oferta.js
++++ b/js/mensajes-oferta.js
+@@ -18,6 +18,8 @@ import { nombreDeCarta } from './catalogo-series.js'
+ import { COLUMNAS_CARTA_DE_SET } from './mi-coleccion/columnas-set.js'
+ import { nombreDeVariante } from './mi-coleccion/variantes.js'
+ import { chapaDeEstadoHtml } from './estado-chapa.js'
++import { banderaHtml } from './precio-vista.js'
++import { chapaDeVersionHtml } from './mi-coleccion/iconos-version.js'
+ import { chapaDeGradeoHtml } from './gradeo-elegir.js'
+ import { hojaInyectada } from './hoja.js'
+ import { NOMBRE_PAGO, puntoDeOferta, textoDePaso, totalDeOferta, margenDe } from './tiendas-puro.js'
+@@ -93,6 +95,8 @@ function tarjetaHtml(o) {
+   const foto = c ? atributosDeEscaneo(cadenaDeEscaneo(c)) : p?.image ? `src="${escapeHtml(p.image)}" onerror="this.remove()"` : null
+   const punto = puntoDeOferta(o, o.soy)
+   const nombres = { soy: o.soy, nombreTienda: o.tienda?.nombre || 'La tienda', nombreComprador: o.comprador?.nombre || 'Quien compra' }
++  // Bandera y versión con icono (1603); viven en cardmarket.css.
++  hojaInyectada('css/cardmarket.css')
+   const marca = o.gradeo ? chapaDeGradeoHtml(o.gradeo) : o.product_id ? '' : chapaDeEstadoHtml(o.estado_carta)
+   const envio = o.envio === 'correo' ? `Por correo · ${euros(o.envio_precio)}` : 'En mano'
+   const margen = o.soy === 'tienda' && o.coste != null ? margenDe(Number(o.precio), Number(o.coste)) : null
+@@ -102,7 +106,7 @@ function tarjetaHtml(o) {
+       <span class="msg-oft-que">
+         <small>${o.soy === 'tienda' ? `Te quiere comprar ${escapeHtml(o.comprador?.nombre || '')}` : `Compra en ${escapeHtml(o.tienda?.nombre || 'la tienda')}`}</small>
+         <b>${escapeHtml(nombre)}</b>
+-        <span class="msg-oft-chapas">${marca}<span>${escapeHtml(String(o.idioma || '').toUpperCase())}</span>${o.variante && o.variante !== 'normal' ? `<span>${escapeHtml(nombreDeVariante(o.variante))}</span>` : ''}${o.unidades > 1 ? `<span>× ${o.unidades}</span>` : ''}</span>
++        <span class="msg-oft-chapas">${marca}${o.idioma ? `<span title="${escapeHtml(String(o.idioma).toUpperCase())}">${banderaHtml(o.idioma)}</span>` : ''}${o.variante && o.variante !== 'normal' ? `<span title="${escapeHtml(nombreDeVariante(o.variante))}">${chapaDeVersionHtml(o.variante, { nombre: false, enLinea: true })}<span class="sr-only">${escapeHtml(nombreDeVariante(o.variante))}</span></span>` : ''}${o.unidades > 1 ? `<span>× ${o.unidades}</span>` : ''}</span>
+       </span>
+       <span class="msg-oft-chapa">${escapeHtml(punto.chapa)}</span>
+     </div>
+diff --git a/js/mi-coleccion/deseos.js b/js/mi-coleccion/deseos.js
+index d208ce93..58cef227 100644
+--- a/js/mi-coleccion/deseos.js
++++ b/js/mi-coleccion/deseos.js
+@@ -1364,7 +1364,7 @@ export function pintarDeseoDeFicha(id = $('mcEdQuiero')?.dataset.quiero || null)
+   caja.innerHTML = deseosPorCartaYVersion(mios).map((g) => {
+     const idiomas = g.filas.some((x) => !x.idioma) ? 'cualquier idioma' : g.filas.map((x) => idiomaDe(x.idioma).nombre).join(', ')
+     const texto = `${idiomas}${g.variante ? ` · ${nombreDeVariante(g.variante)}` : ''}`
+-    return `<button type="button" class="mc-fila mc-fila-deseo" data-cambiar-deseo-ficha="${escapeHtml(g.card_id)}" data-cambiar-version="${escapeHtml(g.variante || '')}" aria-label="${escapeHtml(`La quieres en ${texto}. Cambiar`)}"><i class="mc-fila-ico" aria-hidden="true">${laQuiero.corazon(18)}</i><span class="mc-fila-texto"><small>La quieres</small><b>${escapeHtml(texto.charAt(0).toUpperCase() + texto.slice(1))}</b></span><i class="mc-fila-flecha" aria-hidden="true">${icons.edit(16)}</i></button>`
++    return `<button type="button" class="mc-fila mc-fila-deseo" data-cambiar-deseo-ficha="${escapeHtml(g.card_id)}" data-cambiar-version="${escapeHtml(g.variante || '')}" aria-label="${escapeHtml(`La quieres en ${texto}. Cambiar`)}"><i class="mc-fila-ico" aria-hidden="true">${laQuiero.corazon(18)}</i><span class="mc-fila-texto"><small>La quieres</small><b class="senas" aria-hidden="true">${g.filas.some((x) => !x.idioma) ? '<span>Cualquier idioma</span>' : g.filas.map((x) => banderaHtml(x.idioma)).join('')}${g.variante ? chapaDeVersionHtml(g.variante, { nombre: false, enLinea: true }) : ''}</b></span><i class="mc-fila-flecha" aria-hidden="true">${icons.edit(16)}</i></button>`
+   }).join('')
+ }
+ 
+diff --git a/js/perfil-cambios.js b/js/perfil-cambios.js
+index 1c94e661..f9e0af96 100644
+--- a/js/perfil-cambios.js
++++ b/js/perfil-cambios.js
+@@ -25,6 +25,8 @@ import { idiomaDe, estadoDe, precioDeFila, valorDe } from './cardmarket.js'
+ import { conVariante } from './deseo-version.js'
+ import { banderaHtml } from './precio-vista.js'
+ import { nombreDeVariante } from './mi-coleccion/variantes.js'
++import { chapaDeEstadoHtml } from './estado-chapa.js'
++import { chapaDeVersionHtml } from './mi-coleccion/iconos-version.js'
+ import { contarPestania, pestaniaLista, abrirPestania, abrirLaQueTengaAlgo } from './perfil-pestanias.js'
+ 
+ // Lo puro (qué es una baldosa, la chapa, los sellos) vive aparte y sin
+@@ -131,6 +133,15 @@ function baldosaHtml(fila, carta, { sello = null, precio = null, cuanto = '', de
+     fila.idiomas.length ? '' : 'cualquier idioma',
+     fila.estados.map((e) => estadoDe(e).nombre).join(', '),
+   ].filter(Boolean).join(' · ').replace(/^./, (c) => c.toUpperCase())
++  // Con iconos (1603, PINGU: «ponme el icono de holo y el de Near Mint»): la chapa
++  // de cada estado y el icono de cada versión, como en el Mercado (senas-copia.js).
++  // Las palabras siguen ahí para el lector de pantalla y al pasar el ratón.
++  const iconos = [
++    ...fila.estados.map((e) => chapaDeEstadoHtml(e)),
++    ...versiones.map((v) => chapaDeVersionHtml(v, { nombre: false, enLinea: true })),
++  ].join('')
++  const cuantoTexto = cuanto.replace(/ · $/, '')
++  const senasHtml = senas ? `<span class="pc-carta-senas senas" title="${escapeHtml(senas)}"><span class="senas-iconos" aria-hidden="true">${cuantoTexto ? `<span class="senas-n">${escapeHtml(cuantoTexto)}</span>` : ''}${iconos}${fila.idiomas.length ? '' : '<span class="senas-n">Cualquier idioma</span>'}</span><span class="sr-only">${escapeHtml(senas)}</span></span>` : ''
+   return `<li class="pc-carta">
+     <a class="pc-carta-foto" href="${carta ? escapeHtml(rutaDeCarta(carta)) : '#'}" aria-label="${escapeHtml(nombre)}">
+       ${sello ? `<span class="pc-sello${sello === 'La das' ? ' pc-sello-das' : sello === 'La tienes' ? ' pc-sello-tienes' : ''}">${escapeHtml(sello)}</span>` : ''}
+@@ -139,7 +150,7 @@ function baldosaHtml(fila, carta, { sello = null, precio = null, cuanto = '', de
+     </a>
+     <span class="pc-carta-nombre">${escapeHtml(nombre)}</span>
+     ${set ? `<span class="pc-carta-set">${escapeHtml(set)}</span>` : ''}
+-    ${senas ? `<span class="pc-carta-senas">${escapeHtml(senas)}</span>` : ''}
++    ${senasHtml}
+     ${precio || banderas ? `<span class="pc-carta-fila">${precio ? `<span class="pc-carta-precio">${escapeHtml(precio)}</span>` : ''}${banderas ? `<span class="pc-carta-idiomas" title="${escapeHtml(nombresIdioma)}">${banderas}<span class="sr-only">${escapeHtml(nombresIdioma)}</span></span>` : ''}</span>` : ''}
+   </li>`
+ }
+diff --git a/normas/coleccion.md b/normas/coleccion.md
+index f7b41807..8b46eb63 100644
+--- a/normas/coleccion.md
++++ b/normas/coleccion.md
+@@ -643,6 +643,10 @@
+   `senasHtml`): la bandera sola, la chapa del estado o la de su casa de gradeo (PSA roja),
+   el icono de la versión. «Español · Mint · Holo» en texto queda para títulos, lectores de
+   pantalla y mensajes (`senasDe`). Una pantalla nueva que enseñe copias usa `senasHtml`.
++  Desde la 1603 (PINGU: «ponme el icono de Holo y el de Near Mint») también la tira
++  «Da / Busca» del perfil, «La quiero» en la ficha, Mensajes y la lista de un evento: en
++  ningún sitio de cambios se escribe ya «Near Mint · Holo» a la vista. Si la página no
++  carga cardmarket.css (banderas y chapa de versión), se pide con `hojaInyectada`.
+ - **Añadir una carta pasa SIEMPRE por `datos.anadir`, nunca por
+   `actualizar`** (tanda 650). El bloque de añadir solo salía en la ficha
+   de una carta que NO tenías; con una tuya, el único camino era el
+diff --git a/novedades.json b/novedades.json
+index 5c15179a..82eac15c 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,7 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2026-12-17", "tipo": "mejora", "texto": "Más iconos y menos texto: en lo que da y busca cada perfil, en Mensajes y en «La quiero», el estado, la versión (holo, reverse…) y el idioma de cada carta se ven con su chapa, su icono y su bandera.", "enlace": "/mi-coleccion?ver=mercado" },
+     { "fecha": "2026-12-17", "tipo": "mejora", "texto": "Creadores: al colgar un post dices cómo sale PokeDoc (usas sus datos, enseñas la web, lo mencionas o es una colaboración), y cada post lleva su chapa y la de su red en su color. Y en «Únete» está claro qué cuenta como post con PokeDoc; si el equipo quita uno, te avisamos de por qué.", "enlace": "/creadores/unete" },
+     { "fecha": "2026-12-17", "tipo": "arreglo", "texto": "La ficha completa de algunas cartas (como las del McDonald's) salía con el dorso en vez de la carta y con los ataques sin nombre. Ya sale con su foto y sus ataques.", "enlace": "/carta.html?id=2024sv-15" },
+     { "fecha": "2026-12-17", "tipo": "mejora", "texto": "Noticias, más limpia: arriba directamente la última noticia, y debajo las anteriores en filas completas, sin ninguna suelta.", "enlace": "/noticias" },
 -- 
 2.43.0
 

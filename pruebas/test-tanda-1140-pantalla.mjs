@@ -110,7 +110,9 @@ for (const movil of [false, true]) {
   await page.waitForTimeout(1500)
   const grupos = await page.$$eval('.msg-elegir-grupo', (gs) => gs.map((g) => g.textContent))
   const primera = await page.$eval('.msg-elegir-fila', (f) => f.innerText.replace(/\s+/g, ' ')).catch(() => '')
-  check('  …busca y lo tuyo sale primero, con idioma, estado y precio', grupos[0] === 'En tu colección' && /Charizard ex/.test(primera) && /ES · NM/.test(primera) && /€/.test(primera), `${grupos.join('|')} · ${primera}`)
+  // Desde la 1603 el idioma es su bandera y el estado su chapa (con iconos).
+  const senas = await page.$eval('.msg-elegir-fila', (f) => ({ bandera: f.querySelector('.senas .pv-bandera')?.dataset.idioma || '', estado: f.querySelector('.senas .chapa-estado')?.firstChild?.textContent.trim() || '' })).catch(() => ({}))
+  check('  …busca y lo tuyo sale primero, con idioma, estado y precio', grupos[0] === 'En tu colección' && /Charizard ex/.test(primera) && senas.bandera === 'es' && /^NM/.test(senas.estado) && /€/.test(primera), `${grupos.join('|')} · ${primera} · ${JSON.stringify(senas)}`)
   if (!movil) await page.screenshot({ path: '/tmp/1140-elegir.png' })
   else await page.screenshot({ path: '/tmp/1140-elegir-movil.png' })
   await page.click('.msg-elegir-fila')
