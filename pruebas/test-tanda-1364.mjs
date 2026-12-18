@@ -147,7 +147,8 @@ console.log('\n── 3. El histórico: la media, con respaldo si la base no la 
   check('  …y lo nuevo se guarda sin la media al segundo intento', guardados.length === 2 && !('cm_avg30' in guardados[1][0]) && r.cuerpo.nuevas === 2, JSON.stringify(guardados).slice(0, 200))
   const { seriesDisponibles } = await import(`${RAIZ}/js/carta-historial.js`)
   const filas = [{ dia: '2026-11-13', cm_low: 4, cm_low_es: 5, cm_avg30: 6 }, { dia: '2026-11-14', cm_low: 5, cm_low_es: 6, cm_avg30: 6 }]
-  check('la gráfica ofrece «Media de 30 días»', seriesDisponibles(filas, 'es').includes('m30'), JSON.stringify(seriesDisponibles(filas, 'es')))
+  // Desde la 1605 «Cualquier idioma» ES la media de 30 días: no se ofrece dos veces.
+  check('la gráfica ofrece la media de 30 días (como «Cualquier idioma» desde la 1605)', seriesDisponibles(filas, 'es').includes('todos') && !seriesDisponibles(filas, 'es').includes('m30'), JSON.stringify(seriesDisponibles(filas, 'es')))
   const src = readFileSync(`${RAIZ}/js/carta-historial.js`, 'utf8')
   check('  …apagada de serie, como TCGplayer', /hay\.filter\(\(id\) => id !== 'tp' && id !== 'm30'\)/.test(src))
 }

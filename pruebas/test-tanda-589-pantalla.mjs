@@ -47,7 +47,8 @@ console.log('── 1. La cabecera suma cada copia por SU idioma: 140 + 39 ─�
   await page.goto(`${BASE}/mi-coleccion.html?ver=cartas`, { waitUntil: 'domcontentloaded' })
   await page.waitForTimeout(2500)
   const valor = limpio(await page.locator('#mcResumen .mc-cifra-valor dd').textContent())
-  check('el valor es 179,00 € (español 140 + alemán al general 39), no 2 × 196 de tendencia', valor.includes('179,00'), valor)
+  // 1605: el alemán sin precio propio vale la media de ventas de 30 días, no el mínimo de cualquier estado.
+  check('el valor es 271,56 € (español 140 + alemán a la media de 30 días 131,56), no 2 × 196 de tendencia', valor.includes('271,56'), valor)
 }
 
 console.log('── 2. La ficha de la copia en español ──')
@@ -90,8 +91,10 @@ console.log('── 3. La ficha de la copia en alemán: sin mínimo alemán, el 
   await page.locator('.mc-carta-foto').filter({ hasText: 'Groudon' }).nth(1).click()
   await page.waitForTimeout(900)
   const bloque = page.locator('#mcEdPrecioBloque')
-  check('la cifra es 39 € (mínimo general), y el renglón lo dice', limpio(await bloque.locator('.pv-cifra').innerText()) === '39,00 €' && /cualquier idioma/.test(await bloque.locator('.pv-tarjeta-tuya .pv-de').innerText()), limpio(await bloque.locator('.pv-tarjeta-tuya .pv-de').innerText()))
-  check('  …la tarjeta de tu copia es la alemana (sin mínimo propio, el general)', /^DE tu copia 39,00 €/.test(limpio(await bloque.locator('.pv-tarjeta-tuya').innerText())), limpio(await bloque.locator('.pv-tarjeta-tuya').innerText()))
+  // 1605: sin copias NM en alemán la casilla lo dice, y las referencias van aparte con su nombre.
+  const sinNm = await bloque.evaluate((b) => ({ cifra: b.querySelector('.pv-tarjeta-tuya .pv-cifra')?.textContent.trim(), de: b.querySelector('.pv-tarjeta-tuya .pv-de')?.textContent || '', refs: b.querySelector('.pv-refs')?.textContent || '' }))
+  check('sin copias NM en alemán: la casilla lo dice y las referencias van aparte', sinNm.cifra === 'Sin copias NM' && /alemán/.test(sinNm.de) && /30 días/.test(sinNm.refs) && /39,00\s€/.test(sinNm.refs), JSON.stringify(sinNm))
+  check('  …la tarjeta de tu copia es la alemana (sin copias NM, 1605)', /^DE tu copia Sin copias NM/.test(limpio(await bloque.locator('.pv-tarjeta-tuya').innerText())), limpio(await bloque.locator('.pv-tarjeta-tuya').innerText()))
   check('  …y Cardmarket va con el alemán (language=3) y Good (minCondition=4)', /language=3/.test(await bloque.locator('.pv-tarjeta-tuya').getAttribute('href')) && /minCondition=4/.test(await bloque.locator('.pv-tarjeta-tuya').getAttribute('href')))
   await page.keyboard.press('Escape')
 }
@@ -109,7 +112,7 @@ console.log('── 4. La página de la carta: el mismo bloque, y cambia con el 
   check('en inglés, 194 € y la tarjeta del inglés la primera', limpio(await caja.locator('.pv-tarjeta-tuya .pv-cifra').innerText()) === '194,00 €' && /^EN/.test(limpio(await caja.locator('.pv-tarjeta-tuya').innerText())), limpio(await caja.innerText()).slice(0, 200))
   await page.selectOption('#cmIdioma', 'it')
   await page.waitForTimeout(300)
-  check('en italiano (sin precio), el general: 39 €', limpio(await caja.locator('.pv-tarjeta-tuya .pv-cifra').innerText()) === '39,00 €')
+  check('en italiano (sin precio): «Sin copias NM» (1605)', limpio(await caja.locator('.pv-tarjeta-tuya .pv-cifra').innerText()) === 'Sin copias NM')
   check('las notas largas de antes no están', !/Precio general de la carta|lo ves en Cardmarket con el botón/.test(await page.locator('#cartaMercado').innerText()))
 }
 
