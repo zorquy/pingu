@@ -2293,3 +2293,6 @@ img.icono-bola.icono-version {
   min-height: 44px;
   align-content: center;
 }
+/* Las referencias cuando no hay copias NM en tu idioma (1605). */
+.pv-refs { display: flex; flex-wrap: wrap; gap: 4px var(--e-md); margin: var(--e-sm) 0 0; padding: var(--e-sm) var(--e-md); border: 1px dashed var(--border-strong, var(--border)); border-radius: var(--radius-lg); color: var(--text-mid); font-size: var(--t-sm); }
+.pv-refs b { color: var(--text); }

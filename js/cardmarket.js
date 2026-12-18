@@ -256,12 +256,16 @@ export function precioParaIdioma(precio, idioma = IDIOMA_POR_DEFECTO) {
   if (!precio) return null
   const propio = precio.porIdioma?.[idioma] || null
   if (propio) return { valor: propio, origen: 'cardmarket-idioma', idioma }
-  const general = precio.desde || precio.tendencia || precio.media30 || null
-  if (general && !precio.dudoso) return { valor: general, origen: 'cardmarket', idioma: null }
+  // Sin precio en tu idioma (1605, el Rayquaza-EX de PINGU a «35 €»): primero lo que
+  // se VENDE (media de 30 días, luego la tendencia), y solo al final el mínimo de la
+  // guía, que es la copia más barata de cualquier idioma y estado (una PO).
+  const general = precio.media30 || precio.tendencia || precio.desde || null
+  const fuente = general === precio.media30 ? 'media30' : general === precio.tendencia ? 'tendencia' : 'desde'
+  if (general && !precio.dudoso) return { valor: general, origen: 'cardmarket', idioma: null, fuente }
   if (precio.tpEur) return { valor: precio.tpEur, origen: 'tcgplayer', idioma: null }
   const usd = precio.usd?.mercado || precio.usd?.desde || null
   if (usd) return { valor: usdAEuros(usd), origen: 'tcgplayer', idioma: null, dolares: usd }
-  if (general) return { valor: general, origen: 'cardmarket', idioma: null }
+  if (general) return { valor: general, origen: 'cardmarket', idioma: null, fuente }
   return null
 }
 

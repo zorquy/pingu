@@ -55247,6 +55247,23 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1605 — Sin copias NM en tu idioma
+
+El Rayquaza-EX DRX 123 marcaba «ES 35 €». Sin NM española a la venta, `cm_low_es` va
+vacío, y `precioParaIdioma` caía al general `desde` (`cm_low` de la guía de Cardmarket:
+la más barata de CUALQUIER idioma y estado). PINGU eligió lo recomendado:
+- **`precioParaIdioma`** (js/cardmarket.js): sin precio en tu idioma, `media30 ||
+  tendencia || desde`, y dice cuál con `fuente`. Lo usan la ficha, el valor de la
+  colección, el Panel, Tu 2026 y los tratos: cambia en todos a la vez.
+- **La casilla** (`tarjetasDePrecio`, js/precio-vista.js): si TCGGO da precio de otros
+  idiomas y del tuyo no (`sinNm`), «Sin copias NM» y, debajo de las tarjetas, `.pv-refs`
+  con la media de 30 días y la más barata de cualquier idioma y estado. Sin ningún
+  precio por idioma (cartas sin TCGGO), como antes.
+- **El histórico** (`valorDeFila('todos')`, js/carta-historial.js): `cm_avg30 ?? cm_low`;
+  la serie `m30` ya no se ofrece aparte cuando hay «Cualquier idioma».
+- Pendiente (punto 4): la lista por expansión de TCGGO no trae todos los idiomas que da
+  su ficha de carta (el alemán de este Rayquaza).
+
 ## Tanda 1604 — La caja de escribir, pegada abajo con y sin teclado
 
 PINGU, capturas del iPhone en una conversación: con el teclado, la caja de escribir a

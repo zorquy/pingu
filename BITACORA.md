@@ -4,6 +4,26 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-18 (843) — PINGU-Claude (1605 — Sin copias NM en tu idioma)
+
+**Hecho**: PINGU, con el Rayquaza-EX DRX 123 a «ES 35 €» (TCGGO: «LAST 350»). La sonda
+lo aclaró: no hay ninguna NM española a la venta, `cm_low_es` está vacío y los 35 € eran
+`cm_low` de la guía de Cardmarket (la más barata de cualquier idioma y estado), puesto en
+la casilla con tu bandera. Eligió lo recomendado:
+- la casilla dice «Sin copias NM» y debajo van las referencias con su nombre (media de
+  ventas de 30 días y la más barata de cualquier idioma y estado);
+- sin precio en tu idioma, el valor (colección, Panel, Tu 2026, tratos) es la media de
+  ventas de 30 días, luego la tendencia, y solo al final el mínimo de cualquier estado;
+- la raya «Cualquier idioma» del histórico es la media de 30 días (ya no sale aparte).
+El punto 4 (pedir a TCGGO la carta suelta para los idiomas que su lista no trae, como el
+alemán de este Rayquaza) queda para otra tanda.
+
+**Ficheros**: js/cardmarket.js (`precioParaIdioma`), js/precio-vista.js, css/cardmarket.css,
+js/carta-historial.js, SCHEMA.md, novedades.json, normas/catalogo.md. En `pruebas`: 1364,
+589 y 589-pantalla, al día con lo elegido.
+
+**Pendiente**: el punto 4.
+
 ## 2026-12-17 (842) — PINGU-Claude (1604 — La caja de escribir, pegada abajo con y sin teclado)
 
 **Hecho**: PINGU, con dos capturas del iPhone en una conversación: «mira cómo está lo del

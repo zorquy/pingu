@@ -65,7 +65,7 @@ export function deQueEs(p, { idioma, estado = ESTADO_POR_DEFECTO, precio = null 
   const cuando = precio?.actualizadoTcggo || precio?.actualizado
   const dia = cuando ? ` · ${fecha(cuando)}` : ''
   if (p.origen === 'cardmarket-idioma') return `mínimo en ${idiomaDe(idioma).nombre.toLowerCase()} en Cardmarket · NM${dia}`
-  if (p.origen === 'cardmarket') return `mínimo en Cardmarket, cualquier idioma${dia}`
+  if (p.origen === 'cardmarket') return p.fuente === 'media30' ? `media de ventas de 30 días en Cardmarket, cualquier idioma${dia}` : p.fuente === 'tendencia' ? `tendencia en Cardmarket, cualquier idioma${dia}` : `mínimo en Cardmarket, cualquier idioma y estado${dia}`
   return p.dolares ? `TCGplayer, ${dolares(p.dolares)} convertidos a ojo` : `TCGplayer, en euros${dia}`
 }
 
@@ -175,13 +175,21 @@ export function tarjetasDePrecio(precio, { idioma = IDIOMA_POR_DEFECTO, estado =
   const e = estadoDe(estado)
   const por = precio?.porIdioma || {}
   const p = precioParaIdioma(precio, idioma)
+  // Sin copias NM en tu idioma (1605): si TCGGO da precio de OTROS idiomas y del tuyo no,
+  // es que no hay ninguna NM a la venta. Se dice, y las referencias van aparte con su
+  // nombre; antes la casilla con tu bandera enseñaba el mínimo de cualquier idioma y
+  // estado (el Rayquaza-EX a «35 €» en español).
+  const sinNm = !por[idioma] && Object.keys(por).length > 0
+  const refs = sinNm ? [precio?.media30 ? `<span>Ventas de los últimos 30 días, todos los idiomas: <b>${euros(precio.media30)}</b></span>` : '', precio?.desde ? `<span>La más barata de cualquier idioma y estado: <b>${euros(precio.desde)}</b></span>` : ''].join('') : ''
   const delSet = Array.isArray(idiomasDelSet) && idiomasDelSet.length ? IDIOMAS_CON_PRECIO.filter((id) => idiomasDelSet.includes(id)) : null
   const otros = (delSet || IDIOMAS_CON_PRECIO.filter((id) => por[id])).filter((id) => id !== idioma)
   const cab = (id, extra = '') => `<span class="pv-t-cab">${banderaHtml(id)}<b>${escapeHtml(String(id).toUpperCase())}</b>${extra}</span>`
   const titulo = (id) => `Cardmarket, ${idiomaDe(id).nombre.toLowerCase()} · ${e.nombre}`
   const tarjetas = [
     `<a class="pv-tarjeta pv-tarjeta-tuya" href="${escapeHtml(enlace(idioma))}" target="_blank" rel="noopener" title="${escapeHtml(precio?.idProduct && !precio?.dudoso ? titulo(idioma) : 'Buscar en Cardmarket')}">${cab(idioma, rotuloActivo ? `<span class="pv-chapa-tuya">${escapeHtml(rotuloActivo)}</span>` : '')}${
-      p
+      sinNm
+        ? `<span class="pv-cifra pv-sin">Sin copias NM</span><span class="pv-de">Ahora no hay ninguna en ${escapeHtml(idiomaDe(idioma).nombre.toLowerCase())} a la venta en Cardmarket.</span>`
+        : p
         ? `<span class="pv-cifra">${euros(p.valor)}</span><span class="pv-de">${escapeHtml(deQueEs(p, { idioma, estado, precio }))}</span>`
         : '<span class="pv-cifra pv-sin">Sin precio</span><span class="pv-de">Ni Cardmarket ni TCGplayer la tienen todavía.</span>'
     }</a>`,
@@ -192,7 +200,7 @@ export function tarjetasDePrecio(precio, { idioma = IDIOMA_POR_DEFECTO, estado =
     const dentro = `<span class="pv-t-cab"><b>TCGplayer</b></span><span class="pv-t-cifra">${precio?.tpEur ? euros(precio.tpEur) : 'ver precio'}</span><span class="pv-t-nombre">EE. UU.${precio?.tpEur ? ', en euros' : ''}</span>`
     tarjetas.push(tp ? `<a class="pv-tarjeta pv-tarjeta-tcg btn-tcgplayer${precio?.tpEur ? '' : ' pv-tarjeta-sin'}" href="${escapeHtml(tp)}" target="_blank" rel="noopener">${dentro}</a>` : `<div class="pv-tarjeta pv-tarjeta-tcg">${dentro}</div>`)
   }
-  return `<div class="pv pv-con-tarjetas"><div class="pv-tarjetas">${tarjetas.join('')}</div>${tambienSalioEn(idiomasDelSet, idioma, enlace)}${chapasDeGradeadas(precio?.gradeadas)}</div>`
+  return `<div class="pv pv-con-tarjetas"><div class="pv-tarjetas">${tarjetas.join('')}</div>${refs ? `<p class="pv-refs">${refs}</p>` : ''}${tambienSalioEn(idiomasDelSet, idioma, enlace)}${chapasDeGradeadas(precio?.gradeadas)}</div>`
 }
 function tambienSalioEn(idiomasDelSet, idioma, enlace) {
   const sin = IDIOMAS.map((i) => i.id).filter((id) => (idiomasDelSet || []).includes?.(id) && id !== idioma && !IDIOMAS_CON_PRECIO.includes(id))

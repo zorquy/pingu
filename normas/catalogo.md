@@ -541,6 +541,10 @@
   nada apunta a `tcg_cards`, así que las líneas de colección de una carta
   borrada se quedan HUÉRFANAS sin error — por eso se reapuntan antes, y la
   que no tiene a dónde ir no se borra.
+- **Sin precio en tu idioma, nunca el mínimo de la guía con tu bandera** (tanda 1605): `cm_low`
+  de la guía de Cardmarket es la copia más barata de cualquier idioma y ESTADO (una PO).
+  `precioParaIdioma` cae a la media de 30 días, luego la tendencia y solo al final a ese
+  mínimo, y la casilla dice «Sin copias NM» con las referencias aparte.
 - **pokemontcg.io no da error cuando no tiene una carta** (tanda 1601): contesta 404
   CON el dorso (640 × 892) y el navegador lo pinta. Toda <img> o lienzo que use la
   cadena va por `atributosDeEscaneo` / `cargarImagen` / `probarCadena`, que lo cuentan

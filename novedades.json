@@ -33,6 +33,7 @@
     }
   ],
   "entradas": [
+    { "fecha": "2026-12-18", "tipo": "arreglo", "texto": "Si no hay ninguna copia Near Mint de una carta en tu idioma a la venta, la ficha lo dice («Sin copias NM») en vez de enseñar el precio de una copia de otro idioma o estado. Y esa carta vale en tu colección lo que se vende de media en 30 días.", "enlace": "/mi-coleccion" },
     { "fecha": "2026-12-17", "tipo": "arreglo", "texto": "En el móvil, la caja de escribir de una conversación se queda pegada abajo: justo encima del teclado al escribir, y al fondo de la pantalla al cerrarlo, sin huecos.", "enlace": "/mensajes" },
     { "fecha": "2026-12-17", "tipo": "mejora", "texto": "Más iconos y menos texto: en lo que da y busca cada perfil, en Mensajes y en «La quiero», el estado, la versión (holo, reverse…) y el idioma de cada carta se ven con su chapa, su icono y su bandera.", "enlace": "/mi-coleccion?ver=mercado" },
     { "fecha": "2026-12-17", "tipo": "mejora", "texto": "Creadores: al colgar un post dices cómo sale PokeDoc (usas sus datos, enseñas la web, lo mencionas o es una colaboración), y cada post lleva su chapa y la de su red en su color. Y en «Únete» está claro qué cuenta como post con PokeDoc; si el equipo quita uno, te avisamos de por qué.", "enlace": "/creadores/unete" },

@@ -52,7 +52,9 @@ const pct1 = new Intl.NumberFormat('es-ES', { minimumFractionDigits: 1, maximumF
 
 // El valor de una fila para un idioma: el suyo si lo tiene, si no el general.
 export function valorDeFila(fila, idioma) {
-  if (idioma === 'todos') return num(fila?.cm_low)
+  // «Cualquier idioma» es la media de ventas de 30 días (1605); el mínimo de la guía
+  // es la copia más barata de cualquier estado y dejaba la raya pegada al suelo.
+  if (idioma === 'todos') return num(fila?.cm_avg30) ?? num(fila?.cm_low)
   return IDIOMAS_CON_PRECIO.includes(idioma) ? num(fila?.[`cm_low_${idioma}`]) : null
 }
 
@@ -62,11 +64,12 @@ export function valorDeFila(fila, idioma) {
 export function seriesDisponibles(filas, idioma) {
   if (idioma === 'en') idioma = 'todos'
   const ids = IDIOMAS_CON_PRECIO.filter((id) => id !== 'en' && serieDe(filas, (f) => valorDeFila(f, id)).length >= 2)
-  const general = serieDe(filas, (f) => num(f?.cm_low)).length >= 2 ? ['todos'] : []
+  const general = serieDe(filas, (f) => valorDeFila(f, 'todos')).length >= 2 ? ['todos'] : []
   const orden = idioma === 'todos' ? [...general, ...ids] : [...(ids.includes(idioma) ? [idioma] : []), ...general, ...ids.filter((id) => id !== idioma)]
   // La media de 30 días de Cardmarket (1364): apagada de serie, como
   // TCGplayer; sirve para ver si un pico es ruido o tendencia.
-  if (serieDe(filas, (f) => num(f?.cm_avg30)).length >= 2) orden.push('m30')
+  // Desde la 1605 «Cualquier idioma» ya es esa media: no se ofrece dos veces.
+  if (!general.length && serieDe(filas, (f) => num(f?.cm_avg30)).length >= 2) orden.push('m30')
   if (serieDe(filas, (f) => num(f?.tp_market_eur)).length >= 2) orden.push('tp')
   return orden
 }
