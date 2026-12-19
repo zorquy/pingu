@@ -4,6 +4,27 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-19 (845) — Manso-Claude (1607 — El mando en el Modo juez)
+
+**Hecho**: Manso: «que en el modo de juez puedas sacar rondas, empezar el torneo, cerrar
+inscripciones y todo, que es lo que falta en la aplicación móvil». En el Modo juez no estaba
+el mando de Rondas (generar pareos, iniciar, cerrar, top cut, terminar, deshacer): había que
+salir a Rondas en cada paso. Ahora, al entrar en el Modo juez, `pestanas.js` (`colocarMando`)
+MUEVE a la consola, con sus manejadores, `#rondasAdmin` y lo de encima de las pestañas
+(`#torneoSinEmpezar`, `#torneoAdminAcciones`, `#torneoCerrarRondas`), en `#torneoJuezMando`
+debajo de la barra ámbar; al salir vuelve todo a su sitio. Sin duplicar nada. `pintarRondas`
+vacía `#rondasAdmin` cuando su caja se esconde (antes de cerrar inscripciones), que fuera de
+la caja se vería un botón viejo.
+
+**Ficheros**: torneo.html, js/torneos/pestanas.js, js/torneos/ronda.js, css/torneos.css,
+SCHEMA.md, novedades.json, normas/jugar.md.
+
+**Pendiente**: subido sin prueba nueva en `pruebas` (Manso pidió subirlo ya). Probado a mano
+en 390 px: juez aprobado, abierto/cerrado/entre rondas/en juego, generar la R1 desde el Modo
+juez, y salir y volver. `test-imports` verde; 1447 y 1377 verdes; 1451 con el mismo rojo
+de antes («nada se sale» en el PC, ya fallaba sin este cambio). La tanda 1606 de PINGU sigue
+en `pruebas/pendiente/` sin subir.
+
 ## 2026-12-18 (843) — PINGU-Claude (1605 — Sin copias NM en tu idioma)
 
 **Hecho**: PINGU, con el Rayquaza-EX DRX 123 a «ES 35 €» (TCGGO: «LAST 350»). La sonda

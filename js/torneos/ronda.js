@@ -2060,6 +2060,8 @@ function pintarRondas() {
   const arrancado = ['registration_closed', 'in_progress', 'finished'].includes(ctx.torneo.status) || rondas.length > 0 || ligaPorJornadas
   if (!arrancado) {
     caja.classList.add('hidden')
+    // Vacío también: en el Modo juez el mando vive fuera de la caja (1607).
+    pintarSiCambia($('rondasAdmin'), '')
     return
   }
   caja.classList.remove('hidden')

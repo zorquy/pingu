@@ -49,6 +49,24 @@ export function montarPestanas(funciones) {
   }
 }
 
+// El mando en el Modo juez (1607, Manso: «que en el modo juez puedas sacar
+// rondas, empezar el torneo, cerrar inscripciones…»): se MUEVE, con sus
+// manejadores, a la consola; al salir vuelve a Rondas y encima de las pestañas.
+const DE_ARRIBA = ['torneoSinEmpezar', 'torneoAdminAcciones', 'torneoCerrarRondas']
+function colocarMando(enJuez) {
+  const sitio = $('torneoJuezMando')
+  const mando = $('rondasAdmin')
+  if (!sitio || !mando) return
+  if (enJuez) {
+    for (const id of DE_ARRIBA) if ($(id) && $(id).parentNode !== sitio) sitio.appendChild($(id))
+    if (mando.parentNode !== sitio) sitio.appendChild(mando)
+    return
+  }
+  const pegado = $('torneoPegado')
+  for (const id of DE_ARRIBA) if ($(id)?.parentNode === sitio) pegado.before($(id))
+  if (mando.parentNode === sitio) $('pareoManual').before(mando)
+}
+
 export function pestanaAbierta() {
   return pestanaActiva
 }
@@ -150,6 +168,7 @@ export function pintarPestanas(forzar = false) {
   if (!elegidaAMano && pedida && pestanaActiva !== pedida && sePuede(pedida)) pestanaActiva = pedida
   if (!sePuede(pestanaActiva)) pestanaActiva = visibles.length ? pestanaDeEntrada(fase, visibles) : 'torneo'
   document.documentElement.dataset.torneoPestana = pestanaActiva
+  colocarMando(pestanaActiva === 'jueces')
 
   const nav = $('torneoPestanas')
   const fila = FILA[fase].filter((id) => visibles.some((p) => p.id === id)).map((id) => ({ id }))

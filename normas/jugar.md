@@ -365,7 +365,11 @@ consola (1451) son columnas (`.torneo-juez-col[data-col]`: tickets, mesas,
 listas, chat); una caja nueva va en la columna a la que pertenece, y lo largo
 (las listas de todos) va en una ventana con buscador, no en la página. Un
 ticket se cierra solo cuando su mesa termina o el torneo acaba (disparadores
-de la migración 1451): no hace falta que la web lo cierre.
+de la migración 1451): no hace falta que la web lo cierre. Y desde la 1607 el MANDO del
+torneo (inscripciones y el ciclo de rondas) se MUEVE a la consola al entrar
+(`colocarMando`, pestanas.js) y vuelve al salir: una acción nueva de quien
+lleva el torneo va en `#rondasAdmin` o `#torneoAdminAcciones` y sale en los dos
+sitios sola; no se copia a la consola.
 
 **Un torneo en persona es otro torneo, no un online con dirección** (1452):
 sin TCG Live (la base guarda ''), sin check-in (lo hace la puerta: entrada por

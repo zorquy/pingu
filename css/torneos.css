@@ -5451,6 +5451,8 @@ button.torneo-tj { cursor: pointer; }
 }
 .torneo-juezbar-titulo { font-family: var(--font-display); font-weight: 700; font-size: var(--t-lg); color: var(--warning); }
 .torneo-juezbar-salir { margin-left: auto; }
+/* 1607: el mando en el Modo juez; cada pieza trae su margen. */
+.torneo-juez-mando { display: contents; }
 @media (max-width: 560px) {
   .torneo-modo-juez-txt { display: none; }
   .torneo-modo-juez { padding: 8px 10px; }

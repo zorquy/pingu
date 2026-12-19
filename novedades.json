@@ -33,6 +33,7 @@
     }
   ],
   "entradas": [
+    { "fecha": "2026-12-19", "tipo": "mejora", "texto": "Quien lleva o arbitra un torneo lo hace todo desde el Modo juez: abrir y cerrar inscripciones, generar los pareos, iniciar y cerrar cada ronda y terminar el torneo, sin salir a Rondas. Pensado sobre todo para el móvil.", "enlace": "/torneos" },
     { "fecha": "2026-12-18", "tipo": "arreglo", "texto": "Si no hay ninguna copia Near Mint de una carta en tu idioma a la venta, la ficha lo dice («Sin copias NM») en vez de enseñar el precio de una copia de otro idioma o estado. Y esa carta vale en tu colección lo que se vende de media en 30 días.", "enlace": "/mi-coleccion" },
     { "fecha": "2026-12-17", "tipo": "arreglo", "texto": "En el móvil, la caja de escribir de una conversación se queda pegada abajo: justo encima del teclado al escribir, y al fondo de la pantalla al cerrarlo, sin huecos.", "enlace": "/mensajes" },
     { "fecha": "2026-12-17", "tipo": "mejora", "texto": "Más iconos y menos texto: en lo que da y busca cada perfil, en Mensajes y en «La quiero», el estado, la versión (holo, reverse…) y el idioma de cada carta se ven con su chapa, su icono y su bandera.", "enlace": "/mi-coleccion?ver=mercado" },

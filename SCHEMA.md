@@ -55247,6 +55247,19 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1607 — El mando en el Modo juez
+
+El Modo juez (1447/1451) oculta las pestañas, y el mando del ciclo (`#rondasAdmin`, que pinta
+`pintarRondas` en ronda.js) vivía en Rondas: un juez tenía que salir del modo para cada paso.
+`colocarMando` (js/torneos/pestanas.js) se llama en cada `pintarPestanas`: con la pestaña
+`jueces`, mueve `#torneoSinEmpezar`, `#torneoAdminAcciones`, `#torneoCerrarRondas` y
+`#rondasAdmin` a `#torneoJuezMando` (torneo.html, debajo de `#torneoJuezBar`,
+`display: contents`); fuera, los devuelve delante de `#torneoPegado` y de `#pareoManual`. Se
+mueven los nodos, no se duplican: los manejadores van por id o pegados al nodo y siguen
+valiendo. Las piezas que se insertan junto a `#torneoAdminAcciones` (`before`/`afterend`)
+caen donde esté en ese momento. Como `#rondasAdmin` sale de `#torneoRondasCaja`, esconder la
+caja ya no lo esconde: `pintarRondas` lo vacía en ese caso.
+
 ## Tanda 1605 — Sin copias NM en tu idioma
 
 El Rayquaza-EX DRX 123 marcaba «ES 35 €». Sin NM española a la venta, `cm_low_es` va
