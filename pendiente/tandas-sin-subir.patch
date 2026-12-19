@@ -1,0 +1,118 @@
+From 48bd5c0f2ae89d54906ef3b6e10c4b30d9ab8eb2 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 07:02:13 +0000
+Subject: [PATCH] =?UTF-8?q?1606:=20Entrar=20con=20Google=20pregunta=20siem?=
+ =?UTF-8?q?pre=20con=20qu=C3=A9=20cuenta?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md        | 11 +++++++++++
+ SCHEMA.md          | 10 ++++++++++
+ js/alta-tienda.js  |  2 +-
+ js/auth.js         |  4 +++-
+ normas/servidor.md |  4 ++++
+ novedades.json     |  1 +
+ 6 files changed, 30 insertions(+), 2 deletions(-)
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 3a2773b9..341aa431 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,17 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-19 (844) — PINGU-Claude (1606 — Google pregunta con qué cuenta)
++
++**Hecho**: PINGU, con dos cuentas (la de admin y la de prueba): en la app instalada, «Entrar
++con Google» entraba siempre con la última cuenta usada y no había forma de cambiarla. Las dos
++llamadas a `signInWithOAuth` (`js/auth.js` y `js/alta-tienda.js`) llevan ahora
++`queryParams: { prompt: 'select_account' }`, así que Google enseña siempre el selector de cuentas.
++
++**Ficheros**: js/auth.js, js/alta-tienda.js, SCHEMA.md, novedades.json, normas/servidor.md.
++
++**Pendiente**: nada. No lleva SQL. Si un día se añade otro botón de Google, que lleve lo mismo.
++
+ ## 2026-12-18 (843) — PINGU-Claude (1605 — Sin copias NM en tu idioma)
+ 
+ **Hecho**: PINGU, con el Rayquaza-EX DRX 123 a «ES 35 €» (TCGGO: «LAST 350»). La sonda
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 7b211c99..3f2514de 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55247,6 +55247,16 @@ jugadores con la migración 1438 en el PostgreSQL local.
+ - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
+   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
+ 
++## Tanda 1606 — Google pregunta con qué cuenta
++
++Sin `prompt=select_account`, Google reutiliza la sesión que tenga abierta el navegador y entra
++directamente con la última cuenta. En la app instalada (iOS sobre todo) no hay barra ni ajustes
++para cerrar esa sesión de Google, así que quien tiene dos cuentas de PokeDoc quedaba atrapado en
++una. Las dos llamadas a `supabase.auth.signInWithOAuth` del cliente (login/registro en
++`js/auth.js` y el alta de tiendas en `js/alta-tienda.js`) pasan
++`queryParams: { prompt: 'select_account' }`. Supabase lo reenvía tal cual a Google. Cuesta un
++toque más a quien tiene una sola cuenta; a cambio nadie entra con la que no quería.
++
+ ## Tanda 1605 — Sin copias NM en tu idioma
+ 
+ El Rayquaza-EX DRX 123 marcaba «ES 35 €». Sin NM española a la venta, `cm_low_es` va
+diff --git a/js/alta-tienda.js b/js/alta-tienda.js
+index d4919d15..f7801b6f 100644
+--- a/js/alta-tienda.js
++++ b/js/alta-tienda.js
+@@ -105,7 +105,7 @@ $('altaGoogle')?.addEventListener('click', async (e) => {
+     return
+   }
+   e.currentTarget.disabled = true
+-  const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: volverAqui() } })
++  const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: volverAqui(), queryParams: { prompt: 'select_account' } } })
+   e.currentTarget.disabled = false
+   if (error) $('altaCuentaError').textContent = friendlyAuthError(error)
+ })
+diff --git a/js/auth.js b/js/auth.js
+index b27a1e3b..a36f1ab9 100644
+--- a/js/auth.js
++++ b/js/auth.js
+@@ -117,7 +117,9 @@ async function signInWithGoogle(e) {
+   btn.disabled = true
+   const { error } = await supabase.auth.signInWithOAuth({
+     provider: 'google',
+-    options: { redirectTo: `${window.location.origin}/index.html` },
++    // 1606: sin «select_account», Google entra solo con la última cuenta usada
++    // (en la app instalada no hay forma de cambiarla) y quien tiene dos se queda atrapado.
++    options: { redirectTo: `${window.location.origin}/index.html`, queryParams: { prompt: 'select_account' } },
+   })
+   btn.disabled = false
+   if (error) {
+diff --git a/normas/servidor.md b/normas/servidor.md
+index c401c4e4..01f27780 100644
+--- a/normas/servidor.md
++++ b/normas/servidor.md
+@@ -150,3 +150,7 @@
+   solo con el botón de /admin. Lo para `herramientas/antes-de-salir.mjs` en el
+   despliegue. Y una prueba que lea el código no vale para esto: la 902
+   comprobaba que dijera `schedule: CADA` y salía verde.
++
++- **Todo botón «Entrar con Google» pide el selector de cuentas** (tanda 1606): `signInWithOAuth`
++  con `queryParams: { prompt: 'select_account' }`. Sin él, Google entra con la última cuenta usada
++  y en la app instalada no hay forma de cambiarla (PINGU se quedó atrapado en su cuenta de prueba).
+diff --git a/novedades.json b/novedades.json
+index c419665c..6930be30 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,7 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2026-12-19", "tipo": "arreglo", "texto": "Entrar con Google te deja elegir siempre con qué cuenta, también en la app instalada en el móvil. Antes entraba solo con la última que usaste.", "enlace": "/auth.html" },
+     { "fecha": "2026-12-18", "tipo": "arreglo", "texto": "Si no hay ninguna copia Near Mint de una carta en tu idioma a la venta, la ficha lo dice («Sin copias NM») en vez de enseñar el precio de una copia de otro idioma o estado. Y esa carta vale en tu colección lo que se vende de media en 30 días.", "enlace": "/mi-coleccion" },
+     { "fecha": "2026-12-17", "tipo": "arreglo", "texto": "En el móvil, la caja de escribir de una conversación se queda pegada abajo: justo encima del teclado al escribir, y al fondo de la pantalla al cerrarlo, sin huecos.", "enlace": "/mensajes" },
+     { "fecha": "2026-12-17", "tipo": "mejora", "texto": "Más iconos y menos texto: en lo que da y busca cada perfil, en Mensajes y en «La quiero», el estado, la versión (holo, reverse…) y el idioma de cada carta se ven con su chapa, su icono y su bandera.", "enlace": "/mi-coleccion?ver=mercado" },
+-- 
+2.43.0
+
