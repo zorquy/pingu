@@ -2057,7 +2057,10 @@ function pintarRondas() {
   // Una liga por jornadas se lleva desde aquí desde que abre inscripciones:
   // cada jornada se cierra por separado (tanda 635).
   const ligaPorJornadas = ctx.torneo.format === 'league' && Boolean(ctx.jornadas) && mando() && ctx.torneo.status === 'registration_open'
-  const arrancado = ['registration_closed', 'in_progress', 'finished'].includes(ctx.torneo.status) || rondas.length > 0 || ligaPorJornadas
+  // En persona con puerta no hay «Cerrar inscripciones» (1484): emparejar la R1
+  // cierra la puerta (1453), así que el mando sale ya con el torneo abierto (1608).
+  const conPuerta = mando() && ctx.torneo.status === 'registration_open' && ctx.torneo.modalidad === 'presencial' && (ctx.torneo.inscripcion || 'pedir') !== 'libre' && ctx.torneo.format !== 'league'
+  const arrancado = ['registration_closed', 'in_progress', 'finished'].includes(ctx.torneo.status) || rondas.length > 0 || ligaPorJornadas || conPuerta
   if (!arrancado) {
     caja.classList.add('hidden')
     // Vacío también: en el Modo juez el mando vive fuera de la caja (1607).
@@ -2102,7 +2105,8 @@ function pintarRondas() {
           adminAvisos = `<p class="subtext torneo-aviso-jornada">La jornada ${j} sigue: ronda ${k} de ${rondasPorJornada(ctx.torneo)}, con la misma gente y las mismas listas.</p>`
         }
       } else {
-        admin = `<button class="btn-primary" id="btnGenerarPareos">Generar pareos de la ronda ${n}</button>`
+        // Con puerta y abierto, este botón ES el cierre de inscripciones (1608).
+        admin = `<button class="btn-primary" id="btnGenerarPareos">${conPuerta && n === 1 ? 'Cerrar inscripciones y generar la ronda 1' : `Generar pareos de la ronda ${n}`}</button>`
       }
     } else if (actual?.status === 'pending') {
       admin = `<button class="btn-primary" id="btnIniciarRonda">Iniciar ${actual.phase === 'swiss' && esLiga() ? `la ${nombreDeRonda(actual.round_number)}` : `ronda ${actual.round_number}`}</button>`

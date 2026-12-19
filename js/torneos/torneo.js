@@ -311,10 +311,9 @@ function pintarFicha() {
       $('btnAbrirInscripciones').addEventListener('click', () => cambiarEstado('registration_open', 'Inscripciones abiertas. ¡A correr la voz!'))
   } else if (torneo.status === 'registration_open' && esUnaLiga()) {
     pintarSiCambia(acciones, '')
-  } else if (torneo.status === 'registration_open' && sinEmpezar(torneo)) {
-    // Pasada su hora (1554): lo que toca hacer va en la caja de encima.
-    pintarSiCambia(acciones, '')
   } else if (torneo.status === 'registration_open') {
+    // Pasada su hora (1554) también: sin este botón no había forma de cerrar
+    // y, sin cerrar, tampoco de generar la ronda 1 (1608, el torneo de Tradito).
     if (pintarSiCambia(acciones, '<button class="btn-secondary" id="btnCerrarInscripciones">Cerrar inscripciones</button>'))
       $('btnCerrarInscripciones').addEventListener('click', cerrarInscripciones)
   } else if (torneo.status === 'registration_closed') {
@@ -360,13 +359,14 @@ function pintarSinEmpezar(acciones) {
     caja.addEventListener('click', (e) => {
       const b = e.target.closest('[data-sin-empezar]')
       if (!b) return
-      const id = { empezar: 'btnGenerarPareos', fecha: 'btnEditarTorneo', cancelar: 'btnCancelarTorneo' }[b.dataset.sinEmpezar]
+      // Con las inscripciones aún abiertas, «Empezar ahora» las cierra (1608).
+      const id = { empezar: ['btnGenerarPareos', 'btnIniciarRonda', 'btnCerrarInscripciones'].find((x) => $(x)), fecha: 'btnEditarTorneo', cancelar: 'btnCancelarTorneo' }[b.dataset.sinEmpezar]
       const destino = $(id)
       if (destino) destino.click()
       else if (b.dataset.sinEmpezar === 'empezar') showToast('Cierra las inscripciones y genera la ronda 1 en Rondas.', 'info')
     })
   }
-  const empezar = $('btnGenerarPareos') ? '<button type="button" class="btn-primary" data-sin-empezar="empezar">Empezar ahora</button>' : ''
+  const empezar = $('btnGenerarPareos') || $('btnIniciarRonda') || $('btnCerrarInscripciones') ? '<button type="button" class="btn-primary" data-sin-empezar="empezar">Empezar ahora</button>' : ''
   pintarSiCambia(caja, `<b>Tu torneo ${escapeHtml(textoSinEmpezar(torneo).replace('Sin empezar · ', ''))}</b>
     <p>Aún no ha empezado. Si no lo empiezas ni le cambias la fecha, al acabar el día se cancela solo y avisamos a quien esté apuntado.</p>
     ${empezar}<span class="torneo-sin-empezar-dos"><button type="button" class="btn-secondary" data-sin-empezar="fecha">Cambiar la fecha</button><button type="button" class="btn-secondary torneo-sin-empezar-no" data-sin-empezar="cancelar">Cancelar</button></span>`)
@@ -681,7 +681,9 @@ async function cambiarEstado(nuevo, mensaje) {
   }
   torneo.status = nuevo
   showToast(mensaje, 'success')
-  pintarTodo()
+  // Entera (1608): con solo pintarTodo, el mando de Rondas no se enteraba
+  // del cierre hasta el siguiente refresco y «Generar pareos» no salía.
+  await recargar()
 }
 
 async function reabrirInscripciones() {
@@ -736,7 +738,7 @@ function cerrarInscripciones() {
     Object.assign(torneo, cambios)
     $('torneoCerrarRondas')?.remove()
     showToast(`Inscripciones cerradas: ${rondas} ronda${rondas === 1 ? '' : 's'} suiza${rondas === 1 ? '' : 's'}.`, 'success')
-    pintarTodo()
+    await recargar()
   })
 }
 

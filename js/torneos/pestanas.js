@@ -53,7 +53,9 @@ export function montarPestanas(funciones) {
 // rondas, empezar el torneo, cerrar inscripciones…»): se MUEVE, con sus
 // manejadores, a la consola; al salir vuelve a Rondas y encima de las pestañas.
 const DE_ARRIBA = ['torneoSinEmpezar', 'torneoAdminAcciones', 'torneoCerrarRondas']
-function colocarMando(enJuez) {
+// Antes de empezar no hay pestaña Rondas (1472), así que el mando va arriba,
+// debajo de «Cerrar inscripciones», en el móvil y en el PC (1608).
+function colocarMando(enJuez, fase) {
   const sitio = $('torneoJuezMando')
   const mando = $('rondasAdmin')
   if (!sitio || !mando) return
@@ -64,7 +66,9 @@ function colocarMando(enJuez) {
   }
   const pegado = $('torneoPegado')
   for (const id of DE_ARRIBA) if ($(id)?.parentNode === sitio) pegado.before($(id))
-  if (mando.parentNode === sitio) $('pareoManual').before(mando)
+  if (fase === 'antes') {
+    if (mando.nextElementSibling !== pegado) pegado.before(mando)
+  } else if (mando.parentNode !== $('torneoRondasCaja')) $('pareoManual').before(mando)
 }
 
 export function pestanaAbierta() {
@@ -168,7 +172,7 @@ export function pintarPestanas(forzar = false) {
   if (!elegidaAMano && pedida && pestanaActiva !== pedida && sePuede(pedida)) pestanaActiva = pedida
   if (!sePuede(pestanaActiva)) pestanaActiva = visibles.length ? pestanaDeEntrada(fase, visibles) : 'torneo'
   document.documentElement.dataset.torneoPestana = pestanaActiva
-  colocarMando(pestanaActiva === 'jueces')
+  colocarMando(pestanaActiva === 'jueces', fase)
 
   const nav = $('torneoPestanas')
   const fila = FILA[fase].filter((id) => visibles.some((p) => p.id === id)).map((id) => ({ id }))

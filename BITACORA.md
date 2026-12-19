@@ -4,6 +4,30 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-19 (846) — Manso-Claude (1608 — Un torneo pasado de hora se puede empezar)
+
+**Hecho**: ARREGLO URGENTE, con el torneo de Tradito en marcha: «no nos está dejando cerrar
+inscripciones, ni sacar ronda, ni nada». Desde la 1554, un torneo abierto con la hora pasada
+no pintaba «Cerrar inscripciones» (la rama `sinEmpezar` dejaba las acciones vacías) y la caja
+de «sin empezar» solo ofrecía «Empezar ahora» si existía `btnGenerarPareos`, que necesita las
+inscripciones cerradas: un callejón sin salida. Ahora «Cerrar inscripciones» sale siempre con
+el torneo abierto, y «Empezar ahora» pulsa lo que toque (generar, iniciar la ronda 1 o cerrar).
+Y `cambiarEstado` y el cierre con rondas recargan la ficha entera: con `pintarTodo` solo, el
+mando no se enteraba del cierre hasta el siguiente refresco.
+Y el caso que de verdad bloqueaba a Tradito: un torneo EN PERSONA con «Solo tú los apuntas»
+no tiene «Cerrar inscripciones» (1484) y `pintarRondas` no daba por arrancado uno abierto,
+así que tampoco salía «Generar pareos»: no había forma de empezarlo. Ahora, con puerta y
+abierto, el mando sale ya (`conPuerta`); emparejar la R1 cierra la puerta como siempre (1453).
+Y antes de empezar no hay pestaña Rondas (1472), así que fuera del Modo juez «Generar pareos»
+no salía en ningún dispositivo: `colocarMando` lo pone arriba, debajo de «Cerrar
+inscripciones», en la fase `antes`. `test-tanda-1554-pantalla` pedía «sin Cerrar
+inscripciones» pasado de hora: queda en rojo a propósito, hay que actualizarla.
+
+**Ficheros**: js/torneos/torneo.js, js/torneos/ronda.js, js/torneos/pestanas.js, novedades.json, normas/jugar.md.
+
+**Pendiente**: probado a mano con el doble (abierto y pasado de hora → cerrar → generar →
+«Iniciar ronda 1»). Falta su prueba en `pruebas`.
+
 ## 2026-12-19 (845) — Manso-Claude (1607 — El mando en el Modo juez)
 
 **Hecho**: Manso: «que en el modo de juez puedas sacar rondas, empezar el torneo, cerrar

@@ -33,6 +33,7 @@
     }
   ],
   "entradas": [
+    { "fecha": "2026-12-19", "tipo": "arreglo", "texto": "Si un torneo pasaba de su hora de empezar con las inscripciones abiertas, quien lo organizaba ya no podía cerrarlas ni generar la ronda 1; y en un torneo en persona en el que solo apunta quien organiza, no salía «Generar pareos» nunca. Ya se puede empezar en los dos casos.", "enlace": "/torneos" },
     { "fecha": "2026-12-19", "tipo": "mejora", "texto": "Quien lleva o arbitra un torneo lo hace todo desde el Modo juez: abrir y cerrar inscripciones, generar los pareos, iniciar y cerrar cada ronda y terminar el torneo, sin salir a Rondas. Pensado sobre todo para el móvil.", "enlace": "/torneos" },
     { "fecha": "2026-12-18", "tipo": "arreglo", "texto": "Si no hay ninguna copia Near Mint de una carta en tu idioma a la venta, la ficha lo dice («Sin copias NM») en vez de enseñar el precio de una copia de otro idioma o estado. Y esa carta vale en tu colección lo que se vende de media en 30 días.", "enlace": "/mi-coleccion" },
     { "fecha": "2026-12-17", "tipo": "arreglo", "texto": "En el móvil, la caja de escribir de una conversación se queda pegada abajo: justo encima del teclado al escribir, y al fondo de la pantalla al cerrarlo, sin huecos.", "enlace": "/mensajes" },

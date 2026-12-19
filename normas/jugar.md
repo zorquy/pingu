@@ -697,6 +697,7 @@ lista y de la cabecera las de la 1454, 1460, 1463, 1464, 1468 y 1375:
   de hace más de tres días, sin avisar a nadie). En la
   web, pasada la hora no se pide plaza (la ficha lo dice y la lista enseña la
   chapa ámbar) y quien lo lleva tiene la caja con Empezar / Cambiar la fecha /
-  Cancelar, que pulsan los botones de siempre. La base no frena aún una
+  Cancelar, que pulsan los botones de siempre. Esos botones NO se esconden por estar
+  pasado de hora (1608): sin «Cerrar inscripciones» no había forma de empezarlo. La base no frena aún una
   inscripción a deshoras (`torneos_inscribirse`): si hiciera falta, es su
   migración. Y crear uno a las 00:00 pregunta antes de seguir.
