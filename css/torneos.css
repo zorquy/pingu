@@ -5411,6 +5411,15 @@ button.torneo-tj { cursor: pointer; }
 .torneo-juez-mesa-abierta { margin-top: var(--e-md); padding-top: var(--e-md); border-top: 1px solid var(--border); }
 .torneo-juez-mesa-cab { display: flex; align-items: center; justify-content: space-between; gap: var(--e-sm); }
 .torneo-juez-mesa-cab h4 { margin: 0; }
+/* 1610: el resultado de la mesa, para darlo o corregirlo desde el Modo juez. */
+.torneo-juez-resultado { margin: var(--e-sm) 0 var(--e-md); }
+.torneo-juez-resultado-t { margin: 0 0 var(--e-sm); color: var(--text-mid); }
+.torneo-juez-resultado-t b { color: var(--navy); }
+.torneo-juez-resultado-botones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-xs); }
+.torneo-juez-resultado-b { min-height: 44px; padding: var(--e-xs) var(--e-sm); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--white); color: var(--navy); font: inherit; font-weight: 600; text-align: center; cursor: pointer; overflow-wrap: anywhere; }
+.torneo-juez-resultado-b:hover:not(:disabled) { border-color: var(--navy); }
+.torneo-juez-resultado-b.actual { border-color: var(--success); background: var(--success-bg); color: var(--success); cursor: default; }
+.torneo-juez-resultado-b:disabled { opacity: 0.6; cursor: wait; }
 
 /* ── 1447 · «El torneo, de nuevo»: pestañas fijas y el modo juez ── */
 /* El nombre corto de la pestaña («Clasif.») solo en la fila del móvil. */
@@ -5685,6 +5694,8 @@ button.torneo-tj { cursor: pointer; }
     padding: 0 var(--e-sm) calc(var(--e-sm) + env(safe-area-inset-bottom, 0px));
   }
   .torneo-juez-consola.con-chat > [data-col='chat'] > .simple-card { border-radius: var(--radius-xl) var(--radius-xl) 0 0; box-shadow: 0 -12px 40px rgba(13, 27, 42, 0.28); }
+  /* En la hoja, la mesa es lo primero: sin la raya que la separa del «toca una mesa». */
+  .torneo-juez-consola.con-chat > [data-col='chat'] .torneo-juez-mesa-abierta { margin-top: 0; padding-top: 0; border-top: 0; }
 }
 
 /* ── 1452: En persona (SCHEMA 1452) ── */

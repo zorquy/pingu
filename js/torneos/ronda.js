@@ -1382,14 +1382,20 @@ async function resolverPartida(partida, resultado) {
     return true
   }
   const lado = resolutionWinnerSide(resultado)
-  await supabase
+  const { error: errMesa } = await supabase
     .from('tournament_matches')
     .update({ status: resultado.startsWith('forfeit') ? resultado : 'finished', finished_at: ahora() })
     .eq('id', partida.id)
+  // Antes se daba «Mesa resuelta» pasara lo que pasara (1610): con el Modo
+  // juez corrigiendo desde el móvil, un fallo tiene que decirse.
+  if (errMesa) {
+    showToast('No se ha podido guardar el resultado: ' + errMesa.message, 'error')
+    return false
+  }
   // upsert y no insert: CORREGIR una mesa ya resuelta pisa su fila de
   // match_results (match_id es UNIQUE) en vez de chocar con ella. Para
   // una mesa nueva se comporta como el insert de siempre.
-  await supabase.from('match_results').upsert(
+  const { error: errRes } = await supabase.from('match_results').upsert(
     {
       match_id: partida.id,
       result: resultado,
@@ -1398,6 +1404,11 @@ async function resolverPartida(partida, resultado) {
     },
     { onConflict: 'match_id' }
   )
+  if (errRes) {
+    showToast('No se ha podido guardar el resultado: ' + errRes.message, 'error')
+    await ctx.recargarFicha()
+    return false
+  }
   // Si el torneo ya estaba terminado, el podio congelado deja de valer
   // con el resultado nuevo: se descongela y sellarResultado lo vuelve a
   // escribir recalculado en la próxima carga. El anuncio del foro ya
@@ -1409,6 +1420,22 @@ async function resolverPartida(partida, resultado) {
   }
   showToast('Mesa resuelta.', 'success')
   await ctx.recargarFicha()
+  return true
+}
+
+// El Modo juez (1610, Manso: «que pueda corregir el resultado de las mesas
+// por si acaso, desde el modo juez»): la mesa abierta en la consola da o
+// corrige su resultado con la MISMA resolución que el desplegable de Mesas.
+export function resultadoDeMesa(partidaId) {
+  return resultados.find((r) => r.match_id === partidaId)?.result || null
+}
+export async function resolverMesaDelJuez(partidaId, resultado) {
+  const partida = partidas.find((m) => m.id === partidaId)
+  if (!partida) {
+    showToast('Esa mesa ya no está en la ronda: recarga la página.', 'error')
+    return false
+  }
+  return resolverPartida(partida, resultado)
 }
 
 // ── Pareo manual (SPEC §6.2) ──

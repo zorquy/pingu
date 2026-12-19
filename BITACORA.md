@@ -4,6 +4,24 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-19 (848) — Manso-Claude (1610 — El juez da y corrige resultados en el Modo juez)
+
+**Hecho**: Manso, con el torneo de Tradito en marcha: «que el juez, en modo de juez, pueda
+[…] corregir el resultado de las mesas por si acaso, desde el modo juez», y el chat de la
+mesa «en el torneo presencial no tiene ningún sentido». La mesa abierta en la consola
+(`abrirMesaJuez`) lleva ahora el resultado actual y seis botones (gana A, gana B, empate
+—no en el top—, no se presenta A, B o nadie); antes solo decía «ve a la mesa en Mesas».
+Llaman a `resolverMesaDelJuez` (ronda.js), que es `resolverPartida`; corregir una cerrada
+pide confirmación, como en Mesas. `resolverPartida` ya no da «Mesa resuelta» si el update
+falla: avisa y devuelve false. En persona (`modalidad 'presencial'`) no se monta el chat
+de la mesa y el texto de la columna vacía dice «Toca una mesa para ver o corregir su
+resultado». En el móvil, la hoja de la mesa sin la raya de arriba.
+
+**Ficheros**: js/torneos/jueces.js, js/torneos/ronda.js, css/torneos.css, novedades.json, normas/jugar.md.
+
+**Pendiente**: probado con el doble a 390 y 1280, en persona y online, como juez y como
+organizador (dar resultado a una mesa viva y corregir una cerrada). Falta su prueba en `pruebas`.
+
 ## 2026-12-19 (847) — Manso-Claude (1609 — «Sin check-in» ya no da derrota a todos)
 
 **Hecho**: ARREGLO URGENTE, con el torneo de Tradito en marcha: «el torneo pone que es sin

@@ -8,6 +8,7 @@ import { pintarDecklistVisual } from './cartas-decklist.js'
 import { botonesExportarHtml, engancharExportar } from './decklist-export.js'
 import { pintarSiCambia } from './pintar.js'
 import { esqueletoFilas } from '../html.js'
+import { resolverMesaDelJuez, resultadoDeMesa } from './ronda.js'
 
 let ctx = null // { torneo, session, perfil, inscripciones, esJuez, recargarFicha }
 let solicitudes = []
@@ -707,8 +708,67 @@ function pintarMesasJuez() {
     })
     .join('')}</div>`
   pintarSiCambia($('mesasJuezContenido'), html)
+  const vacio = document.querySelector('#torneoJuezChatCaja .torneo-juez-chat-vacio')
+  if (vacio) vacio.textContent = enPersona() ? 'Toca una mesa para ver o corregir su resultado.' : 'Toca una mesa o un ticket para ver su chat y su resultado.'
   if (mesaJuezAbierta && !mesasPorId[mesaJuezAbierta]) abrirMesaJuez(null)
-  else if (mesaJuezAbierta) void $('chatMesaJuez')?.refrescarMensajes?.()
+  else if (mesaJuezAbierta) {
+    pintarResultadoMesaJuez()
+    void $('chatMesaJuez')?.refrescarMensajes?.()
+  }
+}
+
+// En persona (1610, Manso: el chat de la mesa «en el torneo presencial no
+// tiene ningún sentido»): se habla en la mesa, así que la consola no lo monta.
+const enPersona = () => ctx.torneo?.modalidad === 'presencial'
+
+// El resultado de la mesa abierta, para darlo o corregirlo sin salir del Modo
+// juez (1610). Botones y no un desplegable: en el móvil se tocan de una vez.
+function pintarResultadoMesaJuez() {
+  const caja = $('resultadoMesaJuez')
+  const m = mesaJuezAbierta ? mesasPorId[mesaJuezAbierta] : null
+  if (!caja || !m) return
+  if (!m.player_b_id || m.status === 'bye') {
+    pintarSiCambia(caja, '<p class="subtext">Bye: no hay resultado que dar.</p>')
+    return
+  }
+  const a = nombreDe(m.player_a_id)
+  const b = nombreDe(m.player_b_id)
+  const cerrada = TERMINADAS.has(m.status)
+  const actual = cerrada ? resultadoDeMesa(m.id) || (m.status.startsWith('forfeit') ? m.status : null) : null
+  const opciones = [
+    ['a_wins', `Gana ${a}`],
+    ['b_wins', `Gana ${b}`],
+    ...(rondaViva?.phase === 'top_cut' ? [] : [['draw', 'Empate']]),
+    ['forfeit_a', `No se presenta ${a}`],
+    ['forfeit_b', `No se presenta ${b}`],
+    ['forfeit_both', 'No se presenta nadie'],
+  ]
+  const textoActual = opciones.find(([v]) => v === actual)?.[1]
+  const titulo = cerrada
+    ? `Resultado: <b>${escapeHtml(textoActual || 'cerrada')}</b>. Para corregirlo, toca otro.`
+    : m.status === 'disputed'
+      ? 'Los reportes no coinciden: decide tú.'
+      : 'Sin resultado todavía. Si hace falta, dalo tú.'
+  pintarSiCambia(
+    caja,
+    `<p class="torneo-juez-resultado-t">${titulo}</p>
+    <div class="torneo-juez-resultado-botones">${opciones
+      .map(([v, t]) => `<button type="button" class="torneo-juez-resultado-b${v === actual ? ' actual' : ''}" data-resultado-juez="${v}" aria-pressed="${v === actual}">${escapeHtml(t)}</button>`)
+      .join('')}</div>`
+  )
+}
+
+async function darResultadoJuez(e) {
+  const boton = e.target.closest('[data-resultado-juez]')
+  const m = mesaJuezAbierta ? mesasPorId[mesaJuezAbierta] : null
+  if (!boton || !m || boton.classList.contains('actual')) return
+  // Corregir una mesa ya cerrada pide confirmación, como en Mesas: un mal
+  // toque pisaría un resultado de verdad.
+  if (TERMINADAS.has(m.status) && !window.confirm(`Vas a CAMBIAR el resultado ya cerrado de la mesa ${m.table_number}. ¿Seguro?`)) return
+  const botones = [...boton.parentNode.querySelectorAll('button')]
+  botones.forEach((x) => (x.disabled = true))
+  const ok = await resolverMesaDelJuez(m.id, boton.dataset.resultadoJuez)
+  if (ok === false) botones.forEach((x) => (x.disabled = false))
 }
 
 function abrirMesaJuez(id) {
@@ -733,11 +793,12 @@ function abrirMesaJuez(id) {
       <h4>Mesa ${m.table_number} · ${escapeHtml(nombreDe(m.player_a_id))} contra ${escapeHtml(m.player_b_id ? nombreDe(m.player_b_id) : 'nadie')}</h4>
       <button type="button" class="torneo-lista-cerrar" data-cerrar-mesa aria-label="Cerrar la mesa">${icons.x(16)}</button>
     </div>
-    <div id="chatMesaJuez"></div>
-    <p class="subtext">Para dar el resultado o corregirlo, ve a la mesa en <button type="button" class="link-btn" data-ir-mesas>Mesas</button>.</p>`
+    <div class="torneo-juez-resultado" id="resultadoMesaJuez"></div>
+    ${enPersona() ? '' : '<div id="chatMesaJuez"></div>'}`
   caja.querySelector('[data-cerrar-mesa]').addEventListener('click', () => abrirMesaJuez(null))
-  caja.querySelector('[data-ir-mesas]').addEventListener('click', () => document.querySelector('#torneoPestanas [data-pestana="rondas"]')?.click())
-  montarChat($('chatMesaJuez'), { tabla: 'match_messages', columna: 'match_id', id: m.id, titulo: 'Chat de la mesa (escribes como juez)', cerrado: false, abierto: true })
+  $('resultadoMesaJuez').addEventListener('click', (e) => void darResultadoJuez(e))
+  pintarResultadoMesaJuez()
+  if (!enPersona()) montarChat($('chatMesaJuez'), { tabla: 'match_messages', columna: 'match_id', id: m.id, titulo: 'Chat de la mesa (escribes como juez)', cerrado: false, abierto: true })
   if (!window.matchMedia?.('(max-width: 900px)').matches) caja.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
 }
 

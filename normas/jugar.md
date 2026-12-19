@@ -649,6 +649,15 @@ empezar la ronda y al minuto caían TODAS las mesas en forfeit_both. Con 0
 minutos tampoco se pinta nada de check-in (`pideCheckin()` en ronda.js; en
 jueces.js, ni la caja «Sin check-in», ni su cifra, ni el estado de la mesa).
 
+**El resultado de una mesa también se da desde el Modo juez** (1610, Manso). La
+mesa abierta en la consola lleva sus botones (`pintarResultadoMesaJuez`) y llama a
+`resolverMesaDelJuez` de ronda.js, que es `resolverPartida`: la MISMA resolución
+que el desplegable de Mesas (un juez con la mesa viva va por
+`torneos_resolver_como_juez`; cerrada, por el upsert, que la 970 le deja). Si
+cambias cómo se resuelve una mesa, se cambia en `resolverPartida` y vale para
+los dos sitios. Corregir una cerrada pide confirmación en los dos. En persona,
+la consola no monta el chat de la mesa.
+
 **Sin top 4 encima de la clasificación** (tanda 1471, Manso y PINGU: «la
 clasificación ya se ve bien y eso quita un montón de espacio. Yo lo quitaría,
 simplemente»). Encima de la tabla no va ni el podio del final ni los «líderes»
