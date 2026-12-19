@@ -117,7 +117,9 @@ async function signInWithGoogle(e) {
   btn.disabled = true
   const { error } = await supabase.auth.signInWithOAuth({
     provider: 'google',
-    options: { redirectTo: `${window.location.origin}/index.html` },
+    // 1606: sin «select_account», Google entra solo con la última cuenta usada
+    // (en la app instalada no hay forma de cambiarla) y quien tiene dos se queda atrapado.
+    options: { redirectTo: `${window.location.origin}/index.html`, queryParams: { prompt: 'select_account' } },
   })
   btn.disabled = false
   if (error) {

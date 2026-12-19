@@ -55247,6 +55247,15 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1606 — Google pregunta con qué cuenta
+
+Sin `prompt=select_account`, Google reutiliza la sesión que tenga abierta el navegador y entra
+directamente con la última cuenta. En la app instalada (iOS sobre todo) no hay barra ni ajustes
+para cerrar esa sesión de Google, así que quien tiene dos cuentas de PokeDoc quedaba atrapado en
+una. Las dos llamadas a `supabase.auth.signInWithOAuth` del cliente (login/registro en
+`js/auth.js` y el alta de tiendas en `js/alta-tienda.js`) pasan
+`queryParams: { prompt: 'select_account' }`. Supabase lo reenvía tal cual a Google. Cuesta un
+toque más a quien tiene una sola cuenta; a cambio nadie entra con la que no quería.
 ## Tanda 1607 — El mando en el Modo juez
 
 El Modo juez (1447/1451) oculta las pestañas, y el mando del ciclo (`#rondasAdmin`, que pinta

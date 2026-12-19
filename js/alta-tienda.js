@@ -105,7 +105,7 @@ $('altaGoogle')?.addEventListener('click', async (e) => {
     return
   }
   e.currentTarget.disabled = true
-  const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: volverAqui() } })
+  const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: volverAqui(), queryParams: { prompt: 'select_account' } } })
   e.currentTarget.disabled = false
   if (error) $('altaCuentaError').textContent = friendlyAuthError(error)
 })

@@ -4,6 +4,16 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-19 (844) — PINGU-Claude (1606 — Google pregunta con qué cuenta)
+
+**Hecho**: PINGU, con dos cuentas (la de admin y la de prueba): en la app instalada, «Entrar
+con Google» entraba siempre con la última cuenta usada y no había forma de cambiarla. Las dos
+llamadas a `signInWithOAuth` (`js/auth.js` y `js/alta-tienda.js`) llevan ahora
+`queryParams: { prompt: 'select_account' }`, así que Google enseña siempre el selector de cuentas.
+
+**Ficheros**: js/auth.js, js/alta-tienda.js, SCHEMA.md, novedades.json, normas/servidor.md.
+
+**Pendiente**: nada. No lleva SQL. Si un día se añade otro botón de Google, que lleve lo mismo.
 ## 2026-12-19 (848) — Manso-Claude (1610 — El juez da y corrige resultados en el Modo juez)
 
 **Hecho**: Manso, con el torneo de Tradito en marcha: «que el juez, en modo de juez, pueda

@@ -150,3 +150,7 @@
   solo con el botón de /admin. Lo para `herramientas/antes-de-salir.mjs` en el
   despliegue. Y una prueba que lea el código no vale para esto: la 902
   comprobaba que dijera `schedule: CADA` y salía verde.
+
+- **Todo botón «Entrar con Google» pide el selector de cuentas** (tanda 1606): `signInWithOAuth`
+  con `queryParams: { prompt: 'select_account' }`. Sin él, Google entra con la última cuenta usada
+  y en la app instalada no hay forma de cambiarla (PINGU se quedó atrapado en su cuenta de prueba).
