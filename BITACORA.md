@@ -4,6 +4,25 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-19 (847) — Manso-Claude (1609 — «Sin check-in» ya no da derrota a todos)
+
+**Hecho**: ARREGLO URGENTE, con el torneo de Tradito en marcha: «el torneo pone que es sin
+check-in […] y al principio de la ronda salta como derrota para todos». El barredor
+(`netlify/functions/torneos-barredor.mjs`, cada minuto) cerraba las mesas con check-in a medias
+pasado `started_at + checkin_minutes` SIN mirar si el torneo tenía check-in: con 0 minutos
+vencía al empezar y todas caían en forfeit_both. `torneos_reclamar_ausencia` y
+`torneos_reportar` (1470) ya tenían `v_min > 0`; ahora el barredor también. Y con 0 minutos la
+ficha no pide check-in: `pideCheckin()` (ronda.js) quita las chapas, el aviso, el
+«Hacer check-in» y el «Te falta el check-in» de la barra; en jueces.js, ni la caja «Sin
+check-in», ni su cifra, ni el estado «Sin check-in» de las mesas.
+
+**Ficheros**: netlify/functions/torneos-barredor.mjs, js/torneos/ronda.js, js/torneos/jueces.js, novedades.json, normas/jugar.md.
+
+**Pendiente**: la ronda de Tradito que ya cayó no se arregla sola: el organizador corrige cada
+mesa con «Corregir…» en Rondas, o deshace la ronda y la vuelve a sacar. Probado con una
+simulación del barredor (0 min: ninguna mesa; 5 min: cae la del ausente) y las pantallas 1377
+y 1447. Falta su prueba en `pruebas`.
+
 ## 2026-12-19 (846) — Manso-Claude (1608 — Un torneo pasado de hora se puede empezar)
 
 **Hecho**: ARREGLO URGENTE, con el torneo de Tradito en marcha: «no nos está dejando cerrar

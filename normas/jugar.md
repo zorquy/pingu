@@ -643,6 +643,11 @@ CSS esconde Victoria/Derrota, el BO3 y el botón de check-in, y enseña el
 `.torneo-checkin-perdido` que ya venía pintado. Esconder botones no es la regla:
 es la cortesía; la regla la pone la base. En persona (`checkin_minutes: 0`) no
 aplica: la puerta es el check-in.
+**Y las TRES miran `checkin_minutes > 0`** (1609, el torneo de Tradito): el
+barredor no lo miraba, y con «Sin check-in» (0 minutos) el plazo vencía al
+empezar la ronda y al minuto caían TODAS las mesas en forfeit_both. Con 0
+minutos tampoco se pinta nada de check-in (`pideCheckin()` en ronda.js; en
+jueces.js, ni la caja «Sin check-in», ni su cifra, ni el estado de la mesa).
 
 **Sin top 4 encima de la clasificación** (tanda 1471, Manso y PINGU: «la
 clasificación ya se ve bien y eso quita un montón de espacio. Yo lo quitaría,

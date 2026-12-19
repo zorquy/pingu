@@ -800,9 +800,13 @@ export async function procesar({ env = process.env, rest = restReal, enviar = nu
       })
     }
 
-    // 2. La ventana de check-in.
+    // 2. La ventana de check-in. Solo si el torneo la tiene (1609, Manso,
+    // torneo de Tradito): «Sin check-in» es checkin_minutes 0, y sin este
+    // freno el plazo vencía en cuanto empezaba la ronda y TODAS las mesas
+    // caían por incomparecencia al minuto. Es la misma regla que ya tenían
+    // torneos_reclamar_ausencia y torneos_reportar (v_min > 0).
     const cierreCheckin = new Date(ronda.started_at).getTime() + (torneo.checkin_minutes || 0) * 60000
-    if (ronda.started_at && ahora.getTime() > cierreCheckin) {
+    if ((torneo.checkin_minutes || 0) > 0 && ronda.started_at && ahora.getTime() > cierreCheckin) {
       for (const m of mesasDeRonda) {
         const caida = forfeitPorCheckin(m)
         if (caida) {

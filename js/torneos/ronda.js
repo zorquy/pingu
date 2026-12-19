@@ -617,6 +617,13 @@ function mesaMasHtml() {
 // quien lleva o arbitra (suele tener el PC abierto). La regla la aplica la
 // base, así que da igual quién llegue primero; los demás reciben «ya estaba».
 const reclamadas = new Map()
+
+// «Sin check-in» es checkin_minutes 0 (1609): entonces nadie lo hace, nadie
+// lo espera y ninguna mesa cae por él (el barredor tampoco, desde la 1609).
+export function pideCheckin(torneo = ctx.torneo) {
+  return (Number(torneo?.checkin_minutes) || 0) > 0
+}
+
 function reclamarAusencia(ronda) {
   if (cicloPorRpc === false) return
   const yo = miId()
@@ -1544,8 +1551,10 @@ function pintarBarraViva(ronda) {
     const miListo = soyA ? mia.check_in_a_at : mia.check_in_b_at
     const rivalListo = soyA ? mia.check_in_b_at : mia.check_in_a_at
     // Lo que FALTA, y solo eso: si ya has hecho check-in y tu rival
-    // también, la barra no tiene nada que pedirte.
-    if (!miListo) der = '<span class="torneo-viva-pide">Te falta el check-in</span>'
+    // también, la barra no tiene nada que pedirte. Sin check-in en el
+    // torneo (1609), tampoco.
+    if (!pideCheckin()) der = ''
+    else if (!miListo) der = '<span class="torneo-viva-pide">Te falta el check-in</span>'
     else if (!rivalListo) der = `<span class="torneo-viva-espera">${escapeHtml(nombreDe(rivalId))} aún no ha hecho check-in</span>`
     else der = `<span class="torneo-viva-listos">${icons.checkCircle?.(14) || ''} Los dos listos</span>`
     der += '<a class="btn-primary torneo-viva-boton" href="#torneoMiPartida">Ir a tu mesa</a>'
@@ -3029,7 +3038,9 @@ function pintarMiPartida() {
   // El check-in va DENTRO del duelo, bajo cada jugador: es un estado de
   // esa persona, no una tabla aparte. El aviso de la ventana sigue
   // suelto, porque afecta a los dos.
-  const faltaCheckin = actual.status === 'active' && (!miListo || !rivalListo)
+  // Sin check-in en el torneo (1609): ni chapas, ni aviso, ni botón.
+  const conCheckin = pideCheckin()
+  const faltaCheckin = conCheckin && actual.status === 'active' && (!miListo || !rivalListo)
   const serie = bo === 3 ? serieBo3(juegosDeMesa(mia).confirmados) : null
   const mias = serie ? (soyA ? serie.ganadasA : serie.ganadasB) : 0
   const suyas = serie ? (soyA ? serie.ganadasB : serie.ganadasA) : 0
@@ -3040,7 +3051,7 @@ function pintarMiPartida() {
       <span class="torneo-duelo-cara" style="${perfil?.avatar_url ? avatarStyle(perfil) : `background:${color}`}">${perfil?.avatar_url ? '' : escapeHtml(inicial)}</span>
       <span class="torneo-duelo-nombre">${escapeHtml(nombre)}</span>
       <span class="torneo-duelo-sub">${sub}</span>
-      <span class="torneo-duelo-checkin ${listo ? 'lista' : ''}">${listo ? '✓ Check-in hecho' : 'Check-in pendiente'}</span>
+      ${conCheckin ? `<span class="torneo-duelo-checkin ${listo ? 'lista' : ''}">${listo ? '✓ Check-in hecho' : 'Check-in pendiente'}</span>` : ''}
     </div>`
   const miPerfil = ctx.inscripciones.find((i) => i.user_id === miId())?.perfil || null
   const miNombre = miPerfil?.username || 'Tú'
@@ -3070,7 +3081,7 @@ function pintarMiPartida() {
         : ''
     }
     ${caraACaraHtml(rivalId, rivalNombre, actual)}
-    ${miListo ? '' : '<button class="btn-primary torneo-boton-checkin" id="btnCheckin">Hacer check-in</button>'}`
+    ${miListo || !conCheckin ? '' : '<button class="btn-primary torneo-boton-checkin" id="btnCheckin">Hacer check-in</button>'}`
 
   // Al mejor de tres, cada partida se marca por separado (tanda 291):
   // jugando un BO3 lo que la gente tiene delante es la partida que acaba

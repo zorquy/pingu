@@ -84,8 +84,9 @@ async function cargar() {
   disputadas = mesas.filter((m) => m.status === 'disputed')
 
   rondaViva = rondas.find((r) => r.status === 'active') || null
+  // Sin check-in en el torneo (1609) no hay nadie a quien echar en falta.
   faltanCheckin =
-    mando() || ctx.esJuez
+    (mando() || ctx.esJuez) && (Number(ctx.torneo.checkin_minutes) || 0) > 0
       ? sinCheckin({ ronda: rondaViva, mesas, reportes: ctx.ciclo?.reportes || [], inscripciones: ctx.inscripciones })
       : []
 
@@ -132,7 +133,8 @@ function pintarSinCheckin() {
   const caja = $('torneoSinCheckinCaja')
   if (!caja) return
   const soyJuez = mando() || ctx.esJuez
-  if (!soyJuez || !rondaViva?.started_at) {
+  // Sin check-in en el torneo (1609), la caja no tiene nada que contar.
+  if (!soyJuez || !rondaViva?.started_at || !((Number(ctx.torneo.checkin_minutes) || 0) > 0)) {
     caja.classList.add('hidden')
     return
   }
@@ -675,7 +677,8 @@ export function estadoParaJuez(m, cierreCheckin, ahora = Date.now()) {
   if (TERMINADAS.has(m.status)) return ['terminada', 'Terminada']
   if (m.status === 'disputed') return ['disputa', 'Disputa']
   if (m.status === 'awaiting_confirmation') return ['confirmar', 'Por confirmar']
-  if (m.status === 'active' && (!m.check_in_a_at || !m.check_in_b_at)) return ['checkin', ahora < cierreCheckin ? 'Falta check-in' : 'Sin check-in']
+  // cierreCheckin null = el torneo va sin check-in (1609): la mesa se juega.
+  if (m.status === 'active' && cierreCheckin != null && (!m.check_in_a_at || !m.check_in_b_at)) return ['checkin', ahora < cierreCheckin ? 'Falta check-in' : 'Sin check-in']
   if (m.status === 'pending') return ['espera', 'Sin empezar']
   return ['jugando', 'Jugando']
 }
@@ -691,7 +694,7 @@ function pintarMesasJuez() {
     return
   }
   caja.classList.remove('hidden')
-  const cierre = cierreDeCheckin(rondaViva, ctx.torneo.checkin_minutes)
+  const cierre = (Number(ctx.torneo.checkin_minutes) || 0) > 0 ? cierreDeCheckin(rondaViva, ctx.torneo.checkin_minutes) : null
   const conTicket = new Set(llamadas.filter((c) => c.status !== 'resolved').map((c) => c.match_id))
   const html = `<div class="torneo-juez-mesas">${mesas
     .map((m) => {
@@ -878,7 +881,8 @@ function pintarCifrasJuez() {
   const cifra = (n, texto, destino) =>
     `<a class="torneo-juez-cifra${n ? ' hay' : ''}" href="#${destino}"><b>${n}</b><span>${texto}</span></a>`
   const abiertas = llamadas.filter((c) => c.status === 'open').length
-  const html = cifra(faltanCheckin.length, 'sin check-in', 'torneoSinCheckinCaja') + cifra(abiertas, abiertas === 1 ? 'llamada' : 'llamadas', 'torneoColaCaja') + cifra(disputadas.length, disputadas.length === 1 ? 'disputa' : 'disputas', 'torneoColaCaja')
+  const conCheckin = (Number(ctx.torneo.checkin_minutes) || 0) > 0
+  const html = (conCheckin ? cifra(faltanCheckin.length, 'sin check-in', 'torneoSinCheckinCaja') : '') + cifra(abiertas, abiertas === 1 ? 'llamada' : 'llamadas', 'torneoColaCaja') + cifra(disputadas.length, disputadas.length === 1 ? 'disputa' : 'disputas', 'torneoColaCaja')
   if (caja.innerHTML !== html) caja.innerHTML = html
 }
 
