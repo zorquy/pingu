@@ -13,8 +13,8 @@ import { icons } from '../../js/icons.js'
 
 // Lo que se pide; las opcionales (cada una de su migración) se quitan de una
 // en una si la base dice que no existen, en vez de dejar la lista en blanco.
-const COLUMNAS = ['id', 'username', 'display_name', 'avatar_url', 'created_at', 'total_xp', 'level', 'is_admin', 'is_banned', 'is_muted', 'is_moderator', 'forum_title', 'forum_title_color', 'is_tournament_admin', 'is_news_writer', 'is_writer', 'is_creator', 'tipo', 'achievements']
-const OPCIONALES = new Set(['avatar_url', 'is_moderator', 'forum_title', 'forum_title_color', 'is_tournament_admin', 'is_news_writer', 'is_writer', 'is_creator', 'tipo', 'achievements'])
+const COLUMNAS = ['id', 'username', 'display_name', 'avatar_url', 'created_at', 'total_xp', 'level', 'is_admin', 'borrado_at', 'is_banned', 'is_muted', 'is_moderator', 'forum_title', 'forum_title_color', 'is_tournament_admin', 'is_news_writer', 'is_writer', 'is_creator', 'tipo', 'achievements']
+const OPCIONALES = new Set(['borrado_at', 'avatar_url', 'is_moderator', 'forum_title', 'forum_title_color', 'is_tournament_admin', 'is_news_writer', 'is_writer', 'is_creator', 'tipo', 'achievements'])
 
 // Los roles: qué columna, cómo se llama, qué da y qué se pregunta al darlo.
 export const ROLES = [
@@ -228,7 +228,32 @@ function pintarFicha() {
     <section class="us-bloque"><h3>Moderación</h3>${moderacionHtml(u)}${historialHtml(u)}</section>
     <section class="us-bloque"><h3>Logros</h3>${logrosHtml(u)}</section>
     ${estado.cols.has('forum_title') ? `<section class="us-bloque"><h3>Título del foro</h3><p class="av-nota">Lo que se lee bajo su nombre en cada mensaje. Solo es reconocimiento: no da permisos.</p>
-      <div class="us-titulo"><input type="text" id="usTitulo" maxlength="40" placeholder="Sin título" value="${escapeHtml(u.forum_title || '')}" />${estado.cols.has('forum_title_color') ? selectorColor(u) : ''}<button type="button" class="btn-secondary" data-us-titulo>Guardar</button></div></section>` : ''}`
+      <div class="us-titulo"><input type="text" id="usTitulo" maxlength="40" placeholder="Sin título" value="${escapeHtml(u.forum_title || '')}" />${estado.cols.has('forum_title_color') ? selectorColor(u) : ''}<button type="button" class="btn-secondary" data-us-titulo>Guardar</button></div></section>` : ''}
+    ${borrarHtml(u)}`
+}
+
+// Borrar la cuenta desde aquí (1612), sin ir a Supabase: lo mismo que hace la
+// persona en Ajustes (cuenta_borrar). Ni la tuya ni la de otro admin.
+function borrarHtml(u) {
+  if (u.id === estado.yo || u.is_admin || u.borrado_at) return u.borrado_at ? '<section class="us-bloque"><h3>Cuenta</h3><p class="admin-note">Cuenta ya borrada.</p></section>' : ''
+  return `<section class="us-bloque us-borrar"><h3>Borrar la cuenta</h3>
+    <p class="av-nota">Se borra en el momento: su colección, mensajes, direcciones y perfil. Lo que escribió en el foro queda como «Usuario borrado». No se puede deshacer.</p>
+    <input type="text" id="usBorrarMotivo" maxlength="300" placeholder="Motivo (lo ve el equipo)" />
+    <button type="button" class="btn-secondary us-peligro" data-us-borrar>${icons.trash(14)} Borrar cuenta</button></section>`
+}
+
+async function borrarCuenta(u) {
+  const motivo = estado.caja.querySelector('#usBorrarMotivo')?.value.trim() || ''
+  if (!confirm(`Vas a BORRAR la cuenta de ${nombreDe(u)}${u.username ? ` (@${u.username})` : ''}. No se puede deshacer. ¿Seguro?`)) return
+  const { error } = await supabase.rpc('admin_borrar_cuenta', { p_user: u.id, p_motivo: motivo || null })
+  if (error) {
+    const falta = /admin_borrar_cuenta|PGRST202|42883/.test(`${error.message} ${error.code}`)
+    return showToast(falta ? 'Falta ejecutar supabase-migration-1612-borrar-cuenta-ya.sql.' : `No se ha podido: ${error.message}`, 'error')
+  }
+  u.borrado_at = new Date().toISOString()
+  u.display_name = 'Usuario borrado'
+  repintar()
+  showToast('Cuenta borrada.', 'success')
 }
 
 function repintar() {
@@ -393,6 +418,7 @@ export async function montarUsuarios(caja) {
     if (quitarLogro) return logro(u, 'quitar', quitarLogro.dataset.usQuitarLogro, null)
     if (t.closest('[data-us-dar-logro]')) return logro(u, 'dar', caja.querySelector('#usLogro').value, caja.querySelector('#usLogroMotivo').value.trim())
     if (t.closest('[data-us-titulo]')) return guardarTitulo(u)
+    if (t.closest('[data-us-borrar]')) return borrarCuenta(u)
   })
   caja.addEventListener('change', (e) => {
     const rol = e.target.closest('[data-us-rol]')

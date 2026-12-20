@@ -55247,6 +55247,22 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1612 — Borrar la cuenta en el momento, también desde /admin
+
+Antes: `cuenta_pedir_borrado` dejaba una solicitud a 14 días y `cuentas_borrar_vencidas` (cron)
+llamaba a `cuenta_borrar`. Ahora:
+
+- `cuenta_borrar_ya(p_motivo text) → boolean` (authenticated): borra tu cuenta al momento con
+  `cuenta_borrar(auth.uid())` y anota la solicitud como `done` con el motivo. Una cuenta de
+  `tipo = 'tienda'` da error 42501: sus ventas tienen que cuadrar, sigue `cuenta_pedir_borrado`.
+- `admin_borrar_cuenta(p_user uuid, p_motivo text) → jsonb` (authenticated, pero exige
+  `is_admin()`, que pide el doble factor): no deja borrar la propia ni la de otro admin (se le
+  quita el rol antes) y anota «Borrada por el equipo: motivo». Devuelve lo que borró `cuenta_borrar`.
+- Cliente: Ajustes llama a `cuenta_borrar_ya` (con caída a `cuenta_pedir_borrado` si falta la
+  función), hace `signOut({ scope: 'local' })` —las sesiones del servidor ya las borró
+  `cuenta_borrar`— y va a `/?cuenta=borrada`, que `initNavbar` convierte en un aviso y quita de la
+  dirección. /admin › Usuarios lee `borrado_at` para no ofrecer borrar una cuenta ya borrada.
+
 ## Tanda 1611 — La XP de varios logros, a trozos
 
 `xp_sumar(p_cuanto)` rechaza premios de más de 500 (y topa 2000 al día). `checkAchievements`

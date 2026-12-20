@@ -1109,6 +1109,7 @@ async function loadAccountDeletionRequests() {
             <td>${escapeHtml(userName)}</td>
             <td>${new Date(r.created_at).toLocaleDateString('es-ES')}</td>
             <td class="admin-row-actions">
+              <button data-deletion-borrar="${r.user_id}" class="us-peligro">Borrar ahora</button>
               <button data-deletion-done="${r.id}">Marcar hecha</button>
               <button data-deletion-dismiss="${r.id}">Descartar</button>
             </td>
@@ -1118,6 +1119,20 @@ async function loadAccountDeletionRequests() {
       </tbody>
     </table>`
 
+  // 1612: se borra desde aquí, sin ir a Supabase.
+  container.querySelectorAll('[data-deletion-borrar]').forEach((btn) =>
+    btn.addEventListener('click', async () => {
+      if (!confirm('Vas a BORRAR esta cuenta ahora. No se puede deshacer. ¿Seguro?')) return
+      btn.disabled = true
+      const { error } = await supabase.rpc('admin_borrar_cuenta', { p_user: btn.dataset.deletionBorrar, p_motivo: 'Lo pidió la persona' })
+      if (error) {
+        btn.disabled = false
+        alert(/admin_borrar_cuenta|PGRST202|42883/.test(`${error.message} ${error.code}`) ? 'Falta ejecutar supabase-migration-1612-borrar-cuenta-ya.sql.' : `No se ha podido: ${error.message}`)
+        return
+      }
+      loadAccountDeletionRequests()
+    })
+  )
   container.querySelectorAll('[data-deletion-done]').forEach((btn) =>
     btn.addEventListener('click', async () => {
       if (!confirm('¿Confirmas que ya has borrado esta cuenta a mano en Supabase? Esto solo marca la solicitud como hecha, no borra nada por sí solo.')) return

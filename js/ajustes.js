@@ -583,6 +583,8 @@ const borrarHtml = () => `
 async function montarBorrar(panel) {
   const caja = panel.querySelector('#ajBorrarCaja')
   const usuario = perfil?.username || ''
+  // 1612: una cuenta normal se borra en el momento; la de tienda la sigue revisando el equipo.
+  const esTienda = perfil?.tipo === 'tienda'
   let paso = 1
   let motivo = ''
   const pintarPendiente = (r) => {
@@ -607,17 +609,32 @@ async function montarBorrar(panel) {
       caja.innerHTML = `${pasos}
         <div class="aj-borrar-lista"><p><strong>Esto se borra</strong></p><p>Tu perfil (nombre, foto, bio), tu colección, deseos, álbumes, mazos y partidas, tus mensajes privados, tus direcciones y cobros guardados, tus avisos y a quién sigues.</p></div>
         <div class="aj-borrar-lista"><p><strong>Esto queda, sin tu nombre</strong></p><p>Tus temas y respuestas del foro y los tratos cerrados: la otra persona y el foro los necesitan. Saldrán como «Usuario borrado».</p></div>
-        <div class="aj-borrar-lista"><p><strong>Puedes volver atrás</strong></p><p>Se borra dentro de 14 días. Hasta entonces, entrando lo cancelas.</p></div>
+        ${esTienda ? '<div class="aj-borrar-lista"><p><strong>Es una cuenta de tienda</strong></p><p>El equipo la revisa antes de borrarla, para que tus ventas cuadren, y te escribe.</p></div>' : '<div class="aj-borrar-lista"><p><strong>No hay vuelta atrás</strong></p><p>Se borra en el momento y se cierra tu sesión. Si quieres volver, tendrás que crear una cuenta nueva.</p></div>'}
         <div class="aj-borrar-botones"><button type="button" class="btn-secondary" id="ajBorrarAtras">Atrás</button><button type="button" class="btn-secondary aj-borrar" id="ajBorrarSig">Siguiente</button></div>`
     } else {
       caja.innerHTML = `${pasos}<p>Para confirmarlo, escribe tu nombre de usuario: <strong>${escapeHtml(usuario)}</strong></p>
         <input class="aj-campo" id="ajBorrarUsuario" autocomplete="off" autocapitalize="none" spellcheck="false" />
-        <div class="aj-borrar-botones"><button type="button" class="btn-secondary" id="ajBorrarAtras">Atrás</button><button type="button" class="btn-primary aj-borrar-ya" id="ajBorrarYa" disabled>Borrar mi cuenta</button></div>`
+        <div class="aj-borrar-botones"><button type="button" class="btn-secondary" id="ajBorrarAtras">Atrás</button><button type="button" class="btn-primary aj-borrar-ya" id="ajBorrarYa" disabled>${esTienda ? 'Pedir el borrado' : 'Borrar mi cuenta ya'}</button></div>`
       const campo = caja.querySelector('#ajBorrarUsuario')
       const ya = caja.querySelector('#ajBorrarYa')
       campo.addEventListener('input', () => { ya.disabled = campo.value.trim().toLowerCase() !== usuario.toLowerCase() })
       ya.addEventListener('click', async () => {
         ya.disabled = true
+        if (!esTienda) {
+          const b = await supabase.rpc('cuenta_borrar_ya', { p_motivo: motivo || null })
+          if (!b.error) {
+            // El servidor ya ha cerrado sus sesiones: aquí solo se olvida la local.
+            await supabase.auth.signOut({ scope: 'local' }).catch(() => {})
+            location.replace('/?cuenta=borrada')
+            return
+          }
+          if (!/cuenta_borrar_ya|PGRST202|42883/.test(`${b.error.message} ${b.error.code}`)) {
+            showToast('No se ha podido borrar: ' + b.error.message, 'error')
+            ya.disabled = false
+            return
+          }
+          // Sin la migración 1612: como antes, a 14 días.
+        }
         const r = await supabase.rpc('cuenta_pedir_borrado', { p_motivo: motivo || null })
         if (r.error && /cuenta_pedir_borrado|PGRST202|42883/.test(`${r.error.message} ${r.error.code}`)) {
           // Sin la migración 1314: la solicitud de antes, para el equipo.

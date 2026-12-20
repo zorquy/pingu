@@ -4,6 +4,28 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-20 (850) — PINGU-Claude (1612 — Borrar la cuenta en el momento, también desde /admin)
+
+**Hecho**: PINGU: «que se pueda borrar cada uno su cuenta y no solicitarla, y desde el panel
+de admin borrarla también en vez de tener que ir a Supabase». La 1314 ya tenía `cuenta_borrar`
+(vacía lo privado, deja anónimo lo público y cierra el acceso) pero solo la llamaba el cron a
+los 14 días. La migración 1612 añade `cuenta_borrar_ya(p_motivo)` (la tuya, en el momento; una
+tienda no puede: la sigue revisando el equipo) y `admin_borrar_cuenta(p_user, p_motivo)` (solo
+`is_admin()` con doble factor; ni la propia ni la de otro admin). Las dos dejan constancia en
+`account_deletion_requests` como `done`. Ajustes › Borrar mi cuenta: el paso 2 dice «No hay vuelta
+atrás», el botón «Borrar mi cuenta ya», y al borrar cierra la sesión local y lleva a la portada
+con un aviso (`?cuenta=borrada`, en app.js). /admin › Usuarios: bloque «Borrar la cuenta» en la
+ficha de cada persona (motivo + confirmación); /admin › Bajas: «Borrar ahora». Privacidad, sin los
+14 días (fecha de actualización al 20 de diciembre). Sin la migración, Ajustes pide el borrado a
+14 días como antes y /admin avisa de que falta.
+
+**Ficheros**: supabase-migration-1612-borrar-cuenta-ya.sql, js/ajustes.js, js/app.js,
+admin/js/usuarios-admin.js, admin/js/admin.js, privacidad.html, SCHEMA.md, novedades.json,
+normas/servidor.md. Pruebas: test-tanda-1612.mjs y test-tanda-1314.mjs adaptada (rama pruebas).
+
+**Pendiente**: PINGU ejecuta la migración 1612. Las solicitudes a 14 días que ya hubiera siguen
+su curso (el cron) o se borran desde /admin con «Borrar ahora».
+
 ## 2026-12-20 (849) — PINGU-Claude (1611 — La XP de varios logros, a trozos)
 
 **Hecho**: en el CSV de errores, «premio de XP fuera de rango: 600» (25 personas desde el 17;

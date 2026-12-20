@@ -483,6 +483,11 @@ export async function initNavbar() {
   if (vueltaConError && !document.getElementById('stepLogin') && !/reset-password/.test(location.pathname)) {
     import('./auth-vuelta.js').then((m) => m.mandarAEntrar(vueltaConError)).catch(() => {})
   }
+  // Quien acaba de borrar su cuenta (1612) llega a la portada con este aviso.
+  if (/[?&]cuenta=borrada\b/.test(location.search)) {
+    history.replaceState(null, '', location.pathname)
+    import('./toast.js').then((m) => m.showToast('Tu cuenta se ha borrado. ¡Gracias por haber estado en PokeDoc!', 'success')).catch(() => {})
+  }
   const conBarra = !!document.getElementById('navbar')
   const marca = tiendaRecordada()
   if (marca && conBarra && !puedeAbrirTienda(location.pathname, location.search, marca)) {

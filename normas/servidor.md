@@ -154,3 +154,8 @@
 - **Todo botón «Entrar con Google» pide el selector de cuentas** (tanda 1606): `signInWithOAuth`
   con `queryParams: { prompt: 'select_account' }`. Sin él, Google entra con la última cuenta usada
   y en la app instalada no hay forma de cambiarla (PINGU se quedó atrapado en su cuenta de prueba).
+
+- **Borrar una cuenta es siempre `cuenta_borrar`** (tanda 1612): la persona con `cuenta_borrar_ya`
+  desde Ajustes, el equipo con `admin_borrar_cuenta` desde /admin, el cron con
+  `cuentas_borrar_vencidas`. Una tabla nueva con datos de la persona entra en la lista de
+  `cuenta_borrar`, no en un borrado aparte. Nunca se borra a mano en Supabase.
