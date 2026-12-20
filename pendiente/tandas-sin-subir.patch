@@ -1,0 +1,96 @@
+From 2d4aefd0bf133c52cc6bc6ffe3a6b371a675663f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 19:15:28 +0000
+Subject: [PATCH] 1611: la XP de varios logros a la vez se manda a trozos de
+ 500
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md        | 14 ++++++++++++++
+ SCHEMA.md          |  8 ++++++++
+ js/gamification.js |  9 +++++++++
+ novedades.json     |  1 +
+ 4 files changed, 32 insertions(+)
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 9fcdeb03..30571a19 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,20 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-20 (849) — PINGU-Claude (1611 — La XP de varios logros, a trozos)
++
++**Hecho**: en el CSV de errores, «premio de XP fuera de rango: 600» (25 personas desde el 17;
++también 650 y 540). `xp_sumar` rechaza más de 500 de golpe y `checkAchievements` sumaba la XP de
++todos los logros nuevos en una sola llamada: se perdía entera. `addXP` (js/gamification.js) parte
++ahora cualquier premio de más de 500 en trozos de 500. El tope de 2000 al día sigue en el servidor.
++Además, revisado el CSV por si alguien intentaba explotar algo (por la guía «Prueba XSS» de la
++cuenta «PD Tester», que no es nuestra y PINGU borra): nada de eso en los errores; extensiones del
++navegador, informes de CSP del RUM de Netlify y módulos viejos en caché tras un despliegue.
++
++**Ficheros**: js/gamification.js, SCHEMA.md, novedades.json. Prueba: test-tanda-1611.mjs (rama pruebas).
++
++**Pendiente**: nada. No lleva SQL.
++
+ ## 2026-12-19 (844) — PINGU-Claude (1606 — Google pregunta con qué cuenta)
+ 
+ **Hecho**: PINGU, con dos cuentas (la de admin y la de prueba): en la app instalada, «Entrar
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 3b6f6a8b..66cd2e39 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55247,6 +55247,14 @@ jugadores con la migración 1438 en el PostgreSQL local.
+ - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
+   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
+ 
++## Tanda 1611 — La XP de varios logros, a trozos
++
++`xp_sumar(p_cuanto)` rechaza premios de más de 500 (y topa 2000 al día). `checkAchievements`
++suma en una llamada la XP de todos los logros que se desbloquean a la vez, y con las insignias de
++temas (1591) eso pasó a menudo de 500: el servidor contestaba «premio de XP fuera de rango» y el
++premio se perdía. `addXP` parte cualquier cantidad de más de `XP_MAX_DE_GOLPE` (500) en trozos y
++los manda uno tras otro. No se toca el servidor: el tope diario sigue mandando.
++
+ ## Tanda 1606 — Google pregunta con qué cuenta
+ 
+ Sin `prompt=select_account`, Google reutiliza la sesión que tenga abierta el navegador y entra
+diff --git a/js/gamification.js b/js/gamification.js
+index 801935f6..3f69d707 100644
+--- a/js/gamification.js
++++ b/js/gamification.js
+@@ -148,8 +148,17 @@ let ultimoToque = null
+ if (typeof addEventListener === 'function') addEventListener('pointerdown', (e) => { ultimoToque = [e.clientX, e.clientY] }, { capture: true, passive: true })
+ const vuelaXP = (n) => import('./xp-vuela.js').then((m) => m.xpVuela(n, ultimoToque)).catch(() => {})
+ 
++const XP_MAX_DE_GOLPE = 500
++
+ export async function addXP(userId, amount) {
+   if (!amount) return
++  // 1611: xp_sumar no acepta más de 500 de golpe. Varios logros a la vez (o un
++  // curso doble) pasaban de ahí y se perdía todo el premio: se manda a trozos.
++  if (amount > XP_MAX_DE_GOLPE) {
++    let total
++    for (let resto = amount; resto > 0; resto -= XP_MAX_DE_GOLPE) total = await addXP(userId, Math.min(XP_MAX_DE_GOLPE, resto))
++    return total
++  }
+ 
+   const { data: sesion } = await supabase.auth.getSession()
+   if (sesion?.session?.user?.id === userId) {
+diff --git a/novedades.json b/novedades.json
+index b54ec4e3..fbcfa9ba 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,7 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2026-12-20", "tipo": "arreglo", "texto": "Si desbloqueabas varios logros a la vez, su XP se perdía entera. Ya se suma completa.", "enlace": "/perfil.html" },
+     { "fecha": "2026-12-19", "tipo": "arreglo", "texto": "Entrar con Google te deja elegir siempre con qué cuenta, también en la app instalada en el móvil. Antes entraba solo con la última que usaste.", "enlace": "/auth.html" },
+     { "fecha": "2026-12-19", "tipo": "mejora", "texto": "En el Modo juez, al tocar una mesa puedes dar su resultado o corregirlo con un toque, sin ir a Rondas. Y en los torneos en persona ya no sale el chat de la mesa: se habla en la mesa.", "enlace": "/torneos" },
+     { "fecha": "2026-12-19", "tipo": "arreglo", "texto": "En los torneos «Sin check-in», al empezar cada ronda todas las mesas caían como derrota por no presentarse. Ya no: si el torneo no pide check-in, nadie lo hace, nadie lo espera y se juega directamente.", "enlace": "/torneos" },
+-- 
+2.43.0
+
