@@ -4,6 +4,20 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-20 (849) — PINGU-Claude (1611 — La XP de varios logros, a trozos)
+
+**Hecho**: en el CSV de errores, «premio de XP fuera de rango: 600» (25 personas desde el 17;
+también 650 y 540). `xp_sumar` rechaza más de 500 de golpe y `checkAchievements` sumaba la XP de
+todos los logros nuevos en una sola llamada: se perdía entera. `addXP` (js/gamification.js) parte
+ahora cualquier premio de más de 500 en trozos de 500. El tope de 2000 al día sigue en el servidor.
+Además, revisado el CSV por si alguien intentaba explotar algo (por la guía «Prueba XSS» de la
+cuenta «PD Tester», que no es nuestra y PINGU borra): nada de eso en los errores; extensiones del
+navegador, informes de CSP del RUM de Netlify y módulos viejos en caché tras un despliegue.
+
+**Ficheros**: js/gamification.js, SCHEMA.md, novedades.json. Prueba: test-tanda-1611.mjs (rama pruebas).
+
+**Pendiente**: nada. No lleva SQL.
+
 ## 2026-12-19 (844) — PINGU-Claude (1606 — Google pregunta con qué cuenta)
 
 **Hecho**: PINGU, con dos cuentas (la de admin y la de prueba): en la app instalada, «Entrar

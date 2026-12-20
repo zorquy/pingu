@@ -55247,6 +55247,14 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1611 — La XP de varios logros, a trozos
+
+`xp_sumar(p_cuanto)` rechaza premios de más de 500 (y topa 2000 al día). `checkAchievements`
+suma en una llamada la XP de todos los logros que se desbloquean a la vez, y con las insignias de
+temas (1591) eso pasó a menudo de 500: el servidor contestaba «premio de XP fuera de rango» y el
+premio se perdía. `addXP` parte cualquier cantidad de más de `XP_MAX_DE_GOLPE` (500) en trozos y
+los manda uno tras otro. No se toca el servidor: el tope diario sigue mandando.
+
 ## Tanda 1606 — Google pregunta con qué cuenta
 
 Sin `prompt=select_account`, Google reutiliza la sesión que tenga abierta el navegador y entra

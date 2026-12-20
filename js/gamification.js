@@ -148,8 +148,17 @@ let ultimoToque = null
 if (typeof addEventListener === 'function') addEventListener('pointerdown', (e) => { ultimoToque = [e.clientX, e.clientY] }, { capture: true, passive: true })
 const vuelaXP = (n) => import('./xp-vuela.js').then((m) => m.xpVuela(n, ultimoToque)).catch(() => {})
 
+const XP_MAX_DE_GOLPE = 500
+
 export async function addXP(userId, amount) {
   if (!amount) return
+  // 1611: xp_sumar no acepta más de 500 de golpe. Varios logros a la vez (o un
+  // curso doble) pasaban de ahí y se perdía todo el premio: se manda a trozos.
+  if (amount > XP_MAX_DE_GOLPE) {
+    let total
+    for (let resto = amount; resto > 0; resto -= XP_MAX_DE_GOLPE) total = await addXP(userId, Math.min(XP_MAX_DE_GOLPE, resto))
+    return total
+  }
 
   const { data: sesion } = await supabase.auth.getSession()
   if (sesion?.session?.user?.id === userId) {
