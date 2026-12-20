@@ -4,6 +4,31 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-20 (851) — PINGU-Claude (1613 — La carta siempre en su pop-up y la búsqueda parecida)
+
+**Hecho**: PINGU: «hay algún sitio donde abres una carta y te saca la ficha completa; mejor que
+siempre salga el pop-up… La ficha completa solo cuando le das a ver ficha completa», y «que el
+buscador sea búsqueda relativa: si buscas Rayquaza dominio delta, que te salga».
+1) Pop-up: lo de la lupa (`/cartas?ver=buscar&carta=…`) se abría yendo a Cartas › Buscar (la
+excepción de la 1388): fuera de `abrirCartaEnPopup` (app.js) y del menú de mantener pulsada
+(carta-menu.js), así que sale la ficha rápida sin cambiar de página. «¿Qué carta es?»
+(carta-del-dia-juego.js) y los avisos de la campana que llevan a una carta (notifications.js)
+iban con `location.href`: ahora, `abrirCartaDeEnlace`. Dentro de /carta los enlaces a otras cartas
+siguen yendo a su página (ya estás en la ficha completa).
+2) Búsqueda parecida: migración 1613, `buscar_cartas_parecidas(p_texto, p_market, p_limite)`, que
+suma el `word_similarity` (pg_trgm, con el índice trigram que ya tenía `name_search`) de cada
+palabra; «delta» cuenta también como δ (medio punto). `buscarComoEnCartas` (buscar-cartas.js) la
+llama solo si la búsqueda exacta y la de ilustrador no dan nada, y devuelve `parecidas: true`:
+/buscar dice «Nada exacto con «…»: estas son las más parecidas» y Cartas › Buscar, en la cuenta.
+
+**Ficheros**: js/app.js, js/carta-menu.js, js/carta-del-dia-juego.js, js/notifications.js,
+js/buscar-cartas.js, js/buscador.js, js/search.js, js/mi-coleccion.js,
+supabase-migration-1613-busqueda-parecida.sql, SCHEMA.md, novedades.json, normas/coleccion.md.
+Pruebas: test-tanda-1613.mjs; 1388 y 1506 adaptadas (esperaban ir a Cartas › Buscar).
+
+**Pendiente**: PINGU ejecuta la migración 1613 (sin ella no se rompe nada: sin parecidas).
+1482 y 1507 fallan por los menús de Creadores y Cursos, ya de antes.
+
 ## 2026-12-20 (850) — PINGU-Claude (1612 — Borrar la cuenta en el momento, también desde /admin)
 
 **Hecho**: PINGU: «que se pueda borrar cada uno su cuenta y no solicitarla, y desde el panel

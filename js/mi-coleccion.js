@@ -3355,10 +3355,12 @@ async function buscarEnTodo({ variantes = null } = {}) {
   const TOPE = 2000
   let lista
   let porIlustrador = false
+  let parecidas = false
   try {
     const r = await buscarComoEnCartas(campo.value, TOPE, opcionesDeBuscar({ filtros: filtrosCatalogo, variantes, sets: todosLosSets || [] }))
     lista = r.lista
     porIlustrador = r.porIlustrador
+    parecidas = r.parecidas
   } catch (error) {
     if (mio !== turnoBuscarTodo) return
     caja.innerHTML = `<p class="empty-state">${escapeHtml(error.message)}</p>`
@@ -3371,7 +3373,7 @@ async function buscarEnTodo({ variantes = null } = {}) {
   if (cuenta) {
     const cuantas = lista.length ? `${lista.length} ${lista.length === 1 ? 'carta' : 'cartas'}` : ''
     const tope = lista.length >= TOPE ? ' · hay más, afina la búsqueda' : ''
-    cuenta.textContent = cuantas + (porIlustrador ? ' · por ilustrador' : '') + tope
+    cuenta.textContent = cuantas + (porIlustrador ? ' · por ilustrador' : '') + (parecidas ? ' · nada exacto, las más parecidas' : '') + tope
   }
   // Aquí el tope de la consulta manda: con 120 de vuelta pueden ser más.
   rotularVer('mcBuscarFiltrosVer', lista.length, { mas: lista.length >= TOPE })

@@ -84,9 +84,8 @@ export async function abrirMenuDeCarta(enlace, { x = null, y = null } = {}) {
     cerrarMenuDeCarta()
     // Lo de la lupa (`?ver=buscar`) se abre donde siempre, en Cartas › Buscar
     // (1388); «Añadir» sí abre la ficha rápida con su hoja.
-    if (accion === 'ficha' && url.searchParams.get('ver') === 'buscar') {
-      location.href = enlace.href
-    } else if (accion === 'ficha' || accion === 'anadir' || accion === 'doy') {
+    // 1613: también lo de la lupa, en su pop-up y sin cambiar de página.
+    if (accion === 'ficha' || accion === 'anadir' || accion === 'doy') {
       const ok = await abrirCartaDeEnlace(url, { luego: accion === 'ficha' ? null : accion }).catch(() => false)
       if (!ok) location.href = enlace.href
     } else if (accion === 'compartir') {

@@ -139,7 +139,9 @@ function seccion(g, estado, q) {
   // En «Todo», las cartas en una rejilla de fotos (1146, W2).
   const filas = g === 'cartas' && !grupo && lista.length ? `<div class="bs-rejilla">${lista.map((f) => baldosaDe(f, q)).join('')}</div>` : lista.map((f) => fila(g, f, '', q)).join('')
   const mas = g === 'productos' ? masProductos(estado, q) : grupo ? '' : g === 'cartas' ? masCartas(estado, q) : estado.filas.length >= EN_TODO ? `<button type="button" class="bs-mas" data-ver="${g}">Ver más ${g === 'gente' ? 'gente' : NOMBRE[g].toLowerCase()}</button>` : ''
-  return `<section class="bs-grupo"><h2 class="bs-seccion">${NOMBRE[g]}</h2>${filas}${mas}${japon}</section>`
+  // 1613: sin nada exacto, las más parecidas, diciéndolo.
+  const parecidas = g === 'cartas' && estado.parecidas ? `<p class="bs-aviso">Nada exacto con «${escapeHtml(q)}»: estas son las más parecidas.</p>` : ''
+  return `<section class="bs-grupo"><h2 class="bs-seccion">${NOMBRE[g]}</h2>${parecidas}${filas}${mas}${japon}</section>`
 }
 
 const fila = (g, f, extra = '', q = '') => `<a class="bs-fila bs-${g}${extra}" href="${escapeHtml(destinoDe(g, f, q))}">${interiorDe(g, f)}</a>`

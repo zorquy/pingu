@@ -65,7 +65,7 @@ const CONSULTAS = {
       .then((setsJp) => buscarComoEnCartas(crudo, TOPE_CARTAS, { columnas: COLUMNAS_CARTA, market: 'JP', sets: setsJp }))
       .then((r) => ({ total: r.lista.length, hayMas: r.lista.length >= TOPE_CARTAS }))
       .catch(() => null)
-    const { lista, porIlustrador, leida } = await buscarComoEnCartas(crudo, TOPE_CARTAS, { columnas: COLUMNAS_CARTA, market: 'WEST', sets })
+    const { lista, porIlustrador, parecidas, leida } = await buscarComoEnCartas(crudo, TOPE_CARTAS, { columnas: COLUMNAS_CARTA, market: 'WEST', sets })
     const todas = ordenarPorExpansion(lista, leida, sets)
     // B2: la carta que lo escrito señala, arriba y en grande.
     const mejor = mejorResultado(todas, leida)
@@ -83,7 +83,7 @@ const CONSULTAS = {
       c.logosDelSet = set ? [set.logo_tcggo, set.logo_scrydex, urlDeLogo(set.logo_path, 'WEST'), set.symbol_scrydex].filter(Boolean) : []
     }
     const nombres = [...new Set(todas.slice(0, 80).map((c) => nombreDeCarta(c)))]
-    return { filas: cartas, total: todas.length, hayMas: lista.length >= TOPE_CARTAS, porIlustrador, mejor, nombres, japon: await japonesas }
+    return { filas: cartas, total: todas.length, hayMas: lista.length >= TOPE_CARTAS, porIlustrador, parecidas, mejor, nombres, japon: await japonesas }
   },
   // Los dos catálogos; de la lista de sets que ya baja la web (la CDN).
   async expansiones(crudo, limite) {

@@ -55247,6 +55247,24 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1613 — La carta siempre en su pop-up y la búsqueda parecida
+
+**El pop-up.** Se quita la excepción de la 1388 (S1532.241): un enlace `?ver=buscar&carta=…`
+fuera de Mi colección y /cartas ya no navega a Cartas › Buscar, abre `ficha-rapida.js` en la
+página. Lo mismo el «Ver ficha» del menú de mantener pulsada, la carta resuelta de «¿Qué carta
+es?» y un aviso de la campana cuyo enlace es `/carta/…`. Si la ficha rápida no puede (carta que
+no está, de Pocket…), sigue yendo a la página. En /carta se navega, como siempre.
+
+**La búsqueda parecida.** `buscar_cartas_parecidas(p_texto text, p_market text = 'WEST',
+p_limite int = 60) → table(id text, puntos real)`, `security invoker` (la RLS de `tcg_cards` deja
+leer a todos), para anon y authenticated. Normaliza como `name_search` (unaccent + minúsculas),
+parte en palabras de 2 letras o más (como mucho 6) y suma `word_similarity(palabra, name_search)`
+con el umbral a 0,5 (`<%`); «delta» no entra como palabra sino como medio punto a las cartas con
+δ. Ordena por puntos y nombre, tope 200. El cliente (`buscarParecidas` en buscar-cartas.js) pide
+luego esas cartas con sus columnas y el filtro del catálogo, en el orden de la base. Solo se
+pregunta cuando lo exacto (y el ilustrador) no dan nada: no cambia ninguna búsqueda que ya
+funcionaba. Sin la migración, la llamada falla y se queda en «nada».
+
 ## Tanda 1612 — Borrar la cuenta en el momento, también desde /admin
 
 Antes: `cuenta_pedir_borrado` dejaba una solicitud a 14 días y `cuentas_borrar_vencidas` (cron)

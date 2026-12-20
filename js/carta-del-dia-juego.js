@@ -442,7 +442,15 @@ async function init() {
   if (libre) $('cdSub').insertAdjacentHTML('afterend', avisoLibreHtml(hechoHoy(hoy)('carta'), '/carta-del-dia'))
   else llegadaDeReta({ juego: 'carta', dia, titulo: '¿Qué carta es?', antesDe: $('cdSub') })
   // La carta resuelta se toca y abre su ficha (988: sin botón «Ver la carta»).
-  const abrirFicha = () => { if (terminado() && respuesta) location.href = rutaDeCarta(respuesta) }
+  // 1613: en su pop-up, sin irse del reto; la ficha completa solo si el pop-up no puede.
+  const abrirFicha = () => {
+    if (!terminado() || !respuesta) return
+    const ruta = rutaDeCarta(respuesta)
+    import('./ficha-rapida.js')
+      .then((m) => m.abrirCartaDeEnlace(new URL(ruta, location.href)))
+      .then((ok) => { if (!ok) location.href = ruta })
+      .catch(() => { location.href = ruta })
+  }
   $('cdRecorte').addEventListener('click', abrirFicha)
   $('cdRecorte').addEventListener('keydown', (e) => { if (e.key === 'Enter') abrirFicha() })
   // «Ayer era X»: lo que hace volver a quien no jugó ayer.

@@ -816,3 +816,10 @@
   no conoce la expansión en el suyo, prueba en el otro. Lo que se guarda lleva el `market`
   de la carta encontrada, nunca el de la página. Y lo que se engancha una vez en un diálogo
   que se abre muchas veces lee lo de ESA apertura (`abierto`), no lo de la primera.
+
+- **Una carta se abre en su pop-up, nunca cambiando de página** (tanda 1613, PINGU): un enlace a
+  `/carta/…` o `/cartas?carta=…` lo recoge `abrirCartaEnPopup` (app.js); lo que abra una carta
+  por código usa `abrirCartaDeEnlace` (ficha-rapida.js), no `location.href`. La ficha completa,
+  solo con «Ver ficha completa» (`data-ficha-completa`) o dentro de /carta.
+- **La búsqueda parecida va DETRÁS de la exacta** (1613): `buscar_cartas_parecidas` solo se pide
+  cuando lo exacto no da nada, y la lista lo dice («nada exacto, las más parecidas»).

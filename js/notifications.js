@@ -213,6 +213,12 @@ export async function renderNotificationBell(session) {
         await supabase.from('user_notifications').update({ read_at: new Date().toISOString() }).in('id', item.dataset.notifIds.split(','))
         const href = item.getAttribute('href')
         if (href && href !== '#') {
+          // 1613: un aviso de una carta (bajada de precio…) la abre en su pop-up.
+          const url = new URL(href, location.href)
+          if (url.origin === location.origin && /^\/carta\//.test(url.pathname) && !/^\/carta(\/|\.html|$)/.test(location.pathname)) {
+            const ok = await import('./ficha-rapida.js').then((m) => m.abrirCartaDeEnlace(url)).catch(() => false)
+            if (ok) return
+          }
           window.location.href = href
           return
         }

@@ -67,6 +67,21 @@ export async function buscarCartas(texto, limite = 60, opciones = {}) {
   return lista
 }
 
+// La búsqueda parecida (1613): la base puntúa cada carta por lo que se parece a cada
+// palabra (pg_trgm) y aquí se piden esas cartas en ese orden. Sin la migración, nada.
+export async function buscarParecidas(crudo, limite = 60, { columnas, market = 'WEST', filtrar = null } = {}) {
+  const texto = String(crudo ?? '').trim()
+  if (texto.length < 3) return []
+  const { data, error } = await supabase.rpc('buscar_cartas_parecidas', { p_texto: texto, p_market: market, p_limite: Math.min(limite, 200) })
+  if (error || !data?.length) return []
+  const orden = new Map(data.map((f, i) => [f.id, i]))
+  let q = supabase.from('tcg_cards').select(columnas).eq('market', market).in('id', [...orden.keys()])
+  if (filtrar) q = filtrar(q)
+  const { data: cartas, error: e2 } = await q
+  if (e2) return []
+  return (cartas || []).filter(delTCG).sort((a, b) => orden.get(a.id) - orden.get(b.id))
+}
+
 export async function buscarPorIlustrador(texto, limite = 60, { columnas, market = 'WEST' } = {}) {
   const { nombre } = partirBusqueda(texto)
   if (!nombre.length) return []
@@ -99,5 +114,11 @@ export async function buscarComoEnCartas(crudo, limite, { sets = [], ...opciones
     lista = await buscarPorIlustrador(texto, limite, opciones)
     porIlustrador = lista.length > 0
   }
-  return { lista, porIlustrador, leida: { ...leida, ...partirBusqueda(texto) } }
+  // 1613: si así no sale nada, las más parecidas (una errata, una palabra de más, «delta»).
+  let parecidas = false
+  if (!lista.length) {
+    lista = await buscarParecidas(crudo, limite, opciones).catch(() => [])
+    parecidas = lista.length > 0
+  }
+  return { lista, porIlustrador, parecidas, leida: { ...leida, ...partirBusqueda(texto) } }
 }

@@ -727,7 +727,8 @@ function abrirCartaEnPopup(e) {
   const url = new URL(a.href, location.href)
   if (url.origin !== location.origin || /^\/carta(\/|\.html|$)/.test(location.pathname)) return
   if (!/^\/carta\//.test(url.pathname) && !(/^\/cartas(\.html)?$/.test(url.pathname) && url.searchParams.has('carta'))) return
-  if (url.searchParams.get('ver') === 'buscar' && typeof window.pokedocAbrirCarta !== 'function') return
+  // 1613: lo de la lupa (`?ver=buscar`) también se abre aquí en su pop-up, sin irse a
+  // Cartas › Buscar (PINGU: «mejor que siempre salga el pop-up para no cambiar de página»).
   e.preventDefault()
   import('./ficha-rapida.js')
     .then((m) => m.abrirCartaDeEnlace(url))
