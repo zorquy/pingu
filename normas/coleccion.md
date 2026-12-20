@@ -823,3 +823,8 @@
   solo con «Ver ficha completa» (`data-ficha-completa`) o dentro de /carta.
 - **La búsqueda parecida va DETRÁS de la exacta** (1613): `buscar_cartas_parecidas` solo se pide
   cuando lo exacto no da nada, y la lista lo dice («nada exacto, las más parecidas»).
+
+- **Lo guardado no depende del catálogo elegido** (tanda 1614): la vista Occidental/Japonés de
+  Mi colección (`mc-vista`, `mercado`) decide qué se BUSCA, no dónde se buscan las cartas que ya
+  tienes guardadas (álbumes, carpetas, mazos). Esas se piden en su propio catálogo (`m`, el del
+  set) y, sin él, en el occidental.

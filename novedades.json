@@ -33,6 +33,7 @@
     }
   ],
   "entradas": [
+    { "fecha": "2026-12-20", "tipo": "arreglo", "texto": "Si tenías elegido el catálogo japonés en Cartas, tus álbumes no enseñaban las cartas occidentales. Ya salen todas, elijas el catálogo que elijas.", "enlace": "/mi-coleccion?ver=carpetas" },
     { "fecha": "2026-12-20", "tipo": "mejora", "texto": "El buscador entiende mejor lo que escribes: con una errata («rayqaza»), una palabra de más o «delta» por δ, si no hay nada exacto te enseña las cartas más parecidas.", "enlace": "/buscar" },
     { "fecha": "2026-12-20", "tipo": "mejora", "texto": "Una carta se abre siempre en su ventana, sin cambiar de página: también desde el buscador, desde «¿Qué carta es?» y desde los avisos. La ficha completa, solo si le das a «Ver ficha completa».", "enlace": "/buscar" },
     { "fecha": "2026-12-20", "tipo": "mejora", "texto": "Borrar tu cuenta ya no es una solicitud: desde Ajustes se borra en el momento. Las cuentas de tienda las sigue revisando el equipo antes.", "enlace": "/ajustes?ver=borrar" },

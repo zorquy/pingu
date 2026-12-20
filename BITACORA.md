@@ -4,6 +4,21 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-20 (852) — PINGU-Claude (1614 — El álbum no depende del catálogo elegido)
+
+**Hecho**: PINGU: «estoy en un álbum con cartas occidentales, me voy a Cartas, cambio a
+japonés, vuelvo al álbum y las cartas occidentales no cargan». Un bolsillo guarda su catálogo
+solo si es japonés (`m: 'JP'`, `extraDe`), y albumes.js pedía las que faltaban con
+`datos.cartasPorIds(ids, ctx.mercado)`: con «Japonés» elegido (`mc-vista`), las occidentales se
+buscaban en el catálogo japonés y no aparecían. Nueva `traerCartas(items, porDefecto)`: cada una
+en el suyo (`m`, el del set en un álbum de set, si no el occidental) y lo que no aparezca, en el
+otro (por bolsillos viejos sin `m`). La usan la lista de álbumes, abrir uno, editarlo y «Sugerir».
+
+**Ficheros**: js/mi-coleccion/albumes.js, SCHEMA.md, novedades.json, normas/coleccion.md.
+Prueba: test-tanda-1614-pantalla.mjs (con el código de antes: 0 de 8 fotos en japonés).
+
+**Pendiente**: nada. No lleva SQL.
+
 ## 2026-12-20 (851) — PINGU-Claude (1613 — La carta siempre en su pop-up y la búsqueda parecida)
 
 **Hecho**: PINGU: «hay algún sitio donde abres una carta y te saca la ficha completa; mejor que

@@ -55247,6 +55247,14 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1614 — El álbum no depende del catálogo elegido
+
+`user_albums.cartas` guarda `{ id, m? }`: `m` solo para lo que no es occidental (`extraDe`). La
+vista de Mi colección (`mc-vista`, Occidental/Japonés) cambia `mercado`, y albumes.js pedía las
+fichas que faltaban en `ctx.mercado`. `traerCartas(items, porDefecto = 'WEST')` agrupa por
+`it.m || porDefecto` (en un álbum de set, `set_market`), pide cada grupo en su catálogo y repite
+en el otro lo que no aparezca. `porDefecto` es 'WEST', no la vista: sin `m` es occidental.
+
 ## Tanda 1613 — La carta siempre en su pop-up y la búsqueda parecida
 
 **El pop-up.** Se quita la excepción de la 1388 (S1532.241): un enlace `?ver=buscar&carta=…`

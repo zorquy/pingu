@@ -322,8 +322,7 @@ async function pintarLista() {
     $('mcAlbumesRejilla').innerHTML = `<p class="subtext">${escapeHtml(err.message)}</p>`
     return
   }
-  const faltan = albumes.flatMap((a) => [...conCartas(a).slice(0, esDeSet(a) ? 1 : 4).map((c) => c.id), a.portada].filter(Boolean)).filter((id) => !ctx.cartas.has(id) && !cartasDelAlbum.has(id))
-  if (faltan.length) for (const [id, c] of await datos.cartasPorIds([...new Set(faltan)], ctx.mercado).catch(() => new Map())) cartasDelAlbum.set(id, c)
+  await traerCartas(albumes.flatMap((a) => [...conCartas(a).slice(0, esDeSet(a) ? 1 : 4), a.portada].filter(Boolean).map((it) => (typeof it === 'string' ? it : esDeSet(a) && !it.m ? { ...it, m: a.set_market || 'WEST' } : it))))
   if (albumes.some(esDeSet)) {
     const todos = await ctx.todosLosSets().catch(() => [])
     setsDeTodos = new Map(todos.map((s) => [claveDeSet(s.id, s.market), s]))
@@ -405,13 +404,7 @@ export async function abrir(id, { soloVer = false, push = true, llegar = null } 
   filtro = 'todas'
   apagarSeleccion()
   pagina = 0
-  const porCatalogo = new Map()
-  for (const it of actual.cartas) {
-    if (!it?.id || ctx.cartas.has(it.id) || cartasDelAlbum.has(it.id)) continue
-    const m = it.m || (esDeSet(actual) && actual.set_market) || ctx.mercado || 'WEST'
-    porCatalogo.set(m, [...(porCatalogo.get(m) || []), it.id])
-  }
-  for (const [m, faltan] of porCatalogo) for (const [cid, c] of await datos.cartasPorIds(faltan, m).catch(() => new Map())) cartasDelAlbum.set(cid, c)
+  await traerCartas(actual.cartas, (esDeSet(actual) && actual.set_market) || 'WEST')
   // El logo de la cabecera de un álbum de set (760): sus sets, si no están.
   if (esDeSet(actual) && !setsDeTodos.has(claveDeSet(actual.set_id, actual.set_market))) {
     const todos = await ctx.todosLosSets?.().catch(() => []) || []
@@ -495,6 +488,28 @@ function paginaConCartas(indice) {
 
 function cartaDe(id) {
   return ctx.cartas.get(id) || cartasDelAlbum.get(id) || null
+}
+
+// Las fichas de unas cartas de un álbum (1614). Cada bolsillo guarda su catálogo solo si
+// es japonés (`m`); antes se pedían las que no tienen `m` en el catálogo ELEGIDO en Cartas,
+// y con «Japonés» puesto las occidentales no salían. Ahora: el suyo, o el occidental, y lo
+// que no aparezca, en el otro (por los bolsillos viejos guardados sin `m`).
+async function traerCartas(items, porDefecto = 'WEST') {
+  const porCatalogo = new Map()
+  for (const it of items) {
+    const id = typeof it === 'string' ? it : it?.id
+    if (!id || cartaDe(id)) continue
+    const m = (typeof it === 'object' && it.m) || porDefecto
+    porCatalogo.set(m, [...new Set([...(porCatalogo.get(m) || []), id])])
+  }
+  const sinEncontrar = new Map()
+  for (const [m, ids] of porCatalogo) {
+    const hallo = await datos.cartasPorIds(ids, m).catch(() => new Map())
+    for (const [cid, c] of hallo) cartasDelAlbum.set(cid, c)
+    const otro = m === 'JP' ? 'WEST' : 'JP'
+    for (const id of ids) if (!hallo.has(id)) sinEncontrar.set(otro, [...(sinEncontrar.get(otro) || []), id])
+  }
+  for (const [m, ids] of sinEncontrar) for (const [cid, c] of await datos.cartasPorIds(ids, m).catch(() => new Map())) cartasDelAlbum.set(cid, c)
 }
 
 function bolsilloHtml(item, indice) {
@@ -818,8 +833,7 @@ function ctxArmonia() {
     fotoDe: fotoParaArmonia,
     misIds: () => [...new Set(ctx.lineas().map((l) => l.card_id).filter(Boolean))],
     traer: async (ids) => {
-      const faltan = ids.filter((id) => !cartaDe(id))
-      if (faltan.length) for (const [id, c] of await datos.cartasPorIds(faltan, ctx.mercado).catch(() => new Map())) cartasDelAlbum.set(id, c)
+      await traerCartas(ids, ctx.mercado)
       return ids.map(cartaDe).filter(Boolean)
     },
     poner: (c, i) => ponerEnElHueco(c, i),
@@ -1094,8 +1108,7 @@ function vistaPreviaHtml(borrador) {
 }
 async function editarAlbum(a, cual = 'datos') {
   // Las fichas de sus cartas, para la tira de portadas: las que no estén.
-  const ids = conCartas(a).map((c) => c.id).filter((id) => !ctx.cartas.has(id) && !cartasDelAlbum.has(id)).slice(0, 40)
-  if (ids.length) for (const [id, c] of await datos.cartasPorIds([...new Set(ids)], ctx.mercado).catch(() => new Map())) cartasDelAlbum.set(id, c)
+  await traerCartas(conCartas(a).filter((it) => !cartaDe(it.id)).slice(0, 40), (esDeSet(a) && a.set_market) || 'WEST')
   const { abrirEditorDeAlbum } = await import('./album-editar.js')
   abrirEditorDeAlbum({
     album: a,
