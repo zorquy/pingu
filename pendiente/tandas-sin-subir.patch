@@ -1,7 +1,7 @@
 From 2d4aefd0bf133c52cc6bc6ffe3a6b371a675663f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 19:15:28 +0000
-Subject: [PATCH 1/3] 1611: la XP de varios logros a la vez se manda a trozos
+Subject: [PATCH 1/4] 1611: la XP de varios logros a la vez se manda a trozos
  de 500
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -98,7 +98,7 @@ index b54ec4e3..fbcfa9ba 100644
 From aab409735e64fcffd85386a196874d87ba2b69cf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 19:30:40 +0000
-Subject: [PATCH 2/3] 1612: borrar la cuenta en el momento desde Ajustes y
+Subject: [PATCH 2/4] 1612: borrar la cuenta en el momento desde Ajustes y
  desde /admin
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -475,7 +475,7 @@ index 00000000..b8d9abc7
 From 6f863cd37410d6b7c954f0c8acd73b0083913add Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 23:01:47 +0000
-Subject: [PATCH 3/3] =?UTF-8?q?1613:=20la=20carta=20siempre=20en=20su=20po?=
+Subject: [PATCH 3/4] =?UTF-8?q?1613:=20la=20carta=20siempre=20en=20su=20po?=
  =?UTF-8?q?p-up=20y=20la=20b=C3=BAsqueda=20parecida=20(pg=5Ftrgm)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -818,6 +818,178 @@ index 00000000..4304370d
 +
 +revoke all on function public.buscar_cartas_parecidas(text, text, integer) from public;
 +grant execute on function public.buscar_cartas_parecidas(text, text, integer) to anon, authenticated;
+-- 
+2.43.0
+
+
+From 36355ada2fb59491350403d4977ea2dc77ac10d8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 23:55:10 +0000
+Subject: [PATCH 4/4] =?UTF-8?q?1614:=20el=20=C3=A1lbum=20pide=20cada=20car?=
+ =?UTF-8?q?ta=20en=20su=20cat=C3=A1logo,=20no=20en=20el=20elegido=20en=20C?=
+ =?UTF-8?q?artas?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                | 15 +++++++++++++++
+ SCHEMA.md                  |  8 ++++++++
+ js/mi-coleccion/albumes.js | 39 +++++++++++++++++++++++++-------------
+ normas/coleccion.md        |  5 +++++
+ novedades.json             |  1 +
+ 5 files changed, 55 insertions(+), 13 deletions(-)
+
+diff --git a/BITACORA.md b/BITACORA.md
+index ccbcfa61..660fbff0 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,21 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-20 (852) — PINGU-Claude (1614 — El álbum no depende del catálogo elegido)
++
++**Hecho**: PINGU: «estoy en un álbum con cartas occidentales, me voy a Cartas, cambio a
++japonés, vuelvo al álbum y las cartas occidentales no cargan». Un bolsillo guarda su catálogo
++solo si es japonés (`m: 'JP'`, `extraDe`), y albumes.js pedía las que faltaban con
++`datos.cartasPorIds(ids, ctx.mercado)`: con «Japonés» elegido (`mc-vista`), las occidentales se
++buscaban en el catálogo japonés y no aparecían. Nueva `traerCartas(items, porDefecto)`: cada una
++en el suyo (`m`, el del set en un álbum de set, si no el occidental) y lo que no aparezca, en el
++otro (por bolsillos viejos sin `m`). La usan la lista de álbumes, abrir uno, editarlo y «Sugerir».
++
++**Ficheros**: js/mi-coleccion/albumes.js, SCHEMA.md, novedades.json, normas/coleccion.md.
++Prueba: test-tanda-1614-pantalla.mjs (con el código de antes: 0 de 8 fotos en japonés).
++
++**Pendiente**: nada. No lleva SQL.
++
+ ## 2026-12-20 (851) — PINGU-Claude (1613 — La carta siempre en su pop-up y la búsqueda parecida)
+ 
+ **Hecho**: PINGU: «hay algún sitio donde abres una carta y te saca la ficha completa; mejor que
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 1de9742d..7f0878b4 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55247,6 +55247,14 @@ jugadores con la migración 1438 en el PostgreSQL local.
+ - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
+   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
+ 
++## Tanda 1614 — El álbum no depende del catálogo elegido
++
++`user_albums.cartas` guarda `{ id, m? }`: `m` solo para lo que no es occidental (`extraDe`). La
++vista de Mi colección (`mc-vista`, Occidental/Japonés) cambia `mercado`, y albumes.js pedía las
++fichas que faltaban en `ctx.mercado`. `traerCartas(items, porDefecto = 'WEST')` agrupa por
++`it.m || porDefecto` (en un álbum de set, `set_market`), pide cada grupo en su catálogo y repite
++en el otro lo que no aparezca. `porDefecto` es 'WEST', no la vista: sin `m` es occidental.
++
+ ## Tanda 1613 — La carta siempre en su pop-up y la búsqueda parecida
+ 
+ **El pop-up.** Se quita la excepción de la 1388 (S1532.241): un enlace `?ver=buscar&carta=…`
+diff --git a/js/mi-coleccion/albumes.js b/js/mi-coleccion/albumes.js
+index 39408a65..8828219c 100644
+--- a/js/mi-coleccion/albumes.js
++++ b/js/mi-coleccion/albumes.js
+@@ -322,8 +322,7 @@ async function pintarLista() {
+     $('mcAlbumesRejilla').innerHTML = `<p class="subtext">${escapeHtml(err.message)}</p>`
+     return
+   }
+-  const faltan = albumes.flatMap((a) => [...conCartas(a).slice(0, esDeSet(a) ? 1 : 4).map((c) => c.id), a.portada].filter(Boolean)).filter((id) => !ctx.cartas.has(id) && !cartasDelAlbum.has(id))
+-  if (faltan.length) for (const [id, c] of await datos.cartasPorIds([...new Set(faltan)], ctx.mercado).catch(() => new Map())) cartasDelAlbum.set(id, c)
++  await traerCartas(albumes.flatMap((a) => [...conCartas(a).slice(0, esDeSet(a) ? 1 : 4), a.portada].filter(Boolean).map((it) => (typeof it === 'string' ? it : esDeSet(a) && !it.m ? { ...it, m: a.set_market || 'WEST' } : it))))
+   if (albumes.some(esDeSet)) {
+     const todos = await ctx.todosLosSets().catch(() => [])
+     setsDeTodos = new Map(todos.map((s) => [claveDeSet(s.id, s.market), s]))
+@@ -405,13 +404,7 @@ export async function abrir(id, { soloVer = false, push = true, llegar = null }
+   filtro = 'todas'
+   apagarSeleccion()
+   pagina = 0
+-  const porCatalogo = new Map()
+-  for (const it of actual.cartas) {
+-    if (!it?.id || ctx.cartas.has(it.id) || cartasDelAlbum.has(it.id)) continue
+-    const m = it.m || (esDeSet(actual) && actual.set_market) || ctx.mercado || 'WEST'
+-    porCatalogo.set(m, [...(porCatalogo.get(m) || []), it.id])
+-  }
+-  for (const [m, faltan] of porCatalogo) for (const [cid, c] of await datos.cartasPorIds(faltan, m).catch(() => new Map())) cartasDelAlbum.set(cid, c)
++  await traerCartas(actual.cartas, (esDeSet(actual) && actual.set_market) || 'WEST')
+   // El logo de la cabecera de un álbum de set (760): sus sets, si no están.
+   if (esDeSet(actual) && !setsDeTodos.has(claveDeSet(actual.set_id, actual.set_market))) {
+     const todos = await ctx.todosLosSets?.().catch(() => []) || []
+@@ -497,6 +490,28 @@ function cartaDe(id) {
+   return ctx.cartas.get(id) || cartasDelAlbum.get(id) || null
+ }
+ 
++// Las fichas de unas cartas de un álbum (1614). Cada bolsillo guarda su catálogo solo si
++// es japonés (`m`); antes se pedían las que no tienen `m` en el catálogo ELEGIDO en Cartas,
++// y con «Japonés» puesto las occidentales no salían. Ahora: el suyo, o el occidental, y lo
++// que no aparezca, en el otro (por los bolsillos viejos guardados sin `m`).
++async function traerCartas(items, porDefecto = 'WEST') {
++  const porCatalogo = new Map()
++  for (const it of items) {
++    const id = typeof it === 'string' ? it : it?.id
++    if (!id || cartaDe(id)) continue
++    const m = (typeof it === 'object' && it.m) || porDefecto
++    porCatalogo.set(m, [...new Set([...(porCatalogo.get(m) || []), id])])
++  }
++  const sinEncontrar = new Map()
++  for (const [m, ids] of porCatalogo) {
++    const hallo = await datos.cartasPorIds(ids, m).catch(() => new Map())
++    for (const [cid, c] of hallo) cartasDelAlbum.set(cid, c)
++    const otro = m === 'JP' ? 'WEST' : 'JP'
++    for (const id of ids) if (!hallo.has(id)) sinEncontrar.set(otro, [...(sinEncontrar.get(otro) || []), id])
++  }
++  for (const [m, ids] of sinEncontrar) for (const [cid, c] of await datos.cartasPorIds(ids, m).catch(() => new Map())) cartasDelAlbum.set(cid, c)
++}
++
+ function bolsilloHtml(item, indice) {
+   if (esHueco(item)) return esMio() && !marcadas ? huecoHtml(indice) : `<span class="mc-bolsillo mc-bolsillo-vacio" data-indice="${indice}" aria-hidden="true"></span>`
+   const c = cartaDe(item.id)
+@@ -818,8 +833,7 @@ function ctxArmonia() {
+     fotoDe: fotoParaArmonia,
+     misIds: () => [...new Set(ctx.lineas().map((l) => l.card_id).filter(Boolean))],
+     traer: async (ids) => {
+-      const faltan = ids.filter((id) => !cartaDe(id))
+-      if (faltan.length) for (const [id, c] of await datos.cartasPorIds(faltan, ctx.mercado).catch(() => new Map())) cartasDelAlbum.set(id, c)
++      await traerCartas(ids, ctx.mercado)
+       return ids.map(cartaDe).filter(Boolean)
+     },
+     poner: (c, i) => ponerEnElHueco(c, i),
+@@ -1094,8 +1108,7 @@ function vistaPreviaHtml(borrador) {
+ }
+ async function editarAlbum(a, cual = 'datos') {
+   // Las fichas de sus cartas, para la tira de portadas: las que no estén.
+-  const ids = conCartas(a).map((c) => c.id).filter((id) => !ctx.cartas.has(id) && !cartasDelAlbum.has(id)).slice(0, 40)
+-  if (ids.length) for (const [id, c] of await datos.cartasPorIds([...new Set(ids)], ctx.mercado).catch(() => new Map())) cartasDelAlbum.set(id, c)
++  await traerCartas(conCartas(a).filter((it) => !cartaDe(it.id)).slice(0, 40), (esDeSet(a) && a.set_market) || 'WEST')
+   const { abrirEditorDeAlbum } = await import('./album-editar.js')
+   abrirEditorDeAlbum({
+     album: a,
+diff --git a/normas/coleccion.md b/normas/coleccion.md
+index 5ff66795..ccbf5dc4 100644
+--- a/normas/coleccion.md
++++ b/normas/coleccion.md
+@@ -823,3 +823,8 @@
+   solo con «Ver ficha completa» (`data-ficha-completa`) o dentro de /carta.
+ - **La búsqueda parecida va DETRÁS de la exacta** (1613): `buscar_cartas_parecidas` solo se pide
+   cuando lo exacto no da nada, y la lista lo dice («nada exacto, las más parecidas»).
++
++- **Lo guardado no depende del catálogo elegido** (tanda 1614): la vista Occidental/Japonés de
++  Mi colección (`mc-vista`, `mercado`) decide qué se BUSCA, no dónde se buscan las cartas que ya
++  tienes guardadas (álbumes, carpetas, mazos). Esas se piden en su propio catálogo (`m`, el del
++  set) y, sin él, en el occidental.
+diff --git a/novedades.json b/novedades.json
+index f35b7d04..bc5da510 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,7 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2026-12-20", "tipo": "arreglo", "texto": "Si tenías elegido el catálogo japonés en Cartas, tus álbumes no enseñaban las cartas occidentales. Ya salen todas, elijas el catálogo que elijas.", "enlace": "/mi-coleccion?ver=carpetas" },
+     { "fecha": "2026-12-20", "tipo": "mejora", "texto": "El buscador entiende mejor lo que escribes: con una errata («rayqaza»), una palabra de más o «delta» por δ, si no hay nada exacto te enseña las cartas más parecidas.", "enlace": "/buscar" },
+     { "fecha": "2026-12-20", "tipo": "mejora", "texto": "Una carta se abre siempre en su ventana, sin cambiar de página: también desde el buscador, desde «¿Qué carta es?» y desde los avisos. La ficha completa, solo si le das a «Ver ficha completa».", "enlace": "/buscar" },
+     { "fecha": "2026-12-20", "tipo": "mejora", "texto": "Borrar tu cuenta ya no es una solicitud: desde Ajustes se borra en el momento. Las cuentas de tienda las sigue revisando el equipo antes.", "enlace": "/ajustes?ver=borrar" },
 -- 
 2.43.0
 
