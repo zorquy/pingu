@@ -1,7 +1,7 @@
 From 2d4aefd0bf133c52cc6bc6ffe3a6b371a675663f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 19:15:28 +0000
-Subject: [PATCH 1/2] 1611: la XP de varios logros a la vez se manda a trozos
+Subject: [PATCH 1/3] 1611: la XP de varios logros a la vez se manda a trozos
  de 500
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -98,7 +98,7 @@ index b54ec4e3..fbcfa9ba 100644
 From aab409735e64fcffd85386a196874d87ba2b69cf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 19:30:40 +0000
-Subject: [PATCH 2/2] 1612: borrar la cuenta en el momento desde Ajustes y
+Subject: [PATCH 2/3] 1612: borrar la cuenta en el momento desde Ajustes y
  desde /admin
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -468,6 +468,356 @@ index 00000000..b8d9abc7
 +
 +revoke all on function public.admin_borrar_cuenta(uuid, text) from public;
 +grant execute on function public.admin_borrar_cuenta(uuid, text) to authenticated;
+-- 
+2.43.0
+
+
+From 6f863cd37410d6b7c954f0c8acd73b0083913add Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 23:01:47 +0000
+Subject: [PATCH 3/3] =?UTF-8?q?1613:=20la=20carta=20siempre=20en=20su=20po?=
+ =?UTF-8?q?p-up=20y=20la=20b=C3=BAsqueda=20parecida=20(pg=5Ftrgm)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                                   | 25 ++++++++++
+ SCHEMA.md                                     | 18 +++++++
+ js/app.js                                     |  3 +-
+ js/buscador.js                                |  4 +-
+ js/buscar-cartas.js                           | 23 ++++++++-
+ js/carta-del-dia-juego.js                     | 10 +++-
+ js/carta-menu.js                              |  5 +-
+ js/mi-coleccion.js                            |  4 +-
+ js/notifications.js                           |  6 +++
+ js/search.js                                  |  4 +-
+ normas/coleccion.md                           |  7 +++
+ novedades.json                                |  2 +
+ supabase-migration-1613-busqueda-parecida.sql | 49 +++++++++++++++++++
+ 13 files changed, 150 insertions(+), 10 deletions(-)
+ create mode 100644 supabase-migration-1613-busqueda-parecida.sql
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 5fdea26a..ccbcfa61 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,31 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-20 (851) — PINGU-Claude (1613 — La carta siempre en su pop-up y la búsqueda parecida)
++
++**Hecho**: PINGU: «hay algún sitio donde abres una carta y te saca la ficha completa; mejor que
++siempre salga el pop-up… La ficha completa solo cuando le das a ver ficha completa», y «que el
++buscador sea búsqueda relativa: si buscas Rayquaza dominio delta, que te salga».
++1) Pop-up: lo de la lupa (`/cartas?ver=buscar&carta=…`) se abría yendo a Cartas › Buscar (la
++excepción de la 1388): fuera de `abrirCartaEnPopup` (app.js) y del menú de mantener pulsada
++(carta-menu.js), así que sale la ficha rápida sin cambiar de página. «¿Qué carta es?»
++(carta-del-dia-juego.js) y los avisos de la campana que llevan a una carta (notifications.js)
++iban con `location.href`: ahora, `abrirCartaDeEnlace`. Dentro de /carta los enlaces a otras cartas
++siguen yendo a su página (ya estás en la ficha completa).
++2) Búsqueda parecida: migración 1613, `buscar_cartas_parecidas(p_texto, p_market, p_limite)`, que
++suma el `word_similarity` (pg_trgm, con el índice trigram que ya tenía `name_search`) de cada
++palabra; «delta» cuenta también como δ (medio punto). `buscarComoEnCartas` (buscar-cartas.js) la
++llama solo si la búsqueda exacta y la de ilustrador no dan nada, y devuelve `parecidas: true`:
++/buscar dice «Nada exacto con «…»: estas son las más parecidas» y Cartas › Buscar, en la cuenta.
++
++**Ficheros**: js/app.js, js/carta-menu.js, js/carta-del-dia-juego.js, js/notifications.js,
++js/buscar-cartas.js, js/buscador.js, js/search.js, js/mi-coleccion.js,
++supabase-migration-1613-busqueda-parecida.sql, SCHEMA.md, novedades.json, normas/coleccion.md.
++Pruebas: test-tanda-1613.mjs; 1388 y 1506 adaptadas (esperaban ir a Cartas › Buscar).
++
++**Pendiente**: PINGU ejecuta la migración 1613 (sin ella no se rompe nada: sin parecidas).
++1482 y 1507 fallan por los menús de Creadores y Cursos, ya de antes.
++
+ ## 2026-12-20 (850) — PINGU-Claude (1612 — Borrar la cuenta en el momento, también desde /admin)
+ 
+ **Hecho**: PINGU: «que se pueda borrar cada uno su cuenta y no solicitarla, y desde el panel
+diff --git a/SCHEMA.md b/SCHEMA.md
+index a91a60ea..1de9742d 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55247,6 +55247,24 @@ jugadores con la migración 1438 en el PostgreSQL local.
+ - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
+   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
+ 
++## Tanda 1613 — La carta siempre en su pop-up y la búsqueda parecida
++
++**El pop-up.** Se quita la excepción de la 1388 (S1532.241): un enlace `?ver=buscar&carta=…`
++fuera de Mi colección y /cartas ya no navega a Cartas › Buscar, abre `ficha-rapida.js` en la
++página. Lo mismo el «Ver ficha» del menú de mantener pulsada, la carta resuelta de «¿Qué carta
++es?» y un aviso de la campana cuyo enlace es `/carta/…`. Si la ficha rápida no puede (carta que
++no está, de Pocket…), sigue yendo a la página. En /carta se navega, como siempre.
++
++**La búsqueda parecida.** `buscar_cartas_parecidas(p_texto text, p_market text = 'WEST',
++p_limite int = 60) → table(id text, puntos real)`, `security invoker` (la RLS de `tcg_cards` deja
++leer a todos), para anon y authenticated. Normaliza como `name_search` (unaccent + minúsculas),
++parte en palabras de 2 letras o más (como mucho 6) y suma `word_similarity(palabra, name_search)`
++con el umbral a 0,5 (`<%`); «delta» no entra como palabra sino como medio punto a las cartas con
++δ. Ordena por puntos y nombre, tope 200. El cliente (`buscarParecidas` en buscar-cartas.js) pide
++luego esas cartas con sus columnas y el filtro del catálogo, en el orden de la base. Solo se
++pregunta cuando lo exacto (y el ilustrador) no dan nada: no cambia ninguna búsqueda que ya
++funcionaba. Sin la migración, la llamada falla y se queda en «nada».
++
+ ## Tanda 1612 — Borrar la cuenta en el momento, también desde /admin
+ 
+ Antes: `cuenta_pedir_borrado` dejaba una solicitud a 14 días y `cuentas_borrar_vencidas` (cron)
+diff --git a/js/app.js b/js/app.js
+index 442f59c2..9ecec10d 100644
+--- a/js/app.js
++++ b/js/app.js
+@@ -727,7 +727,8 @@ function abrirCartaEnPopup(e) {
+   const url = new URL(a.href, location.href)
+   if (url.origin !== location.origin || /^\/carta(\/|\.html|$)/.test(location.pathname)) return
+   if (!/^\/carta\//.test(url.pathname) && !(/^\/cartas(\.html)?$/.test(url.pathname) && url.searchParams.has('carta'))) return
+-  if (url.searchParams.get('ver') === 'buscar' && typeof window.pokedocAbrirCarta !== 'function') return
++  // 1613: lo de la lupa (`?ver=buscar`) también se abre aquí en su pop-up, sin irse a
++  // Cartas › Buscar (PINGU: «mejor que siempre salga el pop-up para no cambiar de página»).
+   e.preventDefault()
+   import('./ficha-rapida.js')
+     .then((m) => m.abrirCartaDeEnlace(url))
+diff --git a/js/buscador.js b/js/buscador.js
+index 14e2482b..bceb37db 100644
+--- a/js/buscador.js
++++ b/js/buscador.js
+@@ -65,7 +65,7 @@ const CONSULTAS = {
+       .then((setsJp) => buscarComoEnCartas(crudo, TOPE_CARTAS, { columnas: COLUMNAS_CARTA, market: 'JP', sets: setsJp }))
+       .then((r) => ({ total: r.lista.length, hayMas: r.lista.length >= TOPE_CARTAS }))
+       .catch(() => null)
+-    const { lista, porIlustrador, leida } = await buscarComoEnCartas(crudo, TOPE_CARTAS, { columnas: COLUMNAS_CARTA, market: 'WEST', sets })
++    const { lista, porIlustrador, parecidas, leida } = await buscarComoEnCartas(crudo, TOPE_CARTAS, { columnas: COLUMNAS_CARTA, market: 'WEST', sets })
+     const todas = ordenarPorExpansion(lista, leida, sets)
+     // B2: la carta que lo escrito señala, arriba y en grande.
+     const mejor = mejorResultado(todas, leida)
+@@ -83,7 +83,7 @@ const CONSULTAS = {
+       c.logosDelSet = set ? [set.logo_tcggo, set.logo_scrydex, urlDeLogo(set.logo_path, 'WEST'), set.symbol_scrydex].filter(Boolean) : []
+     }
+     const nombres = [...new Set(todas.slice(0, 80).map((c) => nombreDeCarta(c)))]
+-    return { filas: cartas, total: todas.length, hayMas: lista.length >= TOPE_CARTAS, porIlustrador, mejor, nombres, japon: await japonesas }
++    return { filas: cartas, total: todas.length, hayMas: lista.length >= TOPE_CARTAS, porIlustrador, parecidas, mejor, nombres, japon: await japonesas }
+   },
+   // Los dos catálogos; de la lista de sets que ya baja la web (la CDN).
+   async expansiones(crudo, limite) {
+diff --git a/js/buscar-cartas.js b/js/buscar-cartas.js
+index a0e601c3..4644c8d6 100644
+--- a/js/buscar-cartas.js
++++ b/js/buscar-cartas.js
+@@ -67,6 +67,21 @@ export async function buscarCartas(texto, limite = 60, opciones = {}) {
+   return lista
+ }
+ 
++// La búsqueda parecida (1613): la base puntúa cada carta por lo que se parece a cada
++// palabra (pg_trgm) y aquí se piden esas cartas en ese orden. Sin la migración, nada.
++export async function buscarParecidas(crudo, limite = 60, { columnas, market = 'WEST', filtrar = null } = {}) {
++  const texto = String(crudo ?? '').trim()
++  if (texto.length < 3) return []
++  const { data, error } = await supabase.rpc('buscar_cartas_parecidas', { p_texto: texto, p_market: market, p_limite: Math.min(limite, 200) })
++  if (error || !data?.length) return []
++  const orden = new Map(data.map((f, i) => [f.id, i]))
++  let q = supabase.from('tcg_cards').select(columnas).eq('market', market).in('id', [...orden.keys()])
++  if (filtrar) q = filtrar(q)
++  const { data: cartas, error: e2 } = await q
++  if (e2) return []
++  return (cartas || []).filter(delTCG).sort((a, b) => orden.get(a.id) - orden.get(b.id))
++}
++
+ export async function buscarPorIlustrador(texto, limite = 60, { columnas, market = 'WEST' } = {}) {
+   const { nombre } = partirBusqueda(texto)
+   if (!nombre.length) return []
+@@ -99,5 +114,11 @@ export async function buscarComoEnCartas(crudo, limite, { sets = [], ...opciones
+     lista = await buscarPorIlustrador(texto, limite, opciones)
+     porIlustrador = lista.length > 0
+   }
+-  return { lista, porIlustrador, leida: { ...leida, ...partirBusqueda(texto) } }
++  // 1613: si así no sale nada, las más parecidas (una errata, una palabra de más, «delta»).
++  let parecidas = false
++  if (!lista.length) {
++    lista = await buscarParecidas(crudo, limite, opciones).catch(() => [])
++    parecidas = lista.length > 0
++  }
++  return { lista, porIlustrador, parecidas, leida: { ...leida, ...partirBusqueda(texto) } }
+ }
+diff --git a/js/carta-del-dia-juego.js b/js/carta-del-dia-juego.js
+index 6264e40c..74963800 100644
+--- a/js/carta-del-dia-juego.js
++++ b/js/carta-del-dia-juego.js
+@@ -442,7 +442,15 @@ async function init() {
+   if (libre) $('cdSub').insertAdjacentHTML('afterend', avisoLibreHtml(hechoHoy(hoy)('carta'), '/carta-del-dia'))
+   else llegadaDeReta({ juego: 'carta', dia, titulo: '¿Qué carta es?', antesDe: $('cdSub') })
+   // La carta resuelta se toca y abre su ficha (988: sin botón «Ver la carta»).
+-  const abrirFicha = () => { if (terminado() && respuesta) location.href = rutaDeCarta(respuesta) }
++  // 1613: en su pop-up, sin irse del reto; la ficha completa solo si el pop-up no puede.
++  const abrirFicha = () => {
++    if (!terminado() || !respuesta) return
++    const ruta = rutaDeCarta(respuesta)
++    import('./ficha-rapida.js')
++      .then((m) => m.abrirCartaDeEnlace(new URL(ruta, location.href)))
++      .then((ok) => { if (!ok) location.href = ruta })
++      .catch(() => { location.href = ruta })
++  }
+   $('cdRecorte').addEventListener('click', abrirFicha)
+   $('cdRecorte').addEventListener('keydown', (e) => { if (e.key === 'Enter') abrirFicha() })
+   // «Ayer era X»: lo que hace volver a quien no jugó ayer.
+diff --git a/js/carta-menu.js b/js/carta-menu.js
+index d4c8f34d..f75e767e 100644
+--- a/js/carta-menu.js
++++ b/js/carta-menu.js
+@@ -84,9 +84,8 @@ export async function abrirMenuDeCarta(enlace, { x = null, y = null } = {}) {
+     cerrarMenuDeCarta()
+     // Lo de la lupa (`?ver=buscar`) se abre donde siempre, en Cartas › Buscar
+     // (1388); «Añadir» sí abre la ficha rápida con su hoja.
+-    if (accion === 'ficha' && url.searchParams.get('ver') === 'buscar') {
+-      location.href = enlace.href
+-    } else if (accion === 'ficha' || accion === 'anadir' || accion === 'doy') {
++    // 1613: también lo de la lupa, en su pop-up y sin cambiar de página.
++    if (accion === 'ficha' || accion === 'anadir' || accion === 'doy') {
+       const ok = await abrirCartaDeEnlace(url, { luego: accion === 'ficha' ? null : accion }).catch(() => false)
+       if (!ok) location.href = enlace.href
+     } else if (accion === 'compartir') {
+diff --git a/js/mi-coleccion.js b/js/mi-coleccion.js
+index f4f807e8..f1cf6777 100644
+--- a/js/mi-coleccion.js
++++ b/js/mi-coleccion.js
+@@ -3355,10 +3355,12 @@ async function buscarEnTodo({ variantes = null } = {}) {
+   const TOPE = 2000
+   let lista
+   let porIlustrador = false
++  let parecidas = false
+   try {
+     const r = await buscarComoEnCartas(campo.value, TOPE, opcionesDeBuscar({ filtros: filtrosCatalogo, variantes, sets: todosLosSets || [] }))
+     lista = r.lista
+     porIlustrador = r.porIlustrador
++    parecidas = r.parecidas
+   } catch (error) {
+     if (mio !== turnoBuscarTodo) return
+     caja.innerHTML = `<p class="empty-state">${escapeHtml(error.message)}</p>`
+@@ -3371,7 +3373,7 @@ async function buscarEnTodo({ variantes = null } = {}) {
+   if (cuenta) {
+     const cuantas = lista.length ? `${lista.length} ${lista.length === 1 ? 'carta' : 'cartas'}` : ''
+     const tope = lista.length >= TOPE ? ' · hay más, afina la búsqueda' : ''
+-    cuenta.textContent = cuantas + (porIlustrador ? ' · por ilustrador' : '') + tope
++    cuenta.textContent = cuantas + (porIlustrador ? ' · por ilustrador' : '') + (parecidas ? ' · nada exacto, las más parecidas' : '') + tope
+   }
+   // Aquí el tope de la consulta manda: con 120 de vuelta pueden ser más.
+   rotularVer('mcBuscarFiltrosVer', lista.length, { mas: lista.length >= TOPE })
+diff --git a/js/notifications.js b/js/notifications.js
+index dbcc9132..bd482698 100644
+--- a/js/notifications.js
++++ b/js/notifications.js
+@@ -213,6 +213,12 @@ export async function renderNotificationBell(session) {
+         await supabase.from('user_notifications').update({ read_at: new Date().toISOString() }).in('id', item.dataset.notifIds.split(','))
+         const href = item.getAttribute('href')
+         if (href && href !== '#') {
++          // 1613: un aviso de una carta (bajada de precio…) la abre en su pop-up.
++          const url = new URL(href, location.href)
++          if (url.origin === location.origin && /^\/carta\//.test(url.pathname) && !/^\/carta(\/|\.html|$)/.test(location.pathname)) {
++            const ok = await import('./ficha-rapida.js').then((m) => m.abrirCartaDeEnlace(url)).catch(() => false)
++            if (ok) return
++          }
+           window.location.href = href
+           return
+         }
+diff --git a/js/search.js b/js/search.js
+index 091c0245..413aceab 100644
+--- a/js/search.js
++++ b/js/search.js
+@@ -139,7 +139,9 @@ function seccion(g, estado, q) {
+   // En «Todo», las cartas en una rejilla de fotos (1146, W2).
+   const filas = g === 'cartas' && !grupo && lista.length ? `<div class="bs-rejilla">${lista.map((f) => baldosaDe(f, q)).join('')}</div>` : lista.map((f) => fila(g, f, '', q)).join('')
+   const mas = g === 'productos' ? masProductos(estado, q) : grupo ? '' : g === 'cartas' ? masCartas(estado, q) : estado.filas.length >= EN_TODO ? `<button type="button" class="bs-mas" data-ver="${g}">Ver más ${g === 'gente' ? 'gente' : NOMBRE[g].toLowerCase()}</button>` : ''
+-  return `<section class="bs-grupo"><h2 class="bs-seccion">${NOMBRE[g]}</h2>${filas}${mas}${japon}</section>`
++  // 1613: sin nada exacto, las más parecidas, diciéndolo.
++  const parecidas = g === 'cartas' && estado.parecidas ? `<p class="bs-aviso">Nada exacto con «${escapeHtml(q)}»: estas son las más parecidas.</p>` : ''
++  return `<section class="bs-grupo"><h2 class="bs-seccion">${NOMBRE[g]}</h2>${parecidas}${filas}${mas}${japon}</section>`
+ }
+ 
+ const fila = (g, f, extra = '', q = '') => `<a class="bs-fila bs-${g}${extra}" href="${escapeHtml(destinoDe(g, f, q))}">${interiorDe(g, f)}</a>`
+diff --git a/normas/coleccion.md b/normas/coleccion.md
+index 8b46eb63..5ff66795 100644
+--- a/normas/coleccion.md
++++ b/normas/coleccion.md
+@@ -816,3 +816,10 @@
+   no conoce la expansión en el suyo, prueba en el otro. Lo que se guarda lleva el `market`
+   de la carta encontrada, nunca el de la página. Y lo que se engancha una vez en un diálogo
+   que se abre muchas veces lee lo de ESA apertura (`abierto`), no lo de la primera.
++
++- **Una carta se abre en su pop-up, nunca cambiando de página** (tanda 1613, PINGU): un enlace a
++  `/carta/…` o `/cartas?carta=…` lo recoge `abrirCartaEnPopup` (app.js); lo que abra una carta
++  por código usa `abrirCartaDeEnlace` (ficha-rapida.js), no `location.href`. La ficha completa,
++  solo con «Ver ficha completa» (`data-ficha-completa`) o dentro de /carta.
++- **La búsqueda parecida va DETRÁS de la exacta** (1613): `buscar_cartas_parecidas` solo se pide
++  cuando lo exacto no da nada, y la lista lo dice («nada exacto, las más parecidas»).
+diff --git a/novedades.json b/novedades.json
+index e6012484..f35b7d04 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,8 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2026-12-20", "tipo": "mejora", "texto": "El buscador entiende mejor lo que escribes: con una errata («rayqaza»), una palabra de más o «delta» por δ, si no hay nada exacto te enseña las cartas más parecidas.", "enlace": "/buscar" },
++    { "fecha": "2026-12-20", "tipo": "mejora", "texto": "Una carta se abre siempre en su ventana, sin cambiar de página: también desde el buscador, desde «¿Qué carta es?» y desde los avisos. La ficha completa, solo si le das a «Ver ficha completa».", "enlace": "/buscar" },
+     { "fecha": "2026-12-20", "tipo": "mejora", "texto": "Borrar tu cuenta ya no es una solicitud: desde Ajustes se borra en el momento. Las cuentas de tienda las sigue revisando el equipo antes.", "enlace": "/ajustes?ver=borrar" },
+     { "fecha": "2026-12-20", "tipo": "arreglo", "texto": "Si desbloqueabas varios logros a la vez, su XP se perdía entera. Ya se suma completa.", "enlace": "/perfil.html" },
+     { "fecha": "2026-12-19", "tipo": "arreglo", "texto": "Entrar con Google te deja elegir siempre con qué cuenta, también en la app instalada en el móvil. Antes entraba solo con la última que usaste.", "enlace": "/auth.html" },
+diff --git a/supabase-migration-1613-busqueda-parecida.sql b/supabase-migration-1613-busqueda-parecida.sql
+new file mode 100644
+index 00000000..4304370d
+--- /dev/null
++++ b/supabase-migration-1613-busqueda-parecida.sql
+@@ -0,0 +1,49 @@
++-- Tanda 1613: busqueda parecida de cartas.
++--
++-- PINGU: estaria guay que busques algo y sea busqueda relativa, si buscas algo
++-- parecido que te salga (por ejemplo rayquaza dominio delta).
++-- La busqueda de siempre pide que TODAS las palabras esten en el nombre. Cuando
++-- asi no sale nada, la web pregunta aqui: cada carta suma lo que se le parece cada
++-- palabra (pg_trgm, word_similarity), asi que una errata (rayqaza) o una palabra
++-- de mas (dominio) ya no dejan la lista vacia. La palabra delta cuenta tambien
++-- como el simbolo griego de las cartas delta. tcg_cards ya tiene su indice
++-- trigram en name_search (tcg_cards_name_search_trgm_idx).
++-- Sin palabras con INTO a proposito: el editor de Supabase las confunde con crear
++-- una tabla (tanda 1281). Se puede ejecutar mas de una vez.
++
++create extension if not exists pg_trgm;
++
++create or replace function public.buscar_cartas_parecidas(p_texto text, p_market text default 'WEST', p_limite integer default 60)
++returns table(id text, puntos real)
++language plpgsql stable security invoker set search_path = public, pg_catalog as $$
++declare
++  v_q text := regexp_replace(public.immutable_unaccent(lower(coalesce(p_texto, ''))), '[[:punct:]]+', ' ', 'g');
++  v_palabras text[];
++  v_delta boolean;
++begin
++  v_palabras := array(
++    select distinct w from regexp_split_to_table(btrim(v_q), '\s+') w
++    where char_length(w) >= 2 and w <> 'delta'
++    limit 6
++  );
++  v_delta := v_q ~ '(^|\s)delta(\s|$)';
++  if coalesce(array_length(v_palabras, 1), 0) = 0 and not v_delta then
++    return;
++  end if;
++  perform set_config('pg_trgm.word_similarity_threshold', '0.5', true);
++  return query
++    select c.id,
++      ((select coalesce(sum(word_similarity(w, c.name_search)), 0) from unnest(v_palabras) w)
++        + case when v_delta and (c.name_search like '%δ%' or c.name_search like '%delta%') then 0.5 else 0 end)::real as puntos
++    from public.tcg_cards c
++    where c.market = coalesce(p_market, 'WEST')
++      and (
++        exists (select 1 from unnest(v_palabras) w where w <% c.name_search)
++        or (v_delta and (c.name_search like '%δ%' or c.name_search like '%delta%'))
++      )
++    order by puntos desc, c.name_search, c.id
++    limit least(greatest(coalesce(p_limite, 60), 1), 200);
++end $$;
++
++revoke all on function public.buscar_cartas_parecidas(text, text, integer) from public;
++grant execute on function public.buscar_cartas_parecidas(text, text, integer) to anon, authenticated;
 -- 
 2.43.0
 

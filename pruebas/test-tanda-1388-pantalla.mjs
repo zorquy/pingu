@@ -54,18 +54,18 @@ console.log('── 1. La versión cambia la foto (/carta) ──')
   await ctx.close()
 }
 
-console.log('── 2. La lupa abre el pop-up de siempre ──')
+console.log('── 2. La lupa abre su pop-up sin irse (1613: antes iba a Cartas › Buscar) ──')
 for (const pc of [true, false]) {
   const lado = pc ? 'PC' : 'móvil'
   const { ctx, page } = await abrir('/foro', { pc })
   const enlace = `/cartas?ver=buscar&q=aero&carta=ex11-1`
   // El enlace tal y como lo pinta la lupa (`destinoDe`), tocado en una página cualquiera.
   await page.evaluate((h) => { const a = document.createElement('a'); a.href = h; a.id = 'zzLupa'; a.textContent = 'Aerodactyl'; document.body.append(a) }, enlace)
-  await Promise.all([page.waitForURL(/\/cartas/, { timeout: 8000 }).catch(() => {}), page.click('#zzLupa')])
+  await page.click('#zzLupa')
   await page.waitForTimeout(2500)
   const r = await page.evaluate(() => ({ url: location.pathname + location.search, editor: document.getElementById('mcEditor')?.open, rapida: document.getElementById('fichaRapida')?.open || false, nombre: document.querySelector('#mcEditor h2, #mcEditor #mcEditorTitulo')?.textContent.trim() }))
-  check(`${lado}: va a Cartas › Buscar con lo buscado`, /^\/cartas/.test(r.url) && /q=aero/.test(r.url), r.url)
-  check(`${lado}:   …y abre el pop-up de siempre, no la ficha rápida`, r.editor === true && !r.rapida, JSON.stringify(r))
+  check(`${lado}: se queda en la página (1613)`, /^\/foro/.test(r.url), r.url)
+  check(`${lado}:   …y abre la carta en su pop-up`, r.rapida === true, JSON.stringify(r))
   await ctx.close()
 }
 
