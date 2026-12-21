@@ -105,7 +105,10 @@ $('altaGoogle')?.addEventListener('click', async (e) => {
     return
   }
   e.currentTarget.disabled = true
-  const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: volverAqui(), queryParams: { prompt: 'select_account' } } })
+  // En la app (1616), por el navegador del sistema: Google no deja entrar dentro.
+  const { error } = window.Capacitor?.isNativePlatform?.()
+    ? await import('./app-nativa.js').then((m) => m.entrarConGoogleEnLaApp(supabase, { volver: volverAqui() }))
+    : await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: volverAqui(), queryParams: { prompt: 'select_account' } } })
   e.currentTarget.disabled = false
   if (error) $('altaCuentaError').textContent = friendlyAuthError(error)
 })

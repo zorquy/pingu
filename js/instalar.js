@@ -21,7 +21,8 @@ const SEMANA = 7 * 86400000
 const ULTIMA = 'pokedoc-instalar-ultima'
 
 export function estaInstalada(win = window) {
-  return Boolean(win.matchMedia?.('(display-mode: standalone)').matches || win.navigator?.standalone)
+  // La app de Android o iPhone (1616) también cuenta: ahí no se ofrece instalar.
+  return Boolean(win.matchMedia?.('(display-mode: standalone)').matches || win.navigator?.standalone || win.Capacitor?.isNativePlatform?.())
 }
 
 export function esIOS(win = window) {

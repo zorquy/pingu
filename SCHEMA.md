@@ -55247,6 +55247,32 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1616 — La app de Android e iPhone (Capacitor), la base
+
+- **`app-nativa/`**: proyecto Capacitor 8.7.1 (`capacitor.config.json`: `appId` `es.pokedoc.app`,
+  `server.url` `https://pokedoc.es`, `server.errorPath` `sin-conexion.html`, `SystemBars`
+  `insetsHandling: css`). `android/` y `ios/` son los proyectos nativos; `www/` solo lleva la
+  pantalla de sin conexión (la web viene de pokedoc.es, no va dentro). Plugins: app, browser,
+  haptics, splash-screen. Compilar Android: `ANDROID_HOME=/opt/android-sdk npm run apk` →
+  `android/app/build/outputs/apk/debug/app-debug.apk`. No se publica: `/app-nativa/*` en
+  `RUTAS_INTERNAS` (internos.js).
+- **Android**: `AndroidManifest.xml` con el intent-filter `es.pokedoc.app://auth` (vuelta de
+  Google) y App Links `https://pokedoc.es` con `autoVerify` (falta `/.well-known/assetlinks.json`
+  con la huella de la llave de firma). Iconos adaptativos desde `assets/app-icon-maskable-512.png`;
+  arranque `#0B1219` con el icono (`styles.xml`).
+- **iOS**: `Info.plist` con `CFBundleURLTypes` `es.pokedoc.app`; `AppIcon` 1024 y `Splash` 2732.
+- **`js/app-nativa.js`**: `enLaApp`, `plataforma`, `sesionDeLaVuelta(url)` (pura: hash implícito
+  o `?code=` PKCE o error), `entrarConGoogleEnLaApp(supabase, { volver })` (`skipBrowserRedirect`,
+  `Browser.open`), `cerrarLoAbierto(doc)` (`dialog[open], [aria-modal="true"]` visibles: el de
+  arriba; dialog → `requestClose`; si no, Escape y su botón de cerrar), `montarApp()`: clase
+  `en-app` y `data-app`, `backButton` (cerrar → `history.back()` → `minimizeApp`), clics a otros
+  dominios → `Browser.open`, `SystemBars.setStyle` según `data-theme`, `appUrlOpen` y
+  `getLaunchUrl` (vuelta de Google o enlace de pokedoc.es), y en iOS `volver-con-dedo.js` y
+  `sin-zoom.js`. La vuelta guarda a dónde ibas en `localStorage['pd-app-volver']`.
+- **app.js** importa `app-nativa.js` solo si `window.Capacitor?.isNativePlatform?.()`;
+  **instalar.js** `estaInstalada` también es verdad en la app; **auth.js** y **alta-tienda.js**
+  usan `entrarConGoogleEnLaApp` dentro de la app.
+
 ## Tanda 1615 — «+ Añadir» en los álbumes, también los de set
 
 `#mcAlbBuscarAbrir` deja de ser `mc-chip-icono-movil` (lupa sola en el móvil): icono `plus` y texto

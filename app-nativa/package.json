@@ -1,0 +1,22 @@
+{
+  "name": "pokedoc-app",
+  "private": true,
+  "version": "1.0.0",
+  "description": "La app de PokeDoc para Android e iPhone: la web de pokedoc.es con lo que solo da el móvil. No es parte de la web: no se publica (netlify/edge-functions/internos.js).",
+  "scripts": {
+    "sincronizar": "cap sync",
+    "apk": "cap sync android && cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.7.1",
+    "@capacitor/app": "8.1.3",
+    "@capacitor/browser": "8.0.6",
+    "@capacitor/core": "8.7.1",
+    "@capacitor/haptics": "8.0.3",
+    "@capacitor/ios": "8.7.1",
+    "@capacitor/splash-screen": "8.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.7.1"
+  }
+}

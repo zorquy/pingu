@@ -115,7 +115,9 @@ async function afterAuth(userId) {
 async function signInWithGoogle(e) {
   const btn = e.currentTarget
   btn.disabled = true
-  const { error } = await supabase.auth.signInWithOAuth({
+  // En la app (1616) Google no deja entrar dentro: va por el navegador del sistema.
+  const enApp = window.Capacitor?.isNativePlatform?.()
+  const { error } = enApp ? await import('./app-nativa.js').then((m) => m.entrarConGoogleEnLaApp(supabase)) : await supabase.auth.signInWithOAuth({
     provider: 'google',
     // 1606: sin «select_account», Google entra solo con la última cuenta usada
     // (en la app instalada no hay forma de cambiarla) y quien tiene dos se queda atrapado.

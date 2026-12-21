@@ -11,6 +11,8 @@ import { puedeAbrirTienda, tiendaRecordada, recordarTienda } from './tienda-puer
 const TINT_COUNT = 5
 // Instalar (1317): lo que el navegador ofrece al llegar se guarda para el buen momento (instalar.js).
 if (typeof window !== 'undefined') window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.__pdInstalar = e })
+// Dentro de la app de Android o iPhone (1616): solo ahí baja app-nativa.js.
+if (typeof window !== 'undefined' && window.Capacitor?.isNativePlatform?.()) import('./app-nativa.js').then((m) => m.montarApp()).catch(() => {})
 
 function tintIndexForKey(key) {
   const str = String(key ?? '')

@@ -4,6 +4,33 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-21 (854) — PINGU-Claude (1616 — La app de Android e iPhone, la base)
+
+**Hecho**: PINGU: «ve desarrollando ambas aplicaciones, iOS y Android, sin cuenta; esta semana
+me creo las cuentas y las sacamos gratis; el escáner todavía no». Proyecto `app-nativa/`
+(Capacitor 8.7.1, Node 22: la 9 pide Node 24): abre https://pokedoc.es (`server.url`), con
+`sin-conexion.html` si no hay red, icono y arranque de PokeDoc, `es.pokedoc.app`. Android
+compila aquí (`npm run apk` con el SDK en /opt/android-sdk; APK de depuración, 6 MB, Android 7+);
+iOS está generado pero se compila en un Mac o en la nube. En la web, `js/app-nativa.js` (lo baja
+app.js SOLO si hay `window.Capacitor`): marca `en-app`, «atrás» de Android cierra primero lo
+abierto (dialog → `requestClose`, si no Escape), enlaces de fuera a la pestaña del navegador
+(`Browser`), barra del sistema según el tema (`SystemBars`), «Entrar con Google» por el navegador
+del sistema con vuelta a `es.pokedoc.app://auth` (auth.js y alta-tienda.js), enlaces de pokedoc.es
+que abren la app, y en iOS el gesto de volver y sin pellizco. `estaInstalada` cuenta la app (no
+ofrece instalar). `/app-nativa/*` no se sirve (internos.js).
+
+**Ficheros**: app-nativa/ (nuevo), js/app-nativa.js (nuevo), js/app.js, js/instalar.js, js/auth.js,
+js/alta-tienda.js, netlify/edge-functions/internos.js, normas/interfaz.md, SCHEMA.md. Prueba:
+test-tanda-1616.mjs (finge la app). 1317, 1312, 1067 y 1074 en verde; 1071 y 326 fallan igual sin
+este cambio.
+
+**Pendiente**: (1) PINGU: añadir `es.pokedoc.app://auth` en Supabase › Auth › URL Configuration ›
+Redirect URLs, o Google en la app vuelve al navegador. (2) `/.well-known/assetlinks.json` cuando
+haya llave de firma de verdad (el APK de pruebas va firmado con la de depuración de este
+contenedor: cambia de una sesión a otra y hay que desinstalar para poner otro). (3) iOS: compilar
+con la cuenta de Apple. (4) Avisos con foto (Firebase) y widgets. No lleva SQL. Sin novedades.json:
+nadie lo nota hasta que la app salga.
+
 ## 2026-12-21 (853) — PINGU-Claude (1615 — «+ Añadir» en los álbumes, también los de set)
 
 **Hecho**: RySTCGs en el foro: (1) «los álbumes de 3×4 deberían ser 4 filas por 3 columnas» y

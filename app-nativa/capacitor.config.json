@@ -1,0 +1,33 @@
+{
+  "appId": "es.pokedoc.app",
+  "appName": "PokeDoc",
+  "webDir": "www",
+  "server": {
+    "url": "https://pokedoc.es",
+    "errorPath": "sin-conexion.html",
+    "allowNavigation": [
+      "pokedoc.es",
+      "www.pokedoc.es"
+    ]
+  },
+  "android": {
+    "backgroundColor": "#0b1219"
+  },
+  "ios": {
+    "backgroundColor": "#0b1219",
+    "contentInset": "never"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "launchAutoHide": true,
+      "backgroundColor": "#0b1219",
+      "showSpinner": false
+    },
+    "SystemBars": {
+      "insetsHandling": "css",
+      "initialViewportFitValueHint": "cover",
+      "style": "DARK"
+    }
+  }
+}

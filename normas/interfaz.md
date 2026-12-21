@@ -658,3 +658,15 @@
   `@media (min-width: 1100px)`: la imagen grande a la izquierda y las respuestas al lado;
   si se elige entre opciones, que respondan al 1, 2, 3… (`js/retos-teclas.js` en los
   retos; en los cursos, el `keydown` de curso.js). En el móvil, una columna.
+
+- **La app de Android e iPhone es la web** (tanda 1616): `app-nativa/` (Capacitor) abre
+  pokedoc.es tal cual, así que todo cambio de la web sale en la app sin tocarla. Lo que la web
+  hace distinto SOLO dentro va en `js/app-nativa.js`, que app.js baja únicamente si hay
+  `window.Capacitor`; los plugins se llaman por `window.Capacitor.Plugins.X`, sin importar nada
+  (la web sigue sin compilar). Tres cosas que cuidar al tocar la web: (1) una hoja o pop-up nuevo
+  tiene que cerrarse con el «atrás» de Android: que sea `<dialog>` o lleve `aria-modal="true"`
+  y se cierre con Escape (o con un botón `[data-cerrar]` / `aria-label="Cerrar…"`); (2) Google
+  NO deja entrar dentro de una vista web: todo `signInWithOAuth` nuevo pasa por
+  `entrarConGoogleEnLaApp` cuando `enLaApp()`; (3) lo que solo sirve en el navegador (instalar,
+  pasos de Safari) mira `estaInstalada`, que ya cuenta la app.
+

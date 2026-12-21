@@ -36,6 +36,8 @@ export const RUTAS_INTERNAS = [
   '/package-lock.json',
   '/netlify.toml',
   '/generar-*.mjs',
+  // El proyecto de la app de Android e iPhone (1616): su código no es la web.
+  '/app-nativa/*',
 ]
 
 export const config = { path: RUTAS_INTERNAS }
