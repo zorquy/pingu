@@ -4,6 +4,21 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-21 (853) — PINGU-Claude (1615 — «+ Añadir» en los álbumes, también los de set)
+
+**Hecho**: RySTCGs en el foro: (1) «los álbumes de 3×4 deberían ser 4 filas por 3 columnas» y
+(2) «en un álbum de un set, poder añadir más cartas, por las promos». (1) Ya es así: `3x4` =
+3 columnas × 4 filas (album-forma.js), igual en el móvil y en el PC; PINGU lo ve bien, no se
+toca. (2) Ya se podía (`abrirAnadirAlAlbum` → `anadir`, que en un álbum de set pone la carta al
+final), pero en el móvil el botón era una lupa sola (`mc-chip-icono-movil`) y parecía «buscar».
+Ahora `#mcAlbBuscarAbrir` lleva `plus` y la palabra «Añadir» también en el móvil, el primero de
+la fila (`order: -2`), y en un álbum de set el aviso dice «añadida al final del álbum, detrás del set».
+
+**Ficheros**: mi-coleccion.html, js/mi-coleccion/albumes.js, css/mi-coleccion.css, SCHEMA.md,
+novedades.json. Prueba: test-tanda-1615-pantalla.mjs; 1182 sigue en verde (cabe en una fila).
+
+**Pendiente**: nada. No lleva SQL. 767 falla en el menú de Cartas (Tiendas), ya de antes.
+
 ## 2026-12-20 (852) — PINGU-Claude (1614 — El álbum no depende del catálogo elegido)
 
 **Hecho**: PINGU: «estoy en un álbum con cartas occidentales, me voy a Cartas, cambio a

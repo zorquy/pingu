@@ -13486,6 +13486,10 @@ html.mc-set-abierta .mc-hero { display: none; }
   background: var(--acento);
   color: var(--acento-texto);
 }
+/* 1615: con su palabra también en el móvil, pero el primero, como cuando era solo icono. */
+@media (max-width: 700px) {
+  .mc-alb-fila > .mc-alb-anadir { order: -2; }
+}
 .mc-alb-fila .mc-chip-mando[aria-pressed='true'] {
   background: var(--acento);
   color: var(--acento-texto);

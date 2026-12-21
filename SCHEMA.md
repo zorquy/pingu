@@ -55247,6 +55247,14 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1615 — «+ Añadir» en los álbumes, también los de set
+
+`#mcAlbBuscarAbrir` deja de ser `mc-chip-icono-movil` (lupa sola en el móvil): icono `plus` y texto
+«Añadir» siempre, el primero de `.mc-alb-fila` en el móvil (`order: -2`, por delante del `-1` de
+los que son solo icono). Lo que hace no cambia: abre Buscar para el álbum y `anadir(c)` mete la
+carta en el primer hueco de un binder o, en un álbum de set, al final (detrás de las del set; las
+cuentas «Tienes X de Y» las incluyen). La rejilla `3x4` es 3 columnas × 4 filas, de pie.
+
 ## Tanda 1614 — El álbum no depende del catálogo elegido
 
 `user_albums.cartas` guarda `{ id, m? }`: `m` solo para lo que no es occidental (`extraDe`). La

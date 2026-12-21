@@ -1066,7 +1066,8 @@ function anadir(c) {
   pagina = Math.floor(sitio / forma().porPagina)
   pintarDetalle()
   calcularLoQueFalta()
-  showToast(`${nombreDe(c)} añadida al álbum.`, 'success')
+  // En un álbum de set va detrás del set (las promos, 1615): se dice dónde ha caído.
+  showToast(esBinder() ? `${nombreDe(c)} añadida al álbum.` : `${nombreDe(c)} añadida al final del álbum, detrás del set.`, 'success')
 }
 
 async function borrarDelTodo(a) {
