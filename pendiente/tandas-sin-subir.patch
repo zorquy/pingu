@@ -1,7 +1,7 @@
 From 2d4aefd0bf133c52cc6bc6ffe3a6b371a675663f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 19:15:28 +0000
-Subject: [PATCH 1/4] 1611: la XP de varios logros a la vez se manda a trozos
+Subject: [PATCH 1/5] 1611: la XP de varios logros a la vez se manda a trozos
  de 500
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -98,7 +98,7 @@ index b54ec4e3..fbcfa9ba 100644
 From aab409735e64fcffd85386a196874d87ba2b69cf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 19:30:40 +0000
-Subject: [PATCH 2/4] 1612: borrar la cuenta en el momento desde Ajustes y
+Subject: [PATCH 2/5] 1612: borrar la cuenta en el momento desde Ajustes y
  desde /admin
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -475,7 +475,7 @@ index 00000000..b8d9abc7
 From 6f863cd37410d6b7c954f0c8acd73b0083913add Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 23:01:47 +0000
-Subject: [PATCH 3/4] =?UTF-8?q?1613:=20la=20carta=20siempre=20en=20su=20po?=
+Subject: [PATCH 3/5] =?UTF-8?q?1613:=20la=20carta=20siempre=20en=20su=20po?=
  =?UTF-8?q?p-up=20y=20la=20b=C3=BAsqueda=20parecida=20(pg=5Ftrgm)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -825,7 +825,7 @@ index 00000000..4304370d
 From 36355ada2fb59491350403d4977ea2dc77ac10d8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 23:55:10 +0000
-Subject: [PATCH 4/4] =?UTF-8?q?1614:=20el=20=C3=A1lbum=20pide=20cada=20car?=
+Subject: [PATCH 4/5] =?UTF-8?q?1614:=20el=20=C3=A1lbum=20pide=20cada=20car?=
  =?UTF-8?q?ta=20en=20su=20cat=C3=A1logo,=20no=20en=20el=20elegido=20en=20C?=
  =?UTF-8?q?artas?=
 MIME-Version: 1.0
@@ -990,6 +990,132 @@ index f35b7d04..bc5da510 100644
      { "fecha": "2026-12-20", "tipo": "mejora", "texto": "El buscador entiende mejor lo que escribes: con una errata («rayqaza»), una palabra de más o «delta» por δ, si no hay nada exacto te enseña las cartas más parecidas.", "enlace": "/buscar" },
      { "fecha": "2026-12-20", "tipo": "mejora", "texto": "Una carta se abre siempre en su ventana, sin cambiar de página: también desde el buscador, desde «¿Qué carta es?» y desde los avisos. La ficha completa, solo si le das a «Ver ficha completa».", "enlace": "/buscar" },
      { "fecha": "2026-12-20", "tipo": "mejora", "texto": "Borrar tu cuenta ya no es una solicitud: desde Ajustes se borra en el momento. Las cuentas de tienda las sigue revisando el equipo antes.", "enlace": "/ajustes?ver=borrar" },
+-- 
+2.43.0
+
+
+From 7c124f8ef9e9c4b968f622cf22086f5f87c50c6a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 21 Dec 2026 00:02:52 +0000
+Subject: [PATCH 5/5] =?UTF-8?q?1615:=20=C2=AB+=20A=C3=B1adir=C2=BB=20claro?=
+ =?UTF-8?q?=20en=20los=20=C3=A1lbumes,=20tambi=C3=A9n=20para=20meter=20pro?=
+ =?UTF-8?q?mos=20en=20uno=20de=20set?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                | 15 +++++++++++++++
+ SCHEMA.md                  |  8 ++++++++
+ css/mi-coleccion.css       |  4 ++++
+ js/mi-coleccion/albumes.js |  3 ++-
+ mi-coleccion.html          |  4 +++-
+ novedades.json             |  1 +
+ 6 files changed, 33 insertions(+), 2 deletions(-)
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 660fbff0..2d187353 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,21 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-21 (853) — PINGU-Claude (1615 — «+ Añadir» en los álbumes, también los de set)
++
++**Hecho**: RySTCGs en el foro: (1) «los álbumes de 3×4 deberían ser 4 filas por 3 columnas» y
++(2) «en un álbum de un set, poder añadir más cartas, por las promos». (1) Ya es así: `3x4` =
++3 columnas × 4 filas (album-forma.js), igual en el móvil y en el PC; PINGU lo ve bien, no se
++toca. (2) Ya se podía (`abrirAnadirAlAlbum` → `anadir`, que en un álbum de set pone la carta al
++final), pero en el móvil el botón era una lupa sola (`mc-chip-icono-movil`) y parecía «buscar».
++Ahora `#mcAlbBuscarAbrir` lleva `plus` y la palabra «Añadir» también en el móvil, el primero de
++la fila (`order: -2`), y en un álbum de set el aviso dice «añadida al final del álbum, detrás del set».
++
++**Ficheros**: mi-coleccion.html, js/mi-coleccion/albumes.js, css/mi-coleccion.css, SCHEMA.md,
++novedades.json. Prueba: test-tanda-1615-pantalla.mjs; 1182 sigue en verde (cabe en una fila).
++
++**Pendiente**: nada. No lleva SQL. 767 falla en el menú de Cartas (Tiendas), ya de antes.
++
+ ## 2026-12-20 (852) — PINGU-Claude (1614 — El álbum no depende del catálogo elegido)
+ 
+ **Hecho**: PINGU: «estoy en un álbum con cartas occidentales, me voy a Cartas, cambio a
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 7f0878b4..ac9911a0 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55247,6 +55247,14 @@ jugadores con la migración 1438 en el PostgreSQL local.
+ - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
+   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
+ 
++## Tanda 1615 — «+ Añadir» en los álbumes, también los de set
++
++`#mcAlbBuscarAbrir` deja de ser `mc-chip-icono-movil` (lupa sola en el móvil): icono `plus` y texto
++«Añadir» siempre, el primero de `.mc-alb-fila` en el móvil (`order: -2`, por delante del `-1` de
++los que son solo icono). Lo que hace no cambia: abre Buscar para el álbum y `anadir(c)` mete la
++carta en el primer hueco de un binder o, en un álbum de set, al final (detrás de las del set; las
++cuentas «Tienes X de Y» las incluyen). La rejilla `3x4` es 3 columnas × 4 filas, de pie.
++
+ ## Tanda 1614 — El álbum no depende del catálogo elegido
+ 
+ `user_albums.cartas` guarda `{ id, m? }`: `m` solo para lo que no es occidental (`extraDe`). La
+diff --git a/css/mi-coleccion.css b/css/mi-coleccion.css
+index 13f04ac1..61b29b7a 100644
+--- a/css/mi-coleccion.css
++++ b/css/mi-coleccion.css
+@@ -13486,6 +13486,10 @@ html.mc-set-abierta .mc-hero { display: none; }
+   background: var(--acento);
+   color: var(--acento-texto);
+ }
++/* 1615: con su palabra también en el móvil, pero el primero, como cuando era solo icono. */
++@media (max-width: 700px) {
++  .mc-alb-fila > .mc-alb-anadir { order: -2; }
++}
+ .mc-alb-fila .mc-chip-mando[aria-pressed='true'] {
+   background: var(--acento);
+   color: var(--acento-texto);
+diff --git a/js/mi-coleccion/albumes.js b/js/mi-coleccion/albumes.js
+index 8828219c..3a874c9a 100644
+--- a/js/mi-coleccion/albumes.js
++++ b/js/mi-coleccion/albumes.js
+@@ -1066,7 +1066,8 @@ function anadir(c) {
+   pagina = Math.floor(sitio / forma().porPagina)
+   pintarDetalle()
+   calcularLoQueFalta()
+-  showToast(`${nombreDe(c)} añadida al álbum.`, 'success')
++  // En un álbum de set va detrás del set (las promos, 1615): se dice dónde ha caído.
++  showToast(esBinder() ? `${nombreDe(c)} añadida al álbum.` : `${nombreDe(c)} añadida al final del álbum, detrás del set.`, 'success')
+ }
+ 
+ async function borrarDelTodo(a) {
+diff --git a/mi-coleccion.html b/mi-coleccion.html
+index ba0366ae..fdc7b561 100644
+--- a/mi-coleccion.html
++++ b/mi-coleccion.html
+@@ -1410,7 +1410,9 @@
+                  pasa al siguiente y dice cuántas hay; «En color/En gris» es de
+                  este álbum. «Ocultar iconos» va en el «⋯» (PINGU) y
+                  «Personalizar» fuera, que es principal. -->
+-            <button type="button" class="mc-chip-mando mc-chip-icono-movil mc-alb-anadir" id="mcAlbBuscarAbrir" data-icono="search" aria-label="Añadir cartas"><span class="mc-chip-texto">Añadir cartas</span></button>
++            <!-- 1615: con «+» y la palabra también en el móvil: con la lupa sola parecía «buscar»
++                 y en un álbum de set nadie veía que se pueden añadir promos (foro, RySTCGs). -->
++            <button type="button" class="mc-chip-mando mc-alb-anadir" id="mcAlbBuscarAbrir" data-icono="plus" aria-label="Añadir cartas"><span class="mc-chip-texto">Añadir</span></button>
+             <button type="button" class="mc-chip-mando mc-alb-ciclo" id="mcAlbQue" data-icono="refreshCw" aria-pressed="true" aria-label="Viendo todas. Toca para ver las que tienes"><span class="mc-chip-texto" id="mcAlbQueTexto">Todas</span><small class="mc-alb-ciclo-n" id="mcAlbQueCuenta"></small></button>
+             <button type="button" class="mc-chip-mando mc-chip-icono-movil" id="mcAlbGris" data-icono="droplet" aria-pressed="false" aria-label="Lo que te falta, en color. Toca para ponerlo en gris"><span class="mc-chip-texto" id="mcAlbGrisTexto">En color</span></button>
+             <span class="mc-alb-estado" id="mcAlbEstado" role="status"></span>
+diff --git a/novedades.json b/novedades.json
+index bc5da510..860776fc 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,7 @@
+     }
+   ],
+   "entradas": [
++    { "fecha": "2026-12-21", "tipo": "mejora", "texto": "En tus álbumes, el botón «+ Añadir» se ve claro también en el móvil. En un álbum de un set puedes meter más cartas, como las promos de esa colección: van al final, detrás del set.", "enlace": "/mi-coleccion?ver=carpetas" },
+     { "fecha": "2026-12-20", "tipo": "arreglo", "texto": "Si tenías elegido el catálogo japonés en Cartas, tus álbumes no enseñaban las cartas occidentales. Ya salen todas, elijas el catálogo que elijas.", "enlace": "/mi-coleccion?ver=carpetas" },
+     { "fecha": "2026-12-20", "tipo": "mejora", "texto": "El buscador entiende mejor lo que escribes: con una errata («rayqaza»), una palabra de más o «delta» por δ, si no hay nada exacto te enseña las cartas más parecidas.", "enlace": "/buscar" },
+     { "fecha": "2026-12-20", "tipo": "mejora", "texto": "Una carta se abre siempre en su ventana, sin cambiar de página: también desde el buscador, desde «¿Qué carta es?» y desde los avisos. La ficha completa, solo si le das a «Ver ficha completa».", "enlace": "/buscar" },
 -- 
 2.43.0
 
