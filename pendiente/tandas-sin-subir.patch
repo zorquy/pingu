@@ -1,7 +1,7 @@
 From 2d4aefd0bf133c52cc6bc6ffe3a6b371a675663f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 19:15:28 +0000
-Subject: [PATCH 01/17] 1611: la XP de varios logros a la vez se manda a trozos
+Subject: [PATCH 01/18] 1611: la XP de varios logros a la vez se manda a trozos
  de 500
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -98,7 +98,7 @@ index b54ec4e3..fbcfa9ba 100644
 From aab409735e64fcffd85386a196874d87ba2b69cf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 19:30:40 +0000
-Subject: [PATCH 02/17] 1612: borrar la cuenta en el momento desde Ajustes y
+Subject: [PATCH 02/18] 1612: borrar la cuenta en el momento desde Ajustes y
  desde /admin
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -475,7 +475,7 @@ index 00000000..b8d9abc7
 From 6f863cd37410d6b7c954f0c8acd73b0083913add Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 23:01:47 +0000
-Subject: [PATCH 03/17] =?UTF-8?q?1613:=20la=20carta=20siempre=20en=20su=20?=
+Subject: [PATCH 03/18] =?UTF-8?q?1613:=20la=20carta=20siempre=20en=20su=20?=
  =?UTF-8?q?pop-up=20y=20la=20b=C3=BAsqueda=20parecida=20(pg=5Ftrgm)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -825,7 +825,7 @@ index 00000000..4304370d
 From 36355ada2fb59491350403d4977ea2dc77ac10d8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 23:55:10 +0000
-Subject: [PATCH 04/17] =?UTF-8?q?1614:=20el=20=C3=A1lbum=20pide=20cada=20c?=
+Subject: [PATCH 04/18] =?UTF-8?q?1614:=20el=20=C3=A1lbum=20pide=20cada=20c?=
  =?UTF-8?q?arta=20en=20su=20cat=C3=A1logo,=20no=20en=20el=20elegido=20en?=
  =?UTF-8?q?=20Cartas?=
 MIME-Version: 1.0
@@ -997,7 +997,7 @@ index f35b7d04..bc5da510 100644
 From 7c124f8ef9e9c4b968f622cf22086f5f87c50c6a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 00:02:52 +0000
-Subject: [PATCH 05/17] =?UTF-8?q?1615:=20=C2=AB+=20A=C3=B1adir=C2=BB=20cla?=
+Subject: [PATCH 05/18] =?UTF-8?q?1615:=20=C2=AB+=20A=C3=B1adir=C2=BB=20cla?=
  =?UTF-8?q?ro=20en=20los=20=C3=A1lbumes,=20tambi=C3=A9n=20para=20meter=20p?=
  =?UTF-8?q?romos=20en=20uno=20de=20set?=
 MIME-Version: 1.0
@@ -1123,7 +1123,7 @@ index bc5da510..860776fc 100644
 From 9770f774cf0a67b44b28dd072476b1b524a13836 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 22:24:20 +0000
-Subject: [PATCH 06/17] 1616: la app de Android e iPhone, la base (Capacitor)
+Subject: [PATCH 06/18] 1616: la app de Android e iPhone, la base (Capacitor)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -86381,7 +86381,7 @@ index f00ca058..1799f4d0 100644
 From b3927e19d1abcffa16c718368571cc1ca7af8306 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:27:35 +0000
-Subject: [PATCH 07/17] 1617: el modo app (fase 1)
+Subject: [PATCH 07/18] 1617: el modo app (fase 1)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -87963,7 +87963,7 @@ index 50efa1c4..545dafef 100644
 From d8ecb787d1bebbef9a895b60b21093a4578438a9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:48:38 +0000
-Subject: [PATCH 08/17] 1618: la web va dentro de la app, con actualizaciones
+Subject: [PATCH 08/18] 1618: la web va dentro de la app, con actualizaciones
  solas
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -89583,7 +89583,7 @@ index 6fbd9d3b..e59586d0 100644
 From 1b9a14866b0b20871250963ab618962d5031757c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:57:40 +0000
-Subject: [PATCH 09/17] =?UTF-8?q?1619:=20vibraci=C3=B3n=20del=20sistema=20?=
+Subject: [PATCH 09/18] =?UTF-8?q?1619:=20vibraci=C3=B3n=20del=20sistema=20?=
  =?UTF-8?q?y=20arreglos=20del=20modo=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -89754,7 +89754,7 @@ index 79d376f1..01ca3c2d 100644
 From 9fd84d1cb050cad8483a578d5dc36a818e9d5db0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:24:48 +0000
-Subject: [PATCH 10/17] 1620: la vista de PokeDoc en iOS y atajos del icono
+Subject: [PATCH 10/18] 1620: la vista de PokeDoc en iOS y atajos del icono
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -89996,7 +89996,7 @@ index f352e1e9..17a66201 100644
 From 6f300a29c3f695ab4ff4d3fca3a22dfaf0a787f0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:36:28 +0000
-Subject: [PATCH 11/17] 1621: si Android mata la vista web, la app se recupera
+Subject: [PATCH 11/18] 1621: si Android mata la vista web, la app se recupera
 
 Sin esto, cuando Android cierra el proceso que pinta la web se cerraba
 la app entera; ahora se vuelve a montar la pantalla.
@@ -90080,7 +90080,7 @@ index 2504f596..d2af2b11 100644
 From 640ef968f0a720a25af132f13c173256db242aa0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:38:03 +0000
-Subject: [PATCH 12/17] =?UTF-8?q?1622:=20aviso=20sin=20conexi=C3=B3n=20y?=
+Subject: [PATCH 12/18] =?UTF-8?q?1622:=20aviso=20sin=20conexi=C3=B3n=20y?=
  =?UTF-8?q?=20la=20versi=C3=B3n=20de=20la=20web=20en=20Ajustes=20de=20la?=
  =?UTF-8?q?=20app?=
 MIME-Version: 1.0
@@ -90265,7 +90265,7 @@ index bbdbf44f..76e4581c 100644
 From 2209cf4b398b70736ca8a08c2b4de9d91f6a0cd3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 07:40:07 +0000
-Subject: [PATCH 13/17] 1623: los cimientos de la app, repasados
+Subject: [PATCH 13/18] 1623: los cimientos de la app, repasados
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -91515,7 +91515,7 @@ index e59586d0..6669d01e 100644
 From 3fe6c00f9b77b517658add2376a7d250ec2f2da1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 07:50:59 +0000
-Subject: [PATCH 14/17] 1624: la app se mueve como una app
+Subject: [PATCH 14/18] 1624: la app se mueve como una app
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -93362,7 +93362,7 @@ index 545dafef..eb649c83 100644
 From 3705c76628eb9b6d54134203dcd54ebca4f92c18 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 08:01:50 +0000
-Subject: [PATCH 15/17] =?UTF-8?q?1625:=20el=20esc=C3=A1ner=20de=20cartas?=
+Subject: [PATCH 15/18] =?UTF-8?q?1625:=20el=20esc=C3=A1ner=20de=20cartas?=
  =?UTF-8?q?=20en=20la=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -94300,7 +94300,7 @@ index 00000000..dde66d98
 From 8a55a67231c62359a2f4c55808ef35810af25df0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 08:04:17 +0000
-Subject: [PATCH 16/17] =?UTF-8?q?1626:=20la=20red=20de=20la=20app,=20antes?=
+Subject: [PATCH 16/18] =?UTF-8?q?1626:=20la=20red=20de=20la=20app,=20antes?=
  =?UTF-8?q?=20que=20nada,=20y=20sin=20conexi=C3=B3n?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -95552,7 +95552,7 @@ index eb649c83..0fa4cd10 100644
 From c260ade9ffc27354306a99f6ae67e61d5bcb6603 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 08:16:52 +0000
-Subject: [PATCH 17/17] 1627: aPK de prueba 4
+Subject: [PATCH 17/18] 1627: aPK de prueba 4
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -95661,6 +95661,1588 @@ index dd819f08..6c03a32a 100644
      boton: n >= AVISO_DESDE ? 'Crear cuenta para no perderlas' : 'Crear cuenta',
    }
  }
+-- 
+2.43.0
+
+
+From 09cb4a43597e4d9c4158503f4fd0a91861d92a4d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 12:05:47 +0000
+Subject: [PATCH 18/18] 1628: el marco de la app: cambiar de pantalla sin
+ cargar
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                                   |  29 ++
+ SCHEMA.md                                     |  19 +
+ app-nativa/android/app/build.gradle           |   2 +-
+ .../es/pokedoc/app/RutasWebViewClient.java    |  30 +-
+ app-nativa/capacitor.config.json              |   5 +-
+ app-nativa/ios/App/App/RutasRouter.swift      |   4 +-
+ assets/app/marco.html                         |  18 +
+ css/app-escaner.css                           |  10 +-
+ css/app-marco.css                             |  33 ++
+ css/app-nativa.css                            |   6 +-
+ css/aviso-baja.css                            |   2 +-
+ css/carta.css                                 |   8 +-
+ css/celebra.css                               |   2 +-
+ css/mc-escaner.css                            |   6 +-
+ css/mensajes.css                              |   2 +-
+ css/mi-coleccion.css                          |   4 +-
+ css/movil.css                                 |   2 +-
+ css/nochevieja.css                            |   4 +-
+ css/style.css                                 |   6 +-
+ css/torneos.css                               |   8 +-
+ css/tu-anio.css                               |   6 +-
+ js/ajustes-instalar.js                        |   2 +-
+ js/app-marco.js                               | 465 ++++++++++++++++++
+ js/app-movimiento.js                          |  28 +-
+ js/app-nativa.js                              |  85 +++-
+ js/app-temprano.js                            | 183 ++++++-
+ js/progreso.js                                |   3 +
+ normas/interfaz.md                            |   8 +
+ 28 files changed, 910 insertions(+), 70 deletions(-)
+ create mode 100644 assets/app/marco.html
+ create mode 100644 css/app-marco.css
+ create mode 100644 js/app-marco.js
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 6297e971..4620265d 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,35 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-23 (866) — PINGU-Claude (1628 — El marco de la app: cambiar de pantalla sin cargar)
++
++**Hecho**: PINGU probó el APK 4 en un Motorola viejo: «cuando cambias de página se pone como cargando
++y tarda; parece que es una web». Tenía razón: cada pantalla era una página que se abría desde cero
++(80-130 ficheros de JS y un mega de código cada vez, y luego los datos). Ahora hay UN MARCO que no
++se recarga (`assets/app/marco.html`, `js/app-marco.js`) y las pantallas viven dentro, cada una en un
++iframe del mismo origen, sin tocar las páginas de la web:
++(1) las cinco secciones se quedan vivas; se preparan solas con el móvil quieto (como «prerender»: ni
++cuentan visita ni escriben). (2) Lo que se abre entra encima en el mismo toque y empieza a cargar al
++apoyar el dedo; al volver, lo de debajo está como estaba. (3) Lo ya visto se pinta con la copia y se
++pregunta a la vez; si ha cambiado de verdad, la pantalla se renueva por detrás sin moverse de sitio.
++El catálogo, siempre de la copia. (4) Lo que guardas tú en una deja viejas a las demás. (5) «Atrás»:
++lo abierto, lo de dentro de la pantalla, la pantalla, Inicio, y la app al fondo. (6) iPhone: el
++dedo desde el borde lleva la pantalla con la de debajo a la vista. (7) Entrar o salir empieza de cero.
++(8) Android: los ficheros se comparten en memoria entre pantallas, y lo incrustado (YouTube, el
++captcha) ya no se escapa al navegador.
++
++Medido con la CPU 6 veces más lenta y los datos de verdad: cambiar de sección, de 1-3 s a menos de
++0,1 s y sin leer un fichero; abrir una guía por primera vez, 0,5 s hasta pintar y ~1,8 s entera;
++otra vez, ~0,7 s entera. Memoria de JS con todo abierto: 30 MB.
++
++**Ficheros**: assets/app/marco.html, js/app-marco.js, css/app-marco.css (nuevos), js/app-temprano.js,
++js/app-nativa.js, js/app-movimiento.js, js/progreso.js, js/ajustes-instalar.js, 13 hojas de css
++(`env(safe-area-inset-X)` → `var(--sa-X, env(…))`: en la web, lo mismo), capacitor.config.json,
++RutasWebViewClient.java, RutasRouter.swift. Prueba: test-tanda-1628.mjs; 1616-1618 y 1623-1626 en
++verde. APK de prueba 5 (`versionCode 5`).
++
++**Pendiente**: verlo en el Motorola y en un iPhone de verdad.
++
+ ## 2026-12-23 (865) — PINGU-Claude (1627 — APK de prueba 4)
+ 
+ **Hecho**: APK de prueba 4 (31 MB el de móvil, `-Pabi=arm64-v8a`; 50 MB el universal, para el
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 1005ca32..aa179838 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55247,6 +55247,25 @@ jugadores con la migración 1438 en el PostgreSQL local.
+ - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
+   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
+ 
++## Tanda 1628 — El marco de la app: cambiar de pantalla sin cargar
++
++- **js/app-marco.js** `Marco`: `pestanas` (nombre → `{raices: Map(claveDeParte → tarjeta), raiz,
++  pila}`), `recorrido`. `abrir(url)`: raíz de una sección → `irA`; si no, `entrar` (tarjeta encima).
++  `volver()`: `historial` de la tarjeta → pila → recorrido/Inicio → `false`. `renovar(t)`: tarjeta
++  nueva por detrás (`fresca`, `preparada`), misma altura, y se cambia; nunca `ocupada`. `preparar`,
++  `calentar`, `hayOtra`, `ensuciar`, `cambioDeCuenta`/`reiniciar`, `arrastrar`/`soltarArrastre`.
++  Topes: 8 apiladas (4 con ≤2 GB) y 9 partes vivas (4).
++- **js/app-temprano.js** dentro de una tarjeta (`frameElement.__tj`): `Capacitor` del marco,
++  `document.hidden/visibilityState/prerendering`, `history.pushState/back/go/length` de la tarjeta,
++  `navigate` (Navigation API) → `marco.abrir`; sin ella, los clics. Copias: `LEEN` (rpc que solo
++  leen), `FUNCIONES`, `CATALOGO` (siempre de la copia); `naciendo()` (8 s, sin tocar, fuera
++  `SIN_COPIA`); `loQueImporta` quita visitas y fechas al comparar. `pd-app-escribio`: última escritura
++  propia; copias anteriores no se usan.
++- **js/app-nativa.js** `montarAppDelMarco(marco)`: atrás, enlaces, actualizaciones, márgenes
++  (`--sa-top`… medidos fuera, también con `--safe-area-inset-*` de Capacitor), tema y volver al rato.
++- Android: `cuantoDura` (immutable salvo páginas y json) y `clearCache` al entrar otra versión;
++  `shouldOverrideUrlLoading` deja en paz a los iframes. iOS: la versión se mira al abrir marco.html.
++
+ ## Tanda 1627 — APK de prueba 4
+ 
+ - `app-nativa/android/app/build.gradle`: `ndk.abiFilters` sale de `-Pabi=` (por defecto arm64-v8a,
+diff --git a/app-nativa/android/app/build.gradle b/app-nativa/android/app/build.gradle
+index 8c84a6fd..6808d9c3 100644
+--- a/app-nativa/android/app/build.gradle
++++ b/app-nativa/android/app/build.gradle
+@@ -7,7 +7,7 @@ android {
+         applicationId "es.pokedoc.app"
+         minSdkVersion rootProject.ext.minSdkVersion
+         targetSdkVersion rootProject.ext.targetSdkVersion
+-        versionCode 4
++        versionCode 5
+         versionName "1.0"
+         // Los móviles de verdad y el emulador. Para un APK suelto, más pequeño, solo
+         // el del móvil: ./gradlew assembleDebug -Pabi=arm64-v8a
+diff --git a/app-nativa/android/app/src/main/java/es/pokedoc/app/RutasWebViewClient.java b/app-nativa/android/app/src/main/java/es/pokedoc/app/RutasWebViewClient.java
+index 2bf429d5..a6c96110 100644
+--- a/app-nativa/android/app/src/main/java/es/pokedoc/app/RutasWebViewClient.java
++++ b/app-nativa/android/app/src/main/java/es/pokedoc/app/RutasWebViewClient.java
+@@ -122,7 +122,11 @@ public class RutasWebViewClient extends BridgeWebViewClient {
+         // Al cambiar de página se mira si ha entrado una versión nueva: así sale
+         // en la siguiente pantalla, sin cerrar la app, y cada página va entera con
+         // los ficheros de una sola versión.
+-        if (req.isForMainFrame() && capas.marca() != estado.marca) estado = cargar(false);
++        if (req.isForMainFrame() && capas.marca() != estado.marca) {
++            estado = cargar(false);
++            // Lo que las pantallas tuvieran en memoria es de la versión de antes.
++            view.post(() -> view.clearCache(true));
++        }
+         Estado e = estado;
+         File capa = e.capa;
+         String destino = e.tabla.resolver(ruta);
+@@ -133,8 +137,19 @@ public class RutasWebViewClient extends BridgeWebViewClient {
+                 if (f.isFile() && f.getCanonicalPath().startsWith(capa.getCanonicalPath() + File.separator)) return deFichero(f, destino);
+             } catch (Exception ignorado) {}
+         }
+-        if (destino.equals(ruta)) return super.shouldInterceptRequest(view, req);
+-        return super.shouldInterceptRequest(view, new PeticionCambiada(req, u.buildUpon().path(destino).build()));
++        WebResourceResponse r = super.shouldInterceptRequest(view, destino.equals(ruta) ? req : new PeticionCambiada(req, u.buildUpon().path(destino).build()));
++        if (r != null && r.getResponseHeaders() != null) r.getResponseHeaders().put("Cache-Control", cuantoDura(destino));
++        return r;
++    }
++
++    // Lo incrustado (un vídeo de YouTube en una guía, el captcha del registro) se queda
++    // donde va: Capacitor mandaba al navegador cualquier dirección de fuera, también la
++    // de un iframe.
++    @Override
++    public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
++        String esquema = req.getUrl().getScheme();
++        if (!req.isForMainFrame() && ("https".equals(esquema) || "http".equals(esquema) || "about".equals(esquema))) return false;
++        return super.shouldOverrideUrlLoading(view, req);
+     }
+ 
+     // Android mata el proceso que pinta la web (falta de memoria con la app en
+@@ -156,13 +171,20 @@ public class RutasWebViewClient extends BridgeWebViewClient {
+         return true;
+     }
+ 
++    // Las pantallas viven a la vez en el marco (1628) y casi todas usan los mismos cien
++    // ficheros: con esto la segunda los coge de la memoria en vez de volver a leerlos.
++    // Dentro de una versión no cambian; al entrar otra, clearCache. Las páginas, no.
++    private static String cuantoDura(String destino) {
++        return destino.matches(".*\\.(js|css|woff2?|svg|webp|png|jpg)$") ? "max-age=31536000, immutable" : "no-cache";
++    }
++
+     private WebResourceResponse deFichero(File f, String destino) throws java.io.IOException {
+         String ext = destino.substring(destino.lastIndexOf('.') + 1).toLowerCase();
+         String mime = tipo(ext);
+         InputStream in = new FileInputStream(f);
+         if (ext.equals("html") && bridge.getLocalServer() != null) in = bridge.getLocalServer().getJavaScriptInjectedStream(in);
+         Map<String, String> cabeceras = new HashMap<>();
+-        cabeceras.put("Cache-Control", "no-cache");
++        cabeceras.put("Cache-Control", cuantoDura(destino));
+         boolean texto = mime.startsWith("text/") || mime.contains("javascript") || mime.contains("json") || mime.contains("svg");
+         return new WebResourceResponse(mime, texto ? "UTF-8" : null, 200, "OK", cabeceras, in);
+     }
+diff --git a/app-nativa/capacitor.config.json b/app-nativa/capacitor.config.json
+index a7b4e7d4..4a19b5b4 100644
+--- a/app-nativa/capacitor.config.json
++++ b/app-nativa/capacitor.config.json
+@@ -4,7 +4,8 @@
+   "webDir": "www",
+   "server": {
+     "hostname": "pokedoc.es",
+-    "androidScheme": "https"
++    "androidScheme": "https",
++    "appStartPath": "/assets/app/marco.html"
+   },
+   "android": {
+     "backgroundColor": "#0b1219"
+@@ -27,7 +28,7 @@
+       "style": "DARK"
+     },
+     "Keyboard": {
+-      "resize": "none"
++      "resize": "native"
+     }
+   },
+   "appendUserAgent": "PokeDocApp/1.0"
+diff --git a/app-nativa/ios/App/App/RutasRouter.swift b/app-nativa/ios/App/App/RutasRouter.swift
+index 56de84f4..4bda8019 100644
+--- a/app-nativa/ios/App/App/RutasRouter.swift
++++ b/app-nativa/ios/App/App/RutasRouter.swift
+@@ -166,7 +166,9 @@ struct RutasRouter: Router {
+ 
+     func route(for path: String) -> String {
+         let ultimo = path.split(separator: "/").last.map(String.init) ?? ""
+-        let esPagina = !ultimo.contains(".") || ultimo.hasSuffix(".html")
++        // La versión nueva entra al abrirse el marco (1628): las pantallas que viven a la
++        // vez dentro tienen que ser todas de la misma.
++        let esPagina = ultimo == "marco.html"
+         let rutas = Rutas.compartidas
+         let e = rutas.ahora(base: basePath, esPagina: esPagina)
+         guard let destino = rutas.resolver(path, e) else { return basePath + "/404.html" }
+diff --git a/assets/app/marco.html b/assets/app/marco.html
+new file mode 100644
+index 00000000..e92c29d6
+--- /dev/null
++++ b/assets/app/marco.html
+@@ -0,0 +1,18 @@
++<!doctype html>
++<html lang="es" class="en-app marco">
++<!-- EL MARCO DE LA APP (tanda 1628, js/app-marco.js). Solo lo abre la app de Android e
++     iPhone (capacitor.config.json, appStartPath): se queda siempre puesto y las pantallas
++     de PokeDoc viven dentro. En un navegador lleva a la portada. -->
++<head>
++  <meta charset="utf-8">
++  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
++  <meta name="robots" content="noindex">
++  <title>PokeDoc</title>
++  <script>if(!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())&&!/PokeDocApp\//.test(navigator.userAgent))location.replace('/');(function(){var t='';try{t=localStorage.getItem('pokedoc-theme')||''}catch(e){}if(t)document.documentElement.dataset.theme=t})()</script>
++  <link rel="stylesheet" href="/css/app-marco.css">
++</head>
++<body>
++  <main id="escenario"></main>
++  <script type="module" src="/js/app-marco.js"></script>
++</body>
++</html>
+diff --git a/css/app-escaner.css b/css/app-escaner.css
+index 6c15d637..855afeab 100644
+--- a/css/app-escaner.css
++++ b/css/app-escaner.css
+@@ -30,7 +30,7 @@
+    bandeja: obligaría a mover el móvil entre carta y carta. */
+ .ev-marco {
+   position: absolute;
+-  top: calc(env(safe-area-inset-top, 0px) + 78px);
++  top: calc(var(--sa-top, env(safe-area-inset-top, 0px)) + 78px);
+   left: 50%;
+   width: min(64vw, 36vh);
+   aspect-ratio: 63 / 88;
+@@ -75,7 +75,7 @@
+   align-items: center;
+   justify-items: center;
+   gap: 10px;
+-  padding: calc(env(safe-area-inset-top, 0px) + 12px) 14px 12px;
++  padding: calc(var(--sa-top, env(safe-area-inset-top, 0px)) + 12px) 14px 12px;
+ }
+ .ev-redondo {
+   display: grid;
+@@ -111,7 +111,7 @@
+   left: 0;
+   display: grid;
+   gap: 10px;
+-  padding: 12px 14px calc(env(safe-area-inset-bottom, 0px) + 14px);
++  padding: 12px 14px calc(var(--seguro-abajo) + 14px);
+   border-radius: 22px 22px 0 0;
+   background: rgb(13 18 24 / 90%);
+   -webkit-backdrop-filter: blur(20px);
+@@ -246,7 +246,7 @@
+   position: fixed;
+   z-index: 89;
+   right: 16px;
+-  bottom: calc(env(safe-area-inset-bottom, 0px) + 132px);
++  bottom: calc(var(--seguro-abajo) + 132px);
+   display: grid;
+   place-items: center;
+   width: 58px;
+@@ -261,5 +261,5 @@
+ }
+ .app-escanear:active { transform: scale(0.92); }
+ /* Al bajar, la burbuja se va y el botón ocupa su sitio. */
+-html.app-bajando .app-escanear { bottom: calc(env(safe-area-inset-bottom, 0px) + 78px); }
++html.app-bajando .app-escanear { bottom: calc(var(--seguro-abajo) + 78px); }
+ html.app-teclado .app-escanear { display: none; }
+diff --git a/css/app-marco.css b/css/app-marco.css
+new file mode 100644
+index 00000000..8682b913
+--- /dev/null
++++ b/css/app-marco.css
+@@ -0,0 +1,33 @@
++/* EL MARCO DE LA APP (tanda 1628, assets/app/marco.html). Cada pantalla de PokeDoc es
++   una tarjeta a pantalla completa con su página dentro; aquí solo cómo se apilan y cómo
++   entran. Solo lo baja la app. */
++:root { --fondo: #0b1219; --raya: #16202b; --texto: #eef3f7; }
++@media (prefers-color-scheme: light) { :root:not([data-theme='dark']) { --fondo: #f4f7fa; --raya: #e3eaf1; --texto: #14202b; } }
++:root[data-theme='light'] { --fondo: #f4f7fa; --raya: #e3eaf1; --texto: #14202b; }
++html, body { height: 100%; margin: 0; overflow: hidden; background: var(--fondo); overscroll-behavior: none; }
++#escenario { position: fixed; inset: 0; overflow: hidden; }
++.tj {
++  position: absolute;
++  inset: 0;
++  overflow: hidden;
++  background: var(--fondo);
++  visibility: hidden;
++  contain: strict;
++}
++.tj.ve { visibility: visible; }
++.tj.mueve { will-change: transform; }
++.tj.encima { box-shadow: -14px 0 34px rgb(0 0 0 / 38%); }
++.tj iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; color-scheme: normal; }
++/* La de debajo se oscurece un poco mientras entra otra encima. */
++.tj::after { position: absolute; inset: 0; background: #000; content: ''; opacity: 0; pointer-events: none; }
++
++/* Lo que se ve mientras la página de dentro pinta por primera vez: la barra con su
++   «volver» y unas filas. Está debajo del iframe, que aún es transparente. */
++.tj-espera { position: absolute; inset: 0; padding: calc(var(--arriba, 0px) + 64px) 16px 0; }
++.tj-volver { position: absolute; top: calc(var(--arriba, 0px) + 6px); left: 6px; display: grid; width: 48px; height: 48px; place-items: center; padding: 0; border: 0; background: none; color: var(--texto); }
++.tj-espera i { display: block; height: 84px; margin-bottom: 12px; border-radius: 16px; background: var(--raya); animation: tj-late 1.1s ease-in-out infinite alternate; }
++.tj-espera i:first-of-type { height: 180px; }
++.tj.lista .tj-espera { display: none; }
++.tj:not(.lista) iframe { pointer-events: none; opacity: 0; }
++@keyframes tj-late { to { opacity: 0.45; } }
++@media (prefers-reduced-motion: reduce) { .tj-espera i { animation: none; } }
+diff --git a/css/app-nativa.css b/css/app-nativa.css
+index b9cf64d1..f6aa75d4 100644
+--- a/css/app-nativa.css
++++ b/css/app-nativa.css
+@@ -184,7 +184,7 @@ html.en-app #mcEditor[open] {
+   height: 100%;
+   max-height: none;
+   margin: 0;
+-  padding-top: calc(env(safe-area-inset-top, 0px) + 12px);
++  padding-top: calc(var(--sa-top, env(safe-area-inset-top, 0px)) + 12px);
+   border: 0;
+   border-radius: 0;
+   background: var(--bg);
+@@ -267,7 +267,7 @@ html.en-app.app-teclado :is(.bm, .bm-burbuja, .mc-pestanias) {
+ .app-sin-conexion {
+   position: fixed;
+   z-index: 400;
+-  top: calc(env(safe-area-inset-top, 0px) + 6px);
++  top: calc(var(--sa-top, env(safe-area-inset-top, 0px)) + 6px);
+   left: 50%;
+   max-width: calc(100% - 32px);
+   transform: translateX(-50%);
+@@ -302,7 +302,7 @@ html.en-app.con-cabecera-detalle #mcAlbumVolver {
+ .app-salir {
+   position: fixed;
+   z-index: 50;
+-  top: calc(env(safe-area-inset-top, 0px) + 10px);
++  top: calc(var(--sa-top, env(safe-area-inset-top, 0px)) + 10px);
+   left: 12px;
+   width: 44px;
+   height: 44px;
+diff --git a/css/aviso-baja.css b/css/aviso-baja.css
+index e6fc6016..23b4b6f1 100644
+--- a/css/aviso-baja.css
++++ b/css/aviso-baja.css
+@@ -2,7 +2,7 @@
+ .aviso-baja {
+   position: fixed;
+   z-index: 400;
+-  top: calc(var(--e-sm) + env(safe-area-inset-top, 0px));
++  top: calc(var(--e-sm) + var(--sa-top, env(safe-area-inset-top, 0px)));
+   left: var(--e-sm);
+   right: var(--e-sm);
+   display: flex;
+diff --git a/css/carta.css b/css/carta.css
+index fa6d329c..b677d83d 100644
+--- a/css/carta.css
++++ b/css/carta.css
+@@ -1303,7 +1303,7 @@
+   .carta-pestanas {
+     position: sticky;
+     z-index: 5;
+-    top: calc(72px + env(safe-area-inset-top));
++    top: calc(72px + var(--sa-top, env(safe-area-inset-top)));
+     display: flex;
+     margin: var(--e-md) calc(-1 * var(--e-xl)) 0;
+     padding: 0 var(--e-md);
+@@ -1314,7 +1314,7 @@
+     transition: top 0.3s var(--ease);
+   }
+   html.bm-escondidas .carta-pestanas {
+-    top: env(safe-area-inset-top);
++    top: var(--sa-top, env(safe-area-inset-top));
+   }
+   .carta-pestanas button {
+     flex: 1 1 0;
+@@ -1410,13 +1410,13 @@
+   }
+ 
+   html.ficha-movil .page-content {
+-    padding-top: calc(64px + env(safe-area-inset-top));
++    padding-top: calc(64px + var(--sa-top, env(safe-area-inset-top)));
+   }
+ 
+   .carta-flotantes {
+     position: fixed;
+     z-index: 96;
+-    top: calc(var(--e-md) + env(safe-area-inset-top));
++    top: calc(var(--e-md) + var(--sa-top, env(safe-area-inset-top)));
+     right: var(--e-lg);
+     left: var(--e-lg);
+     display: flex;
+diff --git a/css/celebra.css b/css/celebra.css
+index b89734b8..ed8ad639 100644
+--- a/css/celebra.css
++++ b/css/celebra.css
+@@ -34,7 +34,7 @@
+ 
+ /* Sin capa (la expansión completa): arriba, y abajo libre para el Deshacer
+    de la carta que la completó. */
+-.celebra-sin-capa { position: fixed; inset: calc(12px + env(safe-area-inset-top, 0px)) 0 auto; z-index: 1000; max-height: calc(100dvh - 300px); }
++.celebra-sin-capa { position: fixed; inset: calc(12px + var(--sa-top, env(safe-area-inset-top, 0px))) 0 auto; z-index: 1000; max-height: calc(100dvh - 300px); }
+ @media (min-width: 901px) { .celebra-sin-capa { max-height: calc(100dvh - 140px); } }
+ .celebra-sin-capa .celebra-caja { padding-top: 22px; gap: 6px; }
+ .celebra-sin-capa .celebra-mascota { width: 84px; }
+diff --git a/css/mc-escaner.css b/css/mc-escaner.css
+index 39810692..d03e0ce5 100644
+--- a/css/mc-escaner.css
++++ b/css/mc-escaner.css
+@@ -116,9 +116,9 @@
+   align-items: center;
+   width: 100%;
+   padding: var(--e-lg);
+-  /* `env(safe-area-inset-top)` por la muesca del iPhone: sin esto el botón
++  /* `var(--sa-top, env(safe-area-inset-top))` por la muesca del iPhone: sin esto el botón
+      de cerrar se mete debajo de la hora. */
+-  padding-top: calc(var(--e-lg) + env(safe-area-inset-top, 0px));
++  padding-top: calc(var(--e-lg) + var(--sa-top, env(safe-area-inset-top, 0px)));
+   /* Un velo que se desvanece. La sombra del texto sola basta sobre una
+      escena oscura, pero la gente escanea cartas con la lámpara encima: una
+      ayuda blanca sobre un folio blanco no se lee, y el botón de cerrar
+@@ -236,7 +236,7 @@
+    marco donde ESTÉ (`marcoEnElVideo`), así que moverlo no lo descuadra. */
+ .mc-escaner.con-bandeja .mc-escaner-velo {
+   place-items: start center;
+-  padding-top: calc(88px + env(safe-area-inset-top, 0px));
++  padding-top: calc(88px + var(--sa-top, env(safe-area-inset-top, 0px)));
+ }
+ 
+ .mc-escaner.con-bandeja .mc-escaner-marco {
+diff --git a/css/mensajes.css b/css/mensajes.css
+index 5c415a1a..e0830a1c 100644
+--- a/css/mensajes.css
++++ b/css/mensajes.css
+@@ -1547,7 +1547,7 @@ html:has(body.msg-hilo-abierto) { overscroll-behavior-y: none; }
+     padding-bottom: 0;
+   }
+   body.msg-hilo-abierto .page-content {
+-    padding-top: calc(var(--e-xs) + env(safe-area-inset-top, 0px));
++    padding-top: calc(var(--e-xs) + var(--sa-top, env(safe-area-inset-top, 0px)));
+   }
+   body.msg-hilo-abierto .msg-compositor {
+     padding-bottom: calc(var(--e-xs) + var(--seguro-abajo));
+diff --git a/css/mi-coleccion.css b/css/mi-coleccion.css
+index 61b29b7a..cdc9f712 100644
+--- a/css/mi-coleccion.css
++++ b/css/mi-coleccion.css
+@@ -1761,7 +1761,7 @@
+   gap: var(--e-sm);
+   align-items: center;
+   min-height: 64px;
+-  padding: calc(env(safe-area-inset-top) + var(--e-sm)) var(--e-lg) var(--e-sm) var(--e-sm);
++  padding: calc(var(--sa-top, env(safe-area-inset-top)) + var(--e-sm)) var(--e-lg) var(--e-sm) var(--e-sm);
+   background: var(--navy-solid);
+   color: var(--blanco-fijo);
+   box-shadow: var(--shadow-md);
+@@ -5040,7 +5040,7 @@ html[data-desliza='sale'] #mcEstanteriaZona { animation: mc-desliza-vuelve 0.26s
+ 
+ .mc-ensenar-cerrar {
+   position: absolute;
+-  top: calc(var(--e-md) + env(safe-area-inset-top, 0px));
++  top: calc(var(--e-md) + var(--sa-top, env(safe-area-inset-top, 0px)));
+   right: var(--e-md);
+   font-size: var(--t-lg);
+ }
+diff --git a/css/movil.css b/css/movil.css
+index 1cbaf3c5..1caa7a2a 100644
+--- a/css/movil.css
++++ b/css/movil.css
+@@ -651,7 +651,7 @@
+   }
+   .bm-refrescar {
+     position: fixed;
+-    top: calc(80px + env(safe-area-inset-top));
++    top: calc(80px + var(--sa-top, env(safe-area-inset-top)));
+     left: calc(50% - 20px);
+     z-index: 96;
+     display: grid;
+diff --git a/css/nochevieja.css b/css/nochevieja.css
+index e0932339..079be300 100644
+--- a/css/nochevieja.css
++++ b/css/nochevieja.css
+@@ -76,13 +76,13 @@ html[data-fiesta='nochevieja'] .nochevieja {
+ }
+ .nv-historias::backdrop { background: rgba(4, 8, 16, 0.8); }
+ html:has(.nv-historias[open]) { overflow: hidden; }
+-.nv-barras { position: absolute; top: calc(var(--e-md) + env(safe-area-inset-top, 0px)); left: var(--e-md); right: 64px; z-index: 3; display: flex; gap: var(--e-xs); }
++.nv-barras { position: absolute; top: calc(var(--e-md) + var(--sa-top, env(safe-area-inset-top, 0px))); left: var(--e-md); right: 64px; z-index: 3; display: flex; gap: var(--e-xs); }
+ .nv-barras i { flex: 1; height: 4px; overflow: hidden; border-radius: 2px; background: rgba(255, 255, 255, 0.25); }
+ .nv-barras i.nv-vista { background: var(--blanco-fijo); }
+ .nv-barras i.nv-ahora { background: linear-gradient(var(--blanco-fijo), var(--blanco-fijo)) 0 0 / 100% 100% no-repeat, rgba(255, 255, 255, 0.25); }
+ .nv-barras i.nv-ahora[style] { animation: nv-llena var(--nv-paso) linear both; }
+ @keyframes nv-llena { from { background-size: 0 100%, auto; } }
+-.nv-x { position: absolute; top: calc(var(--e-xs) + env(safe-area-inset-top, 0px)); right: var(--e-xs); z-index: 3; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--blanco-fijo); cursor: pointer; }
++.nv-x { position: absolute; top: calc(var(--e-xs) + var(--sa-top, env(safe-area-inset-top, 0px))); right: var(--e-xs); z-index: 3; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--blanco-fijo); cursor: pointer; }
+ .nv-diapo {
+   position: relative;
+   z-index: 1;
+diff --git a/css/style.css b/css/style.css
+index 1c43dac4..a9049a54 100644
+--- a/css/style.css
++++ b/css/style.css
+@@ -140,7 +140,7 @@
+   --acento: var(--navy-solid);
+   --acento-texto: var(--blanco-fijo);
+   /* El hueco de abajo con tope (1135): iOS lo deja a veces con el alto del teclado (SCHEMA 1135). */
+-  --seguro-abajo: min(env(safe-area-inset-bottom, 0px), 48px);
++  --seguro-abajo: min(var(--sa-bottom, env(safe-area-inset-bottom, 0px)), 48px);
+   /* Un color por tipo de torneo (1462): dice «qué es»; «qué hacer» es --acento. */
+   --tipo-online: #0369a1; --tipo-persona: #047857; --tipo-liga: #6d28d9; --tipo-oficial: #a16207; --tipo-repite: #be185d; --tipo-vivo: var(--danger); --tipo-sobre: var(--blanco-fijo);
+ }
+@@ -454,7 +454,7 @@ body:has(> .footer) .page-content {
+   -webkit-backdrop-filter: saturate(1.4) blur(10px);
+   border-bottom: 1px solid var(--border);
+   /* La muesca del iPhone instalado como app (708, con viewport-fit=cover). */
+-  padding-top: env(safe-area-inset-top);
++  padding-top: var(--sa-top, env(safe-area-inset-top));
+   transition: box-shadow 0.15s var(--ease);
+ }
+ 
+@@ -1831,7 +1831,7 @@ a[class]:active, button:active, [role='button']:active { transform: scale(0.97);
+ @media (pointer: coarse) {
+   :is(.foro-fila, .foro-tema-fila, .mc-set-tarjeta, .torneo-tarjeta, .guide-card, .mc-bolsillo, .partidas-fila, .com-persona, .noticia-tarjeta, .ap-baldosa, .hoy-ficha):active { transform: scale(0.985); transition: transform 0.12s var(--ease); }
+ }
+-.progreso-pagina { position: fixed; top: env(safe-area-inset-top, 0px); right: 0; left: 0; z-index: 300; height: 3px; pointer-events: none; }
++.progreso-pagina { position: fixed; top: var(--sa-top, env(safe-area-inset-top, 0px)); right: 0; left: 0; z-index: 300; height: 3px; pointer-events: none; }
+ .progreso-pagina i { display: block; width: 0; height: 100%; border-radius: 0 2px 2px 0; background: var(--navy); }
+ .progreso-pagina.andando i { animation: progreso-avanza 1.8s var(--ease) forwards; }
+ .progreso-pagina.lista i { animation: none; width: 100%; transition: width 0.15s linear; }
+diff --git a/css/torneos.css b/css/torneos.css
+index d850d5af..c71755bf 100644
+--- a/css/torneos.css
++++ b/css/torneos.css
+@@ -3937,8 +3937,8 @@ html.torneo-jugando #torneoNombre {
+ .torneo-pegado .torneo-pestanas-pastillas::-webkit-scrollbar { display: none; }
+ .torneo-pegado .torneo-pestanas-pastillas.hidden { display: none; }
+ @media (max-width: 640px) {
+-  .torneo-pegado { top: calc(70px + env(safe-area-inset-top)); }
+-  html.bm-escondidas .torneo-pegado { top: env(safe-area-inset-top); }
++  .torneo-pegado { top: calc(70px + var(--sa-top, env(safe-area-inset-top))); }
++  html.bm-escondidas .torneo-pegado { top: var(--sa-top, env(safe-area-inset-top)); }
+   .torneo-pegado .torneo-pestanas-pastillas { width: 100%; }
+   .torneo-pegado .torneo-pestanas-pastillas .seg-btn { flex: 1 0 auto; justify-content: center; padding: 0 var(--e-sm); }
+ }
+@@ -5691,7 +5691,7 @@ button.torneo-tj { cursor: pointer; }
+     z-index: 60;
+     max-height: 78vh;
+     overflow: auto;
+-    padding: 0 var(--e-sm) calc(var(--e-sm) + env(safe-area-inset-bottom, 0px));
++    padding: 0 var(--e-sm) calc(var(--e-sm) + var(--seguro-abajo));
+   }
+   .torneo-juez-consola.con-chat > [data-col='chat'] > .simple-card { border-radius: var(--radius-xl) var(--radius-xl) 0 0; box-shadow: 0 -12px 40px rgba(13, 27, 42, 0.28); }
+   /* En la hoja, la mesa es lo primero: sin la raya que la separa del «toca una mesa». */
+@@ -6211,7 +6211,7 @@ a.t-campeon-tu:hover { color: var(--acento); }
+ @media (max-width: 599px) {
+   .torneo-hoy-barra {
+     position: fixed; z-index: 90;
+-    left: max(12px, env(safe-area-inset-left, 0px)); right: max(12px, env(safe-area-inset-right, 0px));
++    left: max(12px, var(--sa-left, env(safe-area-inset-left, 0px))); right: max(12px, var(--sa-right, env(safe-area-inset-right, 0px)));
+     bottom: calc(72px + var(--seguro-abajo, 0px) + var(--e-sm));
+     display: flex; align-items: center; gap: var(--e-sm);
+     padding: 8px 8px 8px 16px; border-radius: 999px;
+diff --git a/css/tu-anio.css b/css/tu-anio.css
+index 7bfd2fd0..2a0e2fcc 100644
+--- a/css/tu-anio.css
++++ b/css/tu-anio.css
+@@ -189,7 +189,7 @@
+ .ta-historias[data-fondo='tipo-Y'] .ta-telefono { background: var(--ta-f-Y); }
+ .ta-barras {
+   position: absolute;
+-  top: calc(env(safe-area-inset-top, 0px) + 14px);
++  top: calc(var(--sa-top, env(safe-area-inset-top, 0px)) + 14px);
+   right: 12px;
+   left: 12px;
+   z-index: 3;
+@@ -220,7 +220,7 @@
+ }
+ .ta-cab {
+   position: absolute;
+-  top: calc(env(safe-area-inset-top, 0px) + 28px);
++  top: calc(var(--sa-top, env(safe-area-inset-top, 0px)) + 28px);
+   right: 12px;
+   left: 16px;
+   z-index: 3;
+@@ -259,7 +259,7 @@
+   gap: var(--e-md);
+   justify-content: center;
+   min-width: 0;
+-  padding: calc(env(safe-area-inset-top, 0px) + 84px) var(--e-xl) calc(env(safe-area-inset-bottom, 0px) + 40px);
++  padding: calc(var(--sa-top, env(safe-area-inset-top, 0px)) + 84px) var(--e-xl) calc(var(--seguro-abajo) + 40px);
+   animation: ta-entrar 0.35s ease both;
+ }
+ @keyframes ta-entrar {
+diff --git a/js/ajustes-instalar.js b/js/ajustes-instalar.js
+index 02c10a67..ab546fcd 100644
+--- a/js/ajustes-instalar.js
++++ b/js/ajustes-instalar.js
+@@ -62,7 +62,7 @@ function montarAppEnAjustes(panel, win) {
+     estado.textContent = r.hecho ? TEXTO_DE_ACTUALIZACION.hecho : TEXTO_DE_ACTUALIZACION[r.motivo] || `No se ha podido mirar (${r.motivo}).`
+     b.disabled = false
+     // Lo bajado entra en la siguiente pantalla (1623): aquí, recargar esta.
+-    if (r.hecho || r.motivo === 'ya bajada') win.setTimeout(() => win.location.reload(), 700)
++    if (r.hecho || r.motivo === 'ya bajada') win.setTimeout(() => (win.top || win).location.reload(), 700)
+   })
+ }
+ 
+diff --git a/js/app-marco.js b/js/app-marco.js
+new file mode 100644
+index 00000000..e061d215
+--- /dev/null
++++ b/js/app-marco.js
+@@ -0,0 +1,465 @@
++// EL MARCO DE LA APP (tanda 1628). PINGU, con la app en un móvil viejo: «le doy a
++// algo y es como que carga; parece que es una web». Y lo era: cada toque tiraba la
++// pantalla entera y volvía a leer y arrancar unos cien ficheros. Aquí hay una sola
++// página que no se va nunca (assets/app/marco.html) y las pantallas viven dentro,
++// cada una en su tarjeta:
++//
++// · Las secciones de la barra se quedan VIVAS detrás: cambiar es enseñar otra, sin
++//   cargar nada. Se preparan solas, una a una, cuando el móvil está quieto.
++// · Lo que abres (una guía, un tema) entra encima desde la derecha en el mismo toque;
++//   al volver, lo de debajo sigue como estaba: posición, filtros, lo escrito.
++// · Lo que se quedó viejo se renueva POR DETRÁS y se cambia cuando está pintado.
++//
++// Las páginas son las de la web, sin tocar: cada una va en un iframe del mismo
++// origen y js/app-temprano.js le cambia lo justo (el historial, abrir enlaces, cuándo
++// está a la vista). Lo que era «una vez por arranque» y se repetía en cada página
++// —el «atrás», los enlaces que abren la app, las actualizaciones— vive ahora aquí.
++import { claveDePagina, SECCION_DE, seccionesDeLaBarra, cubrePagina } from './barra-movil.js'
++
++export const VIEJA = 10 * 60 * 1000
++const PILA_MAX = 8
++const ENTRA = { duration: 330, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' }
++
++// ── Lo puro ──
++// ¿La dirección es la portada de una parte de la sección (/foro, /meta) o algo de
++// dentro (/tema/x)? `null`: de dentro.
++export function seccionDeLaRaiz(url, secciones, origen = 'https://pokedoc.es') {
++  let u
++  try { u = new URL(url, origen) } catch { return null }
++  // /usuario/x, /tiendas/x, /foro/x: de dentro, aunque empiecen como una parte.
++  if (u.pathname.replace(/\/+$/, '').split('/').filter(Boolean).length > 1) return null
++  const clave = claveDePagina(u.href, origen)
++  const s = secciones.find((x) => x.enlaces.some((e) => cubrePagina(e.href, clave)))
++  if (s) return s.nombre
++  return clave === 'cartas' ? 'Colección' : null
++}
++// La misma pantalla escrita de dos maneras (/foro y /foro.html) es una.
++export function claveDeParte(url, origen = 'https://pokedoc.es') {
++  const u = new URL(url, origen)
++  return claveDePagina(u.href, origen) + u.search
++}
++// Lo que se ha hecho en una pantalla y deja viejas a las demás. Las funciones de la
++// base que solo leen (la mayoría) y los latidos no cuentan.
++const ESCRIBEN = /poner|proponer|deshacer|problema|valorar|cancelar|borrar|enviar|guardar|publicar|responder|editar|inscribir|_dar_|quitar|reportar|resolver|escribir|vender|comprar|apartar|_voy$|checkin|reclamar|cerrar_|crear|_abrir$|_cambio$|quedo|recoger|desglosar/
++export function ensucia(metodo, ruta) {
++  if (metodo === 'GET' || metodo === 'HEAD') return false
++  const rpc = ruta.match(/\/rpc\/([a-z0-9_]+)/)
++  if (rpc) return ESCRIBEN.test(rpc[1])
++  return !/\/(page_views|client_errors|busquedas|tienda_vistas|push_subscriptions|user_notifications)\b/.test(ruta)
++}
++
++let cuantas = 0
++export class Marco {
++  constructor({ win = window, escenario, quieto = win.matchMedia?.('(prefers-reduced-motion: reduce)').matches } = {}) {
++    this.win = win
++    this.doc = win.document
++    this.escenario = escenario
++    this.quieto = quieto
++    this.secciones = []
++    this.pestanas = new Map() // nombre → { raices: Map(clave → tarjeta), raiz, pila: [] }
++    this.activa = null
++    this.recorrido = [] // por dónde se ha pasado, para «atrás»: nombres de pestaña
++    this.arriba = 0
++    this.ultimoToque = 0
++    this.reiniciarAlAbrir = false
++    this.escribio = Number(win.localStorage?.getItem?.('pd-app-escribio')) || 0
++    this.poca = (win.navigator.deviceMemory || 4) <= 2
++  }
++
++  // ── Las tarjetas ──
++  crear(url, { preparada = false, conEspera = true, de = this.activa } = {}) {
++    const el = this.doc.createElement('div')
++    el.className = 'tj'
++    el.innerHTML = conEspera ? '<div class="tj-espera"><button type="button" class="tj-volver" aria-label="Volver"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><i></i><i></i><i></i><i></i></div>' : ''
++    const f = this.doc.createElement('iframe')
++    f.setAttribute('allow', 'camera; clipboard-write; fullscreen; autoplay')
++    // `de`: la sección a la que pertenece, la que se marca en su barra.
++    const t = { id: ++cuantas, el, f, url, de, marco: this, preparada, visible: false, lista: false, sucia: false, historial: [], nacida: Date.now(), alEstarLista: [], cargas: 0 }
++    f.__tj = t
++    f.title = 'PokeDoc'
++    f.src = url
++    el.append(f)
++    el.querySelector('.tj-volver')?.addEventListener('click', () => this.volver())
++    this.escenario.append(el)
++    // Si algo fallara dentro, que no se quede la espera para siempre.
++    t.tope = this.win.setTimeout(() => this.estaLista(t), 6000)
++    f.addEventListener('load', () => { t.cargas++; this.estaLista(t) })
++    return t
++  }
++  // La avisa la propia página (app-temprano.js) al pintar por primera vez.
++  estaLista(t) {
++    if (t.lista || !t.f.isConnected) return
++    t.lista = true
++    this.win.clearTimeout(t.tope)
++    t.el.classList.add('lista')
++    for (const f of t.alEstarLista.splice(0)) f()
++  }
++  cuandoLista(t) { return t.lista ? Promise.resolve() : new Promise((ok) => t.alEstarLista.push(ok)) }
++  quitar(t) {
++    if (!t) return
++    this.win.clearTimeout(t.sueno)
++    this.win.clearTimeout(t.tope)
++    t.quitada = true
++    t.el.remove()
++  }
++  avisar(t, tipo, extra) {
++    try {
++      const w = t.f.contentWindow
++      const e = tipo === 'pageshow' || tipo === 'pagehide' ? new w.PageTransitionEvent(tipo, { persisted: true }) : new w.Event(tipo)
++      ;(extra || w.document).dispatchEvent(e)
++    } catch {}
++  }
++  enseñar(t) {
++    this.win.clearTimeout(t.sueno)
++    t.el.classList.add('ve')
++    if (t.visible) return
++    t.visible = true
++    if (t.preparada) { t.preparada = false; this.avisar(t, 'prerenderingchange') }
++    this.avisar(t, 'visibilitychange')
++    if (t.dormida) { t.dormida = false; this.avisar(t, 'pageshow', t.f.contentWindow) }
++    if (t.sucia || Date.now() - t.nacida > VIEJA) this.win.setTimeout(() => void this.renovar(t), 700)
++  }
++  esconder(t) {
++    t.el.classList.remove('ve')
++    if (!t.visible) return
++    t.visible = false
++    this.avisar(t, 'visibilitychange')
++    // Al rato se duerme como una página en la caché de «atrás» (vivo.js cierra ahí su
++    // conexión en directo): seis secciones no son seis conexiones.
++    t.sueno = this.win.setTimeout(() => { t.dormida = true; this.avisar(t, 'pagehide', t.f.contentWindow) }, 20000)
++  }
++
++  // ── Dónde estamos ──
++  pestana(nombre) {
++    if (!this.pestanas.has(nombre)) this.pestanas.set(nombre, { nombre, raices: new Map(), raiz: null, pila: [] })
++    return this.pestanas.get(nombre)
++  }
++  get aqui() { return this.pestanas.get(this.activa) }
++  get tarjeta() { const p = this.aqui; return p?.pila.at(-1) || p?.raiz || null }
++
++  // ── Moverse ──
++  async animar(el, de, a) {
++    if (this.quieto || !el.animate) return
++    el.classList.add('mueve')
++    await el.animate([{ transform: de }, { transform: a }], { ...ENTRA, fill: 'both' }).finished.catch(() => {})
++  }
++  soltar(el) { for (const x of el.getAnimations?.() || []) x.cancel(); el.classList.remove('mueve', 'encima') }
++
++  // Entrar en algo: encima y desde la derecha.
++  entrar(url) {
++    const p = this.aqui
++    const debajo = this.tarjeta
++    // Si se empezó a cargar al apoyar el dedo, es esa.
++    const t = this.tibia?.url === url ? this.tibia : this.crear(url)
++    if (this.tibia && this.tibia !== t) this.quitar(this.tibia)
++    this.tibia = null
++    p.pila.push(t)
++    // Muchas pantallas apiladas pesan: la más vieja se suelta y, si se vuelve hasta
++    // ella, se abre otra vez.
++    if (p.pila.length > (this.poca ? 4 : PILA_MAX)) this.quitar(p.pila.shift())
++    this.orden()
++    t.el.classList.add('encima')
++    this.enseñar(t)
++    void Promise.all([this.animar(t.el, 'translateX(100%)', 'translateX(0)'), debajo && this.animar(debajo.el, 'translateX(0)', 'translateX(-26%)')]).then(() => {
++      this.soltar(t.el)
++      if (debajo) { if (this.tarjeta !== debajo) this.esconder(debajo); this.soltar(debajo.el) }
++    })
++    return t
++  }
++  // El dedo está sobre un enlace y no se mueve: se empieza ya. Entre apoyarlo y
++  // soltarlo pasan 100 ms, y con lo que tarda en entrar, casi siempre llega pintada.
++  calentar(url) {
++    const u = new URL(url, this.win.location.origin)
++    const destino = u.pathname + u.search + u.hash
++    if (this.tibia?.url === destino || seccionDeLaRaiz(u.href, this.secciones, this.win.location.origin)) return
++    this.enfriar()
++    this.tibia = this.crear(destino, { preparada: true })
++    this.win.clearTimeout(this.relojTibia)
++    this.relojTibia = this.win.setTimeout(() => this.enfriar(), 2500)
++  }
++  enfriar() {
++    if (this.tibia) this.quitar(this.tibia)
++    this.tibia = null
++  }
++  // Salir de lo de arriba. `desde`: por dónde lo lleva ya el dedo.
++  salir({ desde = 0 } = {}) {
++    const p = this.aqui
++    const t = p.pila.pop()
++    if (!t) return false
++    const debajo = this.tarjeta
++    if (debajo) this.enseñar(debajo)
++    t.el.classList.add('encima')
++    t.visible = false
++    const ancho = this.win.innerWidth || 1
++    void Promise.all([this.animar(t.el, `translateX(${desde}px)`, 'translateX(100%)'), debajo && this.animar(debajo.el, `translateX(${-26 * (1 - desde / ancho)}%)`, 'translateX(0)')]).then(() => {
++      this.quitar(t)
++      if (debajo) this.soltar(debajo.el)
++    })
++    return true
++  }
++  // Cambiar de sección, o de parte dentro de ella: sin deslizar, al momento.
++  irA(nombre, url = null, { recordar = true } = {}) {
++    const antes = this.tarjeta
++    const p = this.pestana(nombre)
++    if (nombre !== this.activa) {
++      // «Atrás» deshace un salto por un enlace; ir de una sección a otra con la barra
++      // no se deshace (es lo de Android): desde cualquiera, a Inicio, y de ahí, fuera.
++      if (recordar && url && this.activa) this.recorrido.push(this.activa)
++      else this.recorrido = []
++      this.activa = nombre
++    } else if (!url && p.pila.length) {
++      // Tocar la sección en la que estás te saca a su lista.
++      for (const t of p.pila.splice(0, p.pila.length - 1)) this.quitar(t)
++      return void this.salir()
++    }
++    if (url) {
++      const clave = claveDeParte(url)
++      for (const t of p.pila.splice(0)) { if (t !== antes) this.quitar(t); else antes.sobra = true }
++      let t = p.raices.get(clave)
++      if (!t) { t = this.crear(url, { conEspera: false }); p.raices.set(clave, t) } else { p.raices.delete(clave); p.raices.set(clave, t) }
++      p.raiz = t
++      this.recortar()
++    } else if (!p.raiz) {
++      const destino = this.destinos?.get(nombre) || '/'
++      p.raiz = this.crear(destino, { conEspera: false })
++      p.raices.set(claveDeParte(destino), p.raiz)
++    }
++    const t = this.tarjeta
++    if (t === antes) return
++    this.orden()
++    this.enseñar(t)
++    // La de antes se queda debajo hasta que la nueva haya pintado: nada de fogonazos.
++    void this.cuandoLista(t).then(() => { if (antes && this.tarjeta !== antes) { this.esconder(antes); if (antes.sobra) this.quitar(antes) } })
++  }
++  // Las partes que se guardan vivas, con un tope: las que hace más que no se ven, fuera.
++  recortar() {
++    const vivas = [...this.pestanas.values()].flatMap((p) => [...p.raices].map(([k, t]) => ({ p, k, t })))
++    let sobran = vivas.length - (this.poca ? 4 : 9)
++    for (const { p, k, t } of vivas.sort((a, b) => a.t.vistaEn - b.t.vistaEn || a.t.id - b.t.id)) {
++      if (sobran <= 0) break
++      if (t === p.raiz || t.visible) continue
++      p.raices.delete(k)
++      this.quitar(t)
++      sobran--
++    }
++  }
++  orden() {
++    const t = this.tarjeta
++    for (const p of this.pestanas.values()) for (const x of [...p.raices.values(), ...p.pila]) x.el.style.zIndex = '1'
++    ;(this.aqui?.pila || []).forEach((x, i) => { x.el.style.zIndex = String(3 + i) })
++    if (t) { t.el.style.zIndex = '20'; t.vistaEn = Date.now() }
++  }
++
++  // ── Lo que piden las páginas ──
++  // Un enlace, o un location.href de su código.
++  abrir(url, de = this.tarjeta, { forma = null, nombre = null } = {}) {
++    const u = new URL(url, this.win.location.origin)
++    const destino = u.pathname + u.search + u.hash
++    if (this.reiniciarAlAbrir) return this.reiniciar(destino)
++    if (forma === 'pestana') return this.irA(nombre)
++    const raiz = seccionDeLaRaiz(u.href, this.secciones, this.win.location.origin)
++    if (raiz) return this.irA(raiz, destino)
++    // Dos toques seguidos no abren dos veces lo mismo.
++    if (this.ultimaAbierta?.destino === destino && Date.now() - this.ultimaAbierta.en < 700) return
++    this.ultimaAbierta = { destino, en: Date.now() }
++    this.entrar(destino)
++  }
++  // `history.back()` de una página, el botón «‹» o el «atrás» de Android.
++  volver() {
++    const t = this.tarjeta
++    if (t?.historial.length) return this.retroceder(t)
++    if (this.aqui?.pila.length) return this.salir()
++    const antes = this.recorrido.pop() || (this.activa !== 'Inicio' && this.pestanas.has('Inicio') ? 'Inicio' : null)
++    if (!antes) return false
++    const resto = this.recorrido
++    this.irA(antes, null, { recordar: false })
++    this.recorrido = resto
++    return true
++  }
++  retroceder(t) {
++    const p = t.historial.pop()
++    const w = t.f.contentWindow
++    if (p.dura) { w.location.replace(p.url); return true }
++    w.PokeDocApp.retroceder(p)
++    return true
++  }
++  // En una página ha cambiado algo de verdad: las demás se renuevan al enseñarlas.
++  ensuciar(de) {
++    this.escribio = Date.now()
++    try { this.win.localStorage.setItem('pd-app-escribio', String(this.escribio)) } catch {}
++    for (const p of this.pestanas.values()) for (const t of [...p.raices.values(), ...p.pila]) if (t !== de) t.sucia = true
++  }
++  ensucia(metodo, ruta) { return ensucia(metodo, ruta) }
++  tocan() { this.ultimoToque = Date.now() }
++  // Se pintó con lo de la última vez y ha llegado otra cosa: a renovar, sin prisa.
++  hayOtra(t) {
++    t.sucia = true
++    if (t.visible) void this.renovar(t)
++  }
++
++  // ── Renovar por detrás ──
++  // La página de siempre, cargada otra vez sin que se vea, en la misma posición; y se
++  // cambia cuando está pintada. Nunca con algo abierto, a medio escribir o en marcha.
++  ocupada(t) {
++    try {
++      const d = t.f.contentDocument
++      if (d.querySelector('dialog[open], [aria-modal="true"]:not(.hidden), video')) return true
++      if (/^\/(curso|laboratorio|constructor|repeticiones|mensajes|auth|onboarding|carta-del-dia|mas-caro|quien-es|ordena-precio|que-expansion|parejas|nueve)/.test(t.f.contentWindow.location.pathname)) return true
++      return [...d.querySelectorAll('textarea, input:not([type=checkbox]):not([type=radio]):not([type=hidden]), [contenteditable="true"]')].some((c) => (c.value ?? c.textContent ?? '').trim())
++    } catch { return true }
++  }
++  async renovar(t) {
++    if (t.renovando || t.quitada) return
++    t.renovando = true
++    // Sin prisa: con el móvil quieto, que lo primero es lo que estás haciendo.
++    await this.reposo(1500)
++    if (t.quitada || !t.visible || !t.lista || this.win.navigator.onLine === false || this.ocupada(t)) { t.renovando = false; return }
++    const w = t.f.contentWindow
++    const n = this.crear(w.location.pathname + w.location.search + w.location.hash, { preparada: true, conEspera: false, de: t.de })
++    n.historial = t.historial
++    // Esta viene a por lo de ahora: nada de copias.
++    n.fresca = true
++    await this.cuandoLista(n)
++    // Que llegue lo que pinta con los datos, y a la altura en la que estabas.
++    for (let i = 0; i < 25; i++) {
++      await new Promise((ok) => this.win.setTimeout(ok, 160))
++      if (n.quitada || t.quitada) break
++      const d = n.f.contentDocument?.documentElement
++      if (i > 5 && d && d.scrollHeight >= Math.min(w.document.documentElement.scrollHeight * 0.9, w.scrollY + w.innerHeight)) break
++    }
++    // Y que no se cambie debajo del dedo.
++    for (let i = 0; i < 40 && Date.now() - this.ultimoToque < 900; i++) await new Promise((ok) => this.win.setTimeout(ok, 250))
++    t.renovando = false
++    if (t.quitada || !t.visible || this.ocupada(t)) return this.quitar(n)
++    const p = [...this.pestanas.values()].find((x) => x.raiz === t || x.pila.includes(t) || [...x.raices.values()].includes(t))
++    if (!p) return this.quitar(n)
++    n.f.contentWindow.scrollTo({ top: w.scrollY, behavior: 'instant' })
++    for (const [k, x] of p.raices) if (x === t) p.raices.set(k, n)
++    if (p.raiz === t) p.raiz = n
++    const i = p.pila.indexOf(t)
++    if (i >= 0) p.pila[i] = n
++    n.el.style.zIndex = t.el.style.zIndex
++    this.orden()
++    this.enseñar(n)
++    this.win.requestAnimationFrame(() => this.win.requestAnimationFrame(() => this.quitar(t)))
++  }
++
++  // Ha entrado o salido alguien: lo de la otra persona, fuera; y se empieza de cero.
++  cambioDeCuenta() {
++    this.reiniciarAlAbrir = true
++    this.win.clearTimeout(this.relojCuenta)
++    // Si la página que lo ha hecho no va a ningún sitio (entrar desde una hoja), aquí mismo.
++    this.relojCuenta = this.win.setTimeout(() => { if (this.reiniciarAlAbrir) this.reiniciar('/') }, 2500)
++  }
++  reiniciar(destino = '/') {
++    this.reiniciarAlAbrir = false
++    this.win.clearTimeout(this.relojCuenta)
++    const viejas = [...this.pestanas.values()].flatMap((p) => [...p.raices.values(), ...p.pila])
++    this.pestanas.clear()
++    this.recorrido = []
++    this.destinos = null
++    this.empezar(destino)
++    void this.cuandoLista(this.tarjeta).then(() => { for (const t of viejas) this.quitar(t) })
++  }
++
++  // ── Arrancar ──
++  empezar(destino = '/') {
++    const raiz = this.secciones.length ? seccionDeLaRaiz(destino, this.secciones) : null
++    const clave = claveDePagina(destino)
++    const nombre = raiz || Object.keys(SECCION_DE).find((n) => SECCION_DE[n].includes(clave)) || 'Inicio'
++    const p = this.pestana(nombre)
++    this.activa = nombre
++    const t = this.crear(destino, { conEspera: false })
++    p.raiz = t
++    p.raices.set(claveDeParte(destino), t)
++    this.orden()
++    this.enseñar(t)
++    void this.cuandoLista(t).then(() => this.leerSecciones(t)).then(() => this.preparar())
++    return t
++  }
++  // Las secciones y a dónde lleva cada una, de la barra de la propia página: con
++  // cuenta, sin ella y de tienda no es la misma.
++  async leerSecciones(t) {
++    for (let i = 0; i < 20; i++) {
++      const d = t.f.contentDocument
++      const s = d ? seccionesDeLaBarra(d) : []
++      if (s.length) this.secciones = s
++      const barra = d?.querySelectorAll('.bm > a[href]:not([data-ver])')
++      if (barra?.length) this.destinos = new Map([...barra].map((a) => [nombreDe(a), a.getAttribute('href')]))
++      if (s.length && this.destinos && i > 2) return
++      await new Promise((ok) => this.win.setTimeout(ok, 250))
++    }
++  }
++  // Las demás secciones, por detrás y de una en una, con el móvil quieto: así la
++  // primera vez que se tocan también están.
++  async preparar() {
++    const orden = ['Colección', 'Comunidad', 'Aprender', 'Jugar', 'Inicio'].slice(0, this.poca ? 3 : 5)
++    const deAhora = this.destinos
++    for (const nombre of orden) {
++      await this.reposo()
++      if (this.destinos !== deAhora) return
++      const destino = deAhora?.get(nombre)
++      const p = this.pestana(nombre)
++      if (!destino || p.raiz) continue
++      p.raiz = this.crear(destino, { preparada: true, conEspera: false, de: nombre })
++      p.raices.set(claveDeParte(destino), p.raiz)
++      this.orden()
++      await this.cuandoLista(p.raiz)
++    }
++    this.preparadas = true
++  }
++  async reposo(ms = 900) {
++    do { await new Promise((ok) => this.win.setTimeout(ok, 300)) } while (Date.now() - this.ultimoToque < ms || this.escenario.querySelector('.mueve'))
++    if (this.win.requestIdleCallback) await new Promise((ok) => this.win.requestIdleCallback(ok, { timeout: 2000 }))
++  }
++
++  // ── El dedo desde el borde (iPhone): la de arriba se va con él y se ve la de abajo ──
++  arrastrar(dx) {
++    const t = this.aqui?.pila.at(-1)
++    if (!t) return false
++    if (!this.arrastrada) {
++      this.arrastrada = t
++      this.debajo = this.aqui.pila.at(-2) || this.aqui.raiz
++      t.el.classList.add('mueve', 'encima')
++      if (this.debajo) this.debajo.el.classList.add('ve', 'mueve')
++    }
++    const ancho = this.win.innerWidth || 1
++    t.el.style.transform = `translateX(${Math.max(0, dx)}px)`
++    if (this.debajo) this.debajo.el.style.transform = `translateX(${-26 * (1 - Math.max(0, dx) / ancho)}%)`
++    return true
++  }
++  async soltarArrastre(dx, vuelve) {
++    const t = this.arrastrada
++    if (!t) return
++    const debajo = this.debajo
++    this.arrastrada = null
++    this.debajo = null
++    const limpio = () => { t.el.style.transform = ''; if (debajo) debajo.el.style.transform = '' }
++    if (vuelve) { this.salir({ desde: Math.max(0, dx) }); return limpio() }
++    const ancho = this.win.innerWidth || 1
++    const fin = Promise.all([this.animar(t.el, `translateX(${dx}px)`, 'translateX(0)'), debajo && this.animar(debajo.el, `translateX(${-26 * (1 - dx / ancho)}%)`, 'translateX(-26%)')])
++    limpio()
++    await fin
++    this.soltar(t.el)
++    if (debajo) { this.soltar(debajo.el); if (!debajo.visible) debajo.el.classList.remove('ve') }
++  }
++}
++export const nombreDe = (a) => (a?.querySelector('span')?.textContent || a?.textContent || '').replace(/\d+\+?$/, '').trim()
++
++// ── La app de verdad ──
++async function arrancar(win) {
++  const doc = win.document
++  const marco = new Marco({ win, escenario: doc.getElementById('escenario') })
++  win.PokeDocMarco = marco
++  marco.empezar('/')
++  // Lo que no hace falta para la primera pantalla, después.
++  const app = await import('./app-nativa.js')
++  app.montarAppDelMarco(marco, win)
++  // Entrar o salir se ve en la sesión guardada: el aviso llega a las demás páginas del
++  // mismo origen, también a esta.
++  const quien = (v) => { try { return JSON.parse(v)?.user?.id || null } catch { return null } }
++  win.addEventListener('storage', (e) => {
++    if (e.key && /^sb-.*-auth-token$/.test(e.key) && quien(e.oldValue) !== quien(e.newValue)) marco.cambioDeCuenta()
++  })
++}
++if (typeof document !== 'undefined' && document.documentElement.classList.contains('marco')) void arrancar(window)
+diff --git a/js/app-movimiento.js b/js/app-movimiento.js
+index 8a453d44..cb265c41 100644
+--- a/js/app-movimiento.js
++++ b/js/app-movimiento.js
+@@ -73,7 +73,9 @@ export function ocupaLaPantalla(caja, ancho, alto) {
+ }
+ export function montarGestoDeVolver(win = window) {
+   const doc = win.document
+-  const nativo = plugin('PokeDoc', win)
++  // En el marco (1628) no hay gesto del sistema que apagar: la tarjeta la lleva el dedo.
++  const marco = (() => { try { return win.frameElement?.__tj?.marco || null } catch { return null } })()
++  const nativo = marco ? null : plugin('PokeDoc', win)
+   let activo = true
+   const poner = () => {
+     const toca = !doc.querySelector('dialog[open]')
+@@ -92,6 +94,11 @@ export function montarGestoDeVolver(win = window) {
+     g = null
+     if (e.touches.length !== 1 || t.clientX > BORDE) return
+     const d = e.target.closest?.('dialog[open]')
++    if (!d && marco) {
++      if (doc.querySelector('dialog[open]') || dentroDeFilaLateral(e.target, win)) return
++      g = { marco: true, x: t.clientX, y: t.clientY, t: e.timeStamp, tira: false }
++      return
++    }
+     // Sin nada abierto, el gesto es del sistema, que ya lo anima: la página que
+     // vuelve no lo repite (CLASE_MOVIL).
+     if (!d) { guardar(win, 'pd-app-paso', 'borde'); win.setTimeout(() => { try { if (win.sessionStorage.getItem('pd-app-paso') === 'borde') win.sessionStorage.removeItem('pd-app-paso') } catch {} }, 2500); return }
+@@ -108,9 +115,11 @@ export function montarGestoDeVolver(win = window) {
+       if (Math.abs(dy) > 10 && Math.abs(dy) >= dx) { g = null; return }
+       if (dx < 8) return
+       g.tira = true
+-      g.d.style.animation = 'none'
+-      g.d.style.transition = 'none'
++      if (g.d) { g.d.style.animation = 'none'; g.d.style.transition = 'none' }
++      // Con algo que deshacer dentro (una expansión abierta), se deshace al soltar.
++      else g.lleva = !win.frameElement.__tj.historial.length && marco.arrastrar(dx)
+     }
++    if (g.marco) { if (g.lleva) marco.arrastrar(dx); return }
+     g.d.style.transform = `translateX(${Math.max(0, Math.round(dx))}px)`
+   }, { capture: true, passive: true })
+   const soltar = (e) => {
+@@ -120,6 +129,11 @@ export function montarGestoDeVolver(win = window) {
+     e.stopPropagation()
+     const t = e.changedTouches?.[0]
+     const si = e.type === 'touchend' && t && tocaVolver({ dx: t.clientX - x.x, dy: t.clientY - x.y, ancho: win.innerWidth, ms: e.timeStamp - x.t })
++    if (x.marco) {
++      if (x.lleva) void marco.soltarArrastre(t ? t.clientX - x.x : 0, Boolean(si))
++      else if (si) marco.volver()
++      return
++    }
+     x.d.style.transition = 'transform 0.26s cubic-bezier(0.32, 0.72, 0, 1)'
+     x.d.style.transform = si ? 'translateX(100%)' : 'translateX(0)'
+     win.setTimeout(() => {
+@@ -187,9 +201,13 @@ function montarSalirDeEntrar(win) {
+ }
+ 
+ export function montarMovimiento(win = window) {
+-  montarSecciones(win)
++  let enMarco = false
++  try { enMarco = Boolean(win.frameElement?.__tj) } catch {}
+   montarTeclado(win)
+-  montarVuelta(win)
++  if (!enMarco) {
++    montarSecciones(win)
++    montarVuelta(win)
++  }
+   montarFlecha(win)
+   montarSalirDeEntrar(win)
+   if (win.Capacitor?.getPlatform?.() === 'ios') montarGestoDeVolver(win)
+diff --git a/js/app-nativa.js b/js/app-nativa.js
+index c47942cc..7e320f95 100644
+--- a/js/app-nativa.js
++++ b/js/app-nativa.js
+@@ -67,7 +67,7 @@ export async function entrarConGoogleEnLaApp(supabase, { volver = '/index.html',
+   return { error: null }
+ }
+ 
+-async function recibirVuelta(url, win) {
++async function recibirVuelta(url, win, ir) {
+   const sesion = sesionDeLaVuelta(url)
+   if (!sesion) return false
+   plugin('Browser', win)?.close?.().catch?.(() => {})
+@@ -82,7 +82,7 @@ async function recibirVuelta(url, win) {
+     showToast('No se ha podido entrar con Google. Prueba otra vez.', 'error')
+     return true
+   }
+-  win.location.href = volver
++  ir(volver, true)
+   return true
+ }
+ 
+@@ -123,13 +123,13 @@ export function hayQueAtender(url, { porAviso, win = window, ahoraMs = Date.now(
+   try { win.sessionStorage.setItem(ATENDIDA, JSON.stringify({ url, t: ahoraMs })) } catch {}
+   return true
+ }
+-function alAbrirDireccion(url, win, porAviso) {
++function alAbrirDireccion(url, win, porAviso, ir = (u) => irA(u, win)) {
+   if (!url || !hayQueAtender(url, { porAviso, win })) return
+-  if (url.startsWith(VUELTA_DE_ENTRAR)) return void recibirVuelta(url, win)
++  if (url.startsWith(VUELTA_DE_ENTRAR)) return void recibirVuelta(url, win, ir)
+   try {
+     const u = new URL(url)
+     if (!esDePokeDoc(u, win)) return
+-    if (`${u.pathname}${u.search}${u.hash}` !== `${win.location.pathname}${win.location.search}${win.location.hash}`) irA(url, win)
++    if (`${u.pathname}${u.search}${u.hash}` !== `${win.location.pathname}${win.location.search}${win.location.hash}`) ir(`${u.pathname}${u.search}${u.hash}`)
+   } catch {}
+ }
+ 
+@@ -255,6 +255,7 @@ function montarTituloGrande(win) {
+     main.prepend(grande)
+     // A la altura de lo que lleva debajo: cada página tiene su margen.
+     const alinear = () => {
++      if (!grande?.isConnected) return
+       // Se baja por lo que solo agrupa hasta lo primero que se ve: un texto o
+       // algo con fondo o borde propio.
+       const seVe = (x) => x !== grande && x.offsetHeight > 0 && x.offsetWidth > 0
+@@ -494,21 +495,87 @@ function quitarArranque(win) {
+   win.setTimeout(quitar, 600)
+ }
+ 
++// La tarjeta del marco en la que vive esta página (1628), o null si va suelta.
++const tarjetaDe = (win) => { try { return win.frameElement?.__tj || null } catch { return null } }
++
++// LO DEL MARCO (1628, js/app-marco.js): lo que pasa una vez por arranque de la app y no
++// en cada pantalla.
++export function montarAppDelMarco(marco, win = window) {
++  const doc = win.document
++  const raiz = doc.documentElement
++  raiz.dataset.app = plataforma(win)
++  // Los márgenes de la hora y de la rayita, medidos aquí (en un iframe valen 0) y
++  // repartidos. Con una vista web de Android antigua llegan por la variable que pone
++  // Capacitor.
++  const sonda = doc.createElement('div')
++  sonda.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)'
++  doc.body.append(sonda)
++  const todas = () => [...marco.pestanas.values()].flatMap((p) => [...p.raices.values(), ...p.pila])
++  const enCadaUna = (f) => { for (const t of todas()) try { f(t.f.contentDocument.documentElement, t) } catch {} }
++  const medir = () => {
++    const c = win.getComputedStyle(sonda)
++    const r = win.getComputedStyle(raiz)
++    const m = {}
++    for (const l of ['top', 'right', 'bottom', 'left']) m[l] = Math.round(Math.max(parseFloat(c.getPropertyValue(`padding-${l}`)) || 0, parseFloat(r.getPropertyValue(`--safe-area-inset-${l}`)) || 0))
++    marco.margenes = m
++    raiz.style.setProperty('--arriba', `${m.top}px`)
++    enCadaUna((h) => { for (const l in m) h.style.setProperty(`--sa-${l}`, `${m[l]}px`) })
++  }
++  medir()
++  win.addEventListener('resize', medir)
++  for (const ms of [300, 1200, 3000]) win.setTimeout(medir, ms)
++
++  const app = plugin('App', win)
++  app?.addListener?.('backButton', () => {
++    const t = marco.tarjeta
++    try { if (cerrarLoAbierto(t.f.contentDocument)) return } catch {}
++    if (marco.volver() === false) (app.minimizeApp ? app.minimizeApp() : app.exitApp())
++  })
++  const ir = (u, deCero) => (deCero ? marco.reiniciar(u) : marco.abrir(u))
++  app?.addListener?.('appUrlOpen', ({ url }) => alAbrirDireccion(url, win, true, ir))
++  void marco.cuandoLista(marco.tarjeta).then(() => {
++    quitarArranque(win)
++    app?.getLaunchUrl?.().then((r) => alAbrirDireccion(r?.url, win, false, ir)).catch?.(() => {})
++  })
++  // El gesto del sistema vuelve de PÁGINA y aquí solo hay una: el de la app lo hace
++  // app-movimiento.js, con la pantalla de debajo a la vista.
++  plugin('PokeDoc', win)?.gestoDeVolver?.({ activo: false })?.catch?.(() => {})
++  montarActualizaciones(win)
++  // Al volver al cabo de un rato: lo nuevo que se bajara y los datos de ahora.
++  let fuera = 0
++  doc.addEventListener('visibilitychange', () => {
++    if (doc.hidden) { fuera = Date.now(); return }
++    const rato = fuera ? Date.now() - fuera : 0
++    fuera = 0
++    if (rato < 10 * 60 * 1000 || win.navigator.onLine === false) return
++    for (const t of todas()) t.sucia = true
++    void marco.renovar(marco.tarjeta)
++  })
++  // El tema se cambia en una pantalla y es de todas.
++  win.addEventListener('storage', (e) => {
++    if (e.key !== 'pokedoc-theme' || !e.newValue) return
++    raiz.dataset.theme = e.newValue
++    enCadaUna((h) => { h.dataset.theme = e.newValue })
++  })
++}
++
+ export function montarApp({ win = window } = {}) {
+   if (!enLaApp(win)) return false
+   const raiz = win.document.documentElement
+   raiz.classList.add('en-app')
+   raiz.dataset.app = plataforma(win)
+-  montarAtras(win)
++  // Dentro del marco (1628), lo de «una vez por arranque» es suyo: montarAppDelMarco.
++  const suelta = !tarjetaDe(win)
++  if (suelta) montarAtras(win)
+   montarEnlacesDeFuera(win)
+   montarBarraDeArriba(win)
+   montarTituloGrande(win)
+   montarVibracion(win)
+   montarCompartir(win)
+-  montarActualizaciones(win)
++  if (suelta) montarActualizaciones(win)
+   montarSinConexion(win)
+   montarMovimiento(win)
+-  quitarArranque(win)
++  if (suelta) quitarArranque(win)
+   if (plataforma(win) === 'ios') montarFotosEnIOS(win)
+   // El worker de la web no pinta nada dentro de la app (y uno viejo, de cuando
+   // la app abría pokedoc.es por internet, serviría páginas viejas): fuera.
+@@ -520,7 +587,7 @@ export function montarApp({ win = window } = {}) {
+     l.href = '/css/app-nativa.css'
+     win.document.head.append(l)
+   }
+-  const app = plugin('App', win)
++  const app = suelta ? plugin('App', win) : null
+   app?.addListener?.('appUrlOpen', ({ url }) => alAbrirDireccion(url, win, true))
+   // Si la app se abrió en frío desde un enlace o desde la vuelta de Google.
+   app?.getLaunchUrl?.().then((r) => { alAbrirDireccion(r?.url, win, false) }).catch?.(() => {})
+diff --git a/js/app-temprano.js b/js/app-temprano.js
+index f61065f4..7937b0d0 100644
+--- a/js/app-temprano.js
++++ b/js/app-temprano.js
+@@ -10,6 +10,11 @@
+ ;(function (win) {
+   var WEB = 'https://pokedoc.es'
+   var HOST = 'pokedoc.es'
++  // DENTRO DEL MARCO (1628, js/app-marco.js) la pantalla es un iframe: el puente con el
++  // móvil solo existe en la página de fuera, así que se usa el suyo.
++  var tj = null
++  try { tj = (win.frameElement && win.frameElement.__tj) || null } catch (e) {}
++  if (tj) win.Capacitor = win.parent.Capacitor
+   var cap = win.Capacitor
+   if (!cap || !cap.isNativePlatform || !cap.isNativePlatform()) return
+   var original = win.fetch.bind(win)
+@@ -49,12 +54,16 @@
+   // ── SIN CONEXIÓN: lo último que cargó ──
+   // La web va dentro de la app, pero los datos no: sin cobertura cada pantalla
+   // salía con un error. Se guarda la última respuesta de cada LECTURA a la base
+-  // (GET a /rest/v1/), por persona, y solo se usa si la red falla. Nada de lo que
+-  // escribe ni de las funciones de la base (POST): repetir una respuesta vieja de
+-  // «añade esto» sería mentir. Mi colección tiene además la suya (745, sin-red.js).
++  // (GET a /rest/v1/ y las funciones que solo leen, LEEN), por persona. Nada de lo que
++  // escribe: repetir una respuesta vieja de «añade esto» sería mentir. Mi colección tiene además la suya (745, sin-red.js).
+   var BD = 'pokedoc-app'
+-  var TOPE = 500 * 1024
+-  var CUANTAS = 300
++  var TOPE = 1500 * 1024
++  var CUANTAS = 400
++  // Las funciones de la base que solo LEEN (van por POST): también se guardan. Con
++  // nombre y apellidos: una que cuente o apunte algo no puede repetirse de memoria.
++  var LEEN = /^(portada_\w+|foro_resumen|cambios_de|coleccion_por_set|carpetas_resumen|cifras_de_cursos|coleccion_quien_la_tiene(_todos)?|coleccion_seguidos_y_mis_deseos|ficha_de_persona|idiomas_de_set|intercambios_\w+|mercado_\w+|meta_resumen|pokedex_resumen|productos_por_expansion|reputacion_de|sobre_cifras|tiendas_(agenda|con_la_carta|con_mis_deseos|que_tienen|recien)|eventos_lista|evento_(lista|ficha|cruces)|retos_comunidad|course_leaderboard|logros_reparto|guide_author_stats|forum_poll_resultados)$/
++  var CATALOGO = /\/rest\/v1\/(tcg_sets|tcg_cards)$|^\/\.netlify\/functions\/(sets|cartas-set)$/
++  var FUNCIONES = /^\/\.netlify\/functions\/(sets|cartas-set|cambio|tcggo-historial|tcggo-versiones-ahora|tcggo-ventas-gradeadas)$/
+   var bd = null
+   function abrir() {
+     return (bd = bd || new Promise(function (ok) {
+@@ -103,11 +112,46 @@
+       })
+     }).catch(function () {})
+   }
+-  async function conCopia(entrada, opciones, url) {
++  function deCopia(c) {
++    var h = { 'content-type': c.tipo || 'application/json' }
++    if (c.rango) h['content-range'] = c.rango
++    return new win.Response(c.cuerpo, { status: 200, headers: h })
++  }
++  // ENSEÑAR YA LO DE LA ÚLTIMA VEZ (1628). Una pantalla que ya habías visto se pinta con
++  // lo que tenía, al momento, y a la vez se pregunta: si ha cambiado algo de verdad, el
++  // marco la renueva por detrás. Solo mientras la pantalla está naciendo y sin haber
++  // tocado nada, y nunca con algo guardado antes de lo último que escribiste tú.
++  var naci = Date.now()
++  var toco = false
++  // Cuándo se ha tocado esta pantalla: lo que se guarda solo al abrirla (la racha, los
++  // avisos leídos) no es algo que hayas hecho tú.
++  var tocado = 0
++  if (tj) win.addEventListener('pointerdown', function () { toco = true; tocado = Date.now() }, { capture: true, passive: true })
++  var SIN_COPIA = /^\/(mensajes|torneo|torneos|tienda|auth|onboarding|ajustes|curso|laboratorio|constructor|repeticiones|evento)(\/|\.html|$)/
++  var naciendo = function () { return tj && !tj.fresca && !toco && Date.now() - naci < 8000 && !SIN_COPIA.test(win.location.pathname) }
++  // Lo que cambia solo (visitas, última vez) no es motivo para repintar.
++  var loQueImporta = function (t) { return t.replace(/"(\w*(views?|visitas|lecturas|vistas)\w*|updated_at|last_seen\w*|ultima_vez\w*|en_linea\w*|checked_at|tcggo_updated|tp_updated|dado_en|ahora)":("[^"]*"|[^,}\]]*)/g, '') }
++  async function conCopia(entrada, opciones, url, pedir) {
++    pedir = pedir || function () { return original(entrada, opciones) }
+     var cabeceras = new win.Headers(opciones.headers || (typeof entrada === 'object' && entrada.headers) || {})
+-    var clave = claveDe(url, cabeceras)
++    var clave = claveDe(url, cabeceras) + (typeof opciones.body === 'string' ? '|' + opciones.body : '')
++    // El catálogo (expansiones y cartas) es de todos y casi no cambia: lo que ya se abrió
++    // una vez sale siempre de la copia, que se pone al día por detrás.
++    var catalogo = CATALOGO.test(url.pathname)
++    if (catalogo || naciendo()) {
++      var ya = await enBD('readonly', function (s) { return s.get(clave) })
++      if (ya && (catalogo || ya.en > tj.marco.escribio) && Date.now() - ya.en < 7 * 864e5) {
++        pedir().then(async function (r) {
++          if (!r.ok) return
++          var cuerpo = await r.clone().text()
++          guardar(clave, r)
++          if (!catalogo && loQueImporta(cuerpo) !== loQueImporta(ya.cuerpo)) tj.marco.hayOtra(tj)
++        }).catch(function () { win.dispatchEvent(new win.CustomEvent('pd-copia', { detail: { en: ya.en } })) })
++        return deCopia(ya)
++      }
++    }
+     try {
+-      var r = await original(entrada, opciones)
++      var r = await pedir()
+       if (r.ok) guardar(clave, r.clone())
+       return r
+     } catch (err) {
+@@ -116,24 +160,135 @@
+       var c = await enBD('readonly', function (s) { return s.get(clave) })
+       if (!c) throw err
+       win.dispatchEvent(new win.CustomEvent('pd-copia', { detail: { en: c.en } }))
+-      var h = { 'content-type': c.tipo || 'application/json' }
+-      if (c.rango) h['content-range'] = c.rango
+-      return new win.Response(c.cuerpo, { status: 200, headers: h })
++      return deCopia(c)
+     }
+   }
+ 
++  // ── UNA PANTALLA DEL MARCO ──
++  // La página no sabe que vive en una tarjeta: se le cambian las cuatro cosas que
++  // haría distinto. Va aquí y no en un módulo porque tiene que estar antes de que la
++  // página abra, vuelva o pregunte si se la ve.
++  if (tj) (function () {
++    var marco = tj.marco
++    var doc = win.document
++    var raiz = doc.documentElement
++    raiz.classList.add('en-marco')
++    // Los márgenes de la hora y de la rayita: dentro de un iframe valen siempre 0.
++    var margenes = marco.margenes || {}
++    for (var lado in margenes) raiz.style.setProperty('--sa-' + lado, margenes[lado] + 'px')
++    // ¿Se la ve? Preparada por detrás es lo mismo que «prerender» en Chrome, y la web ya
++    // sabe estarse quieta ahí: ni cuenta visitas ni escribe hasta que se abre (985).
++    var pon = function (k, f) { Object.defineProperty(doc, k, { configurable: true, get: f }) }
++    pon('hidden', function () { return !tj.visible || win.parent.document.hidden })
++    pon('visibilityState', function () { return doc.hidden ? 'hidden' : 'visible' })
++    pon('prerendering', function () { return tj.preparada === true })
++    win.parent.document.addEventListener('visibilitychange', function () { if (tj.visible && !tj.quitada) doc.dispatchEvent(new win.Event('visibilitychange')) })
++    // El historial es de la tarjeta: «atrás» deshace lo de esta pantalla (un filtro, una
++    // expansión) y, si no queda nada, saca la tarjeta.
++    var h = win.history
++    var poner = h.replaceState.bind(h)
++    h.pushState = function (estado, titulo, url) {
++      tj.historial.push({ url: win.location.href, estado: h.state, y: Math.round(win.scrollY) })
++      poner(estado, '', url == null ? win.location.href : url)
++    }
++    h.back = function () { if (tj.visible) marco.volver() }
++    h.go = function (n) { if (n === 0) win.location.reload(); else if (n < 0 && tj.visible) marco.volver() }
++    Object.defineProperty(h, 'length', { configurable: true, get: function () { return 1 + tj.historial.length + (marco.aqui && marco.aqui.pila.length ? 1 : 0) + marco.recorrido.length } })
++    win.__retroceder = function (p) {
++      poner(p.estado, '', p.url)
++      win.dispatchEvent(new win.PopStateEvent('popstate', { state: p.estado }))
++      // La lista se repinta después: se insiste hasta que mida lo que medía.
++      var veces = 0
++      var subir = function () {
++        if (raiz.scrollHeight - win.innerHeight >= p.y - 4) return win.scrollTo({ top: p.y, behavior: 'instant' })
++        if (++veces < 15) win.setTimeout(subir, 100)
++      }
++      subir()
++    }
++    // Ir a otra página no se lleva esta: la abre el marco. Con la Navigation API se ve
++    // también el location.href del código; sin ella (iPhone antes de iOS 26), los enlaces.
++    var dentro = function (u) { return u.origin === win.location.origin && !/^\/(admin|\.netlify)(\/|$)|\.(pdf|zip|xml|csv|txt|apk)$/i.test(u.pathname) }
++    if (win.navigation && win.navigation.addEventListener) {
++      win.navigation.addEventListener('navigate', function (e) {
++        if (!tj.visible || !e.cancelable || e.hashChange || e.downloadRequest !== null || e.formData || e.navigationType !== 'push' || e.destination.sameDocument) return
++        var u = new URL(e.destination.url)
++        if (!dentro(u)) return
++        e.preventDefault()
++        marco.abrir(u.href, tj)
++      })
++    } else {
++      win.addEventListener('click', function (e) {
++        var a = e.target.closest && e.target.closest('a[href]')
++        if (!a || e.defaultPrevented || e.button || a.target === '_blank' || a.hasAttribute('download')) return
++        var u = new URL(a.href, win.location.href)
++        if (!dentro(u) || (u.pathname === win.location.pathname && u.search === win.location.search && u.hash)) return
++        e.preventDefault()
++        marco.abrir(u.href, tj)
++      })
++      // Y si el código se la ha llevado por su cuenta, «atrás» vuelve a la de antes.
++      if (tj.cargas && tj.ultima && tj.ultima !== win.location.href) tj.historial.push({ url: tj.ultima, dura: true, y: 0 })
++    }
++    win.addEventListener('pagehide', function () { tj.ultima = win.location.href })
++    // Tocar una sección de la barra: antes que nadie (barra-movil.js la marcaría y se iría).
++    win.addEventListener('click', function (e) {
++      var a = e.target.closest && e.target.closest('.bm > a[href]')
++      if (!a || a.dataset.ver) return
++      var nombre = (a.querySelector('span') || a).textContent.replace(/\d+\+?$/, '').trim()
++      if (nombre === marco.activa && !marco.aqui.pila.length) return
++      e.preventDefault()
++      e.stopImmediatePropagation()
++      marco.abrir(a.href, tj, { forma: 'pestana', nombre: nombre })
++    }, true)
++    var dedo = 0
++    win.addEventListener('touchstart', function (e) {
++      marco.tocan()
++      win.clearTimeout(dedo)
++      var a = tj.visible && e.touches.length === 1 && e.target.closest && e.target.closest('a[href]')
++      if (!a || a.closest('.bm') || a.target === '_blank' || a.hasAttribute('download') || a.dataset.carta) return
++      var u = new URL(a.href, win.location.href)
++      if (dentro(u) && u.pathname !== win.location.pathname && !/^\/auth/.test(u.pathname)) dedo = win.setTimeout(function () { marco.calentar(u.href) }, 45)
++    }, { capture: true, passive: true })
++    win.addEventListener('touchmove', function () { if (dedo) { win.clearTimeout(dedo); dedo = 0; if (marco.tibia) marco.enfriar() } }, { capture: true, passive: true })
++    win.addEventListener('scroll', function () { if (tj.visible) marco.tocan() }, { capture: true, passive: true })
++    // La sección marcada abajo es en la que estás, aunque lo abierto sea de otra (una guía
++    // desde Inicio).
++    var marcar = function () {
++      doc.querySelectorAll('.bm > a[href]').forEach(function (a) {
++        var n = (a.querySelector('span') || a).textContent.replace(/\d+\+?$/, '').trim()
++        if (a.dataset.ver || !marco.aqui) return
++        var si = n === (tj.de || marco.activa)
++        if (si !== a.hasAttribute('aria-current')) { if (si) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current') }
++      })
++    }
++    tj.marcar = marcar
++    // «Ya se ve algo»: en cuanto está el HTML y se ha pintado una vez.
++    var lista = function () { marcar(); win.setTimeout(marcar, 700); var ya = function () { marco.estaLista(tj) }; win.requestAnimationFrame(function () { win.requestAnimationFrame(ya) }); win.setTimeout(ya, 120) }
++    if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', lista)
++    else lista()
++  })()
++
+   var ios = cap.getPlatform && cap.getPlatform() === 'ios'
+   win.fetch = async function (entrada, opciones) {
+     opciones = opciones || {}
+     var url
+     try { url = new URL(typeof entrada === 'string' ? entrada : entrada.url || String(entrada), win.location.href) } catch (e) { return original(entrada, opciones) }
+-    if (ios && url.hostname === HOST && cap.Plugins.CapacitorHttp && esDeRed(url.pathname, await rutasDeRed())) return porLaRed(url, entrada, opciones)
++    if (ios && url.hostname === HOST && cap.Plugins.CapacitorHttp && esDeRed(url.pathname, await rutasDeRed())) {
++      var porRed = function () { return porLaRed(url, entrada, opciones) }
++      return FUNCIONES.test(url.pathname) && !opciones.body ? conCopia(entrada, opciones, url, porRed) : porRed()
++    }
+     var metodo = String(opciones.method || (typeof entrada === 'object' && entrada.method) || 'GET').toUpperCase()
+-    if (metodo === 'GET' && /\.supabase\.co$/.test(url.hostname) && url.pathname.indexOf('/rest/v1/') === 0) return conCopia(entrada, opciones, url)
+-    return original(entrada, opciones)
++    if (metodo === 'GET' && url.origin === win.location.origin && FUNCIONES.test(url.pathname)) return conCopia(entrada, opciones, url)
++    var deLaBase = /\.supabase\.co$/.test(url.hostname) && url.pathname.indexOf('/rest/v1/') === 0
++    var rpc = deLaBase && metodo === 'POST' && url.pathname.match(/\/rpc\/([a-z0-9_]+)$/)
++    if (deLaBase && (metodo === 'GET' || (rpc && LEEN.test(rpc[1]) && typeof opciones.body === 'string'))) return conCopia(entrada, opciones, url)
++    var r = await original(entrada, opciones)
++    // Algo que has hecho tú aquí deja viejas a las demás pantallas vivas (1628).
++    if (tj && deLaBase && r.ok && Date.now() - tocado < 8000 && win.parent.PokeDocMarco && win.parent.PokeDocMarco.ensucia(metodo, url.pathname)) tj.marco.ensuciar(tj)
++    return r
+   }
+ 
+   win.PokeDocApp = {
++    retroceder: function (p) { win.__retroceder(p) },
+     esDeRed: esDeRed,
+     // Al cerrar sesión (olvidarCopias, sin-red.js): lo de esta persona, fuera del móvil.
+     olvidar: function () { return enBD('readwrite', function (s) { s.clear() }) },
+diff --git a/js/progreso.js b/js/progreso.js
+index 5fd0eeb8..348c0691 100644
+--- a/js/progreso.js
++++ b/js/progreso.js
+@@ -41,6 +41,9 @@ export const MS_DE_RENDICION = 6000
+ 
+ export function montarProgreso({ doc = document, win = window } = {}) {
+   if (doc.querySelector('.progreso-pagina')) return null
++  // En el marco de la app (1628) esta página no se va al tocar un enlace: la barra se
++  // quedaría puesta al volver.
++  try { if (win.frameElement?.__tj) return null } catch {}
+   const barra = doc.createElement('div')
+   barra.className = 'progreso-pagina'
+   barra.setAttribute('aria-hidden', 'true')
+diff --git a/normas/interfaz.md b/normas/interfaz.md
+index 8eb2ed30..e5fde69c 100644
+--- a/normas/interfaz.md
++++ b/normas/interfaz.md
+@@ -690,4 +690,12 @@
+   propia animación, que no use `transition` en `transform`. (12, 1626) Lo que tenga que estar antes
+   de la primera petición de la página va en `js/app-temprano.js`, no en app-nativa.js, que llega
+   tarde.
++  (13, 1628) EN LA APP CADA PANTALLA ES UN IFRAME que sigue vivo cuando no se ve (`js/app-marco.js`).
++  Al escribir una página: (a) nada de `window.top` ni de contar con que «al irse se limpia»: si se
++  toca un enlace, la página se queda; un botón que se apaga antes de un `location.href` se queda
++  apagado al volver; (b) lo que se repite solo (temporizadores, sondeos) mira `document.hidden`; (c)
++  lo que cuente una visita espera a `prerenderingchange`, como en Chrome (985); (d) los márgenes de
++  la pantalla, con `var(--sa-top, env(safe-area-inset-top, 0px))`, que en un iframe `env` vale 0;
++  (e) una rpc nueva que SOLO lee va a `LEEN` de app-temprano.js para que se vea al momento y sin
++  conexión; una tabla que se escribe sola, a la lista de `ensucia`.
+ 
 -- 
 2.43.0
 

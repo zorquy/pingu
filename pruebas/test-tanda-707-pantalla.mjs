@@ -24,7 +24,7 @@ console.log('── 708. Las páginas, de fuente ──')
   const paginas = readdirSync(RAIZ).filter((f) => f.endsWith('.html')).concat(readdirSync(`${RAIZ}/admin`).filter((f) => f.endsWith('.html')).map((f) => `admin/${f}`))
   const sinCover = paginas.filter((p) => !/<meta name="viewport" content="width=device-width, initial-scale=1\.0, viewport-fit=cover"/.test(readFileSync(`${RAIZ}/${p}`, 'utf8')))
   check(`las ${paginas.length} páginas llevan viewport-fit=cover`, paginas.length > 40 && sinCover.length === 0, sinCover.join(', '))
-  check('la barra de arriba reserva el hueco de la muesca', /\.navbar \{[^}]*padding-top: env\(safe-area-inset-top\)/s.test(readFileSync(`${RAIZ}/css/style.css`, 'utf8')))
+  check('la barra de arriba reserva el hueco de la muesca', /\.navbar \{[^}]*padding-top: (?:var\(--sa-top, )?env\(safe-area-inset-top\)/s.test(readFileSync(`${RAIZ}/css/style.css`, 'utf8')))
 }
 
 const browser = await chromium.launch()

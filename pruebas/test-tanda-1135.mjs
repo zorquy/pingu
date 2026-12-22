@@ -28,7 +28,7 @@ for (const f of hojas) {
   const s = readFileSync(`${RAIZ}/css/${f}`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
   for (const m of s.matchAll(/--seguro-abajo\s*:\s*([^;]+);/g)) {
     definiciones++
-    check(`--seguro-abajo lleva tope (${f})`, /^min\(\s*env\(safe-area-inset-bottom[^)]*\)\s*,\s*(\d+)px\s*\)$/.test(m[1].trim()) && Number(m[1].match(/(\d+)px\s*\)$/)?.[1]) <= 48, m[1])
+    check(`--seguro-abajo lleva tope (${f})`, /^min\(\s*(?:var\(--sa-bottom, )?env\(safe-area-inset-bottom[^)]*\)\)?\s*,\s*(\d+)px\s*\)$/.test(m[1].trim()) && Number(m[1].match(/(\d+)px\s*\)$/)?.[1]) <= 48, m[1])
   }
   const sinToken = s.replace(/--seguro-abajo\s*:[^;]+;/g, '')
   if (/env\(\s*safe-area-inset-bottom/.test(sinToken)) crudas.push(f)
