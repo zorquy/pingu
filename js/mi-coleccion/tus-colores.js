@@ -162,7 +162,7 @@ async function hacerAlbum() {
     const { crearBinderCon } = await import('./albumes.js')
     const creada = await crearBinderCon({ nombre, descripcion: elegido === 'todos' ? 'Mis ilustraciones, en hojas que comparten colores.' : APARTE.includes(elegido) ? `Mis ilustraciones ${NOMBRE[elegido].toLowerCase()}.` : `Mis ilustraciones de color ${NOMBRE[elegido].toLowerCase()}.`, ids: orden.map((f) => f.carta.id), abrirlo: false })
     showToast(`Binder «${nombre}» creado con ${orden.length} ${orden.length === 1 ? 'carta' : 'cartas'}.`, 'success')
-    location.assign(`/mi-coleccion?ver=carpetas&album=${encodeURIComponent(creada.id)}`)
+    location.assign(`/mi-coleccion?ver=carpetas&album=${encodeURIComponent(creada.id)}${document.documentElement.classList.contains('en-app') ? '&parte=1' : ''}`)
   } catch (err) {
     showToast(err.message || 'No se ha podido crear el álbum.', 'error')
     if (b) b.disabled = false

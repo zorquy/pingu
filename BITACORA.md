@@ -4,6 +4,20 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-22 (891) — PINGU-Claude (1654 — app: el álbum a pantalla completa, Quiero y Doy de dos en dos y tus ilustradores)
+
+**Hecho (solo en la app)**, de la propuesta «De puertas adentro». **Un álbum abierto** es una pantalla suya, con su «‹»: el
+nombre, «10 de 12 · te faltan 2, unos 11,50 €» y la página del álbum a todo lo ancho, que se pasa arrastrándola. Abajo, en
+el sitio de la burbuja, Añadir, Sugerir, Ordenar y «Más», con lo demás en una hoja. **Quiero y Doy**: arriba cuántas tienes
+a tu alcance, las cartas de dos en dos y encima «La da Misty» o «La buscan 3». **Tus ilustradores**: cada uno con tres
+cartas suyas, y la fila entera lleva a sus cartas. **Tus colores**, a lo ancho y sin cajas.
+
+**Ficheros**: js/app-album.js y js/app-deseos.js (nuevos), js/app-pantallas.js, js/mi-coleccion.js, js/mi-coleccion/albumes.js,
+js/mi-coleccion/deseos.js, js/mi-coleccion/tus-ilustradores.js, js/mi-coleccion/tus-colores.js, css/app-nativa.css,
+normas/interfaz.md. En la web no cambia nada.
+
+**En curso**: la 1655 (crear torneo, tema nuevo y avisos) y la 1656 (bienvenida y modo evento).
+
 ## 2026-12-23 (890) — PINGU-Claude (1653 — App: la ficha sencilla, las pestañas con icono y el modo ligero)
 
 **Hecho (solo en la app)**, de lo que pidió PINGU probando el APK 14 en su Motorola. **La ficha de una carta**, sencilla otra

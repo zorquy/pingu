@@ -748,7 +748,7 @@ function pintarQuiero() {
   }
   caja.classList.toggle('mc-quiero-marcando', marcando)
   caja.innerHTML = n
-    ? `<div class="mc-mercado-rejilla mc-deseos-rejilla" id="mcQuieroRejilla">${rejillaPorTramos('quiero', visibles, ({ g }) => mercadoDeCarta(g.card_id), ({ g, precio }) => deseoHtml(g, precio))}</div>
+    ? `<div class="mc-mercado-rejilla mc-deseos-rejilla" id="mcQuieroRejilla" data-n="${n}" data-con="${conAlguien ?? ''}" data-suma="${conPrecio.length ? escapeHtml(euros(suma)) : ''}">${rejillaPorTramos('quiero', visibles, ({ g }) => mercadoDeCarta(g.card_id), ({ g, precio }) => deseoHtml(g, precio))}</div>
        <p class="mc-quiero-cifra" id="mcQuieroCifra"><b>${n.toLocaleString('es-ES', { useGrouping: 'always' })}</b> ${n === 1 ? 'carta' : 'cartas'}${conPrecio.length ? ` · unos <b>${escapeHtml(euros(suma))}</b>` : ''}${conPrecio.length && sinPrecio ? ` <small>(${sinPrecio} sin precio)</small>` : ''}</p>
        ${visibles.length ? '' : `<p class="subtext">${quieroFiltro === 'dan' ? 'Nadie da todavía ninguna de estas.' : 'Todas estas las da alguien.'}</p>`}
        <p class="subtext mc-quiero-nota">${lista ? 'Esta lista la ves solo tú; las cartas siguen en «La quiero», que la ve todo el mundo.' : 'Tu lista la ve todo el mundo: es lo que hace que alguien te escriba. Quítala tocando el corazón.'}</p>`
@@ -1139,7 +1139,7 @@ async function pintarDoy() {
       <button type="button" class="mc-chip-mando mc-quiero-menu" id="mcDoyMenu" aria-label="Más: compartir, modo evento" aria-haspopup="dialog"><span aria-hidden="true">⋯</span></button>
       ${buscan ? `<button type="button" class="mc-boton-filtro${doyFiltro !== 'todas' ? ' mc-filtros-puestos' : ''}" id="mcDoyFiltros" aria-haspopup="dialog">${icons.checkCircle(18)}<span class="mc-chip-texto">Mostrar</span><span class="mc-filtros-cuenta${doyFiltro !== 'todas' ? '' : ' hidden'}">1</span>${BAJAR}</button>` : ''}
     </div>
-    <div class="mc-mercado-rejilla mc-doy-rejilla${marcandoDoy ? ' mc-doy-marcando' : ''}" id="mcDoyRejilla">${rejillaPorTramos('doy', filas, ({ l, c }) => l.market || c?.market || 'WEST', ({ l, c, precio }) => {
+    <div class="mc-mercado-rejilla mc-doy-rejilla${marcandoDoy ? ' mc-doy-marcando' : ''}" id="mcDoyRejilla" data-n="${todas.length}" data-con="${nBuscan ?? ''}" data-suma="${suma ? escapeHtml(euros(suma)) : ''}">${rejillaPorTramos('doy', filas, ({ l, c }) => l.market || c?.market || 'WEST', ({ l, c, precio }) => {
       const nombre = ctx.nombreDe(c) || l.card_id
       const escaneo = atributosDeEscaneo(cadenaDeEscaneo(c))
       const gente = buscan?.get(l.card_id) || []
@@ -1148,7 +1148,7 @@ async function pintarDoy() {
       return `<article class="mc-merc mc-doy-baldosa${marcadasDoy.has(l.id) ? ' marcada' : ''}" data-doy-linea="${escapeHtml(l.id)}">
         <span class="mc-merc-cabeza"><a class="mc-merc-abrir" href="${c ? escapeHtml(rutaDeCarta(c)) : '#'}"${c ? ` data-carta="${escapeHtml(c.id)}"` : ''} aria-label="${escapeHtml(`Ver ${nombre}`)}">
           <span class="mc-merc-foto"><span class="mc-carta-sinfoto">${escapeHtml(nombre)}</span>${escaneo ? `<img ${escaneo} alt="" width="245" height="342" loading="lazy" />` : ''}${l.variante && l.variante !== 'normal' ? chapaDeVersionHtml(l.variante) : ''}</span>
-        </a>${chapasHtml([gente.length ? `<button type="button" class="mc-chapa-gente mc-deseo-quien" data-deseos-vista="cruces" aria-label="${gente.length === 1 ? 'La busca 1 persona' : `La buscan ${gente.length} personas`}">${mercadoAvatares(gente, 3)}<span class="mc-merc-texto"><span class="mc-merc-largo">${gente.length === 1 ? 'Busca ' : 'Buscan '}</span>${gente.length}</span></button>` : ''])}</span>
+        </a>${chapasHtml([gente.length ? `<button type="button" class="mc-chapa-gente mc-deseo-quien" data-deseos-vista="cruces" data-quien="${escapeHtml(gente[0].display_name || gente[0].username || '')}" aria-label="${gente.length === 1 ? 'La busca 1 persona' : `La buscan ${gente.length} personas`}">${mercadoAvatares(gente, 3)}<span class="mc-merc-texto"><span class="mc-merc-largo">${gente.length === 1 ? 'Busca ' : 'Buscan '}</span>${gente.length}</span></button>` : ''])}</span>
         <button type="button" class="mc-quiero-aviso mc-doy-aviso" data-avisar-doy="${escapeHtml(l.card_id)}" data-idioma="${escapeHtml(l.idioma || 'es')}" aria-label="Avísame si ${escapeHtml(nombre)} cambia de precio" title="Avísame si cambia de precio">${icons.bell(16)}</button>
         <span class="mc-merc-nombre">${escapeHtml(nombre)}</span>
         ${lineaDeSetHtml(c)}
@@ -1387,7 +1387,7 @@ function deseoHtml(g, precio = ctx.precioDeDeseo(g.filas[0])) {
     <span class="mc-merc-cabeza"><a class="mc-merc-abrir" href="${c ? escapeHtml(rutaDeCarta(c)) : '#'}"${c ? ` data-carta="${escapeHtml(c.id)}"` : ''} aria-label="${escapeHtml(`Ver ${nombre}`)}">
       <span class="mc-merc-foto"><span class="mc-carta-sinfoto">${escapeHtml(nombre)}</span>${escaneo ? `<img ${escaneo} alt="" width="245" height="342" loading="lazy" />` : ''}${g.variante ? chapaDeVersionHtml(g.variante) : ''}</span>
     </a>${chapasHtml([
-      dan.length ? `<button type="button" class="mc-chapa-gente mc-deseo-quien" data-ver-quien="${escapeHtml(g.card_id)}" aria-label="${dan.length === 1 ? 'La da 1 persona' : `La dan ${dan.length} personas`}">${mercadoAvatares(dan, 3)}<span class="mc-merc-texto"><span class="mc-merc-largo">${dan.length === 1 ? 'La da ' : 'La dan '}</span>${dan.length}</span></button>` : '',
+      dan.length ? `<button type="button" class="mc-chapa-gente mc-deseo-quien" data-ver-quien="${escapeHtml(g.card_id)}" data-quien="${escapeHtml(dan[0].display_name || dan[0].username || '')}" aria-label="${dan.length === 1 ? 'La da 1 persona' : `La dan ${dan.length} personas`}">${mercadoAvatares(dan, 3)}<span class="mc-merc-texto"><span class="mc-merc-largo">${dan.length === 1 ? 'La da ' : 'La dan '}</span>${dan.length}</span></button>` : '',
       seguidosChapaHtml(seguidosDeQuiero?.get(g.card_id)),
     ])}</span>
     <button type="button" class="mc-quiero-aviso${baja ? ' puesto' : ''}${cumple ? ' cumple' : ''}" data-avisar-deseo="${escapeHtml(d.id)}" aria-label="${baja ? `Te aviso si ${escapeHtml(nombre)} baja de ${escapeHtml(euros(Number(baja.umbral)))}` : `Avísame si ${escapeHtml(nombre)} baja de precio`}" title="${baja ? `${cumple ? '¡Ya está por debajo de ' : 'Te aviso por debajo de '}${escapeHtml(euros(Number(baja.umbral)))}` : 'Avísame si baja'}">${icons.bell(16)}</button>

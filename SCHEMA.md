@@ -55247,6 +55247,15 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1654 — app: el álbum a pantalla completa, Quiero y Doy de dos en dos y tus ilustradores
+
+`abrir()` de albumes.js, en la app y fuera de `&parte=1`, hace `location.assign('/mi-coleccion?ver=carpetas&album=ID&parte=1')`:
+vale para la tapa, el lomo, el menú y el álbum recién hecho. `js/app-album.js`: `BOTONES` por orden de uso (tres a la barra,
+el resto a la hoja, `app-en-barra` evita que salga dos veces), `fraseDelAlbum` pura, y si `#mcAlbumesDetalle` se esconde (se
+borró) vuelve atrás. La hoja sigue al dedo, pero quien pasa de página es el `touchend` de albumes.js. `js/app-deseos.js` lee
+`data-n`, `data-con` (vacío = no se sabe) y `data-suma` de las rejillas y `data-quien` de cada chapa. `VISTAS_APARTE` en
+mi-coleccion.js: las del Panel más `colores` e `ilustradores`. Prueba: `test-tanda-1654.mjs`. Sin SQL.
+
 ## Tanda 1653 — App: la ficha sencilla, las pestañas con icono y el modo ligero
 
 `js/app-ficha.js`: `details.app-ficha-plegado` en la hoja (lo de /carta se pide al abrirlo) y `.app-ficha-mas-boton` en

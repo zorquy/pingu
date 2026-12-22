@@ -391,6 +391,9 @@ let llegada = llegadaDeUrl
 let senal = null
 if (llegada) setTimeout(() => { llegada = null }, 8000)
 export async function abrir(id, { soloVer = false, push = true, llegar = null } = {}) {
+  // En la app un álbum es una pantalla suya, con su «‹» (1654).
+  const raizDoc = document.documentElement
+  if (push && id && raizDoc.classList.contains('en-app') && !raizDoc.dataset.parte) return void location.assign(`/mi-coleccion?ver=carpetas&album=${encodeURIComponent(id)}&parte=1`)
   if (!llegar && llegada?.id === id) llegar = llegada
   let fila
   try {

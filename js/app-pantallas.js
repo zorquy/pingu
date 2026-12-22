@@ -38,7 +38,7 @@ const ABRE = { codigo: () => Promise.all([import('./app-codigo.js'), import('./h
 // contesta con su función (el título ponía «function Object()», 1637).
 export const NOMBRES = { __proto__: null, buscar: 'Buscar', mensajes: 'Mensajes', avisos: 'Avisos', ajustes: 'Ajustes', guardados: 'Guardados', noticias: 'Noticias', lanzamientos: 'Lanzamientos', novedades: 'Novedades', 'editor-guia': 'Escribir una guía', constructor: 'Tu mazo' }
 
-const VISTAS_DEL_PANEL = { __proto__: null, estadisticas: 'Estadísticas', movimientos: 'Movimientos', ranking: 'Las que más valen', anadidas: 'Añadidas' }
+const VISTAS_DEL_PANEL = { __proto__: null, estadisticas: 'Estadísticas', movimientos: 'Movimientos', ranking: 'Las que más valen', anadidas: 'Añadidas', colores: 'Tus colores', ilustradores: 'Tus ilustradores', carpetas: 'Álbum' }
 
 // Se puede pulsar de verdad: ni escondido por la página (sin permiso) ni apagado.
 function sirve(el) {
@@ -158,6 +158,9 @@ export function montarPantalla(win) {
   // Las vistas del Panel, como pantallas suyas (1651): lo que enseñan es solo tuyo.
   const vista = clave === 'mi-coleccion' ? VISTAS_DEL_PANEL[raiz.dataset.parte] : ''
   if (vista) raiz.classList.add('app-vista', 'app-sin-compartir')
+  // Un álbum abierto (1654), con sus botones abajo; y lo que buscas y lo que das.
+  if (raiz.dataset.parte === 'carpetas') import('./app-album.js').then((m) => m.montarAlbum(win)).catch(() => {})
+  if (doc.getElementById('mcQuieroPanel')) import('./app-deseos.js').then((m) => m.montarDeseos(win)).catch(() => {})
   // El nombre de la pantalla en la cabecera de detalle.
   const cab = () => doc.querySelector('.bm-cab-titulo')
   const nombrar = () => {

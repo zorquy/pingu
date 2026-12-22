@@ -92,6 +92,8 @@ let guardados = new Map() // id → fila de tcg_card_prices
 const vivos = new Map() // id → { pricing, variants } pedido a TCGdex
 const PESTANAS = ['cartas', 'album', 'carpetas', 'pokedex', 'resumen', 'buscar', 'cambios', 'quiero', 'productos', 'mercado', 'movimientos', 'ranking', 'anadidas', 'estadisticas', 'colores', 'ilustradores']
 const VISTAS_DEL_PANEL = ['movimientos', 'ranking', 'anadidas', 'estadisticas']
+// Las que en la app son una pantalla suya, con su «‹» (1651 y 1654).
+const VISTAS_APARTE = [...VISTAS_DEL_PANEL, 'colores', 'ilustradores']
 const MUDANZAS = { anadir: 'cartas', albumes: 'carpetas' }
 const pedida = params.get('ver')
 let pestania = PESTANAS.includes(pedida) ? pedida : MUDANZAS[pedida] || 'resumen'
@@ -3688,7 +3690,7 @@ const coleccionAjena = () => Boolean(params.get('u')) && !esMia && Boolean(dueno
 
 function cambiarPestania(nueva, { push = true } = {}) {
   // En la app (1651) las vistas del Panel son pantallas suyas, con su «‹».
-  if (push && VISTAS_DEL_PANEL.includes(nueva) && nueva !== pestania && document.documentElement.classList.contains('en-app') && !document.documentElement.dataset.parte) return void location.assign(`/mi-coleccion?ver=${nueva}&parte=1`)
+  if (push && VISTAS_APARTE.includes(nueva) && nueva !== pestania && document.documentElement.classList.contains('en-app') && !document.documentElement.dataset.parte) return void location.assign(`/mi-coleccion?ver=${nueva}&parte=1`)
   // Salir de Buscar deja de elegir: el bolsillo se queda como estaba.
   if (eligiendo && nueva !== 'buscar') dejarDeElegir()
   const otra = nueva !== pestania

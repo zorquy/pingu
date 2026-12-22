@@ -90,12 +90,20 @@ export async function abrir(c) {
   if ($('viCuerpo')) pintar()
 }
 
+const enLaApp = () => document.documentElement.classList.contains('en-app')
 function fila(g) {
   const n = g.cartas.length
   const total = totalVisto(n, totales.get(g.slug))
   const pct = total ? Math.round((n / total) * 100) : 0
   const cara = g.cartas.find((c) => cadenaDeEscaneo(c).length) || g.cartas[0]
   const escaneo = atributosDeEscaneo(cadenaDeEscaneo(cara, null, 'low'))
+  // En la app (1654): tres suyas al lado del nombre, y se entra tocando la fila.
+  if (enLaApp()) {
+    const tres = g.cartas.filter((c) => cadenaDeEscaneo(c).length).slice(0, 3)
+    return `<li><a class="vi-fila vi-app" href="${escapeHtml(rutaDeIlustrador(g.nombre))}">
+      <span class="vi-nombre"><b>${escapeHtml(g.nombre)}</b><small>${n}${total ? ` de ${total}` : n === 1 ? ' carta' : ' cartas'}</small></span>
+      <span class="vi-tres" aria-hidden="true">${tres.map((c) => `<img ${atributosDeEscaneo(cadenaDeEscaneo(c, null, 'low'))} alt="" loading="lazy" />`).join('')}</span></a></li>`
+  }
   return `<li class="vi-fila">
     <span class="vi-cara" aria-hidden="true">${escaneo ? `<img ${escaneo} alt="" loading="lazy" />` : ''}</span>
     <span class="vi-nombre">
@@ -114,12 +122,13 @@ function pintar() {
   if (!caja) return
   const total = grupos.reduce((s, g) => s + g.cartas.length, 0)
   const top = grupos[0]
-  caja.innerHTML = `
+  caja.innerHTML = `${enLaApp() ? `
+    <header class="app-des-cab"><h2>${escapeHtml(top.nombre)}</h2><p>firma ${top.cartas.length} de tus ${total} cartas</p></header>` : `
     <p class="mc-vista-resumen">Tus cartas las firman <b>${grupos.length}</b> ${grupos.length === 1 ? 'ilustrador' : 'ilustradores'}.</p>
     <div class="vc-cifras">
       <div><span>Tu ilustrador</span><b>${escapeHtml(top.nombre)}</b></div>
       <div><span>Cartas suyas</span><b>${top.cartas.length} de ${total}</b></div>
-    </div>
+    </div>`}
     <ul class="vi-lista">${grupos.slice(0, mostrar).map(fila).join('')}</ul>
     ${grupos.length > mostrar ? `<div class="vc-acciones"><button type="button" class="btn-secondary" id="viMas">Ver ${Math.min(PRIMEROS, grupos.length - mostrar)} más</button></div>` : ''}`
 }
@@ -134,7 +143,7 @@ async function hacerAlbum(slug, boton) {
     const ids = ordenarPorFecha(g.cartas).map((c) => c.id)
     const creada = await crearBinderCon({ nombre, descripcion: `Mis cartas de ${g.nombre}.`, ids, abrirlo: false })
     showToast(`Binder «${nombre}» creado con ${ids.length} ${ids.length === 1 ? 'carta' : 'cartas'}.`, 'success')
-    location.assign(`/mi-coleccion?ver=carpetas&album=${encodeURIComponent(creada.id)}`)
+    location.assign(`/mi-coleccion?ver=carpetas&album=${encodeURIComponent(creada.id)}${document.documentElement.classList.contains('en-app') ? '&parte=1' : ''}`)
   } catch (err) {
     showToast(err.message || 'No se ha podido crear el álbum.', 'error')
     boton.disabled = false

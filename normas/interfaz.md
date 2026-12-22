@@ -782,3 +782,6 @@
   una carta va plegado en «Más información», no debajo del precio. Una pestaña de arriba lleva SIEMPRE su icono: en la app se
   da de alta en `ICONOS` (js/app-pestanas.js) si la página no lo trae. (39, 1653) Un cristal (`backdrop-filter`) o un borroso
   grande lleva su versión en `html.app-ligera`: en un móvil flojo se repinta en cada cuadro.
+  (40, 1654) UN ÁLBUM ABIERTO, en la app, es `&parte=1`: `abrir()` de albumes.js lo lleva solo; un enlace a un álbum desde
+  otra página lo pone en la dirección. Un botón nuevo del álbum va en `#mcAlbMenu` (sale en «Más») o en `BOTONES` de
+  js/app-album.js si merece estar en la barra. Lo que se cuenta arriba de Quiero y Doy sale de los `data-` de su rejilla.
