@@ -55247,6 +55247,13 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1633 — Comunidad, en modo app
+
+- `montarForoDeLaApp` (app-foro.js): `forum_threads` por `last_post_at`, 25, solo de las salas que ves; la vista elegida,
+  en sessionStorage (`pd-app-foro`). Las salas siguen siendo #foroPrincipal: solo se enseña u oculta (`app-foro-salas`).
+- `deQueEsElAviso` (app-avisos.js) saca la persona o la carta del enlace y, si no, del principio del título. Dos perfiles
+  con el mismo nombre: se queda el icono.
+
 ## Tanda 1632 — Inicio, Colección y perfil, en modo app
 
 - `pd-app-suben` (localStorage): `{ de, en, cartas: [{ pct, ficha }] }`. Solo lo escribe la app, con tu colección; Inicio

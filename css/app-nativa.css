@@ -632,3 +632,112 @@ html.en-app .pt-cifra { flex: 1; display: grid; justify-items: center; gap: 0; p
 html.en-app .pt-cifra b { font-size: 24px; }
 html.en-app .pt-cifra small { font-size: 14px; }
 html.en-app .pt-rep { padding: 0; border: 0; background: none; }
+
+/* ══ 1633: Comunidad ══ */
+/* Una fila de lista: cara o icono, dos líneas y lo de la derecha. Sin caja. */
+.app-fila {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 68px;
+  padding: 11px 0;
+  color: var(--text);
+  text-decoration: none;
+}
+.app-fila + .app-fila::before { position: absolute; top: 0; right: 0; left: 58px; height: 1px; background: var(--border); content: ''; }
+.app-fila:active { background: color-mix(in srgb, var(--text) 5%, transparent); }
+.app-fila-texto { flex: 1; min-width: 0; }
+.app-fila-texto > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-fila-texto b { font-size: 16px; font-weight: 500; line-height: 1.35; }
+.app-fila-texto small { color: var(--text-mid); font-size: 14px; }
+.app-fila-nueva b { font-weight: 700; }
+.app-fila-lado { flex: none; display: grid; justify-items: end; gap: 5px; }
+.app-fila-lado time { color: var(--text-mid); font-size: 13px; }
+.app-fila-lado em { min-width: 22px; padding: 2px 6px; border-radius: 99px; background: color-mix(in srgb, var(--text) 9%, transparent); color: var(--text-mid); font: 600 12px/18px var(--font-body, inherit); text-align: center; }
+.app-fila-nueva .app-fila-lado em { background: var(--acento); color: var(--acento-texto); }
+.app-vistas { display: flex; gap: 8px; margin: 2px calc(var(--e-xl) * -1) 6px; padding-inline: var(--e-xl); overflow-x: auto; scrollbar-width: none; }
+.app-vistas > * { flex: none; min-height: 36px; }
+.app-vistas > [aria-pressed='true'] { border-color: transparent; background: var(--acento); color: var(--acento-texto); }
+
+/* El foro: por lo reciente; las salas, a un toque. */
+html.en-app:not(.app-sala, .app-foro-salas) .foro-columnas { display: none; }
+html.en-app .foro-lateral { display: none; }
+html.en-app.app-foro-salas .foro-seccion-titulo { display: none; }
+html.en-app .foro-seccion { margin: 0; }
+html.en-app #foroPrincipal .foro-fila {
+  margin: 0;
+  padding: 12px 0;
+  border: 0 !important;
+  border-bottom: 1px solid var(--border) !important;
+  border-radius: 0;
+  background: none !important;
+  box-shadow: none;
+}
+html.en-app .foro-fila h3 { font-size: 16px; }
+html.en-app .foro-fila-resumen { font-size: 14px; }
+html.en-app .foro-fila-icono .foro-punto-nuevo { display: none; }
+/* Una sala. */
+html.en-app.app-sala:not(.app-buscando) .foro-buscador { display: none; }
+html.en-app.app-sala #foroAcciones > .subtext { display: none; }
+html.en-app #foroTemas { border: 0; background: none; box-shadow: none; }
+html.en-app .foro-tema-fila.foro-tema-conv { padding: 13px 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: none; }
+html.en-app .foro-conv-titulo { font-size: 16px; }
+
+/* Un hilo: se lee de corrido. */
+html.en-app #temaMensajes .foro-mensaje {
+  margin: 0;
+  padding: 12px 0 4px;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+html.en-app #temaMensajes .foro-mensaje-autor { padding: 0 0 4px; border: 0; background: none; }
+html.en-app #temaMensajes .foro-mensaje-cuerpo { padding: 0 0 0 40px; }
+html.en-app #temaMensajes .foro-mensaje-texto { padding: 0; font-size: 16px; line-height: 1.5; }
+html.en-app #temaMensajes .foro-mensaje-texto > :first-child { margin-top: 0; }
+html.en-app #temaMensajes .foro-mensaje-pie { padding: 4px 0; border: 0; }
+html.en-app #temaMensajes .foro-mensaje-pie .foro-accion { border: 0; background: none; color: var(--text-mid); }
+html.en-app .tema-cabecera h1 { font-size: 23px; }
+/* La caja de responder, abajo aunque el tema sea corto. */
+html.en-app.app-completa #contenido:has(> #temaResponder) { padding-bottom: 0; display: flex; flex-direction: column; min-height: calc(100dvh - 70px - var(--sa-top, env(safe-area-inset-top, 0px))); }
+html.en-app.app-completa #contenido > #temaResponder { margin-top: auto; }
+html.en-app.app-completa.con-barra-movil body:has(#temaResponder) { padding-bottom: 0; }
+
+/* Los mensajes. */
+html.en-app .msg-filas { margin-inline: 0; border: 0; border-radius: 0; background: none; }
+html.en-app .msg-filas > .msg-fila { min-height: 76px; padding: 12px 0; gap: 14px; }
+html.en-app .msg-fila-avatar { width: 52px !important; height: 52px !important; font-size: 21px !important; }
+html.en-app .msg-fila-nombre strong { font-size: 17px; }
+html.en-app .msg-fila-ultimo { font-size: 15px; }
+html.en-app .msg-burbuja { padding: 10px 15px; border-radius: 20px; font-size: 16px; -webkit-touch-callout: none; }
+html.en-app .msg-burbuja:not(.mia) { border-bottom-left-radius: 6px; }
+html.en-app .msg-burbuja.mia { border-bottom-right-radius: 6px; }
+html.en-app .msg-burbuja:not(.app-tocada) .msg-meta button { display: none; }
+
+/* Los avisos. */
+html.en-app.app-sin-compartir:not(.app-filtros) .av-chips { display: none; }
+html.en-app .av-lista { border: 0; border-radius: 0; background: none; box-shadow: none; }
+html.en-app .av-lista .nav-bell-tramo { padding: 16px 0 6px; border: 0; background: none; color: var(--text); font: 700 18px/1.2 var(--font-display, inherit); letter-spacing: 0; text-transform: none; }
+html.en-app .av-lista .nav-bell-item { grid-template-columns: 44px minmax(0, 1fr); column-gap: 14px; padding: 13px 18px 13px 0; border: 0; border-bottom: 1px solid var(--border); background: none; }
+html.en-app .av-lista .nav-bell-item.unread::before { top: 50%; right: 0; left: auto; width: 9px; height: 9px; margin-top: -5px; background: var(--acento); }
+html.en-app .av-lista .av-ico { width: 44px; height: 44px; border-radius: 13px; }
+html.en-app .av-lista .av-ico.con-cara { border-radius: 50%; background-position: center; background-size: cover; color: var(--blanco-fijo); font: 700 18px/44px var(--font-display, inherit); text-align: center; }
+html.en-app .av-lista .av-ico.con-carta { height: auto; border-radius: 4px; background: none; }
+html.en-app .av-lista .av-ico.con-carta img { display: block; width: 44px; height: auto; border-radius: 4.6% / 3.4%; }
+html.en-app .av-lista .nav-bell-item-title { font-size: 16px; }
+html.en-app .av-lista .nav-bell-item-date { font-size: 14px; }
+html.en-app .av-lista .unread .nav-bell-item-title { font-weight: 700; }
+
+/* Gente y creadores. */
+html.en-app .com-persona { padding: 13px 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: none; }
+html.en-app .com-persona-franja { display: none; }
+html.en-app .user-directory-grid { gap: 0; }
+html.en-app .cr-tarjeta { border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: none; box-shadow: none; }
+html.en-app .cr-ban { display: none; }
+html.en-app .cr-foto { margin-top: 0; }
+html.en-app .cr-foto .cr-avatar { border: 0; }
+html.en-app .cr-cuerpo { padding: 16px 0; }
+html.en-app .cr-semana { position: static; justify-self: start; }

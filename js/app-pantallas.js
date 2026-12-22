@@ -16,10 +16,11 @@ export const PANTALLAS = {
   aprender: { crear: { sel: '.ap-escribir', icono: 'edit' }, lupa: '#apLupa' },
   cursos: { fuera: '.ap-escribir' },
   foro: { crear: { sel: '#foroEscribir, #btnNuevoTema', icono: 'edit' }, lupa: '#foroLupa', barra: [{ sel: '#btnMarcarLeido', icono: 'checkCircle' }] },
+  sala: { crear: { sel: '#btnNuevoTema', icono: 'edit' }, barra: [{ alterna: 'app-buscando', icono: 'search', nombre: 'Buscar en el foro', campo: '#foroBuscadorTexto' }, { sel: '#btnMarcarLeido', icono: 'checkCircle' }] },
   noticias: { crear: { sel: '#noticiasEscribir a', icono: 'edit' } },
   mazos: { crear: { sel: '.mz-cabecera a.btn-primary', icono: 'plus' }, barra: [{ sel: '#mzImportar', icono: 'upload' }] },
   torneos: { crear: { sel: '#btnNuevoTorneo', icono: 'plus' } },
-  avisos: { barra: [{ sel: '#avLeerTodo', texto: 'Leído todo' }] },
+  avisos: { barra: [{ alterna: 'app-filtros', icono: 'moreHorizontal', nombre: 'Filtrar los avisos' }, { sel: '#avLeerTodo', texto: 'Leído todo' }] },
   perfil: { barra: [{ ir: '/ajustes', icono: 'settings', nombre: 'Ajustes' }], fuera: '#btnCompartirPerfil' },
   index: { barra: [{ ir: '/avisos', icono: 'bell', nombre: 'Avisos', punto: '#navBellBadge' }] },
   'mi-coleccion': { crear: { sel: '#mcAlbNuevoArriba', icono: 'plus' } },
@@ -40,7 +41,9 @@ export function montarPantalla(win) {
   const doc = win.document
   const raiz = doc.documentElement
   const clave = claveDePagina(win.location.pathname)
-  const que = PANTALLAS[clave] || {}
+  const enSala = clave === 'foro' && /^\/foro\/[^/]+/.test(win.location.pathname)
+  const que = (enSala ? PANTALLAS.sala : PANTALLAS[clave]) || {}
+  if (enSala) raiz.classList.add('app-sala')
   const inner = doc.querySelector('.nav-inner')
   const derecha = doc.querySelector('.nav-right')
   const puestos = new Map() // selector → { copia, original }
@@ -50,6 +53,24 @@ export function montarPantalla(win) {
     if (o) o.click()
   }
   const copiar = (d, clase) => {
+    // Uno que solo enseña u oculta algo de la página (los filtros, el buscador de una sala).
+    if (d.alterna) {
+      if (puestos.has(d.alterna) || !inner || !derecha) return
+      const b = doc.createElement('button')
+      b.type = 'button'
+      b.className = clase
+      b.setAttribute('aria-label', d.nombre)
+      b.setAttribute('aria-expanded', 'false')
+      b.innerHTML = icons[d.icono]?.(23) || ''
+      b.addEventListener('click', () => {
+        const abre = raiz.classList.toggle(d.alterna)
+        b.setAttribute('aria-expanded', String(abre))
+        if (abre && d.campo) doc.querySelector(d.campo)?.focus()
+      })
+      puestos.set(d.alterna, b)
+      inner.insertBefore(b, inner.querySelector(':scope > .bm-pastilla') || derecha)
+      return
+    }
     // Uno que solo lleva a otra pantalla (la campana, Ajustes).
     if (d.ir) {
       if (puestos.has(d.ir) || !inner || !derecha) return
@@ -122,6 +143,8 @@ export function montarPantalla(win) {
   }
   // Una expansión abierta (1632): su nombre, la lupa y los tres puntos en la barra.
   if (doc.getElementById('mcArchivadorZona')) montarExpansion(win, nombrar)
+  if (clave === 'mensajes') montarMensajes(win)
+  if (clave === 'avisos') import('./app-avisos.js').then((m) => m.montarAvisosDeLaApp(win)).catch(() => {})
   if (clave === 'index') montarInicio(win)
   if (clave === 'perfil') montarPerfil(win)
   if (['perfil', 'usuario'].includes(clave)) raiz.classList.add('app-flota')
@@ -203,4 +226,18 @@ function montarPerfil(win) {
     }
     caja.prepend(f)
   }, 60))
+}
+
+// UN MENSAJE (1633): borrar y denunciar salen al mantenerlo pulsado, no debajo de cada uno.
+function montarMensajes(win) {
+  const doc = win.document
+  let espera = 0
+  const soltar = () => win.clearTimeout(espera)
+  doc.addEventListener('touchstart', (e) => {
+    const b = e.target.closest('.msg-burbuja')
+    if (!e.target.closest('.msg-meta')) doc.querySelectorAll('.msg-burbuja.app-tocada').forEach((x) => { if (x !== b) x.classList.remove('app-tocada') })
+    soltar()
+    if (b) espera = win.setTimeout(() => { b.classList.add('app-tocada'); win.navigator.vibrate?.(10) }, 420)
+  }, { passive: true })
+  for (const t of ['touchend', 'touchmove', 'touchcancel']) doc.addEventListener(t, soltar, { passive: true })
 }

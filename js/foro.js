@@ -278,6 +278,8 @@ async function pintarIndice() {
     if (abierto) document.getElementById('foroBuscadorTexto')?.focus()
   })
   montarEscribir(foros)
+  // En la app, por lo reciente (1633).
+  if (document.documentElement.classList.contains('en-app')) import('./app-foro.js').then((m) => m.montarForoDeLaApp({ foros, sesion, marcasDe: marcasDeTemas })).catch(() => document.documentElement.classList.add('app-foro-salas'))
   // «Lo último» y los números, de una vez: el lateral no salta (981).
   lateral.innerHTML = calientes.ultimo + (await lateralLista)
   const hoy = document.getElementById('foroNHoy')

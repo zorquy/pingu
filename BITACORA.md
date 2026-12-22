@@ -4,6 +4,17 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-23 (871) — PINGU-Claude (1633 — Comunidad, en modo app)
+
+**Hecho**: Comunidad en modo app. El foro se abre por lo reciente, con «Salas», «Siguiendo» y «Sin respuesta» al lado
+(en la web, por las salas como siempre); una sala saca su buscador con la lupa; un hilo se lee de corrido, con la
+caja de responder siempre abajo; los mensajes, en filas grandes, y borrar y denunciar salen al mantener pulsado; los
+avisos, con la cara de la persona o la foto de la carta y los filtros tras los tres puntos; gente y creadores, sin caja.
+
+**Ficheros**: js/app-foro.js y js/app-avisos.js (nuevos), js/foro.js, js/app-pantallas.js, css/app-nativa.css. Prueba: 1633.
+
+**Pendiente**: 1634 a 1636.
+
 ## 2026-12-23 (870) — PINGU-Claude (1632 — Inicio, Colección y perfil, en modo app)
 
 **Hecho**: Inicio, Colección y perfil en modo app. Inicio: «Hola, PINGU», lo que vale tu colección sin caja, las que
