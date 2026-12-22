@@ -4,6 +4,31 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-23 (862) — PINGU-Claude (1624 — La app se mueve como una app)
+
+**Hecho**: que se mueva como una app. (1) Cada sección se acuerda de dónde estabas (dirección y
+altura) media hora: ir a Comunidad y volver a Colección te deja en la carta que mirabas; tocarla otra
+vez, a su lista. Entre secciones, un fundido corto en vez de deslizar. (2) En la app las barras ya no
+usan `bm-escondidas` (lo pegado arriba contaba con el sitio de una barra que no se iba): solo se
+aparta la burbuja, con `app-bajando`. (3) Con el teclado fuera se quitan la barra y la burbuja, y
+tocar fuera lo cierra. (4) Las hojas salen deslizando al cerrarlas, no de golpe. (5) La ficha de una
+carta: ya no se pisan el vuelo desde la miniatura y la entrada por la derecha, las barras no se
+quedan encima, y tiene «‹» (a pantalla completa no había por dónde volver). (6) iPhone: con algo
+abierto se apaga el gesto de volver del sistema (se llevaba la página de debajo) y el dedo aparta la
+ficha; plugin propio PokeDoc. (7) Una sola flecha dentro de una expansión y salida en «Entrar». (8)
+El título grande, alineado con el contenido. (9) Al volver tras 20 minutos se recarga sola si no hay
+nada abierto ni a medio escribir. De paso, en la web: el botón «Entra para cambiar» del perfil ya no
+aplasta el texto en el móvil. El APK lleva ya el lector de texto del escáner (ML Kit; Vision en iOS):
+debug universal, 50 MB; en la tienda cada móvil baja lo suyo.
+
+**Ficheros**: js/app-movimiento.js (nuevo), js/app-nativa.js, js/barra-movil.js, css/app-nativa.css,
+js/mi-coleccion/gestos-ficha.js, css/perfil.css, generar-barra-movil.mjs y las páginas,
+PokeDocPlugin.{swift,java} (nuevos), manifest, Info.plist, build.gradle, @capacitor/keyboard.
+Prueba: test-tanda-1624.mjs; 709, 720, 746, 1019, 1130, 1170b, 1551, 1616-1618, 1623 en verde (910
+falla igual sin esto).
+
+**Pendiente**: probar los gestos en un iPhone de verdad.
+
 ## 2026-12-23 (861) — PINGU-Claude (1623 — Los cimientos de la app, repasados)
 
 **Hecho**: repaso a fondo de las tandas 1616-1622 (PINGU: «pégale un repaso»). Fallos que había,

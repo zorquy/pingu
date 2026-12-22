@@ -14,6 +14,7 @@ class MainViewController: CAPBridgeViewController {
 
     override func capacitorDidLoad() {
         super.capacitorDidLoad()
+        bridge?.registerPluginInstance(PokeDocPlugin())
         webView?.allowsBackForwardNavigationGestures = true
     }
 }

@@ -1811,6 +1811,9 @@ html:has(.logro-ficha[open]) {
 .pt-rep[data-nivel='muy'] .pt-rep-t b { color: var(--warning); }
 .pt-rep-t small { color: var(--text-mid); font-size: var(--t-xs); }
 .pt-accion { flex-shrink: 0; }
+/* En el móvil, un botón largo («Entra para cambiar») dejaba el texto de al lado en una
+   columna de una palabra por línea: el botón baja debajo (1624). */
+@media (max-width: 480px) { .pt-rep:has(> .pt-accion) { flex-wrap: wrap; } .pt-rep > .pt-accion { flex: 1 1 100%; } }
 .pt-dabusca { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-sm); }
 .pt-cifra {
   display: flex;

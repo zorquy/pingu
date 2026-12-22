@@ -25,6 +25,9 @@
       "insetsHandling": "css",
       "initialViewportFitValueHint": "cover",
       "style": "DARK"
+    },
+    "Keyboard": {
+      "resize": "none"
     }
   },
   "appendUserAgent": "PokeDocApp/1.0"

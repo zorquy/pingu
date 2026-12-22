@@ -13,6 +13,7 @@
 // no haberlo tenido en cuenta.
 
 import { WEB, montarActualizaciones } from './app-actualizar.js'
+import { montarMovimiento } from './app-movimiento.js'
 export { WEB, planDeActualizacion, buscarActualizacion } from './app-actualizar.js'
 
 // La vuelta de «Entrar con Google»: Google no deja entrar dentro de la vista
@@ -156,6 +157,9 @@ export function cerrarLoAbierto(doc = document) {
   const abiertos = [...doc.querySelectorAll(ABIERTOS)].filter(visible)
   if (!abiertos.length) return false
   const arriba = elDeEncima(abiertos, doc)
+  // La ficha de una carta, con su «×»: es quien devuelve la carta a su hueco (796).
+  const suya = arriba.querySelector('#mcEdCerrar')
+  if (suya) { suya.click(); return true }
   // Un <dialog> no hace caso a un Escape de mentira: requestClose es lo que
   // hace la tecla de verdad (avisa con «cancel» y luego cierra).
   if (arriba.tagName === 'DIALOG') {
@@ -249,6 +253,23 @@ function montarTituloGrande(win) {
     grande.setAttribute('aria-hidden', 'true')
     grande.textContent = nombre
     main.prepend(grande)
+    // A la altura de lo que lleva debajo: cada página tiene su margen.
+    const alinear = () => {
+      // Se baja por lo que solo agrupa hasta lo primero que se ve: un texto o
+      // algo con fondo o borde propio.
+      const seVe = (x) => x !== grande && x.offsetHeight > 0 && x.offsetWidth > 0
+      const conCaja = (x) => { const c = win.getComputedStyle(x); return c.backgroundImage !== 'none' || !/^(transparent|rgba\(0, 0, 0, 0\))$/.test(c.backgroundColor) || parseFloat(c.borderLeftWidth) > 0 }
+      let el = [...main.children].find(seVe)
+      for (let n = 0; el && n < 8 && !conCaja(el); n++) {
+        const dentro = [...el.children].find(seVe)
+        if (!dentro) break
+        el = dentro
+      }
+      const x = el ? Math.round(el.getBoundingClientRect().left - grande.getBoundingClientRect().left) : -1
+      if (x >= 0 && x <= 40) grande.style.paddingLeft = `${x}px`
+    }
+    win.requestAnimationFrame(alinear)
+    win.setTimeout(alinear, 900)
     const inner = doc.querySelector('.nav-inner')
     if (inner) {
       const mini = doc.createElement('span')
@@ -290,6 +311,8 @@ function montarVibracion(win) {
   win.document.addEventListener('click', (e) => {
     if (e.target.closest?.('.bm > a, .bm-burbuja-item, .mc-pestania, [role="tab"]')) h.impact?.({ style: 'LIGHT' }).catch?.(() => {})
   }, true)
+  // Un interruptor o una casilla también se notan al cambiar.
+  win.document.addEventListener('change', (e) => { if (e.target.matches?.('input[type="checkbox"], input[type="radio"]')) h.impact?.({ style: 'LIGHT' }).catch?.(() => {}) })
   win.addEventListener('pd-exito', () => h.notification?.({ type: 'SUCCESS' }).catch?.(() => {}))
   // La web ya vibra con navigator.vibrate en muchos sitios (mantener pulsada
   // una carta, acertar o fallar un reto, los efectos), pero el iPhone no lo
@@ -503,6 +526,7 @@ export function montarApp({ win = window } = {}) {
   montarCompartir(win)
   montarActualizaciones(win)
   montarSinConexion(win)
+  montarMovimiento(win)
   quitarArranque(win)
   if (plataforma(win) === 'ios') montarRedEnIOS(win)
   // El worker de la web no pinta nada dentro de la app (y uno viejo, de cuando

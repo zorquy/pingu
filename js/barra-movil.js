@@ -165,6 +165,9 @@ export function decidirBarras(estado, y) {
 
 function vigilarBajada(doc, win) {
   const html = doc.documentElement
+  // En la app las dos barras se quedan y solo se aparta la burbuja (1624): con
+  // `bm-escondidas`, lo que se pega arriba contaba con el sitio de la barra.
+  const clase = html.classList.contains('en-app') ? 'app-bajando' : 'bm-escondidas'
   let estado = { escondidas: false, ancla: win.scrollY }
   let pendiente = false
   const quieto = () => doc.querySelector('dialog[open]') || doc.activeElement?.matches?.('input, textarea, select, [contenteditable="true"]')
@@ -176,7 +179,7 @@ function vigilarBajada(doc, win) {
       // Con un diálogo abierto o el teclado fuera, la barra no se mueve.
       if (quieto()) return
       estado = decidirBarras(estado, win.scrollY)
-      html.classList.toggle('bm-escondidas', estado.escondidas)
+      html.classList.toggle(clase, estado.escondidas)
     })
   }, { passive: true })
 }
@@ -188,6 +191,12 @@ function vigilarBajada(doc, win) {
 // apunta la posición por dirección; al volver, se espera a que la página
 // crezca lo justo (con un tope, para no saltar cuando ya estás leyendo).
 const CLAVE_POSICION = 'bm-posicion:'
+// Cómo se ha llegado a esta página dentro de la app (1624, CLASE_MOVIL). Este
+// módulo puede correr antes o después de `pagereveal`, que es quien lo gasta.
+function pasoDeLaApp(doc, win) {
+  if (!doc.documentElement.classList.contains('en-app')) return ''
+  try { return doc.documentElement.dataset.paso || win.sessionStorage.getItem('pd-app-paso') || '' } catch { return '' }
+}
 function recordarPosicion(doc, win) {
   const clave = CLAVE_POSICION + win.location.pathname + win.location.search
   win.addEventListener('pagehide', () => {
@@ -195,7 +204,7 @@ function recordarPosicion(doc, win) {
   })
   let guardada = 0
   try { guardada = Number(win.sessionStorage.getItem(clave)) || 0 } catch {}
-  const volviendo = win.performance?.getEntriesByType?.('navigation')?.[0]?.type === 'back_forward'
+  const volviendo = win.performance?.getEntriesByType?.('navigation')?.[0]?.type === 'back_forward' || pasoDeLaApp(doc, win) === 'pestania'
   if (!volviendo || guardada < 200) return
   const empezo = Date.now()
   let tocado = false
@@ -424,7 +433,11 @@ export function montarCabeceraDetalle({ doc = document, win = window, seccion, c
   cab.querySelector('.bm-cab-volver').addEventListener('click', () => {
     let deCasa = false
     try { deCasa = Boolean(doc.referrer) && new URL(doc.referrer).origin === win.location.origin } catch { deCasa = false }
-    if (deCasa && win.history.length > 1) win.history.back()
+    // Recuperada al tocar su sección en la app (1624): lo de antes en el historial
+    // es otra sección, así que se va a su lista.
+    const recuperada = doc.documentElement.dataset.paso === 'pestania'
+    if (recuperada) try { win.sessionStorage.setItem('pd-app-paso', 'atras') } catch {}
+    if (deCasa && !recuperada && win.history.length > 1) win.history.back()
     else win.location.href = laMiga()?.getAttribute('href') || (seccion ? destinoDe(seccion, conSesion) : '/')
   })
   engancharCompartir(cab.querySelector('.bm-cab-compartir'), { titulo: doc.title, url: win.location.href })

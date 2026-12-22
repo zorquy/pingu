@@ -55247,6 +55247,22 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1624 — La app se mueve como una app
+
+- **js/app-movimiento.js** (lo monta `montarApp`): `montarSecciones` (`pd-app-seccion:<nombre>` en
+  sessionStorage, `MEMORIA` 30 min; cambia el `href` de la pestaña antes de navegar), `montarTeclado`
+  (`app-teclado`), `montarGestoDeVolver` (iOS), `montarVuelta`, `montarFlecha`, `montarSalirDeEntrar`.
+- **`pd-app-paso`** (sessionStorage): `pestania`, `borde` o `atras`. Lo gasta `pagereveal` en
+  CLASE_MOVIL y lo deja en `html[data-paso]`: `borde` salta la transición (la hizo el sistema),
+  `pestania` no desliza, `atras` desliza al revés. `recordarPosicion` y «‹» lo miran.
+- **css/app-nativa.css**: `dialog:not([open])` con `transition-behavior: allow-discrete` (la salida);
+  `#mcEditor.crecio` no entra por su lado; `html.vuela-carta` quita los nombres de las barras mientras
+  vuela la carta (gestos-ficha.js).
+- **Plugin PokeDoc** (`window.Capacitor.Plugins.PokeDoc`): `gestoDeVolver({activo})` y
+  `leerTexto({imagen, idioma})` → `{lineas:[{texto,x,y,w,h}]}` en 0…1 desde arriba. iOS: Vision;
+  Android: ML Kit con el modelo dentro. Se registra en MainViewController / MainActivity.
+- Retrato en el móvil (Info.plist, `userPortrait`), permiso de cámara, Keyboard con `resize: none`.
+
 ## Tanda 1623 — Los cimientos de la app, repasados
 
 - **js/app-actualizar.js** (sale de app-nativa.js, que lo reexporta): `buscarActualizacion({win,

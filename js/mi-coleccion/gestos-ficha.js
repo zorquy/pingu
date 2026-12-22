@@ -82,6 +82,9 @@ export function crecerDesde(origen, abrir, { doc = document, win = window, desti
   const quieto = win.matchMedia?.('(prefers-reduced-motion: reduce)').matches
   ultimoOrigen = origen || null
   if (!origen || quieto || typeof doc.startViewTransition !== 'function') return abrir()
+  // Las barras de la app (con su propio nombre) se quedaban pintadas encima de
+  // la carta mientras volaba (1624): durante el vuelo, son parte de la página.
+  doc.documentElement.classList.add('vuela-carta')
   origen.style.viewTransitionName = 'mc-carta-que-crece'
   let destino = null
   const t = doc.startViewTransition(() => {
@@ -89,8 +92,14 @@ export function crecerDesde(origen, abrir, { doc = document, win = window, desti
     abrir()
     destino = doc.querySelector(selDestino)
     if (destino) destino.style.viewTransitionName = 'mc-carta-que-crece'
+    // La hoja no entra además por su lado (1624, en la app): la carta volaba
+    // hacia una ficha que aún estaba fuera de la pantalla.
+    const hoja = destino?.closest('dialog')
+    hoja?.classList.add('crecio')
+    hoja?.addEventListener('close', () => win.setTimeout(() => hoja.classList.remove('crecio'), 50), { once: true })
   })
   const limpiar = () => {
+    doc.documentElement.classList.remove('vuela-carta')
     origen.style.viewTransitionName = ''
     if (destino) destino.style.viewTransitionName = ''
   }
@@ -105,9 +114,12 @@ export function volverAlHueco(cerrar, { doc = document, win = window } = {}) {
   ultimoOrigen = null
   const desde = doc.querySelector('#mcEdFoto img')
   const quieto = win.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-  if (!origen?.isConnected || !desde || quieto || typeof doc.startViewTransition !== 'function') return cerrar()
+  // Sin hueco a donde volver, la hoja sale como ha entrado cualquier otra (1624).
+  const salir = () => { desde?.closest('dialog')?.classList.remove('crecio'); return cerrar() }
+  if (!origen?.isConnected || !desde || quieto || typeof doc.startViewTransition !== 'function') return salir()
   const r = origen.getBoundingClientRect()
-  if (!r.width || r.bottom < 0 || r.top > win.innerHeight) return cerrar()
+  if (!r.width || r.bottom < 0 || r.top > win.innerHeight) return salir()
+  doc.documentElement.classList.add('vuela-carta')
   desde.style.viewTransitionName = 'mc-carta-que-crece'
   const t = doc.startViewTransition(() => {
     desde.style.viewTransitionName = ''
@@ -115,6 +127,7 @@ export function volverAlHueco(cerrar, { doc = document, win = window } = {}) {
     origen.style.viewTransitionName = 'mc-carta-que-crece'
   })
   const limpiar = () => {
+    doc.documentElement.classList.remove('vuela-carta')
     desde.style.viewTransitionName = ''
     origen.style.viewTransitionName = ''
   }

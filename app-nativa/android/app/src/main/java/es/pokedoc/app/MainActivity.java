@@ -6,6 +6,7 @@ import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        registerPlugin(PokeDocPlugin.class);
         super.onCreate(savedInstanceState);
         // Las direcciones de la web y la versión bajada más nueva (1618). La
         // primera página ya está pidiéndose con el servidor de siempre; si hay

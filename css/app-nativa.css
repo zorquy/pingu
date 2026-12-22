@@ -77,8 +77,8 @@ html.en-app.app-barra-llena .app-titulo-mini {
   opacity: 1;
 }
 .app-titulo {
-  margin: 0;
-  padding: 2px var(--e-md, 16px) 6px;
+  margin: -10px 0 0;
+  padding: 0 var(--e-md, 16px) 8px;
   font-family: var(--font-display, inherit);
   font-size: 34px;
   font-weight: 800;
@@ -107,13 +107,9 @@ html.en-app[data-app='ios'] .bm-cab-volver {
 /* En el iPhone, la de iOS: translúcida, sin pastilla, la pestaña en la que
    estás del color de su sección. En Android se queda la pastilla (es la de
    Material). Las dos se quedan quietas al cambiar de página y no se
-   esconden al bajar: lo que se esconde es la burbuja. */
+   esconden al bajar: lo que se aparta es la burbuja (`app-bajando`, 1624). */
 html.en-app .bm {
   view-transition-name: app-pestanas;
-}
-html.en-app.bm-escondidas .bm,
-html.en-app.bm-escondidas .navbar {
-  transform: none;
 }
 html.en-app[data-app='ios'] .bm {
   background: color-mix(in srgb, var(--bg) 80%, transparent);
@@ -133,8 +129,7 @@ html.en-app[data-app='ios'] .bm > a[aria-current='page'] {
 /* ── La burbuja, de cristal ── */
 /* La misma burbuja de la web (PINGU, 2026-12-22: «no lo veo tan mal»), con
    el cristal de las barras nuevas de iOS y Android; la parte en la que
-   estás lleva su nombre. Al bajar se esconde (bm-escondidas, como en la
-   web) y vuelve al subir. */
+   estás lleva su nombre. Al bajar se esconde y vuelve al subir. */
 html.en-app .bm-burbuja {
   view-transition-name: app-burbuja;
   border: 0;
@@ -152,14 +147,15 @@ html.en-app .mc-pestanias {
   backdrop-filter: blur(22px) saturate(1.7);
   box-shadow: 0 10px 30px rgb(0 0 0 / 35%), inset 0 0 0 0.5px color-mix(in srgb, var(--text) 18%, transparent);
 }
-html.en-app.bm-escondidas .bm-burbuja {
+html.en-app.app-bajando :is(.bm-burbuja, .mc-pestanias) {
   opacity: 0;
   transform: translateY(24px) scale(0.85);
   pointer-events: none;
 }
 
 /* ── Cambiar de página: como en una app ── */
-/* La de siempre (1023) desliza un 28 % en 0,25 s; en la app, la curva y el
+/* Entre secciones (tocar la barra) no se desliza: se cambia, como en una app,
+   con un fundido corto. La de siempre (1023) desliza un 28 % en 0,25 s; en la app, la curva y el
    tiempo de iOS, con la página de antes oscureciéndose debajo. Las barras
    (arriba, pestañas y burbuja) no se mueven: tienen su propio nombre. */
 @media (prefers-reduced-motion: no-preference) {
@@ -167,6 +163,8 @@ html.en-app.bm-escondidas .bm-burbuja {
   html.en-app:active-view-transition-type(adelante)::view-transition-new(root) { animation: 0.42s cubic-bezier(0.32, 0.72, 0, 1) both app-entra-derecha; }
   html.en-app:active-view-transition-type(atras)::view-transition-old(root) { animation: 0.38s cubic-bezier(0.32, 0.72, 0, 1) both app-sale-derecha; z-index: 2; }
   html.en-app:active-view-transition-type(atras)::view-transition-new(root) { animation: 0.38s cubic-bezier(0.32, 0.72, 0, 1) both app-entra-izquierda; }
+  html.en-app::view-transition-old(root),
+  html.en-app::view-transition-new(root) { animation-duration: 0.14s; }
   html.en-app::view-transition-group(app-pestanas),
   html.en-app::view-transition-group(app-burbuja),
   html.en-app::view-transition-group(app-barra) { z-index: 3; }
@@ -190,13 +188,79 @@ html.en-app #mcEditor[open] {
   border: 0;
   border-radius: 0;
   background: var(--bg);
+}
+html.en-app #mcEditor[open]:not(.crecio) {
   animation: app-entra-derecha 0.42s cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+/* A pantalla completa hace falta por dónde volver: la rayita de arriba es de
+   una hoja. Un «‹» redondo a la izquierda, como los de la derecha. */
+html.en-app .mc-editor .mc-ficha-mando::before {
+  display: none;
+}
+@media (max-width: 760px) {
+  html.en-app .mc-editor #mcEdCerrar {
+    position: absolute;
+    top: var(--e-xl);
+    left: var(--e-md);
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--white) 88%, transparent);
+    box-shadow: var(--shadow-sm);
+    font-size: 0;
+    pointer-events: auto;
+  }
+  html.en-app .mc-editor #mcEdCerrar::before {
+    width: 11px;
+    height: 11px;
+    margin-left: 4px;
+    border: solid currentcolor;
+    border-width: 0 0 2.5px 2.5px;
+    color: var(--text);
+    content: '';
+    transform: rotate(45deg);
+  }
 }
 html.en-app #mcEditor[open]::backdrop {
   background: rgb(0 0 0 / 40%);
 }
+
+/* ── Las hojas también se van con movimiento (1624) ── */
+/* En la web una hoja entra deslizando y al cerrarla desaparece de golpe. En
+   la app sale por donde entró, la cierre quien la cierre (su botón, el velo,
+   el «atrás», el código): `allow-discrete` la deja pintada mientras sale. La
+   ficha de una carta, por la derecha, o volando a su hueco si vino de ahí. */
+@media (prefers-reduced-motion: no-preference) {
+  html.en-app dialog {
+    transition: transform 0.26s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.26s, display 0.26s allow-discrete, overlay 0.26s allow-discrete;
+  }
+  html.en-app dialog::backdrop {
+    transition: opacity 0.26s, display 0.26s allow-discrete, overlay 0.26s allow-discrete;
+  }
+  html.en-app dialog:not([open]) {
+    transform: translateY(100%);
+    pointer-events: none;
+  }
+  html.en-app dialog:not([open])::backdrop {
+    opacity: 0;
+  }
+  html.en-app #mcEditor:not([open]) {
+    transform: translateX(100%);
+  }
+  html.en-app #mcEditor.crecio:not([open]) {
+    transition: none;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  html.en-app #mcEditor[open] { animation: none; }
+  html.en-app #mcEditor[open]:not(.crecio) { animation: none; }
+}
+
+/* ── Con el teclado fuera (1624) ── */
+html.en-app.app-teclado :is(.bm, .bm-burbuja, .mc-pestanias) {
+  display: none;
 }
 
 /* ── Sin conexión (1622) ── */
@@ -217,3 +281,47 @@ html.en-app #mcEditor[open]::backdrop {
   box-shadow: 0 6px 20px rgb(0 0 0 / 35%);
 }
 
+
+/* ── La carta que vuela a su ficha (1624) ── */
+html.en-app.vuela-carta :is(.navbar, .bm, .bm-burbuja, .mc-pestanias) {
+  view-transition-name: none;
+}
+html.en-app.vuela-carta::view-transition-group(mc-carta-que-crece) {
+  animation-duration: 0.36s;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+}
+html.en-app.vuela-carta::view-transition-old(root),
+html.en-app.vuela-carta::view-transition-new(root) {
+  animation-duration: 0.22s;
+}
+
+/* ── Una sola flecha de volver, y salir de «Entrar» (1624) ── */
+html.en-app.con-cabecera-detalle #mcAlbumVolver {
+  visibility: hidden;
+}
+.app-salir {
+  position: fixed;
+  z-index: 50;
+  top: calc(env(safe-area-inset-top, 0px) + 10px);
+  left: 12px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+}
+.app-salir::before,
+.app-salir::after {
+  position: absolute;
+  top: 21px;
+  left: 14px;
+  width: 16px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--text);
+  content: '';
+  transform: rotate(45deg);
+}
+.app-salir::after {
+  transform: rotate(-45deg);
+}
