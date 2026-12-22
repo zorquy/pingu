@@ -1,7 +1,7 @@
 From 2d4aefd0bf133c52cc6bc6ffe3a6b371a675663f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 19:15:28 +0000
-Subject: [PATCH 01/41] 1611: la XP de varios logros a la vez se manda a trozos
+Subject: [PATCH 01/42] 1611: la XP de varios logros a la vez se manda a trozos
  de 500
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -98,7 +98,7 @@ index b54ec4e3..fbcfa9ba 100644
 From aab409735e64fcffd85386a196874d87ba2b69cf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 19:30:40 +0000
-Subject: [PATCH 02/41] 1612: borrar la cuenta en el momento desde Ajustes y
+Subject: [PATCH 02/42] 1612: borrar la cuenta en el momento desde Ajustes y
  desde /admin
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -475,7 +475,7 @@ index 00000000..b8d9abc7
 From 6f863cd37410d6b7c954f0c8acd73b0083913add Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 23:01:47 +0000
-Subject: [PATCH 03/41] =?UTF-8?q?1613:=20la=20carta=20siempre=20en=20su=20?=
+Subject: [PATCH 03/42] =?UTF-8?q?1613:=20la=20carta=20siempre=20en=20su=20?=
  =?UTF-8?q?pop-up=20y=20la=20b=C3=BAsqueda=20parecida=20(pg=5Ftrgm)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -825,7 +825,7 @@ index 00000000..4304370d
 From 36355ada2fb59491350403d4977ea2dc77ac10d8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 23:55:10 +0000
-Subject: [PATCH 04/41] =?UTF-8?q?1614:=20el=20=C3=A1lbum=20pide=20cada=20c?=
+Subject: [PATCH 04/42] =?UTF-8?q?1614:=20el=20=C3=A1lbum=20pide=20cada=20c?=
  =?UTF-8?q?arta=20en=20su=20cat=C3=A1logo,=20no=20en=20el=20elegido=20en?=
  =?UTF-8?q?=20Cartas?=
 MIME-Version: 1.0
@@ -997,7 +997,7 @@ index f35b7d04..bc5da510 100644
 From 7c124f8ef9e9c4b968f622cf22086f5f87c50c6a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 00:02:52 +0000
-Subject: [PATCH 05/41] =?UTF-8?q?1615:=20=C2=AB+=20A=C3=B1adir=C2=BB=20cla?=
+Subject: [PATCH 05/42] =?UTF-8?q?1615:=20=C2=AB+=20A=C3=B1adir=C2=BB=20cla?=
  =?UTF-8?q?ro=20en=20los=20=C3=A1lbumes,=20tambi=C3=A9n=20para=20meter=20p?=
  =?UTF-8?q?romos=20en=20uno=20de=20set?=
 MIME-Version: 1.0
@@ -1123,7 +1123,7 @@ index bc5da510..860776fc 100644
 From 9770f774cf0a67b44b28dd072476b1b524a13836 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 22:24:20 +0000
-Subject: [PATCH 06/41] 1616: la app de Android e iPhone, la base (Capacitor)
+Subject: [PATCH 06/42] 1616: la app de Android e iPhone, la base (Capacitor)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -86381,7 +86381,7 @@ index f00ca058..1799f4d0 100644
 From b3927e19d1abcffa16c718368571cc1ca7af8306 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:27:35 +0000
-Subject: [PATCH 07/41] 1617: el modo app (fase 1)
+Subject: [PATCH 07/42] 1617: el modo app (fase 1)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -87963,7 +87963,7 @@ index 50efa1c4..545dafef 100644
 From d8ecb787d1bebbef9a895b60b21093a4578438a9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:48:38 +0000
-Subject: [PATCH 08/41] 1618: la web va dentro de la app, con actualizaciones
+Subject: [PATCH 08/42] 1618: la web va dentro de la app, con actualizaciones
  solas
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -89583,7 +89583,7 @@ index 6fbd9d3b..e59586d0 100644
 From 1b9a14866b0b20871250963ab618962d5031757c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:57:40 +0000
-Subject: [PATCH 09/41] =?UTF-8?q?1619:=20vibraci=C3=B3n=20del=20sistema=20?=
+Subject: [PATCH 09/42] =?UTF-8?q?1619:=20vibraci=C3=B3n=20del=20sistema=20?=
  =?UTF-8?q?y=20arreglos=20del=20modo=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -89754,7 +89754,7 @@ index 79d376f1..01ca3c2d 100644
 From 9fd84d1cb050cad8483a578d5dc36a818e9d5db0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:24:48 +0000
-Subject: [PATCH 10/41] 1620: la vista de PokeDoc en iOS y atajos del icono
+Subject: [PATCH 10/42] 1620: la vista de PokeDoc en iOS y atajos del icono
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -89996,7 +89996,7 @@ index f352e1e9..17a66201 100644
 From 6f300a29c3f695ab4ff4d3fca3a22dfaf0a787f0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:36:28 +0000
-Subject: [PATCH 11/41] 1621: si Android mata la vista web, la app se recupera
+Subject: [PATCH 11/42] 1621: si Android mata la vista web, la app se recupera
 
 Sin esto, cuando Android cierra el proceso que pinta la web se cerraba
 la app entera; ahora se vuelve a montar la pantalla.
@@ -90080,7 +90080,7 @@ index 2504f596..d2af2b11 100644
 From 640ef968f0a720a25af132f13c173256db242aa0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:38:03 +0000
-Subject: [PATCH 12/41] =?UTF-8?q?1622:=20aviso=20sin=20conexi=C3=B3n=20y?=
+Subject: [PATCH 12/42] =?UTF-8?q?1622:=20aviso=20sin=20conexi=C3=B3n=20y?=
  =?UTF-8?q?=20la=20versi=C3=B3n=20de=20la=20web=20en=20Ajustes=20de=20la?=
  =?UTF-8?q?=20app?=
 MIME-Version: 1.0
@@ -90265,7 +90265,7 @@ index bbdbf44f..76e4581c 100644
 From 2209cf4b398b70736ca8a08c2b4de9d91f6a0cd3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 07:40:07 +0000
-Subject: [PATCH 13/41] 1623: los cimientos de la app, repasados
+Subject: [PATCH 13/42] 1623: los cimientos de la app, repasados
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -91515,7 +91515,7 @@ index e59586d0..6669d01e 100644
 From 3fe6c00f9b77b517658add2376a7d250ec2f2da1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 07:50:59 +0000
-Subject: [PATCH 14/41] 1624: la app se mueve como una app
+Subject: [PATCH 14/42] 1624: la app se mueve como una app
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -93362,7 +93362,7 @@ index 545dafef..eb649c83 100644
 From 3705c76628eb9b6d54134203dcd54ebca4f92c18 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 08:01:50 +0000
-Subject: [PATCH 15/41] =?UTF-8?q?1625:=20el=20esc=C3=A1ner=20de=20cartas?=
+Subject: [PATCH 15/42] =?UTF-8?q?1625:=20el=20esc=C3=A1ner=20de=20cartas?=
  =?UTF-8?q?=20en=20la=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -94300,7 +94300,7 @@ index 00000000..dde66d98
 From 8a55a67231c62359a2f4c55808ef35810af25df0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 08:04:17 +0000
-Subject: [PATCH 16/41] =?UTF-8?q?1626:=20la=20red=20de=20la=20app,=20antes?=
+Subject: [PATCH 16/42] =?UTF-8?q?1626:=20la=20red=20de=20la=20app,=20antes?=
  =?UTF-8?q?=20que=20nada,=20y=20sin=20conexi=C3=B3n?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -95552,7 +95552,7 @@ index eb649c83..0fa4cd10 100644
 From c260ade9ffc27354306a99f6ae67e61d5bcb6603 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 08:16:52 +0000
-Subject: [PATCH 17/41] 1627: aPK de prueba 4
+Subject: [PATCH 17/42] 1627: aPK de prueba 4
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -95668,7 +95668,7 @@ index dd819f08..6c03a32a 100644
 From 09cb4a43597e4d9c4158503f4fd0a91861d92a4d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 12:05:47 +0000
-Subject: [PATCH 18/41] 1628: el marco de la app: cambiar de pantalla sin
+Subject: [PATCH 18/42] 1628: el marco de la app: cambiar de pantalla sin
  cargar
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -97250,7 +97250,7 @@ index 8eb2ed30..e5fde69c 100644
 From c3dcb28d666f1d3e4f48602bd1cbc894f89650be Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 12:42:02 +0000
-Subject: [PATCH 19/41] 1629: de borde a borde en cualquier Android
+Subject: [PATCH 19/42] 1629: de borde a borde en cualquier Android
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -97581,7 +97581,7 @@ index 7e320f95..11ed37ea 100644
 From dbca7dc50699cc4b73f25738136cacd4a791d2dc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:00:33 +0000
-Subject: [PATCH 20/41] =?UTF-8?q?1630:=20la=20cabecera=20de=20la=20app=20d?=
+Subject: [PATCH 20/42] =?UTF-8?q?1630:=20la=20cabecera=20de=20la=20app=20d?=
  =?UTF-8?q?ice=20d=C3=B3nde=20est=C3=A1s,=20y=20tres=20arreglos?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -97778,7 +97778,7 @@ index 11ed37ea..ae4b743f 100644
 From 9d7b15163829a3388588b5d70b82ec4056ccacfd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:37:12 +0000
-Subject: [PATCH 21/41] =?UTF-8?q?1631:=20m=C3=A1s=20app=20y=20menos=20web:?=
+Subject: [PATCH 21/42] =?UTF-8?q?1631:=20m=C3=A1s=20app=20y=20menos=20web:?=
  =?UTF-8?q?=20la=20base?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -98242,7 +98242,7 @@ index e5fde69c..40789c1a 100644
 From 60ecefb17411414e2b6b969de4b116dbc6b4d412 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:45:00 +0000
-Subject: [PATCH 22/41] =?UTF-8?q?1632:=20inicio,=20Colecci=C3=B3n=20y=20pe?=
+Subject: [PATCH 22/42] =?UTF-8?q?1632:=20inicio,=20Colecci=C3=B3n=20y=20pe?=
  =?UTF-8?q?rfil,=20en=20modo=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -98757,7 +98757,7 @@ index 1f5c4963..de685bbe 100644
 From cb557d4849bd966864fd7eebe7bc73441c61e740 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:49:37 +0000
-Subject: [PATCH 23/41] 1633: comunidad, en modo app
+Subject: [PATCH 23/42] 1633: comunidad, en modo app
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -99179,7 +99179,7 @@ index 33608a66..61491ed5 100644
 From d48c3f6f552b74576d971102871d3e66eeda7a91 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:53:24 +0000
-Subject: [PATCH 24/41] 1634: aprender, Jugar y Buscar, en modo app
+Subject: [PATCH 24/42] 1634: aprender, Jugar y Buscar, en modo app
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -99397,7 +99397,7 @@ index 44f2d673..d4b022aa 100644
 From f4b1e7ec4888ad07a22c1346ffbdcebb9e4d155e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 14:35:27 +0000
-Subject: [PATCH 25/41] =?UTF-8?q?1636:=20la=20entrada,=20Ajustes,=20el=20i?=
+Subject: [PATCH 25/42] =?UTF-8?q?1636:=20la=20entrada,=20Ajustes,=20el=20i?=
  =?UTF-8?q?cono,=20la=20huella=20y=20tu=20c=C3=B3digo=20(1635=20y=201636)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -111852,7 +111852,7 @@ index 6bd738a9..2753e53f 100644
 From 5ddf952ca4cf6e75ed24ba01cb5379d85707dece Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 14:58:01 +0000
-Subject: [PATCH 26/41] =?UTF-8?q?1637:=20el=20t=C3=ADtulo=20del=20construc?=
+Subject: [PATCH 26/42] =?UTF-8?q?1637:=20el=20t=C3=ADtulo=20del=20construc?=
  =?UTF-8?q?tor=20en=20la=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -111932,7 +111932,7 @@ index d552f01e..b3d729c2 100644
 From 0fd3f791d1e4007dd11247cf989aa33786d836bf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:11:50 +0000
-Subject: [PATCH 27/41] 1638: la regla de la app, la burbuja con nombres y
+Subject: [PATCH 27/42] 1638: la regla de la app, la burbuja con nombres y
  deslizar entre partes
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -112525,7 +112525,7 @@ index cc33e035..d68d2191 100644
 From b42c96f022e0d39791960db477d57caf374c685d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:23:02 +0000
-Subject: [PATCH 28/41] =?UTF-8?q?1639:=20una=20sola=20ficha=20por=20carta,?=
+Subject: [PATCH 28/42] =?UTF-8?q?1639:=20una=20sola=20ficha=20por=20carta,?=
  =?UTF-8?q?=20la=20expansi=C3=B3n=20con=20su=20color=20y=20la=20gr=C3=A1fi?=
  =?UTF-8?q?ca=20del=20Panel?=
 MIME-Version: 1.0
@@ -113385,7 +113385,7 @@ index d68d2191..df6a3934 100644
 From 9d6e266caaf2ce8b461c0e875bd9ceb70e2cfc0a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:28:00 +0000
-Subject: [PATCH 29/41] 1640: inicio en pantalla y media, el hilo sin cajas y
+Subject: [PATCH 29/42] 1640: inicio en pantalla y media, el hilo sin cajas y
  filas que se deslizan
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -113796,7 +113796,7 @@ index df6a3934..20021e24 100644
 From 5a5923cb6c1f4fefe45d97e6c285d8f0261c6337 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:32:01 +0000
-Subject: [PATCH 30/41] =?UTF-8?q?1641:=20meta=20en=20una=20lista,=20el=20f?=
+Subject: [PATCH 30/42] =?UTF-8?q?1641:=20meta=20en=20una=20lista,=20el=20f?=
  =?UTF-8?q?inal=20de=20las=20gu=C3=ADas=20y=20escribir=20a=20pantalla=20co?=
  =?UTF-8?q?mpleta?=
 MIME-Version: 1.0
@@ -114086,7 +114086,7 @@ index 20021e24..444fb9ea 100644
 From f083b93a16a12b2eab9cf473103624c8d1760b51 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:36:34 +0000
-Subject: [PATCH 31/41] =?UTF-8?q?1642:=20remates=20de=20la=20app:=20letra?=
+Subject: [PATCH 31/42] =?UTF-8?q?1642:=20remates=20de=20la=20app:=20letra?=
  =?UTF-8?q?=20grande,=20pantallas=20vac=C3=ADas=20y=20sin=20conexi=C3=B3n?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -114258,7 +114258,7 @@ index 444fb9ea..3920c540 100644
 From 8cd81d0aae58298d3c9b888fa34b55683b3dc7d0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:59:32 +0000
-Subject: [PATCH 32/41] =?UTF-8?q?1643:=20las=20partes=20no=20se=20ven=20ll?=
+Subject: [PATCH 32/42] =?UTF-8?q?1643:=20las=20partes=20no=20se=20ven=20ll?=
  =?UTF-8?q?egar,=20la=20burbuja=20con=20iconos=20y=20=C2=ABPara=20hoy?=
  =?UTF-8?q?=C2=BB=20sin=20relleno?=
 MIME-Version: 1.0
@@ -114676,7 +114676,7 @@ index 3920c540..199899e6 100644
 From f3ab200a2facc7982b155b8607b2d3aff6a99427 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:01:58 +0000
-Subject: [PATCH 33/41] App: versionCode 11 (APK de prueba 11)
+Subject: [PATCH 33/42] App: versionCode 11 (APK de prueba 11)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -114704,7 +114704,7 @@ index db75e6eb..833829b6 100644
 From e596f1df040b231570fcdee124393c249625c7c3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:14:09 +0000
-Subject: [PATCH 34/41] 1644: abrir al momento, hojas a media altura, fotos de
+Subject: [PATCH 34/42] 1644: abrir al momento, hojas a media altura, fotos de
  antemano y pistas
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -115139,7 +115139,7 @@ index 199899e6..aa5a546d 100644
 From 8cb9ea576bd80006bdcbf4a5843e9d15b9da8956 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:21:06 +0000
-Subject: [PATCH 35/41] 1645: retos, Buscar y Cruces con lo que toca en grande
+Subject: [PATCH 35/42] 1645: retos, Buscar y Cruces con lo que toca en grande
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -115544,7 +115544,7 @@ index aa5a546d..600edeb3 100644
 From d5f2f8bbd15744dd792cf60aaa62017d437239a4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:28:48 +0000
-Subject: [PATCH 36/41] 1646: un torneo, Lanzamientos y el perfil, en modo app
+Subject: [PATCH 36/42] 1646: un torneo, Lanzamientos y el perfil, en modo app
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -115942,7 +115942,7 @@ index 600edeb3..a5f2361b 100644
 From 405bdc344392cf1502b40f389fa11beca69b24b1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:30:16 +0000
-Subject: [PATCH 37/41] App: versionCode 12 (APK de prueba 12)
+Subject: [PATCH 37/42] App: versionCode 12 (APK de prueba 12)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -115970,7 +115970,7 @@ index 833829b6..7be5cb76 100644
 From ba8225c4a8d834ac5dbe38aa9f69e9a64e32dab1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:58:42 +0000
-Subject: [PATCH 38/41] 1647: gente, Mazos, Partidas y Torneos: lo que importa
+Subject: [PATCH 38/42] 1647: gente, Mazos, Partidas y Torneos: lo que importa
  primero
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -116543,7 +116543,7 @@ index a5f2361b..4ad0f4ba 100644
 From 53de7a8cd82af4ae90c38d1579b1f1614f9df39b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 17:05:31 +0000
-Subject: [PATCH 39/41] =?UTF-8?q?1648:=20la=20carta=20con=20cuatro=20icono?=
+Subject: [PATCH 39/42] =?UTF-8?q?1648:=20la=20carta=20con=20cuatro=20icono?=
  =?UTF-8?q?s,=20T=C3=BA=20en=20seis=20filas=20y=20Novedades=20para=20mirar?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -118892,7 +118892,7 @@ index 860776fc..31fb49f5 100644
 From 67f0184d3143d3cd04032c15a237092e1808dc15 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 17:13:33 +0000
-Subject: [PATCH 40/41] 1649: escribir en blanco, cifras tranquilas y la barra
+Subject: [PATCH 40/42] 1649: escribir en blanco, cifras tranquilas y la barra
  con dos toques
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -119225,7 +119225,7 @@ index fff38fd4..095119f2 100644
 From 882982c14f2915f1cd8f9a569df9e897ea7604d0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:29:49 +0000
-Subject: [PATCH 41/41] =?UTF-8?q?1650:=20app:=20editar=20una=20copia,=20fi?=
+Subject: [PATCH 41/42] =?UTF-8?q?1650:=20app:=20editar=20una=20copia,=20fi?=
  =?UTF-8?q?ltros=20y=20Pok=C3=A9dex,=20tocando?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -119910,6 +119910,263 @@ index 095119f2..3e7f3209 100644
 +  Un campo nuevo de `#mcEdCopiaCampos` entra en `CAMPOS` y en `pintar()`; si no, en la app no se ve. LOS FILTROS son
 +  tejas por CSS en `[data-hoja]`: un grupo nuevo con su `data-hoja` ya sale bien en las cuatro hojas. LA POKÉDEX apunta
 +  las sombras que has visto (`pd-dex-sombras`), no los que tienes: solo se enciende lo que antes era sombra.
+-- 
+2.43.0
+
+
+From 80977a409212c8cb6cf481c50184d25f444ed829 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 21:30:38 +0000
+Subject: [PATCH 42/42] =?UTF-8?q?1651:=20app:=20Estad=C3=ADsticas=20y=20Mo?=
+ =?UTF-8?q?vimientos?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                    | 12 ++++++
+ SCHEMA.md                      |  7 ++++
+ js/app-cifras.js               | 69 ++++++++++++++++++++++++++++++++++
+ js/mi-coleccion.js             |  4 +-
+ js/mi-coleccion/movimientos.js | 19 +++++++++-
+ js/mi-coleccion/panel.js       | 12 ++++++
+ normas/interfaz.md             |  3 ++
+ 7 files changed, 123 insertions(+), 3 deletions(-)
+ create mode 100644 js/app-cifras.js
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 99b050e5..c8f505e1 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,18 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-23 (888) — PINGU-Claude (1651 — App: Estadísticas y Movimientos)
++
++**Hecho (solo en la app)**. **Estadísticas**: lo que has ganado, en grande; lo que pagaste y lo que vale, en dos barras; tus
++tres cartas más valiosas y una sola barra con tus rarezas. **Movimientos**: la que más se mueve en grande y las demás en
++filas con su porcentaje; filtrar y ordenar, en los tres puntos. Las dos (y Ranking y Añadidas) se abren desde el Panel como
++pantallas suyas, con su «‹».
++
++**Ficheros**: js/app-cifras.js (nuevo), js/mi-coleccion/panel.js, js/mi-coleccion/movimientos.js, js/mi-coleccion.js,
++js/app-pantallas.js, css/app-nativa.css, normas/interfaz.md.
++
++**En curso**: la 1652 (mazo, probar una mano y glosario).
++
+ ## 2026-12-23 (887) — PINGU-Claude (1650 — App: editar una copia, filtros y Pokédex, tocando)
+ 
+ **Hecho (solo en la app; la web, igual)**, de la propuesta «Tocar en vez de rellenar». **Editar una copia** se toca:
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 2640258d..fc8c72c1 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55247,6 +55247,13 @@ jugadores con la migración 1438 en el PostgreSQL local.
+ - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
+   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
+ 
++## Tanda 1651 — App: Estadísticas y Movimientos
++
++`js/app-cifras.js` (solo se baja en la app): `estadisticasHtml`, `erasHtml`, `primeraMovidaHtml`, `filaDeMovidaDeLaApp`,
++con `conOtras` y `anchosDeBalance` puras. Lo llaman js/mi-coleccion/panel.js y movimientos.js con sus mismas cuentas.
++`cambiarPestania` manda las `VISTAS_DEL_PANEL` a `?ver=X&parte=1` en la app; su nombre, en `VISTAS_DEL_PANEL` de
++js/app-pantallas.js. Prueba: `test-tanda-1651.mjs`. Sin SQL.
++
+ ## Tanda 1650 — App: editar una copia, filtros y Pokédex, tocando
+ 
+ `js/app-tocar.js`: `montarCopia(win, hoja)` (desde js/app-ficha.js) pinta `.app-copia` en `#mcEdCopiaBloque` con un borrador
+diff --git a/js/app-cifras.js b/js/app-cifras.js
+new file mode 100644
+index 00000000..5f8912b2
+--- /dev/null
++++ b/js/app-cifras.js
+@@ -0,0 +1,69 @@
++// ESTADÍSTICAS Y MOVIMIENTOS EN LA APP (tanda 1651). Las mismas cuentas de js/mi-coleccion/
++// panel.js y movimientos.js, que son quienes llaman aquí, con otra cara: una cifra en grande,
++// las cartas a la vista y una sola barra en vez de cinco. En la web no se baja.
++import { escapeHtml } from './html.js'
++import { icons } from './icons.js'
++import { rutaDeCarta } from './carta-ruta.js'
++import { cadenaDeEscaneo, atributosDeEscaneo } from './escaneo-carta.js'
++import { banderaHtml } from './precio-vista.js'
++import { IDIOMAS } from './cardmarket.js'
++
++const foto = (c, clase = '') => { const e = c && atributosDeEscaneo(cadenaDeEscaneo(c)); return e ? `<img${clase ? ` class="${clase}"` : ''} ${e} alt="" width="245" height="342" loading="lazy" decoding="async" />` : `<span class="app-sinfoto ${clase}"></span>` }
++const enlace = (c, clase, dentro, nombre) => `<a class="${clase}" href="${escapeHtml(c ? rutaDeCarta(c) : '#')}"${c ? ` data-carta="${escapeHtml(c.id)}"` : ''}${nombre ? ` aria-label="${escapeHtml(nombre)}"` : ''}>${dentro}</a>`
++const miles = (n) => Number(n).toLocaleString('es-ES', { useGrouping: 'always' })
++
++// De una lista larga, las cinco primeras y «Otras»: seis trozos es lo que se distingue.
++export function conOtras(filas, tope = 5) {
++  if (filas.length <= tope + 1) return filas
++  return [...filas.slice(0, tope), ['Otras', filas.slice(tope).reduce((s, [, n]) => s + n, 0)]]
++}
++
++// Las dos barras del balance, a escala: la mayor es el ancho entero y la otra, su parte
++// (con un mínimo para que quepa la cifra).
++export function anchosDeBalance(pagado, valor) {
++  const mayor = Math.max(pagado, valor, 1)
++  const de = (x) => Math.max(38, Math.round((x / mayor) * 100))
++  return { pagado: de(pagado), valor: de(valor) }
++}
++
++const tramo = (titulo, dentro, ir = '') => `<section class="app-cif-tramo"><h2>${ir ? `<a href="${ir}">${escapeHtml(titulo)}${icons.chevronRight(18)}</a>` : escapeHtml(titulo)}</h2>${dentro}</section>`
++
++export function estadisticasHtml({ balance, valiosas = [], rarezas = [], idiomas = [], das = { copias: 0, cartas: [] }, nombreDe, euros }) {
++  const sube = balance.diferencia >= 0
++  const a = anchosDeBalance(balance.pagado, balance.valor)
++  const cabeza = balance.hayBalance
++    ? `<section class="app-cif-cabeza"><p class="app-cif-gordo ${sube ? 'sube' : 'baja'}">${sube ? '+' : '−'}${escapeHtml(euros(Math.abs(balance.diferencia)))}</p>
++        <p class="app-cif-sub">${sube ? 'has ganado' : 'has perdido'} con ${balance.copias === 1 ? 'la carta' : `las ${miles(balance.copias)} cartas`} de las que apuntaste el precio</p>
++        <div class="app-cif-barras"><p style="--a:${a.pagado}%"><span>Pagaste</span><b>${escapeHtml(euros(balance.pagado))}</b></p><p class="${sube ? 'sube' : 'baja'}" style="--a:${a.valor}%"><span>Valen hoy</span><b>${escapeHtml(euros(balance.valor))}</b></p></div></section>`
++    : `<section class="app-cif-cabeza"><p class="app-cif-sub">Apunta lo que pagaste por una carta y aquí verás cuánto has ganado.</p><a class="app-cif-boton" href="/mi-coleccion?ver=anadidas&amp;sin=pagado&amp;parte=1">Apuntar lo que pagué</a></section>`
++  const raras = conOtras(rarezas)
++  const total = raras.reduce((s, [, n]) => s + n, 0)
++  return `<div class="app-cifras">${cabeza}
++    ${valiosas.length ? tramo('Las que más valen', `<div class="app-cif-tres">${valiosas.map((v) => enlace(v.carta, 'app-cif-carta', `${foto(v.carta)}<b>${escapeHtml(euros(v.valor))}</b><span>${escapeHtml(nombreDe(v.carta))}</span>`)).join('')}</div>`, '/mi-coleccion?ver=ranking&amp;parte=1') : ''}
++    ${total ? tramo('Tus rarezas', `<div class="app-cif-cinta" aria-hidden="true">${raras.map(([, n], i) => `<i data-c="${i}" style="flex:${n}"></i>`).join('')}</div>
++      <ul class="app-cif-ley">${raras.map(([nombre, n], i) => `<li><i data-c="${i}" aria-hidden="true"></i><span>${escapeHtml(nombre)}</span><b>${miles(n)}</b></li>`).join('')}</ul>`) : ''}
++    ${idiomas.length > 1 ? tramo('En qué idioma', `<ul class="app-cif-idiomas">${idiomas.map(([nombre, n]) => `<li>${banderaHtml(IDIOMAS.find((i) => i.nombre === nombre)?.id || '')}<b>${miles(n)}</b><span>${escapeHtml(nombre)}</span></li>`).join('')}</ul>`) : ''}
++    <div id="mcEstEra"></div>
++    ${das.copias ? tramo(`Das ${miles(das.copias)} ${das.copias === 1 ? 'copia' : 'copias'}`, `<div class="app-cif-tira">${das.cartas.slice(0, 12).map((d) => enlace(d.carta, 'app-cif-mini', foto(d.carta), `${nombreDe(d.carta)}, das ${d.das}`)).join('')}</div>`, '/mi-coleccion?ver=cambios') : ''}
++  </div>`
++}
++
++export const erasHtml = (filas) => {
++  if (!filas.length) return ''
++  const mayor = filas[0][1]
++  return tramo('Por era', `<ul class="app-cif-eras">${filas.slice(0, 6).map(([nombre, n]) => `<li style="--a:${Math.max(3, Math.round((n / mayor) * 100))}%"><span>${escapeHtml(nombre)}</span><b>${miles(n)}</b></li>`).join('')}</ul>`)
++}
++
++// ── MOVIMIENTOS ── La que más se mueve, en grande; las demás, en filas con su porcentaje.
++const signo = (n) => (n > 0 ? '+' : '−')
++const pct = (m, euros) => (m.pct === null ? `${signo(m.cambio)}${euros(Math.abs(m.cambio))}` : `${signo(m.cambio)}${Math.abs(Math.round(m.pct))} %`)
++export function primeraMovidaHtml(m, { nombre, euros, cuando }) {
++  if (!m) return ''
++  const sube = m.cambio > 0
++  return enlace(m.carta, `app-mov-primera mc-movida ${sube ? 'sube' : 'baja'}`, `${foto(m.carta)}<span class="app-mov-datos"><small>La que más ${sube ? 'sube' : 'baja'} ${escapeHtml(cuando)}</small><strong>${escapeHtml(nombre)}</strong><b>${escapeHtml(pct(m, euros))}</b><small>${escapeHtml(euros(m.antes))} → ${escapeHtml(euros(m.ahora))}</small></span>`)
++}
++export function filaDeMovidaDeLaApp(m, { nombre, euros }) {
++  const e = `${signo(m.cambio)}${euros(Math.abs(m.cambio))}`
++  return `<li>${enlace(m.carta, `app-mov-fila mc-movida ${m.cambio > 0 ? 'sube' : 'baja'}`, `${foto(m.carta)}<span class="app-mov-nombre"><b>${escapeHtml(nombre)}</b><small>${escapeHtml(euros(m.ahora))} ${banderaHtml(m.idioma || 'es')}</small></span><span class="app-mov-pct"><b>${escapeHtml(pct(m, euros))}</b>${m.pct === null ? '' : `<small>${escapeHtml(e)}</small>`}</span>`, `${nombre}: ${euros(m.ahora)}, ${pct(m, euros)}`)}</li>`
++}
++export const masMandosHtml = (puestos) => `<button type="button" class="app-redondo app-mov-mas${puestos ? ' con-punto' : ''}" data-mov-mas aria-label="Filtrar y ordenar" aria-expanded="false">${icons.moreHorizontal(22)}</button>`
+diff --git a/js/mi-coleccion.js b/js/mi-coleccion.js
+index aa3281c3..125e2eac 100644
+--- a/js/mi-coleccion.js
++++ b/js/mi-coleccion.js
+@@ -3687,6 +3687,8 @@ function ponerPestanasDeCartas(nueva) {
+ const coleccionAjena = () => Boolean(params.get('u')) && !esMia && Boolean(dueno)
+ 
+ function cambiarPestania(nueva, { push = true } = {}) {
++  // En la app (1651) las vistas del Panel son pantallas suyas, con su «‹».
++  if (push && VISTAS_DEL_PANEL.includes(nueva) && nueva !== pestania && document.documentElement.classList.contains('en-app') && !document.documentElement.dataset.parte) return void location.assign(`/mi-coleccion?ver=${nueva}&parte=1`)
+   // Salir de Buscar deja de elegir: el bolsillo se queda como estaba.
+   if (eligiendo && nueva !== 'buscar') dejarDeElegir()
+   const otra = nueva !== pestania
+@@ -4915,7 +4917,7 @@ function enganchar() {
+   engancharFicha('mcPanelMovimientos', 'a.mc-movida')
+   engancharFicha('mcPanelRanking', 'a.mc-movida')
+   engancharFicha('mcPanelAnadidas', 'a.mc-movida')
+-  engancharFicha('mcPanelEstadisticas', '.mc-fila-carta a')
++  engancharFicha('mcPanelEstadisticas', '.mc-fila-carta a, .app-cifras a[data-carta]')
+   engancharFicha('mcPanelColores', 'a.mc-movida')
+   for (const id of ['mcPanelQuiero', 'mcPanelCambios', 'mcPanelMercado']) {
+     $(id)?.addEventListener('click', (e) => {
+diff --git a/js/mi-coleccion/movimientos.js b/js/mi-coleccion/movimientos.js
+index 49bf0b3d..df1d5e08 100644
+--- a/js/mi-coleccion/movimientos.js
++++ b/js/mi-coleccion/movimientos.js
+@@ -28,6 +28,9 @@ let modoRanking = recordado('mc-rank-modo', ['copia', 'linea'], 'copia')
+ let cuantas = DE_UNA_VEZ
+ const pedidos = new Map()
+ let version = 0
++// En la app (1651), la misma lista con otra cara: js/app-cifras.js, que solo se baja allí.
++const EN_LA_APP = Boolean(globalThis.document?.documentElement?.classList.contains('en-app'))
++let app = null
+ 
+ export function lineasConPrecio(lineas, valorDe, tope = TOPE_CARTAS) {
+   return (lineas || [])
+@@ -237,11 +240,12 @@ async function pintarMovimientos() {
+   const panel = $('mcPanelMovimientos')
+   if (!panel || !ctx.esMia) return
+   const v = ++version
++  if (EN_LA_APP) app = await import('../app-cifras.js')
+   const [ls, , busca] = ctx.pTodo()
+   const conPrecio = lineasConPrecio(ls, (l) => valorDeLinea(l, ctx.precioDe(l)))
+-  const periodos = `<div class="mc-valor-rangos mc-vista-periodos" role="group" aria-label="Periodo">${PERIODOS.map(([id]) => `<button type="button" class="mc-valor-rango${id === periodo ? ' activo' : ''}" data-periodo="${id}" aria-pressed="${id === periodo}">${id}</button>`).join('')}</div>`
++  const periodos = `<div class="mc-valor-rangos mc-vista-periodos" role="group" aria-label="Periodo">${PERIODOS.map(([id]) => `<button type="button" class="mc-valor-rango${id === periodo ? ' activo' : ''}" data-periodo="${id}" aria-pressed="${id === periodo}">${id}</button>`).join('')}${app ? app.masMandosHtml(filtro !== 'todas' || orden !== 'pct') : ''}</div>`
+   if (!panel.dataset.montado) {
+-    panel.innerHTML = `${cabeceraHtml('Movimientos', periodos)}
++    panel.innerHTML = `${app ? '<div id="mcMovPrimera"></div>' : ''}${cabeceraHtml('Movimientos', periodos)}
+       <div class="mc-vista-mandos" id="mcMovMandos"></div>
+       <p class="mc-vista-resumen" id="mcMovResumen" aria-live="polite"></p>
+       <div id="mcMovLista"></div>`
+@@ -250,6 +254,8 @@ async function pintarMovimientos() {
+     panel.addEventListener('click', (e) => {
+       const p = e.target.closest('[data-periodo]')
+       if (p) { periodo = p.dataset.periodo; recordar('mc-mov-periodo', periodo); cuantas = DE_UNA_VEZ; void pintarMovimientos(); return }
++      const mas = e.target.closest('[data-mov-mas]')
++      if (mas) { mas.setAttribute('aria-expanded', String(panel.classList.toggle('app-mov-mandos'))); return }
+       const f = e.target.closest('[data-filtro]')
+       if (f) { filtro = f.dataset.filtro; cuantas = DE_UNA_VEZ; pintarListaDeMovidas(); return }
+       const o = e.target.closest('[data-orden]')
+@@ -300,11 +306,20 @@ function pintarListaDeMovidas() {
+     ? `<b class="${resumen.total > 0 ? 'mc-gana' : resumen.total < 0 ? 'mc-pierde' : ''}">${signo}${escapeHtml(euros(Math.abs(resumen.total)))}</b> ${escapeHtml(nombreP)} en lo que tienes · <b>${n(resumen.suben)}</b> ${resumen.suben === 1 ? 'sube' : 'suben'} · <b>${n(resumen.bajan)}</b> ${resumen.bajan === 1 ? 'baja' : 'bajan'}`
+     : ''
+   const visibles = ordenarMovidas(movidas, { filtro, orden })
++  if ($('mcMovPrimera')) $('mcMovPrimera').innerHTML = ''
+   if (!visibles.length) {
+     lista.innerHTML = `<p class="empty-state">${movidas.length ? `Ninguna de tus cartas ${filtro === 'suben' ? 'sube' : 'baja'} ${nombreP}.` : `Nada se ha movido ${nombreP}, o el histórico de precios no llega tan atrás.`}</p>`
+     return
+   }
+   const tramo = visibles.slice(0, cuantas)
++  if (app) {
++    const d = (m) => ({ nombre: ctx.nombreDe(m.carta), euros, cuando: nombreP })
++    // Los periodos van entre la primera y las demás: por eso se mudan aquí dentro.
++    lista.innerHTML = `<ul class="app-movidas">${tramo.slice(1).map((m) => app.filaDeMovidaDeLaApp(m, d(m))).join('')}</ul>
++      ${visibles.length > cuantas ? `<p class="mc-vista-mas"><button type="button" class="btn-secondary" data-mas>Ver más</button></p>` : ''}`
++    $('mcMovPrimera').innerHTML = app.primeraMovidaHtml(tramo[0], d(tramo[0]))
++    return
++  }
+   lista.innerHTML = `<ul class="mc-movidas">${tramo.map((m) => filaDeMovidaHtml(m, { nombre: ctx.nombreDe(m.carta), larga: true })).join('')}</ul>
+     ${visibles.length > cuantas ? `<p class="mc-vista-mas"><button type="button" class="btn-secondary" data-mas>Ver ${n(Math.min(DE_UNA_VEZ, visibles.length - cuantas))} más</button></p>` : ''}`
+ }
+diff --git a/js/mi-coleccion/panel.js b/js/mi-coleccion/panel.js
+index 7cf755f5..fecfc1b1 100644
+--- a/js/mi-coleccion/panel.js
++++ b/js/mi-coleccion/panel.js
+@@ -101,6 +101,18 @@ export async function pintarEstadisticas() {
+   const dasCopias = doy.reduce((n, d) => n + d.das, 0)
+   const valiosas = ctx.masValiosas(3, ls, clave, busca)
+   const porRareza = ctx.repartoPor((c) => rarezaDeCarta(c), ls, clave, busca)
++  // En la app, otra cara para las mismas cuentas (1651).
++  if (document.documentElement.classList.contains('en-app')) {
++    const app = await import('../app-cifras.js')
++    panel.innerHTML = cabeceraDeVistaHtml('Estadísticas') + app.estadisticasHtml({
++      balance: balanceDeCompra(ctx.lineasTodo?.length ? ctx.lineasTodo : ls, (l) => valorDeLinea(l, ctx.precioDe(l))),
++      valiosas, rarezas: porRareza, idiomas: repartoPorIdioma(ls, clave), das: { copias: dasCopias, cartas: doy }, nombreDe: ctx.nombreDe, euros,
++    })
++    engancharVolver(panel, ctx)
++    const sets = await ctx.cargarSetsDeTodos().catch(() => null)
++    if (sets && $('mcEstEra')) $('mcEstEra').innerHTML = app.erasHtml(ctx.repartoPor((c) => eraDeCarta(c, sets), ls, clave, busca))
++    return
++  }
+   panel.innerHTML = `${cabeceraDeVistaHtml('Estadísticas')}
+     <div class="mc-estadisticas" id="mcEstadisticas">
+       <div class="mc-diapos">
+diff --git a/normas/interfaz.md b/normas/interfaz.md
+index 3e7f3209..0cdefad5 100644
+--- a/normas/interfaz.md
++++ b/normas/interfaz.md
+@@ -771,3 +771,6 @@
+   Un campo nuevo de `#mcEdCopiaCampos` entra en `CAMPOS` y en `pintar()`; si no, en la app no se ve. LOS FILTROS son
+   tejas por CSS en `[data-hoja]`: un grupo nuevo con su `data-hoja` ya sale bien en las cuatro hojas. LA POKÉDEX apunta
+   las sombras que has visto (`pd-dex-sombras`), no los que tienes: solo se enciende lo que antes era sombra.
++  (36, 1651) LAS VISTAS DEL PANEL (Estadísticas, Movimientos, Ranking, Añadidas) son pantallas suyas en la app: una nueva
++  entra en `VISTAS_DEL_PANEL` de js/mi-coleccion.js Y en la de js/app-pantallas.js (su nombre). El nombre de una pantalla
++  se pone en `nombrar()`: puesto por fuera, el siguiente repintado lo borra.
 -- 
 2.43.0
 
