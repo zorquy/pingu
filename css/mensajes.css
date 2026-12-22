@@ -1546,7 +1546,9 @@ html:has(body.msg-hilo-abierto) { overscroll-behavior-y: none; }
   html.con-burbuja-movil body.msg-hilo-abierto {
     padding-bottom: 0;
   }
-  body.msg-hilo-abierto .page-content {
+  /* `#contenido` (1631): el relleno de .page-content de movil.css ganaba y la
+     cabecera se metía debajo de la hora, en la app y en el iPhone instalado. */
+  body.msg-hilo-abierto #contenido.page-content {
     padding-top: calc(var(--e-xs) + var(--sa-top, env(safe-area-inset-top, 0px)));
   }
   body.msg-hilo-abierto .msg-compositor {

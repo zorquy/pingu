@@ -576,7 +576,10 @@ export function montarBarraMovil({ conSesion = false, doc = document, clave = cl
   const enLista = seccion?.enlaces.some((e) => cubrePagina(e.href, clave))
   // La cabecera de detalle (1019): lo decide `data-detalle`, que puso el
   // generador; sin él (una página vieja en caché), lo mismo que decide él.
-  const esDetalle = detalle ?? (doc.documentElement.hasAttribute('data-detalle') || Boolean(seccion && !enLista && clave !== 'index'))
+  // En la app (1631), también lo tuyo (Avisos, Ajustes) y una sala del foro: la barra
+  // lleva su nombre y por dónde volver.
+  const deLaApp = doc.documentElement.classList.contains('en-app') && (['avisos', 'ajustes'].includes(clave) || /^\/foro\/[^/]+/.test(window.location.pathname))
+  const esDetalle = detalle ?? (doc.documentElement.hasAttribute('data-detalle') || deLaApp || Boolean(seccion && !enLista && clave !== 'index'))
   if (esDetalle) montarCabeceraDetalle({ doc, win: window, seccion, conSesion })
   // Instalar en la pantalla de inicio (A1) y, ya instalada —sin barra del
   // navegador—, tirar hacia abajo para refrescar (X4). Tanda 732; desde la
@@ -594,7 +597,7 @@ export function montarBarraMovil({ conSesion = false, doc = document, clave = cl
   // Y los avisos en el móvil (994): con cuenta y en las mismas páginas.
   if (conSesion && (clave === 'index' || enLista)) import('./invitar-push.js').then((m) => m.montarInvitarPush()).catch(() => {})
   const propia = clave === 'mi-coleccion' ? doc.querySelector('.mc-pestanias') : null
-  if (seccion && enLista && (propia || seccion.enlaces.length > 1)) {
+  if (seccion && enLista && !deLaApp && (propia || seccion.enlaces.length > 1)) {
     const item = (e, clase) => { const k = claveDePagina(e.href); return `<a class="${clase}" href="${e.href}"${cubrePagina(e.href, clave) ? ' aria-current="page"' : ''} title="${e.texto}">${icons[iconoDePagina(k)]?.(24) || ''}<span class="bm-texto">${rotuloCorto(k, e.texto)}</span>${esNueva(k) ? '<i class="bm-nuevo"><span class="sr-only">Nuevo</span></i>' : ''}</a>` }
     // SIN ESCANEAR (758): PINGU, «ocúltalo, que no funciona muy bien». Se
     // va de la burbuja, de la paleta y del atajo del icono; el código del

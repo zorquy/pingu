@@ -55247,6 +55247,14 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1631 — Más app y menos web: la base
+
+- `PANTALLAS` (app-pantallas.js): por página, `crear`, `barra`, `lupa` y `fuera`. Se copian solo si el botón
+  de la página se puede pulsar (sin `hidden`, `.hidden` ni `disabled`); un MutationObserver lo mira porque
+  llegan con la sesión. El original lleva `app-mudado`.
+- `app-completa`: la pone app-temprano.js por la ruta, antes de pintar.
+- `deLaApp` en barra-movil.js: Avisos, Ajustes y /foro/:sala llevan cabecera de detalle y no burbuja.
+
 ## Tanda 1630 — La cabecera de la app dice dónde estás, y tres arreglos
 
 - `tituloDeSeccion`: el `title` de la entrada marcada en `.bm-burbuja` / `.mc-pestanias`; sin burbuja,

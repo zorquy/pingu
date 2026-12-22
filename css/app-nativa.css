@@ -101,13 +101,30 @@ html.en-app[data-app='android'] .app-titulo-mini {
 
 /* La cabecera de detalle (1019): «‹ Comunidad» del color de la sección y el
    título en medio cuando el de la página sale por arriba. */
+/* Desde la 1631, el nombre de la pantalla: a la izquierda en Android y en medio
+   en el iPhone, y cuando el título de la página sale por arriba, ese. */
 html.en-app .bm-cab-titulo small {
-  color: var(--acento);
-  font-size: 17px;
-  font-weight: 500;
+  color: var(--text);
+  font-family: var(--font-display, inherit);
+  font-size: 18px;
+  font-weight: 700;
   letter-spacing: normal;
   text-transform: none;
 }
+html.en-app .bm-cab-titulo span { font-size: 18px; }
+html.en-app[data-app='android'] .bm-cab-titulo { align-items: flex-start; padding-left: 2px; }
+html.en-app .bm-cab-con-titulo .bm-cab-titulo small { display: none; }
+html.en-app .bm-cab-titulo.app-nombrada > * { display: none; }
+html.en-app .bm-cab-titulo.app-nombrada::before {
+  max-width: 100%;
+  overflow: hidden;
+  font: 700 20px/1.2 var(--font-display, inherit);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  content: attr(data-nombre);
+}
+/* Tu foto, solo en las pantallas principales. */
+html.en-app.con-cabecera-detalle .nav-right { display: none; }
 html.en-app[data-app='ios'] .bm-cab-volver {
   color: var(--acento);
 }
@@ -336,7 +353,8 @@ html.en-app.con-cabecera-detalle #mcAlbumVolver {
 }
 
 /* Sin el título grande debajo (Android), lo primero sube a su sitio (1629). */
-html.en-app[data-app='android']:not(.con-cabecera-detalle) :is(#contenido, main) {
+html.en-app[data-app='android']:not(.con-cabecera-detalle) body:not(.msg-hilo-abierto) :is(#contenido, main),
+html.en-app[data-app='android'].app-sin-compartir body:not(.msg-hilo-abierto) :is(#contenido, main) {
   margin-top: -12px;
 }
 
@@ -355,12 +373,96 @@ html.en-app .app-h1-repetido {
 html.en-app.app-portada:not(.mc-set-abierta) :is(.bm-cab-volver, .bm-cab-compartir) {
   display: none;
 }
-html.en-app[data-app='android'].app-portada:not(.mc-set-abierta) .bm-cab-titulo {
-  align-items: flex-start;
-}
+html.en-app.app-portada:not(.mc-set-abierta) .nav-right { display: flex; }
 html.en-app[data-app='android'].app-portada:not(.mc-set-abierta) .bm-cab-titulo small {
   color: var(--text);
   font-family: var(--font-display, inherit);
   font-size: 22px;
   font-weight: 700;
 }
+
+/* ══ 1631: más app y menos web ══ */
+/* Las bandas de arriba (ceja, título, lema y cifras) son de la web: en la app el
+   nombre va en la barra y las cifras no llevan a ninguna parte. Lo que se pulsa se
+   queda, o lo muda js/app-pantallas.js a la barra y al botón redondo. */
+html.en-app :is(.banda-s-ceja, .banda-s-cifras, .banda-s-lema, .cab-lema, .tag-banda, .banda-gente, #gdAbanico, .nv-banda, .app-mudado),
+html.en-app.con-cabecera-detalle :is(.foro-migas, .aj-migas) {
+  display: none !important;
+}
+html.en-app :is(.banda-s, .cab-lista):not(.rt-cabecera) {
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+html.en-app :is(.banda-s, .cab-lista):not(.rt-cabecera)::before,
+html.en-app :is(.banda-s, .cab-lista):not(.rt-cabecera)::after {
+  content: none;
+}
+html.en-app.app-sin-compartir .bm-cab-compartir { display: none; }
+html.en-app .banda-s.lanz-banda.cabecera-pagina { margin-bottom: var(--e-md); }
+html.en-app .aj-cab { display: none; }
+
+/* Los botones de la barra y el de crear. La barra: nombre, estos, la lupa y tú. */
+html.en-app .nav-inner > .app-barra-boton { order: 2; }
+html.en-app .nav-inner > .bm-pastilla { order: 3; }
+html.en-app .nav-inner > .nav-right { order: 4; }
+html.en-app .nav-inner > .app-barra-boton:not(.app-barra-boton ~ .app-barra-boton) { margin-left: auto; }
+html.en-app .nav-inner:has(> .app-barra-boton) > .bm-pastilla { margin-left: 0; }
+.app-barra-boton {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text);
+}
+.app-barra-boton.app-barra-texto {
+  width: auto;
+  padding-inline: 8px;
+  color: var(--acento);
+  font: 600 14.5px/1 var(--font-body, inherit);
+}
+.app-crear {
+  position: fixed;
+  z-index: 91;
+  right: 16px;
+  bottom: calc(72px + var(--seguro-abajo) + var(--e-xs));
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  background: var(--acento);
+  color: var(--acento-texto);
+  box-shadow: 0 10px 26px rgb(0 0 0 / 42%);
+  transition: transform 0.22s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.app-crear:active { transform: scale(0.92); }
+html.app-teclado .app-crear,
+html:has(dialog[open]) .app-crear { display: none; }
+/* La burbuja, en medio de lo que deja libre el botón. */
+html.app-con-crear .bm-burbuja {
+  right: 70px;
+  max-width: calc(100% - 100px);
+}
+
+/* A pantalla completa: leer, escribir o jugar (`app-completa`, app-temprano.js). */
+html.app-completa > body > .bm,
+html.app-completa .bm-burbuja,
+html.app-completa.con-barra-movil body::after {
+  display: none;
+}
+html.app-completa.con-barra-movil body {
+  padding-bottom: calc(var(--seguro-abajo) + var(--e-lg));
+}
+html.app-completa.con-barra-movil:not(.bm-escondidas) #temaResponder { bottom: 0; padding-bottom: calc(var(--seguro-abajo) + var(--e-sm)); }
+html.app-completa.con-barra-movil .tema-nuevos { bottom: calc(88px + var(--seguro-abajo)); }

@@ -698,4 +698,10 @@
   la pantalla, con `var(--sa-top, env(safe-area-inset-top, 0px))`, que en un iframe `env` vale 0;
   (e) una rpc nueva que SOLO lee va a `LEEN` de app-temprano.js para que se vea al momento y sin
   conexión; una tabla que se escribe sola, a la lista de `ensucia`.
-
+  (14, 1631) LAS PANTALLAS EN LA APP SON MÁS SENCILLAS QUE EN LA WEB (PINGU, 2026-12-22, con quince
+  maquetas). Una barra con el nombre y dos botones como mucho; ni cejas, lemas ni cifras de banda;
+  listas en filas, sin una caja por fila; crear, en el botón redondo; leer, escribir y jugar, a
+  pantalla completa. Se hace SOLO con css/app-nativa.css y js/app-pantallas.js: la página no
+  cambia. Al tocar una página: si le pones un botón de crear o de cabecera, apúntalo en `PANTALLAS`
+  (el de la app PULSA el de la página, no repite lo que hace); una página nueva que se lea o se juegue
+  entera va a `app-completa` (app-temprano.js); y si es tuya (Avisos, Ajustes), a `NOMBRES`.

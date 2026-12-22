@@ -23,7 +23,8 @@ const APARTADOS = [
   { id: 'instalar', nombre: 'Instalar PokeDoc', sub: 'Como una app, en el móvil o el ordenador', icono: 'home' },
   { id: 'invitar', nombre: 'Invitar a un amigo', sub: 'Tu enlace de invitación', icono: 'users' },
   { id: 'borrar', nombre: 'Borrar mi cuenta', sub: '', icono: 'trash', peligro: true },
-]
+// «Instalar» no pinta nada dentro de la app (1631).
+].filter((a) => a.id !== 'instalar' || !document.documentElement.classList.contains('en-app'))
 
 let session = null
 let perfil = null

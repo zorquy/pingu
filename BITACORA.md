@@ -4,6 +4,21 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-23 (869) — PINGU-Claude (1631 — Más app y menos web: la base)
+
+**Hecho**: la base de «más app y menos web» (propuesta aprobada: «dale con todo lo recomendado»). En la
+app: la barra dice el nombre de la pantalla (también en Avisos, Ajustes, Mensajes, Buscar y una sala
+del foro, que no lo tenían), tu foto solo en las principales, fuera las franjas de ceja, lema y
+cifras, crear en un botón redondo abajo a la derecha y sin barra de abajo en un hilo, una guía, un curso o
+un reto. En Ajustes, dentro de la app, sin «Instalar PokeDoc». De paso, en toda la web: la cabecera de una
+conversación se metía debajo de la hora (mensajes.css).
+
+**Ficheros**: js/app-pantallas.js (nuevo), js/app-titulo.js (nuevo), js/app-nativa.js, js/app-temprano.js,
+js/barra-movil.js, js/ajustes.js, css/app-nativa.css, css/mensajes.css, normas/interfaz.md (14). Prueba: 1631.
+
+**Pendiente**: 1632 (Inicio, Colección, perfil), 1633 (Comunidad), 1634 (Aprender y Jugar), 1635
+(entrada, Ajustes, icono, huella, compartir) y 1636 (código, avisos, widgets).
+
 ## 2026-12-23 (868) — PINGU-Claude (1630 — La cabecera de la app dice dónde estás, y tres arreglos)
 
 **Hecho**: repaso de la app con capturas reales de 25 pantallas (banco/gira.mjs). Cuatro fallos:

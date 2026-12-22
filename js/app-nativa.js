@@ -14,6 +14,9 @@
 
 import { WEB, montarActualizaciones } from './app-actualizar.js'
 import { montarMovimiento } from './app-movimiento.js'
+import { montarPantalla } from './app-pantallas.js'
+import { repiteElTitulo } from './app-titulo.js'
+export { repiteElTitulo }
 export { WEB, planDeActualizacion, buscarActualizacion } from './app-actualizar.js'
 
 // La vuelta de «Entrar con Google»: Google no deja entrar dentro de la vista
@@ -245,12 +248,6 @@ export function tituloDeSeccion(doc = document) {
   if (suyo) return suyo
   const marcada = doc.querySelector('.bm > a[aria-current="page"]')
   return (marcada?.querySelector('.bm-texto, span')?.textContent || marcada?.textContent || '').replace(/\s+/g, ' ').trim()
-}
-// El <h1> que repite lo que ya dice la barra («Creadores» y debajo «Creadores»)
-// se queda para el lector de pantalla. Pura, para probarla sin página.
-export function repiteElTitulo(h1, titulo) {
-  const limpio = (x) => String(x || '').toLowerCase().replace(/\s+/g, ' ').trim().replace(/^(el|la|los|las) /, '')
-  return Boolean(limpio(titulo)) && limpio(h1).split(' de ')[0] === limpio(titulo)
 }
 function montarTituloGrande(win) {
   const doc = win.document
@@ -600,6 +597,7 @@ export function montarApp({ win = window } = {}) {
   montarEnlacesDeFuera(win)
   montarBarraDeArriba(win)
   montarTituloGrande(win)
+  montarPantalla(win)
   montarVibracion(win)
   montarCompartir(win)
   if (suelta) montarActualizaciones(win)
