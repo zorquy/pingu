@@ -1,7 +1,7 @@
 From 2d4aefd0bf133c52cc6bc6ffe3a6b371a675663f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 19:15:28 +0000
-Subject: [PATCH 01/16] 1611: la XP de varios logros a la vez se manda a trozos
+Subject: [PATCH 01/17] 1611: la XP de varios logros a la vez se manda a trozos
  de 500
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -98,7 +98,7 @@ index b54ec4e3..fbcfa9ba 100644
 From aab409735e64fcffd85386a196874d87ba2b69cf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 19:30:40 +0000
-Subject: [PATCH 02/16] 1612: borrar la cuenta en el momento desde Ajustes y
+Subject: [PATCH 02/17] 1612: borrar la cuenta en el momento desde Ajustes y
  desde /admin
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -475,7 +475,7 @@ index 00000000..b8d9abc7
 From 6f863cd37410d6b7c954f0c8acd73b0083913add Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 23:01:47 +0000
-Subject: [PATCH 03/16] =?UTF-8?q?1613:=20la=20carta=20siempre=20en=20su=20?=
+Subject: [PATCH 03/17] =?UTF-8?q?1613:=20la=20carta=20siempre=20en=20su=20?=
  =?UTF-8?q?pop-up=20y=20la=20b=C3=BAsqueda=20parecida=20(pg=5Ftrgm)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -825,7 +825,7 @@ index 00000000..4304370d
 From 36355ada2fb59491350403d4977ea2dc77ac10d8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 23:55:10 +0000
-Subject: [PATCH 04/16] =?UTF-8?q?1614:=20el=20=C3=A1lbum=20pide=20cada=20c?=
+Subject: [PATCH 04/17] =?UTF-8?q?1614:=20el=20=C3=A1lbum=20pide=20cada=20c?=
  =?UTF-8?q?arta=20en=20su=20cat=C3=A1logo,=20no=20en=20el=20elegido=20en?=
  =?UTF-8?q?=20Cartas?=
 MIME-Version: 1.0
@@ -997,7 +997,7 @@ index f35b7d04..bc5da510 100644
 From 7c124f8ef9e9c4b968f622cf22086f5f87c50c6a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 00:02:52 +0000
-Subject: [PATCH 05/16] =?UTF-8?q?1615:=20=C2=AB+=20A=C3=B1adir=C2=BB=20cla?=
+Subject: [PATCH 05/17] =?UTF-8?q?1615:=20=C2=AB+=20A=C3=B1adir=C2=BB=20cla?=
  =?UTF-8?q?ro=20en=20los=20=C3=A1lbumes,=20tambi=C3=A9n=20para=20meter=20p?=
  =?UTF-8?q?romos=20en=20uno=20de=20set?=
 MIME-Version: 1.0
@@ -1123,7 +1123,7 @@ index bc5da510..860776fc 100644
 From 9770f774cf0a67b44b28dd072476b1b524a13836 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 22:24:20 +0000
-Subject: [PATCH 06/16] 1616: la app de Android e iPhone, la base (Capacitor)
+Subject: [PATCH 06/17] 1616: la app de Android e iPhone, la base (Capacitor)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -86381,7 +86381,7 @@ index f00ca058..1799f4d0 100644
 From b3927e19d1abcffa16c718368571cc1ca7af8306 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:27:35 +0000
-Subject: [PATCH 07/16] 1617: el modo app (fase 1)
+Subject: [PATCH 07/17] 1617: el modo app (fase 1)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -87963,7 +87963,7 @@ index 50efa1c4..545dafef 100644
 From d8ecb787d1bebbef9a895b60b21093a4578438a9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:48:38 +0000
-Subject: [PATCH 08/16] 1618: la web va dentro de la app, con actualizaciones
+Subject: [PATCH 08/17] 1618: la web va dentro de la app, con actualizaciones
  solas
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -89583,7 +89583,7 @@ index 6fbd9d3b..e59586d0 100644
 From 1b9a14866b0b20871250963ab618962d5031757c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:57:40 +0000
-Subject: [PATCH 09/16] =?UTF-8?q?1619:=20vibraci=C3=B3n=20del=20sistema=20?=
+Subject: [PATCH 09/17] =?UTF-8?q?1619:=20vibraci=C3=B3n=20del=20sistema=20?=
  =?UTF-8?q?y=20arreglos=20del=20modo=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -89754,7 +89754,7 @@ index 79d376f1..01ca3c2d 100644
 From 9fd84d1cb050cad8483a578d5dc36a818e9d5db0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:24:48 +0000
-Subject: [PATCH 10/16] 1620: la vista de PokeDoc en iOS y atajos del icono
+Subject: [PATCH 10/17] 1620: la vista de PokeDoc en iOS y atajos del icono
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -89996,7 +89996,7 @@ index f352e1e9..17a66201 100644
 From 6f300a29c3f695ab4ff4d3fca3a22dfaf0a787f0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:36:28 +0000
-Subject: [PATCH 11/16] 1621: si Android mata la vista web, la app se recupera
+Subject: [PATCH 11/17] 1621: si Android mata la vista web, la app se recupera
 
 Sin esto, cuando Android cierra el proceso que pinta la web se cerraba
 la app entera; ahora se vuelve a montar la pantalla.
@@ -90080,7 +90080,7 @@ index 2504f596..d2af2b11 100644
 From 640ef968f0a720a25af132f13c173256db242aa0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:38:03 +0000
-Subject: [PATCH 12/16] =?UTF-8?q?1622:=20aviso=20sin=20conexi=C3=B3n=20y?=
+Subject: [PATCH 12/17] =?UTF-8?q?1622:=20aviso=20sin=20conexi=C3=B3n=20y?=
  =?UTF-8?q?=20la=20versi=C3=B3n=20de=20la=20web=20en=20Ajustes=20de=20la?=
  =?UTF-8?q?=20app?=
 MIME-Version: 1.0
@@ -90265,7 +90265,7 @@ index bbdbf44f..76e4581c 100644
 From 2209cf4b398b70736ca8a08c2b4de9d91f6a0cd3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 07:40:07 +0000
-Subject: [PATCH 13/16] 1623: los cimientos de la app, repasados
+Subject: [PATCH 13/17] 1623: los cimientos de la app, repasados
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -91515,7 +91515,7 @@ index e59586d0..6669d01e 100644
 From 3fe6c00f9b77b517658add2376a7d250ec2f2da1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 07:50:59 +0000
-Subject: [PATCH 14/16] 1624: la app se mueve como una app
+Subject: [PATCH 14/17] 1624: la app se mueve como una app
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -93362,7 +93362,7 @@ index 545dafef..eb649c83 100644
 From 3705c76628eb9b6d54134203dcd54ebca4f92c18 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 08:01:50 +0000
-Subject: [PATCH 15/16] =?UTF-8?q?1625:=20el=20esc=C3=A1ner=20de=20cartas?=
+Subject: [PATCH 15/17] =?UTF-8?q?1625:=20el=20esc=C3=A1ner=20de=20cartas?=
  =?UTF-8?q?=20en=20la=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -94300,7 +94300,7 @@ index 00000000..dde66d98
 From 8a55a67231c62359a2f4c55808ef35810af25df0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 08:04:17 +0000
-Subject: [PATCH 16/16] =?UTF-8?q?1626:=20la=20red=20de=20la=20app,=20antes?=
+Subject: [PATCH 16/17] =?UTF-8?q?1626:=20la=20red=20de=20la=20app,=20antes?=
  =?UTF-8?q?=20que=20nada,=20y=20sin=20conexi=C3=B3n?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -95545,6 +95545,122 @@ index eb649c83..0fa4cd10 100644
    <title>Gente — PokeDoc</title>
    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
    <link rel="manifest" href="/manifest.webmanifest" />
+-- 
+2.43.0
+
+
+From c260ade9ffc27354306a99f6ae67e61d5bcb6603 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 08:16:52 +0000
+Subject: [PATCH 17/17] 1627: aPK de prueba 4
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                              | 15 +++++++++++++++
+ SCHEMA.md                                |  6 ++++++
+ app-nativa/android/app/build.gradle      |  7 ++++---
+ app-nativa/ios/App/App/RutasRouter.swift |  6 ++++++
+ js/coleccion-local.js                    |  4 +++-
+ 5 files changed, 34 insertions(+), 4 deletions(-)
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 92935e72..6297e971 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,21 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-23 (865) — PINGU-Claude (1627 — APK de prueba 4)
++
++**Hecho**: APK de prueba 4 (31 MB el de móvil, `-Pabi=arm64-v8a`; 50 MB el universal, para el
++emulador; `versionCode 4`). Arrancado en el emulador (Android 12L): sin caídas, con el plugin PokeDoc
++registrado; una versión de la web bajada para otra app se descarta y una nueva cuenta sus intentos
++(`Capa.java`). Sigue sin verse pintada la web allí (la vista web del emulador no funciona sin
++aceleración). iOS: lo que se baja no va a la copia de iCloud (lo pide Apple). Sin cuenta, en la app
++dice «Guardadas en este móvil», no «navegador».
++
++**Ficheros**: app-nativa/android/app/build.gradle, RutasRouter.swift, js/coleccion-local.js. Pruebas:
++1526 (saltos al cargar, toda la web), 745, 847, 1311, 1328, 1530, 1545 en verde.
++
++**Pendiente (PINGU)**: SQL 1612 y 1613 antes de subir; `es.pokedoc.app://auth` en Redirect URLs de
++Supabase; probar el APK 4 en su móvil; tras subir, Actions › «Compilar las apps» para el iPhone.
++
+ ## 2026-12-23 (864) — PINGU-Claude (1626 — La red de la app, antes que nada, y sin conexión)
+ 
+ **Hecho**: (1) en el iPhone la página es capacitor://pokedoc.es, y el puente que manda las funciones
+diff --git a/SCHEMA.md b/SCHEMA.md
+index c715c190..1005ca32 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55247,6 +55247,12 @@ jugadores con la migración 1438 en el PostgreSQL local.
+ - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
+   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
+ 
++## Tanda 1627 — APK de prueba 4
++
++- `app-nativa/android/app/build.gradle`: `ndk.abiFilters` sale de `-Pabi=` (por defecto arm64-v8a,
++  armeabi-v7a y x86_64); `versionCode 4`. `Rutas.ahora` (Swift) marca `pd-web` con
++  `isExcludedFromBackup`. `franjaDe` (coleccion-local.js) dice «móvil» dentro de la app.
++
+ ## Tanda 1626 — La red de la app, antes que nada, y sin conexión
+ 
+ - **js/app-temprano.js** (script clásico; lo escribe CLASE_MOVIL junto a app-nativa.css): cambia
+diff --git a/app-nativa/android/app/build.gradle b/app-nativa/android/app/build.gradle
+index 3deb90e8..8c84a6fd 100644
+--- a/app-nativa/android/app/build.gradle
++++ b/app-nativa/android/app/build.gradle
+@@ -7,10 +7,11 @@ android {
+         applicationId "es.pokedoc.app"
+         minSdkVersion rootProject.ext.minSdkVersion
+         targetSdkVersion rootProject.ext.targetSdkVersion
+-        versionCode 1
++        versionCode 4
+         versionName "1.0"
+-        // Los móviles de verdad y el emulador; el x86 de 32 bits ya no existe.
+-        ndk { abiFilters "arm64-v8a", "armeabi-v7a", "x86_64" }
++        // Los móviles de verdad y el emulador. Para un APK suelto, más pequeño, solo
++        // el del móvil: ./gradlew assembleDebug -Pabi=arm64-v8a
++        ndk { abiFilters(*((project.findProperty('abi') ?: 'arm64-v8a,armeabi-v7a,x86_64').split(','))) }
+         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+         aaptOptions {
+              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+diff --git a/app-nativa/ios/App/App/RutasRouter.swift b/app-nativa/ios/App/App/RutasRouter.swift
+index fb3e9db2..56de84f4 100644
+--- a/app-nativa/ios/App/App/RutasRouter.swift
++++ b/app-nativa/ios/App/App/RutasRouter.swift
+@@ -47,6 +47,12 @@ final class Rutas {
+                 reglas.append((de: de, a: red ? nil : (r["a"] as? String ?? "")))
+             }
+         }
++        // Lo que se puede volver a bajar no va a la copia de iCloud (lo pide Apple).
++        if capa != nil, var d = Rutas.dir {
++            var valores = URLResourceValues()
++            valores.isExcludedFromBackup = true
++            try? d.setResourceValues(valores)
++        }
+         let nuevo = Estado(base: base, capa: capa, reglas: reglas, marca: marca)
+         estado = nuevo
+         return nuevo
+diff --git a/js/coleccion-local.js b/js/coleccion-local.js
+index dd819f08..6c03a32a 100644
+--- a/js/coleccion-local.js
++++ b/js/coleccion-local.js
+@@ -107,10 +107,12 @@ export function franjaDe(lineas, valor = null) {
+   if (!n) return null
+   const euros = Number.isFinite(valor) && valor > 0 ? `${valor.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €` : null
+   const cuenta = `${n} ${n === 1 ? 'carta' : 'cartas'}`
++  // En la app no hay navegador que valga (1627).
++  const donde = globalThis.Capacitor?.isNativePlatform?.() ? 'móvil' : 'navegador'
+   return {
+     fuerte: n >= AVISO_DESDE,
+     titulo: `Llevas ${cuenta}${euros ? ` · ${euros}` : ''}`,
+-    texto: n >= AVISO_DESDE ? 'Están en este navegador. Con cuenta, en todos tus dispositivos y no se pierden.' : 'Guardadas en este navegador.',
++    texto: n >= AVISO_DESDE ? `Están en este ${donde}. Con cuenta, en todos tus dispositivos y no se pierden.` : `Guardadas en este ${donde}.`,
+     boton: n >= AVISO_DESDE ? 'Crear cuenta para no perderlas' : 'Crear cuenta',
+   }
+ }
 -- 
 2.43.0
 
