@@ -138,6 +138,17 @@ for (const plataforma of ['ios', 'android']) {
   await page.click('#abs')
   await page.waitForTimeout(800)
   check(`${plataforma}: un enlace a https://pokedoc.es/foro se abre dentro de la app`, new URL(page.url()).host === new URL(BASE).host && /\/foro/.test(page.url()), page.url())
+  // 1622: sin conexión, una franja arriba; al volver, se va.
+  await ctx.setOffline(true)
+  await page.waitForTimeout(300)
+  const sin = await page.evaluate(() => document.querySelector('.app-sin-conexion')?.textContent || '')
+  await ctx.setOffline(false)
+  await page.waitForTimeout(300)
+  const con = await page.evaluate(() => !!document.querySelector('.app-sin-conexion'))
+  check(`${plataforma}: sin conexión sale la franja y se va al volver`, /Sin conexión/.test(sin) && !con, JSON.stringify({ sin, con }))
+  // 1622: en Ajustes, la versión de la web y «Buscar actualización».
+  const aj = await page.evaluate(() => import('/js/ajustes-instalar.js').then((m) => m.instalarHtml()))
+  check(`${plataforma}: Ajustes enseña la versión de la web y el botón de actualizar`, /La app de PokeDoc/.test(aj) && /data-app-actualizar/.test(aj) && /ajAppVersion/.test(aj))
   check(`${plataforma}: sin errores`, errores.length === 0, errores.join(' | '))
   await ctx.close()
 }
