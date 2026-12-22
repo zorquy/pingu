@@ -54,6 +54,12 @@ await Promise.all([
     ck('al salir vuelve a como estaba', (await p.evaluate(() => __BRILLO__.at(-1))) === false && !/evento/.test(await p.D('return w.location.pathname')))
     ck('sin errores (evento)', !p.err.length, p.err)
   })(),
+  (async () => {
+    const p = await abrirApp(b, { quien: 'user-1' })
+    await p.ir('/curso.html?slug=como-empezar'); await p.espera("d.getElementById('btnBack')")
+    const r = await p.D("const x = (s) => d.querySelector(s).getBoundingClientRect(); return { salir: x('#btnBack').top, alto: x('#btnBack').height, barra: x('.curso-progress-bar').top }")
+    ck('jugando un curso, «Salir» no queda debajo de la hora', r.salir >= 32 && r.alto >= 44 && r.barra >= 32, r)
+  })(),
 ])
 await b.close()
 console.log(fails ? `\n${fails} FALLOS` : '\nTODO BIEN')
