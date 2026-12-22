@@ -1,7 +1,7 @@
 From 2d4aefd0bf133c52cc6bc6ffe3a6b371a675663f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 19:15:28 +0000
-Subject: [PATCH 1/7] 1611: la XP de varios logros a la vez se manda a trozos
+Subject: [PATCH 1/8] 1611: la XP de varios logros a la vez se manda a trozos
  de 500
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -98,7 +98,7 @@ index b54ec4e3..fbcfa9ba 100644
 From aab409735e64fcffd85386a196874d87ba2b69cf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 19:30:40 +0000
-Subject: [PATCH 2/7] 1612: borrar la cuenta en el momento desde Ajustes y
+Subject: [PATCH 2/8] 1612: borrar la cuenta en el momento desde Ajustes y
  desde /admin
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -475,7 +475,7 @@ index 00000000..b8d9abc7
 From 6f863cd37410d6b7c954f0c8acd73b0083913add Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 23:01:47 +0000
-Subject: [PATCH 3/7] =?UTF-8?q?1613:=20la=20carta=20siempre=20en=20su=20po?=
+Subject: [PATCH 3/8] =?UTF-8?q?1613:=20la=20carta=20siempre=20en=20su=20po?=
  =?UTF-8?q?p-up=20y=20la=20b=C3=BAsqueda=20parecida=20(pg=5Ftrgm)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -825,7 +825,7 @@ index 00000000..4304370d
 From 36355ada2fb59491350403d4977ea2dc77ac10d8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 23:55:10 +0000
-Subject: [PATCH 4/7] =?UTF-8?q?1614:=20el=20=C3=A1lbum=20pide=20cada=20car?=
+Subject: [PATCH 4/8] =?UTF-8?q?1614:=20el=20=C3=A1lbum=20pide=20cada=20car?=
  =?UTF-8?q?ta=20en=20su=20cat=C3=A1logo,=20no=20en=20el=20elegido=20en=20C?=
  =?UTF-8?q?artas?=
 MIME-Version: 1.0
@@ -997,7 +997,7 @@ index f35b7d04..bc5da510 100644
 From 7c124f8ef9e9c4b968f622cf22086f5f87c50c6a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 00:02:52 +0000
-Subject: [PATCH 5/7] =?UTF-8?q?1615:=20=C2=AB+=20A=C3=B1adir=C2=BB=20claro?=
+Subject: [PATCH 5/8] =?UTF-8?q?1615:=20=C2=AB+=20A=C3=B1adir=C2=BB=20claro?=
  =?UTF-8?q?=20en=20los=20=C3=A1lbumes,=20tambi=C3=A9n=20para=20meter=20pro?=
  =?UTF-8?q?mos=20en=20uno=20de=20set?=
 MIME-Version: 1.0
@@ -1123,7 +1123,7 @@ index bc5da510..860776fc 100644
 From 9770f774cf0a67b44b28dd072476b1b524a13836 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 22:24:20 +0000
-Subject: [PATCH 6/7] 1616: la app de Android e iPhone, la base (Capacitor)
+Subject: [PATCH 6/8] 1616: la app de Android e iPhone, la base (Capacitor)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -86381,7 +86381,7 @@ index f00ca058..1799f4d0 100644
 From b3927e19d1abcffa16c718368571cc1ca7af8306 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:27:35 +0000
-Subject: [PATCH 7/7] 1617: el modo app (fase 1)
+Subject: [PATCH 7/8] 1617: el modo app (fase 1)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -87956,6 +87956,1626 @@ index 50efa1c4..545dafef 100644
    <title>Gente — PokeDoc</title>
    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
    <link rel="manifest" href="/manifest.webmanifest" />
+-- 
+2.43.0
+
+
+From d8ecb787d1bebbef9a895b60b21093a4578438a9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 00:48:38 +0000
+Subject: [PATCH 8/8] 1618: la web va dentro de la app, con actualizaciones
+ solas
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+La app empaqueta la web y se sirve a sí misma como pokedoc.es; las
+direcciones de netlify.toml las resuelve el propio móvil (Android y
+iPhone) y lo de una función va a la red. Al abrirse pregunta a
+pokedoc.es y baja solo los ficheros que han cambiado; la versión nueva
+entra la próxima vez que se abre.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ .github/workflows/app-nativa.yml              |   2 +
+ .gitignore                                    |   2 +
+ BITACORA.md                                   |  34 ++++
+ SCHEMA.md                                     |  36 ++++
+ app-nativa/.gitignore                         |   2 +
+ .../java/es/pokedoc/app/MainActivity.java     |  14 +-
+ .../main/java/es/pokedoc/app/RutasTabla.java  |  57 ++++++
+ .../es/pokedoc/app/RutasWebViewClient.java    | 181 +++++++++++++++++
+ app-nativa/capacitor.config.json              |   8 +-
+ app-nativa/empaquetar.mjs                     |  52 +++++
+ .../ios/App/App.xcodeproj/project.pbxproj     |   4 +
+ .../ios/App/App/MainViewController.swift      |   5 +
+ app-nativa/ios/App/App/RutasRouter.swift      | 100 ++++++++++
+ app-nativa/package.json                       |   5 +-
+ app-nativa/www/icono.png                      | Bin 22509 -> 0 bytes
+ app-nativa/www/index.html                     |  31 ---
+ app-nativa/www/sin-conexion.html              |  31 ---
+ herramientas/generar-huellas.mjs              |  23 ++-
+ herramientas/rutas-netlify.mjs                |  53 +++++
+ js/app-nativa.js                              | 186 +++++++++++++++++-
+ js/app.js                                     |   3 +-
+ js/auth.js                                    |  10 +-
+ normas/interfaz.md                            |   6 +
+ 23 files changed, 767 insertions(+), 78 deletions(-)
+ create mode 100644 app-nativa/.gitignore
+ create mode 100644 app-nativa/android/app/src/main/java/es/pokedoc/app/RutasTabla.java
+ create mode 100644 app-nativa/android/app/src/main/java/es/pokedoc/app/RutasWebViewClient.java
+ create mode 100644 app-nativa/empaquetar.mjs
+ create mode 100644 app-nativa/ios/App/App/RutasRouter.swift
+ delete mode 100644 app-nativa/www/icono.png
+ delete mode 100644 app-nativa/www/index.html
+ delete mode 100644 app-nativa/www/sin-conexion.html
+ create mode 100644 herramientas/rutas-netlify.mjs
+
+diff --git a/.github/workflows/app-nativa.yml b/.github/workflows/app-nativa.yml
+index 4185f52b..f3efe9ab 100644
+--- a/.github/workflows/app-nativa.yml
++++ b/.github/workflows/app-nativa.yml
+@@ -24,6 +24,7 @@ jobs:
+           distribution: temurin
+           java-version: 21
+       - run: npm ci
++      - run: node empaquetar.mjs
+       - run: npx cap sync android
+       - run: ./gradlew assembleDebug
+         working-directory: app-nativa/android
+@@ -43,6 +44,7 @@ jobs:
+         with:
+           node-version: 22
+       - run: npm ci
++      - run: node empaquetar.mjs
+       - run: npx cap sync ios
+       - run: xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+       - run: cd build/Build/Products/Debug-iphonesimulator && zip -qry ../../../../pokedoc-ios-simulador.zip App.app
+diff --git a/.gitignore b/.gitignore
+index 4b6c931c..848eabae 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -1,3 +1,5 @@
+ node_modules/
+ huellas.json
+ huellas.txt
++rutas.json
++huellas-app.txt
+diff --git a/BITACORA.md b/BITACORA.md
+index 1580a279..47d0f4af 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,40 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-22 (856) — PINGU-Claude (1618 — La web va DENTRO de la app)
++
++**Hecho**: PINGU pilló que la 1617 seguía abriendo pokedoc.es por internet y pidió la C de
++verdad. Ahora: (1) `app-nativa/empaquetar.mjs` mete la web en la app (páginas, css, js, assets;
++sin /admin, sw.js ni assets/{arranque,social,redes,correo}) con `rutas.json`, `huellas.json` y
++`huellas-base.json`; (2) la app se sirve a sí misma como **pokedoc.es** (`server.hostname`, sin
++`server.url`): en Android la origin es https://pokedoc.es, idéntica a la web, y en iOS
++capacitor://pokedoc.es; (3) las direcciones de Netlify las resuelve la app:
++`herramientas/rutas-netlify.mjs` (tabla de netlify.toml + `resolverRuta`), Android
++`RutasTabla.java` + `RutasWebViewClient.java` (MainActivity) y iOS `RutasRouter.swift`
++(`router()` de MainViewController); lo de una función va a la red (Android: devolver null; iOS:
++app-nativa.js por CapacitorHttp, y las <img> de /sprite/… pasan a https); (4) ACTUALIZACIONES
++SOLAS: el despliegue escribe también `huellas-app.txt` (`va`), `rutas.json` y las huellas de las
++páginas (`p`) (generar-huellas.mjs); la app pregunta al abrirse (cada 30 min como mucho), baja
++SOLO lo distinto con Filesystem.downloadFile a files|Documents/pd-web/<versión> y apunta
++`actual.txt` al final; la versión nueva entra la próxima vez que se abre la app; (5) lo que se
++comparte o copia sale con https://pokedoc.es; enlaces a pokedoc.es escritos enteros se abren
++dentro; sin worker en la app (y se quitan los viejos); auth.js: el correo de confirmación con
++`origenPublico()`. APK 17,9 MB con 917 ficheros dentro.
++
++**Ficheros**: app-nativa/ (empaquetar.mjs, .gitignore con www/, capacitor.config.json,
++package.json, RutasTabla.java, RutasWebViewClient.java, MainActivity.java, RutasRouter.swift,
++MainViewController.swift, project.pbxproj), herramientas/rutas-netlify.mjs (nuevo),
++herramientas/generar-huellas.mjs, .gitignore (rutas.json, huellas-app.txt), js/app-nativa.js,
++js/app.js, js/auth.js, .github/workflows/app-nativa.yml (empaqueta antes), normas/interfaz.md,
++SCHEMA.md. Prueba: test-tanda-1618.mjs (direcciones, PARIDAD Java↔JS con javac, empaquetado,
++plan y actualización fingida entera, la página fingiendo iOS y Android); 1616 adaptada; 1617,
++1311, 1407, 1417, 1312 en verde; 1067-pantalla falla igual sin este cambio.
++
++**Pendiente**: (1) iOS sin compilar aquí (no hay Swift): lo comprueba el workflow de GitHub. (2)
++Nada probado en un móvil de verdad. (3) iOS: Turnstile (registro) con origen capacitor:// y los
++QR que usan location.origin; FormData a funciones por CapacitorHttp. (4) Quien instaló las
++pruebas 1 o 2: desinstalar antes (un worker viejo podría servir páginas de antes). No lleva SQL.
++
+ ## 2026-12-22 (855) — PINGU-Claude (1617 — El modo app: PokeDoc con cara de app dentro de la app)
+ 
+ **Hecho**: PINGU vio la propuesta «PokeDoc, app de verdad» y la aprobó con la burbuja flotante
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 3fe8da91..2a09352a 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55247,6 +55247,42 @@ jugadores con la migración 1438 en el PostgreSQL local.
+ - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
+   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
+ 
++## Tanda 1618 — La web dentro de la app (y actualizaciones solas)
++
++- **Empaquetado** `app-nativa/empaquetar.mjs` (`npm run apk` lo corre antes): copia a `www/`
++  (gitignored) los .html/.json/.webmanifest de la raíz salvo `sw.js`, package*.json,
++  huellas.json y rutas.json; css/, js/ y assets/ salvo `FUERA` (assets/arranque, social, redes,
++  correo); escribe `rutas.json`, `huellas.json` y `huellas-base.json` (esta nunca se pisa).
++  Falla si un destino de la tabla no está dentro.
++- **Huellas del despliegue** (`herramientas/generar-huellas.mjs`): además de `v`/`f` (las del
++  worker), `p` (los .html/.json/.webmanifest de la raíz, `paginasDe`) y `va` (todo);
++  escribe `rutas.json` (antes de las huellas, para que entre en `p`) y `huellas-app.txt` (`va`).
++- **Direcciones** `herramientas/rutas-netlify.mjs`: `rutasDeNetlify(toml)` → `[{de, a}|{de,
++  red:true}]` (sin dominios de fuera, sin condiciones, sin el `/*`), `resolverRuta(ruta, rutas,
++  existe)` (/ → index; con extensión → ella o 404; regla → su destino, hasta 4 saltos; si no,
++  `.html` o 404) y `casa(patron, ruta)` (`:x` un trozo, `*` el resto).
++- **Android**: `server.hostname: pokedoc.es`, `androidScheme: https` → la página ES
++  https://pokedoc.es. `RutasTabla.java` (la misma resolución, sin Android) y
++  `RutasWebViewClient` (MainActivity `setWebViewClient`): solo host pokedoc.es;
++  `/.netlify/*` y reglas `red` → null (la vista web lo pide a la red de verdad); `/sw.js` → 404;
++  la capa `files/pd-web/<actual.txt>/` por delante del paquete (HTML con
++  `getJavaScriptInjectedStream`); si no, la petición con la URL del fichero
++  (`PeticionCambiada`) al servidor de Capacitor. Si hay capa, recarga la primera página.
++- **iOS**: `RutasRouter` (`Router`, `route(for:)` devuelve la ruta absoluta: capa en
++  `Documents/pd-web/<actual>` o `basePath`), `Rutas.compartidas` carga una vez la tabla
++  (la de la capa si la trae). Lo `red` → 404 (lo manda app-nativa.js).
++- **js/app-nativa.js**: `WEB`, `planDeActualizacion({base, ahora, nueva, capaActual})` →
++  `{bajar, copiar}`, `buscarActualizacion({win})` (CapacitorHttp `huellas-app.txt` → si cambia,
++  `huellas.json`; `fetch('/huellas.json')` es la activa y `/huellas-base.json` la del paquete;
++  copia de la capa anterior o `downloadFile`; escribe `<dir>/huellas.json` y por último
++  `pd-web/actual.txt`), `montarActualizaciones` (a los 4 s y al volver, cada 30 min como mucho;
++  `limpiarVersiones`), `esDeRed`, `montarRedEnIOS` (fetch de funciones → `CapacitorHttp.request`;
++  <img> de /sprite|escaneo|yt-portada|tarjeta|insignia → https://pokedoc.es), `aDireccionPublica`
++  (en `navigator.share` y `clipboard.writeText`), enlaces https://pokedoc.es → dentro, y fuera
++  los workers registrados.
++- **js/app.js** no registra `sw.js` con Capacitor; **js/auth.js** `origenPublico()` para
++  `emailRedirectTo`.
++
+ ## Tanda 1617 — El modo app (fase 1)
+ 
+ - **Detección temprana**: `CLASE_MOVIL` (generar-barra-movil.mjs) empieza con un IIFE: si el
+diff --git a/app-nativa/.gitignore b/app-nativa/.gitignore
+new file mode 100644
+index 00000000..0e999fdc
+--- /dev/null
++++ b/app-nativa/.gitignore
+@@ -0,0 +1,2 @@
++# La web empaquetada (empaquetar.mjs): se genera al compilar, no va al repo (1618).
++www/
+diff --git a/app-nativa/android/app/src/main/java/es/pokedoc/app/MainActivity.java b/app-nativa/android/app/src/main/java/es/pokedoc/app/MainActivity.java
+index e030d909..01e3f73e 100644
+--- a/app-nativa/android/app/src/main/java/es/pokedoc/app/MainActivity.java
++++ b/app-nativa/android/app/src/main/java/es/pokedoc/app/MainActivity.java
+@@ -1,5 +1,17 @@
+ package es.pokedoc.app;
+ 
++import android.os.Bundle;
+ import com.getcapacitor.BridgeActivity;
+ 
+-public class MainActivity extends BridgeActivity {}
++public class MainActivity extends BridgeActivity {
++    @Override
++    public void onCreate(Bundle savedInstanceState) {
++        super.onCreate(savedInstanceState);
++        // Las direcciones de la web y la versión bajada más nueva (1618). La
++        // primera página ya está pidiéndose con el servidor de siempre; si hay
++        // una versión bajada, se recarga para que salga la nueva desde el principio.
++        RutasWebViewClient rutas = new RutasWebViewClient(getBridge());
++        getBridge().setWebViewClient(rutas);
++        if (rutas.tieneCapa()) getBridge().getWebView().post(() -> getBridge().getWebView().reload());
++    }
++}
+diff --git a/app-nativa/android/app/src/main/java/es/pokedoc/app/RutasTabla.java b/app-nativa/android/app/src/main/java/es/pokedoc/app/RutasTabla.java
+new file mode 100644
+index 00000000..eb268f36
+--- /dev/null
++++ b/app-nativa/android/app/src/main/java/es/pokedoc/app/RutasTabla.java
+@@ -0,0 +1,57 @@
++package es.pokedoc.app;
++
++import java.util.ArrayList;
++import java.util.List;
++import java.util.function.Predicate;
++
++/**
++ * La tabla de direcciones de la web (rutas.json, sacada de netlify.toml) y cómo
++ * se resuelve una dirección: lo mismo que resolverRuta en
++ * herramientas/rutas-netlify.mjs (tanda 1618). Sin nada de Android, para poder
++ * comprobar con Java a secas que da lo mismo que la versión de JS
++ * (test-tanda-1618.mjs).
++ */
++public class RutasTabla {
++    /** { de, a } — con a == null, la dirección es de una función y va a la red. */
++    private final List<String[]> reglas;
++    private final Predicate<String> existe;
++
++    public RutasTabla(List<String[]> reglas, Predicate<String> existe) {
++        this.reglas = reglas;
++        this.existe = existe;
++    }
++
++    static boolean casa(String patron, String ruta) {
++        String[] a = trocear(patron);
++        String[] b = trocear(ruta);
++        for (int i = 0; i < a.length; i++) {
++            if (a[i].equals("*")) return true;
++            if (i >= b.length) return false;
++            if (!a[i].startsWith(":") && !a[i].equals(b[i])) return false;
++        }
++        return a.length == b.length;
++    }
++
++    private static String[] trocear(String s) {
++        List<String> out = new ArrayList<>();
++        for (String t : s.split("/")) if (!t.isEmpty()) out.add(t);
++        return out.toArray(new String[0]);
++    }
++
++    /** El fichero que toca, o null si va a la red. */
++    public String resolver(String ruta) {
++        String p = ruta.replaceAll("/+$", "");
++        if (p.isEmpty()) p = "/";
++        for (int saltos = 0; saltos < 4; saltos++) {
++            if (p.equals("/")) return "/index.html";
++            String ultimo = p.substring(p.lastIndexOf('/') + 1);
++            if (ultimo.matches(".*\\.[A-Za-z0-9]+$")) return existe.test(p) ? p : "/404.html";
++            String[] regla = null;
++            for (String[] r : reglas) if (casa(r[0], p)) { regla = r; break; }
++            if (regla != null && regla[1] == null) return null;
++            if (regla != null) { p = regla[1]; continue; }
++            return existe.test(p + ".html") ? p + ".html" : "/404.html";
++        }
++        return "/404.html";
++    }
++}
+diff --git a/app-nativa/android/app/src/main/java/es/pokedoc/app/RutasWebViewClient.java b/app-nativa/android/app/src/main/java/es/pokedoc/app/RutasWebViewClient.java
+new file mode 100644
+index 00000000..2504f596
+--- /dev/null
++++ b/app-nativa/android/app/src/main/java/es/pokedoc/app/RutasWebViewClient.java
+@@ -0,0 +1,181 @@
++package es.pokedoc.app;
++
++import android.content.Context;
++import android.net.Uri;
++import android.webkit.MimeTypeMap;
++import android.webkit.WebResourceRequest;
++import android.webkit.WebResourceResponse;
++import android.webkit.WebView;
++import com.getcapacitor.Bridge;
++import com.getcapacitor.BridgeWebViewClient;
++import java.io.ByteArrayInputStream;
++import java.io.File;
++import java.io.FileInputStream;
++import java.io.InputStream;
++import java.nio.charset.StandardCharsets;
++import java.util.ArrayList;
++import java.util.Arrays;
++import java.util.HashMap;
++import java.util.HashSet;
++import java.util.List;
++import java.util.Map;
++import java.util.Set;
++import org.json.JSONArray;
++import org.json.JSONObject;
++
++/**
++ * Quien sirve la web dentro de la app en Android (tanda 1618). La web va en el
++ * propio móvil (assets/public, empaquetada con empaquetar.mjs) y la vista web
++ * la pide como https://pokedoc.es/… (server.hostname), así que todo —los
++ * enlaces que se comparten, la sesión, las funciones— es igual que en la web.
++ *
++ * Aquí se hace lo que en la web hace Netlify:
++ *  - /carta/ninetales-sv03-199 sirve carta.html sin cambiar la dirección (la
++ *    tabla rutas.json, sacada de netlify.toml) y /foro, foro.html;
++ *  - lo que es de una función (/.netlify/functions/…, /sprite/25…) va a
++ *    pokedoc.es de verdad, por la red;
++ *  - y si la app ya se bajó una versión más nueva de un fichero (la «capa»,
++ *    files/pd-web/&lt;versión&gt;, que escribe app-nativa.js), se sirve esa.
++ */
++public class RutasWebViewClient extends BridgeWebViewClient {
++    static final String HOST = "pokedoc.es";
++    private final Bridge bridge;
++    private final Context ctx;
++    private final List<String[]> reglas = new ArrayList<>();
++    private RutasTabla tabla;
++    private final Set<String> raiz = new HashSet<>();
++    private File capa;
++
++    public RutasWebViewClient(Bridge bridge) {
++        super(bridge);
++        this.bridge = bridge;
++        this.ctx = bridge.getContext();
++        cargar();
++    }
++
++    public boolean tieneCapa() {
++        return capa != null;
++    }
++
++    private void cargar() {
++        try {
++            File base = new File(ctx.getFilesDir(), "pd-web");
++            File actual = new File(base, "actual.txt");
++            if (actual.isFile()) {
++                String v = leer(new FileInputStream(actual)).trim();
++                File dir = new File(base, v);
++                if (!v.isEmpty() && !v.contains("/") && dir.isDirectory()) capa = dir;
++            }
++        } catch (Exception e) {
++            capa = null;
++        }
++        try {
++            String[] lista = ctx.getAssets().list("public");
++            if (lista != null) raiz.addAll(Arrays.asList(lista));
++        } catch (Exception ignorado) {}
++        try {
++            InputStream in = capa != null && new File(capa, "rutas.json").isFile()
++                ? new FileInputStream(new File(capa, "rutas.json"))
++                : ctx.getAssets().open("public/rutas.json");
++            JSONArray tabla = new JSONArray(leer(in));
++            for (int i = 0; i < tabla.length(); i++) {
++                JSONObject r = tabla.getJSONObject(i);
++                String de = r.optString("de", "");
++                reglas.add(new String[] { de, r.optBoolean("red", false) ? null : r.optString("a", "") });
++            }
++        } catch (Exception ignorado) {}
++        tabla = new RutasTabla(reglas, this::existe);
++    }
++
++    private static String leer(InputStream in) throws java.io.IOException {
++        try (InputStream i = in) {
++            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
++            byte[] b = new byte[8192];
++            int n;
++            while ((n = i.read(b)) > 0) out.write(b, 0, n);
++            return out.toString("UTF-8");
++        }
++    }
++
++    private boolean existe(String ruta) {
++        String rel = ruta.startsWith("/") ? ruta.substring(1) : ruta;
++        if (capa != null && new File(capa, rel).isFile()) return true;
++        if (!rel.contains("/")) return raiz.contains(rel);
++        try (InputStream i = ctx.getAssets().open("public/" + rel)) {
++            return true;
++        } catch (Exception e) {
++            return false;
++        }
++    }
++
++    /** El fichero que toca, o null si va a la red (RutasTabla). */
++    String resolver(String ruta) {
++        return tabla.resolver(ruta);
++    }
++
++    @Override
++    public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
++        Uri u = req.getUrl();
++        if (!HOST.equals(u.getHost())) return super.shouldInterceptRequest(view, req);
++        String ruta = u.getPath() == null ? "/" : u.getPath();
++        // Las funciones de Netlify, de verdad por la red: devolver null es «que lo pida la vista web».
++        if (ruta.startsWith("/.netlify/")) return null;
++        // El worker de la web no entra: serviría ficheros viejos por encima de la app.
++        if (ruta.equals("/sw.js")) return new WebResourceResponse("text/plain", "UTF-8", 404, "Not Found", new HashMap<>(), new ByteArrayInputStream(new byte[0]));
++        String destino = resolver(ruta);
++        if (destino == null) return null;
++        if (capa != null) {
++            File f = new File(capa, destino.substring(1));
++            try {
++                if (f.isFile() && f.getCanonicalPath().startsWith(capa.getCanonicalPath() + File.separator)) return deFichero(f, destino);
++            } catch (Exception ignorado) {}
++        }
++        if (destino.equals(ruta)) return super.shouldInterceptRequest(view, req);
++        return super.shouldInterceptRequest(view, new PeticionCambiada(req, u.buildUpon().path(destino).build()));
++    }
++
++    private WebResourceResponse deFichero(File f, String destino) throws java.io.IOException {
++        String ext = destino.substring(destino.lastIndexOf('.') + 1).toLowerCase();
++        String mime = tipo(ext);
++        InputStream in = new FileInputStream(f);
++        if (ext.equals("html") && bridge.getLocalServer() != null) in = bridge.getLocalServer().getJavaScriptInjectedStream(in);
++        Map<String, String> cabeceras = new HashMap<>();
++        cabeceras.put("Cache-Control", "no-cache");
++        boolean texto = mime.startsWith("text/") || mime.contains("javascript") || mime.contains("json") || mime.contains("svg");
++        return new WebResourceResponse(mime, texto ? "UTF-8" : null, 200, "OK", cabeceras, in);
++    }
++
++    static String tipo(String ext) {
++        switch (ext) {
++            case "html": return "text/html";
++            case "js": case "mjs": return "application/javascript";
++            case "css": return "text/css";
++            case "json": case "webmanifest": return "application/json";
++            case "svg": return "image/svg+xml";
++            case "woff2": return "font/woff2";
++            case "woff": return "font/woff";
++            case "webp": return "image/webp";
++            default:
++                String m = MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext);
++                return m != null ? m : "application/octet-stream";
++        }
++    }
++
++    /** La misma petición con otra dirección (la del fichero), para el servidor de Capacitor. */
++    static class PeticionCambiada implements WebResourceRequest {
++        private final WebResourceRequest original;
++        private final Uri url;
++
++        PeticionCambiada(WebResourceRequest original, Uri url) {
++            this.original = original;
++            this.url = url;
++        }
++
++        @Override public Uri getUrl() { return url; }
++        @Override public boolean isForMainFrame() { return original.isForMainFrame(); }
++        @Override public boolean isRedirect() { return original.isRedirect(); }
++        @Override public boolean hasGesture() { return original.hasGesture(); }
++        @Override public String getMethod() { return original.getMethod(); }
++        @Override public Map<String, String> getRequestHeaders() { return original.getRequestHeaders(); }
++    }
++}
+diff --git a/app-nativa/capacitor.config.json b/app-nativa/capacitor.config.json
+index 844b2c50..72163601 100644
+--- a/app-nativa/capacitor.config.json
++++ b/app-nativa/capacitor.config.json
+@@ -3,12 +3,8 @@
+   "appName": "PokeDoc",
+   "webDir": "www",
+   "server": {
+-    "url": "https://pokedoc.es",
+-    "errorPath": "sin-conexion.html",
+-    "allowNavigation": [
+-      "pokedoc.es",
+-      "www.pokedoc.es"
+-    ]
++    "hostname": "pokedoc.es",
++    "androidScheme": "https"
+   },
+   "android": {
+     "backgroundColor": "#0b1219"
+diff --git a/app-nativa/empaquetar.mjs b/app-nativa/empaquetar.mjs
+new file mode 100644
+index 00000000..1625a9b2
+--- /dev/null
++++ b/app-nativa/empaquetar.mjs
+@@ -0,0 +1,52 @@
++// METER LA WEB DENTRO DE LA APP (tanda 1618). Copia en www/ lo que la web
++// sirve —las páginas de la raíz, css/, js/ y assets/— sin lo que la app no usa
++// (el panel de /admin, los dibujos de redes y de arranque del iPhone, las
++// imágenes de los correos, el service worker), y escribe al lado:
++//
++//   rutas.json         la tabla de direcciones (herramientas/rutas-netlify.mjs)
++//   huellas.json       las huellas de lo que va dentro (generar-huellas.mjs)
++//   huellas-base.json  las mismas, que no se tocan nunca: con ellas la app sabe
++//                      qué ha cambiado en pokedoc.es desde que se empaquetó
++//
++// Se corre antes de compilar: `npm run apk` (o `node empaquetar.mjs`).
++import { cpSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync, readFileSync, existsSync } from 'node:fs'
++import { join, dirname } from 'node:path'
++import { fileURLToPath } from 'node:url'
++import { rutasDeNetlify, resolverRuta } from '../herramientas/rutas-netlify.mjs'
++import { huellasDe } from '../herramientas/generar-huellas.mjs'
++
++const AQUI = dirname(fileURLToPath(import.meta.url))
++const WEB = join(AQUI, '..')
++const DESTINO = join(AQUI, 'www')
++
++// Lo que no va: el panel, el worker (la app no lo necesita y pisaría a la app
++// sirviendo ficheros viejos) y carpetas de assets que ninguna página pide.
++export const FUERA = ['assets/arranque', 'assets/social', 'assets/redes', 'assets/correo']
++const RAIZ_FUERA = new Set(['sw.js', 'package.json', 'package-lock.json', 'huellas.json', 'rutas.json'])
++
++export function empaquetar({ web = WEB, destino = DESTINO } = {}) {
++  rmSync(destino, { recursive: true, force: true })
++  mkdirSync(destino, { recursive: true })
++  for (const n of readdirSync(web)) {
++    const p = join(web, n)
++    if (!statSync(p).isFile() || RAIZ_FUERA.has(n)) continue
++    if (/\.(html|json|webmanifest)$/.test(n)) cpSync(p, join(destino, n))
++  }
++  for (const c of ['css', 'js', 'assets']) {
++    cpSync(join(web, c), join(destino, c), { recursive: true, filter: (src) => !FUERA.some((f) => src.startsWith(join(web, f))) && !/\/\./.test(src.slice(web.length)) })
++  }
++  const rutas = rutasDeNetlify(readFileSync(join(web, 'netlify.toml'), 'utf8'))
++  // Cada destino de la tabla tiene que estar dentro, o la app daría un 404.
++  const faltan = rutas.filter((r) => !r.red && !/\*|:/.test(r.a)).map((r) => resolverRuta(r.a, rutas, (x) => existsSync(join(destino, x)))).filter((x) => x === '/404.html')
++  if (faltan.length) throw new Error(`destinos sin página: ${faltan.length}`)
++  writeFileSync(join(destino, 'rutas.json'), JSON.stringify(rutas))
++  const h = huellasDe(destino)
++  writeFileSync(join(destino, 'huellas.json'), JSON.stringify(h))
++  writeFileSync(join(destino, 'huellas-base.json'), JSON.stringify(h))
++  return { ficheros: Object.keys(h.f).length + Object.keys(h.p).length, version: h.va }
++}
++
++if (process.argv[1] === fileURLToPath(import.meta.url)) {
++  const r = empaquetar()
++  console.log(`📦 Web dentro de la app: ${r.ficheros} ficheros, versión ${r.va || r.version}.`)
++}
+diff --git a/app-nativa/ios/App/App.xcodeproj/project.pbxproj b/app-nativa/ios/App/App.xcodeproj/project.pbxproj
+index 3b0bca6a..9cc42e46 100644
+--- a/app-nativa/ios/App/App.xcodeproj/project.pbxproj
++++ b/app-nativa/ios/App/App.xcodeproj/project.pbxproj
+@@ -17,6 +17,7 @@
+ 		50B271D11FEDC1A000F3C39B /* public in Resources */ = {isa = PBXBuildFile; fileRef = 50B271D01FEDC1A000F3C39B /* public */; };
+ 		9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9582B6822FE993A50072D4E8 /* SceneDelegate.swift */; };
+ 		A1F617A12FE9A0010072D4E8 /* MainViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1F617A02FE9A0010072D4E8 /* MainViewController.swift */; };
++		A1F618B12FE9A0020072D4E8 /* RutasRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1F618B02FE9A0020072D4E8 /* RutasRouter.swift */; };
+ /* End PBXBuildFile section */
+ 
+ /* Begin PBXFileReference section */
+@@ -31,6 +32,7 @@
+ 		50B271D01FEDC1A000F3C39B /* public */ = {isa = PBXFileReference; lastKnownFileType = folder; path = public; sourceTree = "<group>"; };
+ 		9582B6822FE993A50072D4E8 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
+ 		A1F617A02FE9A0010072D4E8 /* MainViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainViewController.swift; sourceTree = "<group>"; };
++		A1F618B02FE9A0020072D4E8 /* RutasRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RutasRouter.swift; sourceTree = "<group>"; };
+ 		958DCC722DB07C7200EA8C5F /* debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = debug.xcconfig; path = ../debug.xcconfig; sourceTree = SOURCE_ROOT; };
+ /* End PBXFileReference section */
+ 
+@@ -70,6 +72,7 @@
+ 				50379B222058CBB4000EE86E /* capacitor.config.json */,
+ 				504EC3071FED79650016851F /* AppDelegate.swift */,
+ 				A1F617A02FE9A0010072D4E8 /* MainViewController.swift */,
++				A1F618B02FE9A0020072D4E8 /* RutasRouter.swift */,
+ 				504EC30B1FED79650016851F /* Main.storyboard */,
+ 				504EC30E1FED79650016851F /* Assets.xcassets */,
+ 				504EC3101FED79650016851F /* LaunchScreen.storyboard */,
+@@ -164,6 +167,7 @@
+ 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
+ 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
+ 				A1F617A12FE9A0010072D4E8 /* MainViewController.swift in Sources */,
++				A1F618B12FE9A0020072D4E8 /* RutasRouter.swift in Sources */,
+ 			);
+ 			runOnlyForDeploymentPostprocessing = 0;
+ 		};
+diff --git a/app-nativa/ios/App/App/MainViewController.swift b/app-nativa/ios/App/App/MainViewController.swift
+index 2c5da2c8..4f4aadfc 100644
+--- a/app-nativa/ios/App/App/MainViewController.swift
++++ b/app-nativa/ios/App/App/MainViewController.swift
+@@ -7,6 +7,11 @@ import Capacitor
+ // app del iPhone. Como PokeDoc cambia de página de verdad (cada pantalla es
+ // una página), el historial de la vista web es el de las pantallas.
+ class MainViewController: CAPBridgeViewController {
++    // Las direcciones de la web y la versión bajada más nueva (1618, RutasRouter.swift).
++    override func router() -> Router {
++        return RutasRouter()
++    }
++
+     override func capacitorDidLoad() {
+         super.capacitorDidLoad()
+         webView?.allowsBackForwardNavigationGestures = true
+diff --git a/app-nativa/ios/App/App/RutasRouter.swift b/app-nativa/ios/App/App/RutasRouter.swift
+new file mode 100644
+index 00000000..27cd8342
+--- /dev/null
++++ b/app-nativa/ios/App/App/RutasRouter.swift
+@@ -0,0 +1,100 @@
++import Foundation
++import Capacitor
++
++// Quien sirve la web dentro de la app en el iPhone (tanda 1618): lo mismo que
++// RutasWebViewClient.java en Android. La web va dentro de la app (App/public,
++// empaquetada con empaquetar.mjs) y aquí se hace lo que en la web hace Netlify:
++// /carta/ninetales-sv03-199 sirve carta.html sin cambiar la dirección (la tabla
++// rutas.json, sacada de netlify.toml), /foro sirve foro.html, y si la app ya se
++// bajó una versión más nueva de un fichero (Documents/pd-web/<versión>, que
++// escribe app-nativa.js con el plugin Filesystem), se sirve esa.
++// Lo que es de una función de Netlify no puede salir de aquí a la red en iOS:
++// eso lo manda app-nativa.js por CapacitorHttp.
++final class Rutas {
++    static let compartidas = Rutas()
++    private let cerrojo = NSLock()
++    private var cargadas = false
++    private var reglas: [(de: String, a: String?)] = []
++    private var capa: String?
++
++    func preparar(base: String) {
++        cerrojo.lock()
++        defer { cerrojo.unlock() }
++        if cargadas { return }
++        cargadas = true
++        let fm = FileManager.default
++        if let docs = fm.urls(for: .documentDirectory, in: .userDomainMask).first {
++            let dir = docs.appendingPathComponent("pd-web")
++            if let v = try? String(contentsOf: dir.appendingPathComponent("actual.txt"), encoding: .utf8)
++                .trimmingCharacters(in: .whitespacesAndNewlines), !v.isEmpty, !v.contains("/") {
++                var esDir: ObjCBool = false
++                let d = dir.appendingPathComponent(v)
++                if fm.fileExists(atPath: d.path, isDirectory: &esDir), esDir.boolValue { capa = d.path }
++            }
++        }
++        var tabla = base + "/rutas.json"
++        if let c = capa, fm.fileExists(atPath: c + "/rutas.json") { tabla = c + "/rutas.json" }
++        if let datos = fm.contents(atPath: tabla),
++           let lista = try? JSONSerialization.jsonObject(with: datos) as? [[String: Any]] {
++            for r in lista {
++                let de = r["de"] as? String ?? ""
++                let red = r["red"] as? Bool ?? false
++                reglas.append((de: de, a: red ? nil : (r["a"] as? String ?? "")))
++            }
++        }
++    }
++
++    private func existe(_ ruta: String, base: String) -> Bool {
++        let fm = FileManager.default
++        if let c = capa, fm.fileExists(atPath: c + ruta) { return true }
++        return fm.fileExists(atPath: base + ruta)
++    }
++
++    static func casa(_ patron: String, _ ruta: String) -> Bool {
++        let a = patron.split(separator: "/").map(String.init)
++        let b = ruta.split(separator: "/").map(String.init)
++        for i in 0..<a.count {
++            if a[i] == "*" { return true }
++            if i >= b.count { return false }
++            if !a[i].hasPrefix(":") && a[i] != b[i] { return false }
++        }
++        return a.count == b.count
++    }
++
++    // El fichero que toca, o nil si es de una función (lo mismo que resolverRuta en rutas-netlify.mjs).
++    func resolver(_ ruta: String, base: String) -> String? {
++        var p = ruta
++        while p.count > 1 && p.hasSuffix("/") { p.removeLast() }
++        if p.isEmpty { p = "/" }
++        for _ in 0..<4 {
++            if p == "/" { return "/index.html" }
++            let ultimo = p.split(separator: "/").last.map(String.init) ?? ""
++            if ultimo.range(of: "\\.[A-Za-z0-9]+$", options: .regularExpression) != nil {
++                return existe(p, base: base) ? p : "/404.html"
++            }
++            if let regla = reglas.first(where: { Rutas.casa($0.de, p) }) {
++                guard let destino = regla.a else { return nil }
++                p = destino
++                continue
++            }
++            return existe(p + ".html", base: base) ? p + ".html" : "/404.html"
++        }
++        return "/404.html"
++    }
++
++    func fichero(_ destino: String, base: String) -> String {
++        if let c = capa, FileManager.default.fileExists(atPath: c + destino) { return c + destino }
++        return base + destino
++    }
++}
++
++struct RutasRouter: Router {
++    var basePath: String = ""
++
++    func route(for path: String) -> String {
++        let rutas = Rutas.compartidas
++        rutas.preparar(base: basePath)
++        guard let destino = rutas.resolver(path, base: basePath) else { return basePath + "/404.html" }
++        return rutas.fichero(destino, base: basePath)
++    }
++}
+diff --git a/app-nativa/package.json b/app-nativa/package.json
+index 2eeb37c0..9e1b6a6b 100644
+--- a/app-nativa/package.json
++++ b/app-nativa/package.json
+@@ -4,8 +4,9 @@
+   "version": "1.0.0",
+   "description": "La app de PokeDoc para Android e iPhone: la web de pokedoc.es con lo que solo da el móvil. No es parte de la web: no se publica (netlify/edge-functions/internos.js).",
+   "scripts": {
+-    "sincronizar": "cap sync",
+-    "apk": "cap sync android && cd android && ./gradlew assembleDebug"
++    "empaquetar": "node empaquetar.mjs",
++    "sincronizar": "node empaquetar.mjs && cap sync",
++    "apk": "node empaquetar.mjs && cap sync android && cd android && ./gradlew assembleDebug"
+   },
+   "dependencies": {
+     "@capacitor/android": "8.7.1",
+diff --git a/app-nativa/www/icono.png b/app-nativa/www/icono.png
+deleted file mode 100644
+index 223b66129f18bdd7f323b258ea9b3822a2315d2f..0000000000000000000000000000000000000000
+GIT binary patch
+literal 0
+HcmV?d00001
+
+literal 22509
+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
+IM6N<$g50dk^Z)<=
+
+diff --git a/app-nativa/www/index.html b/app-nativa/www/index.html
+deleted file mode 100644
+index 05214446..00000000
+--- a/app-nativa/www/index.html
++++ /dev/null
+@@ -1,31 +0,0 @@
+-<!doctype html>
+-<html lang="es">
+-<head>
+-<meta charset="utf-8">
+-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+-<title>PokeDoc · Sin conexión</title>
+-<style>
+-  /* La pantalla que enseña la app cuando pokedoc.es no responde (sin cobertura,
+-     modo avión). Va dentro de la app, así que no puede pedir nada a la web:
+-     todo aquí, sin fuentes ni hojas de fuera. */
+-  :root { color-scheme: dark; }
+-  html, body { margin: 0; height: 100%; background: #0b1219; color: #e8eef2; font: 16px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+-  main { min-height: 100%; display: grid; place-items: center; padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom)); box-sizing: border-box; }
+-  .caja { display: grid; gap: 14px; justify-items: center; text-align: center; max-width: 320px; }
+-  img { width: 72px; height: 72px; border-radius: 18px; }
+-  h1 { margin: 6px 0 0; font-size: 22px; }
+-  p { margin: 0; color: #9fb3bd; }
+-  button { margin-top: 8px; min-height: 48px; padding: 0 28px; border: 0; border-radius: 14px; background: #7cbae4; color: #0b1219; font: 600 16px system-ui, sans-serif; }
+-</style>
+-</head>
+-<body>
+-<main>
+-  <div class="caja">
+-    <img src="icono.png" alt="">
+-    <h1>Sin conexión</h1>
+-    <p>PokeDoc necesita internet para abrir. Mira tu cobertura o el wifi y vuelve a probar.</p>
+-    <button type="button" onclick="location.href='https://pokedoc.es/'">Reintentar</button>
+-  </div>
+-</main>
+-</body>
+-</html>
+diff --git a/app-nativa/www/sin-conexion.html b/app-nativa/www/sin-conexion.html
+deleted file mode 100644
+index 05214446..00000000
+--- a/app-nativa/www/sin-conexion.html
++++ /dev/null
+@@ -1,31 +0,0 @@
+-<!doctype html>
+-<html lang="es">
+-<head>
+-<meta charset="utf-8">
+-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+-<title>PokeDoc · Sin conexión</title>
+-<style>
+-  /* La pantalla que enseña la app cuando pokedoc.es no responde (sin cobertura,
+-     modo avión). Va dentro de la app, así que no puede pedir nada a la web:
+-     todo aquí, sin fuentes ni hojas de fuera. */
+-  :root { color-scheme: dark; }
+-  html, body { margin: 0; height: 100%; background: #0b1219; color: #e8eef2; font: 16px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+-  main { min-height: 100%; display: grid; place-items: center; padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom)); box-sizing: border-box; }
+-  .caja { display: grid; gap: 14px; justify-items: center; text-align: center; max-width: 320px; }
+-  img { width: 72px; height: 72px; border-radius: 18px; }
+-  h1 { margin: 6px 0 0; font-size: 22px; }
+-  p { margin: 0; color: #9fb3bd; }
+-  button { margin-top: 8px; min-height: 48px; padding: 0 28px; border: 0; border-radius: 14px; background: #7cbae4; color: #0b1219; font: 600 16px system-ui, sans-serif; }
+-</style>
+-</head>
+-<body>
+-<main>
+-  <div class="caja">
+-    <img src="icono.png" alt="">
+-    <h1>Sin conexión</h1>
+-    <p>PokeDoc necesita internet para abrir. Mira tu cobertura o el wifi y vuelve a probar.</p>
+-    <button type="button" onclick="location.href='https://pokedoc.es/'">Reintentar</button>
+-  </div>
+-</main>
+-</body>
+-</html>
+diff --git a/herramientas/generar-huellas.mjs b/herramientas/generar-huellas.mjs
+index 5d2cd521..e1b83495 100644
+--- a/herramientas/generar-huellas.mjs
++++ b/herramientas/generar-huellas.mjs
+@@ -39,12 +39,33 @@ export function huellasDe(raiz) {
+   const f = {}
+   for (const c of CARPETAS) for (const p of ficheros(join(raiz, c))) f[p.slice(raiz.length).replace(/\\/g, '/')] = huella(readFileSync(p))
+   const v = huella(Object.entries(f).map(([k, h]) => `${k} ${h}`).join('\n'))
+-  return { v, f }
++  // LA APP (1618): además, las páginas y los .json de la raíz (`p`) y una
++  // versión de TODO (`va`, también en huellas-app.txt). La app lleva la web
++  // dentro y, con esto, se baja de pokedoc.es solo lo que ha cambiado. El
++  // worker de la web sigue mirando `v` y `f`, como antes.
++  const p = paginasDe(raiz)
++  const va = huella([v, ...Object.entries(p).map(([k, h]) => `${k} ${h}`)].join('\n'))
++  return { v, f, p, va }
++}
++
++export const FUERA_DE_LA_APP = new Set(['package.json', 'package-lock.json', 'huellas.json'])
++export function paginasDe(raiz) {
++  const p = {}
++  for (const n of readdirSync(raiz).sort()) {
++    if (!/\.(html|json|webmanifest)$/.test(n) || FUERA_DE_LA_APP.has(n) || n.startsWith('.')) continue
++    if (statSync(join(raiz, n)).isFile()) p[`/${n}`] = huella(readFileSync(join(raiz, n)))
++  }
++  return p
+ }
+ 
+ if (process.argv[1] && resolve(process.argv[1]) === resolve(new URL(import.meta.url).pathname)) {
++  // La tabla de direcciones de la app (1618), antes de las huellas para que
++  // entre en ellas: si cambia netlify.toml, la app la recibe con lo demás.
++  const { rutasDeNetlify } = await import('./rutas-netlify.mjs')
++  writeFileSync(join(RAIZ, 'rutas.json'), JSON.stringify(rutasDeNetlify(readFileSync(join(RAIZ, 'netlify.toml'), 'utf8'))))
+   const h = huellasDe(RAIZ)
+   writeFileSync(join(RAIZ, 'huellas.json'), JSON.stringify(h))
+   writeFileSync(join(RAIZ, 'huellas.txt'), h.v)
++  writeFileSync(join(RAIZ, 'huellas-app.txt'), h.va)
+   console.log(`🔎 Huellas: ${Object.keys(h.f).length} ficheros, versión ${h.v}.`)
+ }
+diff --git a/herramientas/rutas-netlify.mjs b/herramientas/rutas-netlify.mjs
+new file mode 100644
+index 00000000..1bd2678c
+--- /dev/null
++++ b/herramientas/rutas-netlify.mjs
+@@ -0,0 +1,53 @@
++// LAS DIRECCIONES DE LA WEB, PARA LA APP (tanda 1618). En la web, Netlify
++// convierte /carta/ninetales-sv03-199 en carta.html sin cambiar la dirección
++// ([[redirects]] de netlify.toml, y /foro → foro.html por su cuenta). Dentro de
++// la app no hay Netlify: la web va en el propio móvil y quien sirve los
++// ficheros es la app (RutasWebViewClient.java en Android, RutasRouter.swift en
++// iOS). Esta es la tabla que leen las dos, sacada de netlify.toml para que no
++// haya dos listas que se desincronicen.
++//
++//   { de: '/usuario/:username', a: '/usuario.html' }   una página
++//   { de: '/sprite/:n', red: true }                     va a pokedoc.es de verdad (una función)
++//
++// Lo que no casa con nada: /x → /x.html si existe, y si no, /404.html (eso lo
++// hace la app). Los saltos a otro dominio y el /* → 404 final no entran.
++export function rutasDeNetlify(toml) {
++  const rutas = []
++  for (const bloque of String(toml).split('[[redirects]]').slice(1)) {
++    const trozo = bloque.split(/\n\s*\[/)[0]
++    const de = trozo.match(/^\s*from\s*=\s*"([^"]+)"/m)?.[1]
++    const a = trozo.match(/^\s*to\s*=\s*"([^"]+)"/m)?.[1]
++    if (!de || !a || !de.startsWith('/') || de === '/*' || /^https?:/.test(a)) continue
++    if (/conditions/.test(trozo)) continue
++    if (a.startsWith('/.netlify/functions/')) rutas.push({ de, red: true })
++    else rutas.push({ de, a: a.split('?')[0].split('#')[0] })
++  }
++  return rutas
++}
++
++// La misma resolución que hacen Android e iOS, en JS: para las pruebas y para
++// comprobar al empaquetar que cada destino existe. `existe(ruta)` dice si hay
++// ese fichero.
++export function resolverRuta(ruta, rutas, existe) {
++  let p = (ruta.split('?')[0].split('#')[0] || '/').replace(/\/+$/, '') || '/'
++  for (let saltos = 0; saltos < 4; saltos++) {
++    if (p === '/') return '/index.html'
++    if (/\.[a-z0-9]+$/i.test(p.split('/').pop())) return existe(p) ? p : '/404.html'
++    const regla = rutas.find((r) => casa(r.de, p))
++    if (regla?.red) return { red: true }
++    if (regla) { p = regla.a; continue }
++    return existe(`${p}.html`) ? `${p}.html` : '/404.html'
++  }
++  return '/404.html'
++}
++
++export function casa(patron, ruta) {
++  const a = patron.split('/').filter(Boolean)
++  const b = ruta.split('/').filter(Boolean)
++  for (let i = 0; i < a.length; i++) {
++    if (a[i] === '*') return true
++    if (i >= b.length) return false
++    if (!a[i].startsWith(':') && a[i] !== b[i]) return false
++  }
++  return a.length === b.length
++}
+diff --git a/js/app-nativa.js b/js/app-nativa.js
+index f44c2934..8c8151d3 100644
+--- a/js/app-nativa.js
++++ b/js/app-nativa.js
+@@ -82,7 +82,12 @@ function alAbrirDireccion(url, win) {
+   if (url.startsWith(VUELTA_DE_ENTRAR)) return void recibirVuelta(url, win)
+   try {
+     const u = new URL(url)
+-    if (u.hostname === win.location.hostname && u.href !== win.location.href) win.location.href = u.href
++    // Un enlace de pokedoc.es (o el aviso que lo abre): la misma página, pero
++    // la de dentro de la app.
++    if (u.hostname === RutasHost || u.hostname === win.location.hostname) {
++      const aqui = `${u.pathname}${u.search}${u.hash}`
++      if (aqui !== `${win.location.pathname}${win.location.search}${win.location.hash}`) win.location.href = aqui
++    }
+   } catch {}
+ }
+ 
+@@ -136,7 +141,14 @@ function montarEnlacesDeFuera(win) {
+     if (!a) return
+     let u
+     try { u = new URL(a.href, win.location.href) } catch { return }
+-    if (!/^https?:$/.test(u.protocol) || u.hostname === win.location.hostname) return
++    if (u.origin === win.location.origin || !/^https?:$/.test(u.protocol)) return
++    // https://pokedoc.es/… escrito entero (en un mensaje, en una guía): dentro
++    // de la app (en el iPhone la página es capacitor://pokedoc.es).
++    if (u.hostname === RutasHost || u.hostname === win.location.hostname) {
++      e.preventDefault()
++      win.location.href = `${u.pathname}${u.search}${u.hash}`
++      return
++    }
+     e.preventDefault()
+     navegador.open({ url: u.href })
+   })
+@@ -237,13 +249,18 @@ function montarCompartir(win) {
+   if (!share) return
+   const nav = win.navigator
+   const compartir = async (datos = {}) => {
+-    const { title, text, url, files } = datos
++    const { title, files } = datos
++    const text = aDireccionPublica(datos.text)
++    const url = aDireccionPublica(datos.url)
+     if (files?.length) {
+       const f = files[0]
+       if (await guardarYCompartir(win, f, f.name || 'pokedoc.png', { title, text })) return
+     }
+     await share.share({ title, text, url })
+   }
++  // Y lo que se copia al portapapeles, con la dirección de la web.
++  const escribir = nav.clipboard?.writeText?.bind(nav.clipboard)
++  if (escribir) try { nav.clipboard.writeText = (t) => escribir(aDireccionPublica(t)) } catch {}
+   try {
+     Object.defineProperty(nav, 'share', { value: compartir, configurable: true })
+     Object.defineProperty(nav, 'canShare', { value: () => true, configurable: true })
+@@ -263,6 +280,164 @@ function montarCompartir(win) {
+   }, true)
+ }
+ 
++// LA WEB VA DENTRO DE LA APP (1618). La app la sirve desde el propio móvil
++// como pokedoc.es (RutasWebViewClient.java / RutasRouter.swift). Lo que sigue
++// es lo que hace falta para que eso funcione como la web y se ponga al día solo.
++export const WEB = 'https://pokedoc.es'
++// Lo que no va dentro (app-nativa/empaquetar.mjs, FUERA): ni se baja.
++const NO_VA_DENTRO = ['/assets/arranque/', '/assets/social/', '/assets/redes/', '/assets/correo/']
++
++// Qué ficheros hay que bajar para pasar de lo que hay a `nueva`: los que no
++// son iguales a los de dentro de la app (`base`). De los que ya estaban en la
++// versión bajada anterior (`ahora`, en `capaActual`) se copia el fichero en vez
++// de bajarlo otra vez. Pura, para probarla sin app.
++export function planDeActualizacion({ base, ahora, nueva, capaActual = null }) {
++  const todo = (h) => ({ ...(h?.f || {}), ...(h?.p || {}) })
++  const B = todo(base)
++  const A = todo(ahora)
++  const N = todo(nueva)
++  const bajar = []
++  const copiar = []
++  for (const [ruta, huella] of Object.entries(N)) {
++    if (B[ruta] === huella || NO_VA_DENTRO.some((d) => ruta.startsWith(d))) continue
++    if (capaActual && A[ruta] === huella && B[ruta] !== huella) copiar.push(ruta)
++    else bajar.push(ruta)
++  }
++  return { bajar, copiar }
++}
++
++// Mirar si hay versión nueva en pokedoc.es y bajarla. Se pregunta por
++// huellas-app.txt (doce cifras); si cambió, se baja huellas.json y solo los
++// ficheros distintos, a Documents|files/pd-web/<versión>/. Cuando está todo,
++// pd-web/actual.txt pasa a esa versión: la app la usa al abrirse la próxima vez
++// (no a mitad de lo que estás haciendo). Por la red de verdad: CapacitorHttp y
++// Filesystem.downloadFile no pasan por la vista web, que serviría lo de dentro.
++let actualizando = false
++export async function buscarActualizacion({ win = window, ahoraMs = Date.now() } = {}) {
++  const http = plugin('CapacitorHttp', win)
++  const fs = plugin('Filesystem', win)
++  if (actualizando || !http || !fs?.downloadFile) return { hecho: false, motivo: 'sin plugins' }
++  actualizando = true
++  try {
++    const remota = String((await http.get({ url: `${WEB}/huellas-app.txt?t=${ahoraMs}`, responseType: 'text' })).data || '').trim()
++    if (!/^[0-9a-f]{12}$/.test(remota)) return { hecho: false, motivo: 'sin versión' }
++    const ahora = await (await win.fetch('/huellas.json', { cache: 'no-store' })).json()
++    if (ahora.va === remota) return { hecho: false, motivo: 'al día' }
++    let pendiente = null
++    try { pendiente = String((await fs.readFile({ path: 'pd-web/actual.txt', directory: 'DATA', encoding: 'utf8' })).data).trim() } catch {}
++    if (pendiente === remota) return { hecho: false, motivo: 'ya bajada' }
++    const crudo = (await http.get({ url: `${WEB}/huellas.json?t=${ahoraMs}`, responseType: 'text' })).data
++    const nueva = typeof crudo === 'string' ? JSON.parse(crudo) : crudo
++    if (nueva?.va !== remota) return { hecho: false, motivo: 'a medias' }
++    const base = await (await win.fetch('/huellas-base.json')).json()
++    const capaActual = pendiente && pendiente === ahora.va ? pendiente : null
++    const { bajar, copiar } = planDeActualizacion({ base, ahora, nueva, capaActual })
++    const dir = `pd-web/${remota}`
++    for (const ruta of copiar) {
++      try { await fs.copy({ from: `pd-web/${capaActual}${ruta}`, to: `${dir}${ruta}`, directory: 'DATA', toDirectory: 'DATA' }) } catch { bajar.push(ruta) }
++    }
++    for (const ruta of bajar) {
++      await fs.downloadFile({ url: `${WEB}${ruta}`, path: `${dir}${ruta}`, directory: 'DATA', recursive: true })
++    }
++    await fs.writeFile({ path: `${dir}/huellas.json`, data: JSON.stringify(nueva), directory: 'DATA', encoding: 'utf8', recursive: true })
++    await fs.writeFile({ path: 'pd-web/actual.txt', data: remota, directory: 'DATA', encoding: 'utf8', recursive: true })
++    return { hecho: true, version: remota, bajados: bajar.length, copiados: copiar.length }
++  } catch (e) {
++    return { hecho: false, motivo: String(e?.message || e) }
++  } finally {
++    actualizando = false
++  }
++}
++
++// Las versiones bajadas que ya no se usan, fuera (al abrir: la de ahora es la de actual.txt).
++async function limpiarVersiones(win) {
++  const fs = plugin('Filesystem', win)
++  if (!fs?.readdir) return
++  try {
++    const actual = String((await fs.readFile({ path: 'pd-web/actual.txt', directory: 'DATA', encoding: 'utf8' })).data).trim()
++    const { files } = await fs.readdir({ path: 'pd-web', directory: 'DATA' })
++    for (const f of files || []) {
++      const n = typeof f === 'string' ? f : f.name
++      if (n && n !== 'actual.txt' && n !== actual) await fs.rmdir({ path: `pd-web/${n}`, directory: 'DATA', recursive: true }).catch(() => {})
++    }
++  } catch {}
++}
++
++function montarActualizaciones(win) {
++  const mirar = () => {
++    try {
++      const ultima = Number(win.localStorage.getItem('pd-app-mirada') || 0)
++      if (Date.now() - ultima < 30 * 60 * 1000) return
++      win.localStorage.setItem('pd-app-mirada', String(Date.now()))
++    } catch {}
++    buscarActualizacion({ win }).catch(() => {})
++  }
++  win.setTimeout(() => { limpiarVersiones(win); mirar() }, 4000)
++  plugin('App', win)?.addListener?.('resume', mirar)
++}
++
++// EN EL IPHONE, la página es capacitor://pokedoc.es: lo que en Android va a la
++// red solo (las funciones de Netlify, /sprite/…), aquí hay que mandarlo a mano
++// a https://pokedoc.es. Las peticiones, por CapacitorHttp (sin CORS); las
++// imágenes, cambiándoles la dirección.
++let tablaDeRutas = null
++async function rutasDeRed(win) {
++  if (!tablaDeRutas) tablaDeRutas = win.fetch('/rutas.json').then((r) => r.json()).then((t) => t.filter((x) => x.red).map((x) => x.de)).catch(() => [])
++  return tablaDeRutas
++}
++export function esDeRed(ruta, red = []) {
++  if (ruta.startsWith('/.netlify/')) return true
++  const b = ruta.split('/').filter(Boolean)
++  return red.some((patron) => {
++    const a = patron.split('/').filter(Boolean)
++    for (let i = 0; i < a.length; i++) {
++      if (a[i] === '*') return true
++      if (i >= b.length || (!a[i].startsWith(':') && a[i] !== b[i])) return false
++    }
++    return a.length === b.length
++  })
++}
++function montarRedEnIOS(win) {
++  const http = plugin('CapacitorHttp', win)
++  if (!http) return
++  const original = win.fetch.bind(win)
++  win.fetch = async (entrada, opciones = {}) => {
++    let url
++    try { url = new URL(typeof entrada === 'string' ? entrada : entrada.url, win.location.href) } catch { return original(entrada, opciones) }
++    if (url.hostname !== RutasHost || !esDeRed(url.pathname, await rutasDeRed(win))) return original(entrada, opciones)
++    const metodo = String(opciones.method || entrada.method || 'GET').toUpperCase()
++    const cabeceras = {}
++    new win.Headers(opciones.headers || entrada.headers || {}).forEach((v, k) => { cabeceras[k] = v })
++    const datos = typeof opciones.body === 'string' ? opciones.body : undefined
++    const r = await http.request({ url: `${WEB}${url.pathname}${url.search}`, method: metodo, headers: cabeceras, data: datos, responseType: 'text' })
++    const cuerpo = typeof r.data === 'string' ? r.data : JSON.stringify(r.data)
++    return new win.Response(cuerpo, { status: r.status, headers: r.headers })
++  }
++  const arreglar = (img) => {
++    const src = img.getAttribute('src') || ''
++    if (/^\/(sprite|escaneo|yt-portada|tarjeta|insignia)\b/.test(src)) img.setAttribute('src', WEB + src)
++  }
++  const doc = win.document
++  doc.querySelectorAll('img[src^="/"]').forEach(arreglar)
++  new win.MutationObserver((cambios) => {
++    for (const c of cambios) {
++      if (c.type === 'attributes' && c.target.tagName === 'IMG') arreglar(c.target)
++      for (const n of c.addedNodes || []) {
++        if (n.nodeType !== 1) continue
++        if (n.tagName === 'IMG') arreglar(n)
++        else n.querySelectorAll?.('img[src^="/"]').forEach(arreglar)
++      }
++    }
++  }).observe(doc.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['src'] })
++}
++const RutasHost = 'pokedoc.es'
++
++// Lo que se comparte o se copia siempre con la dirección de la web: en el
++// iPhone, la de la página empieza por capacitor://, que fuera de la app no abre.
++export function aDireccionPublica(texto) {
++  return typeof texto === 'string' ? texto.replace(/capacitor:\/\/pokedoc\.es/g, WEB).replace(/https?:\/\/localhost(?::\d+)?/g, WEB) : texto
++}
++
+ export function montarApp({ win = window } = {}) {
+   if (!enLaApp(win)) return false
+   const raiz = win.document.documentElement
+@@ -274,6 +449,11 @@ export function montarApp({ win = window } = {}) {
+   montarTituloGrande(win)
+   montarVibracion(win)
+   montarCompartir(win)
++  montarActualizaciones(win)
++  if (plataforma(win) === 'ios') montarRedEnIOS(win)
++  // El worker de la web no pinta nada dentro de la app (y uno viejo, de cuando
++  // la app abría pokedoc.es por internet, serviría páginas viejas): fuera.
++  win.navigator.serviceWorker?.getRegistrations?.().then((rs) => rs.forEach((r) => r.unregister())).catch(() => {})
+   // Por si la cabecera no la pidió (una página vieja en caché): la hoja del modo app.
+   if (!win.document.querySelector('link[href="/css/app-nativa.css"]')) {
+     const l = win.document.createElement('link')
+diff --git a/js/app.js b/js/app.js
+index a194df7d..367b5293 100644
+--- a/js/app.js
++++ b/js/app.js
+@@ -609,7 +609,8 @@ export async function initNavbar() {
+   import('./hovercard.js').then((m) => m.engancharTarjetasDeUsuario()).catch(() => {})
+   import('./aviso-global.js').then((m) => m.pintarAvisoGlobal()).catch(() => {})
+   import('./lightbox.js').then((m) => m.engancharLightbox()).catch(() => {})
+-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {})
++  // En la app (1618) no hay worker: la web va dentro y lo nuevo lo baja app-nativa.js.
++  if ('serviceWorker' in navigator && !window.Capacitor?.isNativePlatform?.()) navigator.serviceWorker.register('/sw.js').catch(() => {})
+   try {
+     montarVolverArriba()
+     montarProgresoLectura()
+diff --git a/js/auth.js b/js/auth.js
+index b356b5d7..08b07a96 100644
+--- a/js/auth.js
++++ b/js/auth.js
+@@ -112,6 +112,12 @@ async function afterAuth(userId) {
+   window.location.href = destinoTrasEntrar(volver)
+ }
+ 
++// El enlace del correo de confirmación va a la web de verdad. En la app del
++// iPhone (1618) la página es capacitor://pokedoc.es, que fuera de la app no abre.
++function origenPublico() {
++  return window.location.protocol === 'capacitor:' ? 'https://pokedoc.es' : window.location.origin
++}
++
+ async function signInWithGoogle(e) {
+   const btn = e.currentTarget
+   btn.disabled = true
+@@ -215,7 +221,7 @@ btnResendConfirmation?.addEventListener('click', async () => {
+   const { error } = await supabase.auth.resend({
+     type: 'signup',
+     email,
+-    options: { emailRedirectTo: `${window.location.origin}/index.html` },
++    options: { emailRedirectTo: `${origenPublico()}/index.html` },
+   })
+   btnResendConfirmation.disabled = false
+   showToast(error ? friendlyAuthError(error) : 'Te hemos reenviado el enlace de confirmación.', error ? 'error' : 'success')
+@@ -304,7 +310,7 @@ btnRegister?.addEventListener('click', async () => {
+   const { data, error } = await supabase.auth.signUp({
+     email,
+     password,
+-    options: conToken({ emailRedirectTo: `${window.location.origin}/index.html`, data: { edad_14_aceptada: new Date().toISOString() } }, humano.t),
++    options: conToken({ emailRedirectTo: `${origenPublico()}/index.html`, data: { edad_14_aceptada: new Date().toISOString() } }, humano.t),
+   })
+   humano.listo()
+ 
+diff --git a/normas/interfaz.md b/normas/interfaz.md
+index 6fbd9d3b..e59586d0 100644
+--- a/normas/interfaz.md
++++ b/normas/interfaz.md
+@@ -676,4 +676,10 @@
+   solos a la hoja del sistema en la app, no hace falta nada más; (6) un cambio en CLASE_MOVIL
+   lleva `node generar-barra-movil.mjs` y `node generar-cartas.mjs`, y nada de `<` dentro del
+   script (rompe `CLASE_MOVIL_VIEJA`): `\x3c`.
++  Desde la 1618 la WEB VA DENTRO DE LA APP y se sirve como pokedoc.es: (7) una dirección nueva
++  con nombre (/algo/:x) va en netlify.toml como siempre: la app la saca de ahí
++  (rutas-netlify.mjs), no hay otra lista; (8) una función nueva que se pida por GET desde una
++  <img> con ruta propia (como /sprite/) va también en `montarRedEnIOS` de app-nativa.js, o en el
++  iPhone no carga; (9) una carpeta nueva de assets que ninguna página use (imágenes para redes,
++  correos) va a `FUERA` de empaquetar.mjs y a `NO_VA_DENTRO` de app-nativa.js, o engorda la app.
+ 
 -- 
 2.43.0
 
