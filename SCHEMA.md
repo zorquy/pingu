@@ -55247,6 +55247,12 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1640 — Inicio en pantalla y media, el hilo sin cajas y filas que se deslizan
+
+`js/app-inicio.js` recoge las `.hoy-ficha` que pinta js/hoy.js en `.app-hoy-tira` y esconde por CSS lo demás de la portada.
+`js/app-filas.js` (`montarFilas`) mueve la fila con el dedo y al pasar de un tercio hace `que(fila).hacer`; Avisos escucha
+`pd-leido` y marca sin abrir. Prueba: `test-tanda-1640.mjs`.
+
 ## Tanda 1639 — Una sola ficha por carta, la expansión con su color y la gráfica del Panel
 
 `js/carta-otras.js` sale de js/carta.js (detalle de TCGdex, otras versiones y menciones, en HTML) para que lo usen /carta y

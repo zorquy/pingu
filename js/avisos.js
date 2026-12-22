@@ -115,11 +115,7 @@ export async function montar() {
     await completar()
     pintar()
   })
-  lista.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-chip]')
-    if (b) { activo = b.dataset.chip; pintar(); return }
-    const fila = e.target.closest('[data-notif-ids]')
-    if (!fila) return
+  const darPorLeida = (fila) => {
     const ids = fila.dataset.notifIds.split(',')
     const ahora = new Date().toISOString()
     // Se marca aquí y se confirma después (896); el enlace sigue su camino.
@@ -127,6 +123,15 @@ export async function montar() {
     fila.classList.remove('unread')
     supabase.from('user_notifications').update({ read_at: ahora }).in('id', ids).then(({ error }) => { if (error) console.warn('No se ha podido marcar el aviso:', error.message) })
     avisarALaCampana((a) => ids.includes(a.id))
+  }
+  // Deslizando la fila en la app (1640).
+  lista.addEventListener('pd-leido', (e) => { const fila = e.target.closest('[data-notif-ids]'); if (fila) { darPorLeida(fila); pintar() } })
+  lista.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-chip]')
+    if (b) { activo = b.dataset.chip; pintar(); return }
+    const fila = e.target.closest('[data-notif-ids]')
+    if (!fila) return
+    darPorLeida(fila)
     const href = fila.getAttribute('href')
     if (!href || href === '#') { e.preventDefault(); pintar() }
   })

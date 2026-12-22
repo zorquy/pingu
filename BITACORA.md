@@ -4,6 +4,17 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-23 (877) — PINGU-Claude (1640 — Inicio en pantalla y media, el hilo sin cajas y filas que se deslizan)
+
+**Hecho (solo en la app; la web, igual)**: Inicio pasa de tres pantallas a una y media: lo que vale tu colección con su línea
+de lado a lado, «Para hoy» en tarjetas con su Pokémon (retos, torneo, lanzamiento, foro y la noticia del día), las que
+más suben y tres temas del foro. Un hilo se lee sin rayas ni cajas y con la barra de responder pegada abajo. En Mensajes
+se archiva una conversación deslizándola a la izquierda, y en Avisos se da por leído.
+
+**Ficheros**: js/app-inicio.js y js/app-filas.js (nuevos), js/app-pantallas.js, js/avisos.js, css/app-nativa.css.
+
+**En curso**: 1641 (Aprender y Jugar) y 1642 (remates).
+
 ## 2026-12-23 (876) — PINGU-Claude (1639 — Una sola ficha por carta, la expansión con su color y la gráfica del Panel)
 
 **Hecho (solo en la app; la web, igual)**: una sola ficha por carta. La hoja de Mi colección y /carta se ven igual: la

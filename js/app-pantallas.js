@@ -169,8 +169,10 @@ export function montarPantalla(win) {
   // Una sola ficha por carta (1639).
   if (doc.getElementById('mcEditor') || clave === 'carta') import('./app-ficha.js').then((m) => m.montarFicha(win)).catch(() => {})
   if (clave === 'mensajes') montarMensajes(win)
+  if (clave === 'mensajes' && !new URLSearchParams(win.location.search).get('c')) import('./app-filas.js').then((m) => m.montarFilasDeMensajes(win)).catch(() => {})
+  if (clave === 'avisos') import('./app-filas.js').then((m) => m.montarFilasDeAvisos(win)).catch(() => {})
   if (clave === 'avisos') import('./app-avisos.js').then((m) => m.montarAvisosDeLaApp(win)).catch(() => {})
-  if (clave === 'index') montarInicio(win)
+  if (clave === 'index') import('./app-inicio.js').then((m) => m.montarInicio(win)).catch(() => {})
   if (clave === 'perfil') montarPerfil(win)
   if (clave === 'guia') montarGuia(win)
   if (clave === 'buscar') { raiz.classList.add('app-busca'); const c = doc.getElementById('searchInput'); if (c && !c.value) c.focus() }
@@ -230,30 +232,6 @@ function montarExpansion(win, nombrar) {
   mirar()
   new win.MutationObserver(() => { nombrar(); mirar(); if (!raiz.classList.contains('mc-set-abierta')) ponerClase(raiz, 'app-buscando', false) }).observe(raiz, { attributes: true, attributeFilter: ['class'] })
   new win.MutationObserver(nombrar).observe(doc.querySelector('.mc-album-nombre') || menu, { childList: true, subtree: true, characterData: true })
-}
-
-// INICIO (1632): debajo de lo que vale tu colección, las que más han subido esta semana.
-// Las deja apuntadas el Panel (panel.js) al calcularlas; sin ellas, la tira no sale.
-async function montarInicio(win) {
-  const doc = win.document
-  const { getSession } = await import('./app.js')
-  const yo = (await getSession().catch(() => null))?.user?.id
-  if (!yo) return
-  const poner = () => {
-    let d = null
-    try { d = JSON.parse(win.localStorage.getItem('pd-app-suben') || 'null') } catch {}
-    const valor = doc.querySelector('.hoy-valor')
-    if (!valor || !d || d.de !== yo || !d.cartas?.length || Date.now() - d.en > 8 * 864e5) return Boolean(valor)
-    let t = doc.querySelector('.app-suben')
-    if (!t) { t = doc.createElement('div'); t.className = 'app-suben'; t.setAttribute('aria-label', 'Las que más suben esta semana'); valor.after(t) }
-    if (t.dataset.en === String(d.en)) return true
-    t.dataset.en = d.en
-    t.innerHTML = d.cartas.map((c) => c.ficha).join('')
-    t.querySelectorAll('.mc-vistazo-ficha').forEach((f, i) => { f.querySelector('b').textContent = `+${Number(d.cartas[i].pct) || 0} %` })
-    return true
-  }
-  win.addEventListener('storage', (e) => { if (e.key === 'pd-app-suben') poner() })
-  if (!poner()) { const ob = new win.MutationObserver(() => { if (poner()) ob.disconnect() }); ob.observe(doc.querySelector('main') || doc.body, { childList: true, subtree: true }) }
 }
 
 // TU PERFIL (1632): el banner y la foto se cambian desde «Editar», no con dos botones
