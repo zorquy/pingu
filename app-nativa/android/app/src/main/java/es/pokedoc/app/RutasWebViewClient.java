@@ -122,7 +122,11 @@ public class RutasWebViewClient extends BridgeWebViewClient {
         // Al cambiar de página se mira si ha entrado una versión nueva: así sale
         // en la siguiente pantalla, sin cerrar la app, y cada página va entera con
         // los ficheros de una sola versión.
-        if (req.isForMainFrame() && capas.marca() != estado.marca) estado = cargar(false);
+        if (req.isForMainFrame() && capas.marca() != estado.marca) {
+            estado = cargar(false);
+            // Lo que las pantallas tuvieran en memoria es de la versión de antes.
+            view.post(() -> view.clearCache(true));
+        }
         Estado e = estado;
         File capa = e.capa;
         String destino = e.tabla.resolver(ruta);
@@ -133,8 +137,19 @@ public class RutasWebViewClient extends BridgeWebViewClient {
                 if (f.isFile() && f.getCanonicalPath().startsWith(capa.getCanonicalPath() + File.separator)) return deFichero(f, destino);
             } catch (Exception ignorado) {}
         }
-        if (destino.equals(ruta)) return super.shouldInterceptRequest(view, req);
-        return super.shouldInterceptRequest(view, new PeticionCambiada(req, u.buildUpon().path(destino).build()));
+        WebResourceResponse r = super.shouldInterceptRequest(view, destino.equals(ruta) ? req : new PeticionCambiada(req, u.buildUpon().path(destino).build()));
+        if (r != null && r.getResponseHeaders() != null) r.getResponseHeaders().put("Cache-Control", cuantoDura(destino));
+        return r;
+    }
+
+    // Lo incrustado (un vídeo de YouTube en una guía, el captcha del registro) se queda
+    // donde va: Capacitor mandaba al navegador cualquier dirección de fuera, también la
+    // de un iframe.
+    @Override
+    public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
+        String esquema = req.getUrl().getScheme();
+        if (!req.isForMainFrame() && ("https".equals(esquema) || "http".equals(esquema) || "about".equals(esquema))) return false;
+        return super.shouldOverrideUrlLoading(view, req);
     }
 
     // Android mata el proceso que pinta la web (falta de memoria con la app en
@@ -156,13 +171,20 @@ public class RutasWebViewClient extends BridgeWebViewClient {
         return true;
     }
 
+    // Las pantallas viven a la vez en el marco (1628) y casi todas usan los mismos cien
+    // ficheros: con esto la segunda los coge de la memoria en vez de volver a leerlos.
+    // Dentro de una versión no cambian; al entrar otra, clearCache. Las páginas, no.
+    private static String cuantoDura(String destino) {
+        return destino.matches(".*\\.(js|css|woff2?|svg|webp|png|jpg)$") ? "max-age=31536000, immutable" : "no-cache";
+    }
+
     private WebResourceResponse deFichero(File f, String destino) throws java.io.IOException {
         String ext = destino.substring(destino.lastIndexOf('.') + 1).toLowerCase();
         String mime = tipo(ext);
         InputStream in = new FileInputStream(f);
         if (ext.equals("html") && bridge.getLocalServer() != null) in = bridge.getLocalServer().getJavaScriptInjectedStream(in);
         Map<String, String> cabeceras = new HashMap<>();
-        cabeceras.put("Cache-Control", "no-cache");
+        cabeceras.put("Cache-Control", cuantoDura(destino));
         boolean texto = mime.startsWith("text/") || mime.contains("javascript") || mime.contains("json") || mime.contains("svg");
         return new WebResourceResponse(mime, texto ? "UTF-8" : null, 200, "OK", cabeceras, in);
     }

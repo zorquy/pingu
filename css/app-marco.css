@@ -1,0 +1,33 @@
+/* EL MARCO DE LA APP (tanda 1628, assets/app/marco.html). Cada pantalla de PokeDoc es
+   una tarjeta a pantalla completa con su página dentro; aquí solo cómo se apilan y cómo
+   entran. Solo lo baja la app. */
+:root { --fondo: #0b1219; --raya: #16202b; --texto: #eef3f7; }
+@media (prefers-color-scheme: light) { :root:not([data-theme='dark']) { --fondo: #f4f7fa; --raya: #e3eaf1; --texto: #14202b; } }
+:root[data-theme='light'] { --fondo: #f4f7fa; --raya: #e3eaf1; --texto: #14202b; }
+html, body { height: 100%; margin: 0; overflow: hidden; background: var(--fondo); overscroll-behavior: none; }
+#escenario { position: fixed; inset: 0; overflow: hidden; }
+.tj {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--fondo);
+  visibility: hidden;
+  contain: strict;
+}
+.tj.ve { visibility: visible; }
+.tj.mueve { will-change: transform; }
+.tj.encima { box-shadow: -14px 0 34px rgb(0 0 0 / 38%); }
+.tj iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; color-scheme: normal; }
+/* La de debajo se oscurece un poco mientras entra otra encima. */
+.tj::after { position: absolute; inset: 0; background: #000; content: ''; opacity: 0; pointer-events: none; }
+
+/* Lo que se ve mientras la página de dentro pinta por primera vez: la barra con su
+   «volver» y unas filas. Está debajo del iframe, que aún es transparente. */
+.tj-espera { position: absolute; inset: 0; padding: calc(var(--arriba, 0px) + 64px) 16px 0; }
+.tj-volver { position: absolute; top: calc(var(--arriba, 0px) + 6px); left: 6px; display: grid; width: 48px; height: 48px; place-items: center; padding: 0; border: 0; background: none; color: var(--texto); }
+.tj-espera i { display: block; height: 84px; margin-bottom: 12px; border-radius: 16px; background: var(--raya); animation: tj-late 1.1s ease-in-out infinite alternate; }
+.tj-espera i:first-of-type { height: 180px; }
+.tj.lista .tj-espera { display: none; }
+.tj:not(.lista) iframe { pointer-events: none; opacity: 0; }
+@keyframes tj-late { to { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) { .tj-espera i { animation: none; } }

@@ -4,7 +4,8 @@
   "webDir": "www",
   "server": {
     "hostname": "pokedoc.es",
-    "androidScheme": "https"
+    "androidScheme": "https",
+    "appStartPath": "/assets/app/marco.html"
   },
   "android": {
     "backgroundColor": "#0b1219"
@@ -27,7 +28,7 @@
       "style": "DARK"
     },
     "Keyboard": {
-      "resize": "none"
+      "resize": "native"
     }
   },
   "appendUserAgent": "PokeDocApp/1.0"

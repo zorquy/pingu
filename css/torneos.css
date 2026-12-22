@@ -3937,8 +3937,8 @@ html.torneo-jugando #torneoNombre {
 .torneo-pegado .torneo-pestanas-pastillas::-webkit-scrollbar { display: none; }
 .torneo-pegado .torneo-pestanas-pastillas.hidden { display: none; }
 @media (max-width: 640px) {
-  .torneo-pegado { top: calc(70px + env(safe-area-inset-top)); }
-  html.bm-escondidas .torneo-pegado { top: env(safe-area-inset-top); }
+  .torneo-pegado { top: calc(70px + var(--sa-top, env(safe-area-inset-top))); }
+  html.bm-escondidas .torneo-pegado { top: var(--sa-top, env(safe-area-inset-top)); }
   .torneo-pegado .torneo-pestanas-pastillas { width: 100%; }
   .torneo-pegado .torneo-pestanas-pastillas .seg-btn { flex: 1 0 auto; justify-content: center; padding: 0 var(--e-sm); }
 }
@@ -5691,7 +5691,7 @@ button.torneo-tj { cursor: pointer; }
     z-index: 60;
     max-height: 78vh;
     overflow: auto;
-    padding: 0 var(--e-sm) calc(var(--e-sm) + env(safe-area-inset-bottom, 0px));
+    padding: 0 var(--e-sm) calc(var(--e-sm) + var(--seguro-abajo));
   }
   .torneo-juez-consola.con-chat > [data-col='chat'] > .simple-card { border-radius: var(--radius-xl) var(--radius-xl) 0 0; box-shadow: 0 -12px 40px rgba(13, 27, 42, 0.28); }
   /* En la hoja, la mesa es lo primero: sin la raya que la separa del «toca una mesa». */
@@ -6211,7 +6211,7 @@ a.t-campeon-tu:hover { color: var(--acento); }
 @media (max-width: 599px) {
   .torneo-hoy-barra {
     position: fixed; z-index: 90;
-    left: max(12px, env(safe-area-inset-left, 0px)); right: max(12px, env(safe-area-inset-right, 0px));
+    left: max(12px, var(--sa-left, env(safe-area-inset-left, 0px))); right: max(12px, var(--sa-right, env(safe-area-inset-right, 0px)));
     bottom: calc(72px + var(--seguro-abajo, 0px) + var(--e-sm));
     display: flex; align-items: center; gap: var(--e-sm);
     padding: 8px 8px 8px 16px; border-radius: 999px;

@@ -690,4 +690,12 @@
   propia animación, que no use `transition` en `transform`. (12, 1626) Lo que tenga que estar antes
   de la primera petición de la página va en `js/app-temprano.js`, no en app-nativa.js, que llega
   tarde.
+  (13, 1628) EN LA APP CADA PANTALLA ES UN IFRAME que sigue vivo cuando no se ve (`js/app-marco.js`).
+  Al escribir una página: (a) nada de `window.top` ni de contar con que «al irse se limpia»: si se
+  toca un enlace, la página se queda; un botón que se apaga antes de un `location.href` se queda
+  apagado al volver; (b) lo que se repite solo (temporizadores, sondeos) mira `document.hidden`; (c)
+  lo que cuente una visita espera a `prerenderingchange`, como en Chrome (985); (d) los márgenes de
+  la pantalla, con `var(--sa-top, env(safe-area-inset-top, 0px))`, que en un iframe `env` vale 0;
+  (e) una rpc nueva que SOLO lee va a `LEEN` de app-temprano.js para que se vea al momento y sin
+  conexión; una tabla que se escribe sola, a la lista de `ensucia`.
 

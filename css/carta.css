@@ -1303,7 +1303,7 @@
   .carta-pestanas {
     position: sticky;
     z-index: 5;
-    top: calc(72px + env(safe-area-inset-top));
+    top: calc(72px + var(--sa-top, env(safe-area-inset-top)));
     display: flex;
     margin: var(--e-md) calc(-1 * var(--e-xl)) 0;
     padding: 0 var(--e-md);
@@ -1314,7 +1314,7 @@
     transition: top 0.3s var(--ease);
   }
   html.bm-escondidas .carta-pestanas {
-    top: env(safe-area-inset-top);
+    top: var(--sa-top, env(safe-area-inset-top));
   }
   .carta-pestanas button {
     flex: 1 1 0;
@@ -1410,13 +1410,13 @@
   }
 
   html.ficha-movil .page-content {
-    padding-top: calc(64px + env(safe-area-inset-top));
+    padding-top: calc(64px + var(--sa-top, env(safe-area-inset-top)));
   }
 
   .carta-flotantes {
     position: fixed;
     z-index: 96;
-    top: calc(var(--e-md) + env(safe-area-inset-top));
+    top: calc(var(--e-md) + var(--sa-top, env(safe-area-inset-top)));
     right: var(--e-lg);
     left: var(--e-lg);
     display: flex;

@@ -1761,7 +1761,7 @@
   gap: var(--e-sm);
   align-items: center;
   min-height: 64px;
-  padding: calc(env(safe-area-inset-top) + var(--e-sm)) var(--e-lg) var(--e-sm) var(--e-sm);
+  padding: calc(var(--sa-top, env(safe-area-inset-top)) + var(--e-sm)) var(--e-lg) var(--e-sm) var(--e-sm);
   background: var(--navy-solid);
   color: var(--blanco-fijo);
   box-shadow: var(--shadow-md);
@@ -5040,7 +5040,7 @@ html[data-desliza='sale'] #mcEstanteriaZona { animation: mc-desliza-vuelve 0.26s
 
 .mc-ensenar-cerrar {
   position: absolute;
-  top: calc(var(--e-md) + env(safe-area-inset-top, 0px));
+  top: calc(var(--e-md) + var(--sa-top, env(safe-area-inset-top, 0px)));
   right: var(--e-md);
   font-size: var(--t-lg);
 }

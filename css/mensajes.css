@@ -1547,7 +1547,7 @@ html:has(body.msg-hilo-abierto) { overscroll-behavior-y: none; }
     padding-bottom: 0;
   }
   body.msg-hilo-abierto .page-content {
-    padding-top: calc(var(--e-xs) + env(safe-area-inset-top, 0px));
+    padding-top: calc(var(--e-xs) + var(--sa-top, env(safe-area-inset-top, 0px)));
   }
   body.msg-hilo-abierto .msg-compositor {
     padding-bottom: calc(var(--e-xs) + var(--seguro-abajo));

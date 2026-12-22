@@ -67,7 +67,7 @@ export async function entrarConGoogleEnLaApp(supabase, { volver = '/index.html',
   return { error: null }
 }
 
-async function recibirVuelta(url, win) {
+async function recibirVuelta(url, win, ir) {
   const sesion = sesionDeLaVuelta(url)
   if (!sesion) return false
   plugin('Browser', win)?.close?.().catch?.(() => {})
@@ -82,7 +82,7 @@ async function recibirVuelta(url, win) {
     showToast('No se ha podido entrar con Google. Prueba otra vez.', 'error')
     return true
   }
-  win.location.href = volver
+  ir(volver, true)
   return true
 }
 
@@ -123,13 +123,13 @@ export function hayQueAtender(url, { porAviso, win = window, ahoraMs = Date.now(
   try { win.sessionStorage.setItem(ATENDIDA, JSON.stringify({ url, t: ahoraMs })) } catch {}
   return true
 }
-function alAbrirDireccion(url, win, porAviso) {
+function alAbrirDireccion(url, win, porAviso, ir = (u) => irA(u, win)) {
   if (!url || !hayQueAtender(url, { porAviso, win })) return
-  if (url.startsWith(VUELTA_DE_ENTRAR)) return void recibirVuelta(url, win)
+  if (url.startsWith(VUELTA_DE_ENTRAR)) return void recibirVuelta(url, win, ir)
   try {
     const u = new URL(url)
     if (!esDePokeDoc(u, win)) return
-    if (`${u.pathname}${u.search}${u.hash}` !== `${win.location.pathname}${win.location.search}${win.location.hash}`) irA(url, win)
+    if (`${u.pathname}${u.search}${u.hash}` !== `${win.location.pathname}${win.location.search}${win.location.hash}`) ir(`${u.pathname}${u.search}${u.hash}`)
   } catch {}
 }
 
@@ -255,6 +255,7 @@ function montarTituloGrande(win) {
     main.prepend(grande)
     // A la altura de lo que lleva debajo: cada página tiene su margen.
     const alinear = () => {
+      if (!grande?.isConnected) return
       // Se baja por lo que solo agrupa hasta lo primero que se ve: un texto o
       // algo con fondo o borde propio.
       const seVe = (x) => x !== grande && x.offsetHeight > 0 && x.offsetWidth > 0
@@ -494,21 +495,87 @@ function quitarArranque(win) {
   win.setTimeout(quitar, 600)
 }
 
+// La tarjeta del marco en la que vive esta página (1628), o null si va suelta.
+const tarjetaDe = (win) => { try { return win.frameElement?.__tj || null } catch { return null } }
+
+// LO DEL MARCO (1628, js/app-marco.js): lo que pasa una vez por arranque de la app y no
+// en cada pantalla.
+export function montarAppDelMarco(marco, win = window) {
+  const doc = win.document
+  const raiz = doc.documentElement
+  raiz.dataset.app = plataforma(win)
+  // Los márgenes de la hora y de la rayita, medidos aquí (en un iframe valen 0) y
+  // repartidos. Con una vista web de Android antigua llegan por la variable que pone
+  // Capacitor.
+  const sonda = doc.createElement('div')
+  sonda.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)'
+  doc.body.append(sonda)
+  const todas = () => [...marco.pestanas.values()].flatMap((p) => [...p.raices.values(), ...p.pila])
+  const enCadaUna = (f) => { for (const t of todas()) try { f(t.f.contentDocument.documentElement, t) } catch {} }
+  const medir = () => {
+    const c = win.getComputedStyle(sonda)
+    const r = win.getComputedStyle(raiz)
+    const m = {}
+    for (const l of ['top', 'right', 'bottom', 'left']) m[l] = Math.round(Math.max(parseFloat(c.getPropertyValue(`padding-${l}`)) || 0, parseFloat(r.getPropertyValue(`--safe-area-inset-${l}`)) || 0))
+    marco.margenes = m
+    raiz.style.setProperty('--arriba', `${m.top}px`)
+    enCadaUna((h) => { for (const l in m) h.style.setProperty(`--sa-${l}`, `${m[l]}px`) })
+  }
+  medir()
+  win.addEventListener('resize', medir)
+  for (const ms of [300, 1200, 3000]) win.setTimeout(medir, ms)
+
+  const app = plugin('App', win)
+  app?.addListener?.('backButton', () => {
+    const t = marco.tarjeta
+    try { if (cerrarLoAbierto(t.f.contentDocument)) return } catch {}
+    if (marco.volver() === false) (app.minimizeApp ? app.minimizeApp() : app.exitApp())
+  })
+  const ir = (u, deCero) => (deCero ? marco.reiniciar(u) : marco.abrir(u))
+  app?.addListener?.('appUrlOpen', ({ url }) => alAbrirDireccion(url, win, true, ir))
+  void marco.cuandoLista(marco.tarjeta).then(() => {
+    quitarArranque(win)
+    app?.getLaunchUrl?.().then((r) => alAbrirDireccion(r?.url, win, false, ir)).catch?.(() => {})
+  })
+  // El gesto del sistema vuelve de PÁGINA y aquí solo hay una: el de la app lo hace
+  // app-movimiento.js, con la pantalla de debajo a la vista.
+  plugin('PokeDoc', win)?.gestoDeVolver?.({ activo: false })?.catch?.(() => {})
+  montarActualizaciones(win)
+  // Al volver al cabo de un rato: lo nuevo que se bajara y los datos de ahora.
+  let fuera = 0
+  doc.addEventListener('visibilitychange', () => {
+    if (doc.hidden) { fuera = Date.now(); return }
+    const rato = fuera ? Date.now() - fuera : 0
+    fuera = 0
+    if (rato < 10 * 60 * 1000 || win.navigator.onLine === false) return
+    for (const t of todas()) t.sucia = true
+    void marco.renovar(marco.tarjeta)
+  })
+  // El tema se cambia en una pantalla y es de todas.
+  win.addEventListener('storage', (e) => {
+    if (e.key !== 'pokedoc-theme' || !e.newValue) return
+    raiz.dataset.theme = e.newValue
+    enCadaUna((h) => { h.dataset.theme = e.newValue })
+  })
+}
+
 export function montarApp({ win = window } = {}) {
   if (!enLaApp(win)) return false
   const raiz = win.document.documentElement
   raiz.classList.add('en-app')
   raiz.dataset.app = plataforma(win)
-  montarAtras(win)
+  // Dentro del marco (1628), lo de «una vez por arranque» es suyo: montarAppDelMarco.
+  const suelta = !tarjetaDe(win)
+  if (suelta) montarAtras(win)
   montarEnlacesDeFuera(win)
   montarBarraDeArriba(win)
   montarTituloGrande(win)
   montarVibracion(win)
   montarCompartir(win)
-  montarActualizaciones(win)
+  if (suelta) montarActualizaciones(win)
   montarSinConexion(win)
   montarMovimiento(win)
-  quitarArranque(win)
+  if (suelta) quitarArranque(win)
   if (plataforma(win) === 'ios') montarFotosEnIOS(win)
   // El worker de la web no pinta nada dentro de la app (y uno viejo, de cuando
   // la app abría pokedoc.es por internet, serviría páginas viejas): fuera.
@@ -520,7 +587,7 @@ export function montarApp({ win = window } = {}) {
     l.href = '/css/app-nativa.css'
     win.document.head.append(l)
   }
-  const app = plugin('App', win)
+  const app = suelta ? plugin('App', win) : null
   app?.addListener?.('appUrlOpen', ({ url }) => alAbrirDireccion(url, win, true))
   // Si la app se abrió en frío desde un enlace o desde la vuelta de Google.
   app?.getLaunchUrl?.().then((r) => { alAbrirDireccion(r?.url, win, false) }).catch?.(() => {})

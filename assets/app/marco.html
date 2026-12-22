@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="es" class="en-app marco">
+<!-- EL MARCO DE LA APP (tanda 1628, js/app-marco.js). Solo lo abre la app de Android e
+     iPhone (capacitor.config.json, appStartPath): se queda siempre puesto y las pantallas
+     de PokeDoc viven dentro. En un navegador lleva a la portada. -->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+  <meta name="robots" content="noindex">
+  <title>PokeDoc</title>
+  <script>if(!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())&&!/PokeDocApp\//.test(navigator.userAgent))location.replace('/');(function(){var t='';try{t=localStorage.getItem('pokedoc-theme')||''}catch(e){}if(t)document.documentElement.dataset.theme=t})()</script>
+  <link rel="stylesheet" href="/css/app-marco.css">
+</head>
+<body>
+  <main id="escenario"></main>
+  <script type="module" src="/js/app-marco.js"></script>
+</body>
+</html>

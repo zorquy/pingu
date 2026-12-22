@@ -41,6 +41,9 @@ export const MS_DE_RENDICION = 6000
 
 export function montarProgreso({ doc = document, win = window } = {}) {
   if (doc.querySelector('.progreso-pagina')) return null
+  // En el marco de la app (1628) esta página no se va al tocar un enlace: la barra se
+  // quedaría puesta al volver.
+  try { if (win.frameElement?.__tj) return null } catch {}
   const barra = doc.createElement('div')
   barra.className = 'progreso-pagina'
   barra.setAttribute('aria-hidden', 'true')

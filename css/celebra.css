@@ -34,7 +34,7 @@
 
 /* Sin capa (la expansión completa): arriba, y abajo libre para el Deshacer
    de la carta que la completó. */
-.celebra-sin-capa { position: fixed; inset: calc(12px + env(safe-area-inset-top, 0px)) 0 auto; z-index: 1000; max-height: calc(100dvh - 300px); }
+.celebra-sin-capa { position: fixed; inset: calc(12px + var(--sa-top, env(safe-area-inset-top, 0px))) 0 auto; z-index: 1000; max-height: calc(100dvh - 300px); }
 @media (min-width: 901px) { .celebra-sin-capa { max-height: calc(100dvh - 140px); } }
 .celebra-sin-capa .celebra-caja { padding-top: 22px; gap: 6px; }
 .celebra-sin-capa .celebra-mascota { width: 84px; }

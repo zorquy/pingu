@@ -4,6 +4,35 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-23 (866) — PINGU-Claude (1628 — El marco de la app: cambiar de pantalla sin cargar)
+
+**Hecho**: PINGU probó el APK 4 en un Motorola viejo: «cuando cambias de página se pone como cargando
+y tarda; parece que es una web». Tenía razón: cada pantalla era una página que se abría desde cero
+(80-130 ficheros de JS y un mega de código cada vez, y luego los datos). Ahora hay UN MARCO que no
+se recarga (`assets/app/marco.html`, `js/app-marco.js`) y las pantallas viven dentro, cada una en un
+iframe del mismo origen, sin tocar las páginas de la web:
+(1) las cinco secciones se quedan vivas; se preparan solas con el móvil quieto (como «prerender»: ni
+cuentan visita ni escriben). (2) Lo que se abre entra encima en el mismo toque y empieza a cargar al
+apoyar el dedo; al volver, lo de debajo está como estaba. (3) Lo ya visto se pinta con la copia y se
+pregunta a la vez; si ha cambiado de verdad, la pantalla se renueva por detrás sin moverse de sitio.
+El catálogo, siempre de la copia. (4) Lo que guardas tú en una deja viejas a las demás. (5) «Atrás»:
+lo abierto, lo de dentro de la pantalla, la pantalla, Inicio, y la app al fondo. (6) iPhone: el
+dedo desde el borde lleva la pantalla con la de debajo a la vista. (7) Entrar o salir empieza de cero.
+(8) Android: los ficheros se comparten en memoria entre pantallas, y lo incrustado (YouTube, el
+captcha) ya no se escapa al navegador.
+
+Medido con la CPU 6 veces más lenta y los datos de verdad: cambiar de sección, de 1-3 s a menos de
+0,1 s y sin leer un fichero; abrir una guía por primera vez, 0,5 s hasta pintar y ~1,8 s entera;
+otra vez, ~0,7 s entera. Memoria de JS con todo abierto: 30 MB.
+
+**Ficheros**: assets/app/marco.html, js/app-marco.js, css/app-marco.css (nuevos), js/app-temprano.js,
+js/app-nativa.js, js/app-movimiento.js, js/progreso.js, js/ajustes-instalar.js, 13 hojas de css
+(`env(safe-area-inset-X)` → `var(--sa-X, env(…))`: en la web, lo mismo), capacitor.config.json,
+RutasWebViewClient.java, RutasRouter.swift. Prueba: test-tanda-1628.mjs; 1616-1618 y 1623-1626 en
+verde. APK de prueba 5 (`versionCode 5`).
+
+**Pendiente**: verlo en el Motorola y en un iPhone de verdad.
+
 ## 2026-12-23 (865) — PINGU-Claude (1627 — APK de prueba 4)
 
 **Hecho**: APK de prueba 4 (31 MB el de móvil, `-Pabi=arm64-v8a`; 50 MB el universal, para el

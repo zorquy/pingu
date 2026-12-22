@@ -1,0 +1,465 @@
+// EL MARCO DE LA APP (tanda 1628). PINGU, con la app en un móvil viejo: «le doy a
+// algo y es como que carga; parece que es una web». Y lo era: cada toque tiraba la
+// pantalla entera y volvía a leer y arrancar unos cien ficheros. Aquí hay una sola
+// página que no se va nunca (assets/app/marco.html) y las pantallas viven dentro,
+// cada una en su tarjeta:
+//
+// · Las secciones de la barra se quedan VIVAS detrás: cambiar es enseñar otra, sin
+//   cargar nada. Se preparan solas, una a una, cuando el móvil está quieto.
+// · Lo que abres (una guía, un tema) entra encima desde la derecha en el mismo toque;
+//   al volver, lo de debajo sigue como estaba: posición, filtros, lo escrito.
+// · Lo que se quedó viejo se renueva POR DETRÁS y se cambia cuando está pintado.
+//
+// Las páginas son las de la web, sin tocar: cada una va en un iframe del mismo
+// origen y js/app-temprano.js le cambia lo justo (el historial, abrir enlaces, cuándo
+// está a la vista). Lo que era «una vez por arranque» y se repetía en cada página
+// —el «atrás», los enlaces que abren la app, las actualizaciones— vive ahora aquí.
+import { claveDePagina, SECCION_DE, seccionesDeLaBarra, cubrePagina } from './barra-movil.js'
+
+export const VIEJA = 10 * 60 * 1000
+const PILA_MAX = 8
+const ENTRA = { duration: 330, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' }
+
+// ── Lo puro ──
+// ¿La dirección es la portada de una parte de la sección (/foro, /meta) o algo de
+// dentro (/tema/x)? `null`: de dentro.
+export function seccionDeLaRaiz(url, secciones, origen = 'https://pokedoc.es') {
+  let u
+  try { u = new URL(url, origen) } catch { return null }
+  // /usuario/x, /tiendas/x, /foro/x: de dentro, aunque empiecen como una parte.
+  if (u.pathname.replace(/\/+$/, '').split('/').filter(Boolean).length > 1) return null
+  const clave = claveDePagina(u.href, origen)
+  const s = secciones.find((x) => x.enlaces.some((e) => cubrePagina(e.href, clave)))
+  if (s) return s.nombre
+  return clave === 'cartas' ? 'Colección' : null
+}
+// La misma pantalla escrita de dos maneras (/foro y /foro.html) es una.
+export function claveDeParte(url, origen = 'https://pokedoc.es') {
+  const u = new URL(url, origen)
+  return claveDePagina(u.href, origen) + u.search
+}
+// Lo que se ha hecho en una pantalla y deja viejas a las demás. Las funciones de la
+// base que solo leen (la mayoría) y los latidos no cuentan.
+const ESCRIBEN = /poner|proponer|deshacer|problema|valorar|cancelar|borrar|enviar|guardar|publicar|responder|editar|inscribir|_dar_|quitar|reportar|resolver|escribir|vender|comprar|apartar|_voy$|checkin|reclamar|cerrar_|crear|_abrir$|_cambio$|quedo|recoger|desglosar/
+export function ensucia(metodo, ruta) {
+  if (metodo === 'GET' || metodo === 'HEAD') return false
+  const rpc = ruta.match(/\/rpc\/([a-z0-9_]+)/)
+  if (rpc) return ESCRIBEN.test(rpc[1])
+  return !/\/(page_views|client_errors|busquedas|tienda_vistas|push_subscriptions|user_notifications)\b/.test(ruta)
+}
+
+let cuantas = 0
+export class Marco {
+  constructor({ win = window, escenario, quieto = win.matchMedia?.('(prefers-reduced-motion: reduce)').matches } = {}) {
+    this.win = win
+    this.doc = win.document
+    this.escenario = escenario
+    this.quieto = quieto
+    this.secciones = []
+    this.pestanas = new Map() // nombre → { raices: Map(clave → tarjeta), raiz, pila: [] }
+    this.activa = null
+    this.recorrido = [] // por dónde se ha pasado, para «atrás»: nombres de pestaña
+    this.arriba = 0
+    this.ultimoToque = 0
+    this.reiniciarAlAbrir = false
+    this.escribio = Number(win.localStorage?.getItem?.('pd-app-escribio')) || 0
+    this.poca = (win.navigator.deviceMemory || 4) <= 2
+  }
+
+  // ── Las tarjetas ──
+  crear(url, { preparada = false, conEspera = true, de = this.activa } = {}) {
+    const el = this.doc.createElement('div')
+    el.className = 'tj'
+    el.innerHTML = conEspera ? '<div class="tj-espera"><button type="button" class="tj-volver" aria-label="Volver"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><i></i><i></i><i></i><i></i></div>' : ''
+    const f = this.doc.createElement('iframe')
+    f.setAttribute('allow', 'camera; clipboard-write; fullscreen; autoplay')
+    // `de`: la sección a la que pertenece, la que se marca en su barra.
+    const t = { id: ++cuantas, el, f, url, de, marco: this, preparada, visible: false, lista: false, sucia: false, historial: [], nacida: Date.now(), alEstarLista: [], cargas: 0 }
+    f.__tj = t
+    f.title = 'PokeDoc'
+    f.src = url
+    el.append(f)
+    el.querySelector('.tj-volver')?.addEventListener('click', () => this.volver())
+    this.escenario.append(el)
+    // Si algo fallara dentro, que no se quede la espera para siempre.
+    t.tope = this.win.setTimeout(() => this.estaLista(t), 6000)
+    f.addEventListener('load', () => { t.cargas++; this.estaLista(t) })
+    return t
+  }
+  // La avisa la propia página (app-temprano.js) al pintar por primera vez.
+  estaLista(t) {
+    if (t.lista || !t.f.isConnected) return
+    t.lista = true
+    this.win.clearTimeout(t.tope)
+    t.el.classList.add('lista')
+    for (const f of t.alEstarLista.splice(0)) f()
+  }
+  cuandoLista(t) { return t.lista ? Promise.resolve() : new Promise((ok) => t.alEstarLista.push(ok)) }
+  quitar(t) {
+    if (!t) return
+    this.win.clearTimeout(t.sueno)
+    this.win.clearTimeout(t.tope)
+    t.quitada = true
+    t.el.remove()
+  }
+  avisar(t, tipo, extra) {
+    try {
+      const w = t.f.contentWindow
+      const e = tipo === 'pageshow' || tipo === 'pagehide' ? new w.PageTransitionEvent(tipo, { persisted: true }) : new w.Event(tipo)
+      ;(extra || w.document).dispatchEvent(e)
+    } catch {}
+  }
+  enseñar(t) {
+    this.win.clearTimeout(t.sueno)
+    t.el.classList.add('ve')
+    if (t.visible) return
+    t.visible = true
+    if (t.preparada) { t.preparada = false; this.avisar(t, 'prerenderingchange') }
+    this.avisar(t, 'visibilitychange')
+    if (t.dormida) { t.dormida = false; this.avisar(t, 'pageshow', t.f.contentWindow) }
+    if (t.sucia || Date.now() - t.nacida > VIEJA) this.win.setTimeout(() => void this.renovar(t), 700)
+  }
+  esconder(t) {
+    t.el.classList.remove('ve')
+    if (!t.visible) return
+    t.visible = false
+    this.avisar(t, 'visibilitychange')
+    // Al rato se duerme como una página en la caché de «atrás» (vivo.js cierra ahí su
+    // conexión en directo): seis secciones no son seis conexiones.
+    t.sueno = this.win.setTimeout(() => { t.dormida = true; this.avisar(t, 'pagehide', t.f.contentWindow) }, 20000)
+  }
+
+  // ── Dónde estamos ──
+  pestana(nombre) {
+    if (!this.pestanas.has(nombre)) this.pestanas.set(nombre, { nombre, raices: new Map(), raiz: null, pila: [] })
+    return this.pestanas.get(nombre)
+  }
+  get aqui() { return this.pestanas.get(this.activa) }
+  get tarjeta() { const p = this.aqui; return p?.pila.at(-1) || p?.raiz || null }
+
+  // ── Moverse ──
+  async animar(el, de, a) {
+    if (this.quieto || !el.animate) return
+    el.classList.add('mueve')
+    await el.animate([{ transform: de }, { transform: a }], { ...ENTRA, fill: 'both' }).finished.catch(() => {})
+  }
+  soltar(el) { for (const x of el.getAnimations?.() || []) x.cancel(); el.classList.remove('mueve', 'encima') }
+
+  // Entrar en algo: encima y desde la derecha.
+  entrar(url) {
+    const p = this.aqui
+    const debajo = this.tarjeta
+    // Si se empezó a cargar al apoyar el dedo, es esa.
+    const t = this.tibia?.url === url ? this.tibia : this.crear(url)
+    if (this.tibia && this.tibia !== t) this.quitar(this.tibia)
+    this.tibia = null
+    p.pila.push(t)
+    // Muchas pantallas apiladas pesan: la más vieja se suelta y, si se vuelve hasta
+    // ella, se abre otra vez.
+    if (p.pila.length > (this.poca ? 4 : PILA_MAX)) this.quitar(p.pila.shift())
+    this.orden()
+    t.el.classList.add('encima')
+    this.enseñar(t)
+    void Promise.all([this.animar(t.el, 'translateX(100%)', 'translateX(0)'), debajo && this.animar(debajo.el, 'translateX(0)', 'translateX(-26%)')]).then(() => {
+      this.soltar(t.el)
+      if (debajo) { if (this.tarjeta !== debajo) this.esconder(debajo); this.soltar(debajo.el) }
+    })
+    return t
+  }
+  // El dedo está sobre un enlace y no se mueve: se empieza ya. Entre apoyarlo y
+  // soltarlo pasan 100 ms, y con lo que tarda en entrar, casi siempre llega pintada.
+  calentar(url) {
+    const u = new URL(url, this.win.location.origin)
+    const destino = u.pathname + u.search + u.hash
+    if (this.tibia?.url === destino || seccionDeLaRaiz(u.href, this.secciones, this.win.location.origin)) return
+    this.enfriar()
+    this.tibia = this.crear(destino, { preparada: true })
+    this.win.clearTimeout(this.relojTibia)
+    this.relojTibia = this.win.setTimeout(() => this.enfriar(), 2500)
+  }
+  enfriar() {
+    if (this.tibia) this.quitar(this.tibia)
+    this.tibia = null
+  }
+  // Salir de lo de arriba. `desde`: por dónde lo lleva ya el dedo.
+  salir({ desde = 0 } = {}) {
+    const p = this.aqui
+    const t = p.pila.pop()
+    if (!t) return false
+    const debajo = this.tarjeta
+    if (debajo) this.enseñar(debajo)
+    t.el.classList.add('encima')
+    t.visible = false
+    const ancho = this.win.innerWidth || 1
+    void Promise.all([this.animar(t.el, `translateX(${desde}px)`, 'translateX(100%)'), debajo && this.animar(debajo.el, `translateX(${-26 * (1 - desde / ancho)}%)`, 'translateX(0)')]).then(() => {
+      this.quitar(t)
+      if (debajo) this.soltar(debajo.el)
+    })
+    return true
+  }
+  // Cambiar de sección, o de parte dentro de ella: sin deslizar, al momento.
+  irA(nombre, url = null, { recordar = true } = {}) {
+    const antes = this.tarjeta
+    const p = this.pestana(nombre)
+    if (nombre !== this.activa) {
+      // «Atrás» deshace un salto por un enlace; ir de una sección a otra con la barra
+      // no se deshace (es lo de Android): desde cualquiera, a Inicio, y de ahí, fuera.
+      if (recordar && url && this.activa) this.recorrido.push(this.activa)
+      else this.recorrido = []
+      this.activa = nombre
+    } else if (!url && p.pila.length) {
+      // Tocar la sección en la que estás te saca a su lista.
+      for (const t of p.pila.splice(0, p.pila.length - 1)) this.quitar(t)
+      return void this.salir()
+    }
+    if (url) {
+      const clave = claveDeParte(url)
+      for (const t of p.pila.splice(0)) { if (t !== antes) this.quitar(t); else antes.sobra = true }
+      let t = p.raices.get(clave)
+      if (!t) { t = this.crear(url, { conEspera: false }); p.raices.set(clave, t) } else { p.raices.delete(clave); p.raices.set(clave, t) }
+      p.raiz = t
+      this.recortar()
+    } else if (!p.raiz) {
+      const destino = this.destinos?.get(nombre) || '/'
+      p.raiz = this.crear(destino, { conEspera: false })
+      p.raices.set(claveDeParte(destino), p.raiz)
+    }
+    const t = this.tarjeta
+    if (t === antes) return
+    this.orden()
+    this.enseñar(t)
+    // La de antes se queda debajo hasta que la nueva haya pintado: nada de fogonazos.
+    void this.cuandoLista(t).then(() => { if (antes && this.tarjeta !== antes) { this.esconder(antes); if (antes.sobra) this.quitar(antes) } })
+  }
+  // Las partes que se guardan vivas, con un tope: las que hace más que no se ven, fuera.
+  recortar() {
+    const vivas = [...this.pestanas.values()].flatMap((p) => [...p.raices].map(([k, t]) => ({ p, k, t })))
+    let sobran = vivas.length - (this.poca ? 4 : 9)
+    for (const { p, k, t } of vivas.sort((a, b) => a.t.vistaEn - b.t.vistaEn || a.t.id - b.t.id)) {
+      if (sobran <= 0) break
+      if (t === p.raiz || t.visible) continue
+      p.raices.delete(k)
+      this.quitar(t)
+      sobran--
+    }
+  }
+  orden() {
+    const t = this.tarjeta
+    for (const p of this.pestanas.values()) for (const x of [...p.raices.values(), ...p.pila]) x.el.style.zIndex = '1'
+    ;(this.aqui?.pila || []).forEach((x, i) => { x.el.style.zIndex = String(3 + i) })
+    if (t) { t.el.style.zIndex = '20'; t.vistaEn = Date.now() }
+  }
+
+  // ── Lo que piden las páginas ──
+  // Un enlace, o un location.href de su código.
+  abrir(url, de = this.tarjeta, { forma = null, nombre = null } = {}) {
+    const u = new URL(url, this.win.location.origin)
+    const destino = u.pathname + u.search + u.hash
+    if (this.reiniciarAlAbrir) return this.reiniciar(destino)
+    if (forma === 'pestana') return this.irA(nombre)
+    const raiz = seccionDeLaRaiz(u.href, this.secciones, this.win.location.origin)
+    if (raiz) return this.irA(raiz, destino)
+    // Dos toques seguidos no abren dos veces lo mismo.
+    if (this.ultimaAbierta?.destino === destino && Date.now() - this.ultimaAbierta.en < 700) return
+    this.ultimaAbierta = { destino, en: Date.now() }
+    this.entrar(destino)
+  }
+  // `history.back()` de una página, el botón «‹» o el «atrás» de Android.
+  volver() {
+    const t = this.tarjeta
+    if (t?.historial.length) return this.retroceder(t)
+    if (this.aqui?.pila.length) return this.salir()
+    const antes = this.recorrido.pop() || (this.activa !== 'Inicio' && this.pestanas.has('Inicio') ? 'Inicio' : null)
+    if (!antes) return false
+    const resto = this.recorrido
+    this.irA(antes, null, { recordar: false })
+    this.recorrido = resto
+    return true
+  }
+  retroceder(t) {
+    const p = t.historial.pop()
+    const w = t.f.contentWindow
+    if (p.dura) { w.location.replace(p.url); return true }
+    w.PokeDocApp.retroceder(p)
+    return true
+  }
+  // En una página ha cambiado algo de verdad: las demás se renuevan al enseñarlas.
+  ensuciar(de) {
+    this.escribio = Date.now()
+    try { this.win.localStorage.setItem('pd-app-escribio', String(this.escribio)) } catch {}
+    for (const p of this.pestanas.values()) for (const t of [...p.raices.values(), ...p.pila]) if (t !== de) t.sucia = true
+  }
+  ensucia(metodo, ruta) { return ensucia(metodo, ruta) }
+  tocan() { this.ultimoToque = Date.now() }
+  // Se pintó con lo de la última vez y ha llegado otra cosa: a renovar, sin prisa.
+  hayOtra(t) {
+    t.sucia = true
+    if (t.visible) void this.renovar(t)
+  }
+
+  // ── Renovar por detrás ──
+  // La página de siempre, cargada otra vez sin que se vea, en la misma posición; y se
+  // cambia cuando está pintada. Nunca con algo abierto, a medio escribir o en marcha.
+  ocupada(t) {
+    try {
+      const d = t.f.contentDocument
+      if (d.querySelector('dialog[open], [aria-modal="true"]:not(.hidden), video')) return true
+      if (/^\/(curso|laboratorio|constructor|repeticiones|mensajes|auth|onboarding|carta-del-dia|mas-caro|quien-es|ordena-precio|que-expansion|parejas|nueve)/.test(t.f.contentWindow.location.pathname)) return true
+      return [...d.querySelectorAll('textarea, input:not([type=checkbox]):not([type=radio]):not([type=hidden]), [contenteditable="true"]')].some((c) => (c.value ?? c.textContent ?? '').trim())
+    } catch { return true }
+  }
+  async renovar(t) {
+    if (t.renovando || t.quitada) return
+    t.renovando = true
+    // Sin prisa: con el móvil quieto, que lo primero es lo que estás haciendo.
+    await this.reposo(1500)
+    if (t.quitada || !t.visible || !t.lista || this.win.navigator.onLine === false || this.ocupada(t)) { t.renovando = false; return }
+    const w = t.f.contentWindow
+    const n = this.crear(w.location.pathname + w.location.search + w.location.hash, { preparada: true, conEspera: false, de: t.de })
+    n.historial = t.historial
+    // Esta viene a por lo de ahora: nada de copias.
+    n.fresca = true
+    await this.cuandoLista(n)
+    // Que llegue lo que pinta con los datos, y a la altura en la que estabas.
+    for (let i = 0; i < 25; i++) {
+      await new Promise((ok) => this.win.setTimeout(ok, 160))
+      if (n.quitada || t.quitada) break
+      const d = n.f.contentDocument?.documentElement
+      if (i > 5 && d && d.scrollHeight >= Math.min(w.document.documentElement.scrollHeight * 0.9, w.scrollY + w.innerHeight)) break
+    }
+    // Y que no se cambie debajo del dedo.
+    for (let i = 0; i < 40 && Date.now() - this.ultimoToque < 900; i++) await new Promise((ok) => this.win.setTimeout(ok, 250))
+    t.renovando = false
+    if (t.quitada || !t.visible || this.ocupada(t)) return this.quitar(n)
+    const p = [...this.pestanas.values()].find((x) => x.raiz === t || x.pila.includes(t) || [...x.raices.values()].includes(t))
+    if (!p) return this.quitar(n)
+    n.f.contentWindow.scrollTo({ top: w.scrollY, behavior: 'instant' })
+    for (const [k, x] of p.raices) if (x === t) p.raices.set(k, n)
+    if (p.raiz === t) p.raiz = n
+    const i = p.pila.indexOf(t)
+    if (i >= 0) p.pila[i] = n
+    n.el.style.zIndex = t.el.style.zIndex
+    this.orden()
+    this.enseñar(n)
+    this.win.requestAnimationFrame(() => this.win.requestAnimationFrame(() => this.quitar(t)))
+  }
+
+  // Ha entrado o salido alguien: lo de la otra persona, fuera; y se empieza de cero.
+  cambioDeCuenta() {
+    this.reiniciarAlAbrir = true
+    this.win.clearTimeout(this.relojCuenta)
+    // Si la página que lo ha hecho no va a ningún sitio (entrar desde una hoja), aquí mismo.
+    this.relojCuenta = this.win.setTimeout(() => { if (this.reiniciarAlAbrir) this.reiniciar('/') }, 2500)
+  }
+  reiniciar(destino = '/') {
+    this.reiniciarAlAbrir = false
+    this.win.clearTimeout(this.relojCuenta)
+    const viejas = [...this.pestanas.values()].flatMap((p) => [...p.raices.values(), ...p.pila])
+    this.pestanas.clear()
+    this.recorrido = []
+    this.destinos = null
+    this.empezar(destino)
+    void this.cuandoLista(this.tarjeta).then(() => { for (const t of viejas) this.quitar(t) })
+  }
+
+  // ── Arrancar ──
+  empezar(destino = '/') {
+    const raiz = this.secciones.length ? seccionDeLaRaiz(destino, this.secciones) : null
+    const clave = claveDePagina(destino)
+    const nombre = raiz || Object.keys(SECCION_DE).find((n) => SECCION_DE[n].includes(clave)) || 'Inicio'
+    const p = this.pestana(nombre)
+    this.activa = nombre
+    const t = this.crear(destino, { conEspera: false })
+    p.raiz = t
+    p.raices.set(claveDeParte(destino), t)
+    this.orden()
+    this.enseñar(t)
+    void this.cuandoLista(t).then(() => this.leerSecciones(t)).then(() => this.preparar())
+    return t
+  }
+  // Las secciones y a dónde lleva cada una, de la barra de la propia página: con
+  // cuenta, sin ella y de tienda no es la misma.
+  async leerSecciones(t) {
+    for (let i = 0; i < 20; i++) {
+      const d = t.f.contentDocument
+      const s = d ? seccionesDeLaBarra(d) : []
+      if (s.length) this.secciones = s
+      const barra = d?.querySelectorAll('.bm > a[href]:not([data-ver])')
+      if (barra?.length) this.destinos = new Map([...barra].map((a) => [nombreDe(a), a.getAttribute('href')]))
+      if (s.length && this.destinos && i > 2) return
+      await new Promise((ok) => this.win.setTimeout(ok, 250))
+    }
+  }
+  // Las demás secciones, por detrás y de una en una, con el móvil quieto: así la
+  // primera vez que se tocan también están.
+  async preparar() {
+    const orden = ['Colección', 'Comunidad', 'Aprender', 'Jugar', 'Inicio'].slice(0, this.poca ? 3 : 5)
+    const deAhora = this.destinos
+    for (const nombre of orden) {
+      await this.reposo()
+      if (this.destinos !== deAhora) return
+      const destino = deAhora?.get(nombre)
+      const p = this.pestana(nombre)
+      if (!destino || p.raiz) continue
+      p.raiz = this.crear(destino, { preparada: true, conEspera: false, de: nombre })
+      p.raices.set(claveDeParte(destino), p.raiz)
+      this.orden()
+      await this.cuandoLista(p.raiz)
+    }
+    this.preparadas = true
+  }
+  async reposo(ms = 900) {
+    do { await new Promise((ok) => this.win.setTimeout(ok, 300)) } while (Date.now() - this.ultimoToque < ms || this.escenario.querySelector('.mueve'))
+    if (this.win.requestIdleCallback) await new Promise((ok) => this.win.requestIdleCallback(ok, { timeout: 2000 }))
+  }
+
+  // ── El dedo desde el borde (iPhone): la de arriba se va con él y se ve la de abajo ──
+  arrastrar(dx) {
+    const t = this.aqui?.pila.at(-1)
+    if (!t) return false
+    if (!this.arrastrada) {
+      this.arrastrada = t
+      this.debajo = this.aqui.pila.at(-2) || this.aqui.raiz
+      t.el.classList.add('mueve', 'encima')
+      if (this.debajo) this.debajo.el.classList.add('ve', 'mueve')
+    }
+    const ancho = this.win.innerWidth || 1
+    t.el.style.transform = `translateX(${Math.max(0, dx)}px)`
+    if (this.debajo) this.debajo.el.style.transform = `translateX(${-26 * (1 - Math.max(0, dx) / ancho)}%)`
+    return true
+  }
+  async soltarArrastre(dx, vuelve) {
+    const t = this.arrastrada
+    if (!t) return
+    const debajo = this.debajo
+    this.arrastrada = null
+    this.debajo = null
+    const limpio = () => { t.el.style.transform = ''; if (debajo) debajo.el.style.transform = '' }
+    if (vuelve) { this.salir({ desde: Math.max(0, dx) }); return limpio() }
+    const ancho = this.win.innerWidth || 1
+    const fin = Promise.all([this.animar(t.el, `translateX(${dx}px)`, 'translateX(0)'), debajo && this.animar(debajo.el, `translateX(${-26 * (1 - dx / ancho)}%)`, 'translateX(-26%)')])
+    limpio()
+    await fin
+    this.soltar(t.el)
+    if (debajo) { this.soltar(debajo.el); if (!debajo.visible) debajo.el.classList.remove('ve') }
+  }
+}
+export const nombreDe = (a) => (a?.querySelector('span')?.textContent || a?.textContent || '').replace(/\d+\+?$/, '').trim()
+
+// ── La app de verdad ──
+async function arrancar(win) {
+  const doc = win.document
+  const marco = new Marco({ win, escenario: doc.getElementById('escenario') })
+  win.PokeDocMarco = marco
+  marco.empezar('/')
+  // Lo que no hace falta para la primera pantalla, después.
+  const app = await import('./app-nativa.js')
+  app.montarAppDelMarco(marco, win)
+  // Entrar o salir se ve en la sesión guardada: el aviso llega a las demás páginas del
+  // mismo origen, también a esta.
+  const quien = (v) => { try { return JSON.parse(v)?.user?.id || null } catch { return null } }
+  win.addEventListener('storage', (e) => {
+    if (e.key && /^sb-.*-auth-token$/.test(e.key) && quien(e.oldValue) !== quien(e.newValue)) marco.cambioDeCuenta()
+  })
+}
+if (typeof document !== 'undefined' && document.documentElement.classList.contains('marco')) void arrancar(window)

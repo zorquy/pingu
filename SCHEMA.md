@@ -55247,6 +55247,25 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1628 — El marco de la app: cambiar de pantalla sin cargar
+
+- **js/app-marco.js** `Marco`: `pestanas` (nombre → `{raices: Map(claveDeParte → tarjeta), raiz,
+  pila}`), `recorrido`. `abrir(url)`: raíz de una sección → `irA`; si no, `entrar` (tarjeta encima).
+  `volver()`: `historial` de la tarjeta → pila → recorrido/Inicio → `false`. `renovar(t)`: tarjeta
+  nueva por detrás (`fresca`, `preparada`), misma altura, y se cambia; nunca `ocupada`. `preparar`,
+  `calentar`, `hayOtra`, `ensuciar`, `cambioDeCuenta`/`reiniciar`, `arrastrar`/`soltarArrastre`.
+  Topes: 8 apiladas (4 con ≤2 GB) y 9 partes vivas (4).
+- **js/app-temprano.js** dentro de una tarjeta (`frameElement.__tj`): `Capacitor` del marco,
+  `document.hidden/visibilityState/prerendering`, `history.pushState/back/go/length` de la tarjeta,
+  `navigate` (Navigation API) → `marco.abrir`; sin ella, los clics. Copias: `LEEN` (rpc que solo
+  leen), `FUNCIONES`, `CATALOGO` (siempre de la copia); `naciendo()` (8 s, sin tocar, fuera
+  `SIN_COPIA`); `loQueImporta` quita visitas y fechas al comparar. `pd-app-escribio`: última escritura
+  propia; copias anteriores no se usan.
+- **js/app-nativa.js** `montarAppDelMarco(marco)`: atrás, enlaces, actualizaciones, márgenes
+  (`--sa-top`… medidos fuera, también con `--safe-area-inset-*` de Capacitor), tema y volver al rato.
+- Android: `cuantoDura` (immutable salvo páginas y json) y `clearCache` al entrar otra versión;
+  `shouldOverrideUrlLoading` deja en paz a los iframes. iOS: la versión se mira al abrir marco.html.
+
 ## Tanda 1627 — APK de prueba 4
 
 - `app-nativa/android/app/build.gradle`: `ndk.abiFilters` sale de `-Pabi=` (por defecto arm64-v8a,

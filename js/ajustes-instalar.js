@@ -62,7 +62,7 @@ function montarAppEnAjustes(panel, win) {
     estado.textContent = r.hecho ? TEXTO_DE_ACTUALIZACION.hecho : TEXTO_DE_ACTUALIZACION[r.motivo] || `No se ha podido mirar (${r.motivo}).`
     b.disabled = false
     // Lo bajado entra en la siguiente pantalla (1623): aquí, recargar esta.
-    if (r.hecho || r.motivo === 'ya bajada') win.setTimeout(() => win.location.reload(), 700)
+    if (r.hecho || r.motivo === 'ya bajada') win.setTimeout(() => (win.top || win).location.reload(), 700)
   })
 }
 

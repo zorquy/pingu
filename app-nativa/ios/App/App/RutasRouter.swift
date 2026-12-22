@@ -166,7 +166,9 @@ struct RutasRouter: Router {
 
     func route(for path: String) -> String {
         let ultimo = path.split(separator: "/").last.map(String.init) ?? ""
-        let esPagina = !ultimo.contains(".") || ultimo.hasSuffix(".html")
+        // La versión nueva entra al abrirse el marco (1628): las pantallas que viven a la
+        // vez dentro tienen que ser todas de la misma.
+        let esPagina = ultimo == "marco.html"
         let rutas = Rutas.compartidas
         let e = rutas.ahora(base: basePath, esPagina: esPagina)
         guard let destino = rutas.resolver(path, e) else { return basePath + "/404.html" }

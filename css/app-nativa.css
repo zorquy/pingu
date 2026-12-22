@@ -184,7 +184,7 @@ html.en-app #mcEditor[open] {
   height: 100%;
   max-height: none;
   margin: 0;
-  padding-top: calc(env(safe-area-inset-top, 0px) + 12px);
+  padding-top: calc(var(--sa-top, env(safe-area-inset-top, 0px)) + 12px);
   border: 0;
   border-radius: 0;
   background: var(--bg);
@@ -267,7 +267,7 @@ html.en-app.app-teclado :is(.bm, .bm-burbuja, .mc-pestanias) {
 .app-sin-conexion {
   position: fixed;
   z-index: 400;
-  top: calc(env(safe-area-inset-top, 0px) + 6px);
+  top: calc(var(--sa-top, env(safe-area-inset-top, 0px)) + 6px);
   left: 50%;
   max-width: calc(100% - 32px);
   transform: translateX(-50%);
@@ -302,7 +302,7 @@ html.en-app.con-cabecera-detalle #mcAlbumVolver {
 .app-salir {
   position: fixed;
   z-index: 50;
-  top: calc(env(safe-area-inset-top, 0px) + 10px);
+  top: calc(var(--sa-top, env(safe-area-inset-top, 0px)) + 10px);
   left: 12px;
   width: 44px;
   height: 44px;

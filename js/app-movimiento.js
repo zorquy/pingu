@@ -73,7 +73,9 @@ export function ocupaLaPantalla(caja, ancho, alto) {
 }
 export function montarGestoDeVolver(win = window) {
   const doc = win.document
-  const nativo = plugin('PokeDoc', win)
+  // En el marco (1628) no hay gesto del sistema que apagar: la tarjeta la lleva el dedo.
+  const marco = (() => { try { return win.frameElement?.__tj?.marco || null } catch { return null } })()
+  const nativo = marco ? null : plugin('PokeDoc', win)
   let activo = true
   const poner = () => {
     const toca = !doc.querySelector('dialog[open]')
@@ -92,6 +94,11 @@ export function montarGestoDeVolver(win = window) {
     g = null
     if (e.touches.length !== 1 || t.clientX > BORDE) return
     const d = e.target.closest?.('dialog[open]')
+    if (!d && marco) {
+      if (doc.querySelector('dialog[open]') || dentroDeFilaLateral(e.target, win)) return
+      g = { marco: true, x: t.clientX, y: t.clientY, t: e.timeStamp, tira: false }
+      return
+    }
     // Sin nada abierto, el gesto es del sistema, que ya lo anima: la página que
     // vuelve no lo repite (CLASE_MOVIL).
     if (!d) { guardar(win, 'pd-app-paso', 'borde'); win.setTimeout(() => { try { if (win.sessionStorage.getItem('pd-app-paso') === 'borde') win.sessionStorage.removeItem('pd-app-paso') } catch {} }, 2500); return }
@@ -108,9 +115,11 @@ export function montarGestoDeVolver(win = window) {
       if (Math.abs(dy) > 10 && Math.abs(dy) >= dx) { g = null; return }
       if (dx < 8) return
       g.tira = true
-      g.d.style.animation = 'none'
-      g.d.style.transition = 'none'
+      if (g.d) { g.d.style.animation = 'none'; g.d.style.transition = 'none' }
+      // Con algo que deshacer dentro (una expansión abierta), se deshace al soltar.
+      else g.lleva = !win.frameElement.__tj.historial.length && marco.arrastrar(dx)
     }
+    if (g.marco) { if (g.lleva) marco.arrastrar(dx); return }
     g.d.style.transform = `translateX(${Math.max(0, Math.round(dx))}px)`
   }, { capture: true, passive: true })
   const soltar = (e) => {
@@ -120,6 +129,11 @@ export function montarGestoDeVolver(win = window) {
     e.stopPropagation()
     const t = e.changedTouches?.[0]
     const si = e.type === 'touchend' && t && tocaVolver({ dx: t.clientX - x.x, dy: t.clientY - x.y, ancho: win.innerWidth, ms: e.timeStamp - x.t })
+    if (x.marco) {
+      if (x.lleva) void marco.soltarArrastre(t ? t.clientX - x.x : 0, Boolean(si))
+      else if (si) marco.volver()
+      return
+    }
     x.d.style.transition = 'transform 0.26s cubic-bezier(0.32, 0.72, 0, 1)'
     x.d.style.transform = si ? 'translateX(100%)' : 'translateX(0)'
     win.setTimeout(() => {
@@ -187,9 +201,13 @@ function montarSalirDeEntrar(win) {
 }
 
 export function montarMovimiento(win = window) {
-  montarSecciones(win)
+  let enMarco = false
+  try { enMarco = Boolean(win.frameElement?.__tj) } catch {}
   montarTeclado(win)
-  montarVuelta(win)
+  if (!enMarco) {
+    montarSecciones(win)
+    montarVuelta(win)
+  }
   montarFlecha(win)
   montarSalirDeEntrar(win)
   if (win.Capacitor?.getPlatform?.() === 'ios') montarGestoDeVolver(win)

@@ -2,7 +2,7 @@
 .aviso-baja {
   position: fixed;
   z-index: 400;
-  top: calc(var(--e-sm) + env(safe-area-inset-top, 0px));
+  top: calc(var(--e-sm) + var(--sa-top, env(safe-area-inset-top, 0px)));
   left: var(--e-sm);
   right: var(--e-sm);
   display: flex;

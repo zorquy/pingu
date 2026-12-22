@@ -116,9 +116,9 @@
   align-items: center;
   width: 100%;
   padding: var(--e-lg);
-  /* `env(safe-area-inset-top)` por la muesca del iPhone: sin esto el botón
+  /* `var(--sa-top, env(safe-area-inset-top))` por la muesca del iPhone: sin esto el botón
      de cerrar se mete debajo de la hora. */
-  padding-top: calc(var(--e-lg) + env(safe-area-inset-top, 0px));
+  padding-top: calc(var(--e-lg) + var(--sa-top, env(safe-area-inset-top, 0px)));
   /* Un velo que se desvanece. La sombra del texto sola basta sobre una
      escena oscura, pero la gente escanea cartas con la lámpara encima: una
      ayuda blanca sobre un folio blanco no se lee, y el botón de cerrar
@@ -236,7 +236,7 @@
    marco donde ESTÉ (`marcoEnElVideo`), así que moverlo no lo descuadra. */
 .mc-escaner.con-bandeja .mc-escaner-velo {
   place-items: start center;
-  padding-top: calc(88px + env(safe-area-inset-top, 0px));
+  padding-top: calc(88px + var(--sa-top, env(safe-area-inset-top, 0px)));
 }
 
 .mc-escaner.con-bandeja .mc-escaner-marco {

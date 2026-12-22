@@ -651,7 +651,7 @@
   }
   .bm-refrescar {
     position: fixed;
-    top: calc(80px + env(safe-area-inset-top));
+    top: calc(80px + var(--sa-top, env(safe-area-inset-top)));
     left: calc(50% - 20px);
     z-index: 96;
     display: grid;

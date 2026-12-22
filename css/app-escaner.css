@@ -30,7 +30,7 @@
    bandeja: obligaría a mover el móvil entre carta y carta. */
 .ev-marco {
   position: absolute;
-  top: calc(env(safe-area-inset-top, 0px) + 78px);
+  top: calc(var(--sa-top, env(safe-area-inset-top, 0px)) + 78px);
   left: 50%;
   width: min(64vw, 36vh);
   aspect-ratio: 63 / 88;
@@ -75,7 +75,7 @@
   align-items: center;
   justify-items: center;
   gap: 10px;
-  padding: calc(env(safe-area-inset-top, 0px) + 12px) 14px 12px;
+  padding: calc(var(--sa-top, env(safe-area-inset-top, 0px)) + 12px) 14px 12px;
 }
 .ev-redondo {
   display: grid;
@@ -111,7 +111,7 @@
   left: 0;
   display: grid;
   gap: 10px;
-  padding: 12px 14px calc(env(safe-area-inset-bottom, 0px) + 14px);
+  padding: 12px 14px calc(var(--seguro-abajo) + 14px);
   border-radius: 22px 22px 0 0;
   background: rgb(13 18 24 / 90%);
   -webkit-backdrop-filter: blur(20px);
@@ -246,7 +246,7 @@
   position: fixed;
   z-index: 89;
   right: 16px;
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 132px);
+  bottom: calc(var(--seguro-abajo) + 132px);
   display: grid;
   place-items: center;
   width: 58px;
@@ -261,5 +261,5 @@
 }
 .app-escanear:active { transform: scale(0.92); }
 /* Al bajar, la burbuja se va y el botón ocupa su sitio. */
-html.app-bajando .app-escanear { bottom: calc(env(safe-area-inset-bottom, 0px) + 78px); }
+html.app-bajando .app-escanear { bottom: calc(var(--seguro-abajo) + 78px); }
 html.app-teclado .app-escanear { display: none; }

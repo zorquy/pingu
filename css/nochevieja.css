@@ -76,13 +76,13 @@ html[data-fiesta='nochevieja'] .nochevieja {
 }
 .nv-historias::backdrop { background: rgba(4, 8, 16, 0.8); }
 html:has(.nv-historias[open]) { overflow: hidden; }
-.nv-barras { position: absolute; top: calc(var(--e-md) + env(safe-area-inset-top, 0px)); left: var(--e-md); right: 64px; z-index: 3; display: flex; gap: var(--e-xs); }
+.nv-barras { position: absolute; top: calc(var(--e-md) + var(--sa-top, env(safe-area-inset-top, 0px))); left: var(--e-md); right: 64px; z-index: 3; display: flex; gap: var(--e-xs); }
 .nv-barras i { flex: 1; height: 4px; overflow: hidden; border-radius: 2px; background: rgba(255, 255, 255, 0.25); }
 .nv-barras i.nv-vista { background: var(--blanco-fijo); }
 .nv-barras i.nv-ahora { background: linear-gradient(var(--blanco-fijo), var(--blanco-fijo)) 0 0 / 100% 100% no-repeat, rgba(255, 255, 255, 0.25); }
 .nv-barras i.nv-ahora[style] { animation: nv-llena var(--nv-paso) linear both; }
 @keyframes nv-llena { from { background-size: 0 100%, auto; } }
-.nv-x { position: absolute; top: calc(var(--e-xs) + env(safe-area-inset-top, 0px)); right: var(--e-xs); z-index: 3; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--blanco-fijo); cursor: pointer; }
+.nv-x { position: absolute; top: calc(var(--e-xs) + var(--sa-top, env(safe-area-inset-top, 0px))); right: var(--e-xs); z-index: 3; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--blanco-fijo); cursor: pointer; }
 .nv-diapo {
   position: relative;
   z-index: 1;
