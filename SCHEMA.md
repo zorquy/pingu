@@ -55247,6 +55247,13 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1651 — App: Estadísticas y Movimientos
+
+`js/app-cifras.js` (solo se baja en la app): `estadisticasHtml`, `erasHtml`, `primeraMovidaHtml`, `filaDeMovidaDeLaApp`,
+con `conOtras` y `anchosDeBalance` puras. Lo llaman js/mi-coleccion/panel.js y movimientos.js con sus mismas cuentas.
+`cambiarPestania` manda las `VISTAS_DEL_PANEL` a `?ver=X&parte=1` en la app; su nombre, en `VISTAS_DEL_PANEL` de
+js/app-pantallas.js. Prueba: `test-tanda-1651.mjs`. Sin SQL.
+
 ## Tanda 1650 — App: editar una copia, filtros y Pokédex, tocando
 
 `js/app-tocar.js`: `montarCopia(win, hoja)` (desde js/app-ficha.js) pinta `.app-copia` en `#mcEdCopiaBloque` con un borrador

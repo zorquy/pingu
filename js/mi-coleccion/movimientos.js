@@ -28,6 +28,9 @@ let modoRanking = recordado('mc-rank-modo', ['copia', 'linea'], 'copia')
 let cuantas = DE_UNA_VEZ
 const pedidos = new Map()
 let version = 0
+// En la app (1651), la misma lista con otra cara: js/app-cifras.js, que solo se baja allí.
+const EN_LA_APP = Boolean(globalThis.document?.documentElement?.classList.contains('en-app'))
+let app = null
 
 export function lineasConPrecio(lineas, valorDe, tope = TOPE_CARTAS) {
   return (lineas || [])
@@ -237,11 +240,12 @@ async function pintarMovimientos() {
   const panel = $('mcPanelMovimientos')
   if (!panel || !ctx.esMia) return
   const v = ++version
+  if (EN_LA_APP) app = await import('../app-cifras.js')
   const [ls, , busca] = ctx.pTodo()
   const conPrecio = lineasConPrecio(ls, (l) => valorDeLinea(l, ctx.precioDe(l)))
-  const periodos = `<div class="mc-valor-rangos mc-vista-periodos" role="group" aria-label="Periodo">${PERIODOS.map(([id]) => `<button type="button" class="mc-valor-rango${id === periodo ? ' activo' : ''}" data-periodo="${id}" aria-pressed="${id === periodo}">${id}</button>`).join('')}</div>`
+  const periodos = `<div class="mc-valor-rangos mc-vista-periodos" role="group" aria-label="Periodo">${PERIODOS.map(([id]) => `<button type="button" class="mc-valor-rango${id === periodo ? ' activo' : ''}" data-periodo="${id}" aria-pressed="${id === periodo}">${id}</button>`).join('')}${app ? app.masMandosHtml(filtro !== 'todas' || orden !== 'pct') : ''}</div>`
   if (!panel.dataset.montado) {
-    panel.innerHTML = `${cabeceraHtml('Movimientos', periodos)}
+    panel.innerHTML = `${app ? '<div id="mcMovPrimera"></div>' : ''}${cabeceraHtml('Movimientos', periodos)}
       <div class="mc-vista-mandos" id="mcMovMandos"></div>
       <p class="mc-vista-resumen" id="mcMovResumen" aria-live="polite"></p>
       <div id="mcMovLista"></div>`
@@ -250,6 +254,8 @@ async function pintarMovimientos() {
     panel.addEventListener('click', (e) => {
       const p = e.target.closest('[data-periodo]')
       if (p) { periodo = p.dataset.periodo; recordar('mc-mov-periodo', periodo); cuantas = DE_UNA_VEZ; void pintarMovimientos(); return }
+      const mas = e.target.closest('[data-mov-mas]')
+      if (mas) { mas.setAttribute('aria-expanded', String(panel.classList.toggle('app-mov-mandos'))); return }
       const f = e.target.closest('[data-filtro]')
       if (f) { filtro = f.dataset.filtro; cuantas = DE_UNA_VEZ; pintarListaDeMovidas(); return }
       const o = e.target.closest('[data-orden]')
@@ -300,11 +306,20 @@ function pintarListaDeMovidas() {
     ? `<b class="${resumen.total > 0 ? 'mc-gana' : resumen.total < 0 ? 'mc-pierde' : ''}">${signo}${escapeHtml(euros(Math.abs(resumen.total)))}</b> ${escapeHtml(nombreP)} en lo que tienes · <b>${n(resumen.suben)}</b> ${resumen.suben === 1 ? 'sube' : 'suben'} · <b>${n(resumen.bajan)}</b> ${resumen.bajan === 1 ? 'baja' : 'bajan'}`
     : ''
   const visibles = ordenarMovidas(movidas, { filtro, orden })
+  if ($('mcMovPrimera')) $('mcMovPrimera').innerHTML = ''
   if (!visibles.length) {
     lista.innerHTML = `<p class="empty-state">${movidas.length ? `Ninguna de tus cartas ${filtro === 'suben' ? 'sube' : 'baja'} ${nombreP}.` : `Nada se ha movido ${nombreP}, o el histórico de precios no llega tan atrás.`}</p>`
     return
   }
   const tramo = visibles.slice(0, cuantas)
+  if (app) {
+    const d = (m) => ({ nombre: ctx.nombreDe(m.carta), euros, cuando: nombreP })
+    // Los periodos van entre la primera y las demás: por eso se mudan aquí dentro.
+    lista.innerHTML = `<ul class="app-movidas">${tramo.slice(1).map((m) => app.filaDeMovidaDeLaApp(m, d(m))).join('')}</ul>
+      ${visibles.length > cuantas ? `<p class="mc-vista-mas"><button type="button" class="btn-secondary" data-mas>Ver más</button></p>` : ''}`
+    $('mcMovPrimera').innerHTML = app.primeraMovidaHtml(tramo[0], d(tramo[0]))
+    return
+  }
   lista.innerHTML = `<ul class="mc-movidas">${tramo.map((m) => filaDeMovidaHtml(m, { nombre: ctx.nombreDe(m.carta), larga: true })).join('')}</ul>
     ${visibles.length > cuantas ? `<p class="mc-vista-mas"><button type="button" class="btn-secondary" data-mas>Ver ${n(Math.min(DE_UNA_VEZ, visibles.length - cuantas))} más</button></p>` : ''}`
 }

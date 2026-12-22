@@ -3687,6 +3687,8 @@ function ponerPestanasDeCartas(nueva) {
 const coleccionAjena = () => Boolean(params.get('u')) && !esMia && Boolean(dueno)
 
 function cambiarPestania(nueva, { push = true } = {}) {
+  // En la app (1651) las vistas del Panel son pantallas suyas, con su «‹».
+  if (push && VISTAS_DEL_PANEL.includes(nueva) && nueva !== pestania && document.documentElement.classList.contains('en-app') && !document.documentElement.dataset.parte) return void location.assign(`/mi-coleccion?ver=${nueva}&parte=1`)
   // Salir de Buscar deja de elegir: el bolsillo se queda como estaba.
   if (eligiendo && nueva !== 'buscar') dejarDeElegir()
   const otra = nueva !== pestania
@@ -4915,7 +4917,7 @@ function enganchar() {
   engancharFicha('mcPanelMovimientos', 'a.mc-movida')
   engancharFicha('mcPanelRanking', 'a.mc-movida')
   engancharFicha('mcPanelAnadidas', 'a.mc-movida')
-  engancharFicha('mcPanelEstadisticas', '.mc-fila-carta a')
+  engancharFicha('mcPanelEstadisticas', '.mc-fila-carta a, .app-cifras a[data-carta]')
   engancharFicha('mcPanelColores', 'a.mc-movida')
   for (const id of ['mcPanelQuiero', 'mcPanelCambios', 'mcPanelMercado']) {
     $(id)?.addEventListener('click', (e) => {

@@ -101,6 +101,18 @@ export async function pintarEstadisticas() {
   const dasCopias = doy.reduce((n, d) => n + d.das, 0)
   const valiosas = ctx.masValiosas(3, ls, clave, busca)
   const porRareza = ctx.repartoPor((c) => rarezaDeCarta(c), ls, clave, busca)
+  // En la app, otra cara para las mismas cuentas (1651).
+  if (document.documentElement.classList.contains('en-app')) {
+    const app = await import('../app-cifras.js')
+    panel.innerHTML = cabeceraDeVistaHtml('Estadísticas') + app.estadisticasHtml({
+      balance: balanceDeCompra(ctx.lineasTodo?.length ? ctx.lineasTodo : ls, (l) => valorDeLinea(l, ctx.precioDe(l))),
+      valiosas, rarezas: porRareza, idiomas: repartoPorIdioma(ls, clave), das: { copias: dasCopias, cartas: doy }, nombreDe: ctx.nombreDe, euros,
+    })
+    engancharVolver(panel, ctx)
+    const sets = await ctx.cargarSetsDeTodos().catch(() => null)
+    if (sets && $('mcEstEra')) $('mcEstEra').innerHTML = app.erasHtml(ctx.repartoPor((c) => eraDeCarta(c, sets), ls, clave, busca))
+    return
+  }
   panel.innerHTML = `${cabeceraDeVistaHtml('Estadísticas')}
     <div class="mc-estadisticas" id="mcEstadisticas">
       <div class="mc-diapos">

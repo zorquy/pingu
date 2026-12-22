@@ -771,3 +771,6 @@
   Un campo nuevo de `#mcEdCopiaCampos` entra en `CAMPOS` y en `pintar()`; si no, en la app no se ve. LOS FILTROS son
   tejas por CSS en `[data-hoja]`: un grupo nuevo con su `data-hoja` ya sale bien en las cuatro hojas. LA POKÉDEX apunta
   las sombras que has visto (`pd-dex-sombras`), no los que tienes: solo se enciende lo que antes era sombra.
+  (36, 1651) LAS VISTAS DEL PANEL (Estadísticas, Movimientos, Ranking, Añadidas) son pantallas suyas en la app: una nueva
+  entra en `VISTAS_DEL_PANEL` de js/mi-coleccion.js Y en la de js/app-pantallas.js (su nombre). El nombre de una pantalla
+  se pone en `nombrar()`: puesto por fuera, el siguiente repintado lo borra.

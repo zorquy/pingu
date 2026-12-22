@@ -4,6 +4,18 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-23 (888) — PINGU-Claude (1651 — App: Estadísticas y Movimientos)
+
+**Hecho (solo en la app)**. **Estadísticas**: lo que has ganado, en grande; lo que pagaste y lo que vale, en dos barras; tus
+tres cartas más valiosas y una sola barra con tus rarezas. **Movimientos**: la que más se mueve en grande y las demás en
+filas con su porcentaje; filtrar y ordenar, en los tres puntos. Las dos (y Ranking y Añadidas) se abren desde el Panel como
+pantallas suyas, con su «‹».
+
+**Ficheros**: js/app-cifras.js (nuevo), js/mi-coleccion/panel.js, js/mi-coleccion/movimientos.js, js/mi-coleccion.js,
+js/app-pantallas.js, css/app-nativa.css, normas/interfaz.md.
+
+**En curso**: la 1652 (mazo, probar una mano y glosario).
+
 ## 2026-12-23 (887) — PINGU-Claude (1650 — App: editar una copia, filtros y Pokédex, tocando)
 
 **Hecho (solo en la app; la web, igual)**, de la propuesta «Tocar en vez de rellenar». **Editar una copia** se toca:
