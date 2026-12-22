@@ -52,9 +52,9 @@ await Promise.all([['Pixel 7', 'android'], ['iPhone 13', 'ios']].flatMap(([dev, 
   }),
   (async () => {
     const { ctx, page } = await abrir('/retos.html', { dev, plataforma })
-    await page.waitForSelector('.rt-seguir', { timeout: 15000 }).catch(() => {})
-    const m = await page.evaluate(() => { const b = document.querySelector('.rt-seguir'); if (!b) return null; const r = b.getBoundingClientRect(); return [...b.children].map((x) => { const y = x.getBoundingClientRect(); return y.top >= r.top + 3 && y.bottom <= r.bottom - 3 }) })
-    check(`${plataforma} /retos: las dos líneas caben en el botón`, m?.length >= 2 && m.every(Boolean), JSON.stringify(m))
+    // Desde la 1645 el botón de «Empezar» es la ficha grande del reto que toca: su nombre y su estado, enteros.
+    await page.waitForSelector('.app-siguiente .rt-cuerpo', { timeout: 15000 }).catch(() => {}); const m = await page.evaluate(() => { const b = document.querySelector('.app-siguiente'); if (!b) return null; const r = b.getBoundingClientRect(); return [...b.querySelectorAll('.rt-nombre, .rt-reto-estado')].map((x) => { const y = x.getBoundingClientRect(); return y.top >= r.top + 3 && y.bottom <= r.bottom - 3 }) })
+    check(`${plataforma} /retos: las dos líneas caben en la ficha del que toca`, m?.length >= 2 && m.every(Boolean), JSON.stringify(m))
     await ctx.close()
   })(),
 ]))
