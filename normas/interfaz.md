@@ -727,3 +727,6 @@
   Lo nuevo de la portada de la web NO sale solo ahí: o es una tarjeta de «Para hoy» (una `.hoy-ficha`, con su Pokémon
   en `DEX`) o se queda en su sección. (22, 1640) Una fila se desliza para hacer algo (js/app-filas.js) solo donde no
   hay partes entre las que deslizar.
+  (23, 1641) En la app, Jugar tiene cuatro partes (Torneos, Meta, Mazos, Partidas): js/barra-movil.js cambia ahí
+  `HERMANAS` y los enlaces. Una página que se elige con varias filas de botones lleva en la app una línea de menús
+  (`.app-menus`, mira `montarMeta`): el menú PULSA el botón de la página.

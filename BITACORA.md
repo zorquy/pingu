@@ -4,6 +4,17 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-23 (878) — PINGU-Claude (1641 — Meta en una lista, el final de las guías y escribir a pantalla completa)
+
+**Hecho (solo en la app; la web, igual)**: Meta es una parte más de Jugar (Torneos · Meta · Mazos · Partidas) y sale como una
+lista, con una sola línea de menús para elegir qué, de qué torneos y de cuántos días; eran tres filas de botones. Una guía
+acaba en orden: si te ha servido, quién la escribe, los comentarios y más del tema, y «Hacer el curso» se pone a lo ancho
+al llegar ahí. Escribir una guía ocupa la pantalla. Los torneos de debajo del grande van en líneas.
+
+**Ficheros**: js/barra-movil.js, js/app-pantallas.js, js/app-temprano.js, css/app-nativa.css.
+
+**En curso**: 1642 (remates).
+
 ## 2026-12-23 (877) — PINGU-Claude (1640 — Inicio en pantalla y media, el hilo sin cajas y filas que se deslizan)
 
 **Hecho (solo en la app; la web, igual)**: Inicio pasa de tres pantallas a una y media: lo que vale tu colección con su línea

@@ -789,7 +789,7 @@ html.en-app .gi-movil {
 }
 html.en-app .gi-movil > summary { min-height: 54px; }
 html.en-app .gi-movil > .gi-lista { max-height: 52vh; margin: 0; padding-bottom: 14px; overflow-y: auto; }
-html.en-app.app-con-curso .gi-movil { right: 112px; }
+html.en-app.app-con-curso .gi-movil { right: 142px; }
 .app-curso { position: fixed; z-index: 80; right: 14px; bottom: calc(var(--seguro-abajo) + 12px); min-width: 88px; height: 54px; border-radius: 28px; box-shadow: 0 12px 30px rgb(0 0 0 / 40%); }
 html.app-completa.app-flota.con-barra-movil body { padding-bottom: calc(var(--seguro-abajo) + 84px); }
 
@@ -1235,3 +1235,68 @@ html.en-app #foroVivo .pb-chip { margin: 0; padding: 0; border: 0; background: n
 html.en-app #foroVivo .pb-chip::after { content: ' · '; white-space: pre; }
 html.en-app #foroVivo .pb-foro-cuatro > li:nth-child(n + 4) { display: none; }
 html.en-app .msg-fila[hidden] { display: none !important; }
+
+/* ══ 1641: APRENDER Y JUGAR ══ */
+/* El final de una guía: si te ha servido, quién la escribe, lo que se dice y más. */
+html.en-app #articleMain { display: flex; flex-direction: column; }
+html.en-app #articleMain > .gf { order: 1; }
+html.en-app #articleMain > .guide-forum { order: 2; }
+html.en-app #articleMain > .guia-mas-tema { order: 3; }
+html.en-app #articleMain > #guideWriteInvite { display: none; }
+html.en-app .gf { display: flex; flex-direction: column; gap: 0; margin-top: 28px; }
+html.en-app .gf > :is(.gf-autor, .gf-servido) { padding: 14px 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+html.en-app .gf-servido { order: -1; min-height: 0; }
+html.en-app .gf-servido :is(.helpful-wrap, #guideHelpful) { justify-content: flex-start; min-height: 0; padding: 0; text-align: left; }
+html.en-app .gf-autor { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 14px; }
+html.en-app .gf-autor .gf-avatar { width: 48px; height: 48px; }
+html.en-app .gf-autor-quien, html.en-app .gf-autor-botones > a { display: none; }
+html.en-app .gf-autor-nombre { font: 600 16px/1.3 var(--font-body, inherit); }
+html.en-app .gf-autor-cuenta { color: var(--text-mid); font-size: 14px; }
+html.en-app :is(.guide-forum, .guia-mas-tema) { margin-top: 26px; padding: 0; border: 0; }
+html.en-app .guide-forum .section-title svg { display: none; }
+html.en-app .guide-forum .simple-card { padding: 0; border: 0; background: none; box-shadow: none; }
+html.en-app .guide-forum .empty-state { margin: 0; padding: 4px 0 8px; color: var(--text-mid); font-size: 16px; text-align: left; }
+html.en-app .guide-forum .empty-state :is(img, svg, .mascota, [data-mascota]) { display: none; }
+html.en-app .guide-forum .empty-state::before { content: none; }
+html.en-app #forumCommentBody { min-height: 48px; padding: 12px 16px; border: 0; border-radius: 22px; background: color-mix(in srgb, var(--text) 8%, transparent); }
+html.en-app .guia-mas-tema-cab { position: relative; display: flex; align-items: center; gap: 4px; min-height: 44px; }
+html.en-app .guia-mas-tema-titulo { margin: 0; font: 700 1.25rem/1.2 var(--font-display, inherit); }
+html.en-app .guia-mas-tema-todo { width: 12px; min-height: 0; height: 14px; padding: 0; overflow: visible; background: none; color: transparent; font-size: 0; }
+html.en-app .guia-mas-tema-todo::before { display: block; width: 8px; height: 8px; margin: 2px 0 0 3px; border: solid var(--text-mid); border-width: 2.2px 2.2px 0 0; content: ''; transform: rotate(45deg); }
+html.en-app .guia-mas-tema-todo::after { position: absolute; inset: 0; content: ''; }
+.app-curso { display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: right 0.3s cubic-bezier(0.32, 0.72, 0, 1); }
+.app-curso i { display: none; font-style: normal; }
+.app-curso span::first-letter { text-transform: uppercase; }
+html.app-al-final .app-curso { right: var(--m); left: var(--m); }
+html.app-al-final .app-curso i { display: inline; }
+html.en-app.app-al-final .gi-movil { opacity: 0; pointer-events: none; }
+
+/* META: una lista. */
+html.en-app .jugar-pestanas, html.en-app .meta-filtros-cab, html.en-app .meta-cabecera, html.en-app .meta-totales { display: none; }
+.app-menus { display: flex; gap: 6px 18px; flex-wrap: wrap; margin: 0 0 6px; }
+.app-menus select, html.en-app .app-menus .meta-periodo-menu { flex: none; width: auto; min-width: 0; max-width: 60vw; min-height: 44px; margin: 0; padding: 0 22px 0 0 !important; border: 0; border-radius: 0; appearance: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%238fa3b1' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 5 4 4 4-4'/%3E%3C/svg%3E") right center / 14px no-repeat; color: var(--text-mid); font: 500 14px/1 var(--font-body, inherit); field-sizing: content; }
+html.en-app .meta-fila { margin: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; }
+html.en-app .meta-fila-enlace { display: grid; grid-template-columns: 22px 64px minmax(0, 1fr) auto; grid-template-rows: auto auto; align-items: center; gap: 6px 12px; min-height: 84px; padding: 10px 0; border: 0; background: none; }
+html.en-app .meta-fila-enlace > .meta-pos { grid-area: 1 / 1 / 3; color: var(--text-mid); font: 600 16px/1 var(--font-body, inherit); text-align: left; }
+html.en-app .meta-fila-enlace > .meta-iconos { grid-area: 1 / 2 / 3; display: flex; justify-content: center; width: 64px; }
+html.en-app .meta-fila-enlace .meta-icono { width: 60px; height: 60px; object-fit: contain; }
+html.en-app .meta-fila-enlace .meta-icono + .meta-icono { width: 34px; height: 34px; margin-left: -22px; align-self: flex-end; }
+html.en-app .meta-fila-enlace > .meta-nombre { grid-area: 1 / 3; align-self: end; }
+html.en-app .meta-fila-enlace > .meta-nombre strong { font: 600 16px/1.25 var(--font-body, inherit); }
+html.en-app .meta-fila-enlace > .meta-uso { grid-area: 2 / 3 / 3 / 5; display: grid; grid-template-columns: minmax(0, 1fr) 52px; align-items: center; gap: 12px; align-self: start; }
+html.en-app .meta-fila-enlace .meta-uso-num { display: block; color: var(--text); font: 600 16px/1 var(--font-body, inherit); text-align: right; }
+html.en-app .meta-fila-enlace > .meta-victorias { grid-area: 1 / 4; align-self: end; font: 500 14px/1.25 var(--font-body, inherit); white-space: nowrap; }
+html.en-app .meta-fila-enlace > .meta-victorias .meta-gana { display: inline !important; margin-left: 4px; font-size: 14px; }
+html.en-app .meta-fila-enlace > .meta-victorias::before { content: ''; }
+html.en-app .meta-fila-enlace > :is(.meta-tend, .meta-de-listas), html.en-app .meta-nombre .meta-sub { display: none; }
+html.en-app :is(.meta-tabla, .meta-listado, .meta-filas) { padding: 0; border: 0; background: none; box-shadow: none; }
+
+/* Los torneos de debajo del grande, en líneas. */
+html.en-app .tf.torneo-tarjeta, html.en-app article.tf { margin: 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: none; box-shadow: none; }
+html.en-app article.tf::before { content: none; }
+
+/* Escribir una guía: la pantalla es suya. */
+html.en-app .editor-header { display: none; }
+html.en-app .editor-header:has(.editor-aviso-revision:not(.hidden)) { display: block; }
+html.en-app .editor-header > :is(.editor-back, h1) { display: none; }
+html.en-app .editor-panel { padding: 0 0 20px; border: 0; background: none; box-shadow: none; }

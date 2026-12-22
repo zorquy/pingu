@@ -50,6 +50,11 @@ export const SECCION_DE = {
 // cualquiera de ellas, ese enlace es el activo y la página es de lista (con
 // burbuja), no de detalle.
 export const HERMANAS = { meta: ['mazos', 'laboratorio'], 'mis-partidas': ['repeticiones'] }
+// En la app (1641) Meta es una parte más de Jugar, no una pestaña dentro de Mazos: así no hay
+// tres filas de botones antes de la primera línea.
+const EN_LA_APP = typeof document !== 'undefined' && document.documentElement?.classList.contains('en-app')
+if (EN_LA_APP) { HERMANAS.meta = []; HERMANAS.mazos = ['laboratorio'] }
+const partesDeLaApp = (enlaces) => enlaces.flatMap((e) => (claveDePagina(e.href) === 'meta' ? [{ href: '/meta', texto: 'Meta' }, { href: '/mazos', texto: 'Mazos' }] : [e]))
 export const cubrePagina = (href, clave) => {
   const k = claveDePagina(href)
   return k === clave || (HERMANAS[k] || []).includes(clave)
@@ -69,7 +74,7 @@ export function seccionesDeLaBarra(doc = document) {
   const grupos = [...doc.querySelectorAll('.nav-links .nav-grupo')].map((g) => ({
     nombre: g.querySelector('.nav-grupo-btn')?.textContent.trim() || '',
     enlaces: [...g.querySelectorAll('.nav-sub a')].map((a) => ({ href: a.getAttribute('href'), texto: a.textContent.trim() })),
-  }))
+  })).map((g) => (EN_LA_APP && g.nombre === 'Jugar' ? { ...g, enlaces: partesDeLaApp(g.enlaces) } : g))
   const sueltos = [...doc.querySelectorAll('.nav-links > a')].map((a) => ({ href: a.getAttribute('href'), texto: a.textContent.trim() }))
   return seccionesDe(grupos, sueltos)
 }
@@ -582,7 +587,7 @@ export function montarBarraMovil({ conSesion = false, doc = document, clave = cl
   // generador; sin él (una página vieja en caché), lo mismo que decide él.
   // En la app (1631), también lo tuyo (Avisos, Ajustes) y una sala del foro: la barra
   // lleva su nombre y por dónde volver.
-  const deLaApp = doc.documentElement.classList.contains('en-app') && (['avisos', 'ajustes', 'perfil', ...SIN_BURBUJA].includes(clave) || /^\/foro\/[^/]+/.test(window.location.pathname))
+  const deLaApp = doc.documentElement.classList.contains('en-app') && (['avisos', 'ajustes', 'perfil', 'editor-guia', ...SIN_BURBUJA].includes(clave) || /^\/foro\/[^/]+/.test(window.location.pathname))
   const esDetalle = detalle ?? (doc.documentElement.hasAttribute('data-detalle') || deLaApp || Boolean(seccion && !enLista && clave !== 'index'))
   if (esDetalle) montarCabeceraDetalle({ doc, win: window, seccion, conSesion })
   // Instalar en la pantalla de inicio (A1) y, ya instalada —sin barra del

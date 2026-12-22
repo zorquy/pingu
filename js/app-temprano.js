@@ -21,7 +21,7 @@
 
   // LEER, ESCRIBIR O JUGAR ES A PANTALLA COMPLETA (1631): sin la barra de abajo, desde
   // el primer pintado. Se vuelve con la flecha o deslizando.
-  if (/^\/(tema|guia|noticia|curso|carta-del-dia|quien-es|mas-caro|ordena-precio|que-expansion|parejas)(\.html|\/|$)/.test(win.location.pathname)) win.document.documentElement.classList.add('app-completa')
+  if (/^\/(tema|guia|noticia|curso|carta-del-dia|quien-es|mas-caro|ordena-precio|que-expansion|parejas|editor-guia)(\.html|\/|$)/.test(win.location.pathname)) win.document.documentElement.classList.add('app-completa')
 
   // ── EL IPHONE: la página es capacitor://pokedoc.es ──
   // Lo que en Android va a la red solo (las funciones de Netlify, /sprite/…) aquí

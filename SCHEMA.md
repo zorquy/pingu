@@ -55247,6 +55247,12 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1641 — Meta en una lista, el final de las guías y escribir a pantalla completa
+
+`EN_LA_APP` en js/barra-movil.js (la clase `en-app` al cargar el módulo; el marco también la lleva) separa Meta de Mazos.
+`montarMeta` y `montarGuia` en js/app-pantallas.js; `app-al-final` la pone un IntersectionObserver sobre `.gf`. Prueba:
+`test-tanda-1641.mjs`.
+
 ## Tanda 1640 — Inicio en pantalla y media, el hilo sin cajas y filas que se deslizan
 
 `js/app-inicio.js` recoge las `.hoy-ficha` que pinta js/hoy.js en `.app-hoy-tira` y esconde por CSS lo demás de la portada.

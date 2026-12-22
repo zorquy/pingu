@@ -20,7 +20,7 @@ export const PANTALLAS = {
   sala: { crear: { sel: '#btnNuevoTema', icono: 'edit' }, barra: [{ alterna: 'app-buscando', icono: 'search', nombre: 'Buscar en el foro', campo: '#foroBuscadorTexto' }, { sel: '#btnMarcarLeido', icono: 'checkCircle' }] },
   guia: { barra: [{ sel: '#btnSave', icono: 'bookmark', sigue: true }], fuera: '#btnCompartir' },
   noticias: { crear: { sel: '#noticiasEscribir a', icono: 'edit' } },
-  mazos: { crear: { sel: '.mz-cabecera a.btn-primary', icono: 'plus' }, barra: [{ sel: '#mzImportar', icono: 'upload' }] },
+  mazos: { crear: { sel: '.mz-cabecera a.btn-primary', icono: 'plus' }, barra: [{ ir: '/laboratorio', icono: 'zap', nombre: 'Probar una mano' }, { sel: '#mzImportar', icono: 'upload' }] },
   torneos: { crear: { sel: '#btnNuevoTorneo', icono: 'plus' }, barra: [{ alterna: 'app-filtros', icono: 'moreHorizontal', nombre: 'Filtrar los torneos' }] },
   avisos: { barra: [{ alterna: 'app-filtros', icono: 'moreHorizontal', nombre: 'Filtrar los avisos' }, { sel: '#avLeerTodo', texto: 'Leído todo' }] },
   perfil: { barra: [{ abre: 'codigo', icono: 'qr', nombre: 'Tu código' }, { ir: '/ajustes', icono: 'settings', nombre: 'Ajustes' }], fuera: '#btnCompartirPerfil' },
@@ -34,7 +34,7 @@ const ABRE = { codigo: () => Promise.all([import('./app-codigo.js'), import('./h
 // El nombre que va en la barra donde la web pone de dónde vienes.
 // Sin prototipo: hay una página que se llama `constructor`, y un objeto normal
 // contesta con su función (el título ponía «function Object()», 1637).
-export const NOMBRES = { __proto__: null, buscar: 'Buscar', mensajes: 'Mensajes', avisos: 'Avisos', ajustes: 'Ajustes', guardados: 'Guardados', noticias: 'Noticias', lanzamientos: 'Lanzamientos', novedades: 'Novedades' }
+export const NOMBRES = { __proto__: null, buscar: 'Buscar', mensajes: 'Mensajes', avisos: 'Avisos', ajustes: 'Ajustes', guardados: 'Guardados', noticias: 'Noticias', lanzamientos: 'Lanzamientos', novedades: 'Novedades', 'editor-guia': 'Escribir una guía' }
 
 // Se puede pulsar de verdad: ni escondido por la página (sin permiso) ni apagado.
 function sirve(el) {
@@ -175,6 +175,7 @@ export function montarPantalla(win) {
   if (clave === 'index') import('./app-inicio.js').then((m) => m.montarInicio(win)).catch(() => {})
   if (clave === 'perfil') montarPerfil(win)
   if (clave === 'guia') montarGuia(win)
+  if (clave === 'meta') montarMeta(win)
   if (clave === 'buscar') { raiz.classList.add('app-busca'); const c = doc.getElementById('searchInput'); if (c && !c.value) c.focus() }
   if (['perfil', 'usuario', 'guia'].includes(clave)) raiz.classList.add('app-flota')
   nombrar()
@@ -274,16 +275,52 @@ function montarMensajes(win) {
 // UNA GUÍA (1634): abajo, por dónde vas (el índice de la página, que se abre hacia arriba) y su curso.
 function montarGuia(win) {
   const doc = win.document
+  const raiz = doc.documentElement
+  let vigila = null
   const poner = () => {
+    // Al llegar al final (1641): el curso, a lo ancho y sin el índice al lado.
+    const fin = doc.querySelector('.gf')
+    if (fin && !vigila && win.IntersectionObserver) {
+      vigila = new win.IntersectionObserver((v) => { const x = v[v.length - 1]; ponerClase(raiz, 'app-al-final', x.isIntersecting || x.boundingClientRect.top < 0) }, { rootMargin: '0px 0px -20% 0px' })
+      vigila.observe(fin)
+    }
     const o = doc.querySelector('.guia-ir-al-curso')
     if (!o || doc.querySelector('.app-curso')) return
     const a = doc.createElement('a')
     a.className = 'btn-primary app-curso'
     a.href = o.getAttribute('href')
-    a.textContent = 'Curso'
+    a.innerHTML = `${icons.graduationCap?.(20) || icons.zap(20)}<span><i>Hacer el </i>curso</span>`
+    a.setAttribute('aria-label', 'Hacer el curso')
     doc.body.append(a)
-    doc.documentElement.classList.add('app-con-curso')
+    raiz.classList.add('app-con-curso')
   }
   poner()
   new win.MutationObserver(poner).observe(doc.getElementById('articleMain') || doc.body, { childList: true, subtree: true })
+}
+
+// META (1641): qué, de dónde y de cuándo, en una línea de menús. Eran tres filas de botones.
+// El de los días es el de la página; los otros dos pulsan sus botones.
+function montarMeta(win) {
+  const doc = win.document
+  const caja = doc.querySelector('.meta-filtros-cab')
+  const dias = doc.getElementById('metaPeriodoMenu')
+  if (!caja || !dias) return
+  const fila = doc.createElement('div')
+  fila.className = 'app-menus'
+  for (const [id, nombre] of [['metaVer', 'Ver el meta'], ['metaFuente', 'De qué torneos']]) {
+    const de = doc.getElementById(id)
+    if (!de) continue
+    const s = doc.createElement('select')
+    s.setAttribute('aria-label', nombre)
+    const copiar = () => {
+      const B = [...de.querySelectorAll('button')]
+      s.replaceChildren(...B.map((b, i) => new win.Option(b.textContent.trim().replace('Todos', 'Todos los torneos'), i, false, b.getAttribute('aria-pressed') === 'true')))
+    }
+    s.addEventListener('change', () => de.querySelectorAll('button')[Number(s.value)]?.click())
+    new win.MutationObserver(copiar).observe(de, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-pressed'] })
+    copiar()
+    fila.append(s)
+  }
+  fila.append(dias)
+  caja.before(fila)
 }
