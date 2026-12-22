@@ -39,12 +39,33 @@ export function huellasDe(raiz) {
   const f = {}
   for (const c of CARPETAS) for (const p of ficheros(join(raiz, c))) f[p.slice(raiz.length).replace(/\\/g, '/')] = huella(readFileSync(p))
   const v = huella(Object.entries(f).map(([k, h]) => `${k} ${h}`).join('\n'))
-  return { v, f }
+  // LA APP (1618): además, las páginas y los .json de la raíz (`p`) y una
+  // versión de TODO (`va`, también en huellas-app.txt). La app lleva la web
+  // dentro y, con esto, se baja de pokedoc.es solo lo que ha cambiado. El
+  // worker de la web sigue mirando `v` y `f`, como antes.
+  const p = paginasDe(raiz)
+  const va = huella([v, ...Object.entries(p).map(([k, h]) => `${k} ${h}`)].join('\n'))
+  return { v, f, p, va }
+}
+
+export const FUERA_DE_LA_APP = new Set(['package.json', 'package-lock.json', 'huellas.json'])
+export function paginasDe(raiz) {
+  const p = {}
+  for (const n of readdirSync(raiz).sort()) {
+    if (!/\.(html|json|webmanifest)$/.test(n) || FUERA_DE_LA_APP.has(n) || n.startsWith('.')) continue
+    if (statSync(join(raiz, n)).isFile()) p[`/${n}`] = huella(readFileSync(join(raiz, n)))
+  }
+  return p
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === resolve(new URL(import.meta.url).pathname)) {
+  // La tabla de direcciones de la app (1618), antes de las huellas para que
+  // entre en ellas: si cambia netlify.toml, la app la recibe con lo demás.
+  const { rutasDeNetlify } = await import('./rutas-netlify.mjs')
+  writeFileSync(join(RAIZ, 'rutas.json'), JSON.stringify(rutasDeNetlify(readFileSync(join(RAIZ, 'netlify.toml'), 'utf8'))))
   const h = huellasDe(RAIZ)
   writeFileSync(join(RAIZ, 'huellas.json'), JSON.stringify(h))
   writeFileSync(join(RAIZ, 'huellas.txt'), h.v)
+  writeFileSync(join(RAIZ, 'huellas-app.txt'), h.va)
   console.log(`🔎 Huellas: ${Object.keys(h.f).length} ficheros, versión ${h.v}.`)
 }

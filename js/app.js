@@ -609,7 +609,8 @@ export async function initNavbar() {
   import('./hovercard.js').then((m) => m.engancharTarjetasDeUsuario()).catch(() => {})
   import('./aviso-global.js').then((m) => m.pintarAvisoGlobal()).catch(() => {})
   import('./lightbox.js').then((m) => m.engancharLightbox()).catch(() => {})
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {})
+  // En la app (1618) no hay worker: la web va dentro y lo nuevo lo baja app-nativa.js.
+  if ('serviceWorker' in navigator && !window.Capacitor?.isNativePlatform?.()) navigator.serviceWorker.register('/sw.js').catch(() => {})
   try {
     montarVolverArriba()
     montarProgresoLectura()

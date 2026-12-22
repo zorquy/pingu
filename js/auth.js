@@ -112,6 +112,12 @@ async function afterAuth(userId) {
   window.location.href = destinoTrasEntrar(volver)
 }
 
+// El enlace del correo de confirmación va a la web de verdad. En la app del
+// iPhone (1618) la página es capacitor://pokedoc.es, que fuera de la app no abre.
+function origenPublico() {
+  return window.location.protocol === 'capacitor:' ? 'https://pokedoc.es' : window.location.origin
+}
+
 async function signInWithGoogle(e) {
   const btn = e.currentTarget
   btn.disabled = true
@@ -215,7 +221,7 @@ btnResendConfirmation?.addEventListener('click', async () => {
   const { error } = await supabase.auth.resend({
     type: 'signup',
     email,
-    options: { emailRedirectTo: `${window.location.origin}/index.html` },
+    options: { emailRedirectTo: `${origenPublico()}/index.html` },
   })
   btnResendConfirmation.disabled = false
   showToast(error ? friendlyAuthError(error) : 'Te hemos reenviado el enlace de confirmación.', error ? 'error' : 'success')
@@ -304,7 +310,7 @@ btnRegister?.addEventListener('click', async () => {
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
-    options: conToken({ emailRedirectTo: `${window.location.origin}/index.html`, data: { edad_14_aceptada: new Date().toISOString() } }, humano.t),
+    options: conToken({ emailRedirectTo: `${origenPublico()}/index.html`, data: { edad_14_aceptada: new Date().toISOString() } }, humano.t),
   })
   humano.listo()
 

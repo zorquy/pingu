@@ -3,12 +3,8 @@
   "appName": "PokeDoc",
   "webDir": "www",
   "server": {
-    "url": "https://pokedoc.es",
-    "errorPath": "sin-conexion.html",
-    "allowNavigation": [
-      "pokedoc.es",
-      "www.pokedoc.es"
-    ]
+    "hostname": "pokedoc.es",
+    "androidScheme": "https"
   },
   "android": {
     "backgroundColor": "#0b1219"

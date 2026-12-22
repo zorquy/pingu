@@ -4,8 +4,9 @@
   "version": "1.0.0",
   "description": "La app de PokeDoc para Android e iPhone: la web de pokedoc.es con lo que solo da el móvil. No es parte de la web: no se publica (netlify/edge-functions/internos.js).",
   "scripts": {
-    "sincronizar": "cap sync",
-    "apk": "cap sync android && cd android && ./gradlew assembleDebug"
+    "empaquetar": "node empaquetar.mjs",
+    "sincronizar": "node empaquetar.mjs && cap sync",
+    "apk": "node empaquetar.mjs && cap sync android && cd android && ./gradlew assembleDebug"
   },
   "dependencies": {
     "@capacitor/android": "8.7.1",

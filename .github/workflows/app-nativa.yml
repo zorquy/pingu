@@ -24,6 +24,7 @@ jobs:
           distribution: temurin
           java-version: 21
       - run: npm ci
+      - run: node empaquetar.mjs
       - run: npx cap sync android
       - run: ./gradlew assembleDebug
         working-directory: app-nativa/android
@@ -43,6 +44,7 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
+      - run: node empaquetar.mjs
       - run: npx cap sync ios
       - run: xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
       - run: cd build/Build/Products/Debug-iphonesimulator && zip -qry ../../../../pokedoc-ios-simulador.zip App.app

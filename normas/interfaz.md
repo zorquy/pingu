@@ -676,4 +676,10 @@
   solos a la hoja del sistema en la app, no hace falta nada más; (6) un cambio en CLASE_MOVIL
   lleva `node generar-barra-movil.mjs` y `node generar-cartas.mjs`, y nada de `<` dentro del
   script (rompe `CLASE_MOVIL_VIEJA`): `\x3c`.
+  Desde la 1618 la WEB VA DENTRO DE LA APP y se sirve como pokedoc.es: (7) una dirección nueva
+  con nombre (/algo/:x) va en netlify.toml como siempre: la app la saca de ahí
+  (rutas-netlify.mjs), no hay otra lista; (8) una función nueva que se pida por GET desde una
+  <img> con ruta propia (como /sprite/) va también en `montarRedEnIOS` de app-nativa.js, o en el
+  iPhone no carga; (9) una carpeta nueva de assets que ninguna página use (imágenes para redes,
+  correos) va a `FUERA` de empaquetar.mjs y a `NO_VA_DENTRO` de app-nativa.js, o engorda la app.
 

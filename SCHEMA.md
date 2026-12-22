@@ -55247,6 +55247,42 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1618 — La web dentro de la app (y actualizaciones solas)
+
+- **Empaquetado** `app-nativa/empaquetar.mjs` (`npm run apk` lo corre antes): copia a `www/`
+  (gitignored) los .html/.json/.webmanifest de la raíz salvo `sw.js`, package*.json,
+  huellas.json y rutas.json; css/, js/ y assets/ salvo `FUERA` (assets/arranque, social, redes,
+  correo); escribe `rutas.json`, `huellas.json` y `huellas-base.json` (esta nunca se pisa).
+  Falla si un destino de la tabla no está dentro.
+- **Huellas del despliegue** (`herramientas/generar-huellas.mjs`): además de `v`/`f` (las del
+  worker), `p` (los .html/.json/.webmanifest de la raíz, `paginasDe`) y `va` (todo);
+  escribe `rutas.json` (antes de las huellas, para que entre en `p`) y `huellas-app.txt` (`va`).
+- **Direcciones** `herramientas/rutas-netlify.mjs`: `rutasDeNetlify(toml)` → `[{de, a}|{de,
+  red:true}]` (sin dominios de fuera, sin condiciones, sin el `/*`), `resolverRuta(ruta, rutas,
+  existe)` (/ → index; con extensión → ella o 404; regla → su destino, hasta 4 saltos; si no,
+  `.html` o 404) y `casa(patron, ruta)` (`:x` un trozo, `*` el resto).
+- **Android**: `server.hostname: pokedoc.es`, `androidScheme: https` → la página ES
+  https://pokedoc.es. `RutasTabla.java` (la misma resolución, sin Android) y
+  `RutasWebViewClient` (MainActivity `setWebViewClient`): solo host pokedoc.es;
+  `/.netlify/*` y reglas `red` → null (la vista web lo pide a la red de verdad); `/sw.js` → 404;
+  la capa `files/pd-web/<actual.txt>/` por delante del paquete (HTML con
+  `getJavaScriptInjectedStream`); si no, la petición con la URL del fichero
+  (`PeticionCambiada`) al servidor de Capacitor. Si hay capa, recarga la primera página.
+- **iOS**: `RutasRouter` (`Router`, `route(for:)` devuelve la ruta absoluta: capa en
+  `Documents/pd-web/<actual>` o `basePath`), `Rutas.compartidas` carga una vez la tabla
+  (la de la capa si la trae). Lo `red` → 404 (lo manda app-nativa.js).
+- **js/app-nativa.js**: `WEB`, `planDeActualizacion({base, ahora, nueva, capaActual})` →
+  `{bajar, copiar}`, `buscarActualizacion({win})` (CapacitorHttp `huellas-app.txt` → si cambia,
+  `huellas.json`; `fetch('/huellas.json')` es la activa y `/huellas-base.json` la del paquete;
+  copia de la capa anterior o `downloadFile`; escribe `<dir>/huellas.json` y por último
+  `pd-web/actual.txt`), `montarActualizaciones` (a los 4 s y al volver, cada 30 min como mucho;
+  `limpiarVersiones`), `esDeRed`, `montarRedEnIOS` (fetch de funciones → `CapacitorHttp.request`;
+  <img> de /sprite|escaneo|yt-portada|tarjeta|insignia → https://pokedoc.es), `aDireccionPublica`
+  (en `navigator.share` y `clipboard.writeText`), enlaces https://pokedoc.es → dentro, y fuera
+  los workers registrados.
+- **js/app.js** no registra `sw.js` con Capacitor; **js/auth.js** `origenPublico()` para
+  `emailRedirectTo`.
+
 ## Tanda 1617 — El modo app (fase 1)
 
 - **Detección temprana**: `CLASE_MOVIL` (generar-barra-movil.mjs) empieza con un IIFE: si el

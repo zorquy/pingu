@@ -7,6 +7,11 @@ import Capacitor
 // app del iPhone. Como PokeDoc cambia de página de verdad (cada pantalla es
 // una página), el historial de la vista web es el de las pantallas.
 class MainViewController: CAPBridgeViewController {
+    // Las direcciones de la web y la versión bajada más nueva (1618, RutasRouter.swift).
+    override func router() -> Router {
+        return RutasRouter()
+    }
+
     override func capacitorDidLoad() {
         super.capacitorDidLoad()
         webView?.allowsBackForwardNavigationGestures = true

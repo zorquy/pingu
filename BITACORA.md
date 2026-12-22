@@ -4,6 +4,40 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-22 (856) — PINGU-Claude (1618 — La web va DENTRO de la app)
+
+**Hecho**: PINGU pilló que la 1617 seguía abriendo pokedoc.es por internet y pidió la C de
+verdad. Ahora: (1) `app-nativa/empaquetar.mjs` mete la web en la app (páginas, css, js, assets;
+sin /admin, sw.js ni assets/{arranque,social,redes,correo}) con `rutas.json`, `huellas.json` y
+`huellas-base.json`; (2) la app se sirve a sí misma como **pokedoc.es** (`server.hostname`, sin
+`server.url`): en Android la origin es https://pokedoc.es, idéntica a la web, y en iOS
+capacitor://pokedoc.es; (3) las direcciones de Netlify las resuelve la app:
+`herramientas/rutas-netlify.mjs` (tabla de netlify.toml + `resolverRuta`), Android
+`RutasTabla.java` + `RutasWebViewClient.java` (MainActivity) y iOS `RutasRouter.swift`
+(`router()` de MainViewController); lo de una función va a la red (Android: devolver null; iOS:
+app-nativa.js por CapacitorHttp, y las <img> de /sprite/… pasan a https); (4) ACTUALIZACIONES
+SOLAS: el despliegue escribe también `huellas-app.txt` (`va`), `rutas.json` y las huellas de las
+páginas (`p`) (generar-huellas.mjs); la app pregunta al abrirse (cada 30 min como mucho), baja
+SOLO lo distinto con Filesystem.downloadFile a files|Documents/pd-web/<versión> y apunta
+`actual.txt` al final; la versión nueva entra la próxima vez que se abre la app; (5) lo que se
+comparte o copia sale con https://pokedoc.es; enlaces a pokedoc.es escritos enteros se abren
+dentro; sin worker en la app (y se quitan los viejos); auth.js: el correo de confirmación con
+`origenPublico()`. APK 17,9 MB con 917 ficheros dentro.
+
+**Ficheros**: app-nativa/ (empaquetar.mjs, .gitignore con www/, capacitor.config.json,
+package.json, RutasTabla.java, RutasWebViewClient.java, MainActivity.java, RutasRouter.swift,
+MainViewController.swift, project.pbxproj), herramientas/rutas-netlify.mjs (nuevo),
+herramientas/generar-huellas.mjs, .gitignore (rutas.json, huellas-app.txt), js/app-nativa.js,
+js/app.js, js/auth.js, .github/workflows/app-nativa.yml (empaqueta antes), normas/interfaz.md,
+SCHEMA.md. Prueba: test-tanda-1618.mjs (direcciones, PARIDAD Java↔JS con javac, empaquetado,
+plan y actualización fingida entera, la página fingiendo iOS y Android); 1616 adaptada; 1617,
+1311, 1407, 1417, 1312 en verde; 1067-pantalla falla igual sin este cambio.
+
+**Pendiente**: (1) iOS sin compilar aquí (no hay Swift): lo comprueba el workflow de GitHub. (2)
+Nada probado en un móvil de verdad. (3) iOS: Turnstile (registro) con origen capacitor:// y los
+QR que usan location.origin; FormData a funciones por CapacitorHttp. (4) Quien instaló las
+pruebas 1 o 2: desinstalar antes (un worker viejo podría servir páginas de antes). No lleva SQL.
+
 ## 2026-12-22 (855) — PINGU-Claude (1617 — El modo app: PokeDoc con cara de app dentro de la app)
 
 **Hecho**: PINGU vio la propuesta «PokeDoc, app de verdad» y la aprobó con la burbuja flotante
