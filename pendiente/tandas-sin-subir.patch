@@ -1,7 +1,7 @@
 From 2d4aefd0bf133c52cc6bc6ffe3a6b371a675663f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 19:15:28 +0000
-Subject: [PATCH 01/46] 1611: la XP de varios logros a la vez se manda a trozos
+Subject: [PATCH 01/47] 1611: la XP de varios logros a la vez se manda a trozos
  de 500
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -98,7 +98,7 @@ index b54ec4e3..fbcfa9ba 100644
 From aab409735e64fcffd85386a196874d87ba2b69cf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 19:30:40 +0000
-Subject: [PATCH 02/46] 1612: borrar la cuenta en el momento desde Ajustes y
+Subject: [PATCH 02/47] 1612: borrar la cuenta en el momento desde Ajustes y
  desde /admin
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -475,7 +475,7 @@ index 00000000..b8d9abc7
 From 6f863cd37410d6b7c954f0c8acd73b0083913add Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 23:01:47 +0000
-Subject: [PATCH 03/46] =?UTF-8?q?1613:=20la=20carta=20siempre=20en=20su=20?=
+Subject: [PATCH 03/47] =?UTF-8?q?1613:=20la=20carta=20siempre=20en=20su=20?=
  =?UTF-8?q?pop-up=20y=20la=20b=C3=BAsqueda=20parecida=20(pg=5Ftrgm)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -825,7 +825,7 @@ index 00000000..4304370d
 From 36355ada2fb59491350403d4977ea2dc77ac10d8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 23:55:10 +0000
-Subject: [PATCH 04/46] =?UTF-8?q?1614:=20el=20=C3=A1lbum=20pide=20cada=20c?=
+Subject: [PATCH 04/47] =?UTF-8?q?1614:=20el=20=C3=A1lbum=20pide=20cada=20c?=
  =?UTF-8?q?arta=20en=20su=20cat=C3=A1logo,=20no=20en=20el=20elegido=20en?=
  =?UTF-8?q?=20Cartas?=
 MIME-Version: 1.0
@@ -997,7 +997,7 @@ index f35b7d04..bc5da510 100644
 From 7c124f8ef9e9c4b968f622cf22086f5f87c50c6a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 00:02:52 +0000
-Subject: [PATCH 05/46] =?UTF-8?q?1615:=20=C2=AB+=20A=C3=B1adir=C2=BB=20cla?=
+Subject: [PATCH 05/47] =?UTF-8?q?1615:=20=C2=AB+=20A=C3=B1adir=C2=BB=20cla?=
  =?UTF-8?q?ro=20en=20los=20=C3=A1lbumes,=20tambi=C3=A9n=20para=20meter=20p?=
  =?UTF-8?q?romos=20en=20uno=20de=20set?=
 MIME-Version: 1.0
@@ -1123,7 +1123,7 @@ index bc5da510..860776fc 100644
 From 9770f774cf0a67b44b28dd072476b1b524a13836 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 22:24:20 +0000
-Subject: [PATCH 06/46] 1616: la app de Android e iPhone, la base (Capacitor)
+Subject: [PATCH 06/47] 1616: la app de Android e iPhone, la base (Capacitor)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -86381,7 +86381,7 @@ index f00ca058..1799f4d0 100644
 From b3927e19d1abcffa16c718368571cc1ca7af8306 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:27:35 +0000
-Subject: [PATCH 07/46] 1617: el modo app (fase 1)
+Subject: [PATCH 07/47] 1617: el modo app (fase 1)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -87963,7 +87963,7 @@ index 50efa1c4..545dafef 100644
 From d8ecb787d1bebbef9a895b60b21093a4578438a9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:48:38 +0000
-Subject: [PATCH 08/46] 1618: la web va dentro de la app, con actualizaciones
+Subject: [PATCH 08/47] 1618: la web va dentro de la app, con actualizaciones
  solas
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -89583,7 +89583,7 @@ index 6fbd9d3b..e59586d0 100644
 From 1b9a14866b0b20871250963ab618962d5031757c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:57:40 +0000
-Subject: [PATCH 09/46] =?UTF-8?q?1619:=20vibraci=C3=B3n=20del=20sistema=20?=
+Subject: [PATCH 09/47] =?UTF-8?q?1619:=20vibraci=C3=B3n=20del=20sistema=20?=
  =?UTF-8?q?y=20arreglos=20del=20modo=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -89754,7 +89754,7 @@ index 79d376f1..01ca3c2d 100644
 From 9fd84d1cb050cad8483a578d5dc36a818e9d5db0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:24:48 +0000
-Subject: [PATCH 10/46] 1620: la vista de PokeDoc en iOS y atajos del icono
+Subject: [PATCH 10/47] 1620: la vista de PokeDoc en iOS y atajos del icono
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -89996,7 +89996,7 @@ index f352e1e9..17a66201 100644
 From 6f300a29c3f695ab4ff4d3fca3a22dfaf0a787f0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:36:28 +0000
-Subject: [PATCH 11/46] 1621: si Android mata la vista web, la app se recupera
+Subject: [PATCH 11/47] 1621: si Android mata la vista web, la app se recupera
 
 Sin esto, cuando Android cierra el proceso que pinta la web se cerraba
 la app entera; ahora se vuelve a montar la pantalla.
@@ -90080,7 +90080,7 @@ index 2504f596..d2af2b11 100644
 From 640ef968f0a720a25af132f13c173256db242aa0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:38:03 +0000
-Subject: [PATCH 12/46] =?UTF-8?q?1622:=20aviso=20sin=20conexi=C3=B3n=20y?=
+Subject: [PATCH 12/47] =?UTF-8?q?1622:=20aviso=20sin=20conexi=C3=B3n=20y?=
  =?UTF-8?q?=20la=20versi=C3=B3n=20de=20la=20web=20en=20Ajustes=20de=20la?=
  =?UTF-8?q?=20app?=
 MIME-Version: 1.0
@@ -90265,7 +90265,7 @@ index bbdbf44f..76e4581c 100644
 From 2209cf4b398b70736ca8a08c2b4de9d91f6a0cd3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 07:40:07 +0000
-Subject: [PATCH 13/46] 1623: los cimientos de la app, repasados
+Subject: [PATCH 13/47] 1623: los cimientos de la app, repasados
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -91515,7 +91515,7 @@ index e59586d0..6669d01e 100644
 From 3fe6c00f9b77b517658add2376a7d250ec2f2da1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 07:50:59 +0000
-Subject: [PATCH 14/46] 1624: la app se mueve como una app
+Subject: [PATCH 14/47] 1624: la app se mueve como una app
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -93362,7 +93362,7 @@ index 545dafef..eb649c83 100644
 From 3705c76628eb9b6d54134203dcd54ebca4f92c18 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 08:01:50 +0000
-Subject: [PATCH 15/46] =?UTF-8?q?1625:=20el=20esc=C3=A1ner=20de=20cartas?=
+Subject: [PATCH 15/47] =?UTF-8?q?1625:=20el=20esc=C3=A1ner=20de=20cartas?=
  =?UTF-8?q?=20en=20la=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -94300,7 +94300,7 @@ index 00000000..dde66d98
 From 8a55a67231c62359a2f4c55808ef35810af25df0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 08:04:17 +0000
-Subject: [PATCH 16/46] =?UTF-8?q?1626:=20la=20red=20de=20la=20app,=20antes?=
+Subject: [PATCH 16/47] =?UTF-8?q?1626:=20la=20red=20de=20la=20app,=20antes?=
  =?UTF-8?q?=20que=20nada,=20y=20sin=20conexi=C3=B3n?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -95552,7 +95552,7 @@ index eb649c83..0fa4cd10 100644
 From c260ade9ffc27354306a99f6ae67e61d5bcb6603 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 08:16:52 +0000
-Subject: [PATCH 17/46] 1627: aPK de prueba 4
+Subject: [PATCH 17/47] 1627: aPK de prueba 4
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -95668,7 +95668,7 @@ index dd819f08..6c03a32a 100644
 From 09cb4a43597e4d9c4158503f4fd0a91861d92a4d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 12:05:47 +0000
-Subject: [PATCH 18/46] 1628: el marco de la app: cambiar de pantalla sin
+Subject: [PATCH 18/47] 1628: el marco de la app: cambiar de pantalla sin
  cargar
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -97250,7 +97250,7 @@ index 8eb2ed30..e5fde69c 100644
 From c3dcb28d666f1d3e4f48602bd1cbc894f89650be Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 12:42:02 +0000
-Subject: [PATCH 19/46] 1629: de borde a borde en cualquier Android
+Subject: [PATCH 19/47] 1629: de borde a borde en cualquier Android
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -97581,7 +97581,7 @@ index 7e320f95..11ed37ea 100644
 From dbca7dc50699cc4b73f25738136cacd4a791d2dc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:00:33 +0000
-Subject: [PATCH 20/46] =?UTF-8?q?1630:=20la=20cabecera=20de=20la=20app=20d?=
+Subject: [PATCH 20/47] =?UTF-8?q?1630:=20la=20cabecera=20de=20la=20app=20d?=
  =?UTF-8?q?ice=20d=C3=B3nde=20est=C3=A1s,=20y=20tres=20arreglos?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -97778,7 +97778,7 @@ index 11ed37ea..ae4b743f 100644
 From 9d7b15163829a3388588b5d70b82ec4056ccacfd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:37:12 +0000
-Subject: [PATCH 21/46] =?UTF-8?q?1631:=20m=C3=A1s=20app=20y=20menos=20web:?=
+Subject: [PATCH 21/47] =?UTF-8?q?1631:=20m=C3=A1s=20app=20y=20menos=20web:?=
  =?UTF-8?q?=20la=20base?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -98242,7 +98242,7 @@ index e5fde69c..40789c1a 100644
 From 60ecefb17411414e2b6b969de4b116dbc6b4d412 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:45:00 +0000
-Subject: [PATCH 22/46] =?UTF-8?q?1632:=20inicio,=20Colecci=C3=B3n=20y=20pe?=
+Subject: [PATCH 22/47] =?UTF-8?q?1632:=20inicio,=20Colecci=C3=B3n=20y=20pe?=
  =?UTF-8?q?rfil,=20en=20modo=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -98757,7 +98757,7 @@ index 1f5c4963..de685bbe 100644
 From cb557d4849bd966864fd7eebe7bc73441c61e740 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:49:37 +0000
-Subject: [PATCH 23/46] 1633: comunidad, en modo app
+Subject: [PATCH 23/47] 1633: comunidad, en modo app
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -99179,7 +99179,7 @@ index 33608a66..61491ed5 100644
 From d48c3f6f552b74576d971102871d3e66eeda7a91 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:53:24 +0000
-Subject: [PATCH 24/46] 1634: aprender, Jugar y Buscar, en modo app
+Subject: [PATCH 24/47] 1634: aprender, Jugar y Buscar, en modo app
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -99397,7 +99397,7 @@ index 44f2d673..d4b022aa 100644
 From f4b1e7ec4888ad07a22c1346ffbdcebb9e4d155e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 14:35:27 +0000
-Subject: [PATCH 25/46] =?UTF-8?q?1636:=20la=20entrada,=20Ajustes,=20el=20i?=
+Subject: [PATCH 25/47] =?UTF-8?q?1636:=20la=20entrada,=20Ajustes,=20el=20i?=
  =?UTF-8?q?cono,=20la=20huella=20y=20tu=20c=C3=B3digo=20(1635=20y=201636)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -111852,7 +111852,7 @@ index 6bd738a9..2753e53f 100644
 From 5ddf952ca4cf6e75ed24ba01cb5379d85707dece Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 14:58:01 +0000
-Subject: [PATCH 26/46] =?UTF-8?q?1637:=20el=20t=C3=ADtulo=20del=20construc?=
+Subject: [PATCH 26/47] =?UTF-8?q?1637:=20el=20t=C3=ADtulo=20del=20construc?=
  =?UTF-8?q?tor=20en=20la=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -111932,7 +111932,7 @@ index d552f01e..b3d729c2 100644
 From 0fd3f791d1e4007dd11247cf989aa33786d836bf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:11:50 +0000
-Subject: [PATCH 27/46] 1638: la regla de la app, la burbuja con nombres y
+Subject: [PATCH 27/47] 1638: la regla de la app, la burbuja con nombres y
  deslizar entre partes
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -112525,7 +112525,7 @@ index cc33e035..d68d2191 100644
 From b42c96f022e0d39791960db477d57caf374c685d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:23:02 +0000
-Subject: [PATCH 28/46] =?UTF-8?q?1639:=20una=20sola=20ficha=20por=20carta,?=
+Subject: [PATCH 28/47] =?UTF-8?q?1639:=20una=20sola=20ficha=20por=20carta,?=
  =?UTF-8?q?=20la=20expansi=C3=B3n=20con=20su=20color=20y=20la=20gr=C3=A1fi?=
  =?UTF-8?q?ca=20del=20Panel?=
 MIME-Version: 1.0
@@ -113385,7 +113385,7 @@ index d68d2191..df6a3934 100644
 From 9d6e266caaf2ce8b461c0e875bd9ceb70e2cfc0a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:28:00 +0000
-Subject: [PATCH 29/46] 1640: inicio en pantalla y media, el hilo sin cajas y
+Subject: [PATCH 29/47] 1640: inicio en pantalla y media, el hilo sin cajas y
  filas que se deslizan
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -113796,7 +113796,7 @@ index df6a3934..20021e24 100644
 From 5a5923cb6c1f4fefe45d97e6c285d8f0261c6337 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:32:01 +0000
-Subject: [PATCH 30/46] =?UTF-8?q?1641:=20meta=20en=20una=20lista,=20el=20f?=
+Subject: [PATCH 30/47] =?UTF-8?q?1641:=20meta=20en=20una=20lista,=20el=20f?=
  =?UTF-8?q?inal=20de=20las=20gu=C3=ADas=20y=20escribir=20a=20pantalla=20co?=
  =?UTF-8?q?mpleta?=
 MIME-Version: 1.0
@@ -114086,7 +114086,7 @@ index 20021e24..444fb9ea 100644
 From f083b93a16a12b2eab9cf473103624c8d1760b51 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:36:34 +0000
-Subject: [PATCH 31/46] =?UTF-8?q?1642:=20remates=20de=20la=20app:=20letra?=
+Subject: [PATCH 31/47] =?UTF-8?q?1642:=20remates=20de=20la=20app:=20letra?=
  =?UTF-8?q?=20grande,=20pantallas=20vac=C3=ADas=20y=20sin=20conexi=C3=B3n?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -114258,7 +114258,7 @@ index 444fb9ea..3920c540 100644
 From 8cd81d0aae58298d3c9b888fa34b55683b3dc7d0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:59:32 +0000
-Subject: [PATCH 32/46] =?UTF-8?q?1643:=20las=20partes=20no=20se=20ven=20ll?=
+Subject: [PATCH 32/47] =?UTF-8?q?1643:=20las=20partes=20no=20se=20ven=20ll?=
  =?UTF-8?q?egar,=20la=20burbuja=20con=20iconos=20y=20=C2=ABPara=20hoy?=
  =?UTF-8?q?=C2=BB=20sin=20relleno?=
 MIME-Version: 1.0
@@ -114676,7 +114676,7 @@ index 3920c540..199899e6 100644
 From f3ab200a2facc7982b155b8607b2d3aff6a99427 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:01:58 +0000
-Subject: [PATCH 33/46] App: versionCode 11 (APK de prueba 11)
+Subject: [PATCH 33/47] App: versionCode 11 (APK de prueba 11)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -114704,7 +114704,7 @@ index db75e6eb..833829b6 100644
 From e596f1df040b231570fcdee124393c249625c7c3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:14:09 +0000
-Subject: [PATCH 34/46] 1644: abrir al momento, hojas a media altura, fotos de
+Subject: [PATCH 34/47] 1644: abrir al momento, hojas a media altura, fotos de
  antemano y pistas
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -115139,7 +115139,7 @@ index 199899e6..aa5a546d 100644
 From 8cb9ea576bd80006bdcbf4a5843e9d15b9da8956 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:21:06 +0000
-Subject: [PATCH 35/46] 1645: retos, Buscar y Cruces con lo que toca en grande
+Subject: [PATCH 35/47] 1645: retos, Buscar y Cruces con lo que toca en grande
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -115544,7 +115544,7 @@ index aa5a546d..600edeb3 100644
 From d5f2f8bbd15744dd792cf60aaa62017d437239a4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:28:48 +0000
-Subject: [PATCH 36/46] 1646: un torneo, Lanzamientos y el perfil, en modo app
+Subject: [PATCH 36/47] 1646: un torneo, Lanzamientos y el perfil, en modo app
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -115942,7 +115942,7 @@ index 600edeb3..a5f2361b 100644
 From 405bdc344392cf1502b40f389fa11beca69b24b1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:30:16 +0000
-Subject: [PATCH 37/46] App: versionCode 12 (APK de prueba 12)
+Subject: [PATCH 37/47] App: versionCode 12 (APK de prueba 12)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -115970,7 +115970,7 @@ index 833829b6..7be5cb76 100644
 From ba8225c4a8d834ac5dbe38aa9f69e9a64e32dab1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:58:42 +0000
-Subject: [PATCH 38/46] 1647: gente, Mazos, Partidas y Torneos: lo que importa
+Subject: [PATCH 38/47] 1647: gente, Mazos, Partidas y Torneos: lo que importa
  primero
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -116543,7 +116543,7 @@ index a5f2361b..4ad0f4ba 100644
 From 53de7a8cd82af4ae90c38d1579b1f1614f9df39b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 17:05:31 +0000
-Subject: [PATCH 39/46] =?UTF-8?q?1648:=20la=20carta=20con=20cuatro=20icono?=
+Subject: [PATCH 39/47] =?UTF-8?q?1648:=20la=20carta=20con=20cuatro=20icono?=
  =?UTF-8?q?s,=20T=C3=BA=20en=20seis=20filas=20y=20Novedades=20para=20mirar?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -118892,7 +118892,7 @@ index 860776fc..31fb49f5 100644
 From 67f0184d3143d3cd04032c15a237092e1808dc15 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 17:13:33 +0000
-Subject: [PATCH 40/46] 1649: escribir en blanco, cifras tranquilas y la barra
+Subject: [PATCH 40/47] 1649: escribir en blanco, cifras tranquilas y la barra
  con dos toques
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -119225,7 +119225,7 @@ index fff38fd4..095119f2 100644
 From 882982c14f2915f1cd8f9a569df9e897ea7604d0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:29:49 +0000
-Subject: [PATCH 41/46] =?UTF-8?q?1650:=20app:=20editar=20una=20copia,=20fi?=
+Subject: [PATCH 41/47] =?UTF-8?q?1650:=20app:=20editar=20una=20copia,=20fi?=
  =?UTF-8?q?ltros=20y=20Pok=C3=A9dex,=20tocando?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -119917,7 +119917,7 @@ index 095119f2..3e7f3209 100644
 From 80977a409212c8cb6cf481c50184d25f444ed829 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:30:38 +0000
-Subject: [PATCH 42/46] =?UTF-8?q?1651:=20app:=20Estad=C3=ADsticas=20y=20Mo?=
+Subject: [PATCH 42/47] =?UTF-8?q?1651:=20app:=20Estad=C3=ADsticas=20y=20Mo?=
  =?UTF-8?q?vimientos?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -120174,7 +120174,7 @@ index 3e7f3209..0cdefad5 100644
 From 7413b8650844bbf88ab9be37ed6d7c251456bdd9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:52:07 +0000
-Subject: [PATCH 43/46] 1652: app: tu mazo, probar una mano y el glosario
+Subject: [PATCH 43/47] 1652: app: tu mazo, probar una mano y el glosario
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -120932,7 +120932,7 @@ index 0cd3278f..57269d69 100644
 From 8a2e34eef86b5afb336780367397d6f35b60e95b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:54:51 +0000
-Subject: [PATCH 44/46] App: versionCode 14 (APK de prueba 14)
+Subject: [PATCH 44/47] App: versionCode 14 (APK de prueba 14)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -120960,7 +120960,7 @@ index 16d6fff5..da373abe 100644
 From 6a9078516742ee340511af195109fc427298a7ec Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:56:35 +0000
-Subject: [PATCH 45/46] App: sin burbuja en las vistas del Panel (1651) y APK
+Subject: [PATCH 45/47] App: sin burbuja en las vistas del Panel (1651) y APK
  14
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -120985,7 +120985,7 @@ index 661e6cb2..b9a6b7ac 100644
 From 1bf4eed6ec1f4af9c8e0bb261810449feed9b852 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:12:48 +0000
-Subject: [PATCH 46/46] =?UTF-8?q?1653:=20app:=20la=20ficha=20sencilla,=20l?=
+Subject: [PATCH 46/47] =?UTF-8?q?1653:=20app:=20la=20ficha=20sencilla,=20l?=
  =?UTF-8?q?as=20pesta=C3=B1as=20con=20icono=20y=20el=20modo=20ligero?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -121381,6 +121381,511 @@ index 85130afa..ab1e93fb 100644
 +  una carta va plegado en «Más información», no debajo del precio. Una pestaña de arriba lleva SIEMPRE su icono: en la app se
 +  da de alta en `ICONOS` (js/app-pestanas.js) si la página no lo trae. (39, 1653) Un cristal (`backdrop-filter`) o un borroso
 +  grande lleva su versión en `html.app-ligera`: en un móvil flojo se repinta en cada cuadro.
+-- 
+2.43.0
+
+
+From be2da704231269a7e05fa037a4b7b2510ce5c615 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 22:26:38 +0000
+Subject: [PATCH 47/47] =?UTF-8?q?1654:=20app:=20el=20=C3=A1lbum=20a=20pant?=
+ =?UTF-8?q?alla=20completa,=20Quiero=20y=20Doy=20de=20dos=20en=20dos=20y?=
+ =?UTF-8?q?=20tus=20ilustradores?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                         |  14 ++++
+ SCHEMA.md                           |   9 +++
+ css/app-nativa.css                  |  65 +++++++++++++++
+ js/app-album.js                     | 119 ++++++++++++++++++++++++++++
+ js/app-deseos.js                    |  50 ++++++++++++
+ js/app-pantallas.js                 |   5 +-
+ js/mi-coleccion.js                  |   4 +-
+ js/mi-coleccion/albumes.js          |   3 +
+ js/mi-coleccion/deseos.js           |   8 +-
+ js/mi-coleccion/tus-colores.js      |   2 +-
+ js/mi-coleccion/tus-ilustradores.js |  15 +++-
+ normas/interfaz.md                  |   3 +
+ 12 files changed, 287 insertions(+), 10 deletions(-)
+ create mode 100644 js/app-album.js
+ create mode 100644 js/app-deseos.js
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 7699a196..a09ff58f 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,20 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-22 (891) — PINGU-Claude (1654 — app: el álbum a pantalla completa, Quiero y Doy de dos en dos y tus ilustradores)
++
++**Hecho (solo en la app)**, de la propuesta «De puertas adentro». **Un álbum abierto** es una pantalla suya, con su «‹»: el
++nombre, «10 de 12 · te faltan 2, unos 11,50 €» y la página del álbum a todo lo ancho, que se pasa arrastrándola. Abajo, en
++el sitio de la burbuja, Añadir, Sugerir, Ordenar y «Más», con lo demás en una hoja. **Quiero y Doy**: arriba cuántas tienes
++a tu alcance, las cartas de dos en dos y encima «La da Misty» o «La buscan 3». **Tus ilustradores**: cada uno con tres
++cartas suyas, y la fila entera lleva a sus cartas. **Tus colores**, a lo ancho y sin cajas.
++
++**Ficheros**: js/app-album.js y js/app-deseos.js (nuevos), js/app-pantallas.js, js/mi-coleccion.js, js/mi-coleccion/albumes.js,
++js/mi-coleccion/deseos.js, js/mi-coleccion/tus-ilustradores.js, js/mi-coleccion/tus-colores.js, css/app-nativa.css,
++normas/interfaz.md. En la web no cambia nada.
++
++**En curso**: la 1655 (crear torneo, tema nuevo y avisos) y la 1656 (bienvenida y modo evento).
++
+ ## 2026-12-23 (890) — PINGU-Claude (1653 — App: la ficha sencilla, las pestañas con icono y el modo ligero)
+ 
+ **Hecho (solo en la app)**, de lo que pidió PINGU probando el APK 14 en su Motorola. **La ficha de una carta**, sencilla otra
+diff --git a/SCHEMA.md b/SCHEMA.md
+index d9761b7c..8b101331 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55247,6 +55247,15 @@ jugadores con la migración 1438 en el PostgreSQL local.
+ - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
+   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
+ 
++## Tanda 1654 — app: el álbum a pantalla completa, Quiero y Doy de dos en dos y tus ilustradores
++
++`abrir()` de albumes.js, en la app y fuera de `&parte=1`, hace `location.assign('/mi-coleccion?ver=carpetas&album=ID&parte=1')`:
++vale para la tapa, el lomo, el menú y el álbum recién hecho. `js/app-album.js`: `BOTONES` por orden de uso (tres a la barra,
++el resto a la hoja, `app-en-barra` evita que salga dos veces), `fraseDelAlbum` pura, y si `#mcAlbumesDetalle` se esconde (se
++borró) vuelve atrás. La hoja sigue al dedo, pero quien pasa de página es el `touchend` de albumes.js. `js/app-deseos.js` lee
++`data-n`, `data-con` (vacío = no se sabe) y `data-suma` de las rejillas y `data-quien` de cada chapa. `VISTAS_APARTE` en
++mi-coleccion.js: las del Panel más `colores` e `ilustradores`. Prueba: `test-tanda-1654.mjs`. Sin SQL.
++
+ ## Tanda 1653 — App: la ficha sencilla, las pestañas con icono y el modo ligero
+ 
+ `js/app-ficha.js`: `details.app-ficha-plegado` en la hoja (lo de /carta se pide al abrirlo) y `.app-ficha-mas-boton` en
+diff --git a/css/app-nativa.css b/css/app-nativa.css
+index 5af4355c..b8a46f5f 100644
+--- a/css/app-nativa.css
++++ b/css/app-nativa.css
+@@ -2357,3 +2357,68 @@ html.app-ligera.en-app.app-barra-llena .navbar { background: var(--bg); }
+ html.app-ligera.en-app.mc-set-abierta .mc-album-fondo img { width: 62px; filter: blur(5px) saturate(1.7); transform: translate(-50%, -30%) scale(10); will-change: transform; }
+ html.app-ligera .app-lanz-fondo img { inset: 0 auto auto calc(50% - 26px); width: 52px; height: 52px; filter: blur(5px) saturate(1.5); transform: scale(12); transform-origin: 50% 0; will-change: transform; }
+ html.app-ligera.en-app :is(.mc-bolsillo, .pdx-especie, .cm-carta) img { box-shadow: none; }
++
++/* ══ 1654: EL ÁLBUM A PANTALLA COMPLETA, LO QUE QUIERES Y DAS, Y TUS ILUSTRADORES ══ */
++html.app-album :is(#mcAlbMigas, #mcAlbCabeceraLogo, #mcAlbDescripcion, #mcAlbProgreso, #mcAlbFalta, #mcAlbHerramientas, .mc-tira-flecha, .mc-hoja-esquina) { display: none !important; }
++html.app-album .app-crear { display: none !important; }
++html.app-album .mc-alb-cabecera { display: block; margin: 4px 0 0; padding: 0; border: 0; background: none; }
++html.app-album #mcAlbTitulo { margin: 0; font: 700 28px/1.15 var(--font-display, inherit); letter-spacing: -0.01em; text-wrap: balance; }
++.app-alb-linea { margin: 5px 0 14px; color: var(--text-mid); font-size: 16px; }
++html.app-album .mc-archivador-caja { margin-inline: calc(8px - var(--m)); overflow: hidden; border-radius: 18px; }
++html.app-album .mc-binder { padding: 0; border-radius: 18px; background: var(--hoja); box-shadow: none; }
++html.app-album .mc-binder::before, html.app-album .mc-binder::after, html.app-album .mc-lomo { display: none !important; }
++html.app-album .mc-binder .mc-archivador:not(.mc-dos) { padding: 0; gap: 0; will-change: transform; }
++html.app-album #mcAlbArchivador .mc-binder .mc-hoja { gap: 10px; padding: 10px 10px 34px; }
++html.app-album .mc-binder .mc-hoja::after { display: none; }
++html.app-album .mc-binder .mc-bolsillo { outline-offset: 3px; }
++html.app-album .mc-binder .mc-bolsillo::before { inset: -4px; }
++html.app-album .mc-binder .mc-hoja-cabecera { bottom: 9px; font-size: 12px; }
++html.app-album .mc-album-paginas { display: none; }
++html.app-album .mc-alb-mapa { justify-content: safe center; margin-top: 10px; }
++html.en-app .app-alb-hoja > #mcAlbQue > svg { display: block !important; }
++html.app-album main { padding-bottom: calc(150px + var(--seguro-abajo, 0px)); }
++html.app-album .mc-pestanias { display: none !important; }
++.app-alb-barra { position: fixed; z-index: 70; right: 12px; bottom: calc(72px + var(--seguro-abajo, 0px) + 10px); left: 12px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 4px; border-radius: 28px; background: color-mix(in srgb, var(--white) 86%, transparent); -webkit-backdrop-filter: blur(22px) saturate(1.7); backdrop-filter: blur(22px) saturate(1.7); box-shadow: 0 10px 30px rgb(0 0 0 / 35%), inset 0 0 0 0.5px color-mix(in srgb, var(--text) 18%, transparent); }
++.app-alb-barra button { display: grid; align-content: center; justify-items: center; gap: 4px; min-width: 0; min-height: 54px; padding: 0 4px; border: 0; border-radius: 24px; background: none; color: var(--text); font: 600 12px/1.2 var(--font-body, inherit); }
++.app-alb-barra button.principal { color: var(--acento); }
++.app-alb-barra button:active { background: color-mix(in srgb, var(--text) 10%, transparent); }
++.app-alb-barra.hidden, html.app-teclado .app-alb-barra { display: none; }
++html.app-ligera .app-alb-barra { background: var(--white); }
++html.en-app .app-alb-hoja > :is(.mc-chip-mando, .mc-menu-opcion, [aria-pressed='true']) { display: flex; flex: none; height: auto !important; align-items: center; justify-content: flex-start; gap: 14px; width: 100%; min-height: 54px !important; margin: 0; padding: 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: none; box-shadow: none; color: var(--text); font: 500 16px/1.3 var(--font-body, inherit); text-align: left; }
++.app-alb-hoja #mcAlbQueTexto::before { content: 'Se ven: '; }
++.app-alb-hoja .mc-alb-ciclo-n { margin-left: auto; color: var(--text-mid); font: 400 14px/1 var(--font-body, inherit); }
++.app-alb-hoja > :last-child { border-bottom: 0; }
++.app-alb-hoja > :is(.hidden, .app-en-barra) { display: none !important; }
++.app-alb-hoja .mc-menu-icono, .app-alb-hoja .mc-chip-mando > svg { display: grid; flex: none; place-items: center; width: 22px; height: 22px; color: var(--text-mid); }
++.app-alb-hoja .mc-chip-texto { position: static !important; display: inline !important; width: auto; height: auto; clip: auto; clip-path: none; font: inherit; }
++.app-alb-hoja .mc-menu-nota { display: block; margin-top: 2px; color: var(--text-mid); font-size: 14px; }
++
++.app-des-cab h2 { margin: 6px 0 0; font: 700 28px/1.15 var(--font-display, inherit); letter-spacing: -0.01em; text-wrap: balance; }
++.app-des-cab p { margin: 4px 0 14px; color: var(--text-mid); font-size: 16px; }
++.app-des-cab p:empty, .app-des-cab:has(+ .mc-deseo-alta.hidden), .app-des-cab:has(~ #mcQuieroPanel.hidden) { display: none; }
++html.en-app :is(#mcQuieroCifra, .mc-quiero-nota, .mc-doy-nota, #mcDoyCifra) { display: none !important; }
++html.en-app .app-de-dos, html.en-app .app-de-dos .mc-mercado-rejilla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; }
++html.en-app #mcDoyBarra { margin-bottom: 14px; }
++html.en-app .app-de-dos .mc-merc { gap: 3px; min-width: 0; }
++html.en-app .app-de-dos .mc-merc-nombre { margin-top: 6px; font: 700 16px/1.25 var(--font-body, inherit); }
++html.en-app .app-de-dos .mc-quiero-precio { font: 400 14px/1.3 var(--font-body, inherit); color: var(--text-mid); }
++html.en-app .app-de-dos .mc-deseo-quien[data-app] { width: auto; height: 28px; min-height: 28px; padding: 0 11px; border: 0; border-radius: 14px; background: #14724e; color: #fff; }
++html.en-app .app-de-dos .mc-deseo-quien[data-app] > * { display: none; }
++html.en-app .app-de-dos .mc-deseo-quien[data-app]::before { content: attr(data-app); font: 600 12px/1 var(--font-body, inherit); white-space: nowrap; }
++
++html.app-vista .vi-lista { gap: 0; margin-inline: calc(-1 * var(--m)); }
++html.app-vista .vi-app { position: relative; display: flex; align-items: center; min-height: 128px; padding: 0 var(--m); overflow: hidden; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: none; color: var(--text); text-decoration: none; }
++html.app-vista .vi-app:active { background: color-mix(in srgb, var(--text) 6%, transparent); }
++.vi-app .vi-tres { position: absolute; top: 12px; right: var(--m); bottom: 12px; display: flex; gap: 6px; }
++.vi-app .vi-tres img { width: auto; height: 100%; aspect-ratio: 245 / 342; border-radius: 6px; object-fit: cover; }
++.vi-app .vi-tres img:nth-last-child(3) { -webkit-mask: linear-gradient(90deg, transparent, #000 85%); mask: linear-gradient(90deg, transparent, #000 85%); }
++.vi-app .vi-nombre { z-index: 1; max-width: 46%; }
++.vi-app .vi-nombre b { font: 700 20px/1.2 var(--font-display, inherit); text-wrap: balance; }
++.vi-app .vi-nombre small { color: var(--text-mid); font-size: 14px; }
++
++/* Tus colores: las hojas sin caja, a lo ancho. */
++html.app-vista .vc-cifras > div { padding: 0; border: 0; background: none; }
++html.app-vista .vc-rueda { height: 12px; }
++html.app-vista .vc-hoja { padding: 0; border: 0; background: none; }
++html.app-vista .vc-hoja > p { font-weight: 400; }
++html.app-vista .vc-acciones > .btn-primary { flex: 1 1 100%; justify-content: center; min-height: 52px; }
+diff --git a/js/app-album.js b/js/app-album.js
+new file mode 100644
+index 00000000..ecf50fa6
+--- /dev/null
++++ b/js/app-album.js
+@@ -0,0 +1,119 @@
++// UN ÁLBUM ABIERTO (tanda 1654, solo en la app). Era una tapa pequeña, un anillo, una fila de
++// siete botones y el binder a media pantalla. Aquí manda la página del álbum a todo lo ancho:
++// arriba el nombre y cuánto te falta, abajo los tres botones que se usan y «Más», y se pasa
++// de página arrastrándola. Cada botón PULSA el de la página, que sigue ahí sin verse.
++import { icons } from './icons.js'
++import { vigilar, poner } from './app-vistas.js'
++
++// «10 de 12 · te faltan 2, unos 11,50 €», con lo que ya dice la página.
++export function fraseDelAlbum(cuenta, falta) {
++  const c = String(cuenta || '').replace(/\s+/g, ' ').trim()
++  const f = String(falta || '').replace(/\s+/g, ' ').trim()
++  if (/^Lo tienes completo/.test(f)) return `${c} · completo`
++  const n = /Te faltan (\d+)/.exec(f)?.[1]
++  const euros = /unos ([\d.,]+ €)/.exec(f)?.[1]
++  if (n) return `${c} · te ${n === '1' ? 'falta 1' : `faltan ${n}`}${euros ? `, unos ${euros}` : ''}`
++  return /^\d+$/.test(c) ? `${c} ${c === '1' ? 'carta' : 'cartas'}` : c
++}
++
++// En la barra caben tres; el resto, en «Más». Por orden de lo que más se usa.
++const BOTONES = [
++  { id: 'mcAlbBuscarAbrir', nombre: 'Añadir', icono: 'plus' },
++  { id: 'mcAlbLlenar', nombre: 'Sugerir', icono: 'palette' },
++  { id: 'mcAlbOrdenar', nombre: 'Ordenar', icono: 'arrowLeftRight' },
++  { id: 'mcAlbQue', nombre: '', icono: 'refreshCw' },
++  { id: 'mcAlbAjustes', nombre: 'Personalizar', icono: 'edit' },
++]
++const sirve = (b) => Boolean(b) && !b.classList.contains('hidden') && !b.disabled
++
++export function montarAlbum(win) {
++  const doc = win.document
++  const raiz = doc.documentElement
++  const $ = (id) => doc.getElementById(id)
++  const detalle = $('mcAlbumesDetalle')
++  const archivador = $('mcAlbArchivador')
++  if (!detalle || !archivador) return
++  raiz.classList.add('app-album')
++
++  const linea = doc.createElement('p')
++  linea.className = 'app-alb-linea'
++  $('mcAlbCabecera')?.after(linea)
++
++  const hoja = doc.createElement('dialog')
++  hoja.className = 'app-mazo-hoja app-alb-hoja'
++  hoja.setAttribute('aria-label', 'Más de este álbum')
++  hoja.append(...['mcAlbQue', 'mcAlbAjustes', 'mcAlbSeleccionar', 'mcAlbGris'].map($).filter(Boolean), ...($('mcAlbMenu')?.querySelector('.mc-menu')?.children || []))
++  doc.body.append(hoja)
++  hoja.addEventListener('click', (e) => { if (e.target === hoja || e.target.closest('button')) hoja.close() })
++
++  const barra = doc.createElement('div')
++  barra.className = 'app-alb-barra'
++  barra.setAttribute('role', 'toolbar')
++  barra.setAttribute('aria-label', 'Este álbum')
++  doc.body.append(barra)
++  barra.addEventListener('click', (e) => {
++    const b = e.target.closest('button')
++    if (!b) return
++    if (b.dataset.de) $(b.dataset.de)?.click()
++    else { hoja.showModal(); doc.activeElement?.blur?.() }
++  })
++
++  let abierto = false
++  let pintado = ''
++  const mirar = () => {
++    const visto = !detalle.classList.contains('hidden')
++    // Borrarlo, o salir de él, es volver a donde estabas.
++    if (abierto && !visto) { abierto = false; win.history.back(); return }
++    abierto = abierto || visto
++    if (!visto) return
++    const texto = fraseDelAlbum($('mcAlbProgreso')?.querySelector('.mc-alb-cuenta strong')?.textContent, $('mcAlbFalta')?.textContent)
++    if (linea.textContent !== texto) linea.textContent = texto
++    const mio = !$('mcAlbHerramientas')?.classList.contains('hidden')
++    poner(barra, 'hidden', !mio || !$('mcAlbSel')?.classList.contains('hidden'))
++    poner(raiz, 'app-alb-mio', mio)
++    const tres = BOTONES.filter((b) => sirve($(b.id))).slice(0, 3)
++    const html = tres.map((b, i) => `<button type="button" data-de="${b.id}"${i ? '' : ' class="principal"'}>${icons[b.icono]?.(22) || ''}<span>${b.nombre || $('mcAlbQueTexto')?.textContent || ''}</span></button>`).join('') +
++      `<button type="button">${icons.moreHorizontal(22)}<span>Más</span></button>`
++    if (html !== pintado) { pintado = html; barra.innerHTML = html }
++    for (const b of BOTONES) if ($(b.id)) poner($(b.id), 'app-en-barra', tres.includes(b))
++  }
++  vigilar(win, detalle, mirar, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'disabled'] })
++  vigilar(win, hoja, mirar, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class'] })
++
++  arrastrarHojas(win, archivador)
++}
++
++// La página sigue al dedo; quien la pasa es la página (su `touchend`), que la vuelve a pintar.
++// Si no se pasa, vuelve a su sitio.
++function arrastrarHojas(win, archivador) {
++  const doc = win.document
++  const pliego = () => archivador.querySelector('.mc-archivador')
++  let g = null
++  archivador.addEventListener('touchstart', (e) => {
++    const t = e.touches[0]
++    g = e.touches.length === 1 ? { x: t.clientX, y: t.clientY, dx: 0, tira: false, p: pliego() } : null
++  }, { passive: true })
++  archivador.addEventListener('touchmove', (e) => {
++    if (!g?.p || doc.body.classList.contains('mc-arrastrando-carta') || !doc.getElementById('mcAlbSel')?.classList.contains('hidden')) { g = null; return }
++    const dx = e.touches[0].clientX - g.x
++    const dy = e.touches[0].clientY - g.y
++    if (!g.tira) {
++      if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { g = null; return }
++      if (Math.abs(dx) < 10) return
++      g.tira = true
++    }
++    // Sin más páginas por ahí, cede un poco y ya.
++    const hay = !doc.getElementById(dx < 0 ? 'mcAlbSiguiente' : 'mcAlbAnterior')?.hidden
++    g.dx = hay ? dx : dx * 0.16
++    g.p.style.transform = `translateX(${Math.round(g.dx)}px)`
++  }, { passive: true })
++  const soltar = () => {
++    const x = g
++    g = null
++    if (!x?.tira) return
++    if (pliego() !== x.p) { try { win.navigator.vibrate?.(8) } catch { /* sin vibración */ } return }
++    x.p.style.transform = ''
++    x.p.animate?.([{ transform: `translateX(${Math.round(x.dx)}px)` }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' })
++  }
++  for (const t of ['touchend', 'touchcancel']) archivador.addEventListener(t, soltar, { passive: true })
++}
+diff --git a/js/app-deseos.js b/js/app-deseos.js
+new file mode 100644
+index 00000000..45bf3049
+--- /dev/null
++++ b/js/app-deseos.js
+@@ -0,0 +1,50 @@
++// LO QUE QUIERES Y LO QUE DAS (tanda 1654, solo en la app). En la web es una rejilla de tres
++// con su explicación debajo. Aquí, arriba, lo único que se viene a mirar —cuántas te puede dar
++// alguien ahora mismo— y las cartas de dos en dos, con quién la da escrito encima.
++import { vigilar, poner } from './app-vistas.js'
++
++export function tituloDeDeseos(lado, n, con) {
++  const cartas = `${n} ${n === 1 ? 'carta' : 'cartas'}`
++  if (lado === 'quiero') return con > 0 ? (con === n ? (n === 1 ? 'La tienes a tu alcance' : `Las ${n}, a tu alcance`) : `${con} de ${n}, a tu alcance`) : `Buscas ${cartas}`
++  return con > 0 ? (con === n ? (n === 1 ? 'Alguien la busca' : `Alguien busca las ${n}`) : `Alguien busca ${con} de ${n}`) : `Das ${cartas}`
++}
++export function lineaDeDeseos(lado, con, suma) {
++  const que = lado === 'quiero'
++    ? (con > 0 ? 'Alguien las da ahora mismo' : con === 0 ? 'Nadie las da todavía' : '')
++    : (con > 0 ? 'Toca quién y propón el cambio' : con === 0 ? 'Nadie las busca todavía' : '')
++  return [que, suma && `${suma} en total`].filter(Boolean).join(' · ')
++}
++export const quienLaTiene = (lado, cuantos, nombre) => (cuantos === 1 && nombre ? `${lado === 'quiero' ? 'La da' : 'La busca'} ${nombre}` : `${lado === 'quiero' ? 'La dan' : 'La buscan'} ${cuantos}`)
++
++export function montarDeseos(win) {
++  const doc = win.document
++  for (const [lado, idPanel, idRejilla] of [['quiero', 'mcQuieroPanel', 'mcQuieroRejilla'], ['doy', 'mcDoyPanel', 'mcDoyRejilla']]) {
++    const panel = doc.getElementById(idPanel)
++    vigilar(win, panel, () => {
++      const r = doc.getElementById(idRejilla)
++      let t = panel.parentElement.querySelector(`.app-des-cab[data-lado="${lado}"]`)
++      if (!r) { t?.remove(); return }
++      if (!t) {
++        t = doc.createElement('header')
++        t.className = 'app-des-cab'
++        t.dataset.lado = lado
++        t.innerHTML = '<h2></h2><p></p>'
++        // Encima de los mandos, que en «Quiero» van fuera de su panel.
++        const alta = lado === 'quiero' && doc.getElementById('mcDeseoAlta')
++        if (alta && alta.parentElement === panel.parentElement) alta.before(t)
++        else panel.prepend(t)
++      }
++      const con = r.dataset.con === '' ? null : Number(r.dataset.con)
++      for (const [sel, texto] of [['h2', tituloDeDeseos(lado, Number(r.dataset.n), con)], ['p', lineaDeDeseos(lado, con, r.dataset.suma)]]) {
++        const e = t.querySelector(sel)
++        if (e.textContent !== texto) e.textContent = texto
++      }
++      for (const b of r.querySelectorAll('.mc-deseo-quien[data-quien]')) {
++        const cuantos = Number(/\d+/.exec(b.getAttribute('aria-label') || '')?.[0]) || 1
++        const texto = quienLaTiene(lado, cuantos, b.dataset.quien)
++        if (b.dataset.app !== texto) b.dataset.app = texto
++      }
++      poner(r, 'app-de-dos', true)
++    })
++  }
++}
+diff --git a/js/app-pantallas.js b/js/app-pantallas.js
+index 03ccd4fc..9901d622 100644
+--- a/js/app-pantallas.js
++++ b/js/app-pantallas.js
+@@ -38,7 +38,7 @@ const ABRE = { codigo: () => Promise.all([import('./app-codigo.js'), import('./h
+ // contesta con su función (el título ponía «function Object()», 1637).
+ export const NOMBRES = { __proto__: null, buscar: 'Buscar', mensajes: 'Mensajes', avisos: 'Avisos', ajustes: 'Ajustes', guardados: 'Guardados', noticias: 'Noticias', lanzamientos: 'Lanzamientos', novedades: 'Novedades', 'editor-guia': 'Escribir una guía', constructor: 'Tu mazo' }
+ 
+-const VISTAS_DEL_PANEL = { __proto__: null, estadisticas: 'Estadísticas', movimientos: 'Movimientos', ranking: 'Las que más valen', anadidas: 'Añadidas' }
++const VISTAS_DEL_PANEL = { __proto__: null, estadisticas: 'Estadísticas', movimientos: 'Movimientos', ranking: 'Las que más valen', anadidas: 'Añadidas', colores: 'Tus colores', ilustradores: 'Tus ilustradores', carpetas: 'Álbum' }
+ 
+ // Se puede pulsar de verdad: ni escondido por la página (sin permiso) ni apagado.
+ function sirve(el) {
+@@ -158,6 +158,9 @@ export function montarPantalla(win) {
+   // Las vistas del Panel, como pantallas suyas (1651): lo que enseñan es solo tuyo.
+   const vista = clave === 'mi-coleccion' ? VISTAS_DEL_PANEL[raiz.dataset.parte] : ''
+   if (vista) raiz.classList.add('app-vista', 'app-sin-compartir')
++  // Un álbum abierto (1654), con sus botones abajo; y lo que buscas y lo que das.
++  if (raiz.dataset.parte === 'carpetas') import('./app-album.js').then((m) => m.montarAlbum(win)).catch(() => {})
++  if (doc.getElementById('mcQuieroPanel')) import('./app-deseos.js').then((m) => m.montarDeseos(win)).catch(() => {})
+   // El nombre de la pantalla en la cabecera de detalle.
+   const cab = () => doc.querySelector('.bm-cab-titulo')
+   const nombrar = () => {
+diff --git a/js/mi-coleccion.js b/js/mi-coleccion.js
+index 125e2eac..03051bba 100644
+--- a/js/mi-coleccion.js
++++ b/js/mi-coleccion.js
+@@ -92,6 +92,8 @@ let guardados = new Map() // id → fila de tcg_card_prices
+ const vivos = new Map() // id → { pricing, variants } pedido a TCGdex
+ const PESTANAS = ['cartas', 'album', 'carpetas', 'pokedex', 'resumen', 'buscar', 'cambios', 'quiero', 'productos', 'mercado', 'movimientos', 'ranking', 'anadidas', 'estadisticas', 'colores', 'ilustradores']
+ const VISTAS_DEL_PANEL = ['movimientos', 'ranking', 'anadidas', 'estadisticas']
++// Las que en la app son una pantalla suya, con su «‹» (1651 y 1654).
++const VISTAS_APARTE = [...VISTAS_DEL_PANEL, 'colores', 'ilustradores']
+ const MUDANZAS = { anadir: 'cartas', albumes: 'carpetas' }
+ const pedida = params.get('ver')
+ let pestania = PESTANAS.includes(pedida) ? pedida : MUDANZAS[pedida] || 'resumen'
+@@ -3688,7 +3690,7 @@ const coleccionAjena = () => Boolean(params.get('u')) && !esMia && Boolean(dueno
+ 
+ function cambiarPestania(nueva, { push = true } = {}) {
+   // En la app (1651) las vistas del Panel son pantallas suyas, con su «‹».
+-  if (push && VISTAS_DEL_PANEL.includes(nueva) && nueva !== pestania && document.documentElement.classList.contains('en-app') && !document.documentElement.dataset.parte) return void location.assign(`/mi-coleccion?ver=${nueva}&parte=1`)
++  if (push && VISTAS_APARTE.includes(nueva) && nueva !== pestania && document.documentElement.classList.contains('en-app') && !document.documentElement.dataset.parte) return void location.assign(`/mi-coleccion?ver=${nueva}&parte=1`)
+   // Salir de Buscar deja de elegir: el bolsillo se queda como estaba.
+   if (eligiendo && nueva !== 'buscar') dejarDeElegir()
+   const otra = nueva !== pestania
+diff --git a/js/mi-coleccion/albumes.js b/js/mi-coleccion/albumes.js
+index 3a874c9a..ca9e7519 100644
+--- a/js/mi-coleccion/albumes.js
++++ b/js/mi-coleccion/albumes.js
+@@ -391,6 +391,9 @@ let llegada = llegadaDeUrl
+ let senal = null
+ if (llegada) setTimeout(() => { llegada = null }, 8000)
+ export async function abrir(id, { soloVer = false, push = true, llegar = null } = {}) {
++  // En la app un álbum es una pantalla suya, con su «‹» (1654).
++  const raizDoc = document.documentElement
++  if (push && id && raizDoc.classList.contains('en-app') && !raizDoc.dataset.parte) return void location.assign(`/mi-coleccion?ver=carpetas&album=${encodeURIComponent(id)}&parte=1`)
+   if (!llegar && llegada?.id === id) llegar = llegada
+   let fila
+   try {
+diff --git a/js/mi-coleccion/deseos.js b/js/mi-coleccion/deseos.js
+index 58cef227..bcb0afad 100644
+--- a/js/mi-coleccion/deseos.js
++++ b/js/mi-coleccion/deseos.js
+@@ -748,7 +748,7 @@ function pintarQuiero() {
+   }
+   caja.classList.toggle('mc-quiero-marcando', marcando)
+   caja.innerHTML = n
+-    ? `<div class="mc-mercado-rejilla mc-deseos-rejilla" id="mcQuieroRejilla">${rejillaPorTramos('quiero', visibles, ({ g }) => mercadoDeCarta(g.card_id), ({ g, precio }) => deseoHtml(g, precio))}</div>
++    ? `<div class="mc-mercado-rejilla mc-deseos-rejilla" id="mcQuieroRejilla" data-n="${n}" data-con="${conAlguien ?? ''}" data-suma="${conPrecio.length ? escapeHtml(euros(suma)) : ''}">${rejillaPorTramos('quiero', visibles, ({ g }) => mercadoDeCarta(g.card_id), ({ g, precio }) => deseoHtml(g, precio))}</div>
+        <p class="mc-quiero-cifra" id="mcQuieroCifra"><b>${n.toLocaleString('es-ES', { useGrouping: 'always' })}</b> ${n === 1 ? 'carta' : 'cartas'}${conPrecio.length ? ` · unos <b>${escapeHtml(euros(suma))}</b>` : ''}${conPrecio.length && sinPrecio ? ` <small>(${sinPrecio} sin precio)</small>` : ''}</p>
+        ${visibles.length ? '' : `<p class="subtext">${quieroFiltro === 'dan' ? 'Nadie da todavía ninguna de estas.' : 'Todas estas las da alguien.'}</p>`}
+        <p class="subtext mc-quiero-nota">${lista ? 'Esta lista la ves solo tú; las cartas siguen en «La quiero», que la ve todo el mundo.' : 'Tu lista la ve todo el mundo: es lo que hace que alguien te escriba. Quítala tocando el corazón.'}</p>`
+@@ -1139,7 +1139,7 @@ async function pintarDoy() {
+       <button type="button" class="mc-chip-mando mc-quiero-menu" id="mcDoyMenu" aria-label="Más: compartir, modo evento" aria-haspopup="dialog"><span aria-hidden="true">⋯</span></button>
+       ${buscan ? `<button type="button" class="mc-boton-filtro${doyFiltro !== 'todas' ? ' mc-filtros-puestos' : ''}" id="mcDoyFiltros" aria-haspopup="dialog">${icons.checkCircle(18)}<span class="mc-chip-texto">Mostrar</span><span class="mc-filtros-cuenta${doyFiltro !== 'todas' ? '' : ' hidden'}">1</span>${BAJAR}</button>` : ''}
+     </div>
+-    <div class="mc-mercado-rejilla mc-doy-rejilla${marcandoDoy ? ' mc-doy-marcando' : ''}" id="mcDoyRejilla">${rejillaPorTramos('doy', filas, ({ l, c }) => l.market || c?.market || 'WEST', ({ l, c, precio }) => {
++    <div class="mc-mercado-rejilla mc-doy-rejilla${marcandoDoy ? ' mc-doy-marcando' : ''}" id="mcDoyRejilla" data-n="${todas.length}" data-con="${nBuscan ?? ''}" data-suma="${suma ? escapeHtml(euros(suma)) : ''}">${rejillaPorTramos('doy', filas, ({ l, c }) => l.market || c?.market || 'WEST', ({ l, c, precio }) => {
+       const nombre = ctx.nombreDe(c) || l.card_id
+       const escaneo = atributosDeEscaneo(cadenaDeEscaneo(c))
+       const gente = buscan?.get(l.card_id) || []
+@@ -1148,7 +1148,7 @@ async function pintarDoy() {
+       return `<article class="mc-merc mc-doy-baldosa${marcadasDoy.has(l.id) ? ' marcada' : ''}" data-doy-linea="${escapeHtml(l.id)}">
+         <span class="mc-merc-cabeza"><a class="mc-merc-abrir" href="${c ? escapeHtml(rutaDeCarta(c)) : '#'}"${c ? ` data-carta="${escapeHtml(c.id)}"` : ''} aria-label="${escapeHtml(`Ver ${nombre}`)}">
+           <span class="mc-merc-foto"><span class="mc-carta-sinfoto">${escapeHtml(nombre)}</span>${escaneo ? `<img ${escaneo} alt="" width="245" height="342" loading="lazy" />` : ''}${l.variante && l.variante !== 'normal' ? chapaDeVersionHtml(l.variante) : ''}</span>
+-        </a>${chapasHtml([gente.length ? `<button type="button" class="mc-chapa-gente mc-deseo-quien" data-deseos-vista="cruces" aria-label="${gente.length === 1 ? 'La busca 1 persona' : `La buscan ${gente.length} personas`}">${mercadoAvatares(gente, 3)}<span class="mc-merc-texto"><span class="mc-merc-largo">${gente.length === 1 ? 'Busca ' : 'Buscan '}</span>${gente.length}</span></button>` : ''])}</span>
++        </a>${chapasHtml([gente.length ? `<button type="button" class="mc-chapa-gente mc-deseo-quien" data-deseos-vista="cruces" data-quien="${escapeHtml(gente[0].display_name || gente[0].username || '')}" aria-label="${gente.length === 1 ? 'La busca 1 persona' : `La buscan ${gente.length} personas`}">${mercadoAvatares(gente, 3)}<span class="mc-merc-texto"><span class="mc-merc-largo">${gente.length === 1 ? 'Busca ' : 'Buscan '}</span>${gente.length}</span></button>` : ''])}</span>
+         <button type="button" class="mc-quiero-aviso mc-doy-aviso" data-avisar-doy="${escapeHtml(l.card_id)}" data-idioma="${escapeHtml(l.idioma || 'es')}" aria-label="Avísame si ${escapeHtml(nombre)} cambia de precio" title="Avísame si cambia de precio">${icons.bell(16)}</button>
+         <span class="mc-merc-nombre">${escapeHtml(nombre)}</span>
+         ${lineaDeSetHtml(c)}
+@@ -1387,7 +1387,7 @@ function deseoHtml(g, precio = ctx.precioDeDeseo(g.filas[0])) {
+     <span class="mc-merc-cabeza"><a class="mc-merc-abrir" href="${c ? escapeHtml(rutaDeCarta(c)) : '#'}"${c ? ` data-carta="${escapeHtml(c.id)}"` : ''} aria-label="${escapeHtml(`Ver ${nombre}`)}">
+       <span class="mc-merc-foto"><span class="mc-carta-sinfoto">${escapeHtml(nombre)}</span>${escaneo ? `<img ${escaneo} alt="" width="245" height="342" loading="lazy" />` : ''}${g.variante ? chapaDeVersionHtml(g.variante) : ''}</span>
+     </a>${chapasHtml([
+-      dan.length ? `<button type="button" class="mc-chapa-gente mc-deseo-quien" data-ver-quien="${escapeHtml(g.card_id)}" aria-label="${dan.length === 1 ? 'La da 1 persona' : `La dan ${dan.length} personas`}">${mercadoAvatares(dan, 3)}<span class="mc-merc-texto"><span class="mc-merc-largo">${dan.length === 1 ? 'La da ' : 'La dan '}</span>${dan.length}</span></button>` : '',
++      dan.length ? `<button type="button" class="mc-chapa-gente mc-deseo-quien" data-ver-quien="${escapeHtml(g.card_id)}" data-quien="${escapeHtml(dan[0].display_name || dan[0].username || '')}" aria-label="${dan.length === 1 ? 'La da 1 persona' : `La dan ${dan.length} personas`}">${mercadoAvatares(dan, 3)}<span class="mc-merc-texto"><span class="mc-merc-largo">${dan.length === 1 ? 'La da ' : 'La dan '}</span>${dan.length}</span></button>` : '',
+       seguidosChapaHtml(seguidosDeQuiero?.get(g.card_id)),
+     ])}</span>
+     <button type="button" class="mc-quiero-aviso${baja ? ' puesto' : ''}${cumple ? ' cumple' : ''}" data-avisar-deseo="${escapeHtml(d.id)}" aria-label="${baja ? `Te aviso si ${escapeHtml(nombre)} baja de ${escapeHtml(euros(Number(baja.umbral)))}` : `Avísame si ${escapeHtml(nombre)} baja de precio`}" title="${baja ? `${cumple ? '¡Ya está por debajo de ' : 'Te aviso por debajo de '}${escapeHtml(euros(Number(baja.umbral)))}` : 'Avísame si baja'}">${icons.bell(16)}</button>
+diff --git a/js/mi-coleccion/tus-colores.js b/js/mi-coleccion/tus-colores.js
+index 4f01c6c8..35de8ddc 100644
+--- a/js/mi-coleccion/tus-colores.js
++++ b/js/mi-coleccion/tus-colores.js
+@@ -162,7 +162,7 @@ async function hacerAlbum() {
+     const { crearBinderCon } = await import('./albumes.js')
+     const creada = await crearBinderCon({ nombre, descripcion: elegido === 'todos' ? 'Mis ilustraciones, en hojas que comparten colores.' : APARTE.includes(elegido) ? `Mis ilustraciones ${NOMBRE[elegido].toLowerCase()}.` : `Mis ilustraciones de color ${NOMBRE[elegido].toLowerCase()}.`, ids: orden.map((f) => f.carta.id), abrirlo: false })
+     showToast(`Binder «${nombre}» creado con ${orden.length} ${orden.length === 1 ? 'carta' : 'cartas'}.`, 'success')
+-    location.assign(`/mi-coleccion?ver=carpetas&album=${encodeURIComponent(creada.id)}`)
++    location.assign(`/mi-coleccion?ver=carpetas&album=${encodeURIComponent(creada.id)}${document.documentElement.classList.contains('en-app') ? '&parte=1' : ''}`)
+   } catch (err) {
+     showToast(err.message || 'No se ha podido crear el álbum.', 'error')
+     if (b) b.disabled = false
+diff --git a/js/mi-coleccion/tus-ilustradores.js b/js/mi-coleccion/tus-ilustradores.js
+index d79e92fa..85cdd4f9 100644
+--- a/js/mi-coleccion/tus-ilustradores.js
++++ b/js/mi-coleccion/tus-ilustradores.js
+@@ -90,12 +90,20 @@ export async function abrir(c) {
+   if ($('viCuerpo')) pintar()
+ }
+ 
++const enLaApp = () => document.documentElement.classList.contains('en-app')
+ function fila(g) {
+   const n = g.cartas.length
+   const total = totalVisto(n, totales.get(g.slug))
+   const pct = total ? Math.round((n / total) * 100) : 0
+   const cara = g.cartas.find((c) => cadenaDeEscaneo(c).length) || g.cartas[0]
+   const escaneo = atributosDeEscaneo(cadenaDeEscaneo(cara, null, 'low'))
++  // En la app (1654): tres suyas al lado del nombre, y se entra tocando la fila.
++  if (enLaApp()) {
++    const tres = g.cartas.filter((c) => cadenaDeEscaneo(c).length).slice(0, 3)
++    return `<li><a class="vi-fila vi-app" href="${escapeHtml(rutaDeIlustrador(g.nombre))}">
++      <span class="vi-nombre"><b>${escapeHtml(g.nombre)}</b><small>${n}${total ? ` de ${total}` : n === 1 ? ' carta' : ' cartas'}</small></span>
++      <span class="vi-tres" aria-hidden="true">${tres.map((c) => `<img ${atributosDeEscaneo(cadenaDeEscaneo(c, null, 'low'))} alt="" loading="lazy" />`).join('')}</span></a></li>`
++  }
+   return `<li class="vi-fila">
+     <span class="vi-cara" aria-hidden="true">${escaneo ? `<img ${escaneo} alt="" loading="lazy" />` : ''}</span>
+     <span class="vi-nombre">
+@@ -114,12 +122,13 @@ function pintar() {
+   if (!caja) return
+   const total = grupos.reduce((s, g) => s + g.cartas.length, 0)
+   const top = grupos[0]
+-  caja.innerHTML = `
++  caja.innerHTML = `${enLaApp() ? `
++    <header class="app-des-cab"><h2>${escapeHtml(top.nombre)}</h2><p>firma ${top.cartas.length} de tus ${total} cartas</p></header>` : `
+     <p class="mc-vista-resumen">Tus cartas las firman <b>${grupos.length}</b> ${grupos.length === 1 ? 'ilustrador' : 'ilustradores'}.</p>
+     <div class="vc-cifras">
+       <div><span>Tu ilustrador</span><b>${escapeHtml(top.nombre)}</b></div>
+       <div><span>Cartas suyas</span><b>${top.cartas.length} de ${total}</b></div>
+-    </div>
++    </div>`}
+     <ul class="vi-lista">${grupos.slice(0, mostrar).map(fila).join('')}</ul>
+     ${grupos.length > mostrar ? `<div class="vc-acciones"><button type="button" class="btn-secondary" id="viMas">Ver ${Math.min(PRIMEROS, grupos.length - mostrar)} más</button></div>` : ''}`
+ }
+@@ -134,7 +143,7 @@ async function hacerAlbum(slug, boton) {
+     const ids = ordenarPorFecha(g.cartas).map((c) => c.id)
+     const creada = await crearBinderCon({ nombre, descripcion: `Mis cartas de ${g.nombre}.`, ids, abrirlo: false })
+     showToast(`Binder «${nombre}» creado con ${ids.length} ${ids.length === 1 ? 'carta' : 'cartas'}.`, 'success')
+-    location.assign(`/mi-coleccion?ver=carpetas&album=${encodeURIComponent(creada.id)}`)
++    location.assign(`/mi-coleccion?ver=carpetas&album=${encodeURIComponent(creada.id)}${document.documentElement.classList.contains('en-app') ? '&parte=1' : ''}`)
+   } catch (err) {
+     showToast(err.message || 'No se ha podido crear el álbum.', 'error')
+     boton.disabled = false
+diff --git a/normas/interfaz.md b/normas/interfaz.md
+index ab1e93fb..b64e8f10 100644
+--- a/normas/interfaz.md
++++ b/normas/interfaz.md
+@@ -782,3 +782,6 @@
+   una carta va plegado en «Más información», no debajo del precio. Una pestaña de arriba lleva SIEMPRE su icono: en la app se
+   da de alta en `ICONOS` (js/app-pestanas.js) si la página no lo trae. (39, 1653) Un cristal (`backdrop-filter`) o un borroso
+   grande lleva su versión en `html.app-ligera`: en un móvil flojo se repinta en cada cuadro.
++  (40, 1654) UN ÁLBUM ABIERTO, en la app, es `&parte=1`: `abrir()` de albumes.js lo lleva solo; un enlace a un álbum desde
++  otra página lo pone en la dirección. Un botón nuevo del álbum va en `#mcAlbMenu` (sale en «Más») o en `BOTONES` de
++  js/app-album.js si merece estar en la barra. Lo que se cuenta arriba de Quiero y Doy sale de los `data-` de su rejilla.
 -- 
 2.43.0
 
