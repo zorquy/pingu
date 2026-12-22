@@ -4,6 +4,19 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-23 (881) — PINGU-Claude (1644 — Abrir al momento, hojas a media altura, fotos de antemano y pistas)
+
+**Hecho (solo en la app; la web, igual)**: al tocar una guía, una noticia, un tema, una persona o una carta, la pantalla entra
+ya con su título, su color o su foto, y el resto se rellena debajo; antes salían franjas grises. Los filtros suben a media
+altura y, al tirar, enteros. Las fotos de las dos pantallas siguientes se piden por adelantado. Y cuatro pistas de gestos
+(deslizar entre partes, archivar, leído y mantener pulsada una carta), una vez cada una. Una noticia abierta lleva su foto
+hasta arriba, como una guía.
+
+**Ficheros**: js/app-previa.js y js/app-detalles.js (nuevos), js/app-marco.js, js/app-temprano.js, js/app-nativa.js,
+js/app-pantallas.js, js/guia-fila.js (solo un `data-arte`), css/app-marco.css, css/app-nativa.css.
+
+**En curso**: 1645 (Retos, Buscar y Cruces) y 1646 (torneo, Lanzamientos y perfil).
+
 ## 2026-12-23 (880) — PINGU-Claude (1643 — Las partes no se ven llegar, la burbuja con iconos y «Para hoy» sin relleno)
 
 **Hecho (solo en la app; la web, igual)**, por lo que dijo PINGU al probar el APK 10. (1) Pasar de Foro a Eventos la primera

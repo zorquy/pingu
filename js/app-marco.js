@@ -17,6 +17,7 @@
 import { claveDePagina, SECCION_DE, seccionesDeLaBarra, cubrePagina, SIN_BURBUJA } from './barra-movil.js'
 
 import { mover, llevar } from './app-deslizar.js'
+import { previaDe, previaHtml, ponerFondos } from './app-previa.js'
 
 export const VIEJA = 10 * 60 * 1000
 const PILA_MAX = 8
@@ -179,6 +180,7 @@ export class Marco {
     if (this.tibia && this.tibia !== t) this.quitar(this.tibia)
     this.tibia = null
     p.pila.push(t)
+    this.ponerPrevia(t)
     // Muchas pantallas apiladas pesan: la más vieja se suelta y, si se vuelve hasta
     // ella, se abre otra vez.
     if (p.pila.length > (this.poca ? 4 : PILA_MAX)) this.quitar(p.pila.shift())
@@ -190,6 +192,21 @@ export class Marco {
       if (debajo) { if (this.tarjeta !== debajo) this.esconder(debajo); this.soltar(debajo.el) }
     })
     return t
+  }
+  // Con lo que se sabe de la fila tocada (1644, js/app-previa.js), hasta que la página está llena.
+  ponerPrevia(t) {
+    const a = this.enlace
+    this.enlace = null
+    if (this.estaLlena(t)) return
+    let p = null
+    try { p = a?.isConnected && new URL(a.href).pathname === new URL(t.url, this.win.location.origin).pathname ? previaDe(a, a.href) : null } catch {}
+    const sitio = t.el.querySelector('.tj-espera')
+    if (!p || !sitio) return
+    for (const i of sitio.querySelectorAll('i')) i.remove()
+    sitio.insertAdjacentHTML('beforeend', previaHtml(p))
+    ponerFondos(sitio, p)
+    t.el.classList.add('con-previa')
+    void this.cuandoLlena(t, 2600).then(() => t.el.classList.add('hecha'))
   }
   // El dedo está sobre un enlace y no se mueve: se empieza ya. Entre apoyarlo y
   // soltarlo pasan 100 ms, y con lo que tarda en entrar, casi siempre llega pintada.

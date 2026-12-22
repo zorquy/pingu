@@ -55247,6 +55247,13 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1644 — Abrir al momento, hojas a media altura, fotos de antemano y pistas
+
+`marco.enlace` guarda el enlace tocado (js/app-temprano.js); `ponerPrevia` (js/app-marco.js) escribe en `.tj-espera` lo que
+devuelve `previaDe` y quita la vista previa con `hecha` cuando `cuandoLlena` (tope 2,6 s). El color de una guía sin foto es el
+de su tema: la fila lo lleva en `data-arte`. Prueba: `test-tanda-1644.mjs` (compara el sitio y el tamaño del título).
+En las pruebas, `abrirApp` no prepara las partes salvo con `prepara: true`.
+
 ## Tanda 1643 — Las partes no se ven llegar, la burbuja con iconos y «Para hoy» sin relleno
 
 `irA` en js/app-marco.js: con una tarjeta nueva, opacidad 0 encima de la de antes hasta `cuandoLlena` (tope 1,8 s) y

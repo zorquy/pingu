@@ -15,6 +15,7 @@
 import { WEB, montarActualizaciones } from './app-actualizar.js'
 import { montarMovimiento } from './app-movimiento.js'
 import { montarDeslizar } from './app-deslizar.js'
+import { montarHojas, montarFotosDeAntemano, montarPistas } from './app-detalles.js'
 import { montarPantalla } from './app-pantallas.js'
 import { repiteElTitulo } from './app-titulo.js'
 export { repiteElTitulo }
@@ -642,6 +643,9 @@ export function montarApp({ win = window } = {}) {
   montarSinFotosRotas(win)
   montarMovimiento(win)
   montarDeslizar(win)
+  montarHojas(win)
+  montarFotosDeAntemano(win)
+  montarPistas(win)
   const candado = tarjetaDe(win)?.marco?.cerrojo
   const conCandado = () => void import('./app-cerrojo.js').then((m) => m.montarCerrojoDeLaPagina(win)).catch(() => {})
   if (candado?.puesto) conCandado()

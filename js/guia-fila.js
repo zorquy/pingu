@@ -32,7 +32,7 @@ export function filaDeGuia(g, { progreso = null, tema = null } = {}) {
   const energia = g.cover_image ? null : energiaDeTexto(`${g.title || ''} ${g.description || ''}`)
   return `
   <a class="guia-fila" href="${rutaDeArticulo(g.kind, g.slug)}">
-    <span class="guia-fila-arte guia-arte arte-${arteDe(g)}${energia ? ' con-energia' : ''}"${energia ? ` style="--energia:url('/assets/energias/${energia}.svg')"` : ''} aria-hidden="true">${
+    <span data-arte="${arteDe(tema?.slug || g.categories?.slug || g.category_id || g.slug || g)}" class="guia-fila-arte guia-arte arte-${arteDe(g)}${energia ? ' con-energia' : ''}"${energia ? ` style="--energia:url('/assets/energias/${energia}.svg')"` : ''} aria-hidden="true">${
       g.cover_image ? `<img src="${escapeHtml(g.cover_image)}" alt="" loading="lazy" width="80" height="60" onerror="this.style.display='none'" />` : ''
     }</span>
     <span class="guia-fila-texto">

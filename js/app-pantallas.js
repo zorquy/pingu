@@ -19,6 +19,7 @@ export const PANTALLAS = {
   foro: { crear: { sel: '#foroEscribir, #btnNuevoTema', icono: 'edit' }, lupa: '#foroLupa', barra: [{ ir: '/mensajes', icono: 'mail', nombre: 'Mensajes', punto: '#navMsgBadge' }, { sel: '#btnMarcarLeido', icono: 'checkCircle' }] },
   sala: { crear: { sel: '#btnNuevoTema', icono: 'edit' }, barra: [{ alterna: 'app-buscando', icono: 'search', nombre: 'Buscar en el foro', campo: '#foroBuscadorTexto' }, { sel: '#btnMarcarLeido', icono: 'checkCircle' }] },
   guia: { barra: [{ sel: '#btnSave', icono: 'bookmark', sigue: true }], fuera: '#btnCompartir' },
+  noticia: { barra: [{ sel: '#btnSave', icono: 'bookmark', sigue: true }], fuera: '#btnCompartir' },
   noticias: { crear: { sel: '#noticiasEscribir a', icono: 'edit' } },
   mazos: { crear: { sel: '.mz-cabecera a.btn-primary', icono: 'plus' }, barra: [{ ir: '/laboratorio', icono: 'zap', nombre: 'Probar una mano' }, { sel: '#mzImportar', icono: 'upload' }] },
   torneos: { crear: { sel: '#btnNuevoTorneo', icono: 'plus' }, barra: [{ alterna: 'app-filtros', icono: 'moreHorizontal', nombre: 'Filtrar los torneos' }] },
@@ -47,7 +48,8 @@ const nombreDe = (el) => (el.getAttribute('aria-label') || el.textContent || '')
 export function montarPantalla(win) {
   const doc = win.document
   const raiz = doc.documentElement
-  const clave = claveDePagina(win.location.pathname)
+  // /noticias/<slug> es una noticia abierta, no la lista (1644).
+  const clave = /^\/noticias\/./.test(win.location.pathname) ? 'noticia' : claveDePagina(win.location.pathname)
   const enSala = clave === 'foro' && /^\/foro\/[^/]+/.test(win.location.pathname)
   const que = (enSala ? PANTALLAS.sala : PANTALLAS[clave]) || {}
   if (enSala) raiz.classList.add('app-sala')
@@ -174,10 +176,10 @@ export function montarPantalla(win) {
   if (clave === 'avisos') import('./app-avisos.js').then((m) => m.montarAvisosDeLaApp(win)).catch(() => {})
   if (clave === 'index') import('./app-inicio.js').then((m) => m.montarInicio(win)).catch(() => {})
   if (clave === 'perfil') montarPerfil(win)
-  if (clave === 'guia') montarGuia(win)
+  if (clave === 'guia' || clave === 'noticia') montarGuia(win)
   if (clave === 'meta') montarMeta(win)
   if (clave === 'buscar') { raiz.classList.add('app-busca'); const c = doc.getElementById('searchInput'); if (c && !c.value) c.focus() }
-  if (['perfil', 'usuario', 'guia'].includes(clave)) raiz.classList.add('app-flota')
+  if (['perfil', 'usuario', 'guia', 'noticia'].includes(clave)) raiz.classList.add('app-flota')
   nombrar()
   if (['foro', 'usuario'].includes(clave) || NOMBRES[clave]) new win.MutationObserver(nombrar).observe(doc.querySelector('main') || doc.body, { childList: true, subtree: true, characterData: true })
 }

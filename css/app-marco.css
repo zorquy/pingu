@@ -32,6 +32,35 @@ html, body { height: 100%; margin: 0; overflow: hidden; background: var(--fondo)
 @keyframes tj-late { to { opacity: 0.45; } }
 @media (prefers-reduced-motion: reduce) { .tj-espera i { animation: none; } }
 
+/* Abrir al momento (1644): lo de la fila tocada, puesto donde lo pondrá la página. */
+.tj.con-previa .tj-espera { z-index: 0; padding: 0; overflow: hidden; }
+.tj.con-previa.lista .tj-espera { display: block; }
+.tj.con-previa iframe { z-index: 1; transition: opacity 0.18s ease-out; }
+.tj.con-previa:not(.hecha) iframe { opacity: 0; pointer-events: none; }
+.tj.con-previa.hecha .tj-espera { visibility: hidden; transition: visibility 0s 0.2s; }
+.tj.con-previa .tj-volver { z-index: 2; }
+.pv { position: absolute; inset: 0; color: var(--texto); font: 400 16px/1.4 Inter, system-ui, sans-serif; }
+.pv h1 { position: absolute; right: 16px; left: 16px; margin: 0; font: 700 29px/33px Outfit, system-ui, sans-serif; text-wrap: balance; }
+.pv-arte { position: absolute; inset: 0 0 auto; }
+.pv-rayas { position: relative; display: grid; gap: 12px; margin: 0 16px 28px; }
+.pv .pv-rayas i { height: 15px; margin: 0; border-radius: 8px; animation: tj-late 1.1s ease-in-out infinite alternate; }
+.pv-lectura .pv-arte { height: calc(var(--arriba, 0px) + 304px); background: linear-gradient(150deg, #1f6f8b, #123a56); }
+.pv-lectura .pv-arte::after { position: absolute; inset: 0; background: linear-gradient(transparent 20%, rgb(0 0 0 / 55%)); content: ''; }
+.pv-lectura h1 { top: calc(var(--arriba, 0px) + 166px); color: #fff; }
+.pv-lectura h1 + .pv-rayas { margin-top: calc(var(--arriba, 0px) + 340px); }
+.pv-lectura.con-foto .pv-arte { height: auto; aspect-ratio: 4 / 3; -webkit-mask-image: linear-gradient(#000 62%, transparent); mask-image: linear-gradient(#000 62%, transparent); }
+.pv-lectura.con-foto h1 { top: calc(75vw - 75px); color: var(--texto); }
+.pv-lectura.con-foto h1 + .pv-rayas { margin-top: calc(75vw + 96px); }
+.pv-tema h1 { top: calc(var(--arriba, 0px) + 81px); font-size: 24px; line-height: 28px; }
+.pv-tema h1 + .pv-rayas { margin-top: calc(var(--arriba, 0px) + 170px); }
+.pv-persona .pv-arte { height: calc(var(--arriba, 0px) + 142px); background: linear-gradient(150deg, #2f7fa8, #1e5175); }
+.pv-cara { position: absolute; top: calc(var(--arriba, 0px) + 84px); left: 12px; display: grid; width: 100px; height: 100px; place-items: center; border-radius: 50%; color: #fff; font: 700 40px/1 Outfit, system-ui, sans-serif; }
+.pv-persona h1 { top: calc(var(--arriba, 0px) + 192px); left: 12px; font-size: 26px; line-height: 29px; }
+.pv-persona .pv-rayas { margin-top: calc(var(--arriba, 0px) + 232px); }
+.pv-carta .pv-arte { inset: -60px -40px auto; height: 560px; filter: blur(40px) saturate(1.4); opacity: 0.55; -webkit-mask-image: linear-gradient(#000 40%, transparent); mask-image: linear-gradient(#000 40%, transparent); }
+.pv-carta img { position: absolute; top: calc(var(--arriba, 0px) - 2px); left: 50%; width: 200px; height: 275px; border-radius: 10px; object-fit: cover; transform: translateX(-50%); }
+.pv-carta h1 { top: calc(var(--arriba, 0px) + 289px); font-size: 28px; line-height: 32px; text-align: center; }
+
 /* ── LA ENTRADA (1635, js/app-entrada.js): la primera vez, y «Guarda tus cartas» ── */
 @font-face { font-family: 'Inter'; font-display: swap; font-weight: 100 900; src: url('/assets/fonts/inter-variable-latin.woff2') format('woff2-variations'); }
 @font-face { font-family: 'Outfit'; font-display: swap; font-weight: 100 900; src: url('/assets/fonts/outfit-variable-latin.woff2') format('woff2-variations'); }

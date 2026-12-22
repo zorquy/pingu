@@ -737,3 +737,8 @@
   UNA PARTE NUEVA NO SE VE LLEGAR: el marco deja la de antes hasta que la nueva está «llena» (`estaLlena`: sin
   `.skeleton` ni `aria-busy` a la vista en `main`). Una página que deje un esqueleto puesto para siempre tarda 1,8 s
   en salir: el esqueleto se quita también cuando no hay nada o falla.
+  (27, 1644) ABRIR AL MOMENTO: la pantalla entra con lo de la fila tocada (js/app-previa.js) y la página la tapa al
+  estar llena. Una lista nueva cuyo enlace lleve a guía, noticia, tema, persona o carta ya vale si el título va en
+  `strong`, `h2`, `h3` o `b`; un tipo nuevo se apunta en `previaDe`. Si se mueve el título de esas páginas, se mueve
+  también en css/app-marco.css: la prueba 1644 compara los dos sitios. /noticias/<slug> es la clave `noticia`, no
+  `noticias`. (28) Un gesto nuevo lleva su pista en `PISTAS` (js/app-detalles.js), que sale una vez.
