@@ -788,3 +788,7 @@
   (41, 1655) VARIAS PREGUNTAS EN UNA PANTALLA, en la app: una pregunta nueva del creador de torneos se añade a `PREGUNTAS` Y a
   `PANTALLAS_APP` (la prueba avisa si falta en una). Una sección nueva de avisos lleva su icono y su frase en `DE_QUE_AVISA`
   (js/app-ajustes.js). En el tema nuevo, lo de abajo pulsa la barra del editor: no se copia lo que hace.
+  (42, 1656) QUIEN ENSEÑA UN CÓDIGO PIDE EL BRILLO con `brillo(true)` (js/app-codigo.js) y lo suelta SIEMPRE: atado a que la
+  pantalla se vea (IntersectionObserver), no a un botón, que en la app se sale de cinco maneras. Un método nuevo del plugin
+  va en los DOS móviles y se llama con `?.`, que hay APK de antes. En css/app-marco.css, algo con `display` propio lleva su
+  regla para `[hidden]`.

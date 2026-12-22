@@ -4,6 +4,21 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-22 (893) — PINGU-Claude (1656 — app: la bienvenida, el modo evento y APK 15)
+
+**Hecho (solo en la app)**, el final de «De puertas adentro». **La bienvenida**: tres cartas que se abren en abanico, una
+frase y dos botones, Google o tu email, con «Entrar sin cuenta» debajo. La casilla de la edad y la Privacidad sale al tocar
+Google. **Las tres preguntas** de después, a pantalla completa y una por pantalla, sin repetir la bienvenida. **El modo
+evento** es tu código en grande: sube el brillo y no se apaga la pantalla mientras lo enseñas, y al salir vuelve a como
+estaba. Lo que buscas y lo que das, a un toque, con «Mi código» para volver. **Meta**: la flecha de los menús ya no pisa el
+texto. **APK 15**.
+
+**Ficheros**: js/app-entrada.js, js/app-evento.js (nuevo), js/onboarding.js, js/evento.js, js/app-codigo.js,
+js/app-pantallas.js, js/app-temprano.js, css/app-marco.css, css/app-nativa.css, PokeDocPlugin.java, PokeDocPlugin.swift
+(sin compilar: aquí no hay Mac), build.gradle, normas/interfaz.md.
+
+**Pendiente**: subir de la 1611 a la 1656, tras ejecutar las SQL 1612 y 1613.
+
 ## 2026-12-22 (892) — PINGU-Claude (1655 — app: crear un torneo en tres pantallas, el tema nuevo en blanco y los avisos)
 
 **Hecho (solo en la app)**, de «De puertas adentro». **Crear un torneo**, en tres pantallas en vez de diez pasos: dónde, qué

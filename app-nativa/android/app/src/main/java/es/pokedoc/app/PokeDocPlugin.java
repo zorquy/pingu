@@ -15,6 +15,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.CancellationSignal;
 import android.util.Base64;
+import android.view.WindowManager;
 import androidx.activity.result.ActivityResult;
 import com.getcapacitor.Bridge;
 import com.getcapacitor.JSArray;
@@ -74,6 +75,24 @@ public class PokeDocPlugin extends Plugin {
     @PluginMethod
     public void gestoDeVolver(PluginCall call) {
         call.resolve();
+    }
+
+    /**
+     * Enseñar un código (1656): la pantalla al máximo y sin apagarse, solo en esta
+     * ventana. Con alto=false vuelve al brillo que tenía puesto el móvil.
+     */
+    @PluginMethod
+    public void brillo(PluginCall call) {
+        final boolean alto = Boolean.TRUE.equals(call.getBoolean("alto", false));
+        final Activity a = getActivity();
+        a.runOnUiThread(() -> {
+            WindowManager.LayoutParams p = a.getWindow().getAttributes();
+            p.screenBrightness = alto ? 1f : WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE;
+            a.getWindow().setAttributes(p);
+            if (alto) a.getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            else a.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            call.resolve();
+        });
     }
 
     /**

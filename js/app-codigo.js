@@ -10,6 +10,8 @@ import { atributosDeEscaneo, cadenaDeEscaneo } from './escaneo-carta.js'
 import { nombreDeCarta } from './catalogo-series.js'
 import { showToast } from './toast.js'
 
+// Con la pantalla al máximo se lee a la primera (1656); al cerrar vuelve a como estaba.
+export const brillo = (alto, win = window) => { try { void win.Capacitor?.Plugins?.PokeDoc?.brillo?.({ alto })?.catch?.(() => {}) } catch { /* un APK de antes */ } }
 const pd = () => window.Capacitor?.Plugins?.PokeDoc
 let d = null
 let yo = null
@@ -121,7 +123,7 @@ export async function abrirMiCodigo() {
     d.setAttribute('aria-label', 'Tu código')
     d.setAttribute('data-sin-arrastre', '')
     d.tabIndex = -1
-    d.addEventListener('close', apagar)
+    d.addEventListener('close', () => { apagar(); brillo(false) })
     d.addEventListener('click', (e) => {
       const que = e.target.closest('[data-cod]')?.dataset.cod
       if (que === 'cerrar') d.close()
@@ -133,5 +135,6 @@ export async function abrirMiCodigo() {
   }
   pintarElMio()
   if (!d.open) d.showModal()
+  brillo(true)
   d.focus() // no a la ✕, que salía con su aro
 }

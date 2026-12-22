@@ -84,6 +84,12 @@ async function init() {
   nameInput.value = profile?.display_name || profile?.username || suggestedNameFromSession(session)
 
   $('btnStep1Next').addEventListener('click', () => goToStep(2))
+  // En la app (1656) la bienvenida ya fue la de la entrada: se empieza por tu nombre.
+  if (document.documentElement.classList.contains('en-app')) {
+    goToStep(2)
+    for (const id of ['btnStep2Next', 'btnStep3Next']) $(id).textContent = 'Siguiente'
+    document.querySelector('.onb-luego').textContent = 'Ahora no'
+  }
 
   const btn2 = $('btnStep2Next')
   btn2.disabled = nameInput.value.trim().length < 2

@@ -55247,6 +55247,15 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1656 — app: la bienvenida, el modo evento y APK 15
+
+`PokeDoc.brillo({ alto })` en los dos plugins: en Android cambia el brillo de la ventana (`screenBrightness`) y
+`FLAG_KEEP_SCREEN_ON`; en el iPhone guarda `UIScreen.main.brightness` y lo devuelve. Se llama con `brillo()` de
+js/app-codigo.js, que se calla con un APK de antes. `js/app-evento.js` pone `.app-ev` encima de /evento con lo que pinta
+js/evento.js, y un `IntersectionObserver` sobre la capa decide el brillo: vale para salir, ir a la lista o cambiar de sección.
+`montarEntrada`: `conGoogle` y `alTenerSesion`, compartidos con «Guarda tus cartas»; «Entrar sin cuenta» deja
+`pedidoDeEscaner = { primera: true }`. Prueba: `test-tanda-1656.mjs`. Sin SQL.
+
 ## Tanda 1655 — app: crear un torneo en tres pantallas, el tema nuevo en blanco y los avisos
 
 `PANTALLAS_APP` y `pantallaDe` (js/torneos/crear-puro.js) reparten las preguntas de siempre en tres; `ir()` pasa por

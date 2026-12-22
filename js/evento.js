@@ -206,6 +206,7 @@ function paseHtml(d) {
 function pintar(d, desdeGuardado) {
   datos = d
   $('eventoQr').innerHTML = paseHtml(d)
+  $('eventoQr').dataset.enlace = enlaceActual(d)
   $('eventoAmpliar').classList.remove('hidden')
   $('eventoNBusco').textContent = String(filasDe(d, 'busco').length)
   $('eventoNDoy').textContent = String(d.doy.length)

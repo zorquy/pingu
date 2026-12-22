@@ -1,6 +1,6 @@
 // LA ENTRADA DE LA APP (tanda 1635; PINGU, 2026-12-22: «una entrada de app, no de web»).
-// La primera vez que se abre sin cuenta, tres cartas y un botón: escanear la tuya. La
-// cuenta se pide DESPUÉS, cuando ya hay algo que guardar. Vive en el marco (js/app-marco.js),
+// La primera vez que se abre sin cuenta, tres cartas que se abren en abanico, una frase y dos
+// botones: Google o tu email (1656). Se puede entrar sin cuenta: se pide luego, al guardar algo. Vive en el marco (js/app-marco.js),
 // encima de las pantallas, que siguen cargando debajo: al irse, Inicio ya está.
 //
 // Lo que se apunta sin cuenta va a la colección de este móvil (coleccion-local.js) y al
@@ -40,25 +40,60 @@ export function irse(d) {
   setTimeout(() => d.remove(), 320)
 }
 
+// Entrar con Google desde una de estas pantallas: una cuenta nueva pide la edad y la
+// Privacidad, así que la casilla sale al tocar el botón, no antes.
+async function conGoogle(d, b, win, volver) {
+  const edad = d.querySelector('.en-edad')
+  const falta = d.querySelector('.en-falta')
+  const casilla = edad.querySelector('input')
+  if (!casilla.checked) { edad.hidden = false; falta.hidden = false; casilla.focus(); return }
+  b.disabled = true
+  const [{ supabase }, { entrarConGoogleEnLaApp }] = await Promise.all([import('./supabase.js'), import('./app-nativa.js')])
+  const { error } = await entrarConGoogleEnLaApp(supabase, { volver, win })
+  b.disabled = false
+  if (error) { falta.textContent = 'No se ha podido abrir Google. Prueba otra vez.'; falta.hidden = false }
+}
+const edadHtml = (oculta) => `<label class="en-edad"${oculta ? ' hidden' : ''}><input type="checkbox"><span>Tengo 14 años o más y he leído la <a href="/privacidad" data-en="privacidad">Privacidad</a></span></label>
+      <p class="en-falta" role="alert" hidden>Marca la casilla para seguir.</p>`
+
 export function montarEntrada(marco, win = window) {
   if (!tocaLaEntrada(win)) return false
   const d = capa(win, 'en-primera', `${abanico(DE_CASA)}
     <div class="en-abajo">
-      <h1 tabindex="-1">Tus cartas,<br>con lo que valen</h1>
-      <p>Enfoca una y PokeDoc te dice cuál es y su precio de hoy.</p>
-      <button type="button" class="en-boton en-oro" data-en="escanear">${icons.scan(22)}Escanear mi primera carta</button>
-      <button type="button" class="en-llano" data-en="cuenta">Ya tengo cuenta</button>
-      <button type="button" class="en-llano en-flojo" data-en="mirar">Solo mirar</button>
+      <h1 tabindex="-1">Tu colección,<br>en el bolsillo</h1>
+      <p>Lo que tienes, lo que vale y con quién cambiarlo.</p>
+      ${edadHtml(true)}
+      <button type="button" class="en-boton en-blanco" data-en="google">${GOOGLE}Continuar con Google</button>
+      <button type="button" class="en-boton en-gris" data-en="email">${icons.mail(20)}Entrar con tu email</button>
+      <button type="button" class="en-llano en-flojo" data-en="mirar">Entrar sin cuenta</button>
     </div>`)
+  const casilla = d.querySelector('.en-edad input')
+  casilla.addEventListener('change', () => { d.querySelector('.en-falta').hidden = true })
+  const vista = () => { try { win.localStorage.setItem(VISTA, '1') } catch {} }
   d.addEventListener('click', (e) => {
-    const que = e.target.closest('[data-en]')?.dataset.en
+    const b = e.target.closest('[data-en]')
+    const que = b?.dataset.en
     if (!que) return
-    try { win.localStorage.setItem(VISTA, '1') } catch {}
-    if (que === 'escanear') { marco.pedidoDeEscaner = { primera: true }; marco.abrir('/cartas?escanear=1') }
-    if (que === 'cuenta') marco.abrir('/auth.html')
+    // Con Google se queda hasta volver con la sesión: si lo dejas a medias, sigue aquí.
+    if (que === 'google') return void conGoogle(d, b, win, '/')
+    e.preventDefault()
+    vista()
+    if (que === 'privacidad') marco.abrir('/privacidad')
+    if (que === 'email') marco.abrir('/auth.html')
+    // Sin cuenta, la primera que escanee sale en grande y luego se le ofrece guardarla (1635).
+    if (que === 'mirar') marco.pedidoDeEscaner = { primera: true }
     irse(d)
   })
+  alTenerSesion(d, win, vista)
   return true
+}
+
+// Al volver de Google con la sesión puesta, la pantalla sobra.
+function alTenerSesion(d, win, hacer = () => {}) {
+  const listo = () => { hacer(); irse(d); win.removeEventListener('storage', mirar) }
+  const mirar = (e) => { if (e.key && /^sb-.*-auth-token$/.test(e.key) && e.newValue) listo() }
+  win.addEventListener('storage', mirar)
+  win.document.addEventListener('pd-con-sesion', listo, { once: true })
 }
 
 // «GUARDA TUS CARTAS»: al salir del escáner sin cuenta. `cartas`: [{ foto }], las que se
@@ -70,15 +105,14 @@ export function pedirCuentaParaGuardar(marco, { cartas = [], cuantas = cartas.le
     <div class="en-abajo">
       <h2 tabindex="-1">Guarda ${cuantas === 1 ? 'tu carta' : `tus ${cuantas} cartas`}</h2>
       <p>Con una cuenta ${cuantas === 1 ? 'la' : 'las'} ves en el móvil y en el ordenador, y no se ${cuantas === 1 ? 'pierde' : 'pierden'}.</p>
-      <label class="en-edad"><input type="checkbox"><span>Tengo 14 años o más y he leído la <a href="/privacidad" data-en="privacidad">Privacidad</a></span></label>
-      <p class="en-falta" role="alert" hidden>Marca la casilla para seguir.</p>
+      ${edadHtml(false)}
       <button type="button" class="en-boton en-blanco" data-en="google">${GOOGLE}Continuar con Google</button>
       <button type="button" class="en-boton en-gris" data-en="email">${icons.mail(20)}Con mi email</button>
       <button type="button" class="en-llano" data-en="no">Ahora no</button>
     </div>`)
   const casilla = d.querySelector('.en-edad input')
   casilla.addEventListener('change', () => { d.querySelector('.en-falta').hidden = true })
-  d.addEventListener('click', async (e) => {
+  d.addEventListener('click', (e) => {
     const b = e.target.closest('[data-en]')
     const que = b?.dataset.en
     if (!que) return
@@ -87,16 +121,8 @@ export function pedirCuentaParaGuardar(marco, { cartas = [], cuantas = cartas.le
     if (que === 'no') return irse(d)
     // El email va a la pantalla de registro, que ya pide la casilla.
     if (que === 'email') { irse(d); return marco.abrir('/auth.html?registro=1') }
-    if (!casilla.checked) { d.querySelector('.en-falta').hidden = false; return casilla.focus() }
-    b.disabled = true
-    const [{ supabase }, { entrarConGoogleEnLaApp }] = await Promise.all([import('./supabase.js'), import('./app-nativa.js')])
-    const { error } = await entrarConGoogleEnLaApp(supabase, { volver: '/mi-coleccion', win })
-    b.disabled = false
-    if (error) { const f = d.querySelector('.en-falta'); f.textContent = 'No se ha podido abrir Google. Prueba otra vez.'; f.hidden = false }
+    void conGoogle(d, b, win, '/mi-coleccion')
   })
-  // Al volver de Google con la sesión puesta, sobra.
-  const mirar = (e) => { if (e.key && /^sb-.*-auth-token$/.test(e.key) && e.newValue) { irse(d); win.removeEventListener('storage', mirar) } }
-  win.addEventListener('storage', mirar)
-  win.document.addEventListener('pd-con-sesion', () => irse(d), { once: true })
+  alTenerSesion(d, win)
   return true
 }

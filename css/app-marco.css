@@ -95,6 +95,12 @@ html, body { height: 100%; margin: 0; overflow: hidden; background: var(--fondo)
   object-fit: cover;
   transform: translate(-50%, -50%) translateX(var(--x, 0)) translateY(var(--y, 0)) rotate(var(--g, 0deg));
 }
+/* Salen juntas y se abren en abanico (1656). */
+.en-primera .en-abanico img { animation: en-abre 0.7s cubic-bezier(0.2, 0.9, 0.25, 1) 0.15s both; }
+@keyframes en-abre { from { transform: translate(-50%, -50%) scale(0.86); } }
+.en-primera .en-abajo { animation: en-aparece 0.4s ease 0.45s both; }
+@keyframes en-aparece { from { opacity: 0; transform: translateY(14px); } }
+@media (prefers-reduced-motion: reduce) { .en-primera :is(.en-abanico img, .en-abajo) { animation: none; } }
 .en-abanico img:nth-child(1):not(:only-child) { --x: -50%; --y: 7%; --g: -13deg; }
 .en-abanico img:nth-child(2) { z-index: 1; height: min(86%, 350px); }
 .en-abanico img:nth-child(3) { --x: 50%; --y: 7%; --g: 13deg; }
@@ -111,6 +117,8 @@ html, body { height: 100%; margin: 0; overflow: hidden; background: var(--fondo)
 .en-llano { min-height: 46px; background: none; color: #f2f6f9; font-size: 16px; font-weight: 600; }
 .en-flojo { margin-top: -8px; color: #a9bac6; }
 .en-edad { display: flex; align-items: center; gap: 12px; min-height: 48px; color: #c8d4dc; font-size: 14.5px; line-height: 1.35; text-align: left; }
+/* Con `display` propio, `hidden` no escondía. */
+.en-edad[hidden], .en-falta[hidden] { display: none !important; }
 .en-edad input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: #e4b44a; }
 .en-edad a { color: #fff; }
 .en .en-falta { margin: 0; color: #ff9d92; font-size: 14.5px; font-weight: 600; }

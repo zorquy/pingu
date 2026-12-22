@@ -20,7 +20,8 @@ public class PokeDocPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "puedeAutenticar", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "autenticar", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "compartida", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "ponerWidgets", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "ponerWidgets", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "brillo", returnType: CAPPluginReturnPromise)
     ]
 
     // Con algo abierto (la ficha de una carta) se apaga el gesto de volver del
@@ -29,6 +30,25 @@ public class PokeDocPlugin: CAPPlugin, CAPBridgedPlugin {
         let activo = call.getBool("activo") ?? true
         DispatchQueue.main.async { [weak self] in
             self?.bridge?.webView?.allowsBackForwardNavigationGestures = activo
+            call.resolve()
+        }
+    }
+
+    // Enseñar un código (1656): la pantalla al máximo y sin apagarse. En el iPhone el
+    // brillo es el del móvil entero, así que se guarda el que había para devolverlo.
+    private var brilloDeAntes: CGFloat?
+    @objc func brillo(_ call: CAPPluginCall) {
+        let alto = call.getBool("alto") ?? false
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self else { return }
+            if alto {
+                if self.brilloDeAntes == nil { self.brilloDeAntes = UIScreen.main.brightness }
+                UIScreen.main.brightness = 1
+            } else if let antes = self.brilloDeAntes {
+                UIScreen.main.brightness = antes
+                self.brilloDeAntes = nil
+            }
+            UIApplication.shared.isIdleTimerDisabled = alto
             call.resolve()
         }
     }
