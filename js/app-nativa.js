@@ -475,6 +475,25 @@ export function aDireccionPublica(texto) {
   return typeof texto === 'string' ? texto.replace(/capacitor:\/\/pokedoc\.es/g, WEB).replace(/https?:\/\/localhost(?::\d+)?/g, WEB) : texto
 }
 
+// SIN CONEXIÓN (1622): la app abre sin internet (la web va dentro), pero lo que
+// pide datos no llega. Una franja arriba lo dice mientras dure, y se va sola.
+function montarSinConexion(win) {
+  const doc = win.document
+  let franja = null
+  const poner = () => {
+    if (win.navigator.onLine !== false) { franja?.remove(); franja = null; return }
+    if (franja) return
+    franja = doc.createElement('div')
+    franja.className = 'app-sin-conexion'
+    franja.setAttribute('role', 'status')
+    franja.textContent = 'Sin conexión: lo que necesita internet no cargará hasta que vuelva.'
+    doc.body.append(franja)
+  }
+  win.addEventListener('offline', poner)
+  win.addEventListener('online', poner)
+  poner()
+}
+
 export function montarApp({ win = window } = {}) {
   if (!enLaApp(win)) return false
   const raiz = win.document.documentElement
@@ -487,6 +506,7 @@ export function montarApp({ win = window } = {}) {
   montarVibracion(win)
   montarCompartir(win)
   montarActualizaciones(win)
+  montarSinConexion(win)
   if (plataforma(win) === 'ios') montarRedEnIOS(win)
   // El worker de la web no pinta nada dentro de la app (y uno viejo, de cuando
   // la app abría pokedoc.es por internet, serviría páginas viejas): fuera.

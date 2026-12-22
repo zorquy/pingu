@@ -7,6 +7,11 @@ import { estaInstalada, esIOS, pasosDeSafariHtml, instalarAhora } from './instal
 // Ajustes › «Instalar PokeDoc»: lo que toca en este aparato.
 export function instalarHtml(win = window) {
   const cabeza = '<h2>Instalar PokeDoc</h2><p>Con PokeDoc instalado se abre desde el icono, a pantalla completa y con los avisos en el móvil.</p>'
+  // Dentro de la app (1622): qué versión de la web lleva y un botón para mirar
+  // si hay otra en pokedoc.es (lo hace sola al abrirse; esto es para no esperar).
+  if (win.Capacitor?.isNativePlatform?.()) return `<h2>La app de PokeDoc</h2><p>La web va dentro de la app y se pone al día sola: al abrirla mira si hay cambios y se los baja; entran la próxima vez que la abras.</p>
+    <div class="aj-dato"><span>Versión de la web<br><small class="subtext" id="ajAppVersion">…</small></span><button type="button" class="btn-secondary" data-app-actualizar>Buscar actualización</button></div>
+    <p class="aj-nota" id="ajAppEstado" hidden></p>`
   if (estaInstalada(win)) return `${cabeza}<p class="aj-nota">${icons.checkCircle(16)} Ya lo tienes instalado en este aparato.</p>`
   if (esIOS(win)) return `${cabeza}<h3>En el iPhone o el iPad, desde Safari</h3><div class="aj-instalar">${pasosDeSafariHtml()}</div>`
   return `${cabeza}
@@ -20,6 +25,7 @@ export function instalarHtml(win = window) {
 }
 
 export function montarInstalarEnAjustes(panel, win = window) {
+  if (panel.querySelector('[data-app-actualizar]')) return montarAppEnAjustes(panel, win)
   const caja = panel.querySelector('#ajInstalarBoton')
   if (!caja) return
   // Si el navegador lo dice después de pintar, el botón aparece.
@@ -31,3 +37,26 @@ export function montarInstalarEnAjustes(panel, win = window) {
     if (r === true) panel.insertAdjacentHTML('beforeend', `<p class="aj-nota">${icons.checkCircle(16)} Instalado. Ya lo tienes en tu pantalla de inicio.</p>`)
   })
 }
+
+// La versión de la web que lleva la app y «Buscar actualización» (1622).
+export const TEXTO_DE_ACTUALIZACION = {
+  hecho: 'Bajada. Entra la próxima vez que abras la app.',
+  'al día': 'Ya tienes la última.',
+  'ya bajada': 'Ya está bajada: entra la próxima vez que abras la app.',
+}
+function montarAppEnAjustes(panel, win) {
+  const version = panel.querySelector('#ajAppVersion')
+  const estado = panel.querySelector('#ajAppEstado')
+  win.fetch('/huellas.json', { cache: 'no-store' }).then((r) => r.json()).then((h) => { version.textContent = h?.va || '—' }).catch(() => { version.textContent = '—' })
+  panel.querySelector('[data-app-actualizar]').addEventListener('click', async (e) => {
+    const b = e.currentTarget
+    b.disabled = true
+    estado.hidden = false
+    estado.textContent = 'Mirando en pokedoc.es…'
+    const { buscarActualizacion } = await import('./app-nativa.js')
+    const r = await buscarActualizacion({ win })
+    estado.textContent = r.hecho ? TEXTO_DE_ACTUALIZACION.hecho : TEXTO_DE_ACTUALIZACION[r.motivo] || `No se ha podido mirar (${r.motivo}).`
+    b.disabled = false
+  })
+}
+

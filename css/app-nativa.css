@@ -198,3 +198,22 @@ html.en-app #mcEditor[open]::backdrop {
 @media (prefers-reduced-motion: reduce) {
   html.en-app #mcEditor[open] { animation: none; }
 }
+
+/* ── Sin conexión (1622) ── */
+.app-sin-conexion {
+  position: fixed;
+  z-index: 400;
+  top: calc(env(safe-area-inset-top, 0px) + 6px);
+  left: 50%;
+  max-width: calc(100% - 32px);
+  transform: translateX(-50%);
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--warning-solid, #9a5f06);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 35%);
+}
+

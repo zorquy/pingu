@@ -4,6 +4,19 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-23 (860) — PINGU-Claude (1622 — Sin conexión y la versión de la web en Ajustes)
+
+**Hecho**: (1) la app abre sin internet (la web va dentro), pero lo que pide datos no llega:
+`montarSinConexion` pone una franja arriba («Sin conexión: lo que necesita internet no cargará
+hasta que vuelva») con `offline` y la quita con `online`; (2) Ajustes › Instalar PokeDoc, dentro
+de la app, pasa a «La app de PokeDoc»: la versión de la web que lleva (`va` de /huellas.json) y
+«Buscar actualización» (`buscarActualizacion`, con su mensaje: bajada, al día, ya bajada).
+
+**Ficheros**: js/app-nativa.js, js/ajustes-instalar.js, css/app-nativa.css. Prueba: 1618 (franja
+y Ajustes en iOS y Android); 1317 y 1617 en verde.
+
+**Pendiente**: lo de la 1618.
+
 ## 2026-12-23 (859) — PINGU-Claude (1621 — Si Android mata la vista web, la app se recupera)
 
 **Hecho**: en el emulador (Android 12L ligero, sin aceleración) el proceso que pinta la web se

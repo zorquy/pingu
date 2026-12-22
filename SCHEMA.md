@@ -55247,6 +55247,16 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1622 — Sin conexión y Ajustes de la app (con la 1621)
+
+- **1621**: `RutasWebViewClient.onRenderProcessGone` → `actividad.recreate()` (más de dos caídas
+  en 60 s: `false`, se deja caer).
+- **js/app-nativa.js** `montarSinConexion`: `.app-sin-conexion` (fija arriba, `role=status`)
+  según `navigator.onLine`, con los eventos `offline`/`online`.
+- **js/ajustes-instalar.js**: con Capacitor, `instalarHtml` → «La app de PokeDoc» con
+  `#ajAppVersion`, `[data-app-actualizar]` y `#ajAppEstado`; `montarAppEnAjustes` y
+  `TEXTO_DE_ACTUALIZACION`.
+
 ## Tanda 1620 — Atajos del icono y la vista de PokeDoc en iOS
 
 - **iOS**: `SceneDelegate` crea `MainViewController()` (antes `CAPBridgeViewController()`, que
