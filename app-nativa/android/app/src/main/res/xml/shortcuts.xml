@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Los atajos al mantener pulsado el icono de la app (1619). Abren su página
+     de pokedoc.es como un enlace: app-nativa.js la lleva a su sitio. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+  <shortcut android:shortcutId="coleccion" android:enabled="true" android:icon="@drawable/ic_atajo_coleccion" android:shortcutShortLabel="@string/atajo_coleccion">
+    <intent android:action="android.intent.action.VIEW" android:data="https://pokedoc.es/mi-coleccion" android:targetPackage="es.pokedoc.app" android:targetClass="es.pokedoc.app.MainActivity" />
+  </shortcut>
+  <shortcut android:shortcutId="reto" android:enabled="true" android:icon="@drawable/ic_atajo_reto" android:shortcutShortLabel="@string/atajo_reto">
+    <intent android:action="android.intent.action.VIEW" android:data="https://pokedoc.es/curso?reto=hoy" android:targetPackage="es.pokedoc.app" android:targetClass="es.pokedoc.app.MainActivity" />
+  </shortcut>
+  <shortcut android:shortcutId="buscar" android:enabled="true" android:icon="@drawable/ic_atajo_buscar" android:shortcutShortLabel="@string/atajo_buscar">
+    <intent android:action="android.intent.action.VIEW" android:data="https://pokedoc.es/buscar" android:targetPackage="es.pokedoc.app" android:targetClass="es.pokedoc.app.MainActivity" />
+  </shortcut>
+</shortcuts>

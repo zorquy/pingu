@@ -4,6 +4,26 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-23 (858) — PINGU-Claude (1620 — El iPhone usaba la vista de siempre; atajos del icono)
+
+**Hecho**: (1) FALLO: en iOS la pantalla principal la crea `SceneDelegate` por código
+(`CAPBridgeViewController()`), no el storyboard, así que `MainViewController` (volver deslizando
+de la 1617 y las direcciones de la 1618) no se usaba: ahora `MainViewController()`. (2) Atajos al
+mantener pulsado el icono: Mi colección, Reto de hoy (/curso?reto=hoy) y Buscar. Android:
+`res/xml/shortcuts.xml` (intent VIEW con la página, iconos vectoriales con el trazo de
+js/icons.js) y su meta-data en el manifiesto; iOS: `UIApplicationShortcutItems` (Info.plist,
+símbolos del sistema) y `SceneDelegate` los abre como un enlace (`.capacitorOpenURL`, y
+`lastURL` si arranca en frío). app-nativa.js ya lleva esa página a su sitio (appUrlOpen).
+(3) Probado en un Android emulado (sin aceleración, Google APIs 34): la app arranca con su
+pantalla, carga `https://pokedoc.es/index.html` DESDE DENTRO («Handling local request») y
+registra los plugins; el sistema emulado es tan lento que no llega a pintar la página.
+
+**Ficheros**: app-nativa/ios/App/App/SceneDelegate.swift, Info.plist,
+app-nativa/android/app/src/main/{AndroidManifest.xml, res/xml/shortcuts.xml,
+res/drawable/ic_atajo_*.xml, res/values/strings.xml}, SCHEMA.md.
+
+**Pendiente**: lo de la 1618.
+
 ## 2026-12-23 (857) — PINGU-Claude (1619 — Vibración del sistema, QR con la web, Cartas e isla de Colección en modo app)
 
 **Hecho**: (1) dentro de la app, `navigator.vibrate` (que la web ya usa al mantener pulsada una

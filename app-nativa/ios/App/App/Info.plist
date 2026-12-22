@@ -6,6 +6,27 @@
 	<string>$(CAPACITOR_DEBUG)</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
+	<key>UIApplicationShortcutItems</key>
+	<array>
+		<dict>
+			<key>UIApplicationShortcutItemType</key><string>es.pokedoc.app.coleccion</string>
+			<key>UIApplicationShortcutItemTitle</key><string>Mi colección</string>
+			<key>UIApplicationShortcutItemIconSymbolName</key><string>rectangle.stack</string>
+			<key>UIApplicationShortcutItemUserInfo</key><dict><key>url</key><string>https://pokedoc.es/mi-coleccion</string></dict>
+		</dict>
+		<dict>
+			<key>UIApplicationShortcutItemType</key><string>es.pokedoc.app.reto</string>
+			<key>UIApplicationShortcutItemTitle</key><string>Reto de hoy</string>
+			<key>UIApplicationShortcutItemIconSymbolName</key><string>flame</string>
+			<key>UIApplicationShortcutItemUserInfo</key><dict><key>url</key><string>https://pokedoc.es/curso?reto=hoy</string></dict>
+		</dict>
+		<dict>
+			<key>UIApplicationShortcutItemType</key><string>es.pokedoc.app.buscar</string>
+			<key>UIApplicationShortcutItemTitle</key><string>Buscar</string>
+			<key>UIApplicationShortcutItemIconSymbolName</key><string>magnifyingglass</string>
+			<key>UIApplicationShortcutItemUserInfo</key><dict><key>url</key><string>https://pokedoc.es/buscar</string></dict>
+		</dict>
+	</array>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>

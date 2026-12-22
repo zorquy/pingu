@@ -4,4 +4,7 @@
     <string name="title_activity_main">PokeDoc</string>
     <string name="package_name">es.pokedoc.app</string>
     <string name="custom_url_scheme">es.pokedoc.app</string>
+    <string name="atajo_coleccion">Mi colección</string>
+    <string name="atajo_reto">Reto de hoy</string>
+    <string name="atajo_buscar">Buscar</string>
 </resources>

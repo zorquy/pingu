@@ -55247,6 +55247,18 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1620 — Atajos del icono y la vista de PokeDoc en iOS
+
+- **iOS**: `SceneDelegate` crea `MainViewController()` (antes `CAPBridgeViewController()`, que
+  saltaba la de la 1617-1618). `windowScene(_:performActionFor:)` publica `.capacitorOpenURL`
+  con `userInfo["url"]` del atajo; en `scene(_:willConnectTo:)` pone
+  `ApplicationDelegateProxy.shared.lastURL` (lo devuelve `App.getLaunchUrl`).
+  `Info.plist` `UIApplicationShortcutItems` (es.pokedoc.app.coleccion|reto|buscar, símbolos
+  rectangle.stack, flame, magnifyingglass).
+- **Android**: `res/xml/shortcuts.xml` (coleccion, reto, buscar: intent VIEW
+  https://pokedoc.es/… a MainActivity), `drawable/ic_atajo_{coleccion,reto,buscar}.xml`,
+  `strings.xml` (`atajo_*`), meta-data `android.app.shortcuts` en la actividad.
+
 ## Tanda 1619 — Vibración del sistema y arreglos del modo app
 
 - **js/app-nativa.js**: `navigator.vibrate` redefinido en `montarVibracion` →

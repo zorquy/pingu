@@ -21,6 +21,8 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- Los atajos del icono (1619, res/xml/shortcuts.xml). -->
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
 
             <!-- Vuelta de «Entrar con Google»: el navegador del sistema devuelve
                  aquí la sesión (es.pokedoc.app://auth#…), porque Google no deja
