@@ -25,7 +25,8 @@ await Promise.all([
     ck('con su icono encima del nombre (1643)', await p.D("return [...d.querySelectorAll('.bm-burbuja > a')].filter((x) => x.offsetWidth).every((a) => { const i = a.querySelector('svg').getBoundingClientRect(); const t = a.querySelector('.bm-texto, span')?.getBoundingClientRect(); return i.width > 15 && t && t.top >= i.bottom - 1 })"))
     const medidas = await p.D("const c = d.querySelector('main .container') || d.querySelector('main'); return { m: w.getComputedStyle(c).paddingLeft, may: [...d.querySelectorAll('main *')].filter((x) => x.offsetWidth && w.getComputedStyle(x).textTransform === 'uppercase').length }")
     ck('16 de margen y nada en mayúsculas', medidas.m === '16px' && !medidas.may, medidas)
-    // Deslizar
+    // Deslizar, con la pantalla ya puesta (1657: la de antes espera debajo hasta que está vestida)
+    await p.waitForFunction(() => document.querySelectorAll('.tj.ve').length === 1)
     await p.D(DEDO, [300, 200, 200, false])
     const m = await p.evaluate(() => { const L = [...document.querySelectorAll('iframe')].filter((f) => f.parentElement.style.clipPath || f.parentElement.classList.contains('ve')); return { n: L.length, recorte: L.some((f) => /inset/.test(f.parentElement.style.clipPath)), mueve: PokeDocMarco.tarjeta.f.contentDocument.querySelector('main').style.transform } })
     ck('mientras se arrastra asoma la de al lado', m.n === 2 && m.recorte && /-/.test(m.mueve), m)
