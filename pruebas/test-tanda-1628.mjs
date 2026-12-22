@@ -61,6 +61,8 @@ async function probar(nombre, op, plataforma) {
     ck('1629: los márgenes los dice el móvil, y llegan a las pantallas (una vez, sin sumarse)', antes[0] === '28px' && antes[1] === '52px' && luego[0] === '20px' && luego[1] === '4px', JSON.stringify({ antes, luego }))
     ck('1629: en Android el nombre de la sección va en la barra, sin el grande', antes[2] === 'none' && antes[3] === '1')
   }
+  // Las partes que se preparan por detrás (1643) no son de este cambio.
+  await page.evaluate(() => { PokeDocMarco.prepararPartes = async () => {} }); await page.waitForTimeout(1500)
   const n0 = paginas.length
   await ir('Aprender'); const a = await E(); await D('w.scrollTo(0, 260)'); await page.waitForTimeout(150)
   await ir('Comunidad'); const c = await E()

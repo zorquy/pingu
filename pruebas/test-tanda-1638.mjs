@@ -22,7 +22,7 @@ await Promise.all([
     await p.evaluate(() => PokeDocMarco.abrir('/aprender')); await p.espera("d.querySelector('.bm-burbuja a')")
     const n = await p.D(NOMBRES)
     ck('Aprender: las partes, por su nombre y sin más de cuatro', n.length >= 3 && n.length <= 4 && n.every(Boolean) && !n.includes('Guardados'), n)
-    ck('y sin iconos', await p.D("return [...d.querySelectorAll('.bm-burbuja svg')].every((x) => !x.getBoundingClientRect().width)"))
+    ck('con su icono encima del nombre (1643)', await p.D("return [...d.querySelectorAll('.bm-burbuja > a')].filter((x) => x.offsetWidth).every((a) => { const i = a.querySelector('svg').getBoundingClientRect(); const t = a.querySelector('.bm-texto, span')?.getBoundingClientRect(); return i.width > 15 && t && t.top >= i.bottom - 1 })"))
     const medidas = await p.D("const c = d.querySelector('main .container') || d.querySelector('main'); return { m: w.getComputedStyle(c).paddingLeft, may: [...d.querySelectorAll('main *')].filter((x) => x.offsetWidth && w.getComputedStyle(x).textTransform === 'uppercase').length }")
     ck('16 de margen y nada en mayúsculas', medidas.m === '16px' && !medidas.may, medidas)
     // Deslizar
