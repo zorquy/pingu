@@ -9,6 +9,12 @@
 	<key>UIApplicationShortcutItems</key>
 	<array>
 		<dict>
+			<key>UIApplicationShortcutItemType</key><string>es.pokedoc.app.escanear</string>
+			<key>UIApplicationShortcutItemTitle</key><string>Escanear cartas</string>
+			<key>UIApplicationShortcutItemIconSymbolName</key><string>viewfinder</string>
+			<key>UIApplicationShortcutItemUserInfo</key><dict><key>url</key><string>https://pokedoc.es/mi-coleccion?escanear=1</string></dict>
+		</dict>
+		<dict>
 			<key>UIApplicationShortcutItemType</key><string>es.pokedoc.app.coleccion</string>
 			<key>UIApplicationShortcutItemTitle</key><string>Mi colección</string>
 			<key>UIApplicationShortcutItemIconSymbolName</key><string>rectangle.stack</string>

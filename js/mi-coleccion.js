@@ -3504,11 +3504,28 @@ const ctxEscaner = {
   deshacerAnadida,
   cambiarPestania,
   buscarEnTodo,
+  get columnas() {
+    return COLUMNAS_BUSCAR
+  },
+  get sets() {
+    return todosLosSets || []
+  },
+  cargarSets,
 }
 let escanerMod = null
 const escanerModulo = () =>
   escanerMod ? Promise.resolve(escanerMod) : import('./mi-coleccion/escaner-ui.js').then((m) => { m.montar(ctxEscaner); escanerMod = m; return m })
+// El de la app (1625): en vivo y con el lector del propio móvil. En el navegador
+// no hay lector, y el de la 447 sigue sin puerta (758).
+let vivoMod = null
+function ponerPuertaDelEscaner() {
+  if (!esMia || modoTienda || !window.Capacitor?.Plugins?.PokeDoc?.leerTexto) return
+  ;(vivoMod ||= import('./mi-coleccion/escaner-vivo.js')).then((m) => m.montarPuerta(abrirEscaner)).catch(() => {})
+}
 function abrirEscaner() {
+  if (window.Capacitor?.Plugins?.PokeDoc?.leerTexto) {
+    return (vivoMod ||= import('./mi-coleccion/escaner-vivo.js')).then((m) => m.abrirEscanerVivo(ctxEscaner)).catch(() => showToast('No se ha podido abrir el escáner.', 'error'))
+  }
   return escanerModulo().then((m) => m.abrirEscaner()).catch(() => showToast('No se ha podido cargar el escáner.', 'error'))
 }
 
@@ -5355,6 +5372,7 @@ async function iniciarCatalogo() {
     document.querySelector('.mc-estanteria-que')?.classList.add('hidden')
     $('mcTocarOpciones')?.classList.add('hidden')
   }
+  ponerPuertaDelEscaner()
   pintarHojaOrden()
   pintarBandejaCatalogo()
   pintarGruposDelCatalogo()
@@ -5475,6 +5493,7 @@ async function cargarColeccion(duenoId, { primeraVez = false } = {}) {
   if (primeraVez && pestania === 'album' && params.get('set')) void abrirAlbum(params.get('set'), { push: false })
   if (primeraVez && pestania === 'carpetas' && params.get('album')) albumes.abrir(params.get('album'))
   if (primeraVez && esMia && pestania === 'buscar' && params.get('compartida')) void escanerModulo().then((m) => m.leerCompartida()).catch(() => showToast('No se ha podido cargar el escáner.', 'error'))
+  if (primeraVez) ponerPuertaDelEscaner()
   if (primeraVez) void abrirCartaDeDireccion()
   if (primeraVez) void montarAlbumesLaterales()
   // Lo que se añadió sin red (745): ahora que hay sesión y colección, va.

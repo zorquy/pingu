@@ -6,5 +6,6 @@
     <string name="custom_url_scheme">es.pokedoc.app</string>
     <string name="atajo_coleccion">Mi colección</string>
     <string name="atajo_reto">Reto de hoy</string>
+    <string name="atajo_escanear">Escanear</string>
     <string name="atajo_buscar">Buscar</string>
 </resources>

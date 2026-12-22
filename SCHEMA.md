@@ -55247,6 +55247,17 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1625 — El escáner de cartas en la app
+
+- **js/mi-coleccion/escaner-leer.js** (puro): `entenderLineas(lineas, {codigos, promos})` →
+  `{numero,total,codigo,nombre,idioma}`; `elegir(cartas, leido)` → `{carta,otras,segura}`;
+  `formasDeNumero`, `parecido`, `lectorDeSeguidas` (dos lecturas iguales; no repite hasta tres huecos).
+- **js/mi-coleccion/escaner-vivo.js**: `buscarLeida` (número + `card_count_official`; si no, código;
+  si no, nombre), `abrirEscanerVivo(ctx)`, `montarPuerta(abrir)`. Al lector le llegan solo las
+  franjas `FRANJAS` (nombre y número) juntas y a 1600 px; `alturaEnLaCarta` deshace el montaje. Lo
+  añadido en el otro catálogo (japonés/occidental) recarga la página al cerrar.
+- `abrirEscaner` de mi-coleccion.js usa este si existe `Plugins.PokeDoc.leerTexto`; `?escanear=1`.
+
 ## Tanda 1624 — La app se mueve como una app
 
 - **js/app-movimiento.js** (lo monta `montarApp`): `montarSecciones` (`pd-app-seccion:<nombre>` en

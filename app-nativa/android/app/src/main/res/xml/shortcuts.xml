@@ -2,6 +2,9 @@
 <!-- Los atajos al mantener pulsado el icono de la app (1619). Abren su página
      de pokedoc.es como un enlace: app-nativa.js la lleva a su sitio. -->
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+  <shortcut android:shortcutId="escanear" android:enabled="true" android:icon="@drawable/ic_atajo_escanear" android:shortcutShortLabel="@string/atajo_escanear">
+    <intent android:action="android.intent.action.VIEW" android:data="https://pokedoc.es/mi-coleccion?escanear=1" android:targetPackage="es.pokedoc.app" android:targetClass="es.pokedoc.app.MainActivity" />
+  </shortcut>
   <shortcut android:shortcutId="coleccion" android:enabled="true" android:icon="@drawable/ic_atajo_coleccion" android:shortcutShortLabel="@string/atajo_coleccion">
     <intent android:action="android.intent.action.VIEW" android:data="https://pokedoc.es/mi-coleccion" android:targetPackage="es.pokedoc.app" android:targetClass="es.pokedoc.app.MainActivity" />
   </shortcut>

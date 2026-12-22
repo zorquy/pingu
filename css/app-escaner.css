@@ -1,0 +1,265 @@
+/* EL ESCÁNER DE LA APP (tanda 1625, js/mi-coleccion/escaner-vivo.js). Solo se
+   baja al abrirlo, y solo dentro de la app. Todo en negro y a pantalla completa,
+   en los dos temas: lo que importa es la carta. */
+.ev {
+  width: 100vw;
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: #000;
+  color: #fff;
+}
+.ev-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ev-velo {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+/* El marco, con la proporción de una carta. No cambia de tamaño al llenarse la
+   bandeja: obligaría a mover el móvil entre carta y carta. */
+.ev-marco {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 78px);
+  left: 50%;
+  width: min(64vw, 36vh);
+  aspect-ratio: 63 / 88;
+  border-radius: 18px;
+  box-shadow: 0 0 0 100vmax rgb(0 0 0 / 55%);
+  transform: translateX(-50%);
+}
+.ev-marco i {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  border: 0 solid #fff;
+  transition: border-color 0.2s;
+}
+.ev-marco i:nth-child(1) { top: -3px; left: -3px; border-width: 4px 0 0 4px; border-top-left-radius: 20px; }
+.ev-marco i:nth-child(2) { top: -3px; right: -3px; border-width: 4px 4px 0 0; border-top-right-radius: 20px; }
+.ev-marco i:nth-child(3) { bottom: -3px; left: -3px; border-width: 0 0 4px 4px; border-bottom-left-radius: 20px; }
+.ev-marco i:nth-child(4) { right: -3px; bottom: -3px; border-width: 0 4px 4px 0; border-bottom-right-radius: 20px; }
+.ev-viendo .ev-marco i { border-color: var(--gold, #ffc940); }
+.ev[data-estado='bien'] .ev-marco i { border-color: #35d07f; }
+/* La raya que barre mientras busca. */
+.ev-marco b {
+  position: absolute;
+  right: 10px;
+  left: 10px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 85%), transparent);
+  animation: ev-barre 2.2s ease-in-out infinite alternate;
+}
+.ev[data-estado='bien'] .ev-marco b,
+.ev[data-estado='mal'] .ev-marco b { opacity: 0; }
+@keyframes ev-barre { from { top: 4%; } to { top: 96%; } }
+
+.ev-arriba {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  justify-items: center;
+  gap: 10px;
+  padding: calc(env(safe-area-inset-top, 0px) + 12px) 14px 12px;
+}
+.ev-redondo {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(20 26 33 / 72%);
+  color: #fff;
+}
+.ev-redondo[hidden] { display: none; }
+.ev-luz[aria-pressed='true'] { background: #ffc940; color: #1a1300; }
+.ev-estado {
+  margin: 0;
+  padding: 9px 14px;
+  border-radius: 20px;
+  background: rgb(20 26 33 / 78%);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
+}
+.ev[data-estado='bien'] .ev-estado { background: #12804a; }
+
+.ev-bandeja {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px calc(env(safe-area-inset-bottom, 0px) + 14px);
+  border-radius: 22px 22px 0 0;
+  background: rgb(13 18 24 / 90%);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+}
+.ev-mandos {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.ev-idioma {
+  min-height: 44px;
+  max-width: 60%;
+  padding: 0 34px 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 12%);
+  color: #fff;
+  font: 600 14px/1 inherit;
+}
+.ev-idioma option { color: #111; }
+.ev-solas {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.ev-solas input {
+  position: relative;
+  flex: none;
+  width: 48px;
+  height: 28px;
+  margin: 0;
+  border-radius: 14px;
+  -webkit-appearance: none;
+  appearance: none;
+  background: rgb(255 255 255 / 22%);
+  transition: background-color 0.2s;
+}
+.ev-solas input::after {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  content: '';
+  transition: transform 0.2s;
+}
+.ev-solas input:checked { background: #1f9d5f; }
+.ev-solas input:checked::after { transform: translateX(20px); }
+.ev-lista {
+  display: grid;
+  gap: 8px;
+  max-height: 27vh;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+.ev-lista:empty { display: none; }
+.ev-fila {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 6px 6px;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 9%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ev-fila:first-child:not(.ev-hecha) { animation: ev-entra 0.32s cubic-bezier(0.32, 0.72, 0, 1); }
+}
+@keyframes ev-entra { from { opacity: 0; transform: translateY(-14px) scale(0.96); } }
+.ev-carta {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+.ev-foto {
+  flex: none;
+  width: 46px;
+  height: 64px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: rgb(255 255 255 / 12%);
+}
+.ev-foto img { width: 100%; height: 100%; object-fit: cover; }
+.ev-texto { display: grid; gap: 2px; min-width: 0; }
+.ev-texto b,
+.ev-texto small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ev-texto b { font-size: 16px; }
+.ev-texto small { color: rgb(255 255 255 / 76%); font-size: 13px; }
+.ev-texto .ev-ojo { color: #ffcf70; font-weight: 600; }
+.ev-texto .ev-ok { color: #6fe3a5; font-weight: 600; }
+.ev-otra,
+.ev-deshacer,
+.ev-mas {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 22px;
+  color: #fff;
+  font: 600 14px/1 inherit;
+}
+.ev-otra,
+.ev-deshacer { padding: 0 12px; background: rgb(255 255 255 / 12%); }
+.ev-duda { background: #8a5a06; }
+.ev-mas { display: grid; place-items: center; background: #1f9d5f; }
+.ev-mas:disabled { opacity: 0.5; }
+.ev-todas { min-height: 48px; border-radius: 14px; font-size: 16px; }
+.ev-todas[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .ev-marco b { animation: none; top: 50%; }
+}
+
+/* ── La puerta: el botón de la cámara en Mi colección ── */
+.app-escanear {
+  position: fixed;
+  z-index: 89;
+  right: 16px;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 132px);
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--acento, var(--gold));
+  color: var(--bg);
+  box-shadow: 0 10px 26px rgb(0 0 0 / 42%);
+  transition: transform 0.22s cubic-bezier(0.32, 0.72, 0, 1), bottom 0.22s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.app-escanear:active { transform: scale(0.92); }
+/* Al bajar, la burbuja se va y el botón ocupa su sitio. */
+html.app-bajando .app-escanear { bottom: calc(env(safe-area-inset-bottom, 0px) + 78px); }
+html.app-teclado .app-escanear { display: none; }

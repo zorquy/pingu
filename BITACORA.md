@@ -4,6 +4,27 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-23 (863) — PINGU-Claude (1625 — El escáner de cartas en la app)
+
+**Hecho**: el escáner de cartas, dentro de la app (PINGU: «estaría muy bien meter un escáner»). El
+de la 447 se escondió en la 758 porque leía mal: mandaba dos fotos a un servicio y se fiaba del
+nombre. Este lee en el propio móvil (plugin PokeDoc: Vision / ML Kit), en vivo y varias veces por
+segundo, y busca por «199/165» en nuestro catálogo (`card_count_official`), que casi siempre es de
+una sola carta. Apuntas, sale abajo con su idioma, pasas la siguiente; «+», «Añadir las N», «Otra»
+si hay varias con ese número, «Mira que sea esta» si no está seguro, «Añadir solas» y luz. La foto no
+sale del móvil y no gasta nada. Puerta: botón redondo en Mi colección (y en /cartas) y atajo del
+icono. En el navegador no sale.
+
+Probado con cuatro cartas reales (dos de arte completo) puestas sobre una mesa, un lector de texto
+de la misma familia (RapidOCR) y el catálogo de verdad: 4 de 4, con su expansión, y el idioma bien
+en las dos que se miró. NO probado con ML Kit ni Vision: hace falta un móvil.
+
+**Ficheros**: js/mi-coleccion/{escaner-leer,escaner-vivo}.js y css/app-escaner.css (nuevos),
+js/mi-coleccion.js, shortcuts.xml, ic_atajo_escanear.xml, strings.xml, Info.plist. Prueba:
+test-tanda-1625.mjs.
+
+**Pendiente**: probar en un móvil; versión (reverse, holo) se elige después, tocando la carta.
+
 ## 2026-12-23 (862) — PINGU-Claude (1624 — La app se mueve como una app)
 
 **Hecho**: que se mueva como una app. (1) Cada sección se acuerda de dónde estabas (dirección y
