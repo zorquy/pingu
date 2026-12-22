@@ -13,6 +13,7 @@ import { repiteElTitulo } from './app-titulo.js'
 // Por página: `crear` (el botón redondo), `lupa` (el buscador de la sección, que
 // sale por la lupa de la barra) y `barra` (otros, con su icono, o `texto`).
 export const PANTALLAS = {
+  __proto__: null,
   aprender: { crear: { sel: '.ap-escribir', icono: 'edit' }, lupa: '#apLupa' },
   cursos: { fuera: '.ap-escribir' },
   foro: { crear: { sel: '#foroEscribir, #btnNuevoTema', icono: 'edit' }, lupa: '#foroLupa', barra: [{ sel: '#btnMarcarLeido', icono: 'checkCircle' }] },
@@ -31,7 +32,9 @@ export const PANTALLAS = {
 const ICONO_QR = (t) => `<svg width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3M21 14v.01M14 21h.01M21 17v4h-4"/></svg>`
 const ABRE = { codigo: () => Promise.all([import('./app-codigo.js'), import('./hoja.js').then((h) => h.hojaInyectada('css/app-codigo.css'))]).then(([m]) => m.abrirMiCodigo()).catch(() => {}) }
 // El nombre que va en la barra donde la web pone de dónde vienes.
-export const NOMBRES = { buscar: 'Buscar', mensajes: 'Mensajes', avisos: 'Avisos', ajustes: 'Ajustes', guardados: 'Guardados' }
+// Sin prototipo: hay una página que se llama `constructor`, y un objeto normal
+// contesta con su función (el título ponía «function Object()», 1637).
+export const NOMBRES = { __proto__: null, buscar: 'Buscar', mensajes: 'Mensajes', avisos: 'Avisos', ajustes: 'Ajustes', guardados: 'Guardados' }
 
 // Se puede pulsar de verdad: ni escondido por la página (sin permiso) ni apagado.
 function sirve(el) {

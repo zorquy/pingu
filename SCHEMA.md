@@ -55247,6 +55247,11 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1637 — El título del constructor en la app
+
+`PANTALLAS` y `NOMBRES` (js/app-pantallas.js) van con `__proto__: null`: se consultan por el nombre de la página, y hay una
+que se llama `constructor`.
+
 ## Tanda 1636 — La entrada, Ajustes, el icono, la huella y tu código (1635 y 1636)
 
 **La entrada** (`js/app-entrada.js`) vive en el MARCO, encima de las tarjetas, que siguen cargando debajo. Sale una vez

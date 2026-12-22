@@ -4,6 +4,15 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-23 (874) — PINGU-Claude (1637 — El título del constructor en la app)
+
+**Arreglado**: en la app, el constructor de mazos ponía de título «function Object() { [native code] }». La página se llama
+`constructor` y `NOMBRES['constructor']` contestaba con lo que trae cualquier objeto.
+
+**Ficheros**: js/app-pantallas.js.
+
+**En curso**: propuesta «Pulir la app» (con prototipo) enseñada a PINGU; a la espera de que elija.
+
 ## 2026-12-23 (873) — PINGU-Claude (1636 — La entrada, Ajustes, el icono, la huella y tu código (1635 y 1636))
 
 **Hecho (1635)**: la app se abre la primera vez con tres cartas y «Escanear mi primera carta»; la carta sale en grande
