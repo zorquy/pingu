@@ -3,6 +3,8 @@
 // portada (guías, actividad, noticias) tiene su sección a un toque.
 import { getSession } from './app.js'
 import { escapeHtml } from './html.js'
+import { icons } from './icons.js'
+import { ANIO } from './tu-anio-fecha.js'
 
 export async function montarInicio(win) {
   const doc = win.document
@@ -43,19 +45,44 @@ export async function montarInicio(win) {
     rejilla.insertAdjacentHTML('beforeend', `<a class="hoy-ficha app-hoy-noticia hoy-sec-noticias" href="${escapeHtml(a.getAttribute('href'))}"><b>${escapeHtml(titulo)}</b><span>Noticia</span></a>`)
   }
 
+  // Lo de estos días (1657): el Adviento y «Tu 2026», dos fichas más de «Para hoy». Arriba del
+  // todo, las dos tiras de la web se pisaban y empujaban fuera lo de cada día.
+  const fiestas = (caja) => {
+    const tira = doc.querySelector('#adviento .adv-tira-toque')
+    const anio = doc.querySelector('#tuAnio .tat')
+    let f = caja.querySelector('.app-fiestas')
+    if (!tira && !anio) return f?.remove()
+    if (!f) {
+      f = doc.createElement('div')
+      f.className = 'app-fiestas'
+      f.addEventListener('click', (e) => {
+        if (!e.target.closest('.app-fiesta-adviento')) return
+        ;(doc.querySelector('#adviento [data-adv-abrir]') || doc.querySelector('#adviento [data-adv-ver]'))?.click()
+      })
+    }
+    if (f.parentElement !== caja) caja.append(f)
+    const abrir = doc.querySelector('#adviento [data-adv-abrir]')?.dataset.advAbrir
+    const html = [
+      tira ? `<button type="button" class="app-fiesta app-fiesta-adviento"><b>${abrir ? 'Casilla de hoy' : 'Hoy, abierta'}</b><span>Adviento</span><i aria-hidden="true">${abrir ? Number(abrir) : icons.gift(28)}</i></button>` : '',
+      anio ? `<a class="app-fiesta app-fiesta-anio" href="${escapeHtml(anio.getAttribute('href'))}"><b>Tu ${ANIO}</b><span>Ver mi año</span><i aria-hidden="true">${[...anio.querySelectorAll('.tat-cartas img')].slice(0, 2).map((x) => `<img src="${escapeHtml(x.src)}" alt="" onerror="this.remove()">`).join('')}</i></a>` : '',
+    ].join('')
+    if (f.dataset.html !== html) { f.dataset.html = html; f.innerHTML = html }
+  }
+
   const vestir = () => {
     noticia()
     suben()
     const rejilla = doc.querySelector('.hoy-rejilla')
     if (!rejilla) return
     const fichas = [...rejilla.querySelectorAll(':scope > .hoy-ficha')]
-    if (!fichas.length) return
+    if (!fichas.length) { const c = rejilla.querySelector('.app-hoy'); if (c) fiestas(c); return }
     if (!rejilla.querySelector('.app-hoy-titulo')) fichas[0].insertAdjacentHTML('beforebegin', '<h2 class="app-hoy-titulo">Para hoy</h2>')
     let caja = rejilla.querySelector('.app-hoy')
     if (!caja) { caja = doc.createElement('div'); caja.className = 'app-hoy'; rejilla.querySelector('.app-hoy-titulo').after(caja) }
     // Un repintado de hoy.js deja fichas nuevas fuera: las de antes se van. Los retos, los
     // primeros mientras quede alguno (el CSS los baja al acabarlos).
     caja.replaceChildren(...fichas.sort((x, y) => y.classList.contains('hoy-retos') - x.classList.contains('hoy-retos')))
+    fiestas(caja)
     for (const f of fichas) {
       const set = Boolean(f.querySelector('.hoy-ficha-logo'))
       f.classList.toggle('app-hoy-set', set)
@@ -71,6 +98,6 @@ export async function montarInicio(win) {
     toca = true
     win.requestAnimationFrame(() => { toca = false; vestir() })
   })
-  for (const id of ['bienvenidaSeccion', 'noticiaPortada']) if (doc.getElementById(id)) ob.observe(doc.getElementById(id), { childList: true, subtree: true })
+  for (const id of ['bienvenidaSeccion', 'noticiaPortada', 'tuAnio']) if (doc.getElementById(id)) ob.observe(doc.getElementById(id), { childList: true, subtree: true })
   vestir()
 }

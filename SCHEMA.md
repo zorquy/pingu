@@ -55247,6 +55247,21 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1657 — app: cada pantalla sale al instante, Colección con su menú, las fiestas en «Para hoy» y APK 16
+
+`js/app-foto.js`: `retratar(doc)` copia el HTML ya pintado de una pantalla (sin scripts, con lo escondido y lo de debajo
+vacío para no mover `:nth-child`), unos 15 KB; `Fotos` las guarda en memoria y en IndexedDB (`pd-app-fotos`), con sello
+`cuenta|versión`, tope de 60 y 10 días. `SIN_FOTO`: mensajes, jugar, escribir, entrar; con el candado, tampoco Inicio ni
+Colección. En el marco, `crear(url, { aplazada })` hace la tarjeta sin arrancar su página; `conFoto(t)` pone la foto
+(iframe `sandbox="allow-same-origin"`, `.tj-foto`) y llama a `t.arrancar()` cuando se ve, no a la vez: juntas se estorbaban.
+`colgarFotos()` las deja puestas en su sitio con el móvil quieto (5, 10 o 18 según el móvil), y por eso el toque tarda
+milésimas. `retratarLuego(t)` la rehace 1,5 s después de enseñar, arriba del todo. `app-vestida` (html) y `.tj.vestida`: las
+pone `montarPantalla` cuando han llegado todos sus módulos (`trae()`), o a los 1,8 s; antes el iframe no se ve y
+`estaLlena` dice que no. `seccionDeLaRaiz(…, conCuenta)`: con cuenta, `/cartas` no es raíz. `destinoDe('Colección')` no se
+fía de la barra a medias. `dejarDePreparar()` suelta lo que se preparaba al tocar otra cosa.
+Medido (CPU ÷6, toque → algo a la vista): Comunidad 981 → 4 ms, Jugar 894 → 4, Aprender 682 → 5, Colección 3.722 → 2; la
+página de verdad, entre 0,5 y 2,2 s después. Prueba: `test-tanda-1657.mjs`. Sin SQL.
+
 ## Tanda 1656 — app: la bienvenida, el modo evento y APK 15
 
 `PokeDoc.brillo({ alto })` en los dos plugins: en Android cambia el brillo de la ventana (`screenBrightness`) y

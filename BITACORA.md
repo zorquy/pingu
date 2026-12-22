@@ -4,6 +4,21 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-22 (894) — PINGU-Claude (1657 — app: cada pantalla sale al instante, Colección con su menú, las fiestas en «Para hoy» y APK 16)
+
+**Hecho (solo en la app)**, lo primero de «La app, a punto» (PINGU: «que todo sea instantáneo»). **Cada pantalla se guarda
+tal como la viste** y sale así en el mismo toque; la de verdad arranca debajo y la sustituye cuando está llena. Con el
+procesador frenado seis veces, tocar una sección pasa de 1 a 3,7 segundos a menos de 10 milésimas. **En móviles justos** ya
+no se preparan quince pantallas por detrás, solo la primera de cada sección, y con el móvil quieto. **Ya no se ve un
+instante la web** antes que la app (Partidas, Mazos, Torneos, Foro). **Colección no pierde su menú**: abrir una búsqueda de
+cartas desde otra pantalla ponía el catálogo en su sitio. **Adviento y «Tu 2026»**, que se pisaban arriba de Inicio, son dos
+fichas de «Para hoy». **APK 16**.
+
+**Ficheros**: js/app-foto.js (nuevo), js/app-marco.js, js/app-pantallas.js, js/app-inicio.js, css/app-marco.css,
+css/app-nativa.css, build.gradle, normas/interfaz.md.
+
+**En curso**: la 1658 (burbuja de Inicio, noticias, Guías en cuadraditos y los menús de arriba).
+
 ## 2026-12-22 (893) — PINGU-Claude (1656 — app: la bienvenida, el modo evento y APK 15)
 
 **Hecho (solo en la app)**, el final de «De puertas adentro». **La bienvenida**: tres cartas que se abren en abanico, una

@@ -2575,3 +2575,22 @@ html.en-app .btn-back { top: calc(var(--sa-top, 0px) + 10px); min-height: 44px; 
 html.en-app .curso-hud { top: calc(var(--sa-top, 0px) + 10px); }
 html.en-app .curso-stage { padding-top: calc(var(--sa-top, 0px) + 78px); padding-bottom: calc(var(--seguro-abajo, 0px) + 116px); }
 html.en-app .curso-footer { padding-bottom: calc(var(--seguro-abajo, 0px) + 16px); }
+
+/* ── 1657: lo de estos días, dentro de «Para hoy» ──
+   Las dos tiras de la web (Adviento y «Tu 2026») se pisaban arriba del todo. Siguen en la
+   página, escondidas: su ventana es la que abre la ficha. */
+html.en-app.app-inicio #tuAnio { display: none; }
+html.en-app.app-inicio #adviento { position: absolute; width: 1px; height: 1px; min-height: 0; margin: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }
+html.en-app .app-hoy > .hoy-retos:not(.hoy-hecho) { order: -2; }
+html.en-app .app-fiestas { display: grid; grid-column: 1 / -1; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 8px; order: -1; }
+html.en-app .app-fiesta { position: relative; display: flex; flex-direction: column; justify-content: space-between; min-height: 112px; padding: 14px; overflow: hidden; border: 0; border-radius: 18px; color: #fff; text-align: left; text-decoration: none; }
+html.en-app .app-fiesta b { max-width: 6.5em; font: 700 16px/1.15 var(--font-display, inherit); }
+html.en-app .app-fiesta span { font: 500 14px/1.2 var(--font-body, inherit); opacity: 0.88; }
+html.en-app .app-fiesta i { position: absolute; font-style: normal; }
+html.en-app .app-fiesta:active { transform: scale(0.98); }
+html.en-app .app-fiesta-adviento { background: linear-gradient(140deg, #c2333f, #5e1220); }
+html.en-app .app-fiesta-adviento i { right: 12px; bottom: 12px; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 15px; background: #fff; color: #a01f2d; font: 700 28px/1 var(--font-display, inherit); }
+html.en-app .app-fiesta-anio { background: linear-gradient(125deg, #e59a2e, #c2410c 55%, #6b1d3f); }
+html.en-app .app-fiesta-anio i { right: 6px; bottom: -14px; display: flex; }
+html.en-app .app-fiesta-anio img { width: 54px; height: auto; border-radius: 5px; transform: rotate(-9deg); }
+html.en-app .app-fiesta-anio img + img { margin-left: -28px; transform: rotate(5deg); }

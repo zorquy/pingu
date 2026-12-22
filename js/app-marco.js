@@ -18,6 +18,7 @@ import { claveDePagina, SECCION_DE, seccionesDeLaBarra, cubrePagina, SIN_BURBUJA
 
 import { mover, llevar } from './app-deslizar.js'
 import { previaDe, previaHtml, ponerFondos } from './app-previa.js'
+import { Fotos, admiteFoto, claveDeFoto, ponerFoto, quitarFoto, retratar } from './app-foto.js'
 
 export const VIEJA = 10 * 60 * 1000
 const PILA_MAX = 8
@@ -26,7 +27,9 @@ const ENTRA = { duration: 330, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' }
 // ── Lo puro ──
 // ¿La dirección es la portada de una parte de la sección (/foro, /meta) o algo de
 // dentro (/tema/x)? `null`: de dentro.
-export function seccionDeLaRaiz(url, secciones, origen = 'https://pokedoc.es') {
+// `conCuenta`: con ella, Colección es la tuya, y el catálogo (/cartas) es algo que se abre encima
+// (1657: entrar en una carta desde Buscar dejaba la sección sin su menú).
+export function seccionDeLaRaiz(url, secciones, origen = 'https://pokedoc.es', conCuenta = false) {
   let u
   try { u = new URL(url, origen) } catch { return null }
   // /usuario/x, /tiendas/x, /foro/x: de dentro, aunque empiecen como una parte.
@@ -35,6 +38,7 @@ export function seccionDeLaRaiz(url, secciones, origen = 'https://pokedoc.es') {
   if (u.searchParams.get('parte') === '1') return null
   const clave = claveDePagina(u.href, origen)
   if (SIN_BURBUJA.includes(clave)) return null // se abren encima (1638)
+  if (conCuenta && clave === 'cartas') return null
   const s = secciones.find((x) => x.enlaces.some((e) => cubrePagina(e.href, clave)))
   if (s) return s.nombre
   return clave === 'cartas' ? 'Colección' : null
@@ -77,27 +81,40 @@ export class Marco {
     try { this.ligera = win.localStorage.getItem('pd-app-ligera') === '1' || (win.Capacitor?.getPlatform?.() === 'android' && (win.navigator.deviceMemory || 8) <= 4) } catch { this.ligera = false }
     if (this.ligera) win.document.documentElement?.classList?.add('app-ligera')
     // Cuántas partes se guardan vivas (1643: eran 4 y 9): son cinco secciones con cuatro partes.
-    this.tope = this.poca ? 6 : this.ligera ? 10 : 15
+    this.tope = this.poca ? 5 : this.ligera ? 7 : 15
+    this.fotos = null // las pone arrancar()
   }
+  get conCuenta() { return Boolean(this.destinos?.get('Colección')?.startsWith('/mi-coleccion')) || (this.haySesion() && !this.deTienda) }
+  haySesion() { try { return Object.keys(this.win.localStorage).some((k) => /^sb-.*-auth-token$/.test(k)) } catch { return false } }
 
   // ── Las tarjetas ──
-  crear(url, { preparada = false, conEspera = true, de = this.activa } = {}) {
+  // `aplazada`: su página no arranca hasta que se le diga; mientras, tiene su foto (1657).
+  crear(url, { preparada = false, conEspera = true, de = this.activa, aplazada = false } = {}) {
     const el = this.doc.createElement('div')
     el.className = 'tj'
     el.innerHTML = conEspera ? '<div class="tj-espera"><button type="button" class="tj-volver" aria-label="Volver"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><i></i><i></i><i></i><i></i></div>' : ''
     const f = this.doc.createElement('iframe')
     f.setAttribute('allow', 'camera; clipboard-write; fullscreen; autoplay')
     // `de`: la sección a la que pertenece, la que se marca en su barra.
-    const t = { id: ++cuantas, el, f, url, de, marco: this, preparada, visible: false, lista: false, sucia: false, historial: [], nacida: Date.now(), vistaEn: 0, alEstarLista: [], cargas: 0 }
+    const t = { id: ++cuantas, el, f, url, de, marco: this, preparada, visible: false, lista: false, sucia: false, historial: [], nacida: Date.now(), vistaEn: 0, alEstarLista: [], cargas: 0, aplazada }
     f.__tj = t
     f.title = 'PokeDoc'
-    f.src = url
+    if (!aplazada) f.src = url
     el.append(f)
     el.querySelector('.tj-volver')?.addEventListener('click', () => this.volver())
     this.escenario.append(el)
     // Si algo fallara dentro, que no se quede la espera para siempre.
-    t.tope = this.win.setTimeout(() => this.estaLista(t), 6000)
-    f.addEventListener('load', () => { t.cargas++; this.estaLista(t) })
+    const deTope = () => { t.tope = this.win.setTimeout(() => this.estaLista(t), 6000) }
+    if (!aplazada) deTope()
+    t.arrancar = () => {
+      if (!t.aplazada || t.quitada) return
+      t.aplazada = t.sucia = false
+      t.nacida = Date.now()
+      f.src = url
+      deTope()
+      void this.cuandoLlena(t, 8000).then(() => quitarFoto(t))
+    }
+    f.addEventListener('load', () => { if (t.aplazada) return; t.cargas++; this.estaLista(t) })
     return t
   }
   // La avisa la propia página (app-temprano.js) al pintar por primera vez.
@@ -106,6 +123,8 @@ export class Marco {
     t.lista = true
     this.win.clearTimeout(t.tope)
     t.el.classList.add('lista')
+    // La avisa ella (app-pantallas.js) cuando está vestida; por si algo fallara, no se la espera más.
+    this.win.setTimeout(() => t.el.classList.add('vestida'), 1800)
     for (const f of t.alEstarLista.splice(0)) f()
   }
   // «Llena» (1643) es más que «lista»: ha pintado y ya no quedan huecos grises a la vista.
@@ -114,6 +133,8 @@ export class Marco {
     if (!t.lista) return false
     try {
       const d = t.f.contentDocument
+      // A medio vestir (1657) no cuenta: se veía la de la web y luego la de la app.
+      if (!d.documentElement.classList.contains('app-vestida')) return false
       const m = d.querySelector('main')
       const alto = this.win.innerHeight || 800
       const hueco = [...d.querySelectorAll('main .skeleton, main [aria-busy="true"]')].some((x) => { const r = x.getBoundingClientRect(); return r.height > 6 && r.width > 6 && r.top < alto && r.bottom > 0 })
@@ -142,6 +163,7 @@ export class Marco {
   }
   enseñar(t) {
     this.win.clearTimeout(t.sueno)
+    this.retratarLuego(t)
     t.el.classList.add('ve')
     if (t.visible) return
     t.visible = true
@@ -160,6 +182,43 @@ export class Marco {
     // Al rato se duerme como una página en la caché de «atrás» (vivo.js cierra ahí su
     // conexión en directo): seis secciones no son seis conexiones.
     t.sueno = this.win.setTimeout(() => { t.dormida = true; this.avisar(t, 'pagehide', t.f.contentWindow) }, 20000)
+  }
+
+  // ── La foto de cada pantalla (1657, js/app-foto.js) ──
+  puedeFoto(t) {
+    const u = new URL(t.url, this.win.location.origin)
+    // Con el candado puesto, lo que vale tu colección no se guarda en ningún sitio.
+    return Boolean(this.fotos) && admiteFoto(u.pathname) && !(this.cerrojo?.puesto && /^\/($|index|mi-coleccion|perfil)/.test(u.pathname))
+  }
+  hayFoto(url) { return this.puedeFoto({ url }) && Boolean(this.fotos.de(url)) }
+  // Enseñarla. La página de verdad no arranca hasta que la foto se ve: a la vez, en un móvil
+  // justo, se estorbaban y tardaban las dos.
+  conFoto(t, { yArrancar = true } = {}) {
+    if (this.estaLlena(t)) return false
+    if (!t.foto && t.aplazada && this.hayFoto(t.url)) ponerFoto(this, t, this.fotos.de(t.url))
+    if (yArrancar && t.aplazada) {
+      const ya = () => this.win.requestAnimationFrame(() => this.win.requestAnimationFrame(() => t.arrancar()))
+      if (!t.foto || t.fotoLista) ya()
+      else { t.alFoto = ya; this.win.setTimeout(ya, 500) }
+    }
+    return Boolean(t.foto)
+  }
+  // Se hace con la pantalla llena, arriba del todo y el móvil quieto.
+  retratarLuego(t) {
+    if (!this.puedeFoto(t)) return
+    this.win.clearTimeout(t.relojFoto)
+    t.relojFoto = this.win.setTimeout(async () => {
+      await this.reposo(1200)
+      if (t.quitada || !t.visible || !this.estaLlena(t)) return
+      try {
+        const w = t.f.contentWindow
+        if (w.scrollY > 4 || w.document.querySelector('dialog[open], [aria-modal="true"]:not(.hidden)')) return
+        // La dirección de ahora: una pantalla puede haber cambiado de vista por dentro.
+        const url = w.location.pathname + w.location.search
+        if (claveDeFoto(url) !== claveDeFoto(t.url) && this.aqui?.raiz !== t) return
+        this.fotos.poner(claveDeFoto(url) === claveDeFoto(t.url) ? t.url : url, retratar(w.document))
+      } catch { /* sin foto, como siempre */ }
+    }, 1500)
   }
 
   // ── Dónde estamos ──
@@ -202,11 +261,11 @@ export class Marco {
     const p = this.aqui
     const debajo = this.tarjeta
     // Si se empezó a cargar al apoyar el dedo, es esa.
-    const t = this.tibia?.url === url ? this.tibia : this.crear(url)
+    const t = this.tibia?.url === url ? this.tibia : this.crear(url, { aplazada: this.hayFoto(url) })
     if (this.tibia && this.tibia !== t) this.quitar(this.tibia)
     this.tibia = null
     p.pila.push(t)
-    this.ponerPrevia(t)
+    if (!this.conFoto(t)) this.ponerPrevia(t)
     // Muchas pantallas apiladas pesan: la más vieja se suelta y, si se vuelve hasta
     // ella, se abre otra vez.
     if (p.pila.length > (this.poca ? 4 : PILA_MAX)) this.quitar(p.pila.shift())
@@ -239,9 +298,10 @@ export class Marco {
   calentar(url) {
     const u = new URL(url, this.win.location.origin)
     const destino = u.pathname + u.search + u.hash
-    if (this.tibia?.url === destino || seccionDeLaRaiz(u.href, this.secciones, this.win.location.origin)) return
+    if (this.tibia?.url === destino || seccionDeLaRaiz(u.href, this.secciones, this.win.location.origin, this.conCuenta)) return
     this.enfriar()
-    this.tibia = this.crear(destino, { preparada: true })
+    this.tibia = this.crear(destino, { preparada: true, aplazada: this.hayFoto(destino) })
+    this.conFoto(this.tibia)
     this.win.clearTimeout(this.relojTibia)
     this.relojTibia = this.win.setTimeout(() => this.enfriar(), 2500)
   }
@@ -284,12 +344,12 @@ export class Marco {
       const clave = claveDeParte(url)
       for (const t of p.pila.splice(0)) { if (t !== antes) this.quitar(t); else antes.sobra = true }
       let t = p.raices.get(clave)
-      if (!t) { t = this.crear(url, { conEspera: false }); p.raices.set(clave, t) } else { p.raices.delete(clave); p.raices.set(clave, t) }
+      if (!t) { t = this.crear(url, { conEspera: false, aplazada: this.hayFoto(url) }); p.raices.set(clave, t) } else { p.raices.delete(clave); p.raices.set(clave, t) }
       p.raiz = t
       this.recortar()
     } else if (!p.raiz) {
-      const destino = this.destinos?.get(nombre) || '/'
-      p.raiz = this.crear(destino, { conEspera: false })
+      const destino = this.destinoDe(nombre)
+      p.raiz = this.crear(destino, { conEspera: false, aplazada: this.hayFoto(destino) })
       p.raices.set(claveDeParte(destino), p.raiz)
     }
     const t = this.tarjeta
@@ -297,7 +357,10 @@ export class Marco {
     this.orden()
     this.enseñar(t)
     const fuera = () => { if (antes && this.tarjeta !== antes) { this.esconder(antes); if (antes.sobra) this.quitar(antes) } }
-    if (!antes || this.estaLlena(t)) return fuera()
+    // Lo que se estuviera preparando por detrás, fuera: el móvil es para lo que has tocado.
+    this.dejarDePreparar(t)
+    // Con foto (1657), en el mismo toque.
+    if (this.conFoto(t) || !antes || this.estaLlena(t)) return fuera()
     // LA PRIMERA VEZ (1643): se enseñaba la nueva vacía y se rellenaba a la vista (PINGU:
     // «como que te la traes; queda feo»). Ahora la de antes sigue ahí, con la parte tocada ya
     // marcada, y la nueva aparece hecha. Si tarda, una línea arriba lo dice.
@@ -335,7 +398,7 @@ export class Marco {
   }
   // Las partes que se guardan vivas, con un tope: las que hace más que no se ven, fuera.
   recortar() {
-    const vivas = [...this.pestanas.values()].flatMap((p) => [...p.raices].map(([k, t]) => ({ p, k, t })))
+    const vivas = [...this.pestanas.values()].flatMap((p) => [...p.raices].map(([k, t]) => ({ p, k, t }))).filter((x) => !x.t.aplazada)
     let sobran = vivas.length - this.tope
     for (const { p, k, t } of vivas.sort((a, b) => a.t.vistaEn - b.t.vistaEn || a.t.id - b.t.id)) {
       if (sobran <= 0) break
@@ -359,7 +422,7 @@ export class Marco {
     const destino = u.pathname + u.search + u.hash
     if (this.reiniciarAlAbrir) return this.reiniciar(destino)
     if (forma === 'pestana') return this.irA(nombre)
-    const raiz = seccionDeLaRaiz(u.href, this.secciones, this.win.location.origin)
+    const raiz = seccionDeLaRaiz(u.href, this.secciones, this.win.location.origin, this.conCuenta)
     if (raiz) {
       // Una parte que ya está viva no vuelve a cargar: lo que pide la dirección (abrir el
       // escáner desde un atajo, la entrada o una foto) se le dice (1635).
@@ -456,6 +519,7 @@ export class Marco {
   // Ha entrado o salido alguien: lo de la otra persona, fuera; y se empieza de cero.
   cambioDeCuenta() {
     this.reiniciarAlAbrir = true
+    this.fotos?.olvidar()
     this.win.clearTimeout(this.relojCuenta)
     // Si la página que lo ha hecho no va a ningún sitio (entrar desde una hoja), aquí mismo.
     this.relojCuenta = this.win.setTimeout(() => { if (this.reiniciarAlAbrir) this.reiniciar('/') }, 2500)
@@ -473,16 +537,17 @@ export class Marco {
 
   // ── Arrancar ──
   empezar(destino = '/') {
-    const raiz = this.secciones.length ? seccionDeLaRaiz(destino, this.secciones) : null
+    const raiz = this.secciones.length ? seccionDeLaRaiz(destino, this.secciones, undefined, this.conCuenta) : null
     const clave = claveDePagina(destino)
     const nombre = raiz || Object.keys(SECCION_DE).find((n) => SECCION_DE[n].includes(clave)) || 'Inicio'
     const p = this.pestana(nombre)
     this.activa = nombre
-    const t = this.crear(destino, { conEspera: false })
+    const t = this.crear(destino, { conEspera: false, aplazada: this.hayFoto(destino) })
     p.raiz = t
     p.raices.set(claveDeParte(destino), t)
     this.orden()
     this.enseñar(t)
+    this.conFoto(t)
     void this.cuandoLista(t).then(() => this.leerSecciones(t)).then(() => this.preparar())
     return t
   }
@@ -495,7 +560,11 @@ export class Marco {
       if (s.length) this.secciones = s
       const barra = d?.querySelectorAll('.bm > a[href]:not([data-ver])')
       if (barra?.length) this.destinos = new Map([...barra].map((a) => [nombreDe(a), a.getAttribute('href')]))
-      if (s.length && this.destinos && i > 2) return
+      this.deTienda = Boolean(d?.body?.dataset.tienda)
+      // La barra nace como si no hubiera cuenta (Colección → /cartas) hasta que se sabe quién
+      // eres: en un móvil lento se leía antes de tiempo.
+      const aMedias = this.haySesion() && !this.deTienda && this.destinos?.get('Colección') === '/cartas'
+      if (s.length && this.destinos && i > 2 && !aMedias) return
       await new Promise((ok) => this.win.setTimeout(ok, 250))
     }
   }
@@ -504,23 +573,72 @@ export class Marco {
   //
   // Y desde la 1643, todas las PARTES (Eventos, Cursos, Mazos…), no solo la primera de cada
   // sección: primero las de donde estás.
+  // A dónde lleva una sección, aunque aún no se haya leído la barra entera.
+  destinoDe(nombre) {
+    const d = this.destinos?.get(nombre) || '/'
+    return nombre === 'Colección' && d === '/cartas' && this.conCuenta ? '/mi-coleccion' : d
+  }
+  dejarDePreparar(salvo) {
+    const t = this.preparando
+    if (!t || t === salvo || t.visible || this.estaLlena(t)) return
+    this.preparando = null
+    for (const p of this.pestanas.values()) {
+      for (const [k, x] of p.raices) if (x === t) p.raices.delete(k)
+      if (p.raiz === t) p.raiz = null
+    }
+    this.quitar(t)
+  }
+  // Una pantalla por detrás, y a esperar a que acabe. En un móvil justo (1657) había quince
+  // seguidas y no quedaba nada para lo que estabas tocando: 22 de los primeros 24 segundos.
+  async preparada(t) {
+    this.preparando = t
+    await this.cuandoLlena(t, this.ligera ? 9000 : 3000)
+    if (this.preparando === t) this.preparando = null
+  }
   async preparar() {
     const orden = ['Colección', 'Comunidad', 'Aprender', 'Jugar', 'Inicio'].slice(0, this.poca ? 3 : 5)
     const deAhora = this.destinos
-    await this.prepararPartes(this.activa)
+    await this.colgarFotos(deAhora)
+    if (!this.ligera) await this.prepararPartes(this.activa)
     for (const nombre of orden) {
-      await this.reposo(500)
+      await this.reposo(this.ligera ? 2500 : 500)
       if (this.destinos !== deAhora) return
-      const destino = deAhora?.get(nombre)
+      const destino = deAhora && this.destinoDe(nombre)
       const p = this.pestana(nombre)
-      if (!destino || p.raiz) continue
-      p.raiz = this.crear(destino, { preparada: true, conEspera: false, de: nombre })
-      p.raices.set(claveDeParte(destino), p.raiz)
+      if (!destino || (p.raiz && !p.raiz.aplazada)) continue
+      if (!p.raiz) {
+        p.raiz = this.crear(destino, { preparada: true, conEspera: false, de: nombre })
+        p.raices.set(claveDeParte(destino), p.raiz)
+      } else p.raiz.arrancar()
       this.orden()
-      await this.cuandoLlena(p.raiz, 3000)
+      await this.preparada(p.raiz)
     }
     this.preparadas = true
+    // Las demás partes, solo donde sobra móvil: en el resto está la foto.
+    if (this.ligera) return
     for (const nombre of [this.activa, ...orden]) if (this.destinos === deAhora) await this.prepararPartes(nombre)
+  }
+  // Las fotos de las cinco secciones y de sus partes, ya puestas en su sitio (1657): son HTML
+  // sin código, no cuestan casi nada, y el toque solo tiene que destaparlas.
+  async colgarFotos(deAhora) {
+    const L = [...this.destinos.keys()].map((n) => [n, this.destinoDe(n)])
+    for (const s of this.secciones) for (const e of s.enlaces) if (!SIN_BURBUJA.includes(claveDePagina(e.href))) L.push([s.nombre, e.href])
+    let quedan = this.poca ? 5 : this.ligera ? 10 : 18
+    for (const [nombre, destino] of L) {
+      if (quedan <= 0 || this.destinos !== deAhora) return
+      const p = this.pestana(nombre)
+      const clave = claveDeParte(destino)
+      const esRaiz = destino === this.destinoDe(nombre)
+      if (p.raices.has(clave) || (esRaiz && p.raiz) || !this.hayFoto(destino)) continue
+      await this.reposo(300)
+      if (p.raices.has(clave) || (esRaiz && p.raiz) || this.destinos !== deAhora) continue
+      const t = this.crear(destino, { preparada: true, conEspera: false, de: nombre, aplazada: true })
+      p.raices.set(clave, t)
+      if (esRaiz) p.raiz = t
+      this.orden()
+      this.conFoto(t, { yArrancar: false })
+      quedan--
+    }
   }
   async prepararPartes(nombre) {
     const s = this.secciones.find((x) => x.nombre === nombre)
@@ -529,15 +647,17 @@ export class Marco {
       const clave = claveDeParte(e.href)
       if (SIN_BURBUJA.includes(claveDePagina(e.href)) || claveDePagina(e.href) === 'index') continue
       const p = this.pestana(nombre)
-      if (p.raices.has(clave)) continue
+      const falta = () => !p.raices.has(clave) || p.raices.get(clave).aplazada
+      if (!falta()) continue
       await this.reposo(500)
-      if ([...this.pestanas.values()].reduce((n, x) => n + x.raices.size, 0) >= this.tope) return
-      if (p.raices.has(clave)) continue
-      const t = this.crear(e.href, { preparada: true, conEspera: false, de: nombre })
+      if ([...this.pestanas.values()].reduce((n, x) => n + [...x.raices.values()].filter((t) => !t.aplazada).length, 0) >= this.tope) return
+      if (!falta()) continue
+      const t = p.raices.get(clave) || this.crear(e.href, { preparada: true, conEspera: false, de: nombre })
+      t.arrancar()
       t.vistaEn = 0
       p.raices.set(clave, t)
       this.orden()
-      await this.cuandoLlena(t, 3000)
+      await this.preparada(t)
     }
   }
   async reposo(ms = 900) {
@@ -557,11 +677,12 @@ export class Marco {
       p.raices.set(clave, t)
       this.recortar()
     }
+    t.arrancar()
     t.vistaEn = Date.now()
     return t
   }
   async prepararVecinas(urls) {
-    if (this.poca) return
+    if (this.poca || this.ligera) return
     const nombre = this.activa
     for (const u of urls) {
       await this.reposo()
@@ -646,6 +767,11 @@ async function arrancar(win) {
   if (pedir) marco.margenes = await Promise.race([pedir().catch(() => null), new Promise((ok) => win.setTimeout(ok, 250, null))])
   // El candado (1635, js/app-cerrojo.js): las páginas lo miran antes de pintar.
   try { marco.cerrojo = { puesto: win.localStorage.getItem('pd-app-cerrojo') === '1', abierto: false } } catch {}
+  // Las fotos de la última vez, antes de la primera pantalla: Inicio sale con la suya.
+  const deQuien = () => { try { const k = Object.keys(win.localStorage).find((x) => /^sb-.*-auth-token$/.test(x)); return JSON.parse(win.localStorage.getItem(k))?.user?.id || '' } catch { return '' } }
+  const version = await Promise.race([win.fetch('/version-app.txt').then((r) => (r.ok ? r.text() : '')).catch(() => ''), new Promise((ok) => win.setTimeout(ok, 200, ''))])
+  marco.fotos = new Fotos(win, { quien: deQuien, version: version.trim().slice(0, 40) })
+  await Promise.race([marco.fotos.abrir(), new Promise((ok) => win.setTimeout(ok, 250))])
   marco.pedirCuenta = (que) => import('./app-entrada.js').then((m) => m.pedirCuentaParaGuardar(marco, que, win)).catch(() => {})
   marco.empezar('/')
   // La primera vez y sin cuenta, la entrada encima mientras Inicio carga (1635).

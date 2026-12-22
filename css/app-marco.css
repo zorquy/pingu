@@ -27,14 +27,15 @@ html, body { height: 100%; margin: 0; overflow: hidden; background: var(--fondo)
 .tj-volver { position: absolute; top: calc(var(--arriba, 0px) + 6px); left: 6px; display: grid; width: 48px; height: 48px; place-items: center; padding: 0; border: 0; background: none; color: var(--texto); }
 .tj-espera i { display: block; height: 84px; margin-bottom: 12px; border-radius: 16px; background: var(--raya); animation: tj-late 1.1s ease-in-out infinite alternate; }
 .tj-espera i:first-of-type { height: 180px; }
-.tj.lista .tj-espera { display: none; }
-.tj:not(.lista) iframe { pointer-events: none; opacity: 0; }
+/* Hasta que está vestida de app (1657): antes se veía un instante la de la web. */
+.tj.vestida .tj-espera { display: none; }
+.tj:not(.vestida) iframe { pointer-events: none; opacity: 0; }
 @keyframes tj-late { to { opacity: 0.45; } }
 @media (prefers-reduced-motion: reduce) { .tj-espera i { animation: none; } }
 
 /* Abrir al momento (1644): lo de la fila tocada, puesto donde lo pondrá la página. */
 .tj.con-previa .tj-espera { z-index: 0; padding: 0; overflow: hidden; }
-.tj.con-previa.lista .tj-espera { display: block; }
+.tj.con-previa.vestida .tj-espera { display: block; }
 .tj.con-previa iframe { z-index: 1; transition: opacity 0.18s ease-out; }
 .tj.con-previa:not(.hecha) iframe { opacity: 0; pointer-events: none; }
 .tj.con-previa.hecha .tj-espera { visibility: hidden; transition: visibility 0s 0.2s; }
@@ -135,3 +136,7 @@ html, body { height: 100%; margin: 0; overflow: hidden; background: var(--fondo)
 /* El modo ligero (1653). */
 html.app-ligera .tj.encima { box-shadow: none; }
 html.app-ligera .pv-carta .pv-arte { filter: none; opacity: 0.2; }
+
+/* La foto de la última vez (1657, js/app-foto.js), encima hasta que la de verdad está llena. */
+.tj iframe.tj-foto { z-index: 3; opacity: 1; pointer-events: auto; transition: opacity 0.16s ease-out; }
+.tj.foto-lista .tj-espera { display: none; }

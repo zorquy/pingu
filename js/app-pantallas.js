@@ -10,6 +10,8 @@ import { icons } from './icons.js'
 import { claveDePagina } from './barra-movil.js'
 import { repiteElTitulo } from './app-titulo.js'
 
+const tarjetaDe = (win) => { try { return win.frameElement?.__tj || null } catch { return null } }
+
 // Por página: `crear` (el botón redondo), `lupa` (el buscador de la sección, que
 // sale por la lupa de la barra) y `barra` (otros, con su icono, o `texto`).
 export const PANTALLAS = {
@@ -59,6 +61,10 @@ export function montarPantalla(win) {
   const inner = doc.querySelector('.nav-inner')
   const derecha = doc.querySelector('.nav-right')
   const puestos = new Map() // selector → { copia, original }
+  // Lo que viste esta pantalla de app, módulo a módulo. Hasta que están todos, el marco no la
+  // enseña (1657, `app-vestida`): se veía un instante la de la web, con su menú, y luego la otra.
+  const vistiendo = []
+  const trae = (p) => { vistiendo.push(p) }
 
   const pulsar = (sel) => () => {
     const o = [...doc.querySelectorAll(sel)].find(sirve)
@@ -159,8 +165,8 @@ export function montarPantalla(win) {
   const vista = clave === 'mi-coleccion' ? VISTAS_DEL_PANEL[raiz.dataset.parte] : ''
   if (vista) raiz.classList.add('app-vista', 'app-sin-compartir')
   // Un álbum abierto (1654), con sus botones abajo; y lo que buscas y lo que das.
-  if (raiz.dataset.parte === 'carpetas') import('./app-album.js').then((m) => m.montarAlbum(win)).catch(() => {})
-  if (doc.getElementById('mcQuieroPanel')) import('./app-deseos.js').then((m) => m.montarDeseos(win)).catch(() => {})
+  if (raiz.dataset.parte === 'carpetas') trae(import('./app-album.js').then((m) => m.montarAlbum(win)).catch(() => {}))
+  if (doc.getElementById('mcQuieroPanel')) trae(import('./app-deseos.js').then((m) => m.montarDeseos(win)).catch(() => {}))
   // El nombre de la pantalla en la cabecera de detalle.
   const cab = () => doc.querySelector('.bm-cab-titulo')
   const nombrar = () => {
@@ -178,40 +184,42 @@ export function montarPantalla(win) {
   // Una expansión abierta (1632): su nombre, la lupa y los tres puntos en la barra.
   if (doc.getElementById('mcArchivadorZona')) montarExpansion(win, nombrar)
   // Una sola ficha por carta (1639).
-  if (doc.getElementById('mcEditor') || clave === 'carta') import('./app-ficha.js').then((m) => m.montarFicha(win)).catch(() => {})
+  if (doc.getElementById('mcEditor') || clave === 'carta') trae(import('./app-ficha.js').then((m) => m.montarFicha(win)).catch(() => {}))
   if (clave === 'mensajes') montarMensajes(win)
-  if (clave === 'mensajes' && !new URLSearchParams(win.location.search).get('c')) import('./app-filas.js').then((m) => m.montarFilasDeMensajes(win)).catch(() => {})
-  if (clave === 'avisos') import('./app-filas.js').then((m) => m.montarFilasDeAvisos(win)).catch(() => {})
-  if (clave === 'avisos') import('./app-avisos.js').then((m) => m.montarAvisosDeLaApp(win)).catch(() => {})
-  if (clave === 'index') import('./app-inicio.js').then((m) => m.montarInicio(win)).catch(() => {})
+  if (clave === 'mensajes' && !new URLSearchParams(win.location.search).get('c')) trae(import('./app-filas.js').then((m) => m.montarFilasDeMensajes(win)).catch(() => {}))
+  if (clave === 'avisos') trae(import('./app-filas.js').then((m) => m.montarFilasDeAvisos(win)).catch(() => {}))
+  if (clave === 'avisos') trae(import('./app-avisos.js').then((m) => m.montarAvisosDeLaApp(win)).catch(() => {}))
+  if (clave === 'index') trae(import('./app-inicio.js').then((m) => m.montarInicio(win)).catch(() => {}))
   if (clave === 'perfil') montarPerfil(win)
   // Lo que toca, en grande (1645).
-  if (clave === 'retos') import('./app-vistas.js').then((m) => m.montarRetos(win)).catch(() => {})
-  if (clave === 'buscar') import('./app-vistas.js').then((m) => m.montarBuscar(win)).catch(() => {})
+  if (clave === 'retos') trae(import('./app-vistas.js').then((m) => m.montarRetos(win)).catch(() => {}))
+  if (clave === 'buscar') trae(import('./app-vistas.js').then((m) => m.montarBuscar(win)).catch(() => {}))
   // La mesa de probar una mano se abre encima de varias páginas (el mazo, el laboratorio, un mazo del meta).
   const mesa = () => { if (raiz.classList.contains('lab-abierto')) import('./app-mano.js').then((m) => m.montarMano(win)).catch(() => {}) }
   new win.MutationObserver(mesa).observe(raiz, { attributes: true, attributeFilter: ['class'] })
   mesa()
-  if (clave === 'glosario') import('./app-vistas.js').then((m) => m.montarGlosario(win)).catch(() => {})
-  if (['foro', 'usuarios', 'mensajes', 'mi-coleccion'].includes(clave)) import('./app-pestanas.js').then((m) => m.montarPestanas(win)).catch(() => {})
-  if (clave === 'constructor') import('./app-mazo.js').then((m) => m.montarMazo(win)).catch(() => {})
-  if (clave === 'editor-guia') import('./app-escribir.js').then((m) => m.montarEscribir(win)).catch(() => {})
-  if (enSala) import('./app-tema-nuevo.js').then((m) => m.montarTemaNuevo(win)).catch(() => {})
-  if (doc.getElementById('eventoGrande')) import('./app-evento.js').then((m) => m.montarEvento(win)).catch(() => {})
+  if (clave === 'glosario') trae(import('./app-vistas.js').then((m) => m.montarGlosario(win)).catch(() => {}))
+  if (['foro', 'usuarios', 'mensajes', 'mi-coleccion'].includes(clave)) trae(import('./app-pestanas.js').then((m) => m.montarPestanas(win)).catch(() => {}))
+  if (clave === 'constructor') trae(import('./app-mazo.js').then((m) => m.montarMazo(win)).catch(() => {}))
+  if (clave === 'editor-guia') trae(import('./app-escribir.js').then((m) => m.montarEscribir(win)).catch(() => {}))
+  if (enSala) trae(import('./app-tema-nuevo.js').then((m) => m.montarTemaNuevo(win)).catch(() => {}))
+  if (doc.getElementById('eventoGrande')) trae(import('./app-evento.js').then((m) => m.montarEvento(win)).catch(() => {}))
   // Lo primero, lo que importa; lo demás, en filas (1647).
   const LISTAS = { usuarios: 'montarGente', mazos: 'montarMazos', 'mis-partidas': 'montarPartidas', torneos: 'montarTorneos' }
-  if (LISTAS[clave]) import('./app-listas.js').then((m) => m[LISTAS[clave]](win)).catch(() => {})
-  if (clave === 'lanzamientos') import('./app-vistas.js').then((m) => m.montarLanzamientos(win)).catch(() => {})
-  if (clave === 'torneo') import('./app-vistas.js').then((m) => m.montarTorneo(win)).catch(() => {})
-  if (['perfil', 'usuario'].includes(clave)) { ponerClase(raiz, 'app-de-otro', clave === 'usuario'); import('./app-vistas.js').then((m) => m.montarPartesDelPerfil(win)).catch(() => {}) }
-  if (clave === 'mi-coleccion') import('./app-vistas.js').then((m) => m.montarCruces(win)).catch(() => {})
-  if (doc.getElementById('mcPdxMandos')) import('./app-tocar.js').then((m) => m.montarDex(win)).catch(() => {})
+  if (LISTAS[clave]) trae(import('./app-listas.js').then((m) => m[LISTAS[clave]](win)).catch(() => {}))
+  if (clave === 'lanzamientos') trae(import('./app-vistas.js').then((m) => m.montarLanzamientos(win)).catch(() => {}))
+  if (clave === 'torneo') trae(import('./app-vistas.js').then((m) => m.montarTorneo(win)).catch(() => {}))
+  if (['perfil', 'usuario'].includes(clave)) { ponerClase(raiz, 'app-de-otro', clave === 'usuario'); trae(import('./app-vistas.js').then((m) => m.montarPartesDelPerfil(win)).catch(() => {})) }
+  if (clave === 'mi-coleccion') trae(import('./app-vistas.js').then((m) => m.montarCruces(win)).catch(() => {}))
+  if (doc.getElementById('mcPdxMandos')) trae(import('./app-tocar.js').then((m) => m.montarDex(win)).catch(() => {}))
   if (clave === 'guia' || clave === 'noticia') montarGuia(win)
   if (clave === 'meta') montarMeta(win)
   if (clave === 'buscar') { raiz.classList.add('app-busca'); const c = doc.getElementById('searchInput'); if (c && !c.value) c.focus() }
   if (['perfil', 'usuario', 'guia', 'noticia'].includes(clave)) raiz.classList.add('app-flota')
   nombrar()
   if (['foro', 'usuario'].includes(clave) || NOMBRES[clave]) new win.MutationObserver(nombrar).observe(doc.querySelector('main') || doc.body, { childList: true, subtree: true, characterData: true })
+  const vestida = () => win.requestAnimationFrame(() => { raiz.classList.add('app-vestida'); tarjetaDe(win)?.el.classList.add('vestida') })
+  void Promise.race([Promise.all(vistiendo), new Promise((ok) => win.setTimeout(ok, 1500))]).then(vestida, vestida)
 }
 
 // UNA EXPANSIÓN (1632): el buscador sale al tocar la lupa y «Seleccionar», la vista y

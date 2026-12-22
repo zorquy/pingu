@@ -792,3 +792,7 @@
   pantalla se vea (IntersectionObserver), no a un botón, que en la app se sale de cinco maneras. Un método nuevo del plugin
   va en los DOS móviles y se llama con `?.`, que hay APK de antes. En css/app-marco.css, algo con `display` propio lleva su
   regla para `[hidden]`.
+  (43, 1657) UN MÓDULO QUE VISTE UNA PANTALLA de app se pide con `trae(import(…))` en `montarPantalla`: el marco no la enseña
+  hasta que están todos. Una pantalla con algo privado, a medio escribir o en marcha va en `SIN_FOTO` (js/app-foto.js). Con
+  cuenta, `/cartas` es algo que se abre encima, nunca la sección. Lo que se prepara por detrás se mide con `pd-app-ligera`
+  puesto y el procesador frenado: en un móvil justo, menos es más rápido.
