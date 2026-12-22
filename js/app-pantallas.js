@@ -20,6 +20,9 @@ export const PANTALLAS = {
   mazos: { crear: { sel: '.mz-cabecera a.btn-primary', icono: 'plus' }, barra: [{ sel: '#mzImportar', icono: 'upload' }] },
   torneos: { crear: { sel: '#btnNuevoTorneo', icono: 'plus' } },
   avisos: { barra: [{ sel: '#avLeerTodo', texto: 'Leído todo' }] },
+  perfil: { barra: [{ ir: '/ajustes', icono: 'settings', nombre: 'Ajustes' }], fuera: '#btnCompartirPerfil' },
+  index: { barra: [{ ir: '/avisos', icono: 'bell', nombre: 'Avisos', punto: '#navBellBadge' }] },
+  'mi-coleccion': { crear: { sel: '#mcAlbNuevoArriba', icono: 'plus' } },
   mensajes: { barra: [{ sel: '.msg-nueva', icono: 'edit' }] },
 }
 // El nombre que va en la barra donde la web pone de dónde vienes.
@@ -29,6 +32,8 @@ export const NOMBRES = { buscar: 'Buscar', mensajes: 'Mensajes', avisos: 'Avisos
 function sirve(el) {
   return Boolean(el) && !el.closest('[hidden], .hidden') && !el.disabled
 }
+// Tocar una clase, aunque ya esté, despierta a quien vigila: solo si hace falta.
+const ponerClase = (el, c, si = true) => { if (el.classList.contains(c) !== si) el.classList.toggle(c, si) }
 const nombreDe = (el) => (el.getAttribute('aria-label') || el.textContent || '').replace(/\s+/g, ' ').trim()
 
 export function montarPantalla(win) {
@@ -45,10 +50,27 @@ export function montarPantalla(win) {
     if (o) o.click()
   }
   const copiar = (d, clase) => {
+    // Uno que solo lleva a otra pantalla (la campana, Ajustes).
+    if (d.ir) {
+      if (puestos.has(d.ir) || !inner || !derecha) return
+      const a = doc.createElement('a')
+      a.href = d.ir
+      a.className = clase
+      a.setAttribute('aria-label', d.nombre)
+      a.innerHTML = icons[d.icono]?.(23) || ''
+      puestos.set(d.ir, a)
+      inner.insertBefore(a, inner.querySelector(':scope > .bm-pastilla') || derecha)
+      if (d.punto) {
+        const mirar = () => { const n = doc.querySelector(d.punto); a.classList.toggle('con-punto', Boolean(n) && !n.classList.contains('hidden')) }
+        new win.MutationObserver(mirar).observe(derecha, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'], characterData: true })
+        mirar()
+      }
+      return
+    }
     const o = [...doc.querySelectorAll(d.sel)].find(sirve)
     const p = puestos.get(d.sel)
-    if (!o) { if (p) { p.remove(); puestos.delete(d.sel); if (clase === 'app-crear') raiz.classList.remove('app-con-crear') } return }
-    o.classList.add('app-mudado')
+    if (!o) { if (p) { p.remove(); puestos.delete(d.sel); if (clase === 'app-crear') ponerClase(raiz, 'app-con-crear', false) } return }
+    ponerClase(o, 'app-mudado')
     if (p) return
     const b = doc.createElement('button')
     b.type = 'button'
@@ -58,12 +80,12 @@ export function montarPantalla(win) {
     if (d.texto) b.classList.add('app-barra-texto')
     b.addEventListener('click', pulsar(d.sel))
     puestos.set(d.sel, b)
-    if (clase === 'app-crear') { doc.body.append(b); raiz.classList.add('app-con-crear') } else if (inner && derecha) inner.insertBefore(b, inner.querySelector(':scope > .bm-pastilla') || derecha)
+    if (clase === 'app-crear') { doc.body.append(b); ponerClase(raiz, 'app-con-crear') } else if (inner && derecha) inner.insertBefore(b, inner.querySelector(':scope > .bm-pastilla') || derecha)
   }
   const poner = () => {
     if (que.crear) copiar(que.crear, 'app-crear')
     for (const d of que.barra || []) copiar(d, 'app-barra-boton')
-    for (const s of [que.lupa, que.fuera]) if (s) doc.querySelectorAll(s).forEach((x) => x.classList.add('app-mudado'))
+    for (const s of [que.lupa, que.fuera]) if (s) doc.querySelectorAll(s).forEach((x) => ponerClase(x, 'app-mudado'))
   }
   if (que.crear || que.barra || que.fuera) {
     poner()
@@ -91,12 +113,94 @@ export function montarPantalla(win) {
     const c = cab()
     if (!c) return
     const h1 = [...doc.querySelectorAll('main h1')].map((h) => h.textContent.replace(/\s+/g, ' ').trim()).find(Boolean)
-    const n = NOMBRES[clave] || (clave === 'foro' ? h1 : '')
+    const n = NOMBRES[clave] || (clave === 'foro' || clave === 'usuario' ? h1 : raiz.classList.contains('mc-set-abierta') ? doc.getElementById('mcAlbumTitulo')?.textContent.trim() : '')
+    if (!n && c.dataset.nombre && !NOMBRES[clave]) { delete c.dataset.nombre; c.classList.remove('app-nombrada') }
     if (n && c.dataset.nombre !== n) { c.dataset.nombre = n; c.classList.add('app-nombrada') }
     // «Compartir» unos ajustes o tus mensajes no es nada.
-    if (NOMBRES[clave]) raiz.classList.add('app-sin-compartir')
-    if (n) for (const h of doc.querySelectorAll('main :is(h1, h2.msg-titulo)')) h.classList.toggle('app-h1-repetido', repiteElTitulo(h.textContent, n))
+    if (NOMBRES[clave]) ponerClase(raiz, 'app-sin-compartir')
+    if (n && clave !== 'usuario') for (const h of doc.querySelectorAll('main h1')) ponerClase(h, 'app-h1-repetido', repiteElTitulo(h.textContent, n))
   }
+  // Una expansión abierta (1632): su nombre, la lupa y los tres puntos en la barra.
+  if (doc.getElementById('mcArchivadorZona')) montarExpansion(win, nombrar)
+  if (clave === 'index') montarInicio(win)
+  if (clave === 'perfil') montarPerfil(win)
+  if (['perfil', 'usuario'].includes(clave)) raiz.classList.add('app-flota')
   nombrar()
-  if (clave === 'foro' || NOMBRES[clave]) new win.MutationObserver(nombrar).observe(doc.querySelector('main') || doc.body, { childList: true, subtree: true, characterData: true })
+  if (['foro', 'usuario'].includes(clave) || NOMBRES[clave]) new win.MutationObserver(nombrar).observe(doc.querySelector('main') || doc.body, { childList: true, subtree: true, characterData: true })
+}
+
+// UNA EXPANSIÓN (1632): el buscador sale al tocar la lupa y «Seleccionar», la vista y
+// apilar viven en los tres puntos. Se mudan los botones de verdad, no copias.
+function montarExpansion(win, nombrar) {
+  const doc = win.document
+  const raiz = doc.documentElement
+  const inner = doc.querySelector('.nav-inner')
+  const menu = doc.querySelector('#mcAlbumMenu .mc-menu')
+  if (!inner || !menu) return
+  const lupa = doc.createElement('button')
+  lupa.type = 'button'
+  lupa.className = 'app-barra-boton app-lupa-set'
+  lupa.setAttribute('aria-label', 'Buscar en la expansión')
+  lupa.innerHTML = icons.search(22)
+  lupa.addEventListener('click', () => {
+    const abre = raiz.classList.toggle('app-buscando')
+    const campo = doc.getElementById('mcAlbumBuscar')
+    if (abre) campo?.focus()
+    else if (campo?.value) { campo.value = ''; campo.dispatchEvent(new win.Event('input', { bubbles: true })) }
+  })
+  inner.append(lupa, menu.parentElement)
+  for (const id of ['mcVistaVariantes', 'mcAlbumVista', 'mcMarcarAbrir']) {
+    const b = doc.getElementById(id)
+    if (b) { b.classList.add('app-en-menu'); menu.append(b) }
+  }
+  menu.addEventListener('click', (e) => { if (e.target.closest('.app-en-menu')) menu.parentElement.open = false })
+  new win.MutationObserver(() => { nombrar(); if (!raiz.classList.contains('mc-set-abierta')) ponerClase(raiz, 'app-buscando', false) }).observe(raiz, { attributes: true, attributeFilter: ['class'] })
+  new win.MutationObserver(nombrar).observe(doc.querySelector('.mc-album-nombre') || menu, { childList: true, subtree: true, characterData: true })
+}
+
+// INICIO (1632): debajo de lo que vale tu colección, las que más han subido esta semana.
+// Las deja apuntadas el Panel (panel.js) al calcularlas; sin ellas, la tira no sale.
+async function montarInicio(win) {
+  const doc = win.document
+  const { getSession } = await import('./app.js')
+  const yo = (await getSession().catch(() => null))?.user?.id
+  if (!yo) return
+  const poner = () => {
+    let d = null
+    try { d = JSON.parse(win.localStorage.getItem('pd-app-suben') || 'null') } catch {}
+    const valor = doc.querySelector('.hoy-valor')
+    if (!valor || !d || d.de !== yo || !d.cartas?.length || Date.now() - d.en > 8 * 864e5) return Boolean(valor)
+    let t = doc.querySelector('.app-suben')
+    if (!t) { t = doc.createElement('div'); t.className = 'app-suben'; t.setAttribute('aria-label', 'Las que más suben esta semana'); valor.after(t) }
+    if (t.dataset.en === String(d.en)) return true
+    t.dataset.en = d.en
+    t.innerHTML = d.cartas.map((c) => c.ficha).join('')
+    t.querySelectorAll('.mc-vistazo-ficha').forEach((f, i) => { f.querySelector('b').textContent = `+${Number(d.cartas[i].pct) || 0} %` })
+    return true
+  }
+  win.addEventListener('storage', (e) => { if (e.key === 'pd-app-suben') poner() })
+  if (!poner()) { const ob = new win.MutationObserver(() => { if (poner()) ob.disconnect() }); ob.observe(doc.querySelector('main') || doc.body, { childList: true, subtree: true }) }
+}
+
+// TU PERFIL (1632): el banner y la foto se cambian desde «Editar», no con dos botones
+// encima. Pulsan los de siempre, que siguen en la página sin verse.
+function montarPerfil(win) {
+  const doc = win.document
+  doc.getElementById('btnEditProfile')?.addEventListener('click', () => win.setTimeout(() => {
+    const caja = doc.getElementById('profileModalContent')
+    if (!caja || caja.querySelector('.app-editar-fotos')) return
+    const f = doc.createElement('div')
+    f.className = 'app-editar-fotos'
+    for (const [id, texto] of [['btnEditAvatar', 'Cambiar foto'], ['btnEditBanner', 'Cambiar banner']]) {
+      const o = doc.getElementById(id)
+      if (!o) continue
+      const b = doc.createElement('button')
+      b.type = 'button'
+      b.className = 'btn-secondary'
+      b.innerHTML = `${icons.image?.(17) || ''}${texto}`
+      b.addEventListener('click', () => o.click())
+      f.append(b)
+    }
+    caja.prepend(f)
+  }, 60))
 }

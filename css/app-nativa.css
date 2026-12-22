@@ -410,7 +410,7 @@ html.en-app .nav-inner > .app-barra-boton { order: 2; }
 html.en-app .nav-inner > .bm-pastilla { order: 3; }
 html.en-app .nav-inner > .nav-right { order: 4; }
 html.en-app .nav-inner > .app-barra-boton:not(.app-barra-boton ~ .app-barra-boton) { margin-left: auto; }
-html.en-app .nav-inner:has(> .app-barra-boton) > .bm-pastilla { margin-left: 0; }
+html.en-app .nav-inner:has(> .app-barra-boton:not(.app-lupa-set)) > .bm-pastilla { margin-left: 0; }
 .app-barra-boton {
   flex: 0 0 auto;
   display: grid;
@@ -466,3 +466,169 @@ html.app-completa.con-barra-movil body {
 }
 html.app-completa.con-barra-movil:not(.bm-escondidas) #temaResponder { bottom: 0; padding-bottom: calc(var(--seguro-abajo) + var(--e-sm)); }
 html.app-completa.con-barra-movil .tema-nuevos { bottom: calc(88px + var(--seguro-abajo)); }
+
+/* ══ 1632: Inicio, Colección y perfil ══ */
+.app-barra-boton.con-punto { position: relative; }
+.app-barra-boton.con-punto::after {
+  position: absolute;
+  top: 9px;
+  right: 10px;
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--bg);
+  border-radius: 50%;
+  background: var(--danger-solid);
+  content: '';
+  box-sizing: content-box;
+}
+/* Las pestañas de solo iconos (Cartas, Mazos, Partidas), con su nombre. */
+html.en-app .seg.seg-iconos { overflow-x: auto; scrollbar-width: none; }
+html.en-app .seg-iconos .seg-ico { display: none; }
+html.en-app .seg-iconos .seg-btn { flex: 1 0 auto; padding-inline: 11px; }
+html.en-app .seg-iconos .seg-btn:not(.activa, [aria-pressed='true'], [aria-current='page']) .seg-txt {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+}
+
+/* Inicio: lo tuyo sin caja, y lo de hoy en una lista. */
+html.en-app #banda {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+html.en-app #banda::before, html.en-app #banda::after { content: none; }
+html.en-app #bienvenida:has(strong) { display: none; }
+html.en-app #bienvenidaSeccion:has(.hoy-valor) { margin-top: -6px; padding-top: 0; }
+html.en-app :is(#bienvenidaSeccion, #banda, #hoyPortada) { min-height: 0; }
+html.en-app .hoy-rejilla { display: block; }
+html.en-app .hoy-valor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 118px;
+  min-height: 0;
+  padding: 0 2px;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none;
+}
+html.en-app .hoy-valor b { font-size: 40px; }
+html.en-app .hoy-valor small { font: 500 15px/1.4 var(--font-body, inherit); letter-spacing: 0; text-transform: none; }
+html.en-app .hoy-valor::before, html.en-app .hoy-ficha::before { content: none; }
+.app-suben { display: flex; gap: 10px; margin: 14px calc(var(--e-md) * -1) 4px; padding-inline: var(--e-md); overflow-x: auto; scrollbar-width: none; }
+.app-suben .mc-vistazo-ficha { flex: 0 0 102px; }
+.app-suben .mc-vistazo-carta { display: block; }
+.app-suben img { display: block; width: 100%; height: auto; border-radius: 4.6% / 3.4%; }
+.app-suben b { display: block; margin-top: 6px; color: var(--success); font-size: 14px; text-align: center; }
+.app-suben small { display: none; }
+html.en-app .hoy-ficha {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 18px;
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 14px;
+  min-height: 68px;
+  padding: 10px 2px;
+  border: 0 !important;
+  border-radius: 0;
+  background: none !important;
+  box-shadow: none;
+}
+html.en-app .hoy-ficha + .hoy-ficha { border-top: 1px solid var(--border) !important; }
+html.en-app .hoy-ficha > :is(.hoy-ficha-icono, .hoy-retos-anillo) { grid-row: 1 / 3; width: 44px; height: 44px; margin: 0; }
+html.en-app .hoy-ficha > b { align-self: end; margin: 0; color: var(--text); font: 600 16px/1.3 var(--font-body, inherit); }
+html.en-app .hoy-ficha > span:not(.hoy-ficha-icono, .hoy-retos-anillo) { grid-column: 2; align-self: start; margin: 0; color: var(--text-mid); font-size: 14px; }
+html.en-app .hoy-ficha::after {
+  grid-row: 1 / 3;
+  grid-column: 3;
+  width: 8px;
+  height: 8px;
+  border: solid var(--text-dim);
+  border-width: 2px 2px 0 0;
+  content: '';
+  transform: rotate(45deg);
+}
+html.en-app .hoy-barra { display: none; }
+
+/* Una expansión abierta. */
+.app-lupa-set, html.en-app:not(.mc-set-abierta) .app-lupa-set { display: none; }
+html.en-app.mc-set-abierta .app-lupa-set { display: grid; order: 2; }
+html.en-app.mc-set-abierta .bm-cab-compartir { display: none; }
+html.en-app.mc-set-abierta .mc-album-barra { display: none; }
+html.en-app .nav-inner > #mcAlbumMenu { display: none; order: 3; position: relative; }
+html.en-app.mc-set-abierta .nav-inner > #mcAlbumMenu { display: block; }
+html.en-app #mcAlbumMenu > summary { width: 44px; height: 44px; border: 0; background: none; color: var(--text); }
+html.en-app #mcAlbumMenu > .mc-menu { right: 0; left: auto; max-height: 76vh; overflow-y: auto; }
+html.en-app.mc-set-abierta #mcArchivadorZona { display: flex; flex-direction: column; }
+html.en-app.mc-set-abierta #mcAlbumProgreso { order: -1; margin: 0 0 10px; }
+html.en-app.mc-set-abierta:not(.app-buscando) .mc-album-busca .mc-buscador { display: none; }
+html.en-app.mc-set-abierta .mc-fila-raya { display: none; }
+html.en-app .app-en-menu {
+  display: flex !important;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0 !important;
+  background: none !important;
+  color: var(--text) !important;
+  font: 500 15px/1.2 var(--font-body, inherit);
+  text-align: left;
+}
+html.en-app .app-en-menu .mc-chip-texto { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+html.en-app .app-en-menu.activo::after, html.en-app .app-en-menu[aria-pressed='true']::after { position: static; width: auto; height: auto; margin-left: auto; background: none; color: var(--acento); content: '✓'; }
+
+/* Álbumes. */
+html.en-app #mcAlbumesCab { display: none; }
+html.en-app.app-con-crear .app-escanear { display: none; }
+html.en-app.app-con-crear:has(.mc-pestanias) .app-crear { bottom: calc(var(--seguro-abajo) + 132px); }
+
+/* La ficha: «Tienes N» y añadir, siempre a mano abajo. */
+@media (max-width: 760px) {
+  html.en-app .mc-editor .mc-ficha-acciones {
+    position: sticky;
+    z-index: 4;
+    bottom: calc(var(--seguro-abajo, 0px) + 10px);
+    box-shadow: 0 12px 30px rgb(0 0 0 / 40%);
+  }
+}
+
+/* Un perfil: el banner llega hasta arriba y la barra flota encima. */
+html.en-app.app-flota .navbar { background: none; border-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.en-app.app-flota .navbar :is(.bm-cab-volver, .bm-cab-compartir, .app-barra-boton) {
+  background: color-mix(in srgb, var(--bg) 62%, transparent);
+  color: var(--text);
+}
+html.en-app.app-flota .navbar .app-barra-boton { margin-left: 8px; }
+html.en-app.app-flota .bm-cab-titulo { visibility: hidden; }
+html.en-app.app-flota.app-barra-llena .navbar {
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  backdrop-filter: blur(20px) saturate(1.6);
+}
+html.en-app.app-flota.app-barra-llena .bm-cab-titulo { visibility: visible; }
+html.en-app.app-flota #contenido#contenido { margin-top: calc(-69px - var(--sa-top, env(safe-area-inset-top, 0px))); padding-top: 0; }
+html.en-app .perfil-rejilla > .perfil-pestanas { top: calc(66px + var(--sa-top, env(safe-area-inset-top, 0px))); }
+html.en-app.app-flota .profile-hero-banner {
+  height: calc(var(--sa-top, env(safe-area-inset-top, 0px)) + 140px);
+  border-radius: 0;
+}
+html.en-app.app-flota .profile-hero { margin-top: 0; }
+html.en-app.app-flota :is(#btnEditBanner, #btnEditAvatar) { display: none; }
+html.en-app.app-flota .profile-hero-avatar-wrap { margin-top: -58px; }
+html.en-app.app-flota .profile-hero-avatar { width: 100px; height: 100px; font-size: 40px; }
+html.en-app.app-flota .perfil-nombre h1 { font-size: 26px; }
+html.en-app.app-flota .pest-ic { display: none; }
+html.en-app.app-flota .perfil-pestanas .tab-btn { min-height: 46px; font-size: 15px; font-weight: 600; }
+.app-editar-fotos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+/* Cambios, en una línea: las cifras primero y luego cómo te va. */
+html.en-app .perfil-trueque { display: flex; flex-direction: column; gap: 4px; padding: 0; border: 0; background: none; box-shadow: none; }
+html.en-app .pt-cab, html.en-app .pt-rep > .pt-accion { display: none; }
+html.en-app .pt-dabusca { display: flex; order: -1; }
+html.en-app .pt-cifra { flex: 1; display: grid; justify-items: center; gap: 0; padding: 8px 2px; border: 0; background: none; }
+html.en-app .pt-cifra b { font-size: 24px; }
+html.en-app .pt-cifra small { font-size: 14px; }
+html.en-app .pt-rep { padding: 0; border: 0; background: none; }

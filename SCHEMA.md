@@ -55247,6 +55247,13 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1632 — Inicio, Colección y perfil, en modo app
+
+- `pd-app-suben` (localStorage): `{ de, en, cartas: [{ pct, ficha }] }`. Solo lo escribe la app, con tu colección; Inicio
+  lo enseña si `de` eres tú y tiene menos de 8 días. Se entera por `storage` cuando el Panel lo cambia en su pestaña.
+- `montarExpansion` MUDA los botones (#mcVistaVariantes, #mcAlbumVista, #mcMarcarAbrir y el menú), no los copia.
+- Con un MutationObserver de clases, `ponerClase`: `classList.add/remove` avisa aunque no cambie nada, y era un bucle.
+
 ## Tanda 1631 — Más app y menos web: la base
 
 - `PANTALLAS` (app-pantallas.js): por página, `crear`, `barra`, `lupa` y `fuera`. Se copian solo si el botón

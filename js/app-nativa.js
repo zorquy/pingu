@@ -244,7 +244,11 @@ function montarBarraDeArriba(win) {
 // si se había llegado desde ahí. Sin burbuja, el de la sección.
 export function tituloDeSeccion(doc = document) {
   const parte = doc.querySelector('.bm-burbuja [aria-current="page"], .mc-pestanias .mc-pestania.activa, .mc-pestanias [aria-current="page"]')
-  const suyo = (parte?.getAttribute('title') || parte?.textContent || '').replace(/\s+/g, ' ').trim()
+  // Una pestaña de Mi colección lleva dos rótulos (el largo del PC y el corto): el corto.
+  const rotulo = parte?.querySelector('.mc-texto-corto, .bm-texto') || parte?.querySelector('span')
+  const suyo = (parte?.getAttribute('title') || rotulo?.textContent || parte?.textContent || '').replace(/\s+/g, ' ').trim()
+  // En Inicio, tu nombre: «Buenos días, PINGU» se queda en «Hola, PINGU» (1632).
+  if (suyo === 'Inicio') { const tu = doc.querySelector('.bienvenida strong')?.textContent.split(', ')[1]; if (tu) return `Hola, ${tu.trim()}` }
   if (suyo) return suyo
   const marcada = doc.querySelector('.bm > a[aria-current="page"]')
   return (marcada?.querySelector('.bm-texto, span')?.textContent || marcada?.textContent || '').replace(/\s+/g, ' ').trim()
@@ -280,7 +284,7 @@ function montarTituloGrande(win) {
         el = dentro
       }
       const x = el ? Math.round(el.getBoundingClientRect().left - grande.getBoundingClientRect().left) : -1
-      if (x >= 0 && x <= 40) grande.style.paddingLeft = `${x}px`
+      if (x >= 0 && x <= 24) grande.style.paddingLeft = `${x}px`
     }
     win.requestAnimationFrame(alinear)
     win.setTimeout(alinear, 900)

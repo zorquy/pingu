@@ -578,7 +578,7 @@ export function montarBarraMovil({ conSesion = false, doc = document, clave = cl
   // generador; sin él (una página vieja en caché), lo mismo que decide él.
   // En la app (1631), también lo tuyo (Avisos, Ajustes) y una sala del foro: la barra
   // lleva su nombre y por dónde volver.
-  const deLaApp = doc.documentElement.classList.contains('en-app') && (['avisos', 'ajustes'].includes(clave) || /^\/foro\/[^/]+/.test(window.location.pathname))
+  const deLaApp = doc.documentElement.classList.contains('en-app') && (['avisos', 'ajustes', 'perfil'].includes(clave) || /^\/foro\/[^/]+/.test(window.location.pathname))
   const esDetalle = detalle ?? (doc.documentElement.hasAttribute('data-detalle') || deLaApp || Boolean(seccion && !enLista && clave !== 'index'))
   if (esDetalle) montarCabeceraDetalle({ doc, win: window, seccion, conSesion })
   // Instalar en la pantalla de inicio (A1) y, ya instalada —sin barra del

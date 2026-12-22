@@ -506,6 +506,11 @@ async function pintarMovidas(version) {
         etiqueta: `${ctx.nombreDe(c)}: ${pct} esta semana, de ${euros(m.antes)} a ${euros(m.ahora)}`,
       })
     }
+    // En la app, Inicio enseña las que más suben (1632): se le dejan aquí, que ya
+    // están calculadas, en vez de pedir tu colección entera otra vez.
+    if (document.documentElement.classList.contains('en-app') && ctx.esMia && ctx.sesion) {
+      try { localStorage.setItem('pd-app-suben', JSON.stringify({ de: ctx.sesion.user.id, en: Date.now(), cartas: suben.filter((m) => m.pct > 0).slice(0, 6).map((m) => ({ pct: Math.round(m.pct), ficha: fichaDeTiraHtml({ carta: m.carta, nombre: ctx.nombreDe(m.carta), clase: 'sube', dato: '', cambio: '', etiqueta: '' }) })) })) } catch {}
+    }
     // Y «Ver todas» abre MOVIMIENTOS (1171), la lista entera por periodo.
     movidasHtml = vistazoHtml('Movimientos', 'movimientos', `<div class="mc-vistazo-cartas mc-movidas-tira">${masMovidas.map(ficha).join('')}</div>`)
       .replace('<section class="mc-vistazo">', '<section class="mc-vistazo" id="mcMovidas">')

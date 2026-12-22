@@ -308,7 +308,7 @@
   :is(.av-chips, .com-chips, .nv-filtros) {
     position: sticky;
     z-index: 3;
-    top: 70px;
+    top: calc(70px + var(--sa-top, env(safe-area-inset-top, 0px)));
     margin-inline: calc(var(--e-xl) * -1);
     padding: var(--e-sm) var(--e-xl);
     background: var(--bg);

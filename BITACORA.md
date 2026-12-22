@@ -4,6 +4,20 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-23 (870) — PINGU-Claude (1632 — Inicio, Colección y perfil, en modo app)
+
+**Hecho**: Inicio, Colección y perfil en modo app. Inicio: «Hola, PINGU», lo que vale tu colección sin caja, las que
+más suben (las deja apuntadas el Panel al calcularlas, sin pedir nada más), la campana y lo de hoy en una lista. Una
+expansión: su nombre, la lupa y los tres puntos en la barra (dentro, apilar, la vista y seleccionar), y las cartas
+empiezan antes. Álbumes: las cuatro partes de Cartas con su nombre y «Nuevo álbum» en el botón redondo. Perfil: el
+banner hasta arriba, la barra flotando y la foto y el banner desde Editar. La ficha: «Tienes N» siempre a mano
+abajo. En toda la web: los filtros pegados ya no se meten debajo de la barra en un móvil con muesca.
+
+**Ficheros**: js/app-pantallas.js, js/app-nativa.js, js/barra-movil.js, js/mi-coleccion/panel.js, css/app-nativa.css,
+css/movil.css, css/glosario.css. Prueba: 1632.
+
+**Pendiente**: 1633 a 1636.
+
 ## 2026-12-23 (869) — PINGU-Claude (1631 — Más app y menos web: la base)
 
 **Hecho**: la base de «más app y menos web» (propuesta aprobada: «dale con todo lo recomendado»). En la
