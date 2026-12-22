@@ -582,13 +582,33 @@ export async function pintarValorEnElTiempo() {
     graficaDibujada = true
     engancharRangosDelValor()
     // Y la lectura al pasar el dedo (653), sobre el lienzo recién pintado.
-    ctx.historico.grafica.engancharLectura(sitio.querySelector('.mc-valor-lienzo'))
+    ctx.historico.grafica.engancharLectura(sitio.querySelector('.mc-valor-lienzo'), document.documentElement.classList.contains('en-app') ? leerEnLaCifra : null)
     if (ctx.esMia) ctx.ponerLeyendaDeProductos?.()
     pintarCambioDelMes()
   } catch {
     $('mcCarteraGrafica')?.remove()
     if (ctx.esMia) ctx.ponerLeyendaDeProductos?.()
   }
+}
+
+// En la app, al pasar el dedo por la línea la cifra grande dice lo que valía ese día (1639).
+let cifraDeAhora = null
+function leerEnLaCifra(valor, dia) {
+  const cifra = document.querySelector('#mcValorCaja .mc-cartera-cifra')
+  const frase = document.querySelector('#mcCarteraGrafica .mc-valor-cambio')
+  if (!cifra || !frase || document.documentElement.classList.contains('mc-valor-oculto')) return
+  if (valor === null) {
+    if (cifraDeAhora) { cifra.innerHTML = cifraDeAhora.cifra; frase.innerHTML = cifraDeAhora.frase }
+    cifraDeAhora = null
+    $('mcValorCaja').classList.remove('app-leyendo')
+    return
+  }
+  cifraDeAhora ||= { cifra: cifra.innerHTML, frase: frase.innerHTML, dia: null }
+  if (cifraDeAhora.dia && cifraDeAhora.dia !== dia) navigator.vibrate?.(3)
+  cifraDeAhora.dia = dia
+  $('mcValorCaja').classList.add('app-leyendo')
+  cifra.textContent = ctx.eurosConMiles(valor)
+  frase.textContent = ctx.historico.grafica.fechaCorta(dia)
 }
 
 function engancharRangosDelValor() {

@@ -1,6 +1,7 @@
 import { supabase } from './supabase.js'
 import { esDelTCG } from './catalogo-series.js'
-import { detalleEnEspanol, IDIOMAS_DE_FICHA, faltanNombres, completarNombres, detalleDeCarta, urlDeCartaEnIdioma } from './carta-detalle.js'
+import { faltanNombres } from './carta-detalle.js'
+import { conDetalleDeTCGdex, conNombresDeTCGdex, versionesHtml, mencionesHtml } from './carta-otras.js'
 import { legalidadDeCarta, marcasLegales } from './carta-legalidad.js'
 import { logClientError } from './error-log.js'
 // El precio de Cardmarket y «Añadir a mi colección» (tanda 365).
@@ -12,15 +13,8 @@ import {
   candidatosDeRuta,
   clavesDeJuego,
   unirJuego,
-  esLaMismaCarta,
-  huellaDeCarta,
-  idiomaDeFicha,
   nucleoDeCarta,
-  rutaDeCarta,
   rutaDeColeccion,
-  urlDeImagen,
-  rarezaEs,
-  rarezaDeCarta,
   COLUMNAS_FICHA,
 } from './carta-nucleo.js'
 import { mercadoDeRuta, elegirCartaDeRuta } from './carta-ruta.js'
@@ -98,40 +92,6 @@ function ponerArteDeLaCarta() {
   img.addEventListener('load', poner)
 }
 
-async function conDetalleDeTCGdex(carta, idiomas = undefined) {
-  try {
-    const encontrado = await detalleEnEspanol(carta.id, async (url) => {
-      const res = await fetch(url, { headers: { Accept: 'application/json' } })
-      if (!res.ok) return null
-      return res.json()
-    }, idiomas)
-    if (!encontrado) return carta
-    const mezcla = { ...encontrado.fila, ...carta }
-    for (const [k, v] of Object.entries(encontrado.fila)) {
-      if (carta[k] === null || carta[k] === undefined) mezcla[k] = v
-    }
-    if (encontrado.nombre && encontrado.idioma !== 'en') mezcla.name_es = encontrado.nombre
-    mezcla.detalle_lang = encontrado.idioma
-    mezcla.detalle_at = carta.detalle_at || new Date().toISOString()
-    return mezcla
-  } catch {
-    return carta
-  }
-}
-
-async function conNombresDeTCGdex(carta) {
-  try {
-    const res = await fetch(urlDeCartaEnIdioma(carta.id, 'en'), { headers: { Accept: 'application/json' } })
-    if (!res.ok) return carta
-    const otra = detalleDeCarta(await res.json())
-    const lista = completarNombres(carta, otra)
-    // Si el inglés tampoco los tiene, la misma carta: así no se repinta para nada.
-    return lista.attacks === carta.attacks && lista.abilities === carta.abilities ? carta : lista
-  } catch {
-    return carta
-  }
-}
-
 function pintar(carta, set, play = null, legalidad = null, repintarIgual = false) {
   // Para «Lo último que has visto» de /buscar (1504).
   apuntarVisto({ tipo: 'carta', id: carta.id })
@@ -160,105 +120,19 @@ function avisarDeTiposSinTraducir() {
   }
 }
 
-const CANDIDATAS_QUE_SE_COMPLETAN = 8
-
-function porCercania(carta) {
-  return (a, b) => Number(b.set_id === carta.set_id) - Number(a.set_id === carta.set_id)
-}
-
-async function conTextoDeReglas(candidatas, carta) {
-  const faltan = candidatas
-    .filter((v) => !Array.isArray(v.attacks) || !v.attacks.length)
-    .sort(porCercania(carta))
-    .slice(0, CANDIDATAS_QUE_SE_COMPLETAN)
-  if (!faltan.length) return candidatas
-
-  const idiomas = [...new Set([idiomaDeFicha(carta), ...IDIOMAS_DE_FICHA])]
-  const completadas = new Map()
-  await Promise.all(
-    faltan.map(async (v) => {
-      const completa = await conDetalleDeTCGdex(v, idiomas)
-      if (completa !== v) completadas.set(v.id, completa)
-    })
-  )
-  return candidatas.map((v) => completadas.get(v.id) || v)
-}
-
-async function versiones(carta) {
-  if (!huellaDeCarta(carta)) return
-
-  const { data, error } = await supabase
-    .from('tcg_cards')
-    .select('id,market,name,name_es,name_en,local_id,image_path,image_scrydex,image_tcggo,rarity,rarity_en,set_id,category,hp,stage,types,attacks,detalle_lang,tcg_sets(name,name_en,serie_id,serie_name_en)')
-    .eq('market', mercado)
-    .eq('name', carta.name)
-    .neq('id', carta.id)
-    .limit(60)
-  if (error || !data?.length) return
-
-  const candidatas = data.filter((v) => esDelTCG({ id: v.set_id, serie_id: v.tcg_sets?.serie_id }))
-
-  const mismas = (await conTextoDeReglas(candidatas, carta))
-    .filter((v) => esLaMismaCarta(carta, v))
-    .slice(0, 12)
-  if (!mismas.length) return
-
+// Cuáles de las otras versiones tienes o quieres (943).
+const versiones = async (carta) => {
+  const html = await versionesHtml(carta, mercado)
   const caja = $('listaVersiones')
-  if (!caja) return
-  caja.innerHTML = mismas
-    .map((v) => {
-      const img = urlDeImagen(v.image_path, 'low', mercado)
-      const pie = [v.local_id, rarezaDeCarta(v)].filter(Boolean).join(' · ')
-      return (
-        `<a class="carta-version" href="${escapeHtml(rutaDeCarta(v))}" data-marca-carta="${escapeHtml(v.id)}">` +
-        (img
-          ? `<img src="${escapeHtml(img)}" alt="" width="245" height="337" loading="lazy" decoding="async">`
-          : '<span class="carta-version-vacia"></span>') +
-        `<span class="carta-version-pie">${escapeHtml(pie)}</span>` +
-        `<span class="carta-version-set">${escapeHtml(nombreDeSet(v.tcg_sets))}</span>` +
-        '</a>'
-      )
-    })
-    .join('')
+  if (!html || !caja) return
+  caja.innerHTML = html
   $('cartaVersiones')?.classList.remove('hidden')
-  // Cuáles de las otras versiones tienes o quieres (943).
   import('./marcas-carta.js').then((m) => m.marcarCartas(caja)).catch(() => {})
 }
-
-const LETRAS_MINIMAS_PARA_BUSCAR = 4
-
-async function menciones(carta) {
-  const nombre = String(nombreDeCarta(carta) || '').trim()
-  if (nombre.length < LETRAS_MINIMAS_PARA_BUSCAR) return
-
-  const [guias, temas] = await Promise.all([
-    supabase
-      .from('guides')
-      .select('slug,title')
-      .not('published_at', 'is', null)
-      .ilike('search_content', `%${nombre}%`)
-      .limit(4),
-    supabase
-      .from('forum_threads')
-      .select('id,title')
-      .ilike('title', `%${nombre}%`)
-      .limit(4),
-  ])
-
-  const filas = [
-    ...(guias.data || []).map((g) => ({ url: `/guia?slug=${encodeURIComponent(g.slug)}`, titulo: g.title, donde: 'Guía' })),
-    ...(temas.data || []).map((t) => ({ url: `/tema/${encodeURIComponent(t.id)}`, titulo: t.title, donde: 'Foro' })),
-  ]
-  if (!filas.length) return
-
-  $('listaMenciones').innerHTML = filas
-    .map(
-      (f) =>
-        `<li><a href="${escapeHtml(f.url)}">` +
-        `<span class="mencion-donde">${escapeHtml(f.donde)}</span>` +
-        `<span class="mencion-titulo">${escapeHtml(f.titulo)}</span></a></li>`
-    )
-    .join('')
+const menciones = async (carta) => {
+  const html = await mencionesHtml(carta)
+  if (!html) return
+  $('listaMenciones').innerHTML = html
   $('cartaMenciones')?.classList.remove('hidden')
 }
 

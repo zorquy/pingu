@@ -720,3 +720,6 @@
   NOMBRES, cuatro como mucho; Inicio no lleva, y lo que no cabe se abre encima (`SIN_BURBUJA` en js/barra-movil.js).
   (19, 1638) Entre las partes de una sección se desliza (js/app-deslizar.js): lo que tenga su propio gesto de lado y
   no sea una fila que rueda lleva `data-sin-deslizar`.
+  (20, 1639) UNA FICHA POR CARTA en la app: la hoja de Mi colección (js/app-ficha.js le MUDA los botones al pie y
+  le trae los ataques y las otras versiones de js/carta-otras.js) y /carta, que se ven igual. Lo nuevo de una
+  carta va en las dos. Fuera de Mi colección, tocar una carta la abre encima (`abrirCartaDeEnlace` contesta false).

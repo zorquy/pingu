@@ -55247,6 +55247,14 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1639 — Una sola ficha por carta, la expansión con su color y la gráfica del Panel
+
+`js/carta-otras.js` sale de js/carta.js (detalle de TCGdex, otras versiones y menciones, en HTML) para que lo usen /carta y
+la hoja. `js/app-ficha.js`: `montarHoja` muda `#mcEdAcciones`, `#mcEdQuiero` y `#mcEdDoy` a `.app-ficha-pie` (pegado
+abajo) y rellena `.app-ficha-mas` cuando cambia el `href` de `#mcEdFicha`; `montarPagina` quita las pestañas de
+js/carta-movil.js (`data-pestana="todo"`). El color del fondo es la propia foto (o el logo) desenfocada, sin calcular
+nada. `engancharLectura(lienzo, alLeer)` avisa del valor bajo el dedo. Prueba: `test-tanda-1639.mjs`.
+
 ## Tanda 1638 — La regla de la app, la burbuja con nombres y deslizar entre partes
 
 `css/app-nativa.css` cambia en `html.en-app` las variables de letra (`--t-*`), radio y `--e-xl`, así que llega a todas las

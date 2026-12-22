@@ -166,6 +166,8 @@ export function montarPantalla(win) {
   }
   // Una expansión abierta (1632): su nombre, la lupa y los tres puntos en la barra.
   if (doc.getElementById('mcArchivadorZona')) montarExpansion(win, nombrar)
+  // Una sola ficha por carta (1639).
+  if (doc.getElementById('mcEditor') || clave === 'carta') import('./app-ficha.js').then((m) => m.montarFicha(win)).catch(() => {})
   if (clave === 'mensajes') montarMensajes(win)
   if (clave === 'avisos') import('./app-avisos.js').then((m) => m.montarAvisosDeLaApp(win)).catch(() => {})
   if (clave === 'index') montarInicio(win)
@@ -202,7 +204,31 @@ function montarExpansion(win, nombrar) {
     if (b) { b.classList.add('app-en-menu'); menu.append(b) }
   }
   menu.addEventListener('click', (e) => { if (e.target.closest('.app-en-menu')) menu.parentElement.open = false })
-  new win.MutationObserver(() => { nombrar(); if (!raiz.classList.contains('mc-set-abierta')) ponerClase(raiz, 'app-buscando', false) }).observe(raiz, { attributes: true, attributeFilter: ['class'] })
+  // Todas, las que tienes y las que te faltan, a la vista (1639): pulsan las de la hoja.
+  const filtros = doc.getElementById('mcAlbumFiltros')
+  if (filtros) {
+    const rapidos = doc.createElement('span')
+    rapidos.className = 'app-rapidos'
+    const de = [['mcAlbumTodas', 'Todas'], ['mcAlbumSoloTengo', 'Tengo'], ['mcAlbumSoloFaltan', 'Me faltan']].map(([id, texto]) => [doc.getElementById(id), texto]).filter(([o]) => o)
+    for (const [o, texto] of de) {
+      const b = doc.createElement('button')
+      b.type = 'button'
+      b.className = 'mc-boton-filtro'
+      b.textContent = texto
+      const copiar = () => { const puesto = o.getAttribute('aria-pressed') === 'true'; b.setAttribute('aria-pressed', String(puesto)); b.classList.toggle('puesto', puesto); b.hidden = Boolean(o.closest('.hidden')) }
+      b.addEventListener('click', () => o.click())
+      new win.MutationObserver(copiar).observe(o, { attributes: true, attributeFilter: ['aria-pressed'] })
+      new win.MutationObserver(copiar).observe(o.closest('[data-hoja]') || o, { attributes: true, attributeFilter: ['class'] })
+      copiar()
+      rapidos.append(b)
+    }
+    filtros.append(rapidos)
+  }
+  // El nombre sube a la barra cuando el logo ya no se ve.
+  const mirar = () => ponerClase(raiz, 'app-set-bajado', win.scrollY > 90)
+  win.addEventListener('scroll', mirar, { passive: true })
+  mirar()
+  new win.MutationObserver(() => { nombrar(); mirar(); if (!raiz.classList.contains('mc-set-abierta')) ponerClase(raiz, 'app-buscando', false) }).observe(raiz, { attributes: true, attributeFilter: ['class'] })
   new win.MutationObserver(nombrar).observe(doc.querySelector('.mc-album-nombre') || menu, { childList: true, subtree: true, characterData: true })
 }
 

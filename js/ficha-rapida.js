@@ -88,6 +88,8 @@ let turno = 0
 export async function abrirCartaDeEnlace(url, { luego = null } = {}) {
   const cual = cartaDeDireccion(url)
   if (!cual) return false
+  // En la app, la ficha es una sola y va a pantalla completa (1639): quien llama navega.
+  if (!luego && document.documentElement.classList.contains('en-app') && typeof window.pokedocAbrirCarta !== 'function') return false
   const mio = ++turno
   const carta = await pedirCarta(cual).catch(() => null)
   if (mio !== turno) return true

@@ -4,6 +4,20 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-23 (876) — PINGU-Claude (1639 — Una sola ficha por carta, la expansión con su color y la gráfica del Panel)
+
+**Hecho (solo en la app; la web, igual)**: una sola ficha por carta. La hoja de Mi colección y /carta se ven igual: la
+carta sobre su color, el nombre y el precio en el centro, los demás idiomas en una fila, y «Tienes N», La quiero y La doy
+fijos abajo. Los ataques, la legalidad, las otras versiones y dónde se habla de ella salen en la misma hoja; ya no hay
+«Ficha completa». Una expansión se abre con su logo sobre sus colores, sin burbuja, y con «Filtrar · Todas · Tengo · Me
+faltan» (Filtrar abre la hoja entera; vale en todas las listas de cartas). En el Panel, al pasar el dedo por la línea la
+cifra grande dice lo que valía ese día, y Expansiones y «Más» van en filas.
+
+**Ficheros**: css/app-nativa.css, js/app-ficha.js y js/carta-otras.js (nuevos), js/carta.js, js/app.js, js/ficha-rapida.js,
+js/app-pantallas.js, js/mi-coleccion/panel.js, grafica-valor.js y fila-filtros.js.
+
+**En curso**: 1640 (Inicio y Comunidad), 1641 (Aprender y Jugar) y 1642 (remates).
+
 ## 2026-12-23 (875) — PINGU-Claude (1638 — La regla de la app, la burbuja con nombres y deslizar entre partes)
 
 **Hecho (solo en la app; la web, igual)**: la primera de las cinco tandas de «Pulir la app». Una sola regla para todas las

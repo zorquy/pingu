@@ -207,7 +207,9 @@ export function graficaHtml(filas, { ahora = null, rango = RANGO_POR_DEFECTO, no
     `
 }
 
-export function engancharLectura(lienzo) {
+// `alLeer(valor, dia)` al pasar el dedo y `alLeer(null)` al soltar: en la app la cifra grande
+// del Panel es la que cambia (1639), en vez de un globo sobre la línea.
+export function engancharLectura(lienzo, alLeer = null) {
   if (!lienzo || lienzo.dataset.lectura) return
   let puntos = []
   try { puntos = JSON.parse(lienzo.dataset.puntos || '[]') } catch { puntos = [] }
@@ -232,10 +234,12 @@ export function engancharLectura(lienzo) {
     lectura.classList.toggle('a-la-izquierda', px > 60)
     globo.innerHTML = `<b>${escapeHtml(euros(valor))}</b> ${escapeHtml(fechaCorta(dia))}`
     lectura.hidden = false
+    alLeer?.(valor, dia)
   }
-  const soltar = () => { lectura.hidden = true }
+  const soltar = () => { if (lectura.hidden) return; lectura.hidden = true; alLeer?.(null) }
   lienzo.addEventListener('pointermove', leer)
   lienzo.addEventListener('pointerdown', leer)
+  if (alLeer) lienzo.addEventListener('pointerup', soltar)
   lienzo.addEventListener('pointerleave', soltar)
   lienzo.addEventListener('pointercancel', soltar)
 }

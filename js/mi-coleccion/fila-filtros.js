@@ -1,4 +1,4 @@
-import { icons } from '../icons.js'
+import { icons, icon } from '../icons.js'
 import { escapeHtml } from '../html.js'
 import { vestirHoja } from './iconos-filtro.js'
 
@@ -124,8 +124,10 @@ export function montarFilaDeFiltros({ caja, panel, botones, rotuloDeOrden = null
   if (!caja || !panel) return { actualizar() {} }
   if (caja.__fila) return caja.__fila
   const hoja = hojaDe(panel)
+  // En la app (1639), un botón que abre la hoja entera en vez de seis que ruedan de lado.
+  const enApp = document.documentElement.classList.contains('en-app')
 
-  caja.innerHTML = botones
+  caja.innerHTML = (enApp ? `<button type="button" class="mc-boton-filtro mc-boton-todo" data-todo aria-haspopup="dialog"><span class="mc-boton-ico">${icon('<path d="M4 7h9M19 7h1M4 17h1M11 17h9"></path><circle cx="16" cy="7" r="3"></circle><circle cx="8" cy="17" r="3"></circle>', 17)}</span><span class="mc-boton-txt">Filtrar</span><b class="mc-boton-cuenta" hidden></b></button>` : '') + botones
     .map((id) => {
       const b = BOTONES_DE_FILTRO[id]
       const icono = id === 'orden' ? `<span class="mc-boton-ico" data-flecha>${FLECHA.desc}</span>` : `<span class="mc-boton-ico">${icons[b.icono]?.(15) || ''}</span>`
@@ -158,6 +160,13 @@ export function montarFilaDeFiltros({ caja, panel, botones, rotuloDeOrden = null
       chip.classList.toggle('mc-boton-puesto', n > 0)
       chip.setAttribute('aria-label', n ? `${BOTONES_DE_FILTRO[id].texto}: ${n} puesto${n === 1 ? '' : 's'}` : BOTONES_DE_FILTRO[id].texto)
     }
+    const todo = caja.querySelector('[data-todo]')
+    if (todo) {
+      todo.querySelector('b').textContent = total ? String(total) : ''
+      todo.querySelector('b').hidden = !total
+      todo.classList.toggle('mc-boton-puesto', total > 0)
+      todo.setAttribute('aria-label', total ? `Filtrar: ${total} puesto${total === 1 ? '' : 's'}` : 'Filtrar')
+    }
     const quitar = caja.querySelector('[data-limpiar]')
     if (quitar) {
       const escrito = Boolean(buscador?.value.trim())
@@ -172,6 +181,12 @@ export function montarFilaDeFiltros({ caja, panel, botones, rotuloDeOrden = null
       if (typeof limpiar === 'function') limpiar()
       else panel.querySelector('.mc-panel-limpiar')?.click()
       return requestAnimationFrame(hoja.actualizarTodas)
+    }
+    if (e.target.closest('[data-todo]')) {
+      if (panel.open) panel.close()
+      preparar?.()
+      vestirHoja(panel)
+      return panel.showModal()
     }
     const chip = e.target.closest('[data-boton]')
     if (!chip) return

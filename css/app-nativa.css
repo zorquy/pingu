@@ -556,7 +556,6 @@ html.en-app .hoy-barra { display: none; }
 .app-lupa-set, html.en-app:not(.mc-set-abierta) .app-lupa-set { display: none; }
 html.en-app.mc-set-abierta .app-lupa-set { display: grid; order: 2; }
 html.en-app.mc-set-abierta .bm-cab-compartir { display: none; }
-html.en-app.mc-set-abierta .mc-album-barra { display: none; }
 html.en-app .nav-inner > #mcAlbumMenu { display: none; order: 3; position: relative; }
 html.en-app.mc-set-abierta .nav-inner > #mcAlbumMenu { display: block; }
 html.en-app #mcAlbumMenu > summary { width: 44px; height: 44px; border: 0; background: none; color: var(--text); }
@@ -1011,3 +1010,164 @@ html.en-app.app-bajando .app-crear { bottom: calc(72px + var(--seguro-abajo) + 1
    o la página se arrastraba 8 px de lado (Guías, Foro, Gente, Tiendas, el Panel y Novedades). */
 html.en-app main { --e-xl: var(--m); touch-action: pan-y; }
 html.en-app .nav-user-dropdown .tu-lista { max-height: none; }
+
+/* ══ 1639: COLECCIÓN Y LA CARTA ══ */
+/* Una sola ficha: la hoja de Mi colección (#mcEditor) y /carta se ven igual. La carta sobre
+   su color, el nombre y el precio en el centro, todo hacia abajo y los botones fijos. */
+@media (max-width: 760px) {
+  html.en-app #mcEditor[open] { padding-inline: var(--m); padding-bottom: 0; overflow-x: hidden; }
+  html.en-app .mc-editor .mc-ficha { position: relative; padding-top: 0; }
+  html.en-app .mc-editor .mc-ficha-carta { position: static; max-width: min(276px, calc(50vh * 245 / 342)); margin-inline: auto; }
+  html.en-app .mc-editor .mc-ficha-fondo {
+    position: absolute;
+    z-index: 0;
+    inset: -140px calc(-1 * var(--m)) auto;
+    display: block;
+    height: 660px;
+    background: center 24% / cover no-repeat;
+    filter: blur(46px) saturate(1.5);
+    opacity: 0.62;
+    -webkit-mask-image: linear-gradient(#000 45%, transparent);
+    mask-image: linear-gradient(#000 45%, transparent);
+    pointer-events: none;
+  }
+  html.en-app .mc-editor :is(.mc-editor-foto, .mc-ficha-datos, .app-ficha-pie) { position: relative; z-index: 1; }
+  html.en-app .mc-editor .mc-ficha-mando { z-index: 5; }
+  html.en-app .mc-editor .mc-ficha-cabecera { order: 0; padding-top: 4px; }
+  html.en-app .mc-editor .mc-ficha-cabecera h2 { font: 700 var(--t-2xl)/1.15 var(--font-display, inherit); }
+  html.en-app .mc-editor .mc-ficha-set a { color: var(--text-mid); text-decoration: none; }
+  html.en-app .mc-editor .mc-ficha-datos > #mcEdPrecioSeccion { order: 1; margin: 0; }
+  html.en-app .mc-editor .mc-ficha-datos > :is(#mcEdVersion, #mcEdVersiones, #mcEdDeseos) { order: 2; }
+  html.en-app .mc-editor .mc-ficha-datos > #mcEdCopiaBloque { order: 3; }
+  html.en-app .mc-editor .mc-ficha-datos > :is(#mcEdAlbumes, #mcEdEntrarBloque) { order: 4; }
+  html.en-app .mc-editor .mc-ficha-datos > .app-ficha-mas { order: 5; }
+  html.en-app .mc-editor .mc-ficha-datos > :has(> #mcEdTabla) { order: 6; }
+  html.en-app .mc-editor .mc-ficha-datos > :is(#mcEdQuienBloque, #mcEdTiendas) { order: 7; }
+  html.en-app .mc-editor .mc-ficha-datos > #mcEdFicha { display: none; }
+  html.en-app .mc-editor #mcEdPrecioSeccion > h3 { display: none; }
+  html.en-app .mc-editor .mc-ficha-mini { justify-content: center; text-align: center; }
+  html.en-app .mc-editor .mc-ficha-bloque > h3,
+  html.en-app .app-ficha-mas :is(h2, h3) { margin: 18px 0 8px; color: var(--text); font: 700 1.25rem/1.2 var(--font-display, inherit); }
+  html.en-app .mc-editor .carta-historial { margin-inline: calc(-1 * var(--m)); }
+}
+/* El precio: el tuyo en grande y en el centro; los demás idiomas, en una fila a partes iguales. */
+html.en-app :is(#mcEdPrecioBloque, #cmPrecios) .pv.pv-con-tarjetas .pv-tarjetas { display: flex; flex-wrap: wrap; gap: 0; padding: 0; border: 0; border-radius: 0; background: none; }
+html.en-app :is(#mcEdPrecioBloque, #cmPrecios) .pv.pv-con-tarjetas .pv-tarjeta { display: grid; flex: 1 1 0; justify-items: center; gap: 2px; min-width: 0; padding: 10px 4px; border: 0; border-radius: 0; background: color-mix(in srgb, var(--text) 7%, transparent); text-align: center; }
+html.en-app :is(#mcEdPrecioBloque, #cmPrecios) .pv.pv-con-tarjetas .pv-tarjeta-tuya { flex: 0 0 100%; padding: 8px 0 16px; background: none; }
+html.en-app :is(#mcEdPrecioBloque, #cmPrecios) .pv-tarjeta-tuya .pv-cifra { order: -1; font: 700 var(--t-3xl)/1.1 var(--font-display, inherit); letter-spacing: -0.02em; }
+html.en-app :is(#mcEdPrecioBloque, #cmPrecios) .pv-tarjeta-tuya :is(.pv-chapa-tuya, .pv-t-cab) { display: none; }
+html.en-app :is(#mcEdPrecioBloque, #cmPrecios) .pv-tarjeta-tuya .pv-de { color: var(--text-mid); font-size: 14px; }
+html.en-app :is(#mcEdPrecioBloque, #cmPrecios) .pv-tarjeta-tuya + .pv-tarjeta { border-radius: 16px 0 0 16px; }
+html.en-app :is(#mcEdPrecioBloque, #cmPrecios) .pv-tarjeta:last-child:not(.pv-tarjeta-tuya) { border-radius: 0 16px 16px 0; }
+html.en-app :is(#mcEdPrecioBloque, #cmPrecios) .pv-tarjeta-tuya + .pv-tarjeta:last-child { border-radius: 16px; }
+html.en-app :is(#mcEdPrecioBloque, #cmPrecios) .pv-tarjeta:not(.pv-tarjeta-tuya) + .pv-tarjeta { box-shadow: inset 1px 0 var(--border); }
+html.en-app :is(#mcEdPrecioBloque, #cmPrecios) .pv-t-cifra { font-size: 16px; font-weight: 600; }
+
+/* Los botones, fijos abajo: cuántas tienes, la quiero y la doy. */
+html.en-app .app-ficha-pie {
+  position: sticky !important;
+  z-index: 4 !important;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 20px calc(-1 * var(--m)) 0;
+  padding: 22px var(--m) calc(var(--seguro-abajo, 0px) + 12px);
+  background: linear-gradient(transparent, var(--bg) 34%);
+}
+html.en-app .app-ficha-pie #mcEdAcciones { position: static; flex: 1; width: auto; margin: 0; box-shadow: none; }
+html.en-app .app-ficha-pie .mc-ficha-redondo { flex: none; width: 52px; height: 52px; border: 0; border-radius: 50%; background: var(--white); box-shadow: none; }
+html.en-app #mcEditor > form { min-height: 100%; }
+
+/* /carta: lo mismo, sin pestañas. */
+html.en-app.ficha-movil .carta-pestanas { display: none; }
+html.en-app.ficha-movil .carta-cabecera { text-align: center; }
+html.en-app.ficha-movil .carta-cabecera h1 { font: 700 var(--t-2xl)/1.15 var(--font-display, inherit); }
+html.en-app.ficha-movil .carta-precio-corto,
+html.en-app.ficha-movil .carta-anadir-otra { display: none; }
+html.en-app.ficha-movil main { position: relative; display: flex; flex-direction: column; isolation: isolate; padding-bottom: calc(120px + var(--seguro-abajo, 0px)); }
+html.en-app.ficha-movil :is(.carta-articulo, .carta-cuerpo) { display: contents; }
+html.en-app.ficha-movil .carta-articulo::before { top: calc(-1 * var(--e-xl)); height: 620px; opacity: 0.62; }
+html.en-app.ficha-movil .carta-scan { order: 0; margin-top: 18px; }
+html.en-app.ficha-movil .carta-cabecera { order: 1; }
+html.en-app.ficha-movil #cartaMercado:not(.hidden) { order: 2; display: block !important; margin: 0 !important; }
+html.en-app.ficha-movil .carta-datos { order: 3; display: block !important; margin-top: 12px; }
+html.en-app.ficha-movil #cartaVersiones:not(.hidden) { order: 4; display: block !important; }
+html.en-app.ficha-movil #cartaMenciones:not(.hidden) { order: 5; display: block !important; }
+html.en-app.ficha-movil .carta-mercado { display: flex !important; flex-flow: row wrap; justify-content: center; gap: 0 8px; padding: 0; border: 0; background: none; box-shadow: none; }
+html.en-app.ficha-movil .carta-mercado > :is(#cmPrecios, #cmHistorial, #cmCambios, .carta-mercado-aviso) { flex: 0 0 100%; text-align: center; }
+html.en-app.ficha-movil .carta-mercado > :is(#cmHistorial, #cmCambios) { text-align: left; }
+html.en-app.ficha-movil .carta-mercado > :is(#cmComparar, #cmAlbumes, .carta-mercado-pie) { width: auto; margin: 6px 0 0; }
+html.en-app.ficha-movil .carta-mercado .carta-historial { margin-inline: calc(-1 * var(--m)); flex-basis: calc(100% + 2 * var(--m)); }
+html.en-app.ficha-movil .carta-scan .carta-acciones { right: 0; bottom: 0; left: 0; gap: 8px; margin: 0; padding: 22px var(--m) calc(var(--seguro-abajo, 0px) + 12px); border: 0; border-radius: 0; background: linear-gradient(transparent, var(--bg) 34%); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.en-app.ficha-movil .carta-acciones .carta-pasos { border-radius: 30px; background: var(--white); }
+html.en-app.ficha-movil .carta-acciones .carta-redondos { gap: 8px; }
+html.en-app.ficha-movil .carta-acciones .mc-ficha-redondo { width: 52px; height: 52px; border: 0; background: var(--white); }
+html.en-app.ficha-movil :is(#cartaVersiones, #cartaMenciones) > .section-title { position: static; width: auto; height: auto; overflow: visible; clip-path: none; font: 700 1.25rem/1.2 var(--font-display, inherit); }
+/* Los datos de la carta, en líneas y sin caja; los ataques, igual en las dos. */
+html.en-app :is(.carta-ficha, .carta-combate) { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+html.en-app .carta-datos .carta-ataques > h2 { margin: 18px 0 4px; font: 700 1.25rem/1.2 var(--font-display, inherit); }
+html.en-app .carta-datos .carta-movs { padding: 0; }
+html.en-app .carta-datos .carta-mov { padding: 12px 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: none; }
+html.en-app .carta-datos .carta-mov:last-child { border-bottom: 0; }
+html.en-app .carta-legal { padding: 12px 14px; border: 0; border-radius: 16px; background: color-mix(in srgb, var(--text) 6%, transparent); }
+html.en-app .app-ficha-versiones .carta-versiones { display: flex; gap: 12px; margin-inline: calc(-1 * var(--m)); padding: 0 var(--m); overflow-x: auto; scrollbar-width: none; }
+html.en-app .app-ficha-versiones .carta-version { flex: 0 0 112px; }
+
+/* EL PANEL: la cifra manda y la línea llega de borde a borde. */
+html.en-app .mc-cartera-etiqueta { color: var(--text-mid); font: 500 14px/1.3 var(--font-body, inherit); }
+html.en-app .mc-cartera .mc-valor-lienzo { touch-action: pan-y; }
+html.en-app .mc-valor-rangos { display: flex; justify-content: space-between; gap: 0; }
+html.en-app .mc-valor-rango { flex: 0 1 auto; min-width: 54px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 22px; background: none; color: var(--text-mid); font: 600 14px/1 var(--font-body, inherit); box-shadow: none; }
+html.en-app .mc-valor-rango.activo { background: var(--white); color: var(--text); }
+html.en-app .mc-valor-lectura-globo { display: none; }
+html.en-app .mc-cartera .mc-valor-cambio { padding: 0; background: none; }
+/* Expansiones y «Más»: filas, no fichas. */
+html.en-app #mcVistazoSets .mc-set-filas { display: block; margin: 0; padding: 0; overflow: visible; }
+html.en-app #mcMas .mc-acciones-rejilla { display: block; }
+html.en-app #mcMas .mc-accion-loseta { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 14px; width: 100%; min-height: 52px; padding: 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: none; box-shadow: none; color: var(--text); font: 500 16px/1.2 var(--font-body, inherit); text-align: left; }
+html.en-app #mcMas .mc-accion-loseta:last-child { border-bottom: 0; }
+html.en-app #mcMas .mc-accion-icono { width: 24px; height: 24px; background: none; color: var(--text-mid); }
+html.en-app #mcVistazoSets .mc-set-fila { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto !important; grid-template-areas: none !important; align-items: center; gap: 14px; width: 100%; min-height: 72px; margin: 0; padding: 8px 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: none; box-shadow: none; }
+html.en-app #mcVistazoSets .mc-set-fila:nth-child(n) { display: grid; }
+html.en-app #mcVistazoSets .mc-set-fila:last-child { border-bottom: 0; }
+html.en-app #mcVistazoSets .mc-set-fila-logo { display: grid; place-items: center; width: 72px; height: 44px; margin: 0; }
+html.en-app #mcVistazoSets .mc-set-fila > * { grid-area: auto !important; }
+html.en-app #mcVistazoSets .mc-set-fila-logo img { width: auto; max-width: 100%; height: auto; max-height: 44px; object-fit: contain; }
+html.en-app #mcVistazoSets .mc-set-fila-nombre { display: grid; gap: 7px; min-width: 0; text-align: left; }
+html.en-app #mcVistazoSets .mc-set-fila-nombre b { overflow: hidden; font: 600 16px/1.25 var(--font-body, inherit); text-overflow: ellipsis; white-space: nowrap; }
+html.en-app #mcVistazoSets .mc-set-fila .mc-barra { display: block; }
+html.en-app #mcVistazoSets .mc-set-fila::before, html.en-app #mcVistazoSets .mc-set-fila::after, html.en-app #mcVistazoSets .mc-set-fila em::before { content: none; }
+html.en-app #mcVistazoSets .mc-set-fila em { color: var(--text-mid); font: 500 14px/1 var(--font-body, inherit); }
+
+/* UNA EXPANSIÓN: su logo sobre sus colores, por detrás de la barra. */
+html.en-app.mc-set-abierta #mcArchivadorZona { position: relative; isolation: isolate; }
+html.en-app.mc-set-abierta .mc-album-barra { order: -2; position: static; display: block; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+html.en-app.mc-set-abierta .mc-album-barra :is(.mc-album-migas, .mc-album-nombre-texto) { display: none; }
+html.en-app.mc-set-abierta .mc-album-nombre { display: flex; justify-content: center; position: static; min-height: 0; padding: 0; }
+html.en-app.mc-set-abierta .mc-album-logo { display: block; padding: 4px 0 18px; }
+html.en-app.mc-set-abierta .mc-album-logo.hidden { display: none; }
+html.en-app.mc-set-abierta .mc-album-logo img { width: auto; max-width: 230px; height: auto; max-height: 82px; filter: drop-shadow(0 4px 14px rgb(0 0 0 / 35%)); }
+html.en-app.mc-set-abierta .mc-album-fondo { position: absolute; z-index: -1; inset: -180px calc(-1 * var(--m)) auto; display: block; height: 380px; -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
+html.en-app.mc-set-abierta .mc-album-fondo img { top: 50%; left: 50%; width: 620px; max-width: none; height: auto; opacity: 0.6; filter: blur(48px) saturate(1.7); transform: translate(-50%, -30%); }
+html.en-app.mc-set-abierta .bm-cab-titulo { opacity: 0; transition: opacity 0.18s; }
+html.en-app.mc-set-abierta:is(.app-set-bajado, :not(:has(.mc-album-barra.con-logo))) .bm-cab-titulo { opacity: 1; }
+html.en-app.mc-set-abierta:not(.app-set-bajado) .navbar { border-color: transparent; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.en-app.mc-set-abierta :is(.mc-pestanias, .bm-burbuja) { display: none; }
+/* «Filtrar» y el orden; el resto, en la hoja. */
+html.en-app .mc-botones-filtro > [data-boton]:not([data-boton='orden']) { display: none; }
+html.en-app .mc-boton-filtro { min-height: 38px; padding: 0 14px; border: 0; border-radius: 19px; background: var(--white); color: var(--text); font: 600 14px/1 var(--font-body, inherit); box-shadow: none; }
+html.en-app .mc-boton-filtro .mc-boton-ico { color: inherit; }
+html.en-app .mc-boton-filtro.puesto { background: var(--acento); color: var(--acento-texto); }
+html.en-app .app-rapidos { display: contents; }
+html.en-app:not(.mc-set-abierta) .app-rapidos { display: none; }
+html.en-app .app-rapidos > .mc-boton-filtro { flex: none; }
+html.en-app.mc-set-abierta .mc-botones-filtro > [data-boton='orden'] { display: none; }
+html.en-app .mc-botones-filtro > [data-todo] { order: -1; }
+html.en-app .mc-cartera.app-leyendo .mc-valor-cambio { color: var(--text-mid); }
+/* La hoja de filtros, en líneas: el borde de cada opción la hacía una pared de cajas. */
+html.en-app .mc-panel-filtros :is(.mc-seg-que, .mc-seg-lista) { gap: 0; }
+html.en-app .mc-panel-filtros :is(.mc-seg-que, .mc-seg-lista) > button { min-height: 48px; border: 0 !important; border-bottom: 1px solid var(--border) !important; border-radius: 0; background: none !important; box-shadow: none !important; }
+html.en-app .mc-panel-filtros :is(.mc-seg-que, .mc-seg-lista) > button:last-child { border-bottom: 0 !important; }
+html.en-app .mc-panel-filtros .mc-grupo-filtro > :is(h3, h4) { color: var(--text); font: 700 1.25rem/1.2 var(--font-display, inherit); }
+html.en-app .mc-panel-filtros .mc-grupo-filtro > h4 { color: var(--text-mid); font: 500 14px/1.3 var(--font-body, inherit); }

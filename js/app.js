@@ -731,6 +731,9 @@ function abrirCartaEnPopup(e) {
   const url = new URL(a.href, location.href)
   if (url.origin !== location.origin || /^\/carta(\/|\.html|$)/.test(location.pathname)) return
   if (!/^\/carta\//.test(url.pathname) && !(/^\/cartas(\.html)?$/.test(url.pathname) && url.searchParams.has('carta'))) return
+  // En la app (1639) una carta es una pantalla que se pone encima: el pop-up era otra ficha
+  // distinta. El enlace sigue su camino y lo recoge el marco.
+  if (document.documentElement.classList.contains('en-app') && !window.pokedocAbrirCarta) return
   // 1613: lo de la lupa (`?ver=buscar`) también se abre aquí en su pop-up, sin irse a
   // Cartas › Buscar (PINGU: «mejor que siempre salga el pop-up para no cambiar de página»).
   e.preventDefault()
