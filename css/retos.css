@@ -891,5 +891,6 @@
 @media (max-width: 600px) {
   .rt-seis { display: grid; }
   .rt-semana { justify-content: space-between; }
-  .rt-seguir { width: 100%; justify-content: center; }
+  /* Dos líneas dentro del botón (1630): con el alto fijo de .btn se salían. */
+  .rt-seis .rt-seguir.btn-primary { width: 100%; height: auto; min-height: 56px; padding-block: 8px; justify-content: center; }
 }

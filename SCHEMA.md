@@ -55247,6 +55247,14 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1630 — La cabecera de la app dice dónde estás, y tres arreglos
+
+- `tituloDeSeccion`: el `title` de la entrada marcada en `.bm-burbuja` / `.mc-pestanias`; sin burbuja,
+  la pestaña. En Mi colección se vigila la isla, que cambia de parte sin cambiar de página.
+- `app-h1-repetido` lleva `!important`: varias cabeceras de lista devuelven su sitio al `<h1>` en el móvil.
+- `html.ficha-movil.con-barra-movil body::after { content: none }`: el botón vive en un `isolation:
+  isolate`, así que su z-index no podía ganar al velo de la 780.
+
 ## Tanda 1629 — De borde a borde en cualquier Android
 
 - `MainActivity.ocuparLaPantalla`: `setDecorFitsSystemWindows(false)`, barras transparentes y un

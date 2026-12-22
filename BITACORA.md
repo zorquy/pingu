@@ -4,6 +4,20 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-23 (868) — PINGU-Claude (1630 — La cabecera de la app dice dónde estás, y tres arreglos)
+
+**Hecho**: repaso de la app con capturas reales de 25 pantallas (banco/gira.mjs). Cuatro fallos:
+el título de arriba decía la pestaña desde la que habías llegado («Inicio» en Tiendas, «Comunidad» en
+Creadores) y ahora dice la PARTE, la misma que marca la burbuja, sin repetirlo en el `<h1>` de debajo;
+Cartas sin cuenta llevaba un «‹» siendo la portada de su pestaña; el botón «Añadir a mi colección» de
+la ficha completa salía medio tapado por el velo de la barra de abajo (también en la web del móvil); y
+en Retos, las dos líneas de «Empezar los seis» se salían del botón (también en la web).
+
+**Ficheros**: js/app-nativa.js (`tituloDeSeccion`, `repiteElTitulo`, `app-portada`), css/app-nativa.css,
+css/carta.css, css/retos.css. Prueba: 1630; 1617 adaptada («Foro» en vez de «Comunidad»).
+
+**Pendiente**: la propuesta de mejoras de la app (artifact) espera a PINGU.
+
 ## 2026-12-23 (867) — PINGU-Claude (1629 — De borde a borde en cualquier Android)
 
 **Hecho**: PINGU, en el Motorola: «hay mucho espacio arriba y abajo en blanco». Capacitor, con una

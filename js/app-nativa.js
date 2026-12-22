@@ -236,13 +236,29 @@ function montarBarraDeArriba(win) {
 // y su versión pequeña en medio de la barra, que aparece cuando el grande
 // sale por arriba. En una de detalle ya está la cabecera de la 1019; ahí
 // solo se emborrona la barra al bajar.
+// Desde la 1630 es el de la PARTE en la que estás (Tiendas, Creadores, Retos…),
+// la misma que marca la burbuja: con el de la pestaña, Tiendas ponía «Inicio»
+// si se había llegado desde ahí. Sin burbuja, el de la sección.
 export function tituloDeSeccion(doc = document) {
+  const parte = doc.querySelector('.bm-burbuja [aria-current="page"], .mc-pestanias .mc-pestania.activa, .mc-pestanias [aria-current="page"]')
+  const suyo = (parte?.getAttribute('title') || parte?.textContent || '').replace(/\s+/g, ' ').trim()
+  if (suyo) return suyo
   const marcada = doc.querySelector('.bm > a[aria-current="page"]')
   return (marcada?.querySelector('.bm-texto, span')?.textContent || marcada?.textContent || '').replace(/\s+/g, ' ').trim()
+}
+// El <h1> que repite lo que ya dice la barra («Creadores» y debajo «Creadores»)
+// se queda para el lector de pantalla. Pura, para probarla sin página.
+export function repiteElTitulo(h1, titulo) {
+  const limpio = (x) => String(x || '').toLowerCase().replace(/\s+/g, ' ').trim().replace(/^(el|la|los|las) /, '')
+  return Boolean(limpio(titulo)) && limpio(h1).split(' de ')[0] === limpio(titulo)
 }
 function montarTituloGrande(win) {
   const doc = win.document
   const raiz = doc.documentElement
+  // Cartas sin cuenta es la portada de su pestaña, aunque la web la trate como
+  // ficha: sin nada detrás, un «‹» no lleva a ninguna parte (1630).
+  const t = tarjetaDe(win)
+  if (t && doc.querySelector('.mc-pestanias') && [...(t.marco?.pestanas?.values?.() || [])].some((p) => p.raiz === t || [...p.raices.values()].includes(t))) raiz.classList.add('app-portada')
   const detalle = raiz.hasAttribute('data-detalle') || raiz.classList.contains('con-cabecera-detalle')
   let grande = null
   const nombre = detalle ? '' : tituloDeSeccion(doc)
@@ -280,6 +296,18 @@ function montarTituloGrande(win) {
       inner.style.position = 'relative'
       inner.append(mini)
     }
+  }
+  // En Mi colección se cambia de parte sin cambiar de página.
+  if (nombre) {
+    const alDia = () => {
+      const t = tituloDeSeccion(doc)
+      for (const el of [grande, doc.querySelector('.app-titulo-mini')]) if (el && t && el.textContent !== t) el.textContent = t
+      for (const h of main?.querySelectorAll('h1') || []) h.classList.toggle('app-h1-repetido', repiteElTitulo(h.textContent, t))
+    }
+    alDia()
+    win.setTimeout(alDia, 900)
+    const isla = doc.querySelector('.mc-pestanias')
+    if (isla && 'MutationObserver' in win) new win.MutationObserver(alDia).observe(isla, { subtree: true, attributes: true, attributeFilter: ['class', 'aria-current'] })
   }
   // La cabecera de detalle la pone barra-movil.js cuando le toca (puede ser
   // después): si llega, el título grande sobra (Cartas lleva «‹ Colección»).

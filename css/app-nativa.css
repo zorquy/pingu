@@ -339,3 +339,28 @@ html.en-app.con-cabecera-detalle #mcAlbumVolver {
 html.en-app[data-app='android']:not(.con-cabecera-detalle) :is(#contenido, main) {
   margin-top: -12px;
 }
+
+/* El <h1> que repite el nombre de la barra (1630): solo para el lector de pantalla. */
+html.en-app .app-h1-repetido {
+  /* Con !important: varias cabeceras de lista le devuelven su sitio en el móvil. */
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  clip-path: inset(50%);
+}
+
+/* Cartas, cuando es la portada de su pestaña (1630): el nombre, sin «‹». */
+html.en-app.app-portada:not(.mc-set-abierta) :is(.bm-cab-volver, .bm-cab-compartir) {
+  display: none;
+}
+html.en-app[data-app='android'].app-portada:not(.mc-set-abierta) .bm-cab-titulo {
+  align-items: flex-start;
+}
+html.en-app[data-app='android'].app-portada:not(.mc-set-abierta) .bm-cab-titulo small {
+  color: var(--text);
+  font-family: var(--font-display, inherit);
+  font-size: 22px;
+  font-weight: 700;
+}

@@ -1549,6 +1549,12 @@
     bottom: calc(var(--seguro-abajo) + var(--e-md));
   }
 
+  /* Aquí no hay barra de abajo que fundir (1630): el velo de la 780 caía encima
+     del botón «Añadir», que vive dentro de un `isolation: isolate`. */
+  html.ficha-movil.con-barra-movil body::after {
+    content: none;
+  }
+
   html.ficha-movil .carta-acciones #cmCompartir,
   html.ficha-movil .carta-otra-largo {
     display: none;
