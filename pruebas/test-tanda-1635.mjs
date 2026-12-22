@@ -28,10 +28,11 @@ await Promise.all([
   (async () => {
     const p = await abrirApp(b)
     await p.waitForSelector('.en-primera')
-    ck('la primera vez y sin cuenta, la entrada', (await p.textContent('.en h1')).includes('con lo que valen'))
+    ck('la primera vez y sin cuenta, la entrada', (await p.textContent('.en h1')).includes('en el bolsillo'))
     await p.evaluate(() => __A__.oy.backButton.forEach((f) => f({})))
     ck('«atrás» ahí deja la app en segundo plano', await p.evaluate(() => __A__.min === 1 && !!document.querySelector('.en-primera')))
-    await p.click('[data-en=escanear]')
+    // Desde la 1656 se entra sin cuenta y se escanea desde el botón de siempre: la primera sale igual, en grande.
+    await p.click('[data-en=mirar]'); await p.waitForTimeout(500); await p.evaluate(() => PokeDocMarco.abrir('/cartas?escanear=1'))
     await p.espera("d.querySelector('.ev[open]')"); await p.evaluate(LEE)
     await p.espera("d.querySelector('.ev-grande-precio small')")
     const g = await p.D("const i = d.querySelector('.ev-grande-foto img').getBoundingClientRect(); const h = d.querySelector('.ev-grande h2').getBoundingClientRect(); return { t: d.querySelector('.ev-grande').innerText.replace(/\\s+/g, ' '), centro: Math.round(i.left + i.width / 2), pisa: i.bottom > h.top, bandeja: d.querySelector('.ev-bandeja').offsetHeight }")
@@ -52,7 +53,7 @@ await Promise.all([
   })(),
   (async () => {
     const p = await abrirApp(b)
-    await p.click('[data-en=cuenta]'); await p.waitForTimeout(400); await p.espera("d.querySelector('#loginEmail')?.offsetHeight > 40")
+    await p.click('[data-en=email]'); await p.waitForTimeout(400); await p.espera("d.querySelector('#loginEmail')?.offsetHeight > 40")
     const m = await p.D("const c = w.getComputedStyle(d.querySelector('.auth-box')); return { app: d.documentElement.classList.contains('en-app'), cap: !!w.Capacitor, borde: c.borderTopWidth, h2: Math.round(d.querySelector('#stepLogin h2').getBoundingClientRect().top) }")
     ck('entrar: pantalla de app, sin caja y con el puente al móvil', m.app && m.cap && m.borde === '0px' && m.h2 > 60, m)
   })(),
