@@ -23,6 +23,7 @@ async function abrir(plataforma, { sinNavegacion = false } = {}) {
   const dv = devices[plataforma === 'ios' ? 'iPhone 13' : 'Pixel 7']
   const ctx = await browser.newContext({ ...dv, userAgent: dv.userAgent + ' PokeDocApp/1.0', locale: 'es-ES', serviceWorkers: 'block' })
   await ctx.addInitScript(({ plataforma, sinNavegacion }) => {
+    try { localStorage.setItem('pd-app-entrada', '1') } catch {} // la entrada (1635) ya se vio
     if (sinNavegacion) Object.defineProperty(window, 'navigation', { value: undefined, configurable: true })
     if (window !== window.top) return
     const ok = () => Promise.resolve({})
