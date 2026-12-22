@@ -18,7 +18,7 @@ await Promise.all([
   (async () => {
     const p = await abrirApp(b, { quien: 'user-1' })
     await p.espera("/^Hola, /.test(d.querySelector('.app-titulo, .app-titulo-mini')?.textContent.trim())").catch(() => {})
-    ck("Inicio, sin burbuja y con tu nombre", await p.D("return !d.querySelector('.bm-burbuja')?.offsetWidth && /^Hola, /.test(d.querySelector('.app-titulo, .app-titulo-mini')?.textContent.trim())"))
+    ck("Inicio, con tu nombre (y desde la 1658, con su burbuja)", await p.D("return Boolean(d.querySelector('.bm-burbuja')?.offsetWidth) && /^Hola, /.test(d.querySelector('.app-titulo, .app-titulo-mini')?.textContent.trim())"))
     await p.evaluate(() => PokeDocMarco.abrir('/aprender')); await p.espera("d.querySelector('.bm-burbuja a')")
     const n = await p.D(NOMBRES)
     ck('Aprender: las partes, por su nombre y sin más de cuatro', n.length >= 3 && n.length <= 4 && n.every(Boolean) && !n.includes('Guardados'), n)
@@ -41,7 +41,7 @@ await Promise.all([
     await p.waitForTimeout(500); await p.D(DEDO, [90, 330]); await p.waitForTimeout(500)
     ck('en la primera no hay más a la izquierda', await p.D("return /aprender/.test(w.location.pathname) && !d.querySelector('main').style.transform"))
     await p.ir('/noticias')
-    ck('Noticias se abre encima, con su «‹»', await p.evaluate(() => PokeDocMarco.aqui.pila.length === 1))
+    ck('Noticias, otra parte de Inicio (1658)', await p.evaluate(() => PokeDocMarco.activa === 'Inicio' && !PokeDocMarco.aqui.pila.length))
     ck('sin errores', !p.err.length, p.err)
   })(),
   (async () => {

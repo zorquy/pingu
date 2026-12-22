@@ -33,7 +33,7 @@ await Promise.all([
     await p.waitForFunction(() => [...PokeDocMarco.pestanas.values()].some((x) => x.raices.has('mis-partidas')), null, { timeout: 45000 }).catch(() => {})
     const v = await p.evaluate(() => Object.fromEntries([...PokeDocMarco.pestanas].map(([n, x]) => [n, [...x.raices.keys()]])))
     const n = Object.values(v).flat()
-    ck('con el móvil quieto se preparan las partes de cada sección', n.length >= 12 && n.length <= 15 && n.includes('eventos') && n.includes('cursos') && n.includes('mazos'), v)
+    ck('con el móvil quieto se preparan las partes de cada sección', n.length >= 12 && n.length <= 19 && n.includes('eventos') && n.includes('cursos') && n.includes('mazos'), v)
     ck('y ninguna está a la vista', await p.evaluate(() => document.querySelectorAll('.tj.ve').length === 1))
     const t = await p.evaluate(async () => { const t0 = performance.now(); PokeDocMarco.abrir('/eventos'); await new Promise((ok) => requestAnimationFrame(ok)); return { ms: performance.now() - t0, op: getComputedStyle(PokeDocMarco.tarjeta.el).opacity, llena: PokeDocMarco.tarjeta.llena } })
     ck('así que abrir una es inmediato', t.op === '1' && t.llena, t)

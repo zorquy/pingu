@@ -16,6 +16,7 @@ const abrir = async (ruta, ms = 3500) => { const p = await ctx.newPage(); p.err 
 await Promise.all([
   (async () => {
     const p = await abrir('/')
+    await p.waitForSelector('.hoy-rejilla')
     const m = await p.evaluate(() => ({ t: document.querySelector('.app-titulo-mini')?.textContent, suben: document.querySelectorAll('.app-suben img').length, campana: !!document.querySelector('.app-barra-boton[href="/avisos"]'), col: getComputedStyle(document.querySelector('.hoy-rejilla')).display }))
     ck('Inicio: «Hola, …», las que suben, la campana y lo de hoy en lista', /^Hola, \S/.test(m.t) && m.suben > 0 && m.campana && m.col === 'block' && !p.err.length, JSON.stringify([m, p.err]))
     // De otra persona, no se enseña.

@@ -33,7 +33,7 @@ await Promise.all([
     ck('sin errores (mazos)', !p.err.length, p.err)
     await p.ir('/torneos'); await p.espera("d.querySelector('.tdest') && d.querySelector('.tf')")
     const t = await p.D(`const s = d.querySelector('.tdest-nombre'), f = d.querySelector('.tf-fecha').getBoundingClientRect(); return { letra: parseFloat(w.getComputedStyle(s.querySelector('a')).fontSize), seg: d.getElementById('torneosSeg').getClientRects().length, fecha: f.width, fila: d.querySelector('.tf').getBoundingClientRect().height, ancho: ${ANCHO} }`)
-    ck('tu próximo en grande, la agenda en filas y las vistas guardadas', t.letra >= 30 && !t.seg && t.fecha === 52 && t.fila < 120 && t.ancho, t)
+    ck('tu próximo en grande, la agenda en filas y las vistas a mano (1658)', t.letra >= 30 && t.seg && t.fecha === 52 && t.fila < 120 && t.ancho, t)
     await p.D("d.querySelector('[data-vista-lista=hechos]').click()"); await p.waitForTimeout(500)
     ck('en «Terminados», las vistas se ven para poder volver', await p.D("return d.getElementById('torneosSeg').getClientRects().length > 0"))
     ck('sin errores (torneos)', !p.err.length, p.err)
