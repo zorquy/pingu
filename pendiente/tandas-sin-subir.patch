@@ -97578,7 +97578,7 @@ index 7e320f95..11ed37ea 100644
 2.43.0
 
 
-From 71e6ad8aebfa51e9430e9437ee5dde1798764b36 Mon Sep 17 00:00:00 2001
+From dbca7dc50699cc4b73f25738136cacd4a791d2dc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:00:33 +0000
 Subject: [PATCH 20/20] =?UTF-8?q?1630:=20la=20cabecera=20de=20la=20app=20d?=
@@ -97590,13 +97590,14 @@ Content-Transfer-Encoding: 8bit
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
 ---
- BITACORA.md        | 14 ++++++++++++++
- SCHEMA.md          |  8 ++++++++
- css/app-nativa.css | 25 +++++++++++++++++++++++++
- css/carta.css      |  6 ++++++
- css/retos.css      |  3 ++-
- js/app-nativa.js   | 28 ++++++++++++++++++++++++++++
- 6 files changed, 83 insertions(+), 1 deletion(-)
+ BITACORA.md                         | 14 ++++++++++++++
+ SCHEMA.md                           |  8 ++++++++
+ app-nativa/android/app/build.gradle |  2 +-
+ css/app-nativa.css                  | 25 +++++++++++++++++++++++++
+ css/carta.css                       |  6 ++++++
+ css/retos.css                       |  3 ++-
+ js/app-nativa.js                    | 28 ++++++++++++++++++++++++++++
+ 7 files changed, 84 insertions(+), 2 deletions(-)
 
 diff --git a/BITACORA.md b/BITACORA.md
 index f505a0ad..f76d425b 100644
@@ -97642,6 +97643,19 @@ index 85023aaa..d0ca62be 100644
  ## Tanda 1629 — De borde a borde en cualquier Android
  
  - `MainActivity.ocuparLaPantalla`: `setDecorFitsSystemWindows(false)`, barras transparentes y un
+diff --git a/app-nativa/android/app/build.gradle b/app-nativa/android/app/build.gradle
+index 85216981..fb1eef01 100644
+--- a/app-nativa/android/app/build.gradle
++++ b/app-nativa/android/app/build.gradle
+@@ -7,7 +7,7 @@ android {
+         applicationId "es.pokedoc.app"
+         minSdkVersion rootProject.ext.minSdkVersion
+         targetSdkVersion rootProject.ext.targetSdkVersion
+-        versionCode 6
++        versionCode 7
+         versionName "1.0"
+         // Los móviles de verdad y el emulador. Para un APK suelto, más pequeño, solo
+         // el del móvil: ./gradlew assembleDebug -Pabi=arm64-v8a
 diff --git a/css/app-nativa.css b/css/app-nativa.css
 index 0d250649..9112e1db 100644
 --- a/css/app-nativa.css
