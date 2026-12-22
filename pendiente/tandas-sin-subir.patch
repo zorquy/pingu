@@ -1,7 +1,7 @@
 From 2d4aefd0bf133c52cc6bc6ffe3a6b371a675663f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 19:15:28 +0000
-Subject: [PATCH 01/27] 1611: la XP de varios logros a la vez se manda a trozos
+Subject: [PATCH 01/28] 1611: la XP de varios logros a la vez se manda a trozos
  de 500
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -98,7 +98,7 @@ index b54ec4e3..fbcfa9ba 100644
 From aab409735e64fcffd85386a196874d87ba2b69cf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 19:30:40 +0000
-Subject: [PATCH 02/27] 1612: borrar la cuenta en el momento desde Ajustes y
+Subject: [PATCH 02/28] 1612: borrar la cuenta en el momento desde Ajustes y
  desde /admin
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -475,7 +475,7 @@ index 00000000..b8d9abc7
 From 6f863cd37410d6b7c954f0c8acd73b0083913add Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 23:01:47 +0000
-Subject: [PATCH 03/27] =?UTF-8?q?1613:=20la=20carta=20siempre=20en=20su=20?=
+Subject: [PATCH 03/28] =?UTF-8?q?1613:=20la=20carta=20siempre=20en=20su=20?=
  =?UTF-8?q?pop-up=20y=20la=20b=C3=BAsqueda=20parecida=20(pg=5Ftrgm)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -825,7 +825,7 @@ index 00000000..4304370d
 From 36355ada2fb59491350403d4977ea2dc77ac10d8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 23:55:10 +0000
-Subject: [PATCH 04/27] =?UTF-8?q?1614:=20el=20=C3=A1lbum=20pide=20cada=20c?=
+Subject: [PATCH 04/28] =?UTF-8?q?1614:=20el=20=C3=A1lbum=20pide=20cada=20c?=
  =?UTF-8?q?arta=20en=20su=20cat=C3=A1logo,=20no=20en=20el=20elegido=20en?=
  =?UTF-8?q?=20Cartas?=
 MIME-Version: 1.0
@@ -997,7 +997,7 @@ index f35b7d04..bc5da510 100644
 From 7c124f8ef9e9c4b968f622cf22086f5f87c50c6a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 00:02:52 +0000
-Subject: [PATCH 05/27] =?UTF-8?q?1615:=20=C2=AB+=20A=C3=B1adir=C2=BB=20cla?=
+Subject: [PATCH 05/28] =?UTF-8?q?1615:=20=C2=AB+=20A=C3=B1adir=C2=BB=20cla?=
  =?UTF-8?q?ro=20en=20los=20=C3=A1lbumes,=20tambi=C3=A9n=20para=20meter=20p?=
  =?UTF-8?q?romos=20en=20uno=20de=20set?=
 MIME-Version: 1.0
@@ -1123,7 +1123,7 @@ index bc5da510..860776fc 100644
 From 9770f774cf0a67b44b28dd072476b1b524a13836 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 22:24:20 +0000
-Subject: [PATCH 06/27] 1616: la app de Android e iPhone, la base (Capacitor)
+Subject: [PATCH 06/28] 1616: la app de Android e iPhone, la base (Capacitor)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -86381,7 +86381,7 @@ index f00ca058..1799f4d0 100644
 From b3927e19d1abcffa16c718368571cc1ca7af8306 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:27:35 +0000
-Subject: [PATCH 07/27] 1617: el modo app (fase 1)
+Subject: [PATCH 07/28] 1617: el modo app (fase 1)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -87963,7 +87963,7 @@ index 50efa1c4..545dafef 100644
 From d8ecb787d1bebbef9a895b60b21093a4578438a9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:48:38 +0000
-Subject: [PATCH 08/27] 1618: la web va dentro de la app, con actualizaciones
+Subject: [PATCH 08/28] 1618: la web va dentro de la app, con actualizaciones
  solas
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -89583,7 +89583,7 @@ index 6fbd9d3b..e59586d0 100644
 From 1b9a14866b0b20871250963ab618962d5031757c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:57:40 +0000
-Subject: [PATCH 09/27] =?UTF-8?q?1619:=20vibraci=C3=B3n=20del=20sistema=20?=
+Subject: [PATCH 09/28] =?UTF-8?q?1619:=20vibraci=C3=B3n=20del=20sistema=20?=
  =?UTF-8?q?y=20arreglos=20del=20modo=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -89754,7 +89754,7 @@ index 79d376f1..01ca3c2d 100644
 From 9fd84d1cb050cad8483a578d5dc36a818e9d5db0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:24:48 +0000
-Subject: [PATCH 10/27] 1620: la vista de PokeDoc en iOS y atajos del icono
+Subject: [PATCH 10/28] 1620: la vista de PokeDoc en iOS y atajos del icono
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -89996,7 +89996,7 @@ index f352e1e9..17a66201 100644
 From 6f300a29c3f695ab4ff4d3fca3a22dfaf0a787f0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:36:28 +0000
-Subject: [PATCH 11/27] 1621: si Android mata la vista web, la app se recupera
+Subject: [PATCH 11/28] 1621: si Android mata la vista web, la app se recupera
 
 Sin esto, cuando Android cierra el proceso que pinta la web se cerraba
 la app entera; ahora se vuelve a montar la pantalla.
@@ -90080,7 +90080,7 @@ index 2504f596..d2af2b11 100644
 From 640ef968f0a720a25af132f13c173256db242aa0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:38:03 +0000
-Subject: [PATCH 12/27] =?UTF-8?q?1622:=20aviso=20sin=20conexi=C3=B3n=20y?=
+Subject: [PATCH 12/28] =?UTF-8?q?1622:=20aviso=20sin=20conexi=C3=B3n=20y?=
  =?UTF-8?q?=20la=20versi=C3=B3n=20de=20la=20web=20en=20Ajustes=20de=20la?=
  =?UTF-8?q?=20app?=
 MIME-Version: 1.0
@@ -90265,7 +90265,7 @@ index bbdbf44f..76e4581c 100644
 From 2209cf4b398b70736ca8a08c2b4de9d91f6a0cd3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 07:40:07 +0000
-Subject: [PATCH 13/27] 1623: los cimientos de la app, repasados
+Subject: [PATCH 13/28] 1623: los cimientos de la app, repasados
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -91515,7 +91515,7 @@ index e59586d0..6669d01e 100644
 From 3fe6c00f9b77b517658add2376a7d250ec2f2da1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 07:50:59 +0000
-Subject: [PATCH 14/27] 1624: la app se mueve como una app
+Subject: [PATCH 14/28] 1624: la app se mueve como una app
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -93362,7 +93362,7 @@ index 545dafef..eb649c83 100644
 From 3705c76628eb9b6d54134203dcd54ebca4f92c18 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 08:01:50 +0000
-Subject: [PATCH 15/27] =?UTF-8?q?1625:=20el=20esc=C3=A1ner=20de=20cartas?=
+Subject: [PATCH 15/28] =?UTF-8?q?1625:=20el=20esc=C3=A1ner=20de=20cartas?=
  =?UTF-8?q?=20en=20la=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -94300,7 +94300,7 @@ index 00000000..dde66d98
 From 8a55a67231c62359a2f4c55808ef35810af25df0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 08:04:17 +0000
-Subject: [PATCH 16/27] =?UTF-8?q?1626:=20la=20red=20de=20la=20app,=20antes?=
+Subject: [PATCH 16/28] =?UTF-8?q?1626:=20la=20red=20de=20la=20app,=20antes?=
  =?UTF-8?q?=20que=20nada,=20y=20sin=20conexi=C3=B3n?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -95552,7 +95552,7 @@ index eb649c83..0fa4cd10 100644
 From c260ade9ffc27354306a99f6ae67e61d5bcb6603 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 08:16:52 +0000
-Subject: [PATCH 17/27] 1627: aPK de prueba 4
+Subject: [PATCH 17/28] 1627: aPK de prueba 4
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -95668,7 +95668,7 @@ index dd819f08..6c03a32a 100644
 From 09cb4a43597e4d9c4158503f4fd0a91861d92a4d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 12:05:47 +0000
-Subject: [PATCH 18/27] 1628: el marco de la app: cambiar de pantalla sin
+Subject: [PATCH 18/28] 1628: el marco de la app: cambiar de pantalla sin
  cargar
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -97250,7 +97250,7 @@ index 8eb2ed30..e5fde69c 100644
 From c3dcb28d666f1d3e4f48602bd1cbc894f89650be Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 12:42:02 +0000
-Subject: [PATCH 19/27] 1629: de borde a borde en cualquier Android
+Subject: [PATCH 19/28] 1629: de borde a borde en cualquier Android
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -97581,7 +97581,7 @@ index 7e320f95..11ed37ea 100644
 From dbca7dc50699cc4b73f25738136cacd4a791d2dc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:00:33 +0000
-Subject: [PATCH 20/27] =?UTF-8?q?1630:=20la=20cabecera=20de=20la=20app=20d?=
+Subject: [PATCH 20/28] =?UTF-8?q?1630:=20la=20cabecera=20de=20la=20app=20d?=
  =?UTF-8?q?ice=20d=C3=B3nde=20est=C3=A1s,=20y=20tres=20arreglos?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -97778,7 +97778,7 @@ index 11ed37ea..ae4b743f 100644
 From 9d7b15163829a3388588b5d70b82ec4056ccacfd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:37:12 +0000
-Subject: [PATCH 21/27] =?UTF-8?q?1631:=20m=C3=A1s=20app=20y=20menos=20web:?=
+Subject: [PATCH 21/28] =?UTF-8?q?1631:=20m=C3=A1s=20app=20y=20menos=20web:?=
  =?UTF-8?q?=20la=20base?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -98242,7 +98242,7 @@ index e5fde69c..40789c1a 100644
 From 60ecefb17411414e2b6b969de4b116dbc6b4d412 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:45:00 +0000
-Subject: [PATCH 22/27] =?UTF-8?q?1632:=20inicio,=20Colecci=C3=B3n=20y=20pe?=
+Subject: [PATCH 22/28] =?UTF-8?q?1632:=20inicio,=20Colecci=C3=B3n=20y=20pe?=
  =?UTF-8?q?rfil,=20en=20modo=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -98757,7 +98757,7 @@ index 1f5c4963..de685bbe 100644
 From cb557d4849bd966864fd7eebe7bc73441c61e740 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:49:37 +0000
-Subject: [PATCH 23/27] 1633: comunidad, en modo app
+Subject: [PATCH 23/28] 1633: comunidad, en modo app
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -99179,7 +99179,7 @@ index 33608a66..61491ed5 100644
 From d48c3f6f552b74576d971102871d3e66eeda7a91 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:53:24 +0000
-Subject: [PATCH 24/27] 1634: aprender, Jugar y Buscar, en modo app
+Subject: [PATCH 24/28] 1634: aprender, Jugar y Buscar, en modo app
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -99397,7 +99397,7 @@ index 44f2d673..d4b022aa 100644
 From f4b1e7ec4888ad07a22c1346ffbdcebb9e4d155e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 14:35:27 +0000
-Subject: [PATCH 25/27] =?UTF-8?q?1636:=20la=20entrada,=20Ajustes,=20el=20i?=
+Subject: [PATCH 25/28] =?UTF-8?q?1636:=20la=20entrada,=20Ajustes,=20el=20i?=
  =?UTF-8?q?cono,=20la=20huella=20y=20tu=20c=C3=B3digo=20(1635=20y=201636)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -111852,7 +111852,7 @@ index 6bd738a9..2753e53f 100644
 From 5ddf952ca4cf6e75ed24ba01cb5379d85707dece Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 14:58:01 +0000
-Subject: [PATCH 26/27] =?UTF-8?q?1637:=20el=20t=C3=ADtulo=20del=20construc?=
+Subject: [PATCH 26/28] =?UTF-8?q?1637:=20el=20t=C3=ADtulo=20del=20construc?=
  =?UTF-8?q?tor=20en=20la=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -111932,7 +111932,7 @@ index d552f01e..b3d729c2 100644
 From 0fd3f791d1e4007dd11247cf989aa33786d836bf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:11:50 +0000
-Subject: [PATCH 27/27] 1638: la regla de la app, la burbuja con nombres y
+Subject: [PATCH 27/28] 1638: la regla de la app, la burbuja con nombres y
  deslizar entre partes
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -112518,6 +112518,866 @@ index cc33e035..d68d2191 100644
 +  NOMBRES, cuatro como mucho; Inicio no lleva, y lo que no cabe se abre encima (`SIN_BURBUJA` en js/barra-movil.js).
 +  (19, 1638) Entre las partes de una sección se desliza (js/app-deslizar.js): lo que tenga su propio gesto de lado y
 +  no sea una fila que rueda lleva `data-sin-deslizar`.
+-- 
+2.43.0
+
+
+From b42c96f022e0d39791960db477d57caf374c685d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 15:23:02 +0000
+Subject: [PATCH 28/28] =?UTF-8?q?1639:=20una=20sola=20ficha=20por=20carta,?=
+ =?UTF-8?q?=20la=20expansi=C3=B3n=20con=20su=20color=20y=20la=20gr=C3=A1fi?=
+ =?UTF-8?q?ca=20del=20Panel?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                      |  14 +++
+ SCHEMA.md                        |   8 ++
+ css/app-nativa.css               | 162 ++++++++++++++++++++++++++++++-
+ js/app-ficha.js                  |  66 +++++++++++++
+ js/app-pantallas.js              |  28 +++++-
+ js/app.js                        |   3 +
+ js/carta-otras.js                | 140 ++++++++++++++++++++++++++
+ js/carta.js                      | 148 +++-------------------------
+ js/ficha-rapida.js               |   2 +
+ js/mi-coleccion/fila-filtros.js  |  19 +++-
+ js/mi-coleccion/grafica-valor.js |   8 +-
+ js/mi-coleccion/panel.js         |  22 ++++-
+ normas/interfaz.md               |   3 +
+ 13 files changed, 479 insertions(+), 144 deletions(-)
+ create mode 100644 js/app-ficha.js
+ create mode 100644 js/carta-otras.js
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 77019111..3ae70e58 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,20 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-23 (876) — PINGU-Claude (1639 — Una sola ficha por carta, la expansión con su color y la gráfica del Panel)
++
++**Hecho (solo en la app; la web, igual)**: una sola ficha por carta. La hoja de Mi colección y /carta se ven igual: la
++carta sobre su color, el nombre y el precio en el centro, los demás idiomas en una fila, y «Tienes N», La quiero y La doy
++fijos abajo. Los ataques, la legalidad, las otras versiones y dónde se habla de ella salen en la misma hoja; ya no hay
++«Ficha completa». Una expansión se abre con su logo sobre sus colores, sin burbuja, y con «Filtrar · Todas · Tengo · Me
++faltan» (Filtrar abre la hoja entera; vale en todas las listas de cartas). En el Panel, al pasar el dedo por la línea la
++cifra grande dice lo que valía ese día, y Expansiones y «Más» van en filas.
++
++**Ficheros**: css/app-nativa.css, js/app-ficha.js y js/carta-otras.js (nuevos), js/carta.js, js/app.js, js/ficha-rapida.js,
++js/app-pantallas.js, js/mi-coleccion/panel.js, grafica-valor.js y fila-filtros.js.
++
++**En curso**: 1640 (Inicio y Comunidad), 1641 (Aprender y Jugar) y 1642 (remates).
++
+ ## 2026-12-23 (875) — PINGU-Claude (1638 — La regla de la app, la burbuja con nombres y deslizar entre partes)
+ 
+ **Hecho (solo en la app; la web, igual)**: la primera de las cinco tandas de «Pulir la app». Una sola regla para todas las
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 85d9439e..2499137e 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55247,6 +55247,14 @@ jugadores con la migración 1438 en el PostgreSQL local.
+ - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
+   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
+ 
++## Tanda 1639 — Una sola ficha por carta, la expansión con su color y la gráfica del Panel
++
++`js/carta-otras.js` sale de js/carta.js (detalle de TCGdex, otras versiones y menciones, en HTML) para que lo usen /carta y
++la hoja. `js/app-ficha.js`: `montarHoja` muda `#mcEdAcciones`, `#mcEdQuiero` y `#mcEdDoy` a `.app-ficha-pie` (pegado
++abajo) y rellena `.app-ficha-mas` cuando cambia el `href` de `#mcEdFicha`; `montarPagina` quita las pestañas de
++js/carta-movil.js (`data-pestana="todo"`). El color del fondo es la propia foto (o el logo) desenfocada, sin calcular
++nada. `engancharLectura(lienzo, alLeer)` avisa del valor bajo el dedo. Prueba: `test-tanda-1639.mjs`.
++
+ ## Tanda 1638 — La regla de la app, la burbuja con nombres y deslizar entre partes
+ 
+ `css/app-nativa.css` cambia en `html.en-app` las variables de letra (`--t-*`), radio y `--e-xl`, así que llega a todas las
+diff --git a/css/app-nativa.css b/css/app-nativa.css
+index 8fde3c5f..b15f6100 100644
+--- a/css/app-nativa.css
++++ b/css/app-nativa.css
+@@ -556,7 +556,6 @@ html.en-app .hoy-barra { display: none; }
+ .app-lupa-set, html.en-app:not(.mc-set-abierta) .app-lupa-set { display: none; }
+ html.en-app.mc-set-abierta .app-lupa-set { display: grid; order: 2; }
+ html.en-app.mc-set-abierta .bm-cab-compartir { display: none; }
+-html.en-app.mc-set-abierta .mc-album-barra { display: none; }
+ html.en-app .nav-inner > #mcAlbumMenu { display: none; order: 3; position: relative; }
+ html.en-app.mc-set-abierta .nav-inner > #mcAlbumMenu { display: block; }
+ html.en-app #mcAlbumMenu > summary { width: 44px; height: 44px; border: 0; background: none; color: var(--text); }
+@@ -1011,3 +1010,164 @@ html.en-app.app-bajando .app-crear { bottom: calc(72px + var(--seguro-abajo) + 1
+    o la página se arrastraba 8 px de lado (Guías, Foro, Gente, Tiendas, el Panel y Novedades). */
+ html.en-app main { --e-xl: var(--m); touch-action: pan-y; }
+ html.en-app .nav-user-dropdown .tu-lista { max-height: none; }
++
++/* ══ 1639: COLECCIÓN Y LA CARTA ══ */
++/* Una sola ficha: la hoja de Mi colección (#mcEditor) y /carta se ven igual. La carta sobre
++   su color, el nombre y el precio en el centro, todo hacia abajo y los botones fijos. */
++@media (max-width: 760px) {
++  html.en-app #mcEditor[open] { padding-inline: var(--m); padding-bottom: 0; overflow-x: hidden; }
++  html.en-app .mc-editor .mc-ficha { position: relative; padding-top: 0; }
++  html.en-app .mc-editor .mc-ficha-carta { position: static; max-width: min(276px, calc(50vh * 245 / 342)); margin-inline: auto; }
++  html.en-app .mc-editor .mc-ficha-fondo {
++    position: absolute;
++    z-index: 0;
++    inset: -140px calc(-1 * var(--m)) auto;
++    display: block;
++    height: 660px;
++    background: center 24% / cover no-repeat;
++    filter: blur(46px) saturate(1.5);
++    opacity: 0.62;
++    -webkit-mask-image: linear-gradient(#000 45%, transparent);
++    mask-image: linear-gradient(#000 45%, transparent);
++    pointer-events: none;
++  }
++  html.en-app .mc-editor :is(.mc-editor-foto, .mc-ficha-datos, .app-ficha-pie) { position: relative; z-index: 1; }
++  html.en-app .mc-editor .mc-ficha-mando { z-index: 5; }
++  html.en-app .mc-editor .mc-ficha-cabecera { order: 0; padding-top: 4px; }
++  html.en-app .mc-editor .mc-ficha-cabecera h2 { font: 700 var(--t-2xl)/1.15 var(--font-display, inherit); }
++  html.en-app .mc-editor .mc-ficha-set a { color: var(--text-mid); text-decoration: none; }
++  html.en-app .mc-editor .mc-ficha-datos > #mcEdPrecioSeccion { order: 1; margin: 0; }
++  html.en-app .mc-editor .mc-ficha-datos > :is(#mcEdVersion, #mcEdVersiones, #mcEdDeseos) { order: 2; }
++  html.en-app .mc-editor .mc-ficha-datos > #mcEdCopiaBloque { order: 3; }
++  html.en-app .mc-editor .mc-ficha-datos > :is(#mcEdAlbumes, #mcEdEntrarBloque) { order: 4; }
++  html.en-app .mc-editor .mc-ficha-datos > .app-ficha-mas { order: 5; }
++  html.en-app .mc-editor .mc-ficha-datos > :has(> #mcEdTabla) { order: 6; }
++  html.en-app .mc-editor .mc-ficha-datos > :is(#mcEdQuienBloque, #mcEdTiendas) { order: 7; }
++  html.en-app .mc-editor .mc-ficha-datos > #mcEdFicha { display: none; }
++  html.en-app .mc-editor #mcEdPrecioSeccion > h3 { display: none; }
++  html.en-app .mc-editor .mc-ficha-mini { justify-content: center; text-align: center; }
++  html.en-app .mc-editor .mc-ficha-bloque > h3,
++  html.en-app .app-ficha-mas :is(h2, h3) { margin: 18px 0 8px; color: var(--text); font: 700 1.25rem/1.2 var(--font-display, inherit); }
++  html.en-app .mc-editor .carta-historial { margin-inline: calc(-1 * var(--m)); }
++}
++/* El precio: el tuyo en grande y en el centro; los demás idiomas, en una fila a partes iguales. */
++html.en-app :is(#mcEdPrecioBloque, #cmPrecios) .pv.pv-con-tarjetas .pv-tarjetas { display: flex; flex-wrap: wrap; gap: 0; padding: 0; border: 0; border-radius: 0; background: none; }
++html.en-app :is(#mcEdPrecioBloque, #cmPrecios) .pv.pv-con-tarjetas .pv-tarjeta { display: grid; flex: 1 1 0; justify-items: center; gap: 2px; min-width: 0; padding: 10px 4px; border: 0; border-radius: 0; background: color-mix(in srgb, var(--text) 7%, transparent); text-align: center; }
++html.en-app :is(#mcEdPrecioBloque, #cmPrecios) .pv.pv-con-tarjetas .pv-tarjeta-tuya { flex: 0 0 100%; padding: 8px 0 16px; background: none; }
++html.en-app :is(#mcEdPrecioBloque, #cmPrecios) .pv-tarjeta-tuya .pv-cifra { order: -1; font: 700 var(--t-3xl)/1.1 var(--font-display, inherit); letter-spacing: -0.02em; }
++html.en-app :is(#mcEdPrecioBloque, #cmPrecios) .pv-tarjeta-tuya :is(.pv-chapa-tuya, .pv-t-cab) { display: none; }
++html.en-app :is(#mcEdPrecioBloque, #cmPrecios) .pv-tarjeta-tuya .pv-de { color: var(--text-mid); font-size: 14px; }
++html.en-app :is(#mcEdPrecioBloque, #cmPrecios) .pv-tarjeta-tuya + .pv-tarjeta { border-radius: 16px 0 0 16px; }
++html.en-app :is(#mcEdPrecioBloque, #cmPrecios) .pv-tarjeta:last-child:not(.pv-tarjeta-tuya) { border-radius: 0 16px 16px 0; }
++html.en-app :is(#mcEdPrecioBloque, #cmPrecios) .pv-tarjeta-tuya + .pv-tarjeta:last-child { border-radius: 16px; }
++html.en-app :is(#mcEdPrecioBloque, #cmPrecios) .pv-tarjeta:not(.pv-tarjeta-tuya) + .pv-tarjeta { box-shadow: inset 1px 0 var(--border); }
++html.en-app :is(#mcEdPrecioBloque, #cmPrecios) .pv-t-cifra { font-size: 16px; font-weight: 600; }
++
++/* Los botones, fijos abajo: cuántas tienes, la quiero y la doy. */
++html.en-app .app-ficha-pie {
++  position: sticky !important;
++  z-index: 4 !important;
++  bottom: 0;
++  display: flex;
++  align-items: center;
++  gap: 8px;
++  margin: 20px calc(-1 * var(--m)) 0;
++  padding: 22px var(--m) calc(var(--seguro-abajo, 0px) + 12px);
++  background: linear-gradient(transparent, var(--bg) 34%);
++}
++html.en-app .app-ficha-pie #mcEdAcciones { position: static; flex: 1; width: auto; margin: 0; box-shadow: none; }
++html.en-app .app-ficha-pie .mc-ficha-redondo { flex: none; width: 52px; height: 52px; border: 0; border-radius: 50%; background: var(--white); box-shadow: none; }
++html.en-app #mcEditor > form { min-height: 100%; }
++
++/* /carta: lo mismo, sin pestañas. */
++html.en-app.ficha-movil .carta-pestanas { display: none; }
++html.en-app.ficha-movil .carta-cabecera { text-align: center; }
++html.en-app.ficha-movil .carta-cabecera h1 { font: 700 var(--t-2xl)/1.15 var(--font-display, inherit); }
++html.en-app.ficha-movil .carta-precio-corto,
++html.en-app.ficha-movil .carta-anadir-otra { display: none; }
++html.en-app.ficha-movil main { position: relative; display: flex; flex-direction: column; isolation: isolate; padding-bottom: calc(120px + var(--seguro-abajo, 0px)); }
++html.en-app.ficha-movil :is(.carta-articulo, .carta-cuerpo) { display: contents; }
++html.en-app.ficha-movil .carta-articulo::before { top: calc(-1 * var(--e-xl)); height: 620px; opacity: 0.62; }
++html.en-app.ficha-movil .carta-scan { order: 0; margin-top: 18px; }
++html.en-app.ficha-movil .carta-cabecera { order: 1; }
++html.en-app.ficha-movil #cartaMercado:not(.hidden) { order: 2; display: block !important; margin: 0 !important; }
++html.en-app.ficha-movil .carta-datos { order: 3; display: block !important; margin-top: 12px; }
++html.en-app.ficha-movil #cartaVersiones:not(.hidden) { order: 4; display: block !important; }
++html.en-app.ficha-movil #cartaMenciones:not(.hidden) { order: 5; display: block !important; }
++html.en-app.ficha-movil .carta-mercado { display: flex !important; flex-flow: row wrap; justify-content: center; gap: 0 8px; padding: 0; border: 0; background: none; box-shadow: none; }
++html.en-app.ficha-movil .carta-mercado > :is(#cmPrecios, #cmHistorial, #cmCambios, .carta-mercado-aviso) { flex: 0 0 100%; text-align: center; }
++html.en-app.ficha-movil .carta-mercado > :is(#cmHistorial, #cmCambios) { text-align: left; }
++html.en-app.ficha-movil .carta-mercado > :is(#cmComparar, #cmAlbumes, .carta-mercado-pie) { width: auto; margin: 6px 0 0; }
++html.en-app.ficha-movil .carta-mercado .carta-historial { margin-inline: calc(-1 * var(--m)); flex-basis: calc(100% + 2 * var(--m)); }
++html.en-app.ficha-movil .carta-scan .carta-acciones { right: 0; bottom: 0; left: 0; gap: 8px; margin: 0; padding: 22px var(--m) calc(var(--seguro-abajo, 0px) + 12px); border: 0; border-radius: 0; background: linear-gradient(transparent, var(--bg) 34%); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
++html.en-app.ficha-movil .carta-acciones .carta-pasos { border-radius: 30px; background: var(--white); }
++html.en-app.ficha-movil .carta-acciones .carta-redondos { gap: 8px; }
++html.en-app.ficha-movil .carta-acciones .mc-ficha-redondo { width: 52px; height: 52px; border: 0; background: var(--white); }
++html.en-app.ficha-movil :is(#cartaVersiones, #cartaMenciones) > .section-title { position: static; width: auto; height: auto; overflow: visible; clip-path: none; font: 700 1.25rem/1.2 var(--font-display, inherit); }
++/* Los datos de la carta, en líneas y sin caja; los ataques, igual en las dos. */
++html.en-app :is(.carta-ficha, .carta-combate) { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
++html.en-app .carta-datos .carta-ataques > h2 { margin: 18px 0 4px; font: 700 1.25rem/1.2 var(--font-display, inherit); }
++html.en-app .carta-datos .carta-movs { padding: 0; }
++html.en-app .carta-datos .carta-mov { padding: 12px 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: none; }
++html.en-app .carta-datos .carta-mov:last-child { border-bottom: 0; }
++html.en-app .carta-legal { padding: 12px 14px; border: 0; border-radius: 16px; background: color-mix(in srgb, var(--text) 6%, transparent); }
++html.en-app .app-ficha-versiones .carta-versiones { display: flex; gap: 12px; margin-inline: calc(-1 * var(--m)); padding: 0 var(--m); overflow-x: auto; scrollbar-width: none; }
++html.en-app .app-ficha-versiones .carta-version { flex: 0 0 112px; }
++
++/* EL PANEL: la cifra manda y la línea llega de borde a borde. */
++html.en-app .mc-cartera-etiqueta { color: var(--text-mid); font: 500 14px/1.3 var(--font-body, inherit); }
++html.en-app .mc-cartera .mc-valor-lienzo { touch-action: pan-y; }
++html.en-app .mc-valor-rangos { display: flex; justify-content: space-between; gap: 0; }
++html.en-app .mc-valor-rango { flex: 0 1 auto; min-width: 54px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 22px; background: none; color: var(--text-mid); font: 600 14px/1 var(--font-body, inherit); box-shadow: none; }
++html.en-app .mc-valor-rango.activo { background: var(--white); color: var(--text); }
++html.en-app .mc-valor-lectura-globo { display: none; }
++html.en-app .mc-cartera .mc-valor-cambio { padding: 0; background: none; }
++/* Expansiones y «Más»: filas, no fichas. */
++html.en-app #mcVistazoSets .mc-set-filas { display: block; margin: 0; padding: 0; overflow: visible; }
++html.en-app #mcMas .mc-acciones-rejilla { display: block; }
++html.en-app #mcMas .mc-accion-loseta { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 14px; width: 100%; min-height: 52px; padding: 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: none; box-shadow: none; color: var(--text); font: 500 16px/1.2 var(--font-body, inherit); text-align: left; }
++html.en-app #mcMas .mc-accion-loseta:last-child { border-bottom: 0; }
++html.en-app #mcMas .mc-accion-icono { width: 24px; height: 24px; background: none; color: var(--text-mid); }
++html.en-app #mcVistazoSets .mc-set-fila { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto !important; grid-template-areas: none !important; align-items: center; gap: 14px; width: 100%; min-height: 72px; margin: 0; padding: 8px 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: none; box-shadow: none; }
++html.en-app #mcVistazoSets .mc-set-fila:nth-child(n) { display: grid; }
++html.en-app #mcVistazoSets .mc-set-fila:last-child { border-bottom: 0; }
++html.en-app #mcVistazoSets .mc-set-fila-logo { display: grid; place-items: center; width: 72px; height: 44px; margin: 0; }
++html.en-app #mcVistazoSets .mc-set-fila > * { grid-area: auto !important; }
++html.en-app #mcVistazoSets .mc-set-fila-logo img { width: auto; max-width: 100%; height: auto; max-height: 44px; object-fit: contain; }
++html.en-app #mcVistazoSets .mc-set-fila-nombre { display: grid; gap: 7px; min-width: 0; text-align: left; }
++html.en-app #mcVistazoSets .mc-set-fila-nombre b { overflow: hidden; font: 600 16px/1.25 var(--font-body, inherit); text-overflow: ellipsis; white-space: nowrap; }
++html.en-app #mcVistazoSets .mc-set-fila .mc-barra { display: block; }
++html.en-app #mcVistazoSets .mc-set-fila::before, html.en-app #mcVistazoSets .mc-set-fila::after, html.en-app #mcVistazoSets .mc-set-fila em::before { content: none; }
++html.en-app #mcVistazoSets .mc-set-fila em { color: var(--text-mid); font: 500 14px/1 var(--font-body, inherit); }
++
++/* UNA EXPANSIÓN: su logo sobre sus colores, por detrás de la barra. */
++html.en-app.mc-set-abierta #mcArchivadorZona { position: relative; isolation: isolate; }
++html.en-app.mc-set-abierta .mc-album-barra { order: -2; position: static; display: block; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
++html.en-app.mc-set-abierta .mc-album-barra :is(.mc-album-migas, .mc-album-nombre-texto) { display: none; }
++html.en-app.mc-set-abierta .mc-album-nombre { display: flex; justify-content: center; position: static; min-height: 0; padding: 0; }
++html.en-app.mc-set-abierta .mc-album-logo { display: block; padding: 4px 0 18px; }
++html.en-app.mc-set-abierta .mc-album-logo.hidden { display: none; }
++html.en-app.mc-set-abierta .mc-album-logo img { width: auto; max-width: 230px; height: auto; max-height: 82px; filter: drop-shadow(0 4px 14px rgb(0 0 0 / 35%)); }
++html.en-app.mc-set-abierta .mc-album-fondo { position: absolute; z-index: -1; inset: -180px calc(-1 * var(--m)) auto; display: block; height: 380px; -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
++html.en-app.mc-set-abierta .mc-album-fondo img { top: 50%; left: 50%; width: 620px; max-width: none; height: auto; opacity: 0.6; filter: blur(48px) saturate(1.7); transform: translate(-50%, -30%); }
++html.en-app.mc-set-abierta .bm-cab-titulo { opacity: 0; transition: opacity 0.18s; }
++html.en-app.mc-set-abierta:is(.app-set-bajado, :not(:has(.mc-album-barra.con-logo))) .bm-cab-titulo { opacity: 1; }
++html.en-app.mc-set-abierta:not(.app-set-bajado) .navbar { border-color: transparent; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
++html.en-app.mc-set-abierta :is(.mc-pestanias, .bm-burbuja) { display: none; }
++/* «Filtrar» y el orden; el resto, en la hoja. */
++html.en-app .mc-botones-filtro > [data-boton]:not([data-boton='orden']) { display: none; }
++html.en-app .mc-boton-filtro { min-height: 38px; padding: 0 14px; border: 0; border-radius: 19px; background: var(--white); color: var(--text); font: 600 14px/1 var(--font-body, inherit); box-shadow: none; }
++html.en-app .mc-boton-filtro .mc-boton-ico { color: inherit; }
++html.en-app .mc-boton-filtro.puesto { background: var(--acento); color: var(--acento-texto); }
++html.en-app .app-rapidos { display: contents; }
++html.en-app:not(.mc-set-abierta) .app-rapidos { display: none; }
++html.en-app .app-rapidos > .mc-boton-filtro { flex: none; }
++html.en-app.mc-set-abierta .mc-botones-filtro > [data-boton='orden'] { display: none; }
++html.en-app .mc-botones-filtro > [data-todo] { order: -1; }
++html.en-app .mc-cartera.app-leyendo .mc-valor-cambio { color: var(--text-mid); }
++/* La hoja de filtros, en líneas: el borde de cada opción la hacía una pared de cajas. */
++html.en-app .mc-panel-filtros :is(.mc-seg-que, .mc-seg-lista) { gap: 0; }
++html.en-app .mc-panel-filtros :is(.mc-seg-que, .mc-seg-lista) > button { min-height: 48px; border: 0 !important; border-bottom: 1px solid var(--border) !important; border-radius: 0; background: none !important; box-shadow: none !important; }
++html.en-app .mc-panel-filtros :is(.mc-seg-que, .mc-seg-lista) > button:last-child { border-bottom: 0 !important; }
++html.en-app .mc-panel-filtros .mc-grupo-filtro > :is(h3, h4) { color: var(--text); font: 700 1.25rem/1.2 var(--font-display, inherit); }
++html.en-app .mc-panel-filtros .mc-grupo-filtro > h4 { color: var(--text-mid); font: 500 14px/1.3 var(--font-body, inherit); }
+diff --git a/js/app-ficha.js b/js/app-ficha.js
+new file mode 100644
+index 00000000..1f39791d
+--- /dev/null
++++ b/js/app-ficha.js
+@@ -0,0 +1,66 @@
++// UNA SOLA FICHA POR CARTA (tanda 1639, solo en la app). Había dos: la hoja de Mi colección
++// y la «ficha completa» (/carta), cada una con su aire. Ahora se ven igual —la carta sobre su
++// color, el nombre y el precio en el centro, y abajo lo que se hace con ella— y todo va hacia
++// abajo: los ataques, las otras versiones y dónde se habla de ella salen en la hoja.
++// Se MUDAN los botones de la página, no se copian: lo que hacen sigue en js/mi-coleccion.js.
++import { escapeHtml } from './html.js'
++
++export function montarFicha(win) {
++  const doc = win.document
++  const hoja = doc.getElementById('mcEditor')
++  if (hoja) montarHoja(win, hoja)
++  const main = doc.getElementById('contenido')
++  if (main && doc.getElementById('cartaNucleo')) montarPagina(win, main)
++}
++
++// En /carta, sin pestañas: js/carta-movil.js pone 'resumen' y esconde lo demás.
++function montarPagina(win, main) {
++  const quitar = () => { if (main.dataset.pestana && main.dataset.pestana !== 'todo') main.dataset.pestana = 'todo' }
++  new win.MutationObserver(quitar).observe(main, { attributes: true, attributeFilter: ['data-pestana'] })
++  quitar()
++}
++
++function montarHoja(win, hoja) {
++  const doc = win.document
++  const $ = (id) => doc.getElementById(id)
++  const completa = $('mcEdFicha')
++  const pie = doc.createElement('div')
++  pie.className = 'app-ficha-pie'
++  for (const id of ['mcEdAcciones', 'mcEdQuiero', 'mcEdDoy']) if ($(id)) pie.append($(id))
++  $('mcEditorForm')?.append(pie)
++
++  const mas = doc.createElement('div')
++  mas.className = 'app-ficha-mas'
++  completa?.before(mas)
++  let de = ''
++  const pintar = async () => {
++    const ruta = completa?.getAttribute('href') || ''
++    if (!hoja.open || completa.hidden || ruta === de || !ruta.startsWith('/')) return
++    de = ruta
++    mas.replaceChildren()
++    const [{ pedirCarta, cartaDeDireccion }, { nucleoDeCarta }, { legalidadDeCarta }, otras, { faltanNombres }] = await Promise.all([import('./ficha-rapida.js'), import('./carta-nucleo.js'), import('./carta-legalidad.js'), import('./carta-otras.js'), import('./carta-detalle.js'), import('./hoja.js').then((m) => m.hojaInyectada('css/carta.css'))])
++    const cual = cartaDeDireccion(new URL(ruta, win.location.origin))
++    let c = cual && await pedirCarta(cual)
++    if (!c || de !== ruta) return
++    if (!c.detalle_at) c = await otras.conDetalleDeTCGdex(c)
++    if (faltanNombres(c)) c = await otras.conNombresDeTCGdex(c)
++    const ley = await legalidadDeCarta(c).catch(() => null)
++    if (de !== ruta) return
++    // De lo de /carta, lo que la hoja no tiene: los atributos ya los lleva.
++    const t = doc.createElement('template')
++    t.innerHTML = nucleoDeCarta(c, c.tcg_sets || null, null, ley)
++    const datos = t.content.querySelector('.carta-datos')
++    datos?.querySelector('.carta-ficha')?.remove()
++    if (datos?.children.length) mas.append(datos)
++    const bloque = (titulo, clase, html) => html && mas.insertAdjacentHTML('beforeend', `<section class="${clase}"><h3>${escapeHtml(titulo)}</h3>${html}</section>`)
++    const [versiones, menciones] = await Promise.all([otras.versionesHtml(c).catch(() => ''), otras.mencionesHtml(c).catch(() => '')])
++    if (de !== ruta) return
++    bloque('Otras versiones', 'app-ficha-versiones', versiones && `<div class="carta-versiones">${versiones}</div>`)
++    bloque('Dónde se habla de ella', 'app-ficha-menciones', menciones && `<ul class="carta-menciones">${menciones}</ul>`)
++    if (versiones) import('./marcas-carta.js').then((m) => m.marcarCartas(mas)).catch(() => {})
++  }
++  const probar = () => { pintar().catch(() => { de = '' }) }
++  const ob = new win.MutationObserver(probar)
++  if (completa) ob.observe(completa, { attributes: true, attributeFilter: ['href', 'hidden'] })
++  ob.observe(hoja, { attributes: true, attributeFilter: ['open'] })
++}
+diff --git a/js/app-pantallas.js b/js/app-pantallas.js
+index 88d989d1..ec95ec48 100644
+--- a/js/app-pantallas.js
++++ b/js/app-pantallas.js
+@@ -166,6 +166,8 @@ export function montarPantalla(win) {
+   }
+   // Una expansión abierta (1632): su nombre, la lupa y los tres puntos en la barra.
+   if (doc.getElementById('mcArchivadorZona')) montarExpansion(win, nombrar)
++  // Una sola ficha por carta (1639).
++  if (doc.getElementById('mcEditor') || clave === 'carta') import('./app-ficha.js').then((m) => m.montarFicha(win)).catch(() => {})
+   if (clave === 'mensajes') montarMensajes(win)
+   if (clave === 'avisos') import('./app-avisos.js').then((m) => m.montarAvisosDeLaApp(win)).catch(() => {})
+   if (clave === 'index') montarInicio(win)
+@@ -202,7 +204,31 @@ function montarExpansion(win, nombrar) {
+     if (b) { b.classList.add('app-en-menu'); menu.append(b) }
+   }
+   menu.addEventListener('click', (e) => { if (e.target.closest('.app-en-menu')) menu.parentElement.open = false })
+-  new win.MutationObserver(() => { nombrar(); if (!raiz.classList.contains('mc-set-abierta')) ponerClase(raiz, 'app-buscando', false) }).observe(raiz, { attributes: true, attributeFilter: ['class'] })
++  // Todas, las que tienes y las que te faltan, a la vista (1639): pulsan las de la hoja.
++  const filtros = doc.getElementById('mcAlbumFiltros')
++  if (filtros) {
++    const rapidos = doc.createElement('span')
++    rapidos.className = 'app-rapidos'
++    const de = [['mcAlbumTodas', 'Todas'], ['mcAlbumSoloTengo', 'Tengo'], ['mcAlbumSoloFaltan', 'Me faltan']].map(([id, texto]) => [doc.getElementById(id), texto]).filter(([o]) => o)
++    for (const [o, texto] of de) {
++      const b = doc.createElement('button')
++      b.type = 'button'
++      b.className = 'mc-boton-filtro'
++      b.textContent = texto
++      const copiar = () => { const puesto = o.getAttribute('aria-pressed') === 'true'; b.setAttribute('aria-pressed', String(puesto)); b.classList.toggle('puesto', puesto); b.hidden = Boolean(o.closest('.hidden')) }
++      b.addEventListener('click', () => o.click())
++      new win.MutationObserver(copiar).observe(o, { attributes: true, attributeFilter: ['aria-pressed'] })
++      new win.MutationObserver(copiar).observe(o.closest('[data-hoja]') || o, { attributes: true, attributeFilter: ['class'] })
++      copiar()
++      rapidos.append(b)
++    }
++    filtros.append(rapidos)
++  }
++  // El nombre sube a la barra cuando el logo ya no se ve.
++  const mirar = () => ponerClase(raiz, 'app-set-bajado', win.scrollY > 90)
++  win.addEventListener('scroll', mirar, { passive: true })
++  mirar()
++  new win.MutationObserver(() => { nombrar(); mirar(); if (!raiz.classList.contains('mc-set-abierta')) ponerClase(raiz, 'app-buscando', false) }).observe(raiz, { attributes: true, attributeFilter: ['class'] })
+   new win.MutationObserver(nombrar).observe(doc.querySelector('.mc-album-nombre') || menu, { childList: true, subtree: true, characterData: true })
+ }
+ 
+diff --git a/js/app.js b/js/app.js
+index 3d213ec4..3b20109c 100644
+--- a/js/app.js
++++ b/js/app.js
+@@ -731,6 +731,9 @@ function abrirCartaEnPopup(e) {
+   const url = new URL(a.href, location.href)
+   if (url.origin !== location.origin || /^\/carta(\/|\.html|$)/.test(location.pathname)) return
+   if (!/^\/carta\//.test(url.pathname) && !(/^\/cartas(\.html)?$/.test(url.pathname) && url.searchParams.has('carta'))) return
++  // En la app (1639) una carta es una pantalla que se pone encima: el pop-up era otra ficha
++  // distinta. El enlace sigue su camino y lo recoge el marco.
++  if (document.documentElement.classList.contains('en-app') && !window.pokedocAbrirCarta) return
+   // 1613: lo de la lupa (`?ver=buscar`) también se abre aquí en su pop-up, sin irse a
+   // Cartas › Buscar (PINGU: «mejor que siempre salga el pop-up para no cambiar de página»).
+   e.preventDefault()
+diff --git a/js/carta-otras.js b/js/carta-otras.js
+new file mode 100644
+index 00000000..f66ce96b
+--- /dev/null
++++ b/js/carta-otras.js
+@@ -0,0 +1,140 @@
++// Lo que se sabe de una carta además de ella misma: el detalle que falta (TCGdex), sus otras
++// versiones y dónde se habla de ella. Vivía dentro de js/carta.js; salió en la 1639 porque la
++// ficha única de la app (js/app-ficha.js) enseña lo mismo sin salir de la carta.
++import { supabase } from './supabase.js'
++import { esDelTCG, nombreDeSet, nombreDeCarta } from './catalogo-series.js'
++import { detalleEnEspanol, IDIOMAS_DE_FICHA, completarNombres, detalleDeCarta, urlDeCartaEnIdioma } from './carta-detalle.js'
++import { escapeHtml } from './html.js'
++import { esLaMismaCarta, huellaDeCarta, idiomaDeFicha, rutaDeCarta, urlDeImagen, rarezaDeCarta } from './carta-nucleo.js'
++
++export async function conDetalleDeTCGdex(carta, idiomas = undefined) {
++  try {
++    const encontrado = await detalleEnEspanol(carta.id, async (url) => {
++      const res = await fetch(url, { headers: { Accept: 'application/json' } })
++      if (!res.ok) return null
++      return res.json()
++    }, idiomas)
++    if (!encontrado) return carta
++    const mezcla = { ...encontrado.fila, ...carta }
++    for (const [k, v] of Object.entries(encontrado.fila)) {
++      if (carta[k] === null || carta[k] === undefined) mezcla[k] = v
++    }
++    if (encontrado.nombre && encontrado.idioma !== 'en') mezcla.name_es = encontrado.nombre
++    mezcla.detalle_lang = encontrado.idioma
++    mezcla.detalle_at = carta.detalle_at || new Date().toISOString()
++    return mezcla
++  } catch {
++    return carta
++  }
++}
++
++export async function conNombresDeTCGdex(carta) {
++  try {
++    const res = await fetch(urlDeCartaEnIdioma(carta.id, 'en'), { headers: { Accept: 'application/json' } })
++    if (!res.ok) return carta
++    const otra = detalleDeCarta(await res.json())
++    const lista = completarNombres(carta, otra)
++    // Si el inglés tampoco los tiene, la misma carta: así no se repinta para nada.
++    return lista.attacks === carta.attacks && lista.abilities === carta.abilities ? carta : lista
++  } catch {
++    return carta
++  }
++}
++
++const CANDIDATAS_QUE_SE_COMPLETAN = 8
++
++function porCercania(carta) {
++  return (a, b) => Number(b.set_id === carta.set_id) - Number(a.set_id === carta.set_id)
++}
++
++async function conTextoDeReglas(candidatas, carta) {
++  const faltan = candidatas
++    .filter((v) => !Array.isArray(v.attacks) || !v.attacks.length)
++    .sort(porCercania(carta))
++    .slice(0, CANDIDATAS_QUE_SE_COMPLETAN)
++  if (!faltan.length) return candidatas
++
++  const idiomas = [...new Set([idiomaDeFicha(carta), ...IDIOMAS_DE_FICHA])]
++  const completadas = new Map()
++  await Promise.all(
++    faltan.map(async (v) => {
++      const completa = await conDetalleDeTCGdex(v, idiomas)
++      if (completa !== v) completadas.set(v.id, completa)
++    })
++  )
++  return candidatas.map((v) => completadas.get(v.id) || v)
++}
++
++// Las otras versiones de la misma carta (su reimpresión, la full art…), en HTML, o ''.
++export async function versionesHtml(carta, mercado = carta.market || 'WEST') {
++  if (!huellaDeCarta(carta)) return ''
++
++  const { data, error } = await supabase
++    .from('tcg_cards')
++    .select('id,market,name,name_es,name_en,local_id,image_path,image_scrydex,image_tcggo,rarity,rarity_en,set_id,category,hp,stage,types,attacks,detalle_lang,tcg_sets(name,name_en,serie_id,serie_name_en)')
++    .eq('market', mercado)
++    .eq('name', carta.name)
++    .neq('id', carta.id)
++    .limit(60)
++  if (error || !data?.length) return ''
++
++  const candidatas = data.filter((v) => esDelTCG({ id: v.set_id, serie_id: v.tcg_sets?.serie_id }))
++
++  const mismas = (await conTextoDeReglas(candidatas, carta))
++    .filter((v) => esLaMismaCarta(carta, v))
++    .slice(0, 12)
++  if (!mismas.length) return ''
++
++  return mismas
++    .map((v) => {
++      const img = urlDeImagen(v.image_path, 'low', mercado)
++      const pie = [v.local_id, rarezaDeCarta(v)].filter(Boolean).join(' · ')
++      return (
++        `<a class="carta-version" href="${escapeHtml(rutaDeCarta(v))}" data-marca-carta="${escapeHtml(v.id)}">` +
++        (img
++          ? `<img src="${escapeHtml(img)}" alt="" width="245" height="337" loading="lazy" decoding="async">`
++          : '<span class="carta-version-vacia"></span>') +
++        `<span class="carta-version-pie">${escapeHtml(pie)}</span>` +
++        `<span class="carta-version-set">${escapeHtml(nombreDeSet(v.tcg_sets))}</span>` +
++        '</a>'
++      )
++    })
++    .join('')
++}
++
++const LETRAS_MINIMAS_PARA_BUSCAR = 4
++
++// Las guías y los temas del foro que hablan de ella, en HTML, o ''.
++export async function mencionesHtml(carta) {
++  const nombre = String(nombreDeCarta(carta) || '').trim()
++  if (nombre.length < LETRAS_MINIMAS_PARA_BUSCAR) return ''
++
++  const [guias, temas] = await Promise.all([
++    supabase
++      .from('guides')
++      .select('slug,title')
++      .not('published_at', 'is', null)
++      .ilike('search_content', `%${nombre}%`)
++      .limit(4),
++    supabase
++      .from('forum_threads')
++      .select('id,title')
++      .ilike('title', `%${nombre}%`)
++      .limit(4),
++  ])
++
++  const filas = [
++    ...(guias.data || []).map((g) => ({ url: `/guia?slug=${encodeURIComponent(g.slug)}`, titulo: g.title, donde: 'Guía' })),
++    ...(temas.data || []).map((t) => ({ url: `/tema/${encodeURIComponent(t.id)}`, titulo: t.title, donde: 'Foro' })),
++  ]
++  if (!filas.length) return ''
++
++  return filas
++    .map(
++      (f) =>
++        `<li><a href="${escapeHtml(f.url)}">` +
++        `<span class="mencion-donde">${escapeHtml(f.donde)}</span>` +
++        `<span class="mencion-titulo">${escapeHtml(f.titulo)}</span></a></li>`
++    )
++    .join('')
++}
+diff --git a/js/carta.js b/js/carta.js
+index a78b27df..52091b89 100644
+--- a/js/carta.js
++++ b/js/carta.js
+@@ -1,6 +1,7 @@
+ import { supabase } from './supabase.js'
+ import { esDelTCG } from './catalogo-series.js'
+-import { detalleEnEspanol, IDIOMAS_DE_FICHA, faltanNombres, completarNombres, detalleDeCarta, urlDeCartaEnIdioma } from './carta-detalle.js'
++import { faltanNombres } from './carta-detalle.js'
++import { conDetalleDeTCGdex, conNombresDeTCGdex, versionesHtml, mencionesHtml } from './carta-otras.js'
+ import { legalidadDeCarta, marcasLegales } from './carta-legalidad.js'
+ import { logClientError } from './error-log.js'
+ // El precio de Cardmarket y «Añadir a mi colección» (tanda 365).
+@@ -12,15 +13,8 @@ import {
+   candidatosDeRuta,
+   clavesDeJuego,
+   unirJuego,
+-  esLaMismaCarta,
+-  huellaDeCarta,
+-  idiomaDeFicha,
+   nucleoDeCarta,
+-  rutaDeCarta,
+   rutaDeColeccion,
+-  urlDeImagen,
+-  rarezaEs,
+-  rarezaDeCarta,
+   COLUMNAS_FICHA,
+ } from './carta-nucleo.js'
+ import { mercadoDeRuta, elegirCartaDeRuta } from './carta-ruta.js'
+@@ -98,40 +92,6 @@ function ponerArteDeLaCarta() {
+   img.addEventListener('load', poner)
+ }
+ 
+-async function conDetalleDeTCGdex(carta, idiomas = undefined) {
+-  try {
+-    const encontrado = await detalleEnEspanol(carta.id, async (url) => {
+-      const res = await fetch(url, { headers: { Accept: 'application/json' } })
+-      if (!res.ok) return null
+-      return res.json()
+-    }, idiomas)
+-    if (!encontrado) return carta
+-    const mezcla = { ...encontrado.fila, ...carta }
+-    for (const [k, v] of Object.entries(encontrado.fila)) {
+-      if (carta[k] === null || carta[k] === undefined) mezcla[k] = v
+-    }
+-    if (encontrado.nombre && encontrado.idioma !== 'en') mezcla.name_es = encontrado.nombre
+-    mezcla.detalle_lang = encontrado.idioma
+-    mezcla.detalle_at = carta.detalle_at || new Date().toISOString()
+-    return mezcla
+-  } catch {
+-    return carta
+-  }
+-}
+-
+-async function conNombresDeTCGdex(carta) {
+-  try {
+-    const res = await fetch(urlDeCartaEnIdioma(carta.id, 'en'), { headers: { Accept: 'application/json' } })
+-    if (!res.ok) return carta
+-    const otra = detalleDeCarta(await res.json())
+-    const lista = completarNombres(carta, otra)
+-    // Si el inglés tampoco los tiene, la misma carta: así no se repinta para nada.
+-    return lista.attacks === carta.attacks && lista.abilities === carta.abilities ? carta : lista
+-  } catch {
+-    return carta
+-  }
+-}
+-
+ function pintar(carta, set, play = null, legalidad = null, repintarIgual = false) {
+   // Para «Lo último que has visto» de /buscar (1504).
+   apuntarVisto({ tipo: 'carta', id: carta.id })
+@@ -160,105 +120,19 @@ function avisarDeTiposSinTraducir() {
+   }
+ }
+ 
+-const CANDIDATAS_QUE_SE_COMPLETAN = 8
+-
+-function porCercania(carta) {
+-  return (a, b) => Number(b.set_id === carta.set_id) - Number(a.set_id === carta.set_id)
+-}
+-
+-async function conTextoDeReglas(candidatas, carta) {
+-  const faltan = candidatas
+-    .filter((v) => !Array.isArray(v.attacks) || !v.attacks.length)
+-    .sort(porCercania(carta))
+-    .slice(0, CANDIDATAS_QUE_SE_COMPLETAN)
+-  if (!faltan.length) return candidatas
+-
+-  const idiomas = [...new Set([idiomaDeFicha(carta), ...IDIOMAS_DE_FICHA])]
+-  const completadas = new Map()
+-  await Promise.all(
+-    faltan.map(async (v) => {
+-      const completa = await conDetalleDeTCGdex(v, idiomas)
+-      if (completa !== v) completadas.set(v.id, completa)
+-    })
+-  )
+-  return candidatas.map((v) => completadas.get(v.id) || v)
+-}
+-
+-async function versiones(carta) {
+-  if (!huellaDeCarta(carta)) return
+-
+-  const { data, error } = await supabase
+-    .from('tcg_cards')
+-    .select('id,market,name,name_es,name_en,local_id,image_path,image_scrydex,image_tcggo,rarity,rarity_en,set_id,category,hp,stage,types,attacks,detalle_lang,tcg_sets(name,name_en,serie_id,serie_name_en)')
+-    .eq('market', mercado)
+-    .eq('name', carta.name)
+-    .neq('id', carta.id)
+-    .limit(60)
+-  if (error || !data?.length) return
+-
+-  const candidatas = data.filter((v) => esDelTCG({ id: v.set_id, serie_id: v.tcg_sets?.serie_id }))
+-
+-  const mismas = (await conTextoDeReglas(candidatas, carta))
+-    .filter((v) => esLaMismaCarta(carta, v))
+-    .slice(0, 12)
+-  if (!mismas.length) return
+-
++// Cuáles de las otras versiones tienes o quieres (943).
++const versiones = async (carta) => {
++  const html = await versionesHtml(carta, mercado)
+   const caja = $('listaVersiones')
+-  if (!caja) return
+-  caja.innerHTML = mismas
+-    .map((v) => {
+-      const img = urlDeImagen(v.image_path, 'low', mercado)
+-      const pie = [v.local_id, rarezaDeCarta(v)].filter(Boolean).join(' · ')
+-      return (
+-        `<a class="carta-version" href="${escapeHtml(rutaDeCarta(v))}" data-marca-carta="${escapeHtml(v.id)}">` +
+-        (img
+-          ? `<img src="${escapeHtml(img)}" alt="" width="245" height="337" loading="lazy" decoding="async">`
+-          : '<span class="carta-version-vacia"></span>') +
+-        `<span class="carta-version-pie">${escapeHtml(pie)}</span>` +
+-        `<span class="carta-version-set">${escapeHtml(nombreDeSet(v.tcg_sets))}</span>` +
+-        '</a>'
+-      )
+-    })
+-    .join('')
++  if (!html || !caja) return
++  caja.innerHTML = html
+   $('cartaVersiones')?.classList.remove('hidden')
+-  // Cuáles de las otras versiones tienes o quieres (943).
+   import('./marcas-carta.js').then((m) => m.marcarCartas(caja)).catch(() => {})
+ }
+-
+-const LETRAS_MINIMAS_PARA_BUSCAR = 4
+-
+-async function menciones(carta) {
+-  const nombre = String(nombreDeCarta(carta) || '').trim()
+-  if (nombre.length < LETRAS_MINIMAS_PARA_BUSCAR) return
+-
+-  const [guias, temas] = await Promise.all([
+-    supabase
+-      .from('guides')
+-      .select('slug,title')
+-      .not('published_at', 'is', null)
+-      .ilike('search_content', `%${nombre}%`)
+-      .limit(4),
+-    supabase
+-      .from('forum_threads')
+-      .select('id,title')
+-      .ilike('title', `%${nombre}%`)
+-      .limit(4),
+-  ])
+-
+-  const filas = [
+-    ...(guias.data || []).map((g) => ({ url: `/guia?slug=${encodeURIComponent(g.slug)}`, titulo: g.title, donde: 'Guía' })),
+-    ...(temas.data || []).map((t) => ({ url: `/tema/${encodeURIComponent(t.id)}`, titulo: t.title, donde: 'Foro' })),
+-  ]
+-  if (!filas.length) return
+-
+-  $('listaMenciones').innerHTML = filas
+-    .map(
+-      (f) =>
+-        `<li><a href="${escapeHtml(f.url)}">` +
+-        `<span class="mencion-donde">${escapeHtml(f.donde)}</span>` +
+-        `<span class="mencion-titulo">${escapeHtml(f.titulo)}</span></a></li>`
+-    )
+-    .join('')
++const menciones = async (carta) => {
++  const html = await mencionesHtml(carta)
++  if (!html) return
++  $('listaMenciones').innerHTML = html
+   $('cartaMenciones')?.classList.remove('hidden')
+ }
+ 
+diff --git a/js/ficha-rapida.js b/js/ficha-rapida.js
+index 63dc9471..d033300c 100644
+--- a/js/ficha-rapida.js
++++ b/js/ficha-rapida.js
+@@ -88,6 +88,8 @@ let turno = 0
+ export async function abrirCartaDeEnlace(url, { luego = null } = {}) {
+   const cual = cartaDeDireccion(url)
+   if (!cual) return false
++  // En la app, la ficha es una sola y va a pantalla completa (1639): quien llama navega.
++  if (!luego && document.documentElement.classList.contains('en-app') && typeof window.pokedocAbrirCarta !== 'function') return false
+   const mio = ++turno
+   const carta = await pedirCarta(cual).catch(() => null)
+   if (mio !== turno) return true
+diff --git a/js/mi-coleccion/fila-filtros.js b/js/mi-coleccion/fila-filtros.js
+index 68c4c953..0e914e3e 100644
+--- a/js/mi-coleccion/fila-filtros.js
++++ b/js/mi-coleccion/fila-filtros.js
+@@ -1,4 +1,4 @@
+-import { icons } from '../icons.js'
++import { icons, icon } from '../icons.js'
+ import { escapeHtml } from '../html.js'
+ import { vestirHoja } from './iconos-filtro.js'
+ 
+@@ -124,8 +124,10 @@ export function montarFilaDeFiltros({ caja, panel, botones, rotuloDeOrden = null
+   if (!caja || !panel) return { actualizar() {} }
+   if (caja.__fila) return caja.__fila
+   const hoja = hojaDe(panel)
++  // En la app (1639), un botón que abre la hoja entera en vez de seis que ruedan de lado.
++  const enApp = document.documentElement.classList.contains('en-app')
+ 
+-  caja.innerHTML = botones
++  caja.innerHTML = (enApp ? `<button type="button" class="mc-boton-filtro mc-boton-todo" data-todo aria-haspopup="dialog"><span class="mc-boton-ico">${icon('<path d="M4 7h9M19 7h1M4 17h1M11 17h9"></path><circle cx="16" cy="7" r="3"></circle><circle cx="8" cy="17" r="3"></circle>', 17)}</span><span class="mc-boton-txt">Filtrar</span><b class="mc-boton-cuenta" hidden></b></button>` : '') + botones
+     .map((id) => {
+       const b = BOTONES_DE_FILTRO[id]
+       const icono = id === 'orden' ? `<span class="mc-boton-ico" data-flecha>${FLECHA.desc}</span>` : `<span class="mc-boton-ico">${icons[b.icono]?.(15) || ''}</span>`
+@@ -158,6 +160,13 @@ export function montarFilaDeFiltros({ caja, panel, botones, rotuloDeOrden = null
+       chip.classList.toggle('mc-boton-puesto', n > 0)
+       chip.setAttribute('aria-label', n ? `${BOTONES_DE_FILTRO[id].texto}: ${n} puesto${n === 1 ? '' : 's'}` : BOTONES_DE_FILTRO[id].texto)
+     }
++    const todo = caja.querySelector('[data-todo]')
++    if (todo) {
++      todo.querySelector('b').textContent = total ? String(total) : ''
++      todo.querySelector('b').hidden = !total
++      todo.classList.toggle('mc-boton-puesto', total > 0)
++      todo.setAttribute('aria-label', total ? `Filtrar: ${total} puesto${total === 1 ? '' : 's'}` : 'Filtrar')
++    }
+     const quitar = caja.querySelector('[data-limpiar]')
+     if (quitar) {
+       const escrito = Boolean(buscador?.value.trim())
+@@ -173,6 +182,12 @@ export function montarFilaDeFiltros({ caja, panel, botones, rotuloDeOrden = null
+       else panel.querySelector('.mc-panel-limpiar')?.click()
+       return requestAnimationFrame(hoja.actualizarTodas)
+     }
++    if (e.target.closest('[data-todo]')) {
++      if (panel.open) panel.close()
++      preparar?.()
++      vestirHoja(panel)
++      return panel.showModal()
++    }
+     const chip = e.target.closest('[data-boton]')
+     if (!chip) return
+     if (panel.open && !panel.matches(':modal') && !panel.classList.contains('mc-panel-pop')) {
+diff --git a/js/mi-coleccion/grafica-valor.js b/js/mi-coleccion/grafica-valor.js
+index 7d5a3dda..642607c9 100644
+--- a/js/mi-coleccion/grafica-valor.js
++++ b/js/mi-coleccion/grafica-valor.js
+@@ -207,7 +207,9 @@ export function graficaHtml(filas, { ahora = null, rango = RANGO_POR_DEFECTO, no
+     `
+ }
+ 
+-export function engancharLectura(lienzo) {
++// `alLeer(valor, dia)` al pasar el dedo y `alLeer(null)` al soltar: en la app la cifra grande
++// del Panel es la que cambia (1639), en vez de un globo sobre la línea.
++export function engancharLectura(lienzo, alLeer = null) {
+   if (!lienzo || lienzo.dataset.lectura) return
+   let puntos = []
+   try { puntos = JSON.parse(lienzo.dataset.puntos || '[]') } catch { puntos = [] }
+@@ -232,10 +234,12 @@ export function engancharLectura(lienzo) {
+     lectura.classList.toggle('a-la-izquierda', px > 60)
+     globo.innerHTML = `<b>${escapeHtml(euros(valor))}</b> ${escapeHtml(fechaCorta(dia))}`
+     lectura.hidden = false
++    alLeer?.(valor, dia)
+   }
+-  const soltar = () => { lectura.hidden = true }
++  const soltar = () => { if (lectura.hidden) return; lectura.hidden = true; alLeer?.(null) }
+   lienzo.addEventListener('pointermove', leer)
+   lienzo.addEventListener('pointerdown', leer)
++  if (alLeer) lienzo.addEventListener('pointerup', soltar)
+   lienzo.addEventListener('pointerleave', soltar)
+   lienzo.addEventListener('pointercancel', soltar)
+ }
+diff --git a/js/mi-coleccion/panel.js b/js/mi-coleccion/panel.js
+index de685bbe..7cf755f5 100644
+--- a/js/mi-coleccion/panel.js
++++ b/js/mi-coleccion/panel.js
+@@ -582,7 +582,7 @@ export async function pintarValorEnElTiempo() {
+     graficaDibujada = true
+     engancharRangosDelValor()
+     // Y la lectura al pasar el dedo (653), sobre el lienzo recién pintado.
+-    ctx.historico.grafica.engancharLectura(sitio.querySelector('.mc-valor-lienzo'))
++    ctx.historico.grafica.engancharLectura(sitio.querySelector('.mc-valor-lienzo'), document.documentElement.classList.contains('en-app') ? leerEnLaCifra : null)
+     if (ctx.esMia) ctx.ponerLeyendaDeProductos?.()
+     pintarCambioDelMes()
+   } catch {
+@@ -591,6 +591,26 @@ export async function pintarValorEnElTiempo() {
+   }
+ }
+ 
++// En la app, al pasar el dedo por la línea la cifra grande dice lo que valía ese día (1639).
++let cifraDeAhora = null
++function leerEnLaCifra(valor, dia) {
++  const cifra = document.querySelector('#mcValorCaja .mc-cartera-cifra')
++  const frase = document.querySelector('#mcCarteraGrafica .mc-valor-cambio')
++  if (!cifra || !frase || document.documentElement.classList.contains('mc-valor-oculto')) return
++  if (valor === null) {
++    if (cifraDeAhora) { cifra.innerHTML = cifraDeAhora.cifra; frase.innerHTML = cifraDeAhora.frase }
++    cifraDeAhora = null
++    $('mcValorCaja').classList.remove('app-leyendo')
++    return
++  }
++  cifraDeAhora ||= { cifra: cifra.innerHTML, frase: frase.innerHTML, dia: null }
++  if (cifraDeAhora.dia && cifraDeAhora.dia !== dia) navigator.vibrate?.(3)
++  cifraDeAhora.dia = dia
++  $('mcValorCaja').classList.add('app-leyendo')
++  cifra.textContent = ctx.eurosConMiles(valor)
++  frase.textContent = ctx.historico.grafica.fechaCorta(dia)
++}
++
+ function engancharRangosDelValor() {
+   const caja = $('mcValorCaja')
+   if (!caja || caja.dataset.enganchada) return
+diff --git a/normas/interfaz.md b/normas/interfaz.md
+index d68d2191..df6a3934 100644
+--- a/normas/interfaz.md
++++ b/normas/interfaz.md
+@@ -720,3 +720,6 @@
+   NOMBRES, cuatro como mucho; Inicio no lleva, y lo que no cabe se abre encima (`SIN_BURBUJA` en js/barra-movil.js).
+   (19, 1638) Entre las partes de una sección se desliza (js/app-deslizar.js): lo que tenga su propio gesto de lado y
+   no sea una fila que rueda lleva `data-sin-deslizar`.
++  (20, 1639) UNA FICHA POR CARTA en la app: la hoja de Mi colección (js/app-ficha.js le MUDA los botones al pie y
++  le trae los ataques y las otras versiones de js/carta-otras.js) y /carta, que se ven igual. Lo nuevo de una
++  carta va en las dos. Fuera de Mi colección, tocar una carta la abre encima (`abrirCartaDeEnlace` contesta false).
 -- 
 2.43.0
 
