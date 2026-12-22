@@ -17,7 +17,9 @@ const check = (l, ok, extra = '') => {
   console.log(`${ok ? '  ok ' : '  FALLA '} ${l}${extra ? ' — ' + String(extra).slice(0, 300) : ''}`)
 }
 const { rutasDeNetlify, resolverRuta, casa } = await import(`${RAIZ}/herramientas/rutas-netlify.mjs`)
-const app = await import(`${RAIZ}/js/app-nativa.js`)
+const app = { ...(await import(`${RAIZ}/js/app-nativa.js`)) }
+// Desde la 1626 esto corre antes que los módulos, en app-temprano.js.
+{ const w = { fetch: async () => ({}), Capacitor: { isNativePlatform: () => true, Plugins: {} } }; (await import('node:vm')).default.runInNewContext(fs.readFileSync(`${RAIZ}/js/app-temprano.js`, 'utf8'), { window: w, URL }); app.esDeRed = w.PokeDocApp.esDeRed }
 
 console.log('— Las direcciones (las de Netlify, en la app)')
 const rutas = rutasDeNetlify(fs.readFileSync(`${RAIZ}/netlify.toml`, 'utf8'))
