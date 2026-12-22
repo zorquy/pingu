@@ -1,7 +1,7 @@
 From 2d4aefd0bf133c52cc6bc6ffe3a6b371a675663f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 19:15:28 +0000
-Subject: [PATCH 01/19] 1611: la XP de varios logros a la vez se manda a trozos
+Subject: [PATCH 01/20] 1611: la XP de varios logros a la vez se manda a trozos
  de 500
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -98,7 +98,7 @@ index b54ec4e3..fbcfa9ba 100644
 From aab409735e64fcffd85386a196874d87ba2b69cf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 19:30:40 +0000
-Subject: [PATCH 02/19] 1612: borrar la cuenta en el momento desde Ajustes y
+Subject: [PATCH 02/20] 1612: borrar la cuenta en el momento desde Ajustes y
  desde /admin
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -475,7 +475,7 @@ index 00000000..b8d9abc7
 From 6f863cd37410d6b7c954f0c8acd73b0083913add Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 23:01:47 +0000
-Subject: [PATCH 03/19] =?UTF-8?q?1613:=20la=20carta=20siempre=20en=20su=20?=
+Subject: [PATCH 03/20] =?UTF-8?q?1613:=20la=20carta=20siempre=20en=20su=20?=
  =?UTF-8?q?pop-up=20y=20la=20b=C3=BAsqueda=20parecida=20(pg=5Ftrgm)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -825,7 +825,7 @@ index 00000000..4304370d
 From 36355ada2fb59491350403d4977ea2dc77ac10d8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 23:55:10 +0000
-Subject: [PATCH 04/19] =?UTF-8?q?1614:=20el=20=C3=A1lbum=20pide=20cada=20c?=
+Subject: [PATCH 04/20] =?UTF-8?q?1614:=20el=20=C3=A1lbum=20pide=20cada=20c?=
  =?UTF-8?q?arta=20en=20su=20cat=C3=A1logo,=20no=20en=20el=20elegido=20en?=
  =?UTF-8?q?=20Cartas?=
 MIME-Version: 1.0
@@ -997,7 +997,7 @@ index f35b7d04..bc5da510 100644
 From 7c124f8ef9e9c4b968f622cf22086f5f87c50c6a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 00:02:52 +0000
-Subject: [PATCH 05/19] =?UTF-8?q?1615:=20=C2=AB+=20A=C3=B1adir=C2=BB=20cla?=
+Subject: [PATCH 05/20] =?UTF-8?q?1615:=20=C2=AB+=20A=C3=B1adir=C2=BB=20cla?=
  =?UTF-8?q?ro=20en=20los=20=C3=A1lbumes,=20tambi=C3=A9n=20para=20meter=20p?=
  =?UTF-8?q?romos=20en=20uno=20de=20set?=
 MIME-Version: 1.0
@@ -1123,7 +1123,7 @@ index bc5da510..860776fc 100644
 From 9770f774cf0a67b44b28dd072476b1b524a13836 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 22:24:20 +0000
-Subject: [PATCH 06/19] 1616: la app de Android e iPhone, la base (Capacitor)
+Subject: [PATCH 06/20] 1616: la app de Android e iPhone, la base (Capacitor)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -86381,7 +86381,7 @@ index f00ca058..1799f4d0 100644
 From b3927e19d1abcffa16c718368571cc1ca7af8306 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:27:35 +0000
-Subject: [PATCH 07/19] 1617: el modo app (fase 1)
+Subject: [PATCH 07/20] 1617: el modo app (fase 1)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -87963,7 +87963,7 @@ index 50efa1c4..545dafef 100644
 From d8ecb787d1bebbef9a895b60b21093a4578438a9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:48:38 +0000
-Subject: [PATCH 08/19] 1618: la web va dentro de la app, con actualizaciones
+Subject: [PATCH 08/20] 1618: la web va dentro de la app, con actualizaciones
  solas
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -89583,7 +89583,7 @@ index 6fbd9d3b..e59586d0 100644
 From 1b9a14866b0b20871250963ab618962d5031757c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:57:40 +0000
-Subject: [PATCH 09/19] =?UTF-8?q?1619:=20vibraci=C3=B3n=20del=20sistema=20?=
+Subject: [PATCH 09/20] =?UTF-8?q?1619:=20vibraci=C3=B3n=20del=20sistema=20?=
  =?UTF-8?q?y=20arreglos=20del=20modo=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -89754,7 +89754,7 @@ index 79d376f1..01ca3c2d 100644
 From 9fd84d1cb050cad8483a578d5dc36a818e9d5db0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:24:48 +0000
-Subject: [PATCH 10/19] 1620: la vista de PokeDoc en iOS y atajos del icono
+Subject: [PATCH 10/20] 1620: la vista de PokeDoc en iOS y atajos del icono
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -89996,7 +89996,7 @@ index f352e1e9..17a66201 100644
 From 6f300a29c3f695ab4ff4d3fca3a22dfaf0a787f0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:36:28 +0000
-Subject: [PATCH 11/19] 1621: si Android mata la vista web, la app se recupera
+Subject: [PATCH 11/20] 1621: si Android mata la vista web, la app se recupera
 
 Sin esto, cuando Android cierra el proceso que pinta la web se cerraba
 la app entera; ahora se vuelve a montar la pantalla.
@@ -90080,7 +90080,7 @@ index 2504f596..d2af2b11 100644
 From 640ef968f0a720a25af132f13c173256db242aa0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:38:03 +0000
-Subject: [PATCH 12/19] =?UTF-8?q?1622:=20aviso=20sin=20conexi=C3=B3n=20y?=
+Subject: [PATCH 12/20] =?UTF-8?q?1622:=20aviso=20sin=20conexi=C3=B3n=20y?=
  =?UTF-8?q?=20la=20versi=C3=B3n=20de=20la=20web=20en=20Ajustes=20de=20la?=
  =?UTF-8?q?=20app?=
 MIME-Version: 1.0
@@ -90265,7 +90265,7 @@ index bbdbf44f..76e4581c 100644
 From 2209cf4b398b70736ca8a08c2b4de9d91f6a0cd3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 07:40:07 +0000
-Subject: [PATCH 13/19] 1623: los cimientos de la app, repasados
+Subject: [PATCH 13/20] 1623: los cimientos de la app, repasados
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -91515,7 +91515,7 @@ index e59586d0..6669d01e 100644
 From 3fe6c00f9b77b517658add2376a7d250ec2f2da1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 07:50:59 +0000
-Subject: [PATCH 14/19] 1624: la app se mueve como una app
+Subject: [PATCH 14/20] 1624: la app se mueve como una app
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -93362,7 +93362,7 @@ index 545dafef..eb649c83 100644
 From 3705c76628eb9b6d54134203dcd54ebca4f92c18 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 08:01:50 +0000
-Subject: [PATCH 15/19] =?UTF-8?q?1625:=20el=20esc=C3=A1ner=20de=20cartas?=
+Subject: [PATCH 15/20] =?UTF-8?q?1625:=20el=20esc=C3=A1ner=20de=20cartas?=
  =?UTF-8?q?=20en=20la=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -94300,7 +94300,7 @@ index 00000000..dde66d98
 From 8a55a67231c62359a2f4c55808ef35810af25df0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 08:04:17 +0000
-Subject: [PATCH 16/19] =?UTF-8?q?1626:=20la=20red=20de=20la=20app,=20antes?=
+Subject: [PATCH 16/20] =?UTF-8?q?1626:=20la=20red=20de=20la=20app,=20antes?=
  =?UTF-8?q?=20que=20nada,=20y=20sin=20conexi=C3=B3n?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -95552,7 +95552,7 @@ index eb649c83..0fa4cd10 100644
 From c260ade9ffc27354306a99f6ae67e61d5bcb6603 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 08:16:52 +0000
-Subject: [PATCH 17/19] 1627: aPK de prueba 4
+Subject: [PATCH 17/20] 1627: aPK de prueba 4
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -95668,7 +95668,7 @@ index dd819f08..6c03a32a 100644
 From 09cb4a43597e4d9c4158503f4fd0a91861d92a4d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 12:05:47 +0000
-Subject: [PATCH 18/19] 1628: el marco de la app: cambiar de pantalla sin
+Subject: [PATCH 18/20] 1628: el marco de la app: cambiar de pantalla sin
  cargar
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -97250,7 +97250,7 @@ index 8eb2ed30..e5fde69c 100644
 From c3dcb28d666f1d3e4f48602bd1cbc894f89650be Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 12:42:02 +0000
-Subject: [PATCH 19/19] 1629: de borde a borde en cualquier Android
+Subject: [PATCH 19/20] 1629: de borde a borde en cualquier Android
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -97574,6 +97574,189 @@ index 7e320f95..11ed37ea 100644
      marco.margenes = m
      raiz.style.setProperty('--arriba', `${m.top}px`)
      enCadaUna((h) => { for (const l in m) h.style.setProperty(`--sa-${l}`, `${m[l]}px`) })
+-- 
+2.43.0
+
+
+From 71e6ad8aebfa51e9430e9437ee5dde1798764b36 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 13:00:33 +0000
+Subject: [PATCH 20/20] =?UTF-8?q?1630:=20la=20cabecera=20de=20la=20app=20d?=
+ =?UTF-8?q?ice=20d=C3=B3nde=20est=C3=A1s,=20y=20tres=20arreglos?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md        | 14 ++++++++++++++
+ SCHEMA.md          |  8 ++++++++
+ css/app-nativa.css | 25 +++++++++++++++++++++++++
+ css/carta.css      |  6 ++++++
+ css/retos.css      |  3 ++-
+ js/app-nativa.js   | 28 ++++++++++++++++++++++++++++
+ 6 files changed, 83 insertions(+), 1 deletion(-)
+
+diff --git a/BITACORA.md b/BITACORA.md
+index f505a0ad..f76d425b 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,20 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-23 (868) — PINGU-Claude (1630 — La cabecera de la app dice dónde estás, y tres arreglos)
++
++**Hecho**: repaso de la app con capturas reales de 25 pantallas (banco/gira.mjs). Cuatro fallos:
++el título de arriba decía la pestaña desde la que habías llegado («Inicio» en Tiendas, «Comunidad» en
++Creadores) y ahora dice la PARTE, la misma que marca la burbuja, sin repetirlo en el `<h1>` de debajo;
++Cartas sin cuenta llevaba un «‹» siendo la portada de su pestaña; el botón «Añadir a mi colección» de
++la ficha completa salía medio tapado por el velo de la barra de abajo (también en la web del móvil); y
++en Retos, las dos líneas de «Empezar los seis» se salían del botón (también en la web).
++
++**Ficheros**: js/app-nativa.js (`tituloDeSeccion`, `repiteElTitulo`, `app-portada`), css/app-nativa.css,
++css/carta.css, css/retos.css. Prueba: 1630; 1617 adaptada («Foro» en vez de «Comunidad»).
++
++**Pendiente**: la propuesta de mejoras de la app (artifact) espera a PINGU.
++
+ ## 2026-12-23 (867) — PINGU-Claude (1629 — De borde a borde en cualquier Android)
+ 
+ **Hecho**: PINGU, en el Motorola: «hay mucho espacio arriba y abajo en blanco». Capacitor, con una
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 85023aaa..d0ca62be 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55247,6 +55247,14 @@ jugadores con la migración 1438 en el PostgreSQL local.
+ - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
+   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
+ 
++## Tanda 1630 — La cabecera de la app dice dónde estás, y tres arreglos
++
++- `tituloDeSeccion`: el `title` de la entrada marcada en `.bm-burbuja` / `.mc-pestanias`; sin burbuja,
++  la pestaña. En Mi colección se vigila la isla, que cambia de parte sin cambiar de página.
++- `app-h1-repetido` lleva `!important`: varias cabeceras de lista devuelven su sitio al `<h1>` en el móvil.
++- `html.ficha-movil.con-barra-movil body::after { content: none }`: el botón vive en un `isolation:
++  isolate`, así que su z-index no podía ganar al velo de la 780.
++
+ ## Tanda 1629 — De borde a borde en cualquier Android
+ 
+ - `MainActivity.ocuparLaPantalla`: `setDecorFitsSystemWindows(false)`, barras transparentes y un
+diff --git a/css/app-nativa.css b/css/app-nativa.css
+index 0d250649..9112e1db 100644
+--- a/css/app-nativa.css
++++ b/css/app-nativa.css
+@@ -339,3 +339,28 @@ html.en-app.con-cabecera-detalle #mcAlbumVolver {
+ html.en-app[data-app='android']:not(.con-cabecera-detalle) :is(#contenido, main) {
+   margin-top: -12px;
+ }
++
++/* El <h1> que repite el nombre de la barra (1630): solo para el lector de pantalla. */
++html.en-app .app-h1-repetido {
++  /* Con !important: varias cabeceras de lista le devuelven su sitio en el móvil. */
++  position: absolute !important;
++  width: 1px !important;
++  height: 1px !important;
++  margin: 0 !important;
++  overflow: hidden !important;
++  clip-path: inset(50%);
++}
++
++/* Cartas, cuando es la portada de su pestaña (1630): el nombre, sin «‹». */
++html.en-app.app-portada:not(.mc-set-abierta) :is(.bm-cab-volver, .bm-cab-compartir) {
++  display: none;
++}
++html.en-app[data-app='android'].app-portada:not(.mc-set-abierta) .bm-cab-titulo {
++  align-items: flex-start;
++}
++html.en-app[data-app='android'].app-portada:not(.mc-set-abierta) .bm-cab-titulo small {
++  color: var(--text);
++  font-family: var(--font-display, inherit);
++  font-size: 22px;
++  font-weight: 700;
++}
+diff --git a/css/carta.css b/css/carta.css
+index b677d83d..8692bb8e 100644
+--- a/css/carta.css
++++ b/css/carta.css
+@@ -1549,6 +1549,12 @@
+     bottom: calc(var(--seguro-abajo) + var(--e-md));
+   }
+ 
++  /* Aquí no hay barra de abajo que fundir (1630): el velo de la 780 caía encima
++     del botón «Añadir», que vive dentro de un `isolation: isolate`. */
++  html.ficha-movil.con-barra-movil body::after {
++    content: none;
++  }
++
+   html.ficha-movil .carta-acciones #cmCompartir,
+   html.ficha-movil .carta-otra-largo {
+     display: none;
+diff --git a/css/retos.css b/css/retos.css
+index 4eafb411..12f68d3a 100644
+--- a/css/retos.css
++++ b/css/retos.css
+@@ -891,5 +891,6 @@
+ @media (max-width: 600px) {
+   .rt-seis { display: grid; }
+   .rt-semana { justify-content: space-between; }
+-  .rt-seguir { width: 100%; justify-content: center; }
++  /* Dos líneas dentro del botón (1630): con el alto fijo de .btn se salían. */
++  .rt-seis .rt-seguir.btn-primary { width: 100%; height: auto; min-height: 56px; padding-block: 8px; justify-content: center; }
+ }
+diff --git a/js/app-nativa.js b/js/app-nativa.js
+index 11ed37ea..ae4b743f 100644
+--- a/js/app-nativa.js
++++ b/js/app-nativa.js
+@@ -236,13 +236,29 @@ function montarBarraDeArriba(win) {
+ // y su versión pequeña en medio de la barra, que aparece cuando el grande
+ // sale por arriba. En una de detalle ya está la cabecera de la 1019; ahí
+ // solo se emborrona la barra al bajar.
++// Desde la 1630 es el de la PARTE en la que estás (Tiendas, Creadores, Retos…),
++// la misma que marca la burbuja: con el de la pestaña, Tiendas ponía «Inicio»
++// si se había llegado desde ahí. Sin burbuja, el de la sección.
+ export function tituloDeSeccion(doc = document) {
++  const parte = doc.querySelector('.bm-burbuja [aria-current="page"], .mc-pestanias .mc-pestania.activa, .mc-pestanias [aria-current="page"]')
++  const suyo = (parte?.getAttribute('title') || parte?.textContent || '').replace(/\s+/g, ' ').trim()
++  if (suyo) return suyo
+   const marcada = doc.querySelector('.bm > a[aria-current="page"]')
+   return (marcada?.querySelector('.bm-texto, span')?.textContent || marcada?.textContent || '').replace(/\s+/g, ' ').trim()
+ }
++// El <h1> que repite lo que ya dice la barra («Creadores» y debajo «Creadores»)
++// se queda para el lector de pantalla. Pura, para probarla sin página.
++export function repiteElTitulo(h1, titulo) {
++  const limpio = (x) => String(x || '').toLowerCase().replace(/\s+/g, ' ').trim().replace(/^(el|la|los|las) /, '')
++  return Boolean(limpio(titulo)) && limpio(h1).split(' de ')[0] === limpio(titulo)
++}
+ function montarTituloGrande(win) {
+   const doc = win.document
+   const raiz = doc.documentElement
++  // Cartas sin cuenta es la portada de su pestaña, aunque la web la trate como
++  // ficha: sin nada detrás, un «‹» no lleva a ninguna parte (1630).
++  const t = tarjetaDe(win)
++  if (t && doc.querySelector('.mc-pestanias') && [...(t.marco?.pestanas?.values?.() || [])].some((p) => p.raiz === t || [...p.raices.values()].includes(t))) raiz.classList.add('app-portada')
+   const detalle = raiz.hasAttribute('data-detalle') || raiz.classList.contains('con-cabecera-detalle')
+   let grande = null
+   const nombre = detalle ? '' : tituloDeSeccion(doc)
+@@ -281,6 +297,18 @@ function montarTituloGrande(win) {
+       inner.append(mini)
+     }
+   }
++  // En Mi colección se cambia de parte sin cambiar de página.
++  if (nombre) {
++    const alDia = () => {
++      const t = tituloDeSeccion(doc)
++      for (const el of [grande, doc.querySelector('.app-titulo-mini')]) if (el && t && el.textContent !== t) el.textContent = t
++      for (const h of main?.querySelectorAll('h1') || []) h.classList.toggle('app-h1-repetido', repiteElTitulo(h.textContent, t))
++    }
++    alDia()
++    win.setTimeout(alDia, 900)
++    const isla = doc.querySelector('.mc-pestanias')
++    if (isla && 'MutationObserver' in win) new win.MutationObserver(alDia).observe(isla, { subtree: true, attributes: true, attributeFilter: ['class', 'aria-current'] })
++  }
+   // La cabecera de detalle la pone barra-movil.js cuando le toca (puede ser
+   // después): si llega, el título grande sobra (Cartas lleva «‹ Colección»).
+   if (grande && 'MutationObserver' in win) {
 -- 
 2.43.0
 
