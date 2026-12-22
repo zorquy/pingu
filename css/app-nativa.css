@@ -2569,3 +2569,9 @@ html.en-app .app-ev > footer button { display: grid; justify-items: center; gap:
 html.en-app.app-ev-lista .app-ev-volver { position: fixed; z-index: 90; right: var(--m); bottom: calc(var(--seguro-abajo, 0px) + 18px); display: flex; align-items: center; gap: 10px; min-height: 54px; padding: 0 22px; border: 0; border-radius: 27px; background: var(--acento); box-shadow: 0 10px 26px rgb(0 0 0 / 35%); color: var(--acento-texto); font: 600 16px/1 var(--font-body, inherit); }
 html.app-evento :is(.evento > .cabecera-pagina, .evento-lado) { display: none; }
 html.app-evento main { padding-bottom: calc(110px + var(--seguro-abajo, 0px)); }
+/* Jugar un curso: «Salir» y los puntos quedaban debajo de la hora del móvil. */
+html.en-app .curso-progress-bar { top: calc(var(--sa-top, 0px) + 27px); }
+html.en-app .btn-back { top: calc(var(--sa-top, 0px) + 10px); min-height: 44px; }
+html.en-app .curso-hud { top: calc(var(--sa-top, 0px) + 10px); }
+html.en-app .curso-stage { padding-top: calc(var(--sa-top, 0px) + 78px); padding-bottom: calc(var(--seguro-abajo, 0px) + 116px); }
+html.en-app .curso-footer { padding-bottom: calc(var(--seguro-abajo, 0px) + 16px); }
