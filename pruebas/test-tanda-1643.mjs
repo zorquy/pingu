@@ -29,7 +29,7 @@ await Promise.all([
     ck('sin errores', !p.err.length, p.err)
   })(),
   (async () => {
-    const p = await abrirApp(b, { quien: 'user-1' })
+    const p = await abrirApp(b, { quien: 'user-1', prepara: true })
     await p.waitForFunction(() => [...PokeDocMarco.pestanas.values()].some((x) => x.raices.has('mis-partidas')), null, { timeout: 45000 }).catch(() => {})
     const v = await p.evaluate(() => Object.fromEntries([...PokeDocMarco.pestanas].map(([n, x]) => [n, [...x.raices.keys()]])))
     const n = Object.values(v).flat()
