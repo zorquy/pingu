@@ -22,6 +22,8 @@
   // LEER, ESCRIBIR O JUGAR ES A PANTALLA COMPLETA (1631): sin la barra de abajo, desde
   // el primer pintado. Se vuelve con la flecha o deslizando.
   if (/^\/(tema|guia|noticia|noticias(?=\/.)|curso|carta-del-dia|quien-es|mas-caro|ordena-precio|que-expansion|parejas|editor-guia)(\.html|\/|$)/.test(win.location.pathname)) win.document.documentElement.classList.add('app-completa')
+  // Una parte abierta como pantalla suya (`&parte=1`, 1647): con «‹» y sin burbuja, como un detalle.
+  if (/[?&]parte=1(&|$)/.test(win.location.search)) { win.document.documentElement.setAttribute('data-detalle', ''); win.document.documentElement.setAttribute('data-parte', (/[?&]ver=([a-z]+)/.exec(win.location.search) || [])[1] || '') }
 
   // ── EL IPHONE: la página es capacitor://pokedoc.es ──
   // Lo que en Android va a la red solo (las funciones de Netlify, /sprite/…) aquí

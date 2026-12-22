@@ -31,6 +31,8 @@ export function seccionDeLaRaiz(url, secciones, origen = 'https://pokedoc.es') {
   try { u = new URL(url, origen) } catch { return null }
   // /usuario/x, /tiendas/x, /foro/x: de dentro, aunque empiecen como una parte.
   if (u.pathname.replace(/\/+$/, '').split('/').filter(Boolean).length > 1) return null
+  // Una parte abierta como pantalla suya (1646/1647: `&parte=1`) va encima, no en su sitio.
+  if (u.searchParams.get('parte') === '1') return null
   const clave = claveDePagina(u.href, origen)
   if (SIN_BURBUJA.includes(clave)) return null // se abren encima (1638)
   const s = secciones.find((x) => x.enlaces.some((e) => cubrePagina(e.href, clave)))

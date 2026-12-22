@@ -179,6 +179,9 @@ export function montarPantalla(win) {
   // Lo que toca, en grande (1645).
   if (clave === 'retos') import('./app-vistas.js').then((m) => m.montarRetos(win)).catch(() => {})
   if (clave === 'buscar') import('./app-vistas.js').then((m) => m.montarBuscar(win)).catch(() => {})
+  // Lo primero, lo que importa; lo demás, en filas (1647).
+  const LISTAS = { usuarios: 'montarGente', mazos: 'montarMazos', 'mis-partidas': 'montarPartidas', torneos: 'montarTorneos' }
+  if (LISTAS[clave]) import('./app-listas.js').then((m) => m[LISTAS[clave]](win)).catch(() => {})
   if (clave === 'lanzamientos') import('./app-vistas.js').then((m) => m.montarLanzamientos(win)).catch(() => {})
   if (clave === 'torneo') import('./app-vistas.js').then((m) => m.montarTorneo(win)).catch(() => {})
   if (['perfil', 'usuario'].includes(clave)) { ponerClase(raiz, 'app-de-otro', clave === 'usuario'); import('./app-vistas.js').then((m) => m.montarPartesDelPerfil(win)).catch(() => {}) }

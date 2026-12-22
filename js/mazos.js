@@ -66,6 +66,12 @@ function costeHtml(m) {
   return `Faltan <b>${r.faltan}${euros}</b>`
 }
 
+// Tres cartas suyas para el abanico de la app (1647): la portada y sus Pokémon con más copias.
+function fotosDelMazo(m, portada) {
+  const suyas = entradasDe(m).filter((e) => e.carta !== portada && !esEnergiaBasica(e.carta)).sort((a, b) => b.n - a.n).map((e) => e.carta)
+  return [portada, ...suyas].filter(Boolean).slice(0, 3).map((c) => cadenaDeEscaneo(c, codigos.get(c.set_id) || null, 'high', cardImageUrl)).filter((x) => x?.length)
+}
+
 const spritesDelMazo = (m) => spritesDeMazoGuardado(m.cards, (id) => cartas.get(id))
 const dexesDelMazo = (m) => dexesDeMazoGuardado(m.cards, (id) => cartas.get(id))
 
@@ -85,7 +91,7 @@ function tarjetaHtml(m) {
   const dexes = dexesDelMazo(m)
   const caras = dexes.length ? dexes.map((d) => artePokemonHtml(idDeArte(d), 'mz-portada-sprite mz-portada-arte')).join('') : spritesHtml(sprites, 'mz-portada-sprite')
   return `
-    <article class="cm-mazo-tarjeta" data-id="${escapeHtml(m.id)}"${tipo ? ` data-tipo="${escapeHtml(tipo)}"` : ''}>
+    <article class="cm-mazo-tarjeta" data-id="${escapeHtml(m.id)}" data-fotos="${escapeHtml(JSON.stringify(fotosDelMazo(m, portada)))}"${tipo ? ` data-tipo="${escapeHtml(tipo)}"` : ''}>
       <a class="cm-mazo-portada${caras ? ' con-sprites' : ''}" href="${enlace}" aria-hidden="true" tabindex="-1">
         ${imagenDe(portada, 'high')}
         ${caras ? `<span class="mz-portada-sprites">${caras}</span>` : ''}

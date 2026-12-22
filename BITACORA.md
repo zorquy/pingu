@@ -4,6 +4,20 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-23 (884) — PINGU-Claude (1647 — Gente, Mazos, Partidas y Torneos: lo que importa primero)
+
+**Hecho (solo en la app; la web, igual)**: las cuatro primeras de «Menos cajas, más cartas». **Gente** abre por las personas
+que se cruzan contigo («Da 3 que buscas · busca 2 de las tuyas», con esas cartas a la derecha) y añade «Los que sigues»; el
+nivel es el aro de la foto. **Mazos**: el que más juegas en grande con sus cartas en abanico y «Probar», los demás en una
+línea. **Partidas**: el porcentaje en grande, las diez últimas en barras y una sola lista de rivales; Torneos, Todas las
+partidas, Estadísticas y Repeticiones son filas que se abren como pantalla suya. **Torneos**: tu próximo en grande y la
+agenda por fecha; las tres vistas, en los tres puntos mientras no haya uno en juego.
+
+**Ficheros**: js/app-listas.js (nuevo), js/app-vistas.js, js/app-pantallas.js, js/app-marco.js, js/app-temprano.js,
+js/mazos.js (solo un `data-fotos`), css/app-nativa.css.
+
+**En curso**: 1648 (la carta, tu menú y Novedades) y 1649 (escribir en blanco y tres detalles).
+
 ## 2026-12-23 (883) — PINGU-Claude (1646 — Un torneo, Lanzamientos y el perfil, en modo app)
 
 **Hecho (solo en la app; la web, igual)**. **Un torneo**: el nombre y el día en grande sobre el color de su tipo, tres

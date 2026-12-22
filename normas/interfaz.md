@@ -752,3 +752,8 @@
   sigue abriendo el perfil entero por ella. La vista previa de una persona (`.pv-persona`, css/app-marco.css) va centrada
   como la página: si se mueve una, se mueve la otra. La tabla del torneo en Resumen copia las filas de
   `#clasificacionContenido` (`.torneo-pos`, `[data-historial]`, el primer `strong`): si cambian, se mira `montarTorneo`.
+  (31, 1647) UNA PARTE COMO PANTALLA SUYA: `&parte=1` la abre encima (js/app-marco.js `seccionDeLaRaiz`), con «‹» y sin
+  burbuja: js/app-temprano.js pone `data-detalle` y `data-parte="<ver>"` antes del primer pintado, y el CSS esconde las
+  pestañas por `[data-parte]`. El nombre lo pone `nombrarPantalla` (js/app-vistas.js). Gente abre por quien se cruza
+  contigo, con la misma cuenta que Cruces (`quienTiene` y `quienBusca`). El abanico de un mazo sale de `data-fotos`
+  (js/mazos.js). Una lista de la app no lleva una acción escondida: si algo se quita de la fila, sigue en sus tres puntos.

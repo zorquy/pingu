@@ -55247,6 +55247,13 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1647 — Gente, Mazos, Partidas y Torneos: lo que importa primero
+
+`js/app-listas.js` (lo carga `js/app-pantallas.js` en /usuarios, /mazos, /mis-partidas y /torneos dentro de la app):
+`montarGente` (`personasQueCruzan`, `fraseDePersona`), `montarMazos`, `montarPartidas` y `montarTorneos`. Las vistas de
+Partidas se abren con `?ver=<vista>&parte=1`; `data-parte` lo escribe `js/app-temprano.js` porque la página quita
+`ver=torneos` de su dirección. Prueba: `test-tanda-1647.mjs`. Sin SQL.
+
 ## Tanda 1646 — Un torneo, Lanzamientos y el perfil, en modo app
 
 `js/app-vistas.js`: `montarTorneo` (la sección `.app-tabla`, sacada de `#clasificacionContenido`), `montarLanzamientos`

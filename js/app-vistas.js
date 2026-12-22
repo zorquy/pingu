@@ -5,7 +5,7 @@ import { icons } from './icons.js'
 
 const NUMEROS = ['', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis']
 // Un vigía que mira una vez por fotograma, para no repetir con cada nodo que llega.
-function vigilar(win, nodo, hacer, opciones = { childList: true, subtree: true }) {
+export function vigilar(win, nodo, hacer, opciones = { childList: true, subtree: true }) {
   if (!nodo) return
   let toca = false
   const ob = new win.MutationObserver(() => {
@@ -16,7 +16,14 @@ function vigilar(win, nodo, hacer, opciones = { childList: true, subtree: true }
   ob.observe(nodo, opciones)
   hacer()
 }
-const poner = (el, c, si) => { if (el.classList.contains(c) !== si) el.classList.toggle(c, si) }
+// El nombre de una parte en la barra de arriba, que puede montarse después que esto.
+export function nombrarPantalla(win, nombre) {
+  vigilar(win, win.document.querySelector('.nav-inner'), () => {
+    const c = win.document.querySelector('.bm-cab-titulo')
+    if (c && c.dataset.nombre !== nombre) { c.dataset.nombre = nombre; c.classList.add('app-nombrada') }
+  })
+}
+export const poner = (el, c, si) => { if (el.classList.contains(c) !== si) el.classList.toggle(c, si) }
 
 // ── RETOS ── El que toca, en grande; los demás, en lista; los hechos, abajo y apagados.
 // `quedan`: cuántos faltan. Puro, para las pruebas.
@@ -159,14 +166,12 @@ export function montarPartesDelPerfil(win) {
   const pest = doc.getElementById('profileTabs')
   const cuerpo = doc.querySelector('.perfil-cuerpo')
   if (!pest || !cuerpo) return
-  const q = new URLSearchParams(win.location.search)
-  const sola = q.get('parte') === '1' && PARTES[q.get('ver')] ? q.get('ver') : ''
+  const sola = PARTES[raiz.dataset.parte] ? raiz.dataset.parte : ''
   raiz.classList.add('app-perfil')
   if (sola) {
     raiz.classList.add('app-perfil-parte')
     raiz.classList.remove('app-flota')
-    const cab = doc.querySelector('.bm-cab-titulo')
-    if (cab) { cab.dataset.nombre = PARTES[sola][0]; cab.classList.add('app-nombrada') }
+    nombrarPantalla(win, PARTES[sola][0])
     return
   }
   const caja = doc.createElement('nav')
