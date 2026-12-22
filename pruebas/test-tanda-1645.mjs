@@ -52,7 +52,7 @@ await Promise.all([
       return { frase: w.getComputedStyle(f.querySelector('.mc-cruce-cabeza'), '::after').content, carta: f.querySelector('.mc-cruce-carta').getBoundingClientRect().width, proponer: v('[data-proponer]'), sobre: v('[data-escribir]'), pild: [...d.querySelectorAll('.mc-deseos-seg .seg-btn')].filter((x) => x.getClientRects().length).map((x) => x.textContent.trim().replace(/\\s+/g, ' ')), ancho: d.documentElement.scrollWidth <= w.innerWidth }`)
     ck('las cartas a su tamaño y una frase', r.carta > 85 && /Ganas 17,27/.test(r.frase) && r.sobre && !r.proponer && r.ancho, r)
     await p.toca('.mc-cruce-t .mc-cruce-carta'); await p.espera("d.querySelector('dialog[open]')").catch(() => {})
-    ck('tocar la fila, también en una carta, propone', await p.D("return /[Pp]ropon|Cartas/.test(d.querySelector('dialog[open]')?.textContent || '') && !/\\/carta\\//.test(w.location.pathname)"), await p.D("return d.querySelector('dialog[open]')?.id + ' ' + w.location.href"))
+    ck('tocar la fila, también en una carta, propone', await p.D("return d.querySelector('dialog[open]')?.id === 'cpDialogo' && !/\\/carta\\//.test(w.location.pathname)"), await p.D("return d.querySelector('dialog[open]')?.id + ' ' + w.location.href"))
     ck('sin errores (cruces)', !p.err.length, p.err)
   })(),
 ])
