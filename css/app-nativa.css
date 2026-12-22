@@ -2318,3 +2318,4 @@ html.app-buscando .app-letras { display: none; }
 .app-letra-globo { position: fixed; z-index: 61; top: 50%; right: 56px; display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: #1b8a5f; color: #fff; font: 700 34px/1 var(--font-display, inherit); transform: translateY(-50%); }
 .app-letra-globo[hidden] { display: none; }
 html.app-glosario .glosario-termino[open] .glosario-linea { display: block !important; }
+html.en-app.app-vista .mc-pestanias { display: none !important; }
