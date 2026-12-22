@@ -47,6 +47,12 @@ final class Rutas {
                 reglas.append((de: de, a: red ? nil : (r["a"] as? String ?? "")))
             }
         }
+        // Lo que se puede volver a bajar no va a la copia de iCloud (lo pide Apple).
+        if capa != nil, var d = Rutas.dir {
+            var valores = URLResourceValues()
+            valores.isExcludedFromBackup = true
+            try? d.setResourceValues(valores)
+        }
         let nuevo = Estado(base: base, capa: capa, reglas: reglas, marca: marca)
         estado = nuevo
         return nuevo

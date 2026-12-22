@@ -55247,6 +55247,12 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1627 — APK de prueba 4
+
+- `app-nativa/android/app/build.gradle`: `ndk.abiFilters` sale de `-Pabi=` (por defecto arm64-v8a,
+  armeabi-v7a y x86_64); `versionCode 4`. `Rutas.ahora` (Swift) marca `pd-web` con
+  `isExcludedFromBackup`. `franjaDe` (coleccion-local.js) dice «móvil» dentro de la app.
+
 ## Tanda 1626 — La red de la app, antes que nada, y sin conexión
 
 - **js/app-temprano.js** (script clásico; lo escribe CLASE_MOVIL junto a app-nativa.css): cambia

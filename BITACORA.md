@@ -4,6 +4,21 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-23 (865) — PINGU-Claude (1627 — APK de prueba 4)
+
+**Hecho**: APK de prueba 4 (31 MB el de móvil, `-Pabi=arm64-v8a`; 50 MB el universal, para el
+emulador; `versionCode 4`). Arrancado en el emulador (Android 12L): sin caídas, con el plugin PokeDoc
+registrado; una versión de la web bajada para otra app se descarta y una nueva cuenta sus intentos
+(`Capa.java`). Sigue sin verse pintada la web allí (la vista web del emulador no funciona sin
+aceleración). iOS: lo que se baja no va a la copia de iCloud (lo pide Apple). Sin cuenta, en la app
+dice «Guardadas en este móvil», no «navegador».
+
+**Ficheros**: app-nativa/android/app/build.gradle, RutasRouter.swift, js/coleccion-local.js. Pruebas:
+1526 (saltos al cargar, toda la web), 745, 847, 1311, 1328, 1530, 1545 en verde.
+
+**Pendiente (PINGU)**: SQL 1612 y 1613 antes de subir; `es.pokedoc.app://auth` en Redirect URLs de
+Supabase; probar el APK 4 en su móvil; tras subir, Actions › «Compilar las apps» para el iPhone.
+
 ## 2026-12-23 (864) — PINGU-Claude (1626 — La red de la app, antes que nada, y sin conexión)
 
 **Hecho**: (1) en el iPhone la página es capacitor://pokedoc.es, y el puente que manda las funciones

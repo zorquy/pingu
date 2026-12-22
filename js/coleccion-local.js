@@ -107,10 +107,12 @@ export function franjaDe(lineas, valor = null) {
   if (!n) return null
   const euros = Number.isFinite(valor) && valor > 0 ? `${valor.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €` : null
   const cuenta = `${n} ${n === 1 ? 'carta' : 'cartas'}`
+  // En la app no hay navegador que valga (1627).
+  const donde = globalThis.Capacitor?.isNativePlatform?.() ? 'móvil' : 'navegador'
   return {
     fuerte: n >= AVISO_DESDE,
     titulo: `Llevas ${cuenta}${euros ? ` · ${euros}` : ''}`,
-    texto: n >= AVISO_DESDE ? 'Están en este navegador. Con cuenta, en todos tus dispositivos y no se pierden.' : 'Guardadas en este navegador.',
+    texto: n >= AVISO_DESDE ? `Están en este ${donde}. Con cuenta, en todos tus dispositivos y no se pierden.` : `Guardadas en este ${donde}.`,
     boton: n >= AVISO_DESDE ? 'Crear cuenta para no perderlas' : 'Crear cuenta',
   }
 }
