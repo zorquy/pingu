@@ -1,7 +1,7 @@
 From 2d4aefd0bf133c52cc6bc6ffe3a6b371a675663f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 19:15:28 +0000
-Subject: [PATCH 01/40] 1611: la XP de varios logros a la vez se manda a trozos
+Subject: [PATCH 01/41] 1611: la XP de varios logros a la vez se manda a trozos
  de 500
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -98,7 +98,7 @@ index b54ec4e3..fbcfa9ba 100644
 From aab409735e64fcffd85386a196874d87ba2b69cf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 19:30:40 +0000
-Subject: [PATCH 02/40] 1612: borrar la cuenta en el momento desde Ajustes y
+Subject: [PATCH 02/41] 1612: borrar la cuenta en el momento desde Ajustes y
  desde /admin
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -475,7 +475,7 @@ index 00000000..b8d9abc7
 From 6f863cd37410d6b7c954f0c8acd73b0083913add Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 23:01:47 +0000
-Subject: [PATCH 03/40] =?UTF-8?q?1613:=20la=20carta=20siempre=20en=20su=20?=
+Subject: [PATCH 03/41] =?UTF-8?q?1613:=20la=20carta=20siempre=20en=20su=20?=
  =?UTF-8?q?pop-up=20y=20la=20b=C3=BAsqueda=20parecida=20(pg=5Ftrgm)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -825,7 +825,7 @@ index 00000000..4304370d
 From 36355ada2fb59491350403d4977ea2dc77ac10d8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 23:55:10 +0000
-Subject: [PATCH 04/40] =?UTF-8?q?1614:=20el=20=C3=A1lbum=20pide=20cada=20c?=
+Subject: [PATCH 04/41] =?UTF-8?q?1614:=20el=20=C3=A1lbum=20pide=20cada=20c?=
  =?UTF-8?q?arta=20en=20su=20cat=C3=A1logo,=20no=20en=20el=20elegido=20en?=
  =?UTF-8?q?=20Cartas?=
 MIME-Version: 1.0
@@ -997,7 +997,7 @@ index f35b7d04..bc5da510 100644
 From 7c124f8ef9e9c4b968f622cf22086f5f87c50c6a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 00:02:52 +0000
-Subject: [PATCH 05/40] =?UTF-8?q?1615:=20=C2=AB+=20A=C3=B1adir=C2=BB=20cla?=
+Subject: [PATCH 05/41] =?UTF-8?q?1615:=20=C2=AB+=20A=C3=B1adir=C2=BB=20cla?=
  =?UTF-8?q?ro=20en=20los=20=C3=A1lbumes,=20tambi=C3=A9n=20para=20meter=20p?=
  =?UTF-8?q?romos=20en=20uno=20de=20set?=
 MIME-Version: 1.0
@@ -1123,7 +1123,7 @@ index bc5da510..860776fc 100644
 From 9770f774cf0a67b44b28dd072476b1b524a13836 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 22:24:20 +0000
-Subject: [PATCH 06/40] 1616: la app de Android e iPhone, la base (Capacitor)
+Subject: [PATCH 06/41] 1616: la app de Android e iPhone, la base (Capacitor)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -86381,7 +86381,7 @@ index f00ca058..1799f4d0 100644
 From b3927e19d1abcffa16c718368571cc1ca7af8306 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:27:35 +0000
-Subject: [PATCH 07/40] 1617: el modo app (fase 1)
+Subject: [PATCH 07/41] 1617: el modo app (fase 1)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -87963,7 +87963,7 @@ index 50efa1c4..545dafef 100644
 From d8ecb787d1bebbef9a895b60b21093a4578438a9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:48:38 +0000
-Subject: [PATCH 08/40] 1618: la web va dentro de la app, con actualizaciones
+Subject: [PATCH 08/41] 1618: la web va dentro de la app, con actualizaciones
  solas
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -89583,7 +89583,7 @@ index 6fbd9d3b..e59586d0 100644
 From 1b9a14866b0b20871250963ab618962d5031757c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:57:40 +0000
-Subject: [PATCH 09/40] =?UTF-8?q?1619:=20vibraci=C3=B3n=20del=20sistema=20?=
+Subject: [PATCH 09/41] =?UTF-8?q?1619:=20vibraci=C3=B3n=20del=20sistema=20?=
  =?UTF-8?q?y=20arreglos=20del=20modo=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -89754,7 +89754,7 @@ index 79d376f1..01ca3c2d 100644
 From 9fd84d1cb050cad8483a578d5dc36a818e9d5db0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:24:48 +0000
-Subject: [PATCH 10/40] 1620: la vista de PokeDoc en iOS y atajos del icono
+Subject: [PATCH 10/41] 1620: la vista de PokeDoc en iOS y atajos del icono
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -89996,7 +89996,7 @@ index f352e1e9..17a66201 100644
 From 6f300a29c3f695ab4ff4d3fca3a22dfaf0a787f0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:36:28 +0000
-Subject: [PATCH 11/40] 1621: si Android mata la vista web, la app se recupera
+Subject: [PATCH 11/41] 1621: si Android mata la vista web, la app se recupera
 
 Sin esto, cuando Android cierra el proceso que pinta la web se cerraba
 la app entera; ahora se vuelve a montar la pantalla.
@@ -90080,7 +90080,7 @@ index 2504f596..d2af2b11 100644
 From 640ef968f0a720a25af132f13c173256db242aa0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:38:03 +0000
-Subject: [PATCH 12/40] =?UTF-8?q?1622:=20aviso=20sin=20conexi=C3=B3n=20y?=
+Subject: [PATCH 12/41] =?UTF-8?q?1622:=20aviso=20sin=20conexi=C3=B3n=20y?=
  =?UTF-8?q?=20la=20versi=C3=B3n=20de=20la=20web=20en=20Ajustes=20de=20la?=
  =?UTF-8?q?=20app?=
 MIME-Version: 1.0
@@ -90265,7 +90265,7 @@ index bbdbf44f..76e4581c 100644
 From 2209cf4b398b70736ca8a08c2b4de9d91f6a0cd3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 07:40:07 +0000
-Subject: [PATCH 13/40] 1623: los cimientos de la app, repasados
+Subject: [PATCH 13/41] 1623: los cimientos de la app, repasados
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -91515,7 +91515,7 @@ index e59586d0..6669d01e 100644
 From 3fe6c00f9b77b517658add2376a7d250ec2f2da1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 07:50:59 +0000
-Subject: [PATCH 14/40] 1624: la app se mueve como una app
+Subject: [PATCH 14/41] 1624: la app se mueve como una app
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -93362,7 +93362,7 @@ index 545dafef..eb649c83 100644
 From 3705c76628eb9b6d54134203dcd54ebca4f92c18 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 08:01:50 +0000
-Subject: [PATCH 15/40] =?UTF-8?q?1625:=20el=20esc=C3=A1ner=20de=20cartas?=
+Subject: [PATCH 15/41] =?UTF-8?q?1625:=20el=20esc=C3=A1ner=20de=20cartas?=
  =?UTF-8?q?=20en=20la=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -94300,7 +94300,7 @@ index 00000000..dde66d98
 From 8a55a67231c62359a2f4c55808ef35810af25df0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 08:04:17 +0000
-Subject: [PATCH 16/40] =?UTF-8?q?1626:=20la=20red=20de=20la=20app,=20antes?=
+Subject: [PATCH 16/41] =?UTF-8?q?1626:=20la=20red=20de=20la=20app,=20antes?=
  =?UTF-8?q?=20que=20nada,=20y=20sin=20conexi=C3=B3n?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -95552,7 +95552,7 @@ index eb649c83..0fa4cd10 100644
 From c260ade9ffc27354306a99f6ae67e61d5bcb6603 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 08:16:52 +0000
-Subject: [PATCH 17/40] 1627: aPK de prueba 4
+Subject: [PATCH 17/41] 1627: aPK de prueba 4
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -95668,7 +95668,7 @@ index dd819f08..6c03a32a 100644
 From 09cb4a43597e4d9c4158503f4fd0a91861d92a4d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 12:05:47 +0000
-Subject: [PATCH 18/40] 1628: el marco de la app: cambiar de pantalla sin
+Subject: [PATCH 18/41] 1628: el marco de la app: cambiar de pantalla sin
  cargar
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -97250,7 +97250,7 @@ index 8eb2ed30..e5fde69c 100644
 From c3dcb28d666f1d3e4f48602bd1cbc894f89650be Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 12:42:02 +0000
-Subject: [PATCH 19/40] 1629: de borde a borde en cualquier Android
+Subject: [PATCH 19/41] 1629: de borde a borde en cualquier Android
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -97581,7 +97581,7 @@ index 7e320f95..11ed37ea 100644
 From dbca7dc50699cc4b73f25738136cacd4a791d2dc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:00:33 +0000
-Subject: [PATCH 20/40] =?UTF-8?q?1630:=20la=20cabecera=20de=20la=20app=20d?=
+Subject: [PATCH 20/41] =?UTF-8?q?1630:=20la=20cabecera=20de=20la=20app=20d?=
  =?UTF-8?q?ice=20d=C3=B3nde=20est=C3=A1s,=20y=20tres=20arreglos?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -97778,7 +97778,7 @@ index 11ed37ea..ae4b743f 100644
 From 9d7b15163829a3388588b5d70b82ec4056ccacfd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:37:12 +0000
-Subject: [PATCH 21/40] =?UTF-8?q?1631:=20m=C3=A1s=20app=20y=20menos=20web:?=
+Subject: [PATCH 21/41] =?UTF-8?q?1631:=20m=C3=A1s=20app=20y=20menos=20web:?=
  =?UTF-8?q?=20la=20base?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -98242,7 +98242,7 @@ index e5fde69c..40789c1a 100644
 From 60ecefb17411414e2b6b969de4b116dbc6b4d412 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:45:00 +0000
-Subject: [PATCH 22/40] =?UTF-8?q?1632:=20inicio,=20Colecci=C3=B3n=20y=20pe?=
+Subject: [PATCH 22/41] =?UTF-8?q?1632:=20inicio,=20Colecci=C3=B3n=20y=20pe?=
  =?UTF-8?q?rfil,=20en=20modo=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -98757,7 +98757,7 @@ index 1f5c4963..de685bbe 100644
 From cb557d4849bd966864fd7eebe7bc73441c61e740 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:49:37 +0000
-Subject: [PATCH 23/40] 1633: comunidad, en modo app
+Subject: [PATCH 23/41] 1633: comunidad, en modo app
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -99179,7 +99179,7 @@ index 33608a66..61491ed5 100644
 From d48c3f6f552b74576d971102871d3e66eeda7a91 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:53:24 +0000
-Subject: [PATCH 24/40] 1634: aprender, Jugar y Buscar, en modo app
+Subject: [PATCH 24/41] 1634: aprender, Jugar y Buscar, en modo app
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -99397,7 +99397,7 @@ index 44f2d673..d4b022aa 100644
 From f4b1e7ec4888ad07a22c1346ffbdcebb9e4d155e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 14:35:27 +0000
-Subject: [PATCH 25/40] =?UTF-8?q?1636:=20la=20entrada,=20Ajustes,=20el=20i?=
+Subject: [PATCH 25/41] =?UTF-8?q?1636:=20la=20entrada,=20Ajustes,=20el=20i?=
  =?UTF-8?q?cono,=20la=20huella=20y=20tu=20c=C3=B3digo=20(1635=20y=201636)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -111852,7 +111852,7 @@ index 6bd738a9..2753e53f 100644
 From 5ddf952ca4cf6e75ed24ba01cb5379d85707dece Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 14:58:01 +0000
-Subject: [PATCH 26/40] =?UTF-8?q?1637:=20el=20t=C3=ADtulo=20del=20construc?=
+Subject: [PATCH 26/41] =?UTF-8?q?1637:=20el=20t=C3=ADtulo=20del=20construc?=
  =?UTF-8?q?tor=20en=20la=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -111932,7 +111932,7 @@ index d552f01e..b3d729c2 100644
 From 0fd3f791d1e4007dd11247cf989aa33786d836bf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:11:50 +0000
-Subject: [PATCH 27/40] 1638: la regla de la app, la burbuja con nombres y
+Subject: [PATCH 27/41] 1638: la regla de la app, la burbuja con nombres y
  deslizar entre partes
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -112525,7 +112525,7 @@ index cc33e035..d68d2191 100644
 From b42c96f022e0d39791960db477d57caf374c685d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:23:02 +0000
-Subject: [PATCH 28/40] =?UTF-8?q?1639:=20una=20sola=20ficha=20por=20carta,?=
+Subject: [PATCH 28/41] =?UTF-8?q?1639:=20una=20sola=20ficha=20por=20carta,?=
  =?UTF-8?q?=20la=20expansi=C3=B3n=20con=20su=20color=20y=20la=20gr=C3=A1fi?=
  =?UTF-8?q?ca=20del=20Panel?=
 MIME-Version: 1.0
@@ -113385,7 +113385,7 @@ index d68d2191..df6a3934 100644
 From 9d6e266caaf2ce8b461c0e875bd9ceb70e2cfc0a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:28:00 +0000
-Subject: [PATCH 29/40] 1640: inicio en pantalla y media, el hilo sin cajas y
+Subject: [PATCH 29/41] 1640: inicio en pantalla y media, el hilo sin cajas y
  filas que se deslizan
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -113796,7 +113796,7 @@ index df6a3934..20021e24 100644
 From 5a5923cb6c1f4fefe45d97e6c285d8f0261c6337 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:32:01 +0000
-Subject: [PATCH 30/40] =?UTF-8?q?1641:=20meta=20en=20una=20lista,=20el=20f?=
+Subject: [PATCH 30/41] =?UTF-8?q?1641:=20meta=20en=20una=20lista,=20el=20f?=
  =?UTF-8?q?inal=20de=20las=20gu=C3=ADas=20y=20escribir=20a=20pantalla=20co?=
  =?UTF-8?q?mpleta?=
 MIME-Version: 1.0
@@ -114086,7 +114086,7 @@ index 20021e24..444fb9ea 100644
 From f083b93a16a12b2eab9cf473103624c8d1760b51 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:36:34 +0000
-Subject: [PATCH 31/40] =?UTF-8?q?1642:=20remates=20de=20la=20app:=20letra?=
+Subject: [PATCH 31/41] =?UTF-8?q?1642:=20remates=20de=20la=20app:=20letra?=
  =?UTF-8?q?=20grande,=20pantallas=20vac=C3=ADas=20y=20sin=20conexi=C3=B3n?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -114258,7 +114258,7 @@ index 444fb9ea..3920c540 100644
 From 8cd81d0aae58298d3c9b888fa34b55683b3dc7d0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:59:32 +0000
-Subject: [PATCH 32/40] =?UTF-8?q?1643:=20las=20partes=20no=20se=20ven=20ll?=
+Subject: [PATCH 32/41] =?UTF-8?q?1643:=20las=20partes=20no=20se=20ven=20ll?=
  =?UTF-8?q?egar,=20la=20burbuja=20con=20iconos=20y=20=C2=ABPara=20hoy?=
  =?UTF-8?q?=C2=BB=20sin=20relleno?=
 MIME-Version: 1.0
@@ -114676,7 +114676,7 @@ index 3920c540..199899e6 100644
 From f3ab200a2facc7982b155b8607b2d3aff6a99427 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:01:58 +0000
-Subject: [PATCH 33/40] App: versionCode 11 (APK de prueba 11)
+Subject: [PATCH 33/41] App: versionCode 11 (APK de prueba 11)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -114704,7 +114704,7 @@ index db75e6eb..833829b6 100644
 From e596f1df040b231570fcdee124393c249625c7c3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:14:09 +0000
-Subject: [PATCH 34/40] 1644: abrir al momento, hojas a media altura, fotos de
+Subject: [PATCH 34/41] 1644: abrir al momento, hojas a media altura, fotos de
  antemano y pistas
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -115139,7 +115139,7 @@ index 199899e6..aa5a546d 100644
 From 8cb9ea576bd80006bdcbf4a5843e9d15b9da8956 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:21:06 +0000
-Subject: [PATCH 35/40] 1645: retos, Buscar y Cruces con lo que toca en grande
+Subject: [PATCH 35/41] 1645: retos, Buscar y Cruces con lo que toca en grande
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -115544,7 +115544,7 @@ index aa5a546d..600edeb3 100644
 From d5f2f8bbd15744dd792cf60aaa62017d437239a4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:28:48 +0000
-Subject: [PATCH 36/40] 1646: un torneo, Lanzamientos y el perfil, en modo app
+Subject: [PATCH 36/41] 1646: un torneo, Lanzamientos y el perfil, en modo app
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -115942,7 +115942,7 @@ index 600edeb3..a5f2361b 100644
 From 405bdc344392cf1502b40f389fa11beca69b24b1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:30:16 +0000
-Subject: [PATCH 37/40] App: versionCode 12 (APK de prueba 12)
+Subject: [PATCH 37/41] App: versionCode 12 (APK de prueba 12)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -115970,7 +115970,7 @@ index 833829b6..7be5cb76 100644
 From ba8225c4a8d834ac5dbe38aa9f69e9a64e32dab1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:58:42 +0000
-Subject: [PATCH 38/40] 1647: gente, Mazos, Partidas y Torneos: lo que importa
+Subject: [PATCH 38/41] 1647: gente, Mazos, Partidas y Torneos: lo que importa
  primero
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -116543,7 +116543,7 @@ index a5f2361b..4ad0f4ba 100644
 From 53de7a8cd82af4ae90c38d1579b1f1614f9df39b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 17:05:31 +0000
-Subject: [PATCH 39/40] =?UTF-8?q?1648:=20la=20carta=20con=20cuatro=20icono?=
+Subject: [PATCH 39/41] =?UTF-8?q?1648:=20la=20carta=20con=20cuatro=20icono?=
  =?UTF-8?q?s,=20T=C3=BA=20en=20seis=20filas=20y=20Novedades=20para=20mirar?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -118892,7 +118892,7 @@ index 860776fc..31fb49f5 100644
 From 67f0184d3143d3cd04032c15a237092e1808dc15 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 17:13:33 +0000
-Subject: [PATCH 40/40] 1649: escribir en blanco, cifras tranquilas y la barra
+Subject: [PATCH 40/41] 1649: escribir en blanco, cifras tranquilas y la barra
  con dos toques
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -119218,6 +119218,698 @@ index fff38fd4..095119f2 100644
 +  la hoja de «Publicar». Un campo nuevo del editor va dentro de `.editor-general-grid` y sale solo ahí; si va en otro
 +  sitio, en la app no se ve. (34) Una cifra que «se calcula» (js/contar.js) solo da vueltas en la app si ha cambiado desde
 +  la última vez. Tocar la sección en la que ya estás sube arriba y, desde arriba, abre su buscador (js/barra-movil.js).
+-- 
+2.43.0
+
+
+From 882982c14f2915f1cd8f9a569df9e897ea7604d0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 21:29:49 +0000
+Subject: [PATCH 41/41] =?UTF-8?q?1650:=20app:=20editar=20una=20copia,=20fi?=
+ =?UTF-8?q?ltros=20y=20Pok=C3=A9dex,=20tocando?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                      |  14 ++
+ SCHEMA.md                        |   8 ++
+ css/app-nativa.css               | 232 ++++++++++++++++++++++++++++++-
+ js/app-ficha.js                  |   2 +
+ js/app-pantallas.js              |   8 +-
+ js/app-tocar.js                  | 223 +++++++++++++++++++++++++++++
+ js/mi-coleccion/iconos-filtro.js |   6 +
+ js/mi-coleccion/pokedex.js       |  17 ++-
+ normas/interfaz.md               |   5 +
+ 9 files changed, 505 insertions(+), 10 deletions(-)
+ create mode 100644 js/app-tocar.js
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 9d5785e0..99b050e5 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,20 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-23 (887) — PINGU-Claude (1650 — App: editar una copia, filtros y Pokédex, tocando)
++
++**Hecho (solo en la app; la web, igual)**, de la propuesta «Tocar en vez de rellenar». **Editar una copia** se toca:
++banderas, el color del estado, píldoras para la versión y el gradeo, y más y menos para las copias. Se guarda al darle a
++«Listo»; si sales sin él, no cambia nada y lo dice. **Los filtros** son tejas con su icono, las energías redondas y las
++rarezas con su símbolo: la misma hoja en una expansión, en Buscar, en la Pokédex y en el Mercado. **La Pokédex** va de tres
++en tres: en color los que tienes, en sombra los que te faltan, y tu región arriba con su anillo. Al conseguir el primero de
++una especie, su sombra se enciende. **De paso**: el velo de la ficha tapaba la hoja de tu copia y se veía apagada.
++
++**Ficheros**: js/app-tocar.js (nuevo), js/app-ficha.js, js/app-pantallas.js, js/mi-coleccion/pokedex.js,
++js/mi-coleccion/iconos-filtro.js, css/app-nativa.css, normas/interfaz.md.
++
++**En curso**: la 1651 (Estadísticas y Movimientos) y la 1652 (mazo, probar una mano y glosario).
++
+ ## 2026-12-23 (886) — PINGU-Claude (1649 — Escribir en blanco, cifras tranquilas y la barra con dos toques)
+ 
+ **Hecho (solo en la app; la web, igual)**. **Escribir una guía o una noticia** empieza en blanco: portada, título grande y
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 910aca28..2640258d 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55247,6 +55247,14 @@ jugadores con la migración 1438 en el PostgreSQL local.
+ - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
+   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
+ 
++## Tanda 1650 — App: editar una copia, filtros y Pokédex, tocando
++
++`js/app-tocar.js`: `montarCopia(win, hoja)` (desde js/app-ficha.js) pinta `.app-copia` en `#mcEdCopiaBloque` con un borrador
++de los campos de la página (`CAMPOS`) y, al «Listo», los rellena y lanza un solo `change` en `#mcEdGradeoNota`.
++`haCambiado` y `faltaLaNota`, puras. `montarDex(win)`: la cabecera `.app-dex-cab` de `#mcPdxMandos` y las sombras vistas en
++`localStorage['pd-dex-sombras']`. El dibujo grande de los que tienes, en `dibujoDeFila` (js/mi-coleccion/pokedex.js).
++Prueba: `test-tanda-1650.mjs`. Sin SQL.
++
+ ## Tanda 1649 — Escribir en blanco, cifras tranquilas y la barra con dos toques
+ 
+ `js/app-escribir.js` (`montarEscribir`, lo carga `js/app-pantallas.js` en /editor-guia): `.app-esc` con la portada, un
+diff --git a/css/app-nativa.css b/css/app-nativa.css
+index edc4ee8f..0602206a 100644
+--- a/css/app-nativa.css
++++ b/css/app-nativa.css
+@@ -1165,9 +1165,6 @@ html.en-app.mc-set-abierta .mc-botones-filtro > [data-boton='orden'] { display:
+ html.en-app .mc-botones-filtro > [data-todo] { order: -1; }
+ html.en-app .mc-cartera.app-leyendo .mc-valor-cambio { color: var(--text-mid); }
+ /* La hoja de filtros, en líneas: el borde de cada opción la hacía una pared de cajas. */
+-html.en-app .mc-panel-filtros :is(.mc-seg-que, .mc-seg-lista) { gap: 0; }
+-html.en-app .mc-panel-filtros :is(.mc-seg-que, .mc-seg-lista) > button { min-height: 48px; border: 0 !important; border-bottom: 1px solid var(--border) !important; border-radius: 0; background: none !important; box-shadow: none !important; }
+-html.en-app .mc-panel-filtros :is(.mc-seg-que, .mc-seg-lista) > button:last-child { border-bottom: 0 !important; }
+ html.en-app .mc-panel-filtros .mc-grupo-filtro > :is(h3, h4) { color: var(--text); font: 700 1.25rem/1.2 var(--font-display, inherit); }
+ html.en-app .mc-panel-filtros .mc-grupo-filtro > h4 { color: var(--text-mid); font: 500 14px/1.3 var(--font-body, inherit); }
+ 
+@@ -1804,7 +1801,7 @@ html.en-app .com-persona > * { grid-row: 1; align-self: center; }
+ html.en-app .com-persona-cuerpo { align-content: center; }
+ html.en-app.app-mazos .app-primero .cm-mazo-portada { grid-area: auto; }
+ html.en-app.app-mazos .cm-mazo-portada .app-abanico img { opacity: 1; filter: none; object-fit: cover; aspect-ratio: 245 / 342; }
+-html.en-app:is(.app-mazos, .app-torneos):not(.app-barra-llena) .navbar { border-color: transparent; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
++html.en-app:is(.app-mazos, .app-torneos, .app-vista):not(.app-barra-llena) .navbar { border-color: transparent; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+ html.en-app.app-partidas .pr-e.app-cero { display: none; }
+ html.en-app.app-torneos .tf-sub { margin-top: 1px; color: var(--text-mid); font-size: 14px; }
+ html.en-app .cm-mazos .cm-mazo-portada .app-abanico img { width: 44px; height: auto; }
+@@ -1904,3 +1901,230 @@ html.en-app.app-escribir .rte-tools > :is([data-action='image'], [data-action='c
+ html.en-app.app-escribir .rte-paleta-cajas { display: grid; }
+ html.en-app.app-escribir .rte-paleta.hidden { display: none; }
+ html.en-app.app-escribir .rte-paleta-cajas button { width: 100%; padding: 0 14px; text-align: left; }
++
++/* ══ 1650: TOCAR EN VEZ DE RELLENAR ══ */
++/* TU COPIA: banderas, el color del estado y píldoras. Lo de la web sigue debajo, sin verse. */
++html.en-app #mcEdCopiaBloque > h3, html.en-app #mcEdCopiaBloque .mc-ficha-caja > :not(.app-copia) { display: none !important; }
++html.en-app #mcEdCopiaBloque .mc-ficha-caja { padding: 0; border: 0; background: none; box-shadow: none; }
++html.en-app .mc-editor #mcEdCopiaBloque:not(.hidden) { max-height: 88dvh; padding: 26px var(--m) 0; border-radius: 26px 26px 0 0; }
++html.en-app .mc-editor:has(#mcEdCopiaBloque:not(.hidden)) .app-ficha-pie { display: none; }
++/* El velo quedaba por encima de la hoja: los datos de la carta hacían capa aparte. */
++html.en-app .mc-editor:has(:is(#mcEdCopiaBloque, #mcEdVersiones):not(.hidden)) .mc-ficha-datos { position: static; z-index: auto; }
++.app-copia { display: block; color: var(--text); }
++.app-copia-cab { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; }
++.app-copia-cab img { width: 56px; border-radius: 5px; }
++html.en-app .mc-editor .app-copia-cab h3 { margin: 0; color: var(--text); font: 700 1.25rem/1.2 var(--font-display, inherit); }
++.app-copia-cab p { margin: 3px 0 0; color: var(--text-mid); font-size: 14px; }
++.app-copia h4 { margin: 20px 0 9px; color: var(--text-mid); font: 500 14px/1.3 var(--font-body, inherit); letter-spacing: 0; text-transform: none; }
++.app-copia button { border: 0; background: none; color: var(--text); font: 600 14px/1 var(--font-body, inherit); -webkit-tap-highlight-color: transparent; }
++.app-copia :is([role='radio'], .app-copia-paso button) { transition: transform 0.16s var(--ease, ease), box-shadow 0.16s; }
++.app-copia :is([role='radio'], .app-copia-paso button):active { transform: scale(0.92); }
++.app-copia-banderas, .app-copia-notas { display: flex; gap: 6px; margin-inline: calc(-1 * var(--m)); padding: 4px var(--m); overflow-x: auto; scrollbar-width: none; }
++.app-copia-banderas button { display: grid; flex: none; justify-items: center; gap: 7px; width: 54px; padding: 0; color: var(--text-mid); font-size: 12px; }
++.app-copia-banderas .pv-bandera { width: 44px; height: 44px; border-radius: 50%; }
++.app-copia-banderas [aria-checked='true'] { color: var(--text); }
++.app-copia-banderas [aria-checked='true'] .pv-bandera { box-shadow: 0 0 0 3px var(--white), 0 0 0 5px var(--acento); }
++/* Las banderas hechas para 18 px, a 44: la cruz y los trigramas iban en píxeles. */
++.app-copia-banderas .pv-bandera[data-idioma='en'] { background: linear-gradient(transparent 41%, #c8102e 41% 59%, transparent 59%), linear-gradient(90deg, transparent 41%, #c8102e 41% 59%, transparent 59%), linear-gradient(transparent 34%, #fff 34% 66%, transparent 66%), linear-gradient(90deg, transparent 34%, #fff 34% 66%, transparent 66%), #012169; }
++.app-copia-banderas .pv-bandera[data-idioma='ko'] { background: radial-gradient(circle, transparent 11px, #fff 12px), linear-gradient(155deg, #cd2e3a 50%, #0047a0 50%); }
++.app-copia-estados { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
++.app-copia-estados button.chapa-estado { justify-content: center; height: 44px; padding: 0; border-radius: 12px; color: var(--blanco-fijo); font: 700 15px/1 var(--font-display, inherit); opacity: 0.5; }
++.app-copia-estados button.chapa-estado:is([data-estado='GD'], [data-estado='LP']) { color: var(--estado-tinta); }
++.app-copia-estados button.chapa-estado[data-estado='NM'] { background: var(--estado-nm); }
++.app-copia-estados button.chapa-estado[data-estado='MT'] { background: var(--estado-mt); }
++.app-copia-estados button.chapa-estado[data-estado='EX'] { background: var(--estado-ex); }
++.app-copia-estados button.chapa-estado[data-estado='GD'] { background: var(--estado-gd); }
++.app-copia-estados button.chapa-estado[data-estado='LP'] { background: var(--estado-lp); }
++.app-copia-estados button.chapa-estado[data-estado='PL'] { background: var(--estado-pl); }
++.app-copia-estados button.chapa-estado[data-estado='PO'] { background: var(--estado-po); }
++.app-copia-estados button.chapa-estado[aria-checked='true'] { opacity: 1; box-shadow: 0 0 0 2px var(--white), 0 0 0 4px var(--acento); }
++.app-copia-que { margin: 8px 0 0; color: var(--text-mid); font-size: 14px; }
++.app-copia-pildoras { display: flex; flex-wrap: wrap; gap: 8px; }
++.app-copia-pildoras button, .app-copia-notas button { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 0 15px; border-radius: 22px; background: color-mix(in srgb, var(--text) 8%, transparent); }
++.app-copia-pildoras .mc-chapa-variante { position: static; margin: 0; padding: 0; background: none; box-shadow: none; color: inherit; }
++.app-copia :is(.app-copia-pildoras, .app-copia-notas) [aria-checked='true'] { background: var(--acento); color: var(--acento-texto); }
++.app-copia .recien { animation: app-elegida 0.26s var(--ease, ease); }
++.app-copia .app-copia-banderas .recien { animation: none; }
++.app-copia .app-copia-banderas .recien .pv-bandera { animation: app-elegida 0.26s var(--ease, ease); }
++@keyframes app-elegida { 45% { transform: scale(1.12); } }
++.app-copia-paso { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; min-height: 60px; border-top: 1px solid var(--border); font: 500 16px/1.3 var(--font-body, inherit); }
++.app-copia-pildoras + .app-copia-paso, .app-copia-notas + .app-copia-paso, .app-copia-campo + .app-copia-paso { margin-top: 20px; }
++.app-copia-paso > div { display: flex; align-items: center; gap: 6px; }
++.app-copia-paso button { width: 44px; height: 44px; border-radius: 50%; background: color-mix(in srgb, var(--text) 8%, transparent); font-size: 20px; }
++.app-copia-paso button:disabled { opacity: 0.35; }
++.app-copia-paso output { min-width: 38px; font: 700 20px/1 var(--font-display, inherit); text-align: center; }
++.app-copia-mas { border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
++.app-copia-mas summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; font: 500 16px/1.3 var(--font-body, inherit); list-style: none; cursor: pointer; }
++.app-copia-mas summary::-webkit-details-marker { display: none; }
++.app-copia-mas summary::after { content: ''; flex: none; width: 9px; height: 9px; margin: -5px 5px 0 0; border: solid var(--text-mid); border-width: 0 2px 2px 0; transform: rotate(45deg); }
++.app-copia-mas[open] summary::after { margin-top: 5px; transform: rotate(225deg); }
++.app-copia-mas summary small { flex: 1; min-width: 0; overflow: hidden; color: var(--text-mid); font-size: 14px; text-align: right; text-overflow: ellipsis; white-space: nowrap; }
++.app-copia-campo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 12px; min-height: 56px; font: 500 16px/1.3 var(--font-body, inherit); }
++html.en-app .app-copia-campo :is(input, textarea) { width: 100%; min-width: 0; min-height: 44px; padding: 10px 14px; border: 0; border-radius: 14px; background: color-mix(in srgb, var(--text) 8%, transparent); color: var(--text); font: 500 16px/1.3 var(--font-body, inherit); text-align: right; }
++html.en-app .app-copia-nota { grid-template-columns: minmax(0, 1fr); padding-bottom: 14px; }
++html.en-app .app-copia-nota textarea { text-align: left; }
++.app-copia-sepa { margin: 14px 0 0; color: var(--text-mid); font-size: 14px; }
++.app-copia-sepa button { min-height: 44px; padding: 0 4px; color: var(--acento); }
++.app-copia-enlaces { display: flex; justify-content: space-between; margin: 4px -8px 0; }
++.app-copia-enlaces button { min-height: 44px; padding: 0 8px; color: var(--acento); }
++.app-copia-enlaces .peligro { color: var(--danger); }
++.app-copia-otras { display: flex; flex-wrap: wrap; gap: 8px; }
++.app-copia-otras:not(:empty) { margin-top: 14px; }
++.app-copia-pie { position: sticky; z-index: 2; bottom: 0; margin: 8px calc(-1 * var(--m)) 0; padding: 10px var(--m) calc(14px + var(--seguro-abajo, 0px)); background: linear-gradient(transparent, var(--white) 14px); }
++.app-copia .app-copia-listo { width: 100%; height: 54px; border-radius: 27px; background: var(--acento); color: var(--acento-texto); font: 700 16px/1 var(--font-display, inherit); }
++.app-copia .app-copia-listo:disabled { background: color-mix(in srgb, var(--text) 12%, transparent); color: var(--text-mid); }
++
++/* LOS FILTROS: tejas con su dibujo. La misma hoja en una expansión, Buscar, la Pokédex y el
++   Mercado, porque todas llevan sus grupos en [data-hoja]. */
++html.en-app .mc-panel-filtros[open] { border-radius: 26px 26px 0 0; }
++html.en-app .mc-panel-filtros :is(.mc-panel-cuerpo, .mc-hoja-grupos, #mcPdxGrupos):has(> [data-hoja]) { display: flex; flex-direction: column; gap: 22px; }
++html.en-app .mc-panel-filtros [data-hoja].hidden, html.en-app .mc-panel-filtros .mc-hoja-raya, html.en-app .mc-panel-filtros .mc-fuera-del-boton { display: none !important; }
++html.en-app .mc-panel-filtros [data-hoja] { margin: 0; padding: 0; border: 0; }
++html.en-app .mc-panel-filtros [data-hoja='mostrar'] { order: -2; }
++html.en-app .mc-panel-filtros [data-hoja='catalogo'] { order: -1; }
++html.en-app .mc-panel-filtros:not([data-boton]) [data-hoja='orden'] { order: 9; }
++html.en-app .mc-panel-filtros .mc-grupo-filtro > h3 { margin: 0 0 10px; color: var(--text-mid); font: 500 14px/1.3 var(--font-body, inherit); }
++html.en-app .mc-panel-filtros .mc-grupo-filtro > .mc-orden-por { display: none; }
++html.en-app .mc-panel-filtros .mc-grupo-filtro > h3 small { display: none; }
++html.en-app .mc-panel-filtros [data-hoja='mostrar'] :is(.mc-seg, .mc-chips-filtro, .mc-mercado-mostrar, .mc-deseos-chips),
++html.en-app .mc-panel-filtros [data-hoja]:not([data-hoja='orden']) > .mc-seg-lista { display: grid; grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)); gap: 8px; width: 100%; }
++html.en-app .mc-panel-filtros [data-hoja]:not([data-hoja='orden']) > .mc-seg-lista { grid-template-columns: repeat(auto-fill, minmax(min(76px, 100%), 1fr)); }
++html.en-app .mc-panel-filtros [data-hoja='mostrar'] .mc-mercado-mostrar > .mc-deseos-chips { display: contents; }
++html.en-app .mc-panel-filtros [data-hoja='mostrar'] button:not(.hidden),
++html.en-app .mc-panel-filtros [data-hoja]:not([data-hoja='orden']) > .mc-seg-lista > button { display: grid !important; align-content: center; justify-content: center; justify-items: center; gap: 7px; width: auto; min-width: 0; min-height: 76px; margin: 0; padding: 8px 4px; border: 0 !important; border-radius: 16px !important; background: color-mix(in srgb, var(--text) 7%, transparent) !important; color: var(--text); font: 500 12px/1.2 var(--font-body, inherit); text-align: center; white-space: normal; }
++html.en-app .mc-panel-filtros .mc-seg-lista > button:last-child { border-bottom: 0; }
++html.en-app .mc-panel-filtros [data-hoja]:not([data-hoja='orden']) .mc-seg-ico { display: grid; place-items: center; width: auto; height: 24px; color: var(--text-mid); }
++html.en-app .mc-panel-filtros .mc-seg-ico svg { width: 22px; height: 22px; }
++html.en-app .mc-panel-filtros .mc-seg-ico .rareza-marca { font-size: 20px; }
++html.en-app .mc-panel-filtros .mc-seg-ico .rareza-marca svg { width: auto; height: 20px; }
++html.en-app .mc-panel-filtros :is(.mc-seg-casilla, .mc-seg-cuenta) { display: none !important; }
++html.en-app .mc-panel-filtros .mc-seg-txt { flex: none; overflow-wrap: anywhere; }
++html.en-app .mc-panel-filtros [data-hoja='mostrar'] button:is([aria-pressed='true'], [aria-checked='true'], .activa, .activo),
++html.en-app .mc-panel-filtros [data-hoja]:not([data-hoja='orden']) > .mc-seg-lista > button:is([aria-pressed='true'], [aria-checked='true'], .activa) { background: color-mix(in srgb, var(--acento) 20%, transparent) !important; box-shadow: inset 0 0 0 2px var(--acento) !important; font-weight: 600; }
++html.en-app .mc-panel-filtros button:is([aria-pressed='true'], [aria-checked='true']) .mc-seg-ico { color: var(--acento); }
++/* Las energías, redondas y grandes. */
++html.en-app .mc-panel-filtros [data-hoja='energia'] :is(.mc-seg-chips, .mc-chips-filtro) { display: grid; grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); gap: 12px 4px; }
++html.en-app .mc-panel-filtros [data-hoja='energia'] button { display: grid !important; justify-items: center; gap: 6px; width: auto; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0 !important; background: none !important; box-shadow: none !important; color: var(--text-mid); font: 500 12px/1.2 var(--font-body, inherit); white-space: nowrap; }
++html.en-app .mc-panel-filtros [data-hoja='energia'] button img { width: 44px; height: 44px; margin: 0 !important; border-radius: 50%; }
++html.en-app .mc-panel-filtros [data-hoja='energia'] button:is([aria-pressed='true'], [aria-checked='true']) { color: var(--text); font-weight: 600; }
++html.en-app .mc-panel-filtros [data-hoja='energia'] button:is([aria-pressed='true'], [aria-checked='true']) img { box-shadow: 0 0 0 3px var(--white), 0 0 0 5px var(--acento); }
++/* El orden, el idioma y lo demás, en píldoras. */
++html.en-app .mc-panel-filtros [data-hoja='orden'] .mc-orden-sentido { width: auto; margin: 0 0 10px; }
++html.en-app .mc-panel-filtros :is([data-hoja='orden'], [data-hoja='idioma'], [data-hoja='fase'], [data-hoja='precio'], [data-hoja='gradeo'], [data-hoja='estado'], [data-hoja='notas'], [data-hoja='serie']) :is(.mc-seg-lista, .mc-seg-chips, .mc-chips-filtro) { display: flex; flex-wrap: wrap; gap: 8px; }
++html.en-app .mc-panel-filtros :is([data-hoja='orden'], [data-hoja='idioma'], [data-hoja='fase'], [data-hoja='precio'], [data-hoja='gradeo'], [data-hoja='estado'], [data-hoja='notas'], [data-hoja='serie']) :is(.mc-seg-lista, .mc-seg-chips, .mc-chips-filtro) > button { display: inline-flex; flex: none; align-items: center; gap: 7px; width: auto; min-height: 44px; margin: 0; padding: 0 15px; border: 0 !important; border-radius: 22px !important; background: color-mix(in srgb, var(--text) 8%, transparent) !important; color: var(--text); box-shadow: none; font: 600 14px/1 var(--font-body, inherit); }
++html.en-app .mc-panel-filtros [data-hoja='orden'] .mc-seg-ico { display: none; }
++html.en-app .mc-panel-filtros :is([data-hoja='orden'], [data-hoja='idioma'], [data-hoja='fase'], [data-hoja='precio'], [data-hoja='gradeo'], [data-hoja='estado'], [data-hoja='notas'], [data-hoja='serie']) :is(.mc-seg-lista, .mc-seg-chips, .mc-chips-filtro) > button:is([aria-pressed='true'], [aria-checked='true'], .activa) { background: var(--acento) !important; color: var(--acento-texto); }
++html.en-app .mc-panel-filtros :is([data-hoja='idioma']) button[aria-checked='true'] .mc-seg-ico { color: inherit; }
++html.en-app .mc-panel-filtros [data-hoja] button:active { transform: scale(0.94); }
++
++/* LA POKÉDEX: de tres en tres, sin cajas. Color lo que tienes, sombra lo que falta. */
++html.en-app .mc-cartas-pestanas { display: flex; justify-content: space-between; gap: 14px; width: auto; max-width: none; margin: 0 calc(-1 * var(--m)) 14px; padding: 0 var(--m); overflow-x: auto; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: none; box-shadow: none; scrollbar-width: none; }
++html.en-app .mc-cartas-pestanas :is(.pildora, .seg-ico) { display: none !important; }
++html.en-app .mc-cartas-pestanas .seg-btn { flex: none; width: auto; min-width: 0; height: 46px; min-height: 46px; padding: 0; border: 0; border-radius: 0; background: none !important; box-shadow: none; color: var(--text-mid); font: 600 16px/1 var(--font-body, inherit); }
++html.en-app .mc-cartas-pestanas .seg-btn[aria-pressed='true'] { box-shadow: inset 0 -3px var(--acento); color: var(--text); }
++html.en-app #mcPdxMandos > .mc-mandos { display: none; }
++html.en-app #mcPdxMandos:not(.app-dex-buscando) > .mc-buscador { display: none; }
++.app-dex-cab { display: flex; align-items: center; gap: 4px; }
++.app-dex-region { display: flex; flex: 1; align-items: center; gap: 14px; min-width: 0; padding: 0; border: 0; background: none; color: var(--text); text-align: left; }
++.app-dex-region strong { display: flex; align-items: center; gap: 10px; font: 700 1.25rem/1.2 var(--font-display, inherit); }
++.app-dex-region:not(:disabled) strong::after { content: ''; width: 8px; height: 8px; margin-top: -4px; border: solid currentcolor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
++.app-dex-region small { display: block; margin-top: 3px; color: var(--text-mid); font-size: 14px; }
++.app-anillo { display: grid; flex: none; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: radial-gradient(closest-side, var(--bg) 79%, transparent 81%), conic-gradient(var(--acento) var(--p, 0%), color-mix(in srgb, var(--text) 13%, transparent) 0); }
++.app-anillo b { font: 700 18px/1 var(--font-display, inherit); }
++.app-redondo { position: relative; display: grid; flex: none; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--text); }
++.app-redondo.con-punto::after { content: ''; position: absolute; top: 9px; right: 9px; width: 9px; height: 9px; border-radius: 50%; background: var(--acento); }
++html.en-app .pdx-rejilla { grid-template-columns: repeat(auto-fill, minmax(min(104px, 30%), 1fr)); gap: 20px 6px; padding-top: 6px; }
++html.en-app .pdx-especie { position: relative; isolation: isolate; gap: 0; min-width: 0; padding: 0; border: 0 !important; background: none !important; box-shadow: none !important; content-visibility: auto; contain-intrinsic-size: auto 132px; }
++html.en-app .pdx-especie:is(.tengo)::before { content: ''; position: absolute; z-index: -1; top: 0; left: 50%; width: 96px; height: 96px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--tipo-energia, var(--acento)) 55%, transparent), transparent); transform: translateX(-50%); }
++html.en-app .pdx-especie .pdx-energia, html.en-app .pdx-especie .mc-barra, html.en-app .pdx-especie .pdx-nombre-oculto, html.en-app .pdx-especie.tengo .pdx-num, html.en-app .pdx-especie:not(.tengo) .pdx-cuenta { display: none !important; }
++html.en-app .pdx-sprite:not(.pdx-sprite-grande) { width: 88px; height: 88px; }
++html.en-app .pdx-especie .pdx-sprite img { width: 100%; height: 100%; object-fit: contain; image-rendering: auto; }
++html.en-app .pdx-especie:not(.tengo) .pdx-sprite img { width: 72px; height: 62px; opacity: 0.26; filter: brightness(0) invert(0.62); }
++html.en-app .pdx-especie .pdx-num { order: 2; align-self: center; margin-top: 4px; color: var(--text-mid); font: 600 14px/1.3 var(--font-body, inherit); }
++html.en-app .pdx-especie .pdx-nombre { order: 3; display: block; max-width: 100%; overflow: hidden; color: var(--text); font: 600 14px/1.3 var(--font-body, inherit); text-overflow: ellipsis; white-space: nowrap; }
++html.en-app .pdx-especie.tengo .pdx-nombre { margin-top: 4px; }
++html.en-app .pdx-especie:not(.tengo) .pdx-nombre, html.en-app .pdx-especie .pdx-nombre-sombra { position: static; display: inline; opacity: 1; color: var(--text-mid); font-weight: 400; font-size: 12px; }
++html.en-app .pdx-especie .pdx-cuenta { order: 4; color: var(--text-mid); font: 400 12px/1.4 var(--font-body, inherit); }
++html.en-app .pdx-especie.completo .pdx-cuenta { color: var(--acento); font-weight: 600; }
++.pdx-especie.app-enciende .pdx-sprite img { animation: app-enciende 1.1s ease-out both; }
++@keyframes app-enciende { 0% { opacity: 0.3; filter: brightness(0) invert(0.6); transform: scale(0.86); } 55% { opacity: 1; filter: brightness(2.2); transform: scale(1.12); } 100% { filter: none; transform: none; } }
++html.en-app .pdx-cabecera { flex-direction: column; gap: 4px; margin: -6px 0 16px; text-align: center; }
++html.en-app .pdx-cabecera .pdx-sprite-grande { width: 148px; height: 148px; }
++html.en-app .pdx-cabecera .pdx-sprite-grande img { width: 100%; height: 100%; object-fit: contain; image-rendering: auto; }
++html.en-app .pdx-cabecera h3 { font: 700 28px/1.15 var(--font-display, inherit); }
++html.en-app .pdx-region { border: 0; border-radius: 16px; background: color-mix(in srgb, var(--text) 7%, transparent); }
++html.en-app .pdx-region.activa { background: color-mix(in srgb, var(--acento) 20%, transparent); box-shadow: inset 0 0 0 2px var(--acento); color: var(--text); }
++html.en-app .pdx-region.activa * { color: inherit; }
++html[data-theme='light'].en-app .pdx-especie:not(.tengo) .pdx-sprite img { filter: brightness(0) invert(0.35); }
++@media (prefers-reduced-motion: reduce) { .app-copia .recien, .app-copia .recien .pv-bandera, .pdx-especie.app-enciende .pdx-sprite img { animation: none !important; } }
++
++/* ══ 1651: ESTADÍSTICAS Y MOVIMIENTOS ══ */
++/* Ranking y Añadidas, sin cajas. */
++html.en-app.app-vista .mc-movidas { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
++html.en-app.app-vista .mc-movidas .mc-movida { padding-inline: 0; }
++html.en-app.app-vista .mc-vista-modos { display: flex; justify-content: flex-start; gap: 8px; margin: 6px 0 12px; }
++html.en-app.app-vista .mc-vista-resumen { font-size: 14px; }
++html.en-app.app-vista .mc-movida-precio small { font-weight: 400; color: var(--text-mid); }
++html.en-app.app-vista .mc-vista-tramo { margin-top: 24px; font: 700 20px/1.2 var(--font-display, inherit); }
++html.en-app.app-vista .mc-anadida { border-color: var(--border); }
++html.en-app[data-parte] .mc-vista-cab > :is(.mc-migas, .migas, #mcVistaVolver, .mc-vista-titulo) { display: none; }
++html.en-app[data-parte] .mc-vista-cab { display: block; margin: 0; padding: 0; border: 0; }
++html.en-app[data-parte] #mcFuente { padding: 26px 0; font-size: 12px; }
++.app-cif-gordo { margin: 6px 0 0; font: 700 clamp(40px, 14vw, 54px)/1.05 var(--font-display, inherit); letter-spacing: -0.03em; }
++.app-cif-gordo.sube { color: var(--success); } .app-cif-gordo.baja { color: var(--danger); }
++.app-cif-sub { margin: 6px 0 0; color: var(--text-mid); font-size: 16px; line-height: 1.4; }
++.app-cif-boton { display: inline-flex; align-items: center; min-height: 48px; margin-top: 14px; padding: 0 20px; border-radius: 24px; background: var(--acento); color: var(--acento-texto); font: 700 16px/1 var(--font-display, inherit); text-decoration: none; }
++.app-cif-barras { display: grid; gap: 8px; margin-top: 20px; }
++.app-cif-barras p { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: var(--a); min-width: min-content; min-height: 46px; margin: 0; padding: 0 14px; border-radius: 14px; background: color-mix(in srgb, var(--text) 10%, transparent); font: 500 14px/1.2 var(--font-body, inherit); white-space: nowrap; animation: app-crece 0.6s var(--ease, ease) both; }
++.app-cif-barras p b { font: 700 16px/1 var(--font-display, inherit); }
++.app-cif-barras .sube { background: #177a4a; color: #fff; } .app-cif-barras .baja { background: #a93535; color: #fff; }
++@keyframes app-crece { from { width: 0; } }
++.app-cif-tramo { margin-top: 32px; }
++.app-cif-tramo h2 { margin: 0 0 12px; font: 700 20px/1.2 var(--font-display, inherit); }
++.app-cif-tramo h2 a { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin: -10px 0; color: inherit; text-decoration: none; }
++.app-cif-tramo h2 svg { color: var(--text-mid); }
++.app-cif-tres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
++.app-cif-carta { display: grid; justify-items: center; min-width: 0; color: var(--text); text-align: center; text-decoration: none; }
++.app-cif-carta :is(img, .app-sinfoto) { width: 100%; height: auto; aspect-ratio: 245 / 342; border-radius: 6px; object-fit: cover; box-shadow: 0 10px 20px rgb(0 0 0 / 40%); }
++.app-sinfoto { display: block; background: color-mix(in srgb, var(--text) 10%, transparent); }
++.app-cif-carta b { margin-top: 10px; font: 700 18px/1.1 var(--font-display, inherit); }
++.app-cif-carta span:not(.app-sinfoto) { max-width: 100%; margin-top: 3px; overflow: hidden; color: var(--text-mid); font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
++.app-cifras [data-c='0'] { background: #d99a1c; } .app-cifras [data-c='1'] { background: #3b8fd1; } .app-cifras [data-c='2'] { background: #22a06b; } .app-cifras [data-c='3'] { background: #9b6fe0; } .app-cifras [data-c='4'] { background: #e0607e; } .app-cifras [data-c='5'] { background: #7a8a99; }
++.app-cif-cinta { display: flex; gap: 3px; height: 26px; border-radius: 9px; overflow: hidden; }
++.app-cif-cinta i { min-width: 4px; }
++.app-cif-ley { margin: 8px 0 0; padding: 0; list-style: none; }
++.app-cif-ley li { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 44px; border-bottom: 1px solid var(--border); font-size: 16px; }
++.app-cif-ley li:last-child { border-bottom: 0; }
++.app-cif-ley li > i { width: 12px; height: 12px; border-radius: 4px; }
++.app-cif-ley b { font-weight: 600; }
++.app-cif-idiomas { display: flex; gap: 18px; margin: 0 calc(-1 * var(--m)); padding: 2px var(--m); overflow-x: auto; list-style: none; scrollbar-width: none; }
++.app-cif-idiomas li { display: grid; flex: none; justify-items: center; gap: 3px; color: var(--text-mid); font-size: 14px; }
++.app-cif-idiomas .pv-bandera { width: 44px; height: 44px; margin-bottom: 4px; border-radius: 50%; }
++.app-cif-idiomas b { color: var(--text); font: 700 18px/1.1 var(--font-display, inherit); }
++.app-cif-eras { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
++.app-cif-eras li { position: relative; isolation: isolate; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; padding: 0 14px; border-radius: 12px; overflow: hidden; background: color-mix(in srgb, var(--text) 5%, transparent); font-size: 16px; }
++.app-cif-eras li::before { content: ''; position: absolute; z-index: -1; inset: 0 auto 0 0; width: var(--a); background: color-mix(in srgb, var(--acento) 30%, transparent); }
++.app-cif-tira { display: flex; gap: 10px; margin: 0 calc(-1 * var(--m)); padding: 0 var(--m) 16px; overflow-x: auto; scrollbar-width: none; }
++.app-cif-mini { flex: 0 0 84px; } .app-cif-mini :is(img, .app-sinfoto) { width: 84px; height: auto; aspect-ratio: 245 / 342; border-radius: 5px; }
++
++html.en-app .app-mov-primera { position: relative; isolation: isolate; display: grid; grid-template-columns: 138px minmax(0, 1fr); align-items: center; gap: 18px; min-height: 0; margin: 0 calc(-1 * var(--m)) 10px; padding: 10px var(--m) 22px; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--text); text-decoration: none; }
++.app-mov-primera::before { content: ''; position: absolute; z-index: -1; inset: -160px 0 0; background: radial-gradient(90% 70% at 70% 55%, color-mix(in srgb, #1f9d5f 62%, transparent), transparent 78%); pointer-events: none; }
++.app-mov-primera.baja::before { background: radial-gradient(90% 70% at 70% 55%, color-mix(in srgb, #b8453f 55%, transparent), transparent 78%); }
++.app-mov-primera :is(img, .app-sinfoto) { width: 138px; height: auto; aspect-ratio: 245 / 342; border-radius: 8px; box-shadow: 0 14px 30px rgb(0 0 0 / 50%); }
++.app-mov-datos { display: grid; gap: 3px; min-width: 0; }
++.app-mov-datos small { color: var(--text-mid); font-size: 14px; }
++.app-mov-datos strong { font: 700 20px/1.2 var(--font-display, inherit); overflow-wrap: anywhere; }
++.app-mov-datos b { margin: 6px 0 2px; font: 700 40px/1 var(--font-display, inherit); letter-spacing: -0.02em; }
++html.en-app .sube :is(.app-mov-datos b, .app-mov-pct b) { color: var(--success); } html.en-app .baja :is(.app-mov-datos b, .app-mov-pct b) { color: var(--danger); }
++html.en-app #mcPanelMovimientos .mc-vista-periodos { display: flex; align-items: center; justify-content: space-between; gap: 2px; width: 100%; margin: 0; padding: 0; border: 0; background: none; }
++html.en-app #mcPanelMovimientos:not(.app-mov-mandos) #mcMovMandos { display: none; }
++html.en-app #mcMovMandos { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0 4px; }
++html.en-app #mcMovResumen { margin: 10px 0 0; color: var(--text-mid); font-size: 14px; }
++.app-movidas { margin: 0; padding: 0; list-style: none; }
++html.en-app .app-mov-fila { display: grid; grid-template-columns: 50px minmax(0, 1fr) auto; align-items: center; gap: 14px; min-height: 86px; margin: 0; padding: 8px 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: none; box-shadow: none; color: var(--text); text-decoration: none; }
++.app-movidas li:last-child .app-mov-fila { border-bottom: 0; }
++.app-mov-fila :is(img, .app-sinfoto) { width: 50px; height: 70px; border-radius: 4px; object-fit: cover; }
++.app-mov-nombre { min-width: 0; } .app-mov-nombre b { display: block; overflow: hidden; font: 600 16px/1.3 var(--font-body, inherit); text-overflow: ellipsis; white-space: nowrap; }
++.app-mov-fila small { display: flex; align-items: center; gap: 6px; margin-top: 2px; color: var(--text-mid); font-size: 14px; }
++.app-mov-pct { text-align: right; } .app-mov-pct b { font: 700 20px/1.1 var(--font-display, inherit); } .app-mov-pct small { justify-content: flex-end; }
++@media (prefers-reduced-motion: reduce) { .app-cif-barras p { animation: none; } }
+diff --git a/js/app-ficha.js b/js/app-ficha.js
+index 9ac0e2e3..56765032 100644
+--- a/js/app-ficha.js
++++ b/js/app-ficha.js
+@@ -74,6 +74,8 @@ function montarHoja(win, hoja) {
+   $('mcEditorForm')?.append(pie)
+ 
+   montarAcciones(win, hoja, (fila) => $('mcEdPrecioBloque')?.after(fila))
++  // Tu copia se edita tocando (1650).
++  import('./app-tocar.js').then((m) => m.montarCopia(win, hoja)).catch(() => {})
+ 
+   const mas = doc.createElement('div')
+   mas.className = 'app-ficha-mas'
+diff --git a/js/app-pantallas.js b/js/app-pantallas.js
+index c7dd79b2..7c44c64f 100644
+--- a/js/app-pantallas.js
++++ b/js/app-pantallas.js
+@@ -37,6 +37,8 @@ const ABRE = { codigo: () => Promise.all([import('./app-codigo.js'), import('./h
+ // contesta con su función (el título ponía «function Object()», 1637).
+ export const NOMBRES = { __proto__: null, buscar: 'Buscar', mensajes: 'Mensajes', avisos: 'Avisos', ajustes: 'Ajustes', guardados: 'Guardados', noticias: 'Noticias', lanzamientos: 'Lanzamientos', novedades: 'Novedades', 'editor-guia': 'Escribir una guía', constructor: 'Tu mazo' }
+ 
++const VISTAS_DEL_PANEL = { __proto__: null, estadisticas: 'Estadísticas', movimientos: 'Movimientos', ranking: 'Las que más valen', anadidas: 'Añadidas' }
++
+ // Se puede pulsar de verdad: ni escondido por la página (sin permiso) ni apagado.
+ function sirve(el) {
+   return Boolean(el) && !el.closest('[hidden], .hidden') && !el.disabled
+@@ -152,13 +154,16 @@ export function montarPantalla(win) {
+     o.click()
+   }, true)
+ 
++  // Las vistas del Panel, como pantallas suyas (1651): lo que enseñan es solo tuyo.
++  const vista = clave === 'mi-coleccion' ? VISTAS_DEL_PANEL[raiz.dataset.parte] : ''
++  if (vista) raiz.classList.add('app-vista', 'app-sin-compartir')
+   // El nombre de la pantalla en la cabecera de detalle.
+   const cab = () => doc.querySelector('.bm-cab-titulo')
+   const nombrar = () => {
+     const c = cab()
+     if (!c) return
+     const h1 = [...doc.querySelectorAll('main h1')].map((h) => h.textContent.replace(/\s+/g, ' ').trim()).find(Boolean)
+-    const n = NOMBRES[clave] || (clave === 'foro' || clave === 'usuario' ? h1 : raiz.classList.contains('mc-set-abierta') ? doc.getElementById('mcAlbumTitulo')?.textContent.trim() : '')
++    const n = NOMBRES[clave] || vista || (clave === 'foro' || clave === 'usuario' ? h1 : raiz.classList.contains('mc-set-abierta') ? doc.getElementById('mcAlbumTitulo')?.textContent.trim() : '')
+     if (!n && c.dataset.nombre && !NOMBRES[clave]) { delete c.dataset.nombre; c.classList.remove('app-nombrada') }
+     if (n && c.dataset.nombre !== n) { c.dataset.nombre = n; c.classList.add('app-nombrada') }
+     // «Compartir» unos ajustes o tus mensajes no es nada.
+@@ -187,6 +192,7 @@ export function montarPantalla(win) {
+   if (clave === 'torneo') import('./app-vistas.js').then((m) => m.montarTorneo(win)).catch(() => {})
+   if (['perfil', 'usuario'].includes(clave)) { ponerClase(raiz, 'app-de-otro', clave === 'usuario'); import('./app-vistas.js').then((m) => m.montarPartesDelPerfil(win)).catch(() => {}) }
+   if (clave === 'mi-coleccion') import('./app-vistas.js').then((m) => m.montarCruces(win)).catch(() => {})
++  if (doc.getElementById('mcPdxMandos')) import('./app-tocar.js').then((m) => m.montarDex(win)).catch(() => {})
+   if (clave === 'guia' || clave === 'noticia') montarGuia(win)
+   if (clave === 'meta') montarMeta(win)
+   if (clave === 'buscar') { raiz.classList.add('app-busca'); const c = doc.getElementById('searchInput'); if (c && !c.value) c.focus() }
+diff --git a/js/app-tocar.js b/js/app-tocar.js
+new file mode 100644
+index 00000000..aae1fd03
+--- /dev/null
++++ b/js/app-tocar.js
+@@ -0,0 +1,223 @@
++// TOCAR EN VEZ DE RELLENAR (tanda 1650, solo en la app; maquetas en la bitácora). Lo que en
++// la web es un formulario —los desplegables de tu copia— aquí se toca: la bandera, el color
++// del estado, la versión. Lo que se guarda y cómo sigue siendo cosa de la página: al darle a
++// «Listo» se rellenan SUS campos y se avisa como si los hubieras cambiado tú.
++import { escapeHtml } from './html.js'
++import { icons, icon } from './icons.js'
++import { vigilar, poner } from './app-vistas.js'
++import { datosDeEstado, textoDeEstado } from './estado-chapa.js'
++import { CASAS, OTRA, notasDeCasa, escribirGradeo, leerGradeo } from './mi-coleccion/gradeo.js'
++import { chapaDeVersionHtml } from './mi-coleccion/iconos-version.js'
++
++const toque = (win) => { try { win.navigator.vibrate?.(10) } catch { /* sin vibración */ } }
++
++// Lo que ha cambiado de una copia a su borrador: por eso se avisa al salir sin «Listo».
++export const haCambiado = (a, b) => Boolean(a && b) && Object.keys(a).some((k) => String(a[k] ?? '') !== String(b[k] ?? ''))
++// El gradeo a medias (la casa sin su nota) no se puede guardar: se quedaría sin gradear.
++export const faltaLaNota = (d) => Boolean(d.casa) && !escribirGradeo(d.casa, d.casa === OTRA ? d.libre : d.nota)
++
++const CAMPOS = { idioma: 'mcEdIdioma', estado: 'mcEdEstado', variante: 'mcEdVariante', casa: 'mcEdGradeoCasa', nota: 'mcEdGradeoNota', libre: 'mcEdGradeo', cantidad: 'mcEdCantidad', cambio: 'mcEdCambio', valor: 'mcEdValor', compra: 'mcEdCompra', notas: 'mcEdNotas' }
++
++export function montarCopia(win, hoja) {
++  const doc = win.document
++  const $ = (id) => doc.getElementById(id)
++  const bloque = $('mcEdCopiaBloque')
++  const dentro = bloque?.querySelector('.mc-ficha-caja')
++  if (!dentro) return
++  const caja = doc.createElement('div')
++  caja.className = 'app-copia'
++  dentro.append(caja)
++  let d = null
++  let antes = null
++  let linea = ''
++  let guardando = false
++
++  const leer = () => Object.fromEntries(Object.entries(CAMPOS).map(([k, id]) => [k, $(id)?.value ?? '']))
++  const opciones = (id) => [...($(id)?.options || [])].map((o) => ({ id: o.value, nombre: o.textContent.trim() }))
++  const uno = (grupo, id, puesto, dibujo, nombre, clase = '') =>
++    `<button type="button" role="radio" class="${clase}" data-g="${grupo}" data-v="${escapeHtml(id)}" aria-checked="${puesto}" aria-label="${escapeHtml(nombre)}">${dibujo}</button>`
++  const tira = (clase, nombre, html) => `<h4>${nombre}</h4><div class="app-copia-${clase}" role="radiogroup" aria-label="${nombre}">${html}</div>`
++  const paso = (campo, nombre, n, min, max) =>
++    `<div class="app-copia-paso"><span>${nombre}</span><div><button type="button" data-paso="${campo}" data-n="-1" aria-label="${nombre}: una menos"${n <= min ? ' disabled' : ''}>−</button><output>${n}</output><button type="button" data-paso="${campo}" data-n="1" aria-label="${nombre}: una más"${n >= max ? ' disabled' : ''}>+</button></div></div>`
++
++  const cabecera = () => {
++    const foto = $('mcEdFoto')?.querySelector('img')
++    const cuanto = $('mcEdCopiaVale')?.textContent.replace(/\s+/g, ' ').replace(' · valen ', ' · ').trim() || ''
++    return `<header class="app-copia-cab">${foto?.currentSrc || foto?.src ? `<img src="${escapeHtml(foto.currentSrc || foto.src)}" alt="" />` : ''}<div><h3>${escapeHtml($('mcEditorTitulo')?.textContent.trim() || 'Tu copia')}</h3><p>${escapeHtml(cuanto)}</p></div></header>`
++  }
++  function pintar() {
++    if (!d) return
++    const n = Math.max(1, Number(d.cantidad) || 1)
++    const masPuesto = [d.compra && `pagaste ${d.compra} €`, d.valor && `vale ${d.valor} €`, d.notas && 'con nota'].filter(Boolean).join(' · ')
++    const abierto = caja.querySelector('.app-copia-mas')?.open
++    const donde = bloque.scrollTop
++    const conFoco = doc.activeElement?.closest?.('.app-copia [data-g], .app-copia [data-paso]')
++    const clave = conFoco && (conFoco.dataset.g ? `[data-g="${conFoco.dataset.g}"][data-v="${win.CSS.escape(conFoco.dataset.v)}"]` : `[data-paso="${conFoco.dataset.paso}"][data-n="${conFoco.dataset.n}"]`)
++    const notas = notasDeCasa(d.casa)
++    caja.innerHTML = cabecera() + '<div class="app-copia-otras"></div>' +
++      tira('banderas', 'Idioma', opciones('mcEdIdioma').map((o) => uno('idioma', o.id, o.id === d.idioma, `<i class="pv-bandera" data-idioma="${escapeHtml(o.id)}" aria-hidden="true"></i><span>${escapeHtml(o.nombre.slice(0, 3))}</span>`, o.nombre)).join('')) +
++      tira('estados', 'Estado', opciones('mcEdEstado').map((o) => uno('estado', o.id, o.id === d.estado, escapeHtml(o.id), textoDeEstado(o.id) || o.nombre, 'chapa-estado').replace('data-g=', `data-estado="${escapeHtml(o.id)}" data-g=`)).join('')) +
++      `<p class="app-copia-que">${escapeHtml(datosDeEstado(d.estado) ? textoDeEstado(d.estado) : '')}</p>` +
++      tira('pildoras', 'Versión', opciones('mcEdVariante').map((o) => uno('variante', o.id, o.id === d.variante, `${chapaDeVersionHtml(o.id, { nombre: false, enLinea: true }) || ''}${escapeHtml(o.nombre)}`, o.nombre)).join('')) +
++      tira('pildoras', 'Gradeo', [{ id: '', nombre: 'Sin gradear' }, ...CASAS.map((c) => ({ id: c.id, nombre: c.id })), { id: OTRA, nombre: 'Otra' }].map((o) => uno('casa', o.id, o.id === d.casa, escapeHtml(o.nombre), o.nombre)).join('')) +
++      (notas.length ? tira('notas', `Nota de ${d.casa}`, notas.map((x) => uno('nota', x, x === d.nota, escapeHtml(x), x)).join('')) : '') +
++      (d.casa === OTRA ? `<label class="app-copia-campo"><span>Quién y qué nota</span><input data-campo="libre" type="text" maxlength="20" value="${escapeHtml(d.libre)}" placeholder="GMA 9" /></label>` : '') +
++      paso('cantidad', 'Copias', n, 1, 999) + paso('cambio', 'Para cambiar', Math.min(n, Number(d.cambio) || 0), 0, n) +
++      `<details class="app-copia-mas"${abierto ? ' open' : ''}><summary>Precio y nota<small>${escapeHtml(masPuesto)}</small></summary>
++        <label class="app-copia-campo"><span>Lo que pagaste</span><input data-campo="compra" type="text" inputmode="decimal" value="${escapeHtml(d.compra)}" placeholder="0 €" /></label>
++        <label class="app-copia-campo"><span>Lo que vale para ti</span><input data-campo="valor" type="text" inputmode="decimal" value="${escapeHtml(d.valor)}" placeholder="El de Cardmarket" /></label>
++        <label class="app-copia-campo app-copia-nota"><span>Nota</span><textarea data-campo="notas" maxlength="280" rows="2" placeholder="¿Algo que recordar?">${escapeHtml(d.notas)}</textarea></label></details>` +
++      ($('mcEdSeparar') && !$('mcEdSeparar').classList.contains('hidden') ? '<p class="app-copia-sepa">¿Una es distinta? <button type="button" data-hace="separar">Sepárala</button></p>' : '') +
++      `<div class="app-copia-enlaces"><button type="button" data-hace="otra">Añadir otra copia</button><button type="button" class="peligro" data-hace="quitar">Quitar</button></div>
++      <div class="app-copia-pie"><button type="button" class="app-copia-listo" data-hace="listo"${faltaLaNota(d) ? ' disabled' : ''}>${faltaLaNota(d) ? 'Elige la nota' : 'Listo'}</button></div>`
++    // Las otras líneas de esta carta se MUDAN: tocarlas cambia de copia, como siempre.
++    const otras = $('mcEdOtrasCopias')
++    if (otras && !otras.classList.contains('hidden')) caja.querySelector('.app-copia-otras').append(...[...otras.children].map((x) => { const c = x.cloneNode(true); c.addEventListener('click', () => x.click()); return c }))
++    bloque.scrollTop = donde
++    for (const p of caja.querySelectorAll('.app-copia-banderas, .app-copia-notas')) { const s = p.querySelector('[aria-checked="true"]'); if (s) p.scrollLeft = s.offsetLeft - p.clientWidth / 2 + s.offsetWidth / 2 }
++    if (clave) caja.querySelector(clave)?.focus({ preventScroll: true })
++  }
++  const empezar = () => { linea = hoja.dataset.linea || ''; antes = leer(); d = { ...antes }; pintar() }
++
++  const abierto = () => !bloque.classList.contains('hidden')
++  let estaba = false
++  new win.MutationObserver(() => {
++    const ahora = abierto()
++    if (ahora === estaba) return
++    estaba = ahora
++    if (ahora) { bloque.scrollTop = 0; return empezar() }
++    if (!guardando && haCambiado(antes, d)) import('./toast.js').then((m) => m.showToast('Sin guardar: para eso está «Listo».', 'info')).catch(() => {})
++    d = null
++    guardando = false
++  }).observe(bloque, { attributes: true, attributeFilter: ['class'] })
++  // La página repinta sus campos al cambiar de copia, al separar una y cuando llegan las
++  // versiones de esa carta: otra copia se lee entera; en la misma, solo cambian las opciones.
++  const ob = new win.MutationObserver(() => {
++    if (!abierto() || guardando) return
++    if ((hoja.dataset.linea || '') !== linea || !haCambiado(antes, d)) empezar()
++    else pintar()
++  })
++  for (const id of ['mcEdIdioma', 'mcEdVariante', 'mcEdOtrasCopias', 'mcEdFoto']) if ($(id)) ob.observe($(id), { childList: true })
++  ob.observe(hoja, { attributes: true, attributeFilter: ['data-linea'] })
++
++  const guardar = () => {
++    if (haCambiado(antes, d)) {
++      guardando = true
++      // La nota la pinta la página al cambiar de casa, y ese cambio ya guarda: se pone aquí
++      // su opción y se avisa UNA vez, con todo relleno.
++      const nota = $('mcEdGradeoNota')
++      if (nota && d.nota && ![...nota.options].some((o) => o.value === d.nota)) nota.append(new win.Option(d.nota, d.nota))
++      for (const [k, id] of Object.entries(CAMPOS)) if ($(id)) $(id).value = d[k]
++      nota?.dispatchEvent(new win.Event('change', { bubbles: true }))
++    }
++    $('mcEdEditar')?.click()
++  }
++  const HACE = { listo: guardar, separar: () => $('mcEdSepararBtn')?.click(), otra: () => { d = null; $('mcEdAnadirOtra')?.click() }, quitar: () => { guardando = true; $('mcEdQuitar')?.click(); guardando = false } }
++  caja.addEventListener('click', (e) => {
++    const b = e.target.closest('button')
++    if (!b || !d) return
++    if (b.dataset.hace) return HACE[b.dataset.hace]?.()
++    if (b.dataset.paso) {
++      const k = b.dataset.paso
++      d[k] = String(Math.max(k === 'cantidad' ? 1 : 0, (Number(d[k]) || 0) + Number(b.dataset.n)))
++      if (Number(d.cambio) > Number(d.cantidad)) d.cambio = d.cantidad
++      toque(win)
++      return pintar()
++    }
++    if (!b.dataset.g || d[b.dataset.g] === b.dataset.v) return
++    d[b.dataset.g] = b.dataset.v
++    if (b.dataset.g === 'casa') { const g = leerGradeo(''); d.nota = g.nota; if (d.casa !== OTRA) d.libre = '' }
++    toque(win)
++    pintar()
++    caja.querySelector(`[data-g="${b.dataset.g}"][aria-checked="true"]`)?.classList.add('recien')
++  })
++  // Con el teclado, las flechas pasan de una a otra, como en cualquier grupo de opciones.
++  caja.addEventListener('keydown', (e) => {
++    const b = e.target.closest('[role="radio"]')
++    const i = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]
++    if (!b || !i) return
++    e.preventDefault()
++    const todos = [...b.parentElement.children]
++    todos[(todos.indexOf(b) + i + todos.length) % todos.length].focus()
++  })
++  caja.addEventListener('input', (e) => {
++    const k = e.target.dataset.campo
++    if (!k || !d) return
++    d[k] = e.target.value
++    if (k !== 'libre') return
++    const listo = caja.querySelector('.app-copia-listo')
++    listo.disabled = faltaLaNota(d)
++    listo.textContent = listo.disabled ? 'Elige la nota' : 'Listo'
++  })
++}
++
++// ── LA POKÉDEX ── Tu región arriba, con su anillo; los que tienes en color y los que te
++// faltan en sombra (el dibujo grande lo pone js/mi-coleccion/pokedex.js).
++const SOMBRAS = 'pd-dex-sombras'
++export function montarDex(win) {
++  const doc = win.document
++  const $ = (id) => doc.getElementById(id)
++  const mandos = $('mcPdxMandos')
++  const panel = $('mcPokedexPanel')
++  if (!mandos || !panel) return
++  const cab = doc.createElement('div')
++  cab.className = 'app-dex-cab'
++  cab.innerHTML = `<button type="button" class="app-dex-region" aria-haspopup="dialog"><span class="app-anillo" aria-hidden="true"><b></b></span><span><strong></strong><small></small></span></button>
++    <button type="button" class="app-redondo" data-hace="buscar" aria-label="Buscar un Pokémon" aria-expanded="false">${icons.search(21)}</button>
++    <button type="button" class="app-redondo" data-hace="filtrar" aria-label="Filtrar la Pokédex">${icon('<path d="M4 7h9M19 7h1M4 17h1M11 17h9"></path><circle cx="16" cy="7" r="3"></circle><circle cx="8" cy="17" r="3"></circle>', 21)}</button>`
++  mandos.prepend(cab)
++  const region = cab.querySelector('.app-dex-region')
++  region.addEventListener('click', () => { if (!region.disabled) $('mcPdxRegionAbrir')?.click() })
++  cab.querySelector('[data-hace="filtrar"]').addEventListener('click', () => $('mcPdxBotones')?.querySelector('[data-todo]')?.click())
++  const buscar = cab.querySelector('[data-hace="buscar"]')
++  buscar.addEventListener('click', () => {
++    const abre = mandos.classList.toggle('app-dex-buscando')
++    buscar.setAttribute('aria-expanded', String(abre))
++    const campo = $('mcPdxBuscar')
++    if (abre) return campo?.focus()
++    if (campo?.value) { campo.value = ''; campo.dispatchEvent(new win.Event('input', { bubbles: true })) }
++  })
++  // El catálogo (occidental o japonés) es un filtro más: va en su hoja.
++  const cat = mandos.querySelector('select.mc-mercado')
++  const grupos = $('mcPdxGrupos')
++  if (cat && grupos) {
++    const g = doc.createElement('div')
++    g.className = 'mc-grupo-filtro app-dex-catalogo'
++    g.dataset.hoja = 'catalogo'
++    g.innerHTML = '<h3>Cartas</h3>'
++    grupos.append(g)
++    // Su control se monta después que esto: se muda cuando esté, y lo que venga con él.
++    vigilar(win, mandos.querySelector('.mc-mandos'), () => { for (const x of [...mandos.querySelectorAll('.mc-mandos > select.mc-mercado, .mc-mandos > select.mc-mercado + .seg, .mc-mandos > .seg')]) g.append(x) })
++  }
++  const mirar = () => {
++    const b = $('mcPdxRegionAbrir')
++    const deRegion = b && !b.classList.contains('hidden')
++    const [tengo, total] = deRegion ? $('mcPdxRegionCuenta').textContent.split('/').map(Number) : ($('mcPdxCuenta')?.textContent.match(/[\d.]+/g) || []).map((x) => Number(x.replace(/\./g, '')))
++    if (!total) return
++    region.disabled = !deRegion
++    const [n, de] = [String(tengo), total.toLocaleString('es-ES', { useGrouping: 'always' })]
++    region.querySelector('.app-anillo').style.setProperty('--p', `${Math.max(tengo ? 3 : 0, (tengo / total) * 100).toFixed(1)}%`)
++    const textos = [['.app-anillo b', n], ['strong', deRegion ? $('mcPdxRegionRotulo').textContent : 'Toda la Pokédex'], ['small', `${n} de ${de} Pokémon`]]
++    for (const [s, t] of textos) { const x = region.querySelector(s); if (x.textContent !== t) x.textContent = t }
++    const puestos = $('mcPdxBotones')?.querySelector('[data-todo] b')
++    poner(cab.querySelector('[data-hace="filtrar"]'), 'con-punto', Boolean(puestos) && !puestos.hidden)
++  }
++  vigilar(win, mandos, mirar, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden'] })
++  // Se enciende el que la última vez que lo viste era una sombra. Se apuntan las sombras y no
++  // los que tienes: la primera vez que miras una región no se enciende nada.
++  vigilar(win, panel, () => {
++    const filas = [...panel.querySelectorAll('.pdx-especie')]
++    if (!filas.length) return
++    let antes = []
++    try { antes = JSON.parse(win.localStorage.getItem(SOMBRAS) || '[]') } catch { /* sin memoria */ }
++    const sombras = new Set(antes)
++    let nuevos = 0
++    for (const x of filas) {
++      const dex = Number(x.dataset.dex)
++      if (!x.classList.contains('tengo')) sombras.add(dex)
++      else if (sombras.delete(dex)) { x.classList.add('app-enciende'); nuevos++ }
++    }
++    if (nuevos) toque(win)
++    if (nuevos || sombras.size !== antes.length) try { win.localStorage.setItem(SOMBRAS, JSON.stringify([...sombras])) } catch { /* sin memoria */ }
++  })
++}
+diff --git a/js/mi-coleccion/iconos-filtro.js b/js/mi-coleccion/iconos-filtro.js
+index c7d119c6..2daa6012 100644
+--- a/js/mi-coleccion/iconos-filtro.js
++++ b/js/mi-coleccion/iconos-filtro.js
+@@ -79,6 +79,8 @@ const MOSTRAR = [
+   [/personas|gente/i, () => icons.users(18)],
+   [/tiendas/i, () => icons.store(18)],
+ ]
++// En la app (1650) cada opción es una teja: «Las que tengo» no cabe, «Tengo» sí.
++const corto = (t) => { const c = t.replace(/^(Las|Los|Lo) que /, '').replace(/^Lo /, ''); return c.charAt(0).toUpperCase() + c.slice(1) }
+ const IDIOMA_POR_NOMBRE = new Map(IDIOMAS.map((i) => [i.nombre.toLowerCase(), i.id]))
+ export function vestirHoja(raiz) {
+   for (const g of raiz?.querySelectorAll('[data-hoja="mostrar"]') || []) {
+@@ -86,6 +88,10 @@ export function vestirHoja(raiz) {
+     for (const b of g.querySelectorAll('button')) {
+       if (b.querySelector(':scope > .mc-seg-ico')) continue
+       const fila = MOSTRAR.find(([re]) => re.test(b.textContent.trim()))
++      if (raiz.ownerDocument?.documentElement.classList.contains('en-app')) {
++        const w = raiz.ownerDocument.createTreeWalker(b, 4)
++        for (let t = w.nextNode(); t; t = w.nextNode()) if (/^\s*L[aeo]s? /.test(t.data)) { if (!b.title) b.title = t.data.trim(); t.data = corto(t.data.trim()) }
++      }
+       b.insertAdjacentHTML('afterbegin', `<span class="mc-seg-ico" aria-hidden="true">${fila ? fila[1]() : ''}</span>`)
+       b.insertAdjacentHTML('beforeend', '<span class="mc-seg-casilla" aria-hidden="true"></span>')
+     }
+diff --git a/js/mi-coleccion/pokedex.js b/js/mi-coleccion/pokedex.js
+index 84df8339..593acf87 100644
+--- a/js/mi-coleccion/pokedex.js
++++ b/js/mi-coleccion/pokedex.js
+@@ -9,13 +9,22 @@ import { diapoHtml, tiraHtml } from './diapos.js'
+ import { rutaDeCarta } from '../carta-ruta.js'
+ import { cadenaDeEscaneo, atributosDeEscaneo } from '../escaneo-carta.js'
+ import { especiesPorNombres, especiePorDex, POKEMON_POR_DEX } from '../pokedex-especies.js'
+-import { urlDeSprite, atributosDeRespaldo } from '../torneos/sprites-pokemon.js'
++import { urlDeSprite, atributosDeRespaldo, SALTO_DE_RESPALDO } from '../torneos/sprites-pokemon.js'
+ import { nombreDeSet, nombreDeCarta } from '../catalogo-series.js'
+ // Un reexport no es un import (624): se importa para usarlo aquí.
+ import { LETRA_DE_TIPO, NOMBRE_DE_LETRA, simboloDeTipoHtml } from './energias.js'
+ import { claveEnLaHoja, tituloEnLaHoja } from './hoja-filtros.js'
+ import { tipoDeEspecie } from '../tipos-de-especie.js'
+ 
++// En la app (1650) los que tienes salen con su dibujo grande, no con el icono: la rejilla va
++// de tres en tres y el icono, a ese tamaño, enseña los píxeles. Sin red, el icono de siempre.
++const ARTE = ['https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master', 'https://raw.githubusercontent.com/PokeAPI/sprites/master'].map((x) => `${x}/sprites/pokemon/other/official-artwork`)
++const enLaApp = () => Boolean(globalThis.document?.documentElement?.classList.contains('en-app'))
++function dibujoDeFila(f, sprite) {
++  if (enLaApp() && f.tengo) return `<img src="${ARTE[0]}/${f.dex}.png" alt="" width="240" height="240" loading="lazy" decoding="async" data-respaldos="${ARTE[1]}/${f.dex}.png${sprite ? ` ${escapeHtml(sprite)}` : ''}" onerror="${SALTO_DE_RESPALDO}" />`
++  return sprite ? `<img src="${escapeHtml(sprite)}" alt="" width="68" height="56" loading="lazy" decoding="async"${atributosDeRespaldo(sprite)} />` : ''
++}
++
+ const nombreDe = (c) => nombreDeCarta(c) || 'Carta'
+ 
+ export function especiesDeLaCarta(carta) {
+@@ -98,9 +107,7 @@ function filaHtml(f) {
+     <button type="button" class="pdx-especie${f.tengo ? ' tengo' : ''}${completo ? ' completo' : ''}${f.tipo ? ` tipo-${f.tipo}` : ''}" data-dex="${f.dex}" aria-label="${escapeHtml(etiqueta)}" title="${escapeHtml(f.nombre)}">
+       ${simbolo && nombreDeTipo ? `<img class="pdx-energia" src="/assets/energias-redondas/${simbolo}.svg" alt="" title="${escapeHtml(nombreDeTipo)}" width="16" height="16" />` : ''}
+       <span class="pdx-num">#${String(f.dex).padStart(3, '0')}</span>
+-      <span class="pdx-sprite">${
+-        sprite ? `<img src="${escapeHtml(sprite)}" alt="" width="68" height="56" loading="lazy" decoding="async"${atributosDeRespaldo(sprite)} />` : ''
+-      }</span>
++      <span class="pdx-sprite">${dibujoDeFila(f, sprite)}</span>
+       <span class="pdx-nombre">${f.tengo ? escapeHtml(f.nombre) : `<span class="pdx-nombre-oculto">???</span><span class="pdx-nombre-sombra">${escapeHtml(f.nombre)}</span>`}</span>
+       <span class="pdx-cuenta">${!f.tengo ? 'te falta' : f.total ? `${f.tengo} de ${f.total}` : `${f.tengo} ${f.tengo === 1 ? 'carta' : 'cartas'}`}</span>
+       ${f.total && f.tengo ? `<span class="mc-barra" role="presentation"><i style="--ancho:${pct}%"></i></span>` : ''}
+@@ -348,7 +355,7 @@ export function especieHtml({ dex, cartas, tuyas, sinCatalogo = false, grupos =
+     ${migasHtml([{ texto: 'Pokédex', id: 'pdxVolver' }])}
+     <div class="pdx-cabecera">
+       <span class="pdx-sprite pdx-sprite-grande">${
+-        sprite ? `<img src="${escapeHtml(sprite)}" alt="" width="64" height="56"${atributosDeRespaldo(sprite)} />` : ''
++        enLaApp() ? dibujoDeFila({ dex, tengo: 1 }, sprite) : sprite ? `<img src="${escapeHtml(sprite)}" alt="" width="64" height="56"${atributosDeRespaldo(sprite)} />` : ''
+       }</span>
+       <div>
+         <h3>${escapeHtml(nombre)}</h3>
+diff --git a/normas/interfaz.md b/normas/interfaz.md
+index 095119f2..3e7f3209 100644
+--- a/normas/interfaz.md
++++ b/normas/interfaz.md
+@@ -766,3 +766,8 @@
+   la hoja de «Publicar». Un campo nuevo del editor va dentro de `.editor-general-grid` y sale solo ahí; si va en otro
+   sitio, en la app no se ve. (34) Una cifra que «se calcula» (js/contar.js) solo da vueltas en la app si ha cambiado desde
+   la última vez. Tocar la sección en la que ya estás sube arriba y, desde arriba, abre su buscador (js/barra-movil.js).
++  (35, 1650) EN LA APP SE TOCA, NO SE RELLENA: tu copia (js/app-tocar.js `montarCopia`) lleva un BORRADOR y no toca los
++  campos de la página hasta «Listo», que los rellena y avisa UNA vez (dos `change` seguidos eran dos guardados cruzados).
++  Un campo nuevo de `#mcEdCopiaCampos` entra en `CAMPOS` y en `pintar()`; si no, en la app no se ve. LOS FILTROS son
++  tejas por CSS en `[data-hoja]`: un grupo nuevo con su `data-hoja` ya sale bien en las cuatro hojas. LA POKÉDEX apunta
++  las sombras que has visto (`pd-dex-sombras`), no los que tienes: solo se enciende lo que antes era sombra.
 -- 
 2.43.0
 
