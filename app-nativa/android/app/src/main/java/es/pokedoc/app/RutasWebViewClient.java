@@ -3,6 +3,7 @@ package es.pokedoc.app;
 import android.content.Context;
 import android.net.Uri;
 import android.webkit.MimeTypeMap;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
@@ -132,6 +133,25 @@ public class RutasWebViewClient extends BridgeWebViewClient {
         }
         if (destino.equals(ruta)) return super.shouldInterceptRequest(view, req);
         return super.shouldInterceptRequest(view, new PeticionCambiada(req, u.buildUpon().path(destino).build()));
+    }
+
+    // Android mata el proceso que pinta la web (falta de memoria con la app en
+    // segundo plano, o un fallo suyo) y, sin esto, se cierra la app entera
+    // (1620, visto en el emulador). Se vuelve a crear la pantalla, que monta una
+    // vista web nueva en la misma página. Si se repite enseguida, se deja caer:
+    // volver a montarla una y otra vez sería peor.
+    private static long ultimaCaida = 0;
+    private static int caidasSeguidas = 0;
+
+    @Override
+    public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+        long ahora = System.currentTimeMillis();
+        caidasSeguidas = ahora - ultimaCaida < 60000 ? caidasSeguidas + 1 : 1;
+        ultimaCaida = ahora;
+        android.app.Activity actividad = bridge.getActivity();
+        if (caidasSeguidas > 2 || actividad == null || actividad.isFinishing()) return false;
+        actividad.runOnUiThread(actividad::recreate);
+        return true;
     }
 
     private WebResourceResponse deFichero(File f, String destino) throws java.io.IOException {

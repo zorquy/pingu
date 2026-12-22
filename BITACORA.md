@@ -4,6 +4,22 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-23 (859) — PINGU-Claude (1621 — Si Android mata la vista web, la app se recupera)
+
+**Hecho**: en el emulador (Android 12L ligero, sin aceleración) el proceso que pinta la web se
+cae al arrancar (SIGTRAP de V8: la CPU emulada no tiene lo que pide) y, con él, la APP ENTERA:
+Capacitor no atiende `onRenderProcessGone`. En un móvil de verdad pasa cuando Android lo mata por
+memoria con la app en segundo plano. Ahora `RutasWebViewClient.onRenderProcessGone` recrea la
+actividad (vista web nueva, misma página) y, si cae más de dos veces en un minuto, la deja caer
+(para no entrar en bucle). En iOS Capacitor ya recarga la vista
+(`webViewWebContentProcessDidTerminate`). Lo que sí se vio en el emulador: la app arranca, sirve
+https://pokedoc.es/index.html desde dentro y registra todos los plugins. No hay forma de verla
+pintada aquí (sin aceleración, ni con `--jitless`).
+
+**Ficheros**: app-nativa/android/app/src/main/java/es/pokedoc/app/RutasWebViewClient.java.
+
+**Pendiente**: probar en un móvil o en el emulador de un PC con aceleración.
+
 ## 2026-12-23 (858) — PINGU-Claude (1620 — El iPhone usaba la vista de siempre; atajos del icono)
 
 **Hecho**: (1) FALLO: en iOS la pantalla principal la crea `SceneDelegate` por código
