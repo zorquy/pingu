@@ -176,6 +176,10 @@ export function montarPantalla(win) {
   if (clave === 'avisos') import('./app-avisos.js').then((m) => m.montarAvisosDeLaApp(win)).catch(() => {})
   if (clave === 'index') import('./app-inicio.js').then((m) => m.montarInicio(win)).catch(() => {})
   if (clave === 'perfil') montarPerfil(win)
+  // Lo que toca, en grande (1645).
+  if (clave === 'retos') import('./app-vistas.js').then((m) => m.montarRetos(win)).catch(() => {})
+  if (clave === 'buscar') import('./app-vistas.js').then((m) => m.montarBuscar(win)).catch(() => {})
+  if (clave === 'mi-coleccion') import('./app-vistas.js').then((m) => m.montarCruces(win)).catch(() => {})
   if (clave === 'guia' || clave === 'noticia') montarGuia(win)
   if (clave === 'meta') montarMeta(win)
   if (clave === 'buscar') { raiz.classList.add('app-busca'); const c = doc.getElementById('searchInput'); if (c && !c.value) c.focus() }

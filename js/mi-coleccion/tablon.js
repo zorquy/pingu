@@ -193,7 +193,7 @@ export function cruceTarjetaHtml(p, op) {
       : p.leDas.length === 1 ? 'Busca tu carta' : `Busca ${p.leDas.length} de las tuyas`
   // `data-ancla`: a donde lleva el «Ver» de la franja de lo nuevo (1510).
   return `<article class="mc-cruce mc-cruce-t${p.perfecto ? ' perfecto' : ''}${p.nuevo ? ' es-nuevo' : ''}" data-cruce="${escapeHtml(p.user_id)}" data-tipo="${tipo}" data-ancla="cruce-${escapeHtml(p.user_id)}">
-    <header class="mc-cruce-cabeza">
+    <header class="mc-cruce-cabeza" data-frase="${escapeHtml(fraseDeCruce(p, op))}">
       ${avatarDe(p, nombre)}
       <div class="mc-cruce-quien">
         <a href="${escapeHtml(profileUrl(p))}"${atributosDeRango(p)}>${escapeHtml(nombre)}</a>${p.nuevo ? '<em class="mc-cruce-nuevo">Nuevo</em>' : ''}
@@ -238,6 +238,20 @@ export function porLado(recibes, das, euros) {
   const mayor = Math.max(recibes, das)
   if (Math.abs(recibes - das) / mayor >= 0.15) return null
   return `Unos ${euros(Math.round((recibes + das) / 2))} por lado`
+}
+
+// Lo mismo en tres palabras, para la app (1645): quien mira la lista quiere saber si sale
+// ganando, y la suma ya está debajo de cada lado.
+export function fraseDeCruce(p, { valor, euros }) {
+  const suma = (filas) => filas.reduce((a, f) => a + (valor(f) || 0), 0)
+  const recibes = suma(p.teDa)
+  const das = suma(p.leDas)
+  const tipo = tipoDeCruce(p)
+  if (tipo === 'compra') return recibes ? `Pagas ${euros(recibes)}` : 'Te vende'
+  if (tipo === 'venta') return das ? `Te paga ${euros(das)}` : 'Te compra'
+  if (!recibes || !das) return 'Os cruzáis'
+  if (porLado(recibes, das, euros)) return 'Os cuadra justo'
+  return recibes > das ? `Ganas ${euros(recibes - das)}` : `Pones ${euros(das - recibes)} más`
 }
 
 function ladosEnFotosHtml(p, op) {

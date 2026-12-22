@@ -55247,6 +55247,14 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1645 — Retos, Buscar y Cruces con lo que toca en grande
+
+`js/app-vistas.js` (lo carga `js/app-pantallas.js` en /retos, /buscar y Mi colección, solo dentro de la app):
+`montarRetos` pone `.app-siguiente` y `.app-hecho` en las fichas de js/retos.js y la frase de arriba; `montarBuscar` muda la
+primera carta a `.app-primera-caja` con un botón que llama a `abrirCartaDeEnlace(…, { luego: 'anadir' })`; `montarCruces`
+hace que la fila entera pulse su `[data-proponer]`, en captura para ganar al enlace de la foto. `fraseDeCruce` va en
+`data-frase` de la cabecera del cruce y solo la enseña `css/app-nativa.css`. Prueba: `test-tanda-1645.mjs`. Sin SQL.
+
 ## Tanda 1644 — Abrir al momento, hojas a media altura, fotos de antemano y pistas
 
 `marco.enlace` guarda el enlace tocado (js/app-temprano.js); `ponerPrevia` (js/app-marco.js) escribe en `.tj-espera` lo que

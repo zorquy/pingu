@@ -4,6 +4,19 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-23 (882) — PINGU-Claude (1645 — Retos, Buscar y Cruces con lo que toca en grande)
+
+**Hecho (solo en la app; la web, igual)**. **Retos**: el anillo con «Te quedan cuatro», la semana, el que toca en grande con
+su dibujo y «Jugar» (o «Seguir» si lo dejaste a medias), los demás en lista y los hechos, abajo y apagados. **Buscar**: la
+primera carta en grande con su precio y «Añadir» (o «Tienes 2 · Añadir»), las demás en una fila que se desliza y lo que no
+son cartas junto bajo «También». **Cruces**: las cartas a su tamaño, una frase («Ganas 17 €», «Os cuadra justo», «Pones
+6 € más», «Pagas…», «Te paga…») y la fila entera propone; Mercado, Quiero, Doy y Cruces, en pestañas de texto.
+
+**Ficheros**: js/app-vistas.js (nuevo), js/app-pantallas.js, js/mi-coleccion/tablon.js (`fraseDeCruce`, un `data-frase`),
+css/app-nativa.css.
+
+**En curso**: 1646 (torneo, Lanzamientos y perfil).
+
 ## 2026-12-23 (881) — PINGU-Claude (1644 — Abrir al momento, hojas a media altura, fotos de antemano y pistas)
 
 **Hecho (solo en la app; la web, igual)**: al tocar una guía, una noticia, un tema, una persona o una carta, la pantalla entra

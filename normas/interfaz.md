@@ -742,3 +742,8 @@
   `strong`, `h2`, `h3` o `b`; un tipo nuevo se apunta en `previaDe`. Si se mueve el título de esas páginas, se mueve
   también en css/app-marco.css: la prueba 1644 compara los dos sitios. /noticias/<slug> es la clave `noticia`, no
   `noticias`. (28) Un gesto nuevo lleva su pista en `PISTAS` (js/app-detalles.js), que sale una vez.
+  (29, 1645) UNA COSA GRANDE Y LO DEMÁS EN LISTA: cada pantalla de la app enseña primero lo que toca (el reto siguiente, la
+  carta que buscas), con su dibujo y su botón, y debajo filas. Lo ordena js/app-vistas.js sobre los nodos que ya pinta la
+  página: un reto está hecho cuando `.rt-reto-estado` lleva `.hecho` (la ficha no lo lleva). En una fila de Cruces, tocar
+  en cualquier sitio propone; una acción más va en un botón propio, que la fila respeta. La frase («Ganas 4 €») es
+  `fraseDeCruce` (js/mi-coleccion/tablon.js) en `data-frase`, y solo la pinta el CSS de la app.
