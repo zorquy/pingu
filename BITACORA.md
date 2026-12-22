@@ -4,6 +4,19 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-23 (886) — PINGU-Claude (1649 — Escribir en blanco, cifras tranquilas y la barra con dos toques)
+
+**Hecho (solo en la app; la web, igual)**. **Escribir una guía o una noticia** empieza en blanco: portada, título grande y
+texto, con la barra de formato encima del teclado. La categoría, el nivel, la descripción, el curso y las opciones de
+Redacción se piden al darle a «Publicar». **Las cifras** solo dan vueltas si han cambiado desde la última vez que se vieron.
+**La barra**: tocar la sección en la que ya estás sube arriba, y otro toque abre su buscador. (Tirar para actualizar con la
+Poké Ball ya lo llevaba la app.)
+
+**Ficheros**: js/app-escribir.js (nuevo), js/app-pantallas.js, js/contar.js, js/barra-movil.js, css/app-nativa.css,
+normas/interfaz.md, app-nativa/android/app/build.gradle (versionCode 13).
+
+**En curso**: nada. APK 13 enviado a PINGU.
+
 ## 2026-12-23 (885) — PINGU-Claude (1648 — La carta con cuatro iconos, Tú en seis filas y Novedades para mirar)
 
 **Hecho (solo en la app; la web, igual)**. **La carta**: Avísame, Al álbum, Comparar y Sus cartas, cuatro iconos en una

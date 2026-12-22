@@ -560,6 +560,8 @@ export function montarBarraMovil({ conSesion = false, doc = document, clave = cl
     doc.dispatchEvent(propio)
     if (!propio.defaultPrevented && (location.search || location.hash)) return
     ev.preventDefault()
+    // En la app (1649), el segundo toque, ya arriba del todo, abre el buscador.
+    if (doc.documentElement.classList.contains('en-app') && !propio.defaultPrevented && window.scrollY < 40) return void doc.querySelector('.bm-pastilla')?.click()
     window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
   })
   montarAtajosDeSeccion(barra, { doc, win: window, conSesion })

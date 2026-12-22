@@ -762,3 +762,7 @@
   lo que no está en la barra de abajo (`menuDeLaApp`, js/menu-tu.js). En Novedades la app enseña el `titulo` de cada
   entrada y, en grande, la que lleve `captura` (`/assets/novedades/*.webp`, 618 px de ancho, menos de 70 KB): una por
   semana como mucho, y solo si se entiende de un vistazo.
+  (33, 1649) ESCRIBIR EN LA APP ES UNA HOJA EN BLANCO: js/app-escribir.js MUDA los campos de editor-guia.html (con su id) a
+  la hoja de «Publicar». Un campo nuevo del editor va dentro de `.editor-general-grid` y sale solo ahí; si va en otro
+  sitio, en la app no se ve. (34) Una cifra que «se calcula» (js/contar.js) solo da vueltas en la app si ha cambiado desde
+  la última vez. Tocar la sección en la que ya estás sube arriba y, desde arriba, abre su buscador (js/barra-movil.js).

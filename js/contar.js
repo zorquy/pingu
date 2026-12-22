@@ -19,6 +19,7 @@ export function contarCifra(el, clave, hasta, formato, grafica = null) {
   try { localStorage.setItem(`pd-cifra-${clave}`, JSON.stringify({ dia: hoy, valor: hasta })) } catch { /* sin memoria, sin cuenta */ }
   const quieto = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
   const desde = Number(previo?.valor)
+  if (enApp() && desde === hasta) { el.textContent = formato(hasta); return false }
   if (quieto || !previo || previo.dia === hoy || !Number.isFinite(desde) || desde === hasta) {
     // Sin una cifra de otro día de la que contar, la cifra «se calcula»
     // (1217, PINGU: «que vayan como calculándose y al final aparezca el
@@ -42,6 +43,25 @@ export function contarCifra(el, clave, hasta, formato, grafica = null) {
   return true
 }
 
+// EN LA APP (1649) una cifra solo da vueltas si ha CAMBIADO: se entra y se sale de las
+// pantallas todo el rato, y verla calcularse siempre igual cansa y no dice nada. La última de
+// cada sitio se apunta (las 80 más recientes).
+const enApp = () => typeof document !== 'undefined' && document.documentElement.classList.contains('en-app')
+function yaContada(el, final) {
+  if (!enApp()) return false
+  const caja = el.id ? el : el.closest('[id]')
+  const clave = `${location.pathname}#${caja?.id || ''}${el.id ? '' : `:${[...(caja || document).querySelectorAll(el.tagName)].indexOf(el)}`}`
+  let vistas = {}
+  try { vistas = JSON.parse(localStorage.getItem('pd-app-cifras') || '{}') } catch {}
+  const igual = vistas[clave] === String(final)
+  if (!igual) {
+    delete vistas[clave]
+    vistas[clave] = String(final)
+    try { localStorage.setItem('pd-app-cifras', JSON.stringify(Object.fromEntries(Object.entries(vistas).slice(-80)))) } catch {}
+  }
+  return igual
+}
+
 // LA CIFRA QUE SE CALCULA (1217). Los dígitos de `final` dan vueltas y se
 // fijan de izquierda a derecha en `ms`; lo que no es un dígito («,», «€»,
 // «.») se queda quieto. Con «menos movimiento», la cifra sale puesta. Y un
@@ -50,6 +70,7 @@ export function calcularCifra(el, final = el?.textContent || '', ms = 900) {
   if (!el) return
   const id = (el._calc = (el._calc || 0) + 1)
   const quieto = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  if (yaContada(el, final)) { el.textContent = final; delete el.dataset.calculando; return }
   const letras = [...String(final)]
   const posiciones = letras.map((c, i) => (/\d/.test(c) ? i : -1)).filter((i) => i >= 0)
   if (quieto || !posiciones.length) { el.textContent = final; return }

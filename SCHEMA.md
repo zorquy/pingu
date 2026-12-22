@@ -55247,6 +55247,13 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1649 — Escribir en blanco, cifras tranquilas y la barra con dos toques
+
+`js/app-escribir.js` (`montarEscribir`, lo carga `js/app-pantallas.js` en /editor-guia): `.app-esc` con la portada, un
+`textarea` que escribe en `#mgTitle` y la `.rte-wrap`; el resto de campos, en `dialog.app-esc-hoja`. `js/editor-guia.js` no
+cambia. `yaContada` en `js/contar.js` (`localStorage['pd-app-cifras']`, las 80 últimas). Prueba: `test-tanda-1649.mjs`. Sin
+SQL.
+
 ## Tanda 1648 — La carta con cuatro iconos, Tú en seis filas y Novedades para mirar
 
 `montarAcciones` (js/app-ficha.js) pinta `.app-carta-acciones` en `/carta` y en `#mcEditor`; los botones de siempre siguen
