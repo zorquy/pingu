@@ -15,7 +15,7 @@ WT=${WT:-/tmp/wt-pruebas}
 mkdir -p "$SC/test-forum"
 rm -rf "$SC/test-forum"
 mkdir -p "$SC/test-forum"
-(cd "$REPO" && tar --exclude=node_modules --exclude=.git -cf - .) | tar -xf - -C "$SC/test-forum"
+(cd "$REPO" && tar --exclude=node_modules --exclude=.git --exclude=./app-nativa -cf - .) | tar -xf - -C "$SC/test-forum"
 cp "$WT/herramientas/stub-supabase.js" "$SC/test-forum/js/supabase.js"
 # El vivo también se sustituye: el de verdad abre un websocket contra el
 # Supabase de PRODUCCIÓN, y eso una prueba no lo puede hacer.
