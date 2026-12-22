@@ -1,7 +1,7 @@
 From 2d4aefd0bf133c52cc6bc6ffe3a6b371a675663f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 19:15:28 +0000
-Subject: [PATCH 01/20] 1611: la XP de varios logros a la vez se manda a trozos
+Subject: [PATCH 01/21] 1611: la XP de varios logros a la vez se manda a trozos
  de 500
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -98,7 +98,7 @@ index b54ec4e3..fbcfa9ba 100644
 From aab409735e64fcffd85386a196874d87ba2b69cf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 19:30:40 +0000
-Subject: [PATCH 02/20] 1612: borrar la cuenta en el momento desde Ajustes y
+Subject: [PATCH 02/21] 1612: borrar la cuenta en el momento desde Ajustes y
  desde /admin
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -475,7 +475,7 @@ index 00000000..b8d9abc7
 From 6f863cd37410d6b7c954f0c8acd73b0083913add Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 23:01:47 +0000
-Subject: [PATCH 03/20] =?UTF-8?q?1613:=20la=20carta=20siempre=20en=20su=20?=
+Subject: [PATCH 03/21] =?UTF-8?q?1613:=20la=20carta=20siempre=20en=20su=20?=
  =?UTF-8?q?pop-up=20y=20la=20b=C3=BAsqueda=20parecida=20(pg=5Ftrgm)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -825,7 +825,7 @@ index 00000000..4304370d
 From 36355ada2fb59491350403d4977ea2dc77ac10d8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 23:55:10 +0000
-Subject: [PATCH 04/20] =?UTF-8?q?1614:=20el=20=C3=A1lbum=20pide=20cada=20c?=
+Subject: [PATCH 04/21] =?UTF-8?q?1614:=20el=20=C3=A1lbum=20pide=20cada=20c?=
  =?UTF-8?q?arta=20en=20su=20cat=C3=A1logo,=20no=20en=20el=20elegido=20en?=
  =?UTF-8?q?=20Cartas?=
 MIME-Version: 1.0
@@ -997,7 +997,7 @@ index f35b7d04..bc5da510 100644
 From 7c124f8ef9e9c4b968f622cf22086f5f87c50c6a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 00:02:52 +0000
-Subject: [PATCH 05/20] =?UTF-8?q?1615:=20=C2=AB+=20A=C3=B1adir=C2=BB=20cla?=
+Subject: [PATCH 05/21] =?UTF-8?q?1615:=20=C2=AB+=20A=C3=B1adir=C2=BB=20cla?=
  =?UTF-8?q?ro=20en=20los=20=C3=A1lbumes,=20tambi=C3=A9n=20para=20meter=20p?=
  =?UTF-8?q?romos=20en=20uno=20de=20set?=
 MIME-Version: 1.0
@@ -1123,7 +1123,7 @@ index bc5da510..860776fc 100644
 From 9770f774cf0a67b44b28dd072476b1b524a13836 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 22:24:20 +0000
-Subject: [PATCH 06/20] 1616: la app de Android e iPhone, la base (Capacitor)
+Subject: [PATCH 06/21] 1616: la app de Android e iPhone, la base (Capacitor)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -86381,7 +86381,7 @@ index f00ca058..1799f4d0 100644
 From b3927e19d1abcffa16c718368571cc1ca7af8306 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:27:35 +0000
-Subject: [PATCH 07/20] 1617: el modo app (fase 1)
+Subject: [PATCH 07/21] 1617: el modo app (fase 1)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -87963,7 +87963,7 @@ index 50efa1c4..545dafef 100644
 From d8ecb787d1bebbef9a895b60b21093a4578438a9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:48:38 +0000
-Subject: [PATCH 08/20] 1618: la web va dentro de la app, con actualizaciones
+Subject: [PATCH 08/21] 1618: la web va dentro de la app, con actualizaciones
  solas
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -89583,7 +89583,7 @@ index 6fbd9d3b..e59586d0 100644
 From 1b9a14866b0b20871250963ab618962d5031757c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:57:40 +0000
-Subject: [PATCH 09/20] =?UTF-8?q?1619:=20vibraci=C3=B3n=20del=20sistema=20?=
+Subject: [PATCH 09/21] =?UTF-8?q?1619:=20vibraci=C3=B3n=20del=20sistema=20?=
  =?UTF-8?q?y=20arreglos=20del=20modo=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -89754,7 +89754,7 @@ index 79d376f1..01ca3c2d 100644
 From 9fd84d1cb050cad8483a578d5dc36a818e9d5db0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:24:48 +0000
-Subject: [PATCH 10/20] 1620: la vista de PokeDoc en iOS y atajos del icono
+Subject: [PATCH 10/21] 1620: la vista de PokeDoc en iOS y atajos del icono
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -89996,7 +89996,7 @@ index f352e1e9..17a66201 100644
 From 6f300a29c3f695ab4ff4d3fca3a22dfaf0a787f0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:36:28 +0000
-Subject: [PATCH 11/20] 1621: si Android mata la vista web, la app se recupera
+Subject: [PATCH 11/21] 1621: si Android mata la vista web, la app se recupera
 
 Sin esto, cuando Android cierra el proceso que pinta la web se cerraba
 la app entera; ahora se vuelve a montar la pantalla.
@@ -90080,7 +90080,7 @@ index 2504f596..d2af2b11 100644
 From 640ef968f0a720a25af132f13c173256db242aa0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:38:03 +0000
-Subject: [PATCH 12/20] =?UTF-8?q?1622:=20aviso=20sin=20conexi=C3=B3n=20y?=
+Subject: [PATCH 12/21] =?UTF-8?q?1622:=20aviso=20sin=20conexi=C3=B3n=20y?=
  =?UTF-8?q?=20la=20versi=C3=B3n=20de=20la=20web=20en=20Ajustes=20de=20la?=
  =?UTF-8?q?=20app?=
 MIME-Version: 1.0
@@ -90265,7 +90265,7 @@ index bbdbf44f..76e4581c 100644
 From 2209cf4b398b70736ca8a08c2b4de9d91f6a0cd3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 07:40:07 +0000
-Subject: [PATCH 13/20] 1623: los cimientos de la app, repasados
+Subject: [PATCH 13/21] 1623: los cimientos de la app, repasados
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -91515,7 +91515,7 @@ index e59586d0..6669d01e 100644
 From 3fe6c00f9b77b517658add2376a7d250ec2f2da1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 07:50:59 +0000
-Subject: [PATCH 14/20] 1624: la app se mueve como una app
+Subject: [PATCH 14/21] 1624: la app se mueve como una app
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -93362,7 +93362,7 @@ index 545dafef..eb649c83 100644
 From 3705c76628eb9b6d54134203dcd54ebca4f92c18 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 08:01:50 +0000
-Subject: [PATCH 15/20] =?UTF-8?q?1625:=20el=20esc=C3=A1ner=20de=20cartas?=
+Subject: [PATCH 15/21] =?UTF-8?q?1625:=20el=20esc=C3=A1ner=20de=20cartas?=
  =?UTF-8?q?=20en=20la=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -94300,7 +94300,7 @@ index 00000000..dde66d98
 From 8a55a67231c62359a2f4c55808ef35810af25df0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 08:04:17 +0000
-Subject: [PATCH 16/20] =?UTF-8?q?1626:=20la=20red=20de=20la=20app,=20antes?=
+Subject: [PATCH 16/21] =?UTF-8?q?1626:=20la=20red=20de=20la=20app,=20antes?=
  =?UTF-8?q?=20que=20nada,=20y=20sin=20conexi=C3=B3n?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -95552,7 +95552,7 @@ index eb649c83..0fa4cd10 100644
 From c260ade9ffc27354306a99f6ae67e61d5bcb6603 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 08:16:52 +0000
-Subject: [PATCH 17/20] 1627: aPK de prueba 4
+Subject: [PATCH 17/21] 1627: aPK de prueba 4
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -95668,7 +95668,7 @@ index dd819f08..6c03a32a 100644
 From 09cb4a43597e4d9c4158503f4fd0a91861d92a4d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 12:05:47 +0000
-Subject: [PATCH 18/20] 1628: el marco de la app: cambiar de pantalla sin
+Subject: [PATCH 18/21] 1628: el marco de la app: cambiar de pantalla sin
  cargar
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -97250,7 +97250,7 @@ index 8eb2ed30..e5fde69c 100644
 From c3dcb28d666f1d3e4f48602bd1cbc894f89650be Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 12:42:02 +0000
-Subject: [PATCH 19/20] 1629: de borde a borde en cualquier Android
+Subject: [PATCH 19/21] 1629: de borde a borde en cualquier Android
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -97581,7 +97581,7 @@ index 7e320f95..11ed37ea 100644
 From dbca7dc50699cc4b73f25738136cacd4a791d2dc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:00:33 +0000
-Subject: [PATCH 20/20] =?UTF-8?q?1630:=20la=20cabecera=20de=20la=20app=20d?=
+Subject: [PATCH 20/21] =?UTF-8?q?1630:=20la=20cabecera=20de=20la=20app=20d?=
  =?UTF-8?q?ice=20d=C3=B3nde=20est=C3=A1s,=20y=20tres=20arreglos?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -97771,6 +97771,470 @@ index 11ed37ea..ae4b743f 100644
    // La cabecera de detalle la pone barra-movil.js cuando le toca (puede ser
    // después): si llega, el título grande sobra (Cartas lleva «‹ Colección»).
    if (grande && 'MutationObserver' in win) {
+-- 
+2.43.0
+
+
+From 9d7b15163829a3388588b5d70b82ec4056ccacfd Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 13:37:12 +0000
+Subject: [PATCH 21/21] =?UTF-8?q?1631:=20m=C3=A1s=20app=20y=20menos=20web:?=
+ =?UTF-8?q?=20la=20base?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md         |  15 ++++++
+ SCHEMA.md           |   8 +++
+ css/app-nativa.css  | 116 +++++++++++++++++++++++++++++++++++++++++---
+ css/mensajes.css    |   4 +-
+ js/ajustes.js       |   3 +-
+ js/app-nativa.js    |  10 ++--
+ js/app-pantallas.js | 102 ++++++++++++++++++++++++++++++++++++++
+ js/app-temprano.js  |   4 ++
+ js/app-titulo.js    |   6 +++
+ js/barra-movil.js   |   7 ++-
+ normas/interfaz.md  |   8 ++-
+ 11 files changed, 265 insertions(+), 18 deletions(-)
+ create mode 100644 js/app-pantallas.js
+ create mode 100644 js/app-titulo.js
+
+diff --git a/BITACORA.md b/BITACORA.md
+index f76d425b..76ebc00f 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,21 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-23 (869) — PINGU-Claude (1631 — Más app y menos web: la base)
++
++**Hecho**: la base de «más app y menos web» (propuesta aprobada: «dale con todo lo recomendado»). En la
++app: la barra dice el nombre de la pantalla (también en Avisos, Ajustes, Mensajes, Buscar y una sala
++del foro, que no lo tenían), tu foto solo en las principales, fuera las franjas de ceja, lema y
++cifras, crear en un botón redondo abajo a la derecha y sin barra de abajo en un hilo, una guía, un curso o
++un reto. En Ajustes, dentro de la app, sin «Instalar PokeDoc». De paso, en toda la web: la cabecera de una
++conversación se metía debajo de la hora (mensajes.css).
++
++**Ficheros**: js/app-pantallas.js (nuevo), js/app-titulo.js (nuevo), js/app-nativa.js, js/app-temprano.js,
++js/barra-movil.js, js/ajustes.js, css/app-nativa.css, css/mensajes.css, normas/interfaz.md (14). Prueba: 1631.
++
++**Pendiente**: 1632 (Inicio, Colección, perfil), 1633 (Comunidad), 1634 (Aprender y Jugar), 1635
++(entrada, Ajustes, icono, huella, compartir) y 1636 (código, avisos, widgets).
++
+ ## 2026-12-23 (868) — PINGU-Claude (1630 — La cabecera de la app dice dónde estás, y tres arreglos)
+ 
+ **Hecho**: repaso de la app con capturas reales de 25 pantallas (banco/gira.mjs). Cuatro fallos:
+diff --git a/SCHEMA.md b/SCHEMA.md
+index d0ca62be..db4597e0 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55247,6 +55247,14 @@ jugadores con la migración 1438 en el PostgreSQL local.
+ - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
+   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
+ 
++## Tanda 1631 — Más app y menos web: la base
++
++- `PANTALLAS` (app-pantallas.js): por página, `crear`, `barra`, `lupa` y `fuera`. Se copian solo si el botón
++  de la página se puede pulsar (sin `hidden`, `.hidden` ni `disabled`); un MutationObserver lo mira porque
++  llegan con la sesión. El original lleva `app-mudado`.
++- `app-completa`: la pone app-temprano.js por la ruta, antes de pintar.
++- `deLaApp` en barra-movil.js: Avisos, Ajustes y /foro/:sala llevan cabecera de detalle y no burbuja.
++
+ ## Tanda 1630 — La cabecera de la app dice dónde estás, y tres arreglos
+ 
+ - `tituloDeSeccion`: el `title` de la entrada marcada en `.bm-burbuja` / `.mc-pestanias`; sin burbuja,
+diff --git a/css/app-nativa.css b/css/app-nativa.css
+index 9112e1db..5733c5d1 100644
+--- a/css/app-nativa.css
++++ b/css/app-nativa.css
+@@ -101,13 +101,30 @@ html.en-app[data-app='android'] .app-titulo-mini {
+ 
+ /* La cabecera de detalle (1019): «‹ Comunidad» del color de la sección y el
+    título en medio cuando el de la página sale por arriba. */
++/* Desde la 1631, el nombre de la pantalla: a la izquierda en Android y en medio
++   en el iPhone, y cuando el título de la página sale por arriba, ese. */
+ html.en-app .bm-cab-titulo small {
+-  color: var(--acento);
+-  font-size: 17px;
+-  font-weight: 500;
++  color: var(--text);
++  font-family: var(--font-display, inherit);
++  font-size: 18px;
++  font-weight: 700;
+   letter-spacing: normal;
+   text-transform: none;
+ }
++html.en-app .bm-cab-titulo span { font-size: 18px; }
++html.en-app[data-app='android'] .bm-cab-titulo { align-items: flex-start; padding-left: 2px; }
++html.en-app .bm-cab-con-titulo .bm-cab-titulo small { display: none; }
++html.en-app .bm-cab-titulo.app-nombrada > * { display: none; }
++html.en-app .bm-cab-titulo.app-nombrada::before {
++  max-width: 100%;
++  overflow: hidden;
++  font: 700 20px/1.2 var(--font-display, inherit);
++  text-overflow: ellipsis;
++  white-space: nowrap;
++  content: attr(data-nombre);
++}
++/* Tu foto, solo en las pantallas principales. */
++html.en-app.con-cabecera-detalle .nav-right { display: none; }
+ html.en-app[data-app='ios'] .bm-cab-volver {
+   color: var(--acento);
+ }
+@@ -336,7 +353,8 @@ html.en-app.con-cabecera-detalle #mcAlbumVolver {
+ }
+ 
+ /* Sin el título grande debajo (Android), lo primero sube a su sitio (1629). */
+-html.en-app[data-app='android']:not(.con-cabecera-detalle) :is(#contenido, main) {
++html.en-app[data-app='android']:not(.con-cabecera-detalle) body:not(.msg-hilo-abierto) :is(#contenido, main),
++html.en-app[data-app='android'].app-sin-compartir body:not(.msg-hilo-abierto) :is(#contenido, main) {
+   margin-top: -12px;
+ }
+ 
+@@ -355,12 +373,96 @@ html.en-app .app-h1-repetido {
+ html.en-app.app-portada:not(.mc-set-abierta) :is(.bm-cab-volver, .bm-cab-compartir) {
+   display: none;
+ }
+-html.en-app[data-app='android'].app-portada:not(.mc-set-abierta) .bm-cab-titulo {
+-  align-items: flex-start;
+-}
++html.en-app.app-portada:not(.mc-set-abierta) .nav-right { display: flex; }
+ html.en-app[data-app='android'].app-portada:not(.mc-set-abierta) .bm-cab-titulo small {
+   color: var(--text);
+   font-family: var(--font-display, inherit);
+   font-size: 22px;
+   font-weight: 700;
+ }
++
++/* ══ 1631: más app y menos web ══ */
++/* Las bandas de arriba (ceja, título, lema y cifras) son de la web: en la app el
++   nombre va en la barra y las cifras no llevan a ninguna parte. Lo que se pulsa se
++   queda, o lo muda js/app-pantallas.js a la barra y al botón redondo. */
++html.en-app :is(.banda-s-ceja, .banda-s-cifras, .banda-s-lema, .cab-lema, .tag-banda, .banda-gente, #gdAbanico, .nv-banda, .app-mudado),
++html.en-app.con-cabecera-detalle :is(.foro-migas, .aj-migas) {
++  display: none !important;
++}
++html.en-app :is(.banda-s, .cab-lista):not(.rt-cabecera) {
++  min-height: 0;
++  margin: 0;
++  padding: 0;
++  border: 0;
++  background: none;
++  box-shadow: none;
++}
++html.en-app :is(.banda-s, .cab-lista):not(.rt-cabecera)::before,
++html.en-app :is(.banda-s, .cab-lista):not(.rt-cabecera)::after {
++  content: none;
++}
++html.en-app.app-sin-compartir .bm-cab-compartir { display: none; }
++html.en-app .banda-s.lanz-banda.cabecera-pagina { margin-bottom: var(--e-md); }
++html.en-app .aj-cab { display: none; }
++
++/* Los botones de la barra y el de crear. La barra: nombre, estos, la lupa y tú. */
++html.en-app .nav-inner > .app-barra-boton { order: 2; }
++html.en-app .nav-inner > .bm-pastilla { order: 3; }
++html.en-app .nav-inner > .nav-right { order: 4; }
++html.en-app .nav-inner > .app-barra-boton:not(.app-barra-boton ~ .app-barra-boton) { margin-left: auto; }
++html.en-app .nav-inner:has(> .app-barra-boton) > .bm-pastilla { margin-left: 0; }
++.app-barra-boton {
++  flex: 0 0 auto;
++  display: grid;
++  place-items: center;
++  width: 44px;
++  height: 44px;
++  padding: 0;
++  border: 0;
++  border-radius: 50%;
++  background: transparent;
++  color: var(--text);
++}
++.app-barra-boton.app-barra-texto {
++  width: auto;
++  padding-inline: 8px;
++  color: var(--acento);
++  font: 600 14.5px/1 var(--font-body, inherit);
++}
++.app-crear {
++  position: fixed;
++  z-index: 91;
++  right: 16px;
++  bottom: calc(72px + var(--seguro-abajo) + var(--e-xs));
++  display: grid;
++  place-items: center;
++  width: 52px;
++  height: 52px;
++  padding: 0;
++  border: 0;
++  border-radius: 18px;
++  background: var(--acento);
++  color: var(--acento-texto);
++  box-shadow: 0 10px 26px rgb(0 0 0 / 42%);
++  transition: transform 0.22s cubic-bezier(0.32, 0.72, 0, 1);
++}
++.app-crear:active { transform: scale(0.92); }
++html.app-teclado .app-crear,
++html:has(dialog[open]) .app-crear { display: none; }
++/* La burbuja, en medio de lo que deja libre el botón. */
++html.app-con-crear .bm-burbuja {
++  right: 70px;
++  max-width: calc(100% - 100px);
++}
++
++/* A pantalla completa: leer, escribir o jugar (`app-completa`, app-temprano.js). */
++html.app-completa > body > .bm,
++html.app-completa .bm-burbuja,
++html.app-completa.con-barra-movil body::after {
++  display: none;
++}
++html.app-completa.con-barra-movil body {
++  padding-bottom: calc(var(--seguro-abajo) + var(--e-lg));
++}
++html.app-completa.con-barra-movil:not(.bm-escondidas) #temaResponder { bottom: 0; padding-bottom: calc(var(--seguro-abajo) + var(--e-sm)); }
++html.app-completa.con-barra-movil .tema-nuevos { bottom: calc(88px + var(--seguro-abajo)); }
+diff --git a/css/mensajes.css b/css/mensajes.css
+index e0830a1c..c4fea201 100644
+--- a/css/mensajes.css
++++ b/css/mensajes.css
+@@ -1546,7 +1546,9 @@ html:has(body.msg-hilo-abierto) { overscroll-behavior-y: none; }
+   html.con-burbuja-movil body.msg-hilo-abierto {
+     padding-bottom: 0;
+   }
+-  body.msg-hilo-abierto .page-content {
++  /* `#contenido` (1631): el relleno de .page-content de movil.css ganaba y la
++     cabecera se metía debajo de la hora, en la app y en el iPhone instalado. */
++  body.msg-hilo-abierto #contenido.page-content {
+     padding-top: calc(var(--e-xs) + var(--sa-top, env(safe-area-inset-top, 0px)));
+   }
+   body.msg-hilo-abierto .msg-compositor {
+diff --git a/js/ajustes.js b/js/ajustes.js
+index c4e90a17..98e973b6 100644
+--- a/js/ajustes.js
++++ b/js/ajustes.js
+@@ -23,7 +23,8 @@ const APARTADOS = [
+   { id: 'instalar', nombre: 'Instalar PokeDoc', sub: 'Como una app, en el móvil o el ordenador', icono: 'home' },
+   { id: 'invitar', nombre: 'Invitar a un amigo', sub: 'Tu enlace de invitación', icono: 'users' },
+   { id: 'borrar', nombre: 'Borrar mi cuenta', sub: '', icono: 'trash', peligro: true },
+-]
++// «Instalar» no pinta nada dentro de la app (1631).
++].filter((a) => a.id !== 'instalar' || !document.documentElement.classList.contains('en-app'))
+ 
+ let session = null
+ let perfil = null
+diff --git a/js/app-nativa.js b/js/app-nativa.js
+index ae4b743f..2b9a497f 100644
+--- a/js/app-nativa.js
++++ b/js/app-nativa.js
+@@ -14,6 +14,9 @@
+ 
+ import { WEB, montarActualizaciones } from './app-actualizar.js'
+ import { montarMovimiento } from './app-movimiento.js'
++import { montarPantalla } from './app-pantallas.js'
++import { repiteElTitulo } from './app-titulo.js'
++export { repiteElTitulo }
+ export { WEB, planDeActualizacion, buscarActualizacion } from './app-actualizar.js'
+ 
+ // La vuelta de «Entrar con Google»: Google no deja entrar dentro de la vista
+@@ -246,12 +249,6 @@ export function tituloDeSeccion(doc = document) {
+   const marcada = doc.querySelector('.bm > a[aria-current="page"]')
+   return (marcada?.querySelector('.bm-texto, span')?.textContent || marcada?.textContent || '').replace(/\s+/g, ' ').trim()
+ }
+-// El <h1> que repite lo que ya dice la barra («Creadores» y debajo «Creadores»)
+-// se queda para el lector de pantalla. Pura, para probarla sin página.
+-export function repiteElTitulo(h1, titulo) {
+-  const limpio = (x) => String(x || '').toLowerCase().replace(/\s+/g, ' ').trim().replace(/^(el|la|los|las) /, '')
+-  return Boolean(limpio(titulo)) && limpio(h1).split(' de ')[0] === limpio(titulo)
+-}
+ function montarTituloGrande(win) {
+   const doc = win.document
+   const raiz = doc.documentElement
+@@ -600,6 +597,7 @@ export function montarApp({ win = window } = {}) {
+   montarEnlacesDeFuera(win)
+   montarBarraDeArriba(win)
+   montarTituloGrande(win)
++  montarPantalla(win)
+   montarVibracion(win)
+   montarCompartir(win)
+   if (suelta) montarActualizaciones(win)
+diff --git a/js/app-pantallas.js b/js/app-pantallas.js
+new file mode 100644
+index 00000000..40842ee2
+--- /dev/null
++++ b/js/app-pantallas.js
+@@ -0,0 +1,102 @@
++// LAS PANTALLAS, EN MODO APP (tanda 1631; PINGU, 2026-12-22: «una app más
++// sencilla», con las quince maquetas delante). La página es la misma de la web;
++// aquí se recoloca lo que lleva: el nombre en la barra, lo de crear en un botón
++// redondo siempre en el mismo sitio y lo demás en la barra o fuera. Los botones
++// de la barra no hacen nada suyo: PULSAN el de la página, que sigue ahí sin
++// verse, así que un cambio en la web vale también aquí.
++//
++// Solo se baja dentro de la app (lo pide app-nativa.js). El CSS, en app-nativa.css.
++import { icons } from './icons.js'
++import { claveDePagina } from './barra-movil.js'
++import { repiteElTitulo } from './app-titulo.js'
++
++// Por página: `crear` (el botón redondo), `lupa` (el buscador de la sección, que
++// sale por la lupa de la barra) y `barra` (otros, con su icono, o `texto`).
++export const PANTALLAS = {
++  aprender: { crear: { sel: '.ap-escribir', icono: 'edit' }, lupa: '#apLupa' },
++  cursos: { fuera: '.ap-escribir' },
++  foro: { crear: { sel: '#foroEscribir, #btnNuevoTema', icono: 'edit' }, lupa: '#foroLupa', barra: [{ sel: '#btnMarcarLeido', icono: 'checkCircle' }] },
++  noticias: { crear: { sel: '#noticiasEscribir a', icono: 'edit' } },
++  mazos: { crear: { sel: '.mz-cabecera a.btn-primary', icono: 'plus' }, barra: [{ sel: '#mzImportar', icono: 'upload' }] },
++  torneos: { crear: { sel: '#btnNuevoTorneo', icono: 'plus' } },
++  avisos: { barra: [{ sel: '#avLeerTodo', texto: 'Leído todo' }] },
++  mensajes: { barra: [{ sel: '.msg-nueva', icono: 'edit' }] },
++}
++// El nombre que va en la barra donde la web pone de dónde vienes.
++export const NOMBRES = { buscar: 'Buscar', mensajes: 'Mensajes', avisos: 'Avisos', ajustes: 'Ajustes', guardados: 'Guardados' }
++
++// Se puede pulsar de verdad: ni escondido por la página (sin permiso) ni apagado.
++function sirve(el) {
++  return Boolean(el) && !el.closest('[hidden], .hidden') && !el.disabled
++}
++const nombreDe = (el) => (el.getAttribute('aria-label') || el.textContent || '').replace(/\s+/g, ' ').trim()
++
++export function montarPantalla(win) {
++  const doc = win.document
++  const raiz = doc.documentElement
++  const clave = claveDePagina(win.location.pathname)
++  const que = PANTALLAS[clave] || {}
++  const inner = doc.querySelector('.nav-inner')
++  const derecha = doc.querySelector('.nav-right')
++  const puestos = new Map() // selector → { copia, original }
++
++  const pulsar = (sel) => () => {
++    const o = [...doc.querySelectorAll(sel)].find(sirve)
++    if (o) o.click()
++  }
++  const copiar = (d, clase) => {
++    const o = [...doc.querySelectorAll(d.sel)].find(sirve)
++    const p = puestos.get(d.sel)
++    if (!o) { if (p) { p.remove(); puestos.delete(d.sel); if (clase === 'app-crear') raiz.classList.remove('app-con-crear') } return }
++    o.classList.add('app-mudado')
++    if (p) return
++    const b = doc.createElement('button')
++    b.type = 'button'
++    b.className = clase
++    b.setAttribute('aria-label', nombreDe(o))
++    b.innerHTML = d.texto ? d.texto : icons[d.icono]?.(23) || ''
++    if (d.texto) b.classList.add('app-barra-texto')
++    b.addEventListener('click', pulsar(d.sel))
++    puestos.set(d.sel, b)
++    if (clase === 'app-crear') { doc.body.append(b); raiz.classList.add('app-con-crear') } else if (inner && derecha) inner.insertBefore(b, inner.querySelector(':scope > .bm-pastilla') || derecha)
++  }
++  const poner = () => {
++    if (que.crear) copiar(que.crear, 'app-crear')
++    for (const d of que.barra || []) copiar(d, 'app-barra-boton')
++    for (const s of [que.lupa, que.fuera]) if (s) doc.querySelectorAll(s).forEach((x) => x.classList.add('app-mudado'))
++  }
++  if (que.crear || que.barra || que.fuera) {
++    poner()
++    // Lo de escribir o crear llega cuando se sabe quién eres.
++    let toca = false
++    const ob = new win.MutationObserver(() => {
++      if (toca) return
++      toca = true
++      win.requestAnimationFrame(() => { toca = false; poner() })
++    })
++    ob.observe(doc.getElementById('contenido') || doc.querySelector('main') || doc.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'disabled'] })
++  }
++  // La lupa de la barra, donde hay algo propio que buscar, busca ahí.
++  if (que.lupa) doc.querySelector('.bm-pastilla')?.addEventListener('click', (e) => {
++    const o = doc.querySelector(que.lupa)
++    if (!sirve(o)) return // sin ella, la de toda la web
++    e.preventDefault()
++    e.stopImmediatePropagation()
++    o.click()
++  }, true)
++
++  // El nombre de la pantalla en la cabecera de detalle.
++  const cab = () => doc.querySelector('.bm-cab-titulo')
++  const nombrar = () => {
++    const c = cab()
++    if (!c) return
++    const h1 = [...doc.querySelectorAll('main h1')].map((h) => h.textContent.replace(/\s+/g, ' ').trim()).find(Boolean)
++    const n = NOMBRES[clave] || (clave === 'foro' ? h1 : '')
++    if (n && c.dataset.nombre !== n) { c.dataset.nombre = n; c.classList.add('app-nombrada') }
++    // «Compartir» unos ajustes o tus mensajes no es nada.
++    if (NOMBRES[clave]) raiz.classList.add('app-sin-compartir')
++    if (n) for (const h of doc.querySelectorAll('main :is(h1, h2.msg-titulo)')) h.classList.toggle('app-h1-repetido', repiteElTitulo(h.textContent, n))
++  }
++  nombrar()
++  if (clave === 'foro' || NOMBRES[clave]) new win.MutationObserver(nombrar).observe(doc.querySelector('main') || doc.body, { childList: true, subtree: true, characterData: true })
++}
+diff --git a/js/app-temprano.js b/js/app-temprano.js
+index 7937b0d0..7dc8adb7 100644
+--- a/js/app-temprano.js
++++ b/js/app-temprano.js
+@@ -19,6 +19,10 @@
+   if (!cap || !cap.isNativePlatform || !cap.isNativePlatform()) return
+   var original = win.fetch.bind(win)
+ 
++  // LEER, ESCRIBIR O JUGAR ES A PANTALLA COMPLETA (1631): sin la barra de abajo, desde
++  // el primer pintado. Se vuelve con la flecha o deslizando.
++  if (/^\/(tema|guia|noticia|curso|carta-del-dia|quien-es|mas-caro|ordena-precio|que-expansion|parejas)(\.html|\/|$)/.test(win.location.pathname)) win.document.documentElement.classList.add('app-completa')
++
+   // ── EL IPHONE: la página es capacitor://pokedoc.es ──
+   // Lo que en Android va a la red solo (las funciones de Netlify, /sprite/…) aquí
+   // hay que mandarlo a https://pokedoc.es, por CapacitorHttp (sin CORS).
+diff --git a/js/app-titulo.js b/js/app-titulo.js
+new file mode 100644
+index 00000000..b1343564
+--- /dev/null
++++ b/js/app-titulo.js
+@@ -0,0 +1,6 @@
++// El <h1> que repite lo que ya dice la barra («Creadores» y debajo «Creadores»)
++// se queda para el lector de pantalla. Pura, para probarla sin página.
++export function repiteElTitulo(h1, titulo) {
++  const limpio = (x) => String(x || '').toLowerCase().replace(/\s+/g, ' ').trim().replace(/^(el|la|los|las) /, '')
++  return Boolean(limpio(titulo)) && limpio(h1).split(' de ')[0] === limpio(titulo)
++}
+diff --git a/js/barra-movil.js b/js/barra-movil.js
+index 39e6880e..da5b644d 100644
+--- a/js/barra-movil.js
++++ b/js/barra-movil.js
+@@ -576,7 +576,10 @@ export function montarBarraMovil({ conSesion = false, doc = document, clave = cl
+   const enLista = seccion?.enlaces.some((e) => cubrePagina(e.href, clave))
+   // La cabecera de detalle (1019): lo decide `data-detalle`, que puso el
+   // generador; sin él (una página vieja en caché), lo mismo que decide él.
+-  const esDetalle = detalle ?? (doc.documentElement.hasAttribute('data-detalle') || Boolean(seccion && !enLista && clave !== 'index'))
++  // En la app (1631), también lo tuyo (Avisos, Ajustes) y una sala del foro: la barra
++  // lleva su nombre y por dónde volver.
++  const deLaApp = doc.documentElement.classList.contains('en-app') && (['avisos', 'ajustes'].includes(clave) || /^\/foro\/[^/]+/.test(window.location.pathname))
++  const esDetalle = detalle ?? (doc.documentElement.hasAttribute('data-detalle') || deLaApp || Boolean(seccion && !enLista && clave !== 'index'))
+   if (esDetalle) montarCabeceraDetalle({ doc, win: window, seccion, conSesion })
+   // Instalar en la pantalla de inicio (A1) y, ya instalada —sin barra del
+   // navegador—, tirar hacia abajo para refrescar (X4). Tanda 732; desde la
+@@ -594,7 +597,7 @@ export function montarBarraMovil({ conSesion = false, doc = document, clave = cl
+   // Y los avisos en el móvil (994): con cuenta y en las mismas páginas.
+   if (conSesion && (clave === 'index' || enLista)) import('./invitar-push.js').then((m) => m.montarInvitarPush()).catch(() => {})
+   const propia = clave === 'mi-coleccion' ? doc.querySelector('.mc-pestanias') : null
+-  if (seccion && enLista && (propia || seccion.enlaces.length > 1)) {
++  if (seccion && enLista && !deLaApp && (propia || seccion.enlaces.length > 1)) {
+     const item = (e, clase) => { const k = claveDePagina(e.href); return `<a class="${clase}" href="${e.href}"${cubrePagina(e.href, clave) ? ' aria-current="page"' : ''} title="${e.texto}">${icons[iconoDePagina(k)]?.(24) || ''}<span class="bm-texto">${rotuloCorto(k, e.texto)}</span>${esNueva(k) ? '<i class="bm-nuevo"><span class="sr-only">Nuevo</span></i>' : ''}</a>` }
+     // SIN ESCANEAR (758): PINGU, «ocúltalo, que no funciona muy bien». Se
+     // va de la burbuja, de la paleta y del atajo del icono; el código del
+diff --git a/normas/interfaz.md b/normas/interfaz.md
+index e5fde69c..40789c1a 100644
+--- a/normas/interfaz.md
++++ b/normas/interfaz.md
+@@ -698,4 +698,10 @@
+   la pantalla, con `var(--sa-top, env(safe-area-inset-top, 0px))`, que en un iframe `env` vale 0;
+   (e) una rpc nueva que SOLO lee va a `LEEN` de app-temprano.js para que se vea al momento y sin
+   conexión; una tabla que se escribe sola, a la lista de `ensucia`.
+-
++  (14, 1631) LAS PANTALLAS EN LA APP SON MÁS SENCILLAS QUE EN LA WEB (PINGU, 2026-12-22, con quince
++  maquetas). Una barra con el nombre y dos botones como mucho; ni cejas, lemas ni cifras de banda;
++  listas en filas, sin una caja por fila; crear, en el botón redondo; leer, escribir y jugar, a
++  pantalla completa. Se hace SOLO con css/app-nativa.css y js/app-pantallas.js: la página no
++  cambia. Al tocar una página: si le pones un botón de crear o de cabecera, apúntalo en `PANTALLAS`
++  (el de la app PULSA el de la página, no repite lo que hace); una página nueva que se lea o se juegue
++  entera va a `app-completa` (app-temprano.js); y si es tuya (Avisos, Ajustes), a `NOMBRES`.
 -- 
 2.43.0
 
