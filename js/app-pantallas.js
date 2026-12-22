@@ -208,6 +208,9 @@ export function montarPantalla(win) {
   if (doc.getElementById('eventoGrande')) trae(import('./app-evento.js').then((m) => m.montarEvento(win)).catch(() => {}))
   // Lo primero, lo que importa; lo demás, en filas (1647).
   const LISTAS = { usuarios: 'montarGente', mazos: 'montarMazos', 'mis-partidas': 'montarPartidas', torneos: 'montarTorneos' }
+  // Cambiar y comprar (1659). Proponer se abre desde Cambios, Mensajes y un perfil.
+  if (['mi-coleccion', 'mensajes', 'usuario', 'evento'].includes(clave)) trae(import('./app-tratos.js').then((m) => m.montarPropuesta(win)).catch(() => {}))
+  if (clave === 'usuario' || clave === 'tiendas') trae(import('./app-tratos.js').then((m) => { m.montarTienda(win); m.montarCruceDePerfil(win) }).catch(() => {}))
   if (clave === 'aprender') trae(import('./app-listas.js').then((m) => m.montarGuias(win)).catch(() => {}))
   if (LISTAS[clave]) trae(import('./app-listas.js').then((m) => m[LISTAS[clave]](win)).catch(() => {}))
   if (clave === 'lanzamientos') trae(import('./app-vistas.js').then((m) => m.montarLanzamientos(win)).catch(() => {}))

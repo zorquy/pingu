@@ -55247,6 +55247,16 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1659 — app: proponer un cambio, una tienda y el perfil de otra persona, con las cartas por delante
+
+`js/app-tratos.js` viste lo que ya pintan otros, sin tocar sus datos. `montarPropuesta`: sobre `#cpDialogo` (en Cambios,
+Mensajes, un perfil y un evento), `--n` por montón (cuánto se tapan las cartas), el vuelo de la que entra y `balanceDe(teDa,
+leDas)` en `.cp-cruz` (justo si la diferencia baja de 0,50 € o del 3 %). El título «Proponer a X» pasa a «X y tú».
+`montarTienda`: `html.app-tienda`; la suma de lo tuyo solo sale si en la rejilla están todas. El `display: none` de `.pt-cab`
+de la app era para el perfil y escondía también la cabecera de la tienda: ahora es `.perfil-trueque > .pt-cab`.
+`montarCruceDePerfil`: `html.app-hay-cruce`; `#pcCruce` sube con `order: -1` y `display: contents` en su panel, sin moverlo del
+DOM (perfil-cambios.js lo busca por id al repintar). Prueba: `test-tanda-1659.mjs`; ajustada la 1645. Sin SQL.
+
 ## Tanda 1658 — app: Inicio con su burbuja y sus noticias, Guías en cuadraditos y los menús de arriba con icono
 
 `SIN_BURBUJA` se queda en `guardados`: Noticias, Lanzamientos y Novedades vuelven a ser partes de Inicio (y el marco las

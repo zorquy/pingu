@@ -799,3 +799,5 @@
   (44, 1658) UN MENÚ DE ARRIBA, en la app, son tres o cuatro opciones con el icono encima del nombre y a partes iguales: si no
   caben sin deslizar, sobra alguna o va en otra pantalla. Su contenedor se añade a la regla de `.app-vistas` y sus iconos a
   `ICONOS`. Un tema nuevo de Guías coge su color en `TEMAS` (js/app-listas.js) por una palabra de su nombre.
+  (45, 1659) UNA CLASE CORTA (`.pt-cab`) la usan a veces dos pantallas distintas: esconder algo en la app se hace desde su
+  contenedor, y se mira la otra. Lo de js/app-tratos.js viste; el precio, el orden y lo que se manda siguen en la web.

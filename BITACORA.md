@@ -4,6 +4,18 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-22 (896) — PINGU-Claude (1659 — app: proponer un cambio, una tienda y el perfil de otra persona, con las cartas por delante)
+
+**Hecho (solo en la app)**, de «Las cartas mandan». **Proponer un cambio** va a pantalla completa: los dos montones de
+cartas en grande, lo que vale cada uno y, en medio, «Ganas 17,26 €», «Os cuadra justo» o «Le das 7 € de más». La carta que
+añades cae en su montón. **Una tienda** dice arriba quién es y dónde está (en la app no salía), lo que tiene de tu lista con
+sus cartas y lo que cuestan juntas, y el stock va de dos en dos con el precio en grande; se abre tocando la carta. **El perfil
+de otra persona** empieza por vuestro cruce: «Os cuadran 5 cartas», las suyas y las tuyas, y «Proponer cambio».
+
+**Ficheros**: js/app-tratos.js (nuevo), js/app-pantallas.js, css/app-nativa.css, normas/interfaz.md.
+
+**En curso**: la 1660 (ilustrador, jugar un curso, ver una partida, envío y pagos) y el APK 17.
+
 ## 2026-12-22 (895) — PINGU-Claude (1658 — app: Inicio con su burbuja y sus noticias, Guías en cuadraditos y los menús de arriba con icono)
 
 **Hecho (solo en la app)**, los menús de «La app, a punto». **Inicio vuelve a llevar su burbuja**: Inicio, Noticias,

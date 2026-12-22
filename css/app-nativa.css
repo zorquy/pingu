@@ -624,7 +624,7 @@ html.en-app.app-flota .perfil-pestanas .tab-btn { min-height: 46px; font-size: 1
 .app-editar-fotos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
 /* Cambios, en una línea: las cifras primero y luego cómo te va. */
 html.en-app .perfil-trueque { display: flex; flex-direction: column; gap: 4px; padding: 0; border: 0; background: none; box-shadow: none; }
-html.en-app .pt-cab, html.en-app .pt-rep > .pt-accion { display: none; }
+html.en-app .perfil-trueque > .pt-cab, html.en-app .pt-rep > .pt-accion { display: none; }
 html.en-app .pt-dabusca { display: flex; order: -1; }
 html.en-app .pt-cifra { flex: 1; display: grid; justify-items: center; gap: 0; padding: 8px 2px; border: 0; background: none; }
 html.en-app .pt-cifra b { font-size: 24px; }
@@ -2645,3 +2645,105 @@ html.en-app .app-guias-gente small { color: var(--text-mid); font-size: 14px; }
 html.en-app .app-nada { padding: 44px 12px; text-align: center; }
 html.en-app .app-nada b { font: 700 20px/1.2 var(--font-display, inherit); }
 html.en-app .app-nada p { margin: 8px auto 18px; max-width: 30ch; color: var(--text-mid); font-size: 16px; }
+
+/* ══ 1659: CAMBIAR Y COMPRAR, LAS CARTAS MANDAN (js/app-tratos.js) ══ */
+/* Proponer: a pantalla completa, dos montones y lo que ganas en medio. */
+html.en-app dialog#cpDialogo[open] { position: fixed; inset: 0; display: flex; flex-direction: column; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; background: linear-gradient(color-mix(in srgb, #2f7fb0 30%, var(--bg)), transparent 420px), var(--bg); }
+html.en-app #cpDialogo .hoja-asa, html.en-app #cpDialogo::before { display: none; }
+html.en-app #cpDialogo .cp-cab { position: static; display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; align-items: center; min-height: 0; padding: calc(var(--sa-top, 0px) + 8px) 6px 4px; border: 0; background: none; }
+html.en-app #cpDialogo .cp-cab > .cp-cab-avatar, html.en-app #cpDialogo .cp-cab .mc-confianza { display: none; }
+html.en-app #cpDialogo .cp-cab-texto { grid-column: 2; grid-row: 1; text-align: center; }
+html.en-app #cpDialogo .cp-cab h2 { overflow: hidden; font: 700 20px/1.2 var(--font-display, inherit); text-overflow: ellipsis; white-space: nowrap; }
+html.en-app #cpDialogo .cp-cab > button { display: grid; grid-row: 1; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--text); font-size: 20px; }
+html.en-app #cpDialogo .cp-cab > button[hidden] { display: none; }
+html.en-app #cpDialogo .cp-cab > .cp-cerrar, html.en-app #cpDialogo .cp-cab > .cp-atras { grid-column: 1; }
+html.en-app #cpDialogo .cp-cab > .cp-atras:not([hidden]) ~ .cp-cerrar { display: none; }
+html.en-app #cpDialogo .cp-cab > .cp-ayuda { grid-column: 3; color: var(--text-mid); }
+html.en-app #cpDialogo .cp-cab > .cp-ayuda span { display: none; }
+html.en-app #cpDialogo .cp-cuerpo { flex: 1 1 auto; padding: 4px var(--m) 0; }
+html.en-app #cpDialogo .cp-prog { gap: 5px; margin-bottom: 6px; }
+html.en-app #cpDialogo .cp-prog button { min-height: 24px; align-content: center; }
+html.en-app #cpDialogo .cp-prog span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+html.en-app #cpDialogo .cp-paso-caja:has(.cp-bandeja) :is(.cp-preg, .cp-es, .cp-centro) { display: none; }
+html.en-app #cpDialogo .cp-preg { font: 700 28px/1.15 var(--font-display, inherit); }
+html.en-app #cpDialogo .cp-bandeja { padding: 0; border: 0; background: none; box-shadow: none; }
+html.en-app #cpDialogo .cp-bandeja-cab { display: flex; align-items: baseline; margin: 0 0 10px; padding: 0; }
+html.en-app #cpDialogo .cp-bandeja-cab .mini-avatar { display: none; }
+html.en-app #cpDialogo .cp-bandeja-cab span { flex: 1; color: var(--text-mid); font: 500 16px/1.2 var(--font-body, inherit); }
+html.en-app #cpDialogo .cp-bandeja-cab b { font: 700 28px/1 var(--font-display, inherit); }
+/* El montón: cada carta tapa parte de la anterior, y cuantas más hay, más se juntan. */
+html.en-app #cpDialogo .cp-tira { --w: min(31vw, 17vh); position: relative; display: flex; gap: 0; min-height: calc(var(--w) * 1.4); margin: 0; padding: 0 76px 0 0; overflow: visible; border: 0; background: none; }
+html.en-app #cpDialogo .cp-tira li { flex: none; width: var(--w); margin: 0; }
+html.en-app #cpDialogo .cp-tira li + li:not(:last-child) { margin-left: calc(-1 * max(var(--w) * 0.26, var(--w) - (100% - var(--w)) / max(1, var(--n) - 1))); }
+html.en-app #cpDialogo .cp-tira li:last-child { position: absolute; top: calc(50% - 30px); right: 0; width: 60px; }
+html.en-app #cpDialogo .cp-tira-carta { display: block; width: 100%; padding: 0; border: 0; background: none; }
+html.en-app #cpDialogo .cp-tira-carta .cp-mini { display: block; width: 100%; height: auto; aspect-ratio: 63 / 88; overflow: hidden; border-radius: 9px; box-shadow: 0 8px 22px rgb(0 0 0 / 45%); }
+html.en-app #cpDialogo .cp-tira-carta > small { display: none; }
+html.en-app #cpDialogo .cp-tira-carta:active { transform: translateY(-6px); }
+html.en-app #cpDialogo .cp-tira-mas { display: grid; place-items: center; width: 60px; height: 60px; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--text) 12%, transparent); color: var(--text); }
+html.en-app #cpDialogo .cp-vacia { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: min(43vw, 23vh); border: 2px dashed color-mix(in srgb, var(--text) 26%, transparent); border-radius: 18px; background: none; color: var(--text-mid); font: 500 16px/1.3 var(--font-body, inherit); }
+html.en-app #cpDialogo .cp-cruz { display: grid; place-items: center; margin: 14px 0 6px; }
+html.en-app #cpDialogo .cp-cruz > span { display: inline-flex; align-items: center; gap: 10px; width: auto; min-width: 44px; height: 44px; padding: 0 18px; justify-content: center; border: 0; border-radius: 22px; background: var(--white); color: var(--text); font: 600 16px/1 var(--font-body, inherit); }
+html.en-app #cpDialogo .cp-cruz > span svg { transform: none; }
+html.en-app #cpDialogo .cp-cruz:is([data-como='gana'], [data-como='justo']) > span { background: #17704a; color: #fff; }
+html.en-app #cpDialogo .cp-cruz[data-como='pone'] > span { background: #8a5a0b; color: #fff; }
+html.en-app #cpDialogo .cp-cuerpo > .cp-pie { bottom: 0; margin: auto calc(-1 * var(--m)) 0; padding: 12px var(--m) calc(var(--sa-bottom, 0px) + 14px); border: 0; background: linear-gradient(transparent, var(--bg) 26%); }
+html.en-app #cpDialogo .cp-cuerpo > .cp-pie .btn-primary { min-height: 54px; border-radius: 27px; font: 700 16px/1 var(--font-display, inherit); }
+
+/* Una tienda: quién es, lo que tiene de tu lista y las cartas de dos en dos. */
+html.app-tienda #perfilTienda { display: block; padding: 0; }
+html.app-tienda #perfilTienda .pt-cab { position: static; display: block; margin: 0 0 16px; padding: 0; border: 0; background: none; box-shadow: none; }
+html.app-tienda .pt-quien { display: flex; align-items: center; gap: 16px; text-align: left; }
+html.app-tienda .pt-logo { flex: none; display: grid; place-items: center; width: 76px; height: 76px; margin: 0; border-radius: 22px; font: 700 32px/1 var(--font-display, inherit); }
+html.app-tienda .pt-quien-texto { display: grid; justify-items: start; gap: 4px; min-width: 0; }
+html.app-tienda .pt-chapa, html.app-tienda .pt-cifras, html.app-tienda .pt-datos div:first-child, html.app-tienda .pt-barra .pt-cuenta, html.app-tienda .pt-interesa, html.app-tienda .pt-idioma { display: none; }
+html.app-tienda .pt-quien-texto h1 { margin: 0; color: var(--text) !important; font: 700 28px/1.1 var(--font-display, inherit); }
+html.app-tienda .pt-quien-texto small { color: var(--text-mid); font-size: 16px; }
+html.app-tienda .pt-botones { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 8px; margin: 16px 0 0; }
+html.app-tienda .pt-botones > * { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; min-height: 44px; margin: 0; padding: 0 12px; border: 0; border-radius: 22px; background: var(--white); color: var(--text); font: 600 14px/1 var(--font-body, inherit); white-space: nowrap; }
+html.app-tienda .pt-tuyas { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; align-items: center; gap: 14px; margin: 0 0 16px; padding: 10px 14px 10px 10px; border: 0; border-radius: 20px; background: #17704a; color: #fff; }
+html.app-tienda .pt-tuyas-icono { position: relative; display: block; width: 92px; height: 72px; background: none; color: #fff; }
+html.app-tienda .pt-tuyas-icono img { position: absolute; top: 0; left: 0; width: 51px; border-radius: 4px; box-shadow: 0 3px 8px rgb(0 0 0 / 40%); transform: rotate(-6deg); }
+html.app-tienda .pt-tuyas-icono img:nth-child(2) { left: 19px; transform: none; }
+html.app-tienda .pt-tuyas-icono img:nth-child(3) { left: 38px; transform: rotate(6deg); }
+html.app-tienda .pt-tuyas strong { display: block; font: 700 16px/1.25 var(--font-display, inherit); }
+html.app-tienda .pt-tuyas small { font-size: 14px; opacity: 0.88; }
+html.app-tienda .pt-tuyas .link-btn { min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: #fff; color: #0c4a30; font: 700 14px/1 var(--font-body, inherit); text-decoration: none; }
+html.app-tienda .pt-barra { display: grid; grid-template-columns: minmax(0, 1fr) 124px; gap: 8px; margin: 0 0 16px; padding: 0; border: 0; background: none; }
+html.app-tienda .pt-barra > .seg { display: flex; grid-column: 1 / -1; gap: 8px; width: auto; height: auto; margin: 0 calc(-1 * var(--m)); padding: 0 var(--m); overflow-x: auto; border: 0; background: none; box-shadow: none; scrollbar-width: none; }
+html.app-tienda .pt-barra .pildora, html.app-tienda .pt-barra [data-pt-idioma] { display: none; }
+html.app-tienda .pt-barra .seg-btn { flex: none; min-height: 40px; padding: 0 16px; border-radius: 20px; background: var(--white); color: var(--text); font: 600 14px/1 var(--font-body, inherit); }
+html.app-tienda .pt-barra .seg-btn[hidden] { display: none; }
+html.app-tienda .pt-barra .seg-btn[aria-pressed='true'] { background: var(--acento); color: var(--acento-texto); }
+html.app-tienda .pt-barra :is(.pt-busca, .pt-select) { width: 100%; min-width: 0; height: 46px; margin: 0; padding: 0 14px; border: 0; border-radius: 23px; background-color: var(--white); color: var(--text); font: 400 16px/1 var(--font-body, inherit); }
+html.app-tienda .pt-barra .pt-select { padding-right: 30px; font-size: 14px; }
+html.app-tienda .pt-rejilla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 14px; }
+html.app-tienda .pt-carta { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 8px; padding: 0; border: 0; background: none; box-shadow: none; }
+html.app-tienda .pt-carta .pt-foto { grid-column: 1 / -1; margin-bottom: 8px; }
+html.app-tienda .pt-carta .pt-precio { grid-column: 1; font: 700 20px/1.2 var(--font-display, inherit); }
+html.app-tienda .pt-carta .pt-detalle { grid-row: 2; grid-column: 2; margin: 0; font-size: 0; }
+html.app-tienda .pt-carta .pt-detalle .chapa-estado { font-size: 12px; }
+html.app-tienda .pt-carta .pt-nombre { grid-column: 1 / -1; overflow: hidden; margin: 0; color: var(--text-mid); font: 400 14px/1.35 var(--font-body, inherit); text-overflow: ellipsis; white-space: nowrap; }
+
+/* El perfil de otra persona: vuestro cruce, lo primero. */
+html.app-hay-cruce .perfil-cuerpo { display: flex; flex-direction: column; }
+html.app-hay-cruce .perfil-cuerpo > #ptab-cambios.active, html.app-hay-cruce #perfilCambios { display: contents; }
+html.app-hay-cruce #pcCruce { order: -1; display: grid; gap: 14px; margin: 14px calc(-1 * var(--m)) 8px; padding: 18px var(--m); border: 0; border-radius: 0; background: linear-gradient(#17704a, #0f5238); box-shadow: none; color: #fff; }
+html.app-hay-cruce #pcCruce h2 { margin: 0; color: #fff; font: 700 24px/1.15 var(--font-display, inherit); }
+html.app-hay-cruce #pcCruce .perfil-cruce-lados { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; }
+html.app-hay-cruce #pcCruce .perfil-cruce-lados > div { position: relative; display: block; min-width: 0; margin: 0; padding: 0; border: 0; background: none; }
+html.app-hay-cruce #pcCruce .perfil-cruce-lados h3 { margin: 0 0 8px; color: #fff; font: 500 14px/1.2 var(--font-body, inherit); }
+html.app-hay-cruce #pcCruce .perfil-cruce-minis { display: flex; flex-wrap: nowrap; gap: 0; margin: 0; padding: 0; }
+html.app-hay-cruce #pcCruce .perfil-cruce-minis li { flex: none; width: 74px; margin: 0; }
+html.app-hay-cruce #pcCruce .perfil-cruce-minis li + li { margin-left: -42px; }
+html.app-hay-cruce #pcCruce .perfil-cruce-minis li:nth-child(n + 5) { display: none; }
+html.app-hay-cruce #pcCruce :is(.perfil-cruce-mini, .perfil-cruce-mini img) { display: block; width: 100%; height: auto; border-radius: 6px; }
+html.app-hay-cruce #pcCruce .perfil-cruce-mini { box-shadow: 0 5px 14px rgb(0 0 0 / 40%); }
+html.app-hay-cruce #pcCruce .perfil-cruce-acciones { display: block; margin: 0; }
+html.app-hay-cruce #pcCruce .perfil-cruce-acciones > .btn-secondary { display: none; }
+html.app-hay-cruce #pcCruce .btn-primary { width: 100%; min-height: 52px; border: 0; border-radius: 26px; background: #fff; color: #0c4a30; font: 700 16px/1 var(--font-display, inherit); }
+html.app-hay-cruce #perfilTrueque .pt-comun { display: none; }
+/* Seguir ya a alguien no es lo que más pide la pantalla. */
+html.en-app.app-de-otro .perfil-acciones .btn-outline { border: 0; background: color-mix(in srgb, var(--text) 13%, transparent) !important; color: var(--text) !important; }
+html.en-app.app-de-otro:not(.app-hay-cruce) .perfil-acciones #btnFollowToggle:not(.siguiendo, [aria-pressed='true']) { background: var(--acento) !important; color: var(--acento-texto) !important; }
+html.en-app #cpDialogo .cp-carta-hoja * { min-width: 0; max-width: 100%; }
