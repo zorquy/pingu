@@ -1,7 +1,7 @@
 From 2d4aefd0bf133c52cc6bc6ffe3a6b371a675663f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 19:15:28 +0000
-Subject: [PATCH 1/8] 1611: la XP de varios logros a la vez se manda a trozos
+Subject: [PATCH 01/10] 1611: la XP de varios logros a la vez se manda a trozos
  de 500
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -98,7 +98,7 @@ index b54ec4e3..fbcfa9ba 100644
 From aab409735e64fcffd85386a196874d87ba2b69cf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 19:30:40 +0000
-Subject: [PATCH 2/8] 1612: borrar la cuenta en el momento desde Ajustes y
+Subject: [PATCH 02/10] 1612: borrar la cuenta en el momento desde Ajustes y
  desde /admin
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -475,8 +475,8 @@ index 00000000..b8d9abc7
 From 6f863cd37410d6b7c954f0c8acd73b0083913add Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 23:01:47 +0000
-Subject: [PATCH 3/8] =?UTF-8?q?1613:=20la=20carta=20siempre=20en=20su=20po?=
- =?UTF-8?q?p-up=20y=20la=20b=C3=BAsqueda=20parecida=20(pg=5Ftrgm)?=
+Subject: [PATCH 03/10] =?UTF-8?q?1613:=20la=20carta=20siempre=20en=20su=20?=
+ =?UTF-8?q?pop-up=20y=20la=20b=C3=BAsqueda=20parecida=20(pg=5Ftrgm)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -825,9 +825,9 @@ index 00000000..4304370d
 From 36355ada2fb59491350403d4977ea2dc77ac10d8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 23:55:10 +0000
-Subject: [PATCH 4/8] =?UTF-8?q?1614:=20el=20=C3=A1lbum=20pide=20cada=20car?=
- =?UTF-8?q?ta=20en=20su=20cat=C3=A1logo,=20no=20en=20el=20elegido=20en=20C?=
- =?UTF-8?q?artas?=
+Subject: [PATCH 04/10] =?UTF-8?q?1614:=20el=20=C3=A1lbum=20pide=20cada=20c?=
+ =?UTF-8?q?arta=20en=20su=20cat=C3=A1logo,=20no=20en=20el=20elegido=20en?=
+ =?UTF-8?q?=20Cartas?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -997,9 +997,9 @@ index f35b7d04..bc5da510 100644
 From 7c124f8ef9e9c4b968f622cf22086f5f87c50c6a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 00:02:52 +0000
-Subject: [PATCH 5/8] =?UTF-8?q?1615:=20=C2=AB+=20A=C3=B1adir=C2=BB=20claro?=
- =?UTF-8?q?=20en=20los=20=C3=A1lbumes,=20tambi=C3=A9n=20para=20meter=20pro?=
- =?UTF-8?q?mos=20en=20uno=20de=20set?=
+Subject: [PATCH 05/10] =?UTF-8?q?1615:=20=C2=AB+=20A=C3=B1adir=C2=BB=20cla?=
+ =?UTF-8?q?ro=20en=20los=20=C3=A1lbumes,=20tambi=C3=A9n=20para=20meter=20p?=
+ =?UTF-8?q?romos=20en=20uno=20de=20set?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -1123,7 +1123,7 @@ index bc5da510..860776fc 100644
 From 9770f774cf0a67b44b28dd072476b1b524a13836 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 22:24:20 +0000
-Subject: [PATCH 6/8] 1616: la app de Android e iPhone, la base (Capacitor)
+Subject: [PATCH 06/10] 1616: la app de Android e iPhone, la base (Capacitor)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -86381,7 +86381,7 @@ index f00ca058..1799f4d0 100644
 From b3927e19d1abcffa16c718368571cc1ca7af8306 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:27:35 +0000
-Subject: [PATCH 7/8] 1617: el modo app (fase 1)
+Subject: [PATCH 07/10] 1617: el modo app (fase 1)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -87963,7 +87963,7 @@ index 50efa1c4..545dafef 100644
 From d8ecb787d1bebbef9a895b60b21093a4578438a9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:48:38 +0000
-Subject: [PATCH 8/8] 1618: la web va dentro de la app, con actualizaciones
+Subject: [PATCH 08/10] 1618: la web va dentro de la app, con actualizaciones
  solas
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -89576,6 +89576,419 @@ index 6fbd9d3b..e59586d0 100644
 +  iPhone no carga; (9) una carpeta nueva de assets que ninguna página use (imágenes para redes,
 +  correos) va a `FUERA` de empaquetar.mjs y a `NO_VA_DENTRO` de app-nativa.js, o engorda la app.
  
+-- 
+2.43.0
+
+
+From 1b9a14866b0b20871250963ab618962d5031757c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 00:57:40 +0000
+Subject: [PATCH 09/10] =?UTF-8?q?1619:=20vibraci=C3=B3n=20del=20sistema=20?=
+ =?UTF-8?q?y=20arreglos=20del=20modo=20app?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Dentro de la app, las vibraciones de la web pasan a las del sistema
+(también en iPhone); los QR siempre con la dirección de la web; en
+Cartas ya no sale el título grande con la cabecera de volver; la isla
+de Mi colección, de cristal.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md        | 15 +++++++++++++++
+ SCHEMA.md          | 11 +++++++++++
+ css/app-nativa.css |  9 +++++++++
+ js/app-nativa.js   | 37 +++++++++++++++++++++++++++++++++++++
+ js/qr.js           |  8 +++++++-
+ 5 files changed, 79 insertions(+), 1 deletion(-)
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 47d0f4af..37ccaf1a 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,21 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-23 (857) — PINGU-Claude (1619 — Vibración del sistema, QR con la web, Cartas e isla de Colección en modo app)
++
++**Hecho**: (1) dentro de la app, `navigator.vibrate` (que la web ya usa al mantener pulsada una
++carta, al acertar o fallar un reto, en los efectos) pasa a la vibración del sistema
++(`estiloDeVibracion`: ≤15 ms ligera, ≤30 media, más fuerte; un patrón = error): ahora vibra
++también en el iPhone; (2) `js/qr.js` `textoParaQR`: un QR nunca lleva capacitor://pokedoc.es (la
++página en la app del iPhone), siempre https://pokedoc.es; (3) en Cartas salían a la vez la
++cabecera de detalle y el título grande: si barra-movil.js pone `con-cabecera-detalle` después,
++el título grande se quita; (4) la isla de Mi colección (`.mc-pestanias`) también de cristal.
++
++**Ficheros**: js/app-nativa.js, js/qr.js, css/app-nativa.css, SCHEMA.md. Pruebas: 1618 (con
++`estiloDeVibracion`), 1617, 1616 en verde.
++
++**Pendiente**: lo de la 1618 (iOS sin compilar, nada probado en móvil, Turnstile en iOS).
++
+ ## 2026-12-22 (856) — PINGU-Claude (1618 — La web va DENTRO de la app)
+ 
+ **Hecho**: PINGU pilló que la 1617 seguía abriendo pokedoc.es por internet y pidió la C de
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 2a09352a..e3165675 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55247,6 +55247,17 @@ jugadores con la migración 1438 en el PostgreSQL local.
+ - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
+   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
+ 
++## Tanda 1619 — Vibración del sistema y arreglos del modo app
++
++- **js/app-nativa.js**: `navigator.vibrate` redefinido en `montarVibracion` →
++  `estiloDeVibracion(patron)` (`{impact: LIGHT|MEDIUM|HEAVY}` por ms, `{notification: ERROR}`
++  si es un patrón de varios) → Haptics. `montarTituloGrande` quita `.app-titulo` y
++  `.app-titulo-mini` si luego llega `con-cabecera-detalle` (MutationObserver 10 s).
++- **js/qr.js**: `textoParaQR(texto)` (capacitor://pokedoc.es → https://pokedoc.es) dentro de
++  `matrizQR`.
++- **css/app-nativa.css**: `.mc-pestanias` de cristal con `view-transition-name:
++  app-isla-coleccion`.
++
+ ## Tanda 1618 — La web dentro de la app (y actualizaciones solas)
+ 
+ - **Empaquetado** `app-nativa/empaquetar.mjs` (`npm run apk` lo corre antes): copia a `www/`
+diff --git a/css/app-nativa.css b/css/app-nativa.css
+index 6d766638..386b0737 100644
+--- a/css/app-nativa.css
++++ b/css/app-nativa.css
+@@ -143,6 +143,15 @@ html.en-app .bm-burbuja {
+   backdrop-filter: blur(22px) saturate(1.7);
+   box-shadow: 0 10px 30px rgb(0 0 0 / 35%), inset 0 0 0 0.5px color-mix(in srgb, var(--text) 18%, transparent);
+ }
++/* La isla propia de Mi colección (Panel, Cartas, Deseos, Buscar), igual. */
++html.en-app .mc-pestanias {
++  view-transition-name: app-isla-coleccion;
++  border: 0;
++  background: color-mix(in srgb, var(--white) 70%, transparent);
++  -webkit-backdrop-filter: blur(22px) saturate(1.7);
++  backdrop-filter: blur(22px) saturate(1.7);
++  box-shadow: 0 10px 30px rgb(0 0 0 / 35%), inset 0 0 0 0.5px color-mix(in srgb, var(--text) 18%, transparent);
++}
+ html.en-app.bm-escondidas .bm-burbuja {
+   opacity: 0;
+   transform: translateY(24px) scale(0.85);
+diff --git a/js/app-nativa.js b/js/app-nativa.js
+index 8c8151d3..bbdbf44f 100644
+--- a/js/app-nativa.js
++++ b/js/app-nativa.js
+@@ -201,6 +201,22 @@ function montarTituloGrande(win) {
+       inner.append(mini)
+     }
+   }
++  // La cabecera de detalle la pone barra-movil.js cuando le toca (puede ser
++  // después): si llega, el título grande sobra (Cartas lleva «‹ Colección»).
++  if (grande && 'MutationObserver' in win) {
++    const quitar = () => {
++      if (!raiz.classList.contains('con-cabecera-detalle')) return false
++      grande?.remove()
++      doc.querySelector('.app-titulo-mini')?.remove()
++      grande = null
++      return true
++    }
++    if (!quitar()) {
++      const ob = new win.MutationObserver(() => { if (quitar()) ob.disconnect() })
++      ob.observe(raiz, { attributes: true, attributeFilter: ['class'] })
++      win.setTimeout(() => ob.disconnect(), 10000)
++    }
++  }
+   const umbral = () => (grande ? grande.offsetTop + grande.offsetHeight - 70 : 4)
+   const poner = () => raiz.classList.toggle('app-barra-llena', win.scrollY > umbral())
+   win.addEventListener('scroll', poner, { passive: true })
+@@ -217,6 +233,27 @@ function montarVibracion(win) {
+     if (e.target.closest?.('.bm > a, .bm-burbuja-item, .mc-pestania, [role="tab"]')) h.impact?.({ style: 'LIGHT' }).catch?.(() => {})
+   }, true)
+   win.addEventListener('pd-exito', () => h.notification?.({ type: 'SUCCESS' }).catch?.(() => {}))
++  // La web ya vibra con navigator.vibrate en muchos sitios (mantener pulsada
++  // una carta, acertar o fallar un reto, los efectos), pero el iPhone no lo
++  // hace nunca y Android lo hace a lo bruto: en la app, cada vibración pasa a
++  // la del sistema. Un toque corto es ligero; uno más largo, medio; un patrón
++  // (varios golpes, como el de fallar), el de error.
++  try {
++    Object.defineProperty(win.navigator, 'vibrate', { configurable: true, value: (patron) => { vibrarComo(h, patron); return true } })
++  } catch {}
++}
++
++export function estiloDeVibracion(patron) {
++  if (Array.isArray(patron)) return patron.length > 1 ? { notification: 'ERROR' } : estiloDeVibracion(patron[0])
++  const ms = Number(patron) || 0
++  if (ms <= 0) return null
++  return { impact: ms <= 15 ? 'LIGHT' : ms <= 30 ? 'MEDIUM' : 'HEAVY' }
++}
++function vibrarComo(h, patron) {
++  const e = estiloDeVibracion(patron)
++  if (!e) return
++  const p = e.notification ? h.notification?.({ type: e.notification }) : h.impact?.({ style: e.impact })
++  p?.catch?.(() => {})
+ }
+ 
+ // COMPARTIR Y GUARDAR (1617): dentro de una app, ni `navigator.share` ni
+diff --git a/js/qr.js b/js/qr.js
+index 79d376f1..01ca3c2d 100644
+--- a/js/qr.js
++++ b/js/qr.js
+@@ -91,8 +91,14 @@ function palabras(bytes, ver) {
+   return fuera
+ }
+ 
++// Un QR se escanea con OTRO móvil: siempre con la dirección de la web. En la
++// app del iPhone (1618) la página es capacitor://pokedoc.es, que fuera no abre.
++export function textoParaQR(texto) {
++  return String(texto).replace(/^capacitor:\/\/pokedoc\.es/, 'https://pokedoc.es')
++}
++
+ export function matrizQR(texto, mascara = null) {
+-  const bytes = utf8(texto)
++  const bytes = utf8(textoParaQR(texto))
+   const ver = versionPara(bytes.length)
+   const n = ver * 4 + 17
+   const m = Array.from({ length: n }, () => new Array(n).fill(false))
+-- 
+2.43.0
+
+
+From 9fd84d1cb050cad8483a578d5dc36a818e9d5db0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 01:24:48 +0000
+Subject: [PATCH 10/10] 1620: la vista de PokeDoc en iOS y atajos del icono
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+En iOS la pantalla principal se creaba sin la vista de PokeDoc, así que
+no había volver deslizando ni direcciones de la web; ahora sí. Atajos
+al mantener pulsado el icono (Mi colección, Reto de hoy, Buscar) en
+iPhone y Android.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                                   | 20 ++++++++++++++++++
+ SCHEMA.md                                     | 12 +++++++++++
+ .../android/app/src/main/AndroidManifest.xml  |  2 ++
+ .../src/main/res/drawable/ic_atajo_buscar.xml |  8 +++++++
+ .../main/res/drawable/ic_atajo_coleccion.xml  |  8 +++++++
+ .../src/main/res/drawable/ic_atajo_reto.xml   |  8 +++++++
+ .../app/src/main/res/values/strings.xml       |  3 +++
+ .../app/src/main/res/xml/shortcuts.xml        | 14 +++++++++++++
+ app-nativa/ios/App/App/Info.plist             | 21 +++++++++++++++++++
+ app-nativa/ios/App/App/SceneDelegate.swift    | 19 ++++++++++++++++-
+ 10 files changed, 114 insertions(+), 1 deletion(-)
+ create mode 100644 app-nativa/android/app/src/main/res/drawable/ic_atajo_buscar.xml
+ create mode 100644 app-nativa/android/app/src/main/res/drawable/ic_atajo_coleccion.xml
+ create mode 100644 app-nativa/android/app/src/main/res/drawable/ic_atajo_reto.xml
+ create mode 100644 app-nativa/android/app/src/main/res/xml/shortcuts.xml
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 37ccaf1a..ca61f2f4 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,26 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-23 (858) — PINGU-Claude (1620 — El iPhone usaba la vista de siempre; atajos del icono)
++
++**Hecho**: (1) FALLO: en iOS la pantalla principal la crea `SceneDelegate` por código
++(`CAPBridgeViewController()`), no el storyboard, así que `MainViewController` (volver deslizando
++de la 1617 y las direcciones de la 1618) no se usaba: ahora `MainViewController()`. (2) Atajos al
++mantener pulsado el icono: Mi colección, Reto de hoy (/curso?reto=hoy) y Buscar. Android:
++`res/xml/shortcuts.xml` (intent VIEW con la página, iconos vectoriales con el trazo de
++js/icons.js) y su meta-data en el manifiesto; iOS: `UIApplicationShortcutItems` (Info.plist,
++símbolos del sistema) y `SceneDelegate` los abre como un enlace (`.capacitorOpenURL`, y
++`lastURL` si arranca en frío). app-nativa.js ya lleva esa página a su sitio (appUrlOpen).
++(3) Probado en un Android emulado (sin aceleración, Google APIs 34): la app arranca con su
++pantalla, carga `https://pokedoc.es/index.html` DESDE DENTRO («Handling local request») y
++registra los plugins; el sistema emulado es tan lento que no llega a pintar la página.
++
++**Ficheros**: app-nativa/ios/App/App/SceneDelegate.swift, Info.plist,
++app-nativa/android/app/src/main/{AndroidManifest.xml, res/xml/shortcuts.xml,
++res/drawable/ic_atajo_*.xml, res/values/strings.xml}, SCHEMA.md.
++
++**Pendiente**: lo de la 1618.
++
+ ## 2026-12-23 (857) — PINGU-Claude (1619 — Vibración del sistema, QR con la web, Cartas e isla de Colección en modo app)
+ 
+ **Hecho**: (1) dentro de la app, `navigator.vibrate` (que la web ya usa al mantener pulsada una
+diff --git a/SCHEMA.md b/SCHEMA.md
+index e3165675..9ac9d99b 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55247,6 +55247,18 @@ jugadores con la migración 1438 en el PostgreSQL local.
+ - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
+   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
+ 
++## Tanda 1620 — Atajos del icono y la vista de PokeDoc en iOS
++
++- **iOS**: `SceneDelegate` crea `MainViewController()` (antes `CAPBridgeViewController()`, que
++  saltaba la de la 1617-1618). `windowScene(_:performActionFor:)` publica `.capacitorOpenURL`
++  con `userInfo["url"]` del atajo; en `scene(_:willConnectTo:)` pone
++  `ApplicationDelegateProxy.shared.lastURL` (lo devuelve `App.getLaunchUrl`).
++  `Info.plist` `UIApplicationShortcutItems` (es.pokedoc.app.coleccion|reto|buscar, símbolos
++  rectangle.stack, flame, magnifyingglass).
++- **Android**: `res/xml/shortcuts.xml` (coleccion, reto, buscar: intent VIEW
++  https://pokedoc.es/… a MainActivity), `drawable/ic_atajo_{coleccion,reto,buscar}.xml`,
++  `strings.xml` (`atajo_*`), meta-data `android.app.shortcuts` en la actividad.
++
+ ## Tanda 1619 — Vibración del sistema y arreglos del modo app
+ 
+ - **js/app-nativa.js**: `navigator.vibrate` redefinido en `montarVibracion` →
+diff --git a/app-nativa/android/app/src/main/AndroidManifest.xml b/app-nativa/android/app/src/main/AndroidManifest.xml
+index 302ada74..a7afebc2 100644
+--- a/app-nativa/android/app/src/main/AndroidManifest.xml
++++ b/app-nativa/android/app/src/main/AndroidManifest.xml
+@@ -21,6 +21,8 @@
+                 <action android:name="android.intent.action.MAIN" />
+                 <category android:name="android.intent.category.LAUNCHER" />
+             </intent-filter>
++            <!-- Los atajos del icono (1619, res/xml/shortcuts.xml). -->
++            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+ 
+             <!-- Vuelta de «Entrar con Google»: el navegador del sistema devuelve
+                  aquí la sesión (es.pokedoc.app://auth#…), porque Google no deja
+diff --git a/app-nativa/android/app/src/main/res/drawable/ic_atajo_buscar.xml b/app-nativa/android/app/src/main/res/drawable/ic_atajo_buscar.xml
+new file mode 100644
+index 00000000..d9489c03
+--- /dev/null
++++ b/app-nativa/android/app/src/main/res/drawable/ic_atajo_buscar.xml
+@@ -0,0 +1,8 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Icono de un atajo del icono de la app (1619): el mismo trazo que js/icons.js, sobre el color de PokeDoc. -->
++<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
++  <path android:fillColor="#1E5175" android:pathData="M24,0a24,24 0 1,0 0.01,0z"/>
++  <group android:translateX="12" android:translateY="12">
++    <path android:strokeColor="#FFFFFF" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" android:pathData="M11,3a8,8 0 1 0 0.01,0z"/><path android:strokeColor="#FFFFFF" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" android:pathData="M21,21L16.65,16.65"/>
++  </group>
++</vector>
+diff --git a/app-nativa/android/app/src/main/res/drawable/ic_atajo_coleccion.xml b/app-nativa/android/app/src/main/res/drawable/ic_atajo_coleccion.xml
+new file mode 100644
+index 00000000..7d6cee96
+--- /dev/null
++++ b/app-nativa/android/app/src/main/res/drawable/ic_atajo_coleccion.xml
+@@ -0,0 +1,8 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Icono de un atajo del icono de la app (1619): el mismo trazo que js/icons.js, sobre el color de PokeDoc. -->
++<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
++  <path android:fillColor="#1E5175" android:pathData="M24,0a24,24 0 1,0 0.01,0z"/>
++  <group android:translateX="12" android:translateY="12">
++    <path android:strokeColor="#FFFFFF" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" android:pathData="M5,6h7a2,2 0 0 1 2,2v11a2,2 0 0 1 -2,2h-7a2,2 0 0 1 -2,-2v-11a2,2 0 0 1 2,-2z"/><path android:strokeColor="#FFFFFF" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" android:pathData="M8,3h9a2,2 0 0 1 2,2v11"/>
++  </group>
++</vector>
+diff --git a/app-nativa/android/app/src/main/res/drawable/ic_atajo_reto.xml b/app-nativa/android/app/src/main/res/drawable/ic_atajo_reto.xml
+new file mode 100644
+index 00000000..25d20e09
+--- /dev/null
++++ b/app-nativa/android/app/src/main/res/drawable/ic_atajo_reto.xml
+@@ -0,0 +1,8 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Icono de un atajo del icono de la app (1619): el mismo trazo que js/icons.js, sobre el color de PokeDoc. -->
++<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
++  <path android:fillColor="#1E5175" android:pathData="M24,0a24,24 0 1,0 0.01,0z"/>
++  <group android:translateX="12" android:translateY="12">
++    <path android:strokeColor="#FFFFFF" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" android:pathData="M8.5,14.5A2.5,2.5 0 0 0 11,12c0,-1.38 -0.5,-2 -1,-3 -1.072,-2.143 -0.224,-4.054 2,-6 0.5,2.5 2,4.9 4,6.5 2,1.6 3,3.5 3,5.5a7,7 0 1 1 -14,0c0,-1.153 0.433,-2.294 1,-3a2.5,2.5 0 0 0 2.5,2.5z"/>
++  </group>
++</vector>
+diff --git a/app-nativa/android/app/src/main/res/values/strings.xml b/app-nativa/android/app/src/main/res/values/strings.xml
+index d71c3018..a1194542 100644
+--- a/app-nativa/android/app/src/main/res/values/strings.xml
++++ b/app-nativa/android/app/src/main/res/values/strings.xml
+@@ -4,4 +4,7 @@
+     <string name="title_activity_main">PokeDoc</string>
+     <string name="package_name">es.pokedoc.app</string>
+     <string name="custom_url_scheme">es.pokedoc.app</string>
++    <string name="atajo_coleccion">Mi colección</string>
++    <string name="atajo_reto">Reto de hoy</string>
++    <string name="atajo_buscar">Buscar</string>
+ </resources>
+diff --git a/app-nativa/android/app/src/main/res/xml/shortcuts.xml b/app-nativa/android/app/src/main/res/xml/shortcuts.xml
+new file mode 100644
+index 00000000..2cf213fd
+--- /dev/null
++++ b/app-nativa/android/app/src/main/res/xml/shortcuts.xml
+@@ -0,0 +1,14 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Los atajos al mantener pulsado el icono de la app (1619). Abren su página
++     de pokedoc.es como un enlace: app-nativa.js la lleva a su sitio. -->
++<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
++  <shortcut android:shortcutId="coleccion" android:enabled="true" android:icon="@drawable/ic_atajo_coleccion" android:shortcutShortLabel="@string/atajo_coleccion">
++    <intent android:action="android.intent.action.VIEW" android:data="https://pokedoc.es/mi-coleccion" android:targetPackage="es.pokedoc.app" android:targetClass="es.pokedoc.app.MainActivity" />
++  </shortcut>
++  <shortcut android:shortcutId="reto" android:enabled="true" android:icon="@drawable/ic_atajo_reto" android:shortcutShortLabel="@string/atajo_reto">
++    <intent android:action="android.intent.action.VIEW" android:data="https://pokedoc.es/curso?reto=hoy" android:targetPackage="es.pokedoc.app" android:targetClass="es.pokedoc.app.MainActivity" />
++  </shortcut>
++  <shortcut android:shortcutId="buscar" android:enabled="true" android:icon="@drawable/ic_atajo_buscar" android:shortcutShortLabel="@string/atajo_buscar">
++    <intent android:action="android.intent.action.VIEW" android:data="https://pokedoc.es/buscar" android:targetPackage="es.pokedoc.app" android:targetClass="es.pokedoc.app.MainActivity" />
++  </shortcut>
++</shortcuts>
+diff --git a/app-nativa/ios/App/App/Info.plist b/app-nativa/ios/App/App/Info.plist
+index 4ab9d5e7..38140da8 100644
+--- a/app-nativa/ios/App/App/Info.plist
++++ b/app-nativa/ios/App/App/Info.plist
+@@ -6,6 +6,27 @@
+ 	<string>$(CAPACITOR_DEBUG)</string>
+ 	<key>CFBundleDevelopmentRegion</key>
+ 	<string>en</string>
++	<key>UIApplicationShortcutItems</key>
++	<array>
++		<dict>
++			<key>UIApplicationShortcutItemType</key><string>es.pokedoc.app.coleccion</string>
++			<key>UIApplicationShortcutItemTitle</key><string>Mi colección</string>
++			<key>UIApplicationShortcutItemIconSymbolName</key><string>rectangle.stack</string>
++			<key>UIApplicationShortcutItemUserInfo</key><dict><key>url</key><string>https://pokedoc.es/mi-coleccion</string></dict>
++		</dict>
++		<dict>
++			<key>UIApplicationShortcutItemType</key><string>es.pokedoc.app.reto</string>
++			<key>UIApplicationShortcutItemTitle</key><string>Reto de hoy</string>
++			<key>UIApplicationShortcutItemIconSymbolName</key><string>flame</string>
++			<key>UIApplicationShortcutItemUserInfo</key><dict><key>url</key><string>https://pokedoc.es/curso?reto=hoy</string></dict>
++		</dict>
++		<dict>
++			<key>UIApplicationShortcutItemType</key><string>es.pokedoc.app.buscar</string>
++			<key>UIApplicationShortcutItemTitle</key><string>Buscar</string>
++			<key>UIApplicationShortcutItemIconSymbolName</key><string>magnifyingglass</string>
++			<key>UIApplicationShortcutItemUserInfo</key><dict><key>url</key><string>https://pokedoc.es/buscar</string></dict>
++		</dict>
++	</array>
+ 	<key>CFBundleURLTypes</key>
+ 	<array>
+ 		<dict>
+diff --git a/app-nativa/ios/App/App/SceneDelegate.swift b/app-nativa/ios/App/App/SceneDelegate.swift
+index f352e1e9..17a66201 100644
+--- a/app-nativa/ios/App/App/SceneDelegate.swift
++++ b/app-nativa/ios/App/App/SceneDelegate.swift
+@@ -8,10 +8,27 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+         guard let windowScene = scene as? UIWindowScene else { return }
+ 
+         window = UIWindow(windowScene: windowScene)
+-        window?.rootViewController = CAPBridgeViewController()
++        // La de PokeDoc (1617-1618): volver deslizando y las direcciones de la web.
++        window?.rootViewController = MainViewController()
+         window?.makeKeyAndVisible()
+ 
+         SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)
++        // Abierta desde un atajo del icono (1619): la app arranca en esa página.
++        if let url = urlDeAtajo(connectionOptions.shortcutItem) { ApplicationDelegateProxy.shared.lastURL = url }
++    }
++
++    // Los atajos al mantener pulsado el icono (Info.plist, UIApplicationShortcutItems):
++    // llevan su página en userInfo["url"] y se abren como un enlace de pokedoc.es,
++    // que app-nativa.js ya sabe llevar a su sitio (appUrlOpen).
++    func windowScene(_ windowScene: UIWindowScene, performActionFor shortcutItem: UIApplicationShortcutItem, completionHandler: @escaping (Bool) -> Void) {
++        guard let url = urlDeAtajo(shortcutItem) else { return completionHandler(false) }
++        NotificationCenter.default.post(name: .capacitorOpenURL, object: ["url": url, "options": [:]])
++        completionHandler(true)
++    }
++
++    private func urlDeAtajo(_ atajo: UIApplicationShortcutItem?) -> URL? {
++        guard let texto = atajo?.userInfo?["url"] as? String else { return nil }
++        return URL(string: texto)
+     }
+ 
+     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
 -- 
 2.43.0
 

@@ -70,6 +70,7 @@ console.log('— El plan de una actualización (puro)')
   check('sin versión bajada antes, se baja todo lo distinto', JSON.stringify(pl2.bajar) === JSON.stringify(['/js/a.js', '/js/b.js', '/js/c.js']) && pl2.copiar.length === 0, JSON.stringify(pl2))
 }
 check('esDeRed: funciones y rutas de la tabla', app.esDeRed('/.netlify/functions/x') && app.esDeRed('/sprite/25', ['/sprite/:n']) && !app.esDeRed('/js/app.js', ['/sprite/:n']))
+check('vibrar: corto ligero, medio, largo fuerte y un patrón es error', JSON.stringify([10, 20, 60, [40, 60, 40], 0].map(app.estiloDeVibracion)) === JSON.stringify([{ impact: 'LIGHT' }, { impact: 'MEDIUM' }, { impact: 'HEAVY' }, { notification: 'ERROR' }, null]))
 check('aDireccionPublica: capacitor:// y localhost pasan a pokedoc.es', app.aDireccionPublica('Mira capacitor://pokedoc.es/carta/x y https://localhost/foro') === 'Mira https://pokedoc.es/carta/x y https://pokedoc.es/foro')
 
 console.log('— Una actualización de principio a fin (fingida)')
