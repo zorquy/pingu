@@ -1,7 +1,7 @@
 From 2d4aefd0bf133c52cc6bc6ffe3a6b371a675663f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 19:15:28 +0000
-Subject: [PATCH 01/21] 1611: la XP de varios logros a la vez se manda a trozos
+Subject: [PATCH 01/22] 1611: la XP de varios logros a la vez se manda a trozos
  de 500
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -98,7 +98,7 @@ index b54ec4e3..fbcfa9ba 100644
 From aab409735e64fcffd85386a196874d87ba2b69cf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 19:30:40 +0000
-Subject: [PATCH 02/21] 1612: borrar la cuenta en el momento desde Ajustes y
+Subject: [PATCH 02/22] 1612: borrar la cuenta en el momento desde Ajustes y
  desde /admin
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -475,7 +475,7 @@ index 00000000..b8d9abc7
 From 6f863cd37410d6b7c954f0c8acd73b0083913add Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 23:01:47 +0000
-Subject: [PATCH 03/21] =?UTF-8?q?1613:=20la=20carta=20siempre=20en=20su=20?=
+Subject: [PATCH 03/22] =?UTF-8?q?1613:=20la=20carta=20siempre=20en=20su=20?=
  =?UTF-8?q?pop-up=20y=20la=20b=C3=BAsqueda=20parecida=20(pg=5Ftrgm)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -825,7 +825,7 @@ index 00000000..4304370d
 From 36355ada2fb59491350403d4977ea2dc77ac10d8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 23:55:10 +0000
-Subject: [PATCH 04/21] =?UTF-8?q?1614:=20el=20=C3=A1lbum=20pide=20cada=20c?=
+Subject: [PATCH 04/22] =?UTF-8?q?1614:=20el=20=C3=A1lbum=20pide=20cada=20c?=
  =?UTF-8?q?arta=20en=20su=20cat=C3=A1logo,=20no=20en=20el=20elegido=20en?=
  =?UTF-8?q?=20Cartas?=
 MIME-Version: 1.0
@@ -997,7 +997,7 @@ index f35b7d04..bc5da510 100644
 From 7c124f8ef9e9c4b968f622cf22086f5f87c50c6a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 00:02:52 +0000
-Subject: [PATCH 05/21] =?UTF-8?q?1615:=20=C2=AB+=20A=C3=B1adir=C2=BB=20cla?=
+Subject: [PATCH 05/22] =?UTF-8?q?1615:=20=C2=AB+=20A=C3=B1adir=C2=BB=20cla?=
  =?UTF-8?q?ro=20en=20los=20=C3=A1lbumes,=20tambi=C3=A9n=20para=20meter=20p?=
  =?UTF-8?q?romos=20en=20uno=20de=20set?=
 MIME-Version: 1.0
@@ -1123,7 +1123,7 @@ index bc5da510..860776fc 100644
 From 9770f774cf0a67b44b28dd072476b1b524a13836 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 22:24:20 +0000
-Subject: [PATCH 06/21] 1616: la app de Android e iPhone, la base (Capacitor)
+Subject: [PATCH 06/22] 1616: la app de Android e iPhone, la base (Capacitor)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -86381,7 +86381,7 @@ index f00ca058..1799f4d0 100644
 From b3927e19d1abcffa16c718368571cc1ca7af8306 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:27:35 +0000
-Subject: [PATCH 07/21] 1617: el modo app (fase 1)
+Subject: [PATCH 07/22] 1617: el modo app (fase 1)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -87963,7 +87963,7 @@ index 50efa1c4..545dafef 100644
 From d8ecb787d1bebbef9a895b60b21093a4578438a9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:48:38 +0000
-Subject: [PATCH 08/21] 1618: la web va dentro de la app, con actualizaciones
+Subject: [PATCH 08/22] 1618: la web va dentro de la app, con actualizaciones
  solas
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -89583,7 +89583,7 @@ index 6fbd9d3b..e59586d0 100644
 From 1b9a14866b0b20871250963ab618962d5031757c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:57:40 +0000
-Subject: [PATCH 09/21] =?UTF-8?q?1619:=20vibraci=C3=B3n=20del=20sistema=20?=
+Subject: [PATCH 09/22] =?UTF-8?q?1619:=20vibraci=C3=B3n=20del=20sistema=20?=
  =?UTF-8?q?y=20arreglos=20del=20modo=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -89754,7 +89754,7 @@ index 79d376f1..01ca3c2d 100644
 From 9fd84d1cb050cad8483a578d5dc36a818e9d5db0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:24:48 +0000
-Subject: [PATCH 10/21] 1620: la vista de PokeDoc en iOS y atajos del icono
+Subject: [PATCH 10/22] 1620: la vista de PokeDoc en iOS y atajos del icono
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -89996,7 +89996,7 @@ index f352e1e9..17a66201 100644
 From 6f300a29c3f695ab4ff4d3fca3a22dfaf0a787f0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:36:28 +0000
-Subject: [PATCH 11/21] 1621: si Android mata la vista web, la app se recupera
+Subject: [PATCH 11/22] 1621: si Android mata la vista web, la app se recupera
 
 Sin esto, cuando Android cierra el proceso que pinta la web se cerraba
 la app entera; ahora se vuelve a montar la pantalla.
@@ -90080,7 +90080,7 @@ index 2504f596..d2af2b11 100644
 From 640ef968f0a720a25af132f13c173256db242aa0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:38:03 +0000
-Subject: [PATCH 12/21] =?UTF-8?q?1622:=20aviso=20sin=20conexi=C3=B3n=20y?=
+Subject: [PATCH 12/22] =?UTF-8?q?1622:=20aviso=20sin=20conexi=C3=B3n=20y?=
  =?UTF-8?q?=20la=20versi=C3=B3n=20de=20la=20web=20en=20Ajustes=20de=20la?=
  =?UTF-8?q?=20app?=
 MIME-Version: 1.0
@@ -90265,7 +90265,7 @@ index bbdbf44f..76e4581c 100644
 From 2209cf4b398b70736ca8a08c2b4de9d91f6a0cd3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 07:40:07 +0000
-Subject: [PATCH 13/21] 1623: los cimientos de la app, repasados
+Subject: [PATCH 13/22] 1623: los cimientos de la app, repasados
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -91515,7 +91515,7 @@ index e59586d0..6669d01e 100644
 From 3fe6c00f9b77b517658add2376a7d250ec2f2da1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 07:50:59 +0000
-Subject: [PATCH 14/21] 1624: la app se mueve como una app
+Subject: [PATCH 14/22] 1624: la app se mueve como una app
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -93362,7 +93362,7 @@ index 545dafef..eb649c83 100644
 From 3705c76628eb9b6d54134203dcd54ebca4f92c18 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 08:01:50 +0000
-Subject: [PATCH 15/21] =?UTF-8?q?1625:=20el=20esc=C3=A1ner=20de=20cartas?=
+Subject: [PATCH 15/22] =?UTF-8?q?1625:=20el=20esc=C3=A1ner=20de=20cartas?=
  =?UTF-8?q?=20en=20la=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -94300,7 +94300,7 @@ index 00000000..dde66d98
 From 8a55a67231c62359a2f4c55808ef35810af25df0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 08:04:17 +0000
-Subject: [PATCH 16/21] =?UTF-8?q?1626:=20la=20red=20de=20la=20app,=20antes?=
+Subject: [PATCH 16/22] =?UTF-8?q?1626:=20la=20red=20de=20la=20app,=20antes?=
  =?UTF-8?q?=20que=20nada,=20y=20sin=20conexi=C3=B3n?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -95552,7 +95552,7 @@ index eb649c83..0fa4cd10 100644
 From c260ade9ffc27354306a99f6ae67e61d5bcb6603 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 08:16:52 +0000
-Subject: [PATCH 17/21] 1627: aPK de prueba 4
+Subject: [PATCH 17/22] 1627: aPK de prueba 4
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -95668,7 +95668,7 @@ index dd819f08..6c03a32a 100644
 From 09cb4a43597e4d9c4158503f4fd0a91861d92a4d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 12:05:47 +0000
-Subject: [PATCH 18/21] 1628: el marco de la app: cambiar de pantalla sin
+Subject: [PATCH 18/22] 1628: el marco de la app: cambiar de pantalla sin
  cargar
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -97250,7 +97250,7 @@ index 8eb2ed30..e5fde69c 100644
 From c3dcb28d666f1d3e4f48602bd1cbc894f89650be Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 12:42:02 +0000
-Subject: [PATCH 19/21] 1629: de borde a borde en cualquier Android
+Subject: [PATCH 19/22] 1629: de borde a borde en cualquier Android
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -97581,7 +97581,7 @@ index 7e320f95..11ed37ea 100644
 From dbca7dc50699cc4b73f25738136cacd4a791d2dc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:00:33 +0000
-Subject: [PATCH 20/21] =?UTF-8?q?1630:=20la=20cabecera=20de=20la=20app=20d?=
+Subject: [PATCH 20/22] =?UTF-8?q?1630:=20la=20cabecera=20de=20la=20app=20d?=
  =?UTF-8?q?ice=20d=C3=B3nde=20est=C3=A1s,=20y=20tres=20arreglos?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -97778,7 +97778,7 @@ index 11ed37ea..ae4b743f 100644
 From 9d7b15163829a3388588b5d70b82ec4056ccacfd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:37:12 +0000
-Subject: [PATCH 21/21] =?UTF-8?q?1631:=20m=C3=A1s=20app=20y=20menos=20web:?=
+Subject: [PATCH 21/22] =?UTF-8?q?1631:=20m=C3=A1s=20app=20y=20menos=20web:?=
  =?UTF-8?q?=20la=20base?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -98235,6 +98235,521 @@ index e5fde69c..40789c1a 100644
 +  cambia. Al tocar una página: si le pones un botón de crear o de cabecera, apúntalo en `PANTALLAS`
 +  (el de la app PULSA el de la página, no repite lo que hace); una página nueva que se lea o se juegue
 +  entera va a `app-completa` (app-temprano.js); y si es tuya (Avisos, Ajustes), a `NOMBRES`.
+-- 
+2.43.0
+
+
+From 60ecefb17411414e2b6b969de4b116dbc6b4d412 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 13:45:00 +0000
+Subject: [PATCH 22/22] =?UTF-8?q?1632:=20inicio,=20Colecci=C3=B3n=20y=20pe?=
+ =?UTF-8?q?rfil,=20en=20modo=20app?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                         |  14 +++
+ SCHEMA.md                           |   7 ++
+ app-nativa/android/app/build.gradle |   2 +-
+ css/app-nativa.css                  | 168 +++++++++++++++++++++++++++-
+ css/glosario.css                    |   2 +-
+ css/movil.css                       |   2 +-
+ js/app-nativa.js                    |   8 +-
+ js/app-pantallas.js                 | 120 ++++++++++++++++++--
+ js/barra-movil.js                   |   2 +-
+ js/mi-coleccion/panel.js            |   5 +
+ 10 files changed, 315 insertions(+), 15 deletions(-)
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 76ebc00f..36a123f5 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,20 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-23 (870) — PINGU-Claude (1632 — Inicio, Colección y perfil, en modo app)
++
++**Hecho**: Inicio, Colección y perfil en modo app. Inicio: «Hola, PINGU», lo que vale tu colección sin caja, las que
++más suben (las deja apuntadas el Panel al calcularlas, sin pedir nada más), la campana y lo de hoy en una lista. Una
++expansión: su nombre, la lupa y los tres puntos en la barra (dentro, apilar, la vista y seleccionar), y las cartas
++empiezan antes. Álbumes: las cuatro partes de Cartas con su nombre y «Nuevo álbum» en el botón redondo. Perfil: el
++banner hasta arriba, la barra flotando y la foto y el banner desde Editar. La ficha: «Tienes N» siempre a mano
++abajo. En toda la web: los filtros pegados ya no se meten debajo de la barra en un móvil con muesca.
++
++**Ficheros**: js/app-pantallas.js, js/app-nativa.js, js/barra-movil.js, js/mi-coleccion/panel.js, css/app-nativa.css,
++css/movil.css, css/glosario.css. Prueba: 1632.
++
++**Pendiente**: 1633 a 1636.
++
+ ## 2026-12-23 (869) — PINGU-Claude (1631 — Más app y menos web: la base)
+ 
+ **Hecho**: la base de «más app y menos web» (propuesta aprobada: «dale con todo lo recomendado»). En la
+diff --git a/SCHEMA.md b/SCHEMA.md
+index db4597e0..9f3e05e2 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55247,6 +55247,13 @@ jugadores con la migración 1438 en el PostgreSQL local.
+ - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
+   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
+ 
++## Tanda 1632 — Inicio, Colección y perfil, en modo app
++
++- `pd-app-suben` (localStorage): `{ de, en, cartas: [{ pct, ficha }] }`. Solo lo escribe la app, con tu colección; Inicio
++  lo enseña si `de` eres tú y tiene menos de 8 días. Se entera por `storage` cuando el Panel lo cambia en su pestaña.
++- `montarExpansion` MUDA los botones (#mcVistaVariantes, #mcAlbumVista, #mcMarcarAbrir y el menú), no los copia.
++- Con un MutationObserver de clases, `ponerClase`: `classList.add/remove` avisa aunque no cambie nada, y era un bucle.
++
+ ## Tanda 1631 — Más app y menos web: la base
+ 
+ - `PANTALLAS` (app-pantallas.js): por página, `crear`, `barra`, `lupa` y `fuera`. Se copian solo si el botón
+diff --git a/app-nativa/android/app/build.gradle b/app-nativa/android/app/build.gradle
+index fb1eef01..ccc5f4de 100644
+--- a/app-nativa/android/app/build.gradle
++++ b/app-nativa/android/app/build.gradle
+@@ -7,7 +7,7 @@ android {
+         applicationId "es.pokedoc.app"
+         minSdkVersion rootProject.ext.minSdkVersion
+         targetSdkVersion rootProject.ext.targetSdkVersion
+-        versionCode 7
++        versionCode 8
+         versionName "1.0"
+         // Los móviles de verdad y el emulador. Para un APK suelto, más pequeño, solo
+         // el del móvil: ./gradlew assembleDebug -Pabi=arm64-v8a
+diff --git a/css/app-nativa.css b/css/app-nativa.css
+index 5733c5d1..f78c58f1 100644
+--- a/css/app-nativa.css
++++ b/css/app-nativa.css
+@@ -410,7 +410,7 @@ html.en-app .nav-inner > .app-barra-boton { order: 2; }
+ html.en-app .nav-inner > .bm-pastilla { order: 3; }
+ html.en-app .nav-inner > .nav-right { order: 4; }
+ html.en-app .nav-inner > .app-barra-boton:not(.app-barra-boton ~ .app-barra-boton) { margin-left: auto; }
+-html.en-app .nav-inner:has(> .app-barra-boton) > .bm-pastilla { margin-left: 0; }
++html.en-app .nav-inner:has(> .app-barra-boton:not(.app-lupa-set)) > .bm-pastilla { margin-left: 0; }
+ .app-barra-boton {
+   flex: 0 0 auto;
+   display: grid;
+@@ -466,3 +466,169 @@ html.app-completa.con-barra-movil body {
+ }
+ html.app-completa.con-barra-movil:not(.bm-escondidas) #temaResponder { bottom: 0; padding-bottom: calc(var(--seguro-abajo) + var(--e-sm)); }
+ html.app-completa.con-barra-movil .tema-nuevos { bottom: calc(88px + var(--seguro-abajo)); }
++
++/* ══ 1632: Inicio, Colección y perfil ══ */
++.app-barra-boton.con-punto { position: relative; }
++.app-barra-boton.con-punto::after {
++  position: absolute;
++  top: 9px;
++  right: 10px;
++  width: 9px;
++  height: 9px;
++  border: 2px solid var(--bg);
++  border-radius: 50%;
++  background: var(--danger-solid);
++  content: '';
++  box-sizing: content-box;
++}
++/* Las pestañas de solo iconos (Cartas, Mazos, Partidas), con su nombre. */
++html.en-app .seg.seg-iconos { overflow-x: auto; scrollbar-width: none; }
++html.en-app .seg-iconos .seg-ico { display: none; }
++html.en-app .seg-iconos .seg-btn { flex: 1 0 auto; padding-inline: 11px; }
++html.en-app .seg-iconos .seg-btn:not(.activa, [aria-pressed='true'], [aria-current='page']) .seg-txt {
++  position: static;
++  width: auto;
++  height: auto;
++  overflow: visible;
++  clip-path: none;
++}
++
++/* Inicio: lo tuyo sin caja, y lo de hoy en una lista. */
++html.en-app #banda {
++  padding: 0;
++  border: 0;
++  background: none;
++  box-shadow: none;
++}
++html.en-app #banda::before, html.en-app #banda::after { content: none; }
++html.en-app #bienvenida:has(strong) { display: none; }
++html.en-app #bienvenidaSeccion:has(.hoy-valor) { margin-top: -6px; padding-top: 0; }
++html.en-app :is(#bienvenidaSeccion, #banda, #hoyPortada) { min-height: 0; }
++html.en-app .hoy-rejilla { display: block; }
++html.en-app .hoy-valor {
++  display: grid;
++  grid-template-columns: minmax(0, 1fr) 118px;
++  min-height: 0;
++  padding: 0 2px;
++  border: 0 !important;
++  background: none !important;
++  box-shadow: none;
++}
++html.en-app .hoy-valor b { font-size: 40px; }
++html.en-app .hoy-valor small { font: 500 15px/1.4 var(--font-body, inherit); letter-spacing: 0; text-transform: none; }
++html.en-app .hoy-valor::before, html.en-app .hoy-ficha::before { content: none; }
++.app-suben { display: flex; gap: 10px; margin: 14px calc(var(--e-md) * -1) 4px; padding-inline: var(--e-md); overflow-x: auto; scrollbar-width: none; }
++.app-suben .mc-vistazo-ficha { flex: 0 0 102px; }
++.app-suben .mc-vistazo-carta { display: block; }
++.app-suben img { display: block; width: 100%; height: auto; border-radius: 4.6% / 3.4%; }
++.app-suben b { display: block; margin-top: 6px; color: var(--success); font-size: 14px; text-align: center; }
++.app-suben small { display: none; }
++html.en-app .hoy-ficha {
++  display: grid;
++  grid-template-columns: 44px minmax(0, 1fr) 18px;
++  grid-template-rows: auto auto;
++  align-items: center;
++  column-gap: 14px;
++  min-height: 68px;
++  padding: 10px 2px;
++  border: 0 !important;
++  border-radius: 0;
++  background: none !important;
++  box-shadow: none;
++}
++html.en-app .hoy-ficha + .hoy-ficha { border-top: 1px solid var(--border) !important; }
++html.en-app .hoy-ficha > :is(.hoy-ficha-icono, .hoy-retos-anillo) { grid-row: 1 / 3; width: 44px; height: 44px; margin: 0; }
++html.en-app .hoy-ficha > b { align-self: end; margin: 0; color: var(--text); font: 600 16px/1.3 var(--font-body, inherit); }
++html.en-app .hoy-ficha > span:not(.hoy-ficha-icono, .hoy-retos-anillo) { grid-column: 2; align-self: start; margin: 0; color: var(--text-mid); font-size: 14px; }
++html.en-app .hoy-ficha::after {
++  grid-row: 1 / 3;
++  grid-column: 3;
++  width: 8px;
++  height: 8px;
++  border: solid var(--text-dim);
++  border-width: 2px 2px 0 0;
++  content: '';
++  transform: rotate(45deg);
++}
++html.en-app .hoy-barra { display: none; }
++
++/* Una expansión abierta. */
++.app-lupa-set, html.en-app:not(.mc-set-abierta) .app-lupa-set { display: none; }
++html.en-app.mc-set-abierta .app-lupa-set { display: grid; order: 2; }
++html.en-app.mc-set-abierta .bm-cab-compartir { display: none; }
++html.en-app.mc-set-abierta .mc-album-barra { display: none; }
++html.en-app .nav-inner > #mcAlbumMenu { display: none; order: 3; position: relative; }
++html.en-app.mc-set-abierta .nav-inner > #mcAlbumMenu { display: block; }
++html.en-app #mcAlbumMenu > summary { width: 44px; height: 44px; border: 0; background: none; color: var(--text); }
++html.en-app #mcAlbumMenu > .mc-menu { right: 0; left: auto; max-height: 76vh; overflow-y: auto; }
++html.en-app.mc-set-abierta #mcArchivadorZona { display: flex; flex-direction: column; }
++html.en-app.mc-set-abierta #mcAlbumProgreso { order: -1; margin: 0 0 10px; }
++html.en-app.mc-set-abierta:not(.app-buscando) .mc-album-busca .mc-buscador { display: none; }
++html.en-app.mc-set-abierta .mc-fila-raya { display: none; }
++html.en-app .app-en-menu {
++  display: flex !important;
++  align-items: center;
++  gap: 12px;
++  width: 100%;
++  min-height: 44px;
++  padding: 0 14px;
++  border: 0 !important;
++  background: none !important;
++  color: var(--text) !important;
++  font: 500 15px/1.2 var(--font-body, inherit);
++  text-align: left;
++}
++html.en-app .app-en-menu .mc-chip-texto { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
++html.en-app .app-en-menu.activo::after, html.en-app .app-en-menu[aria-pressed='true']::after { position: static; width: auto; height: auto; margin-left: auto; background: none; color: var(--acento); content: '✓'; }
++
++/* Álbumes. */
++html.en-app #mcAlbumesCab { display: none; }
++html.en-app.app-con-crear .app-escanear { display: none; }
++html.en-app.app-con-crear:has(.mc-pestanias) .app-crear { bottom: calc(var(--seguro-abajo) + 132px); }
++
++/* La ficha: «Tienes N» y añadir, siempre a mano abajo. */
++@media (max-width: 760px) {
++  html.en-app .mc-editor .mc-ficha-acciones {
++    position: sticky;
++    z-index: 4;
++    bottom: calc(var(--seguro-abajo, 0px) + 10px);
++    box-shadow: 0 12px 30px rgb(0 0 0 / 40%);
++  }
++}
++
++/* Un perfil: el banner llega hasta arriba y la barra flota encima. */
++html.en-app.app-flota .navbar { background: none; border-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
++html.en-app.app-flota .navbar :is(.bm-cab-volver, .bm-cab-compartir, .app-barra-boton) {
++  background: color-mix(in srgb, var(--bg) 62%, transparent);
++  color: var(--text);
++}
++html.en-app.app-flota .navbar .app-barra-boton { margin-left: 8px; }
++html.en-app.app-flota .bm-cab-titulo { visibility: hidden; }
++html.en-app.app-flota.app-barra-llena .navbar {
++  background: color-mix(in srgb, var(--bg) 86%, transparent);
++  -webkit-backdrop-filter: blur(20px) saturate(1.6);
++  backdrop-filter: blur(20px) saturate(1.6);
++}
++html.en-app.app-flota.app-barra-llena .bm-cab-titulo { visibility: visible; }
++html.en-app.app-flota #contenido#contenido { margin-top: calc(-69px - var(--sa-top, env(safe-area-inset-top, 0px))); padding-top: 0; }
++html.en-app .perfil-rejilla > .perfil-pestanas { top: calc(66px + var(--sa-top, env(safe-area-inset-top, 0px))); }
++html.en-app.app-flota .profile-hero-banner {
++  height: calc(var(--sa-top, env(safe-area-inset-top, 0px)) + 140px);
++  border-radius: 0;
++}
++html.en-app.app-flota .profile-hero { margin-top: 0; }
++html.en-app.app-flota :is(#btnEditBanner, #btnEditAvatar) { display: none; }
++html.en-app.app-flota .profile-hero-avatar-wrap { margin-top: -58px; }
++html.en-app.app-flota .profile-hero-avatar { width: 100px; height: 100px; font-size: 40px; }
++html.en-app.app-flota .perfil-nombre h1 { font-size: 26px; }
++html.en-app.app-flota .pest-ic { display: none; }
++html.en-app.app-flota .perfil-pestanas .tab-btn { min-height: 46px; font-size: 15px; font-weight: 600; }
++.app-editar-fotos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
++/* Cambios, en una línea: las cifras primero y luego cómo te va. */
++html.en-app .perfil-trueque { display: flex; flex-direction: column; gap: 4px; padding: 0; border: 0; background: none; box-shadow: none; }
++html.en-app .pt-cab, html.en-app .pt-rep > .pt-accion { display: none; }
++html.en-app .pt-dabusca { display: flex; order: -1; }
++html.en-app .pt-cifra { flex: 1; display: grid; justify-items: center; gap: 0; padding: 8px 2px; border: 0; background: none; }
++html.en-app .pt-cifra b { font-size: 24px; }
++html.en-app .pt-cifra small { font-size: 14px; }
++html.en-app .pt-rep { padding: 0; border: 0; background: none; }
+diff --git a/css/glosario.css b/css/glosario.css
+index 760aae6c..28b8333a 100644
+--- a/css/glosario.css
++++ b/css/glosario.css
+@@ -164,7 +164,7 @@
+ .glosario-letra:first-child { margin-top: 0; }
+ .glosario-letras a.glosario-letra-actual { background: var(--acento); color: var(--acento-texto); }
+ @media (max-width: 900px) {
+-  .glosario-mandos { top: 70px; } /* la barra del móvil mide 70 (1170b: a 60 se metía debajo) */
++  .glosario-mandos { top: calc(70px + var(--sa-top, env(safe-area-inset-top, 0px))); } /* la barra del móvil mide 70 (1170b: a 60 se metía debajo) */
+   .glosario-letras a { min-width: 28px; min-height: 28px; }
+   .glosario-termino h3 { font-size: var(--t-md); }
+   .glosario-termino { padding: var(--e-sm) 0; }
+diff --git a/css/movil.css b/css/movil.css
+index 1caa7a2a..68d086d4 100644
+--- a/css/movil.css
++++ b/css/movil.css
+@@ -308,7 +308,7 @@
+   :is(.av-chips, .com-chips, .nv-filtros) {
+     position: sticky;
+     z-index: 3;
+-    top: 70px;
++    top: calc(70px + var(--sa-top, env(safe-area-inset-top, 0px)));
+     margin-inline: calc(var(--e-xl) * -1);
+     padding: var(--e-sm) var(--e-xl);
+     background: var(--bg);
+diff --git a/js/app-nativa.js b/js/app-nativa.js
+index 2b9a497f..ac2b0150 100644
+--- a/js/app-nativa.js
++++ b/js/app-nativa.js
+@@ -244,7 +244,11 @@ function montarBarraDeArriba(win) {
+ // si se había llegado desde ahí. Sin burbuja, el de la sección.
+ export function tituloDeSeccion(doc = document) {
+   const parte = doc.querySelector('.bm-burbuja [aria-current="page"], .mc-pestanias .mc-pestania.activa, .mc-pestanias [aria-current="page"]')
+-  const suyo = (parte?.getAttribute('title') || parte?.textContent || '').replace(/\s+/g, ' ').trim()
++  // Una pestaña de Mi colección lleva dos rótulos (el largo del PC y el corto): el corto.
++  const rotulo = parte?.querySelector('.mc-texto-corto, .bm-texto') || parte?.querySelector('span')
++  const suyo = (parte?.getAttribute('title') || rotulo?.textContent || parte?.textContent || '').replace(/\s+/g, ' ').trim()
++  // En Inicio, tu nombre: «Buenos días, PINGU» se queda en «Hola, PINGU» (1632).
++  if (suyo === 'Inicio') { const tu = doc.querySelector('.bienvenida strong')?.textContent.split(', ')[1]; if (tu) return `Hola, ${tu.trim()}` }
+   if (suyo) return suyo
+   const marcada = doc.querySelector('.bm > a[aria-current="page"]')
+   return (marcada?.querySelector('.bm-texto, span')?.textContent || marcada?.textContent || '').replace(/\s+/g, ' ').trim()
+@@ -280,7 +284,7 @@ function montarTituloGrande(win) {
+         el = dentro
+       }
+       const x = el ? Math.round(el.getBoundingClientRect().left - grande.getBoundingClientRect().left) : -1
+-      if (x >= 0 && x <= 40) grande.style.paddingLeft = `${x}px`
++      if (x >= 0 && x <= 24) grande.style.paddingLeft = `${x}px`
+     }
+     win.requestAnimationFrame(alinear)
+     win.setTimeout(alinear, 900)
+diff --git a/js/app-pantallas.js b/js/app-pantallas.js
+index 40842ee2..35b5d0e4 100644
+--- a/js/app-pantallas.js
++++ b/js/app-pantallas.js
+@@ -20,6 +20,9 @@ export const PANTALLAS = {
+   mazos: { crear: { sel: '.mz-cabecera a.btn-primary', icono: 'plus' }, barra: [{ sel: '#mzImportar', icono: 'upload' }] },
+   torneos: { crear: { sel: '#btnNuevoTorneo', icono: 'plus' } },
+   avisos: { barra: [{ sel: '#avLeerTodo', texto: 'Leído todo' }] },
++  perfil: { barra: [{ ir: '/ajustes', icono: 'settings', nombre: 'Ajustes' }], fuera: '#btnCompartirPerfil' },
++  index: { barra: [{ ir: '/avisos', icono: 'bell', nombre: 'Avisos', punto: '#navBellBadge' }] },
++  'mi-coleccion': { crear: { sel: '#mcAlbNuevoArriba', icono: 'plus' } },
+   mensajes: { barra: [{ sel: '.msg-nueva', icono: 'edit' }] },
+ }
+ // El nombre que va en la barra donde la web pone de dónde vienes.
+@@ -29,6 +32,8 @@ export const NOMBRES = { buscar: 'Buscar', mensajes: 'Mensajes', avisos: 'Avisos
+ function sirve(el) {
+   return Boolean(el) && !el.closest('[hidden], .hidden') && !el.disabled
+ }
++// Tocar una clase, aunque ya esté, despierta a quien vigila: solo si hace falta.
++const ponerClase = (el, c, si = true) => { if (el.classList.contains(c) !== si) el.classList.toggle(c, si) }
+ const nombreDe = (el) => (el.getAttribute('aria-label') || el.textContent || '').replace(/\s+/g, ' ').trim()
+ 
+ export function montarPantalla(win) {
+@@ -45,10 +50,27 @@ export function montarPantalla(win) {
+     if (o) o.click()
+   }
+   const copiar = (d, clase) => {
++    // Uno que solo lleva a otra pantalla (la campana, Ajustes).
++    if (d.ir) {
++      if (puestos.has(d.ir) || !inner || !derecha) return
++      const a = doc.createElement('a')
++      a.href = d.ir
++      a.className = clase
++      a.setAttribute('aria-label', d.nombre)
++      a.innerHTML = icons[d.icono]?.(23) || ''
++      puestos.set(d.ir, a)
++      inner.insertBefore(a, inner.querySelector(':scope > .bm-pastilla') || derecha)
++      if (d.punto) {
++        const mirar = () => { const n = doc.querySelector(d.punto); a.classList.toggle('con-punto', Boolean(n) && !n.classList.contains('hidden')) }
++        new win.MutationObserver(mirar).observe(derecha, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'], characterData: true })
++        mirar()
++      }
++      return
++    }
+     const o = [...doc.querySelectorAll(d.sel)].find(sirve)
+     const p = puestos.get(d.sel)
+-    if (!o) { if (p) { p.remove(); puestos.delete(d.sel); if (clase === 'app-crear') raiz.classList.remove('app-con-crear') } return }
+-    o.classList.add('app-mudado')
++    if (!o) { if (p) { p.remove(); puestos.delete(d.sel); if (clase === 'app-crear') ponerClase(raiz, 'app-con-crear', false) } return }
++    ponerClase(o, 'app-mudado')
+     if (p) return
+     const b = doc.createElement('button')
+     b.type = 'button'
+@@ -58,12 +80,12 @@ export function montarPantalla(win) {
+     if (d.texto) b.classList.add('app-barra-texto')
+     b.addEventListener('click', pulsar(d.sel))
+     puestos.set(d.sel, b)
+-    if (clase === 'app-crear') { doc.body.append(b); raiz.classList.add('app-con-crear') } else if (inner && derecha) inner.insertBefore(b, inner.querySelector(':scope > .bm-pastilla') || derecha)
++    if (clase === 'app-crear') { doc.body.append(b); ponerClase(raiz, 'app-con-crear') } else if (inner && derecha) inner.insertBefore(b, inner.querySelector(':scope > .bm-pastilla') || derecha)
+   }
+   const poner = () => {
+     if (que.crear) copiar(que.crear, 'app-crear')
+     for (const d of que.barra || []) copiar(d, 'app-barra-boton')
+-    for (const s of [que.lupa, que.fuera]) if (s) doc.querySelectorAll(s).forEach((x) => x.classList.add('app-mudado'))
++    for (const s of [que.lupa, que.fuera]) if (s) doc.querySelectorAll(s).forEach((x) => ponerClase(x, 'app-mudado'))
+   }
+   if (que.crear || que.barra || que.fuera) {
+     poner()
+@@ -91,12 +113,94 @@ export function montarPantalla(win) {
+     const c = cab()
+     if (!c) return
+     const h1 = [...doc.querySelectorAll('main h1')].map((h) => h.textContent.replace(/\s+/g, ' ').trim()).find(Boolean)
+-    const n = NOMBRES[clave] || (clave === 'foro' ? h1 : '')
++    const n = NOMBRES[clave] || (clave === 'foro' || clave === 'usuario' ? h1 : raiz.classList.contains('mc-set-abierta') ? doc.getElementById('mcAlbumTitulo')?.textContent.trim() : '')
++    if (!n && c.dataset.nombre && !NOMBRES[clave]) { delete c.dataset.nombre; c.classList.remove('app-nombrada') }
+     if (n && c.dataset.nombre !== n) { c.dataset.nombre = n; c.classList.add('app-nombrada') }
+     // «Compartir» unos ajustes o tus mensajes no es nada.
+-    if (NOMBRES[clave]) raiz.classList.add('app-sin-compartir')
+-    if (n) for (const h of doc.querySelectorAll('main :is(h1, h2.msg-titulo)')) h.classList.toggle('app-h1-repetido', repiteElTitulo(h.textContent, n))
++    if (NOMBRES[clave]) ponerClase(raiz, 'app-sin-compartir')
++    if (n && clave !== 'usuario') for (const h of doc.querySelectorAll('main h1')) ponerClase(h, 'app-h1-repetido', repiteElTitulo(h.textContent, n))
+   }
++  // Una expansión abierta (1632): su nombre, la lupa y los tres puntos en la barra.
++  if (doc.getElementById('mcArchivadorZona')) montarExpansion(win, nombrar)
++  if (clave === 'index') montarInicio(win)
++  if (clave === 'perfil') montarPerfil(win)
++  if (['perfil', 'usuario'].includes(clave)) raiz.classList.add('app-flota')
+   nombrar()
+-  if (clave === 'foro' || NOMBRES[clave]) new win.MutationObserver(nombrar).observe(doc.querySelector('main') || doc.body, { childList: true, subtree: true, characterData: true })
++  if (['foro', 'usuario'].includes(clave) || NOMBRES[clave]) new win.MutationObserver(nombrar).observe(doc.querySelector('main') || doc.body, { childList: true, subtree: true, characterData: true })
++}
++
++// UNA EXPANSIÓN (1632): el buscador sale al tocar la lupa y «Seleccionar», la vista y
++// apilar viven en los tres puntos. Se mudan los botones de verdad, no copias.
++function montarExpansion(win, nombrar) {
++  const doc = win.document
++  const raiz = doc.documentElement
++  const inner = doc.querySelector('.nav-inner')
++  const menu = doc.querySelector('#mcAlbumMenu .mc-menu')
++  if (!inner || !menu) return
++  const lupa = doc.createElement('button')
++  lupa.type = 'button'
++  lupa.className = 'app-barra-boton app-lupa-set'
++  lupa.setAttribute('aria-label', 'Buscar en la expansión')
++  lupa.innerHTML = icons.search(22)
++  lupa.addEventListener('click', () => {
++    const abre = raiz.classList.toggle('app-buscando')
++    const campo = doc.getElementById('mcAlbumBuscar')
++    if (abre) campo?.focus()
++    else if (campo?.value) { campo.value = ''; campo.dispatchEvent(new win.Event('input', { bubbles: true })) }
++  })
++  inner.append(lupa, menu.parentElement)
++  for (const id of ['mcVistaVariantes', 'mcAlbumVista', 'mcMarcarAbrir']) {
++    const b = doc.getElementById(id)
++    if (b) { b.classList.add('app-en-menu'); menu.append(b) }
++  }
++  menu.addEventListener('click', (e) => { if (e.target.closest('.app-en-menu')) menu.parentElement.open = false })
++  new win.MutationObserver(() => { nombrar(); if (!raiz.classList.contains('mc-set-abierta')) ponerClase(raiz, 'app-buscando', false) }).observe(raiz, { attributes: true, attributeFilter: ['class'] })
++  new win.MutationObserver(nombrar).observe(doc.querySelector('.mc-album-nombre') || menu, { childList: true, subtree: true, characterData: true })
++}
++
++// INICIO (1632): debajo de lo que vale tu colección, las que más han subido esta semana.
++// Las deja apuntadas el Panel (panel.js) al calcularlas; sin ellas, la tira no sale.
++async function montarInicio(win) {
++  const doc = win.document
++  const { getSession } = await import('./app.js')
++  const yo = (await getSession().catch(() => null))?.user?.id
++  if (!yo) return
++  const poner = () => {
++    let d = null
++    try { d = JSON.parse(win.localStorage.getItem('pd-app-suben') || 'null') } catch {}
++    const valor = doc.querySelector('.hoy-valor')
++    if (!valor || !d || d.de !== yo || !d.cartas?.length || Date.now() - d.en > 8 * 864e5) return Boolean(valor)
++    let t = doc.querySelector('.app-suben')
++    if (!t) { t = doc.createElement('div'); t.className = 'app-suben'; t.setAttribute('aria-label', 'Las que más suben esta semana'); valor.after(t) }
++    if (t.dataset.en === String(d.en)) return true
++    t.dataset.en = d.en
++    t.innerHTML = d.cartas.map((c) => c.ficha).join('')
++    t.querySelectorAll('.mc-vistazo-ficha').forEach((f, i) => { f.querySelector('b').textContent = `+${Number(d.cartas[i].pct) || 0} %` })
++    return true
++  }
++  win.addEventListener('storage', (e) => { if (e.key === 'pd-app-suben') poner() })
++  if (!poner()) { const ob = new win.MutationObserver(() => { if (poner()) ob.disconnect() }); ob.observe(doc.querySelector('main') || doc.body, { childList: true, subtree: true }) }
++}
++
++// TU PERFIL (1632): el banner y la foto se cambian desde «Editar», no con dos botones
++// encima. Pulsan los de siempre, que siguen en la página sin verse.
++function montarPerfil(win) {
++  const doc = win.document
++  doc.getElementById('btnEditProfile')?.addEventListener('click', () => win.setTimeout(() => {
++    const caja = doc.getElementById('profileModalContent')
++    if (!caja || caja.querySelector('.app-editar-fotos')) return
++    const f = doc.createElement('div')
++    f.className = 'app-editar-fotos'
++    for (const [id, texto] of [['btnEditAvatar', 'Cambiar foto'], ['btnEditBanner', 'Cambiar banner']]) {
++      const o = doc.getElementById(id)
++      if (!o) continue
++      const b = doc.createElement('button')
++      b.type = 'button'
++      b.className = 'btn-secondary'
++      b.innerHTML = `${icons.image?.(17) || ''}${texto}`
++      b.addEventListener('click', () => o.click())
++      f.append(b)
++    }
++    caja.prepend(f)
++  }, 60))
+ }
+diff --git a/js/barra-movil.js b/js/barra-movil.js
+index da5b644d..9289f6b7 100644
+--- a/js/barra-movil.js
++++ b/js/barra-movil.js
+@@ -578,7 +578,7 @@ export function montarBarraMovil({ conSesion = false, doc = document, clave = cl
+   // generador; sin él (una página vieja en caché), lo mismo que decide él.
+   // En la app (1631), también lo tuyo (Avisos, Ajustes) y una sala del foro: la barra
+   // lleva su nombre y por dónde volver.
+-  const deLaApp = doc.documentElement.classList.contains('en-app') && (['avisos', 'ajustes'].includes(clave) || /^\/foro\/[^/]+/.test(window.location.pathname))
++  const deLaApp = doc.documentElement.classList.contains('en-app') && (['avisos', 'ajustes', 'perfil'].includes(clave) || /^\/foro\/[^/]+/.test(window.location.pathname))
+   const esDetalle = detalle ?? (doc.documentElement.hasAttribute('data-detalle') || deLaApp || Boolean(seccion && !enLista && clave !== 'index'))
+   if (esDetalle) montarCabeceraDetalle({ doc, win: window, seccion, conSesion })
+   // Instalar en la pantalla de inicio (A1) y, ya instalada —sin barra del
+diff --git a/js/mi-coleccion/panel.js b/js/mi-coleccion/panel.js
+index 1f5c4963..de685bbe 100644
+--- a/js/mi-coleccion/panel.js
++++ b/js/mi-coleccion/panel.js
+@@ -506,6 +506,11 @@ async function pintarMovidas(version) {
+         etiqueta: `${ctx.nombreDe(c)}: ${pct} esta semana, de ${euros(m.antes)} a ${euros(m.ahora)}`,
+       })
+     }
++    // En la app, Inicio enseña las que más suben (1632): se le dejan aquí, que ya
++    // están calculadas, en vez de pedir tu colección entera otra vez.
++    if (document.documentElement.classList.contains('en-app') && ctx.esMia && ctx.sesion) {
++      try { localStorage.setItem('pd-app-suben', JSON.stringify({ de: ctx.sesion.user.id, en: Date.now(), cartas: suben.filter((m) => m.pct > 0).slice(0, 6).map((m) => ({ pct: Math.round(m.pct), ficha: fichaDeTiraHtml({ carta: m.carta, nombre: ctx.nombreDe(m.carta), clase: 'sube', dato: '', cambio: '', etiqueta: '' }) })) })) } catch {}
++    }
+     // Y «Ver todas» abre MOVIMIENTOS (1171), la lista entera por periodo.
+     movidasHtml = vistazoHtml('Movimientos', 'movimientos', `<div class="mc-vistazo-cartas mc-movidas-tira">${masMovidas.map(ficha).join('')}</div>`)
+       .replace('<section class="mc-vistazo">', '<section class="mc-vistazo" id="mcMovidas">')
 -- 
 2.43.0
 
