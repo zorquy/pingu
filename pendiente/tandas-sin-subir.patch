@@ -1,7 +1,7 @@
 From 2d4aefd0bf133c52cc6bc6ffe3a6b371a675663f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 19:15:28 +0000
-Subject: [PATCH 01/35] 1611: la XP de varios logros a la vez se manda a trozos
+Subject: [PATCH 01/36] 1611: la XP de varios logros a la vez se manda a trozos
  de 500
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -98,7 +98,7 @@ index b54ec4e3..fbcfa9ba 100644
 From aab409735e64fcffd85386a196874d87ba2b69cf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 19:30:40 +0000
-Subject: [PATCH 02/35] 1612: borrar la cuenta en el momento desde Ajustes y
+Subject: [PATCH 02/36] 1612: borrar la cuenta en el momento desde Ajustes y
  desde /admin
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -475,7 +475,7 @@ index 00000000..b8d9abc7
 From 6f863cd37410d6b7c954f0c8acd73b0083913add Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 23:01:47 +0000
-Subject: [PATCH 03/35] =?UTF-8?q?1613:=20la=20carta=20siempre=20en=20su=20?=
+Subject: [PATCH 03/36] =?UTF-8?q?1613:=20la=20carta=20siempre=20en=20su=20?=
  =?UTF-8?q?pop-up=20y=20la=20b=C3=BAsqueda=20parecida=20(pg=5Ftrgm)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -825,7 +825,7 @@ index 00000000..4304370d
 From 36355ada2fb59491350403d4977ea2dc77ac10d8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 23:55:10 +0000
-Subject: [PATCH 04/35] =?UTF-8?q?1614:=20el=20=C3=A1lbum=20pide=20cada=20c?=
+Subject: [PATCH 04/36] =?UTF-8?q?1614:=20el=20=C3=A1lbum=20pide=20cada=20c?=
  =?UTF-8?q?arta=20en=20su=20cat=C3=A1logo,=20no=20en=20el=20elegido=20en?=
  =?UTF-8?q?=20Cartas?=
 MIME-Version: 1.0
@@ -997,7 +997,7 @@ index f35b7d04..bc5da510 100644
 From 7c124f8ef9e9c4b968f622cf22086f5f87c50c6a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 00:02:52 +0000
-Subject: [PATCH 05/35] =?UTF-8?q?1615:=20=C2=AB+=20A=C3=B1adir=C2=BB=20cla?=
+Subject: [PATCH 05/36] =?UTF-8?q?1615:=20=C2=AB+=20A=C3=B1adir=C2=BB=20cla?=
  =?UTF-8?q?ro=20en=20los=20=C3=A1lbumes,=20tambi=C3=A9n=20para=20meter=20p?=
  =?UTF-8?q?romos=20en=20uno=20de=20set?=
 MIME-Version: 1.0
@@ -1123,7 +1123,7 @@ index bc5da510..860776fc 100644
 From 9770f774cf0a67b44b28dd072476b1b524a13836 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 22:24:20 +0000
-Subject: [PATCH 06/35] 1616: la app de Android e iPhone, la base (Capacitor)
+Subject: [PATCH 06/36] 1616: la app de Android e iPhone, la base (Capacitor)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -86381,7 +86381,7 @@ index f00ca058..1799f4d0 100644
 From b3927e19d1abcffa16c718368571cc1ca7af8306 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:27:35 +0000
-Subject: [PATCH 07/35] 1617: el modo app (fase 1)
+Subject: [PATCH 07/36] 1617: el modo app (fase 1)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -87963,7 +87963,7 @@ index 50efa1c4..545dafef 100644
 From d8ecb787d1bebbef9a895b60b21093a4578438a9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:48:38 +0000
-Subject: [PATCH 08/35] 1618: la web va dentro de la app, con actualizaciones
+Subject: [PATCH 08/36] 1618: la web va dentro de la app, con actualizaciones
  solas
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -89583,7 +89583,7 @@ index 6fbd9d3b..e59586d0 100644
 From 1b9a14866b0b20871250963ab618962d5031757c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:57:40 +0000
-Subject: [PATCH 09/35] =?UTF-8?q?1619:=20vibraci=C3=B3n=20del=20sistema=20?=
+Subject: [PATCH 09/36] =?UTF-8?q?1619:=20vibraci=C3=B3n=20del=20sistema=20?=
  =?UTF-8?q?y=20arreglos=20del=20modo=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -89754,7 +89754,7 @@ index 79d376f1..01ca3c2d 100644
 From 9fd84d1cb050cad8483a578d5dc36a818e9d5db0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:24:48 +0000
-Subject: [PATCH 10/35] 1620: la vista de PokeDoc en iOS y atajos del icono
+Subject: [PATCH 10/36] 1620: la vista de PokeDoc en iOS y atajos del icono
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -89996,7 +89996,7 @@ index f352e1e9..17a66201 100644
 From 6f300a29c3f695ab4ff4d3fca3a22dfaf0a787f0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:36:28 +0000
-Subject: [PATCH 11/35] 1621: si Android mata la vista web, la app se recupera
+Subject: [PATCH 11/36] 1621: si Android mata la vista web, la app se recupera
 
 Sin esto, cuando Android cierra el proceso que pinta la web se cerraba
 la app entera; ahora se vuelve a montar la pantalla.
@@ -90080,7 +90080,7 @@ index 2504f596..d2af2b11 100644
 From 640ef968f0a720a25af132f13c173256db242aa0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:38:03 +0000
-Subject: [PATCH 12/35] =?UTF-8?q?1622:=20aviso=20sin=20conexi=C3=B3n=20y?=
+Subject: [PATCH 12/36] =?UTF-8?q?1622:=20aviso=20sin=20conexi=C3=B3n=20y?=
  =?UTF-8?q?=20la=20versi=C3=B3n=20de=20la=20web=20en=20Ajustes=20de=20la?=
  =?UTF-8?q?=20app?=
 MIME-Version: 1.0
@@ -90265,7 +90265,7 @@ index bbdbf44f..76e4581c 100644
 From 2209cf4b398b70736ca8a08c2b4de9d91f6a0cd3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 07:40:07 +0000
-Subject: [PATCH 13/35] 1623: los cimientos de la app, repasados
+Subject: [PATCH 13/36] 1623: los cimientos de la app, repasados
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -91515,7 +91515,7 @@ index e59586d0..6669d01e 100644
 From 3fe6c00f9b77b517658add2376a7d250ec2f2da1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 07:50:59 +0000
-Subject: [PATCH 14/35] 1624: la app se mueve como una app
+Subject: [PATCH 14/36] 1624: la app se mueve como una app
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -93362,7 +93362,7 @@ index 545dafef..eb649c83 100644
 From 3705c76628eb9b6d54134203dcd54ebca4f92c18 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 08:01:50 +0000
-Subject: [PATCH 15/35] =?UTF-8?q?1625:=20el=20esc=C3=A1ner=20de=20cartas?=
+Subject: [PATCH 15/36] =?UTF-8?q?1625:=20el=20esc=C3=A1ner=20de=20cartas?=
  =?UTF-8?q?=20en=20la=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -94300,7 +94300,7 @@ index 00000000..dde66d98
 From 8a55a67231c62359a2f4c55808ef35810af25df0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 08:04:17 +0000
-Subject: [PATCH 16/35] =?UTF-8?q?1626:=20la=20red=20de=20la=20app,=20antes?=
+Subject: [PATCH 16/36] =?UTF-8?q?1626:=20la=20red=20de=20la=20app,=20antes?=
  =?UTF-8?q?=20que=20nada,=20y=20sin=20conexi=C3=B3n?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -95552,7 +95552,7 @@ index eb649c83..0fa4cd10 100644
 From c260ade9ffc27354306a99f6ae67e61d5bcb6603 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 08:16:52 +0000
-Subject: [PATCH 17/35] 1627: aPK de prueba 4
+Subject: [PATCH 17/36] 1627: aPK de prueba 4
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -95668,7 +95668,7 @@ index dd819f08..6c03a32a 100644
 From 09cb4a43597e4d9c4158503f4fd0a91861d92a4d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 12:05:47 +0000
-Subject: [PATCH 18/35] 1628: el marco de la app: cambiar de pantalla sin
+Subject: [PATCH 18/36] 1628: el marco de la app: cambiar de pantalla sin
  cargar
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -97250,7 +97250,7 @@ index 8eb2ed30..e5fde69c 100644
 From c3dcb28d666f1d3e4f48602bd1cbc894f89650be Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 12:42:02 +0000
-Subject: [PATCH 19/35] 1629: de borde a borde en cualquier Android
+Subject: [PATCH 19/36] 1629: de borde a borde en cualquier Android
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -97581,7 +97581,7 @@ index 7e320f95..11ed37ea 100644
 From dbca7dc50699cc4b73f25738136cacd4a791d2dc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:00:33 +0000
-Subject: [PATCH 20/35] =?UTF-8?q?1630:=20la=20cabecera=20de=20la=20app=20d?=
+Subject: [PATCH 20/36] =?UTF-8?q?1630:=20la=20cabecera=20de=20la=20app=20d?=
  =?UTF-8?q?ice=20d=C3=B3nde=20est=C3=A1s,=20y=20tres=20arreglos?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -97778,7 +97778,7 @@ index 11ed37ea..ae4b743f 100644
 From 9d7b15163829a3388588b5d70b82ec4056ccacfd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:37:12 +0000
-Subject: [PATCH 21/35] =?UTF-8?q?1631:=20m=C3=A1s=20app=20y=20menos=20web:?=
+Subject: [PATCH 21/36] =?UTF-8?q?1631:=20m=C3=A1s=20app=20y=20menos=20web:?=
  =?UTF-8?q?=20la=20base?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -98242,7 +98242,7 @@ index e5fde69c..40789c1a 100644
 From 60ecefb17411414e2b6b969de4b116dbc6b4d412 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:45:00 +0000
-Subject: [PATCH 22/35] =?UTF-8?q?1632:=20inicio,=20Colecci=C3=B3n=20y=20pe?=
+Subject: [PATCH 22/36] =?UTF-8?q?1632:=20inicio,=20Colecci=C3=B3n=20y=20pe?=
  =?UTF-8?q?rfil,=20en=20modo=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -98757,7 +98757,7 @@ index 1f5c4963..de685bbe 100644
 From cb557d4849bd966864fd7eebe7bc73441c61e740 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:49:37 +0000
-Subject: [PATCH 23/35] 1633: comunidad, en modo app
+Subject: [PATCH 23/36] 1633: comunidad, en modo app
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -99179,7 +99179,7 @@ index 33608a66..61491ed5 100644
 From d48c3f6f552b74576d971102871d3e66eeda7a91 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:53:24 +0000
-Subject: [PATCH 24/35] 1634: aprender, Jugar y Buscar, en modo app
+Subject: [PATCH 24/36] 1634: aprender, Jugar y Buscar, en modo app
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -99397,7 +99397,7 @@ index 44f2d673..d4b022aa 100644
 From f4b1e7ec4888ad07a22c1346ffbdcebb9e4d155e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 14:35:27 +0000
-Subject: [PATCH 25/35] =?UTF-8?q?1636:=20la=20entrada,=20Ajustes,=20el=20i?=
+Subject: [PATCH 25/36] =?UTF-8?q?1636:=20la=20entrada,=20Ajustes,=20el=20i?=
  =?UTF-8?q?cono,=20la=20huella=20y=20tu=20c=C3=B3digo=20(1635=20y=201636)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -111852,7 +111852,7 @@ index 6bd738a9..2753e53f 100644
 From 5ddf952ca4cf6e75ed24ba01cb5379d85707dece Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 14:58:01 +0000
-Subject: [PATCH 26/35] =?UTF-8?q?1637:=20el=20t=C3=ADtulo=20del=20construc?=
+Subject: [PATCH 26/36] =?UTF-8?q?1637:=20el=20t=C3=ADtulo=20del=20construc?=
  =?UTF-8?q?tor=20en=20la=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -111932,7 +111932,7 @@ index d552f01e..b3d729c2 100644
 From 0fd3f791d1e4007dd11247cf989aa33786d836bf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:11:50 +0000
-Subject: [PATCH 27/35] 1638: la regla de la app, la burbuja con nombres y
+Subject: [PATCH 27/36] 1638: la regla de la app, la burbuja con nombres y
  deslizar entre partes
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -112525,7 +112525,7 @@ index cc33e035..d68d2191 100644
 From b42c96f022e0d39791960db477d57caf374c685d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:23:02 +0000
-Subject: [PATCH 28/35] =?UTF-8?q?1639:=20una=20sola=20ficha=20por=20carta,?=
+Subject: [PATCH 28/36] =?UTF-8?q?1639:=20una=20sola=20ficha=20por=20carta,?=
  =?UTF-8?q?=20la=20expansi=C3=B3n=20con=20su=20color=20y=20la=20gr=C3=A1fi?=
  =?UTF-8?q?ca=20del=20Panel?=
 MIME-Version: 1.0
@@ -113385,7 +113385,7 @@ index d68d2191..df6a3934 100644
 From 9d6e266caaf2ce8b461c0e875bd9ceb70e2cfc0a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:28:00 +0000
-Subject: [PATCH 29/35] 1640: inicio en pantalla y media, el hilo sin cajas y
+Subject: [PATCH 29/36] 1640: inicio en pantalla y media, el hilo sin cajas y
  filas que se deslizan
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -113796,7 +113796,7 @@ index df6a3934..20021e24 100644
 From 5a5923cb6c1f4fefe45d97e6c285d8f0261c6337 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:32:01 +0000
-Subject: [PATCH 30/35] =?UTF-8?q?1641:=20meta=20en=20una=20lista,=20el=20f?=
+Subject: [PATCH 30/36] =?UTF-8?q?1641:=20meta=20en=20una=20lista,=20el=20f?=
  =?UTF-8?q?inal=20de=20las=20gu=C3=ADas=20y=20escribir=20a=20pantalla=20co?=
  =?UTF-8?q?mpleta?=
 MIME-Version: 1.0
@@ -114086,7 +114086,7 @@ index 20021e24..444fb9ea 100644
 From f083b93a16a12b2eab9cf473103624c8d1760b51 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:36:34 +0000
-Subject: [PATCH 31/35] =?UTF-8?q?1642:=20remates=20de=20la=20app:=20letra?=
+Subject: [PATCH 31/36] =?UTF-8?q?1642:=20remates=20de=20la=20app:=20letra?=
  =?UTF-8?q?=20grande,=20pantallas=20vac=C3=ADas=20y=20sin=20conexi=C3=B3n?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -114258,7 +114258,7 @@ index 444fb9ea..3920c540 100644
 From 8cd81d0aae58298d3c9b888fa34b55683b3dc7d0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:59:32 +0000
-Subject: [PATCH 32/35] =?UTF-8?q?1643:=20las=20partes=20no=20se=20ven=20ll?=
+Subject: [PATCH 32/36] =?UTF-8?q?1643:=20las=20partes=20no=20se=20ven=20ll?=
  =?UTF-8?q?egar,=20la=20burbuja=20con=20iconos=20y=20=C2=ABPara=20hoy?=
  =?UTF-8?q?=C2=BB=20sin=20relleno?=
 MIME-Version: 1.0
@@ -114676,7 +114676,7 @@ index 3920c540..199899e6 100644
 From f3ab200a2facc7982b155b8607b2d3aff6a99427 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:01:58 +0000
-Subject: [PATCH 33/35] App: versionCode 11 (APK de prueba 11)
+Subject: [PATCH 33/36] App: versionCode 11 (APK de prueba 11)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -114704,7 +114704,7 @@ index db75e6eb..833829b6 100644
 From e596f1df040b231570fcdee124393c249625c7c3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:14:09 +0000
-Subject: [PATCH 34/35] 1644: abrir al momento, hojas a media altura, fotos de
+Subject: [PATCH 34/36] 1644: abrir al momento, hojas a media altura, fotos de
  antemano y pistas
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -115139,7 +115139,7 @@ index 199899e6..aa5a546d 100644
 From 8cb9ea576bd80006bdcbf4a5843e9d15b9da8956 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:21:06 +0000
-Subject: [PATCH 35/35] 1645: retos, Buscar y Cruces con lo que toca en grande
+Subject: [PATCH 35/36] 1645: retos, Buscar y Cruces con lo que toca en grande
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -115537,6 +115537,404 @@ index aa5a546d..600edeb3 100644
 +  página: un reto está hecho cuando `.rt-reto-estado` lleva `.hecho` (la ficha no lo lleva). En una fila de Cruces, tocar
 +  en cualquier sitio propone; una acción más va en un botón propio, que la fila respeta. La frase («Ganas 4 €») es
 +  `fraseDeCruce` (js/mi-coleccion/tablon.js) en `data-frase`, y solo la pinta el CSS de la app.
+-- 
+2.43.0
+
+
+From d5f2f8bbd15744dd792cf60aaa62017d437239a4 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 16:28:48 +0000
+Subject: [PATCH 36/36] 1646: un torneo, Lanzamientos y el perfil, en modo app
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md         |  13 ++++
+ SCHEMA.md           |   7 ++
+ css/app-marco.css   |   8 +--
+ css/app-nativa.css  | 160 ++++++++++++++++++++++++++++++++++++++++++++
+ js/app-pantallas.js |   5 +-
+ js/app-vistas.js    | 104 ++++++++++++++++++++++++++++
+ normas/interfaz.md  |   5 ++
+ 7 files changed, 297 insertions(+), 5 deletions(-)
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 4bf76acf..cb3f192f 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,19 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-23 (883) — PINGU-Claude (1646 — Un torneo, Lanzamientos y el perfil, en modo app)
++
++**Hecho (solo en la app; la web, igual)**. **Un torneo**: el nombre y el día en grande sobre el color de su tipo, tres
++cifras en línea, las partes en pestañas de texto y, en Resumen, la clasificación (las cuatro primeras y tu fila marcada).
++**Lanzamientos**: el logo del set que viene sobre sus propios colores, la cuenta atrás y «Avísame» a lo ancho; el catálogo,
++debajo, y los que ya están en tiendas, en una lista con su logo y cuántas tienes. **Perfil** (el tuyo y el de otra persona):
++la foto en el centro, el banner como luz de fondo, las cifras y la vitrina a la vista, y Aprender, Jugar y Comunidad en tres
++filas que se abren como pantalla propia. «Compartir» vuelve al lado de «Editar perfil».
++
++**Ficheros**: js/app-vistas.js, js/app-pantallas.js, css/app-nativa.css, css/app-marco.css, normas/interfaz.md.
++
++**En curso**: APK 12 y la propuesta siguiente.
++
+ ## 2026-12-23 (882) — PINGU-Claude (1645 — Retos, Buscar y Cruces con lo que toca en grande)
+ 
+ **Hecho (solo en la app; la web, igual)**. **Retos**: el anillo con «Te quedan cuatro», la semana, el que toca en grande con
+diff --git a/SCHEMA.md b/SCHEMA.md
+index c06a9d21..7feb1d82 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55247,6 +55247,13 @@ jugadores con la migración 1438 en el PostgreSQL local.
+ - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
+   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
+ 
++## Tanda 1646 — Un torneo, Lanzamientos y el perfil, en modo app
++
++`js/app-vistas.js`: `montarTorneo` (la sección `.app-tabla`, sacada de `#clasificacionContenido`), `montarLanzamientos`
++(`.app-lanz-fondo`, el logo desenfocado) y `montarPartesDelPerfil` (`nav.app-partes`; con `&parte=1` pone
++`html.app-perfil-parte` y solo se ve esa parte). Sin tocar js/perfil-pestanias.js: la fila de pestañas sigue en la página,
++sin verse, y de ella salen los números. Prueba: `test-tanda-1646.mjs`. Sin SQL.
++
+ ## Tanda 1645 — Retos, Buscar y Cruces con lo que toca en grande
+ 
+ `js/app-vistas.js` (lo carga `js/app-pantallas.js` en /retos, /buscar y Mi colección, solo dentro de la app):
+diff --git a/css/app-marco.css b/css/app-marco.css
+index 830b7227..231e549e 100644
+--- a/css/app-marco.css
++++ b/css/app-marco.css
+@@ -53,10 +53,10 @@ html, body { height: 100%; margin: 0; overflow: hidden; background: var(--fondo)
+ .pv-lectura.con-foto h1 + .pv-rayas { margin-top: calc(75vw + 96px); }
+ .pv-tema h1 { top: calc(var(--arriba, 0px) + 81px); font-size: 24px; line-height: 28px; }
+ .pv-tema h1 + .pv-rayas { margin-top: calc(var(--arriba, 0px) + 170px); }
+-.pv-persona .pv-arte { height: calc(var(--arriba, 0px) + 142px); background: linear-gradient(150deg, #2f7fa8, #1e5175); }
+-.pv-cara { position: absolute; top: calc(var(--arriba, 0px) + 84px); left: 12px; display: grid; width: 100px; height: 100px; place-items: center; border-radius: 50%; color: #fff; font: 700 40px/1 Outfit, system-ui, sans-serif; }
+-.pv-persona h1 { top: calc(var(--arriba, 0px) + 192px); left: 12px; font-size: 26px; line-height: 29px; }
+-.pv-persona .pv-rayas { margin-top: calc(var(--arriba, 0px) + 232px); }
++.pv-persona .pv-arte { height: calc(var(--arriba, 0px) + 330px); background: linear-gradient(150deg, #2f7fa8, #1e5175); opacity: 0.75; -webkit-mask-image: linear-gradient(#000 25%, transparent); mask-image: linear-gradient(#000 25%, transparent); }
++.pv-cara { position: absolute; top: calc(var(--arriba, 0px) + 74px); left: calc(50% - 50px); display: grid; width: 100px; height: 100px; place-items: center; border-radius: 50%; color: #fff; font: 700 40px/1 Outfit, system-ui, sans-serif; }
++.pv-persona h1 { top: calc(var(--arriba, 0px) + 186px); font-size: 26px; line-height: 29px; text-align: center; }
++.pv-persona .pv-rayas { margin-top: calc(var(--arriba, 0px) + 330px); }
+ .pv-carta .pv-arte { inset: -60px -40px auto; height: 560px; filter: blur(40px) saturate(1.4); opacity: 0.55; -webkit-mask-image: linear-gradient(#000 40%, transparent); mask-image: linear-gradient(#000 40%, transparent); }
+ .pv-carta img { position: absolute; top: calc(var(--arriba, 0px) - 2px); left: 50%; width: 200px; height: 275px; border-radius: 10px; object-fit: cover; transform: translateX(-50%); }
+ .pv-carta h1 { top: calc(var(--arriba, 0px) + 289px); font-size: 28px; line-height: 32px; text-align: center; }
+diff --git a/css/app-nativa.css b/css/app-nativa.css
+index 82e80637..0efa941c 100644
+--- a/css/app-nativa.css
++++ b/css/app-nativa.css
+@@ -1486,3 +1486,163 @@ html.en-app.app-busca .bs-antes-bloque { margin: 0; padding: 0; }
+ html.en-app.app-busca .bs-antes-bloque > .bs-seccion { display: flex; align-items: center; justify-content: space-between; margin: 20px 0 10px; padding: 0; color: var(--text); font: 700 20px/1.2 var(--font-display, inherit); letter-spacing: 0; text-transform: none; }
+ html.en-app.app-busca .bs-antes .bs-fila { padding-inline: 0; }
+ html.en-app.app-busca .bs-borrar { color: var(--acento); font: 600 14px/1 var(--font-body, inherit); }
++
++/* ══ 1646: UN TORNEO, LANZAMIENTOS Y EL PERFIL ══ */
++/* Un torneo: el nombre y el día en grande sobre el color de su tipo; las cifras, sin caja. */
++html.en-app.app-torneo .torneo-cabecera.tficha { --ct: #4b35b8; position: relative; display: block; margin: 0 calc(-1 * var(--m)); padding: 10px var(--m) 0; overflow: visible; border: 0; border-radius: 0; background: none; box-shadow: none; }
++html.en-app.app-torneo .torneo-cabecera[data-tipo-torneo='online'] { --ct: #14719c; }
++html.en-app.app-torneo .torneo-cabecera[data-tipo-torneo='presencial'] { --ct: #1b7a52; }
++html.en-app.app-torneo .torneo-cabecera::before { display: block !important; position: absolute; z-index: 0; inset: -160px 0 40%; background: radial-gradient(100% 80% at 78% 38%, var(--ct), transparent 78%), linear-gradient(color-mix(in srgb, var(--ct) 38%, var(--bg)) 40%, transparent); content: ''; pointer-events: none; }
++html.en-app.app-torneo .navbar { border-color: transparent; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
++html.en-app.app-torneo.app-barra-llena .navbar, html.en-app.app-torneo.app-bajando .navbar { background: var(--bg); }
++html.en-app.app-torneo .torneo-cabecera > * { position: relative; z-index: 1; }
++html.en-app.app-torneo .tficha-banda { position: absolute; z-index: 0; inset: -160px 0 45%; overflow: hidden; background: none; -webkit-mask-image: linear-gradient(#000 45%, transparent); mask-image: linear-gradient(#000 45%, transparent); }
++html.en-app.app-torneo .tficha-banda .torneo-banner { width: 100%; height: 100%; object-fit: cover; opacity: 0.45; }
++html.en-app.app-torneo :is(.tficha-avatar, .torneo-hero-lado .torneo-compartir, .torneo-hero-cuenta, .torneo-estado) { display: none; }
++html.en-app.app-torneo .torneo-cabecera-dentro { display: block; padding: 0; }
++html.en-app.app-torneo .torneo-hero-texto { display: flex; flex-direction: column; gap: 8px; padding: 0; }
++html.en-app.app-torneo .torneo-hero-sub { display: flex; order: -1; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; color: var(--text); font-size: 14px; }
++html.en-app.app-torneo .torneo-hero-sub :is(.torneo-oficial, .torneo-meta) { margin: 0; padding: 0; border: 0; background: none; color: var(--text); font: 500 14px/1.3 var(--font-body, inherit); }
++html.en-app.app-torneo #torneoNombre { margin: 0; font: 700 32px/1.08 var(--font-display, inherit); letter-spacing: -0.3px; overflow-wrap: anywhere; text-wrap: balance; }
++html.en-app.app-torneo .torneo-hero-lado { position: absolute; top: 0; right: 0; }
++html.en-app.app-torneo .torneo-rayitas { margin: 16px 0 0; }
++html.en-app.app-torneo .tficha-datos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: 0; padding: 0; }
++html.en-app.app-torneo .tficha-dato { padding: 18px 6px 6px; border: 0; border-radius: 0; background: none; text-align: center; }
++html.en-app.app-torneo .tficha-dato dd { display: grid; gap: 2px; margin: 0; }
++html.en-app.app-torneo .tficha-dato b { font: 700 20px/1.2 var(--font-display, inherit); }
++html.en-app.app-torneo .tficha-dato small { color: var(--text-mid); font-size: 14px; line-height: 1.3; }
++html.en-app.app-torneo .tficha-dato:nth-child(n + 3) { box-shadow: inset 1px 0 var(--border); }
++html.en-app.app-torneo .tficha-dato:first-child { grid-column: 1 / -1; padding: 16px 0 0; text-align: left; }
++html.en-app.app-torneo .tficha-dato:first-child b { font-size: 24px; }
++html.en-app.app-torneo .tficha-dato:first-child b::first-letter { text-transform: uppercase; }
++/* Sus partes, en pestañas de texto; lo que te toca, en una línea con su botón. */
++html.en-app.app-torneo .torneo-pestanas-pastillas { display: flex; gap: 22px; margin: 12px calc(-1 * var(--m)) 0; padding: 0 var(--m); overflow-x: auto; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: none; box-shadow: none; scrollbar-width: none; }
++html.en-app.app-torneo .torneo-pestanas-pastillas :is(.pildora, .torneo-tab-ic) { display: none; }
++html.en-app.app-torneo .torneo-pestanas-pastillas .seg-btn { flex: none; flex-direction: row; width: auto; min-width: 0; min-height: 46px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--text-mid); font: 600 16px/1 var(--font-body, inherit); }
++html.en-app.app-torneo .torneo-pestanas-pastillas .seg-btn .torneo-tab-txt { font: inherit; }
++html.en-app.app-torneo .torneo-pestanas-pastillas .seg-btn:is(.activa, [aria-current]) { box-shadow: inset 0 -3px var(--acento); color: var(--text); }
++html.en-app.app-torneo .torneo-pestana-cuenta { position: static; min-width: 0; height: auto; margin-left: 5px; padding: 0; background: none; color: var(--text-mid); font: 500 14px/1 var(--font-body, inherit); }
++html.en-app.app-torneo .torneo-mazo-linea, html.en-app.app-torneo .torneo-hoy > .simple-card { border: 0; }
++html.en-app.app-torneo .torneo-tu-linea { min-height: 52px; margin-top: 12px; justify-content: center; border: 0; border-radius: 26px; background: var(--acento); color: var(--acento-texto); font: 700 16px/1 var(--font-display, inherit); }
++html.en-app.app-torneo .torneo-tu-linea :is(b, span, svg, small) { color: inherit; font: inherit; }
++/* Cómo va la tabla, sin cambiar de parte. */
++.app-tabla { margin: 20px 0; }
++.app-tabla > button { display: flex; align-items: center; gap: 4px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--text); font: 700 20px/1.2 var(--font-display, inherit); }
++.app-tabla ol { margin: 0 calc(-1 * var(--m)); padding: 0; list-style: none; }
++.app-tabla li { display: grid; grid-template-columns: 20px 36px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 60px; padding: 0 var(--m); }
++.app-tabla li + li { box-shadow: inset 0 1px var(--border); }
++.app-tabla li i { grid-column: 1; color: var(--text-mid); font: 500 16px/1 var(--font-body, inherit); }
++.app-tabla li .mini-avatar { width: 36px; height: 36px; font-size: 15px; }
++.app-tabla li b { grid-column: 3; overflow: hidden; font: 600 16px/1.3 var(--font-body, inherit); text-overflow: ellipsis; white-space: nowrap; }
++.app-tabla li > span:last-child { color: var(--text-mid); font-size: 14px; }
++.app-tabla li.yo { background: color-mix(in srgb, var(--acento) 16%, transparent); }
++
++/* Lanzamientos: el logo del que viene, sobre sus colores; los que ya están, en lista. */
++html.en-app.app-lanza #contenido { display: flex; flex-direction: column; }
++html.en-app.app-lanza .lanz-arriba { display: block; order: 1; margin: 0; }
++html.en-app.app-lanza .banda-s.lanz-banda.cabecera-pagina { order: 2; margin: 26px 0 0; }
++html.en-app.app-lanza #contenido > :not(.lanz-arriba, .lanz-banda) { order: 3; }
++html.en-app.app-lanza .navbar { border-color: transparent; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
++html.en-app.app-lanza .lanz-cartel { position: relative; display: grid; justify-items: center; gap: 0; margin: 0 calc(-1 * var(--m)); padding: 6px var(--m) 0; overflow: visible; border: 0; border-radius: 0; background: none; box-shadow: none; text-align: center; }
++html.en-app.app-lanza .lanz-cartel::before, html.en-app.app-lanza .lanz-cartel::after { content: none; }
++.app-lanz-fondo { position: absolute; z-index: 0; inset: -160px 0 20%; overflow: hidden; background: radial-gradient(90% 70% at 50% 45%, color-mix(in srgb, var(--acento) 45%, transparent), transparent); -webkit-mask-image: linear-gradient(#000 45%, transparent); mask-image: linear-gradient(#000 45%, transparent); }
++.app-lanz-fondo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.55; filter: blur(44px) saturate(1.5); transform: scale(1.5); }
++html.en-app.app-lanza .lanz-cartel > :not(.app-lanz-fondo) { position: relative; z-index: 1; }
++html.en-app.app-lanza .lanz-cartel-titulo { order: 1; display: grid; place-items: center; width: 100%; min-height: 150px; margin: 0; }
++html.en-app.app-lanza .lanz-cartel-titulo a { display: grid; place-items: center; width: 100%; color: var(--text); text-decoration: none; }
++html.en-app.app-lanza .lanzamiento-logo-grande:not(.app-sin-foto) { width: min(300px, 82%); max-width: none; height: auto; max-height: 160px; margin: 0; object-fit: contain; filter: drop-shadow(0 8px 20px rgb(0 0 0 / 45%)); }
++html.en-app.app-lanza .lanzamiento-logo-grande:not(.app-sin-foto, [hidden]) + .lanz-cartel-nombre { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
++html.en-app.app-lanza .lanz-cartel-nombre { font: 700 42px/1.05 var(--font-display, inherit); text-wrap: balance; }
++html.en-app.app-lanza .lanz-cartel-ceja { order: 2; margin: 10px 0 0; padding: 0; background: none; color: var(--text); font: 500 16px/1.3 var(--font-body, inherit); letter-spacing: 0; text-transform: none; }
++html.en-app.app-lanza .lanz-cartel-pie { order: 3; margin: 2px 0 0; font-size: 14px; }
++html.en-app.app-lanza .lanz-reloj { order: 4; margin: 16px 0 0; padding: 0; background: none; }
++html.en-app.app-lanza .lanz-digitos { display: flex; gap: 28px; }
++html.en-app.app-lanza .lanz-digito { display: grid; justify-items: center; min-width: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
++html.en-app.app-lanza .lanz-digito b { color: var(--text); font: 700 34px/1.05 var(--font-display, inherit); font-variant-numeric: tabular-nums; }
++html.en-app.app-lanza .lanz-digito small { color: var(--text-mid); font-size: 14px; letter-spacing: 0; text-transform: none; }
++html.en-app.app-lanza .lanz-avisar { position: relative; order: 5; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px; margin: 18px 0 0; border: 0; border-radius: 26px; background: var(--acento); color: var(--acento-texto); font: 700 16px/1 var(--font-display, inherit); }
++html.en-app.app-lanza .lanz-avisar[aria-pressed='true'] { background: color-mix(in srgb, var(--acento) 20%, transparent); color: var(--text); }
++html.en-app.app-lanza .lanz-avisar :is(svg, span) { position: static; width: auto; font: inherit; }
++html.en-app.app-lanza .lanz-compartir { display: none; }
++html.en-app.app-lanza .lanz-sub { margin: 22px 0 4px; color: var(--text); font: 700 20px/1.2 var(--font-display, inherit); letter-spacing: 0; text-transform: none; }
++html.en-app.app-lanza .lanz-sub :is(.tramo-ico, .lanz-cuantos) { display: none; }
++html.en-app.app-lanza .lanz-filas { display: block; margin: 0; }
++html.en-app.app-lanza .lanz-fila { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; align-items: center; gap: 14px; min-height: 72px; margin: 0; padding: 8px 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: none; box-shadow: none; text-align: left; }
++html.en-app.app-lanza .lanz-fila :is(.lanz-fila-dia, .lanz-chapa) { display: none; }
++html.en-app.app-lanza .lanz-fila-logo { grid-column: 1; width: 92px; height: 44px; max-width: none; margin: 0; object-fit: contain; }
++html.en-app.app-lanza .lanz-fila-texto { grid-column: 2; display: grid; justify-items: start; min-width: 0; text-align: left; }
++html.en-app.app-lanza .lanz-fila-texto strong { font: 600 16px/1.3 var(--font-body, inherit); }
++html.en-app.app-lanza .lanz-fila-fecha { display: block; color: var(--text-mid); font-size: 14px; }
++html.en-app.app-lanza .lanz-fila-prog { grid-column: 3; display: block; width: auto; height: auto; margin: 0; padding: 0; background: none; color: var(--text-mid); font: 500 14px/1 var(--font-body, inherit); }
++html.en-app.app-lanza .lanz-fila-prog::before, html.en-app.app-lanza .lanz-fila-prog::after { content: none; }
++
++/* El perfil: la persona en el centro, el banner como luz de fondo y su vitrina a la vista. */
++html.en-app.app-perfil .profile-hero { position: relative; margin-top: 0; border: 0; background: none; box-shadow: none; overflow: visible; }
++html.en-app.app-perfil.app-flota .profile-hero-banner { position: absolute; z-index: 0; inset: 0 0 auto; height: calc(var(--sa-top, 0px) + 330px); border-radius: 0; opacity: 0.75; -webkit-mask-image: linear-gradient(#000 25%, transparent); mask-image: linear-gradient(#000 25%, transparent); }
++html.en-app.app-perfil .profile-hero-body { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 0; padding: calc(var(--sa-top, 0px) + 74px) 0 0; text-align: center; }
++html.en-app.app-perfil.app-flota .profile-hero-avatar-wrap { margin: 0; }
++html.en-app.app-perfil .profile-hero-info { display: grid; justify-items: center; width: 100%; margin: 12px 0 0; padding: 0; text-align: center; }
++html.en-app.app-perfil .perfil-nombre { justify-content: center; }
++html.en-app.app-perfil .perfil-arroba { justify-content: center; margin: 2px 0 0; font-size: 16px; }
++html.en-app.app-perfil .profile-bio { max-width: 34ch; margin: 8px auto 0; font-size: 16px; text-align: center; }
++html.en-app.app-perfil :is(.perfil-redes, .perfil-enlaces) { justify-content: center; }
++html.en-app.app-perfil .perfil-acciones { position: static; display: flex; gap: 10px; width: 100%; margin: 18px 0 4px; }
++html.en-app.app-perfil .perfil-acciones > :is(a, button):not([hidden], .hidden, .app-mudado) { display: flex; flex: 1 1 0; align-items: center; justify-content: center; gap: 8px; min-width: 0; min-height: 48px; height: 48px; padding: 0 12px; border: 0; border-radius: 24px; background: var(--white); color: var(--text); font: 700 16px/1 var(--font-display, inherit); white-space: nowrap; }
++html.en-app.app-perfil .perfil-acciones > :is(a, button):not([hidden], .hidden, .app-mudado):first-child { background: var(--acento); color: var(--acento-texto); }
++html.en-app.app-perfil .perfil-acciones > #btnCompartirPerfil::after { content: 'Compartir'; }
++html.en-app.app-perfil .perfil-rejilla > .perfil-pestanas { display: none; }
++html.en-app.app-perfil .perfil-cuerpo { margin-top: 0; padding-top: 0; }
++html.en-app.app-perfil .pt-rep[data-nivel='nuevo'] { display: none; }
++html.en-app.app-perfil .pt-dabusca { margin: 12px 0 4px; }
++html.en-app.app-perfil .pt-cifra + .pt-cifra { box-shadow: inset 1px 0 var(--border); }
++/* La vitrina, sin mueble: tres cartas a lo ancho. */
++html.en-app.app-perfil .vitrina { margin: 16px 0 0; padding: 0; border: 0; background: none; box-shadow: none; }
++html.en-app.app-perfil .vitrina-cabeza { display: flex; align-items: center; justify-content: space-between; margin: 0 0 10px; }
++html.en-app.app-perfil :is(.vitrina-cabeza, .pcol-cab) .section-title { margin: 0; color: var(--text); font: 700 20px/1.2 var(--font-display, inherit); letter-spacing: 0; text-transform: none; }
++html.en-app.app-perfil .vitrina-cristal { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
++html.en-app.app-perfil .vitrina-cristal::before, html.en-app.app-perfil .vitrina-cristal::after { content: none; }
++html.en-app.app-perfil .vitrina-rejilla { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 0; background: none; box-shadow: none; }
++html.en-app.app-perfil .vitrina-rejilla::before, html.en-app.app-perfil .vitrina-rejilla::after { content: none; }
++html.en-app.app-perfil .vitrina-carta { width: auto; padding: 0; border: 0; background: none; }
++html.en-app.app-perfil .vitrina-carta img { width: 100%; height: auto; border-radius: 6px; box-shadow: 0 10px 20px rgb(0 0 0 / 32%); }
++html.en-app.app-perfil :is(.vitrina-carta > span, .vitrina-placa) { display: none; }
++html.en-app.app-perfil .vitrina-rejilla:has(.vitrina-carta:nth-child(3)) .vitrina-hueco { display: none; }
++html.en-app.app-perfil .vitrina-compartir { display: none; }
++html.en-app.app-perfil .vitrina-editar { padding: 0; border: 0; background: none; color: var(--acento); font: 600 14px/1 var(--font-body, inherit); }
++html.en-app.app-perfil .vitrina-editar :is(svg) { display: none; }
++html.en-app.app-perfil .vitrina-editar span { position: static; display: inline; width: auto; height: auto; clip-path: none; }
++/* Lo demás, en filas. */
++.app-partes { margin: 26px 0 20px; }
++.app-partes h2 { margin: 0 0 4px; color: var(--text); font: 700 20px/1.2 var(--font-display, inherit); }
++.app-parte { display: grid; grid-template-columns: 44px minmax(0, 1fr) 20px; align-items: center; gap: 14px; min-height: 72px; border-bottom: 1px solid var(--border); color: var(--text); text-decoration: none; }
++.app-parte b { display: block; font: 600 16px/1.3 var(--font-body, inherit); }
++.app-parte small { color: var(--text-mid); font-size: 14px; }
++.app-parte > svg { color: var(--text-mid); }
++.app-parte-ico { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--white); color: var(--c, var(--acento)); }
++.app-parte[data-parte='coleccion'] { --c: #e4a11b; } .app-parte[data-parte='aprender'] { --c: #2fb47c; } .app-parte[data-parte='jugar'] { --c: #a78bfa; } .app-parte[data-parte='comunidad'] { --c: #f472b6; }
++/* Una parte abierta: solo lo suyo. */
++html.en-app.app-perfil-parte .profile-hero, html.en-app.app-perfil-parte .perfil-pestanas { display: none !important; }
++html.en-app.app-perfil-parte .perfil-cuerpo { padding-top: 8px; }
++html.en-app.app-torneo .tficha-dato dd { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; text-align: inherit; }
++html.en-app.app-torneo .tficha-dato:first-child dd { justify-items: start; }
++html.en-app.app-torneo .torneo-hero-sub .torneo-meta .mini-avatar { width: 24px; height: 24px; font-size: 12px; border: 0; }
++html.en-app.app-torneo .torneo-pestana-cuenta { position: static !important; transform: none; box-shadow: none; }
++html.en-app.app-lanza .lanz-reloj, html.en-app.app-lanza .lanz-digitos { justify-content: center; width: 100%; }
++html.en-app.app-lanza .lanz-fila > * { grid-row: 1; }
++html.en-app.app-lanza h2.lanz-sub { color: var(--text) !important; }
++html.en-app.app-perfil .profile-hero-body { padding-inline: var(--m); }
++html.en-app.app-perfil .profile-hero-info { order: 0; }
++html.en-app.app-perfil .profile-hero-avatar-wrap { order: -1; }
++html.en-app.app-perfil .perfil-acciones { order: 2; }
++html.en-app.app-perfil .perfil-rejilla { display: flex; flex-direction: column; align-items: stretch; }
++html.en-app.app-perfil .perfil-rejilla > .profile-hero { order: 0; }
++html.en-app.app-perfil .perfil-rejilla > * { order: 1; }
++html.en-app.app-perfil .perfil-rejilla > .app-partes { order: 9; }
++html.en-app.app-perfil .vitrina-cabeza .section-title { display: block !important; position: static; width: auto; height: auto; clip-path: none; }
++html.en-app.app-lanza .lanz-fila-texto { justify-self: stretch; align-self: center; width: 100%; align-items: start; }
++html.en-app.app-torneo .torneo-pestanas-pastillas { width: calc(100% + 2 * var(--m)); max-width: none; }
++html.en-app.app-perfil #perfilVitrina .vitrina-cabeza { justify-content: space-between; }
++html.en-app.app-perfil #perfilVitrina .vitrina-cabeza .section-title { position: static; width: auto; height: auto; overflow: visible; clip-path: none; font: 700 20px/1.2 var(--font-display, inherit); }
++html.en-app.app-lanza #contenido h2.section-title.lanz-sub { margin: 22px 0 4px; font: 700 20px/1.2 var(--font-display, inherit); }
++html.en-app.app-lanza .lanz-fila-texto { justify-items: start !important; }
++html.en-app.app-lanza .lanz-fila-texto > * { justify-self: start; width: auto; text-align: left; }
+diff --git a/js/app-pantallas.js b/js/app-pantallas.js
+index 8bb438fa..44cead5e 100644
+--- a/js/app-pantallas.js
++++ b/js/app-pantallas.js
+@@ -24,7 +24,7 @@ export const PANTALLAS = {
+   mazos: { crear: { sel: '.mz-cabecera a.btn-primary', icono: 'plus' }, barra: [{ ir: '/laboratorio', icono: 'zap', nombre: 'Probar una mano' }, { sel: '#mzImportar', icono: 'upload' }] },
+   torneos: { crear: { sel: '#btnNuevoTorneo', icono: 'plus' }, barra: [{ alterna: 'app-filtros', icono: 'moreHorizontal', nombre: 'Filtrar los torneos' }] },
+   avisos: { barra: [{ alterna: 'app-filtros', icono: 'moreHorizontal', nombre: 'Filtrar los avisos' }, { sel: '#avLeerTodo', texto: 'Leído todo' }] },
+-  perfil: { barra: [{ abre: 'codigo', icono: 'qr', nombre: 'Tu código' }, { ir: '/ajustes', icono: 'settings', nombre: 'Ajustes' }], fuera: '#btnCompartirPerfil' },
++  perfil: { barra: [{ abre: 'codigo', icono: 'qr', nombre: 'Tu código' }, { ir: '/ajustes', icono: 'settings', nombre: 'Ajustes' }], fuera: '' },
+   index: { barra: [{ ir: '/avisos', icono: 'bell', nombre: 'Avisos', punto: '#navBellBadge' }] },
+   'mi-coleccion': { lupa: '.mc-pestania[data-pestania="buscar"]', crear: { sel: '#mcAlbNuevoArriba', icono: 'plus' } },
+   mensajes: { barra: [{ sel: '.msg-nueva', icono: 'edit' }] },
+@@ -179,6 +179,9 @@ export function montarPantalla(win) {
+   // Lo que toca, en grande (1645).
+   if (clave === 'retos') import('./app-vistas.js').then((m) => m.montarRetos(win)).catch(() => {})
+   if (clave === 'buscar') import('./app-vistas.js').then((m) => m.montarBuscar(win)).catch(() => {})
++  if (clave === 'lanzamientos') import('./app-vistas.js').then((m) => m.montarLanzamientos(win)).catch(() => {})
++  if (clave === 'torneo') import('./app-vistas.js').then((m) => m.montarTorneo(win)).catch(() => {})
++  if (['perfil', 'usuario'].includes(clave)) { ponerClase(raiz, 'app-de-otro', clave === 'usuario'); import('./app-vistas.js').then((m) => m.montarPartesDelPerfil(win)).catch(() => {}) }
+   if (clave === 'mi-coleccion') import('./app-vistas.js').then((m) => m.montarCruces(win)).catch(() => {})
+   if (clave === 'guia' || clave === 'noticia') montarGuia(win)
+   if (clave === 'meta') montarMeta(win)
+diff --git a/js/app-vistas.js b/js/app-vistas.js
+index 4a757312..e1f53ccb 100644
+--- a/js/app-vistas.js
++++ b/js/app-vistas.js
+@@ -141,3 +141,107 @@ export function montarCruces(win) {
+   }
+   vigilar(win, panel, flechas)
+ }
++
++// ── EL PERFIL (1646) ── La persona en el centro y su colección debajo; Aprender, Jugar y
++// Comunidad, en tres filas que se abren como pantalla propia (`?ver=…&parte=1`): así «atrás»
++// vuelve al perfil, y no hay una fila de pestañas dentro de otra.
++const PARTES = {
++  coleccion: ['Colección', 'cards', [['cambios', 'para cambiar']]],
++  aprender: ['Aprender', 'bookOpen', [['guides', 'guía', 'guías'], ['logros', 'logro', 'logros']]],
++  jugar: ['Jugar', 'trophy', [['torneos', 'torneo', 'torneos']]],
++  comunidad: ['Comunidad', 'messageSquare', [['conpokedoc', 'con PokeDoc'], ['foro', 'en el foro']]],
++}
++// «4 guías · 2 logros». Puro, para las pruebas.
++export const resumenDeParte = (parte, cuentas) => PARTES[parte][2].map(([k, uno, varios]) => (Number(cuentas[k]) ? `${cuentas[k]} ${varios && Number(cuentas[k]) !== 1 ? varios : uno}` : '')).filter(Boolean).join(' · ')
++export function montarPartesDelPerfil(win) {
++  const doc = win.document
++  const raiz = doc.documentElement
++  const pest = doc.getElementById('profileTabs')
++  const cuerpo = doc.querySelector('.perfil-cuerpo')
++  if (!pest || !cuerpo) return
++  const q = new URLSearchParams(win.location.search)
++  const sola = q.get('parte') === '1' && PARTES[q.get('ver')] ? q.get('ver') : ''
++  raiz.classList.add('app-perfil')
++  if (sola) {
++    raiz.classList.add('app-perfil-parte')
++    raiz.classList.remove('app-flota')
++    const cab = doc.querySelector('.bm-cab-titulo')
++    if (cab) { cab.dataset.nombre = PARTES[sola][0]; cab.classList.add('app-nombrada') }
++    return
++  }
++  const caja = doc.createElement('nav')
++  caja.className = 'app-partes'
++  caja.setAttribute('aria-label', 'Lo demás del perfil')
++  cuerpo.after(caja)
++  let antes = ''
++  vigilar(win, pest, () => {
++    const vistas = [...pest.querySelectorAll('[data-pgrupo]')].filter((b) => !b.hidden && !b.classList.contains('active')).map((b) => b.dataset.pgrupo)
++    const cuentas = {}
++    for (const b of pest.querySelectorAll('[data-ptab]')) cuentas[b.dataset.ptab] = b.hidden ? 0 : b.querySelector('.pest-cuenta')?.textContent || 0
++    const html = vistas.map((g) => {
++      const u = new URL(win.location.href)
++      u.searchParams.set('ver', g)
++      u.searchParams.set('parte', '1')
++      const s = resumenDeParte(g, cuentas)
++      return `<a class="app-parte" data-parte="${g}" href="${`${u.pathname}${u.search}`.replace(/&/g, '&amp;')}"><span class="app-parte-ico" aria-hidden="true">${icons[PARTES[g][1]]?.(24) || ''}</span><span><b>${PARTES[g][0]}</b>${s ? `<small>${s}</small>` : ''}</span>${icons.chevronRight(20)}</a>`
++    }).join('')
++    if (html !== antes) { antes = html; caja.innerHTML = html ? `<h2>${raiz.classList.contains('app-de-otro') ? 'Más de su perfil' : 'Lo tuyo'}</h2>${html}` : '' }
++  }, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] })
++}
++
++// ── LANZAMIENTOS (1646) ── El logo del que viene, en grande sobre sus propios colores.
++export function montarLanzamientos(win) {
++  const doc = win.document
++  doc.documentElement.classList.add('app-lanza')
++  vigilar(win, doc.getElementById('proximoDestacado'), () => {
++    const cartel = doc.querySelector('.lanz-cartel')
++    const logo = cartel?.querySelector('.lanzamiento-logo-grande')
++    if (!cartel || cartel.querySelector('.app-lanz-fondo')) return
++    const f = doc.createElement('span')
++    f.className = 'app-lanz-fondo'
++    f.setAttribute('aria-hidden', 'true')
++    if (logo?.src && !logo.hidden) { const i = doc.createElement('img'); i.alt = ''; i.referrerPolicy = 'no-referrer'; i.src = logo.src; i.addEventListener('error', () => i.remove()); f.append(i) }
++    cartel.prepend(f)
++  })
++}
++
++// ── UN TORNEO (1646) ── El día en grande, lo que te toca y cómo va la tabla sin cambiar de
++// pestaña: las cuatro primeras filas y la tuya, copiadas de la clasificación de verdad.
++export function montarTorneo(win) {
++  const doc = win.document
++  const raiz = doc.documentElement
++  raiz.classList.add('app-torneo')
++  const tabla = doc.getElementById('clasificacionContenido')
++  const info = doc.getElementById('torneoInfoCaja')
++  if (!tabla || !info) return
++  vigilar(win, tabla, () => {
++    const filas = [...tabla.querySelectorAll('tbody tr')].filter((t) => t.querySelector('.torneo-pos'))
++    const mia = filas.findIndex((t) => t.classList.contains('torneo-fila-yo'))
++    const cuales = [...filas.slice(0, 4), ...(mia > 3 ? [filas[mia]] : [])].map((t) => ({
++      yo: t.classList.contains('torneo-fila-yo'),
++      puesto: t.querySelector('.torneo-pos').textContent.trim(),
++      nombre: (t.querySelector('[data-historial]') || t.children[1]).textContent.replace(/\s+/g, ' ').trim(),
++      puntos: t.querySelector('td strong')?.textContent.trim() || '0',
++      cara: t.querySelector('.mini-avatar'),
++    }))
++    let caja = doc.querySelector('.app-tabla')
++    const firma = JSON.stringify(cuales.map(({ cara, ...x }) => x))
++    if (caja?.dataset.firma === firma) return
++    caja?.remove()
++    if (!cuales.length) return
++    caja = doc.createElement('section')
++    caja.className = 'app-tabla'
++    caja.dataset.firma = firma
++    caja.innerHTML = `<button type="button">Clasificación${icons.chevronRight(18)}</button><ol></ol>`
++    // Los textos, como texto: el nombre lo escribió una persona.
++    for (const x of cuales) {
++      const li = doc.createElement('li')
++      if (x.yo) li.className = 'yo'
++      const con = (etiqueta, texto) => { const e = doc.createElement(etiqueta); e.textContent = texto; return e }
++      li.append(con('i', x.puesto), ...(x.cara ? [x.cara.cloneNode(true)] : []), con('b', x.nombre), con('span', `${x.puntos} pts`))
++      caja.querySelector('ol').append(li)
++    }
++    caja.querySelector('button').addEventListener('click', () => doc.querySelector('[data-pestana="clasificacion"]')?.click())
++    info.before(caja)
++  })
++}
+diff --git a/normas/interfaz.md b/normas/interfaz.md
+index 600edeb3..a5f2361b 100644
+--- a/normas/interfaz.md
++++ b/normas/interfaz.md
+@@ -747,3 +747,8 @@
+   página: un reto está hecho cuando `.rt-reto-estado` lleva `.hecho` (la ficha no lo lleva). En una fila de Cruces, tocar
+   en cualquier sitio propone; una acción más va en un botón propio, que la fila respeta. La frase («Ganas 4 €») es
+   `fraseDeCruce` (js/mi-coleccion/tablon.js) en `data-frase`, y solo la pinta el CSS de la app.
++  (30, 1646) EL PERFIL EN LA APP NO TIENE PESTAÑAS: se ve una parte (Colección, o la que más tenga) y las otras son filas que
++  abren `?ver=<parte>&parte=1` como pantalla propia, sin la cabecera de la persona. Un enlace a una parte sin `parte=1`
++  sigue abriendo el perfil entero por ella. La vista previa de una persona (`.pv-persona`, css/app-marco.css) va centrada
++  como la página: si se mueve una, se mueve la otra. La tabla del torneo en Resumen copia las filas de
++  `#clasificacionContenido` (`.torneo-pos`, `[data-historial]`, el primer `strong`): si cambian, se mira `montarTorneo`.
 -- 
 2.43.0
 
