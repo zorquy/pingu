@@ -774,3 +774,7 @@
   (36, 1651) LAS VISTAS DEL PANEL (Estadísticas, Movimientos, Ranking, Añadidas) son pantallas suyas en la app: una nueva
   entra en `VISTAS_DEL_PANEL` de js/mi-coleccion.js Y en la de js/app-pantallas.js (su nombre). El nombre de una pantalla
   se pone en `nombrar()`: puesto por fuera, el siguiente repintado lo borra.
+  (37, 1652) TU MAZO, LA MESA Y EL GLOSARIO en la app son las mismas páginas con sus piezas mudadas (js/app-mazo.js,
+  js/app-mano.js, `montarGlosario` en js/app-vistas.js): un botón nuevo del constructor va en uno de sus dos menús y sale
+  solo en los tres puntos; uno nuevo de la mesa, en `.lab-barra-botones`. La mesa se abre sobre varias páginas: lo suyo se
+  monta con `html.lab-abierto`, no por la página.

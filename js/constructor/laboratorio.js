@@ -38,6 +38,7 @@ import { resultadoDeCaminosHtml } from './caminos-html.js'
 import { rasgosDeCarta } from './textos.js'
 
 const PREFS = 'pokedoc-laboratorio'
+const EN_LA_APP = Boolean(globalThis.document?.documentElement?.classList.contains('en-app'))
 const PULSACION_LARGA = 500 // ms para «mantener pulsado = ver la carta»
 
 // ── El estado de la pantalla ──
@@ -888,7 +889,7 @@ function pintarCentro() {
           </span>
           <button type="button" class="lab-segmento" data-primero="moneda">Moneda</button>
         </div>`
-    medio = `${quien}${mull}<p class="lab-guia">${m ? `<strong>${escapeHtml(p.nombreJugador)}</strong>: toca` : 'Toca'} tus básicos para ponerlos (el primero va de activo, los demás a la banca).</p>`
+    medio = `${quien}${mull}<p class="lab-guia">${EN_LA_APP ? `${m ? `${escapeHtml(p.nombreJugador)}: ` : ''}${s.activo ? 'Llena tu banca o empieza' : 'Elige tu Pokémon activo'}` : `${m ? `<strong>${escapeHtml(p.nombreJugador)}</strong>: toca` : 'Toca'} tus básicos para ponerlos (el primero va de activo, los demás a la banca).`}</p>`
     botones = `<button type="button" class="btn-secondary lab-btn" data-accion="auto">Colocar solo</button>
       <button type="button" class="btn-primary lab-btn" data-accion="empezar"${s.activo ? '' : ' disabled'}>${m ? (m.m.listos[1 - m.m.preparando] ? 'Listo: empezar' : `Listo: le toca a ${escapeHtml(p.oponente.nombreJugador)}`) : 'Empezar la partida'}</button>`
   } else if (s.fase === 'turno') {
@@ -2765,7 +2766,10 @@ function enganchar() {
     const el = e.target
     pulsacion = setTimeout(() => {
       pulsacion = null
-      if (verLoDeBajo(el)) L.ignorarClic = true
+      // En la app (1652) la mano va en abanico y no hay sitio para el «⋯» de cada carta: mantener
+      // una pulsada abre ese menú, que también la enseña.
+      const deLaMano = EN_LA_APP && el.closest('[data-mano]')
+      if (deLaMano) { menuDeMano(deLaMano.dataset.uid, deLaMano); L.ignorarClic = true } else if (verLoDeBajo(el)) L.ignorarClic = true
     }, PULSACION_LARGA)
     const mover = (ev) => {
       if (Math.abs(ev.clientX - x0) > 8 || Math.abs(ev.clientY - y0) > 8) soltar()

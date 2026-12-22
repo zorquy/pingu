@@ -55247,6 +55247,14 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1652 — App: tu mazo, probar una mano y el glosario
+
+`js/app-mazo.js` (`montarMazo`; puras `cifrasDelReparto`, `comoVa`, `soloFaltan`) muda las piezas de constructor.html a
+`dialog.app-mazo-buscar` (no modal: la ventana de la carta va encima) y `dialog.app-mazo-hoja`. El guardado solo, en
+js/constructor.js: `tocado()` → `guardar({ callado: true })` a los 1.200 ms; `seGuardaSolo()` exige app, sesión, que sea tuyo
+y `!estado.incompleto`. `js/app-mano.js`: `abanicoDe(n, ancho)` pura y `montarMano`, que se monta al ver `html.lab-abierto`.
+`montarGlosario` en js/app-vistas.js. Prueba: `test-tanda-1652.mjs`. Sin SQL.
+
 ## Tanda 1651 — App: Estadísticas y Movimientos
 
 `js/app-cifras.js` (solo se baja en la app): `estadisticasHtml`, `erasHtml`, `primeraMovidaHtml`, `filaDeMovidaDeLaApp`,

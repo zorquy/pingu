@@ -250,3 +250,58 @@ export function montarTorneo(win) {
     info.before(caja)
   })
 }
+
+// ── EL GLOSARIO (1652) ── La palabra de hoy en grande, las definiciones enteras y el abecedario
+// al lado, que se recorre con el dedo. El buscador y los temas salen con la lupa de la barra.
+export function montarGlosario(win) {
+  const doc = win.document
+  const raiz = doc.documentElement
+  const lista = doc.getElementById('glosarioLista')
+  if (!lista) return
+  raiz.classList.add('app-glosario')
+  const lupa = doc.createElement('button')
+  lupa.type = 'button'
+  lupa.id = 'glosarioLupa'
+  lupa.className = 'app-mudado'
+  lupa.addEventListener('click', () => {
+    const campo = doc.getElementById('glosarioBuscar')
+    if (raiz.classList.toggle('app-buscando')) { win.scrollTo(0, 0); campo?.focus() } else if (campo?.value) { campo.value = ''; campo.dispatchEvent(new win.Event('input', { bubbles: true })) }
+  })
+  doc.body.append(lupa)
+  const letras = doc.createElement('nav')
+  letras.className = 'app-letras'
+  letras.setAttribute('aria-label', 'Por letra')
+  doc.body.append(letras)
+  const globo = doc.createElement('b')
+  globo.className = 'app-letra-globo'
+  globo.setAttribute('aria-hidden', 'true')
+  globo.hidden = true
+  doc.body.append(globo)
+  let hay = ''
+  vigilar(win, lista, () => {
+    let antes = ''
+    const son = []
+    for (const d of lista.querySelectorAll('.glosario-termino')) {
+      const primera = !d.hidden && d.dataset.letra !== antes
+      poner(d, 'app-primera', primera)
+      if (primera) son.push(d.dataset.letra)
+      if (!d.hidden) antes = d.dataset.letra
+    }
+    if (son.join('') === hay) return
+    hay = son.join('')
+    letras.innerHTML = son.length > 3 ? son.map((l) => `<button type="button" data-l="${l}" aria-label="Ir a la ${l}">${l}</button>`).join('') : ''
+  }, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] })
+  let puesta = ''
+  const ir = (l) => {
+    if (!l || l === puesta) return
+    puesta = l
+    globo.textContent = l
+    lista.querySelector(`.app-primera[data-letra="${l}"]`)?.scrollIntoView({ block: 'start', behavior: 'instant' })
+    try { win.navigator.vibrate?.(8) } catch { /* sin vibración */ }
+  }
+  const debajo = (y) => { const b = [...letras.children]; if (!b.length) return ''; const r = letras.getBoundingClientRect(); return b[Math.max(0, Math.min(b.length - 1, Math.floor(((y - r.top) / r.height) * b.length)))].dataset.l }
+  letras.addEventListener('click', (e) => { puesta = ''; ir(e.target.closest('[data-l]')?.dataset.l) })
+  letras.addEventListener('pointerdown', (e) => { letras.setPointerCapture?.(e.pointerId); puesta = ''; globo.hidden = false; ir(debajo(e.clientY)) })
+  letras.addEventListener('pointermove', (e) => { if (!globo.hidden) ir(debajo(e.clientY)) })
+  for (const ev of ['pointerup', 'pointercancel']) letras.addEventListener(ev, () => { globo.hidden = true })
+}

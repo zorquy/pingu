@@ -715,3 +715,6 @@ lista y de la cabecera las de la 1454, 1460, 1463, 1464, 1468 y 1375:
   pasado de hora (1608): sin «Cerrar inscripciones» no había forma de empezarlo. La base no frena aún una
   inscripción a deshoras (`torneos_inscribirse`): si hiciera falta, es su
   migración. Y crear uno a las 00:00 pregunta antes de seguir.
+- **Guardar solo no puede perder nada** (1652): el constructor, en la app, guarda a los 1,2 s de dejar de tocar, pero nunca
+  un mazo al que le falte alguna carta del catálogo (`estado.incompleto`): se guardaría sin ella. Un cambio nuevo en el mazo
+  llama a `tocado()`, no a `estado.cambiado = true`.

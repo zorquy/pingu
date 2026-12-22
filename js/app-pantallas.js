@@ -28,6 +28,7 @@ export const PANTALLAS = {
   index: { barra: [{ ir: '/avisos', icono: 'bell', nombre: 'Avisos', punto: '#navBellBadge' }] },
   'mi-coleccion': { lupa: '.mc-pestania[data-pestania="buscar"]', crear: { sel: '#mcAlbNuevoArriba', icono: 'plus' } },
   mensajes: { barra: [{ sel: '.msg-nueva', icono: 'edit' }] },
+  glosario: { lupa: '#glosarioLupa' },
 }
 // Un código QR dibujado: solo lo usa la app, así que no va en js/icons.js.
 const ICONO_QR = (t) => `<svg width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3M21 14v.01M14 21h.01M21 17v4h-4"/></svg>`
@@ -184,6 +185,12 @@ export function montarPantalla(win) {
   // Lo que toca, en grande (1645).
   if (clave === 'retos') import('./app-vistas.js').then((m) => m.montarRetos(win)).catch(() => {})
   if (clave === 'buscar') import('./app-vistas.js').then((m) => m.montarBuscar(win)).catch(() => {})
+  // La mesa de probar una mano se abre encima de varias páginas (el mazo, el laboratorio, un mazo del meta).
+  const mesa = () => { if (raiz.classList.contains('lab-abierto')) import('./app-mano.js').then((m) => m.montarMano(win)).catch(() => {}) }
+  new win.MutationObserver(mesa).observe(raiz, { attributes: true, attributeFilter: ['class'] })
+  mesa()
+  if (clave === 'glosario') import('./app-vistas.js').then((m) => m.montarGlosario(win)).catch(() => {})
+  if (clave === 'constructor') import('./app-mazo.js').then((m) => m.montarMazo(win)).catch(() => {})
   if (clave === 'editor-guia') import('./app-escribir.js').then((m) => m.montarEscribir(win)).catch(() => {})
   // Lo primero, lo que importa; lo demás, en filas (1647).
   const LISTAS = { usuarios: 'montarGente', mazos: 'montarMazos', 'mis-partidas': 'montarPartidas', torneos: 'montarTorneos' }

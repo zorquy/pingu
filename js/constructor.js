@@ -117,8 +117,30 @@ function ponerCopias(carta, n, { conHistoria = true } = {}) {
 
 const sumar = (carta, d) => ponerCopias(carta, copiasDe(carta.id) + d)
 
-function marcarCambio() {
+// SE GUARDA SOLO (1652, en la app): sin botón, al rato de dejar de tocar. Nunca con un mazo a
+// medio leer: si una carta no llegó del catálogo, guardarlo solo la borraría sin que lo veas.
+const EN_LA_APP = document.documentElement.classList.contains('en-app')
+const RATO = 1200
+let tocadas = 0
+let esperaDeGuardar = null
+let arrancado = false
+const seGuardaSolo = () => Boolean(EN_LA_APP && estado.sesion && !estado.soloLectura && !estado.incompleto)
+function tocado() {
   estado.cambiado = true
+  tocadas++
+  if (!arrancado) return
+  // Al primer cambio ya no pone «Guardado» (lo ponía hasta tocar el nombre).
+  pintarEstadoGuardado()
+  if (!seGuardaSolo() || !lista().length) return
+  $('cmEstadoGuardado').textContent = 'Guardando…'
+  clearTimeout(esperaDeGuardar)
+  esperaDeGuardar = setTimeout(() => guardar({ callado: true }), RATO)
+}
+// Al irse de la pantalla no se espera el rato.
+document.addEventListener('visibilitychange', () => { if (document.hidden && esperaDeGuardar) { clearTimeout(esperaDeGuardar); void guardar({ callado: true }) } })
+
+function marcarCambio() {
+  tocado()
   guardarBorrador()
   pintarMazo()
   actualizarContadoresBusqueda()
@@ -745,6 +767,7 @@ function empezarNuevo() {
   estado.portadaDeFuera = false
   estado.entradas = new Map()
   estado.historia = []
+  estado.incompleto = false
   estado.cambiado = false
   $('cmDeshacer').disabled = true
   history.replaceState(null, '', '/constructor')
@@ -756,10 +779,14 @@ function empezarNuevo() {
 }
 
 let guardando = false
-async function guardar() {
-  if (guardando) return
-  if (!lista().length) return showToast('Añade alguna carta antes de guardar.', 'error')
+async function guardar({ callado = false } = {}) {
+  clearTimeout(esperaDeGuardar)
+  esperaDeGuardar = null
+  // Con otro guardado a medias, este se deja para después: los dos a la vez se pisan.
+  if (guardando) { if (callado) esperaDeGuardar = setTimeout(() => guardar({ callado: true }), RATO); return }
+  if (!lista().length) return callado ? undefined : showToast('Añade alguna carta antes de guardar.', 'error')
   if (!estado.sesion) {
+    if (callado) return
     guardarBorrador()
     showToast('Entra en tu cuenta para guardar el mazo. Te lo guardamos mientras tanto.', 'success')
     const volver = `/constructor?l=${codificarMazo(lista())}`
@@ -769,6 +796,7 @@ async function guardar() {
   const boton = $('cmGuardar')
   boton.disabled = true
   guardando = true
+  const llevaba = tocadas
   try {
     const copia = estado.soloLectura
     const datos = {
@@ -790,14 +818,16 @@ async function guardar() {
     estado.id = fila.id
     estado.duenoId = fila.user_id
     estado.soloLectura = false
-    estado.cambiado = false
+    // Lo que se tocó mientras se guardaba sigue sin guardar.
+    estado.cambiado = tocadas !== llevaba
     history.replaceState(null, '', `/constructor?mazo=${fila.id}`)
     guardarBorrador()
     pintarCabecera()
     pintarEstadoGuardado()
-    showToast(copia ? 'Copia guardada en tus mazos.' : nuevo ? 'Guardado como mazo nuevo en tus mazos.' : 'Mazo guardado.', 'success')
+    if (!callado) showToast(copia ? 'Copia guardada en tus mazos.' : nuevo ? 'Guardado como mazo nuevo en tus mazos.' : 'Mazo guardado.', 'success')
   } catch (err) {
-    showToast(err.message || 'No se ha podido guardar.', 'error')
+    if (callado) $('cmEstadoGuardado').textContent = 'Sin guardar: no hay conexión'
+    else showToast(err.message || 'No se ha podido guardar.', 'error')
   } finally {
     guardando = false
     boton.disabled = false
@@ -842,6 +872,7 @@ function pintarChapas() {
 }
 
 function pintarCabecera() {
+  document.documentElement.classList.toggle('app-autoguarda', seGuardaSolo())
   $('cmNombre').value = estado.nombre
   $('cmNombre').readOnly = estado.soloLectura
   $('cmFormato').value = estado.formato
@@ -879,6 +910,10 @@ async function cargarDesdeUrl() {
         return
       }
       await ponerFila(fila)
+      if (estado.incompleto) {
+        const n = (fila.cards || []).reduce((s, c) => s + (c.n || 0), 0) - total()
+        aviso(`<p>${n === 1 ? 'Una carta de este mazo no ha llegado' : `${n} cartas de este mazo no han llegado`} del catálogo. Si lo guardas así, ${n === 1 ? 'se quita' : 'se quitan'}.</p>`)
+      }
       const esMio = estado.sesion?.user.id === fila.user_id
       if (!esMio) {
         estado.soloLectura = true
@@ -960,6 +995,7 @@ async function ponerFila(fila) {
   estado.publico = fila.is_public
   estado.portada = fila.cover_card || null
   estado.entradas = new Map((fila.cards || []).filter((c) => mapa.get(c.id)).map((c) => [c.id, { carta: mapa.get(c.id), n: c.n }]))
+  estado.incompleto = (fila.cards || []).some((c) => !mapa.get(c.id))
   // Si al abrirlo la portada no está en el mazo, es que se eligió de fuera.
   estado.portadaDeFuera = Boolean(estado.portada && !estado.entradas.has(estado.portada))
   estado.cambiado = false
@@ -1046,9 +1082,8 @@ function enganchar() {
 
   $('cmNombre').addEventListener('input', () => {
     estado.nombre = $('cmNombre').value
-    estado.cambiado = true
+    tocado()
     guardarBorrador()
-    pintarEstadoGuardado()
     pintarCabecera()
   })
   sincronizarFormato = chipsDeSelect($('cmFormato'), 'Formato')
@@ -1076,9 +1111,8 @@ function enganchar() {
   })
   $('cmPublico').addEventListener('change', () => {
     estado.publico = $('cmPublico').checked
-    estado.cambiado = true
+    tocado()
     guardarBorrador()
-    pintarEstadoGuardado()
   })
   $('cmGuardar').addEventListener('click', guardar)
   $('cmDeshacer').addEventListener('click', deshacer)
@@ -1242,7 +1276,7 @@ function enganchar() {
     if (!cartaAbierta || estado.soloLectura) return
     estado.portada = cartaAbierta.id
     estado.portadaDeFuera = false
-    estado.cambiado = true
+    tocado()
     guardarBorrador()
     pintarEstadoGuardado()
     pintarCartaAbierta()
@@ -1335,6 +1369,7 @@ async function iniciar() {
   pintarColecciones()
 
   await cargarDesdeUrl().catch((err) => aviso(`<p>No se ha podido cargar el mazo: ${escapeHtml(err.message || 'error de red')}.</p>`))
+  arrancado = true
   pintarCabecera()
   pintarMazo()
   pintarEstadoGuardado()

@@ -2128,3 +2128,193 @@ html.en-app .app-mov-fila { display: grid; grid-template-columns: 50px minmax(0,
 .app-mov-fila small { display: flex; align-items: center; gap: 6px; margin-top: 2px; color: var(--text-mid); font-size: 14px; }
 .app-mov-pct { text-align: right; } .app-mov-pct b { font: 700 20px/1.1 var(--font-display, inherit); } .app-mov-pct small { justify-content: flex-end; }
 @media (prefers-reduced-motion: reduce) { .app-cif-barras p { animation: none; } }
+
+/* ══ 1652: TU MAZO ══ */
+html.app-mazo :is(.cm-pestanias, .cm-acciones, #cmTotal, .cm-hero-arte, .cm-hero-chapas, #cmReparto, .cm-cabecera-pagina) { display: none !important; }
+html.app-mazo:not(.app-autoguarda) #cmAcciones:not(.cm-sin-cartas) { display: block !important; margin: 0 0 16px; }
+html.app-mazo .cm-acciones > :not(#cmGuardar) { display: none; }
+html.app-mazo .cm-acciones #cmGuardar { width: 100%; min-height: 52px; border: 0; border-radius: 26px; font: 700 16px/1 var(--font-display, inherit); }
+html.app-mazo main { padding-bottom: calc(150px + var(--seguro-abajo, 0px)); overflow-x: clip; }
+html.app-mazo:not(.app-barra-llena) .navbar { border-color: transparent; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.app-mazo:not(.app-barra-llena, .app-mazo-vacio) .bm-cab-titulo { opacity: 0; }
+html.app-mazo .bm-cab-titulo { transition: opacity 0.18s; }
+html.app-mazo .cm-rejilla { display: block; }
+html.app-mazo .cm-rejilla .cm-panel-mazo { display: block !important; }
+html.app-mazo .cm-panel-mazo > .cm-resumen { display: contents; }
+html.app-mazo .cm-panel-mazo { display: block !important; max-height: none; overflow: visible; }
+html.en-app .app-barra-boton[hidden] { display: none; }
+html.app-mazo #cmHero { position: relative; isolation: isolate; display: block; height: auto; max-height: none; min-height: 0; margin: 0 calc(-1 * var(--m)) 8px; padding: 176px var(--m) 0; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
+html.app-mazo #cmHero::before { content: ''; opacity: 1; position: absolute; z-index: -1; inset: -160px 0 0; background: radial-gradient(90% 62% at 74% 42%, color-mix(in srgb, var(--tipo-energia, var(--acento)) 85%, transparent), transparent 78%), linear-gradient(color-mix(in srgb, var(--tipo-energia, var(--acento)) 38%, var(--bg)) 50%, transparent); pointer-events: none; }
+html.app-mazo .cm-hero::after { content: none; }
+html.app-mazo-vacio #cmHero { padding-top: 0; }
+html.app-mazo #cmHero > .app-mazo-abanico { z-index: 0; position: absolute; top: -8px; right: var(--m); width: 226px; height: 178px; }
+.app-mazo-abanico img { position: absolute; top: 10px; right: 88px; width: 116px; height: auto; border-radius: 7px; box-shadow: 0 14px 26px rgb(0 0 0 / 45%); transform: rotate(-9deg); }
+.app-mazo-abanico img:nth-child(2) { top: 0; right: 46px; transform: rotate(-1deg); }
+.app-mazo-abanico img:nth-child(1) { z-index: 1; top: 8px; right: 4px; transform: rotate(8deg); }
+html.app-mazo .cm-hero-texto { display: block; min-width: 0; padding: 0; }
+html.app-mazo #cmNombre { width: 100%; min-height: 44px; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--text); font: 700 32px/1.15 var(--font-display, inherit) !important; text-overflow: ellipsis; text-shadow: none; }
+.app-mazo-linea { display: grid; gap: 3px; margin: 2px 0 0; }
+.app-mazo-linea span { color: var(--text); font-size: 16px; } .app-mazo-linea small { color: var(--text-mid); font-size: 14px; }
+.app-mazo-linea small::first-letter { text-transform: uppercase; }
+html.app-mazo .cm-sello { min-height: 44px; margin: 4px 0 0; padding: 0; border: 0; background: none; box-shadow: none; font: 600 14px/1.3 var(--font-body, inherit); }
+html.app-mazo .cm-sello.app-mudado, html.app-mazo .cm-sello.hidden, html.app-mazo .cm-sello:empty { display: none; }
+html.app-mazo .cm-problemas { position: static; width: auto; margin: 0 0 8px; padding: 0 0 0 18px; border: 0; background: none; box-shadow: none; color: var(--text-mid); font-size: 14px; }
+.app-mazo-cinta { padding: 18px 0 4px; } html.app-mazo-vacio .app-mazo-cinta { display: none; }
+.app-mazo-cinta > div { display: flex; gap: 3px; height: 10px; border-radius: 5px; overflow: hidden; }
+.app-mazo-cinta i { transition: flex 0.3s var(--ease, ease); } .app-mazo-cinta i[hidden] { display: none; }
+.app-mazo-cinta [data-c='P'] { background: #9b6fe0; } .app-mazo-cinta [data-c='T'] { background: #3b8fd1; } .app-mazo-cinta [data-c='E'] { background: #d99a1c; }
+html.app-mazo .app-mazo-cinta p { display: flex; justify-content: space-between; margin: 8px 0 0; color: var(--text-mid); font-size: 14px; }
+html.app-mazo #cmMazo { max-height: none; margin: 0; padding: 0; overflow: visible; border: 0; background: none; }
+html.app-mazo .cm-seccion-titulo { margin: 24px 0 12px; color: var(--text); font: 700 20px/1.2 var(--font-display, inherit); }
+html.app-mazo .cm-seccion-titulo .subtext { display: none; }
+html.app-mazo .cm-cartas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 9px; }
+html.app-mazo .cm-carta { position: relative; width: auto; min-width: 0; margin: 0; padding: 0; border: 0; background: none; }
+html.app-mazo .cm-carta .cm-carta-img { display: block; width: 100%; padding: 0; border: 0; border-radius: 6px; background: none; box-shadow: none; }
+html.app-mazo .cm-carta .cm-carta-img img { border-radius: 6px; }
+html.app-mazo .cm-carta-botones { display: none; }
+html.app-mazo .cm-carta .cm-carta-n { position: absolute; top: auto; right: -4px; bottom: -4px; left: auto; display: grid; place-items: center; width: 28px; height: 28px; min-width: 0; padding: 0; border: 2px solid var(--bg); border-radius: 50%; background: var(--acento); color: var(--acento-texto); font: 700 14px/1 var(--font-display, inherit); }
+html.app-mazo .cm-carta-mal .cm-carta-n { background: var(--danger-solid, #c0392b); color: #fff; }
+:is(.app-mazo-anadir, .app-mazo-listo) { position: fixed; z-index: 40; right: var(--m); bottom: calc(var(--seguro-abajo, 0px) + 78px); left: var(--m); min-height: 54px; border: 0; border-radius: 27px; background: var(--acento); box-shadow: 0 8px 24px rgb(0 0 0 / 35%); color: var(--acento-texto); font: 700 16px/1 var(--font-display, inherit); }
+html.app-mazo-vacio .app-mazo-anadir, html.app-teclado .app-mazo-anadir { display: none; }
+/* Añadir cartas. */
+.app-mazo-buscar[open] { position: fixed; z-index: 1200; inset: 0; display: block; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: var(--sa-top, 0px) var(--m) calc(96px + var(--seguro-abajo, 0px)); overflow: hidden auto; border: 0; background: var(--bg); color: var(--text); animation: app-sube 0.24s var(--ease, ease); }
+@keyframes app-sube { from { transform: translateY(24px); opacity: 0; } }
+.app-mazo-buscar > header { position: sticky; z-index: 2; top: 0; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; margin: 0 -12px; padding: 6px 0; background: var(--bg); }
+.app-mazo-buscar > header h2 { margin: 0; font: 700 18px/1.2 var(--font-display, inherit); }
+.app-mazo-buscar .app-mazo-listo { bottom: calc(var(--seguro-abajo, 0px) + 20px); }
+html.app-mazo .app-mazo-buscar .cm-panel-buscar { display: block !important; }
+html.app-mazo .cm-panel-buscar > .cm-titulo-panel, html.app-mazo .cm-buscador button, html.app-mazo .cm-panel-buscar > p.subtext:not(#cmCuenta) { display: none; }
+html.app-mazo .cm-buscador { display: block; margin: 4px 0 12px; }
+html.app-mazo .cm-buscador .cm-texto { width: 100%; min-height: 48px; padding: 0 18px; border: 0; border-radius: 24px; background: var(--white); font-size: 16px; }
+html.app-mazo .cm-filtros { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; }
+html.app-mazo .cm-filtros .cm-campo { flex: 1 1 40%; min-width: 0; color: var(--text-mid); font-size: 14px; }
+html.app-mazo .cm-filtros .cm-campo:first-child { flex: 0 0 100%; font-size: 0; }
+html.app-mazo .cm-filtros .cm-campo-ancho, html.app-mazo .cm-filtros .cm-check { flex: 1 1 100%; }
+html.app-mazo .app-mazo-buscar:not(.con-filtros) .cm-filtros > :not(:first-child) { display: none; }
+html.app-mazo .cm-filtros .chips-de-select { display: flex; flex-wrap: nowrap; gap: 8px; width: auto; margin: 0 calc(-1 * var(--m)); padding: 0 var(--m); overflow-x: auto; border: 0; background: none; box-shadow: none; scrollbar-width: none; }
+html.app-mazo .cm-filtros .chips-de-select .seg-btn { flex: none; min-height: 44px; padding: 0 15px; border: 0; border-radius: 22px; background: var(--white); color: var(--text); font: 600 14px/1 var(--font-body, inherit); }
+html.app-mazo .cm-filtros .chips-de-select .seg-btn[aria-pressed='true'] { background: var(--acento); color: var(--acento-texto); }
+html.app-mazo .cm-filtros .chips-de-select .pildora { display: none; }
+html.app-mazo #cmCuenta { margin: 14px 0 8px; font-size: 14px; }
+html.app-mazo .cm-resultados { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 10px; max-height: none; overflow: visible; }
+html.app-mazo .cm-resultado { position: relative; }
+html.app-mazo .cm-resultado .cm-resultado-en { top: auto; right: -4px; bottom: 18px; left: auto; display: grid; place-items: center; width: 30px; height: 30px; min-width: 0; padding: 0; border: 2px solid var(--bg); border-radius: 50%; background: var(--acento); color: var(--acento-texto); font: 700 15px/1 var(--font-display, inherit); }
+html.app-mazo .cm-resultado .cm-resultado-en.hidden { display: none; }
+html.app-mazo .cm-resultado-pie { font-size: 12px; }
+html.app-mazo .cm-resultado .cm-info { top: 0; right: 0; width: 44px; height: 44px; border: 0; background: none; color: transparent; }
+html.app-mazo .cm-resultado .cm-info::before { content: 'i'; position: absolute; top: 5px; right: 5px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: rgb(11 18 25 / 78%); color: #fff; font: 700 14px/1 var(--font-body, inherit); }
+/* Los tres puntos. */
+.app-mazo-hoja { width: 100%; max-width: none; max-height: 84dvh; margin: auto 0 0; padding: 26px var(--m) calc(18px + var(--seguro-abajo, 0px)); overflow-y: auto; border: 0; border-radius: 26px 26px 0 0; background: var(--white); color: var(--text); }
+.app-mazo-hoja::backdrop { background: rgb(0 0 0 / 55%); }
+html.app-mazo .app-mazo-hoja .cm-menu-lista { position: static; display: block !important; width: auto; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+html.app-mazo .app-mazo-hoja .cm-menu-lista > button { display: flex; align-items: center; width: 100%; min-height: 52px; padding: 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: none; color: var(--text); font: 500 16px/1.3 var(--font-body, inherit); text-align: left; }
+html.app-mazo .app-mazo-hoja .cm-menu-lista > [data-accion='vaciar'] { border-bottom: 0; color: var(--danger); }
+html.app-mazo .app-mazo-hoja .cm-ajustes { display: grid; gap: 14px; margin: 0; padding: 0 0 10px; border: 0; }
+html.app-mazo .app-mazo-hoja .cm-ajustes .cm-campo { color: var(--text-mid); font-size: 14px; }
+html.app-mazo .app-mazo-hoja .cm-vistas { display: flex; margin: 0 0 10px; }
+html.app-mazo .app-mazo-hoja .cm-vistas button { flex: 1; min-height: 44px; }
+html.app-mazo .app-mazo-hoja #cmMenuEstado { display: block; padding: 0 0 12px; } html.app-mazo .app-mazo-hoja #cmEstadoGuardado { display: none; }
+/* La carta, para cambiar cuántas llevas: una hoja. */
+html.app-mazo #cmModalCarta { z-index: 1300; align-items: flex-end; padding: 0; }
+html.app-mazo #cmModalCarta .modal-box { width: 100%; max-width: none; max-height: 92dvh; margin: 0; padding: 26px var(--m) calc(18px + var(--seguro-abajo, 0px)); border: 0; border-radius: 26px 26px 0 0; text-align: center; }
+html.app-mazo #cmModalCarta .cm-carta-cuerpo { display: block; }
+html.app-mazo #cmModalCarta .cm-carta-grande { width: min(52vw, 214px); height: auto; margin: 0 auto 14px; border-radius: 10px; box-shadow: 0 16px 34px rgb(0 0 0 / 45%); }
+html.app-mazo #cmModalCarta .cm-contador { display: flex; align-items: center; justify-content: center; gap: 26px; margin: 16px 0; }
+html.app-mazo #cmModalCarta .cm-btn-cuadrado { width: 60px; height: 60px; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--text) 9%, transparent); color: var(--text); font-size: 28px; }
+html.app-mazo #cmModalCarta #cmCartaMas { background: var(--acento); color: var(--acento-texto); }
+html.app-mazo #cmModalCarta .cm-contador-num { min-width: 48px; font: 700 40px/1 var(--font-display, inherit); }
+html.app-mazo #cmModalCarta :is(#cmCartaPortada, #cmCartaFicha) { display: flex; align-items: center; justify-content: center; min-height: 48px; margin: 0; border: 0; background: none; color: var(--acento); font: 600 16px/1.2 var(--font-body, inherit); }
+html.app-mazo #cmModalCarta #cmCartaPortada.hidden { display: none; }
+html.app-mazo #cmModalCarta .cm-carta-avisos { margin: 0 0 6px; padding: 0; list-style: none; }
+
+/* ══ 1652: PROBAR UNA MANO ══ */
+html.en-app .lab { padding-top: var(--sa-top, 0px); background: radial-gradient(120% 60% at 50% 30%, #1d5a86, #0c2338 75%); color: #fff; }
+html.en-app .lab .lab-barra { position: relative; z-index: 6; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 6px; padding: 4px 12px; border: 0; background: none; }
+html.en-app .lab .lab-cerrar-lab { order: 0; display: grid; place-items: center; width: 44px; height: 44px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: rgb(255 255 255 / 12%); color: #fff; font-size: 26px; }
+html.en-app .lab .lab-turno { order: 1; margin: 0; color: #fff; font: 700 16px/1.2 var(--font-display, inherit); text-align: center; }
+html.en-app .lab .app-mano-puntos { order: 2; background: rgb(255 255 255 / 12%); color: #fff; }
+.app-mano-menu { position: absolute; z-index: 9; top: calc(100% + 4px); right: 12px; width: min(280px, calc(100vw - 24px)); padding: 14px; border-radius: 20px; background: #14293b; box-shadow: 0 18px 44px rgb(0 0 0 / 50%); }
+.app-mano-menu[hidden] { display: none; }
+html.en-app .lab .app-mano-menu .lab-modos { display: grid; grid-template-columns: 1fr 1fr; width: 100%; margin: 0 0 8px; padding: 3px; border: 0; border-radius: 22px; background: rgb(255 255 255 / 9%); }
+html.en-app .lab .app-mano-menu .lab-modo { min-height: 40px; padding: 0 6px; border: 0; border-radius: 20px; background: none; color: #ffffffd0; font-size: 12px; }
+html.en-app .lab .app-mano-menu .lab-modo[aria-checked='true'] { background: #fff; color: #0c2338; }
+html.en-app .lab .app-mano-menu .lab-barra-botones { display: block; margin: 0; }
+html.en-app .lab .app-mano-menu .lab-btn { display: flex; align-items: center; justify-content: flex-start; gap: 14px; width: 100%; height: auto; min-height: 50px; padding: 0 6px; border: 0; border-radius: 0; background: none; color: #fff; font: 500 16px/1.2 var(--font-body, inherit); }
+html.en-app .lab .app-mano-menu .lab-btn:disabled { opacity: 0.4; }
+html.en-app .lab .app-mano-menu .lab-btn-texto { position: static; width: auto; height: auto; overflow: visible; clip: auto; clip-path: none; white-space: nowrap; }
+html.en-app .lab .lab-mesa { padding: 0; gap: 0; background: none; }
+html.en-app .lab .lab-tapete { padding: 6px 14px; border: 0; border-radius: 0; background: none; box-shadow: none; }
+html.en-app .lab .lab-tapete::before, html.en-app .lab .lab-tapete::after { content: none; }
+html.en-app .lab :is(.lab-lado, .lab-centro-mesa) { border: 0; background: none; box-shadow: none; }
+/* La mano, en abanico. */
+html.en-app .lab .lab-mano-zona { position: relative; z-index: 4; padding: 0; border: 0; background: none; box-shadow: none; }
+html.en-app .lab .lab-mano-cab { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+html.en-app .lab .lab-mano { position: relative; display: block; width: 100%; height: calc(172px + var(--seguro-abajo, 0px)); min-height: 0; margin: 0; padding: 0; overflow: visible; }
+html.en-app .lab .lab-mano-carta { position: absolute; top: 6px; left: 0; width: 112px; margin: 0; padding: 0; border: 0; background: none; transform: translate(var(--x), var(--y)) rotate(var(--g)); transform-origin: 50% 130%; transition: transform 0.24s var(--ease, ease); }
+html.en-app .lab .lab-mano-carta:hover { z-index: auto; }
+html.en-app .lab .lab-mano-carta:active { z-index: 9; transform: translate(var(--x), calc(var(--y) - 26px)) rotate(0deg) scale(1.06); }
+html.en-app .lab .lab-mano-carta .lab-carta { width: 112px; border-radius: 7px; box-shadow: 0 10px 22px rgb(0 0 0 / 50%); }
+html.en-app .lab .lab-mano-carta .lab-carta img { border-radius: 7px; }
+html.en-app .lab .lab-mano-carta.lab-jugable .lab-carta { outline: 3px solid #37d391; outline-offset: -1px; }
+html.en-app .lab .lab-mano-carta .lab-mas { display: none; }
+.lab-mano-carta.app-reparte { animation: app-reparte 0.38s var(--ease, ease) calc(var(--i) * 55ms) backwards; }
+@keyframes app-reparte { from { opacity: 0; transform: translate(calc(100vw - 90px), -260px) rotate(24deg) scale(0.6); } }
+@media (prefers-reduced-motion: reduce) { .lab-mano-carta.app-reparte, .app-mazo-buscar[open] { animation: none; } }
+/* Antes de empezar: una frase, el activo en grande y su banca. */
+html.en-app .lab .lab-tapete:has([data-primero], [data-empieza]) { display: flex; flex-direction: column; justify-content: space-evenly; gap: 10px; }
+html.en-app .lab .lab-tapete:has([data-primero], [data-empieza]) :is(.lab-centro-mesa, .lab-centro-medio, .lab-lado-propio) { display: contents; }
+html.en-app .lab .lab-tapete:has([data-primero], [data-empieza]) :is(.lab-estadio, .lab-zona-premios, .lab-zona-pilas, .lab-lado-cab, .lab-rival-ajustes, .lab-maniqui:not(.lab-maniqui-activo), .lab-maniqui-puesto, .lab-chapas, .lab-segmentos-rotulo) { display: none !important; }
+html.en-app .lab .lab-tapete:has([data-primero]) .lab-lado-rival { order: 0; display: block; margin: 0; padding: 0; }
+html.en-app .lab .lab-tapete:has([data-empieza]) .lab-lado-rival { display: none; }
+html.en-app .lab .lab-tapete:has([data-primero]) .lab-rival-fila { display: block; }
+html.en-app .lab .lab-tapete:has([data-primero]) .lab-maniqui-activo { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; min-height: 40px; padding: 0 14px; border: 0; border-radius: 14px; background: rgb(255 255 255 / 9%); color: #fff; }
+html.en-app .lab .lab-tapete:has([data-primero]) .lab-maniqui-activo p { margin: 0; font: 500 14px/1.2 var(--font-body, inherit); }
+html.en-app .lab .lab-tapete:has([data-primero]) .lab-maniqui-vida { order: 3; }
+html.en-app .lab .lab-tapete:has([data-primero]) .lab-ps { order: 2; margin: 0; }
+html.en-app .lab .lab-tapete:has([data-primero], [data-empieza]) .lab-guia { order: 1; margin: 0; color: #fff; font: 700 22px/1.25 var(--font-display, inherit); text-align: center; }
+html.en-app .lab .lab-tapete:has([data-primero], [data-empieza]) .lab-zona-activo { order: 2; display: flex; justify-content: center; }
+html.en-app .lab { --lab-c-activo: clamp(76px, 11vh, 104px); }
+html.en-app .lab:has([data-primero], [data-empieza]) { --lab-c-activo: clamp(96px, 17vh, 150px); }
+html.en-app .lab .lab-lado-muneco .lab-lado-mazo { display: none; }
+html.en-app .lab .lab-lado-muneco .lab-lado-cab { display: flex; align-items: center; justify-content: space-between; }
+html.en-app .lab .lab-tapete:has([data-primero], [data-empieza]) .lab-hueco-activo { width: var(--lab-c-activo); height: auto; min-height: 0; aspect-ratio: 245 / 342; }
+html.en-app .lab .lab-tapete:has([data-primero], [data-empieza]) .lab-zona-banca { order: 3; }
+html.en-app .lab .lab-tapete:has([data-primero], [data-empieza]) .lab-segmentos { order: 4; align-self: center; }
+html.en-app .lab .lab-tapete:has([data-primero], [data-empieza]) .lab-aviso { order: 5; text-align: center; }
+html.en-app .lab .lab-tapete:has([data-primero], [data-empieza]) .lab-centro-botones { order: 6; display: flex; gap: 10px; justify-content: center; margin: 0; }
+html.en-app .lab .lab-centro-botones .lab-btn { min-height: 48px; border: 0; border-radius: 24px; }
+html.en-app .lab .lab-tapete:has([data-primero], [data-empieza]) .lab-centro-botones .btn-primary:disabled { display: none; }
+
+/* ══ 1652: EL GLOSARIO ══ */
+html.app-glosario .glosario-banda { display: none; }
+html.app-glosario main { overflow-x: clip; }
+html.app-glosario:not(.app-barra-llena) .navbar { border-color: transparent; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.app-glosario .glosario-hoy { position: relative; isolation: isolate; margin: 0 calc(-1 * var(--m)); padding: 34px var(--m) 26px; }
+html.app-glosario .glosario-hoy::before { content: ''; position: absolute; z-index: -1; inset: -160px 0 0; background: radial-gradient(90% 74% at 74% 40%, #1b8a5f, transparent 80%), linear-gradient(color-mix(in srgb, #1b8a5f 38%, var(--bg)) 45%, transparent); pointer-events: none; }
+html.app-glosario .glosario-hoy-caja { display: block; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--text); text-decoration: none; }
+html.app-glosario .glosario-hoy-caja::before, html.app-glosario .glosario-hoy-caja::after, html.app-glosario .glosario-hoy-carta { display: none; content: none; }
+html.app-glosario .glosario-hoy-texto { display: block; }
+html.app-glosario .glosario-hoy-ceja { display: block; color: var(--text-mid); font: 500 14px/1.3 var(--font-body, inherit); letter-spacing: 0; text-transform: none; }
+html.app-glosario .glosario-hoy strong { display: block; margin: 4px 0 8px; font: 700 34px/1.1 var(--font-display, inherit); letter-spacing: -0.01em; }
+html.app-glosario .glosario-hoy strong .glosario-en { display: block; margin-top: 2px; font: 500 16px/1.3 var(--font-body, inherit); letter-spacing: 0; }
+html.app-glosario .glosario-hoy-def { display: block; overflow: visible; color: var(--text); font-size: 16px; line-height: 1.45; -webkit-line-clamp: none; }
+html.app-glosario .glosario-hoy-def i { display: block; margin-top: 8px; color: var(--text-mid); }
+html.app-glosario:not(.app-buscando) .glosario-mandos { display: none; }
+html.app-glosario.app-buscando .glosario-hoy { display: none; }
+html.app-glosario .glosario-mandos { position: static; margin: 0 0 6px; padding: 0; }
+html.app-glosario .glosario-mandos input { width: 100%; min-height: 48px; border: 0; border-radius: 24px; background: var(--white); }
+html.app-glosario .glosario-lista { display: block; padding-right: 22px; }
+html.app-glosario .glosario-termino { margin: 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: none; box-shadow: none; scroll-margin-top: calc(var(--sa-top, 0px) + 64px); }
+html.app-glosario .glosario-termino.app-primera::before { content: attr(data-letra); display: block; padding: 22px 0 2px; color: #2fb47c; font: 700 20px/1.2 var(--font-display, inherit); }
+html.app-glosario .glosario-termino summary { display: block; min-height: 0; padding: 13px 0; background: none; }
+html.app-glosario .glosario-termino summary :is(.glosario-ico, svg), html.app-glosario .glosario-termino summary::after { display: none; content: none; }
+html.app-glosario .glosario-sum { display: block; }
+html.app-glosario .glosario-sum b { font: 600 16px/1.3 var(--font-body, inherit); }
+html.app-glosario .glosario-sum .glosario-linea { display: block; margin-top: 3px; overflow: visible; color: var(--text-mid); font-size: 14px; line-height: 1.45; text-overflow: clip; white-space: normal; -webkit-line-clamp: none; }
+html.app-glosario .glosario-cuerpo { padding: 0 0 14px; background: none; border: 0; } html.app-glosario .glosario-cuerpo .glosario-def { display: none; }
+.app-letras { position: fixed; z-index: 60; top: 50%; right: 0; display: grid; align-content: center; width: 30px; max-height: 62vh; transform: translateY(-50%); touch-action: none; }
+.app-letras button { min-width: 0; min-height: 0; height: clamp(14px, 2.7vh, 24px); padding: 0; border: 0; background: none; color: #2fb47c; font: 700 12px/1 var(--font-body, inherit); }
+html.app-buscando .app-letras { display: none; }
+.app-letra-globo { position: fixed; z-index: 61; top: 50%; right: 56px; display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: #1b8a5f; color: #fff; font: 700 34px/1 var(--font-display, inherit); transform: translateY(-50%); }
+.app-letra-globo[hidden] { display: none; }
+html.app-glosario .glosario-termino[open] .glosario-linea { display: block !important; }

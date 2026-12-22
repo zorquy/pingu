@@ -4,6 +4,23 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-23 (889) — PINGU-Claude (1652 — App: tu mazo, probar una mano y el glosario)
+
+**Hecho (solo en la app)**. **Tu mazo**: su abanico arriba, cuatro cartas por fila con su número y, al tocar una, su hoja
+para cambiar cuántas llevas. Se guarda solo, con «Deshacer» en la barra; «Añadir cartas» abre el buscador a pantalla
+completa y lo demás va en los tres puntos. **Probar una mano**: la mano en abanico, una sola frase y las opciones en los tres
+puntos; mantener pulsada una carta abre lo que se puede hacer con ella. **El glosario**: la palabra de hoy en grande, las
+definiciones enteras y el abecedario al lado, que se recorre con el dedo.
+
+**Arreglado**: «Probar una mano» empezaba debajo de la hora del móvil. **También en la web**: el constructor seguía poniendo
+«Guardado» después de cambiar una carta, y si alguna carta del mazo no llega del catálogo ahora lo dice antes de que lo
+guardes (guardarlo así la quitaba sin avisar; en la app, ese mazo no se guarda solo).
+
+**Ficheros**: js/app-mazo.js y js/app-mano.js (nuevos), js/app-vistas.js, js/app-pantallas.js, js/constructor.js,
+js/constructor/laboratorio.js, css/app-nativa.css, normas/interfaz.md, normas/jugar.md.
+
+**En curso**: nada. APK 14 enviado a PINGU.
+
 ## 2026-12-23 (888) — PINGU-Claude (1651 — App: Estadísticas y Movimientos)
 
 **Hecho (solo en la app)**. **Estadísticas**: lo que has ganado, en grande; lo que pagaste y lo que vale, en dos barras; tus
