@@ -14,7 +14,7 @@ const ANCHO = "d.documentElement.scrollWidth <= w.innerWidth"
 await Promise.all([
   (async () => {
     const p = await abrirApp(b, { quien: 'user-1' })
-    await p.ir('/perfil'); await p.espera("d.querySelectorAll('.app-parte').length === 3 && d.querySelector('.vitrina-carta')")
+    await p.ir('/perfil'); await p.espera("d.querySelectorAll('.app-parte').length === 3 && /foro/.test(d.querySelector('.app-partes').textContent) && d.querySelector('.vitrina-carta')")
     const r = await p.D(`const c = (s) => d.querySelector(s)?.getBoundingClientRect(), a = c('#heroAvatar'), v = c('.vitrina-carta')
       return { centro: Math.abs(a.left + a.width / 2 - w.innerWidth / 2), vitrina: v.top, alto: w.innerHeight, pest: c('#profileTabs').height, partes: [...d.querySelectorAll('.app-parte')].map((x) => x.textContent.trim()), abajo: c('.app-partes').top > v.top, titulo: c('.vitrina-cabeza h2').width, ancho: ${ANCHO} }`)
     ck('la foto en el centro y la vitrina a la vista sin bajar', r.centro < 2 && r.vitrina < r.alto * 0.7 && r.titulo > 40, r)
