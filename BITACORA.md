@@ -4,6 +4,17 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-23 (879) — PINGU-Claude (1642 — Remates de la app: letra grande, pantallas vacías y sin conexión)
+
+**Hecho (solo en la app; la web, igual)**: remates de «Pulir la app». Con la letra grande del móvil nada se sale ni se toca;
+las pantallas vacías llevan un dibujo y no dos; sin conexión ya no sale el icono de imagen rota; el constructor de
+mazos, sin caja dentro de caja; el botón de crear, redondo; y mientras carga Inicio se ve la forma de lo que viene.
+Repasadas las 48 pantallas en claro y en oscuro. APK de prueba 10.
+
+**Ficheros**: css/app-nativa.css, js/app-nativa.js, js/app-pantallas.js.
+
+**En curso**: propuesta «Segunda vuelta a la app», a la espera de PINGU.
+
 ## 2026-12-23 (878) — PINGU-Claude (1641 — Meta en una lista, el final de las guías y escribir a pantalla completa)
 
 **Hecho (solo en la app; la web, igual)**: Meta es una parte más de Jugar (Torneos · Meta · Mazos · Partidas) y sale como una

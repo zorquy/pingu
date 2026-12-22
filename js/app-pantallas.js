@@ -34,7 +34,7 @@ const ABRE = { codigo: () => Promise.all([import('./app-codigo.js'), import('./h
 // El nombre que va en la barra donde la web pone de dónde vienes.
 // Sin prototipo: hay una página que se llama `constructor`, y un objeto normal
 // contesta con su función (el título ponía «function Object()», 1637).
-export const NOMBRES = { __proto__: null, buscar: 'Buscar', mensajes: 'Mensajes', avisos: 'Avisos', ajustes: 'Ajustes', guardados: 'Guardados', noticias: 'Noticias', lanzamientos: 'Lanzamientos', novedades: 'Novedades', 'editor-guia': 'Escribir una guía' }
+export const NOMBRES = { __proto__: null, buscar: 'Buscar', mensajes: 'Mensajes', avisos: 'Avisos', ajustes: 'Ajustes', guardados: 'Guardados', noticias: 'Noticias', lanzamientos: 'Lanzamientos', novedades: 'Novedades', 'editor-guia': 'Escribir una guía', constructor: 'Tu mazo' }
 
 // Se puede pulsar de verdad: ni escondido por la página (sin permiso) ni apagado.
 function sirve(el) {

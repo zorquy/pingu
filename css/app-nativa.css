@@ -1147,7 +1147,7 @@ html.en-app.mc-set-abierta .mc-album-barra :is(.mc-album-migas, .mc-album-nombre
 html.en-app.mc-set-abierta .mc-album-nombre { display: flex; justify-content: center; position: static; min-height: 0; padding: 0; }
 html.en-app.mc-set-abierta .mc-album-logo { display: block; padding: 4px 0 18px; }
 html.en-app.mc-set-abierta .mc-album-logo.hidden { display: none; }
-html.en-app.mc-set-abierta .mc-album-logo img { width: auto; max-width: 230px; height: auto; max-height: 82px; filter: drop-shadow(0 4px 14px rgb(0 0 0 / 35%)); }
+html.en-app.mc-set-abierta .mc-album-logo img { width: min(220px, 58vw) !important; max-width: none !important; height: 84px !important; max-height: none !important; object-fit: contain; filter: drop-shadow(0 4px 14px rgb(0 0 0 / 35%)); }
 html.en-app.mc-set-abierta .mc-album-fondo { position: absolute; z-index: -1; inset: -180px calc(-1 * var(--m)) auto; display: block; height: 380px; -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
 html.en-app.mc-set-abierta .mc-album-fondo img { top: 50%; left: 50%; width: 620px; max-width: none; height: auto; opacity: 0.6; filter: blur(48px) saturate(1.7); transform: translate(-50%, -30%); }
 html.en-app.mc-set-abierta .bm-cab-titulo { opacity: 0; transition: opacity 0.18s; }
@@ -1300,3 +1300,29 @@ html.en-app .editor-header { display: none; }
 html.en-app .editor-header:has(.editor-aviso-revision:not(.hidden)) { display: block; }
 html.en-app .editor-header > :is(.editor-back, h1) { display: none; }
 html.en-app .editor-panel { padding: 0 0 20px; border: 0; background: none; box-shadow: none; }
+
+/* ══ 1642: REMATES ══ */
+html.en-app .app-crear { border-radius: 50%; }
+html.app-inicio .hoy-valor { overflow: visible; }
+/* Una pantalla vacía: un dibujo, no dos. */
+html.en-app .empty-state:has(.mascota, .mascota-3d, [data-mascota])::before { content: none !important; }
+html.en-app main .empty-state { color: var(--text-mid); font-size: 16px; line-height: 1.45; }
+/* Una foto que no llega (sin conexión) no enseña el icono roto ni su texto (app-nativa.js). */
+html.en-app img.app-sin-foto { visibility: hidden; }
+/* El constructor de mazos, sin una caja dentro de otra. */
+html.en-app .cm-panel { padding: 0; border: 0; background: none; box-shadow: none; }
+html.en-app .cm-camino { min-height: 72px; padding: 12px 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: none; box-shadow: none; }
+html.en-app .cm-caminos > .cm-camino:last-child { border-bottom: 0; }
+html.en-app .cm-acciones { background: none; box-shadow: none; }
+/* La letra grande del móvil: lo de una línea sigue en una línea. */
+html.en-app :is(.bm-burbuja, .mc-pestanias) { overflow-x: auto; scrollbar-width: none; }
+/* Los nombres de abajo no crecen con la letra del móvil (se tocaban unos con otros), como en
+   las barras del propio sistema. */
+html.en-app .bm > a { font-size: 12px; }
+html.en-app :is(.mc-estanteria-cabeza, .mc-estanteria-fila) { max-width: 100%; }
+html.en-app .mc-estanteria-cabeza > .seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+/* Lo que se ve mientras carga Inicio, con la forma de lo que viene: la cifra y las tarjetas. */
+html.en-app .hoy-rejilla:has(> .hoy-esq-ficha) { display: grid; grid-template-columns: 156px 156px 156px; gap: 26px 12px; margin-right: calc(-1 * var(--m)); overflow: hidden; }
+html.en-app .hoy-rejilla > .hoy-esq-valor { grid-column: 1 / -1; width: 190px; height: 64px; min-height: 0; margin-bottom: 92px; border-radius: 14px; }
+html.en-app .hoy-rejilla > .hoy-esq-ficha { width: 156px; height: 190px; min-height: 0; border-radius: 20px; }
+html.en-app .hoy-rejilla > .hoy-esq-ficha:nth-of-type(n + 5) { display: none; }

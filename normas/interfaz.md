@@ -730,3 +730,6 @@
   (23, 1641) En la app, Jugar tiene cuatro partes (Torneos, Meta, Mazos, Partidas): js/barra-movil.js cambia ahí
   `HERMANAS` y los enlaces. Una página que se elige con varias filas de botones lleva en la app una línea de menús
   (`.app-menus`, mira `montarMeta`): el menú PULSA el botón de la página.
+  (24, 1642) UNA PANTALLA DE LA APP SE MIRA CUATRO VECES antes de darla por buena: oscuro, claro, con la letra del
+  móvil a 21 px (nada se sale ni se toca) y vacía (un dibujo, una frase, un botón). Una foto que no llega se esconde
+  sola (`app-sin-foto`): no hace falta un `onerror` para tapar el icono roto.

@@ -338,6 +338,16 @@ function montarTituloGrande(win) {
   poner()
 }
 
+// UNA FOTO QUE NO LLEGA (1642): sin conexión salía el icono de imagen rota del navegador, con
+// su texto. Se esconde cuando ya no le quedan respaldos y vuelve si al final carga.
+function montarSinFotosRotas(win) {
+  const doc = win.document
+  const mirar = (img) => { if (img.isConnected && img.complete && !img.naturalWidth && img.getAttribute('src')) img.classList.add('app-sin-foto') }
+  doc.addEventListener('error', (e) => { if (e.target?.tagName === 'IMG') win.setTimeout(mirar, 60, e.target) }, true)
+  doc.addEventListener('load', (e) => { if (e.target?.tagName === 'IMG') e.target.classList.remove('app-sin-foto') }, true)
+  for (const img of doc.images) mirar(img)
+}
+
 // VIBRAR (1617): un toque ligero al cambiar de pestaña o de parte, y el de
 // «hecho» cuando algo sale bien (el mismo aviso `pd-exito` que ya da la web
 // al añadir tu carta 10, acabar un reto o apuntarte a un torneo).
@@ -629,6 +639,7 @@ export function montarApp({ win = window } = {}) {
   montarCompartir(win)
   if (suelta) montarActualizaciones(win)
   montarSinConexion(win)
+  montarSinFotosRotas(win)
   montarMovimiento(win)
   montarDeslizar(win)
   const candado = tarjetaDe(win)?.marco?.cerrojo

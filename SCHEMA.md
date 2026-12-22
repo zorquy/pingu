@@ -55247,6 +55247,11 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1642 — Remates de la app: letra grande, pantallas vacías y sin conexión
+
+`montarSinFotosRotas` (js/app-nativa.js) escucha `error` y `load` en captura y pone o quita `app-sin-foto`. Los nombres de la
+barra de abajo van en píxeles. Prueba: `test-tanda-1642.mjs`.
+
 ## Tanda 1641 — Meta en una lista, el final de las guías y escribir a pantalla completa
 
 `EN_LA_APP` en js/barra-movil.js (la clase `en-app` al cargar el módulo; el marco también la lleva) separa Meta de Mazos.
