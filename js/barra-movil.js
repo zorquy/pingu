@@ -121,10 +121,9 @@ export const rotuloCorto = (clave, texto) => ROTULO_CORTO[clave] || texto
 // la burbuja del móvil de /tiendas también (PINGU: «solo hace falta meter
 // tiendas ahí»), con Tiendas al final. Viven aquí porque la lateral ya lee de
 // este fichero y la burbuja no debe bajarse la lateral entera.
-// En la app (1638, PINGU: «haz eso» a la burbuja con nombres y cuatro partes como mucho)
-// estas se abren encima, con su nombre y su «‹»: a Noticias, Lanzamientos y Novedades se
-// va desde Inicio y desde tu foto; a Guardados, desde el marcador de Guías.
-export const SIN_BURBUJA = ['noticias', 'lanzamientos', 'novedades', 'guardados']
+// En la app, Guardados se abre encima, desde el marcador de Guías (1638). Inicio vuelve a
+// llevar su burbuja con Noticias, Próximos y Novedades (1658, PINGU: «deberíamos tenerlo también»).
+export const SIN_BURBUJA = ['guardados']
 export const PARTES_DE_LA_COLECCION = [
   { ver: 'resumen', texto: 'Panel', icono: (t = 18) => icons.barChart(t) },
   // Cartas (1366, «Colección en cuatro»): Expansiones, Pokédex, Álbumes y
@@ -608,9 +607,9 @@ export function montarBarraMovil({ conSesion = false, doc = document, clave = cl
   // Y los avisos en el móvil (994): con cuenta y en las mismas páginas.
   if (conSesion && (clave === 'index' || enLista)) import('./invitar-push.js').then((m) => m.montarInvitarPush()).catch(() => {})
   const propia = clave === 'mi-coleccion' ? doc.querySelector('.mc-pestanias') : null
-  // En la app, Inicio no lleva burbuja (1638): lo suyo sale en la propia portada.
-  if (seccion && enLista && !deLaApp && !(clave === 'index' && doc.documentElement.classList.contains('en-app')) && (propia || seccion.enlaces.length > 1)) {
-    const item = (e, clase) => { const k = claveDePagina(e.href); return `<a class="${clase}" href="${e.href}"${cubrePagina(e.href, clave) ? ' aria-current="page"' : ''} title="${e.texto}">${icons[iconoDePagina(k)]?.(24) || ''}<span class="bm-texto">${rotuloCorto(k, e.texto)}</span>${esNueva(k) ? '<i class="bm-nuevo"><span class="sr-only">Nuevo</span></i>' : ''}</a>` }
+  if (seccion && enLista && !deLaApp && (propia || seccion.enlaces.length > 1)) {
+    const enApp = doc.documentElement.classList.contains('en-app')
+    const item = (e, clase) => { const k = claveDePagina(e.href); return `<a class="${clase}" href="${e.href}"${cubrePagina(e.href, clave) ? ' aria-current="page"' : ''} title="${e.texto}">${icons[iconoDePagina(k)]?.(24) || ''}<span class="bm-texto">${(k === 'lanzamientos' && enApp ? 'Próximos' : rotuloCorto(k, e.texto))}</span>${esNueva(k) ? '<i class="bm-nuevo"><span class="sr-only">Nuevo</span></i>' : ''}</a>` }
     // SIN ESCANEAR (758): PINGU, «ocúltalo, que no funciona muy bien». Se
     // va de la burbuja, de la paleta y del atajo del icono; el código del
     // escáner se queda en Mi colección, sin ninguna puerta que lleve a él.

@@ -4,6 +4,20 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-22 (895) — PINGU-Claude (1658 — app: Inicio con su burbuja y sus noticias, Guías en cuadraditos y los menús de arriba con icono)
+
+**Hecho (solo en la app)**, los menús de «La app, a punto». **Inicio vuelve a llevar su burbuja**: Inicio, Noticias,
+Próximos y Novedades. Debajo de «Para hoy» van las noticias con su foto, en carrusel, y «Lo más hablado» enseña seis temas en
+vez de tres. **Guías** abre con los temas en cuadraditos de color con su icono, en vez de pestañas que se deslizaban; al
+final, «Quién las escribe» y «Pide una guía», que estaban en Gente. **Los menús de arriba** de Foro, Gente, Mensajes y
+Torneos son como los de Colección: el icono encima del nombre, a partes iguales y todos a la vista. Gente son cuatro: Os
+cruzáis, Todos, Sigues y Actividad. En Torneos, Próximos, En juego y Terminados salen siempre.
+
+**Ficheros**: js/barra-movil.js, js/app-inicio.js, js/app-listas.js, js/app-pestanas.js, js/app-pantallas.js,
+js/app-marco.js, js/portada-bloques.js, css/app-nativa.css, normas/interfaz.md.
+
+**En curso**: la 1659 (proponer un cambio, una tienda y el perfil de otra persona).
+
 ## 2026-12-22 (894) — PINGU-Claude (1657 — app: cada pantalla sale al instante, Colección con su menú, las fiestas en «Para hoy» y APK 16)
 
 **Hecho (solo en la app)**, lo primero de «La app, a punto» (PINGU: «que todo sea instantáneo»). **Cada pantalla se guarda

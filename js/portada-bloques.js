@@ -55,7 +55,7 @@ function recoger(id) {
 // trocito y la caja quitaba filas hasta que cabían, y sobraba sitio abajo.
 // «Lo más hablado» solo si el primero ha tenido mensajes hoy; si no, es «En
 // el foro». Puro.
-export function foroHtml({ temas, perfiles = {}, foros = {}, hoy = {}, escribiendo = 0, nuevos = {}, sesion = false }) {
+export function foroHtml({ temas, perfiles = {}, foros = {}, hoy = {}, escribiendo = 0, nuevos = {}, sesion = false, tope = 4 }) {
   if (!temas?.length) return ''
   const masHablado = (hoy[temas[0].id] || 0) > 0
   const fila = (t) => {
@@ -70,7 +70,7 @@ export function foroHtml({ temas, perfiles = {}, foros = {}, hoy = {}, escribien
   }
   const vivo = escribiendo > 1 ? `<span class="pb-vivo" title="${escribiendo} personas han escrito hoy"><i aria-hidden="true"></i>${escribiendo} hoy</span>` : ''
   return `${cabecera(masHablado ? 'Lo más hablado' : 'En el foro', `<span class="pb-cab-enlaces">${vivo}${verTodo('/foro', 'Foro')}</span>`, 'messageSquare')}
-    <ul class="pb-foro-cuatro">${temas.slice(0, 4).map(fila).join('')}</ul>
+    <ul class="pb-foro-cuatro">${temas.slice(0, tope).map(fila).join('')}</ul>
     ${sesion ? '' : '<div class="pb-pie-enlace"><a class="btn-secondary pb-boton" href="/auth.html?registro=1">Participar</a></div>'}`
 }
 

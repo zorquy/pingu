@@ -1,6 +1,6 @@
-// INICIO EN LA APP (1632; rehecho en la 1640 y la 1643): pantalla y media. Lo que vale tu
-// colección, lo de hoy en fichas, las que más suben y tres temas del foro. Lo demás de la
-// portada (guías, actividad, noticias) tiene su sección a un toque.
+// INICIO EN LA APP (1632; rehecho en la 1640, la 1643 y la 1658): lo que vale tu colección, lo
+// de hoy en fichas, las noticias, las que más suben y seis temas del foro. Lo demás de la
+// portada (guías, actividad) tiene su sección a un toque.
 import { getSession } from './app.js'
 import { escapeHtml } from './html.js'
 import { icons } from './icons.js'
@@ -32,17 +32,46 @@ export async function montarInicio(win) {
     t.querySelectorAll('.mc-vistazo-ficha').forEach((f, i) => { f.querySelector('b').textContent = `+${Number(d.cartas[i].pct) || 0} %` })
   }
 
-  // La noticia de los dos últimos días, si la hay, es una tarjeta más.
-  const noticia = () => {
+  // LAS NOTICIAS (1658), en carrusel con su foto: la grande de la portada y las siguientes.
+  const noticias = () => {
     const rejilla = doc.querySelector('.hoy-rejilla')
-    const a = doc.querySelector('#noticiaPortada a[href*="/noticia"]')
-    if (!rejilla || !a || rejilla.querySelector('.app-hoy-noticia')) return
-    const caja = doc.getElementById('noticiaPortada')
-    const cuando = caja.querySelector('time')?.dateTime
-    const reciente = cuando ? Date.now() - Date.parse(cuando) < 2 * 864e5 : /hace \d+ (?:min|h|hora)|ahora|ayer/i.test(caja.textContent)
-    const titulo = (caja.querySelector('h2 a, h3, .pb-not-titulo, .noticia-titulo, b, strong') || a).textContent.trim()
-    if (!reciente || !titulo) return
-    rejilla.insertAdjacentHTML('beforeend', `<a class="hoy-ficha app-hoy-noticia hoy-sec-noticias" href="${escapeHtml(a.getAttribute('href'))}"><b>${escapeHtml(titulo)}</b><span>Noticia</span></a>`)
+    const L = []
+    const primera = doc.querySelector('#noticiaPortada > .pb-noticia')
+    if (primera) L.push({ href: primera.getAttribute('href'), titulo: primera.querySelector('strong')?.textContent, cuando: primera.querySelector('.pb-chip')?.textContent.split('·').pop(), img: primera.querySelector('img')?.getAttribute('src'), arte: primera.className.match(/arte-\d+/)?.[0] })
+    for (const a of doc.querySelectorAll('#masNoticias .pb-masnot-item')) L.push({ href: a.getAttribute('href'), titulo: a.querySelector('b')?.textContent, cuando: a.querySelector('small')?.textContent, img: a.querySelector('img')?.getAttribute('src'), arte: a.querySelector('.pb-masnot-foto')?.className.match(/arte-\d+/)?.[0] })
+    const buenas = L.filter((n) => n.titulo && n.href).slice(0, 6)
+    if (!rejilla || !buenas.length) return
+    let s = doc.querySelector('.app-noticias')
+    if (!s) {
+      s = doc.createElement('section')
+      s.className = 'app-noticias'
+      s.innerHTML = '<div class="pb-cab"><h2>Noticias</h2><a class="ver-todo" href="/noticias">Ver todas</a></div><div class="app-noticias-tira"></div>'
+      rejilla.after(s)
+    }
+    const html = buenas.map((n) => `<a class="app-noticia" href="${escapeHtml(n.href)}"><span class="app-noticia-foto ${escapeHtml(n.arte || 'arte-1')}">${n.img ? `<img src="${escapeHtml(n.img)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}</span><b>${escapeHtml(n.titulo.trim())}</b><small>${escapeHtml((n.cuando || '').trim())}</small></a>`).join('')
+    const t = s.lastElementChild
+    if (t.dataset.html !== html) { t.dataset.html = html; t.innerHTML = html }
+  }
+
+  // «Lo más hablado» trae cuatro temas; aquí caben seis (1658, PINGU: «muestra solo 3 temas»).
+  let pedidos = null
+  const masTemas = () => {
+    const ul = doc.querySelector('#foroVivo .pb-foro-cuatro')
+    if (!ul || ul.children.length >= 6) return
+    const ids = [...ul.querySelectorAll('a')].map((a) => a.getAttribute('href').split('/').pop())
+    pedidos ||= (async () => {
+      const [{ supabase }, { perfilesPorId }, { foroHtml }] = await Promise.all([import('./supabase.js'), import('./foro-comun.js'), import('./portada-bloques.js')])
+      const { data: salas } = await supabase.from('forum_boards').select('id, name, is_hidden')
+      const ven = (salas || []).filter((f) => !f.is_hidden)
+      const { data } = await supabase.from('forum_threads').select('id, title, prefix, post_count, last_post_at, created_at, author_id, last_post_author_id, board_id').in('board_id', ven.map((f) => f.id)).order('last_post_at', { ascending: false }).limit(10)
+      const temas = (data || []).filter((t) => !ids.includes(String(t.id))).slice(0, 2)
+      if (!temas.length) return []
+      const perfiles = await perfilesPorId(temas.map((t) => t.last_post_author_id || t.author_id))
+      const d = doc.createElement('div')
+      d.innerHTML = foroHtml({ temas, perfiles, foros: Object.fromEntries(ven.map((f) => [f.id, f.name])), sesion: true, tope: 2 })
+      return [...d.querySelectorAll('li')]
+    })().catch(() => [])
+    void pedidos.then((L) => { const u = doc.querySelector('#foroVivo .pb-foro-cuatro'); if (u && u.children.length < 6) u.append(...L.map((x) => x.cloneNode(true)).slice(0, 6 - u.children.length)) })
   }
 
   // Lo de estos días (1657): el Adviento y «Tu 2026», dos fichas más de «Para hoy». Arriba del
@@ -70,8 +99,9 @@ export async function montarInicio(win) {
   }
 
   const vestir = () => {
-    noticia()
     suben()
+    noticias()
+    masTemas()
     const rejilla = doc.querySelector('.hoy-rejilla')
     if (!rejilla) return
     const fichas = [...rejilla.querySelectorAll(':scope > .hoy-ficha')]
@@ -98,6 +128,6 @@ export async function montarInicio(win) {
     toca = true
     win.requestAnimationFrame(() => { toca = false; vestir() })
   })
-  for (const id of ['bienvenidaSeccion', 'noticiaPortada', 'tuAnio']) if (doc.getElementById(id)) ob.observe(doc.getElementById(id), { childList: true, subtree: true })
+  for (const id of ['bienvenidaSeccion', 'noticiaPortada', 'masNoticias', 'foroVivo', 'tuAnio']) if (doc.getElementById(id)) ob.observe(doc.getElementById(id), { childList: true, subtree: true })
   vestir()
 }

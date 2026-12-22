@@ -65,16 +65,18 @@ export async function montarGente(win) {
   caja.hidden = true
   doc.getElementById('userDirectoryGrid').before(caja)
   const todos = fichas.querySelector('[data-ctab="users"]')
-  const nuevas = { cruza: 'Os cruzáis', sigo: 'Los que sigues' }
-  const boton = (que) => { const b = doc.createElement('button'); b.type = 'button'; b.className = 'com-chip'; b.dataset.appGente = que; b.textContent = nuevas[que]; b.hidden = true; return b }
+  const nuevas = { cruza: 'Os cruzáis', sigo: 'Sigues' }
+  const boton = (que) => { const b = doc.createElement('button'); b.type = 'button'; b.className = 'com-chip'; b.dataset.appGente = que; b.textContent = nuevas[que]; return b }
   const cruza = boton('cruza')
   const sigo = boton('sigo')
   todos.before(cruza)
   todos.after(sigo)
   const listas = {}
   let elegida = false
+  let pendiente = '' // tocada antes de que llegara
   const ver = (que) => {
-    if (que && !listas[que]) return
+    if (que && !listas[que]) { pendiente = que; return }
+    pendiente = ''
     if (que && !todos.classList.contains('active')) todos.click()
     poner(raiz, 'app-gente-propia', Boolean(que))
     caja.hidden = !que
@@ -96,19 +98,20 @@ export async function montarGente(win) {
     })).catch(() => []),
   ])
   const personas = personasQueCruzan(tienen, buscan, yo)
+  const nada = (h, t, href, boton) => `<div class="app-nada"><b>${h}</b><p>${t}</p><a class="btn-primary" href="${href}">${boton}</a></div>`
+  listas.cruza = lista(personas.map((p) => persona(p, fraseDePersona(p), 'app-si')).join('') || nada('Todavía nadie se cruza contigo', 'Marca las cartas que buscas y las que das, y aquí saldrá con quién cambiar.', '/mi-coleccion?ver=mercado', 'Ir a Cambios'))
   if (personas.length) {
-    listas.cruza = lista(personas.map((p) => persona(p, fraseDePersona(p), 'app-si')).join(''))
-    cruza.hidden = false
     void cartasDe(listas.cruza, personas).catch(() => {})
   }
+  listas.sigo = lista(nada('Aún no sigues a nadie', 'Entra en el perfil de alguien y toca «Seguir».', '/usuarios', 'Ver a todos'))
   if (sigue.length) {
     const { calculateLevel } = await import('./gamification.js')
     listas.sigo = lista(sigue.map((p) => persona(p, calculateLevel(p.total_xp || 0))).join(''))
-    sigo.hidden = false
     void import('./gente-vitrinas.js').then((m) => m.pintarVitrinasDeGente(listas.sigo)).catch(() => {})
   }
   // Se abre por los cruces, si los hay y nadie ha pedido otra cosa.
-  if (listas.cruza && !elegida && !win.location.search && !win.location.hash && todos.classList.contains('active')) ver('cruza')
+  if (pendiente) return ver(pendiente)
+  if (personas.length && !elegida && !win.location.search && !win.location.hash && todos.classList.contains('active')) ver('cruza')
 }
 
 // ── MAZOS ── El primero (el que más juegas) lleva sus cartas de verdad en abanico.
@@ -184,5 +187,32 @@ export function montarTorneos(win) {
     const vivo = Number(seg.querySelector('[data-vista-lista="vivo"] .tseg-n')?.textContent) || 0
     const enProximos = seg.querySelector('[data-vista-lista="proximos"]')?.classList.contains('activa')
     poner(raiz, 'app-ver-vistas', vivo > 0 || !enProximos)
+    poner(seg.querySelector('[data-vista-lista="vivo"]'), 'con-vivo', vivo > 0)
+  })
+}
+
+// ── GUÍAS ── (1658) Los temas, en cuadraditos de color con su icono (PINGU: «con los cuadraditos
+// yo creo que está guay»). Eran pestañas que se deslizaban y la mitad no se veía.
+const TEMAS = [
+  [/primer|empez/i, 'compass', '#1f8a5d', '#0f5a44'], [/mazo|estrateg|compet/i, 'layers', '#7b55d8', '#45259a'], [/identific/i, 'search', '#2f83c9', '#14507f'],
+  [/compr|vend|mercado/i, 'coins', '#b9770c', '#6e4204'], [/real|fake|fals/i, 'eye', '#c93a45', '#7d1e28'], [/histor|curios/i, 'bookOpen', '#0c857c', '#064d49'], [/colecc/i, 'cards', '#b45309', '#6b2f06'],
+]
+export const caraDeTema = (nombre) => { const t = TEMAS.find(([r]) => r.test(nombre)); return t ? { icono: t[1], a: t[2], b: t[3] } : { icono: 'bookOpen', a: '#2f6f9f', b: '#173f5f' } }
+export function montarGuias(win) {
+  const doc = win.document
+  const lista = doc.getElementById('categoriesList')
+  if (!lista) return
+  vigilar(win, lista, () => {
+    for (const a of lista.querySelectorAll('.ap-baldosa:not([data-cara])')) {
+      const c = caraDeTema(a.querySelector('.ap-baldosa-nombre')?.textContent || '')
+      a.dataset.cara = c.icono
+      a.style.setProperty('--a', c.a)
+      a.style.setProperty('--b', c.b)
+      a.insertAdjacentHTML('afterbegin', `<span class="app-tema-ico" aria-hidden="true">${icons[c.icono]?.(26) || icons.bookOpen(26)}</span>`)
+    }
+    // Lo de Gente que era de guías (1658): las que ha escrito la gente, y pedir una.
+    if (lista.querySelector('.ap-baldosa') && !doc.querySelector('.app-guias-gente')) {
+      lista.insertAdjacentHTML('afterend', `<nav class="app-guias-gente" aria-label="Más guías"><a href="/usuarios?parte=1#guides">${icons.users(22)}<span><b>Quién las escribe</b><small>Las guías de cada persona</small></span></a><a href="/usuarios?parte=1#peticiones">${icons.helpCircle(22)}<span><b>Pide una guía</b><small>Vota las que faltan o propón la tuya</small></span></a></nav>`)
+    }
   })
 }

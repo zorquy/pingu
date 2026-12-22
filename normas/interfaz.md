@@ -796,3 +796,6 @@
   hasta que están todos. Una pantalla con algo privado, a medio escribir o en marcha va en `SIN_FOTO` (js/app-foto.js). Con
   cuenta, `/cartas` es algo que se abre encima, nunca la sección. Lo que se prepara por detrás se mide con `pd-app-ligera`
   puesto y el procesador frenado: en un móvil justo, menos es más rápido.
+  (44, 1658) UN MENÚ DE ARRIBA, en la app, son tres o cuatro opciones con el icono encima del nombre y a partes iguales: si no
+  caben sin deslizar, sobra alguna o va en otra pantalla. Su contenedor se añade a la regla de `.app-vistas` y sus iconos a
+  `ICONOS`. Un tema nuevo de Guías coge su color en `TEMAS` (js/app-listas.js) por una palabra de su nombre.

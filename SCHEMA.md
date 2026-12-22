@@ -55247,6 +55247,16 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1658 — app: Inicio con su burbuja y sus noticias, Guías en cuadraditos y los menús de arriba con icono
+
+`SIN_BURBUJA` se queda en `guardados`: Noticias, Lanzamientos y Novedades vuelven a ser partes de Inicio (y el marco las
+prepara: `tope` 19). En la burbuja de la app, Lanzamientos se llama «Próximos». `js/app-inicio.js`: `noticias()` monta
+`.app-noticias` con lo que ya pintan `#noticiaPortada` y `#masNoticias`; `masTemas()` pide dos temas más y los pinta con
+`foroHtml({ tope })` de portada-bloques.js. `montarGuias` (js/app-listas.js): `caraDeTema(nombre)` da icono y color por
+palabras del nombre, y las filas de Gente abren `/usuarios?parte=1#guides` y `#peticiones` como pantallas. Los menús de
+arriba comparten regla en css/app-nativa.css: `.app-vistas, #communityTabs, .msg-chips` (y `#torneosSeg`), con los iconos de
+`ICONOS` (js/app-pestanas.js). Prueba: `test-tanda-1658.mjs`; ajustadas 1632, 1638, 1640 y 1647. Sin SQL.
+
 ## Tanda 1657 — app: cada pantalla sale al instante, Colección con su menú, las fiestas en «Para hoy» y APK 16
 
 `js/app-foto.js`: `retratar(doc)` copia el HTML ya pintado de una pantalla (sin scripts, con lo escondido y lo de debajo

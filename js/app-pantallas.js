@@ -38,7 +38,7 @@ const ABRE = { codigo: () => Promise.all([import('./app-codigo.js'), import('./h
 // El nombre que va en la barra donde la web pone de dónde vienes.
 // Sin prototipo: hay una página que se llama `constructor`, y un objeto normal
 // contesta con su función (el título ponía «function Object()», 1637).
-export const NOMBRES = { __proto__: null, evento: 'Tus listas', buscar: 'Buscar', mensajes: 'Mensajes', avisos: 'Avisos', ajustes: 'Ajustes', guardados: 'Guardados', noticias: 'Noticias', lanzamientos: 'Lanzamientos', novedades: 'Novedades', 'editor-guia': 'Escribir una guía', constructor: 'Tu mazo' }
+export const NOMBRES = { __proto__: null, evento: 'Tus listas', buscar: 'Buscar', mensajes: 'Mensajes', avisos: 'Avisos', ajustes: 'Ajustes', guardados: 'Guardados', noticias: 'Noticias', lanzamientos: 'Próximos', novedades: 'Novedades', 'editor-guia': 'Escribir una guía', constructor: 'Tu mazo' }
 
 const VISTAS_DEL_PANEL = { __proto__: null, estadisticas: 'Estadísticas', movimientos: 'Movimientos', ranking: 'Las que más valen', anadidas: 'Añadidas', colores: 'Tus colores', ilustradores: 'Tus ilustradores', carpetas: 'Álbum' }
 
@@ -163,6 +163,8 @@ export function montarPantalla(win) {
 
   // Las vistas del Panel, como pantallas suyas (1651): lo que enseñan es solo tuyo.
   const vista = clave === 'mi-coleccion' ? VISTAS_DEL_PANEL[raiz.dataset.parte] : ''
+  // Lo de Gente que se abre desde Guías (1658).
+  const deGuias = clave === 'usuarios' && raiz.hasAttribute('data-parte') ? (/peticiones/.test(win.location.hash) ? 'Pide una guía' : 'Quién las escribe') : ''
   if (vista) raiz.classList.add('app-vista', 'app-sin-compartir')
   // Un álbum abierto (1654), con sus botones abajo; y lo que buscas y lo que das.
   if (raiz.dataset.parte === 'carpetas') trae(import('./app-album.js').then((m) => m.montarAlbum(win)).catch(() => {}))
@@ -173,7 +175,7 @@ export function montarPantalla(win) {
     const c = cab()
     if (!c) return
     const h1 = [...doc.querySelectorAll('main h1')].map((h) => h.textContent.replace(/\s+/g, ' ').trim()).find(Boolean)
-    const n = NOMBRES[clave] || vista || (clave === 'foro' || clave === 'usuario' ? h1 : raiz.classList.contains('mc-set-abierta') ? doc.getElementById('mcAlbumTitulo')?.textContent.trim() : '')
+    const n = NOMBRES[clave] || vista || deGuias || (clave === 'foro' || clave === 'usuario' ? h1 : raiz.classList.contains('mc-set-abierta') ? doc.getElementById('mcAlbumTitulo')?.textContent.trim() : '')
     if (!n && c.dataset.nombre && !NOMBRES[clave]) { delete c.dataset.nombre; c.classList.remove('app-nombrada') }
     if (n && c.dataset.nombre !== n) { c.dataset.nombre = n; c.classList.add('app-nombrada') }
     // «Compartir» unos ajustes o tus mensajes no es nada.
@@ -206,6 +208,7 @@ export function montarPantalla(win) {
   if (doc.getElementById('eventoGrande')) trae(import('./app-evento.js').then((m) => m.montarEvento(win)).catch(() => {}))
   // Lo primero, lo que importa; lo demás, en filas (1647).
   const LISTAS = { usuarios: 'montarGente', mazos: 'montarMazos', 'mis-partidas': 'montarPartidas', torneos: 'montarTorneos' }
+  if (clave === 'aprender') trae(import('./app-listas.js').then((m) => m.montarGuias(win)).catch(() => {}))
   if (LISTAS[clave]) trae(import('./app-listas.js').then((m) => m[LISTAS[clave]](win)).catch(() => {}))
   if (clave === 'lanzamientos') trae(import('./app-vistas.js').then((m) => m.montarLanzamientos(win)).catch(() => {}))
   if (clave === 'torneo') trae(import('./app-vistas.js').then((m) => m.montarTorneo(win)).catch(() => {}))

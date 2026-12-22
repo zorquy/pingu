@@ -80,8 +80,8 @@ export class Marco {
     this.poca = (win.navigator.deviceMemory || 4) <= 2
     try { this.ligera = win.localStorage.getItem('pd-app-ligera') === '1' || (win.Capacitor?.getPlatform?.() === 'android' && (win.navigator.deviceMemory || 8) <= 4) } catch { this.ligera = false }
     if (this.ligera) win.document.documentElement?.classList?.add('app-ligera')
-    // Cuántas partes se guardan vivas (1643: eran 4 y 9): son cinco secciones con cuatro partes.
-    this.tope = this.poca ? 5 : this.ligera ? 7 : 15
+    // Cuántas partes se guardan vivas (1643: eran 4 y 9): son cinco secciones con cuatro partes (19 con las de Inicio, 1658).
+    this.tope = this.poca ? 5 : this.ligera ? 7 : 19
     this.fotos = null // las pone arrancar()
   }
   get conCuenta() { return Boolean(this.destinos?.get('Colección')?.startsWith('/mi-coleccion')) || (this.haySesion() && !this.deTienda) }

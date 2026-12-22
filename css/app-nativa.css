@@ -2594,3 +2594,54 @@ html.en-app .app-fiesta-anio { background: linear-gradient(125deg, #e59a2e, #c24
 html.en-app .app-fiesta-anio i { right: 6px; bottom: -14px; display: flex; }
 html.en-app .app-fiesta-anio img { width: 54px; height: auto; border-radius: 5px; transform: rotate(-9deg); }
 html.en-app .app-fiesta-anio img + img { margin-left: -28px; transform: rotate(5deg); }
+
+/* ══ 1658: LOS MENÚS DE ARRIBA, TODOS IGUALES ══
+   El icono encima del nombre y a partes iguales, sin deslizar, como los de Colección. */
+html.en-app :is(.app-vistas, #communityTabs, .msg-chips) { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; grid-template-columns: none; gap: 0; margin: 0 calc(var(--m) * -1) 6px; padding: 0 var(--m); overflow: visible; border-bottom: 1px solid var(--border); background: none; }
+html.en-app :is(.app-vistas, #communityTabs, .msg-chips) > button:not([hidden]) { position: relative; display: grid; align-content: center; justify-content: stretch; justify-items: center; gap: 5px; width: auto; min-width: 0; height: 56px; min-height: 56px; margin: 0; padding: 0; border: 0; border-radius: 0; background: none !important; box-shadow: none; color: var(--text-mid); font: 600 12px/1 var(--font-body, inherit); white-space: nowrap; }
+html.en-app :is(.app-vistas, #communityTabs, .msg-chips) > button > .app-pes-ico { height: 22px; align-items: center; }
+html.en-app :is(.app-vistas, #communityTabs, .msg-chips) > button > .app-pes-ico svg { width: 22px; height: 22px; }
+html.en-app :is(.app-vistas, #communityTabs, .msg-chips) > button:is([aria-pressed='true'], .active:not(.app-apagada)) { box-shadow: inset 0 -3px var(--acento); color: var(--text); }
+html.en-app :is(.app-vistas, #communityTabs, .msg-chips) > button:is([aria-pressed='true'], .active:not(.app-apagada)) > .app-pes-ico { color: var(--acento); }
+html.en-app .msg-chip-n:not(:empty) { position: absolute; top: 5px; left: calc(50% + 9px); display: grid; place-items: center; min-width: 18px; height: 18px; margin: 0; padding: 0 5px; border-radius: 9px; background: var(--acento); color: var(--acento-texto); font: 700 12px/1 var(--font-body, inherit); }
+html.en-app #communityTabs > :is([data-ctab='guides'], [data-ctab='peticiones']), html.en-app #communityTabs .com-chip-n { display: none !important; }
+html.en-app[data-parte] #communityTabs { display: none; }
+
+/* Torneos: Próximos, En juego y Terminados, a la vista y arriba. */
+html.en-app.app-torneos #torneosSeg { position: relative; z-index: 2; display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; order: -1; width: auto; max-width: none; margin: 0 calc(var(--m) * -1) 6px; padding: 0 var(--m); overflow: visible; border: 0; border-bottom: 1px solid color-mix(in srgb, var(--text) 14%, transparent); }
+html.en-app.app-torneos #torneosSeg .tseg-btn { position: relative; display: grid; align-content: center; justify-items: center; gap: 5px; height: 56px; min-height: 56px; padding: 0; border-radius: 0; background: none !important; box-shadow: none; color: var(--text-mid); font: 600 12px/1 var(--font-body, inherit); }
+html.en-app.app-torneos #torneosSeg .tseg-btn.activa { box-shadow: inset 0 -3px var(--acento); color: var(--text); }
+html.en-app.app-torneos #torneosSeg .seg-ico { display: grid; place-items: center; width: auto; height: 22px; background: none; }
+html.en-app.app-torneos #torneosSeg .seg-ico svg { width: 22px; height: 22px; }
+html.en-app.app-torneos #torneosSeg .activa .seg-ico { color: var(--acento); }
+html.en-app.app-torneos #torneosSeg .tseg-n { display: none; }
+html.en-app.app-torneos #torneosSeg [data-vista-lista='vivo'].con-vivo .tseg-n { position: absolute; top: 5px; left: calc(50% + 9px); display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #e5484d; color: #fff; font: 700 12px/1 var(--font-body, inherit); }
+
+/* Inicio: las noticias con su foto. */
+html.en-app .app-noticias { margin-top: 28px; }
+html.en-app .app-noticias-tira { display: flex; gap: 12px; margin: 0 calc(var(--m) * -1); padding: 0 var(--m); overflow-x: auto; scroll-padding-inline: var(--m); scroll-snap-type: x proximity; scrollbar-width: none; }
+html.en-app .app-noticia { display: grid; flex: 0 0 62%; align-content: start; gap: 4px; color: var(--text); text-decoration: none; scroll-snap-align: start; }
+html.en-app .app-noticia-foto { position: relative; display: block; aspect-ratio: 16 / 9.2; margin-bottom: 6px; overflow: hidden; border-radius: 18px; background: linear-gradient(150deg, #1f6f8b, #123a56); }
+html.en-app .app-noticia-foto img { width: 100%; height: 100%; object-fit: cover; }
+html.en-app .app-noticia b { display: -webkit-box; overflow: hidden; font: 600 16px/1.3 var(--font-body, inherit); -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+html.en-app .app-noticia small { color: var(--text-mid); font-size: 14px; }
+html.en-app #foroVivo .pb-foro-cuatro > li:nth-child(n) { display: list-item; }
+html.en-app #foroVivo .pb-foro-cuatro > li:nth-child(n + 7) { display: none; }
+
+/* Guías: los temas en cuadraditos. */
+html.en-app #apTemas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 6px 0 20px; padding: 0; overflow: visible; }
+html.en-app #apTemas .ap-baldosa { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; height: auto; min-height: 96px; padding: 12px; border: 0; border-radius: 20px; background: linear-gradient(145deg, var(--a, #2f6f9f), var(--b, #173f5f)); color: #fff; }
+html.en-app #apTemas .ap-baldosa-texto { flex: 0 0 auto; margin-top: auto; }
+html.en-app #apTemas .app-tema-ico { display: grid; }
+html.en-app #apTemas .app-tema-ico svg { width: 26px; height: 26px; }
+html.en-app #apTemas .ap-baldosa-nombre { color: #fff; font: 600 14px/1.2 var(--font-body, inherit); white-space: normal; text-wrap: balance; }
+html.en-app #apTemas:has(.on) .ap-baldosa:not(.on) { opacity: 0.45; }
+html.en-app #apTemas .ap-baldosa:active { transform: scale(0.97); }
+html.en-app .app-guias-gente { display: grid; margin-top: 18px; }
+html.en-app .app-guias-gente a { display: flex; align-items: center; gap: 14px; min-height: 68px; border-top: 1px solid var(--border); color: var(--text); text-decoration: none; }
+html.en-app .app-guias-gente svg { flex: none; color: var(--acento); }
+html.en-app .app-guias-gente b { display: block; font: 600 16px/1.3 var(--font-body, inherit); }
+html.en-app .app-guias-gente small { color: var(--text-mid); font-size: 14px; }
+html.en-app .app-nada { padding: 44px 12px; text-align: center; }
+html.en-app .app-nada b { font: 700 20px/1.2 var(--font-display, inherit); }
+html.en-app .app-nada p { margin: 8px auto 18px; max-width: 30ch; color: var(--text-mid); font-size: 16px; }

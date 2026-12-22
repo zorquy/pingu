@@ -12,6 +12,9 @@ export const ICONOS = {
 }
 export function montarPestanas(win) {
   const doc = win.document
+  // En la app, la lista entera es «Todos» (1658): la pantalla ya se llama Gente.
+  const gente = doc.querySelector('#communityTabs [data-ctab="users"]')
+  if (gente?.firstChild?.nodeType === 3) gente.firstChild.data = 'Todos '
   const raiz = doc.getElementById('contenido') || doc.querySelector('main') || doc.body
   vigilar(win, raiz, () => {
     // Un 0 encima del icono no dice nada.
