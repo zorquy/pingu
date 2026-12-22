@@ -1,7 +1,7 @@
 From 2d4aefd0bf133c52cc6bc6ffe3a6b371a675663f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 19:15:28 +0000
-Subject: [PATCH 01/47] 1611: la XP de varios logros a la vez se manda a trozos
+Subject: [PATCH 01/48] 1611: la XP de varios logros a la vez se manda a trozos
  de 500
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -98,7 +98,7 @@ index b54ec4e3..fbcfa9ba 100644
 From aab409735e64fcffd85386a196874d87ba2b69cf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 19:30:40 +0000
-Subject: [PATCH 02/47] 1612: borrar la cuenta en el momento desde Ajustes y
+Subject: [PATCH 02/48] 1612: borrar la cuenta en el momento desde Ajustes y
  desde /admin
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -475,7 +475,7 @@ index 00000000..b8d9abc7
 From 6f863cd37410d6b7c954f0c8acd73b0083913add Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 23:01:47 +0000
-Subject: [PATCH 03/47] =?UTF-8?q?1613:=20la=20carta=20siempre=20en=20su=20?=
+Subject: [PATCH 03/48] =?UTF-8?q?1613:=20la=20carta=20siempre=20en=20su=20?=
  =?UTF-8?q?pop-up=20y=20la=20b=C3=BAsqueda=20parecida=20(pg=5Ftrgm)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -825,7 +825,7 @@ index 00000000..4304370d
 From 36355ada2fb59491350403d4977ea2dc77ac10d8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 23:55:10 +0000
-Subject: [PATCH 04/47] =?UTF-8?q?1614:=20el=20=C3=A1lbum=20pide=20cada=20c?=
+Subject: [PATCH 04/48] =?UTF-8?q?1614:=20el=20=C3=A1lbum=20pide=20cada=20c?=
  =?UTF-8?q?arta=20en=20su=20cat=C3=A1logo,=20no=20en=20el=20elegido=20en?=
  =?UTF-8?q?=20Cartas?=
 MIME-Version: 1.0
@@ -997,7 +997,7 @@ index f35b7d04..bc5da510 100644
 From 7c124f8ef9e9c4b968f622cf22086f5f87c50c6a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 00:02:52 +0000
-Subject: [PATCH 05/47] =?UTF-8?q?1615:=20=C2=AB+=20A=C3=B1adir=C2=BB=20cla?=
+Subject: [PATCH 05/48] =?UTF-8?q?1615:=20=C2=AB+=20A=C3=B1adir=C2=BB=20cla?=
  =?UTF-8?q?ro=20en=20los=20=C3=A1lbumes,=20tambi=C3=A9n=20para=20meter=20p?=
  =?UTF-8?q?romos=20en=20uno=20de=20set?=
 MIME-Version: 1.0
@@ -1123,7 +1123,7 @@ index bc5da510..860776fc 100644
 From 9770f774cf0a67b44b28dd072476b1b524a13836 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 22:24:20 +0000
-Subject: [PATCH 06/47] 1616: la app de Android e iPhone, la base (Capacitor)
+Subject: [PATCH 06/48] 1616: la app de Android e iPhone, la base (Capacitor)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -86381,7 +86381,7 @@ index f00ca058..1799f4d0 100644
 From b3927e19d1abcffa16c718368571cc1ca7af8306 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:27:35 +0000
-Subject: [PATCH 07/47] 1617: el modo app (fase 1)
+Subject: [PATCH 07/48] 1617: el modo app (fase 1)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -87963,7 +87963,7 @@ index 50efa1c4..545dafef 100644
 From d8ecb787d1bebbef9a895b60b21093a4578438a9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:48:38 +0000
-Subject: [PATCH 08/47] 1618: la web va dentro de la app, con actualizaciones
+Subject: [PATCH 08/48] 1618: la web va dentro de la app, con actualizaciones
  solas
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -89583,7 +89583,7 @@ index 6fbd9d3b..e59586d0 100644
 From 1b9a14866b0b20871250963ab618962d5031757c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:57:40 +0000
-Subject: [PATCH 09/47] =?UTF-8?q?1619:=20vibraci=C3=B3n=20del=20sistema=20?=
+Subject: [PATCH 09/48] =?UTF-8?q?1619:=20vibraci=C3=B3n=20del=20sistema=20?=
  =?UTF-8?q?y=20arreglos=20del=20modo=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -89754,7 +89754,7 @@ index 79d376f1..01ca3c2d 100644
 From 9fd84d1cb050cad8483a578d5dc36a818e9d5db0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:24:48 +0000
-Subject: [PATCH 10/47] 1620: la vista de PokeDoc en iOS y atajos del icono
+Subject: [PATCH 10/48] 1620: la vista de PokeDoc en iOS y atajos del icono
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -89996,7 +89996,7 @@ index f352e1e9..17a66201 100644
 From 6f300a29c3f695ab4ff4d3fca3a22dfaf0a787f0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:36:28 +0000
-Subject: [PATCH 11/47] 1621: si Android mata la vista web, la app se recupera
+Subject: [PATCH 11/48] 1621: si Android mata la vista web, la app se recupera
 
 Sin esto, cuando Android cierra el proceso que pinta la web se cerraba
 la app entera; ahora se vuelve a montar la pantalla.
@@ -90080,7 +90080,7 @@ index 2504f596..d2af2b11 100644
 From 640ef968f0a720a25af132f13c173256db242aa0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:38:03 +0000
-Subject: [PATCH 12/47] =?UTF-8?q?1622:=20aviso=20sin=20conexi=C3=B3n=20y?=
+Subject: [PATCH 12/48] =?UTF-8?q?1622:=20aviso=20sin=20conexi=C3=B3n=20y?=
  =?UTF-8?q?=20la=20versi=C3=B3n=20de=20la=20web=20en=20Ajustes=20de=20la?=
  =?UTF-8?q?=20app?=
 MIME-Version: 1.0
@@ -90265,7 +90265,7 @@ index bbdbf44f..76e4581c 100644
 From 2209cf4b398b70736ca8a08c2b4de9d91f6a0cd3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 07:40:07 +0000
-Subject: [PATCH 13/47] 1623: los cimientos de la app, repasados
+Subject: [PATCH 13/48] 1623: los cimientos de la app, repasados
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -91515,7 +91515,7 @@ index e59586d0..6669d01e 100644
 From 3fe6c00f9b77b517658add2376a7d250ec2f2da1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 07:50:59 +0000
-Subject: [PATCH 14/47] 1624: la app se mueve como una app
+Subject: [PATCH 14/48] 1624: la app se mueve como una app
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -93362,7 +93362,7 @@ index 545dafef..eb649c83 100644
 From 3705c76628eb9b6d54134203dcd54ebca4f92c18 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 08:01:50 +0000
-Subject: [PATCH 15/47] =?UTF-8?q?1625:=20el=20esc=C3=A1ner=20de=20cartas?=
+Subject: [PATCH 15/48] =?UTF-8?q?1625:=20el=20esc=C3=A1ner=20de=20cartas?=
  =?UTF-8?q?=20en=20la=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -94300,7 +94300,7 @@ index 00000000..dde66d98
 From 8a55a67231c62359a2f4c55808ef35810af25df0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 08:04:17 +0000
-Subject: [PATCH 16/47] =?UTF-8?q?1626:=20la=20red=20de=20la=20app,=20antes?=
+Subject: [PATCH 16/48] =?UTF-8?q?1626:=20la=20red=20de=20la=20app,=20antes?=
  =?UTF-8?q?=20que=20nada,=20y=20sin=20conexi=C3=B3n?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -95552,7 +95552,7 @@ index eb649c83..0fa4cd10 100644
 From c260ade9ffc27354306a99f6ae67e61d5bcb6603 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 08:16:52 +0000
-Subject: [PATCH 17/47] 1627: aPK de prueba 4
+Subject: [PATCH 17/48] 1627: aPK de prueba 4
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -95668,7 +95668,7 @@ index dd819f08..6c03a32a 100644
 From 09cb4a43597e4d9c4158503f4fd0a91861d92a4d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 12:05:47 +0000
-Subject: [PATCH 18/47] 1628: el marco de la app: cambiar de pantalla sin
+Subject: [PATCH 18/48] 1628: el marco de la app: cambiar de pantalla sin
  cargar
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -97250,7 +97250,7 @@ index 8eb2ed30..e5fde69c 100644
 From c3dcb28d666f1d3e4f48602bd1cbc894f89650be Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 12:42:02 +0000
-Subject: [PATCH 19/47] 1629: de borde a borde en cualquier Android
+Subject: [PATCH 19/48] 1629: de borde a borde en cualquier Android
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -97581,7 +97581,7 @@ index 7e320f95..11ed37ea 100644
 From dbca7dc50699cc4b73f25738136cacd4a791d2dc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:00:33 +0000
-Subject: [PATCH 20/47] =?UTF-8?q?1630:=20la=20cabecera=20de=20la=20app=20d?=
+Subject: [PATCH 20/48] =?UTF-8?q?1630:=20la=20cabecera=20de=20la=20app=20d?=
  =?UTF-8?q?ice=20d=C3=B3nde=20est=C3=A1s,=20y=20tres=20arreglos?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -97778,7 +97778,7 @@ index 11ed37ea..ae4b743f 100644
 From 9d7b15163829a3388588b5d70b82ec4056ccacfd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:37:12 +0000
-Subject: [PATCH 21/47] =?UTF-8?q?1631:=20m=C3=A1s=20app=20y=20menos=20web:?=
+Subject: [PATCH 21/48] =?UTF-8?q?1631:=20m=C3=A1s=20app=20y=20menos=20web:?=
  =?UTF-8?q?=20la=20base?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -98242,7 +98242,7 @@ index e5fde69c..40789c1a 100644
 From 60ecefb17411414e2b6b969de4b116dbc6b4d412 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:45:00 +0000
-Subject: [PATCH 22/47] =?UTF-8?q?1632:=20inicio,=20Colecci=C3=B3n=20y=20pe?=
+Subject: [PATCH 22/48] =?UTF-8?q?1632:=20inicio,=20Colecci=C3=B3n=20y=20pe?=
  =?UTF-8?q?rfil,=20en=20modo=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -98757,7 +98757,7 @@ index 1f5c4963..de685bbe 100644
 From cb557d4849bd966864fd7eebe7bc73441c61e740 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:49:37 +0000
-Subject: [PATCH 23/47] 1633: comunidad, en modo app
+Subject: [PATCH 23/48] 1633: comunidad, en modo app
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -99179,7 +99179,7 @@ index 33608a66..61491ed5 100644
 From d48c3f6f552b74576d971102871d3e66eeda7a91 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:53:24 +0000
-Subject: [PATCH 24/47] 1634: aprender, Jugar y Buscar, en modo app
+Subject: [PATCH 24/48] 1634: aprender, Jugar y Buscar, en modo app
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -99397,7 +99397,7 @@ index 44f2d673..d4b022aa 100644
 From f4b1e7ec4888ad07a22c1346ffbdcebb9e4d155e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 14:35:27 +0000
-Subject: [PATCH 25/47] =?UTF-8?q?1636:=20la=20entrada,=20Ajustes,=20el=20i?=
+Subject: [PATCH 25/48] =?UTF-8?q?1636:=20la=20entrada,=20Ajustes,=20el=20i?=
  =?UTF-8?q?cono,=20la=20huella=20y=20tu=20c=C3=B3digo=20(1635=20y=201636)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -111852,7 +111852,7 @@ index 6bd738a9..2753e53f 100644
 From 5ddf952ca4cf6e75ed24ba01cb5379d85707dece Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 14:58:01 +0000
-Subject: [PATCH 26/47] =?UTF-8?q?1637:=20el=20t=C3=ADtulo=20del=20construc?=
+Subject: [PATCH 26/48] =?UTF-8?q?1637:=20el=20t=C3=ADtulo=20del=20construc?=
  =?UTF-8?q?tor=20en=20la=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -111932,7 +111932,7 @@ index d552f01e..b3d729c2 100644
 From 0fd3f791d1e4007dd11247cf989aa33786d836bf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:11:50 +0000
-Subject: [PATCH 27/47] 1638: la regla de la app, la burbuja con nombres y
+Subject: [PATCH 27/48] 1638: la regla de la app, la burbuja con nombres y
  deslizar entre partes
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -112525,7 +112525,7 @@ index cc33e035..d68d2191 100644
 From b42c96f022e0d39791960db477d57caf374c685d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:23:02 +0000
-Subject: [PATCH 28/47] =?UTF-8?q?1639:=20una=20sola=20ficha=20por=20carta,?=
+Subject: [PATCH 28/48] =?UTF-8?q?1639:=20una=20sola=20ficha=20por=20carta,?=
  =?UTF-8?q?=20la=20expansi=C3=B3n=20con=20su=20color=20y=20la=20gr=C3=A1fi?=
  =?UTF-8?q?ca=20del=20Panel?=
 MIME-Version: 1.0
@@ -113385,7 +113385,7 @@ index d68d2191..df6a3934 100644
 From 9d6e266caaf2ce8b461c0e875bd9ceb70e2cfc0a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:28:00 +0000
-Subject: [PATCH 29/47] 1640: inicio en pantalla y media, el hilo sin cajas y
+Subject: [PATCH 29/48] 1640: inicio en pantalla y media, el hilo sin cajas y
  filas que se deslizan
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -113796,7 +113796,7 @@ index df6a3934..20021e24 100644
 From 5a5923cb6c1f4fefe45d97e6c285d8f0261c6337 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:32:01 +0000
-Subject: [PATCH 30/47] =?UTF-8?q?1641:=20meta=20en=20una=20lista,=20el=20f?=
+Subject: [PATCH 30/48] =?UTF-8?q?1641:=20meta=20en=20una=20lista,=20el=20f?=
  =?UTF-8?q?inal=20de=20las=20gu=C3=ADas=20y=20escribir=20a=20pantalla=20co?=
  =?UTF-8?q?mpleta?=
 MIME-Version: 1.0
@@ -114086,7 +114086,7 @@ index 20021e24..444fb9ea 100644
 From f083b93a16a12b2eab9cf473103624c8d1760b51 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:36:34 +0000
-Subject: [PATCH 31/47] =?UTF-8?q?1642:=20remates=20de=20la=20app:=20letra?=
+Subject: [PATCH 31/48] =?UTF-8?q?1642:=20remates=20de=20la=20app:=20letra?=
  =?UTF-8?q?=20grande,=20pantallas=20vac=C3=ADas=20y=20sin=20conexi=C3=B3n?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -114258,7 +114258,7 @@ index 444fb9ea..3920c540 100644
 From 8cd81d0aae58298d3c9b888fa34b55683b3dc7d0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:59:32 +0000
-Subject: [PATCH 32/47] =?UTF-8?q?1643:=20las=20partes=20no=20se=20ven=20ll?=
+Subject: [PATCH 32/48] =?UTF-8?q?1643:=20las=20partes=20no=20se=20ven=20ll?=
  =?UTF-8?q?egar,=20la=20burbuja=20con=20iconos=20y=20=C2=ABPara=20hoy?=
  =?UTF-8?q?=C2=BB=20sin=20relleno?=
 MIME-Version: 1.0
@@ -114676,7 +114676,7 @@ index 3920c540..199899e6 100644
 From f3ab200a2facc7982b155b8607b2d3aff6a99427 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:01:58 +0000
-Subject: [PATCH 33/47] App: versionCode 11 (APK de prueba 11)
+Subject: [PATCH 33/48] App: versionCode 11 (APK de prueba 11)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -114704,7 +114704,7 @@ index db75e6eb..833829b6 100644
 From e596f1df040b231570fcdee124393c249625c7c3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:14:09 +0000
-Subject: [PATCH 34/47] 1644: abrir al momento, hojas a media altura, fotos de
+Subject: [PATCH 34/48] 1644: abrir al momento, hojas a media altura, fotos de
  antemano y pistas
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -115139,7 +115139,7 @@ index 199899e6..aa5a546d 100644
 From 8cb9ea576bd80006bdcbf4a5843e9d15b9da8956 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:21:06 +0000
-Subject: [PATCH 35/47] 1645: retos, Buscar y Cruces con lo que toca en grande
+Subject: [PATCH 35/48] 1645: retos, Buscar y Cruces con lo que toca en grande
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -115544,7 +115544,7 @@ index aa5a546d..600edeb3 100644
 From d5f2f8bbd15744dd792cf60aaa62017d437239a4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:28:48 +0000
-Subject: [PATCH 36/47] 1646: un torneo, Lanzamientos y el perfil, en modo app
+Subject: [PATCH 36/48] 1646: un torneo, Lanzamientos y el perfil, en modo app
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -115942,7 +115942,7 @@ index 600edeb3..a5f2361b 100644
 From 405bdc344392cf1502b40f389fa11beca69b24b1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:30:16 +0000
-Subject: [PATCH 37/47] App: versionCode 12 (APK de prueba 12)
+Subject: [PATCH 37/48] App: versionCode 12 (APK de prueba 12)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -115970,7 +115970,7 @@ index 833829b6..7be5cb76 100644
 From ba8225c4a8d834ac5dbe38aa9f69e9a64e32dab1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:58:42 +0000
-Subject: [PATCH 38/47] 1647: gente, Mazos, Partidas y Torneos: lo que importa
+Subject: [PATCH 38/48] 1647: gente, Mazos, Partidas y Torneos: lo que importa
  primero
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -116543,7 +116543,7 @@ index a5f2361b..4ad0f4ba 100644
 From 53de7a8cd82af4ae90c38d1579b1f1614f9df39b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 17:05:31 +0000
-Subject: [PATCH 39/47] =?UTF-8?q?1648:=20la=20carta=20con=20cuatro=20icono?=
+Subject: [PATCH 39/48] =?UTF-8?q?1648:=20la=20carta=20con=20cuatro=20icono?=
  =?UTF-8?q?s,=20T=C3=BA=20en=20seis=20filas=20y=20Novedades=20para=20mirar?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -118892,7 +118892,7 @@ index 860776fc..31fb49f5 100644
 From 67f0184d3143d3cd04032c15a237092e1808dc15 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 17:13:33 +0000
-Subject: [PATCH 40/47] 1649: escribir en blanco, cifras tranquilas y la barra
+Subject: [PATCH 40/48] 1649: escribir en blanco, cifras tranquilas y la barra
  con dos toques
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -119225,7 +119225,7 @@ index fff38fd4..095119f2 100644
 From 882982c14f2915f1cd8f9a569df9e897ea7604d0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:29:49 +0000
-Subject: [PATCH 41/47] =?UTF-8?q?1650:=20app:=20editar=20una=20copia,=20fi?=
+Subject: [PATCH 41/48] =?UTF-8?q?1650:=20app:=20editar=20una=20copia,=20fi?=
  =?UTF-8?q?ltros=20y=20Pok=C3=A9dex,=20tocando?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -119917,7 +119917,7 @@ index 095119f2..3e7f3209 100644
 From 80977a409212c8cb6cf481c50184d25f444ed829 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:30:38 +0000
-Subject: [PATCH 42/47] =?UTF-8?q?1651:=20app:=20Estad=C3=ADsticas=20y=20Mo?=
+Subject: [PATCH 42/48] =?UTF-8?q?1651:=20app:=20Estad=C3=ADsticas=20y=20Mo?=
  =?UTF-8?q?vimientos?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -120174,7 +120174,7 @@ index 3e7f3209..0cdefad5 100644
 From 7413b8650844bbf88ab9be37ed6d7c251456bdd9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:52:07 +0000
-Subject: [PATCH 43/47] 1652: app: tu mazo, probar una mano y el glosario
+Subject: [PATCH 43/48] 1652: app: tu mazo, probar una mano y el glosario
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -120932,7 +120932,7 @@ index 0cd3278f..57269d69 100644
 From 8a2e34eef86b5afb336780367397d6f35b60e95b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:54:51 +0000
-Subject: [PATCH 44/47] App: versionCode 14 (APK de prueba 14)
+Subject: [PATCH 44/48] App: versionCode 14 (APK de prueba 14)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -120960,7 +120960,7 @@ index 16d6fff5..da373abe 100644
 From 6a9078516742ee340511af195109fc427298a7ec Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:56:35 +0000
-Subject: [PATCH 45/47] App: sin burbuja en las vistas del Panel (1651) y APK
+Subject: [PATCH 45/48] App: sin burbuja en las vistas del Panel (1651) y APK
  14
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -120985,7 +120985,7 @@ index 661e6cb2..b9a6b7ac 100644
 From 1bf4eed6ec1f4af9c8e0bb261810449feed9b852 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:12:48 +0000
-Subject: [PATCH 46/47] =?UTF-8?q?1653:=20app:=20la=20ficha=20sencilla,=20l?=
+Subject: [PATCH 46/48] =?UTF-8?q?1653:=20app:=20la=20ficha=20sencilla,=20l?=
  =?UTF-8?q?as=20pesta=C3=B1as=20con=20icono=20y=20el=20modo=20ligero?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -121388,7 +121388,7 @@ index 85130afa..ab1e93fb 100644
 From be2da704231269a7e05fa037a4b7b2510ce5c615 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:26:38 +0000
-Subject: [PATCH 47/47] =?UTF-8?q?1654:=20app:=20el=20=C3=A1lbum=20a=20pant?=
+Subject: [PATCH 47/48] =?UTF-8?q?1654:=20app:=20el=20=C3=A1lbum=20a=20pant?=
  =?UTF-8?q?alla=20completa,=20Quiero=20y=20Doy=20de=20dos=20en=20dos=20y?=
  =?UTF-8?q?=20tus=20ilustradores?=
 MIME-Version: 1.0
@@ -121886,6 +121886,641 @@ index ab1e93fb..b64e8f10 100644
 +  (40, 1654) UN ÁLBUM ABIERTO, en la app, es `&parte=1`: `abrir()` de albumes.js lo lleva solo; un enlace a un álbum desde
 +  otra página lo pone en la dirección. Un botón nuevo del álbum va en `#mcAlbMenu` (sale en «Más») o en `BOTONES` de
 +  js/app-album.js si merece estar en la barra. Lo que se cuenta arriba de Quiero y Doy sale de los `data-` de su rejilla.
+-- 
+2.43.0
+
+
+From e06f3a16e0381b4b62414abb79c9ef0fc91cee77 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 22:35:09 +0000
+Subject: [PATCH 48/48] 1655: app: crear un torneo en tres pantallas, el tema
+ nuevo en blanco y los avisos
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md              |  14 +++++
+ SCHEMA.md                |   9 +++
+ css/app-nativa.css       | 109 ++++++++++++++++++++++++++++++++++++
+ js/ajustes.js            |   4 +-
+ js/app-ajustes.js        |  26 +++++++++
+ js/app-pantallas.js      |   1 +
+ js/app-tema-nuevo.js     | 118 +++++++++++++++++++++++++++++++++++++++
+ js/foro.js               |   2 +-
+ js/torneos/crear-puro.js |  12 ++++
+ js/torneos/crear.js      | 114 ++++++++++++++++++++++++++++++++++---
+ normas/interfaz.md       |   3 +
+ 11 files changed, 403 insertions(+), 9 deletions(-)
+ create mode 100644 js/app-tema-nuevo.js
+
+diff --git a/BITACORA.md b/BITACORA.md
+index a09ff58f..2d10d778 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,20 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-22 (892) — PINGU-Claude (1655 — app: crear un torneo en tres pantallas, el tema nuevo en blanco y los avisos)
++
++**Hecho (solo en la app)**, de «De puertas adentro». **Crear un torneo**, en tres pantallas en vez de diez pasos: dónde, qué
++día y cuántos caben, tocando; el nombre y las reglas, que ya vienen puestas y se abren solo para cambiarlas; y el repaso.
++**Un tema nuevo** en el foro es una hoja en blanco: arriba el foro y la etiqueta, el título grande, y abajo Foto, Carta,
++Vídeo, Encuesta y Formato. Se puede cambiar de foro sin perder lo escrito. **Los avisos**: primero por dónde (este móvil,
++campanita o correo) y luego de qué, cada uno con su icono y una frase. **Y en la web**: «¿En qué foro?» ya no ofrece los
++foros donde solo escribe el equipo.
++
++**Ficheros**: js/torneos/crear.js, js/torneos/crear-puro.js, js/app-tema-nuevo.js (nuevo), js/app-ajustes.js, js/ajustes.js,
++js/app-pantallas.js, js/foro.js, css/app-nativa.css, normas/interfaz.md.
++
++**En curso**: la 1656 (bienvenida y modo evento) y el APK 15.
++
+ ## 2026-12-22 (891) — PINGU-Claude (1654 — app: el álbum a pantalla completa, Quiero y Doy de dos en dos y tus ilustradores)
+ 
+ **Hecho (solo en la app)**, de la propuesta «De puertas adentro». **Un álbum abierto** es una pantalla suya, con su «‹»: el
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 8b101331..ba788230 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55247,6 +55247,15 @@ jugadores con la migración 1438 en el PostgreSQL local.
+ - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
+   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
+ 
++## Tanda 1655 — app: crear un torneo en tres pantallas, el tema nuevo en blanco y los avisos
++
++`PANTALLAS_APP` y `pantallaDe` (js/torneos/crear-puro.js) reparten las preguntas de siempre en tres; `ir()` pasa por
++`irEnLaApp` con `html.en-app`, y `repasarPantalla` enseña las que aplican (el sitio, las jornadas) sin cambiar de pantalla.
++`PLEGADAS`: las reglas con su valor en el título. Los campos y la fila que se guarda son los mismos. `js/app-tema-nuevo.js`
++muda `#formularioTema` al final del body y pulsa la barra de siempre; al cambiar de foro lleva lo escrito en
++`sessionStorage['pd-tema-llevar']`. `vestirAvisos` (js/app-ajustes.js) viste lo que pinta ajustes.js, con `DE_QUE_AVISA`.
++Prueba: `test-tanda-1655.mjs`. Sin SQL.
++
+ ## Tanda 1654 — app: el álbum a pantalla completa, Quiero y Doy de dos en dos y tus ilustradores
+ 
+ `abrir()` de albumes.js, en la app y fuera de `&parte=1`, hace `location.assign('/mi-coleccion?ver=carpetas&album=ID&parte=1')`:
+diff --git a/css/app-nativa.css b/css/app-nativa.css
+index b8a46f5f..74e014b6 100644
+--- a/css/app-nativa.css
++++ b/css/app-nativa.css
+@@ -2422,3 +2422,112 @@ html.app-vista .vc-rueda { height: 12px; }
+ html.app-vista .vc-hoja { padding: 0; border: 0; background: none; }
+ html.app-vista .vc-hoja > p { font-weight: 400; }
+ html.app-vista .vc-acciones > .btn-primary { flex: 1 1 100%; justify-content: center; min-height: 52px; }
++
++/* ══ 1655: CREAR UN TORNEO EN TRES PANTALLAS, EL TEMA EN BLANCO Y LOS AVISOS ══ */
++html.en-app .tc-dialogo { inset: 0; width: 100%; height: 100dvh; max-height: 100dvh; border: 0; border-radius: 0; background: var(--bg); box-shadow: none; }
++html.en-app .tc-cab { padding: calc(var(--sa-top, 0px) + 6px) 8px 6px; border: 0; }
++html.en-app .tc-cab-titulo, html.en-app .tc-cuenta { position: absolute; width: 1px; height: 1px; min-width: 0; overflow: hidden; clip-path: inset(50%); }
++html.en-app .tc-barra { height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--border) 0 calc(33.33% - 4px), transparent 0 33.33%, var(--border) 0 calc(66.66% - 4px), transparent 0 66.66%, var(--border) 0); }
++html.en-app .tc-barra span { display: none; }
++html.en-app .tc-barra[data-pantalla='1'] { background: linear-gradient(90deg, var(--acento) 0 calc(33.33% - 4px), transparent 0 33.33%, var(--border) 0 calc(66.66% - 4px), transparent 0 66.66%, var(--border) 0); }
++html.en-app .tc-barra[data-pantalla='2'] { background: linear-gradient(90deg, var(--acento) 0 calc(33.33% - 4px), transparent 0 33.33%, var(--acento) 0 calc(66.66% - 4px), transparent 0 66.66%, var(--border) 0); }
++html.en-app .tc-barra[data-pantalla='3'] { background: linear-gradient(90deg, var(--acento) 0 calc(33.33% - 4px), transparent 0 33.33%, var(--acento) 0 calc(66.66% - 4px), transparent 0 66.66%, var(--acento) 0); }
++html.en-app .tc-cuerpo { padding: 10px var(--m) 24px; overflow-x: hidden; }
++html.en-app .tc-paso { gap: 12px; margin-bottom: 26px; scroll-margin-top: 10px; }
++html.en-app .tc-pregunta { font: 700 20px/1.2 var(--font-display, inherit); }
++html.en-app .tc-paso[data-pregunta='donde'] .tc-pregunta, html.en-app .tc-paso[data-pregunta='nombre'] .tc-pregunta, html.en-app .tc-paso[data-pregunta='resumen'] .tc-pregunta { font-size: 28px; }
++html.en-app .tc-paso:not([data-pregunta='resumen'], [data-pregunta='extras']) > .tc-pista { display: none; }
++html.en-app .tc-pista { margin: -6px 0 0; font-size: 14px; }
++html.en-app .tc-opcion { border: 0; border-radius: 18px; background: var(--white); box-shadow: inset 0 0 0 0 var(--acento); }
++html.en-app .tc-opcion.puesta { background: color-mix(in srgb, var(--acento) 20%, var(--white)); box-shadow: inset 0 0 0 2px var(--acento); }
++html.en-app .tc-opcion-ico { width: auto; height: auto; background: none !important; color: var(--acento) !important; }
++html.en-app .tc-dos .tc-opcion { align-items: center; justify-content: center; gap: 8px; min-height: 92px; text-align: center; }
++html.en-app .tc-dos .tc-opcion-texto { justify-items: center; }
++html.en-app .tc-opcion-texto b { font: 600 16px/1.25 var(--font-body, inherit); }
++html.en-app .tc-opcion-texto small { font-size: 14px; }
++html.en-app [data-pregunta='tipo'] .tc-dos .tc-opcion { min-height: 56px; } html.en-app [data-pregunta='tipo'] .tc-opcion :is(small, .tc-opcion-ico) { display: none; }
++html.en-app .tc-tres { display: flex; flex-wrap: wrap; gap: 8px; }
++html.en-app .tc-tres .tc-opcion { flex: none; min-width: 52px; min-height: 48px; padding: 0 16px; border-radius: 24px; }
++html.en-app .tc-tres .tc-opcion.puesta { background: var(--acento); box-shadow: none; color: var(--acento-texto); }
++html.en-app .tc-tres .tc-opcion :is(small, .tc-opcion-ico) { display: none; }
++html.en-app .tc-tres .tc-opcion-texto b { font: 600 16px/1 var(--font-body, inherit); }
++html.en-app .tc-chips { flex-wrap: nowrap; margin-inline: calc(-1 * var(--m)); padding-inline: var(--m); overflow-x: auto; scrollbar-width: none; }
++html.en-app .tc-chip { flex: none; min-height: 48px; padding: 0 16px; border: 0; border-radius: 24px; background: var(--white); font: 600 16px/1 var(--font-body, inherit); }
++html.en-app .tc-chip.puesta { background: var(--acento); color: var(--acento-texto); }
++html.en-app .tc-dia { display: grid; align-content: center; justify-items: center; gap: 6px; width: 50px; height: 64px; padding: 0; border-radius: 16px; }
++html.en-app .tc-dia small { font: 400 12px/1 var(--font-body, inherit); opacity: 0.75; }
++html.en-app .tc-chips:has([data-otra-hora][aria-expanded='false']) ~ .tc-otra-hora { display: none; }
++html.en-app :is(.tc-grande, .tc-campo input:not(.tc-grande), .tc-jornadas input) { border: 0; border-radius: 16px; background: var(--white); }
++html.en-app .tc-formato { gap: 6px; padding: 0; background: none; } html.en-app .tc-formato-linea { font: 400 16px/1.35 var(--font-body, inherit); } html.en-app .tc-formato-linea b { font-weight: 600; }
++html.en-app .tc-formato-ico { width: 26px; height: 26px; background: none; }
++html.en-app .tc-plegada { gap: 0; margin: 0; border-bottom: 1px solid var(--border); }
++html.en-app .tc-plegada:not(.abierta) > :not(.tc-pregunta) { display: none; }
++html.en-app .tc-plegada.abierta { gap: 10px; padding-bottom: 16px; }
++html.en-app .tc-plegada .tc-pregunta button { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 56px; padding: 0; border: 0; background: none; color: var(--text); font: 500 16px/1.3 var(--font-body, inherit); text-align: left; }
++html.en-app .tc-plegada .tc-pregunta small { flex: 1; min-width: 0; overflow: hidden; color: var(--text-mid); font-size: 16px; text-align: right; text-overflow: ellipsis; white-space: nowrap; }
++html.en-app .tc-plegada .tc-pregunta svg { flex: none; color: var(--text-mid); transition: transform 0.2s; } html.en-app .tc-plegada.abierta .tc-pregunta svg { transform: rotate(90deg); }
++html.en-app .tc-extra { border: 0; border-radius: 0; background: none; } html.en-app .tc-extras { gap: 0; } html.en-app .tc-extra > summary, html.en-app .tc-extra-casilla { min-height: 52px; padding: 0; } html.en-app .tc-extra-ico { width: 24px; background: none; } html.en-app .tc-extra-cuerpo { padding: 0 0 14px; }
++html.en-app .tc-pie { padding: 10px var(--m) calc(12px + var(--seguro-abajo, 0px)); border: 0; background: var(--bg); }
++html.en-app .tc-siguiente { min-height: 54px; border-radius: 27px; }
++html.en-app .tc-cartel { border: 0; border-radius: 20px; background: var(--white); } html.en-app .tc-cartel-fecha { font-size: 14px; font-weight: 400; letter-spacing: 0; text-transform: none; }
++html.en-app .tc-cartel-chapas span { font-size: 12px; } html.en-app .tc-resumen-fila { min-height: 54px; } html.en-app .tc-resumen dt { font-size: 14px; font-weight: 400; } html.en-app .tc-resumen dd { font-weight: 500; font-size: 16px; } html.en-app .tc-cambiar { font-weight: 600; }
++
++/* El tema nuevo, en blanco (js/app-tema-nuevo.js). */
++html.app-tema-nuevo { overflow: hidden; }
++html.en-app #formularioTema { position: fixed; z-index: 120; inset: 0; }
++html.en-app #formularioTema:empty { display: none; }
++html.en-app .app-tn { display: flex; flex-direction: column; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; background: var(--bg); box-shadow: none; animation: app-tn-sube 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
++@keyframes app-tn-sube { from { transform: translateY(40px); opacity: 0; } }
++@media (prefers-reduced-motion: reduce) { html.en-app .app-tn { animation: none; } }
++.app-tn > :is(h3, .foro-form-fila, .foro-form-acciones) { display: none !important; }
++.app-tn-cab { display: flex; flex: none; align-items: center; justify-content: space-between; padding: calc(var(--sa-top, 0px) + 6px) var(--m) 6px 6px; }
++html.en-app .app-tn-cab button { min-height: 44px; border: 0; }
++html.en-app .app-tn-cerrar { display: grid; place-items: center; width: 48px; padding: 0; border-radius: 50%; background: none; color: var(--text); }
++html.en-app .app-tn-publicar { padding: 0 20px; border-radius: 22px; background: var(--acento); color: var(--acento-texto); font: 600 16px/1 var(--font-body, inherit); }
++.app-tn-publicar:disabled { opacity: 0.5; }
++.app-tn-hoja { flex: 1; min-height: 0; padding: 8px var(--m) 24px; overflow-y: auto; overscroll-behavior: contain; }
++.app-tn-donde { display: flex; gap: 8px; margin-bottom: 18px; }
++html.en-app .app-tn-donde select { width: auto; max-width: 62%; min-height: 44px; margin: 0; padding: 0 34px 0 16px; border: 0; border-radius: 22px; background-color: var(--white); color: var(--text-mid); font: 600 16px/1 var(--font-body, inherit); text-overflow: ellipsis; }
++html.en-app .app-tn-donde select:first-child { background-color: color-mix(in srgb, var(--acento) 24%, var(--white)); color: var(--text); }
++html.en-app .app-tn-donde select.puesta { color: var(--text); }
++html.en-app .app-tn .app-tn-titulo { display: block; width: 100%; min-height: 34px !important; margin: 0; padding: 0; overflow: hidden; resize: none; border: 0; outline: 0; background: none; box-shadow: none; color: var(--text); font: 700 28px/1.2 var(--font-display, inherit) !important; }
++html.en-app .app-tn .app-tn-titulo:focus { outline: none !important; box-shadow: none !important; border: 0 !important; }
++.app-tn-titulo::placeholder { color: var(--text-mid); opacity: 1; }
++html.en-app .app-tn .rte-wrap { margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
++html.en-app .app-tn .rte-surface { min-height: 30vh; max-height: none; margin: 0; padding: 14px 0 0; border: 0; outline: 0; background: none; box-shadow: none; color: var(--text); font-size: 16px; line-height: 1.6; }
++html.en-app .app-tn .rte-surface.rte-vacia::before { top: 14px; left: 0; color: var(--text-mid); }
++.app-tn .encuesta-form { margin: 16px 0 0; padding: 0; border: 0; background: none; }
++.app-tn .encuesta-form:has(#encuestaCampos.hidden) { display: none; }
++.app-tn .rte-toolbar { position: static !important; flex: none; display: none; margin: 0; padding: 4px 0; border: 0; border-top: 1px solid var(--border); border-radius: 0; background: var(--bg); }
++.app-tn.app-tn-formato .rte-toolbar { display: block; }
++.app-tn .rte-tools { display: flex; flex-wrap: nowrap; align-items: center; gap: 2px; padding: 0 10px; overflow-x: auto; scrollbar-width: none; }
++.app-tn .rte-tools > * { flex: none; }
++.app-tn .rte-tools > :is([data-action='image'], [data-action='cards'], [data-action='video']) { display: none; }
++html.en-app .app-tn .rte-tools button { min-width: 44px; min-height: 44px; border: 0; background: none; color: var(--text); }
++.app-tn .rte-paleta { position: fixed; top: auto; right: 10px; bottom: calc(130px + var(--seguro-abajo, 0px)); left: 10px; width: auto; max-height: 40vh; overflow-y: auto; }
++.app-tn-barra { display: grid; flex: none; grid-template-columns: repeat(5, 1fr); padding: 4px 6px calc(4px + var(--seguro-abajo, 0px)); border-top: 1px solid var(--border); background: var(--white); }
++html.en-app .app-tn-barra button { display: grid; align-content: center; justify-items: center; gap: 5px; min-height: 54px; padding: 0; border: 0; border-radius: 14px; background: none; color: var(--text); font: 500 12px/1 var(--font-body, inherit); }
++.app-tn-barra b { font: 700 18px/22px var(--font-body, inherit); }
++html.en-app .app-tn-barra [aria-pressed='true'] { color: var(--acento); }
++
++/* Avisos: por dónde, en tres casillas; de qué, en filas con su icono. */
++.aja-avisos > h2 { display: block !important; position: static !important; width: auto; height: auto; margin: 4px 0 14px; clip-path: none; font: 700 28px/1.15 var(--font-display, inherit) !important; }
++.aja-avisos .aja-ico svg { transform: none !important; }
++.aja-avisos > p, .aja-avisos .aj-nota { display: none; }
++html.en-app .aja-avisos .aj-canales { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 0; border: 0; border-radius: 0; background: none; }
++.aja-avisos .aj-canales .pildora { display: none; }
++.aja-avisos [data-canal='push'] { order: -1; }
++html.en-app .aja-avisos .aj-canales .seg-btn { display: grid; align-content: center; justify-items: center; gap: 8px; height: 82px; padding: 0 4px; border: 0; border-radius: 18px; background: var(--white); box-shadow: none; color: var(--text); font: 600 14px/1.2 var(--font-body, inherit); }
++html.en-app .aja-avisos .aj-canales .seg-btn[aria-pressed='true'] { background: color-mix(in srgb, var(--acento) 20%, var(--white)); box-shadow: inset 0 0 0 2px var(--acento); }
++.aja-avisos .aj-canales .seg-btn svg { width: 22px; height: 22px; }
++.aja-deque { margin: 26px 0 4px; font: 700 20px/1.2 var(--font-display, inherit); }
++html.en-app .aja-avisos :is(.aj-grupos, .aj-grupo) { gap: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
++html.en-app .aja-avisos .aj-grupo { border-bottom: 1px solid var(--border); }
++html.en-app .aja-avisos .aj-grupo-cab { min-height: 68px; padding: 0; background: none; }
++html.en-app .aja-avisos .aj-grupo-abrir { display: grid; grid-template-columns: 34px minmax(0, 1fr); align-items: center; column-gap: 12px; row-gap: 2px; min-height: 68px; padding: 0; text-align: left; }
++.aja-avisos .aj-grupo-abrir .aja-ico { grid-row: 1 / 3; }
++.aja-avisos .aj-grupo-abrir > svg { display: none; }
++.aja-avisos .aj-grupo-abrir b { align-self: end; font: 600 16px/1.25 var(--font-body, inherit); }
++.aja-avisos .aj-grupo-abrir small { align-self: start; margin: 0; padding: 0; background: none; color: var(--text-mid); font: 400 14px/1.3 var(--font-body, inherit); }
++.aja-avisos .aj-grupo-abrir small[data-que] { font-size: 0; } .aja-avisos .aj-grupo-abrir small[data-que]::before { content: attr(data-que); font-size: 14px; }
++html.en-app .aja-avisos .aj-filas { padding: 0 0 8px 46px; border: 0; background: none; } html.en-app .aja-avisos .aj-filas .aj-interruptor { min-height: 52px; padding: 6px 0; border: 0; font-size: 14px; }
+diff --git a/js/ajustes.js b/js/ajustes.js
+index 19dad7ae..259cb00a 100644
+--- a/js/ajustes.js
++++ b/js/ajustes.js
+@@ -106,14 +106,16 @@ function montarAvisos(panel) {
+       }).join('')}</div>`
+   }
+ 
++  const vestirEnLaApp = () => { if (EN_APP) void import('./app-ajustes.js').then((m) => m.vestirAvisos(panel)).catch(() => {}) }
+   function pintar() {
+     modo = enMovil() ? 'movil' : 'pc'
+     panel.classList.toggle('aj-avisos-pc', modo === 'pc')
+     for (const b of panel.querySelectorAll('[data-canal]')) b.setAttribute('aria-pressed', String(b.dataset.canal === canal))
+-    if (modo === 'movil' && canal === 'push') return pintarPush(caja)
++    if (modo === 'movil' && canal === 'push') { vestirEnLaApp(); return pintarPush(caja) }
+     caja.innerHTML = modo === 'pc' ? tabla() : lista(canal)
+     // «A medias» no es un atributo de HTML: se pone a mano.
+     for (const i of caja.querySelectorAll('[data-medias]')) i.indeterminate = true
++    vestirEnLaApp()
+   }
+   // El push del PC, una vez (pide al navegador; no se repinta con la tabla).
+   let pushPintado = false
+diff --git a/js/app-ajustes.js b/js/app-ajustes.js
+index 7c4fe502..545b15ff 100644
+--- a/js/app-ajustes.js
++++ b/js/app-ajustes.js
+@@ -11,6 +11,32 @@ import { sePuede, pedir } from './app-cerrojo.js'
+ const marco = () => { try { return window.parent.PokeDocMarco || null } catch { return null } }
+ const pd = () => window.Capacitor?.Plugins?.PokeDoc
+ 
++// Avisos (1655): qué lleva cada sección, en una frase, con su icono.
++export const DE_QUE_AVISA = {
++  __proto__: null,
++  mensajes: ['mail', 'rosa', 'Te escriben o te nombran'], foro: ['messageSquare', 'morado', 'Te responden o te citan'], guias: ['bookOpen', 'verde', 'Comentan la tuya o se publica'],
++  gente: ['users', 'azul', 'Te siguen, y lo nuevo de quien sigues'], torneos: ['trophy', 'naranja', 'Tu ronda y tu mesa'],
++  cambios: ['arrowLeftRight', 'oro', 'Alguien da una que buscas'], pokedoc: ['sparkles', 'rojo', 'Novedades y tus logros'],
++}
++// La pantalla de Avisos: primero por dónde y luego de qué.
++export function vestirAvisos(panel) {
++  panel.classList.add('aja-avisos')
++  panel.querySelector('h2').textContent = '¿Dónde te avisamos?'
++  const seg = panel.querySelector('.aj-canales')
++  if (!panel.querySelector('.aja-deque')) seg.insertAdjacentHTML('afterend', '<h3 class="aja-deque">¿De qué?</h3>')
++  const movil = seg.querySelector('[data-canal="push"] svg')
++  if (movil && !movil.dataset.movil) movil.outerHTML = '<svg data-movil="1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>'
++  const frase = panel.querySelector('.aja-deque')
++  const canal = seg.querySelector('[aria-pressed="true"]')?.dataset.canal
++  frase.hidden = canal === 'push'
++  for (const g of panel.querySelectorAll('.aj-grupo')) {
++    const b = g.querySelector('.aj-grupo-abrir')
++    const [icono, color, que] = DE_QUE_AVISA[b.dataset.abrir] || ['bell', 'gris', '']
++    if (b.querySelector('.aja-ico')) continue
++    b.insertAdjacentHTML('afterbegin', `<i class="aja-ico aja-${color}">${(icons[icono] || icons.bell)(18)}</i>`)
++    if (que) b.querySelector('small').dataset.que = que
++  }
++}
+ export const GRUPOS = [
+   { filas: [['avisos', 'rojo'], ['privacidad', 'azul'], ['seguridad', 'verde']] },
+   { nombre: 'Esta app', filas: [['apariencia', 'morado'], ['icono', 'oro'], ['candado', 'gris']] },
+diff --git a/js/app-pantallas.js b/js/app-pantallas.js
+index 9901d622..c118d812 100644
+--- a/js/app-pantallas.js
++++ b/js/app-pantallas.js
+@@ -196,6 +196,7 @@ export function montarPantalla(win) {
+   if (['foro', 'usuarios', 'mensajes', 'mi-coleccion'].includes(clave)) import('./app-pestanas.js').then((m) => m.montarPestanas(win)).catch(() => {})
+   if (clave === 'constructor') import('./app-mazo.js').then((m) => m.montarMazo(win)).catch(() => {})
+   if (clave === 'editor-guia') import('./app-escribir.js').then((m) => m.montarEscribir(win)).catch(() => {})
++  if (enSala) import('./app-tema-nuevo.js').then((m) => m.montarTemaNuevo(win)).catch(() => {})
+   // Lo primero, lo que importa; lo demás, en filas (1647).
+   const LISTAS = { usuarios: 'montarGente', mazos: 'montarMazos', 'mis-partidas': 'montarPartidas', torneos: 'montarTorneos' }
+   if (LISTAS[clave]) import('./app-listas.js').then((m) => m[LISTAS[clave]](win)).catch(() => {})
+diff --git a/js/app-tema-nuevo.js b/js/app-tema-nuevo.js
+new file mode 100644
+index 00000000..c741231c
+--- /dev/null
++++ b/js/app-tema-nuevo.js
+@@ -0,0 +1,118 @@
++// UN TEMA NUEVO, EN BLANCO (tanda 1655, solo en la app). En la web el formulario sale encima
++// de la lista, con su barra de veinte botones. Aquí es una hoja a pantalla completa: arriba en
++// qué foro va y su etiqueta, el título en grande, el texto, y abajo lo que se le puede poner.
++// El formulario es el de js/foro.js con sus ids: se muda de sitio y sus botones se PULSAN.
++import { supabase } from './supabase.js'
++import { icons } from './icons.js'
++import { vigilar } from './app-vistas.js'
++import { urlForo } from './foro-comun.js'
++
++const PLAY = (t) => `<svg width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3z"/></svg>`
++const LLEVAR = 'pd-tema-llevar' // lo escrito, al cambiar de foro
++// Donde puede escribir quien lo abre.
++export const forosParaEscribir = (foros, equipo = false) => (foros || []).filter((f) => !f.is_hidden && !f.is_locked && (!f.post_policy || f.post_policy === 'todos' || equipo))
++
++export function montarTemaNuevo(win) {
++  const doc = win.document
++  const hueco = doc.getElementById('formularioTema')
++  if (!hueco) return
++  doc.body.append(hueco)
++  let vestido = null
++  vigilar(win, hueco, () => {
++    const form = doc.getElementById('temaForm')
++    doc.documentElement.classList.toggle('app-tema-nuevo', Boolean(form))
++    if (form && form !== vestido) { vestido = form; vestir(win, form) }
++    if (!form && vestido) { vestido = null; if (/[?&]nuevo=1/.test(win.location.search)) win.history.back() }
++  }, { childList: true })
++}
++
++function vestir(win, form) {
++  const doc = win.document
++  const $ = (id) => doc.getElementById(id)
++  form.classList.add('app-tn')
++  for (const [k, v] of [['role', 'dialog'], ['aria-modal', 'true'], ['aria-label', 'Tema nuevo']]) form.setAttribute(k, v)
++  const titulo = $('temaTitulo')
++  const cuerpo = $('temaCuerpo')
++
++  // ── Arriba: cerrar, y «Publicar» siempre a mano ──
++  const cab = doc.createElement('header')
++  cab.className = 'app-tn-cab'
++  cab.innerHTML = `<button type="button" class="app-tn-cerrar" aria-label="Cerrar. Lo escrito se guarda">${icons.x(24)}</button><button type="submit" class="app-tn-publicar">Publicar</button>`
++  cab.firstElementChild.addEventListener('click', () => $('btnCancelarTema').click())
++  // El de la página se apaga mientras envía: este, con él.
++  const publicar = cab.lastElementChild
++  vigilar(win, $('btnPublicarTema'), () => { publicar.disabled = $('btnPublicarTema').disabled }, { attributes: true, attributeFilter: ['disabled'] })
++
++  // ── En qué foro y con qué etiqueta ──
++  const donde = doc.createElement('div')
++  donde.className = 'app-tn-donde'
++  const sala = doc.createElement('select')
++  sala.setAttribute('aria-label', 'En qué foro')
++  const aqui = decodeURIComponent(win.location.pathname.split('/')[2] || '')
++  const nombre = (doc.getElementById('foroTitulo')?.textContent || 'Este foro').trim()
++  sala.append(new win.Option(nombre, aqui, true, true))
++  const etiqueta = $('temaEtiqueta')
++  etiqueta.options[0].textContent = 'Etiqueta'
++  const vestirEtiqueta = () => etiqueta.classList.toggle('puesta', Boolean(etiqueta.value))
++  etiqueta.addEventListener('change', vestirEtiqueta)
++  donde.append(sala, etiqueta)
++  void supabase.from('forum_boards_resumen').select('*').order('position').then(({ data }) => {
++    const foros = forosParaEscribir(data)
++    if (foros.length < 2) return
++    sala.replaceChildren(...foros.map((f) => new win.Option(f.name, f.slug, false, f.slug === aqui)))
++    if (!foros.some((f) => f.slug === aqui)) sala.prepend(new win.Option(nombre, aqui, true, true))
++  })
++  sala.addEventListener('change', () => {
++    try { win.sessionStorage.setItem(LLEVAR, JSON.stringify({ titulo: titulo.value, html: cuerpo.innerHTML, etiqueta: etiqueta.value })) } catch { /* sin sitio: se queda en su borrador */ }
++    win.location.replace(`${urlForo(sala.value)}?nuevo=1`)
++  })
++
++  // ── El título ── En varias líneas: el campo de la página es de una y cortaba los largos.
++  const grande = doc.createElement('textarea')
++  grande.className = 'app-tn-titulo'
++  grande.rows = 1
++  grande.maxLength = titulo.maxLength
++  grande.placeholder = 'Título'
++  grande.setAttribute('aria-label', 'Título')
++  const medir = () => { grande.style.height = 'auto'; grande.style.height = `${grande.scrollHeight}px` }
++  const alTitulo = () => { titulo.value = grande.value; titulo.dispatchEvent(new win.Event('input', { bubbles: true })) }
++  grande.addEventListener('input', () => { if (/\n/.test(grande.value)) grande.value = grande.value.replace(/\n+/g, ' '); alTitulo(); medir() })
++  grande.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); cuerpo.focus() } })
++
++  // ── Abajo, lo que se le pone ── «Aa» saca la barra entera.
++  const barra = doc.createElement('div')
++  barra.className = 'app-tn-barra'
++  barra.setAttribute('role', 'toolbar')
++  barra.setAttribute('aria-label', 'Añadir al tema')
++  const B = [['image', 'Foto', '[data-action="image"]'], ['cards', 'Carta', '[data-action="cards"]'], [PLAY, 'Vídeo', '[data-action="video"]'], ['barChart', 'Encuesta', '#encuestaActivar'], ['', 'Formato', '']]
++  barra.innerHTML = B.map(([i, n], k) => `<button type="button" data-k="${k}">${typeof i === 'function' ? i(22) : i ? icons[i](22) : '<b aria-hidden="true">Aa</b>'}<span>${n}</span></button>`).join('')
++  // Sin quitarle el foco al texto: el móvil escondería el teclado y se perdería por dónde ibas.
++  barra.addEventListener('pointerdown', (e) => e.preventDefault())
++  barra.addEventListener('click', (e) => {
++    const b = e.target.closest('button')
++    if (!b) return
++    const [, , sel] = B[b.dataset.k]
++    if (!sel) { const abre = form.classList.toggle('app-tn-formato'); b.setAttribute('aria-pressed', String(abre)); return }
++    form.querySelector(sel)?.click()
++    if (sel === '#encuestaActivar') $('encuestaForm')?.scrollIntoView({ block: 'end', behavior: 'smooth' })
++  })
++
++  const hoja = doc.createElement('div')
++  hoja.className = 'app-tn-hoja'
++  hoja.append(donde, grande, form.querySelector('.rte-wrap'), $('encuestaForm'))
++  form.prepend(cab, hoja)
++  form.append($('temaBarra'), barra)
++
++  let traido = null
++  try { traido = JSON.parse(win.sessionStorage.getItem(LLEVAR)); win.sessionStorage.removeItem(LLEVAR) } catch { /* nada que traer */ }
++  if (traido) {
++    if (traido.titulo) titulo.value = traido.titulo
++    if (traido.etiqueta) etiqueta.value = traido.etiqueta
++    if (traido.html) { cuerpo.innerHTML = traido.html; cuerpo.dispatchEvent(new win.Event('input', { bubbles: true })) }
++  }
++  grande.value = titulo.value
++  if (traido) alTitulo()
++  vestirEtiqueta()
++  medir()
++  if (!grande.value) grande.focus()
++}
+diff --git a/js/foro.js b/js/foro.js
+index 61491ed5..165d7e8f 100644
+--- a/js/foro.js
++++ b/js/foro.js
+@@ -307,7 +307,7 @@ function montarEscribir(foros) {
+   hoja.className = 'foro-elegir'
+   hoja.setAttribute('aria-labelledby', 'foroElegirTitulo')
+   hoja.innerHTML = `<div class="foro-elegir-cabeza"><h2 id="foroElegirTitulo">¿En qué foro?</h2><button type="button" class="foro-elegir-cerrar" aria-label="Cerrar">${icons.xCircle(20)}</button></div>
+-    <nav class="foro-elegir-lista">${foros.filter((f) => !f.is_locked).map((f) => `<a href="${urlForo(f.slug)}?nuevo=1">${icons.messageSquare(18)}<span>${escapeHtml(f.name)}</span></a>`).join('')}</nav>`
++    <nav class="foro-elegir-lista">${foros.filter((f) => !f.is_locked && (!f.post_policy || f.post_policy === 'todos' || soyStaff)).map((f) => `<a href="${urlForo(f.slug)}?nuevo=1">${icons.messageSquare(18)}<span>${escapeHtml(f.name)}</span></a>`).join('')}</nav>`
+   sitio.appendChild(boton)
+   document.body.appendChild(hoja)
+   boton.addEventListener('click', () => hoja.showModal())
+diff --git a/js/torneos/crear-puro.js b/js/torneos/crear-puro.js
+index 11ee51e6..e1a8fe35 100644
+--- a/js/torneos/crear-puro.js
++++ b/js/torneos/crear-puro.js
+@@ -5,6 +5,18 @@
+ // última y no cuenta como pregunta en «3 de 9».
+ export const PREGUNTAS = ['nombre', 'donde', 'lugar', 'tipo', 'cuando', 'jornadas', 'plazas', 'formato', 'reloj', 'entrada', 'listas', 'extras', 'resumen']
+ 
++// En la app (1655), tres pantallas en vez de diez pasos: lo que decide el torneo, sus reglas
++// (ya puestas, para cambiar solo lo que quieras) y el repaso.
++export const PANTALLAS_APP = [['donde', 'lugar', 'cuando', 'plazas'], ['nombre', 'tipo', 'jornadas', 'formato', 'reloj', 'entrada', 'listas', 'extras'], ['resumen']]
++export const pantallaDe = (id) => PANTALLAS_APP.find((g) => g.includes(id)) || PANTALLAS_APP[0]
++// Los próximos días, uno por casilla: «L 28». El primero, hoy.
++export function tiraDeDias(ahora = new Date(), cuantos = 21) {
++  return Array.from({ length: cuantos }, (_, i) => {
++    const d = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate() + i)
++    return { valor: aLocal(d).slice(0, 10), letra: 'DLMXJVS'[d.getDay()], n: d.getDate(), nombre: d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }) }
++  })
++}
++
+ export const TEXTO_MODO_LISTAS = {
+   al_terminar: 'Al terminar el torneo',
+   en_juego: 'Desde la ronda 1',
+diff --git a/js/torneos/crear.js b/js/torneos/crear.js
+index 0ed984fb..ed831305 100644
+--- a/js/torneos/crear.js
++++ b/js/torneos/crear.js
+@@ -20,7 +20,7 @@ import { officialStructure } from './motor.js'
+ import { fechaBonita, premiosParaGuardar, PREMIOS_MAXIMO, PUESTO_MAXIMO, PREMIO_MAXIMO } from './comun.js'
+ import { numJornadas, rondasPorJornada } from './rondas-jornada.js'
+ import { textoDePrecio, precioDelCampo } from './torneo-tienda.js'
+-import { PREGUNTAS, TEXTO_MODO_LISTAS, TEXTO_INSCRIPCION, aLocal, diasRapidos, jornadasSemanales, frasesDelFormato } from './crear-puro.js'
++import { PREGUNTAS, TEXTO_MODO_LISTAS, TEXTO_INSCRIPCION, aLocal, PANTALLAS_APP, pantallaDe, tiraDeDias, diasRapidos, jornadasSemanales, frasesDelFormato } from './crear-puro.js'
+ 
+ const hoja = Promise.all([hojaInyectada('css/torneo-crear.css'), hojaInyectada('css/editor-texto.css')])
+ const $ = (id) => document.getElementById(id)
+@@ -33,6 +33,11 @@ const MINUTOS_RAPIDOS = [
+ ]
+ const HORAS_RAPIDAS = ['11:00', '16:00', '17:00', '18:00']
+ const HORA_POR_DEFECTO = '17:00'
++// En la app (1655), varias preguntas por pantalla; en la web, una.
++const enApp = () => document.documentElement.classList.contains('en-app')
++const HORAS_APP = ['11:00', '17:00', '18:00', '19:00', '20:00']
++// Las reglas que ya vienen puestas, plegadas con su valor a la derecha.
++const PLEGADAS = { reloj: 'Cada ronda', entrada: 'Se apunta', listas: 'Las listas se ven', extras: 'Premios, imagen y más' }
+ 
+ // ── El dibujo ──
+ 
+@@ -101,9 +106,9 @@ function htmlDelDialogo(esAdmin) {
+     ${pregunta('cuando', '¿Cuándo empieza?', 'En tu hora.', `
+       <div class="tc-chips" data-chips="dia" role="group" aria-label="Día"></div>
+       <div class="tc-chips" data-chips="hora" role="group" aria-label="Hora">
+-        ${HORAS_RAPIDAS.map((h) => `<button type="button" class="tc-chip" data-hora="${h}">${h}</button>`).join('')}
++        ${(enApp() ? HORAS_APP : HORAS_RAPIDAS).map((h) => `<button type="button" class="tc-chip" data-hora="${h}">${h}</button>`).join('')}${enApp() ? '<button type="button" class="tc-chip" data-otra-hora aria-expanded="false">Otra</button>' : ''}
+       </div>
+-      <label class="tc-campo">O elige día y hora
++      <label class="tc-campo tc-otra-hora">O elige día y hora
+         <input type="datetime-local" id="torneoFecha" />
+       </label>
+       <p class="tc-aviso-persona" id="torneoMedianoche" hidden>${icons.clock(16)}<span>Empieza <b>a medianoche</b> (00:00). Si era por la tarde, cambia la hora; si no, sigue.</span></p>`)}
+@@ -300,6 +305,43 @@ function titulos() {
+     if (h) h.textContent = texto
+   }
+   $('tcTitulo').textContent = n || 'Nuevo torneo'
++  if (enApp()) titulosDeLaApp()
++}
++
++// En la app: preguntas cortas, y las reglas plegadas con lo que llevan puesto.
++function titulosDeLaApp() {
++  const cortos = { cuando: '¿Qué día y a qué hora?', plazas: '¿Cuántos caben?', nombre: '¿Cómo se llama?', tipo: '¿De un día o una liga?', formato: 'Se juega así', lugar: '¿En qué sitio?', jornadas: 'Las jornadas' }
++  for (const [id, texto] of Object.entries(cortos)) document.querySelector(`[data-titulo="${id}"]`).textContent = texto
++  const premios = premiosDelFormulario().filter((p) => p.premio.trim()).length
++  const valor = {
++    reloj: `${$('torneoMinutos').value || '—'} min`,
++    entrada: enPersona() ? TEXTO_INSCRIPCION[$('torneoInscripcion').value].split(' · ')[0] : $('torneoPrivado').checked ? 'Con código' : 'Cualquiera',
++    listas: TEXTO_MODO_LISTAS[$('torneoListasModo').value],
++    extras: [premios && `${premios} ${premios === 1 ? 'premio' : 'premios'}`, imagenElegida && 'imagen', textoDePrecio(precioDelCampo($('torneoPrecio').value))].filter(Boolean).join(', ') || 'Opcional',
++  }
++  for (const [id, nombre] of Object.entries(PLEGADAS)) {
++    const s = document.querySelector(`#torneoCrear [data-pregunta="${id}"]`)
++    s.classList.add('tc-plegada')
++    const h = s.querySelector('.tc-pregunta')
++    if (!h.querySelector('button')) h.innerHTML = `<button type="button" data-plegar="${id}" aria-expanded="false"><span></span><small></small>${icons.chevronRight(18)}</button>`
++    h.querySelector('span').textContent = nombre
++    h.querySelector('small').textContent = valor[id]
++  }
++}
++function desplegar(id, abrir) {
++  const s = document.querySelector(`#torneoCrear [data-pregunta="${id}"]`)
++  if (!s?.classList.contains('tc-plegada')) return
++  s.classList.toggle('abierta', abrir)
++  s.querySelector('[data-plegar]')?.setAttribute('aria-expanded', String(abrir))
++}
++// Las preguntas de la pantalla en la que estás: contestar una puede traer o quitar otra.
++function repasarPantalla() {
++  const suyas = pantallaDe(actual).filter(aplica)
++  document.querySelectorAll('#torneoCrear [data-pregunta]').forEach((s) => (s.hidden = !suyas.includes(s.dataset.pregunta)))
++  if (suyas.includes('formato')) pintarFormato()
++  if (suyas.includes('jornadas') && fechasDeJornadas().every((f) => !f)) pintarCamposJornadas(jornadasSemanales($('torneoFecha').value, Number($('torneoRondas').value) || 4))
++  if (suyas.includes('extras')) pintarExtras()
++  titulos()
+ }
+ 
+ // Lo marcado en cada grupo de tarjetas sale de los campos, no al revés: así
+@@ -338,7 +380,11 @@ function pintarChipsDeFecha() {
+   if (nota && !/T00:00/.test($('torneoFecha').value)) nota.hidden = true
+   const caja = document.querySelector('[data-chips="dia"]')
+   const valor = $('torneoFecha').value
+-  caja.innerHTML = diasRapidos()
++  if (enApp()) {
++    const dias = tiraDeDias()
++    if (caja.childElementCount !== dias.length) caja.innerHTML = dias.map((d) => `<button type="button" class="tc-chip tc-dia" data-dia="${d.valor}" aria-label="${d.nombre}"><small>${d.letra}</small>${d.n}</button>`).join('')
++    for (const b of caja.children) { b.classList.toggle('puesta', valor.startsWith(b.dataset.dia)); b.setAttribute('aria-pressed', String(valor.startsWith(b.dataset.dia))) }
++  } else caja.innerHTML = diasRapidos()
+     .map((d) => `<button type="button" class="tc-chip${valor.startsWith(d.valor) ? ' puesta' : ''}" data-dia="${d.valor}">${d.texto}</button>`)
+     .join('')
+   document.querySelectorAll('[data-hora]').forEach((b) => b.classList.toggle('puesta', valor.endsWith(`T${b.dataset.hora}`)))
+@@ -508,6 +554,7 @@ function fallo(id) {
+ // ── Moverse entre preguntas ──
+ function ir(id, { hacia = 'adelante' } = {}) {
+   actual = id
++  if (enApp()) return irEnLaApp(id, hacia)
+   const lista = preguntasQueTocan()
+   const indice = lista.indexOf(id)
+   const total = lista.length - 1 // el resumen no es una pregunta
+@@ -544,17 +591,49 @@ function ir(id, { hacia = 'adelante' } = {}) {
+   else primero?.focus({ preventScroll: true })
+ }
+ 
++// En la app: tres pantallas, con una rayita por cada una.
++function irEnLaApp(id, hacia) {
++  const grupo = pantallaDe(id)
++  const n = PANTALLAS_APP.indexOf(grupo)
++  repasarPantalla()
++  document.querySelectorAll('#torneoCrear [data-pregunta]:not([hidden])').forEach((s) => {
++    s.classList.remove('tc-entra-adelante', 'tc-entra-atras')
++    void s.offsetWidth
++    s.classList.add(hacia === 'atras' ? 'tc-entra-atras' : 'tc-entra-adelante')
++  })
++  $('tcBarra').parentElement.dataset.pantalla = String(n + 1)
++  $('tcCuenta').textContent = `Pantalla ${n + 1} de ${PANTALLAS_APP.length}`
++  $('btnPasoAtras').toggleAttribute('hidden', n === 0)
++  $('btnPasoSiguiente').hidden = id === 'resumen'
++  $('btnCrearTorneo').hidden = id !== 'resumen'
++  $('btnPasoSiguiente').textContent = volverAlResumen ? 'Volver al resumen' : 'Siguiente'
++  if (id === 'resumen') pintarResumen()
++  marcarOpciones()
++  $('tcCuerpo').scrollTop = 0
++  // Desde «Cambiar», a esa pregunta y abierta.
++  if (volverAlResumen && id !== grupo[0]) {
++    desplegar(id, true)
++    document.querySelector(`#torneoCrear [data-pregunta="${id}"]`)?.scrollIntoView({ block: 'start' })
++  }
++}
++
+ // ¿A medianoche? (1554): «Mega bob» se creó a las 00:00, seguramente sin
+ // tocar la hora. La primera vez se pregunta; si vuelves a pulsar, sigue.
+ let medianocheVista = ''
+ function siguiente() {
+-  const aviso = fallo(actual)
++  const suyas = enApp() ? pantallaDe(actual).filter(aplica) : [actual]
++  const mal = suyas.find((id) => fallo(id))
++  const aviso = mal ? fallo(mal) : ''
+   if (aviso) {
+     showToast(aviso)
++    if (enApp()) {
++      desplegar(mal, true)
++      document.querySelector(`#torneoCrear [data-pregunta="${mal}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' })
++    }
+     return
+   }
+   const fecha = $('torneoFecha').value
+-  if (actual === 'cuando' && /T00:00/.test(fecha) && medianocheVista !== fecha) {
++  if (suyas.includes('cuando') && /T00:00/.test(fecha) && medianocheVista !== fecha) {
+     medianocheVista = fecha
+     const nota = $('torneoMedianoche')
+     if (nota) nota.hidden = false
+@@ -573,10 +652,16 @@ function siguiente() {
+     }
+     return
+   }
++  if (enApp()) return ir(PANTALLAS_APP[Math.min(PANTALLAS_APP.indexOf(pantallaDe(actual)) + 1, PANTALLAS_APP.length - 1)][0])
+   ir(lista[Math.min(lista.indexOf(actual) + 1, lista.length - 1)])
+ }
+ 
+ function anterior() {
++  if (enApp()) {
++    const n = PANTALLAS_APP.indexOf(pantallaDe(actual))
++    if (n > 0) ir(PANTALLAS_APP[n - 1][0], { hacia: 'atras' })
++    return
++  }
+   const lista = preguntasQueTocan()
+   const i = lista.indexOf(actual)
+   if (i > 0) ir(lista[i - 1], { hacia: 'atras' })
+@@ -672,9 +757,23 @@ function montar() {
+         $('torneoCodigoNuevo').focus()
+         return
+       }
++      if (enApp()) {
++        repasarPantalla()
++        desplegar(b.closest('[data-pregunta]').dataset.pregunta, false)
++        return
++      }
+       if (b.hasAttribute('data-avanza')) setTimeout(siguiente, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 180)
+       return
+     }
++    const plegar = e.target.closest('[data-plegar]')
++    if (plegar) return desplegar(plegar.dataset.plegar, plegar.getAttribute('aria-expanded') !== 'true')
++    const otra = e.target.closest('[data-otra-hora]')
++    if (otra) {
++      const abre = otra.getAttribute('aria-expanded') !== 'true'
++      otra.setAttribute('aria-expanded', String(abre))
++      if (abre) $('torneoFecha').focus()
++      return
++    }
+     const dia = e.target.closest('[data-dia]')
+     if (dia) {
+       const hora = $('torneoFecha').value.slice(11, 16) || HORA_POR_DEFECTO
+@@ -1002,6 +1101,7 @@ export async function abrirCrear({ session, perfil, plantilla = null, alCrear =
+     // Se sigue donde se dejó (cerrar sin crear no borra nada); con el nombre
+     // vacío, desde el principio.
+     volverAlResumen = false
+-    ir($('torneoNombre').value.trim() && actual !== 'nombre' ? actual : 'nombre')
++    if (enApp()) ir($('torneoFecha').value && actual !== 'nombre' ? actual : 'donde')
++    else ir($('torneoNombre').value.trim() && actual !== 'nombre' ? actual : 'nombre')
+   }
+ }
+diff --git a/normas/interfaz.md b/normas/interfaz.md
+index b64e8f10..833724ea 100644
+--- a/normas/interfaz.md
++++ b/normas/interfaz.md
+@@ -785,3 +785,6 @@
+   (40, 1654) UN ÁLBUM ABIERTO, en la app, es `&parte=1`: `abrir()` de albumes.js lo lleva solo; un enlace a un álbum desde
+   otra página lo pone en la dirección. Un botón nuevo del álbum va en `#mcAlbMenu` (sale en «Más») o en `BOTONES` de
+   js/app-album.js si merece estar en la barra. Lo que se cuenta arriba de Quiero y Doy sale de los `data-` de su rejilla.
++  (41, 1655) VARIAS PREGUNTAS EN UNA PANTALLA, en la app: una pregunta nueva del creador de torneos se añade a `PREGUNTAS` Y a
++  `PANTALLAS_APP` (la prueba avisa si falta en una). Una sección nueva de avisos lleva su icono y su frase en `DE_QUE_AVISA`
++  (js/app-ajustes.js). En el tema nuevo, lo de abajo pulsa la barra del editor: no se copia lo que hace.
 -- 
 2.43.0
 
