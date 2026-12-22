@@ -3,7 +3,7 @@
 import { chromium, sembrar, BASE } from './fixtures-app.mjs'
 import { devices } from '/opt/node22/lib/node_modules/playwright/index.mjs'
 export { chromium, BASE }
-export async function abrirApp(b, { quien = 'none', so = 'android', previo = null, dsf = 1 } = {}) {
+export async function abrirApp(b, { quien = 'none', so = 'android', previo = null, dsf = 1, prepara = false } = {}) {
   const d = devices[so === 'ios' ? 'iPhone 13' : 'Pixel 7']
   const ctx = await b.newContext({ ...d, viewport: { width: 412, height: 892 }, deviceScaleFactor: dsf, userAgent: d.userAgent + ' PokeDocApp/1.0', locale: 'es-ES', timezoneId: 'Europe/Madrid', colorScheme: 'dark', serviceWorkers: 'block' })
   await ctx.addInitScript(sembrar, quien)
@@ -28,6 +28,8 @@ export async function abrirApp(b, { quien = 'none', so = 'android', previo = nul
   p.err = []
   p.on('pageerror', (e) => { if (!/ViewTransition|Transition was/.test(String(e))) p.err.push(String(e.stack || e).slice(0, 300)) })
   await p.goto(`${BASE}/assets/app/marco.html`, { waitUntil: 'domcontentloaded' })
+  // Las quince partes que el marco prepara por detrás (1643) no las quiere cada prueba: cargan la máquina.
+  if (!prepara) { await p.waitForFunction(() => window.PokeDocMarco); await p.evaluate(() => { PokeDocMarco.preparar = PokeDocMarco.prepararPartes = async () => {} }) }
   await p.waitForFunction(() => window.PokeDocMarco?.tarjeta?.lista, null, { timeout: 30000 })
   p.D = (js, arg) => p.evaluate(`((arg) => { const w = PokeDocMarco.tarjeta.f.contentWindow, d = w.document; ${js} })(${JSON.stringify(arg ?? null)})`)
   p.ir = async (u, ms = 1800) => { await p.evaluate((u) => PokeDocMarco.abrir(u), u); await p.waitForTimeout(300); await p.waitForFunction(() => PokeDocMarco.tarjeta.lista); await p.waitForTimeout(ms) }
