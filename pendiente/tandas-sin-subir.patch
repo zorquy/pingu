@@ -1,7 +1,7 @@
 From 2d4aefd0bf133c52cc6bc6ffe3a6b371a675663f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 19:15:28 +0000
-Subject: [PATCH 01/14] 1611: la XP de varios logros a la vez se manda a trozos
+Subject: [PATCH 01/15] 1611: la XP de varios logros a la vez se manda a trozos
  de 500
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -98,7 +98,7 @@ index b54ec4e3..fbcfa9ba 100644
 From aab409735e64fcffd85386a196874d87ba2b69cf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 19:30:40 +0000
-Subject: [PATCH 02/14] 1612: borrar la cuenta en el momento desde Ajustes y
+Subject: [PATCH 02/15] 1612: borrar la cuenta en el momento desde Ajustes y
  desde /admin
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -475,7 +475,7 @@ index 00000000..b8d9abc7
 From 6f863cd37410d6b7c954f0c8acd73b0083913add Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 23:01:47 +0000
-Subject: [PATCH 03/14] =?UTF-8?q?1613:=20la=20carta=20siempre=20en=20su=20?=
+Subject: [PATCH 03/15] =?UTF-8?q?1613:=20la=20carta=20siempre=20en=20su=20?=
  =?UTF-8?q?pop-up=20y=20la=20b=C3=BAsqueda=20parecida=20(pg=5Ftrgm)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -825,7 +825,7 @@ index 00000000..4304370d
 From 36355ada2fb59491350403d4977ea2dc77ac10d8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 23:55:10 +0000
-Subject: [PATCH 04/14] =?UTF-8?q?1614:=20el=20=C3=A1lbum=20pide=20cada=20c?=
+Subject: [PATCH 04/15] =?UTF-8?q?1614:=20el=20=C3=A1lbum=20pide=20cada=20c?=
  =?UTF-8?q?arta=20en=20su=20cat=C3=A1logo,=20no=20en=20el=20elegido=20en?=
  =?UTF-8?q?=20Cartas?=
 MIME-Version: 1.0
@@ -997,7 +997,7 @@ index f35b7d04..bc5da510 100644
 From 7c124f8ef9e9c4b968f622cf22086f5f87c50c6a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 00:02:52 +0000
-Subject: [PATCH 05/14] =?UTF-8?q?1615:=20=C2=AB+=20A=C3=B1adir=C2=BB=20cla?=
+Subject: [PATCH 05/15] =?UTF-8?q?1615:=20=C2=AB+=20A=C3=B1adir=C2=BB=20cla?=
  =?UTF-8?q?ro=20en=20los=20=C3=A1lbumes,=20tambi=C3=A9n=20para=20meter=20p?=
  =?UTF-8?q?romos=20en=20uno=20de=20set?=
 MIME-Version: 1.0
@@ -1123,7 +1123,7 @@ index bc5da510..860776fc 100644
 From 9770f774cf0a67b44b28dd072476b1b524a13836 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 22:24:20 +0000
-Subject: [PATCH 06/14] 1616: la app de Android e iPhone, la base (Capacitor)
+Subject: [PATCH 06/15] 1616: la app de Android e iPhone, la base (Capacitor)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -86381,7 +86381,7 @@ index f00ca058..1799f4d0 100644
 From b3927e19d1abcffa16c718368571cc1ca7af8306 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:27:35 +0000
-Subject: [PATCH 07/14] 1617: el modo app (fase 1)
+Subject: [PATCH 07/15] 1617: el modo app (fase 1)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -87963,7 +87963,7 @@ index 50efa1c4..545dafef 100644
 From d8ecb787d1bebbef9a895b60b21093a4578438a9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:48:38 +0000
-Subject: [PATCH 08/14] 1618: la web va dentro de la app, con actualizaciones
+Subject: [PATCH 08/15] 1618: la web va dentro de la app, con actualizaciones
  solas
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -89583,7 +89583,7 @@ index 6fbd9d3b..e59586d0 100644
 From 1b9a14866b0b20871250963ab618962d5031757c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:57:40 +0000
-Subject: [PATCH 09/14] =?UTF-8?q?1619:=20vibraci=C3=B3n=20del=20sistema=20?=
+Subject: [PATCH 09/15] =?UTF-8?q?1619:=20vibraci=C3=B3n=20del=20sistema=20?=
  =?UTF-8?q?y=20arreglos=20del=20modo=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -89754,7 +89754,7 @@ index 79d376f1..01ca3c2d 100644
 From 9fd84d1cb050cad8483a578d5dc36a818e9d5db0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:24:48 +0000
-Subject: [PATCH 10/14] 1620: la vista de PokeDoc en iOS y atajos del icono
+Subject: [PATCH 10/15] 1620: la vista de PokeDoc en iOS y atajos del icono
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -89996,7 +89996,7 @@ index f352e1e9..17a66201 100644
 From 6f300a29c3f695ab4ff4d3fca3a22dfaf0a787f0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:36:28 +0000
-Subject: [PATCH 11/14] 1621: si Android mata la vista web, la app se recupera
+Subject: [PATCH 11/15] 1621: si Android mata la vista web, la app se recupera
 
 Sin esto, cuando Android cierra el proceso que pinta la web se cerraba
 la app entera; ahora se vuelve a montar la pantalla.
@@ -90080,7 +90080,7 @@ index 2504f596..d2af2b11 100644
 From 640ef968f0a720a25af132f13c173256db242aa0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:38:03 +0000
-Subject: [PATCH 12/14] =?UTF-8?q?1622:=20aviso=20sin=20conexi=C3=B3n=20y?=
+Subject: [PATCH 12/15] =?UTF-8?q?1622:=20aviso=20sin=20conexi=C3=B3n=20y?=
  =?UTF-8?q?=20la=20versi=C3=B3n=20de=20la=20web=20en=20Ajustes=20de=20la?=
  =?UTF-8?q?=20app?=
 MIME-Version: 1.0
@@ -90265,7 +90265,7 @@ index bbdbf44f..76e4581c 100644
 From 2209cf4b398b70736ca8a08c2b4de9d91f6a0cd3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 07:40:07 +0000
-Subject: [PATCH 13/14] 1623: los cimientos de la app, repasados
+Subject: [PATCH 13/15] 1623: los cimientos de la app, repasados
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -91515,7 +91515,7 @@ index e59586d0..6669d01e 100644
 From 3fe6c00f9b77b517658add2376a7d250ec2f2da1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 07:50:59 +0000
-Subject: [PATCH 14/14] 1624: la app se mueve como una app
+Subject: [PATCH 14/15] 1624: la app se mueve como una app
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -93355,6 +93355,944 @@ index 545dafef..eb649c83 100644
    <title>Gente — PokeDoc</title>
    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
    <link rel="manifest" href="/manifest.webmanifest" />
+-- 
+2.43.0
+
+
+From 3705c76628eb9b6d54134203dcd54ebca4f92c18 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 08:01:50 +0000
+Subject: [PATCH 15/15] =?UTF-8?q?1625:=20el=20esc=C3=A1ner=20de=20cartas?=
+ =?UTF-8?q?=20en=20la=20app?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                                   |  21 ++
+ SCHEMA.md                                     |  11 +
+ .../main/res/drawable/ic_atajo_escanear.xml   |   8 +
+ .../app/src/main/res/values/strings.xml       |   1 +
+ .../app/src/main/res/xml/shortcuts.xml        |   3 +
+ app-nativa/ios/App/App/Info.plist             |   6 +
+ css/app-escaner.css                           | 265 +++++++++++++++
+ js/mi-coleccion.js                            |  19 ++
+ js/mi-coleccion/escaner-leer.js               | 151 +++++++++
+ js/mi-coleccion/escaner-vivo.js               | 313 ++++++++++++++++++
+ 10 files changed, 798 insertions(+)
+ create mode 100644 app-nativa/android/app/src/main/res/drawable/ic_atajo_escanear.xml
+ create mode 100644 css/app-escaner.css
+ create mode 100644 js/mi-coleccion/escaner-leer.js
+ create mode 100644 js/mi-coleccion/escaner-vivo.js
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 3d6ed0a8..37c72a4c 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,27 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-23 (863) — PINGU-Claude (1625 — El escáner de cartas en la app)
++
++**Hecho**: el escáner de cartas, dentro de la app (PINGU: «estaría muy bien meter un escáner»). El
++de la 447 se escondió en la 758 porque leía mal: mandaba dos fotos a un servicio y se fiaba del
++nombre. Este lee en el propio móvil (plugin PokeDoc: Vision / ML Kit), en vivo y varias veces por
++segundo, y busca por «199/165» en nuestro catálogo (`card_count_official`), que casi siempre es de
++una sola carta. Apuntas, sale abajo con su idioma, pasas la siguiente; «+», «Añadir las N», «Otra»
++si hay varias con ese número, «Mira que sea esta» si no está seguro, «Añadir solas» y luz. La foto no
++sale del móvil y no gasta nada. Puerta: botón redondo en Mi colección (y en /cartas) y atajo del
++icono. En el navegador no sale.
++
++Probado con cuatro cartas reales (dos de arte completo) puestas sobre una mesa, un lector de texto
++de la misma familia (RapidOCR) y el catálogo de verdad: 4 de 4, con su expansión, y el idioma bien
++en las dos que se miró. NO probado con ML Kit ni Vision: hace falta un móvil.
++
++**Ficheros**: js/mi-coleccion/{escaner-leer,escaner-vivo}.js y css/app-escaner.css (nuevos),
++js/mi-coleccion.js, shortcuts.xml, ic_atajo_escanear.xml, strings.xml, Info.plist. Prueba:
++test-tanda-1625.mjs.
++
++**Pendiente**: probar en un móvil; versión (reverse, holo) se elige después, tocando la carta.
++
+ ## 2026-12-23 (862) — PINGU-Claude (1624 — La app se mueve como una app)
+ 
+ **Hecho**: que se mueva como una app. (1) Cada sección se acuerda de dónde estabas (dirección y
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 8b859949..3a4c3bc3 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55247,6 +55247,17 @@ jugadores con la migración 1438 en el PostgreSQL local.
+ - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
+   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
+ 
++## Tanda 1625 — El escáner de cartas en la app
++
++- **js/mi-coleccion/escaner-leer.js** (puro): `entenderLineas(lineas, {codigos, promos})` →
++  `{numero,total,codigo,nombre,idioma}`; `elegir(cartas, leido)` → `{carta,otras,segura}`;
++  `formasDeNumero`, `parecido`, `lectorDeSeguidas` (dos lecturas iguales; no repite hasta tres huecos).
++- **js/mi-coleccion/escaner-vivo.js**: `buscarLeida` (número + `card_count_official`; si no, código;
++  si no, nombre), `abrirEscanerVivo(ctx)`, `montarPuerta(abrir)`. Al lector le llegan solo las
++  franjas `FRANJAS` (nombre y número) juntas y a 1600 px; `alturaEnLaCarta` deshace el montaje. Lo
++  añadido en el otro catálogo (japonés/occidental) recarga la página al cerrar.
++- `abrirEscaner` de mi-coleccion.js usa este si existe `Plugins.PokeDoc.leerTexto`; `?escanear=1`.
++
+ ## Tanda 1624 — La app se mueve como una app
+ 
+ - **js/app-movimiento.js** (lo monta `montarApp`): `montarSecciones` (`pd-app-seccion:<nombre>` en
+diff --git a/app-nativa/android/app/src/main/res/drawable/ic_atajo_escanear.xml b/app-nativa/android/app/src/main/res/drawable/ic_atajo_escanear.xml
+new file mode 100644
+index 00000000..0c58c0af
+--- /dev/null
++++ b/app-nativa/android/app/src/main/res/drawable/ic_atajo_escanear.xml
+@@ -0,0 +1,8 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Icono de un atajo del icono de la app (1619): el mismo trazo que js/icons.js, sobre el color de PokeDoc. -->
++<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
++  <path android:fillColor="#1E5175" android:pathData="M24,0a24,24 0 1,0 0.01,0z"/>
++  <group android:translateX="12" android:translateY="12">
++    <path android:strokeColor="#FFFFFF" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" android:pathData="M3,7V5a2,2 0 0 1 2,-2h2M17,3h2a2,2 0 0 1 2,2v2M21,17v2a2,2 0 0 1 -2,2h-2M7,21H5a2,2 0 0 1 -2,-2v-2M7,12h10"/>
++  </group>
++</vector>
+diff --git a/app-nativa/android/app/src/main/res/values/strings.xml b/app-nativa/android/app/src/main/res/values/strings.xml
+index a1194542..361d1fa4 100644
+--- a/app-nativa/android/app/src/main/res/values/strings.xml
++++ b/app-nativa/android/app/src/main/res/values/strings.xml
+@@ -6,5 +6,6 @@
+     <string name="custom_url_scheme">es.pokedoc.app</string>
+     <string name="atajo_coleccion">Mi colección</string>
+     <string name="atajo_reto">Reto de hoy</string>
++    <string name="atajo_escanear">Escanear</string>
+     <string name="atajo_buscar">Buscar</string>
+ </resources>
+diff --git a/app-nativa/android/app/src/main/res/xml/shortcuts.xml b/app-nativa/android/app/src/main/res/xml/shortcuts.xml
+index 2cf213fd..d7dfff06 100644
+--- a/app-nativa/android/app/src/main/res/xml/shortcuts.xml
++++ b/app-nativa/android/app/src/main/res/xml/shortcuts.xml
+@@ -2,6 +2,9 @@
+ <!-- Los atajos al mantener pulsado el icono de la app (1619). Abren su página
+      de pokedoc.es como un enlace: app-nativa.js la lleva a su sitio. -->
+ <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
++  <shortcut android:shortcutId="escanear" android:enabled="true" android:icon="@drawable/ic_atajo_escanear" android:shortcutShortLabel="@string/atajo_escanear">
++    <intent android:action="android.intent.action.VIEW" android:data="https://pokedoc.es/mi-coleccion?escanear=1" android:targetPackage="es.pokedoc.app" android:targetClass="es.pokedoc.app.MainActivity" />
++  </shortcut>
+   <shortcut android:shortcutId="coleccion" android:enabled="true" android:icon="@drawable/ic_atajo_coleccion" android:shortcutShortLabel="@string/atajo_coleccion">
+     <intent android:action="android.intent.action.VIEW" android:data="https://pokedoc.es/mi-coleccion" android:targetPackage="es.pokedoc.app" android:targetClass="es.pokedoc.app.MainActivity" />
+   </shortcut>
+diff --git a/app-nativa/ios/App/App/Info.plist b/app-nativa/ios/App/App/Info.plist
+index aff3f2fe..31cccaea 100644
+--- a/app-nativa/ios/App/App/Info.plist
++++ b/app-nativa/ios/App/App/Info.plist
+@@ -8,6 +8,12 @@
+ 	<string>en</string>
+ 	<key>UIApplicationShortcutItems</key>
+ 	<array>
++		<dict>
++			<key>UIApplicationShortcutItemType</key><string>es.pokedoc.app.escanear</string>
++			<key>UIApplicationShortcutItemTitle</key><string>Escanear cartas</string>
++			<key>UIApplicationShortcutItemIconSymbolName</key><string>viewfinder</string>
++			<key>UIApplicationShortcutItemUserInfo</key><dict><key>url</key><string>https://pokedoc.es/mi-coleccion?escanear=1</string></dict>
++		</dict>
+ 		<dict>
+ 			<key>UIApplicationShortcutItemType</key><string>es.pokedoc.app.coleccion</string>
+ 			<key>UIApplicationShortcutItemTitle</key><string>Mi colección</string>
+diff --git a/css/app-escaner.css b/css/app-escaner.css
+new file mode 100644
+index 00000000..6c15d637
+--- /dev/null
++++ b/css/app-escaner.css
+@@ -0,0 +1,265 @@
++/* EL ESCÁNER DE LA APP (tanda 1625, js/mi-coleccion/escaner-vivo.js). Solo se
++   baja al abrirlo, y solo dentro de la app. Todo en negro y a pantalla completa,
++   en los dos temas: lo que importa es la carta. */
++.ev {
++  width: 100vw;
++  max-width: 100vw;
++  height: 100dvh;
++  max-height: 100dvh;
++  margin: 0;
++  padding: 0;
++  border: 0;
++  overflow: hidden;
++  background: #000;
++  color: #fff;
++}
++.ev-video {
++  position: absolute;
++  inset: 0;
++  width: 100%;
++  height: 100%;
++  object-fit: cover;
++}
++.ev-velo {
++  position: absolute;
++  inset: 0;
++  overflow: hidden;
++  pointer-events: none;
++}
++/* El marco, con la proporción de una carta. No cambia de tamaño al llenarse la
++   bandeja: obligaría a mover el móvil entre carta y carta. */
++.ev-marco {
++  position: absolute;
++  top: calc(env(safe-area-inset-top, 0px) + 78px);
++  left: 50%;
++  width: min(64vw, 36vh);
++  aspect-ratio: 63 / 88;
++  border-radius: 18px;
++  box-shadow: 0 0 0 100vmax rgb(0 0 0 / 55%);
++  transform: translateX(-50%);
++}
++.ev-marco i {
++  position: absolute;
++  width: 34px;
++  height: 34px;
++  border: 0 solid #fff;
++  transition: border-color 0.2s;
++}
++.ev-marco i:nth-child(1) { top: -3px; left: -3px; border-width: 4px 0 0 4px; border-top-left-radius: 20px; }
++.ev-marco i:nth-child(2) { top: -3px; right: -3px; border-width: 4px 4px 0 0; border-top-right-radius: 20px; }
++.ev-marco i:nth-child(3) { bottom: -3px; left: -3px; border-width: 0 0 4px 4px; border-bottom-left-radius: 20px; }
++.ev-marco i:nth-child(4) { right: -3px; bottom: -3px; border-width: 0 4px 4px 0; border-bottom-right-radius: 20px; }
++.ev-viendo .ev-marco i { border-color: var(--gold, #ffc940); }
++.ev[data-estado='bien'] .ev-marco i { border-color: #35d07f; }
++/* La raya que barre mientras busca. */
++.ev-marco b {
++  position: absolute;
++  right: 10px;
++  left: 10px;
++  height: 2px;
++  border-radius: 2px;
++  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 85%), transparent);
++  animation: ev-barre 2.2s ease-in-out infinite alternate;
++}
++.ev[data-estado='bien'] .ev-marco b,
++.ev[data-estado='mal'] .ev-marco b { opacity: 0; }
++@keyframes ev-barre { from { top: 4%; } to { top: 96%; } }
++
++.ev-arriba {
++  position: absolute;
++  top: 0;
++  right: 0;
++  left: 0;
++  display: grid;
++  grid-template-columns: 44px 1fr 44px;
++  align-items: center;
++  justify-items: center;
++  gap: 10px;
++  padding: calc(env(safe-area-inset-top, 0px) + 12px) 14px 12px;
++}
++.ev-redondo {
++  display: grid;
++  flex: none;
++  place-items: center;
++  width: 44px;
++  height: 44px;
++  padding: 0;
++  border: 0;
++  border-radius: 50%;
++  background: rgb(20 26 33 / 72%);
++  color: #fff;
++}
++.ev-redondo[hidden] { display: none; }
++.ev-luz[aria-pressed='true'] { background: #ffc940; color: #1a1300; }
++.ev-estado {
++  margin: 0;
++  padding: 9px 14px;
++  border-radius: 20px;
++  background: rgb(20 26 33 / 78%);
++  font-size: 14px;
++  font-weight: 600;
++  line-height: 1.25;
++  text-align: center;
++  text-wrap: balance;
++}
++.ev[data-estado='bien'] .ev-estado { background: #12804a; }
++
++.ev-bandeja {
++  position: absolute;
++  right: 0;
++  bottom: 0;
++  left: 0;
++  display: grid;
++  gap: 10px;
++  padding: 12px 14px calc(env(safe-area-inset-bottom, 0px) + 14px);
++  border-radius: 22px 22px 0 0;
++  background: rgb(13 18 24 / 90%);
++  -webkit-backdrop-filter: blur(20px);
++  backdrop-filter: blur(20px);
++}
++.ev-mandos {
++  display: flex;
++  align-items: center;
++  justify-content: space-between;
++  gap: 10px;
++}
++.ev-idioma {
++  min-height: 44px;
++  max-width: 60%;
++  padding: 0 34px 0 12px;
++  border: 0;
++  border-radius: 12px;
++  background: rgb(255 255 255 / 12%);
++  color: #fff;
++  font: 600 14px/1 inherit;
++}
++.ev-idioma option { color: #111; }
++.ev-solas {
++  display: flex;
++  align-items: center;
++  gap: 10px;
++  min-height: 44px;
++  font-size: 14px;
++  font-weight: 600;
++}
++.ev-solas input {
++  position: relative;
++  flex: none;
++  width: 48px;
++  height: 28px;
++  margin: 0;
++  border-radius: 14px;
++  -webkit-appearance: none;
++  appearance: none;
++  background: rgb(255 255 255 / 22%);
++  transition: background-color 0.2s;
++}
++.ev-solas input::after {
++  position: absolute;
++  top: 3px;
++  left: 3px;
++  width: 22px;
++  height: 22px;
++  border-radius: 50%;
++  background: #fff;
++  content: '';
++  transition: transform 0.2s;
++}
++.ev-solas input:checked { background: #1f9d5f; }
++.ev-solas input:checked::after { transform: translateX(20px); }
++.ev-lista {
++  display: grid;
++  gap: 8px;
++  max-height: 27vh;
++  margin: 0;
++  padding: 0;
++  overflow-y: auto;
++  overscroll-behavior: contain;
++  list-style: none;
++}
++.ev-lista:empty { display: none; }
++.ev-fila {
++  display: flex;
++  align-items: center;
++  gap: 8px;
++  padding: 6px 8px 6px 6px;
++  border-radius: 14px;
++  background: rgb(255 255 255 / 9%);
++}
++@media (prefers-reduced-motion: no-preference) {
++  .ev-fila:first-child:not(.ev-hecha) { animation: ev-entra 0.32s cubic-bezier(0.32, 0.72, 0, 1); }
++}
++@keyframes ev-entra { from { opacity: 0; transform: translateY(-14px) scale(0.96); } }
++.ev-carta {
++  display: flex;
++  flex: 1;
++  align-items: center;
++  gap: 10px;
++  min-width: 0;
++  padding: 0;
++  border: 0;
++  background: none;
++  color: inherit;
++  font: inherit;
++  text-align: left;
++}
++.ev-foto {
++  flex: none;
++  width: 46px;
++  height: 64px;
++  overflow: hidden;
++  border-radius: 5px;
++  background: rgb(255 255 255 / 12%);
++}
++.ev-foto img { width: 100%; height: 100%; object-fit: cover; }
++.ev-texto { display: grid; gap: 2px; min-width: 0; }
++.ev-texto b,
++.ev-texto small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
++.ev-texto b { font-size: 16px; }
++.ev-texto small { color: rgb(255 255 255 / 76%); font-size: 13px; }
++.ev-texto .ev-ojo { color: #ffcf70; font-weight: 600; }
++.ev-texto .ev-ok { color: #6fe3a5; font-weight: 600; }
++.ev-otra,
++.ev-deshacer,
++.ev-mas {
++  flex: none;
++  min-width: 44px;
++  min-height: 44px;
++  border: 0;
++  border-radius: 22px;
++  color: #fff;
++  font: 600 14px/1 inherit;
++}
++.ev-otra,
++.ev-deshacer { padding: 0 12px; background: rgb(255 255 255 / 12%); }
++.ev-duda { background: #8a5a06; }
++.ev-mas { display: grid; place-items: center; background: #1f9d5f; }
++.ev-mas:disabled { opacity: 0.5; }
++.ev-todas { min-height: 48px; border-radius: 14px; font-size: 16px; }
++.ev-todas[hidden] { display: none; }
++@media (prefers-reduced-motion: reduce) {
++  .ev-marco b { animation: none; top: 50%; }
++}
++
++/* ── La puerta: el botón de la cámara en Mi colección ── */
++.app-escanear {
++  position: fixed;
++  z-index: 89;
++  right: 16px;
++  bottom: calc(env(safe-area-inset-bottom, 0px) + 132px);
++  display: grid;
++  place-items: center;
++  width: 58px;
++  height: 58px;
++  padding: 0;
++  border: 0;
++  border-radius: 50%;
++  background: var(--acento, var(--gold));
++  color: var(--bg);
++  box-shadow: 0 10px 26px rgb(0 0 0 / 42%);
++  transition: transform 0.22s cubic-bezier(0.32, 0.72, 0, 1), bottom 0.22s cubic-bezier(0.32, 0.72, 0, 1);
++}
++.app-escanear:active { transform: scale(0.92); }
++/* Al bajar, la burbuja se va y el botón ocupa su sitio. */
++html.app-bajando .app-escanear { bottom: calc(env(safe-area-inset-bottom, 0px) + 78px); }
++html.app-teclado .app-escanear { display: none; }
+diff --git a/js/mi-coleccion.js b/js/mi-coleccion.js
+index f1cf6777..aa3281c3 100644
+--- a/js/mi-coleccion.js
++++ b/js/mi-coleccion.js
+@@ -3504,11 +3504,28 @@ const ctxEscaner = {
+   deshacerAnadida,
+   cambiarPestania,
+   buscarEnTodo,
++  get columnas() {
++    return COLUMNAS_BUSCAR
++  },
++  get sets() {
++    return todosLosSets || []
++  },
++  cargarSets,
+ }
+ let escanerMod = null
+ const escanerModulo = () =>
+   escanerMod ? Promise.resolve(escanerMod) : import('./mi-coleccion/escaner-ui.js').then((m) => { m.montar(ctxEscaner); escanerMod = m; return m })
++// El de la app (1625): en vivo y con el lector del propio móvil. En el navegador
++// no hay lector, y el de la 447 sigue sin puerta (758).
++let vivoMod = null
++function ponerPuertaDelEscaner() {
++  if (!esMia || modoTienda || !window.Capacitor?.Plugins?.PokeDoc?.leerTexto) return
++  ;(vivoMod ||= import('./mi-coleccion/escaner-vivo.js')).then((m) => m.montarPuerta(abrirEscaner)).catch(() => {})
++}
+ function abrirEscaner() {
++  if (window.Capacitor?.Plugins?.PokeDoc?.leerTexto) {
++    return (vivoMod ||= import('./mi-coleccion/escaner-vivo.js')).then((m) => m.abrirEscanerVivo(ctxEscaner)).catch(() => showToast('No se ha podido abrir el escáner.', 'error'))
++  }
+   return escanerModulo().then((m) => m.abrirEscaner()).catch(() => showToast('No se ha podido cargar el escáner.', 'error'))
+ }
+ 
+@@ -5355,6 +5372,7 @@ async function iniciarCatalogo() {
+     document.querySelector('.mc-estanteria-que')?.classList.add('hidden')
+     $('mcTocarOpciones')?.classList.add('hidden')
+   }
++  ponerPuertaDelEscaner()
+   pintarHojaOrden()
+   pintarBandejaCatalogo()
+   pintarGruposDelCatalogo()
+@@ -5475,6 +5493,7 @@ async function cargarColeccion(duenoId, { primeraVez = false } = {}) {
+   if (primeraVez && pestania === 'album' && params.get('set')) void abrirAlbum(params.get('set'), { push: false })
+   if (primeraVez && pestania === 'carpetas' && params.get('album')) albumes.abrir(params.get('album'))
+   if (primeraVez && esMia && pestania === 'buscar' && params.get('compartida')) void escanerModulo().then((m) => m.leerCompartida()).catch(() => showToast('No se ha podido cargar el escáner.', 'error'))
++  if (primeraVez) ponerPuertaDelEscaner()
+   if (primeraVez) void abrirCartaDeDireccion()
+   if (primeraVez) void montarAlbumesLaterales()
+   // Lo que se añadió sin red (745): ahora que hay sesión y colección, va.
+diff --git a/js/mi-coleccion/escaner-leer.js b/js/mi-coleccion/escaner-leer.js
+new file mode 100644
+index 00000000..c60868bd
+--- /dev/null
++++ b/js/mi-coleccion/escaner-leer.js
+@@ -0,0 +1,151 @@
++// QUÉ CARTA ES, A PARTIR DE LO QUE PONE (tanda 1625). El lector del móvil
++// (plugin PokeDoc: Vision en el iPhone, ML Kit en Android) da líneas con su
++// sitio; aquí se saca el número, el total impreso, el código de la expansión, el
++// nombre y el idioma. Puro, para probarlo sin cámara.
++//
++// Lo que manda es «199/165»: el número y cuántas cartas imprimieron casi solo los
++// tiene UNA carta. El escáner de la 447 se fiaba del nombre, que es lo que peor se
++// lee (letra con sombra encima del dibujo), y por eso se escondió (758).
++import { nombreDeLaFranja } from './escaner.js'
++import { normalizeSearch, tieneCJK } from '../texto.js'
++
++// Lo que un lector confunde dentro de un número.
++const cifras = (t) => t.replace(/[OoQD]/g, '0').replace(/[IlL|!]/g, '1').replace(/[Ss]/g, '5').replace(/B/g, '8').replace(/Z/g, '2')
++const N = '[0-9OQILl|S]'
++// 199/165, TG12/TG30, GG05/GG70, SV049/SV122, 012/SV-P. La letra de delante, solo
++// de las que existen: «HP70/…» no es un número de carta.
++const PREFIJO = '(?:TG|GG|SV|RC|SH|SL|H|AR|XY|SM|DP|HGSS)?'
++const CON_TOTAL = new RegExp(`(${PREFIJO})\\s?(${N}{1,3})\\s?[/⁄∕]\\s?(${PREFIJO})\\s?(${N}{1,3})(?![0-9])`)
++const PROMO_JP = new RegExp(`(${N}{3})\\s?/\\s?([A-Z]{1,2}-P)`)
++// Las promos y las de colección especial no llevan total: SWSH123, SM45, XY67.
++const PROMO = /\b(SWSH|SM|XY|BW|HGSS|DP)\s?-?\s?([0-9OoIl]{1,3})\b/
++
++// El idioma viene escrito en las modernas («OBF ES 199/197») y, en las demás, en
++// las palabras de la carta.
++const POR_CODIGO = { ES: 'es', EN: 'en', FR: 'fr', DE: 'de', IT: 'it', PT: 'pt', BR: 'pt' }
++const POR_PALABRA = [
++  ['es', /debilidad|resistencia|retirada|evoluciona de|ilus\./i],
++  ['en', /weakness|resistance|retreat|evolves from|illus\./i],
++  ['fr', /faiblesse|r[ée]sistance|retraite|[ée]volution de/i],
++  ['de', /schw[äa]che|resistenz|r[üu]ckzug|entwickelt sich/i],
++  ['it', /debolezza|resistenza|ritirata|si evolve da/i],
++  ['pt', /fraqueza|resist[êe]ncia|recuo|evolui de/i],
++]
++
++// `promos`: los códigos de las colecciones que no imprimen total (SVP, MEP). En
++// las demás, un número suelto de abajo no es el de la carta: es un año o un
++// «199/165» a medio leer.
++export function entenderLineas(lineas, { codigos = [], promos = [] } = {}) {
++  const todas = (lineas || []).filter((l) => l?.texto?.trim())
++  const fuera = { numero: null, total: null, codigo: null, nombre: null, idioma: null }
++  if (!todas.length) return fuera
++  // El número va abajo; si hay varios «a/b», el más bajo (arriba no hay ninguno).
++  for (const l of [...todas].sort((a, b) => b.y - a.y)) {
++    if (l.y < 0.55) break
++    const t = l.texto.normalize('NFKC').toUpperCase()
++    const jp = t.match(PROMO_JP)
++    if (jp) { fuera.numero = cifras(jp[1]); fuera.codigo = jp[2]; break }
++    const m = t.match(CON_TOTAL)
++    if (m) {
++      fuera.numero = m[1] + cifras(m[2])
++      fuera.total = Number(cifras(m[4]))
++      if (fuera.total > 0) break
++    }
++  }
++  const conocidos = new Set(codigos.filter(Boolean).map((c) => c.toUpperCase()))
++  const sinTotal = new Set(promos.filter(Boolean).map((c) => c.toUpperCase()))
++  for (const l of todas) {
++    if (l.y < 0.8) continue
++    const t = l.texto.normalize('NFKC').toUpperCase()
++    // «OBF ES», «OBFES» o «OBF» suelto, pegados o no al número.
++    for (const p of t.split(/[^A-Z0-9]+/).filter(Boolean)) {
++      const m = p.match(/^([A-Z0-9]{2,4}?)(ES|EN|FR|DE|IT|PT|BR)?$/)
++      if (conocidos.has(p)) fuera.codigo ||= p
++      else if (m?.[2] && conocidos.has(m[1])) { fuera.codigo ||= m[1]; fuera.idioma ||= POR_CODIGO[m[2]] }
++      else if (fuera.codigo && POR_CODIGO[p]) fuera.idioma ||= POR_CODIGO[p]
++    }
++    if (!fuera.numero) {
++      const pr = t.match(PROMO)
++      if (pr) { fuera.numero = pr[1] + cifras(pr[2]); fuera.promo = true }
++      else if (sinTotal.has(fuera.codigo)) { const s = t.match(/\b([0-9OIl]{3})\b/); if (s) fuera.numero = cifras(s[1]) }
++    }
++  }
++  // El nombre: lo más grande de la franja de arriba, sin «Básico», los PS ni la fase.
++  const arriba = todas.filter((l) => l.y < 0.15)
++  const candidatas = arriba.map((l) => ({ t: nombreDeLaFranja(l.texto), h: l.h || 0 })).filter((x) => /\p{L}{2}/u.test(x.t))
++  if (candidatas.length) fuera.nombre = candidatas.reduce((a, b) => (b.h > a.h ? b : a)).t
++  const junto = todas.map((l) => l.texto).join(' ')
++  const kana = (junto.match(/[\p{Script=Hiragana}\p{Script=Katakana}]/gu) || []).length
++  if (kana >= 4) fuera.idioma = 'ja'
++  else if (!fuera.idioma) fuera.idioma = POR_PALABRA.map(([id, re]) => [id, (junto.match(new RegExp(re.source, 'gi')) || []).length]).filter(([, n]) => n).sort((a, b) => b[1] - a[1])[0]?.[0] || null
++  return fuera
++}
++
++// Cuánto se parecen dos nombres, de 0 a 1 (parejas de letras en común).
++export function parecido(a, b) {
++  const x = normalizeSearch(a || '').replace(/\s+/g, '')
++  const y = normalizeSearch(b || '').replace(/\s+/g, '')
++  if (!x || !y) return 0
++  if (x === y) return 1
++  if (x.length < 2 || y.length < 2) return 0
++  const parejas = (t) => { const m = new Map(); for (let i = 0; i < t.length - 1; i++) { const p = t.slice(i, i + 2); m.set(p, (m.get(p) || 0) + 1) } return m }
++  const X = parejas(x)
++  let comunes = 0
++  for (const [p, n] of parejas(y)) comunes += Math.min(n, X.get(p) || 0)
++  return (2 * comunes) / (x.length + y.length - 2)
++}
++
++// Las formas en que puede estar guardado un número: 1, 01 y 001; TG5 y TG05.
++export function formasDeNumero(numero) {
++  const m = String(numero || '').match(/^([A-Za-z]*)0*(\d+)([a-z]?)$/)
++  if (!m) return numero ? [String(numero)] : []
++  const [, letra, n, cola] = m
++  return [...new Set([n, n.padStart(2, '0'), n.padStart(3, '0')].map((x) => `${letra}${x}${cola}`))]
++}
++
++// De las que casan con el número, cuál es. `segura`: no hace falta preguntar.
++export function elegir(cartas, leido) {
++  const lista = (cartas || []).filter((c) => !c.tcg_sets?.oculto)
++  const puntos = (c) => {
++    const p = Math.max(...[c.name, c.name_es, c.name_en].map((n) => parecido(leido.nombre, n)))
++    const cod = leido.codigo && (c.tcg_sets?.tcg_online_code || '').toUpperCase() === leido.codigo ? 0.5 : 0
++    return p + cod
++  }
++  const orden = lista.map((c) => ({ c, p: puntos(c) })).sort((a, b) => b.p - a.p)
++  if (!orden.length) return { carta: null, otras: [], segura: false }
++  const [primera, segunda] = orden
++  // Un nombre en francés no se parece al nuestro aunque la carta sea esa: ahí
++  // basta con que el número y el total no los tenga ninguna más.
++  const nuestro = !leido.idioma || ['es', 'en', 'ja'].includes(leido.idioma)
++  const latino = !tieneCJK(leido.nombre || '')
++  const unica = orden.length === 1 && Boolean(leido.total || leido.codigo)
++  // Sin total no hay con qué comprobarlo: si el nombre tampoco casa, no es esa.
++  if (!leido.total && nuestro && latino && primera.p < 0.5) return { carta: null, otras: [], segura: false }
++  const segura = unica ? primera.p >= 0.3 || !nuestro || !leido.nombre || !latino : primera.p >= 0.5 && primera.p - (segunda?.p || 0) >= 0.15
++  return { carta: primera.c, otras: orden.slice(1, 6).map((x) => x.c), segura }
++}
++
++// UNA LECTURA NO ES UNA CARTA: con la mano moviéndose sale un «19/165» de una
++// «199/165». Hace falta leer lo mismo dos veces seguidas; y, dada una, no se
++// repite hasta que esa carta sale del marco (así dos iguales cuentan dos).
++export function lectorDeSeguidas({ veces = 2, huecos = 3 } = {}) {
++  let ultima = null
++  let seguidas = 0
++  let dada = null
++  let nada = 0
++  return (leido) => {
++    const clave = leido?.numero ? `${leido.codigo && !leido.total ? leido.codigo : ''}${leido.numero}/${leido.total || ''}` : null
++    if (!clave) {
++      if (++nada >= huecos) dada = null
++      seguidas = 0
++      ultima = null
++      return null
++    }
++    nada = 0
++    seguidas = clave === ultima ? seguidas + 1 : 1
++    ultima = clave
++    if (seguidas < veces || clave === dada) return null
++    dada = clave
++    return clave
++  }
++}
+diff --git a/js/mi-coleccion/escaner-vivo.js b/js/mi-coleccion/escaner-vivo.js
+new file mode 100644
+index 00000000..dde66d98
+--- /dev/null
++++ b/js/mi-coleccion/escaner-vivo.js
+@@ -0,0 +1,313 @@
++// EL ESCÁNER DE LA APP (tanda 1625): apuntas a una carta y sale abajo, sin tocar
++// nada; pasas la siguiente y se suma. Lee el propio móvil (plugin PokeDoc), así
++// que la foto no sale de él, no gasta nada y va a varias lecturas por segundo. La
++// búsqueda es por «199/165» en nuestro catálogo (escaner-leer.js). Solo existe
++// dentro de la app: lo abre `abrirEscaner` de mi-coleccion.js.
++import { supabase } from '../supabase.js'
++import { escapeHtml } from '../app.js'
++import { icons } from '../icons.js'
++import { showToast } from '../toast.js'
++import { hojaInyectada } from '../hoja.js'
++import { atributosDeEscaneo, cadenaDeEscaneo } from '../escaneo-carta.js'
++import { banderaHtml } from '../precio-vista.js'
++import { nombreDeSet } from '../catalogo-series.js'
++import { ESTADO_POR_DEFECTO } from '../cardmarket.js'
++import { marcoEnElVideo } from './escaner.js'
++import { entenderLineas, elegir, formasDeNumero, lectorDeSeguidas } from './escaner-leer.js'
++import * as datos from './datos.js'
++import { comoDeshacer } from './deshacer.js'
++
++const ANCHO = 1600
++const ENTRE_LECTURAS = 220
++const IDIOMAS = [['', 'Idioma: automático'], ['es', 'Español'], ['en', 'Inglés'], ['ja', 'Japonés'], ['fr', 'Francés'], ['de', 'Alemán'], ['it', 'Italiano'], ['pt', 'Portugués']]
++const CLAVE_SOLAS = 'pd-escaner-solas'
++
++const leerLocal = (k) => { try { return localStorage.getItem(k) } catch { return null } }
++const plugin = () => window.Capacitor?.Plugins?.PokeDoc
++const vibrar = (que) => { const h = window.Capacitor?.Plugins?.Haptics; (que === 'bien' ? h?.notification?.({ type: 'SUCCESS' }) : h?.impact?.({ style: 'MEDIUM' }))?.catch?.(() => {}) }
++
++// Buscar lo leído: por número y total; si la carta no lleva total, por el código
++// de su expansión; y si no hay ni eso, por el nombre con ese número.
++export async function buscarLeida(leido, { columnas, mercado = 'WEST', db = supabase } = {}) {
++  const market = leido.idioma ? (leido.idioma === 'ja' ? 'JP' : 'WEST') : mercado
++  const formas = formasDeNumero(leido.numero)
++  if (!formas.length) return []
++  const conSet = columnas.replace('tcg_sets(', 'tcg_sets!inner(card_count_official,')
++  const pedir = async (poner) => {
++    const { data, error } = await poner(db.from('tcg_cards').select(conSet).eq('market', market).in('local_id', formas)).limit(40)
++    if (error) throw error
++    return data || []
++  }
++  if (leido.total) {
++    const r = await pedir((q) => q.eq('tcg_sets.card_count_official', leido.total))
++    if (r.length) return r
++  }
++  if (leido.codigo) {
++    const r = await pedir((q) => q.eq('tcg_sets.tcg_online_code', leido.codigo))
++    if (r.length) return r
++  }
++  const nombre = (leido.nombre || '').split(/\s+/).filter((p) => p.length > 2)[0]
++  return nombre ? pedir((q) => q.or(['name', 'name_es', 'name_en'].map((c) => `${c}.ilike.*${nombre.replace(/[,()*%]/g, '')}*`).join(','))) : []
++}
++
++let caja = null
++let ctx = null
++let camara = null
++let viva = false
++let filas = []
++let otroMercado = false
++
++function montar() {
++  caja = document.createElement('dialog')
++  caja.className = 'ev'
++  caja.setAttribute('aria-label', 'Escanear cartas')
++  caja.setAttribute('data-sin-arrastre', '')
++  caja.innerHTML = `
++    <video class="ev-video" playsinline muted></video>
++    <div class="ev-velo" aria-hidden="true"><div class="ev-marco"><i></i><i></i><i></i><i></i><b></b></div></div>
++    <header class="ev-arriba">
++      <button type="button" class="ev-redondo" data-ev="cerrar" aria-label="Cerrar el escáner">${icons.x?.(20) || '✕'}</button>
++      <p class="ev-estado" role="status">Abriendo la cámara…</p>
++      <button type="button" class="ev-redondo ev-luz" data-ev="luz" aria-label="Encender la luz" aria-pressed="false" hidden>${icons.zap?.(20) || ''}</button>
++    </header>
++    <section class="ev-bandeja" aria-label="Cartas leídas">
++      <div class="ev-mandos">
++        <select class="ev-idioma" aria-label="Idioma de las cartas">${IDIOMAS.map(([id, t]) => `<option value="${id}">${t}</option>`).join('')}</select>
++        <label class="ev-solas"><input type="checkbox" role="switch"><span>Añadir solas</span></label>
++      </div>
++      <ol class="ev-lista"></ol>
++      <button type="button" class="btn-primary ev-todas" data-ev="todas" hidden></button>
++    </section>`
++  document.body.append(caja)
++  caja.querySelector('.ev-solas input').checked = leerLocal(CLAVE_SOLAS) === '1'
++  caja.querySelector('.ev-solas input').addEventListener('change', (e) => { try { localStorage.setItem(CLAVE_SOLAS, e.target.checked ? '1' : '0') } catch {} })
++  caja.addEventListener('click', alTocar)
++  caja.addEventListener('close', parar)
++  document.addEventListener('visibilitychange', () => {
++    // Con la app en segundo plano la cámara se para sola: al volver, otra vez.
++    if (!caja.open) return
++    if (document.hidden) apagarCamara()
++    else void encender()
++  })
++}
++
++const estado = (t, que = '') => {
++  const p = caja.querySelector('.ev-estado')
++  if (p.textContent !== t) p.textContent = t
++  caja.dataset.estado = que
++}
++
++function apagarCamara() {
++  viva = false
++  for (const p of camara?.getTracks?.() || []) p.stop()
++  camara = null
++  const v = caja?.querySelector('.ev-video')
++  if (v) v.srcObject = null
++}
++
++function parar() {
++  apagarCamara()
++  caja.querySelector('.ev-luz').setAttribute('aria-pressed', 'false')
++  // Lo añadido del otro catálogo no está en lo que esta página tenía cargado.
++  if (otroMercado) location.reload()
++}
++
++async function encender() {
++  if (viva) return
++  viva = true
++  try {
++    camara = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 3840 }, height: { ideal: 2160 } }, audio: false })
++  } catch (err) {
++    viva = false
++    estado(err?.name === 'NotAllowedError' ? 'Sin permiso para la cámara. Dáselo a PokeDoc en los ajustes del móvil.' : 'No se ha podido abrir la cámara.', 'mal')
++    return
++  }
++  if (!caja.open || !viva) return apagarCamara()
++  const v = caja.querySelector('.ev-video')
++  v.srcObject = camara
++  await v.play().catch(() => null)
++  const pista = camara.getVideoTracks()[0]
++  caja.querySelector('.ev-luz').hidden = !pista?.getCapabilities?.().torch
++  void leerSinParar()
++}
++
++// LO QUE SE LEE: la franja del nombre y la del número, una encima de otra y
++// ampliadas. Con la carta entera, el «199/165» de una de arte completo eran ocho
++// píxeles sobre un dibujo y no salía; y leer el dibujo, además, tarda. Con un poco
++// de aire por los lados: una carta algo descuadrada también entra. `alMarco`
++// devuelve cada línea a su altura en la carta (0…1).
++const FRANJAS = [[-0.04, 0.15], [0.83, 1.03]]
++const AIRE = 0.05
++export function alturaEnLaCarta(y, franjas = FRANJAS) {
++  const total = franjas.reduce((n, [a, b]) => n + b - a, 0)
++  let queda = y * total
++  for (const [a, b] of franjas) {
++    if (queda <= b - a) return a + queda
++    queda -= b - a
++  }
++  return franjas.at(-1)[1]
++}
++function fotograma(lienzo) {
++  const v = caja.querySelector('.ev-video')
++  const r = marcoEnElVideo(v, caja.querySelector('.ev-marco'))
++  if (!r || r.ancho < 40) return null
++  const w = r.ancho * (1 + 2 * AIRE)
++  const e = ANCHO / w
++  lienzo.width = ANCHO
++  lienzo.height = Math.round(FRANJAS.reduce((n, [a, b]) => n + b - a, 0) * r.alto * e)
++  const g = lienzo.getContext('2d')
++  g.imageSmoothingQuality = 'high'
++  let y = 0
++  for (const [a, b] of FRANJAS) {
++    const h = (b - a) * r.alto
++    g.drawImage(v, r.x - r.ancho * AIRE, r.y + a * r.alto, w, h, 0, y, ANCHO, h * e)
++    y += h * e
++  }
++  return { imagen: lienzo.toDataURL('image/jpeg', 0.85).split(',')[1], alMarco: (l) => ({ ...l, y: alturaEnLaCarta(l.y) }) }
++}
++
++async function leerSinParar() {
++  const lienzo = document.createElement('canvas')
++  const seguidas = lectorDeSeguidas()
++  let desde = Date.now()
++  estado('Pon la carta dentro del marco')
++  while (viva && caja.open) {
++    await new Promise((r) => setTimeout(r, ENTRE_LECTURAS))
++    if (!viva) return
++    const f = fotograma(lienzo)
++    if (!f) continue
++    const idioma = caja.querySelector('.ev-idioma').value
++    const r = await plugin().leerTexto({ imagen: f.imagen, idioma: idioma || (ctx.mercado === 'JP' ? 'ja' : 'es') }).catch(() => null)
++    if (!viva) return
++    const leido = entenderLineas((r?.lineas || []).map(f.alMarco), { codigos: ctx.sets.map((s) => s.tcg_online_code), promos: ctx.sets.filter((s) => /promo/i.test(`${s.name_en || ''} ${s.name || ''}`)).map((s) => s.tcg_online_code) })
++    if (idioma) leido.idioma = idioma
++    caja.classList.toggle('ev-viendo', Boolean(leido.numero))
++    if (seguidas(leido)) {
++      desde = Date.now()
++      await encontrada(leido)
++    } else if (Date.now() - desde > 9000) {
++      estado(r?.lineas?.length ? 'Acércala un poco: el número de abajo tiene que verse nítido' : 'No veo ninguna carta. Con luz y sin brillos va mejor')
++    }
++  }
++}
++
++async function encontrada(leido) {
++  let r
++  try {
++    r = elegir(await (ctx.buscarLeida || buscarLeida)(leido, { columnas: ctx.columnas, mercado: ctx.mercado }), leido)
++  } catch {
++    estado('Sin conexión: no puedo buscar la carta', 'mal')
++    return
++  }
++  if (!r.carta) return estado(`He leído ${leido.numero}${leido.total ? `/${leido.total}` : ''}, pero no la encuentro`, 'mal')
++  vibrar()
++  const fila = { id: `f${Date.now().toString(36)}${filas.length}`, carta: r.carta, otras: r.otras, segura: r.segura, idioma: leido.idioma || ctx.idiomaDeLaVista(), hecha: null }
++  filas.unshift(fila)
++  estado(`${ctx.nombreDe(r.carta)}. Pasa la siguiente`, 'bien')
++  pintar()
++  setTimeout(() => { if (caja.dataset.estado === 'bien') caja.dataset.estado = '' }, 900)
++  if (r.segura && caja.querySelector('.ev-solas input').checked) await anadir(fila)
++}
++
++function filaHtml(f) {
++  const c = f.carta
++  const foto = atributosDeEscaneo(cadenaDeEscaneo(c))
++  const nombre = ctx.nombreDe(c)
++  const boton = f.hecha
++    ? `<button type="button" class="ev-deshacer" data-ev="deshacer" aria-label="Deshacer: quitar ${escapeHtml(nombre)}">Deshacer</button>`
++    : `<button type="button" class="ev-mas" data-ev="anadir" aria-label="Añadir ${escapeHtml(nombre)} a tu colección"${f.yendo ? ' disabled' : ''}>${icons.plus?.(22) || '+'}</button>`
++  return `<li class="ev-fila${f.hecha ? ' ev-hecha' : ''}" data-fila="${f.id}">
++    <button type="button" class="ev-carta" data-ev="abrir"><span class="ev-foto">${foto ? `<img ${foto} alt="" width="46" height="64">` : ''}</span>
++      <span class="ev-texto"><b>${escapeHtml(nombre)}</b><small>${banderaHtml?.(f.idioma) || ''} ${escapeHtml(nombreDeSet(c.tcg_sets) || c.set_id)} · ${escapeHtml(c.local_id)}</small>${f.hecha ? '<small class="ev-ok">En tu colección</small>' : f.segura ? '' : '<small class="ev-ojo">Mira que sea esta</small>'}</span></button>
++    ${!f.hecha && f.otras.length ? `<button type="button" class="ev-otra${f.segura ? '' : ' ev-duda'}" data-ev="otra">${f.segura ? 'Otra' : '¿No es?'}</button>` : ''}
++    ${boton}</li>`
++}
++
++function pintar() {
++  caja.querySelector('.ev-lista').innerHTML = filas.map(filaHtml).join('')
++  const faltan = filas.filter((f) => !f.hecha).length
++  const b = caja.querySelector('.ev-todas')
++  b.hidden = faltan < 2
++  b.textContent = `Añadir las ${faltan}`
++}
++
++async function anadir(f) {
++  if (f.hecha || f.yendo) return
++  if (!ctx.sesion) return void (location.href = `/auth.html?volver=${encodeURIComponent('/mi-coleccion?escanear=1')}`)
++  f.yendo = true
++  const c = f.carta
++  const market = c.market || ctx.mercado
++  const vs = ctx.variantesParaEditar(c, null)
++  const linea = { card_id: c.id, idioma: f.idioma, estado: document.getElementById('mcTocarEstado')?.value || ESTADO_POR_DEFECTO, variante: vs.some((v) => v.id === 'normal') ? 'normal' : vs[0]?.id || 'normal', cantidad: 1 }
++  try {
++    const nueva = await datos.anadir(ctx.sesion.user.id, linea, market)
++    f.hecha = { plan: comoDeshacer(linea, nueva), nueva }
++    if (market === ctx.mercado) { ctx.meterLinea(nueva, c); ctx.repintar() } else otroMercado = true
++    vibrar('bien')
++  } catch (err) {
++    showToast(err.message, 'error')
++  }
++  f.yendo = false
++  pintar()
++}
++
++async function alTocar(e) {
++  const que = e.target.closest('[data-ev]')?.dataset.ev
++  if (!que) return
++  if (que === 'cerrar') return caja.close()
++  if (que === 'todas') { for (const f of [...filas].reverse()) await anadir(f); return }
++  if (que === 'luz') {
++    const b = e.target.closest('[data-ev]')
++    const on = b.getAttribute('aria-pressed') !== 'true'
++    await camara?.getVideoTracks()[0]?.applyConstraints({ advanced: [{ torch: on }] }).catch(() => {})
++    return b.setAttribute('aria-pressed', String(on))
++  }
++  const f = filas.find((x) => x.id === e.target.closest('[data-fila]')?.dataset.fila)
++  if (!f) return
++  if (que === 'anadir') return anadir(f)
++  if (que === 'otra') {
++    // Da la vuelta por las que tienen ese mismo número, y ya la has mirado tú.
++    f.otras.push(f.carta)
++    f.carta = f.otras.shift()
++    f.segura = true
++    return pintar()
++  }
++  if (que === 'deshacer') {
++    const ok = await ctx.deshacerAnadida(f.hecha.plan, f.carta, datos.deseosTachadosPor(f.hecha.nueva))
++    if (ok) f.hecha = null
++    return pintar()
++  }
++  if (que === 'abrir') ctx.abrirAnadir(f.carta.id)
++}
++
++// LA PUERTA: un botón redondo con la cámara encima de la burbuja, solo en Mi
++// colección y solo en la app. Y el atajo del icono de la app (?escanear=1).
++export function montarPuerta(abrir) {
++  if (document.querySelector('.app-escanear')) return
++  void hojaInyectada('css/app-escaner.css')
++  const b = document.createElement('button')
++  b.type = 'button'
++  b.className = 'app-escanear'
++  b.setAttribute('aria-label', 'Escanear cartas')
++  b.innerHTML = icons.scan(26)
++  b.addEventListener('click', () => { vibrar(); void abrir() })
++  document.body.append(b)
++  const u = new URL(location.href)
++  if (!u.searchParams.has('escanear')) return
++  u.searchParams.delete('escanear')
++  history.replaceState(history.state, '', u.pathname + u.search + u.hash)
++  void abrir()
++}
++
++export async function abrirEscanerVivo(c) {
++  ctx = c
++  await Promise.all([hojaInyectada('css/app-escaner.css'), hojaInyectada('css/cardmarket.css')])
++  if (!caja) montar()
++  if (!ctx.sets.length) void ctx.cargarSets?.()
++  filas = []
++  otroMercado = false
++  pintar()
++  estado('Abriendo la cámara…')
++  if (!caja.open) caja.showModal()
++  await encender()
++}
 -- 
 2.43.0
 
