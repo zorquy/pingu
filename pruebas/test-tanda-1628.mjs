@@ -27,7 +27,7 @@ async function abrir(plataforma, { sinNavegacion = false } = {}) {
     if (window !== window.top) return
     const ok = () => Promise.resolve({})
     window.__A__ = { oy: {}, min: 0, gesto: [] }
-    window.Capacitor = { isNativePlatform: () => true, getPlatform: () => plataforma, Plugins: { App: { addListener: (n, f) => { (__A__.oy[n] ||= []).push(f); return ok() }, getLaunchUrl: ok, minimizeApp: () => { __A__.min++; return ok() } }, SplashScreen: { hide: () => { __A__.splash = true; return ok() } }, PokeDoc: { gestoDeVolver: (o) => { __A__.gesto.push(o.activo); return ok() } } } }
+    window.Capacitor = { isNativePlatform: () => true, getPlatform: () => plataforma, Plugins: { App: { addListener: (n, f) => { (__A__.oy[n] ||= []).push(f); return ok() }, getLaunchUrl: ok, minimizeApp: () => { __A__.min++; return ok() } }, SplashScreen: { hide: () => { __A__.splash = true; return ok() } }, PokeDoc: { gestoDeVolver: (o) => { __A__.gesto.push(o.activo); return ok() }, margenes: () => Promise.resolve({ top: 28, right: 0, bottom: 48, left: 0 }), addListener: (n, f) => { __A__.oy[n] = [f]; return ok() } } } }
   }, { plataforma, sinNavegacion })
   await ctx.route(/\/\.netlify\/functions\//, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }))
   const page = await ctx.newPage()
@@ -50,6 +50,16 @@ async function probar(nombre, op, plataforma) {
   const prep = await page.evaluate(() => [...PokeDocMarco.pestanas].map(([n, p]) => [n, p.raiz.lista, p.raiz.f.contentDocument.prerendering, p.raiz.f.contentDocument.hidden, p.raiz.f.contentDocument.querySelector('.bm a[aria-current="page"]')?.textContent.replace(/\d+\+?$/, '').trim()]))
   ck('las cinco secciones están vivas; las que no se ven, como «prerender» y con su sección marcada', prep.length === 5 && prep.every(([n, l, p, h, mar]) => l && p === (n !== 'Inicio') && h === (n !== 'Inicio') && mar === n), JSON.stringify(prep))
   ck('la pantalla de arranque se ha quitado', await page.evaluate(() => __A__.splash === true))
+  if (plataforma === 'android') {
+    const mg = () => D(`const c = (s) => w.getComputedStyle(d.querySelector(s)); return [c('.navbar').paddingTop, c('.bm').paddingBottom, c('.app-titulo')?.display, c('.app-titulo-mini').opacity]`)
+    const antes = await mg()
+    // Con el teclado (o al girar) el móvil manda otros.
+    await page.evaluate(() => __A__.oy.margenes[0]({ top: 20, right: 0, bottom: 0, left: 0 })); await page.waitForTimeout(200)
+    const luego = await mg()
+    await page.evaluate(() => __A__.oy.margenes[0]({ top: 28, right: 0, bottom: 48, left: 0 }))
+    ck('1629: los márgenes los dice el móvil, y llegan a las pantallas (una vez, sin sumarse)', antes[0] === '28px' && antes[1] === '52px' && luego[0] === '20px' && luego[1] === '4px', JSON.stringify({ antes, luego }))
+    ck('1629: en Android el nombre de la sección va en la barra, sin el grande', antes[2] === 'none' && antes[3] === '1')
+  }
   const n0 = paginas.length
   await ir('Aprender'); const a = await E(); await D('w.scrollTo(0, 260)'); await page.waitForTimeout(150)
   await ir('Comunidad'); const c = await E()

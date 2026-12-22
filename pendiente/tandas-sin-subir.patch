@@ -1,7 +1,7 @@
 From 2d4aefd0bf133c52cc6bc6ffe3a6b371a675663f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 19:15:28 +0000
-Subject: [PATCH 01/18] 1611: la XP de varios logros a la vez se manda a trozos
+Subject: [PATCH 01/19] 1611: la XP de varios logros a la vez se manda a trozos
  de 500
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -98,7 +98,7 @@ index b54ec4e3..fbcfa9ba 100644
 From aab409735e64fcffd85386a196874d87ba2b69cf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 19:30:40 +0000
-Subject: [PATCH 02/18] 1612: borrar la cuenta en el momento desde Ajustes y
+Subject: [PATCH 02/19] 1612: borrar la cuenta en el momento desde Ajustes y
  desde /admin
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -475,7 +475,7 @@ index 00000000..b8d9abc7
 From 6f863cd37410d6b7c954f0c8acd73b0083913add Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 23:01:47 +0000
-Subject: [PATCH 03/18] =?UTF-8?q?1613:=20la=20carta=20siempre=20en=20su=20?=
+Subject: [PATCH 03/19] =?UTF-8?q?1613:=20la=20carta=20siempre=20en=20su=20?=
  =?UTF-8?q?pop-up=20y=20la=20b=C3=BAsqueda=20parecida=20(pg=5Ftrgm)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -825,7 +825,7 @@ index 00000000..4304370d
 From 36355ada2fb59491350403d4977ea2dc77ac10d8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 23:55:10 +0000
-Subject: [PATCH 04/18] =?UTF-8?q?1614:=20el=20=C3=A1lbum=20pide=20cada=20c?=
+Subject: [PATCH 04/19] =?UTF-8?q?1614:=20el=20=C3=A1lbum=20pide=20cada=20c?=
  =?UTF-8?q?arta=20en=20su=20cat=C3=A1logo,=20no=20en=20el=20elegido=20en?=
  =?UTF-8?q?=20Cartas?=
 MIME-Version: 1.0
@@ -997,7 +997,7 @@ index f35b7d04..bc5da510 100644
 From 7c124f8ef9e9c4b968f622cf22086f5f87c50c6a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 00:02:52 +0000
-Subject: [PATCH 05/18] =?UTF-8?q?1615:=20=C2=AB+=20A=C3=B1adir=C2=BB=20cla?=
+Subject: [PATCH 05/19] =?UTF-8?q?1615:=20=C2=AB+=20A=C3=B1adir=C2=BB=20cla?=
  =?UTF-8?q?ro=20en=20los=20=C3=A1lbumes,=20tambi=C3=A9n=20para=20meter=20p?=
  =?UTF-8?q?romos=20en=20uno=20de=20set?=
 MIME-Version: 1.0
@@ -1123,7 +1123,7 @@ index bc5da510..860776fc 100644
 From 9770f774cf0a67b44b28dd072476b1b524a13836 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 22:24:20 +0000
-Subject: [PATCH 06/18] 1616: la app de Android e iPhone, la base (Capacitor)
+Subject: [PATCH 06/19] 1616: la app de Android e iPhone, la base (Capacitor)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -86381,7 +86381,7 @@ index f00ca058..1799f4d0 100644
 From b3927e19d1abcffa16c718368571cc1ca7af8306 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:27:35 +0000
-Subject: [PATCH 07/18] 1617: el modo app (fase 1)
+Subject: [PATCH 07/19] 1617: el modo app (fase 1)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -87963,7 +87963,7 @@ index 50efa1c4..545dafef 100644
 From d8ecb787d1bebbef9a895b60b21093a4578438a9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:48:38 +0000
-Subject: [PATCH 08/18] 1618: la web va dentro de la app, con actualizaciones
+Subject: [PATCH 08/19] 1618: la web va dentro de la app, con actualizaciones
  solas
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -89583,7 +89583,7 @@ index 6fbd9d3b..e59586d0 100644
 From 1b9a14866b0b20871250963ab618962d5031757c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:57:40 +0000
-Subject: [PATCH 09/18] =?UTF-8?q?1619:=20vibraci=C3=B3n=20del=20sistema=20?=
+Subject: [PATCH 09/19] =?UTF-8?q?1619:=20vibraci=C3=B3n=20del=20sistema=20?=
  =?UTF-8?q?y=20arreglos=20del=20modo=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -89754,7 +89754,7 @@ index 79d376f1..01ca3c2d 100644
 From 9fd84d1cb050cad8483a578d5dc36a818e9d5db0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:24:48 +0000
-Subject: [PATCH 10/18] 1620: la vista de PokeDoc en iOS y atajos del icono
+Subject: [PATCH 10/19] 1620: la vista de PokeDoc en iOS y atajos del icono
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -89996,7 +89996,7 @@ index f352e1e9..17a66201 100644
 From 6f300a29c3f695ab4ff4d3fca3a22dfaf0a787f0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:36:28 +0000
-Subject: [PATCH 11/18] 1621: si Android mata la vista web, la app se recupera
+Subject: [PATCH 11/19] 1621: si Android mata la vista web, la app se recupera
 
 Sin esto, cuando Android cierra el proceso que pinta la web se cerraba
 la app entera; ahora se vuelve a montar la pantalla.
@@ -90080,7 +90080,7 @@ index 2504f596..d2af2b11 100644
 From 640ef968f0a720a25af132f13c173256db242aa0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:38:03 +0000
-Subject: [PATCH 12/18] =?UTF-8?q?1622:=20aviso=20sin=20conexi=C3=B3n=20y?=
+Subject: [PATCH 12/19] =?UTF-8?q?1622:=20aviso=20sin=20conexi=C3=B3n=20y?=
  =?UTF-8?q?=20la=20versi=C3=B3n=20de=20la=20web=20en=20Ajustes=20de=20la?=
  =?UTF-8?q?=20app?=
 MIME-Version: 1.0
@@ -90265,7 +90265,7 @@ index bbdbf44f..76e4581c 100644
 From 2209cf4b398b70736ca8a08c2b4de9d91f6a0cd3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 07:40:07 +0000
-Subject: [PATCH 13/18] 1623: los cimientos de la app, repasados
+Subject: [PATCH 13/19] 1623: los cimientos de la app, repasados
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -91515,7 +91515,7 @@ index e59586d0..6669d01e 100644
 From 3fe6c00f9b77b517658add2376a7d250ec2f2da1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 07:50:59 +0000
-Subject: [PATCH 14/18] 1624: la app se mueve como una app
+Subject: [PATCH 14/19] 1624: la app se mueve como una app
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -93362,7 +93362,7 @@ index 545dafef..eb649c83 100644
 From 3705c76628eb9b6d54134203dcd54ebca4f92c18 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 08:01:50 +0000
-Subject: [PATCH 15/18] =?UTF-8?q?1625:=20el=20esc=C3=A1ner=20de=20cartas?=
+Subject: [PATCH 15/19] =?UTF-8?q?1625:=20el=20esc=C3=A1ner=20de=20cartas?=
  =?UTF-8?q?=20en=20la=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -94300,7 +94300,7 @@ index 00000000..dde66d98
 From 8a55a67231c62359a2f4c55808ef35810af25df0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 08:04:17 +0000
-Subject: [PATCH 16/18] =?UTF-8?q?1626:=20la=20red=20de=20la=20app,=20antes?=
+Subject: [PATCH 16/19] =?UTF-8?q?1626:=20la=20red=20de=20la=20app,=20antes?=
  =?UTF-8?q?=20que=20nada,=20y=20sin=20conexi=C3=B3n?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -95552,7 +95552,7 @@ index eb649c83..0fa4cd10 100644
 From c260ade9ffc27354306a99f6ae67e61d5bcb6603 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 08:16:52 +0000
-Subject: [PATCH 17/18] 1627: aPK de prueba 4
+Subject: [PATCH 17/19] 1627: aPK de prueba 4
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -95668,7 +95668,7 @@ index dd819f08..6c03a32a 100644
 From 09cb4a43597e4d9c4158503f4fd0a91861d92a4d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 12:05:47 +0000
-Subject: [PATCH 18/18] 1628: el marco de la app: cambiar de pantalla sin
+Subject: [PATCH 18/19] 1628: el marco de la app: cambiar de pantalla sin
  cargar
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -97243,6 +97243,337 @@ index 8eb2ed30..e5fde69c 100644
 +  (e) una rpc nueva que SOLO lee va a `LEEN` de app-temprano.js para que se vea al momento y sin
 +  conexión; una tabla que se escribe sola, a la lista de `ensucia`.
  
+-- 
+2.43.0
+
+
+From c3dcb28d666f1d3e4f48602bd1cbc894f89650be Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 12:42:02 +0000
+Subject: [PATCH 19/19] 1629: de borde a borde en cualquier Android
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                                   | 17 ++++++++
+ SCHEMA.md                                     |  8 ++++
+ app-nativa/android/app/build.gradle           |  2 +-
+ .../android/app/src/main/AndroidManifest.xml  |  1 +
+ .../java/es/pokedoc/app/MainActivity.java     | 39 +++++++++++++++++++
+ .../java/es/pokedoc/app/PokeDocPlugin.java    | 22 +++++++++++
+ .../app/src/main/res/values/colors.xml        |  4 ++
+ .../app/src/main/res/values/styles.xml        |  2 +
+ app-nativa/capacitor.config.json              |  3 +-
+ css/app-nativa.css                            | 18 ++++++++-
+ js/app-marco.js                               |  4 ++
+ js/app-nativa.js                              | 14 ++++---
+ 12 files changed, 123 insertions(+), 11 deletions(-)
+ create mode 100644 app-nativa/android/app/src/main/res/values/colors.xml
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 4620265d..f505a0ad 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,23 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-23 (867) — PINGU-Claude (1629 — De borde a borde en cualquier Android)
++
++**Hecho**: PINGU, en el Motorola: «hay mucho espacio arriba y abajo en blanco». Capacitor, con una
++vista web anterior a la 140, aparta la app de la hora y de los botones con un relleno, y en esas dos
++franjas se veía el fondo de la ventana, que con el móvil en claro es blanco. Ahora la app va de borde
++a borde en cualquier Android (`MainActivity.ocuparLaPantalla`, `insetsHandling: disable`) y lo que
++tapan las dos barras lo dice el móvil a la web (plugin PokeDoc, `margenes`), que ya deja su sitio: un
++solo camino, sin `env` ni sumas. El fondo de la ventana es el de PokeDoc. El teclado empuja
++la pantalla (`adjustResize`). Y en Android el nombre de
++la sección va en la barra de arriba, a la izquierda (como en las apps de Google): el título grande
++debajo dejaba mucho aire en una pantalla pequeña. En el iPhone, igual que estaba.
++
++**Ficheros**: MainActivity.java, PokeDocPlugin.java, styles.xml, colors.xml, capacitor.config.json,
++js/app-nativa.js, js/app-marco.js, css/app-nativa.css. Prueba: 1628 (con lo de la 1629). APK 6.
++
++**Pendiente**: confirmarlo en el Motorola.
++
+ ## 2026-12-23 (866) — PINGU-Claude (1628 — El marco de la app: cambiar de pantalla sin cargar)
+ 
+ **Hecho**: PINGU probó el APK 4 en un Motorola viejo: «cuando cambias de página se pone como cargando
+diff --git a/SCHEMA.md b/SCHEMA.md
+index aa179838..85023aaa 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55247,6 +55247,14 @@ jugadores con la migración 1438 en el PostgreSQL local.
+ - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
+   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
+ 
++## Tanda 1629 — De borde a borde en cualquier Android
++
++- `MainActivity.ocuparLaPantalla`: `setDecorFitsSystemWindows(false)`, barras transparentes y un
++  oyente en el padre de la vista web; a la vista web le llegan ceros. El teclado, como relleno de abajo.
++- Plugin PokeDoc (Android): `margenes()` → `{top,right,bottom,left}` en px de CSS y el aviso
++  `margenes`. `arrancar` (app-marco.js) los pide antes de la primera pantalla (tope 250 ms).
++- css/app-nativa.css: en `[data-app=android]`, `.app-titulo` fuera y `.app-titulo-mini` a la izquierda.
++
+ ## Tanda 1628 — El marco de la app: cambiar de pantalla sin cargar
+ 
+ - **js/app-marco.js** `Marco`: `pestanas` (nombre → `{raices: Map(claveDeParte → tarjeta), raiz,
+diff --git a/app-nativa/android/app/build.gradle b/app-nativa/android/app/build.gradle
+index 6808d9c3..85216981 100644
+--- a/app-nativa/android/app/build.gradle
++++ b/app-nativa/android/app/build.gradle
+@@ -7,7 +7,7 @@ android {
+         applicationId "es.pokedoc.app"
+         minSdkVersion rootProject.ext.minSdkVersion
+         targetSdkVersion rootProject.ext.targetSdkVersion
+-        versionCode 5
++        versionCode 6
+         versionName "1.0"
+         // Los móviles de verdad y el emulador. Para un APK suelto, más pequeño, solo
+         // el del móvil: ./gradlew assembleDebug -Pabi=arm64-v8a
+diff --git a/app-nativa/android/app/src/main/AndroidManifest.xml b/app-nativa/android/app/src/main/AndroidManifest.xml
+index 54853508..4c32cbad 100644
+--- a/app-nativa/android/app/src/main/AndroidManifest.xml
++++ b/app-nativa/android/app/src/main/AndroidManifest.xml
+@@ -15,6 +15,7 @@
+             android:label="@string/title_activity_main"
+             android:theme="@style/AppTheme.NoActionBarLaunch"
+             android:launchMode="singleTask"
++            android:windowSoftInputMode="adjustResize"
+             android:screenOrientation="userPortrait"
+             android:exported="true">
+ 
+diff --git a/app-nativa/android/app/src/main/java/es/pokedoc/app/MainActivity.java b/app-nativa/android/app/src/main/java/es/pokedoc/app/MainActivity.java
+index 05793e1c..49c6b6d3 100644
+--- a/app-nativa/android/app/src/main/java/es/pokedoc/app/MainActivity.java
++++ b/app-nativa/android/app/src/main/java/es/pokedoc/app/MainActivity.java
+@@ -1,6 +1,14 @@
+ package es.pokedoc.app;
+ 
++import android.graphics.Color;
++import android.os.Build;
+ import android.os.Bundle;
++import android.view.View;
++import android.view.Window;
++import androidx.core.graphics.Insets;
++import androidx.core.view.ViewCompat;
++import androidx.core.view.WindowCompat;
++import androidx.core.view.WindowInsetsCompat;
+ import com.getcapacitor.BridgeActivity;
+ 
+ public class MainActivity extends BridgeActivity {
+@@ -8,6 +16,7 @@ public class MainActivity extends BridgeActivity {
+     public void onCreate(Bundle savedInstanceState) {
+         registerPlugin(PokeDocPlugin.class);
+         super.onCreate(savedInstanceState);
++        ocuparLaPantalla();
+         // Las direcciones de la web y la versión bajada más nueva (1618). La
+         // primera página ya está pidiéndose con el servidor de siempre; si hay
+         // una versión bajada, se recarga para que salga la nueva desde el principio.
+@@ -15,4 +24,34 @@ public class MainActivity extends BridgeActivity {
+         getBridge().setWebViewClient(rutas);
+         if (rutas.tieneCapa()) getBridge().getWebView().post(() -> getBridge().getWebView().reload());
+     }
++
++    // DE BORDE A BORDE EN CUALQUIER ANDROID (1629). PINGU, en un Motorola viejo: «hay
++    // mucho espacio arriba y abajo en blanco». Capacitor, con una vista web anterior a la
++    // 140, aparta la app de la hora y de los botones, y en esas dos franjas se veía el
++    // fondo de la ventana. Aquí la app ocupa siempre toda la pantalla y lo que miden las
++    // dos franjas se le dice a la web (plugin PokeDoc, `margenes`), que ya deja su sitio:
++    // un solo camino para todas las versiones. El teclado sí encoge la página.
++    private void ocuparLaPantalla() {
++        Window ventana = getWindow();
++        WindowCompat.setDecorFitsSystemWindows(ventana, false);
++        ventana.setStatusBarColor(Color.TRANSPARENT);
++        ventana.setNavigationBarColor(Color.TRANSPARENT);
++        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ventana.setNavigationBarContrastEnforced(false);
++        View padre = (View) getBridge().getWebView().getParent();
++        padre.setBackgroundColor(Color.parseColor("#0b1219"));
++        ViewCompat.setOnApplyWindowInsetsListener(padre, (v, dentro) -> {
++            Insets barras = dentro.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
++            boolean teclado = dentro.isVisible(WindowInsetsCompat.Type.ime());
++            int alto = dentro.getInsets(WindowInsetsCompat.Type.ime()).bottom;
++            v.setPadding(0, 0, 0, teclado ? alto : 0);
++            float d = getResources().getDisplayMetrics().density;
++            PokeDocPlugin.ponerMargenes(getBridge(), Math.round(barras.top / d), Math.round(barras.right / d), teclado ? 0 : Math.round(barras.bottom / d), Math.round(barras.left / d));
++            // A la vista web, ceros: si no, las nuevas los volverían a contar.
++            return new WindowInsetsCompat.Builder(dentro)
++                .setInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout(), Insets.NONE)
++                .setInsets(WindowInsetsCompat.Type.ime(), Insets.NONE)
++                .build();
++        });
++        ViewCompat.requestApplyInsets(padre);
++    }
+ }
+diff --git a/app-nativa/android/app/src/main/java/es/pokedoc/app/PokeDocPlugin.java b/app-nativa/android/app/src/main/java/es/pokedoc/app/PokeDocPlugin.java
+index 144b6e89..09b703ba 100644
+--- a/app-nativa/android/app/src/main/java/es/pokedoc/app/PokeDocPlugin.java
++++ b/app-nativa/android/app/src/main/java/es/pokedoc/app/PokeDocPlugin.java
+@@ -4,10 +4,12 @@ import android.graphics.Bitmap;
+ import android.graphics.BitmapFactory;
+ import android.graphics.Rect;
+ import android.util.Base64;
++import com.getcapacitor.Bridge;
+ import com.getcapacitor.JSArray;
+ import com.getcapacitor.JSObject;
+ import com.getcapacitor.Plugin;
+ import com.getcapacitor.PluginCall;
++import com.getcapacitor.PluginHandle;
+ import com.getcapacitor.PluginMethod;
+ import com.getcapacitor.annotation.CapacitorPlugin;
+ import com.google.mlkit.vision.common.InputImage;
+@@ -28,6 +30,26 @@ public class PokeDocPlugin extends Plugin {
+     private TextRecognizer latino;
+     private TextRecognizer japones;
+ 
++    // Lo que tapan la hora y los botones, en píxeles de la web (MainActivity.ocuparLaPantalla).
++    private static JSObject margenes = new JSObject();
++
++    static void ponerMargenes(Bridge puente, int arriba, int derecha, int abajo, int izquierda) {
++        JSObject m = new JSObject();
++        m.put("top", arriba);
++        m.put("right", derecha);
++        m.put("bottom", abajo);
++        m.put("left", izquierda);
++        if (m.toString().equals(margenes.toString())) return;
++        margenes = m;
++        PluginHandle yo = puente.getPlugin("PokeDoc");
++        if (yo != null) ((PokeDocPlugin) yo.getInstance()).notifyListeners("margenes", m);
++    }
++
++    @PluginMethod
++    public void margenes(PluginCall call) {
++        call.resolve(margenes);
++    }
++
+     /** El gesto de volver de Android ya llega como «atrás» (app-nativa.js): aquí no hay nada que apagar. */
+     @PluginMethod
+     public void gestoDeVolver(PluginCall call) {
+diff --git a/app-nativa/android/app/src/main/res/values/colors.xml b/app-nativa/android/app/src/main/res/values/colors.xml
+new file mode 100644
+index 00000000..16230a30
+--- /dev/null
++++ b/app-nativa/android/app/src/main/res/values/colors.xml
+@@ -0,0 +1,4 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <color name="fondo">#0B1219</color>
++</resources>
+diff --git a/app-nativa/android/app/src/main/res/values/styles.xml b/app-nativa/android/app/src/main/res/values/styles.xml
+index 347b050a..b16237dd 100644
+--- a/app-nativa/android/app/src/main/res/values/styles.xml
++++ b/app-nativa/android/app/src/main/res/values/styles.xml
+@@ -13,6 +13,8 @@
+         <item name="windowActionBar">false</item>
+         <item name="windowNoTitle">true</item>
+         <item name="android:background">@null</item>
++        <!-- Lo que asoma mientras la web pinta: el fondo de PokeDoc, no blanco. -->
++        <item name="android:windowBackground">@color/fondo</item>
+     </style>
+ 
+ 
+diff --git a/app-nativa/capacitor.config.json b/app-nativa/capacitor.config.json
+index 4a19b5b4..3d06a716 100644
+--- a/app-nativa/capacitor.config.json
++++ b/app-nativa/capacitor.config.json
+@@ -23,8 +23,7 @@
+       "showSpinner": false
+     },
+     "SystemBars": {
+-      "insetsHandling": "css",
+-      "initialViewportFitValueHint": "cover",
++      "insetsHandling": "disable",
+       "style": "DARK"
+     },
+     "Keyboard": {
+diff --git a/css/app-nativa.css b/css/app-nativa.css
+index f6aa75d4..0d250649 100644
+--- a/css/app-nativa.css
++++ b/css/app-nativa.css
+@@ -85,9 +85,18 @@ html.en-app.app-barra-llena .app-titulo-mini {
+   line-height: 1.15;
+   letter-spacing: -0.01em;
+ }
++/* En Android el nombre de la sección va en la barra, a la izquierda, como en las
++   apps de Google: en grande y debajo dejaba casi media pantalla de aire en un móvil
++   pequeño (1629). */
+ html.en-app[data-app='android'] .app-titulo {
+-  font-size: 28px;
+-  font-weight: 600;
++  display: none;
++}
++html.en-app[data-app='android'] .app-titulo-mini {
++  left: 16px;
++  opacity: 1;
++  transform: translateY(-50%);
++  font-size: 22px;
++  font-weight: 700;
+ }
+ 
+ /* La cabecera de detalle (1019): «‹ Comunidad» del color de la sección y el
+@@ -325,3 +334,8 @@ html.en-app.con-cabecera-detalle #mcAlbumVolver {
+ .app-salir::after {
+   transform: rotate(-45deg);
+ }
++
++/* Sin el título grande debajo (Android), lo primero sube a su sitio (1629). */
++html.en-app[data-app='android']:not(.con-cabecera-detalle) :is(#contenido, main) {
++  margin-top: -12px;
++}
+diff --git a/js/app-marco.js b/js/app-marco.js
+index e061d215..dfeb322d 100644
+--- a/js/app-marco.js
++++ b/js/app-marco.js
+@@ -451,6 +451,10 @@ async function arrancar(win) {
+   const doc = win.document
+   const marco = new Marco({ win, escenario: doc.getElementById('escenario') })
+   win.PokeDocMarco = marco
++  // Lo que tapan la hora y los botones se sabe ANTES de la primera pantalla: si no, la
++  // barra de arriba nacería debajo de la hora y bajaría de golpe.
++  const pedir = win.Capacitor?.getPlatform?.() === 'android' && win.Capacitor.Plugins?.PokeDoc?.margenes
++  if (pedir) marco.margenes = await Promise.race([pedir().catch(() => null), new Promise((ok) => win.setTimeout(ok, 250, null))])
+   marco.empezar('/')
+   // Lo que no hace falta para la primera pantalla, después.
+   const app = await import('./app-nativa.js')
+diff --git a/js/app-nativa.js b/js/app-nativa.js
+index 7e320f95..11ed37ea 100644
+--- a/js/app-nativa.js
++++ b/js/app-nativa.js
+@@ -297,7 +297,8 @@ function montarTituloGrande(win) {
+       win.setTimeout(() => ob.disconnect(), 10000)
+     }
+   }
+-  const umbral = () => (grande ? grande.offsetTop + grande.offsetHeight - 70 : 4)
++  // En Android el título va en la propia barra (1629) y el grande no se pinta.
++  const umbral = () => (grande?.offsetHeight ? grande.offsetTop + grande.offsetHeight - 70 : 4)
+   const poner = () => raiz.classList.toggle('app-barra-llena', win.scrollY > umbral())
+   win.addEventListener('scroll', poner, { passive: true })
+   poner()
+@@ -504,19 +505,20 @@ export function montarAppDelMarco(marco, win = window) {
+   const doc = win.document
+   const raiz = doc.documentElement
+   raiz.dataset.app = plataforma(win)
+-  // Los márgenes de la hora y de la rayita, medidos aquí (en un iframe valen 0) y
+-  // repartidos. Con una vista web de Android antigua llegan por la variable que pone
+-  // Capacitor.
++  // Los márgenes de la hora y de los botones, y repartidos (en un iframe `env` vale 0).
++  // En Android los dice el propio móvil (MainActivity, 1629): `env` depende de lo nueva
++  // que sea la vista web. En el iPhone, `env`.
+   const sonda = doc.createElement('div')
+   sonda.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)'
+   doc.body.append(sonda)
+   const todas = () => [...marco.pestanas.values()].flatMap((p) => [...p.raices.values(), ...p.pila])
+   const enCadaUna = (f) => { for (const t of todas()) try { f(t.f.contentDocument.documentElement, t) } catch {} }
++  let deMovil = marco.margenes || null
++  plugin('PokeDoc', win)?.addListener?.('margenes', (m) => { deMovil = m; medir() })
+   const medir = () => {
+     const c = win.getComputedStyle(sonda)
+-    const r = win.getComputedStyle(raiz)
+     const m = {}
+-    for (const l of ['top', 'right', 'bottom', 'left']) m[l] = Math.round(Math.max(parseFloat(c.getPropertyValue(`padding-${l}`)) || 0, parseFloat(r.getPropertyValue(`--safe-area-inset-${l}`)) || 0))
++    for (const l of ['top', 'right', 'bottom', 'left']) m[l] = deMovil ? deMovil[l] || 0 : Math.round(parseFloat(c.getPropertyValue(`padding-${l}`)) || 0)
+     marco.margenes = m
+     raiz.style.setProperty('--arriba', `${m.top}px`)
+     enCadaUna((h) => { for (const l in m) h.style.setProperty(`--sa-${l}`, `${m[l]}px`) })
 -- 
 2.43.0
 
