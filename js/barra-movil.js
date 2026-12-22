@@ -116,6 +116,10 @@ export const rotuloCorto = (clave, texto) => ROTULO_CORTO[clave] || texto
 // la burbuja del móvil de /tiendas también (PINGU: «solo hace falta meter
 // tiendas ahí»), con Tiendas al final. Viven aquí porque la lateral ya lee de
 // este fichero y la burbuja no debe bajarse la lateral entera.
+// En la app (1638, PINGU: «haz eso» a la burbuja con nombres y cuatro partes como mucho)
+// estas se abren encima, con su nombre y su «‹»: a Noticias, Lanzamientos y Novedades se
+// va desde Inicio y desde tu foto; a Guardados, desde el marcador de Guías.
+export const SIN_BURBUJA = ['noticias', 'lanzamientos', 'novedades', 'guardados']
 export const PARTES_DE_LA_COLECCION = [
   { ver: 'resumen', texto: 'Panel', icono: (t = 18) => icons.barChart(t) },
   // Cartas (1366, «Colección en cuatro»): Expansiones, Pokédex, Álbumes y
@@ -123,7 +127,7 @@ export const PARTES_DE_LA_COLECCION = [
   { ver: 'album', texto: 'Cartas', icono: (t = 18) => icons.cards(t) },
   // Deseos y cambios (765), que es lo que dice el menú de Mi colección; desde
   // la 770 abre por el Mercado.
-  { ver: 'mercado', texto: 'Deseos y cambios', icono: (t = 18) => ICONOS_COLECCION.corazon(t) },
+  { ver: 'mercado', texto: 'Deseos y cambios', corto: 'Cambios', icono: (t = 18) => ICONOS_COLECCION.corazon(t) },
   // Y Buscar, que vuelve a ser su pestaña (767).
   { ver: 'buscar', texto: 'Buscar', icono: (t = 18) => icons.search(t) },
 ]
@@ -578,7 +582,7 @@ export function montarBarraMovil({ conSesion = false, doc = document, clave = cl
   // generador; sin él (una página vieja en caché), lo mismo que decide él.
   // En la app (1631), también lo tuyo (Avisos, Ajustes) y una sala del foro: la barra
   // lleva su nombre y por dónde volver.
-  const deLaApp = doc.documentElement.classList.contains('en-app') && (['avisos', 'ajustes', 'perfil'].includes(clave) || /^\/foro\/[^/]+/.test(window.location.pathname))
+  const deLaApp = doc.documentElement.classList.contains('en-app') && (['avisos', 'ajustes', 'perfil', ...SIN_BURBUJA].includes(clave) || /^\/foro\/[^/]+/.test(window.location.pathname))
   const esDetalle = detalle ?? (doc.documentElement.hasAttribute('data-detalle') || deLaApp || Boolean(seccion && !enLista && clave !== 'index'))
   if (esDetalle) montarCabeceraDetalle({ doc, win: window, seccion, conSesion })
   // Instalar en la pantalla de inicio (A1) y, ya instalada —sin barra del
@@ -597,7 +601,8 @@ export function montarBarraMovil({ conSesion = false, doc = document, clave = cl
   // Y los avisos en el móvil (994): con cuenta y en las mismas páginas.
   if (conSesion && (clave === 'index' || enLista)) import('./invitar-push.js').then((m) => m.montarInvitarPush()).catch(() => {})
   const propia = clave === 'mi-coleccion' ? doc.querySelector('.mc-pestanias') : null
-  if (seccion && enLista && !deLaApp && (propia || seccion.enlaces.length > 1)) {
+  // En la app, Inicio no lleva burbuja (1638): lo suyo sale en la propia portada.
+  if (seccion && enLista && !deLaApp && !(clave === 'index' && doc.documentElement.classList.contains('en-app')) && (propia || seccion.enlaces.length > 1)) {
     const item = (e, clase) => { const k = claveDePagina(e.href); return `<a class="${clase}" href="${e.href}"${cubrePagina(e.href, clave) ? ' aria-current="page"' : ''} title="${e.texto}">${icons[iconoDePagina(k)]?.(24) || ''}<span class="bm-texto">${rotuloCorto(k, e.texto)}</span>${esNueva(k) ? '<i class="bm-nuevo"><span class="sr-only">Nuevo</span></i>' : ''}</a>` }
     // SIN ESCANEAR (758): PINGU, «ocúltalo, que no funciona muy bien». Se
     // va de la burbuja, de la paleta y del atajo del icono; el código del
@@ -612,7 +617,7 @@ export function montarBarraMovil({ conSesion = false, doc = document, clave = cl
       burbuja.setAttribute('aria-label', `Páginas de ${seccion.nombre}`)
       // En /tiendas, la de Colección: sus cuatro partes y Tiendas al final (1482).
       burbuja.innerHTML = esLaDeMiColeccion(seccion)
-        ? PARTES_DE_LA_COLECCION.map((p) => `<a class="bm-burbuja-item" href="/mi-coleccion?ver=${p.ver}" title="${p.texto}">${p.icono(24)}<span class="bm-texto">${p.texto}</span></a>`).join('') + seccion.enlaces.slice(1).map((e) => item(e, 'bm-burbuja-item')).join('')
+        ? PARTES_DE_LA_COLECCION.map((p) => `<a class="bm-burbuja-item" href="/mi-coleccion?ver=${p.ver}" title="${p.texto}">${p.icono(24)}<span class="bm-texto">${p.corto || p.texto}</span></a>`).join('') + seccion.enlaces.slice(1).map((e) => item(e, 'bm-burbuja-item')).join('')
         : seccion.enlaces.map((e) => item(e, 'bm-burbuja-item')).join('')
       doc.body.appendChild(burbuja)
       doc.documentElement.classList.add('con-burbuja-movil')

@@ -41,7 +41,7 @@
 .pr-estrella-arte { position: absolute; right: -10px; top: 0; width: min(46%, 230px); height: auto; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.5)); }
 .pr-estrella-sprites { position: absolute; right: 12px; top: 16px; display: flex; }
 .pr-estrella-sprites .partidas-sprite { width: 96px; height: 96px; }
-.pr-kick { font-size: var(--t-2xs); font-weight: 800; letter-spacing: 0.1em; color: var(--juego-suave); }
+.pr-kick { font-size: var(--t-2xs); font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--juego-suave); }
 .pr-estrella h3 { font-family: var(--font-marca); font-size: var(--t-2xl); line-height: 1.05; max-width: 58%; color: var(--blanco-fijo); text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6); }
 .pr-cifras { display: flex; gap: var(--e-md); margin-top: 4px; }
 .pr-cifras span { display: grid; }

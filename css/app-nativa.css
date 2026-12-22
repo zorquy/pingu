@@ -887,3 +887,127 @@ html.en-app .auth-edad { font-size: 14.5px; }
 html.en-app .auth-edad input { width: 24px; height: 24px; }
 /* La letra de los textos, para el `font:` corto: sin definirla, esa línea entera no valía. */
 html.en-app { --font-body: 'Inter', system-ui, sans-serif; }
+
+/* ══ 1638: LA REGLA ══
+   PINGU, 2026-12-22: «hay cositas que no encajan del todo, aún parece web». Cada página traía
+   sus márgenes y sus letras. Un margen (--m) y cinco tamaños: las variables de la web se
+   cambian aquí y así llega a todas las pantallas, también a las que se escriban mañana. */
+html.en-app {
+  --m: 16px;
+  --t-2xs: 0.75rem;
+  --t-xs: 0.875rem;
+  --t-sm: 0.875rem;
+  --t-md: 1rem;
+  --t-lg: 1rem;
+  --t-xl: 1.25rem;
+  --t-2xl: 1.75rem;
+  --t-3xl: 2.625rem;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 22px;
+}
+@supports (font: -apple-system-body) and (-webkit-touch-callout: none) {
+  html.en-app { --t-2xs: calc(12rem / 17); --t-xs: calc(14rem / 17); --t-sm: calc(14rem / 17); --t-md: calc(16rem / 17); --t-lg: calc(16rem / 17); --t-xl: calc(20rem / 17); --t-2xl: calc(28rem / 17); --t-3xl: calc(42rem / 17); }
+}
+html.en-app :is(.container, .container-narrow) { padding-inline: var(--m) !important; }
+/* Nada en mayúsculas: el texto ya viene bien escrito en la página. */
+html.en-app :is(main, dialog) * { text-transform: none !important; }
+html.en-app :is(main, dialog) :is(small, span, h2, h3, h4, dt, th, .eyebrow, [class*='kick'], [class*='ceja'], [class*='etiqueta'], [class*='rotulo']) { letter-spacing: normal !important; }
+/* El título de un bloque: 20, sin icono al lado; toda la línea lleva a «todo», con un «›». */
+html.en-app :is(.mc-vistazo-cabecera, .pb-cab, .hoy-sigue-cabeza, .seccion-cabecera, .pr-titulo, .torneos-tramo-cab) {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+  min-height: 44px;
+  margin-bottom: 4px;
+  padding: 0;
+  border: 0;
+}
+html.en-app :is(.mc-vistazo-cabecera, .pb-cab, .hoy-sigue-cabeza, .seccion-cabecera, .pr-titulo) > :is(h2, h3),
+html.en-app main :is(.section-title, .mc-subtitulo, .noticias-grupo) {
+  margin: 0;
+  color: var(--text);
+  font: 700 1.25rem/1.2 var(--font-display, inherit);
+}
+html.en-app :is(.cab-bloque-ico, .tramo-ico, .pb-cab-ic, .mc-vistazo-cabecera > svg, .mc-vistazo-cabecera .mc-subtitulo > svg, .mc-subtitulo-ico, .seccion-cabecera svg:first-child) { display: none !important; }
+html.en-app :is(.mc-vistazo-cabecera, .pb-cab, .hoy-sigue-cabeza, .seccion-cabecera, .pr-titulo) :is(.ver-todo, .pr-ver) {
+  position: static;
+  flex: none;
+  width: 18px;
+  min-height: 18px;
+  height: 18px;
+  padding: 0;
+  overflow: hidden;
+  background: none !important;
+  color: transparent !important;
+  font-size: 0;
+}
+html.en-app :is(.mc-vistazo-cabecera, .pb-cab, .hoy-sigue-cabeza, .seccion-cabecera, .pr-titulo) :is(.ver-todo, .pr-ver)::before {
+  width: 8px;
+  height: 8px;
+  margin: 1px 0 0 3px;
+  border: solid var(--text-mid);
+  border-width: 2.2px 2.2px 0 0;
+  content: '';
+  transform: rotate(45deg);
+}
+html.en-app :is(.mc-vistazo-cabecera, .pb-cab, .hoy-sigue-cabeza, .seccion-cabecera, .pr-titulo) :is(.ver-todo, .pr-ver)::after { position: absolute; inset: 0; content: ''; }
+/* Los botones de la barra, todos igual: sin aro ni fondo. */
+html.en-app .nav-inner > .bm-pastilla { width: 44px; height: 44px; padding: 0; border: 0; background: none; box-shadow: none; color: var(--text); }
+html.en-app .nav-inner > .bm-pastilla svg { width: 23px; height: 23px; }
+html.en-app .nav-inner > .app-barra-boton + .app-barra-boton { margin-left: -4px; }
+html.en-app .nav-user-avatar { width: 34px; height: 34px; font-size: 15px; }
+html.en-app .nav-inner { padding-inline: var(--m) 10px; }
+html.en-app.con-cabecera-detalle .nav-inner { padding-left: 4px; }
+
+/* LA BURBUJA, con los nombres y sin iconos: cuatro partes como mucho. */
+html.en-app .bm-burbuja,
+html.en-app .mc-pestanias.bm-con-ajenas,
+html.en-app .mc-pestanias {
+  gap: 0;
+  max-width: calc(100% - 24px);
+  padding: 4px;
+  border: 0;
+  border-radius: 26px;
+  background: color-mix(in srgb, var(--white) 88%, transparent);
+  -webkit-mask-image: none;
+  mask-image: none;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 28%);
+}
+html.en-app :is(.bm-burbuja-item, .mc-pestania) {
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 22px;
+  font: 600 14px/1 var(--font-body, inherit);
+}
+html.en-app :is(.bm-burbuja-item, .mc-pestania) > svg { display: none !important; }
+html.en-app :is(.bm-burbuja-item, .mc-pestania) :is(.bm-texto, .mc-menu-texto) {
+  position: static !important;
+  width: auto !important;
+  height: auto !important;
+  max-width: none !important;
+  overflow: visible !important;
+  clip: auto !important;
+  clip-path: none !important;
+  font: inherit;
+  white-space: nowrap;
+}
+html.en-app .bm-burbuja > [href*='ver=buscar'], html.en-app .bm-burbuja > [href*='/guardados'], html.en-app .mc-pestania.bm-ajena::before { display: none; }
+html.en-app .mc-pestania.bm-ajena { margin: 0; border: 0; }
+html.en-app.app-con-crear .bm-burbuja { right: 0; max-width: calc(100% - 24px); }
+/* El botón redondo sube encima de la burbuja: con los nombres ya no caben al lado. */
+html.en-app .app-crear { bottom: calc(72px + var(--seguro-abajo) + 66px); transition: transform 0.22s cubic-bezier(0.32, 0.72, 0, 1), bottom 0.28s cubic-bezier(0.32, 0.72, 0, 1); }
+html.en-app.app-bajando .app-crear { bottom: calc(72px + var(--seguro-abajo) + 12px); }
+/* La respuesta al toque: todo lo que se pulsa se hunde un poco. */
+@media (prefers-reduced-motion: no-preference) {
+  html.en-app :is(.btn-primary, .btn-secondary, .btn-outline, .mc-vistazo-carta, .hoy-ficha, .chip-filtro, .seg-btn, .rt-juego, .mc-carta, .ap-mundo):active { transform: scale(0.97); }
+}
+/* Las filas que llegan al borde se salen del margen con --e-xl: el mismo que el del contenido,
+   o la página se arrastraba 8 px de lado (Guías, Foro, Gente, Tiendas, el Panel y Novedades). */
+html.en-app main { --e-xl: var(--m); touch-action: pan-y; }
+html.en-app .nav-user-dropdown .tu-lista { max-height: none; }

@@ -14,6 +14,7 @@
 
 import { WEB, montarActualizaciones } from './app-actualizar.js'
 import { montarMovimiento } from './app-movimiento.js'
+import { montarDeslizar } from './app-deslizar.js'
 import { montarPantalla } from './app-pantallas.js'
 import { repiteElTitulo } from './app-titulo.js'
 export { repiteElTitulo }
@@ -248,8 +249,11 @@ export function tituloDeSeccion(doc = document) {
   // Una pestaña de Mi colección lleva dos rótulos (el largo del PC y el corto): el corto.
   const rotulo = parte?.querySelector('.mc-texto-corto, .bm-texto') || parte?.querySelector('span')
   const suyo = (parte?.getAttribute('title') || rotulo?.textContent || parte?.textContent || '').replace(/\s+/g, ' ').trim()
-  // En Inicio, tu nombre: «Buenos días, PINGU» se queda en «Hola, PINGU» (1632).
-  if (suyo === 'Inicio') { const tu = doc.querySelector('.bienvenida strong')?.textContent.split(', ')[1]; if (tu) return `Hola, ${tu.trim()}` }
+  // En Inicio, tu nombre: «Buenos días, PINGU» se queda en «Hola, PINGU» (1632). Inicio no
+  // lleva burbuja (1638), así que se mira la dirección y no la parte marcada.
+  const enInicio = suyo === 'Inicio' || /^\/(index(\.html)?)?$/.test(doc.location?.pathname || '')
+  const tu = enInicio && doc.querySelector('.bienvenida strong')?.textContent.split(', ')[1]
+  if (tu) return `Hola, ${tu.trim()}`
   if (suyo) return suyo
   const marcada = doc.querySelector('.bm > a[aria-current="page"]')
   return (marcada?.querySelector('.bm-texto, span')?.textContent || marcada?.textContent || '').replace(/\s+/g, ' ').trim()
@@ -626,6 +630,7 @@ export function montarApp({ win = window } = {}) {
   if (suelta) montarActualizaciones(win)
   montarSinConexion(win)
   montarMovimiento(win)
+  montarDeslizar(win)
   const candado = tarjetaDe(win)?.marco?.cerrojo
   const conCandado = () => void import('./app-cerrojo.js').then((m) => m.montarCerrojoDeLaPagina(win)).catch(() => {})
   if (candado?.puesto) conCandado()

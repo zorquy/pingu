@@ -55247,6 +55247,15 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1638 — La regla de la app, la burbuja con nombres y deslizar entre partes
+
+`css/app-nativa.css` cambia en `html.en-app` las variables de letra (`--t-*`), radio y `--e-xl`, así que llega a todas las
+pantallas. `js/app-deslizar.js` escucha el dedo en cada página; el marco (`arrastrarParte`, `soltarParte`,
+`prepararVecinas` de js/app-marco.js) pone encima la tarjeta de la parte de al lado, recortada con `clip-path`, y
+mueve solo el contenido de las dos, así las barras parecen quietas. Se crean por adelantado a los 2,6 s (no con poca
+memoria). En Mi colección las tres primeras partes son una página: se mueve el contenido y se pulsa la pestaña.
+Prueba: `test-tanda-1638.mjs`. La 1630 ya no espera el título grande en /noticias, que se abre encima.
+
 ## Tanda 1637 — El título del constructor en la app
 
 `PANTALLAS` y `NOMBRES` (js/app-pantallas.js) van con `__proto__: null`: se consultan por el nombre de la página, y hay una

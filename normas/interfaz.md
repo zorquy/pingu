@@ -712,3 +712,11 @@
   en js/app-*.js; si en uno no se puede aún, contesta vacío. (17, 1636) Un permiso (cámara, avisos) se pide al usar
   lo que lo necesita, nunca al abrir. Y una clase que nombra el manifiesto se comprueba a mano: compila
   aunque no exista.
+  (18, 1638) LA REGLA DE LA APP. Un margen de 16 (`--m`), cinco letras (12, 14, 16, 20, 28; 42 solo la cifra
+  grande) y nada en mayúsculas. Las letras, los radios y `--e-xl` de css/style.css se CAMBIAN en `html.en-app`:
+  una pantalla nueva que use las variables ya sale bien, y una con píxeles a mano, no. Una fila que llega al borde
+  se sale con `calc(-1 * var(--e-xl))`. Un texto se escribe bien en el HTML y es el CSS de la web quien lo pone en
+  mayúsculas. El título de un bloque no lleva icono, y «Ver todas» es el «›» de su línea entera. La burbuja lleva
+  NOMBRES, cuatro como mucho; Inicio no lleva, y lo que no cabe se abre encima (`SIN_BURBUJA` en js/barra-movil.js).
+  (19, 1638) Entre las partes de una sección se desliza (js/app-deslizar.js): lo que tenga su propio gesto de lado y
+  no sea una fila que rueda lleva `data-sin-deslizar`.

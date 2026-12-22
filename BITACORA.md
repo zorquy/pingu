@@ -4,6 +4,19 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-23 (875) — PINGU-Claude (1638 — La regla de la app, la burbuja con nombres y deslizar entre partes)
+
+**Hecho (solo en la app; la web, igual)**: la primera de las cinco tandas de «Pulir la app». Una sola regla para todas las
+pantallas: un margen, cinco tamaños de letra, títulos sin icono con su «›», nada en mayúsculas y botones de barra iguales.
+La burbuja lleva los nombres escritos (cuatro partes como mucho): Buscar va a la lupa y Guardados a la barra de Guías.
+Inicio, sin burbuja y con tu nombre; Noticias, Lanzamientos y Novedades, en el menú de tu foto. Y se desliza con el dedo
+entre las partes de una sección (Guías → Cursos, Panel → Cartas).
+
+**Ficheros**: css/app-nativa.css, js/app-deslizar.js (nuevo), js/app-marco.js, js/app-nativa.js, js/app-pantallas.js,
+js/barra-movil.js, js/menu-tu.js, js/partidas-resumen.js, js/perfil-torneos.js, css/perfil.css, css/partidas-resumen.css.
+
+**En curso**: las tandas 1639 a 1642 (Colección y la carta, Inicio y Comunidad, Aprender y Jugar, remates).
+
 ## 2026-12-23 (874) — PINGU-Claude (1637 — El título del constructor en la app)
 
 **Arreglado**: en la app, el constructor de mazos ponía de título «function Object() { [native code] }». La página se llama

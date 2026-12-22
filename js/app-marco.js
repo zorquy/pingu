@@ -14,7 +14,9 @@
 // origen y js/app-temprano.js le cambia lo justo (el historial, abrir enlaces, cuándo
 // está a la vista). Lo que era «una vez por arranque» y se repetía en cada página
 // —el «atrás», los enlaces que abren la app, las actualizaciones— vive ahora aquí.
-import { claveDePagina, SECCION_DE, seccionesDeLaBarra, cubrePagina } from './barra-movil.js'
+import { claveDePagina, SECCION_DE, seccionesDeLaBarra, cubrePagina, SIN_BURBUJA } from './barra-movil.js'
+
+import { mover, llevar } from './app-deslizar.js'
 
 export const VIEJA = 10 * 60 * 1000
 const PILA_MAX = 8
@@ -29,6 +31,7 @@ export function seccionDeLaRaiz(url, secciones, origen = 'https://pokedoc.es') {
   // /usuario/x, /tiendas/x, /foro/x: de dentro, aunque empiecen como una parte.
   if (u.pathname.replace(/\/+$/, '').split('/').filter(Boolean).length > 1) return null
   const clave = claveDePagina(u.href, origen)
+  if (SIN_BURBUJA.includes(clave)) return null // se abren encima (1638)
   const s = secciones.find((x) => x.enlaces.some((e) => cubrePagina(e.href, clave)))
   if (s) return s.nombre
   return clave === 'cartas' ? 'Colección' : null
@@ -419,6 +422,63 @@ export class Marco {
   async reposo(ms = 900) {
     do { await new Promise((ok) => this.win.setTimeout(ok, 300)) } while (Date.now() - this.ultimoToque < ms || this.escenario.querySelector('.mueve'))
     if (this.win.requestIdleCallback) await new Promise((ok) => this.win.requestIdleCallback(ok, { timeout: 2000 }))
+  }
+
+  // ── Deslizar entre partes (1638, js/app-deslizar.js) ──
+  parte(url) {
+    const p = this.aqui
+    const u = new URL(url, this.win.location.origin)
+    const destino = u.pathname + u.search + u.hash
+    const clave = claveDeParte(destino)
+    let t = p.raices.get(clave)
+    if (!t) {
+      t = this.crear(destino, { preparada: true })
+      p.raices.set(clave, t)
+      this.recortar()
+    }
+    t.vistaEn = Date.now()
+    return t
+  }
+  async prepararVecinas(urls) {
+    if (this.poca) return
+    const nombre = this.activa
+    for (const u of urls) {
+      await this.reposo()
+      if (this.activa !== nombre || this.aqui.pila.length) return
+      await this.cuandoLista(this.parte(u))
+    }
+  }
+  // La de al lado se destapa encima, recortada; dentro de las dos se mueve el contenido.
+  arrastrarParte(url, dx) {
+    const t = this.tarjeta
+    const v = this.parte(url)
+    if (!t || v === t) return
+    const ancho = this.win.innerWidth || 1
+    v.el.classList.add('ve')
+    v.el.style.zIndex = '21'
+    v.el.style.clipPath = this.recorte(dx, ancho)
+    try { mover(t.f.contentDocument, dx); mover(v.f.contentDocument, dx < 0 ? ancho + dx : dx - ancho) } catch {}
+  }
+  recorte(dx, ancho) { return dx < 0 ? `inset(0 0 0 ${Math.max(0, ancho + dx)}px)` : `inset(0 ${Math.max(0, ancho - dx)}px 0 0)` }
+  async soltarParte(url, dx, vale) {
+    const t = this.tarjeta
+    const v = this.parte(url)
+    if (!t || v === t) return
+    const ancho = this.win.innerWidth || 1
+    const s = dx < 0 ? -1 : 1
+    const fin = vale ? s * ancho : 0
+    try {
+      await Promise.all([
+        llevar(t.f.contentDocument, dx, fin),
+        llevar(v.f.contentDocument, dx - s * ancho, fin - s * ancho),
+        v.el.animate([{ clipPath: this.recorte(dx || s * 0.01, ancho) }, { clipPath: vale ? 'inset(0 0 0 0)' : this.recorte(s * 0.01, ancho) }], { duration: 260, easing: ENTRA.easing }).finished.catch(() => {}),
+      ])
+    } catch {}
+    v.el.style.clipPath = ''
+    v.el.style.zIndex = '1'
+    if (vale && this.tarjeta === t) this.irA(this.activa, v.url, { recordar: false })
+    else if (!v.visible) v.el.classList.remove('ve')
+    try { mover(t.f.contentDocument, 0); mover(v.f.contentDocument, 0) } catch {}
   }
 
   // ── El dedo desde el borde (iPhone): la de arriba se va con él y se ve la de abajo ──

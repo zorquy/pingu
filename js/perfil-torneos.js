@@ -137,7 +137,7 @@ export async function pintarTorneosDe(caja, { userId, propia = false, logros = [
   const vitrina = jugados.length
     ? `<section class="perfil-vitrina" aria-label="Vitrina de torneos">
         <span class="perfil-vitrina-brillo" aria-hidden="true"></span>
-        <small class="perfil-vitrina-kick">VITRINA DE TORNEOS</small>
+        <small class="perfil-vitrina-kick">Vitrina de torneos</small>
         ${cifrasDeTorneosHtml(jugados, userId)}${palmaresHtml(definiciones, logros, userId, jugados)}
         <div class="perfil-vitrina-mazo" data-mazo-de-torneo hidden></div>
       </section>`

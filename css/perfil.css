@@ -2392,7 +2392,7 @@ button.perfil-logro-destacado,
 .perfil-vitrina { position: relative; overflow: hidden; display: grid; gap: var(--e-sm); margin-bottom: var(--e-md); padding: var(--e-md); border-radius: 18px; color: var(--juego-texto); border: 1px solid var(--juego-borde); background: var(--juego-panel); }
 .perfil-vitrina > * { position: relative; z-index: 1; }
 .perfil-vitrina-brillo { position: absolute !important; z-index: 0 !important; right: -70px; top: -80px; width: 280px; height: 280px; border-radius: 50%; background: radial-gradient(circle, rgba(155, 123, 255, 0.4), transparent 65%); pointer-events: none; }
-.perfil-vitrina-kick { font-size: var(--t-2xs); font-weight: 800; letter-spacing: 0.12em; color: var(--juego-suave); }
+.perfil-vitrina-kick { font-size: var(--t-2xs); font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--juego-suave); }
 .perfil-vitrina .perfil-tres-cifras { margin: 0; }
 .perfil-vitrina .perfil-tres-cifras > div { background: rgba(11, 18, 25, 0.5); border-color: rgba(255, 255, 255, 0.08); }
 .perfil-vitrina .perfil-tres-cifras b { color: var(--blanco-fijo); }

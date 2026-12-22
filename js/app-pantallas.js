@@ -14,9 +14,9 @@ import { repiteElTitulo } from './app-titulo.js'
 // sale por la lupa de la barra) y `barra` (otros, con su icono, o `texto`).
 export const PANTALLAS = {
   __proto__: null,
-  aprender: { crear: { sel: '.ap-escribir', icono: 'edit' }, lupa: '#apLupa' },
+  aprender: { crear: { sel: '.ap-escribir', icono: 'edit' }, lupa: '#apLupa', barra: [{ ir: '/guardados', icono: 'bookmark', nombre: 'Guardados' }] },
   cursos: { fuera: '.ap-escribir' },
-  foro: { crear: { sel: '#foroEscribir, #btnNuevoTema', icono: 'edit' }, lupa: '#foroLupa', barra: [{ sel: '#btnMarcarLeido', icono: 'checkCircle' }] },
+  foro: { crear: { sel: '#foroEscribir, #btnNuevoTema', icono: 'edit' }, lupa: '#foroLupa', barra: [{ ir: '/mensajes', icono: 'mail', nombre: 'Mensajes', punto: '#navMsgBadge' }, { sel: '#btnMarcarLeido', icono: 'checkCircle' }] },
   sala: { crear: { sel: '#btnNuevoTema', icono: 'edit' }, barra: [{ alterna: 'app-buscando', icono: 'search', nombre: 'Buscar en el foro', campo: '#foroBuscadorTexto' }, { sel: '#btnMarcarLeido', icono: 'checkCircle' }] },
   guia: { barra: [{ sel: '#btnSave', icono: 'bookmark', sigue: true }], fuera: '#btnCompartir' },
   noticias: { crear: { sel: '#noticiasEscribir a', icono: 'edit' } },
@@ -25,7 +25,7 @@ export const PANTALLAS = {
   avisos: { barra: [{ alterna: 'app-filtros', icono: 'moreHorizontal', nombre: 'Filtrar los avisos' }, { sel: '#avLeerTodo', texto: 'Leído todo' }] },
   perfil: { barra: [{ abre: 'codigo', icono: 'qr', nombre: 'Tu código' }, { ir: '/ajustes', icono: 'settings', nombre: 'Ajustes' }], fuera: '#btnCompartirPerfil' },
   index: { barra: [{ ir: '/avisos', icono: 'bell', nombre: 'Avisos', punto: '#navBellBadge' }] },
-  'mi-coleccion': { crear: { sel: '#mcAlbNuevoArriba', icono: 'plus' } },
+  'mi-coleccion': { lupa: '.mc-pestania[data-pestania="buscar"]', crear: { sel: '#mcAlbNuevoArriba', icono: 'plus' } },
   mensajes: { barra: [{ sel: '.msg-nueva', icono: 'edit' }] },
 }
 // Un código QR dibujado: solo lo usa la app, así que no va en js/icons.js.
@@ -34,7 +34,7 @@ const ABRE = { codigo: () => Promise.all([import('./app-codigo.js'), import('./h
 // El nombre que va en la barra donde la web pone de dónde vienes.
 // Sin prototipo: hay una página que se llama `constructor`, y un objeto normal
 // contesta con su función (el título ponía «function Object()», 1637).
-export const NOMBRES = { __proto__: null, buscar: 'Buscar', mensajes: 'Mensajes', avisos: 'Avisos', ajustes: 'Ajustes', guardados: 'Guardados' }
+export const NOMBRES = { __proto__: null, buscar: 'Buscar', mensajes: 'Mensajes', avisos: 'Avisos', ajustes: 'Ajustes', guardados: 'Guardados', noticias: 'Noticias', lanzamientos: 'Lanzamientos', novedades: 'Novedades' }
 
 // Se puede pulsar de verdad: ni escondido por la página (sin permiso) ni apagado.
 function sirve(el) {

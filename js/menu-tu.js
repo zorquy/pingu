@@ -125,6 +125,7 @@ export function pintarMenuTu(dropdown, { profile, name, estiloAvatar, inicial, n
     <nav class="tu-lista" aria-label="Más">
       ${tienda ? `<a href="${miEscaparate}">${icons.users(20)}<span>Tu perfil público</span></a>` : `${doc.documentElement.dataset.seccion ? `<button type="button" data-tu="bienvenida">${icons.compass(20)}<span>Qué hay en esta sección</span></button>` : ''}
       ${profile?.username ? `<button type="button" data-tu="invitar">${icons.gift(20)}<span>Invita a un amigo</span></button>` : ''}
+      ${doc.documentElement.classList.contains('en-app') ? `<a href="/noticias">${icons.newspaper(20)}<span>Noticias</span></a><a href="/lanzamientos">${icons.calendar(20)}<span>Lanzamientos</span></a><a href="/novedades">${icons.sparkles(20)}<span>Novedades</span></a>` : ''}
       <a href="/ajustes">${icons.settings(20)}<span>Ajustes</span></a>
       <a class="tu-apoyar" href="${KOFI}" target="_blank" rel="noopener" title="Un café en Ko-fi">${taza(20)}<span>Apoyar PokeDoc</span></a>`}
       <button type="button" class="tu-salir" id="navUserSignOut">${icons.logOut(20)}<span>Salir</span></button>

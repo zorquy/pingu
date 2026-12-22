@@ -80,7 +80,7 @@ export function resumenHtml(jugadas, { sprites = () => '', hoy = new Date() } = 
     <section class="pr-caja pr-juego pr-estrella" aria-label="Tu mazo estrella">
       <span class="pr-brillo" aria-hidden="true"></span>
       ${arteDeMazo(e, sprites)}
-      <small class="pr-kick">TU MAZO ESTRELLA</small>
+      <small class="pr-kick">Tu mazo estrella</small>
       <h3>${escapeHtml(e.nombre)}</h3>
       <div class="pr-cifras"><span><b>${e.total}</b><small>${e.total === 1 ? 'partida' : 'partidas'}</small></span><span><b>${pct(e)}</b><small>victorias</small></span><span><b>${vde(e)}</b><small>V-D-E</small></span></div>
       ${barra(e)}
