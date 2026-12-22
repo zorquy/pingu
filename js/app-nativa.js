@@ -85,6 +85,7 @@ async function recibirVuelta(url, win, ir) {
     showToast('No se ha podido entrar con Google. Prueba otra vez.', 'error')
     return true
   }
+  win.document.dispatchEvent(new win.Event('pd-con-sesion')) // la entrada (1635), si está puesta, se va
   ir(volver, true)
   return true
 }
@@ -550,6 +551,7 @@ export function montarAppDelMarco(marco, win = window) {
     for (const l of ['top', 'right', 'bottom', 'left']) m[l] = deMovil ? deMovil[l] || 0 : Math.round(parseFloat(c.getPropertyValue(`padding-${l}`)) || 0)
     marco.margenes = m
     raiz.style.setProperty('--arriba', `${m.top}px`)
+    raiz.style.setProperty('--abajo', `${m.bottom}px`)
     enCadaUna((h) => { for (const l in m) h.style.setProperty(`--sa-${l}`, `${m[l]}px`) })
   }
   medir()
@@ -558,6 +560,9 @@ export function montarAppDelMarco(marco, win = window) {
 
   const app = plugin('App', win)
   app?.addListener?.('backButton', () => {
+    // «Guarda tus cartas» (1635) se cierra; la primera entrada no lleva a ningún sitio atrás.
+    const capa = doc.querySelector('.en:not(.en-se-va)')
+    if (capa) { if (capa.classList.contains('en-primera')) app.minimizeApp?.(); else capa.querySelector('[data-en="no"]')?.click(); return }
     const t = marco.tarjeta
     try { if (cerrarLoAbierto(t.f.contentDocument)) return } catch {}
     if (marco.volver() === false) (app.minimizeApp ? app.minimizeApp() : app.exitApp())
@@ -572,6 +577,20 @@ export function montarAppDelMarco(marco, win = window) {
   // app-movimiento.js, con la pantalla de debajo a la vista.
   plugin('PokeDoc', win)?.gestoDeVolver?.({ activo: false })?.catch?.(() => {})
   montarActualizaciones(win)
+  void import('./app-cerrojo.js').then((m) => m.montarCerrojoDelMarco(marco, win)).catch(() => {})
+  void import('./app-recordatorios.js').then((m) => m.montarToqueDeAviso(marco, win)).catch(() => {})
+  // Una foto que llega de otra app (1635): el escáner la lee en vez de encender la cámara.
+  const pd = plugin('PokeDoc', win)
+  pd?.addListener?.('compartida', async () => {
+    const r = await pd.compartida?.().catch(() => null)
+    if (!r?.imagen) return
+    marco.pedidoDeEscaner = { foto: r.imagen }
+    let conCuenta = false
+    try { conCuenta = Object.keys(win.localStorage).some((k) => /^sb-.*-auth-token$/.test(k)) } catch {}
+    await marco.cuandoLista(marco.tarjeta)
+    doc.querySelector('.en')?.remove()
+    marco.abrir(conCuenta ? '/mi-coleccion?escanear=1' : '/cartas?escanear=1')
+  })
   // Al volver al cabo de un rato: lo nuevo que se bajara y los datos de ahora.
   let fuera = 0
   doc.addEventListener('visibilitychange', () => {
@@ -607,6 +626,10 @@ export function montarApp({ win = window } = {}) {
   if (suelta) montarActualizaciones(win)
   montarSinConexion(win)
   montarMovimiento(win)
+  const candado = tarjetaDe(win)?.marco?.cerrojo
+  const conCandado = () => void import('./app-cerrojo.js').then((m) => m.montarCerrojoDeLaPagina(win)).catch(() => {})
+  if (candado?.puesto) conCandado()
+  else if (candado) win.addEventListener('pd-cerrojo', conCandado, { once: true })
   if (suelta) quitarArranque(win)
   if (plataforma(win) === 'ios') montarFotosEnIOS(win)
   // El worker de la web no pinta nada dentro de la app (y uno viejo, de cuando

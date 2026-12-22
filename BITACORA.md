@@ -4,6 +4,28 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-23 (873) — PINGU-Claude (1636 — La entrada, Ajustes, el icono, la huella y tu código (1635 y 1636))
+
+**Hecho (1635)**: la app se abre la primera vez con tres cartas y «Escanear mi primera carta»; la carta sale en grande
+con su precio y, al terminar, pide la cuenta para guardarla. Entrar y registrarse, sin caja y con botones de dedo.
+Ajustes por grupos, con «Icono de la app» (nueve, por energía), «Pedir la huella» y «Acerca de». Una foto
+compartida con PokeDoc desde otra app la lee el escáner.
+
+**Hecho (1636)**: «Tu código» en la barra de tu perfil: el QR, leer el de otra persona y ver qué os cuadra, con
+«Proponer este cambio». Avisos del propio móvil (racha, torneos, eventos con «Voy») en Ajustes › Avisos › Este móvil,
+apagados hasta que se eligen. Tres widgets de Android: la colección, la carta que más sube y el reto.
+
+**Arreglado de paso**: siete páginas (entrar, registro, contraseña, bienvenida, curso, alta de tienda y sin conexión) no
+sabían que estaban en la app: allí «Continuar con Google» iba por el camino de la web, que dentro de una app Google no
+deja. Y `--font-body` no existía: varias letras de la app desde la 1631 se quedaban en su tamaño de antes.
+
+**Ficheros**: js/app-entrada.js, app-cerrojo.js, app-ajustes.js, app-codigo.js, app-recordatorios.js y app-widgets.js
+(nuevos), app-marco.js, app-nativa.js, app-temprano.js, app-pantallas.js, ajustes.js, hoy.js, mi-coleccion/escaner-vivo.js y
+escaner-leer.js, las hojas de la app, siete .html y app-nativa/ (Android y iOS). Pruebas: 1635 y 1636.
+
+**Pendiente**: los widgets del iPhone y los avisos que manda el servidor (te escriben, te proponen) piden la cuenta de
+Apple y Firebase. Lo de iOS está escrito y con la sintaxis revisada, sin compilar (lo compila GitHub al subir).
+
 ## 2026-12-23 (872) — PINGU-Claude (1634 — Aprender, Jugar y Buscar, en modo app)
 
 **Hecho**: Aprender, Jugar y Buscar en modo app. Guías: los temas en una fila, la última en grande y solo tema y

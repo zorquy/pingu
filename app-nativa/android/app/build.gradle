@@ -7,7 +7,7 @@ android {
         applicationId "es.pokedoc.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 8
+        versionCode 9
         versionName "1.0"
         // Los móviles de verdad y el emulador. Para un APK suelto, más pequeño, solo
         // el del móvil: ./gradlew assembleDebug -Pabi=arm64-v8a
@@ -43,6 +43,8 @@ dependencies {
     // lee sin conexión y sin mandar la foto a nadie.
     implementation "com.google.mlkit:text-recognition:16.0.1"
     implementation "com.google.mlkit:text-recognition-japanese:16.0.1"
+    // El código QR de un perfil (1636).
+    implementation "com.google.zxing:core:3.5.3"
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"

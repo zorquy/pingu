@@ -149,3 +149,12 @@ export function lectorDeSeguidas({ veces = 2, huecos = 3 } = {}) {
     return clave
   }
 }
+
+// Una foto entera, no la cámara: la carta puede no llenarla. Primero se lee tal cual; si
+// no se entiende, se estira lo leído de arriba abajo, como si la primera línea fuera el
+// nombre y la última, la del número. Pura.
+export function lineasDeFoto(lineas) {
+  const ys = lineas.map((l) => l.y)
+  const [a, b] = [Math.min(...ys), Math.max(...ys)]
+  return b - a < 0.05 ? lineas : lineas.map((l) => ({ ...l, y: 0.03 + ((l.y - a) / (b - a)) * 0.92 }))
+}

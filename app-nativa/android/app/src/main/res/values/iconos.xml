@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- El fondo de cada icono por energía (1635). -->
+<resources>
+    <color name="ic_fuego_fondo">#7A2A12</color>
+    <color name="ic_agua_fondo">#0F5C9C</color>
+    <color name="ic_planta_fondo">#1F6B34</color>
+    <color name="ic_rayo_fondo">#8A6A10</color>
+    <color name="ic_psiquico_fondo">#5B2C78</color>
+    <color name="ic_lucha_fondo">#6B3A24</color>
+    <color name="ic_oscura_fondo">#1C242C</color>
+    <color name="ic_metal_fondo">#55626C</color>
+</resources>

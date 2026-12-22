@@ -31,3 +31,62 @@ html, body { height: 100%; margin: 0; overflow: hidden; background: var(--fondo)
 .tj:not(.lista) iframe { pointer-events: none; opacity: 0; }
 @keyframes tj-late { to { opacity: 0.45; } }
 @media (prefers-reduced-motion: reduce) { .tj-espera i { animation: none; } }
+
+/* ── LA ENTRADA (1635, js/app-entrada.js): la primera vez, y «Guarda tus cartas» ── */
+@font-face { font-family: 'Inter'; font-display: swap; font-weight: 100 900; src: url('/assets/fonts/inter-variable-latin.woff2') format('woff2-variations'); }
+@font-face { font-family: 'Outfit'; font-display: swap; font-weight: 100 900; src: url('/assets/fonts/outfit-variable-latin.woff2') format('woff2-variations'); }
+/* Siempre en oscuro: las cartas son la luz. */
+.en {
+  position: fixed;
+  z-index: 200;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden auto;
+  background: radial-gradient(120% 60% at 50% 24%, #274b63 0, #0b1219 72%);
+  color: #f2f6f9;
+  font-family: 'Inter', system-ui, sans-serif;
+  text-align: center;
+  animation: en-sube 0.36s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.en-primera { animation: none; }
+.en-se-va { opacity: 0; transform: scale(1.03); transition: opacity 0.28s, transform 0.3s; pointer-events: none; }
+@keyframes en-sube { from { transform: translateY(100%); } }
+.en-abanico { position: relative; flex: 1 1 260px; min-height: 230px; max-height: 470px; margin-top: calc(var(--arriba, 0px) + 28px); }
+.en-abanico img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: auto;
+  height: min(74%, 300px);
+  aspect-ratio: 245 / 342;
+  border-radius: 4.6% / 3.3%;
+  box-shadow: 0 18px 44px rgb(0 0 0 / 55%);
+  object-fit: cover;
+  transform: translate(-50%, -50%) translateX(var(--x, 0)) translateY(var(--y, 0)) rotate(var(--g, 0deg));
+}
+.en-abanico img:nth-child(1):not(:only-child) { --x: -50%; --y: 7%; --g: -13deg; }
+.en-abanico img:nth-child(2) { z-index: 1; height: min(86%, 350px); }
+.en-abanico img:nth-child(3) { --x: 50%; --y: 7%; --g: 13deg; }
+.en-abanico img:nth-child(2):last-child { --x: 34%; --g: 9deg; height: min(74%, 300px); }
+.en-abajo { display: grid; flex: none; gap: 10px; width: min(100%, 460px); margin: 0 auto; padding: 8px 24px calc(var(--abajo, 0px) + 20px); box-sizing: border-box; }
+.en :is(h1, h2) { margin: 0; outline: none; font: 700 clamp(28px, 8.6vw, 36px) / 1.12 'Outfit', sans-serif; letter-spacing: -0.4px; text-wrap: balance; }
+.en p { margin: 0 0 10px; color: #a9bac6; font-size: 16px; line-height: 1.45; text-wrap: balance; }
+.en-boton, .en-llano { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; padding: 0 20px; border: 0; border-radius: 27px; font: 700 17px/1.2 'Outfit', sans-serif; transition: transform 0.16s; }
+.en-boton:active { transform: scale(0.97); }
+.en-oro { background: #e4b44a; color: #17130a; }
+.en-blanco { background: #fff; color: #111; }
+.en-gris { background: #22303b; color: #fff; }
+.en-boton:disabled { opacity: 0.6; }
+.en-llano { min-height: 46px; background: none; color: #f2f6f9; font-size: 16px; font-weight: 600; }
+.en-flojo { margin-top: -8px; color: #a9bac6; }
+.en-edad { display: flex; align-items: center; gap: 12px; min-height: 48px; color: #c8d4dc; font-size: 14.5px; line-height: 1.35; text-align: left; }
+.en-edad input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: #e4b44a; }
+.en-edad a { color: #fff; }
+.en .en-falta { margin: 0; color: #ff9d92; font-size: 14.5px; font-weight: 600; }
+@media (prefers-reduced-motion: no-preference) {
+  .en-primera .en-abanico img { animation: en-abre 0.7s cubic-bezier(0.2, 0.9, 0.25, 1.1) 0.15s backwards; }
+  @keyframes en-abre { from { opacity: 0; transform: translate(-50%, -30%) rotate(0deg) scale(0.86); } }
+}
+@media (prefers-reduced-motion: reduce) { .en { animation: none; } }

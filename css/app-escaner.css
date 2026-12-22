@@ -263,3 +263,40 @@
 /* Al bajar, la burbuja se va y el botón ocupa su sitio. */
 html.app-bajando .app-escanear { bottom: calc(var(--seguro-abajo) + 78px); }
 html.app-teclado .app-escanear { display: none; }
+
+/* ── La carta en grande (1635): la primera que escaneas y la foto de otra app ── */
+.ev-la-foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(0.6); }
+.ev-de-foto .ev-velo, .ev-de-foto .ev-bandeja, .ev-con-grande .ev-bandeja, .ev-con-grande .ev-velo, .ev-con-grande .ev-luz { display: none; }
+.ev-con-grande .ev-video { filter: brightness(0.35) blur(3px); }
+.ev-grande {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  gap: 8px;
+  padding: 0 22px calc(var(--seguro-abajo) + 14px);
+  border-radius: 26px 26px 0 0;
+  background: #13202b;
+  text-align: center;
+}
+.ev:focus { outline: none; }
+.ev-grande[hidden] { display: none; }
+.ev-grande-foto { height: min(46vh, 400px); margin-top: min(-23vh, -120px); }
+.ev-grande-foto img { display: block; width: auto; height: 100%; margin: 0 auto; border-radius: 4.6% / 3.3%; box-shadow: 0 0 0 3px #35d07f, 0 18px 50px rgb(0 0 0 / 60%); }
+.ev-grande h2 { margin: 10px 0 0; font: 700 26px/1.15 var(--font-display, inherit); }
+.ev-grande p { margin: 0; }
+.ev-grande-sub { color: rgb(255 255 255 / 76%); font-size: 15px; }
+.ev-grande-sub b { color: #ffcf70; font-weight: 600; }
+.ev-grande-precio { display: grid; min-height: 66px; margin: 4px 0 6px !important; place-content: center; font: 700 40px/1.1 var(--font-display, inherit); }
+.ev-grande-precio small { color: rgb(255 255 255 / 76%); font: 500 14px/1.5 var(--font-body, inherit); }
+.ev-hueco { display: block; width: 130px; height: 40px; border-radius: 12px; background: rgb(255 255 255 / 12%); }
+.ev-grande-ok { display: flex; align-items: center; justify-content: center; gap: 8px; color: #6fe3a5; font-weight: 600; }
+.ev-ancho { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; border: 0; border-radius: 27px; background: var(--gold, #e4b44a); color: #17130a; font: 700 17px/1.2 var(--font-display, inherit); }
+.ev-ancho:disabled { opacity: 0.6; }
+.ev-llano { min-height: 46px; padding: 0 16px; border: 0; background: none; color: #fff; font: 600 16px/1.2 var(--font-display, inherit); }
+.ev-dos { display: flex; justify-content: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .ev-grande { animation: ev-sube 0.36s cubic-bezier(0.32, 0.72, 0, 1); }
+  @keyframes ev-sube { from { transform: translateY(100%); } }
+}

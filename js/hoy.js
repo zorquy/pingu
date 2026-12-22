@@ -438,6 +438,8 @@ export async function montarHoy(session, { doc = document } = {}) {
   // El logo, el mismo que la miniatura de la portada sin cuenta (home.js).
   const lanzamiento = sets?.[0] ? { nombre: sets[0].name || sets[0].name_en, fecha: sets[0].release_date, logo: sets[0].logo_scrydex || sets[0].logo_tcggo || '' } : null
   caja.querySelector('.hoy-rejilla').innerHTML = valorHtml(valor ?? null, { productos: productos?.unidades ? productos.total : 0 }) + fichasHtml({ retos: retos ?? null, torneo, lanzamiento, hilos: hilos ?? null, podio: podioDeHoy })
+  // En la app, los widgets y los avisos del móvil salen de esto (1636).
+  if (doc.documentElement.classList.contains('en-app')) void import('./app-widgets.js').then((m) => m.apuntarHoy({ uid, valor, extra: productos?.unidades ? Number(productos.total) || 0 : 0, retos: retos ? { hechos: retos.hechos.size } : null })).catch(() => {})
   // Lo que dice la mascota (1301): un bocadillo al lado del abanico, con lo
   // de hoy; si llega después lo que más sube (escaparate.js), se rehace.
   const decir = () => {

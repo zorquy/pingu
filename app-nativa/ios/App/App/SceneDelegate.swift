@@ -15,6 +15,8 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)
         // Abierta desde un atajo del icono (1619): la app arranca en esa página.
         if let url = urlDeAtajo(connectionOptions.shortcutItem) { ApplicationDelegateProxy.shared.lastURL = url }
+        // Abierta con una foto desde otra app (1635).
+        for c in connectionOptions.urlContexts { _ = PokeDocPlugin.recibir(c.url) }
     }
 
     // Los atajos al mantener pulsado el icono (Info.plist, UIApplicationShortcutItems):
@@ -32,7 +34,9 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
-        SceneDelegateProxy.shared.scene(scene, openURLContexts: URLContexts)
+        // Una foto no es un enlace: la guarda el plugin (1635).
+        let enlaces = URLContexts.filter { !PokeDocPlugin.recibir($0.url) }
+        if !enlaces.isEmpty { SceneDelegateProxy.shared.scene(scene, openURLContexts: enlaces) }
     }
 
     func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {

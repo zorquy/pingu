@@ -55247,6 +55247,46 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1636 — La entrada, Ajustes, el icono, la huella y tu código (1635 y 1636)
+
+**La entrada** (`js/app-entrada.js`) vive en el MARCO, encima de las tarjetas, que siguen cargando debajo. Sale una vez
+(`pd-app-entrada`), sin sesión y sin nada apuntado. La cuenta se pide después de escanear, cuando hay algo que
+guardar: lo apuntado va a `pd-coleccion-local` y al entrar sube solo (1328). La casilla de los 14 años va también aquí
+(1312).
+
+**Para qué se abre el escáner** no va en la dirección: el marco deja `pedidoDeEscaner` ({ primera } o { foto }) y
+`abrirEscanerVivo` lo recoge y lo borra. `?escanear=1` solo lo dispara, y `claveDeParte` lo quita: con él, /cartas era
+otra pantalla distinta; si la parte ya está viva, el marco le manda `pokedoc:escanear`.
+
+**La foto de otra app**: Android, `ACTION_SEND` de image/*; iPhone, «Copiar a PokeDoc» (`CFBundleDocumentTypes`). La carta
+puede no llenar la foto: si leyéndola tal cual no se entiende, `lineasDeFoto` estira lo leído de arriba abajo.
+
+**El candado** (`js/app-cerrojo.js`): `marco.cerrojo` = { puesto, abierto }. `app-temprano.js` pone `app-cerrada` antes de
+pintar. Tapa /mi-coleccion entera y difumina `.hoy-valor`. Se echa solo a los dos minutos en segundo plano; quitarlo
+también pide el dedo; si el móvil ya no tiene bloqueo, se quita, o no habría forma de abrirlo. No cifra nada: es para que nadie
+mire por encima, y así se dice en Ajustes («Para ver lo que vale tu colección»).
+
+**El icono**: Android no deja cambiar el icono de una actividad, así que quien está en el cajón es un `activity-alias` por
+icono (`.Icono_<n>`) y se enciende uno y se apaga el resto. En el iPhone, `CFBundleAlternateIcons`. El icono de la pantalla
+de inicio puede irse UNA vez al actualizar desde el APK 7 o anterior (apuntaba a la actividad).
+
+**Tu código** (`js/app-codigo.js`): el QR es pokedoc.es/usuario/<tú>, para que valga con la cámara de cualquiera. Lo lee ZXing
+(medio mega y sin librerías nativas, que es lo que pesa) en Android y Vision en el iPhone. `usuarioDelCodigo` solo acepta
+direcciones de pokedoc.es. El cruce es el de `js/cruce-persona.js`.
+
+**Los avisos del móvil** (`js/app-recordatorios.js`): locales, sin servidor. Cada vez que Inicio se pinta se cancelan todos
+y se ponen los de ahora; por eso el de la racha es siempre «mañana a las 20:30». El permiso se pide al
+encender el primero, nunca al abrir la app. Al cerrar sesión, `olvidar` los quita y vacía los widgets.
+
+**Los widgets** (`Widgets.java`, `js/app-widgets.js`): no piden nada por su cuenta; enseñan lo último que les dejó Inicio. Con
+el ojo tapado o el candado puesto no llevan ni la cifra ni la línea. Tres clases sueltas (`WidgetsReto`…): el
+manifiesto las nombraba como internas (`Widgets$Reto`), que compila igual y se cierra al ponerlo; lo mira la prueba 1636.
+
+**El emulador de aquí no sirve para verla**: su vista web es la 95 (2021) y el proceso que pinta se cae solo a los 20
+segundos, igual con la versión 6 que con la 9 (mismo punto de `libwebviewchromium.so`). Sirve para saber que instala, arranca
+y registra los widgets y lo de compartir. `apk.sh` borra antes el empaquetado de la vez anterior: sin eso el APK
+arrastraba 9 MB de huecos.
+
 ## Tanda 1634 — Aprender, Jugar y Buscar, en modo app
 
 - `PANTALLAS.guia.barra[0].sigue`: la copia sigue el nombre y el estado del original (Guardar / Quitar).

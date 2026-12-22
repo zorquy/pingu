@@ -705,3 +705,10 @@
   cambia. Al tocar una página: si le pones un botón de crear o de cabecera, apúntalo en `PANTALLAS`
   (el de la app PULSA el de la página, no repite lo que hace); una página nueva que se lea o se juegue
   entera va a `app-completa` (app-temprano.js); y si es tuya (Avisos, Ajustes), a `NOMBRES`.
+  (15, 1635) UNA PÁGINA NUEVA LLEVA EN EL HEAD el guion que mira `PokeDocApp` (cópialo de index.html): sin él no
+  sabe que está en la app, no tiene el puente al móvil y «atrás» no va. Faltaba en siete, y en /auth Google no
+  dejaba entrar. Lo vigila la prueba 1635. (16) Lo que solo existe en el móvil (huella, icono, avisos, widgets,
+  QR) se escribe en los dos lados —`PokeDocPlugin.java` y `.swift`, con el mismo nombre y la misma respuesta— y
+  en js/app-*.js; si en uno no se puede aún, contesta vacío. (17, 1636) Un permiso (cámara, avisos) se pide al usar
+  lo que lo necesita, nunca al abrir. Y una clase que nombra el manifiesto se comprueba a mano: compila
+  aunque no exista.

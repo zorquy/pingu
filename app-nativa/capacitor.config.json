@@ -28,6 +28,10 @@
     },
     "Keyboard": {
       "resize": "native"
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_aviso",
+      "iconColor": "#E4B44A"
     }
   },
   "appendUserAgent": "PokeDocApp/1.0"

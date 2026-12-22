@@ -36,6 +36,7 @@ export function seccionDeLaRaiz(url, secciones, origen = 'https://pokedoc.es') {
 // La misma pantalla escrita de dos maneras (/foro y /foro.html) es una.
 export function claveDeParte(url, origen = 'https://pokedoc.es') {
   const u = new URL(url, origen)
+  u.searchParams.delete('escanear') // pide algo, no es otra pantalla (1635)
   return claveDePagina(u.href, origen) + u.search
 }
 // Lo que se ha hecho en una pantalla y deja viejas a las demás. Las funciones de la
@@ -258,7 +259,14 @@ export class Marco {
     if (this.reiniciarAlAbrir) return this.reiniciar(destino)
     if (forma === 'pestana') return this.irA(nombre)
     const raiz = seccionDeLaRaiz(u.href, this.secciones, this.win.location.origin)
-    if (raiz) return this.irA(raiz, destino)
+    if (raiz) {
+      // Una parte que ya está viva no vuelve a cargar: lo que pide la dirección (abrir el
+      // escáner desde un atajo, la entrada o una foto) se le dice (1635).
+      const viva = u.searchParams.has('escanear') && this.pestana(raiz).raices.get(claveDeParte(destino))
+      this.irA(raiz, destino)
+      if (viva) void this.cuandoLista(viva).then(() => viva.f.contentDocument.dispatchEvent(new viva.f.contentWindow.Event('pokedoc:escanear', { cancelable: true })))
+      return
+    }
     // Dos toques seguidos no abren dos veces lo mismo.
     if (this.ultimaAbierta?.destino === destino && Date.now() - this.ultimaAbierta.en < 700) return
     this.ultimaAbierta = { destino, en: Date.now() }
@@ -455,7 +463,14 @@ async function arrancar(win) {
   // barra de arriba nacería debajo de la hora y bajaría de golpe.
   const pedir = win.Capacitor?.getPlatform?.() === 'android' && win.Capacitor.Plugins?.PokeDoc?.margenes
   if (pedir) marco.margenes = await Promise.race([pedir().catch(() => null), new Promise((ok) => win.setTimeout(ok, 250, null))])
+  // El candado (1635, js/app-cerrojo.js): las páginas lo miran antes de pintar.
+  try { marco.cerrojo = { puesto: win.localStorage.getItem('pd-app-cerrojo') === '1', abierto: false } } catch {}
+  marco.pedirCuenta = (que) => import('./app-entrada.js').then((m) => m.pedirCuentaParaGuardar(marco, que, win)).catch(() => {})
   marco.empezar('/')
+  // La primera vez y sin cuenta, la entrada encima mientras Inicio carga (1635).
+  let vista = '1'
+  try { vista = win.localStorage.getItem('pd-app-entrada') } catch {}
+  if (!vista) void import('./app-entrada.js').then((m) => m.montarEntrada(marco, win)).catch(() => {})
   // Lo que no hace falta para la primera pantalla, después.
   const app = await import('./app-nativa.js')
   app.montarAppDelMarco(marco, win)
@@ -463,7 +478,10 @@ async function arrancar(win) {
   // mismo origen, también a esta.
   const quien = (v) => { try { return JSON.parse(v)?.user?.id || null } catch { return null } }
   win.addEventListener('storage', (e) => {
-    if (e.key && /^sb-.*-auth-token$/.test(e.key) && quien(e.oldValue) !== quien(e.newValue)) marco.cambioDeCuenta()
+    if (e.key && /^sb-.*-auth-token$/.test(e.key) && quien(e.oldValue) !== quien(e.newValue)) {
+      if (!quien(e.newValue)) void import('./app-recordatorios.js').then((m) => m.olvidar(win)).catch(() => {})
+      marco.cambioDeCuenta()
+    }
   })
 }
 if (typeof document !== 'undefined' && document.documentElement.classList.contains('marco')) void arrancar(window)

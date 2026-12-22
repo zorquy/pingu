@@ -11,6 +11,7 @@ import { MONEDAS, LLAVE_MONEDA, monedaElegida, cambioGuardado, enMoneda } from '
 import { preferenciaMascota, guardarPreferenciaMascota } from './mascota.js'
 import { esqueletoFilas } from './html.js'
 
+const EN_APP = document.documentElement.classList.contains('en-app')
 const APARTADOS = [
   { id: 'avisos', nombre: 'Avisos', sub: 'Campanita, correo y push', icono: 'bell' },
   { id: 'cuenta', nombre: 'Cuenta', sub: 'Correo, contraseña, cumpleaños, Play! Pokémon', icono: 'user' },
@@ -23,8 +24,12 @@ const APARTADOS = [
   { id: 'instalar', nombre: 'Instalar PokeDoc', sub: 'Como una app, en el móvil o el ordenador', icono: 'home' },
   { id: 'invitar', nombre: 'Invitar a un amigo', sub: 'Tu enlace de invitación', icono: 'users' },
   { id: 'borrar', nombre: 'Borrar mi cuenta', sub: '', icono: 'trash', peligro: true },
-// «Instalar» no pinta nada dentro de la app (1631).
-].filter((a) => a.id !== 'instalar' || !document.documentElement.classList.contains('en-app'))
+// En la app (1635, js/app-ajustes.js): sin «Instalar», con el icono y lo de PokeDoc.
+].filter((a) => a.id !== 'instalar' || !EN_APP).concat(EN_APP ? [
+  { id: 'icono', nombre: 'Icono de la app', sub: '', icono: 'image' },
+  { id: 'acerca', nombre: 'Acerca de PokeDoc', sub: '', icono: 'info' },
+] : [])
+let deLaApp = null
 
 let session = null
 let perfil = null
@@ -52,9 +57,9 @@ function avisosHtml() {
     <p>De qué te avisamos y por dónde. Se guarda al tocar cada uno.</p>
     <div class="aj-push-pc" id="ajAvisosPush"></div>
     <div class="seg aj-canales" role="tablist" aria-label="Canal">
-      <button type="button" class="seg-btn" data-canal="campanita" aria-pressed="true">${icons.bell(16)} En la campanita</button>
-      <button type="button" class="seg-btn" data-canal="correo" aria-pressed="false">${icons.mail(16)} Por correo</button>
-      <button type="button" class="seg-btn" data-canal="push" aria-pressed="false">${icons.zap(16)} Push</button>
+      <button type="button" class="seg-btn" data-canal="campanita" aria-pressed="true">${icons.bell(16)} ${EN_APP ? 'Campanita' : 'En la campanita'}</button>
+      <button type="button" class="seg-btn" data-canal="correo" aria-pressed="false">${icons.mail(16)} ${EN_APP ? 'Correo' : 'Por correo'}</button>
+      <button type="button" class="seg-btn" data-canal="push" aria-pressed="false">${icons.zap(16)} ${EN_APP ? 'Este móvil' : 'Push'}</button>
     </div>
     <div id="ajCanal"></div>`
 }
@@ -165,6 +170,7 @@ function montarAvisos(panel) {
 }
 
 async function pintarPush(caja) {
+  if (deLaApp) return deLaApp.montarRecordatorios(caja, session.user.id)
   caja.innerHTML = `<p class="aj-nota">Los avisos de la campanita, en el escritorio o el móvil aunque PokeDoc esté cerrado. Se activa POR dispositivo: este interruptor manda solo en el navegador donde lo toques.</p><div class="aj-filas" id="ajPushZona"><p class="subtext">Comprobando este navegador…</p></div>`
   const zona = caja.querySelector('#ajPushZona')
   try {
@@ -686,9 +692,12 @@ const SECCIONES = {
   instalar: [() => `<h2>Instalar PokeDoc</h2>${esqueletoFilas(3)}`, (panel) => import('./ajustes-instalar.js').then((m) => { panel.innerHTML = m.instalarHtml(); m.montarInstalarEnAjustes(panel) }).catch(() => { panel.innerHTML = '<h2>Instalar PokeDoc</h2><p class="aj-nota">No se ha podido cargar. Recarga la página.</p>' })],
   invitar: [invitarHtml, montarInvitar],
   borrar: [borrarHtml, montarBorrar],
+  icono: [() => `<h2>Icono de la app</h2>`, (panel) => deLaApp?.montarIcono(panel)],
+  acerca: [() => `<h2>Acerca de PokeDoc</h2>`, (panel) => deLaApp?.montarAcerca(panel)],
 }
 
 function pintarLista(actual) {
+  if (deLaApp) return deLaApp.pintarGrupos(document.getElementById('ajLista'), { apartados: APARTADOS, perfil, actual })
   document.getElementById('ajLista').innerHTML = APARTADOS.map(
     (a) => `<a href="/ajustes?ver=${a.id}" data-ver="${a.id}"${a.peligro ? ' class="aj-peligro"' : ''}${a.id === actual ? ' aria-current="page"' : ''}>${icons[a.icono]?.(18) || ''}<span class="aj-texto">${escapeHtml(a.nombre)}${a.sub ? `<span class="aj-sub">${escapeHtml(a.sub)}</span>` : ''}</span></a>`
   ).join('')
@@ -721,6 +730,7 @@ async function init() {
   if (!session) return
   const { data } = await supabase.from('user_profiles').select('*').eq('id', session.user.id).single()
   perfil = data
+  if (EN_APP) deLaApp = await import('./app-ajustes.js').catch(() => null)
   pintar()
   document.addEventListener('click', (e) => {
     const a = e.target.closest('#ajLista a[data-ver], #ajMigas a[href="/ajustes"]')

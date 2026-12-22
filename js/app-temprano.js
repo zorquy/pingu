@@ -177,6 +177,8 @@
     var doc = win.document
     var raiz = doc.documentElement
     raiz.classList.add('en-marco')
+    // Con el candado echado (1635) lo que vale tu colección no se ve ni un instante.
+    if (marco.cerrojo && marco.cerrojo.puesto && !marco.cerrojo.abierto) raiz.classList.add('app-cerrada')
     // Los márgenes de la hora y de la rayita: dentro de un iframe valen siempre 0.
     var margenes = marco.margenes || {}
     for (var lado in margenes) raiz.style.setProperty('--sa-' + lado, margenes[lado] + 'px')

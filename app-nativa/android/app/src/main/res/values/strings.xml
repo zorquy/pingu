@@ -8,4 +8,8 @@
     <string name="atajo_reto">Reto de hoy</string>
     <string name="atajo_escanear">Escanear</string>
     <string name="atajo_buscar">Buscar</string>
+    <string name="compartir_foto">Qué carta es</string>
+    <string name="widget_coleccion">Tu colección</string>
+    <string name="widget_carta">La que más sube</string>
+    <string name="widget_reto">El reto de hoy</string>
 </resources>

@@ -14,6 +14,22 @@
 		504EC30D1FED79650016851F /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 504EC30B1FED79650016851F /* Main.storyboard */; };
 		504EC30F1FED79650016851F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 504EC30E1FED79650016851F /* Assets.xcassets */; };
 		A1F626B12FE9A0020072D4E8 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A1F626B02FE9A0020072D4E8 /* PrivacyInfo.xcprivacy */; };
+		A1F636012FE9A0020072D4E8 /* Icono-fuego@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = A1F635012FE9A0020072D4E8 /* Icono-fuego@2x.png */; };
+		A1F636022FE9A0020072D4E8 /* Icono-fuego@3x.png in Resources */ = {isa = PBXBuildFile; fileRef = A1F635022FE9A0020072D4E8 /* Icono-fuego@3x.png */; };
+		A1F636032FE9A0020072D4E8 /* Icono-agua@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = A1F635032FE9A0020072D4E8 /* Icono-agua@2x.png */; };
+		A1F636042FE9A0020072D4E8 /* Icono-agua@3x.png in Resources */ = {isa = PBXBuildFile; fileRef = A1F635042FE9A0020072D4E8 /* Icono-agua@3x.png */; };
+		A1F636052FE9A0020072D4E8 /* Icono-planta@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = A1F635052FE9A0020072D4E8 /* Icono-planta@2x.png */; };
+		A1F636062FE9A0020072D4E8 /* Icono-planta@3x.png in Resources */ = {isa = PBXBuildFile; fileRef = A1F635062FE9A0020072D4E8 /* Icono-planta@3x.png */; };
+		A1F636072FE9A0020072D4E8 /* Icono-rayo@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = A1F635072FE9A0020072D4E8 /* Icono-rayo@2x.png */; };
+		A1F636082FE9A0020072D4E8 /* Icono-rayo@3x.png in Resources */ = {isa = PBXBuildFile; fileRef = A1F635082FE9A0020072D4E8 /* Icono-rayo@3x.png */; };
+		A1F636092FE9A0020072D4E8 /* Icono-psiquico@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = A1F635092FE9A0020072D4E8 /* Icono-psiquico@2x.png */; };
+		A1F6360A2FE9A0020072D4E8 /* Icono-psiquico@3x.png in Resources */ = {isa = PBXBuildFile; fileRef = A1F6350A2FE9A0020072D4E8 /* Icono-psiquico@3x.png */; };
+		A1F6360B2FE9A0020072D4E8 /* Icono-lucha@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = A1F6350B2FE9A0020072D4E8 /* Icono-lucha@2x.png */; };
+		A1F6360C2FE9A0020072D4E8 /* Icono-lucha@3x.png in Resources */ = {isa = PBXBuildFile; fileRef = A1F6350C2FE9A0020072D4E8 /* Icono-lucha@3x.png */; };
+		A1F6360D2FE9A0020072D4E8 /* Icono-oscura@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = A1F6350D2FE9A0020072D4E8 /* Icono-oscura@2x.png */; };
+		A1F6360E2FE9A0020072D4E8 /* Icono-oscura@3x.png in Resources */ = {isa = PBXBuildFile; fileRef = A1F6350E2FE9A0020072D4E8 /* Icono-oscura@3x.png */; };
+		A1F6360F2FE9A0020072D4E8 /* Icono-metal@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = A1F6350F2FE9A0020072D4E8 /* Icono-metal@2x.png */; };
+		A1F636102FE9A0020072D4E8 /* Icono-metal@3x.png in Resources */ = {isa = PBXBuildFile; fileRef = A1F635102FE9A0020072D4E8 /* Icono-metal@3x.png */; };
 		504EC3121FED79650016851F /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 504EC3101FED79650016851F /* LaunchScreen.storyboard */; };
 		50B271D11FEDC1A000F3C39B /* public in Resources */ = {isa = PBXBuildFile; fileRef = 50B271D01FEDC1A000F3C39B /* public */; };
 		9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9582B6822FE993A50072D4E8 /* SceneDelegate.swift */; };
@@ -30,6 +46,22 @@
 		504EC30C1FED79650016851F /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Main.storyboard; sourceTree = "<group>"; };
 		504EC30E1FED79650016851F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A1F626B02FE9A0020072D4E8 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		A1F635012FE9A0020072D4E8 /* Icono-fuego@2x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = "Icono-fuego@2x.png"; path = "Iconos/Icono-fuego@2x.png"; sourceTree = "<group>"; };
+		A1F635022FE9A0020072D4E8 /* Icono-fuego@3x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = "Icono-fuego@3x.png"; path = "Iconos/Icono-fuego@3x.png"; sourceTree = "<group>"; };
+		A1F635032FE9A0020072D4E8 /* Icono-agua@2x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = "Icono-agua@2x.png"; path = "Iconos/Icono-agua@2x.png"; sourceTree = "<group>"; };
+		A1F635042FE9A0020072D4E8 /* Icono-agua@3x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = "Icono-agua@3x.png"; path = "Iconos/Icono-agua@3x.png"; sourceTree = "<group>"; };
+		A1F635052FE9A0020072D4E8 /* Icono-planta@2x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = "Icono-planta@2x.png"; path = "Iconos/Icono-planta@2x.png"; sourceTree = "<group>"; };
+		A1F635062FE9A0020072D4E8 /* Icono-planta@3x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = "Icono-planta@3x.png"; path = "Iconos/Icono-planta@3x.png"; sourceTree = "<group>"; };
+		A1F635072FE9A0020072D4E8 /* Icono-rayo@2x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = "Icono-rayo@2x.png"; path = "Iconos/Icono-rayo@2x.png"; sourceTree = "<group>"; };
+		A1F635082FE9A0020072D4E8 /* Icono-rayo@3x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = "Icono-rayo@3x.png"; path = "Iconos/Icono-rayo@3x.png"; sourceTree = "<group>"; };
+		A1F635092FE9A0020072D4E8 /* Icono-psiquico@2x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = "Icono-psiquico@2x.png"; path = "Iconos/Icono-psiquico@2x.png"; sourceTree = "<group>"; };
+		A1F6350A2FE9A0020072D4E8 /* Icono-psiquico@3x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = "Icono-psiquico@3x.png"; path = "Iconos/Icono-psiquico@3x.png"; sourceTree = "<group>"; };
+		A1F6350B2FE9A0020072D4E8 /* Icono-lucha@2x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = "Icono-lucha@2x.png"; path = "Iconos/Icono-lucha@2x.png"; sourceTree = "<group>"; };
+		A1F6350C2FE9A0020072D4E8 /* Icono-lucha@3x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = "Icono-lucha@3x.png"; path = "Iconos/Icono-lucha@3x.png"; sourceTree = "<group>"; };
+		A1F6350D2FE9A0020072D4E8 /* Icono-oscura@2x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = "Icono-oscura@2x.png"; path = "Iconos/Icono-oscura@2x.png"; sourceTree = "<group>"; };
+		A1F6350E2FE9A0020072D4E8 /* Icono-oscura@3x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = "Icono-oscura@3x.png"; path = "Iconos/Icono-oscura@3x.png"; sourceTree = "<group>"; };
+		A1F6350F2FE9A0020072D4E8 /* Icono-metal@2x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = "Icono-metal@2x.png"; path = "Iconos/Icono-metal@2x.png"; sourceTree = "<group>"; };
+		A1F635102FE9A0020072D4E8 /* Icono-metal@3x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = "Icono-metal@3x.png"; path = "Iconos/Icono-metal@3x.png"; sourceTree = "<group>"; };
 		504EC3111FED79650016851F /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		504EC3131FED79650016851F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		50B271D01FEDC1A000F3C39B /* public */ = {isa = PBXFileReference; lastKnownFileType = folder; path = public; sourceTree = "<group>"; };
@@ -81,6 +113,22 @@
 				504EC30B1FED79650016851F /* Main.storyboard */,
 				504EC30E1FED79650016851F /* Assets.xcassets */,
 				A1F626B02FE9A0020072D4E8 /* PrivacyInfo.xcprivacy */,
+				A1F635012FE9A0020072D4E8 /* Icono-fuego@2x.png */,
+				A1F635022FE9A0020072D4E8 /* Icono-fuego@3x.png */,
+				A1F635032FE9A0020072D4E8 /* Icono-agua@2x.png */,
+				A1F635042FE9A0020072D4E8 /* Icono-agua@3x.png */,
+				A1F635052FE9A0020072D4E8 /* Icono-planta@2x.png */,
+				A1F635062FE9A0020072D4E8 /* Icono-planta@3x.png */,
+				A1F635072FE9A0020072D4E8 /* Icono-rayo@2x.png */,
+				A1F635082FE9A0020072D4E8 /* Icono-rayo@3x.png */,
+				A1F635092FE9A0020072D4E8 /* Icono-psiquico@2x.png */,
+				A1F6350A2FE9A0020072D4E8 /* Icono-psiquico@3x.png */,
+				A1F6350B2FE9A0020072D4E8 /* Icono-lucha@2x.png */,
+				A1F6350C2FE9A0020072D4E8 /* Icono-lucha@3x.png */,
+				A1F6350D2FE9A0020072D4E8 /* Icono-oscura@2x.png */,
+				A1F6350E2FE9A0020072D4E8 /* Icono-oscura@3x.png */,
+				A1F6350F2FE9A0020072D4E8 /* Icono-metal@2x.png */,
+				A1F635102FE9A0020072D4E8 /* Icono-metal@3x.png */,
 				504EC3101FED79650016851F /* LaunchScreen.storyboard */,
 				504EC3131FED79650016851F /* Info.plist */,
 				2FAD9762203C412B000D30F8 /* config.xml */,
@@ -158,6 +206,22 @@
 				50B271D11FEDC1A000F3C39B /* public in Resources */,
 				504EC30F1FED79650016851F /* Assets.xcassets in Resources */,
 				A1F626B12FE9A0020072D4E8 /* PrivacyInfo.xcprivacy in Resources */,
+				A1F636012FE9A0020072D4E8 /* Icono-fuego@2x.png in Resources */,
+				A1F636022FE9A0020072D4E8 /* Icono-fuego@3x.png in Resources */,
+				A1F636032FE9A0020072D4E8 /* Icono-agua@2x.png in Resources */,
+				A1F636042FE9A0020072D4E8 /* Icono-agua@3x.png in Resources */,
+				A1F636052FE9A0020072D4E8 /* Icono-planta@2x.png in Resources */,
+				A1F636062FE9A0020072D4E8 /* Icono-planta@3x.png in Resources */,
+				A1F636072FE9A0020072D4E8 /* Icono-rayo@2x.png in Resources */,
+				A1F636082FE9A0020072D4E8 /* Icono-rayo@3x.png in Resources */,
+				A1F636092FE9A0020072D4E8 /* Icono-psiquico@2x.png in Resources */,
+				A1F6360A2FE9A0020072D4E8 /* Icono-psiquico@3x.png in Resources */,
+				A1F6360B2FE9A0020072D4E8 /* Icono-lucha@2x.png in Resources */,
+				A1F6360C2FE9A0020072D4E8 /* Icono-lucha@3x.png in Resources */,
+				A1F6360D2FE9A0020072D4E8 /* Icono-oscura@2x.png in Resources */,
+				A1F6360E2FE9A0020072D4E8 /* Icono-oscura@3x.png in Resources */,
+				A1F6360F2FE9A0020072D4E8 /* Icono-metal@2x.png in Resources */,
+				A1F636102FE9A0020072D4E8 /* Icono-metal@3x.png in Resources */,
 				50379B232058CBB4000EE86E /* capacitor.config.json in Resources */,
 				504EC30D1FED79650016851F /* Main.storyboard in Resources */,
 				2FAD9763203C412B000D30F8 /* config.xml in Resources */,

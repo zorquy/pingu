@@ -92,6 +92,44 @@
 	<!-- Solo HTTPS: exento del papeleo de cifrado de la App Store. -->
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<!-- El icono por energía (1635): PokeDocPlugin.ponerIcono. -->
+	<key>CFBundleIcons</key>
+	<dict>
+		<key>CFBundlePrimaryIcon</key>
+		<dict><key>CFBundleIconName</key><string>AppIcon</string></dict>
+		<key>CFBundleAlternateIcons</key>
+		<dict>
+			<key>Icono-fuego</key>
+			<dict><key>CFBundleIconFiles</key><array><string>Icono-fuego</string></array></dict>
+			<key>Icono-agua</key>
+			<dict><key>CFBundleIconFiles</key><array><string>Icono-agua</string></array></dict>
+			<key>Icono-planta</key>
+			<dict><key>CFBundleIconFiles</key><array><string>Icono-planta</string></array></dict>
+			<key>Icono-rayo</key>
+			<dict><key>CFBundleIconFiles</key><array><string>Icono-rayo</string></array></dict>
+			<key>Icono-psiquico</key>
+			<dict><key>CFBundleIconFiles</key><array><string>Icono-psiquico</string></array></dict>
+			<key>Icono-lucha</key>
+			<dict><key>CFBundleIconFiles</key><array><string>Icono-lucha</string></array></dict>
+			<key>Icono-oscura</key>
+			<dict><key>CFBundleIconFiles</key><array><string>Icono-oscura</string></array></dict>
+			<key>Icono-metal</key>
+			<dict><key>CFBundleIconFiles</key><array><string>Icono-metal</string></array></dict>
+		</dict>
+	</dict>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Para que solo tú veas lo que vale tu colección.</string>
+	<!-- Una foto desde otra app: «Copiar a PokeDoc» (1635). -->
+	<key>CFBundleDocumentTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeName</key><string>Foto</string>
+			<key>LSHandlerRank</key><string>Alternate</string>
+			<key>LSItemContentTypes</key><array><string>public.image</string></array>
+		</dict>
+	</array>
+	<key>LSSupportsOpeningDocumentsInPlace</key>
+	<false/>
 	<key>NSCameraUsageDescription</key>
 	<string>PokeDoc usa la cámara para escanear tus cartas y añadirlas a tu colección. Las fotos no salen de tu iPhone.</string>
 	<key>UISupportedInterfaceOrientations</key>

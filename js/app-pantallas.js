@@ -22,11 +22,14 @@ export const PANTALLAS = {
   mazos: { crear: { sel: '.mz-cabecera a.btn-primary', icono: 'plus' }, barra: [{ sel: '#mzImportar', icono: 'upload' }] },
   torneos: { crear: { sel: '#btnNuevoTorneo', icono: 'plus' }, barra: [{ alterna: 'app-filtros', icono: 'moreHorizontal', nombre: 'Filtrar los torneos' }] },
   avisos: { barra: [{ alterna: 'app-filtros', icono: 'moreHorizontal', nombre: 'Filtrar los avisos' }, { sel: '#avLeerTodo', texto: 'Leído todo' }] },
-  perfil: { barra: [{ ir: '/ajustes', icono: 'settings', nombre: 'Ajustes' }], fuera: '#btnCompartirPerfil' },
+  perfil: { barra: [{ abre: 'codigo', icono: 'qr', nombre: 'Tu código' }, { ir: '/ajustes', icono: 'settings', nombre: 'Ajustes' }], fuera: '#btnCompartirPerfil' },
   index: { barra: [{ ir: '/avisos', icono: 'bell', nombre: 'Avisos', punto: '#navBellBadge' }] },
   'mi-coleccion': { crear: { sel: '#mcAlbNuevoArriba', icono: 'plus' } },
   mensajes: { barra: [{ sel: '.msg-nueva', icono: 'edit' }] },
 }
+// Un código QR dibujado: solo lo usa la app, así que no va en js/icons.js.
+const ICONO_QR = (t) => `<svg width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3M21 14v.01M14 21h.01M21 17v4h-4"/></svg>`
+const ABRE = { codigo: () => Promise.all([import('./app-codigo.js'), import('./hoja.js').then((h) => h.hojaInyectada('css/app-codigo.css'))]).then(([m]) => m.abrirMiCodigo()).catch(() => {}) }
 // El nombre que va en la barra donde la web pone de dónde vienes.
 export const NOMBRES = { buscar: 'Buscar', mensajes: 'Mensajes', avisos: 'Avisos', ajustes: 'Ajustes', guardados: 'Guardados' }
 
@@ -69,6 +72,19 @@ export function montarPantalla(win) {
         if (abre && d.campo) doc.querySelector(d.campo)?.focus()
       })
       puestos.set(d.alterna, b)
+      inner.insertBefore(b, inner.querySelector(':scope > .bm-pastilla') || derecha)
+      return
+    }
+    // Uno que abre algo que solo existe en la app (tu código, 1636).
+    if (d.abre) {
+      if (puestos.has(d.abre) || !inner || !derecha) return
+      const b = doc.createElement('button')
+      b.type = 'button'
+      b.className = clase
+      b.setAttribute('aria-label', d.nombre)
+      b.innerHTML = ICONO_QR(22)
+      b.addEventListener('click', () => void ABRE[d.abre]())
+      puestos.set(d.abre, b)
       inner.insertBefore(b, inner.querySelector(':scope > .bm-pastilla') || derecha)
       return
     }
@@ -141,7 +157,8 @@ export function montarPantalla(win) {
     if (!n && c.dataset.nombre && !NOMBRES[clave]) { delete c.dataset.nombre; c.classList.remove('app-nombrada') }
     if (n && c.dataset.nombre !== n) { c.dataset.nombre = n; c.classList.add('app-nombrada') }
     // «Compartir» unos ajustes o tus mensajes no es nada.
-    if (NOMBRES[clave]) ponerClase(raiz, 'app-sin-compartir')
+    // (tu perfil se comparte desde tu código, 1636)
+    if (NOMBRES[clave] || clave === 'perfil') ponerClase(raiz, 'app-sin-compartir')
     if (n && clave !== 'usuario') for (const h of doc.querySelectorAll('main h1')) ponerClase(h, 'app-h1-repetido', repiteElTitulo(h.textContent, n))
   }
   // Una expansión abierta (1632): su nombre, la lupa y los tres puntos en la barra.

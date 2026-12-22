@@ -11,9 +11,9 @@ import { hojaInyectada } from '../hoja.js'
 import { atributosDeEscaneo, cadenaDeEscaneo } from '../escaneo-carta.js'
 import { banderaHtml } from '../precio-vista.js'
 import { nombreDeSet } from '../catalogo-series.js'
-import { ESTADO_POR_DEFECTO } from '../cardmarket.js'
+import { ESTADO_POR_DEFECTO, precioParaIdioma, euros } from '../cardmarket.js'
 import { marcoEnElVideo } from './escaner.js'
-import { entenderLineas, elegir, formasDeNumero, lectorDeSeguidas } from './escaner-leer.js'
+import { entenderLineas, elegir, formasDeNumero, lectorDeSeguidas, lineasDeFoto } from './escaner-leer.js'
 import * as datos from './datos.js'
 import { comoDeshacer } from './deshacer.js'
 
@@ -56,12 +56,18 @@ let camara = null
 let viva = false
 let filas = []
 let otroMercado = false
+// LA PRIMERA CARTA y LA FOTO DE OTRA APP (1635): la carta sale en grande con su precio,
+// de una en una, en vez de en la bandeja. `foto`: el base64 que se lee en vez de la cámara.
+let primera = false
+let foto = null
+let grande = null
 
 function montar() {
   caja = document.createElement('dialog')
   caja.className = 'ev'
   caja.setAttribute('aria-label', 'Escanear cartas')
   caja.setAttribute('data-sin-arrastre', '')
+  caja.tabIndex = -1
   caja.innerHTML = `
     <video class="ev-video" playsinline muted></video>
     <div class="ev-velo" aria-hidden="true"><div class="ev-marco"><i></i><i></i><i></i><i></i><b></b></div></div>
@@ -77,7 +83,8 @@ function montar() {
       </div>
       <ol class="ev-lista"></ol>
       <button type="button" class="btn-primary ev-todas" data-ev="todas" hidden></button>
-    </section>`
+    </section>
+    <section class="ev-grande" aria-live="polite" hidden></section>`
   document.body.append(caja)
   caja.querySelector('.ev-solas input').checked = leerLocal(CLAVE_SOLAS) === '1'
   caja.querySelector('.ev-solas input').addEventListener('change', (e) => { try { localStorage.setItem(CLAVE_SOLAS, e.target.checked ? '1' : '0') } catch {} })
@@ -87,7 +94,7 @@ function montar() {
     // Con la app en segundo plano la cámara se para sola: al volver, otra vez.
     if (!caja.open) return
     if (document.hidden) apagarCamara()
-    else void encender()
+    else if (!foto) void encender()
   })
 }
 
@@ -108,6 +115,14 @@ function apagarCamara() {
 function parar() {
   apagarCamara()
   caja.querySelector('.ev-luz').setAttribute('aria-pressed', 'false')
+  const hechas = filas.filter((f) => f.hecha)
+  quitarFoto()
+  verGrande(null)
+  // Sin cuenta: ahora que hay algo que guardar, se pide (la pone el marco, app-entrada.js).
+  if (ctx.sesion?.local && hechas.length) {
+    const cartas = hechas.map((f) => ({ foto: caja.querySelector(`[data-fila="${f.id}"] img`)?.currentSrc || f.src || '' }))
+    try { window.parent.PokeDocMarco?.pedirCuenta?.({ cartas, cuantas: hechas.length }) } catch {}
+  }
   // Lo añadido del otro catálogo no está en lo que esta página tenía cargado.
   if (otroMercado) location.reload()
 }
@@ -174,12 +189,13 @@ async function leerSinParar() {
   while (viva && caja.open) {
     await new Promise((r) => setTimeout(r, ENTRE_LECTURAS))
     if (!viva) return
+    if (grande) { desde = Date.now(); continue }
     const f = fotograma(lienzo)
     if (!f) continue
     const idioma = caja.querySelector('.ev-idioma').value
     const r = await plugin().leerTexto({ imagen: f.imagen, idioma: idioma || (ctx.mercado === 'JP' ? 'ja' : 'es') }).catch(() => null)
     if (!viva) return
-    const leido = entenderLineas((r?.lineas || []).map(f.alMarco), { codigos: ctx.sets.map((s) => s.tcg_online_code), promos: ctx.sets.filter((s) => /promo/i.test(`${s.name_en || ''} ${s.name || ''}`)).map((s) => s.tcg_online_code) })
+    const leido = entender((r?.lineas || []).map(f.alMarco))
     if (idioma) leido.idioma = idioma
     caja.classList.toggle('ev-viendo', Boolean(leido.numero))
     if (seguidas(leido)) {
@@ -190,6 +206,8 @@ async function leerSinParar() {
     }
   }
 }
+
+const entender = (lineas) => entenderLineas(lineas, { codigos: ctx.sets.map((s) => s.tcg_online_code), promos: ctx.sets.filter((s) => /promo/i.test(`${s.name_en || ''} ${s.name || ''}`)).map((s) => s.tcg_online_code) })
 
 async function encontrada(leido) {
   let r
@@ -203,10 +221,13 @@ async function encontrada(leido) {
   vibrar()
   const fila = { id: `f${Date.now().toString(36)}${filas.length}`, carta: r.carta, otras: r.otras, segura: r.segura, idioma: leido.idioma || ctx.idiomaDeLaVista(), hecha: null }
   filas.unshift(fila)
-  estado(`${ctx.nombreDe(r.carta)}. Pasa la siguiente`, 'bien')
+  const enGrande = primera || foto
+  estado(enGrande ? ctx.nombreDe(r.carta) : `${ctx.nombreDe(r.carta)}. Pasa la siguiente`, 'bien')
   pintar()
+  if (enGrande) verGrande(fila)
   setTimeout(() => { if (caja.dataset.estado === 'bien') caja.dataset.estado = '' }, 900)
-  if (r.segura && caja.querySelector('.ev-solas input').checked) await anadir(fila)
+  if (r.segura && caja.querySelector('.ev-solas input').checked) { await anadir(fila); if (grande === fila) verGrande(fila) }
+  return true
 }
 
 function filaHtml(f) {
@@ -221,6 +242,66 @@ function filaHtml(f) {
       <span class="ev-texto"><b>${escapeHtml(nombre)}</b><small>${banderaHtml?.(f.idioma) || ''} ${escapeHtml(nombreDeSet(c.tcg_sets) || c.set_id)} · ${escapeHtml(c.local_id)}</small>${f.hecha ? '<small class="ev-ok">En tu colección</small>' : f.segura ? '' : '<small class="ev-ojo">Mira que sea esta</small>'}</span></button>
     ${!f.hecha && f.otras.length ? `<button type="button" class="ev-otra${f.segura ? '' : ' ev-duda'}" data-ev="otra">${f.segura ? 'Otra' : '¿No es?'}</button>` : ''}
     ${boton}</li>`
+}
+
+// La carta en grande, con lo que vale en su idioma.
+function verGrande(f) {
+  grande = f
+  const s = caja.querySelector('.ev-grande')
+  caja.classList.toggle('ev-con-grande', Boolean(f))
+  s.hidden = !f
+  if (!f) { s.innerHTML = ''; return }
+  const c = f.carta
+  const img = atributosDeEscaneo(cadenaDeEscaneo(c))
+  const nombre = ctx.nombreDe(c)
+  s.innerHTML = `<div class="ev-grande-foto">${img ? `<img ${img} alt="" width="245" height="342">` : ''}</div>
+    <h2>${escapeHtml(nombre)}</h2>
+    <p class="ev-grande-sub">${banderaHtml?.(f.idioma) || ''} ${escapeHtml(nombreDeSet(c.tcg_sets) || c.set_id)} · ${escapeHtml(c.local_id)}${!f.segura ? ' · <b>mira si es esta</b>' : ''}</p>
+    <p class="ev-grande-precio" data-precio>${f.precio === undefined ? '<i class="ev-hueco" aria-label="Buscando el precio"></i>' : f.precio == null ? '<small>Sin precio todavía</small>' : `${escapeHtml(euros(f.precio))}<small>Precio de hoy</small>`}</p>
+    ${f.hecha
+      ? `<p class="ev-grande-ok">${icons.checkCircle(20)} En tu colección</p>
+    <button type="button" class="ev-ancho" data-ev="siguiente">${icons.scan(20)}Escanear otra</button>
+    <button type="button" class="ev-llano" data-ev="cerrar">Terminar</button>`
+      : `<button type="button" class="ev-ancho" data-ev="guardar"${f.yendo ? ' disabled' : ''}>${icons.plus(20)}Guardarla en mi colección</button>
+    <span class="ev-dos">${f.otras.length ? '<button type="button" class="ev-llano" data-ev="otra-grande">No es esta</button>' : ''}<button type="button" class="ev-llano" data-ev="siguiente">Escanear otra</button></span>`}`
+  s.querySelector('img')?.addEventListener('load', (e) => { f.src = e.target.currentSrc }, { once: true })
+  if (f.precio === undefined) void precioDe(f)
+}
+async function precioDe(f) {
+  const id = f.carta.id
+  const linea = { card_id: id, idioma: f.idioma, variante: ctx.variantesParaEditar(f.carta, null)[0]?.id || 'normal' }
+  const guardados = await datos.preciosGuardados([id]).catch(() => null)
+  const valor = guardados ? precioParaIdioma(datos.precioDeLinea(linea, guardados, new Map()), f.idioma)?.valor ?? null : null
+  if (f.carta.id !== id) return
+  f.precio = valor
+  if (grande === f) verGrande(f)
+}
+
+function quitarFoto() {
+  foto = null
+  caja.classList.remove('ev-de-foto')
+  caja.querySelector('.ev-la-foto')?.remove()
+}
+async function leerFoto() {
+  caja.classList.add('ev-de-foto')
+  const img = document.createElement('img')
+  img.className = 'ev-la-foto'
+  img.alt = ''
+  img.src = `data:image/jpeg;base64,${foto}`
+  caja.querySelector('.ev-video').after(img)
+  estado('Mirando qué carta es…')
+  for (const idioma of ['es', 'ja']) {
+    const r = await plugin().leerTexto({ imagen: foto, idioma }).catch(() => null)
+    if (!foto) return
+    const lineas = r?.lineas || []
+    if (!lineas.length) continue
+    for (const ls of [lineas, lineasDeFoto(lineas)]) {
+      const leido = entender(ls)
+      if (leido.numero && (await encontrada(leido))) return
+    }
+  }
+  estado('No encuentro la carta en esa foto. Enfócala con la cámara', 'mal')
+  setTimeout(() => { if (foto) { quitarFoto(); void encender() } }, 2200)
 }
 
 function pintar() {
@@ -255,6 +336,9 @@ async function alTocar(e) {
   const que = e.target.closest('[data-ev]')?.dataset.ev
   if (!que) return
   if (que === 'cerrar') return caja.close()
+  if (que === 'siguiente') { verGrande(null); if (foto) { quitarFoto(); estado('Abriendo la cámara…'); void encender() } else estado('Pon la carta dentro del marco'); return }
+  if (que === 'guardar' && grande) { const f = grande; await anadir(f); if (f.hecha && grande === f) verGrande(f); return }
+  if (que === 'otra-grande' && grande) { const f = grande; f.otras.push(f.carta); f.carta = f.otras.shift(); f.segura = true; delete f.precio; pintar(); return verGrande(f) }
   if (que === 'todas') { for (const f of [...filas].reverse()) await anadir(f); return }
   if (que === 'luz') {
     const b = e.target.closest('[data-ev]')
@@ -306,8 +390,19 @@ export async function abrirEscanerVivo(c) {
   if (!ctx.sets.length) void ctx.cargarSets?.()
   filas = []
   otroMercado = false
+  // Para qué se abre lo deja dicho el marco de la app: la primera carta o una foto (1635).
+  primera = false
+  foto = null
+  try {
+    const pedido = window.parent.PokeDocMarco?.pedidoDeEscaner
+    window.parent.PokeDocMarco.pedidoDeEscaner = null
+    primera = Boolean(pedido?.primera)
+    foto = pedido?.foto || null
+  } catch {}
   pintar()
-  estado('Abriendo la cámara…')
+  if (!foto) estado('Abriendo la cámara…')
   if (!caja.open) caja.showModal()
-  await encender()
+  caja.focus() // no a la ✕, que salía con su aro
+  if (foto) await leerFoto()
+  else await encender()
 }
