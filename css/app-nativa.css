@@ -1,0 +1,191 @@
+/* EL MODO APP (tanda 1617): lo que cambia de cara PokeDoc dentro de la app
+   de Android o iPhone (app-nativa/, Capacitor). Esta hoja SOLO se carga ahí:
+   la pide el script de la cabecera de cada página (generar-barra-movil.mjs,
+   CLASE_MOVIL) antes del primer pintado, cuando ve «PokeDocApp» en el agente
+   o `window.Capacitor`; en el navegador no se baja nunca. Todo cuelga de
+   `html.en-app`, y de `[data-app=ios]` / `[data-app=android]` lo que es de
+   cada sistema (SCHEMA 1617). */
+
+/* ── Lo que delata una web, fuera ── */
+html.en-app {
+  -webkit-tap-highlight-color: transparent;
+}
+html.en-app body {
+  overscroll-behavior-y: none;
+}
+html.en-app :is(.navbar, .bm, .bm-burbuja, .mc-pestanias, button, [role='tab']) {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+html.en-app footer.footer,
+html.en-app .pie-web,
+html.en-app #navThemeToggle {
+  display: none !important;
+}
+
+/* ── La barra de arriba: título grande que sube a la barra ── */
+/* En una página de lista (sin cabecera de detalle) no hay logo ni buscador
+   ancho: el título grande de la sección lo pone app-nativa.js arriba del
+   contenido, y cuando sale por arriba su versión pequeña aparece centrada
+   en la barra, que entonces se emborrona (como en Ajustes o Música). */
+html.en-app .navbar {
+  background: var(--bg);
+  border-bottom: 0.5px solid transparent;
+  box-shadow: none;
+  transition: background-color 0.2s, border-color 0.2s;
+  view-transition-name: app-barra;
+}
+html.en-app.app-barra-llena .navbar {
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  backdrop-filter: blur(20px) saturate(1.6);
+  border-bottom-color: color-mix(in srgb, var(--text) 14%, transparent);
+}
+html.en-app:not(.con-cabecera-detalle) .nav-logo {
+  display: none;
+}
+/* El buscador ancho, en un botón redondo con la lupa (lleva a lo mismo). */
+html.en-app:not(.con-cabecera-detalle) .bm-pastilla {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  min-width: 0;
+  margin-left: auto;
+  padding: 0;
+  justify-content: center;
+  border-radius: 50%;
+}
+html.en-app:not(.con-cabecera-detalle) .bm-pastilla span {
+  display: none;
+}
+.app-titulo-mini {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  max-width: 55%;
+  transform: translate(-50%, -50%);
+  overflow: hidden;
+  font: 600 17px/1.2 var(--font-display, inherit);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s;
+}
+html.en-app.app-barra-llena .app-titulo-mini {
+  opacity: 1;
+}
+.app-titulo {
+  margin: 0;
+  padding: 2px var(--e-md, 16px) 6px;
+  font-family: var(--font-display, inherit);
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+html.en-app[data-app='android'] .app-titulo {
+  font-size: 28px;
+  font-weight: 600;
+}
+
+/* La cabecera de detalle (1019): «‹ Comunidad» del color de la sección y el
+   título en medio cuando el de la página sale por arriba. */
+html.en-app .bm-cab-titulo small {
+  color: var(--acento);
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: normal;
+  text-transform: none;
+}
+html.en-app[data-app='ios'] .bm-cab-volver {
+  color: var(--acento);
+}
+
+/* ── La barra de pestañas ── */
+/* En el iPhone, la de iOS: translúcida, sin pastilla, la pestaña en la que
+   estás del color de su sección. En Android se queda la pastilla (es la de
+   Material). Las dos se quedan quietas al cambiar de página y no se
+   esconden al bajar: lo que se esconde es la burbuja. */
+html.en-app .bm {
+  view-transition-name: app-pestanas;
+}
+html.en-app.bm-escondidas .bm,
+html.en-app.bm-escondidas .navbar {
+  transform: none;
+}
+html.en-app[data-app='ios'] .bm {
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(1.7);
+  backdrop-filter: blur(24px) saturate(1.7);
+  border-top: 0.5px solid color-mix(in srgb, var(--text) 16%, transparent);
+  box-shadow: none;
+}
+html.en-app[data-app='ios'] .bm > a[aria-current='page'] svg {
+  padding: 0;
+  background: none;
+}
+html.en-app[data-app='ios'] .bm > a[aria-current='page'] {
+  color: var(--acento);
+}
+
+/* ── La burbuja, de cristal ── */
+/* La misma burbuja de la web (PINGU, 2026-12-22: «no lo veo tan mal»), con
+   el cristal de las barras nuevas de iOS y Android; la parte en la que
+   estás lleva su nombre. Al bajar se esconde (bm-escondidas, como en la
+   web) y vuelve al subir. */
+html.en-app .bm-burbuja {
+  view-transition-name: app-burbuja;
+  border: 0;
+  background: color-mix(in srgb, var(--white) 70%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(1.7);
+  backdrop-filter: blur(22px) saturate(1.7);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 35%), inset 0 0 0 0.5px color-mix(in srgb, var(--text) 18%, transparent);
+}
+html.en-app.bm-escondidas .bm-burbuja {
+  opacity: 0;
+  transform: translateY(24px) scale(0.85);
+  pointer-events: none;
+}
+
+/* ── Cambiar de página: como en una app ── */
+/* La de siempre (1023) desliza un 28 % en 0,25 s; en la app, la curva y el
+   tiempo de iOS, con la página de antes oscureciéndose debajo. Las barras
+   (arriba, pestañas y burbuja) no se mueven: tienen su propio nombre. */
+@media (prefers-reduced-motion: no-preference) {
+  html.en-app:active-view-transition-type(adelante)::view-transition-old(root) { animation: 0.42s cubic-bezier(0.32, 0.72, 0, 1) both app-sale-izquierda; }
+  html.en-app:active-view-transition-type(adelante)::view-transition-new(root) { animation: 0.42s cubic-bezier(0.32, 0.72, 0, 1) both app-entra-derecha; }
+  html.en-app:active-view-transition-type(atras)::view-transition-old(root) { animation: 0.38s cubic-bezier(0.32, 0.72, 0, 1) both app-sale-derecha; z-index: 2; }
+  html.en-app:active-view-transition-type(atras)::view-transition-new(root) { animation: 0.38s cubic-bezier(0.32, 0.72, 0, 1) both app-entra-izquierda; }
+  html.en-app::view-transition-group(app-pestanas),
+  html.en-app::view-transition-group(app-burbuja),
+  html.en-app::view-transition-group(app-barra) { z-index: 3; }
+}
+@keyframes app-entra-derecha { from { transform: translateX(100%); box-shadow: -12px 0 30px rgb(0 0 0 / 35%); } to { box-shadow: -12px 0 30px rgb(0 0 0 / 0%); } }
+@keyframes app-sale-izquierda { to { transform: translateX(-30%); filter: brightness(0.75); } }
+@keyframes app-entra-izquierda { from { transform: translateX(-30%); filter: brightness(0.75); } }
+@keyframes app-sale-derecha { to { transform: translateX(100%); } }
+
+/* ── La ficha de una carta, a pantalla completa ── */
+/* La hoja de la ficha (#mcEditor) ocupa toda la pantalla y entra desde la
+   derecha, como una pantalla más; el «atrás» la cierra (app-nativa.js). */
+html.en-app #mcEditor[open] {
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding-top: calc(env(safe-area-inset-top, 0px) + 12px);
+  border: 0;
+  border-radius: 0;
+  background: var(--bg);
+  animation: app-entra-derecha 0.42s cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+html.en-app #mcEditor[open]::backdrop {
+  background: rgb(0 0 0 / 40%);
+}
+@media (prefers-reduced-motion: reduce) {
+  html.en-app #mcEditor[open] { animation: none; }
+}

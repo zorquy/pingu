@@ -55247,6 +55247,39 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1617 — El modo app (fase 1)
+
+- **Detección temprana**: `CLASE_MOVIL` (generar-barra-movil.mjs) empieza con un IIFE: si el
+  agente tiene `PokeDocApp/` (capacitor.config.json `appendUserAgent: "PokeDocApp/1.0"`) o hay
+  `Capacitor.isNativePlatform()`, añade `en-app`, `data-app` (`ios`/`android`) y escribe
+  `<link rel="stylesheet" href="/css/app-nativa.css">` con `document.write('\x3clink…')`
+  (bloquea el pintado; `\x3c` para que `CLASE_MOVIL_VIEJA` siga casando con `[^<]*`).
+  `montarApp` repone la hoja si falta (páginas sin barra: auth, curso, onboarding…).
+- **css/app-nativa.css** (solo `html.en-app`, fuera del presupuesto de la portada): oculta
+  `footer.footer`, `.pie-web`, `#navThemeToggle` y, en listas, `.nav-logo`; `.bm-pastilla` en
+  botón redondo; `.app-titulo` (34 px iOS / 28 px Android) y `.app-titulo-mini` en `.nav-inner`
+  con `html.app-barra-llena` (barra con blur y raya); `.bm-cab-titulo small` del color de la
+  sección; `.bm` translúcida en iOS sin pastilla, quieta con `bm-escondidas`; `.bm-burbuja` de
+  cristal que con `bm-escondidas` se desvanece y encoge; `view-transition-name` `app-barra`,
+  `app-pestanas`, `app-burbuja`; tipos `adelante`/`atras` con `app-entra-derecha`,
+  `app-sale-izquierda` (−30 %, brillo .75), etc. en 0,42/0,38 s `cubic-bezier(.32,.72,0,1)`;
+  `#mcEditor[open]` a pantalla completa con `app-entra-derecha`.
+- **js/app-nativa.js**: `tituloDeSeccion(doc)` (texto de `.bm > a[aria-current=page]`),
+  `montarTituloGrande` (h2 `.app-titulo` al principio de `#contenido` salvo `data-detalle`;
+  `app-barra-llena` por scroll), `montarVibracion` (`Haptics.impact LIGHT` en `.bm > a`,
+  `.bm-burbuja-item`, `.mc-pestania`, `[role=tab]`; `notification SUCCESS` en `pd-exito`),
+  `montarCompartir` (`navigator.share`/`canShare` → `Share.share`, con ficheros vía
+  `Filesystem.writeFile` en `CACHE`; `HTMLAnchorElement.prototype.click` y clics en
+  `a[download]` con `blob:`/`data:` → `guardarYCompartir`), `nombreSeguro`.
+- **iOS**: `App/MainViewController.swift` (`CAPBridgeViewController` +
+  `allowsBackForwardNavigationGestures`), `Main.storyboard` con `customClass="MainViewController"`,
+  `project.pbxproj` con el fichero en Sources. El gesto de volver de la web (1530) ya no se monta
+  en la app.
+- **Plugins**: `@capacitor/share` 8.0.4, `@capacitor/filesystem` 8.1.7.
+- **`.github/workflows/app-nativa.yml`** (`workflow_dispatch`): `android` (ubuntu, Java 21,
+  `assembleDebug` → artefacto `pokedoc-android-apk`) e `ios-simulador` (macos, `xcodebuild …
+  -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO` → `pokedoc-ios-simulador.zip`).
+
 ## Tanda 1616 — La app de Android e iPhone (Capacitor), la base
 
 - **`app-nativa/`**: proyecto Capacitor 8.7.1 (`capacitor.config.json`: `appId` `es.pokedoc.app`,

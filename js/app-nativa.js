@@ -157,6 +157,112 @@ function montarBarraDeArriba(win) {
   win.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change', poner)
 }
 
+// EL TÍTULO GRANDE (1617): en una página de lista, el nombre de la sección
+// (la pestaña marcada de la barra de abajo) en grande arriba del contenido,
+// y su versión pequeña en medio de la barra, que aparece cuando el grande
+// sale por arriba. En una de detalle ya está la cabecera de la 1019; ahí
+// solo se emborrona la barra al bajar.
+export function tituloDeSeccion(doc = document) {
+  const marcada = doc.querySelector('.bm > a[aria-current="page"]')
+  return (marcada?.querySelector('.bm-texto, span')?.textContent || marcada?.textContent || '').replace(/\s+/g, ' ').trim()
+}
+function montarTituloGrande(win) {
+  const doc = win.document
+  const raiz = doc.documentElement
+  const detalle = raiz.hasAttribute('data-detalle') || raiz.classList.contains('con-cabecera-detalle')
+  let grande = null
+  const nombre = detalle ? '' : tituloDeSeccion(doc)
+  const main = doc.getElementById('contenido') || doc.querySelector('main')
+  if (nombre && main && !doc.querySelector('.app-titulo')) {
+    grande = doc.createElement('h2')
+    grande.className = 'app-titulo'
+    grande.setAttribute('aria-hidden', 'true')
+    grande.textContent = nombre
+    main.prepend(grande)
+    const inner = doc.querySelector('.nav-inner')
+    if (inner) {
+      const mini = doc.createElement('span')
+      mini.className = 'app-titulo-mini'
+      mini.setAttribute('aria-hidden', 'true')
+      mini.textContent = nombre
+      inner.style.position = 'relative'
+      inner.append(mini)
+    }
+  }
+  const umbral = () => (grande ? grande.offsetTop + grande.offsetHeight - 70 : 4)
+  const poner = () => raiz.classList.toggle('app-barra-llena', win.scrollY > umbral())
+  win.addEventListener('scroll', poner, { passive: true })
+  poner()
+}
+
+// VIBRAR (1617): un toque ligero al cambiar de pestaña o de parte, y el de
+// «hecho» cuando algo sale bien (el mismo aviso `pd-exito` que ya da la web
+// al añadir tu carta 10, acabar un reto o apuntarte a un torneo).
+function montarVibracion(win) {
+  const h = plugin('Haptics', win)
+  if (!h) return
+  win.document.addEventListener('click', (e) => {
+    if (e.target.closest?.('.bm > a, .bm-burbuja-item, .mc-pestania, [role="tab"]')) h.impact?.({ style: 'LIGHT' }).catch?.(() => {})
+  }, true)
+  win.addEventListener('pd-exito', () => h.notification?.({ type: 'SUCCESS' }).catch?.(() => {}))
+}
+
+// COMPARTIR Y GUARDAR (1617): dentro de una app, ni `navigator.share` ni
+// las descargas (<a download>, blob:) hacen nada solos. Aquí van por la hoja
+// de compartir del sistema, que también ofrece «Guardar en Archivos» o en la
+// galería: la imagen de tu 2026, la etiqueta en PDF, el CSV, la copia de
+// tus datos.
+function aBase64(blob, win) {
+  return new Promise((ok, mal) => {
+    const r = new win.FileReader()
+    r.onload = () => ok(String(r.result).split(',')[1] || '')
+    r.onerror = () => mal(r.error)
+    r.readAsDataURL(blob)
+  })
+}
+export function nombreSeguro(nombre, porDefecto = 'pokedoc') {
+  const limpio = String(nombre || '').replace(/[^\w.\-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80)
+  return limpio || porDefecto
+}
+async function guardarYCompartir(win, blob, nombre, extra = {}) {
+  const fs = plugin('Filesystem', win)
+  const share = plugin('Share', win)
+  if (!fs || !share) return false
+  const { uri } = await fs.writeFile({ path: nombreSeguro(nombre), data: await aBase64(blob, win), directory: 'CACHE' })
+  await share.share({ ...extra, files: [uri], dialogTitle: extra.dialogTitle || 'Guardar o compartir' })
+  return true
+}
+function montarCompartir(win) {
+  const share = plugin('Share', win)
+  if (!share) return
+  const nav = win.navigator
+  const compartir = async (datos = {}) => {
+    const { title, text, url, files } = datos
+    if (files?.length) {
+      const f = files[0]
+      if (await guardarYCompartir(win, f, f.name || 'pokedoc.png', { title, text })) return
+    }
+    await share.share({ title, text, url })
+  }
+  try {
+    Object.defineProperty(nav, 'share', { value: compartir, configurable: true })
+    Object.defineProperty(nav, 'canShare', { value: () => true, configurable: true })
+  } catch {}
+  // Las descargas: se crean con un <a download> que a veces ni se mete en la
+  // página (a.click() sin más), así que se mira en el propio click().
+  const original = win.HTMLAnchorElement.prototype.click
+  const descargar = (a) => {
+    if (!a.hasAttribute('download') || !/^(blob:|data:)/.test(a.href)) return false
+    win.fetch(a.href).then((r) => r.blob()).then((b) => guardarYCompartir(win, b, a.getAttribute('download') || 'pokedoc')).catch(() => {})
+    return true
+  }
+  win.HTMLAnchorElement.prototype.click = function () { if (!descargar(this)) original.call(this) }
+  win.document.addEventListener('click', (e) => {
+    const a = e.target.closest?.('a[download]')
+    if (a && descargar(a)) e.preventDefault()
+  }, true)
+}
+
 export function montarApp({ win = window } = {}) {
   if (!enLaApp(win)) return false
   const raiz = win.document.documentElement
@@ -165,15 +271,23 @@ export function montarApp({ win = window } = {}) {
   montarAtras(win)
   montarEnlacesDeFuera(win)
   montarBarraDeArriba(win)
+  montarTituloGrande(win)
+  montarVibracion(win)
+  montarCompartir(win)
+  // Por si la cabecera no la pidió (una página vieja en caché): la hoja del modo app.
+  if (!win.document.querySelector('link[href="/css/app-nativa.css"]')) {
+    const l = win.document.createElement('link')
+    l.rel = 'stylesheet'
+    l.href = '/css/app-nativa.css'
+    win.document.head.append(l)
+  }
   const app = plugin('App', win)
   app?.addListener?.('appUrlOpen', ({ url }) => alAbrirDireccion(url, win))
   // Si la app se abrió en frío desde un enlace o desde la vuelta de Google.
   app?.getLaunchUrl?.().then((r) => { if (r?.url) alAbrirDireccion(r.url, win) }).catch?.(() => {})
-  // En el iPhone no hay gesto de volver en la vista web ni nada que impida
-  // pellizcar: lo mismo que la web instalada desde Safari (1530, 1545).
-  if (plataforma(win) === 'ios') {
-    import('./volver-con-dedo.js').then((v) => v.montarVolverConDedo({ win })).catch(() => {})
-    import('./sin-zoom.js').then((z) => z.montarSinZoom()).catch(() => {})
-  }
+  // En el iPhone, volver deslizando lo hace el propio sistema (1617:
+  // allowsBackForwardNavigationGestures en MainViewController.swift, con la
+  // página de antes debajo); aquí solo que no se pueda pellizcar (1545).
+  if (plataforma(win) === 'ios') import('./sin-zoom.js').then((z) => z.montarSinZoom()).catch(() => {})
   return true
 }

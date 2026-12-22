@@ -123,8 +123,13 @@ export function conHojaMovil(html) {
 // de transición no entran en el `if` y se quedan con el fundido.
 // Y LA MARCA DE TIENDA (1089b): con `pd-tienda` (js/tienda-puertas.js), las
 // barras de una persona no se enseñan mientras llegan las de la tienda.
-export const CLASE_MOVIL = "<script>if(window.matchMedia('(max-width: 900px)').matches)document.documentElement.classList.add('con-barra-movil');try{localStorage.getItem('pd-tienda')&&document.documentElement.classList.add('pd-tienda')}catch(e){}addEventListener('pagereveal',function(e){var t=e.viewTransition&&e.viewTransition.types;if(!t)return;var a=window.navigation&&navigation.activation;if(a&&a.navigationType==='traverse')t.add('atras');else if(document.documentElement.hasAttribute('data-detalle'))t.add('adelante')})</script>"
-const CLASE_MOVIL_VIEJA = /<script>if\(window\.matchMedia\('\(max-width: 900px\)'\)\.matches\)document\.documentElement\.classList\.add\('con-barra-movil'\)[^<]*<\/script>/
+// Y LA APP (1617): dentro de la app de Android o iPhone (el agente lleva
+// «PokeDocApp/», capacitor.config.json; o ya está `window.Capacitor`), la
+// marca `en-app`, el sistema en `data-app` y la hoja del modo app con
+// document.write, que la hace bloquear el pintado: así no se ve la web ni
+// un instante. En el navegador no se pide nada.
+export const CLASE_MOVIL = "<script>(function(){var u=navigator.userAgent,c=window.Capacitor,h=document.documentElement;if(/PokeDocApp\\//.test(u)||(c&&c.isNativePlatform&&c.isNativePlatform())){h.classList.add('en-app');h.dataset.app=(c&&c.getPlatform?c.getPlatform()==='ios':/iPhone|iPad|iPod/.test(u))?'ios':'android';document.write('\\x3clink rel=\"stylesheet\" href=\"/css/app-nativa.css\">')}})();if(window.matchMedia('(max-width: 900px)').matches)document.documentElement.classList.add('con-barra-movil');try{localStorage.getItem('pd-tienda')&&document.documentElement.classList.add('pd-tienda')}catch(e){}addEventListener('pagereveal',function(e){var t=e.viewTransition&&e.viewTransition.types;if(!t)return;var a=window.navigation&&navigation.activation;if(a&&a.navigationType==='traverse')t.add('atras');else if(document.documentElement.hasAttribute('data-detalle'))t.add('adelante')})</script>"
+const CLASE_MOVIL_VIEJA = /<script>(?:\(function\(\)\{var u=navigator.*?\}\)\(\);)?if\(window\.matchMedia\('\(max-width: 900px\)'\)\.matches\)document\.documentElement\.classList\.add\('con-barra-movil'\)[^<]*<\/script>/
 export function conClaseMovil(html) {
   if (html.includes(CLASE_MOVIL)) return html
   if (CLASE_MOVIL_VIEJA.test(html)) return html.replace(CLASE_MOVIL_VIEJA, () => CLASE_MOVIL)

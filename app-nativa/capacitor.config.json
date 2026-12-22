@@ -29,5 +29,6 @@
       "initialViewportFitValueHint": "cover",
       "style": "DARK"
     }
-  }
+  },
+  "appendUserAgent": "PokeDocApp/1.0"
 }

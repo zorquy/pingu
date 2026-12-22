@@ -8,7 +8,7 @@
   <!-- El esqueleto del Panel, solo en el Panel (912): si la dirección abre otra pestaña, fuera ya en el primer pintado; y si abre Expansiones (o es /cartas), Expansiones ya en su sitio con su esqueleto. -->
   <script>(function(){var v=(location.search.match(/[?&]ver=([a-z]+)/)||[])[1],c=/^\/cartas/.test(location.pathname),h=document.documentElement.classList;if((v&&v!=='resumen')||c)h.add('mc-sin-esq-panel');if(v==='album'||(c&&!v))h.add('mc-ver-album');if(v==='cartas'&&!c)h.add('mc-ver-cartas')})();</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <script>if(window.matchMedia('(max-width: 900px)').matches)document.documentElement.classList.add('con-barra-movil');try{localStorage.getItem('pd-tienda')&&document.documentElement.classList.add('pd-tienda')}catch(e){}addEventListener('pagereveal',function(e){var t=e.viewTransition&&e.viewTransition.types;if(!t)return;var a=window.navigation&&navigation.activation;if(a&&a.navigationType==='traverse')t.add('atras');else if(document.documentElement.hasAttribute('data-detalle'))t.add('adelante')})</script>
+  <script>(function(){var u=navigator.userAgent,c=window.Capacitor,h=document.documentElement;if(/PokeDocApp\//.test(u)||(c&&c.isNativePlatform&&c.isNativePlatform())){h.classList.add('en-app');h.dataset.app=(c&&c.getPlatform?c.getPlatform()==='ios':/iPhone|iPad|iPod/.test(u))?'ios':'android';document.write('\x3clink rel="stylesheet" href="/css/app-nativa.css">')}})();if(window.matchMedia('(max-width: 900px)').matches)document.documentElement.classList.add('con-barra-movil');try{localStorage.getItem('pd-tienda')&&document.documentElement.classList.add('pd-tienda')}catch(e){}addEventListener('pagereveal',function(e){var t=e.viewTransition&&e.viewTransition.types;if(!t)return;var a=window.navigation&&navigation.activation;if(a&&a.navigationType==='traverse')t.add('atras');else if(document.documentElement.hasAttribute('data-detalle'))t.add('adelante')})</script>
   <!-- 1020: con una expansión en la dirección, la cabecera del catálogo no se pinta en el móvil (y sin saltar al llegar el JS). -->
   <script>if(/[?&]set=/.test(location.search))document.documentElement.classList.add('mc-set-abierta')</script>
   <title>Cartas de Pokémon TCG en español — PokeDoc</title>
@@ -1056,6 +1056,15 @@
                   <option value="ja">Japonés</option>
                 </select>
               </label>
+              <!-- Catálogo (1592, Mikel): cada carta en el de su idioma, sin tener
+                   que cambiar de región antes de importar. -->
+              <label class="mc-imp-campo">Catálogo
+                <select id="mcImpCatalogo" class="mc-chapa-select">
+                  <option value="auto">Según el idioma de cada carta (japonesas al japonés)</option>
+                  <option value="WEST">Todo al occidental</option>
+                  <option value="JP">Todo al japonés</option>
+                </select>
+              </label>
               <!-- Adónde van (1459): «Las que doy» es lo que vendes en Cardmarket;
                    «La quiero», tus Wants. Lo que el fichero marca como que te
                    FALTA (TheHobbyClub) va a «La quiero» siempre. -->
@@ -1397,7 +1406,9 @@
                  pasa al siguiente y dice cuántas hay; «En color/En gris» es de
                  este álbum. «Ocultar iconos» va en el «⋯» (PINGU) y
                  «Personalizar» fuera, que es principal. -->
-            <button type="button" class="mc-chip-mando mc-chip-icono-movil mc-alb-anadir" id="mcAlbBuscarAbrir" data-icono="search" aria-label="Añadir cartas"><span class="mc-chip-texto">Añadir cartas</span></button>
+            <!-- 1615: con «+» y la palabra también en el móvil: con la lupa sola parecía «buscar»
+                 y en un álbum de set nadie veía que se pueden añadir promos (foro, RySTCGs). -->
+            <button type="button" class="mc-chip-mando mc-alb-anadir" id="mcAlbBuscarAbrir" data-icono="plus" aria-label="Añadir cartas"><span class="mc-chip-texto">Añadir</span></button>
             <button type="button" class="mc-chip-mando mc-alb-ciclo" id="mcAlbQue" data-icono="refreshCw" aria-pressed="true" aria-label="Viendo todas. Toca para ver las que tienes"><span class="mc-chip-texto" id="mcAlbQueTexto">Todas</span><small class="mc-alb-ciclo-n" id="mcAlbQueCuenta"></small></button>
             <button type="button" class="mc-chip-mando mc-chip-icono-movil" id="mcAlbGris" data-icono="droplet" aria-pressed="false" aria-label="Lo que te falta, en color. Toca para ponerlo en gris"><span class="mc-chip-texto" id="mcAlbGrisTexto">En color</span></button>
             <span class="mc-alb-estado" id="mcAlbEstado" role="status"></span>
@@ -1706,6 +1717,7 @@
           </div>
           <div class="mc-ficha-flotan">
             <button type="button" class="mc-ficha-redondo mc-ficha-quiero hidden" id="mcEdQuiero" aria-pressed="false" title="La quiero"><i aria-hidden="true" data-icono-quiero></i><span class="sr-only">La quiero</span></button>
+            <button type="button" class="mc-ficha-redondo mc-ficha-doy hidden" id="mcEdDoy" aria-pressed="false" title="La doy"><i aria-hidden="true" data-icono="arrowLeftRight"></i><b class="mc-doy-cuenta" hidden></b><span class="sr-only">La doy</span></button>
             <button type="button" class="mc-ficha-redondo" id="mcEdCompartir" title="Compartir" aria-label="Compartir la carta"><i aria-hidden="true" data-icono="share"></i></button>
           </div>
         </div>
@@ -1751,6 +1763,9 @@
           </div>
         </div>
         <div class="mc-editor-campos hidden" id="mcEdCopiaCampos">
+          <!-- Varias copias iguales son UNA línea (1599): lo de abajo cambia todas.
+               «Separar una» saca una a la suya para editarla sola (raw y PSA). -->
+          <p class="mc-ed-separar hidden" id="mcEdSeparar"><span id="mcEdSepararTexto"></span><button type="button" class="link-btn" id="mcEdSepararBtn">Separar una copia</button></p>
           <label>Idioma <select id="mcEdIdioma"></select></label>
           <label>Estado <select id="mcEdEstado"></select></label>
           <label>Versión <select id="mcEdVariante"></select></label>

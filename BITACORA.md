@@ -4,6 +4,35 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-22 (855) — PINGU-Claude (1617 — El modo app: PokeDoc con cara de app dentro de la app)
+
+**Hecho**: PINGU vio la propuesta «PokeDoc, app de verdad» y la aprobó con la burbuja flotante
+(«no lo veo tan mal»). Fase 1 del modo app: (1) la cabecera de cada página (CLASE_MOVIL de
+generar-barra-movil.mjs, 53 páginas + cartas.html) ve la app por el agente «PokeDocApp/»
+(`appendUserAgent`) o `window.Capacitor`, pone `en-app` + `data-app` y pide `css/app-nativa.css`
+con document.write antes del primer pintado (en el navegador no se baja); (2) `css/app-nativa.css`:
+fuera pie, logo y botón de tema; título grande de la sección que sube a la barra emborronada;
+pestañas de iOS translúcidas (Android con su pastilla); burbuja de cristal que se esconde al bajar;
+cambiar de página con la curva de iOS (0,42 s, la de antes se aparta y oscurece) y barras quietas
+(view-transition-name); la ficha #mcEditor a pantalla completa entrando desde la derecha;
+(3) `js/app-nativa.js`: `montarTituloGrande`, vibración (pestañas, burbuja, `pd-exito`),
+compartir y descargas por la hoja del sistema (`navigator.share` y `<a download>`/`a.click()` →
+Filesystem + Share); (4) iOS: `MainViewController.swift` con
+`allowsBackForwardNavigationGestures` (volver deslizando del sistema; ya no volver-con-dedo);
+(5) plugins Share y Filesystem; APK 9,6 MB; (6) `.github/workflows/app-nativa.yml`, solo a mano:
+APK y app de iPhone para el simulador (appetize.io, sin Mac ni cuenta de Apple).
+
+**Ficheros**: css/app-nativa.css (nuevo), js/app-nativa.js, generar-barra-movil.mjs y las 54
+páginas que escribe, cartas.html, app-nativa/ (config, package.json, MainViewController.swift,
+Main.storyboard, project.pbxproj), .github/workflows/app-nativa.yml (nuevo), normas/interfaz.md,
+SCHEMA.md. Pruebas: test-tanda-1617.mjs (finge la app en Pixel 7 e iPhone 13); 1616, 1019, 1023,
+312, 334, 474, 746 y 753 en verde; 704 falla igual sin este cambio.
+
+**Pendiente**: fase 2 (pantallas principales en modo app, menú al mantener pulsado). Nada
+probado aún en un móvil de verdad: el document.write temprano depende de que el agente lleve
+«PokeDocApp/» (lo pone la app). En iOS, el service worker no va dentro de la vista web sin
+«App-Bound Domains»; no lo activo hasta probar que no rompe Turnstile ni los vídeos. No lleva SQL.
+
 ## 2026-12-21 (854) — PINGU-Claude (1616 — La app de Android e iPhone, la base)
 
 **Hecho**: PINGU: «ve desarrollando ambas aplicaciones, iOS y Android, sin cuenta; esta semana

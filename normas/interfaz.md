@@ -669,4 +669,11 @@
   NO deja entrar dentro de una vista web: todo `signInWithOAuth` nuevo pasa por
   `entrarConGoogleEnLaApp` cuando `enLaApp()`; (3) lo que solo sirve en el navegador (instalar,
   pasos de Safari) mira `estaInstalada`, que ya cuenta la app.
+  Desde la 1617 la app tiene además su MODO APP: `css/app-nativa.css` (solo `html.en-app`) y
+  la cabecera de cada página lo detecta ANTES de pintar (CLASE_MOVIL). Al tocar la web: (4) la
+  barra de arriba, la de pestañas y la burbuja llevan `view-transition-name` en la app: no les
+  pongas otro; (5) una descarga nueva (`<a download>` con blob) o un `navigator.share` ya van
+  solos a la hoja del sistema en la app, no hace falta nada más; (6) un cambio en CLASE_MOVIL
+  lleva `node generar-barra-movil.mjs` y `node generar-cartas.mjs`, y nada de `<` dentro del
+  script (rompe `CLASE_MOVIL_VIEJA`): `\x3c`.
 
