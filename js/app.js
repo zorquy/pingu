@@ -584,7 +584,8 @@ export async function initNavbar() {
   // Precarga al posar el dedo (SCHEMA 723).
   import('./precarga.js').then((m) => m.montarPrecarga()).catch(() => {})
   // El aviso de «sin conexión» (SCHEMA 745): se baja con red y se queda escuchando.
-  import('./sin-conexion.js').then((m) => m.vigilarRed()).catch(() => {})
+  // En la app lo dice la suya (1626), con de cuándo es lo que se ve.
+  if (!window.Capacitor?.isNativePlatform?.()) import('./sin-conexion.js').then((m) => m.vigilarRed()).catch(() => {})
 
   const modulos = await Promise.all([
     deTienda ? null : import('./nav-search.js').catch(() => null),

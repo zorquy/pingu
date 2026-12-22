@@ -413,44 +413,10 @@ function montarCompartir(win) {
   }, true)
 }
 
-// EN EL IPHONE, la página es capacitor://pokedoc.es: lo que en Android va a la
-// red solo (las funciones de Netlify, /sprite/…), aquí hay que mandarlo a mano
-// a https://pokedoc.es. Las peticiones, por CapacitorHttp (sin CORS); las
-// imágenes, cambiándoles la dirección.
-let tablaDeRutas = null
-async function rutasDeRed(win) {
-  if (!tablaDeRutas) tablaDeRutas = win.fetch('/rutas.json').then((r) => r.json()).then((t) => t.filter((x) => x.red).map((x) => x.de)).catch(() => [])
-  return tablaDeRutas
-}
-export function esDeRed(ruta, red = []) {
-  if (ruta.startsWith('/.netlify/')) return true
-  const b = ruta.split('/').filter(Boolean)
-  return red.some((patron) => {
-    const a = patron.split('/').filter(Boolean)
-    for (let i = 0; i < a.length; i++) {
-      if (a[i] === '*') return true
-      if (i >= b.length || (!a[i].startsWith(':') && a[i] !== b[i])) return false
-    }
-    return a.length === b.length
-  })
-}
-function montarRedEnIOS(win) {
-  const http = plugin('CapacitorHttp', win)
-  if (!http) return
-  const original = win.fetch.bind(win)
-  win.fetch = async (entrada, opciones = {}) => {
-    let url
-    try { url = new URL(typeof entrada === 'string' ? entrada : entrada.url, win.location.href) } catch { return original(entrada, opciones) }
-    if (url.hostname !== RutasHost || !esDeRed(url.pathname, await rutasDeRed(win))) return original(entrada, opciones)
-    const metodo = String(opciones.method || entrada.method || 'GET').toUpperCase()
-    const cabeceras = {}
-    new win.Headers(opciones.headers || entrada.headers || {}).forEach((v, k) => { cabeceras[k] = v })
-    const cuerpoDe = opciones.body ?? (entrada instanceof win.Request && !/^(GET|HEAD)$/.test(metodo) ? entrada : null)
-    const datos = cuerpoDe == null ? undefined : typeof cuerpoDe === 'string' ? cuerpoDe : await new win.Response(cuerpoDe.body ?? cuerpoDe).text()
-    const r = await http.request({ url: `${WEB}${url.pathname}${url.search}`, method: metodo, headers: cabeceras, data: datos, responseType: 'text' })
-    const cuerpo = typeof r.data === 'string' ? r.data : JSON.stringify(r.data)
-    return new win.Response(cuerpo, { status: r.status, headers: r.headers })
-  }
+// EN EL IPHONE, la página es capacitor://pokedoc.es: las imágenes que da una
+// función (/sprite/…) hay que pedirlas a https://pokedoc.es cambiándoles la
+// dirección. Las peticiones de datos, en js/app-temprano.js, que corre antes.
+function montarFotosEnIOS(win) {
   const arreglar = (img) => {
     const src = img.getAttribute('src') || ''
     if (/^\/(sprite|escaneo|yt-portada|tarjeta|insignia|\.netlify)\b/.test(src)) img.setAttribute('src', WEB + src)
@@ -480,22 +446,37 @@ export function aDireccionPublica(texto) {
   return typeof texto === 'string' ? texto.replace(/capacitor:\/\/pokedoc\.es/g, WEB).replace(/https?:\/\/localhost(?::\d+)?/g, WEB) : texto
 }
 
-// SIN CONEXIÓN (1622): la app abre sin internet (la web va dentro), pero lo que
-// pide datos no llega. Una franja arriba lo dice mientras dure, y se va sola.
+// SIN CONEXIÓN (1622): la app abre sin internet y enseña lo último que cargó
+// (1626, app-temprano.js). Una franja arriba lo dice mientras dure, y se va sola.
+export function textoSinConexion(en, ahoraMs = Date.now()) {
+  if (!en) return 'Sin conexión'
+  const min = Math.round((ahoraMs - en) / 60000)
+  const cuando = min < 2 ? 'de ahora mismo' : min < 60 ? `de hace ${min} min` : min < 48 * 60 ? `de hace ${Math.round(min / 60)} h` : `de hace ${Math.round(min / 1440)} días`
+  return `Sin conexión · ves lo ${cuando}`
+}
 function montarSinConexion(win) {
   const doc = win.document
   let franja = null
+  let copia = null
   const poner = () => {
-    if (win.navigator.onLine !== false) { franja?.remove(); franja = null; return }
-    if (franja) return
-    franja = doc.createElement('div')
-    franja.className = 'app-sin-conexion'
-    franja.setAttribute('role', 'status')
-    franja.textContent = 'Sin conexión: lo que necesita internet no cargará hasta que vuelva.'
-    doc.body.append(franja)
+    if (win.navigator.onLine !== false && !copia) { franja?.remove(); franja = null; return }
+    if (!franja) {
+      franja = doc.createElement('div')
+      franja.className = 'app-sin-conexion'
+      franja.setAttribute('role', 'status')
+      doc.body.append(franja)
+    }
+    franja.textContent = textoSinConexion(copia)
   }
   win.addEventListener('offline', poner)
-  win.addEventListener('online', poner)
+  // Al volver la red, lo de la copia se cambia por lo de ahora (si no se está escribiendo).
+  win.addEventListener('online', () => {
+    const habia = copia
+    copia = null
+    poner()
+    if (habia && !doc.querySelector('dialog[open]') && !doc.activeElement?.matches?.('input, textarea')) win.location.reload()
+  })
+  win.addEventListener('pd-copia', (e) => { copia = copia ? Math.min(copia, e.detail.en) : e.detail.en; poner() })
   poner()
 }
 
@@ -528,7 +509,7 @@ export function montarApp({ win = window } = {}) {
   montarSinConexion(win)
   montarMovimiento(win)
   quitarArranque(win)
-  if (plataforma(win) === 'ios') montarRedEnIOS(win)
+  if (plataforma(win) === 'ios') montarFotosEnIOS(win)
   // El worker de la web no pinta nada dentro de la app (y uno viejo, de cuando
   // la app abría pokedoc.es por internet, serviría páginas viejas): fuera.
   win.navigator.serviceWorker?.getRegistrations?.().then((rs) => rs.forEach((r) => r.unregister())).catch(() => {})

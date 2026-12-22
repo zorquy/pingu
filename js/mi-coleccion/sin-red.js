@@ -33,7 +33,8 @@ const enTransaccion = async (modo, hacer) => {
 
 export const guardarCopia = (clave, valor, en = Date.now()) => enTransaccion('readwrite', (s) => s.put({ valor, en }, clave))
 export const leerCopia = (clave) => enTransaccion('readonly', (s) => s.get(clave))
-export const olvidarCopias = () => enTransaccion('readwrite', (s) => s.clear())
+// En la app, además, las de las demás pantallas (1626, js/app-temprano.js).
+export const olvidarCopias = () => Promise.all([enTransaccion('readwrite', (s) => s.clear()), globalThis.PokeDocApp?.olvidar?.()])
 
 export function esFalloDeRed(err, nav = globalThis.navigator) {
   if (nav && nav.onLine === false) return true

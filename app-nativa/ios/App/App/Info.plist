@@ -89,6 +89,9 @@
 	<array>
 		<string>armv7</string>
 	</array>
+	<!-- Solo HTTPS: exento del papeleo de cifrado de la App Store. -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>NSCameraUsageDescription</key>
 	<string>PokeDoc usa la cámara para escanear tus cartas y añadirlas a tu colección. Las fotos no salen de tu iPhone.</string>
 	<key>UISupportedInterfaceOrientations</key>

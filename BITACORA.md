@@ -4,6 +4,25 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-23 (864) — PINGU-Claude (1626 — La red de la app, antes que nada, y sin conexión)
+
+**Hecho**: (1) en el iPhone la página es capacitor://pokedoc.es, y el puente que manda las funciones
+de Netlify a https://pokedoc.es se montaba cuando app-nativa.js ya había cargado: las primeras
+peticiones de cada pantalla (los sets de /cartas, los retos) se perdían. Ahora va en
+`js/app-temprano.js`, un script normal que la cabecera escribe dentro de la app y corre antes que
+todo. (2) Sin conexión, cada pantalla enseña lo último que cargó: se guarda la respuesta de cada
+lectura a la base (GET), por persona, y solo se usa si la red falla; la franja dice de cuándo es
+(«Sin conexión · ves lo de hace 20 min») y al volver la red se recarga. Lo que escribe no se finge.
+Se borra al cerrar sesión. (3) No salen ya dos avisos de «sin conexión». (4) Para la App Store:
+PrivacyInfo.xcprivacy y `ITSAppUsesNonExemptEncryption`.
+
+**Ficheros**: js/app-temprano.js (nuevo), js/app-nativa.js, js/app.js, js/mi-coleccion/sin-red.js,
+generar-barra-movil.mjs y las páginas, PrivacyInfo.xcprivacy, Info.plist, project.pbxproj. Prueba:
+test-tanda-1626.mjs; 1616-1618, 1623 y las de sin red (745) en verde.
+
+**Pendiente**: para la App Store, con «Entrar con Google» Apple pide ofrecer también «Entrar con
+Apple» (norma 4.8): hace falta la cuenta de desarrollador.
+
 ## 2026-12-23 (863) — PINGU-Claude (1625 — El escáner de cartas en la app)
 
 **Hecho**: el escáner de cartas, dentro de la app (PINGU: «estaría muy bien meter un escáner»). El

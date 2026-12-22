@@ -679,10 +679,15 @@
   Desde la 1618 la WEB VA DENTRO DE LA APP y se sirve como pokedoc.es: (7) una dirección nueva
   con nombre (/algo/:x) va en netlify.toml como siempre: la app la saca de ahí
   (rutas-netlify.mjs), no hay otra lista; (8) una función nueva que se pida por GET desde una
-  <img> con ruta propia (como /sprite/) va también en `montarRedEnIOS` de app-nativa.js, o en el
+  <img> con ruta propia (como /sprite/) va también en `montarFotosEnIOS` de app-nativa.js, o en el
   iPhone no carga; (9) una carpeta nueva de assets que ninguna página use (imágenes para redes,
   correos) va a `FUERA` de empaquetar.mjs y a `NO_VA_DENTRO` de app-actualizar.js, o engorda la app.
   (10, tanda 1623) CADA PANTALLA ES UNA PÁGINA: lo que se monta en app-nativa.js corre en cada
   cambio de pantalla y muere al siguiente. Lo que sea «al abrir la app» se apunta en sessionStorage,
   y lo que tarde (una descarga) tiene que poder seguir en la pantalla de después.
+  (11, 1624) En la app las barras no se esconden: solo la burbuja, con `app-bajando` (en la web,
+  `bm-escondidas`). Un `<dialog>` nuevo sale solo con movimiento al cerrarlo; si se cierra con su
+  propia animación, que no use `transition` en `transform`. (12, 1626) Lo que tenga que estar antes
+  de la primera petición de la página va en `js/app-temprano.js`, no en app-nativa.js, que llega
+  tarde.
 

@@ -55247,6 +55247,17 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1626 — La red de la app, antes que nada, y sin conexión
+
+- **js/app-temprano.js** (script clásico; lo escribe CLASE_MOVIL junto a app-nativa.css): cambia
+  `window.fetch`. iOS: `esDeRed(ruta, rutas.json)` → CapacitorHttp a `WEB`. GET a
+  `*.supabase.co/rest/v1/`: copia en IndexedDB `pokedoc-app`/`copias` con clave
+  `sub|url|accept|range|prefer` (tope 500 KB y 300 entradas) y evento `pd-copia` {en} al usarla. No
+  guarda POST (rpc). `window.PokeDocApp.olvidar()` lo llama `olvidarCopias`.
+- **js/app-nativa.js**: `montarFotosEnIOS` (antes `montarRedEnIOS`, sin la parte de peticiones),
+  `textoSinConexion`. app.js no monta `vigilarRed` en la app.
+- iOS: PrivacyInfo.xcprivacy (fecha de ficheros C617.1, UserDefaults CA92.1).
+
 ## Tanda 1625 — El escáner de cartas en la app
 
 - **js/mi-coleccion/escaner-leer.js** (puro): `entenderLineas(lineas, {codigos, promos})` →
