@@ -56,7 +56,13 @@ export async function montarInicio(win) {
     // Un repintado de hoy.js deja fichas nuevas fuera: las de antes se van. Los retos, los
     // primeros mientras quede alguno (el CSS los baja al acabarlos).
     caja.replaceChildren(...fichas.sort((x, y) => y.classList.contains('hoy-retos') - x.classList.contains('hoy-retos')))
-    for (const f of fichas) f.classList.toggle('app-hoy-set', Boolean(f.querySelector('.hoy-ficha-logo')))
+    for (const f of fichas) {
+      const set = Boolean(f.querySelector('.hoy-ficha-logo'))
+      f.classList.toggle('app-hoy-set', set)
+      // «Delta Reign, 3 ene»: lo enseña la hoja de «Tú» (1648).
+      const nombre = f.querySelector('.hoy-ficha-logo')?.textContent.trim() || f.querySelector('.hoy-ficha-logo img')?.alt
+      if (set && nombre) try { win.localStorage.setItem('pd-app-set', `${nombre}, ${f.querySelector('b').textContent.replace(/^Sale (el )?/, '').trim()}`) } catch {}
+    }
   }
   win.addEventListener('storage', (e) => { if (e.key === 'pd-app-suben') suben() })
   let toca = false

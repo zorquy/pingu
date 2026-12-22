@@ -4,6 +4,22 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-23 (885) — PINGU-Claude (1648 — La carta con cuatro iconos, Tú en seis filas y Novedades para mirar)
+
+**Hecho (solo en la app; la web, igual)**. **La carta**: Avísame, Al álbum, Comparar y Sus cartas, cuatro iconos en una
+fila, en /carta y en la hoja de Mi colección (antes, cuatro enlaces en columna); y la página ya no se sale 16 px por la
+derecha. **Tú**: seis filas (Avisos, Mensajes, Guardados, Noticias y novedades, Lanzamientos con el set que viene, y
+Ajustes); «Apoyar PokeDoc» pasa a Ajustes, donde ya estaban invitar y salir. **Novedades**: un título corto por cambio con
+el icono de su sección, y en grande el que lleva captura.
+
+**Ojo, para los dos**: cada entrada de `novedades.json` lleva ahora un `titulo` corto (hasta 46 letras). Están puestos los
+180 desde el 23 de noviembre. La web sigue enseñando el `texto`; el `titulo` solo sale en la app.
+
+**Ficheros**: js/app-ficha.js, js/menu-tu.js, js/novedades.js, js/app-ajustes.js, js/app-inicio.js, js/app-pantallas.js,
+css/app-nativa.css, novedades.json, assets/novedades/ (nuevo), CLAUDE.md, normas/interfaz.md.
+
+**En curso**: 1649 (escribir en blanco y tres detalles).
+
 ## 2026-12-23 (884) — PINGU-Claude (1647 — Gente, Mazos, Partidas y Torneos: lo que importa primero)
 
 **Hecho (solo en la app; la web, igual)**: las cuatro primeras de «Menos cajas, más cartas». **Gente** abre por las personas

@@ -55247,6 +55247,14 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1648 — La carta con cuatro iconos, Tú en seis filas y Novedades para mirar
+
+`montarAcciones` (js/app-ficha.js) pinta `.app-carta-acciones` en `/carta` y en `#mcEditor`; los botones de siempre siguen
+en la página con `.app-mudado`. `menuDeLaApp` (js/menu-tu.js) cambia las baldosas y la lista por seis filas; el set que
+viene lo apunta js/app-inicio.js en `localStorage['pd-app-set']`. En js/novedades.js, `filaDeLaApp`, `rotuloDeSemana` y
+`tituloDe`; en `novedades.json`, dos claves nuevas y opcionales por entrada: `titulo` y `captura`. Prueba:
+`test-tanda-1648.mjs`. Sin SQL.
+
 ## Tanda 1647 — Gente, Mazos, Partidas y Torneos: lo que importa primero
 
 `js/app-listas.js` (lo carga `js/app-pantallas.js` en /usuarios, /mazos, /mis-partidas y /torneos dentro de la app):

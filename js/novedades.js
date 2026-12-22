@@ -69,6 +69,28 @@ export function filaHtml(e) {
   return enlace ? `<a class="${clase}" href="${escapeHtml(enlace)}">${dentro}</a>` : `<div class="${clase}">${dentro}</div>`
 }
 
+// En la app (1648), una línea por cambio: su título corto (`titulo`) y su sección. La de la
+// semana que trae `captura` va en grande. La web sigue con el texto entero.
+const enApp = () => typeof document !== 'undefined' && document.documentElement.classList.contains('en-app')
+export const tituloDe = (e) => e.titulo || String(e.texto || '').split(/[.:](?:\s|$)/)[0]
+export function rotuloDeSemana(lunes, rotulo, hoy = new Date()) {
+  const d = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - ((hoy.getDay() + 6) % 7), 12)
+  const dias = Math.round((d - new Date(`${lunes}T12:00:00`)) / 864e5)
+  return dias === 0 ? 'Esta semana' : dias === 7 ? 'La semana pasada' : rotulo
+}
+export function filaDeLaApp(e) {
+  const enlace = enlaceSeguro(e.enlace)
+  const sec = seccionDe(enlace)
+  const captura = /^\/assets\/novedades\/[\w-]+\.webp$/.test(e.captura || '') ? e.captura : ''
+  const dentro = captura
+    ? `<span class="nv-app-captura"><img src="${captura}" alt="" width="412" height="520" loading="lazy"></span><span class="nv-app-t"><b>${escapeHtml(tituloDe(e))}</b><small>${escapeHtml(e.texto)}</small></span>`
+    : `<span class="nv-dibujo nv-sec-${sec.color}" aria-hidden="true">${icons[sec.icono](22)}</span><span class="nv-app-t"><b>${escapeHtml(tituloDe(e))}</b><small>${escapeHtml(sec.nombre)}</small></span>${enlace ? icons.chevronRight(20) : ''}`
+  const clase = `nv-app-fila${captura ? ' nv-app-grande' : ''}`
+  return enlace ? `<a class="${clase}" href="${escapeHtml(enlace)}">${dentro}</a>` : `<div class="${clase}">${dentro}</div>`
+}
+// La de la captura, la primera de su semana.
+const deLaSemana = (entradas) => { const g = entradas.find((e) => e.captura); return g ? [g, ...entradas.filter((e) => e !== g)] : entradas }
+
 function leerVisto() {
   try { return localStorage.getItem(CLAVE_VISTO) } catch { return null }
 }
@@ -96,9 +118,9 @@ function pintarLista() {
   const aLaVista = todas ? semanas : semanas.slice(0, SEMANAS_DE_ENTRADA)
   $('nvLista').innerHTML = aLaVista.length
     ? aLaVista.map((s) => `<section class="nv-semana en-cascada" data-semana="${s.lunes}">
-        <h2 class="nv-semana-titulo"><span class="nv-semana-rotulo">${escapeHtml(s.rotulo)}</span>${nuevas.has(s.lunes) ? ' <span class="nv-punto">nuevo para ti</span>' : ''}${cuentaDeSemana(s.entradas)}</h2>
+        <h2 class="nv-semana-titulo"><span class="nv-semana-rotulo">${escapeHtml(enApp() ? rotuloDeSemana(s.lunes, s.rotulo) : s.rotulo)}</span>${nuevas.has(s.lunes) ? ' <span class="nv-punto">nuevo para ti</span>' : ''}${cuentaDeSemana(s.entradas)}</h2>
         <div class="nv-semana-lineas">
-        ${(semanasAbiertas.has(s.lunes) ? s.entradas : s.entradas.slice(0, FILAS_POR_SEMANA)).map(filaHtml).join('')}
+        ${(semanasAbiertas.has(s.lunes) ? (enApp() ? deLaSemana(s.entradas) : s.entradas) : (enApp() ? deLaSemana(s.entradas) : s.entradas).slice(0, FILAS_POR_SEMANA)).map(enApp() ? filaDeLaApp : filaHtml).join('')}
         ${!semanasAbiertas.has(s.lunes) && s.entradas.length > FILAS_POR_SEMANA ? `<button type="button" class="nv-mas-semana" data-abrir="${s.lunes}">Ver ${s.entradas.length - FILAS_POR_SEMANA} más de esta semana</button>` : ''}
         </div>
       </section>`).join('')

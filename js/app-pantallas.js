@@ -20,7 +20,7 @@ export const PANTALLAS = {
   sala: { crear: { sel: '#btnNuevoTema', icono: 'edit' }, barra: [{ alterna: 'app-buscando', icono: 'search', nombre: 'Buscar en el foro', campo: '#foroBuscadorTexto' }, { sel: '#btnMarcarLeido', icono: 'checkCircle' }] },
   guia: { barra: [{ sel: '#btnSave', icono: 'bookmark', sigue: true }], fuera: '#btnCompartir' },
   noticia: { barra: [{ sel: '#btnSave', icono: 'bookmark', sigue: true }], fuera: '#btnCompartir' },
-  noticias: { crear: { sel: '#noticiasEscribir a', icono: 'edit' } },
+  noticias: { crear: { sel: '#noticiasEscribir a', icono: 'edit' }, barra: [{ ir: '/novedades', icono: 'sparkles', nombre: 'Novedades de PokeDoc' }] },
   mazos: { crear: { sel: '.mz-cabecera a.btn-primary', icono: 'plus' }, barra: [{ ir: '/laboratorio', icono: 'zap', nombre: 'Probar una mano' }, { sel: '#mzImportar', icono: 'upload' }] },
   torneos: { crear: { sel: '#btnNuevoTorneo', icono: 'plus' }, barra: [{ alterna: 'app-filtros', icono: 'moreHorizontal', nombre: 'Filtrar los torneos' }] },
   avisos: { barra: [{ alterna: 'app-filtros', icono: 'moreHorizontal', nombre: 'Filtrar los avisos' }, { sel: '#avLeerTodo', texto: 'Leído todo' }] },

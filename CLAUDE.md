@@ -172,7 +172,8 @@ siendo las migraciones).
   829, /novedades). PINGU llevaba el registro de cambios a mano en un hilo
   del foro; ahora lo escribe quien sube el cambio, en el mismo push que la
   bitácora. Una frase para quien usa la web —nada técnico: ni tandas ni
-  nombres de función—, su tipo (`nuevo`, `mejora`, `arreglo`) y, si se
+  nombres de función—, su `titulo` corto (hasta 46 letras: es lo que enseña la
+  app, 1648), su tipo (`nuevo`, `mejora`, `arreglo`) y, si se
   puede, un `enlace` a donde probarlo (que exista: lo comprueba
   `test-tanda-829-pantalla.mjs`). Lo interno que nadie nota no va. Y cada
   mes, tres `destacadas` con su `pokemon` (1217: son portadas con el Pokémon; sin número, uno elegido por el título) —las

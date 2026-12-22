@@ -757,3 +757,8 @@
   pestañas por `[data-parte]`. El nombre lo pone `nombrarPantalla` (js/app-vistas.js). Gente abre por quien se cruza
   contigo, con la misma cuenta que Cruces (`quienTiene` y `quienBusca`). El abanico de un mazo sale de `data-fotos`
   (js/mazos.js). Una lista de la app no lleva una acción escondida: si algo se quita de la fila, sigue en sus tres puntos.
+  (32, 1648) LO QUE SE HACE CON UNA CARTA va en `ACCIONES` (js/app-ficha.js): un icono que pulsa el botón de la página, en
+  /carta y en la hoja a la vez; un enlace nuevo debajo del precio entra ahí y no como otro botón suelto. «Tú» enseña solo
+  lo que no está en la barra de abajo (`menuDeLaApp`, js/menu-tu.js). En Novedades la app enseña el `titulo` de cada
+  entrada y, en grande, la que lleve `captura` (`/assets/novedades/*.webp`, 618 px de ancho, menos de 70 KB): una por
+  semana como mucho, y solo si se entiende de un vistazo.

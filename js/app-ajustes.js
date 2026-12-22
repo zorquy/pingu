@@ -5,6 +5,7 @@ import { icons } from './icons.js'
 import { escapeHtml } from './html.js'
 import { showToast } from './toast.js'
 import { avatarStyle, getInitial, signOut } from './app.js'
+import { KOFI, DIBUJOS } from './barra-lateral.js'
 import { sePuede, pedir } from './app-cerrojo.js'
 
 const marco = () => { try { return window.parent.PokeDocMarco || null } catch { return null } }
@@ -14,7 +15,7 @@ export const GRUPOS = [
   { filas: [['avisos', 'rojo'], ['privacidad', 'azul'], ['seguridad', 'verde']] },
   { nombre: 'Esta app', filas: [['apariencia', 'morado'], ['icono', 'oro'], ['candado', 'gris']] },
   { nombre: 'Lo tuyo', filas: [['direccion', 'naranja'], ['datos', 'azul'], ['calendario', 'rojo']] },
-  { filas: [['invitar', 'rosa'], ['acerca', 'gris']] },
+  { filas: [['invitar', 'rosa'], ['apoyar', 'naranja'], ['acerca', 'gris']] },
 ]
 export const ICONOS = [['pokedoc', 'PokeDoc'], ['fuego', 'Fuego'], ['agua', 'Agua'], ['planta', 'Planta'], ['rayo', 'Rayo'], ['psiquico', 'Psíquico'], ['lucha', 'Lucha'], ['oscura', 'Oscura'], ['metal', 'Metal']]
 const nombreDeIcono = (id) => ICONOS.find(([x]) => x === id)?.[1] || 'PokeDoc'
@@ -28,6 +29,7 @@ export function pintarGrupos(lista, { apartados, perfil }) {
   const valor = { apariencia: tema(), icono: nombreDeIcono(iconoPuesto), privacidad: perfil?.coleccion_publica === false ? 'Colección privada' : '' }
   const fila = ([id, color]) => {
     if (id === 'candado') return `<label class="aja-fila" id="ajaCandado" hidden><i class="aja-ico aja-${color}">${icons.lock(18)}</i><span>Pedir la huella<small>Para ver lo que vale tu colección</small></span><input type="checkbox" role="switch"></label>`
+    if (id === 'apoyar') return `<a class="aja-fila" href="${KOFI}" target="_blank" rel="noopener"><i class="aja-ico aja-${color}">${DIBUJOS.taza(18)}</i><span>Apoyar PokeDoc</span></a>`
     const a = de(id)
     if (!a) return ''
     return `<a class="aja-fila" href="/ajustes?ver=${id}" data-ver="${id}"><i class="aja-ico aja-${color}">${icons[a.icono]?.(18) || ''}</i><span>${escapeHtml(a.nombre)}</span>${valor[id] ? `<em data-valor="${id}">${escapeHtml(valor[id])}</em>` : `<em data-valor="${id}"></em>`}${icons.chevronRight(17)}</a>`

@@ -4,6 +4,8 @@
 // abajo: los ataques, las otras versiones y dónde se habla de ella salen en la hoja.
 // Se MUDAN los botones de la página, no se copian: lo que hacen sigue en js/mi-coleccion.js.
 import { escapeHtml } from './html.js'
+import { icons } from './icons.js'
+import { vigilar, poner } from './app-vistas.js'
 
 export function montarFicha(win) {
   const doc = win.document
@@ -13,11 +15,53 @@ export function montarFicha(win) {
   if (main && doc.getElementById('cartaNucleo')) montarPagina(win, main)
 }
 
+// LO QUE SE HACE CON ELLA (1648): cuatro iconos en una fila en vez de cuatro enlaces en
+// columna. Cada uno pulsa el botón de siempre, que sigue en la página sin verse.
+const ACCIONES = [
+  ['aviso', 'bell', 'Avísame', '#cmAviso, #mcEdAviso'],
+  ['album', 'cards', 'Al álbum', '#cmAlbumes .eta-anadir, #mcEdAlbumes .eta-anadir'],
+  ['comparar', 'layers', 'Comparar', '#cmComparar'],
+  ['suyas', 'search', 'Sus cartas', '.carta-mercado-ir'],
+]
+function montarAcciones(win, zona, colocar) {
+  const doc = win.document
+  const fila = doc.createElement('div')
+  fila.className = 'app-carta-acciones'
+  for (const [id, icono, texto] of ACCIONES) {
+    const b = doc.createElement('button')
+    b.type = 'button'
+    b.dataset.que = id
+    b.hidden = true
+    b.innerHTML = `<i aria-hidden="true">${icons[icono](22)}</i><span>${texto}</span>`
+    fila.append(b)
+  }
+  const suyo = (id) => zona.querySelector(ACCIONES.find(([x]) => x === id)[3])
+  fila.addEventListener('click', (e) => { const b = e.target.closest('[data-que]'); if (b) suyo(b.dataset.que)?.click() })
+  const mirar = () => {
+    if (!fila.isConnected) colocar(fila)
+    for (const [id, , , sel] of ACCIONES) {
+      const o = zona.querySelector(sel)
+      const b = fila.querySelector(`[data-que="${id}"]`)
+      const hay = Boolean(o) && !o.closest('.hidden, [hidden]')
+      if (b.hidden === hay) b.hidden = !hay
+      if (o) poner(o, 'app-mudado', true)
+      if (id !== 'aviso' || !o) continue
+      // Con el aviso puesto, lo dice: su texto cambia («Te aviso…»).
+      const puesto = !/^Avísame/.test(o.textContent.trim())
+      if (b.getAttribute('aria-pressed') !== String(puesto)) { b.setAttribute('aria-pressed', String(puesto)); b.querySelector('span').textContent = puesto ? 'Te aviso' : 'Avísame' }
+    }
+    const albumes = zona.querySelector('#cmAlbumes, #mcEdAlbumes')
+    if (albumes) poner(albumes, 'app-sin-albumes', !albumes.querySelector('.eta-fila > :not(.eta-anadir)'))
+  }
+  vigilar(win, zona, mirar, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden'] })
+}
+
 // En /carta, sin pestañas: js/carta-movil.js pone 'resumen' y esconde lo demás.
 function montarPagina(win, main) {
   const quitar = () => { if (main.dataset.pestana && main.dataset.pestana !== 'todo') main.dataset.pestana = 'todo' }
   new win.MutationObserver(quitar).observe(main, { attributes: true, attributeFilter: ['data-pestana'] })
   quitar()
+  montarAcciones(win, main, (fila) => main.querySelector('#cmPrecios')?.after(fila))
 }
 
 function montarHoja(win, hoja) {
@@ -28,6 +72,8 @@ function montarHoja(win, hoja) {
   pie.className = 'app-ficha-pie'
   for (const id of ['mcEdAcciones', 'mcEdQuiero', 'mcEdDoy']) if ($(id)) pie.append($(id))
   $('mcEditorForm')?.append(pie)
+
+  montarAcciones(win, hoja, (fila) => $('mcEdPrecioBloque')?.after(fila))
 
   const mas = doc.createElement('div')
   mas.className = 'app-ficha-mas'

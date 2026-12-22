@@ -1814,3 +1814,44 @@ html.en-app[data-detalle] .bm-burbuja { display: none; }
 html.en-app .com-persona-vitrina > a { position: static; display: contents; }
 html.en-app .com-persona-vitrina img { max-width: none; }
 html.en-app .com-persona-vitrina > a::after { content: none; }
+
+/* ══ 1648: LA CARTA, TÚ Y NOVEDADES ══ */
+/* Cuatro cosas que hacer con una carta, en una fila (js/app-ficha.js). */
+.app-carta-acciones { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 6px; padding: 18px 0 10px; }
+.app-carta-acciones button { display: grid; justify-items: center; gap: 8px; min-width: 0; padding: 0; border: 0; background: none; color: var(--text); font: 500 14px/1.2 var(--font-body, inherit); white-space: nowrap; }
+.app-carta-acciones button[hidden] { display: none; }
+.app-carta-acciones i { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--white); }
+.app-carta-acciones button:active i { transform: scale(0.94); }
+.app-carta-acciones [aria-pressed='true'] i { background: var(--acento); color: var(--acento-texto); }
+html.en-app :is(.carta-mercado-aviso, .mc-ficha-mini):has(> .app-mudado:only-child), html.en-app .app-sin-albumes { display: none; }
+html.en-app .carta-seccion .pv-tarjetas > .pv-tarjeta:not(.pv-tarjeta-tuya) { border: 0; background: none; }
+/* Tú: seis filas. */
+html.en-app .tu-app .tu-lista { display: block; margin: 8px 0 0; padding: 0; border: 0; border-radius: 0; background: none; }
+html.en-app .tu-app .tu-lista > a { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 14px; min-height: 56px; padding: 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: none; color: var(--text); font: 500 16px/1.3 var(--font-body, inherit); }
+html.en-app .tu-app .tu-lista > a:last-child { border-bottom: 0; }
+html.en-app .tu-app .tu-lista > a::after { content: none; }
+html.en-app .tu-app .tu-lista svg { color: var(--text); }
+html.en-app .tu-app .tu-lista em { color: var(--text-mid); font-size: 14px; font-style: normal; }
+html.en-app .tu-app .tu-cuenta { position: static; display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 7px; border-radius: 12px; background: #e23b3b; color: #fff; font: 700 13px/1 var(--font-body, inherit); }
+html.en-app .tu-app .tu-cuenta[hidden] { display: none; }
+/* Novedades: la de la semana con su captura y las demás en una línea. */
+html.en-app :is(#nvDestacadasSeccion, #nvFiltros) { display: none; }
+html.en-app .nv-semana { margin: 0 0 26px; padding: 0; border: 0; background: none; }
+html.en-app .nv-semana::before, html.en-app .nv-semana-lineas::before { content: none; }
+html.en-app .nv-semana-titulo { margin: 0 0 6px; padding: 0; }
+html.en-app .nv-semana-rotulo { color: var(--text); font: 700 20px/1.2 var(--font-display, inherit); letter-spacing: 0; text-transform: none; }
+html.en-app :is(.nv-cuentas, .nv-punto) { display: none; }
+html.en-app .nv-semana-lineas { display: block; margin: 0; padding: 0; border: 0; }
+.nv-app-fila { display: grid; grid-template-columns: 44px minmax(0, 1fr) 20px; align-items: center; gap: 14px; min-height: 66px; padding: 8px 0; border-bottom: 1px solid var(--border); color: var(--text); text-decoration: none; }
+.nv-app-fila .nv-dibujo { display: grid; place-items: center; width: 44px; height: 44px; margin: 0; border-radius: 50%; }
+.nv-app-t { display: grid; gap: 1px; min-width: 0; }
+.nv-app-t b { font: 600 16px/1.3 var(--font-body, inherit); }
+.nv-app-t small { color: var(--text-mid); font-size: 14px; }
+.nv-app-fila > svg { color: var(--text-mid); }
+.nv-app-grande { display: block; margin: 6px 0 8px; padding: 0; overflow: hidden; border: 0; border-radius: 22px; background: var(--white); }
+.nv-app-captura { display: block; height: 214px; overflow: hidden; background: linear-gradient(150deg, #1f6f8b, #123a56); }
+.nv-app-captura img { display: block; width: 62%; height: auto; margin: 22px auto 0; border-radius: 18px 18px 0 0; box-shadow: 0 16px 36px rgb(0 0 0 / 45%); }
+.nv-app-grande .nv-app-t { gap: 4px; padding: 14px 16px 16px; }
+.nv-app-grande .nv-app-t b { font: 700 20px/1.2 var(--font-display, inherit); }
+.nv-app-grande .nv-app-t small { display: -webkit-box; overflow: hidden; line-height: 1.45; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+html.en-app.ficha-movil main { overflow-x: clip; }

@@ -83,6 +83,24 @@ async function contarLoTuyo(profile) {
   return cuentas
 }
 
+// EN LA APP (1648), seis filas: lo que no está en la barra de abajo. Mazos, partidas y deseos
+// tienen su sitio en Jugar y en Colección; invitar, apoyar y salir, en Ajustes.
+function menuDeLaApp(dropdown, win) {
+  dropdown.classList.add('tu-app')
+  let set = ''
+  try { set = win.localStorage.getItem('pd-app-set') || '' } catch {}
+  const fila = (href, icono, texto, dato = '') => `<a href="${href}">${icono}<span>${texto}</span>${dato}</a>`
+  dropdown.querySelector('.tu-baldosas')?.remove()
+  dropdown.querySelector('.tu-lista').innerHTML = [
+    fila('/avisos', icons.bell(22), 'Avisos', '<b class="tu-cuenta" data-cuenta="navBellBadge"></b>'),
+    fila('/mensajes', icons.mail(22), 'Mensajes', '<b class="tu-cuenta" data-cuenta="navMsgBadge"></b>'),
+    fila('/guardados', icons.bookmark(22), 'Guardados'),
+    fila('/noticias', icons.newspaper(22), 'Noticias y novedades'),
+    fila('/lanzamientos', icons.calendar(22), 'Lanzamientos', set ? `<em>${escapeHtml(set)}</em>` : ''),
+    fila('/ajustes', icons.settings(22), 'Ajustes'),
+  ].join('')
+}
+
 export function pintarMenuTu(dropdown, { profile, name, estiloAvatar, inicial, nivel, signOut, doc = document, win = window }) {
   // La primera vez, invisible hasta que llegue su hoja (748): si no, la
   // hoja se pinta un instante como una lista suelta a lo ancho.
@@ -130,6 +148,8 @@ export function pintarMenuTu(dropdown, { profile, name, estiloAvatar, inicial, n
       <a class="tu-apoyar" href="${KOFI}" target="_blank" rel="noopener" title="Un café en Ko-fi">${taza(20)}<span>Apoyar PokeDoc</span></a>`}
       <button type="button" class="tu-salir" id="navUserSignOut">${icons.logOut(20)}<span>Salir</span></button>
     </nav>`
+
+  if (doc.documentElement.classList.contains('en-app') && !tienda) menuDeLaApp(dropdown, win)
 
   const pintarCuentas = () => {
     for (const b of dropdown.querySelectorAll('[data-cuenta]')) {
