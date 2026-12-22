@@ -1,7 +1,7 @@
 From 2d4aefd0bf133c52cc6bc6ffe3a6b371a675663f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 19:15:28 +0000
-Subject: [PATCH 01/42] 1611: la XP de varios logros a la vez se manda a trozos
+Subject: [PATCH 01/43] 1611: la XP de varios logros a la vez se manda a trozos
  de 500
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -98,7 +98,7 @@ index b54ec4e3..fbcfa9ba 100644
 From aab409735e64fcffd85386a196874d87ba2b69cf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 19:30:40 +0000
-Subject: [PATCH 02/42] 1612: borrar la cuenta en el momento desde Ajustes y
+Subject: [PATCH 02/43] 1612: borrar la cuenta en el momento desde Ajustes y
  desde /admin
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -475,7 +475,7 @@ index 00000000..b8d9abc7
 From 6f863cd37410d6b7c954f0c8acd73b0083913add Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 23:01:47 +0000
-Subject: [PATCH 03/42] =?UTF-8?q?1613:=20la=20carta=20siempre=20en=20su=20?=
+Subject: [PATCH 03/43] =?UTF-8?q?1613:=20la=20carta=20siempre=20en=20su=20?=
  =?UTF-8?q?pop-up=20y=20la=20b=C3=BAsqueda=20parecida=20(pg=5Ftrgm)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -825,7 +825,7 @@ index 00000000..4304370d
 From 36355ada2fb59491350403d4977ea2dc77ac10d8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 23:55:10 +0000
-Subject: [PATCH 04/42] =?UTF-8?q?1614:=20el=20=C3=A1lbum=20pide=20cada=20c?=
+Subject: [PATCH 04/43] =?UTF-8?q?1614:=20el=20=C3=A1lbum=20pide=20cada=20c?=
  =?UTF-8?q?arta=20en=20su=20cat=C3=A1logo,=20no=20en=20el=20elegido=20en?=
  =?UTF-8?q?=20Cartas?=
 MIME-Version: 1.0
@@ -997,7 +997,7 @@ index f35b7d04..bc5da510 100644
 From 7c124f8ef9e9c4b968f622cf22086f5f87c50c6a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 00:02:52 +0000
-Subject: [PATCH 05/42] =?UTF-8?q?1615:=20=C2=AB+=20A=C3=B1adir=C2=BB=20cla?=
+Subject: [PATCH 05/43] =?UTF-8?q?1615:=20=C2=AB+=20A=C3=B1adir=C2=BB=20cla?=
  =?UTF-8?q?ro=20en=20los=20=C3=A1lbumes,=20tambi=C3=A9n=20para=20meter=20p?=
  =?UTF-8?q?romos=20en=20uno=20de=20set?=
 MIME-Version: 1.0
@@ -1123,7 +1123,7 @@ index bc5da510..860776fc 100644
 From 9770f774cf0a67b44b28dd072476b1b524a13836 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 22:24:20 +0000
-Subject: [PATCH 06/42] 1616: la app de Android e iPhone, la base (Capacitor)
+Subject: [PATCH 06/43] 1616: la app de Android e iPhone, la base (Capacitor)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -86381,7 +86381,7 @@ index f00ca058..1799f4d0 100644
 From b3927e19d1abcffa16c718368571cc1ca7af8306 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:27:35 +0000
-Subject: [PATCH 07/42] 1617: el modo app (fase 1)
+Subject: [PATCH 07/43] 1617: el modo app (fase 1)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -87963,7 +87963,7 @@ index 50efa1c4..545dafef 100644
 From d8ecb787d1bebbef9a895b60b21093a4578438a9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:48:38 +0000
-Subject: [PATCH 08/42] 1618: la web va dentro de la app, con actualizaciones
+Subject: [PATCH 08/43] 1618: la web va dentro de la app, con actualizaciones
  solas
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -89583,7 +89583,7 @@ index 6fbd9d3b..e59586d0 100644
 From 1b9a14866b0b20871250963ab618962d5031757c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:57:40 +0000
-Subject: [PATCH 09/42] =?UTF-8?q?1619:=20vibraci=C3=B3n=20del=20sistema=20?=
+Subject: [PATCH 09/43] =?UTF-8?q?1619:=20vibraci=C3=B3n=20del=20sistema=20?=
  =?UTF-8?q?y=20arreglos=20del=20modo=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -89754,7 +89754,7 @@ index 79d376f1..01ca3c2d 100644
 From 9fd84d1cb050cad8483a578d5dc36a818e9d5db0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:24:48 +0000
-Subject: [PATCH 10/42] 1620: la vista de PokeDoc en iOS y atajos del icono
+Subject: [PATCH 10/43] 1620: la vista de PokeDoc en iOS y atajos del icono
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -89996,7 +89996,7 @@ index f352e1e9..17a66201 100644
 From 6f300a29c3f695ab4ff4d3fca3a22dfaf0a787f0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:36:28 +0000
-Subject: [PATCH 11/42] 1621: si Android mata la vista web, la app se recupera
+Subject: [PATCH 11/43] 1621: si Android mata la vista web, la app se recupera
 
 Sin esto, cuando Android cierra el proceso que pinta la web se cerraba
 la app entera; ahora se vuelve a montar la pantalla.
@@ -90080,7 +90080,7 @@ index 2504f596..d2af2b11 100644
 From 640ef968f0a720a25af132f13c173256db242aa0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:38:03 +0000
-Subject: [PATCH 12/42] =?UTF-8?q?1622:=20aviso=20sin=20conexi=C3=B3n=20y?=
+Subject: [PATCH 12/43] =?UTF-8?q?1622:=20aviso=20sin=20conexi=C3=B3n=20y?=
  =?UTF-8?q?=20la=20versi=C3=B3n=20de=20la=20web=20en=20Ajustes=20de=20la?=
  =?UTF-8?q?=20app?=
 MIME-Version: 1.0
@@ -90265,7 +90265,7 @@ index bbdbf44f..76e4581c 100644
 From 2209cf4b398b70736ca8a08c2b4de9d91f6a0cd3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 07:40:07 +0000
-Subject: [PATCH 13/42] 1623: los cimientos de la app, repasados
+Subject: [PATCH 13/43] 1623: los cimientos de la app, repasados
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -91515,7 +91515,7 @@ index e59586d0..6669d01e 100644
 From 3fe6c00f9b77b517658add2376a7d250ec2f2da1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 07:50:59 +0000
-Subject: [PATCH 14/42] 1624: la app se mueve como una app
+Subject: [PATCH 14/43] 1624: la app se mueve como una app
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -93362,7 +93362,7 @@ index 545dafef..eb649c83 100644
 From 3705c76628eb9b6d54134203dcd54ebca4f92c18 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 08:01:50 +0000
-Subject: [PATCH 15/42] =?UTF-8?q?1625:=20el=20esc=C3=A1ner=20de=20cartas?=
+Subject: [PATCH 15/43] =?UTF-8?q?1625:=20el=20esc=C3=A1ner=20de=20cartas?=
  =?UTF-8?q?=20en=20la=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -94300,7 +94300,7 @@ index 00000000..dde66d98
 From 8a55a67231c62359a2f4c55808ef35810af25df0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 08:04:17 +0000
-Subject: [PATCH 16/42] =?UTF-8?q?1626:=20la=20red=20de=20la=20app,=20antes?=
+Subject: [PATCH 16/43] =?UTF-8?q?1626:=20la=20red=20de=20la=20app,=20antes?=
  =?UTF-8?q?=20que=20nada,=20y=20sin=20conexi=C3=B3n?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -95552,7 +95552,7 @@ index eb649c83..0fa4cd10 100644
 From c260ade9ffc27354306a99f6ae67e61d5bcb6603 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 08:16:52 +0000
-Subject: [PATCH 17/42] 1627: aPK de prueba 4
+Subject: [PATCH 17/43] 1627: aPK de prueba 4
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -95668,7 +95668,7 @@ index dd819f08..6c03a32a 100644
 From 09cb4a43597e4d9c4158503f4fd0a91861d92a4d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 12:05:47 +0000
-Subject: [PATCH 18/42] 1628: el marco de la app: cambiar de pantalla sin
+Subject: [PATCH 18/43] 1628: el marco de la app: cambiar de pantalla sin
  cargar
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -97250,7 +97250,7 @@ index 8eb2ed30..e5fde69c 100644
 From c3dcb28d666f1d3e4f48602bd1cbc894f89650be Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 12:42:02 +0000
-Subject: [PATCH 19/42] 1629: de borde a borde en cualquier Android
+Subject: [PATCH 19/43] 1629: de borde a borde en cualquier Android
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -97581,7 +97581,7 @@ index 7e320f95..11ed37ea 100644
 From dbca7dc50699cc4b73f25738136cacd4a791d2dc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:00:33 +0000
-Subject: [PATCH 20/42] =?UTF-8?q?1630:=20la=20cabecera=20de=20la=20app=20d?=
+Subject: [PATCH 20/43] =?UTF-8?q?1630:=20la=20cabecera=20de=20la=20app=20d?=
  =?UTF-8?q?ice=20d=C3=B3nde=20est=C3=A1s,=20y=20tres=20arreglos?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -97778,7 +97778,7 @@ index 11ed37ea..ae4b743f 100644
 From 9d7b15163829a3388588b5d70b82ec4056ccacfd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:37:12 +0000
-Subject: [PATCH 21/42] =?UTF-8?q?1631:=20m=C3=A1s=20app=20y=20menos=20web:?=
+Subject: [PATCH 21/43] =?UTF-8?q?1631:=20m=C3=A1s=20app=20y=20menos=20web:?=
  =?UTF-8?q?=20la=20base?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -98242,7 +98242,7 @@ index e5fde69c..40789c1a 100644
 From 60ecefb17411414e2b6b969de4b116dbc6b4d412 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:45:00 +0000
-Subject: [PATCH 22/42] =?UTF-8?q?1632:=20inicio,=20Colecci=C3=B3n=20y=20pe?=
+Subject: [PATCH 22/43] =?UTF-8?q?1632:=20inicio,=20Colecci=C3=B3n=20y=20pe?=
  =?UTF-8?q?rfil,=20en=20modo=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -98757,7 +98757,7 @@ index 1f5c4963..de685bbe 100644
 From cb557d4849bd966864fd7eebe7bc73441c61e740 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:49:37 +0000
-Subject: [PATCH 23/42] 1633: comunidad, en modo app
+Subject: [PATCH 23/43] 1633: comunidad, en modo app
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -99179,7 +99179,7 @@ index 33608a66..61491ed5 100644
 From d48c3f6f552b74576d971102871d3e66eeda7a91 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:53:24 +0000
-Subject: [PATCH 24/42] 1634: aprender, Jugar y Buscar, en modo app
+Subject: [PATCH 24/43] 1634: aprender, Jugar y Buscar, en modo app
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -99397,7 +99397,7 @@ index 44f2d673..d4b022aa 100644
 From f4b1e7ec4888ad07a22c1346ffbdcebb9e4d155e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 14:35:27 +0000
-Subject: [PATCH 25/42] =?UTF-8?q?1636:=20la=20entrada,=20Ajustes,=20el=20i?=
+Subject: [PATCH 25/43] =?UTF-8?q?1636:=20la=20entrada,=20Ajustes,=20el=20i?=
  =?UTF-8?q?cono,=20la=20huella=20y=20tu=20c=C3=B3digo=20(1635=20y=201636)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -111852,7 +111852,7 @@ index 6bd738a9..2753e53f 100644
 From 5ddf952ca4cf6e75ed24ba01cb5379d85707dece Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 14:58:01 +0000
-Subject: [PATCH 26/42] =?UTF-8?q?1637:=20el=20t=C3=ADtulo=20del=20construc?=
+Subject: [PATCH 26/43] =?UTF-8?q?1637:=20el=20t=C3=ADtulo=20del=20construc?=
  =?UTF-8?q?tor=20en=20la=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -111932,7 +111932,7 @@ index d552f01e..b3d729c2 100644
 From 0fd3f791d1e4007dd11247cf989aa33786d836bf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:11:50 +0000
-Subject: [PATCH 27/42] 1638: la regla de la app, la burbuja con nombres y
+Subject: [PATCH 27/43] 1638: la regla de la app, la burbuja con nombres y
  deslizar entre partes
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -112525,7 +112525,7 @@ index cc33e035..d68d2191 100644
 From b42c96f022e0d39791960db477d57caf374c685d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:23:02 +0000
-Subject: [PATCH 28/42] =?UTF-8?q?1639:=20una=20sola=20ficha=20por=20carta,?=
+Subject: [PATCH 28/43] =?UTF-8?q?1639:=20una=20sola=20ficha=20por=20carta,?=
  =?UTF-8?q?=20la=20expansi=C3=B3n=20con=20su=20color=20y=20la=20gr=C3=A1fi?=
  =?UTF-8?q?ca=20del=20Panel?=
 MIME-Version: 1.0
@@ -113385,7 +113385,7 @@ index d68d2191..df6a3934 100644
 From 9d6e266caaf2ce8b461c0e875bd9ceb70e2cfc0a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:28:00 +0000
-Subject: [PATCH 29/42] 1640: inicio en pantalla y media, el hilo sin cajas y
+Subject: [PATCH 29/43] 1640: inicio en pantalla y media, el hilo sin cajas y
  filas que se deslizan
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -113796,7 +113796,7 @@ index df6a3934..20021e24 100644
 From 5a5923cb6c1f4fefe45d97e6c285d8f0261c6337 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:32:01 +0000
-Subject: [PATCH 30/42] =?UTF-8?q?1641:=20meta=20en=20una=20lista,=20el=20f?=
+Subject: [PATCH 30/43] =?UTF-8?q?1641:=20meta=20en=20una=20lista,=20el=20f?=
  =?UTF-8?q?inal=20de=20las=20gu=C3=ADas=20y=20escribir=20a=20pantalla=20co?=
  =?UTF-8?q?mpleta?=
 MIME-Version: 1.0
@@ -114086,7 +114086,7 @@ index 20021e24..444fb9ea 100644
 From f083b93a16a12b2eab9cf473103624c8d1760b51 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:36:34 +0000
-Subject: [PATCH 31/42] =?UTF-8?q?1642:=20remates=20de=20la=20app:=20letra?=
+Subject: [PATCH 31/43] =?UTF-8?q?1642:=20remates=20de=20la=20app:=20letra?=
  =?UTF-8?q?=20grande,=20pantallas=20vac=C3=ADas=20y=20sin=20conexi=C3=B3n?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -114258,7 +114258,7 @@ index 444fb9ea..3920c540 100644
 From 8cd81d0aae58298d3c9b888fa34b55683b3dc7d0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:59:32 +0000
-Subject: [PATCH 32/42] =?UTF-8?q?1643:=20las=20partes=20no=20se=20ven=20ll?=
+Subject: [PATCH 32/43] =?UTF-8?q?1643:=20las=20partes=20no=20se=20ven=20ll?=
  =?UTF-8?q?egar,=20la=20burbuja=20con=20iconos=20y=20=C2=ABPara=20hoy?=
  =?UTF-8?q?=C2=BB=20sin=20relleno?=
 MIME-Version: 1.0
@@ -114676,7 +114676,7 @@ index 3920c540..199899e6 100644
 From f3ab200a2facc7982b155b8607b2d3aff6a99427 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:01:58 +0000
-Subject: [PATCH 33/42] App: versionCode 11 (APK de prueba 11)
+Subject: [PATCH 33/43] App: versionCode 11 (APK de prueba 11)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -114704,7 +114704,7 @@ index db75e6eb..833829b6 100644
 From e596f1df040b231570fcdee124393c249625c7c3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:14:09 +0000
-Subject: [PATCH 34/42] 1644: abrir al momento, hojas a media altura, fotos de
+Subject: [PATCH 34/43] 1644: abrir al momento, hojas a media altura, fotos de
  antemano y pistas
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -115139,7 +115139,7 @@ index 199899e6..aa5a546d 100644
 From 8cb9ea576bd80006bdcbf4a5843e9d15b9da8956 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:21:06 +0000
-Subject: [PATCH 35/42] 1645: retos, Buscar y Cruces con lo que toca en grande
+Subject: [PATCH 35/43] 1645: retos, Buscar y Cruces con lo que toca en grande
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -115544,7 +115544,7 @@ index aa5a546d..600edeb3 100644
 From d5f2f8bbd15744dd792cf60aaa62017d437239a4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:28:48 +0000
-Subject: [PATCH 36/42] 1646: un torneo, Lanzamientos y el perfil, en modo app
+Subject: [PATCH 36/43] 1646: un torneo, Lanzamientos y el perfil, en modo app
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -115942,7 +115942,7 @@ index 600edeb3..a5f2361b 100644
 From 405bdc344392cf1502b40f389fa11beca69b24b1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:30:16 +0000
-Subject: [PATCH 37/42] App: versionCode 12 (APK de prueba 12)
+Subject: [PATCH 37/43] App: versionCode 12 (APK de prueba 12)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -115970,7 +115970,7 @@ index 833829b6..7be5cb76 100644
 From ba8225c4a8d834ac5dbe38aa9f69e9a64e32dab1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:58:42 +0000
-Subject: [PATCH 38/42] 1647: gente, Mazos, Partidas y Torneos: lo que importa
+Subject: [PATCH 38/43] 1647: gente, Mazos, Partidas y Torneos: lo que importa
  primero
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -116543,7 +116543,7 @@ index a5f2361b..4ad0f4ba 100644
 From 53de7a8cd82af4ae90c38d1579b1f1614f9df39b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 17:05:31 +0000
-Subject: [PATCH 39/42] =?UTF-8?q?1648:=20la=20carta=20con=20cuatro=20icono?=
+Subject: [PATCH 39/43] =?UTF-8?q?1648:=20la=20carta=20con=20cuatro=20icono?=
  =?UTF-8?q?s,=20T=C3=BA=20en=20seis=20filas=20y=20Novedades=20para=20mirar?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -118892,7 +118892,7 @@ index 860776fc..31fb49f5 100644
 From 67f0184d3143d3cd04032c15a237092e1808dc15 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 17:13:33 +0000
-Subject: [PATCH 40/42] 1649: escribir en blanco, cifras tranquilas y la barra
+Subject: [PATCH 40/43] 1649: escribir en blanco, cifras tranquilas y la barra
  con dos toques
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -119225,7 +119225,7 @@ index fff38fd4..095119f2 100644
 From 882982c14f2915f1cd8f9a569df9e897ea7604d0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:29:49 +0000
-Subject: [PATCH 41/42] =?UTF-8?q?1650:=20app:=20editar=20una=20copia,=20fi?=
+Subject: [PATCH 41/43] =?UTF-8?q?1650:=20app:=20editar=20una=20copia,=20fi?=
  =?UTF-8?q?ltros=20y=20Pok=C3=A9dex,=20tocando?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -119917,7 +119917,7 @@ index 095119f2..3e7f3209 100644
 From 80977a409212c8cb6cf481c50184d25f444ed829 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:30:38 +0000
-Subject: [PATCH 42/42] =?UTF-8?q?1651:=20app:=20Estad=C3=ADsticas=20y=20Mo?=
+Subject: [PATCH 42/43] =?UTF-8?q?1651:=20app:=20Estad=C3=ADsticas=20y=20Mo?=
  =?UTF-8?q?vimientos?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -120167,6 +120167,764 @@ index 3e7f3209..0cdefad5 100644
 +  (36, 1651) LAS VISTAS DEL PANEL (Estadísticas, Movimientos, Ranking, Añadidas) son pantallas suyas en la app: una nueva
 +  entra en `VISTAS_DEL_PANEL` de js/mi-coleccion.js Y en la de js/app-pantallas.js (su nombre). El nombre de una pantalla
 +  se pone en `nombrar()`: puesto por fuera, el siguiente repintado lo borra.
+-- 
+2.43.0
+
+
+From 7413b8650844bbf88ab9be37ed6d7c251456bdd9 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 21:52:07 +0000
+Subject: [PATCH 43/43] 1652: app: tu mazo, probar una mano y el glosario
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                   |  17 +++
+ SCHEMA.md                     |   8 ++
+ css/app-nativa.css            | 190 ++++++++++++++++++++++++++++++++++
+ js/app-mano.js                |  62 +++++++++++
+ js/app-mazo.js                | 112 ++++++++++++++++++++
+ js/app-pantallas.js           |   7 ++
+ js/app-vistas.js              |  55 ++++++++++
+ js/constructor.js             |  59 ++++++++---
+ js/constructor/laboratorio.js |   8 +-
+ normas/interfaz.md            |   4 +
+ normas/jugar.md               |   3 +
+ 11 files changed, 511 insertions(+), 14 deletions(-)
+ create mode 100644 js/app-mano.js
+ create mode 100644 js/app-mazo.js
+
+diff --git a/BITACORA.md b/BITACORA.md
+index c8f505e1..e29aad7a 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,23 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-23 (889) — PINGU-Claude (1652 — App: tu mazo, probar una mano y el glosario)
++
++**Hecho (solo en la app)**. **Tu mazo**: su abanico arriba, cuatro cartas por fila con su número y, al tocar una, su hoja
++para cambiar cuántas llevas. Se guarda solo, con «Deshacer» en la barra; «Añadir cartas» abre el buscador a pantalla
++completa y lo demás va en los tres puntos. **Probar una mano**: la mano en abanico, una sola frase y las opciones en los tres
++puntos; mantener pulsada una carta abre lo que se puede hacer con ella. **El glosario**: la palabra de hoy en grande, las
++definiciones enteras y el abecedario al lado, que se recorre con el dedo.
++
++**Arreglado**: «Probar una mano» empezaba debajo de la hora del móvil. **También en la web**: el constructor seguía poniendo
++«Guardado» después de cambiar una carta, y si alguna carta del mazo no llega del catálogo ahora lo dice antes de que lo
++guardes (guardarlo así la quitaba sin avisar; en la app, ese mazo no se guarda solo).
++
++**Ficheros**: js/app-mazo.js y js/app-mano.js (nuevos), js/app-vistas.js, js/app-pantallas.js, js/constructor.js,
++js/constructor/laboratorio.js, css/app-nativa.css, normas/interfaz.md, normas/jugar.md.
++
++**En curso**: nada. APK 14 enviado a PINGU.
++
+ ## 2026-12-23 (888) — PINGU-Claude (1651 — App: Estadísticas y Movimientos)
+ 
+ **Hecho (solo en la app)**. **Estadísticas**: lo que has ganado, en grande; lo que pagaste y lo que vale, en dos barras; tus
+diff --git a/SCHEMA.md b/SCHEMA.md
+index fc8c72c1..d3caf1b8 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55247,6 +55247,14 @@ jugadores con la migración 1438 en el PostgreSQL local.
+ - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
+   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
+ 
++## Tanda 1652 — App: tu mazo, probar una mano y el glosario
++
++`js/app-mazo.js` (`montarMazo`; puras `cifrasDelReparto`, `comoVa`, `soloFaltan`) muda las piezas de constructor.html a
++`dialog.app-mazo-buscar` (no modal: la ventana de la carta va encima) y `dialog.app-mazo-hoja`. El guardado solo, en
++js/constructor.js: `tocado()` → `guardar({ callado: true })` a los 1.200 ms; `seGuardaSolo()` exige app, sesión, que sea tuyo
++y `!estado.incompleto`. `js/app-mano.js`: `abanicoDe(n, ancho)` pura y `montarMano`, que se monta al ver `html.lab-abierto`.
++`montarGlosario` en js/app-vistas.js. Prueba: `test-tanda-1652.mjs`. Sin SQL.
++
+ ## Tanda 1651 — App: Estadísticas y Movimientos
+ 
+ `js/app-cifras.js` (solo se baja en la app): `estadisticasHtml`, `erasHtml`, `primeraMovidaHtml`, `filaDeMovidaDeLaApp`,
+diff --git a/css/app-nativa.css b/css/app-nativa.css
+index 0602206a..661e6cb2 100644
+--- a/css/app-nativa.css
++++ b/css/app-nativa.css
+@@ -2128,3 +2128,193 @@ html.en-app .app-mov-fila { display: grid; grid-template-columns: 50px minmax(0,
+ .app-mov-fila small { display: flex; align-items: center; gap: 6px; margin-top: 2px; color: var(--text-mid); font-size: 14px; }
+ .app-mov-pct { text-align: right; } .app-mov-pct b { font: 700 20px/1.1 var(--font-display, inherit); } .app-mov-pct small { justify-content: flex-end; }
+ @media (prefers-reduced-motion: reduce) { .app-cif-barras p { animation: none; } }
++
++/* ══ 1652: TU MAZO ══ */
++html.app-mazo :is(.cm-pestanias, .cm-acciones, #cmTotal, .cm-hero-arte, .cm-hero-chapas, #cmReparto, .cm-cabecera-pagina) { display: none !important; }
++html.app-mazo:not(.app-autoguarda) #cmAcciones:not(.cm-sin-cartas) { display: block !important; margin: 0 0 16px; }
++html.app-mazo .cm-acciones > :not(#cmGuardar) { display: none; }
++html.app-mazo .cm-acciones #cmGuardar { width: 100%; min-height: 52px; border: 0; border-radius: 26px; font: 700 16px/1 var(--font-display, inherit); }
++html.app-mazo main { padding-bottom: calc(150px + var(--seguro-abajo, 0px)); overflow-x: clip; }
++html.app-mazo:not(.app-barra-llena) .navbar { border-color: transparent; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
++html.app-mazo:not(.app-barra-llena, .app-mazo-vacio) .bm-cab-titulo { opacity: 0; }
++html.app-mazo .bm-cab-titulo { transition: opacity 0.18s; }
++html.app-mazo .cm-rejilla { display: block; }
++html.app-mazo .cm-rejilla .cm-panel-mazo { display: block !important; }
++html.app-mazo .cm-panel-mazo > .cm-resumen { display: contents; }
++html.app-mazo .cm-panel-mazo { display: block !important; max-height: none; overflow: visible; }
++html.en-app .app-barra-boton[hidden] { display: none; }
++html.app-mazo #cmHero { position: relative; isolation: isolate; display: block; height: auto; max-height: none; min-height: 0; margin: 0 calc(-1 * var(--m)) 8px; padding: 176px var(--m) 0; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
++html.app-mazo #cmHero::before { content: ''; opacity: 1; position: absolute; z-index: -1; inset: -160px 0 0; background: radial-gradient(90% 62% at 74% 42%, color-mix(in srgb, var(--tipo-energia, var(--acento)) 85%, transparent), transparent 78%), linear-gradient(color-mix(in srgb, var(--tipo-energia, var(--acento)) 38%, var(--bg)) 50%, transparent); pointer-events: none; }
++html.app-mazo .cm-hero::after { content: none; }
++html.app-mazo-vacio #cmHero { padding-top: 0; }
++html.app-mazo #cmHero > .app-mazo-abanico { z-index: 0; position: absolute; top: -8px; right: var(--m); width: 226px; height: 178px; }
++.app-mazo-abanico img { position: absolute; top: 10px; right: 88px; width: 116px; height: auto; border-radius: 7px; box-shadow: 0 14px 26px rgb(0 0 0 / 45%); transform: rotate(-9deg); }
++.app-mazo-abanico img:nth-child(2) { top: 0; right: 46px; transform: rotate(-1deg); }
++.app-mazo-abanico img:nth-child(1) { z-index: 1; top: 8px; right: 4px; transform: rotate(8deg); }
++html.app-mazo .cm-hero-texto { display: block; min-width: 0; padding: 0; }
++html.app-mazo #cmNombre { width: 100%; min-height: 44px; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--text); font: 700 32px/1.15 var(--font-display, inherit) !important; text-overflow: ellipsis; text-shadow: none; }
++.app-mazo-linea { display: grid; gap: 3px; margin: 2px 0 0; }
++.app-mazo-linea span { color: var(--text); font-size: 16px; } .app-mazo-linea small { color: var(--text-mid); font-size: 14px; }
++.app-mazo-linea small::first-letter { text-transform: uppercase; }
++html.app-mazo .cm-sello { min-height: 44px; margin: 4px 0 0; padding: 0; border: 0; background: none; box-shadow: none; font: 600 14px/1.3 var(--font-body, inherit); }
++html.app-mazo .cm-sello.app-mudado, html.app-mazo .cm-sello.hidden, html.app-mazo .cm-sello:empty { display: none; }
++html.app-mazo .cm-problemas { position: static; width: auto; margin: 0 0 8px; padding: 0 0 0 18px; border: 0; background: none; box-shadow: none; color: var(--text-mid); font-size: 14px; }
++.app-mazo-cinta { padding: 18px 0 4px; } html.app-mazo-vacio .app-mazo-cinta { display: none; }
++.app-mazo-cinta > div { display: flex; gap: 3px; height: 10px; border-radius: 5px; overflow: hidden; }
++.app-mazo-cinta i { transition: flex 0.3s var(--ease, ease); } .app-mazo-cinta i[hidden] { display: none; }
++.app-mazo-cinta [data-c='P'] { background: #9b6fe0; } .app-mazo-cinta [data-c='T'] { background: #3b8fd1; } .app-mazo-cinta [data-c='E'] { background: #d99a1c; }
++html.app-mazo .app-mazo-cinta p { display: flex; justify-content: space-between; margin: 8px 0 0; color: var(--text-mid); font-size: 14px; }
++html.app-mazo #cmMazo { max-height: none; margin: 0; padding: 0; overflow: visible; border: 0; background: none; }
++html.app-mazo .cm-seccion-titulo { margin: 24px 0 12px; color: var(--text); font: 700 20px/1.2 var(--font-display, inherit); }
++html.app-mazo .cm-seccion-titulo .subtext { display: none; }
++html.app-mazo .cm-cartas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 9px; }
++html.app-mazo .cm-carta { position: relative; width: auto; min-width: 0; margin: 0; padding: 0; border: 0; background: none; }
++html.app-mazo .cm-carta .cm-carta-img { display: block; width: 100%; padding: 0; border: 0; border-radius: 6px; background: none; box-shadow: none; }
++html.app-mazo .cm-carta .cm-carta-img img { border-radius: 6px; }
++html.app-mazo .cm-carta-botones { display: none; }
++html.app-mazo .cm-carta .cm-carta-n { position: absolute; top: auto; right: -4px; bottom: -4px; left: auto; display: grid; place-items: center; width: 28px; height: 28px; min-width: 0; padding: 0; border: 2px solid var(--bg); border-radius: 50%; background: var(--acento); color: var(--acento-texto); font: 700 14px/1 var(--font-display, inherit); }
++html.app-mazo .cm-carta-mal .cm-carta-n { background: var(--danger-solid, #c0392b); color: #fff; }
++:is(.app-mazo-anadir, .app-mazo-listo) { position: fixed; z-index: 40; right: var(--m); bottom: calc(var(--seguro-abajo, 0px) + 78px); left: var(--m); min-height: 54px; border: 0; border-radius: 27px; background: var(--acento); box-shadow: 0 8px 24px rgb(0 0 0 / 35%); color: var(--acento-texto); font: 700 16px/1 var(--font-display, inherit); }
++html.app-mazo-vacio .app-mazo-anadir, html.app-teclado .app-mazo-anadir { display: none; }
++/* Añadir cartas. */
++.app-mazo-buscar[open] { position: fixed; z-index: 1200; inset: 0; display: block; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: var(--sa-top, 0px) var(--m) calc(96px + var(--seguro-abajo, 0px)); overflow: hidden auto; border: 0; background: var(--bg); color: var(--text); animation: app-sube 0.24s var(--ease, ease); }
++@keyframes app-sube { from { transform: translateY(24px); opacity: 0; } }
++.app-mazo-buscar > header { position: sticky; z-index: 2; top: 0; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; margin: 0 -12px; padding: 6px 0; background: var(--bg); }
++.app-mazo-buscar > header h2 { margin: 0; font: 700 18px/1.2 var(--font-display, inherit); }
++.app-mazo-buscar .app-mazo-listo { bottom: calc(var(--seguro-abajo, 0px) + 20px); }
++html.app-mazo .app-mazo-buscar .cm-panel-buscar { display: block !important; }
++html.app-mazo .cm-panel-buscar > .cm-titulo-panel, html.app-mazo .cm-buscador button, html.app-mazo .cm-panel-buscar > p.subtext:not(#cmCuenta) { display: none; }
++html.app-mazo .cm-buscador { display: block; margin: 4px 0 12px; }
++html.app-mazo .cm-buscador .cm-texto { width: 100%; min-height: 48px; padding: 0 18px; border: 0; border-radius: 24px; background: var(--white); font-size: 16px; }
++html.app-mazo .cm-filtros { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; }
++html.app-mazo .cm-filtros .cm-campo { flex: 1 1 40%; min-width: 0; color: var(--text-mid); font-size: 14px; }
++html.app-mazo .cm-filtros .cm-campo:first-child { flex: 0 0 100%; font-size: 0; }
++html.app-mazo .cm-filtros .cm-campo-ancho, html.app-mazo .cm-filtros .cm-check { flex: 1 1 100%; }
++html.app-mazo .app-mazo-buscar:not(.con-filtros) .cm-filtros > :not(:first-child) { display: none; }
++html.app-mazo .cm-filtros .chips-de-select { display: flex; flex-wrap: nowrap; gap: 8px; width: auto; margin: 0 calc(-1 * var(--m)); padding: 0 var(--m); overflow-x: auto; border: 0; background: none; box-shadow: none; scrollbar-width: none; }
++html.app-mazo .cm-filtros .chips-de-select .seg-btn { flex: none; min-height: 44px; padding: 0 15px; border: 0; border-radius: 22px; background: var(--white); color: var(--text); font: 600 14px/1 var(--font-body, inherit); }
++html.app-mazo .cm-filtros .chips-de-select .seg-btn[aria-pressed='true'] { background: var(--acento); color: var(--acento-texto); }
++html.app-mazo .cm-filtros .chips-de-select .pildora { display: none; }
++html.app-mazo #cmCuenta { margin: 14px 0 8px; font-size: 14px; }
++html.app-mazo .cm-resultados { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 10px; max-height: none; overflow: visible; }
++html.app-mazo .cm-resultado { position: relative; }
++html.app-mazo .cm-resultado .cm-resultado-en { top: auto; right: -4px; bottom: 18px; left: auto; display: grid; place-items: center; width: 30px; height: 30px; min-width: 0; padding: 0; border: 2px solid var(--bg); border-radius: 50%; background: var(--acento); color: var(--acento-texto); font: 700 15px/1 var(--font-display, inherit); }
++html.app-mazo .cm-resultado .cm-resultado-en.hidden { display: none; }
++html.app-mazo .cm-resultado-pie { font-size: 12px; }
++html.app-mazo .cm-resultado .cm-info { top: 0; right: 0; width: 44px; height: 44px; border: 0; background: none; color: transparent; }
++html.app-mazo .cm-resultado .cm-info::before { content: 'i'; position: absolute; top: 5px; right: 5px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: rgb(11 18 25 / 78%); color: #fff; font: 700 14px/1 var(--font-body, inherit); }
++/* Los tres puntos. */
++.app-mazo-hoja { width: 100%; max-width: none; max-height: 84dvh; margin: auto 0 0; padding: 26px var(--m) calc(18px + var(--seguro-abajo, 0px)); overflow-y: auto; border: 0; border-radius: 26px 26px 0 0; background: var(--white); color: var(--text); }
++.app-mazo-hoja::backdrop { background: rgb(0 0 0 / 55%); }
++html.app-mazo .app-mazo-hoja .cm-menu-lista { position: static; display: block !important; width: auto; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
++html.app-mazo .app-mazo-hoja .cm-menu-lista > button { display: flex; align-items: center; width: 100%; min-height: 52px; padding: 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: none; color: var(--text); font: 500 16px/1.3 var(--font-body, inherit); text-align: left; }
++html.app-mazo .app-mazo-hoja .cm-menu-lista > [data-accion='vaciar'] { border-bottom: 0; color: var(--danger); }
++html.app-mazo .app-mazo-hoja .cm-ajustes { display: grid; gap: 14px; margin: 0; padding: 0 0 10px; border: 0; }
++html.app-mazo .app-mazo-hoja .cm-ajustes .cm-campo { color: var(--text-mid); font-size: 14px; }
++html.app-mazo .app-mazo-hoja .cm-vistas { display: flex; margin: 0 0 10px; }
++html.app-mazo .app-mazo-hoja .cm-vistas button { flex: 1; min-height: 44px; }
++html.app-mazo .app-mazo-hoja #cmMenuEstado { display: block; padding: 0 0 12px; } html.app-mazo .app-mazo-hoja #cmEstadoGuardado { display: none; }
++/* La carta, para cambiar cuántas llevas: una hoja. */
++html.app-mazo #cmModalCarta { z-index: 1300; align-items: flex-end; padding: 0; }
++html.app-mazo #cmModalCarta .modal-box { width: 100%; max-width: none; max-height: 92dvh; margin: 0; padding: 26px var(--m) calc(18px + var(--seguro-abajo, 0px)); border: 0; border-radius: 26px 26px 0 0; text-align: center; }
++html.app-mazo #cmModalCarta .cm-carta-cuerpo { display: block; }
++html.app-mazo #cmModalCarta .cm-carta-grande { width: min(52vw, 214px); height: auto; margin: 0 auto 14px; border-radius: 10px; box-shadow: 0 16px 34px rgb(0 0 0 / 45%); }
++html.app-mazo #cmModalCarta .cm-contador { display: flex; align-items: center; justify-content: center; gap: 26px; margin: 16px 0; }
++html.app-mazo #cmModalCarta .cm-btn-cuadrado { width: 60px; height: 60px; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--text) 9%, transparent); color: var(--text); font-size: 28px; }
++html.app-mazo #cmModalCarta #cmCartaMas { background: var(--acento); color: var(--acento-texto); }
++html.app-mazo #cmModalCarta .cm-contador-num { min-width: 48px; font: 700 40px/1 var(--font-display, inherit); }
++html.app-mazo #cmModalCarta :is(#cmCartaPortada, #cmCartaFicha) { display: flex; align-items: center; justify-content: center; min-height: 48px; margin: 0; border: 0; background: none; color: var(--acento); font: 600 16px/1.2 var(--font-body, inherit); }
++html.app-mazo #cmModalCarta #cmCartaPortada.hidden { display: none; }
++html.app-mazo #cmModalCarta .cm-carta-avisos { margin: 0 0 6px; padding: 0; list-style: none; }
++
++/* ══ 1652: PROBAR UNA MANO ══ */
++html.en-app .lab { padding-top: var(--sa-top, 0px); background: radial-gradient(120% 60% at 50% 30%, #1d5a86, #0c2338 75%); color: #fff; }
++html.en-app .lab .lab-barra { position: relative; z-index: 6; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 6px; padding: 4px 12px; border: 0; background: none; }
++html.en-app .lab .lab-cerrar-lab { order: 0; display: grid; place-items: center; width: 44px; height: 44px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: rgb(255 255 255 / 12%); color: #fff; font-size: 26px; }
++html.en-app .lab .lab-turno { order: 1; margin: 0; color: #fff; font: 700 16px/1.2 var(--font-display, inherit); text-align: center; }
++html.en-app .lab .app-mano-puntos { order: 2; background: rgb(255 255 255 / 12%); color: #fff; }
++.app-mano-menu { position: absolute; z-index: 9; top: calc(100% + 4px); right: 12px; width: min(280px, calc(100vw - 24px)); padding: 14px; border-radius: 20px; background: #14293b; box-shadow: 0 18px 44px rgb(0 0 0 / 50%); }
++.app-mano-menu[hidden] { display: none; }
++html.en-app .lab .app-mano-menu .lab-modos { display: grid; grid-template-columns: 1fr 1fr; width: 100%; margin: 0 0 8px; padding: 3px; border: 0; border-radius: 22px; background: rgb(255 255 255 / 9%); }
++html.en-app .lab .app-mano-menu .lab-modo { min-height: 40px; padding: 0 6px; border: 0; border-radius: 20px; background: none; color: #ffffffd0; font-size: 12px; }
++html.en-app .lab .app-mano-menu .lab-modo[aria-checked='true'] { background: #fff; color: #0c2338; }
++html.en-app .lab .app-mano-menu .lab-barra-botones { display: block; margin: 0; }
++html.en-app .lab .app-mano-menu .lab-btn { display: flex; align-items: center; justify-content: flex-start; gap: 14px; width: 100%; height: auto; min-height: 50px; padding: 0 6px; border: 0; border-radius: 0; background: none; color: #fff; font: 500 16px/1.2 var(--font-body, inherit); }
++html.en-app .lab .app-mano-menu .lab-btn:disabled { opacity: 0.4; }
++html.en-app .lab .app-mano-menu .lab-btn-texto { position: static; width: auto; height: auto; overflow: visible; clip: auto; clip-path: none; white-space: nowrap; }
++html.en-app .lab .lab-mesa { padding: 0; gap: 0; background: none; }
++html.en-app .lab .lab-tapete { padding: 6px 14px; border: 0; border-radius: 0; background: none; box-shadow: none; }
++html.en-app .lab .lab-tapete::before, html.en-app .lab .lab-tapete::after { content: none; }
++html.en-app .lab :is(.lab-lado, .lab-centro-mesa) { border: 0; background: none; box-shadow: none; }
++/* La mano, en abanico. */
++html.en-app .lab .lab-mano-zona { position: relative; z-index: 4; padding: 0; border: 0; background: none; box-shadow: none; }
++html.en-app .lab .lab-mano-cab { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
++html.en-app .lab .lab-mano { position: relative; display: block; width: 100%; height: calc(172px + var(--seguro-abajo, 0px)); min-height: 0; margin: 0; padding: 0; overflow: visible; }
++html.en-app .lab .lab-mano-carta { position: absolute; top: 6px; left: 0; width: 112px; margin: 0; padding: 0; border: 0; background: none; transform: translate(var(--x), var(--y)) rotate(var(--g)); transform-origin: 50% 130%; transition: transform 0.24s var(--ease, ease); }
++html.en-app .lab .lab-mano-carta:hover { z-index: auto; }
++html.en-app .lab .lab-mano-carta:active { z-index: 9; transform: translate(var(--x), calc(var(--y) - 26px)) rotate(0deg) scale(1.06); }
++html.en-app .lab .lab-mano-carta .lab-carta { width: 112px; border-radius: 7px; box-shadow: 0 10px 22px rgb(0 0 0 / 50%); }
++html.en-app .lab .lab-mano-carta .lab-carta img { border-radius: 7px; }
++html.en-app .lab .lab-mano-carta.lab-jugable .lab-carta { outline: 3px solid #37d391; outline-offset: -1px; }
++html.en-app .lab .lab-mano-carta .lab-mas { display: none; }
++.lab-mano-carta.app-reparte { animation: app-reparte 0.38s var(--ease, ease) calc(var(--i) * 55ms) backwards; }
++@keyframes app-reparte { from { opacity: 0; transform: translate(calc(100vw - 90px), -260px) rotate(24deg) scale(0.6); } }
++@media (prefers-reduced-motion: reduce) { .lab-mano-carta.app-reparte, .app-mazo-buscar[open] { animation: none; } }
++/* Antes de empezar: una frase, el activo en grande y su banca. */
++html.en-app .lab .lab-tapete:has([data-primero], [data-empieza]) { display: flex; flex-direction: column; justify-content: space-evenly; gap: 10px; }
++html.en-app .lab .lab-tapete:has([data-primero], [data-empieza]) :is(.lab-centro-mesa, .lab-centro-medio, .lab-lado-propio) { display: contents; }
++html.en-app .lab .lab-tapete:has([data-primero], [data-empieza]) :is(.lab-estadio, .lab-zona-premios, .lab-zona-pilas, .lab-lado-cab, .lab-rival-ajustes, .lab-maniqui:not(.lab-maniqui-activo), .lab-maniqui-puesto, .lab-chapas, .lab-segmentos-rotulo) { display: none !important; }
++html.en-app .lab .lab-tapete:has([data-primero]) .lab-lado-rival { order: 0; display: block; margin: 0; padding: 0; }
++html.en-app .lab .lab-tapete:has([data-empieza]) .lab-lado-rival { display: none; }
++html.en-app .lab .lab-tapete:has([data-primero]) .lab-rival-fila { display: block; }
++html.en-app .lab .lab-tapete:has([data-primero]) .lab-maniqui-activo { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; min-height: 40px; padding: 0 14px; border: 0; border-radius: 14px; background: rgb(255 255 255 / 9%); color: #fff; }
++html.en-app .lab .lab-tapete:has([data-primero]) .lab-maniqui-activo p { margin: 0; font: 500 14px/1.2 var(--font-body, inherit); }
++html.en-app .lab .lab-tapete:has([data-primero]) .lab-maniqui-vida { order: 3; }
++html.en-app .lab .lab-tapete:has([data-primero]) .lab-ps { order: 2; margin: 0; }
++html.en-app .lab .lab-tapete:has([data-primero], [data-empieza]) .lab-guia { order: 1; margin: 0; color: #fff; font: 700 22px/1.25 var(--font-display, inherit); text-align: center; }
++html.en-app .lab .lab-tapete:has([data-primero], [data-empieza]) .lab-zona-activo { order: 2; display: flex; justify-content: center; }
++html.en-app .lab { --lab-c-activo: clamp(76px, 11vh, 104px); }
++html.en-app .lab:has([data-primero], [data-empieza]) { --lab-c-activo: clamp(96px, 17vh, 150px); }
++html.en-app .lab .lab-lado-muneco .lab-lado-mazo { display: none; }
++html.en-app .lab .lab-lado-muneco .lab-lado-cab { display: flex; align-items: center; justify-content: space-between; }
++html.en-app .lab .lab-tapete:has([data-primero], [data-empieza]) .lab-hueco-activo { width: var(--lab-c-activo); height: auto; min-height: 0; aspect-ratio: 245 / 342; }
++html.en-app .lab .lab-tapete:has([data-primero], [data-empieza]) .lab-zona-banca { order: 3; }
++html.en-app .lab .lab-tapete:has([data-primero], [data-empieza]) .lab-segmentos { order: 4; align-self: center; }
++html.en-app .lab .lab-tapete:has([data-primero], [data-empieza]) .lab-aviso { order: 5; text-align: center; }
++html.en-app .lab .lab-tapete:has([data-primero], [data-empieza]) .lab-centro-botones { order: 6; display: flex; gap: 10px; justify-content: center; margin: 0; }
++html.en-app .lab .lab-centro-botones .lab-btn { min-height: 48px; border: 0; border-radius: 24px; }
++html.en-app .lab .lab-tapete:has([data-primero], [data-empieza]) .lab-centro-botones .btn-primary:disabled { display: none; }
++
++/* ══ 1652: EL GLOSARIO ══ */
++html.app-glosario .glosario-banda { display: none; }
++html.app-glosario main { overflow-x: clip; }
++html.app-glosario:not(.app-barra-llena) .navbar { border-color: transparent; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
++html.app-glosario .glosario-hoy { position: relative; isolation: isolate; margin: 0 calc(-1 * var(--m)); padding: 34px var(--m) 26px; }
++html.app-glosario .glosario-hoy::before { content: ''; position: absolute; z-index: -1; inset: -160px 0 0; background: radial-gradient(90% 74% at 74% 40%, #1b8a5f, transparent 80%), linear-gradient(color-mix(in srgb, #1b8a5f 38%, var(--bg)) 45%, transparent); pointer-events: none; }
++html.app-glosario .glosario-hoy-caja { display: block; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--text); text-decoration: none; }
++html.app-glosario .glosario-hoy-caja::before, html.app-glosario .glosario-hoy-caja::after, html.app-glosario .glosario-hoy-carta { display: none; content: none; }
++html.app-glosario .glosario-hoy-texto { display: block; }
++html.app-glosario .glosario-hoy-ceja { display: block; color: var(--text-mid); font: 500 14px/1.3 var(--font-body, inherit); letter-spacing: 0; text-transform: none; }
++html.app-glosario .glosario-hoy strong { display: block; margin: 4px 0 8px; font: 700 34px/1.1 var(--font-display, inherit); letter-spacing: -0.01em; }
++html.app-glosario .glosario-hoy strong .glosario-en { display: block; margin-top: 2px; font: 500 16px/1.3 var(--font-body, inherit); letter-spacing: 0; }
++html.app-glosario .glosario-hoy-def { display: block; overflow: visible; color: var(--text); font-size: 16px; line-height: 1.45; -webkit-line-clamp: none; }
++html.app-glosario .glosario-hoy-def i { display: block; margin-top: 8px; color: var(--text-mid); }
++html.app-glosario:not(.app-buscando) .glosario-mandos { display: none; }
++html.app-glosario.app-buscando .glosario-hoy { display: none; }
++html.app-glosario .glosario-mandos { position: static; margin: 0 0 6px; padding: 0; }
++html.app-glosario .glosario-mandos input { width: 100%; min-height: 48px; border: 0; border-radius: 24px; background: var(--white); }
++html.app-glosario .glosario-lista { display: block; padding-right: 22px; }
++html.app-glosario .glosario-termino { margin: 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: none; box-shadow: none; scroll-margin-top: calc(var(--sa-top, 0px) + 64px); }
++html.app-glosario .glosario-termino.app-primera::before { content: attr(data-letra); display: block; padding: 22px 0 2px; color: #2fb47c; font: 700 20px/1.2 var(--font-display, inherit); }
++html.app-glosario .glosario-termino summary { display: block; min-height: 0; padding: 13px 0; background: none; }
++html.app-glosario .glosario-termino summary :is(.glosario-ico, svg), html.app-glosario .glosario-termino summary::after { display: none; content: none; }
++html.app-glosario .glosario-sum { display: block; }
++html.app-glosario .glosario-sum b { font: 600 16px/1.3 var(--font-body, inherit); }
++html.app-glosario .glosario-sum .glosario-linea { display: block; margin-top: 3px; overflow: visible; color: var(--text-mid); font-size: 14px; line-height: 1.45; text-overflow: clip; white-space: normal; -webkit-line-clamp: none; }
++html.app-glosario .glosario-cuerpo { padding: 0 0 14px; background: none; border: 0; } html.app-glosario .glosario-cuerpo .glosario-def { display: none; }
++.app-letras { position: fixed; z-index: 60; top: 50%; right: 0; display: grid; align-content: center; width: 30px; max-height: 62vh; transform: translateY(-50%); touch-action: none; }
++.app-letras button { min-width: 0; min-height: 0; height: clamp(14px, 2.7vh, 24px); padding: 0; border: 0; background: none; color: #2fb47c; font: 700 12px/1 var(--font-body, inherit); }
++html.app-buscando .app-letras { display: none; }
++.app-letra-globo { position: fixed; z-index: 61; top: 50%; right: 56px; display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: #1b8a5f; color: #fff; font: 700 34px/1 var(--font-display, inherit); transform: translateY(-50%); }
++.app-letra-globo[hidden] { display: none; }
++html.app-glosario .glosario-termino[open] .glosario-linea { display: block !important; }
+diff --git a/js/app-mano.js b/js/app-mano.js
+new file mode 100644
+index 00000000..e330384d
+--- /dev/null
++++ b/js/app-mano.js
+@@ -0,0 +1,62 @@
++// PROBAR UNA MANO, EN LA APP (tanda 1652). La mano en abanico, abajo y grande; arriba, solo de
++// quién es el turno; lo demás (contra quién, deshacer, otra partida, probabilidades, compartir)
++// en los tres puntos. La mesa, sus reglas y sus botones siguen en js/constructor/laboratorio.js:
++// aquí se MUDAN los de la barra, y los clics los sigue oyendo la mesa.
++import { icons } from './icons.js'
++import { vigilar } from './app-vistas.js'
++
++// El sitio de cada carta: el giro y cuánto baja. Con más cartas se abren menos, para que las
++// de los lados no se salgan, y el paso se encoge hasta que caben todas.
++export function abanicoDe(n, ancho, carta = 112) {
++  if (n < 1) return []
++  const paso = n === 1 ? 0 : Math.min(62, (ancho - carta - 8) / (n - 1))
++  const giro = n === 1 ? 0 : Math.min(7, 34 / (n - 1))
++  const medio = (n - 1) / 2
++  return Array.from({ length: n }, (_, i) => {
++    const d = i - medio
++    return { x: Math.round(ancho / 2 - carta / 2 + d * paso), giro: Number((d * giro).toFixed(2)), y: Math.round(Math.abs(d) ** 2 * (n > 7 ? 1.4 : 2.6)) }
++  })
++}
++
++export function montarMano(win) {
++  const doc = win.document
++  const lab = doc.getElementById('laboratorio')
++  if (!lab || lab.dataset.app) return
++  lab.dataset.app = '1'
++  const barra = lab.querySelector('.lab-barra')
++  const menu = doc.createElement('div')
++  menu.className = 'app-mano-menu'
++  menu.id = 'appManoMenu'
++  menu.hidden = true
++  menu.append(...[barra.querySelector('.lab-modos'), barra.querySelector('.lab-barra-botones')].filter(Boolean))
++  const puntos = doc.createElement('button')
++  puntos.type = 'button'
++  puntos.className = 'app-redondo app-mano-puntos'
++  puntos.setAttribute('aria-label', 'Más opciones')
++  puntos.setAttribute('aria-controls', menu.id)
++  puntos.innerHTML = icons.moreHorizontal(23)
++  const abrir = (si) => { menu.hidden = !si; puntos.setAttribute('aria-expanded', String(si)) }
++  abrir(false)
++  barra.append(puntos, menu)
++  puntos.addEventListener('click', (e) => { e.stopPropagation(); abrir(menu.hidden) })
++  lab.addEventListener('click', (e) => { if (!menu.hidden && !puntos.contains(e.target)) win.setTimeout(() => abrir(false)) })
++
++  // El cuerpo se pinta entero en cada partida: se busca la mano cada vez.
++  const colocar = () => {
++    const mano = doc.getElementById('labMano')
++    if (!mano) return
++    const cartas = [...mano.querySelectorAll('.lab-mano-carta')]
++    const sitios = abanicoDe(cartas.length, mano.clientWidth || win.innerWidth)
++    cartas.forEach((c, i) => {
++      const s = sitios[i]
++      const v = `--x:${s.x}px;--g:${s.giro}deg;--y:${s.y}px;--i:${i}`
++      if (c.getAttribute('style') === v) return
++      const nueva = !c.dataset.repartida
++      c.setAttribute('style', v)
++      c.dataset.repartida = '1'
++      if (nueva) c.classList.add('app-reparte')
++    })
++  }
++  vigilar(win, lab.querySelector('.lab-cuerpo'), colocar)
++  win.addEventListener('resize', colocar)
++}
+diff --git a/js/app-mazo.js b/js/app-mazo.js
+new file mode 100644
+index 00000000..ffc70533
+--- /dev/null
++++ b/js/app-mazo.js
+@@ -0,0 +1,112 @@
++// TU MAZO, EN LA APP (tanda 1652). Las cartas mandan: cuatro por fila con su número, y se toca
++// una para cambiar cuántas llevas (la ventana de la página). Buscar es una hoja aparte y lo que
++// no se usa a cada rato va en los tres puntos. Se MUDAN las piezas de constructor.html: lo que
++// hacen, y el guardado, siguen en js/constructor.js.
++import { icons, icon } from './icons.js'
++import { vigilar, poner } from './app-vistas.js'
++
++// «33 Pokémon · 9 Entrenador · 0 Energía» → [33, 9, 0]
++export const cifrasDelReparto = (texto) => { const n = (String(texto || '').match(/\d+/g) || []).slice(0, 3).map(Number); return n.length === 3 ? n : [0, 0, 0] }
++// Lo que falta o sobra para 60, dicho en dos palabras.
++export const comoVa = (n) => (n === 60 ? '60 de 60' : n < 60 ? `${n} de 60 · faltan ${60 - n}` : `${n} de 60 · sobran ${n - 60}`)
++// «Faltan 18 cartas para llegar a 60» ya se dice arriba: no es una cosa más por revisar.
++export const soloFaltan = (problemas) => problemas.length === 1 && /para llegar a 60|se pasa|sobran/i.test(problemas[0])
++
++export function montarMazo(win) {
++  const doc = win.document
++  const raiz = doc.documentElement
++  const $ = (id) => doc.getElementById(id)
++  const hero = $('cmHero')
++  if (!hero) return
++  raiz.classList.add('app-mazo')
++
++  // ── Arriba ── El abanico, el nombre y cómo va.
++  const abanico = doc.createElement('span')
++  abanico.className = 'app-mazo-abanico'
++  abanico.setAttribute('aria-hidden', 'true')
++  const linea = doc.createElement('p')
++  linea.className = 'app-mazo-linea'
++  linea.innerHTML = '<span></span><small></small>'
++  const cinta = doc.createElement('div')
++  cinta.className = 'app-mazo-cinta'
++  cinta.innerHTML = '<div aria-hidden="true"><i data-c="P"></i><i data-c="T"></i><i data-c="E"></i></div><p><span></span><span></span><span></span></p>'
++  hero.prepend(abanico)
++  hero.querySelector('.cm-hero-texto').append(linea)
++  hero.append(cinta)
++  if ($('cmSello')) hero.querySelector('.cm-hero-texto').append($('cmSello'), $('cmProblemas'))
++
++  // ── Los tres puntos ── Todo lo de los dos menús y la vista, en una hoja.
++  const hoja = doc.createElement('dialog')
++  hoja.className = 'app-mazo-hoja'
++  hoja.setAttribute('aria-label', 'Más de este mazo')
++  hoja.append(...[$('cmMenuEstado'), $('cmMenuHerramientas')?.querySelector('.cm-ajustes'), doc.querySelector('.cm-vistas'), $('cmMenuCompartir'), $('cmMenuHerramientas')].filter(Boolean))
++  doc.body.append(hoja)
++  hoja.addEventListener('click', (e) => {
++    if (e.target === hoja || e.target.closest('[data-accion], .cm-vista')) hoja.close()
++  })
++  const boton = (icono, nombre, hace) => {
++    const b = doc.createElement('button')
++    b.type = 'button'
++    b.className = 'app-barra-boton'
++    b.setAttribute('aria-label', nombre)
++    b.innerHTML = icono
++    b.addEventListener('click', hace)
++    return b
++  }
++  const deshacer = boton(icon('<path d="M9 14 4 9l5-5"></path><path d="M4 9h10a6 6 0 0 1 0 12h-3"></path>', 22), 'Deshacer', () => $('cmDeshacer')?.click())
++  const puntos = boton(icons.moreHorizontal(23), 'Más opciones', () => hoja.showModal())
++  puntos.setAttribute('aria-haspopup', 'dialog')
++  const inner = doc.querySelector('.nav-inner')
++  vigilar(win, inner, () => { if (!puntos.isConnected || !deshacer.isConnected) inner.append(deshacer, puntos) })
++  vigilar(win, $('cmDeshacer'), () => { deshacer.hidden = $('cmDeshacer').disabled }, { attributes: true, attributeFilter: ['disabled'] })
++
++  // ── Buscar ── Una hoja a pantalla completa: «atrás» la cierra, no se sale del mazo.
++  const buscar = doc.createElement('dialog')
++  buscar.className = 'app-mazo-buscar'
++  buscar.setAttribute('aria-label', 'Añadir cartas')
++  buscar.innerHTML = `<header><button type="button" class="app-redondo" data-hace="cerrar" aria-label="Volver a tu mazo">${icons.chevronLeft?.(24) || '‹'}</button><h2>Añadir cartas</h2><button type="button" class="app-redondo" data-hace="filtros" aria-label="Más filtros" aria-expanded="false">${icon('<path d="M4 7h9M19 7h1M4 17h1M11 17h9"></path><circle cx="16" cy="7" r="3"></circle><circle cx="8" cy="17" r="3"></circle>', 21)}</button></header>`
++  const panel = doc.querySelector('.cm-panel-buscar')
++  buscar.append(panel)
++  const listo = doc.createElement('button')
++  listo.type = 'button'
++  listo.className = 'app-mazo-listo'
++  buscar.append(listo)
++  $('cmRejilla').append(buscar)
++  import('./selector-chips.js').then((m) => m.chipsDeSelect($('cmCategoria'), 'Qué cartas')).catch(() => {})
++  $('cmTexto').placeholder = 'Nombre de la carta'
++  const abrir = () => { if (!buscar.open) buscar.show(); raiz.classList.add('app-mazo-buscando') }
++  listo.addEventListener('click', () => buscar.close())
++  buscar.querySelector('[data-hace="cerrar"]').addEventListener('click', () => buscar.close())
++  buscar.addEventListener('close', () => { raiz.classList.remove('app-mazo-buscando'); if ($('cmRejilla').dataset.vista !== 'mazo') $('cmTabMazo')?.click() })
++  buscar.querySelector('[data-hace="filtros"]').addEventListener('click', (e) => e.currentTarget.setAttribute('aria-expanded', String(buscar.classList.toggle('con-filtros'))))
++  // Quien abría la pestaña «Buscar cartas» (el mazo vacío, la lupa) abre la hoja.
++  vigilar(win, $('cmRejilla'), () => { if ($('cmRejilla').dataset.vista === 'buscar') abrir() }, { attributes: true, attributeFilter: ['data-vista'] })
++
++  const anadir = doc.createElement('button')
++  anadir.type = 'button'
++  anadir.className = 'app-mazo-anadir'
++  anadir.textContent = 'Añadir cartas'
++  anadir.addEventListener('click', () => { abrir(); $('cmTabBuscar')?.click() })
++  doc.querySelector('.cm-panel-mazo').append(anadir)
++
++  // ── Al día ──
++  let fotos = ''
++  const pintar = () => {
++    const n = Number($('cmTotal')?.querySelector('strong')?.textContent) || 0
++    const pon = (el, t) => { if (el && el.textContent !== t) el.textContent = t }
++    pon(linea.querySelector('span'), comoVa(n))
++    pon(linea.querySelector('small'), [$('cmChapaFormato')?.textContent, $('cmChapaPublico')?.classList.contains('hidden') ? '' : $('cmChapaPublico')?.textContent.toLowerCase(), $('cmEstadoGuardado')?.textContent.toLowerCase()].filter(Boolean).join(' · '))
++    pon(listo, n ? `Listo · ${n} de 60` : 'Listo')
++    const r = cifrasDelReparto($('cmReparto')?.textContent)
++    cinta.querySelectorAll('i').forEach((i, k) => { const f = `${r[k]} 1 0`; if (i.dataset.f !== f) { i.dataset.f = f; i.style.flex = f; i.hidden = !r[k] } })
++    cinta.querySelectorAll('p span').forEach((s, k) => pon(s, `${r[k]} ${['Pokémon', 'Entrenador', 'Energía'][k]}`))
++    poner(raiz, 'app-mazo-vacio', !n)
++    poner($('cmSello'), 'app-mudado', soloFaltan([...$('cmProblemas').children].map((x) => x.textContent)))
++    const src = [...doc.querySelectorAll('#cmMazo .cm-seccion:first-of-type .cm-carta img, #cmMazo .cm-seccion .cm-carta img')].map((i) => i.currentSrc || i.src).filter(Boolean)
++    const tres = [...new Set(src)].slice(0, 3)
++    if (tres.length && tres.join() !== fotos) { fotos = tres.join(); abanico.replaceChildren(...tres.map((u) => { const i = new win.Image(245, 342); i.alt = ''; i.src = u; i.addEventListener('error', () => i.remove()); return i })) }
++    if (!n) { fotos = ''; abanico.replaceChildren() }
++  }
++  vigilar(win, doc.querySelector('.cm-panel-mazo'), pintar, { childList: true, subtree: true, characterData: true })
++  vigilar(win, $('cmMenuEstado') || hero, pintar, { childList: true, subtree: true, characterData: true })
++}
+diff --git a/js/app-pantallas.js b/js/app-pantallas.js
+index 7c44c64f..9252ede5 100644
+--- a/js/app-pantallas.js
++++ b/js/app-pantallas.js
+@@ -28,6 +28,7 @@ export const PANTALLAS = {
+   index: { barra: [{ ir: '/avisos', icono: 'bell', nombre: 'Avisos', punto: '#navBellBadge' }] },
+   'mi-coleccion': { lupa: '.mc-pestania[data-pestania="buscar"]', crear: { sel: '#mcAlbNuevoArriba', icono: 'plus' } },
+   mensajes: { barra: [{ sel: '.msg-nueva', icono: 'edit' }] },
++  glosario: { lupa: '#glosarioLupa' },
+ }
+ // Un código QR dibujado: solo lo usa la app, así que no va en js/icons.js.
+ const ICONO_QR = (t) => `<svg width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3M21 14v.01M14 21h.01M21 17v4h-4"/></svg>`
+@@ -184,6 +185,12 @@ export function montarPantalla(win) {
+   // Lo que toca, en grande (1645).
+   if (clave === 'retos') import('./app-vistas.js').then((m) => m.montarRetos(win)).catch(() => {})
+   if (clave === 'buscar') import('./app-vistas.js').then((m) => m.montarBuscar(win)).catch(() => {})
++  // La mesa de probar una mano se abre encima de varias páginas (el mazo, el laboratorio, un mazo del meta).
++  const mesa = () => { if (raiz.classList.contains('lab-abierto')) import('./app-mano.js').then((m) => m.montarMano(win)).catch(() => {}) }
++  new win.MutationObserver(mesa).observe(raiz, { attributes: true, attributeFilter: ['class'] })
++  mesa()
++  if (clave === 'glosario') import('./app-vistas.js').then((m) => m.montarGlosario(win)).catch(() => {})
++  if (clave === 'constructor') import('./app-mazo.js').then((m) => m.montarMazo(win)).catch(() => {})
+   if (clave === 'editor-guia') import('./app-escribir.js').then((m) => m.montarEscribir(win)).catch(() => {})
+   // Lo primero, lo que importa; lo demás, en filas (1647).
+   const LISTAS = { usuarios: 'montarGente', mazos: 'montarMazos', 'mis-partidas': 'montarPartidas', torneos: 'montarTorneos' }
+diff --git a/js/app-vistas.js b/js/app-vistas.js
+index 9f05eb28..79ed4b02 100644
+--- a/js/app-vistas.js
++++ b/js/app-vistas.js
+@@ -250,3 +250,58 @@ export function montarTorneo(win) {
+     info.before(caja)
+   })
+ }
++
++// ── EL GLOSARIO (1652) ── La palabra de hoy en grande, las definiciones enteras y el abecedario
++// al lado, que se recorre con el dedo. El buscador y los temas salen con la lupa de la barra.
++export function montarGlosario(win) {
++  const doc = win.document
++  const raiz = doc.documentElement
++  const lista = doc.getElementById('glosarioLista')
++  if (!lista) return
++  raiz.classList.add('app-glosario')
++  const lupa = doc.createElement('button')
++  lupa.type = 'button'
++  lupa.id = 'glosarioLupa'
++  lupa.className = 'app-mudado'
++  lupa.addEventListener('click', () => {
++    const campo = doc.getElementById('glosarioBuscar')
++    if (raiz.classList.toggle('app-buscando')) { win.scrollTo(0, 0); campo?.focus() } else if (campo?.value) { campo.value = ''; campo.dispatchEvent(new win.Event('input', { bubbles: true })) }
++  })
++  doc.body.append(lupa)
++  const letras = doc.createElement('nav')
++  letras.className = 'app-letras'
++  letras.setAttribute('aria-label', 'Por letra')
++  doc.body.append(letras)
++  const globo = doc.createElement('b')
++  globo.className = 'app-letra-globo'
++  globo.setAttribute('aria-hidden', 'true')
++  globo.hidden = true
++  doc.body.append(globo)
++  let hay = ''
++  vigilar(win, lista, () => {
++    let antes = ''
++    const son = []
++    for (const d of lista.querySelectorAll('.glosario-termino')) {
++      const primera = !d.hidden && d.dataset.letra !== antes
++      poner(d, 'app-primera', primera)
++      if (primera) son.push(d.dataset.letra)
++      if (!d.hidden) antes = d.dataset.letra
++    }
++    if (son.join('') === hay) return
++    hay = son.join('')
++    letras.innerHTML = son.length > 3 ? son.map((l) => `<button type="button" data-l="${l}" aria-label="Ir a la ${l}">${l}</button>`).join('') : ''
++  }, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] })
++  let puesta = ''
++  const ir = (l) => {
++    if (!l || l === puesta) return
++    puesta = l
++    globo.textContent = l
++    lista.querySelector(`.app-primera[data-letra="${l}"]`)?.scrollIntoView({ block: 'start', behavior: 'instant' })
++    try { win.navigator.vibrate?.(8) } catch { /* sin vibración */ }
++  }
++  const debajo = (y) => { const b = [...letras.children]; if (!b.length) return ''; const r = letras.getBoundingClientRect(); return b[Math.max(0, Math.min(b.length - 1, Math.floor(((y - r.top) / r.height) * b.length)))].dataset.l }
++  letras.addEventListener('click', (e) => { puesta = ''; ir(e.target.closest('[data-l]')?.dataset.l) })
++  letras.addEventListener('pointerdown', (e) => { letras.setPointerCapture?.(e.pointerId); puesta = ''; globo.hidden = false; ir(debajo(e.clientY)) })
++  letras.addEventListener('pointermove', (e) => { if (!globo.hidden) ir(debajo(e.clientY)) })
++  for (const ev of ['pointerup', 'pointercancel']) letras.addEventListener(ev, () => { globo.hidden = true })
++}
+diff --git a/js/constructor.js b/js/constructor.js
+index 1d8af46f..79fd2914 100644
+--- a/js/constructor.js
++++ b/js/constructor.js
+@@ -117,8 +117,30 @@ function ponerCopias(carta, n, { conHistoria = true } = {}) {
+ 
+ const sumar = (carta, d) => ponerCopias(carta, copiasDe(carta.id) + d)
+ 
+-function marcarCambio() {
++// SE GUARDA SOLO (1652, en la app): sin botón, al rato de dejar de tocar. Nunca con un mazo a
++// medio leer: si una carta no llegó del catálogo, guardarlo solo la borraría sin que lo veas.
++const EN_LA_APP = document.documentElement.classList.contains('en-app')
++const RATO = 1200
++let tocadas = 0
++let esperaDeGuardar = null
++let arrancado = false
++const seGuardaSolo = () => Boolean(EN_LA_APP && estado.sesion && !estado.soloLectura && !estado.incompleto)
++function tocado() {
+   estado.cambiado = true
++  tocadas++
++  if (!arrancado) return
++  // Al primer cambio ya no pone «Guardado» (lo ponía hasta tocar el nombre).
++  pintarEstadoGuardado()
++  if (!seGuardaSolo() || !lista().length) return
++  $('cmEstadoGuardado').textContent = 'Guardando…'
++  clearTimeout(esperaDeGuardar)
++  esperaDeGuardar = setTimeout(() => guardar({ callado: true }), RATO)
++}
++// Al irse de la pantalla no se espera el rato.
++document.addEventListener('visibilitychange', () => { if (document.hidden && esperaDeGuardar) { clearTimeout(esperaDeGuardar); void guardar({ callado: true }) } })
++
++function marcarCambio() {
++  tocado()
+   guardarBorrador()
+   pintarMazo()
+   actualizarContadoresBusqueda()
+@@ -745,6 +767,7 @@ function empezarNuevo() {
+   estado.portadaDeFuera = false
+   estado.entradas = new Map()
+   estado.historia = []
++  estado.incompleto = false
+   estado.cambiado = false
+   $('cmDeshacer').disabled = true
+   history.replaceState(null, '', '/constructor')
+@@ -756,10 +779,14 @@ function empezarNuevo() {
+ }
+ 
+ let guardando = false
+-async function guardar() {
+-  if (guardando) return
+-  if (!lista().length) return showToast('Añade alguna carta antes de guardar.', 'error')
++async function guardar({ callado = false } = {}) {
++  clearTimeout(esperaDeGuardar)
++  esperaDeGuardar = null
++  // Con otro guardado a medias, este se deja para después: los dos a la vez se pisan.
++  if (guardando) { if (callado) esperaDeGuardar = setTimeout(() => guardar({ callado: true }), RATO); return }
++  if (!lista().length) return callado ? undefined : showToast('Añade alguna carta antes de guardar.', 'error')
+   if (!estado.sesion) {
++    if (callado) return
+     guardarBorrador()
+     showToast('Entra en tu cuenta para guardar el mazo. Te lo guardamos mientras tanto.', 'success')
+     const volver = `/constructor?l=${codificarMazo(lista())}`
+@@ -769,6 +796,7 @@ async function guardar() {
+   const boton = $('cmGuardar')
+   boton.disabled = true
+   guardando = true
++  const llevaba = tocadas
+   try {
+     const copia = estado.soloLectura
+     const datos = {
+@@ -790,14 +818,16 @@ async function guardar() {
+     estado.id = fila.id
+     estado.duenoId = fila.user_id
+     estado.soloLectura = false
+-    estado.cambiado = false
++    // Lo que se tocó mientras se guardaba sigue sin guardar.
++    estado.cambiado = tocadas !== llevaba
+     history.replaceState(null, '', `/constructor?mazo=${fila.id}`)
+     guardarBorrador()
+     pintarCabecera()
+     pintarEstadoGuardado()
+-    showToast(copia ? 'Copia guardada en tus mazos.' : nuevo ? 'Guardado como mazo nuevo en tus mazos.' : 'Mazo guardado.', 'success')
++    if (!callado) showToast(copia ? 'Copia guardada en tus mazos.' : nuevo ? 'Guardado como mazo nuevo en tus mazos.' : 'Mazo guardado.', 'success')
+   } catch (err) {
+-    showToast(err.message || 'No se ha podido guardar.', 'error')
++    if (callado) $('cmEstadoGuardado').textContent = 'Sin guardar: no hay conexión'
++    else showToast(err.message || 'No se ha podido guardar.', 'error')
+   } finally {
+     guardando = false
+     boton.disabled = false
+@@ -842,6 +872,7 @@ function pintarChapas() {
+ }
+ 
+ function pintarCabecera() {
++  document.documentElement.classList.toggle('app-autoguarda', seGuardaSolo())
+   $('cmNombre').value = estado.nombre
+   $('cmNombre').readOnly = estado.soloLectura
+   $('cmFormato').value = estado.formato
+@@ -879,6 +910,10 @@ async function cargarDesdeUrl() {
+         return
+       }
+       await ponerFila(fila)
++      if (estado.incompleto) {
++        const n = (fila.cards || []).reduce((s, c) => s + (c.n || 0), 0) - total()
++        aviso(`<p>${n === 1 ? 'Una carta de este mazo no ha llegado' : `${n} cartas de este mazo no han llegado`} del catálogo. Si lo guardas así, ${n === 1 ? 'se quita' : 'se quitan'}.</p>`)
++      }
+       const esMio = estado.sesion?.user.id === fila.user_id
+       if (!esMio) {
+         estado.soloLectura = true
+@@ -960,6 +995,7 @@ async function ponerFila(fila) {
+   estado.publico = fila.is_public
+   estado.portada = fila.cover_card || null
+   estado.entradas = new Map((fila.cards || []).filter((c) => mapa.get(c.id)).map((c) => [c.id, { carta: mapa.get(c.id), n: c.n }]))
++  estado.incompleto = (fila.cards || []).some((c) => !mapa.get(c.id))
+   // Si al abrirlo la portada no está en el mazo, es que se eligió de fuera.
+   estado.portadaDeFuera = Boolean(estado.portada && !estado.entradas.has(estado.portada))
+   estado.cambiado = false
+@@ -1046,9 +1082,8 @@ function enganchar() {
+ 
+   $('cmNombre').addEventListener('input', () => {
+     estado.nombre = $('cmNombre').value
+-    estado.cambiado = true
++    tocado()
+     guardarBorrador()
+-    pintarEstadoGuardado()
+     pintarCabecera()
+   })
+   sincronizarFormato = chipsDeSelect($('cmFormato'), 'Formato')
+@@ -1076,9 +1111,8 @@ function enganchar() {
+   })
+   $('cmPublico').addEventListener('change', () => {
+     estado.publico = $('cmPublico').checked
+-    estado.cambiado = true
++    tocado()
+     guardarBorrador()
+-    pintarEstadoGuardado()
+   })
+   $('cmGuardar').addEventListener('click', guardar)
+   $('cmDeshacer').addEventListener('click', deshacer)
+@@ -1242,7 +1276,7 @@ function enganchar() {
+     if (!cartaAbierta || estado.soloLectura) return
+     estado.portada = cartaAbierta.id
+     estado.portadaDeFuera = false
+-    estado.cambiado = true
++    tocado()
+     guardarBorrador()
+     pintarEstadoGuardado()
+     pintarCartaAbierta()
+@@ -1335,6 +1369,7 @@ async function iniciar() {
+   pintarColecciones()
+ 
+   await cargarDesdeUrl().catch((err) => aviso(`<p>No se ha podido cargar el mazo: ${escapeHtml(err.message || 'error de red')}.</p>`))
++  arrancado = true
+   pintarCabecera()
+   pintarMazo()
+   pintarEstadoGuardado()
+diff --git a/js/constructor/laboratorio.js b/js/constructor/laboratorio.js
+index 72670f0d..b6a2329f 100644
+--- a/js/constructor/laboratorio.js
++++ b/js/constructor/laboratorio.js
+@@ -38,6 +38,7 @@ import { resultadoDeCaminosHtml } from './caminos-html.js'
+ import { rasgosDeCarta } from './textos.js'
+ 
+ const PREFS = 'pokedoc-laboratorio'
++const EN_LA_APP = Boolean(globalThis.document?.documentElement?.classList.contains('en-app'))
+ const PULSACION_LARGA = 500 // ms para «mantener pulsado = ver la carta»
+ 
+ // ── El estado de la pantalla ──
+@@ -888,7 +889,7 @@ function pintarCentro() {
+           </span>
+           <button type="button" class="lab-segmento" data-primero="moneda">Moneda</button>
+         </div>`
+-    medio = `${quien}${mull}<p class="lab-guia">${m ? `<strong>${escapeHtml(p.nombreJugador)}</strong>: toca` : 'Toca'} tus básicos para ponerlos (el primero va de activo, los demás a la banca).</p>`
++    medio = `${quien}${mull}<p class="lab-guia">${EN_LA_APP ? `${m ? `${escapeHtml(p.nombreJugador)}: ` : ''}${s.activo ? 'Llena tu banca o empieza' : 'Elige tu Pokémon activo'}` : `${m ? `<strong>${escapeHtml(p.nombreJugador)}</strong>: toca` : 'Toca'} tus básicos para ponerlos (el primero va de activo, los demás a la banca).`}</p>`
+     botones = `<button type="button" class="btn-secondary lab-btn" data-accion="auto">Colocar solo</button>
+       <button type="button" class="btn-primary lab-btn" data-accion="empezar"${s.activo ? '' : ' disabled'}>${m ? (m.m.listos[1 - m.m.preparando] ? 'Listo: empezar' : `Listo: le toca a ${escapeHtml(p.oponente.nombreJugador)}`) : 'Empezar la partida'}</button>`
+   } else if (s.fase === 'turno') {
+@@ -2765,7 +2766,10 @@ function enganchar() {
+     const el = e.target
+     pulsacion = setTimeout(() => {
+       pulsacion = null
+-      if (verLoDeBajo(el)) L.ignorarClic = true
++      // En la app (1652) la mano va en abanico y no hay sitio para el «⋯» de cada carta: mantener
++      // una pulsada abre ese menú, que también la enseña.
++      const deLaMano = EN_LA_APP && el.closest('[data-mano]')
++      if (deLaMano) { menuDeMano(deLaMano.dataset.uid, deLaMano); L.ignorarClic = true } else if (verLoDeBajo(el)) L.ignorarClic = true
+     }, PULSACION_LARGA)
+     const mover = (ev) => {
+       if (Math.abs(ev.clientX - x0) > 8 || Math.abs(ev.clientY - y0) > 8) soltar()
+diff --git a/normas/interfaz.md b/normas/interfaz.md
+index 0cdefad5..85130afa 100644
+--- a/normas/interfaz.md
++++ b/normas/interfaz.md
+@@ -774,3 +774,7 @@
+   (36, 1651) LAS VISTAS DEL PANEL (Estadísticas, Movimientos, Ranking, Añadidas) son pantallas suyas en la app: una nueva
+   entra en `VISTAS_DEL_PANEL` de js/mi-coleccion.js Y en la de js/app-pantallas.js (su nombre). El nombre de una pantalla
+   se pone en `nombrar()`: puesto por fuera, el siguiente repintado lo borra.
++  (37, 1652) TU MAZO, LA MESA Y EL GLOSARIO en la app son las mismas páginas con sus piezas mudadas (js/app-mazo.js,
++  js/app-mano.js, `montarGlosario` en js/app-vistas.js): un botón nuevo del constructor va en uno de sus dos menús y sale
++  solo en los tres puntos; uno nuevo de la mesa, en `.lab-barra-botones`. La mesa se abre sobre varias páginas: lo suyo se
++  monta con `html.lab-abierto`, no por la página.
+diff --git a/normas/jugar.md b/normas/jugar.md
+index 0cd3278f..57269d69 100644
+--- a/normas/jugar.md
++++ b/normas/jugar.md
+@@ -715,3 +715,6 @@ lista y de la cabecera las de la 1454, 1460, 1463, 1464, 1468 y 1375:
+   pasado de hora (1608): sin «Cerrar inscripciones» no había forma de empezarlo. La base no frena aún una
+   inscripción a deshoras (`torneos_inscribirse`): si hiciera falta, es su
+   migración. Y crear uno a las 00:00 pregunta antes de seguir.
++- **Guardar solo no puede perder nada** (1652): el constructor, en la app, guarda a los 1,2 s de dejar de tocar, pero nunca
++  un mazo al que le falte alguna carta del catálogo (`estado.incompleto`): se guardaría sin ella. Un cambio nuevo en el mazo
++  llama a `tocado()`, no a `estado.cambiado = true`.
 -- 
 2.43.0
 
