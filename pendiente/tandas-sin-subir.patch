@@ -1,7 +1,7 @@
 From 2d4aefd0bf133c52cc6bc6ffe3a6b371a675663f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 19:15:28 +0000
-Subject: [PATCH 01/23] 1611: la XP de varios logros a la vez se manda a trozos
+Subject: [PATCH 01/24] 1611: la XP de varios logros a la vez se manda a trozos
  de 500
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -98,7 +98,7 @@ index b54ec4e3..fbcfa9ba 100644
 From aab409735e64fcffd85386a196874d87ba2b69cf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 19:30:40 +0000
-Subject: [PATCH 02/23] 1612: borrar la cuenta en el momento desde Ajustes y
+Subject: [PATCH 02/24] 1612: borrar la cuenta en el momento desde Ajustes y
  desde /admin
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -475,7 +475,7 @@ index 00000000..b8d9abc7
 From 6f863cd37410d6b7c954f0c8acd73b0083913add Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 23:01:47 +0000
-Subject: [PATCH 03/23] =?UTF-8?q?1613:=20la=20carta=20siempre=20en=20su=20?=
+Subject: [PATCH 03/24] =?UTF-8?q?1613:=20la=20carta=20siempre=20en=20su=20?=
  =?UTF-8?q?pop-up=20y=20la=20b=C3=BAsqueda=20parecida=20(pg=5Ftrgm)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -825,7 +825,7 @@ index 00000000..4304370d
 From 36355ada2fb59491350403d4977ea2dc77ac10d8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 23:55:10 +0000
-Subject: [PATCH 04/23] =?UTF-8?q?1614:=20el=20=C3=A1lbum=20pide=20cada=20c?=
+Subject: [PATCH 04/24] =?UTF-8?q?1614:=20el=20=C3=A1lbum=20pide=20cada=20c?=
  =?UTF-8?q?arta=20en=20su=20cat=C3=A1logo,=20no=20en=20el=20elegido=20en?=
  =?UTF-8?q?=20Cartas?=
 MIME-Version: 1.0
@@ -997,7 +997,7 @@ index f35b7d04..bc5da510 100644
 From 7c124f8ef9e9c4b968f622cf22086f5f87c50c6a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 00:02:52 +0000
-Subject: [PATCH 05/23] =?UTF-8?q?1615:=20=C2=AB+=20A=C3=B1adir=C2=BB=20cla?=
+Subject: [PATCH 05/24] =?UTF-8?q?1615:=20=C2=AB+=20A=C3=B1adir=C2=BB=20cla?=
  =?UTF-8?q?ro=20en=20los=20=C3=A1lbumes,=20tambi=C3=A9n=20para=20meter=20p?=
  =?UTF-8?q?romos=20en=20uno=20de=20set?=
 MIME-Version: 1.0
@@ -1123,7 +1123,7 @@ index bc5da510..860776fc 100644
 From 9770f774cf0a67b44b28dd072476b1b524a13836 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 22:24:20 +0000
-Subject: [PATCH 06/23] 1616: la app de Android e iPhone, la base (Capacitor)
+Subject: [PATCH 06/24] 1616: la app de Android e iPhone, la base (Capacitor)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -86381,7 +86381,7 @@ index f00ca058..1799f4d0 100644
 From b3927e19d1abcffa16c718368571cc1ca7af8306 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:27:35 +0000
-Subject: [PATCH 07/23] 1617: el modo app (fase 1)
+Subject: [PATCH 07/24] 1617: el modo app (fase 1)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -87963,7 +87963,7 @@ index 50efa1c4..545dafef 100644
 From d8ecb787d1bebbef9a895b60b21093a4578438a9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:48:38 +0000
-Subject: [PATCH 08/23] 1618: la web va dentro de la app, con actualizaciones
+Subject: [PATCH 08/24] 1618: la web va dentro de la app, con actualizaciones
  solas
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -89583,7 +89583,7 @@ index 6fbd9d3b..e59586d0 100644
 From 1b9a14866b0b20871250963ab618962d5031757c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:57:40 +0000
-Subject: [PATCH 09/23] =?UTF-8?q?1619:=20vibraci=C3=B3n=20del=20sistema=20?=
+Subject: [PATCH 09/24] =?UTF-8?q?1619:=20vibraci=C3=B3n=20del=20sistema=20?=
  =?UTF-8?q?y=20arreglos=20del=20modo=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -89754,7 +89754,7 @@ index 79d376f1..01ca3c2d 100644
 From 9fd84d1cb050cad8483a578d5dc36a818e9d5db0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:24:48 +0000
-Subject: [PATCH 10/23] 1620: la vista de PokeDoc en iOS y atajos del icono
+Subject: [PATCH 10/24] 1620: la vista de PokeDoc en iOS y atajos del icono
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -89996,7 +89996,7 @@ index f352e1e9..17a66201 100644
 From 6f300a29c3f695ab4ff4d3fca3a22dfaf0a787f0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:36:28 +0000
-Subject: [PATCH 11/23] 1621: si Android mata la vista web, la app se recupera
+Subject: [PATCH 11/24] 1621: si Android mata la vista web, la app se recupera
 
 Sin esto, cuando Android cierra el proceso que pinta la web se cerraba
 la app entera; ahora se vuelve a montar la pantalla.
@@ -90080,7 +90080,7 @@ index 2504f596..d2af2b11 100644
 From 640ef968f0a720a25af132f13c173256db242aa0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:38:03 +0000
-Subject: [PATCH 12/23] =?UTF-8?q?1622:=20aviso=20sin=20conexi=C3=B3n=20y?=
+Subject: [PATCH 12/24] =?UTF-8?q?1622:=20aviso=20sin=20conexi=C3=B3n=20y?=
  =?UTF-8?q?=20la=20versi=C3=B3n=20de=20la=20web=20en=20Ajustes=20de=20la?=
  =?UTF-8?q?=20app?=
 MIME-Version: 1.0
@@ -90265,7 +90265,7 @@ index bbdbf44f..76e4581c 100644
 From 2209cf4b398b70736ca8a08c2b4de9d91f6a0cd3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 07:40:07 +0000
-Subject: [PATCH 13/23] 1623: los cimientos de la app, repasados
+Subject: [PATCH 13/24] 1623: los cimientos de la app, repasados
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -91515,7 +91515,7 @@ index e59586d0..6669d01e 100644
 From 3fe6c00f9b77b517658add2376a7d250ec2f2da1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 07:50:59 +0000
-Subject: [PATCH 14/23] 1624: la app se mueve como una app
+Subject: [PATCH 14/24] 1624: la app se mueve como una app
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -93362,7 +93362,7 @@ index 545dafef..eb649c83 100644
 From 3705c76628eb9b6d54134203dcd54ebca4f92c18 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 08:01:50 +0000
-Subject: [PATCH 15/23] =?UTF-8?q?1625:=20el=20esc=C3=A1ner=20de=20cartas?=
+Subject: [PATCH 15/24] =?UTF-8?q?1625:=20el=20esc=C3=A1ner=20de=20cartas?=
  =?UTF-8?q?=20en=20la=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -94300,7 +94300,7 @@ index 00000000..dde66d98
 From 8a55a67231c62359a2f4c55808ef35810af25df0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 08:04:17 +0000
-Subject: [PATCH 16/23] =?UTF-8?q?1626:=20la=20red=20de=20la=20app,=20antes?=
+Subject: [PATCH 16/24] =?UTF-8?q?1626:=20la=20red=20de=20la=20app,=20antes?=
  =?UTF-8?q?=20que=20nada,=20y=20sin=20conexi=C3=B3n?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -95552,7 +95552,7 @@ index eb649c83..0fa4cd10 100644
 From c260ade9ffc27354306a99f6ae67e61d5bcb6603 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 08:16:52 +0000
-Subject: [PATCH 17/23] 1627: aPK de prueba 4
+Subject: [PATCH 17/24] 1627: aPK de prueba 4
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -95668,7 +95668,7 @@ index dd819f08..6c03a32a 100644
 From 09cb4a43597e4d9c4158503f4fd0a91861d92a4d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 12:05:47 +0000
-Subject: [PATCH 18/23] 1628: el marco de la app: cambiar de pantalla sin
+Subject: [PATCH 18/24] 1628: el marco de la app: cambiar de pantalla sin
  cargar
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -97250,7 +97250,7 @@ index 8eb2ed30..e5fde69c 100644
 From c3dcb28d666f1d3e4f48602bd1cbc894f89650be Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 12:42:02 +0000
-Subject: [PATCH 19/23] 1629: de borde a borde en cualquier Android
+Subject: [PATCH 19/24] 1629: de borde a borde en cualquier Android
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -97581,7 +97581,7 @@ index 7e320f95..11ed37ea 100644
 From dbca7dc50699cc4b73f25738136cacd4a791d2dc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:00:33 +0000
-Subject: [PATCH 20/23] =?UTF-8?q?1630:=20la=20cabecera=20de=20la=20app=20d?=
+Subject: [PATCH 20/24] =?UTF-8?q?1630:=20la=20cabecera=20de=20la=20app=20d?=
  =?UTF-8?q?ice=20d=C3=B3nde=20est=C3=A1s,=20y=20tres=20arreglos?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -97778,7 +97778,7 @@ index 11ed37ea..ae4b743f 100644
 From 9d7b15163829a3388588b5d70b82ec4056ccacfd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:37:12 +0000
-Subject: [PATCH 21/23] =?UTF-8?q?1631:=20m=C3=A1s=20app=20y=20menos=20web:?=
+Subject: [PATCH 21/24] =?UTF-8?q?1631:=20m=C3=A1s=20app=20y=20menos=20web:?=
  =?UTF-8?q?=20la=20base?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -98242,7 +98242,7 @@ index e5fde69c..40789c1a 100644
 From 60ecefb17411414e2b6b969de4b116dbc6b4d412 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:45:00 +0000
-Subject: [PATCH 22/23] =?UTF-8?q?1632:=20inicio,=20Colecci=C3=B3n=20y=20pe?=
+Subject: [PATCH 22/24] =?UTF-8?q?1632:=20inicio,=20Colecci=C3=B3n=20y=20pe?=
  =?UTF-8?q?rfil,=20en=20modo=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -98757,7 +98757,7 @@ index 1f5c4963..de685bbe 100644
 From cb557d4849bd966864fd7eebe7bc73441c61e740 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:49:37 +0000
-Subject: [PATCH 23/23] 1633: comunidad, en modo app
+Subject: [PATCH 23/24] 1633: comunidad, en modo app
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -99172,6 +99172,224 @@ index 33608a66..61491ed5 100644
    // «Lo último» y los números, de una vez: el lateral no salta (981).
    lateral.innerHTML = calientes.ultimo + (await lateralLista)
    const hoy = document.getElementById('foroNHoy')
+-- 
+2.43.0
+
+
+From d48c3f6f552b74576d971102871d3e66eeda7a91 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 13:53:24 +0000
+Subject: [PATCH 24/24] 1634: aprender, Jugar y Buscar, en modo app
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md         | 12 +++++++
+ SCHEMA.md           |  5 +++
+ css/app-nativa.css  | 87 +++++++++++++++++++++++++++++++++++++++++++++
+ js/app-pantallas.js | 28 +++++++++++++--
+ 4 files changed, 129 insertions(+), 3 deletions(-)
+
+diff --git a/BITACORA.md b/BITACORA.md
+index c4b0dd23..6ca3982d 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,18 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-23 (872) — PINGU-Claude (1634 — Aprender, Jugar y Buscar, en modo app)
++
++**Hecho**: Aprender, Jugar y Buscar en modo app. Guías: los temas en una fila, la última en grande y solo tema y
++minutos. Una guía: la portada entera, letra más grande, guardar y compartir en la barra y, abajo, por dónde vas con su
++índice y el botón «Curso». Los retos, a pantalla completa, con los pasos en rayitas y los botones grandes abajo. Torneos: las
++tres listas en fichas y los filtros tras los tres puntos. Buscar: el buscador es la barra. Mazos y Partidas: sus partes,
++con nombre.
++
++**Ficheros**: js/app-pantallas.js, css/app-nativa.css. Prueba: 1634. Mirado además con datos reales (banco/mira2.mjs).
++
++**Pendiente**: 1635 (entrada, Ajustes, icono, huella, compartir) y 1636 (código, avisos del móvil, widgets).
++
+ ## 2026-12-23 (871) — PINGU-Claude (1633 — Comunidad, en modo app)
+ 
+ **Hecho**: Comunidad en modo app. El foro se abre por lo reciente, con «Salas», «Siguiendo» y «Sin respuesta» al lado
+diff --git a/SCHEMA.md b/SCHEMA.md
+index e70141dc..eeaf2eff 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55247,6 +55247,11 @@ jugadores con la migración 1438 en el PostgreSQL local.
+ - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
+   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
+ 
++## Tanda 1634 — Aprender, Jugar y Buscar, en modo app
++
++- `PANTALLAS.guia.barra[0].sigue`: la copia sigue el nombre y el estado del original (Guardar / Quitar).
++- `.gi-movil` (el índice de la guía) va fijo abajo y se abre hacia arriba; `app-con-curso` le deja sitio a «Curso».
++
+ ## Tanda 1633 — Comunidad, en modo app
+ 
+ - `montarForoDeLaApp` (app-foro.js): `forum_threads` por `last_post_at`, 25, solo de las salas que ves; la vista elegida,
+diff --git a/css/app-nativa.css b/css/app-nativa.css
+index e082cd57..4bddc6ad 100644
+--- a/css/app-nativa.css
++++ b/css/app-nativa.css
+@@ -741,3 +741,90 @@ html.en-app .cr-foto { margin-top: 0; }
+ html.en-app .cr-foto .cr-avatar { border: 0; }
+ html.en-app .cr-cuerpo { padding: 16px 0; }
+ html.en-app .cr-semana { position: static; justify-self: start; }
++
++/* ══ 1634: Aprender, Jugar y Buscar ══ */
++.app-barra-boton.puesto { color: var(--acento); }
++.app-barra-boton.puesto svg { fill: currentcolor; }
++/* Guías: los temas en una fila, la primera en grande y dos datos por guía. */
++html.en-app #apTemas { display: flex; gap: 8px; margin: 2px calc(var(--e-xl) * -1) 8px; padding: 0 var(--e-xl); overflow-x: auto; scrollbar-width: none; }
++html.en-app #apTemas .ap-baldosa { flex: none; display: flex; align-items: center; height: 36px; min-height: 36px; padding: 0 15px; border: 1px solid var(--border); border-radius: 99px; background: var(--white); box-shadow: none; }
++html.en-app #apTemas :is(.ap-baldosa-arte, .ap-baldosa-icono) { display: none; }
++html.en-app #apTemas .ap-baldosa-texto { position: static; padding: 0; background: none; }
++html.en-app #apTemas .ap-baldosa-nombre { font: 600 14px/1 var(--font-body, inherit); }
++html.en-app .guia-fila { gap: 14px; padding: 11px 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: none; box-shadow: none; }
++html.en-app .guia-fila .guia-fila-arte { width: 92px; height: 68px; border-radius: 13px; }
++html.en-app .guia-fila strong { font-size: 16px; }
++html.en-app .guia-fila .datos > :is(:nth-child(n + 4), [data-curso-de], :has(.dato-nivel)) { display: none; }
++html.en-app .guia-fila .dato-ico { display: none; }
++html.en-app .guia-fila .datos { font-size: 14px; }
++html.en-app .ap-filas > .guia-fila:first-child { position: relative; display: block; margin-bottom: 6px; padding: 0; overflow: hidden; border: 0; border-radius: 22px; }
++html.en-app .ap-filas > .guia-fila:first-child .guia-fila-arte { display: block; width: 100%; height: 214px; border-radius: 0; background-position: center; background-size: cover; }
++html.en-app .ap-filas > .guia-fila:first-child .guia-fila-texto { position: absolute; inset: auto 0 0; padding: 70px 16px 15px; background: linear-gradient(transparent, rgb(0 0 0 / 82%)); color: #fff; }
++html.en-app .ap-filas > .guia-fila:first-child strong { color: #fff; font-size: 21px; line-height: 1.2; }
++html.en-app .ap-filas > .guia-fila:first-child .datos { color: rgb(255 255 255 / 82%); }
++html.en-app .ap-filas { gap: 0; }
++
++/* Una guía: la portada entera y la letra más grande. */
++html.en-app.app-flota .gh { margin-inline: calc(var(--e-xl) * -1); border: 0; border-radius: 0; box-shadow: none; background-color: transparent; }
++html.en-app.app-flota .gh-sin-foto { padding-top: calc(150px + var(--sa-top, env(safe-area-inset-top, 0px))); }
++html.en-app.app-flota .gh-arte { top: calc(56px + var(--sa-top, env(safe-area-inset-top, 0px))); }
++html.en-app.app-flota .gh-foto { aspect-ratio: 4 / 3; -webkit-mask-image: linear-gradient(#000 62%, transparent); mask-image: linear-gradient(#000 62%, transparent); }
++html.en-app .gh-chips, html.en-app .gh-datos { display: none; }
++html.en-app .gh h1 { font-size: 29px; line-height: 1.14; }
++html.en-app .gh-franja { border: 0; background: none; box-shadow: none; }
++html.en-app .article-body:not(.foro-mensaje-texto) { font-size: 18px; line-height: 1.65; }
++html.en-app.app-con-curso .guia-cta-curso { display: none; }
++html.en-app .gi-movil {
++  position: fixed;
++  z-index: 80;
++  right: 14px;
++  bottom: calc(var(--seguro-abajo) + 12px);
++  left: 14px;
++  margin: 0;
++  border: 0;
++  border-radius: 28px;
++  background: color-mix(in srgb, var(--white) 92%, transparent);
++  -webkit-backdrop-filter: blur(20px);
++  backdrop-filter: blur(20px);
++  box-shadow: 0 12px 30px rgb(0 0 0 / 40%), inset 0 0 0 0.5px color-mix(in srgb, var(--text) 18%, transparent);
++}
++html.en-app .gi-movil > summary { min-height: 54px; }
++html.en-app .gi-movil > .gi-lista { max-height: 52vh; margin: 0; padding-bottom: 14px; overflow-y: auto; }
++html.en-app.app-con-curso .gi-movil { right: 112px; }
++.app-curso { position: fixed; z-index: 80; right: 14px; bottom: calc(var(--seguro-abajo) + 12px); min-width: 88px; height: 54px; border-radius: 28px; box-shadow: 0 12px 30px rgb(0 0 0 / 40%); }
++html.app-completa.app-flota.con-barra-movil body { padding-bottom: calc(var(--seguro-abajo) + 84px); }
++
++html.en-app .volver-arriba { display: none; }
++
++/* Un reto: la pantalla es suya. */
++html.en-app.app-completa .rj-cabecera { margin-bottom: 14px; padding: 0; border: 0; background: none; }
++html.en-app.app-completa .rj-cabecera h1 { font-size: 25px; line-height: 1.15; text-align: center; }
++html.en-app.app-completa .rj-cabecera .subtext { text-align: center; }
++html.en-app.app-completa .rj-cabecera { display: block; }
++html.en-app .mcr-progreso { width: 100%; margin-top: 12px; }
++html.en-app .rj-pasos { display: flex; gap: 6px; width: 100%; margin: 0; }
++html.en-app .mcr-tablero { display: flex; flex-direction: column; min-height: calc(100dvh - 250px - var(--sa-top, 0px) - var(--seguro-abajo, 0px)); }
++html.en-app .mcr-acciones { margin-top: auto; }
++html.en-app .rj-pasos > li { flex: 1; min-width: 0; width: auto; height: 8px; min-height: 0; padding: 0; overflow: hidden; border: 0; border-radius: 99px; font-size: 0; }
++html.en-app .rj-pasos > li > * { display: none; }
++html.en-app .rj-pasos > li:not([class*='ok'], [class*='mal'], [class*='bien'], [class*='fallo'], [class*='acierto'], .actual, .activo, [aria-current]) { background: color-mix(in srgb, var(--text) 16%, transparent); }
++html.en-app .rj-pasos > li:is(.actual, .activo, .ahora, [aria-current]) { background: var(--text); }
++html.en-app .mcr-acciones { position: sticky; z-index: 3; bottom: calc(var(--seguro-abajo) + 14px); gap: 12px; }
++html.en-app .mcr-boton { flex-direction: column; gap: 4px; min-height: 88px; border-radius: 24px; font-size: 20px; }
++html.en-app .mcr-tablero:not(:has(.mcr-final:not(.hidden))) .mcr-leyenda { display: none; }
++
++/* Los retos del día: la semana y empezar. */
++html.en-app .rt-perfecto { display: none; }
++
++/* Torneos: el tuyo y una lista; los filtros, tras los tres puntos. */
++html.en-app:not(.app-filtros) .torneos-filtros { display: none; }
++html.en-app .tseg { display: flex; gap: 8px; max-width: 100%; margin-inline: 0; padding: 0; overflow-x: auto; scrollbar-width: none; border: 0; background: none; box-shadow: none; }
++html.en-app .tseg-btn { flex: none; display: flex; flex-direction: row; align-items: center; gap: 7px; min-height: 36px; height: 36px; padding: 0 14px; border-radius: 99px; background: var(--white); font: 600 14px/1 var(--font-body, inherit); }
++html.en-app .tseg-btn.activa { background: var(--acento); color: var(--acento-texto); }
++html.en-app .tseg-btn .seg-ico { display: none; }
++html.en-app .tseg-btn > span:not(.tseg-n) { font: inherit; }
++html.en-app .tdest-losas > .tdest-losa:nth-child(3) { display: none; }
++
++/* Buscar: el buscador es la barra. */
++html.en-app.app-busca #bsForm { position: fixed; z-index: 101; top: calc(var(--sa-top, env(safe-area-inset-top, 0px)) + 11px); right: 14px; left: 68px; height: 46px; min-height: 46px; margin: 0; border-radius: 99px; }
++html.en-app.app-busca .bm-cab-titulo { visibility: hidden; }
+diff --git a/js/app-pantallas.js b/js/app-pantallas.js
+index 44f2d673..d4b022aa 100644
+--- a/js/app-pantallas.js
++++ b/js/app-pantallas.js
+@@ -17,9 +17,10 @@ export const PANTALLAS = {
+   cursos: { fuera: '.ap-escribir' },
+   foro: { crear: { sel: '#foroEscribir, #btnNuevoTema', icono: 'edit' }, lupa: '#foroLupa', barra: [{ sel: '#btnMarcarLeido', icono: 'checkCircle' }] },
+   sala: { crear: { sel: '#btnNuevoTema', icono: 'edit' }, barra: [{ alterna: 'app-buscando', icono: 'search', nombre: 'Buscar en el foro', campo: '#foroBuscadorTexto' }, { sel: '#btnMarcarLeido', icono: 'checkCircle' }] },
++  guia: { barra: [{ sel: '#btnSave', icono: 'bookmark', sigue: true }], fuera: '#btnCompartir' },
+   noticias: { crear: { sel: '#noticiasEscribir a', icono: 'edit' } },
+   mazos: { crear: { sel: '.mz-cabecera a.btn-primary', icono: 'plus' }, barra: [{ sel: '#mzImportar', icono: 'upload' }] },
+-  torneos: { crear: { sel: '#btnNuevoTorneo', icono: 'plus' } },
++  torneos: { crear: { sel: '#btnNuevoTorneo', icono: 'plus' }, barra: [{ alterna: 'app-filtros', icono: 'moreHorizontal', nombre: 'Filtrar los torneos' }] },
+   avisos: { barra: [{ alterna: 'app-filtros', icono: 'moreHorizontal', nombre: 'Filtrar los avisos' }, { sel: '#avLeerTodo', texto: 'Leído todo' }] },
+   perfil: { barra: [{ ir: '/ajustes', icono: 'settings', nombre: 'Ajustes' }], fuera: '#btnCompartirPerfil' },
+   index: { barra: [{ ir: '/avisos', icono: 'bell', nombre: 'Avisos', punto: '#navBellBadge' }] },
+@@ -92,6 +93,8 @@ export function montarPantalla(win) {
+     const p = puestos.get(d.sel)
+     if (!o) { if (p) { p.remove(); puestos.delete(d.sel); if (clase === 'app-crear') ponerClase(raiz, 'app-con-crear', false) } return }
+     ponerClase(o, 'app-mudado')
++    // Uno con estado (Guardar): su nombre y si está puesto, al día.
++    if (p && d.sigue) { const n = nombreDe(o); if (p.getAttribute('aria-label') !== n) p.setAttribute('aria-label', n); ponerClase(p, 'puesto', o.getAttribute('aria-pressed') === 'true' || /^(Guardad|Quitar)/.test(n)) }
+     if (p) return
+     const b = doc.createElement('button')
+     b.type = 'button'
+@@ -117,7 +120,7 @@ export function montarPantalla(win) {
+       toca = true
+       win.requestAnimationFrame(() => { toca = false; poner() })
+     })
+-    ob.observe(doc.getElementById('contenido') || doc.querySelector('main') || doc.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'disabled'] })
++    ob.observe(doc.getElementById('contenido') || doc.querySelector('main') || doc.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'disabled', 'aria-label'] })
+   }
+   // La lupa de la barra, donde hay algo propio que buscar, busca ahí.
+   if (que.lupa) doc.querySelector('.bm-pastilla')?.addEventListener('click', (e) => {
+@@ -147,7 +150,9 @@ export function montarPantalla(win) {
+   if (clave === 'avisos') import('./app-avisos.js').then((m) => m.montarAvisosDeLaApp(win)).catch(() => {})
+   if (clave === 'index') montarInicio(win)
+   if (clave === 'perfil') montarPerfil(win)
+-  if (['perfil', 'usuario'].includes(clave)) raiz.classList.add('app-flota')
++  if (clave === 'guia') montarGuia(win)
++  if (clave === 'buscar') { raiz.classList.add('app-busca'); const c = doc.getElementById('searchInput'); if (c && !c.value) c.focus() }
++  if (['perfil', 'usuario', 'guia'].includes(clave)) raiz.classList.add('app-flota')
+   nombrar()
+   if (['foro', 'usuario'].includes(clave) || NOMBRES[clave]) new win.MutationObserver(nombrar).observe(doc.querySelector('main') || doc.body, { childList: true, subtree: true, characterData: true })
+ }
+@@ -241,3 +246,20 @@ function montarMensajes(win) {
+   }, { passive: true })
+   for (const t of ['touchend', 'touchmove', 'touchcancel']) doc.addEventListener(t, soltar, { passive: true })
+ }
++
++// UNA GUÍA (1634): abajo, por dónde vas (el índice de la página, que se abre hacia arriba) y su curso.
++function montarGuia(win) {
++  const doc = win.document
++  const poner = () => {
++    const o = doc.querySelector('.guia-ir-al-curso')
++    if (!o || doc.querySelector('.app-curso')) return
++    const a = doc.createElement('a')
++    a.className = 'btn-primary app-curso'
++    a.href = o.getAttribute('href')
++    a.textContent = 'Curso'
++    doc.body.append(a)
++    doc.documentElement.classList.add('app-con-curso')
++  }
++  poner()
++  new win.MutationObserver(poner).observe(doc.getElementById('articleMain') || doc.body, { childList: true, subtree: true })
++}
 -- 
 2.43.0
 
