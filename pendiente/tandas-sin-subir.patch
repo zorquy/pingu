@@ -1,7 +1,7 @@
 From 2d4aefd0bf133c52cc6bc6ffe3a6b371a675663f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 19:15:28 +0000
-Subject: [PATCH 01/12] 1611: la XP de varios logros a la vez se manda a trozos
+Subject: [PATCH 01/13] 1611: la XP de varios logros a la vez se manda a trozos
  de 500
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -98,7 +98,7 @@ index b54ec4e3..fbcfa9ba 100644
 From aab409735e64fcffd85386a196874d87ba2b69cf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 19:30:40 +0000
-Subject: [PATCH 02/12] 1612: borrar la cuenta en el momento desde Ajustes y
+Subject: [PATCH 02/13] 1612: borrar la cuenta en el momento desde Ajustes y
  desde /admin
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -475,7 +475,7 @@ index 00000000..b8d9abc7
 From 6f863cd37410d6b7c954f0c8acd73b0083913add Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 23:01:47 +0000
-Subject: [PATCH 03/12] =?UTF-8?q?1613:=20la=20carta=20siempre=20en=20su=20?=
+Subject: [PATCH 03/13] =?UTF-8?q?1613:=20la=20carta=20siempre=20en=20su=20?=
  =?UTF-8?q?pop-up=20y=20la=20b=C3=BAsqueda=20parecida=20(pg=5Ftrgm)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -825,7 +825,7 @@ index 00000000..4304370d
 From 36355ada2fb59491350403d4977ea2dc77ac10d8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 23:55:10 +0000
-Subject: [PATCH 04/12] =?UTF-8?q?1614:=20el=20=C3=A1lbum=20pide=20cada=20c?=
+Subject: [PATCH 04/13] =?UTF-8?q?1614:=20el=20=C3=A1lbum=20pide=20cada=20c?=
  =?UTF-8?q?arta=20en=20su=20cat=C3=A1logo,=20no=20en=20el=20elegido=20en?=
  =?UTF-8?q?=20Cartas?=
 MIME-Version: 1.0
@@ -997,7 +997,7 @@ index f35b7d04..bc5da510 100644
 From 7c124f8ef9e9c4b968f622cf22086f5f87c50c6a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 00:02:52 +0000
-Subject: [PATCH 05/12] =?UTF-8?q?1615:=20=C2=AB+=20A=C3=B1adir=C2=BB=20cla?=
+Subject: [PATCH 05/13] =?UTF-8?q?1615:=20=C2=AB+=20A=C3=B1adir=C2=BB=20cla?=
  =?UTF-8?q?ro=20en=20los=20=C3=A1lbumes,=20tambi=C3=A9n=20para=20meter=20p?=
  =?UTF-8?q?romos=20en=20uno=20de=20set?=
 MIME-Version: 1.0
@@ -1123,7 +1123,7 @@ index bc5da510..860776fc 100644
 From 9770f774cf0a67b44b28dd072476b1b524a13836 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 22:24:20 +0000
-Subject: [PATCH 06/12] 1616: la app de Android e iPhone, la base (Capacitor)
+Subject: [PATCH 06/13] 1616: la app de Android e iPhone, la base (Capacitor)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -86381,7 +86381,7 @@ index f00ca058..1799f4d0 100644
 From b3927e19d1abcffa16c718368571cc1ca7af8306 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:27:35 +0000
-Subject: [PATCH 07/12] 1617: el modo app (fase 1)
+Subject: [PATCH 07/13] 1617: el modo app (fase 1)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -87963,7 +87963,7 @@ index 50efa1c4..545dafef 100644
 From d8ecb787d1bebbef9a895b60b21093a4578438a9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:48:38 +0000
-Subject: [PATCH 08/12] 1618: la web va dentro de la app, con actualizaciones
+Subject: [PATCH 08/13] 1618: la web va dentro de la app, con actualizaciones
  solas
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -89583,7 +89583,7 @@ index 6fbd9d3b..e59586d0 100644
 From 1b9a14866b0b20871250963ab618962d5031757c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:57:40 +0000
-Subject: [PATCH 09/12] =?UTF-8?q?1619:=20vibraci=C3=B3n=20del=20sistema=20?=
+Subject: [PATCH 09/13] =?UTF-8?q?1619:=20vibraci=C3=B3n=20del=20sistema=20?=
  =?UTF-8?q?y=20arreglos=20del=20modo=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -89754,7 +89754,7 @@ index 79d376f1..01ca3c2d 100644
 From 9fd84d1cb050cad8483a578d5dc36a818e9d5db0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:24:48 +0000
-Subject: [PATCH 10/12] 1620: la vista de PokeDoc en iOS y atajos del icono
+Subject: [PATCH 10/13] 1620: la vista de PokeDoc en iOS y atajos del icono
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -89996,7 +89996,7 @@ index f352e1e9..17a66201 100644
 From 6f300a29c3f695ab4ff4d3fca3a22dfaf0a787f0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:36:28 +0000
-Subject: [PATCH 11/12] 1621: si Android mata la vista web, la app se recupera
+Subject: [PATCH 11/13] 1621: si Android mata la vista web, la app se recupera
 
 Sin esto, cuando Android cierra el proceso que pinta la web se cerraba
 la app entera; ahora se vuelve a montar la pantalla.
@@ -90080,7 +90080,7 @@ index 2504f596..d2af2b11 100644
 From 640ef968f0a720a25af132f13c173256db242aa0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:38:03 +0000
-Subject: [PATCH 12/12] =?UTF-8?q?1622:=20aviso=20sin=20conexi=C3=B3n=20y?=
+Subject: [PATCH 12/13] =?UTF-8?q?1622:=20aviso=20sin=20conexi=C3=B3n=20y?=
  =?UTF-8?q?=20la=20versi=C3=B3n=20de=20la=20web=20en=20Ajustes=20de=20la?=
  =?UTF-8?q?=20app?=
 MIME-Version: 1.0
@@ -90258,6 +90258,1256 @@ index bbdbf44f..76e4581c 100644
    if (plataforma(win) === 'ios') montarRedEnIOS(win)
    // El worker de la web no pinta nada dentro de la app (y uno viejo, de cuando
    // la app abría pokedoc.es por internet, serviría páginas viejas): fuera.
+-- 
+2.43.0
+
+
+From 2209cf4b398b70736ca8a08c2b4de9d91f6a0cd3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 07:40:07 +0000
+Subject: [PATCH 13/13] 1623: los cimientos de la app, repasados
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                                   |  25 ++
+ SCHEMA.md                                     |  18 ++
+ .../src/main/java/es/pokedoc/app/Capa.java    |  91 +++++++
+ .../main/java/es/pokedoc/app/RutasTabla.java  |   6 +-
+ .../es/pokedoc/app/RutasWebViewClient.java    |  96 +++----
+ app-nativa/capacitor.config.json              |   3 +-
+ app-nativa/empaquetar.mjs                     |  19 +-
+ app-nativa/ios/App/App/RutasRouter.swift      | 135 +++++++---
+ herramientas/generar-huellas.mjs              |   4 +
+ herramientas/rutas-netlify.mjs                |   6 +-
+ js/ajustes-instalar.js                        |  16 +-
+ js/app-actualizar.js                          | 182 +++++++++++++
+ js/app-nativa.js                              | 245 +++++++++---------
+ normas/interfaz.md                            |   5 +-
+ 14 files changed, 636 insertions(+), 215 deletions(-)
+ create mode 100644 app-nativa/android/app/src/main/java/es/pokedoc/app/Capa.java
+ create mode 100644 js/app-actualizar.js
+
+diff --git a/BITACORA.md b/BITACORA.md
+index c589111d..ebf403f1 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,31 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-23 (861) — PINGU-Claude (1623 — Los cimientos de la app, repasados)
++
++**Hecho**: repaso a fondo de las tandas 1616-1622 (PINGU: «pégale un repaso»). Fallos que había,
++todos encontrados leyendo, ninguno visto en un móvil: (1) cada pantalla de la app es una PÁGINA, y
++`getLaunchUrl` contesta siempre: abierta desde un enlace, cada toque devolvía a ese enlace. Se
++apunta en sessionStorage (`hayQueAtender`). (2) Las actualizaciones morían al cambiar de pantalla y
++no volvían hasta media hora después, y además se borraba la versión que se estaba sirviendo. Todo
++rehecho en `js/app-actualizar.js`: se reanuda, cuatro ficheros a la vez, cada uno contra su huella,
++no baja una web más vieja que la app (`t`, la hora del commit) y lo nuevo entra en la SIGUIENTE
++pantalla, sin cerrar. (3) Una versión bajada para una app anterior ya no se sirve en una más nueva,
++y una que no arranca tres veces se descarta sola (`Capa.java`, `Capa` en RutasRouter.swift). (4)
++«Atrás» no mandaba nunca la app al fondo. (5) /usuario/nombre.con.punto, los PDF y el RSS daban 404
++dentro. (6) Cerrar la hoja de compartir abría WhatsApp. (7) `window.open`, `target=_blank`, /admin,
++PDF y zip van al navegador. (8) Con dos hojas abiertas, «atrás» cierra la de encima. (9) La pantalla
++de arranque se quita al pintar, no a los 1,2 s. (10) iPhone: imágenes de `/.netlify/` y cuerpos que
++no son texto.
++
++**Ficheros**: js/app-actualizar.js (nuevo), js/app-nativa.js, js/ajustes-instalar.js,
++herramientas/{rutas-netlify,generar-huellas}.mjs, app-nativa/{empaquetar.mjs,capacitor.config.json},
++Capa.java (nuevo), RutasTabla.java, RutasWebViewClient.java, RutasRouter.swift. Prueba:
++test-tanda-1623.mjs; 1616, 1617 y 1618 adaptadas y en verde. El APK compila; el Swift solo tiene
++comprobada la sintaxis (aquí no hay Xcode).
++
++**Pendiente**: probar en un móvil de verdad; compilar iOS en Actions tras subir.
++
+ ## 2026-12-23 (860) — PINGU-Claude (1622 — Sin conexión y la versión de la web en Ajustes)
+ 
+ **Hecho**: (1) la app abre sin internet (la web va dentro), pero lo que pide datos no llega:
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 12892921..5904ee15 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55247,6 +55247,24 @@ jugadores con la migración 1438 en el PostgreSQL local.
+ - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
+   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
+ 
++## Tanda 1623 — Los cimientos de la app, repasados
++
++- **js/app-actualizar.js** (sale de app-nativa.js, que lo reexporta): `buscarActualizacion({win,
++  ahoraMs, alAvanzar})`. Baja a `pd-web/<va>/<ruta>.<sello>` y renombra; `estaBien` compara con la
++  huella (html: que acabe en `</html>`, Netlify le mete su medidor; json: que se lea). `limpiar`
++  respeta la servida, la pendiente y la que se baja. Motivos: `al día`, `ya bajada`, `la app es más
++  nueva` (`t` de huellas), `no arrancó` (mala.txt), `a medias`, `en ello`.
++- **pd-web/** (Documents en iOS, files en Android): `actual.txt`, `<va>/base.txt` (sobre qué app),
++  `buena.txt` (lo escribe la web a los 1,5 s), `intentos.txt`, `mala.txt`.
++- **Capa.java / `Capa` (Swift)** `elegir(alArrancar)`: actual.txt válido, base.txt == `version-app.txt`
++  (lo escribe empaquetar.mjs) y menos de 3 arranques fallidos. En cada documento principal se mira la
++  fecha de actual.txt: si cambió, se recarga la tabla y la capa.
++- **Rutas** (JS, Java y Swift iguales): fichero que existe → ese; luego la tabla; luego, si tiene
++  extensión y no está dentro, a la red (`{red:true}` / null / nil).
++- **js/app-nativa.js**: `hayQueAtender`, `irA`, `vaEnElNavegador`, `elDeEncima`, `quitarArranque`;
++  `win.open` pasa por `irA` y devuelve null; lo que se comparte va a `CACHE/compartir/`, que se vacía.
++- `huellas.json` y `huellas-base.json` llevan `t` (segundos del commit).
++
+ ## Tanda 1622 — Sin conexión y Ajustes de la app (con la 1621)
+ 
+ - **1621**: `RutasWebViewClient.onRenderProcessGone` → `actividad.recreate()` (más de dos caídas
+diff --git a/app-nativa/android/app/src/main/java/es/pokedoc/app/Capa.java b/app-nativa/android/app/src/main/java/es/pokedoc/app/Capa.java
+new file mode 100644
+index 00000000..4b8cd753
+--- /dev/null
++++ b/app-nativa/android/app/src/main/java/es/pokedoc/app/Capa.java
+@@ -0,0 +1,91 @@
++package es.pokedoc.app;
++
++import java.io.ByteArrayOutputStream;
++import java.io.File;
++import java.io.FileInputStream;
++import java.io.FileOutputStream;
++import java.io.IOException;
++import java.io.InputStream;
++import java.nio.charset.StandardCharsets;
++
++/**
++ * Qué versión bajada de la web se sirve (tanda 1623). js/app-actualizar.js baja
++ * las versiones a files/pd-web/<versión>/ y apunta la buena en actual.txt; aquí
++ * se decide si esa vale. Sin nada de Android, para probarlo con Java a secas
++ * (test-tanda-1623.mjs).
++ *
++ *   actual.txt    la versión que toca servir
++ *   <v>/base.txt  sobre qué app se bajó: con otra app instalada, no vale
++ *   buena.txt     la última que llegó a arrancar (lo escribe la web)
++ *   intentos.txt  «versión n»: arranques de una que aún no ha arrancado bien
++ *   mala.txt      la que se descartó: la web no vuelve a bajarla
++ */
++public class Capa {
++    static final int INTENTOS = 3;
++    private final File dir;
++    private final String app;
++
++    public Capa(File dir, String versionDeLaApp) {
++        this.dir = dir;
++        this.app = versionDeLaApp == null ? "" : versionDeLaApp.trim();
++    }
++
++    /** Cuándo cambió actual.txt por última vez: para mirar otra vez solo si toca. */
++    public long marca() {
++        return new File(dir, "actual.txt").lastModified();
++    }
++
++    /**
++     * La carpeta que se sirve, o null (lo de dentro de la app). `alArrancar`
++     * cuenta el intento: solo la primera vez que se abre la app, no en cada página.
++     */
++    public File elegir(boolean alArrancar) {
++        String v = leer("actual.txt");
++        if (!v.matches("[0-9a-f]{12}")) return null;
++        File capa = new File(dir, v);
++        if (!capa.isDirectory() || !leer(v + "/base.txt").equals(app)) {
++            new File(dir, "actual.txt").delete();
++            return null;
++        }
++        if (!alArrancar || v.equals(leer("buena.txt"))) return capa;
++        String[] antes = leer("intentos.txt").split(" ");
++        int n = 0;
++        if (antes.length == 2 && antes[0].equals(v)) {
++            try { n = Integer.parseInt(antes[1]); } catch (NumberFormatException ignorado) {}
++        }
++        if (n >= INTENTOS) {
++            escribir("mala.txt", v);
++            new File(dir, "actual.txt").delete();
++            new File(dir, "intentos.txt").delete();
++            return null;
++        }
++        escribir("intentos.txt", v + " " + (n + 1));
++        return capa;
++    }
++
++    private String leer(String nombre) {
++        File f = new File(dir, nombre);
++        if (!f.isFile()) return "";
++        try {
++            return leer(new FileInputStream(f)).trim();
++        } catch (IOException e) {
++            return "";
++        }
++    }
++
++    private void escribir(String nombre, String texto) {
++        try (FileOutputStream out = new FileOutputStream(new File(dir, nombre))) {
++            out.write(texto.getBytes(StandardCharsets.UTF_8));
++        } catch (IOException ignorado) {}
++    }
++
++    static String leer(InputStream in) throws IOException {
++        try (InputStream i = in) {
++            ByteArrayOutputStream out = new ByteArrayOutputStream();
++            byte[] b = new byte[8192];
++            int n;
++            while ((n = i.read(b)) > 0) out.write(b, 0, n);
++            return new String(out.toByteArray(), StandardCharsets.UTF_8);
++        }
++    }
++}
+diff --git a/app-nativa/android/app/src/main/java/es/pokedoc/app/RutasTabla.java b/app-nativa/android/app/src/main/java/es/pokedoc/app/RutasTabla.java
+index eb268f36..fd50198a 100644
+--- a/app-nativa/android/app/src/main/java/es/pokedoc/app/RutasTabla.java
++++ b/app-nativa/android/app/src/main/java/es/pokedoc/app/RutasTabla.java
+@@ -45,11 +45,15 @@ public class RutasTabla {
+         for (int saltos = 0; saltos < 4; saltos++) {
+             if (p.equals("/")) return "/index.html";
+             String ultimo = p.substring(p.lastIndexOf('/') + 1);
+-            if (ultimo.matches(".*\\.[A-Za-z0-9]+$")) return existe.test(p) ? p : "/404.html";
++            boolean esFichero = ultimo.matches(".*\\.[A-Za-z0-9]+$");
++            if (esFichero && existe.test(p)) return p;
+             String[] regla = null;
+             for (String[] r : reglas) if (casa(r[0], p)) { regla = r; break; }
+             if (regla != null && regla[1] == null) return null;
+             if (regla != null) { p = regla[1]; continue; }
++            // Lo que la app no lleva dentro (un PDF, el RSS), de pokedoc.es. Después
++            // de la tabla: /usuario/ana.garcia no es un fichero.
++            if (esFichero) return null;
+             return existe.test(p + ".html") ? p + ".html" : "/404.html";
+         }
+         return "/404.html";
+diff --git a/app-nativa/android/app/src/main/java/es/pokedoc/app/RutasWebViewClient.java b/app-nativa/android/app/src/main/java/es/pokedoc/app/RutasWebViewClient.java
+index d2af2b11..2bf429d5 100644
+--- a/app-nativa/android/app/src/main/java/es/pokedoc/app/RutasWebViewClient.java
++++ b/app-nativa/android/app/src/main/java/es/pokedoc/app/RutasWebViewClient.java
+@@ -42,63 +42,64 @@ public class RutasWebViewClient extends BridgeWebViewClient {
+     static final String HOST = "pokedoc.es";
+     private final Bridge bridge;
+     private final Context ctx;
+-    private final List<String[]> reglas = new ArrayList<>();
+-    private RutasTabla tabla;
++    private final Capa capas;
+     private final Set<String> raiz = new HashSet<>();
+-    private File capa;
++
++    /** Lo que se sirve ahora, junto: las peticiones llegan por varios hilos a la vez. */
++    private static class Estado {
++        final File capa;
++        final RutasTabla tabla;
++        final long marca;
++
++        Estado(File capa, RutasTabla tabla, long marca) {
++            this.capa = capa;
++            this.tabla = tabla;
++            this.marca = marca;
++        }
++    }
++    private volatile Estado estado;
++    // Una versión recién bajada cuenta un arranque por cada vez que se abre la
++    // app, no por cada vez que se rehace la pantalla.
++    private static boolean yaArrancada = false;
+ 
+     public RutasWebViewClient(Bridge bridge) {
+         super(bridge);
+         this.bridge = bridge;
+         this.ctx = bridge.getContext();
+-        cargar();
+-    }
+-
+-    public boolean tieneCapa() {
+-        return capa != null;
+-    }
+-
+-    private void cargar() {
++        String version = "";
+         try {
+-            File base = new File(ctx.getFilesDir(), "pd-web");
+-            File actual = new File(base, "actual.txt");
+-            if (actual.isFile()) {
+-                String v = leer(new FileInputStream(actual)).trim();
+-                File dir = new File(base, v);
+-                if (!v.isEmpty() && !v.contains("/") && dir.isDirectory()) capa = dir;
+-            }
+-        } catch (Exception e) {
+-            capa = null;
+-        }
++            version = Capa.leer(ctx.getAssets().open("public/version-app.txt"));
++        } catch (Exception ignorado) {}
++        capas = new Capa(new File(ctx.getFilesDir(), "pd-web"), version);
+         try {
+             String[] lista = ctx.getAssets().list("public");
+             if (lista != null) raiz.addAll(Arrays.asList(lista));
+         } catch (Exception ignorado) {}
++        estado = cargar(!yaArrancada);
++        yaArrancada = true;
++    }
++
++    public boolean tieneCapa() {
++        return estado.capa != null;
++    }
++
++    private Estado cargar(boolean alArrancar) {
++        long marca = capas.marca();
++        File capa = capas.elegir(alArrancar);
++        List<String[]> reglas = new ArrayList<>();
+         try {
+-            InputStream in = capa != null && new File(capa, "rutas.json").isFile()
+-                ? new FileInputStream(new File(capa, "rutas.json"))
+-                : ctx.getAssets().open("public/rutas.json");
+-            JSONArray tabla = new JSONArray(leer(in));
+-            for (int i = 0; i < tabla.length(); i++) {
+-                JSONObject r = tabla.getJSONObject(i);
+-                String de = r.optString("de", "");
+-                reglas.add(new String[] { de, r.optBoolean("red", false) ? null : r.optString("a", "") });
++            File bajada = capa == null ? null : new File(capa, "rutas.json");
++            InputStream in = bajada != null && bajada.isFile() ? new FileInputStream(bajada) : ctx.getAssets().open("public/rutas.json");
++            JSONArray lista = new JSONArray(Capa.leer(in));
++            for (int i = 0; i < lista.length(); i++) {
++                JSONObject r = lista.getJSONObject(i);
++                reglas.add(new String[] { r.optString("de", ""), r.optBoolean("red", false) ? null : r.optString("a", "") });
+             }
+         } catch (Exception ignorado) {}
+-        tabla = new RutasTabla(reglas, this::existe);
++        return new Estado(capa, new RutasTabla(reglas, (ruta) -> existe(ruta, capa)), marca);
+     }
+ 
+-    private static String leer(InputStream in) throws java.io.IOException {
+-        try (InputStream i = in) {
+-            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+-            byte[] b = new byte[8192];
+-            int n;
+-            while ((n = i.read(b)) > 0) out.write(b, 0, n);
+-            return out.toString("UTF-8");
+-        }
+-    }
+-
+-    private boolean existe(String ruta) {
++    private boolean existe(String ruta, File capa) {
+         String rel = ruta.startsWith("/") ? ruta.substring(1) : ruta;
+         if (capa != null && new File(capa, rel).isFile()) return true;
+         if (!rel.contains("/")) return raiz.contains(rel);
+@@ -109,11 +110,6 @@ public class RutasWebViewClient extends BridgeWebViewClient {
+         }
+     }
+ 
+-    /** El fichero que toca, o null si va a la red (RutasTabla). */
+-    String resolver(String ruta) {
+-        return tabla.resolver(ruta);
+-    }
+-
+     @Override
+     public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
+         Uri u = req.getUrl();
+@@ -123,7 +119,13 @@ public class RutasWebViewClient extends BridgeWebViewClient {
+         if (ruta.startsWith("/.netlify/")) return null;
+         // El worker de la web no entra: serviría ficheros viejos por encima de la app.
+         if (ruta.equals("/sw.js")) return new WebResourceResponse("text/plain", "UTF-8", 404, "Not Found", new HashMap<>(), new ByteArrayInputStream(new byte[0]));
+-        String destino = resolver(ruta);
++        // Al cambiar de página se mira si ha entrado una versión nueva: así sale
++        // en la siguiente pantalla, sin cerrar la app, y cada página va entera con
++        // los ficheros de una sola versión.
++        if (req.isForMainFrame() && capas.marca() != estado.marca) estado = cargar(false);
++        Estado e = estado;
++        File capa = e.capa;
++        String destino = e.tabla.resolver(ruta);
+         if (destino == null) return null;
+         if (capa != null) {
+             File f = new File(capa, destino.substring(1));
+diff --git a/app-nativa/capacitor.config.json b/app-nativa/capacitor.config.json
+index 72163601..7a5dd66d 100644
+--- a/app-nativa/capacitor.config.json
++++ b/app-nativa/capacitor.config.json
+@@ -15,8 +15,9 @@
+   },
+   "plugins": {
+     "SplashScreen": {
+-      "launchShowDuration": 1200,
++      "launchShowDuration": 5000,
+       "launchAutoHide": true,
++      "launchFadeOutDuration": 220,
+       "backgroundColor": "#0b1219",
+       "showSpinner": false
+     },
+diff --git a/app-nativa/empaquetar.mjs b/app-nativa/empaquetar.mjs
+index 1625a9b2..f30a88e0 100644
+--- a/app-nativa/empaquetar.mjs
++++ b/app-nativa/empaquetar.mjs
+@@ -9,6 +9,7 @@
+ //                      qué ha cambiado en pokedoc.es desde que se empaquetó
+ //
+ // Se corre antes de compilar: `npm run apk` (o `node empaquetar.mjs`).
++import { execFileSync } from 'node:child_process'
+ import { cpSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync, readFileSync, existsSync } from 'node:fs'
+ import { join, dirname } from 'node:path'
+ import { fileURLToPath } from 'node:url'
+@@ -21,9 +22,20 @@ const DESTINO = join(AQUI, 'www')
+ 
+ // Lo que no va: el panel, el worker (la app no lo necesita y pisaría a la app
+ // sirviendo ficheros viejos) y carpetas de assets que ninguna página pide.
+-export const FUERA = ['assets/arranque', 'assets/social', 'assets/redes', 'assets/correo']
++export const FUERA = ['assets/arranque', 'assets/social', 'assets/redes', 'assets/correo', 'assets/kit-creadores/pokedoc-kit-creadores.zip']
+ const RAIZ_FUERA = new Set(['sw.js', 'package.json', 'package-lock.json', 'huellas.json', 'rutas.json'])
+ 
++// De cuándo es esta web (1623): la hora del último commit, o la de ahora si hay
++// cambios sin guardar. Con ella la app no se «actualiza» a una web más vieja que
++// la suya (un APK de prueba hecho antes de publicar bajaba la de producción).
++function horaDe(web) {
++  try {
++    const git = (...a) => execFileSync('git', ['-C', web, ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
++    if (!git('status', '--porcelain', '--', 'js', 'css', '*.html')) return Number(git('log', '-1', '--format=%ct'))
++  } catch {}
++  return Math.floor(Date.now() / 1000)
++}
++
+ export function empaquetar({ web = WEB, destino = DESTINO } = {}) {
+   rmSync(destino, { recursive: true, force: true })
+   mkdirSync(destino, { recursive: true })
+@@ -40,9 +52,12 @@ export function empaquetar({ web = WEB, destino = DESTINO } = {}) {
+   const faltan = rutas.filter((r) => !r.red && !/\*|:/.test(r.a)).map((r) => resolverRuta(r.a, rutas, (x) => existsSync(join(destino, x)))).filter((x) => x === '/404.html')
+   if (faltan.length) throw new Error(`destinos sin página: ${faltan.length}`)
+   writeFileSync(join(destino, 'rutas.json'), JSON.stringify(rutas))
+-  const h = huellasDe(destino)
++  const h = { ...huellasDe(destino), t: horaDe(web) }
+   writeFileSync(join(destino, 'huellas.json'), JSON.stringify(h))
+   writeFileSync(join(destino, 'huellas-base.json'), JSON.stringify(h))
++  // La versión de dentro, sola: la lee el lado nativo al arrancar (Capa.java,
++  // RutasRouter.swift) para no servir una versión bajada para una app anterior.
++  writeFileSync(join(destino, 'version-app.txt'), h.va)
+   return { ficheros: Object.keys(h.f).length + Object.keys(h.p).length, version: h.va }
+ }
+ 
+diff --git a/app-nativa/ios/App/App/RutasRouter.swift b/app-nativa/ios/App/App/RutasRouter.swift
+index 27cd8342..fb3e9db2 100644
+--- a/app-nativa/ios/App/App/RutasRouter.swift
++++ b/app-nativa/ios/App/App/RutasRouter.swift
+@@ -13,28 +13,33 @@ import Capacitor
+ final class Rutas {
+     static let compartidas = Rutas()
+     private let cerrojo = NSLock()
+-    private var cargadas = false
+-    private var reglas: [(de: String, a: String?)] = []
+-    private var capa: String?
++    private var estado: Estado?
+ 
+-    func preparar(base: String) {
++    struct Estado {
++        let base: String
++        let capa: String?
++        let reglas: [(de: String, a: String?)]
++        let marca: Date?
++    }
++
++    private static let dir: URL? = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first?
++        .appendingPathComponent("pd-web")
++
++    // Lo que se sirve ahora. En cada PÁGINA se mira si ha entrado una versión
++    // nueva (así sale en la siguiente pantalla, sin cerrar la app); la primera
++    // vez cuenta además como arranque (ver Capa).
++    func ahora(base: String, esPagina: Bool) -> Estado {
+         cerrojo.lock()
+         defer { cerrojo.unlock() }
+-        if cargadas { return }
+-        cargadas = true
+-        let fm = FileManager.default
+-        if let docs = fm.urls(for: .documentDirectory, in: .userDomainMask).first {
+-            let dir = docs.appendingPathComponent("pd-web")
+-            if let v = try? String(contentsOf: dir.appendingPathComponent("actual.txt"), encoding: .utf8)
+-                .trimmingCharacters(in: .whitespacesAndNewlines), !v.isEmpty, !v.contains("/") {
+-                var esDir: ObjCBool = false
+-                let d = dir.appendingPathComponent(v)
+-                if fm.fileExists(atPath: d.path, isDirectory: &esDir), esDir.boolValue { capa = d.path }
+-            }
+-        }
++        if let e = estado, e.base == base, !esPagina { return e }
++        let capas = Capa(dir: Rutas.dir, app: Capa.leer(base + "/version-app.txt"))
++        if let e = estado, e.base == base, capas.marca() == e.marca { return e }
++        let marca = capas.marca()
++        let capa = capas.elegir(alArrancar: estado == nil)
+         var tabla = base + "/rutas.json"
+-        if let c = capa, fm.fileExists(atPath: c + "/rutas.json") { tabla = c + "/rutas.json" }
+-        if let datos = fm.contents(atPath: tabla),
++        if let c = capa, FileManager.default.fileExists(atPath: c + "/rutas.json") { tabla = c + "/rutas.json" }
++        var reglas: [(de: String, a: String?)] = []
++        if let datos = FileManager.default.contents(atPath: tabla),
+            let lista = try? JSONSerialization.jsonObject(with: datos) as? [[String: Any]] {
+             for r in lista {
+                 let de = r["de"] as? String ?? ""
+@@ -42,12 +47,15 @@ final class Rutas {
+                 reglas.append((de: de, a: red ? nil : (r["a"] as? String ?? "")))
+             }
+         }
++        let nuevo = Estado(base: base, capa: capa, reglas: reglas, marca: marca)
++        estado = nuevo
++        return nuevo
+     }
+ 
+-    private func existe(_ ruta: String, base: String) -> Bool {
++    private func existe(_ ruta: String, _ e: Estado) -> Bool {
+         let fm = FileManager.default
+-        if let c = capa, fm.fileExists(atPath: c + ruta) { return true }
+-        return fm.fileExists(atPath: base + ruta)
++        if let c = e.capa, fm.fileExists(atPath: c + ruta) { return true }
++        return fm.fileExists(atPath: e.base + ruta)
+     }
+ 
+     static func casa(_ patron: String, _ ruta: String) -> Bool {
+@@ -62,29 +70,88 @@ final class Rutas {
+     }
+ 
+     // El fichero que toca, o nil si es de una función (lo mismo que resolverRuta en rutas-netlify.mjs).
+-    func resolver(_ ruta: String, base: String) -> String? {
++    func resolver(_ ruta: String, _ e: Estado) -> String? {
+         var p = ruta
+         while p.count > 1 && p.hasSuffix("/") { p.removeLast() }
+         if p.isEmpty { p = "/" }
+         for _ in 0..<4 {
+             if p == "/" { return "/index.html" }
+             let ultimo = p.split(separator: "/").last.map(String.init) ?? ""
+-            if ultimo.range(of: "\\.[A-Za-z0-9]+$", options: .regularExpression) != nil {
+-                return existe(p, base: base) ? p : "/404.html"
+-            }
+-            if let regla = reglas.first(where: { Rutas.casa($0.de, p) }) {
++            let esFichero = ultimo.range(of: "\\.[A-Za-z0-9]+$", options: .regularExpression) != nil
++            if esFichero && existe(p, e) { return p }
++            if let regla = e.reglas.first(where: { Rutas.casa($0.de, p) }) {
+                 guard let destino = regla.a else { return nil }
+                 p = destino
+                 continue
+             }
+-            return existe(p + ".html", base: base) ? p + ".html" : "/404.html"
++            // Lo que la app no lleva dentro (un PDF, el RSS). Después de la tabla:
++            // /usuario/ana.garcia no es un fichero.
++            if esFichero { return nil }
++            return existe(p + ".html", e) ? p + ".html" : "/404.html"
+         }
+         return "/404.html"
+     }
+ 
+-    func fichero(_ destino: String, base: String) -> String {
+-        if let c = capa, FileManager.default.fileExists(atPath: c + destino) { return c + destino }
+-        return base + destino
++    func fichero(_ destino: String, _ e: Estado) -> String {
++        if let c = e.capa, FileManager.default.fileExists(atPath: c + destino) { return c + destino }
++        return e.base + destino
++    }
++}
++
++// Qué versión bajada de la web se sirve (tanda 1623): lo mismo que Capa.java en
++// Android, con los mismos ficheros en Documents/pd-web, que escribe
++// js/app-actualizar.js (allí está para qué es cada uno).
++struct Capa {
++    static let intentos = 3
++    let dir: URL?
++    let app: String
++
++    static func leer(_ ruta: String) -> String {
++        return ((try? String(contentsOfFile: ruta, encoding: .utf8)) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
++    }
++
++    private func leer(_ nombre: String) -> String {
++        guard let d = dir else { return "" }
++        return Capa.leer(d.appendingPathComponent(nombre).path)
++    }
++
++    private func escribir(_ nombre: String, _ texto: String) {
++        guard let d = dir else { return }
++        try? texto.write(to: d.appendingPathComponent(nombre), atomically: true, encoding: .utf8)
++    }
++
++    private func borrar(_ nombre: String) {
++        guard let d = dir else { return }
++        try? FileManager.default.removeItem(at: d.appendingPathComponent(nombre))
++    }
++
++    func marca() -> Date? {
++        guard let d = dir else { return nil }
++        let atributos = try? FileManager.default.attributesOfItem(atPath: d.appendingPathComponent("actual.txt").path)
++        return atributos?[.modificationDate] as? Date
++    }
++
++    func elegir(alArrancar: Bool) -> String? {
++        guard let d = dir else { return nil }
++        let v = leer("actual.txt")
++        if v.range(of: "^[0-9a-f]{12}$", options: .regularExpression) == nil { return nil }
++        let capa = d.appendingPathComponent(v).path
++        var esDir: ObjCBool = false
++        if !FileManager.default.fileExists(atPath: capa, isDirectory: &esDir) || !esDir.boolValue || leer(v + "/base.txt") != app {
++            borrar("actual.txt")
++            return nil
++        }
++        if !alArrancar || v == leer("buena.txt") { return capa }
++        let antes = leer("intentos.txt").split(separator: " ").map(String.init)
++        let n = antes.count == 2 && antes[0] == v ? (Int(antes[1]) ?? 0) : 0
++        if n >= Capa.intentos {
++            escribir("mala.txt", v)
++            borrar("actual.txt")
++            borrar("intentos.txt")
++            return nil
++        }
++        escribir("intentos.txt", "\(v) \(n + 1)")
++        return capa
+     }
+ }
+ 
+@@ -92,9 +159,11 @@ struct RutasRouter: Router {
+     var basePath: String = ""
+ 
+     func route(for path: String) -> String {
++        let ultimo = path.split(separator: "/").last.map(String.init) ?? ""
++        let esPagina = !ultimo.contains(".") || ultimo.hasSuffix(".html")
+         let rutas = Rutas.compartidas
+-        rutas.preparar(base: basePath)
+-        guard let destino = rutas.resolver(path, base: basePath) else { return basePath + "/404.html" }
+-        return rutas.fichero(destino, base: basePath)
++        let e = rutas.ahora(base: basePath, esPagina: esPagina)
++        guard let destino = rutas.resolver(path, e) else { return basePath + "/404.html" }
++        return rutas.fichero(destino, e)
+     }
+ }
+diff --git a/herramientas/generar-huellas.mjs b/herramientas/generar-huellas.mjs
+index e1b83495..e78f89d5 100644
+--- a/herramientas/generar-huellas.mjs
++++ b/herramientas/generar-huellas.mjs
+@@ -16,6 +16,7 @@
+ // viejas dirían «no ha cambiado» de un fichero que sí, y el worker serviría
+ // el de antes. Generadas al publicar, son siempre las de lo publicado. Por eso
+ // tampoco van en el repo (.gitignore).
++import { execFileSync } from 'node:child_process'
+ import { createHash } from 'node:crypto'
+ import { readFileSync, readdirSync, statSync, writeFileSync, existsSync } from 'node:fs'
+ import { join, resolve, dirname } from 'node:path'
+@@ -64,6 +65,9 @@ if (process.argv[1] && resolve(process.argv[1]) === resolve(new URL(import.meta.
+   const { rutasDeNetlify } = await import('./rutas-netlify.mjs')
+   writeFileSync(join(RAIZ, 'rutas.json'), JSON.stringify(rutasDeNetlify(readFileSync(join(RAIZ, 'netlify.toml'), 'utf8'))))
+   const h = huellasDe(RAIZ)
++  // De cuándo es (1623): la app no se baja una web más vieja que la que trae.
++  h.t = Math.floor(Date.now() / 1000)
++  try { h.t = Number(execFileSync('git', ['-C', RAIZ, 'log', '-1', '--format=%ct'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()) || h.t } catch {}
+   writeFileSync(join(RAIZ, 'huellas.json'), JSON.stringify(h))
+   writeFileSync(join(RAIZ, 'huellas.txt'), h.v)
+   writeFileSync(join(RAIZ, 'huellas-app.txt'), h.va)
+diff --git a/herramientas/rutas-netlify.mjs b/herramientas/rutas-netlify.mjs
+index 1bd2678c..6c257206 100644
+--- a/herramientas/rutas-netlify.mjs
++++ b/herramientas/rutas-netlify.mjs
+@@ -32,10 +32,14 @@ export function resolverRuta(ruta, rutas, existe) {
+   let p = (ruta.split('?')[0].split('#')[0] || '/').replace(/\/+$/, '') || '/'
+   for (let saltos = 0; saltos < 4; saltos++) {
+     if (p === '/') return '/index.html'
+-    if (/\.[a-z0-9]+$/i.test(p.split('/').pop())) return existe(p) ? p : '/404.html'
++    const esFichero = /\.[a-z0-9]+$/i.test(p.split('/').pop())
++    if (esFichero && existe(p)) return p
+     const regla = rutas.find((r) => casa(r.de, p))
+     if (regla?.red) return { red: true }
+     if (regla) { p = regla.a; continue }
++    // Un fichero que la app no lleva dentro (un PDF, el RSS, un dibujo nuevo):
++    // de pokedoc.es. Va DESPUÉS de la tabla: /usuario/ana.garcia no es un fichero.
++    if (esFichero) return { red: true }
+     return existe(`${p}.html`) ? `${p}.html` : '/404.html'
+   }
+   return '/404.html'
+diff --git a/js/ajustes-instalar.js b/js/ajustes-instalar.js
+index 5a05945b..02c10a67 100644
+--- a/js/ajustes-instalar.js
++++ b/js/ajustes-instalar.js
+@@ -9,7 +9,7 @@ export function instalarHtml(win = window) {
+   const cabeza = '<h2>Instalar PokeDoc</h2><p>Con PokeDoc instalado se abre desde el icono, a pantalla completa y con los avisos en el móvil.</p>'
+   // Dentro de la app (1622): qué versión de la web lleva y un botón para mirar
+   // si hay otra en pokedoc.es (lo hace sola al abrirse; esto es para no esperar).
+-  if (win.Capacitor?.isNativePlatform?.()) return `<h2>La app de PokeDoc</h2><p>La web va dentro de la app y se pone al día sola: al abrirla mira si hay cambios y se los baja; entran la próxima vez que la abras.</p>
++  if (win.Capacitor?.isNativePlatform?.()) return `<h2>La app de PokeDoc</h2><p>La web va dentro de la app y se pone al día sola: al abrirla mira si hay cambios, se los baja y los ves en la siguiente pantalla.</p>
+     <div class="aj-dato"><span>Versión de la web<br><small class="subtext" id="ajAppVersion">…</small></span><button type="button" class="btn-secondary" data-app-actualizar>Buscar actualización</button></div>
+     <p class="aj-nota" id="ajAppEstado" hidden></p>`
+   if (estaInstalada(win)) return `${cabeza}<p class="aj-nota">${icons.checkCircle(16)} Ya lo tienes instalado en este aparato.</p>`
+@@ -40,9 +40,13 @@ export function montarInstalarEnAjustes(panel, win = window) {
+ 
+ // La versión de la web que lleva la app y «Buscar actualización» (1622).
+ export const TEXTO_DE_ACTUALIZACION = {
+-  hecho: 'Bajada. Entra la próxima vez que abras la app.',
++  hecho: 'Lista. Abriéndola…',
+   'al día': 'Ya tienes la última.',
+-  'ya bajada': 'Ya está bajada: entra la próxima vez que abras la app.',
++  'ya bajada': 'Lista. Abriéndola…',
++  'la app es más nueva': 'Tu app ya es más nueva que la web publicada.',
++  'no arrancó': 'La última no arrancó bien en tu móvil: sigues con la anterior.',
++  'a medias': 'Se está publicando una versión ahora mismo. Prueba en un minuto.',
++  'en ello': 'Ya se está bajando.',
+ }
+ function montarAppEnAjustes(panel, win) {
+   const version = panel.querySelector('#ajAppVersion')
+@@ -53,10 +57,12 @@ function montarAppEnAjustes(panel, win) {
+     b.disabled = true
+     estado.hidden = false
+     estado.textContent = 'Mirando en pokedoc.es…'
+-    const { buscarActualizacion } = await import('./app-nativa.js')
+-    const r = await buscarActualizacion({ win })
++    const { buscarActualizacion } = await import('./app-actualizar.js')
++    const r = await buscarActualizacion({ win, alAvanzar: (n, de) => { estado.textContent = `Bajando ${n} de ${de}…` } })
+     estado.textContent = r.hecho ? TEXTO_DE_ACTUALIZACION.hecho : TEXTO_DE_ACTUALIZACION[r.motivo] || `No se ha podido mirar (${r.motivo}).`
+     b.disabled = false
++    // Lo bajado entra en la siguiente pantalla (1623): aquí, recargar esta.
++    if (r.hecho || r.motivo === 'ya bajada') win.setTimeout(() => win.location.reload(), 700)
+   })
+ }
+ 
+diff --git a/js/app-actualizar.js b/js/app-actualizar.js
+new file mode 100644
+index 00000000..b6e383b2
+--- /dev/null
++++ b/js/app-actualizar.js
+@@ -0,0 +1,182 @@
++// LA APP SE PONE AL DÍA SOLA (1618; rehecho en la 1623). La web va dentro de la
++// app; esto mira si en pokedoc.es hay una versión más nueva, baja lo que ha
++// cambiado a `pd-web/<versión>/` y lo apunta en `pd-web/actual.txt`. Quien sirve
++// los ficheros (Capa.java en Android, Rutas en RutasRouter.swift en iOS) mira
++// ese fichero en cada cambio de página, así que lo nuevo sale en la siguiente
++// pantalla, sin cerrar la app.
++//
++// Lo que se aprendió en la 1623 repasando la primera versión:
++// · Cada pantalla es una PÁGINA: al tocar un enlace, esta descarga muere. Así
++//   que se reanuda: cada fichero se baja con otro nombre y se renombra al
++//   acabar, y la página siguiente sigue por los que faltan.
++// · Nunca se borra la versión que se está sirviendo ni la que espera turno.
++// · Un fichero que no cuadra con su huella (un despliegue a mitad, una wifi
++//   con portal) no entra: la app se quedaría con una web rota.
++// · Si la app instalada es más nueva que lo publicado, no se baja lo viejo.
++// · Una versión que no llega a arrancar se descarta sola (mala.txt lo escribe
++//   el lado nativo, que es quien ve que no arrancó) y no se vuelve a bajar.
++export const WEB = 'https://pokedoc.es'
++// Lo que no va dentro (la misma lista que FUERA en app-nativa/empaquetar.mjs;
++// que no se separen lo vigila test-tanda-1623.mjs).
++export const NO_VA_DENTRO = ['/assets/arranque/', '/assets/social/', '/assets/redes/', '/assets/correo/', '/assets/kit-creadores/pokedoc-kit-creadores.zip']
++const DIR = 'pd-web'
++const A_LA_VEZ = 4
++
++const plugin = (nombre, win) => win.Capacitor?.Plugins?.[nombre] || null
++
++// Qué ficheros hay que bajar para pasar de lo que hay a `nueva`: los que no
++// son iguales a los de dentro de la app (`base`). De los que ya estaban en la
++// versión bajada anterior (`ahora`, en `capaActual`) se copia el fichero en vez
++// de bajarlo otra vez. Pura, para probarla sin app.
++export function planDeActualizacion({ base, ahora, nueva, capaActual = null }) {
++  const todo = (h) => ({ ...(h?.f || {}), ...(h?.p || {}) })
++  const B = todo(base)
++  const A = todo(ahora)
++  const bajar = []
++  const copiar = []
++  for (const [ruta, huella] of Object.entries(todo(nueva))) {
++    if (B[ruta] === huella || NO_VA_DENTRO.some((d) => ruta.startsWith(d))) continue
++    if (capaActual && A[ruta] === huella) copiar.push(ruta)
++    else bajar.push(ruta)
++  }
++  return { bajar, copiar }
++}
++
++// ¿Está bien lo bajado? Los css, js y dibujos, contra su huella (sha1, doce
++// cifras: generar-huellas.mjs). Las páginas no se pueden comparar: Netlify les
++// mete su medidor al servirlas, así que basta con que estén enteras.
++export async function estaBien({ ruta, huella, base64, win = window }) {
++  const bin = win.atob(base64)
++  if (ruta.endsWith('.html')) return /<\/html>\s*$/i.test(bin)
++  if (/\.(json|webmanifest)$/.test(ruta)) {
++    try { JSON.parse(bin); return true } catch { return false }
++  }
++  // En el iPhone la página es capacitor:// y puede no haber crypto.subtle.
++  if (!win.crypto?.subtle) return bin.length > 0
++  const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0))
++  const sha = new Uint8Array(await win.crypto.subtle.digest('SHA-1', bytes))
++  return [...sha].map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 12) === huella
++}
++
++const leer = (fs, path) => fs.readFile({ path: `${DIR}/${path}`, directory: 'DATA', encoding: 'utf8' }).then((r) => String(r.data).trim()).catch(() => '')
++const escribir = (fs, path, data) => fs.writeFile({ path: `${DIR}/${path}`, data, directory: 'DATA', encoding: 'utf8', recursive: true })
++const texto = async (http, url) => String((await http.get({ url, responseType: 'text' })).data ?? '')
++
++// Las versiones bajadas que ya no sirven a nadie. `quedan`: la que se está
++// sirviendo, la que espera y la que se va a bajar.
++async function limpiar(fs, quedan) {
++  try {
++    const { files } = await fs.readdir({ path: DIR, directory: 'DATA' })
++    for (const f of files || []) {
++      const n = typeof f === 'string' ? f : f.name
++      if (/^[0-9a-f]{12}$/.test(n || '') && !quedan.includes(n)) await fs.rmdir({ path: `${DIR}/${n}`, directory: 'DATA', recursive: true }).catch(() => {})
++    }
++  } catch {}
++}
++
++let actualizando = false
++export async function buscarActualizacion({ win = window, ahoraMs = Date.now(), alAvanzar = () => {} } = {}) {
++  const http = plugin('CapacitorHttp', win)
++  const fs = plugin('Filesystem', win)
++  if (!http || !fs?.downloadFile) return { hecho: false, motivo: 'sin plugins' }
++  if (actualizando) return { hecho: false, motivo: 'en ello' }
++  actualizando = true
++  try {
++    const cual = async () => (await texto(http, `${WEB}/huellas-app.txt?t=${ahoraMs}-${Math.random().toString(36).slice(2, 8)}`)).trim()
++    const remota = await cual()
++    if (!/^[0-9a-f]{12}$/.test(remota)) return { hecho: false, motivo: 'sin versión' }
++    const local = async (r) => (await win.fetch(r, { cache: 'no-store' })).json()
++    const [ahora, base] = [await local('/huellas.json'), await local('/huellas-base.json')]
++    const pendiente = await leer(fs, 'actual.txt')
++    await limpiar(fs, [ahora.va, pendiente, remota])
++    if (ahora.va === remota) return { hecho: false, motivo: 'al día' }
++    if (pendiente === remota) return { hecho: false, motivo: 'ya bajada' }
++    if (await leer(fs, 'mala.txt') === remota) return { hecho: false, motivo: 'no arrancó' }
++    const nueva = JSON.parse(await texto(http, `${WEB}/huellas.json?t=${ahoraMs}`))
++    if (nueva?.va !== remota) return { hecho: false, motivo: 'a medias' }
++    if (base.t && nueva.t && nueva.t < base.t) return { hecho: false, motivo: 'la app es más nueva' }
++
++    const capaActual = ahora.va !== base.va ? ahora.va : null
++    const { bajar, copiar } = planDeActualizacion({ base, ahora, nueva, capaActual })
++    const huellas = { ...nueva.f, ...nueva.p }
++    const dir = `${DIR}/${remota}`
++    const cuenta = { bajados: 0, copiados: 0, estaban: 0 }
++    const pasos = [...copiar.map((ruta) => ({ ruta, copia: true })), ...bajar.map((ruta) => ({ ruta }))]
++    const total = pasos.length
++    const uno = async ({ ruta, copia }) => {
++      const to = `${dir}${ruta}`
++      const ya = await fs.stat({ path: to, directory: 'DATA' }).then(() => true, () => false)
++      if (ya) { cuenta.estaban++; return }
++      const tmp = `${to}.${ahoraMs.toString(36)}`
++      if (copia) {
++        const bien = await fs.mkdir({ path: to.slice(0, to.lastIndexOf('/')), directory: 'DATA', recursive: true }).catch(() => {})
++          .then(() => fs.copy({ from: `${DIR}/${capaActual}${ruta}`, to: tmp, directory: 'DATA', toDirectory: 'DATA' })).then(() => true, () => false)
++        if (bien) { await fs.rename({ from: tmp, to, directory: 'DATA', toDirectory: 'DATA' }); cuenta.copiados++; return }
++      }
++      await fs.downloadFile({ url: `${WEB}${ruta}`, path: tmp, directory: 'DATA', recursive: true })
++      const { data } = await fs.readFile({ path: tmp, directory: 'DATA' })
++      if (!(await estaBien({ ruta, huella: huellas[ruta], base64: data, win }))) {
++        await fs.deleteFile({ path: tmp, directory: 'DATA' }).catch(() => {})
++        throw new Error(`no cuadra ${ruta}`)
++      }
++      await fs.rename({ from: tmp, to, directory: 'DATA', toDirectory: 'DATA' })
++      cuenta.bajados++
++    }
++    // Varios a la vez: de uno en uno, cien ficheros por datos móviles son un minuto.
++    // Si uno falla, los demás acaban el suyo y se para: seguir bajando con esto
++    // ya devuelto chocaría con el intento siguiente.
++    let i = 0
++    let hechos = 0
++    let fallo = null
++    await Promise.all(Array.from({ length: Math.min(A_LA_VEZ, total) }, async () => {
++      while (i < total && !fallo) {
++        try { await uno(pasos[i++]) } catch (e) { fallo ||= e; return }
++        alAvanzar(++hechos, total)
++      }
++    }))
++    if (fallo) throw fallo
++    // Si se ha desplegado otra mientras tanto, esta ya es vieja: a la próxima.
++    if (await cual() !== remota) return { hecho: false, motivo: 'a medias' }
++    await escribir(fs, `${remota}/huellas.json`, JSON.stringify(nueva))
++    // Sobre qué app se bajó: con una app más nueva, esta versión no vale (falta
++    // en ella lo que era igual en la app de antes).
++    await escribir(fs, `${remota}/base.txt`, base.va)
++    await escribir(fs, 'actual.txt', remota)
++    return { hecho: true, version: remota, ...cuenta }
++  } catch (e) {
++    return { hecho: false, motivo: String(e?.message || e), error: true }
++  } finally {
++    actualizando = false
++  }
++}
++
++// «HA ARRANCADO»: el lado nativo cuenta los arranques de una versión recién
++// bajada y, si tres seguidos no llegan hasta aquí, vuelve a la de dentro.
++async function marcarBuena(win) {
++  const fs = plugin('Filesystem', win)
++  if (!fs?.writeFile) return
++  try {
++    if (win.sessionStorage.getItem('pd-app-buena')) return
++    const { va } = await (await win.fetch('/huellas.json', { cache: 'no-store' })).json()
++    if (va && va === await leer(fs, 'actual.txt')) await escribir(fs, 'buena.txt', va)
++    win.sessionStorage.setItem('pd-app-buena', va || '1')
++  } catch {}
++}
++
++// Cuándo se mira: al abrir y al volver a la app, como mucho cada media hora.
++// La hora se apunta al ACABAR (si no, una descarga cortada por un cambio de
++// página no seguía hasta media hora después); si falla, a los cinco minutos.
++const CLAVE_MIRADA = 'pd-app-mirada'
++const CADA = 30 * 60 * 1000
++export function montarActualizaciones(win = window) {
++  const mirar = async () => {
++    try { if (Date.now() < Number(win.localStorage.getItem(CLAVE_MIRADA) || 0) + CADA) return } catch {}
++    if (win.navigator.onLine === false) return
++    const r = await buscarActualizacion({ win }).catch(() => ({ error: true }))
++    if (r.motivo === 'en ello') return
++    try { win.localStorage.setItem(CLAVE_MIRADA, String(Date.now() - (r.error ? CADA - 5 * 60 * 1000 : 0))) } catch {}
++  }
++  win.setTimeout(() => void marcarBuena(win), 1500)
++  win.setTimeout(() => void mirar(), 3000)
++  plugin('App', win)?.addListener?.('resume', () => void mirar())
++}
+diff --git a/js/app-nativa.js b/js/app-nativa.js
+index 76e4581c..46740fb2 100644
+--- a/js/app-nativa.js
++++ b/js/app-nativa.js
+@@ -5,7 +5,15 @@
+ //
+ // Los plugins se llaman por `window.Capacitor.Plugins`, sin importar nada:
+ // la web sigue sin paso de compilación (CLAUDE.md) y la app no trae código
+-// de la web dentro, solo el envoltorio.
++// de la web distinto, solo el envoltorio.
++//
++// OJO: cada pantalla es una PÁGINA, así que todo esto se monta en CADA cambio
++// de pantalla, no una vez por arranque. Lo que sea «al abrir la app» necesita
++// acordarse en sessionStorage (que dura lo que la app abierta): la 1623 salió de
++// no haberlo tenido en cuenta.
++
++import { WEB, montarActualizaciones } from './app-actualizar.js'
++export { WEB, planDeActualizacion, buscarActualizacion } from './app-actualizar.js'
+ 
+ // La vuelta de «Entrar con Google»: Google no deja entrar dentro de la vista
+ // web de una app («disallowed_useragent»), así que se entra en el navegador
+@@ -77,17 +85,50 @@ async function recibirVuelta(url, win) {
+   return true
+ }
+ 
+-// Un enlace a pokedoc.es que abre la app (App Links) o la vuelta de Google.
+-function alAbrirDireccion(url, win) {
++// LO QUE PokeDoc TIENE PERO LA APP NO LLEVA DENTRO: el panel de /admin, los
++// PDF, los .zip del kit, los RSS. Se abre en el navegador, de pokedoc.es.
++export function vaEnElNavegador(ruta) {
++  return /^\/admin(\/|$)/.test(ruta) || /\.(pdf|zip|xml|csv|txt|apk)$/i.test(ruta)
++}
++const esDePokeDoc = (u, win) => u.hostname === RutasHost || u.hostname === win.location.hostname
++// Ir a una dirección, esté donde esté: dentro de la app si es una pantalla de
++// PokeDoc; por encima, en el navegador del sistema, si no.
++export function irA(direccion, win = window) {
++  let u
++  try { u = new URL(direccion, win.location.href) } catch { return false }
++  if (/^(blob|data):$/.test(u.protocol)) return false
++  const nuestra = esDePokeDoc(u, win)
++  if (nuestra && !vaEnElNavegador(u.pathname)) {
++    win.location.href = `${u.pathname}${u.search}${u.hash}`
++    return true
++  }
++  const navegador = plugin('Browser', win)
++  if (!navegador || !/^(https?|capacitor):$/.test(u.protocol)) return false
++  navegador.open({ url: nuestra ? `${WEB}${u.pathname}${u.search}${u.hash}` : u.href }).catch?.(() => {})
++  return true
++}
++
++// Un enlace a pokedoc.es que abre la app (App Links, un atajo del icono) o la
++// vuelta de Google. La dirección con la que se abrió la app se puede preguntar
++// SIEMPRE (`getLaunchUrl` no se gasta) y esto corre en cada pantalla: sin
++// apuntar que ya se atendió, cada toque devolvía a la página del enlace. Y al
++// abrir en frío llega por los dos lados (el aviso y la pregunta): una vez.
++const ATENDIDA = 'pd-app-atendida'
++export function hayQueAtender(url, { porAviso, win = window, ahoraMs = Date.now() }) {
++  let antes = null
++  try { antes = JSON.parse(win.sessionStorage.getItem(ATENDIDA) || 'null') } catch {}
++  const repetida = antes?.url === url && (!porAviso || ahoraMs - antes.t < 4000)
++  if (repetida) return false
++  try { win.sessionStorage.setItem(ATENDIDA, JSON.stringify({ url, t: ahoraMs })) } catch {}
++  return true
++}
++function alAbrirDireccion(url, win, porAviso) {
++  if (!url || !hayQueAtender(url, { porAviso, win })) return
+   if (url.startsWith(VUELTA_DE_ENTRAR)) return void recibirVuelta(url, win)
+   try {
+     const u = new URL(url)
+-    // Un enlace de pokedoc.es (o el aviso que lo abre): la misma página, pero
+-    // la de dentro de la app.
+-    if (u.hostname === RutasHost || u.hostname === win.location.hostname) {
+-      const aqui = `${u.pathname}${u.search}${u.hash}`
+-      if (aqui !== `${win.location.pathname}${win.location.search}${win.location.hash}`) win.location.href = aqui
+-    }
++    if (!esDePokeDoc(u, win)) return
++    if (`${u.pathname}${u.search}${u.hash}` !== `${win.location.pathname}${win.location.search}${win.location.hash}`) irA(url, win)
+   } catch {}
+ }
+ 
+@@ -98,10 +139,23 @@ const ABIERTOS = 'dialog[open], [aria-modal="true"]'
+ function visible(el) {
+   return Boolean(el.offsetParent || el.getClientRects().length) && getComputedStyle(el).visibility !== 'hidden'
+ }
++// Con dos abiertas (la ficha y, encima, «¿Cuáles das?»), la de encima no es
++// siempre la última en el HTML: se pregunta a la pantalla quién tapa a quién.
++function elDeEncima(abiertos, doc) {
++  const win = doc.defaultView
++  if (abiertos.length > 1 && doc.elementFromPoint && win) {
++    for (const parte of [0.5, 0.9, 0.25]) {
++      const el = doc.elementFromPoint(win.innerWidth / 2, win.innerHeight * parte)
++      const caja = abiertos.filter((a) => a.contains(el)).pop()
++      if (caja) return caja
++    }
++  }
++  return abiertos[abiertos.length - 1]
++}
+ export function cerrarLoAbierto(doc = document) {
+   const abiertos = [...doc.querySelectorAll(ABIERTOS)].filter(visible)
+   if (!abiertos.length) return false
+-  const arriba = abiertos[abiertos.length - 1]
++  const arriba = elDeEncima(abiertos, doc)
+   // Un <dialog> no hace caso a un Escape de mentira: requestClose es lo que
+   // hace la tecla de verdad (avisa con «cancel» y luego cierra).
+   if (arriba.tagName === 'DIALOG') {
+@@ -124,7 +178,9 @@ function montarAtras(win) {
+   if (!app) return
+   app.addListener('backButton', ({ canGoBack }) => {
+     if (cerrarLoAbierto(win.document)) return
+-    if (canGoBack || win.history.length > 1) win.history.back()
++    // `canGoBack` y no `history.length`: al volver, el historial no se acorta
++    // (sigue contando lo de delante) y la app no se iba nunca al fondo.
++    if (canGoBack) win.history.back()
+     else (app.minimizeApp ? app.minimizeApp() : app.exitApp())
+   })
+ }
+@@ -141,17 +197,19 @@ function montarEnlacesDeFuera(win) {
+     if (!a) return
+     let u
+     try { u = new URL(a.href, win.location.href) } catch { return }
+-    if (u.origin === win.location.origin || !/^https?:$/.test(u.protocol)) return
+-    // https://pokedoc.es/… escrito entero (en un mensaje, en una guía): dentro
+-    // de la app (en el iPhone la página es capacitor://pokedoc.es).
+-    if (u.hostname === RutasHost || u.hostname === win.location.hostname) {
+-      e.preventDefault()
+-      win.location.href = `${u.pathname}${u.search}${u.hash}`
+-      return
+-    }
+-    e.preventDefault()
+-    navegador.open({ url: u.href })
++    if (!/^(https?|capacitor):$/.test(u.protocol)) return
++    // Una pantalla de PokeDoc va sola, salvo que pida otra pestaña (aquí no hay
++    // pestañas) o venga escrita entera (en el iPhone la página es capacitor://).
++    if (u.origin === win.location.origin && !vaEnElNavegador(u.pathname) && a.target !== '_blank' && !a.hasAttribute('download')) return
++    if (irA(u.href, win)) e.preventDefault()
+   })
++  // Y lo que la web abre por código en otra pestaña (WhatsApp, X, «ver como
++  // repetición»). Sin dirección, null: quien abre una en blanco para meterle un
++  // PDF ya sabe descargarlo (y aquí eso es la hoja de compartir).
++  win.open = (direccion) => {
++    if (direccion) irA(String(direccion), win)
++    return null
++  }
+ }
+ 
+ // La barra de arriba del sistema (hora, batería): letra clara sobre el tema
+@@ -277,7 +335,10 @@ async function guardarYCompartir(win, blob, nombre, extra = {}) {
+   const fs = plugin('Filesystem', win)
+   const share = plugin('Share', win)
+   if (!fs || !share) return false
+-  const { uri } = await fs.writeFile({ path: nombreSeguro(nombre), data: await aBase64(blob, win), directory: 'CACHE' })
++  // En su carpeta, que se vacía cada vez: si no, cada imagen compartida se
++  // quedaba en el móvil para siempre.
++  await fs.rmdir?.({ path: 'compartir', directory: 'CACHE', recursive: true }).catch(() => {})
++  const { uri } = await fs.writeFile({ path: `compartir/${nombreSeguro(nombre)}`, data: await aBase64(blob, win), directory: 'CACHE', recursive: true })
+   await share.share({ ...extra, files: [uri], dialogTitle: extra.dialogTitle || 'Guardar o compartir' })
+   return true
+ }
+@@ -285,7 +346,13 @@ function montarCompartir(win) {
+   const share = plugin('Share', win)
+   if (!share) return
+   const nav = win.navigator
+-  const compartir = async (datos = {}) => {
++  // Cerrar la hoja sin elegir nada no es un fallo: la web espera un AbortError
++  // (y si no lo es, prueba otro camino: abría WhatsApp a quien había cancelado).
++  const compartir = (datos) => mandar(datos).catch((e) => {
++    if (/cancel/i.test(e?.message || '')) throw new win.DOMException('Cancelado', 'AbortError')
++    throw e
++  })
++  const mandar = async (datos = {}) => {
+     const { title, files } = datos
+     const text = aDireccionPublica(datos.text)
+     const url = aDireccionPublica(datos.url)
+@@ -306,7 +373,13 @@ function montarCompartir(win) {
+   // página (a.click() sin más), así que se mira en el propio click().
+   const original = win.HTMLAnchorElement.prototype.click
+   const descargar = (a) => {
+-    if (!a.hasAttribute('download') || !/^(blob:|data:)/.test(a.href)) return false
++    if (!a.hasAttribute('download')) return false
++    if (!/^(blob:|data:)/.test(a.href)) {
++      // Un fichero de la web: si va dentro de la app, se comparte; si no (un
++      // .zip, un PDF), lo baja el navegador.
++      const u = new URL(a.href, win.location.href)
++      if (!esDePokeDoc(u, win) || vaEnElNavegador(u.pathname)) return irA(a.href, win)
++    }
+     win.fetch(a.href).then((r) => r.blob()).then((b) => guardarYCompartir(win, b, a.getAttribute('download') || 'pokedoc')).catch(() => {})
+     return true
+   }
+@@ -317,102 +390,6 @@ function montarCompartir(win) {
+   }, true)
+ }
+ 
+-// LA WEB VA DENTRO DE LA APP (1618). La app la sirve desde el propio móvil
+-// como pokedoc.es (RutasWebViewClient.java / RutasRouter.swift). Lo que sigue
+-// es lo que hace falta para que eso funcione como la web y se ponga al día solo.
+-export const WEB = 'https://pokedoc.es'
+-// Lo que no va dentro (app-nativa/empaquetar.mjs, FUERA): ni se baja.
+-const NO_VA_DENTRO = ['/assets/arranque/', '/assets/social/', '/assets/redes/', '/assets/correo/']
+-
+-// Qué ficheros hay que bajar para pasar de lo que hay a `nueva`: los que no
+-// son iguales a los de dentro de la app (`base`). De los que ya estaban en la
+-// versión bajada anterior (`ahora`, en `capaActual`) se copia el fichero en vez
+-// de bajarlo otra vez. Pura, para probarla sin app.
+-export function planDeActualizacion({ base, ahora, nueva, capaActual = null }) {
+-  const todo = (h) => ({ ...(h?.f || {}), ...(h?.p || {}) })
+-  const B = todo(base)
+-  const A = todo(ahora)
+-  const N = todo(nueva)
+-  const bajar = []
+-  const copiar = []
+-  for (const [ruta, huella] of Object.entries(N)) {
+-    if (B[ruta] === huella || NO_VA_DENTRO.some((d) => ruta.startsWith(d))) continue
+-    if (capaActual && A[ruta] === huella && B[ruta] !== huella) copiar.push(ruta)
+-    else bajar.push(ruta)
+-  }
+-  return { bajar, copiar }
+-}
+-
+-// Mirar si hay versión nueva en pokedoc.es y bajarla. Se pregunta por
+-// huellas-app.txt (doce cifras); si cambió, se baja huellas.json y solo los
+-// ficheros distintos, a Documents|files/pd-web/<versión>/. Cuando está todo,
+-// pd-web/actual.txt pasa a esa versión: la app la usa al abrirse la próxima vez
+-// (no a mitad de lo que estás haciendo). Por la red de verdad: CapacitorHttp y
+-// Filesystem.downloadFile no pasan por la vista web, que serviría lo de dentro.
+-let actualizando = false
+-export async function buscarActualizacion({ win = window, ahoraMs = Date.now() } = {}) {
+-  const http = plugin('CapacitorHttp', win)
+-  const fs = plugin('Filesystem', win)
+-  if (actualizando || !http || !fs?.downloadFile) return { hecho: false, motivo: 'sin plugins' }
+-  actualizando = true
+-  try {
+-    const remota = String((await http.get({ url: `${WEB}/huellas-app.txt?t=${ahoraMs}`, responseType: 'text' })).data || '').trim()
+-    if (!/^[0-9a-f]{12}$/.test(remota)) return { hecho: false, motivo: 'sin versión' }
+-    const ahora = await (await win.fetch('/huellas.json', { cache: 'no-store' })).json()
+-    if (ahora.va === remota) return { hecho: false, motivo: 'al día' }
+-    let pendiente = null
+-    try { pendiente = String((await fs.readFile({ path: 'pd-web/actual.txt', directory: 'DATA', encoding: 'utf8' })).data).trim() } catch {}
+-    if (pendiente === remota) return { hecho: false, motivo: 'ya bajada' }
+-    const crudo = (await http.get({ url: `${WEB}/huellas.json?t=${ahoraMs}`, responseType: 'text' })).data
+-    const nueva = typeof crudo === 'string' ? JSON.parse(crudo) : crudo
+-    if (nueva?.va !== remota) return { hecho: false, motivo: 'a medias' }
+-    const base = await (await win.fetch('/huellas-base.json')).json()
+-    const capaActual = pendiente && pendiente === ahora.va ? pendiente : null
+-    const { bajar, copiar } = planDeActualizacion({ base, ahora, nueva, capaActual })
+-    const dir = `pd-web/${remota}`
+-    for (const ruta of copiar) {
+-      try { await fs.copy({ from: `pd-web/${capaActual}${ruta}`, to: `${dir}${ruta}`, directory: 'DATA', toDirectory: 'DATA' }) } catch { bajar.push(ruta) }
+-    }
+-    for (const ruta of bajar) {
+-      await fs.downloadFile({ url: `${WEB}${ruta}`, path: `${dir}${ruta}`, directory: 'DATA', recursive: true })
+-    }
+-    await fs.writeFile({ path: `${dir}/huellas.json`, data: JSON.stringify(nueva), directory: 'DATA', encoding: 'utf8', recursive: true })
+-    await fs.writeFile({ path: 'pd-web/actual.txt', data: remota, directory: 'DATA', encoding: 'utf8', recursive: true })
+-    return { hecho: true, version: remota, bajados: bajar.length, copiados: copiar.length }
+-  } catch (e) {
+-    return { hecho: false, motivo: String(e?.message || e) }
+-  } finally {
+-    actualizando = false
+-  }
+-}
+-
+-// Las versiones bajadas que ya no se usan, fuera (al abrir: la de ahora es la de actual.txt).
+-async function limpiarVersiones(win) {
+-  const fs = plugin('Filesystem', win)
+-  if (!fs?.readdir) return
+-  try {
+-    const actual = String((await fs.readFile({ path: 'pd-web/actual.txt', directory: 'DATA', encoding: 'utf8' })).data).trim()
+-    const { files } = await fs.readdir({ path: 'pd-web', directory: 'DATA' })
+-    for (const f of files || []) {
+-      const n = typeof f === 'string' ? f : f.name
+-      if (n && n !== 'actual.txt' && n !== actual) await fs.rmdir({ path: `pd-web/${n}`, directory: 'DATA', recursive: true }).catch(() => {})
+-    }
+-  } catch {}
+-}
+-
+-function montarActualizaciones(win) {
+-  const mirar = () => {
+-    try {
+-      const ultima = Number(win.localStorage.getItem('pd-app-mirada') || 0)
+-      if (Date.now() - ultima < 30 * 60 * 1000) return
+-      win.localStorage.setItem('pd-app-mirada', String(Date.now()))
+-    } catch {}
+-    buscarActualizacion({ win }).catch(() => {})
+-  }
+-  win.setTimeout(() => { limpiarVersiones(win); mirar() }, 4000)
+-  plugin('App', win)?.addListener?.('resume', mirar)
+-}
+-
+ // EN EL IPHONE, la página es capacitor://pokedoc.es: lo que en Android va a la
+ // red solo (las funciones de Netlify, /sprite/…), aquí hay que mandarlo a mano
+ // a https://pokedoc.es. Las peticiones, por CapacitorHttp (sin CORS); las
+@@ -445,14 +422,15 @@ function montarRedEnIOS(win) {
+     const metodo = String(opciones.method || entrada.method || 'GET').toUpperCase()
+     const cabeceras = {}
+     new win.Headers(opciones.headers || entrada.headers || {}).forEach((v, k) => { cabeceras[k] = v })
+-    const datos = typeof opciones.body === 'string' ? opciones.body : undefined
++    const cuerpoDe = opciones.body ?? (entrada instanceof win.Request && !/^(GET|HEAD)$/.test(metodo) ? entrada : null)
++    const datos = cuerpoDe == null ? undefined : typeof cuerpoDe === 'string' ? cuerpoDe : await new win.Response(cuerpoDe.body ?? cuerpoDe).text()
+     const r = await http.request({ url: `${WEB}${url.pathname}${url.search}`, method: metodo, headers: cabeceras, data: datos, responseType: 'text' })
+     const cuerpo = typeof r.data === 'string' ? r.data : JSON.stringify(r.data)
+     return new win.Response(cuerpo, { status: r.status, headers: r.headers })
+   }
+   const arreglar = (img) => {
+     const src = img.getAttribute('src') || ''
+-    if (/^\/(sprite|escaneo|yt-portada|tarjeta|insignia)\b/.test(src)) img.setAttribute('src', WEB + src)
++    if (/^\/(sprite|escaneo|yt-portada|tarjeta|insignia|\.netlify)\b/.test(src)) img.setAttribute('src', WEB + src)
+   }
+   const doc = win.document
+   doc.querySelectorAll('img[src^="/"]').forEach(arreglar)
+@@ -466,6 +444,10 @@ function montarRedEnIOS(win) {
+       }
+     }
+   }).observe(doc.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['src'] })
++  // Las que se cargan sin entrar en la página (`new Image()`, para pintar una
++  // imagen de compartir): el mismo arreglo al ponerles la dirección.
++  const src = Object.getOwnPropertyDescriptor(win.HTMLImageElement.prototype, 'src')
++  if (src?.set) Object.defineProperty(win.HTMLImageElement.prototype, 'src', { ...src, set(v) { src.set.call(this, /^\/\.netlify\//.test(v) ? WEB + v : v) } })
+ }
+ const RutasHost = 'pokedoc.es'
+ 
+@@ -494,6 +476,20 @@ function montarSinConexion(win) {
+   poner()
+ }
+ 
++// LA PANTALLA DE ARRANQUE se quita cuando la primera página está pintada, no a
++// un tiempo fijo: con un móvil lento se veía un fogonazo en negro, y con uno
++// rápido se esperaba de más. Si esto no llegara a correr, se va sola a los
++// cinco segundos (capacitor.config.json).
++function quitarArranque(win) {
++  const splash = plugin('SplashScreen', win)
++  if (!splash?.hide) return
++  try { if (win.sessionStorage.getItem('pd-app-arrancada')) return; win.sessionStorage.setItem('pd-app-arrancada', '1') } catch {}
++  let hecho = false
++  const quitar = () => { if (!hecho) { hecho = true; splash.hide({ fadeOutDuration: 220 }).catch?.(() => {}) } }
++  win.requestAnimationFrame(() => win.requestAnimationFrame(quitar))
++  win.setTimeout(quitar, 600)
++}
++
+ export function montarApp({ win = window } = {}) {
+   if (!enLaApp(win)) return false
+   const raiz = win.document.documentElement
+@@ -507,6 +503,7 @@ export function montarApp({ win = window } = {}) {
+   montarCompartir(win)
+   montarActualizaciones(win)
+   montarSinConexion(win)
++  quitarArranque(win)
+   if (plataforma(win) === 'ios') montarRedEnIOS(win)
+   // El worker de la web no pinta nada dentro de la app (y uno viejo, de cuando
+   // la app abría pokedoc.es por internet, serviría páginas viejas): fuera.
+@@ -519,9 +516,9 @@ export function montarApp({ win = window } = {}) {
+     win.document.head.append(l)
+   }
+   const app = plugin('App', win)
+-  app?.addListener?.('appUrlOpen', ({ url }) => alAbrirDireccion(url, win))
++  app?.addListener?.('appUrlOpen', ({ url }) => alAbrirDireccion(url, win, true))
+   // Si la app se abrió en frío desde un enlace o desde la vuelta de Google.
+-  app?.getLaunchUrl?.().then((r) => { if (r?.url) alAbrirDireccion(r.url, win) }).catch?.(() => {})
++  app?.getLaunchUrl?.().then((r) => { alAbrirDireccion(r?.url, win, false) }).catch?.(() => {})
+   // En el iPhone, volver deslizando lo hace el propio sistema (1617:
+   // allowsBackForwardNavigationGestures en MainViewController.swift, con la
+   // página de antes debajo); aquí solo que no se pueda pellizcar (1545).
+diff --git a/normas/interfaz.md b/normas/interfaz.md
+index e59586d0..6669d01e 100644
+--- a/normas/interfaz.md
++++ b/normas/interfaz.md
+@@ -681,5 +681,8 @@
+   (rutas-netlify.mjs), no hay otra lista; (8) una función nueva que se pida por GET desde una
+   <img> con ruta propia (como /sprite/) va también en `montarRedEnIOS` de app-nativa.js, o en el
+   iPhone no carga; (9) una carpeta nueva de assets que ninguna página use (imágenes para redes,
+-  correos) va a `FUERA` de empaquetar.mjs y a `NO_VA_DENTRO` de app-nativa.js, o engorda la app.
++  correos) va a `FUERA` de empaquetar.mjs y a `NO_VA_DENTRO` de app-actualizar.js, o engorda la app.
++  (10, tanda 1623) CADA PANTALLA ES UNA PÁGINA: lo que se monta en app-nativa.js corre en cada
++  cambio de pantalla y muere al siguiente. Lo que sea «al abrir la app» se apunta en sessionStorage,
++  y lo que tarde (una descarga) tiene que poder seguir en la pantalla de después.
+ 
 -- 
 2.43.0
 

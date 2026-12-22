@@ -80,15 +80,19 @@ console.log('— Una actualización de principio a fin (fingida)')
   const disco = {}
   const pasos = []
   const win = {
+    atob: (x) => Buffer.from(x, 'base64').toString('latin1'),
     fetch: async (u) => ({ json: async () => local[u.split('?')[0]] }),
     localStorage: { getItem: () => null, setItem() {} },
     Capacitor: { isNativePlatform: () => true, Plugins: {
       CapacitorHttp: { get: async ({ url }) => ({ data: url.includes('huellas-app.txt') ? '222222222222\n' : JSON.stringify(remoto) }) },
       Filesystem: {
-        readFile: async ({ path: p }) => { if (!(p in disco)) throw new Error('no'); return { data: disco[p] } },
+        readFile: async ({ path: p, encoding }) => { if (!(p in disco)) throw new Error('no'); return { data: encoding ? disco[p] : Buffer.from(/html/.test(p) ? '</html>' : disco[p]).toString('base64') } },
         writeFile: async ({ path: p, data }) => { disco[p] = data; pasos.push('escribe ' + p) },
-        downloadFile: async ({ url, path: p }) => { disco[p] = 'bajado:' + url; pasos.push('baja ' + p) },
-        copy: async () => {},
+        // Desde la 1623 se baja con otro nombre, se comprueba y se renombra.
+        downloadFile: async ({ url, path: p }) => { disco[p] = 'bajado:' + url },
+        rename: async ({ from, to }) => { disco[to] = disco[from]; delete disco[from]; pasos.push('baja ' + to) },
+        stat: async ({ path: p }) => { if (!(p in disco)) throw new Error('no') },
+        copy: async () => {}, deleteFile: async () => {}, readdir: async () => ({ files: [] }),
       },
     } },
   }

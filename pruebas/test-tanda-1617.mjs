@@ -73,8 +73,8 @@ for (const [dev, plataforma] of [['Pixel 7', 'android'], ['iPhone 13', 'ios']]) 
     await new Promise((r) => setTimeout(r, 400))
     return { escritos: window.__APP__.escritos, compartidos: window.__APP__.compartidos.map((c) => ({ title: c.title, files: c.files })) }
   })
-  check('compartir una imagen: se guarda en la caché y sale la hoja del sistema con el fichero', comp.escritos[0]?.path === 'mi-2026.png' && comp.compartidos[0]?.files?.[0] === 'file:///cache/mi-2026.png', JSON.stringify(comp))
-  check('una descarga (a.click sin meterlo en la página) también va a la hoja', comp.escritos[1]?.path === 'pokedoc-doy.csv' && comp.compartidos[1]?.files?.[0] === 'file:///cache/pokedoc-doy.csv', JSON.stringify(comp))
+  check('compartir una imagen: se guarda en la caché y sale la hoja del sistema con el fichero', comp.escritos[0]?.path === 'compartir/mi-2026.png' && comp.compartidos[0]?.files?.[0] === 'file:///cache/compartir/mi-2026.png', JSON.stringify(comp))
+  check('una descarga (a.click sin meterlo en la página) también va a la hoja', comp.escritos[1]?.path === 'compartir/pokedoc-doy.csv' && comp.compartidos[1]?.files?.[0] === 'file:///cache/compartir/pokedoc-doy.csv', JSON.stringify(comp))
   check('sin errores', errores.length === 0, errores.join(' | '))
   await ctx.close()
 }
