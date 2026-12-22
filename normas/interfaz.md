@@ -801,3 +801,6 @@
   `ICONOS`. Un tema nuevo de Guías coge su color en `TEMAS` (js/app-listas.js) por una palabra de su nombre.
   (45, 1659) UNA CLASE CORTA (`.pt-cab`) la usan a veces dos pantallas distintas: esconder algo en la app se hace desde su
   contenedor, y se mira la otra. Lo de js/app-tratos.js viste; el precio, el orden y lo que se manda siguen en la web.
+  (46, 1660) LAS CARTAS DE ADORNO salen de una consulta que se guarda en el móvil, nunca en cada pantalla. En un juego, lo que
+  se toca no se mueve al contestar: la prueba mide la posición antes y después. Un formulario que la app muda de sitio sigue
+  siendo el de la web; lo que necesite saber de él, que lo avise la web con un evento.

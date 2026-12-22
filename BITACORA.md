@@ -4,6 +4,20 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-22 (897) — PINGU-Claude (1660 — app: el curso como un juego, la partida a pantalla completa, el ilustrador, envío y pagos, y APK 17)
+
+**Hecho (solo en la app)**, el final de «Las cartas mandan». **Un curso** se juega como un juego: arriba cinco cartas del
+Pokémon del tema en abanico, la pregunta en grande y las respuestas en cuatro botones; al acertar, el botón bota, el móvil
+vibra y sale la tira verde con el porqué. **Una partida** llena la pantalla: la mesa, la barra y los mandos; con el dedo se
+pasa de jugada en jugada, y guardar, compartir, el registro y los números están en los tres puntos. **Un ilustrador**: sus
+cartas en abanico, «Tienes 6 de sus 10 cartas» y las que te faltan en gris, con «Hacer su álbum» a mano. **Envío y pagos** son
+tres filas con lo que hay puesto; cada una se abre al tocarla y se cierra al guardar. **APK 17**.
+
+**Ficheros**: js/app-cartas.js (nuevo), js/app-ajustes.js, js/ajustes.js, js/app-pantallas.js, css/app-nativa.css,
+build.gradle, normas/interfaz.md.
+
+**Pendiente**: subir de la 1611 a la 1660, tras ejecutar las SQL 1612 y 1613.
+
 ## 2026-12-22 (896) — PINGU-Claude (1659 — app: proponer un cambio, una tienda y el perfil de otra persona, con las cartas por delante)
 
 **Hecho (solo en la app)**, de «Las cartas mandan». **Proponer un cambio** va a pantalla completa: los dos montones de

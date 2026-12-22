@@ -55247,6 +55247,16 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1660 — app: el curso como un juego, la partida a pantalla completa, el ilustrador, envío y pagos, y APK 17
+
+`js/app-cartas.js`. `montarCurso` (`html.app-jugando`): `columnasDe()` pone dos columnas si hay hasta cuatro respuestas de 24
+letras o menos; el abanico son cinco cartas con ese `dex_ids` (`tcg_cards`, una consulta por Pokémon, guardada en
+`pd-app-abanico-<dex>`), y no sale si la pregunta trae su foto. `montarRepeticion` (`html.app-rep`): `.rep-juego` fijo a
+pantalla completa con su cabecera; `app-rep-mas` enseña la página de siempre con «Volver a la mesa». `montarIlustrador`:
+viste la cabecera y la rejilla de ilustrador.js. `vestirEnvio(panel)` (js/app-ajustes.js): las filas salen de los valores de
+los formularios de ajustes.js, que se mudan debajo de la fila abierta; `montarCobro` avisa con `pd-cobro-guardado`.
+Prueba: `test-tanda-1660.mjs`. Sin SQL.
+
 ## Tanda 1659 — app: proponer un cambio, una tienda y el perfil de otra persona, con las cartas por delante
 
 `js/app-tratos.js` viste lo que ya pintan otros, sin tocar sus datos. `montarPropuesta`: sobre `#cpDialogo` (en Cambios,

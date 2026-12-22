@@ -211,6 +211,9 @@ export function montarPantalla(win) {
   // Cambiar y comprar (1659). Proponer se abre desde Cambios, Mensajes y un perfil.
   if (['mi-coleccion', 'mensajes', 'usuario', 'evento'].includes(clave)) trae(import('./app-tratos.js').then((m) => m.montarPropuesta(win)).catch(() => {}))
   if (clave === 'usuario' || clave === 'tiendas') trae(import('./app-tratos.js').then((m) => { m.montarTienda(win); m.montarCruceDePerfil(win) }).catch(() => {}))
+  if (clave === 'curso') trae(import('./app-cartas.js').then((m) => m.montarCurso(win)).catch(() => {}))
+  if (clave === 'repeticiones') trae(import('./app-cartas.js').then((m) => m.montarRepeticion(win)).catch(() => {}))
+  if (clave === 'ilustrador') trae(import('./app-cartas.js').then((m) => m.montarIlustrador(win)).catch(() => {}))
   if (clave === 'aprender') trae(import('./app-listas.js').then((m) => m.montarGuias(win)).catch(() => {}))
   if (LISTAS[clave]) trae(import('./app-listas.js').then((m) => m[LISTAS[clave]](win)).catch(() => {}))
   if (clave === 'lanzamientos') trae(import('./app-vistas.js').then((m) => m.montarLanzamientos(win)).catch(() => {}))

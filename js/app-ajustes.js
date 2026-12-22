@@ -37,6 +37,63 @@ export function vestirAvisos(panel) {
     if (que) b.querySelector('small').dataset.que = que
   }
 }
+// ENVÍO Y PAGOS (1660): tres filas con lo que hay puesto, y cada una se abre al tocarla. Los
+// formularios son los de siempre (ajustes.js); aquí se enseñan de uno en uno.
+const PAGOS = [
+  { id: 'direccion', icono: 'package', color: 'naranja', nombre: 'Dirección', sin: 'Para que te manden cartas', campo: '[data-dir="calle"]' },
+  { id: 'bizum', icono: 'smartphone', color: 'verde', nombre: 'Bizum', sin: 'Para cobrar en España', campo: '[data-cobro-ajuste="bizum"]' },
+  { id: 'paypal', icono: 'mail', color: 'azul', nombre: 'PayPal', sin: 'Para cobrar desde fuera', campo: '[data-cobro-ajuste="paypal"]' },
+]
+export const taparTelefono = (t) => { const n = String(t).replace(/\D/g, ''); return n.length >= 6 ? `${n.slice(0, 3)} ··· ·${n.slice(-2)}` : String(t) }
+export function vestirEnvio(panel) {
+  const dir = panel.querySelector('#ajDireccion')
+  const cobro = panel.querySelector('#ajCobro')
+  if (!dir || !cobro) return
+  panel.classList.add('aja-envio')
+  panel.querySelector('h2').insertAdjacentHTML('afterend', '<p class="aja-envio-que">Sale ya puesto al cerrar un trato. Solo lo ve quien te manda cartas o te paga.</p><div class="aja-envio-filas"></div>')
+  const filas = panel.querySelector('.aja-envio-filas')
+  const v = (s) => panel.querySelector(s)?.value.trim() || ''
+  // Lo guardado, no lo que se está escribiendo.
+  const guardado = {}
+  const leer = () => {
+    if (panel.querySelector('#ajDirForm')) guardado.direccion = v('[data-dir="calle"]') ? [`${v('[data-dir="nombre"]')} · ${v('[data-dir="calle"]')}`, `${v('[data-dir="cp"]')} ${v('[data-dir="ciudad"]')}`.trim()] : null
+    if (panel.querySelector('#ajCobroForm')) { guardado.bizum = v('[data-cobro-ajuste="bizum"]') ? [taparTelefono(v('[data-cobro-ajuste="bizum"]'))] : null; guardado.paypal = v('[data-cobro-ajuste="paypal"]') ? [v('[data-cobro-ajuste="paypal"]')] : null }
+  }
+  const pintar = () => {
+    const abierta = panel.dataset.abre || ''
+    filas.innerHTML = PAGOS.map((p) => {
+      const g = guardado[p.id]
+      return `<button type="button" class="aja-envio-fila" data-pago="${p.id}" aria-expanded="${abierta === p.id}"><i class="aja-ico aja-${p.color}">${(icons[p.icono] || icons.mail)(20)}</i><span><b>${p.nombre}</b>${(g || [p.sin]).map((t) => `<small>${escapeHtml(t)}</small>`).join('')}</span><em>${abierta === p.id ? 'Cerrar' : g ? 'Cambiar' : 'Añadir'}</em></button>`
+    }).join('')
+    // El formulario, justo debajo de la fila que lo abre.
+    for (const [id, caja] of [['direccion', dir], [abierta === 'paypal' ? 'paypal' : 'bizum', cobro]]) {
+      const si = abierta === id
+      caja.hidden = !si
+      if (si) { filas.querySelector(`[data-pago="${id}"]`).after(caja); caja.dataset.solo = id } else if (caja.parentElement === filas) filas.after(caja)
+    }
+  }
+  filas.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-pago]')
+    if (!b) return
+    panel.dataset.abre = panel.dataset.abre === b.dataset.pago ? '' : b.dataset.pago
+    pintar()
+    const p = PAGOS.find((x) => x.id === panel.dataset.abre)
+    if (p) panel.querySelector(p.campo)?.focus({ preventScroll: true })
+  })
+  // Al guardar, la fila dice lo nuevo y se cierra. (La dirección repinta su formulario; el cobro, no.)
+  const alGuardar = () => { panel.dataset.abre = ''; leer(); pintar() }
+  let puesta = null
+  new MutationObserver(() => {
+    const f = panel.querySelector('#ajDirForm')
+    if (!f || f === puesta) return
+    const otra = Boolean(puesta)
+    puesta = f
+    if (otra) alGuardar(); else { leer(); pintar() }
+  }).observe(dir, { childList: true })
+  new MutationObserver(() => { leer(); pintar() }).observe(cobro, { childList: true })
+  panel.addEventListener('pd-cobro-guardado', alGuardar)
+  pintar()
+}
 export const GRUPOS = [
   { filas: [['avisos', 'rojo'], ['privacidad', 'azul'], ['seguridad', 'verde']] },
   { nombre: 'Esta app', filas: [['apariencia', 'morado'], ['icono', 'oro'], ['candado', 'gris']] },

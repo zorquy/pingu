@@ -309,6 +309,7 @@ const direccionHtml = () => `
 
 async function montarDireccion(panel) {
   hojaInyectada('css/cambio-propuesta.css')
+  if (EN_APP) await import('./app-ajustes.js').then((m) => m.vestirEnvio(panel)).catch(() => {})
   const { miDireccion, guardarMiDireccion, borrarMiDireccion, camposHtml, MIGRACION_DIRECCION } = await import('./cambio-direccion.js')
   const { validarDireccion } = await import('./cambio-propuesta-puro.js')
   const caja = panel.querySelector('#ajDireccion')
@@ -384,6 +385,7 @@ async function montarCobro(panel) {
     if (errores.length) return
     const err = await guardarMiCobro(session.user.id, campos)
     showToast(err ? 'No se ha podido guardar: ' + err.message : 'Guardado.', err ? 'error' : 'success')
+    if (!err) panel.dispatchEvent(new CustomEvent('pd-cobro-guardado'))
   })
 }
 

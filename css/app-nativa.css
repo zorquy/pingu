@@ -2747,3 +2747,90 @@ html.app-hay-cruce #perfilTrueque .pt-comun { display: none; }
 html.en-app.app-de-otro .perfil-acciones .btn-outline { border: 0; background: color-mix(in srgb, var(--text) 13%, transparent) !important; color: var(--text) !important; }
 html.en-app.app-de-otro:not(.app-hay-cruce) .perfil-acciones #btnFollowToggle:not(.siguiendo, [aria-pressed='true']) { background: var(--acento) !important; color: var(--acento-texto) !important; }
 html.en-app #cpDialogo .cp-carta-hoja * { min-width: 0; max-width: 100%; }
+
+/* ══ 1660: UN CURSO, UNA PARTIDA, UN ILUSTRADOR Y ENVÍO Y PAGOS (js/app-cartas.js) ══ */
+/* El curso, como un juego: arriba las cartas y la pregunta, abajo las respuestas. */
+html.app-jugando .curso-layout { background: radial-gradient(120% 60% at 50% 22%, color-mix(in srgb, var(--acento) 34%, var(--bg)), transparent 75%), var(--bg); }
+html.app-jugando .btn-back { left: 6px; display: grid; place-items: center; width: 48px; min-width: 0; height: 48px; padding: 0; border: 0; background: none; box-shadow: none; color: var(--text); }
+html.app-jugando .curso-progress-bar { top: calc(var(--sa-top, 0px) + 30px); right: 112px; left: 58px; width: auto; height: 10px; border-radius: 5px; }
+html.app-jugando .curso-progress-fill { border-radius: 5px; background: var(--acento); }
+html.app-jugando .curso-hud { top: calc(var(--sa-top, 0px) + 11px); right: 4px; gap: 2px; min-height: 48px; padding: 0; border: 0; background: none; box-shadow: none; }
+html.app-jugando .hud-puntos { font: 700 16px/1 var(--font-display, inherit); white-space: nowrap; }
+html.app-jugando .hud-silencio { width: 44px; height: 44px; border: 0; background: none; }
+html.app-jugando .curso-stage { align-items: stretch; min-height: 100dvh; padding-inline: var(--m); }
+html.app-jugando .curso-escena { display: flex; flex-direction: column; width: 100%; min-height: 100%; }
+html.app-jugando .curso-col { display: flex; flex: 1; flex-direction: column; width: 100%; }
+html.app-jugando .curso-vis { display: none; }
+html.app-jugando .curso-vis.app-abanico { position: static; display: flex !important; flex-flow: row nowrap; width: 100%; margin: 0; padding: 0; background: none; justify-content: center; height: 178px; margin: 6px 0 0; }
+html.app-jugando .curso-vis.app-abanico > img { position: relative !important; inset: auto; flex: none; width: 104px; min-width: 0; max-width: none; height: 145px; margin: 14px -22px 0; border-radius: 8px; box-shadow: 0 10px 22px rgb(0 0 0 / 45%); object-fit: cover; transform: rotate(calc(var(--i) * 6deg)) translateY(calc(var(--i) * var(--i) * 4px)); animation: app-abre 0.45s cubic-bezier(0.22, 1.2, 0.36, 1) backwards; }
+@keyframes app-abre { from { opacity: 0; transform: translateY(26px) rotate(0); } }
+html.app-jugando .block:is(.block-quiz, .block-truefalse) { display: flex; flex: 1; flex-direction: column; width: 100%; max-width: none; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+html.app-jugando .block:is(.block-quiz, .block-truefalse) .block-header { display: none; }
+html.app-jugando .block:is(.block-quiz, .block-truefalse) :is(.block-question, .tf-statement) { margin: 26px 0; padding: 0; border: 0; background: none; color: var(--text); font: 700 24px/1.22 var(--font-display, inherit); text-align: center; text-wrap: balance; }
+html.app-jugando .block:is(.block-quiz, .block-truefalse) :is(.quiz-options, .tf-options) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 12px; padding-bottom: 6px; }
+html.app-jugando .block:is(.block-quiz, .block-truefalse) [data-cols='2'] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+html.app-jugando :is(.quiz-option, .tf-option) { display: grid; place-items: center; min-height: 64px; margin: 0; padding: 14px; border: 2px solid transparent; border-radius: 20px; background: var(--white); box-shadow: 0 4px 0 color-mix(in srgb, var(--white) 60%, #000); color: var(--text); font: 600 16px/1.3 var(--font-body, inherit); text-align: center; }
+html.app-jugando [data-cols='2'] > :is(.quiz-option, .tf-option) { min-height: 104px; font: 700 20px/1.2 var(--font-display, inherit); text-wrap: balance; }
+html.app-jugando .quiz-option::before { content: none; }
+html.app-jugando :is(.quiz-option, .tf-option).correct { border-color: #5fe3ac; background: #1f8a5d; box-shadow: 0 4px 0 #0f5a3b; color: #fff; opacity: 1; animation: app-bota 0.42s cubic-bezier(0.3, 1.6, 0.5, 1); }
+html.app-jugando :is(.quiz-option, .tf-option).incorrect { border-color: #ff9aa0; background: #a32e38; box-shadow: 0 4px 0 #651a21; color: #fff; opacity: 1; }
+@keyframes app-bota { 0% { transform: scale(1); } 45% { transform: scale(1.07) translateY(-6px); } }
+/* La tira de abajo: qué tal, por qué y seguir. */
+html.app-jugando .curso-footer { padding: 12px var(--m) calc(var(--seguro-abajo, 0px) + 16px); border: 0; background: none; }
+html.app-jugando .curso-layout.con-franja .curso-footer:has(.curso-franja) { border: 0; background: #17704a; }
+html.app-jugando .curso-layout.con-franja:has(.curso-franja.mal) .curso-footer:has(.curso-franja) { background: #7d2730; }
+html.app-jugando .curso-franja-masc { display: none; }
+html.app-jugando .con-franja .curso-franja { background: none; color: #fff; }
+html.app-jugando .con-franja .curso-franja * { color: inherit; }
+html.app-jugando .curso-layout.con-franja .curso-footer:has(.curso-franja) .btn-continue { background: #fff; box-shadow: none; color: #14202b; }
+html.app-jugando .btn-continue { min-height: 52px; border-radius: 26px; box-shadow: none; }
+
+/* Una partida: la mesa llena la pantalla y lo demás espera en los tres puntos. */
+.app-rep-cab, .app-rep-vuelta { display: none; }
+html.app-rep:not(.app-rep-mas) .rep-juego { position: fixed; z-index: 95; inset: 0; display: flex; flex-direction: column; gap: 0; width: 100%; max-width: none; height: 100%; margin: 0; padding: 0; background: #0a2236; }
+html.app-rep:not(.app-rep-mas), html.app-rep:not(.app-rep-mas) body { overflow: hidden; }
+html.app-rep .app-rep-cab { display: grid; flex: none; grid-template-columns: 52px minmax(0, 1fr) 52px; align-items: center; padding: calc(var(--sa-top, 0px) + 4px) 4px 0; color: #fff; text-align: center; }
+html.app-rep .app-rep-cab b { font: 600 16px/1 var(--font-body, inherit); }
+html.app-rep .app-rep-cab button { display: grid; place-items: center; width: 52px; height: 52px; padding: 0; border: 0; background: none; color: #fff; }
+html.app-rep.app-rep-mas .app-rep-cab { display: none; }
+html.app-rep:not(.app-rep-mas) .rep-tapete { flex: 1 1 auto; align-content: center; min-height: 0; margin: 0; overflow: hidden auto; border: 0; border-radius: 0; box-shadow: none; scrollbar-width: none; }
+html.app-rep:not(.app-rep-mas) .rep-controles { position: static; display: grid; flex: none; grid-template-columns: minmax(0, 1fr); gap: 2px; width: auto; margin: 0; padding: 4px var(--m) calc(var(--sa-bottom, 0px) + 12px); border: 0; border-radius: 0; background: none; box-shadow: none; }
+html.app-rep:not(.app-rep-mas) .rep-progreso-caja { grid-row: 1; width: 100%; margin: 0; }
+html.app-rep:not(.app-rep-mas) .rep-botones { display: flex; grid-row: 2; align-items: center; justify-content: center; gap: 12px; width: 100%; }
+html.app-rep:not(.app-rep-mas) .rep-controles > :is(.rep-velocidad, .rep-cuenta), html.app-rep:not(.app-rep-mas) .rep-momentos { display: none; }
+html.app-rep:not(.app-rep-mas) .rep-ctrl { display: grid; place-items: center; width: 52px; height: 52px; padding: 0; border: 0; border-radius: 50%; background: rgb(255 255 255 / 10%); color: #fff; }
+html.app-rep:not(.app-rep-mas) .rep-ctrl-principal { width: 68px; height: 68px; background: var(--acento); color: var(--acento-texto); }
+html.app-rep.app-rep-mas .rep-juego > :is(.rep-tapete, .rep-controles) { display: none; }
+html.app-rep.app-rep-mas .app-rep-vuelta { position: fixed; z-index: 90; right: var(--m); bottom: calc(var(--seguro-abajo, 0px) + 16px); left: var(--m); display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 54px; border-radius: 27px; font: 700 16px/1 var(--font-display, inherit); }
+html.app-rep.app-rep-mas main { padding-bottom: calc(90px + var(--seguro-abajo, 0px)); }
+html.app-rep :is(.bm-burbuja, .bm), html.app-rep:not(.app-rep-mas) .navbar { display: none; }
+
+/* Un ilustrador: sus cartas en abanico, y las que te faltan en gris. */
+html.app-ilustrador .il-cabecera { position: relative; display: grid; justify-items: center; gap: 6px; margin: 0 calc(var(--m) * -1) 18px; padding: 8px var(--m) 0; border: 0; background: radial-gradient(70% 62% at 50% 24%, color-mix(in srgb, var(--acento) 34%, transparent), transparent); text-align: center; }
+html.app-ilustrador :is(.il-antetitulo, .il-acciones .btn-secondary, .il-carta-nombre, .il-carta small, .il-tengo) { display: none; }
+html.app-ilustrador .app-il-abanico { display: flex; align-items: flex-end; justify-content: center; height: 214px; margin-bottom: 10px; }
+html.app-ilustrador .app-il-abanico img { flex: none; width: 124px; border-radius: 8px; box-shadow: 0 12px 26px rgb(0 0 0 / 45%); }
+html.app-ilustrador .app-il-abanico img:nth-child(1) { margin-right: -34px; transform: rotate(-9deg) translateY(4px); }
+html.app-ilustrador .app-il-abanico img:nth-child(2) { z-index: 1; width: 142px; }
+html.app-ilustrador .app-il-abanico img:nth-child(3) { margin-left: -34px; transform: rotate(9deg) translateY(4px); }
+html.app-ilustrador .il-cabecera h1 { margin: 0; font: 700 28px/1.15 var(--font-display, inherit); }
+html.app-ilustrador .il-cifras { margin: 0; color: var(--text-mid); font-size: 16px; }
+html.app-ilustrador .il-rejilla { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding-bottom: 84px; }
+html.app-ilustrador .il-carta { padding: 0; border: 0; background: none; box-shadow: none; }
+html.app-ilustrador .il-carta img { width: 100%; border-radius: 7px; }
+html.app-ilustrador .il-rejilla:has(.tengo) .il-carta:not(.tengo) img { filter: grayscale(1) brightness(0.62); }
+html.app-ilustrador .il-acciones { margin: 0; }
+html.app-ilustrador #ilAlbum { position: fixed; z-index: 40; right: var(--m); bottom: calc(var(--seguro-abajo, 0px) + 78px); left: var(--m); min-height: 54px; border-radius: 27px; font: 700 16px/1 var(--font-display, inherit); }
+
+/* Envío y pagos: tres filas, y cada una se abre al tocarla. */
+html.en-app .aja-envio > :is(h3, .aj-nota) { display: none; }
+html.en-app .aja-envio-que { margin: 0 0 12px; color: var(--text-mid); font-size: 16px; }
+html.en-app .aja-envio-fila { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 14px; width: 100%; min-height: 80px; padding: 12px 0; border: 0; border-top: 1px solid var(--border); background: none; color: var(--text); text-align: left; }
+html.en-app .aja-envio-filas > .aja-envio-fila:first-child { border-top: 0; }
+html.en-app .aja-envio-fila .aja-ico { width: 44px; height: 44px; border-radius: 13px; }
+html.en-app .aja-envio-fila b { display: block; font: 600 16px/1.3 var(--font-body, inherit); }
+html.en-app .aja-envio-fila small { display: block; overflow: hidden; color: var(--text-mid); font: 400 14px/1.35 var(--font-body, inherit); text-overflow: ellipsis; white-space: nowrap; }
+html.en-app .aja-envio-fila em { color: var(--navy); font: 600 16px/1 var(--font-body, inherit); }
+html.en-app .aja-envio-filas > div { padding: 2px 0 18px; }
+html.en-app .aja-envio #ajCobro[data-solo='bizum'] .cp-campo:has([data-cobro-ajuste='paypal']), html.en-app .aja-envio #ajCobro[data-solo='paypal'] .cp-campo:has([data-cobro-ajuste='bizum']) { display: none; }
+@media (prefers-reduced-motion: reduce) { html.app-jugando :is(.app-abanico img, .correct) { animation: none; } }
