@@ -46,7 +46,7 @@ await Promise.all([
   })(),
   (async () => {
     const p = await abrirApp(b, { quien: 'user-1' })
-    await p.evaluate(() => PokeDocMarco.abrir('/mi-coleccion')); await p.espera("d.querySelector('.mc-pestania.activa')"); await p.waitForTimeout(1500)
+    await p.evaluate(() => PokeDocMarco.abrir('/mi-coleccion')); await p.espera("d.querySelector('.mc-pestanias.bm-con-ajenas .mc-pestania.activa')"); await p.waitForTimeout(1500)
     const n = await p.D(NOMBRES)
     ck('Colección: cuatro partes con nombre, y Buscar en la lupa', n.length <= 4 && n.every(Boolean) && !n.includes('Buscar'), n)
     const antes = await p.D("return d.querySelector('.mc-pestania.activa').dataset.pestania")
