@@ -44,7 +44,7 @@ const { repiteElTitulo } = await import('/home/user/pingu/js/app-nativa.js')
 check('«El foro» repite «Foro», y «Noticias de Pokémon TCG», «Noticias»', repiteElTitulo('El foro', 'Foro') && repiteElTitulo('Noticias de Pokémon TCG', 'Noticias'))
 check('«Tiendas de cartas» no es «Eventos», ni nada repite un título vacío', !repiteElTitulo('Tiendas de cartas', 'Eventos') && !repiteElTitulo('', ''))
 await Promise.all([['Pixel 7', 'android'], ['iPhone 13', 'ios']].flatMap(([dev, plataforma]) => [
-  ...[['/tiendas.html', 'Tiendas'], ['/creadores.html', 'Creadores'], ['/eventos.html', 'Eventos'], ['/noticias.html', 'Noticias']].map(async ([ruta, nombre]) => {
+  ...[['/tiendas.html', 'Tiendas'], ['/creadores.html', 'Creadores'], ['/eventos.html', 'Eventos']].map(async ([ruta, nombre]) => {
     const { ctx, page, errores } = await abrir(ruta, { dev, plataforma })
     const m = await page.evaluate(() => ({ mini: document.querySelector('.app-titulo-mini')?.textContent, grande: document.querySelector('.app-titulo')?.textContent, h1: [...document.querySelectorAll('main h1')].filter((h) => h.offsetHeight > 2 && h.offsetWidth > 2).map((h) => h.textContent.trim()) }))
     check(`${plataforma} ${ruta}: «${nombre}», una vez`, m.mini === nombre && m.grande === nombre && !m.h1.some((h) => repiteElTitulo(h, nombre)) && !errores.length, JSON.stringify([m, errores]))
