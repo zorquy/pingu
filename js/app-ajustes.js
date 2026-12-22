@@ -11,6 +11,32 @@ import { sePuede, pedir } from './app-cerrojo.js'
 const marco = () => { try { return window.parent.PokeDocMarco || null } catch { return null } }
 const pd = () => window.Capacitor?.Plugins?.PokeDoc
 
+// Avisos (1655): qué lleva cada sección, en una frase, con su icono.
+export const DE_QUE_AVISA = {
+  __proto__: null,
+  mensajes: ['mail', 'rosa', 'Te escriben o te nombran'], foro: ['messageSquare', 'morado', 'Te responden o te citan'], guias: ['bookOpen', 'verde', 'Comentan la tuya o se publica'],
+  gente: ['users', 'azul', 'Te siguen, y lo nuevo de quien sigues'], torneos: ['trophy', 'naranja', 'Tu ronda y tu mesa'],
+  cambios: ['arrowLeftRight', 'oro', 'Alguien da una que buscas'], pokedoc: ['sparkles', 'rojo', 'Novedades y tus logros'],
+}
+// La pantalla de Avisos: primero por dónde y luego de qué.
+export function vestirAvisos(panel) {
+  panel.classList.add('aja-avisos')
+  panel.querySelector('h2').textContent = '¿Dónde te avisamos?'
+  const seg = panel.querySelector('.aj-canales')
+  if (!panel.querySelector('.aja-deque')) seg.insertAdjacentHTML('afterend', '<h3 class="aja-deque">¿De qué?</h3>')
+  const movil = seg.querySelector('[data-canal="push"] svg')
+  if (movil && !movil.dataset.movil) movil.outerHTML = '<svg data-movil="1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>'
+  const frase = panel.querySelector('.aja-deque')
+  const canal = seg.querySelector('[aria-pressed="true"]')?.dataset.canal
+  frase.hidden = canal === 'push'
+  for (const g of panel.querySelectorAll('.aj-grupo')) {
+    const b = g.querySelector('.aj-grupo-abrir')
+    const [icono, color, que] = DE_QUE_AVISA[b.dataset.abrir] || ['bell', 'gris', '']
+    if (b.querySelector('.aja-ico')) continue
+    b.insertAdjacentHTML('afterbegin', `<i class="aja-ico aja-${color}">${(icons[icono] || icons.bell)(18)}</i>`)
+    if (que) b.querySelector('small').dataset.que = que
+  }
+}
 export const GRUPOS = [
   { filas: [['avisos', 'rojo'], ['privacidad', 'azul'], ['seguridad', 'verde']] },
   { nombre: 'Esta app', filas: [['apariencia', 'morado'], ['icono', 'oro'], ['candado', 'gris']] },

@@ -785,3 +785,6 @@
   (40, 1654) UN ÁLBUM ABIERTO, en la app, es `&parte=1`: `abrir()` de albumes.js lo lleva solo; un enlace a un álbum desde
   otra página lo pone en la dirección. Un botón nuevo del álbum va en `#mcAlbMenu` (sale en «Más») o en `BOTONES` de
   js/app-album.js si merece estar en la barra. Lo que se cuenta arriba de Quiero y Doy sale de los `data-` de su rejilla.
+  (41, 1655) VARIAS PREGUNTAS EN UNA PANTALLA, en la app: una pregunta nueva del creador de torneos se añade a `PREGUNTAS` Y a
+  `PANTALLAS_APP` (la prueba avisa si falta en una). Una sección nueva de avisos lleva su icono y su frase en `DE_QUE_AVISA`
+  (js/app-ajustes.js). En el tema nuevo, lo de abajo pulsa la barra del editor: no se copia lo que hace.

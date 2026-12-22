@@ -4,6 +4,20 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-22 (892) — PINGU-Claude (1655 — app: crear un torneo en tres pantallas, el tema nuevo en blanco y los avisos)
+
+**Hecho (solo en la app)**, de «De puertas adentro». **Crear un torneo**, en tres pantallas en vez de diez pasos: dónde, qué
+día y cuántos caben, tocando; el nombre y las reglas, que ya vienen puestas y se abren solo para cambiarlas; y el repaso.
+**Un tema nuevo** en el foro es una hoja en blanco: arriba el foro y la etiqueta, el título grande, y abajo Foto, Carta,
+Vídeo, Encuesta y Formato. Se puede cambiar de foro sin perder lo escrito. **Los avisos**: primero por dónde (este móvil,
+campanita o correo) y luego de qué, cada uno con su icono y una frase. **Y en la web**: «¿En qué foro?» ya no ofrece los
+foros donde solo escribe el equipo.
+
+**Ficheros**: js/torneos/crear.js, js/torneos/crear-puro.js, js/app-tema-nuevo.js (nuevo), js/app-ajustes.js, js/ajustes.js,
+js/app-pantallas.js, js/foro.js, css/app-nativa.css, normas/interfaz.md.
+
+**En curso**: la 1656 (bienvenida y modo evento) y el APK 15.
+
 ## 2026-12-22 (891) — PINGU-Claude (1654 — app: el álbum a pantalla completa, Quiero y Doy de dos en dos y tus ilustradores)
 
 **Hecho (solo en la app)**, de la propuesta «De puertas adentro». **Un álbum abierto** es una pantalla suya, con su «‹»: el

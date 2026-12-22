@@ -55247,6 +55247,15 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1655 — app: crear un torneo en tres pantallas, el tema nuevo en blanco y los avisos
+
+`PANTALLAS_APP` y `pantallaDe` (js/torneos/crear-puro.js) reparten las preguntas de siempre en tres; `ir()` pasa por
+`irEnLaApp` con `html.en-app`, y `repasarPantalla` enseña las que aplican (el sitio, las jornadas) sin cambiar de pantalla.
+`PLEGADAS`: las reglas con su valor en el título. Los campos y la fila que se guarda son los mismos. `js/app-tema-nuevo.js`
+muda `#formularioTema` al final del body y pulsa la barra de siempre; al cambiar de foro lleva lo escrito en
+`sessionStorage['pd-tema-llevar']`. `vestirAvisos` (js/app-ajustes.js) viste lo que pinta ajustes.js, con `DE_QUE_AVISA`.
+Prueba: `test-tanda-1655.mjs`. Sin SQL.
+
 ## Tanda 1654 — app: el álbum a pantalla completa, Quiero y Doy de dos en dos y tus ilustradores
 
 `abrir()` de albumes.js, en la app y fuera de `&parte=1`, hace `location.assign('/mi-coleccion?ver=carpetas&album=ID&parte=1')`:

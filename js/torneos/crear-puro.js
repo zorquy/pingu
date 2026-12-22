@@ -5,6 +5,18 @@
 // última y no cuenta como pregunta en «3 de 9».
 export const PREGUNTAS = ['nombre', 'donde', 'lugar', 'tipo', 'cuando', 'jornadas', 'plazas', 'formato', 'reloj', 'entrada', 'listas', 'extras', 'resumen']
 
+// En la app (1655), tres pantallas en vez de diez pasos: lo que decide el torneo, sus reglas
+// (ya puestas, para cambiar solo lo que quieras) y el repaso.
+export const PANTALLAS_APP = [['donde', 'lugar', 'cuando', 'plazas'], ['nombre', 'tipo', 'jornadas', 'formato', 'reloj', 'entrada', 'listas', 'extras'], ['resumen']]
+export const pantallaDe = (id) => PANTALLAS_APP.find((g) => g.includes(id)) || PANTALLAS_APP[0]
+// Los próximos días, uno por casilla: «L 28». El primero, hoy.
+export function tiraDeDias(ahora = new Date(), cuantos = 21) {
+  return Array.from({ length: cuantos }, (_, i) => {
+    const d = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate() + i)
+    return { valor: aLocal(d).slice(0, 10), letra: 'DLMXJVS'[d.getDay()], n: d.getDate(), nombre: d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }) }
+  })
+}
+
 export const TEXTO_MODO_LISTAS = {
   al_terminar: 'Al terminar el torneo',
   en_juego: 'Desde la ronda 1',

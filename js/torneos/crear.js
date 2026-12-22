@@ -20,7 +20,7 @@ import { officialStructure } from './motor.js'
 import { fechaBonita, premiosParaGuardar, PREMIOS_MAXIMO, PUESTO_MAXIMO, PREMIO_MAXIMO } from './comun.js'
 import { numJornadas, rondasPorJornada } from './rondas-jornada.js'
 import { textoDePrecio, precioDelCampo } from './torneo-tienda.js'
-import { PREGUNTAS, TEXTO_MODO_LISTAS, TEXTO_INSCRIPCION, aLocal, diasRapidos, jornadasSemanales, frasesDelFormato } from './crear-puro.js'
+import { PREGUNTAS, TEXTO_MODO_LISTAS, TEXTO_INSCRIPCION, aLocal, PANTALLAS_APP, pantallaDe, tiraDeDias, diasRapidos, jornadasSemanales, frasesDelFormato } from './crear-puro.js'
 
 const hoja = Promise.all([hojaInyectada('css/torneo-crear.css'), hojaInyectada('css/editor-texto.css')])
 const $ = (id) => document.getElementById(id)
@@ -33,6 +33,11 @@ const MINUTOS_RAPIDOS = [
 ]
 const HORAS_RAPIDAS = ['11:00', '16:00', '17:00', '18:00']
 const HORA_POR_DEFECTO = '17:00'
+// En la app (1655), varias preguntas por pantalla; en la web, una.
+const enApp = () => document.documentElement.classList.contains('en-app')
+const HORAS_APP = ['11:00', '17:00', '18:00', '19:00', '20:00']
+// Las reglas que ya vienen puestas, plegadas con su valor a la derecha.
+const PLEGADAS = { reloj: 'Cada ronda', entrada: 'Se apunta', listas: 'Las listas se ven', extras: 'Premios, imagen y más' }
 
 // ── El dibujo ──
 
@@ -101,9 +106,9 @@ function htmlDelDialogo(esAdmin) {
     ${pregunta('cuando', '¿Cuándo empieza?', 'En tu hora.', `
       <div class="tc-chips" data-chips="dia" role="group" aria-label="Día"></div>
       <div class="tc-chips" data-chips="hora" role="group" aria-label="Hora">
-        ${HORAS_RAPIDAS.map((h) => `<button type="button" class="tc-chip" data-hora="${h}">${h}</button>`).join('')}
+        ${(enApp() ? HORAS_APP : HORAS_RAPIDAS).map((h) => `<button type="button" class="tc-chip" data-hora="${h}">${h}</button>`).join('')}${enApp() ? '<button type="button" class="tc-chip" data-otra-hora aria-expanded="false">Otra</button>' : ''}
       </div>
-      <label class="tc-campo">O elige día y hora
+      <label class="tc-campo tc-otra-hora">O elige día y hora
         <input type="datetime-local" id="torneoFecha" />
       </label>
       <p class="tc-aviso-persona" id="torneoMedianoche" hidden>${icons.clock(16)}<span>Empieza <b>a medianoche</b> (00:00). Si era por la tarde, cambia la hora; si no, sigue.</span></p>`)}
@@ -300,6 +305,43 @@ function titulos() {
     if (h) h.textContent = texto
   }
   $('tcTitulo').textContent = n || 'Nuevo torneo'
+  if (enApp()) titulosDeLaApp()
+}
+
+// En la app: preguntas cortas, y las reglas plegadas con lo que llevan puesto.
+function titulosDeLaApp() {
+  const cortos = { cuando: '¿Qué día y a qué hora?', plazas: '¿Cuántos caben?', nombre: '¿Cómo se llama?', tipo: '¿De un día o una liga?', formato: 'Se juega así', lugar: '¿En qué sitio?', jornadas: 'Las jornadas' }
+  for (const [id, texto] of Object.entries(cortos)) document.querySelector(`[data-titulo="${id}"]`).textContent = texto
+  const premios = premiosDelFormulario().filter((p) => p.premio.trim()).length
+  const valor = {
+    reloj: `${$('torneoMinutos').value || '—'} min`,
+    entrada: enPersona() ? TEXTO_INSCRIPCION[$('torneoInscripcion').value].split(' · ')[0] : $('torneoPrivado').checked ? 'Con código' : 'Cualquiera',
+    listas: TEXTO_MODO_LISTAS[$('torneoListasModo').value],
+    extras: [premios && `${premios} ${premios === 1 ? 'premio' : 'premios'}`, imagenElegida && 'imagen', textoDePrecio(precioDelCampo($('torneoPrecio').value))].filter(Boolean).join(', ') || 'Opcional',
+  }
+  for (const [id, nombre] of Object.entries(PLEGADAS)) {
+    const s = document.querySelector(`#torneoCrear [data-pregunta="${id}"]`)
+    s.classList.add('tc-plegada')
+    const h = s.querySelector('.tc-pregunta')
+    if (!h.querySelector('button')) h.innerHTML = `<button type="button" data-plegar="${id}" aria-expanded="false"><span></span><small></small>${icons.chevronRight(18)}</button>`
+    h.querySelector('span').textContent = nombre
+    h.querySelector('small').textContent = valor[id]
+  }
+}
+function desplegar(id, abrir) {
+  const s = document.querySelector(`#torneoCrear [data-pregunta="${id}"]`)
+  if (!s?.classList.contains('tc-plegada')) return
+  s.classList.toggle('abierta', abrir)
+  s.querySelector('[data-plegar]')?.setAttribute('aria-expanded', String(abrir))
+}
+// Las preguntas de la pantalla en la que estás: contestar una puede traer o quitar otra.
+function repasarPantalla() {
+  const suyas = pantallaDe(actual).filter(aplica)
+  document.querySelectorAll('#torneoCrear [data-pregunta]').forEach((s) => (s.hidden = !suyas.includes(s.dataset.pregunta)))
+  if (suyas.includes('formato')) pintarFormato()
+  if (suyas.includes('jornadas') && fechasDeJornadas().every((f) => !f)) pintarCamposJornadas(jornadasSemanales($('torneoFecha').value, Number($('torneoRondas').value) || 4))
+  if (suyas.includes('extras')) pintarExtras()
+  titulos()
 }
 
 // Lo marcado en cada grupo de tarjetas sale de los campos, no al revés: así
@@ -338,7 +380,11 @@ function pintarChipsDeFecha() {
   if (nota && !/T00:00/.test($('torneoFecha').value)) nota.hidden = true
   const caja = document.querySelector('[data-chips="dia"]')
   const valor = $('torneoFecha').value
-  caja.innerHTML = diasRapidos()
+  if (enApp()) {
+    const dias = tiraDeDias()
+    if (caja.childElementCount !== dias.length) caja.innerHTML = dias.map((d) => `<button type="button" class="tc-chip tc-dia" data-dia="${d.valor}" aria-label="${d.nombre}"><small>${d.letra}</small>${d.n}</button>`).join('')
+    for (const b of caja.children) { b.classList.toggle('puesta', valor.startsWith(b.dataset.dia)); b.setAttribute('aria-pressed', String(valor.startsWith(b.dataset.dia))) }
+  } else caja.innerHTML = diasRapidos()
     .map((d) => `<button type="button" class="tc-chip${valor.startsWith(d.valor) ? ' puesta' : ''}" data-dia="${d.valor}">${d.texto}</button>`)
     .join('')
   document.querySelectorAll('[data-hora]').forEach((b) => b.classList.toggle('puesta', valor.endsWith(`T${b.dataset.hora}`)))
@@ -508,6 +554,7 @@ function fallo(id) {
 // ── Moverse entre preguntas ──
 function ir(id, { hacia = 'adelante' } = {}) {
   actual = id
+  if (enApp()) return irEnLaApp(id, hacia)
   const lista = preguntasQueTocan()
   const indice = lista.indexOf(id)
   const total = lista.length - 1 // el resumen no es una pregunta
@@ -544,17 +591,49 @@ function ir(id, { hacia = 'adelante' } = {}) {
   else primero?.focus({ preventScroll: true })
 }
 
+// En la app: tres pantallas, con una rayita por cada una.
+function irEnLaApp(id, hacia) {
+  const grupo = pantallaDe(id)
+  const n = PANTALLAS_APP.indexOf(grupo)
+  repasarPantalla()
+  document.querySelectorAll('#torneoCrear [data-pregunta]:not([hidden])').forEach((s) => {
+    s.classList.remove('tc-entra-adelante', 'tc-entra-atras')
+    void s.offsetWidth
+    s.classList.add(hacia === 'atras' ? 'tc-entra-atras' : 'tc-entra-adelante')
+  })
+  $('tcBarra').parentElement.dataset.pantalla = String(n + 1)
+  $('tcCuenta').textContent = `Pantalla ${n + 1} de ${PANTALLAS_APP.length}`
+  $('btnPasoAtras').toggleAttribute('hidden', n === 0)
+  $('btnPasoSiguiente').hidden = id === 'resumen'
+  $('btnCrearTorneo').hidden = id !== 'resumen'
+  $('btnPasoSiguiente').textContent = volverAlResumen ? 'Volver al resumen' : 'Siguiente'
+  if (id === 'resumen') pintarResumen()
+  marcarOpciones()
+  $('tcCuerpo').scrollTop = 0
+  // Desde «Cambiar», a esa pregunta y abierta.
+  if (volverAlResumen && id !== grupo[0]) {
+    desplegar(id, true)
+    document.querySelector(`#torneoCrear [data-pregunta="${id}"]`)?.scrollIntoView({ block: 'start' })
+  }
+}
+
 // ¿A medianoche? (1554): «Mega bob» se creó a las 00:00, seguramente sin
 // tocar la hora. La primera vez se pregunta; si vuelves a pulsar, sigue.
 let medianocheVista = ''
 function siguiente() {
-  const aviso = fallo(actual)
+  const suyas = enApp() ? pantallaDe(actual).filter(aplica) : [actual]
+  const mal = suyas.find((id) => fallo(id))
+  const aviso = mal ? fallo(mal) : ''
   if (aviso) {
     showToast(aviso)
+    if (enApp()) {
+      desplegar(mal, true)
+      document.querySelector(`#torneoCrear [data-pregunta="${mal}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    }
     return
   }
   const fecha = $('torneoFecha').value
-  if (actual === 'cuando' && /T00:00/.test(fecha) && medianocheVista !== fecha) {
+  if (suyas.includes('cuando') && /T00:00/.test(fecha) && medianocheVista !== fecha) {
     medianocheVista = fecha
     const nota = $('torneoMedianoche')
     if (nota) nota.hidden = false
@@ -573,10 +652,16 @@ function siguiente() {
     }
     return
   }
+  if (enApp()) return ir(PANTALLAS_APP[Math.min(PANTALLAS_APP.indexOf(pantallaDe(actual)) + 1, PANTALLAS_APP.length - 1)][0])
   ir(lista[Math.min(lista.indexOf(actual) + 1, lista.length - 1)])
 }
 
 function anterior() {
+  if (enApp()) {
+    const n = PANTALLAS_APP.indexOf(pantallaDe(actual))
+    if (n > 0) ir(PANTALLAS_APP[n - 1][0], { hacia: 'atras' })
+    return
+  }
   const lista = preguntasQueTocan()
   const i = lista.indexOf(actual)
   if (i > 0) ir(lista[i - 1], { hacia: 'atras' })
@@ -672,7 +757,21 @@ function montar() {
         $('torneoCodigoNuevo').focus()
         return
       }
+      if (enApp()) {
+        repasarPantalla()
+        desplegar(b.closest('[data-pregunta]').dataset.pregunta, false)
+        return
+      }
       if (b.hasAttribute('data-avanza')) setTimeout(siguiente, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 180)
+      return
+    }
+    const plegar = e.target.closest('[data-plegar]')
+    if (plegar) return desplegar(plegar.dataset.plegar, plegar.getAttribute('aria-expanded') !== 'true')
+    const otra = e.target.closest('[data-otra-hora]')
+    if (otra) {
+      const abre = otra.getAttribute('aria-expanded') !== 'true'
+      otra.setAttribute('aria-expanded', String(abre))
+      if (abre) $('torneoFecha').focus()
       return
     }
     const dia = e.target.closest('[data-dia]')
@@ -1002,6 +1101,7 @@ export async function abrirCrear({ session, perfil, plantilla = null, alCrear = 
     // Se sigue donde se dejó (cerrar sin crear no borra nada); con el nombre
     // vacío, desde el principio.
     volverAlResumen = false
-    ir($('torneoNombre').value.trim() && actual !== 'nombre' ? actual : 'nombre')
+    if (enApp()) ir($('torneoFecha').value && actual !== 'nombre' ? actual : 'donde')
+    else ir($('torneoNombre').value.trim() && actual !== 'nombre' ? actual : 'nombre')
   }
 }

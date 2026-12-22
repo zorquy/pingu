@@ -106,14 +106,16 @@ function montarAvisos(panel) {
       }).join('')}</div>`
   }
 
+  const vestirEnLaApp = () => { if (EN_APP) void import('./app-ajustes.js').then((m) => m.vestirAvisos(panel)).catch(() => {}) }
   function pintar() {
     modo = enMovil() ? 'movil' : 'pc'
     panel.classList.toggle('aj-avisos-pc', modo === 'pc')
     for (const b of panel.querySelectorAll('[data-canal]')) b.setAttribute('aria-pressed', String(b.dataset.canal === canal))
-    if (modo === 'movil' && canal === 'push') return pintarPush(caja)
+    if (modo === 'movil' && canal === 'push') { vestirEnLaApp(); return pintarPush(caja) }
     caja.innerHTML = modo === 'pc' ? tabla() : lista(canal)
     // «A medias» no es un atributo de HTML: se pone a mano.
     for (const i of caja.querySelectorAll('[data-medias]')) i.indeterminate = true
+    vestirEnLaApp()
   }
   // El push del PC, una vez (pide al navegador; no se repinta con la tabla).
   let pushPintado = false

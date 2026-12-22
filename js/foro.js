@@ -307,7 +307,7 @@ function montarEscribir(foros) {
   hoja.className = 'foro-elegir'
   hoja.setAttribute('aria-labelledby', 'foroElegirTitulo')
   hoja.innerHTML = `<div class="foro-elegir-cabeza"><h2 id="foroElegirTitulo">¿En qué foro?</h2><button type="button" class="foro-elegir-cerrar" aria-label="Cerrar">${icons.xCircle(20)}</button></div>
-    <nav class="foro-elegir-lista">${foros.filter((f) => !f.is_locked).map((f) => `<a href="${urlForo(f.slug)}?nuevo=1">${icons.messageSquare(18)}<span>${escapeHtml(f.name)}</span></a>`).join('')}</nav>`
+    <nav class="foro-elegir-lista">${foros.filter((f) => !f.is_locked && (!f.post_policy || f.post_policy === 'todos' || soyStaff)).map((f) => `<a href="${urlForo(f.slug)}?nuevo=1">${icons.messageSquare(18)}<span>${escapeHtml(f.name)}</span></a>`).join('')}</nav>`
   sitio.appendChild(boton)
   document.body.appendChild(hoja)
   boton.addEventListener('click', () => hoja.showModal())
