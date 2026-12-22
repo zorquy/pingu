@@ -55247,6 +55247,14 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1653 — App: la ficha sencilla, las pestañas con icono y el modo ligero
+
+`js/app-ficha.js`: `details.app-ficha-plegado` en la hoja (lo de /carta se pide al abrirlo) y `.app-ficha-mas-boton` en
+/carta (`html.app-carta-entera`); `datosALaVista`, pura, elige lo que va con icono. `js/app-pestanas.js`: `ICONOS` por
+selector. Modo ligero: `html.app-ligera`, que pone js/app-temprano.js con `deviceMemory <= 4` en Android o con
+`localStorage['pd-app-ligera'] = '1'` (`'0'` lo quita), y js/app-marco.js (`contarCuadros`, `aTirones`) tras tres pantallas a
+tirones. Prueba: `test-tanda-1653.mjs`. Sin SQL.
+
 ## Tanda 1652 — App: tu mazo, probar una mano y el glosario
 
 `js/app-mazo.js` (`montarMazo`; puras `cifrasDelReparto`, `comoVa`, `soloFaltan`) muda las piezas de constructor.html a

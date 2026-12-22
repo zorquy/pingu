@@ -483,7 +483,6 @@ html.app-completa.con-barra-movil .tema-nuevos { bottom: calc(88px + var(--segur
 }
 /* Las pestañas de solo iconos (Cartas, Mazos, Partidas), con su nombre. */
 html.en-app .seg.seg-iconos { overflow-x: auto; scrollbar-width: none; }
-html.en-app .seg-iconos .seg-ico { display: none; }
 html.en-app .seg-iconos .seg-btn { flex: 1 0 auto; padding-inline: 11px; }
 html.en-app .seg-iconos .seg-btn:not(.activa, [aria-pressed='true'], [aria-current='page']) .seg-txt {
   position: static;
@@ -1039,7 +1038,7 @@ html.en-app .nav-user-dropdown .tu-lista { max-height: none; }
   html.en-app .mc-editor .mc-ficha-datos > :is(#mcEdVersion, #mcEdVersiones, #mcEdDeseos) { order: 2; }
   html.en-app .mc-editor .mc-ficha-datos > #mcEdCopiaBloque { order: 3; }
   html.en-app .mc-editor .mc-ficha-datos > :is(#mcEdAlbumes, #mcEdEntrarBloque) { order: 4; }
-  html.en-app .mc-editor .mc-ficha-datos > .app-ficha-mas { order: 5; }
+  html.en-app .mc-editor .mc-ficha-datos > .app-ficha-plegado { order: 8; }
   html.en-app .mc-editor .mc-ficha-datos > :has(> #mcEdTabla) { order: 6; }
   html.en-app .mc-editor .mc-ficha-datos > :is(#mcEdQuienBloque, #mcEdTiendas) { order: 7; }
   html.en-app .mc-editor .mc-ficha-datos > #mcEdFicha { display: none; }
@@ -1429,7 +1428,7 @@ html.en-app .app-todo .bs-texto small { font-size: 14px; }
 /* Deseos y cambios: las cuatro listas, en pestañas de texto. */
 html.en-app .mc-deseos-cabeza { margin: 0 calc(-1 * var(--m)) 10px !important; padding: 0 !important; border-bottom: 1px solid var(--border); }
 html.en-app .mc-deseos-cabeza .mc-deseos-seg { display: flex; gap: 22px; width: 100%; max-width: none; margin: 0; padding: 0 var(--m); overflow-x: auto; border: 0; border-radius: 0; background: none; box-shadow: none; scrollbar-width: none; }
-html.en-app .mc-deseos-seg :is(.pildora, .seg-ico, .sec-num-pagina) { display: none !important; }
+html.en-app .mc-deseos-seg :is(.pildora, .sec-num-pagina) { display: none !important; }
 html.en-app .mc-deseos-cabeza .mc-deseos-seg .seg-btn { position: relative; flex: none; width: auto; min-width: 0; min-height: 46px; height: 46px; padding: 0; border: 0; border-radius: 0; background: none !important; box-shadow: none; color: var(--text-mid); font: 600 16px/1 var(--font-body, inherit); }
 html.en-app .mc-deseos-cabeza .mc-deseos-seg .seg-btn[aria-pressed='true'] { box-shadow: inset 0 -3px var(--acento); color: var(--text); }
 html.en-app .mc-deseos-cabeza .mc-deseos-seg .mc-deseos-n { position: static !important; display: inline !important; transform: none !important; min-width: 0; height: auto; margin: 0 0 0 5px; padding: 0; border: 0; background: none !important; color: var(--text-mid) !important; font: 500 14px/1 var(--font-body, inherit); }
@@ -1467,7 +1466,6 @@ html.en-app .mc-cruce-t { position: relative; }
 html.en-app .mc-cruce-t .mc-cruce-acciones { display: block; margin: 0; }
 html.en-app .mc-cruce-t .mc-cruce-acciones .mc-cambio-proponer:not(:focus-visible) { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
 html.en-app .mc-cruce-t .mc-cruce-acciones .mc-cambio-escribir { position: absolute; top: 12px; right: -8px; width: 44px; height: 44px; min-height: 44px; padding: 0; border: 0; background: none; box-shadow: none; color: var(--text-mid); }
-html.en-app .mc-deseos-cabeza .mc-deseos-seg [data-deseos-vista='cruces'] .mc-deseos-n { position: static !important; transform: none; }
 html.en-app .mc-cruces-filtros .seg-ico { display: none; }
 html.en-app .app-todo .bs-rejilla > .bs-baldosa:nth-child(n + 4) { display: flex !important; }
 html.en-app .app-primera-caja + .bs-grupo { position: relative; }
@@ -2019,7 +2017,7 @@ html.en-app .mc-panel-filtros [data-hoja] button:active { transform: scale(0.94)
 
 /* LA POKÉDEX: de tres en tres, sin cajas. Color lo que tienes, sombra lo que falta. */
 html.en-app .mc-cartas-pestanas { display: flex; justify-content: space-between; gap: 14px; width: auto; max-width: none; margin: 0 calc(-1 * var(--m)) 14px; padding: 0 var(--m); overflow-x: auto; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: none; box-shadow: none; scrollbar-width: none; }
-html.en-app .mc-cartas-pestanas :is(.pildora, .seg-ico) { display: none !important; }
+html.en-app .mc-cartas-pestanas .pildora { display: none !important; }
 html.en-app .mc-cartas-pestanas .seg-btn { flex: none; width: auto; min-width: 0; height: 46px; min-height: 46px; padding: 0; border: 0; border-radius: 0; background: none !important; box-shadow: none; color: var(--text-mid); font: 600 16px/1 var(--font-body, inherit); }
 html.en-app .mc-cartas-pestanas .seg-btn[aria-pressed='true'] { box-shadow: inset 0 -3px var(--acento); color: var(--text); }
 html.en-app #mcPdxMandos > .mc-mandos { display: none; }
@@ -2319,3 +2317,43 @@ html.app-buscando .app-letras { display: none; }
 .app-letra-globo[hidden] { display: none; }
 html.app-glosario .glosario-termino[open] .glosario-linea { display: block !important; }
 html.en-app.app-vista .mc-pestanias { display: none !important; }
+
+/* ══ 1653: LA FICHA, SENCILLA; LAS PESTAÑAS, CON SU ICONO; Y EL MODO LIGERO ══ */
+.app-ficha-datos { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; margin: 10px 0 0; color: var(--text-mid); font-size: 14px; }
+.app-ficha-datos:empty { display: none; }
+.app-ficha-datos span { display: inline-flex; align-items: center; gap: 6px; }
+.app-ficha-datos i { display: inline-flex; color: var(--text); }
+.app-ficha-datos i :is(svg, img) { width: 18px; height: 18px; }
+.app-ficha-datos i .rareza-marca svg { width: auto; height: 13px; }
+.app-ficha-plegado { margin: 18px 0 0; scroll-margin-top: calc(var(--sa-top, 0px) + 60px); }
+.app-ficha-plegado > summary, .app-ficha-mas-boton { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px; padding: 0; border: 0; background: none; color: var(--text-mid); font: 600 16px/1 var(--font-body, inherit); list-style: none; cursor: pointer; }
+.app-ficha-plegado > summary::-webkit-details-marker { display: none; }
+.app-ficha-plegado > summary svg, .app-ficha-mas-boton svg { transition: transform 0.2s; }
+.app-ficha-plegado[open] > summary svg, .app-ficha-mas-boton[aria-expanded='true'] svg { transform: rotate(180deg); }
+html.en-app .mc-editor .app-ficha-plegado > .mc-ficha-bloque { margin: 0; }
+html.en-app .mc-editor .app-ficha-plegado > .mc-ficha-bloque > h3 { display: none; }
+html.en-app.ficha-movil .app-ficha-mas-boton { order: 3; margin-top: 8px; scroll-margin-top: calc(var(--sa-top, 0px) + 60px); }
+html.en-app.ficha-movil:not(.app-carta-entera) main :is(.carta-datos, #cartaVersiones, #cartaMenciones) { display: none !important; }
+/* El icono arriba y el nombre debajo, pequeño, como en la burbuja. */
+html.en-app .mc-cartas-pestanas, html.en-app .mc-deseos-cabeza .mc-deseos-seg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; overflow: visible; }
+html.en-app .mc-cartas-pestanas .seg-btn, html.en-app .mc-deseos-cabeza .mc-deseos-seg .seg-btn { position: relative; display: grid; align-content: center; justify-items: center; gap: 5px; height: 56px; min-height: 56px; padding: 0; font: 600 12px/1 var(--font-body, inherit); }
+html.en-app :is(.mc-cartas-pestanas, .mc-deseos-seg) .seg-btn .seg-ico { display: grid !important; place-items: center; height: 22px; margin: 0; }
+html.en-app :is(.mc-cartas-pestanas, .mc-deseos-seg) .seg-btn .seg-ico svg { width: 22px; height: 22px; }
+html.en-app :is(.mc-cartas-pestanas, .mc-deseos-seg) .seg-btn .seg-txt { position: static !important; width: auto; height: auto; overflow: visible; clip: auto; clip-path: none; margin: 0; font: inherit; }
+html.en-app :is(.mc-cartas-pestanas, .mc-deseos-seg) .seg-btn[aria-pressed='true'] .seg-ico { color: var(--acento); }
+html.en-app .mc-deseos-cabeza .mc-deseos-seg .mc-deseos-n { position: absolute !important; top: 5px; left: calc(50% + 9px); display: grid !important; place-items: center; min-width: 18px; height: 18px; margin: 0; padding: 0 5px; border-radius: 9px; background: var(--white) !important; color: var(--text) !important; font: 700 12px/1 var(--font-body, inherit); box-shadow: 0 0 0 2px var(--bg) !important; }
+html.en-app .mc-deseos-cabeza .mc-deseos-seg [data-deseos-vista] .mc-deseos-n { position: absolute !important; right: auto !important; left: calc(50% + 6px) !important; width: auto !important; margin: 0 !important; }
+html.en-app .mc-deseos-cabeza .mc-deseos-seg .mc-deseos-n:is(:empty, .hidden, .app-cero) { display: none !important; }
+html.en-app :is(.chip-filtro, .com-chip):has(> .app-pes-ico) { display: inline-flex; align-items: center; gap: 7px; padding-inline: 13px; }
+html.en-app [hidden]:has(> .app-pes-ico) { display: none; }
+.app-pes-ico { display: inline-flex; flex: none; }
+/* El modo ligero: sin cristales, y lo borroso se dibuja pequeño y se estira (cuesta cien veces menos). */
+html.app-ligera *, html.app-ligera *::before, html.app-ligera *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html.app-ligera.en-app :is(.bm-burbuja, .mc-pestanias, .gi-movil) { background: var(--white); box-shadow: 0 4px 12px rgb(0 0 0 / 30%); }
+html.app-ligera.en-app.app-barra-llena .navbar { background: var(--bg); }
+@media (max-width: 760px) {
+  html.app-ligera.en-app .mc-editor .mc-ficha-fondo, html.app-ligera.en-app.ficha-movil .carta-articulo::before { right: auto; left: calc(50% - 26px); width: 52px; height: 66px; filter: blur(5px) saturate(1.5); transform: scale(10); transform-origin: 50% 0; will-change: transform; }
+}
+html.app-ligera.en-app.mc-set-abierta .mc-album-fondo img { width: 62px; filter: blur(5px) saturate(1.7); transform: translate(-50%, -30%) scale(10); will-change: transform; }
+html.app-ligera .app-lanz-fondo img { inset: 0 auto auto calc(50% - 26px); width: 52px; height: 52px; filter: blur(5px) saturate(1.5); transform: scale(12); transform-origin: 50% 0; will-change: transform; }
+html.app-ligera.en-app :is(.mc-bolsillo, .pdx-especie, .cm-carta) img { box-shadow: none; }

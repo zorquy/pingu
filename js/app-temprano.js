@@ -19,6 +19,13 @@
   if (!cap || !cap.isNativePlatform || !cap.isNativePlatform()) return
   var original = win.fetch.bind(win)
 
+  // EL MODO LIGERO (1653, PINGU con un Motorola de hace años: «va un poco lento»). Los cristales
+  // y los fondos borrosos los repinta la gráfica en cada cuadro: con poca memoria, o si el marco
+  // ha visto que las pantallas entran a tirones (js/app-marco.js), van lisos.
+  var ligera = false
+  try { ligera = win.localStorage.getItem('pd-app-ligera') === '1' || (cap.getPlatform() === 'android' && (win.navigator.deviceMemory || 8) <= 4 && win.localStorage.getItem('pd-app-ligera') !== '0') } catch (e) {}
+  if (ligera) win.document.documentElement.classList.add('app-ligera')
+
   // LEER, ESCRIBIR O JUGAR ES A PANTALLA COMPLETA (1631): sin la barra de abajo, desde
   // el primer pintado. Se vuelve con la flecha o deslizando.
   if (/^\/(tema|guia|noticia|noticias(?=\/.)|curso|carta-del-dia|quien-es|mas-caro|ordena-precio|que-expansion|parejas|editor-guia)(\.html|\/|$)/.test(win.location.pathname)) win.document.documentElement.classList.add('app-completa')

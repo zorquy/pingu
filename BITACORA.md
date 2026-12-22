@@ -4,6 +4,20 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-23 (890) — PINGU-Claude (1653 — App: la ficha sencilla, las pestañas con icono y el modo ligero)
+
+**Hecho (solo en la app)**, de lo que pidió PINGU probando el APK 14 en su Motorola. **La ficha de una carta**, sencilla otra
+vez: la carta, su precio, rareza, energía e ilustrador con su icono y lo que se hace con ella. Los datos, los ataques, las
+otras versiones y dónde se habla de ella van plegados en «Más información» y no se piden hasta abrirlo. **Las pestañas de
+arriba, con icono**: Expansiones, Pokédex, Álbumes y Productos; Mercado, Quiero, Doy y Cruces; y las del foro, Gente y
+Mensajes. **Modo ligero** para móviles con poca memoria o en los que las pantallas entran a tirones: sin cristales y con los
+fondos borrosos dibujados en pequeño.
+
+**Ficheros**: js/app-pestanas.js (nuevo), js/app-ficha.js, js/app-marco.js, js/app-temprano.js, js/app-pantallas.js,
+css/app-nativa.css, css/app-marco.css, normas/interfaz.md.
+
+**En curso**: la 1654 (álbum, Quiero e ilustradores), la 1655 y la 1656.
+
 ## 2026-12-23 (889) — PINGU-Claude (1652 — App: tu mazo, probar una mano y el glosario)
 
 **Hecho (solo en la app)**. **Tu mazo**: su abanico arriba, cuatro cartas por fila con su número y, al tocar una, su hoja

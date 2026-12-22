@@ -55,6 +55,9 @@ export function ensucia(metodo, ruta) {
   return !/\/(page_views|client_errors|busquedas|tienda_vistas|push_subscriptions|user_notifications)\b/.test(ruta)
 }
 
+// A tirones: un tercio de los cuadros tardan más del doble de lo suyo (60 por segundo).
+export const aTirones = (veces) => veces.length >= 4 && veces.filter((v) => v > 34).length >= veces.length / 3
+
 let cuantas = 0
 export class Marco {
   constructor({ win = window, escenario, quieto = win.matchMedia?.('(prefers-reduced-motion: reduce)').matches } = {}) {
@@ -71,8 +74,10 @@ export class Marco {
     this.reiniciarAlAbrir = false
     this.escribio = Number(win.localStorage?.getItem?.('pd-app-escribio')) || 0
     this.poca = (win.navigator.deviceMemory || 4) <= 2
+    try { this.ligera = win.localStorage.getItem('pd-app-ligera') === '1' || (win.Capacitor?.getPlatform?.() === 'android' && (win.navigator.deviceMemory || 8) <= 4) } catch { this.ligera = false }
+    if (this.ligera) win.document.documentElement?.classList?.add('app-ligera')
     // Cuántas partes se guardan vivas (1643: eran 4 y 9): son cinco secciones con cuatro partes.
-    this.tope = this.poca ? 6 : 15
+    this.tope = this.poca ? 6 : this.ligera ? 10 : 15
   }
 
   // ── Las tarjetas ──
@@ -169,7 +174,26 @@ export class Marco {
   async animar(el, de, a) {
     if (this.quieto || !el.animate) return
     el.classList.add('mueve')
+    const parar = this.contarCuadros()
     await el.animate([{ transform: de }, { transform: a }], { ...ENTRA, fill: 'both' }).finished.catch(() => {})
+    parar()
+  }
+  // EL MODO LIGERO (1653): si tres pantallas entran a tirones, fuera cristales y borrosos. Se
+  // apunta para la próxima vez (js/app-temprano.js) y se pone ya en las que están vivas.
+  contarCuadros() {
+    if (this.ligera || !this.win.requestAnimationFrame) return () => {}
+    const veces = []
+    let antes = 0
+    let sigue = true
+    const paso = (t) => { if (antes) veces.push(t - antes); antes = t; if (sigue) this.win.requestAnimationFrame(paso) }
+    this.win.requestAnimationFrame(paso)
+    return () => { sigue = false; if (aTirones(veces) && (this.tirones = (this.tirones || 0) + 1) >= 3) this.aligerar() }
+  }
+  aligerar() {
+    this.ligera = true
+    try { this.win.localStorage.setItem('pd-app-ligera', '1') } catch { /* sin memoria: la próxima vez se vuelve a ver */ }
+    this.doc.documentElement.classList.add('app-ligera')
+    for (const p of this.pestanas.values()) for (const t of [...p.raices.values(), ...p.pila]) { try { t.f.contentDocument?.documentElement.classList.add('app-ligera') } catch { /* de otro sitio */ } }
   }
   soltar(el) { for (const x of el.getAnimations?.() || []) x.cancel(); el.classList.remove('mueve', 'encima') }
 

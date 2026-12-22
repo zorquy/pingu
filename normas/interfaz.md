@@ -778,3 +778,7 @@
   js/app-mano.js, `montarGlosario` en js/app-vistas.js): un botón nuevo del constructor va en uno de sus dos menús y sale
   solo en los tres puntos; uno nuevo de la mesa, en `.lab-barra-botones`. La mesa se abre sobre varias páginas: lo suyo se
   monta con `html.lab-abierto`, no por la página.
+  (38, 1653) LA FICHA DE UNA CARTA CABE EN UNA PANTALLA (PINGU: «más visual, sin tanto texto ni tanto scroll»). Lo nuevo de
+  una carta va plegado en «Más información», no debajo del precio. Una pestaña de arriba lleva SIEMPRE su icono: en la app se
+  da de alta en `ICONOS` (js/app-pestanas.js) si la página no lo trae. (39, 1653) Un cristal (`backdrop-filter`) o un borroso
+  grande lleva su versión en `html.app-ligera`: en un móvil flojo se repinta en cada cuadro.

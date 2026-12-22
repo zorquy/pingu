@@ -190,6 +190,7 @@ export function montarPantalla(win) {
   new win.MutationObserver(mesa).observe(raiz, { attributes: true, attributeFilter: ['class'] })
   mesa()
   if (clave === 'glosario') import('./app-vistas.js').then((m) => m.montarGlosario(win)).catch(() => {})
+  if (['foro', 'usuarios', 'mensajes', 'mi-coleccion'].includes(clave)) import('./app-pestanas.js').then((m) => m.montarPestanas(win)).catch(() => {})
   if (clave === 'constructor') import('./app-mazo.js').then((m) => m.montarMazo(win)).catch(() => {})
   if (clave === 'editor-guia') import('./app-escribir.js').then((m) => m.montarEscribir(win)).catch(() => {})
   // Lo primero, lo que importa; lo demás, en filas (1647).

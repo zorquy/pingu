@@ -124,3 +124,6 @@ html, body { height: 100%; margin: 0; overflow: hidden; background: var(--fondo)
 #escenario::after { position: absolute; z-index: 60; top: 0; left: 0; width: 38%; height: 3px; border-radius: 3px; background: #7db8e3; content: ''; opacity: 0; transform: translateX(-100%); pointer-events: none; }
 #escenario.trae::after { opacity: 1; animation: marco-trae 0.9s ease-in-out infinite; }
 @keyframes marco-trae { to { transform: translateX(265%); } }
+/* El modo ligero (1653). */
+html.app-ligera .tj.encima { box-shadow: none; }
+html.app-ligera .pv-carta .pv-arte { filter: none; opacity: 0.2; }
