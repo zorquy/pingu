@@ -13,6 +13,8 @@
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
         <item name="android:background">@null</item>
+        <!-- Lo que asoma mientras la web pinta: el fondo de PokeDoc, no blanco. -->
+        <item name="android:windowBackground">@color/fondo</item>
     </style>
 
 

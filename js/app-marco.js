@@ -451,6 +451,10 @@ async function arrancar(win) {
   const doc = win.document
   const marco = new Marco({ win, escenario: doc.getElementById('escenario') })
   win.PokeDocMarco = marco
+  // Lo que tapan la hora y los botones se sabe ANTES de la primera pantalla: si no, la
+  // barra de arriba nacería debajo de la hora y bajaría de golpe.
+  const pedir = win.Capacitor?.getPlatform?.() === 'android' && win.Capacitor.Plugins?.PokeDoc?.margenes
+  if (pedir) marco.margenes = await Promise.race([pedir().catch(() => null), new Promise((ok) => win.setTimeout(ok, 250, null))])
   marco.empezar('/')
   // Lo que no hace falta para la primera pantalla, después.
   const app = await import('./app-nativa.js')

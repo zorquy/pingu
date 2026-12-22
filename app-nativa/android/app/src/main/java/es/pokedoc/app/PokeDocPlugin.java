@@ -4,10 +4,12 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Rect;
 import android.util.Base64;
+import com.getcapacitor.Bridge;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginHandle;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import com.google.mlkit.vision.common.InputImage;
@@ -27,6 +29,26 @@ public class PokeDocPlugin extends Plugin {
     // Se reutilizan: montar el lector tarda más que leer.
     private TextRecognizer latino;
     private TextRecognizer japones;
+
+    // Lo que tapan la hora y los botones, en píxeles de la web (MainActivity.ocuparLaPantalla).
+    private static JSObject margenes = new JSObject();
+
+    static void ponerMargenes(Bridge puente, int arriba, int derecha, int abajo, int izquierda) {
+        JSObject m = new JSObject();
+        m.put("top", arriba);
+        m.put("right", derecha);
+        m.put("bottom", abajo);
+        m.put("left", izquierda);
+        if (m.toString().equals(margenes.toString())) return;
+        margenes = m;
+        PluginHandle yo = puente.getPlugin("PokeDoc");
+        if (yo != null) ((PokeDocPlugin) yo.getInstance()).notifyListeners("margenes", m);
+    }
+
+    @PluginMethod
+    public void margenes(PluginCall call) {
+        call.resolve(margenes);
+    }
 
     /** El gesto de volver de Android ya llega como «atrás» (app-nativa.js): aquí no hay nada que apagar. */
     @PluginMethod

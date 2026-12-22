@@ -55247,6 +55247,14 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1629 — De borde a borde en cualquier Android
+
+- `MainActivity.ocuparLaPantalla`: `setDecorFitsSystemWindows(false)`, barras transparentes y un
+  oyente en el padre de la vista web; a la vista web le llegan ceros. El teclado, como relleno de abajo.
+- Plugin PokeDoc (Android): `margenes()` → `{top,right,bottom,left}` en px de CSS y el aviso
+  `margenes`. `arrancar` (app-marco.js) los pide antes de la primera pantalla (tope 250 ms).
+- css/app-nativa.css: en `[data-app=android]`, `.app-titulo` fuera y `.app-titulo-mini` a la izquierda.
+
 ## Tanda 1628 — El marco de la app: cambiar de pantalla sin cargar
 
 - **js/app-marco.js** `Marco`: `pestanas` (nombre → `{raices: Map(claveDeParte → tarjeta), raiz,

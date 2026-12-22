@@ -85,9 +85,18 @@ html.en-app.app-barra-llena .app-titulo-mini {
   line-height: 1.15;
   letter-spacing: -0.01em;
 }
+/* En Android el nombre de la sección va en la barra, a la izquierda, como en las
+   apps de Google: en grande y debajo dejaba casi media pantalla de aire en un móvil
+   pequeño (1629). */
 html.en-app[data-app='android'] .app-titulo {
-  font-size: 28px;
-  font-weight: 600;
+  display: none;
+}
+html.en-app[data-app='android'] .app-titulo-mini {
+  left: 16px;
+  opacity: 1;
+  transform: translateY(-50%);
+  font-size: 22px;
+  font-weight: 700;
 }
 
 /* La cabecera de detalle (1019): «‹ Comunidad» del color de la sección y el
@@ -324,4 +333,9 @@ html.en-app.con-cabecera-detalle #mcAlbumVolver {
 }
 .app-salir::after {
   transform: rotate(-45deg);
+}
+
+/* Sin el título grande debajo (Android), lo primero sube a su sitio (1629). */
+html.en-app[data-app='android']:not(.con-cabecera-detalle) :is(#contenido, main) {
+  margin-top: -12px;
 }

@@ -297,7 +297,8 @@ function montarTituloGrande(win) {
       win.setTimeout(() => ob.disconnect(), 10000)
     }
   }
-  const umbral = () => (grande ? grande.offsetTop + grande.offsetHeight - 70 : 4)
+  // En Android el título va en la propia barra (1629) y el grande no se pinta.
+  const umbral = () => (grande?.offsetHeight ? grande.offsetTop + grande.offsetHeight - 70 : 4)
   const poner = () => raiz.classList.toggle('app-barra-llena', win.scrollY > umbral())
   win.addEventListener('scroll', poner, { passive: true })
   poner()
@@ -504,19 +505,20 @@ export function montarAppDelMarco(marco, win = window) {
   const doc = win.document
   const raiz = doc.documentElement
   raiz.dataset.app = plataforma(win)
-  // Los márgenes de la hora y de la rayita, medidos aquí (en un iframe valen 0) y
-  // repartidos. Con una vista web de Android antigua llegan por la variable que pone
-  // Capacitor.
+  // Los márgenes de la hora y de los botones, y repartidos (en un iframe `env` vale 0).
+  // En Android los dice el propio móvil (MainActivity, 1629): `env` depende de lo nueva
+  // que sea la vista web. En el iPhone, `env`.
   const sonda = doc.createElement('div')
   sonda.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)'
   doc.body.append(sonda)
   const todas = () => [...marco.pestanas.values()].flatMap((p) => [...p.raices.values(), ...p.pila])
   const enCadaUna = (f) => { for (const t of todas()) try { f(t.f.contentDocument.documentElement, t) } catch {} }
+  let deMovil = marco.margenes || null
+  plugin('PokeDoc', win)?.addListener?.('margenes', (m) => { deMovil = m; medir() })
   const medir = () => {
     const c = win.getComputedStyle(sonda)
-    const r = win.getComputedStyle(raiz)
     const m = {}
-    for (const l of ['top', 'right', 'bottom', 'left']) m[l] = Math.round(Math.max(parseFloat(c.getPropertyValue(`padding-${l}`)) || 0, parseFloat(r.getPropertyValue(`--safe-area-inset-${l}`)) || 0))
+    for (const l of ['top', 'right', 'bottom', 'left']) m[l] = deMovil ? deMovil[l] || 0 : Math.round(parseFloat(c.getPropertyValue(`padding-${l}`)) || 0)
     marco.margenes = m
     raiz.style.setProperty('--arriba', `${m.top}px`)
     enCadaUna((h) => { for (const l in m) h.style.setProperty(`--sa-${l}`, `${m[l]}px`) })

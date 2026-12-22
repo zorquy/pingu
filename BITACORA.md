@@ -4,6 +4,23 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-23 (867) — PINGU-Claude (1629 — De borde a borde en cualquier Android)
+
+**Hecho**: PINGU, en el Motorola: «hay mucho espacio arriba y abajo en blanco». Capacitor, con una
+vista web anterior a la 140, aparta la app de la hora y de los botones con un relleno, y en esas dos
+franjas se veía el fondo de la ventana, que con el móvil en claro es blanco. Ahora la app va de borde
+a borde en cualquier Android (`MainActivity.ocuparLaPantalla`, `insetsHandling: disable`) y lo que
+tapan las dos barras lo dice el móvil a la web (plugin PokeDoc, `margenes`), que ya deja su sitio: un
+solo camino, sin `env` ni sumas. El fondo de la ventana es el de PokeDoc. El teclado empuja
+la pantalla (`adjustResize`). Y en Android el nombre de
+la sección va en la barra de arriba, a la izquierda (como en las apps de Google): el título grande
+debajo dejaba mucho aire en una pantalla pequeña. En el iPhone, igual que estaba.
+
+**Ficheros**: MainActivity.java, PokeDocPlugin.java, styles.xml, colors.xml, capacitor.config.json,
+js/app-nativa.js, js/app-marco.js, css/app-nativa.css. Prueba: 1628 (con lo de la 1629). APK 6.
+
+**Pendiente**: confirmarlo en el Motorola.
+
 ## 2026-12-23 (866) — PINGU-Claude (1628 — El marco de la app: cambiar de pantalla sin cargar)
 
 **Hecho**: PINGU probó el APK 4 en un Motorola viejo: «cuando cambias de página se pone como cargando
