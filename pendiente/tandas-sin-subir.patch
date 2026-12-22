@@ -1,7 +1,7 @@
 From 2d4aefd0bf133c52cc6bc6ffe3a6b371a675663f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 19:15:28 +0000
-Subject: [PATCH 01/30] 1611: la XP de varios logros a la vez se manda a trozos
+Subject: [PATCH 01/31] 1611: la XP de varios logros a la vez se manda a trozos
  de 500
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -98,7 +98,7 @@ index b54ec4e3..fbcfa9ba 100644
 From aab409735e64fcffd85386a196874d87ba2b69cf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 19:30:40 +0000
-Subject: [PATCH 02/30] 1612: borrar la cuenta en el momento desde Ajustes y
+Subject: [PATCH 02/31] 1612: borrar la cuenta en el momento desde Ajustes y
  desde /admin
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -475,7 +475,7 @@ index 00000000..b8d9abc7
 From 6f863cd37410d6b7c954f0c8acd73b0083913add Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 23:01:47 +0000
-Subject: [PATCH 03/30] =?UTF-8?q?1613:=20la=20carta=20siempre=20en=20su=20?=
+Subject: [PATCH 03/31] =?UTF-8?q?1613:=20la=20carta=20siempre=20en=20su=20?=
  =?UTF-8?q?pop-up=20y=20la=20b=C3=BAsqueda=20parecida=20(pg=5Ftrgm)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -825,7 +825,7 @@ index 00000000..4304370d
 From 36355ada2fb59491350403d4977ea2dc77ac10d8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 23:55:10 +0000
-Subject: [PATCH 04/30] =?UTF-8?q?1614:=20el=20=C3=A1lbum=20pide=20cada=20c?=
+Subject: [PATCH 04/31] =?UTF-8?q?1614:=20el=20=C3=A1lbum=20pide=20cada=20c?=
  =?UTF-8?q?arta=20en=20su=20cat=C3=A1logo,=20no=20en=20el=20elegido=20en?=
  =?UTF-8?q?=20Cartas?=
 MIME-Version: 1.0
@@ -997,7 +997,7 @@ index f35b7d04..bc5da510 100644
 From 7c124f8ef9e9c4b968f622cf22086f5f87c50c6a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 00:02:52 +0000
-Subject: [PATCH 05/30] =?UTF-8?q?1615:=20=C2=AB+=20A=C3=B1adir=C2=BB=20cla?=
+Subject: [PATCH 05/31] =?UTF-8?q?1615:=20=C2=AB+=20A=C3=B1adir=C2=BB=20cla?=
  =?UTF-8?q?ro=20en=20los=20=C3=A1lbumes,=20tambi=C3=A9n=20para=20meter=20p?=
  =?UTF-8?q?romos=20en=20uno=20de=20set?=
 MIME-Version: 1.0
@@ -1123,7 +1123,7 @@ index bc5da510..860776fc 100644
 From 9770f774cf0a67b44b28dd072476b1b524a13836 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 22:24:20 +0000
-Subject: [PATCH 06/30] 1616: la app de Android e iPhone, la base (Capacitor)
+Subject: [PATCH 06/31] 1616: la app de Android e iPhone, la base (Capacitor)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -86381,7 +86381,7 @@ index f00ca058..1799f4d0 100644
 From b3927e19d1abcffa16c718368571cc1ca7af8306 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:27:35 +0000
-Subject: [PATCH 07/30] 1617: el modo app (fase 1)
+Subject: [PATCH 07/31] 1617: el modo app (fase 1)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -87963,7 +87963,7 @@ index 50efa1c4..545dafef 100644
 From d8ecb787d1bebbef9a895b60b21093a4578438a9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:48:38 +0000
-Subject: [PATCH 08/30] 1618: la web va dentro de la app, con actualizaciones
+Subject: [PATCH 08/31] 1618: la web va dentro de la app, con actualizaciones
  solas
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -89583,7 +89583,7 @@ index 6fbd9d3b..e59586d0 100644
 From 1b9a14866b0b20871250963ab618962d5031757c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:57:40 +0000
-Subject: [PATCH 09/30] =?UTF-8?q?1619:=20vibraci=C3=B3n=20del=20sistema=20?=
+Subject: [PATCH 09/31] =?UTF-8?q?1619:=20vibraci=C3=B3n=20del=20sistema=20?=
  =?UTF-8?q?y=20arreglos=20del=20modo=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -89754,7 +89754,7 @@ index 79d376f1..01ca3c2d 100644
 From 9fd84d1cb050cad8483a578d5dc36a818e9d5db0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:24:48 +0000
-Subject: [PATCH 10/30] 1620: la vista de PokeDoc en iOS y atajos del icono
+Subject: [PATCH 10/31] 1620: la vista de PokeDoc en iOS y atajos del icono
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -89996,7 +89996,7 @@ index f352e1e9..17a66201 100644
 From 6f300a29c3f695ab4ff4d3fca3a22dfaf0a787f0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:36:28 +0000
-Subject: [PATCH 11/30] 1621: si Android mata la vista web, la app se recupera
+Subject: [PATCH 11/31] 1621: si Android mata la vista web, la app se recupera
 
 Sin esto, cuando Android cierra el proceso que pinta la web se cerraba
 la app entera; ahora se vuelve a montar la pantalla.
@@ -90080,7 +90080,7 @@ index 2504f596..d2af2b11 100644
 From 640ef968f0a720a25af132f13c173256db242aa0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:38:03 +0000
-Subject: [PATCH 12/30] =?UTF-8?q?1622:=20aviso=20sin=20conexi=C3=B3n=20y?=
+Subject: [PATCH 12/31] =?UTF-8?q?1622:=20aviso=20sin=20conexi=C3=B3n=20y?=
  =?UTF-8?q?=20la=20versi=C3=B3n=20de=20la=20web=20en=20Ajustes=20de=20la?=
  =?UTF-8?q?=20app?=
 MIME-Version: 1.0
@@ -90265,7 +90265,7 @@ index bbdbf44f..76e4581c 100644
 From 2209cf4b398b70736ca8a08c2b4de9d91f6a0cd3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 07:40:07 +0000
-Subject: [PATCH 13/30] 1623: los cimientos de la app, repasados
+Subject: [PATCH 13/31] 1623: los cimientos de la app, repasados
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -91515,7 +91515,7 @@ index e59586d0..6669d01e 100644
 From 3fe6c00f9b77b517658add2376a7d250ec2f2da1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 07:50:59 +0000
-Subject: [PATCH 14/30] 1624: la app se mueve como una app
+Subject: [PATCH 14/31] 1624: la app se mueve como una app
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -93362,7 +93362,7 @@ index 545dafef..eb649c83 100644
 From 3705c76628eb9b6d54134203dcd54ebca4f92c18 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 08:01:50 +0000
-Subject: [PATCH 15/30] =?UTF-8?q?1625:=20el=20esc=C3=A1ner=20de=20cartas?=
+Subject: [PATCH 15/31] =?UTF-8?q?1625:=20el=20esc=C3=A1ner=20de=20cartas?=
  =?UTF-8?q?=20en=20la=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -94300,7 +94300,7 @@ index 00000000..dde66d98
 From 8a55a67231c62359a2f4c55808ef35810af25df0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 08:04:17 +0000
-Subject: [PATCH 16/30] =?UTF-8?q?1626:=20la=20red=20de=20la=20app,=20antes?=
+Subject: [PATCH 16/31] =?UTF-8?q?1626:=20la=20red=20de=20la=20app,=20antes?=
  =?UTF-8?q?=20que=20nada,=20y=20sin=20conexi=C3=B3n?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -95552,7 +95552,7 @@ index eb649c83..0fa4cd10 100644
 From c260ade9ffc27354306a99f6ae67e61d5bcb6603 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 08:16:52 +0000
-Subject: [PATCH 17/30] 1627: aPK de prueba 4
+Subject: [PATCH 17/31] 1627: aPK de prueba 4
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -95668,7 +95668,7 @@ index dd819f08..6c03a32a 100644
 From 09cb4a43597e4d9c4158503f4fd0a91861d92a4d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 12:05:47 +0000
-Subject: [PATCH 18/30] 1628: el marco de la app: cambiar de pantalla sin
+Subject: [PATCH 18/31] 1628: el marco de la app: cambiar de pantalla sin
  cargar
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -97250,7 +97250,7 @@ index 8eb2ed30..e5fde69c 100644
 From c3dcb28d666f1d3e4f48602bd1cbc894f89650be Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 12:42:02 +0000
-Subject: [PATCH 19/30] 1629: de borde a borde en cualquier Android
+Subject: [PATCH 19/31] 1629: de borde a borde en cualquier Android
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -97581,7 +97581,7 @@ index 7e320f95..11ed37ea 100644
 From dbca7dc50699cc4b73f25738136cacd4a791d2dc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:00:33 +0000
-Subject: [PATCH 20/30] =?UTF-8?q?1630:=20la=20cabecera=20de=20la=20app=20d?=
+Subject: [PATCH 20/31] =?UTF-8?q?1630:=20la=20cabecera=20de=20la=20app=20d?=
  =?UTF-8?q?ice=20d=C3=B3nde=20est=C3=A1s,=20y=20tres=20arreglos?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -97778,7 +97778,7 @@ index 11ed37ea..ae4b743f 100644
 From 9d7b15163829a3388588b5d70b82ec4056ccacfd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:37:12 +0000
-Subject: [PATCH 21/30] =?UTF-8?q?1631:=20m=C3=A1s=20app=20y=20menos=20web:?=
+Subject: [PATCH 21/31] =?UTF-8?q?1631:=20m=C3=A1s=20app=20y=20menos=20web:?=
  =?UTF-8?q?=20la=20base?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -98242,7 +98242,7 @@ index e5fde69c..40789c1a 100644
 From 60ecefb17411414e2b6b969de4b116dbc6b4d412 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:45:00 +0000
-Subject: [PATCH 22/30] =?UTF-8?q?1632:=20inicio,=20Colecci=C3=B3n=20y=20pe?=
+Subject: [PATCH 22/31] =?UTF-8?q?1632:=20inicio,=20Colecci=C3=B3n=20y=20pe?=
  =?UTF-8?q?rfil,=20en=20modo=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -98757,7 +98757,7 @@ index 1f5c4963..de685bbe 100644
 From cb557d4849bd966864fd7eebe7bc73441c61e740 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:49:37 +0000
-Subject: [PATCH 23/30] 1633: comunidad, en modo app
+Subject: [PATCH 23/31] 1633: comunidad, en modo app
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -99179,7 +99179,7 @@ index 33608a66..61491ed5 100644
 From d48c3f6f552b74576d971102871d3e66eeda7a91 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:53:24 +0000
-Subject: [PATCH 24/30] 1634: aprender, Jugar y Buscar, en modo app
+Subject: [PATCH 24/31] 1634: aprender, Jugar y Buscar, en modo app
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -99397,7 +99397,7 @@ index 44f2d673..d4b022aa 100644
 From f4b1e7ec4888ad07a22c1346ffbdcebb9e4d155e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 14:35:27 +0000
-Subject: [PATCH 25/30] =?UTF-8?q?1636:=20la=20entrada,=20Ajustes,=20el=20i?=
+Subject: [PATCH 25/31] =?UTF-8?q?1636:=20la=20entrada,=20Ajustes,=20el=20i?=
  =?UTF-8?q?cono,=20la=20huella=20y=20tu=20c=C3=B3digo=20(1635=20y=201636)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -111852,7 +111852,7 @@ index 6bd738a9..2753e53f 100644
 From 5ddf952ca4cf6e75ed24ba01cb5379d85707dece Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 14:58:01 +0000
-Subject: [PATCH 26/30] =?UTF-8?q?1637:=20el=20t=C3=ADtulo=20del=20construc?=
+Subject: [PATCH 26/31] =?UTF-8?q?1637:=20el=20t=C3=ADtulo=20del=20construc?=
  =?UTF-8?q?tor=20en=20la=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -111932,7 +111932,7 @@ index d552f01e..b3d729c2 100644
 From 0fd3f791d1e4007dd11247cf989aa33786d836bf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:11:50 +0000
-Subject: [PATCH 27/30] 1638: la regla de la app, la burbuja con nombres y
+Subject: [PATCH 27/31] 1638: la regla de la app, la burbuja con nombres y
  deslizar entre partes
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -112525,7 +112525,7 @@ index cc33e035..d68d2191 100644
 From b42c96f022e0d39791960db477d57caf374c685d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:23:02 +0000
-Subject: [PATCH 28/30] =?UTF-8?q?1639:=20una=20sola=20ficha=20por=20carta,?=
+Subject: [PATCH 28/31] =?UTF-8?q?1639:=20una=20sola=20ficha=20por=20carta,?=
  =?UTF-8?q?=20la=20expansi=C3=B3n=20con=20su=20color=20y=20la=20gr=C3=A1fi?=
  =?UTF-8?q?ca=20del=20Panel?=
 MIME-Version: 1.0
@@ -113385,7 +113385,7 @@ index d68d2191..df6a3934 100644
 From 9d6e266caaf2ce8b461c0e875bd9ceb70e2cfc0a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:28:00 +0000
-Subject: [PATCH 29/30] 1640: inicio en pantalla y media, el hilo sin cajas y
+Subject: [PATCH 29/31] 1640: inicio en pantalla y media, el hilo sin cajas y
  filas que se deslizan
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -113796,7 +113796,7 @@ index df6a3934..20021e24 100644
 From 5a5923cb6c1f4fefe45d97e6c285d8f0261c6337 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:32:01 +0000
-Subject: [PATCH 30/30] =?UTF-8?q?1641:=20meta=20en=20una=20lista,=20el=20f?=
+Subject: [PATCH 30/31] =?UTF-8?q?1641:=20meta=20en=20una=20lista,=20el=20f?=
  =?UTF-8?q?inal=20de=20las=20gu=C3=ADas=20y=20escribir=20a=20pantalla=20co?=
  =?UTF-8?q?mpleta?=
 MIME-Version: 1.0
@@ -114079,6 +114079,178 @@ index 20021e24..444fb9ea 100644
 +  (23, 1641) En la app, Jugar tiene cuatro partes (Torneos, Meta, Mazos, Partidas): js/barra-movil.js cambia ahí
 +  `HERMANAS` y los enlaces. Una página que se elige con varias filas de botones lleva en la app una línea de menús
 +  (`.app-menus`, mira `montarMeta`): el menú PULSA el botón de la página.
+-- 
+2.43.0
+
+
+From f083b93a16a12b2eab9cf473103624c8d1760b51 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 15:36:34 +0000
+Subject: [PATCH 31/31] =?UTF-8?q?1642:=20remates=20de=20la=20app:=20letra?=
+ =?UTF-8?q?=20grande,=20pantallas=20vac=C3=ADas=20y=20sin=20conexi=C3=B3n?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                         | 11 +++++++++++
+ SCHEMA.md                           |  5 +++++
+ app-nativa/android/app/build.gradle |  2 +-
+ css/app-nativa.css                  | 28 +++++++++++++++++++++++++++-
+ js/app-nativa.js                    | 11 +++++++++++
+ js/app-pantallas.js                 |  2 +-
+ normas/interfaz.md                  |  3 +++
+ 7 files changed, 59 insertions(+), 3 deletions(-)
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 5fb5c575..3048b06e 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,17 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-23 (879) — PINGU-Claude (1642 — Remates de la app: letra grande, pantallas vacías y sin conexión)
++
++**Hecho (solo en la app; la web, igual)**: remates de «Pulir la app». Con la letra grande del móvil nada se sale ni se toca;
++las pantallas vacías llevan un dibujo y no dos; sin conexión ya no sale el icono de imagen rota; el constructor de
++mazos, sin caja dentro de caja; el botón de crear, redondo; y mientras carga Inicio se ve la forma de lo que viene.
++Repasadas las 48 pantallas en claro y en oscuro. APK de prueba 10.
++
++**Ficheros**: css/app-nativa.css, js/app-nativa.js, js/app-pantallas.js.
++
++**En curso**: propuesta «Segunda vuelta a la app», a la espera de PINGU.
++
+ ## 2026-12-23 (878) — PINGU-Claude (1641 — Meta en una lista, el final de las guías y escribir a pantalla completa)
+ 
+ **Hecho (solo en la app; la web, igual)**: Meta es una parte más de Jugar (Torneos · Meta · Mazos · Partidas) y sale como una
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 67061161..116dd0f8 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55247,6 +55247,11 @@ jugadores con la migración 1438 en el PostgreSQL local.
+ - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
+   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
+ 
++## Tanda 1642 — Remates de la app: letra grande, pantallas vacías y sin conexión
++
++`montarSinFotosRotas` (js/app-nativa.js) escucha `error` y `load` en captura y pone o quita `app-sin-foto`. Los nombres de la
++barra de abajo van en píxeles. Prueba: `test-tanda-1642.mjs`.
++
+ ## Tanda 1641 — Meta en una lista, el final de las guías y escribir a pantalla completa
+ 
+ `EN_LA_APP` en js/barra-movil.js (la clase `en-app` al cargar el módulo; el marco también la lleva) separa Meta de Mazos.
+diff --git a/app-nativa/android/app/build.gradle b/app-nativa/android/app/build.gradle
+index 20d25fcd..db75e6eb 100644
+--- a/app-nativa/android/app/build.gradle
++++ b/app-nativa/android/app/build.gradle
+@@ -7,7 +7,7 @@ android {
+         applicationId "es.pokedoc.app"
+         minSdkVersion rootProject.ext.minSdkVersion
+         targetSdkVersion rootProject.ext.targetSdkVersion
+-        versionCode 9
++        versionCode 10
+         versionName "1.0"
+         // Los móviles de verdad y el emulador. Para un APK suelto, más pequeño, solo
+         // el del móvil: ./gradlew assembleDebug -Pabi=arm64-v8a
+diff --git a/css/app-nativa.css b/css/app-nativa.css
+index 217ed555..a37a5409 100644
+--- a/css/app-nativa.css
++++ b/css/app-nativa.css
+@@ -1147,7 +1147,7 @@ html.en-app.mc-set-abierta .mc-album-barra :is(.mc-album-migas, .mc-album-nombre
+ html.en-app.mc-set-abierta .mc-album-nombre { display: flex; justify-content: center; position: static; min-height: 0; padding: 0; }
+ html.en-app.mc-set-abierta .mc-album-logo { display: block; padding: 4px 0 18px; }
+ html.en-app.mc-set-abierta .mc-album-logo.hidden { display: none; }
+-html.en-app.mc-set-abierta .mc-album-logo img { width: auto; max-width: 230px; height: auto; max-height: 82px; filter: drop-shadow(0 4px 14px rgb(0 0 0 / 35%)); }
++html.en-app.mc-set-abierta .mc-album-logo img { width: min(220px, 58vw) !important; max-width: none !important; height: 84px !important; max-height: none !important; object-fit: contain; filter: drop-shadow(0 4px 14px rgb(0 0 0 / 35%)); }
+ html.en-app.mc-set-abierta .mc-album-fondo { position: absolute; z-index: -1; inset: -180px calc(-1 * var(--m)) auto; display: block; height: 380px; -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
+ html.en-app.mc-set-abierta .mc-album-fondo img { top: 50%; left: 50%; width: 620px; max-width: none; height: auto; opacity: 0.6; filter: blur(48px) saturate(1.7); transform: translate(-50%, -30%); }
+ html.en-app.mc-set-abierta .bm-cab-titulo { opacity: 0; transition: opacity 0.18s; }
+@@ -1300,3 +1300,29 @@ html.en-app .editor-header { display: none; }
+ html.en-app .editor-header:has(.editor-aviso-revision:not(.hidden)) { display: block; }
+ html.en-app .editor-header > :is(.editor-back, h1) { display: none; }
+ html.en-app .editor-panel { padding: 0 0 20px; border: 0; background: none; box-shadow: none; }
++
++/* ══ 1642: REMATES ══ */
++html.en-app .app-crear { border-radius: 50%; }
++html.app-inicio .hoy-valor { overflow: visible; }
++/* Una pantalla vacía: un dibujo, no dos. */
++html.en-app .empty-state:has(.mascota, .mascota-3d, [data-mascota])::before { content: none !important; }
++html.en-app main .empty-state { color: var(--text-mid); font-size: 16px; line-height: 1.45; }
++/* Una foto que no llega (sin conexión) no enseña el icono roto ni su texto (app-nativa.js). */
++html.en-app img.app-sin-foto { visibility: hidden; }
++/* El constructor de mazos, sin una caja dentro de otra. */
++html.en-app .cm-panel { padding: 0; border: 0; background: none; box-shadow: none; }
++html.en-app .cm-camino { min-height: 72px; padding: 12px 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: none; box-shadow: none; }
++html.en-app .cm-caminos > .cm-camino:last-child { border-bottom: 0; }
++html.en-app .cm-acciones { background: none; box-shadow: none; }
++/* La letra grande del móvil: lo de una línea sigue en una línea. */
++html.en-app :is(.bm-burbuja, .mc-pestanias) { overflow-x: auto; scrollbar-width: none; }
++/* Los nombres de abajo no crecen con la letra del móvil (se tocaban unos con otros), como en
++   las barras del propio sistema. */
++html.en-app .bm > a { font-size: 12px; }
++html.en-app :is(.mc-estanteria-cabeza, .mc-estanteria-fila) { max-width: 100%; }
++html.en-app .mc-estanteria-cabeza > .seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
++/* Lo que se ve mientras carga Inicio, con la forma de lo que viene: la cifra y las tarjetas. */
++html.en-app .hoy-rejilla:has(> .hoy-esq-ficha) { display: grid; grid-template-columns: 156px 156px 156px; gap: 26px 12px; margin-right: calc(-1 * var(--m)); overflow: hidden; }
++html.en-app .hoy-rejilla > .hoy-esq-valor { grid-column: 1 / -1; width: 190px; height: 64px; min-height: 0; margin-bottom: 92px; border-radius: 14px; }
++html.en-app .hoy-rejilla > .hoy-esq-ficha { width: 156px; height: 190px; min-height: 0; border-radius: 20px; }
++html.en-app .hoy-rejilla > .hoy-esq-ficha:nth-of-type(n + 5) { display: none; }
+diff --git a/js/app-nativa.js b/js/app-nativa.js
+index 4772c29d..8df43252 100644
+--- a/js/app-nativa.js
++++ b/js/app-nativa.js
+@@ -338,6 +338,16 @@ function montarTituloGrande(win) {
+   poner()
+ }
+ 
++// UNA FOTO QUE NO LLEGA (1642): sin conexión salía el icono de imagen rota del navegador, con
++// su texto. Se esconde cuando ya no le quedan respaldos y vuelve si al final carga.
++function montarSinFotosRotas(win) {
++  const doc = win.document
++  const mirar = (img) => { if (img.isConnected && img.complete && !img.naturalWidth && img.getAttribute('src')) img.classList.add('app-sin-foto') }
++  doc.addEventListener('error', (e) => { if (e.target?.tagName === 'IMG') win.setTimeout(mirar, 60, e.target) }, true)
++  doc.addEventListener('load', (e) => { if (e.target?.tagName === 'IMG') e.target.classList.remove('app-sin-foto') }, true)
++  for (const img of doc.images) mirar(img)
++}
++
+ // VIBRAR (1617): un toque ligero al cambiar de pestaña o de parte, y el de
+ // «hecho» cuando algo sale bien (el mismo aviso `pd-exito` que ya da la web
+ // al añadir tu carta 10, acabar un reto o apuntarte a un torneo).
+@@ -629,6 +639,7 @@ export function montarApp({ win = window } = {}) {
+   montarCompartir(win)
+   if (suelta) montarActualizaciones(win)
+   montarSinConexion(win)
++  montarSinFotosRotas(win)
+   montarMovimiento(win)
+   montarDeslizar(win)
+   const candado = tarjetaDe(win)?.marco?.cerrojo
+diff --git a/js/app-pantallas.js b/js/app-pantallas.js
+index e9161f96..a8a1b006 100644
+--- a/js/app-pantallas.js
++++ b/js/app-pantallas.js
+@@ -34,7 +34,7 @@ const ABRE = { codigo: () => Promise.all([import('./app-codigo.js'), import('./h
+ // El nombre que va en la barra donde la web pone de dónde vienes.
+ // Sin prototipo: hay una página que se llama `constructor`, y un objeto normal
+ // contesta con su función (el título ponía «function Object()», 1637).
+-export const NOMBRES = { __proto__: null, buscar: 'Buscar', mensajes: 'Mensajes', avisos: 'Avisos', ajustes: 'Ajustes', guardados: 'Guardados', noticias: 'Noticias', lanzamientos: 'Lanzamientos', novedades: 'Novedades', 'editor-guia': 'Escribir una guía' }
++export const NOMBRES = { __proto__: null, buscar: 'Buscar', mensajes: 'Mensajes', avisos: 'Avisos', ajustes: 'Ajustes', guardados: 'Guardados', noticias: 'Noticias', lanzamientos: 'Lanzamientos', novedades: 'Novedades', 'editor-guia': 'Escribir una guía', constructor: 'Tu mazo' }
+ 
+ // Se puede pulsar de verdad: ni escondido por la página (sin permiso) ni apagado.
+ function sirve(el) {
+diff --git a/normas/interfaz.md b/normas/interfaz.md
+index 444fb9ea..3920c540 100644
+--- a/normas/interfaz.md
++++ b/normas/interfaz.md
+@@ -730,3 +730,6 @@
+   (23, 1641) En la app, Jugar tiene cuatro partes (Torneos, Meta, Mazos, Partidas): js/barra-movil.js cambia ahí
+   `HERMANAS` y los enlaces. Una página que se elige con varias filas de botones lleva en la app una línea de menús
+   (`.app-menus`, mira `montarMeta`): el menú PULSA el botón de la página.
++  (24, 1642) UNA PANTALLA DE LA APP SE MIRA CUATRO VECES antes de darla por buena: oscuro, claro, con la letra del
++  móvil a 21 px (nada se sale ni se toca) y vacía (un dibujo, una frase, un botón). Una foto que no llega se esconde
++  sola (`app-sin-foto`): no hace falta un `onerror` para tapar el icono roto.
 -- 
 2.43.0
 
