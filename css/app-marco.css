@@ -90,3 +90,8 @@ html, body { height: 100%; margin: 0; overflow: hidden; background: var(--fondo)
   @keyframes en-abre { from { opacity: 0; transform: translate(-50%, -30%) rotate(0deg) scale(0.86); } }
 }
 @media (prefers-reduced-motion: reduce) { .en { animation: none; } }
+
+/* La línea de arriba mientras llega una parte por primera vez (1643). */
+#escenario::after { position: absolute; z-index: 60; top: 0; left: 0; width: 38%; height: 3px; border-radius: 3px; background: #7db8e3; content: ''; opacity: 0; transform: translateX(-100%); pointer-events: none; }
+#escenario.trae::after { opacity: 1; animation: marco-trae 0.9s ease-in-out infinite; }
+@keyframes marco-trae { to { transform: translateX(265%); } }

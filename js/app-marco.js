@@ -68,6 +68,8 @@ export class Marco {
     this.reiniciarAlAbrir = false
     this.escribio = Number(win.localStorage?.getItem?.('pd-app-escribio')) || 0
     this.poca = (win.navigator.deviceMemory || 4) <= 2
+    // Cuántas partes se guardan vivas (1643: eran 4 y 9): son cinco secciones con cuatro partes.
+    this.tope = this.poca ? 6 : 15
   }
 
   // ── Las tarjetas ──
@@ -78,7 +80,7 @@ export class Marco {
     const f = this.doc.createElement('iframe')
     f.setAttribute('allow', 'camera; clipboard-write; fullscreen; autoplay')
     // `de`: la sección a la que pertenece, la que se marca en su barra.
-    const t = { id: ++cuantas, el, f, url, de, marco: this, preparada, visible: false, lista: false, sucia: false, historial: [], nacida: Date.now(), alEstarLista: [], cargas: 0 }
+    const t = { id: ++cuantas, el, f, url, de, marco: this, preparada, visible: false, lista: false, sucia: false, historial: [], nacida: Date.now(), vistaEn: 0, alEstarLista: [], cargas: 0 }
     f.__tj = t
     f.title = 'PokeDoc'
     f.src = url
@@ -97,6 +99,23 @@ export class Marco {
     this.win.clearTimeout(t.tope)
     t.el.classList.add('lista')
     for (const f of t.alEstarLista.splice(0)) f()
+  }
+  // «Llena» (1643) es más que «lista»: ha pintado y ya no quedan huecos grises a la vista.
+  estaLlena(t) {
+    if (t.llena) return true
+    if (!t.lista) return false
+    try {
+      const d = t.f.contentDocument
+      const m = d.querySelector('main')
+      const alto = this.win.innerHeight || 800
+      const hueco = [...d.querySelectorAll('main .skeleton, main [aria-busy="true"]')].some((x) => { const r = x.getBoundingClientRect(); return r.height > 6 && r.width > 6 && r.top < alto && r.bottom > 0 })
+      t.llena = Boolean(m) && !hueco && m.innerText.trim().length > 20
+    } catch { t.llena = true }
+    return t.llena
+  }
+  async cuandoLlena(t, tope) {
+    const fin = Date.now() + tope
+    while (!t.quitada && !this.estaLlena(t) && Date.now() < fin) await new Promise((ok) => this.win.setTimeout(ok, 40))
   }
   cuandoLista(t) { return t.lista ? Promise.resolve() : new Promise((ok) => t.alEstarLista.push(ok)) }
   quitar(t) {
@@ -127,6 +146,8 @@ export class Marco {
     t.el.classList.remove('ve')
     if (!t.visible) return
     t.visible = false
+    t.desmarcar?.()
+    t.desmarcar = null
     this.avisar(t, 'visibilitychange')
     // Al rato se duerme como una página en la caché de «atrás» (vivo.js cierra ahí su
     // conexión en directo): seis secciones no son seis conexiones.
@@ -232,13 +253,47 @@ export class Marco {
     if (t === antes) return
     this.orden()
     this.enseñar(t)
-    // La de antes se queda debajo hasta que la nueva haya pintado: nada de fogonazos.
-    void this.cuandoLista(t).then(() => { if (antes && this.tarjeta !== antes) { this.esconder(antes); if (antes.sobra) this.quitar(antes) } })
+    const fuera = () => { if (antes && this.tarjeta !== antes) { this.esconder(antes); if (antes.sobra) this.quitar(antes) } }
+    if (!antes || this.estaLlena(t)) return fuera()
+    // LA PRIMERA VEZ (1643): se enseñaba la nueva vacía y se rellenaba a la vista (PINGU:
+    // «como que te la traes; queda feo»). Ahora la de antes sigue ahí, con la parte tocada ya
+    // marcada, y la nueva aparece hecha. Si tarda, una línea arriba lo dice.
+    this.marcarYa(antes, t.url)
+    t.el.style.opacity = '0'
+    t.el.style.pointerEvents = 'none'
+    const linea = this.win.setTimeout(() => this.escenario.classList.add('trae'), 260)
+    void this.cuandoLlena(t, 1800).then(async () => {
+      this.win.clearTimeout(linea)
+      this.escenario.classList.remove('trae')
+      t.el.style.opacity = t.el.style.pointerEvents = ''
+      if (this.tarjeta === t && !this.quieto && t.el.animate) await t.el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: 'ease-out' }).finished.catch(() => {})
+      fuera()
+    })
+  }
+  // La sección y la parte tocadas se marcan al momento en la página que se deja; al esconderla
+  // vuelve a lo suyo, que sigue viva y se verá otra vez.
+  marcarYa(antes, url) {
+    try {
+      const d = antes.f.contentDocument
+      const clave = claveDePagina(url, this.win.location.origin)
+      const cambios = []
+      for (const [sel, casa] of [['.bm-burbuja > a, .mc-pestanias > :is(a, button)', (a) => a.tagName === 'A' && cubrePagina(a.getAttribute('href'), clave)], ['.bm > a', (a) => nombreDe(a) === this.activa]]) {
+        const L = [...d.querySelectorAll(sel)]
+        if (!L.some(casa)) continue
+        for (const a of L) {
+          const si = casa(a)
+          cambios.push([a, a.getAttribute('aria-current'), a.classList.contains('activa')])
+          if (si) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current')
+          a.classList.toggle('activa', si && a.classList.contains('mc-pestania'))
+        }
+      }
+      antes.desmarcar = () => { for (const [a, c, act] of cambios) { if (c) a.setAttribute('aria-current', c); else a.removeAttribute('aria-current'); a.classList.toggle('activa', act) } }
+    } catch {}
   }
   // Las partes que se guardan vivas, con un tope: las que hace más que no se ven, fuera.
   recortar() {
     const vivas = [...this.pestanas.values()].flatMap((p) => [...p.raices].map(([k, t]) => ({ p, k, t })))
-    let sobran = vivas.length - (this.poca ? 4 : 9)
+    let sobran = vivas.length - this.tope
     for (const { p, k, t } of vivas.sort((a, b) => a.t.vistaEn - b.t.vistaEn || a.t.id - b.t.id)) {
       if (sobran <= 0) break
       if (t === p.raiz || t.visible) continue
@@ -403,11 +458,15 @@ export class Marco {
   }
   // Las demás secciones, por detrás y de una en una, con el móvil quieto: así la
   // primera vez que se tocan también están.
+  //
+  // Y desde la 1643, todas las PARTES (Eventos, Cursos, Mazos…), no solo la primera de cada
+  // sección: primero las de donde estás.
   async preparar() {
     const orden = ['Colección', 'Comunidad', 'Aprender', 'Jugar', 'Inicio'].slice(0, this.poca ? 3 : 5)
     const deAhora = this.destinos
+    await this.prepararPartes(this.activa)
     for (const nombre of orden) {
-      await this.reposo()
+      await this.reposo(500)
       if (this.destinos !== deAhora) return
       const destino = deAhora?.get(nombre)
       const p = this.pestana(nombre)
@@ -415,9 +474,28 @@ export class Marco {
       p.raiz = this.crear(destino, { preparada: true, conEspera: false, de: nombre })
       p.raices.set(claveDeParte(destino), p.raiz)
       this.orden()
-      await this.cuandoLista(p.raiz)
+      await this.cuandoLlena(p.raiz, 3000)
     }
     this.preparadas = true
+    for (const nombre of [this.activa, ...orden]) if (this.destinos === deAhora) await this.prepararPartes(nombre)
+  }
+  async prepararPartes(nombre) {
+    const s = this.secciones.find((x) => x.nombre === nombre)
+    if (!s || !this.pestana(nombre).raiz) return
+    for (const e of s.enlaces) {
+      const clave = claveDeParte(e.href)
+      if (SIN_BURBUJA.includes(claveDePagina(e.href)) || claveDePagina(e.href) === 'index') continue
+      const p = this.pestana(nombre)
+      if (p.raices.has(clave)) continue
+      await this.reposo(500)
+      if ([...this.pestanas.values()].reduce((n, x) => n + x.raices.size, 0) >= this.tope) return
+      if (p.raices.has(clave)) continue
+      const t = this.crear(e.href, { preparada: true, conEspera: false, de: nombre })
+      t.vistaEn = 0
+      p.raices.set(clave, t)
+      this.orden()
+      await this.cuandoLlena(t, 3000)
+    }
   }
   async reposo(ms = 900) {
     do { await new Promise((ok) => this.win.setTimeout(ok, 300)) } while (Date.now() - this.ultimoToque < ms || this.escenario.querySelector('.mueve'))

@@ -90,5 +90,5 @@ export function montarDeslizar(win = window) {
     const L = partes()
     const i = enCual(L)
     marco.prepararVecinas([L[i + 1], L[i - 1]].filter((a) => a?.tagName === 'A').map((a) => a.getAttribute('href')))
-  }, 2600)
+  }, 1200)
 }

@@ -55247,6 +55247,13 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1643 — Las partes no se ven llegar, la burbuja con iconos y «Para hoy» sin relleno
+
+`irA` en js/app-marco.js: con una tarjeta nueva, opacidad 0 encima de la de antes hasta `cuandoLlena` (tope 1,8 s) y
+fundido de 150 ms; `marcarYa` mueve las marcas de la barra y la burbuja en la que se deja, y `esconder` las devuelve.
+`prepararPartes` crea las demás partes de cada sección (tope 15 vivas, 6 con 2 GB o menos). Medido con la CPU a un cuarto:
+las 15, listas a los 12 s. Prueba: `test-tanda-1643.mjs`.
+
 ## Tanda 1642 — Remates de la app: letra grande, pantallas vacías y sin conexión
 
 `montarSinFotosRotas` (js/app-nativa.js) escucha `error` y `load` en captura y pone o quita `app-sin-foto`. Los nombres de la

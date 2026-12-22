@@ -4,6 +4,18 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-23 (880) — PINGU-Claude (1643 — Las partes no se ven llegar, la burbuja con iconos y «Para hoy» sin relleno)
+
+**Hecho (solo en la app; la web, igual)**, por lo que dijo PINGU al probar el APK 10. (1) Pasar de Foro a Eventos la primera
+vez ya no enseña la página cargando: la de antes se queda, con la parte tocada marcada, hasta que la nueva está hecha; y
+todas las partes se preparan solas por detrás al abrir la app. (2) La burbuja vuelve a llevar iconos, con el nombre debajo.
+(3) «Para hoy», sin Pokémon de relleno: los retos los primeros, con su anillo y «Jugar» (al acabarlos bajan), y tres fichas
+pequeñas: la copa del torneo («Ninguno a la vista» si no hay), el logo del set que viene con su día y el foro.
+
+**Ficheros**: js/app-marco.js, js/app-inicio.js, js/app-deslizar.js, css/app-marco.css, css/app-nativa.css.
+
+**En curso**: propuesta nueva enseñada a PINGU.
+
 ## 2026-12-23 (879) — PINGU-Claude (1642 — Remates de la app: letra grande, pantallas vacías y sin conexión)
 
 **Hecho (solo en la app; la web, igual)**: remates de «Pulir la app». Con la letra grande del móvil nada se sale ni se toca;

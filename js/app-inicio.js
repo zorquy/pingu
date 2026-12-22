@@ -1,13 +1,8 @@
-// INICIO EN LA APP (1632; rehecho en la 1640): pantalla y media. Lo que vale tu colección, lo
-// de hoy en tarjetas con dibujo, las que más suben y tres temas del foro. Lo demás de la
+// INICIO EN LA APP (1632; rehecho en la 1640 y la 1643): pantalla y media. Lo que vale tu
+// colección, lo de hoy en fichas, las que más suben y tres temas del foro. Lo demás de la
 // portada (guías, actividad, noticias) tiene su sección a un toque.
 import { getSession } from './app.js'
-import { artePokemonHtml } from './arte-pokemon.js'
 import { escapeHtml } from './html.js'
-
-// Un Pokémon para cada cosa: se reconoce la tarjeta sin leerla.
-const DEX = { '/retos': 65, '/torneo': 448, '/torneos': 448, '/lanzamientos': 1007, '/foro': 441, '/tema': 441, '/noticias': 479, '/evento': 133, '/eventos': 133 }
-export const dexDe = (ruta) => DEX[String(ruta || '').replace(/\.html$/, '').replace(/^(\/[a-z]+).*/, '$1')] || 25
 
 export async function montarInicio(win) {
   const doc = win.document
@@ -45,7 +40,7 @@ export async function montarInicio(win) {
     const reciente = cuando ? Date.now() - Date.parse(cuando) < 2 * 864e5 : /hace \d+ (?:min|h|hora)|ahora|ayer/i.test(caja.textContent)
     const titulo = (caja.querySelector('h2 a, h3, .pb-not-titulo, .noticia-titulo, b, strong') || a).textContent.trim()
     if (!reciente || !titulo) return
-    rejilla.insertAdjacentHTML('beforeend', `<a class="hoy-ficha app-hoy-noticia hoy-sec-noticias" href="${escapeHtml(a.getAttribute('href'))}" data-dex="/noticias"><b>${escapeHtml(titulo)}</b><span>Noticia</span></a>`)
+    rejilla.insertAdjacentHTML('beforeend', `<a class="hoy-ficha app-hoy-noticia hoy-sec-noticias" href="${escapeHtml(a.getAttribute('href'))}"><b>${escapeHtml(titulo)}</b><span>Noticia</span></a>`)
   }
 
   const vestir = () => {
@@ -56,11 +51,12 @@ export async function montarInicio(win) {
     const fichas = [...rejilla.querySelectorAll(':scope > .hoy-ficha')]
     if (!fichas.length) return
     if (!rejilla.querySelector('.app-hoy-titulo')) fichas[0].insertAdjacentHTML('beforebegin', '<h2 class="app-hoy-titulo">Para hoy</h2>')
-    let tira = rejilla.querySelector('.app-hoy-tira')
-    if (!tira) { tira = doc.createElement('div'); tira.className = 'app-hoy-tira'; rejilla.querySelector('.app-hoy-titulo').after(tira) }
-    // Un repintado de hoy.js deja fichas nuevas fuera: las de antes se van.
-    tira.replaceChildren(...fichas.sort((a, b) => a.classList.contains('hoy-hecho') - b.classList.contains('hoy-hecho')))
-    for (const f of fichas) if (!f.querySelector('.app-hoy-arte')) f.insertAdjacentHTML('afterbegin', artePokemonHtml(dexDe(f.dataset.dex || f.getAttribute('href')), 'app-hoy-arte'))
+    let caja = rejilla.querySelector('.app-hoy')
+    if (!caja) { caja = doc.createElement('div'); caja.className = 'app-hoy'; rejilla.querySelector('.app-hoy-titulo').after(caja) }
+    // Un repintado de hoy.js deja fichas nuevas fuera: las de antes se van. Los retos, los
+    // primeros mientras quede alguno (el CSS los baja al acabarlos).
+    caja.replaceChildren(...fichas.sort((x, y) => y.classList.contains('hoy-retos') - x.classList.contains('hoy-retos')))
+    for (const f of fichas) f.classList.toggle('app-hoy-set', Boolean(f.querySelector('.hoy-ficha-logo')))
   }
   win.addEventListener('storage', (e) => { if (e.key === 'pd-app-suben') suben() })
   let toca = false

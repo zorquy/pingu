@@ -717,15 +717,14 @@
   una pantalla nueva que use las variables ya sale bien, y una con píxeles a mano, no. Una fila que llega al borde
   se sale con `calc(-1 * var(--e-xl))`. Un texto se escribe bien en el HTML y es el CSS de la web quien lo pone en
   mayúsculas. El título de un bloque no lleva icono, y «Ver todas» es el «›» de su línea entera. La burbuja lleva
-  NOMBRES, cuatro como mucho; Inicio no lleva, y lo que no cabe se abre encima (`SIN_BURBUJA` en js/barra-movil.js).
+  ICONO Y NOMBRE debajo (PINGU, 1643: sin iconos «le quita facilidad de navegación»), cuatro partes como mucho; Inicio no lleva, y lo que no cabe se abre encima (`SIN_BURBUJA` en js/barra-movil.js).
   (19, 1638) Entre las partes de una sección se desliza (js/app-deslizar.js): lo que tenga su propio gesto de lado y
   no sea una fila que rueda lleva `data-sin-deslizar`.
   (20, 1639) UNA FICHA POR CARTA en la app: la hoja de Mi colección (js/app-ficha.js le MUDA los botones al pie y
   le trae los ataques y las otras versiones de js/carta-otras.js) y /carta, que se ven igual. Lo nuevo de una
   carta va en las dos. Fuera de Mi colección, tocar una carta la abre encima (`abrirCartaDeEnlace` contesta false).
   (21, 1640) INICIO EN LA APP es pantalla y media: la cifra, «Para hoy», las que suben y tres temas (js/app-inicio.js).
-  Lo nuevo de la portada de la web NO sale solo ahí: o es una tarjeta de «Para hoy» (una `.hoy-ficha`, con su Pokémon
-  en `DEX`) o se queda en su sección. (22, 1640) Una fila se desliza para hacer algo (js/app-filas.js) solo donde no
+  Lo nuevo de la portada de la web NO sale solo ahí: o es una tarjeta de «Para hoy» (una `.hoy-ficha`) o se queda en su sección. (22, 1640) Una fila se desliza para hacer algo (js/app-filas.js) solo donde no
   hay partes entre las que deslizar.
   (23, 1641) En la app, Jugar tiene cuatro partes (Torneos, Meta, Mazos, Partidas): js/barra-movil.js cambia ahí
   `HERMANAS` y los enlaces. Una página que se elige con varias filas de botones lleva en la app una línea de menús
@@ -733,3 +732,8 @@
   (24, 1642) UNA PANTALLA DE LA APP SE MIRA CUATRO VECES antes de darla por buena: oscuro, claro, con la letra del
   móvil a 21 px (nada se sale ni se toca) y vacía (un dibujo, una frase, un botón). Una foto que no llega se esconde
   sola (`app-sin-foto`): no hace falta un `onerror` para tapar el icono roto.
+  (25, 1643) UN DIBUJO DICE DE QUÉ ES LA COSA, no adorna: PINGU quitó de «Para hoy» los Pokémon sueltos («bastante
+  genérico»). El logo del set, la copa, el anillo de los retos; un Pokémon, solo si ES de lo que se habla. (26, 1643)
+  UNA PARTE NUEVA NO SE VE LLEGAR: el marco deja la de antes hasta que la nueva está «llena» (`estaLlena`: sin
+  `.skeleton` ni `aria-busy` a la vista en `main`). Una página que deje un esqueleto puesto para siempre tarda 1,8 s
+  en salir: el esqueleto se quita también cuando no hay nada o falla.
