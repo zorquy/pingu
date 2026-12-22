@@ -201,6 +201,22 @@ function montarTituloGrande(win) {
       inner.append(mini)
     }
   }
+  // La cabecera de detalle la pone barra-movil.js cuando le toca (puede ser
+  // después): si llega, el título grande sobra (Cartas lleva «‹ Colección»).
+  if (grande && 'MutationObserver' in win) {
+    const quitar = () => {
+      if (!raiz.classList.contains('con-cabecera-detalle')) return false
+      grande?.remove()
+      doc.querySelector('.app-titulo-mini')?.remove()
+      grande = null
+      return true
+    }
+    if (!quitar()) {
+      const ob = new win.MutationObserver(() => { if (quitar()) ob.disconnect() })
+      ob.observe(raiz, { attributes: true, attributeFilter: ['class'] })
+      win.setTimeout(() => ob.disconnect(), 10000)
+    }
+  }
   const umbral = () => (grande ? grande.offsetTop + grande.offsetHeight - 70 : 4)
   const poner = () => raiz.classList.toggle('app-barra-llena', win.scrollY > umbral())
   win.addEventListener('scroll', poner, { passive: true })
@@ -217,6 +233,27 @@ function montarVibracion(win) {
     if (e.target.closest?.('.bm > a, .bm-burbuja-item, .mc-pestania, [role="tab"]')) h.impact?.({ style: 'LIGHT' }).catch?.(() => {})
   }, true)
   win.addEventListener('pd-exito', () => h.notification?.({ type: 'SUCCESS' }).catch?.(() => {}))
+  // La web ya vibra con navigator.vibrate en muchos sitios (mantener pulsada
+  // una carta, acertar o fallar un reto, los efectos), pero el iPhone no lo
+  // hace nunca y Android lo hace a lo bruto: en la app, cada vibración pasa a
+  // la del sistema. Un toque corto es ligero; uno más largo, medio; un patrón
+  // (varios golpes, como el de fallar), el de error.
+  try {
+    Object.defineProperty(win.navigator, 'vibrate', { configurable: true, value: (patron) => { vibrarComo(h, patron); return true } })
+  } catch {}
+}
+
+export function estiloDeVibracion(patron) {
+  if (Array.isArray(patron)) return patron.length > 1 ? { notification: 'ERROR' } : estiloDeVibracion(patron[0])
+  const ms = Number(patron) || 0
+  if (ms <= 0) return null
+  return { impact: ms <= 15 ? 'LIGHT' : ms <= 30 ? 'MEDIUM' : 'HEAVY' }
+}
+function vibrarComo(h, patron) {
+  const e = estiloDeVibracion(patron)
+  if (!e) return
+  const p = e.notification ? h.notification?.({ type: e.notification }) : h.impact?.({ style: e.impact })
+  p?.catch?.(() => {})
 }
 
 // COMPARTIR Y GUARDAR (1617): dentro de una app, ni `navigator.share` ni

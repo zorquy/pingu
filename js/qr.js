@@ -91,8 +91,14 @@ function palabras(bytes, ver) {
   return fuera
 }
 
+// Un QR se escanea con OTRO móvil: siempre con la dirección de la web. En la
+// app del iPhone (1618) la página es capacitor://pokedoc.es, que fuera no abre.
+export function textoParaQR(texto) {
+  return String(texto).replace(/^capacitor:\/\/pokedoc\.es/, 'https://pokedoc.es')
+}
+
 export function matrizQR(texto, mascara = null) {
-  const bytes = utf8(texto)
+  const bytes = utf8(textoParaQR(texto))
   const ver = versionPara(bytes.length)
   const n = ver * 4 + 17
   const m = Array.from({ length: n }, () => new Array(n).fill(false))

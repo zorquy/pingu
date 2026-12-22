@@ -55247,6 +55247,17 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1619 — Vibración del sistema y arreglos del modo app
+
+- **js/app-nativa.js**: `navigator.vibrate` redefinido en `montarVibracion` →
+  `estiloDeVibracion(patron)` (`{impact: LIGHT|MEDIUM|HEAVY}` por ms, `{notification: ERROR}`
+  si es un patrón de varios) → Haptics. `montarTituloGrande` quita `.app-titulo` y
+  `.app-titulo-mini` si luego llega `con-cabecera-detalle` (MutationObserver 10 s).
+- **js/qr.js**: `textoParaQR(texto)` (capacitor://pokedoc.es → https://pokedoc.es) dentro de
+  `matrizQR`.
+- **css/app-nativa.css**: `.mc-pestanias` de cristal con `view-transition-name:
+  app-isla-coleccion`.
+
 ## Tanda 1618 — La web dentro de la app (y actualizaciones solas)
 
 - **Empaquetado** `app-nativa/empaquetar.mjs` (`npm run apk` lo corre antes): copia a `www/`

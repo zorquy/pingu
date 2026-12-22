@@ -4,6 +4,21 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-23 (857) — PINGU-Claude (1619 — Vibración del sistema, QR con la web, Cartas e isla de Colección en modo app)
+
+**Hecho**: (1) dentro de la app, `navigator.vibrate` (que la web ya usa al mantener pulsada una
+carta, al acertar o fallar un reto, en los efectos) pasa a la vibración del sistema
+(`estiloDeVibracion`: ≤15 ms ligera, ≤30 media, más fuerte; un patrón = error): ahora vibra
+también en el iPhone; (2) `js/qr.js` `textoParaQR`: un QR nunca lleva capacitor://pokedoc.es (la
+página en la app del iPhone), siempre https://pokedoc.es; (3) en Cartas salían a la vez la
+cabecera de detalle y el título grande: si barra-movil.js pone `con-cabecera-detalle` después,
+el título grande se quita; (4) la isla de Mi colección (`.mc-pestanias`) también de cristal.
+
+**Ficheros**: js/app-nativa.js, js/qr.js, css/app-nativa.css, SCHEMA.md. Pruebas: 1618 (con
+`estiloDeVibracion`), 1617, 1616 en verde.
+
+**Pendiente**: lo de la 1618 (iOS sin compilar, nada probado en móvil, Turnstile en iOS).
+
 ## 2026-12-22 (856) — PINGU-Claude (1618 — La web va DENTRO de la app)
 
 **Hecho**: PINGU pilló que la 1617 seguía abriendo pokedoc.es por internet y pidió la C de

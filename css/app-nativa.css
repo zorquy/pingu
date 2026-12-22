@@ -143,6 +143,15 @@ html.en-app .bm-burbuja {
   backdrop-filter: blur(22px) saturate(1.7);
   box-shadow: 0 10px 30px rgb(0 0 0 / 35%), inset 0 0 0 0.5px color-mix(in srgb, var(--text) 18%, transparent);
 }
+/* La isla propia de Mi colección (Panel, Cartas, Deseos, Buscar), igual. */
+html.en-app .mc-pestanias {
+  view-transition-name: app-isla-coleccion;
+  border: 0;
+  background: color-mix(in srgb, var(--white) 70%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(1.7);
+  backdrop-filter: blur(22px) saturate(1.7);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 35%), inset 0 0 0 0.5px color-mix(in srgb, var(--text) 18%, transparent);
+}
 html.en-app.bm-escondidas .bm-burbuja {
   opacity: 0;
   transform: translateY(24px) scale(0.85);
