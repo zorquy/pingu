@@ -9,12 +9,21 @@ import { diapoHtml, tiraHtml } from './diapos.js'
 import { rutaDeCarta } from '../carta-ruta.js'
 import { cadenaDeEscaneo, atributosDeEscaneo } from '../escaneo-carta.js'
 import { especiesPorNombres, especiePorDex, POKEMON_POR_DEX } from '../pokedex-especies.js'
-import { urlDeSprite, atributosDeRespaldo } from '../torneos/sprites-pokemon.js'
+import { urlDeSprite, atributosDeRespaldo, SALTO_DE_RESPALDO } from '../torneos/sprites-pokemon.js'
 import { nombreDeSet, nombreDeCarta } from '../catalogo-series.js'
 // Un reexport no es un import (624): se importa para usarlo aquí.
 import { LETRA_DE_TIPO, NOMBRE_DE_LETRA, simboloDeTipoHtml } from './energias.js'
 import { claveEnLaHoja, tituloEnLaHoja } from './hoja-filtros.js'
 import { tipoDeEspecie } from '../tipos-de-especie.js'
+
+// En la app (1650) los que tienes salen con su dibujo grande, no con el icono: la rejilla va
+// de tres en tres y el icono, a ese tamaño, enseña los píxeles. Sin red, el icono de siempre.
+const ARTE = ['https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master', 'https://raw.githubusercontent.com/PokeAPI/sprites/master'].map((x) => `${x}/sprites/pokemon/other/official-artwork`)
+const enLaApp = () => Boolean(globalThis.document?.documentElement?.classList.contains('en-app'))
+function dibujoDeFila(f, sprite) {
+  if (enLaApp() && f.tengo) return `<img src="${ARTE[0]}/${f.dex}.png" alt="" width="240" height="240" loading="lazy" decoding="async" data-respaldos="${ARTE[1]}/${f.dex}.png${sprite ? ` ${escapeHtml(sprite)}` : ''}" onerror="${SALTO_DE_RESPALDO}" />`
+  return sprite ? `<img src="${escapeHtml(sprite)}" alt="" width="68" height="56" loading="lazy" decoding="async"${atributosDeRespaldo(sprite)} />` : ''
+}
 
 const nombreDe = (c) => nombreDeCarta(c) || 'Carta'
 
@@ -98,9 +107,7 @@ function filaHtml(f) {
     <button type="button" class="pdx-especie${f.tengo ? ' tengo' : ''}${completo ? ' completo' : ''}${f.tipo ? ` tipo-${f.tipo}` : ''}" data-dex="${f.dex}" aria-label="${escapeHtml(etiqueta)}" title="${escapeHtml(f.nombre)}">
       ${simbolo && nombreDeTipo ? `<img class="pdx-energia" src="/assets/energias-redondas/${simbolo}.svg" alt="" title="${escapeHtml(nombreDeTipo)}" width="16" height="16" />` : ''}
       <span class="pdx-num">#${String(f.dex).padStart(3, '0')}</span>
-      <span class="pdx-sprite">${
-        sprite ? `<img src="${escapeHtml(sprite)}" alt="" width="68" height="56" loading="lazy" decoding="async"${atributosDeRespaldo(sprite)} />` : ''
-      }</span>
+      <span class="pdx-sprite">${dibujoDeFila(f, sprite)}</span>
       <span class="pdx-nombre">${f.tengo ? escapeHtml(f.nombre) : `<span class="pdx-nombre-oculto">???</span><span class="pdx-nombre-sombra">${escapeHtml(f.nombre)}</span>`}</span>
       <span class="pdx-cuenta">${!f.tengo ? 'te falta' : f.total ? `${f.tengo} de ${f.total}` : `${f.tengo} ${f.tengo === 1 ? 'carta' : 'cartas'}`}</span>
       ${f.total && f.tengo ? `<span class="mc-barra" role="presentation"><i style="--ancho:${pct}%"></i></span>` : ''}
@@ -348,7 +355,7 @@ export function especieHtml({ dex, cartas, tuyas, sinCatalogo = false, grupos = 
     ${migasHtml([{ texto: 'Pokédex', id: 'pdxVolver' }])}
     <div class="pdx-cabecera">
       <span class="pdx-sprite pdx-sprite-grande">${
-        sprite ? `<img src="${escapeHtml(sprite)}" alt="" width="64" height="56"${atributosDeRespaldo(sprite)} />` : ''
+        enLaApp() ? dibujoDeFila({ dex, tengo: 1 }, sprite) : sprite ? `<img src="${escapeHtml(sprite)}" alt="" width="64" height="56"${atributosDeRespaldo(sprite)} />` : ''
       }</span>
       <div>
         <h3>${escapeHtml(nombre)}</h3>

@@ -37,6 +37,8 @@ const ABRE = { codigo: () => Promise.all([import('./app-codigo.js'), import('./h
 // contesta con su función (el título ponía «function Object()», 1637).
 export const NOMBRES = { __proto__: null, buscar: 'Buscar', mensajes: 'Mensajes', avisos: 'Avisos', ajustes: 'Ajustes', guardados: 'Guardados', noticias: 'Noticias', lanzamientos: 'Lanzamientos', novedades: 'Novedades', 'editor-guia': 'Escribir una guía', constructor: 'Tu mazo' }
 
+const VISTAS_DEL_PANEL = { __proto__: null, estadisticas: 'Estadísticas', movimientos: 'Movimientos', ranking: 'Las que más valen', anadidas: 'Añadidas' }
+
 // Se puede pulsar de verdad: ni escondido por la página (sin permiso) ni apagado.
 function sirve(el) {
   return Boolean(el) && !el.closest('[hidden], .hidden') && !el.disabled
@@ -152,13 +154,16 @@ export function montarPantalla(win) {
     o.click()
   }, true)
 
+  // Las vistas del Panel, como pantallas suyas (1651): lo que enseñan es solo tuyo.
+  const vista = clave === 'mi-coleccion' ? VISTAS_DEL_PANEL[raiz.dataset.parte] : ''
+  if (vista) raiz.classList.add('app-vista', 'app-sin-compartir')
   // El nombre de la pantalla en la cabecera de detalle.
   const cab = () => doc.querySelector('.bm-cab-titulo')
   const nombrar = () => {
     const c = cab()
     if (!c) return
     const h1 = [...doc.querySelectorAll('main h1')].map((h) => h.textContent.replace(/\s+/g, ' ').trim()).find(Boolean)
-    const n = NOMBRES[clave] || (clave === 'foro' || clave === 'usuario' ? h1 : raiz.classList.contains('mc-set-abierta') ? doc.getElementById('mcAlbumTitulo')?.textContent.trim() : '')
+    const n = NOMBRES[clave] || vista || (clave === 'foro' || clave === 'usuario' ? h1 : raiz.classList.contains('mc-set-abierta') ? doc.getElementById('mcAlbumTitulo')?.textContent.trim() : '')
     if (!n && c.dataset.nombre && !NOMBRES[clave]) { delete c.dataset.nombre; c.classList.remove('app-nombrada') }
     if (n && c.dataset.nombre !== n) { c.dataset.nombre = n; c.classList.add('app-nombrada') }
     // «Compartir» unos ajustes o tus mensajes no es nada.
@@ -187,6 +192,7 @@ export function montarPantalla(win) {
   if (clave === 'torneo') import('./app-vistas.js').then((m) => m.montarTorneo(win)).catch(() => {})
   if (['perfil', 'usuario'].includes(clave)) { ponerClase(raiz, 'app-de-otro', clave === 'usuario'); import('./app-vistas.js').then((m) => m.montarPartesDelPerfil(win)).catch(() => {}) }
   if (clave === 'mi-coleccion') import('./app-vistas.js').then((m) => m.montarCruces(win)).catch(() => {})
+  if (doc.getElementById('mcPdxMandos')) import('./app-tocar.js').then((m) => m.montarDex(win)).catch(() => {})
   if (clave === 'guia' || clave === 'noticia') montarGuia(win)
   if (clave === 'meta') montarMeta(win)
   if (clave === 'buscar') { raiz.classList.add('app-busca'); const c = doc.getElementById('searchInput'); if (c && !c.value) c.focus() }

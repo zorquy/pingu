@@ -55247,6 +55247,14 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1650 — App: editar una copia, filtros y Pokédex, tocando
+
+`js/app-tocar.js`: `montarCopia(win, hoja)` (desde js/app-ficha.js) pinta `.app-copia` en `#mcEdCopiaBloque` con un borrador
+de los campos de la página (`CAMPOS`) y, al «Listo», los rellena y lanza un solo `change` en `#mcEdGradeoNota`.
+`haCambiado` y `faltaLaNota`, puras. `montarDex(win)`: la cabecera `.app-dex-cab` de `#mcPdxMandos` y las sombras vistas en
+`localStorage['pd-dex-sombras']`. El dibujo grande de los que tienes, en `dibujoDeFila` (js/mi-coleccion/pokedex.js).
+Prueba: `test-tanda-1650.mjs`. Sin SQL.
+
 ## Tanda 1649 — Escribir en blanco, cifras tranquilas y la barra con dos toques
 
 `js/app-escribir.js` (`montarEscribir`, lo carga `js/app-pantallas.js` en /editor-guia): `.app-esc` con la portada, un

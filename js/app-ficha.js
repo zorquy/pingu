@@ -74,6 +74,8 @@ function montarHoja(win, hoja) {
   $('mcEditorForm')?.append(pie)
 
   montarAcciones(win, hoja, (fila) => $('mcEdPrecioBloque')?.after(fila))
+  // Tu copia se edita tocando (1650).
+  import('./app-tocar.js').then((m) => m.montarCopia(win, hoja)).catch(() => {})
 
   const mas = doc.createElement('div')
   mas.className = 'app-ficha-mas'

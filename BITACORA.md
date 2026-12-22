@@ -4,6 +4,20 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-23 (887) — PINGU-Claude (1650 — App: editar una copia, filtros y Pokédex, tocando)
+
+**Hecho (solo en la app; la web, igual)**, de la propuesta «Tocar en vez de rellenar». **Editar una copia** se toca:
+banderas, el color del estado, píldoras para la versión y el gradeo, y más y menos para las copias. Se guarda al darle a
+«Listo»; si sales sin él, no cambia nada y lo dice. **Los filtros** son tejas con su icono, las energías redondas y las
+rarezas con su símbolo: la misma hoja en una expansión, en Buscar, en la Pokédex y en el Mercado. **La Pokédex** va de tres
+en tres: en color los que tienes, en sombra los que te faltan, y tu región arriba con su anillo. Al conseguir el primero de
+una especie, su sombra se enciende. **De paso**: el velo de la ficha tapaba la hoja de tu copia y se veía apagada.
+
+**Ficheros**: js/app-tocar.js (nuevo), js/app-ficha.js, js/app-pantallas.js, js/mi-coleccion/pokedex.js,
+js/mi-coleccion/iconos-filtro.js, css/app-nativa.css, normas/interfaz.md.
+
+**En curso**: la 1651 (Estadísticas y Movimientos) y la 1652 (mazo, probar una mano y glosario).
+
 ## 2026-12-23 (886) — PINGU-Claude (1649 — Escribir en blanco, cifras tranquilas y la barra con dos toques)
 
 **Hecho (solo en la app; la web, igual)**. **Escribir una guía o una noticia** empieza en blanco: portada, título grande y

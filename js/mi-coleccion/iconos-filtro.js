@@ -79,6 +79,8 @@ const MOSTRAR = [
   [/personas|gente/i, () => icons.users(18)],
   [/tiendas/i, () => icons.store(18)],
 ]
+// En la app (1650) cada opción es una teja: «Las que tengo» no cabe, «Tengo» sí.
+const corto = (t) => { const c = t.replace(/^(Las|Los|Lo) que /, '').replace(/^Lo /, ''); return c.charAt(0).toUpperCase() + c.slice(1) }
 const IDIOMA_POR_NOMBRE = new Map(IDIOMAS.map((i) => [i.nombre.toLowerCase(), i.id]))
 export function vestirHoja(raiz) {
   for (const g of raiz?.querySelectorAll('[data-hoja="mostrar"]') || []) {
@@ -86,6 +88,10 @@ export function vestirHoja(raiz) {
     for (const b of g.querySelectorAll('button')) {
       if (b.querySelector(':scope > .mc-seg-ico')) continue
       const fila = MOSTRAR.find(([re]) => re.test(b.textContent.trim()))
+      if (raiz.ownerDocument?.documentElement.classList.contains('en-app')) {
+        const w = raiz.ownerDocument.createTreeWalker(b, 4)
+        for (let t = w.nextNode(); t; t = w.nextNode()) if (/^\s*L[aeo]s? /.test(t.data)) { if (!b.title) b.title = t.data.trim(); t.data = corto(t.data.trim()) }
+      }
       b.insertAdjacentHTML('afterbegin', `<span class="mc-seg-ico" aria-hidden="true">${fila ? fila[1]() : ''}</span>`)
       b.insertAdjacentHTML('beforeend', '<span class="mc-seg-casilla" aria-hidden="true"></span>')
     }

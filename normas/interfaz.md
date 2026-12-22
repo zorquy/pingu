@@ -766,3 +766,8 @@
   la hoja de «Publicar». Un campo nuevo del editor va dentro de `.editor-general-grid` y sale solo ahí; si va en otro
   sitio, en la app no se ve. (34) Una cifra que «se calcula» (js/contar.js) solo da vueltas en la app si ha cambiado desde
   la última vez. Tocar la sección en la que ya estás sube arriba y, desde arriba, abre su buscador (js/barra-movil.js).
+  (35, 1650) EN LA APP SE TOCA, NO SE RELLENA: tu copia (js/app-tocar.js `montarCopia`) lleva un BORRADOR y no toca los
+  campos de la página hasta «Listo», que los rellena y avisa UNA vez (dos `change` seguidos eran dos guardados cruzados).
+  Un campo nuevo de `#mcEdCopiaCampos` entra en `CAMPOS` y en `pintar()`; si no, en la app no se ve. LOS FILTROS son
+  tejas por CSS en `[data-hoja]`: un grupo nuevo con su `data-hoja` ya sale bien en las cuatro hojas. LA POKÉDEX apunta
+  las sombras que has visto (`pd-dex-sombras`), no los que tienes: solo se enciende lo que antes era sombra.
