@@ -9,7 +9,7 @@ export function instalarHtml(win = window) {
   const cabeza = '<h2>Instalar PokeDoc</h2><p>Con PokeDoc instalado se abre desde el icono, a pantalla completa y con los avisos en el móvil.</p>'
   // Dentro de la app (1622): qué versión de la web lleva y un botón para mirar
   // si hay otra en pokedoc.es (lo hace sola al abrirse; esto es para no esperar).
-  if (win.Capacitor?.isNativePlatform?.()) return `<h2>La app de PokeDoc</h2><p>La web va dentro de la app y se pone al día sola: al abrirla mira si hay cambios y se los baja; entran la próxima vez que la abras.</p>
+  if (win.Capacitor?.isNativePlatform?.()) return `<h2>La app de PokeDoc</h2><p>La web va dentro de la app y se pone al día sola: al abrirla mira si hay cambios, se los baja y los ves en la siguiente pantalla.</p>
     <div class="aj-dato"><span>Versión de la web<br><small class="subtext" id="ajAppVersion">…</small></span><button type="button" class="btn-secondary" data-app-actualizar>Buscar actualización</button></div>
     <p class="aj-nota" id="ajAppEstado" hidden></p>`
   if (estaInstalada(win)) return `${cabeza}<p class="aj-nota">${icons.checkCircle(16)} Ya lo tienes instalado en este aparato.</p>`
@@ -40,9 +40,13 @@ export function montarInstalarEnAjustes(panel, win = window) {
 
 // La versión de la web que lleva la app y «Buscar actualización» (1622).
 export const TEXTO_DE_ACTUALIZACION = {
-  hecho: 'Bajada. Entra la próxima vez que abras la app.',
+  hecho: 'Lista. Abriéndola…',
   'al día': 'Ya tienes la última.',
-  'ya bajada': 'Ya está bajada: entra la próxima vez que abras la app.',
+  'ya bajada': 'Lista. Abriéndola…',
+  'la app es más nueva': 'Tu app ya es más nueva que la web publicada.',
+  'no arrancó': 'La última no arrancó bien en tu móvil: sigues con la anterior.',
+  'a medias': 'Se está publicando una versión ahora mismo. Prueba en un minuto.',
+  'en ello': 'Ya se está bajando.',
 }
 function montarAppEnAjustes(panel, win) {
   const version = panel.querySelector('#ajAppVersion')
@@ -53,10 +57,12 @@ function montarAppEnAjustes(panel, win) {
     b.disabled = true
     estado.hidden = false
     estado.textContent = 'Mirando en pokedoc.es…'
-    const { buscarActualizacion } = await import('./app-nativa.js')
-    const r = await buscarActualizacion({ win })
+    const { buscarActualizacion } = await import('./app-actualizar.js')
+    const r = await buscarActualizacion({ win, alAvanzar: (n, de) => { estado.textContent = `Bajando ${n} de ${de}…` } })
     estado.textContent = r.hecho ? TEXTO_DE_ACTUALIZACION.hecho : TEXTO_DE_ACTUALIZACION[r.motivo] || `No se ha podido mirar (${r.motivo}).`
     b.disabled = false
+    // Lo bajado entra en la siguiente pantalla (1623): aquí, recargar esta.
+    if (r.hecho || r.motivo === 'ya bajada') win.setTimeout(() => win.location.reload(), 700)
   })
 }
 

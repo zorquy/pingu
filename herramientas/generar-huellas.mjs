@@ -16,6 +16,7 @@
 // viejas dirían «no ha cambiado» de un fichero que sí, y el worker serviría
 // el de antes. Generadas al publicar, son siempre las de lo publicado. Por eso
 // tampoco van en el repo (.gitignore).
+import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync, statSync, writeFileSync, existsSync } from 'node:fs'
 import { join, resolve, dirname } from 'node:path'
@@ -64,6 +65,9 @@ if (process.argv[1] && resolve(process.argv[1]) === resolve(new URL(import.meta.
   const { rutasDeNetlify } = await import('./rutas-netlify.mjs')
   writeFileSync(join(RAIZ, 'rutas.json'), JSON.stringify(rutasDeNetlify(readFileSync(join(RAIZ, 'netlify.toml'), 'utf8'))))
   const h = huellasDe(RAIZ)
+  // De cuándo es (1623): la app no se baja una web más vieja que la que trae.
+  h.t = Math.floor(Date.now() / 1000)
+  try { h.t = Number(execFileSync('git', ['-C', RAIZ, 'log', '-1', '--format=%ct'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()) || h.t } catch {}
   writeFileSync(join(RAIZ, 'huellas.json'), JSON.stringify(h))
   writeFileSync(join(RAIZ, 'huellas.txt'), h.v)
   writeFileSync(join(RAIZ, 'huellas-app.txt'), h.va)

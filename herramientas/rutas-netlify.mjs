@@ -32,10 +32,14 @@ export function resolverRuta(ruta, rutas, existe) {
   let p = (ruta.split('?')[0].split('#')[0] || '/').replace(/\/+$/, '') || '/'
   for (let saltos = 0; saltos < 4; saltos++) {
     if (p === '/') return '/index.html'
-    if (/\.[a-z0-9]+$/i.test(p.split('/').pop())) return existe(p) ? p : '/404.html'
+    const esFichero = /\.[a-z0-9]+$/i.test(p.split('/').pop())
+    if (esFichero && existe(p)) return p
     const regla = rutas.find((r) => casa(r.de, p))
     if (regla?.red) return { red: true }
     if (regla) { p = regla.a; continue }
+    // Un fichero que la app no lleva dentro (un PDF, el RSS, un dibujo nuevo):
+    // de pokedoc.es. Va DESPUÉS de la tabla: /usuario/ana.garcia no es un fichero.
+    if (esFichero) return { red: true }
     return existe(`${p}.html`) ? `${p}.html` : '/404.html'
   }
   return '/404.html'

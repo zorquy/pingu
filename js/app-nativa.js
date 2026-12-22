@@ -5,7 +5,15 @@
 //
 // Los plugins se llaman por `window.Capacitor.Plugins`, sin importar nada:
 // la web sigue sin paso de compilación (CLAUDE.md) y la app no trae código
-// de la web dentro, solo el envoltorio.
+// de la web distinto, solo el envoltorio.
+//
+// OJO: cada pantalla es una PÁGINA, así que todo esto se monta en CADA cambio
+// de pantalla, no una vez por arranque. Lo que sea «al abrir la app» necesita
+// acordarse en sessionStorage (que dura lo que la app abierta): la 1623 salió de
+// no haberlo tenido en cuenta.
+
+import { WEB, montarActualizaciones } from './app-actualizar.js'
+export { WEB, planDeActualizacion, buscarActualizacion } from './app-actualizar.js'
 
 // La vuelta de «Entrar con Google»: Google no deja entrar dentro de la vista
 // web de una app («disallowed_useragent»), así que se entra en el navegador
@@ -77,17 +85,50 @@ async function recibirVuelta(url, win) {
   return true
 }
 
-// Un enlace a pokedoc.es que abre la app (App Links) o la vuelta de Google.
-function alAbrirDireccion(url, win) {
+// LO QUE PokeDoc TIENE PERO LA APP NO LLEVA DENTRO: el panel de /admin, los
+// PDF, los .zip del kit, los RSS. Se abre en el navegador, de pokedoc.es.
+export function vaEnElNavegador(ruta) {
+  return /^\/admin(\/|$)/.test(ruta) || /\.(pdf|zip|xml|csv|txt|apk)$/i.test(ruta)
+}
+const esDePokeDoc = (u, win) => u.hostname === RutasHost || u.hostname === win.location.hostname
+// Ir a una dirección, esté donde esté: dentro de la app si es una pantalla de
+// PokeDoc; por encima, en el navegador del sistema, si no.
+export function irA(direccion, win = window) {
+  let u
+  try { u = new URL(direccion, win.location.href) } catch { return false }
+  if (/^(blob|data):$/.test(u.protocol)) return false
+  const nuestra = esDePokeDoc(u, win)
+  if (nuestra && !vaEnElNavegador(u.pathname)) {
+    win.location.href = `${u.pathname}${u.search}${u.hash}`
+    return true
+  }
+  const navegador = plugin('Browser', win)
+  if (!navegador || !/^(https?|capacitor):$/.test(u.protocol)) return false
+  navegador.open({ url: nuestra ? `${WEB}${u.pathname}${u.search}${u.hash}` : u.href }).catch?.(() => {})
+  return true
+}
+
+// Un enlace a pokedoc.es que abre la app (App Links, un atajo del icono) o la
+// vuelta de Google. La dirección con la que se abrió la app se puede preguntar
+// SIEMPRE (`getLaunchUrl` no se gasta) y esto corre en cada pantalla: sin
+// apuntar que ya se atendió, cada toque devolvía a la página del enlace. Y al
+// abrir en frío llega por los dos lados (el aviso y la pregunta): una vez.
+const ATENDIDA = 'pd-app-atendida'
+export function hayQueAtender(url, { porAviso, win = window, ahoraMs = Date.now() }) {
+  let antes = null
+  try { antes = JSON.parse(win.sessionStorage.getItem(ATENDIDA) || 'null') } catch {}
+  const repetida = antes?.url === url && (!porAviso || ahoraMs - antes.t < 4000)
+  if (repetida) return false
+  try { win.sessionStorage.setItem(ATENDIDA, JSON.stringify({ url, t: ahoraMs })) } catch {}
+  return true
+}
+function alAbrirDireccion(url, win, porAviso) {
+  if (!url || !hayQueAtender(url, { porAviso, win })) return
   if (url.startsWith(VUELTA_DE_ENTRAR)) return void recibirVuelta(url, win)
   try {
     const u = new URL(url)
-    // Un enlace de pokedoc.es (o el aviso que lo abre): la misma página, pero
-    // la de dentro de la app.
-    if (u.hostname === RutasHost || u.hostname === win.location.hostname) {
-      const aqui = `${u.pathname}${u.search}${u.hash}`
-      if (aqui !== `${win.location.pathname}${win.location.search}${win.location.hash}`) win.location.href = aqui
-    }
+    if (!esDePokeDoc(u, win)) return
+    if (`${u.pathname}${u.search}${u.hash}` !== `${win.location.pathname}${win.location.search}${win.location.hash}`) irA(url, win)
   } catch {}
 }
 
@@ -98,10 +139,23 @@ const ABIERTOS = 'dialog[open], [aria-modal="true"]'
 function visible(el) {
   return Boolean(el.offsetParent || el.getClientRects().length) && getComputedStyle(el).visibility !== 'hidden'
 }
+// Con dos abiertas (la ficha y, encima, «¿Cuáles das?»), la de encima no es
+// siempre la última en el HTML: se pregunta a la pantalla quién tapa a quién.
+function elDeEncima(abiertos, doc) {
+  const win = doc.defaultView
+  if (abiertos.length > 1 && doc.elementFromPoint && win) {
+    for (const parte of [0.5, 0.9, 0.25]) {
+      const el = doc.elementFromPoint(win.innerWidth / 2, win.innerHeight * parte)
+      const caja = abiertos.filter((a) => a.contains(el)).pop()
+      if (caja) return caja
+    }
+  }
+  return abiertos[abiertos.length - 1]
+}
 export function cerrarLoAbierto(doc = document) {
   const abiertos = [...doc.querySelectorAll(ABIERTOS)].filter(visible)
   if (!abiertos.length) return false
-  const arriba = abiertos[abiertos.length - 1]
+  const arriba = elDeEncima(abiertos, doc)
   // Un <dialog> no hace caso a un Escape de mentira: requestClose es lo que
   // hace la tecla de verdad (avisa con «cancel» y luego cierra).
   if (arriba.tagName === 'DIALOG') {
@@ -124,7 +178,9 @@ function montarAtras(win) {
   if (!app) return
   app.addListener('backButton', ({ canGoBack }) => {
     if (cerrarLoAbierto(win.document)) return
-    if (canGoBack || win.history.length > 1) win.history.back()
+    // `canGoBack` y no `history.length`: al volver, el historial no se acorta
+    // (sigue contando lo de delante) y la app no se iba nunca al fondo.
+    if (canGoBack) win.history.back()
     else (app.minimizeApp ? app.minimizeApp() : app.exitApp())
   })
 }
@@ -141,17 +197,19 @@ function montarEnlacesDeFuera(win) {
     if (!a) return
     let u
     try { u = new URL(a.href, win.location.href) } catch { return }
-    if (u.origin === win.location.origin || !/^https?:$/.test(u.protocol)) return
-    // https://pokedoc.es/… escrito entero (en un mensaje, en una guía): dentro
-    // de la app (en el iPhone la página es capacitor://pokedoc.es).
-    if (u.hostname === RutasHost || u.hostname === win.location.hostname) {
-      e.preventDefault()
-      win.location.href = `${u.pathname}${u.search}${u.hash}`
-      return
-    }
-    e.preventDefault()
-    navegador.open({ url: u.href })
+    if (!/^(https?|capacitor):$/.test(u.protocol)) return
+    // Una pantalla de PokeDoc va sola, salvo que pida otra pestaña (aquí no hay
+    // pestañas) o venga escrita entera (en el iPhone la página es capacitor://).
+    if (u.origin === win.location.origin && !vaEnElNavegador(u.pathname) && a.target !== '_blank' && !a.hasAttribute('download')) return
+    if (irA(u.href, win)) e.preventDefault()
   })
+  // Y lo que la web abre por código en otra pestaña (WhatsApp, X, «ver como
+  // repetición»). Sin dirección, null: quien abre una en blanco para meterle un
+  // PDF ya sabe descargarlo (y aquí eso es la hoja de compartir).
+  win.open = (direccion) => {
+    if (direccion) irA(String(direccion), win)
+    return null
+  }
 }
 
 // La barra de arriba del sistema (hora, batería): letra clara sobre el tema
@@ -277,7 +335,10 @@ async function guardarYCompartir(win, blob, nombre, extra = {}) {
   const fs = plugin('Filesystem', win)
   const share = plugin('Share', win)
   if (!fs || !share) return false
-  const { uri } = await fs.writeFile({ path: nombreSeguro(nombre), data: await aBase64(blob, win), directory: 'CACHE' })
+  // En su carpeta, que se vacía cada vez: si no, cada imagen compartida se
+  // quedaba en el móvil para siempre.
+  await fs.rmdir?.({ path: 'compartir', directory: 'CACHE', recursive: true }).catch(() => {})
+  const { uri } = await fs.writeFile({ path: `compartir/${nombreSeguro(nombre)}`, data: await aBase64(blob, win), directory: 'CACHE', recursive: true })
   await share.share({ ...extra, files: [uri], dialogTitle: extra.dialogTitle || 'Guardar o compartir' })
   return true
 }
@@ -285,7 +346,13 @@ function montarCompartir(win) {
   const share = plugin('Share', win)
   if (!share) return
   const nav = win.navigator
-  const compartir = async (datos = {}) => {
+  // Cerrar la hoja sin elegir nada no es un fallo: la web espera un AbortError
+  // (y si no lo es, prueba otro camino: abría WhatsApp a quien había cancelado).
+  const compartir = (datos) => mandar(datos).catch((e) => {
+    if (/cancel/i.test(e?.message || '')) throw new win.DOMException('Cancelado', 'AbortError')
+    throw e
+  })
+  const mandar = async (datos = {}) => {
     const { title, files } = datos
     const text = aDireccionPublica(datos.text)
     const url = aDireccionPublica(datos.url)
@@ -306,7 +373,13 @@ function montarCompartir(win) {
   // página (a.click() sin más), así que se mira en el propio click().
   const original = win.HTMLAnchorElement.prototype.click
   const descargar = (a) => {
-    if (!a.hasAttribute('download') || !/^(blob:|data:)/.test(a.href)) return false
+    if (!a.hasAttribute('download')) return false
+    if (!/^(blob:|data:)/.test(a.href)) {
+      // Un fichero de la web: si va dentro de la app, se comparte; si no (un
+      // .zip, un PDF), lo baja el navegador.
+      const u = new URL(a.href, win.location.href)
+      if (!esDePokeDoc(u, win) || vaEnElNavegador(u.pathname)) return irA(a.href, win)
+    }
     win.fetch(a.href).then((r) => r.blob()).then((b) => guardarYCompartir(win, b, a.getAttribute('download') || 'pokedoc')).catch(() => {})
     return true
   }
@@ -315,102 +388,6 @@ function montarCompartir(win) {
     const a = e.target.closest?.('a[download]')
     if (a && descargar(a)) e.preventDefault()
   }, true)
-}
-
-// LA WEB VA DENTRO DE LA APP (1618). La app la sirve desde el propio móvil
-// como pokedoc.es (RutasWebViewClient.java / RutasRouter.swift). Lo que sigue
-// es lo que hace falta para que eso funcione como la web y se ponga al día solo.
-export const WEB = 'https://pokedoc.es'
-// Lo que no va dentro (app-nativa/empaquetar.mjs, FUERA): ni se baja.
-const NO_VA_DENTRO = ['/assets/arranque/', '/assets/social/', '/assets/redes/', '/assets/correo/']
-
-// Qué ficheros hay que bajar para pasar de lo que hay a `nueva`: los que no
-// son iguales a los de dentro de la app (`base`). De los que ya estaban en la
-// versión bajada anterior (`ahora`, en `capaActual`) se copia el fichero en vez
-// de bajarlo otra vez. Pura, para probarla sin app.
-export function planDeActualizacion({ base, ahora, nueva, capaActual = null }) {
-  const todo = (h) => ({ ...(h?.f || {}), ...(h?.p || {}) })
-  const B = todo(base)
-  const A = todo(ahora)
-  const N = todo(nueva)
-  const bajar = []
-  const copiar = []
-  for (const [ruta, huella] of Object.entries(N)) {
-    if (B[ruta] === huella || NO_VA_DENTRO.some((d) => ruta.startsWith(d))) continue
-    if (capaActual && A[ruta] === huella && B[ruta] !== huella) copiar.push(ruta)
-    else bajar.push(ruta)
-  }
-  return { bajar, copiar }
-}
-
-// Mirar si hay versión nueva en pokedoc.es y bajarla. Se pregunta por
-// huellas-app.txt (doce cifras); si cambió, se baja huellas.json y solo los
-// ficheros distintos, a Documents|files/pd-web/<versión>/. Cuando está todo,
-// pd-web/actual.txt pasa a esa versión: la app la usa al abrirse la próxima vez
-// (no a mitad de lo que estás haciendo). Por la red de verdad: CapacitorHttp y
-// Filesystem.downloadFile no pasan por la vista web, que serviría lo de dentro.
-let actualizando = false
-export async function buscarActualizacion({ win = window, ahoraMs = Date.now() } = {}) {
-  const http = plugin('CapacitorHttp', win)
-  const fs = plugin('Filesystem', win)
-  if (actualizando || !http || !fs?.downloadFile) return { hecho: false, motivo: 'sin plugins' }
-  actualizando = true
-  try {
-    const remota = String((await http.get({ url: `${WEB}/huellas-app.txt?t=${ahoraMs}`, responseType: 'text' })).data || '').trim()
-    if (!/^[0-9a-f]{12}$/.test(remota)) return { hecho: false, motivo: 'sin versión' }
-    const ahora = await (await win.fetch('/huellas.json', { cache: 'no-store' })).json()
-    if (ahora.va === remota) return { hecho: false, motivo: 'al día' }
-    let pendiente = null
-    try { pendiente = String((await fs.readFile({ path: 'pd-web/actual.txt', directory: 'DATA', encoding: 'utf8' })).data).trim() } catch {}
-    if (pendiente === remota) return { hecho: false, motivo: 'ya bajada' }
-    const crudo = (await http.get({ url: `${WEB}/huellas.json?t=${ahoraMs}`, responseType: 'text' })).data
-    const nueva = typeof crudo === 'string' ? JSON.parse(crudo) : crudo
-    if (nueva?.va !== remota) return { hecho: false, motivo: 'a medias' }
-    const base = await (await win.fetch('/huellas-base.json')).json()
-    const capaActual = pendiente && pendiente === ahora.va ? pendiente : null
-    const { bajar, copiar } = planDeActualizacion({ base, ahora, nueva, capaActual })
-    const dir = `pd-web/${remota}`
-    for (const ruta of copiar) {
-      try { await fs.copy({ from: `pd-web/${capaActual}${ruta}`, to: `${dir}${ruta}`, directory: 'DATA', toDirectory: 'DATA' }) } catch { bajar.push(ruta) }
-    }
-    for (const ruta of bajar) {
-      await fs.downloadFile({ url: `${WEB}${ruta}`, path: `${dir}${ruta}`, directory: 'DATA', recursive: true })
-    }
-    await fs.writeFile({ path: `${dir}/huellas.json`, data: JSON.stringify(nueva), directory: 'DATA', encoding: 'utf8', recursive: true })
-    await fs.writeFile({ path: 'pd-web/actual.txt', data: remota, directory: 'DATA', encoding: 'utf8', recursive: true })
-    return { hecho: true, version: remota, bajados: bajar.length, copiados: copiar.length }
-  } catch (e) {
-    return { hecho: false, motivo: String(e?.message || e) }
-  } finally {
-    actualizando = false
-  }
-}
-
-// Las versiones bajadas que ya no se usan, fuera (al abrir: la de ahora es la de actual.txt).
-async function limpiarVersiones(win) {
-  const fs = plugin('Filesystem', win)
-  if (!fs?.readdir) return
-  try {
-    const actual = String((await fs.readFile({ path: 'pd-web/actual.txt', directory: 'DATA', encoding: 'utf8' })).data).trim()
-    const { files } = await fs.readdir({ path: 'pd-web', directory: 'DATA' })
-    for (const f of files || []) {
-      const n = typeof f === 'string' ? f : f.name
-      if (n && n !== 'actual.txt' && n !== actual) await fs.rmdir({ path: `pd-web/${n}`, directory: 'DATA', recursive: true }).catch(() => {})
-    }
-  } catch {}
-}
-
-function montarActualizaciones(win) {
-  const mirar = () => {
-    try {
-      const ultima = Number(win.localStorage.getItem('pd-app-mirada') || 0)
-      if (Date.now() - ultima < 30 * 60 * 1000) return
-      win.localStorage.setItem('pd-app-mirada', String(Date.now()))
-    } catch {}
-    buscarActualizacion({ win }).catch(() => {})
-  }
-  win.setTimeout(() => { limpiarVersiones(win); mirar() }, 4000)
-  plugin('App', win)?.addListener?.('resume', mirar)
 }
 
 // EN EL IPHONE, la página es capacitor://pokedoc.es: lo que en Android va a la
@@ -445,14 +422,15 @@ function montarRedEnIOS(win) {
     const metodo = String(opciones.method || entrada.method || 'GET').toUpperCase()
     const cabeceras = {}
     new win.Headers(opciones.headers || entrada.headers || {}).forEach((v, k) => { cabeceras[k] = v })
-    const datos = typeof opciones.body === 'string' ? opciones.body : undefined
+    const cuerpoDe = opciones.body ?? (entrada instanceof win.Request && !/^(GET|HEAD)$/.test(metodo) ? entrada : null)
+    const datos = cuerpoDe == null ? undefined : typeof cuerpoDe === 'string' ? cuerpoDe : await new win.Response(cuerpoDe.body ?? cuerpoDe).text()
     const r = await http.request({ url: `${WEB}${url.pathname}${url.search}`, method: metodo, headers: cabeceras, data: datos, responseType: 'text' })
     const cuerpo = typeof r.data === 'string' ? r.data : JSON.stringify(r.data)
     return new win.Response(cuerpo, { status: r.status, headers: r.headers })
   }
   const arreglar = (img) => {
     const src = img.getAttribute('src') || ''
-    if (/^\/(sprite|escaneo|yt-portada|tarjeta|insignia)\b/.test(src)) img.setAttribute('src', WEB + src)
+    if (/^\/(sprite|escaneo|yt-portada|tarjeta|insignia|\.netlify)\b/.test(src)) img.setAttribute('src', WEB + src)
   }
   const doc = win.document
   doc.querySelectorAll('img[src^="/"]').forEach(arreglar)
@@ -466,6 +444,10 @@ function montarRedEnIOS(win) {
       }
     }
   }).observe(doc.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['src'] })
+  // Las que se cargan sin entrar en la página (`new Image()`, para pintar una
+  // imagen de compartir): el mismo arreglo al ponerles la dirección.
+  const src = Object.getOwnPropertyDescriptor(win.HTMLImageElement.prototype, 'src')
+  if (src?.set) Object.defineProperty(win.HTMLImageElement.prototype, 'src', { ...src, set(v) { src.set.call(this, /^\/\.netlify\//.test(v) ? WEB + v : v) } })
 }
 const RutasHost = 'pokedoc.es'
 
@@ -494,6 +476,20 @@ function montarSinConexion(win) {
   poner()
 }
 
+// LA PANTALLA DE ARRANQUE se quita cuando la primera página está pintada, no a
+// un tiempo fijo: con un móvil lento se veía un fogonazo en negro, y con uno
+// rápido se esperaba de más. Si esto no llegara a correr, se va sola a los
+// cinco segundos (capacitor.config.json).
+function quitarArranque(win) {
+  const splash = plugin('SplashScreen', win)
+  if (!splash?.hide) return
+  try { if (win.sessionStorage.getItem('pd-app-arrancada')) return; win.sessionStorage.setItem('pd-app-arrancada', '1') } catch {}
+  let hecho = false
+  const quitar = () => { if (!hecho) { hecho = true; splash.hide({ fadeOutDuration: 220 }).catch?.(() => {}) } }
+  win.requestAnimationFrame(() => win.requestAnimationFrame(quitar))
+  win.setTimeout(quitar, 600)
+}
+
 export function montarApp({ win = window } = {}) {
   if (!enLaApp(win)) return false
   const raiz = win.document.documentElement
@@ -507,6 +503,7 @@ export function montarApp({ win = window } = {}) {
   montarCompartir(win)
   montarActualizaciones(win)
   montarSinConexion(win)
+  quitarArranque(win)
   if (plataforma(win) === 'ios') montarRedEnIOS(win)
   // El worker de la web no pinta nada dentro de la app (y uno viejo, de cuando
   // la app abría pokedoc.es por internet, serviría páginas viejas): fuera.
@@ -519,9 +516,9 @@ export function montarApp({ win = window } = {}) {
     win.document.head.append(l)
   }
   const app = plugin('App', win)
-  app?.addListener?.('appUrlOpen', ({ url }) => alAbrirDireccion(url, win))
+  app?.addListener?.('appUrlOpen', ({ url }) => alAbrirDireccion(url, win, true))
   // Si la app se abrió en frío desde un enlace o desde la vuelta de Google.
-  app?.getLaunchUrl?.().then((r) => { if (r?.url) alAbrirDireccion(r.url, win) }).catch?.(() => {})
+  app?.getLaunchUrl?.().then((r) => { alAbrirDireccion(r?.url, win, false) }).catch?.(() => {})
   // En el iPhone, volver deslizando lo hace el propio sistema (1617:
   // allowsBackForwardNavigationGestures en MainViewController.swift, con la
   // página de antes debajo); aquí solo que no se pueda pellizcar (1545).

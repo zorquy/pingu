@@ -681,5 +681,8 @@
   (rutas-netlify.mjs), no hay otra lista; (8) una función nueva que se pida por GET desde una
   <img> con ruta propia (como /sprite/) va también en `montarRedEnIOS` de app-nativa.js, o en el
   iPhone no carga; (9) una carpeta nueva de assets que ninguna página use (imágenes para redes,
-  correos) va a `FUERA` de empaquetar.mjs y a `NO_VA_DENTRO` de app-nativa.js, o engorda la app.
+  correos) va a `FUERA` de empaquetar.mjs y a `NO_VA_DENTRO` de app-actualizar.js, o engorda la app.
+  (10, tanda 1623) CADA PANTALLA ES UNA PÁGINA: lo que se monta en app-nativa.js corre en cada
+  cambio de pantalla y muere al siguiente. Lo que sea «al abrir la app» se apunta en sessionStorage,
+  y lo que tarde (una descarga) tiene que poder seguir en la pantalla de después.
 

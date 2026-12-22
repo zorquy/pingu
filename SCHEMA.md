@@ -55247,6 +55247,24 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1623 — Los cimientos de la app, repasados
+
+- **js/app-actualizar.js** (sale de app-nativa.js, que lo reexporta): `buscarActualizacion({win,
+  ahoraMs, alAvanzar})`. Baja a `pd-web/<va>/<ruta>.<sello>` y renombra; `estaBien` compara con la
+  huella (html: que acabe en `</html>`, Netlify le mete su medidor; json: que se lea). `limpiar`
+  respeta la servida, la pendiente y la que se baja. Motivos: `al día`, `ya bajada`, `la app es más
+  nueva` (`t` de huellas), `no arrancó` (mala.txt), `a medias`, `en ello`.
+- **pd-web/** (Documents en iOS, files en Android): `actual.txt`, `<va>/base.txt` (sobre qué app),
+  `buena.txt` (lo escribe la web a los 1,5 s), `intentos.txt`, `mala.txt`.
+- **Capa.java / `Capa` (Swift)** `elegir(alArrancar)`: actual.txt válido, base.txt == `version-app.txt`
+  (lo escribe empaquetar.mjs) y menos de 3 arranques fallidos. En cada documento principal se mira la
+  fecha de actual.txt: si cambió, se recarga la tabla y la capa.
+- **Rutas** (JS, Java y Swift iguales): fichero que existe → ese; luego la tabla; luego, si tiene
+  extensión y no está dentro, a la red (`{red:true}` / null / nil).
+- **js/app-nativa.js**: `hayQueAtender`, `irA`, `vaEnElNavegador`, `elDeEncima`, `quitarArranque`;
+  `win.open` pasa por `irA` y devuelve null; lo que se comparte va a `CACHE/compartir/`, que se vacía.
+- `huellas.json` y `huellas-base.json` llevan `t` (segundos del commit).
+
 ## Tanda 1622 — Sin conexión y Ajustes de la app (con la 1621)
 
 - **1621**: `RutasWebViewClient.onRenderProcessGone` → `actividad.recreate()` (más de dos caídas

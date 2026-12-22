@@ -4,6 +4,31 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-23 (861) — PINGU-Claude (1623 — Los cimientos de la app, repasados)
+
+**Hecho**: repaso a fondo de las tandas 1616-1622 (PINGU: «pégale un repaso»). Fallos que había,
+todos encontrados leyendo, ninguno visto en un móvil: (1) cada pantalla de la app es una PÁGINA, y
+`getLaunchUrl` contesta siempre: abierta desde un enlace, cada toque devolvía a ese enlace. Se
+apunta en sessionStorage (`hayQueAtender`). (2) Las actualizaciones morían al cambiar de pantalla y
+no volvían hasta media hora después, y además se borraba la versión que se estaba sirviendo. Todo
+rehecho en `js/app-actualizar.js`: se reanuda, cuatro ficheros a la vez, cada uno contra su huella,
+no baja una web más vieja que la app (`t`, la hora del commit) y lo nuevo entra en la SIGUIENTE
+pantalla, sin cerrar. (3) Una versión bajada para una app anterior ya no se sirve en una más nueva,
+y una que no arranca tres veces se descarta sola (`Capa.java`, `Capa` en RutasRouter.swift). (4)
+«Atrás» no mandaba nunca la app al fondo. (5) /usuario/nombre.con.punto, los PDF y el RSS daban 404
+dentro. (6) Cerrar la hoja de compartir abría WhatsApp. (7) `window.open`, `target=_blank`, /admin,
+PDF y zip van al navegador. (8) Con dos hojas abiertas, «atrás» cierra la de encima. (9) La pantalla
+de arranque se quita al pintar, no a los 1,2 s. (10) iPhone: imágenes de `/.netlify/` y cuerpos que
+no son texto.
+
+**Ficheros**: js/app-actualizar.js (nuevo), js/app-nativa.js, js/ajustes-instalar.js,
+herramientas/{rutas-netlify,generar-huellas}.mjs, app-nativa/{empaquetar.mjs,capacitor.config.json},
+Capa.java (nuevo), RutasTabla.java, RutasWebViewClient.java, RutasRouter.swift. Prueba:
+test-tanda-1623.mjs; 1616, 1617 y 1618 adaptadas y en verde. El APK compila; el Swift solo tiene
+comprobada la sintaxis (aquí no hay Xcode).
+
+**Pendiente**: probar en un móvil de verdad; compilar iOS en Actions tras subir.
+
 ## 2026-12-23 (860) — PINGU-Claude (1622 — Sin conexión y la versión de la web en Ajustes)
 
 **Hecho**: (1) la app abre sin internet (la web va dentro), pero lo que pide datos no llega:

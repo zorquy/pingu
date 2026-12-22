@@ -42,63 +42,64 @@ public class RutasWebViewClient extends BridgeWebViewClient {
     static final String HOST = "pokedoc.es";
     private final Bridge bridge;
     private final Context ctx;
-    private final List<String[]> reglas = new ArrayList<>();
-    private RutasTabla tabla;
+    private final Capa capas;
     private final Set<String> raiz = new HashSet<>();
-    private File capa;
+
+    /** Lo que se sirve ahora, junto: las peticiones llegan por varios hilos a la vez. */
+    private static class Estado {
+        final File capa;
+        final RutasTabla tabla;
+        final long marca;
+
+        Estado(File capa, RutasTabla tabla, long marca) {
+            this.capa = capa;
+            this.tabla = tabla;
+            this.marca = marca;
+        }
+    }
+    private volatile Estado estado;
+    // Una versión recién bajada cuenta un arranque por cada vez que se abre la
+    // app, no por cada vez que se rehace la pantalla.
+    private static boolean yaArrancada = false;
 
     public RutasWebViewClient(Bridge bridge) {
         super(bridge);
         this.bridge = bridge;
         this.ctx = bridge.getContext();
-        cargar();
-    }
-
-    public boolean tieneCapa() {
-        return capa != null;
-    }
-
-    private void cargar() {
+        String version = "";
         try {
-            File base = new File(ctx.getFilesDir(), "pd-web");
-            File actual = new File(base, "actual.txt");
-            if (actual.isFile()) {
-                String v = leer(new FileInputStream(actual)).trim();
-                File dir = new File(base, v);
-                if (!v.isEmpty() && !v.contains("/") && dir.isDirectory()) capa = dir;
-            }
-        } catch (Exception e) {
-            capa = null;
-        }
+            version = Capa.leer(ctx.getAssets().open("public/version-app.txt"));
+        } catch (Exception ignorado) {}
+        capas = new Capa(new File(ctx.getFilesDir(), "pd-web"), version);
         try {
             String[] lista = ctx.getAssets().list("public");
             if (lista != null) raiz.addAll(Arrays.asList(lista));
         } catch (Exception ignorado) {}
+        estado = cargar(!yaArrancada);
+        yaArrancada = true;
+    }
+
+    public boolean tieneCapa() {
+        return estado.capa != null;
+    }
+
+    private Estado cargar(boolean alArrancar) {
+        long marca = capas.marca();
+        File capa = capas.elegir(alArrancar);
+        List<String[]> reglas = new ArrayList<>();
         try {
-            InputStream in = capa != null && new File(capa, "rutas.json").isFile()
-                ? new FileInputStream(new File(capa, "rutas.json"))
-                : ctx.getAssets().open("public/rutas.json");
-            JSONArray tabla = new JSONArray(leer(in));
-            for (int i = 0; i < tabla.length(); i++) {
-                JSONObject r = tabla.getJSONObject(i);
-                String de = r.optString("de", "");
-                reglas.add(new String[] { de, r.optBoolean("red", false) ? null : r.optString("a", "") });
+            File bajada = capa == null ? null : new File(capa, "rutas.json");
+            InputStream in = bajada != null && bajada.isFile() ? new FileInputStream(bajada) : ctx.getAssets().open("public/rutas.json");
+            JSONArray lista = new JSONArray(Capa.leer(in));
+            for (int i = 0; i < lista.length(); i++) {
+                JSONObject r = lista.getJSONObject(i);
+                reglas.add(new String[] { r.optString("de", ""), r.optBoolean("red", false) ? null : r.optString("a", "") });
             }
         } catch (Exception ignorado) {}
-        tabla = new RutasTabla(reglas, this::existe);
+        return new Estado(capa, new RutasTabla(reglas, (ruta) -> existe(ruta, capa)), marca);
     }
 
-    private static String leer(InputStream in) throws java.io.IOException {
-        try (InputStream i = in) {
-            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
-            byte[] b = new byte[8192];
-            int n;
-            while ((n = i.read(b)) > 0) out.write(b, 0, n);
-            return out.toString("UTF-8");
-        }
-    }
-
-    private boolean existe(String ruta) {
+    private boolean existe(String ruta, File capa) {
         String rel = ruta.startsWith("/") ? ruta.substring(1) : ruta;
         if (capa != null && new File(capa, rel).isFile()) return true;
         if (!rel.contains("/")) return raiz.contains(rel);
@@ -107,11 +108,6 @@ public class RutasWebViewClient extends BridgeWebViewClient {
         } catch (Exception e) {
             return false;
         }
-    }
-
-    /** El fichero que toca, o null si va a la red (RutasTabla). */
-    String resolver(String ruta) {
-        return tabla.resolver(ruta);
     }
 
     @Override
@@ -123,7 +119,13 @@ public class RutasWebViewClient extends BridgeWebViewClient {
         if (ruta.startsWith("/.netlify/")) return null;
         // El worker de la web no entra: serviría ficheros viejos por encima de la app.
         if (ruta.equals("/sw.js")) return new WebResourceResponse("text/plain", "UTF-8", 404, "Not Found", new HashMap<>(), new ByteArrayInputStream(new byte[0]));
-        String destino = resolver(ruta);
+        // Al cambiar de página se mira si ha entrado una versión nueva: así sale
+        // en la siguiente pantalla, sin cerrar la app, y cada página va entera con
+        // los ficheros de una sola versión.
+        if (req.isForMainFrame() && capas.marca() != estado.marca) estado = cargar(false);
+        Estado e = estado;
+        File capa = e.capa;
+        String destino = e.tabla.resolver(ruta);
         if (destino == null) return null;
         if (capa != null) {
             File f = new File(capa, destino.substring(1));

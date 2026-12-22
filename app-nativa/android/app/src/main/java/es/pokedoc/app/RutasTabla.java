@@ -45,11 +45,15 @@ public class RutasTabla {
         for (int saltos = 0; saltos < 4; saltos++) {
             if (p.equals("/")) return "/index.html";
             String ultimo = p.substring(p.lastIndexOf('/') + 1);
-            if (ultimo.matches(".*\\.[A-Za-z0-9]+$")) return existe.test(p) ? p : "/404.html";
+            boolean esFichero = ultimo.matches(".*\\.[A-Za-z0-9]+$");
+            if (esFichero && existe.test(p)) return p;
             String[] regla = null;
             for (String[] r : reglas) if (casa(r[0], p)) { regla = r; break; }
             if (regla != null && regla[1] == null) return null;
             if (regla != null) { p = regla[1]; continue; }
+            // Lo que la app no lleva dentro (un PDF, el RSS), de pokedoc.es. Después
+            // de la tabla: /usuario/ana.garcia no es un fichero.
+            if (esFichero) return null;
             return existe.test(p + ".html") ? p + ".html" : "/404.html";
         }
         return "/404.html";
