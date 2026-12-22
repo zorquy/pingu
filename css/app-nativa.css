@@ -741,3 +741,90 @@ html.en-app .cr-foto { margin-top: 0; }
 html.en-app .cr-foto .cr-avatar { border: 0; }
 html.en-app .cr-cuerpo { padding: 16px 0; }
 html.en-app .cr-semana { position: static; justify-self: start; }
+
+/* ══ 1634: Aprender, Jugar y Buscar ══ */
+.app-barra-boton.puesto { color: var(--acento); }
+.app-barra-boton.puesto svg { fill: currentcolor; }
+/* Guías: los temas en una fila, la primera en grande y dos datos por guía. */
+html.en-app #apTemas { display: flex; gap: 8px; margin: 2px calc(var(--e-xl) * -1) 8px; padding: 0 var(--e-xl); overflow-x: auto; scrollbar-width: none; }
+html.en-app #apTemas .ap-baldosa { flex: none; display: flex; align-items: center; height: 36px; min-height: 36px; padding: 0 15px; border: 1px solid var(--border); border-radius: 99px; background: var(--white); box-shadow: none; }
+html.en-app #apTemas :is(.ap-baldosa-arte, .ap-baldosa-icono) { display: none; }
+html.en-app #apTemas .ap-baldosa-texto { position: static; padding: 0; background: none; }
+html.en-app #apTemas .ap-baldosa-nombre { font: 600 14px/1 var(--font-body, inherit); }
+html.en-app .guia-fila { gap: 14px; padding: 11px 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: none; box-shadow: none; }
+html.en-app .guia-fila .guia-fila-arte { width: 92px; height: 68px; border-radius: 13px; }
+html.en-app .guia-fila strong { font-size: 16px; }
+html.en-app .guia-fila .datos > :is(:nth-child(n + 4), [data-curso-de], :has(.dato-nivel)) { display: none; }
+html.en-app .guia-fila .dato-ico { display: none; }
+html.en-app .guia-fila .datos { font-size: 14px; }
+html.en-app .ap-filas > .guia-fila:first-child { position: relative; display: block; margin-bottom: 6px; padding: 0; overflow: hidden; border: 0; border-radius: 22px; }
+html.en-app .ap-filas > .guia-fila:first-child .guia-fila-arte { display: block; width: 100%; height: 214px; border-radius: 0; background-position: center; background-size: cover; }
+html.en-app .ap-filas > .guia-fila:first-child .guia-fila-texto { position: absolute; inset: auto 0 0; padding: 70px 16px 15px; background: linear-gradient(transparent, rgb(0 0 0 / 82%)); color: #fff; }
+html.en-app .ap-filas > .guia-fila:first-child strong { color: #fff; font-size: 21px; line-height: 1.2; }
+html.en-app .ap-filas > .guia-fila:first-child .datos { color: rgb(255 255 255 / 82%); }
+html.en-app .ap-filas { gap: 0; }
+
+/* Una guía: la portada entera y la letra más grande. */
+html.en-app.app-flota .gh { margin-inline: calc(var(--e-xl) * -1); border: 0; border-radius: 0; box-shadow: none; background-color: transparent; }
+html.en-app.app-flota .gh-sin-foto { padding-top: calc(150px + var(--sa-top, env(safe-area-inset-top, 0px))); }
+html.en-app.app-flota .gh-arte { top: calc(56px + var(--sa-top, env(safe-area-inset-top, 0px))); }
+html.en-app.app-flota .gh-foto { aspect-ratio: 4 / 3; -webkit-mask-image: linear-gradient(#000 62%, transparent); mask-image: linear-gradient(#000 62%, transparent); }
+html.en-app .gh-chips, html.en-app .gh-datos { display: none; }
+html.en-app .gh h1 { font-size: 29px; line-height: 1.14; }
+html.en-app .gh-franja { border: 0; background: none; box-shadow: none; }
+html.en-app .article-body:not(.foro-mensaje-texto) { font-size: 18px; line-height: 1.65; }
+html.en-app.app-con-curso .guia-cta-curso { display: none; }
+html.en-app .gi-movil {
+  position: fixed;
+  z-index: 80;
+  right: 14px;
+  bottom: calc(var(--seguro-abajo) + 12px);
+  left: 14px;
+  margin: 0;
+  border: 0;
+  border-radius: 28px;
+  background: color-mix(in srgb, var(--white) 92%, transparent);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  box-shadow: 0 12px 30px rgb(0 0 0 / 40%), inset 0 0 0 0.5px color-mix(in srgb, var(--text) 18%, transparent);
+}
+html.en-app .gi-movil > summary { min-height: 54px; }
+html.en-app .gi-movil > .gi-lista { max-height: 52vh; margin: 0; padding-bottom: 14px; overflow-y: auto; }
+html.en-app.app-con-curso .gi-movil { right: 112px; }
+.app-curso { position: fixed; z-index: 80; right: 14px; bottom: calc(var(--seguro-abajo) + 12px); min-width: 88px; height: 54px; border-radius: 28px; box-shadow: 0 12px 30px rgb(0 0 0 / 40%); }
+html.app-completa.app-flota.con-barra-movil body { padding-bottom: calc(var(--seguro-abajo) + 84px); }
+
+html.en-app .volver-arriba { display: none; }
+
+/* Un reto: la pantalla es suya. */
+html.en-app.app-completa .rj-cabecera { margin-bottom: 14px; padding: 0; border: 0; background: none; }
+html.en-app.app-completa .rj-cabecera h1 { font-size: 25px; line-height: 1.15; text-align: center; }
+html.en-app.app-completa .rj-cabecera .subtext { text-align: center; }
+html.en-app.app-completa .rj-cabecera { display: block; }
+html.en-app .mcr-progreso { width: 100%; margin-top: 12px; }
+html.en-app .rj-pasos { display: flex; gap: 6px; width: 100%; margin: 0; }
+html.en-app .mcr-tablero { display: flex; flex-direction: column; min-height: calc(100dvh - 250px - var(--sa-top, 0px) - var(--seguro-abajo, 0px)); }
+html.en-app .mcr-acciones { margin-top: auto; }
+html.en-app .rj-pasos > li { flex: 1; min-width: 0; width: auto; height: 8px; min-height: 0; padding: 0; overflow: hidden; border: 0; border-radius: 99px; font-size: 0; }
+html.en-app .rj-pasos > li > * { display: none; }
+html.en-app .rj-pasos > li:not([class*='ok'], [class*='mal'], [class*='bien'], [class*='fallo'], [class*='acierto'], .actual, .activo, [aria-current]) { background: color-mix(in srgb, var(--text) 16%, transparent); }
+html.en-app .rj-pasos > li:is(.actual, .activo, .ahora, [aria-current]) { background: var(--text); }
+html.en-app .mcr-acciones { position: sticky; z-index: 3; bottom: calc(var(--seguro-abajo) + 14px); gap: 12px; }
+html.en-app .mcr-boton { flex-direction: column; gap: 4px; min-height: 88px; border-radius: 24px; font-size: 20px; }
+html.en-app .mcr-tablero:not(:has(.mcr-final:not(.hidden))) .mcr-leyenda { display: none; }
+
+/* Los retos del día: la semana y empezar. */
+html.en-app .rt-perfecto { display: none; }
+
+/* Torneos: el tuyo y una lista; los filtros, tras los tres puntos. */
+html.en-app:not(.app-filtros) .torneos-filtros { display: none; }
+html.en-app .tseg { display: flex; gap: 8px; max-width: 100%; margin-inline: 0; padding: 0; overflow-x: auto; scrollbar-width: none; border: 0; background: none; box-shadow: none; }
+html.en-app .tseg-btn { flex: none; display: flex; flex-direction: row; align-items: center; gap: 7px; min-height: 36px; height: 36px; padding: 0 14px; border-radius: 99px; background: var(--white); font: 600 14px/1 var(--font-body, inherit); }
+html.en-app .tseg-btn.activa { background: var(--acento); color: var(--acento-texto); }
+html.en-app .tseg-btn .seg-ico { display: none; }
+html.en-app .tseg-btn > span:not(.tseg-n) { font: inherit; }
+html.en-app .tdest-losas > .tdest-losa:nth-child(3) { display: none; }
+
+/* Buscar: el buscador es la barra. */
+html.en-app.app-busca #bsForm { position: fixed; z-index: 101; top: calc(var(--sa-top, env(safe-area-inset-top, 0px)) + 11px); right: 14px; left: 68px; height: 46px; min-height: 46px; margin: 0; border-radius: 99px; }
+html.en-app.app-busca .bm-cab-titulo { visibility: hidden; }

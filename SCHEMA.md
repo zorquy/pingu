@@ -55247,6 +55247,11 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1634 — Aprender, Jugar y Buscar, en modo app
+
+- `PANTALLAS.guia.barra[0].sigue`: la copia sigue el nombre y el estado del original (Guardar / Quitar).
+- `.gi-movil` (el índice de la guía) va fijo abajo y se abre hacia arriba; `app-con-curso` le deja sitio a «Curso».
+
 ## Tanda 1633 — Comunidad, en modo app
 
 - `montarForoDeLaApp` (app-foro.js): `forum_threads` por `last_post_at`, 25, solo de las salas que ves; la vista elegida,

@@ -17,9 +17,10 @@ export const PANTALLAS = {
   cursos: { fuera: '.ap-escribir' },
   foro: { crear: { sel: '#foroEscribir, #btnNuevoTema', icono: 'edit' }, lupa: '#foroLupa', barra: [{ sel: '#btnMarcarLeido', icono: 'checkCircle' }] },
   sala: { crear: { sel: '#btnNuevoTema', icono: 'edit' }, barra: [{ alterna: 'app-buscando', icono: 'search', nombre: 'Buscar en el foro', campo: '#foroBuscadorTexto' }, { sel: '#btnMarcarLeido', icono: 'checkCircle' }] },
+  guia: { barra: [{ sel: '#btnSave', icono: 'bookmark', sigue: true }], fuera: '#btnCompartir' },
   noticias: { crear: { sel: '#noticiasEscribir a', icono: 'edit' } },
   mazos: { crear: { sel: '.mz-cabecera a.btn-primary', icono: 'plus' }, barra: [{ sel: '#mzImportar', icono: 'upload' }] },
-  torneos: { crear: { sel: '#btnNuevoTorneo', icono: 'plus' } },
+  torneos: { crear: { sel: '#btnNuevoTorneo', icono: 'plus' }, barra: [{ alterna: 'app-filtros', icono: 'moreHorizontal', nombre: 'Filtrar los torneos' }] },
   avisos: { barra: [{ alterna: 'app-filtros', icono: 'moreHorizontal', nombre: 'Filtrar los avisos' }, { sel: '#avLeerTodo', texto: 'Leído todo' }] },
   perfil: { barra: [{ ir: '/ajustes', icono: 'settings', nombre: 'Ajustes' }], fuera: '#btnCompartirPerfil' },
   index: { barra: [{ ir: '/avisos', icono: 'bell', nombre: 'Avisos', punto: '#navBellBadge' }] },
@@ -92,6 +93,8 @@ export function montarPantalla(win) {
     const p = puestos.get(d.sel)
     if (!o) { if (p) { p.remove(); puestos.delete(d.sel); if (clase === 'app-crear') ponerClase(raiz, 'app-con-crear', false) } return }
     ponerClase(o, 'app-mudado')
+    // Uno con estado (Guardar): su nombre y si está puesto, al día.
+    if (p && d.sigue) { const n = nombreDe(o); if (p.getAttribute('aria-label') !== n) p.setAttribute('aria-label', n); ponerClase(p, 'puesto', o.getAttribute('aria-pressed') === 'true' || /^(Guardad|Quitar)/.test(n)) }
     if (p) return
     const b = doc.createElement('button')
     b.type = 'button'
@@ -117,7 +120,7 @@ export function montarPantalla(win) {
       toca = true
       win.requestAnimationFrame(() => { toca = false; poner() })
     })
-    ob.observe(doc.getElementById('contenido') || doc.querySelector('main') || doc.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'disabled'] })
+    ob.observe(doc.getElementById('contenido') || doc.querySelector('main') || doc.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'disabled', 'aria-label'] })
   }
   // La lupa de la barra, donde hay algo propio que buscar, busca ahí.
   if (que.lupa) doc.querySelector('.bm-pastilla')?.addEventListener('click', (e) => {
@@ -147,7 +150,9 @@ export function montarPantalla(win) {
   if (clave === 'avisos') import('./app-avisos.js').then((m) => m.montarAvisosDeLaApp(win)).catch(() => {})
   if (clave === 'index') montarInicio(win)
   if (clave === 'perfil') montarPerfil(win)
-  if (['perfil', 'usuario'].includes(clave)) raiz.classList.add('app-flota')
+  if (clave === 'guia') montarGuia(win)
+  if (clave === 'buscar') { raiz.classList.add('app-busca'); const c = doc.getElementById('searchInput'); if (c && !c.value) c.focus() }
+  if (['perfil', 'usuario', 'guia'].includes(clave)) raiz.classList.add('app-flota')
   nombrar()
   if (['foro', 'usuario'].includes(clave) || NOMBRES[clave]) new win.MutationObserver(nombrar).observe(doc.querySelector('main') || doc.body, { childList: true, subtree: true, characterData: true })
 }
@@ -240,4 +245,21 @@ function montarMensajes(win) {
     if (b) espera = win.setTimeout(() => { b.classList.add('app-tocada'); win.navigator.vibrate?.(10) }, 420)
   }, { passive: true })
   for (const t of ['touchend', 'touchmove', 'touchcancel']) doc.addEventListener(t, soltar, { passive: true })
+}
+
+// UNA GUÍA (1634): abajo, por dónde vas (el índice de la página, que se abre hacia arriba) y su curso.
+function montarGuia(win) {
+  const doc = win.document
+  const poner = () => {
+    const o = doc.querySelector('.guia-ir-al-curso')
+    if (!o || doc.querySelector('.app-curso')) return
+    const a = doc.createElement('a')
+    a.className = 'btn-primary app-curso'
+    a.href = o.getAttribute('href')
+    a.textContent = 'Curso'
+    doc.body.append(a)
+    doc.documentElement.classList.add('app-con-curso')
+  }
+  poner()
+  new win.MutationObserver(poner).observe(doc.getElementById('articleMain') || doc.body, { childList: true, subtree: true })
 }

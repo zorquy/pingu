@@ -4,6 +4,18 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-23 (872) — PINGU-Claude (1634 — Aprender, Jugar y Buscar, en modo app)
+
+**Hecho**: Aprender, Jugar y Buscar en modo app. Guías: los temas en una fila, la última en grande y solo tema y
+minutos. Una guía: la portada entera, letra más grande, guardar y compartir en la barra y, abajo, por dónde vas con su
+índice y el botón «Curso». Los retos, a pantalla completa, con los pasos en rayitas y los botones grandes abajo. Torneos: las
+tres listas en fichas y los filtros tras los tres puntos. Buscar: el buscador es la barra. Mazos y Partidas: sus partes,
+con nombre.
+
+**Ficheros**: js/app-pantallas.js, css/app-nativa.css. Prueba: 1634. Mirado además con datos reales (banco/mira2.mjs).
+
+**Pendiente**: 1635 (entrada, Ajustes, icono, huella, compartir) y 1636 (código, avisos del móvil, widgets).
+
 ## 2026-12-23 (871) — PINGU-Claude (1633 — Comunidad, en modo app)
 
 **Hecho**: Comunidad en modo app. El foro se abre por lo reciente, con «Salas», «Siguiendo» y «Sin respuesta» al lado
