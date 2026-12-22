@@ -141,3 +141,107 @@ export function montarCruces(win) {
   }
   vigilar(win, panel, flechas)
 }
+
+// ── EL PERFIL (1646) ── La persona en el centro y su colección debajo; Aprender, Jugar y
+// Comunidad, en tres filas que se abren como pantalla propia (`?ver=…&parte=1`): así «atrás»
+// vuelve al perfil, y no hay una fila de pestañas dentro de otra.
+const PARTES = {
+  coleccion: ['Colección', 'cards', [['cambios', 'para cambiar']]],
+  aprender: ['Aprender', 'bookOpen', [['guides', 'guía', 'guías'], ['logros', 'logro', 'logros']]],
+  jugar: ['Jugar', 'trophy', [['torneos', 'torneo', 'torneos']]],
+  comunidad: ['Comunidad', 'messageSquare', [['conpokedoc', 'con PokeDoc'], ['foro', 'en el foro']]],
+}
+// «4 guías · 2 logros». Puro, para las pruebas.
+export const resumenDeParte = (parte, cuentas) => PARTES[parte][2].map(([k, uno, varios]) => (Number(cuentas[k]) ? `${cuentas[k]} ${varios && Number(cuentas[k]) !== 1 ? varios : uno}` : '')).filter(Boolean).join(' · ')
+export function montarPartesDelPerfil(win) {
+  const doc = win.document
+  const raiz = doc.documentElement
+  const pest = doc.getElementById('profileTabs')
+  const cuerpo = doc.querySelector('.perfil-cuerpo')
+  if (!pest || !cuerpo) return
+  const q = new URLSearchParams(win.location.search)
+  const sola = q.get('parte') === '1' && PARTES[q.get('ver')] ? q.get('ver') : ''
+  raiz.classList.add('app-perfil')
+  if (sola) {
+    raiz.classList.add('app-perfil-parte')
+    raiz.classList.remove('app-flota')
+    const cab = doc.querySelector('.bm-cab-titulo')
+    if (cab) { cab.dataset.nombre = PARTES[sola][0]; cab.classList.add('app-nombrada') }
+    return
+  }
+  const caja = doc.createElement('nav')
+  caja.className = 'app-partes'
+  caja.setAttribute('aria-label', 'Lo demás del perfil')
+  cuerpo.after(caja)
+  let antes = ''
+  vigilar(win, pest, () => {
+    const vistas = [...pest.querySelectorAll('[data-pgrupo]')].filter((b) => !b.hidden && !b.classList.contains('active')).map((b) => b.dataset.pgrupo)
+    const cuentas = {}
+    for (const b of pest.querySelectorAll('[data-ptab]')) cuentas[b.dataset.ptab] = b.hidden ? 0 : b.querySelector('.pest-cuenta')?.textContent || 0
+    const html = vistas.map((g) => {
+      const u = new URL(win.location.href)
+      u.searchParams.set('ver', g)
+      u.searchParams.set('parte', '1')
+      const s = resumenDeParte(g, cuentas)
+      return `<a class="app-parte" data-parte="${g}" href="${`${u.pathname}${u.search}`.replace(/&/g, '&amp;')}"><span class="app-parte-ico" aria-hidden="true">${icons[PARTES[g][1]]?.(24) || ''}</span><span><b>${PARTES[g][0]}</b>${s ? `<small>${s}</small>` : ''}</span>${icons.chevronRight(20)}</a>`
+    }).join('')
+    if (html !== antes) { antes = html; caja.innerHTML = html ? `<h2>${raiz.classList.contains('app-de-otro') ? 'Más de su perfil' : 'Lo tuyo'}</h2>${html}` : '' }
+  }, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] })
+}
+
+// ── LANZAMIENTOS (1646) ── El logo del que viene, en grande sobre sus propios colores.
+export function montarLanzamientos(win) {
+  const doc = win.document
+  doc.documentElement.classList.add('app-lanza')
+  vigilar(win, doc.getElementById('proximoDestacado'), () => {
+    const cartel = doc.querySelector('.lanz-cartel')
+    const logo = cartel?.querySelector('.lanzamiento-logo-grande')
+    if (!cartel || cartel.querySelector('.app-lanz-fondo')) return
+    const f = doc.createElement('span')
+    f.className = 'app-lanz-fondo'
+    f.setAttribute('aria-hidden', 'true')
+    if (logo?.src && !logo.hidden) { const i = doc.createElement('img'); i.alt = ''; i.referrerPolicy = 'no-referrer'; i.src = logo.src; i.addEventListener('error', () => i.remove()); f.append(i) }
+    cartel.prepend(f)
+  })
+}
+
+// ── UN TORNEO (1646) ── El día en grande, lo que te toca y cómo va la tabla sin cambiar de
+// pestaña: las cuatro primeras filas y la tuya, copiadas de la clasificación de verdad.
+export function montarTorneo(win) {
+  const doc = win.document
+  const raiz = doc.documentElement
+  raiz.classList.add('app-torneo')
+  const tabla = doc.getElementById('clasificacionContenido')
+  const info = doc.getElementById('torneoInfoCaja')
+  if (!tabla || !info) return
+  vigilar(win, tabla, () => {
+    const filas = [...tabla.querySelectorAll('tbody tr')].filter((t) => t.querySelector('.torneo-pos'))
+    const mia = filas.findIndex((t) => t.classList.contains('torneo-fila-yo'))
+    const cuales = [...filas.slice(0, 4), ...(mia > 3 ? [filas[mia]] : [])].map((t) => ({
+      yo: t.classList.contains('torneo-fila-yo'),
+      puesto: t.querySelector('.torneo-pos').textContent.trim(),
+      nombre: (t.querySelector('[data-historial]') || t.children[1]).textContent.replace(/\s+/g, ' ').trim(),
+      puntos: t.querySelector('td strong')?.textContent.trim() || '0',
+      cara: t.querySelector('.mini-avatar'),
+    }))
+    let caja = doc.querySelector('.app-tabla')
+    const firma = JSON.stringify(cuales.map(({ cara, ...x }) => x))
+    if (caja?.dataset.firma === firma) return
+    caja?.remove()
+    if (!cuales.length) return
+    caja = doc.createElement('section')
+    caja.className = 'app-tabla'
+    caja.dataset.firma = firma
+    caja.innerHTML = `<button type="button">Clasificación${icons.chevronRight(18)}</button><ol></ol>`
+    // Los textos, como texto: el nombre lo escribió una persona.
+    for (const x of cuales) {
+      const li = doc.createElement('li')
+      if (x.yo) li.className = 'yo'
+      const con = (etiqueta, texto) => { const e = doc.createElement(etiqueta); e.textContent = texto; return e }
+      li.append(con('i', x.puesto), ...(x.cara ? [x.cara.cloneNode(true)] : []), con('b', x.nombre), con('span', `${x.puntos} pts`))
+      caja.querySelector('ol').append(li)
+    }
+    caja.querySelector('button').addEventListener('click', () => doc.querySelector('[data-pestana="clasificacion"]')?.click())
+    info.before(caja)
+  })
+}

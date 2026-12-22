@@ -24,7 +24,7 @@ export const PANTALLAS = {
   mazos: { crear: { sel: '.mz-cabecera a.btn-primary', icono: 'plus' }, barra: [{ ir: '/laboratorio', icono: 'zap', nombre: 'Probar una mano' }, { sel: '#mzImportar', icono: 'upload' }] },
   torneos: { crear: { sel: '#btnNuevoTorneo', icono: 'plus' }, barra: [{ alterna: 'app-filtros', icono: 'moreHorizontal', nombre: 'Filtrar los torneos' }] },
   avisos: { barra: [{ alterna: 'app-filtros', icono: 'moreHorizontal', nombre: 'Filtrar los avisos' }, { sel: '#avLeerTodo', texto: 'Leído todo' }] },
-  perfil: { barra: [{ abre: 'codigo', icono: 'qr', nombre: 'Tu código' }, { ir: '/ajustes', icono: 'settings', nombre: 'Ajustes' }], fuera: '#btnCompartirPerfil' },
+  perfil: { barra: [{ abre: 'codigo', icono: 'qr', nombre: 'Tu código' }, { ir: '/ajustes', icono: 'settings', nombre: 'Ajustes' }], fuera: '' },
   index: { barra: [{ ir: '/avisos', icono: 'bell', nombre: 'Avisos', punto: '#navBellBadge' }] },
   'mi-coleccion': { lupa: '.mc-pestania[data-pestania="buscar"]', crear: { sel: '#mcAlbNuevoArriba', icono: 'plus' } },
   mensajes: { barra: [{ sel: '.msg-nueva', icono: 'edit' }] },
@@ -179,6 +179,9 @@ export function montarPantalla(win) {
   // Lo que toca, en grande (1645).
   if (clave === 'retos') import('./app-vistas.js').then((m) => m.montarRetos(win)).catch(() => {})
   if (clave === 'buscar') import('./app-vistas.js').then((m) => m.montarBuscar(win)).catch(() => {})
+  if (clave === 'lanzamientos') import('./app-vistas.js').then((m) => m.montarLanzamientos(win)).catch(() => {})
+  if (clave === 'torneo') import('./app-vistas.js').then((m) => m.montarTorneo(win)).catch(() => {})
+  if (['perfil', 'usuario'].includes(clave)) { ponerClase(raiz, 'app-de-otro', clave === 'usuario'); import('./app-vistas.js').then((m) => m.montarPartesDelPerfil(win)).catch(() => {}) }
   if (clave === 'mi-coleccion') import('./app-vistas.js').then((m) => m.montarCruces(win)).catch(() => {})
   if (clave === 'guia' || clave === 'noticia') montarGuia(win)
   if (clave === 'meta') montarMeta(win)

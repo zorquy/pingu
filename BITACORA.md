@@ -4,6 +4,19 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-23 (883) — PINGU-Claude (1646 — Un torneo, Lanzamientos y el perfil, en modo app)
+
+**Hecho (solo en la app; la web, igual)**. **Un torneo**: el nombre y el día en grande sobre el color de su tipo, tres
+cifras en línea, las partes en pestañas de texto y, en Resumen, la clasificación (las cuatro primeras y tu fila marcada).
+**Lanzamientos**: el logo del set que viene sobre sus propios colores, la cuenta atrás y «Avísame» a lo ancho; el catálogo,
+debajo, y los que ya están en tiendas, en una lista con su logo y cuántas tienes. **Perfil** (el tuyo y el de otra persona):
+la foto en el centro, el banner como luz de fondo, las cifras y la vitrina a la vista, y Aprender, Jugar y Comunidad en tres
+filas que se abren como pantalla propia. «Compartir» vuelve al lado de «Editar perfil».
+
+**Ficheros**: js/app-vistas.js, js/app-pantallas.js, css/app-nativa.css, css/app-marco.css, normas/interfaz.md.
+
+**En curso**: APK 12 y la propuesta siguiente.
+
 ## 2026-12-23 (882) — PINGU-Claude (1645 — Retos, Buscar y Cruces con lo que toca en grande)
 
 **Hecho (solo en la app; la web, igual)**. **Retos**: el anillo con «Te quedan cuatro», la semana, el que toca en grande con

@@ -53,10 +53,10 @@ html, body { height: 100%; margin: 0; overflow: hidden; background: var(--fondo)
 .pv-lectura.con-foto h1 + .pv-rayas { margin-top: calc(75vw + 96px); }
 .pv-tema h1 { top: calc(var(--arriba, 0px) + 81px); font-size: 24px; line-height: 28px; }
 .pv-tema h1 + .pv-rayas { margin-top: calc(var(--arriba, 0px) + 170px); }
-.pv-persona .pv-arte { height: calc(var(--arriba, 0px) + 142px); background: linear-gradient(150deg, #2f7fa8, #1e5175); }
-.pv-cara { position: absolute; top: calc(var(--arriba, 0px) + 84px); left: 12px; display: grid; width: 100px; height: 100px; place-items: center; border-radius: 50%; color: #fff; font: 700 40px/1 Outfit, system-ui, sans-serif; }
-.pv-persona h1 { top: calc(var(--arriba, 0px) + 192px); left: 12px; font-size: 26px; line-height: 29px; }
-.pv-persona .pv-rayas { margin-top: calc(var(--arriba, 0px) + 232px); }
+.pv-persona .pv-arte { height: calc(var(--arriba, 0px) + 330px); background: linear-gradient(150deg, #2f7fa8, #1e5175); opacity: 0.75; -webkit-mask-image: linear-gradient(#000 25%, transparent); mask-image: linear-gradient(#000 25%, transparent); }
+.pv-cara { position: absolute; top: calc(var(--arriba, 0px) + 74px); left: calc(50% - 50px); display: grid; width: 100px; height: 100px; place-items: center; border-radius: 50%; color: #fff; font: 700 40px/1 Outfit, system-ui, sans-serif; }
+.pv-persona h1 { top: calc(var(--arriba, 0px) + 186px); font-size: 26px; line-height: 29px; text-align: center; }
+.pv-persona .pv-rayas { margin-top: calc(var(--arriba, 0px) + 330px); }
 .pv-carta .pv-arte { inset: -60px -40px auto; height: 560px; filter: blur(40px) saturate(1.4); opacity: 0.55; -webkit-mask-image: linear-gradient(#000 40%, transparent); mask-image: linear-gradient(#000 40%, transparent); }
 .pv-carta img { position: absolute; top: calc(var(--arriba, 0px) - 2px); left: 50%; width: 200px; height: 275px; border-radius: 10px; object-fit: cover; transform: translateX(-50%); }
 .pv-carta h1 { top: calc(var(--arriba, 0px) + 289px); font-size: 28px; line-height: 32px; text-align: center; }

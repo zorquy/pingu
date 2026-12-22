@@ -55247,6 +55247,13 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1646 — Un torneo, Lanzamientos y el perfil, en modo app
+
+`js/app-vistas.js`: `montarTorneo` (la sección `.app-tabla`, sacada de `#clasificacionContenido`), `montarLanzamientos`
+(`.app-lanz-fondo`, el logo desenfocado) y `montarPartesDelPerfil` (`nav.app-partes`; con `&parte=1` pone
+`html.app-perfil-parte` y solo se ve esa parte). Sin tocar js/perfil-pestanias.js: la fila de pestañas sigue en la página,
+sin verse, y de ella salen los números. Prueba: `test-tanda-1646.mjs`. Sin SQL.
+
 ## Tanda 1645 — Retos, Buscar y Cruces con lo que toca en grande
 
 `js/app-vistas.js` (lo carga `js/app-pantallas.js` en /retos, /buscar y Mi colección, solo dentro de la app):

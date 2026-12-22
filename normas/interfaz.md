@@ -747,3 +747,8 @@
   página: un reto está hecho cuando `.rt-reto-estado` lleva `.hecho` (la ficha no lo lleva). En una fila de Cruces, tocar
   en cualquier sitio propone; una acción más va en un botón propio, que la fila respeta. La frase («Ganas 4 €») es
   `fraseDeCruce` (js/mi-coleccion/tablon.js) en `data-frase`, y solo la pinta el CSS de la app.
+  (30, 1646) EL PERFIL EN LA APP NO TIENE PESTAÑAS: se ve una parte (Colección, o la que más tenga) y las otras son filas que
+  abren `?ver=<parte>&parte=1` como pantalla propia, sin la cabecera de la persona. Un enlace a una parte sin `parte=1`
+  sigue abriendo el perfil entero por ella. La vista previa de una persona (`.pv-persona`, css/app-marco.css) va centrada
+  como la página: si se mueve una, se mueve la otra. La tabla del torneo en Resumen copia las filas de
+  `#clasificacionContenido` (`.torneo-pos`, `[data-historial]`, el primer `strong`): si cambian, se mira `montarTorneo`.

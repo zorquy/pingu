@@ -1486,3 +1486,163 @@ html.en-app.app-busca .bs-antes-bloque { margin: 0; padding: 0; }
 html.en-app.app-busca .bs-antes-bloque > .bs-seccion { display: flex; align-items: center; justify-content: space-between; margin: 20px 0 10px; padding: 0; color: var(--text); font: 700 20px/1.2 var(--font-display, inherit); letter-spacing: 0; text-transform: none; }
 html.en-app.app-busca .bs-antes .bs-fila { padding-inline: 0; }
 html.en-app.app-busca .bs-borrar { color: var(--acento); font: 600 14px/1 var(--font-body, inherit); }
+
+/* ══ 1646: UN TORNEO, LANZAMIENTOS Y EL PERFIL ══ */
+/* Un torneo: el nombre y el día en grande sobre el color de su tipo; las cifras, sin caja. */
+html.en-app.app-torneo .torneo-cabecera.tficha { --ct: #4b35b8; position: relative; display: block; margin: 0 calc(-1 * var(--m)); padding: 10px var(--m) 0; overflow: visible; border: 0; border-radius: 0; background: none; box-shadow: none; }
+html.en-app.app-torneo .torneo-cabecera[data-tipo-torneo='online'] { --ct: #14719c; }
+html.en-app.app-torneo .torneo-cabecera[data-tipo-torneo='presencial'] { --ct: #1b7a52; }
+html.en-app.app-torneo .torneo-cabecera::before { display: block !important; position: absolute; z-index: 0; inset: -160px 0 40%; background: radial-gradient(100% 80% at 78% 38%, var(--ct), transparent 78%), linear-gradient(color-mix(in srgb, var(--ct) 38%, var(--bg)) 40%, transparent); content: ''; pointer-events: none; }
+html.en-app.app-torneo .navbar { border-color: transparent; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.en-app.app-torneo.app-barra-llena .navbar, html.en-app.app-torneo.app-bajando .navbar { background: var(--bg); }
+html.en-app.app-torneo .torneo-cabecera > * { position: relative; z-index: 1; }
+html.en-app.app-torneo .tficha-banda { position: absolute; z-index: 0; inset: -160px 0 45%; overflow: hidden; background: none; -webkit-mask-image: linear-gradient(#000 45%, transparent); mask-image: linear-gradient(#000 45%, transparent); }
+html.en-app.app-torneo .tficha-banda .torneo-banner { width: 100%; height: 100%; object-fit: cover; opacity: 0.45; }
+html.en-app.app-torneo :is(.tficha-avatar, .torneo-hero-lado .torneo-compartir, .torneo-hero-cuenta, .torneo-estado) { display: none; }
+html.en-app.app-torneo .torneo-cabecera-dentro { display: block; padding: 0; }
+html.en-app.app-torneo .torneo-hero-texto { display: flex; flex-direction: column; gap: 8px; padding: 0; }
+html.en-app.app-torneo .torneo-hero-sub { display: flex; order: -1; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; color: var(--text); font-size: 14px; }
+html.en-app.app-torneo .torneo-hero-sub :is(.torneo-oficial, .torneo-meta) { margin: 0; padding: 0; border: 0; background: none; color: var(--text); font: 500 14px/1.3 var(--font-body, inherit); }
+html.en-app.app-torneo #torneoNombre { margin: 0; font: 700 32px/1.08 var(--font-display, inherit); letter-spacing: -0.3px; overflow-wrap: anywhere; text-wrap: balance; }
+html.en-app.app-torneo .torneo-hero-lado { position: absolute; top: 0; right: 0; }
+html.en-app.app-torneo .torneo-rayitas { margin: 16px 0 0; }
+html.en-app.app-torneo .tficha-datos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: 0; padding: 0; }
+html.en-app.app-torneo .tficha-dato { padding: 18px 6px 6px; border: 0; border-radius: 0; background: none; text-align: center; }
+html.en-app.app-torneo .tficha-dato dd { display: grid; gap: 2px; margin: 0; }
+html.en-app.app-torneo .tficha-dato b { font: 700 20px/1.2 var(--font-display, inherit); }
+html.en-app.app-torneo .tficha-dato small { color: var(--text-mid); font-size: 14px; line-height: 1.3; }
+html.en-app.app-torneo .tficha-dato:nth-child(n + 3) { box-shadow: inset 1px 0 var(--border); }
+html.en-app.app-torneo .tficha-dato:first-child { grid-column: 1 / -1; padding: 16px 0 0; text-align: left; }
+html.en-app.app-torneo .tficha-dato:first-child b { font-size: 24px; }
+html.en-app.app-torneo .tficha-dato:first-child b::first-letter { text-transform: uppercase; }
+/* Sus partes, en pestañas de texto; lo que te toca, en una línea con su botón. */
+html.en-app.app-torneo .torneo-pestanas-pastillas { display: flex; gap: 22px; margin: 12px calc(-1 * var(--m)) 0; padding: 0 var(--m); overflow-x: auto; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: none; box-shadow: none; scrollbar-width: none; }
+html.en-app.app-torneo .torneo-pestanas-pastillas :is(.pildora, .torneo-tab-ic) { display: none; }
+html.en-app.app-torneo .torneo-pestanas-pastillas .seg-btn { flex: none; flex-direction: row; width: auto; min-width: 0; min-height: 46px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--text-mid); font: 600 16px/1 var(--font-body, inherit); }
+html.en-app.app-torneo .torneo-pestanas-pastillas .seg-btn .torneo-tab-txt { font: inherit; }
+html.en-app.app-torneo .torneo-pestanas-pastillas .seg-btn:is(.activa, [aria-current]) { box-shadow: inset 0 -3px var(--acento); color: var(--text); }
+html.en-app.app-torneo .torneo-pestana-cuenta { position: static; min-width: 0; height: auto; margin-left: 5px; padding: 0; background: none; color: var(--text-mid); font: 500 14px/1 var(--font-body, inherit); }
+html.en-app.app-torneo .torneo-mazo-linea, html.en-app.app-torneo .torneo-hoy > .simple-card { border: 0; }
+html.en-app.app-torneo .torneo-tu-linea { min-height: 52px; margin-top: 12px; justify-content: center; border: 0; border-radius: 26px; background: var(--acento); color: var(--acento-texto); font: 700 16px/1 var(--font-display, inherit); }
+html.en-app.app-torneo .torneo-tu-linea :is(b, span, svg, small) { color: inherit; font: inherit; }
+/* Cómo va la tabla, sin cambiar de parte. */
+.app-tabla { margin: 20px 0; }
+.app-tabla > button { display: flex; align-items: center; gap: 4px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--text); font: 700 20px/1.2 var(--font-display, inherit); }
+.app-tabla ol { margin: 0 calc(-1 * var(--m)); padding: 0; list-style: none; }
+.app-tabla li { display: grid; grid-template-columns: 20px 36px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 60px; padding: 0 var(--m); }
+.app-tabla li + li { box-shadow: inset 0 1px var(--border); }
+.app-tabla li i { grid-column: 1; color: var(--text-mid); font: 500 16px/1 var(--font-body, inherit); }
+.app-tabla li .mini-avatar { width: 36px; height: 36px; font-size: 15px; }
+.app-tabla li b { grid-column: 3; overflow: hidden; font: 600 16px/1.3 var(--font-body, inherit); text-overflow: ellipsis; white-space: nowrap; }
+.app-tabla li > span:last-child { color: var(--text-mid); font-size: 14px; }
+.app-tabla li.yo { background: color-mix(in srgb, var(--acento) 16%, transparent); }
+
+/* Lanzamientos: el logo del que viene, sobre sus colores; los que ya están, en lista. */
+html.en-app.app-lanza #contenido { display: flex; flex-direction: column; }
+html.en-app.app-lanza .lanz-arriba { display: block; order: 1; margin: 0; }
+html.en-app.app-lanza .banda-s.lanz-banda.cabecera-pagina { order: 2; margin: 26px 0 0; }
+html.en-app.app-lanza #contenido > :not(.lanz-arriba, .lanz-banda) { order: 3; }
+html.en-app.app-lanza .navbar { border-color: transparent; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.en-app.app-lanza .lanz-cartel { position: relative; display: grid; justify-items: center; gap: 0; margin: 0 calc(-1 * var(--m)); padding: 6px var(--m) 0; overflow: visible; border: 0; border-radius: 0; background: none; box-shadow: none; text-align: center; }
+html.en-app.app-lanza .lanz-cartel::before, html.en-app.app-lanza .lanz-cartel::after { content: none; }
+.app-lanz-fondo { position: absolute; z-index: 0; inset: -160px 0 20%; overflow: hidden; background: radial-gradient(90% 70% at 50% 45%, color-mix(in srgb, var(--acento) 45%, transparent), transparent); -webkit-mask-image: linear-gradient(#000 45%, transparent); mask-image: linear-gradient(#000 45%, transparent); }
+.app-lanz-fondo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.55; filter: blur(44px) saturate(1.5); transform: scale(1.5); }
+html.en-app.app-lanza .lanz-cartel > :not(.app-lanz-fondo) { position: relative; z-index: 1; }
+html.en-app.app-lanza .lanz-cartel-titulo { order: 1; display: grid; place-items: center; width: 100%; min-height: 150px; margin: 0; }
+html.en-app.app-lanza .lanz-cartel-titulo a { display: grid; place-items: center; width: 100%; color: var(--text); text-decoration: none; }
+html.en-app.app-lanza .lanzamiento-logo-grande:not(.app-sin-foto) { width: min(300px, 82%); max-width: none; height: auto; max-height: 160px; margin: 0; object-fit: contain; filter: drop-shadow(0 8px 20px rgb(0 0 0 / 45%)); }
+html.en-app.app-lanza .lanzamiento-logo-grande:not(.app-sin-foto, [hidden]) + .lanz-cartel-nombre { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+html.en-app.app-lanza .lanz-cartel-nombre { font: 700 42px/1.05 var(--font-display, inherit); text-wrap: balance; }
+html.en-app.app-lanza .lanz-cartel-ceja { order: 2; margin: 10px 0 0; padding: 0; background: none; color: var(--text); font: 500 16px/1.3 var(--font-body, inherit); letter-spacing: 0; text-transform: none; }
+html.en-app.app-lanza .lanz-cartel-pie { order: 3; margin: 2px 0 0; font-size: 14px; }
+html.en-app.app-lanza .lanz-reloj { order: 4; margin: 16px 0 0; padding: 0; background: none; }
+html.en-app.app-lanza .lanz-digitos { display: flex; gap: 28px; }
+html.en-app.app-lanza .lanz-digito { display: grid; justify-items: center; min-width: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+html.en-app.app-lanza .lanz-digito b { color: var(--text); font: 700 34px/1.05 var(--font-display, inherit); font-variant-numeric: tabular-nums; }
+html.en-app.app-lanza .lanz-digito small { color: var(--text-mid); font-size: 14px; letter-spacing: 0; text-transform: none; }
+html.en-app.app-lanza .lanz-avisar { position: relative; order: 5; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px; margin: 18px 0 0; border: 0; border-radius: 26px; background: var(--acento); color: var(--acento-texto); font: 700 16px/1 var(--font-display, inherit); }
+html.en-app.app-lanza .lanz-avisar[aria-pressed='true'] { background: color-mix(in srgb, var(--acento) 20%, transparent); color: var(--text); }
+html.en-app.app-lanza .lanz-avisar :is(svg, span) { position: static; width: auto; font: inherit; }
+html.en-app.app-lanza .lanz-compartir { display: none; }
+html.en-app.app-lanza .lanz-sub { margin: 22px 0 4px; color: var(--text); font: 700 20px/1.2 var(--font-display, inherit); letter-spacing: 0; text-transform: none; }
+html.en-app.app-lanza .lanz-sub :is(.tramo-ico, .lanz-cuantos) { display: none; }
+html.en-app.app-lanza .lanz-filas { display: block; margin: 0; }
+html.en-app.app-lanza .lanz-fila { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; align-items: center; gap: 14px; min-height: 72px; margin: 0; padding: 8px 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: none; box-shadow: none; text-align: left; }
+html.en-app.app-lanza .lanz-fila :is(.lanz-fila-dia, .lanz-chapa) { display: none; }
+html.en-app.app-lanza .lanz-fila-logo { grid-column: 1; width: 92px; height: 44px; max-width: none; margin: 0; object-fit: contain; }
+html.en-app.app-lanza .lanz-fila-texto { grid-column: 2; display: grid; justify-items: start; min-width: 0; text-align: left; }
+html.en-app.app-lanza .lanz-fila-texto strong { font: 600 16px/1.3 var(--font-body, inherit); }
+html.en-app.app-lanza .lanz-fila-fecha { display: block; color: var(--text-mid); font-size: 14px; }
+html.en-app.app-lanza .lanz-fila-prog { grid-column: 3; display: block; width: auto; height: auto; margin: 0; padding: 0; background: none; color: var(--text-mid); font: 500 14px/1 var(--font-body, inherit); }
+html.en-app.app-lanza .lanz-fila-prog::before, html.en-app.app-lanza .lanz-fila-prog::after { content: none; }
+
+/* El perfil: la persona en el centro, el banner como luz de fondo y su vitrina a la vista. */
+html.en-app.app-perfil .profile-hero { position: relative; margin-top: 0; border: 0; background: none; box-shadow: none; overflow: visible; }
+html.en-app.app-perfil.app-flota .profile-hero-banner { position: absolute; z-index: 0; inset: 0 0 auto; height: calc(var(--sa-top, 0px) + 330px); border-radius: 0; opacity: 0.75; -webkit-mask-image: linear-gradient(#000 25%, transparent); mask-image: linear-gradient(#000 25%, transparent); }
+html.en-app.app-perfil .profile-hero-body { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 0; padding: calc(var(--sa-top, 0px) + 74px) 0 0; text-align: center; }
+html.en-app.app-perfil.app-flota .profile-hero-avatar-wrap { margin: 0; }
+html.en-app.app-perfil .profile-hero-info { display: grid; justify-items: center; width: 100%; margin: 12px 0 0; padding: 0; text-align: center; }
+html.en-app.app-perfil .perfil-nombre { justify-content: center; }
+html.en-app.app-perfil .perfil-arroba { justify-content: center; margin: 2px 0 0; font-size: 16px; }
+html.en-app.app-perfil .profile-bio { max-width: 34ch; margin: 8px auto 0; font-size: 16px; text-align: center; }
+html.en-app.app-perfil :is(.perfil-redes, .perfil-enlaces) { justify-content: center; }
+html.en-app.app-perfil .perfil-acciones { position: static; display: flex; gap: 10px; width: 100%; margin: 18px 0 4px; }
+html.en-app.app-perfil .perfil-acciones > :is(a, button):not([hidden], .hidden, .app-mudado) { display: flex; flex: 1 1 0; align-items: center; justify-content: center; gap: 8px; min-width: 0; min-height: 48px; height: 48px; padding: 0 12px; border: 0; border-radius: 24px; background: var(--white); color: var(--text); font: 700 16px/1 var(--font-display, inherit); white-space: nowrap; }
+html.en-app.app-perfil .perfil-acciones > :is(a, button):not([hidden], .hidden, .app-mudado):first-child { background: var(--acento); color: var(--acento-texto); }
+html.en-app.app-perfil .perfil-acciones > #btnCompartirPerfil::after { content: 'Compartir'; }
+html.en-app.app-perfil .perfil-rejilla > .perfil-pestanas { display: none; }
+html.en-app.app-perfil .perfil-cuerpo { margin-top: 0; padding-top: 0; }
+html.en-app.app-perfil .pt-rep[data-nivel='nuevo'] { display: none; }
+html.en-app.app-perfil .pt-dabusca { margin: 12px 0 4px; }
+html.en-app.app-perfil .pt-cifra + .pt-cifra { box-shadow: inset 1px 0 var(--border); }
+/* La vitrina, sin mueble: tres cartas a lo ancho. */
+html.en-app.app-perfil .vitrina { margin: 16px 0 0; padding: 0; border: 0; background: none; box-shadow: none; }
+html.en-app.app-perfil .vitrina-cabeza { display: flex; align-items: center; justify-content: space-between; margin: 0 0 10px; }
+html.en-app.app-perfil :is(.vitrina-cabeza, .pcol-cab) .section-title { margin: 0; color: var(--text); font: 700 20px/1.2 var(--font-display, inherit); letter-spacing: 0; text-transform: none; }
+html.en-app.app-perfil .vitrina-cristal { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+html.en-app.app-perfil .vitrina-cristal::before, html.en-app.app-perfil .vitrina-cristal::after { content: none; }
+html.en-app.app-perfil .vitrina-rejilla { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 0; background: none; box-shadow: none; }
+html.en-app.app-perfil .vitrina-rejilla::before, html.en-app.app-perfil .vitrina-rejilla::after { content: none; }
+html.en-app.app-perfil .vitrina-carta { width: auto; padding: 0; border: 0; background: none; }
+html.en-app.app-perfil .vitrina-carta img { width: 100%; height: auto; border-radius: 6px; box-shadow: 0 10px 20px rgb(0 0 0 / 32%); }
+html.en-app.app-perfil :is(.vitrina-carta > span, .vitrina-placa) { display: none; }
+html.en-app.app-perfil .vitrina-rejilla:has(.vitrina-carta:nth-child(3)) .vitrina-hueco { display: none; }
+html.en-app.app-perfil .vitrina-compartir { display: none; }
+html.en-app.app-perfil .vitrina-editar { padding: 0; border: 0; background: none; color: var(--acento); font: 600 14px/1 var(--font-body, inherit); }
+html.en-app.app-perfil .vitrina-editar :is(svg) { display: none; }
+html.en-app.app-perfil .vitrina-editar span { position: static; display: inline; width: auto; height: auto; clip-path: none; }
+/* Lo demás, en filas. */
+.app-partes { margin: 26px 0 20px; }
+.app-partes h2 { margin: 0 0 4px; color: var(--text); font: 700 20px/1.2 var(--font-display, inherit); }
+.app-parte { display: grid; grid-template-columns: 44px minmax(0, 1fr) 20px; align-items: center; gap: 14px; min-height: 72px; border-bottom: 1px solid var(--border); color: var(--text); text-decoration: none; }
+.app-parte b { display: block; font: 600 16px/1.3 var(--font-body, inherit); }
+.app-parte small { color: var(--text-mid); font-size: 14px; }
+.app-parte > svg { color: var(--text-mid); }
+.app-parte-ico { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--white); color: var(--c, var(--acento)); }
+.app-parte[data-parte='coleccion'] { --c: #e4a11b; } .app-parte[data-parte='aprender'] { --c: #2fb47c; } .app-parte[data-parte='jugar'] { --c: #a78bfa; } .app-parte[data-parte='comunidad'] { --c: #f472b6; }
+/* Una parte abierta: solo lo suyo. */
+html.en-app.app-perfil-parte .profile-hero, html.en-app.app-perfil-parte .perfil-pestanas { display: none !important; }
+html.en-app.app-perfil-parte .perfil-cuerpo { padding-top: 8px; }
+html.en-app.app-torneo .tficha-dato dd { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; text-align: inherit; }
+html.en-app.app-torneo .tficha-dato:first-child dd { justify-items: start; }
+html.en-app.app-torneo .torneo-hero-sub .torneo-meta .mini-avatar { width: 24px; height: 24px; font-size: 12px; border: 0; }
+html.en-app.app-torneo .torneo-pestana-cuenta { position: static !important; transform: none; box-shadow: none; }
+html.en-app.app-lanza .lanz-reloj, html.en-app.app-lanza .lanz-digitos { justify-content: center; width: 100%; }
+html.en-app.app-lanza .lanz-fila > * { grid-row: 1; }
+html.en-app.app-lanza h2.lanz-sub { color: var(--text) !important; }
+html.en-app.app-perfil .profile-hero-body { padding-inline: var(--m); }
+html.en-app.app-perfil .profile-hero-info { order: 0; }
+html.en-app.app-perfil .profile-hero-avatar-wrap { order: -1; }
+html.en-app.app-perfil .perfil-acciones { order: 2; }
+html.en-app.app-perfil .perfil-rejilla { display: flex; flex-direction: column; align-items: stretch; }
+html.en-app.app-perfil .perfil-rejilla > .profile-hero { order: 0; }
+html.en-app.app-perfil .perfil-rejilla > * { order: 1; }
+html.en-app.app-perfil .perfil-rejilla > .app-partes { order: 9; }
+html.en-app.app-perfil .vitrina-cabeza .section-title { display: block !important; position: static; width: auto; height: auto; clip-path: none; }
+html.en-app.app-lanza .lanz-fila-texto { justify-self: stretch; align-self: center; width: 100%; align-items: start; }
+html.en-app.app-torneo .torneo-pestanas-pastillas { width: calc(100% + 2 * var(--m)); max-width: none; }
+html.en-app.app-perfil #perfilVitrina .vitrina-cabeza { justify-content: space-between; }
+html.en-app.app-perfil #perfilVitrina .vitrina-cabeza .section-title { position: static; width: auto; height: auto; overflow: visible; clip-path: none; font: 700 20px/1.2 var(--font-display, inherit); }
+html.en-app.app-lanza #contenido h2.section-title.lanz-sub { margin: 22px 0 4px; font: 700 20px/1.2 var(--font-display, inherit); }
+html.en-app.app-lanza .lanz-fila-texto { justify-items: start !important; }
+html.en-app.app-lanza .lanz-fila-texto > * { justify-self: start; width: auto; text-align: left; }
