@@ -27,6 +27,19 @@ dibujadas (maquetas de móvil y de PC con los colores de `css/style.css`),
 las decisiones que se le piden y lo que entra en la tanda. Nunca solo
 texto, por rápida que sea la propuesta.
 
+**Y SIEMPRE EN LOS TRES SITIOS: móvil, PC y app** (PINGU, 2026-12-23: «todos los
+cambios y propuestas tienen que ser para móvil, PC y app… ten en cuenta que la
+app es distinta»). Vale para las propuestas y para los cambios:
+- Una propuesta enseña cómo se ve en cada uno: la web en el móvil, la web en el
+  PC y la app (`app-movil/`), con capturas de cada uno.
+- La app NO es la web en pequeño: es nativa, con sus gestos, sus hojas y
+  pantallas que solo existen en ella. Se dibuja con su lógica (`normas/interfaz.md`,
+  «La app nativa»), no se copia la maqueta del móvil.
+- Un cambio se hace y se comprueba en los tres. Si algo no toca a uno (una
+  pantalla exclusiva de la app, un fallo solo de Android), se DICE cuál y por qué.
+- Al cerrar, se dice cómo llega cada uno: la web con el próximo «sube»; la app,
+  con el próximo APK.
+
 ## Qué es esta web
 
 PokeDoc (pokedoc.es): comunidad española de Pokémon TCG. Guías, cursos

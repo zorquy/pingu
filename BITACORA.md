@@ -4,6 +4,19 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-23 (909) — PINGU-Claude (1672 — Todo cambio y toda propuesta, en móvil, PC y app)
+
+**Norma nueva de PINGU, para las dos sesiones**: todo cambio y toda propuesta se piensa y se enseña en **los tres sitios: la
+web en el móvil, la web en el PC y la app**. La app tiene su propia lógica y pantallas que solo existen en ella: no se copia la
+maqueta del móvil. Está en CLAUDE.md, «Cómo se le proponen cosas a PINGU».
+
+**Comprobado con ella**: el álbum de 4 × 3 de la 1671, también en la app (el libro abierto y la hoja de ajustes). Sale bien sin
+tocar nada. La beta 1.0 que ya está repartida lo sigue viendo de 3 × 4 hasta el próximo APK.
+
+**Ficheros**: CLAUDE.md.
+
+**Pendiente**: lo mismo que en la 1671.
+
 ## 2026-12-23 (908) — PINGU-Claude (1671 — Álbumes de doce a 4 × 3 y, en Android, la web fuera de las barras del móvil)
 
 **Hecho**: dos avisos de la gente. **RySTCGs**: las hojas de doce de un álbum son ahora de **cuatro a lo ancho y tres a lo

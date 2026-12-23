@@ -55247,6 +55247,11 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1672 — Todo cambio y toda propuesta, en móvil, PC y app
+
+- Solo normas (CLAUDE.md). El álbum de doce, mirado en la app: `Album.js` calcula el tamaño con `rejillaDe()`, así que una hoja
+  apaisada va a todo el ancho y centrada, con aire arriba y abajo.
+
 ## Tanda 1671 — Álbumes de doce a 4 × 3 y, en Android, la web fuera de las barras del móvil
 
 - **`REJILLAS['3x4']` = 4 columnas × 3 filas.** El id no cambia (lo guarda `user_albums.rejilla` y lo limita su CHECK); como
