@@ -1,0 +1,52 @@
+# La app de iPhone, mirada otra vez sin recompilar lo nativo: coge la última compilación (el número de ejecución está
+# en herramientas/app-ios/mirar.txt), le pone el JavaScript de ahora y saca las fotos.
+name: Mirar la app de iPhone
+on:
+  push:
+    branches: [pruebas]
+    paths: ['herramientas/app-ios/mirar.txt']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: app-iphone-mirar
+  cancel-in-progress: true
+jobs:
+  mirar:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: pruebas }
+      - uses: actions/checkout@v4
+        with: { path: web, ref: claude/react-native-web-migration-wl51z5 }
+      - name: Lo que aún no se ha subido
+        id: que
+        working-directory: web
+        run: |
+          git config user.name x; git config user.email x@x
+          [ -s ../pruebas/pendiente/tandas-sin-subir.patch ] && git am -q ../pruebas/pendiente/tandas-sin-subir.patch
+          git log --oneline -1; echo "run=$(head -1 ../pruebas/herramientas/app-ios/mirar.txt)" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with: { name: app-y-registro, path: app, run-id: '${{ steps.que.outputs.run }}', github-token: '${{ github.token }}' }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/app-movil/package-lock.json }
+      - run: npm ci --no-audit --no-fund
+        working-directory: web/app-movil
+      - name: El JavaScript de ahora
+        working-directory: web/app-movil
+        env: { CI: 1, EXPO_NO_TELEMETRY: 1 }
+        run: |
+          sed -i '' "s#/home/user/pingu#$GITHUB_WORKSPACE/web#g" ../../pruebas/herramientas/app-ios/reglas-torneo.mjs
+          node ../../pruebas/herramientas/app-ios/preparar.mjs .
+          cd ../../app && unzip -q PokeDoc-simulador.zip && cd ../web/app-movil
+          npx expo export:embed --platform ios --dev false --entry-file index.js --bundle-output ../../app/PokeDoc.app/main.jsbundle --assets-dest ../../app/PokeDoc.app
+          codesign -d --entitlements :/tmp/ent.plist ../../app/PokeDoc.app 2>/dev/null; codesign --force -s - ${ENT:+--entitlements /tmp/ent.plist} --preserve-metadata=entitlements ../../app/PokeDoc.app
+      - name: Mirar
+        run: bash pruebas/herramientas/app-ios/mirar.sh app/PokeDoc.app salida/fotos
+      - name: Fotos en el registro
+        if: always()
+        run: bash pruebas/herramientas/app-ios/contar.sh salida/fotos
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: fotos, path: salida/fotos, if-no-files-found: ignore }

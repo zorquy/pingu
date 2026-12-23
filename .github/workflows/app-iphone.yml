@@ -51,6 +51,9 @@ jobs:
           (cd build/Build/Products/Release-iphonesimulator && zip -qry ../../../../../../../salida/PokeDoc-simulador.zip PokeDoc.app)
       - name: Mirar
         run: bash pruebas/herramientas/app-ios/mirar.sh web/app-movil/ios/build/Build/Products/Release-iphonesimulator/PokeDoc.app salida/fotos
+      - name: Fotos en el registro
+        if: always()
+        run: bash pruebas/herramientas/app-ios/contar.sh salida/fotos
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: fotos, path: salida/fotos, if-no-files-found: ignore }
