@@ -174423,23 +174423,87 @@ index 523ad201..53b6f1f6 100644
 2.43.0
 
 
-From 06952973fa45b3394eddd8ef7f17ab9b77fb2f76 Mon Sep 17 00:00:00 2001
+From b4526af95adec38148946361c118b7983039057a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 20:51:51 +0000
 Subject: [PATCH 69/69] WIP 1675
 
 ---
- app-movil/src/App.js                 | 117 ++++++++++++++++-----------
- app-movil/src/base/arranque.js       |  15 ++++
- app-movil/src/enlaces.js             |   5 +-
- app-movil/src/pantallas/Carta.js     |   2 +-
- app-movil/src/pantallas/Coleccion.js |   2 +-
- app-movil/src/pantallas/Cuenta.js    |   2 +-
- app-movil/src/pantallas/PanelTu.js   |   2 +-
- app-movil/src/piezas/Grafica.js      |   7 +-
- app-movil/src/piezas/Hoja.js         |  14 +++-
- 9 files changed, 105 insertions(+), 61 deletions(-)
+ app-movil/LEEME.md                     |  11 ++-
+ app-movil/app.json                     |  16 +++-
+ app-movil/src/App.js                   | 117 ++++++++++++++-----------
+ app-movil/src/base/arranque.js         |  15 ++++
+ app-movil/src/base/version.js          |   4 +-
+ app-movil/src/enlaces.js               |   5 +-
+ app-movil/src/pantallas/Carta.js       |   2 +-
+ app-movil/src/pantallas/Coleccion.js   |   2 +-
+ app-movil/src/pantallas/Cuenta.js      |   2 +-
+ app-movil/src/pantallas/MenuDeCarta.js |   7 +-
+ app-movil/src/pantallas/PanelTu.js     |  11 +--
+ app-movil/src/piezas/Capa.js           |  13 +++
+ app-movil/src/piezas/Escena.js         |   7 +-
+ app-movil/src/piezas/Grafica.js        |   7 +-
+ app-movil/src/piezas/Hoja.js           |  25 ++++--
+ normas/interfaz.md                     |  16 +++-
+ 16 files changed, 176 insertions(+), 84 deletions(-)
+ create mode 100644 app-movil/src/piezas/Capa.js
 
+diff --git a/app-movil/LEEME.md b/app-movil/LEEME.md
+index abf1a6d8..92abca64 100644
+--- a/app-movil/LEEME.md
++++ b/app-movil/LEEME.md
+@@ -9,7 +9,16 @@ cd android && ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,arm
+ npx expo export -p web --dev            # para mirarla en el ordenador
+ ```
+ 
+-En iPhone: `npx expo prebuild -p ios` y Xcode, en un Mac o en una máquina que compile iOS. Aún no se ha hecho.
++**En iPhone** no hace falta un Mac propio: la compila GitHub, gratis porque el repositorio es público. Todo está en la rama
++`pruebas`, en `herramientas/app-ios/`:
++
++- `disparo.txt`: cambiarlo y subir `pruebas` compila la app entera para el simulador (unos 20 minutos). Solo hace falta si
++  cambia algo nativo (una dependencia, `app.json`, `modules/`).
++- `mirar.txt`: cambiarlo coge la última compilación (su número va en la primera línea), le pone el JavaScript de ahora,
++  hace una foto de cada pantalla de `pantallas.txt` y luego la toca siguiendo `recorrido.yaml`.
++- Las fotos salen escritas en el registro del trabajo, y los errores de la app también (`REG>`).
++
++Con eso se ve y se prueba, pero no se instala en un iPhone de verdad: para eso hace falta la cuenta de Apple y TestFlight.
+ 
+ Qué va en cada sitio: `src/base` (sesión, datos, tema, avisos), `src/piezas` (lo común), `src/pantallas`, `src/datos`
+ (consultas que usan varias pantallas) y `src/puentes` (lo que en la web toca la página). Las normas, al final de
+diff --git a/app-movil/app.json b/app-movil/app.json
+index 06a52fee..e4a1a4f3 100644
+--- a/app-movil/app.json
++++ b/app-movil/app.json
+@@ -3,17 +3,25 @@
+     "name": "PokeDoc",
+     "slug": "pokedoc",
+     "scheme": "es.pokedoc.app",
+-    "version": "1.0.0",
++    "version": "1.1.0",
+     "orientation": "portrait",
+     "userInterfaceStyle": "automatic",
+     "icon": "./recursos/icono.png",
+     "backgroundColor": "#0b1219",
+-    "ios": { "bundleIdentifier": "es.pokedoc.app", "supportsTablet": true, "usesAppleSignIn": true, "infoPlist": { "NSCameraUsageDescription": "Para escanear tus cartas y añadirlas a tu colección.", "NSFaceIDUsageDescription": "Para que solo tú veas lo que vale tu colección." } },
+-    "android": { "package": "es.pokedoc.app", "versionCode": 110, "adaptiveIcon": { "foregroundImage": "./recursos/icono-frente.png", "backgroundColor": "#0b1219" }, "predictiveBackGestureEnabled": true },
++    "ios": { "bundleIdentifier": "es.pokedoc.app", "supportsTablet": false, "usesAppleSignIn": true, "infoPlist": {
++      "CFBundleDevelopmentRegion": "es",
++      "CFBundleLocalizations": ["es"],
++      "ITSAppUsesNonExemptEncryption": false,
++      "NSCameraUsageDescription": "Para escanear tus cartas y añadirlas a tu colección.",
++      "NSPhotoLibraryUsageDescription": "Para poner tu foto o tu cartel, o leer una carta de una foto que ya tengas.",
++      "NSMotionUsageDescription": "Para que las cartas brillen al mover el móvil.",
++      "NSFaceIDUsageDescription": "Para que solo tú veas lo que vale tu colección." } },
++    "android": { "package": "es.pokedoc.app", "versionCode": 111, "adaptiveIcon": { "foregroundImage": "./recursos/icono-frente.png", "backgroundColor": "#0b1219" }, "predictiveBackGestureEnabled": true,
++      "blockedPermissions": ["android.permission.RECORD_AUDIO", "android.permission.SYSTEM_ALERT_WINDOW", "android.permission.WRITE_SETTINGS"] },
+     "plugins": [
+       "expo-font", "expo-apple-authentication", "expo-secure-store", "expo-web-browser", "expo-local-authentication", "expo-image", "expo-notifications",
+       ["expo-splash-screen", { "backgroundColor": "#0b1219", "image": "./recursos/arranque.png", "imageWidth": 118 }],
+-      ["expo-camera", { "cameraPermission": "Para escanear tus cartas y añadirlas a tu colección." }],
++      ["expo-camera", { "cameraPermission": "Para escanear tus cartas y añadirlas a tu colección.", "microphonePermission": false, "recordAudioAndroid": false }],
+       ["expo-build-properties", { "android": { "buildArchs": ["arm64-v8a", "armeabi-v7a", "x86_64"] } }]
+     ]
+   }
 diff --git a/app-movil/src/App.js b/app-movil/src/App.js
 index b4bab987..8994c15c 100644
 --- a/app-movil/src/App.js
@@ -174614,6 +174678,18 @@ index 3ce091be..2d2c48d7 100644
 +  // eslint-disable-next-line no-extend-native
 +  Number.prototype.toLocaleString = function (l, o) { const s = suelto.call(this, l, o); return toca(l, o) ? conPunto(s) : s }
 +}
+diff --git a/app-movil/src/base/version.js b/app-movil/src/base/version.js
+index 2eb8c267..b2504de6 100644
+--- a/app-movil/src/base/version.js
++++ b/app-movil/src/base/version.js
+@@ -1,5 +1,5 @@
+ // El número de esta app de prueba. Sube con CADA APK: además de salir en Ajustes, es lo que tira
+ // lo guardado en el móvil por la anterior. Sin eso, una pantalla nueva lee datos con la forma
+ // vieja y se cae (la 1667: Creadores se cerraba siempre a quien venía del APK 1).
+-export const PAQUETE = 8
+-export const VERSION = 'Beta 1.0'
++export const PAQUETE = 9
++export const VERSION = 'Beta 1.1'
 diff --git a/app-movil/src/enlaces.js b/app-movil/src/enlaces.js
 index 3186b4be..74af8483 100644
 --- a/app-movil/src/enlaces.js
@@ -174669,11 +174745,68 @@ index 1207ab56..e7478689 100644
      <Texto tipo="nota" color="tenue" centro estilo={{ marginTop: 14 }}>PokeDoc {VERSION} · {PAQUETE}</Texto><ContarFallo abierta={contar} cerrar={() => setContar(false)} /><BorrarCuenta abierta={borrar} cerrar={() => setBorrar(false)} alBorrar={() => navigation.popToTop()} /><GenteBloqueada abierta={gente} cerrar={() => setGente(false)} />
      <Hoja abierta={widgets} alCerrar={() => setWidgets(false)} titulo="Elige uno y ponlo"><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingHorizontal: M }}>{WIDGETS.map(([k, x, i, c, tinta]) => <Toque key={k} vibra="golpe" onPress={() => { setWidgets(false); if (!pegarWidget(k)) avisar('Mantén pulsada la pantalla de inicio del móvil y busca PokeDoc') }} estilo={{ width: anchoDe(width, 2, 12), height: 112, borderRadius: 24, padding: 16, justifyContent: 'space-between', backgroundColor: c }}><Icono nombre={i} tamano={32} color={tinta} /><Texto tipo="fuerte" color={tinta}>{x}</Texto></Toque>)}</View></Hoja>
    </ScrollView>
+diff --git a/app-movil/src/pantallas/MenuDeCarta.js b/app-movil/src/pantallas/MenuDeCarta.js
+index 7ad18bcb..c0294b61 100644
+--- a/app-movil/src/pantallas/MenuDeCarta.js
++++ b/app-movil/src/pantallas/MenuDeCarta.js
+@@ -1,7 +1,7 @@
+ // Mantener pulsada una carta: se levanta de la lista y sale lo que se suele hacer con ella, sin
+ // abrirla. Uno para toda la app (App.js); lo pide piezas/abrir.js.
+ import { useEffect, useState } from 'react'
+-import { Modal, Pressable, ScrollView, Share, View, useWindowDimensions } from 'react-native'
++import { Pressable, ScrollView, Share, View, useWindowDimensions } from 'react-native'
+ import { LinearGradient } from 'expo-linear-gradient'
+ import Animated, { FadeIn, interpolate, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated'
+ import { scheduleOnRN } from 'react-native-worklets'
+@@ -13,6 +13,7 @@ import { supabase } from '../base/supabase'
+ import { avisar } from '../base/avisar'
+ import { WEB } from '../base/arranque'
+ import { Texto } from '../piezas/Texto'
++import { Capa } from '../piezas/Capa'
+ import { Toque } from '../piezas/Toque'
+ import { Icono } from '../piezas/Icono'
+ import { Carta, PROPORCION } from '../piezas/Carta'
+@@ -60,14 +61,14 @@ function Menu({ carta, desde, nav, cerrar }) {
+   const foto = useAnimatedStyle(() => ({ transform: [{ translateX: interpolate(p.value, [0, 1], [o.x + o.w / 2 - W / 2, X]) }, { translateY: interpolate(p.value, [0, 1], [o.y + o.w / PROPORCION / 2 - H / 2, Y]) }, { scale: interpolate(p.value, [0, 1], [o.w / W, 1]) }] }))
+   const velo = useAnimatedStyle(() => ({ opacity: Math.min(1, p.value) }))
+   const caja = useAnimatedStyle(() => ({ opacity: Math.min(1, p.value), transform: [{ scale: 0.86 + p.value * 0.14 }, { translateY: (1 - p.value) * -18 }] }))
+-  return <Modal transparent visible statusBarTranslucent navigationBarTranslucent onRequestClose={() => fuera()} animationType="none"><View style={{ flex: 1 }}>
++  return <Capa alCerrar={() => fuera()}><View style={{ flex: 1 }}>
+     <Animated.View style={[{ position: 'absolute', inset: 0, backgroundColor: 'rgba(4,9,14,.78)' }, velo]}><Pressable accessibilityLabel="Cerrar" style={{ flex: 1 }} onPress={() => fuera()} /></Animated.View>
+     <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: W, height: H, borderRadius: W * 0.045, boxShadow: '0 18px 40px rgba(0,0,0,.5)' }, foto]}><Toque onPress={abre} accessibilityLabel={`Abrir ${nombreDeCarta(carta)}`}><Carta carta={carta} ancho={W} calidad="high" prioridad="high" /></Toque></Animated.View>
+     <Animated.View style={[{ position: 'absolute', left: mx, top: Y + H + 14, width: mw, borderRadius: 22, paddingVertical: 6, overflow: 'hidden', transformOrigin: 'top', backgroundColor: t.oscuro ? t.cajaAlta : t.caja }, caja]}>
+       {albumes ? <ElegirAlbum carta={carta} alto={mh - 12} listo={() => fuera()} volver={() => setAlbumes(false)} />
+         : O.map(([icono, texto, hacer, color], i) => <Toque key={texto} hunde={0.98} vibra="toque" onPress={hacer} estilo={{ height: ALTO, flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 18, borderTopWidth: i ? 1 : 0, borderColor: t.raya }}><Icono nombre={icono} tamano={22} color={color || 'texto'} /><Texto tipo="fuerte" estilo={{ flex: 1 }}>{texto}</Texto></Toque>)}
+     </Animated.View>
+-  </View></Modal>
++  </View></Capa>
+ }
+ // Va al primer hueco libre del álbum que se elija.
+ function ElegirAlbum({ carta, alto, listo, volver }) {
 diff --git a/app-movil/src/pantallas/PanelTu.js b/app-movil/src/pantallas/PanelTu.js
-index d253c4bf..c4414be9 100644
+index d253c4bf..8d1bb012 100644
 --- a/app-movil/src/pantallas/PanelTu.js
 +++ b/app-movil/src/pantallas/PanelTu.js
-@@ -31,7 +31,7 @@ export function PanelTu({ abierto, cerrar }) {
+@@ -1,8 +1,8 @@
+ // Tú, sin salir de donde estás: baja desde arriba al tocar tu foto y cabe entero. Se cierra
+ // subiéndolo con el dedo o tocando fuera.
+ import { useEffect, useState } from 'react'
+-import { Modal, Pressable, View, useWindowDimensions } from 'react-native'
+-import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler'
++import { Pressable, View, useWindowDimensions } from 'react-native'
++import { Gesture, GestureDetector } from 'react-native-gesture-handler'
+ import Animated, { interpolate, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated'
+ import { scheduleOnRN } from 'react-native-worklets'
+ import { useSafeAreaInsets } from 'react-native-safe-area-context'
+@@ -16,6 +16,7 @@ import { Avatar, nombreDe } from '../piezas/base'
+ import { anchoDe } from '../piezas/bloques'
+ import { Icono } from '../piezas/Icono'
+ import { Texto } from '../piezas/Texto'
++import { Capa } from '../piezas/Capa'
+ import { Toque, vibrar } from '../piezas/Toque'
+ import { ContarFallo } from '../piezas/Beta'
+ import { estaViva } from '../../../js/cambio-propuesta-puro.js'
+@@ -31,10 +32,10 @@ export function PanelTu({ abierto, cerrar }) {
    const hoja = <ContarFallo abierta={contar} cerrar={() => setContar(false)} />
    if (!montado) return hoja
    const N = nivelDeXp(p?.total_xp), S = NIVELES.find((x) => x.min === N.next), pct = N.next ? Math.min(1, ((p?.total_xp || 0) - N.min) / (N.next - N.min)) : 1
@@ -174681,7 +174814,73 @@ index d253c4bf..c4414be9 100644
 +  const ir = (...a) => () => { cerrar(); setTimeout(() => nav.navigate(...a), 120) }, parte = (x, id) => ir('Secciones', { screen: x, params: { parte: { id, en: Date.now() } } }, { pop: true })
    const w = Math.floor((width - 48) / 4)
    const O = [['cards', 'Tus cartas', '#e4b44a', ir('MisCartas')], ['arrowLeftRight', 'Tus cambios', '#e4b44a', parte('Colección', 'cambios'), vivos], ['book', 'Álbumes', '#e4b44a', parte('Colección', 'cartas')], ['scan', 'Escanear', '#e4b44a', ir('Escaner')], ['layers', 'Mazos', '#9d7bf5', parte('Jugar', 'mazos')], ['cruce', 'Partidas', '#9d7bf5', parte('Jugar', 'partidas')], ['dado', 'Tablero', '#9d7bf5', ir('Tablero')], ['medal', 'Logros', '#34b67f', ir('Logros', { perfil: p })], ['bookmark', 'Guardados', '#34b67f', ir('Guardados')], ['qrcode', 'Mi QR', '#f16da4', ir('MiQR')], ['gift', 'Invitar', '#f16da4', ir('Invitar')], ['edit', 'Mi perfil', '#7cbae4', ir('EditarPerfil')]]
-   return <>{hoja}<Modal transparent visible statusBarTranslucent navigationBarTranslucent onRequestClose={cerrar} animationType="none"><GestureHandlerRootView style={{ flex: 1 }}>
+-  return <>{hoja}<Modal transparent visible statusBarTranslucent navigationBarTranslucent onRequestClose={cerrar} animationType="none"><GestureHandlerRootView style={{ flex: 1 }}>
++  return <>{hoja}<Capa alCerrar={cerrar}>
+     <Animated.View style={[{ position: 'absolute', inset: 0, backgroundColor: t.velo }, velo]}><Pressable style={{ flex: 1 }} onPress={cerrar} accessibilityLabel="Cerrar" /></Animated.View>
+     <GestureDetector gesture={dedo}><Animated.View style={[{ paddingTop: s.top + 12, paddingHorizontal: 12, paddingBottom: 10, gap: 14, borderBottomLeftRadius: 32, borderBottomRightRadius: 32, backgroundColor: t.fondo, borderBottomWidth: t.oscuro ? 1 : 0, borderColor: t.raya }, caja]}>
+       <View style={{ position: 'absolute', left: 0, right: 0, top: -300, height: 300, backgroundColor: t.fondo }} />
+@@ -46,5 +47,5 @@ export function PanelTu({ abierto, cerrar }) {
+       <View style={{ flexDirection: 'row', padding: 4, borderRadius: 24, backgroundColor: t.caja }}>{[['claro', 'sun', 'Claro'], ['oscuro', 'moon', 'Oscuro'], ['sistema', 'smartphone', 'Como el móvil']].map(([k, i, x]) => <Toque key={k} vibra="toque" accessibilityState={{ selected: modo === k }} onPress={() => ponerModo(k)} estilo={{ flex: k === 'sistema' ? 1.4 : 1, height: 40, borderRadius: 20, flexDirection: 'row', gap: 7, alignItems: 'center', justifyContent: 'center', backgroundColor: modo === k ? t.cajaAlta : 'transparent' }}><Icono nombre={i} tamano={17} color={modo === k ? 'texto' : 'medio'} /><Texto tipo="nota" color={modo === k ? 'texto' : 'medio'}>{x}</Texto></Toque>)}</View>
+       <Toque vibra="toque" onPress={() => { cerrar(); setTimeout(() => setContar(true), 260) }} estilo={{ height: 50, borderRadius: 25, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9, backgroundColor: '#f16da42b' }}><Icono nombre="messageSquare" tamano={20} color="#f16da4" /><Texto tipo="fuerte">¿Algo falla? Cuéntanoslo</Texto></Toque>
+       <View style={{ alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: t.tenue, opacity: 0.6, marginTop: 2 }} />
+-    </Animated.View></GestureDetector></GestureHandlerRootView></Modal></>
++    </Animated.View></GestureDetector></Capa></>
+ }
+diff --git a/app-movil/src/piezas/Capa.js b/app-movil/src/piezas/Capa.js
+new file mode 100644
+index 00000000..6252b6fa
+--- /dev/null
++++ b/app-movil/src/piezas/Capa.js
+@@ -0,0 +1,13 @@
++// Lo que va por encima de toda la pantalla: hojas, menús, celebraciones (tanda 1675). En Android es una ventana (`Modal`),
++// que además coge el botón de atrás. En el iPhone NO: allí solo cabe una a la vez, así que una hoja abierta mientras otra se
++// cerraba no llegaba a salir, y una carta abierta desde una hoja se cerraba con ella. Una capa propia no tiene ese límite.
++import { Modal, Platform } from 'react-native'
++import { FullWindowOverlay } from 'react-native-screens'
++import { GestureHandlerRootView } from 'react-native-gesture-handler'
++
++const LLENA = { flex: 1 }
++export function Capa({ alCerrar, animacion = 'none', children }) {
++  const dentro = <GestureHandlerRootView style={LLENA}>{children}</GestureHandlerRootView>
++  if (Platform.OS === 'ios') return <FullWindowOverlay>{dentro}</FullWindowOverlay>
++  return <Modal transparent visible statusBarTranslucent navigationBarTranslucent onRequestClose={alCerrar} animationType={animacion}>{dentro}</Modal>
++}
+diff --git a/app-movil/src/piezas/Escena.js b/app-movil/src/piezas/Escena.js
+index 688fcf6f..091da404 100644
+--- a/app-movil/src/piezas/Escena.js
++++ b/app-movil/src/piezas/Escena.js
+@@ -1,6 +1,6 @@
+ // Lo que se pinta por encima de todo cuando lo pide base/escena.js. Mientras no pasa nada, nada.
+ import { useEffect, useRef, useState } from 'react'
+-import { Modal, Platform, Pressable, View, useWindowDimensions } from 'react-native'
++import { Platform, Pressable, View, useWindowDimensions } from 'react-native'
+ import { FullWindowOverlay } from 'react-native-screens'
+ import { Image } from 'expo-image'
+ import { LinearGradient } from 'expo-linear-gradient'
+@@ -15,6 +15,7 @@ import { Boton } from './base'
+ import { Icono } from './Icono'
+ import { num } from './bloques'
+ import { Texto } from './Texto'
++import { Capa } from './Capa'
+ import { vibrar } from './Toque'
+ 
+ // En el iPhone, la carta abierta es una ventana aparte: lo de encima también tiene que serlo.
+@@ -76,7 +77,7 @@ function Papelito({ x, d, g, c, alto, ancho }) {
+ function Fiesta({ titulo, texto, icono, color = '#e4b44a', xp, arriba, logo, cerrar }) {
+   const t = usarTema(); const s = useSafeAreaInsets(); const { width, height } = useWindowDimensions()
+   useEffect(() => { vibrar('bien'); const r = setTimeout(() => vibrar('golpe'), 320); return () => clearTimeout(r) }, [])
+-  return <Modal transparent visible statusBarTranslucent navigationBarTranslucent onRequestClose={cerrar} animationType="fade"><Pressable accessibilityLabel="Cerrar" onPress={cerrar} style={{ flex: 1, backgroundColor: 'rgba(5,10,16,.9)' }}>
++  return <Capa alCerrar={cerrar} animacion="fade"><Pressable accessibilityLabel="Cerrar" onPress={cerrar} style={{ flex: 1, backgroundColor: 'rgba(5,10,16,.9)' }}>
+     <LinearGradient pointerEvents="none" colors={[`${color}66`, `${color}00`]} style={{ position: 'absolute', left: 0, right: 0, top: 0, height: height * 0.62 }} />
+     {PAPEL.map((x, i) => <Papelito key={i} {...x} alto={height} ancho={width} />)}
+     <View pointerEvents="box-none" style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10, paddingHorizontal: 30, paddingTop: s.top, paddingBottom: s.bottom }}>
+@@ -86,5 +87,5 @@ function Fiesta({ titulo, texto, icono, color = '#e4b44a', xp, arriba, logo, cer
+       <Animated.View entering={FadeIn.delay(240)} style={{ alignItems: 'center', gap: 6 }}><Texto tipo="cifra" color="#fff" centro estilo={{ fontSize: 34, lineHeight: 40 }}>{titulo}</Texto>{!!texto && <Texto color="#ffffffcc" centro>{texto}</Texto>}{xp > 0 && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, marginTop: 8, height: 42, paddingHorizontal: 18, borderRadius: 21, backgroundColor: '#ffffff24' }}><Icono nombre="zap" tamano={19} color="#fde047" /><Texto tipo="titulo" color="#fff">+{xp} XP</Texto></View>}</Animated.View>
+       <Boton texto="¡Genial!" color="#fff" tinta="#10202c" onPress={cerrar} estilo={{ marginTop: 22, minWidth: 190 }} />
+     </View>
+-  </Pressable></Modal>
++  </Pressable></Capa>
+ }
 diff --git a/app-movil/src/piezas/Grafica.js b/app-movil/src/piezas/Grafica.js
 index ffc96d0a..af5c64d9 100644
 --- a/app-movil/src/piezas/Grafica.js
@@ -174705,46 +174904,93 @@ index ffc96d0a..af5c64d9 100644
    const xs = useMemo(() => P.map((p) => p.x), [P])
    const ys = useMemo(() => P.map((p) => p.y), [P])
 diff --git a/app-movil/src/piezas/Hoja.js b/app-movil/src/piezas/Hoja.js
-index e8e05013..b13c321b 100644
+index e8e05013..58adcf6a 100644
 --- a/app-movil/src/piezas/Hoja.js
 +++ b/app-movil/src/piezas/Hoja.js
-@@ -1,10 +1,11 @@
+@@ -1,12 +1,14 @@
  // Una hoja que sube desde abajo. La mueve el dedo de verdad: se arrastra, se suelta y sigue con
  // la velocidad que llevaba. Se monta donde se use: <Hoja abierta alCerrar>…</Hoja>
  import { useEffect, useState } from 'react'
 -import { Modal, Pressable, ScrollView, View, useWindowDimensions } from 'react-native'
-+import { Modal, Platform, Pressable, ScrollView, View, useWindowDimensions } from 'react-native'
- import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler'
+-import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler'
++import { Pressable, ScrollView, View, useWindowDimensions } from 'react-native'
++import { Gesture, GestureDetector } from 'react-native-gesture-handler'
  import Animated, { interpolate, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated'
  import { scheduleOnRN } from 'react-native-worklets'
 +import { useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller'
  import { useSafeAreaInsets } from 'react-native-safe-area-context'
  import { M, usarTema } from '../base/tema'
++import { Capa } from './Capa'
  import { Texto } from './Texto'
-@@ -21,14 +22,21 @@ export function Hoja({ abierta, alCerrar, titulo, children, pie }) {
+ 
+ const MUELLE = { damping: 24, stiffness: 260, mass: 0.9 }
+@@ -21,14 +23,21 @@ export function Hoja({ abierta, alCerrar, titulo, children, pie }) {
    }, [abierta])
    const dedo = Gesture.Pan().activeOffsetY(8).onChange((e) => { y.value = Math.max(e.translationY < 0 ? e.translationY * 0.15 : 0, y.value + e.changeY) })
      .onEnd((e) => { if (y.value > 130 || e.velocityY > 900) scheduleOnRN(alCerrar); else y.value = withSpring(0, { ...MUELLE, velocity: e.velocityY }) })
 -  const caja = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }))
-+  // En el iPhone el teclado se pone ENCIMA de una hoja y tapaba el campo donde escribes (tanda 1675): la hoja sube con él.
-+  // En Android la ventana de la hoja ya se encoge sola.
++  // El teclado se pone ENCIMA de una hoja y tapaba el campo donde escribes (tanda 1675): la hoja sube con él. En Android
++  // también: `react-native-keyboard-controller` le quita a su ventana el encogerse sola.
 +  const { height: teclado } = useReanimatedKeyboardAnimation()
 +  const alto = height * 0.9, techo = height - s.top - 8, bajo = s.bottom + 12
 +  const caja = useAnimatedStyle(() => {
-+    const k = Platform.OS === 'ios' ? -teclado.value : 0
++    const k = Math.max(0, -teclado.value)
 +    return { transform: [{ translateY: y.value }], marginBottom: k, maxHeight: Math.min(alto, techo - k), paddingBottom: k > 0 ? 12 : bajo }
 +  })
    const velo = useAnimatedStyle(() => ({ opacity: interpolate(y.value, [0, height * 0.7], [1, 0], 'clamp') }))
    if (!montada) return null
    return (
-     <Modal transparent visible statusBarTranslucent navigationBarTranslucent onRequestClose={alCerrar} animationType="none">
-       <GestureHandlerRootView style={{ flex: 1, justifyContent: 'flex-end' }}>
+-    <Modal transparent visible statusBarTranslucent navigationBarTranslucent onRequestClose={alCerrar} animationType="none">
+-      <GestureHandlerRootView style={{ flex: 1, justifyContent: 'flex-end' }}>
++    <Capa alCerrar={alCerrar}>
++      <View style={{ flex: 1, justifyContent: 'flex-end' }}>
          <Animated.View style={[{ position: 'absolute', inset: 0, backgroundColor: t.velo }, velo]}><Pressable style={{ flex: 1 }} onPress={alCerrar} accessibilityLabel="Cerrar" /></Animated.View>
 -        <Animated.View style={[{ maxHeight: height * 0.9, borderTopLeftRadius: 28, borderTopRightRadius: 28, backgroundColor: t.fondo, borderTopWidth: t.oscuro ? 1 : 0, borderColor: t.raya, paddingBottom: s.bottom + 12 }, caja]}>
 +        <Animated.View style={[{ borderTopLeftRadius: 28, borderTopRightRadius: 28, backgroundColor: t.fondo, borderTopWidth: t.oscuro ? 1 : 0, borderColor: t.raya }, caja]}>
            <GestureDetector gesture={dedo}>
              <View style={{ paddingTop: 10, paddingBottom: titulo ? 14 : 8, paddingHorizontal: M }}>
                <View style={{ alignSelf: 'center', width: 38, height: 5, borderRadius: 3, backgroundColor: t.tenue, opacity: 0.55, marginBottom: titulo ? 14 : 0 }} />
+@@ -40,7 +49,7 @@ export function Hoja({ abierta, alCerrar, titulo, children, pie }) {
+           {/* Si el muelle la pasa un poco de largo, que no se vea el hueco de debajo. */}
+           <View style={{ position: 'absolute', left: 0, right: 0, top: '100%', height: 300, backgroundColor: t.fondo }} />
+         </Animated.View>
+-      </GestureHandlerRootView>
+-    </Modal>
++      </View>
++    </Capa>
+   )
+ }
+diff --git a/normas/interfaz.md b/normas/interfaz.md
+index 8fe9afc1..98bcf78b 100644
+--- a/normas/interfaz.md
++++ b/normas/interfaz.md
+@@ -846,7 +846,8 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
+   cada toque suelto, y el cambio de estado cortaba el gesto de al lado.
+ - **Lo nativo propio va en `app-movil/modules/`** (1665: `lector`, la cámara y el texto del escáner). Kotlin y Swift llevan las
+   mismas propiedades y las mismas franjas que `escaner-vivo.js`. En un paquete sin el módulo, `HAY_LECTOR` es falso y la
+-  pantalla ofrece otra cosa: un módulo que falta no puede tumbar la app. **El Swift no se ha compilado todavía.**
++  pantalla ofrece otra cosa: un módulo que falta no puede tumbar la app. El Swift compila (1675),
++  pero la cámara solo se prueba en un iPhone de verdad: el simulador no tiene.
+ - **Un hilo que recibe respuestas de una librería no se apaga al cerrar la pantalla** (1666): el lector avisaba a uno ya
+   apagado y la app se caía al cerrar el escáner a media lectura. Se comparte (`Lectores.kt`) y se mira si sigue abierta.
+ - **Todo cambio en la colección pasa por `HACER`** (1666, `datos/coleccion.js`): la función no puede usar nada de la pantalla,
+@@ -886,3 +887,16 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
+ - **Lo que exigen las tiendas** (1674): entrar con Apple si se entra con Google (solo en el iPhone, con SU botón, sin tocarle
+   el texto ni el color), reportar y bloquear donde la gente se escribe (`<MasDePersona>`), y borrar la cuenta dentro de la app
+   (`piezas/TuCuenta.js`). Una pantalla nueva donde alguien ajeno escriba lleva su «⋯».
++- **La app se mira también en el iPhone antes de darla por buena** (1675): cómo, en `app-movil/LEEME.md`. Lo que allí es distinto:
++  - Lo que se abre encima de una pantalla transparente (`Carta`) se queda DENTRO de ella, como una hoja, con un hueco arriba y
++    sin botón de volver. Por eso en el iPhone `Carta` es `CartaEnSuPila`, con todas las pantallas dentro (`lasPantallas`, en
++    `App.js`). Una pantalla nueva se añade ahí y vale para las dos. Si otra pantalla pasa a transparente y abre más, igual.
++- **A una sección se va con `pop: true`** (1675; `destino()` ya lo pone): sin él se apilaba otra copia de las cinco secciones
++  encima de lo que hubiera.
++- **El punto de los miles lo pone `base/arranque.js`** (1675): el motor de la app no entiende `useGrouping: 'always'`.
++- **El teclado tapa lo que haya debajo, en los dos** (1675): una `<Hoja>` sube sola con él; un campo de texto fuera de una hoja
++  va dentro de `KeyboardAvoidingView` (el de `react-native-keyboard-controller`).
++- **Los permisos se explican en español y solo se piden los que se usan** (1675, `app.json`): cada librería nativa mete los
++  suyos, en inglés. Al añadir una, `npx expo prebuild --no-install` en una copia y mirar `Info.plist` y `AndroidManifest.xml`.
++- **Lo que va por encima de toda la pantalla es `<Capa>`** (1675, `piezas/Capa.js`), nunca `<Modal>` suelto: en el iPhone solo
++  cabe una ventana a la vez, y la segunda no sale.
 -- 
 2.43.0
 

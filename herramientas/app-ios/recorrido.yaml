@@ -54,3 +54,26 @@ appId: es.pokedoc.app
 - tapOn: { text: ".*La tengo.*", optional: true }
 - waitForAnimationToEnd: { timeout: 3000 }
 - takeScreenshot: t11-la-tengo
+# Una hoja que abre otra (en el iPhone la segunda no salía) y compartir desde una hoja abierta.
+- launchApp:
+    stopApp: true
+- waitForAnimationToEnd: { timeout: 9000 }
+- tapOn: { text: "Jugar.*", optional: true }
+- waitForAnimationToEnd: { timeout: 4000 }
+- tapOn: { text: "Mazos", optional: true }
+- waitForAnimationToEnd: { timeout: 4000 }
+- takeScreenshot: t12-mazos
+- tapOn: { text: "Nuevo mazo", optional: true }
+- waitForAnimationToEnd: { timeout: 4000 }
+- takeScreenshot: t13-mazo
+- tapOn: { point: "92%,9%" }
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: t14-ajustes-del-mazo
+- tapOn: { text: "Compartir la lista", optional: true }
+- waitForAnimationToEnd: { timeout: 5000 }
+- takeScreenshot: t15-compartir
+- tapOn: { point: "50%,12%" }
+- waitForAnimationToEnd: { timeout: 3000 }
+- tapOn: { text: "Pegar otra lista", optional: true }
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: t16-pegar-lista

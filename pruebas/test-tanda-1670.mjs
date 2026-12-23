@@ -9,7 +9,7 @@ const t = enLaApp(ganchosTarde); ok('ningún gancho después de un return en tod
 ok('la comprobación caza el caso', ganchosTarde('function A() { const a = useState(1); if (a) return null; const b = usarX(); return b }').length === 1 && !ganchosTarde('function A() { const a = useMemo(() => { if (1) return 2; return useState }); return a }').length)
 const g = lee(A + 'pantallas/Guia.js'); ok('una guía abierta desde un enlace no lee lo que aún no ha llegado', /\{g && <><Guardar id=\{g\.id\} \/>/.test(g))
 const v = lee(A + 'base/version.js'), j = JSON.parse(lee(R + '/app-movil/app.json')).expo
-ok('el número del APK sube y la versión es la 1.0 de la beta', Number(v.match(/PAQUETE = (\d+)/)[1]) >= 8 && /Beta 1\.0/.test(v) && j.version === '1.0.0' && j.android.versionCode > 100)
+ok('el número del APK sube y la versión es una beta 1.x', Number(v.match(/PAQUETE = (\d+)/)[1]) >= 8 && /Beta 1\.\d/.test(v) && /^1\.\d\.0$/.test(j.version) && j.android.versionCode > 100)
 const b = lee(A + 'piezas/Beta.js'), m = lee(R + '/supabase-esquema-actual.sql'), tabla = m.slice(m.indexOf('CREATE TABLE public.client_errors'), m.indexOf(');', m.indexOf('CREATE TABLE public.client_errors')))
 ok('contar un fallo escribe en columnas que existen y sin cuenta también', ['user_id', 'message', 'stack', 'page_url', 'user_agent'].every((c) => tabla.includes(c) && b.includes(`${c}:`)) && /client_errors_insert_anyone/.test(m))
 ok('si no llega, no se pierde lo escrito', b.indexOf("if (error) return avisar") < b.indexOf("setX(''); cerrar()"))
