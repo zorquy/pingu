@@ -150215,7 +150215,7 @@ index 2c663ffb..0721822d 100644
 2.43.0
 
 
-From fb01579a9cb5a919182d4f7924e384da597d99db Mon Sep 17 00:00:00 2001
+From 5040fa28788b764c6bd5e1ea34fbfb82af723347 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 11:09:57 +0000
 Subject: [PATCH 60/60] =?UTF-8?q?1666:=20aPK=20nativa=206:=20el=20tablero,?=
@@ -150249,6 +150249,8 @@ Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
  .../modules/casa/expo-module.config.json      |   4 +
  app-movil/modules/casa/index.js               |  11 ++
  app-movil/modules/casa/package.json           |   1 +
+ .../main/java/es/pokedoc/lector/LectorView.kt |  31 +++--
+ .../main/java/es/pokedoc/lector/Lectores.kt   |   6 +
  app-movil/package-lock.json                   |  11 ++
  app-movil/package.json                        |   1 +
  app-movil/src/App.js                          |  20 ++-
@@ -150272,8 +150274,8 @@ Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
  app-movil/src/piezas/Icono.js                 |   1 +
  app-movil/src/piezas/SinCobertura.js          |  20 +++
  app-movil/src/piezas/bloques.js               |   7 +-
- normas/interfaz.md                            |   5 +
- 45 files changed, 725 insertions(+), 38 deletions(-)
+ normas/interfaz.md                            |   7 +
+ 47 files changed, 749 insertions(+), 53 deletions(-)
  create mode 100644 app-movil/modules/casa/android/build.gradle
  create mode 100644 app-movil/modules/casa/android/src/main/AndroidManifest.xml
  create mode 100644 app-movil/modules/casa/android/src/main/java/es/pokedoc/casa/CasaModule.kt
@@ -150735,6 +150737,115 @@ index 00000000..e3cf589c
 +++ b/app-movil/modules/casa/package.json
 @@ -0,0 +1 @@
 +{ "name": "casa", "version": "1.0.0", "private": true, "main": "index" }
+diff --git a/app-movil/modules/lector/android/src/main/java/es/pokedoc/lector/LectorView.kt b/app-movil/modules/lector/android/src/main/java/es/pokedoc/lector/LectorView.kt
+index 8f063eb2..5a2db919 100644
+--- a/app-movil/modules/lector/android/src/main/java/es/pokedoc/lector/LectorView.kt
++++ b/app-movil/modules/lector/android/src/main/java/es/pokedoc/lector/LectorView.kt
+@@ -26,7 +26,7 @@ import com.google.mlkit.vision.common.InputImage
+ import expo.modules.kotlin.AppContext
+ import expo.modules.kotlin.viewevent.EventDispatcher
+ import expo.modules.kotlin.views.ExpoView
+-import java.util.concurrent.Executors
++import java.util.concurrent.atomic.AtomicBoolean
+ import kotlin.math.max
+ 
+ @SuppressLint("ViewConstructor")
+@@ -45,8 +45,9 @@ class LectorView(context: Context, appContext: AppContext) : ExpoView(context, a
+   private var proveedor: ProcessCameraProvider? = null
+   private var vista: Preview? = null
+   private var analisis: ImageAnalysis? = null
+-  private val hilo = Executors.newSingleThreadExecutor()
+   private var ultima = 0L
++  // Una lectura cada vez: en un móvil lento, si no, los fotogramas hacían cola y se leía el pasado.
++  private val ocupado = AtomicBoolean(false)
+ 
+   // TextureView y no SurfaceView: el marco y la bandeja van encima y se animan.
+   private val ventana = PreviewView(context).apply {
+@@ -82,7 +83,7 @@ class LectorView(context: Context, appContext: AppContext) : ExpoView(context, a
+           .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888)
+           .setOutputImageRotationEnabled(true)
+           .build()
+-        a.setAnalyzer(hilo) { mirar(it) }
++        a.setAnalyzer(Lectores.camara) { mirar(it) }
+         val c = p.bindToLifecycle(dueno, CameraSelector.DEFAULT_BACK_CAMERA, v, a)
+         proveedor = p; vista = v; analisis = a; camara = c
+         if (luz) c.cameraControl.enableTorch(true)
+@@ -102,20 +103,19 @@ class LectorView(context: Context, appContext: AppContext) : ExpoView(context, a
+ 
+   private fun mirar(img: ImageProxy) {
+     val ahora = System.currentTimeMillis()
+-    if (cerrada || !leyendo || width == 0 || ahora - ultima < ENTRE_LECTURAS) { img.close(); return }
++    if (cerrada || !leyendo || width == 0 || ocupado.get() || ahora - ultima < ENTRE_LECTURAS) { img.close(); return }
+     ultima = ahora
+     val tira = try { tiraDeLaCarta(img) } catch (e: Exception) { null } finally { img.close() }
+     if (tira == null) return
+-    // El siguiente fotograma espera a que acabe este: `mirar` va en un solo hilo.
+-    val listo = java.util.concurrent.CountDownLatch(1)
+-    Lectores.para(idioma).process(InputImage.fromBitmap(tira, 0))
+-      .addOnSuccessListener(hilos) { t ->
+-        if (!cerrada) onLeido(mapOf("lineas" to Lectores.lineas(t, tira.width, tira.height, ::alturaEnLaCarta), "ms" to (System.currentTimeMillis() - ahora).toInt()))
+-      }
+-      .addOnCompleteListener(hilos) { listo.countDown() }
+-    listo.await(4, java.util.concurrent.TimeUnit.SECONDS)
++    ocupado.set(true)
++    try {
++      Lectores.para(idioma).process(InputImage.fromBitmap(tira, 0))
++        .addOnSuccessListener(Lectores.resultados) { t ->
++          if (!cerrada) onLeido(mapOf("lineas" to Lectores.lineas(t, tira.width, tira.height, ::alturaEnLaCarta), "ms" to (System.currentTimeMillis() - ahora).toInt()))
++        }
++        .addOnCompleteListener(Lectores.resultados) { tira.recycle(); ocupado.set(false) }
++    } catch (e: Exception) { ocupado.set(false) }
+   }
+-  private val hilos = Executors.newSingleThreadExecutor()
+ 
+   // LO QUE SE LEE (como en la web, escaner-vivo.js): solo la franja del nombre y la del número,
+   // una sobre otra y ampliadas. Con la carta entera, el «199/165» eran ocho píxeles sobre un
+@@ -129,7 +129,7 @@ class LectorView(context: Context, appContext: AppContext) : ExpoView(context, a
+     val (mx, my, mw, mh) = marco.map { it.toFloat() }
+     val x = (mx * width + dx) / e; val y = (my * height + dy) / e
+     val w = mw * width / e; val h = mh * height / e
+-    if (w < 40 || h < 40) return null
++    if (w < 40 || h < 40) { foto.recycle(); return null }
+     val ancho = w * (1 + 2 * AIRE); val k = ANCHO / ancho
+     val alto = FRANJAS.sumOf { (a, b) -> (b - a) } * h * k
+     val tira = Bitmap.createBitmap(ANCHO.toInt(), alto.toInt(), Bitmap.Config.ARGB_8888)
+@@ -141,6 +141,8 @@ class LectorView(context: Context, appContext: AppContext) : ExpoView(context, a
+       g.drawBitmap(foto, Rect((x - w * AIRE).toInt(), y0.toInt(), (x - w * AIRE + ancho).toInt(), (y0 + fh).toInt()), RectF(0f, ty, ANCHO, ty + fh * k), pincel)
+       ty += fh * k
+     }
++    // Son 14 MB por fotograma: se sueltan ya, sin esperar a la limpieza.
++    foto.recycle()
+     return tira
+   }
+ 
+@@ -149,7 +151,6 @@ class LectorView(context: Context, appContext: AppContext) : ExpoView(context, a
+     cerrada = true
+     try { listOfNotNull(vista, analisis).toTypedArray().let { proveedor?.unbind(*it) } } catch (_: Exception) {}
+     analisis?.clearAnalyzer()
+-    hilo.shutdown(); hilos.shutdown()
+   }
+ 
+   companion object {
+diff --git a/app-movil/modules/lector/android/src/main/java/es/pokedoc/lector/Lectores.kt b/app-movil/modules/lector/android/src/main/java/es/pokedoc/lector/Lectores.kt
+index c7735fb7..f1ac9585 100644
+--- a/app-movil/modules/lector/android/src/main/java/es/pokedoc/lector/Lectores.kt
++++ b/app-movil/modules/lector/android/src/main/java/es/pokedoc/lector/Lectores.kt
+@@ -5,9 +5,15 @@ import com.google.mlkit.vision.text.TextRecognition
+ import com.google.mlkit.vision.text.TextRecognizer
+ import com.google.mlkit.vision.text.japanese.JapaneseTextRecognizerOptions
+ import com.google.mlkit.vision.text.latin.TextRecognizerOptions
++import java.util.concurrent.Executors
+ 
+ // Los dos lectores se abren la primera vez que hacen falta y se quedan: abrir uno tarda.
+ object Lectores {
++  // Los hilos tampoco se apagan nunca: al cerrar el escáner con una lectura a medias, el lector
++  // avisaba a un hilo ya apagado y la app se caía.
++  val camara = Executors.newSingleThreadExecutor()
++  val resultados = Executors.newSingleThreadExecutor()
++
+   private var latino: TextRecognizer? = null
+   private var japones: TextRecognizer? = null
+ 
 diff --git a/app-movil/package-lock.json b/app-movil/package-lock.json
 index 3c720c49..cb7f1b50 100644
 --- a/app-movil/package-lock.json
@@ -151584,13 +151695,15 @@ index 4b5cf28f..ab688abc 100644
 +  return <Toque hunde={0.98} onPress={onPress} estilo={[{ flexDirection: 'row', alignItems: 'center', gap: 14, marginHorizontal: M, padding: 14, borderRadius: 22, backgroundColor: `${a.color}26` }, estilo]}><View style={{ width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: a.color }}><Icono nombre={icono} tamano={24} color={a.tinta} /></View><View style={{ flex: 1 }}><Texto tipo="fuerte">{titulo}</Texto><Texto tipo="chico" color="medio">{debajo}</Texto></View><Icono nombre="chevronRight" tamano={20} color="medio" /></Toque>
 +}
 diff --git a/normas/interfaz.md b/normas/interfaz.md
-index 0721822d..b905d066 100644
+index 0721822d..c259a219 100644
 --- a/normas/interfaz.md
 +++ b/normas/interfaz.md
-@@ -837,3 +837,8 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
+@@ -837,3 +837,10 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
  - **Lo nativo propio va en `app-movil/modules/`** (1665: `lector`, la cámara y el texto del escáner). Kotlin y Swift llevan las
    mismas propiedades y las mismas franjas que `escaner-vivo.js`. En un paquete sin el módulo, `HAY_LECTOR` es falso y la
    pantalla ofrece otra cosa: un módulo que falta no puede tumbar la app. **El Swift no se ha compilado todavía.**
++- **Un hilo que recibe respuestas de una librería no se apaga al cerrar la pantalla** (1666): el lector avisaba a uno ya
++  apagado y la app se caía al cerrar el escáner a media lectura. Se comparte (`Lectores.kt`) y se mira si sigue abierta.
 +- **Todo cambio en la colección pasa por `HACER`** (1666, `datos/coleccion.js`): la función no puede usar nada de la pantalla,
 +  porque sin cobertura se guarda en el móvil y se ejecuta al volver, quizá con la app recién abierta. La fila que se pinta
 +  antes de guardarse lleva un número de mentira y `real()` da el suyo.

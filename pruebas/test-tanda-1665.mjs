@@ -34,6 +34,7 @@ const franjas = (s) => [...s.matchAll(/(-?0\.04)\D+(0\.15)\D+(0\.83)\D+(1\.03)/g
 ok('Android, iPhone y web leen las mismas dos franjas', new Set([kt, sw, vivo].map(franjas)).size === 1 && franjas(kt), [kt, sw, vivo].map(franjas).join(' | '))
 const props = (s) => [...s.matchAll(/Prop\("(\w+)"\)/g)].map((m) => m[1]).sort().join()
 ok('Android y iPhone entienden lo mismo', props(kt) === props(sw) && ['marco', 'idioma', 'leyendo', 'luz'].every((p) => props(kt).includes(p) && new RegExp(`${p}=\\{`).test(esc)))
+ok('cerrar el escáner con una lectura a medias no apaga el hilo que la recibe', !/shutdown\(\)/.test(kt) && /ocupado\.get\(\)/.test(kt) && /addOnSuccessListener\(Lectores\.resultados\)/.test(kt))
 ok('la cámara se apaga al salir de la pantalla', /permiso\?\.granted && enfocada && /.test(esc) && /OnViewDestroys/.test(kt))
 // Y busca de verdad, con la base fingida: por total, por código y por nombre.
 fs.writeFileSync(tmp + '/b.mjs', lee(R + '/js/mi-coleccion/escaner-buscar.js').replace("import { supabase } from '../supabase.js'", 'const supabase = null').replace("'./escaner-leer.js'", `'${R}/js/mi-coleccion/escaner-leer.js'`))
