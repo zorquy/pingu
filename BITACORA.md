@@ -4,6 +4,19 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-23 (900) — PINGU-Claude (1663 — APK nativa 3: mazos, montar un torneo, partidas y los perfiles de verdad)
+
+**Hecho (solo en la app)**, el bloque 3 del plan. **Mazos**: abres el tuyo y lo cambias tocando; se guarda solo, dice qué le
+falta para ser legal, prueba una mano, pega y copia listas de TCG Live. **Montar un torneo** en tres pantallas (dónde y
+cuándo, cómo se juega y el repaso), con cartel y las rondas ya puestas según las plazas. **Partidas**: tocas una y cambias
+cómo quedó, le pones una nota o la borras. **Editar tu perfil** sobre él mismo: foto, fondo, nombre, vitrina y redes.
+**El perfil de otra persona**: sus tratos con su carita, toda su colección y «Proponer cambio». En **Eventos**, «¡Voy!»
+desde la lista; en **Creadores**, «Seguir». Ya no queda ningún botón de adorno en toda la app. **APK nativa 3**.
+
+**Ficheros**: app-movil/.
+
+**Pendiente**: subir de la 1611 a la 1663, tras ejecutar las SQL 1612 y 1613. Sigue la 1664 (el torneo por dentro).
+
 ## 2026-12-23 (899) — PINGU-Claude (1662 — APK nativa 2: Colección entera, proponer y seguir un cambio, álbumes y Pokédex)
 
 **Hecho (solo en la app)**, el primer trozo del plan que aprobó PINGU. **Colección**: el Panel vuelve a tenerlo todo (el ojo,

@@ -16,6 +16,7 @@ import { Texto } from '../piezas/Texto'
 import { Toque, vibrar } from '../piezas/Toque'
 import { Icono } from '../piezas/Icono'
 import { Bandera } from '../piezas/Bandera'
+import { Hoja } from '../piezas/Hoja'
 import { PestanasArriba } from '../piezas/PestanasArriba'
 import { Avatar, Boton, Fallo, Ficha, Fila, Siluetas, Tramo, Vacio, deLaWeb, nombreDe } from '../piezas/base'
 import { CartaConPrecio } from './Coleccion'
@@ -25,7 +26,7 @@ import { FondoDeTorneo } from './Jugar'
 import { LinearGradient } from 'expo-linear-gradient'
 import Svg, { Circle, Path } from 'react-native-svg'
 import { Cifras, anchoDe, num } from '../piezas/bloques'
-import { caritaDe } from '../../../js/cambios-hechos.js'
+import { caritaDe, elOtroDe, miValoracion, ultimosHechos, valorarCambio } from '../../../js/cambios-hechos.js'
 import { cartasPorClaves, claveDeCarta, preciosGuardados } from '../../../js/mi-coleccion/datos.js'
 import { precioRealDe } from '../datos/precio'
 import { nivelDeXp } from '../../../js/niveles.js'
@@ -64,11 +65,11 @@ export default function Persona({ route, navigation }) {
 // Quién es: su banner, su foto con el anillo de lo que le falta para el siguiente nivel, y su racha.
 export function CabezaDePersona({ p, arriba = 0, alto = 150, tocar }) {
   const t = usarTema(); const n = nivelDeXp(p?.total_xp); const pct = n.next ? Math.min(1, ((p?.total_xp || 0) - n.min) / (n.next - n.min)) : 1; const R = 57, V = 2 * Math.PI * R
-  const Lapiz = ({ estilo }) => tocar ? <View style={[{ position: 'absolute', width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(8,16,24,.8)' }, estilo]}><Icono nombre="camera" tamano={19} color="#fff" /></View> : null
+  const Lapiz = ({ estilo, que }) => tocar ? <Toque hunde={0.88} accessibilityLabel={que === 'cara' ? 'Cambiar tu foto' : 'Cambiar el fondo'} onPress={tocar[que]} estilo={[{ position: 'absolute', width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(8,16,24,.8)' }, estilo]}><Icono nombre="camera" tamano={19} color="#fff" /></Toque> : null
   return <View>
-    <View style={{ height: alto + arriba, backgroundColor: /^#/.test(p?.banner_color || '') ? p.banner_color : '#1f5a7c' }}>{p?.banner_url && <Image source={deLaWeb(p.banner_url)} style={{ flex: 1 }} contentFit="cover" cachePolicy="memory-disk" />}<Lapiz estilo={{ right: 14, bottom: 14 }} /></View>
+    <View style={{ height: alto + arriba, backgroundColor: /^#/.test(p?.banner_color || '') ? p.banner_color : '#1f5a7c' }}>{p?.banner_url && <Image source={deLaWeb(p.banner_url)} style={{ flex: 1 }} contentFit="cover" cachePolicy="memory-disk" />}<Lapiz que="fondo" estilo={{ right: 14, bottom: 14 }} /></View>
     <View style={{ flexDirection: 'row', gap: 14, paddingHorizontal: M, marginTop: -44 }}>
-      <View style={{ width: 122, height: 122, alignItems: 'center', justifyContent: 'center', borderRadius: 61, backgroundColor: t.fondo }}><Svg width={122} height={122} style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}><Circle cx={61} cy={61} r={R} stroke={t.cajaAlta} strokeWidth={6} fill="none" /><Circle cx={61} cy={61} r={R} stroke={n.color} strokeWidth={6} fill="none" strokeDasharray={`${V * pct} ${V}`} strokeLinecap="round" /></Svg><Avatar perfil={p} tamano={102} />{tocar ? <Lapiz estilo={{ right: 2, bottom: 2 }} /> : <View style={{ position: 'absolute', right: 0, bottom: 0, width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: n.color, borderWidth: 3, borderColor: t.fondo }}><Icono nombre={n.icono} tamano={18} color="#fff" /></View>}</View>
+      <View style={{ width: 122, height: 122, alignItems: 'center', justifyContent: 'center', borderRadius: 61, backgroundColor: t.fondo }}><Svg width={122} height={122} style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}><Circle cx={61} cy={61} r={R} stroke={t.cajaAlta} strokeWidth={6} fill="none" /><Circle cx={61} cy={61} r={R} stroke={n.color} strokeWidth={6} fill="none" strokeDasharray={`${V * pct} ${V}`} strokeLinecap="round" /></Svg><Avatar perfil={p} tamano={102} />{tocar ? <Lapiz que="cara" estilo={{ right: 2, bottom: 2 }} /> : <View style={{ position: 'absolute', right: 0, bottom: 0, width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: n.color, borderWidth: 3, borderColor: t.fondo }}><Icono nombre={n.icono} tamano={18} color="#fff" /></View>}</View>
       <View style={{ flex: 1, paddingTop: 52, gap: 4 }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Texto tipo="grande" numberOfLines={1} adjustsFontSizeToFit estilo={{ flexShrink: 1, fontSize: 25, lineHeight: 30 }}>{nombreDe(p)}</Texto>{p?.is_creator && <Icono nombre="checkCircle" tamano={20} color="#3b9fe0" />}</View><View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><Texto tipo="fuerte" color={t.oscuro ? n.color : 'texto'}>{n.level}</Texto>{p?.current_streak > 1 && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><Icono nombre="flame" tamano={17} color="ambar" /><Texto tipo="fuerte" color="ambar">{p.current_streak}</Texto></View>}</View></View>
     </View>
     {!!p?.bio && <Texto estilo={{ paddingHorizontal: M, paddingTop: 10 }}>{p.bio}</Texto>}
@@ -78,18 +79,30 @@ const CARA = { excelente: ['#22b573', 'M12 21c3 3.4 9 3.4 12 0'], muybien: ['#7c
 export const Carita = ({ clave, tamano = 48 }) => <Svg width={tamano} height={tamano} viewBox="0 0 36 36"><Circle cx={18} cy={18} r={17} fill={CARA[clave][0]} /><Circle cx={12.5} cy={14} r={2.2} fill="#06231a" /><Circle cx={23.5} cy={14} r={2.2} fill="#06231a" /><Path d={CARA[clave][1]} stroke="#06231a" strokeWidth={2.4} strokeLinecap="round" fill="none" /></Svg>
 // ── Colección: si es de fiar, qué da y qué busca, su vitrina y lo último que ha metido ──
 function DeColeccion({ id, d, nombre }) {
-  const { width } = useWindowDimensions(); const t = usarTema()
-  const [todo, setTodo] = useState(false)
+  const { width } = useWindowDimensions(); const t = usarTema(); const nav = useNavigation()
+  const [todo, setTodo] = useState(false); const [tratos, setTratos] = useState(false)
   const v = useQuery({ queryKey: ['de-coleccion', id], queryFn: async () => { const [s, c, n] = await Promise.all([supabase.from('user_showcase').select('*').eq('user_id', id).order('posicion'), supabase.from('user_collection').select('card_id, market, idioma, created_at').eq('user_id', id).order('created_at', { ascending: false }).limit(18), supabase.from('user_collection').select('card_id', { count: 'exact', head: true }).eq('user_id', id)]); const F = [...(s.data || []), ...(c.data || [])]; const C = F.length ? await cartasPorClaves(F) : new Map(); const de = (L) => L.map((x) => C.get(claveDeCarta(x.card_id, x.market || 'WEST'))).filter(Boolean); return { vitrina: de(s.data || []), ultimas: de(c.data || []), n: n.count || 0 } } })
   const c = caritaDe(d.rep), color = CARA[c.clave][0], h = Number(d.rep?.hechos) || 0
   const wv = Math.floor((width - 2 * M - 28 - 20) / 3)
   return <View style={{ paddingTop: 14, gap: 14 }}>
-    <View style={{ marginHorizontal: M, padding: 16, borderRadius: 24, flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: `${color}22` }}><Carita clave={c.clave} tamano={52} /><View style={{ flex: 1 }}><Texto tipo="titulo" color={t.oscuro ? color : 'texto'}>{c.texto}</Texto><Texto tipo="chico" color="medio">{h ? `${h} ${h === 1 ? 'trato' : 'tratos'} · ${c.pct} % bien` : 'Aún sin tratos'}</Texto></View><Icono nombre="chevronRight" tamano={20} color="medio" /></View>
+    <Toque hunde={0.985} onPress={() => setTratos(true)} accessibilityLabel={`${c.texto}, ver los tratos`} estilo={{ marginHorizontal: M, padding: 16, borderRadius: 24, flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: `${color}22` }}><Carita clave={c.clave} tamano={52} /><View style={{ flex: 1 }}><Texto tipo="titulo" color={t.oscuro ? color : 'texto'}>{c.texto}</Texto><Texto tipo="chico" color="medio">{h ? `${h} ${h === 1 ? 'trato' : 'tratos'} · ${c.pct} % bien` : 'Aún sin tratos'}</Texto></View><Icono nombre="chevronRight" tamano={20} color="medio" /></Toque>
+    <Tratos abierta={tratos} cerrar={() => setTratos(false)} r={d.rep} id={id} nombre={nombre} />
     <Cifras datos={[[v.data?.n ?? 0, 'cartas', 'cards'], [d.da || 0, 'da', 'gift', '#34b67f'], [d.busca || 0, 'busca', 'heart', '#f16da4']]} />
     {v.data?.vitrina.length > 0 && <View style={{ marginHorizontal: M, borderRadius: 24, padding: 14, gap: 12, overflow: 'hidden' }}><LinearGradient colors={['#2a3f52', '#14202c']} style={{ position: 'absolute', inset: 0 }} /><View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Icono nombre="sparkles" tamano={18} color="#e4b44a" /><Texto tipo="fuerte" color="#fff">La vitrina</Texto></View><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>{v.data.vitrina.slice(0, 6).map((x, i) => <View key={i} style={{ borderRadius: 10, boxShadow: '0 8px 16px rgba(0,0,0,.45)' }}><CartaConPrecio carta={x} ancho={wv} /></View>)}</View></View>}
     <DeCambios id={id} todo={todo} abrir={() => setTodo(true)} />
-    {v.data?.ultimas.length > 0 && <View><Tramo titulo="Lo último que ha metido" onPress={() => {}} estilo={{ marginTop: 4 }} /><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: M }}>{v.data.ultimas.map((x, i) => <CartaConPrecio key={i} carta={x} ancho={92} />)}</ScrollView></View>}
+    {v.data?.ultimas.length > 0 && <View><Tramo titulo="Lo último que ha metido" onPress={() => nav.navigate('SuColeccion', { id, nombre })} estilo={{ marginTop: 4 }} /><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: M }}>{v.data.ultimas.map((x, i) => <CartaConPrecio key={i} carta={x} ancho={92} />)}</ScrollView></View>}
   </View>
+}
+// Sus tratos: la carita, cuántos y de qué clase. Con quién, solo en tu propio perfil.
+function Tratos({ abierta, cerrar, r, id, nombre }) {
+  const yo = usarYo(); const t = usarTema(); const nav = useNavigation(); const mio = id === yo; const c = caritaDe(r), h = Number(r?.hechos) || 0
+  const q = useQuery({ queryKey: ['mis-hechos', id], enabled: Boolean(abierta && mio), queryFn: async () => { const F = (await ultimosHechos(id, 50)) || []; const ids = [...new Set(F.map((f) => elOtroDe(f, id)))]; const G = ids.length ? lanzar(await supabase.from('user_profiles').select('id, username, display_name, avatar_url').in('id', ids)) : []; return F.map((f) => ({ f, p: G.find((x) => x.id === elOtroDe(f, id)) })) } })
+  const valorar = async (f, v) => { vibrar(v === 'bien' ? 'bien' : 'golpe'); try { await valorarCambio(f.id, v); q.refetch() } catch { avisar('No se ha podido guardar', 'error') } }
+  return <Hoja abierta={abierta} alCerrar={cerrar}><View style={{ paddingHorizontal: M, gap: 18, paddingBottom: 16 }}><View style={{ alignItems: 'center', gap: 8 }}><Carita clave={c.clave} tamano={86} /><Texto tipo="grande">{c.texto}</Texto><Texto color="medio">{h ? `El ${c.pct} % de sus tratos fue bien` : 'Aún sin tratos'}</Texto></View>
+    {h > 0 && <View style={{ marginHorizontal: -M }}><Cifras datos={[[r.cambios || 0, 'cambios', 'arrowLeftRight', '#9d7bf5'], [r.ventas || 0, 'ventas', 'coins', '#e4b44a'], [r.compras || 0, 'compras', 'arrowDown', '#34b67f']]} /></View>}
+    {r?.primero && <Texto tipo="chico" color="medio" centro>Cambia en PokeDoc desde {new Date(r.primero).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })}</Texto>}
+    {mio && (q.data || []).map(({ f, p }) => { const v = miValoracion(f, id); return <View key={f.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><Toque onPress={() => { cerrar(); if (p?.username) nav.push('Persona', { username: p.username, id: p.id, perfil: p }) }}><Avatar perfil={p} tamano={42} /></Toque><View style={{ flex: 1 }}><Texto tipo="fuerte" numberOfLines={1}>{nombreDe(p)}</Texto><Texto tipo="nota" color="medio">{haceCuanto(f.hecho_b_at > f.hecho_a_at ? f.hecho_b_at : f.hecho_a_at)}</Texto></View>{v ? <Carita clave={v === 'bien' ? 'excelente' : 'mal'} tamano={34} /> : <View style={{ flexDirection: 'row', gap: 8 }}>{[['bien', 'excelente', 'Fue bien'], ['problema', 'mal', 'Fue mal']].map(([k, y, x]) => <Toque key={k} accessibilityLabel={x} hunde={0.86} onPress={() => valorar(f, k)}><Carita clave={y} tamano={40} /></Toque>)}</View>}</View> })}
+    {!mio && h > 0 && <Texto tipo="nota" color="tenue" centro>Con quién cambia {nombre} no se enseña</Texto>}</View></Hoja>
 }
 // ── Jugar: sus torneos y sus logros ──
 function DeJugar({ id, p }) {

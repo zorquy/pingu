@@ -55247,6 +55247,15 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1663 — APK nativa 3: mazos, montar un torneo, partidas y los perfiles de verdad
+
+- `pantallas/Mazo.js` usa `js/constructor/` (buscar, validar, leer y escribir listas) tal cual. Guarda 0,9 s después del
+  último toque y al salir (`beforeRemove`); un mazo sin cartas no se crea.
+- `pantallas/CrearTorneo.js` escribe la misma fila que `js/torneos/crear.js`: nace `draft` y pasa a `registration_open`.
+  Las ligas, los premios y el código de los privados siguen siendo de la web.
+- `piezas/foto.js`: la foto del móvil se sube a `avatars/<tu id>/<tipo>-<hora>`, donde las guarda la web.
+- `test-tanda-1663.mjs` falla si un `<Boton>` no hace nada o si el torneo que crea la app nombra una columna que no existe.
+
 ## Tanda 1662 — APK nativa 2: Colección entera, proponer y seguir un cambio, álbumes y Pokédex
 
 - `datos/tratos.js` trae tus tratos con sus cartas, direcciones y cobros; `darPaso(oferta, accion)` llama a la función de la

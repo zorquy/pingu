@@ -1,6 +1,6 @@
 // Jugar: los torneos, el meta, tus mazos y tus partidas.
-import { memo, useMemo, useState } from 'react'
-import { RefreshControl, ScrollView, View, useWindowDimensions } from 'react-native'
+import { memo, useEffect, useMemo, useState } from 'react'
+import { RefreshControl, ScrollView, TextInput, View, useWindowDimensions } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import Svg, { Circle } from 'react-native-svg'
 import { Desplegable, FilaDeFiltros } from '../piezas/Desplegable'
@@ -10,7 +10,7 @@ import { Image } from 'expo-image'
 import { useNavigation } from '@react-navigation/native'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { SeccionDePartes, usarParte } from '../navegacion'
-import { M, usarAcento, usarTema } from '../base/tema'
+import { LETRA, M, usarAcento, usarTema } from '../base/tema'
 import { usarYo } from '../base/sesion'
 import { supabase } from '../base/supabase'
 import { lanzar } from '../base/datos'
@@ -60,7 +60,7 @@ const TarjetaDeTorneo = memo(function TarjetaDeTorneo({ x }) {
   </Toque>
 })
 function Torneos() {
-  const p = usarParte('torneos'); const t = usarTema(); const a = usarAcento(); const { width } = useWindowDimensions()
+  const p = usarParte('torneos'); const nav = useNavigation(); const t = usarTema(); const a = usarAcento(); const { width } = useWindowDimensions()
   const q = usarTorneos()
   const [ver, setVer] = useState(null); const [donde, setDonde] = useState(''); const [formato, setFormato] = useState('')
   const T = (q.data || []).filter((x) => (!donde || x.modalidad === donde) && (!formato || x.format === formato))
@@ -68,11 +68,12 @@ function Torneos() {
   const puesta = ver || (G.juego.length ? 'juego' : G.vienen.length ? 'vienen' : 'fin')
   if (q.isPending) return <Siluetas n={4} alto={190} />
   if (q.isError && !q.data) return <Fallo reintentar={q.refetch} />
-  return <FlashList {...p} key={puesta} data={G[puesta]} keyExtractor={(x) => x.id} contentContainerStyle={{ paddingBottom: p.abajo }} refreshControl={<RefreshControl refreshing={false} onRefresh={q.refetch} tintColor={t.medio} />}
+  return <View style={{ flex: 1 }}><FlashList {...p} key={puesta} data={G[puesta]} keyExtractor={(x) => x.id} contentContainerStyle={{ paddingBottom: p.abajo }} refreshControl={<RefreshControl refreshing={false} onRefresh={q.refetch} tintColor={t.medio} />}
     ListHeaderComponent={<View style={{ paddingTop: 6 }}><View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: M }}>{[['vienen', 'Próximos', 'calendar'], ['juego', 'En juego', 'zap'], ['fin', 'Terminados', 'trophy']].map(([k, x, i]) => { const si = puesta === k; return <Toque key={k} vibra="toque" onPress={() => setVer(k)} accessibilityState={{ selected: si }} estilo={{ width: anchoDe(width, 3), height: 84, borderRadius: 22, padding: 12, justifyContent: 'space-between', backgroundColor: si ? a.color : t.caja }}><View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}><Icono nombre={i} tamano={21} color={si ? a.tinta : 'medio'} /><Texto tipo="titulo" color={si ? a.tinta : 'texto'}>{G[k].length}</Texto></View><Texto tipo="chico" color={si ? a.tinta : 'medio'} estilo={{ fontFamily: 'Inter_600SemiBold' }}>{x}</Texto></Toque> })}</View>
       <FilaDeFiltros>{[['online', 'Online', 'globe'], ['presencial', 'En persona', 'mapPin']].map(([k, x, i]) => <Ficha key={k} texto={x} icono={i} puesta={donde === k} onPress={() => setDonde(donde === k ? '' : k)} />)}<Desplegable titulo="Formato" opciones={[{ id: '', texto: 'Cualquier formato', corto: 'Formato', icono: 'layers' }, ...Object.entries(FORMATO).map(([id, texto]) => ({ id, texto, icono: 'layers' }))]} elegida={formato} alElegir={setFormato} /></FilaDeFiltros></View>}
     ListEmptyComponent={<View style={{ marginHorizontal: M, borderRadius: 26, padding: 20, paddingRight: 130, minHeight: 150, justifyContent: 'center', gap: 6, overflow: 'hidden', backgroundColor: t.caja }}><Pokemon dex={puesta === 'juego' ? 25 : 143} tamano={150} estilo={{ position: 'absolute', right: -14, bottom: -14 }} /><Texto tipo="titulo">{puesta === 'juego' ? 'Nadie juega ahora' : puesta === 'vienen' ? 'Ninguno a la vista' : 'Ninguno así'}</Texto><Texto color="medio">{puesta === 'vienen' ? 'Monta el tuyo en tres pasos.' : 'Cuando haya uno, saldrá aquí.'}</Texto></View>}
     renderItem={({ item: x }) => <TarjetaDeTorneo x={x} />} />
+    <MasFlotante nombre="Montar un torneo" onPress={() => nav.navigate('CrearTorneo')} /></View>
 }
 const FUENTES = [{ id: '', texto: 'Todos los torneos', corto: 'Todos', icono: 'layoutGrid' }, { id: 'oficial', texto: 'Oficiales', icono: 'shield' }, { id: 'online', texto: 'Online', icono: 'globe' }, { id: 'pokedoc', texto: 'PokeDoc', icono: 'trophy' }]
 const DIAS = [7, 14, 30, 90].map((d) => ({ id: d, texto: `${d} días`, icono: 'calendar' }))
@@ -111,14 +112,12 @@ function Mazo({ m, dias }) {
 export const usarMazos = () => { const yo = usarYo(); return useQuery({ queryKey: ['mazos', yo], enabled: Boolean(yo), queryFn: async () => { const [m, r] = await Promise.all([supabase.from('user_decks').select('id, name, format, cards, cover_card, is_public, updated_at').eq('user_id', yo).order('updated_at', { ascending: false }), supabase.from('match_log').select('user_deck_id, resultado').eq('user_id', yo).not('user_deck_id', 'is', null)]); const R = r.data || []; const L = lanzar(m).map((x) => ({ ...x, g: R.filter((y) => y.user_deck_id === x.id && y.resultado === 'win').length, n: R.filter((y) => y.user_deck_id === x.id).length })); const ids = [...new Set(L.flatMap((x) => [x.cover_card, ...(x.cards || []).slice(0, 4).map((c) => c.id || c.card_id)]).filter(Boolean))]; const C = ids.length ? await cartasPorIds(ids) : new Map(); return L.map((x) => ({ ...x, portada: C.get?.(x.cover_card) || (x.cards || []).map((c) => C.get?.(c.id || c.card_id)).find(Boolean) })) } }) }
 const cuantas = (m) => (m.cards || []).reduce((a, c) => a + (Number(c.n ?? c.count ?? c.cantidad ?? c.qty) || 1), 0)
 function Mazos() {
-  const p = usarParte('mazos'); const { width } = useWindowDimensions(); const w = anchoDe(width, 2, 12); const t = usarTema(); const yo = usarYo(); const q = usarMazos()
-  const [ver, setVer] = useState(null)
+  const p = usarParte('mazos'); const nav = useNavigation(); const { width } = useWindowDimensions(); const w = anchoDe(width, 2, 12); const t = usarTema(); const yo = usarYo(); const q = usarMazos()
   if (!yo) return <SinCuenta icono="layers" titulo="Tus mazos" texto="Entra y los tendrás aquí, con lo que ganas con cada uno." />
   if (q.isPending) return <Siluetas n={5} alto={96} />
   if (q.isError) return <Fallo reintentar={q.refetch} />
   return <><FlashList {...p} data={[...(q.data || []), { id: 'nuevo', nuevo: true }]} numColumns={2} keyExtractor={(m) => m.id} contentContainerStyle={{ paddingBottom: p.abajo, paddingTop: 8, paddingLeft: M, paddingRight: M - 12 }} refreshControl={<RefreshControl refreshing={false} onRefresh={q.refetch} tintColor={t.medio} />}
-    renderItem={({ item: m }) => m.nuevo ? <Toque estilo={{ width: w, height: 236, marginRight: 12, marginBottom: 14, borderRadius: 24, borderWidth: 2, borderStyle: 'dashed', borderColor: t.raya, alignItems: 'center', justifyContent: 'center', gap: 8 }}><Icono nombre="plus" tamano={34} color="medio" /><Texto tipo="fuerte" color="medio">Nuevo mazo</Texto></Toque> : <CajaDeMazo m={m} w={w} abrir={() => setVer(m)} />} />
-    <Hoja abierta={Boolean(ver)} alCerrar={() => setVer(null)} titulo={ver?.name || ' '}>{ver && <CartasDeMazo m={ver} cerrar={() => setVer(null)} />}</Hoja></>
+    renderItem={({ item: m }) => m.nuevo ? <Toque onPress={() => nav.navigate('Mazo', {})} accessibilityLabel="Nuevo mazo" estilo={{ width: w, height: 236, marginRight: 12, marginBottom: 14, borderRadius: 24, borderWidth: 2, borderStyle: 'dashed', borderColor: t.raya, alignItems: 'center', justifyContent: 'center', gap: 8 }}><Icono nombre="plus" tamano={34} color="medio" /><Texto tipo="fuerte" color="medio">Nuevo mazo</Texto></Toque> : <CajaDeMazo m={m} w={w} abrir={() => nav.navigate('Mazo', { id: m.id })} />} /></>
 }
 // Un mazo es una caja: el dibujo de su carta de portada, sus Pokémon y lo que gana.
 function CajaDeMazo({ m, w, abrir }) {
@@ -130,19 +129,14 @@ function CajaDeMazo({ m, w, abrir }) {
     <View style={{ paddingHorizontal: 13, gap: 3, marginTop: 4 }}><Texto tipo="titulo" numberOfLines={1}>{m.name}</Texto><View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Texto tipo="nota" color="medio">{FORMATO[m.format] || 'Libre'}</Texto><Texto tipo="nota" color={n === 60 ? 'bien' : 'ambar'} estilo={{ fontFamily: 'Inter_700Bold' }}>{n}/60</Texto></View></View>
   </Toque>
 }
-function CartasDeMazo({ m, cerrar }) {
-  const nav = useNavigation()
-  const L = (m.cards || []).map((c) => ({ id: c.id || c.card_id, n: Number(c.n ?? c.count ?? c.cantidad ?? c.qty) || 1 }))
-  const q = useQuery({ queryKey: ['mazo-cartas', m.id, m.updated_at], queryFn: async () => { const C = await cartasPorIds([...new Set(L.map((x) => x.id))]); return L.map((x) => ({ ...x, carta: C.get?.(x.id) })).filter((x) => x.carta) } })
-  return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingHorizontal: M }}>{(q.data || []).map((x) => <Toque key={x.id} onPress={() => { cerrar(); nav.navigate('Carta', { id: x.carta.id, market: x.carta.market, carta: x.carta }) }}><Carta carta={x.carta} ancho={78} /><View style={{ position: 'absolute', right: -4, bottom: -4, width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: '#10202c', borderWidth: 2, borderColor: '#fff' }}><Texto tipo="nota" color="#fff" estilo={{ fontFamily: 'Inter_700Bold' }}>{x.n}</Texto></View></Toque>)}</View>
-}
+const MasFlotante = ({ nombre, onPress }) => { const a = usarAcento('Jugar'); return <Toque accessibilityLabel={nombre} vibra="golpe" hunde={0.9} onPress={onPress} estilo={{ position: 'absolute', right: M, bottom: 92, width: 58, height: 58, borderRadius: 29, alignItems: 'center', justifyContent: 'center', backgroundColor: a.color, boxShadow: '0 8px 22px rgba(0,0,0,.3)' }}><Icono nombre="plus" tamano={28} color={a.tinta} /></Toque> }
 // ── Partidas ──
 const RES = { win: ['V', '#22a06b', 'Victoria'], loss: ['D', '#d64550', 'Derrota'], draw: ['E', '#8394a0', 'Empate'] }
 const Dibujo = ({ nombre, tamano = 44 }) => { const d = useMemo(() => dexesDeNombre(nombre) || [], [nombre]); return <View style={{ flexDirection: 'row', width: tamano * 1.35, justifyContent: 'center' }}><Sprites dexes={d} tamano={tamano} /></View> }
 const PERIODOS = [{ id: 0, texto: 'Todo el tiempo', corto: 'Siempre', icono: 'calendar' }, ...[7, 30, 90, 365].map((d) => ({ id: d, texto: d === 365 ? 'Este año' : `${d} días`, icono: 'calendar' }))]
 function Partidas() {
   const p = usarParte('partidas'); const t = usarTema(); const a = usarAcento(); const yo = usarYo()
-  const [ver, setVer] = useState('resumen'); const [nueva, setNueva] = useState(false); const [dias, setDias] = useState(0); const [mazo, setMazo] = useState(''); const [de, setDe] = useState('')
+  const [ver, setVer] = useState('resumen'); const [nueva, setNueva] = useState(false); const [una, setUna] = useState(null); const [dias, setDias] = useState(0); const [mazo, setMazo] = useState(''); const [de, setDe] = useState('')
   const q = useQuery({ queryKey: ['partidas', yo], enabled: Boolean(yo), queryFn: async () => lanzar(await supabase.from('match_log').select('*').eq('user_id', yo).order('jugada_el', { ascending: false }).order('created_at', { ascending: false }).limit(1000)) })
   const T = q.data || []
   const L = useMemo(() => { const corte = dias ? new Date(Date.now() - dias * 864e5).toISOString().slice(0, 10) : ''; return T.filter((x) => (!corte || String(x.jugada_el) >= corte) && (!mazo || x.mi_mazo_nombre === mazo) && (!de || (de === 'torneo') === Boolean(x.torneo_id || x.torneo || x.tournament_id))) }, [q.data, dias, mazo, de])
@@ -154,10 +148,19 @@ function Partidas() {
     <FlashList key={ver} {...p} data={ver === 'todas' ? L : grupos} keyExtractor={(x) => x.id} contentContainerStyle={{ paddingBottom: p.abajo + 30 }} refreshControl={<RefreshControl refreshing={false} onRefresh={q.refetch} tintColor={t.medio} />}
       ListHeaderComponent={<><FilaDeFiltros><Desplegable titulo="Cuándo" opciones={PERIODOS} elegida={dias} alElegir={setDias} /><Desplegable titulo="Con qué mazo" opciones={[{ id: '', texto: 'Todos tus mazos', corto: 'Mazo', icono: 'layers' }, ...mios.map((x) => ({ id: x, texto: x, icono: 'layers' }))]} elegida={mazo} alElegir={setMazo} /><Desplegable titulo="Dónde" opciones={[{ id: '', texto: 'Todas', icono: 'gamepad' }, { id: 'torneo', texto: 'De torneo', icono: 'trophy' }, { id: 'suelta', texto: 'Sueltas', icono: 'cruce' }]} elegida={de} alElegir={setDe} /></FilaDeFiltros>{ver === 'resumen' && L.length > 0 && <Resumen L={L} agrupa={agrupa} />}</>}
       ListEmptyComponent={q.isPending ? <Siluetas n={7} /> : q.isError ? <Fallo reintentar={q.refetch} /> : L.length ? null : <Vacio icono="cruce" titulo="Aún no hay partidas" texto="Toca el botón y apunta la primera: son tres toques." />}
-      renderItem={({ item: x }) => ver === 'todas' ? <Toque hunde={0.985} estilo={{ flexDirection: 'row', alignItems: 'center', marginHorizontal: M, marginBottom: 10, borderRadius: 20, overflow: 'hidden', backgroundColor: t.caja }}><View style={{ width: 7, alignSelf: 'stretch', backgroundColor: RES[x.resultado][1] }} /><View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', padding: 10, gap: 4 }}><Dibujo nombre={x.mi_mazo_nombre} tamano={44} /><View style={{ flex: 1, alignItems: 'center', gap: 1 }}><Texto tipo="fuerte" color={RES[x.resultado][1]}>{RES[x.resultado][2]}</Texto><Texto tipo="nota" color="medio" numberOfLines={1}>{fechaCorta(x.jugada_el)}</Texto></View><Dibujo nombre={x.rival_mazo_nombre} tamano={44} /></View></Toque>
+      renderItem={({ item: x }) => ver === 'todas' ? <Toque hunde={0.985} onPress={() => setUna(x)} accessibilityLabel={`${RES[x.resultado][2]} contra ${x.rival_mazo_nombre}`} estilo={{ flexDirection: 'row', alignItems: 'center', marginHorizontal: M, marginBottom: 10, borderRadius: 20, overflow: 'hidden', backgroundColor: t.caja }}><View style={{ width: 7, alignSelf: 'stretch', backgroundColor: RES[x.resultado][1] }} /><View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', padding: 10, gap: 4 }}><Dibujo nombre={x.mi_mazo_nombre} tamano={44} /><View style={{ flex: 1, alignItems: 'center', gap: 1 }}><Texto tipo="fuerte" color={RES[x.resultado][1]}>{RES[x.resultado][2]}</Texto><Texto tipo="nota" color="medio" numberOfLines={1}>{fechaCorta(x.jugada_el)}</Texto></View><Dibujo nombre={x.rival_mazo_nombre} tamano={44} /></View></Toque>
         : <View style={{ marginHorizontal: M, marginBottom: 10, padding: 12, borderRadius: 20, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: t.caja }}><Dibujo nombre={x.nombre} tamano={48} /><View style={{ flex: 1, gap: 7 }}><Texto tipo="fuerte" numberOfLines={1}>{x.nombre}</Texto><View style={{ height: 8, borderRadius: 4, backgroundColor: '#d64550' }}><View style={{ width: `${(x.g / x.n) * 100}%`, height: 8, borderRadius: 4, backgroundColor: '#22a06b' }} /></View><Texto tipo="nota" color="medio">{x.n} {x.n === 1 ? 'partida' : 'partidas'}</Texto></View><Texto tipo="titulo" color={x.g / x.n >= 0.5 ? 'bien' : 'mal'}>{Math.round((x.g / x.n) * 100)} %</Texto></View>} />
-    <Toque accessibilityLabel="Apuntar una partida" vibra="golpe" onPress={() => setNueva(true)} estilo={{ position: 'absolute', right: M, bottom: 92, width: 58, height: 58, borderRadius: 29, alignItems: 'center', justifyContent: 'center', backgroundColor: a.color, boxShadow: '0 8px 22px rgba(0,0,0,.3)' }}><Icono nombre="plus" tamano={28} color={a.tinta} /></Toque>
+    <MasFlotante nombre="Apuntar una partida" onPress={() => setNueva(true)} />
+    <UnaPartida x={una} cerrar={() => setUna(null)} releer={q.refetch} />
     <Apuntar abierta={nueva} cerrar={() => setNueva(false)} previas={T} /></View>
+}
+// Una partida apuntada: cambiar cómo quedó, ponerle una nota o borrarla.
+function UnaPartida({ x, cerrar, releer }) {
+  const t = usarTema(); const qc = useQueryClient(); const [u, setU] = useState(x); const [nota, setNota] = useState('')
+  useEffect(() => { if (x) { setU(x); setNota(x.notas || '') } }, [x])
+  if (!u) return null
+  const fin = async (cambios) => { cerrar(); const { error } = await (cambios ? supabase.from('match_log').update(cambios).eq('id', u.id) : supabase.from('match_log').delete().eq('id', u.id)); if (error) avisar('No se ha podido guardar', 'error'); else vibrar('bien'); releer(); qc.invalidateQueries({ queryKey: ['mazos'] }) }
+  return <Hoja abierta={Boolean(x)} alCerrar={() => { if (nota !== (u.notas || '')) fin({ notas: nota.trim() || null }); else cerrar() }} titulo={`Contra ${u.rival_mazo_nombre}`} pie={<Boton suave texto="Borrar la partida" icono="trash" onPress={() => fin(null)} />}><View style={{ paddingHorizontal: M, gap: 16 }}><View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 20 }}><Dibujo nombre={u.mi_mazo_nombre} tamano={70} /><Texto tipo="titulo" color="medio">vs</Texto><Dibujo nombre={u.rival_mazo_nombre} tamano={70} /></View><Texto color="medio" centro>{new Date(`${u.jugada_el}T12:00`).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}{u.donde ? ` · ${u.donde}` : ''}</Texto><View style={{ flexDirection: 'row', gap: 10 }}>{['win', 'draw', 'loss'].map((r) => <Boton key={r} texto={RES[r][2]} color={u.resultado === r ? RES[r][1] : t.caja} tinta={u.resultado === r ? '#fff' : t.texto} onPress={() => u.resultado !== r && fin({ resultado: r, juegos: null })} estilo={{ flex: 1, paddingHorizontal: 6 }} />)}</View><TextInput value={nota} onChangeText={setNota} multiline maxLength={500} placeholder="Una nota para la próxima" placeholderTextColor={t.medio} style={{ minHeight: 84, borderRadius: 18, padding: 15, fontSize: 16, textAlignVertical: 'top', fontFamily: LETRA.normal, color: t.texto, backgroundColor: t.caja }} /></View></Hoja>
 }
 function Resumen({ L, agrupa }) {
   const t = usarTema(); const { width } = useWindowDimensions(); const w = anchoDe(width, 2, 12)

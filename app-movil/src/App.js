@@ -41,10 +41,13 @@ import Evento from './pantallas/Evento'
 import Torneo from './pantallas/Torneo'
 import Buscar from './pantallas/Buscar'
 import Mensajes, { Conversacion } from './pantallas/Mensajes'
-import { Ajustes, Avisos, EditarPerfil, Entrar, MisCartas, Tu } from './pantallas/Cuenta'
+import { Ajustes, Avisos, Entrar, MisCartas, Tu } from './pantallas/Cuenta'
 import Foto from './pantallas/Foto'
 import Trato, { Proponer } from './pantallas/Trato'
 import Album from './pantallas/Album'
+import Mazo from './pantallas/Mazo'
+import CrearTorneo from './pantallas/CrearTorneo'
+import EditarPerfil from './pantallas/EditarPerfil'
 import * as Vistas from './pantallas/Vistas'
 import * as Tuyo from './pantallas/Tuyo'
 
@@ -109,6 +112,9 @@ function Todo() {
         <Pila.Screen name="Trato" component={Trato} />
         <Pila.Screen name="Proponer" component={Proponer} options={{ animation: 'slide_from_bottom' }} />
         <Pila.Screen name="Album" component={Album} />
+        <Pila.Screen name="Mazo" component={Mazo} />
+        <Pila.Screen name="CrearTorneo" component={CrearTorneo} options={{ animation: 'slide_from_bottom' }} />
+        <Pila.Screen name="SuColeccion" component={Vistas.SuColeccion} />
         {['Movimientos', 'Estadisticas', 'Colores', 'Ilustradores', 'Ilustrador', 'Especie', 'ModoEvento', 'Importar', 'ImagenDeColeccion', 'AjustesColeccion', 'Producto'].map((n) => <Pila.Screen key={n} name={n} component={Vistas[n]} />)}
         {['Logros', 'Guardados', 'MiQR', 'Invitar'].map((n) => <Pila.Screen key={n} name={n} component={Tuyo[n]} />)}
         <Pila.Screen name="Entrar" component={Entrar} options={{ animation: 'slide_from_bottom' }} />

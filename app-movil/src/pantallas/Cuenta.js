@@ -59,19 +59,6 @@ export function Tu({ navigation }) {
   </ScrollView></Seccion>
 }
 // Editar tu perfil viéndolo: tocas lo que quieres cambiar y se cambia ahí mismo.
-export function EditarPerfil({ navigation }) {
-  const { perfil: p } = usarSesion(); const t = usarTema(); const { width } = useWindowDimensions(); const w = anchoDe(width, 3)
-  const [nombre, setNombre] = useState(nombreDe(p)); const [bio, setBio] = useState(p?.bio || ''); const [color, setColor] = useState('#7d5bd0'); const mejor = usarMejores(6).data || []
-  useLayoutEffect(() => navigation.setOptions({ title: 'Tu perfil', headerRight: () => <Toque onPress={navigation.goBack} estilo={{ paddingHorizontal: 14, height: 44, justifyContent: 'center' }}><Texto tipo="fuerte" color="azul">Guardar</Texto></Toque> }), [])
-  const campo = { borderRadius: 18, paddingHorizontal: 16, fontSize: 16, fontFamily: LETRA.normal, color: t.texto, backgroundColor: t.caja, minHeight: 52 }
-  return <Seccion value="Inicio"><ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 60, gap: 16 }}>
-    <CabezaDePersona p={{ ...p, display_name: nombre, bio: '', banner_color: color }} alto={130} tocar />
-    <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: M }}>{['#1f5a7c', '#7d5bd0', '#c5434d', '#2f9468', '#dba636', '#d95c97', '#3b4753'].map((c) => <Toque key={c} accessibilityLabel="Color" onPress={() => setColor(c)} estilo={{ flex: 1, height: 38, borderRadius: 14, backgroundColor: c, borderWidth: c === color ? 3 : 0, borderColor: t.texto }} />)}</View>
-    <View style={{ paddingHorizontal: M, gap: 10 }}><TextInput value={nombre} onChangeText={setNombre} style={campo} accessibilityLabel="Tu nombre" /><TextInput value={bio} onChangeText={setBio} multiline placeholder="Cuenta algo de ti" placeholderTextColor={t.medio} style={[campo, { minHeight: 84, paddingTop: 14, textAlignVertical: 'top' }]} /></View>
-    <View style={{ marginHorizontal: M, padding: 14, borderRadius: 24, gap: 12, backgroundColor: t.caja }}><Texto tipo="fuerte">Tu vitrina</Texto><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>{Array.from({ length: 6 }, (_, i) => { const x = mejor[i], a = Math.floor((width - 2 * M - 48) / 3); return i < 4 && x ? <View key={i}><Carta carta={x.carta} ancho={a} /><View style={{ position: 'absolute', right: 5, top: 5, width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(8,16,24,.86)' }}><Icono nombre="x" tamano={16} color="#fff" /></View></View> : <View key={i} style={{ width: a, height: a / 0.716, borderRadius: 10, borderWidth: 2, borderStyle: 'dashed', borderColor: t.raya, alignItems: 'center', justifyContent: 'center' }}><Icono nombre="plus" tamano={28} color="medio" /></View> })}</View></View>
-    <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: M }}>{[['instagram', 'Instagram', '#d9488b'], ['youtube', 'YouTube', '#e5383b'], ['tiktok', 'TikTok', t.texto], ['xLogo', 'X', t.texto]].map(([i, x, c], k) => <Toque key={x} estilo={{ flex: 1, height: 78, borderRadius: 20, alignItems: 'center', justifyContent: 'center', gap: 7, backgroundColor: t.caja }}><Icono nombre={i} tamano={25} color={c} /><Texto tipo="nota" color="medio">{k ? 'Añadir' : x}</Texto></Toque>)}</View>
-  </ScrollView></Seccion>
-}
 export function MisCartas({ navigation }) {
   const { width } = useWindowDimensions(); const t = usarTema(); const w = (width - 2 * M - 20) / 3; const q = usarLineas(); const yo = usarYo()
   const [orden, setOrden] = useState('valor'); const [b, setB] = useState('')
