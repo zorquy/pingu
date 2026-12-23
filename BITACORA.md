@@ -4,6 +4,22 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-23 (907) — PINGU-Claude (1670 — La beta 1.0 de la app: bienvenida, contar un fallo y repaso de todas las pantallas)
+
+**Hecho (en la app)**: la **beta 1.0**, para que PINGU se la pase a sus amigos. **Bienvenida** la primera vez: es una prueba,
+es tu cuenta de verdad y dónde contar lo que veas. **«¿Algo falla? Cuéntanoslo»**, en tu menú y en Ajustes: un fallo o una
+idea, que llega a Admin → Errores con la pantalla y el modelo del móvil. A Ajustes se llega también sin cuenta.
+
+**Repaso de estabilidad**: abiertas unas 75 pantallas con cuenta, sin cuenta, en claro y desde enlaces. Salieron dos cierres,
+arreglados: **una guía abierta desde un enlace o un aviso** se cerraba siempre, y un torneo que ya no existe también.
+Quedan dos comprobaciones que buscan esos fallos en toda la app: nombres sin importar y ganchos después de un `return`.
+
+**Ficheros**: app-movil/ (nuevo `piezas/Beta.js`; `base/version.js`, `base/fallos.js`, `app.json` con la versión 1.0.0),
+normas/interfaz.md. La web no cambia.
+
+**Pendiente**: subir de la 1611 a la 1670, tras ejecutar las SQL 1612 y 1613. En Supabase, `es.pokedoc.app://auth` en
+Redirect URLs: sin eso, entrar con Google en la app no vuelve. En el iPhone sigue sin compilarse.
+
 ## 2026-12-23 (906) — PINGU-Claude (1669 — Lo que faltaba de la web en la app: Tu 2026, retar, encuestas, «A juego» y las repeticiones)
 
 **Hecho (en la app)**: lo que la web tenía y la app no. **Tu 2026**: tarjeta en Inicio (del 15 de diciembre al 15 de enero) e

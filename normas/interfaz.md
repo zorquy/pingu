@@ -868,3 +868,8 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
   por él.
 - **Un gesto de «mantener para parar, tocar para pasar» es `onLongPress` + `onPress`** (1669), no contar milisegundos entre
   `onPressIn` y `onPressOut`: los toques rápidos no pasaban.
+- **Una pantalla de la app se abre también sin nada previo** (1670): desde un enlace o un aviso solo trae el `slug` o el
+  `id`. Guía leía `g.id` antes de que llegara `g` y se cerraba siempre por ahí. Lo que venga de la consulta se pinta cuando
+  está. Y ningún gancho después de un `return`: lo busca `app-sin-definir.mjs`.
+- **Lo que cuentan los que prueban la beta** (1670) llega a Admin → Errores como «FALLO (beta)» o «IDEA (beta)», con la
+  pantalla y el modelo del móvil (`piezas/Beta.js`).

@@ -17,7 +17,7 @@ import { useFonts } from 'expo-font'
 import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold } from '@expo-google-fonts/inter'
 import { Outfit_600SemiBold, Outfit_700Bold } from '@expo-google-fonts/outfit'
 import { cliente, persistir } from './base/datos'
-import { vigilarFallos } from './base/fallos'
+import { estoyEn, vigilarFallos } from './base/fallos'
 import { LETRA, Tema, usarTema } from './base/tema'
 import { Preferencias } from './base/preferencias'
 import { Sesion, usarSesion } from './base/sesion'
@@ -25,6 +25,7 @@ import { destino, pantallaDe } from './enlaces'
 import { Barra } from './navegacion'
 import { Avisador } from './piezas/Avisador'
 import { Escena } from './piezas/Escena'
+import { HolaBeta } from './piezas/Beta'
 import { Arranque } from './piezas/Arranque'
 import { Guarda } from './piezas/Guarda'
 import { SinCobertura } from './piezas/SinCobertura'
@@ -75,7 +76,7 @@ const conGuarda = ({ children, route }) => <Guarda nombre={route.name}>{children
 const Pila = createNativeStackNavigator()
 const Pestanas = createBottomTabNavigator()
 const nav = createNavigationContainerRef()
-if (__DEV__) globalThis.__nav = nav // para las capturas de prueba
+if (__DEV__) { globalThis.__nav = nav; globalThis.__ir = (u) => nav.navigate(...destino(pantallaDe(u))) } // para las capturas de prueba
 
 // Lo que enseña lo que vale tu colección, detrás de la huella si la has puesto.
 const MisCartasCerrada = conCerrojo(MisCartas)
@@ -108,7 +109,7 @@ function Todo() {
   }, [listo])
   if (!listo) return null
   return (
-    <NavigationContainer ref={nav} theme={tema}>
+    <NavigationContainer ref={nav} theme={tema} onStateChange={() => estoyEn(nav.getCurrentRoute()?.name)}>
       <StatusBar style={t.oscuro ? 'light' : 'dark'} />
       <Pila.Navigator screenLayout={conGuarda} screenOptions={{ title: '', headerShadowVisible: false, headerBackButtonDisplayMode: 'minimal', headerTintColor: t.texto, headerStyle: { backgroundColor: t.fondo }, headerTitleStyle: { fontFamily: LETRA.tituloMedio, fontSize: 19 }, contentStyle: { backgroundColor: t.fondo }, animation: 'slide_from_right', animationDuration: 260, fullScreenGestureEnabled: true }}>
         <Pila.Screen name="Secciones" component={Secciones} options={{ headerShown: false }} />
@@ -162,6 +163,7 @@ function Todo() {
       <SinCobertura />
       <DejarWidgets />
       <AlEntrar />
+      <HolaBeta />
       <Escena />
       <Avisador />
       <Arranque />

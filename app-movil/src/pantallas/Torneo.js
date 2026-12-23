@@ -36,14 +36,14 @@ export default function Torneo({ route, navigation }) {
   const { slug, previa } = route.params
   const yo = usarYo(); const t = usarTema(); const { width } = useWindowDimensions(); const x = usarTorneo(slug); const { d } = x
   const T = d?.T || previa; const nombre = (T?.name || '').replace(/\p{Extended_Pictographic}|️/gu, '').trim()
-  const [ver, setVer] = useState(null); const [mas, setMas] = useState(false)
+  const [ver, setVer] = useState(null); const [mas, setMas] = useState(false); const [jugador, setJugador] = useState(null)
   useLayoutEffect(() => navigation.setOptions({ title: '', headerRight: () => <View style={{ flexDirection: 'row' }}><BotonDeCabecera icono="share" nombre="Compartir" onPress={() => Share.share({ message: `${nombre || 'Torneo'}\n${WEB}/torneo/${slug}` })} />{x.mia && !['finished', 'cancelled'].includes(T?.status) && <BotonDeCabecera icono="moreHorizontal" nombre="Más" onPress={() => setMas(true)} />}</View> }), [nombre, x.mia, T?.status])
   if (x.isError && !d) return <Fallo reintentar={x.refetch} />
   if (x.nohay) return <Vacio icono="trophy" titulo="Este torneo ya no está" />
   const antes = ANTES.includes(T?.status), juega = T?.status === 'in_progress', fin = T?.status === 'finished', cuadro = d?.R.some((r) => r.phase === 'top_cut')
   const P = d ? [['info', 'Info', 'info'], juega && x.mia && ['mia', 'Tu torneo', 'cruce'], d.R.length > 0 && ['mesas', 'Mesas', 'layoutGrid'], d.P.length > 0 && ['tabla', 'Tabla', 'medal'], cuadro && ['cuadro', 'Cuadro', 'trophy'], (antes || !d.P.length) && x.activos.length > 0 && ['gente', 'Quién juega', 'users']].filter(Boolean) : []
   const puesta = P.some((p) => p[0] === ver) ? ver : juega ? (x.mia ? 'mia' : 'mesas') : 'info'
-  const [jugador, setJugador] = useState(null); const aqui = { ...x, navigation, yo, slug, width, abrirJugador: setJugador }
+  const aqui = { ...x, navigation, yo, slug, width, abrirJugador: setJugador }
   return <Seccion value="Jugar"><ScrollView contentContainerStyle={{ paddingBottom: 60 }} stickyHeaderIndices={d ? [1] : undefined} refreshControl={<Tirar onRefresh={x.refetch} />}>
     <View style={{ gap: 14, paddingBottom: 14 }}>
       {antes || fin || !d ? <Cartel T={T} nombre={nombre} /> : <Texto tipo="grande" estilo={{ paddingHorizontal: M }}>{nombre}</Texto>}

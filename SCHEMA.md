@@ -55247,6 +55247,17 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1670 — La beta 1.0 de la app: bienvenida, contar un fallo y repaso de todas las pantallas
+
+Los fallos que cuentan los que prueban van a `client_errors`, donde ya llegaban los de la web y los de la app: PINGU los ve
+en un sitio y no hace falta tabla ni SQL. Se distinguen por el principio del mensaje («FALLO (beta)», «IDEA (beta)»). La
+pantalla en la que estaba la lleva `donde` (`base/fallos.js`), que se actualiza al moverse, y sirve también para los fallos
+sueltos, que antes llegaban sin sitio.
+
+El repaso de todas las pantallas es `/tmp/gira.sh` (herramienta de la sesión): las abre una a una en la versión de ordenador
+con datos reales y una cuenta de prueba, y busca el texto de `<Guarda>`. Las dos comprobaciones estáticas sí se quedan, en
+`herramientas/app-sin-definir.mjs`.
+
 ## Tanda 1669 — Lo que faltaba de la web en la app: Tu 2026, retar, encuestas, «A juego» y las repeticiones
 
 Las cuentas son todas de la web y se importan: `encuesta.js` (cargar y crear), `reta-puro.js`, `tu-anio-datos.js` y

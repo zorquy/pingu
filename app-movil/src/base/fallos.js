@@ -5,6 +5,9 @@ import { avisar } from './avisar'
 import { PAQUETE } from './version'
 
 const vistos = new Set()
+// La pantalla en la que se está y la de antes: la pone App.js al moverse.
+export const donde = { pantalla: 'Inicio', antes: '' }
+export const estoyEn = (n) => { if (n && n !== donde.pantalla) { donde.antes = donde.pantalla; donde.pantalla = n } }
 export async function apuntarFallo(e, donde = '') {
   const m = String(e?.message || e || '').slice(0, 480)
   if (!m || vistos.has(m) || vistos.size > 8 || /Network request failed|Aborted/i.test(m)) return
@@ -18,5 +21,5 @@ export async function apuntarFallo(e, donde = '') {
 export function vigilarFallos() {
   const U = globalThis.ErrorUtils
   if (!U || __DEV__) return
-  U.setGlobalHandler((e) => { apuntarFallo(e, 'suelto'); avisar('Algo ha fallado. Prueba otra vez.', 'error') })
+  U.setGlobalHandler((e) => { apuntarFallo(e, donde.pantalla); avisar('Algo ha fallado. Prueba otra vez.', 'error') })
 }
