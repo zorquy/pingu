@@ -41,8 +41,12 @@ import Evento from './pantallas/Evento'
 import Torneo from './pantallas/Torneo'
 import Buscar from './pantallas/Buscar'
 import Mensajes, { Conversacion } from './pantallas/Mensajes'
-import { Ajustes, Avisos, Entrar, MisCartas, Tu } from './pantallas/Cuenta'
+import { Ajustes, Avisos, EditarPerfil, Entrar, MisCartas, Tu } from './pantallas/Cuenta'
 import Foto from './pantallas/Foto'
+import Trato, { Proponer } from './pantallas/Trato'
+import Album from './pantallas/Album'
+import * as Vistas from './pantallas/Vistas'
+import * as Tuyo from './pantallas/Tuyo'
 
 Inicial.preventAutoHideAsync().catch(() => {})
 const Pila = createNativeStackNavigator()
@@ -100,7 +104,13 @@ function Todo() {
         <Pila.Screen name="Avisos" component={Avisos} />
         <Pila.Screen name="MisCartas" component={MisCartas} />
         <Pila.Screen name="Tu" component={Tu} />
+        <Pila.Screen name="EditarPerfil" component={EditarPerfil} />
         <Pila.Screen name="Ajustes" component={Ajustes} />
+        <Pila.Screen name="Trato" component={Trato} />
+        <Pila.Screen name="Proponer" component={Proponer} options={{ animation: 'slide_from_bottom' }} />
+        <Pila.Screen name="Album" component={Album} />
+        {['Movimientos', 'Estadisticas', 'Colores', 'Ilustradores', 'Ilustrador', 'Especie', 'ModoEvento', 'Importar', 'ImagenDeColeccion', 'AjustesColeccion', 'Producto'].map((n) => <Pila.Screen key={n} name={n} component={Vistas[n]} />)}
+        {['Logros', 'Guardados', 'MiQR', 'Invitar'].map((n) => <Pila.Screen key={n} name={n} component={Tuyo[n]} />)}
         <Pila.Screen name="Entrar" component={Entrar} options={{ animation: 'slide_from_bottom' }} />
         <Pila.Screen name="Carta" component={Carta} options={{ headerShown: false, presentation: 'transparentModal', animation: 'none', contentStyle: { backgroundColor: 'transparent' } }} />
         <Pila.Screen name="Foto" component={Foto} options={{ headerShown: false, presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }} />

@@ -1,31 +1,31 @@
 // Colección: el Panel (lo que vale), las Cartas por expansiones, los Cambios y las Tiendas.
 import { memo, useMemo, useState } from 'react'
 import { RefreshControl, ScrollView, View, useWindowDimensions } from 'react-native'
-import { FlashList } from '@shopify/flash-list'
-import { Image } from 'expo-image'
-import { LinearGradient } from 'expo-linear-gradient'
 import { useNavigation } from '@react-navigation/native'
 import { useQuery } from '@tanstack/react-query'
 import { SeccionDePartes, usarParte } from '../navegacion'
 import { M, usarAcento, usarTema } from '../base/tema'
-import { usarYo } from '../base/sesion'
+import { usarSesion, usarYo } from '../base/sesion'
+import { avisar } from '../base/avisar'
 import { Texto } from '../piezas/Texto'
 import { Toque } from '../piezas/Toque'
 import { Icono } from '../piezas/Icono'
 import { Grafica } from '../piezas/Grafica'
 import { Carta } from '../piezas/Carta'
-import { PestanasArriba } from '../piezas/PestanasArriba'
 import { Avatar, Boton, Fallo, Ficha, Fila, Silueta, Siluetas, Tramo, Vacio, nombreDe } from '../piezas/base'
 import { cambioDesde, logosDe, nombreSet, usarCuantas, usarDeseos, usarLineas, usarMejores, usarSets, usarValor } from '../datos/coleccion'
-import { cartasPorClaves, claveDeLineaEnMercado } from '../../../js/mi-coleccion/datos.js'
-import { mercado, quienBusca, quienTiene } from '../../../js/mi-coleccion/cambios.js'
-import { cruzarPorPersona } from '../../../js/mi-coleccion/tablon.js'
+import { cartasPorClaves, claveDeLineaEnMercado, historicoDeExtremos } from '../../../js/mi-coleccion/datos.js'
 import { euros } from '../../../js/cardmarket.js'
 import { nombreDeCarta } from '../../../js/catalogo-series.js'
-import { idsDeColeccion } from '../../../js/catalogo-series.js'
-import { supabase } from '../base/supabase'
-import { lanzar } from '../base/datos'
+import { movidasDe } from '../../../js/mi-coleccion/movidas.js'
+import { haceCuanto } from '../../../js/foro-comun.js'
+import { Cifras, Cuadro, anchoDe, num } from '../piezas/bloques'
+import { leerPreferencia, guardarPreferencia } from '../base/preferencias'
 import { usarAbrir } from './Carta'
+import Cartas, { CuadroDeSet, totalDe, usarPorSet } from './Cartas'
+import Cambios from './Cambios'
+import Tiendas from './Tiendas'
+import { exportarColeccion, informeDeColeccion } from './Vistas'
 
 export const PARTES = [
   { id: 'panel', texto: 'Panel', icono: 'barChart', Pantalla: Panel },
@@ -41,38 +41,75 @@ export function SinCuenta({ icono = 'cards', titulo, texto }) {
   const nav = useNavigation()
   return <Vacio icono={icono} titulo={titulo} texto={texto} boton="Entrar" onPress={() => nav.navigate('Entrar')} />
 }
+const OCULTO = 'valor-oculto'
+export function usarOculto() { const [o, setO] = useState(() => leerPreferencia(OCULTO) === '1'); return [o, () => { setO(!o); guardarPreferencia(OCULTO, o ? '0' : '1') }] }
 function Panel() {
   const p = usarParte('panel')
-  const nav = useNavigation()
-  const yo = usarYo()
-  const t = usarTema()
+  const nav = useNavigation(); const yo = usarYo(); const t = usarTema(); const a = usarAcento()
   const { width } = useWindowDimensions()
   const v = usarValor()
+  const [oculto, ocultar] = usarOculto()
   const { data: mejores } = usarMejores(18)
   const [dias, setDias] = useState(30)
   const [leido, setLeido] = useState(null)
   const puntos = useMemo(() => { const c = new Date(Date.now() - dias * 864e5).toISOString().slice(0, 10); const L = v.puntos.filter((x) => x.dia >= c); return L.length > 1 ? L : v.puntos.slice(-2) }, [v.puntos, dias])
   const c = cambioDesde(v.puntos, dias)
+  const w2 = anchoDe(width, 2, 12)
+  const { perfil } = usarSesion()
+  const sacar = async (f) => { avisar('Preparándolo…'); try { await f(yo, nombreDe(perfil)) } catch (e) { avisar(e.message || 'No se ha podido', 'error') } }
   if (!yo) return <SinCuenta titulo="Tu colección, aquí" texto="Entra con tu cuenta de PokeDoc y verás lo que valen tus cartas." />
   if (v.vacia) return <Vacio icono="cards" titulo="Aún no tienes cartas" texto="Busca una carta y añádela: en cuanto tengas la primera, verás lo que vale." boton="Buscar cartas" onPress={() => nav.navigate('Buscar')} />
   return (
     <ScrollView {...p} contentContainerStyle={{ paddingBottom: p.abajo }} refreshControl={<RefreshControl refreshing={false} onRefresh={v.refetch} tintColor={t.medio} />}>
       <View style={{ paddingHorizontal: M, paddingTop: 6 }}>
         <Texto tipo="chico" color="medio">{leido ? fecha(leido.dia) : 'Lo que vale tu colección'}</Texto>
-        {v.total == null ? <Silueta alto={46} ancho={210} radio={10} /> : <Texto tipo="cifra" adjustsFontSizeToFit numberOfLines={1}>{euros(leido?.valor ?? v.total)}</Texto>}
-        {c && !leido && <Texto tipo="fuerte" color={c.euros >= 0 ? 'bien' : 'mal'}>{c.euros >= 0 ? '▲' : '▼'} {euros(Math.abs(c.euros))}{c.pct != null ? ` · ${Math.abs(c.pct).toLocaleString('es-ES', { maximumFractionDigits: 1 })} %` : ''}</Texto>}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>{v.total == null ? <Silueta alto={46} ancho={210} radio={10} /> : <Texto tipo="cifra" adjustsFontSizeToFit numberOfLines={1}>{oculto ? '••••• €' : euros(leido?.valor ?? v.total)}</Texto>}<Toque accessibilityLabel={oculto ? 'Enseñar lo que vale' : 'Ocultar lo que vale'} vibra="toque" onPress={ocultar} estilo={{ width: 46, height: 46, alignItems: 'center', justifyContent: 'center' }}><Icono nombre={oculto ? 'eyeOff' : 'eye'} tamano={24} color="medio" /></Toque></View>
+        {c && !leido && <Texto tipo="fuerte" color={c.euros >= 0 ? 'bien' : 'mal'}>{c.euros >= 0 ? '▲' : '▼'} {oculto ? '' : `${euros(Math.abs(c.euros))} · `}{c.pct != null ? `${Math.abs(c.pct).toLocaleString('es-ES', { maximumFractionDigits: 1 })} %` : ''}</Texto>}
       </View>
-      <View style={{ marginTop: 10 }}><Grafica puntos={puntos} ancho={width} alto={190} color={!c || c.euros >= 0 ? t.bien : t.mal} alLeer={setLeido} /></View>
+      <View style={{ marginTop: 10 }}><Grafica puntos={puntos} ancho={width} alto={170} color={!c || c.euros >= 0 ? t.bien : t.mal} alLeer={setLeido} /></View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: M, marginTop: 8 }}>
         {RANGOS.map(([n, d]) => <Toque key={n} vibra="toque" onPress={() => setDias(d)} accessibilityState={{ selected: d === dias }} estilo={{ height: 40, minWidth: 58, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: d === dias ? t.caja : 'transparent' }}><Texto tipo="chico" color={d === dias ? 'texto' : 'medio'} estilo={{ fontFamily: 'Inter_600SemiBold' }}>{n}</Texto></Toque>)}
       </View>
-      {v.ultima && <View style={{ flexDirection: 'row', marginHorizontal: M, marginTop: 22, borderRadius: 20, backgroundColor: t.caja }}>{[[v.ultima.copias, 'cartas'], [v.ultima.distintas, 'distintas'], [v.ultima.sin_precio, 'sin precio']].map(([n, q]) => <View key={q} style={{ flex: 1, alignItems: 'center', paddingVertical: 14 }}><Texto tipo="titulo">{Number(n || 0).toLocaleString('es-ES')}</Texto><Texto tipo="nota" color="medio">{q}</Texto></View>)}</View>}
+      {v.ultima && <Cifras estilo={{ marginTop: 20 }} datos={[[v.ultima.copias, 'cartas'], [v.ultima.distintas, 'distintas'], [v.ultima.sin_precio, 'sin precio']]} />}
+      <Movimientos />
       <Tramo titulo="Las que más valen" onPress={() => nav.navigate('MisCartas')} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingHorizontal: M }}>
-        {mejores ? mejores.map((x) => <CartaConPrecio key={x.l.id} carta={x.carta} precio={x.valor} ancho={128} />) : [0, 1, 2].map((i) => <Silueta key={i} alto={179} ancho={128} radio={8} />)}
+        {mejores ? mejores.map((x, i) => <View key={x.l.id}><CartaConPrecio carta={x.carta} precio={oculto ? 0 : x.valor} ancho={118} /><View style={{ position: 'absolute', left: 6, top: 6, minWidth: 26, height: 26, borderRadius: 13, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: ['#e4b44a', '#c3ced6', '#c98a55'][i] || 'rgba(8,16,24,.82)' }}><Texto tipo="nota" color={i < 3 ? '#1a1204' : '#fff'} estilo={{ fontFamily: 'Inter_700Bold' }}>{i + 1}</Texto></View></View>) : [0, 1, 2].map((i) => <Silueta key={i} alto={165} ancho={118} radio={8} />)}
       </ScrollView>
+      <TusSets />
+      <Ultimas />
+      <Tramo titulo="Todo lo tuyo" />
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingHorizontal: M }}>
+        <Cuadro ancho={w2} alto={138} titulo="Todas tus cartas" debajo={v.ultima ? `${num(v.ultima.copias)} cartas` : ''} onPress={() => nav.navigate('MisCartas')}><View style={{ flexDirection: 'row', height: 74 }}>{(mejores || []).slice(0, 4).map((x, i) => <Carta key={i} carta={x.carta} ancho={50} estilo={{ marginLeft: i ? -18 : 0, transform: [{ rotate: `${(i - 1.5) * 5}deg` }] }} />)}</View></Cuadro>
+        <Cuadro ancho={w2} alto={138} titulo="Estadísticas" debajo="Rarezas, eras y sets" onPress={() => nav.navigate('Estadisticas')}><View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 6, height: 66 }}>{[26, 44, 34, 60, 50, 66].map((h, i) => <View key={i} style={{ flex: 1, height: h, borderRadius: 6, backgroundColor: ['#7cbae4', '#34b67f', '#e4b44a', '#f16da4', '#9d7bf5', '#f0894a'][i] }} />)}</View></Cuadro>
+        <Cuadro ancho={w2} alto={138} titulo="Tus colores" debajo="Tus cartas por su color" onPress={() => nav.navigate('Colores')}><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, height: 66, overflow: 'hidden' }}>{['#d8423f', '#ee8a34', '#f2c94c', '#58b368', '#3aa6a0', '#4a90d9', '#7659c9', '#d961a0', '#8a5a3c', '#e9edf0'].map((k) => <View key={k} style={{ width: 27, height: 27, borderRadius: 14, backgroundColor: k }} />)}</View></Cuadro>
+        <Cuadro ancho={w2} alto={138} titulo="Tus ilustradores" debajo="Quién dibuja lo que tienes" onPress={() => nav.navigate('Ilustradores')}><View style={{ flexDirection: 'row', height: 74 }}>{(mejores || []).slice(5, 8).map((x, i) => <Carta key={i} carta={x.carta} ancho={52} calidad="high" estilo={{ height: 42, marginLeft: i ? 5 : 0, marginTop: 10, borderRadius: 10 }} />)}</View></Cuadro>
+      </View>
+      <Toque onPress={() => nav.navigate('ModoEvento')} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginHorizontal: M, marginTop: 12, padding: 16, borderRadius: 22, backgroundColor: `${a.color}26` }}><View style={{ width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: a.color }}><Icono nombre="mapPin" tamano={24} color={a.tinta} /></View><View style={{ flex: 1 }}><Texto tipo="fuerte">Modo evento</Texto><Texto tipo="chico" color="medio">Para el card show, con lo que buscas a mano</Texto></View><Icono nombre="chevronRight" tamano={20} color="medio" /></Toque>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: M, marginTop: 24 }}>{[['image', 'Imagen', () => nav.navigate('ImagenDeColeccion')], ['receipt', 'Informe', () => sacar(informeDeColeccion)], ['abrir', 'Exportar', () => sacar(exportarColeccion)], ['arrowDown', 'Importar', () => nav.navigate('Importar')], ['settings', 'Ajustes', () => nav.navigate('AjustesColeccion')]].map(([i, x, f]) => <Toque key={x} vibra="toque" onPress={f} accessibilityLabel={x} estilo={{ alignItems: 'center', gap: 7, width: (width - 2 * M) / 5 }}><View style={{ width: 54, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center', backgroundColor: t.caja }}><Icono nombre={i} tamano={23} /></View><Texto tipo="nota" color="medio">{x}</Texto></Toque>)}</View>
     </ScrollView>
   )
+}
+// Lo que más se ha movido de lo tuyo esta semana.
+function Movimientos() {
+  const nav = useNavigation()
+  const { data: lineas } = usarLineas(); const yo = usarYo(); const t = usarTema()
+  const q = useQuery({ queryKey: ['movidas', yo, lineas?.length], enabled: Boolean(lineas?.length), staleTime: 36e5, queryFn: async () => { const desde = new Date(Date.now() - 8 * 864e5).toISOString().slice(0, 10); const [F, C] = await Promise.all([historicoDeExtremos([...new Set(lineas.map((l) => l.card_id))], desde), cartasPorClaves(lineas)]); return movidasDe(lineas, F, (l) => C.get(claveDeLineaEnMercado(l))).sort((x, y) => Math.abs(y.pct) - Math.abs(x.pct)).slice(0, 12) } })
+  if (!q.data?.length) return null
+  return <><Tramo titulo="Se mueven esta semana" onPress={() => nav.navigate('Movimientos')} /><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingHorizontal: M }}>{q.data.map((m, i) => { const si = m.cambio >= 0, k = si ? t.bien : t.mal; return <View key={i} style={{ width: 96, gap: 7 }}><Carta carta={m.carta} ancho={96} /><View style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 9, height: 26, borderRadius: 13, backgroundColor: `${k}26` }}><Texto tipo="nota" color={k} estilo={{ fontFamily: 'Inter_700Bold' }}>{si ? '▲' : '▼'} {Math.abs(m.pct || 0).toLocaleString('es-ES', { maximumFractionDigits: 0 })} %</Texto></View><Texto tipo="nota" color="medio">{euros(m.ahora)}</Texto></View> })}</ScrollView></>
+}
+function TusSets() {
+  const nav = useNavigation(); const { sets } = usarSets('WEST'); const llevo = usarPorSet('WEST')
+  const L = sets.map((s) => [s, llevo(s)]).filter(([, n]) => n).sort((a, b) => b[1] / Math.max(1, totalDe(b[0])) - a[1] / Math.max(1, totalDe(a[0]))).slice(0, 10)
+  if (!L.length) return null
+  return <><Tramo titulo="Tus expansiones" onPress={() => nav.navigate('Secciones', { screen: 'Colección', params: { parte: { id: 'cartas' } } })} /><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingHorizontal: M }}>{L.map(([s, n]) => <CuadroDeSet key={s.id} s={s} n={n} ancho={168} abrir={() => nav.navigate('Expansion', { id: s.id, market: s.market, set: s })} />)}</ScrollView></>
+}
+function Ultimas() {
+  const nav = useNavigation(); const { data: lineas } = usarLineas()
+  const L = useMemo(() => [...(lineas || [])].sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || ''))).slice(0, 12), [lineas])
+  const q = useQuery({ queryKey: ['ultimas', L.map((l) => l.id).join()], enabled: L.length > 0, queryFn: () => cartasPorClaves(L) })
+  if (!q.data) return null
+  return <><Tramo titulo="Últimas añadidas" onPress={() => nav.navigate('MisCartas')} /><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: M }}>{L.map((l) => { const c = q.data.get(claveDeLineaEnMercado(l)); return c && <CartaConPrecio key={l.id} carta={c} ancho={84} debajo={haceCuanto(l.created_at).replace(/^hace /, '')} /> })}</ScrollView></>
 }
 export const CartaConPrecio = memo(function CartaConPrecio({ carta, precio, ancho, n, debajo, apagada }) {
   const nav = useNavigation()
@@ -86,94 +123,3 @@ export const CartaConPrecio = memo(function CartaConPrecio({ carta, precio, anch
     </Toque>
   )
 })
-// ── Cartas ──
-function Cartas() {
-  const p = usarParte('cartas')
-  const nav = useNavigation()
-  const t = usarTema()
-  const [mercadoDe, setMercado] = useState('WEST')
-  const { eras, isPending, isError, refetch } = usarSets(mercadoDe)
-  const mias = usarCuantas()
-  const { data: lineas } = usarLineas()
-  // Cuántas distintas tienes de cada expansión: el id de la carta lleva el de su set delante.
-  const porSet = useMemo(() => { const m = new Map(); for (const k of mias.keys()) { const [id, merc] = k.split('|'); if (merc !== mercadoDe) continue; const s = id.slice(0, id.lastIndexOf('-')).toLowerCase(); m.set(s, (m.get(s) || 0) + 1) } return m }, [lineas, mercadoDe])
-  const filas = useMemo(() => eras.flatMap((e) => [{ era: e.nombre, id: `era-${e.nombre}` }, ...e.sets]), [eras])
-  const cabeza = <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: M, paddingVertical: 8 }}><Ficha texto="Occidental" puesta={mercadoDe === 'WEST'} onPress={() => setMercado('WEST')} /><Ficha texto="Japonés" puesta={mercadoDe === 'JP'} onPress={() => setMercado('JP')} /></View>
-  if (isError && !eras.length) return <Fallo reintentar={refetch} />
-  return (
-    <FlashList {...p} data={filas} ListHeaderComponent={cabeza} ListEmptyComponent={isPending ? <Siluetas n={7} alto={74} /> : null} keyExtractor={(s) => s.id} getItemType={(s) => (s.era ? 'era' : 'set')} contentContainerStyle={{ paddingBottom: p.abajo }}
-      renderItem={({ item: s }) => s.era ? <Texto tipo="titulo" estilo={{ paddingHorizontal: M, marginTop: 22, marginBottom: 6 }}>{s.era}</Texto> : <FilaDeSet s={s} n={[...new Set([s.id.toLowerCase(), ...idsDeColeccion(s.id)])].reduce((a, id) => a + (porSet.get(id) || 0), 0)} abrir={() => nav.navigate('Expansion', { id: s.id, market: s.market, set: s })} t={t} />} />
-  )
-}
-const FilaDeSet = memo(function FilaDeSet({ s, n, abrir, t }) {
-  const [i, setI] = useState(0)
-  const logo = logosDe(s)[i]
-  const total = s.card_count_total || s.card_count_official || 0
-  return (
-    <Fila onPress={abrir} titulo={nombreSet(s)} debajo={`${s.tcg_online_code || s.id.toUpperCase()} · ${(s.release_date || '').slice(0, 4)} · ${n ? `${n}/` : ''}${total}`}
-      izquierda={<View style={{ width: 88, height: 46, alignItems: 'center', justifyContent: 'center' }}>{logo ? <Image source={logo} style={{ width: 88, height: 46 }} contentFit="contain" cachePolicy="memory-disk" onError={() => setI(i + 1)} recyclingKey={s.id} /> : <Texto tipo="fuerte" color="medio">{s.tcg_online_code || s.id}</Texto>}</View>}
-      derecha={n > 0 && <View style={{ width: 54, gap: 5, alignItems: 'flex-end' }}><Texto tipo="nota" color="medio">{Math.min(100, Math.round((n / Math.max(1, total)) * 100))} %</Texto><View style={{ width: 54, height: 5, borderRadius: 3, backgroundColor: t.cajaAlta }}><View style={{ width: `${Math.min(100, (n / Math.max(1, total)) * 100)}%`, height: 5, borderRadius: 3, backgroundColor: t.bien }} /></View></View>} />
-  )
-})
-// ── Cambios ──
-const VISTAS = [{ id: 'mercado', texto: 'Mercado', icono: 'store' }, { id: 'quiero', texto: 'Quiero', icono: 'heart' }, { id: 'doy', texto: 'Doy', icono: 'gift' }, { id: 'cruces', texto: 'Cruces', icono: 'arrowLeftRight' }]
-function Cambios() {
-  const [ver, setVer] = useState('mercado')
-  const deseos = usarDeseos()
-  const { data: lineas } = usarLineas()
-  const doy = useMemo(() => (lineas || []).filter((l) => l.cambio > 0), [lineas])
-  const V = { mercado: Mercado, quiero: Quiero, doy: Doy, cruces: Cruces }[ver]
-  return <View style={{ flex: 1 }}><PestanasArriba opciones={VISTAS.map((o) => ({ ...o, n: o.id === 'quiero' ? deseos.data?.length : o.id === 'doy' ? doy.length : 0 }))} elegida={ver} alElegir={setVer} /><V deseos={deseos.data} doy={doy} /></View>
-}
-function RejillaDeCartas({ parte, filas, vacio, cargando, reintentar, columnas = 3 }) {
-  const { width } = useWindowDimensions()
-  const w = (width - M * 2 - 10 * (columnas - 1)) / columnas
-  if (cargando) return <Siluetas n={5} alto={120} />
-  return <FlashList {...parte} data={filas} numColumns={columnas} keyExtractor={(x) => x.clave} refreshControl={reintentar && <RefreshControl refreshing={false} onRefresh={reintentar} />} contentContainerStyle={{ padding: M, paddingBottom: parte.abajo, paddingRight: M - 10 }} ListEmptyComponent={vacio} renderItem={({ item: x }) => <View style={{ paddingRight: 10, paddingBottom: 16 }}><CartaConPrecio carta={x.carta} precio={x.precio} n={x.n} ancho={w} debajo={x.debajo} /></View>} />
-}
-function Mercado() {
-  const p = usarParte('cambios')
-  const q = useQuery({ queryKey: ['mercado'], queryFn: () => mercado({ limite: 60 }) })
-  const ids = useMemo(() => (q.data || []).map((f) => ({ card_id: f.card_id, market: f.market || 'WEST' })), [q.data])
-  const cartas = useQuery({ queryKey: ['mercado-cartas', ids.map((x) => x.card_id).join()], enabled: ids.length > 0, queryFn: () => cartasPorClaves(ids) })
-  const filas = useMemo(() => (q.data || []).map((f) => ({ clave: `${f.card_id}|${f.market || 'WEST'}`, carta: cartas.data?.get(`${f.card_id}|${f.market || 'WEST'}`), debajo: `${f.personas || f.cuantos || f.ofertas || 1} ${(f.personas || f.cuantos || f.ofertas || 1) === 1 ? 'la da' : 'la dan'}` })).filter((x) => x.carta), [q.data, cartas.data])
-  if (q.isError) return <Fallo reintentar={q.refetch} />
-  return <RejillaDeCartas parte={p} filas={filas} cargando={q.isPending || (ids.length > 0 && cartas.isPending)} reintentar={q.refetch} vacio={<Vacio icono="store" titulo="Nadie da nada ahora" texto="Cuando alguien ponga una carta para cambiar, saldrá aquí." />} />
-}
-function DeMisCartas({ L, vacio }) {
-  const p = usarParte('cambios')
-  const cartas = useQuery({ queryKey: ['mias-cartas', L.map((x) => x.card_id).join()], enabled: L.length > 0, queryFn: () => cartasPorClaves(L) })
-  const filas = L.map((l) => ({ clave: String(l.id), carta: cartas.data?.get(claveDeLineaEnMercado(l)), n: l.cambio || 0 })).filter((x) => x.carta)
-  return <RejillaDeCartas parte={p} filas={filas} cargando={L.length > 0 && cartas.isPending} vacio={vacio} />
-}
-function Quiero({ deseos }) {
-  const yo = usarYo()
-  if (!yo) return <SinCuenta icono="heart" titulo="Lo que buscas" texto="Entra y apunta las cartas que quieres: te diremos quién las da." />
-  return <DeMisCartas L={deseos || []} vacio={<Vacio icono="heart" titulo="Aún no buscas ninguna" texto="En una carta, toca «Quiero» y saldrá aquí." />} />
-}
-function Doy({ doy }) {
-  const yo = usarYo()
-  if (!yo) return <SinCuenta icono="gift" titulo="Lo que das" texto="Entra y marca las cartas que te sobran." />
-  return <DeMisCartas L={doy} vacio={<Vacio icono="gift" titulo="Aún no das ninguna" texto="En una carta tuya, toca «Doy» y la verán los demás." />} />
-}
-function Cruces() {
-  const p = usarParte('cambios')
-  const nav = useNavigation()
-  const t = usarTema()
-  const yo = usarYo()
-  const q = useQuery({ queryKey: ['cruces', yo], enabled: Boolean(yo), queryFn: async () => cruzarPorPersona(...(await Promise.all([quienTiene(), quienBusca()]))) })
-  const todas = useMemo(() => (q.data || []).flatMap((x) => [...x.teDa, ...(x.leDas || x.busca || [])]).map((f) => ({ card_id: f.card_id, market: f.market || 'WEST' })), [q.data])
-  const cartas = useQuery({ queryKey: ['cruces-cartas', todas.map((x) => x.card_id).join()], enabled: todas.length > 0, queryFn: () => cartasPorClaves(todas) })
-  if (!yo) return <SinCuenta icono="arrowLeftRight" titulo="Con quién cambiar" texto="Entra y te diremos quién tiene lo que buscas y quiere lo que das." />
-  const mini = (L) => <View style={{ flexDirection: 'row' }}>{L.slice(0, 3).map((f, i) => <Carta key={i} carta={cartas.data?.get(`${f.card_id}|${f.market || 'WEST'}`)} ancho={48} estilo={{ marginLeft: i ? -20 : 0 }} />)}</View>
-  return <FlashList {...p} data={q.data || []} keyExtractor={(x) => String(x.user_id || x.id)} contentContainerStyle={{ paddingBottom: p.abajo }} refreshControl={<RefreshControl refreshing={false} onRefresh={q.refetch} />} ListEmptyComponent={q.isPending ? <Siluetas n={4} alto={110} /> : <Vacio icono="arrowLeftRight" titulo="Todavía nadie se cruza contigo" texto="Marca lo que buscas y lo que das, y aquí saldrá con quién cambiar." />}
-    renderItem={({ item: x }) => { const das = x.leDas || []; return <Toque hunde={0.985} onPress={() => nav.navigate('Persona', { username: x.username, id: x.user_id })} estilo={{ marginHorizontal: M, paddingVertical: 16, gap: 12, borderBottomWidth: 1, borderColor: t.raya }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><Avatar perfil={{ ...x, id: x.user_id }} tamano={40} /><View style={{ flex: 1 }}><Texto tipo="fuerte">{nombreDe(x)}</Texto><Texto tipo="chico" color="bien">{[x.teDa.length && `Te da ${x.teDa.length}`, das.length && `busca ${das.length} de las tuyas`].filter(Boolean).join(' · ')}</Texto></View><Icono nombre="chevronRight" tamano={20} color="tenue" /></View><View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>{mini(x.teDa)}<Icono nombre="arrowLeftRight" tamano={20} color="medio" />{mini(das)}</View></Toque> }} />
-}
-// ── Tiendas ──
-function Tiendas() {
-  const p = usarParte('tiendas')
-  const nav = useNavigation()
-  const q = useQuery({ queryKey: ['tiendas'], queryFn: async () => { const T = lanzar(await supabase.from('tiendas').select('user_id,ciudad,direccion').eq('de_pruebas', false)); if (!T.length) return []; const P = lanzar(await supabase.from('user_profiles').select('id,username,display_name,avatar_url').in('id', T.map((x) => x.user_id))); return T.map((x) => ({ ...x, perfil: P.find((y) => y.id === x.user_id) })).filter((x) => x.perfil) } })
-  if (q.isError) return <Fallo reintentar={q.refetch} />
-  return <FlashList {...p} data={q.data || []} keyExtractor={(x) => x.user_id} contentContainerStyle={{ paddingBottom: p.abajo }} ListEmptyComponent={q.isPending ? <Siluetas /> : <Vacio icono="store" titulo="Pronto, las primeras tiendas" texto="Aquí verás qué cartas tienen y a qué precio." />} renderItem={({ item: x }) => <Fila izquierda={<Avatar perfil={x.perfil} tamano={52} />} titulo={nombreDe(x.perfil)} debajo={[x.ciudad, x.direccion].filter(Boolean).join(' · ')} onPress={() => nav.navigate('Tienda', { id: x.user_id, perfil: x.perfil, tienda: x })} />} />
-}

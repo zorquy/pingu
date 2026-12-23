@@ -23,6 +23,7 @@ import { Boton, Fallo, Silueta, Vacio, deLaWeb } from '../piezas/base'
 import { COLOR_RETO } from './Aprender'
 import { CampoDeBuscar } from './Foro'
 import { usarBusqueda } from '../datos/buscar'
+import { diaLibre, otraLibre } from '../../../js/retos-libre.js'
 import { euros } from '../../../js/cardmarket.js'
 import { RETOS, xpDe } from '../../../js/retos-xp.js'
 import { POKEMON_POR_DEX } from '../../../js/torneos/sprites-pokemon.js'
@@ -43,16 +44,18 @@ export function usarRetosDeHoy() {
   } })
   return { hechos: q.data?.hechos || {}, racha: Number(q.data?.racha) || 0, releer: q.refetch }
 }
-async function jugar(juego, dia, jugada) {
-  const { data, error } = await supabase.rpc('retos_jugar', { p_juego: juego, p_dia: dia, p_libre: null, p_jugada: jugada, p_ficha: fichaDe(juego, dia)?.ficha || null })
+// Con `libre` es «otra»: una partida de más, sin XP ni racha, y las hay para repetir sin fin.
+async function jugar(juego, dia, jugada, libre) {
+  const cual = libre ? `${juego}-libre` : juego; if (libre) dia = diaLibre(libre)
+  const { data, error } = await supabase.rpc('retos_jugar', { p_juego: juego, p_dia: dia, p_libre: libre || null, p_jugada: jugada, p_ficha: fichaDe(cual, dia)?.ficha || null })
   if (error) throw new Error(String(error.message).replace(/^reto:\s*/, ''))
   const E = data.estado
-  try { localStorage.setItem(claveFicha(juego), JSON.stringify({ dia, ficha: data.ficha, hecho: E?.terminada ? { xp: data.guardado?.xp || 0 } : null })) } catch {}
-  if (E?.terminada && jugada) cliente.invalidateQueries({ queryKey: ['retos'] })
+  try { localStorage.setItem(claveFicha(cual), JSON.stringify({ dia, ficha: data.ficha, hecho: E?.terminada ? { xp: data.guardado?.xp || 0 } : null })) } catch {}
+  if (E?.terminada && jugada && !libre) cliente.invalidateQueries({ queryKey: ['retos'] })
   return data
 }
 export default function Reto({ route, navigation }) {
-  const { juego } = route.params
+  const { juego, libre } = route.params
   const r = RETOS.find((x) => x.juego === juego)
   const s = useSafeAreaInsets()
   const dia = useMemo(diaDeHoy, [])
@@ -60,16 +63,26 @@ export default function Reto({ route, navigation }) {
   const [fallo, setFallo] = useState(null)
   const [fin, setFin] = useState(false)
   const en = useRef(false)
-  const pub = useQuery({ queryKey: ['reto', juego, dia], staleTime: Infinity, queryFn: async () => { const x = await fetch(`/.netlify/functions/${FUNCION[juego]}`); if (!x.ok) throw new Error(x.status); return x.json() } })
-  const abrir = () => { setFallo(null); jugar(juego, dia, null).then((d) => { setP(d); if (d.estado.terminada) setFin(true) }).catch(setFallo) }
-  useEffect(abrir, [])
+  const tablero = { queryKey: ['reto', juego, libre || dia], staleTime: Infinity, queryFn: async () => { const x = await fetch(`/.netlify/functions/${FUNCION[juego]}${libre ? `?libre=${libre}` : ''}`); if (!x.ok) throw new Error(x.status); return x.json() } }
+  const pub = useQuery(tablero)
+  // El tablero lo crea su función la primera vez que se pide: el árbitro no lo conoce hasta
+  // entonces. En «otra» se espera siempre; en el del día, solo si el árbitro dice que no está.
+  const abrir = async () => {
+    setFallo(null)
+    try {
+      if (libre) await cliente.fetchQuery(tablero)
+      const d = await jugar(juego, dia, null, libre).catch(async () => { await cliente.fetchQuery(tablero); return jugar(juego, dia, null, libre) })
+      setP(d); if (d.estado.terminada) setFin(true)
+    } catch (e) { setFallo(e) }
+  }
+  useEffect(() => { abrir() }, [])
   useLayoutEffect(() => navigation.setOptions({ headerShown: false }), [])
   // Manda una jugada; `ver` son los milisegundos que se enseña el resultado antes de seguir.
   const mandar = async (jugada, ver = 900) => {
     if (en.current) return null
     en.current = true
     try {
-      const d = await jugar(juego, dia, jugada)
+      const d = await jugar(juego, dia, jugada, libre)
       const bien = d.eco?.bien === true || d.eco?.pareja === true || (Array.isArray(d.eco?.bien) && d.eco.bien.every(Boolean)) || d.eco?.det?.nombre?.estado === 'si'
       if (juego !== 'parejas' || d.eco?.pareja != null) vibrar(bien ? 'bien' : 'mal')
       const seguir = () => { setP(d); en.current = false; if (d.estado.terminada) setTimeout(() => setFin(true), juego === 'caro' || juego === 'expansion' ? 0 : 500) }
@@ -87,7 +100,7 @@ export default function Reto({ route, navigation }) {
         <Texto tipo="titulo" color="#fff" numberOfLines={1} estilo={{ flex: 1, textAlign: 'center' }}>{r.titulo}</Texto><View style={{ width: 44 }} />
       </View>
       <View style={{ flex: 1, paddingBottom: s.bottom + 12 }}>
-        {fallo || pub.isError ? <Claro><Fallo reintentar={() => { abrir(); pub.refetch() }} /></Claro> : !E || !pub.data ? <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Silueta alto={330} ancho={236} radio={16} /></View> : fin ? <Final juego={juego} p={p} pub={pub.data} navigation={navigation} /> : <Juego E={E} pub={pub.data} mandar={mandar} />}
+        {fallo || pub.isError ? <Claro><Fallo reintentar={() => { abrir(); pub.refetch() }} /></Claro> : !E || !pub.data ? <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Silueta alto={330} ancho={236} radio={16} /></View> : fin ? <Final juego={juego} libre={libre} p={p} pub={pub.data} navigation={navigation} /> : <Juego E={E} pub={pub.data} mandar={mandar} />}
       </View>
     </View></Seccion>
   )
@@ -201,7 +214,7 @@ function CartaDia({ E, pub, mandar }) {
 }
 const JUEGOS = { silueta: Silu, caro: Caro, ordena: Ordena, expansion: Expa, parejas: Parejas, carta: CartaDia }
 
-function Final({ juego, p, pub, navigation }) {
+function Final({ juego, libre, p, pub, navigation }) {
   const E = p.estado
   const { width } = useWindowDimensions()
   const { hechos } = usarRetosDeHoy()
@@ -219,8 +232,8 @@ function Final({ juego, p, pub, navigation }) {
     {c.data && <Animated.View entering={ZoomIn.springify().damping(14)}><Toque onPress={() => navigation.navigate('Carta', { id: c.data.id, market: 'WEST', carta: c.data })}><Carta carta={c.data} calidad="high" ancho={Math.min(230, width * 0.56)} /></Toque></Animated.View>}
     <Texto tipo="cifra" color="#fff" centro>{tira ? `${bien} de 5` : juego === 'silueta' ? nombreDex(E.buena) : juego === 'carta' ? (c.data?.name_es || c.data?.name || '') : juego === 'parejas' ? `${E.movimientos} movimientos` : gano ? '¡Bien!' : 'Otra vez será'}</Texto>
     {tira && <Puntos tira={tira} n={5} />}
-    <Texto color="#ffffffd9" centro>{tira ? (bien === 5 ? '¡Pleno!' : gano ? 'Muy bien.' : 'Mañana, más.') : gano ? (juego === 'parejas' ? '¡Todas las parejas!' : `A la ${['primera', 'segunda', 'tercera', 'cuarta', 'quinta', 'sexta'][intentos - 1] || 'última'}.`) : 'Mañana hay otro.'}</Texto>
-    <Animated.View entering={FadeIn.delay(300)} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 20, height: 48, borderRadius: 24, backgroundColor: '#ffffff26' }}><Icono nombre="zap" tamano={22} color="#fde047" /><Texto tipo="titulo" color="#fff">{yo ? `+${xp} XP` : `Con cuenta: +${xp} XP`}</Texto></Animated.View>
-    <View style={{ alignSelf: 'stretch', gap: 10, marginTop: 14 }}>{siguiente && <Blanco texto={`Siguiente: ${siguiente.titulo}`} icono={siguiente.icono} onPress={() => navigation.replace('Reto', { juego: siguiente.juego })} />}<Toque onPress={navigation.goBack} estilo={{ minHeight: 48, alignItems: 'center', justifyContent: 'center' }}><Texto tipo="boton" color="#fff">Volver</Texto></Toque></View>
+    <Texto color="#ffffffd9" centro>{tira ? (bien === 5 ? '¡Pleno!' : gano ? 'Muy bien.' : 'A la próxima.') : gano ? (juego === 'parejas' ? '¡Todas las parejas!' : `A la ${['primera', 'segunda', 'tercera', 'cuarta', 'quinta', 'sexta'][intentos - 1] || 'última'}.`) : 'Prueba con otra.'}</Texto>
+    <Animated.View entering={FadeIn.delay(300)} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 20, height: 48, borderRadius: 24, backgroundColor: '#ffffff26' }}><Icono nombre="zap" tamano={22} color="#fde047" /><Texto tipo="titulo" color="#fff">{libre ? 'Por gusto' : yo ? `+${xp} XP` : `Con cuenta: +${xp} XP`}</Texto></Animated.View>
+    <View style={{ alignSelf: 'stretch', gap: 10, marginTop: 14 }}>{siguiente && <Blanco texto={`Siguiente: ${siguiente.titulo}`} icono={siguiente.icono} onPress={() => navigation.replace('Reto', { juego: siguiente.juego })} />}<Blanco texto="Jugar otra" icono="refreshCw" onPress={() => navigation.replace('Reto', { juego, libre: otraLibre(libre) })} /><Toque onPress={navigation.goBack} estilo={{ minHeight: 48, alignItems: 'center', justifyContent: 'center' }}><Texto tipo="boton" color="#fff">Volver</Texto></Toque></View>
   </ScrollView>
 }

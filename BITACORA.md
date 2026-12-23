@@ -4,6 +4,23 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-23 (899) — PINGU-Claude (1662 — APK nativa 2: Colección entera, proponer y seguir un cambio, álbumes y Pokédex)
+
+**Hecho (solo en la app)**, el primer trozo del plan que aprobó PINGU. **Colección**: el Panel vuelve a tenerlo todo (el ojo,
+lo que se mueve, tus expansiones, lo último, estadísticas, tus colores, tus ilustradores, modo evento, imagen, informe en
+PDF, sacar y traer el CSV y los ajustes); Cartas, con Expansiones por eras, Pokédex, Álbumes y Productos; Cambios, con sus
+filtros y las pestañas de Cruces, «En curso» incluida. **Proponer un cambio**: las dos bandejas, la balanza, el dinero que
+cuadra y cómo os lo dais; y el trato, paso a paso, con el botón de lo que te toca. **Álbumes**: ver, ordenar, añadir y crear.
+**Tiendas** con escaparate de todas. **Próximos** con «Ya en tiendas» y «Avísame» de verdad; **Novedades** por días; los
+**retos** se repiten («Jugar otra»), sin XP. En **Tú**: logros, guardados, tu código QR e invitar. **APK nativa 2**.
+
+**También en la web, sin que se note**: leer el CSV de la colección salió de `importar.js` a `importar-analizar.js`, para que
+la app y la web usen el mismo.
+
+**Ficheros**: app-movil/, js/mi-coleccion/importar.js, js/mi-coleccion/importar-analizar.js (nuevo).
+
+**Pendiente**: subir de la 1611 a la 1662, tras ejecutar las SQL 1612 y 1613. Sigue la 1663 (Comunidad, Jugar y perfiles).
+
 ## 2026-12-23 (898) — PINGU-Claude (1661 — app: PokeDoc, nativa de verdad (React Native), sin ninguna página dentro)
 
 **Hecho**: la app, de nuevo y NATIVA (`app-movil/`, React Native). PINGU: «no quiero que sea web ni parte web». Dentro no hay

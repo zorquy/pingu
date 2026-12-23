@@ -9,3 +9,5 @@ export function Preferencias({ children }) {
   const v = useMemo(() => ({ modo, ponerModo: (m) => { setModo(m); Almacen.setItem('pd-modo', m).catch(() => {}) } }), [modo])
   return <Contexto.Provider value={v}>{children(modo)}</Contexto.Provider>
 }
+export const leerPreferencia = (k) => { try { return Almacen.getItemSync(`pd-${k}`) } catch { return null } }
+export const guardarPreferencia = (k, v) => { Almacen.setItem(`pd-${k}`, String(v)).catch(() => {}) }

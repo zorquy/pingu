@@ -55247,6 +55247,18 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1662 — APK nativa 2: Colección entera, proponer y seguir un cambio, álbumes y Pokédex
+
+- `datos/tratos.js` trae tus tratos con sus cartas, direcciones y cobros; `darPaso(oferta, accion)` llama a la función de la
+  base de cada botón. Qué toca y a quién lo dice `js/cambio-propuesta-puro.js`: la app no decide nada.
+- `pantallas/Trato.js` (`Proponer`, `Trato`), `Album.js`, `Vistas.js` (lo que abre el Panel) y `Tuyo.js` (lo de «Tú»). Al
+  proponer desde un cruce entra UNA copia de cada carta, aunque la tengas en dos idiomas.
+- **Un reto de más (`libre`) lo crea su función de Netlify la primera vez que se pide**: `retos_jugar` contesta «todavía no
+  hay reto para ese día» si se le pregunta antes. En la app se espera siempre al tablero; en el del día, solo si falla.
+- `piezas/pdf.js` escribe el PDF del informe a mano (texto y cajas con las letras que trae todo lector): sin librería, y
+  mil cartas son unos KB. `test-tanda-1662.mjs` comprueba que la tabla de posiciones cuadra.
+- `test-tanda-1662.mjs` carga sin página cada módulo de `js/` que usa la app: uno que toque `document` al cargarse la rompe.
+
 ## Tanda 1661 — app: PokeDoc, nativa de verdad (React Native), sin ninguna página dentro
 
 **Por qué otra app.** La de Capacitor abría la web guardada: por mucho que se vistiera, cada pantalla era un documento que se

@@ -1,22 +1,26 @@
 // Inicio: lo que vale lo tuyo, lo de hoy, las noticias y el foro. Y sus partes: Noticias,
 // Próximos (los sets que vienen) y Novedades.
-import { useMemo } from 'react'
+import { Desplegable, FilaDeFiltros } from '../piezas/Desplegable'
+import { anchoDe } from '../piezas/bloques'
+import { CATALOGOS, CuadroDeSet } from './Cartas'
+import { useMemo, useState } from 'react'
 import { RefreshControl, ScrollView, View, useWindowDimensions } from 'react-native'
 import { FlashList } from '@shopify/flash-list'
 import { Image } from 'expo-image'
 import { LinearGradient } from 'expo-linear-gradient'
 import { useNavigation } from '@react-navigation/native'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { avisar } from '../base/avisar'
 import { BotonDeCabecera, SeccionDePartes, usarParte } from '../navegacion'
 import { M, usarAcento, usarTema } from '../base/tema'
 import { usarSesion, usarYo } from '../base/sesion'
 import { supabase } from '../base/supabase'
 import { lanzar } from '../base/datos'
 import { Texto } from '../piezas/Texto'
-import { Toque } from '../piezas/Toque'
+import { Toque, vibrar } from '../piezas/Toque'
 import { Icono } from '../piezas/Icono'
 import { Grafica } from '../piezas/Grafica'
-import { Boton, Fallo, Fila, Silueta, Siluetas, Tramo, Vacio, nombreDe } from '../piezas/base'
+import { Boton, Fallo, Ficha, Fila, Silueta, Siluetas, Tramo, Vacio, nombreDe } from '../piezas/base'
 import { cambioDesde, usarValor } from '../datos/coleccion'
 import { usarNoLeidos } from '../datos/avisos'
 import { abrirEnlace } from '../enlaces'
@@ -39,7 +43,7 @@ function Campana() { const nav = useNavigation(); const yo = usarYo(); const { a
 const COLUMNAS = 'id, slug, title, description, published_at, cover_image, kind'
 export const pedirNoticias = async (n = 30) => lanzar(await supabase.from('guides').select(COLUMNAS).eq('kind', 'news').not('published_at', 'is', null).order('published_at', { ascending: false }).limit(n))
 const usarNoticias = () => useQuery({ queryKey: ['noticias'], queryFn: () => pedirNoticias() })
-export const usarProximos = () => useQuery({ queryKey: ['proximos'], staleTime: 36e5, queryFn: async () => lanzar(await supabase.from('tcg_sets').select('id,name,name_en,release_date,logo_tcggo,logo_scrydex,oculto,tcggo_id,card_count_total').eq('market', 'WEST').neq('serie_id', 'tcgp').gte('release_date', new Date().toISOString().slice(0, 10)).order('release_date').limit(12)).filter((s) => (!s.oculto || s.tcggo_id) && s.release_date) })
+export const usarProximos = (mercado = 'WEST') => useQuery({ queryKey: ['proximos', mercado], staleTime: 36e5, queryFn: async () => lanzar(await supabase.from('tcg_sets').select('id,name,name_en,release_date,logo_tcggo,logo_scrydex,oculto,tcggo_id,card_count_total').eq('market', mercado).neq('serie_id', 'tcgp').gte('release_date', new Date().toISOString().slice(0, 10)).order('release_date').limit(12)).filter((s) => (!s.oculto || s.tcggo_id) && s.release_date) })
 export const pedirForo = async (n = 6) => {
   const salas = lanzar(await supabase.from('forum_boards').select('id, name, slug, is_hidden')).filter((f) => !f.is_hidden)
   const temas = lanzar(await supabase.from('forum_threads').select('id, title, prefix, post_count, last_post_at, author_id, last_post_author_id, board_id, de_pokedoc').in('board_id', salas.map((f) => f.id)).order('last_post_at', { ascending: false }).limit(n))
@@ -127,35 +131,52 @@ function Noticias() {
     ListEmptyComponent={q.isPending ? <Siluetas /> : null}
     renderItem={({ item: n }) => <Fila lineas={2} titulo={n.title} debajo={haceCuanto(n.published_at)} onPress={() => nav.navigate('Guia', { slug: n.slug, titulo: n.title, portada: n.cover_image })} izquierda={<Image source={n.cover_image} style={{ width: 96, height: 64, borderRadius: 13, backgroundColor: t.caja }} contentFit="cover" cachePolicy="memory-disk" recyclingKey={n.id} />} />} />
 }
+const usarSalidos = (mercado) => useQuery({ queryKey: ['salidos', mercado], staleTime: 36e5, queryFn: async () => lanzar(await supabase.from('tcg_sets').select('id,name,name_en,market,release_date,logo_path,logo_tcggo,logo_scrydex,oculto,tcggo_id,card_count_total,card_count_official,serie_id,tcg_online_code').eq('market', mercado).neq('serie_id', 'tcgp').lt('release_date', new Date().toISOString().slice(0, 10)).order('release_date', { ascending: false }).limit(260)).filter((s) => !s.oculto && s.release_date) })
 function Proximos() {
   const p = usarParte('proximos')
-  const t = usarTema()
-  const a = usarAcento()
-  const nav = useNavigation()
-  const q = usarProximos()
+  const t = usarTema(); const a = usarAcento(); const nav = useNavigation(); const { width } = useWindowDimensions()
+  const [mercado, setMercado] = useState('WEST'); const yo = usarYo(); const qc = useQueryClient()
+  const q = usarProximos(mercado); const ya = usarSalidos(mercado)
   const [s, ...L] = q.data || []
-  return (
-    <ScrollView {...p} contentContainerStyle={{ paddingBottom: p.abajo }}>
-      {!s && (q.isPending ? <Siluetas /> : q.isError ? <Fallo reintentar={q.refetch} /> : <Vacio icono="calendar" titulo="Nada con fecha" texto="En cuanto Pokémon anuncie el próximo, saldrá aquí." />)}
-      {s && <View style={{ alignItems: 'center', paddingHorizontal: M, paddingTop: 20, gap: 14 }}>
-        {(s.logo_scrydex || s.logo_tcggo) ? <Image source={s.logo_scrydex || s.logo_tcggo} style={{ width: '82%', height: 130 }} contentFit="contain" /> : <Texto tipo="grande">{s.name}</Texto>}
-        <Texto color="medio">Sale el {new Date(`${s.release_date}T12:00`).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })}</Texto>
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}><Texto tipo="cifra" color={a.color} estilo={{ fontSize: 64, lineHeight: 70 }}>{faltan(s.release_date)}</Texto><Texto tipo="titulo">{faltan(s.release_date) === 1 ? 'día' : 'días'}</Texto></View>
-      </View>}
-      {L.length > 0 && <Tramo titulo="Después" />}
-      {L.map((x) => <Fila key={x.id} titulo={x.name} debajo={cortaFecha(x.release_date)} izquierda={<View style={{ width: 88, height: 46, alignItems: 'center', justifyContent: 'center' }}>{(x.logo_scrydex || x.logo_tcggo) ? <Image source={x.logo_scrydex || x.logo_tcggo} style={{ width: 88, height: 46 }} contentFit="contain" /> : <Icono nombre="cards" color="tenue" />}</View>} derecha={<Texto tipo="chico" color="medio">{faltan(x.release_date)} días</Texto>} />)}
-    </ScrollView>
-  )
+  const w = anchoDe(width, 2, 12)
+  const avisos = useQuery({ queryKey: ['avisos-de-sets', yo], enabled: Boolean(yo), queryFn: async () => lanzar(await supabase.from('user_release_alerts').select('clave, market').eq('user_id', yo)).map((x) => `${x.clave}|${x.market}`) })
+  const aviso = Boolean(s && avisos.data?.includes(`${s.id}|${mercado}`))
+  const setAviso = async (v) => { if (!yo) return nav.navigate('Entrar'); const k = ['avisos-de-sets', yo], una = `${s.id}|${mercado}`, antes = qc.getQueryData(k); vibrar(v ? 'bien' : 'toque'); qc.setQueryData(k, (L = []) => (v ? [...L, una] : L.filter((x) => x !== una))); const T = supabase.from('user_release_alerts'); const { error } = await (v ? T.upsert({ user_id: yo, clave: String(s.id), market: mercado, nombre: s.name, semana: true, dia: true, preventa: false }, { onConflict: 'user_id,clave,market' }) : T.delete().eq('user_id', yo).eq('clave', String(s.id)).eq('market', mercado)); if (error) { qc.setQueryData(k, antes); avisar('No se ha podido guardar', 'error') } }
+  const abrir = (x) => nav.navigate('Expansion', { id: x.id, market: mercado, set: { ...x, market: mercado } })
+  const filas = useMemo(() => { const m = new Map(); for (const x of ya.data || []) { const k = x.release_date.slice(0, 4); if (!m.has(k)) m.set(k, []); m.get(k).push(x) } return [...m].flatMap(([k, E]) => [{ id: k, anio: k, n: E.length }, ...E.reduce((o, x, i) => { if (i % 2) o.at(-1).par.push(x); else o.push({ id: x.id, par: [x] }); return o }, [])]) }, [ya.data])
+  const d = s && new Date(`${s.release_date}T00:00`) - Date.now()
+  const cuenta = s && [[Math.max(0, Math.floor(d / 864e5)), 'días'], [Math.max(0, Math.floor((d % 864e5) / 36e5)), 'horas'], [Math.max(0, Math.floor((d % 36e5) / 6e4)), 'min']]
+  const logo = s && (s.logo_scrydex || s.logo_tcggo)
+  return <FlashList {...p} data={filas} keyExtractor={(x) => x.id} getItemType={(x) => (x.anio ? 'a' : 'p')} contentContainerStyle={{ paddingBottom: p.abajo }}
+    ListHeaderComponent={<View><FilaDeFiltros><Desplegable titulo="Catálogo" neutra opciones={CATALOGOS} elegida={mercado} alElegir={setMercado} /></FilaDeFiltros>
+      {s ? <View style={{ marginHorizontal: M, borderRadius: 28, overflow: 'hidden', backgroundColor: t.caja, alignItems: 'center', padding: 20, gap: 14 }}>
+        {logo && <Image source={logo} blurRadius={30} style={{ position: 'absolute', left: -80, right: -80, top: -60, height: 330, opacity: 0.42 }} contentFit="cover" />}
+        <Texto tipo="chico" color="medio" estilo={{ fontFamily: 'Inter_600SemiBold' }}>Sale el {new Date(`${s.release_date}T12:00`).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })}</Texto>
+        {logo ? <Image source={logo} style={{ width: '86%', height: 118 }} contentFit="contain" /> : <Texto tipo="grande" centro>{s.name}</Texto>}
+        <View style={{ flexDirection: 'row', gap: 8 }}>{cuenta.map(([n, x]) => <View key={x} style={{ width: 80, height: 74, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: t.oscuro ? 'rgba(8,16,24,.62)' : 'rgba(255,255,255,.8)' }}><Texto tipo="grande" estilo={{ fontVariant: ['tabular-nums'] }}>{n}</Texto><Texto tipo="nota" color="medio">{x}</Texto></View>)}</View>
+        <Boton texto={aviso ? 'Te avisaremos' : 'Avísame cuando salga'} icono={aviso ? 'check' : 'bell'} suave={aviso} ancho onPress={() => setAviso(!aviso)} />
+      </View> : q.isPending ? <Siluetas n={1} alto={300} /> : null}
+      {L.map((x) => <Fila key={x.id} titulo={x.name} debajo={cortaFecha(x.release_date)} izquierda={<View style={{ width: 88, height: 46, alignItems: 'center', justifyContent: 'center' }}>{(x.logo_scrydex || x.logo_tcggo) ? <Image source={x.logo_scrydex || x.logo_tcggo} style={{ width: 88, height: 46 }} contentFit="contain" /> : <Icono nombre="calendar" tamano={26} color="medio" />}</View>} derecha={<Texto tipo="chico" color="medio">{faltan(x.release_date)} días</Texto>} />)}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: M, marginTop: 28 }}><Icono nombre="store" tamano={22} color={a.color} /><Texto tipo="titulo" estilo={{ flex: 1 }}>Ya en tiendas</Texto><Texto tipo="chico" color="medio">{ya.data?.length || ''}</Texto></View></View>}
+    ListEmptyComponent={ya.isPending ? <Siluetas n={4} alto={130} /> : null}
+    renderItem={({ item: x }) => x.anio ? <Texto tipo="fuerte" color="medio" estilo={{ paddingHorizontal: M, paddingTop: 16, paddingBottom: 10 }}>{x.anio}</Texto> : <View style={{ flexDirection: 'row', gap: 12, paddingHorizontal: M, paddingBottom: 12 }}>{x.par.map((y) => <CuadroDeSet key={y.id} s={{ ...y, market: mercado }} n={0} ancho={w} fecha={cortaFecha(y.release_date)} abrir={() => abrir(y)} />)}</View>} />
 }
 const DE_TIPO = { nuevo: ['sparkles', '#7cbae4', 'Nuevo'], mejora: ['trendingUp', '#34d399', 'Mejora'], arreglo: ['check', '#f0a940', 'Arreglo'] }
+// De qué parte es cada cambio: su dibujo y su color, los de esa sección.
+const DE_AREA = [[/coleccion|carta|panel|album|deseo|cambio|escaner/, ['cards', '#e4b44a']], [/foro|usuario|mensaj|event|creador|perfil/, ['messageSquare', '#f16da4']], [/torneo|mazo|partida|meta|jugar/, ['trophy', '#9d7bf5']], [/guia|curso|aprend|reto|parejas|glosario|silueta/, ['bookOpen', '#34b67f']], [/tienda/, ['store', '#58b7c9']]]
+const areaDe = (x) => DE_AREA.find(([r]) => r.test(`${x.enlace || ''} ${x.titulo || ''}`.toLowerCase()))?.[1] || ['home', '#7cbae4']
 function Novedades() {
-  const p = usarParte('novedades')
-  const nav = useNavigation()
+  const p = usarParte('novedades'); const nav = useNavigation(); const t = usarTema()
+  const [tipo, setTipo] = useState('')
   const q = useQuery({ queryKey: ['novedades'], staleTime: 36e5, queryFn: () => fetch('/novedades.json').then((r) => r.json()) })
-  const L = useMemo(() => { const m = new Map(); for (const e of (q.data?.entradas || []).slice(0, 80)) { const k = e.fecha || e.dia || ''; if (!m.has(k)) m.set(k, []); m.get(k).push(e) } return [...m].flatMap(([d, E]) => [{ dia: d }, ...E]) }, [q.data])
+  const E = useMemo(() => (q.data?.entradas || []).filter((e) => !tipo || e.tipo === tipo), [q.data, tipo])
+  const grandes = useMemo(() => (q.data?.entradas || []).filter((e) => e.tipo === 'nuevo').slice(0, 6), [q.data])
+  const L = useMemo(() => { const m = new Map(); for (const e of E.slice(0, 120)) { const k = e.fecha || ''; if (!m.has(k)) m.set(k, []); m.get(k).push(e) } return [...m].map(([dia, x]) => ({ dia, x })) }, [E])
   if (q.isError && !q.data) return <Fallo reintentar={q.refetch} />
-  return <FlashList {...p} data={L} keyExtractor={(x, i) => String(i)} getItemType={(x) => (x.titulo || x.texto ? 'e' : 'd')} contentContainerStyle={{ paddingBottom: p.abajo }} ListEmptyComponent={q.isPending ? <Siluetas /> : null}
-    renderItem={({ item: x }) => (x.titulo || x.texto) ? <Fila titulo={x.titulo || x.texto} lineas={2} debajo={(DE_TIPO[x.tipo] || DE_TIPO.nuevo)[2]} izquierda={<View style={{ width: 42, height: 42, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: `${(DE_TIPO[x.tipo] || DE_TIPO.nuevo)[1]}2a` }}><Icono nombre={(DE_TIPO[x.tipo] || DE_TIPO.nuevo)[0]} tamano={21} color={(DE_TIPO[x.tipo] || DE_TIPO.nuevo)[1]} /></View>} onPress={x.enlace ? () => abrirEnlace(nav, x.enlace) : undefined} /> : <Texto tipo="titulo" estilo={{ paddingHorizontal: M, marginTop: 22, marginBottom: 2 }}>{x.dia ? new Date(`${x.dia}T12:00`).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, (l) => l.toUpperCase()) : ''}</Texto>} />
+  return <FlashList {...p} data={L} keyExtractor={(x) => x.dia} contentContainerStyle={{ paddingBottom: p.abajo }} ListEmptyComponent={q.isPending ? <Siluetas /> : null}
+    ListHeaderComponent={<><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingHorizontal: M, paddingTop: 8 }}>{grandes.map((x, i) => { const [ic, c] = areaDe(x); return <Toque key={i} onPress={() => x.enlace && abrirEnlace(nav, x.enlace)} estilo={{ width: 236, height: 158, borderRadius: 26, padding: 18, overflow: 'hidden', justifyContent: 'space-between' }}><LinearGradient colors={[c, `${c}66`]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: 'absolute', inset: 0, backgroundColor: '#0b1219' }} /><View style={{ position: 'absolute', right: -18, bottom: -18, opacity: 0.28 }}><Icono nombre={ic} tamano={132} color="#fff" /></View><View style={{ alignSelf: 'flex-start', paddingHorizontal: 12, height: 28, borderRadius: 14, justifyContent: 'center', backgroundColor: 'rgba(8,16,24,.72)' }}><Texto tipo="nota" color="#fff" estilo={{ fontFamily: 'Inter_700Bold' }}>Nuevo</Texto></View><Texto tipo="titulo" color="#fff" numberOfLines={3}>{x.titulo || x.texto}</Texto></Toque> })}</ScrollView>
+      <FilaDeFiltros>{[['', 'Todo', 'layoutGrid'], ['nuevo', 'Nuevo', 'sparkles'], ['mejora', 'Mejoras', 'trendingUp'], ['arreglo', 'Arreglos', 'check']].map(([k, x, i]) => <Ficha key={k} texto={x} icono={i} puesta={tipo === k} onPress={() => setTipo(k)} />)}</FilaDeFiltros></>}
+    renderItem={({ item: { dia, x } }) => <View style={{ marginBottom: 16 }}><Texto tipo="fuerte" color="medio" estilo={{ paddingHorizontal: M, paddingBottom: 8 }}>{new Date(`${dia}T12:00`).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}</Texto><View style={{ marginHorizontal: M, borderRadius: 22, overflow: 'hidden', backgroundColor: t.caja }}>{x.map((y, i) => { const [ic, c] = areaDe(y); return <Toque key={i} hunde={0.985} onPress={() => y.enlace && abrirEnlace(nav, y.enlace)} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 13, padding: 13, borderTopWidth: i ? 1 : 0, borderColor: t.raya }}><View style={{ width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: `${c}2b` }}><Icono nombre={ic} tamano={21} color={c} /></View><Texto tipo="fuerte" numberOfLines={2} estilo={{ flex: 1 }}>{y.titulo || y.texto}</Texto><Icono nombre={(DE_TIPO[y.tipo] || DE_TIPO.nuevo)[0]} tamano={18} color={(DE_TIPO[y.tipo] || DE_TIPO.nuevo)[1]} /></Toque> })}</View></View>} />
 }
 
 // Los retos, lo primero mientras quede alguno: un anillo con los seis.

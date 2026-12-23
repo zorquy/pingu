@@ -21,6 +21,8 @@ import { Html } from '../piezas/Html'
 import { Hoja } from '../piezas/Hoja'
 import { Pokemon } from '../piezas/Pokemon'
 import { Avatar, Boton, Fallo, Fila, Siluetas, nombreDe } from '../piezas/base'
+import { useNavigation } from '@react-navigation/native'
+import { cambiarGuardada, leerPrivado } from '../../../js/perfil-privado.js'
 import { COLOR_TEMA, esCurso, usarGuias, usarProgreso } from './Aprender'
 import { markGuideRead } from '../../../js/gamification.js'
 
@@ -73,10 +75,18 @@ export default function Guia({ route, navigation }) {
           {seccion === 'Aprender' && yo && <Boton suave={Boolean(leida)} desactivado={Boolean(leida)} icono="check" texto={leida ? 'Ya la has leído' : 'La he leído'} onPress={marcar} />}
         </View>}
       </Animated.ScrollView>
-      <View style={{ position: 'absolute', top: 0, left: 0, right: 0 }}><Animated.View style={[{ position: 'absolute', inset: 0, backgroundColor: t.fondo, borderBottomWidth: 1, borderColor: t.raya }, fondo]} /><View style={{ flexDirection: 'row', paddingTop: s.top + 6, paddingBottom: 6, paddingHorizontal: 10, gap: 8 }}><Redondo icono="arrowLeft" nombre="Volver" onPress={navigation.goBack} /><View style={{ flex: 1 }} />{indice.length > 1 && <Redondo icono="listOrdered" nombre="Índice" onPress={() => setHoja(true)} />}<Redondo icono="share" nombre="Compartir" onPress={() => Share.share({ message: `${g.title}\n${WEB}/${seccion === 'Inicio' ? 'noticias' : 'guia'}/${slug}` })} /></View><Barrita estilo={barra} /></View>
+      <View style={{ position: 'absolute', top: 0, left: 0, right: 0 }}><Animated.View style={[{ position: 'absolute', inset: 0, backgroundColor: t.fondo, borderBottomWidth: 1, borderColor: t.raya }, fondo]} /><View style={{ flexDirection: 'row', paddingTop: s.top + 6, paddingBottom: 6, paddingHorizontal: 10, gap: 8 }}><Redondo icono="arrowLeft" nombre="Volver" onPress={navigation.goBack} /><View style={{ flex: 1 }} />{indice.length > 1 && <Redondo icono="listOrdered" nombre="Índice" onPress={() => setHoja(true)} />}<Guardar id={g.id} /><Redondo icono="share" nombre="Compartir" onPress={() => Share.share({ message: `${g.title}\n${WEB}/${seccion === 'Inicio' ? 'noticias' : 'guia'}/${slug}` })} /></View><Barrita estilo={barra} /></View>
       <Hoja abierta={hoja} alCerrar={() => setHoja(false)} titulo="En esta guía">{indice.map(({ n }) => <Fila key={textoDe(n)} titulo={textoDe(n)} lineas={2} onPress={() => { setHoja(false); setTimeout(() => lista.current?.scrollTo({ y: base.current + (sitios.current.get(n) || 0) - s.top - 64, animated: true }), 160) }} />)}</Hoja>
     </View></Seccion>
   )
 }
 function Barrita({ estilo }) { const a = usarAcento(); return <Animated.View style={[{ height: 3, transformOrigin: 'left', backgroundColor: a.color }, estilo]} /> }
 export function Redondo({ icono, nombre, onPress, color = '#fff', fondo = 'rgba(10,20,30,.62)' }) { return <Toque accessibilityLabel={nombre} hunde={0.88} onPress={onPress} estilo={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: fondo }}><Icono nombre={icono} tamano={22} color={color} /></Toque> }
+
+// Guardar para luego: se marca al tocar y se deshace si no llega.
+function Guardar({ id }) {
+  const yo = usarYo(); const qc = useQueryClient(); const nav = useNavigation(); const k = ['guardadas', yo]
+  const si = useQuery({ queryKey: k, enabled: Boolean(yo), queryFn: async () => (await leerPrivado(supabase, yo)).saved_guides }).data?.includes(id)
+  const poner = async () => { if (!yo) return nav.navigate('Entrar'); const antes = qc.getQueryData(k); vibrar(si ? 'toque' : 'bien'); qc.setQueryData(k, (L = []) => (si ? L.filter((x) => x !== id) : [...L, id])); const { error } = await cambiarGuardada(supabase, yo, id, !si); if (error) { qc.setQueryData(k, antes); avisar('No se ha podido guardar', 'error') } else qc.invalidateQueries({ queryKey: ['guardadas-lista'] }) }
+  return <Redondo icono="bookmark" nombre={si ? 'Quitar de guardados' : 'Guardar'} color={si ? '#f5c542' : '#fff'} onPress={poner} />
+}

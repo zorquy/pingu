@@ -3,10 +3,12 @@ import { useMemo } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import * as D from '../../../js/mi-coleccion/datos.js'
 import { setsDelCatalogo, olvidarSets } from '../../../js/sets-catalogo.js'
-import { eraDeSet, esDelTCG, idsDeColeccion, nombreDeSet, plegarHermanos } from '../../../js/catalogo-series.js'
+import { esDelTCG, idsDeColeccion, nombreDeSet, plegarHermanos } from '../../../js/catalogo-series.js'
 import { urlDeLogo } from '../../../js/carta-ruta.js'
 import { valorDe, valorDeLinea } from '../../../js/cardmarket.js'
 import { anadirDeseo, borrarDeseo, deseosDe } from '../../../js/mi-coleccion/cambios.js'
+import { erasDeEstanteria } from '../../../js/mi-coleccion/estanteria.js'
+import { supabase } from '../base/supabase'
 import { avisar } from '../base/avisar'
 import { usarYo } from '../base/sesion'
 
@@ -15,11 +17,9 @@ export const logosDe = (s) => [s.market === 'WEST' ? s.logo_scrydex : s.logo_tcg
 export function usarSets(mercado = 'WEST') {
   const q = useQuery({ queryKey: ['sets', mercado], staleTime: 6 * HORA, queryFn: () => { olvidarSets(); return setsDelCatalogo(mercado) } })
   const sets = useMemo(() => plegarHermanos((q.data || []).filter(esDelTCG).map((s) => ({ ...s }))), [q.data])
-  const eras = useMemo(() => {
-    const m = new Map()
-    for (const s of sets) { const e = eraDeSet(s) || 'Otras'; if (!m.has(e)) m.set(e, []); m.get(e).push(s) }
-    return [...m].map(([nombre, L]) => ({ nombre, sets: L })).sort((a, b) => (a.nombre === 'Otras') - (b.nombre === 'Otras'))
-  }, [sets])
+  // Las eras y su orden, los mismos que en la web (con lo que se coloca a mano en /admin).
+  const aMano = useQuery({ queryKey: ['eras', mercado], staleTime: 6 * HORA, queryFn: async () => { const { data } = await supabase.from('tcg_eras').select('id,nombre,orden,grupo').eq('market', mercado); return data || [] } })
+  const eras = useMemo(() => erasDeEstanteria(sets, new Map((aMano.data || []).map((e) => [e.id, e]))), [sets, aMano.data])
   return { ...q, sets, eras }
 }
 export const nombreSet = nombreDeSet
