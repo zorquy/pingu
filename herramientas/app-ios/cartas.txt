@@ -1,0 +1,6 @@
+sv08.5-161 https://assets.tcgdex.net/en/sv/sv08.5/161/high.jpg 7 5A4636
+sv08-238 https://assets.tcgdex.net/es/sv/sv08/238/high.jpg -9 2B2F33
+base1-4 https://assets.tcgdex.net/en/base/base1/4/high.jpg 4 6E6A62
+swsh11-186 https://assets.tcgdex.net/es/swsh/swsh11/186/high.jpg -12 203A2C
+ex9-31 https://assets.tcgdex.net/en/ex/ex9/31/high.jpg 3 8A8A8A
+neo1-9 https://assets.tcgdex.net/en/neo/neo1/9/high.jpg 178 5A4636

@@ -15,6 +15,11 @@ N=2; while read -r nombre ruta espera; do [ -z "$nombre" ] && continue
   curl -s -G --data-urlencode "r=$ruta" http://127.0.0.1:8899/abre > /dev/null; sleep "${espera:-6}"; foto "$(printf %02d $N)-$nombre"; N=$((N+1))
   xcrun simctl spawn "$UD" launchctl list | grep -q "$B" || { echo "SE HA CERRADO en $nombre"; xcrun simctl launch "$UD" $B; sleep 8; }
 done < "$AQUI/pantallas.txt"
+# El escáner, con cartas giradas sobre una mesa. El id esperado va en el nombre.
+mkdir -p /tmp/cartas; while read -r id url giro mesa; do [ -z "$id" ] && continue
+  curl -fsS -o /tmp/c.img "$url" && sips -s format jpeg --rotate "$giro" --padColor "$mesa" /tmp/c.img --out /tmp/c1.jpg > /dev/null && sips --padToHeightWidth 1250 940 --padColor "$mesa" /tmp/c1.jpg --out "/tmp/cartas/$id.jpg" > /dev/null || { echo "sin foto $id"; continue; }
+  curl -s -G --data-urlencode "r=escaner:$id.jpg" http://127.0.0.1:8899/abre > /dev/null; sleep 5
+done < "$AQUI/cartas.txt"
 # Y tocándola: Maestro (hace falta Java, que el Mac de GitHub ya trae). Si no se puede, quedan las fotos de arriba.
 if curl -fsSL "https://get.maestro.mobile.dev" | bash > /tmp/maestro.log 2>&1; then
   export PATH="$PATH:$HOME/.maestro/bin" MAESTRO_CLI_NO_ANALYTICS=1 MAESTRO_DRIVER_STARTUP_TIMEOUT=240000 JAVA_HOME=${JAVA_HOME:-$(/usr/libexec/java_home -v 17+ 2>/dev/null)}
@@ -22,5 +27,12 @@ if curl -fsSL "https://get.maestro.mobile.dev" | bash > /tmp/maestro.log 2>&1; t
   find ~/.maestro/tests -name 't[0-9]*.png' -exec cp {} /tmp/rec/ \; 2>/dev/null
   for f in /tmp/rec/*.png; do [ -f "$f" ] && sips -s format jpeg -s formatOptions 80 --resampleWidth 603 "$f" --out "$SAL/$(basename "$f" .png).jpg" > /dev/null; done
 else tail -5 /tmp/maestro.log; fi
+# La misma app con una cuenta de tienda.
+curl -s "http://127.0.0.1:8899/modo?m=tienda" > /dev/null; xcrun simctl terminate "$UD" $B; xcrun simctl launch "$UD" $B > /dev/null; sleep 14; foto u00-tienda
+xcrun simctl terminate "$UD" $B; xcrun simctl launch "$UD" $B > /dev/null; sleep 9; foto u01-panel
+while read -r nombre ruta espera; do [ -z "$nombre" ] && continue
+  curl -s -G --data-urlencode "r=$ruta" http://127.0.0.1:8899/abre > /dev/null; sleep "${espera:-5}"; foto "u-$nombre"
+  xcrun simctl spawn "$UD" launchctl list | grep -q "$B" || { echo "SE HA CERRADO en $nombre"; xcrun simctl launch "$UD" $B; sleep 8; }
+done < "$AQUI/pantallas-tienda.txt"
 xcrun simctl spawn "$UD" log show --last 12m --style compact --predicate 'process == "PokeDoc" AND (subsystem CONTAINS "react" OR messageType >= 16 OR eventMessage CONTAINS "LLAVERO")' 2>/dev/null | cut -c1-400 | tail -300 > "$SAL/app.log"
 cp ~/Library/Logs/DiagnosticReports/PokeDoc* "$SAL/" 2>/dev/null; ls "$SAL"

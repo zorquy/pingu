@@ -1,7 +1,10 @@
 // La base para mirar la app de iPhone en el simulador: lo privado, inventado (datos.mjs); lo público, de la base
 // real, leído como un visitante. Nada que escriba sale de aquí.
 import http from 'node:http'
-import { PRIVADO, SESION, RPC } from './datos.mjs'
+import fs from 'node:fs'
+import * as DE_PERSONA from './datos.mjs'
+import * as DE_TIENDA from '../app-movil/tienda-datos.mjs'
+let { PRIVADO, SESION, RPC } = DE_PERSONA
 const REAL = 'https://zqamujmfavwrsqlgbead.supabase.co'
 let ruta = ''
 http.createServer(async (q, r) => {
@@ -12,6 +15,9 @@ http.createServer(async (q, r) => {
     if (u.pathname === '/abre') { ruta = u.searchParams.get('r'); return json({}) }
     if (u.pathname === '/anota') { console.log('REG>', u.searchParams.get('t')); return json({}) }
     if (u.pathname === '/ruta') { const x = ruta; ruta = ''; r.writeHead(200, { 'content-type': 'text/plain' }); return r.end(x) }
+    // /modo?m=tienda: la misma cuenta pasa a ser una tienda (1677).
+    if (u.pathname === '/modo') { ({ PRIVADO, SESION, RPC } = u.searchParams.get('m') === 'tienda' ? DE_TIENDA : DE_PERSONA); return json({}) }
+    if (u.pathname.startsWith('/cartas/')) { const f = '/tmp/cartas/' + u.pathname.slice(8).replace(/[^\w.-]/g, ''); r.writeHead(200, { 'content-type': 'image/jpeg' }); return r.end(fs.readFileSync(f)) }
     if (u.pathname.startsWith('/auth')) return json(u.pathname.includes('token') ? SESION : SESION.user)
     const tabla = u.pathname.split('/rest/v1/')[1] || ''
     if (tabla.startsWith('rpc/')) { const f = RPC[tabla.slice(4)]; if (f) return json(f(JSON.parse(cuerpo.toString() || '{}'))) }

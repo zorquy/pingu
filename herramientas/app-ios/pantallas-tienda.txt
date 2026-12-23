@@ -1,0 +1,9 @@
+ventas tienda?ver=ventas 5
+stock tienda?ver=stock 5
+porponer tienda?porponer=1 4
+mostrador nav:Mostrador 5
+entrar nav:EntrarStock 5
+ofertas tienda?ver=ofertas 5
+escaparate tienda?ver=escaparate 5
+datos tienda?ver=datos 4
+qr nav:QRGrande 4

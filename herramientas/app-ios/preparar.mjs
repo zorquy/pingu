@@ -19,5 +19,14 @@ export const supabase =`],
 ])
 // Abrir por enlace (`simctl openurl`) saca «¿Abrir en PokeDoc?» encima de todo y nadie lo pulsa (tanda 1675): la ruta la
 // pide la app a la falsa base y entra por el mismo `ir` que un enlace de verdad.
-ed('src/App.js', [['<HolaBeta />', '{null}'], ["const s = Linking.addEventListener('url', (e) => ir(e.url))", `const s = Linking.addEventListener('url', (e) => ir(e.url))
-    setInterval(() => fetch('http://127.0.0.1:8899/ruta').then((x) => x.text()).then((u) => u && (u.startsWith('nav:') ? nav.navigate(u.slice(4)) : ir('es.pokedoc.app://' + u))).catch(() => {}), 700)`]])
+ed('src/App.js', [['{!tienda && <HolaBeta />}', '{null}'], ["import { HolaBeta } from './piezas/Beta'\n", `import { HolaBeta } from './piezas/Beta'
+import { cartaDeUri } from './piezas/Camara'
+import { versionDeHuellas } from '../modules/lector'
+import { File as Fichero, Paths as Sitios } from 'expo-file-system'
+// El escáner con una foto (el simulador no tiene cámara): baja la foto y cuenta qué carta dice, y en cuánto.
+async function pruebaDeEscaner(n) {
+  const cuenta = (t) => fetch('http://127.0.0.1:8899/anota?t=' + encodeURIComponent('ESCANER ' + n + ' ' + t))
+  try { const d = new Fichero(Sitios.cache, 'p-' + n); if (d.exists) d.delete(); const f = await Fichero.downloadFileAsync('http://127.0.0.1:8899/cartas/' + n, d); const a = Date.now(); const x = await cartaDeUri(f.uri, {}); cuenta(JSON.stringify([x.carta?.id, x.segura, x.idioma, Math.round((x.fuerza || 0) * 100), (x.otras || []).map((y) => y.id), Date.now() - a + ' ms', versionDeHuellas()])) } catch (e) { cuenta('MAL ' + e?.message) }
+}
+`], ["const s = Linking.addEventListener('url', (e) => ir(e.url))", `const s = Linking.addEventListener('url', (e) => ir(e.url))
+    setInterval(() => fetch('http://127.0.0.1:8899/ruta').then((x) => x.text()).then((u) => u && (u.startsWith('escaner:') ? pruebaDeEscaner(u.slice(8)) : u.startsWith('nav:') ? nav.navigate(u.slice(4)) : ir('es.pokedoc.app://' + u))).catch(() => {}), 700)`]])
