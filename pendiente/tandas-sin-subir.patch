@@ -1,7 +1,7 @@
 From 2d4aefd0bf133c52cc6bc6ffe3a6b371a675663f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 19:15:28 +0000
-Subject: [PATCH 01/67] 1611: la XP de varios logros a la vez se manda a trozos
+Subject: [PATCH 01/68] 1611: la XP de varios logros a la vez se manda a trozos
  de 500
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -98,7 +98,7 @@ index b54ec4e3..fbcfa9ba 100644
 From aab409735e64fcffd85386a196874d87ba2b69cf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 19:30:40 +0000
-Subject: [PATCH 02/67] 1612: borrar la cuenta en el momento desde Ajustes y
+Subject: [PATCH 02/68] 1612: borrar la cuenta en el momento desde Ajustes y
  desde /admin
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -475,7 +475,7 @@ index 00000000..b8d9abc7
 From 6f863cd37410d6b7c954f0c8acd73b0083913add Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 23:01:47 +0000
-Subject: [PATCH 03/67] =?UTF-8?q?1613:=20la=20carta=20siempre=20en=20su=20?=
+Subject: [PATCH 03/68] =?UTF-8?q?1613:=20la=20carta=20siempre=20en=20su=20?=
  =?UTF-8?q?pop-up=20y=20la=20b=C3=BAsqueda=20parecida=20(pg=5Ftrgm)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -825,7 +825,7 @@ index 00000000..4304370d
 From 36355ada2fb59491350403d4977ea2dc77ac10d8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 23:55:10 +0000
-Subject: [PATCH 04/67] =?UTF-8?q?1614:=20el=20=C3=A1lbum=20pide=20cada=20c?=
+Subject: [PATCH 04/68] =?UTF-8?q?1614:=20el=20=C3=A1lbum=20pide=20cada=20c?=
  =?UTF-8?q?arta=20en=20su=20cat=C3=A1logo,=20no=20en=20el=20elegido=20en?=
  =?UTF-8?q?=20Cartas?=
 MIME-Version: 1.0
@@ -997,7 +997,7 @@ index f35b7d04..bc5da510 100644
 From 7c124f8ef9e9c4b968f622cf22086f5f87c50c6a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 00:02:52 +0000
-Subject: [PATCH 05/67] =?UTF-8?q?1615:=20=C2=AB+=20A=C3=B1adir=C2=BB=20cla?=
+Subject: [PATCH 05/68] =?UTF-8?q?1615:=20=C2=AB+=20A=C3=B1adir=C2=BB=20cla?=
  =?UTF-8?q?ro=20en=20los=20=C3=A1lbumes,=20tambi=C3=A9n=20para=20meter=20p?=
  =?UTF-8?q?romos=20en=20uno=20de=20set?=
 MIME-Version: 1.0
@@ -1123,7 +1123,7 @@ index bc5da510..860776fc 100644
 From 9770f774cf0a67b44b28dd072476b1b524a13836 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 22:24:20 +0000
-Subject: [PATCH 06/67] 1616: la app de Android e iPhone, la base (Capacitor)
+Subject: [PATCH 06/68] 1616: la app de Android e iPhone, la base (Capacitor)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -86381,7 +86381,7 @@ index f00ca058..1799f4d0 100644
 From b3927e19d1abcffa16c718368571cc1ca7af8306 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:27:35 +0000
-Subject: [PATCH 07/67] 1617: el modo app (fase 1)
+Subject: [PATCH 07/68] 1617: el modo app (fase 1)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -87963,7 +87963,7 @@ index 50efa1c4..545dafef 100644
 From d8ecb787d1bebbef9a895b60b21093a4578438a9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:48:38 +0000
-Subject: [PATCH 08/67] 1618: la web va dentro de la app, con actualizaciones
+Subject: [PATCH 08/68] 1618: la web va dentro de la app, con actualizaciones
  solas
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -89583,7 +89583,7 @@ index 6fbd9d3b..e59586d0 100644
 From 1b9a14866b0b20871250963ab618962d5031757c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:57:40 +0000
-Subject: [PATCH 09/67] =?UTF-8?q?1619:=20vibraci=C3=B3n=20del=20sistema=20?=
+Subject: [PATCH 09/68] =?UTF-8?q?1619:=20vibraci=C3=B3n=20del=20sistema=20?=
  =?UTF-8?q?y=20arreglos=20del=20modo=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -89754,7 +89754,7 @@ index 79d376f1..01ca3c2d 100644
 From 9fd84d1cb050cad8483a578d5dc36a818e9d5db0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:24:48 +0000
-Subject: [PATCH 10/67] 1620: la vista de PokeDoc en iOS y atajos del icono
+Subject: [PATCH 10/68] 1620: la vista de PokeDoc en iOS y atajos del icono
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -89996,7 +89996,7 @@ index f352e1e9..17a66201 100644
 From 6f300a29c3f695ab4ff4d3fca3a22dfaf0a787f0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:36:28 +0000
-Subject: [PATCH 11/67] 1621: si Android mata la vista web, la app se recupera
+Subject: [PATCH 11/68] 1621: si Android mata la vista web, la app se recupera
 
 Sin esto, cuando Android cierra el proceso que pinta la web se cerraba
 la app entera; ahora se vuelve a montar la pantalla.
@@ -90080,7 +90080,7 @@ index 2504f596..d2af2b11 100644
 From 640ef968f0a720a25af132f13c173256db242aa0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:38:03 +0000
-Subject: [PATCH 12/67] =?UTF-8?q?1622:=20aviso=20sin=20conexi=C3=B3n=20y?=
+Subject: [PATCH 12/68] =?UTF-8?q?1622:=20aviso=20sin=20conexi=C3=B3n=20y?=
  =?UTF-8?q?=20la=20versi=C3=B3n=20de=20la=20web=20en=20Ajustes=20de=20la?=
  =?UTF-8?q?=20app?=
 MIME-Version: 1.0
@@ -90265,7 +90265,7 @@ index bbdbf44f..76e4581c 100644
 From 2209cf4b398b70736ca8a08c2b4de9d91f6a0cd3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 07:40:07 +0000
-Subject: [PATCH 13/67] 1623: los cimientos de la app, repasados
+Subject: [PATCH 13/68] 1623: los cimientos de la app, repasados
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -91515,7 +91515,7 @@ index e59586d0..6669d01e 100644
 From 3fe6c00f9b77b517658add2376a7d250ec2f2da1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 07:50:59 +0000
-Subject: [PATCH 14/67] 1624: la app se mueve como una app
+Subject: [PATCH 14/68] 1624: la app se mueve como una app
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -93362,7 +93362,7 @@ index 545dafef..eb649c83 100644
 From 3705c76628eb9b6d54134203dcd54ebca4f92c18 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 08:01:50 +0000
-Subject: [PATCH 15/67] =?UTF-8?q?1625:=20el=20esc=C3=A1ner=20de=20cartas?=
+Subject: [PATCH 15/68] =?UTF-8?q?1625:=20el=20esc=C3=A1ner=20de=20cartas?=
  =?UTF-8?q?=20en=20la=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -94300,7 +94300,7 @@ index 00000000..dde66d98
 From 8a55a67231c62359a2f4c55808ef35810af25df0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 08:04:17 +0000
-Subject: [PATCH 16/67] =?UTF-8?q?1626:=20la=20red=20de=20la=20app,=20antes?=
+Subject: [PATCH 16/68] =?UTF-8?q?1626:=20la=20red=20de=20la=20app,=20antes?=
  =?UTF-8?q?=20que=20nada,=20y=20sin=20conexi=C3=B3n?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -95552,7 +95552,7 @@ index eb649c83..0fa4cd10 100644
 From c260ade9ffc27354306a99f6ae67e61d5bcb6603 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 08:16:52 +0000
-Subject: [PATCH 17/67] 1627: aPK de prueba 4
+Subject: [PATCH 17/68] 1627: aPK de prueba 4
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -95668,7 +95668,7 @@ index dd819f08..6c03a32a 100644
 From 09cb4a43597e4d9c4158503f4fd0a91861d92a4d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 12:05:47 +0000
-Subject: [PATCH 18/67] 1628: el marco de la app: cambiar de pantalla sin
+Subject: [PATCH 18/68] 1628: el marco de la app: cambiar de pantalla sin
  cargar
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -97250,7 +97250,7 @@ index 8eb2ed30..e5fde69c 100644
 From c3dcb28d666f1d3e4f48602bd1cbc894f89650be Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 12:42:02 +0000
-Subject: [PATCH 19/67] 1629: de borde a borde en cualquier Android
+Subject: [PATCH 19/68] 1629: de borde a borde en cualquier Android
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -97581,7 +97581,7 @@ index 7e320f95..11ed37ea 100644
 From dbca7dc50699cc4b73f25738136cacd4a791d2dc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:00:33 +0000
-Subject: [PATCH 20/67] =?UTF-8?q?1630:=20la=20cabecera=20de=20la=20app=20d?=
+Subject: [PATCH 20/68] =?UTF-8?q?1630:=20la=20cabecera=20de=20la=20app=20d?=
  =?UTF-8?q?ice=20d=C3=B3nde=20est=C3=A1s,=20y=20tres=20arreglos?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -97778,7 +97778,7 @@ index 11ed37ea..ae4b743f 100644
 From 9d7b15163829a3388588b5d70b82ec4056ccacfd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:37:12 +0000
-Subject: [PATCH 21/67] =?UTF-8?q?1631:=20m=C3=A1s=20app=20y=20menos=20web:?=
+Subject: [PATCH 21/68] =?UTF-8?q?1631:=20m=C3=A1s=20app=20y=20menos=20web:?=
  =?UTF-8?q?=20la=20base?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -98242,7 +98242,7 @@ index e5fde69c..40789c1a 100644
 From 60ecefb17411414e2b6b969de4b116dbc6b4d412 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:45:00 +0000
-Subject: [PATCH 22/67] =?UTF-8?q?1632:=20inicio,=20Colecci=C3=B3n=20y=20pe?=
+Subject: [PATCH 22/68] =?UTF-8?q?1632:=20inicio,=20Colecci=C3=B3n=20y=20pe?=
  =?UTF-8?q?rfil,=20en=20modo=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -98757,7 +98757,7 @@ index 1f5c4963..de685bbe 100644
 From cb557d4849bd966864fd7eebe7bc73441c61e740 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:49:37 +0000
-Subject: [PATCH 23/67] 1633: comunidad, en modo app
+Subject: [PATCH 23/68] 1633: comunidad, en modo app
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -99179,7 +99179,7 @@ index 33608a66..61491ed5 100644
 From d48c3f6f552b74576d971102871d3e66eeda7a91 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:53:24 +0000
-Subject: [PATCH 24/67] 1634: aprender, Jugar y Buscar, en modo app
+Subject: [PATCH 24/68] 1634: aprender, Jugar y Buscar, en modo app
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -99397,7 +99397,7 @@ index 44f2d673..d4b022aa 100644
 From f4b1e7ec4888ad07a22c1346ffbdcebb9e4d155e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 14:35:27 +0000
-Subject: [PATCH 25/67] =?UTF-8?q?1636:=20la=20entrada,=20Ajustes,=20el=20i?=
+Subject: [PATCH 25/68] =?UTF-8?q?1636:=20la=20entrada,=20Ajustes,=20el=20i?=
  =?UTF-8?q?cono,=20la=20huella=20y=20tu=20c=C3=B3digo=20(1635=20y=201636)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -111852,7 +111852,7 @@ index 6bd738a9..2753e53f 100644
 From 5ddf952ca4cf6e75ed24ba01cb5379d85707dece Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 14:58:01 +0000
-Subject: [PATCH 26/67] =?UTF-8?q?1637:=20el=20t=C3=ADtulo=20del=20construc?=
+Subject: [PATCH 26/68] =?UTF-8?q?1637:=20el=20t=C3=ADtulo=20del=20construc?=
  =?UTF-8?q?tor=20en=20la=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -111932,7 +111932,7 @@ index d552f01e..b3d729c2 100644
 From 0fd3f791d1e4007dd11247cf989aa33786d836bf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:11:50 +0000
-Subject: [PATCH 27/67] 1638: la regla de la app, la burbuja con nombres y
+Subject: [PATCH 27/68] 1638: la regla de la app, la burbuja con nombres y
  deslizar entre partes
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -112525,7 +112525,7 @@ index cc33e035..d68d2191 100644
 From b42c96f022e0d39791960db477d57caf374c685d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:23:02 +0000
-Subject: [PATCH 28/67] =?UTF-8?q?1639:=20una=20sola=20ficha=20por=20carta,?=
+Subject: [PATCH 28/68] =?UTF-8?q?1639:=20una=20sola=20ficha=20por=20carta,?=
  =?UTF-8?q?=20la=20expansi=C3=B3n=20con=20su=20color=20y=20la=20gr=C3=A1fi?=
  =?UTF-8?q?ca=20del=20Panel?=
 MIME-Version: 1.0
@@ -113385,7 +113385,7 @@ index d68d2191..df6a3934 100644
 From 9d6e266caaf2ce8b461c0e875bd9ceb70e2cfc0a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:28:00 +0000
-Subject: [PATCH 29/67] 1640: inicio en pantalla y media, el hilo sin cajas y
+Subject: [PATCH 29/68] 1640: inicio en pantalla y media, el hilo sin cajas y
  filas que se deslizan
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -113796,7 +113796,7 @@ index df6a3934..20021e24 100644
 From 5a5923cb6c1f4fefe45d97e6c285d8f0261c6337 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:32:01 +0000
-Subject: [PATCH 30/67] =?UTF-8?q?1641:=20meta=20en=20una=20lista,=20el=20f?=
+Subject: [PATCH 30/68] =?UTF-8?q?1641:=20meta=20en=20una=20lista,=20el=20f?=
  =?UTF-8?q?inal=20de=20las=20gu=C3=ADas=20y=20escribir=20a=20pantalla=20co?=
  =?UTF-8?q?mpleta?=
 MIME-Version: 1.0
@@ -114086,7 +114086,7 @@ index 20021e24..444fb9ea 100644
 From f083b93a16a12b2eab9cf473103624c8d1760b51 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:36:34 +0000
-Subject: [PATCH 31/67] =?UTF-8?q?1642:=20remates=20de=20la=20app:=20letra?=
+Subject: [PATCH 31/68] =?UTF-8?q?1642:=20remates=20de=20la=20app:=20letra?=
  =?UTF-8?q?=20grande,=20pantallas=20vac=C3=ADas=20y=20sin=20conexi=C3=B3n?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -114258,7 +114258,7 @@ index 444fb9ea..3920c540 100644
 From 8cd81d0aae58298d3c9b888fa34b55683b3dc7d0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:59:32 +0000
-Subject: [PATCH 32/67] =?UTF-8?q?1643:=20las=20partes=20no=20se=20ven=20ll?=
+Subject: [PATCH 32/68] =?UTF-8?q?1643:=20las=20partes=20no=20se=20ven=20ll?=
  =?UTF-8?q?egar,=20la=20burbuja=20con=20iconos=20y=20=C2=ABPara=20hoy?=
  =?UTF-8?q?=C2=BB=20sin=20relleno?=
 MIME-Version: 1.0
@@ -114676,7 +114676,7 @@ index 3920c540..199899e6 100644
 From f3ab200a2facc7982b155b8607b2d3aff6a99427 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:01:58 +0000
-Subject: [PATCH 33/67] App: versionCode 11 (APK de prueba 11)
+Subject: [PATCH 33/68] App: versionCode 11 (APK de prueba 11)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -114704,7 +114704,7 @@ index db75e6eb..833829b6 100644
 From e596f1df040b231570fcdee124393c249625c7c3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:14:09 +0000
-Subject: [PATCH 34/67] 1644: abrir al momento, hojas a media altura, fotos de
+Subject: [PATCH 34/68] 1644: abrir al momento, hojas a media altura, fotos de
  antemano y pistas
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -115139,7 +115139,7 @@ index 199899e6..aa5a546d 100644
 From 8cb9ea576bd80006bdcbf4a5843e9d15b9da8956 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:21:06 +0000
-Subject: [PATCH 35/67] 1645: retos, Buscar y Cruces con lo que toca en grande
+Subject: [PATCH 35/68] 1645: retos, Buscar y Cruces con lo que toca en grande
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -115544,7 +115544,7 @@ index aa5a546d..600edeb3 100644
 From d5f2f8bbd15744dd792cf60aaa62017d437239a4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:28:48 +0000
-Subject: [PATCH 36/67] 1646: un torneo, Lanzamientos y el perfil, en modo app
+Subject: [PATCH 36/68] 1646: un torneo, Lanzamientos y el perfil, en modo app
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -115942,7 +115942,7 @@ index 600edeb3..a5f2361b 100644
 From 405bdc344392cf1502b40f389fa11beca69b24b1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:30:16 +0000
-Subject: [PATCH 37/67] App: versionCode 12 (APK de prueba 12)
+Subject: [PATCH 37/68] App: versionCode 12 (APK de prueba 12)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -115970,7 +115970,7 @@ index 833829b6..7be5cb76 100644
 From ba8225c4a8d834ac5dbe38aa9f69e9a64e32dab1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:58:42 +0000
-Subject: [PATCH 38/67] 1647: gente, Mazos, Partidas y Torneos: lo que importa
+Subject: [PATCH 38/68] 1647: gente, Mazos, Partidas y Torneos: lo que importa
  primero
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -116543,7 +116543,7 @@ index a5f2361b..4ad0f4ba 100644
 From 53de7a8cd82af4ae90c38d1579b1f1614f9df39b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 17:05:31 +0000
-Subject: [PATCH 39/67] =?UTF-8?q?1648:=20la=20carta=20con=20cuatro=20icono?=
+Subject: [PATCH 39/68] =?UTF-8?q?1648:=20la=20carta=20con=20cuatro=20icono?=
  =?UTF-8?q?s,=20T=C3=BA=20en=20seis=20filas=20y=20Novedades=20para=20mirar?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -118892,7 +118892,7 @@ index 860776fc..31fb49f5 100644
 From 67f0184d3143d3cd04032c15a237092e1808dc15 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 17:13:33 +0000
-Subject: [PATCH 40/67] 1649: escribir en blanco, cifras tranquilas y la barra
+Subject: [PATCH 40/68] 1649: escribir en blanco, cifras tranquilas y la barra
  con dos toques
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -119225,7 +119225,7 @@ index fff38fd4..095119f2 100644
 From 882982c14f2915f1cd8f9a569df9e897ea7604d0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:29:49 +0000
-Subject: [PATCH 41/67] =?UTF-8?q?1650:=20app:=20editar=20una=20copia,=20fi?=
+Subject: [PATCH 41/68] =?UTF-8?q?1650:=20app:=20editar=20una=20copia,=20fi?=
  =?UTF-8?q?ltros=20y=20Pok=C3=A9dex,=20tocando?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -119917,7 +119917,7 @@ index 095119f2..3e7f3209 100644
 From 80977a409212c8cb6cf481c50184d25f444ed829 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:30:38 +0000
-Subject: [PATCH 42/67] =?UTF-8?q?1651:=20app:=20Estad=C3=ADsticas=20y=20Mo?=
+Subject: [PATCH 42/68] =?UTF-8?q?1651:=20app:=20Estad=C3=ADsticas=20y=20Mo?=
  =?UTF-8?q?vimientos?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -120174,7 +120174,7 @@ index 3e7f3209..0cdefad5 100644
 From 7413b8650844bbf88ab9be37ed6d7c251456bdd9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:52:07 +0000
-Subject: [PATCH 43/67] 1652: app: tu mazo, probar una mano y el glosario
+Subject: [PATCH 43/68] 1652: app: tu mazo, probar una mano y el glosario
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -120932,7 +120932,7 @@ index 0cd3278f..57269d69 100644
 From 8a2e34eef86b5afb336780367397d6f35b60e95b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:54:51 +0000
-Subject: [PATCH 44/67] App: versionCode 14 (APK de prueba 14)
+Subject: [PATCH 44/68] App: versionCode 14 (APK de prueba 14)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -120960,7 +120960,7 @@ index 16d6fff5..da373abe 100644
 From 6a9078516742ee340511af195109fc427298a7ec Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:56:35 +0000
-Subject: [PATCH 45/67] App: sin burbuja en las vistas del Panel (1651) y APK
+Subject: [PATCH 45/68] App: sin burbuja en las vistas del Panel (1651) y APK
  14
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -120985,7 +120985,7 @@ index 661e6cb2..b9a6b7ac 100644
 From 1bf4eed6ec1f4af9c8e0bb261810449feed9b852 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:12:48 +0000
-Subject: [PATCH 46/67] =?UTF-8?q?1653:=20app:=20la=20ficha=20sencilla,=20l?=
+Subject: [PATCH 46/68] =?UTF-8?q?1653:=20app:=20la=20ficha=20sencilla,=20l?=
  =?UTF-8?q?as=20pesta=C3=B1as=20con=20icono=20y=20el=20modo=20ligero?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -121388,7 +121388,7 @@ index 85130afa..ab1e93fb 100644
 From be2da704231269a7e05fa037a4b7b2510ce5c615 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:26:38 +0000
-Subject: [PATCH 47/67] =?UTF-8?q?1654:=20app:=20el=20=C3=A1lbum=20a=20pant?=
+Subject: [PATCH 47/68] =?UTF-8?q?1654:=20app:=20el=20=C3=A1lbum=20a=20pant?=
  =?UTF-8?q?alla=20completa,=20Quiero=20y=20Doy=20de=20dos=20en=20dos=20y?=
  =?UTF-8?q?=20tus=20ilustradores?=
 MIME-Version: 1.0
@@ -121893,7 +121893,7 @@ index ab1e93fb..b64e8f10 100644
 From e06f3a16e0381b4b62414abb79c9ef0fc91cee77 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:35:09 +0000
-Subject: [PATCH 48/67] 1655: app: crear un torneo en tres pantallas, el tema
+Subject: [PATCH 48/68] 1655: app: crear un torneo en tres pantallas, el tema
  nuevo en blanco y los avisos
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -122528,7 +122528,7 @@ index b64e8f10..833724ea 100644
 From e957fc9eba7db4aa1dde92b0770152b424179a11 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:42:12 +0000
-Subject: [PATCH 49/67] 1656: app: la bienvenida, el modo evento y APK 15
+Subject: [PATCH 49/68] 1656: app: la bienvenida, el modo evento y APK 15
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -123067,7 +123067,7 @@ index 833724ea..b14f96ff 100644
 From 1d0c5d3cbf64fe70c3e65fb3158b4afc3d5e717f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:48:20 +0000
-Subject: [PATCH 50/67] =?UTF-8?q?App:=20jugando=20un=20curso,=20=C2=ABSali?=
+Subject: [PATCH 50/68] =?UTF-8?q?App:=20jugando=20un=20curso,=20=C2=ABSali?=
  =?UTF-8?q?r=C2=BB=20y=20los=20puntos=20ya=20no=20quedan=20debajo=20de=20l?=
  =?UTF-8?q?a=20hora=20(APK=2015)?=
 MIME-Version: 1.0
@@ -123101,7 +123101,7 @@ index 4094dd3b..b78019d2 100644
 From b5862efccfb906bb358ecd5181d640064f58780d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 23:33:32 +0000
-Subject: [PATCH 51/67] =?UTF-8?q?1657:=20app:=20cada=20pantalla=20sale=20a?=
+Subject: [PATCH 51/68] =?UTF-8?q?1657:=20app:=20cada=20pantalla=20sale=20a?=
  =?UTF-8?q?l=20instante,=20Colecci=C3=B3n=20con=20su=20men=C3=BA,=20las=20?=
  =?UTF-8?q?fiestas=20en=20=C2=ABPara=20hoy=C2=BB=20y=20APK=2016?=
 MIME-Version: 1.0
@@ -123966,7 +123966,7 @@ index b14f96ff..b429c145 100644
 From 122c9395bd8939e9323d80dfd00a33e9b9eced50 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 23:41:03 +0000
-Subject: [PATCH 52/67] =?UTF-8?q?1658:=20app:=20Inicio=20con=20su=20burbuj?=
+Subject: [PATCH 52/68] =?UTF-8?q?1658:=20app:=20Inicio=20con=20su=20burbuj?=
  =?UTF-8?q?a=20y=20sus=20noticias,=20Gu=C3=ADas=20en=20cuadraditos=20y=20l?=
  =?UTF-8?q?os=20men=C3=BAs=20de=20arriba=20con=20icono?=
 MIME-Version: 1.0
@@ -124407,7 +124407,7 @@ index b429c145..224a76e1 100644
 From d8530eae1c23a1d0fbb8b9be71c391e420b11709 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 23:46:46 +0000
-Subject: [PATCH 53/67] 1659: app: proponer un cambio, una tienda y el perfil
+Subject: [PATCH 53/68] 1659: app: proponer un cambio, una tienda y el perfil
  de otra persona, con las cartas por delante
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -124717,7 +124717,7 @@ index 224a76e1..13e0e3f4 100644
 From 7e34b8e2b0457c0af7b149f9f8ff4a98b47b6c25 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 23:57:04 +0000
-Subject: [PATCH 54/67] =?UTF-8?q?1660:=20app:=20el=20curso=20como=20un=20j?=
+Subject: [PATCH 54/68] =?UTF-8?q?1660:=20app:=20el=20curso=20como=20un=20j?=
  =?UTF-8?q?uego,=20la=20partida=20a=20pantalla=20completa,=20el=20ilustrad?=
  =?UTF-8?q?or,=20env=C3=ADo=20y=20pagos,=20y=20APK=2017?=
 MIME-Version: 1.0
@@ -125148,7 +125148,7 @@ index 13e0e3f4..4bdcae4b 100644
 From 993fd8c6b067b44fd36412afbee908c39c180e44 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 09:03:59 +0000
-Subject: [PATCH 55/67] =?UTF-8?q?1661:=20app:=20PokeDoc,=20nativa=20de=20v?=
+Subject: [PATCH 55/68] =?UTF-8?q?1661:=20app:=20PokeDoc,=20nativa=20de=20v?=
  =?UTF-8?q?erdad=20(React=20Native),=20sin=20ninguna=20p=C3=A1gina=20dentr?=
  =?UTF-8?q?o?=
 MIME-Version: 1.0
@@ -143860,7 +143860,7 @@ index 4bdcae4b..0bbf2800 100644
 From 0f29f5ae33fa26c319d509db91b9bc721ee5e4bf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 10:25:00 +0000
-Subject: [PATCH 56/67] =?UTF-8?q?1662:=20aPK=20nativa=202:=20Colecci=C3=B3?=
+Subject: [PATCH 56/68] =?UTF-8?q?1662:=20aPK=20nativa=202:=20Colecci=C3=B3?=
  =?UTF-8?q?n=20entera,=20proponer=20y=20seguir=20un=20cambio,=20=C3=A1lbum?=
  =?UTF-8?q?es=20y=20Pok=C3=A9dex?=
 MIME-Version: 1.0
@@ -146740,7 +146740,7 @@ index 4bb0f44f..feeb5fe4 100644
 From 13990a28c7d3df946ffb0d8a94dbf56e70f520a0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 10:34:08 +0000
-Subject: [PATCH 57/67] 1663: aPK nativa 3: mazos, montar un torneo, partidas y
+Subject: [PATCH 57/68] 1663: aPK nativa 3: mazos, montar un torneo, partidas y
  los perfiles de verdad
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -147417,7 +147417,7 @@ index 00000000..76faee06
 From 788f4c5e7053faf9820b04c9256cbb782ba6bf97 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 10:44:31 +0000
-Subject: [PATCH 58/67] 1664: aPK nativa 4: el torneo por dentro, para jugar,
+Subject: [PATCH 58/68] 1664: aPK nativa 4: el torneo por dentro, para jugar,
  mirar y llevarlo
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -148361,7 +148361,7 @@ index 0bbf2800..2c663ffb 100644
 From 56a77975c5feb354358f6206b478c428259d859a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 11:01:22 +0000
-Subject: [PATCH 59/67] =?UTF-8?q?1665:=20aPK=20nativa=205:=20de=20carta=20?=
+Subject: [PATCH 59/68] =?UTF-8?q?1665:=20aPK=20nativa=205:=20de=20carta=20?=
  =?UTF-8?q?en=20carta,=20mantener=20pulsada,=20hojear=20el=20=C3=A1lbum,?=
  =?UTF-8?q?=20la=20mesa=20de=20cambio=20y=20el=20esc=C3=A1ner=20en=20direc?=
  =?UTF-8?q?to?=
@@ -150218,7 +150218,7 @@ index 2c663ffb..0721822d 100644
 From 5040fa28788b764c6bd5e1ea34fbfb82af723347 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 11:09:57 +0000
-Subject: [PATCH 60/67] =?UTF-8?q?1666:=20aPK=20nativa=206:=20el=20tablero,?=
+Subject: [PATCH 60/68] =?UTF-8?q?1666:=20aPK=20nativa=206:=20el=20tablero,?=
  =?UTF-8?q?=20cambiar=20en=20persona,=20historias,=20sin=20cobertura,=20wi?=
  =?UTF-8?q?dgets=20y=20cerrar=20la=20colecci=C3=B3n?=
 MIME-Version: 1.0
@@ -151716,7 +151716,7 @@ index 0721822d..c259a219 100644
 From 241a52e2fd72d01c664c0551ceddc8c46af3cd10 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 14:47:16 +0000
-Subject: [PATCH 61/67] =?UTF-8?q?1667:=20aPK=20nativa=207:=20Creadores=20y?=
+Subject: [PATCH 61/68] =?UTF-8?q?1667:=20aPK=20nativa=207:=20Creadores=20y?=
  =?UTF-8?q?a=20no=20se=20cierra,=20los=20filtros=20se=20deslizan=20y=20?=
  =?UTF-8?q?=C2=BFQu=C3=A9=20carta=20es=3F=20entera?=
 MIME-Version: 1.0
@@ -153739,7 +153739,7 @@ index c259a219..7992891a 100644
 From 4c02116c0767f449ca6c3d4614ee7bad33a8a0b9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 15:42:06 +0000
-Subject: [PATCH 62/67] 1668: las pantallas nuevas de la app, el arranque con
+Subject: [PATCH 62/68] 1668: las pantallas nuevas de la app, el arranque con
  el logo y los detalles que faltaban
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -170920,7 +170920,7 @@ index 7992891a..b7c7912c 100644
 From 04b4f6d5b324bfcf69fa4061e83bb83dc83c3dda Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 15:52:04 +0000
-Subject: [PATCH 63/67] =?UTF-8?q?1669:=20lo=20que=20faltaba=20de=20la=20we?=
+Subject: [PATCH 63/68] =?UTF-8?q?1669:=20lo=20que=20faltaba=20de=20la=20we?=
  =?UTF-8?q?b=20en=20la=20app:=20Tu=202026,=20retar,=20encuestas,=20=C2=ABA?=
  =?UTF-8?q?=20juego=C2=BB=20y=20las=20repeticiones?=
 MIME-Version: 1.0
@@ -171665,7 +171665,7 @@ index b7c7912c..cc6c1ad5 100644
 From 5f5252fb12e497e9507a5cd9f598807f894a0391 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 16:00:10 +0000
-Subject: [PATCH 64/67] 1670: la beta 1.0 de la app: bienvenida, contar un
+Subject: [PATCH 64/68] 1670: la beta 1.0 de la app: bienvenida, contar un
  fallo y repaso de todas las pantallas
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -172049,7 +172049,7 @@ index cc6c1ad5..09642605 100644
 From 47059a367df21e5756bebadf704ee80f06468526 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 17:19:45 +0000
-Subject: [PATCH 65/67] =?UTF-8?q?1671:=20=C3=A1lbumes=20de=20doce=20a=204?=
+Subject: [PATCH 65/68] =?UTF-8?q?1671:=20=C3=A1lbumes=20de=20doce=20a=204?=
  =?UTF-8?q?=20=C3=97=203=20y,=20en=20Android,=20la=20web=20fuera=20de=20la?=
  =?UTF-8?q?s=20barras=20del=20m=C3=B3vil?=
 MIME-Version: 1.0
@@ -173092,7 +173092,7 @@ index 0fa4cd10..09aed277 100644
 From 13f9da68b36c76ed2cc8027fd6b336c96d8b242d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 17:23:32 +0000
-Subject: [PATCH 66/67] =?UTF-8?q?1672:=20todo=20cambio=20y=20toda=20propue?=
+Subject: [PATCH 66/68] =?UTF-8?q?1672:=20todo=20cambio=20y=20toda=20propue?=
  =?UTF-8?q?sta,=20en=20m=C3=B3vil,=20PC=20y=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -173177,7 +173177,7 @@ index 81f09ca4..0ead5765 100644
 From 36d71db985fbce9951e9cf8bfa002f71da8a3885 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 18:58:48 +0000
-Subject: [PATCH 67/67] =?UTF-8?q?1673:=20los=20perfiles,=20a=20su=20ancho?=
+Subject: [PATCH 67/68] =?UTF-8?q?1673:=20los=20perfiles,=20a=20su=20ancho?=
  =?UTF-8?q?=20en=20el=20m=C3=B3vil,=20y=20la=20copia=20de=20la=20base=20qu?=
  =?UTF-8?q?e=20no=20arrancaba?=
 MIME-Version: 1.0
@@ -173296,6 +173296,1129 @@ index f2275d9f..a2f06f5f 100644
      {
        "fecha": "2026-12-23",
        "tipo": "arreglo",
+-- 
+2.43.0
+
+
+From 1def3a01cf7425dbf21ddd2633a93a746ead9468 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 18:59:49 +0000
+Subject: [PATCH 68/68] 1674: reportar y bloquear, borrar la cuenta en la app y
+ entrar con Apple
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                          | 17 ++++++
+ SCHEMA.md                            | 15 ++++++
+ admin/js/admin.js                    |  8 +++
+ app-movil/app.json                   |  4 +-
+ app-movil/package-lock.json          | 12 +++++
+ app-movil/package.json               |  1 +
+ app-movil/src/base/sesion.js         | 18 +++++++
+ app-movil/src/datos/bloqueos.js      | 18 +++++++
+ app-movil/src/pantallas/Cuenta.js    | 17 +++---
+ app-movil/src/pantallas/Mensajes.js  |  9 +++-
+ app-movil/src/pantallas/Persona.js   | 11 ++--
+ app-movil/src/pantallas/Tema.js      |  9 +++-
+ app-movil/src/piezas/MasDePersona.js | 43 +++++++++++++++
+ app-movil/src/piezas/TuCuenta.js     | 51 ++++++++++++++++++
+ css/ajustes.css                      |  4 ++
+ css/foro.css                         |  5 ++
+ css/mensajes.css                     |  4 ++
+ css/perfil.css                       |  5 ++
+ css/persona-mas.css                  | 32 +++++++++++
+ js/ajustes.js                        | 16 +++++-
+ js/bloqueos.js                       | 39 ++++++++++++++
+ js/mensajes.js                       | 20 ++++++-
+ js/messages.js                       |  7 ++-
+ js/persona-mas.js                    | 80 ++++++++++++++++++++++++++++
+ js/tema.js                           | 15 +++++-
+ js/usuario.js                        | 24 +++++++++
+ normas/comunidad.md                  |  8 +++
+ normas/interfaz.md                   |  5 +-
+ novedades.json                       |  7 +++
+ supabase-migration-1674-bloquear.sql | 71 ++++++++++++++++++++++++
+ usuario.html                         |  2 +
+ 31 files changed, 554 insertions(+), 23 deletions(-)
+ create mode 100644 app-movil/src/datos/bloqueos.js
+ create mode 100644 app-movil/src/piezas/MasDePersona.js
+ create mode 100644 app-movil/src/piezas/TuCuenta.js
+ create mode 100644 css/persona-mas.css
+ create mode 100644 js/bloqueos.js
+ create mode 100644 js/persona-mas.js
+ create mode 100644 supabase-migration-1674-bloquear.sql
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 4b74e9d6..e7ebf08b 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,23 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-23 (911) — PINGU-Claude (1674 — Reportar y bloquear, borrar la cuenta en la app y entrar con Apple)
++
++**Hecho, en los tres sitios (móvil, PC y app)**: lo que la App Store y Google Play piden a una app donde la gente se escribe.
++**Reportar y bloquear** desde el «⋯» de un perfil, de una conversación y de un mensaje del foro. Con alguien bloqueado no os
++podéis escribir ni proponer cambios (lo impide la base), dejáis de seguiros y sus mensajes del foro salen plegados. No se
++entera. Se quita desde su perfil o en Ajustes, Privacidad. En Admin, los reportes de personas y del foro salen con su nombre.
++
++**Solo en la app**: borrar la cuenta sin salir a la web, «Gente bloqueada» en Ajustes, **entrar con Apple** en el iPhone (no
++funcionará hasta tener la cuenta de Apple y activarlo en Supabase) y la mascota en la pantalla de entrar, en vez de Pikachu.
++
++**SQL**: `supabase-migration-1674-bloquear.sql`. Sin ella todo funciona igual y «Bloquear» no sale.
++
++**Ficheros**: js/bloqueos.js, js/persona-mas.js, css/persona-mas.css (nuevos), js/usuario.js, js/tema.js, js/mensajes.js,
++js/messages.js, js/ajustes.js, admin/js/admin.js, usuario.html, css de perfil, foro, mensajes y ajustes, app-movil/.
++
++**Pendiente**: subir de la 1611 a la 1674, tras las SQL 1612, 1613 y 1674. La app coge esto en el próximo APK.
++
+ ## 2026-12-23 (910) — PINGU-Claude (1673 — Los perfiles, a su ancho en el móvil, y la copia de la base que no arrancaba)
+ 
+ **Hecho**: en los perfiles (el tuyo y los demás), la página se ensanchaba en el móvil hasta 2.565 px: el texto oculto de las
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 4cfad0a7..c5f7f11b 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55247,6 +55247,21 @@ jugadores con la migración 1438 en el PostgreSQL local.
+ - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
+   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
+ 
++## Tanda 1674 — Reportar y bloquear, borrar la cuenta en la app y entrar con Apple
++
++- **`user_blocks (user_id, bloqueado)`**, RLS solo del dueño (leer, poner y quitar). `hay_bloqueo(a, b)` mira los dos sentidos y
++  no la puede llamar nadie: solo `freno_de_bloqueo()` (antes de insertar en `private_messages` y `trade_offers`, 42501).
++  `al_bloquear()` borra los `user_follows` entre los dos.
++- **`js/bloqueos.js`** (web y app): `misBloqueados` (`null` = sin tabla), `genteBloqueada`, `ponerBloqueo`, `reportar`, `MOTIVOS`.
++  El reporte es `content_reports` con el motivo delante del texto. `listConversations` deja fuera las conversaciones con
++  bloqueados.
++- **`js/persona-mas.js` + css/persona-mas.css**: un `<dialog>` que cambia de paso (menú, reportar, confirmar). Hoja en el móvil;
++  en el PC, pegado a su botón y siempre entero (`colocar`). Se baja al tocar el «⋯».
++- **App**: `piezas/MasDePersona.js` (hoja y aviso), `datos/bloqueos.js` (consulta `bloqueados`, como lista porque se guarda en el
++  móvil), `piezas/TuCuenta.js` (botón de Apple, borrar con `cuenta_borrar_ya`, gente bloqueada). Sin la 1612, borrar abre la web.
++- **Apple**: `expo-apple-authentication` + `signInWithIdToken` con `nonce` (el hash a Apple, el original a Supabase). Falta poner
++  `es.pokedoc.app` en Supabase → Auth → Apple. En la web se hará con la cuenta de Apple ya abierta: pide sus claves.
++
+ ## Tanda 1673 — Los perfiles, a su ancho en el móvil, y la copia de la base que no arrancaba
+ 
+ - `.pc-rejilla.pc-tira` es `position: relative`: contiene los `.sr-only` de sus cartas. Sin eso, `scrollWidth` del documento era
+diff --git a/admin/js/admin.js b/admin/js/admin.js
+index 569b3b8e..3306bb83 100644
+--- a/admin/js/admin.js
++++ b/admin/js/admin.js
+@@ -698,6 +698,8 @@ const REPORT_TYPE_LABELS = {
+   profile_review: `${icons.star(14)} Reseña de perfil`,
+   private_message: `${icons.mail(14)} Mensaje privado`,
+   trade_offer: `${icons.triangleAlert(14)} Trato`,
++  forum_post: `${icons.messageSquare(14)} Mensaje del foro`,
++  user: `${icons.user(14)} Persona`,
+ }
+ 
+ function snippet(text, len = 90) {
+@@ -721,6 +723,12 @@ async function loadContentPreviews(reports) {
+     })
+   }
+ 
++  // Una persona (1674): desde su perfil, en la web y en la app.
++  if (idsByType.user?.length > 0) {
++    const { data } = await supabase.from('user_profiles').select('id, username, display_name').in('id', idsByType.user)
++    ;(data || []).forEach((p) => { previews[p.id] = { text: p.display_name || p.username || 'Usuario', url: profileUrl(p) } })
++  }
++
+   if (idsByType.guide_comment?.length > 0) {
+     const { data: comments } = await supabase.from('guide_comments').select('id, body, guide_id').in('id', idsByType.guide_comment)
+     const guideIds = [...new Set((comments || []).map((c) => c.guide_id))]
+diff --git a/app-movil/app.json b/app-movil/app.json
+index 05eda759..06a52fee 100644
+--- a/app-movil/app.json
++++ b/app-movil/app.json
+@@ -8,10 +8,10 @@
+     "userInterfaceStyle": "automatic",
+     "icon": "./recursos/icono.png",
+     "backgroundColor": "#0b1219",
+-    "ios": { "bundleIdentifier": "es.pokedoc.app", "supportsTablet": true, "infoPlist": { "NSCameraUsageDescription": "Para escanear tus cartas y añadirlas a tu colección.", "NSFaceIDUsageDescription": "Para que solo tú veas lo que vale tu colección." } },
++    "ios": { "bundleIdentifier": "es.pokedoc.app", "supportsTablet": true, "usesAppleSignIn": true, "infoPlist": { "NSCameraUsageDescription": "Para escanear tus cartas y añadirlas a tu colección.", "NSFaceIDUsageDescription": "Para que solo tú veas lo que vale tu colección." } },
+     "android": { "package": "es.pokedoc.app", "versionCode": 110, "adaptiveIcon": { "foregroundImage": "./recursos/icono-frente.png", "backgroundColor": "#0b1219" }, "predictiveBackGestureEnabled": true },
+     "plugins": [
+-      "expo-font", "expo-secure-store", "expo-web-browser", "expo-local-authentication", "expo-image", "expo-notifications",
++      "expo-font", "expo-apple-authentication", "expo-secure-store", "expo-web-browser", "expo-local-authentication", "expo-image", "expo-notifications",
+       ["expo-splash-screen", { "backgroundColor": "#0b1219", "image": "./recursos/arranque.png", "imageWidth": 118 }],
+       ["expo-camera", { "cameraPermission": "Para escanear tus cartas y añadirlas a tu colección." }],
+       ["expo-build-properties", { "android": { "buildArchs": ["arm64-v8a", "armeabi-v7a", "x86_64"] } }]
+diff --git a/app-movil/package-lock.json b/app-movil/package-lock.json
+index cb7f1b50..b0bae7f7 100644
+--- a/app-movil/package-lock.json
++++ b/app-movil/package-lock.json
+@@ -19,6 +19,7 @@
+         "@tanstack/react-query": "^5.108.9",
+         "@tanstack/react-query-persist-client": "^5.108.9",
+         "expo": "^58.1.5",
++        "expo-apple-authentication": "~58.0.3",
+         "expo-asset": "~58.0.21",
+         "expo-brightness": "~58.0.3",
+         "expo-build-properties": "~58.0.12",
+@@ -4732,6 +4733,17 @@
+         }
+       }
+     },
++    "node_modules/expo-apple-authentication": {
++      "version": "58.0.3",
++      "resolved": "https://registry.npmjs.org/expo-apple-authentication/-/expo-apple-authentication-58.0.3.tgz",
++      "integrity": "sha512-w7WFqHs6A89dAlKzv92dQV7JmoFouVso0NzmqfcKqaTbjJJcf/4+DDEa/oIMbUWxJDdWCz1Kx08/08FyVpr/+A==",
++      "license": "MIT",
++      "peerDependencies": {
++        "expo": "*",
++        "react": "*",
++        "react-native": "*"
++      }
++    },
+     "node_modules/expo-application": {
+       "version": "58.1.2",
+       "resolved": "https://registry.npmjs.org/expo-application/-/expo-application-58.1.2.tgz",
+diff --git a/app-movil/package.json b/app-movil/package.json
+index 34d650c6..95abdefd 100644
+--- a/app-movil/package.json
++++ b/app-movil/package.json
+@@ -20,6 +20,7 @@
+     "@tanstack/react-query": "^5.108.9",
+     "@tanstack/react-query-persist-client": "^5.108.9",
+     "expo": "^58.1.5",
++    "expo-apple-authentication": "~58.0.3",
+     "expo-asset": "~58.0.21",
+     "expo-brightness": "~58.0.3",
+     "expo-build-properties": "~58.0.12",
+diff --git a/app-movil/src/base/sesion.js b/app-movil/src/base/sesion.js
+index 039e4182..7ea7c230 100644
+--- a/app-movil/src/base/sesion.js
++++ b/app-movil/src/base/sesion.js
+@@ -1,5 +1,8 @@
+ // Quién eres. Entrar con el correo o con Google (en la ventana segura del sistema).
+ import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
++import { Platform } from 'react-native'
++import * as Apple from 'expo-apple-authentication'
++import * as Crypto from 'expo-crypto'
+ import * as WebBrowser from 'expo-web-browser'
+ import { supabase } from './supabase'
+ import { cliente } from './datos'
+@@ -44,5 +47,20 @@ export async function entrarConGoogle() {
+   if (e2) throw e2
+   return true
+ }
++// Con Apple (1674), solo en el iPhone y con su ventana de siempre. La app de Apple da el nombre
++// una vez, la primera: se guarda entonces. `nonce`: que la respuesta sea la de esta petición.
++export const APPLE = Platform.OS === 'ios'
++export async function entrarConApple() {
++  const nonce = Crypto.randomUUID()
++  let r
++  try {
++    r = await Apple.signInAsync({ requestedScopes: [Apple.AppleAuthenticationScope.FULL_NAME, Apple.AppleAuthenticationScope.EMAIL], nonce: await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, nonce) })
++  } catch (e) { if (e.code === 'ERR_REQUEST_CANCELED') return false; throw new Error('No se ha podido entrar con Apple') }
++  const { error } = await supabase.auth.signInWithIdToken({ provider: 'apple', token: r.identityToken, nonce })
++  if (error) throw error
++  const nombre = [r.fullName?.givenName, r.fullName?.familyName].filter(Boolean).join(' ')
++  if (nombre) await supabase.auth.updateUser({ data: { full_name: nombre } }).catch(() => {})
++  return true
++}
+ export const entrarConCorreo = async (email, password) => { const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password }); if (error) throw error }
+ export const salir = () => supabase.auth.signOut()
+diff --git a/app-movil/src/datos/bloqueos.js b/app-movil/src/datos/bloqueos.js
+new file mode 100644
+index 00000000..329a6bba
+--- /dev/null
++++ b/app-movil/src/datos/bloqueos.js
+@@ -0,0 +1,18 @@
++// A quién tienes bloqueado (1674). `null` mientras no exista la tabla: entonces no se ofrece.
++import { useQuery } from '@tanstack/react-query'
++import { usarYo } from '../base/sesion'
++import { cliente } from '../base/datos'
++import { misBloqueados, ponerBloqueo } from '../../../js/bloqueos.js'
++
++const clave = (yo) => ['bloqueados', yo]
++// Lo guardado en el móvil es una lista: un Set no se puede guardar.
++export function usarBloqueados() {
++  const yo = usarYo()
++  return useQuery({ queryKey: clave(yo), enabled: Boolean(yo), queryFn: async () => { const B = await misBloqueados(yo); return B ? [...B] : null } }).data ?? null
++}
++export async function bloquear(yo, otro, si) {
++  const antes = cliente.getQueryData(clave(yo))
++  cliente.setQueryData(clave(yo), (L) => (si ? [...(L || []), otro] : (L || []).filter((x) => x !== otro)))
++  try { await ponerBloqueo(yo, otro, si) } catch (e) { cliente.setQueryData(clave(yo), antes); throw e }
++  for (const k of ['conversaciones', 'sigo-a', 'persona']) cliente.invalidateQueries({ queryKey: [k] })
++}
+diff --git a/app-movil/src/pantallas/Cuenta.js b/app-movil/src/pantallas/Cuenta.js
+index 576f50d1..1207ab56 100644
+--- a/app-movil/src/pantallas/Cuenta.js
++++ b/app-movil/src/pantallas/Cuenta.js
+@@ -1,6 +1,7 @@
+ // Tú: tu menú, tus cartas, los avisos, entrar y los ajustes.
+ import { useLayoutEffect, useMemo, useState } from 'react'
+ import { ActivityIndicator, Linking, ScrollView, Switch, TextInput, View, useWindowDimensions } from 'react-native'
++import { Image } from 'expo-image'
+ import { FlashList } from '@shopify/flash-list'
+ import { useQuery, useQueryClient } from '@tanstack/react-query'
+ import { useSafeAreaInsets } from 'react-native-safe-area-context'
+@@ -8,7 +9,7 @@ import { KeyboardAvoidingView } from 'react-native-keyboard-controller'
+ import * as WebBrowser from 'expo-web-browser'
+ import { BotonDeCabecera } from '../navegacion'
+ import { LETRA, M, Seccion, usarAcento, usarTema } from '../base/tema'
+-import { entrarConCorreo, entrarConGoogle, salir, usarSesion, usarYo } from '../base/sesion'
++import { APPLE, entrarConApple, entrarConCorreo, entrarConGoogle, salir, usarSesion, usarYo } from '../base/sesion'
+ import { supabase } from '../base/supabase'
+ import { lanzar } from '../base/datos'
+ import { avisar } from '../base/avisar'
+@@ -16,12 +17,13 @@ import { usarPreferencias } from '../base/preferencias'
+ import { WEB } from '../base/arranque'
+ import { PAQUETE, VERSION } from '../base/version'
+ import { ContarFallo } from '../piezas/Beta'
++import { BorrarCuenta, BotonApple, GenteBloqueada } from '../piezas/TuCuenta'
++import { usarBloqueados } from '../datos/bloqueos'
+ import { abrirEnlace } from '../enlaces'
+ import { Tirar } from '../piezas/Tirar'
+ import { Texto } from '../piezas/Texto'
+ import { Toque, vibrar } from '../piezas/Toque'
+ import { Icono } from '../piezas/Icono'
+-import { Pokemon } from '../piezas/Pokemon'
+ import { Avatar, Boton, Fallo, Ficha, Fila, Siluetas, Tramo, Vacio, nombreDe } from '../piezas/base'
+ import { CartaConPrecio, SinCuenta } from './Coleccion'
+ import { Vecinas } from '../piezas/abrir'
+@@ -70,8 +72,8 @@ export function Entrar({ navigation }) {
+   const hacer = async (que, f) => { setVa(que); try { if (await f() !== false) { vibrar('bien'); navigation.goBack() } } catch (e) { vibrar('mal'); avisar(/Invalid login/i.test(e.message) ? 'El correo o la contraseña no son esos' : /network|fetch/i.test(e.message) ? 'No hay conexión' : e.message, 'error') } setVa(null) }
+   useLayoutEffect(() => navigation.setOptions({ title: '', headerRight: () => <BotonDeCabecera icono="settings" nombre="Ajustes" onPress={() => navigation.navigate('Ajustes')} /> }), [])
+   return <KeyboardAvoidingView behavior="padding" style={{ flex: 1, padding: 24, paddingBottom: s.bottom + 20, justifyContent: 'flex-end', gap: 12 }}>
+-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10 }}>{!conCorreo && <Pokemon dex={25} tamano={190} />}<Texto tipo="grande" centro>Entra en PokeDoc</Texto><Texto color="medio" centro>La misma cuenta que en la web.</Texto></View>
+-    {conCorreo ? <><TextInput style={campo} value={email} onChangeText={setEmail} placeholder="Tu correo" placeholderTextColor={t.medio} keyboardType="email-address" autoCapitalize="none" autoComplete="email" autoFocus /><TextInput style={campo} value={clave} onChangeText={setClave} placeholder="Contraseña" placeholderTextColor={t.medio} secureTextEntry autoComplete="current-password" onSubmitEditing={() => hacer('correo', () => entrarConCorreo(email, clave))} /><Boton texto={va ? 'Entrando…' : 'Entrar'} desactivado={!email || !clave || Boolean(va)} onPress={() => hacer('correo', () => entrarConCorreo(email, clave))} /><Toque onPress={() => WebBrowser.openBrowserAsync(`${WEB}/auth.html`)} estilo={{ minHeight: 44, justifyContent: 'center', alignItems: 'center' }}><Texto tipo="chico" color="medio">He olvidado la contraseña</Texto></Toque></> : <><Boton texto={va ? 'Abriendo Google…' : 'Entrar con Google'} desactivado={Boolean(va)} onPress={() => hacer('google', entrarConGoogle)} color={t.texto} tinta={t.fondo} /><Boton suave icono="mail" texto="Entrar con el correo" onPress={() => setConCorreo(true)} /><Toque onPress={() => WebBrowser.openBrowserAsync(`${WEB}/auth.html?modo=registro`)} estilo={{ minHeight: 48, justifyContent: 'center', alignItems: 'center' }}><Texto color="medio">¿No tienes cuenta? <Texto tipo="fuerte">Créala</Texto></Texto></Toque></>}
++    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10 }}>{!conCorreo && <Image source={require('../../recursos/mascota-saluda.webp')} style={{ width: 130, height: 206 }} contentFit="contain" />}<Texto tipo="grande" centro>Entra en PokeDoc</Texto><Texto color="medio" centro>La misma cuenta que en la web.</Texto></View>
++    {conCorreo ? <><TextInput style={campo} value={email} onChangeText={setEmail} placeholder="Tu correo" placeholderTextColor={t.medio} keyboardType="email-address" autoCapitalize="none" autoComplete="email" autoFocus /><TextInput style={campo} value={clave} onChangeText={setClave} placeholder="Contraseña" placeholderTextColor={t.medio} secureTextEntry autoComplete="current-password" onSubmitEditing={() => hacer('correo', () => entrarConCorreo(email, clave))} /><Boton texto={va ? 'Entrando…' : 'Entrar'} desactivado={!email || !clave || Boolean(va)} onPress={() => hacer('correo', () => entrarConCorreo(email, clave))} /><Toque onPress={() => WebBrowser.openBrowserAsync(`${WEB}/auth.html`)} estilo={{ minHeight: 44, justifyContent: 'center', alignItems: 'center' }}><Texto tipo="chico" color="medio">He olvidado la contraseña</Texto></Toque></> : <>{APPLE && <BotonApple oscuro={t.oscuro} onPress={() => hacer('apple', entrarConApple)} />}<Boton texto={va === 'google' ? 'Abriendo Google…' : 'Entrar con Google'} desactivado={Boolean(va)} onPress={() => hacer('google', entrarConGoogle)} color={t.texto} tinta={t.fondo} /><Boton suave icono="mail" texto="Entrar con el correo" onPress={() => setConCorreo(true)} /><Toque onPress={() => WebBrowser.openBrowserAsync(`${WEB}/auth.html?modo=registro`)} estilo={{ minHeight: 48, justifyContent: 'center', alignItems: 'center' }}><Texto color="medio">¿No tienes cuenta? <Texto tipo="fuerte">Créala</Texto></Texto></Toque></>}
+   </KeyboardAvoidingView>
+ }
+ const WIDGETS = [['coleccion', 'Tu colección', 'barChart', '#203444', '#fff'], ['retos', 'Los retos de hoy', 'target', '#1f8f60', '#fff'], ['proximo', 'El próximo set', 'calendar', '#7d5bd0', '#fff'], ['escaner', 'Escanear', 'scan', '#e4b44a', '#1a1204']]
+@@ -79,7 +81,7 @@ export function Ajustes({ navigation }) {
+   const { width } = useWindowDimensions()
+   const t = usarTema(); const { sesion } = usarSesion(); const { modo, ponerModo } = usarPreferencias()
+   useLayoutEffect(() => navigation.setOptions({ title: 'Ajustes' }), [])
+-  const cerrojo = usarCerrojo(); const [widgets, setWidgets] = useState(false); const [contar, setContar] = useState(false)
++  const cerrojo = usarCerrojo(); const [widgets, setWidgets] = useState(false); const [contar, setContar] = useState(false); const [borrar, setBorrar] = useState(false); const [gente, setGente] = useState(false); const bloqueados = usarBloqueados()
+   const web = (r) => WebBrowser.openBrowserAsync(`${WEB}${r}`)
+   return <ScrollView contentContainerStyle={{ paddingBottom: 60 }}>
+     <Tramo titulo="Aspecto" estilo={{ marginTop: 10 }} /><View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: M }}>{[['sistema', 'Como el móvil', 'smartphone'], ['claro', 'Claro', 'sun'], ['oscuro', 'Oscuro', 'moon']].map(([k, x, i]) => <Toque key={k} vibra="toque" accessibilityState={{ selected: modo === k }} onPress={() => ponerModo(k)} estilo={{ flex: 1, height: 96, borderRadius: 22, alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: t.caja, borderWidth: 2.5, borderColor: modo === k ? t.texto : 'transparent' }}><Icono nombre={i} tamano={26} /><Texto tipo="nota">{x}</Texto></Toque>)}</View>
+@@ -89,10 +91,11 @@ export function Ajustes({ navigation }) {
+     <Fila titulo="¿Algo falla? Cuéntanoslo" onPress={() => setContar(true)} izquierda={<Icono nombre="messageSquare" color="medio" />} derecha={<Icono nombre="chevronRight" tamano={18} color="tenue" />} />
+     <Fila titulo="Avisos del móvil" onPress={() => Linking.openSettings()} derecha={<Icono nombre="externalLink" tamano={18} color="tenue" />} izquierda={<Icono nombre="bell" color="medio" />} />
+     {sesion && <Fila titulo="Tu cuenta" debajo={sesion.user.email} onPress={() => web('/ajustes?ver=cuenta')} derecha={<Icono nombre="externalLink" tamano={18} color="tenue" />} izquierda={<Icono nombre="user" color="medio" />} />}
+-    {sesion && <Fila titulo="Borrar mi cuenta" onPress={() => web('/ajustes?ver=borrar')} derecha={<Icono nombre="externalLink" tamano={18} color="tenue" />} izquierda={<Icono nombre="trash" color="medio" />} />}
++    {sesion && <Fila titulo="Borrar mi cuenta" onPress={() => setBorrar(true)} derecha={<Icono nombre="chevronRight" tamano={18} color="tenue" />} izquierda={<Icono nombre="trash" color="medio" />} />}
++    {bloqueados?.length > 0 && <Fila titulo="Gente bloqueada" debajo={bloqueados.length === 1 ? '1 persona' : `${bloqueados.length} personas`} onPress={() => setGente(true)} derecha={<Icono nombre="chevronRight" tamano={18} color="tenue" />} izquierda={<Icono nombre="ban" color="medio" />} />}
+     <Fila titulo="Privacidad" onPress={() => web('/privacidad')} derecha={<Icono nombre="externalLink" tamano={18} color="tenue" />} izquierda={<Icono nombre="shield" color="medio" />} />
+     {sesion && <Boton suave icono="logOut" texto="Cerrar sesión" onPress={async () => { await salir(); navigation.popToTop() }} estilo={{ margin: M, marginTop: 28 }} />}
+-    <Texto tipo="nota" color="tenue" centro estilo={{ marginTop: 14 }}>PokeDoc {VERSION} · {PAQUETE}</Texto><ContarFallo abierta={contar} cerrar={() => setContar(false)} />
++    <Texto tipo="nota" color="tenue" centro estilo={{ marginTop: 14 }}>PokeDoc {VERSION} · {PAQUETE}</Texto><ContarFallo abierta={contar} cerrar={() => setContar(false)} /><BorrarCuenta abierta={borrar} cerrar={() => setBorrar(false)} alBorrar={() => navigation.popToTop()} /><GenteBloqueada abierta={gente} cerrar={() => setGente(false)} />
+     <Hoja abierta={widgets} alCerrar={() => setWidgets(false)} titulo="Elige uno y ponlo"><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingHorizontal: M }}>{WIDGETS.map(([k, x, i, c, tinta]) => <Toque key={k} vibra="golpe" onPress={() => { setWidgets(false); if (!pegarWidget(k)) avisar('Mantén pulsada la pantalla de inicio del móvil y busca PokeDoc') }} estilo={{ width: anchoDe(width, 2, 12), height: 112, borderRadius: 24, padding: 16, justifyContent: 'space-between', backgroundColor: c }}><Icono nombre={i} tamano={32} color={tinta} /><Texto tipo="fuerte" color={tinta}>{x}</Texto></Toque>)}</View></Hoja>
+   </ScrollView>
+ }
+diff --git a/app-movil/src/pantallas/Mensajes.js b/app-movil/src/pantallas/Mensajes.js
+index 2b441803..7f4f3d0d 100644
+--- a/app-movil/src/pantallas/Mensajes.js
++++ b/app-movil/src/pantallas/Mensajes.js
+@@ -21,7 +21,10 @@ import { Avatar, Fallo, Fila, Siluetas, Vacio, deLaWeb, nombreDe } from '../piez
+ import { getOtherParticipant, listConversations, loadThreadMessages, markConversationRead, otherLastReadAt, sendMessage } from '../../../js/messages.js'
+ import { adjuntosDe, cartasDe, etiquetaDeDia, horaDe, propuestaDe, resumenDeUltimo } from '../../../js/mensajes-puro.js'
+ import { haceCuanto } from '../../../js/foro-comun.js'
++import { BotonDeCabecera } from '../navegacion'
+ import { SinCuenta } from './Coleccion'
++import { AvisoDeBloqueo, MasDePersona } from '../piezas/MasDePersona'
++import { usarBloqueados } from '../datos/bloqueos'
+ 
+ const corto = (iso) => haceCuanto(iso).replace(/^hace /, '').replace('un momento', 'ahora')
+ const resumen = (m, yo) => { const r = resumenDeUltimo(m, m?.sender_id === yo); return typeof r === 'string' ? r : r?.texto || m?.body || '' }
+@@ -38,10 +41,11 @@ export function Conversacion({ route, navigation }) {
+   const yo = usarYo(); const t = usarTema(); const a = usarAcento('Comunidad'); const s = useSafeAreaInsets(); const alto = useHeaderHeight(); const qc = useQueryClient(); const { width } = useWindowDimensions()
+   const lista = useRef(null)
+   const [escrito, setEscrito] = useState(route.params.texto || '')
++  const [mas, setMas] = useState(false); const bloqueados = usarBloqueados()
+   const k = ['hilo', id]
+   const q = useQuery({ queryKey: k, enabled: Boolean(yo), queryFn: async () => { const [m, p, l] = await Promise.all([loadThreadMessages(id), persona?.username ? persona : getOtherParticipant(id, yo), otherLastReadAt(id, yo)]); return { m, p, l } } })
+   const p = q.data?.p || persona
+-  useLayoutEffect(() => navigation.setOptions({ headerTitle: () => <Toque onPress={() => p?.username && navigation.navigate('Persona', { username: p.username, id: p.id, perfil: p })} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><Avatar perfil={p} tamano={36} /><Texto tipo="fuerte" numberOfLines={1}>{nombreDe(p)}</Texto></Toque> }), [p?.id])
++  useLayoutEffect(() => navigation.setOptions({ headerRight: () => p ? <BotonDeCabecera icono="moreHorizontal" nombre="Más opciones" onPress={() => setMas(true)} /> : null, headerTitle: () => <Toque onPress={() => p?.username && navigation.navigate('Persona', { username: p.username, id: p.id, perfil: p })} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><Avatar perfil={p} tamano={36} /><Texto tipo="fuerte" numberOfLines={1}>{nombreDe(p)}</Texto></Toque> }), [p?.id])
+   useEffect(() => { if (!yo) return; const leer = () => markConversationRead(id, yo).then(() => { qc.invalidateQueries({ queryKey: ['no-leidos'] }); qc.invalidateQueries({ queryKey: ['conversaciones'] }) }, () => {}); leer(); const c = supabase.channel(`hilo-${id}`).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'private_messages', filter: `conversation_id=eq.${id}` }, (e) => { if (e.new.sender_id !== yo) vibrar(); qc.invalidateQueries({ queryKey: k }); leer() }).on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'conversation_participants', filter: `conversation_id=eq.${id}` }, () => qc.invalidateQueries({ queryKey: k })).subscribe(); return () => { supabase.removeChannel(c) } }, [id, yo])
+   const envia = useMutation({ mutationFn: (x) => sendMessage(id, yo, x), onMutate: (x) => { const antes = qc.getQueryData(k); qc.setQueryData(k, (d) => d && { ...d, m: [...d.m, { id: `mio-${Date.now()}`, sender_id: yo, body: x, created_at: new Date().toISOString(), enviando: true }] }); return { antes } }, onError: (e, x, c) => { qc.setQueryData(k, c.antes); setEscrito(x); avisar('No se ha enviado. Prueba otra vez.', 'error') }, onSuccess: () => { qc.invalidateQueries({ queryKey: k }); qc.invalidateQueries({ queryKey: ['conversaciones'] }) } })
+   const filas = useMemo(() => { const F = []; let dia = null; for (const m of q.data?.m || []) { const d = m.created_at.slice(0, 10); if (d !== dia) { dia = d; F.push({ id: `d-${d}`, dia: etiquetaDeDia(m.created_at) }) } F.push(m) } return F }, [q.data])
+@@ -53,6 +57,7 @@ export function Conversacion({ route, navigation }) {
+       const mio = m.sender_id === yo, F = adjuntosDe(m) || [], C = cartasDe(m) || [], P = propuestaDe(m)
+       if (P) return <Toque disabled={!P.oferta} onPress={() => navigation.navigate('Trato', { id: P.oferta })} estilo={{ alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 8, marginVertical: 6, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 18, backgroundColor: t.caja }}><Icono nombre="arrowLeftRight" tamano={18} color="ambar" /><Texto tipo="chico">{resumen(m, yo) || 'Una propuesta de cambio'}</Texto></Toque>
+       return <View style={{ alignItems: mio ? 'flex-end' : 'flex-start', paddingHorizontal: 12, marginBottom: 5, opacity: m.enviando ? 0.6 : 1 }}>{F.filter((f) => f.url || f.src).map((f, i) => <Toque key={i} onPress={() => navigation.navigate('Foto', { src: f.url || f.src })}><Image source={deLaWeb(f.url || f.src)} style={{ width: width * 0.62, height: width * 0.62, borderRadius: 20, marginBottom: 4 }} contentFit="cover" /></Toque>)}{C.length > 0 && <View style={{ padding: 12, borderRadius: 18, backgroundColor: t.caja, marginBottom: 4 }}>{C.map((c, i) => <Texto key={i} tipo="fuerte">{c.nombre || c.name}</Texto>)}</View>}{(m.deleted_at || !!m.body) && <View style={{ maxWidth: '80%', paddingHorizontal: 15, paddingVertical: 10, borderRadius: 22, borderBottomRightRadius: mio ? 6 : 22, borderBottomLeftRadius: mio ? 22 : 6, backgroundColor: mio ? a.color : t.caja }}><Texto selectable color={mio ? a.tinta : 'texto'}>{m.deleted_at ? 'Mensaje borrado' : m.body}</Texto><Texto tipo="nota" color={mio ? a.tinta : 'medio'} estilo={{ alignSelf: 'flex-end', opacity: 0.75, marginTop: 1 }}>{m.enviando ? '…' : horaDe(m.created_at)}</Texto></View>}{m.id === ultimoVisto && <Texto tipo="nota" color="medio" estilo={{ marginTop: 2 }}>Visto</Texto>}</View> }} />}
+-    <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8, paddingHorizontal: 12, paddingTop: 8, paddingBottom: s.bottom + 8, borderTopWidth: 1, borderColor: t.raya, backgroundColor: t.barra }}><TextInput value={escrito} onChangeText={setEscrito} placeholder="Escribe un mensaje" placeholderTextColor={t.medio} multiline style={{ flex: 1, minHeight: 46, maxHeight: 130, paddingHorizontal: 17, paddingVertical: 12, borderRadius: 23, fontSize: 16, fontFamily: LETRA.normal, color: t.texto, backgroundColor: t.oscuro ? '#22303c' : t.cajaAlta }} /><Toque accessibilityLabel="Enviar" disabled={!escrito.trim()} onPress={mandar} estilo={{ width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: escrito.trim() ? a.color : t.cajaAlta }}><Icono nombre="send" tamano={20} color={escrito.trim() ? a.tinta : 'medio'} /></Toque></View>
++    {p && bloqueados?.includes(p.id) ? <AvisoDeBloqueo persona={p} estilo={{ marginHorizontal: 12, marginBottom: s.bottom + 10 }} /> : <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8, paddingHorizontal: 12, paddingTop: 8, paddingBottom: s.bottom + 8, borderTopWidth: 1, borderColor: t.raya, backgroundColor: t.barra }}><TextInput value={escrito} onChangeText={setEscrito} placeholder="Escribe un mensaje" placeholderTextColor={t.medio} multiline style={{ flex: 1, minHeight: 46, maxHeight: 130, paddingHorizontal: 17, paddingVertical: 12, borderRadius: 23, fontSize: 16, fontFamily: LETRA.normal, color: t.texto, backgroundColor: t.oscuro ? '#22303c' : t.cajaAlta }} /><Toque accessibilityLabel="Enviar" disabled={!escrito.trim()} onPress={mandar} estilo={{ width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: escrito.trim() ? a.color : t.cajaAlta }}><Icono nombre="send" tamano={20} color={escrito.trim() ? a.tinta : 'medio'} /></Toque></View>}
++    {p && <MasDePersona abierta={mas} cerrar={() => setMas(false)} persona={p} compartir={false} />}
+   </KeyboardAvoidingView></Seccion>
+ }
+diff --git a/app-movil/src/pantallas/Persona.js b/app-movil/src/pantallas/Persona.js
+index ce48376e..ec148804 100644
+--- a/app-movil/src/pantallas/Persona.js
++++ b/app-movil/src/pantallas/Persona.js
+@@ -19,6 +19,8 @@ import { Toque, vibrar } from '../piezas/Toque'
+ import { Icono } from '../piezas/Icono'
+ import { Bandera } from '../piezas/Bandera'
+ import { Hoja } from '../piezas/Hoja'
++import { AvisoDeBloqueo, MasDePersona } from '../piezas/MasDePersona'
++import { usarBloqueados } from '../datos/bloqueos'
+ import { PestanasArriba } from '../piezas/PestanasArriba'
+ import { Avatar, Boton, Fallo, Ficha, Fila, Siluetas, Tramo, Vacio, deLaWeb, nombreDe } from '../piezas/base'
+ import { CartaConPrecio } from './Coleccion'
+@@ -41,6 +43,7 @@ export default function Persona({ route, navigation }) {
+   const { username, perfil: previo } = route.params
+   const t = usarTema(); const s = useSafeAreaInsets(); const yo = usarYo(); const qc = useQueryClient(); const a = usarAcento('Comunidad')
+   const [ver, setVer] = useState('cambios'); const [pegada, setPegada] = useState(false); const tope = useRef(1e6)
++  const [mas, setMas] = useState(false); const bloqueados = usarBloqueados()
+   const q = useQuery({ queryKey: ['persona', username], queryFn: async () => lanzar(await supabase.rpc('ficha_de_persona', { p_usuario: username })) })
+   const p = q.data?.perfil || previo
+   const id = p?.id
+@@ -50,19 +53,21 @@ export default function Persona({ route, navigation }) {
+   const escribir = async () => { if (!yo) return navigation.navigate('Entrar'); try { const c = await findOrCreateConversation(yo, id); navigation.navigate('Conversacion', { id: c, persona: p }) } catch { avisar('No se ha podido abrir', 'error') } }
+   if (q.isError && !p) return <View style={{ flex: 1, paddingTop: s.top }}><Fallo reintentar={q.refetch} /></View>
+   if (q.data === null) return <View style={{ flex: 1, paddingTop: s.top + 40 }}><Vacio icono="user" titulo="Esta cuenta ya no está" boton="Volver" onPress={navigation.goBack} /></View>
++  const abrirMas = () => (id === yo ? Share.share({ message: `${WEB}/usuario/${username}` }) : p && setMas(true))
+   const redes = REDES.filter(([k]) => p?.[k])
+   const pestanias = <PestanasArriba elegida={ver} alElegir={setVer} opciones={[{ id: 'cambios', texto: 'Colección', icono: 'cards' }, { id: 'aprende', texto: 'Aprender', icono: 'bookOpen' }, { id: 'juega', texto: 'Jugar', icono: 'trophy' }, { id: 'comunidad', texto: 'Comunidad', icono: 'messageSquare' }]} />
+   return <Seccion value="Comunidad"><View style={{ flex: 1, backgroundColor: t.fondo }}><ScrollView scrollEventThrottle={16} onScroll={(e) => { const si = e.nativeEvent.contentOffset.y > tope.current - s.top - 56; if (si !== pegada) setPegada(si) }} contentContainerStyle={{ paddingBottom: s.bottom + 50 }} refreshControl={<Tirar onRefresh={q.refetch} progressViewOffset={s.top} />}>
+     <View onLayout={(e) => { tope.current = e.nativeEvent.layout.height }} style={{ paddingBottom: 10 }}>
+       <CabezaDePersona p={p} arriba={s.top} />
+       {redes.length > 0 && <View style={{ flexDirection: 'row', paddingHorizontal: M - 10 }}>{redes.map(([k, i, u]) => <Toque key={k} accessibilityLabel={i} onPress={() => Linking.openURL(/^https/.test(p[k]) ? p[k] : u(p[k].replace(/^@/, '')))} estilo={{ width: 46, height: 44, alignItems: 'center', justifyContent: 'center' }}><Icono nombre={i} tamano={23} color="medio" /></Toque>)}</View>}
+-      {id !== yo && <View style={{ flexDirection: 'row', gap: 10, paddingTop: 8, paddingHorizontal: M }}><Boton texto="Proponer cambio" icono="arrowLeftRight" onPress={() => navigation.navigate(...(yo ? ['Proponer', { otro: p }] : ['Entrar']))} estilo={{ flex: 1, paddingHorizontal: 12 }} /><Boton suave icono="messageSquare" onPress={escribir} estilo={{ width: 54, paddingHorizontal: 0 }} /><Boton suave texto={sigo.data ? 'Siguiendo' : 'Seguir'} onPress={() => (yo ? seguir() : navigation.navigate('Entrar'))} estilo={{ paddingHorizontal: 18 }} /></View>}
++      {id !== yo && bloqueados?.includes(id) ? <AvisoDeBloqueo persona={p} estilo={{ marginTop: 8, marginHorizontal: M }} /> : id !== yo && <View style={{ flexDirection: 'row', gap: 10, paddingTop: 8, paddingHorizontal: M }}><Boton texto="Proponer cambio" icono="arrowLeftRight" onPress={() => navigation.navigate(...(yo ? ['Proponer', { otro: p }] : ['Entrar']))} estilo={{ flex: 1, paddingHorizontal: 12 }} /><Boton suave icono="messageSquare" onPress={escribir} estilo={{ width: 54, paddingHorizontal: 0 }} /><Boton suave texto={sigo.data ? 'Siguiendo' : 'Seguir'} onPress={() => (yo ? seguir() : navigation.navigate('Entrar'))} estilo={{ paddingHorizontal: 18 }} /></View>}
+     </View>
+     <View>{pestanias}</View>
+     {!q.data ? <Siluetas n={3} alto={140} /> : ver === 'cambios' ? <DeColeccion id={id} d={q.data} nombre={nombreDe(p)} /> : ver === 'juega' ? <DeJugar id={id} p={p} /> : <Escribe id={id} que={ver} p={p} />}
+   </ScrollView>
+-    {pegada ? <View style={{ position: 'absolute', left: 0, right: 0, top: 0, paddingTop: s.top, backgroundColor: t.fondo }}><View style={{ height: 56, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 6, paddingRight: 6 }}><BotonDeCabecera icono="arrowLeft" nombre="Volver" onPress={navigation.goBack} /><Avatar perfil={p} tamano={34} /><Texto tipo="titulo" numberOfLines={1} estilo={{ flex: 1 }}>{nombreDe(p)}</Texto><BotonDeCabecera icono="share" nombre="Compartir" onPress={() => Share.share({ message: `${WEB}/usuario/${username}` })} /></View>{pestanias}</View> :
+-    <View style={{ position: 'absolute', top: s.top + 6, left: 12, right: 12, flexDirection: 'row', justifyContent: 'space-between' }}><Redondo icono="arrowLeft" nombre="Volver" onPress={navigation.goBack} /><Redondo icono="share" nombre="Compartir" onPress={() => Share.share({ message: `${WEB}/usuario/${username}` })} /></View>}
++    {pegada ? <View style={{ position: 'absolute', left: 0, right: 0, top: 0, paddingTop: s.top, backgroundColor: t.fondo }}><View style={{ height: 56, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 6, paddingRight: 6 }}><BotonDeCabecera icono="arrowLeft" nombre="Volver" onPress={navigation.goBack} /><Avatar perfil={p} tamano={34} /><Texto tipo="titulo" numberOfLines={1} estilo={{ flex: 1 }}>{nombreDe(p)}</Texto><BotonDeCabecera icono={id === yo ? 'share' : 'moreHorizontal'} nombre={id === yo ? 'Compartir' : 'Más opciones'} onPress={abrirMas} /></View>{pestanias}</View> :
++    <View style={{ position: 'absolute', top: s.top + 6, left: 12, right: 12, flexDirection: 'row', justifyContent: 'space-between' }}><Redondo icono="arrowLeft" nombre="Volver" onPress={navigation.goBack} /><Redondo icono={id === yo ? 'share' : 'moreHorizontal'} nombre={id === yo ? 'Compartir' : 'Más opciones'} onPress={abrirMas} /></View>}
++    {p && <MasDePersona abierta={mas} cerrar={() => setMas(false)} persona={p} />}
+   </View></Seccion>
+ }
+ // Quién es: su banner, su foto con el anillo de lo que le falta para el siguiente nivel, y su racha.
+diff --git a/app-movil/src/pantallas/Tema.js b/app-movil/src/pantallas/Tema.js
+index ac78e027..3c3c51b7 100644
+--- a/app-movil/src/pantallas/Tema.js
++++ b/app-movil/src/pantallas/Tema.js
+@@ -19,6 +19,8 @@ import { Toque, vibrar } from '../piezas/Toque'
+ import { Icono } from '../piezas/Icono'
+ import { Html } from '../piezas/Html'
+ import { Hoja } from '../piezas/Hoja'
++import { MasDePersona } from '../piezas/MasDePersona'
++import { usarBloqueados } from '../datos/bloqueos'
+ import { Avatar, Boton, Fallo, Ficha, Siluetas, nombreDe } from '../piezas/base'
+ import { haceCuanto } from '../../../js/foro-comun.js'
+ import { usarSalas } from './Foro'
+@@ -40,6 +42,8 @@ export default function Tema({ route, navigation }) {
+   const alto = useHeaderHeight()
+   const [escrito, setEscrito] = useState('')
+   const [cita, setCita] = useState(null)
++  // Reportar o bloquear a quien ha escrito; y lo de quien tienes bloqueado, plegado hasta que lo tocas.
++  const [mas, setMas] = useState(null); const bloqueados = usarBloqueados(); const [vistos, setVistos] = useState([])
+   const k = ['tema', id]
+   const q = useQuery({ queryKey: k, queryFn: async () => {
+     const tema = lanzar(await supabase.from('forum_threads').select('*').eq('id', id).maybeSingle())
+@@ -70,17 +74,18 @@ export default function Tema({ route, navigation }) {
+         <FlashList ref={lista} data={d?.mensajes || []} keyExtractor={(m) => m.id} contentContainerStyle={{ paddingBottom: 24 }} keyboardDismissMode="interactive" keyboardShouldPersistTaps="handled" refreshControl={<Tirar onRefresh={q.refetch} />}
+           ListHeaderComponent={<View style={{ paddingHorizontal: M, paddingBottom: 6 }}><Texto tipo="grande" estilo={{ fontSize: 24, lineHeight: 29 }}>{d?.tema?.title || route.params.titulo || ''}</Texto><Encuesta tema={id} /></View>}
+           ListEmptyComponent={q.isPending ? <Siluetas n={4} alto={110} /> : null}
+-          renderItem={({ item: m, index }) => { const p = de(m.author_id), citado = m.reply_to_id && d.mensajes.find((x) => x.id === m.reply_to_id), G = d.gracias.filter((r) => r.post_id === m.id), mia = G.some((r) => r.user_id === yo); return (
++          renderItem={({ item: m, index }) => { const p = de(m.author_id), citado = m.reply_to_id && d.mensajes.find((x) => x.id === m.reply_to_id), G = d.gracias.filter((r) => r.post_id === m.id), mia = G.some((r) => r.user_id === yo); if (bloqueados?.includes(m.author_id) && !vistos.includes(m.id)) return <Toque hunde={0.985} onPress={() => setVistos((L) => [...L, m.id])} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: M, minHeight: 54, borderTopWidth: 1, borderColor: t.raya }}><Icono nombre="ban" tamano={18} color="medio" /><Texto tipo="chico" color="medio" estilo={{ flex: 1 }}>Mensaje de alguien que has bloqueado</Texto><Texto tipo="chico">Ver</Texto></Toque>; return (
+             <View style={{ paddingHorizontal: M, paddingVertical: 16, gap: 12, borderTopWidth: index ? 1 : 0, borderColor: t.raya, opacity: m.enviando ? 0.6 : 1 }}>
+               <Toque hunde={0.985} disabled={!p?.username} onPress={() => navigation.navigate('Persona', { username: p.username, id: p.id, perfil: p })} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 11 }}><Avatar perfil={p || { display_name: 'PokeDoc' }} tamano={40} /><View style={{ flex: 1 }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><Texto tipo="fuerte" color={p?.is_admin ? 'ambar' : 'texto'}>{p ? nombreDe(p) : 'PokeDoc'}</Texto>{p?.is_creator && <Icono nombre="checkCircle" tamano={15} color="#3b9fe0" />}</View><Texto tipo="nota" color="medio">{m.enviando ? 'Enviando…' : haceCuanto(m.created_at)}{m.edited_at ? ' · editado' : ''}</Texto></View></Toque>
+               {citado && <View style={{ paddingLeft: 12, borderLeftWidth: 3, borderColor: a.color }}><Texto tipo="nota" color={a.color}>{nombreDe(de(citado.author_id))}</Texto><Texto tipo="chico" color="medio" numberOfLines={2}>{textoPlano(citado.body_html)}</Texto></View>}
+               <Html html={m.body_html} chico />
+-              {!m.enviando && <View style={{ flexDirection: 'row', gap: 8, marginLeft: -8 }}><Toque accessibilityLabel="Dar las gracias" accessibilityState={{ selected: mia }} hunde={0.9} onPress={() => gracias(m)} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 10 }}><Icono nombre="heart" tamano={20} color={mia ? '#f16da4' : 'medio'} />{G.length > 0 && <Texto tipo="chico" color={mia ? '#f16da4' : 'medio'}>{G.length}</Texto>}</Toque>{yo && !d.tema.is_locked && <Toque hunde={0.92} onPress={() => { setCita(m); vibrar() }} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 10 }}><Icono nombre="messageSquare" tamano={19} color="medio" /><Texto tipo="chico" color="medio">Responder</Texto></Toque>}</View>}
++              {!m.enviando && <View style={{ flexDirection: 'row', gap: 8, marginLeft: -8 }}><Toque accessibilityLabel="Dar las gracias" accessibilityState={{ selected: mia }} hunde={0.9} onPress={() => gracias(m)} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 10 }}><Icono nombre="heart" tamano={20} color={mia ? '#f16da4' : 'medio'} />{G.length > 0 && <Texto tipo="chico" color={mia ? '#f16da4' : 'medio'}>{G.length}</Texto>}</Toque>{yo && !d.tema.is_locked && <Toque hunde={0.92} onPress={() => { setCita(m); vibrar() }} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 10 }}><Icono nombre="messageSquare" tamano={19} color="medio" /><Texto tipo="chico" color="medio">Responder</Texto></Toque>}{yo && p && m.author_id !== yo && <Toque accessibilityLabel="Más opciones" hunde={0.9} onPress={() => setMas({ p, id: m.id })} estilo={{ width: 44, minHeight: 44, marginLeft: 'auto', marginRight: -10, alignItems: 'center', justifyContent: 'center' }}><Icono nombre="moreHorizontal" tamano={20} color="medio" /></Toque>}</View>}
+             </View>) }} />
+         {yo && d?.tema && !d.tema.is_locked && <View style={{ paddingHorizontal: 12, paddingTop: 8, paddingBottom: s.bottom + 8, borderTopWidth: 1, borderColor: t.raya, backgroundColor: t.barra, gap: 8 }}>
+           {cita && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 10, borderLeftWidth: 3, borderColor: a.color }}><Texto tipo="chico" color="medio" numberOfLines={1} estilo={{ flex: 1 }}>{nombreDe(de(cita.author_id))}: {textoPlano(cita.body_html)}</Texto><Toque accessibilityLabel="Quitar la cita" onPress={() => setCita(null)} estilo={{ padding: 8 }}><Icono nombre="x" tamano={18} color="medio" /></Toque></View>}
+           <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8 }}><TextInput value={escrito} onChangeText={setEscrito} placeholder="Escribe una respuesta" placeholderTextColor={t.medio} multiline style={{ flex: 1, minHeight: 46, maxHeight: 140, paddingHorizontal: 17, paddingTop: 12, paddingBottom: 12, borderRadius: 23, fontSize: 16, fontFamily: LETRA.normal, color: t.texto, backgroundColor: t.oscuro ? '#22303c' : t.cajaAlta }} /><Toque accessibilityLabel="Enviar" vibra="golpe" disabled={!escrito.trim()} onPress={mandar} estilo={{ width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: escrito.trim() ? a.color : t.cajaAlta }}><Icono nombre="send" tamano={20} color={escrito.trim() ? a.tinta : 'medio'} /></Toque></View>
+         </View>}
++        {mas && <MasDePersona abierta={Boolean(mas.id)} cerrar={() => setMas((x) => x && { ...x, id: null })} persona={mas.p} compartir={false} reporte={['forum_post', mas.id]} />}
+       </KeyboardAvoidingView>
+     </Seccion>
+   )
+diff --git a/app-movil/src/piezas/MasDePersona.js b/app-movil/src/piezas/MasDePersona.js
+new file mode 100644
+index 00000000..bbd402c8
+--- /dev/null
++++ b/app-movil/src/piezas/MasDePersona.js
+@@ -0,0 +1,43 @@
++// El «⋯» de una persona (1674): compartir, reportar y bloquear, en una hoja que va cambiando.
++import { useEffect, useState } from 'react'
++import { Share, TextInput, View } from 'react-native'
++import { M, usarTema } from '../base/tema'
++import { usarYo } from '../base/sesion'
++import { avisar } from '../base/avisar'
++import { WEB } from '../base/arranque'
++import { bloquear, usarBloqueados } from '../datos/bloqueos'
++import { MOTIVOS, reportar } from '../../../js/bloqueos.js'
++import { Boton, Fila, nombreDe } from './base'
++import { Hoja } from './Hoja'
++import { Icono } from './Icono'
++import { Texto } from './Texto'
++import { Toque, vibrar } from './Toque'
++
++// `reporte` es lo que se reporta: por defecto la persona; en el foro, ese mensaje.
++export function MasDePersona({ abierta, cerrar, persona, compartir = true, reporte }) {
++  const t = usarTema(); const yo = usarYo(); const B = usarBloqueados(); const bloqueada = B?.includes(persona?.id)
++  const [paso, setPaso] = useState('menu'); const [motivo, setMotivo] = useState('acoso'); const [detalle, setDetalle] = useState(''); const [va, setVa] = useState(false)
++  useEffect(() => { if (abierta) { setPaso('menu'); setMotivo('acoso'); setDetalle('') } }, [abierta, persona?.id])
++  const hacer = async (f, dicho) => { setVa(true); try { await f(); vibrar('bien'); cerrar(); avisar(dicho) } catch { vibrar('mal'); avisar('No se ha podido. Prueba otra vez', 'error') } setVa(false) }
++  const poner = (si) => hacer(() => bloquear(yo, persona.id, si), si ? `Has bloqueado a ${nombreDe(persona)}` : 'Desbloqueada')
++  const pie = paso === 'reportar' ? <Boton texto={va ? 'Enviando…' : 'Enviar'} desactivado={va} onPress={() => hacer(() => reportar(yo, ...(reporte || ['user', persona.id]), motivo, detalle), 'Gracias, lo revisa el equipo')} />
++    : paso === 'bloquear' ? <View style={{ flexDirection: 'row', gap: 10 }}><Boton suave texto="Atrás" onPress={() => setPaso('menu')} estilo={{ flex: 1 }} /><Boton texto="Bloquear" color="#d92d3a" tinta="#fff" desactivado={va} onPress={() => poner(true)} estilo={{ flex: 1 }} /></View> : null
++  return <Hoja abierta={abierta} alCerrar={cerrar} titulo={paso === 'reportar' ? '¿Qué ha pasado?' : paso === 'bloquear' ? `¿Bloquear a ${nombreDe(persona)}?` : undefined} pie={pie}>
++    {paso === 'menu' && <View>
++      {compartir && <Fila titulo="Compartir perfil" izquierda={<Icono nombre="share" color="medio" />} onPress={() => { cerrar(); Share.share({ message: `${WEB}/usuario/${persona.username}` }) }} />}
++      {Boolean(yo) && <Fila titulo="Reportar" debajo="Lo ve el equipo de PokeDoc" izquierda={<Icono nombre="flag" color="medio" />} onPress={() => setPaso('reportar')} />}
++      {Boolean(yo) && B && (bloqueada ? <Fila titulo="Desbloquear" debajo="Volveréis a poder escribiros" izquierda={<Icono nombre="check" color="medio" />} onPress={() => poner(false)} />
++        : <Fila titulo="Bloquear" debajo="No te podrá escribir ni proponer cambios" izquierda={<Icono nombre="ban" color="#f0525f" />} onPress={() => setPaso('bloquear')} />)}
++    </View>}
++    {paso === 'reportar' && <View style={{ paddingHorizontal: M, gap: 6 }}>
++      {MOTIVOS.map(([k, x]) => { const si = motivo === k; return <Toque key={k} vibra="toque" accessibilityRole="radio" accessibilityState={{ selected: si }} onPress={() => setMotivo(k)} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 50, paddingHorizontal: 16, borderRadius: 18, borderWidth: 2, borderColor: si ? t.texto : 'transparent', backgroundColor: t.caja }}><Texto estilo={{ flex: 1 }}>{x}</Texto>{si && <Icono nombre="check" tamano={20} />}</Toque> })}
++      <TextInput value={detalle} onChangeText={setDetalle} multiline textAlignVertical="top" maxLength={800} placeholder="Cuéntanos más, si quieres" placeholderTextColor={t.medio} style={{ minHeight: 90, marginTop: 6, padding: 16, borderRadius: 18, fontSize: 16, color: t.texto, backgroundColor: t.caja }} />
++    </View>}
++    {paso === 'bloquear' && <Texto color="medio" estilo={{ paddingHorizontal: M }}>No podréis escribiros ni proponeros cambios, y dejáis de seguiros. En el foro, sus mensajes te saldrán plegados. No le avisamos.</Texto>}
++  </Hoja>
++}
++// Donde iría lo que no se puede hacer con alguien bloqueado.
++export function AvisoDeBloqueo({ persona, estilo }) {
++  const t = usarTema(); const yo = usarYo()
++  return <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 16, paddingRight: 6, minHeight: 54, borderRadius: 20, backgroundColor: t.caja }, estilo]}><Icono nombre="ban" tamano={20} color="medio" /><Texto tipo="chico" estilo={{ flex: 1 }}>Tienes bloqueada a esta persona</Texto><Boton suave texto="Desbloquear" onPress={() => bloquear(yo, persona.id, false).catch(() => avisar('No se ha podido', 'error'))} /></View>
++}
+diff --git a/app-movil/src/piezas/TuCuenta.js b/app-movil/src/piezas/TuCuenta.js
+new file mode 100644
+index 00000000..ddaee520
+--- /dev/null
++++ b/app-movil/src/piezas/TuCuenta.js
+@@ -0,0 +1,51 @@
++// Lo de tu cuenta que las tiendas piden dentro de la app (1674): el botón de Apple, borrar la
++// cuenta y la gente que has bloqueado.
++import { useEffect, useState } from 'react'
++import { TextInput, View } from 'react-native'
++import * as Apple from 'expo-apple-authentication'
++import * as WebBrowser from 'expo-web-browser'
++import { useQuery } from '@tanstack/react-query'
++import { LETRA, M, usarTema } from '../base/tema'
++import { salir, usarSesion, usarYo } from '../base/sesion'
++import { supabase } from '../base/supabase'
++import { avisar } from '../base/avisar'
++import { WEB } from '../base/arranque'
++import { bloquear, usarBloqueados } from '../datos/bloqueos'
++import { genteBloqueada } from '../../../js/bloqueos.js'
++import { Avatar, Boton, Fila, nombreDe } from './base'
++import { Hoja } from './Hoja'
++import { Icono } from './Icono'
++import { Texto } from './Texto'
++import { vibrar } from './Toque'
++
++// El de Apple, sin tocar: sus normas no dejan cambiarle ni el texto ni el logo.
++export const BotonApple = ({ oscuro, onPress }) => <Apple.AppleAuthenticationButton buttonType={Apple.AppleAuthenticationButtonType.CONTINUE} buttonStyle={oscuro ? Apple.AppleAuthenticationButtonStyle.WHITE : Apple.AppleAuthenticationButtonStyle.BLACK} cornerRadius={25} style={{ height: 50 }} onPress={onPress} />
++
++export function BorrarCuenta({ abierta, cerrar, alBorrar }) {
++  const t = usarTema(); const { perfil } = usarSesion(); const [escrito, setEscrito] = useState(''); const [va, setVa] = useState(false)
++  const usuario = perfil?.username || '', tienda = perfil?.tipo === 'tienda'
++  useEffect(() => { if (abierta) setEscrito('') }, [abierta])
++  const aLaWeb = () => { cerrar(); WebBrowser.openBrowserAsync(`${WEB}/ajustes?ver=borrar`).catch(() => {}) }
++  const borrar = async () => {
++    setVa(true)
++    const { error } = await supabase.rpc('cuenta_borrar_ya', { p_motivo: 'Desde la app' }).then((r) => r, (error) => ({ error }))
++    setVa(false)
++    // Sin la migración 1612, el camino de siempre es el de la web.
++    if (error && /cuenta_borrar_ya|PGRST202|42883/.test(`${error.message} ${error.code}`)) return aLaWeb()
++    if (error) { vibrar('mal'); return avisar('No se ha podido borrar. Prueba otra vez', 'error') }
++    cerrar(); await salir().catch(() => {}); avisar('Tu cuenta se ha borrado'); alBorrar?.()
++  }
++  const pie = tienda ? <Boton texto="Pedirlo en la web" icono="externalLink" onPress={aLaWeb} />
++    : <Boton texto={va ? 'Borrando…' : 'Borrar mi cuenta ya'} color="#d92d3a" tinta="#fff" desactivado={va || !usuario || escrito.trim().toLowerCase() !== usuario.toLowerCase()} onPress={borrar} />
++  const L = [['trash', '#f0525f', 'Se borra', 'Tu perfil, tu colección, tus deseos, álbumes, mazos y partidas, tus mensajes y tus direcciones.'], ['messageSquare', '#7cbae4', 'Queda, sin tu nombre', 'Lo que has escrito en el foro y los tratos cerrados.'], ['clock', '#e4b44a', 'No hay vuelta atrás', tienda ? 'Es una cuenta de tienda: el equipo la revisa antes de borrarla.' : 'Se borra en el momento.']]
++  return <Hoja abierta={abierta} alCerrar={cerrar} titulo="Borrar mi cuenta" pie={pie}><View style={{ paddingHorizontal: M, gap: 16 }}>
++    {L.map(([i, c, a, b]) => <View key={a} style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}><View style={{ width: 46, height: 46, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: `${c}2b` }}><Icono nombre={i} tamano={22} color={c} /></View><View style={{ flex: 1, gap: 2 }}><Texto tipo="fuerte">{a}</Texto><Texto tipo="chico" color="medio">{b}</Texto></View></View>)}
++    {!tienda && <View style={{ gap: 8 }}><Texto tipo="chico" color="medio">Para confirmarlo, escribe tu nombre de usuario: <Texto tipo="chico">{usuario}</Texto></Texto><TextInput accessibilityLabel="Tu nombre de usuario" value={escrito} onChangeText={setEscrito} autoCapitalize="none" autoCorrect={false} spellCheck={false} style={{ height: 54, borderRadius: 18, paddingHorizontal: 18, fontSize: 17, fontFamily: LETRA.media, color: t.texto, backgroundColor: t.caja }} /></View>}
++  </View></Hoja>
++}
++export function GenteBloqueada({ abierta, cerrar }) {
++  const yo = usarYo(); const B = usarBloqueados()
++  const q = useQuery({ queryKey: ['gente-bloqueada', yo, (B || []).join()], enabled: abierta && Boolean(B?.length), placeholderData: (x) => x, queryFn: () => genteBloqueada(yo) })
++  useEffect(() => { if (abierta && B && !B.length) cerrar() }, [B?.length])
++  return <Hoja abierta={abierta} alCerrar={cerrar} titulo="Gente bloqueada"><View>{(q.data || []).filter((p) => B?.includes(p.id)).map((p) => <Fila key={p.id} titulo={nombreDe(p)} izquierda={<Avatar perfil={p} />} derecha={<Boton suave texto="Desbloquear" onPress={() => bloquear(yo, p.id, false).catch(() => avisar('No se ha podido', 'error'))} />} />)}</View></Hoja>
++}
+diff --git a/css/ajustes.css b/css/ajustes.css
+index 71680f7c..ecd9b095 100644
+--- a/css/ajustes.css
++++ b/css/ajustes.css
+@@ -674,3 +674,7 @@
+ .aj-moneda { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-sm); }
+ .aj-moneda select { min-height: 44px; padding: 0 var(--e-md); border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--white); color: var(--text); font: inherit; }
+ .aj-moneda select:focus { outline: none; box-shadow: var(--shadow-ring); }
++
++/* 1674: la gente que has bloqueado. */
++.aj-bloqueada { display: grid; gap: var(--e-xs); margin: 0; padding: 0; list-style: none; }
++.aj-bloqueada li { display: flex; align-items: center; justify-content: space-between; gap: var(--e-md); min-height: 52px; }
+diff --git a/css/foro.css b/css/foro.css
+index 9cdc4ec3..58dc593c 100644
+--- a/css/foro.css
++++ b/css/foro.css
+@@ -2976,3 +2976,8 @@ html:has(#temaResponder) {
+ }
+ #foroTitulo .tramo-ico { width: 32px; height: 32px; }
+ #foroTitulo .tramo-ico svg { width: 18px; height: 18px; }
++
++/* 1674: el mensaje de alguien que has bloqueado, plegado. */
++.foro-bloqueado > summary { display: flex; align-items: center; gap: var(--e-sm); min-height: 44px; padding: var(--e-sm) var(--e-md); border-radius: var(--radius-md); background: var(--bg-soft, var(--ice)); color: var(--text-mid); font-size: var(--t-sm); cursor: pointer; }
++.foro-bloqueado > summary::after { content: 'Ver'; margin-inline-start: auto; color: var(--navy); font-weight: 600; }
++.foro-bloqueado[open] > summary::after { content: 'Plegar'; }
+diff --git a/css/mensajes.css b/css/mensajes.css
+index c4fea201..ecfc4016 100644
+--- a/css/mensajes.css
++++ b/css/mensajes.css
+@@ -1687,3 +1687,7 @@ html:has(body.msg-hilo-abierto) { overscroll-behavior-y: none; }
+   .msg-trato .cp-trato .cp-ruta-nombres { max-width: 480px; }
+   .cp-rn small { font-size: var(--t-2xs); letter-spacing: 0; }
+ }
++
++/* 1674: con alguien bloqueado, en vez de la caja de escribir. */
++.msg-bloqueo { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--e-xs); margin: 0; padding: var(--e-md) var(--e-md) calc(var(--e-md) + var(--seguro-abajo)); border-top: 1px solid var(--border); color: var(--text-mid); font-size: var(--t-sm); }
++.msg-compositor[hidden] { display: none; }
+diff --git a/css/perfil.css b/css/perfil.css
+index b8f42227..3b17c6c8 100644
+--- a/css/perfil.css
++++ b/css/perfil.css
+@@ -3122,3 +3122,8 @@ html:has(.cpk-hoja[open]) { overflow: hidden; }
+ .cpk-previa b { display: block; font-size: var(--t-sm); line-height: 1.3; }
+ .cpk-previa p { margin: 2px 0 0; color: var(--text-mid); font-size: var(--t-xs); line-height: 1.4; }
+ .cpk-previa .av-cita { font-size: var(--t-xs); }
++
++/* ── Bloquear (1674): el «⋯» de otra persona y, si está bloqueada, sin lo que no se puede ── */
++.perfil-mas-boton { flex: 0 0 auto !important; min-width: 44px; min-height: 44px; padding-inline: 12px; }
++.perfil-bloqueo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-xs); margin: 0; padding: var(--e-sm) var(--e-lg); border-top: 1px solid var(--border); color: var(--text-mid); font-size: var(--t-sm); }
++.con-bloqueo :is(#btnFollowToggle, #btnMessageUser, #btnProponerCambio, [data-pt-proponer]) { display: none; }
+diff --git a/css/persona-mas.css b/css/persona-mas.css
+new file mode 100644
+index 00000000..c58a5b4f
+--- /dev/null
++++ b/css/persona-mas.css
+@@ -0,0 +1,32 @@
++/* El «⋯» de una persona (1674, js/persona-mas.js): hoja en el móvil, al lado del botón en el PC. */
++.pm { width: 100%; max-width: none; max-height: 92dvh; overflow-y: auto; margin: auto 0 0; padding: 0 0 calc(var(--e-md) + var(--seguro-abajo)); border: 0; border-radius: var(--radius-lg) var(--radius-lg) 0 0; background: var(--white); color: var(--text); }
++.pm::backdrop { background: rgb(3 8 13 / 60%); }
++.pm-tirador { width: 40px; height: 4px; margin: var(--e-sm) auto var(--e-xs); border-radius: 2px; background: var(--border); }
++.pm-fila { display: flex; align-items: center; gap: var(--e-md); width: 100%; min-height: 60px; padding: var(--e-sm) var(--e-lg); border: 0; background: none; color: var(--text); font: inherit; text-align: start; cursor: pointer; }
++.pm-fila:hover { background: var(--ice); }
++.pm-ico { display: grid; color: var(--text-mid); }
++.pm-t { display: grid; min-width: 0; }
++.pm-t b { font-weight: 600; }
++.pm-t small { color: var(--text-mid); font-size: var(--t-sm); }
++.pm-mal .pm-ico, .pm-mal b { color: var(--danger); }
++.pm-form { display: grid; gap: var(--e-md); padding: var(--e-sm) var(--e-lg) 0; }
++.pm-form h2 { margin: 0; font-size: var(--t-xl); }
++.pm-form p { margin: 0; color: var(--text-mid); }
++.pm-motivos { display: grid; }
++.pm-motivos label { display: flex; align-items: center; gap: var(--e-sm); min-height: 44px; cursor: pointer; }
++.pm-motivos input { width: 20px; height: 20px; accent-color: var(--acento); }
++.pm-detalle { display: grid; gap: var(--e-xs); font-size: var(--t-sm); font-weight: 600; }
++.pm-detalle textarea { width: 100%; padding: var(--e-sm) var(--e-md); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg); color: var(--text); font: inherit; font-size: 1rem; font-weight: 400; resize: vertical; }
++.pm-botones { display: flex; gap: var(--e-sm); }
++.pm-botones > * { flex: 1 1 0; justify-content: center; min-height: 44px; }
++.pm .pm-si { border-color: var(--danger-solid); background: var(--danger-solid); color: var(--blanco-fijo); }
++@media (min-width: 901px) {
++  .pm { position: fixed; inset: var(--pm-y, 20vh) auto auto var(--pm-x, calc(50vw - 160px)); width: 320px; margin: 0; padding: var(--e-sm) 0; border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); }
++  .pm::backdrop { background: transparent; }
++  .pm-tirador { display: none; }
++  .pm-form { padding: var(--e-sm) var(--e-md); }
++}
++@media (prefers-reduced-motion: no-preference) {
++  .pm[open] { animation: pm-sube 0.22s var(--ease); }
++}
++@keyframes pm-sube { from { transform: translateY(24px); opacity: 0; } }
+diff --git a/js/ajustes.js b/js/ajustes.js
+index ecfc989e..5e88966b 100644
+--- a/js/ajustes.js
++++ b/js/ajustes.js
+@@ -398,9 +398,21 @@ const privacidadHtml = () => `
+     </div>
+     <h3>Lo que ve alguien sin cuenta</h3>
+     <p class="aj-nota">Tu nombre, tu foto, tu nivel y tus logros, tus temas y guías y, si es pública, tu colección. Nunca tu cumpleaños con el año, tus guardados, quién te invitó ni tus datos de envío o de pago.</p>
+-    ${perfil?.id ? `<a class="btn-secondary" href="${profileUrl(perfil)}${perfil.username ? '?' : '&'}como=desconocido" data-ver-desconocido>${icons.eye(16)} Ver mi perfil como un desconocido</a>` : ''}`
+-
++    ${perfil?.id ? `<a class="btn-secondary" href="${profileUrl(perfil)}${perfil.username ? '?' : '&'}como=desconocido" data-ver-desconocido>${icons.eye(16)} Ver mi perfil como un desconocido</a>` : ''}
++    <div id="ajBloqueada"></div>`
++
++// La gente que has bloqueado (1674), para poder echarte atrás sin buscar su perfil.
++async function pintarBloqueada(caja) {
++  const { genteBloqueada, ponerBloqueo } = await import('./bloqueos.js')
++  const G = await genteBloqueada(session.user.id)
++  caja.innerHTML = G.length ? `<h3>Gente que has bloqueado</h3><ul class="aj-bloqueada">${G.map((p) => `<li><a href="${profileUrl(p)}">${escapeHtml(p.display_name || p.username || 'Usuario')}</a><button type="button" class="btn-secondary" data-desbloquear="${p.id}">Desbloquear</button></li>`).join('')}</ul>` : ''
++  caja.querySelectorAll('[data-desbloquear]').forEach((b) => b.addEventListener('click', async () => {
++    b.disabled = true
++    try { await ponerBloqueo(session.user.id, b.dataset.desbloquear, false); await pintarBloqueada(caja) } catch { b.disabled = false; showToast('No se ha podido guardar.', 'error') }
++  }))
++}
+ function montarPrivacidad(panel) {
++  void pintarBloqueada(panel.querySelector('#ajBloqueada')).catch(() => {})
+   panel.querySelector('[data-interruptor="hide_activity"]').addEventListener('change', async (e) => {
+     if (!(await guardar({ hide_activity: e.target.checked }))) e.target.checked = !e.target.checked
+   })
+diff --git a/js/bloqueos.js b/js/bloqueos.js
+new file mode 100644
+index 00000000..fc40c739
+--- /dev/null
++++ b/js/bloqueos.js
+@@ -0,0 +1,39 @@
++// BLOQUEAR Y REPORTAR (1674), lo que comparten la web y la app: quién tienes bloqueado, ponerlo y
++// quitarlo, y mandar un reporte al equipo. Sin tocar la página: lo importa también app-movil.
++import { supabase } from './supabase.js'
++
++export const MOTIVOS = [
++  ['acoso', 'Me acosa o me insulta'],
++  ['estafa', 'Estafa o no ha cumplido un trato'],
++  ['contenido', 'Contenido sexual o violento'],
++  ['suplanta', 'Se hace pasar por otra persona'],
++  ['spam', 'Publicidad o spam'],
++  ['otro', 'Otra cosa'],
++]
++// Hasta que se ejecute la migración, la tabla no existe: se dice con `null` y nadie enseña el botón.
++const sinTabla = (e) => /42P01|PGRST205|user_blocks/.test(`${e?.code} ${e?.message}`)
++
++export async function misBloqueados(yo) {
++  if (!yo) return new Set()
++  const { data, error } = await supabase.from('user_blocks').select('bloqueado').eq('user_id', yo)
++  if (error) return sinTabla(error) ? null : new Set()
++  return new Set((data || []).map((x) => x.bloqueado))
++}
++export async function genteBloqueada(yo) {
++  const B = await misBloqueados(yo)
++  if (!B?.size) return []
++  const { data } = await supabase.from('user_profiles').select('id, username, display_name, avatar_url').in('id', [...B])
++  return data || []
++}
++export async function ponerBloqueo(yo, otro, si) {
++  const { error } = si
++    ? await supabase.from('user_blocks').insert({ user_id: yo, bloqueado: otro })
++    : await supabase.from('user_blocks').delete().eq('user_id', yo).eq('bloqueado', otro)
++  // Ya estaba bloqueada (otra pestaña, la app): es lo que se pedía.
++  if (error && error.code !== '23505') throw error
++}
++export async function reportar(yo, tipo, id, motivo, detalle = '') {
++  const texto = [MOTIVOS.find(([k]) => k === motivo)?.[1], detalle.trim()].filter(Boolean).join(': ').slice(0, 1000)
++  const { error } = await supabase.from('content_reports').insert({ reporter_id: yo, content_type: tipo, content_id: id, reason: texto || null })
++  if (error) throw error
++}
+diff --git a/js/mensajes.js b/js/mensajes.js
+index 3bed3578..4476bac0 100644
+--- a/js/mensajes.js
++++ b/js/mensajes.js
+@@ -797,12 +797,26 @@ async function renderThread(session, conversationId) {
+   el.addEventListener('touchend', soltarToque)
+   el.addEventListener('touchcancel', soltarToque)
+ 
++  // ── BLOQUEAR (1674): con alguien bloqueado no hay dónde escribir; se dice y se puede quitar ──
++  let bloqueado = null
++  const pintarBloqueo = () => {
++    const form = document.getElementById('msgCompositor')
++    form.hidden = Boolean(bloqueado)
++    document.getElementById('msgBloqueo')?.remove()
++    if (!bloqueado) return
++    form.insertAdjacentHTML('afterend', `<p class="msg-bloqueo" id="msgBloqueo">${icons.ban(16)} Tienes bloqueada a esta persona. <button type="button" class="link-btn">Desbloquear</button></p>`)
++    document.querySelector('#msgBloqueo button').onclick = async () => {
++      try { await (await import('./bloqueos.js')).ponerBloqueo(miId, otherProfile.id, false); bloqueado = false; pintarBloqueo() } catch { showToast('No se ha podido guardar.', 'error') }
++    }
++  }
++  import('./bloqueos.js').then((m) => m.misBloqueados(miId)).then((B) => { bloqueado = B ? B.has(otherProfile.id) : null; if (!sig?.aborted) pintarBloqueo() }).catch(() => {})
++
+   // ── FIJAR Y ARCHIVAR (1141): en el «⋯» de la cabecera ──
+   if (con1141) {
+     const botonMas = document.getElementById('msgMas')
+     const menuMas = document.getElementById('msgMasMenu')
+     const pintarMenu = () => {
+-      menuMas.innerHTML = `<button type="button" data-poner="fijar">${icons.pin(16)} ${fila1141?.fijada_at ? 'Quitar de fijadas' : 'Fijar arriba'}</button><button type="button" data-poner="archivar">${icons.folder(16)} ${fila1141?.archivada_at ? 'Sacar de archivadas' : 'Archivar'}</button>`
++      menuMas.innerHTML = `<button type="button" data-poner="fijar">${icons.pin(16)} ${fila1141?.fijada_at ? 'Quitar de fijadas' : 'Fijar arriba'}</button><button type="button" data-poner="archivar">${icons.folder(16)} ${fila1141?.archivada_at ? 'Sacar de archivadas' : 'Archivar'}</button><button type="button" data-poner="persona">${icons.flag(16)} Reportar o bloquear</button>`
+     }
+     const cerrarMenu = () => {
+       menuMas.hidden = true
+@@ -818,6 +832,10 @@ async function renderThread(session, conversationId) {
+       const que = e.target.closest('[data-poner]')?.dataset.poner
+       if (!que) return
+       cerrarMenu()
++      if (que === 'persona') {
++        const { abrirMasDePersona } = await import('./persona-mas.js')
++        return abrirMasDePersona({ yo: miId, persona: otherProfile, bloqueada: bloqueado, boton: botonMas, compartir: false, alBloquear: (si) => { bloqueado = si; pintarBloqueo(); void pintarListaLateral(session, conversationId) } })
++      }
+       const si = que === 'fijar' ? !fila1141?.fijada_at : !fila1141?.archivada_at
+       const antes = fila1141
+       try {
+diff --git a/js/messages.js b/js/messages.js
+index 4d2ea17c..ba0723b5 100644
+--- a/js/messages.js
++++ b/js/messages.js
+@@ -1,5 +1,6 @@
+ import { supabase } from './supabase.js'
+ import { COLUMNAS_RANGO } from './rangos.js'
++import { misBloqueados } from './bloqueos.js'
+ import { cuentaNoLeidos, ordenarConversaciones, propuestaDe } from './mensajes-puro.js'
+ 
+ export async function findOrCreateConversation(myId, otherId) {
+@@ -31,9 +32,10 @@ export async function listConversations(myId) {
+   const lastReadByConv = Object.fromEntries(rows.map((r) => [r.conversation_id, r.last_read_at]))
+   const filaPorConv = Object.fromEntries(rows.map((r) => [r.conversation_id, r]))
+ 
+-  const [{ data: otherParticipants }, { data: messages }] = await Promise.all([
++  const [{ data: otherParticipants }, { data: messages }, bloqueados] = await Promise.all([
+     supabase.from('conversation_participants').select('conversation_id, user_id').in('conversation_id', convIds).neq('user_id', myId),
+     supabase.from('private_messages').select('*').in('conversation_id', convIds).order('created_at', { ascending: false }),
++    misBloqueados(myId).catch(() => null),
+   ])
+ 
+   const otherIdByConv = Object.fromEntries((otherParticipants || []).map((p) => [p.conversation_id, p.user_id]))
+@@ -52,8 +54,9 @@ export async function listConversations(myId) {
+   const porConv = {}
+   for (const m of messages || []) (porConv[m.conversation_id] ||= []).push(m)
+ 
++  // Con quien has bloqueado (1674) no sale en la lista; al desbloquear, vuelve con todo.
+   return ordenarConversaciones(
+-    convIds.map((id) => {
++    convIds.filter((id) => !bloqueados?.has(otherIdByConv[id])).map((id) => {
+       const lastMessage = lastMessageByConv[id] || null
+       const lastReadAt = lastReadByConv[id]
+       const noLeidos = cuentaNoLeidos(porConv[id], myId, lastReadAt)
+diff --git a/js/persona-mas.js b/js/persona-mas.js
+new file mode 100644
+index 00000000..98d0e5f0
+--- /dev/null
++++ b/js/persona-mas.js
+@@ -0,0 +1,80 @@
++// EL «⋯» DE UNA PERSONA (1674): compartir su perfil, reportarla y bloquearla. En el móvil sube
++// desde abajo; en el PC se abre al lado del botón. Se baja al tocarlo, no antes.
++import { icons } from './icons.js'
++import { escapeHtml } from './html.js'
++import { hojaInyectada } from './hoja.js'
++import { showToast } from './toast.js'
++import { MOTIVOS, ponerBloqueo, reportar } from './bloqueos.js'
++
++const fila = (que, icono, titulo, sub, clase = '') => `<button type="button" class="pm-fila ${clase}" data-pm="${que}"><span class="pm-ico">${icono}</span><span class="pm-t"><b>${titulo}</b>${sub ? `<small>${sub}</small>` : ''}</span></button>`
++
++// `bloqueada` es null si la migración aún no está: entonces no se ofrece.
++export async function abrirMasDePersona({ yo, persona, bloqueada = null, boton = null, alBloquear = null, compartir = true, reporte = ['user', persona.id] }) {
++  await hojaInyectada('css/persona-mas.css')
++  const nombre = escapeHtml(persona.display_name || persona.username || 'esta persona')
++  const d = document.createElement('dialog')
++  d.className = 'pm'
++  d.setAttribute('aria-label', `Más opciones de ${persona.display_name || persona.username || 'esta persona'}`)
++  const pintar = (html, foco) => { d.innerHTML = `<div class="pm-tirador" aria-hidden="true"></div>${html}`; colocar(); d.querySelector(foco || 'button')?.focus({ preventScroll: true }) }
++  // En el PC, pegado a su botón y siempre entero en la pantalla, aunque el formulario sea más alto.
++  const colocar = () => {
++    if (!d.open || !boton || !matchMedia('(min-width: 901px)').matches) return
++    const r = boton.getBoundingClientRect()
++    d.style.setProperty('--pm-x', `${Math.max(16, Math.min(innerWidth - 336, r.right - 320))}px`)
++    d.style.setProperty('--pm-y', `${Math.max(16, Math.min(r.bottom + 8, innerHeight - d.offsetHeight - 16))}px`)
++  }
++  const menu = () => pintar(`
++    ${compartir ? fila('compartir', icons.share(20), 'Compartir perfil', '') : ''}
++    ${fila('reportar', icons.flag(20), 'Reportar', 'Lo ve el equipo de PokeDoc')}
++    ${bloqueada === null ? '' : bloqueada ? fila('quitar', icons.check(20), 'Desbloquear', 'Volveréis a poder escribiros') : fila('bloquear', icons.ban(20), 'Bloquear', 'No te podrá escribir ni proponer cambios', 'pm-mal')}`)
++  const cerrar = () => { d.close(); d.remove(); boton?.focus?.({ preventScroll: true }) }
++
++  d.addEventListener('click', async (e) => {
++    if (e.target === d) return cerrar()
++    const b = e.target.closest('[data-pm]')
++    if (!b) return
++    const que = b.dataset.pm
++    if (que === 'cerrar') return cerrar()
++    if (que === 'menu') return menu()
++    if (que === 'compartir') {
++      const url = `${location.origin}/usuario/${encodeURIComponent(persona.username || persona.id)}`
++      cerrar()
++      if (navigator.share && matchMedia('(pointer: coarse)').matches) return navigator.share({ title: persona.display_name || persona.username, url }).catch(() => {})
++      return navigator.clipboard.writeText(url).then(() => showToast('Enlace copiado.', 'success'), () => showToast(url))
++    }
++    if (que === 'reportar') {
++      return pintar(`<form class="pm-form"><h2>¿Qué ha pasado?</h2><div class="pm-motivos">${MOTIVOS.map(([k, t], i) => `<label><input type="radio" name="pmMotivo" value="${k}" ${i ? '' : 'checked'}/><span>${t}</span></label>`).join('')}</div>
++        <label class="pm-detalle">Cuéntanos más, si quieres<textarea id="pmDetalle" rows="3" maxlength="800"></textarea></label>
++        <div class="pm-botones"><button type="button" class="btn-secondary" data-pm="menu">Atrás</button><button type="submit" class="btn-primary">Enviar</button></div></form>`, 'input')
++    }
++    if (que === 'bloquear') {
++      return pintar(`<div class="pm-form"><h2>¿Bloquear a ${nombre}?</h2><p>No podréis escribiros ni proponeros cambios, y dejáis de seguiros. En el foro, sus mensajes te saldrán plegados. No le avisamos.</p>
++        <div class="pm-botones"><button type="button" class="btn-secondary" data-pm="menu">Atrás</button><button type="button" class="btn-primary pm-si" data-pm="si">Bloquear</button></div></div>`, '[data-pm="menu"]')
++    }
++    if (que === 'si' || que === 'quitar') {
++      const si = que === 'si'
++      b.disabled = true
++      try {
++        await ponerBloqueo(yo, persona.id, si)
++        cerrar()
++        showToast(si ? `Has bloqueado a ${persona.display_name || persona.username}.` : 'Desbloqueada.', 'success')
++        alBloquear?.(si)
++      } catch { b.disabled = false; showToast('No se ha podido guardar. Prueba otra vez.', 'error') }
++    }
++  })
++  d.addEventListener('submit', async (e) => {
++    e.preventDefault()
++    const b = d.querySelector('[type="submit"]')
++    b.disabled = true
++    try {
++      await reportar(yo, ...reporte, d.querySelector('[name="pmMotivo"]:checked')?.value, d.querySelector('#pmDetalle').value)
++      cerrar()
++      showToast('Gracias, lo revisa el equipo.', 'success')
++    } catch (err) { b.disabled = false; showToast(/ritmo|rápido|espera/i.test(err.message) ? err.message : 'No se ha podido enviar. Prueba otra vez.', 'error') }
++  })
++  d.addEventListener('cancel', (e) => { e.preventDefault(); cerrar() })
++  menu()
++  document.body.appendChild(d)
++  d.showModal()
++  colocar()
++}
+diff --git a/js/tema.js b/js/tema.js
+index a14b0e0d..d2d86892 100644
+--- a/js/tema.js
++++ b/js/tema.js
+@@ -59,6 +59,8 @@ const elResponder = document.getElementById('temaResponder')
+ 
+ let sesion = null
+ let soyStaff = false
++// A quién tienes bloqueado (1674); null mientras no exista la tabla.
++let bloqueados = null
+ let tema = null
+ let foro = null
+ let pagina = paginaPedida
+@@ -540,6 +542,13 @@ async function pintarMensajes() {
+     }).catch(() => {})
+   }
+   wireReportButtons(elMensajes, sesion)
++  elMensajes.querySelectorAll('[data-bloquear]').forEach((b) =>
++    b.addEventListener('click', async () => {
++      const id = b.dataset.bloquear
++      const { abrirMasDePersona } = await import('./persona-mas.js')
++      abrirMasDePersona({ yo: sesion.user.id, persona: { ...perfiles[id], id }, bloqueada: bloqueados.has(id), boton: b, compartir: false, reporte: ['forum_post', b.closest('[data-mensaje]').dataset.mensaje], alBloquear: (si) => { bloqueados[si ? 'add' : 'delete'](id); void pintarMensajes() } })
++    })
++  )
+   pintarEncuesta()
+ }
+ 
+@@ -626,7 +635,7 @@ function mensajeHtml(m, numero, perfiles, cuentas, citadoPorId, { seguido = fals
+   const esLaSolucion = tema.solved_post_id && tema.solved_post_id === m.id
+   const puedeResolver = puedoEditarTema() && numero > 1
+ 
+-  return `
++  const html = `
+   <article class="foro-mensaje${esLaSolucion ? ' foro-mensaje-solucion' : ''}${esMio ? ' foro-mensaje-mio' : ''}${seguido ? ' foro-mensaje-seguido' : ''}" id="mensaje-${m.id}" data-mensaje="${m.id}" data-autor="${escapeHtml(m.author_id || '')}">
+     <div class="foro-mensaje-autor">
+       ${avatarHtml(perfil, 56)}
+@@ -706,6 +715,7 @@ function mensajeHtml(m, numero, perfiles, cuentas, citadoPorId, { seguido = fals
+                     : ''
+                 }
+                 ${reportButtonHtml('forum_post', m.id)}
++                ${sesion && !esMio && m.author_id && bloqueados ? `<button type="button" class="foro-mas-item" data-bloquear="${m.author_id}">${icons.ban(14)} Bloquear</button>` : ''}
+               </div>
+             </details>`
+           }
+@@ -713,6 +723,8 @@ function mensajeHtml(m, numero, perfiles, cuentas, citadoPorId, { seguido = fals
+       </footer>
+     </div>
+   </article>`
++  // De alguien que has bloqueado (1674): plegado, por si hace falta para seguir el hilo.
++  return bloqueados?.has(m.author_id) ? `<details class="foro-bloqueado"><summary>${icons.ban(14)} Mensaje de alguien que has bloqueado</summary>${html}</details>` : html
+ }
+ 
+ function recortar(html) {
+@@ -1487,6 +1499,7 @@ async function init() {
+     return
+   }
+   sesion = await getSession()
++  if (sesion) bloqueados = await import('./bloqueos.js').then((x) => x.misBloqueados(sesion.user.id)).catch(() => null)
+   if (sesion) soyStaff = await esDelEquipo(sesion)
+ 
+   if (!(await cargar())) return
+diff --git a/js/usuario.js b/js/usuario.js
+index b0eddf66..83b61192 100644
+--- a/js/usuario.js
++++ b/js/usuario.js
+@@ -222,6 +222,29 @@ function loadMessageButton() {
+   }
+ }
+ 
++// ── Bloquear y reportar (1674) ──
++async function montarMas() {
++  const btn = document.getElementById('btnMasPersona')
++  if (!btn || !currentSession || currentSession.user.id === profileId) return
++  const yo = currentSession.user.id
++  const bloqueados = await import('./bloqueos.js').then((m) => m.misBloqueados(yo)).catch(() => null)
++  let si = bloqueados ? bloqueados.has(profileId) : null
++  // Con alguien bloqueado no se ofrece lo que la base va a decir que no.
++  const pintar = () => {
++    document.querySelector('.perfil-ajena')?.classList.toggle('con-bloqueo', Boolean(si))
++    let aviso = document.getElementById('avisoBloqueo')
++    if (!si) return aviso?.remove()
++    if (!aviso) document.getElementById('profileHero').insertAdjacentHTML('beforeend', `<p class="perfil-bloqueo" id="avisoBloqueo">${icons.ban(16)} Tienes bloqueada a esta persona. <button type="button" class="link-btn" id="btnDesbloquear">Desbloquear</button></p>`)
++    aviso = document.getElementById('btnDesbloquear')
++    if (aviso) aviso.onclick = async () => {
++      try { await (await import('./bloqueos.js')).ponerBloqueo(yo, profileId, false); si = false; pintar(); loadFollowButton() } catch { showToast('No se ha podido guardar.', 'error') }
++    }
++  }
++  pintar()
++  btn.classList.remove('hidden')
++  btn.onclick = () => import('./persona-mas.js').then((m) => m.abrirMasDePersona({ yo, persona: { ...profile, id: profileId }, bloqueada: si, boton: btn, alBloquear: (v) => { si = v; pintar(); loadFollowButton() } })).catch(() => showToast('No se ha podido abrir.', 'error'))
++}
++
+ // ── Seguir / Dejar de seguir ──
+ async function loadFollowButton() {
+   const btn = document.getElementById('btnFollowToggle')
+@@ -411,6 +434,7 @@ async function init() {
+   }
+ 
+   loadMessageButton()
++  void montarMas()
+   import('./perfil-trueque.js').then((m) => {
+     const montado = m.montarTrueque(document.getElementById('perfilTrueque'), { persona: profile, sesion: currentSession, propia: false, adelanto: adelantoDeCambios })
+     cuerpoListo()
+diff --git a/normas/comunidad.md b/normas/comunidad.md
+index 0bab4a26..2ac6525c 100644
+--- a/normas/comunidad.md
++++ b/normas/comunidad.md
+@@ -817,3 +817,11 @@
+   `js/creador-solicitud.js`: si se cambia ese texto, /admin deja de entenderlo, así que se
+   cambia ahí y en ningún otro sitio. Y una pieza nueva del kit no lleva huecos de
+   «@tu_cuenta» ni datos inventados: se descarga tal cual.
++- **Bloquear lo hace cumplir la base, no la pantalla** (tanda 1674): `user_blocks` y los disparadores
++  `trg_freno_de_bloqueo` en `private_messages` y `trade_offers`. Vale en los dos sentidos. A quien bloquean
++  no se le dice NUNCA, ni con un texto distinto ni con una función que se pueda llamar. Lo común a la web y
++  la app está en `js/bloqueos.js`: `misBloqueados` da `null` si la tabla no existe, y entonces no se ofrece.
++  Una forma nueva de llegar a alguien (un aviso, un reto, una invitación) mira también `hay_bloqueo`.
++- **Lo que se reporta de una persona es `content_type: 'user'`** (1674), y un mensaje del foro, `forum_post`:
++  Admin los enseña con su nombre y su enlace. Un tipo nuevo va en `REPORT_TYPE_LABELS` y en
++  `loadContentPreviews`, o el equipo lee «Contenido eliminado».
+diff --git a/normas/interfaz.md b/normas/interfaz.md
+index 2a48b693..8fe9afc1 100644
+--- a/normas/interfaz.md
++++ b/normas/interfaz.md
+@@ -822,7 +822,7 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
+ `test-tanda-1661.mjs`). Reglas:
+ 
+ - **NUNCA un WebView**, ni «de momento». Lo que no está pasado a la app no se enseña, o se abre en el navegador del móvil
+-  (hoy: la cuenta, la contraseña, crear cuenta y borrarla).
++  (hoy: el correo, la contraseña y crear cuenta; borrarla ya se hace en la app desde la 1674, lo piden las tiendas).
+ - **Las reglas y las consultas, una sola copia**: la app importa de `../js` (precios, catálogo, búsqueda, motor de torneos,
+   curso, retos…). `metro.config.js` cambia lo que toca la página por su puente (`src/puentes`). Un módulo de `js/` que use
+   la app no puede tocar `document` al cargarse. Si cambias uno, pasa la 1661.
+@@ -883,3 +883,6 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
+   está. Y ningún gancho después de un `return`: lo busca `app-sin-definir.mjs`.
+ - **Lo que cuentan los que prueban la beta** (1670) llega a Admin → Errores como «FALLO (beta)» o «IDEA (beta)», con la
+   pantalla y el modelo del móvil (`piezas/Beta.js`).
++- **Lo que exigen las tiendas** (1674): entrar con Apple si se entra con Google (solo en el iPhone, con SU botón, sin tocarle
++  el texto ni el color), reportar y bloquear donde la gente se escribe (`<MasDePersona>`), y borrar la cuenta dentro de la app
++  (`piezas/TuCuenta.js`). Una pantalla nueva donde alguien ajeno escriba lleva su «⋯».
+diff --git a/novedades.json b/novedades.json
+index a2f06f5f..a56f235a 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,13 @@
+     }
+   ],
+   "entradas": [
++    {
++      "fecha": "2026-12-23",
++      "tipo": "nuevo",
++      "titulo": "Reporta o bloquea a quien te moleste",
++      "texto": "En el perfil de alguien, en una conversación y en el foro, el botón «⋯» te deja reportarlo al equipo o bloquearlo: no podrá escribirte ni proponerte cambios, y no se entera. Se quita en Ajustes, Privacidad.",
++      "enlace": "/usuarios"
++    },
+     {
+       "fecha": "2026-12-23",
+       "tipo": "arreglo",
+diff --git a/supabase-migration-1674-bloquear.sql b/supabase-migration-1674-bloquear.sql
+new file mode 100644
+index 00000000..8c2c845a
+--- /dev/null
++++ b/supabase-migration-1674-bloquear.sql
+@@ -0,0 +1,71 @@
++-- Tanda 1674: bloquear a una persona. Lo piden la App Store y Google Play en
++-- cualquier app donde la gente se escribe.
++--
++-- Quien bloquea y la persona bloqueada no pueden escribirse por privado ni
++-- mandarse propuestas de cambio, en ninguno de los dos sentidos, y dejan de
++-- seguirse. En el foro, sus mensajes salen plegados solo para quien bloquea.
++-- La persona bloqueada no se entera: la tabla solo la lee su dueño.
++-- Se puede ejecutar mas de una vez.
++
++create table if not exists public.user_blocks (
++  user_id uuid not null references auth.users (id) on delete cascade,
++  bloqueado uuid not null references auth.users (id) on delete cascade,
++  created_at timestamptz not null default now(),
++  primary key (user_id, bloqueado),
++  constraint user_blocks_no_uno_mismo check (user_id <> bloqueado)
++);
++create index if not exists user_blocks_bloqueado_idx on public.user_blocks (bloqueado);
++alter table public.user_blocks enable row level security;
++revoke all on public.user_blocks from anon, authenticated;
++grant select, insert, delete on public.user_blocks to authenticated;
++
++drop policy if exists user_blocks_ver on public.user_blocks;
++create policy user_blocks_ver on public.user_blocks for select to authenticated using (user_id = (select auth.uid()));
++drop policy if exists user_blocks_poner on public.user_blocks;
++create policy user_blocks_poner on public.user_blocks for insert to authenticated with check (user_id = (select auth.uid()));
++drop policy if exists user_blocks_quitar on public.user_blocks;
++create policy user_blocks_quitar on public.user_blocks for delete to authenticated using (user_id = (select auth.uid()));
++
++-- Solo la usan los disparadores: si se pudiera llamar desde fuera, diria a
++-- cualquiera quien le ha bloqueado.
++create or replace function public.hay_bloqueo(a uuid, b uuid)
++returns boolean language sql stable security definer set search_path = public, pg_catalog as $$
++  select exists (select 1 from public.user_blocks x
++    where (x.user_id = a and x.bloqueado = b) or (x.user_id = b and x.bloqueado = a))
++$$;
++revoke all on function public.hay_bloqueo(uuid, uuid) from public, anon, authenticated;
++
++create or replace function public.freno_de_bloqueo()
++returns trigger language plpgsql security definer set search_path = public, pg_catalog as $$
++begin
++  if tg_table_name = 'private_messages' then
++    if exists (select 1 from public.conversation_participants c
++      where c.conversation_id = new.conversation_id and c.user_id <> new.sender_id
++        and public.hay_bloqueo(new.sender_id, c.user_id)) then
++      raise exception 'No puedes escribir a esta persona.' using errcode = '42501';
++    end if;
++  elsif public.hay_bloqueo(new.de, new.para) then
++    raise exception 'No puedes proponer cambios a esta persona.' using errcode = '42501';
++  end if;
++  return new;
++end $$;
++revoke all on function public.freno_de_bloqueo() from public, anon, authenticated;
++
++drop trigger if exists trg_freno_de_bloqueo on public.private_messages;
++create trigger trg_freno_de_bloqueo before insert on public.private_messages for each row execute function public.freno_de_bloqueo();
++drop trigger if exists trg_freno_de_bloqueo on public.trade_offers;
++create trigger trg_freno_de_bloqueo before insert on public.trade_offers for each row execute function public.freno_de_bloqueo();
++
++create or replace function public.al_bloquear()
++returns trigger language plpgsql security definer set search_path = public, pg_catalog as $$
++begin
++  delete from public.user_follows f
++    where (f.follower_id = new.user_id and f.following_id = new.bloqueado)
++       or (f.follower_id = new.bloqueado and f.following_id = new.user_id);
++  return new;
++end $$;
++revoke all on function public.al_bloquear() from public, anon, authenticated;
++drop trigger if exists trg_al_bloquear on public.user_blocks;
++create trigger trg_al_bloquear after insert on public.user_blocks for each row execute function public.al_bloquear();
++
++notify pgrst, 'reload schema';
+diff --git a/usuario.html b/usuario.html
+index 523ad201..53b6f1f6 100644
+--- a/usuario.html
++++ b/usuario.html
+@@ -210,6 +210,8 @@
+           <a class="btn-outline hidden" id="btnMessageUser"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg> Mensaje</a>
+           <!-- Proponer un cambio, arriba en el PC (1273); en el móvil va en la tarjeta de cambios. -->
+           <button class="btn-outline hidden" id="btnProponerCambio" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg> Proponer</button>
++          <!-- 1674: compartir, reportar y bloquear (js/persona-mas.js, al tocarlo). -->
++          <button class="btn-outline perfil-mas-boton hidden" id="btnMasPersona" type="button" aria-label="Más opciones" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.4"></circle><circle cx="12" cy="12" r="1.4"></circle><circle cx="19" cy="12" r="1.4"></circle></svg></button>
+         </div>
+       </div>
+     </div>
 -- 
 2.43.0
 
