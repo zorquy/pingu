@@ -805,6 +805,10 @@
   se toca no se mueve al contestar: la prueba mide la posición antes y después. Un formulario que la app muda de sitio sigue
   siendo el de la web; lo que necesite saber de él, que lo avise la web con un evento.
 
+- **Una fila que se desliza (`overflow-x: auto`) con `.sr-only` dentro lleva `position: relative`**
+  (tanda 1673). El texto oculto es absoluto: sin eso se escapa de la fila, ensancha la página y, en un
+  Android, todo lo fijo (la barra de abajo, las hojas) se coloca al ancho de fuera y no se ve. Pasó en
+  los perfiles. Se mira con `document.documentElement.scrollWidth`, no a ojo.
 - **`viewport-fit=cover` es solo para el iPhone y la app** (tanda 1671): en un
   Android lo quita el script de arranque (`CLASE_MOVIL`, `generar-barra-movil.mjs`)
   antes de pintar. Con él, Chrome mete la web instalada debajo de la hora y de los

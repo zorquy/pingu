@@ -94,7 +94,10 @@
   font-weight: 700;
   cursor: pointer;
 }
+/* `relative` (1673): si no, el texto oculto (`.sr-only`, absoluto) de las cartas de más allá se escapa de
+   la fila y ensancha la página: en el móvil, todo lo fijo (la barra, las hojas) se iba fuera de la pantalla. */
 .pc-rejilla.pc-tira {
+  position: relative;
   grid-template-columns: none;
   grid-auto-flow: column;
   grid-auto-columns: 128px;

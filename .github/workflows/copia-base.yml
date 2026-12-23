@@ -46,7 +46,7 @@ jobs:
     env:
       PGURL: ${{ secrets.SUPABASE_DB_URL }}
       PGURL_PRUEBA: postgresql://postgres:prueba@localhost:5432/prueba
-      DESTINO: ${{ runner.temp }}/copias
+      DESTINO: /home/runner/work/_temp/copias
     steps:
       - uses: actions/checkout@v4
       - name: Cliente de Postgres 17

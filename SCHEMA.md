@@ -55247,6 +55247,12 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1673 — Los perfiles, a su ancho en el móvil, y la copia de la base que no arrancaba
+
+- `.pc-rejilla.pc-tira` es `position: relative`: contiene los `.sr-only` de sus cartas. Sin eso, `scrollWidth` del documento era
+  2.565 y `innerWidth` 1.560 en un móvil de 390 (Chrome encoge la escala mínima para que quepa lo que sobresale).
+- `copia-base.yml`: `DESTINO` con ruta fija; el contexto `runner` no existe en `jobs.<id>.env` y GitHub daba el fichero por malo.
+
 ## Tanda 1672 — Todo cambio y toda propuesta, en móvil, PC y app
 
 - Solo normas (CLAUDE.md). El álbum de doce, mirado en la app: `Album.js` calcula el tamaño con `rejillaDe()`, así que una hoja

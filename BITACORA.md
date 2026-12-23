@@ -4,6 +4,18 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-23 (910) — PINGU-Claude (1673 — Los perfiles, a su ancho en el móvil, y la copia de la base que no arrancaba)
+
+**Hecho**: en los perfiles (el tuyo y los demás), la página se ensanchaba en el móvil hasta 2.565 px: el texto oculto de las
+cartas de «Da» y «Busca» se salía de su fila. En un Android la barra de abajo no se veía. Era ya así en producción. Miradas
+30 páginas a 390 px: solo pasaba ahí.
+
+**Copia de la base en GitHub**: fallaba siempre, antes de empezar, por una variable que no se puede usar en ese sitio
+(`runner.temp` en el `env` del trabajo). Arreglado. Para que corra de noche sigue haciendo falta que el fichero esté en `main` y
+los dos secretos (`SUPABASE_DB_URL` y `COPIA_CLAVE`): ver su cabecera.
+
+**Ficheros**: css/perfil-cambios.css, .github/workflows/copia-base.yml, normas/interfaz.md, novedades.json. A la app no le toca.
+
 ## 2026-12-23 (909) — PINGU-Claude (1672 — Todo cambio y toda propuesta, en móvil, PC y app)
 
 **Norma nueva de PINGU, para las dos sesiones**: todo cambio y toda propuesta se piensa y se enseña en **los tres sitios: la

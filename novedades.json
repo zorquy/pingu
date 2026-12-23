@@ -36,6 +36,13 @@
     {
       "fecha": "2026-12-23",
       "tipo": "arreglo",
+      "titulo": "Los perfiles, a su ancho en el móvil",
+      "texto": "En algunos móviles, al abrir un perfil la página se ensanchaba y no salía el menú de abajo. Ya se ve entera y con su menú.",
+      "enlace": "/usuarios"
+    },
+    {
+      "fecha": "2026-12-23",
+      "tipo": "arreglo",
       "titulo": "Las hojas de doce, de 4 × 3",
       "captura": "/assets/novedades/album.webp",
       "texto": "Las hojas de doce bolsillos de tus álbumes son ahora de cuatro cartas a lo ancho y tres a lo alto, como en los archivadores de verdad. Tus cartas siguen en la misma página y en el mismo orden.",
