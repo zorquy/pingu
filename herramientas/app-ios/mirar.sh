@@ -12,7 +12,7 @@ xcrun simctl privacy "$UD" grant camera $B; xcrun simctl privacy "$UD" grant pho
 foto() { xcrun simctl io "$UD" screenshot --type=png "/tmp/f.png" > /dev/null 2>&1 && sips -s format jpeg -s formatOptions 80 --resampleWidth 603 /tmp/f.png --out "$SAL/$1.jpg" > /dev/null; }
 xcrun simctl launch "$UD" $B; sleep 2; foto 00-arranque; sleep 14; foto 01-inicio
 N=2; while read -r nombre ruta espera; do [ -z "$nombre" ] && continue
-  xcrun simctl openurl "$UD" "es.pokedoc.app://$ruta"; sleep "${espera:-6}"; foto "$(printf %02d $N)-$nombre"; N=$((N+1))
+  curl -s -G --data-urlencode "r=$ruta" http://127.0.0.1:8899/abre > /dev/null; sleep "${espera:-6}"; foto "$(printf %02d $N)-$nombre"; N=$((N+1))
   xcrun simctl spawn "$UD" launchctl list | grep -q "$B" || { echo "SE HA CERRADO en $nombre"; xcrun simctl launch "$UD" $B; sleep 8; }
 done < "$AQUI/pantallas.txt"
 xcrun simctl spawn "$UD" log show --last 12m --style compact --predicate 'process == "PokeDoc" AND (subsystem CONTAINS "react" OR messageType >= 16 OR eventMessage CONTAINS "LLAVERO")' 2>/dev/null | cut -c1-400 | tail -300 > "$SAL/app.log"

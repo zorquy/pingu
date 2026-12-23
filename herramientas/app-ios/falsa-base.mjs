@@ -3,11 +3,15 @@
 import http from 'node:http'
 import { PRIVADO, SESION, RPC } from './datos.mjs'
 const REAL = 'https://zqamujmfavwrsqlgbead.supabase.co'
+let ruta = ''
 http.createServer(async (q, r) => {
   const u = new URL(q.url, REAL), trozos = []; for await (const t of q) trozos.push(t)
   const cuerpo = Buffer.concat(trozos), lee = /^(GET|HEAD)$/.test(q.method)
   const json = (x, cab = {}, c = 200) => { r.writeHead(c, { 'content-type': 'application/json', ...cab }); r.end(JSON.stringify(x)) }
   try {
+    if (u.pathname === '/abre') { ruta = u.searchParams.get('r'); return json({}) }
+    if (u.pathname === '/anota') { console.log('REG>', u.searchParams.get('t')); return json({}) }
+    if (u.pathname === '/ruta') { const x = ruta; ruta = ''; r.writeHead(200, { 'content-type': 'text/plain' }); return r.end(x) }
     if (u.pathname.startsWith('/auth')) return json(u.pathname.includes('token') ? SESION : SESION.user)
     const tabla = u.pathname.split('/rest/v1/')[1] || ''
     if (tabla.startsWith('rpc/')) { const f = RPC[tabla.slice(4)]; if (f) return json(f(JSON.parse(cuerpo.toString() || '{}'))) }
