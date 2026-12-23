@@ -174423,12 +174423,16 @@ index 523ad201..53b6f1f6 100644
 2.43.0
 
 
-From b4526af95adec38148946361c118b7983039057a Mon Sep 17 00:00:00 2001
+From 6141fe4234f975056a4b3a0ae6b000da6f020f1e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
-Date: Wed, 23 Dec 2026 20:51:51 +0000
-Subject: [PATCH 69/69] WIP 1675
+Date: Wed, 23 Dec 2026 21:33:41 +0000
+Subject: [PATCH 69/69] 1675: la app, en el iPhone: compilada, mirada y pulida
 
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
 ---
+ BITACORA.md                            |  19 ++++
+ SCHEMA.md                              |  24 +++++
  app-movil/LEEME.md                     |  11 ++-
  app-movil/app.json                     |  16 +++-
  app-movil/src/App.js                   | 117 ++++++++++++++-----------
@@ -174445,9 +174449,74 @@ Subject: [PATCH 69/69] WIP 1675
  app-movil/src/piezas/Grafica.js        |   7 +-
  app-movil/src/piezas/Hoja.js           |  25 ++++--
  normas/interfaz.md                     |  16 +++-
- 16 files changed, 176 insertions(+), 84 deletions(-)
+ 18 files changed, 219 insertions(+), 84 deletions(-)
  create mode 100644 app-movil/src/piezas/Capa.js
 
+diff --git a/BITACORA.md b/BITACORA.md
+index e7ebf08b..277098f6 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,25 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-23 (912) — PINGU-Claude (1675 — La app, en el iPhone: compilada, mirada y pulida)
++
++**Solo en la app** (la web no cambia, ni en móvil ni en PC). La app de iPhone ya compila y corre en un iPhone simulado, en un
++Mac de GitHub (gratis): 27 pantallas abiertas sin un solo error y la sesión guardada en el llavero. Arreglado lo que allí iba mal:
++
++- Lo que abrías desde una carta (un perfil, una guía…) se quedaba dentro de ella, con un hueco arriba y sin botón de volver.
++- El teclado tapaba el campo donde escribes en las hojas que suben desde abajo. En Android también.
++- «2436,29 €» sale ya con su punto, «2.436,29 €». Pasaba también en Android.
++- Una bajada de 3 € en una carta de 88 € se dibujaba como un desplome.
++- En el iPhone, una hoja abierta mientras otra se cerraba no salía, y la carta abierta desde una hoja se cerraba con ella.
++- Los permisos (fotos, movimiento) salían en inglés, y pedía el micrófono sin usarlo. Ahora, en español y solo los que usa.
++- Ir a una sección desde un aviso o un enlace vuelve a la que ya hay, en vez de abrir otra copia encima.
++
++**Ficheros**: app-movil/ (app.json, App.js, enlaces.js, base/arranque.js, Capa nueva, Hoja, MenuDeCarta, Escena, Grafica, Carta, Coleccion, Cuenta, PanelTu), LEEME.md y
++normas/interfaz.md. En `pruebas`: herramientas/app-ios/ y `test-tanda-1675.mjs`.
++
++**Pendiente**: subir de la 1611 a la 1675, tras las SQL 1612, 1613 y 1674. En Android va en el APK 9 (Beta 1.1), ya compilado. El iPhone de
++verdad espera a la cuenta de Apple.
++
+ ## 2026-12-23 (911) — PINGU-Claude (1674 — Reportar y bloquear, borrar la cuenta en la app y entrar con Apple)
+ 
+ **Hecho, en los tres sitios (móvil, PC y app)**: lo que la App Store y Google Play piden a una app donde la gente se escribe.
+diff --git a/SCHEMA.md b/SCHEMA.md
+index c5f7f11b..e5771d1f 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55247,6 +55247,30 @@ jugadores con la migración 1438 en el PostgreSQL local.
+ - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
+   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
+ 
++## Tanda 1675 — La app, en el iPhone: compilada, mirada y pulida
++
++- **Banco del iPhone** (rama `pruebas`, `herramientas/app-ios/` y dos trabajos de GitHub Actions en `macos-26`): uno compila la
++  app entera para el simulador y el otro reutiliza esa compilación con el JavaScript de ahora. La app de prueba habla con una
++  base de mentira y pide a esa base a qué pantalla ir: abrir por enlace saca el «¿Abrir en PokeDoc?» del sistema, que tapa la
++  foto. En una app de verdad `console.error` no llega al registro del iPhone, así que los fallos también se le cuentan a ella.
++- **`CartaEnSuPila`**: en iOS, `native-stack` presenta como modal todo lo que va después de una pantalla `transparentModal`.
++  Ponerles `presentation: 'card'` no sirve (se abren DEBAJO de la carta). Cada `Carta` lleva dentro otra pila con todas las
++  pantallas, `LaCarta` la primera; `navigate` y `goBack` suben solos a la de fuera cuando toca. En Android sigue plana.
++- **`destino()`** añade `{ pop: true }` para las secciones: en la versión 7, `navigate` a una pantalla que ya está más abajo
++  apila otra. Con `pop` vuelve a ella y cierra lo de encima. Al cerrar sesión, igual (`popToTop` solo vaciaba la pila de dentro).
++- **`piezas/Capa.js`** (`Hoja`, `PanelTu`, `MenuDeCarta` y las celebraciones): en iOS, `RCTModalHostView` presenta siempre desde
++  el mismo controlador, y UIKit no presenta una segunda ventana mientras hay otra: la hoja B abierta al cerrarse la A no salía
++  (Mazo, de «Ajustes» a «Pegar otra lista»), y cerrar la A se llevaba la carta que se hubiera abierto encima. Allí van en
++  `FullWindowOverlay`. En Android sigue siendo `Modal`, que coge el botón de atrás.
++- **`Hoja`**: `marginBottom` con el alto del teclado (`useReanimatedKeyboardAnimation`) y el alto máximo baja lo
++  mismo. En Android hacía falta igual: `ModalAttachedWatcher`, de la librería del teclado, pone la ventana en `ADJUST_NOTHING`.
++- **`conPunto`** (`base/arranque.js`): Hermes ignora `useGrouping: 'always'` y el español no agrupa con cuatro cifras. Se
++  envuelven `Intl.NumberFormat` y `toLocaleString`, y solo si el motor lo hace mal.
++- **`Grafica suelo`**: el alto abarca como mínimo ese tanto por uno del valor (0,16 en la carta).
++- **`app.json`**: textos de permisos en español, `CFBundleDevelopmentRegion` y `CFBundleLocalizations` en `es` (si no, los
++  botones del sistema salen en inglés), sin micrófono, sin `SYSTEM_ALERT_WINDOW` ni `WRITE_SETTINGS`. `supportsTablet: false`: en
++  un iPad se ve como en el iPhone, y las tiendas no piden capturas de iPad hasta que haya un diseño para él.
++
+ ## Tanda 1674 — Reportar y bloquear, borrar la cuenta en la app y entrar con Apple
+ 
+ - **`user_blocks (user_id, bloqueado)`**, RLS solo del dueño (leer, poner y quitar). `hay_bloqueo(a, b)` mira los dos sentidos y
 diff --git a/app-movil/LEEME.md b/app-movil/LEEME.md
 index abf1a6d8..92abca64 100644
 --- a/app-movil/LEEME.md

@@ -19,6 +19,7 @@ done < "$AQUI/pantallas.txt"
 if curl -fsSL "https://get.maestro.mobile.dev" | bash > /tmp/maestro.log 2>&1; then
   export PATH="$PATH:$HOME/.maestro/bin" MAESTRO_CLI_NO_ANALYTICS=1 MAESTRO_DRIVER_STARTUP_TIMEOUT=240000 JAVA_HOME=${JAVA_HOME:-$(/usr/libexec/java_home -v 17+ 2>/dev/null)}
   mkdir -p /tmp/rec; (cd /tmp/rec && maestro --device "$UD" test "$AQUI/recorrido.yaml" 2>&1 | tail -80 > "$SAL_ABS/maestro.log")
+  find ~/.maestro/tests -name 't[0-9]*.png' -exec cp {} /tmp/rec/ \; 2>/dev/null
   for f in /tmp/rec/*.png; do [ -f "$f" ] && sips -s format jpeg -s formatOptions 80 --resampleWidth 603 "$f" --out "$SAL/$(basename "$f" .png).jpg" > /dev/null; done
 else tail -5 /tmp/maestro.log; fi
 xcrun simctl spawn "$UD" log show --last 12m --style compact --predicate 'process == "PokeDoc" AND (subsystem CONTAINS "react" OR messageType >= 16 OR eventMessage CONTAINS "LLAVERO")' 2>/dev/null | cut -c1-400 | tail -300 > "$SAL/app.log"
