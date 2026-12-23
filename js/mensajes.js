@@ -797,12 +797,26 @@ async function renderThread(session, conversationId) {
   el.addEventListener('touchend', soltarToque)
   el.addEventListener('touchcancel', soltarToque)
 
+  // ── BLOQUEAR (1674): con alguien bloqueado no hay dónde escribir; se dice y se puede quitar ──
+  let bloqueado = null
+  const pintarBloqueo = () => {
+    const form = document.getElementById('msgCompositor')
+    form.hidden = Boolean(bloqueado)
+    document.getElementById('msgBloqueo')?.remove()
+    if (!bloqueado) return
+    form.insertAdjacentHTML('afterend', `<p class="msg-bloqueo" id="msgBloqueo">${icons.ban(16)} Tienes bloqueada a esta persona. <button type="button" class="link-btn">Desbloquear</button></p>`)
+    document.querySelector('#msgBloqueo button').onclick = async () => {
+      try { await (await import('./bloqueos.js')).ponerBloqueo(miId, otherProfile.id, false); bloqueado = false; pintarBloqueo() } catch { showToast('No se ha podido guardar.', 'error') }
+    }
+  }
+  import('./bloqueos.js').then((m) => m.misBloqueados(miId)).then((B) => { bloqueado = B ? B.has(otherProfile.id) : null; if (!sig?.aborted) pintarBloqueo() }).catch(() => {})
+
   // ── FIJAR Y ARCHIVAR (1141): en el «⋯» de la cabecera ──
   if (con1141) {
     const botonMas = document.getElementById('msgMas')
     const menuMas = document.getElementById('msgMasMenu')
     const pintarMenu = () => {
-      menuMas.innerHTML = `<button type="button" data-poner="fijar">${icons.pin(16)} ${fila1141?.fijada_at ? 'Quitar de fijadas' : 'Fijar arriba'}</button><button type="button" data-poner="archivar">${icons.folder(16)} ${fila1141?.archivada_at ? 'Sacar de archivadas' : 'Archivar'}</button>`
+      menuMas.innerHTML = `<button type="button" data-poner="fijar">${icons.pin(16)} ${fila1141?.fijada_at ? 'Quitar de fijadas' : 'Fijar arriba'}</button><button type="button" data-poner="archivar">${icons.folder(16)} ${fila1141?.archivada_at ? 'Sacar de archivadas' : 'Archivar'}</button><button type="button" data-poner="persona">${icons.flag(16)} Reportar o bloquear</button>`
     }
     const cerrarMenu = () => {
       menuMas.hidden = true
@@ -818,6 +832,10 @@ async function renderThread(session, conversationId) {
       const que = e.target.closest('[data-poner]')?.dataset.poner
       if (!que) return
       cerrarMenu()
+      if (que === 'persona') {
+        const { abrirMasDePersona } = await import('./persona-mas.js')
+        return abrirMasDePersona({ yo: miId, persona: otherProfile, bloqueada: bloqueado, boton: botonMas, compartir: false, alBloquear: (si) => { bloqueado = si; pintarBloqueo(); void pintarListaLateral(session, conversationId) } })
+      }
       const si = que === 'fijar' ? !fila1141?.fijada_at : !fila1141?.archivada_at
       const antes = fila1141
       try {

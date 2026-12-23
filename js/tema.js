@@ -59,6 +59,8 @@ const elResponder = document.getElementById('temaResponder')
 
 let sesion = null
 let soyStaff = false
+// A quién tienes bloqueado (1674); null mientras no exista la tabla.
+let bloqueados = null
 let tema = null
 let foro = null
 let pagina = paginaPedida
@@ -540,6 +542,13 @@ async function pintarMensajes() {
     }).catch(() => {})
   }
   wireReportButtons(elMensajes, sesion)
+  elMensajes.querySelectorAll('[data-bloquear]').forEach((b) =>
+    b.addEventListener('click', async () => {
+      const id = b.dataset.bloquear
+      const { abrirMasDePersona } = await import('./persona-mas.js')
+      abrirMasDePersona({ yo: sesion.user.id, persona: { ...perfiles[id], id }, bloqueada: bloqueados.has(id), boton: b, compartir: false, reporte: ['forum_post', b.closest('[data-mensaje]').dataset.mensaje], alBloquear: (si) => { bloqueados[si ? 'add' : 'delete'](id); void pintarMensajes() } })
+    })
+  )
   pintarEncuesta()
 }
 
@@ -626,7 +635,7 @@ function mensajeHtml(m, numero, perfiles, cuentas, citadoPorId, { seguido = fals
   const esLaSolucion = tema.solved_post_id && tema.solved_post_id === m.id
   const puedeResolver = puedoEditarTema() && numero > 1
 
-  return `
+  const html = `
   <article class="foro-mensaje${esLaSolucion ? ' foro-mensaje-solucion' : ''}${esMio ? ' foro-mensaje-mio' : ''}${seguido ? ' foro-mensaje-seguido' : ''}" id="mensaje-${m.id}" data-mensaje="${m.id}" data-autor="${escapeHtml(m.author_id || '')}">
     <div class="foro-mensaje-autor">
       ${avatarHtml(perfil, 56)}
@@ -706,6 +715,7 @@ function mensajeHtml(m, numero, perfiles, cuentas, citadoPorId, { seguido = fals
                     : ''
                 }
                 ${reportButtonHtml('forum_post', m.id)}
+                ${sesion && !esMio && m.author_id && bloqueados ? `<button type="button" class="foro-mas-item" data-bloquear="${m.author_id}">${icons.ban(14)} Bloquear</button>` : ''}
               </div>
             </details>`
           }
@@ -713,6 +723,8 @@ function mensajeHtml(m, numero, perfiles, cuentas, citadoPorId, { seguido = fals
       </footer>
     </div>
   </article>`
+  // De alguien que has bloqueado (1674): plegado, por si hace falta para seguir el hilo.
+  return bloqueados?.has(m.author_id) ? `<details class="foro-bloqueado"><summary>${icons.ban(14)} Mensaje de alguien que has bloqueado</summary>${html}</details>` : html
 }
 
 function recortar(html) {
@@ -1487,6 +1499,7 @@ async function init() {
     return
   }
   sesion = await getSession()
+  if (sesion) bloqueados = await import('./bloqueos.js').then((x) => x.misBloqueados(sesion.user.id)).catch(() => null)
   if (sesion) soyStaff = await esDelEquipo(sesion)
 
   if (!(await cargar())) return

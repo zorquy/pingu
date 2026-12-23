@@ -398,9 +398,21 @@ const privacidadHtml = () => `
     </div>
     <h3>Lo que ve alguien sin cuenta</h3>
     <p class="aj-nota">Tu nombre, tu foto, tu nivel y tus logros, tus temas y guías y, si es pública, tu colección. Nunca tu cumpleaños con el año, tus guardados, quién te invitó ni tus datos de envío o de pago.</p>
-    ${perfil?.id ? `<a class="btn-secondary" href="${profileUrl(perfil)}${perfil.username ? '?' : '&'}como=desconocido" data-ver-desconocido>${icons.eye(16)} Ver mi perfil como un desconocido</a>` : ''}`
+    ${perfil?.id ? `<a class="btn-secondary" href="${profileUrl(perfil)}${perfil.username ? '?' : '&'}como=desconocido" data-ver-desconocido>${icons.eye(16)} Ver mi perfil como un desconocido</a>` : ''}
+    <div id="ajBloqueada"></div>`
 
+// La gente que has bloqueado (1674), para poder echarte atrás sin buscar su perfil.
+async function pintarBloqueada(caja) {
+  const { genteBloqueada, ponerBloqueo } = await import('./bloqueos.js')
+  const G = await genteBloqueada(session.user.id)
+  caja.innerHTML = G.length ? `<h3>Gente que has bloqueado</h3><ul class="aj-bloqueada">${G.map((p) => `<li><a href="${profileUrl(p)}">${escapeHtml(p.display_name || p.username || 'Usuario')}</a><button type="button" class="btn-secondary" data-desbloquear="${p.id}">Desbloquear</button></li>`).join('')}</ul>` : ''
+  caja.querySelectorAll('[data-desbloquear]').forEach((b) => b.addEventListener('click', async () => {
+    b.disabled = true
+    try { await ponerBloqueo(session.user.id, b.dataset.desbloquear, false); await pintarBloqueada(caja) } catch { b.disabled = false; showToast('No se ha podido guardar.', 'error') }
+  }))
+}
 function montarPrivacidad(panel) {
+  void pintarBloqueada(panel.querySelector('#ajBloqueada')).catch(() => {})
   panel.querySelector('[data-interruptor="hide_activity"]').addEventListener('change', async (e) => {
     if (!(await guardar({ hide_activity: e.target.checked }))) e.target.checked = !e.target.checked
   })

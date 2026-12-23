@@ -55247,6 +55247,21 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1674 — Reportar y bloquear, borrar la cuenta en la app y entrar con Apple
+
+- **`user_blocks (user_id, bloqueado)`**, RLS solo del dueño (leer, poner y quitar). `hay_bloqueo(a, b)` mira los dos sentidos y
+  no la puede llamar nadie: solo `freno_de_bloqueo()` (antes de insertar en `private_messages` y `trade_offers`, 42501).
+  `al_bloquear()` borra los `user_follows` entre los dos.
+- **`js/bloqueos.js`** (web y app): `misBloqueados` (`null` = sin tabla), `genteBloqueada`, `ponerBloqueo`, `reportar`, `MOTIVOS`.
+  El reporte es `content_reports` con el motivo delante del texto. `listConversations` deja fuera las conversaciones con
+  bloqueados.
+- **`js/persona-mas.js` + css/persona-mas.css**: un `<dialog>` que cambia de paso (menú, reportar, confirmar). Hoja en el móvil;
+  en el PC, pegado a su botón y siempre entero (`colocar`). Se baja al tocar el «⋯».
+- **App**: `piezas/MasDePersona.js` (hoja y aviso), `datos/bloqueos.js` (consulta `bloqueados`, como lista porque se guarda en el
+  móvil), `piezas/TuCuenta.js` (botón de Apple, borrar con `cuenta_borrar_ya`, gente bloqueada). Sin la 1612, borrar abre la web.
+- **Apple**: `expo-apple-authentication` + `signInWithIdToken` con `nonce` (el hash a Apple, el original a Supabase). Falta poner
+  `es.pokedoc.app` en Supabase → Auth → Apple. En la web se hará con la cuenta de Apple ya abierta: pide sus claves.
+
 ## Tanda 1673 — Los perfiles, a su ancho en el móvil, y la copia de la base que no arrancaba
 
 - `.pc-rejilla.pc-tira` es `position: relative`: contiene los `.sr-only` de sus cartas. Sin eso, `scrollWidth` del documento era

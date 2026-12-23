@@ -1,0 +1,32 @@
+/* El «⋯» de una persona (1674, js/persona-mas.js): hoja en el móvil, al lado del botón en el PC. */
+.pm { width: 100%; max-width: none; max-height: 92dvh; overflow-y: auto; margin: auto 0 0; padding: 0 0 calc(var(--e-md) + var(--seguro-abajo)); border: 0; border-radius: var(--radius-lg) var(--radius-lg) 0 0; background: var(--white); color: var(--text); }
+.pm::backdrop { background: rgb(3 8 13 / 60%); }
+.pm-tirador { width: 40px; height: 4px; margin: var(--e-sm) auto var(--e-xs); border-radius: 2px; background: var(--border); }
+.pm-fila { display: flex; align-items: center; gap: var(--e-md); width: 100%; min-height: 60px; padding: var(--e-sm) var(--e-lg); border: 0; background: none; color: var(--text); font: inherit; text-align: start; cursor: pointer; }
+.pm-fila:hover { background: var(--ice); }
+.pm-ico { display: grid; color: var(--text-mid); }
+.pm-t { display: grid; min-width: 0; }
+.pm-t b { font-weight: 600; }
+.pm-t small { color: var(--text-mid); font-size: var(--t-sm); }
+.pm-mal .pm-ico, .pm-mal b { color: var(--danger); }
+.pm-form { display: grid; gap: var(--e-md); padding: var(--e-sm) var(--e-lg) 0; }
+.pm-form h2 { margin: 0; font-size: var(--t-xl); }
+.pm-form p { margin: 0; color: var(--text-mid); }
+.pm-motivos { display: grid; }
+.pm-motivos label { display: flex; align-items: center; gap: var(--e-sm); min-height: 44px; cursor: pointer; }
+.pm-motivos input { width: 20px; height: 20px; accent-color: var(--acento); }
+.pm-detalle { display: grid; gap: var(--e-xs); font-size: var(--t-sm); font-weight: 600; }
+.pm-detalle textarea { width: 100%; padding: var(--e-sm) var(--e-md); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg); color: var(--text); font: inherit; font-size: 1rem; font-weight: 400; resize: vertical; }
+.pm-botones { display: flex; gap: var(--e-sm); }
+.pm-botones > * { flex: 1 1 0; justify-content: center; min-height: 44px; }
+.pm .pm-si { border-color: var(--danger-solid); background: var(--danger-solid); color: var(--blanco-fijo); }
+@media (min-width: 901px) {
+  .pm { position: fixed; inset: var(--pm-y, 20vh) auto auto var(--pm-x, calc(50vw - 160px)); width: 320px; margin: 0; padding: var(--e-sm) 0; border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); }
+  .pm::backdrop { background: transparent; }
+  .pm-tirador { display: none; }
+  .pm-form { padding: var(--e-sm) var(--e-md); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pm[open] { animation: pm-sube 0.22s var(--ease); }
+}
+@keyframes pm-sube { from { transform: translateY(24px); opacity: 0; } }

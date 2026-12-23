@@ -222,6 +222,29 @@ function loadMessageButton() {
   }
 }
 
+// ── Bloquear y reportar (1674) ──
+async function montarMas() {
+  const btn = document.getElementById('btnMasPersona')
+  if (!btn || !currentSession || currentSession.user.id === profileId) return
+  const yo = currentSession.user.id
+  const bloqueados = await import('./bloqueos.js').then((m) => m.misBloqueados(yo)).catch(() => null)
+  let si = bloqueados ? bloqueados.has(profileId) : null
+  // Con alguien bloqueado no se ofrece lo que la base va a decir que no.
+  const pintar = () => {
+    document.querySelector('.perfil-ajena')?.classList.toggle('con-bloqueo', Boolean(si))
+    let aviso = document.getElementById('avisoBloqueo')
+    if (!si) return aviso?.remove()
+    if (!aviso) document.getElementById('profileHero').insertAdjacentHTML('beforeend', `<p class="perfil-bloqueo" id="avisoBloqueo">${icons.ban(16)} Tienes bloqueada a esta persona. <button type="button" class="link-btn" id="btnDesbloquear">Desbloquear</button></p>`)
+    aviso = document.getElementById('btnDesbloquear')
+    if (aviso) aviso.onclick = async () => {
+      try { await (await import('./bloqueos.js')).ponerBloqueo(yo, profileId, false); si = false; pintar(); loadFollowButton() } catch { showToast('No se ha podido guardar.', 'error') }
+    }
+  }
+  pintar()
+  btn.classList.remove('hidden')
+  btn.onclick = () => import('./persona-mas.js').then((m) => m.abrirMasDePersona({ yo, persona: { ...profile, id: profileId }, bloqueada: si, boton: btn, alBloquear: (v) => { si = v; pintar(); loadFollowButton() } })).catch(() => showToast('No se ha podido abrir.', 'error'))
+}
+
 // ── Seguir / Dejar de seguir ──
 async function loadFollowButton() {
   const btn = document.getElementById('btnFollowToggle')
@@ -411,6 +434,7 @@ async function init() {
   }
 
   loadMessageButton()
+  void montarMas()
   import('./perfil-trueque.js').then((m) => {
     const montado = m.montarTrueque(document.getElementById('perfilTrueque'), { persona: profile, sesion: currentSession, propia: false, adelanto: adelantoDeCambios })
     cuerpoListo()

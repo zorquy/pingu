@@ -817,3 +817,11 @@
   `js/creador-solicitud.js`: si se cambia ese texto, /admin deja de entenderlo, así que se
   cambia ahí y en ningún otro sitio. Y una pieza nueva del kit no lleva huecos de
   «@tu_cuenta» ni datos inventados: se descarga tal cual.
+- **Bloquear lo hace cumplir la base, no la pantalla** (tanda 1674): `user_blocks` y los disparadores
+  `trg_freno_de_bloqueo` en `private_messages` y `trade_offers`. Vale en los dos sentidos. A quien bloquean
+  no se le dice NUNCA, ni con un texto distinto ni con una función que se pueda llamar. Lo común a la web y
+  la app está en `js/bloqueos.js`: `misBloqueados` da `null` si la tabla no existe, y entonces no se ofrece.
+  Una forma nueva de llegar a alguien (un aviso, un reto, una invitación) mira también `hay_bloqueo`.
+- **Lo que se reporta de una persona es `content_type: 'user'`** (1674), y un mensaje del foro, `forum_post`:
+  Admin los enseña con su nombre y su enlace. Un tipo nuevo va en `REPORT_TYPE_LABELS` y en
+  `loadContentPreviews`, o el equipo lee «Contenido eliminado».

@@ -1687,3 +1687,7 @@ html:has(body.msg-hilo-abierto) { overscroll-behavior-y: none; }
   .msg-trato .cp-trato .cp-ruta-nombres { max-width: 480px; }
   .cp-rn small { font-size: var(--t-2xs); letter-spacing: 0; }
 }
+
+/* 1674: con alguien bloqueado, en vez de la caja de escribir. */
+.msg-bloqueo { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--e-xs); margin: 0; padding: var(--e-md) var(--e-md) calc(var(--e-md) + var(--seguro-abajo)); border-top: 1px solid var(--border); color: var(--text-mid); font-size: var(--t-sm); }
+.msg-compositor[hidden] { display: none; }

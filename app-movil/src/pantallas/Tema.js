@@ -19,6 +19,8 @@ import { Toque, vibrar } from '../piezas/Toque'
 import { Icono } from '../piezas/Icono'
 import { Html } from '../piezas/Html'
 import { Hoja } from '../piezas/Hoja'
+import { MasDePersona } from '../piezas/MasDePersona'
+import { usarBloqueados } from '../datos/bloqueos'
 import { Avatar, Boton, Fallo, Ficha, Siluetas, nombreDe } from '../piezas/base'
 import { haceCuanto } from '../../../js/foro-comun.js'
 import { usarSalas } from './Foro'
@@ -40,6 +42,8 @@ export default function Tema({ route, navigation }) {
   const alto = useHeaderHeight()
   const [escrito, setEscrito] = useState('')
   const [cita, setCita] = useState(null)
+  // Reportar o bloquear a quien ha escrito; y lo de quien tienes bloqueado, plegado hasta que lo tocas.
+  const [mas, setMas] = useState(null); const bloqueados = usarBloqueados(); const [vistos, setVistos] = useState([])
   const k = ['tema', id]
   const q = useQuery({ queryKey: k, queryFn: async () => {
     const tema = lanzar(await supabase.from('forum_threads').select('*').eq('id', id).maybeSingle())
@@ -70,17 +74,18 @@ export default function Tema({ route, navigation }) {
         <FlashList ref={lista} data={d?.mensajes || []} keyExtractor={(m) => m.id} contentContainerStyle={{ paddingBottom: 24 }} keyboardDismissMode="interactive" keyboardShouldPersistTaps="handled" refreshControl={<Tirar onRefresh={q.refetch} />}
           ListHeaderComponent={<View style={{ paddingHorizontal: M, paddingBottom: 6 }}><Texto tipo="grande" estilo={{ fontSize: 24, lineHeight: 29 }}>{d?.tema?.title || route.params.titulo || ''}</Texto><Encuesta tema={id} /></View>}
           ListEmptyComponent={q.isPending ? <Siluetas n={4} alto={110} /> : null}
-          renderItem={({ item: m, index }) => { const p = de(m.author_id), citado = m.reply_to_id && d.mensajes.find((x) => x.id === m.reply_to_id), G = d.gracias.filter((r) => r.post_id === m.id), mia = G.some((r) => r.user_id === yo); return (
+          renderItem={({ item: m, index }) => { const p = de(m.author_id), citado = m.reply_to_id && d.mensajes.find((x) => x.id === m.reply_to_id), G = d.gracias.filter((r) => r.post_id === m.id), mia = G.some((r) => r.user_id === yo); if (bloqueados?.includes(m.author_id) && !vistos.includes(m.id)) return <Toque hunde={0.985} onPress={() => setVistos((L) => [...L, m.id])} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: M, minHeight: 54, borderTopWidth: 1, borderColor: t.raya }}><Icono nombre="ban" tamano={18} color="medio" /><Texto tipo="chico" color="medio" estilo={{ flex: 1 }}>Mensaje de alguien que has bloqueado</Texto><Texto tipo="chico">Ver</Texto></Toque>; return (
             <View style={{ paddingHorizontal: M, paddingVertical: 16, gap: 12, borderTopWidth: index ? 1 : 0, borderColor: t.raya, opacity: m.enviando ? 0.6 : 1 }}>
               <Toque hunde={0.985} disabled={!p?.username} onPress={() => navigation.navigate('Persona', { username: p.username, id: p.id, perfil: p })} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 11 }}><Avatar perfil={p || { display_name: 'PokeDoc' }} tamano={40} /><View style={{ flex: 1 }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><Texto tipo="fuerte" color={p?.is_admin ? 'ambar' : 'texto'}>{p ? nombreDe(p) : 'PokeDoc'}</Texto>{p?.is_creator && <Icono nombre="checkCircle" tamano={15} color="#3b9fe0" />}</View><Texto tipo="nota" color="medio">{m.enviando ? 'Enviando…' : haceCuanto(m.created_at)}{m.edited_at ? ' · editado' : ''}</Texto></View></Toque>
               {citado && <View style={{ paddingLeft: 12, borderLeftWidth: 3, borderColor: a.color }}><Texto tipo="nota" color={a.color}>{nombreDe(de(citado.author_id))}</Texto><Texto tipo="chico" color="medio" numberOfLines={2}>{textoPlano(citado.body_html)}</Texto></View>}
               <Html html={m.body_html} chico />
-              {!m.enviando && <View style={{ flexDirection: 'row', gap: 8, marginLeft: -8 }}><Toque accessibilityLabel="Dar las gracias" accessibilityState={{ selected: mia }} hunde={0.9} onPress={() => gracias(m)} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 10 }}><Icono nombre="heart" tamano={20} color={mia ? '#f16da4' : 'medio'} />{G.length > 0 && <Texto tipo="chico" color={mia ? '#f16da4' : 'medio'}>{G.length}</Texto>}</Toque>{yo && !d.tema.is_locked && <Toque hunde={0.92} onPress={() => { setCita(m); vibrar() }} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 10 }}><Icono nombre="messageSquare" tamano={19} color="medio" /><Texto tipo="chico" color="medio">Responder</Texto></Toque>}</View>}
+              {!m.enviando && <View style={{ flexDirection: 'row', gap: 8, marginLeft: -8 }}><Toque accessibilityLabel="Dar las gracias" accessibilityState={{ selected: mia }} hunde={0.9} onPress={() => gracias(m)} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 10 }}><Icono nombre="heart" tamano={20} color={mia ? '#f16da4' : 'medio'} />{G.length > 0 && <Texto tipo="chico" color={mia ? '#f16da4' : 'medio'}>{G.length}</Texto>}</Toque>{yo && !d.tema.is_locked && <Toque hunde={0.92} onPress={() => { setCita(m); vibrar() }} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 10 }}><Icono nombre="messageSquare" tamano={19} color="medio" /><Texto tipo="chico" color="medio">Responder</Texto></Toque>}{yo && p && m.author_id !== yo && <Toque accessibilityLabel="Más opciones" hunde={0.9} onPress={() => setMas({ p, id: m.id })} estilo={{ width: 44, minHeight: 44, marginLeft: 'auto', marginRight: -10, alignItems: 'center', justifyContent: 'center' }}><Icono nombre="moreHorizontal" tamano={20} color="medio" /></Toque>}</View>}
             </View>) }} />
         {yo && d?.tema && !d.tema.is_locked && <View style={{ paddingHorizontal: 12, paddingTop: 8, paddingBottom: s.bottom + 8, borderTopWidth: 1, borderColor: t.raya, backgroundColor: t.barra, gap: 8 }}>
           {cita && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 10, borderLeftWidth: 3, borderColor: a.color }}><Texto tipo="chico" color="medio" numberOfLines={1} estilo={{ flex: 1 }}>{nombreDe(de(cita.author_id))}: {textoPlano(cita.body_html)}</Texto><Toque accessibilityLabel="Quitar la cita" onPress={() => setCita(null)} estilo={{ padding: 8 }}><Icono nombre="x" tamano={18} color="medio" /></Toque></View>}
           <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8 }}><TextInput value={escrito} onChangeText={setEscrito} placeholder="Escribe una respuesta" placeholderTextColor={t.medio} multiline style={{ flex: 1, minHeight: 46, maxHeight: 140, paddingHorizontal: 17, paddingTop: 12, paddingBottom: 12, borderRadius: 23, fontSize: 16, fontFamily: LETRA.normal, color: t.texto, backgroundColor: t.oscuro ? '#22303c' : t.cajaAlta }} /><Toque accessibilityLabel="Enviar" vibra="golpe" disabled={!escrito.trim()} onPress={mandar} estilo={{ width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: escrito.trim() ? a.color : t.cajaAlta }}><Icono nombre="send" tamano={20} color={escrito.trim() ? a.tinta : 'medio'} /></Toque></View>
         </View>}
+        {mas && <MasDePersona abierta={Boolean(mas.id)} cerrar={() => setMas((x) => x && { ...x, id: null })} persona={mas.p} compartir={false} reporte={['forum_post', mas.id]} />}
       </KeyboardAvoidingView>
     </Seccion>
   )

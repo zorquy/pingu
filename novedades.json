@@ -35,6 +35,13 @@
   "entradas": [
     {
       "fecha": "2026-12-23",
+      "tipo": "nuevo",
+      "titulo": "Reporta o bloquea a quien te moleste",
+      "texto": "En el perfil de alguien, en una conversación y en el foro, el botón «⋯» te deja reportarlo al equipo o bloquearlo: no podrá escribirte ni proponerte cambios, y no se entera. Se quita en Ajustes, Privacidad.",
+      "enlace": "/usuarios"
+    },
+    {
+      "fecha": "2026-12-23",
       "tipo": "arreglo",
       "titulo": "Los perfiles, a su ancho en el móvil",
       "texto": "En algunos móviles, al abrir un perfil la página se ensanchaba y no salía el menú de abajo. Ya se ve entera y con su menú.",

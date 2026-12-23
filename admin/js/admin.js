@@ -698,6 +698,8 @@ const REPORT_TYPE_LABELS = {
   profile_review: `${icons.star(14)} Reseña de perfil`,
   private_message: `${icons.mail(14)} Mensaje privado`,
   trade_offer: `${icons.triangleAlert(14)} Trato`,
+  forum_post: `${icons.messageSquare(14)} Mensaje del foro`,
+  user: `${icons.user(14)} Persona`,
 }
 
 function snippet(text, len = 90) {
@@ -719,6 +721,12 @@ async function loadContentPreviews(reports) {
     ;(data || []).forEach((g) => {
       previews[g.id] = { text: g.title, url: `/guia/${encodeURIComponent(g.slug)}` }
     })
+  }
+
+  // Una persona (1674): desde su perfil, en la web y en la app.
+  if (idsByType.user?.length > 0) {
+    const { data } = await supabase.from('user_profiles').select('id, username, display_name').in('id', idsByType.user)
+    ;(data || []).forEach((p) => { previews[p.id] = { text: p.display_name || p.username || 'Usuario', url: profileUrl(p) } })
   }
 
   if (idsByType.guide_comment?.length > 0) {

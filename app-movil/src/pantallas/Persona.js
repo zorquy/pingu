@@ -19,6 +19,8 @@ import { Toque, vibrar } from '../piezas/Toque'
 import { Icono } from '../piezas/Icono'
 import { Bandera } from '../piezas/Bandera'
 import { Hoja } from '../piezas/Hoja'
+import { AvisoDeBloqueo, MasDePersona } from '../piezas/MasDePersona'
+import { usarBloqueados } from '../datos/bloqueos'
 import { PestanasArriba } from '../piezas/PestanasArriba'
 import { Avatar, Boton, Fallo, Ficha, Fila, Siluetas, Tramo, Vacio, deLaWeb, nombreDe } from '../piezas/base'
 import { CartaConPrecio } from './Coleccion'
@@ -41,6 +43,7 @@ export default function Persona({ route, navigation }) {
   const { username, perfil: previo } = route.params
   const t = usarTema(); const s = useSafeAreaInsets(); const yo = usarYo(); const qc = useQueryClient(); const a = usarAcento('Comunidad')
   const [ver, setVer] = useState('cambios'); const [pegada, setPegada] = useState(false); const tope = useRef(1e6)
+  const [mas, setMas] = useState(false); const bloqueados = usarBloqueados()
   const q = useQuery({ queryKey: ['persona', username], queryFn: async () => lanzar(await supabase.rpc('ficha_de_persona', { p_usuario: username })) })
   const p = q.data?.perfil || previo
   const id = p?.id
@@ -50,19 +53,21 @@ export default function Persona({ route, navigation }) {
   const escribir = async () => { if (!yo) return navigation.navigate('Entrar'); try { const c = await findOrCreateConversation(yo, id); navigation.navigate('Conversacion', { id: c, persona: p }) } catch { avisar('No se ha podido abrir', 'error') } }
   if (q.isError && !p) return <View style={{ flex: 1, paddingTop: s.top }}><Fallo reintentar={q.refetch} /></View>
   if (q.data === null) return <View style={{ flex: 1, paddingTop: s.top + 40 }}><Vacio icono="user" titulo="Esta cuenta ya no está" boton="Volver" onPress={navigation.goBack} /></View>
+  const abrirMas = () => (id === yo ? Share.share({ message: `${WEB}/usuario/${username}` }) : p && setMas(true))
   const redes = REDES.filter(([k]) => p?.[k])
   const pestanias = <PestanasArriba elegida={ver} alElegir={setVer} opciones={[{ id: 'cambios', texto: 'Colección', icono: 'cards' }, { id: 'aprende', texto: 'Aprender', icono: 'bookOpen' }, { id: 'juega', texto: 'Jugar', icono: 'trophy' }, { id: 'comunidad', texto: 'Comunidad', icono: 'messageSquare' }]} />
   return <Seccion value="Comunidad"><View style={{ flex: 1, backgroundColor: t.fondo }}><ScrollView scrollEventThrottle={16} onScroll={(e) => { const si = e.nativeEvent.contentOffset.y > tope.current - s.top - 56; if (si !== pegada) setPegada(si) }} contentContainerStyle={{ paddingBottom: s.bottom + 50 }} refreshControl={<Tirar onRefresh={q.refetch} progressViewOffset={s.top} />}>
     <View onLayout={(e) => { tope.current = e.nativeEvent.layout.height }} style={{ paddingBottom: 10 }}>
       <CabezaDePersona p={p} arriba={s.top} />
       {redes.length > 0 && <View style={{ flexDirection: 'row', paddingHorizontal: M - 10 }}>{redes.map(([k, i, u]) => <Toque key={k} accessibilityLabel={i} onPress={() => Linking.openURL(/^https/.test(p[k]) ? p[k] : u(p[k].replace(/^@/, '')))} estilo={{ width: 46, height: 44, alignItems: 'center', justifyContent: 'center' }}><Icono nombre={i} tamano={23} color="medio" /></Toque>)}</View>}
-      {id !== yo && <View style={{ flexDirection: 'row', gap: 10, paddingTop: 8, paddingHorizontal: M }}><Boton texto="Proponer cambio" icono="arrowLeftRight" onPress={() => navigation.navigate(...(yo ? ['Proponer', { otro: p }] : ['Entrar']))} estilo={{ flex: 1, paddingHorizontal: 12 }} /><Boton suave icono="messageSquare" onPress={escribir} estilo={{ width: 54, paddingHorizontal: 0 }} /><Boton suave texto={sigo.data ? 'Siguiendo' : 'Seguir'} onPress={() => (yo ? seguir() : navigation.navigate('Entrar'))} estilo={{ paddingHorizontal: 18 }} /></View>}
+      {id !== yo && bloqueados?.includes(id) ? <AvisoDeBloqueo persona={p} estilo={{ marginTop: 8, marginHorizontal: M }} /> : id !== yo && <View style={{ flexDirection: 'row', gap: 10, paddingTop: 8, paddingHorizontal: M }}><Boton texto="Proponer cambio" icono="arrowLeftRight" onPress={() => navigation.navigate(...(yo ? ['Proponer', { otro: p }] : ['Entrar']))} estilo={{ flex: 1, paddingHorizontal: 12 }} /><Boton suave icono="messageSquare" onPress={escribir} estilo={{ width: 54, paddingHorizontal: 0 }} /><Boton suave texto={sigo.data ? 'Siguiendo' : 'Seguir'} onPress={() => (yo ? seguir() : navigation.navigate('Entrar'))} estilo={{ paddingHorizontal: 18 }} /></View>}
     </View>
     <View>{pestanias}</View>
     {!q.data ? <Siluetas n={3} alto={140} /> : ver === 'cambios' ? <DeColeccion id={id} d={q.data} nombre={nombreDe(p)} /> : ver === 'juega' ? <DeJugar id={id} p={p} /> : <Escribe id={id} que={ver} p={p} />}
   </ScrollView>
-    {pegada ? <View style={{ position: 'absolute', left: 0, right: 0, top: 0, paddingTop: s.top, backgroundColor: t.fondo }}><View style={{ height: 56, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 6, paddingRight: 6 }}><BotonDeCabecera icono="arrowLeft" nombre="Volver" onPress={navigation.goBack} /><Avatar perfil={p} tamano={34} /><Texto tipo="titulo" numberOfLines={1} estilo={{ flex: 1 }}>{nombreDe(p)}</Texto><BotonDeCabecera icono="share" nombre="Compartir" onPress={() => Share.share({ message: `${WEB}/usuario/${username}` })} /></View>{pestanias}</View> :
-    <View style={{ position: 'absolute', top: s.top + 6, left: 12, right: 12, flexDirection: 'row', justifyContent: 'space-between' }}><Redondo icono="arrowLeft" nombre="Volver" onPress={navigation.goBack} /><Redondo icono="share" nombre="Compartir" onPress={() => Share.share({ message: `${WEB}/usuario/${username}` })} /></View>}
+    {pegada ? <View style={{ position: 'absolute', left: 0, right: 0, top: 0, paddingTop: s.top, backgroundColor: t.fondo }}><View style={{ height: 56, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 6, paddingRight: 6 }}><BotonDeCabecera icono="arrowLeft" nombre="Volver" onPress={navigation.goBack} /><Avatar perfil={p} tamano={34} /><Texto tipo="titulo" numberOfLines={1} estilo={{ flex: 1 }}>{nombreDe(p)}</Texto><BotonDeCabecera icono={id === yo ? 'share' : 'moreHorizontal'} nombre={id === yo ? 'Compartir' : 'Más opciones'} onPress={abrirMas} /></View>{pestanias}</View> :
+    <View style={{ position: 'absolute', top: s.top + 6, left: 12, right: 12, flexDirection: 'row', justifyContent: 'space-between' }}><Redondo icono="arrowLeft" nombre="Volver" onPress={navigation.goBack} /><Redondo icono={id === yo ? 'share' : 'moreHorizontal'} nombre={id === yo ? 'Compartir' : 'Más opciones'} onPress={abrirMas} /></View>}
+    {p && <MasDePersona abierta={mas} cerrar={() => setMas(false)} persona={p} />}
   </View></Seccion>
 }
 // Quién es: su banner, su foto con el anillo de lo que le falta para el siguiente nivel, y su racha.

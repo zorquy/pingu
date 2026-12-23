@@ -822,7 +822,7 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
 `test-tanda-1661.mjs`). Reglas:
 
 - **NUNCA un WebView**, ni «de momento». Lo que no está pasado a la app no se enseña, o se abre en el navegador del móvil
-  (hoy: la cuenta, la contraseña, crear cuenta y borrarla).
+  (hoy: el correo, la contraseña y crear cuenta; borrarla ya se hace en la app desde la 1674, lo piden las tiendas).
 - **Las reglas y las consultas, una sola copia**: la app importa de `../js` (precios, catálogo, búsqueda, motor de torneos,
   curso, retos…). `metro.config.js` cambia lo que toca la página por su puente (`src/puentes`). Un módulo de `js/` que use
   la app no puede tocar `document` al cargarse. Si cambias uno, pasa la 1661.
@@ -883,3 +883,6 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
   está. Y ningún gancho después de un `return`: lo busca `app-sin-definir.mjs`.
 - **Lo que cuentan los que prueban la beta** (1670) llega a Admin → Errores como «FALLO (beta)» o «IDEA (beta)», con la
   pantalla y el modelo del móvil (`piezas/Beta.js`).
+- **Lo que exigen las tiendas** (1674): entrar con Apple si se entra con Google (solo en el iPhone, con SU botón, sin tocarle
+  el texto ni el color), reportar y bloquear donde la gente se escribe (`<MasDePersona>`), y borrar la cuenta dentro de la app
+  (`piezas/TuCuenta.js`). Una pantalla nueva donde alguien ajeno escriba lleva su «⋯».

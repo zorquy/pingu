@@ -674,3 +674,7 @@
 .aj-moneda { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-sm); }
 .aj-moneda select { min-height: 44px; padding: 0 var(--e-md); border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--white); color: var(--text); font: inherit; }
 .aj-moneda select:focus { outline: none; box-shadow: var(--shadow-ring); }
+
+/* 1674: la gente que has bloqueado. */
+.aj-bloqueada { display: grid; gap: var(--e-xs); margin: 0; padding: 0; list-style: none; }
+.aj-bloqueada li { display: flex; align-items: center; justify-content: space-between; gap: var(--e-md); min-height: 52px; }

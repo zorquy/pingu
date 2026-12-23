@@ -1,5 +1,6 @@
 import { supabase } from './supabase.js'
 import { COLUMNAS_RANGO } from './rangos.js'
+import { misBloqueados } from './bloqueos.js'
 import { cuentaNoLeidos, ordenarConversaciones, propuestaDe } from './mensajes-puro.js'
 
 export async function findOrCreateConversation(myId, otherId) {
@@ -31,9 +32,10 @@ export async function listConversations(myId) {
   const lastReadByConv = Object.fromEntries(rows.map((r) => [r.conversation_id, r.last_read_at]))
   const filaPorConv = Object.fromEntries(rows.map((r) => [r.conversation_id, r]))
 
-  const [{ data: otherParticipants }, { data: messages }] = await Promise.all([
+  const [{ data: otherParticipants }, { data: messages }, bloqueados] = await Promise.all([
     supabase.from('conversation_participants').select('conversation_id, user_id').in('conversation_id', convIds).neq('user_id', myId),
     supabase.from('private_messages').select('*').in('conversation_id', convIds).order('created_at', { ascending: false }),
+    misBloqueados(myId).catch(() => null),
   ])
 
   const otherIdByConv = Object.fromEntries((otherParticipants || []).map((p) => [p.conversation_id, p.user_id]))
@@ -52,8 +54,9 @@ export async function listConversations(myId) {
   const porConv = {}
   for (const m of messages || []) (porConv[m.conversation_id] ||= []).push(m)
 
+  // Con quien has bloqueado (1674) no sale en la lista; al desbloquear, vuelve con todo.
   return ordenarConversaciones(
-    convIds.map((id) => {
+    convIds.filter((id) => !bloqueados?.has(otherIdByConv[id])).map((id) => {
       const lastMessage = lastMessageByConv[id] || null
       const lastReadAt = lastReadByConv[id]
       const noLeidos = cuentaNoLeidos(porConv[id], myId, lastReadAt)

@@ -8,10 +8,10 @@
     "userInterfaceStyle": "automatic",
     "icon": "./recursos/icono.png",
     "backgroundColor": "#0b1219",
-    "ios": { "bundleIdentifier": "es.pokedoc.app", "supportsTablet": true, "infoPlist": { "NSCameraUsageDescription": "Para escanear tus cartas y añadirlas a tu colección.", "NSFaceIDUsageDescription": "Para que solo tú veas lo que vale tu colección." } },
+    "ios": { "bundleIdentifier": "es.pokedoc.app", "supportsTablet": true, "usesAppleSignIn": true, "infoPlist": { "NSCameraUsageDescription": "Para escanear tus cartas y añadirlas a tu colección.", "NSFaceIDUsageDescription": "Para que solo tú veas lo que vale tu colección." } },
     "android": { "package": "es.pokedoc.app", "versionCode": 110, "adaptiveIcon": { "foregroundImage": "./recursos/icono-frente.png", "backgroundColor": "#0b1219" }, "predictiveBackGestureEnabled": true },
     "plugins": [
-      "expo-font", "expo-secure-store", "expo-web-browser", "expo-local-authentication", "expo-image", "expo-notifications",
+      "expo-font", "expo-apple-authentication", "expo-secure-store", "expo-web-browser", "expo-local-authentication", "expo-image", "expo-notifications",
       ["expo-splash-screen", { "backgroundColor": "#0b1219", "image": "./recursos/arranque.png", "imageWidth": 118 }],
       ["expo-camera", { "cameraPermission": "Para escanear tus cartas y añadirlas a tu colección." }],
       ["expo-build-properties", { "android": { "buildArchs": ["arm64-v8a", "armeabi-v7a", "x86_64"] } }]

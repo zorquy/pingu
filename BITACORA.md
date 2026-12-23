@@ -4,6 +4,23 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-23 (911) — PINGU-Claude (1674 — Reportar y bloquear, borrar la cuenta en la app y entrar con Apple)
+
+**Hecho, en los tres sitios (móvil, PC y app)**: lo que la App Store y Google Play piden a una app donde la gente se escribe.
+**Reportar y bloquear** desde el «⋯» de un perfil, de una conversación y de un mensaje del foro. Con alguien bloqueado no os
+podéis escribir ni proponer cambios (lo impide la base), dejáis de seguiros y sus mensajes del foro salen plegados. No se
+entera. Se quita desde su perfil o en Ajustes, Privacidad. En Admin, los reportes de personas y del foro salen con su nombre.
+
+**Solo en la app**: borrar la cuenta sin salir a la web, «Gente bloqueada» en Ajustes, **entrar con Apple** en el iPhone (no
+funcionará hasta tener la cuenta de Apple y activarlo en Supabase) y la mascota en la pantalla de entrar, en vez de Pikachu.
+
+**SQL**: `supabase-migration-1674-bloquear.sql`. Sin ella todo funciona igual y «Bloquear» no sale.
+
+**Ficheros**: js/bloqueos.js, js/persona-mas.js, css/persona-mas.css (nuevos), js/usuario.js, js/tema.js, js/mensajes.js,
+js/messages.js, js/ajustes.js, admin/js/admin.js, usuario.html, css de perfil, foro, mensajes y ajustes, app-movil/.
+
+**Pendiente**: subir de la 1611 a la 1674, tras las SQL 1612, 1613 y 1674. La app coge esto en el próximo APK.
+
 ## 2026-12-23 (910) — PINGU-Claude (1673 — Los perfiles, a su ancho en el móvil, y la copia de la base que no arrancaba)
 
 **Hecho**: en los perfiles (el tuyo y los demás), la página se ensanchaba en el móvil hasta 2.565 px: el texto oculto de las

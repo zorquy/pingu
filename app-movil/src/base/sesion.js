@@ -1,5 +1,8 @@
 // Quién eres. Entrar con el correo o con Google (en la ventana segura del sistema).
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { Platform } from 'react-native'
+import * as Apple from 'expo-apple-authentication'
+import * as Crypto from 'expo-crypto'
 import * as WebBrowser from 'expo-web-browser'
 import { supabase } from './supabase'
 import { cliente } from './datos'
@@ -42,6 +45,21 @@ export async function entrarConGoogle() {
   if (fallo) throw new Error(fallo)
   const { error: e2 } = await supabase.auth.exchangeCodeForSession(u.searchParams.get('code') || '')
   if (e2) throw e2
+  return true
+}
+// Con Apple (1674), solo en el iPhone y con su ventana de siempre. La app de Apple da el nombre
+// una vez, la primera: se guarda entonces. `nonce`: que la respuesta sea la de esta petición.
+export const APPLE = Platform.OS === 'ios'
+export async function entrarConApple() {
+  const nonce = Crypto.randomUUID()
+  let r
+  try {
+    r = await Apple.signInAsync({ requestedScopes: [Apple.AppleAuthenticationScope.FULL_NAME, Apple.AppleAuthenticationScope.EMAIL], nonce: await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, nonce) })
+  } catch (e) { if (e.code === 'ERR_REQUEST_CANCELED') return false; throw new Error('No se ha podido entrar con Apple') }
+  const { error } = await supabase.auth.signInWithIdToken({ provider: 'apple', token: r.identityToken, nonce })
+  if (error) throw error
+  const nombre = [r.fullName?.givenName, r.fullName?.familyName].filter(Boolean).join(' ')
+  if (nombre) await supabase.auth.updateUser({ data: { full_name: nombre } }).catch(() => {})
   return true
 }
 export const entrarConCorreo = async (email, password) => { const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password }); if (error) throw error }
