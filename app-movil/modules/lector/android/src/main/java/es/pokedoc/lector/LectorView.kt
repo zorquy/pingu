@@ -26,7 +26,7 @@ import com.google.mlkit.vision.common.InputImage
 import expo.modules.kotlin.AppContext
 import expo.modules.kotlin.viewevent.EventDispatcher
 import expo.modules.kotlin.views.ExpoView
-import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.max
 
 @SuppressLint("ViewConstructor")
@@ -45,8 +45,9 @@ class LectorView(context: Context, appContext: AppContext) : ExpoView(context, a
   private var proveedor: ProcessCameraProvider? = null
   private var vista: Preview? = null
   private var analisis: ImageAnalysis? = null
-  private val hilo = Executors.newSingleThreadExecutor()
   private var ultima = 0L
+  // Una lectura cada vez: en un móvil lento, si no, los fotogramas hacían cola y se leía el pasado.
+  private val ocupado = AtomicBoolean(false)
 
   // TextureView y no SurfaceView: el marco y la bandeja van encima y se animan.
   private val ventana = PreviewView(context).apply {
@@ -82,7 +83,7 @@ class LectorView(context: Context, appContext: AppContext) : ExpoView(context, a
           .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888)
           .setOutputImageRotationEnabled(true)
           .build()
-        a.setAnalyzer(hilo) { mirar(it) }
+        a.setAnalyzer(Lectores.camara) { mirar(it) }
         val c = p.bindToLifecycle(dueno, CameraSelector.DEFAULT_BACK_CAMERA, v, a)
         proveedor = p; vista = v; analisis = a; camara = c
         if (luz) c.cameraControl.enableTorch(true)
@@ -102,20 +103,19 @@ class LectorView(context: Context, appContext: AppContext) : ExpoView(context, a
 
   private fun mirar(img: ImageProxy) {
     val ahora = System.currentTimeMillis()
-    if (cerrada || !leyendo || width == 0 || ahora - ultima < ENTRE_LECTURAS) { img.close(); return }
+    if (cerrada || !leyendo || width == 0 || ocupado.get() || ahora - ultima < ENTRE_LECTURAS) { img.close(); return }
     ultima = ahora
     val tira = try { tiraDeLaCarta(img) } catch (e: Exception) { null } finally { img.close() }
     if (tira == null) return
-    // El siguiente fotograma espera a que acabe este: `mirar` va en un solo hilo.
-    val listo = java.util.concurrent.CountDownLatch(1)
-    Lectores.para(idioma).process(InputImage.fromBitmap(tira, 0))
-      .addOnSuccessListener(hilos) { t ->
-        if (!cerrada) onLeido(mapOf("lineas" to Lectores.lineas(t, tira.width, tira.height, ::alturaEnLaCarta), "ms" to (System.currentTimeMillis() - ahora).toInt()))
-      }
-      .addOnCompleteListener(hilos) { listo.countDown() }
-    listo.await(4, java.util.concurrent.TimeUnit.SECONDS)
+    ocupado.set(true)
+    try {
+      Lectores.para(idioma).process(InputImage.fromBitmap(tira, 0))
+        .addOnSuccessListener(Lectores.resultados) { t ->
+          if (!cerrada) onLeido(mapOf("lineas" to Lectores.lineas(t, tira.width, tira.height, ::alturaEnLaCarta), "ms" to (System.currentTimeMillis() - ahora).toInt()))
+        }
+        .addOnCompleteListener(Lectores.resultados) { tira.recycle(); ocupado.set(false) }
+    } catch (e: Exception) { ocupado.set(false) }
   }
-  private val hilos = Executors.newSingleThreadExecutor()
 
   // LO QUE SE LEE (como en la web, escaner-vivo.js): solo la franja del nombre y la del número,
   // una sobre otra y ampliadas. Con la carta entera, el «199/165» eran ocho píxeles sobre un
@@ -129,7 +129,7 @@ class LectorView(context: Context, appContext: AppContext) : ExpoView(context, a
     val (mx, my, mw, mh) = marco.map { it.toFloat() }
     val x = (mx * width + dx) / e; val y = (my * height + dy) / e
     val w = mw * width / e; val h = mh * height / e
-    if (w < 40 || h < 40) return null
+    if (w < 40 || h < 40) { foto.recycle(); return null }
     val ancho = w * (1 + 2 * AIRE); val k = ANCHO / ancho
     val alto = FRANJAS.sumOf { (a, b) -> (b - a) } * h * k
     val tira = Bitmap.createBitmap(ANCHO.toInt(), alto.toInt(), Bitmap.Config.ARGB_8888)
@@ -141,6 +141,8 @@ class LectorView(context: Context, appContext: AppContext) : ExpoView(context, a
       g.drawBitmap(foto, Rect((x - w * AIRE).toInt(), y0.toInt(), (x - w * AIRE + ancho).toInt(), (y0 + fh).toInt()), RectF(0f, ty, ANCHO, ty + fh * k), pincel)
       ty += fh * k
     }
+    // Son 14 MB por fotograma: se sueltan ya, sin esperar a la limpieza.
+    foto.recycle()
     return tira
   }
 
@@ -149,7 +151,6 @@ class LectorView(context: Context, appContext: AppContext) : ExpoView(context, a
     cerrada = true
     try { listOfNotNull(vista, analisis).toTypedArray().let { proveedor?.unbind(*it) } } catch (_: Exception) {}
     analisis?.clearAnalyzer()
-    hilo.shutdown(); hilos.shutdown()
   }
 
   companion object {

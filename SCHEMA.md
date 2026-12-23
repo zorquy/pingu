@@ -55247,6 +55247,18 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1666 — APK nativa 6: el tablero, cambiar en persona, historias, sin cobertura, widgets y cerrar la colección
+
+- **La cola sin cobertura** (`base/conexion.js`, `datos/coleccion.js`): TanStack Query para los cambios si `onlineManager` dice
+  que no hay red (lo alimenta `expo-network`), los guarda con lo demás en el móvil y `resumePausedMutations` los suelta al
+  volver. Van de uno en uno (`scope`): añadir y luego cambiar la cantidad de la misma tiene que salir en ese orden, y añadir
+  dos iguales a la vez creaba dos filas.
+- **A Instagram** (`modules/casa`): sin número de aplicación de Facebook, la vía oficial de historias no vale. Se comparte la foto
+  buscando la puerta de historias entre las de Instagram y, si no está, a Instagram a secas, que pregunta dónde.
+- **Los widgets** (`Widgets.kt`): se pintan con lo último que dejó la app; los días para el set y los retos de hoy se cuentan
+  allí, cada hora. Con el cerrojo o el ojito, el valor no sale.
+- **El tablero** guarda la partida seis horas: salir a mirar una carta no la pierde.
+
 ## Tanda 1665 — APK nativa 5: de carta en carta, mantener pulsada, hojear el álbum, la mesa de cambio y el escáner en directo
 
 - **De carta en carta** (`pantallas/Carta.js`): `pos` es por qué carta va el dedo, con decimales, y todas las que se pintan

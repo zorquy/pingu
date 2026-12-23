@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="casa_coleccion">Tu colección</string>
+  <string name="casa_retos">Los retos de hoy</string>
+  <string name="casa_proximo">El próximo set</string>
+  <string name="casa_escaner">Escanear</string>
+</resources>

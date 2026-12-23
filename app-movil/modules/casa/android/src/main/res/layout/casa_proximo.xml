@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/raiz" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center" android:padding="14dp" android:background="@drawable/casa_fondo">
+  <ImageView android:id="@+id/foto" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:scaleType="fitCenter" android:contentDescription="@null" />
+  <TextView android:id="@+id/grande" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:layout_marginTop="6dp" android:gravity="center" android:text="@string/casa_proximo" android:textColor="#EEF3F6" android:textSize="18sp" android:textStyle="bold" />
+  <TextView android:id="@+id/chico" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:gravity="center" android:textColor="#A3B4BF" android:textSize="13sp" />
+</LinearLayout>

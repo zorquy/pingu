@@ -17,7 +17,7 @@ import { Bandera } from '../piezas/Bandera'
 import { PestanasArriba } from '../piezas/PestanasArriba'
 import { Desplegable, FilaDeFiltros } from '../piezas/Desplegable'
 import { Avatar, Boton, Fallo, Siluetas, Vacio, nombreDe } from '../piezas/base'
-import { Caras, anchoDe, num } from '../piezas/bloques'
+import { Caras, anchoDe, num, Entrada } from '../piezas/bloques'
 import { usarDeseos, usarLineas, valorDeCopia } from '../datos/coleccion'
 import { cartasPorClaves, claveDeLineaEnMercado, preciosGuardados } from '../../../js/mi-coleccion/datos.js'
 import { mercado, quienBusca, quienTiene } from '../../../js/mi-coleccion/cambios.js'
@@ -109,7 +109,7 @@ function Cruces({ vivos }) {
   const filas = ver === 'curso' ? vivos : L.filter((x) => ver === 'todos' || x.tipo === ver)
   const w = anchoDe(width - 28, 2, 10)
   return <FlashList {...p} key={ver} data={filas} keyExtractor={(x) => String(x.user_id || x.id)} contentContainerStyle={{ paddingBottom: p.abajo }} refreshControl={<RefreshControl refreshing={false} onRefresh={q.refetch} />}
-    ListHeaderComponent={<FilaDeFiltros>{O.map(([k, x, i, m]) => { const si = ver === k; return <Toque key={k} vibra="toque" onPress={() => setVer(k)} accessibilityState={{ selected: si }} estilo={{ width: anchoDe(width, 5, 8), height: 72, borderRadius: 18, alignItems: 'center', justifyContent: 'center', gap: 5, backgroundColor: si ? a.color : t.caja }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><Icono nombre={i} tamano={18} color={si ? a.tinta : 'medio'} /><Texto tipo="fuerte" color={si ? a.tinta : 'texto'}>{m}</Texto></View><Texto tipo="nota" color={si ? a.tinta : 'medio'} estilo={{ fontFamily: 'Inter_600SemiBold', fontSize: 11 }}>{x}</Texto></Toque> })}</FilaDeFiltros>}
+    ListHeaderComponent={<><FilaDeFiltros>{O.map(([k, x, i, m]) => { const si = ver === k; return <Toque key={k} vibra="toque" onPress={() => setVer(k)} accessibilityState={{ selected: si }} estilo={{ width: anchoDe(width, 5, 8), height: 72, borderRadius: 18, alignItems: 'center', justifyContent: 'center', gap: 5, backgroundColor: si ? a.color : t.caja }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><Icono nombre={i} tamano={18} color={si ? a.tinta : 'medio'} /><Texto tipo="fuerte" color={si ? a.tinta : 'texto'}>{m}</Texto></View><Texto tipo="nota" color={si ? a.tinta : 'medio'} estilo={{ fontFamily: 'Inter_600SemiBold', fontSize: 11 }}>{x}</Texto></Toque> })}</FilaDeFiltros><Entrada icono="scan" titulo="Cambiar aquí mismo" debajo="Con quien tienes delante" onPress={() => nav.navigate('EnPersona')} estilo={{ marginBottom: 14 }} /></>}
     ListEmptyComponent={q.isPending ? <Siluetas n={3} alto={210} /> : ver === 'curso' ? <Vacio icono="clock" titulo="Nada en curso" texto="Propón un cambio y lo seguirás desde aquí." /> : <Vacio icono="arrowLeftRight" titulo="Todavía nadie se cruza contigo" texto="Marca lo que buscas y lo que das, y aquí saldrá con quién cambiar." />}
     renderItem={({ item: x }) => {
       if (ver === 'curso') return <EnCurso o={x} yo={yo} w={w} />

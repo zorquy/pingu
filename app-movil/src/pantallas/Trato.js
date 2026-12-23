@@ -41,7 +41,7 @@ const usarCampo = () => { const t = usarTema(); return { height: 52, borderRadiu
 
 // ══ LA MESA ══
 export function Proponer({ route, navigation }) {
-  const { otro, prefill, anterior } = route.params
+  const { otro, prefill, anterior, envio } = route.params
   const yo = usarYo(); const t = usarTema(); const a = usarAcento('Colección'); const s = useSafeAreaInsets(); const { width } = useWindowDimensions()
   const q = usarParaCambiar(otro.id)
   const [items, setItems] = useState(null); const [dinero, setDinero] = useState({ cantidad: 0, pagaYo: true, como: 'bizum' }); const [cifra, setCifra] = useState('')
@@ -94,7 +94,7 @@ export function Proponer({ route, navigation }) {
     {lleva && <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, top: 0, borderRadius: 6, boxShadow: '0 16px 30px rgba(0,0,0,.5)' }, llevada]}><Carta carta={lleva.carta} ancho={86} /></Animated.View>}
     <Elegir abierta={elige} cerrar={() => setElige(null)} datos={q.data} otro={otro} ya={I} precio={precio} P={P} poner={(l, mia) => poner(deLinea(l, mia))} pedir={(x) => poner({ key: clave(), mia: false, linea: null, pedida: true, card_id: x.carta.id, market: x.carta.market || 'WEST', idioma: 'es', estado: 'NM', variante: 'normal', gradeo: null, cantidad: 1, max: 9, carta: x.carta, precio: x.precio })} quitar={(id) => setItems((L) => L.filter((x) => (x.linea || x.card_id) !== id))} />
     <Tocada x={I.find((x) => x.key === toca)} cerrar={() => setToca(null)} cambiar={(c) => setItems((L) => L.map((x) => (x.key === toca ? { ...x, ...c } : x)))} quitar={() => { setItems((L) => L.filter((x) => x.key !== toca)); setToca(null) }} />
-    <Como abierta={como} cerrar={() => setComo(false)} otro={otro} items={I} dinero={dinero} setDinero={setDinero} anterior={anterior} hecho={(id) => { setComo(false); navigation.replace('Trato', { id, nuevo: true }) }} />
+    <Como abierta={como} cerrar={() => setComo(false)} otro={otro} items={I} dinero={dinero} setDinero={setDinero} anterior={anterior} envioDe={envio} hecho={(id) => { setComo(false); navigation.replace('Trato', { id, nuevo: true }) }} />
   </View></Seccion>
 }
 export function Bandeja({ titulo, L, suma, color, alPoner, alTocar, quien, zona, mano, arrastre, poner, lleva, dentro }) {
@@ -151,9 +151,9 @@ function Tocada({ x, cerrar, cambiar, quitar }) {
 const Redondito = ({ icono, onPress }) => { const t = usarTema(); return <Toque vibra="toque" accessibilityLabel={icono === 'plus' ? 'Una más' : 'Una menos'} onPress={onPress} estilo={{ width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: t.caja }}><Icono nombre={icono} tamano={20} /></Toque> }
 const Opcion = ({ icono, titulo, debajo, puesta, onPress, ancho }) => { const t = usarTema(); const a = usarAcento('Colección'); return <Toque vibra="toque" onPress={onPress} accessibilityState={{ selected: puesta }} estilo={{ width: ancho, minHeight: 96, borderRadius: 22, padding: 14, justifyContent: 'space-between', gap: 10, borderWidth: 2, borderColor: puesta ? a.color : 'transparent', backgroundColor: puesta ? `${a.color}26` : t.caja }}><Icono nombre={icono} tamano={27} color={puesta ? a.color : 'medio'} /><View><Texto tipo="fuerte">{titulo}</Texto>{!!debajo && <Texto tipo="nota" color="medio">{debajo}</Texto>}</View></Toque> }
 // Cómo os lo dais y cómo se paga. Tus datos salen solos si ya los guardaste.
-function Como({ abierta, cerrar, otro, items, dinero, setDinero, anterior, hecho }) {
+function Como({ abierta, cerrar, otro, items, dinero, setDinero, anterior, envioDe, hecho }) {
   const yo = usarYo(); const { width } = useWindowDimensions(); const w = anchoDe(width, 2, 10); const campo = usarCampo(); const t = usarTema()
-  const [envio, setEnvio] = useState(anterior?.envio || 'correo'); const [nota, setNota] = useState(''); const [dir, setDir] = useState({}); const [cobro, setCobro] = useState({}); const [va, setVa] = useState(false)
+  const [envio, setEnvio] = useState(anterior?.envio || envioDe || 'correo'); const [nota, setNota] = useState(''); const [dir, setDir] = useState({}); const [cobro, setCobro] = useState({}); const [va, setVa] = useState(false)
   useEffect(() => { if (abierta && yo) { miDireccion(yo).then((d) => d && setDir((x) => (x.calle ? x : d))); miCobro(yo).then((c) => c && setCobro((x) => ({ ...c, ...x }))) } }, [abierta])
   const recibo = items.some((x) => !x.mia), dato = COMOS_CON_DATO[dinero.como]
   const cobroYo = dinero.cantidad > 0 && !dinero.pagaYo && dato

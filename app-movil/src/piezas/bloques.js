@@ -1,6 +1,6 @@
 // Piezas grandes que se repiten en las pantallas nuevas: cifras, mosaico, caras en fila.
 import { View } from 'react-native'
-import { M, usarTema } from '../base/tema'
+import { M, usarAcento, usarTema } from '../base/tema'
 import { Icono } from './Icono'
 import { Texto } from './Texto'
 import { Toque } from './Toque'
@@ -21,4 +21,9 @@ export function Caras({ gente = [], tamano = 28, max = 5, total }) {
 export function Cuadro({ icono, titulo, debajo, color, ancho, alto = 104, onPress, children }) {
   const t = usarTema()
   return <Toque onPress={onPress} estilo={{ width: ancho, height: alto, borderRadius: 22, padding: 14, justifyContent: 'space-between', overflow: 'hidden', backgroundColor: t.caja }}>{children || <Icono nombre={icono} tamano={26} color={color} />}<View><Texto tipo="fuerte" numberOfLines={1}>{titulo}</Texto>{!!debajo && <Texto tipo="nota" color="medio" numberOfLines={1}>{debajo}</Texto>}</View></Toque>
+}
+// Una entrada ancha a algo que se abre a pantalla completa (modo evento, el tablero, cambiar en persona).
+export function Entrada({ icono, titulo, debajo, onPress, estilo }) {
+  const a = usarAcento()
+  return <Toque hunde={0.98} onPress={onPress} estilo={[{ flexDirection: 'row', alignItems: 'center', gap: 14, marginHorizontal: M, padding: 14, borderRadius: 22, backgroundColor: `${a.color}26` }, estilo]}><View style={{ width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: a.color }}><Icono nombre={icono} tamano={24} color={a.tinta} /></View><View style={{ flex: 1 }}><Texto tipo="fuerte">{titulo}</Texto><Texto tipo="chico" color="medio">{debajo}</Texto></View><Icono nombre="chevronRight" tamano={20} color="medio" /></Toque>
 }

@@ -1,0 +1,4 @@
+{
+  "platforms": ["android"],
+  "android": { "modules": ["es.pokedoc.casa.CasaModule"] }
+}

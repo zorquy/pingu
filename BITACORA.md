@@ -4,6 +4,23 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-23 (903) — PINGU-Claude (1666 — APK nativa 6: el tablero, cambiar en persona, historias, sin cobertura, widgets y cerrar la colección)
+
+**Hecho (solo en la app)**, el bloque 6 y último del plan: **para cuando el móvil está en una mesa**. **El tablero**: el móvil
+en medio, cada uno ve lo suyo del derecho; daño del activo y del banquillo, premios, moneda, dado y reloj (el de la ronda, si
+vienes de tu mesa). **Cambiar aquí mismo**: uno enseña su código, el otro lo lee y salen las cartas en que os cruzáis; de ahí,
+a la mesa con «en mano» puesto. **A tu historia**: una carta, un logro o tu torneo, a Instagram. **Sin cobertura**: lo dice,
+todo lo visto sigue ahí y lo que apuntas en tu colección se envía al volver, aunque se cierre la app. **Widgets** de Android:
+tu colección, los retos, el próximo set y el escáner. **Cerrar mi colección** con la huella, en Ajustes. **APK nativa 6**.
+
+**En la web**: nada.
+
+**Ficheros**: app-movil/ (nuevos `modules/casa`, `pantallas/Tablero.js`, `EnPersona.js`, `Historia.js`, `base/conexion.js`,
+`base/cerrojo.js`, `datos/widgets.js`, `piezas/SinCobertura.js`, `piezas/Cerrojo.js`), normas/interfaz.md.
+
+**Pendiente**: con las cuentas de Firebase, Apple y Google, los avisos del móvil, la mesa en la pantalla de bloqueo y la app
+para iPhone. Subir de la 1611 a la 1666, tras ejecutar las SQL 1612 y 1613.
+
 ## 2026-12-23 (902) — PINGU-Claude (1665 — APK nativa 5: de carta en carta, mantener pulsada, hojear el álbum, la mesa de cambio y el escáner en directo)
 
 **Hecho (solo en la app)**, el bloque 5 del plan: **lo que se hace con el dedo**. **De carta en carta**: abierta una, se

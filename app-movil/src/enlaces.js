@@ -12,6 +12,8 @@ export function pantallaDe(url) {
   if ((p[0] === 'guia' || p[0] === 'noticias') && p[1]) return ['Guia', { slug: p[1] }]
   if (p[0] === 'tema' && (p[1] || q.get('id'))) return ['Tema', { id: p[1] || q.get('id') }]
   if (p[0] === 'foro' && p[1]) return ['Sala', { slug: p[1] }]
+  if (p[0] === 'usuario' && p[1] && q.get('cambio')) return ['EnPersona', { username: p[1] }]
+  if (p[0] === 'escaner') return ['Escaner']
   if (p[0] === 'usuario' && p[1]) return ['Persona', { username: p[1] }]
   if (p[0] === 'carta' && p[1]) return ['Carta', { ruta: p[1] }]
   if (p[0] === 'cartas' && q.get('set')) return ['Expansion', { id: q.get('set') }]

@@ -104,7 +104,7 @@ export default function Carta({ route, navigation }) {
   const yo = usarYo(); const { data: deseos } = usarDeseos(); const quiero = usarQuiero()
   const late = useSharedValue(0)
   const laQuiero = () => { if (!yo) return navigation.navigate('Entrar'); if (!carta) return; vibrar('bien'); late.value = 0; late.value = withSequence(withSpring(1, { damping: 9, stiffness: 260 }), withDelay(220, withTiming(0, { duration: 200 }))); if (!(deseos || []).some((d) => d.card_id === carta.id)) quiero.mutate({ carta }) }
-  const [recien, setRecien] = useState(Boolean(desde))
+  const [recien, setRecien] = useState(Boolean(desde)); const [mandar, setMandar] = useState(false)
   const alDos = useRef(null); alDos.current = () => { setRecien(false); laQuiero(); if (yo) setTimeout(cerrar, 640) }
   useEffect(() => { const r = setTimeout(() => setRecien(false), ES_RECIENTE); const q = alSegundoToque(() => alDos.current()); return () => { clearTimeout(r); q() } }, [])
   const dos = Gesture.Tap().numberOfTaps(2).onEnd((_, bien) => { if (bien) scheduleOnRN(laQuiero) })
@@ -133,9 +133,10 @@ export default function Carta({ route, navigation }) {
       <Animated.View style={[{ position: 'absolute', top: s.top + 4, left: 8, right: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }, fondo]}>
         <Redondo icono="chevronDown" nombre="Cerrar" onPress={cerrar} />
         {ultima > 0 && <Texto tipo="chico" color="#fff" estilo={{ paddingHorizontal: 13, paddingVertical: 6, borderRadius: 15, overflow: 'hidden', backgroundColor: 'rgba(0,0,0,.34)', fontFamily: 'Inter_600SemiBold' }}>{i + 1} de {L.length}</Texto>}
-        {carta ? <Redondo icono="share" nombre="Compartir" onPress={() => Share.share({ message: `${nombreDeCarta(carta)} en PokeDoc: ${WEB}${rutaDeCarta(carta)}` })} /> : <View style={{ width: 46 }} />}
+        {carta ? <Redondo icono="share" nombre="Compartir" onPress={() => setMandar(true)} /> : <View style={{ width: 46 }} />}
       </Animated.View>
       {carta && <Pie carta={carta} market={market} estilo={fondo} />}
+      {carta && <Hoja abierta={mandar} alCerrar={() => setMandar(false)} titulo="Compartir"><View style={{ flexDirection: 'row', gap: 12, paddingHorizontal: M }}>{[['instagram', 'A tu historia', '#d9488b', () => navigation.navigate('Historia', { que: 'carta', carta, set: carta.tcg_sets ? nombreSet(carta.tcg_sets) : '' })], ['share', 'Mandar el enlace', '#1d6fb8', () => Share.share({ message: `${nombreDeCarta(carta)} en PokeDoc: ${WEB}${rutaDeCarta(carta)}` }).catch(() => {})]].map(([icono, texto, color, ir]) => <Toque key={texto} vibra="toque" onPress={() => { setMandar(false); setTimeout(ir, 230) }} estilo={{ flex: 1, height: 120, borderRadius: 24, padding: 16, justifyContent: 'space-between', backgroundColor: color }}><Icono nombre={icono} tamano={32} color="#fff" /><Texto tipo="fuerte" color="#fff">{texto}</Texto></Toque>)}</View></Hoja>}
       {recien && <Pressable accessible={false} onPressIn={() => alDos.current()} style={{ position: 'absolute', inset: 0 }} />}
     </Seccion>
   )

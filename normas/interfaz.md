@@ -837,3 +837,10 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
 - **Lo nativo propio va en `app-movil/modules/`** (1665: `lector`, la cámara y el texto del escáner). Kotlin y Swift llevan las
   mismas propiedades y las mismas franjas que `escaner-vivo.js`. En un paquete sin el módulo, `HAY_LECTOR` es falso y la
   pantalla ofrece otra cosa: un módulo que falta no puede tumbar la app. **El Swift no se ha compilado todavía.**
+- **Un hilo que recibe respuestas de una librería no se apaga al cerrar la pantalla** (1666): el lector avisaba a uno ya
+  apagado y la app se caía al cerrar el escáner a media lectura. Se comparte (`Lectores.kt`) y se mira si sigue abierta.
+- **Todo cambio en la colección pasa por `HACER`** (1666, `datos/coleccion.js`): la función no puede usar nada de la pantalla,
+  porque sin cobertura se guarda en el móvil y se ejecuta al volver, quizá con la app recién abierta. La fila que se pinta
+  antes de guardarse lleva un número de mentira y `real()` da el suyo.
+- **Una pantalla que enseñe lo que vale tu colección va con `conCerrojo`** (1666), y un widget tampoco lo dice si hay cerrojo.
+- **Los widgets no piden nada**: enseñan lo que deja `datos/widgets.js`. Un dato nuevo va en `paraWidgets` y en `Widgets.kt`.

@@ -11,6 +11,7 @@ import { Texto } from '../piezas/Texto'
 import { Toque } from '../piezas/Toque'
 import { Icono } from '../piezas/Icono'
 import { Flotante } from '../piezas/Flotante'
+import { conCerrojo } from '../piezas/Cerrojo'
 import { Grafica } from '../piezas/Grafica'
 import { Carta } from '../piezas/Carta'
 import { Avatar, Boton, Fallo, Ficha, Fila, Silueta, Siluetas, Tramo, Vacio, nombreDe } from '../piezas/base'
@@ -20,7 +21,7 @@ import { euros } from '../../../js/cardmarket.js'
 import { nombreDeCarta } from '../../../js/catalogo-series.js'
 import { movidasDe } from '../../../js/mi-coleccion/movidas.js'
 import { haceCuanto } from '../../../js/foro-comun.js'
-import { Cifras, Cuadro, anchoDe, num } from '../piezas/bloques'
+import { Cifras, Cuadro, anchoDe, num, Entrada } from '../piezas/bloques'
 import { leerPreferencia, guardarPreferencia } from '../base/preferencias'
 import { Vecinas, usarAbrir } from '../piezas/abrir'
 import Cartas, { CuadroDeSet, totalDe, usarPorSet } from './Cartas'
@@ -28,8 +29,9 @@ import Cambios from './Cambios'
 import Tiendas from './Tiendas'
 import { exportarColeccion, informeDeColeccion } from './Vistas'
 
-export const PARTES = [
-  { id: 'panel', texto: 'Panel', icono: 'barChart', Pantalla: Panel },
+export const PanelCerrado = conCerrojo(Panel)
+const PARTES = [
+  { id: 'panel', texto: 'Panel', icono: 'barChart', Pantalla: PanelCerrado },
   { id: 'cartas', texto: 'Cartas', icono: 'cards', Pantalla: Cartas },
   { id: 'cambios', texto: 'Cambios', icono: 'arrowLeftRight', Pantalla: Cambios },
   { id: 'tiendas', texto: 'Tiendas', icono: 'store', Pantalla: Tiendas },
@@ -86,7 +88,8 @@ function Panel() {
         <Cuadro ancho={w2} alto={138} titulo="Tus colores" debajo="Tus cartas por su color" onPress={() => nav.navigate('Colores')}><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, height: 66, overflow: 'hidden' }}>{['#d8423f', '#ee8a34', '#f2c94c', '#58b368', '#3aa6a0', '#4a90d9', '#7659c9', '#d961a0', '#8a5a3c', '#e9edf0'].map((k) => <View key={k} style={{ width: 27, height: 27, borderRadius: 14, backgroundColor: k }} />)}</View></Cuadro>
         <Cuadro ancho={w2} alto={138} titulo="Tus ilustradores" debajo="Quién dibuja lo que tienes" onPress={() => nav.navigate('Ilustradores')}><View style={{ flexDirection: 'row', height: 74 }}>{(mejores || []).slice(5, 8).map((x, i) => <Carta key={i} carta={x.carta} ancho={52} calidad="high" estilo={{ height: 42, marginLeft: i ? 5 : 0, marginTop: 10, borderRadius: 10 }} />)}</View></Cuadro>
       </View>
-      <Toque onPress={() => nav.navigate('ModoEvento')} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginHorizontal: M, marginTop: 12, padding: 16, borderRadius: 22, backgroundColor: `${a.color}26` }}><View style={{ width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: a.color }}><Icono nombre="mapPin" tamano={24} color={a.tinta} /></View><View style={{ flex: 1 }}><Texto tipo="fuerte">Modo evento</Texto><Texto tipo="chico" color="medio">Para el card show, con lo que buscas a mano</Texto></View><Icono nombre="chevronRight" tamano={20} color="medio" /></Toque>
+      <Entrada icono="mapPin" titulo="Modo evento" debajo="Lo que buscas, a mano" onPress={() => nav.navigate('ModoEvento')} estilo={{ marginTop: 12 }} />
+      <Entrada icono="arrowLeftRight" titulo="Cambiar aquí mismo" debajo="Lee su código y a la mesa" onPress={() => nav.navigate('EnPersona')} estilo={{ marginTop: 10 }} />
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: M, marginTop: 24 }}>{[['image', 'Imagen', () => nav.navigate('ImagenDeColeccion')], ['receipt', 'Informe', () => sacar(informeDeColeccion)], ['abrir', 'Exportar', () => sacar(exportarColeccion)], ['arrowDown', 'Importar', () => nav.navigate('Importar')], ['settings', 'Ajustes', () => nav.navigate('AjustesColeccion')]].map(([i, x, f]) => <Toque key={x} vibra="toque" onPress={f} accessibilityLabel={x} estilo={{ alignItems: 'center', gap: 7, width: (width - 2 * M) / 5 }}><View style={{ width: 54, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center', backgroundColor: t.caja }}><Icono nombre={i} tamano={23} /></View><Texto tipo="nota" color="medio">{x}</Texto></Toque>)}</View>
     </ScrollView><Flotante icono="scan" nombre="Escanear cartas" onPress={() => nav.navigate('Escaner')} /></View>
   )

@@ -5,9 +5,15 @@ import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.TextRecognizer
 import com.google.mlkit.vision.text.japanese.JapaneseTextRecognizerOptions
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
+import java.util.concurrent.Executors
 
 // Los dos lectores se abren la primera vez que hacen falta y se quedan: abrir uno tarda.
 object Lectores {
+  // Los hilos tampoco se apagan nunca: al cerrar el escáner con una lectura a medias, el lector
+  // avisaba a un hilo ya apagado y la app se caía.
+  val camara = Executors.newSingleThreadExecutor()
+  val resultados = Executors.newSingleThreadExecutor()
+
   private var latino: TextRecognizer? = null
   private var japones: TextRecognizer? = null
 

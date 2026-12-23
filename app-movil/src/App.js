@@ -23,6 +23,9 @@ import { Sesion, usarSesion } from './base/sesion'
 import { destino, pantallaDe } from './enlaces'
 import { Barra } from './navegacion'
 import { Avisador } from './piezas/Avisador'
+import { SinCobertura } from './piezas/SinCobertura'
+import { conCerrojo } from './piezas/Cerrojo'
+import { DejarWidgets } from './datos/widgets'
 import { usarNoLeidos } from './datos/avisos'
 import Inicio from './pantallas/Inicio'
 import Aprender, { TemaDeGuias } from './pantallas/Aprender'
@@ -48,6 +51,9 @@ import Foto from './pantallas/Foto'
 import Trato, { Proponer } from './pantallas/Trato'
 import Album from './pantallas/Album'
 import Escaner from './pantallas/Escaner'
+import Tablero from './pantallas/Tablero'
+import EnPersona from './pantallas/EnPersona'
+import Historia from './pantallas/Historia'
 import { MenuDeCarta } from './pantallas/MenuDeCarta'
 import Mazo from './pantallas/Mazo'
 import CrearTorneo from './pantallas/CrearTorneo'
@@ -61,6 +67,9 @@ const Pestanas = createBottomTabNavigator()
 const nav = createNavigationContainerRef()
 if (__DEV__) globalThis.__nav = nav // para las capturas de prueba
 
+// Lo que enseña lo que vale tu colección, detrás de la huella si la has puesto.
+const MisCartasCerrada = conCerrojo(MisCartas)
+const CON_CERROJO = Object.fromEntries(['Movimientos', 'Estadisticas', 'ImagenDeColeccion'].map((n) => [n, conCerrojo(Vistas[n])]))
 function Secciones() {
   const { mensajes } = usarNoLeidos()
   return (
@@ -117,7 +126,7 @@ function Todo() {
         <Pila.Screen name="Mensajes" component={Mensajes} />
         <Pila.Screen name="Conversacion" component={Conversacion} />
         <Pila.Screen name="Avisos" component={Avisos} />
-        <Pila.Screen name="MisCartas" component={MisCartas} />
+        <Pila.Screen name="MisCartas" component={MisCartasCerrada} />
         <Pila.Screen name="Tu" component={Tu} />
         <Pila.Screen name="EditarPerfil" component={EditarPerfil} />
         <Pila.Screen name="Ajustes" component={Ajustes} />
@@ -125,16 +134,21 @@ function Todo() {
         <Pila.Screen name="Proponer" component={Proponer} options={{ animation: 'slide_from_bottom' }} />
         <Pila.Screen name="Album" component={Album} />
         <Pila.Screen name="Escaner" component={Escaner} options={{ headerShown: false, animation: 'slide_from_bottom' }} />
+        <Pila.Screen name="Tablero" component={Tablero} options={{ headerShown: false, animation: 'fade', gestureEnabled: false }} />
+        <Pila.Screen name="EnPersona" component={EnPersona} />
+        <Pila.Screen name="Historia" component={Historia} options={{ headerShown: false, animation: 'slide_from_bottom' }} />
         <Pila.Screen name="Mazo" component={Mazo} />
         <Pila.Screen name="CrearTorneo" component={CrearTorneo} options={{ animation: 'slide_from_bottom' }} />
         <Pila.Screen name="SuColeccion" component={Vistas.SuColeccion} />
-        {['Movimientos', 'Estadisticas', 'Colores', 'Ilustradores', 'Ilustrador', 'Especie', 'ModoEvento', 'Importar', 'ImagenDeColeccion', 'AjustesColeccion', 'Producto'].map((n) => <Pila.Screen key={n} name={n} component={Vistas[n]} />)}
+        {['Movimientos', 'Estadisticas', 'Colores', 'Ilustradores', 'Ilustrador', 'Especie', 'ModoEvento', 'Importar', 'ImagenDeColeccion', 'AjustesColeccion', 'Producto'].map((n) => <Pila.Screen key={n} name={n} component={CON_CERROJO[n] || Vistas[n]} />)}
         {['Logros', 'Guardados', 'MiQR', 'Invitar'].map((n) => <Pila.Screen key={n} name={n} component={Tuyo[n]} />)}
         <Pila.Screen name="Entrar" component={Entrar} options={{ animation: 'slide_from_bottom' }} />
         <Pila.Screen name="Carta" component={Carta} options={{ headerShown: false, presentation: 'transparentModal', animation: 'none', contentStyle: { backgroundColor: 'transparent' } }} />
         <Pila.Screen name="Foto" component={Foto} options={{ headerShown: false, presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }} />
       </Pila.Navigator>
       <MenuDeCarta nav={nav} />
+      <SinCobertura />
+      <DejarWidgets />
       <Avisador />
     </NavigationContainer>
   )
@@ -143,7 +157,7 @@ export default function App() {
   useEffect(() => { const s = AppState.addEventListener('change', (e) => focusManager.setFocused(e === 'active')); return () => s.remove() }, [])
   return (
     <GestureHandlerRootView style={{ flex: 1 }}><SafeAreaProvider><KeyboardProvider>
-      <PersistQueryClientProvider client={cliente} persistOptions={persistir}>
+      <PersistQueryClientProvider client={cliente} persistOptions={persistir} onSuccess={() => { cliente.resumePausedMutations() }}>
         <Preferencias>{(modo) => <Tema modo={modo}><Sesion><Todo /></Sesion></Tema>}</Preferencias>
       </PersistQueryClientProvider>
     </KeyboardProvider></SafeAreaProvider></GestureHandlerRootView>

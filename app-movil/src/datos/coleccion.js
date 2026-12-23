@@ -1,6 +1,7 @@
 // Tu colección y el catálogo, con las mismas funciones que la web (js/mi-coleccion/datos.js).
 import { useMemo } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { onlineManager, useMutation, useQuery } from '@tanstack/react-query'
+import { cliente } from '../base/datos'
 import * as D from '../../../js/mi-coleccion/datos.js'
 import { setsDelCatalogo, olvidarSets } from '../../../js/sets-catalogo.js'
 import { esDelTCG, idsDeColeccion, nombreDeSet, plegarHermanos } from '../../../js/catalogo-series.js'
@@ -79,19 +80,30 @@ export function usarDeseos() {
   return useQuery({ queryKey: ['deseos', yo], enabled: Boolean(yo), queryFn: () => deseosDe(yo) })
 }
 // Guardar es al momento: la pantalla cambia ya y, si el servidor dice que no, vuelve a como estaba.
-function usarCambio(clave, hacer, pintar, dicho) {
-  const yo = usarYo()
-  const qc = useQueryClient()
-  const k = [clave, yo]
-  return useMutation({
-    mutationFn: (v) => hacer(v, yo),
-    onMutate: async (v) => { await qc.cancelQueries({ queryKey: k }); const antes = qc.getQueryData(k); qc.setQueryData(k, (L) => pintar(L || [], v, yo)); return { antes } },
-    onError: (e, _, c) => { qc.setQueryData(k, c?.antes); avisar(e.message || 'No se ha podido guardar', 'error') },
-    onSuccess: (r, v) => { const d = typeof dicho === 'function' ? dicho(v, r) : dicho; if (d) avisar(d) },
-    onSettled: () => { qc.invalidateQueries({ queryKey: k }); qc.invalidateQueries({ queryKey: ['valor-ahora', yo] }) },
-  })
+// Sin cobertura se queda en cola (base/conexion.js) y sale al volver, aunque se haya cerrado la app:
+// por eso cada cambio se apunta entero en `HACER`, sin nada de la pantalla. Van de uno en uno.
+const reales = new Map() // de la fila que se pintó antes de guardarse, la suya de verdad
+const real = (id) => reales.get(id) || id
+const HACER = {
+  anadir: ['lineas', async ({ carta, _yo, _id, ...l }) => { const r = await D.anadir(_yo, l, carta.market || 'WEST'); if (r?.id) reales.set(_id, r.id); return r }],
+  cambiar: ['lineas', ({ id, _yo, _id, ...c }) => (c.cantidad === 0 ? D.borrar(real(id)) : D.actualizar(real(id), c))],
+  quiero: ['deseos', async ({ carta, deseo, idioma, _yo, _id }) => { if (deseo) return borrarDeseo(real(deseo.id)); const r = await anadirDeseo({ user_id: _yo, card_id: carta.id, idioma: idioma || null }); if (r?.id) reales.set(_id, r.id); return r }],
 }
-export const usarAnadir = () => usarCambio('lineas', ({ carta, ...l }, yo) => D.anadir(yo, l, carta.market || 'WEST'),
-  (L, { carta, ...l }, yo) => { const i = L.findIndex((x) => x.card_id === l.card_id && x.idioma === l.idioma && x.estado === l.estado && (x.variante || 'normal') === (l.variante || 'normal') && !x.gradeo); return i >= 0 ? L.map((x, n) => (n === i ? { ...x, cantidad: x.cantidad + l.cantidad } : x)) : [{ id: `nueva-${Date.now()}`, user_id: yo, market: carta.market || 'WEST', created_at: new Date().toISOString(), ...l }, ...L] }, 'En tu colección')
-export const usarCambiarLinea = () => usarCambio('lineas', ({ id, ...c }) => (c.cantidad === 0 ? D.borrar(id) : D.actualizar(id, c)), (L, { id, ...c }) => (c.cantidad === 0 ? L.filter((x) => x.id !== id) : L.map((x) => (x.id === id ? { ...x, ...c } : x))))
-export const usarQuiero = () => usarCambio('deseos', ({ carta, deseo, idioma }, yo) => (deseo ? borrarDeseo(deseo.id) : anadirDeseo({ user_id: yo, card_id: carta.id, idioma: idioma || null })), (L, { carta, deseo }, yo) => (deseo ? L.filter((d) => d.id !== deseo.id) : [{ id: `nuevo-${Date.now()}`, user_id: yo, card_id: carta.id, created_at: new Date().toISOString() }, ...L]), ({ deseo }) => (deseo ? 'Quitada de Quiero' : 'En Quiero'))
+const releer = (clave, yo) => { cliente.invalidateQueries({ queryKey: [clave, yo] }); cliente.invalidateQueries({ queryKey: ['valor-ahora', yo] }) }
+for (const [que, [clave, mutationFn]] of Object.entries(HACER)) cliente.setMutationDefaults(['coleccion', que], { mutationFn, scope: { id: 'coleccion' }, onSettled: (_, __, v) => releer(clave, v._yo) })
+let cuenta = 0
+function usarCambio(que, pintar, dicho) {
+  const yo = usarYo()
+  const k = [HACER[que][0], yo]
+  const m = useMutation({
+    mutationKey: ['coleccion', que],
+    onMutate: async (v) => { await cliente.cancelQueries({ queryKey: k }); const antes = cliente.getQueryData(k); cliente.setQueryData(k, (L) => pintar(L || [], v, yo)); if (!onlineManager.isOnline()) avisar('Apuntado: se envía al volver la señal'); return { antes } },
+    onError: (e, _, c) => { cliente.setQueryData(k, c?.antes); avisar(e.message || 'No se ha podido guardar', 'error') },
+    onSuccess: (r, v) => { const d = typeof dicho === 'function' ? dicho(v, r) : dicho; if (d) avisar(d) },
+  })
+  return { ...m, mutate: (v, o) => m.mutate({ ...v, _yo: yo, _id: `nueva-${Date.now()}-${++cuenta}` }, o) }
+}
+export const usarAnadir = () => usarCambio('anadir',
+  (L, { carta, _yo, _id, ...l }, yo) => { const i = L.findIndex((x) => x.card_id === l.card_id && x.idioma === l.idioma && x.estado === l.estado && (x.variante || 'normal') === (l.variante || 'normal') && !x.gradeo); return i >= 0 ? L.map((x, n) => (n === i ? { ...x, cantidad: x.cantidad + l.cantidad } : x)) : [{ id: _id, user_id: yo, market: carta.market || 'WEST', created_at: new Date().toISOString(), ...l }, ...L] }, 'En tu colección')
+export const usarCambiarLinea = () => usarCambio('cambiar', (L, { id, _yo, _id, ...c }) => (c.cantidad === 0 ? L.filter((x) => x.id !== id) : L.map((x) => (x.id === id ? { ...x, ...c } : x))))
+export const usarQuiero = () => usarCambio('quiero', (L, { carta, deseo, _id }, yo) => (deseo ? L.filter((d) => d.id !== deseo.id) : [{ id: _id, user_id: yo, card_id: carta.id, created_at: new Date().toISOString() }, ...L]), ({ deseo }) => (deseo ? 'Quitada de Quiero' : 'En Quiero'))
