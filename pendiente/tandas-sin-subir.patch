@@ -1,7 +1,7 @@
 From 2d4aefd0bf133c52cc6bc6ffe3a6b371a675663f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 19:15:28 +0000
-Subject: [PATCH 01/57] 1611: la XP de varios logros a la vez se manda a trozos
+Subject: [PATCH 01/58] 1611: la XP de varios logros a la vez se manda a trozos
  de 500
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -98,7 +98,7 @@ index b54ec4e3..fbcfa9ba 100644
 From aab409735e64fcffd85386a196874d87ba2b69cf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 19:30:40 +0000
-Subject: [PATCH 02/57] 1612: borrar la cuenta en el momento desde Ajustes y
+Subject: [PATCH 02/58] 1612: borrar la cuenta en el momento desde Ajustes y
  desde /admin
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -475,7 +475,7 @@ index 00000000..b8d9abc7
 From 6f863cd37410d6b7c954f0c8acd73b0083913add Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 23:01:47 +0000
-Subject: [PATCH 03/57] =?UTF-8?q?1613:=20la=20carta=20siempre=20en=20su=20?=
+Subject: [PATCH 03/58] =?UTF-8?q?1613:=20la=20carta=20siempre=20en=20su=20?=
  =?UTF-8?q?pop-up=20y=20la=20b=C3=BAsqueda=20parecida=20(pg=5Ftrgm)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -825,7 +825,7 @@ index 00000000..4304370d
 From 36355ada2fb59491350403d4977ea2dc77ac10d8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 23:55:10 +0000
-Subject: [PATCH 04/57] =?UTF-8?q?1614:=20el=20=C3=A1lbum=20pide=20cada=20c?=
+Subject: [PATCH 04/58] =?UTF-8?q?1614:=20el=20=C3=A1lbum=20pide=20cada=20c?=
  =?UTF-8?q?arta=20en=20su=20cat=C3=A1logo,=20no=20en=20el=20elegido=20en?=
  =?UTF-8?q?=20Cartas?=
 MIME-Version: 1.0
@@ -997,7 +997,7 @@ index f35b7d04..bc5da510 100644
 From 7c124f8ef9e9c4b968f622cf22086f5f87c50c6a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 00:02:52 +0000
-Subject: [PATCH 05/57] =?UTF-8?q?1615:=20=C2=AB+=20A=C3=B1adir=C2=BB=20cla?=
+Subject: [PATCH 05/58] =?UTF-8?q?1615:=20=C2=AB+=20A=C3=B1adir=C2=BB=20cla?=
  =?UTF-8?q?ro=20en=20los=20=C3=A1lbumes,=20tambi=C3=A9n=20para=20meter=20p?=
  =?UTF-8?q?romos=20en=20uno=20de=20set?=
 MIME-Version: 1.0
@@ -1123,7 +1123,7 @@ index bc5da510..860776fc 100644
 From 9770f774cf0a67b44b28dd072476b1b524a13836 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 22:24:20 +0000
-Subject: [PATCH 06/57] 1616: la app de Android e iPhone, la base (Capacitor)
+Subject: [PATCH 06/58] 1616: la app de Android e iPhone, la base (Capacitor)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -86381,7 +86381,7 @@ index f00ca058..1799f4d0 100644
 From b3927e19d1abcffa16c718368571cc1ca7af8306 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:27:35 +0000
-Subject: [PATCH 07/57] 1617: el modo app (fase 1)
+Subject: [PATCH 07/58] 1617: el modo app (fase 1)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -87963,7 +87963,7 @@ index 50efa1c4..545dafef 100644
 From d8ecb787d1bebbef9a895b60b21093a4578438a9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:48:38 +0000
-Subject: [PATCH 08/57] 1618: la web va dentro de la app, con actualizaciones
+Subject: [PATCH 08/58] 1618: la web va dentro de la app, con actualizaciones
  solas
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -89583,7 +89583,7 @@ index 6fbd9d3b..e59586d0 100644
 From 1b9a14866b0b20871250963ab618962d5031757c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:57:40 +0000
-Subject: [PATCH 09/57] =?UTF-8?q?1619:=20vibraci=C3=B3n=20del=20sistema=20?=
+Subject: [PATCH 09/58] =?UTF-8?q?1619:=20vibraci=C3=B3n=20del=20sistema=20?=
  =?UTF-8?q?y=20arreglos=20del=20modo=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -89754,7 +89754,7 @@ index 79d376f1..01ca3c2d 100644
 From 9fd84d1cb050cad8483a578d5dc36a818e9d5db0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:24:48 +0000
-Subject: [PATCH 10/57] 1620: la vista de PokeDoc en iOS y atajos del icono
+Subject: [PATCH 10/58] 1620: la vista de PokeDoc en iOS y atajos del icono
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -89996,7 +89996,7 @@ index f352e1e9..17a66201 100644
 From 6f300a29c3f695ab4ff4d3fca3a22dfaf0a787f0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:36:28 +0000
-Subject: [PATCH 11/57] 1621: si Android mata la vista web, la app se recupera
+Subject: [PATCH 11/58] 1621: si Android mata la vista web, la app se recupera
 
 Sin esto, cuando Android cierra el proceso que pinta la web se cerraba
 la app entera; ahora se vuelve a montar la pantalla.
@@ -90080,7 +90080,7 @@ index 2504f596..d2af2b11 100644
 From 640ef968f0a720a25af132f13c173256db242aa0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:38:03 +0000
-Subject: [PATCH 12/57] =?UTF-8?q?1622:=20aviso=20sin=20conexi=C3=B3n=20y?=
+Subject: [PATCH 12/58] =?UTF-8?q?1622:=20aviso=20sin=20conexi=C3=B3n=20y?=
  =?UTF-8?q?=20la=20versi=C3=B3n=20de=20la=20web=20en=20Ajustes=20de=20la?=
  =?UTF-8?q?=20app?=
 MIME-Version: 1.0
@@ -90265,7 +90265,7 @@ index bbdbf44f..76e4581c 100644
 From 2209cf4b398b70736ca8a08c2b4de9d91f6a0cd3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 07:40:07 +0000
-Subject: [PATCH 13/57] 1623: los cimientos de la app, repasados
+Subject: [PATCH 13/58] 1623: los cimientos de la app, repasados
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -91515,7 +91515,7 @@ index e59586d0..6669d01e 100644
 From 3fe6c00f9b77b517658add2376a7d250ec2f2da1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 07:50:59 +0000
-Subject: [PATCH 14/57] 1624: la app se mueve como una app
+Subject: [PATCH 14/58] 1624: la app se mueve como una app
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -93362,7 +93362,7 @@ index 545dafef..eb649c83 100644
 From 3705c76628eb9b6d54134203dcd54ebca4f92c18 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 08:01:50 +0000
-Subject: [PATCH 15/57] =?UTF-8?q?1625:=20el=20esc=C3=A1ner=20de=20cartas?=
+Subject: [PATCH 15/58] =?UTF-8?q?1625:=20el=20esc=C3=A1ner=20de=20cartas?=
  =?UTF-8?q?=20en=20la=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -94300,7 +94300,7 @@ index 00000000..dde66d98
 From 8a55a67231c62359a2f4c55808ef35810af25df0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 08:04:17 +0000
-Subject: [PATCH 16/57] =?UTF-8?q?1626:=20la=20red=20de=20la=20app,=20antes?=
+Subject: [PATCH 16/58] =?UTF-8?q?1626:=20la=20red=20de=20la=20app,=20antes?=
  =?UTF-8?q?=20que=20nada,=20y=20sin=20conexi=C3=B3n?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -95552,7 +95552,7 @@ index eb649c83..0fa4cd10 100644
 From c260ade9ffc27354306a99f6ae67e61d5bcb6603 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 08:16:52 +0000
-Subject: [PATCH 17/57] 1627: aPK de prueba 4
+Subject: [PATCH 17/58] 1627: aPK de prueba 4
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -95668,7 +95668,7 @@ index dd819f08..6c03a32a 100644
 From 09cb4a43597e4d9c4158503f4fd0a91861d92a4d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 12:05:47 +0000
-Subject: [PATCH 18/57] 1628: el marco de la app: cambiar de pantalla sin
+Subject: [PATCH 18/58] 1628: el marco de la app: cambiar de pantalla sin
  cargar
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -97250,7 +97250,7 @@ index 8eb2ed30..e5fde69c 100644
 From c3dcb28d666f1d3e4f48602bd1cbc894f89650be Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 12:42:02 +0000
-Subject: [PATCH 19/57] 1629: de borde a borde en cualquier Android
+Subject: [PATCH 19/58] 1629: de borde a borde en cualquier Android
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -97581,7 +97581,7 @@ index 7e320f95..11ed37ea 100644
 From dbca7dc50699cc4b73f25738136cacd4a791d2dc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:00:33 +0000
-Subject: [PATCH 20/57] =?UTF-8?q?1630:=20la=20cabecera=20de=20la=20app=20d?=
+Subject: [PATCH 20/58] =?UTF-8?q?1630:=20la=20cabecera=20de=20la=20app=20d?=
  =?UTF-8?q?ice=20d=C3=B3nde=20est=C3=A1s,=20y=20tres=20arreglos?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -97778,7 +97778,7 @@ index 11ed37ea..ae4b743f 100644
 From 9d7b15163829a3388588b5d70b82ec4056ccacfd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:37:12 +0000
-Subject: [PATCH 21/57] =?UTF-8?q?1631:=20m=C3=A1s=20app=20y=20menos=20web:?=
+Subject: [PATCH 21/58] =?UTF-8?q?1631:=20m=C3=A1s=20app=20y=20menos=20web:?=
  =?UTF-8?q?=20la=20base?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -98242,7 +98242,7 @@ index e5fde69c..40789c1a 100644
 From 60ecefb17411414e2b6b969de4b116dbc6b4d412 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:45:00 +0000
-Subject: [PATCH 22/57] =?UTF-8?q?1632:=20inicio,=20Colecci=C3=B3n=20y=20pe?=
+Subject: [PATCH 22/58] =?UTF-8?q?1632:=20inicio,=20Colecci=C3=B3n=20y=20pe?=
  =?UTF-8?q?rfil,=20en=20modo=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -98757,7 +98757,7 @@ index 1f5c4963..de685bbe 100644
 From cb557d4849bd966864fd7eebe7bc73441c61e740 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:49:37 +0000
-Subject: [PATCH 23/57] 1633: comunidad, en modo app
+Subject: [PATCH 23/58] 1633: comunidad, en modo app
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -99179,7 +99179,7 @@ index 33608a66..61491ed5 100644
 From d48c3f6f552b74576d971102871d3e66eeda7a91 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:53:24 +0000
-Subject: [PATCH 24/57] 1634: aprender, Jugar y Buscar, en modo app
+Subject: [PATCH 24/58] 1634: aprender, Jugar y Buscar, en modo app
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -99397,7 +99397,7 @@ index 44f2d673..d4b022aa 100644
 From f4b1e7ec4888ad07a22c1346ffbdcebb9e4d155e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 14:35:27 +0000
-Subject: [PATCH 25/57] =?UTF-8?q?1636:=20la=20entrada,=20Ajustes,=20el=20i?=
+Subject: [PATCH 25/58] =?UTF-8?q?1636:=20la=20entrada,=20Ajustes,=20el=20i?=
  =?UTF-8?q?cono,=20la=20huella=20y=20tu=20c=C3=B3digo=20(1635=20y=201636)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -111852,7 +111852,7 @@ index 6bd738a9..2753e53f 100644
 From 5ddf952ca4cf6e75ed24ba01cb5379d85707dece Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 14:58:01 +0000
-Subject: [PATCH 26/57] =?UTF-8?q?1637:=20el=20t=C3=ADtulo=20del=20construc?=
+Subject: [PATCH 26/58] =?UTF-8?q?1637:=20el=20t=C3=ADtulo=20del=20construc?=
  =?UTF-8?q?tor=20en=20la=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -111932,7 +111932,7 @@ index d552f01e..b3d729c2 100644
 From 0fd3f791d1e4007dd11247cf989aa33786d836bf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:11:50 +0000
-Subject: [PATCH 27/57] 1638: la regla de la app, la burbuja con nombres y
+Subject: [PATCH 27/58] 1638: la regla de la app, la burbuja con nombres y
  deslizar entre partes
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -112525,7 +112525,7 @@ index cc33e035..d68d2191 100644
 From b42c96f022e0d39791960db477d57caf374c685d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:23:02 +0000
-Subject: [PATCH 28/57] =?UTF-8?q?1639:=20una=20sola=20ficha=20por=20carta,?=
+Subject: [PATCH 28/58] =?UTF-8?q?1639:=20una=20sola=20ficha=20por=20carta,?=
  =?UTF-8?q?=20la=20expansi=C3=B3n=20con=20su=20color=20y=20la=20gr=C3=A1fi?=
  =?UTF-8?q?ca=20del=20Panel?=
 MIME-Version: 1.0
@@ -113385,7 +113385,7 @@ index d68d2191..df6a3934 100644
 From 9d6e266caaf2ce8b461c0e875bd9ceb70e2cfc0a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:28:00 +0000
-Subject: [PATCH 29/57] 1640: inicio en pantalla y media, el hilo sin cajas y
+Subject: [PATCH 29/58] 1640: inicio en pantalla y media, el hilo sin cajas y
  filas que se deslizan
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -113796,7 +113796,7 @@ index df6a3934..20021e24 100644
 From 5a5923cb6c1f4fefe45d97e6c285d8f0261c6337 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:32:01 +0000
-Subject: [PATCH 30/57] =?UTF-8?q?1641:=20meta=20en=20una=20lista,=20el=20f?=
+Subject: [PATCH 30/58] =?UTF-8?q?1641:=20meta=20en=20una=20lista,=20el=20f?=
  =?UTF-8?q?inal=20de=20las=20gu=C3=ADas=20y=20escribir=20a=20pantalla=20co?=
  =?UTF-8?q?mpleta?=
 MIME-Version: 1.0
@@ -114086,7 +114086,7 @@ index 20021e24..444fb9ea 100644
 From f083b93a16a12b2eab9cf473103624c8d1760b51 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:36:34 +0000
-Subject: [PATCH 31/57] =?UTF-8?q?1642:=20remates=20de=20la=20app:=20letra?=
+Subject: [PATCH 31/58] =?UTF-8?q?1642:=20remates=20de=20la=20app:=20letra?=
  =?UTF-8?q?=20grande,=20pantallas=20vac=C3=ADas=20y=20sin=20conexi=C3=B3n?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -114258,7 +114258,7 @@ index 444fb9ea..3920c540 100644
 From 8cd81d0aae58298d3c9b888fa34b55683b3dc7d0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:59:32 +0000
-Subject: [PATCH 32/57] =?UTF-8?q?1643:=20las=20partes=20no=20se=20ven=20ll?=
+Subject: [PATCH 32/58] =?UTF-8?q?1643:=20las=20partes=20no=20se=20ven=20ll?=
  =?UTF-8?q?egar,=20la=20burbuja=20con=20iconos=20y=20=C2=ABPara=20hoy?=
  =?UTF-8?q?=C2=BB=20sin=20relleno?=
 MIME-Version: 1.0
@@ -114676,7 +114676,7 @@ index 3920c540..199899e6 100644
 From f3ab200a2facc7982b155b8607b2d3aff6a99427 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:01:58 +0000
-Subject: [PATCH 33/57] App: versionCode 11 (APK de prueba 11)
+Subject: [PATCH 33/58] App: versionCode 11 (APK de prueba 11)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -114704,7 +114704,7 @@ index db75e6eb..833829b6 100644
 From e596f1df040b231570fcdee124393c249625c7c3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:14:09 +0000
-Subject: [PATCH 34/57] 1644: abrir al momento, hojas a media altura, fotos de
+Subject: [PATCH 34/58] 1644: abrir al momento, hojas a media altura, fotos de
  antemano y pistas
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -115139,7 +115139,7 @@ index 199899e6..aa5a546d 100644
 From 8cb9ea576bd80006bdcbf4a5843e9d15b9da8956 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:21:06 +0000
-Subject: [PATCH 35/57] 1645: retos, Buscar y Cruces con lo que toca en grande
+Subject: [PATCH 35/58] 1645: retos, Buscar y Cruces con lo que toca en grande
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -115544,7 +115544,7 @@ index aa5a546d..600edeb3 100644
 From d5f2f8bbd15744dd792cf60aaa62017d437239a4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:28:48 +0000
-Subject: [PATCH 36/57] 1646: un torneo, Lanzamientos y el perfil, en modo app
+Subject: [PATCH 36/58] 1646: un torneo, Lanzamientos y el perfil, en modo app
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -115942,7 +115942,7 @@ index 600edeb3..a5f2361b 100644
 From 405bdc344392cf1502b40f389fa11beca69b24b1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:30:16 +0000
-Subject: [PATCH 37/57] App: versionCode 12 (APK de prueba 12)
+Subject: [PATCH 37/58] App: versionCode 12 (APK de prueba 12)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -115970,7 +115970,7 @@ index 833829b6..7be5cb76 100644
 From ba8225c4a8d834ac5dbe38aa9f69e9a64e32dab1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:58:42 +0000
-Subject: [PATCH 38/57] 1647: gente, Mazos, Partidas y Torneos: lo que importa
+Subject: [PATCH 38/58] 1647: gente, Mazos, Partidas y Torneos: lo que importa
  primero
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -116543,7 +116543,7 @@ index a5f2361b..4ad0f4ba 100644
 From 53de7a8cd82af4ae90c38d1579b1f1614f9df39b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 17:05:31 +0000
-Subject: [PATCH 39/57] =?UTF-8?q?1648:=20la=20carta=20con=20cuatro=20icono?=
+Subject: [PATCH 39/58] =?UTF-8?q?1648:=20la=20carta=20con=20cuatro=20icono?=
  =?UTF-8?q?s,=20T=C3=BA=20en=20seis=20filas=20y=20Novedades=20para=20mirar?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -118892,7 +118892,7 @@ index 860776fc..31fb49f5 100644
 From 67f0184d3143d3cd04032c15a237092e1808dc15 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 17:13:33 +0000
-Subject: [PATCH 40/57] 1649: escribir en blanco, cifras tranquilas y la barra
+Subject: [PATCH 40/58] 1649: escribir en blanco, cifras tranquilas y la barra
  con dos toques
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -119225,7 +119225,7 @@ index fff38fd4..095119f2 100644
 From 882982c14f2915f1cd8f9a569df9e897ea7604d0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:29:49 +0000
-Subject: [PATCH 41/57] =?UTF-8?q?1650:=20app:=20editar=20una=20copia,=20fi?=
+Subject: [PATCH 41/58] =?UTF-8?q?1650:=20app:=20editar=20una=20copia,=20fi?=
  =?UTF-8?q?ltros=20y=20Pok=C3=A9dex,=20tocando?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -119917,7 +119917,7 @@ index 095119f2..3e7f3209 100644
 From 80977a409212c8cb6cf481c50184d25f444ed829 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:30:38 +0000
-Subject: [PATCH 42/57] =?UTF-8?q?1651:=20app:=20Estad=C3=ADsticas=20y=20Mo?=
+Subject: [PATCH 42/58] =?UTF-8?q?1651:=20app:=20Estad=C3=ADsticas=20y=20Mo?=
  =?UTF-8?q?vimientos?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -120174,7 +120174,7 @@ index 3e7f3209..0cdefad5 100644
 From 7413b8650844bbf88ab9be37ed6d7c251456bdd9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:52:07 +0000
-Subject: [PATCH 43/57] 1652: app: tu mazo, probar una mano y el glosario
+Subject: [PATCH 43/58] 1652: app: tu mazo, probar una mano y el glosario
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -120932,7 +120932,7 @@ index 0cd3278f..57269d69 100644
 From 8a2e34eef86b5afb336780367397d6f35b60e95b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:54:51 +0000
-Subject: [PATCH 44/57] App: versionCode 14 (APK de prueba 14)
+Subject: [PATCH 44/58] App: versionCode 14 (APK de prueba 14)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -120960,7 +120960,7 @@ index 16d6fff5..da373abe 100644
 From 6a9078516742ee340511af195109fc427298a7ec Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:56:35 +0000
-Subject: [PATCH 45/57] App: sin burbuja en las vistas del Panel (1651) y APK
+Subject: [PATCH 45/58] App: sin burbuja en las vistas del Panel (1651) y APK
  14
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -120985,7 +120985,7 @@ index 661e6cb2..b9a6b7ac 100644
 From 1bf4eed6ec1f4af9c8e0bb261810449feed9b852 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:12:48 +0000
-Subject: [PATCH 46/57] =?UTF-8?q?1653:=20app:=20la=20ficha=20sencilla,=20l?=
+Subject: [PATCH 46/58] =?UTF-8?q?1653:=20app:=20la=20ficha=20sencilla,=20l?=
  =?UTF-8?q?as=20pesta=C3=B1as=20con=20icono=20y=20el=20modo=20ligero?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -121388,7 +121388,7 @@ index 85130afa..ab1e93fb 100644
 From be2da704231269a7e05fa037a4b7b2510ce5c615 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:26:38 +0000
-Subject: [PATCH 47/57] =?UTF-8?q?1654:=20app:=20el=20=C3=A1lbum=20a=20pant?=
+Subject: [PATCH 47/58] =?UTF-8?q?1654:=20app:=20el=20=C3=A1lbum=20a=20pant?=
  =?UTF-8?q?alla=20completa,=20Quiero=20y=20Doy=20de=20dos=20en=20dos=20y?=
  =?UTF-8?q?=20tus=20ilustradores?=
 MIME-Version: 1.0
@@ -121893,7 +121893,7 @@ index ab1e93fb..b64e8f10 100644
 From e06f3a16e0381b4b62414abb79c9ef0fc91cee77 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:35:09 +0000
-Subject: [PATCH 48/57] 1655: app: crear un torneo en tres pantallas, el tema
+Subject: [PATCH 48/58] 1655: app: crear un torneo en tres pantallas, el tema
  nuevo en blanco y los avisos
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -122528,7 +122528,7 @@ index b64e8f10..833724ea 100644
 From e957fc9eba7db4aa1dde92b0770152b424179a11 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:42:12 +0000
-Subject: [PATCH 49/57] 1656: app: la bienvenida, el modo evento y APK 15
+Subject: [PATCH 49/58] 1656: app: la bienvenida, el modo evento y APK 15
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -123067,7 +123067,7 @@ index 833724ea..b14f96ff 100644
 From 1d0c5d3cbf64fe70c3e65fb3158b4afc3d5e717f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:48:20 +0000
-Subject: [PATCH 50/57] =?UTF-8?q?App:=20jugando=20un=20curso,=20=C2=ABSali?=
+Subject: [PATCH 50/58] =?UTF-8?q?App:=20jugando=20un=20curso,=20=C2=ABSali?=
  =?UTF-8?q?r=C2=BB=20y=20los=20puntos=20ya=20no=20quedan=20debajo=20de=20l?=
  =?UTF-8?q?a=20hora=20(APK=2015)?=
 MIME-Version: 1.0
@@ -123101,7 +123101,7 @@ index 4094dd3b..b78019d2 100644
 From b5862efccfb906bb358ecd5181d640064f58780d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 23:33:32 +0000
-Subject: [PATCH 51/57] =?UTF-8?q?1657:=20app:=20cada=20pantalla=20sale=20a?=
+Subject: [PATCH 51/58] =?UTF-8?q?1657:=20app:=20cada=20pantalla=20sale=20a?=
  =?UTF-8?q?l=20instante,=20Colecci=C3=B3n=20con=20su=20men=C3=BA,=20las=20?=
  =?UTF-8?q?fiestas=20en=20=C2=ABPara=20hoy=C2=BB=20y=20APK=2016?=
 MIME-Version: 1.0
@@ -123966,7 +123966,7 @@ index b14f96ff..b429c145 100644
 From 122c9395bd8939e9323d80dfd00a33e9b9eced50 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 23:41:03 +0000
-Subject: [PATCH 52/57] =?UTF-8?q?1658:=20app:=20Inicio=20con=20su=20burbuj?=
+Subject: [PATCH 52/58] =?UTF-8?q?1658:=20app:=20Inicio=20con=20su=20burbuj?=
  =?UTF-8?q?a=20y=20sus=20noticias,=20Gu=C3=ADas=20en=20cuadraditos=20y=20l?=
  =?UTF-8?q?os=20men=C3=BAs=20de=20arriba=20con=20icono?=
 MIME-Version: 1.0
@@ -124407,7 +124407,7 @@ index b429c145..224a76e1 100644
 From d8530eae1c23a1d0fbb8b9be71c391e420b11709 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 23:46:46 +0000
-Subject: [PATCH 53/57] 1659: app: proponer un cambio, una tienda y el perfil
+Subject: [PATCH 53/58] 1659: app: proponer un cambio, una tienda y el perfil
  de otra persona, con las cartas por delante
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -124717,7 +124717,7 @@ index 224a76e1..13e0e3f4 100644
 From 7e34b8e2b0457c0af7b149f9f8ff4a98b47b6c25 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 23:57:04 +0000
-Subject: [PATCH 54/57] =?UTF-8?q?1660:=20app:=20el=20curso=20como=20un=20j?=
+Subject: [PATCH 54/58] =?UTF-8?q?1660:=20app:=20el=20curso=20como=20un=20j?=
  =?UTF-8?q?uego,=20la=20partida=20a=20pantalla=20completa,=20el=20ilustrad?=
  =?UTF-8?q?or,=20env=C3=ADo=20y=20pagos,=20y=20APK=2017?=
 MIME-Version: 1.0
@@ -125148,7 +125148,7 @@ index 13e0e3f4..4bdcae4b 100644
 From 993fd8c6b067b44fd36412afbee908c39c180e44 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 09:03:59 +0000
-Subject: [PATCH 55/57] =?UTF-8?q?1661:=20app:=20PokeDoc,=20nativa=20de=20v?=
+Subject: [PATCH 55/58] =?UTF-8?q?1661:=20app:=20PokeDoc,=20nativa=20de=20v?=
  =?UTF-8?q?erdad=20(React=20Native),=20sin=20ninguna=20p=C3=A1gina=20dentr?=
  =?UTF-8?q?o?=
 MIME-Version: 1.0
@@ -143860,7 +143860,7 @@ index 4bdcae4b..0bbf2800 100644
 From 0f29f5ae33fa26c319d509db91b9bc721ee5e4bf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 10:25:00 +0000
-Subject: [PATCH 56/57] =?UTF-8?q?1662:=20aPK=20nativa=202:=20Colecci=C3=B3?=
+Subject: [PATCH 56/58] =?UTF-8?q?1662:=20aPK=20nativa=202:=20Colecci=C3=B3?=
  =?UTF-8?q?n=20entera,=20proponer=20y=20seguir=20un=20cambio,=20=C3=A1lbum?=
  =?UTF-8?q?es=20y=20Pok=C3=A9dex?=
 MIME-Version: 1.0
@@ -146740,7 +146740,7 @@ index 4bb0f44f..feeb5fe4 100644
 From 13990a28c7d3df946ffb0d8a94dbf56e70f520a0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 10:34:08 +0000
-Subject: [PATCH 57/57] 1663: aPK nativa 3: mazos, montar un torneo, partidas y
+Subject: [PATCH 57/58] 1663: aPK nativa 3: mazos, montar un torneo, partidas y
  los perfiles de verdad
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -147410,6 +147410,950 @@ index 00000000..76faee06
 +  if (error) throw new Error('No se ha podido subir la foto')
 +  return supabase.storage.from('avatars').getPublicUrl(ruta).data.publicUrl
 +}
+-- 
+2.43.0
+
+
+From 788f4c5e7053faf9820b04c9256cbb782ba6bf97 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 10:44:31 +0000
+Subject: [PATCH 58/58] 1664: aPK nativa 4: el torneo por dentro, para jugar,
+ mirar y llevarlo
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                            |  19 +++
+ SCHEMA.md                              |  11 ++
+ app-movil/src/App.js                   |  10 ++
+ app-movil/src/datos/torneo-reglas.js   |  98 ++++++++++++++
+ app-movil/src/datos/torneo.js          | 139 ++++++++++++++++++++
+ app-movil/src/pantallas/Torneo.js      | 174 ++++++++++++++++---------
+ app-movil/src/pantallas/TorneoJuez.js  | 135 +++++++++++++++++++
+ app-movil/src/pantallas/TorneoJugar.js | 135 +++++++++++++++++++
+ app-movil/src/piezas/torneo.js         |  30 +++++
+ js/torneos/puerta-puro.js              |   9 ++
+ js/torneos/puerta.js                   |   9 +-
+ normas/interfaz.md                     |   3 +
+ 12 files changed, 703 insertions(+), 69 deletions(-)
+ create mode 100644 app-movil/src/datos/torneo-reglas.js
+ create mode 100644 app-movil/src/datos/torneo.js
+ create mode 100644 app-movil/src/pantallas/TorneoJuez.js
+ create mode 100644 app-movil/src/pantallas/TorneoJugar.js
+ create mode 100644 app-movil/src/piezas/torneo.js
+ create mode 100644 js/torneos/puerta-puro.js
+
+diff --git a/BITACORA.md b/BITACORA.md
+index ff847997..4a06cd92 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,25 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-23 (901) — PINGU-Claude (1664 — APK nativa 4: el torneo por dentro, para jugar, mirar y llevarlo)
++
++**Hecho (solo en la app)**, el bloque 4 del plan: **el torneo por dentro**. **Quien juega**: la sala con la cuenta atrás y sus
++tres pasos (apuntado, el mazo con un toque, «¡Estoy!»); al empezar la ronda, la pantalla partida con el rival y la mesa; tu
++mesa a pantalla completa con el reloj, «Gané / Empate / Perdí» de un toque y «Me he equivocado»; al mejor de tres, el
++marcador partida a partida; llamar al juez por dibujos, chat de la mesa, entre rondas con tu camino, y «¡Campeón!» para
++compartir. **Quien mira**: mesas, tabla con quién sube y quién baja, y el cuadro. **Quien lo lleva o arbitra**: una consola
++con el botón que toca (emparejar, empezar, cerrar, la final), quién te espera, el mapa de mesas, resolver tocando a quien
++ganó, sentar a mano, deshacer, avisar a todos, la puerta con la cámara y la pantalla de la sala para la tele. **APK nativa 4**.
++
++**En la web**: `leerEntrada` sale de `puerta.js` a `js/torneos/puerta-puro.js` para que la lea también la app. Nada cambia.
++
++**Para Manso**: `js/torneos/ronda.js` no se ha tocado. La app hace las mismas escrituras en `app-movil/src/datos/torneo.js`
++(emparejar, empezar, cerrar, top cut): si cambias esas en la web, hay que cambiarlas ahí. Las ligas se llevan desde la web.
++
++**Ficheros**: app-movil/, js/torneos/puerta.js, js/torneos/puerta-puro.js (nuevo).
++
++**Pendiente**: subir de la 1611 a la 1664, tras ejecutar las SQL 1612 y 1613. Sigue la 1665 (gestos y escáner).
++
+ ## 2026-12-23 (900) — PINGU-Claude (1663 — APK nativa 3: mazos, montar un torneo, partidas y los perfiles de verdad)
+ 
+ **Hecho (solo en la app)**, el bloque 3 del plan. **Mazos**: abres el tuyo y lo cambias tocando; se guarda solo, dice qué le
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 4ad35db3..7508a0e8 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55247,6 +55247,17 @@ jugadores con la migración 1438 en el PostgreSQL local.
+ - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
+   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
+ 
++## Tanda 1664 — APK nativa 4: el torneo por dentro, para jugar, mirar y llevarlo
++
++- `datos/torneo-reglas.js` (puro): la foto para el motor, tu mesa y en qué fase está, el paso que toca a quien lo lleva
++  (`pasoDeQuienLleva`), emparejar, siembra, podio. `test-tanda-1664.mjs` juega torneos enteros (9, 16, 17 y 33) con ellas.
++- `datos/torneo.js`: trae el torneo de una vez (`torneo_ciclo`), escucha su canal y hace cada acción. Las mesas de una
++  ronda se insertan juntas, no una a una, y el historial de cruces ignora los repetidos.
++- Lo del organizador copia a `js/torneos/ronda.js`. Una regla nueva de rondas en la web se cambia también aquí. Las ligas,
++  no: la app no las empareja.
++- `Tele` es la misma pantalla para una tablet o la tele (compartiendo pantalla): se da la vuelta sola en horizontal.
++- `globalThis.__nav` solo existe en desarrollo: es para abrir cualquier pantalla desde las capturas.
++
+ ## Tanda 1663 — APK nativa 3: mazos, montar un torneo, partidas y los perfiles de verdad
+ 
+ - `pantallas/Mazo.js` usa `js/constructor/` (buscar, validar, leer y escribir listas) tal cual. Guarda 0,9 s después del
+diff --git a/app-movil/src/App.js b/app-movil/src/App.js
+index e0d1fee9..80d0eb04 100644
+--- a/app-movil/src/App.js
++++ b/app-movil/src/App.js
+@@ -39,6 +39,8 @@ import Persona from './pantallas/Persona'
+ import Tienda from './pantallas/Tienda'
+ import Evento from './pantallas/Evento'
+ import Torneo from './pantallas/Torneo'
++import { EntradaQR, TuMesa } from './pantallas/TorneoJugar'
++import { Consola, MesasDeJuez, Puerta, ResolverMesa, Tele } from './pantallas/TorneoJuez'
+ import Buscar from './pantallas/Buscar'
+ import Mensajes, { Conversacion } from './pantallas/Mensajes'
+ import { Ajustes, Avisos, Entrar, MisCartas, Tu } from './pantallas/Cuenta'
+@@ -55,6 +57,7 @@ Inicial.preventAutoHideAsync().catch(() => {})
+ const Pila = createNativeStackNavigator()
+ const Pestanas = createBottomTabNavigator()
+ const nav = createNavigationContainerRef()
++if (__DEV__) globalThis.__nav = nav // para las capturas de prueba
+ 
+ function Secciones() {
+   const { mensajes } = usarNoLeidos()
+@@ -101,6 +104,13 @@ function Todo() {
+         <Pila.Screen name="Tienda" component={Tienda} />
+         <Pila.Screen name="Evento" component={Evento} />
+         <Pila.Screen name="Torneo" component={Torneo} />
++        <Pila.Screen name="TuMesa" component={TuMesa} options={{ headerShown: false, animation: 'slide_from_bottom' }} />
++        <Pila.Screen name="EntradaQR" component={EntradaQR} options={{ animation: 'slide_from_bottom' }} />
++        <Pila.Screen name="Consola" component={Consola} />
++        <Pila.Screen name="MesasDeJuez" component={MesasDeJuez} />
++        <Pila.Screen name="ResolverMesa" component={ResolverMesa} />
++        <Pila.Screen name="Puerta" component={Puerta} />
++        <Pila.Screen name="Tele" component={Tele} options={{ headerShown: false, animation: 'fade' }} />
+         <Pila.Screen name="Buscar" component={Buscar} options={{ headerShown: false, animation: 'fade', animationDuration: 140 }} />
+         <Pila.Screen name="Mensajes" component={Mensajes} />
+         <Pila.Screen name="Conversacion" component={Conversacion} />
+diff --git a/app-movil/src/datos/torneo-reglas.js b/app-movil/src/datos/torneo-reglas.js
+new file mode 100644
+index 00000000..c9bd9c9f
+--- /dev/null
++++ b/app-movil/src/datos/torneo-reglas.js
+@@ -0,0 +1,98 @@
++// Lo que se deduce de un torneo: quién va primero, qué toca hacer y quién juega contra quién. Sin
++// pantalla ni red, para probarlo. Los emparejamientos y la clasificación son el motor de la web.
++import { ManualPairingRequired, activePlayersForRound, advanceTopCut, computeStandings, pairRound1, pairSwissRound, reconcileReports, seedTopCut, serieBo3 } from '../../../js/torneos/motor.js'
++import { TERMINALES, cierreDeCheckin, progresoDeMesas } from '../../../js/torneos/mesas.js'
++
++export { TERMINALES }
++// d: { T, I (inscripciones), R (rondas), P (mesas), S (resultados), Rep (reportes) }
++export const resultadoDe = (d, id) => d.S.find((r) => r.match_id === id) || null
++export const outcomeDe = (d, m) => (m.status === 'finished' ? resultadoDe(d, m.id)?.result || 'draw' : m.status)
++export const numeroDe = (d, id) => d.R.find((r) => r.id === id)?.round_number ?? null
++export const ganaDe = (d, m) => { const o = outcomeDe(d, m); return !TERMINALES.has(m.status) ? null : o === 'a_wins' || o === 'forfeit_b' || o === 'bye' ? 'a' : o === 'b_wins' || o === 'forfeit_a' ? 'b' : null }
++export const foto = (d, n) => ({
++  pairingSeed: d.T.pairing_seed, currentRoundNumber: n,
++  players: d.I.filter((i) => i.status !== 'waitlisted').map((i) => ({ id: i.user_id, dropped: i.status === 'dropped', droppedAfterRoundNumber: i.dropped_after_round_id ? numeroDe(d, i.dropped_after_round_id) : null })),
++  matches: d.P.filter((m) => TERMINALES.has(m.status)).map((m) => ({ roundNumber: numeroDe(d, m.round_id), tableNumber: m.table_number, playerAId: m.player_a_id, playerBId: m.player_b_id, outcome: outcomeDe(d, m), finishedAt: m.finished_at })),
++})
++const suizas = (d) => ({ ...d, P: d.P.filter((m) => d.R.find((r) => r.id === m.round_id)?.phase !== 'top_cut') })
++export const tablaDe = (d) => (d.P.length ? computeStandings(foto(suizas(d), d.R.length)) : [])
++// La tabla de antes de la última ronda suiza cerrada, para decir quién sube y quién baja.
++export function movimientos(d) {
++  const S = d.R.filter((r) => r.phase === 'swiss' && r.status !== 'pending'), u = S.at(-1); if (!u || S.length < 2) return new Map()
++  const antes = tablaDe({ ...d, P: d.P.filter((m) => m.round_id !== u.id) }), ahora = tablaDe(d), de = new Map(antes.map((e, i) => [e.playerId, i]))
++  return new Map(ahora.map((e, i) => [e.playerId, (de.get(e.playerId) ?? i) - i]))
++}
++export const recordDe = (e) => (e ? `${e.wins}-${e.losses}-${e.draws}` : '0-0-0')
++export const rondaViva = (d) => d.R.find((r) => r.status !== 'finished') || null
++export const nombreDeRonda = (d, r) => { if (!r) return ''; if (r.phase !== 'top_cut') return `Ronda ${r.round_number}`; const n = d.P.filter((m) => m.round_id === r.id).length; return n <= 1 ? 'La final' : n === 2 ? 'Semifinales' : n <= 4 ? 'Cuartos' : `Top ${n * 2}` }
++export const mesaDe = (d, r, u) => (r ? d.P.find((m) => m.round_id === r.id && (m.player_a_id === u || m.player_b_id === u)) || null : null)
++export const alMejorDe = (d, r) => Number(r?.phase === 'top_cut' ? d.T.top_cut_bo : d.T.swiss_bo) || 1
++export const conCheckin = (d) => (Number(d.T.checkin_minutes) || 0) > 0
++// En qué está tu mesa: lo que has dicho, lo que ya está confirmado y lo que toca marcar ahora.
++export function tuMesa(d, r, m, yo) {
++  if (!m) return null
++  const soyA = m.player_a_id === yo, bo = alMejorDe(d, r), rep = d.Rep.filter((x) => x.match_id === m.id), n0 = (x) => x.game_number ?? 0
++  const mio = (n) => rep.find((x) => n0(x) === n && x.reporter_id === yo)?.result || null, suyo = (n) => rep.find((x) => n0(x) === n && x.reporter_id !== yo)?.result || null
++  const listo = soyA ? m.check_in_a_at : m.check_in_b_at, listoEl = soyA ? m.check_in_b_at : m.check_in_a_at
++  const base = { soyA, bo, listo, listoEl, rival: soyA ? m.player_b_id : m.player_a_id }
++  if (m.status === 'bye') return { ...base, fase: 'libre' }
++  if (TERMINALES.has(m.status)) { const g = ganaDe(d, m); return { ...base, fase: 'fin', como: g == null ? (m.status === 'forfeit_both' ? 'pierde' : 'empate') : (g === 'a') === soyA ? 'gana' : 'pierde' } }
++  if (r.status !== 'active') return { ...base, fase: 'pronto' }
++  if (m.status === 'disputed') return { ...base, fase: 'disputa' }
++  if (conCheckin(d) && !listo && Date.now() < cierreDeCheckin(r, d.T.checkin_minutes)) return { ...base, fase: 'estoy', hasta: cierreDeCheckin(r, d.T.checkin_minutes) }
++  if (bo !== 3) return { ...base, fase: mio(0) ? 'espera' : 'juega', juego: 0, dicho: mio(0), rivalDice: suyo(0), marcador: null }
++  const conf = {}; for (const n of [1, 2, 3]) { const a = rep.find((x) => n0(x) === n && x.reporter_id === m.player_a_id), b = rep.find((x) => n0(x) === n && x.reporter_id === m.player_b_id); const c = a && b && reconcileReports(a.result, b.result); if (c) conf[n] = c.result }
++  const s = serieBo3(conf), juego = s.siguiente || 3
++  return { ...base, fase: mio(juego) ? 'espera' : 'juega', juego, dicho: mio(juego), rivalDice: suyo(juego), marcador: soyA ? [s.ganadasA, s.ganadasB] : [s.ganadasB, s.ganadasA], confirmados: Object.fromEntries(Object.entries(conf).map(([k, v]) => [k, v === 'draw' ? 'empate' : (v === 'a_wins') === soyA ? 'gana' : 'pierde'])) }
++}
++export const ESTADO_MESA = { fin: ['#22a06b', 'Terminada'], va: ['#9d7bf5', 'Jugando'], raro: ['#e5484d', 'No coinciden'], falta: ['#f0a940', 'Falta gente'], confirma: ['#7cbae4', 'Por confirmar'], pronto: ['#8394a0', 'Sin empezar'] }
++export function estadoDeMesa(d, r, m) {
++  if (TERMINALES.has(m.status)) return 'fin'
++  if (m.status === 'disputed') return 'raro'
++  if (m.status === 'awaiting_confirmation') return 'confirma'
++  if (m.status === 'pending' || r.status === 'pending') return 'pronto'
++  if (conCheckin(d) && !(m.check_in_a_at && m.check_in_b_at)) return 'falta'
++  return 'va'
++}
++// El siguiente paso de quien lo lleva: un solo botón, siempre el que toca.
++export function pasoDeQuienLleva(d) {
++  const { T } = d, r = rondaViva(d), activos = d.I.filter((i) => i.status === 'active').length
++  if (T.format === 'league') return { que: null, texto: 'Las ligas se emparejan en la web' }
++  if (['finished', 'cancelled'].includes(T.status)) return { que: null }
++  if (T.status === 'draft') return { que: 'abrir', texto: 'Abrir inscripciones' }
++  if (r) {
++    const M = d.P.filter((m) => m.round_id === r.id)
++    if (r.status === 'pending') { const s = sinMesa(d, r); return s.length ? { que: 'aMano', texto: `Sentar a ${s.length}`, sueltos: s } : { que: 'empezar', texto: `Empezar ${nombreDeRonda(d, r).toLowerCase()}`, ronda: r } }
++    const faltan = M.filter((m) => !TERMINALES.has(m.status)), p = progresoDeMesas(M)
++    const ultima = r.phase === 'swiss' ? r.round_number >= T.swiss_rounds && !T.top_cut_size : p.total <= 1
++    return { que: 'cerrar', texto: ultima ? 'Terminar el torneo' : 'Cerrar la ronda', ronda: r, falta: faltan.length ? `Se enciende cuando ${faltan.length === 1 ? `acabe la mesa ${faltan[0].table_number}` : `acaben ${faltan.length} mesas`}` : null }
++  }
++  const hechas = d.R.filter((x) => x.phase === 'swiss').length
++  if (d.R.at(-1)?.phase === 'top_cut' || (hechas >= T.swiss_rounds && hechas)) return { que: 'seguir', texto: 'Seguir con la final' }
++  return { que: 'emparejar', n: hechas + 1, texto: `Emparejar la ronda ${hechas + 1}`, falta: activos < 2 ? 'Hacen falta al menos dos jugadores' : null }
++}
++export function sinMesa(d, r) {
++  if (r.phase === 'top_cut') return []
++  const M = new Set(d.P.filter((m) => m.round_id === r.id).flatMap((m) => [m.player_a_id, m.player_b_id]).filter(Boolean))
++  return activePlayersForRound(foto(d, r.round_number).players, r.round_number).map((p) => p.id).filter((x) => !M.has(x))
++}
++export function emparejar(d, n, historial = []) {
++  const s = foto(d, n)
++  try { const p = n === 1 ? pairRound1(s) : pairSwissRound({ snapshot: s, roundNumber: n, history: new Set(historial.map((h) => `${h.player_low_id}:${h.player_high_id}`)) }); return { mesas: p.pairings, libre: p.byePlayerId || null, sueltos: [], repetidos: p.repetidos || [] } } catch (e) {
++    if (!(e instanceof ManualPairingRequired)) throw e
++    return { mesas: e.partialPairings, libre: e.byePlayerId || null, sueltos: e.unpairedPlayerIds, repetidos: [] }
++  }
++}
++export const siembra = (d) => seedTopCut(tablaDe(d).filter((e) => d.I.find((i) => i.user_id === e.playerId)?.status === 'active').map((e) => e.playerId), d.T.top_cut_size)
++export const siguienteDelCuadro = (d, r) => advanceTopCut(d.P.filter((m) => m.round_id === r.id).map((m) => ({ bracketPosition: m.bracket_position, playerAId: m.player_a_id, playerBId: m.player_b_id, outcome: outcomeDe(d, m) })))
++export function podioDe(d) {
++  const C = d.R.filter((r) => r.phase === 'top_cut').sort((a, b) => a.round_number - b.round_number)
++  if (!C.length) return tablaDe(d).slice(0, 4).map((e) => e.playerId)
++  const f = d.P.find((m) => m.round_id === C.at(-1).id); if (!f) return []
++  const c = f.status === 'bye' ? f.player_a_id : resultadoDe(d, f.id)?.winner_id ?? (ganaDe(d, f) === 'a' ? f.player_a_id : ganaDe(d, f) === 'b' ? f.player_b_id : null); if (!c) return []
++  const otro = [f.player_a_id, f.player_b_id].find((x) => x && x !== c) ?? null
++  const semis = C.length > 1 ? d.P.filter((m) => m.round_id === C.at(-2).id).flatMap((m) => [m.player_a_id, m.player_b_id]).filter((x) => x && x !== c && x !== otro) : []
++  return [c, otro, ...semis].filter(Boolean).slice(0, 4)
++}
++// Tu camino: cada ronda, con lo que sumaste.
++export const caminoDe = (d, yo) => Array.from({ length: Math.max(Number(d.T.swiss_rounds) || 0, d.R.filter((r) => r.phase === 'swiss').length) }, (_, i) => { const r = d.R.find((x) => x.phase === 'swiss' && x.round_number === i + 1), m = mesaDe(d, r, yo); if (!r) return { n: i + 1, e: 'nada' }; if (!m) return { n: i + 1, e: 'fuera' }; if (!TERMINALES.has(m.status)) return { n: i + 1, e: 'ahora' }; const g = ganaDe(d, m); return { n: i + 1, e: g == null ? (m.status === 'forfeit_both' ? 'pierde' : 'empate') : (g === 'a') === (m.player_a_id === yo) ? 'gana' : 'pierde' } })
+diff --git a/app-movil/src/datos/torneo.js b/app-movil/src/datos/torneo.js
+new file mode 100644
+index 00000000..850c3735
+--- /dev/null
++++ b/app-movil/src/datos/torneo.js
+@@ -0,0 +1,139 @@
++// Un torneo al momento: se trae entero de una vez, escucha su canal y cada botón es una función de
++// la base. Lo del organizador son las mismas escrituras que hace la web (js/torneos/ronda.js).
++import { useEffect, useMemo } from 'react'
++import { useQuery } from '@tanstack/react-query'
++import { cliente, lanzar } from '../base/datos'
++import { supabase } from '../base/supabase'
++import { usarSesion, usarYo } from '../base/sesion'
++import { TERMINALES, emparejar, foto, mesaDe, movimientos, podioDe, rondaViva, siembra, siguienteDelCuadro, tablaDe } from './torneo-reglas'
++import { puedeLlevar } from '../../../js/torneos/comun.js'
++
++const clave = (slug, yo) => ['torneo', slug, yo]
++async function traer(slug, yo) {
++  const T = lanzar(await supabase.from('tournaments').select('*').eq('slug', slug).maybeSingle())
++  if (!T) return { T: null }
++  const [i, c, j, l] = await Promise.all([
++    supabase.from('tournament_registrations').select('*').eq('tournament_id', T.id).order('registered_at'),
++    supabase.rpc('torneo_ciclo', { p_torneo: T.id }),
++    yo ? supabase.from('judge_applications').select('id, user_id, status').eq('tournament_id', T.id) : { data: [] },
++    yo ? supabase.from('tournament_decklists').select('user_id, parsed_cards, raw_text, locked_at').eq('tournament_id', T.id) : { data: [] },
++  ])
++  let I = i.data || []
++  if (i.error) I = lanzar(await supabase.from('tournament_registrations').select('id, tournament_id, user_id, status, registered_at, dropped_at, dropped_after_round_id').eq('tournament_id', T.id).order('registered_at'))
++  const x = lanzar(c) || {}, bajas = new Map((x.bajas || []).map((b) => [b.id, b])); I = I.map((y) => ({ ...y, ...(bajas.get(y.id) || {}) }))
++  const P = x.mesas || [], ids = [...new Set([...I.map((y) => y.user_id), ...P.flatMap((y) => [y.player_a_id, y.player_b_id]), T.admin_id].filter(Boolean))], G = []
++  for (let k = 0; k < ids.length; k += 150) G.push(...((await supabase.from('user_profiles').select('id, username, display_name, avatar_url').in('id', ids.slice(k, k + 150))).data || []))
++  const soyJuez = (j.data || []).some((y) => y.user_id === yo && y.status === 'approved')
++  const C = yo ? (await supabase.from('judge_calls').select('*').eq('tournament_id', T.id).neq('status', 'resolved').order('created_at')).data || [] : []
++  return { T, I, R: (x.rondas || []).sort((a, b) => a.round_number - b.round_number), P, S: x.resultados || [], Rep: x.reportes || [], G, J: j.data || [], L: l.data || [], C, soyJuez }
++}
++export function usarTorneo(slug) {
++  const yo = usarYo(); const { perfil } = usarSesion(); const k = clave(slug, yo)
++  const q = useQuery({ queryKey: k, refetchInterval: (x) => (x.state.data?.T?.status === 'in_progress' ? 20_000 : false), queryFn: () => traer(slug, yo) })
++  const id = q.data?.T?.id, vivo = q.data?.T && !['finished', 'cancelled'].includes(q.data.T.status)
++  useEffect(() => {
++    if (!id || !vivo) return
++    let va = null; const pronto = () => { clearTimeout(va); va = setTimeout(() => { cliente.invalidateQueries({ queryKey: k }); cliente.invalidateQueries({ queryKey: ['chat-mesa'] }) }, 250) }
++    // Los dos caminos de la web: el canal del torneo y, por si acaso, sus tablas.
++    const c = supabase.channel(`torneo:${id}`, { config: { private: true } }).on('broadcast', { event: 'cambio' }, pronto).subscribe()
++    const f = `tournament_id=eq.${id}`; const t = supabase.channel(`torneo-app-${id}-${Math.round(performance.now())}`); for (const x of ['rounds', 'judge_calls', 'tournament_registrations']) t.on('postgres_changes', { event: '*', schema: 'public', table: x, filter: f }, pronto); t.subscribe()
++    return () => { clearTimeout(va); supabase.removeChannel(c); supabase.removeChannel(t) }
++  }, [id, vivo])
++  const d = q.data?.T ? q.data : null
++  const x = useMemo(() => {
++    if (!d) return null
++    const de = new Map(d.G.map((p) => [p.id, p])), tabla = tablaDe(d), ronda = rondaViva(d), ultima = d.R.at(-1) || null
++    return { de, tabla, puesto: new Map(tabla.map((e, i) => [e.playerId, { ...e, i }])), mov: movimientos(d), ronda, ultima, mesa: mesaDe(d, ronda || ultima, yo), mia: d.I.find((i) => i.user_id === yo && i.status !== 'dropped') || null, activos: d.I.filter((i) => i.status === 'active'), lleva: puedeLlevar(perfil, d.T, yo), arbitra: puedeLlevar(perfil, d.T, yo, d.soyJuez) }
++  }, [d, yo, perfil])
++  return { ...q, d, ...x, nohay: q.data && !q.data.T, releer: () => cliente.invalidateQueries({ queryKey: k }) }
++}
++const rpc = async (f, a) => { const { data, error } = await supabase.rpc(f, a); if (error) throw new Error(String(error.message || '').length < 140 ? error.message : 'No se ha podido hacer'); return data }
++const releer = (slug) => cliente.invalidateQueries({ queryKey: ['torneo', slug] })
++export const accion = async (slug, f) => { try { return await f() } finally { await releer(slug) } }
++// ── De quien juega ──
++export const inscribirse = (T, tcg, cola) => accion(T.slug, () => rpc('torneos_inscribirse', { p_torneo: T.id, p_tcg_live: tcg, p_cola: cola, p_codigo: null }))
++export const darmeDeBaja = (T, i, ronda) => accion(T.slug, () => rpc('torneos_dar_de_baja', { p_inscripcion: i.id }))
++export const estoy = (T, m) => accion(T.slug, () => rpc('torneos_checkin', { p_partida: m.id }))
++export const reportar = (T, m, r, juego) => accion(T.slug, () => rpc('torneos_reportar', { p_partida: m.id, p_resultado: r, p_juego: juego }))
++export const quitarReporte = (T, m, juego) => accion(T.slug, () => rpc('torneos_desreportar', { p_partida: m.id, p_juego: juego }))
++export const confirmarPlaza = (T, i) => accion(T.slug, async () => lanzar(await supabase.from('tournament_registrations').update({ participation_confirmed_at: new Date().toISOString() }).eq('id', i.id).select('id')))
++export const llamarJuez = (T, m, yo, motivo, detalle) => accion(T.slug, async () => lanzar(await supabase.from('judge_calls').insert({ tournament_id: T.id, match_id: m.id, created_by: yo, motivo, detalle: detalle?.trim() || null }).select('id')))
++export const entregarLista = (T, yo, texto, cartas, antes) => accion(T.slug, async () => lanzar(await supabase.from('tournament_decklists').upsert({ tournament_id: T.id, user_id: yo, raw_text: texto, parsed_cards: cartas, submitted_at: new Date().toISOString(), locked_at: antes?.locked_at ?? (T.status === 'in_progress' ? new Date().toISOString() : null) }, { onConflict: 'tournament_id,user_id' }).select('id')))
++// ── De quien lo lleva ──
++const ahora = () => new Date().toISOString()
++const alTablon = (T, texto) => supabase.rpc('torneos_tablon_escribir', { p_torneo: T.id, p_texto: texto, p_avisar: false, p_auto: true }).then(() => {}, () => {})
++async function sentar(T, ronda, mesas, libre, cuadro) {
++  if (mesas.length) lanzar(await supabase.from('tournament_matches').insert(mesas.map((p) => ({ round_id: ronda, table_number: p.tableNumber ?? p.bracketPosition, player_a_id: p.playerAId, player_b_id: p.playerBId, status: 'pending', is_bye: false, bracket_position: cuadro ? p.bracketPosition : null }))).select('id'))
++  if (libre.length) { const F = lanzar(await supabase.from('tournament_matches').insert(libre.map((p) => ({ round_id: ronda, table_number: p.tableNumber ?? p.bracketPosition, player_a_id: p.playerAId, player_b_id: null, status: 'bye', is_bye: true, finished_at: ahora(), bracket_position: cuadro ? p.bracketPosition : null }))).select('id, player_a_id')); lanzar(await supabase.from('match_results').insert(F.map((m) => ({ match_id: m.id, result: 'bye', winner_id: m.player_a_id, resolved_by: null }))).select('id')) }
++  if (!cuadro && mesas.length) await supabase.from('pairing_history').upsert(mesas.map((p) => { const [a, b] = [p.playerAId, p.playerBId].sort(); return { tournament_id: T.id, player_low_id: a, player_high_id: b, round_id: ronda } }), { onConflict: 'tournament_id,player_low_id,player_high_id', ignoreDuplicates: true })
++}
++const nuevaRonda = async (T, n, phase) => lanzar(await supabase.from('rounds').insert({ tournament_id: T.id, round_number: n, phase, status: 'pending' }).select('id').single()).id
++export const conPuerta = (T) => T.modalidad === 'presencial' && (T.inscripcion || 'pedir') !== 'libre'
++// Quién se quedaría fuera al emparejar la primera: en persona, quien no ha entrado; online, quien no
++// ha mandado su lista o no ha dicho que viene.
++export const seQuedanFuera = (d) => (d.R.length ? [] : conPuerta(d.T) ? d.I.filter((i) => ['active', 'waitlisted'].includes(i.status) && !i.entrada_at) : d.I.some((i) => 'participation_confirmed_at' in i) ? d.I.filter((i) => i.status === 'active' && (!i.participation_confirmed_at || !d.L.some((l) => l.user_id === i.user_id))) : [])
++export const emparejarRonda = (d0) => accion(d0.T.slug, async () => {
++  const T = d0.T
++  if (!d0.R.length) {
++    const fuera = seQuedanFuera(d0)
++    if (conPuerta(T)) await rpc('torneos_cerrar_puerta', { p_torneo: T.id })
++    else for (const i of fuera) await supabase.from('tournament_registrations').update({ status: 'dropped', dropped_at: ahora(), dropped_after_round_id: null }).eq('id', i.id).select('id')
++  }
++  // Quién sigue dentro se lee AHORA: alguien puede haberse retirado hace un segundo.
++  const [I, R, H] = await Promise.all([supabase.from('tournament_registrations').select('id, user_id, status, dropped_at, dropped_after_round_id').eq('tournament_id', T.id), supabase.from('rounds').select('*').eq('tournament_id', T.id).order('round_number'), supabase.from('pairing_history').select('player_low_id, player_high_id').eq('tournament_id', T.id)])
++  const d = { ...d0, I: lanzar(I), R: lanzar(R) }; if (d.R.some((r) => r.status !== 'finished')) throw new Error('Ya hay una ronda en marcha')
++  if (d.I.filter((i) => i.status === 'active').length < 2) throw new Error('No quedan bastantes jugadores')
++  const n = d.R.length + 1, p = emparejar(d, n, lanzar(H)), id = await nuevaRonda(T, n, 'swiss')
++  await sentar(T, id, p.mesas, p.libre ? [{ tableNumber: p.mesas.length + 1, playerAId: p.libre }] : [])
++  return p
++})
++export const sentarAMano = (d, r, a, b) => accion(d.T.slug, () => { const n = Math.max(0, ...d.P.filter((m) => m.round_id === r.id).map((m) => m.table_number)) + 1; return sentar(d.T, r.id, b ? [{ tableNumber: n, playerAId: a, playerBId: b }] : [], b ? [] : [{ tableNumber: n, playerAId: a }]) })
++export const empezarRonda = (d, r) => accion(d.T.slug, async () => {
++  const T = d.T, ya = ahora()
++  lanzar(await supabase.from('rounds').update({ status: 'active', started_at: ya, ends_at: r.phase === 'swiss' ? new Date(Date.now() + T.round_time_minutes * 60000).toISOString() : null }).eq('id', r.id).select('id'))
++  lanzar(await supabase.from('tournament_matches').update({ status: 'active' }).eq('round_id', r.id).eq('status', 'pending').select('id'))
++  lanzar(await supabase.from('tournaments').update({ status: 'in_progress', current_round_id: r.id }).eq('id', T.id).select('id'))
++  if (r.round_number === 1) await supabase.from('tournament_decklists').update({ locked_at: ya }).eq('tournament_id', T.id).is('locked_at', null)
++  await alTablon(T, `${r.phase === 'swiss' ? `Ronda ${r.round_number}` : `Top cut, ronda ${r.round_number}`} en marcha · pareos publicados`)
++})
++async function terminar(d) {
++  lanzar(await supabase.from('tournaments').update({ status: 'finished' }).eq('id', d.T.id).select('id'))
++  const p = podioDe(d); if (p.length) await supabase.from('tournaments').update({ champion_id: p[0], podium: p }).eq('id', d.T.id)
++  await alTablon(d.T, p.length ? `Torneo terminado · campeón: ${d.G.find((x) => x.id === p[0])?.username || ''}` : 'Torneo terminado'); return 'fin'
++}
++async function sembrar(d) {
++  const I = lanzar(await supabase.from('tournament_registrations').select('id, user_id, status, dropped_at, dropped_after_round_id').eq('tournament_id', d.T.id)), S = d.T.top_cut_size ? siembra({ ...d, I }) : null
++  if (!S) return terminar(d)
++  await sentar(d.T, await nuevaRonda(d.T, d.R.length + 1, 'top_cut'), S, [], true); await alTablon(d.T, `Suizas completas · top ${S.length * 2} sembrado`); return 'top'
++}
++async function avanzar(d, r) {
++  const x = siguienteDelCuadro(d, r); if (x.finished) return terminar(d)
++  await sentar(d.T, await nuevaRonda(d.T, d.R.length + 1, 'top_cut'), x.pairings.filter((p) => !p.isBye), x.pairings.filter((p) => p.isBye), true); return 'top'
++}
++export const cerrarRonda = (d, r) => accion(d.T.slug, async () => {
++  const M = d.P.filter((m) => m.round_id === r.id); if (M.some((m) => !TERMINALES.has(m.status))) throw new Error('Quedan mesas sin resultado')
++  if (r.phase === 'top_cut' && M.some((m) => m.status === 'finished' && d.S.find((s) => s.match_id === m.id)?.result === 'draw')) throw new Error('En la final no puede haber empates')
++  lanzar(await supabase.from('rounds').update({ status: 'finished', closed_at: ahora() }).eq('id', r.id).select('id')); await alTablon(d.T, `${r.phase === 'swiss' ? `Ronda ${r.round_number}` : `Top cut, ronda ${r.round_number}`} cerrada`)
++  if (r.phase === 'top_cut') return avanzar(d, r)
++  return r.round_number >= d.T.swiss_rounds ? sembrar(d) : 'ronda'
++})
++// Si se cortó la conexión justo al cerrar la última, la final se quedó sin crear: esto la crea.
++export const seguirConLaFinal = (d) => accion(d.T.slug, () => (d.R.at(-1)?.phase === 'top_cut' ? avanzar(d, d.R.at(-1)) : sembrar(d)))
++export const deshacerRonda = (d, r) => accion(d.T.slug, async () => {
++  if (!lanzar(await supabase.from('rounds').delete().eq('id', r.id).select('id')).length) throw new Error('No se ha podido deshacer')
++  if (d.R.length === 1) { if (r.started_at) await supabase.from('tournament_decklists').update({ locked_at: null }).eq('tournament_id', d.T.id); await supabase.from('tournaments').update({ status: 'registration_closed' }).eq('id', d.T.id) }
++})
++export const cambiarEstado = (T, status) => accion(T.slug, async () => lanzar(await supabase.from('tournaments').update({ status }).eq('id', T.id).select('id')))
++export const resolverMesa = (d, m, resultado, lleva, yo) => accion(d.T.slug, async () => {
++  if (!lleva && !TERMINALES.has(m.status)) return rpc('torneos_resolver_como_juez', { p_partida: m.id, p_resultado: resultado })
++  const gana = ['a_wins', 'forfeit_b'].includes(resultado) ? m.player_a_id : ['b_wins', 'forfeit_a'].includes(resultado) ? m.player_b_id : null
++  if (!lanzar(await supabase.from('tournament_matches').update({ status: resultado.startsWith('forfeit') ? resultado : 'finished', finished_at: ahora() }).eq('id', m.id).select('id')).length) throw new Error('Corregir una mesa cerrada es cosa de quien organiza')
++  lanzar(await supabase.from('match_results').upsert({ match_id: m.id, result: resultado, winner_id: gana, resolved_by: yo }, { onConflict: 'match_id' }).select('id'))
++  if (d.T.status === 'finished') await supabase.from('tournaments').update({ champion_id: null, podium: null }).eq('id', d.T.id)
++})
++export const atender = (T, c, yo) => accion(T.slug, async () => lanzar(await supabase.from('judge_calls').update({ status: 'in_progress', assigned_judge_id: yo }).eq('id', c.id).select('id')))
++export const cerrarLlamada = (T, c, yo) => accion(T.slug, async () => lanzar(await supabase.from('judge_calls').update({ status: 'resolved', resolved_at: ahora(), assigned_judge_id: c.assigned_judge_id || yo }).eq('id', c.id).select('id')))
++export const darEntrada = (T, usuario) => accion(T.slug, () => rpc('torneos_dar_entrada', { p_torneo: T.id, p_usuario: usuario }))
++export const quitarEntrada = (T, usuario) => accion(T.slug, () => rpc('torneos_quitar_entrada', { p_torneo: T.id, p_usuario: usuario }))
++export const avisarATodos = (T, texto) => accion(T.slug, () => rpc('torneos_tablon_escribir', { p_torneo: T.id, p_texto: texto, p_avisar: true, p_auto: false }))
++export { foto }
+diff --git a/app-movil/src/pantallas/Torneo.js b/app-movil/src/pantallas/Torneo.js
+index f7c81192..73f534d6 100644
+--- a/app-movil/src/pantallas/Torneo.js
++++ b/app-movil/src/pantallas/Torneo.js
+@@ -1,89 +1,139 @@
+-// Un torneo: cuándo es, apuntarse, tu mesa mientras se juega y la clasificación al momento.
+-import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
+-import { RefreshControl, ScrollView, Share, TextInput, View, useWindowDimensions } from 'react-native'
++// Un torneo por dentro: antes, la sala; mientras se juega, tu mesa, las mesas, la tabla y el cuadro;
++// al acabar, el podio. Quien lo lleva o arbitra tiene además su consola.
++import { useLayoutEffect, useState } from 'react'
++import { Alert, RefreshControl, ScrollView, Share, TextInput, View, useWindowDimensions } from 'react-native'
+ import { Image } from 'expo-image'
+-import { useQuery, useQueryClient } from '@tanstack/react-query'
++import { LinearGradient } from 'expo-linear-gradient'
++import { useQuery } from '@tanstack/react-query'
+ import { BotonDeCabecera } from '../navegacion'
+ import { LETRA, M, Seccion, usarAcento, usarTema } from '../base/tema'
+ import { usarYo } from '../base/sesion'
+-import { supabase } from '../base/supabase'
+-import { lanzar } from '../base/datos'
+ import { avisar } from '../base/avisar'
+ import { WEB } from '../base/arranque'
+ import { Texto } from '../piezas/Texto'
+ import { Toque, vibrar } from '../piezas/Toque'
+ import { Icono } from '../piezas/Icono'
+-import { LinearGradient } from 'expo-linear-gradient'
+-import { FondoDeTorneo } from './Jugar'
+-import { anchoDe } from '../piezas/bloques'
+ import { Html } from '../piezas/Html'
+ import { Hoja } from '../piezas/Hoja'
+ import { PestanasArriba } from '../piezas/PestanasArriba'
+-import { Avatar, Boton, Fallo, Fila, Siluetas, Vacio, nombreDe } from '../piezas/base'
+-import { computeStandings } from '../../../js/torneos/motor.js'
+-import { TERMINALES } from '../../../js/torneos/mesas.js'
++import { FilaDeFiltros } from '../piezas/Desplegable'
++import { Avatar, Boton, Fallo, Ficha, Fila, Siluetas, Vacio, nombreDe } from '../piezas/base'
++import { anchoDe } from '../piezas/bloques'
++import { AMBAR, Caja, Mesa, ORO, RelojTexto, VERDE, usarReloj } from '../piezas/torneo'
++import { FondoDeTorneo } from './Jugar'
++import { conPuerta, confirmarPlaza, darmeDeBaja, entregarLista, inscribirse, usarTorneo } from '../datos/torneo'
++import { caminoDe, estadoDeMesa, ganaDe, nombreDeRonda, recordDe, tuMesa } from '../datos/torneo-reglas'
++import { cargarSets, cartasPorIds, misMazos } from '../../../js/constructor/datos.js'
++import { textoTcgLive } from '../../../js/constructor/nucleo.js'
++import { parseDecklist, validateDecklist } from '../../../js/torneos/motor.js'
+ 
++const ANTES = ['draft', 'registration_open', 'registration_closed']
+ export default function Torneo({ route, navigation }) {
+   const { slug, previa } = route.params
+-  const t = usarTema(); const a = usarAcento('Jugar'); const yo = usarYo(); const qc = useQueryClient(); const { width } = useWindowDimensions()
+-  const [ver, setVer] = useState('info'); const [rb, setRb] = useState(3); const [apuntar, setApuntar] = useState(false); const [usuario, setUsuario] = useState(''); const [ahora, setAhora] = useState(Date.now())
+-  const k = ['torneo', slug, yo]
+-  const q = useQuery({ queryKey: k, refetchInterval: (x) => (x.state.data?.T?.status === 'in_progress' ? 20_000 : false), queryFn: async () => {
+-    const T = lanzar(await supabase.from('tournaments').select('*').eq('slug', slug).maybeSingle())
+-    if (!T) return { T: null }
+-    const [i, r] = await Promise.all([supabase.from('tournament_registrations').select('id, tournament_id, user_id, status, registered_at, dropped_at, dropped_after_round_id').eq('tournament_id', T.id).order('registered_at'), supabase.from('rounds').select('*').eq('tournament_id', T.id).order('round_number')])
+-    const I = i.data || [], R = r.data || []
+-    const m = R.length ? await supabase.from('tournament_matches').select('*').in('round_id', R.map((x) => x.id)).limit(3000) : { data: [] }
+-    const P = m.data || []
+-    const ids = [...new Set([...I.map((x) => x.user_id), ...P.flatMap((x) => [x.player_a_id, x.player_b_id]), T.admin_id].filter(Boolean))]
+-    const [g, s] = await Promise.all([ids.length ? supabase.from('user_profiles').select('id, username, display_name, avatar_url').in('id', ids) : { data: [] }, P.length ? supabase.from('match_results').select('match_id, result').in('match_id', P.map((x) => x.id)) : { data: [] }])
+-    return { T, I, R, P, G: g.data || [], S: s.data || [] }
+-  } })
+-  const d = q.data
+-  const T = d?.T || previa
+-  useEffect(() => { if (d?.T?.status !== 'in_progress') return; const x = setInterval(() => setAhora(Date.now()), 1000); return () => clearInterval(x) }, [d?.T?.status])
+-  useLayoutEffect(() => navigation.setOptions({ title: '', headerRight: () => <BotonDeCabecera icono="share" nombre="Compartir" onPress={() => Share.share({ message: `${T?.name || 'Torneo'}\n${WEB}/torneo/${slug}` })} /> }), [T?.name])
+-  const de = useMemo(() => new Map((d?.G || []).map((p) => [p.id, p])), [d])
+-  const num = useMemo(() => new Map((d?.R || []).map((r) => [r.id, r.round_number])), [d])
+-  const tabla = useMemo(() => { if (!d?.T || !d.P?.length) return []; const S = new Map(d.S.map((x) => [x.match_id, x.result])); const pl = new Map(d.I.filter((i) => i.status !== 'waitlisted').map((i) => [i.user_id, { id: i.user_id, dropped: i.status === 'dropped', droppedAfterRoundNumber: num.get(i.dropped_after_round_id) ?? null }])); for (const m of d.P) for (const u of [m.player_a_id, m.player_b_id]) if (u && !pl.has(u)) pl.set(u, { id: u, dropped: false, droppedAfterRoundNumber: null }); try { return computeStandings({ pairingSeed: d.T.pairing_seed, currentRoundNumber: d.R.length, players: [...pl.values()], matches: d.P.filter((m) => TERMINALES.has(m.status)).map((m) => ({ roundNumber: num.get(m.round_id), tableNumber: m.table_number, playerAId: m.player_a_id, playerBId: m.player_b_id, outcome: m.status === 'finished' ? S.get(m.id) || 'draw' : m.status, finishedAt: m.finished_at })) }).filter((e) => e.points > 0 || pl.has(e.playerId)) } catch { return [] } }, [d])
+-  if (q.isError && !d) return <Fallo reintentar={q.refetch} />
+-  if (d && !d.T) return <Vacio icono="trophy" titulo="Este torneo ya no está" />
+-  const mia = d?.I?.find((i) => i.user_id === yo && i.status !== 'dropped')
+-  const activos = d?.I?.filter((i) => i.status === 'active') || []
+-  const ronda = d?.R?.find((r) => r.status !== 'finished')
+-  const mesa = ronda && d.P.find((m) => m.round_id === ronda.id && [m.player_a_id, m.player_b_id].includes(yo))
+-  const rival = mesa && de.get(mesa.player_a_id === yo ? mesa.player_b_id : mesa.player_a_id)
+-  const cuando = T && new Date(T.start_at)
+-  const presencial = T?.modalidad === 'presencial'
+-  const abierto = d?.T?.status === 'registration_open'
+-  const inscribir = async () => { setApuntar(false); const { error } = await supabase.rpc('torneos_inscribirse', { p_torneo: d.T.id, p_tcg_live: usuario.trim(), p_cola: Boolean(d.T.max_players && activos.length >= d.T.max_players), p_codigo: null }); if (error) return avisar(error.message, 'error'); vibrar('bien'); avisar('Estás dentro', 'bien'); qc.invalidateQueries({ queryKey: k }) }
+-  const reportar = async (r) => { vibrar('golpe'); const { error } = await supabase.rpc('torneos_reportar', { p_partida: mesa.id, p_resultado: r, p_juego: 0 }); if (error) return avisar(error.message, 'error'); avisar('Apuntado. Falta que lo diga tu rival.', 'bien'); q.refetch() }
+-  const queda = ronda?.ends_at && Math.max(0, new Date(ronda.ends_at) - ahora)
+-  const nombre = (T?.name || '').replace(/\p{Extended_Pictographic}|️/gu, '').trim()
+-  return <Seccion value="Jugar"><ScrollView contentContainerStyle={{ paddingBottom: 60 }} stickyHeaderIndices={d ? [1] : undefined} refreshControl={<RefreshControl refreshing={false} onRefresh={q.refetch} tintColor={t.medio} />}>
++  const yo = usarYo(); const t = usarTema(); const { width } = useWindowDimensions(); const x = usarTorneo(slug); const { d } = x
++  const T = d?.T || previa; const nombre = (T?.name || '').replace(/\p{Extended_Pictographic}|️/gu, '').trim()
++  const [ver, setVer] = useState(null); const [mas, setMas] = useState(false)
++  useLayoutEffect(() => navigation.setOptions({ title: '', headerRight: () => <View style={{ flexDirection: 'row' }}><BotonDeCabecera icono="share" nombre="Compartir" onPress={() => Share.share({ message: `${nombre || 'Torneo'}\n${WEB}/torneo/${slug}` })} />{x.mia && !['finished', 'cancelled'].includes(T?.status) && <BotonDeCabecera icono="moreHorizontal" nombre="Más" onPress={() => setMas(true)} />}</View> }), [nombre, x.mia, T?.status])
++  if (x.isError && !d) return <Fallo reintentar={x.refetch} />
++  if (x.nohay) return <Vacio icono="trophy" titulo="Este torneo ya no está" />
++  const antes = ANTES.includes(T?.status), juega = T?.status === 'in_progress', fin = T?.status === 'finished', cuadro = d?.R.some((r) => r.phase === 'top_cut')
++  const P = d ? [juega && x.mia && ['mia', 'Tu torneo', 'cruce'], d.R.length > 0 && ['mesas', 'Mesas', 'layoutGrid'], d.P.length > 0 && ['tabla', 'Tabla', 'medal'], cuadro && ['cuadro', 'Cuadro', 'trophy'], ['info', 'Info', 'info'], (antes || !d.P.length) && x.activos.length > 0 && ['gente', 'Quién juega', 'users']].filter(Boolean) : []
++  const puesta = P.some((p) => p[0] === ver) ? ver : antes ? 'info' : fin ? (cuadro ? 'cuadro' : 'tabla') : P[0]?.[0]
++  const aqui = { ...x, navigation, yo, slug, width }
++  return <Seccion value="Jugar"><ScrollView contentContainerStyle={{ paddingBottom: 60 }} stickyHeaderIndices={d ? [1] : undefined} refreshControl={<RefreshControl refreshing={false} onRefresh={x.refetch} tintColor={t.medio} />}>
+     <View style={{ gap: 14, paddingBottom: 14 }}>
+-      <Cartel T={T} nombre={nombre} cuando={cuando} width={width} />
+-      {T?.status === 'finished' && T.podium?.length > 0 && d && <Podio ids={T.podium} de={de} navigation={navigation} />}
+-      {mesa && <View style={{ marginHorizontal: M, padding: 18, borderRadius: 24, gap: 14, backgroundColor: t.caja }}><View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Texto tipo="titulo">Mesa {mesa.table_number}</Texto>{queda != null && <Texto tipo="titulo" color={queda < 3e5 ? 'mal' : 'texto'} estilo={{ fontVariant: ['tabular-nums'] }}>{Math.floor(queda / 6e4)}:{String(Math.floor((queda % 6e4) / 1000)).padStart(2, '0')}</Texto>}</View><Fila sinRaya izquierda={<Avatar perfil={rival} tamano={52} />} titulo={mesa.is_bye ? 'Descansas: victoria' : nombreDe(rival)} debajo={`Ronda ${ronda.round_number}`} />{!mesa.is_bye && !TERMINALES.has(mesa.status) && <View style={{ flexDirection: 'row', gap: 10 }}><Boton texto="Gané" color="#22a06b" tinta="#fff" onPress={() => reportar('win')} estilo={{ flex: 1, paddingHorizontal: 4 }} /><Boton texto="Empate" suave onPress={() => reportar('draw')} estilo={{ flex: 1, paddingHorizontal: 4, backgroundColor: t.cajaAlta }} /><Boton texto="Perdí" color="#d64550" tinta="#fff" onPress={() => reportar('loss')} estilo={{ flex: 1, paddingHorizontal: 4 }} /></View>}</View>}
+-      {d && abierto && !presencial && <View style={{ paddingHorizontal: M }}><Boton texto={mia ? 'Estás dentro' : 'Apuntarme'} icono={mia ? 'check' : 'plus'} suave={Boolean(mia)} desactivado={Boolean(mia)} onPress={() => (yo ? setApuntar(true) : navigation.navigate('Entrar'))} /></View>}
+-      {d && abierto && presencial && <Texto color="medio" estilo={{ paddingHorizontal: M }}>Te apuntan allí, en la mesa de inscripción.</Texto>}
++      {antes || fin || !d ? <Cartel T={T} nombre={nombre} /> : <Texto tipo="grande" estilo={{ paddingHorizontal: M }}>{nombre}</Texto>}
++      {T?.status === 'cancelled' && <Caja><Texto tipo="fuerte" color="mal">Este torneo se ha cancelado</Texto></Caja>}
++      {x.arbitra && !fin && T?.status !== 'cancelled' && <Toque hunde={0.985} onPress={() => navigation.navigate('Consola', { slug })} estilo={{ marginHorizontal: M, borderRadius: 24, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 13, backgroundColor: '#3b2a08' }}><View style={{ width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: AMBAR }}><Icono nombre="shield" tamano={25} color="#2a1a04" /></View><View style={{ flex: 1 }}><Texto tipo="fuerte" color="#fff">{x.lleva ? 'Llevar el torneo' : 'Modo juez'}</Texto><Texto tipo="chico" color="#e9d3a6">{d.C.length ? `${d.C.length} ${d.C.length === 1 ? 'mesa te espera' : 'mesas te esperan'}` : 'Rondas, mesas y puerta'}</Texto></View><Icono nombre="chevronRight" tamano={20} color="#e9d3a6" /></Toque>}
++      {fin && d?.T.podium?.length > 0 && <Podio ids={d.T.podium} de={x.de} navigation={navigation} />}
++      {fin && d?.T.champion_id === yo && <Boton texto="Tu copa" icono="trophy" color={ORO} tinta="#1a1204" onPress={() => navigation.navigate('TuMesa', { slug })} estilo={{ marginHorizontal: M }} />}
++      {d && antes && <Antes x={aqui} />}
+     </View>
+-    {d && <View style={{ backgroundColor: t.fondo }}><PestanasArriba elegida={ver} alElegir={setVer} opciones={[{ id: 'info', texto: 'Información', icono: 'info' }, ...(tabla.length ? [{ id: 'tabla', texto: 'Clasificación', icono: 'medal' }] : []), ...(d.R.length ? [{ id: 'rondas', texto: 'Rondas', icono: 'cruce' }] : []), ...(activos.length ? [{ id: 'gente', texto: 'Jugadores', icono: 'users' }] : [])]} /></View>}
+-    {!d ? <Siluetas n={5} /> : ver === 'info' ? <View style={{ padding: M, gap: 18 }}><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>{[[T.modalidad === 'presencial' ? 'mapPin' : 'globe', T.modalidad === 'presencial' ? T.lugar || 'En persona' : 'Online', 'dónde', '#34b67f'], ['layers', { standard: 'Estándar', expanded: 'Expandido', glc: 'GLC', limited: 'Sellado' }[T.format] || 'Libre', 'formato', '#7cbae4'], ['users', `${activos.length || T.max_players}`, T.max_players ? `de ${T.max_players} plazas` : 'jugadores', '#f16da4'], ['refreshCw', `${T.swiss_rounds} rondas`, `de ${T.round_time_minutes} min`, '#9d7bf5'], ['cruce', `Al mejor de ${T.swiss_bo}`, T.top_cut_size ? `final a ${T.top_cut_bo}` : 'cada partida', '#f0894a'], ['ticket', T.precio_entrada ? `${T.precio_entrada} €` : 'Gratis', 'entrada', '#e4b44a']].map(([i, x, k, c]) => <View key={k} style={{ width: anchoDe(width, 2), flexDirection: 'row', alignItems: 'center', gap: 11, padding: 13, borderRadius: 20, backgroundColor: t.caja }}><Icono nombre={i === 'ticket' ? 'tag' : i} tamano={24} color={c} /><View style={{ flex: 1 }}><Texto tipo="fuerte" numberOfLines={1}>{x}</Texto><Texto tipo="nota" color="medio" numberOfLines={1}>{k}</Texto></View></View>)}</View>{!!T.description && <Html html={T.description} chico />}</View>
+-      : ver === 'tabla' ? tabla.map((e, i) => { const p = de.get(e.playerId); return <Toque key={e.playerId} hunde={0.985} onPress={() => p?.username && navigation.navigate('Persona', { username: p.username, id: p.id, perfil: p })} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 62, paddingHorizontal: M, backgroundColor: e.playerId === yo ? `${a.color}33` : 'transparent' }}><View style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: ['#e4b44a', '#c3ced6', '#c98a55'][i] || t.caja }}><Texto tipo="fuerte" color={i < 3 ? '#1a1204' : 'medio'}>{i + 1}</Texto></View><Avatar perfil={p} tamano={40} /><Texto tipo="fuerte" numberOfLines={1} estilo={{ flex: 1 }}>{nombreDe(p)}</Texto><Texto tipo="chico" color="medio">{[e.wins, e.losses, e.draws ?? e.ties].filter((x) => x != null).join('-')}</Texto><Texto tipo="titulo" estilo={{ minWidth: 34, textAlign: 'right' }}>{e.points ?? e.matchPoints}</Texto></Toque> })
+-      : ver === 'rondas' ? [...d.R].reverse().map((r) => <View key={r.id} style={{ padding: M, paddingBottom: 0, gap: 4 }}><Texto tipo="titulo">{r.phase === 'top_cut' ? 'Eliminatoria' : `Ronda ${r.round_number}`}</Texto>{d.P.filter((m) => m.round_id === r.id).sort((x, y) => x.table_number - y.table_number).map((m) => { const s = d.S.find((x) => x.match_id === m.id)?.result; const A = s === 'a_wins' || m.status === 'bye' || m.status === 'forfeit_b', B = s === 'b_wins' || m.status === 'forfeit_a'; return <View key={m.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48 }}><Texto tipo="nota" color="medio" estilo={{ width: 22 }}>{m.table_number}</Texto><Texto tipo={A ? 'fuerte' : 'normal'} color={A ? 'texto' : 'medio'} numberOfLines={1} estilo={{ flex: 1, textAlign: 'right' }}>{nombreDe(de.get(m.player_a_id))}</Texto><Icono nombre="cruce" tamano={16} color="tenue" /><Texto tipo={B ? 'fuerte' : 'normal'} color={B ? 'texto' : 'medio'} numberOfLines={1} estilo={{ flex: 1 }}>{m.player_b_id ? nombreDe(de.get(m.player_b_id)) : 'descansa'}</Texto></View> })}</View>)
+-      : activos.map((i) => { const p = de.get(i.user_id); return <Fila key={i.id} izquierda={<Avatar perfil={p} />} titulo={nombreDe(p)} onPress={() => p?.username && navigation.navigate('Persona', { username: p.username, id: p.id, perfil: p })} /> })}
++    {d && <View style={{ backgroundColor: t.fondo }}>{P.length > 1 && <PestanasArriba elegida={puesta} alElegir={setVer} opciones={P.map(([id, texto, icono]) => ({ id, texto, icono }))} />}</View>}
++    {!d ? <Siluetas n={5} /> : puesta === 'mia' ? <TuTorneo x={aqui} /> : puesta === 'mesas' ? <Mesas x={aqui} /> : puesta === 'tabla' ? <Tabla x={aqui} /> : puesta === 'cuadro' ? <Cuadro x={aqui} /> : puesta === 'gente' ? <View style={{ paddingTop: 8 }}>{x.activos.map((i) => { const p = x.de.get(i.user_id); return <Fila key={i.id} izquierda={<Avatar perfil={p} />} titulo={nombreDe(p)} derecha={i.entrada_at ? <Icono nombre="checkCircle" tamano={20} color="bien" /> : null} onPress={() => irA(navigation, p)} /> })}</View> : <Info T={d.T} activos={x.activos} />}
+   </ScrollView>
+-    <Hoja abierta={apuntar} alCerrar={() => setApuntar(false)} titulo="Apuntarme" pie={<Boton texto={d?.T?.max_players && activos.length >= d.T.max_players ? 'Ponerme en la cola' : 'Apuntarme'} desactivado={!usuario.trim()} onPress={inscribir} />}><View style={{ paddingHorizontal: M, gap: 12, paddingBottom: 10 }}><Texto color="medio">Tu usuario en Pokémon TCG Live, para que tu rival te encuentre.</Texto><TextInput value={usuario} onChangeText={setUsuario} placeholder="Tu usuario" placeholderTextColor={t.medio} autoCapitalize="none" autoCorrect={false} style={{ height: 54, borderRadius: 18, paddingHorizontal: 18, fontSize: 17, fontFamily: LETRA.media, color: t.texto, backgroundColor: t.caja }} /></View></Hoja>
++    <Hoja abierta={mas} alCerrar={() => setMas(false)} titulo="Tu plaza"><View style={{ paddingHorizontal: M, paddingBottom: 10 }}><Boton suave texto="Retirarme del torneo" icono="arrowRight" onPress={() => { setMas(false); Alert.alert('¿Te retiras?', juega ? 'Si estás jugando, tu rival gana la mesa. No se puede volver.' : 'Dejas tu plaza libre.', [{ text: 'No', style: 'cancel' }, { text: 'Retirarme', style: 'destructive', onPress: () => darmeDeBaja(d.T, x.mia).then(() => avisar('Te has retirado', 'bien'), (e) => avisar(e.message, 'error')) }]) }} /></View></Hoja>
+   </Seccion>
+ }
++const irA = (nav, p) => p?.username && nav.navigate('Persona', { username: p.username, id: p.id, perfil: p })
+ 
++// Antes de empezar: la cuenta atrás, tus tres pasos y quién está en la sala.
++function Antes({ x }) {
++  const { d, mia, activos, de, navigation, yo, slug, width } = x, { T } = d; const t = usarTema(); const q = usarReloj(T.start_at)
++  const [apuntar, setApuntar] = useState(false); const [usuario, setUsuario] = useState(''); const [lista, setLista] = useState(false); const [va, setVa] = useState(false)
++  const online = T.modalidad !== 'presencial', puerta = conPuerta(T), llena = T.max_players && activos.length >= T.max_players, w = Math.floor((width - 2 * M - 32 - 40) / 6)
++  const yaLista = d.L.some((l) => l.user_id === yo), espera = mia?.status === 'waitlisted'
++  const hacer = async (f, bien) => { setVa(true); try { await f(); vibrar('bien'); if (bien) avisar(bien, 'bien') } catch (e) { vibrar('mal'); avisar(e.message, 'error') } setVa(false) }
++  const paso = (icono, titulo, debajo, si, onPress) => <Toque key={titulo} disabled={!onPress} hunde={0.985} onPress={onPress} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 13, height: 56 }}><View style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: si ? VERDE : t.cajaAlta }}><Icono nombre={si ? 'check' : icono} tamano={20} color={si ? '#fff' : 'medio'} /></View><View style={{ flex: 1 }}><Texto tipo="fuerte">{titulo}</Texto><Texto tipo="nota" color="medio">{debajo}</Texto></View>{onPress && <Icono nombre="chevronRight" tamano={18} color="medio" />}</Toque>
++  return <>
++    {q > 0 && q < 2 * 864e5 && <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 8 }}>{[[Math.floor(q / 36e5), 'horas'], [Math.floor((q % 36e5) / 6e4), 'min'], [Math.floor((q % 6e4) / 1000), 's']].map(([n, k]) => <View key={k} style={{ width: 84, height: 80, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: '#4c2a9e' }}><Texto tipo="cifra" color="#fff" estilo={{ fontSize: 36, lineHeight: 40, fontVariant: ['tabular-nums'] }}>{n}</Texto><Texto tipo="nota" color="#cfc3f3">{k}</Texto></View>)}</View>}
++    {!mia && T.status === 'registration_open' && (T.format === 'league' || T.inscripcion !== 'organizador' || online ? <Boton texto={llena ? 'Ponerme en la cola' : 'Apuntarme'} icono="plus" onPress={() => (!yo ? navigation.navigate('Entrar') : online ? setApuntar(true) : hacer(() => inscribirse(T, '', Boolean(llena)), 'Estás dentro'))} estilo={{ marginHorizontal: M }} /> : <Texto color="medio" centro>Te apuntan allí, en la mesa de inscripción.</Texto>)}
++    {mia && <Caja estilo={{ gap: 4 }}>{paso('user', espera ? 'En la cola' : 'Apuntado', espera ? 'Entras si alguien se baja' : mia.tcg_live_username ? `Como ${mia.tcg_live_username} en TCG Live` : 'Tienes tu plaza', !espera)}
++      {(online || yaLista) && paso('layers', 'Tu mazo', yaLista ? 'Tu lista está entregada' : 'Elige cuál llevas', yaLista, () => setLista(true))}
++      {puerta ? paso('scan', 'Tu entrada', mia.entrada_at ? 'Ya estás dentro' : 'Enséñala al llegar', Boolean(mia.entrada_at), () => navigation.navigate('EntradaQR', { slug })) : online && T.format !== 'league' && <>{paso('zap', 'Di que estás', mia.participation_confirmed_at ? 'Confirmado' : 'Antes de que empiece', Boolean(mia.participation_confirmed_at))}{!mia.participation_confirmed_at && !espera && <Boton texto="¡Estoy!" color={VERDE} tinta="#fff" desactivado={va} onPress={() => hacer(() => confirmarPlaza(T, mia))} estilo={{ marginTop: 8, minHeight: 58, borderRadius: 29 }} />}</>}</Caja>}
++    {activos.length > 0 && <Caja estilo={{ gap: 12 }}><View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Texto tipo="fuerte">En la sala</Texto><Texto tipo="fuerte" color="medio">{activos.length}{T.max_players ? ` de ${T.max_players}` : ''}</Texto></View><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, rowGap: 10 }}>{activos.slice(0, 18).map((i) => { const p = de.get(i.user_id); return <Toque key={i.id} onPress={() => irA(navigation, p)} accessibilityLabel={nombreDe(p)} estilo={{ width: w, alignItems: 'center', gap: 4, opacity: i.participation_confirmed_at || i.entrada_at || !online ? 1 : 0.55 }}><Avatar perfil={p} tamano={Math.min(48, w)} aro={i.user_id === yo ? ORO : undefined} /><Texto tipo="nota" color="medio" numberOfLines={1} estilo={{ fontSize: 11 }}>{i.user_id === yo ? 'Tú' : nombreDe(p)}</Texto></Toque> })}</View></Caja>}
++    <Hoja abierta={apuntar} alCerrar={() => setApuntar(false)} titulo="Apuntarme" pie={<Boton texto={llena ? 'Ponerme en la cola' : 'Apuntarme'} desactivado={!usuario.trim() || va} onPress={async () => { setApuntar(false); await hacer(() => inscribirse(T, usuario.trim(), Boolean(llena)), 'Estás dentro') }} />}><View style={{ paddingHorizontal: M, gap: 12, paddingBottom: 10 }}><Texto color="medio">Tu usuario en Pokémon TCG Live, para que tu rival te encuentre.</Texto><TextInput value={usuario} onChangeText={setUsuario} autoFocus placeholder="Tu usuario" placeholderTextColor={t.medio} autoCapitalize="none" autoCorrect={false} style={{ height: 54, borderRadius: 18, paddingHorizontal: 16, fontSize: 18, fontFamily: LETRA.normal, color: t.texto, backgroundColor: t.caja }} /></View></Hoja>
++    <TuLista abierta={lista} cerrar={() => setLista(false)} x={x} />
++  </>
++}
++// Entregar tu lista: uno de tus mazos, con un toque.
++export function TuLista({ abierta, cerrar, x }) {
++  const { d, yo, navigation } = x; const t = usarTema(); const [va, setVa] = useState(null); const antes = d.L.find((l) => l.user_id === yo)
++  const q = useQuery({ queryKey: ['mazos-lista', yo], enabled: Boolean(abierta && yo), queryFn: () => misMazos(yo) })
++  const cuantas = (m) => (m.cards || []).reduce((n, c) => n + (Number(c.n) || 1), 0)
++  const usar = async (m) => { setVa(m.id); try { const [{ codigoDeId }, C] = await Promise.all([cargarSets(), cartasPorIds(m.cards.map((c) => c.id))]); const texto = textoTcgLive(m.cards.map((c) => ({ n: Number(c.n) || 1, carta: C.get(c.id) })).filter((e) => e.carta), (i) => codigoDeId.get(i)); const p = parseDecklist(texto), mal = validateDecklist(p); if (mal.length) throw new Error(mal[0]); await entregarLista(d.T, yo, texto, p, antes); vibrar('bien'); avisar('Lista entregada', 'bien'); cerrar() } catch (e) { vibrar('mal'); avisar(e.message || 'No se ha podido entregar', 'error') } setVa(null) }
++  const cerrada = Boolean(antes?.locked_at)
++  return <Hoja abierta={abierta} alCerrar={cerrar} titulo={cerrada ? 'Tu lista' : '¿Qué mazo llevas?'}><View style={{ paddingHorizontal: M, gap: 10, paddingBottom: 10 }}>{antes && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: 20, backgroundColor: `${VERDE}26` }}><Icono nombre="checkCircle" tamano={22} color={VERDE} /><Texto tipo="fuerte" estilo={{ flex: 1 }}>{cerrada ? 'Entregada y cerrada' : 'Entregada: puedes cambiarla hasta que empiece'}</Texto></View>}
++    {cerrada ? <Texto tipo="chico" color="medio">{antes.raw_text}</Texto> : q.isPending ? <Siluetas n={3} alto={64} /> : (q.data || []).length ? q.data.map((m) => { const n = cuantas(m); return <Toque key={m.id} disabled={Boolean(va) || n !== 60} onPress={() => usar(m)} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: 22, backgroundColor: t.caja, opacity: n === 60 ? 1 : 0.5 }}><Icono nombre="layers" tamano={25} color="#9d7bf5" /><Texto tipo="fuerte" numberOfLines={1} estilo={{ flex: 1 }}>{m.name}</Texto><Texto tipo="chico" color={n === 60 ? 'bien' : 'ambar'}>{va === m.id ? 'Entregando…' : `${n}/60`}</Texto></Toque> }) : <Vacio icono="layers" titulo="Aún no tienes mazos" boton="Montar uno" onPress={() => { cerrar(); navigation.navigate('Mazo', {}) }} />}</View></Hoja>
++}
++// Durante: tu mesa en grande, tu camino y cuántas mesas faltan.
++function TuTorneo({ x }) {
++  const { d, ronda, mesa, de, yo, navigation, slug, puesto } = x; const m = tuMesa(d, ronda || d.R.at(-1), mesa, yo), rival = m && de.get(m.rival), viva = ronda?.status === 'active' && m && !['fin', 'libre'].includes(m.fase), e = puesto.get(yo)
++  const M0 = ronda ? d.P.filter((p) => p.round_id === ronda.id && p.player_b_id) : [], hechas = M0.filter((p) => estadoDeMesa(d, ronda, p) === 'fin').length
++  return <View style={{ gap: 14, paddingTop: 14 }}>
++    <Toque hunde={0.985} onPress={() => navigation.navigate('TuMesa', { slug })} estilo={{ marginHorizontal: M, borderRadius: 28, overflow: 'hidden', padding: 20, gap: 14 }}><LinearGradient colors={viva ? ['#4c2a9e', '#7c2338'] : ['#24506b', '#17324a']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: 'absolute', inset: 0 }} />
++      <View style={{ flexDirection: 'row', alignItems: 'center' }}><Texto tipo="titulo" color="#fff" estilo={{ flex: 1 }}>{viva ? `Mesa ${mesa.table_number}` : ronda ? nombreDeRonda(d, ronda) : 'Entre rondas'}</Texto>{viva && <RelojTexto ronda={ronda} tipo="titulo" color="#fff" />}</View>
++      {viva ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 13 }}><Avatar perfil={rival} tamano={62} aro="#fff" /><View style={{ flex: 1 }}><Texto tipo="grande" color="#fff" numberOfLines={1}>{nombreDe(rival)}</Texto><Texto color="#ffffffb0">{{ estoy: 'Di que estás', juega: 'Se juega ahora', espera: 'Falta que lo diga tu rival', disputa: 'Va un juez', pronto: 'Está a punto de empezar' }[m.fase]}</Texto></View></View> : <Texto color="#ffffffc0">{m?.fase === 'fin' ? { gana: 'Has ganado tu mesa', pierde: 'Esta no ha podido ser', empate: 'Has empatado' }[m.como] : m?.fase === 'libre' ? 'Esta ronda la tienes libre: suma como ganada' : 'Te avisamos cuando salga la siguiente'}</Texto>}
++      <View style={{ height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff' }}><Texto tipo="fuerte" color="#0d1b2a">{viva ? 'Ir a tu mesa' : 'Ver cómo vas'}</Texto></View></Toque>
++    <Caja estilo={{ gap: 16 }}><View style={{ flexDirection: 'row' }}><Texto tipo="fuerte" estilo={{ flex: 1 }}>Tu camino</Texto>{e && <Texto tipo="fuerte" color="medio">{e.i + 1}.º · {recordDe(e)}</Texto>}</View><Camino d={d} yo={yo} /></Caja>
++    {ronda?.status === 'active' && M0.length > 0 && <Caja estilo={{ gap: 10 }}><View style={{ flexDirection: 'row' }}><Texto tipo="fuerte" estilo={{ flex: 1 }}>{hechas === M0.length ? 'Todas han acabado' : `Faltan ${M0.length - hechas} ${M0.length - hechas === 1 ? 'mesa' : 'mesas'}`}</Texto><Texto color="medio">{hechas}/{M0.length}</Texto></View><Tira pct={hechas / M0.length} /></Caja>}
++  </View>
++}
++export const Tira = ({ pct, color = VERDE }) => { const t = usarTema(); return <View style={{ height: 10, borderRadius: 5, backgroundColor: t.cajaAlta }}><View style={{ width: `${pct * 100}%`, height: 10, borderRadius: 5, backgroundColor: color }} /></View> }
++export function Camino({ d, yo }) {
++  const t = usarTema(); const C = [...caminoDe(d, yo), ...(d.T.top_cut_size ? [{ n: 'top', e: 'top' }] : [])], K = { gana: [VERDE, 'check', '+3'], empate: ['#5b7081', 'arrowLeftRight', '+1'], pierde: ['#d64550', 'x', '0'] }
++  return <View style={{ flexDirection: 'row' }}>{C.map((c, i) => { const k = K[c.e]; return <View key={c.n} style={{ flex: 1, alignItems: 'center', gap: 7 }}>{i > 0 && <View style={{ position: 'absolute', top: 16, right: '50%', width: '100%', height: 4, transform: [{ scaleX: 0.34 }], borderRadius: 2, backgroundColor: k ? VERDE : t.cajaAlta }} />}<View style={{ width: 36, height: 36, borderRadius: c.e === 'top' ? 13 : 18, alignItems: 'center', justifyContent: 'center', backgroundColor: k ? k[0] : c.e === 'ahora' ? '#9d7bf5' : t.cajaAlta, borderWidth: c.e === 'ahora' ? 3 : 0, borderColor: '#fff' }}>{c.e === 'top' ? <Icono nombre="trophy" tamano={18} color={ORO} /> : k ? <Icono nombre={k[1]} tamano={18} color="#fff" /> : <Texto tipo="fuerte" color={c.e === 'ahora' ? '#120a26' : 'medio'}>{c.n}</Texto>}</View><Texto tipo="nota" color="medio">{c.e === 'top' ? `Top ${d.T.top_cut_size}` : k ? k[2] : c.e === 'ahora' ? 'Ahora' : ' '}</Texto></View> })}</View>
++}
++function Mesas({ x }) {
++  const { d, de, yo, width, ronda, navigation, slug } = x; const [cual, setCual] = useState(null); const [filtro, setFiltro] = useState('')
++  const r = d.R.find((y) => y.id === cual) || ronda || d.R.at(-1), w = anchoDe(width, 2, 12), T = d.P.filter((m) => m.round_id === r.id).sort((a, b) => a.table_number - b.table_number), L = T.filter((m) => !filtro || (estadoDeMesa(d, r, m) === 'fin') === (filtro === 'fin'))
++  return <View style={{ paddingTop: 6 }}><FilaDeFiltros>{[...d.R].reverse().map((y) => <Ficha key={y.id} texto={nombreDeRonda(d, y)} puesta={y.id === r.id} onPress={() => setCual(y.id)} />)}</FilaDeFiltros>{r.status === 'active' && T.length > 4 && <FilaDeFiltros estilo={{ paddingTop: 0 }}>{[['', 'Todas'], ['va', 'Jugando'], ['fin', 'Terminadas']].map(([k, n]) => <Ficha key={k} texto={n} puesta={filtro === k} onPress={() => setFiltro(k)} />)}</FilaDeFiltros>}
++    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingHorizontal: M }}>{L.map((m) => <Mesa key={m.id} d={d} r={r} m={m} de={de} yo={yo} ancho={w} onPress={[m.player_a_id, m.player_b_id].includes(yo) && r === ronda ? () => navigation.navigate('TuMesa', { slug }) : undefined} />)}</View></View>
++}
++function Tabla({ x }) {
++  const { tabla, de, mov, yo, d, navigation } = x; const t = usarTema(); const corte = d.T.top_cut_size && !d.R.some((r) => r.phase === 'top_cut') ? d.T.top_cut_size : 0
++  return <View style={{ paddingTop: 8 }}>{tabla.map((e, i) => { const p = de.get(e.playerId), n = mov.get(e.playerId) || 0, mio = e.playerId === yo; return <View key={e.playerId}>{corte > 0 && i === corte && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: M, marginVertical: 4 }}><View style={{ flex: 1, height: 2, backgroundColor: ORO }} /><Texto tipo="nota" color="ambar" estilo={{ fontFamily: 'Inter_700Bold' }}>Pasan {corte}</Texto><View style={{ flex: 1, height: 2, backgroundColor: ORO }} /></View>}
++    <Toque hunde={0.985} onPress={() => irA(navigation, p)} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 9, height: 62, marginHorizontal: 8, paddingHorizontal: 8, borderRadius: 18, backgroundColor: mio ? '#9d7bf53a' : 'transparent' }}><View style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: [ORO, '#c3ced6', '#c98a55'][i] || t.caja }}><Texto tipo="fuerte" color={i < 3 ? '#1a1204' : 'medio'}>{i + 1}</Texto></View><Texto tipo="nota" color={n > 0 ? 'bien' : n < 0 ? 'mal' : 'tenue'} estilo={{ width: 24, fontFamily: 'Inter_700Bold' }}>{n > 0 ? `▲${n}` : n < 0 ? `▼${-n}` : ''}</Texto><Avatar perfil={p} tamano={40} /><Texto tipo="fuerte" numberOfLines={1} estilo={{ flex: 1 }}>{mio ? 'Tú' : nombreDe(p)}</Texto><Texto tipo="chico" color="medio">{recordDe(e)}</Texto><Texto tipo="titulo" estilo={{ width: 30, textAlign: 'right' }}>{e.matchPoints}</Texto></Toque></View> })}</View>
++}
++// El cuadro, de la final hacia atrás.
++function Cuadro({ x }) {
++  const { d, de, yo } = x; const t = usarTema(); const C = d.R.filter((r) => r.phase === 'top_cut').reverse()
++  const cruce = (m, oro) => { const g = ganaDe(d, m); return <View key={m.id} style={{ borderRadius: 20, overflow: 'hidden', backgroundColor: t.caja, borderWidth: 2, borderColor: oro ? ORO : 'transparent' }}>{[[m.player_a_id, 'a'], [m.player_b_id, 'b']].map(([id, k], i) => <View key={k} style={{ height: 56, flexDirection: 'row', alignItems: 'center', gap: 9, paddingHorizontal: 11, borderTopWidth: i ? 1 : 0, borderColor: t.raya, opacity: g && g !== k ? 0.45 : 1, backgroundColor: g === k ? `${VERDE}30` : 'transparent' }}>{id ? <Avatar perfil={de.get(id)} tamano={34} /> : <View style={{ width: 34, height: 34, borderRadius: 17, borderWidth: 2, borderStyle: 'dashed', borderColor: t.raya }} />}<Texto tipo="fuerte" numberOfLines={1} estilo={{ flex: 1 }}>{id ? (id === yo ? 'Tú' : nombreDe(de.get(id))) : 'Pasa solo'}</Texto>{g === k && <Icono nombre="check" tamano={19} color="bien" />}</View>)}</View> }
++  const final = d.P.filter((m) => m.round_id === C[0]?.id)
++  return <View style={{ paddingTop: 18, gap: 18 }}>{final.length > 1 && <View style={{ alignItems: 'center', gap: 4 }}><Icono nombre="trophy" tamano={54} color={ORO} /><Texto color="medio">La final, por decidir</Texto></View>}{C.map((r) => { const M0 = d.P.filter((m) => m.round_id === r.id).sort((a, b) => a.bracket_position - b.bracket_position), una = M0.length === 1; return <View key={r.id} style={{ gap: 10 }}>{una && <View style={{ alignItems: 'center' }}><Icono nombre="trophy" tamano={54} color={ORO} /></View>}<View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 10 }}><Texto tipo="titulo">{nombreDeRonda(d, r)}</Texto>{r.status === 'active' && <Texto tipo="nota" color="#9d7bf5">Se juega ahora</Texto>}</View><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingHorizontal: una ? 50 : M }}>{M0.map((m) => <View key={m.id} style={{ width: una ? '100%' : '48%' }}>{cruce(m, una)}</View>)}</View></View> })}</View>
++}
++function Info({ T, activos }) {
++  const t = usarTema()
++  const D = [[T.modalidad === 'presencial' ? 'mapPin' : 'globe', T.modalidad === 'presencial' ? T.lugar || 'En persona' : 'Online', 'dónde', '#34b67f'], ['layers', T.format === 'league' ? 'Liga' : 'Suizo', T.top_cut_size ? `con top ${T.top_cut_size}` : 'sin final', '#7cbae4'], ['users', T.max_players ? `${activos.length || T.max_players}` : `${activos.length}`, T.max_players ? `de ${T.max_players} plazas` : 'jugadores', '#f16da4'], ['cruce', `${T.swiss_rounds}`, 'rondas', '#9d7bf5'], ['clock', `${T.round_time_minutes} min`, T.swiss_bo === 3 ? 'al mejor de tres' : 'a una', '#f0a940'], ...(T.precio_entrada > 0 ? [['coins', `${Number(T.precio_entrada).toLocaleString('es-ES')} €`, 'la entrada', '#e4b44a']] : [])]
++  return <View style={{ padding: M, gap: 18 }}><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>{D.map(([i, v, n, c]) => <View key={n} style={{ width: '48%', flexGrow: 1, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 22, backgroundColor: t.caja }}><Icono nombre={i} tamano={26} color={c} /><View style={{ flex: 1 }}><Texto tipo="fuerte" numberOfLines={1}>{v}</Texto><Texto tipo="nota" color="medio">{n}</Texto></View></View>)}</View>{T.direccion && <View style={{ flexDirection: 'row', gap: 10 }}><Icono nombre="mapPin" tamano={20} color="medio" /><Texto estilo={{ flex: 1 }}>{T.direccion}</Texto></View>}{!!T.description && <Html html={/</.test(T.description) ? T.description : `<p>${T.description}</p>`} margen={0} />}</View>
++}
+ // Su cartel, entero sobre él mismo difuminado, con el nombre y el día.
+-function Cartel({ T, nombre, cuando, width }) {
+-  const t = usarTema(); const a = usarAcento('Jugar'); const quedan = cuando && Math.ceil((cuando - Date.now()) / 864e5)
++function Cartel({ T, nombre }) {
++  const cuando = T && new Date(T.start_at)
++  const t = usarTema(); const a = usarAcento('Jugar'); const dia = (x) => new Date(x).setHours(0, 0, 0, 0), quedan = cuando ? Math.round((dia(cuando) - dia(Date.now())) / 864e5) : null, cerca = quedan === 0 ? 'Hoy' : quedan === 1 ? 'Mañana' : quedan > 1 ? `Faltan ${quedan} días` : null
+   return <View style={{ marginHorizontal: M, borderRadius: 28, overflow: 'hidden', backgroundColor: t.caja }}>
+     <View style={{ height: 172, overflow: 'hidden' }}>{T?.banner_url ? <><Image source={T.banner_url} blurRadius={26} style={{ position: 'absolute', left: -40, right: -40, top: -40, bottom: -40, opacity: 0.8 }} contentFit="cover" /><Image source={T.banner_url} style={{ position: 'absolute', left: 14, right: 14, top: 12, bottom: 30 }} contentFit="contain" cachePolicy="memory-disk" /></> : T && <FondoDeTorneo x={T} alto={172} />}<LinearGradient colors={[`${t.caja}00`, t.caja]} locations={[0.6, 1]} style={{ position: 'absolute', inset: 0 }} /></View>
+-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, paddingTop: 0 }}><View style={{ width: 62, height: 68, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff' }}><Texto tipo="nota" color="#6d3fe0" estilo={{ fontFamily: 'Inter_700Bold' }}>{cuando?.toLocaleDateString('es-ES', { month: 'short' }).toUpperCase()}</Texto><Texto tipo="grande" color="#0d1b2a">{cuando?.getDate()}</Texto></View><View style={{ flex: 1, gap: 4 }}><Texto tipo="grande" estilo={{ fontSize: 23, lineHeight: 28 }}>{nombre}</Texto><Texto tipo="chico" color={quedan > 0 ? a.color : 'medio'}>{quedan > 0 ? `Faltan ${quedan} días` : cuando?.toLocaleDateString('es-ES', { weekday: 'long' })}{` · ${cuando?.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}`}</Texto></View></View>
++    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, paddingTop: 0 }}><View style={{ width: 62, height: 68, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff' }}><Texto tipo="nota" color="#6d3fe0" estilo={{ fontFamily: 'Inter_700Bold' }}>{cuando?.toLocaleDateString('es-ES', { month: 'short' }).toUpperCase()}</Texto><Texto tipo="grande" color="#0d1b2a">{cuando?.getDate()}</Texto></View><View style={{ flex: 1, gap: 4 }}><Texto tipo="grande" estilo={{ fontSize: 23, lineHeight: 28 }}>{nombre}</Texto><Texto tipo="chico" color={cerca ? a.color : 'medio'}>{cerca ? cerca : cuando?.toLocaleDateString('es-ES', { weekday: 'long' })}{` · ${cuando?.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}`}</Texto></View></View>
+   </View>
+ }
+ function Podio({ ids, de, navigation }) {
+diff --git a/app-movil/src/pantallas/TorneoJuez.js b/app-movil/src/pantallas/TorneoJuez.js
+new file mode 100644
+index 00000000..cd56be69
+--- /dev/null
++++ b/app-movil/src/pantallas/TorneoJuez.js
+@@ -0,0 +1,135 @@
++// Llevar un torneo desde el móvil: la consola con el botón que toca, el mapa de mesas, resolver una
++// tocando quién ganó, la puerta con la cámara y la pantalla para la tele.
++import { useEffect, useLayoutEffect, useRef, useState } from 'react'
++import { Alert, ScrollView, TextInput, View, useWindowDimensions } from 'react-native'
++import Animated, { FadeInDown, LinearTransition } from 'react-native-reanimated'
++import { LinearGradient } from 'expo-linear-gradient'
++import { CameraView, useCameraPermissions } from 'expo-camera'
++import { useKeepAwake } from 'expo-keep-awake'
++import { useQuery } from '@tanstack/react-query'
++import { useSafeAreaInsets } from 'react-native-safe-area-context'
++import { LETRA, M, Seccion, usarTema } from '../base/tema'
++import { usarYo } from '../base/sesion'
++import { supabase } from '../base/supabase'
++import { lanzar } from '../base/datos'
++import { avisar } from '../base/avisar'
++import { Texto } from '../piezas/Texto'
++import { Toque, vibrar } from '../piezas/Toque'
++import { Icono } from '../piezas/Icono'
++import { Hoja } from '../piezas/Hoja'
++import { FilaDeFiltros } from '../piezas/Desplegable'
++import { Avatar, Boton, Fallo, Ficha, Siluetas, Vacio, nombreDe } from '../piezas/base'
++import { Cifras, anchoDe } from '../piezas/bloques'
++import { AMBAR, Anillo, Caja, Chapa, Mesa, RelojTexto, VERDE, usarReloj, mmss } from '../piezas/torneo'
++import { Conversa } from './TorneoJugar'
++import { atender, avisarATodos, cambiarEstado, cerrarLlamada, cerrarRonda, conPuerta, darEntrada, deshacerRonda, emparejarRonda, empezarRonda, quitarEntrada, resolverMesa, sentarAMano, seQuedanFuera, seguirConLaFinal, usarTorneo } from '../datos/torneo'
++import { estadoDeMesa, ganaDe, nombreDeRonda, outcomeDe, pasoDeQuienLleva, recordDe, rondaViva } from '../datos/torneo-reglas'
++import { leerEntrada } from '../../../js/torneos/puerta-puro.js'
++
++const MOTIVO = { ausente: ['No aparece', 'user', '#7cbae4'], desconexion: ['Se ha cortado', 'zap', AMBAR], resultado: ['No coinciden', 'cruce', '#e5484d'], reglas: ['Una regla', 'bookOpen', '#34b67f'], otro: ['Te llaman', 'flag', '#f16da4'] }
++const cabecera = (navigation, title) => useLayoutEffect(() => navigation.setOptions({ title, headerStyle: { backgroundColor: '#3b2a08' }, headerTintColor: '#fff', headerTitleStyle: { fontFamily: LETRA.tituloMedio, color: '#fff' } }), [title])
++const HaceCuanto = ({ de }) => { const q = usarReloj(de); return <Texto tipo="chico" color="medio">hace {mmss(q)}</Texto> }
++const preguntar = (titulo, texto, si, f, malo) => Alert.alert(titulo, texto, [{ text: 'No', style: 'cancel' }, { text: si, style: malo ? 'destructive' : 'default', onPress: f }])
++function usarMando(slug) { const x = usarTorneo(slug); const [va, setVa] = useState(false); const hacer = async (f, bien) => { setVa(true); try { const r = await f(); vibrar('bien'); if (bien) avisar(typeof bien === 'function' ? bien(r) : bien, 'bien'); return r ?? true } catch (e) { vibrar('mal'); avisar(e.message || 'No se ha podido', 'error') } finally { setVa(false) } }; return { x, va, hacer } }
++const Espera = ({ x }) => (x.isError && !x.d ? <Fallo reintentar={x.refetch} /> : x.nohay ? <Vacio icono="trophy" titulo="Este torneo ya no está" /> : !x.d ? <Siluetas n={5} alto={90} /> : <Vacio icono="lock" titulo="Solo para quien lo lleva" />)
++
++export function Consola({ route, navigation }) {
++  useKeepAwake()
++  const { slug } = route.params; const { x, va, hacer } = usarMando(slug); const { d, de } = x; const yo = usarYo(); const t = usarTema(); const [hoja, setHoja] = useState(null); const [texto, setTexto] = useState('')
++  cabecera(navigation, d ? (x.lleva ? 'Llevar el torneo' : 'Modo juez') : ' ')
++  if (!d || !x.arbitra) return <Espera x={x} />
++  const { T } = d, r = rondaViva(d), M0 = r ? d.P.filter((m) => m.round_id === r.id && m.player_b_id) : [], fin = M0.filter((m) => estadoDeMesa(d, r, m) === 'fin').length, p = pasoDeQuienLleva(d)
++  const raras = M0.filter((m) => m.status === 'disputed' && !d.C.some((c) => c.match_id === m.id))
++  const dar = () => {
++    if (p.que === 'abrir') return hacer(() => cambiarEstado(T, 'registration_open'), 'Inscripciones abiertas')
++    if (p.que === 'emparejar') {
++      const ir = () => hacer(() => emparejarRonda(d), (s) => (s.sueltos?.length ? `Quedan ${s.sueltos.length} por sentar a mano` : s.repetidos?.length ? 'Hecho: alguna mesa repite cruce' : 'Mesas listas')), fuera = seQuedanFuera(d)
++      return fuera.length ? preguntar(`${fuera.length} se ${fuera.length === 1 ? 'queda' : 'quedan'} fuera`, `${conPuerta(T) ? 'No han entrado por la puerta' : 'Les falta la lista o decir que vienen'}: ${fuera.slice(0, 6).map((i) => nombreDe(de.get(i.user_id))).join(', ')}${fuera.length > 6 ? '…' : ''}`, 'Emparejar', ir) : ir()
++    }
++    if (p.que === 'empezar') return hacer(() => empezarRonda(d, r), 'En marcha')
++    if (p.que === 'cerrar') return preguntar(p.texto === 'Terminar el torneo' ? '¿Terminar el torneo?' : `¿Cerrar ${nombreDeRonda(d, r).toLowerCase()}?`, p.texto === 'Terminar el torneo' ? 'Se sella el podio y se reparte la XP.' : 'Los resultados quedan fijos.', p.texto, () => hacer(() => cerrarRonda(d, r), (y) => ({ fin: '¡Torneo terminado!', top: 'La final ya tiene cruces', ronda: 'Ronda cerrada' }[y])))
++    if (p.que === 'seguir') return hacer(() => seguirConLaFinal(d))
++    if (p.que === 'aMano') return setHoja('mano')
++  }
++  const botones = [['layoutGrid', 'Mesas', '#9d7bf5', () => navigation.navigate('MesasDeJuez', { slug }), d.R.length], ['scan', 'Puerta', '#34b67f', () => navigation.navigate('Puerta', { slug }), T.modalidad === 'presencial'], ['image', 'Pantalla', '#7cbae4', () => navigation.navigate('Tele', { slug }), true], ['bell', 'Avisar', '#f16da4', () => setHoja('avisar'), x.lleva]].filter((b) => b[4])
++  return <Seccion value="Jugar"><ScrollView contentContainerStyle={{ gap: 14, paddingVertical: 14, paddingBottom: 50 }}>
++    <Caja estilo={{ gap: 16 }}>{r ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 18 }}><Anillo tam={128} pct={M0.length ? fin / M0.length : 0} color={VERDE} fondo={t.cajaAlta} grueso={13}><Texto tipo="grande">{fin}/{M0.length}</Texto><Texto tipo="nota" color="medio">mesas</Texto></Anillo><View style={{ flex: 1, gap: 4 }}><Texto tipo="chico" color="medio">{r.phase === 'top_cut' ? nombreDeRonda(d, r) : `Ronda ${r.round_number} de ${T.swiss_rounds}`}</Texto>{r.status === 'active' ? (r.ends_at ? <RelojTexto ronda={r} tipo="cifra" /> : <Texto tipo="grande">En juego</Texto>) : <Texto tipo="grande">Lista</Texto>}<View style={{ flexDirection: 'row', gap: 4, marginTop: 6 }}>{Array.from({ length: Math.max(T.swiss_rounds, d.R.filter((y) => y.phase === 'swiss').length) }, (_, i) => { const y = d.R[i]; return <View key={i} style={{ flex: 1, height: 7, borderRadius: 4, backgroundColor: y?.status === 'finished' ? VERDE : y ? AMBAR : t.cajaAlta }} /> })}</View></View></View>
++      : <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}><Icono nombre="users" tamano={40} color={AMBAR} /><View style={{ flex: 1 }}><Texto tipo="grande">{x.activos.length}{T.max_players ? ` de ${T.max_players}` : ''}</Texto><Texto color="medio">{d.R.length ? 'siguen dentro' : 'apuntados'}</Texto></View></View>}
++      {x.lleva && p.texto && <><Boton texto={va ? 'Un momento…' : p.texto} icono={p.que === 'empezar' ? 'play' : p.que === 'emparejar' ? 'cruce' : p.que === 'cerrar' ? 'check' : null} desactivado={va || !p.que || Boolean(p.falta)} color={AMBAR} tinta="#2a1a04" onPress={dar} />{p.falta && <Texto tipo="chico" color="medio" centro>{p.falta}</Texto>}</>}</Caja>
++    {(d.C.length > 0 || raras.length > 0) && <><View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: M }}><Texto tipo="titulo" estilo={{ flex: 1 }}>Te esperan</Texto><View style={{ minWidth: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: '#e5484d' }}><Texto tipo="fuerte" color="#fff">{d.C.length + raras.length}</Texto></View></View>
++      {[...d.C.map((c) => ({ c, m: d.P.find((m) => m.id === c.match_id), k: c.motivo || 'otro', desde: c.created_at })), ...raras.map((m) => ({ m, k: 'resultado' }))].filter((y) => y.m).map(({ c, m, k, desde }) => { const [n, i, col] = MOTIVO[k] || MOTIVO.otro, mio = c?.assigned_judge_id === yo; return <Animated.View key={c?.id || m.id} entering={FadeInDown} layout={LinearTransition}><Caja estilo={{ flexDirection: 'row', alignItems: 'center', gap: 13, padding: 12 }}><View style={{ width: 58, height: 58, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: `${col}2b` }}><Icono nombre={i} tamano={28} color={col} /></View><View style={{ flex: 1, gap: 5 }}><Texto tipo="fuerte">Mesa {m.table_number} · {n}</Texto><View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}><Avatar perfil={de.get(m.player_a_id)} tamano={24} /><Avatar perfil={de.get(m.player_b_id)} tamano={24} />{c?.assigned_judge_id && !mio ? <Texto tipo="chico" color="medio" numberOfLines={1}>va {nombreDe(de.get(c.assigned_judge_id))}</Texto> : desde ? <HaceCuanto de={desde} /> : null}</View>{!!c?.detalle && <Texto tipo="chico" color="medio" numberOfLines={2}>{c.detalle}</Texto>}</View><Boton texto={mio || !c ? 'Abrir' : 'Voy'} color={AMBAR} tinta="#2a1a04" onPress={async () => { if (c && !c.assigned_judge_id) await hacer(() => atender(T, c, yo)); navigation.navigate('ResolverMesa', { slug, mesa: m.id }) }} estilo={{ minHeight: 46, paddingHorizontal: 18 }} /></Caja></Animated.View> })}</>}
++    <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: M }}>{botones.map(([i, n, c, f]) => <Toque key={n} vibra="toque" onPress={f} estilo={{ flex: 1, height: 86, borderRadius: 22, alignItems: 'center', justifyContent: 'center', gap: 7, backgroundColor: t.caja }}><Icono nombre={i} tamano={27} color={c} /><Texto tipo="nota">{n}</Texto></Toque>)}</View>
++    {x.lleva && d.R.length > 0 && T.format !== 'league' && <Boton suave texto={`Deshacer ${nombreDeRonda(d, d.R.at(-1)).toLowerCase()}`} icono="refreshCw" desactivado={va} onPress={() => { const u = d.R.at(-1), n = d.P.filter((m) => m.round_id === u.id && estadoDeMesa(d, u, m) === 'fin' && m.player_b_id).length; preguntar('¿Deshacer la última ronda?', n ? `Se borran sus mesas y ${n} ${n === 1 ? 'resultado' : 'resultados'}. No se puede recuperar.` : 'Se borran sus mesas y podrás volver a emparejar.', 'Deshacer', () => hacer(() => deshacerRonda(d, u), 'Deshecha'), true) }} estilo={{ marginHorizontal: M }} />}
++  </ScrollView>
++    <Hoja abierta={hoja === 'avisar'} alCerrar={() => setHoja(null)} titulo="Avisar a todos" pie={<Boton texto="Mandar" icono="send" desactivado={!texto.trim() || va} onPress={async () => { if (await hacer(() => avisarATodos(T, texto.trim()), 'Avisados')) { setTexto(''); setHoja(null) } }} />}><TextInput autoFocus multiline value={texto} onChangeText={setTexto} maxLength={400} placeholder="Empezamos en diez minutos" placeholderTextColor={t.medio} style={{ marginHorizontal: M, minHeight: 110, borderRadius: 20, padding: 16, fontSize: 17, textAlignVertical: 'top', fontFamily: LETRA.normal, color: t.texto, backgroundColor: t.caja }} /></Hoja>
++    {p.que === 'aMano' && <SentarAMano abierta={hoja === 'mano'} cerrar={() => setHoja(null)} sueltos={p.sueltos} de={de} sentar={(a, b) => hacer(() => sentarAMano(d, r, a, b))} />}
++  </Seccion>
++}
++function SentarAMano({ abierta, cerrar, sueltos, de, sentar }) {
++  const t = usarTema(); const { width } = useWindowDimensions(); const w = anchoDe(width, 3); const [P, setP] = useState([])
++  const toca = (id) => { vibrar(); setP((L) => (L.includes(id) ? L.filter((y) => y !== id) : [...L, id].slice(-2))) }
++  return <Hoja abierta={abierta} alCerrar={cerrar} titulo="Toca a dos para sentarlos" pie={<Boton texto={P.length === 2 ? 'Sentarlos juntos' : P.length === 1 ? 'Dejarle libre esta ronda' : 'Elige'} desactivado={!P.length || (P.length === 1 && sueltos.length > 1)} color={AMBAR} tinta="#2a1a04" onPress={async () => { await sentar(P[0], P[1]); setP([]); if (sueltos.length <= 2) cerrar() }} />}><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingHorizontal: M }}>{sueltos.map((id) => <Toque key={id} onPress={() => toca(id)} estilo={{ width: w, alignItems: 'center', gap: 8, paddingVertical: 14, borderRadius: 22, backgroundColor: t.caja, borderWidth: 2.5, borderColor: P.includes(id) ? AMBAR : 'transparent' }}><Avatar perfil={de.get(id)} tamano={56} /><Texto tipo="chico" numberOfLines={1}>{nombreDe(de.get(id))}</Texto></Toque>)}</View></Hoja>
++}
++export function MesasDeJuez({ route, navigation }) {
++  const { slug } = route.params; const { x } = usarMando(slug); const { d, de } = x; const { width } = useWindowDimensions(); const w = anchoDe(width, 2, 12); const [f, setF] = useState('')
++  cabecera(navigation, d ? `Mesas · ${nombreDeRonda(d, x.ronda || x.ultima)}` : ' ')
++  if (!d || !x.arbitra) return <Espera x={x} />
++  const r = x.ronda || x.ultima; if (!r) return <Vacio icono="layoutGrid" titulo="Aún no hay mesas" />
++  const T = d.P.filter((m) => m.round_id === r.id).sort((a, b) => a.table_number - b.table_number), llama = new Map(d.C.map((c) => [c.match_id, (MOTIVO[c.motivo] || MOTIVO.otro)[0]])), e = (m) => estadoDeMesa(d, r, m), te = (m) => llama.has(m.id) || e(m) === 'raro'
++  const F = [['', 'Todas', () => true], ['te', 'Te necesitan', te], ['va', 'Jugando', (m) => !['fin', 'raro'].includes(e(m))], ['fin', 'Terminadas', (m) => e(m) === 'fin']], [, , vale] = F.find((y) => y[0] === f)
++  return <Seccion value="Jugar"><ScrollView contentContainerStyle={{ paddingBottom: 40 }}><FilaDeFiltros>{F.map(([k, n, v]) => <Ficha key={k} texto={n} n={T.filter(v).length} puesta={f === k} onPress={() => setF(k)} />)}</FilaDeFiltros><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingHorizontal: M }}>{T.filter(vale).map((m) => <Mesa key={m.id} d={d} r={r} m={m} de={de} ancho={w} aviso={llama.get(m.id)} onPress={m.player_b_id ? () => navigation.navigate('ResolverMesa', { slug, mesa: m.id }) : undefined} />)}</View></ScrollView></Seccion>
++}
++export function ResolverMesa({ route, navigation }) {
++  const { slug, mesa } = route.params; const { x, va, hacer } = usarMando(slug); const { d, de, puesto } = x; const yo = usarYo(); const t = usarTema(); const { width } = useWindowDimensions(); const w = anchoDe(width, 2, 12); const [g, setG] = useState(null)
++  const m = d?.P.find((y) => y.id === mesa); cabecera(navigation, m ? `Mesa ${m.table_number}` : ' ')
++  if (!d || !x.arbitra || !m) return <Espera x={x} />
++  const r = d.R.find((y) => y.id === m.round_id), c = d.C.find((y) => y.match_id === m.id), e = estadoDeMesa(d, r, m), hecha = e === 'fin', top = r.phase === 'top_cut', ya = hecha ? outcomeDe(d, m) : null, rep = d.Rep.filter((y) => y.match_id === m.id), dice = (u) => { const y = rep.filter((z) => z.reporter_id === u).at(-1); return y ? { win: 'Dice que gana', loss: 'Dice que pierde', draw: 'Dice empate' }[y.result] : 'No ha dicho nada' }
++  const puede = r.status === 'active' ? !hecha || x.lleva : x.lleva, NOMBRE = { a_wins: `Gana ${nombreDe(de.get(m.player_a_id))}`, b_wins: `Gana ${nombreDe(de.get(m.player_b_id))}`, draw: 'Empate', forfeit_both: 'Pierden los dos' }
++  const dos = rep.length > 1 && m.status === 'disputed' && rep.every((y) => y.result === 'win')
++  const cierra = async () => { if (await hacer(async () => { await resolverMesa(d, m, g, x.lleva, yo); if (c) await cerrarLlamada(d.T, c, yo) }, 'Mesa resuelta')) navigation.goBack() }
++  const cara = (k, id) => { const si = g === k || (!g && ya && ganaDe(d, m) === k[0]); return <Toque key={k} disabled={!puede} vibra="toque" onPress={() => setG(k)} accessibilityState={{ selected: si }} estilo={{ width: w, height: 226, borderRadius: 28, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', gap: 8, borderWidth: 4, borderColor: si ? VERDE : 'transparent' }}><LinearGradient colors={k === 'a_wins' ? ['#4c2a9e', '#1d1140'] : ['#7c2338', '#3a101b']} style={{ position: 'absolute', inset: 0 }} /><Avatar perfil={de.get(id)} tamano={92} aro="#fff" /><Texto tipo="titulo" color="#fff" numberOfLines={1}>{nombreDe(de.get(id))}</Texto><Texto tipo="chico" color="rgba(255,255,255,.7)">{recordDe(puesto.get(id))}</Texto><Texto tipo="nota" color="rgba(255,255,255,.8)">{dice(id)}</Texto>{si && <View style={{ position: 'absolute', top: 10, right: 10, width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: VERDE }}><Icono nombre="check" tamano={21} color="#fff" /></View>}</Toque> }
++  return <Seccion value="Jugar"><ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 14, paddingVertical: 16, paddingBottom: 50 }}>
++    {(dos || c || m.status === 'disputed') && <Caja estilo={{ flexDirection: 'row', alignItems: 'center', gap: 13, backgroundColor: '#e5484d26' }}><Icono nombre="alertTriangle" tamano={28} color="#e5484d" /><View style={{ flex: 1 }}><Texto tipo="fuerte">{dos ? 'Los dos dicen que han ganado' : c ? (MOTIVO[c.motivo] || MOTIVO.otro)[0] : 'No coinciden'}</Texto>{c?.detalle ? <Texto tipo="chico" color="medio">{c.detalle}</Texto> : c ? <HaceCuanto de={c.created_at} /> : null}</View></Caja>}
++    <Texto tipo="titulo" centro>{hecha && !g ? `Ya está: ${NOMBRE[ya] || 'por no presentarse'}` : '¿Quién ha ganado?'}</Texto>
++    <View style={{ flexDirection: 'row', gap: 12, paddingHorizontal: M }}>{cara('a_wins', m.player_a_id)}{cara('b_wins', m.player_b_id)}</View>
++    <View style={{ flexDirection: 'row', gap: 12, paddingHorizontal: M }}>{[['draw', 'Empate', 'arrowLeftRight', !top], ['forfeit_both', 'Pierden los dos', 'x', true]].filter((y) => y[3]).map(([k, n, i]) => <Toque key={k} disabled={!puede} vibra="toque" onPress={() => setG(k)} estilo={{ flex: 1, height: 62, borderRadius: 22, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9, backgroundColor: t.caja, borderWidth: 3, borderColor: g === k ? VERDE : 'transparent' }}><Icono nombre={i} tamano={20} color="medio" /><Texto tipo="fuerte">{n}</Texto></Toque>)}</View>
++    {g && <Boton texto={va ? 'Un momento…' : NOMBRE[g]} icono="check" color={VERDE} tinta="#fff" desactivado={va} onPress={cierra} estilo={{ marginHorizontal: M }} />}
++    {c && !g && <Boton suave texto="Ya está, sin tocar el resultado" desactivado={va} onPress={async () => { if (await hacer(() => cerrarLlamada(d.T, c, yo), 'Resuelto')) navigation.goBack() }} estilo={{ marginHorizontal: M }} />}
++    {d.T.modalidad !== 'presencial' && <Caja estilo={{ gap: 12, paddingHorizontal: 0 }}><Texto tipo="fuerte" estilo={{ paddingHorizontal: 16 }}>El chat de la mesa</Texto><Conversa m={m} de={de} yo={yo} alto={210} /></Caja>}
++  </ScrollView></Seccion>
++}
++// La puerta: apuntas al QR de cada uno y entra. Quien no lo trae, por su nombre.
++export function Puerta({ route, navigation }) {
++  useKeepAwake()
++  const { slug } = route.params; const { x, hacer } = usarMando(slug); const { d, de } = x; const t = usarTema(); const [permiso, pedir] = useCameraPermissions(); const [b, setB] = useState(''); const [ult, setUlt] = useState(null); const en = useRef({ t: 0, x: '' })
++  cabecera(navigation, 'La puerta')
++  const busca = useQuery({ queryKey: ['puerta-busca', b.trim()], enabled: b.trim().length > 1, queryFn: async () => lanzar(await supabase.from('user_profiles').select('id, username, display_name, avatar_url').ilike('username', `${b.trim().replace(/[%_]/g, '')}%`).limit(6)) })
++  if (!d || !x.arbitra) return <Espera x={x} />
++  const V = d.I.filter((i) => ['active', 'waitlisted'].includes(i.status)), dentro = V.filter((i) => i.entrada_at), abierta = ['registration_open', 'registration_closed'].includes(d.T.status)
++  const entra = async (id, p) => { const r = await hacer(() => darEntrada(d.T, id)); if (r) { const q = p || de.get(id) || (await supabase.from('user_profiles').select('id, username, display_name, avatar_url').eq('id', id).maybeSingle()).data; setUlt({ p: q, ya: r === 'ya_estaba' }); setB('') } }
++  const lee = ({ data }) => { const y = en.current, h = Date.now(); if (h - y.t < 1500 || (data === y.x && h - y.t < 6000)) return; en.current = { t: h, x: data }; const e = leerEntrada(data, d.T.id); if (e.error) { vibrar('mal'); return avisar(e.error, 'error') } entra(e.usuario) }
++  const f = b.trim().toLowerCase(), F = [...V].filter((i) => !f || `${de.get(i.user_id)?.username} ${de.get(i.user_id)?.display_name}`.toLowerCase().includes(f)).sort((p, q) => Boolean(p.entrada_at) - Boolean(q.entrada_at))
++  return <Seccion value="Jugar"><ScrollView stickyHeaderIndices={[]} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 50 }}>
++    {abierta && <View style={{ height: 320, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', backgroundColor: '#05090d' }}>{permiso?.granted ? <CameraView style={{ position: 'absolute', inset: 0 }} facing="back" barcodeScannerSettings={{ barcodeTypes: ['qr'] }} onBarcodeScanned={lee} /> : <View style={{ alignItems: 'center', gap: 14 }}><Icono nombre="camera" tamano={44} color="#fff" /><Boton texto="Abrir la cámara" color={AMBAR} tinta="#2a1a04" onPress={pedir} /></View>}{permiso?.granted && <View pointerEvents="none" style={{ width: 210, height: 210, borderRadius: 34, borderWidth: 5, borderColor: 'rgba(255,255,255,.9)' }} />}</View>}
++    <View style={{ gap: 14, marginTop: abierta ? -34 : 14 }}>{ult && <Animated.View key={`${ult.p?.id}${en.current.t}`} entering={FadeInDown.springify().damping(15)}><Caja estilo={{ flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: ult.ya ? AMBAR : VERDE }}><Avatar perfil={ult.p} tamano={56} aro="#fff" /><Texto tipo="titulo" color={ult.ya ? '#2a1a04' : '#fff'} estilo={{ flex: 1 }}>{nombreDe(ult.p)} {ult.ya ? 'ya estaba' : 'está dentro'}</Texto><Icono nombre="checkCircle" tamano={34} color={ult.ya ? '#2a1a04' : '#fff'} /></Caja></Animated.View>}
++      <Cifras datos={[[dentro.length, 'dentro', 'check', VERDE], [V.length - dentro.length, 'faltan', 'clock', AMBAR], ...(d.T.max_players ? [[Math.max(0, d.T.max_players - V.filter((i) => i.status === 'active').length), 'plazas', 'users']] : [])]} />
++      <TextInput value={b} onChangeText={setB} autoCapitalize="none" autoCorrect={false} placeholder="Buscar por su nombre" placeholderTextColor={t.medio} style={{ marginHorizontal: M, height: 52, borderRadius: 26, paddingHorizontal: 20, fontSize: 16, fontFamily: LETRA.normal, color: t.texto, backgroundColor: t.caja }} />
++      <View style={{ gap: 8 }}>{F.map((i) => { const p = de.get(i.user_id); return <View key={i.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, paddingHorizontal: M }}><Avatar perfil={p} tamano={44} /><View style={{ flex: 1 }}><Texto tipo="fuerte" numberOfLines={1}>{nombreDe(p)}</Texto>{i.entrada_at ? <Texto tipo="nota" color="bien">Dentro, {new Date(i.entrada_at).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}</Texto> : i.status === 'waitlisted' ? <Texto tipo="nota" color="ambar">En la cola</Texto> : null}</View>{abierta && (i.entrada_at ? <Boton suave texto="Quitar" onPress={() => hacer(() => quitarEntrada(d.T, i.user_id))} estilo={{ minHeight: 42, paddingHorizontal: 15 }} /> : <Boton texto="Entra" color={VERDE} tinta="#fff" onPress={() => entra(i.user_id, p)} estilo={{ minHeight: 42, paddingHorizontal: 18 }} />)}</View> })}
++        {abierta && (busca.data || []).filter((p) => !d.I.some((i) => i.user_id === p.id)).map((p) => <View key={p.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, paddingHorizontal: M }}><Avatar perfil={p} tamano={44} /><View style={{ flex: 1 }}><Texto tipo="fuerte">{nombreDe(p)}</Texto><Texto tipo="nota" color="medio">Sin apuntar</Texto></View><Boton texto="Apuntar y entrar" color={VERDE} tinta="#fff" onPress={() => entra(p.id, p)} estilo={{ minHeight: 42, paddingHorizontal: 15 }} /></View>)}</View></View>
++  </ScrollView></Seccion>
++}
++// Para la tele o la tablet de la mesa: el reloj en grande y las mesas pasando solas.
++export function Tele({ route, navigation }) {
++  useKeepAwake()
++  const { slug } = route.params; const x = usarTorneo(slug); const { d, de, tabla } = x; const { width, height } = useWindowDimensions(); const s = useSafeAreaInsets(); const [i, setI] = useState(0); const r = x.ronda; const q = usarReloj(r?.status === 'active' ? r.ends_at : null)
++  useLayoutEffect(() => navigation.setOptions({ headerShown: false, orientation: 'all', statusBarHidden: true }), [])
++  useEffect(() => { const k = setInterval(() => setI((n) => n + 1), 9000); return () => clearInterval(k) }, [])
++  if (!d) return <Espera x={x} />
++  const ancha = width > height, L = r ? d.P.filter((m) => m.round_id === r.id).sort((a, b) => a.table_number - b.table_number) : [], cols = ancha ? 3 : 1, filas = Math.max(2, Math.floor((height - (ancha ? 170 : 300)) / 78)), por = cols * filas, pag = Math.max(1, Math.ceil((r ? L.length : tabla.length) / por)), k = (i % pag) * por, w = Math.floor((width - s.left - s.right - 48 - (cols - 1) * 14) / cols)
++  const color = q == null ? '#fff' : q <= 0 ? '#ff8080' : q < 3e5 ? AMBAR : '#fff'
++  return <Toque hunde={1} onPress={navigation.goBack} accessibilityLabel="Salir de la pantalla" estilo={{ flex: 1, padding: 24, paddingTop: s.top + 20, paddingLeft: s.left + 24, paddingRight: s.right + 24, gap: 18, backgroundColor: '#120a26' }}><LinearGradient colors={['#4c2a9e', '#120a26']} style={{ position: 'absolute', inset: 0 }} />
++    <View style={{ flexDirection: ancha ? 'row' : 'column', alignItems: ancha ? 'center' : 'flex-start' }}><View style={{ flex: ancha ? 1 : undefined }}><Texto tipo="grande" color="#fff" numberOfLines={1}>{d.T.name}</Texto><Texto tipo="titulo" color="#cfc3f3">{r ? nombreDeRonda(d, r) : d.T.status === 'finished' ? 'Terminado' : 'Clasificación'}{pag > 1 ? ` · ${(i % pag) + 1}/${pag}` : ''}</Texto></View><Texto tipo="cifra" color={color} estilo={{ fontSize: 96, lineHeight: 104, fontVariant: ['tabular-nums'] }}>{q == null ? '' : q <= 0 ? 'Tiempo' : mmss(q)}</Texto></View>
++    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14 }}>{r ? L.slice(k, k + por).map((m) => { const g = ganaDe(d, m); return <View key={m.id} style={{ width: w, height: 64, borderRadius: 20, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, backgroundColor: 'rgba(255,255,255,.1)' }}><View style={{ width: 44, height: 44, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: g || m.status === 'finished' ? VERDE : '#7b4fe0' }}><Texto tipo="titulo" color="#fff">{m.table_number}</Texto></View>{[[m.player_a_id, 'a'], [m.player_b_id, 'b']].map(([u, z]) => <Texto key={z} tipo="titulo" color={g && g !== z ? 'rgba(255,255,255,.4)' : '#fff'} numberOfLines={1} estilo={{ flex: 1 }}>{u ? nombreDe(de.get(u)) : 'Libre'}</Texto>)}</View> })
++      : tabla.slice(k, k + por).map((e, n) => <View key={e.playerId} style={{ width: w, height: 64, borderRadius: 20, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, backgroundColor: 'rgba(255,255,255,.1)' }}><Texto tipo="grande" color="#cfc3f3" estilo={{ width: 44 }}>{k + n + 1}</Texto><Avatar perfil={de.get(e.playerId)} tamano={42} /><Texto tipo="titulo" color="#fff" numberOfLines={1} estilo={{ flex: 1 }}>{nombreDe(de.get(e.playerId))}</Texto><Texto tipo="grande" color="#fff">{e.matchPoints}</Texto></View>)}</View>
++  </Toque>
++}
+diff --git a/app-movil/src/pantallas/TorneoJugar.js b/app-movil/src/pantallas/TorneoJugar.js
+new file mode 100644
+index 00000000..35e279ba
+--- /dev/null
++++ b/app-movil/src/pantallas/TorneoJugar.js
+@@ -0,0 +1,135 @@
++// Tu mesa a pantalla completa: sale contra quién juegas, el reloj, y al acabar dices cómo quedó con
++// un toque. La pantalla no se apaga mientras juegas.
++import { useEffect, useLayoutEffect, useRef, useState } from 'react'
++import { ScrollView, TextInput, View, useWindowDimensions } from 'react-native'
++import Animated, { FadeIn, FadeOut, SlideInDown, SlideInUp, ZoomIn } from 'react-native-reanimated'
++import { LinearGradient } from 'expo-linear-gradient'
++import * as Portapapeles from 'expo-clipboard'
++import * as Brillo from 'expo-brightness'
++import { useKeepAwake } from 'expo-keep-awake'
++import Svg, { Line, Path, Rect } from 'react-native-svg'
++import { useSafeAreaInsets } from 'react-native-safe-area-context'
++import { useQuery, useQueryClient } from '@tanstack/react-query'
++import { LETRA, M, Seccion, usarTema } from '../base/tema'
++import { usarYo } from '../base/sesion'
++import { supabase } from '../base/supabase'
++import { lanzar } from '../base/datos'
++import { avisar } from '../base/avisar'
++import { guardarPreferencia, leerPreferencia } from '../base/preferencias'
++import { Texto } from '../piezas/Texto'
++import { Toque, vibrar } from '../piezas/Toque'
++import { Icono } from '../piezas/Icono'
++import { Hoja } from '../piezas/Hoja'
++import { Avatar, Boton, Fallo, Siluetas, Vacio, nombreDe } from '../piezas/base'
++import { anchoDe } from '../piezas/bloques'
++import { AMBAR, Anillo, Caja, Chapa, ORO, RelojGrande, VERDE, mmss, usarReloj } from '../piezas/torneo'
++import { compartirVista } from '../piezas/compartir'
++import { Camino, TuLista } from './Torneo'
++import { QR } from './Tuyo'
++import { estoy, llamarJuez, quitarReporte, reportar, usarTorneo } from '../datos/torneo'
++import { estadoDeMesa, nombreDeRonda, recordDe, tuMesa } from '../datos/torneo-reglas'
++
++const MORADO = ['#4c2a9e', '#2a1a5e', '#7c2338']
++export function TuMesa({ route, navigation }) {
++  useKeepAwake()
++  const { slug } = route.params; const x = usarTorneo(slug); const { d, ronda, ultima, mesa, de, puesto } = x; const yo = usarYo(); const t = usarTema(); const s = useSafeAreaInsets(); const { width } = useWindowDimensions(); const w = anchoDe(width, 3)
++  const [hoja, setHoja] = useState(null); const [va, setVa] = useState(false); const [intro, setIntro] = useState(false); const antes = useRef(null)
++  useLayoutEffect(() => navigation.setOptions({ headerShown: false }), [])
++  const r = ronda || ultima, m = d && tuMesa(d, r, mesa, yo), rival = m && de.get(m.rival), viva = m && !['fin', 'libre'].includes(m.fase) && r.status === 'active'
++  // «Mesa 7, contra Misty»: una vez por ronda, al empezar.
++  useEffect(() => { if (viva && m.rival && leerPreferencia('ronda-vista') !== r.id) { guardarPreferencia('ronda-vista', r.id); setIntro(true); vibrar('golpe'); const k = setTimeout(() => setIntro(false), 4200); return () => clearTimeout(k) } }, [r?.id, r?.status, Boolean(viva)])
++  useEffect(() => { if (m && antes.current && antes.current !== m.fase) { if (m.fase === 'fin') vibrar(m.como === 'pierde' ? 'mal' : 'bien'); if (m.fase === 'disputa') vibrar('mal') } antes.current = m?.fase }, [m?.fase])
++  if (x.isError && !d) return <Fallo reintentar={x.refetch} />
++  if (x.nohay) return <Vacio icono="trophy" titulo="Este torneo ya no está" />
++  if (!d) return <View style={{ flex: 1, paddingTop: s.top + 40 }}><Siluetas n={4} alto={110} /></View>
++  if (d.T.status === 'finished' && d.T.champion_id === yo) return <Campeon x={x} yo={yo} navigation={navigation} s={s} />
++  const hacer = async (f) => { setVa(true); try { return await f() } catch (e) { vibrar('mal'); avisar(e.message, 'error') } finally { setVa(false) } }
++  const digo = async (k) => { vibrar('golpe'); const que = await hacer(() => reportar(d.T, mesa, k, m.juego)); if (que === 'conciliado') avisar('Los dos decís lo mismo', 'bien'); if (que === 'disputa') avisar('No coincidís: va un juez', 'error'); if (que === 'sin_checkin') avisar('Se decidió por no presentarse', 'error') }
++  const rec = (u) => recordDe(puesto.get(u))
++  const barra = (titulo, derecha) => <View style={{ height: 54, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 8, marginTop: s.top }}><Toque accessibilityLabel="Volver" hunde={0.88} onPress={navigation.goBack} estilo={{ width: 46, height: 46, alignItems: 'center', justifyContent: 'center' }}><Icono nombre="arrowLeft" tamano={25} color="#fff" /></Toque><Texto tipo="titulo" color="#fff" numberOfLines={1} estilo={{ flex: 1 }}>{titulo}</Texto><View style={{ paddingRight: 8 }}>{derecha}</View></View>
++  if (!viva) return <Entre x={x} m={m} r={r} yo={yo} barra={barra} s={s} navigation={navigation} slug={slug} />
++  const jug = (p, u, mio) => <Toque disabled={mio} onPress={() => navigation.navigate('Persona', { username: p.username, id: u, perfil: p })} estilo={{ flex: 1, alignItems: 'center', gap: 6 }}><Avatar perfil={p} tamano={78} aro="#fff" /><Texto tipo="titulo" color="#fff" numberOfLines={1}>{mio ? 'Tú' : nombreDe(p)}</Texto><Texto tipo="chico" color="rgba(255,255,255,.75)">{rec(u)}</Texto></Toque>
++  const tcg = d.I.find((i) => i.user_id === m.rival)?.tcg_live_username, rivalHaDicho = m.rivalDice && !m.dicho
++  return <Seccion value="Jugar"><View style={{ flex: 1, backgroundColor: t.fondo }}><ScrollView contentContainerStyle={{ paddingBottom: s.bottom + 24 }}>
++    <View style={{ borderBottomLeftRadius: 34, borderBottomRightRadius: 34, overflow: 'hidden', paddingBottom: 20 }}><LinearGradient colors={MORADO} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: 'absolute', inset: 0 }} />{barra(`Mesa ${mesa.table_number}`, <Chapa texto={r.phase === 'top_cut' ? nombreDeRonda(d, r) : `Ronda ${r.round_number} de ${d.T.swiss_rounds}`} color="#ddd2ff" />)}
++      <View style={{ alignItems: 'center', paddingVertical: 8 }}>{r.ends_at ? <RelojGrande ronda={r} minutos={d.T.round_time_minutes} claro /> : <Icono nombre="trophy" tamano={80} color={ORO} />}</View>
++      <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, marginTop: 8 }}>{jug(de.get(yo), yo, true)}<View style={{ alignItems: 'center', minWidth: 84 }}>{m.marcador ? <><Texto tipo="cifra" color="#fff">{m.marcador[0]}-{m.marcador[1]}</Texto><View style={{ flexDirection: 'row', gap: 6 }}>{[1, 2, 3].map((n) => <View key={n} style={{ width: n === m.juego ? 20 : 11, height: 11, borderRadius: 6, backgroundColor: { gana: '#4ade80', pierde: '#ff8080', empate: '#a9b8c4' }[m.confirmados[n]] || (n === m.juego ? '#fff' : 'rgba(255,255,255,.3)') }} />)}</View></> : <Texto tipo="grande" color="rgba(255,255,255,.55)">VS</Texto>}</View>{jug(rival, m.rival)}</View></View>
++    {m.fase === 'estoy' ? <Estoy m={m} rival={rival} va={va} onPress={() => { vibrar('bien'); hacer(() => estoy(d.T, mesa)) }} />
++      : m.fase === 'disputa' ? <Animated.View entering={FadeIn} style={{ padding: M, paddingTop: 26, gap: 14, alignItems: 'center' }}><View style={{ width: 84, height: 84, borderRadius: 42, alignItems: 'center', justifyContent: 'center', backgroundColor: AMBAR }}><Icono nombre="shield" tamano={42} color="#2a1a04" /></View><Texto tipo="grande" centro>No habéis dicho lo mismo</Texto><Texto color="medio" centro>Un juez lo mira y decide. Cuéntaselo en el chat de la mesa.</Texto><Boton texto="Abrir el chat" icono="messageSquare" onPress={() => setHoja('chat')} /></Animated.View>
++      : m.fase === 'espera' ? <Animated.View key={m.juego} entering={FadeIn} style={{ padding: M, paddingTop: 26, gap: 16, alignItems: 'center' }}><Animated.View entering={ZoomIn.springify().damping(13)} style={{ width: 84, height: 84, borderRadius: 42, alignItems: 'center', justifyContent: 'center', backgroundColor: { win: VERDE, draw: '#5b7081', loss: '#d64550' }[m.dicho] }}><Icono nombre={{ win: 'check', draw: 'arrowLeftRight', loss: 'x' }[m.dicho]} tamano={44} color="#fff" /></Animated.View><Texto tipo="grande" centro>{{ win: 'Has dicho que ganas', draw: 'Has dicho empate', loss: 'Has dicho que pierdes' }[m.dicho]}</Texto><View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><Avatar perfil={rival} tamano={30} /><Texto color="medio">Falta que lo diga {nombreDe(rival)}</Texto></View><Boton suave texto="Me he equivocado" icono="refreshCw" desactivado={va} onPress={() => hacer(() => quitarReporte(d.T, mesa, m.juego))} /></Animated.View>
++      : <View style={{ padding: M, paddingTop: 18, gap: 14 }}>
++        {rivalHaDicho ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 24, backgroundColor: `${AMBAR}2b` }}><Avatar perfil={rival} tamano={36} /><Texto tipo="fuerte" estilo={{ flex: 1 }}>{nombreDe(rival)} dice {{ win: 'que gana', draw: 'que empatáis', loss: 'que ganas tú' }[m.rivalDice]}. ¿Y tú?</Texto></View>
++          : tcg ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, height: 56, paddingLeft: 18, paddingRight: 8, borderRadius: 28, backgroundColor: t.caja }}><Icono nombre="gamepad" tamano={22} color="medio" /><Texto tipo="fuerte" numberOfLines={1} estilo={{ flex: 1 }}>{tcg}</Texto><Toque vibra="bien" onPress={() => { Portapapeles.setStringAsync(tcg); avisar('Copiado: búscalo en TCG Live', 'bien') }} estilo={{ height: 42, paddingHorizontal: 17, borderRadius: 21, justifyContent: 'center', backgroundColor: t.cajaAlta }}><Texto tipo="chico" estilo={{ fontFamily: 'Inter_600SemiBold' }}>Copiar</Texto></Toque></View> : null}
++        <Texto tipo="titulo" centro>{m.marcador ? `¿Cómo ha quedado la ${m.juego}.ª?` : '¿Cómo ha quedado?'}</Texto>
++        <View style={{ flexDirection: 'row', gap: 10 }}>{[['win', 'Gané', 'trophy', VERDE], ['draw', 'Empate', 'arrowLeftRight', '#5b7081'], ['loss', 'Perdí', 'x', '#d64550']].map(([k, n, i, c]) => <Toque key={k} disabled={va || (k === 'draw' && r.phase === 'top_cut')} hunde={0.93} onPress={() => digo(k)} accessibilityLabel={n} estilo={{ width: w, height: 112, borderRadius: 28, alignItems: 'center', justifyContent: 'center', gap: 9, backgroundColor: c, opacity: va || (k === 'draw' && r.phase === 'top_cut') ? 0.4 : 1 }}><Icono nombre={i} tamano={36} color="#fff" /><Texto tipo="titulo" color="#fff">{n}</Texto></Toque>)}</View></View>}
++    <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: M, paddingTop: 4 }}>{[['messageSquare', 'Chat', '#f16da4', () => setHoja('chat')], ['flag', 'Juez', AMBAR, () => setHoja('juez')], ['layers', 'Tu mazo', '#9d7bf5', () => setHoja('mazo')], ['barChart', 'Tabla', '#7cbae4', () => navigation.navigate('Torneo', { slug })]].map(([i, n, c, f]) => <Toque key={n} vibra="toque" onPress={f} estilo={{ flex: 1, height: 78, borderRadius: 22, alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: t.caja }}><Icono nombre={i} tamano={25} color={c} /><Texto tipo="nota">{n}</Texto></Toque>)}</View>
++  </ScrollView>
++    {intro && <Empieza x={x} m={m} r={r} yo={yo} rec={rec} cerrar={() => setIntro(false)} />}
++    <Chat abierta={hoja === 'chat'} cerrar={() => setHoja(null)} m={mesa} de={de} yo={yo} titulo="La mesa" />
++    <Juez abierta={hoja === 'juez'} cerrar={() => setHoja(null)} llamar={async (motivo, detalle) => { setHoja(null); await hacer(() => llamarJuez(d.T, mesa, yo, motivo, detalle)); vibrar('bien'); avisar('Va un juez', 'bien') }} ya={d.C.some((c) => c.match_id === mesa.id)} />
++    <TuLista abierta={hoja === 'mazo'} cerrar={() => setHoja(null)} x={{ ...x, yo, navigation }} />
++  </View></Seccion>
++}
++function Estoy({ m, rival, va, onPress }) {
++  const q = usarReloj(m.hasta)
++  return <View style={{ padding: M, paddingTop: 24, gap: 16, alignItems: 'center' }}><Texto tipo="grande" centro>¿Estás listo?</Texto><Texto color="medio" centro>{m.listoEl ? `${nombreDe(rival)} ya está` : 'Dilo antes de que acabe el tiempo'} · {mmss(q)}</Texto><Toque disabled={va} hunde={0.94} onPress={onPress} estilo={{ width: 190, height: 190, borderRadius: 95, alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: VERDE, opacity: va ? 0.6 : 1 }}><Icono nombre="zap" tamano={54} color="#fff" /><Texto tipo="grande" color="#fff">¡Estoy!</Texto></Toque></View>
++}
++// La pantalla partida: arriba tu rival, abajo tú.
++function Empieza({ x, m, r, yo, rec, cerrar }) {
++  const { width, height } = useWindowDimensions(); const h = height / 2, s = useSafeAreaInsets()
++  const lado = (u, abajo) => { const p = x.de.get(u); return <View style={{ height: h, justifyContent: abajo ? 'flex-end' : 'flex-start', alignItems: 'center', paddingTop: abajo ? 0 : s.top + 64, paddingBottom: abajo ? s.bottom + 44 : 0 }}><Animated.View entering={(abajo ? SlideInDown : SlideInUp).delay(120).springify().damping(16)} style={{ alignItems: 'center', gap: 8 }}><Avatar perfil={p} tamano={150} aro="#fff" /><Texto tipo="grande" color="#fff">{abajo ? 'Tú' : nombreDe(p)}</Texto><Texto tipo="titulo" color="rgba(255,255,255,.8)">{rec(u)}</Texto></Animated.View></View> }
++  return <Animated.View entering={FadeIn.duration(140)} exiting={FadeOut.duration(260)} style={{ position: 'absolute', inset: 0 }}><Toque hunde={1} onPress={cerrar} accessibilityLabel="Seguir" estilo={{ flex: 1, backgroundColor: '#c23a4e' }}><LinearGradient colors={['#e0566a', '#8f1f33']} style={{ position: 'absolute', left: 0, right: 0, top: 0, height: h + 60 }} /><Svg width={width} height={height} style={{ position: 'absolute' }}><Path d={`M0 ${h + 46} L${width} ${h - 46} L${width} ${height} L0 ${height} Z`} fill="#4c2a9e" /><Line x1={0} y1={h + 46} x2={width} y2={h - 46} stroke="#fff" strokeWidth={5} /></Svg>{lado(m.rival)}{lado(yo, true)}
++    <Animated.View entering={ZoomIn.delay(420).springify().damping(11)} style={{ position: 'absolute', top: h - 60, left: width / 2 - 60, width: 120, height: 120, borderRadius: 60, alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff' }}><Texto tipo="nota" color="#52717f" estilo={{ fontFamily: 'Inter_700Bold' }}>Mesa</Texto><Texto tipo="cifra" color="#0d1b2a" estilo={{ fontSize: 50, lineHeight: 54 }}>{x.mesa.table_number}</Texto></Animated.View>
++    <View style={{ position: 'absolute', top: s.top + 14, alignSelf: 'center', height: 38, paddingHorizontal: 16, borderRadius: 19, justifyContent: 'center', backgroundColor: 'rgba(8,8,24,.55)' }}><Texto tipo="fuerte" color="#fff">{nombreDeRonda(x.d, r)}</Texto></View></Toque></Animated.View>
++}
++// Entre rondas: cómo te ha ido, cuánto falta para la siguiente y tu camino.
++function Entre({ x, m, r, yo, barra, s, navigation, slug }) {
++  const { d, ronda, puesto, mov, de } = x; const t = usarTema(); const e = puesto.get(yo), como = m?.fase === 'fin' ? m.como : m?.fase === 'libre' ? 'gana' : null, n = mov.get(yo) || 0
++  const M0 = ronda ? d.P.filter((p) => p.round_id === ronda.id && p.player_b_id) : [], fin = M0.filter((p) => estadoDeMesa(d, ronda, p) === 'fin').length, faltan = M0.length - fin, pronto = ronda?.status === 'pending', acabado = d.T.status === 'finished'
++  const [c1, c2] = { gana: ['#1f8f60', '#0f4a35'], pierde: ['#8f3a45', '#3a161c'], empate: ['#4b6272', '#22303c'] }[como] || ['#4c2a9e', '#1d1140']
++  return <Seccion value="Jugar"><View style={{ flex: 1, backgroundColor: t.fondo }}><ScrollView contentContainerStyle={{ gap: 14, paddingBottom: s.bottom + 30 }}>
++    <View style={{ borderBottomLeftRadius: 34, borderBottomRightRadius: 34, overflow: 'hidden', paddingBottom: 26 }}><LinearGradient colors={[c1, c2]} style={{ position: 'absolute', inset: 0 }} />{barra(d.T.name.replace(/\p{Extended_Pictographic}|️/gu, '').trim())}
++      <Animated.View entering={ZoomIn.springify().damping(14)} style={{ alignItems: 'center', gap: 8, paddingTop: 6 }}><Avatar perfil={de.get(yo)} tamano={96} aro="#fff" /><Texto tipo="cifra" color="#fff">{pronto ? `Mesa ${x.mesa?.table_number ?? ''}` : { gana: m?.fase === 'libre' ? 'Ronda libre' : '¡Victoria!', pierde: 'Otra vez será', empate: 'Empate' }[como] || (acabado ? 'Se acabó' : 'A esperar')}</Texto>{pronto && m?.rival && <Texto tipo="titulo" color="#ffffffc0">contra {nombreDe(de.get(m.rival))}</Texto>}
++        {e && !pronto && <View style={{ flexDirection: 'row', gap: 30, marginTop: 8 }}>{[[como === 'gana' ? '+3' : como === 'empate' ? '+1' : '0', 'esta ronda'], [e.matchPoints, 'puntos'], [`${e.i + 1}.º`, n > 0 ? `subes ${n}` : n < 0 ? `bajas ${-n}` : 'tu puesto']].map(([v, k]) => <View key={k} style={{ alignItems: 'center' }}><Texto tipo="grande" color="#fff">{v}</Texto><Texto tipo="nota" color="#ffffffb0">{k}</Texto></View>)}</View>}</Animated.View></View>
++    <Caja estilo={{ gap: 16 }}><Texto tipo="fuerte">Tu camino</Texto><Camino d={d} yo={yo} /></Caja>
++    {ronda?.status === 'active' && M0.length > 0 && <Caja estilo={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}><Anillo tam={78} pct={fin / M0.length} color="#9d7bf5" fondo={t.cajaAlta} grueso={9}><Texto tipo="titulo">{fin}/{M0.length}</Texto></Anillo><View style={{ flex: 1 }}><Texto tipo="titulo">{faltan ? `Faltan ${faltan} ${faltan === 1 ? 'mesa' : 'mesas'}` : 'Han acabado todas'}</Texto><Texto tipo="chico" color="medio">{faltan ? 'Te avisamos cuando salga la siguiente' : 'La siguiente está al salir'}</Texto></View></Caja>}
++    <Boton suave texto={acabado ? 'Ver cómo ha quedado' : 'Ver las mesas y la tabla'} icono="layoutGrid" onPress={() => navigation.navigate('Torneo', { slug })} estilo={{ marginHorizontal: M }} />
++  </ScrollView></View></Seccion>
++}
++const COLORES = [ORO, '#f16da4', '#7cbae4', '#34d399', '#fff']
++function Campeon({ x, yo, navigation, s }) {
++  const { width, height } = useWindowDimensions(); const ref = useRef(null); const { d, de, puesto } = x, e = puesto.get(yo)
++  useEffect(() => { vibrar('bien') }, [])
++  return <View style={{ flex: 1 }}><View ref={ref} collapsable={false} style={{ flex: 1 }}><LinearGradient colors={['#6a4408', '#2a1b05', '#0b1219']} style={{ position: 'absolute', inset: 0 }} /><Svg width={width} height={height} style={{ position: 'absolute' }}>{Array.from({ length: 58 }, (_, i) => <Rect key={i} x={(i * 97) % width} y={(i * 61) % (height * 0.5)} width={8} height={14} rx={2} fill={COLORES[i % 5]} opacity={0.75} transform={`rotate(${(i * 47) % 180} ${(i * 97) % width} ${(i * 61) % (height * 0.5)})`} />)}</Svg>
++    <Animated.View entering={ZoomIn.springify().damping(11)} style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 }}><Icono nombre="crown" tamano={64} color={ORO} /><Avatar perfil={de.get(yo)} tamano={170} aro={ORO} /><Texto tipo="cifra" color="#fff" estilo={{ fontSize: 46, lineHeight: 52 }}>¡Campeón!</Texto><Texto tipo="titulo" color="#f3dca3" centro estilo={{ paddingHorizontal: 30 }}>{d.T.name}</Texto><View style={{ flexDirection: 'row', gap: 34, marginTop: 14 }}>{[[recordDe(e), 'tu récord'], ['1.º', `de ${d.I.filter((i) => i.status !== 'waitlisted').length}`]].map(([n, k]) => <View key={k} style={{ alignItems: 'center' }}><Texto tipo="grande" color="#fff">{n}</Texto><Texto tipo="nota" color="#d8c79c">{k}</Texto></View>)}</View><Texto tipo="fuerte" color="rgba(255,255,255,.5)" estilo={{ marginTop: 16 }}>pokedoc.es</Texto></Animated.View></View>
++    <View style={{ position: 'absolute', left: M, right: M, bottom: s.bottom + 20, gap: 10 }}><Boton texto="Compartir" icono="share" color={ORO} tinta="#1a1204" onPress={() => compartirVista(ref, 'campeon').catch(() => {})} /><Boton texto="Cerrar" color="rgba(255,255,255,.14)" tinta="#fff" onPress={navigation.goBack} /></View></View>
++}
++const MOTIVOS = [['ausente', 'user', 'No aparece', '#7cbae4'], ['desconexion', 'zap', 'Se ha cortado', AMBAR], ['resultado', 'cruce', 'No coincidimos', '#e5484d'], ['reglas', 'bookOpen', 'Una regla', '#34b67f']]
++function Juez({ abierta, cerrar, llamar, ya }) {
++  const t = usarTema(); const { width } = useWindowDimensions(); const w = anchoDe(width, 2, 12); const [k, setK] = useState(null); const [x, setX] = useState('')
++  useEffect(() => { if (abierta) { setK(null); setX('') } }, [abierta])
++  if (ya) return <Hoja abierta={abierta} alCerrar={cerrar} titulo="El juez ya lo sabe" pie={<Boton texto="Vale" onPress={cerrar} />}><Texto color="medio" estilo={{ paddingHorizontal: M }}>Está avisado y va a tu mesa. Si quieres, cuéntalo en el chat.</Texto></Hoja>
++  return <Hoja abierta={abierta} alCerrar={cerrar} titulo="¿Qué pasa?" pie={<Boton texto="Llamar al juez" icono="flag" color={AMBAR} tinta="#2a1a04" desactivado={!k && !x.trim()} onPress={() => llamar(k || 'otro', x)} />}><View style={{ gap: 14 }}><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingHorizontal: M }}>{MOTIVOS.map(([id, i, n, c]) => <Toque key={id} vibra="toque" onPress={() => setK(id)} accessibilityState={{ selected: k === id }} estilo={{ width: w, height: 112, borderRadius: 24, padding: 16, justifyContent: 'space-between', backgroundColor: k === id ? `${c}30` : t.caja, borderWidth: 2, borderColor: k === id ? c : 'transparent' }}><Icono nombre={i} tamano={34} color={c} /><Texto tipo="fuerte">{n}</Texto></Toque>)}</View><TextInput value={x} onChangeText={setX} maxLength={200} placeholder="Cuéntalo, si quieres" placeholderTextColor={t.medio} style={{ marginHorizontal: M, height: 54, borderRadius: 27, paddingHorizontal: 20, fontSize: 16, fontFamily: LETRA.normal, color: t.texto, backgroundColor: t.caja }} /></View></Hoja>
++}
++// El chat de la mesa: los dos jugadores y el juez.
++export function Conversa({ m, de, yo, alto = 330 }) {
++  const t = usarTema(); const qc = useQueryClient(); const [x, setX] = useState(''); const lista = useRef(null); const k = ['chat-mesa', m.id]
++  const q = useQuery({ queryKey: k, refetchInterval: 8000, queryFn: async () => lanzar(await supabase.from('match_messages').select('id, sender_id, message, sent_at').eq('match_id', m.id).order('sent_at').limit(200)) })
++  const mandar = async () => { const s = x.trim(); if (!s) return; setX(''); vibrar(); qc.setQueryData(k, (L = []) => [...L, { id: `y${Date.now()}`, sender_id: yo, message: s, sent_at: new Date().toISOString() }]); const { error } = await supabase.from('match_messages').insert({ match_id: m.id, sender_id: yo, message: s }); if (error) { avisar('No se ha enviado', 'error'); setX(s) } q.refetch() }
++  return <View style={{ gap: 12 }}><ScrollView ref={lista} nestedScrollEnabled onContentSizeChange={() => lista.current?.scrollToEnd({ animated: true })} style={{ height: alto }} contentContainerStyle={{ gap: 8, paddingHorizontal: M, flexGrow: 1, justifyContent: 'flex-end' }}>{(q.data || []).map((y) => { const mio = y.sender_id === yo, juega = [m.player_a_id, m.player_b_id].includes(y.sender_id); return <View key={y.id} style={{ flexDirection: mio ? 'row-reverse' : 'row', alignItems: 'flex-end', gap: 8 }}>{!mio && <Avatar perfil={de.get(y.sender_id)} tamano={28} />}<View style={{ maxWidth: '78%', padding: 11, borderRadius: 18, [mio ? 'borderBottomRightRadius' : 'borderBottomLeftRadius']: 5, backgroundColor: mio ? '#7b4fe0' : juega ? t.cajaAlta : '#5a3f0a' }}>{!mio && !juega && <Texto tipo="nota" color={AMBAR}>Juez</Texto>}<Texto color={mio || !juega ? '#fff' : 'texto'}>{y.message}</Texto></View></View> })}{q.data?.length === 0 && <Texto color="medio" centro estilo={{ paddingBottom: 60 }}>Di hola</Texto>}</ScrollView>
++    <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: M }}><TextInput value={x} onChangeText={setX} onSubmitEditing={mandar} returnKeyType="send" blurOnSubmit={false} placeholder="Escribe en la mesa" placeholderTextColor={t.medio} maxLength={500} style={{ flex: 1, height: 50, borderRadius: 25, paddingHorizontal: 18, fontSize: 16, fontFamily: LETRA.normal, color: t.texto, backgroundColor: t.caja }} /><Toque accessibilityLabel="Enviar" onPress={mandar} estilo={{ width: 50, height: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center', backgroundColor: '#7b4fe0' }}><Icono nombre="send" tamano={21} color="#fff" /></Toque></View></View>
++}
++const Chat = ({ abierta, cerrar, titulo, ...r }) => <Hoja abierta={abierta} alCerrar={cerrar} titulo={titulo}>{abierta && <Conversa {...r} />}</Hoja>
++
++// Tu entrada: el QR en grande y la pantalla al máximo de brillo mientras lo enseñas.
++export function EntradaQR({ route, navigation }) {
++  useKeepAwake()
++  const { slug } = route.params; const x = usarTorneo(slug); const { d, mia, de } = x; const yo = usarYo(); const { width } = useWindowDimensions(); const T = d?.T
++  useLayoutEffect(() => navigation.setOptions({ title: 'Tu entrada' }), [])
++  useEffect(() => { let antes = null; Brillo.getBrightnessAsync().then((b) => { antes = b; return Brillo.setBrightnessAsync(1) }).catch(() => {}); return () => { (antes == null ? Promise.resolve() : Brillo.setBrightnessAsync(antes)).catch(() => {}) } }, [])
++  const dentro = Boolean(mia?.entrada_at); const era = useRef(null)
++  useEffect(() => { if (era.current === false && dentro) vibrar('bien'); if (mia) era.current = dentro }, [dentro, Boolean(mia)])
++  if (!d) return <Siluetas n={3} alto={160} />
++  if (!mia) return <Vacio icono="scan" titulo="Aún no tienes plaza" />
++  return <Seccion value="Jugar"><ScrollView contentContainerStyle={{ gap: 16, paddingBottom: 40 }}><View style={{ marginHorizontal: M, borderRadius: 30, overflow: 'hidden', backgroundColor: '#fff', alignItems: 'center' }}><View style={{ alignSelf: 'stretch', padding: 20, paddingTop: 34 }}><LinearGradient colors={dentro ? ['#1f8f60', '#0f4a35'] : ['#6d3fe0', '#2a1a5e']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: 'absolute', inset: 0 }} /><Texto tipo="grande" color="#fff">{T.name}</Texto><Texto color="#ffffffc0">{T.lugar}</Texto></View><View style={{ paddingTop: 12 }}>{dentro ? <Animated.View entering={ZoomIn.springify().damping(12)} style={{ width: 230, height: 230, margin: 20, borderRadius: 115, alignItems: 'center', justifyContent: 'center', backgroundColor: VERDE }}><Icono nombre="check" tamano={120} color="#fff" /></Animated.View> : <QR texto={`pokedoc-entrada:${T.id}:${yo}`} tamano={Math.min(270, width - 110)} />}</View><View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 20 }}><Avatar perfil={de.get(yo)} tamano={48} /><View><Texto tipo="titulo" color="#0d1b2a">{nombreDe(de.get(yo))}</Texto><Texto tipo="chico" color="#52717f">{dentro ? 'Estás dentro' : 'Enséñalo al llegar'}</Texto></View></View></View></ScrollView></Seccion>
++}
+diff --git a/app-movil/src/piezas/torneo.js b/app-movil/src/piezas/torneo.js
+new file mode 100644
+index 00000000..748bda67
+--- /dev/null
++++ b/app-movil/src/piezas/torneo.js
+@@ -0,0 +1,30 @@
++// Las piezas de un torneo: el reloj en su anillo, una mesa, la chapa y el marcador.
++import { useEffect, useState } from 'react'
++import { View } from 'react-native'
++import Svg, { Circle } from 'react-native-svg'
++import { M, usarTema } from '../base/tema'
++import { Texto } from './Texto'
++import { Toque } from './Toque'
++import { Icono } from './Icono'
++import { Avatar, nombreDe } from './base'
++import { ESTADO_MESA, estadoDeMesa, ganaDe } from '../datos/torneo-reglas'
++
++export const VERDE = '#22a06b', ORO = '#e4b44a', AMBAR = '#f0a940'
++export function Anillo({ tam, pct, color, grueso = 12, fondo, children }) { const r = tam / 2 - grueso / 2, v = 2 * Math.PI * r; return <View style={{ width: tam, height: tam, alignItems: 'center', justifyContent: 'center' }}><Svg width={tam} height={tam} style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}><Circle cx={tam / 2} cy={tam / 2} r={r} stroke={fondo} strokeWidth={grueso} fill="none" />{pct > 0.003 && <Circle cx={tam / 2} cy={tam / 2} r={r} stroke={color} strokeWidth={grueso} fill="none" strokeLinecap="round" strokeDasharray={`${v * Math.min(1, pct)} ${v}`} />}</Svg>{children}</View> }
++// Los segundos, solo donde se ven: el resto de la pantalla no se repinta.
++export function usarReloj(hasta) { const [a, setA] = useState(Date.now()); useEffect(() => { if (!hasta) return; const x = setInterval(() => setA(Date.now()), 1000); return () => clearInterval(x) }, [hasta]); return hasta ? new Date(hasta).getTime() - a : null }
++export const mmss = (ms) => { const n = Math.max(0, Math.floor(Math.abs(ms) / 1000)); return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}` }
++export function RelojGrande({ ronda, minutos, tam = 176, grueso = 11, letra = 46, claro }) {
++  const t = usarTema(); const q = usarReloj(ronda?.status === 'active' ? ronda.ends_at : null)
++  if (!ronda?.ends_at || ronda.status !== 'active') return null
++  const fin = q <= 0, color = fin ? '#ff8080' : q < 3e5 ? AMBAR : claro ? '#fff' : VERDE
++  return <Anillo tam={tam} pct={fin ? 1 : q / (minutos * 6e4)} color={color} fondo={claro ? 'rgba(255,255,255,.18)' : t.cajaAlta} grueso={grueso}><Texto tipo="cifra" color={claro ? '#fff' : 'texto'} estilo={{ fontSize: letra, lineHeight: letra * 1.1, fontVariant: ['tabular-nums'] }}>{fin ? '0:00' : mmss(q)}</Texto><Texto tipo="nota" color={claro ? '#cfc3f3' : 'medio'}>{fin ? 'se acabó' : 'quedan'}</Texto></Anillo>
++}
++export const RelojTexto = ({ ronda, tipo = 'fuerte', color }) => { const q = usarReloj(ronda?.status === 'active' ? ronda.ends_at : null); return q == null ? null : <Texto tipo={tipo} color={q <= 0 ? 'mal' : color || (q < 3e5 ? 'ambar' : 'texto')} estilo={{ fontVariant: ['tabular-nums'] }}>{q <= 0 ? 'Tiempo' : mmss(q)}</Texto> }
++export const Chapa = ({ texto, color, icono, children }) => <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 30, paddingHorizontal: 11, borderRadius: 15, backgroundColor: `${color}2b` }}>{icono && <Icono nombre={icono} tamano={15} color={color} />}{children || <Texto tipo="nota" color={color} estilo={{ fontFamily: 'Inter_700Bold' }}>{texto}</Texto>}</View>
++export const Caja = ({ children, estilo }) => { const t = usarTema(); return <View style={[{ marginHorizontal: M, borderRadius: 24, padding: 16, backgroundColor: t.caja }, estilo]}>{children}</View> }
++export function Mesa({ d, r, m, de, ancho, yo, aviso, onPress }) {
++  const t = usarTema(); const e = estadoDeMesa(d, r, m), [c, x] = ESTADO_MESA[e], g = ganaDe(d, m), mia = [m.player_a_id, m.player_b_id].includes(yo)
++  const lado = (id, k) => <View style={{ flex: 1, alignItems: 'center', gap: 5, opacity: g && g !== k ? 0.45 : 1 }}>{id ? <Avatar perfil={de.get(id)} tamano={42} aro={g === k ? ORO : undefined} /> : <View style={{ width: 42, height: 42, borderRadius: 21, borderWidth: 2, borderStyle: 'dashed', borderColor: t.tenue }} />}<Texto tipo="nota" numberOfLines={1} estilo={{ fontFamily: 'Inter_600SemiBold' }}>{id ? (id === yo ? 'Tú' : nombreDe(de.get(id))) : 'Libre'}</Texto></View>
++  return <Toque disabled={!onPress} onPress={onPress} accessibilityLabel={`Mesa ${m.table_number}, ${x}`} estilo={{ width: ancho, borderRadius: 22, padding: 12, gap: 10, backgroundColor: t.caja, borderWidth: 2, borderColor: aviso ? AMBAR : mia ? '#9d7bf5' : e === 'raro' ? c : 'transparent' }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><View style={{ minWidth: 28, height: 28, paddingHorizontal: 6, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: aviso ? AMBAR : c }}><Texto tipo="chico" color={aviso ? '#2a1a04' : '#fff'} estilo={{ fontFamily: 'Inter_700Bold' }}>{m.table_number}</Texto></View><Texto tipo="nota" color={aviso ? AMBAR : c} numberOfLines={1} estilo={{ flex: 1, fontFamily: 'Inter_600SemiBold' }}>{aviso || (mia && e !== 'fin' ? 'Tu mesa' : x)}</Texto></View><View style={{ flexDirection: 'row' }}>{lado(m.player_a_id, 'a')}{lado(m.player_b_id, 'b')}</View></Toque>
++}
+diff --git a/js/torneos/puerta-puro.js b/js/torneos/puerta-puro.js
+new file mode 100644
+index 00000000..23def841
+--- /dev/null
++++ b/js/torneos/puerta-puro.js
+@@ -0,0 +1,9 @@
++// Lo de la puerta que no toca la página: lo usan la ficha del torneo y la app (1664).
++
++// Lo que lleva el QR de «Tu entrada» (torneo.js, 1452): pokedoc-entrada:<torneo>:<usuario>.
++export function leerEntrada(texto, torneoId) {
++  const m = /^pokedoc-entrada:([^:\s]+):([^:\s]+)$/.exec(String(texto || '').trim())
++  if (!m) return { error: 'Ese QR no es una entrada de PokeDoc.' }
++  if (m[1] !== String(torneoId)) return { error: 'Esa entrada es de otro torneo.' }
++  return { usuario: m[2] }
++}
+diff --git a/js/torneos/puerta.js b/js/torneos/puerta.js
+index df09cba6..6f963802 100644
+--- a/js/torneos/puerta.js
++++ b/js/torneos/puerta.js
+@@ -2,18 +2,13 @@ import { escapeHtml } from '../app.js'
+ import { icons } from '../icons.js'
+ import { showToast } from '../toast.js'
+ import { svgQR } from '../qr.js'
++import { leerEntrada } from './puerta-puro.js'
+ 
+ export function hayPuerta(torneo) {
+   return Boolean(torneo) && torneo.modalidad === 'presencial' && (torneo.inscripcion || 'pedir') !== 'libre' && ['registration_open', 'registration_closed'].includes(torneo.status)
+ }
+ 
+-// Lo que lleva el QR de «Tu entrada» (torneo.js, 1452): pokedoc-entrada:<torneo>:<usuario>.
+-export function leerEntrada(texto, torneoId) {
+-  const m = /^pokedoc-entrada:([^:\s]+):([^:\s]+)$/.exec(String(texto || '').trim())
+-  if (!m) return { error: 'Ese QR no es una entrada de PokeDoc.' }
+-  if (m[1] !== String(torneoId)) return { error: 'Esa entrada es de otro torneo.' }
+-  return { usuario: m[2] }
+-}
++export { leerEntrada }
+ 
+ // Cuántos han entrado de los que juegan o esperan.
+ export function cuentaDePuerta(inscripciones) {
+diff --git a/normas/interfaz.md b/normas/interfaz.md
+index 0bbf2800..2c663ffb 100644
+--- a/normas/interfaz.md
++++ b/normas/interfaz.md
+@@ -826,3 +826,6 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
+   `destino()` (src/enlaces.js), no con su nombre a secas: desde una pantalla abierta no llega.
+ - **Un gancho (`use…`) nunca detrás de un `return`**: al entrar o salir de la cuenta cambia el número y la app se cae.
+ - `android/` e `ios/` los genera `npx expo prebuild`: no se tocan a mano ni se suben. Se firma fuera del repositorio.
++- **Un torneo se lleva en dos sitios** (1664): la web (`js/torneos/ronda.js`) y la app (`app-movil/src/datos/torneo.js`) hacen
++  las mismas escrituras con el mismo motor. Una regla nueva de rondas, cierres o top cut se cambia en los dos y se pasa la
++  `test-tanda-1664.mjs`, que juega torneos enteros con las reglas de la app.
 -- 
 2.43.0
 
