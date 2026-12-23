@@ -1,7 +1,7 @@
 From 2d4aefd0bf133c52cc6bc6ffe3a6b371a675663f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 19:15:28 +0000
-Subject: [PATCH 01/56] 1611: la XP de varios logros a la vez se manda a trozos
+Subject: [PATCH 01/57] 1611: la XP de varios logros a la vez se manda a trozos
  de 500
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -98,7 +98,7 @@ index b54ec4e3..fbcfa9ba 100644
 From aab409735e64fcffd85386a196874d87ba2b69cf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 19:30:40 +0000
-Subject: [PATCH 02/56] 1612: borrar la cuenta en el momento desde Ajustes y
+Subject: [PATCH 02/57] 1612: borrar la cuenta en el momento desde Ajustes y
  desde /admin
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -475,7 +475,7 @@ index 00000000..b8d9abc7
 From 6f863cd37410d6b7c954f0c8acd73b0083913add Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 23:01:47 +0000
-Subject: [PATCH 03/56] =?UTF-8?q?1613:=20la=20carta=20siempre=20en=20su=20?=
+Subject: [PATCH 03/57] =?UTF-8?q?1613:=20la=20carta=20siempre=20en=20su=20?=
  =?UTF-8?q?pop-up=20y=20la=20b=C3=BAsqueda=20parecida=20(pg=5Ftrgm)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -825,7 +825,7 @@ index 00000000..4304370d
 From 36355ada2fb59491350403d4977ea2dc77ac10d8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 23:55:10 +0000
-Subject: [PATCH 04/56] =?UTF-8?q?1614:=20el=20=C3=A1lbum=20pide=20cada=20c?=
+Subject: [PATCH 04/57] =?UTF-8?q?1614:=20el=20=C3=A1lbum=20pide=20cada=20c?=
  =?UTF-8?q?arta=20en=20su=20cat=C3=A1logo,=20no=20en=20el=20elegido=20en?=
  =?UTF-8?q?=20Cartas?=
 MIME-Version: 1.0
@@ -997,7 +997,7 @@ index f35b7d04..bc5da510 100644
 From 7c124f8ef9e9c4b968f622cf22086f5f87c50c6a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 00:02:52 +0000
-Subject: [PATCH 05/56] =?UTF-8?q?1615:=20=C2=AB+=20A=C3=B1adir=C2=BB=20cla?=
+Subject: [PATCH 05/57] =?UTF-8?q?1615:=20=C2=AB+=20A=C3=B1adir=C2=BB=20cla?=
  =?UTF-8?q?ro=20en=20los=20=C3=A1lbumes,=20tambi=C3=A9n=20para=20meter=20p?=
  =?UTF-8?q?romos=20en=20uno=20de=20set?=
 MIME-Version: 1.0
@@ -1123,7 +1123,7 @@ index bc5da510..860776fc 100644
 From 9770f774cf0a67b44b28dd072476b1b524a13836 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 22:24:20 +0000
-Subject: [PATCH 06/56] 1616: la app de Android e iPhone, la base (Capacitor)
+Subject: [PATCH 06/57] 1616: la app de Android e iPhone, la base (Capacitor)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -86381,7 +86381,7 @@ index f00ca058..1799f4d0 100644
 From b3927e19d1abcffa16c718368571cc1ca7af8306 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:27:35 +0000
-Subject: [PATCH 07/56] 1617: el modo app (fase 1)
+Subject: [PATCH 07/57] 1617: el modo app (fase 1)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -87963,7 +87963,7 @@ index 50efa1c4..545dafef 100644
 From d8ecb787d1bebbef9a895b60b21093a4578438a9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:48:38 +0000
-Subject: [PATCH 08/56] 1618: la web va dentro de la app, con actualizaciones
+Subject: [PATCH 08/57] 1618: la web va dentro de la app, con actualizaciones
  solas
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -89583,7 +89583,7 @@ index 6fbd9d3b..e59586d0 100644
 From 1b9a14866b0b20871250963ab618962d5031757c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:57:40 +0000
-Subject: [PATCH 09/56] =?UTF-8?q?1619:=20vibraci=C3=B3n=20del=20sistema=20?=
+Subject: [PATCH 09/57] =?UTF-8?q?1619:=20vibraci=C3=B3n=20del=20sistema=20?=
  =?UTF-8?q?y=20arreglos=20del=20modo=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -89754,7 +89754,7 @@ index 79d376f1..01ca3c2d 100644
 From 9fd84d1cb050cad8483a578d5dc36a818e9d5db0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:24:48 +0000
-Subject: [PATCH 10/56] 1620: la vista de PokeDoc en iOS y atajos del icono
+Subject: [PATCH 10/57] 1620: la vista de PokeDoc en iOS y atajos del icono
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -89996,7 +89996,7 @@ index f352e1e9..17a66201 100644
 From 6f300a29c3f695ab4ff4d3fca3a22dfaf0a787f0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:36:28 +0000
-Subject: [PATCH 11/56] 1621: si Android mata la vista web, la app se recupera
+Subject: [PATCH 11/57] 1621: si Android mata la vista web, la app se recupera
 
 Sin esto, cuando Android cierra el proceso que pinta la web se cerraba
 la app entera; ahora se vuelve a montar la pantalla.
@@ -90080,7 +90080,7 @@ index 2504f596..d2af2b11 100644
 From 640ef968f0a720a25af132f13c173256db242aa0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:38:03 +0000
-Subject: [PATCH 12/56] =?UTF-8?q?1622:=20aviso=20sin=20conexi=C3=B3n=20y?=
+Subject: [PATCH 12/57] =?UTF-8?q?1622:=20aviso=20sin=20conexi=C3=B3n=20y?=
  =?UTF-8?q?=20la=20versi=C3=B3n=20de=20la=20web=20en=20Ajustes=20de=20la?=
  =?UTF-8?q?=20app?=
 MIME-Version: 1.0
@@ -90265,7 +90265,7 @@ index bbdbf44f..76e4581c 100644
 From 2209cf4b398b70736ca8a08c2b4de9d91f6a0cd3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 07:40:07 +0000
-Subject: [PATCH 13/56] 1623: los cimientos de la app, repasados
+Subject: [PATCH 13/57] 1623: los cimientos de la app, repasados
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -91515,7 +91515,7 @@ index e59586d0..6669d01e 100644
 From 3fe6c00f9b77b517658add2376a7d250ec2f2da1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 07:50:59 +0000
-Subject: [PATCH 14/56] 1624: la app se mueve como una app
+Subject: [PATCH 14/57] 1624: la app se mueve como una app
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -93362,7 +93362,7 @@ index 545dafef..eb649c83 100644
 From 3705c76628eb9b6d54134203dcd54ebca4f92c18 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 08:01:50 +0000
-Subject: [PATCH 15/56] =?UTF-8?q?1625:=20el=20esc=C3=A1ner=20de=20cartas?=
+Subject: [PATCH 15/57] =?UTF-8?q?1625:=20el=20esc=C3=A1ner=20de=20cartas?=
  =?UTF-8?q?=20en=20la=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -94300,7 +94300,7 @@ index 00000000..dde66d98
 From 8a55a67231c62359a2f4c55808ef35810af25df0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 08:04:17 +0000
-Subject: [PATCH 16/56] =?UTF-8?q?1626:=20la=20red=20de=20la=20app,=20antes?=
+Subject: [PATCH 16/57] =?UTF-8?q?1626:=20la=20red=20de=20la=20app,=20antes?=
  =?UTF-8?q?=20que=20nada,=20y=20sin=20conexi=C3=B3n?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -95552,7 +95552,7 @@ index eb649c83..0fa4cd10 100644
 From c260ade9ffc27354306a99f6ae67e61d5bcb6603 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 08:16:52 +0000
-Subject: [PATCH 17/56] 1627: aPK de prueba 4
+Subject: [PATCH 17/57] 1627: aPK de prueba 4
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -95668,7 +95668,7 @@ index dd819f08..6c03a32a 100644
 From 09cb4a43597e4d9c4158503f4fd0a91861d92a4d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 12:05:47 +0000
-Subject: [PATCH 18/56] 1628: el marco de la app: cambiar de pantalla sin
+Subject: [PATCH 18/57] 1628: el marco de la app: cambiar de pantalla sin
  cargar
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -97250,7 +97250,7 @@ index 8eb2ed30..e5fde69c 100644
 From c3dcb28d666f1d3e4f48602bd1cbc894f89650be Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 12:42:02 +0000
-Subject: [PATCH 19/56] 1629: de borde a borde en cualquier Android
+Subject: [PATCH 19/57] 1629: de borde a borde en cualquier Android
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -97581,7 +97581,7 @@ index 7e320f95..11ed37ea 100644
 From dbca7dc50699cc4b73f25738136cacd4a791d2dc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:00:33 +0000
-Subject: [PATCH 20/56] =?UTF-8?q?1630:=20la=20cabecera=20de=20la=20app=20d?=
+Subject: [PATCH 20/57] =?UTF-8?q?1630:=20la=20cabecera=20de=20la=20app=20d?=
  =?UTF-8?q?ice=20d=C3=B3nde=20est=C3=A1s,=20y=20tres=20arreglos?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -97778,7 +97778,7 @@ index 11ed37ea..ae4b743f 100644
 From 9d7b15163829a3388588b5d70b82ec4056ccacfd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:37:12 +0000
-Subject: [PATCH 21/56] =?UTF-8?q?1631:=20m=C3=A1s=20app=20y=20menos=20web:?=
+Subject: [PATCH 21/57] =?UTF-8?q?1631:=20m=C3=A1s=20app=20y=20menos=20web:?=
  =?UTF-8?q?=20la=20base?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -98242,7 +98242,7 @@ index e5fde69c..40789c1a 100644
 From 60ecefb17411414e2b6b969de4b116dbc6b4d412 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:45:00 +0000
-Subject: [PATCH 22/56] =?UTF-8?q?1632:=20inicio,=20Colecci=C3=B3n=20y=20pe?=
+Subject: [PATCH 22/57] =?UTF-8?q?1632:=20inicio,=20Colecci=C3=B3n=20y=20pe?=
  =?UTF-8?q?rfil,=20en=20modo=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -98757,7 +98757,7 @@ index 1f5c4963..de685bbe 100644
 From cb557d4849bd966864fd7eebe7bc73441c61e740 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:49:37 +0000
-Subject: [PATCH 23/56] 1633: comunidad, en modo app
+Subject: [PATCH 23/57] 1633: comunidad, en modo app
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -99179,7 +99179,7 @@ index 33608a66..61491ed5 100644
 From d48c3f6f552b74576d971102871d3e66eeda7a91 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:53:24 +0000
-Subject: [PATCH 24/56] 1634: aprender, Jugar y Buscar, en modo app
+Subject: [PATCH 24/57] 1634: aprender, Jugar y Buscar, en modo app
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -99397,7 +99397,7 @@ index 44f2d673..d4b022aa 100644
 From f4b1e7ec4888ad07a22c1346ffbdcebb9e4d155e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 14:35:27 +0000
-Subject: [PATCH 25/56] =?UTF-8?q?1636:=20la=20entrada,=20Ajustes,=20el=20i?=
+Subject: [PATCH 25/57] =?UTF-8?q?1636:=20la=20entrada,=20Ajustes,=20el=20i?=
  =?UTF-8?q?cono,=20la=20huella=20y=20tu=20c=C3=B3digo=20(1635=20y=201636)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -111852,7 +111852,7 @@ index 6bd738a9..2753e53f 100644
 From 5ddf952ca4cf6e75ed24ba01cb5379d85707dece Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 14:58:01 +0000
-Subject: [PATCH 26/56] =?UTF-8?q?1637:=20el=20t=C3=ADtulo=20del=20construc?=
+Subject: [PATCH 26/57] =?UTF-8?q?1637:=20el=20t=C3=ADtulo=20del=20construc?=
  =?UTF-8?q?tor=20en=20la=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -111932,7 +111932,7 @@ index d552f01e..b3d729c2 100644
 From 0fd3f791d1e4007dd11247cf989aa33786d836bf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:11:50 +0000
-Subject: [PATCH 27/56] 1638: la regla de la app, la burbuja con nombres y
+Subject: [PATCH 27/57] 1638: la regla de la app, la burbuja con nombres y
  deslizar entre partes
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -112525,7 +112525,7 @@ index cc33e035..d68d2191 100644
 From b42c96f022e0d39791960db477d57caf374c685d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:23:02 +0000
-Subject: [PATCH 28/56] =?UTF-8?q?1639:=20una=20sola=20ficha=20por=20carta,?=
+Subject: [PATCH 28/57] =?UTF-8?q?1639:=20una=20sola=20ficha=20por=20carta,?=
  =?UTF-8?q?=20la=20expansi=C3=B3n=20con=20su=20color=20y=20la=20gr=C3=A1fi?=
  =?UTF-8?q?ca=20del=20Panel?=
 MIME-Version: 1.0
@@ -113385,7 +113385,7 @@ index d68d2191..df6a3934 100644
 From 9d6e266caaf2ce8b461c0e875bd9ceb70e2cfc0a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:28:00 +0000
-Subject: [PATCH 29/56] 1640: inicio en pantalla y media, el hilo sin cajas y
+Subject: [PATCH 29/57] 1640: inicio en pantalla y media, el hilo sin cajas y
  filas que se deslizan
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -113796,7 +113796,7 @@ index df6a3934..20021e24 100644
 From 5a5923cb6c1f4fefe45d97e6c285d8f0261c6337 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:32:01 +0000
-Subject: [PATCH 30/56] =?UTF-8?q?1641:=20meta=20en=20una=20lista,=20el=20f?=
+Subject: [PATCH 30/57] =?UTF-8?q?1641:=20meta=20en=20una=20lista,=20el=20f?=
  =?UTF-8?q?inal=20de=20las=20gu=C3=ADas=20y=20escribir=20a=20pantalla=20co?=
  =?UTF-8?q?mpleta?=
 MIME-Version: 1.0
@@ -114086,7 +114086,7 @@ index 20021e24..444fb9ea 100644
 From f083b93a16a12b2eab9cf473103624c8d1760b51 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:36:34 +0000
-Subject: [PATCH 31/56] =?UTF-8?q?1642:=20remates=20de=20la=20app:=20letra?=
+Subject: [PATCH 31/57] =?UTF-8?q?1642:=20remates=20de=20la=20app:=20letra?=
  =?UTF-8?q?=20grande,=20pantallas=20vac=C3=ADas=20y=20sin=20conexi=C3=B3n?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -114258,7 +114258,7 @@ index 444fb9ea..3920c540 100644
 From 8cd81d0aae58298d3c9b888fa34b55683b3dc7d0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:59:32 +0000
-Subject: [PATCH 32/56] =?UTF-8?q?1643:=20las=20partes=20no=20se=20ven=20ll?=
+Subject: [PATCH 32/57] =?UTF-8?q?1643:=20las=20partes=20no=20se=20ven=20ll?=
  =?UTF-8?q?egar,=20la=20burbuja=20con=20iconos=20y=20=C2=ABPara=20hoy?=
  =?UTF-8?q?=C2=BB=20sin=20relleno?=
 MIME-Version: 1.0
@@ -114676,7 +114676,7 @@ index 3920c540..199899e6 100644
 From f3ab200a2facc7982b155b8607b2d3aff6a99427 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:01:58 +0000
-Subject: [PATCH 33/56] App: versionCode 11 (APK de prueba 11)
+Subject: [PATCH 33/57] App: versionCode 11 (APK de prueba 11)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -114704,7 +114704,7 @@ index db75e6eb..833829b6 100644
 From e596f1df040b231570fcdee124393c249625c7c3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:14:09 +0000
-Subject: [PATCH 34/56] 1644: abrir al momento, hojas a media altura, fotos de
+Subject: [PATCH 34/57] 1644: abrir al momento, hojas a media altura, fotos de
  antemano y pistas
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -115139,7 +115139,7 @@ index 199899e6..aa5a546d 100644
 From 8cb9ea576bd80006bdcbf4a5843e9d15b9da8956 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:21:06 +0000
-Subject: [PATCH 35/56] 1645: retos, Buscar y Cruces con lo que toca en grande
+Subject: [PATCH 35/57] 1645: retos, Buscar y Cruces con lo que toca en grande
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -115544,7 +115544,7 @@ index aa5a546d..600edeb3 100644
 From d5f2f8bbd15744dd792cf60aaa62017d437239a4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:28:48 +0000
-Subject: [PATCH 36/56] 1646: un torneo, Lanzamientos y el perfil, en modo app
+Subject: [PATCH 36/57] 1646: un torneo, Lanzamientos y el perfil, en modo app
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -115942,7 +115942,7 @@ index 600edeb3..a5f2361b 100644
 From 405bdc344392cf1502b40f389fa11beca69b24b1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:30:16 +0000
-Subject: [PATCH 37/56] App: versionCode 12 (APK de prueba 12)
+Subject: [PATCH 37/57] App: versionCode 12 (APK de prueba 12)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -115970,7 +115970,7 @@ index 833829b6..7be5cb76 100644
 From ba8225c4a8d834ac5dbe38aa9f69e9a64e32dab1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:58:42 +0000
-Subject: [PATCH 38/56] 1647: gente, Mazos, Partidas y Torneos: lo que importa
+Subject: [PATCH 38/57] 1647: gente, Mazos, Partidas y Torneos: lo que importa
  primero
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -116543,7 +116543,7 @@ index a5f2361b..4ad0f4ba 100644
 From 53de7a8cd82af4ae90c38d1579b1f1614f9df39b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 17:05:31 +0000
-Subject: [PATCH 39/56] =?UTF-8?q?1648:=20la=20carta=20con=20cuatro=20icono?=
+Subject: [PATCH 39/57] =?UTF-8?q?1648:=20la=20carta=20con=20cuatro=20icono?=
  =?UTF-8?q?s,=20T=C3=BA=20en=20seis=20filas=20y=20Novedades=20para=20mirar?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -118892,7 +118892,7 @@ index 860776fc..31fb49f5 100644
 From 67f0184d3143d3cd04032c15a237092e1808dc15 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 17:13:33 +0000
-Subject: [PATCH 40/56] 1649: escribir en blanco, cifras tranquilas y la barra
+Subject: [PATCH 40/57] 1649: escribir en blanco, cifras tranquilas y la barra
  con dos toques
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -119225,7 +119225,7 @@ index fff38fd4..095119f2 100644
 From 882982c14f2915f1cd8f9a569df9e897ea7604d0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:29:49 +0000
-Subject: [PATCH 41/56] =?UTF-8?q?1650:=20app:=20editar=20una=20copia,=20fi?=
+Subject: [PATCH 41/57] =?UTF-8?q?1650:=20app:=20editar=20una=20copia,=20fi?=
  =?UTF-8?q?ltros=20y=20Pok=C3=A9dex,=20tocando?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -119917,7 +119917,7 @@ index 095119f2..3e7f3209 100644
 From 80977a409212c8cb6cf481c50184d25f444ed829 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:30:38 +0000
-Subject: [PATCH 42/56] =?UTF-8?q?1651:=20app:=20Estad=C3=ADsticas=20y=20Mo?=
+Subject: [PATCH 42/57] =?UTF-8?q?1651:=20app:=20Estad=C3=ADsticas=20y=20Mo?=
  =?UTF-8?q?vimientos?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -120174,7 +120174,7 @@ index 3e7f3209..0cdefad5 100644
 From 7413b8650844bbf88ab9be37ed6d7c251456bdd9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:52:07 +0000
-Subject: [PATCH 43/56] 1652: app: tu mazo, probar una mano y el glosario
+Subject: [PATCH 43/57] 1652: app: tu mazo, probar una mano y el glosario
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -120932,7 +120932,7 @@ index 0cd3278f..57269d69 100644
 From 8a2e34eef86b5afb336780367397d6f35b60e95b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:54:51 +0000
-Subject: [PATCH 44/56] App: versionCode 14 (APK de prueba 14)
+Subject: [PATCH 44/57] App: versionCode 14 (APK de prueba 14)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -120960,7 +120960,7 @@ index 16d6fff5..da373abe 100644
 From 6a9078516742ee340511af195109fc427298a7ec Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:56:35 +0000
-Subject: [PATCH 45/56] App: sin burbuja en las vistas del Panel (1651) y APK
+Subject: [PATCH 45/57] App: sin burbuja en las vistas del Panel (1651) y APK
  14
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -120985,7 +120985,7 @@ index 661e6cb2..b9a6b7ac 100644
 From 1bf4eed6ec1f4af9c8e0bb261810449feed9b852 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:12:48 +0000
-Subject: [PATCH 46/56] =?UTF-8?q?1653:=20app:=20la=20ficha=20sencilla,=20l?=
+Subject: [PATCH 46/57] =?UTF-8?q?1653:=20app:=20la=20ficha=20sencilla,=20l?=
  =?UTF-8?q?as=20pesta=C3=B1as=20con=20icono=20y=20el=20modo=20ligero?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -121388,7 +121388,7 @@ index 85130afa..ab1e93fb 100644
 From be2da704231269a7e05fa037a4b7b2510ce5c615 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:26:38 +0000
-Subject: [PATCH 47/56] =?UTF-8?q?1654:=20app:=20el=20=C3=A1lbum=20a=20pant?=
+Subject: [PATCH 47/57] =?UTF-8?q?1654:=20app:=20el=20=C3=A1lbum=20a=20pant?=
  =?UTF-8?q?alla=20completa,=20Quiero=20y=20Doy=20de=20dos=20en=20dos=20y?=
  =?UTF-8?q?=20tus=20ilustradores?=
 MIME-Version: 1.0
@@ -121893,7 +121893,7 @@ index ab1e93fb..b64e8f10 100644
 From e06f3a16e0381b4b62414abb79c9ef0fc91cee77 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:35:09 +0000
-Subject: [PATCH 48/56] 1655: app: crear un torneo en tres pantallas, el tema
+Subject: [PATCH 48/57] 1655: app: crear un torneo en tres pantallas, el tema
  nuevo en blanco y los avisos
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -122528,7 +122528,7 @@ index b64e8f10..833724ea 100644
 From e957fc9eba7db4aa1dde92b0770152b424179a11 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:42:12 +0000
-Subject: [PATCH 49/56] 1656: app: la bienvenida, el modo evento y APK 15
+Subject: [PATCH 49/57] 1656: app: la bienvenida, el modo evento y APK 15
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -123067,7 +123067,7 @@ index 833724ea..b14f96ff 100644
 From 1d0c5d3cbf64fe70c3e65fb3158b4afc3d5e717f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:48:20 +0000
-Subject: [PATCH 50/56] =?UTF-8?q?App:=20jugando=20un=20curso,=20=C2=ABSali?=
+Subject: [PATCH 50/57] =?UTF-8?q?App:=20jugando=20un=20curso,=20=C2=ABSali?=
  =?UTF-8?q?r=C2=BB=20y=20los=20puntos=20ya=20no=20quedan=20debajo=20de=20l?=
  =?UTF-8?q?a=20hora=20(APK=2015)?=
 MIME-Version: 1.0
@@ -123101,7 +123101,7 @@ index 4094dd3b..b78019d2 100644
 From b5862efccfb906bb358ecd5181d640064f58780d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 23:33:32 +0000
-Subject: [PATCH 51/56] =?UTF-8?q?1657:=20app:=20cada=20pantalla=20sale=20a?=
+Subject: [PATCH 51/57] =?UTF-8?q?1657:=20app:=20cada=20pantalla=20sale=20a?=
  =?UTF-8?q?l=20instante,=20Colecci=C3=B3n=20con=20su=20men=C3=BA,=20las=20?=
  =?UTF-8?q?fiestas=20en=20=C2=ABPara=20hoy=C2=BB=20y=20APK=2016?=
 MIME-Version: 1.0
@@ -123966,7 +123966,7 @@ index b14f96ff..b429c145 100644
 From 122c9395bd8939e9323d80dfd00a33e9b9eced50 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 23:41:03 +0000
-Subject: [PATCH 52/56] =?UTF-8?q?1658:=20app:=20Inicio=20con=20su=20burbuj?=
+Subject: [PATCH 52/57] =?UTF-8?q?1658:=20app:=20Inicio=20con=20su=20burbuj?=
  =?UTF-8?q?a=20y=20sus=20noticias,=20Gu=C3=ADas=20en=20cuadraditos=20y=20l?=
  =?UTF-8?q?os=20men=C3=BAs=20de=20arriba=20con=20icono?=
 MIME-Version: 1.0
@@ -124407,7 +124407,7 @@ index b429c145..224a76e1 100644
 From d8530eae1c23a1d0fbb8b9be71c391e420b11709 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 23:46:46 +0000
-Subject: [PATCH 53/56] 1659: app: proponer un cambio, una tienda y el perfil
+Subject: [PATCH 53/57] 1659: app: proponer un cambio, una tienda y el perfil
  de otra persona, con las cartas por delante
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -124717,7 +124717,7 @@ index 224a76e1..13e0e3f4 100644
 From 7e34b8e2b0457c0af7b149f9f8ff4a98b47b6c25 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 23:57:04 +0000
-Subject: [PATCH 54/56] =?UTF-8?q?1660:=20app:=20el=20curso=20como=20un=20j?=
+Subject: [PATCH 54/57] =?UTF-8?q?1660:=20app:=20el=20curso=20como=20un=20j?=
  =?UTF-8?q?uego,=20la=20partida=20a=20pantalla=20completa,=20el=20ilustrad?=
  =?UTF-8?q?or,=20env=C3=ADo=20y=20pagos,=20y=20APK=2017?=
 MIME-Version: 1.0
@@ -125148,7 +125148,7 @@ index 13e0e3f4..4bdcae4b 100644
 From 993fd8c6b067b44fd36412afbee908c39c180e44 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 09:03:59 +0000
-Subject: [PATCH 55/56] =?UTF-8?q?1661:=20app:=20PokeDoc,=20nativa=20de=20v?=
+Subject: [PATCH 55/57] =?UTF-8?q?1661:=20app:=20PokeDoc,=20nativa=20de=20v?=
  =?UTF-8?q?erdad=20(React=20Native),=20sin=20ninguna=20p=C3=A1gina=20dentr?=
  =?UTF-8?q?o?=
 MIME-Version: 1.0
@@ -143860,7 +143860,7 @@ index 4bdcae4b..0bbf2800 100644
 From 0f29f5ae33fa26c319d509db91b9bc721ee5e4bf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 10:25:00 +0000
-Subject: [PATCH 56/56] =?UTF-8?q?1662:=20aPK=20nativa=202:=20Colecci=C3=B3?=
+Subject: [PATCH 56/57] =?UTF-8?q?1662:=20aPK=20nativa=202:=20Colecci=C3=B3?=
  =?UTF-8?q?n=20entera,=20proponer=20y=20seguir=20un=20cambio,=20=C3=A1lbum?=
  =?UTF-8?q?es=20y=20Pok=C3=A9dex?=
 MIME-Version: 1.0
@@ -146733,6 +146733,683 @@ index 4bb0f44f..feeb5fe4 100644
    emparejado.origen = origen
    estado.textContent = ''
    pintarResumen({ columnas, origen, sinUsar })
+-- 
+2.43.0
+
+
+From 13990a28c7d3df946ffb0d8a94dbf56e70f520a0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 10:34:08 +0000
+Subject: [PATCH 57/57] 1663: aPK nativa 3: mazos, montar un torneo, partidas y
+ los perfiles de verdad
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                             |  13 +++
+ SCHEMA.md                               |   9 +++
+ app-movil/src/App.js                    |   8 +-
+ app-movil/src/pantallas/CrearTorneo.js  |  74 +++++++++++++++++
+ app-movil/src/pantallas/Cuenta.js       |  13 ---
+ app-movil/src/pantallas/EditarPerfil.js |  56 +++++++++++++
+ app-movil/src/pantallas/Foro.js         |  16 ++--
+ app-movil/src/pantallas/Jugar.js        |  39 ++++-----
+ app-movil/src/pantallas/Mazo.js         | 103 ++++++++++++++++++++++++
+ app-movil/src/pantallas/Persona.js      |  29 +++++--
+ app-movil/src/pantallas/Vistas.js       |   8 ++
+ app-movil/src/piezas/Icono.js           |   1 +
+ app-movil/src/piezas/foto.js            |  17 ++++
+ 13 files changed, 340 insertions(+), 46 deletions(-)
+ create mode 100644 app-movil/src/pantallas/CrearTorneo.js
+ create mode 100644 app-movil/src/pantallas/EditarPerfil.js
+ create mode 100644 app-movil/src/pantallas/Mazo.js
+ create mode 100644 app-movil/src/piezas/foto.js
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 27d8d96b..ff847997 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,19 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-23 (900) — PINGU-Claude (1663 — APK nativa 3: mazos, montar un torneo, partidas y los perfiles de verdad)
++
++**Hecho (solo en la app)**, el bloque 3 del plan. **Mazos**: abres el tuyo y lo cambias tocando; se guarda solo, dice qué le
++falta para ser legal, prueba una mano, pega y copia listas de TCG Live. **Montar un torneo** en tres pantallas (dónde y
++cuándo, cómo se juega y el repaso), con cartel y las rondas ya puestas según las plazas. **Partidas**: tocas una y cambias
++cómo quedó, le pones una nota o la borras. **Editar tu perfil** sobre él mismo: foto, fondo, nombre, vitrina y redes.
++**El perfil de otra persona**: sus tratos con su carita, toda su colección y «Proponer cambio». En **Eventos**, «¡Voy!»
++desde la lista; en **Creadores**, «Seguir». Ya no queda ningún botón de adorno en toda la app. **APK nativa 3**.
++
++**Ficheros**: app-movil/.
++
++**Pendiente**: subir de la 1611 a la 1663, tras ejecutar las SQL 1612 y 1613. Sigue la 1664 (el torneo por dentro).
++
+ ## 2026-12-23 (899) — PINGU-Claude (1662 — APK nativa 2: Colección entera, proponer y seguir un cambio, álbumes y Pokédex)
+ 
+ **Hecho (solo en la app)**, el primer trozo del plan que aprobó PINGU. **Colección**: el Panel vuelve a tenerlo todo (el ojo,
+diff --git a/SCHEMA.md b/SCHEMA.md
+index b0d58d4e..4ad35db3 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55247,6 +55247,15 @@ jugadores con la migración 1438 en el PostgreSQL local.
+ - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
+   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
+ 
++## Tanda 1663 — APK nativa 3: mazos, montar un torneo, partidas y los perfiles de verdad
++
++- `pantallas/Mazo.js` usa `js/constructor/` (buscar, validar, leer y escribir listas) tal cual. Guarda 0,9 s después del
++  último toque y al salir (`beforeRemove`); un mazo sin cartas no se crea.
++- `pantallas/CrearTorneo.js` escribe la misma fila que `js/torneos/crear.js`: nace `draft` y pasa a `registration_open`.
++  Las ligas, los premios y el código de los privados siguen siendo de la web.
++- `piezas/foto.js`: la foto del móvil se sube a `avatars/<tu id>/<tipo>-<hora>`, donde las guarda la web.
++- `test-tanda-1663.mjs` falla si un `<Boton>` no hace nada o si el torneo que crea la app nombra una columna que no existe.
++
+ ## Tanda 1662 — APK nativa 2: Colección entera, proponer y seguir un cambio, álbumes y Pokédex
+ 
+ - `datos/tratos.js` trae tus tratos con sus cartas, direcciones y cobros; `darPaso(oferta, accion)` llama a la función de la
+diff --git a/app-movil/src/App.js b/app-movil/src/App.js
+index 5c576128..e0d1fee9 100644
+--- a/app-movil/src/App.js
++++ b/app-movil/src/App.js
+@@ -41,10 +41,13 @@ import Evento from './pantallas/Evento'
+ import Torneo from './pantallas/Torneo'
+ import Buscar from './pantallas/Buscar'
+ import Mensajes, { Conversacion } from './pantallas/Mensajes'
+-import { Ajustes, Avisos, EditarPerfil, Entrar, MisCartas, Tu } from './pantallas/Cuenta'
++import { Ajustes, Avisos, Entrar, MisCartas, Tu } from './pantallas/Cuenta'
+ import Foto from './pantallas/Foto'
+ import Trato, { Proponer } from './pantallas/Trato'
+ import Album from './pantallas/Album'
++import Mazo from './pantallas/Mazo'
++import CrearTorneo from './pantallas/CrearTorneo'
++import EditarPerfil from './pantallas/EditarPerfil'
+ import * as Vistas from './pantallas/Vistas'
+ import * as Tuyo from './pantallas/Tuyo'
+ 
+@@ -109,6 +112,9 @@ function Todo() {
+         <Pila.Screen name="Trato" component={Trato} />
+         <Pila.Screen name="Proponer" component={Proponer} options={{ animation: 'slide_from_bottom' }} />
+         <Pila.Screen name="Album" component={Album} />
++        <Pila.Screen name="Mazo" component={Mazo} />
++        <Pila.Screen name="CrearTorneo" component={CrearTorneo} options={{ animation: 'slide_from_bottom' }} />
++        <Pila.Screen name="SuColeccion" component={Vistas.SuColeccion} />
+         {['Movimientos', 'Estadisticas', 'Colores', 'Ilustradores', 'Ilustrador', 'Especie', 'ModoEvento', 'Importar', 'ImagenDeColeccion', 'AjustesColeccion', 'Producto'].map((n) => <Pila.Screen key={n} name={n} component={Vistas[n]} />)}
+         {['Logros', 'Guardados', 'MiQR', 'Invitar'].map((n) => <Pila.Screen key={n} name={n} component={Tuyo[n]} />)}
+         <Pila.Screen name="Entrar" component={Entrar} options={{ animation: 'slide_from_bottom' }} />
+diff --git a/app-movil/src/pantallas/CrearTorneo.js b/app-movil/src/pantallas/CrearTorneo.js
+new file mode 100644
+index 00000000..3c713edf
+--- /dev/null
++++ b/app-movil/src/pantallas/CrearTorneo.js
+@@ -0,0 +1,74 @@
++// Montar un torneo en tres pantallas: dónde y cuándo, cómo se juega y el repaso.
++import { useLayoutEffect, useRef, useState } from 'react'
++import { ScrollView, TextInput, View, useWindowDimensions } from 'react-native'
++import { Image } from 'expo-image'
++import Animated, { FadeInRight } from 'react-native-reanimated'
++import { useQueryClient } from '@tanstack/react-query'
++import { KeyboardAvoidingView } from 'react-native-keyboard-controller'
++import { useHeaderHeight } from '@react-navigation/elements'
++import { useSafeAreaInsets } from 'react-native-safe-area-context'
++import { LETRA, M, Seccion, usarAcento, usarTema } from '../base/tema'
++import { usarYo } from '../base/sesion'
++import { supabase } from '../base/supabase'
++import { lanzar } from '../base/datos'
++import { avisar } from '../base/avisar'
++import { Texto } from '../piezas/Texto'
++import { Toque, vibrar } from '../piezas/Toque'
++import { Icono } from '../piezas/Icono'
++import { Boton, Ficha } from '../piezas/base'
++import { anchoDe } from '../piezas/bloques'
++import { elegirFoto, subirFoto } from '../piezas/foto'
++import { FondoDeTorneo } from './Jugar'
++import { SinCuenta } from './Coleccion'
++import { frasesDelFormato, tiraDeDias } from '../../../js/torneos/crear-puro.js'
++
++const slugify = (x) => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/[^a-z0-9\s-]/g, '').replace(/[\s-]+/g, '-').slice(0, 80)
++const HORAS = ['10:00', '11:00', '12:00', '16:00', '17:00', '18:00', '19:00', '20:00', '21:00', '22:00']
++const PLAZAS = [8, 16, 32, 64, 128, 0]
++export const rondasPara = (n) => (!n ? 5 : Math.max(3, Math.ceil(Math.log2(n))))
++export default function CrearTorneo({ navigation }) {
++  const yo = usarYo(); const t = usarTema(); const a = usarAcento('Jugar'); const s = useSafeAreaInsets(); const alto = useHeaderHeight(); const { width } = useWindowDimensions(); const qc = useQueryClient()
++  const dias = useRef(tiraDeDias()).current
++  const [paso, setPaso] = useState(0); const [va, setVa] = useState(false)
++  const [f, setF] = useState({ modalidad: 'online', lugar: '', direccion: '', inscripcion: 'pedir', dia: null, hora: '18:00', plazas: 16, liga: false, nombre: '', rondas: null, minutos: 50, bo: 3, corte: 4, precio: '', descripcion: '', cartel: null, listas: 'al_terminar' })
++  const pon = (x) => { vibrar(); setF((y) => ({ ...y, ...x })) }
++  useLayoutEffect(() => navigation.setOptions({ title: ['Dónde y cuándo', 'Cómo se juega', 'Así queda'][paso], gestureEnabled: paso === 0 }), [paso])
++  if (!yo) return <SinCuenta icono="trophy" titulo="Monta tu torneo" texto="Entra y en un minuto lo tienes abierto." />
++  const online = f.modalidad === 'online', rondas = f.rondas || rondasPara(f.plazas), inicio = f.dia && new Date(`${f.dia}T${f.hora}`)
++  const campo = { minHeight: 54, borderRadius: 18, paddingHorizontal: 16, fontSize: 17, fontFamily: LETRA.normal, color: t.texto, backgroundColor: t.caja }
++  const frases = frasesDelFormato({ liga: false, rondas, bo: f.bo, corte: f.corte, boCorte: 3 })
++  const falta = paso === 0 ? (!f.dia ? 'Elige el día' : inicio < Date.now() ? 'Esa hora ya ha pasado' : !online && !f.lugar.trim() ? 'Di dónde es' : '') : paso === 1 ? (f.nombre.trim().length < 3 ? 'Ponle nombre' : '') : ''
++  const crear = async () => {
++    setVa(true)
++    try {
++      const banner = f.cartel ? await subirFoto(yo, f.cartel, 'torneo-banner') : null, precio = Number(String(f.precio).replace(',', '.'))
++      const slug = `${slugify(f.nombre)}-${Date.now().toString(36)}`, abc = 'abcdefghijklmnopqrstuvwxyz0123456789'
++      const fila = { slug, admin_id: yo, name: f.nombre.trim(), description: f.descripcion.trim() ? `<p>${f.descripcion.trim().replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]).replace(/\n+/g, '</p><p>')}</p>` : null, start_at: inicio.toISOString(), status: 'draft', format: 'standard', banner_url: banner, decklist_visibility: f.listas, show_opponent_decklists: f.listas === 'en_juego', max_players: f.plazas || null, swiss_rounds: rondas, round_time_minutes: f.minutos, checkin_minutes: online ? 5 : 0, swiss_bo: f.bo, top_cut_bo: 3, top_cut_size: f.corte, pairing_seed: Array.from({ length: 32 }, () => abc[Math.floor(Math.random() * 36)]).join(''), ...(precio > 0 ? { precio_entrada: precio } : {}), ...(online ? {} : { modalidad: 'presencial', lugar: f.lugar.trim().slice(0, 80), direccion: f.direccion.trim().slice(0, 160) || null, inscripcion: f.inscripcion }) }
++      const T = lanzar(await supabase.from('tournaments').insert(fila).select('*').single())
++      lanzar(await supabase.from('tournaments').update({ status: 'registration_open' }).eq('id', T.id))
++      qc.invalidateQueries({ queryKey: ['torneos'] }); vibrar('bien'); avisar('Torneo abierto', 'bien'); navigation.replace('Torneo', { slug, previa: { ...T, status: 'registration_open' } })
++    } catch (e) { vibrar('mal'); avisar(e.message || 'No se ha podido crear', 'error'); setVa(false) }
++  }
++  const Bloque = (titulo, hijos) => <View style={{ gap: 12 }}><Texto tipo="titulo">{titulo}</Texto>{hijos}</View>
++  const Grande = ({ si, icono, titulo, debajo, onPress }) => <Toque vibra="toque" onPress={onPress} accessibilityState={{ selected: si }} estilo={{ width: anchoDe(width, 2, 12), height: 128, borderRadius: 26, padding: 16, justifyContent: 'space-between', borderWidth: 2.5, borderColor: si ? a.color : 'transparent', backgroundColor: si ? `${a.color}26` : t.caja }}><Icono nombre={icono} tamano={34} color={si ? a.color : 'medio'} /><View><Texto tipo="titulo">{titulo}</Texto><Texto tipo="nota" color="medio">{debajo}</Texto></View></Toque>
++  const Fichas = ({ L, v, k }) => <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{L.map(([x, n]) => <Ficha key={String(x)} texto={n} puesta={v === x} onPress={() => pon({ [k]: x })} />)}</View>
++  return <Seccion value="Jugar"><KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" keyboardVerticalOffset={alto - s.bottom}>
++    <View style={{ flexDirection: 'row', gap: 6, paddingHorizontal: M, paddingBottom: 14 }}>{[0, 1, 2].map((i) => <View key={i} style={{ flex: 1, height: 5, borderRadius: 3, backgroundColor: i <= paso ? a.color : t.caja }} />)}</View>
++    <ScrollView key={paso} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 30 }}><Animated.View entering={FadeInRight.duration(220)} style={{ gap: 28, paddingHorizontal: M }}>
++      {paso === 0 && <><View style={{ flexDirection: 'row', gap: 12 }}><Grande si={online} icono="globe" titulo="Online" debajo="En TCG Live" onPress={() => pon({ modalidad: 'online' })} /><Grande si={!online} icono="mapPin" titulo="En persona" debajo="En una tienda o un local" onPress={() => pon({ modalidad: 'presencial' })} /></View>
++        {!online && Bloque('El sitio', <><TextInput style={campo} value={f.lugar} onChangeText={(lugar) => setF((y) => ({ ...y, lugar }))} maxLength={80} placeholder="Nombre de la tienda o el local" placeholderTextColor={t.medio} /><TextInput style={campo} value={f.direccion} onChangeText={(direccion) => setF((y) => ({ ...y, direccion }))} maxLength={160} placeholder="Dirección (si quieres)" placeholderTextColor={t.medio} /><Fichas L={[['pedir', 'Piden plaza'], ['libre', 'Se apuntan solos'], ['organizador', 'Los apunto yo']]} v={f.inscripcion} k="inscripcion" /></>)}
++        {Bloque('El día', <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -M }} contentContainerStyle={{ gap: 8, paddingHorizontal: M }}>{dias.map((d) => { const si = f.dia === d.valor; return <Toque key={d.valor} accessibilityLabel={d.nombre} onPress={() => pon({ dia: d.valor })} estilo={{ width: 56, height: 78, borderRadius: 20, alignItems: 'center', justifyContent: 'center', gap: 2, backgroundColor: si ? a.color : t.caja }}><Texto tipo="chico" color={si ? a.tinta : 'medio'}>{d.letra}</Texto><Texto tipo="titulo" color={si ? a.tinta : 'texto'}>{d.n}</Texto></Toque> })}</ScrollView>)}
++        {Bloque('La hora', <><Fichas L={HORAS.map((h) => [h, h])} v={f.hora} k="hora" /></>)}
++        {Bloque('Plazas', <Fichas L={PLAZAS.map((n) => [n, n ? String(n) : 'Sin límite'])} v={f.plazas} k="plazas" />)}</>}
++      {paso === 1 && <>{Bloque('Cómo se llama', <TextInput style={[campo, { fontSize: 20, fontFamily: LETRA.tituloMedio }]} value={f.nombre} onChangeText={(nombre) => setF((y) => ({ ...y, nombre }))} maxLength={80} placeholder={online ? 'Copa del viernes' : `Torneo en ${f.lugar || 'la tienda'}`} placeholderTextColor={t.medio} />)}
++        <Toque onPress={async () => { const x = await elegirFoto([16, 9]); if (x) pon({ cartel: x }) }} accessibilityLabel="Poner un cartel" estilo={{ height: 150, borderRadius: 26, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', gap: 8, borderWidth: f.cartel ? 0 : 2, borderStyle: 'dashed', borderColor: t.raya }}>{f.cartel ? <Image source={f.cartel.uri} style={{ position: 'absolute', inset: 0 }} contentFit="cover" /> : <><Icono nombre="image" tamano={30} color="medio" /><Texto color="medio">Pon un cartel, si quieres</Texto></>}</Toque>
++        {Bloque('Las rondas', <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, borderRadius: 24, backgroundColor: t.caja }}>{[['minus', -1], ['plus', 1]].map(([i, d], k) => <Toque key={i} accessibilityLabel={d > 0 ? 'Una ronda más' : 'Una ronda menos'} onPress={() => pon({ rondas: Math.max(1, Math.min(15, rondas + d)) })} estilo={{ width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', order: k * 2, backgroundColor: t.cajaAlta }}><Icono nombre={i} tamano={24} /></Toque>)}<View style={{ flex: 1, alignItems: 'center' }}><Texto tipo="cifra">{rondas}</Texto><Texto tipo="nota" color="medio">{f.rondas ? 'rondas suizas' : `las justas para ${f.plazas || 'empezar'}`}</Texto></View></View>)}
++        {Bloque('Cada partida', <><Fichas L={[[1, 'A una'], [3, 'Al mejor de tres']]} v={f.bo} k="bo" /><Fichas L={[30, 40, 50, 60, 75].map((n) => [n, `${n} min`])} v={f.minutos} k="minutos" /></>)}
++        {Bloque('La final', <Fichas L={[[0, 'Sin final'], [4, 'Top 4'], [8, 'Top 8'], [16, 'Top 16']]} v={f.corte} k="corte" />)}
++        {Bloque('Las listas de mazo', <Fichas L={[['al_terminar', 'Se ven al acabar'], ['en_juego', 'Desde la ronda 1'], ['nunca', 'Nunca']]} v={f.listas} k="listas" />)}
++        {Bloque('Si quieres', <><TextInput style={campo} value={f.precio} onChangeText={(precio) => setF((y) => ({ ...y, precio }))} keyboardType="decimal-pad" placeholder="Precio de la entrada, en €" placeholderTextColor={t.medio} /><TextInput style={[campo, { minHeight: 100, paddingTop: 15, textAlignVertical: 'top' }]} multiline value={f.descripcion} onChangeText={(descripcion) => setF((y) => ({ ...y, descripcion }))} placeholder="Premios, normas, lo que haya que saber" placeholderTextColor={t.medio} /></>)}</>}
++      {paso === 2 && <View style={{ borderRadius: 28, overflow: 'hidden', backgroundColor: t.caja }}><View style={{ height: 180, overflow: 'hidden' }}>{f.cartel ? <Image source={f.cartel.uri} style={{ flex: 1 }} contentFit="cover" /> : <FondoDeTorneo x={{ format: 'standard' }} alto={180} />}</View><View style={{ padding: 20, gap: 16 }}><Texto tipo="grande">{f.nombre}</Texto>{[['calendar', `${inicio?.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}, a las ${f.hora}`, 0], [online ? 'globe' : 'mapPin', online ? 'Online, en TCG Live' : f.lugar, 0], ['users', f.plazas ? `${f.plazas} plazas` : 'Sin límite de plazas', 0], ['cruce', frases.suizas, 1], ['trophy', frases.corte, 1], ['clock', `${f.minutos} minutos por ronda`, 1], ...(Number(String(f.precio).replace(',', '.')) > 0 ? [['coins', `${f.precio} € la entrada`, 1]] : [])].map(([i, x, p]) => <Toque key={i} onPress={() => setPaso(p)} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 13 }}><Icono nombre={i} tamano={22} color={a.color} /><Texto estilo={{ flex: 1 }}>{x}</Texto><Icono nombre="edit" tamano={16} color="tenue" /></Toque>)}</View></View>}
++    </Animated.View></ScrollView>
++    <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: M, paddingTop: 10, paddingBottom: s.bottom + 12 }}>{paso > 0 && <Boton suave icono="arrowLeft" onPress={() => setPaso(paso - 1)} estilo={{ width: 58, paddingHorizontal: 0 }} />}<Boton texto={va ? 'Creando…' : falta || (paso === 2 ? 'Crear y abrir' : 'Seguir')} icono={paso === 2 && !va ? 'trophy' : null} desactivado={Boolean(falta) || va} onPress={() => (paso < 2 ? setPaso(paso + 1) : crear())} estilo={{ flex: 1 }} /></View>
++  </KeyboardAvoidingView></Seccion>
++}
+diff --git a/app-movil/src/pantallas/Cuenta.js b/app-movil/src/pantallas/Cuenta.js
+index 5e1b7db4..98584393 100644
+--- a/app-movil/src/pantallas/Cuenta.js
++++ b/app-movil/src/pantallas/Cuenta.js
+@@ -59,19 +59,6 @@ export function Tu({ navigation }) {
+   </ScrollView></Seccion>
+ }
+ // Editar tu perfil viéndolo: tocas lo que quieres cambiar y se cambia ahí mismo.
+-export function EditarPerfil({ navigation }) {
+-  const { perfil: p } = usarSesion(); const t = usarTema(); const { width } = useWindowDimensions(); const w = anchoDe(width, 3)
+-  const [nombre, setNombre] = useState(nombreDe(p)); const [bio, setBio] = useState(p?.bio || ''); const [color, setColor] = useState('#7d5bd0'); const mejor = usarMejores(6).data || []
+-  useLayoutEffect(() => navigation.setOptions({ title: 'Tu perfil', headerRight: () => <Toque onPress={navigation.goBack} estilo={{ paddingHorizontal: 14, height: 44, justifyContent: 'center' }}><Texto tipo="fuerte" color="azul">Guardar</Texto></Toque> }), [])
+-  const campo = { borderRadius: 18, paddingHorizontal: 16, fontSize: 16, fontFamily: LETRA.normal, color: t.texto, backgroundColor: t.caja, minHeight: 52 }
+-  return <Seccion value="Inicio"><ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 60, gap: 16 }}>
+-    <CabezaDePersona p={{ ...p, display_name: nombre, bio: '', banner_color: color }} alto={130} tocar />
+-    <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: M }}>{['#1f5a7c', '#7d5bd0', '#c5434d', '#2f9468', '#dba636', '#d95c97', '#3b4753'].map((c) => <Toque key={c} accessibilityLabel="Color" onPress={() => setColor(c)} estilo={{ flex: 1, height: 38, borderRadius: 14, backgroundColor: c, borderWidth: c === color ? 3 : 0, borderColor: t.texto }} />)}</View>
+-    <View style={{ paddingHorizontal: M, gap: 10 }}><TextInput value={nombre} onChangeText={setNombre} style={campo} accessibilityLabel="Tu nombre" /><TextInput value={bio} onChangeText={setBio} multiline placeholder="Cuenta algo de ti" placeholderTextColor={t.medio} style={[campo, { minHeight: 84, paddingTop: 14, textAlignVertical: 'top' }]} /></View>
+-    <View style={{ marginHorizontal: M, padding: 14, borderRadius: 24, gap: 12, backgroundColor: t.caja }}><Texto tipo="fuerte">Tu vitrina</Texto><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>{Array.from({ length: 6 }, (_, i) => { const x = mejor[i], a = Math.floor((width - 2 * M - 48) / 3); return i < 4 && x ? <View key={i}><Carta carta={x.carta} ancho={a} /><View style={{ position: 'absolute', right: 5, top: 5, width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(8,16,24,.86)' }}><Icono nombre="x" tamano={16} color="#fff" /></View></View> : <View key={i} style={{ width: a, height: a / 0.716, borderRadius: 10, borderWidth: 2, borderStyle: 'dashed', borderColor: t.raya, alignItems: 'center', justifyContent: 'center' }}><Icono nombre="plus" tamano={28} color="medio" /></View> })}</View></View>
+-    <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: M }}>{[['instagram', 'Instagram', '#d9488b'], ['youtube', 'YouTube', '#e5383b'], ['tiktok', 'TikTok', t.texto], ['xLogo', 'X', t.texto]].map(([i, x, c], k) => <Toque key={x} estilo={{ flex: 1, height: 78, borderRadius: 20, alignItems: 'center', justifyContent: 'center', gap: 7, backgroundColor: t.caja }}><Icono nombre={i} tamano={25} color={c} /><Texto tipo="nota" color="medio">{k ? 'Añadir' : x}</Texto></Toque>)}</View>
+-  </ScrollView></Seccion>
+-}
+ export function MisCartas({ navigation }) {
+   const { width } = useWindowDimensions(); const t = usarTema(); const w = (width - 2 * M - 20) / 3; const q = usarLineas(); const yo = usarYo()
+   const [orden, setOrden] = useState('valor'); const [b, setB] = useState('')
+diff --git a/app-movil/src/pantallas/EditarPerfil.js b/app-movil/src/pantallas/EditarPerfil.js
+new file mode 100644
+index 00000000..620424c7
+--- /dev/null
++++ b/app-movil/src/pantallas/EditarPerfil.js
+@@ -0,0 +1,56 @@
++// Tu perfil, editado sobre él mismo: tocas la foto, el fondo o un hueco de la vitrina y lo cambias.
++import { useEffect, useLayoutEffect, useState } from 'react'
++import { ScrollView, TextInput, View, useWindowDimensions } from 'react-native'
++import { useQuery, useQueryClient } from '@tanstack/react-query'
++import { KeyboardAvoidingView } from 'react-native-keyboard-controller'
++import { useHeaderHeight } from '@react-navigation/elements'
++import { LETRA, M, Seccion, usarAcento, usarTema } from '../base/tema'
++import { usarSesion } from '../base/sesion'
++import { supabase } from '../base/supabase'
++import { avisar } from '../base/avisar'
++import { Texto } from '../piezas/Texto'
++import { Toque, vibrar } from '../piezas/Toque'
++import { Icono } from '../piezas/Icono'
++import { Carta } from '../piezas/Carta'
++import { Hoja } from '../piezas/Hoja'
++import { Boton, Ficha, nombreDe } from '../piezas/base'
++import { elegirFoto, subirFoto } from '../piezas/foto'
++import { ElegirCarta } from './Album'
++import { SinCuenta } from './Coleccion'
++import { CabezaDePersona } from './Persona'
++import { claveDeCarta } from '../../../js/mi-coleccion/datos.js'
++import { HUECOS, guardarVitrina, leerVitrina } from '../../../js/vitrina.js'
++import { REDES, TEMAS, esCreador, nombreDeCuenta } from '../../../js/perfil-redes.js'
++
++const COLORES = ['#1f5a7c', '#7d5bd0', '#c5434d', '#2f9468', '#dba636', '#d95c97', '#3b4753']
++const DE_RED = { instagram: '#d9488b', youtube: '#e5383b' }
++export default function EditarPerfil({ navigation }) {
++  const { perfil: p, releer } = usarSesion(); const yo = p?.id; const t = usarTema(); const a = usarAcento('Inicio'); const { width } = useWindowDimensions(); const alto = useHeaderHeight(); const qc = useQueryClient()
++  const [x, setX] = useState(null); const [V, setV] = useState(null); const [hueco, setHueco] = useState(null); const [red, setRed] = useState(null); const [va, setVa] = useState(false)
++  useEffect(() => { if (p && !x) setX({ display_name: p.display_name || nombreDe(p), bio: p.bio || '', banner_color: p.banner_color || COLORES[0], avatar_url: p.avatar_url, banner_url: p.banner_url, creador_temas: p.creador_temas || [], ...Object.fromEntries(REDES.map((r) => [r.col, p[r.col] || ''])) }) }, [p])
++  useQuery({ queryKey: ['mi-vitrina', yo], enabled: Boolean(yo), gcTime: 0, queryFn: async () => { const r = await leerVitrina(yo); if (r.estado !== 'ok') throw new Error(r.estado); const L = r.cartas; setV((v) => v || L); return true } })
++  const foto = async (tipo, aspecto) => { try { const f = await elegirFoto(aspecto); if (!f) return; setVa(true); const u = await subirFoto(yo, f, tipo); setX((y) => ({ ...y, [`${tipo}_url`]: u })); vibrar('bien') } catch (e) { avisar(e.message, 'error') } setVa(false) }
++  const guardar = async () => {
++    const fila = { display_name: x.display_name.trim() || null, bio: x.bio.trim(), banner_color: x.banner_color, avatar_url: x.avatar_url || null, banner_url: x.banner_url || null }
++    if ('red_instagram' in p) for (const r of REDES) { const c = nombreDeCuenta(r, x[r.col]); if (c === null) { vibrar('mal'); return avisar(`Esa cuenta de ${r.nombre} no parece buena`, 'error') } fila[r.col] = c || null }
++    if (esCreador(p)) fila.creador_temas = x.creador_temas
++    setVa(true)
++    try { const { error } = await supabase.from('user_profiles').update(fila).eq('id', yo); if (error) throw error; if (V) await guardarVitrina(yo, V.map((c) => claveDeCarta(c.id, c.market))); await releer(); for (const k of ['persona', 'de-coleccion', 'mi-vitrina']) qc.invalidateQueries({ queryKey: [k] }); vibrar('bien'); avisar('Perfil guardado', 'bien'); navigation.goBack() } catch (e) { vibrar('mal'); avisar('No se ha podido guardar', 'error'); setVa(false) }
++  }
++  useLayoutEffect(() => navigation.setOptions({ title: 'Tu perfil', headerRight: () => <Toque disabled={va || !x} onPress={guardar} estilo={{ paddingHorizontal: 14, height: 44, justifyContent: 'center' }}><Texto tipo="fuerte" color={va ? 'medio' : a.color}>{va ? 'Un momento' : 'Guardar'}</Texto></Toque> }))
++  if (!p) return <SinCuenta icono="user" titulo="Tu perfil" texto="Entra y ponlo a tu gusto." />
++  if (!x) return null
++  const campo = { borderRadius: 18, paddingHorizontal: 16, fontSize: 16, fontFamily: LETRA.normal, color: t.texto, backgroundColor: t.caja, minHeight: 54 }, w = Math.floor((width - 2 * M - 28 - 20) / 3), L = V || []
++  return <Seccion value="Inicio"><KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" keyboardVerticalOffset={alto}><ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 60, gap: 18 }}>
++    <CabezaDePersona p={{ ...p, ...x, display_name: x.display_name || ' ', bio: '' }} alto={130} tocar={{ fondo: () => foto('banner', [16, 6]), cara: () => foto('avatar', [1, 1]) }} />
++    <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: M }}>{COLORES.map((c) => <Toque key={c} vibra="toque" accessibilityLabel="Color del fondo" accessibilityState={{ selected: c === x.banner_color }} onPress={() => setX({ ...x, banner_color: c, banner_url: null })} estilo={{ flex: 1, height: 40, borderRadius: 14, backgroundColor: c, borderWidth: c === x.banner_color && !x.banner_url ? 3 : 0, borderColor: t.texto }} />)}</View>
++    <View style={{ paddingHorizontal: M, gap: 10 }}><TextInput value={x.display_name} onChangeText={(v) => setX({ ...x, display_name: v })} maxLength={40} style={[campo, { fontFamily: LETRA.tituloMedio, fontSize: 19 }]} accessibilityLabel="Tu nombre" placeholder="Tu nombre" placeholderTextColor={t.medio} /><TextInput value={x.bio} onChangeText={(v) => setX({ ...x, bio: v })} multiline maxLength={300} placeholder="Cuenta algo de ti" placeholderTextColor={t.medio} style={[campo, { minHeight: 90, paddingTop: 15, textAlignVertical: 'top' }]} /></View>
++    <View style={{ marginHorizontal: M, padding: 14, borderRadius: 24, gap: 12, backgroundColor: t.caja }}><View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Texto tipo="titulo">Tu vitrina</Texto><Texto color="medio">{L.length} de {HUECOS}</Texto></View><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>{L.map((c, i) => <View key={claveDeCarta(c.id, c.market)}><Toque onPress={() => setHueco(i)}><Carta carta={c} ancho={w} /></Toque><Toque hunde={0.85} accessibilityLabel="Quitar de la vitrina" onPress={() => { vibrar(); setV(L.filter((_, k) => k !== i)) }} estilo={{ position: 'absolute', right: -5, top: -5, width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#fff', backgroundColor: '#10202c' }}><Icono nombre="x" tamano={16} color="#fff" /></Toque></View>)}{V && L.length < HUECOS && <Toque accessibilityLabel="Poner una carta" onPress={() => setHueco(L.length)} estilo={{ width: w, height: w / 0.716, borderRadius: 10, borderWidth: 2, borderStyle: 'dashed', borderColor: t.tenue, alignItems: 'center', justifyContent: 'center' }}><Icono nombre="plus" tamano={28} color="medio" /></Toque>}</View></View>
++    <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: M }}>{REDES.map((r) => <Toque key={r.col} onPress={() => setRed(r)} accessibilityLabel={r.nombre} estilo={{ flex: 1, height: 82, borderRadius: 20, alignItems: 'center', justifyContent: 'center', gap: 7, paddingHorizontal: 5, backgroundColor: t.caja }}><Icono nombre={r.icono} tamano={26} color={x[r.col] ? DE_RED[r.icono] || 'texto' : 'tenue'} /><Texto tipo="nota" color={x[r.col] ? 'texto' : 'medio'} numberOfLines={1}>{x[r.col] || 'Añadir'}</Texto></Toque>)}</View>
++    {esCreador(p) && <View style={{ paddingHorizontal: M, gap: 12 }}><Texto tipo="titulo">De qué hablas</Texto><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{TEMAS.map((k) => { const si = x.creador_temas.includes(k.id); return <Ficha key={k.id} texto={k.nombre} puesta={si} onPress={() => setX({ ...x, creador_temas: si ? x.creador_temas.filter((y) => y !== k.id) : [...x.creador_temas, k.id] })} /> })}</View></View>}
++    <Boton texto={va ? 'Un momento…' : 'Guardar'} icono={va ? null : 'check'} desactivado={va} onPress={guardar} estilo={{ marginHorizontal: M }} />
++  </ScrollView></KeyboardAvoidingView>
++    <ElegirCarta abierta={hueco != null} cerrar={() => setHueco(null)} titulo="¿Cuál enseñas?" elegir={(c) => { const k = claveDeCarta(c.id, c.market); if (L.some((y, i) => i !== hueco && claveDeCarta(y.id, y.market) === k)) return avisar('Ya la tienes puesta', 'error'); vibrar('bien'); const N = [...L]; N[hueco] = c; setV(N); setHueco(null) }} />
++    <Hoja abierta={Boolean(red)} alCerrar={() => setRed(null)} titulo={red?.nombre || ' '} pie={<Boton texto="Listo" onPress={() => setRed(null)} />}><View style={{ paddingHorizontal: M }}>{red && <TextInput autoFocus autoCapitalize="none" autoCorrect={false} value={x[red.col]} onChangeText={(v) => setX({ ...x, [red.col]: v })} onSubmitEditing={() => setRed(null)} placeholder="@tu_cuenta" placeholderTextColor={t.medio} style={campo} />}</View></Hoja>
++  </Seccion>
++}
+diff --git a/app-movil/src/pantallas/Foro.js b/app-movil/src/pantallas/Foro.js
+index 46c5a970..0e78a29d 100644
+--- a/app-movil/src/pantallas/Foro.js
++++ b/app-movil/src/pantallas/Foro.js
+@@ -4,14 +4,15 @@ import { RefreshControl, ScrollView, TextInput, View, useWindowDimensions } from
+ import { FlashList } from '@shopify/flash-list'
+ import { Image } from 'expo-image'
+ import { useNavigation } from '@react-navigation/native'
+-import { useQuery } from '@tanstack/react-query'
++import { useQuery, useQueryClient } from '@tanstack/react-query'
++import { avisar } from '../base/avisar'
+ import { BotonDeCabecera, SeccionDePartes, usarParte } from '../navegacion'
+ import { LETRA, M, Seccion, usarAcento, usarTema } from '../base/tema'
+ import { usarYo } from '../base/sesion'
+ import { supabase } from '../base/supabase'
+ import { lanzar } from '../base/datos'
+ import { Texto } from '../piezas/Texto'
+-import { Toque } from '../piezas/Toque'
++import { Toque, vibrar } from '../piezas/Toque'
+ import { Icono } from '../piezas/Icono'
+ import { PestanasArriba } from '../piezas/PestanasArriba'
+ import { Avatar, Boton, Fallo, Ficha, Fila, Siluetas, Tramo, Vacio, deLaWeb, nombreDe } from '../piezas/base'
+@@ -106,7 +107,7 @@ export function Sala({ route, navigation }) {
+ const TIPO_EVENTO = { card_show: 'Card show', trade_night: 'Trade night', torneo: 'Torneo', prerelease: 'Prerelease' }
+ const ICONO_EVENTO = { card_show: 'cards', trade_night: 'moon', trade_day: 'arrowLeftRight', torneo: 'trophy', prerelease: 'package' }
+ function Eventos() {
+-  const p = usarParte('eventos'); const nav = useNavigation(); const t = usarTema(); const a = usarAcento(); const { width } = useWindowDimensions(); const w2 = anchoDe(width, 2, 12)
++  const p = usarParte('eventos'); const yo = usarYo(); const qc = useQueryClient(); const nav = useNavigation(); const t = usarTema(); const a = usarAcento(); const { width } = useWindowDimensions(); const w2 = anchoDe(width, 2, 12)
+   const [tipo, setTipo] = useState(''); const [ciudad, setCiudad] = useState('')
+   const q = useQuery({ queryKey: ['eventos'], queryFn: async () => lanzar(await supabase.rpc('eventos_lista')) || [] })
+   const T = q.data || []
+@@ -115,13 +116,14 @@ function Eventos() {
+   const fondo = (e, alto) => <><View style={{ position: 'absolute', inset: 0, backgroundColor: e.color || '#2b6a93', opacity: 0.55 }} />{(e.cartel_url || e.logo_url) && <Image source={e.cartel_url || e.logo_url} blurRadius={e.cartel_url ? 0 : 26} style={{ position: 'absolute', inset: 0, opacity: e.cartel_url ? 1 : 0.6 }} contentFit="cover" />}{e.logo_url && <Image source={e.logo_url} style={{ width: alto * 0.62, height: alto * 0.62, borderRadius: 18 }} contentFit="contain" />}</>
+   const hoja = (e, chica) => <View style={{ position: 'absolute', top: 10, right: 10, minWidth: chica ? 44 : 56, paddingHorizontal: 8, paddingVertical: chica ? 4 : 7, borderRadius: 14, alignItems: 'center', backgroundColor: '#fff' }}><Texto tipo="nota" color="#be185d" estilo={{ fontFamily: 'Inter_700Bold', fontSize: chica ? 10 : 12 }}>{new Date(e.empieza).toLocaleDateString('es-ES', { month: 'short' }).toUpperCase()}</Texto><Texto tipo={chica ? 'fuerte' : 'titulo'} color="#0d1b2a">{dias(e)}</Texto></View>
+   const abrir = (e) => nav.navigate('Evento', { slug: e.slug, evento: e })
++  const voy = async (e) => { if (!yo) return nav.navigate('Entrar'); const si = !e.voy; vibrar(si ? 'bien' : 'toque'); const antes = qc.getQueryData(['eventos']); qc.setQueryData(['eventos'], (L) => L?.map((x) => (x.id === e.id ? { ...x, voy: si, van: Math.max(0, Number(x.van || 0) + (si ? 1 : -1)) } : x))); const { error } = await supabase.rpc('evento_voy', { p_evento: e.id, p_voy: si, p_oculto: false }); if (error) { qc.setQueryData(['eventos'], antes); avisar('No se ha podido guardar', 'error') } qc.invalidateQueries({ queryKey: ['evento'] }) }
+   const quedan = (e) => Math.max(0, Math.ceil((new Date(e.empieza) - Date.now()) / 864e5))
+   return <ScrollView {...p} contentContainerStyle={{ paddingBottom: p.abajo }} refreshControl={<RefreshControl refreshing={false} onRefresh={q.refetch} tintColor={t.medio} />}>
+     <FilaDeFiltros><Desplegable titulo="Dónde" opciones={[{ id: '', texto: 'Toda España', icono: 'mapPin' }, ...[...new Set(T.map((e) => e.ciudad).filter(Boolean))].map((c) => ({ id: c, texto: c, icono: 'mapPin' }))]} elegida={ciudad} alElegir={setCiudad} />{[...new Set(T.map((e) => e.tipo))].map((k) => <Ficha key={k} texto={TIPO_EVENTO[k] || 'Trade day'} icono={ICONO_EVENTO[k] || 'calendar'} puesta={tipo === k} onPress={() => setTipo(tipo === k ? '' : k)} />)}</FilaDeFiltros>
+     {q.isPending ? <Siluetas n={3} alto={180} /> : q.isError ? <Fallo reintentar={q.refetch} /> : <>
+       {vienen.map((e) => <Toque key={e.id} hunde={0.985} onPress={() => abrir(e)} estilo={{ marginHorizontal: M, marginBottom: 14, borderRadius: 26, overflow: 'hidden', backgroundColor: t.caja }}><View style={{ height: 176, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>{fondo(e, 176)}{hoja(e)}<View style={{ position: 'absolute', left: 12, top: 12, flexDirection: 'row', alignItems: 'center', gap: 6, height: 32, paddingHorizontal: 12, borderRadius: 16, backgroundColor: 'rgba(8,16,24,.8)' }}><Icono nombre={ICONO_EVENTO[e.tipo] || 'calendar'} tamano={16} color="#fff" /><Texto tipo="nota" color="#fff" estilo={{ fontFamily: 'Inter_600SemiBold' }}>{TIPO_EVENTO[e.tipo] || 'Trade day'}</Texto></View></View>
+         <View style={{ padding: 16, gap: 10 }}><Texto tipo="grande" estilo={{ fontSize: 23, lineHeight: 28 }}>{e.nombre}</Texto><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14, rowGap: 6 }}>{[['clock', `Faltan ${quedan(e)} días`], ['mapPin', e.ciudad || e.sitio], ['ticket', null]].filter(([, x]) => x).map(([i, x]) => <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Icono nombre={i} tamano={17} color="medio" /><Texto tipo="chico" color="medio">{x}</Texto></View>)}</View>
+-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 4 }}><View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 9 }}>{e.caras?.length ? <><Caras gente={e.caras} tamano={32} max={4} total={0} /><Texto tipo="chico" color="medio">{e.van === 1 ? 'Va 1' : `Van ${e.van}`}</Texto></> : <Texto tipo="chico" color="medio">Sé el primero</Texto>}</View><Boton texto="¡Voy!" icono="check" estilo={{ minHeight: 46 }} /></View></View></Toque>)}
++          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 4 }}><View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 9 }}>{e.caras?.length ? <><Caras gente={e.caras} tamano={32} max={4} total={0} /><Texto tipo="chico" color="medio">{e.van === 1 ? 'Va 1' : `Van ${e.van}`}</Texto></> : <Texto tipo="chico" color="medio">Sé el primero</Texto>}</View><Boton texto={e.voy ? 'Vas' : '¡Voy!'} icono={e.voy ? 'check' : 'plus'} suave={Boolean(e.voy)} onPress={() => voy(e)} estilo={{ minHeight: 46 }} /></View></View></Toque>)}
+       {!vienen.length && <Vacio icono="calendar" titulo="Nada a la vista" texto="Card shows, trade nights y torneos: en cuanto haya uno, saldrá aquí." />}
+       {pasados.length > 0 && <><Tramo titulo="Ya pasaron" /><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingHorizontal: M }}>{pasados.slice(0, 10).map((e) => <Toque key={e.id} onPress={() => abrir(e)} estilo={{ width: w2, borderRadius: 20, overflow: 'hidden', backgroundColor: t.caja }}><View style={{ height: 96, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>{fondo(e, 96)}{hoja(e, true)}</View><View style={{ padding: 11, gap: 5 }}><Texto tipo="chico" numberOfLines={1} estilo={{ fontFamily: 'Inter_600SemiBold' }}>{e.nombre}</Texto><View style={{ flexDirection: 'row', alignItems: 'center', height: 24 }}>{e.van > 0 ? <><Caras gente={e.caras} tamano={22} max={3} total={0} /><Texto tipo="nota" color="medio" estilo={{ marginLeft: 6 }}>{e.van === 1 ? 'Fue 1' : `Fueron ${e.van}`}</Texto></> : <Texto tipo="nota" color="medio">{e.ciudad}</Texto>}</View></View></Toque>)}</View></>}
+     </>}</ScrollView>
+@@ -155,15 +157,17 @@ function Gente() {
+ const RED = { instagram: ['instagram', '#d9488b'], youtube: ['youtube', '#e5383b'], tiktok: ['tiktok', '#e8eef2'], x: ['xLogo', '#e8eef2'] }
+ const redDe = (u) => (/instagram/.test(u) ? 'instagram' : /youtu/.test(u) ? 'youtube' : /tiktok/.test(u) ? 'tiktok' : 'x')
+ function Creadores() {
+-  const p = usarParte('creadores'); const nav = useNavigation(); const t = usarTema(); const { width } = useWindowDimensions(); const w = anchoDe(width - 24, 4, 7)
++  const p = usarParte('creadores'); const yo = usarYo(); const qc = useQueryClient(); const nav = useNavigation(); const t = usarTema(); const { width } = useWindowDimensions(); const w = anchoDe(width - 24, 4, 7)
+   const [tema, setTema] = useState('')
+   const q = useQuery({ queryKey: ['creadores'], queryFn: async () => { const P = lanzar(await supabase.from('user_profiles').select('id, username, display_name, avatar_url, banner_url, banner_color, bio, creador_temas, red_instagram, red_youtube, red_tiktok, red_x').eq('is_creator', true).eq('is_banned', false)); const ids = P.map((x) => x.id); const [o, g, f] = await Promise.all([supabase.from('creador_posts').select('user_id, enlace, titulo, portada, publicado_el').in('user_id', ids).order('publicado_el', { ascending: false }).limit(300), supabase.from('guides').select('author_id, slug, title, cover_image, published_at').in('author_id', ids).eq('kind', 'guide').not('published_at', 'is', null).order('published_at', { ascending: false }).limit(200), supabase.from('user_follows').select('following_id').in('following_id', ids).limit(5000)]); return P.map((x) => ({ ...x, seguidores: (f.data || []).filter((y) => y.following_id === x.id).length, posts: [...(o.data || []).filter((y) => y.user_id === x.id).map((y) => ({ foto: y.portada, titulo: y.titulo, dia: y.publicado_el, red: redDe(y.enlace) })), ...(g.data || []).filter((y) => y.author_id === x.id).map((y) => ({ foto: y.cover_image, titulo: y.title, dia: y.published_at, slug: y.slug }))].sort((y, z) => String(z.dia).localeCompare(String(y.dia))) })).sort((x, y) => String(y.posts[0]?.dia || '').localeCompare(String(x.posts[0]?.dia || ''))) } })
++  const ks = ['a-quien-sigo', yo]; const sigo = useQuery({ queryKey: ks, enabled: Boolean(yo), queryFn: async () => lanzar(await supabase.from('user_follows').select('following_id').eq('follower_id', yo).limit(2000)).map((x) => x.following_id) })
++  const seguir = async (id) => { if (!yo) return nav.navigate('Entrar'); const antes = sigo.data || [], si = !antes.includes(id); vibrar(si ? 'bien' : 'toque'); qc.setQueryData(ks, si ? [...antes, id] : antes.filter((y) => y !== id)); const T = supabase.from('user_follows'); const { error } = await (si ? T.insert({ follower_id: yo, following_id: id }) : T.delete().eq('follower_id', yo).eq('following_id', id)); if (error) { qc.setQueryData(ks, antes); avisar('No se ha podido guardar', 'error') } qc.invalidateQueries({ queryKey: ['sigo-a', id] }) }
+   const temas = TEMAS_CREADOR.filter((x) => (q.data || []).some((y) => (y.creador_temas || []).includes(x.id)))
+   const L = (q.data || []).filter((x) => !tema || (x.creador_temas || []).includes(tema))
+   return <FlashList {...p} data={L} keyExtractor={(x) => x.id} contentContainerStyle={{ paddingBottom: p.abajo }} ListHeaderComponent={<FilaDeFiltros><Ficha texto="Todos" icono="layoutGrid" puesta={!tema} onPress={() => setTema('')} />{temas.map((x) => <Ficha key={x.id} texto={x.nombre} icono={ICONO_TEMA[x.id]} puesta={tema === x.id} onPress={() => setTema(tema === x.id ? '' : x.id)} />)}</FilaDeFiltros>} ListEmptyComponent={q.isPending ? <Siluetas n={3} alto={190} /> : q.isError ? <Fallo reintentar={q.refetch} /> : <Vacio icono="sparkles" titulo="Muy pronto" />}
+     renderItem={({ item: x }) => <Toque hunde={0.985} onPress={() => nav.navigate('Persona', { username: x.username, id: x.id, perfil: x })} estilo={{ marginHorizontal: M, marginBottom: 14, borderRadius: 24, overflow: 'hidden', backgroundColor: t.caja }}>
+       <View style={{ height: 78, backgroundColor: /^#/.test(x.banner_color || '') ? x.banner_color : '#7a3a68' }}>{x.banner_url && <Image source={deLaWeb(x.banner_url)} style={{ flex: 1 }} contentFit="cover" cachePolicy="memory-disk" />}</View>
+-      <View style={{ padding: 12, paddingTop: 0, gap: 11 }}><View style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-end', marginTop: -22 }}><Avatar perfil={x} tamano={68} aro={t.caja} /><View style={{ flex: 1 }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Texto tipo="titulo" numberOfLines={1} estilo={{ flexShrink: 1 }}>{nombreDe(x)}</Texto><Icono nombre="checkCircle" tamano={17} color="#3b9fe0" /></View><Texto tipo="nota" color="medio" numberOfLines={1}>{(x.creador_temas || []).map((k) => TEMAS_CREADOR.find((y) => y.id === k)?.nombre).filter(Boolean).slice(0, 3).join(' · ') || 'Creador de contenido'}</Texto></View><Boton suave texto="Seguir" estilo={{ minHeight: 40, paddingHorizontal: 16, backgroundColor: t.cajaAlta }} /></View>
++      <View style={{ padding: 12, paddingTop: 0, gap: 11 }}><View style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-end', marginTop: -22 }}><Avatar perfil={x} tamano={68} aro={t.caja} /><View style={{ flex: 1 }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Texto tipo="titulo" numberOfLines={1} estilo={{ flexShrink: 1 }}>{nombreDe(x)}</Texto><Icono nombre="checkCircle" tamano={17} color="#3b9fe0" /></View><Texto tipo="nota" color="medio" numberOfLines={1}>{(x.creador_temas || []).map((k) => TEMAS_CREADOR.find((y) => y.id === k)?.nombre).filter(Boolean).slice(0, 3).join(' · ') || 'Creador de contenido'}</Texto></View>{x.id !== yo && <Boton suave texto={sigo.data?.includes(x.id) ? 'Siguiendo' : 'Seguir'} onPress={() => seguir(x.id)} estilo={{ minHeight: 40, paddingHorizontal: 16, backgroundColor: t.cajaAlta }} />}</View>
+         {x.posts.length > 0 && <View style={{ flexDirection: 'row', gap: 7 }}>{x.posts.slice(0, 4).map((y, i) => <View key={i} style={{ width: w, height: w * 1.18, borderRadius: 14, overflow: 'hidden', backgroundColor: t.cajaAlta }}>{y.foto ? <Image source={y.foto} style={{ flex: 1 }} contentFit="cover" cachePolicy="memory-disk" /> : <View style={{ flex: 1, padding: 7 }}><Texto tipo="nota" numberOfLines={4} estilo={{ fontSize: 11, lineHeight: 14 }}>{y.titulo}</Texto></View>}<View style={{ position: 'absolute', left: 5, bottom: 5, width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(8,16,24,.86)' }}><Icono nombre={y.red ? RED[y.red][0] : 'bookOpen'} tamano={13} color={y.red ? RED[y.red][1] : '#34b67f'} /></View></View>)}</View>}
+         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>{['instagram', 'youtube', 'tiktok', 'x'].filter((k) => x[`red_${k}`]).map((k) => <Icono key={k} nombre={RED[k][0]} tamano={19} color="medio" />)}<View style={{ flex: 1 }} /><Texto tipo="nota" color="medio">{x.posts.length ? `${x.posts.length} con PokeDoc` : ''}{x.seguidores > 0 ? ` · ${x.seguidores} ${x.seguidores === 1 ? 'seguidor' : 'seguidores'}` : ''}</Texto></View></View></Toque>} />
+ }
+diff --git a/app-movil/src/pantallas/Jugar.js b/app-movil/src/pantallas/Jugar.js
+index 0ed02285..740d63d9 100644
+--- a/app-movil/src/pantallas/Jugar.js
++++ b/app-movil/src/pantallas/Jugar.js
+@@ -1,6 +1,6 @@
+ // Jugar: los torneos, el meta, tus mazos y tus partidas.
+-import { memo, useMemo, useState } from 'react'
+-import { RefreshControl, ScrollView, View, useWindowDimensions } from 'react-native'
++import { memo, useEffect, useMemo, useState } from 'react'
++import { RefreshControl, ScrollView, TextInput, View, useWindowDimensions } from 'react-native'
+ import { LinearGradient } from 'expo-linear-gradient'
+ import Svg, { Circle } from 'react-native-svg'
+ import { Desplegable, FilaDeFiltros } from '../piezas/Desplegable'
+@@ -10,7 +10,7 @@ import { Image } from 'expo-image'
+ import { useNavigation } from '@react-navigation/native'
+ import { useQuery, useQueryClient } from '@tanstack/react-query'
+ import { SeccionDePartes, usarParte } from '../navegacion'
+-import { M, usarAcento, usarTema } from '../base/tema'
++import { LETRA, M, usarAcento, usarTema } from '../base/tema'
+ import { usarYo } from '../base/sesion'
+ import { supabase } from '../base/supabase'
+ import { lanzar } from '../base/datos'
+@@ -60,7 +60,7 @@ const TarjetaDeTorneo = memo(function TarjetaDeTorneo({ x }) {
+   </Toque>
+ })
+ function Torneos() {
+-  const p = usarParte('torneos'); const t = usarTema(); const a = usarAcento(); const { width } = useWindowDimensions()
++  const p = usarParte('torneos'); const nav = useNavigation(); const t = usarTema(); const a = usarAcento(); const { width } = useWindowDimensions()
+   const q = usarTorneos()
+   const [ver, setVer] = useState(null); const [donde, setDonde] = useState(''); const [formato, setFormato] = useState('')
+   const T = (q.data || []).filter((x) => (!donde || x.modalidad === donde) && (!formato || x.format === formato))
+@@ -68,11 +68,12 @@ function Torneos() {
+   const puesta = ver || (G.juego.length ? 'juego' : G.vienen.length ? 'vienen' : 'fin')
+   if (q.isPending) return <Siluetas n={4} alto={190} />
+   if (q.isError && !q.data) return <Fallo reintentar={q.refetch} />
+-  return <FlashList {...p} key={puesta} data={G[puesta]} keyExtractor={(x) => x.id} contentContainerStyle={{ paddingBottom: p.abajo }} refreshControl={<RefreshControl refreshing={false} onRefresh={q.refetch} tintColor={t.medio} />}
++  return <View style={{ flex: 1 }}><FlashList {...p} key={puesta} data={G[puesta]} keyExtractor={(x) => x.id} contentContainerStyle={{ paddingBottom: p.abajo }} refreshControl={<RefreshControl refreshing={false} onRefresh={q.refetch} tintColor={t.medio} />}
+     ListHeaderComponent={<View style={{ paddingTop: 6 }}><View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: M }}>{[['vienen', 'Próximos', 'calendar'], ['juego', 'En juego', 'zap'], ['fin', 'Terminados', 'trophy']].map(([k, x, i]) => { const si = puesta === k; return <Toque key={k} vibra="toque" onPress={() => setVer(k)} accessibilityState={{ selected: si }} estilo={{ width: anchoDe(width, 3), height: 84, borderRadius: 22, padding: 12, justifyContent: 'space-between', backgroundColor: si ? a.color : t.caja }}><View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}><Icono nombre={i} tamano={21} color={si ? a.tinta : 'medio'} /><Texto tipo="titulo" color={si ? a.tinta : 'texto'}>{G[k].length}</Texto></View><Texto tipo="chico" color={si ? a.tinta : 'medio'} estilo={{ fontFamily: 'Inter_600SemiBold' }}>{x}</Texto></Toque> })}</View>
+       <FilaDeFiltros>{[['online', 'Online', 'globe'], ['presencial', 'En persona', 'mapPin']].map(([k, x, i]) => <Ficha key={k} texto={x} icono={i} puesta={donde === k} onPress={() => setDonde(donde === k ? '' : k)} />)}<Desplegable titulo="Formato" opciones={[{ id: '', texto: 'Cualquier formato', corto: 'Formato', icono: 'layers' }, ...Object.entries(FORMATO).map(([id, texto]) => ({ id, texto, icono: 'layers' }))]} elegida={formato} alElegir={setFormato} /></FilaDeFiltros></View>}
+     ListEmptyComponent={<View style={{ marginHorizontal: M, borderRadius: 26, padding: 20, paddingRight: 130, minHeight: 150, justifyContent: 'center', gap: 6, overflow: 'hidden', backgroundColor: t.caja }}><Pokemon dex={puesta === 'juego' ? 25 : 143} tamano={150} estilo={{ position: 'absolute', right: -14, bottom: -14 }} /><Texto tipo="titulo">{puesta === 'juego' ? 'Nadie juega ahora' : puesta === 'vienen' ? 'Ninguno a la vista' : 'Ninguno así'}</Texto><Texto color="medio">{puesta === 'vienen' ? 'Monta el tuyo en tres pasos.' : 'Cuando haya uno, saldrá aquí.'}</Texto></View>}
+     renderItem={({ item: x }) => <TarjetaDeTorneo x={x} />} />
++    <MasFlotante nombre="Montar un torneo" onPress={() => nav.navigate('CrearTorneo')} /></View>
+ }
+ const FUENTES = [{ id: '', texto: 'Todos los torneos', corto: 'Todos', icono: 'layoutGrid' }, { id: 'oficial', texto: 'Oficiales', icono: 'shield' }, { id: 'online', texto: 'Online', icono: 'globe' }, { id: 'pokedoc', texto: 'PokeDoc', icono: 'trophy' }]
+ const DIAS = [7, 14, 30, 90].map((d) => ({ id: d, texto: `${d} días`, icono: 'calendar' }))
+@@ -111,14 +112,12 @@ function Mazo({ m, dias }) {
+ export const usarMazos = () => { const yo = usarYo(); return useQuery({ queryKey: ['mazos', yo], enabled: Boolean(yo), queryFn: async () => { const [m, r] = await Promise.all([supabase.from('user_decks').select('id, name, format, cards, cover_card, is_public, updated_at').eq('user_id', yo).order('updated_at', { ascending: false }), supabase.from('match_log').select('user_deck_id, resultado').eq('user_id', yo).not('user_deck_id', 'is', null)]); const R = r.data || []; const L = lanzar(m).map((x) => ({ ...x, g: R.filter((y) => y.user_deck_id === x.id && y.resultado === 'win').length, n: R.filter((y) => y.user_deck_id === x.id).length })); const ids = [...new Set(L.flatMap((x) => [x.cover_card, ...(x.cards || []).slice(0, 4).map((c) => c.id || c.card_id)]).filter(Boolean))]; const C = ids.length ? await cartasPorIds(ids) : new Map(); return L.map((x) => ({ ...x, portada: C.get?.(x.cover_card) || (x.cards || []).map((c) => C.get?.(c.id || c.card_id)).find(Boolean) })) } }) }
+ const cuantas = (m) => (m.cards || []).reduce((a, c) => a + (Number(c.n ?? c.count ?? c.cantidad ?? c.qty) || 1), 0)
+ function Mazos() {
+-  const p = usarParte('mazos'); const { width } = useWindowDimensions(); const w = anchoDe(width, 2, 12); const t = usarTema(); const yo = usarYo(); const q = usarMazos()
+-  const [ver, setVer] = useState(null)
++  const p = usarParte('mazos'); const nav = useNavigation(); const { width } = useWindowDimensions(); const w = anchoDe(width, 2, 12); const t = usarTema(); const yo = usarYo(); const q = usarMazos()
+   if (!yo) return <SinCuenta icono="layers" titulo="Tus mazos" texto="Entra y los tendrás aquí, con lo que ganas con cada uno." />
+   if (q.isPending) return <Siluetas n={5} alto={96} />
+   if (q.isError) return <Fallo reintentar={q.refetch} />
+   return <><FlashList {...p} data={[...(q.data || []), { id: 'nuevo', nuevo: true }]} numColumns={2} keyExtractor={(m) => m.id} contentContainerStyle={{ paddingBottom: p.abajo, paddingTop: 8, paddingLeft: M, paddingRight: M - 12 }} refreshControl={<RefreshControl refreshing={false} onRefresh={q.refetch} tintColor={t.medio} />}
+-    renderItem={({ item: m }) => m.nuevo ? <Toque estilo={{ width: w, height: 236, marginRight: 12, marginBottom: 14, borderRadius: 24, borderWidth: 2, borderStyle: 'dashed', borderColor: t.raya, alignItems: 'center', justifyContent: 'center', gap: 8 }}><Icono nombre="plus" tamano={34} color="medio" /><Texto tipo="fuerte" color="medio">Nuevo mazo</Texto></Toque> : <CajaDeMazo m={m} w={w} abrir={() => setVer(m)} />} />
+-    <Hoja abierta={Boolean(ver)} alCerrar={() => setVer(null)} titulo={ver?.name || ' '}>{ver && <CartasDeMazo m={ver} cerrar={() => setVer(null)} />}</Hoja></>
++    renderItem={({ item: m }) => m.nuevo ? <Toque onPress={() => nav.navigate('Mazo', {})} accessibilityLabel="Nuevo mazo" estilo={{ width: w, height: 236, marginRight: 12, marginBottom: 14, borderRadius: 24, borderWidth: 2, borderStyle: 'dashed', borderColor: t.raya, alignItems: 'center', justifyContent: 'center', gap: 8 }}><Icono nombre="plus" tamano={34} color="medio" /><Texto tipo="fuerte" color="medio">Nuevo mazo</Texto></Toque> : <CajaDeMazo m={m} w={w} abrir={() => nav.navigate('Mazo', { id: m.id })} />} /></>
+ }
+ // Un mazo es una caja: el dibujo de su carta de portada, sus Pokémon y lo que gana.
+ function CajaDeMazo({ m, w, abrir }) {
+@@ -130,19 +129,14 @@ function CajaDeMazo({ m, w, abrir }) {
+     <View style={{ paddingHorizontal: 13, gap: 3, marginTop: 4 }}><Texto tipo="titulo" numberOfLines={1}>{m.name}</Texto><View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Texto tipo="nota" color="medio">{FORMATO[m.format] || 'Libre'}</Texto><Texto tipo="nota" color={n === 60 ? 'bien' : 'ambar'} estilo={{ fontFamily: 'Inter_700Bold' }}>{n}/60</Texto></View></View>
+   </Toque>
+ }
+-function CartasDeMazo({ m, cerrar }) {
+-  const nav = useNavigation()
+-  const L = (m.cards || []).map((c) => ({ id: c.id || c.card_id, n: Number(c.n ?? c.count ?? c.cantidad ?? c.qty) || 1 }))
+-  const q = useQuery({ queryKey: ['mazo-cartas', m.id, m.updated_at], queryFn: async () => { const C = await cartasPorIds([...new Set(L.map((x) => x.id))]); return L.map((x) => ({ ...x, carta: C.get?.(x.id) })).filter((x) => x.carta) } })
+-  return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingHorizontal: M }}>{(q.data || []).map((x) => <Toque key={x.id} onPress={() => { cerrar(); nav.navigate('Carta', { id: x.carta.id, market: x.carta.market, carta: x.carta }) }}><Carta carta={x.carta} ancho={78} /><View style={{ position: 'absolute', right: -4, bottom: -4, width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: '#10202c', borderWidth: 2, borderColor: '#fff' }}><Texto tipo="nota" color="#fff" estilo={{ fontFamily: 'Inter_700Bold' }}>{x.n}</Texto></View></Toque>)}</View>
+-}
++const MasFlotante = ({ nombre, onPress }) => { const a = usarAcento('Jugar'); return <Toque accessibilityLabel={nombre} vibra="golpe" hunde={0.9} onPress={onPress} estilo={{ position: 'absolute', right: M, bottom: 92, width: 58, height: 58, borderRadius: 29, alignItems: 'center', justifyContent: 'center', backgroundColor: a.color, boxShadow: '0 8px 22px rgba(0,0,0,.3)' }}><Icono nombre="plus" tamano={28} color={a.tinta} /></Toque> }
+ // ── Partidas ──
+ const RES = { win: ['V', '#22a06b', 'Victoria'], loss: ['D', '#d64550', 'Derrota'], draw: ['E', '#8394a0', 'Empate'] }
+ const Dibujo = ({ nombre, tamano = 44 }) => { const d = useMemo(() => dexesDeNombre(nombre) || [], [nombre]); return <View style={{ flexDirection: 'row', width: tamano * 1.35, justifyContent: 'center' }}><Sprites dexes={d} tamano={tamano} /></View> }
+ const PERIODOS = [{ id: 0, texto: 'Todo el tiempo', corto: 'Siempre', icono: 'calendar' }, ...[7, 30, 90, 365].map((d) => ({ id: d, texto: d === 365 ? 'Este año' : `${d} días`, icono: 'calendar' }))]
+ function Partidas() {
+   const p = usarParte('partidas'); const t = usarTema(); const a = usarAcento(); const yo = usarYo()
+-  const [ver, setVer] = useState('resumen'); const [nueva, setNueva] = useState(false); const [dias, setDias] = useState(0); const [mazo, setMazo] = useState(''); const [de, setDe] = useState('')
++  const [ver, setVer] = useState('resumen'); const [nueva, setNueva] = useState(false); const [una, setUna] = useState(null); const [dias, setDias] = useState(0); const [mazo, setMazo] = useState(''); const [de, setDe] = useState('')
+   const q = useQuery({ queryKey: ['partidas', yo], enabled: Boolean(yo), queryFn: async () => lanzar(await supabase.from('match_log').select('*').eq('user_id', yo).order('jugada_el', { ascending: false }).order('created_at', { ascending: false }).limit(1000)) })
+   const T = q.data || []
+   const L = useMemo(() => { const corte = dias ? new Date(Date.now() - dias * 864e5).toISOString().slice(0, 10) : ''; return T.filter((x) => (!corte || String(x.jugada_el) >= corte) && (!mazo || x.mi_mazo_nombre === mazo) && (!de || (de === 'torneo') === Boolean(x.torneo_id || x.torneo || x.tournament_id))) }, [q.data, dias, mazo, de])
+@@ -154,11 +148,20 @@ function Partidas() {
+     <FlashList key={ver} {...p} data={ver === 'todas' ? L : grupos} keyExtractor={(x) => x.id} contentContainerStyle={{ paddingBottom: p.abajo + 30 }} refreshControl={<RefreshControl refreshing={false} onRefresh={q.refetch} tintColor={t.medio} />}
+       ListHeaderComponent={<><FilaDeFiltros><Desplegable titulo="Cuándo" opciones={PERIODOS} elegida={dias} alElegir={setDias} /><Desplegable titulo="Con qué mazo" opciones={[{ id: '', texto: 'Todos tus mazos', corto: 'Mazo', icono: 'layers' }, ...mios.map((x) => ({ id: x, texto: x, icono: 'layers' }))]} elegida={mazo} alElegir={setMazo} /><Desplegable titulo="Dónde" opciones={[{ id: '', texto: 'Todas', icono: 'gamepad' }, { id: 'torneo', texto: 'De torneo', icono: 'trophy' }, { id: 'suelta', texto: 'Sueltas', icono: 'cruce' }]} elegida={de} alElegir={setDe} /></FilaDeFiltros>{ver === 'resumen' && L.length > 0 && <Resumen L={L} agrupa={agrupa} />}</>}
+       ListEmptyComponent={q.isPending ? <Siluetas n={7} /> : q.isError ? <Fallo reintentar={q.refetch} /> : L.length ? null : <Vacio icono="cruce" titulo="Aún no hay partidas" texto="Toca el botón y apunta la primera: son tres toques." />}
+-      renderItem={({ item: x }) => ver === 'todas' ? <Toque hunde={0.985} estilo={{ flexDirection: 'row', alignItems: 'center', marginHorizontal: M, marginBottom: 10, borderRadius: 20, overflow: 'hidden', backgroundColor: t.caja }}><View style={{ width: 7, alignSelf: 'stretch', backgroundColor: RES[x.resultado][1] }} /><View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', padding: 10, gap: 4 }}><Dibujo nombre={x.mi_mazo_nombre} tamano={44} /><View style={{ flex: 1, alignItems: 'center', gap: 1 }}><Texto tipo="fuerte" color={RES[x.resultado][1]}>{RES[x.resultado][2]}</Texto><Texto tipo="nota" color="medio" numberOfLines={1}>{fechaCorta(x.jugada_el)}</Texto></View><Dibujo nombre={x.rival_mazo_nombre} tamano={44} /></View></Toque>
++      renderItem={({ item: x }) => ver === 'todas' ? <Toque hunde={0.985} onPress={() => setUna(x)} accessibilityLabel={`${RES[x.resultado][2]} contra ${x.rival_mazo_nombre}`} estilo={{ flexDirection: 'row', alignItems: 'center', marginHorizontal: M, marginBottom: 10, borderRadius: 20, overflow: 'hidden', backgroundColor: t.caja }}><View style={{ width: 7, alignSelf: 'stretch', backgroundColor: RES[x.resultado][1] }} /><View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', padding: 10, gap: 4 }}><Dibujo nombre={x.mi_mazo_nombre} tamano={44} /><View style={{ flex: 1, alignItems: 'center', gap: 1 }}><Texto tipo="fuerte" color={RES[x.resultado][1]}>{RES[x.resultado][2]}</Texto><Texto tipo="nota" color="medio" numberOfLines={1}>{fechaCorta(x.jugada_el)}</Texto></View><Dibujo nombre={x.rival_mazo_nombre} tamano={44} /></View></Toque>
+         : <View style={{ marginHorizontal: M, marginBottom: 10, padding: 12, borderRadius: 20, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: t.caja }}><Dibujo nombre={x.nombre} tamano={48} /><View style={{ flex: 1, gap: 7 }}><Texto tipo="fuerte" numberOfLines={1}>{x.nombre}</Texto><View style={{ height: 8, borderRadius: 4, backgroundColor: '#d64550' }}><View style={{ width: `${(x.g / x.n) * 100}%`, height: 8, borderRadius: 4, backgroundColor: '#22a06b' }} /></View><Texto tipo="nota" color="medio">{x.n} {x.n === 1 ? 'partida' : 'partidas'}</Texto></View><Texto tipo="titulo" color={x.g / x.n >= 0.5 ? 'bien' : 'mal'}>{Math.round((x.g / x.n) * 100)} %</Texto></View>} />
+-    <Toque accessibilityLabel="Apuntar una partida" vibra="golpe" onPress={() => setNueva(true)} estilo={{ position: 'absolute', right: M, bottom: 92, width: 58, height: 58, borderRadius: 29, alignItems: 'center', justifyContent: 'center', backgroundColor: a.color, boxShadow: '0 8px 22px rgba(0,0,0,.3)' }}><Icono nombre="plus" tamano={28} color={a.tinta} /></Toque>
++    <MasFlotante nombre="Apuntar una partida" onPress={() => setNueva(true)} />
++    <UnaPartida x={una} cerrar={() => setUna(null)} releer={q.refetch} />
+     <Apuntar abierta={nueva} cerrar={() => setNueva(false)} previas={T} /></View>
+ }
++// Una partida apuntada: cambiar cómo quedó, ponerle una nota o borrarla.
++function UnaPartida({ x, cerrar, releer }) {
++  const t = usarTema(); const qc = useQueryClient(); const [u, setU] = useState(x); const [nota, setNota] = useState('')
++  useEffect(() => { if (x) { setU(x); setNota(x.notas || '') } }, [x])
++  if (!u) return null
++  const fin = async (cambios) => { cerrar(); const { error } = await (cambios ? supabase.from('match_log').update(cambios).eq('id', u.id) : supabase.from('match_log').delete().eq('id', u.id)); if (error) avisar('No se ha podido guardar', 'error'); else vibrar('bien'); releer(); qc.invalidateQueries({ queryKey: ['mazos'] }) }
++  return <Hoja abierta={Boolean(x)} alCerrar={() => { if (nota !== (u.notas || '')) fin({ notas: nota.trim() || null }); else cerrar() }} titulo={`Contra ${u.rival_mazo_nombre}`} pie={<Boton suave texto="Borrar la partida" icono="trash" onPress={() => fin(null)} />}><View style={{ paddingHorizontal: M, gap: 16 }}><View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 20 }}><Dibujo nombre={u.mi_mazo_nombre} tamano={70} /><Texto tipo="titulo" color="medio">vs</Texto><Dibujo nombre={u.rival_mazo_nombre} tamano={70} /></View><Texto color="medio" centro>{new Date(`${u.jugada_el}T12:00`).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}{u.donde ? ` · ${u.donde}` : ''}</Texto><View style={{ flexDirection: 'row', gap: 10 }}>{['win', 'draw', 'loss'].map((r) => <Boton key={r} texto={RES[r][2]} color={u.resultado === r ? RES[r][1] : t.caja} tinta={u.resultado === r ? '#fff' : t.texto} onPress={() => u.resultado !== r && fin({ resultado: r, juegos: null })} estilo={{ flex: 1, paddingHorizontal: 6 }} />)}</View><TextInput value={nota} onChangeText={setNota} multiline maxLength={500} placeholder="Una nota para la próxima" placeholderTextColor={t.medio} style={{ minHeight: 84, borderRadius: 18, padding: 15, fontSize: 16, textAlignVertical: 'top', fontFamily: LETRA.normal, color: t.texto, backgroundColor: t.caja }} /></View></Hoja>
++}
+ function Resumen({ L, agrupa }) {
+   const t = usarTema(); const { width } = useWindowDimensions(); const w = anchoDe(width, 2, 12)
+   const n = L.length, g = L.filter((x) => x.resultado === 'win').length, e = L.filter((x) => x.resultado === 'draw').length, d = n - g - e
+diff --git a/app-movil/src/pantallas/Mazo.js b/app-movil/src/pantallas/Mazo.js
+new file mode 100644
+index 00000000..21e30952
+--- /dev/null
++++ b/app-movil/src/pantallas/Mazo.js
+@@ -0,0 +1,103 @@
++// Un mazo tuyo: se ve como un abanico de cartas, se cambia tocando y se guarda solo.
++import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
++import { Alert, ScrollView, Share, Switch, TextInput, View, useWindowDimensions } from 'react-native'
++import Animated, { FadeInUp, LinearTransition } from 'react-native-reanimated'
++import { LinearGradient } from 'expo-linear-gradient'
++import * as Portapapeles from 'expo-clipboard'
++import Svg, { Circle } from 'react-native-svg'
++import { useQuery, useQueryClient } from '@tanstack/react-query'
++import { useSafeAreaInsets } from 'react-native-safe-area-context'
++import { BotonDeCabecera } from '../navegacion'
++import { LETRA, M, Seccion, usarAcento, usarTema } from '../base/tema'
++import { usarYo } from '../base/sesion'
++import { avisar } from '../base/avisar'
++import { Texto } from '../piezas/Texto'
++import { Toque, vibrar } from '../piezas/Toque'
++import { Icono } from '../piezas/Icono'
++import { Carta } from '../piezas/Carta'
++import { Hoja } from '../piezas/Hoja'
++import { Boton, Fallo, Ficha, Siluetas, Vacio } from '../piezas/base'
++import { FilaDeFiltros } from '../piezas/Desplegable'
++import { anchoDe } from '../piezas/bloques'
++import { CampoDeBuscar } from './Foro'
++import { borrarMazo, buscarCartas, cargarMazo, cargarSets, cartasPorIds, guardarMazo, marcasLegales, nombresConReimpresionLegal, resolverLineas } from '../../../js/constructor/datos.js'
++import { categoriaDe, claveDeNombre, esBasico, esEnergiaBasica, leerLista, nombreVisible, seccionesDelMazo, textoTcgLive, validarMazo } from '../../../js/constructor/nucleo.js'
++import { estadoDelMazo, reparto } from '../../../js/mazos-nucleo.js'
++
++const FORMATOS = [['standard', 'Estándar'], ['expanded', 'Expandido'], ['libre', 'Libre']]
++const CLASE = [['P', 'Pokémon', '#7cbae4'], ['T', 'Entrenadores', '#9d7bf5'], ['E', 'Energías', '#e4b44a']]
++const Anillo = ({ n, color, tamano = 78 }) => { const t = usarTema(), r = tamano / 2 - 5, V = 2 * Math.PI * r; return <View style={{ width: tamano, height: tamano, alignItems: 'center', justifyContent: 'center' }}><Svg width={tamano} height={tamano} style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}><Circle cx={tamano / 2} cy={tamano / 2} r={r} stroke={t.cajaAlta} strokeWidth={7} fill="none" />{n > 0 && <Circle cx={tamano / 2} cy={tamano / 2} r={r} stroke={color} strokeWidth={7} fill="none" strokeLinecap="round" strokeDasharray={`${V * Math.min(1, n / 60)} ${V}`} />}</Svg><Texto tipo="titulo">{n}</Texto></View> }
++
++export default function Mazo({ route, navigation }) {
++  const { id: idDado, texto } = route.params || {}
++  const yo = usarYo(); const t = usarTema(); const a = usarAcento('Jugar'); const s = useSafeAreaInsets(); const { width } = useWindowDimensions(); const w = anchoDe(width, 4, 9); const qc = useQueryClient()
++  const [m, setM] = useState(idDado ? null : { name: '', format: 'standard', cover_card: null, is_public: false }); const [E, setE] = useState(idDado ? null : []); const [fallo, setFallo] = useState(false)
++  const [toca, setToca] = useState(null); const [busca, setBusca] = useState(false); const [mano, setMano] = useState(false); const [ajustes, setAjustes] = useState(false); const [pega, setPega] = useState(false); const [malas, setMalas] = useState(false)
++  const id = useRef(idDado || null), sucio = useRef(false), va = useRef(null)
++  const L = useQuery({ queryKey: ['legales'], staleTime: 864e5, queryFn: marcasLegales }).data
++  const abrir = async () => { setFallo(false); try { const x = await cargarMazo(idDado); if (!x) throw new Error(); const C = await cartasPorIds((x.cards || []).map((c) => c.id)); setM(x); setE((x.cards || []).map((c) => ({ n: Number(c.n) || 1, carta: C.get(c.id) })).filter((e) => e.carta)) } catch { setFallo(true) } }
++  useEffect(() => { if (idDado) abrir() }, [])
++  // Se guarda solo, cuando dejas de tocar. El primer guardado lo crea.
++  const ultimo = useRef(null); ultimo.current = { m, E }
++  const guardar = async () => {
++    clearTimeout(va.current); const { m, E } = ultimo.current; if (!sucio.current || !E || (!E.length && !id.current)) return; sucio.current = false
++    try { const r = await guardarMazo({ id: id.current, name: m.name, format: m.format, cards: E.map((e) => ({ id: e.carta.id, n: e.n })), cover_card: m.cover_card || E.find((e) => categoriaDe(e.carta) === 'P')?.carta.id || E[0]?.carta.id, is_public: m.is_public }); id.current = r.id; qc.invalidateQueries({ queryKey: ['mazos'] }) } catch (e) { sucio.current = true; avisar(e.message || 'No se ha guardado', 'error') }
++  }
++  const toco = () => { sucio.current = true; clearTimeout(va.current); va.current = setTimeout(guardar, 900) }
++  useEffect(() => navigation.addListener('beforeRemove', () => { guardar() }), [])
++  const cambia = (x) => { setM((y) => ({ ...y, ...x })); toco() }
++  const poner = (carta, d) => { vibrar(d > 0 ? 'toque' : 'toque'); setE((L) => { const i = L.findIndex((e) => e.carta.id === carta.id); if (i < 0) return d > 0 ? [...L, { carta, n: d }] : L; const n = L[i].n + d; return n < 1 ? L.filter((_, k) => k !== i) : L.map((e, k) => (k === i ? { ...e, n } : e)) }); toco() }
++  const reimpresa = useQuery({ queryKey: ['reimpresas', (E || []).map((e) => e.carta.id).join()], enabled: Boolean(E?.length && L), queryFn: async () => [...await nombresConReimpresionLegal(E.map((e) => e.carta))] }).data
++  const v = useMemo(() => validarMazo(E || [], { formato: m?.format, legales: L || undefined, reimpresionLegal: new Set(reimpresa || []) }), [E, m?.format, L, reimpresa])
++  const S = useMemo(() => seccionesDelMazo(E || [], { estable: true }), [E]); const r = reparto(E || []), e = estadoDelMazo(v.total, v.problemas, m?.format), color = e.clase === 'ok' ? t.bien : e.clase === 'mal' ? t.mal : t.ambar
++  const importar = async (txt) => { const { lineas } = leerLista(txt); if (!lineas.length) return avisar('No veo ninguna carta en esa lista', 'error'); const R = await resolverLineas(lineas); const X = R.resueltas; if (!X.length) return avisar('No he encontrado esas cartas', 'error'); setE(X.map((x) => ({ n: x.linea.n, carta: x.carta }))); toco(); setPega(false); vibrar('bien'); const no = R.sinResolver.length; avisar(no ? `No encuentro ${no}: ${R.sinResolver.slice(0, 2).map((x) => x.nombre).join(', ')}` : 'Lista puesta', no ? 'error' : 'bien') }
++  useEffect(() => { if (texto) importar(texto).catch(() => avisar('No se ha podido leer', 'error')) }, [])
++  const copiar = async () => { const { codigoDeId } = await cargarSets(); const x = textoTcgLive(E, (i) => codigoDeId.get(i)); await Portapapeles.setStringAsync(x); vibrar('bien'); avisar('Lista copiada para TCG Live', 'bien'); return x }
++  useLayoutEffect(() => navigation.setOptions({ title: '', headerRight: () => <View style={{ flexDirection: 'row' }}><BotonDeCabecera icono="copy" nombre="Copiar la lista" onPress={copiar} /><BotonDeCabecera icono="settings" nombre="Ajustes del mazo" onPress={() => setAjustes(true)} /></View> }), [E])
++  if (fallo) return <Seccion value="Jugar"><Fallo reintentar={abrir} /></Seccion>
++  if (!E || !m) return <Siluetas n={5} alto={110} />
++  const portada = E.find((x) => x.carta.id === m.cover_card)?.carta || E.find((x) => categoriaDe(x.carta) === 'P')?.carta
++  const tocada = toca && E.find((x) => x.carta.id === toca)
++  return <Seccion value="Jugar"><View style={{ flex: 1 }}><ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 130 }}>
++    <View style={{ marginHorizontal: M, borderRadius: 28, overflow: 'hidden', backgroundColor: t.caja }}>{portada && <><Carta carta={portada} calidad="high" ancho={width} radio={0} estilo={{ position: 'absolute', left: -16, top: -width * 0.22, opacity: 0.6 }} /><LinearGradient colors={['rgba(8,16,24,.35)', t.caja]} style={{ position: 'absolute', inset: 0 }} /></>}
++      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 18, paddingTop: 46 }}><View style={{ flex: 1, gap: 4 }}><TextInput value={m.name} onChangeText={(name) => cambia({ name })} placeholder="Ponle nombre" placeholderTextColor={t.medio} maxLength={80} style={{ fontSize: 25, fontFamily: LETRA.titulo, color: t.texto, padding: 0 }} /><Toque disabled={!v.problemas.length} onPress={() => setMalas(true)} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 30 }}><Icono nombre={e.clase === 'ok' ? 'checkCircle' : 'info'} tamano={18} color={color} /><Texto tipo="chico" color={color}>{v.total ? e.texto : 'Vacío, de momento'}</Texto></Toque></View><Anillo n={v.total} color={color} /></View>
++      <View style={{ paddingHorizontal: 18, paddingBottom: 18, gap: 10 }}><View style={{ flexDirection: 'row', height: 12, borderRadius: 6, overflow: 'hidden', gap: 2, backgroundColor: t.cajaAlta }}>{CLASE.map(([k, , c]) => r[k] > 0 && <Animated.View key={k} layout={LinearTransition} style={{ flex: r[k], backgroundColor: c }} />)}{v.total < 60 && <View style={{ flex: 60 - v.total }} />}</View><View style={{ flexDirection: 'row', gap: 16 }}>{CLASE.map(([k, x, c]) => <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: c }} /><Texto tipo="nota" color="medio">{r[k]} {x}</Texto></View>)}</View></View></View>
++    {!E.length && <Vacio icono="layers" titulo="Un mazo en blanco" texto="Busca la primera carta o pega una lista." boton="Pegar una lista" onPress={() => setPega(true)} />}
++    {[...CLASE, ['X', 'Otras', '#8394a0']].map(([k, x]) => S[k]?.length > 0 && <View key={k} style={{ paddingTop: 20, gap: 12 }}><View style={{ flexDirection: 'row', paddingHorizontal: M }}><Texto tipo="titulo" estilo={{ flex: 1 }}>{x}</Texto><Texto tipo="titulo" color="medio">{S[k].reduce((n, y) => n + y.n, 0)}</Texto></View>
++      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 9, rowGap: 13, paddingHorizontal: M }}>{S[k].map((y) => { const mal = v.porCarta.has(y.carta.id); return <Animated.View key={y.carta.id} layout={LinearTransition.springify().damping(20)}><Toque onPress={() => setToca(y.carta.id)} accessibilityLabel={`${nombreVisible(y.carta)}, ${y.n}`}><Carta carta={y.carta} ancho={w} /><View style={{ position: 'absolute', right: 4, bottom: 4, minWidth: 28, height: 28, paddingHorizontal: 7, borderRadius: 14, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#fff', backgroundColor: mal ? '#d64550' : '#10202c' }}><Texto tipo="nota" color="#fff" estilo={{ fontFamily: 'Inter_700Bold' }}>{y.n}</Texto></View></Toque></Animated.View> })}</View></View>)}
++  </ScrollView>
++    <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', gap: 10, paddingHorizontal: M, paddingTop: 10, paddingBottom: s.bottom + 12, backgroundColor: t.fondo }}><Boton suave texto="Probar mano" icono="cards" desactivado={v.total < 7} onPress={() => setMano(true)} estilo={{ flex: 1, paddingHorizontal: 10 }} /><Boton texto="Añadir" icono="plus" onPress={() => setBusca(true)} estilo={{ flex: 1 }} /></View>
++    <Buscador abierta={busca} cerrar={() => setBusca(false)} E={E} poner={poner} formato={m.format} total={v.total} />
++    <Mano abierta={mano} cerrar={() => setMano(false)} E={E} />
++    <Hoja abierta={Boolean(tocada)} alCerrar={() => setToca(null)} titulo={tocada ? nombreVisible(tocada.carta) : ' '} pie={<Boton texto="Listo" onPress={() => setToca(null)} />}>{tocada && <View style={{ alignItems: 'center', gap: 18, padding: M }}><Toque onPress={() => { setToca(null); navigation.navigate('Carta', { id: tocada.carta.id, market: 'WEST', carta: tocada.carta }) }}><Carta carta={tocada.carta} calidad="high" ancho={Math.min(210, width * 0.52)} /></Toque>{v.porCarta.get(tocada.carta.id)?.map((x) => <Texto key={x} tipo="chico" color="mal">{x}</Texto>)}<Contador n={tocada.n} mas={() => poner(tocada.carta, 1)} menos={() => { if (tocada.n < 2) setToca(null); poner(tocada.carta, -1) }} /><Boton suave texto={m.cover_card === tocada.carta.id ? 'Es la portada' : 'Ponerla de portada'} icono="image" desactivado={m.cover_card === tocada.carta.id} onPress={() => { cambia({ cover_card: tocada.carta.id }); vibrar('bien') }} /></View>}</Hoja>
++    <Hoja abierta={malas} alCerrar={() => setMalas(false)} titulo="Qué revisar"><View style={{ paddingHorizontal: M, gap: 10 }}>{v.problemas.map((p) => <View key={p.tipo} style={{ flexDirection: 'row', gap: 12, padding: 15, borderRadius: 20, backgroundColor: t.caja }}><Icono nombre="info" tamano={21} color="ambar" /><Texto estilo={{ flex: 1 }}>{p.texto}</Texto></View>)}</View></Hoja>
++    <PegarLista abierta={pega} cerrar={() => setPega(false)} importar={importar} />
++    <Hoja abierta={ajustes} alCerrar={() => setAjustes(false)} titulo="Este mazo" pie={<Boton texto="Listo" onPress={() => setAjustes(false)} />}><View style={{ paddingHorizontal: M, gap: 16 }}><View style={{ flexDirection: 'row', gap: 8 }}>{FORMATOS.map(([k, x]) => <Ficha key={k} texto={x} puesta={m.format === k} onPress={() => cambia({ format: k })} />)}</View><View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><Icono nombre="globe" tamano={23} color="medio" /><Texto tipo="fuerte" estilo={{ flex: 1 }}>Que lo vea cualquiera</Texto><Switch value={Boolean(m.is_public)} onValueChange={(x) => cambia({ is_public: x })} trackColor={{ true: '#0b8a60', false: t.cajaAlta }} thumbColor="#fff" /></View>
++      <Boton suave texto="Pegar otra lista" icono="copy" onPress={() => { setAjustes(false); setPega(true) }} /><Boton suave texto="Compartir la lista" icono="share" onPress={async () => Share.share({ message: `${m.name || 'Mi mazo'}\n\n${await copiar()}` })} />
++      <Boton suave texto="Borrar el mazo" icono="trash" onPress={() => Alert.alert('¿Borrar el mazo?', 'No se puede recuperar.', [{ text: 'No', style: 'cancel' }, { text: 'Borrar', style: 'destructive', onPress: async () => { sucio.current = false; clearTimeout(va.current); try { if (id.current) await borrarMazo(id.current); qc.invalidateQueries({ queryKey: ['mazos'] }); setAjustes(false); navigation.goBack() } catch (x) { avisar(x.message, 'error') } } }])} /></View></Hoja>
++  </View></Seccion>
++}
++const Contador = ({ n, mas, menos }) => { const t = usarTema(); const b = (i, x, f) => <Toque accessibilityLabel={x} hunde={0.88} onPress={f} estilo={{ width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center', backgroundColor: t.caja }}><Icono nombre={i} tamano={27} /></Toque>; return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 28 }}>{b('minus', 'Quitar una', menos)}<Texto tipo="cifra" estilo={{ minWidth: 50, textAlign: 'center' }}>{n}</Texto>{b('plus', 'Poner otra', mas)}</View> }
++export function PegarLista({ abierta, cerrar, importar }) {
++  const t = usarTema(); const [x, setX] = useState(''); const [va, setVa] = useState(false)
++  useEffect(() => { if (abierta) { setX(''); Portapapeles.getStringAsync().then((s) => { if (/^\s*\d+\s+\S/m.test(s)) setX(s) }).catch(() => {}) } }, [abierta])
++  return <Hoja abierta={abierta} alCerrar={cerrar} titulo="Pega tu lista" pie={<Boton texto={va ? 'Leyendo…' : 'Usar esta lista'} desactivado={!x.trim() || va} onPress={async () => { setVa(true); try { await importar(x) } catch { avisar('No se ha podido leer', 'error') } setVa(false) }} />}><View style={{ paddingHorizontal: M, gap: 10 }}><Texto color="medio">Vale la de TCG Live, Limitless o PokeDoc.</Texto><TextInput value={x} onChangeText={setX} multiline autoCapitalize="none" autoCorrect={false} placeholder={'4 Charmander OBF 26\n3 Charizard ex OBF 125'} placeholderTextColor={t.tenue} style={{ minHeight: 210, maxHeight: 340, borderRadius: 20, padding: 16, fontSize: 15, textAlignVertical: 'top', fontFamily: LETRA.normal, color: t.texto, backgroundColor: t.caja }} /></View></Hoja>
++}
++// Añadir: cada toque pone una más, sin salir de la búsqueda.
++function Buscador({ abierta, cerrar, E, poner, formato, total }) {
++  const { width } = useWindowDimensions(); const w = anchoDe(width, 3); const [b, setB] = useState(''); const [cat, setCat] = useState(''); const [sub, setSub] = useState(''); const [x, setX] = useState('')
++  useEffect(() => { const k = setTimeout(() => setX(b.trim()), 250); return () => clearTimeout(k) }, [b])
++  const q = useQuery({ queryKey: ['para-mazo', x, cat, sub, formato], enabled: abierta && (x.length > 1 || Boolean(cat)), staleTime: 36e5, placeholderData: (y) => y, queryFn: async () => (await buscarCartas({ texto: x, categoria: cat, subtipo: sub, formato, limite: 60 })).cartas })
++  const de = new Map(E.map((e) => [e.carta.id, e.n])), L = x.length > 1 || cat ? q.data || [] : []
++  return <Hoja abierta={abierta} alCerrar={cerrar} titulo={`Añadir · ${total} de 60`} pie={<Boton texto="Listo" onPress={cerrar} />}><CampoDeBuscar valor={b} alCambiar={setB} pista="Busca una carta" /><FilaDeFiltros>{[['P', 'Pokémon', ''], ['T', 'Partidarios', 'partidario'], ['T', 'Objetos', 'objeto'], ['T', 'Estadios', 'estadio'], ['E', 'Energías', 'basica']].map(([c, n, u]) => <Ficha key={n} texto={n} puesta={cat === c && sub === u} onPress={() => { const si = cat === c && sub === u; setCat(si ? '' : c); setSub(si ? '' : u) }} />)}</FilaDeFiltros>
++    <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 10, rowGap: 14, paddingHorizontal: M, minHeight: 330 }}>{L.map((c) => { const n = de.get(c.id) || 0; return <View key={c.id}><Toque onPress={() => poner(c, 1)} accessibilityLabel={`Añadir ${nombreVisible(c)}`}><Carta carta={c} ancho={w} /></Toque>{n > 0 && <Toque hunde={0.85} accessibilityLabel={`Quitar una de ${nombreVisible(c)}`} onPress={() => poner(c, -1)} estilo={{ position: 'absolute', right: -4, top: -6, flexDirection: 'row', alignItems: 'center', gap: 4, height: 36, paddingHorizontal: 10, borderRadius: 18, borderWidth: 2, borderColor: '#fff', backgroundColor: '#6d3fe0' }}><Icono nombre="minus" tamano={14} color="#fff" /><Texto tipo="fuerte" color="#fff">{n}</Texto></Toque>}</View> })}{!L.length && <View style={{ flex: 1 }}>{q.isFetching ? <Siluetas n={3} alto={120} /> : <Vacio icono="search" titulo={x.length > 1 || cat ? 'Ninguna así' : '¿Qué le falta?'} />}</View>}</View></Hoja>
++}
++// Probar una mano: siete al azar, y robar como en la mesa.
++const barajar = (L) => { const A = [...L]; for (let i = A.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [A[i], A[k]] = [A[k], A[i]] } return A }
++function Mano({ abierta, cerrar, E }) {
++  const { width } = useWindowDimensions(); const w = anchoDe(width, 4, 9); const [P, setP] = useState([]); const [n, setN] = useState(7); const [vez, setVez] = useState(0)
++  const otra = () => { vibrar('golpe'); setP(barajar(E.flatMap((e) => Array.from({ length: e.n }, () => e.carta)))); setN(7); setVez((v) => v + 1) }
++  useEffect(() => { if (abierta) otra() }, [abierta])
++  const M7 = P.slice(0, 7), basico = M7.some((c) => categoriaDe(c) === 'P' && esBasico(c) !== false)
++  return <Hoja abierta={abierta} alCerrar={cerrar} titulo="Tu mano" pie={<View style={{ flexDirection: 'row', gap: 10 }}><Boton suave texto="Otra mano" icono="refreshCw" onPress={otra} estilo={{ flex: 1 }} /><Boton texto="Robar" icono="plus" desactivado={n >= P.length} onPress={() => { vibrar(); setN(n + 1) }} estilo={{ flex: 1 }} /></View>}><View style={{ paddingHorizontal: M, gap: 16, minHeight: 330 }}><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 9 }}>{P.slice(0, n).map((c, i) => <Animated.View key={`${vez}-${i}`} entering={FadeInUp.delay(Math.min(i, 7) * (i < 7 ? 60 : 0)).springify().damping(16)}><Carta carta={c} ancho={w} /></Animated.View>)}</View><Texto color={basico ? 'medio' : 'ambar'} centro>{basico ? `Quedan ${Math.max(0, P.length - n)} en el mazo` : 'Sin Pokémon básico: toca repetir mano'}</Texto></View></Hoja>
++}
+diff --git a/app-movil/src/pantallas/Persona.js b/app-movil/src/pantallas/Persona.js
+index 464740c4..d2c71c42 100644
+--- a/app-movil/src/pantallas/Persona.js
++++ b/app-movil/src/pantallas/Persona.js
+@@ -16,6 +16,7 @@ import { Texto } from '../piezas/Texto'
+ import { Toque, vibrar } from '../piezas/Toque'
+ import { Icono } from '../piezas/Icono'
+ import { Bandera } from '../piezas/Bandera'
++import { Hoja } from '../piezas/Hoja'
+ import { PestanasArriba } from '../piezas/PestanasArriba'
+ import { Avatar, Boton, Fallo, Ficha, Fila, Siluetas, Tramo, Vacio, deLaWeb, nombreDe } from '../piezas/base'
+ import { CartaConPrecio } from './Coleccion'
+@@ -25,7 +26,7 @@ import { FondoDeTorneo } from './Jugar'
+ import { LinearGradient } from 'expo-linear-gradient'
+ import Svg, { Circle, Path } from 'react-native-svg'
+ import { Cifras, anchoDe, num } from '../piezas/bloques'
+-import { caritaDe } from '../../../js/cambios-hechos.js'
++import { caritaDe, elOtroDe, miValoracion, ultimosHechos, valorarCambio } from '../../../js/cambios-hechos.js'
+ import { cartasPorClaves, claveDeCarta, preciosGuardados } from '../../../js/mi-coleccion/datos.js'
+ import { precioRealDe } from '../datos/precio'
+ import { nivelDeXp } from '../../../js/niveles.js'
+@@ -64,11 +65,11 @@ export default function Persona({ route, navigation }) {
+ // Quién es: su banner, su foto con el anillo de lo que le falta para el siguiente nivel, y su racha.
+ export function CabezaDePersona({ p, arriba = 0, alto = 150, tocar }) {
+   const t = usarTema(); const n = nivelDeXp(p?.total_xp); const pct = n.next ? Math.min(1, ((p?.total_xp || 0) - n.min) / (n.next - n.min)) : 1; const R = 57, V = 2 * Math.PI * R
+-  const Lapiz = ({ estilo }) => tocar ? <View style={[{ position: 'absolute', width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(8,16,24,.8)' }, estilo]}><Icono nombre="camera" tamano={19} color="#fff" /></View> : null
++  const Lapiz = ({ estilo, que }) => tocar ? <Toque hunde={0.88} accessibilityLabel={que === 'cara' ? 'Cambiar tu foto' : 'Cambiar el fondo'} onPress={tocar[que]} estilo={[{ position: 'absolute', width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(8,16,24,.8)' }, estilo]}><Icono nombre="camera" tamano={19} color="#fff" /></Toque> : null
+   return <View>
+-    <View style={{ height: alto + arriba, backgroundColor: /^#/.test(p?.banner_color || '') ? p.banner_color : '#1f5a7c' }}>{p?.banner_url && <Image source={deLaWeb(p.banner_url)} style={{ flex: 1 }} contentFit="cover" cachePolicy="memory-disk" />}<Lapiz estilo={{ right: 14, bottom: 14 }} /></View>
++    <View style={{ height: alto + arriba, backgroundColor: /^#/.test(p?.banner_color || '') ? p.banner_color : '#1f5a7c' }}>{p?.banner_url && <Image source={deLaWeb(p.banner_url)} style={{ flex: 1 }} contentFit="cover" cachePolicy="memory-disk" />}<Lapiz que="fondo" estilo={{ right: 14, bottom: 14 }} /></View>
+     <View style={{ flexDirection: 'row', gap: 14, paddingHorizontal: M, marginTop: -44 }}>
+-      <View style={{ width: 122, height: 122, alignItems: 'center', justifyContent: 'center', borderRadius: 61, backgroundColor: t.fondo }}><Svg width={122} height={122} style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}><Circle cx={61} cy={61} r={R} stroke={t.cajaAlta} strokeWidth={6} fill="none" /><Circle cx={61} cy={61} r={R} stroke={n.color} strokeWidth={6} fill="none" strokeDasharray={`${V * pct} ${V}`} strokeLinecap="round" /></Svg><Avatar perfil={p} tamano={102} />{tocar ? <Lapiz estilo={{ right: 2, bottom: 2 }} /> : <View style={{ position: 'absolute', right: 0, bottom: 0, width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: n.color, borderWidth: 3, borderColor: t.fondo }}><Icono nombre={n.icono} tamano={18} color="#fff" /></View>}</View>
++      <View style={{ width: 122, height: 122, alignItems: 'center', justifyContent: 'center', borderRadius: 61, backgroundColor: t.fondo }}><Svg width={122} height={122} style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}><Circle cx={61} cy={61} r={R} stroke={t.cajaAlta} strokeWidth={6} fill="none" /><Circle cx={61} cy={61} r={R} stroke={n.color} strokeWidth={6} fill="none" strokeDasharray={`${V * pct} ${V}`} strokeLinecap="round" /></Svg><Avatar perfil={p} tamano={102} />{tocar ? <Lapiz que="cara" estilo={{ right: 2, bottom: 2 }} /> : <View style={{ position: 'absolute', right: 0, bottom: 0, width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: n.color, borderWidth: 3, borderColor: t.fondo }}><Icono nombre={n.icono} tamano={18} color="#fff" /></View>}</View>
+       <View style={{ flex: 1, paddingTop: 52, gap: 4 }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><Texto tipo="grande" numberOfLines={1} adjustsFontSizeToFit estilo={{ flexShrink: 1, fontSize: 25, lineHeight: 30 }}>{nombreDe(p)}</Texto>{p?.is_creator && <Icono nombre="checkCircle" tamano={20} color="#3b9fe0" />}</View><View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><Texto tipo="fuerte" color={t.oscuro ? n.color : 'texto'}>{n.level}</Texto>{p?.current_streak > 1 && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><Icono nombre="flame" tamano={17} color="ambar" /><Texto tipo="fuerte" color="ambar">{p.current_streak}</Texto></View>}</View></View>
+     </View>
+     {!!p?.bio && <Texto estilo={{ paddingHorizontal: M, paddingTop: 10 }}>{p.bio}</Texto>}
+@@ -78,19 +79,31 @@ const CARA = { excelente: ['#22b573', 'M12 21c3 3.4 9 3.4 12 0'], muybien: ['#7c
+ export const Carita = ({ clave, tamano = 48 }) => <Svg width={tamano} height={tamano} viewBox="0 0 36 36"><Circle cx={18} cy={18} r={17} fill={CARA[clave][0]} /><Circle cx={12.5} cy={14} r={2.2} fill="#06231a" /><Circle cx={23.5} cy={14} r={2.2} fill="#06231a" /><Path d={CARA[clave][1]} stroke="#06231a" strokeWidth={2.4} strokeLinecap="round" fill="none" /></Svg>
+ // ── Colección: si es de fiar, qué da y qué busca, su vitrina y lo último que ha metido ──
+ function DeColeccion({ id, d, nombre }) {
+-  const { width } = useWindowDimensions(); const t = usarTema()
+-  const [todo, setTodo] = useState(false)
++  const { width } = useWindowDimensions(); const t = usarTema(); const nav = useNavigation()
++  const [todo, setTodo] = useState(false); const [tratos, setTratos] = useState(false)
+   const v = useQuery({ queryKey: ['de-coleccion', id], queryFn: async () => { const [s, c, n] = await Promise.all([supabase.from('user_showcase').select('*').eq('user_id', id).order('posicion'), supabase.from('user_collection').select('card_id, market, idioma, created_at').eq('user_id', id).order('created_at', { ascending: false }).limit(18), supabase.from('user_collection').select('card_id', { count: 'exact', head: true }).eq('user_id', id)]); const F = [...(s.data || []), ...(c.data || [])]; const C = F.length ? await cartasPorClaves(F) : new Map(); const de = (L) => L.map((x) => C.get(claveDeCarta(x.card_id, x.market || 'WEST'))).filter(Boolean); return { vitrina: de(s.data || []), ultimas: de(c.data || []), n: n.count || 0 } } })
+   const c = caritaDe(d.rep), color = CARA[c.clave][0], h = Number(d.rep?.hechos) || 0
+   const wv = Math.floor((width - 2 * M - 28 - 20) / 3)
+   return <View style={{ paddingTop: 14, gap: 14 }}>
+-    <View style={{ marginHorizontal: M, padding: 16, borderRadius: 24, flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: `${color}22` }}><Carita clave={c.clave} tamano={52} /><View style={{ flex: 1 }}><Texto tipo="titulo" color={t.oscuro ? color : 'texto'}>{c.texto}</Texto><Texto tipo="chico" color="medio">{h ? `${h} ${h === 1 ? 'trato' : 'tratos'} · ${c.pct} % bien` : 'Aún sin tratos'}</Texto></View><Icono nombre="chevronRight" tamano={20} color="medio" /></View>
++    <Toque hunde={0.985} onPress={() => setTratos(true)} accessibilityLabel={`${c.texto}, ver los tratos`} estilo={{ marginHorizontal: M, padding: 16, borderRadius: 24, flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: `${color}22` }}><Carita clave={c.clave} tamano={52} /><View style={{ flex: 1 }}><Texto tipo="titulo" color={t.oscuro ? color : 'texto'}>{c.texto}</Texto><Texto tipo="chico" color="medio">{h ? `${h} ${h === 1 ? 'trato' : 'tratos'} · ${c.pct} % bien` : 'Aún sin tratos'}</Texto></View><Icono nombre="chevronRight" tamano={20} color="medio" /></Toque>
++    <Tratos abierta={tratos} cerrar={() => setTratos(false)} r={d.rep} id={id} nombre={nombre} />
+     <Cifras datos={[[v.data?.n ?? 0, 'cartas', 'cards'], [d.da || 0, 'da', 'gift', '#34b67f'], [d.busca || 0, 'busca', 'heart', '#f16da4']]} />
+     {v.data?.vitrina.length > 0 && <View style={{ marginHorizontal: M, borderRadius: 24, padding: 14, gap: 12, overflow: 'hidden' }}><LinearGradient colors={['#2a3f52', '#14202c']} style={{ position: 'absolute', inset: 0 }} /><View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Icono nombre="sparkles" tamano={18} color="#e4b44a" /><Texto tipo="fuerte" color="#fff">La vitrina</Texto></View><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>{v.data.vitrina.slice(0, 6).map((x, i) => <View key={i} style={{ borderRadius: 10, boxShadow: '0 8px 16px rgba(0,0,0,.45)' }}><CartaConPrecio carta={x} ancho={wv} /></View>)}</View></View>}
+     <DeCambios id={id} todo={todo} abrir={() => setTodo(true)} />
+-    {v.data?.ultimas.length > 0 && <View><Tramo titulo="Lo último que ha metido" onPress={() => {}} estilo={{ marginTop: 4 }} /><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: M }}>{v.data.ultimas.map((x, i) => <CartaConPrecio key={i} carta={x} ancho={92} />)}</ScrollView></View>}
++    {v.data?.ultimas.length > 0 && <View><Tramo titulo="Lo último que ha metido" onPress={() => nav.navigate('SuColeccion', { id, nombre })} estilo={{ marginTop: 4 }} /><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: M }}>{v.data.ultimas.map((x, i) => <CartaConPrecio key={i} carta={x} ancho={92} />)}</ScrollView></View>}
+   </View>
+ }
++// Sus tratos: la carita, cuántos y de qué clase. Con quién, solo en tu propio perfil.
++function Tratos({ abierta, cerrar, r, id, nombre }) {
++  const yo = usarYo(); const t = usarTema(); const nav = useNavigation(); const mio = id === yo; const c = caritaDe(r), h = Number(r?.hechos) || 0
++  const q = useQuery({ queryKey: ['mis-hechos', id], enabled: Boolean(abierta && mio), queryFn: async () => { const F = (await ultimosHechos(id, 50)) || []; const ids = [...new Set(F.map((f) => elOtroDe(f, id)))]; const G = ids.length ? lanzar(await supabase.from('user_profiles').select('id, username, display_name, avatar_url').in('id', ids)) : []; return F.map((f) => ({ f, p: G.find((x) => x.id === elOtroDe(f, id)) })) } })
++  const valorar = async (f, v) => { vibrar(v === 'bien' ? 'bien' : 'golpe'); try { await valorarCambio(f.id, v); q.refetch() } catch { avisar('No se ha podido guardar', 'error') } }
++  return <Hoja abierta={abierta} alCerrar={cerrar}><View style={{ paddingHorizontal: M, gap: 18, paddingBottom: 16 }}><View style={{ alignItems: 'center', gap: 8 }}><Carita clave={c.clave} tamano={86} /><Texto tipo="grande">{c.texto}</Texto><Texto color="medio">{h ? `El ${c.pct} % de sus tratos fue bien` : 'Aún sin tratos'}</Texto></View>
++    {h > 0 && <View style={{ marginHorizontal: -M }}><Cifras datos={[[r.cambios || 0, 'cambios', 'arrowLeftRight', '#9d7bf5'], [r.ventas || 0, 'ventas', 'coins', '#e4b44a'], [r.compras || 0, 'compras', 'arrowDown', '#34b67f']]} /></View>}
++    {r?.primero && <Texto tipo="chico" color="medio" centro>Cambia en PokeDoc desde {new Date(r.primero).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })}</Texto>}
++    {mio && (q.data || []).map(({ f, p }) => { const v = miValoracion(f, id); return <View key={f.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><Toque onPress={() => { cerrar(); if (p?.username) nav.push('Persona', { username: p.username, id: p.id, perfil: p }) }}><Avatar perfil={p} tamano={42} /></Toque><View style={{ flex: 1 }}><Texto tipo="fuerte" numberOfLines={1}>{nombreDe(p)}</Texto><Texto tipo="nota" color="medio">{haceCuanto(f.hecho_b_at > f.hecho_a_at ? f.hecho_b_at : f.hecho_a_at)}</Texto></View>{v ? <Carita clave={v === 'bien' ? 'excelente' : 'mal'} tamano={34} /> : <View style={{ flexDirection: 'row', gap: 8 }}>{[['bien', 'excelente', 'Fue bien'], ['problema', 'mal', 'Fue mal']].map(([k, y, x]) => <Toque key={k} accessibilityLabel={x} hunde={0.86} onPress={() => valorar(f, k)}><Carita clave={y} tamano={40} /></Toque>)}</View>}</View> })}
++    {!mio && h > 0 && <Texto tipo="nota" color="tenue" centro>Con quién cambia {nombre} no se enseña</Texto>}</View></Hoja>
++}
+ // ── Jugar: sus torneos y sus logros ──
+ function DeJugar({ id, p }) {
+   const t = usarTema(); const nav = useNavigation(); const { width } = useWindowDimensions(); const w = anchoDe(width, 4, 10)
+diff --git a/app-movil/src/pantallas/Vistas.js b/app-movil/src/pantallas/Vistas.js
+index 081ef8f6..4a9d39f3 100644
+--- a/app-movil/src/pantallas/Vistas.js
++++ b/app-movil/src/pantallas/Vistas.js
+@@ -219,3 +219,11 @@ export function Producto({ route, navigation }) {
+   const P = [['Desde', h.cm_lowest_es, 'es'], ['Desde', h.cm_lowest, null], ['En 30 días', h.cm_avg30, null]].filter((p) => p[1] > 0)
+   return <Seccion value="Colección"><ScrollView contentContainerStyle={{ padding: M, gap: 18, paddingBottom: 40 }}><View style={{ height: width - 32, borderRadius: 28, padding: 22, backgroundColor: '#fff' }}><Image source={h.image} style={{ flex: 1 }} contentFit="contain" /></View><Texto tipo="grande">{h.name}</Texto>{h.release_date && <Texto color="medio">Salió el {new Date(`${h.release_date}T12:00`).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })}</Texto>}<View style={{ flexDirection: 'row', gap: 10 }}>{P.map(([n, v, i], k) => <View key={k} style={{ flex: 1, padding: 14, borderRadius: 22, gap: 4, backgroundColor: t.caja }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 20 }}>{i && <Bandera idioma={i} ancho={20} />}<Texto tipo="nota" color="medio" numberOfLines={1}>{n}</Texto></View><Texto tipo="titulo">{euros(v)}</Texto></View>)}</View></ScrollView></Seccion>
+ }
++
++// ── La colección de otra persona, si la deja ver ──
++export function SuColeccion({ route, navigation }) {
++  const { id, nombre } = route.params; const { width } = useWindowDimensions(); const w = anchoDe(width, 3); titulo(navigation, nombre); const [orden, setOrden] = useState('nuevas')
++  const q = useQuery({ queryKey: ['su-coleccion', id], queryFn: async () => { const F = lanzar(await supabase.from('user_collection').select('card_id, market, idioma, variante, gradeo, cantidad, created_at').eq('user_id', id).order('created_at', { ascending: false }).limit(1000)); const [C, P] = await Promise.all([F.length ? D.cartasPorClaves(F) : new Map(), F.length ? D.preciosGuardados([...new Set(F.map((l) => l.card_id))]) : new Map()]); return F.map((l) => ({ l, carta: C.get(D.claveDeLineaEnMercado(l)), v: valorDeCopia({ ...l, cantidad: 1 }, P) || 0 })).filter((x) => x.carta) } })
++  const L = useMemo(() => (orden === 'caras' ? [...(q.data || [])].sort((a, b) => b.v - a.v) : q.data || []), [q.data, orden])
++  return <Seccion value="Colección"><FlashList data={L} numColumns={3} keyExtractor={(x, i) => String(i)} contentContainerStyle={{ paddingLeft: M, paddingRight: M - 10, paddingBottom: 50 }} ListHeaderComponent={L.length ? <View style={{ flexDirection: 'row', gap: 8, paddingBottom: 14 }}><Ficha texto="Lo último" icono="clock" puesta={orden === 'nuevas'} onPress={() => setOrden('nuevas')} /><Ficha texto="Lo que más vale" icono="trendingUp" puesta={orden === 'caras'} onPress={() => setOrden('caras')} /></View> : null} ListEmptyComponent={q.isError ? <Fallo reintentar={q.refetch} /> : q.isPending ? <Siluetas n={5} alto={140} /> : <Vacio icono="lock" titulo="No la enseña" texto="Su colección es privada o está vacía." />} renderItem={({ item: x }) => <View style={{ paddingRight: 10, paddingBottom: 14 }}><CartaConPrecio carta={x.carta} ancho={w} precio={x.v} n={x.l.cantidad > 1 ? x.l.cantidad : 0} /></View>} /></Seccion>
++}
+diff --git a/app-movil/src/piezas/Icono.js b/app-movil/src/piezas/Icono.js
+index 8e033594..bc564ae9 100644
+--- a/app-movil/src/piezas/Icono.js
++++ b/app-movil/src/piezas/Icono.js
+@@ -10,6 +10,7 @@ const PROPIOS = {
+   arrowLeft: S('<path d="M19 12H5M12 19l-7-7 7-7"/>'), book: S('<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>'), cruce: S('<path d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M9.5 6.5L13 3h8v8l-3.5 3.5"/>'),
+   play: S('<path d="M7 4.5v15l12-7.5z" fill="currentColor"/>'), pausa: S('<path d="M8 5v14M16 5v14" stroke-width="4"/>'), minus: S('<path d="M5 12h14"/>'), chevronDown: S('<path d="M6 9l6 6 6-6"/>'), alertTriangle: S('<path d="M12 3.5L22 20.5H2zM12 10v4.5M12 17.5v.1"/>'),
+   eyeOff: S('<path d="M3 3l18 18M10.6 6.1A10 10 0 0 1 12 6c6 0 10 6 10 6a17 17 0 0 1-3 3.4M6.5 7.6A17 17 0 0 0 2 12s4 6 10 6a9.7 9.7 0 0 0 4-.9M9.9 9.9a3 3 0 0 0 4.2 4.2"/>'), externalLink: S('<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'),
++  copy: S('<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>'), camera: S('<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.8"/>'),
+   caja: S('<path d="M12 2.5l8.5 4.8v9.4L12 21.5l-8.5-4.8V7.3zM3.8 7.4L12 12l8.2-4.6M12 12v9"/>'), abrir: S('<path d="M12 5v14M6 11l6-6 6 6"/>'),
+ }
+ const cache = new Map()
+diff --git a/app-movil/src/piezas/foto.js b/app-movil/src/piezas/foto.js
+new file mode 100644
+index 00000000..76faee06
+--- /dev/null
++++ b/app-movil/src/piezas/foto.js
+@@ -0,0 +1,17 @@
++// Elegir una foto del móvil y subirla donde las guarda la web (el mismo sitio y los mismos nombres).
++import * as Fotos from 'expo-image-picker'
++import { File } from 'expo-file-system'
++import { supabase } from '../base/supabase'
++
++export async function elegirFoto(aspect) {
++  const r = await Fotos.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect, quality: 0.85 })
++  return r.canceled ? null : r.assets[0]
++}
++export async function subirFoto(yo, foto, tipo) {
++  const mime = foto.mimeType || 'image/jpeg', ext = { 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif' }[mime] || 'jpg', ruta = `${yo}/${tipo}-${Date.now()}.${ext}`
++  const datos = await new File(foto.uri).arrayBuffer()
++  if (datos.byteLength > 8 * 1024 * 1024) throw new Error('La foto pesa demasiado')
++  const { error } = await supabase.storage.from('avatars').upload(ruta, datos, { contentType: mime, upsert: true })
++  if (error) throw new Error('No se ha podido subir la foto')
++  return supabase.storage.from('avatars').getPublicUrl(ruta).data.publicUrl
++}
 -- 
 2.43.0
 
