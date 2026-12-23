@@ -165,7 +165,8 @@ check('  …y el importador lo vuelve a leer: id de producto, copias, idioma, es
 console.log('── La pantalla (el código) ──')
 check('TheHobbyClub entre las apps de las que traer la colección', ap.APPS.some((a) => a.id === 'thehobbyclub' && /La quiero/.test(a.lee)))
 check('  …y su cabecera elige la app sola', ap.appDeCabecera ? ap.appDeCabecera(CAB.split(',')) === 'thehobbyclub' : true)
-const imp = readFileSync(`${REPO}/js/mi-coleccion/importar.js`, 'utf8')
+// Desde la 1662 leer el fichero vive en importar-analizar.js (lo usa también la app) y guardar, en importar.js.
+const imp = readFileSync(`${REPO}/js/mi-coleccion/importar-analizar.js`, 'utf8') + readFileSync(`${REPO}/js/mi-coleccion/importar.js`, 'utf8')
 check('el importador busca por el id de Cardmarket y desempata con los ataques en inglés', /cartasPorCardmarket:\s*\(ids\)/.test(imp) && /ataquesDe:\s*\(ids\)/.test(imp))
 check('  …guarda lo que te falta en «La quiero» de una vez y, si quieres, en una lista por colección', /anadirDeseos\(/.test(imp) && /mcImpListasSi/.test(imp))
 const html = readFileSync(`${REPO}/mi-coleccion.html`, 'utf8')
