@@ -2,18 +2,13 @@ import { escapeHtml } from '../app.js'
 import { icons } from '../icons.js'
 import { showToast } from '../toast.js'
 import { svgQR } from '../qr.js'
+import { leerEntrada } from './puerta-puro.js'
 
 export function hayPuerta(torneo) {
   return Boolean(torneo) && torneo.modalidad === 'presencial' && (torneo.inscripcion || 'pedir') !== 'libre' && ['registration_open', 'registration_closed'].includes(torneo.status)
 }
 
-// Lo que lleva el QR de «Tu entrada» (torneo.js, 1452): pokedoc-entrada:<torneo>:<usuario>.
-export function leerEntrada(texto, torneoId) {
-  const m = /^pokedoc-entrada:([^:\s]+):([^:\s]+)$/.exec(String(texto || '').trim())
-  if (!m) return { error: 'Ese QR no es una entrada de PokeDoc.' }
-  if (m[1] !== String(torneoId)) return { error: 'Esa entrada es de otro torneo.' }
-  return { usuario: m[2] }
-}
+export { leerEntrada }
 
 // Cuántos han entrado de los que juegan o esperan.
 export function cuentaDePuerta(inscripciones) {

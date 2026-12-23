@@ -55247,6 +55247,17 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1664 — APK nativa 4: el torneo por dentro, para jugar, mirar y llevarlo
+
+- `datos/torneo-reglas.js` (puro): la foto para el motor, tu mesa y en qué fase está, el paso que toca a quien lo lleva
+  (`pasoDeQuienLleva`), emparejar, siembra, podio. `test-tanda-1664.mjs` juega torneos enteros (9, 16, 17 y 33) con ellas.
+- `datos/torneo.js`: trae el torneo de una vez (`torneo_ciclo`), escucha su canal y hace cada acción. Las mesas de una
+  ronda se insertan juntas, no una a una, y el historial de cruces ignora los repetidos.
+- Lo del organizador copia a `js/torneos/ronda.js`. Una regla nueva de rondas en la web se cambia también aquí. Las ligas,
+  no: la app no las empareja.
+- `Tele` es la misma pantalla para una tablet o la tele (compartiendo pantalla): se da la vuelta sola en horizontal.
+- `globalThis.__nav` solo existe en desarrollo: es para abrir cualquier pantalla desde las capturas.
+
 ## Tanda 1663 — APK nativa 3: mazos, montar un torneo, partidas y los perfiles de verdad
 
 - `pantallas/Mazo.js` usa `js/constructor/` (buscar, validar, leer y escribir listas) tal cual. Guarda 0,9 s después del

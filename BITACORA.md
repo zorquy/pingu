@@ -4,6 +4,25 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-23 (901) — PINGU-Claude (1664 — APK nativa 4: el torneo por dentro, para jugar, mirar y llevarlo)
+
+**Hecho (solo en la app)**, el bloque 4 del plan: **el torneo por dentro**. **Quien juega**: la sala con la cuenta atrás y sus
+tres pasos (apuntado, el mazo con un toque, «¡Estoy!»); al empezar la ronda, la pantalla partida con el rival y la mesa; tu
+mesa a pantalla completa con el reloj, «Gané / Empate / Perdí» de un toque y «Me he equivocado»; al mejor de tres, el
+marcador partida a partida; llamar al juez por dibujos, chat de la mesa, entre rondas con tu camino, y «¡Campeón!» para
+compartir. **Quien mira**: mesas, tabla con quién sube y quién baja, y el cuadro. **Quien lo lleva o arbitra**: una consola
+con el botón que toca (emparejar, empezar, cerrar, la final), quién te espera, el mapa de mesas, resolver tocando a quien
+ganó, sentar a mano, deshacer, avisar a todos, la puerta con la cámara y la pantalla de la sala para la tele. **APK nativa 4**.
+
+**En la web**: `leerEntrada` sale de `puerta.js` a `js/torneos/puerta-puro.js` para que la lea también la app. Nada cambia.
+
+**Para Manso**: `js/torneos/ronda.js` no se ha tocado. La app hace las mismas escrituras en `app-movil/src/datos/torneo.js`
+(emparejar, empezar, cerrar, top cut): si cambias esas en la web, hay que cambiarlas ahí. Las ligas se llevan desde la web.
+
+**Ficheros**: app-movil/, js/torneos/puerta.js, js/torneos/puerta-puro.js (nuevo).
+
+**Pendiente**: subir de la 1611 a la 1664, tras ejecutar las SQL 1612 y 1613. Sigue la 1665 (gestos y escáner).
+
 ## 2026-12-23 (900) — PINGU-Claude (1663 — APK nativa 3: mazos, montar un torneo, partidas y los perfiles de verdad)
 
 **Hecho (solo en la app)**, el bloque 3 del plan. **Mazos**: abres el tuyo y lo cambias tocando; se guarda solo, dice qué le

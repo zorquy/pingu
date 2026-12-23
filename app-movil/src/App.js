@@ -39,6 +39,8 @@ import Persona from './pantallas/Persona'
 import Tienda from './pantallas/Tienda'
 import Evento from './pantallas/Evento'
 import Torneo from './pantallas/Torneo'
+import { EntradaQR, TuMesa } from './pantallas/TorneoJugar'
+import { Consola, MesasDeJuez, Puerta, ResolverMesa, Tele } from './pantallas/TorneoJuez'
 import Buscar from './pantallas/Buscar'
 import Mensajes, { Conversacion } from './pantallas/Mensajes'
 import { Ajustes, Avisos, Entrar, MisCartas, Tu } from './pantallas/Cuenta'
@@ -55,6 +57,7 @@ Inicial.preventAutoHideAsync().catch(() => {})
 const Pila = createNativeStackNavigator()
 const Pestanas = createBottomTabNavigator()
 const nav = createNavigationContainerRef()
+if (__DEV__) globalThis.__nav = nav // para las capturas de prueba
 
 function Secciones() {
   const { mensajes } = usarNoLeidos()
@@ -101,6 +104,13 @@ function Todo() {
         <Pila.Screen name="Tienda" component={Tienda} />
         <Pila.Screen name="Evento" component={Evento} />
         <Pila.Screen name="Torneo" component={Torneo} />
+        <Pila.Screen name="TuMesa" component={TuMesa} options={{ headerShown: false, animation: 'slide_from_bottom' }} />
+        <Pila.Screen name="EntradaQR" component={EntradaQR} options={{ animation: 'slide_from_bottom' }} />
+        <Pila.Screen name="Consola" component={Consola} />
+        <Pila.Screen name="MesasDeJuez" component={MesasDeJuez} />
+        <Pila.Screen name="ResolverMesa" component={ResolverMesa} />
+        <Pila.Screen name="Puerta" component={Puerta} />
+        <Pila.Screen name="Tele" component={Tele} options={{ headerShown: false, animation: 'fade' }} />
         <Pila.Screen name="Buscar" component={Buscar} options={{ headerShown: false, animation: 'fade', animationDuration: 140 }} />
         <Pila.Screen name="Mensajes" component={Mensajes} />
         <Pila.Screen name="Conversacion" component={Conversacion} />

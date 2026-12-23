@@ -826,3 +826,6 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
   `destino()` (src/enlaces.js), no con su nombre a secas: desde una pantalla abierta no llega.
 - **Un gancho (`use…`) nunca detrás de un `return`**: al entrar o salir de la cuenta cambia el número y la app se cae.
 - `android/` e `ios/` los genera `npx expo prebuild`: no se tocan a mano ni se suben. Se firma fuera del repositorio.
+- **Un torneo se lleva en dos sitios** (1664): la web (`js/torneos/ronda.js`) y la app (`app-movil/src/datos/torneo.js`) hacen
+  las mismas escrituras con el mismo motor. Una regla nueva de rondas, cierres o top cut se cambia en los dos y se pasa la
+  `test-tanda-1664.mjs`, que juega torneos enteros con las reglas de la app.
