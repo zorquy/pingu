@@ -1,0 +1,26 @@
+// La base para mirar la app de iPhone en el simulador: lo privado, inventado (datos.mjs); lo público, de la base
+// real, leído como un visitante. Nada que escriba sale de aquí.
+import http from 'node:http'
+import { PRIVADO, SESION, RPC } from './datos.mjs'
+const REAL = 'https://zqamujmfavwrsqlgbead.supabase.co'
+http.createServer(async (q, r) => {
+  const u = new URL(q.url, REAL), trozos = []; for await (const t of q) trozos.push(t)
+  const cuerpo = Buffer.concat(trozos), lee = /^(GET|HEAD)$/.test(q.method)
+  const json = (x, cab = {}, c = 200) => { r.writeHead(c, { 'content-type': 'application/json', ...cab }); r.end(JSON.stringify(x)) }
+  try {
+    if (u.pathname.startsWith('/auth')) return json(u.pathname.includes('token') ? SESION : SESION.user)
+    const tabla = u.pathname.split('/rest/v1/')[1] || ''
+    if (tabla.startsWith('rpc/')) { const f = RPC[tabla.slice(4)]; if (f) return json(f(JSON.parse(cuerpo.toString() || '{}'))) }
+    else if (tabla && PRIVADO[tabla]) {
+      const uno = /pgrst\.object/.test(q.headers.accept || ''), pet = { method: () => q.method, headers: () => q.headers, postData: () => cuerpo.toString() }
+      const L = PRIVADO[tabla](u, pet)
+      if (L) { if (!lee) return json(uno ? { id: 'nuevo' } : [], {}, 201); return json(uno ? L[0] ?? null : L, { 'content-range': `0-${L.length}/${L.length}` }) }
+    }
+    if (!lee && !tabla.startsWith('rpc/')) return json([], {}, 201)
+    const cab = Object.fromEntries(['apikey', 'accept', 'content-type', 'prefer', 'range', 'range-unit', 'accept-profile'].filter((k) => q.headers[k]).map((k) => [k, q.headers[k]]))
+    if (cab.apikey) cab.authorization = `Bearer ${cab.apikey}`
+    const x = await fetch(REAL + q.url, { method: q.method, headers: cab, body: lee ? undefined : cuerpo })
+    const h = {}; for (const k of ['content-type', 'content-range']) if (x.headers.get(k)) h[k] = x.headers.get(k)
+    r.writeHead(x.status, h); r.end(Buffer.from(await x.arrayBuffer()))
+  } catch (e) { console.log('!!', q.method, q.url.slice(0, 160), e.message); json({ message: String(e.message) }, {}, 500) }
+}).listen(8899, '127.0.0.1', () => console.log('falsa base en 8899'))

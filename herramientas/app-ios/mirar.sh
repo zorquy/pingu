@@ -1,0 +1,19 @@
+#!/bin/bash
+# Abre la app en un iPhone simulado y saca una foto de cada pantalla de `pantallas.txt`.
+AQUI=$(cd "$(dirname "$0")" && pwd); APP=$1; SAL=$2; mkdir -p "$SAL"; B=es.pokedoc.app
+node "$AQUI/falsa-base.mjs" > "$SAL/base.log" 2>&1 &
+xcrun simctl list runtimes | tail -3
+UD=$(xcrun simctl list devices available -j | node -e 'const d=JSON.parse(require("fs").readFileSync(0)).devices;const L=Object.entries(d).filter(([k])=>/iOS/.test(k)).flatMap(([k,v])=>v.map(x=>({...x,k})));const q=L.filter(x=>/iPhone \d+ Pro$/.test(x.name)).pop()||L.filter(x=>/iPhone/.test(x.name)).pop();console.error(q.name,q.k);console.log(q.udid)')
+xcrun simctl boot "$UD"; xcrun simctl bootstatus "$UD" -b > /dev/null
+xcrun simctl ui "$UD" appearance dark; xcrun simctl spawn "$UD" defaults write -g AppleLanguages -array es-ES; xcrun simctl spawn "$UD" defaults write -g AppleLocale es_ES
+xcrun simctl status_bar "$UD" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
+xcrun simctl install "$UD" "$APP" || exit 1
+xcrun simctl privacy "$UD" grant camera $B; xcrun simctl privacy "$UD" grant photos $B
+foto() { xcrun simctl io "$UD" screenshot --type=png "/tmp/f.png" > /dev/null 2>&1 && sips -s format jpeg -s formatOptions 80 --resampleWidth 603 /tmp/f.png --out "$SAL/$1.jpg" > /dev/null; }
+xcrun simctl launch "$UD" $B; sleep 2; foto 00-arranque; sleep 14; foto 01-inicio
+N=2; while read -r nombre ruta espera; do [ -z "$nombre" ] && continue
+  xcrun simctl openurl "$UD" "es.pokedoc.app://$ruta"; sleep "${espera:-6}"; foto "$(printf %02d $N)-$nombre"; N=$((N+1))
+  xcrun simctl spawn "$UD" launchctl list | grep -q "$B" || { echo "SE HA CERRADO en $nombre"; xcrun simctl launch "$UD" $B; sleep 8; }
+done < "$AQUI/pantallas.txt"
+xcrun simctl spawn "$UD" log show --last 12m --style compact --predicate 'process == "PokeDoc" AND (subsystem CONTAINS "react" OR messageType >= 16 OR eventMessage CONTAINS "LLAVERO")' 2>/dev/null | cut -c1-400 | tail -300 > "$SAL/app.log"
+cp ~/Library/Logs/DiagnosticReports/PokeDoc* "$SAL/" 2>/dev/null; ls "$SAL"

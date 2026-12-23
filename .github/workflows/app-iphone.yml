@@ -1,0 +1,59 @@
+# La app de iPhone, compilada en un Mac de GitHub y mirada en un simulador. No necesita cuenta de Apple y, con el
+# repositorio público, no cuesta nada. Arranca al cambiar herramientas/app-ios/disparo.txt en esta rama.
+name: App de iPhone
+on:
+  push:
+    branches: [pruebas]
+    paths: ['herramientas/app-ios/disparo.txt']
+permissions:
+  contents: read
+concurrency:
+  group: app-iphone
+  cancel-in-progress: true
+jobs:
+  simulador:
+    runs-on: macos-26
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: pruebas }
+      - uses: actions/checkout@v4
+        with: { path: web, ref: claude/react-native-web-migration-wl51z5 }
+      - name: Lo que aún no se ha subido
+        working-directory: web
+        run: |
+          git config user.name x; git config user.email x@x
+          [ -s ../pruebas/pendiente/tandas-sin-subir.patch ] && git am -q ../pruebas/pendiente/tandas-sin-subir.patch
+          git log --oneline -1
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/app-movil/package-lock.json }
+      - run: xcodebuild -version && xcrun simctl list runtimes && pod --version
+      - run: npm ci --no-audit --no-fund
+        working-directory: web/app-movil
+      - run: sed -i '' "s#/home/user/pingu#$GITHUB_WORKSPACE/web#g" pruebas/herramientas/app-ios/reglas-torneo.mjs && node pruebas/herramientas/app-ios/preparar.mjs web/app-movil
+      - run: npx expo prebuild -p ios --no-install
+        working-directory: web/app-movil
+        env: { CI: 1, EXPO_NO_TELEMETRY: 1 }
+      - uses: actions/cache@v4
+        with:
+          path: |
+            web/app-movil/ios/Pods
+            ~/Library/Caches/CocoaPods
+          key: pods-${{ hashFiles('web/app-movil/package-lock.json') }}
+      - run: pod install
+        working-directory: web/app-movil/ios
+      - name: Compilar
+        working-directory: web/app-movil/ios
+        run: |
+          set -o pipefail; mkdir -p ../../../salida
+          xcodebuild -workspace PokeDoc.xcworkspace -scheme PokeDoc -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGN_IDENTITY=- COMPILER_INDEX_STORE_ENABLE=NO > ../../../salida/xcode.log 2>&1 || { grep -E "error:|\*\* BUILD" ../../../salida/xcode.log | sort -u | head -60; tail -40 ../../../salida/xcode.log; exit 1; }
+          grep "BUILD" ../../../salida/xcode.log; du -sh build/Build/Products/Release-iphonesimulator/PokeDoc.app
+          (cd build/Build/Products/Release-iphonesimulator && zip -qry ../../../../../../../salida/PokeDoc-simulador.zip PokeDoc.app)
+      - name: Mirar
+        run: bash pruebas/herramientas/app-ios/mirar.sh web/app-movil/ios/build/Build/Products/Release-iphonesimulator/PokeDoc.app salida/fotos
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: fotos, path: salida/fotos, if-no-files-found: ignore }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: app-y-registro, path: 'salida/*.*', if-no-files-found: ignore }
