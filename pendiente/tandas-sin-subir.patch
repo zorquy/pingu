@@ -1,7 +1,7 @@
 From 2d4aefd0bf133c52cc6bc6ffe3a6b371a675663f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 19:15:28 +0000
-Subject: [PATCH 01/63] 1611: la XP de varios logros a la vez se manda a trozos
+Subject: [PATCH 01/64] 1611: la XP de varios logros a la vez se manda a trozos
  de 500
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -98,7 +98,7 @@ index b54ec4e3..fbcfa9ba 100644
 From aab409735e64fcffd85386a196874d87ba2b69cf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 19:30:40 +0000
-Subject: [PATCH 02/63] 1612: borrar la cuenta en el momento desde Ajustes y
+Subject: [PATCH 02/64] 1612: borrar la cuenta en el momento desde Ajustes y
  desde /admin
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -475,7 +475,7 @@ index 00000000..b8d9abc7
 From 6f863cd37410d6b7c954f0c8acd73b0083913add Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 23:01:47 +0000
-Subject: [PATCH 03/63] =?UTF-8?q?1613:=20la=20carta=20siempre=20en=20su=20?=
+Subject: [PATCH 03/64] =?UTF-8?q?1613:=20la=20carta=20siempre=20en=20su=20?=
  =?UTF-8?q?pop-up=20y=20la=20b=C3=BAsqueda=20parecida=20(pg=5Ftrgm)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -825,7 +825,7 @@ index 00000000..4304370d
 From 36355ada2fb59491350403d4977ea2dc77ac10d8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 23:55:10 +0000
-Subject: [PATCH 04/63] =?UTF-8?q?1614:=20el=20=C3=A1lbum=20pide=20cada=20c?=
+Subject: [PATCH 04/64] =?UTF-8?q?1614:=20el=20=C3=A1lbum=20pide=20cada=20c?=
  =?UTF-8?q?arta=20en=20su=20cat=C3=A1logo,=20no=20en=20el=20elegido=20en?=
  =?UTF-8?q?=20Cartas?=
 MIME-Version: 1.0
@@ -997,7 +997,7 @@ index f35b7d04..bc5da510 100644
 From 7c124f8ef9e9c4b968f622cf22086f5f87c50c6a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 00:02:52 +0000
-Subject: [PATCH 05/63] =?UTF-8?q?1615:=20=C2=AB+=20A=C3=B1adir=C2=BB=20cla?=
+Subject: [PATCH 05/64] =?UTF-8?q?1615:=20=C2=AB+=20A=C3=B1adir=C2=BB=20cla?=
  =?UTF-8?q?ro=20en=20los=20=C3=A1lbumes,=20tambi=C3=A9n=20para=20meter=20p?=
  =?UTF-8?q?romos=20en=20uno=20de=20set?=
 MIME-Version: 1.0
@@ -1123,7 +1123,7 @@ index bc5da510..860776fc 100644
 From 9770f774cf0a67b44b28dd072476b1b524a13836 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 21 Dec 2026 22:24:20 +0000
-Subject: [PATCH 06/63] 1616: la app de Android e iPhone, la base (Capacitor)
+Subject: [PATCH 06/64] 1616: la app de Android e iPhone, la base (Capacitor)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -86381,7 +86381,7 @@ index f00ca058..1799f4d0 100644
 From b3927e19d1abcffa16c718368571cc1ca7af8306 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:27:35 +0000
-Subject: [PATCH 07/63] 1617: el modo app (fase 1)
+Subject: [PATCH 07/64] 1617: el modo app (fase 1)
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -87963,7 +87963,7 @@ index 50efa1c4..545dafef 100644
 From d8ecb787d1bebbef9a895b60b21093a4578438a9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:48:38 +0000
-Subject: [PATCH 08/63] 1618: la web va dentro de la app, con actualizaciones
+Subject: [PATCH 08/64] 1618: la web va dentro de la app, con actualizaciones
  solas
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -89583,7 +89583,7 @@ index 6fbd9d3b..e59586d0 100644
 From 1b9a14866b0b20871250963ab618962d5031757c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 00:57:40 +0000
-Subject: [PATCH 09/63] =?UTF-8?q?1619:=20vibraci=C3=B3n=20del=20sistema=20?=
+Subject: [PATCH 09/64] =?UTF-8?q?1619:=20vibraci=C3=B3n=20del=20sistema=20?=
  =?UTF-8?q?y=20arreglos=20del=20modo=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -89754,7 +89754,7 @@ index 79d376f1..01ca3c2d 100644
 From 9fd84d1cb050cad8483a578d5dc36a818e9d5db0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:24:48 +0000
-Subject: [PATCH 10/63] 1620: la vista de PokeDoc en iOS y atajos del icono
+Subject: [PATCH 10/64] 1620: la vista de PokeDoc en iOS y atajos del icono
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -89996,7 +89996,7 @@ index f352e1e9..17a66201 100644
 From 6f300a29c3f695ab4ff4d3fca3a22dfaf0a787f0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:36:28 +0000
-Subject: [PATCH 11/63] 1621: si Android mata la vista web, la app se recupera
+Subject: [PATCH 11/64] 1621: si Android mata la vista web, la app se recupera
 
 Sin esto, cuando Android cierra el proceso que pinta la web se cerraba
 la app entera; ahora se vuelve a montar la pantalla.
@@ -90080,7 +90080,7 @@ index 2504f596..d2af2b11 100644
 From 640ef968f0a720a25af132f13c173256db242aa0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 01:38:03 +0000
-Subject: [PATCH 12/63] =?UTF-8?q?1622:=20aviso=20sin=20conexi=C3=B3n=20y?=
+Subject: [PATCH 12/64] =?UTF-8?q?1622:=20aviso=20sin=20conexi=C3=B3n=20y?=
  =?UTF-8?q?=20la=20versi=C3=B3n=20de=20la=20web=20en=20Ajustes=20de=20la?=
  =?UTF-8?q?=20app?=
 MIME-Version: 1.0
@@ -90265,7 +90265,7 @@ index bbdbf44f..76e4581c 100644
 From 2209cf4b398b70736ca8a08c2b4de9d91f6a0cd3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 07:40:07 +0000
-Subject: [PATCH 13/63] 1623: los cimientos de la app, repasados
+Subject: [PATCH 13/64] 1623: los cimientos de la app, repasados
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -91515,7 +91515,7 @@ index e59586d0..6669d01e 100644
 From 3fe6c00f9b77b517658add2376a7d250ec2f2da1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 07:50:59 +0000
-Subject: [PATCH 14/63] 1624: la app se mueve como una app
+Subject: [PATCH 14/64] 1624: la app se mueve como una app
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -93362,7 +93362,7 @@ index 545dafef..eb649c83 100644
 From 3705c76628eb9b6d54134203dcd54ebca4f92c18 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 08:01:50 +0000
-Subject: [PATCH 15/63] =?UTF-8?q?1625:=20el=20esc=C3=A1ner=20de=20cartas?=
+Subject: [PATCH 15/64] =?UTF-8?q?1625:=20el=20esc=C3=A1ner=20de=20cartas?=
  =?UTF-8?q?=20en=20la=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -94300,7 +94300,7 @@ index 00000000..dde66d98
 From 8a55a67231c62359a2f4c55808ef35810af25df0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 08:04:17 +0000
-Subject: [PATCH 16/63] =?UTF-8?q?1626:=20la=20red=20de=20la=20app,=20antes?=
+Subject: [PATCH 16/64] =?UTF-8?q?1626:=20la=20red=20de=20la=20app,=20antes?=
  =?UTF-8?q?=20que=20nada,=20y=20sin=20conexi=C3=B3n?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -95552,7 +95552,7 @@ index eb649c83..0fa4cd10 100644
 From c260ade9ffc27354306a99f6ae67e61d5bcb6603 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 08:16:52 +0000
-Subject: [PATCH 17/63] 1627: aPK de prueba 4
+Subject: [PATCH 17/64] 1627: aPK de prueba 4
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -95668,7 +95668,7 @@ index dd819f08..6c03a32a 100644
 From 09cb4a43597e4d9c4158503f4fd0a91861d92a4d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 12:05:47 +0000
-Subject: [PATCH 18/63] 1628: el marco de la app: cambiar de pantalla sin
+Subject: [PATCH 18/64] 1628: el marco de la app: cambiar de pantalla sin
  cargar
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -97250,7 +97250,7 @@ index 8eb2ed30..e5fde69c 100644
 From c3dcb28d666f1d3e4f48602bd1cbc894f89650be Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 12:42:02 +0000
-Subject: [PATCH 19/63] 1629: de borde a borde en cualquier Android
+Subject: [PATCH 19/64] 1629: de borde a borde en cualquier Android
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -97581,7 +97581,7 @@ index 7e320f95..11ed37ea 100644
 From dbca7dc50699cc4b73f25738136cacd4a791d2dc Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:00:33 +0000
-Subject: [PATCH 20/63] =?UTF-8?q?1630:=20la=20cabecera=20de=20la=20app=20d?=
+Subject: [PATCH 20/64] =?UTF-8?q?1630:=20la=20cabecera=20de=20la=20app=20d?=
  =?UTF-8?q?ice=20d=C3=B3nde=20est=C3=A1s,=20y=20tres=20arreglos?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -97778,7 +97778,7 @@ index 11ed37ea..ae4b743f 100644
 From 9d7b15163829a3388588b5d70b82ec4056ccacfd Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:37:12 +0000
-Subject: [PATCH 21/63] =?UTF-8?q?1631:=20m=C3=A1s=20app=20y=20menos=20web:?=
+Subject: [PATCH 21/64] =?UTF-8?q?1631:=20m=C3=A1s=20app=20y=20menos=20web:?=
  =?UTF-8?q?=20la=20base?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -98242,7 +98242,7 @@ index e5fde69c..40789c1a 100644
 From 60ecefb17411414e2b6b969de4b116dbc6b4d412 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:45:00 +0000
-Subject: [PATCH 22/63] =?UTF-8?q?1632:=20inicio,=20Colecci=C3=B3n=20y=20pe?=
+Subject: [PATCH 22/64] =?UTF-8?q?1632:=20inicio,=20Colecci=C3=B3n=20y=20pe?=
  =?UTF-8?q?rfil,=20en=20modo=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -98757,7 +98757,7 @@ index 1f5c4963..de685bbe 100644
 From cb557d4849bd966864fd7eebe7bc73441c61e740 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:49:37 +0000
-Subject: [PATCH 23/63] 1633: comunidad, en modo app
+Subject: [PATCH 23/64] 1633: comunidad, en modo app
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -99179,7 +99179,7 @@ index 33608a66..61491ed5 100644
 From d48c3f6f552b74576d971102871d3e66eeda7a91 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 13:53:24 +0000
-Subject: [PATCH 24/63] 1634: aprender, Jugar y Buscar, en modo app
+Subject: [PATCH 24/64] 1634: aprender, Jugar y Buscar, en modo app
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -99397,7 +99397,7 @@ index 44f2d673..d4b022aa 100644
 From f4b1e7ec4888ad07a22c1346ffbdcebb9e4d155e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 14:35:27 +0000
-Subject: [PATCH 25/63] =?UTF-8?q?1636:=20la=20entrada,=20Ajustes,=20el=20i?=
+Subject: [PATCH 25/64] =?UTF-8?q?1636:=20la=20entrada,=20Ajustes,=20el=20i?=
  =?UTF-8?q?cono,=20la=20huella=20y=20tu=20c=C3=B3digo=20(1635=20y=201636)?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -111852,7 +111852,7 @@ index 6bd738a9..2753e53f 100644
 From 5ddf952ca4cf6e75ed24ba01cb5379d85707dece Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 14:58:01 +0000
-Subject: [PATCH 26/63] =?UTF-8?q?1637:=20el=20t=C3=ADtulo=20del=20construc?=
+Subject: [PATCH 26/64] =?UTF-8?q?1637:=20el=20t=C3=ADtulo=20del=20construc?=
  =?UTF-8?q?tor=20en=20la=20app?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -111932,7 +111932,7 @@ index d552f01e..b3d729c2 100644
 From 0fd3f791d1e4007dd11247cf989aa33786d836bf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:11:50 +0000
-Subject: [PATCH 27/63] 1638: la regla de la app, la burbuja con nombres y
+Subject: [PATCH 27/64] 1638: la regla de la app, la burbuja con nombres y
  deslizar entre partes
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -112525,7 +112525,7 @@ index cc33e035..d68d2191 100644
 From b42c96f022e0d39791960db477d57caf374c685d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:23:02 +0000
-Subject: [PATCH 28/63] =?UTF-8?q?1639:=20una=20sola=20ficha=20por=20carta,?=
+Subject: [PATCH 28/64] =?UTF-8?q?1639:=20una=20sola=20ficha=20por=20carta,?=
  =?UTF-8?q?=20la=20expansi=C3=B3n=20con=20su=20color=20y=20la=20gr=C3=A1fi?=
  =?UTF-8?q?ca=20del=20Panel?=
 MIME-Version: 1.0
@@ -113385,7 +113385,7 @@ index d68d2191..df6a3934 100644
 From 9d6e266caaf2ce8b461c0e875bd9ceb70e2cfc0a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:28:00 +0000
-Subject: [PATCH 29/63] 1640: inicio en pantalla y media, el hilo sin cajas y
+Subject: [PATCH 29/64] 1640: inicio en pantalla y media, el hilo sin cajas y
  filas que se deslizan
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -113796,7 +113796,7 @@ index df6a3934..20021e24 100644
 From 5a5923cb6c1f4fefe45d97e6c285d8f0261c6337 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:32:01 +0000
-Subject: [PATCH 30/63] =?UTF-8?q?1641:=20meta=20en=20una=20lista,=20el=20f?=
+Subject: [PATCH 30/64] =?UTF-8?q?1641:=20meta=20en=20una=20lista,=20el=20f?=
  =?UTF-8?q?inal=20de=20las=20gu=C3=ADas=20y=20escribir=20a=20pantalla=20co?=
  =?UTF-8?q?mpleta?=
 MIME-Version: 1.0
@@ -114086,7 +114086,7 @@ index 20021e24..444fb9ea 100644
 From f083b93a16a12b2eab9cf473103624c8d1760b51 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:36:34 +0000
-Subject: [PATCH 31/63] =?UTF-8?q?1642:=20remates=20de=20la=20app:=20letra?=
+Subject: [PATCH 31/64] =?UTF-8?q?1642:=20remates=20de=20la=20app:=20letra?=
  =?UTF-8?q?=20grande,=20pantallas=20vac=C3=ADas=20y=20sin=20conexi=C3=B3n?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -114258,7 +114258,7 @@ index 444fb9ea..3920c540 100644
 From 8cd81d0aae58298d3c9b888fa34b55683b3dc7d0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 15:59:32 +0000
-Subject: [PATCH 32/63] =?UTF-8?q?1643:=20las=20partes=20no=20se=20ven=20ll?=
+Subject: [PATCH 32/64] =?UTF-8?q?1643:=20las=20partes=20no=20se=20ven=20ll?=
  =?UTF-8?q?egar,=20la=20burbuja=20con=20iconos=20y=20=C2=ABPara=20hoy?=
  =?UTF-8?q?=C2=BB=20sin=20relleno?=
 MIME-Version: 1.0
@@ -114676,7 +114676,7 @@ index 3920c540..199899e6 100644
 From f3ab200a2facc7982b155b8607b2d3aff6a99427 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:01:58 +0000
-Subject: [PATCH 33/63] App: versionCode 11 (APK de prueba 11)
+Subject: [PATCH 33/64] App: versionCode 11 (APK de prueba 11)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -114704,7 +114704,7 @@ index db75e6eb..833829b6 100644
 From e596f1df040b231570fcdee124393c249625c7c3 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:14:09 +0000
-Subject: [PATCH 34/63] 1644: abrir al momento, hojas a media altura, fotos de
+Subject: [PATCH 34/64] 1644: abrir al momento, hojas a media altura, fotos de
  antemano y pistas
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -115139,7 +115139,7 @@ index 199899e6..aa5a546d 100644
 From 8cb9ea576bd80006bdcbf4a5843e9d15b9da8956 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:21:06 +0000
-Subject: [PATCH 35/63] 1645: retos, Buscar y Cruces con lo que toca en grande
+Subject: [PATCH 35/64] 1645: retos, Buscar y Cruces con lo que toca en grande
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -115544,7 +115544,7 @@ index aa5a546d..600edeb3 100644
 From d5f2f8bbd15744dd792cf60aaa62017d437239a4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:28:48 +0000
-Subject: [PATCH 36/63] 1646: un torneo, Lanzamientos y el perfil, en modo app
+Subject: [PATCH 36/64] 1646: un torneo, Lanzamientos y el perfil, en modo app
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -115942,7 +115942,7 @@ index 600edeb3..a5f2361b 100644
 From 405bdc344392cf1502b40f389fa11beca69b24b1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:30:16 +0000
-Subject: [PATCH 37/63] App: versionCode 12 (APK de prueba 12)
+Subject: [PATCH 37/64] App: versionCode 12 (APK de prueba 12)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -115970,7 +115970,7 @@ index 833829b6..7be5cb76 100644
 From ba8225c4a8d834ac5dbe38aa9f69e9a64e32dab1 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 16:58:42 +0000
-Subject: [PATCH 38/63] 1647: gente, Mazos, Partidas y Torneos: lo que importa
+Subject: [PATCH 38/64] 1647: gente, Mazos, Partidas y Torneos: lo que importa
  primero
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -116543,7 +116543,7 @@ index a5f2361b..4ad0f4ba 100644
 From 53de7a8cd82af4ae90c38d1579b1f1614f9df39b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 17:05:31 +0000
-Subject: [PATCH 39/63] =?UTF-8?q?1648:=20la=20carta=20con=20cuatro=20icono?=
+Subject: [PATCH 39/64] =?UTF-8?q?1648:=20la=20carta=20con=20cuatro=20icono?=
  =?UTF-8?q?s,=20T=C3=BA=20en=20seis=20filas=20y=20Novedades=20para=20mirar?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -118892,7 +118892,7 @@ index 860776fc..31fb49f5 100644
 From 67f0184d3143d3cd04032c15a237092e1808dc15 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 17:13:33 +0000
-Subject: [PATCH 40/63] 1649: escribir en blanco, cifras tranquilas y la barra
+Subject: [PATCH 40/64] 1649: escribir en blanco, cifras tranquilas y la barra
  con dos toques
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -119225,7 +119225,7 @@ index fff38fd4..095119f2 100644
 From 882982c14f2915f1cd8f9a569df9e897ea7604d0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:29:49 +0000
-Subject: [PATCH 41/63] =?UTF-8?q?1650:=20app:=20editar=20una=20copia,=20fi?=
+Subject: [PATCH 41/64] =?UTF-8?q?1650:=20app:=20editar=20una=20copia,=20fi?=
  =?UTF-8?q?ltros=20y=20Pok=C3=A9dex,=20tocando?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -119917,7 +119917,7 @@ index 095119f2..3e7f3209 100644
 From 80977a409212c8cb6cf481c50184d25f444ed829 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:30:38 +0000
-Subject: [PATCH 42/63] =?UTF-8?q?1651:=20app:=20Estad=C3=ADsticas=20y=20Mo?=
+Subject: [PATCH 42/64] =?UTF-8?q?1651:=20app:=20Estad=C3=ADsticas=20y=20Mo?=
  =?UTF-8?q?vimientos?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -120174,7 +120174,7 @@ index 3e7f3209..0cdefad5 100644
 From 7413b8650844bbf88ab9be37ed6d7c251456bdd9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:52:07 +0000
-Subject: [PATCH 43/63] 1652: app: tu mazo, probar una mano y el glosario
+Subject: [PATCH 43/64] 1652: app: tu mazo, probar una mano y el glosario
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -120932,7 +120932,7 @@ index 0cd3278f..57269d69 100644
 From 8a2e34eef86b5afb336780367397d6f35b60e95b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:54:51 +0000
-Subject: [PATCH 44/63] App: versionCode 14 (APK de prueba 14)
+Subject: [PATCH 44/64] App: versionCode 14 (APK de prueba 14)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -120960,7 +120960,7 @@ index 16d6fff5..da373abe 100644
 From 6a9078516742ee340511af195109fc427298a7ec Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 21:56:35 +0000
-Subject: [PATCH 45/63] App: sin burbuja en las vistas del Panel (1651) y APK
+Subject: [PATCH 45/64] App: sin burbuja en las vistas del Panel (1651) y APK
  14
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -120985,7 +120985,7 @@ index 661e6cb2..b9a6b7ac 100644
 From 1bf4eed6ec1f4af9c8e0bb261810449feed9b852 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:12:48 +0000
-Subject: [PATCH 46/63] =?UTF-8?q?1653:=20app:=20la=20ficha=20sencilla,=20l?=
+Subject: [PATCH 46/64] =?UTF-8?q?1653:=20app:=20la=20ficha=20sencilla,=20l?=
  =?UTF-8?q?as=20pesta=C3=B1as=20con=20icono=20y=20el=20modo=20ligero?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -121388,7 +121388,7 @@ index 85130afa..ab1e93fb 100644
 From be2da704231269a7e05fa037a4b7b2510ce5c615 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:26:38 +0000
-Subject: [PATCH 47/63] =?UTF-8?q?1654:=20app:=20el=20=C3=A1lbum=20a=20pant?=
+Subject: [PATCH 47/64] =?UTF-8?q?1654:=20app:=20el=20=C3=A1lbum=20a=20pant?=
  =?UTF-8?q?alla=20completa,=20Quiero=20y=20Doy=20de=20dos=20en=20dos=20y?=
  =?UTF-8?q?=20tus=20ilustradores?=
 MIME-Version: 1.0
@@ -121893,7 +121893,7 @@ index ab1e93fb..b64e8f10 100644
 From e06f3a16e0381b4b62414abb79c9ef0fc91cee77 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:35:09 +0000
-Subject: [PATCH 48/63] 1655: app: crear un torneo en tres pantallas, el tema
+Subject: [PATCH 48/64] 1655: app: crear un torneo en tres pantallas, el tema
  nuevo en blanco y los avisos
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -122528,7 +122528,7 @@ index b64e8f10..833724ea 100644
 From e957fc9eba7db4aa1dde92b0770152b424179a11 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:42:12 +0000
-Subject: [PATCH 49/63] 1656: app: la bienvenida, el modo evento y APK 15
+Subject: [PATCH 49/64] 1656: app: la bienvenida, el modo evento y APK 15
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -123067,7 +123067,7 @@ index 833724ea..b14f96ff 100644
 From 1d0c5d3cbf64fe70c3e65fb3158b4afc3d5e717f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 22:48:20 +0000
-Subject: [PATCH 50/63] =?UTF-8?q?App:=20jugando=20un=20curso,=20=C2=ABSali?=
+Subject: [PATCH 50/64] =?UTF-8?q?App:=20jugando=20un=20curso,=20=C2=ABSali?=
  =?UTF-8?q?r=C2=BB=20y=20los=20puntos=20ya=20no=20quedan=20debajo=20de=20l?=
  =?UTF-8?q?a=20hora=20(APK=2015)?=
 MIME-Version: 1.0
@@ -123101,7 +123101,7 @@ index 4094dd3b..b78019d2 100644
 From b5862efccfb906bb358ecd5181d640064f58780d Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 23:33:32 +0000
-Subject: [PATCH 51/63] =?UTF-8?q?1657:=20app:=20cada=20pantalla=20sale=20a?=
+Subject: [PATCH 51/64] =?UTF-8?q?1657:=20app:=20cada=20pantalla=20sale=20a?=
  =?UTF-8?q?l=20instante,=20Colecci=C3=B3n=20con=20su=20men=C3=BA,=20las=20?=
  =?UTF-8?q?fiestas=20en=20=C2=ABPara=20hoy=C2=BB=20y=20APK=2016?=
 MIME-Version: 1.0
@@ -123966,7 +123966,7 @@ index b14f96ff..b429c145 100644
 From 122c9395bd8939e9323d80dfd00a33e9b9eced50 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 23:41:03 +0000
-Subject: [PATCH 52/63] =?UTF-8?q?1658:=20app:=20Inicio=20con=20su=20burbuj?=
+Subject: [PATCH 52/64] =?UTF-8?q?1658:=20app:=20Inicio=20con=20su=20burbuj?=
  =?UTF-8?q?a=20y=20sus=20noticias,=20Gu=C3=ADas=20en=20cuadraditos=20y=20l?=
  =?UTF-8?q?os=20men=C3=BAs=20de=20arriba=20con=20icono?=
 MIME-Version: 1.0
@@ -124407,7 +124407,7 @@ index b429c145..224a76e1 100644
 From d8530eae1c23a1d0fbb8b9be71c391e420b11709 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 23:46:46 +0000
-Subject: [PATCH 53/63] 1659: app: proponer un cambio, una tienda y el perfil
+Subject: [PATCH 53/64] 1659: app: proponer un cambio, una tienda y el perfil
  de otra persona, con las cartas por delante
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -124717,7 +124717,7 @@ index 224a76e1..13e0e3f4 100644
 From 7e34b8e2b0457c0af7b149f9f8ff4a98b47b6c25 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Tue, 22 Dec 2026 23:57:04 +0000
-Subject: [PATCH 54/63] =?UTF-8?q?1660:=20app:=20el=20curso=20como=20un=20j?=
+Subject: [PATCH 54/64] =?UTF-8?q?1660:=20app:=20el=20curso=20como=20un=20j?=
  =?UTF-8?q?uego,=20la=20partida=20a=20pantalla=20completa,=20el=20ilustrad?=
  =?UTF-8?q?or,=20env=C3=ADo=20y=20pagos,=20y=20APK=2017?=
 MIME-Version: 1.0
@@ -125148,7 +125148,7 @@ index 13e0e3f4..4bdcae4b 100644
 From 993fd8c6b067b44fd36412afbee908c39c180e44 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 09:03:59 +0000
-Subject: [PATCH 55/63] =?UTF-8?q?1661:=20app:=20PokeDoc,=20nativa=20de=20v?=
+Subject: [PATCH 55/64] =?UTF-8?q?1661:=20app:=20PokeDoc,=20nativa=20de=20v?=
  =?UTF-8?q?erdad=20(React=20Native),=20sin=20ninguna=20p=C3=A1gina=20dentr?=
  =?UTF-8?q?o?=
 MIME-Version: 1.0
@@ -143860,7 +143860,7 @@ index 4bdcae4b..0bbf2800 100644
 From 0f29f5ae33fa26c319d509db91b9bc721ee5e4bf Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 10:25:00 +0000
-Subject: [PATCH 56/63] =?UTF-8?q?1662:=20aPK=20nativa=202:=20Colecci=C3=B3?=
+Subject: [PATCH 56/64] =?UTF-8?q?1662:=20aPK=20nativa=202:=20Colecci=C3=B3?=
  =?UTF-8?q?n=20entera,=20proponer=20y=20seguir=20un=20cambio,=20=C3=A1lbum?=
  =?UTF-8?q?es=20y=20Pok=C3=A9dex?=
 MIME-Version: 1.0
@@ -146740,7 +146740,7 @@ index 4bb0f44f..feeb5fe4 100644
 From 13990a28c7d3df946ffb0d8a94dbf56e70f520a0 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 10:34:08 +0000
-Subject: [PATCH 57/63] 1663: aPK nativa 3: mazos, montar un torneo, partidas y
+Subject: [PATCH 57/64] 1663: aPK nativa 3: mazos, montar un torneo, partidas y
  los perfiles de verdad
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -147417,7 +147417,7 @@ index 00000000..76faee06
 From 788f4c5e7053faf9820b04c9256cbb782ba6bf97 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 10:44:31 +0000
-Subject: [PATCH 58/63] 1664: aPK nativa 4: el torneo por dentro, para jugar,
+Subject: [PATCH 58/64] 1664: aPK nativa 4: el torneo por dentro, para jugar,
  mirar y llevarlo
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -148361,7 +148361,7 @@ index 0bbf2800..2c663ffb 100644
 From 56a77975c5feb354358f6206b478c428259d859a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 11:01:22 +0000
-Subject: [PATCH 59/63] =?UTF-8?q?1665:=20aPK=20nativa=205:=20de=20carta=20?=
+Subject: [PATCH 59/64] =?UTF-8?q?1665:=20aPK=20nativa=205:=20de=20carta=20?=
  =?UTF-8?q?en=20carta,=20mantener=20pulsada,=20hojear=20el=20=C3=A1lbum,?=
  =?UTF-8?q?=20la=20mesa=20de=20cambio=20y=20el=20esc=C3=A1ner=20en=20direc?=
  =?UTF-8?q?to?=
@@ -150218,7 +150218,7 @@ index 2c663ffb..0721822d 100644
 From 5040fa28788b764c6bd5e1ea34fbfb82af723347 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 11:09:57 +0000
-Subject: [PATCH 60/63] =?UTF-8?q?1666:=20aPK=20nativa=206:=20el=20tablero,?=
+Subject: [PATCH 60/64] =?UTF-8?q?1666:=20aPK=20nativa=206:=20el=20tablero,?=
  =?UTF-8?q?=20cambiar=20en=20persona,=20historias,=20sin=20cobertura,=20wi?=
  =?UTF-8?q?dgets=20y=20cerrar=20la=20colecci=C3=B3n?=
 MIME-Version: 1.0
@@ -151716,7 +151716,7 @@ index 0721822d..c259a219 100644
 From 241a52e2fd72d01c664c0551ceddc8c46af3cd10 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 14:47:16 +0000
-Subject: [PATCH 61/63] =?UTF-8?q?1667:=20aPK=20nativa=207:=20Creadores=20y?=
+Subject: [PATCH 61/64] =?UTF-8?q?1667:=20aPK=20nativa=207:=20Creadores=20y?=
  =?UTF-8?q?a=20no=20se=20cierra,=20los=20filtros=20se=20deslizan=20y=20?=
  =?UTF-8?q?=C2=BFQu=C3=A9=20carta=20es=3F=20entera?=
 MIME-Version: 1.0
@@ -153739,7 +153739,7 @@ index c259a219..7992891a 100644
 From 4c02116c0767f449ca6c3d4614ee7bad33a8a0b9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 15:42:06 +0000
-Subject: [PATCH 62/63] 1668: las pantallas nuevas de la app, el arranque con
+Subject: [PATCH 62/64] 1668: las pantallas nuevas de la app, el arranque con
  el logo y los detalles que faltaban
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -170920,7 +170920,7 @@ index 7992891a..b7c7912c 100644
 From 04b4f6d5b324bfcf69fa4061e83bb83dc83c3dda Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 23 Dec 2026 15:52:04 +0000
-Subject: [PATCH 63/63] =?UTF-8?q?1669:=20lo=20que=20faltaba=20de=20la=20we?=
+Subject: [PATCH 63/64] =?UTF-8?q?1669:=20lo=20que=20faltaba=20de=20la=20we?=
  =?UTF-8?q?b=20en=20la=20app:=20Tu=202026,=20retar,=20encuestas,=20=C2=ABA?=
  =?UTF-8?q?=20juego=C2=BB=20y=20las=20repeticiones?=
 MIME-Version: 1.0
@@ -171658,6 +171658,390 @@ index b7c7912c..cc6c1ad5 100644
 +  por él.
 +- **Un gesto de «mantener para parar, tocar para pasar» es `onLongPress` + `onPress`** (1669), no contar milisegundos entre
 +  `onPressIn` y `onPressOut`: los toques rápidos no pasaban.
+-- 
+2.43.0
+
+
+From 5f5252fb12e497e9507a5cd9f598807f894a0391 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 16:00:10 +0000
+Subject: [PATCH 64/64] 1670: la beta 1.0 de la app: bienvenida, contar un
+ fallo y repaso de todas las pantallas
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                        | 16 +++++++++++
+ SCHEMA.md                          | 11 +++++++
+ app-movil/app.json                 |  4 +--
+ app-movil/src/App.js               |  8 ++++--
+ app-movil/src/base/fallos.js       |  5 +++-
+ app-movil/src/base/version.js      |  3 +-
+ app-movil/src/pantallas/Cuenta.js  | 11 +++----
+ app-movil/src/pantallas/Guia.js    |  2 +-
+ app-movil/src/pantallas/PanelTu.js | 11 ++++---
+ app-movil/src/pantallas/Torneo.js  |  4 +--
+ app-movil/src/pantallas/Vistas.js  |  2 +-
+ app-movil/src/piezas/Beta.js       | 46 ++++++++++++++++++++++++++++++
+ normas/interfaz.md                 |  5 ++++
+ 13 files changed, 108 insertions(+), 20 deletions(-)
+ create mode 100644 app-movil/src/piezas/Beta.js
+
+diff --git a/BITACORA.md b/BITACORA.md
+index eb12578f..e7abf725 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,22 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-23 (907) — PINGU-Claude (1670 — La beta 1.0 de la app: bienvenida, contar un fallo y repaso de todas las pantallas)
++
++**Hecho (en la app)**: la **beta 1.0**, para que PINGU se la pase a sus amigos. **Bienvenida** la primera vez: es una prueba,
++es tu cuenta de verdad y dónde contar lo que veas. **«¿Algo falla? Cuéntanoslo»**, en tu menú y en Ajustes: un fallo o una
++idea, que llega a Admin → Errores con la pantalla y el modelo del móvil. A Ajustes se llega también sin cuenta.
++
++**Repaso de estabilidad**: abiertas unas 75 pantallas con cuenta, sin cuenta, en claro y desde enlaces. Salieron dos cierres,
++arreglados: **una guía abierta desde un enlace o un aviso** se cerraba siempre, y un torneo que ya no existe también.
++Quedan dos comprobaciones que buscan esos fallos en toda la app: nombres sin importar y ganchos después de un `return`.
++
++**Ficheros**: app-movil/ (nuevo `piezas/Beta.js`; `base/version.js`, `base/fallos.js`, `app.json` con la versión 1.0.0),
++normas/interfaz.md. La web no cambia.
++
++**Pendiente**: subir de la 1611 a la 1670, tras ejecutar las SQL 1612 y 1613. En Supabase, `es.pokedoc.app://auth` en
++Redirect URLs: sin eso, entrar con Google en la app no vuelve. En el iPhone sigue sin compilarse.
++
+ ## 2026-12-23 (906) — PINGU-Claude (1669 — Lo que faltaba de la web en la app: Tu 2026, retar, encuestas, «A juego» y las repeticiones)
+ 
+ **Hecho (en la app)**: lo que la web tenía y la app no. **Tu 2026**: tarjeta en Inicio (del 15 de diciembre al 15 de enero) e
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 6b6e26dd..dc4ef2af 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55247,6 +55247,17 @@ jugadores con la migración 1438 en el PostgreSQL local.
+ - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
+   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
+ 
++## Tanda 1670 — La beta 1.0 de la app: bienvenida, contar un fallo y repaso de todas las pantallas
++
++Los fallos que cuentan los que prueban van a `client_errors`, donde ya llegaban los de la web y los de la app: PINGU los ve
++en un sitio y no hace falta tabla ni SQL. Se distinguen por el principio del mensaje («FALLO (beta)», «IDEA (beta)»). La
++pantalla en la que estaba la lleva `donde` (`base/fallos.js`), que se actualiza al moverse, y sirve también para los fallos
++sueltos, que antes llegaban sin sitio.
++
++El repaso de todas las pantallas es `/tmp/gira.sh` (herramienta de la sesión): las abre una a una en la versión de ordenador
++con datos reales y una cuenta de prueba, y busca el texto de `<Guarda>`. Las dos comprobaciones estáticas sí se quedan, en
++`herramientas/app-sin-definir.mjs`.
++
+ ## Tanda 1669 — Lo que faltaba de la web en la app: Tu 2026, retar, encuestas, «A juego» y las repeticiones
+ 
+ Las cuentas son todas de la web y se importan: `encuesta.js` (cargar y crear), `reta-puro.js`, `tu-anio-datos.js` y
+diff --git a/app-movil/app.json b/app-movil/app.json
+index 09ad402b..05eda759 100644
+--- a/app-movil/app.json
++++ b/app-movil/app.json
+@@ -3,13 +3,13 @@
+     "name": "PokeDoc",
+     "slug": "pokedoc",
+     "scheme": "es.pokedoc.app",
+-    "version": "2.0.0",
++    "version": "1.0.0",
+     "orientation": "portrait",
+     "userInterfaceStyle": "automatic",
+     "icon": "./recursos/icono.png",
+     "backgroundColor": "#0b1219",
+     "ios": { "bundleIdentifier": "es.pokedoc.app", "supportsTablet": true, "infoPlist": { "NSCameraUsageDescription": "Para escanear tus cartas y añadirlas a tu colección.", "NSFaceIDUsageDescription": "Para que solo tú veas lo que vale tu colección." } },
+-    "android": { "package": "es.pokedoc.app", "versionCode": 100, "adaptiveIcon": { "foregroundImage": "./recursos/icono-frente.png", "backgroundColor": "#0b1219" }, "predictiveBackGestureEnabled": true },
++    "android": { "package": "es.pokedoc.app", "versionCode": 110, "adaptiveIcon": { "foregroundImage": "./recursos/icono-frente.png", "backgroundColor": "#0b1219" }, "predictiveBackGestureEnabled": true },
+     "plugins": [
+       "expo-font", "expo-secure-store", "expo-web-browser", "expo-local-authentication", "expo-image", "expo-notifications",
+       ["expo-splash-screen", { "backgroundColor": "#0b1219", "image": "./recursos/arranque.png", "imageWidth": 118 }],
+diff --git a/app-movil/src/App.js b/app-movil/src/App.js
+index 1e51f2b1..b4bab987 100644
+--- a/app-movil/src/App.js
++++ b/app-movil/src/App.js
+@@ -17,7 +17,7 @@ import { useFonts } from 'expo-font'
+ import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold } from '@expo-google-fonts/inter'
+ import { Outfit_600SemiBold, Outfit_700Bold } from '@expo-google-fonts/outfit'
+ import { cliente, persistir } from './base/datos'
+-import { vigilarFallos } from './base/fallos'
++import { estoyEn, vigilarFallos } from './base/fallos'
+ import { LETRA, Tema, usarTema } from './base/tema'
+ import { Preferencias } from './base/preferencias'
+ import { Sesion, usarSesion } from './base/sesion'
+@@ -25,6 +25,7 @@ import { destino, pantallaDe } from './enlaces'
+ import { Barra } from './navegacion'
+ import { Avisador } from './piezas/Avisador'
+ import { Escena } from './piezas/Escena'
++import { HolaBeta } from './piezas/Beta'
+ import { Arranque } from './piezas/Arranque'
+ import { Guarda } from './piezas/Guarda'
+ import { SinCobertura } from './piezas/SinCobertura'
+@@ -75,7 +76,7 @@ const conGuarda = ({ children, route }) => <Guarda nombre={route.name}>{children
+ const Pila = createNativeStackNavigator()
+ const Pestanas = createBottomTabNavigator()
+ const nav = createNavigationContainerRef()
+-if (__DEV__) globalThis.__nav = nav // para las capturas de prueba
++if (__DEV__) { globalThis.__nav = nav; globalThis.__ir = (u) => nav.navigate(...destino(pantallaDe(u))) } // para las capturas de prueba
+ 
+ // Lo que enseña lo que vale tu colección, detrás de la huella si la has puesto.
+ const MisCartasCerrada = conCerrojo(MisCartas)
+@@ -108,7 +109,7 @@ function Todo() {
+   }, [listo])
+   if (!listo) return null
+   return (
+-    <NavigationContainer ref={nav} theme={tema}>
++    <NavigationContainer ref={nav} theme={tema} onStateChange={() => estoyEn(nav.getCurrentRoute()?.name)}>
+       <StatusBar style={t.oscuro ? 'light' : 'dark'} />
+       <Pila.Navigator screenLayout={conGuarda} screenOptions={{ title: '', headerShadowVisible: false, headerBackButtonDisplayMode: 'minimal', headerTintColor: t.texto, headerStyle: { backgroundColor: t.fondo }, headerTitleStyle: { fontFamily: LETRA.tituloMedio, fontSize: 19 }, contentStyle: { backgroundColor: t.fondo }, animation: 'slide_from_right', animationDuration: 260, fullScreenGestureEnabled: true }}>
+         <Pila.Screen name="Secciones" component={Secciones} options={{ headerShown: false }} />
+@@ -162,6 +163,7 @@ function Todo() {
+       <SinCobertura />
+       <DejarWidgets />
+       <AlEntrar />
++      <HolaBeta />
+       <Escena />
+       <Avisador />
+       <Arranque />
+diff --git a/app-movil/src/base/fallos.js b/app-movil/src/base/fallos.js
+index 341f7021..6fe5e83c 100644
+--- a/app-movil/src/base/fallos.js
++++ b/app-movil/src/base/fallos.js
+@@ -5,6 +5,9 @@ import { avisar } from './avisar'
+ import { PAQUETE } from './version'
+ 
+ const vistos = new Set()
++// La pantalla en la que se está y la de antes: la pone App.js al moverse.
++export const donde = { pantalla: 'Inicio', antes: '' }
++export const estoyEn = (n) => { if (n && n !== donde.pantalla) { donde.antes = donde.pantalla; donde.pantalla = n } }
+ export async function apuntarFallo(e, donde = '') {
+   const m = String(e?.message || e || '').slice(0, 480)
+   if (!m || vistos.has(m) || vistos.size > 8 || /Network request failed|Aborted/i.test(m)) return
+@@ -18,5 +21,5 @@ export async function apuntarFallo(e, donde = '') {
+ export function vigilarFallos() {
+   const U = globalThis.ErrorUtils
+   if (!U || __DEV__) return
+-  U.setGlobalHandler((e) => { apuntarFallo(e, 'suelto'); avisar('Algo ha fallado. Prueba otra vez.', 'error') })
++  U.setGlobalHandler((e) => { apuntarFallo(e, donde.pantalla); avisar('Algo ha fallado. Prueba otra vez.', 'error') })
+ }
+diff --git a/app-movil/src/base/version.js b/app-movil/src/base/version.js
+index a71cffc9..2eb8c267 100644
+--- a/app-movil/src/base/version.js
++++ b/app-movil/src/base/version.js
+@@ -1,4 +1,5 @@
+ // El número de esta app de prueba. Sube con CADA APK: además de salir en Ajustes, es lo que tira
+ // lo guardado en el móvil por la anterior. Sin eso, una pantalla nueva lee datos con la forma
+ // vieja y se cae (la 1667: Creadores se cerraba siempre a quien venía del APK 1).
+-export const PAQUETE = 7
++export const PAQUETE = 8
++export const VERSION = 'Beta 1.0'
+diff --git a/app-movil/src/pantallas/Cuenta.js b/app-movil/src/pantallas/Cuenta.js
+index e6c7c6b6..576f50d1 100644
+--- a/app-movil/src/pantallas/Cuenta.js
++++ b/app-movil/src/pantallas/Cuenta.js
+@@ -6,7 +6,6 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
+ import { useSafeAreaInsets } from 'react-native-safe-area-context'
+ import { KeyboardAvoidingView } from 'react-native-keyboard-controller'
+ import * as WebBrowser from 'expo-web-browser'
+-import Constants from 'expo-constants'
+ import { BotonDeCabecera } from '../navegacion'
+ import { LETRA, M, Seccion, usarAcento, usarTema } from '../base/tema'
+ import { entrarConCorreo, entrarConGoogle, salir, usarSesion, usarYo } from '../base/sesion'
+@@ -15,7 +14,8 @@ import { lanzar } from '../base/datos'
+ import { avisar } from '../base/avisar'
+ import { usarPreferencias } from '../base/preferencias'
+ import { WEB } from '../base/arranque'
+-import { PAQUETE } from '../base/version'
++import { PAQUETE, VERSION } from '../base/version'
++import { ContarFallo } from '../piezas/Beta'
+ import { abrirEnlace } from '../enlaces'
+ import { Tirar } from '../piezas/Tirar'
+ import { Texto } from '../piezas/Texto'
+@@ -68,7 +68,7 @@ export function Entrar({ navigation }) {
+   const [conCorreo, setConCorreo] = useState(false); const [email, setEmail] = useState(''); const [clave, setClave] = useState(''); const [va, setVa] = useState(null)
+   const campo = { height: 56, borderRadius: 18, paddingHorizontal: 18, fontSize: 17, fontFamily: LETRA.media, color: t.texto, backgroundColor: t.caja }
+   const hacer = async (que, f) => { setVa(que); try { if (await f() !== false) { vibrar('bien'); navigation.goBack() } } catch (e) { vibrar('mal'); avisar(/Invalid login/i.test(e.message) ? 'El correo o la contraseña no son esos' : /network|fetch/i.test(e.message) ? 'No hay conexión' : e.message, 'error') } setVa(null) }
+-  useLayoutEffect(() => navigation.setOptions({ title: '' }), [])
++  useLayoutEffect(() => navigation.setOptions({ title: '', headerRight: () => <BotonDeCabecera icono="settings" nombre="Ajustes" onPress={() => navigation.navigate('Ajustes')} /> }), [])
+   return <KeyboardAvoidingView behavior="padding" style={{ flex: 1, padding: 24, paddingBottom: s.bottom + 20, justifyContent: 'flex-end', gap: 12 }}>
+     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10 }}>{!conCorreo && <Pokemon dex={25} tamano={190} />}<Texto tipo="grande" centro>Entra en PokeDoc</Texto><Texto color="medio" centro>La misma cuenta que en la web.</Texto></View>
+     {conCorreo ? <><TextInput style={campo} value={email} onChangeText={setEmail} placeholder="Tu correo" placeholderTextColor={t.medio} keyboardType="email-address" autoCapitalize="none" autoComplete="email" autoFocus /><TextInput style={campo} value={clave} onChangeText={setClave} placeholder="Contraseña" placeholderTextColor={t.medio} secureTextEntry autoComplete="current-password" onSubmitEditing={() => hacer('correo', () => entrarConCorreo(email, clave))} /><Boton texto={va ? 'Entrando…' : 'Entrar'} desactivado={!email || !clave || Boolean(va)} onPress={() => hacer('correo', () => entrarConCorreo(email, clave))} /><Toque onPress={() => WebBrowser.openBrowserAsync(`${WEB}/auth.html`)} estilo={{ minHeight: 44, justifyContent: 'center', alignItems: 'center' }}><Texto tipo="chico" color="medio">He olvidado la contraseña</Texto></Toque></> : <><Boton texto={va ? 'Abriendo Google…' : 'Entrar con Google'} desactivado={Boolean(va)} onPress={() => hacer('google', entrarConGoogle)} color={t.texto} tinta={t.fondo} /><Boton suave icono="mail" texto="Entrar con el correo" onPress={() => setConCorreo(true)} /><Toque onPress={() => WebBrowser.openBrowserAsync(`${WEB}/auth.html?modo=registro`)} estilo={{ minHeight: 48, justifyContent: 'center', alignItems: 'center' }}><Texto color="medio">¿No tienes cuenta? <Texto tipo="fuerte">Créala</Texto></Texto></Toque></>}
+@@ -79,19 +79,20 @@ export function Ajustes({ navigation }) {
+   const { width } = useWindowDimensions()
+   const t = usarTema(); const { sesion } = usarSesion(); const { modo, ponerModo } = usarPreferencias()
+   useLayoutEffect(() => navigation.setOptions({ title: 'Ajustes' }), [])
+-  const cerrojo = usarCerrojo(); const [widgets, setWidgets] = useState(false)
++  const cerrojo = usarCerrojo(); const [widgets, setWidgets] = useState(false); const [contar, setContar] = useState(false)
+   const web = (r) => WebBrowser.openBrowserAsync(`${WEB}${r}`)
+   return <ScrollView contentContainerStyle={{ paddingBottom: 60 }}>
+     <Tramo titulo="Aspecto" estilo={{ marginTop: 10 }} /><View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: M }}>{[['sistema', 'Como el móvil', 'smartphone'], ['claro', 'Claro', 'sun'], ['oscuro', 'Oscuro', 'moon']].map(([k, x, i]) => <Toque key={k} vibra="toque" accessibilityState={{ selected: modo === k }} onPress={() => ponerModo(k)} estilo={{ flex: 1, height: 96, borderRadius: 22, alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: t.caja, borderWidth: 2.5, borderColor: modo === k ? t.texto : 'transparent' }}><Icono nombre={i} tamano={26} /><Texto tipo="nota">{x}</Texto></Toque>)}</View>
+     <Tramo titulo="PokeDoc" estilo={{ marginBottom: 0 }} />
+     {sesion && <Fila titulo="Cerrar mi colección" debajo="Con tu huella, tu cara o tu código" izquierda={<Icono nombre="lock" color="medio" />} derecha={<Switch accessibilityLabel="Cerrar mi colección" value={cerrojo.puesto} onValueChange={async (v) => { const x = await cambiarCerrojo(v); if (x) avisar(x, 'error') }} trackColor={{ true: '#0b8a60', false: t.cajaAlta }} thumbColor="#fff" />} />}
+     {HAY_CASA && <Fila titulo="Widgets" debajo="En la pantalla de inicio del móvil" onPress={() => setWidgets(true)} izquierda={<Icono nombre="layoutGrid" color="medio" />} derecha={<Icono nombre="chevronRight" tamano={18} color="tenue" />} />}
++    <Fila titulo="¿Algo falla? Cuéntanoslo" onPress={() => setContar(true)} izquierda={<Icono nombre="messageSquare" color="medio" />} derecha={<Icono nombre="chevronRight" tamano={18} color="tenue" />} />
+     <Fila titulo="Avisos del móvil" onPress={() => Linking.openSettings()} derecha={<Icono nombre="externalLink" tamano={18} color="tenue" />} izquierda={<Icono nombre="bell" color="medio" />} />
+     {sesion && <Fila titulo="Tu cuenta" debajo={sesion.user.email} onPress={() => web('/ajustes?ver=cuenta')} derecha={<Icono nombre="externalLink" tamano={18} color="tenue" />} izquierda={<Icono nombre="user" color="medio" />} />}
+     {sesion && <Fila titulo="Borrar mi cuenta" onPress={() => web('/ajustes?ver=borrar')} derecha={<Icono nombre="externalLink" tamano={18} color="tenue" />} izquierda={<Icono nombre="trash" color="medio" />} />}
+     <Fila titulo="Privacidad" onPress={() => web('/privacidad')} derecha={<Icono nombre="externalLink" tamano={18} color="tenue" />} izquierda={<Icono nombre="shield" color="medio" />} />
+     {sesion && <Boton suave icono="logOut" texto="Cerrar sesión" onPress={async () => { await salir(); navigation.popToTop() }} estilo={{ margin: M, marginTop: 28 }} />}
+-    <Texto tipo="nota" color="tenue" centro estilo={{ marginTop: 14 }}>PokeDoc {Constants.expoConfig?.version || ''} · prueba {PAQUETE}</Texto>
++    <Texto tipo="nota" color="tenue" centro estilo={{ marginTop: 14 }}>PokeDoc {VERSION} · {PAQUETE}</Texto><ContarFallo abierta={contar} cerrar={() => setContar(false)} />
+     <Hoja abierta={widgets} alCerrar={() => setWidgets(false)} titulo="Elige uno y ponlo"><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingHorizontal: M }}>{WIDGETS.map(([k, x, i, c, tinta]) => <Toque key={k} vibra="golpe" onPress={() => { setWidgets(false); if (!pegarWidget(k)) avisar('Mantén pulsada la pantalla de inicio del móvil y busca PokeDoc') }} estilo={{ width: anchoDe(width, 2, 12), height: 112, borderRadius: 24, padding: 16, justifyContent: 'space-between', backgroundColor: c }}><Icono nombre={i} tamano={32} color={tinta} /><Texto tipo="fuerte" color={tinta}>{x}</Texto></Toque>)}</View></Hoja>
+   </ScrollView>
+ }
+diff --git a/app-movil/src/pantallas/Guia.js b/app-movil/src/pantallas/Guia.js
+index c9834205..d6f5c503 100644
+--- a/app-movil/src/pantallas/Guia.js
++++ b/app-movil/src/pantallas/Guia.js
+@@ -75,7 +75,7 @@ export default function Guia({ route, navigation }) {
+           {seccion === 'Aprender' && yo && <Boton suave={Boolean(leida)} desactivado={Boolean(leida)} icono="check" texto={leida ? 'Ya la has leído' : 'La he leído'} onPress={marcar} />}
+         </View>}
+       </Animated.ScrollView>
+-      <View style={{ position: 'absolute', top: 0, left: 0, right: 0 }}><Animated.View style={[{ position: 'absolute', inset: 0, backgroundColor: t.fondo, borderBottomWidth: 1, borderColor: t.raya }, fondo]} /><View style={{ flexDirection: 'row', paddingTop: s.top + 6, paddingBottom: 6, paddingHorizontal: 10, gap: 8 }}><Redondo icono="arrowLeft" nombre="Volver" onPress={navigation.goBack} /><View style={{ flex: 1 }} />{indice.length > 1 && <Redondo icono="listOrdered" nombre="Índice" onPress={() => setHoja(true)} />}<Guardar id={g.id} /><Redondo icono="share" nombre="Compartir" onPress={() => Share.share({ message: `${g.title}\n${WEB}/${seccion === 'Inicio' ? 'noticias' : 'guia'}/${slug}` })} /></View><Barrita estilo={barra} /></View>
++      <View style={{ position: 'absolute', top: 0, left: 0, right: 0 }}><Animated.View style={[{ position: 'absolute', inset: 0, backgroundColor: t.fondo, borderBottomWidth: 1, borderColor: t.raya }, fondo]} /><View style={{ flexDirection: 'row', paddingTop: s.top + 6, paddingBottom: 6, paddingHorizontal: 10, gap: 8 }}><Redondo icono="arrowLeft" nombre="Volver" onPress={navigation.goBack} /><View style={{ flex: 1 }} />{indice.length > 1 && <Redondo icono="listOrdered" nombre="Índice" onPress={() => setHoja(true)} />}{g && <><Guardar id={g.id} /><Redondo icono="share" nombre="Compartir" onPress={() => Share.share({ message: `${g.title}\n${WEB}/${seccion === 'Inicio' ? 'noticias' : 'guia'}/${slug}` })} /></>}</View><Barrita estilo={barra} /></View>
+       <Hoja abierta={hoja} alCerrar={() => setHoja(false)} titulo="En esta guía">{indice.map(({ n }) => <Fila key={textoDe(n)} titulo={textoDe(n)} lineas={2} onPress={() => { setHoja(false); setTimeout(() => lista.current?.scrollTo({ y: base.current + (sitios.current.get(n) || 0) - s.top - 64, animated: true }), 160) }} />)}</Hoja>
+     </View></Seccion>
+   )
+diff --git a/app-movil/src/pantallas/PanelTu.js b/app-movil/src/pantallas/PanelTu.js
+index 0387bd6d..d253c4bf 100644
+--- a/app-movil/src/pantallas/PanelTu.js
++++ b/app-movil/src/pantallas/PanelTu.js
+@@ -17,22 +17,24 @@ import { anchoDe } from '../piezas/bloques'
+ import { Icono } from '../piezas/Icono'
+ import { Texto } from '../piezas/Texto'
+ import { Toque, vibrar } from '../piezas/Toque'
++import { ContarFallo } from '../piezas/Beta'
+ import { estaViva } from '../../../js/cambio-propuesta-puro.js'
+ import { NIVELES, milesXp, nivelDeXp } from '../../../js/niveles.js'
+ 
+ export function PanelTu({ abierto, cerrar }) {
+   const t = usarTema(); const s = useSafeAreaInsets(); const { width, height } = useWindowDimensions(); const nav = useNavigation(); const { perfil: p } = usarSesion()
+   const { modo, ponerModo } = usarPreferencias(); const vivos = (usarTratos().data || []).filter(estaViva).length
+-  const [montado, setMontado] = useState(false); const y = useSharedValue(-height)
++  const [contar, setContar] = useState(false); const [montado, setMontado] = useState(false); const y = useSharedValue(-height)
+   useEffect(() => { if (abierto) { setMontado(true); y.value = -height * 0.8; y.value = withSpring(0, { damping: 23, stiffness: 230, mass: 0.9 }) } else if (montado) y.value = withTiming(-height, { duration: 230 }, (f) => { if (f) scheduleOnRN(setMontado, false) }) }, [abierto])
+   const dedo = Gesture.Pan().activeOffsetY([-10, 10]).onChange((e) => { y.value = Math.min(e.translationY > 0 ? e.translationY * 0.12 : 0, y.value + e.changeY) }).onEnd((e) => { if (y.value < -90 || e.velocityY < -800) scheduleOnRN(cerrar); else y.value = withSpring(0, { damping: 23, stiffness: 260 }) })
+   const caja = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] })), velo = useAnimatedStyle(() => ({ opacity: interpolate(y.value, [-height * 0.7, 0], [0, 1], 'clamp') }))
+-  if (!montado) return null
++  const hoja = <ContarFallo abierta={contar} cerrar={() => setContar(false)} />
++  if (!montado) return hoja
+   const N = nivelDeXp(p?.total_xp), S = NIVELES.find((x) => x.min === N.next), pct = N.next ? Math.min(1, ((p?.total_xp || 0) - N.min) / (N.next - N.min)) : 1
+   const ir = (...a) => () => { cerrar(); setTimeout(() => nav.navigate(...a), 120) }, parte = (x, id) => ir('Secciones', { screen: x, params: { parte: { id, en: Date.now() } } })
+   const w = Math.floor((width - 48) / 4)
+   const O = [['cards', 'Tus cartas', '#e4b44a', ir('MisCartas')], ['arrowLeftRight', 'Tus cambios', '#e4b44a', parte('Colección', 'cambios'), vivos], ['book', 'Álbumes', '#e4b44a', parte('Colección', 'cartas')], ['scan', 'Escanear', '#e4b44a', ir('Escaner')], ['layers', 'Mazos', '#9d7bf5', parte('Jugar', 'mazos')], ['cruce', 'Partidas', '#9d7bf5', parte('Jugar', 'partidas')], ['dado', 'Tablero', '#9d7bf5', ir('Tablero')], ['medal', 'Logros', '#34b67f', ir('Logros', { perfil: p })], ['bookmark', 'Guardados', '#34b67f', ir('Guardados')], ['qrcode', 'Mi QR', '#f16da4', ir('MiQR')], ['gift', 'Invitar', '#f16da4', ir('Invitar')], ['edit', 'Mi perfil', '#7cbae4', ir('EditarPerfil')]]
+-  return <Modal transparent visible statusBarTranslucent navigationBarTranslucent onRequestClose={cerrar} animationType="none"><GestureHandlerRootView style={{ flex: 1 }}>
++  return <>{hoja}<Modal transparent visible statusBarTranslucent navigationBarTranslucent onRequestClose={cerrar} animationType="none"><GestureHandlerRootView style={{ flex: 1 }}>
+     <Animated.View style={[{ position: 'absolute', inset: 0, backgroundColor: t.velo }, velo]}><Pressable style={{ flex: 1 }} onPress={cerrar} accessibilityLabel="Cerrar" /></Animated.View>
+     <GestureDetector gesture={dedo}><Animated.View style={[{ paddingTop: s.top + 12, paddingHorizontal: 12, paddingBottom: 10, gap: 14, borderBottomLeftRadius: 32, borderBottomRightRadius: 32, backgroundColor: t.fondo, borderBottomWidth: t.oscuro ? 1 : 0, borderColor: t.raya }, caja]}>
+       <View style={{ position: 'absolute', left: 0, right: 0, top: -300, height: 300, backgroundColor: t.fondo }} />
+@@ -42,6 +44,7 @@ export function PanelTu({ abierto, cerrar }) {
+       <View style={{ gap: 7, paddingHorizontal: 4 }}><View style={{ height: 8, borderRadius: 4, backgroundColor: t.cajaAlta }}><View style={{ width: `${pct * 100}%`, height: 8, borderRadius: 4, backgroundColor: N.color }} /></View>{S && <Texto tipo="nota" color="medio">Te faltan {milesXp(S.min - (p?.total_xp || 0))} XP para {S.level}</Texto>}</View>
+       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{O.map(([i, x, c, f, n]) => <Toque key={x} vibra="toque" onPress={f} estilo={{ width: w, height: 82, borderRadius: 22, alignItems: 'center', justifyContent: 'center', gap: 7, backgroundColor: t.caja }}><View><Icono nombre={i} tamano={26} color={c} />{n > 0 && <View style={{ position: 'absolute', top: -7, right: -13, minWidth: 19, height: 19, paddingHorizontal: 5, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: '#e5484d' }}><Texto tipo="nota" color="#fff" estilo={{ fontSize: 11, lineHeight: 14 }}>{n}</Texto></View>}</View><Texto tipo="nota" numberOfLines={1}>{x}</Texto></Toque>)}</View>
+       <View style={{ flexDirection: 'row', padding: 4, borderRadius: 24, backgroundColor: t.caja }}>{[['claro', 'sun', 'Claro'], ['oscuro', 'moon', 'Oscuro'], ['sistema', 'smartphone', 'Como el móvil']].map(([k, i, x]) => <Toque key={k} vibra="toque" accessibilityState={{ selected: modo === k }} onPress={() => ponerModo(k)} estilo={{ flex: k === 'sistema' ? 1.4 : 1, height: 40, borderRadius: 20, flexDirection: 'row', gap: 7, alignItems: 'center', justifyContent: 'center', backgroundColor: modo === k ? t.cajaAlta : 'transparent' }}><Icono nombre={i} tamano={17} color={modo === k ? 'texto' : 'medio'} /><Texto tipo="nota" color={modo === k ? 'texto' : 'medio'}>{x}</Texto></Toque>)}</View>
++      <Toque vibra="toque" onPress={() => { cerrar(); setTimeout(() => setContar(true), 260) }} estilo={{ height: 50, borderRadius: 25, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9, backgroundColor: '#f16da42b' }}><Icono nombre="messageSquare" tamano={20} color="#f16da4" /><Texto tipo="fuerte">¿Algo falla? Cuéntanoslo</Texto></Toque>
+       <View style={{ alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: t.tenue, opacity: 0.6, marginTop: 2 }} />
+-    </Animated.View></GestureDetector></GestureHandlerRootView></Modal>
++    </Animated.View></GestureDetector></GestureHandlerRootView></Modal></>
+ }
+diff --git a/app-movil/src/pantallas/Torneo.js b/app-movil/src/pantallas/Torneo.js
+index 05f25a9a..0a53fa47 100644
+--- a/app-movil/src/pantallas/Torneo.js
++++ b/app-movil/src/pantallas/Torneo.js
+@@ -36,14 +36,14 @@ export default function Torneo({ route, navigation }) {
+   const { slug, previa } = route.params
+   const yo = usarYo(); const t = usarTema(); const { width } = useWindowDimensions(); const x = usarTorneo(slug); const { d } = x
+   const T = d?.T || previa; const nombre = (T?.name || '').replace(/\p{Extended_Pictographic}|️/gu, '').trim()
+-  const [ver, setVer] = useState(null); const [mas, setMas] = useState(false)
++  const [ver, setVer] = useState(null); const [mas, setMas] = useState(false); const [jugador, setJugador] = useState(null)
+   useLayoutEffect(() => navigation.setOptions({ title: '', headerRight: () => <View style={{ flexDirection: 'row' }}><BotonDeCabecera icono="share" nombre="Compartir" onPress={() => Share.share({ message: `${nombre || 'Torneo'}\n${WEB}/torneo/${slug}` })} />{x.mia && !['finished', 'cancelled'].includes(T?.status) && <BotonDeCabecera icono="moreHorizontal" nombre="Más" onPress={() => setMas(true)} />}</View> }), [nombre, x.mia, T?.status])
+   if (x.isError && !d) return <Fallo reintentar={x.refetch} />
+   if (x.nohay) return <Vacio icono="trophy" titulo="Este torneo ya no está" />
+   const antes = ANTES.includes(T?.status), juega = T?.status === 'in_progress', fin = T?.status === 'finished', cuadro = d?.R.some((r) => r.phase === 'top_cut')
+   const P = d ? [['info', 'Info', 'info'], juega && x.mia && ['mia', 'Tu torneo', 'cruce'], d.R.length > 0 && ['mesas', 'Mesas', 'layoutGrid'], d.P.length > 0 && ['tabla', 'Tabla', 'medal'], cuadro && ['cuadro', 'Cuadro', 'trophy'], (antes || !d.P.length) && x.activos.length > 0 && ['gente', 'Quién juega', 'users']].filter(Boolean) : []
+   const puesta = P.some((p) => p[0] === ver) ? ver : juega ? (x.mia ? 'mia' : 'mesas') : 'info'
+-  const [jugador, setJugador] = useState(null); const aqui = { ...x, navigation, yo, slug, width, abrirJugador: setJugador }
++  const aqui = { ...x, navigation, yo, slug, width, abrirJugador: setJugador }
+   return <Seccion value="Jugar"><ScrollView contentContainerStyle={{ paddingBottom: 60 }} stickyHeaderIndices={d ? [1] : undefined} refreshControl={<Tirar onRefresh={x.refetch} />}>
+     <View style={{ gap: 14, paddingBottom: 14 }}>
+       {antes || fin || !d ? <Cartel T={T} nombre={nombre} /> : <Texto tipo="grande" estilo={{ paddingHorizontal: M }}>{nombre}</Texto>}
+diff --git a/app-movil/src/pantallas/Vistas.js b/app-movil/src/pantallas/Vistas.js
+index 22b3106e..aa27c985 100644
+--- a/app-movil/src/pantallas/Vistas.js
++++ b/app-movil/src/pantallas/Vistas.js
+@@ -212,7 +212,7 @@ export async function informeDeColeccion(yo, nombre) {
+ // ── Lo que se ajusta de tu colección ──
+ export function AjustesColeccion({ navigation }) {
+   const yo = usarYo(); const t = usarTema(); const { perfil } = usarSesion(); const [oculto, ocultar] = usarOculto(); titulo(navigation, 'Tu colección')
+-  const q = useQuery({ queryKey: ['coleccion-publica', yo], enabled: Boolean(yo), queryFn: async () => lanzar(await supabase.from('user_profiles').select('coleccion_publica').eq('id', yo).single()).coleccion_publica }); const qc = useQueryClient()
++  const q = useQuery({ queryKey: ['coleccion-publica', yo], enabled: Boolean(yo), queryFn: async () => lanzar(await supabase.from('user_profiles').select('coleccion_publica').eq('id', yo).single()).coleccion_publica ?? false }); const qc = useQueryClient()
+   const poner = async (v) => { qc.setQueryData(['coleccion-publica', yo], v); try { await D.ponerPublica(yo, v); vibrar() } catch (e) { qc.setQueryData(['coleccion-publica', yo], !v); avisar(e.message, 'error') } }
+   const fila = (icono, x, debajo, v, f) => <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginHorizontal: M, padding: 16, borderRadius: 22, backgroundColor: t.caja }}><Icono nombre={icono} tamano={24} color="medio" /><View style={{ flex: 1 }}><Texto tipo="fuerte">{x}</Texto><Texto tipo="chico" color="medio">{debajo}</Texto></View><Switch value={v} onValueChange={f} trackColor={{ true: '#0b8a60' }} thumbColor="#fff" /></View>
+   return <Seccion value="Colección"><ScrollView contentContainerStyle={{ gap: 12, paddingVertical: 8 }}>{fila('globe', 'Colección pública', q.data ? `La ve cualquiera en tu perfil${perfil?.username ? `, @${perfil.username}` : ''}` : 'Solo la ves tú', Boolean(q.data), poner)}{fila('eyeOff', 'Ocultar lo que vale', 'Solo en este móvil', oculto, ocultar)}</ScrollView></Seccion>
+diff --git a/app-movil/src/piezas/Beta.js b/app-movil/src/piezas/Beta.js
+new file mode 100644
+index 00000000..6ee98466
+--- /dev/null
++++ b/app-movil/src/piezas/Beta.js
+@@ -0,0 +1,46 @@
++// Lo de la beta: la bienvenida (una vez) y contar un fallo o una idea, que llega a Admin → Errores
++// con la pantalla en la que estabas y tu móvil, para no tener que preguntarlo.
++import { useEffect, useState } from 'react'
++import { Platform, TextInput, View } from 'react-native'
++import { Image } from 'expo-image'
++import { M, usarTema } from '../base/tema'
++import { usarYo } from '../base/sesion'
++import { supabase } from '../base/supabase'
++import { avisar } from '../base/avisar'
++import { donde } from '../base/fallos'
++import { guardarPreferencia, leerPreferencia } from '../base/preferencias'
++import { PAQUETE, VERSION } from '../base/version'
++import { Boton } from './base'
++import { Hoja } from './Hoja'
++import { Icono } from './Icono'
++import { Texto } from './Texto'
++import { Trio } from './Trio'
++import { vibrar } from './Toque'
++
++const movil = () => { const c = Platform.constants || {}; return [c.Brand || c.Manufacturer, c.Model || c.interfaceIdiom, `${Platform.OS} ${c.Release || Platform.Version}`].filter(Boolean).join(' ') }
++export function ContarFallo({ abierta, cerrar }) {
++  const t = usarTema(); const yo = usarYo(); const [que, setQue] = useState('fallo'); const [x, setX] = useState(''); const [va, setVa] = useState(false); const [en, setEn] = useState('')
++  useEffect(() => { if (abierta) setEn(donde.pantalla === 'Ajustes' ? donde.antes : donde.pantalla) }, [abierta])
++  const mandar = async () => {
++    setVa(true)
++    const { error } = await supabase.from('client_errors').insert({ user_id: yo || null, message: `${que === 'idea' ? 'IDEA' : 'FALLO'} (beta): ${x.trim()}`.slice(0, 480), stack: x.trim().length > 460 ? x.trim().slice(0, 2000) : '', page_url: `/app/${en}`, user_agent: `PokeDoc app ${PAQUETE} · ${movil()}` }).then((r) => r, (error) => ({ error }))
++    setVa(false)
++    if (error) return avisar('No ha llegado: mira tu conexión', 'error')
++    vibrar('bien'); setX(''); cerrar(); avisar('¡Gracias! Lo miramos')
++  }
++  return <Hoja abierta={abierta} alCerrar={cerrar} titulo="Cuéntanoslo" pie={<Boton texto={va ? 'Enviando…' : 'Enviar'} icono="mail" desactivado={va || x.trim().length < 4} onPress={mandar} />}><View style={{ paddingHorizontal: M, gap: 12 }}>
++    <Trio opciones={[['fallo', 'Algo va mal'], ['idea', 'Una idea']]} elegida={que} alElegir={setQue} />
++    <TextInput value={x} onChangeText={setX} multiline textAlignVertical="top" maxLength={1800} placeholder={que === 'idea' ? '¿Qué cambiarías?' : '¿Qué has tocado y qué ha pasado?'} placeholderTextColor={t.medio} style={{ minHeight: 150, padding: 16, borderRadius: 20, fontSize: 16, lineHeight: 22, color: t.texto, backgroundColor: t.caja }} />
++    <Texto tipo="nota" color="medio">Se envía con la pantalla en la que estabas y el modelo de tu móvil.</Texto>
++  </View></Hoja>
++}
++export function HolaBeta() {
++  const [ver, setVer] = useState(false)
++  useEffect(() => { if (leerPreferencia('hola-beta') === '1') return; const r = setTimeout(() => setVer(true), 2300); return () => clearTimeout(r) }, [])
++  const cerrar = () => { setVer(false); guardarPreferencia('hola-beta', '1') }
++  const L = [['zap', '#e4b44a', 'Es una prueba', 'Está casi todo, pero algo puede fallar.'], ['cards', '#7cbae4', 'Es tu cuenta de verdad', 'Lo que cambies aquí cambia también en la web.'], ['messageSquare', '#f16da4', 'Cuéntanos lo que veas', 'En tu foto, arriba: «¿Algo falla?».']]
++  return <Hoja abierta={ver} alCerrar={cerrar} pie={<Boton texto="¡Vamos!" onPress={cerrar} />}><View style={{ paddingHorizontal: M + 6, gap: 18, paddingBottom: 8 }}>
++    <View style={{ alignItems: 'center', gap: 8 }}><Image source={require('../../recursos/mascota-saluda.webp')} style={{ width: 92, height: 146 }} contentFit="contain" /><Texto tipo="grande" centro>PokeDoc, {VERSION.toLowerCase()}</Texto></View>
++    {L.map(([i, c, a, b]) => <View key={a} style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}><View style={{ width: 48, height: 48, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: `${c}2b` }}><Icono nombre={i} tamano={24} color={c} /></View><View style={{ flex: 1, gap: 2 }}><Texto tipo="fuerte">{a}</Texto><Texto tipo="chico" color="medio">{b}</Texto></View></View>)}
++  </View></Hoja>
++}
+diff --git a/normas/interfaz.md b/normas/interfaz.md
+index cc6c1ad5..09642605 100644
+--- a/normas/interfaz.md
++++ b/normas/interfaz.md
+@@ -868,3 +868,8 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
+   por él.
+ - **Un gesto de «mantener para parar, tocar para pasar» es `onLongPress` + `onPress`** (1669), no contar milisegundos entre
+   `onPressIn` y `onPressOut`: los toques rápidos no pasaban.
++- **Una pantalla de la app se abre también sin nada previo** (1670): desde un enlace o un aviso solo trae el `slug` o el
++  `id`. Guía leía `g.id` antes de que llegara `g` y se cerraba siempre por ahí. Lo que venga de la consulta se pinta cuando
++  está. Y ningún gancho después de un `return`: lo busca `app-sin-definir.mjs`.
++- **Lo que cuentan los que prueban la beta** (1670) llega a Admin → Errores como «FALLO (beta)» o «IDEA (beta)», con la
++  pantalla y el modelo del móvil (`piezas/Beta.js`).
 -- 
 2.43.0
 

@@ -12,7 +12,7 @@ ok('el código que enseñas lo entiende quien lo lee, con acentos y todo', P.usu
 ok('vale también el QR de tu perfil', P.usuarioDelCodigo('https://pokedoc.es/usuario/ash') === 'ash')
 ok('no se cuela otra web, ni una que lo parece, ni un texto suelto', ['https://pokedoc.es.malo.com/usuario/ash', 'https://malo.com/usuario/ash', 'hola', 'https://pokedoc.es/guia/ash'].every((x) => P.usuarioDelCodigo(x) === null))
 // Los enlaces: el del código abre el cruce; el del perfil, el perfil.
-const E = await saca(lee(A + 'enlaces.js').replace(/^import .*$/gm, '').replace(/^/, "const WEB = 'https://pokedoc.es', WebBrowser = {}\n"))
+const E = await saca(lee(A + 'enlaces.js').replace(/^import .*$/gm, '').replace(/^/, `import { RETOS } from '${process.env.PD_RAIZ || '/home/user/pingu'}/js/retos-xp.js'\nimport { retaDeLaDireccion } from '${process.env.PD_RAIZ || '/home/user/pingu'}/js/reta-puro.js'\nconst WEB = 'https://pokedoc.es', WebBrowser = {}\n`))
 ok('el enlace del código abre «Cambiar aquí mismo»', E.pantallaDe(P.enlaceEnPersona('ash'))[0] === 'EnPersona' && E.pantallaDe('/usuario/ash')[0] === 'Persona')
 ok('lo que tocan los widgets abre su pantalla', ['/mi-coleccion', '/retos', '/lanzamientos', '/escaner'].every((x) => E.pantallaDe(x)), ['/mi-coleccion', '/retos', '/lanzamientos', '/escaner'].filter((x) => !E.pantallaDe(x)).join())
 // Los widgets: lo que se les deja.

@@ -21,7 +21,7 @@ ok('todos los iconos existen', [...usados].every((i) => icons[i] || propios.has(
 ok('no hay claves secretas', !/service_role|sb_secret|BEGIN (RSA|PRIVATE)/i.test(todo))
 // Los enlaces de la web abren su pantalla.
 const tmp = fs.mkdtempSync('/tmp/enl-')
-fs.writeFileSync(tmp + '/e.mjs', T['enlaces.js'].replace(/^import .*$/gm, '').replace(/^/, "const WebBrowser = {}, WEB = 'https://pokedoc.es'\n"))
+fs.writeFileSync(tmp + '/e.mjs', T['enlaces.js'].replace(/^import .*$/gm, '').replace(/^/, `import { RETOS } from '${process.env.PD_RAIZ || '/home/user/pingu'}/js/retos-xp.js'\nimport { retaDeLaDireccion } from '${process.env.PD_RAIZ || '/home/user/pingu'}/js/reta-puro.js'\nconst WebBrowser = {}, WEB = 'https://pokedoc.es'\n`))
 const { pantallaDe, destino } = await import(tmp + '/e.mjs')
 ok('un enlace a una sección la abre desde cualquier pantalla', destino(['Comunidad', { a: 1 }])[0] === 'Secciones' && destino(['Comunidad', { a: 1 }])[1].screen === 'Comunidad' && destino(['Guia', {}])[0] === 'Guia')
 ok('el dibujo de lo animado no compite con el de las pantallas', pk.reanimated?.staticFeatureFlags?.ANDROID_SYNCHRONOUSLY_UPDATE_UI_PROPS === true)

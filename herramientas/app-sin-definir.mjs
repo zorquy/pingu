@@ -14,6 +14,22 @@ export function sinDefinir(texto, nombre = '') {
   })
   return L
 }
+// Un gancho (useX, usarX) después de un `return`, en la misma función: la pantalla se cae el día que ese return salta.
+export function ganchosTarde(texto, nombre = '') {
+  const L = []
+  const HOOK = /^(use[A-Z]|usar[A-Z])/
+  traverse(parse(texto, { sourceType: 'module', plugins: ['jsx'], sourceFilename: nombre }), {
+    Function(p) {
+      if (p.node.body.type !== 'BlockStatement') return
+      let corte = null
+      p.get('body.body').forEach((st) => {
+        if (!corte) { st.traverse({ Function(q) { q.skip() }, ReturnStatement() { corte = st } }); if (st.isReturnStatement()) corte = null; if (corte === st) return }
+        if (corte) { const mira = (c) => { const n = c.node.callee.name || c.node.callee.property?.name || ''; if (HOOK.test(n)) L.push(`${nombre}:${c.node.loc.start.line} ${n}`) }; st.traverse({ Function(q) { q.skip() }, CallExpression: mira }) }
+      })
+    },
+  })
+  return L
+}
 const de = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((x) => (x.isDirectory() ? de(path.join(d, x.name)) : /\.js$/.test(x.name) ? [path.join(d, x.name)] : []))
-export const enLaApp = () => de(path.join(APP, 'src')).flatMap((f) => sinDefinir(fs.readFileSync(f, 'utf8'), path.relative(APP, f)))
-if (process.argv[1]?.endsWith('app-sin-definir.mjs')) { const L = enLaApp(); console.log(L.length ? L.join('\n') : 'ninguno sin definir'); process.exit(L.length ? 1 : 0) }
+export const enLaApp = (mira = sinDefinir) => de(path.join(APP, 'src')).flatMap((f) => mira(fs.readFileSync(f, 'utf8'), path.relative(APP, f)))
+if (process.argv[1]?.endsWith('app-sin-definir.mjs')) { const L = [...enLaApp(), ...enLaApp(ganchosTarde).map((x) => `gancho tarde ${x}`)]; console.log(L.length ? L.join('\n') : 'ninguno sin definir ni gancho tarde'); process.exit(L.length ? 1 : 0) }
