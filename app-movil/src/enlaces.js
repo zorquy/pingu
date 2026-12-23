@@ -1,0 +1,31 @@
+// Un enlace de PokeDoc abre su pantalla; lo de fuera, el navegador del móvil.
+import * as WebBrowser from 'expo-web-browser'
+import { WEB } from './base/arranque'
+
+export function pantallaDe(url) {
+  let u
+  try { u = new URL(url, WEB) } catch { return null }
+  if (!/(^|\.)pokedoc\.es$/.test(u.hostname)) return null
+  const p = decodeURIComponent(u.pathname).replace(/\.html$/, '').split('/').filter(Boolean)
+  const q = u.searchParams
+  if (!p.length || p[0] === 'index') return ['Inicio']
+  if ((p[0] === 'guia' || p[0] === 'noticias') && p[1]) return ['Guia', { slug: p[1] }]
+  if (p[0] === 'tema' && (p[1] || q.get('id'))) return ['Tema', { id: p[1] || q.get('id') }]
+  if (p[0] === 'foro' && p[1]) return ['Sala', { slug: p[1] }]
+  if (p[0] === 'usuario' && p[1]) return ['Persona', { username: p[1] }]
+  if (p[0] === 'carta' && p[1]) return ['Carta', { ruta: p[1] }]
+  if (p[0] === 'cartas' && q.get('set')) return ['Expansion', { id: q.get('set') }]
+  if (p[0] === 'eventos' && p[1]) return ['Evento', { slug: p[1] }]
+  if (p[0] === 'torneo' && p[1]) return ['Torneo', { slug: p[1] }]
+  if (p[0] === 'avisos') return ['Avisos']
+  if (p[0] === 'mensajes') return ['Mensajes']
+  const PARTE = { aprender: ['Aprender', 'guias'], cursos: ['Aprender', 'cursos'], retos: ['Aprender', 'retos'], glosario: ['Aprender', 'glosario'], noticias: ['Inicio', 'noticias'], lanzamientos: ['Inicio', 'proximos'], novedades: ['Inicio', 'novedades'], foro: ['Comunidad', 'foro'], eventos: ['Comunidad', 'eventos'], usuarios: ['Comunidad', 'gente'], creadores: ['Comunidad', 'creadores'], 'mi-coleccion': ['Colección', 'panel'], cartas: ['Colección', 'cartas'], tiendas: ['Colección', 'tiendas'], torneos: ['Jugar', 'torneos'], meta: ['Jugar', 'meta'], mazos: ['Jugar', 'mazos'], 'mis-partidas': ['Jugar', 'partidas'] }[p[0]]
+  return PARTE ? [PARTE[0], { parte: { id: PARTE[1], en: Date.now() } }] : null
+}
+// Las cinco secciones viven dentro de la primera pantalla: se llega a ellas a través de esa.
+export const destino = ([n, d]) => (['Inicio', 'Aprender', 'Colección', 'Comunidad', 'Jugar'].includes(n) ? ['Secciones', { screen: n, params: d }] : [n, d])
+export function abrirEnlace(nav, url) {
+  const p = pantallaDe(url)
+  if (p) return nav.navigate(...destino(p))
+  return WebBrowser.openBrowserAsync(new URL(url, WEB).href).catch(() => {})
+}

@@ -1,0 +1,121 @@
+// Cómo se mueve la app: cinco secciones abajo; dentro de cada una, sus partes se pasan con el
+// dedo y la burbuja va con él; y lo que se abre entra como en cualquier app del móvil.
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { Platform, View, useWindowDimensions } from 'react-native'
+import { useNavigation } from '@react-navigation/native'
+import PagerView from './piezas/Paginas'
+import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { M, Seccion, usarAcento, usarTema } from './base/tema'
+import { usarSesion } from './base/sesion'
+import { Icono } from './piezas/Icono'
+import { Texto } from './piezas/Texto'
+import { Toque, vibrar } from './piezas/Toque'
+import { Avatar } from './piezas/base'
+
+export const ALTO_BARRA = 64
+export const ICONO_SECCION = { Inicio: 'home', Aprender: 'bookOpen', Colección: 'cards', Comunidad: 'messageSquare', Jugar: 'trophy' }
+
+export function Barra({ state, navigation, descriptors, insets }) {
+  const t = usarTema()
+  return (
+    <View style={{ flexDirection: 'row', height: ALTO_BARRA + insets.bottom, paddingBottom: insets.bottom, backgroundColor: t.barra, borderTopWidth: 1, borderColor: t.raya }}>
+      {state.routes.map((r, i) => <BotonDeBarra key={r.key} nombre={r.name} puesto={state.index === i} n={descriptors[r.key].options.tabBarBadge}
+        onPress={() => { const e = navigation.emit({ type: 'tabPress', target: r.key, canPreventDefault: true }); if (state.index !== i && !e.defaultPrevented) navigation.navigate(r.name) }} />)}
+    </View>
+  )
+}
+function BotonDeBarra({ nombre, puesto, onPress, n }) {
+  const a = usarAcento(nombre)
+  const p = useSharedValue(puesto ? 1 : 0)
+  useEffect(() => { p.value = withSpring(puesto ? 1 : 0, { damping: 17, stiffness: 260 }) }, [puesto])
+  const pild = useAnimatedStyle(() => ({ opacity: p.value * 0.22, transform: [{ scaleX: 0.4 + p.value * 0.6 }] }))
+  return (
+    <Toque onPress={onPress} vibra="toque" hunde={0.92} accessibilityRole="tab" accessibilityLabel={nombre} accessibilityState={{ selected: puesto }} estilo={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3 }}>
+      <View style={{ width: 58, height: 32, alignItems: 'center', justifyContent: 'center' }}>
+        <Animated.View style={[{ position: 'absolute', inset: 0, borderRadius: 16, backgroundColor: a.color }, pild]} />
+        <Icono nombre={ICONO_SECCION[nombre]} tamano={23} color={puesto ? a.color : 'medio'} />
+        {n > 0 && <View style={{ position: 'absolute', top: -2, right: 6, minWidth: 18, height: 18, paddingHorizontal: 5, borderRadius: 9, backgroundColor: '#e5484d', alignItems: 'center', justifyContent: 'center' }}><Texto tipo="nota" color="#fff" estilo={{ fontSize: 11, lineHeight: 14 }}>{n > 9 ? '9+' : n}</Texto></View>}
+      </View>
+      <Texto tipo="nota" color={puesto ? a.color : 'medio'} maxFontSizeMultiplier={1.1} estilo={{ fontFamily: 'Inter_600SemiBold' }}>{nombre}</Texto>
+    </Toque>
+  )
+}
+
+// Lo que cada parte necesita de su sección: apartar la burbuja al bajar y volver arriba.
+const ContextoParte = createContext(null)
+export function usarParte(id) {
+  const c = useContext(ContextoParte)
+  const lista = useRef(null)
+  const y = useRef(0)
+  useEffect(() => c?.alVolverArriba(id, () => { if (y.current < 8) return false; const l = lista.current; (l?.scrollToOffset ? l.scrollToOffset({ offset: 0, animated: true }) : l?.scrollTo?.({ y: 0, animated: true })); return true }), [c, id])
+  const onScroll = useCallback((e) => {
+    const n = e.nativeEvent.contentOffset.y, d = n - y.current
+    if (Math.abs(d) > 6) { c?.apartar(d > 0 && n > 90); y.current = n }
+  }, [c])
+  return { ref: lista, onScroll, scrollEventThrottle: 32, contentInsetAdjustmentBehavior: 'never', showsVerticalScrollIndicator: false, abajo: ALTO_BARRA + 110 }
+}
+
+const ANCHO_PARTE = 76
+export function SeccionDePartes({ nombre, partes, inicial = 0, irA }) {
+  const t = usarTema()
+  const s = useSafeAreaInsets()
+  const a = usarAcento(nombre)
+  const nav = useNavigation()
+  const { width } = useWindowDimensions()
+  const pager = useRef(null)
+  const [i, setI] = useState(inicial)
+  const [vistas, setVistas] = useState(() => new Set([inicial]))
+  const pos = useSharedValue(inicial)
+  const fuera = useSharedValue(0)
+  const arriba = useRef(new Map())
+  const poner = useCallback((n, vibra) => { pager.current?.setPage(n); setVistas((v) => new Set([...v, n])); fuera.value = withTiming(0); if (vibra) vibrar() }, [])
+  useEffect(() => { if (irA != null) { const n = partes.findIndex((p) => p.id === irA.id); if (n >= 0) poner(n) } }, [irA])
+  // Tocar la sección en la que ya estás: arriba, y si ya estabas arriba, a la primera parte.
+  useEffect(() => nav.addListener('tabPress', () => { if (!nav.isFocused()) return; if (!arriba.current.get(partes[i].id)?.() && i > 0) poner(0) }), [nav, i])
+  const contexto = useMemo(() => ({ apartar: (si) => { fuera.value = withTiming(si ? 1 : 0, { duration: 220 }) }, alVolverArriba: (id, fn) => { arriba.current.set(id, fn); return () => arriba.current.delete(id) } }), [])
+  const cada = Math.min(ANCHO_PARTE, (width - 2 * M - 12) / partes.length)
+  const burbuja = useAnimatedStyle(() => ({ opacity: 1 - fuera.value, transform: [{ translateY: fuera.value * 90 }] }))
+  const pildora = useAnimatedStyle(() => ({ transform: [{ translateX: pos.value * cada }] }))
+  return (
+    <Seccion value={nombre}>
+      <ContextoParte.Provider value={contexto}>
+        <View style={{ flex: 1, backgroundColor: t.fondo, paddingTop: s.top }}>
+          <Cabecera titulo={partes[i].titulo || partes[i].texto} botones={partes[i].botones} />
+          <PagerView ref={pager} style={{ flex: 1 }} initialPage={inicial} offscreenPageLimit={1}
+            onPageScroll={(e) => { pos.value = e.nativeEvent.position + e.nativeEvent.offset; const n = e.nativeEvent.position + (e.nativeEvent.offset > 0.02 ? 1 : 0); if (!vistas.has(n) && partes[n]) setVistas((v) => new Set([...v, n])) }}
+            onPageSelected={(e) => { const n = e.nativeEvent.position; pos.value = Platform.OS === 'web' ? withSpring(n, { damping: 22, stiffness: 280 }) : pos.value; if (n !== i) { setI(n); vibrar(); fuera.value = withTiming(0) } setVistas((v) => (v.has(n) ? v : new Set([...v, n]))) }}>
+            {partes.map((p, n) => <View key={p.id} style={{ flex: 1 }} collapsable={false}>{vistas.has(n) && <p.Pantalla />}</View>)}
+          </PagerView>
+          {partes.length > 1 && <Animated.View style={[{ position: 'absolute', bottom: 12, alignSelf: 'center', padding: 6, borderRadius: 32, flexDirection: 'row', backgroundColor: t.oscuro ? '#1c2a37' : '#ffffff', borderWidth: 1, borderColor: t.raya, boxShadow: '0 8px 24px rgba(0,0,0,.28)' }, burbuja]}>
+            <Animated.View style={[{ position: 'absolute', top: 6, left: 6, bottom: 6, width: cada, borderRadius: 26, backgroundColor: a.color }, pildora]} />
+            {partes.map((p, n) => <Toque key={p.id} accessibilityRole="tab" accessibilityLabel={p.texto} accessibilityState={{ selected: i === n }} hunde={0.93} onPress={() => poner(n, true)} estilo={{ width: cada, height: 52, alignItems: 'center', justifyContent: 'center', gap: 3 }}>
+              <Icono nombre={p.icono} tamano={21} color={i === n ? a.tinta : 'medio'} />
+              <Texto tipo="nota" color={i === n ? a.tinta : 'medio'} maxFontSizeMultiplier={1.1} numberOfLines={1} estilo={{ fontFamily: 'Inter_600SemiBold' }}>{p.texto}</Texto>
+            </Toque>)}
+          </Animated.View>}
+        </View>
+      </ContextoParte.Provider>
+    </Seccion>
+  )
+}
+export const BotonDeCabecera = ({ icono, nombre, onPress, punto }) => (
+  <Toque accessibilityLabel={nombre} onPress={onPress} hunde={0.88} estilo={{ width: 44, height: 48, alignItems: 'center', justifyContent: 'center' }}>
+    <Icono nombre={icono} tamano={24} />
+    {punto && <View style={{ position: 'absolute', top: 9, right: 7, width: 10, height: 10, borderRadius: 5, backgroundColor: '#e5484d' }} />}
+  </Toque>
+)
+function Cabecera({ titulo, botones: Botones }) {
+  const nav = useNavigation()
+  const { perfil, sesion } = usarSesion()
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', height: 58, paddingLeft: M, paddingRight: 12 }}>
+      <Texto tipo="grande" numberOfLines={1} accessibilityRole="header" estilo={{ flex: 1, fontSize: 26 }}>{typeof titulo === 'function' ? titulo({ perfil, sesion }) : titulo}</Texto>
+      {Botones && <Botones />}
+      <BotonDeCabecera icono="search" nombre="Buscar" onPress={() => nav.navigate('Buscar')} />
+      <Toque accessibilityLabel="Tú" hunde={0.9} onPress={() => nav.navigate(sesion ? 'Tu' : 'Entrar')} estilo={{ marginLeft: 6, padding: 2 }}>
+        {sesion ? <Avatar perfil={perfil || { id: sesion.user.id, display_name: sesion.user.email }} tamano={40} /> : <View style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }}><Icono nombre="user" tamano={25} /></View>}
+      </Toque>
+    </View>
+  )
+}

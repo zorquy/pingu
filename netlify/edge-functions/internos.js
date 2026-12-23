@@ -38,6 +38,7 @@ export const RUTAS_INTERNAS = [
   '/generar-*.mjs',
   // El proyecto de la app de Android e iPhone (1616): su código no es la web.
   '/app-nativa/*',
+  '/app-movil/*',
 ]
 
 export const config = { path: RUTAS_INTERNAS }

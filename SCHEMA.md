@@ -55247,6 +55247,29 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1661 — app: PokeDoc, nativa de verdad (React Native), sin ninguna página dentro
+
+**Por qué otra app.** La de Capacitor abría la web guardada: por mucho que se vistiera, cada pantalla era un documento que se
+montaba y se tiraba. La nueva no tiene documentos.
+
+**Con qué.** Expo SDK 58, React Native 0.88 (arquitectura nueva, Hermes), Reanimated 4, gesture-handler, FlashList,
+expo-image, React Navigation (pila nativa y cinco pestañas), TanStack Query guardado en SQLite. Sin TypeScript.
+
+**Una sola copia de las reglas.** `metro.config.js` vigila `../js` y sustituye `supabase.js` (sesión en Keychain/Keystore, a
+trozos de 1,8 KB, PKCE), `app.js`, `toast.js`, `hoja.js`, `error-log.js` y `notifications.js` por sus puentes.
+`src/base/arranque.js` pone lo que esos módulos esperan de un navegador: URL, localStorage (SQLite), `fetch('/…')` contra
+pokedoc.es, `AbortSignal.timeout` y el cifrado.
+
+**Cómo va rápido.** Lo guardado se pinta al abrir (14 días) y lo nuevo entra por detrás; las partes de una sección se montan al
+llegar a ellas y ya no se desmontan; las fotos van a la caché del móvil; añadir, quiero, doy, contestar y mandar se pintan
+antes de que conteste el servidor y se deshacen si falla.
+
+**Los retos** usan el mismo árbitro (`retos_jugar`): la app no sabe la respuesta. **Las guías y el foro** se leen con un
+intérprete propio (`src/base/html.js`): etiquetas conocidas a piezas nativas, lo demás como texto; nada se ejecuta.
+
+**Mirarla sin móvil**: `herramientas/app-movil/` en la rama `pruebas` (la empaqueta para el ordenador y la recorre con datos
+reales y una cuenta de prueba). Prueba: `test-tanda-1661.mjs`.
+
 ## Tanda 1660 — app: el curso como un juego, la partida a pantalla completa, el ilustrador, envío y pagos, y APK 17
 
 `js/app-cartas.js`. `montarCurso` (`html.app-jugando`): `columnasDe()` pone dos columnas si hay hasta cuatro respuestas de 24

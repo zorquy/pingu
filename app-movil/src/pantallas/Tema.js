@@ -1,0 +1,115 @@
+// Un tema del foro: se lee como una conversación y se contesta abajo, con el teclado pegado.
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { RefreshControl, TextInput, View } from 'react-native'
+import { FlashList } from '@shopify/flash-list'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller'
+import { useHeaderHeight } from '@react-navigation/elements'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { BotonDeCabecera } from '../navegacion'
+import { LETRA, M, Seccion, usarAcento, usarTema } from '../base/tema'
+import { usarSesion, usarYo } from '../base/sesion'
+import { supabase } from '../base/supabase'
+import { lanzar } from '../base/datos'
+import { avisar } from '../base/avisar'
+import { textoPlano } from '../base/html'
+import { Texto } from '../piezas/Texto'
+import { Toque, vibrar } from '../piezas/Toque'
+import { Icono } from '../piezas/Icono'
+import { Html } from '../piezas/Html'
+import { Hoja } from '../piezas/Hoja'
+import { Avatar, Boton, Fallo, Ficha, Siluetas, nombreDe } from '../piezas/base'
+import { haceCuanto } from '../../../js/foro-comun.js'
+import { usarSalas } from './Foro'
+
+const escapar = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+export const aHtml = (s) => s.trim().split(/\n{2,}/).map((p) => `<p>${escapar(p).replace(/\n/g, '<br>')}</p>`).join('')
+
+export default function Tema({ route, navigation }) {
+  const { id } = route.params
+  const t = usarTema()
+  const a = usarAcento('Comunidad')
+  const s = useSafeAreaInsets()
+  const yo = usarYo()
+  const { perfil } = usarSesion()
+  const qc = useQueryClient()
+  const lista = useRef(null)
+  const alto = useHeaderHeight()
+  const [escrito, setEscrito] = useState('')
+  const [cita, setCita] = useState(null)
+  const k = ['tema', id]
+  const q = useQuery({ queryKey: k, queryFn: async () => {
+    const tema = lanzar(await supabase.from('forum_threads').select('*').eq('id', id).maybeSingle())
+    if (!tema) return null
+    const M = lanzar(await supabase.from('forum_posts').select('id, author_id, body_html, created_at, edited_at, reply_to_id').eq('thread_id', id).is('oculto_spam_at', null).order('created_at').limit(500))
+    const ids = [...new Set(M.map((m) => m.author_id).filter(Boolean))]
+    const [P, R] = await Promise.all([ids.length ? supabase.from('user_profiles').select('id, username, display_name, avatar_url, is_admin, is_moderator, is_creator').in('id', ids) : { data: [] }, M.length ? supabase.from('forum_post_reactions').select('post_id, user_id, kind').in('post_id', M.map((m) => m.id)) : { data: [] }])
+    return { tema, mensajes: M, gente: P.data || [], gracias: R.data || [] }
+  } })
+  const d = q.data
+  useEffect(() => { if (d?.tema) supabase.rpc('forum_ver_tema', { p_thread: id }).then(() => {}, () => {}); if (yo && d?.tema) supabase.from('forum_thread_reads').upsert({ user_id: yo, thread_id: id, last_read_at: new Date().toISOString() }).then(() => {}, () => {}) }, [Boolean(d), yo])
+  const sigo = useQuery({ queryKey: ['sigo', id, yo], enabled: Boolean(yo), queryFn: async () => Boolean(lanzar(await supabase.from('forum_subscriptions').select('thread_id').eq('user_id', yo).eq('thread_id', id).maybeSingle())) })
+  const seguir = async () => { const si = !sigo.data; qc.setQueryData(['sigo', id, yo], si); vibrar('golpe'); const { error } = si ? await supabase.from('forum_subscriptions').insert({ user_id: yo, thread_id: id }) : await supabase.from('forum_subscriptions').delete().eq('user_id', yo).eq('thread_id', id); if (error) { qc.setQueryData(['sigo', id, yo], !si); avisar('No se ha podido guardar', 'error') } else avisar(si ? 'Te avisamos cuando contesten' : 'Ya no lo sigues') }
+  useLayoutEffect(() => navigation.setOptions({ title: '', headerRight: () => yo ? <BotonDeCabecera icono="bookmark" nombre={sigo.data ? 'Dejar de seguir' : 'Seguir el tema'} punto={Boolean(sigo.data)} onPress={seguir} /> : null }), [sigo.data, yo])
+  const enviar = useMutation({
+    mutationFn: async (v) => lanzar(await supabase.from('forum_posts').insert({ thread_id: id, author_id: yo, body_html: v.html, reply_to_id: v.cita?.id || null }).select('id').single()),
+    onMutate: (v) => { const antes = qc.getQueryData(k); qc.setQueryData(k, (x) => ({ ...x, mensajes: [...x.mensajes, { id: `mio-${Date.now()}`, author_id: yo, body_html: v.html, created_at: new Date().toISOString(), reply_to_id: v.cita?.id, enviando: true }], gente: x.gente.some((p) => p.id === yo) ? x.gente : [...x.gente, perfil || { id: yo }] })); setTimeout(() => lista.current?.scrollToEnd({ animated: true }), 80); return { antes } },
+    onError: (e, v, c) => { qc.setQueryData(k, c.antes); setEscrito(v.texto); setCita(v.cita); avisar('No se ha podido publicar', 'error') },
+    onSuccess: () => { vibrar('bien'); qc.invalidateQueries({ queryKey: k }); qc.invalidateQueries({ queryKey: ['temas'] }) },
+  })
+  const mandar = () => { if (!escrito.trim()) return; enviar.mutate({ html: aHtml(escrito), texto: escrito, cita }); setEscrito(''); setCita(null) }
+  const gracias = async (m) => { if (!yo) return navigation.navigate('Entrar'); const mia = d.gracias.some((r) => r.post_id === m.id && r.user_id === yo); vibrar('golpe'); qc.setQueryData(k, (x) => ({ ...x, gracias: mia ? x.gracias.filter((r) => !(r.post_id === m.id && r.user_id === yo)) : [...x.gracias, { post_id: m.id, user_id: yo, kind: 'like' }] })); const { error } = mia ? await supabase.from('forum_post_reactions').delete().eq('post_id', m.id).eq('user_id', yo) : await supabase.from('forum_post_reactions').insert({ post_id: m.id, user_id: yo, kind: 'like' }); if (error) q.refetch() }
+  if (q.isError && !d) return <Fallo reintentar={q.refetch} />
+  const de = (x) => d.gente.find((p) => p.id === x)
+  return (
+    <Seccion value="Comunidad">
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" keyboardVerticalOffset={alto - s.bottom}>
+        <FlashList ref={lista} data={d?.mensajes || []} keyExtractor={(m) => m.id} contentContainerStyle={{ paddingBottom: 24 }} keyboardDismissMode="interactive" keyboardShouldPersistTaps="handled" refreshControl={<RefreshControl refreshing={false} onRefresh={q.refetch} tintColor={t.medio} />}
+          ListHeaderComponent={<View style={{ paddingHorizontal: M, paddingBottom: 6 }}><Texto tipo="grande" estilo={{ fontSize: 24, lineHeight: 29 }}>{d?.tema?.title || route.params.titulo || ''}</Texto></View>}
+          ListEmptyComponent={q.isPending ? <Siluetas n={4} alto={110} /> : null}
+          renderItem={({ item: m, index }) => { const p = de(m.author_id), citado = m.reply_to_id && d.mensajes.find((x) => x.id === m.reply_to_id), G = d.gracias.filter((r) => r.post_id === m.id), mia = G.some((r) => r.user_id === yo); return (
+            <View style={{ paddingHorizontal: M, paddingVertical: 16, gap: 12, borderTopWidth: index ? 1 : 0, borderColor: t.raya, opacity: m.enviando ? 0.6 : 1 }}>
+              <Toque hunde={0.985} disabled={!p?.username} onPress={() => navigation.navigate('Persona', { username: p.username, id: p.id, perfil: p })} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 11 }}><Avatar perfil={p || { display_name: 'PokeDoc' }} tamano={40} /><View style={{ flex: 1 }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><Texto tipo="fuerte" color={p?.is_admin ? 'ambar' : 'texto'}>{p ? nombreDe(p) : 'PokeDoc'}</Texto>{p?.is_creator && <Icono nombre="checkCircle" tamano={15} color="#3b9fe0" />}</View><Texto tipo="nota" color="medio">{m.enviando ? 'Enviando…' : haceCuanto(m.created_at)}{m.edited_at ? ' · editado' : ''}</Texto></View></Toque>
+              {citado && <View style={{ paddingLeft: 12, borderLeftWidth: 3, borderColor: a.color }}><Texto tipo="nota" color={a.color}>{nombreDe(de(citado.author_id))}</Texto><Texto tipo="chico" color="medio" numberOfLines={2}>{textoPlano(citado.body_html)}</Texto></View>}
+              <Html html={m.body_html} chico />
+              {!m.enviando && <View style={{ flexDirection: 'row', gap: 8, marginLeft: -8 }}><Toque accessibilityLabel="Dar las gracias" accessibilityState={{ selected: mia }} hunde={0.9} onPress={() => gracias(m)} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 10 }}><Icono nombre="heart" tamano={20} color={mia ? '#f16da4' : 'medio'} />{G.length > 0 && <Texto tipo="chico" color={mia ? '#f16da4' : 'medio'}>{G.length}</Texto>}</Toque>{yo && !d.tema.is_locked && <Toque hunde={0.92} onPress={() => { setCita(m); vibrar() }} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 10 }}><Icono nombre="messageSquare" tamano={19} color="medio" /><Texto tipo="chico" color="medio">Responder</Texto></Toque>}</View>}
+            </View>) }} />
+        {yo && d?.tema && !d.tema.is_locked && <View style={{ paddingHorizontal: 12, paddingTop: 8, paddingBottom: s.bottom + 8, borderTopWidth: 1, borderColor: t.raya, backgroundColor: t.barra, gap: 8 }}>
+          {cita && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 10, borderLeftWidth: 3, borderColor: a.color }}><Texto tipo="chico" color="medio" numberOfLines={1} estilo={{ flex: 1 }}>{nombreDe(de(cita.author_id))}: {textoPlano(cita.body_html)}</Texto><Toque accessibilityLabel="Quitar la cita" onPress={() => setCita(null)} estilo={{ padding: 8 }}><Icono nombre="x" tamano={18} color="medio" /></Toque></View>}
+          <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8 }}><TextInput value={escrito} onChangeText={setEscrito} placeholder="Escribe una respuesta" placeholderTextColor={t.medio} multiline style={{ flex: 1, minHeight: 46, maxHeight: 140, paddingHorizontal: 17, paddingTop: 12, paddingBottom: 12, borderRadius: 23, fontSize: 16, fontFamily: LETRA.normal, color: t.texto, backgroundColor: t.oscuro ? '#22303c' : t.cajaAlta }} /><Toque accessibilityLabel="Enviar" vibra="golpe" disabled={!escrito.trim()} onPress={mandar} estilo={{ width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: escrito.trim() ? a.color : t.cajaAlta }}><Icono nombre="send" tamano={20} color={escrito.trim() ? a.tinta : 'medio'} /></Toque></View>
+        </View>}
+      </KeyboardAvoidingView>
+    </Seccion>
+  )
+}
+export function TemaNuevo({ route, navigation }) {
+  const t = usarTema()
+  const yo = usarYo()
+  const qc = useQueryClient()
+  const salas = usarSalas()
+  const S = (salas.data?.salas || []).filter((x) => x.post_policy === 'todos')
+  const [sala, setSala] = useState(route.params?.board || null)
+  const [elegir, setElegir] = useState(false)
+  const [titulo, setTitulo] = useState('')
+  const [texto, setTexto] = useState('')
+  const [manda, setManda] = useState(false)
+  const vale = sala && titulo.trim().length > 3 && texto.trim().length > 1 && !manda
+  const publicar = async () => {
+    setManda(true)
+    try {
+      const tema = lanzar(await supabase.from('forum_threads').insert({ board_id: sala.id, author_id: yo, title: titulo.trim() }).select('id').single())
+      const { error } = await supabase.from('forum_posts').insert({ thread_id: tema.id, author_id: yo, body_html: aHtml(texto) })
+      if (error) { await supabase.from('forum_threads').delete().eq('id', tema.id); throw error }
+      vibrar('bien'); qc.invalidateQueries({ queryKey: ['temas'] }); navigation.replace('Tema', { id: tema.id, titulo: titulo.trim() })
+    } catch (e) { setManda(false); avisar('No se ha podido publicar', 'error') }
+  }
+  useLayoutEffect(() => navigation.setOptions({ title: 'Tema nuevo', headerRight: () => <Boton texto={manda ? '…' : 'Publicar'} desactivado={!vale} onPress={publicar} estilo={{ minHeight: 40, paddingHorizontal: 16 }} /> }), [vale, manda, sala, titulo, texto])
+  return (
+    <Seccion value="Comunidad"><KeyboardAvoidingView style={{ flex: 1, padding: M, gap: 14 }} behavior="padding" keyboardVerticalOffset={100}>
+      <Toque onPress={() => setElegir(true)} estilo={{ flexDirection: 'row', alignSelf: 'flex-start', alignItems: 'center', gap: 6, height: 42, paddingHorizontal: 16, borderRadius: 21, backgroundColor: t.caja }}><Texto tipo="chico" estilo={{ fontFamily: 'Inter_600SemiBold' }}>{sala?.name || '¿En qué foro?'}</Texto><Icono nombre="chevronDown" tamano={16} color="medio" /></Toque>
+      <TextInput value={titulo} onChangeText={setTitulo} placeholder="Título" placeholderTextColor={t.tenue} multiline maxLength={140} autoFocus style={{ fontSize: 26, lineHeight: 31, fontFamily: LETRA.titulo, color: t.texto, padding: 0 }} />
+      <TextInput value={texto} onChangeText={setTexto} placeholder="Cuéntalo…" placeholderTextColor={t.tenue} multiline textAlignVertical="top" style={{ flex: 1, fontSize: 17, lineHeight: 25, fontFamily: LETRA.normal, color: t.texto, padding: 0 }} />
+      <Hoja abierta={elegir} alCerrar={() => setElegir(false)} titulo="¿En qué foro?"><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: M }}>{S.map((x) => <Ficha key={x.id} texto={x.name} puesta={sala?.id === x.id} onPress={() => { setSala(x); setElegir(false) }} />)}</View></Hoja>
+    </KeyboardAvoidingView></Seccion>
+  )
+}

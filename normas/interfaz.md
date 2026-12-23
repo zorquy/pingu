@@ -804,3 +804,25 @@
   (46, 1660) LAS CARTAS DE ADORNO salen de una consulta que se guarda en el móvil, nunca en cada pantalla. En un juego, lo que
   se toca no se mueve al contestar: la prueba mide la posición antes y después. Un formulario que la app muda de sitio sigue
   siendo el de la web; lo que necesite saber de él, que lo avise la web con un evento.
+
+## La app nativa (`app-movil/`, tanda 1661)
+
+Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida en una app, hasta el APK 17) y
+**`app-movil/`**, que es la que sigue. Esta es React Native: no hay ninguna página web dentro, y no la habrá (lo mira
+`test-tanda-1661.mjs`). Reglas:
+
+- **NUNCA un WebView**, ni «de momento». Lo que no está pasado a la app no se enseña, o se abre en el navegador del móvil
+  (hoy: la cuenta, la contraseña, crear cuenta y borrarla).
+- **Las reglas y las consultas, una sola copia**: la app importa de `../js` (precios, catálogo, búsqueda, motor de torneos,
+  curso, retos…). `metro.config.js` cambia lo que toca la página por su puente (`src/puentes`). Un módulo de `js/` que use
+  la app no puede tocar `document` al cargarse. Si cambias uno, pasa la 1661.
+- **Un cambio de diseño en la web no llega a la app** (los datos sí). Lo que cambie una pantalla se hace en los dos sitios.
+- JavaScript a secas, como el resto. Las dependencias son del móvil y viven en `app-movil/package.json`: no son de la web.
+- **Lo que se mueve lo mueve el hilo de la interfaz** (Reanimated): nada de animar con estado de React. Las listas, con
+  FlashList. Lo que cambia el usuario se pinta en el acto y se deshace si falla.
+- `src/piezas` tiene lo común (Texto, Toque, Fila, Hoja, Carta…): una medida de letra o un botón nuevos van ahí, no sueltos.
+- **Lo que se anima sin parar (el brillo de la carta, las siluetas) solo cambia `transform` y `opacity`**, nunca un ancho o un
+  alto: lo pinta directo el móvil (`staticFeatureFlags` en `package.json`; se quedan puestos). A una sección se va con
+  `destino()` (src/enlaces.js), no con su nombre a secas: desde una pantalla abierta no llega.
+- **Un gancho (`use…`) nunca detrás de un `return`**: al entrar o salir de la cuenta cambia el número y la app se cae.
+- `android/` e `ios/` los genera `npx expo prebuild`: no se tocan a mano ni se suben. Se firma fuera del repositorio.

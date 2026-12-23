@@ -50,7 +50,7 @@ las rutas internas de `netlify/edge-functions/internos.js`).
 | [`normas/coleccion.md`](normas/coleccion.md) | Mi colección y /cartas, la ficha de una carta, el buscador, deseos, álbumes, el Panel, modo evento y los tratos entre personas. |
 | [`normas/comunidad.md`](normas/comunidad.md) | Portada, foro, mensajes, perfil, avisos, retos, redes, eventos, guías y noticias, logros, analítica, /admin y las fiestas. |
 | [`normas/jugar.md`](normas/jugar.md) | Torneos (el porte de TrainerArena), Mis partidas, mazos, el motor y el laboratorio. |
-| [`normas/interfaz.md`](normas/interfaz.md) | CSS y sus escalas, el móvil, botones, pop-ups, barras generadas, service worker, accesibilidad y SEO. |
+| [`normas/interfaz.md`](normas/interfaz.md) | La app nativa (al final), CSS y sus escalas, el móvil, botones, pop-ups, barras generadas, service worker, accesibilidad y SEO. |
 | [`normas/servidor.md`](normas/servidor.md) | Funciones de Netlify, funciones programadas y sus frenos, Supabase y la RLS. |
 | [`normas/pruebas.md`](normas/pruebas.md) | La rama `pruebas`, la suite, el doble de Supabase, el rigor y sus trampas. |
 

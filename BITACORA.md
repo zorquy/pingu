@@ -4,6 +4,24 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-23 (898) — PINGU-Claude (1661 — app: PokeDoc, nativa de verdad (React Native), sin ninguna página dentro)
+
+**Hecho**: la app, de nuevo y NATIVA (`app-movil/`, React Native). PINGU: «no quiero que sea web ni parte web». Dentro no hay
+ninguna página: cada pantalla está hecha con piezas del móvil, y usa las mismas reglas y consultas que la web (`js/`). Tiene
+las cinco secciones con sus partes, que se pasan con el dedo; la carta, que crece desde su miniatura y se cierra tirando de
+ella; añadir, quiero y doy; expansiones, mercado, cruces y tiendas; guías, noticias, cursos y los seis retos jugables;
+torneos con clasificación y resultados, meta, mazos y partidas; foro (leer, contestar, abrir tema), mensajes en directo,
+avisos, eventos, gente, perfiles, buscador, tu cuenta y claro u oscuro. Guarda lo último que viste para abrir sin esperar.
+**APK nativa 1**.
+
+**Falta por pasar**: proponer un cambio y llevar el trato, álbumes, Pokédex, ilustradores, estadísticas, el escáner, crear
+mazos y torneos, editar el perfil y los avisos del móvil. El iPhone sale del mismo código, pero no se ha compilado.
+
+**Ficheros**: app-movil/ (nuevo), netlify/edge-functions/internos.js, normas/interfaz.md, CLAUDE.md. `app-nativa/` no se toca.
+
+**Pendiente**: subir de la 1611 a la 1661, tras ejecutar las SQL 1612 y 1613. En Supabase, `es.pokedoc.app://auth` en
+Redirect URLs para que «Entrar con Google» vuelva a la app.
+
 ## 2026-12-22 (897) — PINGU-Claude (1660 — app: el curso como un juego, la partida a pantalla completa, el ilustrador, envío y pagos, y APK 17)
 
 **Hecho (solo en la app)**, el final de «Las cartas mandan». **Un curso** se juega como un juego: arriba cinco cartas del
