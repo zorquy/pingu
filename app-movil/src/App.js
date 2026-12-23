@@ -24,10 +24,13 @@ import { Sesion, usarSesion } from './base/sesion'
 import { destino, pantallaDe } from './enlaces'
 import { Barra } from './navegacion'
 import { Avisador } from './piezas/Avisador'
+import { Escena } from './piezas/Escena'
+import { Arranque } from './piezas/Arranque'
 import { Guarda } from './piezas/Guarda'
 import { SinCobertura } from './piezas/SinCobertura'
 import { conCerrojo } from './piezas/Cerrojo'
 import { DejarWidgets } from './datos/widgets'
+import { AlEntrar } from './datos/alEntrar'
 import { usarNoLeidos } from './datos/avisos'
 import Inicio from './pantallas/Inicio'
 import Aprender, { TemaDeGuias } from './pantallas/Aprender'
@@ -48,7 +51,7 @@ import { EntradaQR, TuMesa } from './pantallas/TorneoJugar'
 import { Consola, MesasDeJuez, Puerta, ResolverMesa, Tele } from './pantallas/TorneoJuez'
 import Buscar from './pantallas/Buscar'
 import Mensajes, { Conversacion } from './pantallas/Mensajes'
-import { Ajustes, Avisos, Entrar, MisCartas, Tu } from './pantallas/Cuenta'
+import { Ajustes, Avisos, Entrar, MisCartas } from './pantallas/Cuenta'
 import Foto from './pantallas/Foto'
 import Trato, { Proponer } from './pantallas/Trato'
 import Album from './pantallas/Album'
@@ -58,6 +61,7 @@ import EnPersona from './pantallas/EnPersona'
 import Historia from './pantallas/Historia'
 import { MenuDeCarta } from './pantallas/MenuDeCarta'
 import Mazo from './pantallas/Mazo'
+import MazoMeta from './pantallas/MazoMeta'
 import CrearTorneo from './pantallas/CrearTorneo'
 import EditarPerfil from './pantallas/EditarPerfil'
 import * as Vistas from './pantallas/Vistas'
@@ -92,7 +96,6 @@ function Todo() {
   const [letras, fallo] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Outfit_600SemiBold, Outfit_700Bold })
   const listo = (letras || fallo) && lista
   const tema = useMemo(() => { const b = t.oscuro ? DarkTheme : DefaultTheme; return { ...b, colors: { ...b.colors, background: t.fondo, card: t.fondo, text: t.texto, border: t.raya, primary: t.texto } } }, [t])
-  useEffect(() => { if (listo) Inicial.hideAsync().catch(() => {}) }, [listo])
   // Un enlace de pokedoc.es abre su pantalla, esté la app abierta o cerrada.
   useEffect(() => {
     if (!listo) return
@@ -131,7 +134,6 @@ function Todo() {
         <Pila.Screen name="Conversacion" component={Conversacion} />
         <Pila.Screen name="Avisos" component={Avisos} />
         <Pila.Screen name="MisCartas" component={MisCartasCerrada} />
-        <Pila.Screen name="Tu" component={Tu} />
         <Pila.Screen name="EditarPerfil" component={EditarPerfil} />
         <Pila.Screen name="Ajustes" component={Ajustes} />
         <Pila.Screen name="Trato" component={Trato} />
@@ -142,6 +144,7 @@ function Todo() {
         <Pila.Screen name="EnPersona" component={EnPersona} />
         <Pila.Screen name="Historia" component={Historia} options={{ headerShown: false, animation: 'slide_from_bottom' }} />
         <Pila.Screen name="Mazo" component={Mazo} />
+        <Pila.Screen name="MazoMeta" component={MazoMeta} />
         <Pila.Screen name="CrearTorneo" component={CrearTorneo} options={{ animation: 'slide_from_bottom' }} />
         <Pila.Screen name="SuColeccion" component={Vistas.SuColeccion} />
         {['Movimientos', 'Estadisticas', 'Colores', 'Ilustradores', 'Ilustrador', 'Especie', 'ModoEvento', 'Importar', 'ImagenDeColeccion', 'AjustesColeccion', 'Producto'].map((n) => <Pila.Screen key={n} name={n} component={CON_CERROJO[n] || Vistas[n]} />)}
@@ -153,7 +156,10 @@ function Todo() {
       <MenuDeCarta nav={nav} />
       <SinCobertura />
       <DejarWidgets />
+      <AlEntrar />
+      <Escena />
       <Avisador />
+      <Arranque />
     </NavigationContainer>
   )
 }

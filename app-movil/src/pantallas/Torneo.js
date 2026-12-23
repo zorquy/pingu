@@ -1,7 +1,7 @@
 // Un torneo por dentro: antes, la sala; mientras se juega, tu mesa, las mesas, la tabla y el cuadro;
 // al acabar, el podio. Quien lo lleva o arbitra tiene además su consola.
-import { useLayoutEffect, useState } from 'react'
-import { Alert, RefreshControl, ScrollView, Share, TextInput, View, useWindowDimensions } from 'react-native'
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
+import { Alert, ScrollView, Share, TextInput, View, useWindowDimensions } from 'react-native'
 import { Image } from 'expo-image'
 import { LinearGradient } from 'expo-linear-gradient'
 import { useQuery } from '@tanstack/react-query'
@@ -10,6 +10,7 @@ import { LETRA, M, Seccion, usarAcento, usarTema } from '../base/tema'
 import { usarYo } from '../base/sesion'
 import { avisar } from '../base/avisar'
 import { WEB } from '../base/arranque'
+import { Tirar } from '../piezas/Tirar'
 import { Texto } from '../piezas/Texto'
 import { Toque, vibrar } from '../piezas/Toque'
 import { Icono } from '../piezas/Icono'
@@ -21,6 +22,9 @@ import { Avatar, Boton, Fallo, Ficha, Fila, Siluetas, Vacio, nombreDe } from '..
 import { anchoDe } from '../piezas/bloques'
 import { AMBAR, Caja, Mesa, ORO, RelojTexto, VERDE, usarReloj } from '../piezas/torneo'
 import { FondoDeTorneo } from './Jugar'
+import { Sprites } from '../piezas/Pokemon'
+import { ListaVisual } from '../piezas/ListaVisual'
+import { arquetipoDeMazo, dexesDeNombre } from '../../../js/torneos/arquetipos.js'
 import { conPuerta, confirmarPlaza, darmeDeBaja, entregarLista, inscribirse, usarTorneo } from '../datos/torneo'
 import { caminoDe, estadoDeMesa, ganaDe, nombreDeRonda, recordDe, tuMesa } from '../datos/torneo-reglas'
 import { cargarSets, cartasPorIds, misMazos } from '../../../js/constructor/datos.js'
@@ -37,10 +41,10 @@ export default function Torneo({ route, navigation }) {
   if (x.isError && !d) return <Fallo reintentar={x.refetch} />
   if (x.nohay) return <Vacio icono="trophy" titulo="Este torneo ya no está" />
   const antes = ANTES.includes(T?.status), juega = T?.status === 'in_progress', fin = T?.status === 'finished', cuadro = d?.R.some((r) => r.phase === 'top_cut')
-  const P = d ? [juega && x.mia && ['mia', 'Tu torneo', 'cruce'], d.R.length > 0 && ['mesas', 'Mesas', 'layoutGrid'], d.P.length > 0 && ['tabla', 'Tabla', 'medal'], cuadro && ['cuadro', 'Cuadro', 'trophy'], ['info', 'Info', 'info'], (antes || !d.P.length) && x.activos.length > 0 && ['gente', 'Quién juega', 'users']].filter(Boolean) : []
-  const puesta = P.some((p) => p[0] === ver) ? ver : antes ? 'info' : fin ? (cuadro ? 'cuadro' : 'tabla') : P[0]?.[0]
-  const aqui = { ...x, navigation, yo, slug, width }
-  return <Seccion value="Jugar"><ScrollView contentContainerStyle={{ paddingBottom: 60 }} stickyHeaderIndices={d ? [1] : undefined} refreshControl={<RefreshControl refreshing={false} onRefresh={x.refetch} tintColor={t.medio} />}>
+  const P = d ? [['info', 'Info', 'info'], juega && x.mia && ['mia', 'Tu torneo', 'cruce'], d.R.length > 0 && ['mesas', 'Mesas', 'layoutGrid'], d.P.length > 0 && ['tabla', 'Tabla', 'medal'], cuadro && ['cuadro', 'Cuadro', 'trophy'], (antes || !d.P.length) && x.activos.length > 0 && ['gente', 'Quién juega', 'users']].filter(Boolean) : []
+  const puesta = P.some((p) => p[0] === ver) ? ver : juega ? (x.mia ? 'mia' : 'mesas') : 'info'
+  const [jugador, setJugador] = useState(null); const aqui = { ...x, navigation, yo, slug, width, abrirJugador: setJugador }
+  return <Seccion value="Jugar"><ScrollView contentContainerStyle={{ paddingBottom: 60 }} stickyHeaderIndices={d ? [1] : undefined} refreshControl={<Tirar onRefresh={x.refetch} />}>
     <View style={{ gap: 14, paddingBottom: 14 }}>
       {antes || fin || !d ? <Cartel T={T} nombre={nombre} /> : <Texto tipo="grande" estilo={{ paddingHorizontal: M }}>{nombre}</Texto>}
       {T?.status === 'cancelled' && <Caja><Texto tipo="fuerte" color="mal">Este torneo se ha cancelado</Texto></Caja>}
@@ -52,6 +56,7 @@ export default function Torneo({ route, navigation }) {
     {d && <View style={{ backgroundColor: t.fondo }}>{P.length > 1 && <PestanasArriba elegida={puesta} alElegir={setVer} opciones={P.map(([id, texto, icono]) => ({ id, texto, icono }))} />}</View>}
     {!d ? <Siluetas n={5} /> : puesta === 'mia' ? <TuTorneo x={aqui} /> : puesta === 'mesas' ? <Mesas x={aqui} /> : puesta === 'tabla' ? <Tabla x={aqui} /> : puesta === 'cuadro' ? <Cuadro x={aqui} /> : puesta === 'gente' ? <View style={{ paddingTop: 8 }}>{x.activos.map((i) => { const p = x.de.get(i.user_id); return <Fila key={i.id} izquierda={<Avatar perfil={p} />} titulo={nombreDe(p)} derecha={i.entrada_at ? <Icono nombre="checkCircle" tamano={20} color="bien" /> : null} onPress={() => irA(navigation, p)} /> })}</View> : <Info T={d.T} activos={x.activos} />}
   </ScrollView>
+    {d && <Jugador id={jugador} cerrar={() => setJugador(null)} x={aqui} />}
     <Hoja abierta={mas} alCerrar={() => setMas(false)} titulo="Tu plaza"><View style={{ paddingHorizontal: M, paddingBottom: 10 }}><Boton suave texto="Retirarme del torneo" icono="arrowRight" onPress={() => { setMas(false); Alert.alert('¿Te retiras?', juega ? 'Si estás jugando, tu rival gana la mesa. No se puede volver.' : 'Dejas tu plaza libre.', [{ text: 'No', style: 'cancel' }, { text: 'Retirarme', style: 'destructive', onPress: () => darmeDeBaja(d.T, x.mia).then(() => avisar('Te has retirado', 'bien'), (e) => avisar(e.message, 'error')) }]) }} /></View></Hoja>
   </Seccion>
 }
@@ -111,9 +116,26 @@ function Mesas({ x }) {
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingHorizontal: M }}>{L.map((m) => <Mesa key={m.id} d={d} r={r} m={m} de={de} yo={yo} ancho={w} onPress={[m.player_a_id, m.player_b_id].includes(yo) && r === ronda ? () => navigation.navigate('TuMesa', { slug }) : undefined} />)}</View></View>
 }
 function Tabla({ x }) {
-  const { tabla, de, mov, yo, d, navigation } = x; const t = usarTema(); const corte = d.T.top_cut_size && !d.R.some((r) => r.phase === 'top_cut') ? d.T.top_cut_size : 0
+  const { tabla, de, mov, yo, d, navigation, abrirJugador } = x; const t = usarTema(); const corte = d.T.top_cut_size && !d.R.some((r) => r.phase === 'top_cut') ? d.T.top_cut_size : 0
   return <View style={{ paddingTop: 8 }}>{tabla.map((e, i) => { const p = de.get(e.playerId), n = mov.get(e.playerId) || 0, mio = e.playerId === yo; return <View key={e.playerId}>{corte > 0 && i === corte && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: M, marginVertical: 4 }}><View style={{ flex: 1, height: 2, backgroundColor: ORO }} /><Texto tipo="nota" color="ambar" estilo={{ fontFamily: 'Inter_700Bold' }}>Pasan {corte}</Texto><View style={{ flex: 1, height: 2, backgroundColor: ORO }} /></View>}
-    <Toque hunde={0.985} onPress={() => irA(navigation, p)} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 9, height: 62, marginHorizontal: 8, paddingHorizontal: 8, borderRadius: 18, backgroundColor: mio ? '#9d7bf53a' : 'transparent' }}><View style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: [ORO, '#c3ced6', '#c98a55'][i] || t.caja }}><Texto tipo="fuerte" color={i < 3 ? '#1a1204' : 'medio'}>{i + 1}</Texto></View><Texto tipo="nota" color={n > 0 ? 'bien' : n < 0 ? 'mal' : 'tenue'} estilo={{ width: 24, fontFamily: 'Inter_700Bold' }}>{n > 0 ? `▲${n}` : n < 0 ? `▼${-n}` : ''}</Texto><Avatar perfil={p} tamano={40} /><Texto tipo="fuerte" numberOfLines={1} estilo={{ flex: 1 }}>{mio ? 'Tú' : nombreDe(p)}</Texto><Texto tipo="chico" color="medio">{recordDe(e)}</Texto><Texto tipo="titulo" estilo={{ width: 30, textAlign: 'right' }}>{e.matchPoints}</Texto></Toque></View> })}</View>
+    <Toque hunde={0.985} onPress={() => abrirJugador(e.playerId)} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 9, height: 62, marginHorizontal: 8, paddingHorizontal: 8, borderRadius: 18, backgroundColor: mio ? '#9d7bf53a' : 'transparent' }}><View style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: [ORO, '#c3ced6', '#c98a55'][i] || t.caja }}><Texto tipo="fuerte" color={i < 3 ? '#1a1204' : 'medio'}>{i + 1}</Texto></View><Texto tipo="nota" color={n > 0 ? 'bien' : n < 0 ? 'mal' : 'tenue'} estilo={{ width: 24, fontFamily: 'Inter_700Bold' }}>{n > 0 ? `▲${n}` : n < 0 ? `▼${-n}` : ''}</Texto><Avatar perfil={p} tamano={40} /><Texto tipo="fuerte" numberOfLines={1} estilo={{ flex: 1 }}>{mio ? 'Tú' : nombreDe(p)}</Texto><Texto tipo="chico" color="medio">{recordDe(e)}</Texto><Texto tipo="titulo" estilo={{ width: 30, textAlign: 'right' }}>{e.matchPoints}</Texto></Toque></View> })}</View>
+}
+// Un jugador en este torneo: cómo va, con qué juega y ronda a ronda.
+const COMO = { gana: [VERDE, 'Gana', 'check'], pierde: ['#d64550', 'Pierde', 'x'], empate: ['#5b7081', 'Empata', 'arrowLeftRight'], libre: ['#5b7081', 'Libre', 'check'] }
+function Jugador({ id, cerrar, x }) {
+  const { d, de, puesto, navigation } = x; const t = usarTema(); const [ult, setUlt] = useState(id); const [lista, setLista] = useState(false)
+  useEffect(() => { if (id) { setUlt(id); setLista(false) } }, [id])
+  const p = de.get(ult), e = puesto.get(ult), l = d.L.find((y) => y.user_id === ult), arq = useMemo(() => (l?.parsed_cards ? arquetipoDeMazo(l.parsed_cards, []) : null), [l])
+  const iconos = arq ? dexesDeNombre(arq.nombre) : []
+  if (!p) return <Hoja abierta={false} />
+  const R = d.P.filter((m) => m.player_a_id === ult || m.player_b_id === ult).map((m) => { const r = d.R.find((y) => y.id === m.round_id), a = m.player_a_id === ult, g = ganaDe(d, m); return { m, r, rival: de.get(a ? m.player_b_id : m.player_a_id), como: !(a ? m.player_b_id : m.player_a_id) ? 'libre' : g == null ? (m.status === 'finished' ? 'empate' : null) : (g === 'a') === a ? 'gana' : 'pierde' } }).sort((a, b) => a.r.round_number - b.r.round_number)
+  return <Hoja abierta={Boolean(id)} alCerrar={cerrar} pie={<Boton suave texto={`Ver el perfil de ${nombreDe(p)}`} icono="user" onPress={() => { cerrar(); setTimeout(() => irA(navigation, p), 230) }} />}><View style={{ gap: 14, paddingHorizontal: M }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}><Avatar perfil={p} tamano={72} aro={[ORO, '#c3ced6', '#c98a55'][e?.i]} /><View style={{ flex: 1 }}><Texto tipo="grande" numberOfLines={1}>{nombreDe(p)}</Texto>{arq && <Texto color="medio" numberOfLines={1}>{arq.nombre}</Texto>}</View>{iconos.length > 0 && <View style={{ flexDirection: 'row' }}><Sprites dexes={iconos} tamano={62} /></View>}</View>
+    {e && <View style={{ flexDirection: 'row', gap: 10 }}>{[[`${e.i + 1}.º`, 'puesto'], [recordDe(e), 'balance'], [`${e.matchPoints ?? e.wins * 3 + e.draws}`, 'puntos']].map(([v, k]) => <View key={k} style={{ flex: 1, paddingVertical: 12, borderRadius: 20, alignItems: 'center', backgroundColor: t.caja }}><Texto tipo="titulo">{v}</Texto><Texto tipo="nota" color="medio">{k}</Texto></View>)}</View>}
+    {l?.parsed_cards ? <Toque hunde={0.985} onPress={() => setLista(!lista)} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 20, backgroundColor: t.caja }}><Icono nombre="layers" tamano={24} color="#9d7bf5" /><Texto tipo="fuerte" estilo={{ flex: 1 }}>Su lista</Texto><View style={{ transform: [{ rotate: lista ? '180deg' : '0deg' }] }}><Icono nombre="chevronDown" tamano={18} color="medio" /></View></Toque> : null}
+    {lista && l && <View style={{ marginHorizontal: -M }}><ListaVisual clave={`${d.T.id}|${ult}`} parsed={l.parsed_cards} columnas={5} /></View>}
+    <View style={{ borderRadius: 22, overflow: 'hidden', backgroundColor: t.caja }}>{R.map(({ m, r, rival, como }, i) => { const k = COMO[como]; return <View key={m.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 11, height: 58, paddingHorizontal: 13, borderTopWidth: i ? 1 : 0, borderColor: t.raya }}><View style={{ width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: k ? k[0] : t.cajaAlta }}>{k ? <Icono nombre={k[2]} tamano={18} color="#fff" /> : <Texto tipo="fuerte">{r.round_number}</Texto>}</View><Texto tipo="nota" color="medio" estilo={{ width: 58 }} numberOfLines={1}>{nombreDeRonda(d, r).replace('Ronda ', 'R')}</Texto>{rival ? <><Avatar perfil={rival} tamano={34} /><Texto tipo="fuerte" numberOfLines={1} estilo={{ flex: 1 }}>{nombreDe(rival)}</Texto></> : <Texto color="medio" estilo={{ flex: 1 }}>Ronda libre</Texto>}<Texto tipo="chico" color={como === 'gana' ? 'bien' : como === 'pierde' ? 'mal' : 'medio'}>{k?.[1] || 'Jugando'}</Texto></View> })}</View>
+  </View></Hoja>
 }
 // El cuadro, de la final hacia atrás.
 function Cuadro({ x }) {

@@ -1,8 +1,10 @@
 // Quién eres. Entrar con el correo o con Google (en la ventana segura del sistema).
-import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import * as WebBrowser from 'expo-web-browser'
 import { supabase } from './supabase'
 import { cliente } from './datos'
+import { celebrarNivel } from '../puentes/celebrar'
+import { nivelDeXp } from '../../../js/niveles.js'
 
 const Contexto = createContext({ lista: false, sesion: null })
 export const usarSesion = () => useContext(Contexto)
@@ -24,6 +26,9 @@ export function Sesion({ children }) {
     return () => { vive = false; data.subscription.unsubscribe() }
   }, [])
   const valor = useMemo(() => ({ ...e, releer: async () => { const { data } = await supabase.from('user_profiles').select('*').eq('id', e.sesion?.user?.id).maybeSingle(); if (data) setE((a) => ({ ...a, perfil: data })) } }), [e])
+  // La XP también sube en el servidor (los retos): si al releer el perfil es otro nivel, se celebra.
+  const nivel = useRef(null)
+  useEffect(() => { const p = e.perfil; if (!p) { nivel.current = null; return } const N = nivelDeXp(p.total_xp); if (nivel.current?.id === p.id && N.min > nivel.current.min) celebrarNivel(N.level); nivel.current = { id: p.id, min: N.min } }, [e.perfil])
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>
 }
 const VUELTA = 'es.pokedoc.app://auth'

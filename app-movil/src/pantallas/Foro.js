@@ -1,6 +1,6 @@
 // Comunidad: el foro (recientes y salas), los eventos, la gente y los creadores.
 import { memo, useLayoutEffect, useMemo, useState } from 'react'
-import { RefreshControl, ScrollView, View, useWindowDimensions } from 'react-native'
+import { ScrollView, View, useWindowDimensions } from 'react-native'
 import { FlashList } from '@shopify/flash-list'
 import { Image } from 'expo-image'
 import { useNavigation } from '@react-navigation/native'
@@ -11,6 +11,7 @@ import { M, Seccion, usarAcento, usarTema } from '../base/tema'
 import { usarYo } from '../base/sesion'
 import { supabase } from '../base/supabase'
 import { lanzar } from '../base/datos'
+import { Tirar } from '../piezas/Tirar'
 import { Texto } from '../piezas/Texto'
 import { Toque, vibrar } from '../piezas/Toque'
 import { Icono } from '../piezas/Icono'
@@ -21,19 +22,17 @@ import { CampoDeBuscar } from '../piezas/CampoDeBuscar'
 import { Desplegable, FilaDeFiltros } from '../piezas/Desplegable'
 import { iconoDeSala } from '../../../js/foro-salas.js'
 import { TEMAS as TEMAS_CREADOR } from '../../../js/perfil-redes.js'
-import { usarNoLeidos } from '../datos/avisos'
 import { haceCuanto } from '../../../js/foro-comun.js'
 import { nivelDeXp } from '../../../js/niveles.js'
 import { textoPlano } from '../base/html'
 
 export const PARTES = [
-  { id: 'foro', texto: 'Foro', icono: 'messageSquare', Pantalla: ElForo, botones: Sobre },
+  { id: 'foro', texto: 'Foro', icono: 'messageSquare', Pantalla: ElForo },
   { id: 'eventos', texto: 'Eventos', icono: 'calendar', Pantalla: Eventos },
   { id: 'gente', texto: 'Gente', icono: 'users', Pantalla: Gente },
   { id: 'creadores', texto: 'Creadores', icono: 'sparkles', Pantalla: Creadores },
 ]
 export default function Comunidad({ route }) { return <SeccionDePartes nombre="Comunidad" partes={PARTES} irA={route.params?.parte} /> }
-function Sobre() { const nav = useNavigation(); const yo = usarYo(); const { mensajes } = usarNoLeidos(); return yo ? <BotonDeCabecera icono="mail" nombre="Mensajes" punto={mensajes > 0} onPress={() => nav.navigate('Mensajes')} /> : null }
 
 export const FilaDeTema = memo(function FilaDeTema({ x, sinSala }) {
   const nav = useNavigation()
@@ -70,7 +69,7 @@ function ElForo() {
       <PestanasArriba opciones={opciones} elegida={ver} alElegir={setVer} />
       {ver === 'salas'
         ? <Categorias p={p} salas={salas} />
-        : <FlashList key={ver} {...p} data={q.data || []} keyExtractor={(x) => x.id} contentContainerStyle={{ paddingBottom: p.abajo }} refreshControl={<RefreshControl refreshing={false} onRefresh={q.refetch} tintColor={t.medio} />} ListEmptyComponent={q.isError || salas.isError ? <Fallo reintentar={() => { salas.refetch(); q.refetch() }} /> : q.isPending ? <Siluetas n={8} /> : <Vacio icono="messageSquare" titulo={ver === 'sigo' ? 'No sigues ningún tema' : 'Todo contestado'} texto={ver === 'sigo' ? 'En un tema, toca «Seguir» y saldrá aquí.' : ''} />} renderItem={({ item: x }) => <FilaDeTema x={{ ...x, sala: nombres.get(x.board_id) }} />} />}
+        : <FlashList key={ver} {...p} data={q.data || []} keyExtractor={(x) => x.id} contentContainerStyle={{ paddingBottom: p.abajo }} refreshControl={<Tirar onRefresh={q.refetch} />} ListEmptyComponent={q.isError || salas.isError ? <Fallo reintentar={() => { salas.refetch(); q.refetch() }} /> : q.isPending ? <Siluetas n={8} /> : <Vacio icono="messageSquare" titulo={ver === 'sigo' ? 'No sigues ningún tema' : 'Todo contestado'} texto={ver === 'sigo' ? 'En un tema, toca «Seguir» y saldrá aquí.' : ''} />} renderItem={({ item: x }) => <FilaDeTema x={{ ...x, sala: nombres.get(x.board_id) }} />} />}
       {yo && <Toque accessibilityLabel="Escribir un tema" vibra="golpe" onPress={() => nav.navigate('TemaNuevo', {})} estilo={{ position: 'absolute', right: M, bottom: 92, width: 58, height: 58, borderRadius: 29, alignItems: 'center', justifyContent: 'center', backgroundColor: a.color, boxShadow: '0 8px 22px rgba(0,0,0,.3)' }}><Icono nombre="edit" tamano={24} color={a.tinta} /></Toque>}
     </View>
   )
@@ -102,7 +101,7 @@ export function Sala({ route, navigation }) {
   const yo = usarYo()
   const q = useQuery({ queryKey: ['sala', slug], queryFn: async () => { const b = lanzar(await supabase.from('forum_boards_resumen').select('*').eq('slug', slug).maybeSingle()); if (!b) return null; const T = await conGente(lanzar(await supabase.from('forum_threads').select(TEMAS).eq('board_id', b.id).order('is_pinned', { ascending: false }).order('last_post_at', { ascending: false }).limit(60))); return { b, T } } })
   useLayoutEffect(() => navigation.setOptions({ title: route.params.titulo || q.data?.b?.name || '', headerRight: () => yo && q.data?.b?.post_policy === 'todos' ? <BotonDeCabecera icono="edit" nombre="Escribir un tema" onPress={() => navigation.navigate('TemaNuevo', { board: q.data.b })} /> : null }), [q.data, yo])
-  return <Seccion value="Comunidad"><FlashList data={q.data?.T || []} keyExtractor={(x) => x.id} contentContainerStyle={{ paddingBottom: 60 }} refreshControl={<RefreshControl refreshing={false} onRefresh={q.refetch} tintColor={t.medio} />} ListHeaderComponent={q.data?.b?.description ? <Texto color="medio" estilo={{ paddingHorizontal: M, paddingBottom: 8 }}>{q.data.b.description}</Texto> : null} ListEmptyComponent={q.isPending ? <Siluetas n={8} /> : q.isError ? <Fallo reintentar={q.refetch} /> : <Vacio icono="messageSquare" titulo="Aún no hay temas" />} renderItem={({ item: x }) => <FilaDeTema x={x} sinSala />} /></Seccion>
+  return <Seccion value="Comunidad"><FlashList data={q.data?.T || []} keyExtractor={(x) => x.id} contentContainerStyle={{ paddingBottom: 60 }} refreshControl={<Tirar onRefresh={q.refetch} />} ListHeaderComponent={q.data?.b?.description ? <Texto color="medio" estilo={{ paddingHorizontal: M, paddingBottom: 8 }}>{q.data.b.description}</Texto> : null} ListEmptyComponent={q.isPending ? <Siluetas n={8} /> : q.isError ? <Fallo reintentar={q.refetch} /> : <Vacio icono="messageSquare" titulo="Aún no hay temas" />} renderItem={({ item: x }) => <FilaDeTema x={x} sinSala />} /></Seccion>
 }
 // ── Eventos ──
 const TIPO_EVENTO = { card_show: 'Card show', trade_night: 'Trade night', torneo: 'Torneo', prerelease: 'Prerelease' }
@@ -119,7 +118,7 @@ function Eventos() {
   const abrir = (e) => nav.navigate('Evento', { slug: e.slug, evento: e })
   const voy = async (e) => { if (!yo) return nav.navigate('Entrar'); const si = !e.voy; vibrar(si ? 'bien' : 'toque'); const antes = qc.getQueryData(['eventos']); qc.setQueryData(['eventos'], (L) => L?.map((x) => (x.id === e.id ? { ...x, voy: si, van: Math.max(0, Number(x.van || 0) + (si ? 1 : -1)) } : x))); const { error } = await supabase.rpc('evento_voy', { p_evento: e.id, p_voy: si, p_oculto: false }); if (error) { qc.setQueryData(['eventos'], antes); avisar('No se ha podido guardar', 'error') } qc.invalidateQueries({ queryKey: ['evento'] }) }
   const quedan = (e) => Math.max(0, Math.ceil((new Date(e.empieza) - Date.now()) / 864e5))
-  return <ScrollView {...p} contentContainerStyle={{ paddingBottom: p.abajo }} refreshControl={<RefreshControl refreshing={false} onRefresh={q.refetch} tintColor={t.medio} />}>
+  return <ScrollView {...p} contentContainerStyle={{ paddingBottom: p.abajo }} refreshControl={<Tirar onRefresh={q.refetch} />}>
     <FilaDeFiltros><Desplegable titulo="Dónde" opciones={[{ id: '', texto: 'Toda España', icono: 'mapPin' }, ...[...new Set(T.map((e) => e.ciudad).filter(Boolean))].map((c) => ({ id: c, texto: c, icono: 'mapPin' }))]} elegida={ciudad} alElegir={setCiudad} />{[...new Set(T.map((e) => e.tipo))].map((k) => <Ficha key={k} texto={TIPO_EVENTO[k] || 'Trade day'} icono={ICONO_EVENTO[k] || 'calendar'} puesta={tipo === k} onPress={() => setTipo(tipo === k ? '' : k)} />)}</FilaDeFiltros>
     {q.isPending ? <Siluetas n={3} alto={180} /> : q.isError ? <Fallo reintentar={q.refetch} /> : <>
       {vienen.map((e) => <Toque key={e.id} hunde={0.985} onPress={() => abrir(e)} estilo={{ marginHorizontal: M, marginBottom: 14, borderRadius: 26, overflow: 'hidden', backgroundColor: t.caja }}><View style={{ height: 176, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>{fondo(e, 176)}{hoja(e)}<View style={{ position: 'absolute', left: 12, top: 12, flexDirection: 'row', alignItems: 'center', gap: 6, height: 32, paddingHorizontal: 12, borderRadius: 16, backgroundColor: 'rgba(8,16,24,.8)' }}><Icono nombre={ICONO_EVENTO[e.tipo] || 'calendar'} tamano={16} color="#fff" /><Texto tipo="nota" color="#fff" estilo={{ fontFamily: 'Inter_600SemiBold' }}>{TIPO_EVENTO[e.tipo] || 'Trade day'}</Texto></View></View>

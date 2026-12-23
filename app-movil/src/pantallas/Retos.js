@@ -5,15 +5,16 @@ import { ScrollView, View, useWindowDimensions } from 'react-native'
 import { Image } from 'expo-image'
 import { LinearGradient } from 'expo-linear-gradient'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
-import Animated, { FadeIn, FadeInDown, LinearTransition, ZoomIn, interpolate, useAnimatedStyle, useSharedValue, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated'
+import Animated, { FadeIn, FadeInDown, LinearTransition, ZoomIn, interpolate, useAnimatedStyle, useSharedValue, cancelAnimation, withDelay, withRepeat, withSequence, withSpring, withTiming } from 'react-native-reanimated'
 import { scheduleOnRN } from 'react-native-worklets'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { M, Seccion, usarTema } from '../base/tema'
-import { usarYo } from '../base/sesion'
+import { usarSesion, usarYo } from '../base/sesion'
 import { supabase } from '../base/supabase'
 import { cliente, lanzar } from '../base/datos'
 import { avisar } from '../base/avisar'
+import { mirarLogros } from '../base/logros'
 import { Texto } from '../piezas/Texto'
 import { Toque, vibrar } from '../piezas/Toque'
 import { Icono } from '../piezas/Icono'
@@ -121,17 +122,25 @@ export default function Reto({ route, navigation }) {
 }
 const Claro = ({ children }) => { const t = usarTema(); return <View style={{ flex: 1, margin: 16, borderRadius: 24, justifyContent: 'center', backgroundColor: t.fondo }}>{children}</View> }
 const Puntos = ({ tira, n }) => <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 8, paddingVertical: 8 }}>{Array.from({ length: n }, (_, i) => <View key={i} style={{ width: tira.length === i ? 26 : 12, height: 12, borderRadius: 6, backgroundColor: tira[i] === true ? '#4ade80' : tira[i] === false ? '#ff8080' : i === tira.length ? '#fff' : '#ffffff4d' }} />)}</View>
-const Blanco = ({ texto, icono, onPress, estado, estilo, chico }) => <Toque vibra="toque" onPress={onPress} estilo={[{ minHeight: 56, borderRadius: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 14, backgroundColor: estado === 'bien' ? '#1f9d5b' : estado === 'mal' ? '#d64550' : '#ffffff' }, estilo]}>{icono && <Icono nombre={icono} tamano={22} color={estado ? '#fff' : '#10202c'} />}<Texto tipo={chico ? 'chico' : 'boton'} centro color={estado ? '#fff' : '#10202c'} numberOfLines={2} estilo={{ fontFamily: 'Outfit_600SemiBold' }}>{texto}</Texto></Toque>
+const FONDO = 'rgba(6,12,20,.44)', RAYA = 'rgba(255,255,255,.18)'
+const colorDe = (e, base = FONDO) => (e === 'bien' ? '#17905a' : e === 'mal' ? '#c93d4a' : base)
+// Contesta en el acto: se enciende al tocarlo y late hasta que llega el resultado.
+function Blanco({ texto, icono, onPress, estado, estilo, chico, color, latiendo, children }) {
+  const l = useSharedValue(0)
+  useEffect(() => { if (latiendo) l.value = withRepeat(withTiming(1, { duration: 380 }), -1, true); else { cancelAnimation(l); l.value = 0 } }, [latiendo])
+  const brillo = useAnimatedStyle(() => ({ opacity: 0.12 + l.value * 0.3 }))
+  return <Toque vibra="toque" onPress={onPress} estilo={[{ minHeight: 60, borderRadius: 22, overflow: 'hidden', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9, paddingHorizontal: 14, backgroundColor: colorDe(estado, color), borderWidth: 2, borderColor: latiendo ? '#fff' : estado ? 'transparent' : RAYA }, estilo]}>{latiendo && <Animated.View style={[{ position: 'absolute', inset: 0, backgroundColor: '#fff' }, brillo]} />}{children || <>{icono && <Icono nombre={icono} tamano={23} color="#fff" />}<Texto tipo={chico ? 'chico' : 'boton'} centro color="#fff" numberOfLines={2} estilo={{ fontFamily: 'Outfit_600SemiBold' }}>{texto}</Texto></>}</Toque>
+}
 const FotoReto = ({ src, ancho, alto = ancho / PROPORCION, contain, estilo }) => <Image source={deLaWeb(src)} style={[{ width: ancho, height: alto, borderRadius: contain ? 0 : ancho * 0.045 }, estilo]} contentFit={contain ? 'contain' : 'cover'} transition={260} cachePolicy="memory-disk" />
 export const nombreDex = (d) => { const x = POKEMON_POR_DEX[d - 1] || POKEMON_POR_DEX.find((y) => Array.isArray(y) && y[0] === d); const n = Array.isArray(x) ? x[1] : x; return n ? n[0].toUpperCase() + n.slice(1) : `Nº ${d}` }
 
 function Silu({ E, pub, mandar }) {
   const { width, height } = useWindowDimensions()
-  const [eco, setEco] = useState({})
+  const [eco, setEco] = useState({}); const [va, setVa] = useState(null)
   const dicho = new Set(E.elegidos || [])
   const l = Math.min(width - 60, height * 0.42)
-  const toca = async (d) => { const e = await mandar({ dex: d }, 480); if (e) setEco((x) => ({ ...x, [d]: e.bien ? 'bien' : 'mal' })) }
-  return <View style={{ flex: 1, justifyContent: 'space-between' }}><View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><FotoReto src={E.foto || pub.foto} ancho={l} alto={l} contain /></View><Texto centro color="#ffffffd9" estilo={{ paddingBottom: 12 }}>{['Está borrosa: si aciertas ahora vale más', 'Te quedan 2 intentos', 'Último intento'][Math.min(2, dicho.size)]}</Texto><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingHorizontal: 16 }}>{pub.opciones.map((d) => <Blanco key={d} texto={nombreDex(d)} estado={eco[d] || (dicho.has(d) ? 'mal' : null)} onPress={() => !dicho.has(d) && !eco[d] && toca(d)} estilo={{ width: (width - 42) / 2, minHeight: 64 }} />)}</View></View>
+  const toca = async (d) => { setVa(d); const e = await mandar({ dex: d }, 480); setVa(null); if (e) setEco((x) => ({ ...x, [d]: e.bien ? 'bien' : 'mal' })) }
+  return <View style={{ flex: 1, justifyContent: 'space-between' }}><View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><FotoReto src={E.foto || pub.foto} ancho={l} alto={l} contain /></View><Texto centro color="#ffffffd9" estilo={{ paddingBottom: 12 }}>{['Está borrosa: si aciertas ahora vale más', 'Te quedan 2 intentos', 'Último intento'][Math.min(2, dicho.size)]}</Texto><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingHorizontal: 16 }}>{pub.opciones.map((d) => <Blanco key={d} latiendo={va === d} texto={nombreDex(d)} estado={eco[d] || (dicho.has(d) ? 'mal' : null)} onPress={() => !dicho.has(d) && !eco[d] && toca(d)} estilo={{ width: (width - 42) / 2, minHeight: 64 }} />)}</View></View>
 }
 function Caro({ E, pub, mandar }) {
   const { width, height } = useWindowDimensions()
@@ -141,40 +150,53 @@ function Caro({ E, pub, mandar }) {
   useEffect(() => setEco(null), [n])
   const w = Math.min((width - 48) / 2, (height - 380) * PROPORCION)
   const x = useSharedValue(0)
-  const toca = async (q) => { const e = await mandar({ respuesta: q }, 850); if (e) setEco(e) }
+  const [va, setVa] = useState(null)
+  const toca = async (q) => { setVa(q); x.value = withSequence(withTiming(q === 'mas' ? -26 : 26, { duration: 120 }), withSpring(0)); const e = await mandar({ respuesta: q }, 850); setVa(null); if (e) setEco(e) }
   // Se contesta también con el dedo: la carta hacia arriba (más cara) o hacia abajo (más barata).
   const dedo = Gesture.Pan().onChange((e) => { x.value = e.translationY }).onEnd((e) => { if (Math.abs(x.value) > 80 || Math.abs(e.velocityY) > 900) scheduleOnRN(toca, x.value < 0 ? 'mas' : 'menos'); x.value = withSpring(0) })
   const mueve = useAnimatedStyle(() => ({ transform: [{ translateY: x.value }] }))
   if (!b) return null
-  const lado = (c, precio, bien) => <View style={{ alignItems: 'center', gap: 10, width: w }}><FotoReto src={c.foto} ancho={w} /><Texto tipo="chico" color="#fff" centro numberOfLines={2}>{c.name_es || c.name}</Texto><View style={{ height: 36, paddingHorizontal: 16, borderRadius: 18, justifyContent: 'center', backgroundColor: bien == null ? '#ffffff2e' : bien ? '#1f9d5b' : '#d64550' }}><Texto tipo="titulo" color="#fff">{precio == null ? '?' : euros(precio)}</Texto></View></View>
-  return <View style={{ flex: 1, justifyContent: 'space-between' }}><Puntos tira={E.respuestas} n={5} /><Animated.View key={n} entering={FadeInDown.springify().damping(18)} style={{ flexDirection: 'row', justifyContent: 'center', gap: 16 }}>{lado(a, E.precios[n])}<GestureDetector gesture={dedo}><Animated.View style={mueve}>{lado(b, eco?.precio, eco ? eco.bien : null)}</Animated.View></GestureDetector></Animated.View><View style={{ paddingHorizontal: 16, gap: 10 }}><Texto centro color="#ffffffd9">¿La de la derecha es más cara o más barata?</Texto><View style={{ flexDirection: 'row', gap: 10 }}><Blanco texto="Más barata" icono="arrowDown" onPress={() => toca('menos')} estilo={{ flex: 1, minHeight: 64 }} /><Blanco texto="Más cara" icono="trendingUp" onPress={() => toca('mas')} estilo={{ flex: 1, minHeight: 64 }} /></View></View></View>
+  const lado = (c, precio, bien) => <View style={{ alignItems: 'center', gap: 10, width: w }}><FotoReto src={c.foto} ancho={w} /><Texto tipo="chico" color="#fff" centro numberOfLines={2}>{c.name_es || c.name}</Texto><View style={{ height: 36, paddingHorizontal: 16, borderRadius: 18, justifyContent: 'center', backgroundColor: bien == null ? '#ffffff2e' : bien ? '#1f9d5b' : '#d64550' }}><Texto tipo="titulo" color="#fff">{precio == null ? '?' : bien == null ? euros(precio) : <Contando a={precio} />}</Texto></View></View>
+  return <View style={{ flex: 1, justifyContent: 'space-between' }}><Puntos tira={E.respuestas} n={5} /><Animated.View key={n} entering={FadeInDown.springify().damping(18)} style={{ flexDirection: 'row', justifyContent: 'center', gap: 16 }}>{lado(a, E.precios[n])}<GestureDetector gesture={dedo}><Animated.View style={mueve}>{lado(b, eco?.precio, eco ? eco.bien : null)}</Animated.View></GestureDetector></Animated.View><View style={{ paddingHorizontal: 16, gap: 10 }}><Texto centro color="#ffffffd9">¿La de la derecha es más cara o más barata?</Texto><View style={{ flexDirection: 'row', gap: 10 }}><Blanco texto="Más barata" icono="arrowDown" color="#be185d" latiendo={va === 'menos'} onPress={() => !eco && !va && toca('menos')} estilo={{ flex: 1, minHeight: 78 }} /><Blanco texto="Más cara" icono="abrir" color="#0d7a57" latiendo={va === 'mas'} onPress={() => !eco && !va && toca('mas')} estilo={{ flex: 1, minHeight: 78 }} /></View></View></View>
 }
 function Ordena({ E, pub, mandar }) {
   const { width, height } = useWindowDimensions()
   const [orden, setOrden] = useState(() => E.intentos?.at(-1) || pub.cartas.map((c) => c.id))
   const [bien, setBien] = useState(E.bien?.at(-1) || null)
-  const alto = Math.min(118, (height - 330) / 4)
+  const alto = Math.min(132, (height - 320) / 4)
   const mover = (de, a) => { setOrden((o) => { const n = [...o]; n.splice(a, 0, n.splice(de, 1)[0]); return n }); setBien(null); vibrar() }
   const comprobar = async () => { const e = await mandar({ orden }, 700); if (e) setBien(e.bien) }
-  return <View style={{ flex: 1, justifyContent: 'space-between', paddingHorizontal: 16 }}><Texto centro color="#ffffffd9">Arrástralas: la más barata, arriba</Texto><View style={{ gap: 8 }}>{orden.map((id, i) => <FilaOrdena key={id} c={pub.cartas.find((x) => x.id === id)} i={i} alto={alto} mover={mover} ancho={width - 32} estado={bien ? (bien[i] ? 'bien' : 'mal') : null} />)}</View><View style={{ gap: 10 }}><Texto tipo="chico" centro color="#ffffffd9">{3 - (E.intentos?.length || 0)} {3 - (E.intentos?.length || 0) === 1 ? 'intento' : 'intentos'}</Texto><Blanco texto="Comprobar" icono="check" onPress={comprobar} /></View></View>
+  return <View style={{ flex: 1, justifyContent: 'space-between', paddingHorizontal: 16 }}><View style={{ gap: 8 }}><View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, paddingVertical: 4 }}><Icono nombre="arrowDown" tamano={17} color="#fff" /><Texto tipo="fuerte" color="#fff">La más barata, arriba</Texto></View>{orden.map((id, i) => <FilaOrdena key={id} c={pub.cartas.find((x) => x.id === id)} i={i} alto={alto} mover={mover} ancho={width - 32} estado={bien ? (bien[i] ? 'bien' : 'mal') : null} />)}</View><View style={{ gap: 10 }}><Texto tipo="chico" centro color="#ffffffd9">{3 - (E.intentos?.length || 0)} {3 - (E.intentos?.length || 0) === 1 ? 'intento' : 'intentos'}</Texto><Blanco texto="Comprobar" icono="check" onPress={comprobar} /></View></View>
 }
 function FilaOrdena({ c, i, alto, mover, ancho, estado }) {
   const y = useSharedValue(0), z = useSharedValue(0)
   const paso = alto + 8
   const dedo = Gesture.Pan().onStart(() => { z.value = 1; scheduleOnRN(vibrar, 'golpe') }).onChange((e) => { y.value = e.translationY }).onEnd(() => { const a = Math.max(0, Math.min(3, i + Math.round(y.value / paso))); if (a !== i) scheduleOnRN(mover, i, a); y.value = withSpring(0, { damping: 22, stiffness: 300 }); z.value = 0 })
   const st = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }, { scale: withTiming(z.value ? 1.03 : 1, { duration: 120 }) }], zIndex: z.value ? 5 : 0 }))
-  return <GestureDetector gesture={dedo}><Animated.View layout={LinearTransition.springify().damping(20)} style={[{ width: ancho, height: alto, borderRadius: 20, flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 12, backgroundColor: estado === 'bien' ? '#1f9d5b' : estado === 'mal' ? '#d64550' : '#fff' }, st]}><FotoReto src={c.foto} ancho={(alto - 14) * PROPORCION} /><Texto tipo="fuerte" color={estado ? '#fff' : '#10202c'} numberOfLines={2} estilo={{ flex: 1 }}>{c.name_es || c.name}</Texto><Icono nombre="moreHorizontal" tamano={24} color={estado ? '#fff' : '#8a9aa5'} /></Animated.View></GestureDetector>
+  const dibujo = ancho * 1.02
+  return <GestureDetector gesture={dedo}><Animated.View layout={LinearTransition.springify().damping(20)} style={[{ width: ancho, height: alto, borderRadius: 24, overflow: 'hidden', backgroundColor: '#0d1a24', borderWidth: 3, borderColor: estado ? colorDe(estado) : 'transparent' }, st]}>
+    <FotoReto src={c.foto} ancho={dibujo} estilo={{ position: 'absolute', left: ancho * 0.12, top: -dibujo * 0.2 }} />
+    <LinearGradient colors={estado ? [`${colorDe(estado)}`, `${colorDe(estado)}99`, `${colorDe(estado)}00`] : ['rgba(6,12,20,.95)', 'rgba(6,12,20,.55)', 'rgba(6,12,20,0)']} locations={[0, 0.45, 0.85]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ position: 'absolute', inset: 0 }} />
+    <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 13, paddingHorizontal: 12 }}><FotoReto src={c.foto} ancho={(alto - 22) * PROPORCION} estilo={{ boxShadow: '0 6px 14px rgba(0,0,0,.5)' }} /><Texto tipo="titulo" color="#fff" numberOfLines={2} estilo={{ flex: 1 }}>{c.name_es || c.name}</Texto><View style={{ width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(6,12,20,.72)' }}>{estado ? <Icono nombre={estado === 'bien' ? 'check' : 'x'} tamano={20} color="#fff" /> : <Icono nombre="moreHorizontal" tamano={20} color="#fff" />}</View></View></Animated.View></GestureDetector>
 }
+// El precio que se descubre sube contando hasta el suyo.
+function Contando({ a }) {
+  const [v, setV] = useState(0)
+  useEffect(() => { const t0 = Date.now(); let r; const paso = () => { const k = Math.min(1, (Date.now() - t0) / 460); setV(a * (1 - Math.pow(1 - k, 3))); if (k < 1) r = requestAnimationFrame(paso) }; paso(); return () => cancelAnimationFrame(r) }, [a])
+  return euros(v)
+}
+const lg = (o) => o.logo_tcggo || o.logo_scrydex
 function Expa({ E, pub, mandar }) {
   const { width, height } = useWindowDimensions()
   const n = E.elegidas.length
   const r = pub.rondas[n]
   const [eco, setEco] = useState(null)
   useEffect(() => setEco(null), [n])
+  const [va, setVa] = useState(null)
   if (!r) return null
-  const toca = async (id) => { const e = await mandar({ set: id }, 800); if (e) setEco({ ...e, mia: id }) }
+  const toca = async (id) => { setVa(id); const e = await mandar({ set: id }, 800); setVa(null); if (e) setEco({ ...e, mia: id }) }
   const h = height - 430
-  return <View style={{ flex: 1, justifyContent: 'space-between' }}><Puntos tira={E.tira} n={5} /><Animated.View key={n} entering={FadeInDown.springify().damping(18)} style={{ alignItems: 'center' }}><FotoReto src={r.foto} ancho={Math.min(width * 0.62, h * PROPORCION)} /></Animated.View><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingHorizontal: 16 }}>{r.opciones.map((o) => { const st = eco && (o.id === eco.buena ? 'bien' : o.id === eco.mia ? 'mal' : null); return <Toque key={o.id} accessibilityLabel={o.name} vibra="toque" onPress={() => !eco && toca(o.id)} estilo={{ width: (width - 42) / 2, height: 92, borderRadius: 20, padding: 10, gap: 4, alignItems: 'center', justifyContent: 'center', backgroundColor: st === 'bien' ? '#1f9d5b' : st === 'mal' ? '#d64550' : '#fff' }}>{o.logo_tcggo || o.logo_scrydex ? <Image source={o.logo_tcggo || o.logo_scrydex} style={{ width: '88%', height: 46 }} contentFit="contain" cachePolicy="memory-disk" /> : null}<Texto tipo="nota" color={st ? '#fff' : '#10202c'} centro numberOfLines={1}>{o.name}</Texto></Toque> })}</View></View>
+  return <View style={{ flex: 1, justifyContent: 'space-between' }}><Puntos tira={E.tira} n={5} /><Animated.View key={n} entering={FadeInDown.springify().damping(18)} style={{ alignItems: 'center' }}><FotoReto src={r.foto} ancho={Math.min(width * 0.62, h * PROPORCION)} /></Animated.View><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingHorizontal: 16 }}>{r.opciones.map((o) => { const st = eco && (o.id === eco.buena ? 'bien' : o.id === eco.mia ? 'mal' : null); return <Blanco key={o.id} estado={st} latiendo={va === o.id} onPress={() => !eco && !va && toca(o.id)} estilo={{ width: (width - 42) / 2, minHeight: 92, flexDirection: 'column', gap: 6, paddingVertical: 10 }}>{lg(o) && !st && <Image source={lg(o)} blurRadius={22} style={{ position: 'absolute', left: -40, right: -40, top: -30, bottom: -30, opacity: 0.5 }} contentFit="cover" cachePolicy="memory-disk" />}{lg(o) && <Image source={lg(o)} style={{ width: '86%', height: 42 }} contentFit="contain" cachePolicy="memory-disk" />}<Texto tipo="nota" color="#fff" centro numberOfLines={1} estilo={{ fontFamily: 'Inter_600SemiBold' }}>{o.name}</Texto></Blanco> })}</View></View>
 }
 function Parejas({ E, pub, mandar }) {
   const { width, height } = useWindowDimensions()
@@ -249,7 +271,7 @@ function Final({ juego, libre, p, pub, navigation }) {
   const E = p.estado
   const { width } = useWindowDimensions()
   const { hechos } = usarRetosDeHoy()
-  const yo = usarYo()
+  const yo = usarYo(); const { releer } = usarSesion()
   const tira = E.respuestas || (juego === 'expansion' && E.tira) || null
   const intentos = juego === 'silueta' ? E.elegidos?.length : juego === 'parejas' ? E.movimientos : E.intentos?.length
   const bien = tira ? tira.filter(Boolean).length : null
@@ -258,7 +280,7 @@ function Final({ juego, libre, p, pub, navigation }) {
   const siguiente = RETOS.find((r) => r.juego !== juego && !hechos[r.juego])
   const c = useQuery({ queryKey: ['carta-reto', E.respuesta], enabled: Boolean(E.respuesta), queryFn: async () => lanzar(await supabase.from('tcg_cards').select('id, market, set_id, local_id, name, name_es, name_en, image_path, image_scrydex, image_tcggo').eq('id', E.respuesta).eq('market', 'WEST').maybeSingle()) })
   const [proxima] = useState(() => otraLibre(libre))
-  useEffect(() => { vibrar(gano ? 'bien' : 'mal'); (async () => { if (siguiente) await prepararRetos([siguiente.juego]); await prepararRetos([juego], proxima) })() }, [])
+  useEffect(() => { if (yo && !libre) { releer(); mirarLogros(yo, null, releer) } vibrar(gano ? 'bien' : 'mal'); (async () => { if (siguiente) await prepararRetos([siguiente.juego]); await prepararRetos([juego], proxima) })() }, [])
   return <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', alignItems: 'center', gap: 16, padding: 20 }}>
     {juego === 'silueta' && <Animated.View entering={ZoomIn.springify().damping(12)}><Pokemon dex={E.buena} tamano={Math.min(260, width * 0.66)} /></Animated.View>}
     {c.data && <Animated.View entering={ZoomIn.springify().damping(14)}><Toque onPress={() => navigation.navigate('Carta', { id: c.data.id, market: 'WEST', carta: c.data })}><Carta carta={c.data} calidad="high" ancho={Math.min(230, width * 0.56)} /></Toque></Animated.View>}

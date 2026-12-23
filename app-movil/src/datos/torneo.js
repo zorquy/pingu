@@ -16,7 +16,7 @@ async function traer(slug, yo) {
     supabase.from('tournament_registrations').select('*').eq('tournament_id', T.id).order('registered_at'),
     supabase.rpc('torneo_ciclo', { p_torneo: T.id }),
     yo ? supabase.from('judge_applications').select('id, user_id, status').eq('tournament_id', T.id) : { data: [] },
-    yo ? supabase.from('tournament_decklists').select('user_id, parsed_cards, raw_text, locked_at').eq('tournament_id', T.id) : { data: [] },
+    yo || T.status === 'finished' ? supabase.from('tournament_decklists').select('user_id, parsed_cards, raw_text, locked_at').eq('tournament_id', T.id) : { data: [] },
   ])
   let I = i.data || []
   if (i.error) I = lanzar(await supabase.from('tournament_registrations').select('id, tournament_id, user_id, status, registered_at, dropped_at, dropped_after_round_id').eq('tournament_id', T.id).order('registered_at'))

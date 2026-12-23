@@ -1,7 +1,7 @@
 // Mensajes: la lista y la conversación. Llegan al momento (Supabase en directo) y lo que mandas
 // se ve en el acto, con su estado.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { ActivityIndicator, RefreshControl, TextInput, View, useWindowDimensions } from 'react-native'
+import { ActivityIndicator, TextInput, View, useWindowDimensions } from 'react-native'
 import { FlashList } from '@shopify/flash-list'
 import { Image } from 'expo-image'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -13,6 +13,7 @@ import { usarYo } from '../base/sesion'
 import { supabase } from '../base/supabase'
 import { lanzar } from '../base/datos'
 import { avisar } from '../base/avisar'
+import { Tirar } from '../piezas/Tirar'
 import { Texto } from '../piezas/Texto'
 import { Toque, vibrar } from '../piezas/Toque'
 import { Icono } from '../piezas/Icono'
@@ -30,7 +31,7 @@ export default function Mensajes({ navigation }) {
   useLayoutEffect(() => navigation.setOptions({ title: 'Mensajes' }), [])
   if (!yo) return <SinCuenta icono="mail" titulo="Tus mensajes" texto="Entra para hablar con la gente de PokeDoc." />
   const L = (q.data || []).filter((c) => !c.archivadaAt && c.otherProfile)
-  return <Seccion value="Comunidad"><FlashList data={L} keyExtractor={(c) => c.conversationId} contentContainerStyle={{ paddingBottom: 60 }} refreshControl={<RefreshControl refreshing={false} onRefresh={q.refetch} tintColor={t.medio} />} ListEmptyComponent={q.isPending ? <Siluetas n={7} /> : q.isError ? <Fallo reintentar={q.refetch} /> : <Vacio icono="mail" titulo="Aún no hay mensajes" texto="Abre la ficha de alguien y toca «Escribir»." />} renderItem={({ item: c }) => <Fila izquierda={<Avatar perfil={c.otherProfile} tamano={52} />} titulo={nombreDe(c.otherProfile)} debajo={<Texto tipo="chico" color={c.unread ? 'texto' : 'medio'} numberOfLines={1} estilo={c.unread && { fontFamily: LETRA.fuerte }}>{resumen(c.lastMessage, yo)}</Texto>} derecha={<View style={{ alignItems: 'flex-end', gap: 5 }}><Texto tipo="nota" color={c.unread ? a.color : 'medio'}>{c.lastMessage && corto(c.lastMessage.created_at)}</Texto>{c.unread && <View style={{ minWidth: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: a.color }}><Texto tipo="nota" color={a.tinta} estilo={{ fontFamily: LETRA.negrita }}>{c.noLeidos}</Texto></View>}</View>} onPress={() => navigation.navigate('Conversacion', { id: c.conversationId, persona: c.otherProfile })} />} /></Seccion>
+  return <Seccion value="Comunidad"><FlashList data={L} keyExtractor={(c) => c.conversationId} contentContainerStyle={{ paddingBottom: 60 }} refreshControl={<Tirar onRefresh={q.refetch} />} ListEmptyComponent={q.isPending ? <Siluetas n={7} /> : q.isError ? <Fallo reintentar={q.refetch} /> : <Vacio icono="mail" titulo="Aún no hay mensajes" texto="Abre la ficha de alguien y toca «Escribir»." />} renderItem={({ item: c }) => <Fila izquierda={<Avatar perfil={c.otherProfile} tamano={52} />} titulo={nombreDe(c.otherProfile)} debajo={<Texto tipo="chico" color={c.unread ? 'texto' : 'medio'} numberOfLines={1} estilo={c.unread && { fontFamily: LETRA.fuerte }}>{resumen(c.lastMessage, yo)}</Texto>} derecha={<View style={{ alignItems: 'flex-end', gap: 5 }}><Texto tipo="nota" color={c.unread ? a.color : 'medio'}>{c.lastMessage && corto(c.lastMessage.created_at)}</Texto>{c.unread && <View style={{ minWidth: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: a.color }}><Texto tipo="nota" color={a.tinta} estilo={{ fontFamily: LETRA.negrita }}>{c.noLeidos}</Texto></View>}</View>} onPress={() => navigation.navigate('Conversacion', { id: c.conversationId, persona: c.otherProfile })} />} /></Seccion>
 }
 export function Conversacion({ route, navigation }) {
   const { id, persona } = route.params

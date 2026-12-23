@@ -55247,6 +55247,22 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1668 — Las pantallas nuevas de la app, el arranque con el logo y los detalles que faltaban
+
+Pasa a la app el prototipo de la propuesta «App probada» y sus detalles. El arranque es una capa propia (`Arranque.js`) que
+empieza con el mismo logo y en el mismo sitio que el del sistema: este se quita cuando la capa ya está pintada, así no hay
+corte. Todo va con un solo reloj (`t`, en segundos) en el hilo de la interfaz. Con «menos movimiento» acaba al momento.
+
+`base/escena.js` es un buzón sin estado: quien quiere el vuelo, la fiesta o la mascota lo pide y `<Escena/>` (una, en
+`App.js`) lo pinta. En iOS va en `FullWindowOverlay`, porque la carta abierta es una ventana aparte. Una fiesta espera a que
+acabe el vuelo.
+
+La mascota son tres animaciones webp sacadas de `js/mascota-modelo.js` (15 fotos por segundo, fondo transparente): llevar el
+modelo 3D a la app costaría un motor entero para dos momentos.
+
+`checkAchievements` se comparte con la web: `showAchievementModal` pregunta si hay página y, si no, importa
+`celebrar-momento.js`, que Metro cambia por `puentes/celebrar.js`.
+
 ## Tanda 1667 — APK nativa 7: Creadores ya no se cierra, los filtros se deslizan y ¿Qué carta es? entera
 
 **El cierre de Creadores.** `persistQueryClient` guarda las respuestas 14 días con un `buster` que era `'1'` desde el primer

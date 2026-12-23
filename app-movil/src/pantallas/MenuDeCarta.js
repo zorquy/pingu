@@ -17,7 +17,7 @@ import { Toque } from '../piezas/Toque'
 import { Icono } from '../piezas/Icono'
 import { Carta, PROPORCION } from '../piezas/Carta'
 import { alPedirMenu } from '../piezas/abrir'
-import { usarAnadir, usarCambiarLinea, usarDeseos, usarLineas, usarQuiero } from '../datos/coleccion'
+import { usarAnadirVolando, usarCambiarLinea, usarDeseos, usarLineas, usarQuiero } from '../datos/coleccion'
 import { ESTADO_POR_DEFECTO } from '../../../js/cardmarket.js'
 import { nombreDeCarta } from '../../../js/catalogo-series.js'
 import { rutaDeCarta } from '../../../js/carta-ruta.js'
@@ -35,7 +35,7 @@ export function MenuDeCarta({ nav }) {
 function Menu({ carta, desde, nav, cerrar }) {
   const t = usarTema(); const s = useSafeAreaInsets(); const { width, height } = useWindowDimensions(); const yo = usarYo()
   const market = carta.market || 'WEST'
-  const { data: deseos } = usarDeseos(); const { data: lineas } = usarLineas(); const quiero = usarQuiero(); const anadir = usarAnadir(); const cambiar = usarCambiarLinea()
+  const { data: deseos } = usarDeseos(); const { data: lineas } = usarLineas(); const quiero = usarQuiero(); const anadir = usarAnadirVolando(); const cambiar = usarCambiarLinea()
   const [albumes, setAlbumes] = useState(false)
   const deseo = (deseos || []).find((d) => d.card_id === carta.id)
   const mia = (lineas || []).find((l) => l.card_id === carta.id && (l.market || 'WEST') === market)
@@ -46,7 +46,7 @@ function Menu({ carta, desde, nav, cerrar }) {
   const abre = () => fuera(() => nav.navigate('Carta', { id: carta.id, market, carta, desde }))
   const primera = () => { const a = variantesDeCarta(carta)[0]; return (typeof a === 'string' ? a : a?.id || a?.nuestro) || 'normal' }
   const O = [
-    ['plus', mia ? 'Añadir otra' : 'A mi colección', con(() => anadir.mutate({ carta, card_id: carta.id, idioma: idiomaGuardado(market), estado: ESTADO_POR_DEFECTO, variante: primera(), cantidad: 1 }))],
+    ['plus', mia ? 'Añadir otra' : 'A mi colección', () => (yo ? fuera(() => anadir({ carta, card_id: carta.id, idioma: idiomaGuardado(market), estado: ESTADO_POR_DEFECTO, variante: primera(), cantidad: 1 }, o)) : fuera(() => nav.navigate('Entrar')))],
     [deseo ? 'heartLleno' : 'heart', deseo ? 'Ya no la quiero' : 'La quiero', con(() => quiero.mutate({ carta, deseo })), deseo && '#f472b6'],
     mia && ['gift', mia.cambio > 0 ? 'Ya no la doy' : 'La doy para cambiar', con(() => { cambiar.mutate({ id: mia.id, cambio: mia.cambio > 0 ? 0 : 1 }); avisar(mia.cambio > 0 ? 'Ya no la das' : 'En lo que das') })],
     ['book', 'A un álbum', () => (yo ? setAlbumes(true) : fuera(() => nav.navigate('Entrar')))],

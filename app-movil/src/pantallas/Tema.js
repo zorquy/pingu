@@ -1,6 +1,6 @@
 // Un tema del foro: se lee como una conversación y se contesta abajo, con el teclado pegado.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { RefreshControl, TextInput, View } from 'react-native'
+import { TextInput, View } from 'react-native'
 import { FlashList } from '@shopify/flash-list'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller'
@@ -13,6 +13,7 @@ import { supabase } from '../base/supabase'
 import { lanzar } from '../base/datos'
 import { avisar } from '../base/avisar'
 import { textoPlano } from '../base/html'
+import { Tirar } from '../piezas/Tirar'
 import { Texto } from '../piezas/Texto'
 import { Toque, vibrar } from '../piezas/Toque'
 import { Icono } from '../piezas/Icono'
@@ -64,7 +65,7 @@ export default function Tema({ route, navigation }) {
   return (
     <Seccion value="Comunidad">
       <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" keyboardVerticalOffset={alto - s.bottom}>
-        <FlashList ref={lista} data={d?.mensajes || []} keyExtractor={(m) => m.id} contentContainerStyle={{ paddingBottom: 24 }} keyboardDismissMode="interactive" keyboardShouldPersistTaps="handled" refreshControl={<RefreshControl refreshing={false} onRefresh={q.refetch} tintColor={t.medio} />}
+        <FlashList ref={lista} data={d?.mensajes || []} keyExtractor={(m) => m.id} contentContainerStyle={{ paddingBottom: 24 }} keyboardDismissMode="interactive" keyboardShouldPersistTaps="handled" refreshControl={<Tirar onRefresh={q.refetch} />}
           ListHeaderComponent={<View style={{ paddingHorizontal: M, paddingBottom: 6 }}><Texto tipo="grande" estilo={{ fontSize: 24, lineHeight: 29 }}>{d?.tema?.title || route.params.titulo || ''}</Texto></View>}
           ListEmptyComponent={q.isPending ? <Siluetas n={4} alto={110} /> : null}
           renderItem={({ item: m, index }) => { const p = de(m.author_id), citado = m.reply_to_id && d.mensajes.find((x) => x.id === m.reply_to_id), G = d.gracias.filter((r) => r.post_id === m.id), mia = G.some((r) => r.user_id === yo); return (

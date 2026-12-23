@@ -855,3 +855,11 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
 - **Una carta occidental no ofrece japonés, coreano ni chino** (1667): `idiomasDe(market)`, en `piezas/Bandera.js`.
 - **`category` tiene dos escrituras**, «Pokemon» y «Pokémon» (1667): se filtra con `in`. Con una sola faltaban 3.356
   cartas en «¿Qué carta es?», toda la era Mega.
+- **Un nombre sin importar no lo dice el empaquetado: cierra la pantalla en el móvil** (1668: Logros usaba `Toque` sin
+  importarlo). `herramientas/app-sin-definir.mjs` (rama `pruebas`) lo busca en toda la app en dos segundos; la
+  `test-tanda-1668.mjs` lo pasa, y comprueba además que toda pantalla que se abre existe y que ningún botón está vacío.
+- **Lo que pasa por encima de todo se pide con `base/escena.js`** (1668) y lo pinta `<Escena/>`: `volar` (la carta que va a tu
+  colección), `celebrar` (logro, nivel, racha, expansión entera) y `conMascota` (al refrescar). Refrescar es `<Tirar>`, nunca
+  `RefreshControl` suelto. Los logros se miran con `mirarLogros(yo)`.
+- **Lo que la web hace al cargar una página, la app lo hace al abrirse** (1668, `datos/alEntrar.js`): el día de la racha y el
+  «en línea». Faltaba, y quien solo usara la app perdía la racha. Si `initNavbar` gana algo así, aquí también.

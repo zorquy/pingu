@@ -1,6 +1,6 @@
 // La ficha de otra persona (y la tuya): quién es y tres partes, sin más.
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Linking, RefreshControl, ScrollView, Share, View, useWindowDimensions } from 'react-native'
+import { Linking, ScrollView, Share, View, useWindowDimensions } from 'react-native'
 import { Image } from 'expo-image'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigation } from '@react-navigation/native'
@@ -12,6 +12,7 @@ import { supabase } from '../base/supabase'
 import { lanzar } from '../base/datos'
 import { avisar } from '../base/avisar'
 import { WEB } from '../base/arranque'
+import { Tirar } from '../piezas/Tirar'
 import { Deslizable } from '../piezas/Deslizable'
 import { Texto } from '../piezas/Texto'
 import { Toque, vibrar } from '../piezas/Toque'
@@ -51,7 +52,7 @@ export default function Persona({ route, navigation }) {
   if (q.data === null) return <View style={{ flex: 1, paddingTop: s.top + 40 }}><Vacio icono="user" titulo="Esta cuenta ya no está" boton="Volver" onPress={navigation.goBack} /></View>
   const redes = REDES.filter(([k]) => p?.[k])
   const pestanias = <PestanasArriba elegida={ver} alElegir={setVer} opciones={[{ id: 'cambios', texto: 'Colección', icono: 'cards' }, { id: 'aprende', texto: 'Aprender', icono: 'bookOpen' }, { id: 'juega', texto: 'Jugar', icono: 'trophy' }, { id: 'comunidad', texto: 'Comunidad', icono: 'messageSquare' }]} />
-  return <Seccion value="Comunidad"><View style={{ flex: 1, backgroundColor: t.fondo }}><ScrollView scrollEventThrottle={16} onScroll={(e) => { const si = e.nativeEvent.contentOffset.y > tope.current - s.top - 56; if (si !== pegada) setPegada(si) }} contentContainerStyle={{ paddingBottom: s.bottom + 50 }} refreshControl={<RefreshControl refreshing={false} onRefresh={q.refetch} tintColor={t.medio} progressViewOffset={s.top} />}>
+  return <Seccion value="Comunidad"><View style={{ flex: 1, backgroundColor: t.fondo }}><ScrollView scrollEventThrottle={16} onScroll={(e) => { const si = e.nativeEvent.contentOffset.y > tope.current - s.top - 56; if (si !== pegada) setPegada(si) }} contentContainerStyle={{ paddingBottom: s.bottom + 50 }} refreshControl={<Tirar onRefresh={q.refetch} progressViewOffset={s.top} />}>
     <View onLayout={(e) => { tope.current = e.nativeEvent.layout.height }} style={{ paddingBottom: 10 }}>
       <CabezaDePersona p={p} arriba={s.top} />
       {redes.length > 0 && <View style={{ flexDirection: 'row', paddingHorizontal: M - 10 }}>{redes.map(([k, i, u]) => <Toque key={k} accessibilityLabel={i} onPress={() => Linking.openURL(/^https/.test(p[k]) ? p[k] : u(p[k].replace(/^@/, '')))} estilo={{ width: 46, height: 44, alignItems: 'center', justifyContent: 'center' }}><Icono nombre={i} tamano={23} color="medio" /></Toque>)}</View>}

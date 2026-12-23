@@ -1,40 +1,46 @@
 // Una expansión: su logo y su color, lo que llevas y todas sus cartas. La lista solo crea las que
 // se ven, así que una de 300 va igual de suelta que una de 20.
-import { useLayoutEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { View, useWindowDimensions } from 'react-native'
 import { FlashList } from '@shopify/flash-list'
 import { Image } from 'expo-image'
-import { BotonDeCabecera } from '../navegacion'
-import { M, Seccion, usarTema } from '../base/tema'
-import { Deslizable } from '../piezas/Deslizable'
+import { M, Seccion, usarAcento, usarTema } from '../base/tema'
 import { Texto } from '../piezas/Texto'
 import { Fallo, Ficha, Silueta, Vacio } from '../piezas/base'
 import { CartaConPrecio } from './Coleccion'
 import { Vecinas } from '../piezas/abrir'
-import { logosDe, nombreSet, usarCartasDeSet, usarCuantas, usarSets } from '../datos/coleccion'
-import { rarezaDeCarta } from '../../../js/rarezas-nombres.js'
-import { Hoja } from '../piezas/Hoja'
+import { logosDe, nombreSet, usarCartasDeSet, usarCuantas, usarLineas, usarSets } from '../datos/coleccion'
+import { FiltrosDeCartas, cuantosPuestos, filtrar } from '../piezas/FiltrosDeCartas'
+import { Icono } from '../piezas/Icono'
+import { Toque } from '../piezas/Toque'
+import { useQuery } from '@tanstack/react-query'
+import { preciosGuardados } from '../../../js/mi-coleccion/datos.js'
+import { precioRealDe } from '../datos/precio'
 import { usarYo } from '../base/sesion'
+import { celebrar } from '../base/escena'
 
 export default function Expansion({ route, navigation }) {
   const { id, market = 'WEST' } = route.params
-  const t = usarTema()
+  const t = usarTema(); const a = usarAcento('Colección')
   const yo = usarYo()
   const { width } = useWindowDimensions()
   const { sets } = usarSets(market)
   const set = sets.find((s) => s.id === id) || route.params.set
   const q = usarCartasDeSet(id, market)
   const mias = usarCuantas()
-  const [ver, setVer] = useState('todas')
-  const [rareza, setRareza] = useState(null)
-  const [hoja, setHoja] = useState(false)
+  const [f, setF] = useState({}); const [hoja, setHoja] = useState(false)
   const [i, setI] = useState(0)
-  useLayoutEffect(() => { navigation.setOptions({ title: set ? nombreSet(set) : '', headerRight: () => <BotonDeCabecera icono="layers" nombre="Filtrar por rareza" onPress={() => setHoja(true)} punto={Boolean(rareza)} /> }) }, [set, rareza])
+  useLayoutEffect(() => { navigation.setOptions({ title: set ? nombreSet(set) : '', headerRight: () => <Toque accessibilityLabel="Filtros" vibra="toque" onPress={() => setHoja(true)} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 7, height: 40, paddingHorizontal: 14, borderRadius: 20, backgroundColor: cuantosPuestos(f) ? a.color : t.caja }}><Icono nombre="sliders" tamano={18} color={cuantosPuestos(f) ? a.tinta : 'texto'} /><Texto tipo="chico" color={cuantosPuestos(f) ? a.tinta : 'texto'} estilo={{ fontFamily: 'Inter_600SemiBold' }}>{cuantosPuestos(f) || 'Filtros'}</Texto></Toque> }) }, [set, f, t])
   const cartas = q.data || []
   const tengo = (c) => mias.get(`${c.id}|${c.market || market}`) || 0
   const n = useMemo(() => cartas.filter(tengo).length, [cartas, mias])
-  const rarezas = useMemo(() => { const m = new Map(); for (const c of cartas) { const r = rarezaDeCarta(c) || 'Sin rareza'; m.set(r, (m.get(r) || 0) + 1) } return [...m] }, [cartas])
-  const L = useMemo(() => cartas.filter((c) => (ver === 'todas' || (ver === 'tengo') === Boolean(tengo(c))) && (!rareza || (rarezaDeCarta(c) || 'Sin rareza') === rareza)), [cartas, ver, mias, rareza])
+  // La que faltaba: solo se celebra si se ve llegar, no al abrir una que ya tenías entera.
+  const { data: lineas } = usarLineas(); const antes = useRef(null)
+  useEffect(() => { if (!lineas || !cartas.length) return; if (antes.current != null && antes.current < cartas.length && n === cartas.length) celebrar({ arriba: 'Expansión completa', titulo: '¡La tienes entera!', texto: `${n} de ${n} cartas`, logo: set && logosDe(set)[0], color: '#e4b44a' }, 1300); antes.current = n }, [n, lineas, cartas.length])
+  const P = useQuery({ queryKey: ['precios-set', id, market, cartas.length], enabled: cartas.length > 0, staleTime: 36e5, queryFn: () => preciosGuardados(cartas.map((c) => c.id)) }).data
+  const precios = useMemo(() => new Map(P ? cartas.map((c) => [c.id, precioRealDe(P, c) || 0]) : []), [P, cartas])
+  const L = useMemo(() => filtrar(cartas, f, tengo, precios), [cartas, f, mias, precios]); const puestos = cuantosPuestos(f)
+  const ver = f.ver || 'todas'
   const col = width > 600 ? 6 : 3, w = (width - M * 2 - 10 * (col - 1)) / col
   const logo = set && logosDe(set)[i]
   const total = cartas.length || set?.card_count_total || 0
@@ -42,7 +48,7 @@ export default function Expansion({ route, navigation }) {
     <View style={{ paddingHorizontal: M, paddingBottom: 14, gap: 14 }}>
       {logo && <Image source={logo} style={{ height: 92, width: '78%', alignSelf: 'center' }} contentFit="contain" cachePolicy="memory-disk" onError={() => setI(i + 1)} />}
       {yo && total > 0 && <View style={{ gap: 7 }}><View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Texto tipo="fuerte">{n} de {total}</Texto><Texto tipo="fuerte" color="bien">{Math.round((n / total) * 100)} %</Texto></View><View style={{ height: 8, borderRadius: 4, backgroundColor: t.caja, overflow: 'hidden' }}><View style={{ width: `${(n / total) * 100}%`, height: 8, borderRadius: 4, backgroundColor: t.bien }} /></View></View>}
-      {yo && <Deslizable contentContainerStyle={{ gap: 8 }}><Ficha texto="Todas" puesta={ver === 'todas'} onPress={() => setVer('todas')} /><Ficha texto="Tengo" n={n} puesta={ver === 'tengo'} onPress={() => setVer('tengo')} /><Ficha texto="Me faltan" n={total - n} puesta={ver === 'faltan'} onPress={() => setVer('faltan')} /></Deslizable>}
+      {puestos > 0 && <Texto tipo="chico" color="medio">{L.length} {L.length === 1 ? 'carta' : 'cartas'} con estos filtros</Texto>}
     </View>
   )
   if (q.isError && !cartas.length) return <Fallo reintentar={q.refetch} />
@@ -51,7 +57,7 @@ export default function Expansion({ route, navigation }) {
       <Vecinas L={L}><FlashList data={L} numColumns={col} keyExtractor={(c) => `${c.id}|${c.market}`} ListHeaderComponent={cabeza} contentContainerStyle={{ paddingTop: 8, paddingBottom: 60 }} showsVerticalScrollIndicator={false} drawDistance={500}
         ListEmptyComponent={q.isPending ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingHorizontal: M }}>{Array.from({ length: 12 }, (_, k) => <Silueta key={k} ancho={w} alto={w * 1.4} radio={7} />)}</View> : <Vacio icono="cards" titulo={ver === 'faltan' ? '¡La tienes entera!' : 'Ninguna así'} texto={ver === 'tengo' ? 'Aún no tienes cartas de esta expansión.' : ''} />}
         renderItem={({ item: c, index }) => <View style={{ paddingLeft: M - ((index % col) * (2 * M - 10)) / col, paddingBottom: 14 }}><CartaConPrecio carta={c} ancho={w} n={tengo(c)} apagada={Boolean(yo) && ver === 'todas' && !tengo(c)} debajo={c.local_id} /></View>} /></Vecinas>
-      <Hoja abierta={hoja} alCerrar={() => setHoja(false)} titulo="Rareza"><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: M }}><Ficha texto="Todas" puesta={!rareza} onPress={() => { setRareza(null); setHoja(false) }} />{rarezas.map(([r, k]) => <Ficha key={r} texto={r} n={k} puesta={rareza === r} onPress={() => { setRareza(r); setHoja(false) }} />)}</View></Hoja>
+      <FiltrosDeCartas abierta={hoja} cerrar={() => setHoja(false)} cartas={cartas} f={f} poner={setF} precios={precios} cuantas={L.length} conVer={yo ? [['todas', 'Todas', total], ['tengo', 'Las tengo', n], ['faltan', 'Me faltan', total - n]] : []} />
     </Seccion>
   )
 }

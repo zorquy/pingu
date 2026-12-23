@@ -1,12 +1,13 @@
 // Colección: el Panel (lo que vale), las Cartas por expansiones, los Cambios y las Tiendas.
 import { memo, useMemo, useState } from 'react'
-import { RefreshControl, ScrollView, View, useWindowDimensions } from 'react-native'
+import { ScrollView, View, useWindowDimensions } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
 import { useQuery } from '@tanstack/react-query'
 import { SeccionDePartes, usarParte } from '../navegacion'
 import { M, usarAcento, usarTema } from '../base/tema'
 import { usarSesion, usarYo } from '../base/sesion'
 import { avisar } from '../base/avisar'
+import { Tirar } from '../piezas/Tirar'
 import { Deslizable } from '../piezas/Deslizable'
 import { Texto } from '../piezas/Texto'
 import { Toque } from '../piezas/Toque'
@@ -64,7 +65,7 @@ function Panel() {
   if (!yo) return <SinCuenta titulo="Tu colección, aquí" texto="Entra con tu cuenta de PokeDoc y verás lo que valen tus cartas." />
   if (v.vacia) return <Vacio icono="cards" titulo="Aún no tienes cartas" texto="Pásalas por la cámara y verás lo que valen." boton="Escanear cartas" onPress={() => nav.navigate('Escaner')} />
   return (
-    <View style={{ flex: 1 }}><ScrollView {...p} contentContainerStyle={{ paddingBottom: p.abajo }} refreshControl={<RefreshControl refreshing={false} onRefresh={v.refetch} tintColor={t.medio} />}>
+    <View style={{ flex: 1 }}><ScrollView {...p} contentContainerStyle={{ paddingBottom: p.abajo }} refreshControl={<Tirar onRefresh={v.refetch} />}>
       <View style={{ paddingHorizontal: M, paddingTop: 6 }}>
         <Texto tipo="chico" color="medio">{leido ? fecha(leido.dia) : 'Lo que vale tu colección'}</Texto>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>{v.total == null ? <Silueta alto={46} ancho={210} radio={10} /> : <Texto tipo="cifra" adjustsFontSizeToFit numberOfLines={1}>{oculto ? '••••• €' : euros(leido?.valor ?? v.total)}</Texto>}<Toque accessibilityLabel={oculto ? 'Enseñar lo que vale' : 'Ocultar lo que vale'} vibra="toque" onPress={ocultar} estilo={{ width: 46, height: 46, alignItems: 'center', justifyContent: 'center' }}><Icono nombre={oculto ? 'eyeOff' : 'eye'} tamano={24} color="medio" /></Toque></View>

@@ -10,6 +10,7 @@ config.resolver.nodeModulesPaths = [path.resolve(__dirname, 'node_modules')]
 const PUENTES = {
   [path.join(web, 'supabase.js')]: aqui('base/supabase.js'),
   [path.join(web, 'app.js')]: aqui('puentes/app.js'),
+  [path.join(web, 'celebrar-momento.js')]: aqui('puentes/celebrar.js'),
   ...Object.fromEntries(['toast.js', 'hoja.js', 'error-log.js', 'notifications.js'].map((f) => [path.join(web, f), aqui('puentes/nada.js')])),
 }
 // Al mirarla en el ordenador (expo web), lo que solo existe en el móvil.

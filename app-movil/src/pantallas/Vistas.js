@@ -1,7 +1,7 @@
 // Lo que se abre desde el Panel y la Pokédex: movimientos, estadísticas, colores, ilustradores,
 // un Pokémon, el modo evento, sacar y meter la colección. Las cuentas son las de la web.
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { RefreshControl, ScrollView, Switch, TextInput, View, useWindowDimensions } from 'react-native'
+import { ScrollView, Switch, TextInput, View, useWindowDimensions } from 'react-native'
 import { FlashList } from '@shopify/flash-list'
 import { LinearGradient } from 'expo-linear-gradient'
 import { Image } from 'expo-image'
@@ -12,6 +12,7 @@ import { usarSesion, usarYo } from '../base/sesion'
 import { supabase } from '../base/supabase'
 import { lanzar } from '../base/datos'
 import { avisar } from '../base/avisar'
+import { Tirar } from '../piezas/Tirar'
 import { cortar, hacerPdf } from '../piezas/pdf'
 import { Texto } from '../piezas/Texto'
 import { Toque, vibrar } from '../piezas/Toque'
@@ -20,6 +21,8 @@ import { Carta } from '../piezas/Carta'
 import { Bandera } from '../piezas/Bandera'
 import { Pokemon } from '../piezas/Pokemon'
 import { PestanasArriba } from '../piezas/PestanasArriba'
+import { FiltrosDeCartas, cuantosPuestos, filtrar } from '../piezas/FiltrosDeCartas'
+import { Trio } from '../piezas/Trio'
 import { Desplegable, FilaDeFiltros } from '../piezas/Desplegable'
 import { Boton, Fallo, Ficha, Siluetas, Vacio, nombreDe } from '../piezas/base'
 import { anchoDe, num } from '../piezas/bloques'
@@ -67,7 +70,7 @@ export function Movimientos({ navigation }) {
   const T = q.data || []
   const L = T.filter((m) => !ver || (ver === 'suben') === (m.cambio > 0)).sort((a, b) => (orden === 'pct' ? Math.abs(b.pct) - Math.abs(a.pct) : Math.abs(b.cambio) - Math.abs(a.cambio)))
   const suma = T.reduce((n, m) => n + m.cambio, 0)
-  return <Seccion value="Colección"><Marco d={d} icono="trendingUp"><FlashList data={L} keyExtractor={(m, i) => `${m.carta.id}${m.idioma}${i}`} contentContainerStyle={{ paddingBottom: 60 }} refreshControl={<RefreshControl refreshing={false} onRefresh={q.refetch} tintColor={t.medio} />}
+  return <Seccion value="Colección"><Marco d={d} icono="trendingUp"><FlashList data={L} keyExtractor={(m, i) => `${m.carta.id}${m.idioma}${i}`} contentContainerStyle={{ paddingBottom: 60 }} refreshControl={<Tirar onRefresh={q.refetch} />}
     ListHeaderComponent={<><View style={{ flexDirection: 'row', gap: 12, paddingHorizontal: M }}>{[['suben', '▲', T.filter((m) => m.cambio > 0).length, t.bien, 'suben'], ['bajan', '▼', T.filter((m) => m.cambio < 0).length, t.mal, 'bajan']].map(([k, s, n, c, x]) => <Toque key={k} vibra="toque" onPress={() => setVer(ver === k ? '' : k)} estilo={{ flex: 1, padding: 16, borderRadius: 24, backgroundColor: `${c}22`, borderWidth: 2, borderColor: ver === k ? c : 'transparent' }}><Texto tipo="grande" color={c}>{s} {n}</Texto><Texto tipo="chico" color="medio">{x}</Texto></Toque>)}</View><Texto color="medio" estilo={{ paddingHorizontal: M, paddingTop: 12 }}>En total, {suma >= 0 ? '+' : '−'}{euros(Math.abs(suma))}</Texto><FilaDeFiltros><Desplegable titulo="Cuándo" neutra opciones={RANGOS} elegida={dias} alElegir={setDias} /><Desplegable titulo="Ordenar" opciones={[{ id: 'pct', texto: 'Por porcentaje', icono: 'trendingUp' }, { id: 'eur', texto: 'Por euros', icono: 'coins' }]} elegida={orden} alElegir={setOrden} /></FilaDeFiltros></>}
     ListEmptyComponent={q.isPending ? <Siluetas n={5} alto={90} /> : <Vacio icono="trendingUp" titulo="Todo quieto" texto="Ninguna de tus cartas se ha movido." />}
     renderItem={({ item: m }) => { const c = m.cambio > 0 ? t.bien : t.mal; return <Toque hunde={0.985} onPress={() => navigation.navigate('Carta', { id: m.carta.id, market: m.carta.market, carta: m.carta })} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginHorizontal: M, paddingVertical: 10, borderBottomWidth: 1, borderColor: t.raya }}><Carta carta={m.carta} ancho={54} /><View style={{ flex: 1, gap: 4 }}><Texto tipo="fuerte" numberOfLines={1}>{nombreDeCarta(m.carta)}</Texto><View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}><Bandera idioma={m.idioma} ancho={20} /><Texto tipo="chico" color="medio">{euros(m.antes)} → {euros(m.ahora)}</Texto></View></View><View style={{ alignItems: 'flex-end' }}><Texto tipo="titulo" color={c}>{m.cambio > 0 ? '▲' : '▼'} {Math.round(Math.abs(m.pct || 0))} %</Texto><Texto tipo="nota" color="medio">{m.cambio > 0 ? '+' : '−'}{euros(Math.abs(m.cambio))}</Texto></View></Toque> }} /></Marco></Seccion>
@@ -124,16 +127,17 @@ const Progreso = ({ n, total }) => { const t = usarTema(); const a = usarAcento(
 const ORDEN_ESPECIE = [{ id: 'nuevas', texto: 'Las más nuevas', icono: 'clock' }, { id: 'viejas', texto: 'Las primeras', icono: 'sprout' }, { id: 'caras', texto: 'Las más caras', icono: 'trendingUp' }]
 export function Especie({ route, navigation }) {
   const { dex } = route.params; const t = usarTema(); const { width } = useWindowDimensions(); const w = anchoDe(width, 3); const mias = usarCuantas(); const nombre = POKEMON_POR_DEX[dex - 1]
-  const [mercado, setMercado] = useState('WEST'); const [ver, setVer] = useState('todas'); const [orden, setOrden] = useState('nuevas'); titulo(navigation, '')
+  const [mercado, setMercado] = useState('WEST'); const [ver, setVer] = useState('todas'); const [f, setF] = useState({ orden: 'nuevas' }); const [hoja, setHoja] = useState(false); titulo(navigation, '')
   const q = useQuery({ queryKey: ['especie', dex, mercado], staleTime: 864e5, queryFn: () => D.cartasDeEspecie(dex, 500, mercado) })
   const P = useQuery({ queryKey: ['precios-especie', dex, mercado, q.data?.length], enabled: Boolean(q.data?.length), queryFn: () => D.preciosGuardados(q.data.map((c) => c.id)) }).data
   const { sets } = usarSets(mercado); const dia = useMemo(() => new Map(sets.map((s) => [s.id, s.release_date || ''])), [sets])
   const tengo = (c) => mias.get(D.claveDeCarta(c.id, c.market)) || 0
   const T = q.data || [], n = T.filter(tengo).length
-  const L = useMemo(() => T.filter((c) => ver === 'todas' || (ver === 'tengo') === Boolean(tengo(c))).sort((a, b) => orden === 'caras' ? (precioRealDe(P, b) || 0) - (precioRealDe(P, a) || 0) : (orden === 'nuevas' ? -1 : 1) * String(dia.get(a.set_id) || '').localeCompare(String(dia.get(b.set_id) || ''))), [q.data, ver, orden, P, dia, mias])
+  const precios = useMemo(() => new Map(P ? T.map((c) => [c.id, precioRealDe(P, c) || 0]) : []), [P, q.data])
+  const L = useMemo(() => { const x = filtrar(T, { ...f, ver }, tengo, precios); return f.orden === 'nuevas' ? x.sort((a, b) => String(dia.get(b.set_id) || '').localeCompare(String(dia.get(a.set_id) || ''))) : x }, [q.data, ver, f, precios, dia, mias])
   return <Seccion value="Colección"><Vecinas L={L}><FlashList data={L} numColumns={3} keyExtractor={(c) => c.id} contentContainerStyle={{ paddingLeft: M, paddingRight: M - 10, paddingBottom: 50 }}
-    ListHeaderComponent={<View style={{ marginLeft: -M, marginRight: -(M - 10) }}><View style={{ alignItems: 'center' }}><Pokemon dex={dex} tamano={190} /><Texto tipo="grande">{nombre}</Texto><Texto color="medio">N.º {dex}</Texto></View><View style={{ paddingHorizontal: M, paddingTop: 14, marginRight: -10 }}><Progreso n={n} total={T.length} /></View><FilaDeFiltros estilo={{ paddingTop: 0 }}><Desplegable titulo="Catálogo" neutra opciones={CATALOGOS} elegida={mercado} alElegir={setMercado} /><Desplegable titulo="Ordenar" opciones={ORDEN_ESPECIE} elegida={orden} alElegir={setOrden} />{[['tengo', 'Las tengo', 'check'], ['faltan', 'Me faltan', 'search']].map(([k, x, i]) => <Ficha key={k} texto={x} icono={i} puesta={ver === k} onPress={() => setVer(ver === k ? 'todas' : k)} />)}</FilaDeFiltros></View>}
-    ListEmptyComponent={q.isError ? <Fallo reintentar={q.refetch} /> : q.isPending ? <Siluetas n={4} alto={140} /> : <Vacio icono="cards" titulo="Ninguna así" />} renderItem={({ item: c }) => <View style={{ paddingRight: 10, paddingBottom: 14 }}><CartaConPrecio carta={c} ancho={w} n={tengo(c)} apagada={!tengo(c)} precio={precioRealDe(P, c)} /></View>} /></Vecinas></Seccion>
+    ListHeaderComponent={<View style={{ marginLeft: -M, marginRight: -(M - 10) }}><View style={{ alignItems: 'center' }}><Pokemon dex={dex} tamano={190} /><Texto tipo="grande">{nombre}</Texto><Texto color="medio">N.º {dex}</Texto></View><View style={{ paddingHorizontal: M, paddingTop: 14, marginRight: -10 }}><Progreso n={n} total={T.length} /></View><View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: M, paddingBottom: 14, marginTop: 4 }}><Desplegable titulo="Catálogo" neutra soloIcono opciones={CATALOGOS} elegida={mercado} alElegir={setMercado} /><Trio estilo={{ flex: 1 }} opciones={[['todas', 'Todas'], ['tengo', 'Tengo'], ['faltan', 'Faltan']]} elegida={ver} alElegir={setVer} /><Toque accessibilityLabel="Filtros" vibra="toque" onPress={() => setHoja(true)} estilo={{ width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: cuantosPuestos(f) ? '#e4b44a' : t.caja }}><Icono nombre="sliders" tamano={20} color={cuantosPuestos(f) ? '#1a1204' : 'texto'} /></Toque></View><FiltrosDeCartas abierta={hoja} cerrar={() => setHoja(false)} cartas={T} f={f} poner={setF} precios={precios} cuantas={L.length} /></View>}
+    ListEmptyComponent={q.isError ? <Fallo reintentar={q.refetch} /> : q.isPending ? <Siluetas n={4} alto={140} /> : <Vacio icono="cards" titulo="Ninguna así" />} renderItem={({ item: c }) => <View style={{ paddingRight: 10, paddingBottom: 14 }}><CartaConPrecio carta={c} ancho={w} n={tengo(c)} apagada={!tengo(c)} /></View>} /></Vecinas></Seccion>
 }
 // ── Modo evento: lo que buscas y lo que das, a mano, con lo que vas gastando ──
 export function ModoEvento({ navigation }) {

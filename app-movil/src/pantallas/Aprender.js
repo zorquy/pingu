@@ -1,12 +1,13 @@
 // Aprender: las guías por temas, los cursos, los retos del día y el glosario.
 import { memo, useEffect, useLayoutEffect, useMemo, useState } from 'react'
-import { RefreshControl, ScrollView, View, useWindowDimensions } from 'react-native'
+import { ScrollView, View, useWindowDimensions } from 'react-native'
 import { FlashList } from '@shopify/flash-list'
 import { Image } from 'expo-image'
 import { LinearGradient } from 'expo-linear-gradient'
 import { useNavigation } from '@react-navigation/native'
 import { useQuery } from '@tanstack/react-query'
 import { SeccionDePartes, usarParte } from '../navegacion'
+import { Tirar } from '../piezas/Tirar'
 import { Desplegable, FilaDeFiltros } from '../piezas/Desplegable'
 import { M, Seccion, usarAcento, usarTema } from '../base/tema'
 import { usarYo } from '../base/sesion'
@@ -62,7 +63,7 @@ function Guias() {
   const nota = (g) => { const x = notas?.get(g.id); return x ? x[0] / x[1] + Math.min(x[1], 20) / 100 : 0 }
   const g0 = guias[0]
   const resto = useMemo(() => { const L = guias.slice(1); return orden === 'nuevas' ? L : [...L].sort((a, b) => orden === 'nota' ? nota(b) - nota(a) : orden === 'leidas' ? (b.view_count || 0) - (a.view_count || 0) : (a.estimated_mins || 99) - (b.estimated_mins || 99)) }, [guias, orden, notas])
-  return <FlashList {...p} data={resto.slice(0, 60)} keyExtractor={(x) => x.id} contentContainerStyle={{ paddingBottom: p.abajo }} refreshControl={<RefreshControl refreshing={false} onRefresh={q.refetch} tintColor={t.medio} />}
+  return <FlashList {...p} data={resto.slice(0, 60)} keyExtractor={(x) => x.id} contentContainerStyle={{ paddingBottom: p.abajo }} refreshControl={<Tirar onRefresh={q.refetch} />}
     ListHeaderComponent={g0 ? <><Temas temas={temas} cuantas={(c) => { const n = guias.filter((g) => g.category_id === c.id).length; return `${n} ${n === 1 ? 'guía' : 'guías'}` }} alElegir={(c) => nav.navigate('TemaDeGuias', { tema: c })} /><Tramo titulo="Recién publicada" /><Toque hunde={0.985} onPress={() => nav.navigate('Guia', { slug: g0.slug, previa: g0 })} estilo={{ marginHorizontal: M, height: (width - 2 * M) * 0.6, borderRadius: 24, overflow: 'hidden', backgroundColor: COLOR_TEMA[de.get(g0.category_id)?.slug] || t.caja, justifyContent: 'flex-end' }}>{g0.cover_image && <Image source={g0.cover_image} style={{ position: 'absolute', inset: 0 }} contentFit="cover" cachePolicy="memory-disk" />}<LinearGradient colors={['transparent', 'rgba(6,14,22,.9)']} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '75%' }} /><View style={{ padding: 16 }}><Texto tipo="titulo" color="#fff" numberOfLines={3}>{g0.title}</Texto></View></Toque><Tramo titulo="Últimas guías" estilo={{ marginBottom: 2 }} /><FilaDeFiltros estilo={{ paddingTop: 22 }}><Desplegable titulo="Ordenar las guías" neutra opciones={[{ id: 'nuevas', texto: 'Más recientes', icono: 'clock' }, { id: 'nota', texto: 'Mejor valoradas', icono: 'star' }, { id: 'leidas', texto: 'Más leídas', icono: 'eye' }, { id: 'cortas', texto: 'Más cortas', icono: 'zap' }]} elegida={orden} alElegir={setOrden} /></FilaDeFiltros></> : null}
     ListEmptyComponent={q.isError ? <Fallo reintentar={q.refetch} /> : q.isPending ? <Siluetas n={5} alto={110} /> : null}
     renderItem={({ item: g }) => <FilaDeGuia g={g} tema={de.get(g.category_id)} leida={Boolean(prog[g.id]?.read_at)} />} />
@@ -92,7 +93,7 @@ function Cursos() {
   const C = guias.filter(esCurso)
   const hechos = C.filter((g) => pr?.m[g.id]).length
   const sigue = C.find((g) => pr?.p[g.id]?.status === 'started') || C.find((g) => !pr?.m[g.id])
-  return <ScrollView {...p} contentContainerStyle={{ paddingBottom: p.abajo }} refreshControl={<RefreshControl refreshing={false} onRefresh={q.refetch} tintColor={t.medio} />}>{q.isPending ? <Siluetas n={5} alto={110} /> : q.isError ? <Fallo reintentar={q.refetch} /> : <>
+  return <ScrollView {...p} contentContainerStyle={{ paddingBottom: p.abajo }} refreshControl={<Tirar onRefresh={q.refetch} />}>{q.isPending ? <Siluetas n={5} alto={110} /> : q.isError ? <Fallo reintentar={q.refetch} /> : <>
     {sigue && <Toque onPress={() => nav.navigate('Curso', { slug: sigue.slug })} estilo={{ marginHorizontal: M, marginBottom: 14, padding: 18, borderRadius: 24, gap: 12, backgroundColor: t.caja }}><Texto tipo="chico" color="medio">{hechos ? `${hechos} de ${C.length} hechos` : 'Aprende jugando, en cinco minutos'}</Texto><Texto tipo="titulo">{sigue.title}</Texto><Boton texto={pr?.p[sigue.id]?.status === 'started' ? 'Seguir' : 'Empezar'} icono="play" onPress={() => nav.navigate('Curso', { slug: sigue.slug })} /></Toque>}
     <Temas temas={temas.filter((c) => C.some((g) => g.category_id === c.id))} cuantas={(c) => { const L = C.filter((g) => g.category_id === c.id), h = L.filter((g) => pr?.m[g.id]).length; return h ? `${h} de ${L.length}` : `${L.length} ${L.length === 1 ? 'curso' : 'cursos'}` }} alElegir={(c) => nav.navigate('TemaDeGuias', { tema: c, cursos: true })} /></>}</ScrollView>
 }
@@ -107,7 +108,7 @@ function Retos() {
   const n = RETOS.filter((r) => hechos[r.juego]).length
   // Los que te quedan bajan mientras miras la lista: al tocar uno, ya está.
   useEffect(() => { const x = setTimeout(() => prepararRetos(RETOS.map((r) => r.juego).filter((j) => !hechos[j])), 500); return () => clearTimeout(x) }, [n])
-  return <ScrollView {...p} contentContainerStyle={{ paddingBottom: p.abajo }} refreshControl={<RefreshControl refreshing={false} onRefresh={releer} tintColor={t.medio} />}>
+  return <ScrollView {...p} contentContainerStyle={{ paddingBottom: p.abajo }} refreshControl={<Tirar onRefresh={releer} />}>
     <View style={{ marginHorizontal: M, marginBottom: 14, padding: 18, borderRadius: 24, backgroundColor: t.caja, gap: 12 }}><View style={{ flexDirection: 'row', alignItems: 'center' }}><Texto tipo="titulo" estilo={{ flex: 1 }}>{n === 6 ? '¡Los seis de hoy!' : n ? `Te quedan ${6 - n}` : 'Seis retos para hoy'}</Texto>{racha > 0 && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><Icono nombre="flame" tamano={20} color="ambar" /><Texto tipo="fuerte" color="ambar">{racha}</Texto></View>}</View><View style={{ flexDirection: 'row', gap: 6 }}>{RETOS.map((r) => <View key={r.juego} style={{ flex: 1, height: 8, borderRadius: 4, backgroundColor: hechos[r.juego] ? COLOR_RETO[r.juego] : t.cajaAlta }} />)}</View></View>
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingHorizontal: M }}>{RETOS.map((r) => { const h = hechos[r.juego]; return <Toque key={r.juego} onPress={() => nav.navigate('Reto', { juego: r.juego, libre: h ? otraLibre() : undefined })} estilo={{ width: w, height: 148, borderRadius: 24, padding: 16, backgroundColor: COLOR_RETO[r.juego], opacity: 1 }}><View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Icono nombre={r.icono} tamano={34} color="#fff" />{h && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 34, paddingHorizontal: 11, borderRadius: 17, backgroundColor: 'rgba(8,16,24,.5)' }}><Icono nombre="refreshCw" tamano={16} color="#fff" /><Texto tipo="nota" color="#fff" estilo={{ fontFamily: 'Inter_600SemiBold' }}>Otra</Texto></View>}</View><View style={{ flex: 1 }} /><Texto tipo="fuerte" color="#fff" numberOfLines={2}>{r.titulo}</Texto><View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 3 }}>{h && <Icono nombre="checkCircle" tamano={15} color="#fff" />}<Texto tipo="nota" color="#ffffffd9">{h ? (h.xp ? `+${h.xp} XP` : 'Hecho') : r.chips[0]}</Texto></View></Toque> })}</View>
   </ScrollView>

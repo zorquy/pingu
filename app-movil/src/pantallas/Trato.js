@@ -1,6 +1,6 @@
 // Un cambio de principio a fin: la mesa donde se propone y el trato, con lo que toca ahora arriba.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Alert, RefreshControl, ScrollView, TextInput, View, useWindowDimensions } from 'react-native'
+import { Alert, ScrollView, TextInput, View, useWindowDimensions } from 'react-native'
 import * as Portapapeles from 'expo-clipboard'
 import { FlashList } from '@shopify/flash-list'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
@@ -14,6 +14,7 @@ import { LETRA, M, Seccion, usarAcento, usarTema } from '../base/tema'
 import { usarYo } from '../base/sesion'
 import { supabase } from '../base/supabase'
 import { avisar } from '../base/avisar'
+import { Tirar } from '../piezas/Tirar'
 import { Deslizable } from '../piezas/Deslizable'
 import { Texto } from '../piezas/Texto'
 import { Toque, vibrar } from '../piezas/Toque'
@@ -212,7 +213,7 @@ export default function Trato({ route, navigation }) {
   }
   if (puedeRecordar(o, yo)) B.push(['Darle un toque', 'bell', () => hacer('toque', {}, `Se lo hemos recordado a ${nombre}`), 1])
   const dirOtro = o.direcciones?.[otro], cobra = quienCobra(o), cobroOtro = cobra === otro && o.cobros?.[otro], seg = seguimientoDe(o, otro)
-  return <Seccion value="Colección"><View style={{ flex: 1 }}><ScrollView contentContainerStyle={{ gap: 14, paddingBottom: B.length ? 150 : 50 }} refreshControl={<RefreshControl refreshing={false} onRefresh={q.refetch} tintColor={t.medio} />}>
+  return <Seccion value="Colección"><View style={{ flex: 1 }}><ScrollView contentContainerStyle={{ gap: 14, paddingBottom: B.length ? 150 : 50 }} refreshControl={<Tirar onRefresh={q.refetch} />}>
     <Toque hunde={0.985} onPress={() => navigation.navigate('Persona', { username: o.otro?.username, id: otro, perfil: o.otro })} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: M }}><Avatar perfil={o.otro} tamano={58} /><View style={{ flex: 1 }}><Texto tipo="chico" color="medio">{TITULO[tipo]}</Texto><Texto tipo="grande" numberOfLines={1}>{nombre}</Texto></View></Toque>
     {hecha ? <View style={{ marginHorizontal: M, height: 150, borderRadius: 28, overflow: 'hidden', justifyContent: 'center', padding: 20, backgroundColor: '#1a7f56' }}><Pokemon dex={25} tamano={170} estilo={{ position: 'absolute', right: -14, bottom: -24 }} /><Texto tipo="grande" color="#fff">{e.texto}</Texto><Texto color="#d5f3e4" estilo={{ maxWidth: '62%' }}>Las cartas ya están en su sitio</Texto></View>
       : e.frase ? <View style={{ marginHorizontal: M, padding: 18, borderRadius: 26, flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: e.tono === 'toca' ? `${a.color}2b` : t.caja }}><Icono nombre={e.tono === 'toca' ? 'zap' : 'clock'} tamano={28} color={e.tono === 'toca' ? a.color : 'medio'} /><View style={{ flex: 1, gap: 2 }}><Texto tipo="titulo">{e.corto || e.texto}</Texto>{fraseDe(e) !== `${e.corto || e.texto}.` && <Texto tipo="chico" color="medio">{fraseDe(e)}</Texto>}</View></View> : <View style={{ marginHorizontal: M, padding: 18, borderRadius: 26, backgroundColor: t.caja }}><Texto tipo="titulo">{e.texto}</Texto></View>}

@@ -11,6 +11,8 @@ import { anadirDeseo, borrarDeseo, deseosDe } from '../../../js/mi-coleccion/cam
 import { erasDeEstanteria } from '../../../js/mi-coleccion/estanteria.js'
 import { supabase } from '../base/supabase'
 import { avisar } from '../base/avisar'
+import { volar } from '../base/escena'
+import { mirarLogros } from '../base/logros'
 import { usarYo } from '../base/sesion'
 
 const HORA = 36e5
@@ -85,7 +87,7 @@ export function usarDeseos() {
 const reales = new Map() // de la fila que se pintó antes de guardarse, la suya de verdad
 const real = (id) => reales.get(id) || id
 const HACER = {
-  anadir: ['lineas', async ({ carta, _yo, _id, ...l }) => { const r = await D.anadir(_yo, l, carta.market || 'WEST'); if (r?.id) reales.set(_id, r.id); return r }],
+  anadir: ['lineas', async ({ carta, _yo, _id, _vuela, ...l }) => { const r = await D.anadir(_yo, l, carta.market || 'WEST'); if (r?.id) reales.set(_id, r.id); return r }],
   cambiar: ['lineas', ({ id, _yo, _id, ...c }) => (c.cantidad === 0 ? D.borrar(real(id)) : D.actualizar(real(id), c))],
   quiero: ['deseos', async ({ carta, deseo, idioma, _yo, _id }) => { if (deseo) return borrarDeseo(real(deseo.id)); const r = await anadirDeseo({ user_id: _yo, card_id: carta.id, idioma: idioma || null }); if (r?.id) reales.set(_id, r.id); return r }],
 }
@@ -104,6 +106,11 @@ function usarCambio(que, pintar, dicho) {
   return { ...m, mutate: (v, o) => m.mutate({ ...v, _yo: yo, _id: `nueva-${Date.now()}-${++cuenta}` }, o) }
 }
 export const usarAnadir = () => usarCambio('anadir',
-  (L, { carta, _yo, _id, ...l }, yo) => { const i = L.findIndex((x) => x.card_id === l.card_id && x.idioma === l.idioma && x.estado === l.estado && (x.variante || 'normal') === (l.variante || 'normal') && !x.gradeo); return i >= 0 ? L.map((x, n) => (n === i ? { ...x, cantidad: x.cantidad + l.cantidad } : x)) : [{ id: _id, user_id: yo, market: carta.market || 'WEST', created_at: new Date().toISOString(), ...l }, ...L] }, 'En tu colección')
+  (L, { carta, _yo, _id, _vuela, ...l }, yo) => { const i = L.findIndex((x) => x.card_id === l.card_id && x.idioma === l.idioma && x.estado === l.estado && (x.variante || 'normal') === (l.variante || 'normal') && !x.gradeo); return i >= 0 ? L.map((x, n) => (n === i ? { ...x, cantidad: x.cantidad + l.cantidad } : x)) : [{ id: _id, user_id: yo, market: carta.market || 'WEST', created_at: new Date().toISOString(), ...l }, ...L] }, (v) => (v._vuela ? null : 'En tu colección'))
+// Añadir viéndola volar: `desde` es dónde está la carta en la pantalla.
+export function usarAnadirVolando() {
+  const m = usarAnadir(); const { data } = usarLineas(); const yo = usarYo()
+  return (v, desde) => { const antes = (data || []).reduce((n, l) => n + (Number(l.cantidad) || 1), 0); m.mutate({ ...v, _vuela: true }); volar({ carta: v.carta, desde, antes, cuantas: v.cantidad || 1 }); mirarLogros(yo, { coleccion: { cartas: new Set([...(data || []).map((l) => l.card_id), v.card_id]).size } }) }
+}
 export const usarCambiarLinea = () => usarCambio('cambiar', (L, { id, _yo, _id, ...c }) => (c.cantidad === 0 ? L.filter((x) => x.id !== id) : L.map((x) => (x.id === id ? { ...x, ...c } : x))))
 export const usarQuiero = () => usarCambio('quiero', (L, { carta, deseo, _id }, yo) => (deseo ? L.filter((d) => d.id !== deseo.id) : [{ id: _id, user_id: yo, card_id: carta.id, created_at: new Date().toISOString() }, ...L]), ({ deseo }) => (deseo ? 'Quitada de Quiero' : 'En Quiero'))

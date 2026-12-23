@@ -4,6 +4,28 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-23 (905) — PINGU-Claude (1668 — Las pantallas nuevas de la app, el arranque con el logo y los detalles que faltaban)
+
+**Hecho (en la app)**: las pantallas nuevas que PINGU aprobó («dale con todo lo recomendado… menos en el arranque, me gusta
+más el C»). **Arranque**: el logo se endereza, su azul llena la pantalla y se escribe PokeDoc; segundo y medio, solo al
+abrirla de cero y se salta tocando. **Tu menú** baja desde arriba al tocar tu foto; mensajes y avisos, siempre en la cabecera.
+**Retos** sin bloques blancos y con los colores de la web. **Expansión** con todos los filtros. **Pokédex** en una fila.
+**La carta** con su botón de «la doy», el precio de cada idioma a la vista y su información. **Álbumes** con editor de la
+tapa y buscador. **Torneo**: Info primero y la ficha de cada jugador. **Meta**: un mazo por dentro, y «A mis mazos».
+**Novedades** con portadas. **Detalles de app**: la carta que añades da una vuelta y vuela a tu colección, el precio del reto
+sube contando, la mascota se asoma al refrescar y celebra logros, niveles y expansiones enteras.
+
+**Fallos encontrados**: Logros se cerraba al abrirla (faltaba una importación) y **la app no contaba el día de la racha** ni
+decía que estabas en línea. Hay una prueba que busca nombres sin importar en toda la app.
+
+**En la web**: `js/gamification.js`, una línea para que ganar un logro sin página no rompa; en la web no cambia nada.
+
+**Ficheros**: app-movil/ (nuevos `piezas/Arranque.js`, `Escena.js`, `Tirar.js`, `Trio.js`, `ListaVisual.js`, `Marcas.js`,
+`FiltrosDeCartas.js`, `base/escena.js`, `base/logros.js`, `datos/alEntrar.js`, `puentes/celebrar.js`,
+`pantallas/PanelTu.js`, `pantallas/MazoMeta.js`), js/gamification.js, normas/interfaz.md.
+
+**Pendiente**: 1669 (lo que falta de la web) y 1670 (la beta 1.0).
+
 ## 2026-12-23 (904) — PINGU-Claude (1667 — APK nativa 7: Creadores ya no se cierra, los filtros se deslizan y ¿Qué carta es? entera)
 
 **Hecho (en la app)**, lo que PINGU encontró roto en el APK 6. **Creadores se cerraba siempre** (y Gente al deslizar, que

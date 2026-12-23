@@ -8,11 +8,13 @@ import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } fr
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { M, Seccion, usarAcento, usarTema } from './base/tema'
 import { usarSesion } from './base/sesion'
+import { usarNoLeidos } from './datos/avisos'
 import { Icono } from './piezas/Icono'
 import { Texto } from './piezas/Texto'
 import { Toque, vibrar } from './piezas/Toque'
 import { Avatar } from './piezas/base'
 import { Guarda } from './piezas/Guarda'
+import { PanelTu } from './pantallas/PanelTu'
 
 export const ALTO_BARRA = 64
 export const ICONO_SECCION = { Inicio: 'home', Aprender: 'bookOpen', Colección: 'cards', Comunidad: 'messageSquare', Jugar: 'trophy' }
@@ -100,23 +102,27 @@ export function SeccionDePartes({ nombre, partes, inicial = 0, irA }) {
     </Seccion>
   )
 }
-export const BotonDeCabecera = ({ icono, nombre, onPress, punto }) => (
-  <Toque accessibilityLabel={nombre} onPress={onPress} hunde={0.88} estilo={{ width: 44, height: 48, alignItems: 'center', justifyContent: 'center' }}>
-    <Icono nombre={icono} tamano={24} />
+export const BotonDeCabecera = ({ icono, nombre, onPress, punto, n }) => (
+  <Toque accessibilityLabel={nombre} onPress={onPress} hunde={0.88} estilo={{ width: 42, height: 48, alignItems: 'center', justifyContent: 'center' }}>
+    <Icono nombre={icono} tamano={23} />
     {punto && <View style={{ position: 'absolute', top: 9, right: 7, width: 10, height: 10, borderRadius: 5, backgroundColor: '#e5484d' }} />}
+    {n > 0 && <View style={{ position: 'absolute', top: 5, right: 2, minWidth: 18, height: 18, paddingHorizontal: 5, borderRadius: 9, backgroundColor: '#e5484d', alignItems: 'center', justifyContent: 'center' }}><Texto tipo="nota" color="#fff" estilo={{ fontSize: 11, lineHeight: 14 }}>{n > 9 ? '9+' : n}</Texto></View>}
   </Toque>
 )
 function Cabecera({ titulo, botones: Botones }) {
   const nav = useNavigation()
-  const { perfil, sesion } = usarSesion()
+  const { perfil, sesion } = usarSesion(); const { mensajes, avisos } = usarNoLeidos(); const [tu, setTu] = useState(false)
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', height: 58, paddingLeft: M, paddingRight: 12 }}>
       <Texto tipo="grande" numberOfLines={1} accessibilityRole="header" estilo={{ flex: 1, fontSize: 26 }}>{typeof titulo === 'function' ? titulo({ perfil, sesion }) : titulo}</Texto>
       {Botones && <Botones />}
       <BotonDeCabecera icono="search" nombre="Buscar" onPress={() => nav.navigate('Buscar')} />
-      <Toque accessibilityLabel="Tú" hunde={0.9} onPress={() => nav.navigate(sesion ? 'Tu' : 'Entrar')} estilo={{ marginLeft: 6, padding: 2 }}>
+      {sesion && <BotonDeCabecera icono="mail" nombre="Mensajes" n={mensajes} onPress={() => nav.navigate('Mensajes')} />}
+      {sesion && <BotonDeCabecera icono="bell" nombre="Avisos" n={avisos} onPress={() => nav.navigate('Avisos')} />}
+      <Toque accessibilityLabel="Tú" hunde={0.9} onPress={() => { if (!sesion) return nav.navigate('Entrar'); vibrar(); setTu(true) }} estilo={{ marginLeft: 6, padding: 2 }}>
         {sesion ? <Avatar perfil={perfil || { id: sesion.user.id, display_name: sesion.user.email }} tamano={40} /> : <View style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }}><Icono nombre="user" tamano={25} /></View>}
       </Toque>
+      <PanelTu abierto={tu} cerrar={() => setTu(false)} />
     </View>
   )
 }

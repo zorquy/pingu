@@ -1,6 +1,6 @@
 // Cambios: el mercado, lo que quieres, lo que das y los cruces, con sus filtros y lo que está en curso.
 import { memo, useMemo, useState } from 'react'
-import { RefreshControl, View, useWindowDimensions } from 'react-native'
+import { View, useWindowDimensions } from 'react-native'
 import { FlashList } from '@shopify/flash-list'
 import { useNavigation } from '@react-navigation/native'
 import { useQuery } from '@tanstack/react-query'
@@ -9,6 +9,7 @@ import { M, usarAcento, usarTema } from '../base/tema'
 import { usarYo } from '../base/sesion'
 import { supabase } from '../base/supabase'
 import { lanzar } from '../base/datos'
+import { Tirar } from '../piezas/Tirar'
 import { Texto } from '../piezas/Texto'
 import { Toque } from '../piezas/Toque'
 import { Icono } from '../piezas/Icono'
@@ -55,7 +56,7 @@ const pedirCartas = async (F) => { const [C, P] = await Promise.all([cartasPorCl
 const vale = (P, c, idioma) => valorDeCopia({ card_id: c.id, market: c.market, idioma: idioma || (c.market === 'JP' ? 'ja' : 'es'), variante: 'normal', cantidad: 1 }, P) || 0
 function Rejilla({ filas, arriba, vacio, cargando, refrescar }) {
   const p = usarParte('cambios'); const { width } = useWindowDimensions(); const w = anchoDe(width, 3)
-  return <Vecinas L={filas.map((x) => x.carta)}><FlashList {...p} data={filas} numColumns={3} keyExtractor={(x) => x.clave} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingLeft: M, paddingRight: M - 10, paddingBottom: p.abajo }} refreshControl={refrescar && <RefreshControl refreshing={false} onRefresh={refrescar} />} ListHeaderComponent={<View style={{ marginLeft: -M, marginRight: -(M - 10) }}>{arriba}</View>} ListEmptyComponent={cargando ? <Siluetas n={4} alto={130} /> : vacio} renderItem={({ item: x }) => <Casilla x={x} ancho={w} />} /></Vecinas>
+  return <Vecinas L={filas.map((x) => x.carta)}><FlashList {...p} data={filas} numColumns={3} keyExtractor={(x) => x.clave} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingLeft: M, paddingRight: M - 10, paddingBottom: p.abajo }} refreshControl={refrescar && <Tirar onRefresh={refrescar} />} ListHeaderComponent={<View style={{ marginLeft: -M, marginRight: -(M - 10) }}>{arriba}</View>} ListEmptyComponent={cargando ? <Siluetas n={4} alto={130} /> : vacio} renderItem={({ item: x }) => <Casilla x={x} ancho={w} />} /></Vecinas>
 }
 const CATALOGO = [{ id: 'WEST', texto: 'Occidental', bandera: 'occ' }, { id: 'JP', texto: 'Japonés', bandera: 'ja' }]
 const ORDEN = [{ id: 'nuevo', texto: 'Más recientes', icono: 'clock' }, { id: 'gente', texto: 'Más gente la da', icono: 'users' }, { id: 'caro', texto: 'Más caras', icono: 'trendingUp' }]
@@ -108,7 +109,7 @@ function Cruces({ vivos }) {
   const O = [['curso', 'En curso', 'clock', vivos.length], ['todos', 'Todos', 'layoutGrid', L.length], ['cambio', 'Cambio', 'arrowLeftRight', n('cambio')], ['compra', 'Te venden', 'arrowDown', n('compra')], ['venta', 'Te compran', 'coins', n('venta')]]
   const filas = ver === 'curso' ? vivos : L.filter((x) => ver === 'todos' || x.tipo === ver)
   const w = anchoDe(width - 28, 2, 10)
-  return <FlashList {...p} key={ver} data={filas} keyExtractor={(x) => String(x.user_id || x.id)} contentContainerStyle={{ paddingBottom: p.abajo }} refreshControl={<RefreshControl refreshing={false} onRefresh={q.refetch} />}
+  return <FlashList {...p} key={ver} data={filas} keyExtractor={(x) => String(x.user_id || x.id)} contentContainerStyle={{ paddingBottom: p.abajo }} refreshControl={<Tirar onRefresh={q.refetch} />}
     ListHeaderComponent={<><FilaDeFiltros>{O.map(([k, x, i, m]) => { const si = ver === k; return <Toque key={k} vibra="toque" onPress={() => setVer(k)} accessibilityState={{ selected: si }} estilo={{ width: anchoDe(width, 5, 8), height: 72, borderRadius: 18, alignItems: 'center', justifyContent: 'center', gap: 5, backgroundColor: si ? a.color : t.caja }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><Icono nombre={i} tamano={18} color={si ? a.tinta : 'medio'} /><Texto tipo="fuerte" color={si ? a.tinta : 'texto'}>{m}</Texto></View><Texto tipo="nota" color={si ? a.tinta : 'medio'} estilo={{ fontFamily: 'Inter_600SemiBold', fontSize: 11 }}>{x}</Texto></Toque> })}</FilaDeFiltros><Entrada icono="scan" titulo="Cambiar aquí mismo" debajo="Con quien tienes delante" onPress={() => nav.navigate('EnPersona')} estilo={{ marginBottom: 14 }} /></>}
     ListEmptyComponent={q.isPending ? <Siluetas n={3} alto={210} /> : ver === 'curso' ? <Vacio icono="clock" titulo="Nada en curso" texto="Propón un cambio y lo seguirás desde aquí." /> : <Vacio icono="arrowLeftRight" titulo="Todavía nadie se cruza contigo" texto="Marca lo que buscas y lo que das, y aquí saldrá con quién cambiar." />}
     renderItem={({ item: x }) => {

@@ -10,7 +10,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { LETRA, M, Seccion, usarTema } from '../base/tema'
-import { usarYo } from '../base/sesion'
+import { usarSesion, usarYo } from '../base/sesion'
+import { mirarLogros } from '../base/logros'
 import { supabase } from '../base/supabase'
 import { lanzar } from '../base/datos'
 import { avisar } from '../base/avisar'
@@ -35,7 +36,7 @@ export default function Curso({ route, navigation }) {
   const { slug } = route.params
   const t = usarTema()
   const s = useSafeAreaInsets()
-  const yo = usarYo()
+  const yo = usarYo(); const { releer } = usarSesion()
   const qc = useQueryClient()
   const temas = usarGuias().data?.temas || []
   const q = useQuery({ queryKey: ['curso', slug], queryFn: async () => lanzar(await supabase.from('guides').select('id, slug, title, category_id, xp_reward, blocks').eq('slug', slug).maybeSingle()) })
@@ -66,7 +67,7 @@ export default function Curso({ route, navigation }) {
       const xp = (primera ? g.xp_reward || 20 : 0) + xpPorMejoraDeMedalla(antes?.medal, fila?.medal || r.medal)
       if (xp > 0) await supabase.rpc('xp_sumar', { p_cuanto: xp })
       setFinal({ ...r, xp })
-      qc.invalidateQueries({ queryKey: ['progreso'] })
+      qc.invalidateQueries({ queryKey: ['progreso'] }); releer(); mirarLogros(yo, null, releer)
     } catch { avisar('No se ha podido guardar', 'error') }
   }
   if (q.isError) return <View style={{ flex: 1, paddingTop: s.top }}><Fallo reintentar={q.refetch} /></View>

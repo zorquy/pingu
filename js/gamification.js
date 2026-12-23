@@ -505,6 +505,8 @@ export async function checkAchievements(userId, extra = null) {
 
 export function showAchievementModal(achievement) {
   if (!achievement) return
+  // La app nativa no tiene página: su puente lo celebra (1668).
+  if (typeof document === 'undefined') return void import('./celebrar-momento.js').then((m) => m.celebrarLogro?.(achievement)).catch(() => {})
 
   burstConfetti()
 
