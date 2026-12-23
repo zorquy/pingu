@@ -55247,6 +55247,31 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1667 — APK nativa 7: Creadores ya no se cierra, los filtros se deslizan y ¿Qué carta es? entera
+
+**El cierre de Creadores.** `persistQueryClient` guarda las respuestas 14 días con un `buster` que era `'1'` desde el primer
+APK. La 1661 guardaba `['creadores']` como filas sueltas; la 1662 les añadió `posts` y la pantalla hace `x.posts.length`. Al
+abrir, lo primero que se pinta es lo guardado: `TypeError`, y en una app nativa en producción un error al pintar la cierra.
+En una instalación limpia no pasa, por eso no se vio en el emulador. Ahora `buster` es `PAQUETE` (base/version.js).
+
+**La red.** `Guarda` (error boundary) envuelve cada pantalla con `screenLayout`, cada parte del paginador y la app entera. Al
+fallar una vez, `removeQueries()` (no `clear()`: se llevaría la cola de cambios sin enviar) y vuelve a pintar; a la segunda,
+lo dice con un botón. `vigilarFallos` sustituye al manejador global, que en producción cerraba la app con cualquier error de un
+toque o de una promesa. Todo va a `client_errors` con `PokeDoc app N · android 31`.
+
+**Las filas.** Un `ScrollView horizontal` dentro de ViewPager2: con un gesto rápido, el primer `MOVE` ya pasa los dos umbrales
+y gana el padre. El ScrollView de gesture-handler decide en la raíz, antes de repartir el toque: `Deslizable`.
+
+**«¿Qué carta es?»**: 40 resultados y se pintaban 12. Ahora hasta 800, con `ordenarPorExpansion` de la web y una cabecera por
+expansión, en una FlashList. Y `category` se filtra con `in ('Pokemon','Pokémon')`: 15.587 y 3.356 filas.
+
+**Los retos**: medidos desde aquí, el tablero tarda 0,55–1,5 s y cada foto 0,23–0,43. `prepararRetos` baja los que quedan
+(tablero y fotos, de uno en uno) al abrir la lista, y el siguiente y la «otra» al acabar uno. La espera con el resultado a la
+vista baja de 0,8–1,2 s a 0,5–0,85.
+
+**El arranque**: Android 12 mete la imagen en un círculo de 192 dp y la nuestra era el icono con su fondo cuadrado. Ahora es
+el logo suelto, transparente, a 118 dp.
+
 ## Tanda 1666 — APK nativa 6: el tablero, cambiar en persona, historias, sin cobertura, widgets y cerrar la colección
 
 - **La cola sin cobertura** (`base/conexion.js`, `datos/coleccion.js`): TanStack Query para los cambios si `onlineManager` dice

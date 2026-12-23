@@ -12,6 +12,7 @@ import { Icono } from './piezas/Icono'
 import { Texto } from './piezas/Texto'
 import { Toque, vibrar } from './piezas/Toque'
 import { Avatar } from './piezas/base'
+import { Guarda } from './piezas/Guarda'
 
 export const ALTO_BARRA = 64
 export const ICONO_SECCION = { Inicio: 'home', Aprender: 'bookOpen', Colección: 'cards', Comunidad: 'messageSquare', Jugar: 'trophy' }
@@ -85,7 +86,7 @@ export function SeccionDePartes({ nombre, partes, inicial = 0, irA }) {
           <PagerView ref={pager} style={{ flex: 1 }} initialPage={inicial} offscreenPageLimit={1}
             onPageScroll={(e) => { pos.value = e.nativeEvent.position + e.nativeEvent.offset; const n = e.nativeEvent.position + (e.nativeEvent.offset > 0.02 ? 1 : 0); if (!vistas.has(n) && partes[n]) setVistas((v) => new Set([...v, n])) }}
             onPageSelected={(e) => { const n = e.nativeEvent.position; pos.value = Platform.OS === 'web' ? withSpring(n, { damping: 22, stiffness: 280 }) : pos.value; if (n !== i) { setI(n); vibrar(); fuera.value = withTiming(0) } setVistas((v) => (v.has(n) ? v : new Set([...v, n]))) }}>
-            {partes.map((p, n) => <View key={p.id} style={{ flex: 1 }} collapsable={false}>{vistas.has(n) && <p.Pantalla />}</View>)}
+            {partes.map((p, n) => <View key={p.id} style={{ flex: 1 }} collapsable={false}>{vistas.has(n) && <Guarda nombre={p.id}><p.Pantalla /></Guarda>}</View>)}
           </PagerView>
           {partes.length > 1 && <Animated.View style={[{ position: 'absolute', bottom: 12, alignSelf: 'center', padding: 6, borderRadius: 32, flexDirection: 'row', backgroundColor: t.oscuro ? '#1c2a37' : '#ffffff', borderWidth: 1, borderColor: t.raya, boxShadow: '0 8px 24px rgba(0,0,0,.28)' }, burbuja]}>
             <Animated.View style={[{ position: 'absolute', top: 6, left: 6, bottom: 6, width: cada, borderRadius: 26, backgroundColor: a.color }, pildora]} />

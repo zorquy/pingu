@@ -4,6 +4,23 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-23 (904) — PINGU-Claude (1667 — APK nativa 7: Creadores ya no se cierra, los filtros se deslizan y ¿Qué carta es? entera)
+
+**Hecho (en la app)**, lo que PINGU encontró roto en el APK 6. **Creadores se cerraba siempre** (y Gente al deslizar, que
+llevaba a Creadores): el móvil leía lo guardado por el APK 1, sin las publicaciones de cada uno. Ahora lo guardado lleva el
+número del APK y, si una pantalla falla, falla ella: se recupera sola, avisa a Admin → Errores y la app sigue. **Los filtros
+que se deslizan** ya no saltan a la parte siguiente, en toda la app. **«¿Qué carta es?»** saca todas las cartas por
+expansiones y deja elegir la expansión. **Los retos** bajan mientras miras la lista y contestan antes. **Cruces**: tocar la
+tarjeta abre el trato. **Los precios** de una carta occidental ya no ofrecen japonés, coreano ni chino. **El logo del
+arranque** sale entero. **APK nativa 7**.
+
+**En la web**: «¿Qué carta es?» no encontraba 3.356 cartas (toda la era Mega): su categoría va con acento.
+
+**Ficheros**: app-movil/ (nuevos `base/version.js`, `base/fallos.js`, `piezas/Guarda.js`, `piezas/Deslizable.js`,
+`piezas/ElegirSet.js`, `piezas/CampoDeBuscar.js`, `recursos/arranque.png`), js/carta-del-dia-juego.js, normas/interfaz.md.
+
+**Pendiente**: la propuesta general con lo demás que pidió. Subir de la 1611 a la 1667, tras ejecutar las SQL 1612 y 1613.
+
 ## 2026-12-23 (903) — PINGU-Claude (1666 — APK nativa 6: el tablero, cambiar en persona, historias, sin cobertura, widgets y cerrar la colección)
 
 **Hecho (solo en la app)**, el bloque 6 y último del plan: **para cuando el móvil está en una mesa**. **El tablero**: el móvil

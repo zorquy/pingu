@@ -12,7 +12,7 @@
     "android": { "package": "es.pokedoc.app", "versionCode": 100, "adaptiveIcon": { "foregroundImage": "./recursos/icono-frente.png", "backgroundColor": "#0b1219" }, "predictiveBackGestureEnabled": true },
     "plugins": [
       "expo-font", "expo-secure-store", "expo-web-browser", "expo-local-authentication", "expo-image", "expo-notifications",
-      ["expo-splash-screen", { "backgroundColor": "#0b1219", "image": "./recursos/icono.png", "imageWidth": 160 }],
+      ["expo-splash-screen", { "backgroundColor": "#0b1219", "image": "./recursos/arranque.png", "imageWidth": 118 }],
       ["expo-camera", { "cameraPermission": "Para escanear tus cartas y añadirlas a tu colección." }],
       ["expo-build-properties", { "android": { "buildArchs": ["arm64-v8a", "armeabi-v7a", "x86_64"] } }]
     ]

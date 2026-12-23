@@ -17,12 +17,14 @@ import { useFonts } from 'expo-font'
 import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold } from '@expo-google-fonts/inter'
 import { Outfit_600SemiBold, Outfit_700Bold } from '@expo-google-fonts/outfit'
 import { cliente, persistir } from './base/datos'
+import { vigilarFallos } from './base/fallos'
 import { LETRA, Tema, usarTema } from './base/tema'
 import { Preferencias } from './base/preferencias'
 import { Sesion, usarSesion } from './base/sesion'
 import { destino, pantallaDe } from './enlaces'
 import { Barra } from './navegacion'
 import { Avisador } from './piezas/Avisador'
+import { Guarda } from './piezas/Guarda'
 import { SinCobertura } from './piezas/SinCobertura'
 import { conCerrojo } from './piezas/Cerrojo'
 import { DejarWidgets } from './datos/widgets'
@@ -61,7 +63,9 @@ import EditarPerfil from './pantallas/EditarPerfil'
 import * as Vistas from './pantallas/Vistas'
 import * as Tuyo from './pantallas/Tuyo'
 
+vigilarFallos()
 Inicial.preventAutoHideAsync().catch(() => {})
+const conGuarda = ({ children, route }) => <Guarda nombre={route.name}>{children}</Guarda>
 const Pila = createNativeStackNavigator()
 const Pestanas = createBottomTabNavigator()
 const nav = createNavigationContainerRef()
@@ -101,7 +105,7 @@ function Todo() {
   return (
     <NavigationContainer ref={nav} theme={tema}>
       <StatusBar style={t.oscuro ? 'light' : 'dark'} />
-      <Pila.Navigator screenOptions={{ title: '', headerShadowVisible: false, headerBackButtonDisplayMode: 'minimal', headerTintColor: t.texto, headerStyle: { backgroundColor: t.fondo }, headerTitleStyle: { fontFamily: LETRA.tituloMedio, fontSize: 19 }, contentStyle: { backgroundColor: t.fondo }, animation: 'slide_from_right', animationDuration: 260, fullScreenGestureEnabled: true }}>
+      <Pila.Navigator screenLayout={conGuarda} screenOptions={{ title: '', headerShadowVisible: false, headerBackButtonDisplayMode: 'minimal', headerTintColor: t.texto, headerStyle: { backgroundColor: t.fondo }, headerTitleStyle: { fontFamily: LETRA.tituloMedio, fontSize: 19 }, contentStyle: { backgroundColor: t.fondo }, animation: 'slide_from_right', animationDuration: 260, fullScreenGestureEnabled: true }}>
         <Pila.Screen name="Secciones" component={Secciones} options={{ headerShown: false }} />
         <Pila.Screen name="Expansion" component={Expansion} />
         <Pila.Screen name="Guia" component={Guia} options={{ headerShown: false }} />
@@ -158,7 +162,7 @@ export default function App() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}><SafeAreaProvider><KeyboardProvider>
       <PersistQueryClientProvider client={cliente} persistOptions={persistir} onSuccess={() => { cliente.resumePausedMutations() }}>
-        <Preferencias>{(modo) => <Tema modo={modo}><Sesion><Todo /></Sesion></Tema>}</Preferencias>
+        <Preferencias>{(modo) => <Tema modo={modo}><Sesion><Guarda nombre="todo"><Todo /></Guarda></Sesion></Tema>}</Preferencias>
       </PersistQueryClientProvider>
     </KeyboardProvider></SafeAreaProvider></GestureHandlerRootView>
   )

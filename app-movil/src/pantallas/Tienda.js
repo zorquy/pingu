@@ -1,6 +1,6 @@
 // Una tienda: su escaparate, con el precio a la vista y «Escribir» siempre a mano.
 import { useLayoutEffect, useMemo, useState } from 'react'
-import { Linking, RefreshControl, ScrollView, View, useWindowDimensions } from 'react-native'
+import { Linking, RefreshControl, View, useWindowDimensions } from 'react-native'
 import { FlashList } from '@shopify/flash-list'
 import { Image } from 'expo-image'
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query'
@@ -10,13 +10,14 @@ import { usarYo } from '../base/sesion'
 import { supabase } from '../base/supabase'
 import { lanzar } from '../base/datos'
 import { avisar } from '../base/avisar'
+import { Deslizable } from '../piezas/Deslizable'
 import { Texto } from '../piezas/Texto'
 import { Toque } from '../piezas/Toque'
 import { Carta } from '../piezas/Carta'
 import { Bandera } from '../piezas/Bandera'
 import { Icono } from '../piezas/Icono'
 import { Avatar, Boton, Ficha, Siluetas, Vacio, nombreDe } from '../piezas/base'
-import { CampoDeBuscar } from './Foro'
+import { CampoDeBuscar } from '../piezas/CampoDeBuscar'
 import { usarRetardo } from '../datos/buscar'
 import { cartasPorClaves, claveDeCarta } from '../../../js/mi-coleccion/datos.js'
 import { findOrCreateConversation } from '../../../js/messages.js'
@@ -31,7 +32,7 @@ export default function Tienda({ route, navigation }) {
   const d = q.data?.pages[0]; const L = useMemo(() => (q.data?.pages || []).flatMap((x) => x?.filas || []), [q.data])
   const pr = useQuery({ queryKey: ['tienda-productos', L.filter((x) => x.product_id).map((x) => x.product_id).join()], enabled: L.some((x) => x.product_id), queryFn: async () => new Map(lanzar(await supabase.from('tcg_products').select('*').in('id', L.filter((x) => x.product_id).map((x) => x.product_id))).map((x) => [x.id, x])) })
   const escribir = async (x) => { if (!yo) return navigation.navigate('Entrar'); try { navigation.navigate('Conversacion', { id: await findOrCreateConversation(yo, id), persona: { ...perfil, id }, texto: x ? `Hola, me interesa ${x.nombre} (${euros(x.precio)}). ` : '' }) } catch { avisar('No se ha podido abrir', 'error') } }
-  const cab = <View style={{ gap: 14, paddingBottom: 14 }}><View style={{ flexDirection: 'row', gap: 14, alignItems: 'center', paddingHorizontal: M }}><Avatar perfil={perfil} tamano={72} /><View style={{ flex: 1, gap: 3 }}><Texto tipo="grande" estilo={{ fontSize: 24 }}>{nombreDe(perfil)}</Texto>{!!(tienda?.ciudad || tienda?.direccion) && <Toque onPress={() => Linking.openURL(`https://maps.google.com/?q=${encodeURIComponent([tienda.direccion, tienda.ciudad].filter(Boolean).join(', '))}`)} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><Icono nombre="mapPin" tamano={16} color="medio" /><Texto tipo="chico" color="medio" numberOfLines={1}>{tienda.ciudad || tienda.direccion}</Texto></Toque>}</View></View><CampoDeBuscar valor={b} alCambiar={setB} pista="Busca en la tienda" />{d && <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: M }}>{[['', 'Todo', d.en_escaparate], ['ofertas', 'Ofertas', d.ofertas], ['nuevas', 'Nuevo', d.nuevas], ['destacadas', 'Destacado', d.destacadas]].filter(([, , n], i) => !i || n).map(([k, x, n]) => <Ficha key={k} texto={x} n={n} puesta={sec === k} onPress={() => setSec(k)} />)}</ScrollView>}</View>
+  const cab = <View style={{ gap: 14, paddingBottom: 14 }}><View style={{ flexDirection: 'row', gap: 14, alignItems: 'center', paddingHorizontal: M }}><Avatar perfil={perfil} tamano={72} /><View style={{ flex: 1, gap: 3 }}><Texto tipo="grande" estilo={{ fontSize: 24 }}>{nombreDe(perfil)}</Texto>{!!(tienda?.ciudad || tienda?.direccion) && <Toque onPress={() => Linking.openURL(`https://maps.google.com/?q=${encodeURIComponent([tienda.direccion, tienda.ciudad].filter(Boolean).join(', '))}`)} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><Icono nombre="mapPin" tamano={16} color="medio" /><Texto tipo="chico" color="medio" numberOfLines={1}>{tienda.ciudad || tienda.direccion}</Texto></Toque>}</View></View><CampoDeBuscar valor={b} alCambiar={setB} pista="Busca en la tienda" />{d && <Deslizable contentContainerStyle={{ gap: 8, paddingHorizontal: M }}>{[['', 'Todo', d.en_escaparate], ['ofertas', 'Ofertas', d.ofertas], ['nuevas', 'Nuevo', d.nuevas], ['destacadas', 'Destacado', d.destacadas]].filter(([, , n], i) => !i || n).map(([k, x, n]) => <Ficha key={k} texto={x} n={n} puesta={sec === k} onPress={() => setSec(k)} />)}</Deslizable>}</View>
   return <Seccion value="Colección"><View style={{ flex: 1 }}><FlashList data={L} numColumns={2} keyExtractor={(x) => x.id} ListHeaderComponent={cab} contentContainerStyle={{ paddingBottom: s.bottom + 90 }} onEndReached={() => q.hasNextPage && !q.isFetchingNextPage && q.fetchNextPage()} refreshControl={<RefreshControl refreshing={false} onRefresh={q.refetch} tintColor={t.medio} />} ListEmptyComponent={q.isPending ? <Siluetas n={3} alto={180} /> : <Vacio icono="store" titulo="Nada por aquí ahora" />}
     renderItem={({ item: x, index }) => <Toque onPress={() => x.carta ? navigation.navigate('Carta', { id: x.carta.id, market: x.carta.market, carta: x.carta }) : escribir(x)} estilo={{ width: w, marginLeft: index % 2 ? 6 : M, marginBottom: 18, gap: 7 }}>{x.carta ? <Carta carta={x.carta} ancho={w} /> : <View style={{ width: w, height: w * 1.3, borderRadius: 16, backgroundColor: t.caja, padding: 10 }}><Image source={pr.data?.get(x.product_id)?.image_tcggo || pr.data?.get(x.product_id)?.image || pr.data?.get(x.product_id)?.image_url} style={{ flex: 1 }} contentFit="contain" /></View>}{x.gradeo && <View style={{ position: 'absolute', top: 8, left: 8, paddingHorizontal: 9, height: 25, borderRadius: 8, justifyContent: 'center', backgroundColor: '#c8102e' }}><Texto tipo="nota" color="#fff" estilo={{ fontFamily: 'Inter_700Bold' }}>{x.gradeo}</Texto></View>}<View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>{x.precio != null && <Texto tipo="titulo" color={x.en_oferta ? 'mal' : 'texto'}>{euros(x.precio)}</Texto>}{x.idioma && <Bandera idioma={x.idioma} alto={13} />}{x.estado && !x.gradeo && <Texto tipo="nota" color="medio">{x.estado}</Texto>}</View><Texto tipo="chico" color="medio" numberOfLines={1}>{x.nombre}</Texto></Toque>} />
     <View style={{ position: 'absolute', left: M, right: M, bottom: s.bottom + 12 }}><Boton texto="Escribir a la tienda" icono="messageSquare" onPress={() => escribir()} /></View></View></Seccion>

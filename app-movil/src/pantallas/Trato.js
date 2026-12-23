@@ -14,6 +14,7 @@ import { LETRA, M, Seccion, usarAcento, usarTema } from '../base/tema'
 import { usarYo } from '../base/sesion'
 import { supabase } from '../base/supabase'
 import { avisar } from '../base/avisar'
+import { Deslizable } from '../piezas/Deslizable'
 import { Texto } from '../piezas/Texto'
 import { Toque, vibrar } from '../piezas/Toque'
 import { Icono } from '../piezas/Icono'
@@ -31,7 +32,7 @@ import { CAMPOS_DIRECCION, COMOS, COMOS_CON_DATO, MOTIVOS_DE_PROBLEMA, balanceDe
 import { guardarMiCobro, guardarMiDireccion, miCobro, miDireccion, ponerCobroEnTrato, ponerEnTrato } from '../../../js/cambio-direccion.js'
 import { confirmacionesPorId, miValoracion } from '../../../js/cambios-hechos.js'
 import { nombreDeCarta } from '../../../js/catalogo-series.js'
-import { CampoDeBuscar } from './Foro'
+import { CampoDeBuscar } from '../piezas/CampoDeBuscar'
 
 const ICONO_COMO = { bizum: 'smartphone', mano: 'banknote', paypal: 'wallet', otro: 'moreHorizontal' }
 const eur = (s) => { const n = Number(String(s).replace(',', '.').replace(/[^0-9.]/g, '')); return Number.isFinite(n) ? Math.round(n * 100) / 100 : 0 }
@@ -103,14 +104,14 @@ export function Bandeja({ titulo, L, suma, color, alPoner, alTocar, quien, zona,
   return <View style={{ borderRadius: 24, gap: 12, paddingBottom: 14, backgroundColor: t.caja }}>
     <View ref={zona} collapsable={false} style={{ borderRadius: 24, paddingTop: 14, paddingBottom: mano?.length ? 10 : 0, gap: 12, borderWidth: 2, borderColor: aqui && dentro ? color : 'transparent', backgroundColor: aqui && dentro ? `${color}1f` : 'transparent' }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9, paddingHorizontal: 14 }}>{quien && <Avatar perfil={quien} tamano={26} />}<Texto tipo="titulo" color={t.oscuro ? color : 'texto'} estilo={{ flex: 1 }}>{titulo}</Texto><Texto tipo="titulo">{L.length || (aqui && dentro) ? euros(suma) : ''}</Texto></View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: 14, minHeight: 146 }}>
+      <Deslizable contentContainerStyle={{ gap: 10, paddingHorizontal: 14, minHeight: 146 }}>
         {L.map((x) => <Animated.View key={x.key || x.id} entering={FadeIn.springify()} exiting={FadeOut} layout={LinearTransition.springify().damping(18)} style={{ opacity: lleva?.key === x.key && x.key ? 0.25 : 1 }}><Arrastrable x={x} arrastre={arrastre}><Toque disabled={!alTocar} onPress={() => alTocar(x.key)} accessibilityLabel={nombreDeCarta(x.carta || {})} estilo={{ gap: 6 }}><Carta carta={x.carta} ancho={86} />{x.cantidad > 1 && <Cuantas n={x.cantidad} />}<View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><Bandera idioma={x.idioma} ancho={18} /><Texto tipo="nota" color="medio">{x.precio != null ? euros(x.precio) : 'Sin precio'}</Texto></View></Toque></Arrastrable></Animated.View>)}
         {alPoner && <Toque vibra="toque" onPress={alPoner} accessibilityLabel={`Poner en ${titulo}`} estilo={{ width: 86, height: 120, borderRadius: 10, borderWidth: 2, borderStyle: 'dashed', borderColor: aqui ? color : t.tenue, alignItems: 'center', justifyContent: 'center' }}><Icono nombre={aqui && !dentro ? 'abrir' : 'plus'} tamano={30} color={aqui ? color : 'medio'} /></Toque>}
-      </ScrollView>
+      </Deslizable>
     </View>
-    {mano?.length > 0 && <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 14 }}>
+    {mano?.length > 0 && <Deslizable contentContainerStyle={{ gap: 8, paddingHorizontal: 14 }}>
       {mano.map((x) => <Animated.View key={x.key} entering={FadeIn.duration(180)} exiting={FadeOut.duration(120)} layout={LinearTransition.springify().damping(20)} style={{ opacity: lleva?.key === x.key ? 0.25 : 1 }}><Arrastrable x={x} arrastre={arrastre}><Toque hunde={0.92} onPress={() => poner(x)} accessibilityLabel={`Poner ${nombreDeCarta(x.carta)}`} accessibilityHint="Mantén para arrastrarla"><Carta carta={x.carta} ancho={54} /></Toque></Arrastrable></Animated.View>)}
-    </ScrollView>}
+    </Deslizable>}
   </View>
 }
 function Arrastrable({ x, arrastre: r, children }) {

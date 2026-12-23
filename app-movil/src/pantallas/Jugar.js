@@ -1,6 +1,6 @@
 // Jugar: los torneos, el meta, tus mazos y tus partidas.
 import { memo, useEffect, useMemo, useState } from 'react'
-import { RefreshControl, ScrollView, TextInput, View, useWindowDimensions } from 'react-native'
+import { RefreshControl, TextInput, View, useWindowDimensions } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import Svg, { Circle } from 'react-native-svg'
 import { Desplegable, FilaDeFiltros } from '../piezas/Desplegable'
@@ -15,6 +15,7 @@ import { usarYo } from '../base/sesion'
 import { supabase } from '../base/supabase'
 import { lanzar } from '../base/datos'
 import { avisar } from '../base/avisar'
+import { Deslizable } from '../piezas/Deslizable'
 import { Texto } from '../piezas/Texto'
 import { Toque, vibrar } from '../piezas/Toque'
 import { Flotante } from '../piezas/Flotante'
@@ -189,7 +190,7 @@ function Apuntar({ abierta, cerrar, previas }) {
   const M0 = mios.length ? mios : R.slice(0, 6).map((m) => ({ clave: m.arquetipo, nombre: m.nombre }))
   const guardar = async (resultado) => { const con = mia || M0[0]; if (!con || !rival) return avisar('Elige contra qué has jugado', 'error'); cerrar(); vibrar('bien'); const { error } = await supabase.from('match_log').insert({ user_id: yo, mi_mazo: con.clave, mi_mazo_nombre: con.nombre, user_deck_id: con.deck || null, rival_mazo: rival.arquetipo, rival_mazo_nombre: rival.nombre, resultado, tipo: 'normal' }); if (error) avisar('No se ha podido apuntar', 'error'); else { avisar(`${RES[resultado][2]} contra ${rival.nombre}`, 'bien'); setRival(null); qc.invalidateQueries({ queryKey: ['partidas'] }); qc.invalidateQueries({ queryKey: ['mazos'] }) } }
   return <Hoja abierta={abierta} alCerrar={cerrar} titulo="Apuntar una partida" pie={<View style={{ flexDirection: 'row', gap: 10 }}>{['win', 'draw', 'loss'].map((r) => <Boton key={r} texto={{ win: 'Gané', draw: 'Empate', loss: 'Perdí' }[r]} color={RES[r][1]} tinta="#fff" desactivado={!rival} onPress={() => guardar(r)} estilo={{ flex: 1, paddingHorizontal: 6 }} />)}</View>}>
-    <Texto tipo="fuerte" estilo={{ paddingHorizontal: M, paddingBottom: 10 }}>Con qué has jugado</Texto><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: M }}>{M0.map((x) => <Ficha key={x.clave} texto={x.nombre} puesta={(mia || M0[0])?.clave === x.clave} onPress={() => setMio(x)} />)}</ScrollView>
+    <Texto tipo="fuerte" estilo={{ paddingHorizontal: M, paddingBottom: 10 }}>Con qué has jugado</Texto><Deslizable contentContainerStyle={{ gap: 8, paddingHorizontal: M }}>{M0.map((x) => <Ficha key={x.clave} texto={x.nombre} puesta={(mia || M0[0])?.clave === x.clave} onPress={() => setMio(x)} />)}</Deslizable>
     <Texto tipo="fuerte" estilo={{ paddingHorizontal: M, paddingTop: 22, paddingBottom: 10 }}>Contra qué</Texto><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: M }}>{R.map((m) => <Rival key={m.arquetipo} m={m} puesto={rival?.arquetipo === m.arquetipo} onPress={() => setRival(m)} />)}</View></Hoja>
 }
 function Rival({ m, puesto, onPress }) { const t = usarTema(); const a = usarAcento('Jugar'); return <Toque vibra="toque" accessibilityLabel={m.nombre} accessibilityState={{ selected: puesto }} onPress={onPress} estilo={{ width: '31.5%', height: 92, borderRadius: 18, alignItems: 'center', justifyContent: 'center', gap: 4, padding: 6, borderWidth: 2.5, borderColor: puesto ? a.color : 'transparent', backgroundColor: t.caja }}><View style={{ flexDirection: 'row' }}><Sprites iconos={m.iconos} tamano={44} /></View><Texto tipo="nota" numberOfLines={1}>{m.nombre}</Texto></Toque> }

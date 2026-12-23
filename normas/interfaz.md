@@ -844,3 +844,14 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
   antes de guardarse lleva un número de mentira y `real()` da el suyo.
 - **Una pantalla que enseñe lo que vale tu colección va con `conCerrojo`** (1666), y un widget tampoco lo dice si hay cerrojo.
 - **Los widgets no piden nada**: enseñan lo que deja `datos/widgets.js`. Un dato nuevo va en `paraWidgets` y en `Widgets.kt`.
+- **Cada APK sube `PAQUETE`** (`base/version.js`, 1667). Es lo que tira lo guardado en el móvil por la app
+  anterior: sin eso, una pantalla nueva lee datos con la forma vieja y se cae SIEMPRE, y solo a quien ya tenía la app
+  (en una instalación limpia no falla, así que en el emulador no se ve). Si cambias lo que devuelve una consulta sin
+  sacar APK, cámbiale también la clave.
+- **Ningún fallo cierra la app** (1667): cada pantalla y cada parte van dentro de `<Guarda>`, y lo que falla al tocar
+  algo lo recoge `base/fallos.js`. Todo llega a Admin → Errores con «PokeDoc app N».
+- **Una fila que se desliza de lado es `<Deslizable>`** (1667), nunca `<ScrollView horizontal>`: dentro de una parte,
+  en Android el dedo se lo llevaba el paginador y saltaba a la parte siguiente.
+- **Una carta occidental no ofrece japonés, coreano ni chino** (1667): `idiomasDe(market)`, en `piezas/Bandera.js`.
+- **`category` tiene dos escrituras**, «Pokemon» y «Pokémon» (1667): se filtra con `in`. Con una sola faltaban 3.356
+  cartas en «¿Qué carta es?», toda la era Mega.

@@ -12,6 +12,7 @@ import { usarYo } from '../base/sesion'
 import { supabase } from '../base/supabase'
 import { lanzar } from '../base/datos'
 import { avisar } from '../base/avisar'
+import { Deslizable } from '../piezas/Deslizable'
 import { Texto } from '../piezas/Texto'
 import { Toque, vibrar } from '../piezas/Toque'
 import { Icono } from '../piezas/Icono'
@@ -57,7 +58,7 @@ export default function CrearTorneo({ navigation }) {
     <ScrollView key={paso} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 30 }}><Animated.View entering={FadeInRight.duration(220)} style={{ gap: 28, paddingHorizontal: M }}>
       {paso === 0 && <><View style={{ flexDirection: 'row', gap: 12 }}><Grande si={online} icono="globe" titulo="Online" debajo="En TCG Live" onPress={() => pon({ modalidad: 'online' })} /><Grande si={!online} icono="mapPin" titulo="En persona" debajo="En una tienda o un local" onPress={() => pon({ modalidad: 'presencial' })} /></View>
         {!online && Bloque('El sitio', <><TextInput style={campo} value={f.lugar} onChangeText={(lugar) => setF((y) => ({ ...y, lugar }))} maxLength={80} placeholder="Nombre de la tienda o el local" placeholderTextColor={t.medio} /><TextInput style={campo} value={f.direccion} onChangeText={(direccion) => setF((y) => ({ ...y, direccion }))} maxLength={160} placeholder="Dirección (si quieres)" placeholderTextColor={t.medio} /><Fichas L={[['pedir', 'Piden plaza'], ['libre', 'Se apuntan solos'], ['organizador', 'Los apunto yo']]} v={f.inscripcion} k="inscripcion" /></>)}
-        {Bloque('El día', <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -M }} contentContainerStyle={{ gap: 8, paddingHorizontal: M }}>{dias.map((d) => { const si = f.dia === d.valor; return <Toque key={d.valor} accessibilityLabel={d.nombre} onPress={() => pon({ dia: d.valor })} estilo={{ width: 56, height: 78, borderRadius: 20, alignItems: 'center', justifyContent: 'center', gap: 2, backgroundColor: si ? a.color : t.caja }}><Texto tipo="chico" color={si ? a.tinta : 'medio'}>{d.letra}</Texto><Texto tipo="titulo" color={si ? a.tinta : 'texto'}>{d.n}</Texto></Toque> })}</ScrollView>)}
+        {Bloque('El día', <Deslizable style={{ marginHorizontal: -M }} contentContainerStyle={{ gap: 8, paddingHorizontal: M }}>{dias.map((d) => { const si = f.dia === d.valor; return <Toque key={d.valor} accessibilityLabel={d.nombre} onPress={() => pon({ dia: d.valor })} estilo={{ width: 56, height: 78, borderRadius: 20, alignItems: 'center', justifyContent: 'center', gap: 2, backgroundColor: si ? a.color : t.caja }}><Texto tipo="chico" color={si ? a.tinta : 'medio'}>{d.letra}</Texto><Texto tipo="titulo" color={si ? a.tinta : 'texto'}>{d.n}</Texto></Toque> })}</Deslizable>)}
         {Bloque('La hora', <><Fichas L={HORAS.map((h) => [h, h])} v={f.hora} k="hora" /></>)}
         {Bloque('Plazas', <Fichas L={PLAZAS.map((n) => [n, n ? String(n) : 'Sin límite'])} v={f.plazas} k="plazas" />)}</>}
       {paso === 1 && <>{Bloque('Cómo se llama', <TextInput style={[campo, { fontSize: 20, fontFamily: LETRA.tituloMedio }]} value={f.nombre} onChangeText={(nombre) => setF((y) => ({ ...y, nombre }))} maxLength={80} placeholder={online ? 'Copa del viernes' : `Torneo en ${f.lugar || 'la tienda'}`} placeholderTextColor={t.medio} />)}

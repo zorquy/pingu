@@ -19,10 +19,16 @@ import { Toque, vibrar } from '../piezas/Toque'
 import { Icono } from '../piezas/Icono'
 import { Pokemon } from '../piezas/Pokemon'
 import { Carta, PROPORCION } from '../piezas/Carta'
-import { Boton, Fallo, Silueta, Vacio, deLaWeb } from '../piezas/base'
+import { Boton, Fallo, Silueta, Siluetas, Vacio, deLaWeb } from '../piezas/base'
 import { COLOR_RETO } from './Aprender'
-import { CampoDeBuscar } from './Foro'
-import { usarBusqueda } from '../datos/buscar'
+import { CampoDeBuscar } from '../piezas/CampoDeBuscar'
+import { FlashList } from '@shopify/flash-list'
+import { ElegirSet } from '../piezas/ElegirSet'
+import { usarRetardo } from '../datos/buscar'
+import { logosDe, nombreSet, usarSets } from '../datos/coleccion'
+import { buscarCartasUnaVez, buscarComoEnCartas } from '../../../js/buscar-cartas.js'
+import { ordenarPorExpansion } from '../../../js/buscador.js'
+import { nombreDeCarta } from '../../../js/catalogo-series.js'
 import { diaLibre, otraLibre } from '../../../js/retos-libre.js'
 import { euros } from '../../../js/cardmarket.js'
 import { RETOS, xpDe } from '../../../js/retos-xp.js'
@@ -44,6 +50,14 @@ export function usarRetosDeHoy() {
   } })
   return { hechos: q.data?.hechos || {}, racha: Number(q.data?.racha) || 0, releer: q.refetch }
 }
+const tableroDe = (juego, dia, libre) => ({ queryKey: ['reto', juego, libre || dia], staleTime: Infinity, queryFn: async () => { const x = await fetch(`/.netlify/functions/${FUNCION[juego]}${libre ? `?libre=${libre}` : ''}`); if (!x.ok) throw new Error(x.status); return x.json() } })
+const fotosDe = (p) => [p.foto, ...(p.cartas || []).map((c) => c.foto), ...(p.rondas || []).flatMap((r) => [r.foto, ...(r.opciones || []).map((o) => o.logo_tcggo || o.logo_scrydex)])].filter((u) => typeof u === 'string' && u).map(deLaWeb)
+// Lo que se va a jugar baja antes de tocarlo, con sus fotos: por eso la lista de retos y el final
+// de uno lo llaman. De uno en uno, para no quitarle sitio a lo que se está viendo.
+export async function prepararRetos(juegos, libre) {
+  const dia = diaDeHoy()
+  for (const j of juegos) try { const p = await cliente.fetchQuery(tableroDe(j, dia, libre)); await Image.prefetch(fotosDe(p), 'memory-disk') } catch {}
+}
 // Con `libre` es «otra»: una partida de más, sin XP ni racha, y las hay para repetir sin fin.
 async function jugar(juego, dia, jugada, libre) {
   const cual = libre ? `${juego}-libre` : juego; if (libre) dia = diaLibre(libre)
@@ -63,7 +77,7 @@ export default function Reto({ route, navigation }) {
   const [fallo, setFallo] = useState(null)
   const [fin, setFin] = useState(false)
   const en = useRef(false)
-  const tablero = { queryKey: ['reto', juego, libre || dia], staleTime: Infinity, queryFn: async () => { const x = await fetch(`/.netlify/functions/${FUNCION[juego]}${libre ? `?libre=${libre}` : ''}`); if (!x.ok) throw new Error(x.status); return x.json() } }
+  const tablero = tableroDe(juego, dia, libre)
   const pub = useQuery(tablero)
   // El tablero lo crea su función la primera vez que se pide: el árbitro no lo conoce hasta
   // entonces. En «otra» se espera siempre; en el del día, solo si el árbitro dice que no está.
@@ -116,7 +130,7 @@ function Silu({ E, pub, mandar }) {
   const [eco, setEco] = useState({})
   const dicho = new Set(E.elegidos || [])
   const l = Math.min(width - 60, height * 0.42)
-  const toca = async (d) => { const e = await mandar({ dex: d }, 800); if (e) setEco((x) => ({ ...x, [d]: e.bien ? 'bien' : 'mal' })) }
+  const toca = async (d) => { const e = await mandar({ dex: d }, 480); if (e) setEco((x) => ({ ...x, [d]: e.bien ? 'bien' : 'mal' })) }
   return <View style={{ flex: 1, justifyContent: 'space-between' }}><View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><FotoReto src={E.foto || pub.foto} ancho={l} alto={l} contain /></View><Texto centro color="#ffffffd9" estilo={{ paddingBottom: 12 }}>{['Está borrosa: si aciertas ahora vale más', 'Te quedan 2 intentos', 'Último intento'][Math.min(2, dicho.size)]}</Texto><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingHorizontal: 16 }}>{pub.opciones.map((d) => <Blanco key={d} texto={nombreDex(d)} estado={eco[d] || (dicho.has(d) ? 'mal' : null)} onPress={() => !dicho.has(d) && !eco[d] && toca(d)} estilo={{ width: (width - 42) / 2, minHeight: 64 }} />)}</View></View>
 }
 function Caro({ E, pub, mandar }) {
@@ -127,7 +141,7 @@ function Caro({ E, pub, mandar }) {
   useEffect(() => setEco(null), [n])
   const w = Math.min((width - 48) / 2, (height - 380) * PROPORCION)
   const x = useSharedValue(0)
-  const toca = async (q) => { const e = await mandar({ respuesta: q }, 1200); if (e) setEco(e) }
+  const toca = async (q) => { const e = await mandar({ respuesta: q }, 850); if (e) setEco(e) }
   // Se contesta también con el dedo: la carta hacia arriba (más cara) o hacia abajo (más barata).
   const dedo = Gesture.Pan().onChange((e) => { x.value = e.translationY }).onEnd((e) => { if (Math.abs(x.value) > 80 || Math.abs(e.velocityY) > 900) scheduleOnRN(toca, x.value < 0 ? 'mas' : 'menos'); x.value = withSpring(0) })
   const mueve = useAnimatedStyle(() => ({ transform: [{ translateY: x.value }] }))
@@ -141,7 +155,7 @@ function Ordena({ E, pub, mandar }) {
   const [bien, setBien] = useState(E.bien?.at(-1) || null)
   const alto = Math.min(118, (height - 330) / 4)
   const mover = (de, a) => { setOrden((o) => { const n = [...o]; n.splice(a, 0, n.splice(de, 1)[0]); return n }); setBien(null); vibrar() }
-  const comprobar = async () => { const e = await mandar({ orden }, 1100); if (e) setBien(e.bien) }
+  const comprobar = async () => { const e = await mandar({ orden }, 700); if (e) setBien(e.bien) }
   return <View style={{ flex: 1, justifyContent: 'space-between', paddingHorizontal: 16 }}><Texto centro color="#ffffffd9">Arrástralas: la más barata, arriba</Texto><View style={{ gap: 8 }}>{orden.map((id, i) => <FilaOrdena key={id} c={pub.cartas.find((x) => x.id === id)} i={i} alto={alto} mover={mover} ancho={width - 32} estado={bien ? (bien[i] ? 'bien' : 'mal') : null} />)}</View><View style={{ gap: 10 }}><Texto tipo="chico" centro color="#ffffffd9">{3 - (E.intentos?.length || 0)} {3 - (E.intentos?.length || 0) === 1 ? 'intento' : 'intentos'}</Texto><Blanco texto="Comprobar" icono="check" onPress={comprobar} /></View></View>
 }
 function FilaOrdena({ c, i, alto, mover, ancho, estado }) {
@@ -158,7 +172,7 @@ function Expa({ E, pub, mandar }) {
   const [eco, setEco] = useState(null)
   useEffect(() => setEco(null), [n])
   if (!r) return null
-  const toca = async (id) => { const e = await mandar({ set: id }, 1100); if (e) setEco({ ...e, mia: id }) }
+  const toca = async (id) => { const e = await mandar({ set: id }, 800); if (e) setEco({ ...e, mia: id }) }
   const h = height - 430
   return <View style={{ flex: 1, justifyContent: 'space-between' }}><Puntos tira={E.tira} n={5} /><Animated.View key={n} entering={FadeInDown.springify().damping(18)} style={{ alignItems: 'center' }}><FotoReto src={r.foto} ancho={Math.min(width * 0.62, h * PROPORCION)} /></Animated.View><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingHorizontal: 16 }}>{r.opciones.map((o) => { const st = eco && (o.id === eco.buena ? 'bien' : o.id === eco.mia ? 'mal' : null); return <Toque key={o.id} accessibilityLabel={o.name} vibra="toque" onPress={() => !eco && toca(o.id)} estilo={{ width: (width - 42) / 2, height: 92, borderRadius: 20, padding: 10, gap: 4, alignItems: 'center', justifyContent: 'center', backgroundColor: st === 'bien' ? '#1f9d5b' : st === 'mal' ? '#d64550' : '#fff' }}>{o.logo_tcggo || o.logo_scrydex ? <Image source={o.logo_tcggo || o.logo_scrydex} style={{ width: '88%', height: 46 }} contentFit="contain" cachePolicy="memory-disk" /> : null}<Texto tipo="nota" color={st ? '#fff' : '#10202c'} centro numberOfLines={1}>{o.name}</Texto></Toque> })}</View></View>
 }
@@ -192,25 +206,42 @@ function CartaVuelta({ ancho, carta, hecha, onPress }) {
   const caja = useAnimatedStyle(() => ({ transform: [{ scale: sal.value }] }))
   return <Toque hunde={0.95} accessibilityLabel={carta ? carta.name : 'Carta boca abajo'} onPress={onPress}><Animated.View style={[{ width: ancho, height: ancho / PROPORCION }, caja]}><Animated.View style={dorso}><Image source={require('../../recursos/dorso.webp')} style={{ width: ancho, height: ancho / PROPORCION, borderRadius: ancho * 0.06 }} contentFit="cover" /></Animated.View><Animated.View style={cara}>{ult.current && <Carta carta={ult.current} ancho={ancho} />}</Animated.View></Animated.View></Toque>
 }
+// Todas las que pueden ser, por expansiones y de la más nueva a la más vieja, como en la web.
+const COLUMNAS = 'id,market,set_id,local_id,name,name_es,name_en,image_path,image_scrydex,image_tcggo,types,rarity,rarity_en,dex_ids,tcg_sets(name,name_en,tcg_online_code,serie_id,serie_name,serie_name_en,oculto,release_date)'
+function Posibles({ b, set, dice }) {
+  const t = usarTema(); const { width } = useWindowDimensions(); const w = (width - 32 - 20) / 3
+  const { sets } = usarSets('WEST'); const x = usarRetardo(b.trim())
+  const q = useQuery({ queryKey: ['cual-es', x.toLowerCase(), set?.id || ''], meta: { guardar: false }, staleTime: Infinity, placeholderData: (y) => y, queryFn: async () => {
+    const poke = (c) => { c = c.in('category', ['Pokemon', 'Pokémon']); return set ? c.eq('set_id', set.id) : c }
+    if (x.length < 2) return (await buscarCartasUnaVez('', 400, { columnas: COLUMNAS, market: 'WEST', filtrar: poke })).sort((a, b) => String(a.local_id).localeCompare(String(b.local_id), 'es', { numeric: true }))
+    const r = await buscarComoEnCartas(x, 800, { columnas: COLUMNAS, market: 'WEST', sets, filtrar: poke })
+    return ordenarPorExpansion(r.lista, r.leida, sets)
+  } })
+  const filas = useMemo(() => { const F = []; const n = new Map(); for (const c of q.data || []) n.set(c.set_id, (n.get(c.set_id) || 0) + 1); let de = null; for (const c of q.data || []) { if (c.set_id !== de) { de = c.set_id; F.push({ id: `s-${de}`, set: sets.find((s) => s.id === de) || { id: de, market: 'WEST', ...c.tcg_sets }, n: n.get(de) }) } if (F.at(-1).L?.length < 3) F.at(-1).L.push(c); else F.push({ id: c.id, L: [c] }) } return F }, [q.data, sets])
+  return <View style={{ flex: 1, marginHorizontal: 8, borderRadius: 24, overflow: 'hidden', backgroundColor: t.fondo, opacity: q.isPlaceholderData ? 0.6 : 1 }}><FlashList data={filas} keyExtractor={(f) => f.id} getItemType={(f) => (f.set ? 'set' : 'cartas')} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ paddingBottom: 30 }}
+    ListEmptyComponent={q.isPending ? <Siluetas n={4} alto={120} /> : q.isError ? <Fallo reintentar={q.refetch} /> : <Vacio icono="search" titulo="Ninguna se llama así" />}
+    renderItem={({ item: f }) => f.set ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingTop: 18, paddingBottom: 10 }}><Image source={logosDe(f.set)[0]} style={{ width: 74, height: 30 }} contentFit="contain" cachePolicy="memory-disk" /><Texto tipo="fuerte" numberOfLines={1} estilo={{ flex: 1 }}>{nombreSet(f.set)}</Texto><Texto tipo="nota" color="medio">{(f.set.release_date || '').slice(0, 4)} · {f.n}</Texto></View>
+      : <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: 8, paddingBottom: 10 }}>{f.L.map((c) => <Toque key={c.id} accessibilityLabel={`${nombreDeCarta(c)} ${c.local_id}`} onPress={() => dice(c)}><Carta carta={c} ancho={w} /><Texto tipo="nota" color="medio" centro estilo={{ paddingTop: 3 }}>{c.local_id}</Texto></Toque>)}</View>} /></View>
+}
 const PISTA = { era: 'Era', tipo: 'Tipo', rareza: 'Rareza', ilustrador: 'Ilustrador', inicial: 'Empieza por' }
 function CartaDia({ E, pub, mandar }) {
   const { width, height } = useWindowDimensions()
   const t = usarTema()
-  const [b, setB] = useState('')
-  const q = usarBusqueda(b, 'WEST')
+  const [b, setB] = useState(''); const [set, setSet] = useState(null); const [elegir, setElegir] = useState(false)
   const [ult, setUlt] = useState(null)
-  const dice = async (c) => { setB(''); setUlt(c); await mandar({ carta: c.id }, 200) }
+  const dice = async (c) => { setB(''); setSet(null); setUlt(c); await mandar({ carta: c.id }, 0) }
   const P = Object.entries(E.pistas || {}).filter(([, v]) => v)
   const w = Math.min(width * 0.6, (height - 430) * PROPORCION)
-  return <View style={{ flex: 1 }}><ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 20, gap: 14 }}>
-    <Puntos tira={E.intentos.map(() => false)} n={6} />
+  const arriba = <View style={{ gap: 12, paddingBottom: 12 }}><Puntos tira={E.intentos.map(() => false)} n={6} />
     <CampoDeBuscar valor={b} alCambiar={setB} pista="¿Qué carta es?" />
-    {b.trim().length > 1 ? <View style={{ marginHorizontal: 16, borderRadius: 20, overflow: 'hidden', backgroundColor: t.fondo }}>{q.isPending ? <Texto centro color="medio" estilo={{ padding: 20 }}>Buscando…</Texto> : (q.data || []).slice(0, 12).map((c) => <Toque key={c.id} hunde={0.985} onPress={() => dice(c)} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10 }}><Carta carta={c} ancho={44} /><View style={{ flex: 1 }}><Texto tipo="fuerte" numberOfLines={1}>{c.name_es || c.name}</Texto><Texto tipo="nota" color="medio" numberOfLines={1}>{c.tcg_sets?.name} · {c.local_id}</Texto></View></Toque>)}{q.data && !q.data.length && <Texto centro color="medio" estilo={{ padding: 20 }}>Ninguna se llama así</Texto>}</View> : <>
+    <Toque vibra="toque" onPress={() => (set ? setSet(null) : setElegir(true))} estilo={{ alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 8, height: 42, paddingHorizontal: 16, borderRadius: 21, backgroundColor: set ? '#fff' : '#ffffff26' }}><Icono nombre="layers" tamano={18} color={set ? '#10202c' : '#fff'} /><Texto tipo="chico" color={set ? '#10202c' : '#fff'} numberOfLines={1} estilo={{ maxWidth: width - 130, fontFamily: 'Inter_600SemiBold' }}>{set ? nombreSet(set) : 'Elegir su expansión'}</Texto><Icono nombre={set ? 'x' : 'chevronDown'} tamano={16} color={set ? '#10202c' : '#fff'} /></Toque>
+    <ElegirSet abierta={elegir} cerrar={() => setElegir(false)} elegir={(s) => { setSet(s); setElegir(false) }} /></View>
+  // Un solo árbol: si el campo cambiara de sitio al escribir, se cerraría el teclado.
+  return <View style={{ flex: 1 }}>{arriba}{b.trim().length > 1 || set ? <Posibles b={b} set={set} dice={dice} /> : <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 20, gap: 14 }}>
       <View style={{ alignItems: 'center' }}><FotoReto src={E.foto || pub.foto} ancho={w} /></View>
       {P.length > 0 && <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center', paddingHorizontal: 16 }}>{P.map(([k, v]) => <Animated.View key={k} entering={ZoomIn} style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 16, backgroundColor: '#ffffff26' }}><Texto tipo="nota" color="#ffffffb0">{PISTA[k]}</Texto><Texto tipo="fuerte" color="#fff">{String(v?.nombre || v)}</Texto></Animated.View>)}</View>}
       {ult && <Texto centro color="#ffffffd9">No era {ult.name_es || ult.name}. La foto se aclara.</Texto>}
-    </>}
-  </ScrollView></View>
+  </ScrollView>}</View>
 }
 const JUEGOS = { silueta: Silu, caro: Caro, ordena: Ordena, expansion: Expa, parejas: Parejas, carta: CartaDia }
 
@@ -226,7 +257,8 @@ function Final({ juego, libre, p, pub, navigation }) {
   const gano = tira ? bien >= 3 : juego === 'parejas' || E.acertada
   const siguiente = RETOS.find((r) => r.juego !== juego && !hechos[r.juego])
   const c = useQuery({ queryKey: ['carta-reto', E.respuesta], enabled: Boolean(E.respuesta), queryFn: async () => lanzar(await supabase.from('tcg_cards').select('id, market, set_id, local_id, name, name_es, name_en, image_path, image_scrydex, image_tcggo').eq('id', E.respuesta).eq('market', 'WEST').maybeSingle()) })
-  useEffect(() => vibrar(gano ? 'bien' : 'mal'), [])
+  const [proxima] = useState(() => otraLibre(libre))
+  useEffect(() => { vibrar(gano ? 'bien' : 'mal'); (async () => { if (siguiente) await prepararRetos([siguiente.juego]); await prepararRetos([juego], proxima) })() }, [])
   return <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', alignItems: 'center', gap: 16, padding: 20 }}>
     {juego === 'silueta' && <Animated.View entering={ZoomIn.springify().damping(12)}><Pokemon dex={E.buena} tamano={Math.min(260, width * 0.66)} /></Animated.View>}
     {c.data && <Animated.View entering={ZoomIn.springify().damping(14)}><Toque onPress={() => navigation.navigate('Carta', { id: c.data.id, market: 'WEST', carta: c.data })}><Carta carta={c.data} calidad="high" ancho={Math.min(230, width * 0.56)} /></Toque></Animated.View>}
@@ -234,6 +266,6 @@ function Final({ juego, libre, p, pub, navigation }) {
     {tira && <Puntos tira={tira} n={5} />}
     <Texto color="#ffffffd9" centro>{tira ? (bien === 5 ? '¡Pleno!' : gano ? 'Muy bien.' : 'A la próxima.') : gano ? (juego === 'parejas' ? '¡Todas las parejas!' : `A la ${['primera', 'segunda', 'tercera', 'cuarta', 'quinta', 'sexta'][intentos - 1] || 'última'}.`) : 'Prueba con otra.'}</Texto>
     <Animated.View entering={FadeIn.delay(300)} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 20, height: 48, borderRadius: 24, backgroundColor: '#ffffff26' }}><Icono nombre="zap" tamano={22} color="#fde047" /><Texto tipo="titulo" color="#fff">{libre ? 'Por gusto' : yo ? `+${xp} XP` : `Con cuenta: +${xp} XP`}</Texto></Animated.View>
-    <View style={{ alignSelf: 'stretch', gap: 10, marginTop: 14 }}>{siguiente && <Blanco texto={`Siguiente: ${siguiente.titulo}`} icono={siguiente.icono} onPress={() => navigation.replace('Reto', { juego: siguiente.juego })} />}<Blanco texto="Jugar otra" icono="refreshCw" onPress={() => navigation.replace('Reto', { juego, libre: otraLibre(libre) })} /><Toque onPress={navigation.goBack} estilo={{ minHeight: 48, alignItems: 'center', justifyContent: 'center' }}><Texto tipo="boton" color="#fff">Volver</Texto></Toque></View>
+    <View style={{ alignSelf: 'stretch', gap: 10, marginTop: 14 }}>{siguiente && <Blanco texto={`Siguiente: ${siguiente.titulo}`} icono={siguiente.icono} onPress={() => navigation.replace('Reto', { juego: siguiente.juego })} />}<Blanco texto="Jugar otra" icono="refreshCw" onPress={() => navigation.replace('Reto', { juego, libre: proxima })} /><Toque onPress={navigation.goBack} estilo={{ minHeight: 48, alignItems: 'center', justifyContent: 'center' }}><Texto tipo="boton" color="#fff">Volver</Texto></Toque></View>
   </ScrollView>
 }

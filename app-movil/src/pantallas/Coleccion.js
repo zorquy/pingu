@@ -7,6 +7,7 @@ import { SeccionDePartes, usarParte } from '../navegacion'
 import { M, usarAcento, usarTema } from '../base/tema'
 import { usarSesion, usarYo } from '../base/sesion'
 import { avisar } from '../base/avisar'
+import { Deslizable } from '../piezas/Deslizable'
 import { Texto } from '../piezas/Texto'
 import { Toque } from '../piezas/Toque'
 import { Icono } from '../piezas/Icono'
@@ -76,9 +77,9 @@ function Panel() {
       {v.ultima && <Cifras estilo={{ marginTop: 20 }} datos={[[v.ultima.copias, 'cartas'], [v.ultima.distintas, 'distintas'], [v.ultima.sin_precio, 'sin precio']]} />}
       <Movimientos />
       <Tramo titulo="Las que más valen" onPress={() => nav.navigate('MisCartas')} />
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingHorizontal: M }}>
+      <Deslizable contentContainerStyle={{ gap: 12, paddingHorizontal: M }}>
         {mejores ? <Vecinas L={mejores.map((x) => x.carta)}>{mejores.map((x, i) => <View key={x.l.id}><CartaConPrecio carta={x.carta} precio={oculto ? 0 : x.valor} ancho={118} /><View style={{ position: 'absolute', left: 6, top: 6, minWidth: 26, height: 26, borderRadius: 13, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: ['#e4b44a', '#c3ced6', '#c98a55'][i] || 'rgba(8,16,24,.82)' }}><Texto tipo="nota" color={i < 3 ? '#1a1204' : '#fff'} estilo={{ fontFamily: 'Inter_700Bold' }}>{i + 1}</Texto></View></View>)}</Vecinas> : [0, 1, 2].map((i) => <Silueta key={i} alto={165} ancho={118} radio={8} />)}
-      </ScrollView>
+      </Deslizable>
       <TusSets />
       <Ultimas />
       <Tramo titulo="Todo lo tuyo" />
@@ -100,20 +101,20 @@ function Movimientos() {
   const { data: lineas } = usarLineas(); const yo = usarYo(); const t = usarTema()
   const q = useQuery({ queryKey: ['movidas', yo, lineas?.length], enabled: Boolean(lineas?.length), staleTime: 36e5, queryFn: async () => { const desde = new Date(Date.now() - 8 * 864e5).toISOString().slice(0, 10); const [F, C] = await Promise.all([historicoDeExtremos([...new Set(lineas.map((l) => l.card_id))], desde), cartasPorClaves(lineas)]); return movidasDe(lineas, F, (l) => C.get(claveDeLineaEnMercado(l))).sort((x, y) => Math.abs(y.pct) - Math.abs(x.pct)).slice(0, 12) } })
   if (!q.data?.length) return null
-  return <><Tramo titulo="Se mueven esta semana" onPress={() => nav.navigate('Movimientos')} /><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingHorizontal: M }}>{q.data.map((m, i) => { const si = m.cambio >= 0, k = si ? t.bien : t.mal; return <View key={i} style={{ width: 96, gap: 7 }}><Carta carta={m.carta} ancho={96} /><View style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 9, height: 26, borderRadius: 13, backgroundColor: `${k}26` }}><Texto tipo="nota" color={k} estilo={{ fontFamily: 'Inter_700Bold' }}>{si ? '▲' : '▼'} {Math.abs(m.pct || 0).toLocaleString('es-ES', { maximumFractionDigits: 0 })} %</Texto></View><Texto tipo="nota" color="medio">{euros(m.ahora)}</Texto></View> })}</ScrollView></>
+  return <><Tramo titulo="Se mueven esta semana" onPress={() => nav.navigate('Movimientos')} /><Deslizable contentContainerStyle={{ gap: 12, paddingHorizontal: M }}>{q.data.map((m, i) => { const si = m.cambio >= 0, k = si ? t.bien : t.mal; return <View key={i} style={{ width: 96, gap: 7 }}><Carta carta={m.carta} ancho={96} /><View style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 9, height: 26, borderRadius: 13, backgroundColor: `${k}26` }}><Texto tipo="nota" color={k} estilo={{ fontFamily: 'Inter_700Bold' }}>{si ? '▲' : '▼'} {Math.abs(m.pct || 0).toLocaleString('es-ES', { maximumFractionDigits: 0 })} %</Texto></View><Texto tipo="nota" color="medio">{euros(m.ahora)}</Texto></View> })}</Deslizable></>
 }
 function TusSets() {
   const nav = useNavigation(); const { sets } = usarSets('WEST'); const llevo = usarPorSet('WEST')
   const L = sets.map((s) => [s, llevo(s)]).filter(([, n]) => n).sort((a, b) => b[1] / Math.max(1, totalDe(b[0])) - a[1] / Math.max(1, totalDe(a[0]))).slice(0, 10)
   if (!L.length) return null
-  return <><Tramo titulo="Tus expansiones" onPress={() => nav.navigate('Secciones', { screen: 'Colección', params: { parte: { id: 'cartas' } } })} /><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingHorizontal: M }}>{L.map(([s, n]) => <CuadroDeSet key={s.id} s={s} n={n} ancho={168} abrir={() => nav.navigate('Expansion', { id: s.id, market: s.market, set: s })} />)}</ScrollView></>
+  return <><Tramo titulo="Tus expansiones" onPress={() => nav.navigate('Secciones', { screen: 'Colección', params: { parte: { id: 'cartas' } } })} /><Deslizable contentContainerStyle={{ gap: 12, paddingHorizontal: M }}>{L.map(([s, n]) => <CuadroDeSet key={s.id} s={s} n={n} ancho={168} abrir={() => nav.navigate('Expansion', { id: s.id, market: s.market, set: s })} />)}</Deslizable></>
 }
 function Ultimas() {
   const nav = useNavigation(); const { data: lineas } = usarLineas()
   const L = useMemo(() => [...(lineas || [])].sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || ''))).slice(0, 12), [lineas])
   const q = useQuery({ queryKey: ['ultimas', L.map((l) => l.id).join()], enabled: L.length > 0, queryFn: () => cartasPorClaves(L) })
   if (!q.data) return null
-  return <><Tramo titulo="Últimas añadidas" onPress={() => nav.navigate('MisCartas')} /><Vecinas L={L.map((l) => q.data.get(claveDeLineaEnMercado(l))).filter(Boolean)}><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: M }}>{L.map((l) => { const c = q.data.get(claveDeLineaEnMercado(l)); return c && <CartaConPrecio key={l.id} carta={c} ancho={84} debajo={haceCuanto(l.created_at).replace(/^hace /, '')} /> })}</ScrollView></Vecinas></>
+  return <><Tramo titulo="Últimas añadidas" onPress={() => nav.navigate('MisCartas')} /><Vecinas L={L.map((l) => q.data.get(claveDeLineaEnMercado(l))).filter(Boolean)}><Deslizable contentContainerStyle={{ gap: 10, paddingHorizontal: M }}>{L.map((l) => { const c = q.data.get(claveDeLineaEnMercado(l)); return c && <CartaConPrecio key={l.id} carta={c} ancho={84} debajo={haceCuanto(l.created_at).replace(/^hace /, '')} /> })}</Deslizable></Vecinas></>
 }
 export const CartaConPrecio = memo(function CartaConPrecio({ carta, precio, ancho, n, debajo, apagada }) {
   const nav = useNavigation()

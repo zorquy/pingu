@@ -2,7 +2,7 @@
 // La lee el propio móvil (modules/lector), sin mandar ninguna foto, y qué carta es se decide con
 // la misma cuenta que en la web (js/mi-coleccion/escaner-leer.js y escaner-buscar.js).
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ScrollView, Switch, View, useWindowDimensions } from 'react-native'
+import { Switch, View, useWindowDimensions } from 'react-native'
 import { useCameraPermissions } from 'expo-camera'
 import { useKeepAwake } from 'expo-keep-awake'
 import { launchImageLibraryAsync } from 'expo-image-picker'
@@ -13,6 +13,7 @@ import { HAY_LECTOR, Lector, leerFoto } from '../../modules/lector'
 import { M, Seccion, usarTema } from '../base/tema'
 import { usarYo } from '../base/sesion'
 import { avisar } from '../base/avisar'
+import { Deslizable } from '../piezas/Deslizable'
 import { Texto } from '../piezas/Texto'
 import { Toque, vibrar } from '../piezas/Toque'
 import { Icono } from '../piezas/Icono'
@@ -125,9 +126,9 @@ function Bandeja({ s, L, n, total, valor, quedan, todas, solas, alSolas, idioma,
       <Toque accessibilityLabel={`Idioma: ${idioma ? idiomaDe(idioma).nombre : 'el de la carta'}`} vibra="toque" onPress={alIdioma} estilo={{ height: 44, paddingHorizontal: 13, borderRadius: 22, flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: t.caja }}>{idioma ? <Bandera idioma={idioma} ancho={24} /> : <Icono nombre="globe" tamano={20} color="medio" />}<Icono nombre="chevronDown" tamano={15} color="medio" /></Toque>
       <Toque accessibilityLabel="Leer una foto" vibra="toque" onPress={deFoto} estilo={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: t.caja }}><Icono nombre="image" tamano={20} color="medio" /></Toque>
     </View>
-    {L.length ? <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: M }}>{L.map((f) => <Animated.View key={f.id} entering={FadeInDown.delay(300).duration(160)} exiting={FadeOut} layout={LinearTransition.springify().damping(19)}><Toque onPress={() => setToca(f.id)} accessibilityLabel={`${nombreDeCarta(f.carta)}${f.hecha ? ', añadida' : ''}`} estilo={{ width: 78, gap: 5 }}><Carta carta={f.carta} ancho={78} />
+    {L.length ? <Deslizable contentContainerStyle={{ gap: 10, paddingHorizontal: M }}>{L.map((f) => <Animated.View key={f.id} entering={FadeInDown.delay(300).duration(160)} exiting={FadeOut} layout={LinearTransition.springify().damping(19)}><Toque onPress={() => setToca(f.id)} accessibilityLabel={`${nombreDeCarta(f.carta)}${f.hecha ? ', añadida' : ''}`} estilo={{ width: 78, gap: 5 }}><Carta carta={f.carta} ancho={78} />
       <View style={{ position: 'absolute', right: 4, top: 4 }}>{f.hecha ? <Chapita color="#0b8a60" icono="check" /> : !f.segura ? <Chapita color="#c87a08" icono="helpCircle" /> : null}</View>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><Bandera idioma={f.idioma} ancho={18} /><Texto tipo="nota" color="medio" numberOfLines={1}>{f.cantidad > 1 ? `×${f.cantidad}` : valor(f) ? euros(valor(f)) : estadoDe(f.estado)?.id}</Texto></View></Toque></Animated.View>)}</ScrollView>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><Bandera idioma={f.idioma} ancho={18} /><Texto tipo="nota" color="medio" numberOfLines={1}>{f.cantidad > 1 ? `×${f.cantidad}` : valor(f) ? euros(valor(f)) : estadoDe(f.estado)?.id}</Texto></View></Toque></Animated.View>)}</Deslizable>
       : <View style={{ height: 100, marginHorizontal: M, borderRadius: 18, borderWidth: 2, borderStyle: 'dashed', borderColor: t.tenue, alignItems: 'center', justifyContent: 'center' }}><Texto color="medio">Pasa una carta y luego otra</Texto></View>}
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: M }}>
       <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 9 }}><Switch accessibilityLabel="Añadir solas" value={solas} onValueChange={alSolas} trackColor={{ true: '#0b8a60', false: t.cajaAlta }} thumbColor="#fff" /><Texto tipo="chico" color="medio">Añadir solas</Texto></View>
@@ -141,7 +142,7 @@ function Ajustar({ f, cerrar, cambiar, quitar, ver }) {
   const [u, setU] = useState(f); useEffect(() => { if (f) setU(f) }, [f]); const v = f || u
   return <Hoja abierta={Boolean(f)} alCerrar={cerrar} titulo={v ? nombreDeCarta(v.carta) : ' '} pie={<View style={{ flexDirection: 'row', gap: 10 }}><Boton suave texto="Quitar" icono="trash" onPress={quitar} estilo={{ flex: 1 }} /><Boton texto="Listo" onPress={cerrar} estilo={{ flex: 1 }} /></View>}>{v && <View style={{ gap: 16 }}>
     {v.hecha ? <View style={{ paddingHorizontal: M, gap: 12, alignItems: 'center' }}><Carta carta={v.carta} ancho={150} /><Texto color="medio">Ya está en tu colección</Texto><Boton suave texto="Ver la carta" onPress={() => ver(v.carta)} /></View> : <>
-      {v.otras?.length > 0 && <View style={{ gap: 9 }}><Texto tipo="chico" color="medio" estilo={{ paddingHorizontal: M }}>{v.segura ? 'O una de estas' : '¿Cuál es?'}</Texto><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: M }}>{[v.carta, ...v.otras].map((c, i) => <Toque key={`${c.id}${i}`} vibra="toque" accessibilityLabel={nombreDeCarta(c)} onPress={() => { if (!i) return cambiar({ segura: true }); cambiar({ carta: c, otras: [v.carta, ...v.otras.filter((o) => o !== c)], segura: true, variante: versionDe(c), P: null }); preciosGuardados([c.id]).then((P) => cambiar({ P }), () => {}) }} estilo={{ borderRadius: 9, borderWidth: 3, borderColor: i ? 'transparent' : '#e4b44a' }}><Carta carta={c} ancho={88} /></Toque>)}</ScrollView></View>}
+      {v.otras?.length > 0 && <View style={{ gap: 9 }}><Texto tipo="chico" color="medio" estilo={{ paddingHorizontal: M }}>{v.segura ? 'O una de estas' : '¿Cuál es?'}</Texto><Deslizable contentContainerStyle={{ gap: 10, paddingHorizontal: M }}>{[v.carta, ...v.otras].map((c, i) => <Toque key={`${c.id}${i}`} vibra="toque" accessibilityLabel={nombreDeCarta(c)} onPress={() => { if (!i) return cambiar({ segura: true }); cambiar({ carta: c, otras: [v.carta, ...v.otras.filter((o) => o !== c)], segura: true, variante: versionDe(c), P: null }); preciosGuardados([c.id]).then((P) => cambiar({ P }), () => {}) }} estilo={{ borderRadius: 9, borderWidth: 3, borderColor: i ? 'transparent' : '#e4b44a' }}><Carta carta={c} ancho={88} /></Toque>)}</Deslizable></View>}
       <Copia v={v} carta={v.carta} poner={cambiar} /></>}
   </View>}</Hoja>
 }

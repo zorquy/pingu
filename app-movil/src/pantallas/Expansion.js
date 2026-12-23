@@ -1,11 +1,12 @@
 // Una expansión: su logo y su color, lo que llevas y todas sus cartas. La lista solo crea las que
 // se ven, así que una de 300 va igual de suelta que una de 20.
 import { useLayoutEffect, useMemo, useState } from 'react'
-import { ScrollView, View, useWindowDimensions } from 'react-native'
+import { View, useWindowDimensions } from 'react-native'
 import { FlashList } from '@shopify/flash-list'
 import { Image } from 'expo-image'
 import { BotonDeCabecera } from '../navegacion'
 import { M, Seccion, usarTema } from '../base/tema'
+import { Deslizable } from '../piezas/Deslizable'
 import { Texto } from '../piezas/Texto'
 import { Fallo, Ficha, Silueta, Vacio } from '../piezas/base'
 import { CartaConPrecio } from './Coleccion'
@@ -41,7 +42,7 @@ export default function Expansion({ route, navigation }) {
     <View style={{ paddingHorizontal: M, paddingBottom: 14, gap: 14 }}>
       {logo && <Image source={logo} style={{ height: 92, width: '78%', alignSelf: 'center' }} contentFit="contain" cachePolicy="memory-disk" onError={() => setI(i + 1)} />}
       {yo && total > 0 && <View style={{ gap: 7 }}><View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Texto tipo="fuerte">{n} de {total}</Texto><Texto tipo="fuerte" color="bien">{Math.round((n / total) * 100)} %</Texto></View><View style={{ height: 8, borderRadius: 4, backgroundColor: t.caja, overflow: 'hidden' }}><View style={{ width: `${(n / total) * 100}%`, height: 8, borderRadius: 4, backgroundColor: t.bien }} /></View></View>}
-      {yo && <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}><Ficha texto="Todas" puesta={ver === 'todas'} onPress={() => setVer('todas')} /><Ficha texto="Tengo" n={n} puesta={ver === 'tengo'} onPress={() => setVer('tengo')} /><Ficha texto="Me faltan" n={total - n} puesta={ver === 'faltan'} onPress={() => setVer('faltan')} /></ScrollView>}
+      {yo && <Deslizable contentContainerStyle={{ gap: 8 }}><Ficha texto="Todas" puesta={ver === 'todas'} onPress={() => setVer('todas')} /><Ficha texto="Tengo" n={n} puesta={ver === 'tengo'} onPress={() => setVer('tengo')} /><Ficha texto="Me faltan" n={total - n} puesta={ver === 'faltan'} onPress={() => setVer('faltan')} /></Deslizable>}
     </View>
   )
   if (q.isError && !cartas.length) return <Fallo reintentar={q.refetch} />

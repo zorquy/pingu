@@ -20,7 +20,7 @@ import { Avatar, Fallo, Ficha, Siluetas, Tramo, Vacio, deLaWeb, nombreDe } from 
 import { Cifras, anchoDe } from '../piezas/bloques'
 import { cartasPorClaves } from '../../../js/mi-coleccion/datos.js'
 import { euros } from '../../../js/cardmarket.js'
-import { CampoDeBuscar } from './Foro'
+import { CampoDeBuscar } from '../piezas/CampoDeBuscar'
 
 // Las cartas y los productos de una lista de fichas de stock.
 const conDibujo = async (F) => { const cs = F.filter((x) => x.card_id), ps = [...new Set(F.map((x) => x.product_id).filter(Boolean))]; const [C, P] = await Promise.all([cs.length ? cartasPorClaves(cs) : new Map(), ps.length ? supabase.from('tcg_products').select('id,name,image').in('id', ps).then((r) => r.data || []) : []]); return F.map((x) => ({ ...x, carta: x.card_id ? C.get(`${x.card_id}|${x.market || 'WEST'}`) : null, producto: P.find((p) => p.id === x.product_id) })).filter((x) => x.carta || x.producto) }

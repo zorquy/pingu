@@ -1,11 +1,12 @@
 // Un botón que dice lo elegido y abre una hoja con las opciones. Es lo que en la web son los
 // filtros de una fila: aquí no ocupan sitio hasta que se tocan.
 import { useState } from 'react'
-import { ScrollView, View } from 'react-native'
+import { View } from 'react-native'
 import { M, usarAcento, usarTema } from '../base/tema'
 import { Bandera } from './Bandera'
 import { Hoja } from './Hoja'
 import { Icono } from './Icono'
+import { Deslizable } from './Deslizable'
 import { Texto } from './Texto'
 import { Toque } from './Toque'
 
@@ -25,4 +26,4 @@ export function Desplegable({ titulo, opciones, elegida, alElegir, soloIcono, ne
     <Hoja abierta={abierto} alCerrar={() => setAbierto(false)} titulo={titulo}>{opciones.map((x) => { const si = x === o; return <Toque key={String(x.id)} vibra="toque" hunde={0.985} onPress={() => { alElegir(x.id); setAbierto(false) }} accessibilityState={{ selected: si }} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 58, marginHorizontal: M, borderBottomWidth: 1, borderColor: t.raya }}>{(x.icono || x.bandera) && <View style={{ width: 30, alignItems: 'center' }}><Marca o={x} color={si ? a.color : 'medio'} tamano={22} /></View>}<Texto tipo="fuerte" color={si ? a.color : 'texto'} estilo={{ flex: 1 }}>{x.texto}</Texto>{x.n != null && <Texto tipo="chico" color="medio">{Number(x.n).toLocaleString('es-ES')}</Texto>}{si && <Icono nombre="check" tamano={20} color={a.color} />}</Toque> })}</Hoja>
   </>
 }
-export const FilaDeFiltros = ({ children, estilo }) => <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={[{ gap: 8, paddingHorizontal: M, paddingVertical: 10 }, estilo]}>{children}</ScrollView>
+export const FilaDeFiltros = ({ children, estilo }) => <Deslizable style={{ flexGrow: 0 }} contentContainerStyle={[{ gap: 8, paddingHorizontal: M, paddingVertical: 10 }, estilo]}>{children}</Deslizable>

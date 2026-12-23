@@ -331,7 +331,8 @@ async function intentar(carta) {
 let esperaBusqueda = null
 let turnoBusqueda = 0
 let setsDeLogos = null
-const soloPokemon = (q) => q.eq('category', 'Pokemon')
+// Las del español van con acento: con una sola escritura faltaban 3.356 (toda la era Mega).
+const soloPokemon = (q) => q.in('category', ['Pokemon', 'Pokémon'])
 
 async function setsConLogo() {
   if (!setsDeLogos) setsDeLogos = await setsDelCatalogo('WEST', { cliente: supabase }).catch(() => [])

@@ -1,13 +1,13 @@
 // Comunidad: el foro (recientes y salas), los eventos, la gente y los creadores.
 import { memo, useLayoutEffect, useMemo, useState } from 'react'
-import { RefreshControl, ScrollView, TextInput, View, useWindowDimensions } from 'react-native'
+import { RefreshControl, ScrollView, View, useWindowDimensions } from 'react-native'
 import { FlashList } from '@shopify/flash-list'
 import { Image } from 'expo-image'
 import { useNavigation } from '@react-navigation/native'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { avisar } from '../base/avisar'
 import { BotonDeCabecera, SeccionDePartes, usarParte } from '../navegacion'
-import { LETRA, M, Seccion, usarAcento, usarTema } from '../base/tema'
+import { M, Seccion, usarAcento, usarTema } from '../base/tema'
 import { usarYo } from '../base/sesion'
 import { supabase } from '../base/supabase'
 import { lanzar } from '../base/datos'
@@ -17,6 +17,7 @@ import { Icono } from '../piezas/Icono'
 import { PestanasArriba } from '../piezas/PestanasArriba'
 import { Avatar, Boton, Fallo, Ficha, Fila, Siluetas, Tramo, Vacio, deLaWeb, nombreDe } from '../piezas/base'
 import { Caras, Cifras, anchoDe, num } from '../piezas/bloques'
+import { CampoDeBuscar } from '../piezas/CampoDeBuscar'
 import { Desplegable, FilaDeFiltros } from '../piezas/Desplegable'
 import { iconoDeSala } from '../../../js/foro-salas.js'
 import { TEMAS as TEMAS_CREADOR } from '../../../js/perfil-redes.js'
@@ -129,10 +130,6 @@ function Eventos() {
     </>}</ScrollView>
 }
 // ── Gente ──
-export function CampoDeBuscar({ valor, alCambiar, pista, foco, alEnviar }) {
-  const t = usarTema()
-  return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, height: 48, marginHorizontal: M, paddingHorizontal: 16, borderRadius: 24, backgroundColor: t.caja }}><Icono nombre="search" tamano={20} color="medio" /><TextInput value={valor} onChangeText={alCambiar} placeholder={pista} placeholderTextColor={t.medio} autoFocus={foco} autoCorrect={false} autoCapitalize="none" returnKeyType="search" onSubmitEditing={alEnviar} style={{ flex: 1, height: 48, fontSize: 16, fontFamily: LETRA.normal, color: t.texto, padding: 0 }} />{valor ? <Toque accessibilityLabel="Borrar" onPress={() => alCambiar('')} estilo={{ padding: 8, marginRight: -8 }}><Icono nombre="x" tamano={18} color="medio" /></Toque> : null}</View>
-}
 const limpio = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[%_,()]/g, ' ').trim()
 const COL_GENTE = 'id, username, display_name, avatar_url, banner_url, banner_color, total_xp, current_streak, last_active_date, is_creator'
 function Gente() {

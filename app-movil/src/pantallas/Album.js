@@ -31,7 +31,7 @@ import { cartasDeSets, cartasPorClaves, claveDeCarta, claveDeLineaEnMercado } fr
 import { REJILLAS, TAPAS, rejillaDe } from '../../../js/mi-coleccion/album-forma.js'
 import { MAX_CARTAS, bolsilloDe, esDeSet } from '../../../js/mi-coleccion/album-sitio.js'
 import { nombreDeCarta } from '../../../js/catalogo-series.js'
-import { CampoDeBuscar } from './Foro'
+import { CampoDeBuscar } from '../piezas/CampoDeBuscar'
 
 export const TAPA = { azul: ['#2f6fa3', '#173c5c'], rojo: ['#c5434d', '#6d1d26'], verde: ['#2f9468', '#12482f'], amarillo: ['#dba636', '#7c5510'], morado: ['#7d5bd0', '#3b2574'], rosa: ['#d95c97', '#7a2450'], negro: ['#3b4753', '#151c23'], crema: ['#e6d9bd', '#a8946a'] }
 const llave = (b) => claveDeCarta(b.id, b.m)

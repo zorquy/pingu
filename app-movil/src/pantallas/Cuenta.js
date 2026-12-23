@@ -15,6 +15,7 @@ import { lanzar } from '../base/datos'
 import { avisar } from '../base/avisar'
 import { usarPreferencias } from '../base/preferencias'
 import { WEB } from '../base/arranque'
+import { PAQUETE } from '../base/version'
 import { abrirEnlace } from '../enlaces'
 import { Texto } from '../piezas/Texto'
 import { Toque, vibrar } from '../piezas/Toque'
@@ -23,7 +24,7 @@ import { Pokemon } from '../piezas/Pokemon'
 import { Avatar, Boton, Fallo, Ficha, Fila, Siluetas, Tramo, Vacio, nombreDe } from '../piezas/base'
 import { CartaConPrecio, SinCuenta } from './Coleccion'
 import { Vecinas } from '../piezas/abrir'
-import { CampoDeBuscar } from './Foro'
+import { CampoDeBuscar } from '../piezas/CampoDeBuscar'
 import { usarNoLeidos } from '../datos/avisos'
 import { cambiarCerrojo, usarCerrojo } from '../base/cerrojo'
 import { Hoja } from '../piezas/Hoja'
@@ -112,7 +113,7 @@ export function Ajustes({ navigation }) {
     {sesion && <Fila titulo="Borrar mi cuenta" onPress={() => web('/ajustes?ver=borrar')} derecha={<Icono nombre="externalLink" tamano={18} color="tenue" />} izquierda={<Icono nombre="trash" color="medio" />} />}
     <Fila titulo="Privacidad" onPress={() => web('/privacidad')} derecha={<Icono nombre="externalLink" tamano={18} color="tenue" />} izquierda={<Icono nombre="shield" color="medio" />} />
     {sesion && <Boton suave icono="logOut" texto="Cerrar sesión" onPress={async () => { await salir(); navigation.popToTop() }} estilo={{ margin: M, marginTop: 28 }} />}
-    <Texto tipo="nota" color="tenue" centro estilo={{ marginTop: 14 }}>PokeDoc {Constants.expoConfig?.version || ''}</Texto>
+    <Texto tipo="nota" color="tenue" centro estilo={{ marginTop: 14 }}>PokeDoc {Constants.expoConfig?.version || ''} · prueba {PAQUETE}</Texto>
     <Hoja abierta={widgets} alCerrar={() => setWidgets(false)} titulo="Elige uno y ponlo"><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingHorizontal: M }}>{WIDGETS.map(([k, x, i, c, tinta]) => <Toque key={k} vibra="golpe" onPress={() => { setWidgets(false); if (!pegarWidget(k)) avisar('Mantén pulsada la pantalla de inicio del móvil y busca PokeDoc') }} estilo={{ width: anchoDe(width, 2, 12), height: 112, borderRadius: 24, padding: 16, justifyContent: 'space-between', backgroundColor: c }}><Icono nombre={i} tamano={32} color={tinta} /><Texto tipo="fuerte" color={tinta}>{x}</Texto></Toque>)}</View></Hoja>
   </ScrollView>
 }

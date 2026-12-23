@@ -13,6 +13,7 @@ import { M, Seccion, usarAcento, usarTema } from '../base/tema'
 import { usarYo } from '../base/sesion'
 import { supabase } from '../base/supabase'
 import { WEB } from '../base/arranque'
+import { Deslizable } from '../piezas/Deslizable'
 import { Texto } from '../piezas/Texto'
 import { Toque, vibrar } from '../piezas/Toque'
 import { Icono } from '../piezas/Icono'
@@ -20,7 +21,7 @@ import { Carta as Foto, PROPORCION } from '../piezas/Carta'
 import { Grafica } from '../piezas/Grafica'
 import { Hoja } from '../piezas/Hoja'
 import { ES_RECIENTE, alSegundoToque, vecinasDe } from '../piezas/abrir'
-import { Bandera, HAY_BANDERA } from '../piezas/Bandera'
+import { Bandera, idiomasDe } from '../piezas/Bandera'
 import { Avatar, Boton, Ficha, Fila, Silueta, Tramo, nombreDe } from '../piezas/base'
 import { nombreSet, usarAnadir, usarCambiarLinea, usarDeseos, usarLineas, usarPrecioDeCarta, usarQuiero, valorDeCopia } from '../datos/coleccion'
 import { ESTADOS, ESTADO_POR_DEFECTO, IDIOMAS, estadoDe, euros, idiomaDe } from '../../../js/cardmarket.js'
@@ -176,7 +177,7 @@ function Contenido({ carta, market }) {
       {mias.length > 0 && <><Tramo titulo="Las tuyas" />{mias.map((l) => <Fila key={l.id} onPress={() => setEditar(l)} izquierda={<Bandera idioma={l.idioma} ancho={34} />} titulo={l.gradeo || `${estadoDe(l.estado)?.nombre || 'Sin estado'}`} debajo={[l.variante && l.variante !== 'normal' && nombreDeVariante(l.variante), l.cambio > 0 && `Das ${l.cambio}`].filter(Boolean).join(' · ')}
         derecha={<View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 24, backgroundColor: t.caja }}><Paso icono={l.cantidad > 1 ? 'minus' : 'trash'} nombre="Quitar una" onPress={() => cambiar.mutate({ id: l.id, cantidad: l.cantidad - 1 })} /><Texto tipo="fuerte" estilo={{ minWidth: 20, textAlign: 'center' }}>{l.cantidad}</Texto><Paso icono="plus" nombre="Añadir otra" onPress={() => cambiar.mutate({ id: l.id, cantidad: l.cantidad + 1 })} /></View>} />)}</>}
       {dan.data?.length > 0 && <><Tramo titulo="Quién la da" />{dan.data.slice(0, 8).map((f, i) => <QuienDa key={i} f={f} />)}</>}
-      <Hoja abierta={elegir} alCerrar={() => setElegir(false)} titulo="Precio en…"><View style={{ paddingBottom: 8 }}>{IDIOMAS.filter((i) => HAY_BANDERA.includes(i.id)).map((i) => <Fila key={i.id} titulo={i.nombre} izquierda={<Bandera idioma={i.id} ancho={34} />} derecha={i.id === idioma && <Icono nombre="check" color="bien" />} onPress={() => { setIdioma(i.id); if (market !== 'JP') globalThis.localStorage?.setItem(IDIOMA_CLAVE, i.id); setElegir(false); vibrar() }} />)}</View></Hoja>
+      <Hoja abierta={elegir} alCerrar={() => setElegir(false)} titulo="Precio en…"><View style={{ paddingBottom: 8 }}>{IDIOMAS.filter((i) => idiomasDe(market).includes(i.id)).map((i) => <Fila key={i.id} titulo={i.nombre} izquierda={<Bandera idioma={i.id} ancho={34} />} derecha={i.id === idioma && <Icono nombre="check" color="bien" />} onPress={() => { setIdioma(i.id); if (market !== 'JP') globalThis.localStorage?.setItem(IDIOMA_CLAVE, i.id); setElegir(false); vibrar() }} />)}</View></Hoja>
       <EditarCopia linea={editar} alCerrar={() => setEditar(null)} />
     </View>
   )
@@ -210,13 +211,13 @@ function Pie({ carta, market, estilo }) {
     </Animated.View>
   )
 }
-const Grupo = ({ titulo, children }) => <View style={{ gap: 10, marginBottom: 20 }}><Texto tipo="chico" color="medio" estilo={{ paddingHorizontal: M }}>{titulo}</Texto><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: M }}>{children}</ScrollView></View>
+const Grupo = ({ titulo, children }) => <View style={{ gap: 10, marginBottom: 20 }}><Texto tipo="chico" color="medio" estilo={{ paddingHorizontal: M }}>{titulo}</Texto><Deslizable contentContainerStyle={{ gap: 8, paddingHorizontal: M }}>{children}</Deslizable></View>
 export function Copia({ v, poner, carta, sinCantidad }) {
   const t = usarTema()
   const versiones = useMemo(() => variantesDeCarta(carta || {}), [carta])
   return (
     <View>
-      <Grupo titulo="Idioma">{IDIOMAS.filter((i) => HAY_BANDERA.includes(i.id)).map((i) => <Toque key={i.id} accessibilityLabel={i.nombre} accessibilityState={{ selected: v.idioma === i.id }} vibra="toque" onPress={() => poner({ idioma: i.id })} estilo={{ width: 58, height: 52, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: t.caja, borderWidth: 2, borderColor: v.idioma === i.id ? '#e4b44a' : 'transparent' }}><Bandera idioma={i.id} ancho={32} /></Toque>)}</Grupo>
+      <Grupo titulo="Idioma">{IDIOMAS.filter((i) => idiomasDe(carta?.market || v.market).includes(i.id)).map((i) => <Toque key={i.id} accessibilityLabel={i.nombre} accessibilityState={{ selected: v.idioma === i.id }} vibra="toque" onPress={() => poner({ idioma: i.id })} estilo={{ width: 58, height: 52, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: t.caja, borderWidth: 2, borderColor: v.idioma === i.id ? '#e4b44a' : 'transparent' }}><Bandera idioma={i.id} ancho={32} /></Toque>)}</Grupo>
       <Grupo titulo={`Estado · ${estadoDe(v.estado)?.que || ''}`}>{ESTADOS.map((e) => <Ficha key={e.id} texto={e.id} puesta={v.estado === e.id} onPress={() => poner({ estado: e.id })} />)}</Grupo>
       {versiones.length > 1 && <Grupo titulo="Versión">{versiones.map((x) => { const id = typeof x === 'string' ? x : x.id || x.nuestro; return <Ficha key={id} texto={nombreDeVariante(id)} puesta={(v.variante || 'normal') === id} onPress={() => poner({ variante: id })} /> })}</Grupo>}
       {!sinCantidad && <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: M, marginBottom: 6 }}><Texto tipo="fuerte">Cuántas</Texto><View style={{ flexDirection: 'row', alignItems: 'center', borderRadius: 26, backgroundColor: t.caja }}><Paso icono="minus" nombre="Una menos" onPress={() => poner({ cantidad: Math.max(1, v.cantidad - 1) })} /><Texto tipo="titulo" estilo={{ minWidth: 34, textAlign: 'center' }}>{v.cantidad}</Texto><Paso icono="plus" nombre="Una más" onPress={() => poner({ cantidad: Math.min(999, v.cantidad + 1) })} /></View></View>}

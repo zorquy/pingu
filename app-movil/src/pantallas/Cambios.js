@@ -27,7 +27,7 @@ import { euros, idiomaDe } from '../../../js/cardmarket.js'
 import { nombreDeCarta } from '../../../js/catalogo-series.js'
 import { usarTratos } from '../datos/tratos'
 import { Vecinas, usarAbrir } from '../piezas/abrir'
-import { CampoDeBuscar } from './Foro'
+import { CampoDeBuscar } from '../piezas/CampoDeBuscar'
 import { SinCuenta } from './Coleccion'
 
 const VISTAS = [{ id: 'mercado', texto: 'Mercado', icono: 'store' }, { id: 'quiero', texto: 'Quiero', icono: 'heart' }, { id: 'doy', texto: 'Doy', icono: 'gift' }, { id: 'cruces', texto: 'Cruces', icono: 'arrowLeftRight' }]
@@ -114,11 +114,13 @@ function Cruces({ vivos }) {
     renderItem={({ item: x }) => {
       if (ver === 'curso') return <EnCurso o={x} yo={yo} w={w} />
       const [quees, color, icono] = DE_TIPO[x.tipo]; const mas = x.teDa.reduce((s, y) => s + y.precio, 0) - x.leDas.reduce((s, y) => s + y.precio, 0)
-      return <View style={{ marginHorizontal: M, marginBottom: 14, padding: 14, borderRadius: 24, gap: 12, backgroundColor: t.caja }}>
-        <Toque hunde={0.985} onPress={() => nav.navigate('Persona', { username: x.username, id: x.user_id, perfil: { ...x, id: x.user_id } })} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><Avatar perfil={{ ...x, id: x.user_id }} tamano={44} /><Texto tipo="titulo" numberOfLines={1} estilo={{ flex: 1 }}>{nombreDe(x)}</Texto><View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 32, paddingHorizontal: 12, borderRadius: 16, backgroundColor: `${color}2b` }}><Icono nombre={icono} tamano={16} color={color} /><Texto tipo="nota" color={color} estilo={{ fontFamily: 'Inter_700Bold' }}>{quees}</Texto></View></Toque>
+      const mesa = () => nav.navigate('Proponer', { otro: { id: x.user_id, username: x.username, display_name: x.display_name, avatar_url: x.avatar_url }, prefill: { suyas: x.teDa.map((y) => y.carta.id), mias: x.leDas.map((y) => y.carta.id) } })
+      // La tarjeta abre el trato; a la persona se va por su foto y su nombre.
+      return <Toque hunde={0.985} onPress={mesa} accessibilityLabel={`${quees} con ${nombreDe(x)}`} estilo={{ marginHorizontal: M, marginBottom: 14, padding: 14, borderRadius: 24, gap: 12, backgroundColor: t.caja }}>
+        <Toque hunde={0.985} accessibilityLabel={`Ver a ${nombreDe(x)}`} onPress={() => nav.navigate('Persona', { username: x.username, id: x.user_id, perfil: { ...x, id: x.user_id } })} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><Avatar perfil={{ ...x, id: x.user_id }} tamano={44} /><Texto tipo="titulo" numberOfLines={1} estilo={{ flex: 1 }}>{nombreDe(x)}</Texto><View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 32, paddingHorizontal: 12, borderRadius: 16, backgroundColor: `${color}2b` }}><Icono nombre={icono} tamano={16} color={color} /><Texto tipo="nota" color={color} estilo={{ fontFamily: 'Inter_700Bold' }}>{quees}</Texto></View></Toque>
         <View style={{ flexDirection: 'row', gap: 10 }}><Bandeja titulo="Te da" L={x.teDa} color={t.bien} ancho={w} /><Bandeja titulo="Le das" L={x.leDas} color={t.ambar} ancho={w} /></View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><Texto tipo="chico" color="medio" estilo={{ flex: 1 }}>{x.tipo !== 'cambio' ? `En dinero, ${euros(Math.abs(mas))}` : Math.abs(mas) < 1 ? 'Os cuadra justo' : mas > 0 ? `Te llevas ${euros(mas)} más` : `Pones ${euros(-mas)} más`}</Texto><Boton texto={x.tipo === 'compra' ? 'Comprar' : x.tipo === 'venta' ? 'Vender' : 'Proponer'} estilo={{ minHeight: 44 }} onPress={() => nav.navigate('Proponer', { otro: { id: x.user_id, username: x.username, display_name: x.display_name, avatar_url: x.avatar_url }, prefill: { suyas: x.teDa.map((y) => y.carta.id), mias: x.leDas.map((y) => y.carta.id) } })} /></View>
-      </View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><Texto tipo="chico" color="medio" estilo={{ flex: 1 }}>{x.tipo !== 'cambio' ? `En dinero, ${euros(Math.abs(mas))}` : Math.abs(mas) < 1 ? 'Os cuadra justo' : mas > 0 ? `Te llevas ${euros(mas)} más` : `Pones ${euros(-mas)} más`}</Texto><Boton texto={x.tipo === 'compra' ? 'Comprar' : x.tipo === 'venta' ? 'Vender' : 'Proponer'} estilo={{ minHeight: 44 }} onPress={mesa} /></View>
+      </Toque>
     }} />
 }
 function EnCurso({ o, yo, w }) {
