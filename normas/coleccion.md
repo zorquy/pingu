@@ -583,6 +583,10 @@
   `tapaCerradaHtml`, nunca una maqueta aparte) y Datos (el ⋯: nombre,
   descripción, público y borrar). El aspecto vive en `user_albums.estilo`
   (jsonb, migración 1050) y se ofrece solo si la fila trae la columna.
+- **La hoja de doce es de 4 × 3 y se llama `3x4`** (tanda 1671, RySTCGs y PINGU:
+  «no hay ningún álbum con ese layout»): cuatro a lo ancho y tres a lo alto. El id
+  es el guardado en `user_albums.rejilla` y en su CHECK, así que no se renombra: las
+  medidas salen SIEMPRE de `rejillaDe()`, nunca de leer el id.
 - **El modo evento es `/evento` y su QR lleva a `/evento/<usuario>`**
   (tandas 1029 y 1030; antes «feria», 794), que desde la 1426 es su PUESTO DE
   CAMBIOS (`js/evento-puesto.js`, PINGU: «muy visual… y con filtros para buscar

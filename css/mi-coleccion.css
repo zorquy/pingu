@@ -6796,6 +6796,11 @@ button.mc-cifra-ficha:hover { background: var(--ice-dark); }
     box-shadow: 0 0 0 1px rgb(255 255 255 / 22%);
   }
 
+  /* Con cuatro por fila (1671), el círculo a 22 y en la esquina; se tocan los mismos 44. */
+  .mc-binder[style*='--cols:4'] .mc-bolsillo .mc-mas { place-items: end; padding: 8px; }
+  .mc-binder[style*='--cols:4'] .mc-bolsillo .mc-mas svg { width: 14px; height: 14px; }
+  .mc-binder[style*='--cols:4'] .mc-bolsillo .mc-mas::before { inset: 18px 4px 4px 18px; }
+
   .mc-bolsillo .mc-mas.mc-mas-hecho,
   .mc-rejilla-celda .mc-mas.mc-mas-hecho {
     background: none;

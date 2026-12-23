@@ -4,6 +4,23 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-23 (908) — PINGU-Claude (1671 — Álbumes de doce a 4 × 3 y, en Android, la web fuera de las barras del móvil)
+
+**Hecho**: dos avisos de la gente. **RySTCGs**: las hojas de doce de un álbum son ahora de **cuatro a lo ancho y tres a lo
+alto** (iban al revés; ningún archivador es así). Los álbumes que ya había cambian solos: mismas cartas, misma página y mismo
+orden, sin SQL. En el móvil, con cuatro por fila el «+» se encoge para no tapar la carta (se toca igual de grande). La app lo
+coge del mismo fichero, en su próximo APK. **Erik** (Android, web instalada): la web se pintaba debajo de la hora y de los
+botones del móvil. Lo pedíamos nosotros con `viewport-fit=cover`, que solo hace falta en el iPhone: en Android se quita antes de
+pintar. El iPhone y las apps siguen igual.
+
+**Sin confirmar**: Erik también ve el Panel casi vacío. En su captura hay trozos de dos momentos distintos a la misma altura:
+el navegador solo ha repintado partes. Aquí no se reproduce; se espera que se vaya con lo mismo, pero lo tiene que decir él.
+
+**Ficheros**: js/mi-coleccion/album-forma.js, css/mi-coleccion.css, generar-barra-movil.mjs y las 61 páginas (su script de
+arranque), novedades.json, normas/coleccion.md, normas/interfaz.md.
+
+**Pendiente**: subir de la 1611 a la 1671, tras ejecutar las SQL 1612 y 1613. Que Erik lo pruebe después de subir.
+
 ## 2026-12-23 (907) — PINGU-Claude (1670 — La beta 1.0 de la app: bienvenida, contar un fallo y repaso de todas las pantallas)
 
 **Hecho (en la app)**: la **beta 1.0**, para que PINGU se la pase a sus amigos. **Bienvenida** la primera vez: es una prueba,

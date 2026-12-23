@@ -805,6 +805,12 @@
   se toca no se mueve al contestar: la prueba mide la posición antes y después. Un formulario que la app muda de sitio sigue
   siendo el de la web; lo que necesite saber de él, que lo avise la web con un evento.
 
+- **`viewport-fit=cover` es solo para el iPhone y la app** (tanda 1671): en un
+  Android lo quita el script de arranque (`CLASE_MOVIL`, `generar-barra-movil.mjs`)
+  antes de pintar. Con él, Chrome mete la web instalada debajo de la hora y de los
+  botones, y hay móviles que dicen que esas barras miden 0. Una página nueva lleva
+  ese script; no se arregla con huecos a mano.
+
 ## La app nativa (`app-movil/`, tanda 1661)
 
 Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida en una app, hasta el APK 17) y

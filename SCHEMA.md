@@ -55247,6 +55247,17 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1671 — Álbumes de doce a 4 × 3 y, en Android, la web fuera de las barras del móvil
+
+- **`REJILLAS['3x4']` = 4 columnas × 3 filas.** El id no cambia (lo guarda `user_albums.rejilla` y lo limita su CHECK); como
+  sigue habiendo 12 por página, ni el orden ni las páginas se mueven. Etiquetas, vista previa, imagen de página, vecinas de
+  «Sugerir» y la app salen de `rejillaDe()`. Con `--cols:4` y dedo, el círculo del «+» baja de 28 a 22 px dentro de sus 44.
+- **`viewport-fit=cover` fuera en Android**, en el script de arranque de las páginas (`CLASE_MOVIL`), con el `meta` ya leído y
+  antes de pintar. Con «cover», Chrome pinta la web instalada debajo de las barras del sistema y se fía de
+  `env(safe-area-inset-*)`; en el móvil de Erik (Samsung, tres botones) esas medidas salían a 0. Sin él, las barras son del
+  navegador. La app (`PokeDocApp/`) no entra por ahí: mide sus barras ella (1629).
+- Descartado: poner un hueco fijo cuando la medida es 0, porque en un móvil que va bien también es 0 y sobraría.
+
 ## Tanda 1670 — La beta 1.0 de la app: bienvenida, contar un fallo y repaso de todas las pantallas
 
 Los fallos que cuentan los que prueban van a `client_errors`, donde ya llegaban los de la web y los de la app: PINGU los ve

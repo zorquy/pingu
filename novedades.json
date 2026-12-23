@@ -33,6 +33,21 @@
     }
   ],
   "entradas": [
+    {
+      "fecha": "2026-12-23",
+      "tipo": "arreglo",
+      "titulo": "Las hojas de doce, de 4 × 3",
+      "captura": "/assets/novedades/album.webp",
+      "texto": "Las hojas de doce bolsillos de tus álbumes son ahora de cuatro cartas a lo ancho y tres a lo alto, como en los archivadores de verdad. Tus cartas siguen en la misma página y en el mismo orden.",
+      "enlace": "/mi-coleccion?ver=carpetas"
+    },
+    {
+      "fecha": "2026-12-23",
+      "tipo": "arreglo",
+      "titulo": "En Android, los menús en su sitio",
+      "texto": "En algunos móviles Android con PokeDoc instalado, el menú de abajo quedaba debajo de los botones del móvil. La web ya no se mete debajo de las barras del sistema.",
+      "enlace": "/"
+    },
     { "fecha": "2026-12-21", "tipo": "mejora", "titulo": "Mete promos en el álbum de un set", "captura": "/assets/novedades/album.webp", "texto": "En tus álbumes, el botón «+ Añadir» se ve claro también en el móvil. En un álbum de un set puedes meter más cartas, como las promos de esa colección: van al final, detrás del set.", "enlace": "/mi-coleccion?ver=carpetas" },
     { "fecha": "2026-12-20", "tipo": "arreglo", "titulo": "Tus álbumes, con cualquier catálogo", "texto": "Si tenías elegido el catálogo japonés en Cartas, tus álbumes no enseñaban las cartas occidentales. Ya salen todas, elijas el catálogo que elijas.", "enlace": "/mi-coleccion?ver=carpetas" },
     { "fecha": "2026-12-20", "tipo": "mejora", "titulo": "Busca aunque te equivoques al escribir", "texto": "El buscador entiende mejor lo que escribes: con una errata («rayqaza»), una palabra de más o «delta» por δ, si no hay nada exacto te enseña las cartas más parecidas.", "enlace": "/buscar" },

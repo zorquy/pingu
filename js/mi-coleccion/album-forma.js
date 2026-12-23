@@ -1,7 +1,9 @@
 export const REJILLAS = [
   { id: '2x2', columnas: 2, filas: 2 },
   { id: '3x3', columnas: 3, filas: 3 },
-  { id: '3x4', columnas: 3, filas: 4 },
+  // 1671: las hojas de doce son de cuatro a lo ancho y tres a lo alto; el id se queda
+  // como estaba porque es el que hay guardado en los álbumes (y en el CHECK de la base).
+  { id: '3x4', columnas: 4, filas: 3 },
   { id: '4x4', columnas: 4, filas: 4 },
 ]
 export function rejillaDe(id) {
