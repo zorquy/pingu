@@ -5,6 +5,7 @@ retos retos 5
 guia guia/detectar-cartas-falsas 7
 expansion cartas?set=sv08 7
 carta carta/charizard-ex-sv03-223 8
+perfil-tras-carta usuario/pingu 8
 panel mi-coleccion 7
 foro foro 6
 tema tema/2a80872b-4d35-42c7-aa67-2e4987e22d4c 7
@@ -19,3 +20,8 @@ avisos avisos 5
 tu2026 tu-2026 8
 reto que-expansion 8
 escaner escaner 6
+noticias-otra noticias 8
+expansion-otra cartas?set=sv08 10
+carta-otra carta/charizard-ex-sv03-223 9
+entrar nav:Entrar 5
+ajustes nav:Ajustes 5

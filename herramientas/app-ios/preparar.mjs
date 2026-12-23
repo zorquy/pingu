@@ -20,4 +20,4 @@ export const supabase =`],
 // Abrir por enlace (`simctl openurl`) saca «¿Abrir en PokeDoc?» encima de todo y nadie lo pulsa (tanda 1675): la ruta la
 // pide la app a la falsa base y entra por el mismo `ir` que un enlace de verdad.
 ed('src/App.js', [['<HolaBeta />', '{null}'], ["const s = Linking.addEventListener('url', (e) => ir(e.url))", `const s = Linking.addEventListener('url', (e) => ir(e.url))
-    setInterval(() => fetch('http://127.0.0.1:8899/ruta').then((x) => x.text()).then((u) => u && ir('es.pokedoc.app://' + u)).catch(() => {}), 700)`]])
+    setInterval(() => fetch('http://127.0.0.1:8899/ruta').then((x) => x.text()).then((u) => u && (u.startsWith('nav:') ? nav.navigate(u.slice(4)) : ir('es.pokedoc.app://' + u))).catch(() => {}), 700)`]])

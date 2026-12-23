@@ -1,6 +1,6 @@
 #!/bin/bash
 # Abre la app en un iPhone simulado y saca una foto de cada pantalla de `pantallas.txt`.
-AQUI=$(cd "$(dirname "$0")" && pwd); APP=$1; SAL=$2; mkdir -p "$SAL"; B=es.pokedoc.app
+AQUI=$(cd "$(dirname "$0")" && pwd); APP=$1; SAL=$2; mkdir -p "$SAL"; SAL_ABS=$(cd "$SAL" && pwd); B=es.pokedoc.app
 node "$AQUI/falsa-base.mjs" > "$SAL/base.log" 2>&1 &
 xcrun simctl list runtimes | tail -3
 UD=$(xcrun simctl list devices available -j | node -e 'const d=JSON.parse(require("fs").readFileSync(0)).devices;const L=Object.entries(d).filter(([k])=>/iOS/.test(k)).flatMap(([k,v])=>v.map(x=>({...x,k})));const q=L.filter(x=>/iPhone \d+ Pro$/.test(x.name)).pop()||L.filter(x=>/iPhone/.test(x.name)).pop();console.error(q.name,q.k);console.log(q.udid)')
@@ -15,5 +15,11 @@ N=2; while read -r nombre ruta espera; do [ -z "$nombre" ] && continue
   curl -s -G --data-urlencode "r=$ruta" http://127.0.0.1:8899/abre > /dev/null; sleep "${espera:-6}"; foto "$(printf %02d $N)-$nombre"; N=$((N+1))
   xcrun simctl spawn "$UD" launchctl list | grep -q "$B" || { echo "SE HA CERRADO en $nombre"; xcrun simctl launch "$UD" $B; sleep 8; }
 done < "$AQUI/pantallas.txt"
+# Y tocándola: Maestro (hace falta Java, que el Mac de GitHub ya trae). Si no se puede, quedan las fotos de arriba.
+if curl -fsSL "https://get.maestro.mobile.dev" | bash > /tmp/maestro.log 2>&1; then
+  export PATH="$PATH:$HOME/.maestro/bin" MAESTRO_CLI_NO_ANALYTICS=1 MAESTRO_DRIVER_STARTUP_TIMEOUT=240000 JAVA_HOME=${JAVA_HOME:-$(/usr/libexec/java_home -v 17+ 2>/dev/null)}
+  mkdir -p /tmp/rec; (cd /tmp/rec && maestro --device "$UD" test "$AQUI/recorrido.yaml" 2>&1 | tail -80 > "$SAL_ABS/maestro.log")
+  for f in /tmp/rec/*.png; do [ -f "$f" ] && sips -s format jpeg -s formatOptions 80 --resampleWidth 603 "$f" --out "$SAL/$(basename "$f" .png).jpg" > /dev/null; done
+else tail -5 /tmp/maestro.log; fi
 xcrun simctl spawn "$UD" log show --last 12m --style compact --predicate 'process == "PokeDoc" AND (subsystem CONTAINS "react" OR messageType >= 16 OR eventMessage CONTAINS "LLAVERO")' 2>/dev/null | cut -c1-400 | tail -300 > "$SAL/app.log"
 cp ~/Library/Logs/DiagnosticReports/PokeDoc* "$SAL/" 2>/dev/null; ls "$SAL"
