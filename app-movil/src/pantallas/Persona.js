@@ -20,6 +20,7 @@ import { Hoja } from '../piezas/Hoja'
 import { PestanasArriba } from '../piezas/PestanasArriba'
 import { Avatar, Boton, Fallo, Ficha, Fila, Siluetas, Tramo, Vacio, deLaWeb, nombreDe } from '../piezas/base'
 import { CartaConPrecio } from './Coleccion'
+import { Vecinas } from '../piezas/abrir'
 import { FilaDeGuia } from './Aprender'
 import { Redondo } from './Guia'
 import { FondoDeTorneo } from './Jugar'
@@ -88,9 +89,9 @@ function DeColeccion({ id, d, nombre }) {
     <Toque hunde={0.985} onPress={() => setTratos(true)} accessibilityLabel={`${c.texto}, ver los tratos`} estilo={{ marginHorizontal: M, padding: 16, borderRadius: 24, flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: `${color}22` }}><Carita clave={c.clave} tamano={52} /><View style={{ flex: 1 }}><Texto tipo="titulo" color={t.oscuro ? color : 'texto'}>{c.texto}</Texto><Texto tipo="chico" color="medio">{h ? `${h} ${h === 1 ? 'trato' : 'tratos'} · ${c.pct} % bien` : 'Aún sin tratos'}</Texto></View><Icono nombre="chevronRight" tamano={20} color="medio" /></Toque>
     <Tratos abierta={tratos} cerrar={() => setTratos(false)} r={d.rep} id={id} nombre={nombre} />
     <Cifras datos={[[v.data?.n ?? 0, 'cartas', 'cards'], [d.da || 0, 'da', 'gift', '#34b67f'], [d.busca || 0, 'busca', 'heart', '#f16da4']]} />
-    {v.data?.vitrina.length > 0 && <View style={{ marginHorizontal: M, borderRadius: 24, padding: 14, gap: 12, overflow: 'hidden' }}><LinearGradient colors={['#2a3f52', '#14202c']} style={{ position: 'absolute', inset: 0 }} /><View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Icono nombre="sparkles" tamano={18} color="#e4b44a" /><Texto tipo="fuerte" color="#fff">La vitrina</Texto></View><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>{v.data.vitrina.slice(0, 6).map((x, i) => <View key={i} style={{ borderRadius: 10, boxShadow: '0 8px 16px rgba(0,0,0,.45)' }}><CartaConPrecio carta={x} ancho={wv} /></View>)}</View></View>}
+    {v.data?.vitrina.length > 0 && <View style={{ marginHorizontal: M, borderRadius: 24, padding: 14, gap: 12, overflow: 'hidden' }}><LinearGradient colors={['#2a3f52', '#14202c']} style={{ position: 'absolute', inset: 0 }} /><View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Icono nombre="sparkles" tamano={18} color="#e4b44a" /><Texto tipo="fuerte" color="#fff">La vitrina</Texto></View><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}><Vecinas L={v.data.vitrina}>{v.data.vitrina.slice(0, 6).map((x, i) => <View key={i} style={{ borderRadius: 10, boxShadow: '0 8px 16px rgba(0,0,0,.45)' }}><CartaConPrecio carta={x} ancho={wv} /></View>)}</Vecinas></View></View>}
     <DeCambios id={id} todo={todo} abrir={() => setTodo(true)} />
-    {v.data?.ultimas.length > 0 && <View><Tramo titulo="Lo último que ha metido" onPress={() => nav.navigate('SuColeccion', { id, nombre })} estilo={{ marginTop: 4 }} /><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: M }}>{v.data.ultimas.map((x, i) => <CartaConPrecio key={i} carta={x} ancho={92} />)}</ScrollView></View>}
+    {v.data?.ultimas.length > 0 && <View><Tramo titulo="Lo último que ha metido" onPress={() => nav.navigate('SuColeccion', { id, nombre })} estilo={{ marginTop: 4 }} /><Vecinas L={v.data.ultimas}><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: M }}>{v.data.ultimas.map((x, i) => <CartaConPrecio key={i} carta={x} ancho={92} />)}</ScrollView></Vecinas></View>}
   </View>
 }
 // Sus tratos: la carita, cuántos y de qué clase. Con quién, solo en tu propio perfil.
@@ -123,7 +124,7 @@ function DeCambios({ id, todo, abrir }) {
   const L = q.data?.[que] || []
   const de = (x) => q.data.C.get(claveDeCarta(x.card_id, x.market)) || q.data.C.get(claveDeCarta(x.card_id, 'JP'))
   return <View style={{ gap: 12 }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: M }}><Texto tipo="titulo" estilo={{ flex: 1 }}>Cambia</Texto><Ficha texto="Da" icono="gift" n={q.data?.da.length} puesta={que === 'da'} onPress={() => setQue('da')} /><Ficha texto="Busca" icono="heart" n={q.data?.busca.length} puesta={que === 'busca'} onPress={() => setQue('busca')} /></View>
-    {q.isPending ? <Siluetas n={2} alto={140} /> : !L.length ? <Vacio icono="cards" titulo={que === 'da' ? 'No da ninguna ahora' : 'No busca ninguna ahora'} /> : <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 10, rowGap: 14, paddingHorizontal: M }}>{L.slice(0, todo ? 90 : 6).map((x, i) => { const c = de(x); return c && <View key={i}><CartaConPrecio carta={c} ancho={w} precio={precioRealDe(q.data.P, c, x.idioma)} />{x.idioma && <View style={{ position: 'absolute', left: 6, top: 6 }}><Bandera idioma={x.idioma} ancho={24} /></View>}</View> })}</View>}
+    {q.isPending ? <Siluetas n={2} alto={140} /> : !L.length ? <Vacio icono="cards" titulo={que === 'da' ? 'No da ninguna ahora' : 'No busca ninguna ahora'} /> : <Vecinas L={L.map(de).filter(Boolean)}><View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 10, rowGap: 14, paddingHorizontal: M }}>{L.slice(0, todo ? 90 : 6).map((x, i) => { const c = de(x); return c && <View key={i}><CartaConPrecio carta={c} ancho={w} precio={precioRealDe(q.data.P, c, x.idioma)} />{x.idioma && <View style={{ position: 'absolute', left: 6, top: 6 }}><Bandera idioma={x.idioma} ancho={24} /></View>}</View> })}</View></Vecinas>}
     {!todo && L.length > 6 && <Boton suave texto={`Ver las ${L.length}`} onPress={abrir} estilo={{ marginHorizontal: M }} />}</View>
 }
 function Escribe({ id, que, p }) {

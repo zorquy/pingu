@@ -3,7 +3,6 @@
 // que la foto no sale de él, no gasta nada y va a varias lecturas por segundo. La
 // búsqueda es por «199/165» en nuestro catálogo (escaner-leer.js). Solo existe
 // dentro de la app: lo abre `abrirEscaner` de mi-coleccion.js.
-import { supabase } from '../supabase.js'
 import { escapeHtml } from '../app.js'
 import { icons } from '../icons.js'
 import { showToast } from '../toast.js'
@@ -13,7 +12,8 @@ import { banderaHtml } from '../precio-vista.js'
 import { nombreDeSet } from '../catalogo-series.js'
 import { ESTADO_POR_DEFECTO, precioParaIdioma, euros } from '../cardmarket.js'
 import { marcoEnElVideo } from './escaner.js'
-import { entenderLineas, elegir, formasDeNumero, lectorDeSeguidas, lineasDeFoto } from './escaner-leer.js'
+import { entenderLineas, elegir, lectorDeSeguidas, lineasDeFoto } from './escaner-leer.js'
+import { buscarLeida } from './escaner-buscar.js'
 import * as datos from './datos.js'
 import { comoDeshacer } from './deshacer.js'
 
@@ -25,30 +25,6 @@ const CLAVE_SOLAS = 'pd-escaner-solas'
 const leerLocal = (k) => { try { return localStorage.getItem(k) } catch { return null } }
 const plugin = () => window.Capacitor?.Plugins?.PokeDoc
 const vibrar = (que) => { const h = window.Capacitor?.Plugins?.Haptics; (que === 'bien' ? h?.notification?.({ type: 'SUCCESS' }) : h?.impact?.({ style: 'MEDIUM' }))?.catch?.(() => {}) }
-
-// Buscar lo leído: por número y total; si la carta no lleva total, por el código
-// de su expansión; y si no hay ni eso, por el nombre con ese número.
-export async function buscarLeida(leido, { columnas, mercado = 'WEST', db = supabase } = {}) {
-  const market = leido.idioma ? (leido.idioma === 'ja' ? 'JP' : 'WEST') : mercado
-  const formas = formasDeNumero(leido.numero)
-  if (!formas.length) return []
-  const conSet = columnas.replace('tcg_sets(', 'tcg_sets!inner(card_count_official,')
-  const pedir = async (poner) => {
-    const { data, error } = await poner(db.from('tcg_cards').select(conSet).eq('market', market).in('local_id', formas)).limit(40)
-    if (error) throw error
-    return data || []
-  }
-  if (leido.total) {
-    const r = await pedir((q) => q.eq('tcg_sets.card_count_official', leido.total))
-    if (r.length) return r
-  }
-  if (leido.codigo) {
-    const r = await pedir((q) => q.eq('tcg_sets.tcg_online_code', leido.codigo))
-    if (r.length) return r
-  }
-  const nombre = (leido.nombre || '').split(/\s+/).filter((p) => p.length > 2)[0]
-  return nombre ? pedir((q) => q.or(['name', 'name_es', 'name_en'].map((c) => `${c}.ilike.*${nombre.replace(/[,()*%]/g, '')}*`).join(','))) : []
-}
 
 let caja = null
 let ctx = null

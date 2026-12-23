@@ -4,6 +4,25 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-23 (902) — PINGU-Claude (1665 — APK nativa 5: de carta en carta, mantener pulsada, hojear el álbum, la mesa de cambio y el escáner en directo)
+
+**Hecho (solo en la app)**, el bloque 5 del plan: **lo que se hace con el dedo**. **De carta en carta**: abierta una, se
+desliza a la siguiente de la lista, que ya estaba cargada. **Mantener pulsada** cualquier carta la levanta y saca su menú
+(añadirla, Quiero, darla, a un álbum, compartir); **dos toques** la mandan a Quiero con su corazón. **El álbum se hojea**: la
+hoja gira sobre el lomo con el dedo, y una carta mantenida se lleva a otro bolsillo o, en el borde, a otra página. **La mesa
+de cambio**: las cartas de cada uno están debajo de su bandeja y se arrastran; la balanza cuenta la que llevas encima.
+**El escáner en directo**: lee el móvil, sin mandar ninguna foto; cada carta cae en la bandeja con su precio y se añaden
+todas de una vez, o solas. También lee una foto de la galería. **APK nativa 5**.
+
+**En la web**: `buscarLeida` sale de `escaner-vivo.js` a `js/mi-coleccion/escaner-buscar.js`, para que la app use la misma
+cuenta. Nada cambia. `datos.js` exporta `COLUMNAS_CARTA`.
+
+**Ficheros**: app-movil/ (nuevo `modules/lector`, `piezas/abrir.js`, `piezas/Hojear.js`, `pantallas/Escaner.js`,
+`pantallas/MenuDeCarta.js`), js/mi-coleccion/escaner-vivo.js, escaner-buscar.js (nuevo), datos.js, normas/interfaz.md.
+
+**Pendiente**: el lector del iPhone está escrito pero sin compilar (hace falta un Mac). Subir de la 1611 a la 1665, tras
+ejecutar las SQL 1612 y 1613. Sigue la 1666 (el tablero, cambiar en persona, historias, sin cobertura y widgets).
+
 ## 2026-12-23 (901) — PINGU-Claude (1664 — APK nativa 4: el torneo por dentro, para jugar, mirar y llevarlo)
 
 **Hecho (solo en la app)**, el bloque 4 del plan: **el torneo por dentro**. **Quien juega**: la sala con la cuenta atrás y sus

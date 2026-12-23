@@ -1,10 +1,12 @@
 // Un cambio de principio a fin: la mesa donde se propone y el trato, con lo que toca ahora arriba.
-import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Alert, RefreshControl, ScrollView, TextInput, View, useWindowDimensions } from 'react-native'
 import * as Portapapeles from 'expo-clipboard'
 import { FlashList } from '@shopify/flash-list'
+import { Gesture, GestureDetector } from 'react-native-gesture-handler'
+import { scheduleOnRN } from 'react-native-worklets'
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller'
-import Animated, { FadeIn, FadeOut, LinearTransition, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated'
+import Animated, { FadeIn, FadeOut, LinearTransition, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated'
 import { useQuery } from '@tanstack/react-query'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { BotonDeCabecera } from '../navegacion'
@@ -58,36 +60,66 @@ export function Proponer({ route, navigation }) {
     setItems([...una(q.data.suyas, quiero).map((l) => deLinea(l, false)), ...una(q.data.mias, doy).map((l) => deLinea(l, true))])
   }, [q.data])
   const I = items || [], doy = I.filter((x) => x.mia), recibo = I.filter((x) => !x.mia)
-  const b = balanceDe(I, dinero), tipo = tipoDe(I)
+  // LAS CARTAS SE ARRASTRAN: de la mano (las de abajo de cada bandeja) a la mesa, y de la mesa
+  // fuera para quitarlas. Mientras la llevas encima, la balanza ya cuenta con ella.
+  const mesa = useRef(null), zona = { das: useRef(null), recibes: useRef(null) }, sitio = useRef(null)
+  const [lleva, setLleva] = useState(null); const [dentro, setDentro] = useState(false)
+  const fx = useSharedValue(0), fy = useSharedValue(0), alza = useSharedValue(0), caja = useSharedValue(null), sobre = useSharedValue(false), ox = useSharedValue(0), oy = useSharedValue(0)
+  const coger = (x) => { vibrar('golpe'); setDentro(!x.nueva); sobre.value = !x.nueva; setLleva(x); alza.value = withSpring(1, { damping: 14, stiffness: 300 }); mesa.current?.measureInWindow((x1, y1) => { ox.value = x1; oy.value = y1 }); zona[x.mia ? 'das' : 'recibes'].current?.measureInWindow((x1, y1, w, h) => { caja.value = { x: x1, y: y1, w, h } }) }
+  const cruza = (si) => { vibrar('toque'); setDentro(si) }
+  const soltar = (si) => { alza.value = withTiming(0, { duration: 120 }); setLleva(null); const x = sitio.current; if (!x) return; if (x.nueva && si) poner(x); else if (!x.nueva && !si) { vibrar('golpe'); setItems((L) => L.filter((y) => y.key !== x.key)) } }
+  sitio.current = lleva
+  const arrastre = { fx, fy, caja, sobre, coger, cruza, soltar }
+  const llevada = useAnimatedStyle(() => ({ opacity: Math.min(1, alza.value * 2), transform: [{ translateX: fx.value - ox.value - 43 }, { translateY: fy.value - oy.value - 92 }, { scale: 0.9 + alza.value * 0.2 }, { rotate: `${alza.value * -4}deg` }] }))
+  const IV = !lleva ? I : lleva.nueva ? (dentro ? [...I, lleva] : I) : dentro ? I : I.filter((x) => x.key !== lleva.key)
+  const b = balanceDe(IV, dinero), tipo = tipoDe(I)
+  const manoDe = (mia) => (q.data?.[mia ? 'mias' : 'suyas'] || []).filter((l) => l.carta && !I.some((x) => x.linea === l.id)).slice(0, 20).map((l) => ({ ...deLinea(l, mia), key: `mano-${l.id}`, nueva: true }))
   const bar = useSharedValue(0.5)
   useEffect(() => { const m = b.das + b.recibes; bar.value = withSpring(m ? b.recibes / m : 0.5, { damping: 16, stiffness: 150 }) }, [b.das, b.recibes])
   const aguja = useAnimatedStyle(() => ({ transform: [{ translateX: (bar.value - 0.5) * (width - 2 * M - 44) }] }))
-  const poner = (x) => { vibrar('toque'); setItems((L) => [...L, x]) }
+  function poner(x) { vibrar('toque'); setItems((L) => [...L, x.nueva ? { ...x, key: clave(), nueva: undefined } : x]) }
   const cantidad = (v, pagaYo = dinero.pagaYo) => { setCifra(v); setDinero((d) => ({ ...d, pagaYo, cantidad: eur(v) })) }
   const cuadrar = () => { const x = dineroQueCuadra(I); vibrar('bien'); setCifra(x.cantidad ? (Number.isInteger(x.cantidad) ? String(x.cantidad) : x.cantidad.toFixed(2).replace('.', ',')) : ''); setDinero((d) => ({ ...d, ...x })) }
   if (q.isError) return <Fallo reintentar={q.refetch} />
   if (!items) return <Siluetas n={3} alto={190} />
   const falta = !I.length ? 'Pon al menos una carta' : tipo !== 'cambio' && !(dinero.cantidad > 0) ? (tipo === 'compro' ? 'Pon lo que pagas' : 'Pon lo que pides') : null
-  return <Seccion value="Colección"><View style={{ flex: 1 }}><KeyboardAwareScrollView bottomOffset={120} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: M, paddingTop: 4, gap: 14, paddingBottom: 130 }}>
-    <Bandeja titulo="Recibes" L={recibo} suma={b.recibo} color={t.bien} alPoner={() => setElige('suyas')} alTocar={setToca} quien={otro} />
+  return <Seccion value="Colección"><View ref={mesa} collapsable={false} style={{ flex: 1 }}><KeyboardAwareScrollView bottomOffset={120} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: M, paddingTop: 4, gap: 14, paddingBottom: 130 }}>
+    <Bandeja titulo="Recibes" L={recibo} suma={b.recibo} color={t.bien} alPoner={() => setElige('suyas')} alTocar={setToca} quien={otro} zona={zona.recibes} mano={manoDe(false)} arrastre={arrastre} poner={poner} lleva={lleva} dentro={dentro} />
     <View style={{ alignItems: 'center', gap: 8 }}><View style={{ alignSelf: 'stretch', height: 12, borderRadius: 6, backgroundColor: t.caja, justifyContent: 'center', alignItems: 'center' }}><View style={{ position: 'absolute', width: 3, height: 20, borderRadius: 2, backgroundColor: t.tenue }} /><Animated.View style={[{ width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: b.cuadra && I.length ? t.bien : a.color }, aguja]}><Icono nombre={b.cuadra && I.length ? 'check' : 'arrowLeftRight'} tamano={18} color={b.cuadra && I.length ? '#fff' : a.tinta} /></Animated.View></View><Texto tipo="chico" color="medio" estilo={{ marginTop: 8 }}>{!I.length ? 'Poned las cartas en la mesa' : b.cuadra ? 'Os cuadra' : b.diferencia > 0 ? `Te llevas ${euros(b.diferencia)} más` : `Das ${euros(-b.diferencia)} más`}{b.sinPrecio ? ` · ${b.sinPrecio} sin precio` : ''}</Texto></View>
-    <Bandeja titulo="Das" L={doy} suma={b.doy} color={t.ambar} alPoner={() => setElige('mias')} alTocar={setToca} />
+    <Bandeja titulo="Das" L={doy} suma={b.doy} color={t.ambar} alPoner={() => setElige('mias')} alTocar={setToca} zona={zona.das} mano={manoDe(true)} arrastre={arrastre} poner={poner} lleva={lleva} dentro={dentro} />
     <View style={{ borderRadius: 24, padding: 14, gap: 12, backgroundColor: t.caja }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><Icono nombre="wallet" tamano={22} color="medio" /><Texto tipo="fuerte" estilo={{ flex: 1 }}>Dinero</Texto>{I.length > 0 && !b.cuadra && <Toque vibra="toque" onPress={cuadrar} estilo={{ height: 38, paddingHorizontal: 15, borderRadius: 19, justifyContent: 'center', backgroundColor: `${a.color}30` }}><Texto tipo="chico" color={a.color} estilo={{ fontFamily: LETRA.fuerte }}>Cuadrar</Texto></Toque>}</View>
       <View style={{ flexDirection: 'row', gap: 8 }}><View style={{ flex: 1, flexDirection: 'row', borderRadius: 24, padding: 4, backgroundColor: t.cajaAlta }}>{[[true, 'Pones tú'], [false, 'Te lo pone']].map(([k, x]) => <Toque key={x} vibra="toque" onPress={() => setDinero((d) => ({ ...d, pagaYo: k }))} accessibilityState={{ selected: dinero.pagaYo === k }} estilo={{ flex: 1, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: dinero.pagaYo === k ? t.fondo : 'transparent' }}><Texto tipo="chico" color={dinero.pagaYo === k ? 'texto' : 'medio'} estilo={{ fontFamily: LETRA.fuerte }}>{x}</Texto></Toque>)}</View><View style={{ width: 116, flexDirection: 'row', alignItems: 'center', height: 50, borderRadius: 25, paddingHorizontal: 16, backgroundColor: t.cajaAlta }}><TextInput value={cifra} onChangeText={(v) => cantidad(v)} keyboardType="decimal-pad" placeholder="0" placeholderTextColor={t.tenue} accessibilityLabel="Cuánto dinero" style={{ flex: 1, minWidth: 0, fontSize: 20, fontFamily: LETRA.titulo, color: t.texto, padding: 0, textAlign: 'right' }} /><Texto tipo="titulo" color="medio"> €</Texto></View></View></View>
   </KeyboardAwareScrollView>
     <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: M, paddingBottom: s.bottom + 14, backgroundColor: t.fondo, borderTopWidth: 1, borderColor: t.raya }}><Boton texto={falta || 'Seguir'} icono={falta ? null : 'arrowRight'} desactivado={Boolean(falta)} onPress={() => setComo(true)} /></View>
+    {lleva && <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, top: 0, borderRadius: 6, boxShadow: '0 16px 30px rgba(0,0,0,.5)' }, llevada]}><Carta carta={lleva.carta} ancho={86} /></Animated.View>}
     <Elegir abierta={elige} cerrar={() => setElige(null)} datos={q.data} otro={otro} ya={I} precio={precio} P={P} poner={(l, mia) => poner(deLinea(l, mia))} pedir={(x) => poner({ key: clave(), mia: false, linea: null, pedida: true, card_id: x.carta.id, market: x.carta.market || 'WEST', idioma: 'es', estado: 'NM', variante: 'normal', gradeo: null, cantidad: 1, max: 9, carta: x.carta, precio: x.precio })} quitar={(id) => setItems((L) => L.filter((x) => (x.linea || x.card_id) !== id))} />
     <Tocada x={I.find((x) => x.key === toca)} cerrar={() => setToca(null)} cambiar={(c) => setItems((L) => L.map((x) => (x.key === toca ? { ...x, ...c } : x)))} quitar={() => { setItems((L) => L.filter((x) => x.key !== toca)); setToca(null) }} />
     <Como abierta={como} cerrar={() => setComo(false)} otro={otro} items={I} dinero={dinero} setDinero={setDinero} anterior={anterior} hecho={(id) => { setComo(false); navigation.replace('Trato', { id, nuevo: true }) }} />
   </View></Seccion>
 }
-export function Bandeja({ titulo, L, suma, color, alPoner, alTocar, quien }) {
+export function Bandeja({ titulo, L, suma, color, alPoner, alTocar, quien, zona, mano, arrastre, poner, lleva, dentro }) {
   const t = usarTema()
-  return <View style={{ borderRadius: 24, paddingVertical: 14, gap: 12, backgroundColor: t.caja }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 9, paddingHorizontal: 14 }}>{quien && <Avatar perfil={quien} tamano={26} />}<Texto tipo="titulo" color={t.oscuro ? color : 'texto'} estilo={{ flex: 1 }}>{titulo}</Texto><Texto tipo="titulo">{L.length ? euros(suma) : ''}</Texto></View>
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: 14 }}>
-      {L.map((x) => <Animated.View key={x.key || x.id} entering={FadeIn.springify()} exiting={FadeOut} layout={LinearTransition.springify().damping(18)}><Toque disabled={!alTocar} onPress={() => alTocar(x.key)} accessibilityLabel={nombreDeCarta(x.carta || {})} estilo={{ gap: 6 }}><Carta carta={x.carta} ancho={86} />{x.cantidad > 1 && <Cuantas n={x.cantidad} />}<View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><Bandera idioma={x.idioma} ancho={18} /><Texto tipo="nota" color="medio">{x.precio != null ? euros(x.precio) : 'Sin precio'}</Texto></View></Toque></Animated.View>)}
-      {alPoner && <Toque vibra="toque" onPress={alPoner} accessibilityLabel={`Poner en ${titulo}`} estilo={{ width: 86, height: 120, borderRadius: 10, borderWidth: 2, borderStyle: 'dashed', borderColor: t.tenue, alignItems: 'center', justifyContent: 'center' }}><Icono nombre="plus" tamano={30} color="medio" /></Toque>}
-    </ScrollView></View>
+  const mia = titulo === 'Das', aqui = lleva && lleva.mia === mia
+  return <View style={{ borderRadius: 24, gap: 12, paddingBottom: 14, backgroundColor: t.caja }}>
+    <View ref={zona} collapsable={false} style={{ borderRadius: 24, paddingTop: 14, paddingBottom: mano?.length ? 10 : 0, gap: 12, borderWidth: 2, borderColor: aqui && dentro ? color : 'transparent', backgroundColor: aqui && dentro ? `${color}1f` : 'transparent' }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9, paddingHorizontal: 14 }}>{quien && <Avatar perfil={quien} tamano={26} />}<Texto tipo="titulo" color={t.oscuro ? color : 'texto'} estilo={{ flex: 1 }}>{titulo}</Texto><Texto tipo="titulo">{L.length || (aqui && dentro) ? euros(suma) : ''}</Texto></View>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: 14, minHeight: 146 }}>
+        {L.map((x) => <Animated.View key={x.key || x.id} entering={FadeIn.springify()} exiting={FadeOut} layout={LinearTransition.springify().damping(18)} style={{ opacity: lleva?.key === x.key && x.key ? 0.25 : 1 }}><Arrastrable x={x} arrastre={arrastre}><Toque disabled={!alTocar} onPress={() => alTocar(x.key)} accessibilityLabel={nombreDeCarta(x.carta || {})} estilo={{ gap: 6 }}><Carta carta={x.carta} ancho={86} />{x.cantidad > 1 && <Cuantas n={x.cantidad} />}<View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><Bandera idioma={x.idioma} ancho={18} /><Texto tipo="nota" color="medio">{x.precio != null ? euros(x.precio) : 'Sin precio'}</Texto></View></Toque></Arrastrable></Animated.View>)}
+        {alPoner && <Toque vibra="toque" onPress={alPoner} accessibilityLabel={`Poner en ${titulo}`} estilo={{ width: 86, height: 120, borderRadius: 10, borderWidth: 2, borderStyle: 'dashed', borderColor: aqui ? color : t.tenue, alignItems: 'center', justifyContent: 'center' }}><Icono nombre={aqui && !dentro ? 'abrir' : 'plus'} tamano={30} color={aqui ? color : 'medio'} /></Toque>}
+      </ScrollView>
+    </View>
+    {mano?.length > 0 && <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 14 }}>
+      {mano.map((x) => <Animated.View key={x.key} entering={FadeIn.duration(180)} exiting={FadeOut.duration(120)} layout={LinearTransition.springify().damping(20)} style={{ opacity: lleva?.key === x.key ? 0.25 : 1 }}><Arrastrable x={x} arrastre={arrastre}><Toque hunde={0.92} onPress={() => poner(x)} accessibilityLabel={`Poner ${nombreDeCarta(x.carta)}`} accessibilityHint="Mantén para arrastrarla"><Carta carta={x.carta} ancho={54} /></Toque></Arrastrable></Animated.View>)}
+    </ScrollView>}
+  </View>
+}
+function Arrastrable({ x, arrastre: r, children }) {
+  if (!r) return children
+  const g = Gesture.Pan().activateAfterLongPress(190)
+    .onStart((e) => { r.fx.value = e.absoluteX; r.fy.value = e.absoluteY; scheduleOnRN(r.coger, x) })
+    .onUpdate((e) => { r.fx.value = e.absoluteX; r.fy.value = e.absoluteY; const c = r.caja.value; if (!c) return; const y = e.absoluteY - 40, si = y > c.y && y < c.y + c.h; if (si !== r.sobre.value) { r.sobre.value = si; scheduleOnRN(r.cruza, si) } })
+    .onEnd((_, bien) => { scheduleOnRN(r.soltar, bien ? r.sobre.value : !x.nueva) })
+  return <GestureDetector gesture={g}><View collapsable={false}>{children}</View></GestureDetector>
 }
 const Cuantas = ({ n }) => <View style={{ position: 'absolute', right: 5, top: 5, minWidth: 28, height: 28, borderRadius: 14, paddingHorizontal: 7, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(8,16,24,.88)' }}><Texto tipo="nota" color="#fff" estilo={{ fontFamily: LETRA.negrita }}>×{n}</Texto></View>
 // Elegir qué se pone: lo que da la otra persona (o pedirle otra) y lo que das (o toda tu colección).

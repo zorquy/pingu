@@ -15,6 +15,7 @@ import { lanzar } from '../base/datos'
 import { Texto } from '../piezas/Texto'
 import { Toque } from '../piezas/Toque'
 import { Icono } from '../piezas/Icono'
+import { Flotante } from '../piezas/Flotante'
 import { Carta } from '../piezas/Carta'
 import { Pokemon } from '../piezas/Pokemon'
 import { PestanasArriba } from '../piezas/PestanasArriba'
@@ -33,9 +34,9 @@ import { AlbumNuevo, TAPA, usarAlbumes } from './Album'
 const VISTAS = [{ id: 'sets', texto: 'Expansiones', icono: 'layers' }, { id: 'dex', texto: 'Pokédex', icono: 'compass' }, { id: 'albumes', texto: 'Álbumes', icono: 'book' }, { id: 'productos', texto: 'Productos', icono: 'package' }]
 export const CATALOGOS = [{ id: 'WEST', texto: 'Occidental', bandera: 'occ' }, { id: 'JP', texto: 'Japonés', bandera: 'ja' }]
 export default function Cartas() {
-  const [ver, setVer] = useState('sets')
+  const [ver, setVer] = useState('sets'); const nav = useNavigation()
   const V = { sets: Expansiones, dex: Pokedex, albumes: Albumes, productos: Productos }[ver]
-  return <View style={{ flex: 1 }}><PestanasArriba opciones={VISTAS} elegida={ver} alElegir={setVer} /><V /></View>
+  return <View style={{ flex: 1 }}><PestanasArriba opciones={VISTAS} elegida={ver} alElegir={setVer} /><V />{(ver === 'sets' || ver === 'dex') && <Flotante icono="scan" nombre="Escanear cartas" onPress={() => nav.navigate('Escaner')} />}</View>
 }
 // ── Expansiones ──
 const ORDENES = [{ id: 'era', texto: 'Por eras', icono: 'layers' }, { id: 'llevas', texto: 'Lo que más llevas', icono: 'barChart' }, { id: 'casi', texto: 'Casi completas', icono: 'target' }, { id: 'nuevo', texto: 'Lo más nuevo', icono: 'clock' }, { id: 'az', texto: 'De la A a la Z', icono: 'listOrdered' }]

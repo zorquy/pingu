@@ -9,6 +9,7 @@ import { M, Seccion, usarTema } from '../base/tema'
 import { Texto } from '../piezas/Texto'
 import { Fallo, Ficha, Silueta, Vacio } from '../piezas/base'
 import { CartaConPrecio } from './Coleccion'
+import { Vecinas } from '../piezas/abrir'
 import { logosDe, nombreSet, usarCartasDeSet, usarCuantas, usarSets } from '../datos/coleccion'
 import { rarezaDeCarta } from '../../../js/rarezas-nombres.js'
 import { Hoja } from '../piezas/Hoja'
@@ -46,9 +47,9 @@ export default function Expansion({ route, navigation }) {
   if (q.isError && !cartas.length) return <Fallo reintentar={q.refetch} />
   return (
     <Seccion value="Colección">
-      <FlashList data={L} numColumns={col} keyExtractor={(c) => `${c.id}|${c.market}`} ListHeaderComponent={cabeza} contentContainerStyle={{ paddingTop: 8, paddingBottom: 60 }} showsVerticalScrollIndicator={false} drawDistance={500}
+      <Vecinas L={L}><FlashList data={L} numColumns={col} keyExtractor={(c) => `${c.id}|${c.market}`} ListHeaderComponent={cabeza} contentContainerStyle={{ paddingTop: 8, paddingBottom: 60 }} showsVerticalScrollIndicator={false} drawDistance={500}
         ListEmptyComponent={q.isPending ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingHorizontal: M }}>{Array.from({ length: 12 }, (_, k) => <Silueta key={k} ancho={w} alto={w * 1.4} radio={7} />)}</View> : <Vacio icono="cards" titulo={ver === 'faltan' ? '¡La tienes entera!' : 'Ninguna así'} texto={ver === 'tengo' ? 'Aún no tienes cartas de esta expansión.' : ''} />}
-        renderItem={({ item: c, index }) => <View style={{ paddingLeft: M - ((index % col) * (2 * M - 10)) / col, paddingBottom: 14 }}><CartaConPrecio carta={c} ancho={w} n={tengo(c)} apagada={Boolean(yo) && ver === 'todas' && !tengo(c)} debajo={c.local_id} /></View>} />
+        renderItem={({ item: c, index }) => <View style={{ paddingLeft: M - ((index % col) * (2 * M - 10)) / col, paddingBottom: 14 }}><CartaConPrecio carta={c} ancho={w} n={tengo(c)} apagada={Boolean(yo) && ver === 'todas' && !tengo(c)} debajo={c.local_id} /></View>} /></Vecinas>
       <Hoja abierta={hoja} alCerrar={() => setHoja(false)} titulo="Rareza"><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: M }}><Ficha texto="Todas" puesta={!rareza} onPress={() => { setRareza(null); setHoja(false) }} />{rarezas.map(([r, k]) => <Ficha key={r} texto={r} n={k} puesta={rareza === r} onPress={() => { setRareza(r); setHoja(false) }} />)}</View></Hoja>
     </Seccion>
   )

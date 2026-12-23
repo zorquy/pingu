@@ -17,6 +17,7 @@ import { lanzar } from '../base/datos'
 import { avisar } from '../base/avisar'
 import { Texto } from '../piezas/Texto'
 import { Toque, vibrar } from '../piezas/Toque'
+import { Flotante } from '../piezas/Flotante'
 import { Icono } from '../piezas/Icono'
 import { Hoja } from '../piezas/Hoja'
 import { Carta } from '../piezas/Carta'
@@ -73,7 +74,7 @@ function Torneos() {
       <FilaDeFiltros>{[['online', 'Online', 'globe'], ['presencial', 'En persona', 'mapPin']].map(([k, x, i]) => <Ficha key={k} texto={x} icono={i} puesta={donde === k} onPress={() => setDonde(donde === k ? '' : k)} />)}<Desplegable titulo="Formato" opciones={[{ id: '', texto: 'Cualquier formato', corto: 'Formato', icono: 'layers' }, ...Object.entries(FORMATO).map(([id, texto]) => ({ id, texto, icono: 'layers' }))]} elegida={formato} alElegir={setFormato} /></FilaDeFiltros></View>}
     ListEmptyComponent={<View style={{ marginHorizontal: M, borderRadius: 26, padding: 20, paddingRight: 130, minHeight: 150, justifyContent: 'center', gap: 6, overflow: 'hidden', backgroundColor: t.caja }}><Pokemon dex={puesta === 'juego' ? 25 : 143} tamano={150} estilo={{ position: 'absolute', right: -14, bottom: -14 }} /><Texto tipo="titulo">{puesta === 'juego' ? 'Nadie juega ahora' : puesta === 'vienen' ? 'Ninguno a la vista' : 'Ninguno así'}</Texto><Texto color="medio">{puesta === 'vienen' ? 'Monta el tuyo en tres pasos.' : 'Cuando haya uno, saldrá aquí.'}</Texto></View>}
     renderItem={({ item: x }) => <TarjetaDeTorneo x={x} />} />
-    <MasFlotante nombre="Montar un torneo" onPress={() => nav.navigate('CrearTorneo')} /></View>
+    <Flotante nombre="Montar un torneo" onPress={() => nav.navigate('CrearTorneo')} /></View>
 }
 const FUENTES = [{ id: '', texto: 'Todos los torneos', corto: 'Todos', icono: 'layoutGrid' }, { id: 'oficial', texto: 'Oficiales', icono: 'shield' }, { id: 'online', texto: 'Online', icono: 'globe' }, { id: 'pokedoc', texto: 'PokeDoc', icono: 'trophy' }]
 const DIAS = [7, 14, 30, 90].map((d) => ({ id: d, texto: `${d} días`, icono: 'calendar' }))
@@ -129,7 +130,6 @@ function CajaDeMazo({ m, w, abrir }) {
     <View style={{ paddingHorizontal: 13, gap: 3, marginTop: 4 }}><Texto tipo="titulo" numberOfLines={1}>{m.name}</Texto><View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Texto tipo="nota" color="medio">{FORMATO[m.format] || 'Libre'}</Texto><Texto tipo="nota" color={n === 60 ? 'bien' : 'ambar'} estilo={{ fontFamily: 'Inter_700Bold' }}>{n}/60</Texto></View></View>
   </Toque>
 }
-const MasFlotante = ({ nombre, onPress }) => { const a = usarAcento('Jugar'); return <Toque accessibilityLabel={nombre} vibra="golpe" hunde={0.9} onPress={onPress} estilo={{ position: 'absolute', right: M, bottom: 92, width: 58, height: 58, borderRadius: 29, alignItems: 'center', justifyContent: 'center', backgroundColor: a.color, boxShadow: '0 8px 22px rgba(0,0,0,.3)' }}><Icono nombre="plus" tamano={28} color={a.tinta} /></Toque> }
 // ── Partidas ──
 const RES = { win: ['V', '#22a06b', 'Victoria'], loss: ['D', '#d64550', 'Derrota'], draw: ['E', '#8394a0', 'Empate'] }
 const Dibujo = ({ nombre, tamano = 44 }) => { const d = useMemo(() => dexesDeNombre(nombre) || [], [nombre]); return <View style={{ flexDirection: 'row', width: tamano * 1.35, justifyContent: 'center' }}><Sprites dexes={d} tamano={tamano} /></View> }
@@ -150,7 +150,7 @@ function Partidas() {
       ListEmptyComponent={q.isPending ? <Siluetas n={7} /> : q.isError ? <Fallo reintentar={q.refetch} /> : L.length ? null : <Vacio icono="cruce" titulo="Aún no hay partidas" texto="Toca el botón y apunta la primera: son tres toques." />}
       renderItem={({ item: x }) => ver === 'todas' ? <Toque hunde={0.985} onPress={() => setUna(x)} accessibilityLabel={`${RES[x.resultado][2]} contra ${x.rival_mazo_nombre}`} estilo={{ flexDirection: 'row', alignItems: 'center', marginHorizontal: M, marginBottom: 10, borderRadius: 20, overflow: 'hidden', backgroundColor: t.caja }}><View style={{ width: 7, alignSelf: 'stretch', backgroundColor: RES[x.resultado][1] }} /><View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', padding: 10, gap: 4 }}><Dibujo nombre={x.mi_mazo_nombre} tamano={44} /><View style={{ flex: 1, alignItems: 'center', gap: 1 }}><Texto tipo="fuerte" color={RES[x.resultado][1]}>{RES[x.resultado][2]}</Texto><Texto tipo="nota" color="medio" numberOfLines={1}>{fechaCorta(x.jugada_el)}</Texto></View><Dibujo nombre={x.rival_mazo_nombre} tamano={44} /></View></Toque>
         : <View style={{ marginHorizontal: M, marginBottom: 10, padding: 12, borderRadius: 20, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: t.caja }}><Dibujo nombre={x.nombre} tamano={48} /><View style={{ flex: 1, gap: 7 }}><Texto tipo="fuerte" numberOfLines={1}>{x.nombre}</Texto><View style={{ height: 8, borderRadius: 4, backgroundColor: '#d64550' }}><View style={{ width: `${(x.g / x.n) * 100}%`, height: 8, borderRadius: 4, backgroundColor: '#22a06b' }} /></View><Texto tipo="nota" color="medio">{x.n} {x.n === 1 ? 'partida' : 'partidas'}</Texto></View><Texto tipo="titulo" color={x.g / x.n >= 0.5 ? 'bien' : 'mal'}>{Math.round((x.g / x.n) * 100)} %</Texto></View>} />
-    <MasFlotante nombre="Apuntar una partida" onPress={() => setNueva(true)} />
+    <Flotante nombre="Apuntar una partida" onPress={() => setNueva(true)} />
     <UnaPartida x={una} cerrar={() => setUna(null)} releer={q.refetch} />
     <Apuntar abierta={nueva} cerrar={() => setNueva(false)} previas={T} /></View>
 }

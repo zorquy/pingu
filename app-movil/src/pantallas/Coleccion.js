@@ -10,6 +10,7 @@ import { avisar } from '../base/avisar'
 import { Texto } from '../piezas/Texto'
 import { Toque } from '../piezas/Toque'
 import { Icono } from '../piezas/Icono'
+import { Flotante } from '../piezas/Flotante'
 import { Grafica } from '../piezas/Grafica'
 import { Carta } from '../piezas/Carta'
 import { Avatar, Boton, Fallo, Ficha, Fila, Silueta, Siluetas, Tramo, Vacio, nombreDe } from '../piezas/base'
@@ -21,7 +22,7 @@ import { movidasDe } from '../../../js/mi-coleccion/movidas.js'
 import { haceCuanto } from '../../../js/foro-comun.js'
 import { Cifras, Cuadro, anchoDe, num } from '../piezas/bloques'
 import { leerPreferencia, guardarPreferencia } from '../base/preferencias'
-import { usarAbrir } from './Carta'
+import { Vecinas, usarAbrir } from '../piezas/abrir'
 import Cartas, { CuadroDeSet, totalDe, usarPorSet } from './Cartas'
 import Cambios from './Cambios'
 import Tiendas from './Tiendas'
@@ -58,9 +59,9 @@ function Panel() {
   const { perfil } = usarSesion()
   const sacar = async (f) => { avisar('Preparándolo…'); try { await f(yo, nombreDe(perfil)) } catch (e) { avisar(e.message || 'No se ha podido', 'error') } }
   if (!yo) return <SinCuenta titulo="Tu colección, aquí" texto="Entra con tu cuenta de PokeDoc y verás lo que valen tus cartas." />
-  if (v.vacia) return <Vacio icono="cards" titulo="Aún no tienes cartas" texto="Busca una carta y añádela: en cuanto tengas la primera, verás lo que vale." boton="Buscar cartas" onPress={() => nav.navigate('Buscar')} />
+  if (v.vacia) return <Vacio icono="cards" titulo="Aún no tienes cartas" texto="Pásalas por la cámara y verás lo que valen." boton="Escanear cartas" onPress={() => nav.navigate('Escaner')} />
   return (
-    <ScrollView {...p} contentContainerStyle={{ paddingBottom: p.abajo }} refreshControl={<RefreshControl refreshing={false} onRefresh={v.refetch} tintColor={t.medio} />}>
+    <View style={{ flex: 1 }}><ScrollView {...p} contentContainerStyle={{ paddingBottom: p.abajo }} refreshControl={<RefreshControl refreshing={false} onRefresh={v.refetch} tintColor={t.medio} />}>
       <View style={{ paddingHorizontal: M, paddingTop: 6 }}>
         <Texto tipo="chico" color="medio">{leido ? fecha(leido.dia) : 'Lo que vale tu colección'}</Texto>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>{v.total == null ? <Silueta alto={46} ancho={210} radio={10} /> : <Texto tipo="cifra" adjustsFontSizeToFit numberOfLines={1}>{oculto ? '••••• €' : euros(leido?.valor ?? v.total)}</Texto>}<Toque accessibilityLabel={oculto ? 'Enseñar lo que vale' : 'Ocultar lo que vale'} vibra="toque" onPress={ocultar} estilo={{ width: 46, height: 46, alignItems: 'center', justifyContent: 'center' }}><Icono nombre={oculto ? 'eyeOff' : 'eye'} tamano={24} color="medio" /></Toque></View>
@@ -74,7 +75,7 @@ function Panel() {
       <Movimientos />
       <Tramo titulo="Las que más valen" onPress={() => nav.navigate('MisCartas')} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingHorizontal: M }}>
-        {mejores ? mejores.map((x, i) => <View key={x.l.id}><CartaConPrecio carta={x.carta} precio={oculto ? 0 : x.valor} ancho={118} /><View style={{ position: 'absolute', left: 6, top: 6, minWidth: 26, height: 26, borderRadius: 13, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: ['#e4b44a', '#c3ced6', '#c98a55'][i] || 'rgba(8,16,24,.82)' }}><Texto tipo="nota" color={i < 3 ? '#1a1204' : '#fff'} estilo={{ fontFamily: 'Inter_700Bold' }}>{i + 1}</Texto></View></View>) : [0, 1, 2].map((i) => <Silueta key={i} alto={165} ancho={118} radio={8} />)}
+        {mejores ? <Vecinas L={mejores.map((x) => x.carta)}>{mejores.map((x, i) => <View key={x.l.id}><CartaConPrecio carta={x.carta} precio={oculto ? 0 : x.valor} ancho={118} /><View style={{ position: 'absolute', left: 6, top: 6, minWidth: 26, height: 26, borderRadius: 13, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: ['#e4b44a', '#c3ced6', '#c98a55'][i] || 'rgba(8,16,24,.82)' }}><Texto tipo="nota" color={i < 3 ? '#1a1204' : '#fff'} estilo={{ fontFamily: 'Inter_700Bold' }}>{i + 1}</Texto></View></View>)}</Vecinas> : [0, 1, 2].map((i) => <Silueta key={i} alto={165} ancho={118} radio={8} />)}
       </ScrollView>
       <TusSets />
       <Ultimas />
@@ -87,7 +88,7 @@ function Panel() {
       </View>
       <Toque onPress={() => nav.navigate('ModoEvento')} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginHorizontal: M, marginTop: 12, padding: 16, borderRadius: 22, backgroundColor: `${a.color}26` }}><View style={{ width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: a.color }}><Icono nombre="mapPin" tamano={24} color={a.tinta} /></View><View style={{ flex: 1 }}><Texto tipo="fuerte">Modo evento</Texto><Texto tipo="chico" color="medio">Para el card show, con lo que buscas a mano</Texto></View><Icono nombre="chevronRight" tamano={20} color="medio" /></Toque>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: M, marginTop: 24 }}>{[['image', 'Imagen', () => nav.navigate('ImagenDeColeccion')], ['receipt', 'Informe', () => sacar(informeDeColeccion)], ['abrir', 'Exportar', () => sacar(exportarColeccion)], ['arrowDown', 'Importar', () => nav.navigate('Importar')], ['settings', 'Ajustes', () => nav.navigate('AjustesColeccion')]].map(([i, x, f]) => <Toque key={x} vibra="toque" onPress={f} accessibilityLabel={x} estilo={{ alignItems: 'center', gap: 7, width: (width - 2 * M) / 5 }}><View style={{ width: 54, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center', backgroundColor: t.caja }}><Icono nombre={i} tamano={23} /></View><Texto tipo="nota" color="medio">{x}</Texto></Toque>)}</View>
-    </ScrollView>
+    </ScrollView><Flotante icono="scan" nombre="Escanear cartas" onPress={() => nav.navigate('Escaner')} /></View>
   )
 }
 // Lo que más se ha movido de lo tuyo esta semana.
@@ -109,13 +110,13 @@ function Ultimas() {
   const L = useMemo(() => [...(lineas || [])].sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || ''))).slice(0, 12), [lineas])
   const q = useQuery({ queryKey: ['ultimas', L.map((l) => l.id).join()], enabled: L.length > 0, queryFn: () => cartasPorClaves(L) })
   if (!q.data) return null
-  return <><Tramo titulo="Últimas añadidas" onPress={() => nav.navigate('MisCartas')} /><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: M }}>{L.map((l) => { const c = q.data.get(claveDeLineaEnMercado(l)); return c && <CartaConPrecio key={l.id} carta={c} ancho={84} debajo={haceCuanto(l.created_at).replace(/^hace /, '')} /> })}</ScrollView></>
+  return <><Tramo titulo="Últimas añadidas" onPress={() => nav.navigate('MisCartas')} /><Vecinas L={L.map((l) => q.data.get(claveDeLineaEnMercado(l))).filter(Boolean)}><ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingHorizontal: M }}>{L.map((l) => { const c = q.data.get(claveDeLineaEnMercado(l)); return c && <CartaConPrecio key={l.id} carta={c} ancho={84} debajo={haceCuanto(l.created_at).replace(/^hace /, '')} /> })}</ScrollView></Vecinas></>
 }
 export const CartaConPrecio = memo(function CartaConPrecio({ carta, precio, ancho, n, debajo, apagada }) {
   const nav = useNavigation()
   const abrir = usarAbrir(nav, carta)
   return (
-    <Toque ref={abrir.ref} onPress={abrir.tocar} accessibilityLabel={`${nombreDeCarta(carta)}${precio ? `, ${euros(precio)}` : ''}`} estilo={{ width: ancho, gap: 6 }}>
+    <Toque ref={abrir.ref} onPress={abrir.tocar} onLongPress={abrir.mantener} delayLongPress={300} accessibilityLabel={`${nombreDeCarta(carta)}${precio ? `, ${euros(precio)}` : ''}`} estilo={{ width: ancho, gap: 6 }}>
       <Carta carta={carta} ancho={ancho} apagada={apagada} />
       {n > 0 && <View style={{ position: 'absolute', top: 6, right: 6, minWidth: 26, height: 26, paddingHorizontal: 7, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: '#0b8a60' }}>{n > 1 ? <Texto tipo="nota" color="#fff" estilo={{ fontFamily: 'Inter_700Bold' }}>{n}</Texto> : <Icono nombre="check" tamano={15} color="#fff" />}</View>}
       {precio > 0 && <Texto tipo="fuerte">{euros(precio)}</Texto>}

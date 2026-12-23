@@ -47,6 +47,8 @@ import { Ajustes, Avisos, Entrar, MisCartas, Tu } from './pantallas/Cuenta'
 import Foto from './pantallas/Foto'
 import Trato, { Proponer } from './pantallas/Trato'
 import Album from './pantallas/Album'
+import Escaner from './pantallas/Escaner'
+import { MenuDeCarta } from './pantallas/MenuDeCarta'
 import Mazo from './pantallas/Mazo'
 import CrearTorneo from './pantallas/CrearTorneo'
 import EditarPerfil from './pantallas/EditarPerfil'
@@ -122,6 +124,7 @@ function Todo() {
         <Pila.Screen name="Trato" component={Trato} />
         <Pila.Screen name="Proponer" component={Proponer} options={{ animation: 'slide_from_bottom' }} />
         <Pila.Screen name="Album" component={Album} />
+        <Pila.Screen name="Escaner" component={Escaner} options={{ headerShown: false, animation: 'slide_from_bottom' }} />
         <Pila.Screen name="Mazo" component={Mazo} />
         <Pila.Screen name="CrearTorneo" component={CrearTorneo} options={{ animation: 'slide_from_bottom' }} />
         <Pila.Screen name="SuColeccion" component={Vistas.SuColeccion} />
@@ -131,6 +134,7 @@ function Todo() {
         <Pila.Screen name="Carta" component={Carta} options={{ headerShown: false, presentation: 'transparentModal', animation: 'none', contentStyle: { backgroundColor: 'transparent' } }} />
         <Pila.Screen name="Foto" component={Foto} options={{ headerShown: false, presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }} />
       </Pila.Navigator>
+      <MenuDeCarta nav={nav} />
       <Avisador />
     </NavigationContainer>
   )

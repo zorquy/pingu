@@ -55247,6 +55247,20 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1665 — APK nativa 5: de carta en carta, mantener pulsada, hojear el álbum, la mesa de cambio y el escáner en directo
+
+- **De carta en carta** (`pantallas/Carta.js`): `pos` es por qué carta va el dedo, con decimales, y todas las que se pintan
+  (la de antes, esta y la siguiente) calculan su sitio con ella. Al soltar no se cambia ninguna foto, así que no parpadea. El
+  texto de debajo lleva su propia cuenta (`act`) y se va y vuelve según lo lejos que esté. La lista sale de `<Vecinas>`.
+- **Dos toques sin esperar**: el primero abre la carta en el acto; si en 340 ms llega otro (en la lista o ya sobre la carta que
+  se abre), va a Quiero y se cierra sola.
+- **El álbum** (`piezas/Hojear.js`): tres hojas pintadas, la de encima gira de 0 a 96 grados sobre su borde izquierdo con un
+  poco de `skewY`, que es lo que la hace parecer papel. Las cartas se llevan con un `Pan` que empieza a los 280 ms.
+- **El lector** (`modules/lector`): Android con CameraX (`ImageAnalysis`, 2560×1440, solo el último fotograma) y ML Kit, el
+  latino y el japonés dentro del paquete; iPhone con AVFoundation y Vision. Se leen dos franjas ampliadas, la del nombre y la
+  del número, como en la web: la carta entera daba ocho píxeles al «199/165». Lo que sale son líneas; decide la web.
+- Los tipos del catálogo vienen mezclados («Fire», «Oscura»): `COLOR_TIPO` lleva los dos o el fondo salía siempre azul.
+
 ## Tanda 1664 — APK nativa 4: el torneo por dentro, para jugar, mirar y llevarlo
 
 - `datos/torneo-reglas.js` (puro): la foto para el motor, tu mesa y en qué fase está, el paso que toca a quien lo lleva

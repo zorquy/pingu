@@ -331,7 +331,7 @@ export async function borrar(id) {
   if (!data?.length) throw new Error('No se ha podido borrar: esa línea no es tuya o ya no existe.')
 }
 
-const COLUMNAS_CARTA = 'id,market,set_id,local_id,name,name_es,name_en,image_path,image_scrydex,image_tcggo,rarity,rarity_en,category,variants,illustrator,types,dex_ids,trainer_type,energy_type,cm_id_product_propio,tp_id_product_propio,tcg_sets(id,name,name_en,serie_id,serie_name_en,release_date,card_count_official,card_count_total,logo_path,tcg_online_code,oculto)'
+export const COLUMNAS_CARTA = 'id,market,set_id,local_id,name,name_es,name_en,image_path,image_scrydex,image_tcggo,rarity,rarity_en,category,variants,illustrator,types,dex_ids,trainer_type,energy_type,cm_id_product_propio,tp_id_product_propio,tcg_sets(id,name,name_en,serie_id,serie_name_en,release_date,card_count_official,card_count_total,logo_path,tcg_online_code,oculto)'
 
 export async function cartasPorIds(ids, mercado = 'WEST') {
   const unicos = [...new Set(ids.filter(Boolean))]

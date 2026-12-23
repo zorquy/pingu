@@ -26,7 +26,7 @@ import { estaViva, estadoDe, pasosDe } from '../../../js/cambio-propuesta-puro.j
 import { euros, idiomaDe } from '../../../js/cardmarket.js'
 import { nombreDeCarta } from '../../../js/catalogo-series.js'
 import { usarTratos } from '../datos/tratos'
-import { usarAbrir } from './Carta'
+import { Vecinas, usarAbrir } from '../piezas/abrir'
 import { CampoDeBuscar } from './Foro'
 import { SinCuenta } from './Coleccion'
 
@@ -42,7 +42,7 @@ export default function Cambios() {
 }
 const Casilla = memo(function Casilla({ x, ancho }) {
   const nav = useNavigation(); const abrir = usarAbrir(nav, x.carta)
-  return <Toque ref={abrir.ref} onPress={abrir.tocar} accessibilityLabel={nombreDeCarta(x.carta)} estilo={{ width: ancho, gap: 5, marginRight: 10, marginBottom: 18 }}>
+  return <Toque ref={abrir.ref} onPress={abrir.tocar} onLongPress={abrir.mantener} delayLongPress={300} accessibilityLabel={nombreDeCarta(x.carta)} estilo={{ width: ancho, gap: 5, marginRight: 10, marginBottom: 18 }}>
     <Carta carta={x.carta} ancho={ancho} />
     {x.gente?.length > 0 && <View style={{ position: 'absolute', left: 5, top: 5, flexDirection: 'row', alignItems: 'center', paddingLeft: 3, paddingRight: 8, height: 28, borderRadius: 14, backgroundColor: 'rgba(8,16,24,.86)' }}><Caras gente={x.gente} tamano={22} max={2} total={0} /><Texto tipo="nota" color="#fff" estilo={{ marginLeft: 5, fontFamily: 'Inter_700Bold' }}>{x.personas}</Texto></View>}
     {x.busco && <View style={{ position: 'absolute', right: 5, top: 5, width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: '#e5484d' }}><Icono nombre="heart" tamano={15} color="#fff" /></View>}
@@ -55,7 +55,7 @@ const pedirCartas = async (F) => { const [C, P] = await Promise.all([cartasPorCl
 const vale = (P, c, idioma) => valorDeCopia({ card_id: c.id, market: c.market, idioma: idioma || (c.market === 'JP' ? 'ja' : 'es'), variante: 'normal', cantidad: 1 }, P) || 0
 function Rejilla({ filas, arriba, vacio, cargando, refrescar }) {
   const p = usarParte('cambios'); const { width } = useWindowDimensions(); const w = anchoDe(width, 3)
-  return <FlashList {...p} data={filas} numColumns={3} keyExtractor={(x) => x.clave} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingLeft: M, paddingRight: M - 10, paddingBottom: p.abajo }} refreshControl={refrescar && <RefreshControl refreshing={false} onRefresh={refrescar} />} ListHeaderComponent={<View style={{ marginLeft: -M, marginRight: -(M - 10) }}>{arriba}</View>} ListEmptyComponent={cargando ? <Siluetas n={4} alto={130} /> : vacio} renderItem={({ item: x }) => <Casilla x={x} ancho={w} />} />
+  return <Vecinas L={filas.map((x) => x.carta)}><FlashList {...p} data={filas} numColumns={3} keyExtractor={(x) => x.clave} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingLeft: M, paddingRight: M - 10, paddingBottom: p.abajo }} refreshControl={refrescar && <RefreshControl refreshing={false} onRefresh={refrescar} />} ListHeaderComponent={<View style={{ marginLeft: -M, marginRight: -(M - 10) }}>{arriba}</View>} ListEmptyComponent={cargando ? <Siluetas n={4} alto={130} /> : vacio} renderItem={({ item: x }) => <Casilla x={x} ancho={w} />} /></Vecinas>
 }
 const CATALOGO = [{ id: 'WEST', texto: 'Occidental', bandera: 'occ' }, { id: 'JP', texto: 'Japonés', bandera: 'ja' }]
 const ORDEN = [{ id: 'nuevo', texto: 'Más recientes', icono: 'clock' }, { id: 'gente', texto: 'Más gente la da', icono: 'users' }, { id: 'caro', texto: 'Más caras', icono: 'trendingUp' }]

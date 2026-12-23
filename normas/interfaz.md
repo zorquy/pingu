@@ -829,3 +829,11 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
 - **Un torneo se lleva en dos sitios** (1664): la web (`js/torneos/ronda.js`) y la app (`app-movil/src/datos/torneo.js`) hacen
   las mismas escrituras con el mismo motor. Una regla nueva de rondas, cierres o top cut se cambia en los dos y se pasa la
   `test-tanda-1664.mjs`, que juega torneos enteros con las reglas de la app.
+- **Toda lista de cartas va envuelta en `<Vecinas L={cartas}>` y cada carta se abre con `usarAbrir`** (1665, `piezas/abrir.js`):
+  de ahí salen pasar de una a otra con el dedo, los dos toques a Quiero y el menú al mantener. El primer toque abre YA; el
+  segundo se recoge después: no se espera a ver si lo hay.
+- **Un gesto que empieza al mantener avisa de que acaba en `onEnd`, no en `onFinalize`** (1665): `onFinalize` salta también con
+  cada toque suelto, y el cambio de estado cortaba el gesto de al lado.
+- **Lo nativo propio va en `app-movil/modules/`** (1665: `lector`, la cámara y el texto del escáner). Kotlin y Swift llevan las
+  mismas propiedades y las mismas franjas que `escaner-vivo.js`. En un paquete sin el módulo, `HAY_LECTOR` es falso y la
+  pantalla ofrece otra cosa: un módulo que falta no puede tumbar la app. **El Swift no se ha compilado todavía.**
