@@ -2,7 +2,7 @@
 // web: cada pantalla está hecha con piezas del móvil.
 import './base/arranque'
 import { useEffect, useMemo } from 'react'
-import { AppState, Linking } from 'react-native'
+import { AppState, Linking, Platform } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { KeyboardProvider } from 'react-native-keyboard-controller'
@@ -72,7 +72,8 @@ import * as Tuyo from './pantallas/Tuyo'
 
 vigilarFallos()
 Inicial.preventAutoHideAsync().catch(() => {})
-const conGuarda = ({ children, route }) => <Guarda nombre={route.name}>{children}</Guarda>
+const nombreReal = (n) => (n === 'LaCarta' ? 'Carta' : n)
+const conGuarda = ({ children, route }) => <Guarda nombre={nombreReal(route.name)}>{children}</Guarda>
 const Pila = createNativeStackNavigator()
 const Pestanas = createBottomTabNavigator()
 const nav = createNavigationContainerRef()
@@ -93,6 +94,68 @@ function Secciones() {
     </Pestanas.Navigator>
   )
 }
+const opcionesDePila = (t) => ({ title: '', headerShadowVisible: false, headerBackButtonDisplayMode: 'minimal', headerTintColor: t.texto, headerStyle: { backgroundColor: t.fondo }, headerTitleStyle: { fontFamily: LETRA.tituloMedio, fontSize: 19 }, contentStyle: { backgroundColor: t.fondo }, animation: 'slide_from_right', animationDuration: 260, fullScreenGestureEnabled: true })
+// Todo lo que se abre desde las secciones. La `Carta` va la última y es transparente: crece encima de lo que haya.
+const lasPantallas = (
+  <>
+    <Pila.Screen name="Expansion" component={Expansion} />
+    <Pila.Screen name="Guia" component={Guia} options={{ headerShown: false }} />
+    <Pila.Screen name="TemaDeGuias" component={TemaDeGuias} />
+    <Pila.Screen name="Curso" component={Curso} options={{ headerShown: false, animation: 'slide_from_bottom' }} />
+    <Pila.Screen name="Reto" component={Reto} options={{ headerShown: false, animation: 'slide_from_bottom', gestureEnabled: false }} />
+    <Pila.Screen name="Sala" component={Sala} />
+    <Pila.Screen name="Tema" component={TemaDelForo} />
+    <Pila.Screen name="TemaNuevo" component={TemaNuevo} options={{ animation: 'slide_from_bottom' }} />
+    <Pila.Screen name="Persona" component={Persona} options={{ headerShown: false }} />
+    <Pila.Screen name="Tienda" component={Tienda} />
+    <Pila.Screen name="Evento" component={Evento} />
+    <Pila.Screen name="Torneo" component={Torneo} />
+    <Pila.Screen name="TuMesa" component={TuMesa} options={{ headerShown: false, animation: 'slide_from_bottom' }} />
+    <Pila.Screen name="EntradaQR" component={EntradaQR} options={{ animation: 'slide_from_bottom' }} />
+    <Pila.Screen name="Consola" component={Consola} />
+    <Pila.Screen name="MesasDeJuez" component={MesasDeJuez} />
+    <Pila.Screen name="ResolverMesa" component={ResolverMesa} />
+    <Pila.Screen name="Puerta" component={Puerta} />
+    <Pila.Screen name="Tele" component={Tele} options={{ headerShown: false, animation: 'fade' }} />
+    <Pila.Screen name="Buscar" component={Buscar} options={{ headerShown: false, animation: 'fade', animationDuration: 140 }} />
+    <Pila.Screen name="Mensajes" component={Mensajes} />
+    <Pila.Screen name="Conversacion" component={Conversacion} />
+    <Pila.Screen name="Avisos" component={Avisos} />
+    <Pila.Screen name="MisCartas" component={MisCartasCerrada} />
+    <Pila.Screen name="EditarPerfil" component={EditarPerfil} />
+    <Pila.Screen name="Ajustes" component={Ajustes} />
+    <Pila.Screen name="Trato" component={Trato} />
+    <Pila.Screen name="Proponer" component={Proponer} options={{ animation: 'slide_from_bottom' }} />
+    <Pila.Screen name="Album" component={Album} />
+    <Pila.Screen name="Escaner" component={Escaner} options={{ headerShown: false, animation: 'slide_from_bottom' }} />
+    <Pila.Screen name="Tablero" component={Tablero} options={{ headerShown: false, animation: 'fade', gestureEnabled: false }} />
+    <Pila.Screen name="EnPersona" component={EnPersona} />
+    <Pila.Screen name="Historia" component={Historia} options={{ headerShown: false, animation: 'slide_from_bottom' }} />
+    <Pila.Screen name="Mazo" component={Mazo} />
+    <Pila.Screen name="MazoMeta" component={MazoMeta} />
+    <Pila.Screen name="CrearTorneo" component={CrearTorneo} options={{ animation: 'slide_from_bottom' }} />
+    <Pila.Screen name="SuColeccion" component={Vistas.SuColeccion} />
+    {['Movimientos', 'Estadisticas', 'Colores', 'Ilustradores', 'Ilustrador', 'Especie', 'ModoEvento', 'Importar', 'ImagenDeColeccion', 'AjustesColeccion', 'Producto'].map((n) => <Pila.Screen key={n} name={n} component={CON_CERROJO[n] || Vistas[n]} />)}
+    {['Logros', 'Guardados', 'MiQR', 'Invitar'].map((n) => <Pila.Screen key={n} name={n} component={Tuyo[n]} />)}
+    <Pila.Screen name="TuAnio" component={TuAnio} options={{ headerShown: false, animation: 'slide_from_bottom' }} />
+    <Pila.Screen name="Repeticiones" component={Repeticiones} />
+    <Pila.Screen name="Repeticion" component={Repeticion} />
+    <Pila.Screen name="Entrar" component={Entrar} options={{ animation: 'slide_from_bottom' }} />
+    <Pila.Screen name="Carta" component={Platform.OS === 'ios' ? CartaEnSuPila : Carta} options={{ headerShown: false, presentation: 'transparentModal', animation: 'none', contentStyle: { backgroundColor: 'transparent' } }} />
+    <Pila.Screen name="Foto" component={Foto} options={{ headerShown: false, presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }} />
+  </>
+)
+// En el iPhone, lo que se abre encima de una pantalla transparente se queda DENTRO de ella, como una hoja: con un hueco
+// arriba y sin botón de volver. Por eso allí cada carta lleva su propia pila, y lo que abras desde ella entra normal.
+function CartaEnSuPila({ route }) {
+  const t = usarTema()
+  return (
+    <Pila.Navigator screenLayout={conGuarda} screenOptions={opcionesDePila(t)}>
+      <Pila.Screen name="LaCarta" component={Carta} initialParams={route.params} options={{ headerShown: false, contentStyle: { backgroundColor: 'transparent' } }} />
+      {lasPantallas}
+    </Pila.Navigator>
+  )
+}
 function Todo() {
   const t = usarTema()
   const { lista } = usarSesion()
@@ -109,55 +172,11 @@ function Todo() {
   }, [listo])
   if (!listo) return null
   return (
-    <NavigationContainer ref={nav} theme={tema} onStateChange={() => estoyEn(nav.getCurrentRoute()?.name)}>
+    <NavigationContainer ref={nav} theme={tema} onStateChange={() => estoyEn(nombreReal(nav.getCurrentRoute()?.name))}>
       <StatusBar style={t.oscuro ? 'light' : 'dark'} />
-      <Pila.Navigator screenLayout={conGuarda} screenOptions={{ title: '', headerShadowVisible: false, headerBackButtonDisplayMode: 'minimal', headerTintColor: t.texto, headerStyle: { backgroundColor: t.fondo }, headerTitleStyle: { fontFamily: LETRA.tituloMedio, fontSize: 19 }, contentStyle: { backgroundColor: t.fondo }, animation: 'slide_from_right', animationDuration: 260, fullScreenGestureEnabled: true }}>
+      <Pila.Navigator screenLayout={conGuarda} screenOptions={opcionesDePila(t)}>
         <Pila.Screen name="Secciones" component={Secciones} options={{ headerShown: false }} />
-        <Pila.Screen name="Expansion" component={Expansion} />
-        <Pila.Screen name="Guia" component={Guia} options={{ headerShown: false }} />
-        <Pila.Screen name="TemaDeGuias" component={TemaDeGuias} />
-        <Pila.Screen name="Curso" component={Curso} options={{ headerShown: false, animation: 'slide_from_bottom' }} />
-        <Pila.Screen name="Reto" component={Reto} options={{ headerShown: false, animation: 'slide_from_bottom', gestureEnabled: false }} />
-        <Pila.Screen name="Sala" component={Sala} />
-        <Pila.Screen name="Tema" component={TemaDelForo} />
-        <Pila.Screen name="TemaNuevo" component={TemaNuevo} options={{ animation: 'slide_from_bottom' }} />
-        <Pila.Screen name="Persona" component={Persona} options={{ headerShown: false }} />
-        <Pila.Screen name="Tienda" component={Tienda} />
-        <Pila.Screen name="Evento" component={Evento} />
-        <Pila.Screen name="Torneo" component={Torneo} />
-        <Pila.Screen name="TuMesa" component={TuMesa} options={{ headerShown: false, animation: 'slide_from_bottom' }} />
-        <Pila.Screen name="EntradaQR" component={EntradaQR} options={{ animation: 'slide_from_bottom' }} />
-        <Pila.Screen name="Consola" component={Consola} />
-        <Pila.Screen name="MesasDeJuez" component={MesasDeJuez} />
-        <Pila.Screen name="ResolverMesa" component={ResolverMesa} />
-        <Pila.Screen name="Puerta" component={Puerta} />
-        <Pila.Screen name="Tele" component={Tele} options={{ headerShown: false, animation: 'fade' }} />
-        <Pila.Screen name="Buscar" component={Buscar} options={{ headerShown: false, animation: 'fade', animationDuration: 140 }} />
-        <Pila.Screen name="Mensajes" component={Mensajes} />
-        <Pila.Screen name="Conversacion" component={Conversacion} />
-        <Pila.Screen name="Avisos" component={Avisos} />
-        <Pila.Screen name="MisCartas" component={MisCartasCerrada} />
-        <Pila.Screen name="EditarPerfil" component={EditarPerfil} />
-        <Pila.Screen name="Ajustes" component={Ajustes} />
-        <Pila.Screen name="Trato" component={Trato} />
-        <Pila.Screen name="Proponer" component={Proponer} options={{ animation: 'slide_from_bottom' }} />
-        <Pila.Screen name="Album" component={Album} />
-        <Pila.Screen name="Escaner" component={Escaner} options={{ headerShown: false, animation: 'slide_from_bottom' }} />
-        <Pila.Screen name="Tablero" component={Tablero} options={{ headerShown: false, animation: 'fade', gestureEnabled: false }} />
-        <Pila.Screen name="EnPersona" component={EnPersona} />
-        <Pila.Screen name="Historia" component={Historia} options={{ headerShown: false, animation: 'slide_from_bottom' }} />
-        <Pila.Screen name="Mazo" component={Mazo} />
-        <Pila.Screen name="MazoMeta" component={MazoMeta} />
-        <Pila.Screen name="CrearTorneo" component={CrearTorneo} options={{ animation: 'slide_from_bottom' }} />
-        <Pila.Screen name="SuColeccion" component={Vistas.SuColeccion} />
-        {['Movimientos', 'Estadisticas', 'Colores', 'Ilustradores', 'Ilustrador', 'Especie', 'ModoEvento', 'Importar', 'ImagenDeColeccion', 'AjustesColeccion', 'Producto'].map((n) => <Pila.Screen key={n} name={n} component={CON_CERROJO[n] || Vistas[n]} />)}
-        {['Logros', 'Guardados', 'MiQR', 'Invitar'].map((n) => <Pila.Screen key={n} name={n} component={Tuyo[n]} />)}
-        <Pila.Screen name="TuAnio" component={TuAnio} options={{ headerShown: false, animation: 'slide_from_bottom' }} />
-        <Pila.Screen name="Repeticiones" component={Repeticiones} />
-        <Pila.Screen name="Repeticion" component={Repeticion} />
-        <Pila.Screen name="Entrar" component={Entrar} options={{ animation: 'slide_from_bottom' }} />
-        <Pila.Screen name="Carta" component={Carta} options={{ headerShown: false, presentation: 'transparentModal', animation: 'none', contentStyle: { backgroundColor: 'transparent' } }} />
-        <Pila.Screen name="Foto" component={Foto} options={{ headerShown: false, presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }} />
+        {lasPantallas}
       </Pila.Navigator>
       <MenuDeCarta nav={nav} />
       <SinCobertura />

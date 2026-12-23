@@ -1,7 +1,7 @@
 // Mantener pulsada una carta: se levanta de la lista y sale lo que se suele hacer con ella, sin
 // abrirla. Uno para toda la app (App.js); lo pide piezas/abrir.js.
 import { useEffect, useState } from 'react'
-import { Modal, Pressable, ScrollView, Share, View, useWindowDimensions } from 'react-native'
+import { Pressable, ScrollView, Share, View, useWindowDimensions } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient'
 import Animated, { FadeIn, interpolate, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated'
 import { scheduleOnRN } from 'react-native-worklets'
@@ -13,6 +13,7 @@ import { supabase } from '../base/supabase'
 import { avisar } from '../base/avisar'
 import { WEB } from '../base/arranque'
 import { Texto } from '../piezas/Texto'
+import { Capa } from '../piezas/Capa'
 import { Toque } from '../piezas/Toque'
 import { Icono } from '../piezas/Icono'
 import { Carta, PROPORCION } from '../piezas/Carta'
@@ -60,14 +61,14 @@ function Menu({ carta, desde, nav, cerrar }) {
   const foto = useAnimatedStyle(() => ({ transform: [{ translateX: interpolate(p.value, [0, 1], [o.x + o.w / 2 - W / 2, X]) }, { translateY: interpolate(p.value, [0, 1], [o.y + o.w / PROPORCION / 2 - H / 2, Y]) }, { scale: interpolate(p.value, [0, 1], [o.w / W, 1]) }] }))
   const velo = useAnimatedStyle(() => ({ opacity: Math.min(1, p.value) }))
   const caja = useAnimatedStyle(() => ({ opacity: Math.min(1, p.value), transform: [{ scale: 0.86 + p.value * 0.14 }, { translateY: (1 - p.value) * -18 }] }))
-  return <Modal transparent visible statusBarTranslucent navigationBarTranslucent onRequestClose={() => fuera()} animationType="none"><View style={{ flex: 1 }}>
+  return <Capa alCerrar={() => fuera()}><View style={{ flex: 1 }}>
     <Animated.View style={[{ position: 'absolute', inset: 0, backgroundColor: 'rgba(4,9,14,.78)' }, velo]}><Pressable accessibilityLabel="Cerrar" style={{ flex: 1 }} onPress={() => fuera()} /></Animated.View>
     <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: W, height: H, borderRadius: W * 0.045, boxShadow: '0 18px 40px rgba(0,0,0,.5)' }, foto]}><Toque onPress={abre} accessibilityLabel={`Abrir ${nombreDeCarta(carta)}`}><Carta carta={carta} ancho={W} calidad="high" prioridad="high" /></Toque></Animated.View>
     <Animated.View style={[{ position: 'absolute', left: mx, top: Y + H + 14, width: mw, borderRadius: 22, paddingVertical: 6, overflow: 'hidden', transformOrigin: 'top', backgroundColor: t.oscuro ? t.cajaAlta : t.caja }, caja]}>
       {albumes ? <ElegirAlbum carta={carta} alto={mh - 12} listo={() => fuera()} volver={() => setAlbumes(false)} />
         : O.map(([icono, texto, hacer, color], i) => <Toque key={texto} hunde={0.98} vibra="toque" onPress={hacer} estilo={{ height: ALTO, flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 18, borderTopWidth: i ? 1 : 0, borderColor: t.raya }}><Icono nombre={icono} tamano={22} color={color || 'texto'} /><Texto tipo="fuerte" estilo={{ flex: 1 }}>{texto}</Texto></Toque>)}
     </Animated.View>
-  </View></Modal>
+  </View></Capa>
 }
 // Va al primer hueco libre del álbum que se elija.
 function ElegirAlbum({ carta, alto, listo, volver }) {

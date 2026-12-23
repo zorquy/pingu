@@ -1,8 +1,8 @@
 // Tú, sin salir de donde estás: baja desde arriba al tocar tu foto y cabe entero. Se cierra
 // subiéndolo con el dedo o tocando fuera.
 import { useEffect, useState } from 'react'
-import { Modal, Pressable, View, useWindowDimensions } from 'react-native'
-import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler'
+import { Pressable, View, useWindowDimensions } from 'react-native'
+import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import Animated, { interpolate, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated'
 import { scheduleOnRN } from 'react-native-worklets'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -16,6 +16,7 @@ import { Avatar, nombreDe } from '../piezas/base'
 import { anchoDe } from '../piezas/bloques'
 import { Icono } from '../piezas/Icono'
 import { Texto } from '../piezas/Texto'
+import { Capa } from '../piezas/Capa'
 import { Toque, vibrar } from '../piezas/Toque'
 import { ContarFallo } from '../piezas/Beta'
 import { estaViva } from '../../../js/cambio-propuesta-puro.js'
@@ -31,10 +32,10 @@ export function PanelTu({ abierto, cerrar }) {
   const hoja = <ContarFallo abierta={contar} cerrar={() => setContar(false)} />
   if (!montado) return hoja
   const N = nivelDeXp(p?.total_xp), S = NIVELES.find((x) => x.min === N.next), pct = N.next ? Math.min(1, ((p?.total_xp || 0) - N.min) / (N.next - N.min)) : 1
-  const ir = (...a) => () => { cerrar(); setTimeout(() => nav.navigate(...a), 120) }, parte = (x, id) => ir('Secciones', { screen: x, params: { parte: { id, en: Date.now() } } })
+  const ir = (...a) => () => { cerrar(); setTimeout(() => nav.navigate(...a), 120) }, parte = (x, id) => ir('Secciones', { screen: x, params: { parte: { id, en: Date.now() } } }, { pop: true })
   const w = Math.floor((width - 48) / 4)
   const O = [['cards', 'Tus cartas', '#e4b44a', ir('MisCartas')], ['arrowLeftRight', 'Tus cambios', '#e4b44a', parte('Colección', 'cambios'), vivos], ['book', 'Álbumes', '#e4b44a', parte('Colección', 'cartas')], ['scan', 'Escanear', '#e4b44a', ir('Escaner')], ['layers', 'Mazos', '#9d7bf5', parte('Jugar', 'mazos')], ['cruce', 'Partidas', '#9d7bf5', parte('Jugar', 'partidas')], ['dado', 'Tablero', '#9d7bf5', ir('Tablero')], ['medal', 'Logros', '#34b67f', ir('Logros', { perfil: p })], ['bookmark', 'Guardados', '#34b67f', ir('Guardados')], ['qrcode', 'Mi QR', '#f16da4', ir('MiQR')], ['gift', 'Invitar', '#f16da4', ir('Invitar')], ['edit', 'Mi perfil', '#7cbae4', ir('EditarPerfil')]]
-  return <>{hoja}<Modal transparent visible statusBarTranslucent navigationBarTranslucent onRequestClose={cerrar} animationType="none"><GestureHandlerRootView style={{ flex: 1 }}>
+  return <>{hoja}<Capa alCerrar={cerrar}>
     <Animated.View style={[{ position: 'absolute', inset: 0, backgroundColor: t.velo }, velo]}><Pressable style={{ flex: 1 }} onPress={cerrar} accessibilityLabel="Cerrar" /></Animated.View>
     <GestureDetector gesture={dedo}><Animated.View style={[{ paddingTop: s.top + 12, paddingHorizontal: 12, paddingBottom: 10, gap: 14, borderBottomLeftRadius: 32, borderBottomRightRadius: 32, backgroundColor: t.fondo, borderBottomWidth: t.oscuro ? 1 : 0, borderColor: t.raya }, caja]}>
       <View style={{ position: 'absolute', left: 0, right: 0, top: -300, height: 300, backgroundColor: t.fondo }} />
@@ -46,5 +47,5 @@ export function PanelTu({ abierto, cerrar }) {
       <View style={{ flexDirection: 'row', padding: 4, borderRadius: 24, backgroundColor: t.caja }}>{[['claro', 'sun', 'Claro'], ['oscuro', 'moon', 'Oscuro'], ['sistema', 'smartphone', 'Como el móvil']].map(([k, i, x]) => <Toque key={k} vibra="toque" accessibilityState={{ selected: modo === k }} onPress={() => ponerModo(k)} estilo={{ flex: k === 'sistema' ? 1.4 : 1, height: 40, borderRadius: 20, flexDirection: 'row', gap: 7, alignItems: 'center', justifyContent: 'center', backgroundColor: modo === k ? t.cajaAlta : 'transparent' }}><Icono nombre={i} tamano={17} color={modo === k ? 'texto' : 'medio'} /><Texto tipo="nota" color={modo === k ? 'texto' : 'medio'}>{x}</Texto></Toque>)}</View>
       <Toque vibra="toque" onPress={() => { cerrar(); setTimeout(() => setContar(true), 260) }} estilo={{ height: 50, borderRadius: 25, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9, backgroundColor: '#f16da42b' }}><Icono nombre="messageSquare" tamano={20} color="#f16da4" /><Texto tipo="fuerte">¿Algo falla? Cuéntanoslo</Texto></Toque>
       <View style={{ alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: t.tenue, opacity: 0.6, marginTop: 2 }} />
-    </Animated.View></GestureDetector></GestureHandlerRootView></Modal></>
+    </Animated.View></GestureDetector></Capa></>
 }

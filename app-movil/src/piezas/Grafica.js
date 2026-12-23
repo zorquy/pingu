@@ -20,13 +20,14 @@ export function trazo(P) {
   for (let i = 0; i < n - 1; i++) d += `C${(P[i].x + dx[i] / 3).toFixed(1)} ${(P[i].y + (k[i] * dx[i]) / 3).toFixed(1)} ${(P[i + 1].x - dx[i] / 3).toFixed(1)} ${(P[i + 1].y - (k[i + 1] * dx[i]) / 3).toFixed(1)} ${P[i + 1].x.toFixed(1)} ${P[i + 1].y.toFixed(1)}`
   return d
 }
-export function Grafica({ puntos, ancho, alto = 150, color, alLeer }) {
+// `suelo`: lo mínimo que abarca la altura, en tanto por uno del valor. Sin él, 3 € en una carta de 88 € parecen un desplome.
+export function Grafica({ puntos, ancho, alto = 150, color, alLeer, suelo = 0 }) {
   const t = usarTema()
   const c = color || t.bien
   const P = useMemo(() => {
-    const v = puntos.map((p) => p.valor), min = Math.min(...v), max = Math.max(...v), r = max - min || max * 0.1 || 1
+    const v = puntos.map((p) => p.valor), abajo = Math.min(...v), max = Math.max(...v), r = Math.max(max - abajo, max * suelo) || max * 0.1 || 1, min = Math.max(0, abajo - (r - (max - abajo)) / 2)
     return puntos.map((p, i) => ({ x: (i / Math.max(1, puntos.length - 1)) * ancho, y: 14 + (1 - (p.valor - min) / r) * (alto - 34) }))
-  }, [puntos, ancho, alto])
+  }, [puntos, ancho, alto, suelo])
   const d = useMemo(() => trazo(P), [P])
   const xs = useMemo(() => P.map((p) => p.x), [P])
   const ys = useMemo(() => P.map((p) => p.y), [P])

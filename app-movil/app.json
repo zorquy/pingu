@@ -3,17 +3,25 @@
     "name": "PokeDoc",
     "slug": "pokedoc",
     "scheme": "es.pokedoc.app",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "icon": "./recursos/icono.png",
     "backgroundColor": "#0b1219",
-    "ios": { "bundleIdentifier": "es.pokedoc.app", "supportsTablet": true, "usesAppleSignIn": true, "infoPlist": { "NSCameraUsageDescription": "Para escanear tus cartas y añadirlas a tu colección.", "NSFaceIDUsageDescription": "Para que solo tú veas lo que vale tu colección." } },
-    "android": { "package": "es.pokedoc.app", "versionCode": 110, "adaptiveIcon": { "foregroundImage": "./recursos/icono-frente.png", "backgroundColor": "#0b1219" }, "predictiveBackGestureEnabled": true },
+    "ios": { "bundleIdentifier": "es.pokedoc.app", "supportsTablet": false, "usesAppleSignIn": true, "infoPlist": {
+      "CFBundleDevelopmentRegion": "es",
+      "CFBundleLocalizations": ["es"],
+      "ITSAppUsesNonExemptEncryption": false,
+      "NSCameraUsageDescription": "Para escanear tus cartas y añadirlas a tu colección.",
+      "NSPhotoLibraryUsageDescription": "Para poner tu foto o tu cartel, o leer una carta de una foto que ya tengas.",
+      "NSMotionUsageDescription": "Para que las cartas brillen al mover el móvil.",
+      "NSFaceIDUsageDescription": "Para que solo tú veas lo que vale tu colección." } },
+    "android": { "package": "es.pokedoc.app", "versionCode": 111, "adaptiveIcon": { "foregroundImage": "./recursos/icono-frente.png", "backgroundColor": "#0b1219" }, "predictiveBackGestureEnabled": true,
+      "blockedPermissions": ["android.permission.RECORD_AUDIO", "android.permission.SYSTEM_ALERT_WINDOW", "android.permission.WRITE_SETTINGS"] },
     "plugins": [
       "expo-font", "expo-apple-authentication", "expo-secure-store", "expo-web-browser", "expo-local-authentication", "expo-image", "expo-notifications",
       ["expo-splash-screen", { "backgroundColor": "#0b1219", "image": "./recursos/arranque.png", "imageWidth": 118 }],
-      ["expo-camera", { "cameraPermission": "Para escanear tus cartas y añadirlas a tu colección." }],
+      ["expo-camera", { "cameraPermission": "Para escanear tus cartas y añadirlas a tu colección.", "microphonePermission": false, "recordAudioAndroid": false }],
       ["expo-build-properties", { "android": { "buildArchs": ["arm64-v8a", "armeabi-v7a", "x86_64"] } }]
     ]
   }

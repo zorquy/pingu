@@ -55247,6 +55247,30 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1675 — La app, en el iPhone: compilada, mirada y pulida
+
+- **Banco del iPhone** (rama `pruebas`, `herramientas/app-ios/` y dos trabajos de GitHub Actions en `macos-26`): uno compila la
+  app entera para el simulador y el otro reutiliza esa compilación con el JavaScript de ahora. La app de prueba habla con una
+  base de mentira y pide a esa base a qué pantalla ir: abrir por enlace saca el «¿Abrir en PokeDoc?» del sistema, que tapa la
+  foto. En una app de verdad `console.error` no llega al registro del iPhone, así que los fallos también se le cuentan a ella.
+- **`CartaEnSuPila`**: en iOS, `native-stack` presenta como modal todo lo que va después de una pantalla `transparentModal`.
+  Ponerles `presentation: 'card'` no sirve (se abren DEBAJO de la carta). Cada `Carta` lleva dentro otra pila con todas las
+  pantallas, `LaCarta` la primera; `navigate` y `goBack` suben solos a la de fuera cuando toca. En Android sigue plana.
+- **`destino()`** añade `{ pop: true }` para las secciones: en la versión 7, `navigate` a una pantalla que ya está más abajo
+  apila otra. Con `pop` vuelve a ella y cierra lo de encima. Al cerrar sesión, igual (`popToTop` solo vaciaba la pila de dentro).
+- **`piezas/Capa.js`** (`Hoja`, `PanelTu`, `MenuDeCarta` y las celebraciones): en iOS, `RCTModalHostView` presenta siempre desde
+  el mismo controlador, y UIKit no presenta una segunda ventana mientras hay otra: la hoja B abierta al cerrarse la A no salía
+  (Mazo, de «Ajustes» a «Pegar otra lista»), y cerrar la A se llevaba la carta que se hubiera abierto encima. Allí van en
+  `FullWindowOverlay`. En Android sigue siendo `Modal`, que coge el botón de atrás.
+- **`Hoja`**: `marginBottom` con el alto del teclado (`useReanimatedKeyboardAnimation`) y el alto máximo baja lo
+  mismo. En Android hacía falta igual: `ModalAttachedWatcher`, de la librería del teclado, pone la ventana en `ADJUST_NOTHING`.
+- **`conPunto`** (`base/arranque.js`): Hermes ignora `useGrouping: 'always'` y el español no agrupa con cuatro cifras. Se
+  envuelven `Intl.NumberFormat` y `toLocaleString`, y solo si el motor lo hace mal.
+- **`Grafica suelo`**: el alto abarca como mínimo ese tanto por uno del valor (0,16 en la carta).
+- **`app.json`**: textos de permisos en español, `CFBundleDevelopmentRegion` y `CFBundleLocalizations` en `es` (si no, los
+  botones del sistema salen en inglés), sin micrófono, sin `SYSTEM_ALERT_WINDOW` ni `WRITE_SETTINGS`. `supportsTablet: false`: en
+  un iPad se ve como en el iPhone, y las tiendas no piden capturas de iPad hasta que haya un diseño para él.
+
 ## Tanda 1674 — Reportar y bloquear, borrar la cuenta en la app y entrar con Apple
 
 - **`user_blocks (user_id, bloqueado)`**, RLS solo del dueño (leer, poner y quitar). `hay_bloqueo(a, b)` mira los dos sentidos y

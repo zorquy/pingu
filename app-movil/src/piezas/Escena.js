@@ -1,6 +1,6 @@
 // Lo que se pinta por encima de todo cuando lo pide base/escena.js. Mientras no pasa nada, nada.
 import { useEffect, useRef, useState } from 'react'
-import { Modal, Platform, Pressable, View, useWindowDimensions } from 'react-native'
+import { Platform, Pressable, View, useWindowDimensions } from 'react-native'
 import { FullWindowOverlay } from 'react-native-screens'
 import { Image } from 'expo-image'
 import { LinearGradient } from 'expo-linear-gradient'
@@ -15,6 +15,7 @@ import { Boton } from './base'
 import { Icono } from './Icono'
 import { num } from './bloques'
 import { Texto } from './Texto'
+import { Capa } from './Capa'
 import { vibrar } from './Toque'
 
 // En el iPhone, la carta abierta es una ventana aparte: lo de encima también tiene que serlo.
@@ -76,7 +77,7 @@ function Papelito({ x, d, g, c, alto, ancho }) {
 function Fiesta({ titulo, texto, icono, color = '#e4b44a', xp, arriba, logo, cerrar }) {
   const t = usarTema(); const s = useSafeAreaInsets(); const { width, height } = useWindowDimensions()
   useEffect(() => { vibrar('bien'); const r = setTimeout(() => vibrar('golpe'), 320); return () => clearTimeout(r) }, [])
-  return <Modal transparent visible statusBarTranslucent navigationBarTranslucent onRequestClose={cerrar} animationType="fade"><Pressable accessibilityLabel="Cerrar" onPress={cerrar} style={{ flex: 1, backgroundColor: 'rgba(5,10,16,.9)' }}>
+  return <Capa alCerrar={cerrar} animacion="fade"><Pressable accessibilityLabel="Cerrar" onPress={cerrar} style={{ flex: 1, backgroundColor: 'rgba(5,10,16,.9)' }}>
     <LinearGradient pointerEvents="none" colors={[`${color}66`, `${color}00`]} style={{ position: 'absolute', left: 0, right: 0, top: 0, height: height * 0.62 }} />
     {PAPEL.map((x, i) => <Papelito key={i} {...x} alto={height} ancho={width} />)}
     <View pointerEvents="box-none" style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10, paddingHorizontal: 30, paddingTop: s.top, paddingBottom: s.bottom }}>
@@ -86,5 +87,5 @@ function Fiesta({ titulo, texto, icono, color = '#e4b44a', xp, arriba, logo, cer
       <Animated.View entering={FadeIn.delay(240)} style={{ alignItems: 'center', gap: 6 }}><Texto tipo="cifra" color="#fff" centro estilo={{ fontSize: 34, lineHeight: 40 }}>{titulo}</Texto>{!!texto && <Texto color="#ffffffcc" centro>{texto}</Texto>}{xp > 0 && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, marginTop: 8, height: 42, paddingHorizontal: 18, borderRadius: 21, backgroundColor: '#ffffff24' }}><Icono nombre="zap" tamano={19} color="#fde047" /><Texto tipo="titulo" color="#fff">+{xp} XP</Texto></View>}</Animated.View>
       <Boton texto="¡Genial!" color="#fff" tinta="#10202c" onPress={cerrar} estilo={{ marginTop: 22, minWidth: 190 }} />
     </View>
-  </Pressable></Modal>
+  </Pressable></Capa>
 }

@@ -4,6 +4,25 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-23 (912) — PINGU-Claude (1675 — La app, en el iPhone: compilada, mirada y pulida)
+
+**Solo en la app** (la web no cambia, ni en móvil ni en PC). La app de iPhone ya compila y corre en un iPhone simulado, en un
+Mac de GitHub (gratis): 27 pantallas abiertas sin un solo error y la sesión guardada en el llavero. Arreglado lo que allí iba mal:
+
+- Lo que abrías desde una carta (un perfil, una guía…) se quedaba dentro de ella, con un hueco arriba y sin botón de volver.
+- El teclado tapaba el campo donde escribes en las hojas que suben desde abajo. En Android también.
+- «2436,29 €» sale ya con su punto, «2.436,29 €». Pasaba también en Android.
+- Una bajada de 3 € en una carta de 88 € se dibujaba como un desplome.
+- En el iPhone, una hoja abierta mientras otra se cerraba no salía, y la carta abierta desde una hoja se cerraba con ella.
+- Los permisos (fotos, movimiento) salían en inglés, y pedía el micrófono sin usarlo. Ahora, en español y solo los que usa.
+- Ir a una sección desde un aviso o un enlace vuelve a la que ya hay, en vez de abrir otra copia encima.
+
+**Ficheros**: app-movil/ (app.json, App.js, enlaces.js, base/arranque.js, Capa nueva, Hoja, MenuDeCarta, Escena, Grafica, Carta, Coleccion, Cuenta, PanelTu), LEEME.md y
+normas/interfaz.md. En `pruebas`: herramientas/app-ios/ y `test-tanda-1675.mjs`.
+
+**Pendiente**: subir de la 1611 a la 1675, tras las SQL 1612, 1613 y 1674. En Android va en el APK 9 (Beta 1.1), ya compilado. El iPhone de
+verdad espera a la cuenta de Apple.
+
 ## 2026-12-23 (911) — PINGU-Claude (1674 — Reportar y bloquear, borrar la cuenta en la app y entrar con Apple)
 
 **Hecho, en los tres sitios (móvil, PC y app)**: lo que la App Store y Google Play piden a una app donde la gente se escribe.

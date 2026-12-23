@@ -846,7 +846,8 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
   cada toque suelto, y el cambio de estado cortaba el gesto de al lado.
 - **Lo nativo propio va en `app-movil/modules/`** (1665: `lector`, la cámara y el texto del escáner). Kotlin y Swift llevan las
   mismas propiedades y las mismas franjas que `escaner-vivo.js`. En un paquete sin el módulo, `HAY_LECTOR` es falso y la
-  pantalla ofrece otra cosa: un módulo que falta no puede tumbar la app. **El Swift no se ha compilado todavía.**
+  pantalla ofrece otra cosa: un módulo que falta no puede tumbar la app. El Swift compila (1675),
+  pero la cámara solo se prueba en un iPhone de verdad: el simulador no tiene.
 - **Un hilo que recibe respuestas de una librería no se apaga al cerrar la pantalla** (1666): el lector avisaba a uno ya
   apagado y la app se caía al cerrar el escáner a media lectura. Se comparte (`Lectores.kt`) y se mira si sigue abierta.
 - **Todo cambio en la colección pasa por `HACER`** (1666, `datos/coleccion.js`): la función no puede usar nada de la pantalla,
@@ -886,3 +887,16 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
 - **Lo que exigen las tiendas** (1674): entrar con Apple si se entra con Google (solo en el iPhone, con SU botón, sin tocarle
   el texto ni el color), reportar y bloquear donde la gente se escribe (`<MasDePersona>`), y borrar la cuenta dentro de la app
   (`piezas/TuCuenta.js`). Una pantalla nueva donde alguien ajeno escriba lleva su «⋯».
+- **La app se mira también en el iPhone antes de darla por buena** (1675): cómo, en `app-movil/LEEME.md`. Lo que allí es distinto:
+  - Lo que se abre encima de una pantalla transparente (`Carta`) se queda DENTRO de ella, como una hoja, con un hueco arriba y
+    sin botón de volver. Por eso en el iPhone `Carta` es `CartaEnSuPila`, con todas las pantallas dentro (`lasPantallas`, en
+    `App.js`). Una pantalla nueva se añade ahí y vale para las dos. Si otra pantalla pasa a transparente y abre más, igual.
+- **A una sección se va con `pop: true`** (1675; `destino()` ya lo pone): sin él se apilaba otra copia de las cinco secciones
+  encima de lo que hubiera.
+- **El punto de los miles lo pone `base/arranque.js`** (1675): el motor de la app no entiende `useGrouping: 'always'`.
+- **El teclado tapa lo que haya debajo, en los dos** (1675): una `<Hoja>` sube sola con él; un campo de texto fuera de una hoja
+  va dentro de `KeyboardAvoidingView` (el de `react-native-keyboard-controller`).
+- **Los permisos se explican en español y solo se piden los que se usan** (1675, `app.json`): cada librería nativa mete los
+  suyos, en inglés. Al añadir una, `npx expo prebuild --no-install` en una copia y mirar `Info.plist` y `AndroidManifest.xml`.
+- **Lo que va por encima de toda la pantalla es `<Capa>`** (1675, `piezas/Capa.js`), nunca `<Modal>` suelto: en el iPhone solo
+  cabe una ventana a la vez, y la segunda no sale.

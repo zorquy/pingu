@@ -31,8 +31,9 @@ export function pantallaDe(url) {
   const PARTE = { aprender: ['Aprender', 'guias'], cursos: ['Aprender', 'cursos'], retos: ['Aprender', 'retos'], glosario: ['Aprender', 'glosario'], noticias: ['Inicio', 'noticias'], lanzamientos: ['Inicio', 'proximos'], novedades: ['Inicio', 'novedades'], foro: ['Comunidad', 'foro'], eventos: ['Comunidad', 'eventos'], usuarios: ['Comunidad', 'gente'], creadores: ['Comunidad', 'creadores'], 'mi-coleccion': ['Colección', 'panel'], cartas: ['Colección', 'cartas'], tiendas: ['Colección', 'tiendas'], torneos: ['Jugar', 'torneos'], meta: ['Jugar', 'meta'], mazos: ['Jugar', 'mazos'], 'mis-partidas': ['Jugar', 'partidas'] }[p[0]]
   return PARTE ? [PARTE[0], { parte: { id: PARTE[1], en: Date.now() } }] : null
 }
-// Las cinco secciones viven dentro de la primera pantalla: se llega a ellas a través de esa.
-export const destino = ([n, d]) => (['Inicio', 'Aprender', 'Colección', 'Comunidad', 'Jugar'].includes(n) ? ['Secciones', { screen: n, params: d }] : [n, d])
+// Las cinco secciones viven dentro de la primera pantalla: se llega a ellas a través de esa. `pop` vuelve a la que ya hay en
+// vez de abrir otra encima (1675): encima de una carta, en el iPhone salía dentro de una hoja.
+export const destino = ([n, d]) => (['Inicio', 'Aprender', 'Colección', 'Comunidad', 'Jugar'].includes(n) ? ['Secciones', { screen: n, params: d }, { pop: true }] : [n, d])
 export function abrirEnlace(nav, url) {
   const p = pantallaDe(url)
   if (p) return nav.navigate(...destino(p))

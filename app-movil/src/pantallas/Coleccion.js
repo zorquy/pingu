@@ -108,7 +108,7 @@ function TusSets() {
   const nav = useNavigation(); const { sets } = usarSets('WEST'); const llevo = usarPorSet('WEST')
   const L = sets.map((s) => [s, llevo(s)]).filter(([, n]) => n).sort((a, b) => b[1] / Math.max(1, totalDe(b[0])) - a[1] / Math.max(1, totalDe(a[0]))).slice(0, 10)
   if (!L.length) return null
-  return <><Tramo titulo="Tus expansiones" onPress={() => nav.navigate('Secciones', { screen: 'Colección', params: { parte: { id: 'cartas' } } })} /><Deslizable contentContainerStyle={{ gap: 12, paddingHorizontal: M }}>{L.map(([s, n]) => <CuadroDeSet key={s.id} s={s} n={n} ancho={168} abrir={() => nav.navigate('Expansion', { id: s.id, market: s.market, set: s })} />)}</Deslizable></>
+  return <><Tramo titulo="Tus expansiones" onPress={() => nav.navigate('Secciones', { screen: 'Colección', params: { parte: { id: 'cartas' } } }, { pop: true })} /><Deslizable contentContainerStyle={{ gap: 12, paddingHorizontal: M }}>{L.map(([s, n]) => <CuadroDeSet key={s.id} s={s} n={n} ancho={168} abrir={() => nav.navigate('Expansion', { id: s.id, market: s.market, set: s })} />)}</Deslizable></>
 }
 function Ultimas() {
   const nav = useNavigation(); const { data: lineas } = usarLineas()
