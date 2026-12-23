@@ -25,6 +25,7 @@ import { COLOR_RETO } from './Aprender'
 import { CampoDeBuscar } from '../piezas/CampoDeBuscar'
 import { FlashList } from '@shopify/flash-list'
 import { ElegirSet } from '../piezas/ElegirSet'
+import { CaraACara, Llega, usarRetar } from '../piezas/Duelo'
 import { usarRetardo } from '../datos/buscar'
 import { logosDe, nombreSet, usarSets } from '../datos/coleccion'
 import { buscarCartasUnaVez, buscarComoEnCartas } from '../../../js/buscar-cartas.js'
@@ -70,7 +71,7 @@ async function jugar(juego, dia, jugada, libre) {
   return data
 }
 export default function Reto({ route, navigation }) {
-  const { juego, libre } = route.params
+  const { juego, libre, reta } = route.params
   const r = RETOS.find((x) => x.juego === juego)
   const s = useSafeAreaInsets()
   const dia = useMemo(diaDeHoy, [])
@@ -115,7 +116,8 @@ export default function Reto({ route, navigation }) {
         <Texto tipo="titulo" color="#fff" numberOfLines={1} estilo={{ flex: 1, textAlign: 'center' }}>{r.titulo}</Texto><View style={{ width: 44 }} />
       </View>
       <View style={{ flex: 1, paddingBottom: s.bottom + 12 }}>
-        {fallo || pub.isError ? <Claro><Fallo reintentar={() => { abrir(); pub.refetch() }} /></Claro> : !E || !pub.data ? <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Silueta alto={330} ancho={236} radio={16} /></View> : fin ? <Final juego={juego} libre={libre} p={p} pub={pub.data} navigation={navigation} /> : <Juego E={E} pub={pub.data} mandar={mandar} />}
+        {reta && !fin && !libre && <Llega reta={reta} dia={dia} titulo={r.titulo} />}
+        {fallo || pub.isError ? <Claro><Fallo reintentar={() => { abrir(); pub.refetch() }} /></Claro> : !E || !pub.data ? <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Silueta alto={330} ancho={236} radio={16} /></View> : fin ? <Final juego={juego} libre={libre} reta={reta} dia={dia} p={p} pub={pub.data} navigation={navigation} /> : <Juego E={E} pub={pub.data} mandar={mandar} />}
       </View>
     </View></Seccion>
   )
@@ -267,7 +269,8 @@ function CartaDia({ E, pub, mandar }) {
 }
 const JUEGOS = { silueta: Silu, caro: Caro, ordena: Ordena, expansion: Expa, parejas: Parejas, carta: CartaDia }
 
-function Final({ juego, libre, p, pub, navigation }) {
+function Final({ juego, libre, reta, dia, p, pub, navigation }) {
+  const retar = usarRetar()
   const E = p.estado
   const { width } = useWindowDimensions()
   const { hechos } = usarRetosDeHoy()
@@ -288,6 +291,7 @@ function Final({ juego, libre, p, pub, navigation }) {
     {tira && <Puntos tira={tira} n={5} />}
     <Texto color="#ffffffd9" centro>{tira ? (bien === 5 ? '¡Pleno!' : gano ? 'Muy bien.' : 'A la próxima.') : gano ? (juego === 'parejas' ? '¡Todas las parejas!' : `A la ${['primera', 'segunda', 'tercera', 'cuarta', 'quinta', 'sexta'][intentos - 1] || 'última'}.`) : 'Prueba con otra.'}</Texto>
     <Animated.View entering={FadeIn.delay(300)} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 20, height: 48, borderRadius: 24, backgroundColor: '#ffffff26' }}><Icono nombre="zap" tamano={22} color="#fde047" /><Texto tipo="titulo" color="#fff">{libre ? 'Por gusto' : yo ? `+${xp} XP` : `Con cuenta: +${xp} XP`}</Texto></Animated.View>
-    <View style={{ alignSelf: 'stretch', gap: 10, marginTop: 14 }}>{siguiente && <Blanco texto={`Siguiente: ${siguiente.titulo}`} icono={siguiente.icono} onPress={() => navigation.replace('Reto', { juego: siguiente.juego })} />}<Blanco texto="Jugar otra" icono="refreshCw" onPress={() => navigation.replace('Reto', { juego, libre: proxima })} /><Toque onPress={navigation.goBack} estilo={{ minHeight: 48, alignItems: 'center', justifyContent: 'center' }}><Texto tipo="boton" color="#fff">Volver</Texto></Toque></View>
+    {reta && !libre && <CaraACara reta={reta} juego={juego} dia={dia} E={E} />}
+    <View style={{ alignSelf: 'stretch', gap: 10, marginTop: 14 }}>{!libre && <Blanco texto="Retar a un amigo" icono="users" color="#be185d" onPress={() => retar(RETOS.find((x) => x.juego === juego), dia, E)} />}{siguiente && <Blanco texto={`Siguiente: ${siguiente.titulo}`} icono={siguiente.icono} onPress={() => navigation.replace('Reto', { juego: siguiente.juego })} />}<Blanco texto="Jugar otra" icono="refreshCw" onPress={() => navigation.replace('Reto', { juego, libre: proxima })} /><Toque onPress={navigation.goBack} estilo={{ minHeight: 48, alignItems: 'center', justifyContent: 'center' }}><Texto tipo="boton" color="#fff">Volver</Texto></Toque></View>
   </ScrollView>
 }

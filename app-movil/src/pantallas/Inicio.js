@@ -4,7 +4,7 @@ import { Tirar } from '../piezas/Tirar'
 import { Desplegable, FilaDeFiltros } from '../piezas/Desplegable'
 import { anchoDe } from '../piezas/bloques'
 import { CATALOGOS, CuadroDeSet } from './Cartas'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { ScrollView, View, useWindowDimensions } from 'react-native'
 import { FlashList } from '@shopify/flash-list'
 import { Image } from 'expo-image'
@@ -31,6 +31,8 @@ import { haceCuanto } from '../../../js/foro-comun.js'
 import { FilaDeTema } from './Foro'
 import { usarRetosDeHoy } from './Retos'
 import { RETOS } from '../../../js/retos-xp.js'
+import { usarTuAnio } from './TuAnio'
+import { ANIO, fase, seVe } from '../../../js/tu-anio-fecha.js'
 import Svg, { Circle } from 'react-native-svg'
 
 export const PARTES = [
@@ -79,6 +81,7 @@ function Hoy() {
         <View style={{ paddingHorizontal: M, paddingTop: 4 }}><Texto tipo="chico" color="medio">Tu colección</Texto>{v.total == null ? <Silueta alto={46} ancho={200} radio={10} /> : <Texto tipo="cifra" adjustsFontSizeToFit numberOfLines={1}>{euros(v.total)}</Texto>}{c && <Texto tipo="fuerte" color={c.euros >= 0 ? 'bien' : 'mal'}>{c.euros >= 0 ? '▲' : '▼'} {euros(Math.abs(c.euros))} <Texto tipo="chico" color="medio">este mes</Texto></Texto>}</View>
         <Grafica puntos={v.puntos.slice(-31)} ancho={width} alto={96} color={!c || c.euros >= 0 ? t.bien : t.mal} />
       </Toque>}
+      <MiAnio />
       <Tramo titulo="Para hoy" estilo={{ marginTop: 20 }} />
       <RetosDeHoy />
       <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: M }}>
@@ -183,6 +186,14 @@ function Novedades() {
 }
 
 // Los retos, lo primero mientras quede alguno: un anillo con los seis.
+// Del 15 de diciembre al 15 de enero, tu año en historias. Lo dice la web (js/tu-anio-fecha.js).
+function MiAnio() {
+  const nav = useNavigation(); const yo = usarYo(); const hay = seVe(fase()) && Boolean(yo)
+  // Se prepara mientras miras Inicio: al tocarlo, sale ya.
+  const [ya, setYa] = useState(false); useEffect(() => { if (!hay) return; const r = setTimeout(() => setYa(true), 3500); return () => clearTimeout(r) }, [hay]); usarTuAnio(ya)
+  if (!hay) return null
+  return <Toque hunde={0.985} onPress={() => nav.navigate('TuAnio')} estilo={{ marginHorizontal: M, marginTop: 14, height: 96, borderRadius: 26, overflow: 'hidden', justifyContent: 'center', paddingHorizontal: 20 }}><LinearGradient colors={['#c8860f', '#8f2f8a', '#2b1f6b']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: 'absolute', inset: 0 }} /><Texto tipo="grande" color="#fff">Tu {ANIO}</Texto><Texto color="#ffffffd9">Tu año en cartas, en un minuto</Texto><View style={{ position: 'absolute', right: 18, width: 50, height: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,.22)' }}><Icono nombre="play" tamano={24} color="#fff" /></View></Toque>
+}
 function RetosDeHoy() {
   const nav = useNavigation()
   const t = usarTema()

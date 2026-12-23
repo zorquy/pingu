@@ -62,6 +62,8 @@ import Historia from './pantallas/Historia'
 import { MenuDeCarta } from './pantallas/MenuDeCarta'
 import Mazo from './pantallas/Mazo'
 import MazoMeta from './pantallas/MazoMeta'
+import TuAnio from './pantallas/TuAnio'
+import Repeticion, { Repeticiones } from './pantallas/Repeticion'
 import CrearTorneo from './pantallas/CrearTorneo'
 import EditarPerfil from './pantallas/EditarPerfil'
 import * as Vistas from './pantallas/Vistas'
@@ -149,6 +151,9 @@ function Todo() {
         <Pila.Screen name="SuColeccion" component={Vistas.SuColeccion} />
         {['Movimientos', 'Estadisticas', 'Colores', 'Ilustradores', 'Ilustrador', 'Especie', 'ModoEvento', 'Importar', 'ImagenDeColeccion', 'AjustesColeccion', 'Producto'].map((n) => <Pila.Screen key={n} name={n} component={CON_CERROJO[n] || Vistas[n]} />)}
         {['Logros', 'Guardados', 'MiQR', 'Invitar'].map((n) => <Pila.Screen key={n} name={n} component={Tuyo[n]} />)}
+        <Pila.Screen name="TuAnio" component={TuAnio} options={{ headerShown: false, animation: 'slide_from_bottom' }} />
+        <Pila.Screen name="Repeticiones" component={Repeticiones} />
+        <Pila.Screen name="Repeticion" component={Repeticion} />
         <Pila.Screen name="Entrar" component={Entrar} options={{ animation: 'slide_from_bottom' }} />
         <Pila.Screen name="Carta" component={Carta} options={{ headerShown: false, presentation: 'transparentModal', animation: 'none', contentStyle: { backgroundColor: 'transparent' } }} />
         <Pila.Screen name="Foto" component={Foto} options={{ headerShown: false, presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }} />

@@ -1,6 +1,8 @@
 // Un enlace de PokeDoc abre su pantalla; lo de fuera, el navegador del móvil.
 import * as WebBrowser from 'expo-web-browser'
 import { WEB } from './base/arranque'
+import { RETOS } from '../../js/retos-xp.js'
+import { retaDeLaDireccion } from '../../js/reta-puro.js'
 
 export function pantallaDe(url) {
   let u
@@ -20,6 +22,11 @@ export function pantallaDe(url) {
   if (p[0] === 'eventos' && p[1]) return ['Evento', { slug: p[1] }]
   if (p[0] === 'torneo' && p[1]) return ['Torneo', { slug: p[1] }]
   if (p[0] === 'avisos') return ['Avisos']
+  const reto = RETOS.find((r) => r.ruta === `/${p[0]}`)
+  if (reto) return ['Reto', { juego: reto.juego, reta: retaDeLaDireccion(u.search) }]
+  if (p[0] === 'tu-2026') return p[1] ? null : ['TuAnio']
+  if (p[0] === 'rep' && p[1]) return ['Repeticion', { id: p[1] }]
+  if (p[0] === 'repeticiones') return ['Repeticiones']
   if (p[0] === 'mensajes') return ['Mensajes']
   const PARTE = { aprender: ['Aprender', 'guias'], cursos: ['Aprender', 'cursos'], retos: ['Aprender', 'retos'], glosario: ['Aprender', 'glosario'], noticias: ['Inicio', 'noticias'], lanzamientos: ['Inicio', 'proximos'], novedades: ['Inicio', 'novedades'], foro: ['Comunidad', 'foro'], eventos: ['Comunidad', 'eventos'], usuarios: ['Comunidad', 'gente'], creadores: ['Comunidad', 'creadores'], 'mi-coleccion': ['Colección', 'panel'], cartas: ['Colección', 'cartas'], tiendas: ['Colección', 'tiendas'], torneos: ['Jugar', 'torneos'], meta: ['Jugar', 'meta'], mazos: ['Jugar', 'mazos'], 'mis-partidas': ['Jugar', 'partidas'] }[p[0]]
   return PARTE ? [PARTE[0], { parte: { id: PARTE[1], en: Date.now() } }] : null

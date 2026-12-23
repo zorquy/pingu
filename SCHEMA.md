@@ -55247,6 +55247,20 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1669 — Lo que faltaba de la web en la app: Tu 2026, retar, encuestas, «A juego» y las repeticiones
+
+Las cuentas son todas de la web y se importan: `encuesta.js` (cargar y crear), `reta-puro.js`, `tu-anio-datos.js` y
+`tu-anio-puro.js`, `armonia.js` con `colores-servidor.js`, y `repeticiones/` (registro, estado y datos). La app solo pone la
+pantalla y las escrituras de votar.
+
+«A juego» usa solo las huellas que ya calculó el servidor (`tcg_card_colores`): en la web, a las que faltan se les leen los
+píxeles con un lienzo, que aquí no hay.
+
+En las repeticiones cada nombre se busca en el catálogo una vez (de ocho en ocho y a la vez) y se pinta la carta; no se afina
+la impresión exacta como en la web. La línea de la partida se arrastra y las rayitas son los turnos.
+
+El póster de Tu 2026 no enseña euros. «Tu 2026» se prepara 3,5 segundos después de abrir Inicio, para que salga al tocarlo.
+
 ## Tanda 1668 — Las pantallas nuevas de la app, el arranque con el logo y los detalles que faltaban
 
 Pasa a la app el prototipo de la propuesta «App probada» y sus detalles. El arranque es una capa propia (`Arranque.js`) que

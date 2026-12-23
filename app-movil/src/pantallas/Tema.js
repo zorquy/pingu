@@ -1,6 +1,6 @@
 // Un tema del foro: se lee como una conversación y se contesta abajo, con el teclado pegado.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { TextInput, View } from 'react-native'
+import { ScrollView, TextInput, View } from 'react-native'
 import { FlashList } from '@shopify/flash-list'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller'
@@ -22,6 +22,8 @@ import { Hoja } from '../piezas/Hoja'
 import { Avatar, Boton, Fallo, Ficha, Siluetas, nombreDe } from '../piezas/base'
 import { haceCuanto } from '../../../js/foro-comun.js'
 import { usarSalas } from './Foro'
+import { CrearEncuesta, Encuesta, encuestaVacia, falloDeEncuesta } from '../piezas/Encuesta'
+import { crearEncuesta } from '../../../js/encuesta.js'
 
 const escapar = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 export const aHtml = (s) => s.trim().split(/\n{2,}/).map((p) => `<p>${escapar(p).replace(/\n/g, '<br>')}</p>`).join('')
@@ -66,7 +68,7 @@ export default function Tema({ route, navigation }) {
     <Seccion value="Comunidad">
       <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" keyboardVerticalOffset={alto - s.bottom}>
         <FlashList ref={lista} data={d?.mensajes || []} keyExtractor={(m) => m.id} contentContainerStyle={{ paddingBottom: 24 }} keyboardDismissMode="interactive" keyboardShouldPersistTaps="handled" refreshControl={<Tirar onRefresh={q.refetch} />}
-          ListHeaderComponent={<View style={{ paddingHorizontal: M, paddingBottom: 6 }}><Texto tipo="grande" estilo={{ fontSize: 24, lineHeight: 29 }}>{d?.tema?.title || route.params.titulo || ''}</Texto></View>}
+          ListHeaderComponent={<View style={{ paddingHorizontal: M, paddingBottom: 6 }}><Texto tipo="grande" estilo={{ fontSize: 24, lineHeight: 29 }}>{d?.tema?.title || route.params.titulo || ''}</Texto><Encuesta tema={id} /></View>}
           ListEmptyComponent={q.isPending ? <Siluetas n={4} alto={110} /> : null}
           renderItem={({ item: m, index }) => { const p = de(m.author_id), citado = m.reply_to_id && d.mensajes.find((x) => x.id === m.reply_to_id), G = d.gracias.filter((r) => r.post_id === m.id), mia = G.some((r) => r.user_id === yo); return (
             <View style={{ paddingHorizontal: M, paddingVertical: 16, gap: 12, borderTopWidth: index ? 1 : 0, borderColor: t.raya, opacity: m.enviando ? 0.6 : 1 }}>
@@ -93,23 +95,26 @@ export function TemaNuevo({ route, navigation }) {
   const [elegir, setElegir] = useState(false)
   const [titulo, setTitulo] = useState('')
   const [texto, setTexto] = useState('')
-  const [manda, setManda] = useState(false)
+  const [manda, setManda] = useState(false); const [encuesta, setEncuesta] = useState(null)
   const vale = sala && titulo.trim().length > 3 && texto.trim().length > 1 && !manda
   const publicar = async () => {
+    const mal = falloDeEncuesta(encuesta); if (mal) return avisar(mal, 'error')
     setManda(true)
     try {
       const tema = lanzar(await supabase.from('forum_threads').insert({ board_id: sala.id, author_id: yo, title: titulo.trim() }).select('id').single())
       const { error } = await supabase.from('forum_posts').insert({ thread_id: tema.id, author_id: yo, body_html: aHtml(texto) })
       if (error) { await supabase.from('forum_threads').delete().eq('id', tema.id); throw error }
+      if (encuesta && await crearEncuesta(tema.id, { ...encuesta, pregunta: encuesta.pregunta.trim(), etiquetas: encuesta.etiquetas.map((x) => x.trim()).filter(Boolean) })) avisar('El tema está publicado, pero la encuesta no ha llegado', 'error')
       vibrar('bien'); qc.invalidateQueries({ queryKey: ['temas'] }); navigation.replace('Tema', { id: tema.id, titulo: titulo.trim() })
     } catch (e) { setManda(false); avisar('No se ha podido publicar', 'error') }
   }
-  useLayoutEffect(() => navigation.setOptions({ title: 'Tema nuevo', headerRight: () => <Boton texto={manda ? '…' : 'Publicar'} desactivado={!vale} onPress={publicar} estilo={{ minHeight: 40, paddingHorizontal: 16 }} /> }), [vale, manda, sala, titulo, texto])
+  useLayoutEffect(() => navigation.setOptions({ title: 'Tema nuevo', headerRight: () => <Boton texto={manda ? '…' : 'Publicar'} desactivado={!vale} onPress={publicar} estilo={{ minHeight: 40, paddingHorizontal: 16 }} /> }), [vale, manda, sala, titulo, texto, encuesta])
   return (
     <Seccion value="Comunidad"><KeyboardAvoidingView style={{ flex: 1, padding: M, gap: 14 }} behavior="padding" keyboardVerticalOffset={100}>
       <Toque onPress={() => setElegir(true)} estilo={{ flexDirection: 'row', alignSelf: 'flex-start', alignItems: 'center', gap: 6, height: 42, paddingHorizontal: 16, borderRadius: 21, backgroundColor: t.caja }}><Texto tipo="chico" estilo={{ fontFamily: 'Inter_600SemiBold' }}>{sala?.name || '¿En qué foro?'}</Texto><Icono nombre="chevronDown" tamano={16} color="medio" /></Toque>
       <TextInput value={titulo} onChangeText={setTitulo} placeholder="Título" placeholderTextColor={t.tenue} multiline maxLength={140} autoFocus style={{ fontSize: 26, lineHeight: 31, fontFamily: LETRA.titulo, color: t.texto, padding: 0 }} />
       <TextInput value={texto} onChangeText={setTexto} placeholder="Cuéntalo…" placeholderTextColor={t.tenue} multiline textAlignVertical="top" style={{ flex: 1, fontSize: 17, lineHeight: 25, fontFamily: LETRA.normal, color: t.texto, padding: 0 }} />
+      {encuesta ? <ScrollView style={{ flexGrow: 0, maxHeight: 330 }} keyboardShouldPersistTaps="handled"><CrearEncuesta x={encuesta} poner={setEncuesta} /></ScrollView> : <Toque vibra="toque" onPress={() => setEncuesta(encuestaVacia())} estilo={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 8, height: 46, paddingHorizontal: 16, borderRadius: 23, backgroundColor: t.caja }}><Icono nombre="barChart" tamano={19} color="medio" /><Texto tipo="chico" estilo={{ fontFamily: 'Inter_600SemiBold' }}>Añadir una encuesta</Texto></Toque>}
       <Hoja abierta={elegir} alCerrar={() => setElegir(false)} titulo="¿En qué foro?"><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: M }}>{S.map((x) => <Ficha key={x.id} texto={x.name} puesta={sala?.id === x.id} onPress={() => { setSala(x); setElegir(false) }} />)}</View></Hoja>
     </KeyboardAvoidingView></Seccion>
   )

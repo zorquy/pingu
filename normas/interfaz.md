@@ -863,3 +863,8 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
   `RefreshControl` suelto. Los logros se miran con `mirarLogros(yo)`.
 - **Lo que la web hace al cargar una página, la app lo hace al abrirse** (1668, `datos/alEntrar.js`): el día de la racha y el
   «en línea». Faltaba, y quien solo usara la app perdía la racha. Si `initNavbar` gana algo así, aquí también.
+- **En la app, un módulo de la web que se pide con `import()` se importa también arriba en la pantalla que lo usa** (1669,
+  `TuAnio.js` con `retos-datos.js`): así va dentro del paquete principal, y la versión de ordenador no se recarga sola al ir a
+  por él.
+- **Un gesto de «mantener para parar, tocar para pasar» es `onLongPress` + `onPress`** (1669), no contar milisegundos entre
+  `onPressIn` y `onPressOut`: los toques rápidos no pasaban.

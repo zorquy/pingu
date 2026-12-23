@@ -4,6 +4,20 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-23 (906) — PINGU-Claude (1669 — Lo que faltaba de la web en la app: Tu 2026, retar, encuestas, «A juego» y las repeticiones)
+
+**Hecho (en la app)**: lo que la web tenía y la app no. **Tu 2026**: tarjeta en Inicio (del 15 de diciembre al 15 de enero) e
+historias a pantalla completa; tocar pasa, mantener para, y la última es un póster para la historia de Instagram. **Retar a un
+amigo** al acabar un reto: quien abre el enlace juega el mismo y al final sale el cara a cara. **Encuestas del foro**: se ven,
+se votan, se cambia el voto y se ponen al escribir un tema. **«A juego»** al llenar un bolsillo del álbum: tus cartas que
+mejor quedan con los colores de esa página. **Tus repeticiones** (Jugar, Partidas): se pega el registro de TCG Live y se ve
+jugada a jugada, con la mesa y las cartas; se guarda en tu cuenta. «Probar una mano» ya estaba, dentro de cada mazo.
+
+**Ficheros**: app-movil/ (nuevos `piezas/Encuesta.js`, `piezas/Duelo.js`, `piezas/Sugerir.js`, `pantallas/TuAnio.js`,
+`pantallas/Repeticion.js`), normas/interfaz.md. La web no cambia.
+
+**Pendiente**: 1670, la beta 1.0.
+
 ## 2026-12-23 (905) — PINGU-Claude (1668 — Las pantallas nuevas de la app, el arranque con el logo y los detalles que faltaban)
 
 **Hecho (en la app)**: las pantallas nuevas que PINGU aprobó («dale con todo lo recomendado… menos en el arranque, me gusta
