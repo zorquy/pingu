@@ -40,7 +40,7 @@ const P = { 'supabase.js': 'base/supabase.js', 'app.js': 'puentes/app.js', ...Ob
 const da = (f) => new Set([...T[f].matchAll(/export (?:async )?(?:const|function) (\w+)/g)].map((m) => m[1]).concat([...T[f].matchAll(/export \{([^}]*)\}/g)].flatMap((m) => m[1].split(',').map((x) => x.trim().split(' as ').pop()))))
 const vistos = new Set(), faltan = new Set()
 const RE = /(?:import|export)\s*(?:\w+\s*,?\s*)?(?:\{([^}]*)\})?\s*from\s*['"](\.[^'"]+)['"]/g
-const ir = (f) => { if (vistos.has(f) || !fs.existsSync(f)) return; vistos.add(f); for (const m of fs.readFileSync(f, 'utf8').matchAll(RE)) { const t = path.resolve(path.dirname(f), m[2]), rel = path.relative(R + '/js', t); if (P[rel]) { for (const n of (m[1] || '').split(',').map((x) => x.replace(/\/\/.*/g, '').trim().split(' as ')[0].trim()).filter(Boolean)) if (!da(P[rel]).has(n)) faltan.add(`${rel}:${n}`) } else ir(t) } }
+const ir = (f) => { if (vistos.has(f) || !fs.existsSync(f)) return; if (fs.statSync(f).isDirectory()) f += '/index.js'; vistos.add(f); for (const m of fs.readFileSync(f, 'utf8').matchAll(RE)) { const t = path.resolve(path.dirname(f), m[2]), rel = path.relative(R + '/js', t); if (P[rel]) { for (const n of (m[1] || '').split(',').map((x) => x.replace(/\/\/.*/g, '').trim().split(' as ')[0].trim()).filter(Boolean)) if (!da(P[rel]).has(n)) faltan.add(`${rel}:${n}`) } else ir(t) } }
 F.forEach(ir)
 ok(`los puentes dan todo lo que se les pide (${[...vistos].filter((x) => x.includes('/pingu/js/')).length} módulos de la web)`, !faltan.size, [...faltan].join())
 ok('internos.js no sirve app-movil', /app-movil/.test(fs.readFileSync(R + '/netlify/edge-functions/internos.js', 'utf8')))
