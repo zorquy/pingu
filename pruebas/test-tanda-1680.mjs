@@ -14,6 +14,8 @@ ok('lo que lleva precio o nota va en su línea, sin sumarse a otra', /l\.notas \
 ok('un mensaje del foro con fotos o formato no se corrige aquí: se perderían', /sencillo\(mio\.body_html\)/.test(lee('pantallas/Tema.js')))
 ok('las fotos privadas de los mensajes no se guardan en el móvil', /createSignedUrls/.test(lee('datos/adjuntos.js')) && /meta: \{ guardar: false \}/.test(lee('datos/adjuntos.js')))
 
+const en = lee('enlaces.js'); ok('el enlace a un producto sellado lo abre, tengas o no una tienda', en.indexOf("q.get('producto')") > 0 && en.indexOf("q.get('producto')") < en.indexOf('if (tienda) {'))
+
 if (WEB && fs.existsSync(`${WEB}/index.html`)) {
   const N = '__nav.navigate', guia = process.env.GUIA || 'que-coleccionar-en-pokemon-tcg-9-formas-de-hacer-tu-coleccion-82si'
   const r = spawnSync('node', [new URL('../herramientas/app-movil/webcap.mjs', import.meta.url).pathname,
