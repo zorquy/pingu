@@ -7,7 +7,7 @@ import { setsDelCatalogo, olvidarSets } from '../../../js/sets-catalogo.js'
 import { esDelTCG, idsDeColeccion, nombreDeSet, plegarHermanos } from '../../../js/catalogo-series.js'
 import { urlDeLogo } from '../../../js/carta-ruta.js'
 import { valorDe, valorDeLinea } from '../../../js/cardmarket.js'
-import { anadirDeseo, borrarDeseo, deseosDe } from '../../../js/mi-coleccion/cambios.js'
+import { anadirDeseo, borrarDeseo, deseosDe, tacharCumplidos } from '../../../js/mi-coleccion/cambios.js'
 import { erasDeEstanteria } from '../../../js/mi-coleccion/estanteria.js'
 import { supabase } from '../base/supabase'
 import { avisar } from '../base/avisar'
@@ -76,6 +76,8 @@ export function usarMejores(n = 12) {
 export function usarPrecioDeCarta(id) {
   return useQuery({ queryKey: ['precio', id], enabled: Boolean(id), staleTime: 10 * 60_000, queryFn: () => D.preciosGuardados([id]) })
 }
+// Lo que vale UNA de las tuyas: tu valor si lo has puesto, el de su nota si está gradeada, y si no el del mercado.
+export const valorDeUna = (l, precios) => valorDeLinea({ ...l, cantidad: 1 }, D.precioDeLinea(l, precios || new Map(), new Map())) || null
 export const valorDeCopia = (linea, precios) => valorDe(D.precioDeLinea(linea, precios || new Map(), new Map()), linea.idioma)
 export function usarDeseos() {
   const yo = usarYo()
@@ -87,8 +89,13 @@ export function usarDeseos() {
 const reales = new Map() // de la fila que se pintó antes de guardarse, la suya de verdad
 const real = (id) => reales.get(id) || id
 const HACER = {
-  anadir: ['lineas', async ({ carta, _yo, _id, _vuela, ...l }) => { const r = await D.anadir(_yo, l, carta.market || 'WEST'); if (r?.id) reales.set(_id, r.id); return r }],
+  anadir: ['lineas', async ({ carta, _yo, _id, _vuela, ...l }) => {
+    // Con lo que pagaste, tu valor o una nota no se junta con otra igual: se perdería al sumarla.
+    let r
+    if (l.notas || l.valor_manual || l.precio_compra != null) { const x = await supabase.from('user_collection').insert({ user_id: _yo, market: carta.market || 'WEST', ...l }).select(D.COLUMNAS_LINEA).single(); if (x.error) throw x.error; r = x.data; tacharCumplidos(_yo, [r]).catch(() => {}) } else r = await D.anadir(_yo, l, carta.market || 'WEST')
+    if (r?.id) reales.set(_id, r.id); return r }],
   cambiar: ['lineas', ({ id, _yo, _id, ...c }) => (c.cantidad === 0 ? D.borrar(real(id)) : D.actualizar(real(id), c))],
+  separar: ['lineas', async ({ linea, _yo, _id }) => { const r = await D.separarUna(_yo, { ...linea, id: real(linea.id) }); if (r?.nueva) reales.set(_id, r.nueva.id); return r }],
   quiero: ['deseos', async ({ carta, deseo, idioma, _yo, _id }) => { if (deseo) return borrarDeseo(real(deseo.id)); const r = await anadirDeseo({ user_id: _yo, card_id: carta.id, idioma: idioma || null }); if (r?.id) reales.set(_id, r.id); return r }],
 }
 const releer = (clave, yo) => { cliente.invalidateQueries({ queryKey: [clave, yo] }); cliente.invalidateQueries({ queryKey: ['valor-ahora', yo] }) }
@@ -106,11 +113,13 @@ function usarCambio(que, pintar, dicho) {
   return { ...m, mutate: (v, o) => m.mutate({ ...v, _yo: yo, _id: `nueva-${Date.now()}-${++cuenta}` }, o) }
 }
 export const usarAnadir = () => usarCambio('anadir',
-  (L, { carta, _yo, _id, _vuela, ...l }, yo) => { const i = L.findIndex((x) => x.card_id === l.card_id && x.idioma === l.idioma && x.estado === l.estado && (x.variante || 'normal') === (l.variante || 'normal') && !x.gradeo); return i >= 0 ? L.map((x, n) => (n === i ? { ...x, cantidad: x.cantidad + l.cantidad } : x)) : [{ id: _id, user_id: yo, market: carta.market || 'WEST', created_at: new Date().toISOString(), ...l }, ...L] }, (v) => (v._vuela ? null : 'En tu colección'))
+  (L, { carta, _yo, _id, _vuela, ...l }, yo) => { const i = L.findIndex((x) => x.card_id === l.card_id && x.idioma === l.idioma && x.estado === l.estado && (x.variante || 'normal') === (l.variante || 'normal') && (x.gradeo || null) === (l.gradeo || null) && !l.notas && !l.valor_manual && !l.precio_compra); return i >= 0 ? L.map((x, n) => (n === i ? { ...x, cantidad: x.cantidad + l.cantidad } : x)) : [{ id: _id, user_id: yo, market: carta.market || 'WEST', created_at: new Date().toISOString(), ...l }, ...L] }, (v) => (v._vuela ? null : 'En tu colección'))
 // Añadir viéndola volar: `desde` es dónde está la carta en la pantalla.
 export function usarAnadirVolando() {
   const m = usarAnadir(); const { data } = usarLineas(); const yo = usarYo()
   return (v, desde) => { const antes = (data || []).reduce((n, l) => n + (Number(l.cantidad) || 1), 0); m.mutate({ ...v, _vuela: true }); volar({ carta: v.carta, desde, antes, cuantas: v.cantidad || 1 }); mirarLogros(yo, { coleccion: { cartas: new Set([...(data || []).map((l) => l.card_id), v.card_id]).size } }) }
 }
 export const usarCambiarLinea = () => usarCambio('cambiar', (L, { id, _yo, _id, ...c }) => (c.cantidad === 0 ? L.filter((x) => x.id !== id) : L.map((x) => (x.id === id ? { ...x, ...c } : x))))
+// «Separar una copia»: de una línea con varias, una pasa a la suya para poder cambiarla sola.
+export const usarSepararLinea = () => usarCambio('separar', (L, { linea, _id }) => L.flatMap((x) => (x.id === linea.id ? [{ ...x, cantidad: x.cantidad - 1, cambio: Math.min(x.cambio || 0, x.cantidad - 1) }, { ...x, id: _id, cantidad: 1, cambio: 0 }] : [x])))
 export const usarQuiero = () => usarCambio('quiero', (L, { carta, deseo, _id }, yo) => (deseo ? L.filter((d) => d.id !== deseo.id) : [{ id: _id, user_id: yo, card_id: carta.id, created_at: new Date().toISOString() }, ...L]), ({ deseo }) => (deseo ? 'Quitada de Quiero' : 'En Quiero'))

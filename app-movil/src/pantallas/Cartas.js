@@ -6,7 +6,7 @@ import { FlashList } from '@shopify/flash-list'
 import { Image } from 'expo-image'
 import { LinearGradient } from 'expo-linear-gradient'
 import { useNavigation } from '@react-navigation/native'
-import { useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { usarParte } from '../navegacion'
 import { M, usarAcento, usarTema } from '../base/tema'
 import { usarYo } from '../base/sesion'
@@ -24,6 +24,10 @@ import { Hoja } from '../piezas/Hoja'
 import { Trio } from '../piezas/Trio'
 import { Desplegable, FilaDeFiltros } from '../piezas/Desplegable'
 import { Fallo, Ficha, Siluetas, Vacio } from '../piezas/base'
+import { CampoDeBuscar } from '../piezas/CampoDeBuscar'
+import { usarRetardo } from '../datos/buscar'
+import { usarMiSellado, usarSellado } from '../datos/sellado'
+import { buscarProductos } from '../../../js/productos-valor.js'
 import { anchoDe, num } from '../piezas/bloques'
 import { logosDe, nombreSet, usarCuantas, usarLineas, usarSets } from '../datos/coleccion'
 import { idsDeColeccion } from '../../../js/catalogo-series.js'
@@ -127,10 +131,11 @@ function Albumes() {
 const TIPOS = [['', 'Todo', 'layoutGrid'], ['etb', 'Élite', 'package'], ['caja', 'Cajas', 'caja'], ['bundle', 'Bundles', 'layers'], ['blister', 'Blísters', 'cards'], ['lata', 'Latas', 'coins'], ['mazo', 'Mazos', 'gamepad'], ['coleccion', 'Colecciones', 'gift'], ['sobre', 'Sobres', 'sparkles']]
 function Productos() {
   const nav = useNavigation(); const p = usarParte('cartas'); const t = usarTema(); const { width } = useWindowDimensions(); const w = anchoDe(width, 2, 12)
-  const [tipo, setTipo] = useState(''); const [mercado, setMercado] = useState('WEST')
-  const q = useQuery({ queryKey: ['productos', tipo, mercado], staleTime: 36e5, queryFn: async () => { let c = supabase.from('tcg_products').select('id,name,tipo,image,cm_lowest,cm_lowest_es,cm_avg30,release_date').eq('market', mercado).not('image', 'is', null).neq('tipo', 'otro').lte('release_date', new Date().toISOString().slice(0, 10)).gt('cm_lowest', 0); if (tipo) c = c.eq('tipo', tipo); return lanzar(await c.order('release_date', { ascending: false }).limit(80)) } })
-  return <FlashList {...p} data={q.data || []} numColumns={2} keyExtractor={(x) => String(x.id)} contentContainerStyle={{ paddingBottom: p.abajo, paddingLeft: M, paddingRight: M - 12 }}
-    ListHeaderComponent={<View style={{ marginLeft: -M, marginRight: -(M - 12) }}><FilaDeFiltros><Desplegable titulo="Catálogo" neutra opciones={CATALOGOS} elegida={mercado} alElegir={setMercado} />{TIPOS.map(([k, x, i]) => <Ficha key={k} texto={x} icono={i} puesta={tipo === k} onPress={() => setTipo(k)} />)}</FilaDeFiltros></View>}
-    ListEmptyComponent={q.isPending ? <Siluetas n={4} alto={180} /> : q.isError ? <Fallo reintentar={q.refetch} /> : <Vacio icono="package" titulo="Nada de este tipo" />}
-    renderItem={({ item: x }) => <Toque onPress={() => nav.navigate('Producto', { producto: x })} accessibilityLabel={x.name} estilo={{ width: w, marginRight: 12, marginBottom: 12, borderRadius: 22, padding: 12, gap: 8, backgroundColor: t.caja }}><View style={{ height: 124, borderRadius: 14, backgroundColor: '#fff', padding: 8 }}><Image source={x.image} style={{ flex: 1 }} contentFit="contain" cachePolicy="memory-disk" /></View><Texto tipo="chico" numberOfLines={2} estilo={{ height: 38 }}>{x.name}</Texto><Texto tipo="titulo">{euros(x.cm_lowest_es || x.cm_lowest)}</Texto></Toque>} />
+  const [tipo, setTipo] = useState(''); const [mercado, setMercado] = useState('WEST'); const [b, setB] = useState(''); const tb = usarRetardo(b.trim(), 260); const mio = tipo === 'mios'
+  const suyo = usarSellado().data || []; const cuantos = useMemo(() => { const m = new Map(); for (const x of suyo) m.set(x.product_id, (m.get(x.product_id) || 0) + x.cantidad); return m }, [suyo]); const mis = usarMiSellado()
+  const q = useQuery({ queryKey: ['productos', tipo, mercado, tb], enabled: !mio, placeholderData: keepPreviousData, staleTime: 36e5, queryFn: async () => { if (tb.length > 1) { const r = await buscarProductos(tb, { mercado, limite: 80 }); return lanzar(r).filter((x) => !tipo || x.tipo === tipo) } let c = supabase.from('tcg_products').select('id,name,tipo,image,cm_lowest,cm_lowest_es,cm_avg30,release_date').eq('market', mercado).not('image', 'is', null).neq('tipo', 'otro').lte('release_date', new Date().toISOString().slice(0, 10)).gt('cm_lowest', 0); if (tipo) c = c.eq('tipo', tipo); return lanzar(await c.order('release_date', { ascending: false }).limit(80)) } })
+  return <FlashList {...p} data={mio ? (mis.data || []).filter((x) => !tb || x.name.toLowerCase().includes(tb.toLowerCase())) : q.data || []} extraData={cuantos} numColumns={2} keyboardShouldPersistTaps="handled" keyExtractor={(x) => String(x.id)} contentContainerStyle={{ paddingBottom: p.abajo, paddingLeft: M, paddingRight: M - 12 }}
+    ListHeaderComponent={<View style={{ marginLeft: -M, marginRight: -(M - 12) }}><CampoDeBuscar valor={b} alCambiar={setB} pista="Busca una caja, una lata…" /><FilaDeFiltros><Ficha texto="Tengo" n={cuantos.size || null} icono="check" puesta={mio} onPress={() => setTipo(mio ? '' : 'mios')} /><Desplegable titulo="Catálogo" neutra opciones={CATALOGOS} elegida={mercado} alElegir={setMercado} />{TIPOS.map(([k, x, i]) => <Ficha key={k} texto={x} icono={i} puesta={tipo === k} onPress={() => setTipo(k)} />)}</FilaDeFiltros></View>}
+    ListEmptyComponent={(mio ? mis.isPending && suyo.length > 0 : q.isPending) ? <Siluetas n={4} alto={180} /> : q.isError ? <Fallo reintentar={q.refetch} /> : <Vacio icono="package" titulo={mio ? 'Aún no tienes sellado' : 'Nada por aquí'} texto={mio ? 'Abre una caja o un sobre y toca «Lo tengo».' : undefined} />}
+    renderItem={({ item: x }) => <Toque onPress={() => nav.navigate('Producto', { producto: x })} accessibilityLabel={x.name} estilo={{ width: w, marginRight: 12, marginBottom: 12, borderRadius: 22, padding: 12, gap: 8, backgroundColor: t.caja }}><View style={{ height: 124, borderRadius: 14, backgroundColor: '#fff', padding: 8 }}><Image source={x.image} style={{ flex: 1 }} contentFit="contain" cachePolicy="memory-disk" /></View><Texto tipo="chico" numberOfLines={2} estilo={{ height: 38 }}>{x.name}</Texto><Texto tipo="titulo">{x.cm_lowest_es || x.cm_lowest ? euros(x.cm_lowest_es || x.cm_lowest) : 'Sin precio'}</Texto>{cuantos.get(x.id) > 0 && <View style={{ position: 'absolute', right: 8, top: 8, minWidth: 28, height: 28, paddingHorizontal: 8, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: '#e4b44a' }}><Texto tipo="chico" color="#08131c" estilo={{ fontFamily: 'Inter_700Bold' }}>{cuantos.get(x.id)}</Texto></View>}</Toque>} />
 }

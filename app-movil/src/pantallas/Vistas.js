@@ -218,12 +218,6 @@ export function AjustesColeccion({ navigation }) {
   return <Seccion value="Colección"><ScrollView contentContainerStyle={{ gap: 12, paddingVertical: 8 }}>{fila('globe', 'Colección pública', q.data ? `La ve cualquiera en tu perfil${perfil?.username ? `, @${perfil.username}` : ''}` : 'Solo la ves tú', Boolean(q.data), poner)}{fila('eyeOff', 'Ocultar lo que vale', 'Solo en este móvil', oculto, ocultar)}</ScrollView></Seccion>
 }
 // ── Un producto sellado ──
-export function Producto({ route, navigation }) {
-  const x = route.params.producto; const t = usarTema(); const { width } = useWindowDimensions(); titulo(navigation, '')
-  const h = useQuery({ queryKey: ['producto', x.id], staleTime: 36e5, queryFn: async () => lanzar(await supabase.from('tcg_products').select('*').eq('id', x.id).maybeSingle()) }).data || x
-  const P = [['Desde', h.cm_lowest_es, 'es'], ['Desde', h.cm_lowest, null], ['En 30 días', h.cm_avg30, null]].filter((p) => p[1] > 0)
-  return <Seccion value="Colección"><ScrollView contentContainerStyle={{ padding: M, gap: 18, paddingBottom: 40 }}><View style={{ height: width - 32, borderRadius: 28, padding: 22, backgroundColor: '#fff' }}><Image source={h.image} style={{ flex: 1 }} contentFit="contain" /></View><Texto tipo="grande">{h.name}</Texto>{h.release_date && <Texto color="medio">Salió el {new Date(`${h.release_date}T12:00`).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })}</Texto>}<View style={{ flexDirection: 'row', gap: 10 }}>{P.map(([n, v, i], k) => <View key={k} style={{ flex: 1, padding: 14, borderRadius: 22, gap: 4, backgroundColor: t.caja }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 20 }}>{i && <Bandera idioma={i} ancho={20} />}<Texto tipo="nota" color="medio" numberOfLines={1}>{n}</Texto></View><Texto tipo="titulo">{euros(v)}</Texto></View>)}</View></ScrollView></Seccion>
-}
 
 // ── La colección de otra persona, si la deja ver ──
 export function SuColeccion({ route, navigation }) {

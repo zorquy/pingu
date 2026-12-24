@@ -9,7 +9,6 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { M, usarTema } from '../base/tema'
 import { usarYo } from '../base/sesion'
-import { supabase } from '../base/supabase'
 import { avisar } from '../base/avisar'
 import { WEB } from '../base/arranque'
 import { Texto } from '../piezas/Texto'
@@ -23,7 +22,7 @@ import { ESTADO_POR_DEFECTO } from '../../../js/cardmarket.js'
 import { nombreDeCarta } from '../../../js/catalogo-series.js'
 import { rutaDeCarta } from '../../../js/carta-ruta.js'
 import { variantesDeCarta } from '../../../js/mi-coleccion/variantes.js'
-import { MAX_CARTAS, bolsilloDe } from '../../../js/mi-coleccion/album-sitio.js'
+import { meterEnAlbum } from '../datos/meterEnAlbum'
 import { TAPA, usarAlbumes } from './Album'
 import { idiomaGuardado } from './Carta'
 
@@ -73,17 +72,7 @@ function Menu({ carta, desde, nav, cerrar }) {
 // Va al primer hueco libre del álbum que se elija.
 function ElegirAlbum({ carta, alto, listo, volver }) {
   const t = usarTema(); const qc = useQueryClient(); const { data } = usarAlbumes(); const L = data || []
-  const meter = async (x) => {
-    listo()
-    const { data: f, error } = await supabase.from('user_albums').select('cartas').eq('id', x.id).maybeSingle()
-    if (error || !f) return avisar('No se ha podido guardar', 'error')
-    const C = [...(f.cartas || [])]; const h = x.tipo === 'set' ? -1 : C.findIndex((b) => !b?.id); const n = h < 0 ? C.length : h
-    if (n >= MAX_CARTAS) return avisar('Ese álbum está lleno', 'error')
-    C[n] = bolsilloDe(carta)
-    const r = await supabase.from('user_albums').update({ cartas: C, updated_at: new Date().toISOString() }).eq('id', x.id)
-    if (r.error) return avisar('No se ha podido guardar', 'error')
-    qc.setQueryData(['album', x.id], (z) => z && { ...z, cartas: C }); qc.invalidateQueries({ queryKey: ['albumes'] }); avisar(`En ${x.nombre}`)
-  }
+  const meter = (x) => { listo(); meterEnAlbum(x, carta, qc) }
   return <Animated.View entering={FadeIn.duration(140)} style={{ height: alto }}><ScrollView>
     <Toque onPress={volver} estilo={{ height: ALTO, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16 }}><Icono nombre="arrowLeft" tamano={20} color="medio" /><Texto tipo="fuerte" color="medio">¿A cuál?</Texto></Toque>
     {L.map((x) => <Toque key={x.id} hunde={0.98} vibra="golpe" onPress={() => meter(x)} estilo={{ minHeight: ALTO, flexDirection: 'row', alignItems: 'center', gap: 13, paddingHorizontal: 16 }}><View style={{ width: 28, height: 36, borderRadius: 6, overflow: 'hidden' }}><LinearGradient colors={TAPA[x.tapa] || TAPA.azul} style={{ flex: 1 }} /></View><Texto tipo="fuerte" numberOfLines={1} estilo={{ flex: 1 }}>{x.nombre}</Texto></Toque>)}

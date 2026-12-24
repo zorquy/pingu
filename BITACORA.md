@@ -4,6 +4,21 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-24 (916) — PINGU-Claude (1679 — En la app: editar tus copias, el sellado y Cardmarket desde las banderas)
+
+**Solo en la app (Android y iPhone)**; la web, en móvil y en PC, ya lo tenía. Denis avisó de que en la app no se podía añadir sellado, ni
+poner precio, nota o gradeo a tus cartas, ni ir a Cardmarket. Ya se puede:
+
+- **Editar una copia**: idioma, estado o gradeo con su casa y nota, versión, cuántas tienes y das, lo que pagaste, lo que vale para ti y
+  una nota. Con varias iguales, «Separar una» para cambiar solo esa.
+- **Sellado**: buscar cajas y latas, añadirlas, lo que pagaste y lo que valen. Un producto tiene ya su pantalla.
+- **La carta**: cada bandera lleva a Cardmarket en ese idioma, y TCGplayer va debajo. Avísame cuando baje, a un álbum, sus ataques y
+  qué tiendas la tienen.
+- Añadir una carta con precio o nota decía que no se había podido, aunque sí se guardaba. Lo caza ya una prueba.
+
+**Ficheros**: app-movil/src/piezas/ (Copia, DeLaCarta, dinero), pantallas/ (Producto, Carta, Cartas, Buscar, MenuDeCarta), datos/
+(sellado, meterEnAlbum, coleccion), enlaces.js. En `pruebas`: `test-tanda-1680.mjs`.
+
 ## 2026-12-24 (915) — PINGU-Claude (1678 — La app de las tiendas)
 
 **Solo en la app (Android y iPhone)**; la web de las tiendas no cambia, ni en móvil ni en PC. Al entrar con una cuenta de tienda, la app es

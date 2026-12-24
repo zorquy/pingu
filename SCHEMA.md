@@ -55247,6 +55247,15 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1679 — En la app: editar tus copias, el sellado y Cardmarket desde las banderas
+
+- `piezas/Copia.js` es el formulario de una copia y lo usan todos: Carta, Escáner, Producto y el mostrador de tienda. `deCopia(v)` da la
+  fila de `user_collection`.
+- `HACER.anadir`: con `notas`, `valor_manual` o `precio_compra` se inserta línea aparte; `D.anadir` las sumaría a otra igual y se
+  perderían. `HACER.separar` usa `separarUna` de la web.
+- Cardmarket: la bandera abre `enlaceCardmarket` con `language` y `minCondition`. No hay botón de Cardmarket (PINGU, 2026-12-24).
+- `datos/sellado.js`: `usarSellado` (buscar), `usarMiSellado`, `usarPonerSellado`. Las líneas de producto llevan `product_id`.
+
 ## Tanda 1678 — La app de las tiendas
 
 - **Un modo por tipo de cuenta**: `App.js` monta `tienda/Secciones.js` o las secciones de siempre según `tipo` (`base/sesion.js`), con

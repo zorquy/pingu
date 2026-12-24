@@ -14,8 +14,11 @@ import { usarYo } from '../base/sesion'
 import { supabase } from '../base/supabase'
 import { WEB } from '../base/arranque'
 import { avisar } from '../base/avisar'
+import { Copia, EditarCopia, deCopia } from '../piezas/Copia'
+import { ComoLaQuiero } from '../piezas/ComoLaQuiero'
+import { DeLaCarta, EnTiendas, LoQueHace, PreciosPorIdioma, enCardmarket } from '../piezas/DeLaCarta'
+import { Chapa, E } from '../piezas/dinero'
 import { Image } from 'expo-image'
-import { Deslizable } from '../piezas/Deslizable'
 import { Texto } from '../piezas/Texto'
 import { Toque, vibrar } from '../piezas/Toque'
 import { Icono } from '../piezas/Icono'
@@ -26,10 +29,10 @@ import { ES_RECIENTE, alSegundoToque, vecinasDe } from '../piezas/abrir'
 import { Energia, Rareza } from '../piezas/Marcas'
 import { tipoEs } from '../../../js/carta-traducciones.js'
 import { num } from '../piezas/bloques'
-import { Bandera, idiomasDe } from '../piezas/Bandera'
-import { Avatar, Boton, Ficha, Fila, Silueta, Tramo, nombreDe } from '../piezas/base'
-import { logosDe, nombreSet, usarSets, usarAnadir, usarAnadirVolando, usarCambiarLinea, usarDeseos, usarLineas, usarPrecioDeCarta, usarQuiero, valorDeCopia } from '../datos/coleccion'
-import { ESTADOS, ESTADO_POR_DEFECTO, IDIOMAS, estadoDe, euros, idiomaDe } from '../../../js/cardmarket.js'
+import { Bandera } from '../piezas/Bandera'
+import { Avatar, Boton, Fila, Silueta, Tramo, nombreDe } from '../piezas/base'
+import { logosDe, nombreSet, usarSets, usarAnadir, usarAnadirVolando, usarCambiarLinea, usarDeseos, usarLineas, usarPrecioDeCarta, usarQuiero, valorDeCopia, valorDeUna } from '../datos/coleccion'
+import { ESTADO_POR_DEFECTO, euros, idiomaDe } from '../../../js/cardmarket.js'
 import { nombreDeCarta } from '../../../js/catalogo-series.js'
 import { rarezaDeCarta } from '../../../js/rarezas-nombres.js'
 import { candidatosDeRuta, elegirCartaDeRuta, rutaDeCarta, slugDeIlustrador } from '../../../js/carta-ruta.js'
@@ -168,22 +171,26 @@ function Contenido({ carta, market }) {
   const de = (l) => (precios.data ? valorDeCopia({ card_id: carta.id, idioma: l, variante: 'normal', cantidad: 1 }, precios.data) : null)
   const lenguas = market === 'JP' ? ['ja', 'ko', 'zh'] : ['es', 'en', 'de', 'fr', 'it']
   const dan = useQuery({ queryKey: ['dan', carta.id], queryFn: () => quienDaEsta(carta.id), staleTime: 60_000, retry: false })
-  const [editar, setEditar] = useState(null)
+  const [editar, setEditar] = useState(null); const [lengua, setLengua] = useState(false)
   return (
     <View>
       <View style={{ paddingHorizontal: M, alignItems: 'center', gap: 4 }}>
         <Texto tipo="grande" centro>{nombreDeCarta(carta)}</Texto>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Rareza valor={rarezaDeCarta(carta)} tamano={18} /><Texto tipo="chico" color="medio" centro>{[rarezaDeCarta(carta), carta.local_id && `${carta.local_id}${carta.tcg_sets?.card_count_official ? `/${carta.tcg_sets.card_count_official}` : ''}`].filter(Boolean).join(' · ')}</Texto></View>
       </View>
-      {/* El precio de cada idioma, a la vista: se toca uno y la gráfica es la suya. */}
+      {/* El precio de cada idioma, a la vista: su bandera abre Cardmarket con ese idioma puesto. La gráfica se cambia arriba. */}
       <View style={{ marginHorizontal: M, marginTop: 16, borderRadius: 26, overflow: 'hidden', backgroundColor: t.caja }}>
-        <View style={{ flexDirection: 'row', alignItems: 'flex-end', paddingHorizontal: 18, paddingTop: 16 }}><View style={{ flex: 1 }}><Texto tipo="chico" color="medio">{leido ? new Date(`${leido.dia}T12:00`).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' }) : `La más barata en ${idiomaDe(idioma).nombre.toLowerCase()}`}</Texto>{precios.isPending ? <Silueta alto={42} ancho={140} radio={10} /> : <Texto tipo="cifra">{valor || leido ? euros(leido?.valor ?? valor) : 'Sin precio'}</Texto>}</View>
+        <View style={{ flexDirection: 'row', alignItems: 'flex-end', paddingHorizontal: 18, paddingTop: 16 }}><View style={{ flex: 1 }}>{leido ? <Texto tipo="chico" color="medio">{new Date(`${leido.dia}T12:00`).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })}</Texto> : <Toque vibra="toque" accessibilityLabel={`La más barata en ${idiomaDe(idioma).nombre.toLowerCase()}. Cambiar de idioma`} hitSlop={12} onPress={() => setLengua(true)} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><Texto tipo="chico" color="medio">La más barata en {idiomaDe(idioma).nombre.toLowerCase()}</Texto><Icono nombre="chevronDown" tamano={15} color="medio" /></Toque>}{precios.isPending ? <Silueta alto={42} ancho={140} radio={10} /> : <Texto tipo="cifra">{valor || leido ? euros(leido?.valor ?? valor) : 'Sin precio'}</Texto>}</View>
           {!leido && puntos.length > 1 && Math.abs(c) >= 0.01 && <View style={{ alignItems: 'flex-end', paddingBottom: 6 }}><Texto tipo="fuerte" color={c >= 0 ? 'bien' : 'mal'}>{c >= 0 ? '▲' : '▼'} {euros(Math.abs(c))}</Texto><Texto tipo="nota" color="medio">en {puntos.length} días</Texto></View>}</View>
         {puntos.length > 2 && <View style={{ marginTop: 6 }}><Grafica puntos={puntos} suelo={0.16} ancho={width - 2 * M} alto={104} color={c >= 0 ? t.bien : t.mal} alLeer={setLeido} /></View>}
-        <View style={{ flexDirection: 'row', gap: 6, padding: 10, paddingTop: 12 }}>{lenguas.map((l) => { const si = l === idioma, v = de(l); return <Toque key={l} vibra="toque" accessibilityLabel={`${idiomaDe(l).nombre}: ${v ? euros(v) : 'sin precio'}`} accessibilityState={{ selected: si }} onPress={() => { setIdioma(l); if (market !== 'JP') globalThis.localStorage?.setItem(IDIOMA_CLAVE, l) }} estilo={{ flex: 1, paddingVertical: 9, borderRadius: 16, alignItems: 'center', gap: 5, backgroundColor: si ? t.cajaAlta : 'transparent', borderWidth: 2, borderColor: si ? '#e4b44a' : 'transparent' }}><Bandera idioma={l} ancho={26} /><Texto tipo="nota" color={v ? 'texto' : 'tenue'} numberOfLines={1} adjustsFontSizeToFit estilo={{ fontFamily: 'Inter_600SemiBold', fontSize: 11.5 }}>{v ? (v >= 1000 ? `${num(Math.round(v))} €` : euros(v)) : '—'}</Texto></Toque> })}</View>
+        <PreciosPorIdioma L={lenguas.map((l) => [l, de(l), enCardmarket(carta, precios.data, l)])} puesta={idioma} />
       </View>
-      {mias.length > 0 && <><Tramo titulo="Las tuyas" />{mias.map((l) => <Fila key={l.id} onPress={() => setEditar(l)} izquierda={<Bandera idioma={l.idioma} ancho={34} />} titulo={l.gradeo || `${estadoDe(l.estado)?.nombre || 'Sin estado'}`} debajo={[l.variante && l.variante !== 'normal' && nombreDeVariante(l.variante), l.cambio > 0 && `Das ${l.cambio}`].filter(Boolean).join(' · ')}
-        derecha={<View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 24, backgroundColor: t.caja }}><Paso icono={l.cantidad > 1 ? 'minus' : 'trash'} nombre="Quitar una" onPress={() => cambiar.mutate({ id: l.id, cantidad: l.cantidad - 1 })} /><Texto tipo="fuerte" estilo={{ minWidth: 20, textAlign: 'center' }}>{l.cantidad}</Texto><Paso icono="plus" nombre="Añadir otra" onPress={() => cambiar.mutate({ id: l.id, cantidad: l.cantidad + 1 })} /></View>} />)}</>}
+      <SiLaQuiero carta={carta} />
+      <DeLaCarta carta={carta} market={market} idioma={idioma} valor={valor} />
+      <Hoja abierta={lengua} alCerrar={() => setLengua(false)} titulo="El precio y la gráfica, en…">{lenguas.map((l) => <Fila key={l} izquierda={<Bandera idioma={l} ancho={32} />} titulo={idiomaDe(l).nombre} derecha={<View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><Texto tipo="fuerte" color={de(l) ? 'texto' : 'tenue'}>{de(l) ? E(de(l)) : '—'}</Texto>{l === idioma && <Icono nombre="check" tamano={18} color="ambar" />}</View>} onPress={() => { setLengua(false); setIdioma(l); if (market !== 'JP') globalThis.localStorage?.setItem(IDIOMA_CLAVE, l) }} />)}</Hoja>
+      {mias.length > 0 && <><Tramo titulo="Las tuyas" />{mias.map((l) => { const vale = precios.data ? valorDeUna(l, precios.data) : null; return <Fila key={l.id} onPress={() => setEditar(l)} izquierda={<Bandera idioma={l.idioma} ancho={34} />} titulo={<View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Chapa estado={l.estado} gradeo={l.gradeo} />{!!vale && <Texto tipo="fuerte">{E(vale)}</Texto>}{l.valor_manual > 0 && <Icono nombre="edit" tamano={14} color="ambar" />}</View>} debajo={[l.variante && l.variante !== 'normal' && nombreDeVariante(l.variante), l.cambio > 0 && `Das ${l.cambio}`, l.precio_compra != null && `Pagaste ${E(l.precio_compra)}`, l.notas].filter(Boolean).join(' · ') || 'Toca para editarla'}
+        derecha={<View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 24, backgroundColor: t.caja }}><Paso icono={l.cantidad > 1 ? 'minus' : 'trash'} nombre="Quitar una" onPress={() => cambiar.mutate({ id: l.id, cantidad: l.cantidad - 1 })} /><Texto tipo="fuerte" estilo={{ minWidth: 20, textAlign: 'center' }}>{l.cantidad}</Texto><Paso icono="plus" nombre="Añadir otra" onPress={() => cambiar.mutate({ id: l.id, cantidad: l.cantidad + 1 })} /></View>} /> })}</>}
+      <EnTiendas carta={carta} />
       {dan.data?.length > 0 && <><Tramo titulo="Quién la da" />{dan.data.slice(0, 8).map((f, i) => <QuienDa key={i} f={f} />)}</>}
       <Tramo titulo="La carta" />
       <View style={{ marginHorizontal: M, borderRadius: 24, overflow: 'hidden', backgroundColor: t.caja }}>
@@ -191,15 +198,17 @@ function Contenido({ carta, market }) {
         <View style={{ flexDirection: 'row', borderTopWidth: 1, borderColor: t.raya }}>{[carta.types?.length && [<View key="e" style={{ flexDirection: 'row', gap: 4 }}>{carta.types.map((x) => <Energia key={x} tipo={x} tamano={26} />)}</View>, carta.types.map(tipoEs).join(', ')], [<Rareza key="r" valor={rarezaDeCarta(carta)} tamano={24} />, rarezaDeCarta(carta) || 'Sin rareza'], [<Icono key="n" nombre="hash" tamano={24} color="medio" />, `Número ${carta.local_id}`]].filter(Boolean).map(([d, x], k) => <View key={k} style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 7, paddingVertical: 14, paddingHorizontal: 6, borderLeftWidth: k ? 1 : 0, borderColor: t.raya }}><View style={{ height: 26, justifyContent: 'center' }}>{d}</View><Texto tipo="nota" color="medio" centro numberOfLines={2}>{x}</Texto></View>)}</View>
         {carta.illustrator && <Toque hunde={0.985} onPress={() => nav.navigate('Ilustrador', { nombre: carta.illustrator, slug: slugDeIlustrador(carta.illustrator) })} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, height: 60, borderTopWidth: 1, borderColor: t.raya }}><Icono nombre="palette" tamano={22} color="medio" /><View style={{ flex: 1 }}><Texto tipo="fuerte" numberOfLines={1}>{carta.illustrator}</Texto></View><Texto tipo="nota" color="medio">Sus cartas</Texto><Icono nombre="chevronRight" tamano={18} color="tenue" /></Toque>}
       </View>
-      <EditarCopia linea={editar} alCerrar={() => setEditar(null)} />
+      <LoQueHace carta={carta} market={market} />
+      <EditarCopia linea={editar} carta={carta} alCerrar={() => setEditar(null)} />
     </View>
   )
 }
 function QuienDa({ f }) {
   const nav = useNavegar()
-  return <Fila izquierda={<Avatar perfil={{ ...f, id: f.user_id }} tamano={44} />} titulo={nombreDe(f)} debajo={[idiomaDe(f.idioma)?.nombre, estadoDe(f.estado)?.nombre].filter(Boolean).join(' · ')} onPress={() => nav.navigate('Persona', { username: f.username, id: f.user_id })} />
+  return <Fila izquierda={<Avatar perfil={{ ...f, id: f.user_id }} tamano={44} />} titulo={nombreDe(f)} debajo={<View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}><Bandera idioma={f.idioma} ancho={20} /><Chapa estado={f.estado} gradeo={f.gradeo} />{!!f.variante && f.variante !== 'normal' && <Texto tipo="nota" color="medio">{nombreDeVariante(f.variante)}</Texto>}</View>} onPress={() => nav.navigate('Persona', { username: f.username, id: f.user_id })} />
 }
 import { useNavigation as useNavegar } from '@react-navigation/native'
+function SiLaQuiero({ carta }) { const { data } = usarDeseos(); const deseo = (data || []).find((d) => d.card_id === carta.id); return deseo ? <ComoLaQuiero carta={carta} deseo={deseo} /> : null }
 const Paso = ({ icono, nombre, onPress }) => <Toque accessibilityLabel={nombre} vibra="toque" hunde={0.85} onPress={onPress} estilo={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Icono nombre={icono} tamano={19} color="medio" /></Toque>
 function Pie({ carta, market, estilo, donde }) {
   const t = usarTema()
@@ -227,29 +236,9 @@ function Pie({ carta, market, estilo, donde }) {
     </Animated.View>
   )
 }
-const Grupo = ({ titulo, children }) => <View style={{ gap: 10, marginBottom: 20 }}><Texto tipo="chico" color="medio" estilo={{ paddingHorizontal: M }}>{titulo}</Texto><Deslizable contentContainerStyle={{ gap: 8, paddingHorizontal: M }}>{children}</Deslizable></View>
-export function Copia({ v, poner, carta, sinCantidad }) {
-  const t = usarTema()
-  const versiones = useMemo(() => variantesDeCarta(carta || {}), [carta])
-  return (
-    <View>
-      <Grupo titulo="Idioma">{IDIOMAS.filter((i) => idiomasDe(carta?.market || v.market).includes(i.id)).map((i) => <Toque key={i.id} accessibilityLabel={i.nombre} accessibilityState={{ selected: v.idioma === i.id }} vibra="toque" onPress={() => poner({ idioma: i.id })} estilo={{ width: 58, height: 52, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: t.caja, borderWidth: 2, borderColor: v.idioma === i.id ? '#e4b44a' : 'transparent' }}><Bandera idioma={i.id} ancho={32} /></Toque>)}</Grupo>
-      <Grupo titulo={`Estado · ${estadoDe(v.estado)?.que || ''}`}>{ESTADOS.map((e) => <Ficha key={e.id} texto={e.id} puesta={v.estado === e.id} onPress={() => poner({ estado: e.id })} />)}</Grupo>
-      {versiones.length > 1 && <Grupo titulo="Versión">{versiones.map((x) => { const id = typeof x === 'string' ? x : x.id || x.nuestro; return <Ficha key={id} texto={nombreDeVariante(id)} puesta={(v.variante || 'normal') === id} onPress={() => poner({ variante: id })} /> })}</Grupo>}
-      {!sinCantidad && <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: M, marginBottom: 6 }}><Texto tipo="fuerte">Cuántas</Texto><View style={{ flexDirection: 'row', alignItems: 'center', borderRadius: 26, backgroundColor: t.caja }}><Paso icono="minus" nombre="Una menos" onPress={() => poner({ cantidad: Math.max(1, v.cantidad - 1) })} /><Texto tipo="titulo" estilo={{ minWidth: 34, textAlign: 'center' }}>{v.cantidad}</Texto><Paso icono="plus" nombre="Una más" onPress={() => poner({ cantidad: Math.min(999, v.cantidad + 1) })} /></View></View>}
-    </View>
-  )
-}
 function Anadir({ abierta, alCerrar, carta, market, donde }) {
   const anadir = usarAnadirVolando()
   const [v, setV] = useState({ idioma: idiomaGuardado(market), estado: ESTADO_POR_DEFECTO, variante: 'normal', cantidad: 1 })
-  useEffect(() => { if (abierta) setV((x) => ({ ...x, cantidad: 1, variante: (() => { const L = variantesDeCarta(carta); const a = L[0]; return (typeof a === 'string' ? a : a?.id || a?.nuestro) || 'normal' })() })) }, [abierta])
-  return <Hoja abierta={abierta} alCerrar={alCerrar} titulo={`Añadir ${nombreDeCarta(carta)}`} pie={<Boton ancho texto="Añadir" vibra={null} onPress={() => { alCerrar(); setTimeout(() => anadir({ carta, card_id: carta.id, ...v }, donde), 230) }} />}><Copia v={v} carta={carta} poner={(c) => setV((x) => ({ ...x, ...c }))} /></Hoja>
-}
-function EditarCopia({ linea, alCerrar }) {
-  const cambiar = usarCambiarLinea()
-  const [v, setV] = useState(linea || {})
-  useEffect(() => { if (linea) setV(linea) }, [linea])
-  const guardar = () => { cambiar.mutate({ id: linea.id, idioma: v.idioma, estado: v.estado, cantidad: v.cantidad, cambio: Math.min(v.cambio || 0, v.cantidad) }); alCerrar() }
-  return <Hoja abierta={Boolean(linea)} alCerrar={alCerrar} titulo="Esta copia" pie={<Boton ancho texto="Guardar" onPress={guardar} />}><Copia v={{ ...v, cantidad: v.cantidad || 1 }} poner={(c) => setV((x) => ({ ...x, ...c }))} /><View style={{ paddingHorizontal: M, marginTop: 14 }}><Boton ancho suave icono="gift" texto={v.cambio > 0 ? 'Ya no la doy' : 'La doy para cambiar'} onPress={() => setV((x) => ({ ...x, cambio: x.cambio > 0 ? 0 : 1 }))} /></View></Hoja>
+  useEffect(() => { if (abierta) setV((x) => ({ ...x, cantidad: 1, cambio: 0, gradeo: null, notas: '', valor_manual: null, precio_compra: null, variante: (() => { const L = variantesDeCarta(carta); const a = L[0]; return (typeof a === 'string' ? a : a?.id || a?.nuestro) || 'normal' })() })) }, [abierta])
+  return <Hoja abierta={abierta} alCerrar={alCerrar} titulo={`Añadir ${nombreDeCarta(carta)}`} pie={<Boton ancho texto="Añadir" vibra={null} onPress={() => { alCerrar(); setTimeout(() => anadir({ carta, card_id: carta.id, ...deCopia(v) }, donde), 230) }} />}><Copia corta v={v} carta={carta} poner={(c) => setV((x) => ({ ...x, ...c }))} /></Hoja>
 }
