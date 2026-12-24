@@ -60,6 +60,8 @@ import Trato, { Proponer } from './pantallas/Trato'
 import Album from './pantallas/Album'
 import Escaner from './pantallas/Escaner'
 import HojaDeAlbum from './pantallas/HojaDeAlbum'
+import FotoCompartida from './pantallas/FotoCompartida'
+import { LoCompartido } from './piezas/LoCompartido'
 import { PideCodigo, QueAvisos, Seguridad } from './pantallas/Seguridad'
 import Tablero from './pantallas/Tablero'
 import EnPersona from './pantallas/EnPersona'
@@ -141,6 +143,7 @@ const lasPantallas = (
     <Pila.Screen name="Proponer" component={Proponer} options={{ animation: 'slide_from_bottom' }} />
     <Pila.Screen name="Album" component={Album} />
     <Pila.Screen name="Escaner" component={Escaner} options={{ headerShown: false, animation: 'slide_from_bottom' }} />
+    <Pila.Screen name="FotoCompartida" component={FotoCompartida} getId={({ params }) => params?.foto} />
     <Pila.Screen name="HojaDeAlbum" component={HojaDeAlbum} options={{ headerShown: false, animation: 'slide_from_bottom' }} />
     <Pila.Screen name="Tablero" component={Tablero} options={{ headerShown: false, animation: 'fade', gestureEnabled: false }} />
     <Pila.Screen name="EnPersona" component={EnPersona} />
@@ -209,6 +212,7 @@ function Todo() {
       <AlEntrar />
       <AvisosDelMovil ir={irAvisado} />
       <OfrecerAvisos />
+      <LoCompartido nav={nav} ir={irAvisado} />
       <PideCodigo />
       {!tienda && <HolaBeta />}
       <Escena />

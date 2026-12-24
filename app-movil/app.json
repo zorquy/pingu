@@ -3,7 +3,7 @@
     "name": "PokeDoc",
     "slug": "pokedoc",
     "scheme": "es.pokedoc.app",
-    "version": "1.2.0",
+    "version": "1.3.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "icon": "./recursos/icono.png",
@@ -16,12 +16,13 @@
       "NSPhotoLibraryUsageDescription": "Para poner tu foto o tu cartel, o leer una carta de una foto que ya tengas.",
       "NSMotionUsageDescription": "Para que las cartas brillen al mover el móvil.",
       "NSFaceIDUsageDescription": "Para que solo tú veas lo que vale tu colección." } },
-    "android": { "package": "es.pokedoc.app", "versionCode": 112, "adaptiveIcon": { "foregroundImage": "./recursos/icono-frente.png", "backgroundColor": "#0b1219" }, "predictiveBackGestureEnabled": true,
+    "android": { "package": "es.pokedoc.app", "versionCode": 113, "adaptiveIcon": { "foregroundImage": "./recursos/icono-frente.png", "backgroundColor": "#0b1219" }, "predictiveBackGestureEnabled": true,
       "blockedPermissions": ["android.permission.RECORD_AUDIO", "android.permission.SYSTEM_ALERT_WINDOW", "android.permission.WRITE_SETTINGS", "android.permission.ACTIVITY_RECOGNITION"] },
     "plugins": [
       "expo-font", "expo-apple-authentication", "expo-secure-store", "expo-web-browser", "expo-local-authentication", "expo-image", "expo-notifications", "expo-background-task",
       ["expo-splash-screen", { "backgroundColor": "#0b1219", "image": "./recursos/arranque.png", "imageWidth": 118 }],
       ["expo-camera", { "cameraPermission": "Para escanear tus cartas y añadirlas a tu colección.", "microphonePermission": false, "recordAudioAndroid": false }],
+      ["expo-sharing", { "ios": { "enabled": true, "activationRule": { "supportsImageWithMaxCount": 1, "supportsWebUrlWithMaxCount": 1 } }, "android": { "enabled": true, "singleShareMimeTypes": ["image/*", "text/plain"] } }],
       ["expo-build-properties", { "android": { "buildArchs": ["arm64-v8a", "armeabi-v7a", "x86_64"] } }]
     ]
   }

@@ -4,6 +4,19 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-24 (922) — PINGU-Claude (1685 — En la app: compartir una foto con PokeDoc y escanear desde los ajustes rápidos)
+
+**Solo en la app.** Compartir una foto con PokeDoc va en Android y en iPhone; el botón de los ajustes rápidos es solo de Android, porque
+en el iPhone no existe.
+
+- **Compartir → PokeDoc**: la foto de una carta que te mandan. Dice cuál es, lo que vale en cada idioma y, si pones lo que te piden, si es
+  buen precio, está en su precio, algo caro o muy caro. Desde ahí, «La quiero» o «La tengo». También abre los enlaces de pokedoc.es.
+- **«Escanear» en los ajustes rápidos** de Android, los de bajar la barra de arriba. Se añade desde Ajustes de la app.
+
+**Ficheros**: app-movil: `pantallas/FotoCompartida.js`, `piezas/LoCompartido.js`, `base/juicio.js`, `modules/casa` (Azulejo.kt), Cuenta, App, app.json. En `pruebas`: `test-tanda-1685.mjs`.
+
+**Pendiente**: en el iPhone, «Compartir» lleva una pieza aparte que hay que ver compilada (1686).
+
 ## 2026-12-24 (921) — PINGU-Claude (1684 — En la app: de qué te avisa, dos pasos y comparar colecciones)
 
 **En la app (Android y iPhone)**; la web ya lo tenía, salvo comparar colecciones, que le llega en la 1687.

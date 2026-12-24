@@ -10,7 +10,7 @@ export const Lector = finge ? function Finge({ onVisto, onLeido, onEstado, style
   useEffect(() => { globalThis.__ve = (x) => r.current.onVisto({ nativeEvent: x }); globalThis.__lee = (x) => r.current.onLeido({ nativeEvent: x }); onEstado({ nativeEvent: { lista: true, luz: true } }) }, [])
   return <View style={[style, { backgroundColor: '#4a5a52' }]} />
 } : null
-export const leerFoto = () => Promise.resolve({ lineas: [], parecidas: [] })
+export const leerFoto = () => Promise.resolve(globalThis.__FOTO?.() || { lineas: [], parecidas: [] })
 export const versionDeHuellas = () => ''
 export const ponerHuellas = () => Promise.resolve('')
 export const conNumero = async () => []

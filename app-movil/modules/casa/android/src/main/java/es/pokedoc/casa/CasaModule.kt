@@ -26,6 +26,15 @@ class CasaModule : Module() {
       else m.requestPinAppWidget(ComponentName(ctx, k), null, null)
     }
 
+    // «Escanear» en los ajustes rápidos: Android 13 pregunta si lo añade; antes, a mano (da falso).
+    Function("ponerAzulejo") {
+      if (Build.VERSION.SDK_INT < 33) false
+      else {
+        ctx.getSystemService(android.app.StatusBarManager::class.java).requestAddTileService(ComponentName(ctx, Azulejo::class.java), ctx.getString(R.string.casa_escaner), android.graphics.drawable.Icon.createWithResource(ctx, R.drawable.casa_azulejo), ctx.mainExecutor) {}
+        true
+      }
+    }
+
     // Tu ronda en la pantalla de bloqueo (Ronda.kt). Falso si no puede (sin permiso de avisos).
     Function("empezarRonda") { datos: String -> Ronda.empezar(ctx.applicationContext, datos) }
     Function("pararRonda") { Ronda.parar(ctx.applicationContext) }

@@ -55247,6 +55247,14 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1685 — En la app: compartir una foto con PokeDoc y escanear desde los ajustes rápidos
+
+- «Compartir» es el plugin de `expo-sharing` (`app.json`): un filtro `SEND` en Android y una extensión en el iPhone. `clearSharedPayloads`
+  borra la foto, así que se copia antes a la caché.
+- `juicioDe(pide, vale)`: −10 % o menos, buen precio; hasta +8 %, en su precio; hasta +25 %, algo caro. `vale` es el de esa versión en ese
+  idioma, en NM.
+- `Azulejo.kt`: `TileService`. Desde Android 13, `requestAddTileService` pregunta si se añade; antes hay que arrastrarlo a mano.
+
 ## Tanda 1684 — En la app: de qué te avisa, dos pasos y comparar colecciones
 
 - `PideCodigo` (App.js) mira `estadoMfa` al cambiar de cuenta. Si falta el código y no se escribe, `salir()`, como hace `/auth`.
