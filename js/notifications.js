@@ -4,7 +4,7 @@ import { anotarEnPestania } from './pestania.js'
 import { avisosSinSeccion, avisosDeEstaPagina, entraEnLoNuevo } from './numeros-seccion.js'
 import { esqueletoFilas } from './html.js'
 
-const llegada = typeof window === 'undefined' ? null : { pathname: window.location.pathname, search: window.location.search, host: window.location.host }
+const llegada = typeof window === 'undefined' || !window.location ? null : { pathname: window.location.pathname, search: window.location.search, host: window.location.host }
 
 export const NOTIFICATION_TYPES = {
   guide_comment: 'Comentarios en tus guías',

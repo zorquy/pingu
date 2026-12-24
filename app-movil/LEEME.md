@@ -5,6 +5,7 @@ React Native (Expo). Sin ninguna página web dentro. Las reglas y las consultas 
 ```
 npm ci                                  # dependencias (solo de la app)
 npx expo prebuild -p android --no-install   # genera android/ (no se sube)
+rm -f android/app/build/generated/assets/react/release/index.android.bundle  # Gradle no mira ../js: sin esto puede salir el código de antes
 cd android && ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
 npx expo export -p web --dev            # para mirarla en el ordenador
 ```

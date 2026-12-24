@@ -119,10 +119,11 @@ function Panel({ s, L, n, total, valor, quedan, todas, duda, elegir, buscar, pon
         <Toque vibra="toque" onPress={abrirTodas} accessibilityLabel={`Ver las ${n} cartas`} estilo={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 50 }}><View style={{ flexDirection: 'row' }}>{L.slice(0, 3).reverse().map((x, i) => <Animated.View key={x.id} layout={LinearTransition.duration(180)} exiting={FadeOut} style={{ marginLeft: i ? -16 : 0 }}><Carta carta={x.carta} ancho={30} /></Animated.View>)}</View><View><Texto tipo="fuerte">{n} {n === 1 ? 'carta' : 'cartas'}</Texto>{total > 0 && <Texto tipo="nota" color="medio">{euros(total)}</Texto>}</View></Toque>
         {pc ? <ConElOrdenador pc={pc} /> : quedan.length > 0 ? <Boton icono="plus" texto={!yo ? 'Entrar y añadir' : quedan.length === 1 ? 'La tengo' : `Añadir las ${quedan.length}`} vibra={null} onPress={todas} /> : <Texto tipo="fuerte" color="bien">En tu colección</Texto>}
       </View></View>
-    : <View style={{ flex: 1, marginHorizontal: M, marginBottom: 6, borderRadius: 22, borderWidth: 2, borderStyle: 'dashed', borderColor: t.tenue, alignItems: 'center', justifyContent: 'center', gap: 6 }}><Icono nombre="cards" tamano={34} color="medio" /><Texto tipo="titulo">Tus cartas caen aquí</Texto><Texto color="medio">Pasa una y luego otra</Texto></View>}
+    : <View style={{ flex: 1, marginHorizontal: M, marginBottom: 6, borderRadius: 22, borderWidth: 2, borderStyle: 'dashed', borderColor: t.tenue, alignItems: 'center', justifyContent: 'center', gap: 6 }}><Icono nombre={pc ? 'monitor' : 'cards'} tamano={34} color={pc === 'va' ? 'bien' : 'medio'} /><Texto tipo="titulo">{pc ? VACIO_PC[pc][0] : 'Tus cartas caen aquí'}</Texto><Texto color="medio">{pc ? VACIO_PC[pc][1] : 'Pasa una y luego otra'}</Texto></View>}
   </View>
 }
 const ConElOrdenador = ({ pc }) => <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Icono nombre="monitor" tamano={20} color={pc === 'va' ? 'bien' : 'medio'} /><Texto tipo="fuerte" color={pc === 'va' ? 'bien' : 'medio'}>{DICE_PC[pc]}</Texto></View>
+const VACIO_PC = { espera: ['Buscando tu ordenador…', 'Deja abierta allí la ventana del código'], va: ['Conectado con tu ordenador', 'Pasa una carta y sale allí'], fin: ['El ordenador ha cerrado', 'Vuelve a abrir la ventana y lee el código'] }
 const DICE_PC = { espera: 'Buscándolo…', va: 'En el ordenador', fin: 'Se ha cerrado' }
 // El idioma, a la vista siempre. Si no se ha podido leer, se pregunta.
 function Lenguas({ f, poner, fijo }) {

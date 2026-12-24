@@ -6,7 +6,7 @@ import { Image } from 'expo-image'
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller'
 import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { HAY_HOJAS, HAY_LECTOR } from '../../modules/lector'
 import { LETRA, M, Seccion, usarTema } from '../base/tema'
 import { juicioDe, leerPrecio } from '../base/juicio'
@@ -20,6 +20,7 @@ import { Toque, vibrar } from '../piezas/Toque'
 import { Boton, Vacio } from '../piezas/base'
 import { usarAnadirVolando, usarDeseos, usarQuiero, valorDeCopia } from '../datos/coleccion'
 import { usarYo } from '../base/sesion'
+import { usarHayRed } from '../base/conexion'
 import { idiomaGuardado } from './Carta'
 import { versionDe } from './Escaner'
 import { ESTADO_POR_DEFECTO, euros, idiomaDe } from '../../../js/cardmarket.js'
@@ -30,14 +31,18 @@ export default function FotoCompartida({ route, navigation }) {
   const { foto } = route.params, t = usarTema(), s = useSafeAreaInsets(), yo = usarYo(), pistas = usarPistas(), { width } = useWindowDimensions()
   const [x, setX] = useState(null), [cual, setCual] = useState(null), [idioma, setIdioma] = useState(null), [pide, setPide] = useState('')
   const anadir = usarAnadirVolando(), quiero = usarQuiero(), { data: deseos } = usarDeseos()
-  useLayoutEffect(() => navigation.setOptions({ title: x ? '' : 'Mirando la foto…' }), [x])
   const listo = pistas.codigos.length > 0
+  // Recién instalada y sin red no hay con qué comparar: se quedaba en «Mirando la foto…» para siempre (1688).
+  const hayRed = usarHayRed(), [tarda, setTarda] = useState(false), sinRed = !listo && (!hayRed || tarda), qc = useQueryClient()
+  useEffect(() => { if (listo) return; const k = setTimeout(() => setTarda(true), 9000); return () => clearTimeout(k) }, [listo])
+  useLayoutEffect(() => navigation.setOptions({ title: x || sinRed ? '' : 'Mirando la foto…' }), [x, sinRed])
   useEffect(() => { if (!listo || !HAY_LECTOR) return; let v = true; setX(null); cartaDeUri(foto, pistas, '').then((j) => { if (!v) return; vibrar(j.carta ? 'bien' : 'mal'); setX(j); setCual(j.segura ? j.carta : null); if (j.idiomaSeguro) setIdioma(j.idioma) }, () => v && setX({ carta: null })); return () => { v = false } }, [foto, listo])
   const c = cual, mercado = c?.market || 'WEST', L = c ? idiomasDe(mercado) : [], i = L.includes(idioma) ? idioma : c ? idiomaGuardado(mercado) : 'es'
   const p = useQuery({ queryKey: ['precio-de-foto', c?.id], enabled: Boolean(c), queryFn: () => preciosGuardados([c.id]) })
   const vale = (id) => (p.data && c ? valorDeCopia({ card_id: c.id, market: c.market, idioma: id, variante: versionDe(c), cantidad: 1 }, p.data) : null)
   const j = juicioDe(leerPrecio(pide), vale(i)), deseo = (deseos || []).find((d) => d.card_id === c?.id)
   if (!HAY_LECTOR) return <Vacio icono="camera" titulo="Aquí no hay escáner" boton="Buscar la carta" onPress={() => navigation.replace('Buscar')} />
+  if (!x && sinRed) return <Vacio icono="sinRed" titulo="Sin conexión" texto="En cuanto vuelva, miro la foto." boton="Probar otra vez" onPress={() => { setTarda(false); void qc.refetchQueries({ predicate: (q) => q.state.status !== 'success' }); setTimeout(() => setTarda(true), 9000) }} />
   if (!x) return <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Animated.View entering={FadeIn} style={{ width: width * 0.66, height: (width * 0.66) / PROPORCION, borderRadius: 18, overflow: 'hidden' }}><Image source={foto} style={{ flex: 1 }} contentFit="cover" /></Animated.View></View>
   if (!x.carta) return <View style={{ flex: 1, justifyContent: 'center', gap: 14, padding: M }}><Vacio icono="search" titulo="No reconozco una carta" texto="Prueba con una foto más de cerca y sin reflejos." boton="Buscarla" onPress={() => navigation.replace('Buscar')} />{HAY_HOJAS && <Boton suave icono="layoutGrid" texto="Es una hoja de álbum" onPress={() => navigation.replace('HojaDeAlbum', { foto })} />}</View>
   if (!c) return <ScrollView contentContainerStyle={{ padding: M, paddingBottom: 40, gap: 18 }}><Texto tipo="grande">¿Cuál de estas es?</Texto><Image source={x.foto || foto} style={{ width: 130, height: 130 / PROPORCION, borderRadius: 9, alignSelf: 'center' }} contentFit="cover" />

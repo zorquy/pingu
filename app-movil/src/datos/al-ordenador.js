@@ -8,8 +8,9 @@ const loSuyo = (f) => ({ id: String(f.id), card_id: f.carta.id, idioma: f.idioma
 
 export function usarElOrdenador(para, L, { quitar, hecha }) {
   const codigo = codigoBueno(para); const [estado, setEstado] = useState('espera')
-  const canal = useRef(null), contado = useRef(new Map()), lista = useRef(L), hacer = useRef(null); lista.current = L; hacer.current = { quitar, hecha }
-  const decir = (p) => canal.current?.send({ type: 'broadcast', event: EVENTO, payload: p })
+  const canal = useRef(null), abierto = useRef(false), contado = useRef(new Map()), lista = useRef(L), hacer = useRef(null); lista.current = L; hacer.current = { quitar, hecha }
+  // Sin el canal abierto no se manda: iría por otro camino y llegaría desordenado. Al contestar el ordenador se cuenta todo.
+  const decir = (p) => abierto.current && canal.current?.send({ type: 'broadcast', event: EVENTO, payload: p })
   const contar = () => { const { envios, ahora } = loQueCambia(contado.current, lista.current.filter((f) => !f.hecha || contado.current.has(String(f.id))).map(loSuyo)); contado.current = ahora; envios.forEach(decir) }
   useEffect(() => {
     if (!codigo) return
@@ -21,11 +22,11 @@ export function usarElOrdenador(para, L, { quitar, hecha }) {
       else if (p?.t === 'fin') setEstado('fin')
       else if (p?.t === 'fuera') { contado.current.delete(String(p.id)); hacer.current.quitar(String(p.id)) }
       else if (p?.t === 'hecha') hacer.current.hecha(String(p.id))
-    }).subscribe((s) => { if (s === 'SUBSCRIBED') decir({ t: 'hola' }) })
+    }).subscribe((s) => { abierto.current = s === 'SUBSCRIBED'; if (abierto.current) { va = false; decir({ t: 'hola' }) } })
     canal.current = c
     // El primer saludo puede llegar antes de que el ordenador escuche.
-    const r = setInterval(() => (va ? clearInterval(r) : decir({ t: 'hola' })), 2500)
-    return () => { clearInterval(r); decir({ t: 'adios' }); canal.current = null; supabase.removeChannel(c) }
+    const r = setInterval(() => va || decir({ t: 'hola' }), 2500)
+    return () => { clearInterval(r); decir({ t: 'adios' }); abierto.current = false; canal.current = null; supabase.removeChannel(c) }
   }, [codigo]) // eslint-disable-line
   useEffect(() => { if (codigo && estado === 'va') contar() }, [L, codigo, estado]) // eslint-disable-line
   return codigo ? estado : null

@@ -15,7 +15,10 @@ const DIBUJO = {
   ko: [<Rect key="a" width="30" height="20" fill="#fff" />, <Path key="b" d="M10 10a5 5 0 0 1 10 0z" fill="#cd2e3a" />, <Path key="c" d="M10 10a5 5 0 0 0 10 0z" fill="#0047a0" />, <Path key="d" d="M5 4l3-2M5.8 5.2l3-2M22 16.8l3-2M22.8 18l3-2M22 3.2l3 2M5 16l3 2" stroke="#111" strokeWidth="1" />],
   zh: [<Rect key="a" width="30" height="20" fill="#de2910" />, <G key="b" transform="translate(6 6) scale(1.2)"><Path d={E} fill="#ffde00" /></G>, ...[[12, 3], [14, 6], [14, 9.5], [12, 12]].map(([x, y]) => <Circle key={y} cx={x} cy={y} r="1" fill="#ffde00" />)],
 }
-export const HAY_BANDERA = Object.keys(DIBUJO).filter((k) => k !== 'occ')
+// En el orden en que se eligen: el inglés salía el último, fuera de la vista (1688).
+const ORDEN = ['es', 'en', 'fr', 'de', 'it', 'pt', 'nl']
+const puesto = (k) => (ORDEN.indexOf(k) + 1 || 99)
+export const HAY_BANDERA = Object.keys(DIBUJO).filter((k) => k !== 'occ').sort((a, b) => puesto(a) - puesto(b))
 export function Bandera({ idioma, ancho = 28 }) {
   if (!DIBUJO[idioma]) return null
   return <View accessibilityLabel={idioma === 'occ' ? 'Occidental' : idiomaDe(idioma).nombre} style={{ width: ancho, height: (ancho * 2) / 3, borderRadius: ancho * 0.13, overflow: 'hidden' }}><Svg width={ancho} height={(ancho * 2) / 3} viewBox="0 0 30 20">{DIBUJO[idioma]}</Svg></View>

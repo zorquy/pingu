@@ -4,6 +4,20 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-24 (925) — PINGU-Claude (1688 — La app vuelve a arrancar)
+
+**Solo en las apps.** La 1.3 (PAQUETE 11), que no llegó a salir, no arrancaba ni en Android ni en iPhone: `notifications.js`, que la app usa desde la 1684, leía la dirección de la página nada más cargarse, y en un móvil no hay dirección. En la web no se notaba.
+
+- Arreglado en `notifications.js`.
+- **Prueba nueva**, `test-app-arranque.mjs`: carga los 99 ficheros que la app comparte con la web igual que los carga un móvil. Sin el arreglo falla; con él, pasa.
+
+- **El móvil como escáner del ordenador**: la pantalla dice si está conectado, y no manda nada hasta tener el canal abierto. Probado por el canal de verdad: conecta, llegan las cartas, la corrección de idioma y el cierre.
+- **Las banderas, en su orden**: el inglés salía el último en la fila del escáner, fuera de la vista. Ahora va detrás del español.
+- **Compartir una foto recién instalada y sin internet** se quedaba en «Mirando la foto…» para siempre. Ahora dice «Sin conexión», deja probar otra vez y sigue sola cuando vuelve.
+- **Compilar el APK**: Gradle no mira `../js`, y un cambio solo allí dejaba el código de antes. El script borra lo compilado primero (LEEME).
+
+**Ficheros**: `js/notifications.js`, app-movil: `datos/al-ordenador.js`, `pantallas/Escaner.js`, `pantallas/FotoCompartida.js`, `piezas/Bandera.js`, LEEME; `normas/interfaz.md`. En `pruebas`: `test-app-arranque.mjs`.
+
 ## 2026-12-24 (924) — PINGU-Claude (1687 — La carta al lado, comparar colecciones, vender a dos lados y el móvil como escáner del ordenador)
 
 **En la web**, casi todo en el ordenador. En el móvil cambia comparar colecciones; lo demás se queda como estaba.

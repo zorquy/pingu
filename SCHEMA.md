@@ -55247,6 +55247,11 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1688 — La app vuelve a arrancar
+
+- `notifications.js` guarda `llegada` solo si hay `window.location`. React Native define `window` sin `location`.
+- `test-app-arranque.mjs` cambia los puentes de `metro.config.js` por módulos vacíos con los mismos nombres y carga el resto en Node con `window` y sin `location` ni `document`.
+
 ## Tanda 1687 — La carta al lado, comparar colecciones, vender a dos lados y el móvil como escáner del ordenador
 
 - `carta-al-lado.js` abre el mismo `#mcEditor` con `show()` en vez de `showModal()`: un solo marcado para los dos. Se baja solo si la pantalla
