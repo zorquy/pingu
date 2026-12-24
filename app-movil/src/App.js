@@ -59,6 +59,7 @@ import Foto from './pantallas/Foto'
 import Trato, { Proponer } from './pantallas/Trato'
 import Album from './pantallas/Album'
 import Escaner from './pantallas/Escaner'
+import HojaDeAlbum from './pantallas/HojaDeAlbum'
 import Tablero from './pantallas/Tablero'
 import EnPersona from './pantallas/EnPersona'
 import Historia from './pantallas/Historia'
@@ -137,6 +138,7 @@ const lasPantallas = (
     <Pila.Screen name="Proponer" component={Proponer} options={{ animation: 'slide_from_bottom' }} />
     <Pila.Screen name="Album" component={Album} />
     <Pila.Screen name="Escaner" component={Escaner} options={{ headerShown: false, animation: 'slide_from_bottom' }} />
+    <Pila.Screen name="HojaDeAlbum" component={HojaDeAlbum} options={{ headerShown: false, animation: 'slide_from_bottom' }} />
     <Pila.Screen name="Tablero" component={Tablero} options={{ headerShown: false, animation: 'fade', gestureEnabled: false }} />
     <Pila.Screen name="EnPersona" component={EnPersona} />
     <Pila.Screen name="Historia" component={Historia} options={{ headerShown: false, animation: 'slide_from_bottom' }} />

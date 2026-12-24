@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Switch, View, useWindowDimensions } from 'react-native'
 import Animated, { FadeIn, FadeInDown, FadeOut, LinearTransition, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { HAY_LECTOR } from '../../modules/lector'
+import { HAY_HOJAS, HAY_LECTOR } from '../../modules/lector'
 import { M, Seccion, usarTema } from '../base/tema'
 import { usarYo } from '../base/sesion'
 import { avisar } from '../base/avisar'
@@ -84,7 +84,7 @@ export default function Escaner({ navigation }) {
     </View>
     <View style={{ position: 'absolute', right: 8, bottom: s.bottom + PANEL + 16, gap: 10 }}>
       {luz && <Redondo icono="zap" nombre={luz.puesta ? 'Apagar la luz' : 'Encender la luz'} onPress={() => setLuz({ puesta: !luz.puesta })} />}
-      <Redondo icono="image" nombre="Leer una foto" onPress={deFoto} /><Redondo icono="sliders" nombre="Ajustes del escáner" onPress={() => setAjustes(true)} />
+      {HAY_HOJAS && <Redondo icono="layoutGrid" nombre="Una hoja de álbum entera" onPress={() => navigation.replace('HojaDeAlbum')} />}<Redondo icono="image" nombre="Leer una foto" onPress={deFoto} /><Redondo icono="sliders" nombre="Ajustes del escáner" onPress={() => setAjustes(true)} />
     </View>
     <Panel {...{ s, L, n, total, valor, quedan, todas, duda, buscar, idiomaFijo: idioma, yo }} poner={(id, c) => { if (c.idioma) { ultimo.current = c.idioma; c.tocado = true; c.idiomaSeguro = true } cambiar(id, c) }} alTocar={setToca} abrirTodas={() => setTodasAbierta(true)} elegir={(c) => { const d = duda; setDuda(null); d.elegir(c) }} />
     {vuela && <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, top: 0, width: mw, height: mh }, volando]}><Carta carta={vuela} ancho={mw} calidad="low" /></Animated.View>}
@@ -129,7 +129,7 @@ function Lenguas({ f, poner, fijo }) {
   </View>
 }
 // Tocar una: si no era esa, las parecidas; y su idioma, estado y cuántas.
-function Ajustar({ f, cerrar, cambiar, quitar, ver, pedirPrecio, noEra }) {
+export function Ajustar({ f, cerrar, cambiar, quitar, ver, pedirPrecio, noEra }) {
   const [u, setU] = useState(f); useEffect(() => { if (f) setU(f) }, [f]); const v = f || u
   return <Hoja abierta={Boolean(f)} alCerrar={cerrar} titulo={v ? nombreDeCarta(v.carta) : ' '} pie={<View style={{ flexDirection: 'row', gap: 10 }}><Boton suave texto="Quitar" icono="trash" onPress={quitar} estilo={{ flex: 1 }} /><Boton texto="Listo" onPress={cerrar} estilo={{ flex: 1 }} /></View>}>{v && <View style={{ gap: 16 }}>
     {v.hecha ? <View style={{ paddingHorizontal: M, gap: 12, alignItems: 'center' }}><Carta carta={v.carta} ancho={150} /><Texto color="medio">Ya está en tu colección</Texto><Boton suave texto="Ver la carta" onPress={() => ver(v.carta)} /></View> : <>

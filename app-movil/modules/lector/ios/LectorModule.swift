@@ -19,13 +19,26 @@ public class LectorModule: Module {
         }
         do { try Huellas.una.abrir() } catch { promesa.reject("ERR_HUELLAS", "No se han podido abrir las huellas"); return }
         let f = foto.transformed(by: CGAffineTransform(translationX: -foto.extent.minX, y: -foto.extent.minY))
-        let v = Huellas.una.mirarFoto(f)
-        let lengua = !idioma.isEmpty ? idioma : Lector.lenguaDe(v.parecidas)
-        var lineas: [[String: Any]] = [], retrato = ""
-        for toda in [true, false] { if let h = Lector.hoja(f, v.esquinas, toda: toda, girada: v.girada) { if toda { retrato = Lector.guardar(h, "foto-\(Int(Date().timeIntervalSince1970 * 1000))") }; lineas += Lector.leer(h, idioma: lengua) { toda ? $0 : Lector.alturaEnLaCarta($0) } } }
-        promesa.resolve(["lineas": lineas, "parecidas": Lector.lista(v.parecidas), "hay": v.hay, "foto": retrato, "esquinas": v.esquinas.flatMap { [Double($0.x / f.extent.width), Double($0.y / f.extent.height)] }])
+        promesa.resolve(Lector.contar(f, Huellas.una.mirarFoto(f), idioma: idioma))
       }
     }
+
+    // Una hoja de álbum, hueco a hueco, como en Android.
+    AsyncFunction("leerHueco") { (uri: String, caja: [Double], idioma: String, promesa: Promise) in
+      Hoja.hilo.async {
+        if Hoja.uri != uri {
+          Hoja.foto = nil; Hoja.uri = uri
+          if let u = URL(string: uri), let f = CIImage(contentsOf: u, options: [.applyOrientationProperty: true]), !f.extent.isEmpty,
+             // Ya abierta en memoria: si no, se descomprimiría entera en cada hueco.
+             let g = Huellas.una.dibujo.createCGImage(f, from: f.extent, format: .RGBA8, colorSpace: f.colorSpace ?? CGColorSpaceCreateDeviceRGB()) { Hoja.foto = CIImage(cgImage: g) }
+        }
+        guard let f = Hoja.foto else { promesa.reject("ERR_FOTO", "No se ha podido abrir la foto"); return }
+        do { try Huellas.una.abrir() } catch { promesa.reject("ERR_HUELLAS", "No se han podido abrir las huellas"); return }
+        guard let v = Huellas.una.mirarHueco(f, caja) else { promesa.resolve(["hay": false, "parecidas": [[String: Any]](), "lineas": [[String: Any]]()]); return }
+        promesa.resolve(Lector.contar(f, v, idioma: idioma))
+      }
+    }
+    Function("soltarFoto") { () -> Void in Hoja.hilo.async { Hoja.foto = nil; Hoja.uri = "" } }
 
     AsyncFunction("conNumero") { (numeros: [String], total: Int) -> [[String: Any]] in Huellas.una.conNumero(numeros, total).map { ["fila": $0.fila, "parecido": $0.parecido] } }
     Function("versionDeHuellas") { () -> String in try? Huellas.una.abrir(); return Huellas.una.version }
@@ -49,7 +62,16 @@ public class LectorModule: Module {
   }
 }
 
+// La foto de la hoja de álbum que se está leyendo.
+enum Hoja { static let hilo = DispatchQueue(label: "es.pokedoc.lector.hoja"); static var foto: CIImage?; static var uri = "" }
+
 enum Lector {
+  static func contar(_ f: CIImage, _ v: Huellas.Vista, idioma: String) -> [String: Any] {
+    let lengua = !idioma.isEmpty ? idioma : lenguaDe(v.parecidas)
+    var lineas: [[String: Any]] = [], retrato = ""
+    for toda in [true, false] { if let h = hoja(f, v.esquinas, toda: toda, girada: v.girada) { if toda { retrato = guardar(h, "foto-\(Int(Date().timeIntervalSince1970 * 1000))") }; lineas += leer(h, idioma: lengua) { toda ? $0 : alturaEnLaCarta($0) } } }
+    return ["lineas": lineas, "parecidas": lista(v.parecidas), "hay": v.hay, "foto": retrato, "esquinas": v.esquinas.flatMap { [Double($0.x / f.extent.width), Double($0.y / f.extent.height)] }]
+  }
   static let idiomas: [String: [String]] = [
     "es": ["es-ES", "en-US"], "en": ["en-US"], "fr": ["fr-FR", "en-US"], "de": ["de-DE", "en-US"],
     "it": ["it-IT", "en-US"], "pt": ["pt-BR", "en-US"], "ja": ["ja-JP", "en-US"],

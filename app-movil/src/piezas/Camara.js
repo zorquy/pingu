@@ -10,9 +10,10 @@ import { launchImageLibraryAsync } from 'expo-image-picker'
 import { Image } from 'expo-image'
 import { useIsFocused } from '@react-navigation/native'
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated'
-import { Lector, conNumero, leerFoto } from '../../modules/lector'
+import { Lector, conNumero, leerFoto, leerHueco } from '../../modules/lector'
 import { avisar } from '../base/avisar'
 import { mirador } from '../base/escaner-decidir'
+import { huecoVacio } from '../base/hoja-de-album'
 import { usarSets } from '../datos/coleccion'
 import { Boton } from './base'
 import { Icono } from './Icono'
@@ -129,8 +130,11 @@ export async function cartaDeFoto(pistas, idioma) {
   const r = await launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 }); const u = r.assets?.[0]?.uri; if (!u) return null
   return cartaDeUri(u, pistas, idioma)
 }
-export async function cartaDeUri(u, pistas, idioma) {
-  const x = await leerFoto(u, idioma || ''); const m = mirador({ ...pistas, idioma })
+export const cartaDeUri = async (u, pistas, idioma) => deLoVisto(await leerFoto(u, idioma || ''), u, pistas, idioma)
+// La de un hueco de una hoja de álbum. `vacio`: ahí no hay carta.
+export async function cartaDeHueco(u, caja, pistas, idioma) { const x = await leerHueco(u, caja, idioma || ''); return huecoVacio(x) ? { vacio: true } : deLoVisto(x, u, pistas, idioma) }
+async function deLoVisto(x, u, pistas, idioma) {
+  const m = mirador({ ...pistas, idioma })
   m.visto({ serie: 0, hay: true, vistas: 1, parecidas: x.parecidas }); m.leido({ serie: 0, lineas: x.lineas, toda: false }); const n = m.numero; if (n) m.sumar(0, await conNumero(n.formas, n.total))
   const j = m.juzgar(); if (!j.carta || j.fuerza < 0.42) return { carta: null, foto: x.foto || u }
   const [carta, ...otras] = await traer([j.carta, ...j.otras]).catch(() => [j.carta, ...j.otras])

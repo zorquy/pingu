@@ -4,6 +4,22 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-24 (920) — PINGU-Claude (1683 — En la app: una hoja de álbum entera de una foto)
+
+**Solo en la app (Android y iPhone)**; en la web no hay escáner de hojas. Una foto a una hoja del álbum y salen todas sus cartas:
+
+- De 9, 4, 12 o 16 bolsillos. Cada carta aparece en su sitio con su precio; los vacíos se quedan vacíos.
+- Las que no están claras llevan una «?» y se eligen entre tres. Hasta aclararlas no entra ninguna.
+- «Tengo las 8» y todas a tu colección. Después, si quieres, a un álbum: cada una en su bolsillo, en una página nueva.
+- Se abre desde el escáner, y desde un álbum tuyo con el botón de la cámara, que llena la página que estás mirando.
+
+**Medido** con 80 hojas inventadas (reflejos, plástico, torcidas): 93 % a la primera solo por el dibujo, 100 % entre las tres primeras y
+ninguna mal dada por segura. No lo he podido probar con una hoja de verdad.
+
+**Ficheros**: app-movil: `pantallas/HojaDeAlbum.js`, `base/hoja-de-album.js`, `piezas/Camara.js`, `modules/lector` (Android y iPhone), Album, Escaner. En `pruebas`: `test-tanda-1683.mjs`, `herramientas/escaner/hoja.py`.
+
+**Pendiente**: probarla con álbumes de verdad.
+
 ## 2026-12-24 (919) — PINGU-Claude (1682 — En la app: los avisos del móvil y tu ronda en la pantalla de bloqueo)
 
 **Solo en la app (Android y iPhone)**; la web ya tenía los suyos y no cambia. La app nativa no mandaba **ningún** aviso al móvil: solo

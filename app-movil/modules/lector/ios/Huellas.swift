@@ -168,6 +168,15 @@ final class Huellas {
 
   // Una foto suelta: la carta puede estar en cualquier sitio y de cualquier tamaño.
   struct Vista { let esquinas: [CGPoint]; let girada: Bool; let parecidas: [Parecida]; let hay: Bool }
+  // La carta de un hueco [x, y, ancho, alto] de 0 a 1. Si lo que encuentra está centrado en otro sitio, es la vecina.
+  func mirarHueco(_ foto: CIImage, _ c: [Double]) -> Vista? {
+    let iw = foto.extent.width, ih = foto.extent.height, gw = c[2] * iw, gh = c[3] * ih, cx = (c[0] + c[2] / 2) * iw, cy = (c[1] + c[3] / 2) * ih
+    let w = gw * Self.alrededor, m = buscarCarta(foto, CGRect(x: cx - w / 2, y: cy - w * 2 / 3, width: w, height: w * 4 / 3)), q = m.esquinas
+    guard m.hay > 0, q.count == 4, abs(q.reduce(0) { $0 + $1.x } / 4 - cx) < gw * 0.45, abs(q.reduce(0) { $0 + $1.y } / 4 - cy) < gh * 0.45 else { return nil }
+    let r = huellaDe(foto, q), g = huellaDe(foto, q, giro: true), pg = parecidas(g), pr = parecidas(r)
+    if (pg.first?.parecido ?? 0) > (pr.first?.parecido ?? 0) { _ = parecidas(g, 1); return Vista(esquinas: q, girada: true, parecidas: pg, hay: true) }
+    return Vista(esquinas: q, girada: false, parecidas: pr, hay: true)
+  }
   func mirarFoto(_ foto: CIImage) -> Vista {
     let iw = foto.extent.width, ih = foto.extent.height
     var mejor: Vista?

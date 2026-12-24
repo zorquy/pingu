@@ -55247,6 +55247,15 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1683 — En la app: una hoja de álbum entera de una foto
+
+- `leerHueco(uri, [x,y,w,h], idioma)` en los dos móviles: busca las esquinas en ese hueco × 1,3, descarta lo que quede centrado a más de
+  0,45 huecos (es la vecina), y da huella, texto y retrato como `leerFoto`. La foto se queda abierta entre huecos; `soltarFoto` la suelta.
+- Bolsillo vacío (`huecoVacio`): menos de 0,56 de parecido; entre 0,56 y 0,68, solo si tampoco se lee nada. En las hojas inventadas, una
+  carta no baja de 0,75 y un vacío no pasa de 0,65.
+- La cámara va a 4:3 y la vista también: el hueco de la pantalla es el de la foto.
+- `ponerHoja`: con la misma rejilla, cada carta en su bolsillo; con otra, seguidas. Nunca pisa una que ya esté.
+
 ## Tanda 1682 — En la app: los avisos del móvil y tu ronda en la pantalla de bloqueo
 
 - **Avisos** (`datos/avisos-movil.js`): `expo-background-task` cada 15 min (WorkManager / BGTaskScheduler). Lee `user_notifications` sin

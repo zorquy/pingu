@@ -14,3 +14,7 @@ export const leerFoto = () => Promise.resolve({ lineas: [], parecidas: [] })
 export const versionDeHuellas = () => ''
 export const ponerHuellas = () => Promise.resolve('')
 export const conNumero = async () => []
+// `__HUECO(caja)` hace de hoja de álbum, y `__HOJA` es la foto.
+export const HAY_HOJAS = finge
+export const leerHueco = async (uri, caja) => { await new Promise((r) => setTimeout(r, 90)); return globalThis.__HUECO(caja) }
+export const soltarFoto = () => {}

@@ -29,21 +29,26 @@ class LectorModule : Module() {
         try {
           val foto = abrir(ctx, uri) ?: return@execute promesa.reject(CodedException("No se ha podido abrir la foto"))
           Huellas.abrir(ctx)
-          val m = Fotos.mirar(foto)
-          val lengua = if (idioma.isNotEmpty()) idioma else if (m.parecidas.firstOrNull()?.fila?.split('\t')?.getOrNull(1) == "JP") "ja" else ""
-          val lector = Lectores.para(lengua); val L = mutableListOf<Map<String, Any>>(); var retrato = ""
-          for (toda in listOf(true, false)) {
-            val h = Lectores.hoja(foto, m.esquinas, toda, m.girada)
-            if (toda) retrato = Lectores.guardar(ctx, h, "foto-${System.currentTimeMillis()}")
-            val t = Tasks.await(lector.process(InputImage.fromBitmap(h, 0)))
-            L += Lectores.lineas(t, h.width, h.height) { if (toda) it else Lectores.alturaEnLaCarta(it) }; h.recycle()
-          }
-          promesa.resolve(mapOf("lineas" to L, "parecidas" to m.parecidas.map { mapOf("fila" to it.fila, "parecido" to it.parecido.toDouble()) }, "hay" to m.hay, "foto" to retrato,
-            "esquinas" to m.esquinas.mapIndexed { i, x -> (x / if (i % 2 == 0) foto.width else foto.height).toDouble() }))
-          foto.recycle()
+          promesa.resolve(leer(ctx, foto, Fotos.mirar(foto), idioma)); foto.recycle()
         } catch (e: Throwable) { promesa.reject(CodedException("No se ha podido leer: ${e.message}", e)) }
       }
     }
+
+    // UNA HOJA DE ÁLBUM (tanda 1683), hueco a hueco: `caja` es [x, y, ancho, alto] de ese hueco, de 0 a 1. La foto se
+    // queda abierta entre uno y otro; la suelta `soltarFoto`.
+    AsyncFunction("leerHueco") { uri: String, caja: List<Double>, idioma: String, promesa: Promise ->
+      val ctx = appContext.reactContext ?: throw Exceptions.ReactContextLost()
+      Lectores.camara.execute {
+        try {
+          if (Fotos.uri != uri) { Fotos.soltar(); Fotos.abierta = abrir(ctx, uri); Fotos.uri = uri }
+          val foto = Fotos.abierta ?: return@execute promesa.reject(CodedException("No se ha podido abrir la foto"))
+          Huellas.abrir(ctx)
+          val m = Fotos.hueco(foto, caja.map { it.toFloat() })
+          promesa.resolve(if (m == null) mapOf("hay" to false, "parecidas" to emptyList<Any>(), "lineas" to emptyList<Any>()) else leer(ctx, foto, m, idioma))
+        } catch (e: Throwable) { promesa.reject(CodedException("No se ha podido leer: ${e.message}", e)) }
+      }
+    }
+    Function("soltarFoto") { Lectores.camara.execute { Fotos.soltar() } }
 
     // Las huellas de cartas nuevas, sin otro APK: la app las baja y aquí se ponen en su sitio.
     AsyncFunction("conNumero") { numeros: List<String>, total: Int -> Huellas.conNumero(numeros, total).map { mapOf("fila" to it.fila, "parecido" to it.parecido) } }
@@ -67,6 +72,20 @@ class LectorModule : Module() {
     }
   }
 
+  // Qué pone la carta, y lo que ya se sabe de su dibujo.
+  private fun leer(ctx: Context, foto: Bitmap, m: Fotos.Vista, idioma: String): Map<String, Any> {
+    val lengua = if (idioma.isNotEmpty()) idioma else if (m.parecidas.firstOrNull()?.fila?.split('\t')?.getOrNull(1) == "JP") "ja" else ""
+    val lector = Lectores.para(lengua); val L = mutableListOf<Map<String, Any>>(); var retrato = ""
+    for (toda in listOf(true, false)) {
+      val h = Lectores.hoja(foto, m.esquinas, toda, m.girada)
+      if (toda) retrato = Lectores.guardar(ctx, h, "foto-${System.currentTimeMillis()}")
+      val t = Tasks.await(lector.process(InputImage.fromBitmap(h, 0)))
+      L += Lectores.lineas(t, h.width, h.height) { if (toda) it else Lectores.alturaEnLaCarta(it) }; h.recycle()
+    }
+    return mapOf("lineas" to L, "parecidas" to m.parecidas.map { mapOf("fila" to it.fila, "parecido" to it.parecido.toDouble()) }, "hay" to m.hay, "foto" to retrato,
+      "esquinas" to m.esquinas.mapIndexed { i, x -> (x / if (i % 2 == 0) foto.width else foto.height).toDouble() })
+  }
+
   private fun abrir(ctx: Context, uri: String): Bitmap? = try {
     val u = Uri.parse(uri)
     val medida = BitmapFactory.Options().apply { inJustDecodeBounds = true }
@@ -83,6 +102,24 @@ class LectorModule : Module() {
 // entera y varios trozos, y manda el que más se parezca a una carta del catálogo.
 object Fotos {
   class Vista(val esquinas: FloatArray, val girada: Boolean, val parecidas: List<Huellas.Parecida>, val hay: Boolean)
+
+  // La de la hoja de álbum: la misma para sus nueve huecos.
+  var abierta: Bitmap? = null
+  var uri = ""
+  fun soltar() { abierta?.recycle(); abierta = null; uri = "" }
+
+  // La carta de un hueco de la hoja, o nada. Si lo que encuentra está centrado en otro sitio, es la vecina.
+  fun hueco(foto: Bitmap, c: List<Float>): Vista? {
+    val gw = c[2] * foto.width; val gh = c[3] * foto.height; val cx = (c[0] + c[2] / 2) * foto.width; val cy = (c[1] + c[3] / 2) * foto.height
+    val w = gw * Huellas.ALREDEDOR; val m = Huellas.buscarCarta(foto, RectF(cx - w / 2, cy - w * 2 / 3, cx + w / 2, cy + w * 2 / 3)); val q = m.esquinas
+    if (m.hay < 0) return null
+    if (kotlin.math.abs((q[0] + q[2] + q[4] + q[6]) / 4 - cx) > gw * 0.45f || kotlin.math.abs((q[1] + q[3] + q[5] + q[7]) / 4 - cy) > gh * 0.45f) return null
+    return listOf(false, true).map { g -> Vista(q, g, Huellas.parecidas(Huellas.huellaDe(foto, q, g)), true) }.let { (a, b) ->
+      val pa = a.parecidas.firstOrNull()?.parecido ?: 0f; val pb = b.parecidas.firstOrNull()?.parecido ?: 0f
+      // La que se queda tiene que ser la última que se ha mirado: con ella puntúa «conNumero».
+      if (pb > pa) b else { Huellas.parecidas(Huellas.huellaDe(foto, q, false), 1); a }
+    }
+  }
 
   fun mirar(foto: Bitmap): Vista {
     val iw = foto.width.toFloat(); val ih = foto.height.toFloat()
