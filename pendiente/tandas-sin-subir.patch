@@ -1,7 +1,7 @@
 From 759aca220a528a20931517a3a3980ec0d73120eb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 09:29:38 +0000
-Subject: [PATCH 1/2] =?UTF-8?q?1682:=20en=20la=20app:=20los=20avisos=20del?=
+Subject: [PATCH 1/3] =?UTF-8?q?1682:=20en=20la=20app:=20los=20avisos=20del?=
  =?UTF-8?q?=20m=C3=B3vil=20y=20tu=20ronda=20en=20la=20pantalla=20de=20bloq?=
  =?UTF-8?q?ueo?=
 MIME-Version: 1.0
@@ -851,7 +851,7 @@ index d7fac2bf..7e066cd3 100644
 From 8abfed2f88cc69c016c543504fcf0cb31c8719bb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 09:39:48 +0000
-Subject: [PATCH 2/2] =?UTF-8?q?1683:=20en=20la=20app:=20una=20hoja=20de=20?=
+Subject: [PATCH 2/3] =?UTF-8?q?1683:=20en=20la=20app:=20una=20hoja=20de=20?=
  =?UTF-8?q?=C3=A1lbum=20entera=20de=20una=20foto?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -1425,6 +1425,368 @@ index a6e6c4ab..cb466b84 100644
    m.visto({ serie: 0, hay: true, vistas: 1, parecidas: x.parecidas }); m.leido({ serie: 0, lineas: x.lineas, toda: false }); const n = m.numero; if (n) m.sumar(0, await conNumero(n.formas, n.total))
    const j = m.juzgar(); if (!j.carta || j.fuerza < 0.42) return { carta: null, foto: x.foto || u }
    const [carta, ...otras] = await traer([j.carta, ...j.otras]).catch(() => [j.carta, ...j.otras])
+-- 
+2.43.0
+
+
+From 571dbb7ef53ab59b7973ebe90e8fbe4a6039e782 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 09:43:18 +0000
+Subject: [PATCH 3/3] =?UTF-8?q?1684:=20en=20la=20app:=20de=20qu=C3=A9=20te?=
+ =?UTF-8?q?=20avisa,=20dos=20pasos=20y=20comparar=20colecciones?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                          | 18 ++++++
+ SCHEMA.md                            |  7 +++
+ app-movil/metro.config.js            |  2 +-
+ app-movil/src/App.js                 |  4 ++
+ app-movil/src/enlaces.js             |  1 +
+ app-movil/src/pantallas/Cuenta.js    |  2 +
+ app-movil/src/pantallas/Persona.js   |  3 +-
+ app-movil/src/pantallas/Seguridad.js | 87 ++++++++++++++++++++++++++++
+ app-movil/src/pantallas/Vistas.js    | 19 ++++--
+ app-movil/src/piezas/Icono.js        |  1 +
+ app-movil/src/puentes/nada.js        |  1 -
+ js/doble-factor.js                   |  5 +-
+ js/mi-coleccion/frente-a-frente.js   | 14 +++++
+ 13 files changed, 156 insertions(+), 8 deletions(-)
+ create mode 100644 app-movil/src/pantallas/Seguridad.js
+ create mode 100644 js/mi-coleccion/frente-a-frente.js
+
+diff --git a/BITACORA.md b/BITACORA.md
+index c604135f..000a89a4 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,24 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-24 (921) — PINGU-Claude (1684 — En la app: de qué te avisa, dos pasos y comparar colecciones)
++
++**En la app (Android y iPhone)**; la web ya lo tenía, salvo comparar colecciones, que le llega en la 1687.
++
++- **De qué te avisamos**: por apartados, en la app y por correo. Son las mismas preferencias que en la web.
++- **Seguridad**: entrar en dos pasos (abre tu app de códigos o copia la clave) y dónde tienes la cuenta abierta, con un botón para cerrarla.
++  Si tienes los dos pasos puestos, la app te pide ahora el código al entrar: hasta hoy no lo pedía.
++- **Su colección y la tuya**: en el perfil de alguien, lo que tiene y te falta, lo que tenéis los dos y lo que solo tienes tú.
++
++**Arreglado**: comentar en una guía desde la app guardaba el comentario pero decía que no se había podido, y a quien escribió la guía no le
++llegaba ningún aviso. Tampoco llegaban los de «Me sirve».
++
++**Carpetas, no**: en la propuesta puse que faltaban, pero la web las pasó a álbumes en la 759. En la app ya están los álbumes.
++
++**Ficheros**: app-movil: `pantallas/Seguridad.js`, Vistas, Persona, Cuenta, enlaces, App, metro.config, puentes/nada; js: `mi-coleccion/frente-a-frente.js`, `doble-factor.js`. En `pruebas`: `test-tanda-1684.mjs`.
++
++**Pendiente**: nada.
++
+ ## 2026-12-24 (920) — PINGU-Claude (1683 — En la app: una hoja de álbum entera de una foto)
+ 
+ **Solo en la app (Android y iPhone)**; en la web no hay escáner de hojas. Una foto a una hoja del álbum y salen todas sus cartas:
+diff --git a/SCHEMA.md b/SCHEMA.md
+index ad94b894..7eda79fb 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55247,6 +55247,13 @@ jugadores con la migración 1438 en el PostgreSQL local.
+ - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
+   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
+ 
++## Tanda 1684 — En la app: de qué te avisa, dos pasos y comparar colecciones
++
++- `PideCodigo` (App.js) mira `estadoMfa` al cambiar de cuenta. Si falta el código y no se escribe, `salir()`, como hace `/auth`.
++- `frenteAFrente(suyas, mias)` compara por carta y catálogo, no por versión ni idioma.
++- `notifications.js` deja de estar entre los puentes de metro: la app usa el de la web entero, con sus preferencias de quien recibe.
++- `nombreDeNavegador`: `okhttp` es «App de Android» y `CFNetwork`/`Darwin`, «App de iPhone».
++
+ ## Tanda 1683 — En la app: una hoja de álbum entera de una foto
+ 
+ - `leerHueco(uri, [x,y,w,h], idioma)` en los dos móviles: busca las esquinas en ese hueco × 1,3, descarta lo que quede centrado a más de
+diff --git a/app-movil/metro.config.js b/app-movil/metro.config.js
+index 66322ade..419838b6 100644
+--- a/app-movil/metro.config.js
++++ b/app-movil/metro.config.js
+@@ -11,7 +11,7 @@ const PUENTES = {
+   [path.join(web, 'supabase.js')]: aqui('base/supabase.js'),
+   [path.join(web, 'app.js')]: aqui('puentes/app.js'),
+   [path.join(web, 'celebrar-momento.js')]: aqui('puentes/celebrar.js'),
+-  ...Object.fromEntries(['toast.js', 'hoja.js', 'error-log.js', 'notifications.js'].map((f) => [path.join(web, f), aqui('puentes/nada.js')])),
++  ...Object.fromEntries(['toast.js', 'hoja.js', 'error-log.js'].map((f) => [path.join(web, f), aqui('puentes/nada.js')])),
+ }
+ // Al mirarla en el ordenador (expo web), lo que solo existe en el móvil.
+ const EN_PC = { 'expo-sqlite/kv-store': aqui('puentes/web/almacen.js'), 'expo-sqlite/localStorage/install': aqui('puentes/web/vacio.js') }
+diff --git a/app-movil/src/App.js b/app-movil/src/App.js
+index 65db1d87..351b0e24 100644
+--- a/app-movil/src/App.js
++++ b/app-movil/src/App.js
+@@ -60,6 +60,7 @@ import Trato, { Proponer } from './pantallas/Trato'
+ import Album from './pantallas/Album'
+ import Escaner from './pantallas/Escaner'
+ import HojaDeAlbum from './pantallas/HojaDeAlbum'
++import { PideCodigo, QueAvisos, Seguridad } from './pantallas/Seguridad'
+ import Tablero from './pantallas/Tablero'
+ import EnPersona from './pantallas/EnPersona'
+ import Historia from './pantallas/Historia'
+@@ -134,6 +135,8 @@ const lasPantallas = (
+     <Pila.Screen name="MisCartas" component={MisCartasCerrada} />
+     <Pila.Screen name="EditarPerfil" component={EditarPerfil} />
+     <Pila.Screen name="Ajustes" component={Ajustes} />
++    <Pila.Screen name="QueAvisos" component={QueAvisos} />
++    <Pila.Screen name="Seguridad" component={Seguridad} />
+     <Pila.Screen name="Trato" component={Trato} />
+     <Pila.Screen name="Proponer" component={Proponer} options={{ animation: 'slide_from_bottom' }} />
+     <Pila.Screen name="Album" component={Album} />
+@@ -206,6 +209,7 @@ function Todo() {
+       <AlEntrar />
+       <AvisosDelMovil ir={irAvisado} />
+       <OfrecerAvisos />
++      <PideCodigo />
+       {!tienda && <HolaBeta />}
+       <Escena />
+       <Avisador />
+diff --git a/app-movil/src/enlaces.js b/app-movil/src/enlaces.js
+index fa2c211a..1359afa7 100644
+--- a/app-movil/src/enlaces.js
++++ b/app-movil/src/enlaces.js
+@@ -45,6 +45,7 @@ export function pantallaDe(url, tienda = esTienda) {
+   if (p[0] === 'rep' && p[1]) return ['Repeticion', { id: p[1] }]
+   if (p[0] === 'repeticiones') return ['Repeticiones']
+   if (p[0] === 'mensajes') return q.get('c') ? ['Conversacion', { id: q.get('c') }] : ['Mensajes']
++  if (p[0] === 'ajustes') return { avisos: ['QueAvisos'], seguridad: ['Seguridad'] }[q.get('ver')] || ['Ajustes']
+   const PARTE = { aprender: ['Aprender', 'guias'], cursos: ['Aprender', 'cursos'], retos: ['Aprender', 'retos'], glosario: ['Aprender', 'glosario'], noticias: ['Inicio', 'noticias'], lanzamientos: ['Inicio', 'proximos'], novedades: ['Inicio', 'novedades'], foro: ['Comunidad', 'foro'], eventos: ['Comunidad', 'eventos'], usuarios: ['Comunidad', 'gente'], creadores: ['Comunidad', 'creadores'], 'mi-coleccion': ['Colección', 'panel'], cartas: ['Colección', 'cartas'], tiendas: ['Colección', 'tiendas'], torneos: ['Jugar', 'torneos'], meta: ['Jugar', 'meta'], mazos: ['Jugar', 'mazos'], 'mis-partidas': ['Jugar', 'partidas'] }[p[0]]
+   return PARTE ? [PARTE[0], { parte: { id: PARTE[1], en: Date.now() } }] : null
+ }
+diff --git a/app-movil/src/pantallas/Cuenta.js b/app-movil/src/pantallas/Cuenta.js
+index c244ce3e..abca1511 100644
+--- a/app-movil/src/pantallas/Cuenta.js
++++ b/app-movil/src/pantallas/Cuenta.js
+@@ -92,6 +92,8 @@ export function Ajustes({ navigation }) {
+     {HAY_CASA && tipo !== 'tienda' && <Fila titulo="Widgets" debajo="En la pantalla de inicio del móvil" onPress={() => setWidgets(true)} izquierda={<Icono nombre="layoutGrid" color="medio" />} derecha={<Icono nombre="chevronRight" tamano={18} color="tenue" />} />}
+     <Fila titulo="¿Algo falla? Cuéntanoslo" onPress={() => setContar(true)} izquierda={<Icono nombre="messageSquare" color="medio" />} derecha={<Icono nombre="chevronRight" tamano={18} color="tenue" />} />
+     <Fila titulo="Avisos del móvil" debajo={avisa === 'si' ? 'Encendidos' : 'Apagados'} onPress={() => (avisa === 'si' ? Linking.openSettings() : encender())} derecha={<Icono nombre="externalLink" tamano={18} color="tenue" />} izquierda={<Icono nombre="bell" color="medio" />} />
++    {sesion && <Fila titulo="De qué te avisamos" debajo="En la app y por correo" onPress={() => navigation.navigate('QueAvisos')} derecha={<Icono nombre="chevronRight" tamano={18} color="tenue" />} izquierda={<Icono nombre="sliders" color="medio" />} />}
++    {sesion && <Fila titulo="Seguridad" debajo="Dos pasos y dónde la tienes abierta" onPress={() => navigation.navigate('Seguridad')} derecha={<Icono nombre="chevronRight" tamano={18} color="tenue" />} izquierda={<Icono nombre="lock" color="medio" />} />}
+     {sesion && <Fila titulo="Cambiar de cuenta" debajo="La tuya, la de tu tienda…" onPress={() => setCual(true)} derecha={<Icono nombre="chevronRight" tamano={18} color="tenue" />} izquierda={<Icono nombre="users" color="medio" />} />}
+     {sesion && <Fila titulo="Tu cuenta" debajo={sesion.user.email} onPress={() => web('/ajustes?ver=cuenta')} derecha={<Icono nombre="externalLink" tamano={18} color="tenue" />} izquierda={<Icono nombre="user" color="medio" />} />}
+     {sesion && <Fila titulo="Borrar mi cuenta" onPress={() => setBorrar(true)} derecha={<Icono nombre="chevronRight" tamano={18} color="tenue" />} izquierda={<Icono nombre="trash" color="medio" />} />}
+diff --git a/app-movil/src/pantallas/Persona.js b/app-movil/src/pantallas/Persona.js
+index 85e2de99..734ed5a3 100644
+--- a/app-movil/src/pantallas/Persona.js
++++ b/app-movil/src/pantallas/Persona.js
+@@ -89,7 +89,7 @@ export const Carita = ({ clave, tamano = 48 }) => <Svg width={tamano} height={ta
+ // ── Colección: si es de fiar, qué da y qué busca, su vitrina y lo último que ha metido ──
+ function DeColeccion({ id, d, nombre }) {
+   const { width } = useWindowDimensions(); const t = usarTema(); const nav = useNavigation()
+-  const [todo, setTodo] = useState(false); const [tratos, setTratos] = useState(false)
++  const yo = usarYo(); const [todo, setTodo] = useState(false); const [tratos, setTratos] = useState(false)
+   const v = useQuery({ queryKey: ['de-coleccion', id], queryFn: async () => { const [s, c, n] = await Promise.all([supabase.from('user_showcase').select('*').eq('user_id', id).order('posicion'), supabase.from('user_collection').select('card_id, market, idioma, created_at').eq('user_id', id).order('created_at', { ascending: false }).limit(18), supabase.from('user_collection').select('card_id', { count: 'exact', head: true }).eq('user_id', id)]); const F = [...(s.data || []), ...(c.data || [])]; const C = F.length ? await cartasPorClaves(F) : new Map(); const de = (L) => L.map((x) => C.get(claveDeCarta(x.card_id, x.market || 'WEST'))).filter(Boolean); return { vitrina: de(s.data || []), ultimas: de(c.data || []), n: n.count || 0 } } })
+   const c = caritaDe(d.rep), color = CARA[c.clave][0], h = Number(d.rep?.hechos) || 0
+   const wv = Math.floor((width - 2 * M - 28 - 20) / 3)
+@@ -98,6 +98,7 @@ function DeColeccion({ id, d, nombre }) {
+     <Tratos abierta={tratos} cerrar={() => setTratos(false)} r={d.rep} id={id} nombre={nombre} />
+     <Cifras datos={[[v.data?.n ?? 0, 'cartas', 'cards'], [d.da || 0, 'da', 'gift', '#34b67f'], [d.busca || 0, 'busca', 'heart', '#f16da4']]} />
+     {v.data?.vitrina.length > 0 && <View style={{ marginHorizontal: M, borderRadius: 24, padding: 14, gap: 12, overflow: 'hidden' }}><LinearGradient colors={['#2a3f52', '#14202c']} style={{ position: 'absolute', inset: 0 }} /><View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Icono nombre="sparkles" tamano={18} color="#e4b44a" /><Texto tipo="fuerte" color="#fff">La vitrina</Texto></View><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}><Vecinas L={v.data.vitrina}>{v.data.vitrina.slice(0, 6).map((x, i) => <View key={i} style={{ borderRadius: 10, boxShadow: '0 8px 16px rgba(0,0,0,.45)' }}><CartaConPrecio carta={x} ancho={wv} /></View>)}</Vecinas></View></View>}
++    {yo && yo !== id && v.data?.n > 0 && <Boton suave icono="layers" texto="Su colección y la tuya" onPress={() => nav.navigate('SuColeccion', { id, nombre })} estilo={{ marginHorizontal: M }} />}
+     <DeCambios id={id} todo={todo} abrir={() => setTodo(true)} />
+     {v.data?.ultimas.length > 0 && <View><Tramo titulo="Lo último que ha metido" onPress={() => nav.navigate('SuColeccion', { id, nombre })} estilo={{ marginTop: 4 }} /><Vecinas L={v.data.ultimas}><Deslizable contentContainerStyle={{ gap: 10, paddingHorizontal: M }}>{v.data.ultimas.map((x, i) => <CartaConPrecio key={i} carta={x} ancho={92} />)}</Deslizable></Vecinas></View>}
+   </View>
+diff --git a/app-movil/src/pantallas/Seguridad.js b/app-movil/src/pantallas/Seguridad.js
+new file mode 100644
+index 00000000..0fe4b148
+--- /dev/null
++++ b/app-movil/src/pantallas/Seguridad.js
+@@ -0,0 +1,87 @@
++// Ajustes que la web tenía y la app no (tanda 1684): elegir de qué te avisa, los dos pasos y dónde tienes la cuenta abierta.
++import { useEffect, useLayoutEffect, useState } from 'react'
++import { Linking, ScrollView, Switch, TextInput, View } from 'react-native'
++import * as Portapapeles from 'expo-clipboard'
++import { useQuery } from '@tanstack/react-query'
++import { LETRA, M, usarTema } from '../base/tema'
++import { salir, usarSesion, usarYo } from '../base/sesion'
++import { supabase } from '../base/supabase'
++import { lanzar } from '../base/datos'
++import { avisar } from '../base/avisar'
++import { Hoja } from '../piezas/Hoja'
++import { Icono } from '../piezas/Icono'
++import { Texto } from '../piezas/Texto'
++import { Toque, vibrar } from '../piezas/Toque'
++import { Boton, Fallo, Ficha, Fila, Siluetas, Tramo } from '../piezas/base'
++import { EMAIL_TYPES, EMAIL_TYPES_EQUIPO, NOTIFICATION_TYPES } from '../../../js/notifications.js'
++import { conGrupo, estadoDeSeccion, estaActivo, seccionesDeAvisos, tiposEn } from '../../../js/avisos-prefs.js'
++import { empezarAlta, estadoMfa, faltaCodigo, limpiarCodigo, nombreDeNavegador, quitar, textoDeError, verificar } from '../../../js/doble-factor.js'
++import { haceCuanto } from '../../../js/foro-comun.js'
++
++const VERDE = '#0b8a60'
++const Mando = ({ puesto, poner, nombre }) => { const t = usarTema(); return <Switch accessibilityLabel={nombre} value={puesto} onValueChange={poner} trackColor={{ true: VERDE, false: t.cajaAlta }} thumbColor="#fff" /> }
++
++// ── De qué te avisa ──
++const ICONO = { mensajes: ['mail', '#f16da4'], foro: ['messageSquare', '#f16da4'], guias: ['bookOpen', '#34b67f'], gente: ['users', '#7cbae4'], torneos: ['trophy', '#9d7bf5'], cambios: ['arrowLeftRight', '#e4b44a'], pokedoc: ['sparkles', '#7cbae4'], otros: ['bell', '#8394a0'] }
++const CANALES = [['avisos', 'En la app', 'bell', 'notification_prefs_disabled'], ['correo', 'Por correo', 'mail', 'notification_email_disabled']]
++export function QueAvisos({ navigation }) {
++  const { perfil, releer } = usarSesion(), yo = usarYo(), t = usarTema(), [canal, setCanal] = useState('avisos'), [abierta, setAbierta] = useState(null), [local, setLocal] = useState({})
++  useLayoutEffect(() => navigation.setOptions({ title: 'De qué te avisamos' }), [])
++  if (!perfil) return <Siluetas n={6} />
++  const T = { avisos: NOTIFICATION_TYPES, correo: { ...EMAIL_TYPES, ...(perfil.is_admin ? EMAIL_TYPES_EQUIPO : {}) } }, col = CANALES.find((c) => c[0] === canal)[3], no = local[col] || perfil[col] || []
++  // Cambia ya, se guarda después y vuelve si la base dice que no.
++  const poner = async (tipos, si) => { vibrar('toque'); const nuevo = conGrupo(no, { tipos }, si); setLocal((x) => ({ ...x, [col]: nuevo })); const { error } = await supabase.from('user_profiles').update({ [col]: nuevo }).eq('id', yo); if (error) { setLocal((x) => ({ ...x, [col]: no })); vibrar('mal'); avisar('No se ha podido guardar', 'error') } else releer() }
++  return <ScrollView contentContainerStyle={{ paddingBottom: 60 }}>
++    <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: M, paddingVertical: 12 }}>{CANALES.map(([k, x, i]) => <Ficha key={k} texto={x} icono={i} puesta={canal === k} onPress={() => setCanal(k)} />)}</View>
++    {seccionesDeAvisos({ [canal]: T[canal] }).map((s) => {
++      const filas = s.filas.filter((f) => tiposEn(f, T[canal]).length), e = estadoDeSeccion(s, T[canal], no), todos = filas.flatMap((f) => tiposEn(f, T[canal])), [i, c] = ICONO[s.id] || ICONO.otros, si = abierta === s.id, n = filas.filter((f) => estaActivo({ tipos: tiposEn(f, T[canal]) }, no)).length
++      return <View key={s.id} style={{ marginHorizontal: M, marginBottom: 10, borderRadius: 24, backgroundColor: t.caja, overflow: 'hidden' }}>
++        <View style={{ flexDirection: 'row', alignItems: 'center', paddingRight: 14 }}><Toque onPress={() => setAbierta(si ? null : s.id)} accessibilityState={{ expanded: si }} accessibilityLabel={`${s.titulo}, ${n} de ${filas.length}`} estilo={{ flex: 1, minHeight: 72, flexDirection: 'row', alignItems: 'center', gap: 14, paddingLeft: 16 }}><Icono nombre={i} tamano={26} color={c} /><View style={{ flex: 1 }}><Texto tipo="fuerte">{s.titulo}</Texto>{filas.length > 1 && <Texto tipo="chico" color="medio">{n === filas.length ? 'Todos' : n ? `${n} de ${filas.length}` : 'Ninguno'}</Texto>}</View>{filas.length > 1 && <Icono nombre={si ? 'chevronUp' : 'chevronDown'} tamano={18} color="medio" />}</Toque><Mando nombre={s.titulo} puesto={e !== 'no'} poner={(v) => poner(todos, v)} /></View>
++        {si && filas.length > 1 && filas.map((f) => <View key={f.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 60, paddingLeft: 56, paddingRight: 14, paddingVertical: 8 }}><Texto tipo="chico" estilo={{ flex: 1 }}>{f.titulo}</Texto><Mando nombre={f.titulo} puesto={estaActivo({ tipos: tiposEn(f, T[canal]) }, no)} poner={(v) => poner(tiposEn(f, T[canal]), v)} /></View>)}
++      </View>
++    })}
++    <Texto tipo="nota" color="tenue" centro estilo={{ marginTop: 8 }}>Vale también para la web</Texto>
++  </ScrollView>
++}
++
++// ── Los dos pasos ──
++export function CampoDeCodigo({ alCompletar, error, va }) {
++  const t = usarTema(), [c, setC] = useState('')
++  return <View style={{ gap: 8 }}><TextInput value={c} onChangeText={(x) => { const y = limpiarCodigo(x); setC(y); if (y.length === 6 && y !== c) alCompletar(y) }} editable={!va} autoFocus keyboardType="number-pad" autoComplete="one-time-code" textContentType="oneTimeCode" maxLength={7} placeholder="000000" placeholderTextColor={t.tenue} accessibilityLabel="Código de 6 cifras"
++    style={{ height: 68, borderRadius: 20, textAlign: 'center', fontSize: 30, letterSpacing: 8, fontFamily: LETRA.titulo, color: t.texto, backgroundColor: t.cajaAlta, borderWidth: 2, borderColor: error ? '#e5484d' : 'transparent' }} />{!!error && <Texto tipo="chico" color="#e5484d" centro>{error}</Texto>}</View>
++}
++export function Seguridad({ navigation }) {
++  const yo = usarYo(), t = usarTema(), [hoja, setHoja] = useState(null), [alta, setAlta] = useState(null), [error, setError] = useState(''), [va, setVa] = useState(false)
++  useLayoutEffect(() => navigation.setOptions({ title: 'Seguridad' }), [])
++  const m = useQuery({ queryKey: ['dos-pasos', yo], enabled: Boolean(yo), meta: { guardar: false }, queryFn: () => estadoMfa(supabase) })
++  const s = useQuery({ queryKey: ['mis-sesiones', yo], enabled: Boolean(yo), meta: { guardar: false }, queryFn: async () => lanzar(await supabase.rpc('mis_sesiones')) })
++  const f = m.data?.factores?.[0], otras = (s.data || []).filter((x) => !x.esta)
++  const activar = async () => { setVa(true); setError(''); const a = await empezarAlta(supabase); setVa(false); if (a.error) return avisar('No se ha podido empezar. Prueba otra vez', 'error'); setAlta(a); setHoja('alta') }
++  const dejar = async () => { const a = alta; setHoja(null); setAlta(null); if (a) await quitar(supabase, a.factorId) }
++  const confirmar = async (c) => { setVa(true); const e = await verificar(supabase, hoja === 'alta' ? alta.factorId : f.id, c); setVa(false); if (e) { vibrar('mal'); return setError(textoDeError(e)) } vibrar('bien'); setError('')
++    if (hoja === 'quitar') { const x = await quitar(supabase, f.id); avisar(x ? 'No se ha podido quitar' : 'Dos pasos, quitados', x ? 'error' : 'bien') } else avisar('Listo: te pediremos el código al entrar', 'bien')
++    setHoja(null); setAlta(null); m.refetch() }
++  const quitarlo = async () => { setError(''); if (m.data.actual !== 'aal2') return setHoja('quitar'); setVa(true); const x = await quitar(supabase, f.id); setVa(false); avisar(x ? 'No se ha podido quitar' : 'Dos pasos, quitados', x ? 'error' : 'bien'); m.refetch() }
++  const cerrar = async (x) => { vibrar('golpe'); const r = await supabase.rpc('cerrar_sesion', { p_id: x.id }); avisar(r.error || !r.data ? 'No se ha podido cerrar' : 'Cerrada. En una hora deja de funcionar del todo', r.error || !r.data ? 'error' : 'bien'); s.refetch() }
++  const cerrarOtras = async () => { vibrar('golpe'); const { error: e } = await supabase.auth.signOut({ scope: 'others' }); avisar(e ? 'No se han podido cerrar' : 'Solo queda abierta esta', e ? 'error' : 'bien'); s.refetch() }
++  return <ScrollView contentContainerStyle={{ paddingBottom: 60, paddingTop: 10 }}>
++    <View style={{ marginHorizontal: M, padding: 20, borderRadius: 28, gap: 14, alignItems: 'center', backgroundColor: f ? `${VERDE}2b` : t.caja }}><Icono nombre="shield" tamano={52} color={f ? '#34d399' : 'medio'} /><Texto tipo="titulo" centro>{f ? 'Dos pasos, puestos' : 'Entrar en dos pasos'}</Texto><Texto color="medio" centro>{f ? 'Al entrar te pedimos el código de tu app.' : 'Aunque alguien sepa tu contraseña, sin tu móvil no entra.'}</Texto>
++      {m.data && <Boton ancho suave={Boolean(f)} texto={f ? 'Quitarlos' : va ? 'Un momento…' : 'Activar'} desactivado={va} onPress={f ? quitarlo : activar} />}</View>
++    <Tramo titulo="Dónde la tienes abierta" />
++    {s.isPending ? <Siluetas n={2} /> : s.isError ? <Fallo reintentar={s.refetch} /> : s.data.map((x) => <Fila key={x.id} titulo={nombreDeNavegador(x.navegador)} debajo={x.esta ? 'Este móvil, ahora' : haceCuanto(x.ultima)} izquierda={<Icono nombre={/App|iPhone|Android/.test(nombreDeNavegador(x.navegador)) ? 'smartphone' : 'monitor'} color={x.esta ? '#34d399' : 'medio'} />} derecha={x.esta ? <Icono nombre="check" color="bien" /> : <Toque vibra="toque" onPress={() => cerrar(x)} accessibilityLabel={`Cerrar ${nombreDeNavegador(x.navegador)}`} estilo={{ height: 44, paddingHorizontal: 16, borderRadius: 22, justifyContent: 'center', backgroundColor: t.caja }}><Texto tipo="chico" estilo={{ fontFamily: LETRA.fuerte }}>Cerrar</Texto></Toque>} />)}
++    {otras.length > 1 && <Boton suave texto="Cerrar todas menos esta" onPress={cerrarOtras} estilo={{ margin: M }} />}
++    <Hoja abierta={hoja === 'alta'} alCerrar={dejar} titulo="Tu app de códigos">{alta && <View style={{ paddingHorizontal: M, gap: 14 }}>
++      {!!alta.enlace && <Boton icono="externalLink" texto="Abrirla y añadir PokeDoc" onPress={() => Linking.openURL(alta.enlace).catch(() => avisar('No tienes ninguna. Instala Google Authenticator o Authy', 'error'))} />}
++      <Toque vibra="bien" onPress={() => { Portapapeles.setStringAsync(alta.secreto); avisar('Clave copiada', 'bien') }} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 20, backgroundColor: t.caja }}><View style={{ flex: 1 }}><Texto tipo="nota" color="medio">O pega esta clave en ella</Texto><Texto tipo="fuerte" numberOfLines={2}>{alta.secreto.replace(/(.{4})/g, '$1 ').trim()}</Texto></View><Icono nombre="copy" tamano={22} color="medio" /></Toque>
++      <Texto tipo="fuerte" centro estilo={{ marginTop: 6 }}>Y escribe el código que te da</Texto><CampoDeCodigo alCompletar={confirmar} error={error} va={va} /></View>}</Hoja>
++    <Hoja abierta={hoja === 'quitar'} alCerrar={() => setHoja(null)} titulo="Tu código, para quitarlos"><View style={{ paddingHorizontal: M }}>{hoja === 'quitar' && <CampoDeCodigo alCompletar={confirmar} error={error} va={va} />}</View></Hoja>
++  </ScrollView>
++}
++// Al entrar en una cuenta con dos pasos, el código. Sin él no se queda abierta, como en la web.
++export function PideCodigo() {
++  const yo = usarYo(), [f, setF] = useState(null), [error, setError] = useState(''), [va, setVa] = useState(false)
++  useEffect(() => { let v = true; setF(null); setError(''); if (yo) estadoMfa(supabase).then((e) => { if (v && faltaCodigo(e)) setF(e.factores[0].id) }); return () => { v = false } }, [yo])
++  const fuera = async () => { setF(null); await salir(); avisar('Sin el código no se puede entrar', 'error') }
++  const mirar = async (c) => { setVa(true); const e = await verificar(supabase, f, c); setVa(false); if (e) { vibrar('mal'); return setError(textoDeError(e)) } vibrar('bien'); setF(null) }
++  return <Hoja abierta={Boolean(f)} alCerrar={fuera} titulo="Escribe tu código"><View style={{ paddingHorizontal: M, gap: 16 }}><Texto color="medio">El de tu app de códigos, para PokeDoc.</Texto>{f && <CampoDeCodigo alCompletar={mirar} error={error} va={va} />}<Boton suave texto="Salir de la cuenta" onPress={fuera} /></View></Hoja>
++}
+diff --git a/app-movil/src/pantallas/Vistas.js b/app-movil/src/pantallas/Vistas.js
+index 9853b41d..ee04a490 100644
+--- a/app-movil/src/pantallas/Vistas.js
++++ b/app-movil/src/pantallas/Vistas.js
+@@ -33,6 +33,7 @@ import { Vecinas } from '../piezas/abrir'
+ import { nombreSet, usarAnadir, usarCuantas, usarDeseos, usarLineas, usarMejores, usarSets, usarValor, valorDeCopia } from '../datos/coleccion'
+ import { precioRealDe } from '../datos/precio'
+ import * as D from '../../../js/mi-coleccion/datos.js'
++import { frenteAFrente } from '../../../js/mi-coleccion/frente-a-frente.js'
+ import { movidasDe } from '../../../js/mi-coleccion/movidas.js'
+ import { balanceDeCompra } from '../../../js/mi-coleccion/balance.js'
+ import { entraEnColores } from '../../../js/mi-coleccion/color-de-carta.js'
+@@ -220,9 +221,19 @@ export function AjustesColeccion({ navigation }) {
+ // ── Un producto sellado ──
+ 
+ // ── La colección de otra persona, si la deja ver ──
++// La colección de otra persona, y frente a la tuya (1684): lo que tiene y te falta, lo que tenéis los dos y lo que solo tú.
+ export function SuColeccion({ route, navigation }) {
+-  const { id, nombre } = route.params; const { width } = useWindowDimensions(); const w = anchoDe(width, 3); titulo(navigation, nombre); const [orden, setOrden] = useState('nuevas')
+-  const q = useQuery({ queryKey: ['su-coleccion', id], queryFn: async () => { const F = lanzar(await supabase.from('user_collection').select('card_id, market, idioma, variante, gradeo, cantidad, created_at').eq('user_id', id).order('created_at', { ascending: false }).limit(1000)); const [C, P] = await Promise.all([F.length ? D.cartasPorClaves(F) : new Map(), F.length ? D.preciosGuardados([...new Set(F.map((l) => l.card_id))]) : new Map()]); return F.map((l) => ({ l, carta: C.get(D.claveDeLineaEnMercado(l)), v: valorDeCopia({ ...l, cantidad: 1 }, P) || 0 })).filter((x) => x.carta) } })
+-  const L = useMemo(() => (orden === 'caras' ? [...(q.data || [])].sort((a, b) => b.v - a.v) : q.data || []), [q.data, orden])
+-  return <Seccion value="Colección"><Vecinas L={L.map((x) => x.carta)}><FlashList data={L} numColumns={3} keyExtractor={(x, i) => String(i)} contentContainerStyle={{ paddingLeft: M, paddingRight: M - 10, paddingBottom: 50 }} ListHeaderComponent={L.length ? <View style={{ flexDirection: 'row', gap: 8, paddingBottom: 14 }}><Ficha texto="Lo último" icono="clock" puesta={orden === 'nuevas'} onPress={() => setOrden('nuevas')} /><Ficha texto="Lo que más vale" icono="trendingUp" puesta={orden === 'caras'} onPress={() => setOrden('caras')} /></View> : null} ListEmptyComponent={q.isError ? <Fallo reintentar={q.refetch} /> : q.isPending ? <Siluetas n={5} alto={140} /> : <Vacio icono="lock" titulo="No la enseña" texto="Su colección es privada o está vacía." />} renderItem={({ item: x }) => <View style={{ paddingRight: 10, paddingBottom: 14 }}><CartaConPrecio carta={x.carta} ancho={w} precio={x.v} n={x.l.cantidad > 1 ? x.l.cantidad : 0} /></View>} /></Vecinas></Seccion>
++  const { id, nombre } = route.params; const { width } = useWindowDimensions(); const w = anchoDe(width, 3); titulo(navigation, nombre); const [orden, setOrden] = useState('nuevas'); const [ver, setVer] = useState(route.params.ver || 'todas')
++  const yo = usarYo(); const mias = usarLineas(), comparo = Boolean(yo && yo !== id && mias.data?.length)
++  const s = useQuery({ queryKey: ['su-coleccion', id], queryFn: () => D.lineasDeTodo(id) })
++  const F = useMemo(() => (comparo && s.data ? frenteAFrente(s.data, mias.data) : null), [comparo, s.data, mias.data])
++  const lineas = !F || ver === 'todas' ? s.data : F[ver]
++  const q = useQuery({ queryKey: ['su-coleccion-cartas', id, ver, lineas?.length], enabled: Boolean(lineas?.length), placeholderData: (z) => z, queryFn: async () => { const [C, P] = await Promise.all([D.cartasPorClaves(lineas), D.preciosGuardados([...new Set(lineas.map((l) => l.card_id))])]); return lineas.map((l) => ({ l, carta: C.get(D.claveDeLineaEnMercado(l)), v: valorDeCopia({ ...l, cantidad: 1 }, P) || 0 })).filter((x) => x.carta) } })
++  const L = useMemo(() => (!lineas?.length ? [] : orden === 'caras' ? [...(q.data || [])].sort((a, b) => b.v - a.v) : q.data || []), [q.data, orden, lineas?.length])
++  const Q = [['todas', 'Todas', s.data?.length], ['faltan', 'Te faltan', F?.faltan.length, 'heart', '#f16da4'], ['dos', 'Las dos', F?.dos.length, 'checkCircle', '#34b67f'], ['solo', 'Solo tú', F?.solo.length, 'star', '#e4b44a']]
++  const t = usarTema()
++  return <Seccion value="Colección"><Vecinas L={L.map((x) => x.carta)}><FlashList data={L} numColumns={3} keyExtractor={(x, i) => String(x.l.id || i)} contentContainerStyle={{ paddingLeft: M, paddingRight: M - 10, paddingBottom: 50 }} ListHeaderComponent={s.data?.length ? <View style={{ gap: 12, paddingBottom: 14 }}>
++    {F && <View style={{ flexDirection: 'row', gap: 8, paddingRight: 10 }}>{Q.slice(1).map(([k, x, n, i, c]) => <Toque key={k} vibra="toque" accessibilityState={{ selected: ver === k }} accessibilityLabel={`${x}: ${n}`} onPress={() => setVer(ver === k ? 'todas' : k)} estilo={{ flex: 1, height: 104, borderRadius: 22, alignItems: 'center', justifyContent: 'center', gap: 5, backgroundColor: ver === k ? `${c}38` : t.caja, borderWidth: 2, borderColor: ver === k ? c : 'transparent' }}><Icono nombre={i} tamano={22} color={c} /><Texto tipo="grande">{num(n)}</Texto><Texto tipo="nota" color="medio">{x}</Texto></Toque>)}</View>}
++    <View style={{ flexDirection: 'row', gap: 8 }}><Ficha texto="Lo último" icono="clock" puesta={orden === 'nuevas'} onPress={() => setOrden('nuevas')} /><Ficha texto="Lo que más vale" icono="trendingUp" puesta={orden === 'caras'} onPress={() => setOrden('caras')} /></View></View> : null}
++    ListEmptyComponent={s.isError || q.isError ? <Fallo reintentar={() => { s.refetch(); q.refetch() }} /> : s.isPending || (lineas?.length && q.isPending) ? <Siluetas n={5} alto={140} /> : ver === 'todas' ? <Vacio icono="lock" titulo="No la enseña" texto="Su colección es privada o está vacía." /> : <Vacio icono="cards" titulo={{ faltan: 'No te falta ninguna de las suyas', dos: 'Aún no coincidís en ninguna', solo: 'Tiene todas las tuyas' }[ver]} />} renderItem={({ item: x }) => <View style={{ paddingRight: 10, paddingBottom: 14 }}><CartaConPrecio carta={x.carta} ancho={w} precio={x.v} n={x.l.cantidad > 1 ? x.l.cantidad : 0} /></View>} /></Vecinas></Seccion>
+ }
+diff --git a/app-movil/src/piezas/Icono.js b/app-movil/src/piezas/Icono.js
+index 38959f91..83dd92e0 100644
+--- a/app-movil/src/piezas/Icono.js
++++ b/app-movil/src/piezas/Icono.js
+@@ -9,6 +9,7 @@ const S = (d) => (n) => `<svg xmlns="http://www.w3.org/2000/svg" width="${n}" he
+ const PROPIOS = {
+   arrowLeft: S('<path d="M19 12H5M12 19l-7-7 7-7"/>'), book: S('<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>'), cruce: S('<path d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M9.5 6.5L13 3h8v8l-3.5 3.5"/>'),
+   sinRed: S('<path d="M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 5.2-2.8M19 13a10 10 0 0 0-3.2-2.2M2 9a15 15 0 0 1 4.2-2.7M22 9a15 15 0 0 0-11.3-4M12 20h.01"/>'), unlock: S('<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>'), dado: S('<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01" stroke-width="3"/>'),
++  monitor: S('<rect x="2.5" y="3.5" width="19" height="13" rx="2"/><path d="M8 20.5h8M12 16.5v4"/>'), chevronUp: S('<path d="M6 15l6-6 6 6"/>'),
+   fijar: S('<path d="M12 17v5"/><path d="M9 10.8V4h6v6.8l3 3.2v2H6v-2z"/>'),
+   starLlena: S('<path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.2L5.8 21 7 14.2l-5-4.9 6.9-1z" fill="currentColor"/>'),
+   heartLleno: S('<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21.2l8.8-8.8a5.5 5.5 0 0 0 0-7.8z" fill="currentColor"/>'),
+diff --git a/app-movil/src/puentes/nada.js b/app-movil/src/puentes/nada.js
+index fabf2182..24a54b7b 100644
+--- a/app-movil/src/puentes/nada.js
++++ b/app-movil/src/puentes/nada.js
+@@ -5,5 +5,4 @@ export const showToast = (texto, tipo) => avisar(texto, tipo)
+ export const hojaInyectada = async () => {}
+ export const logError = () => {}
+ export const logClientError = () => {}
+-export const createNotification = async (fila) => { const { supabase } = await import('../base/supabase'); await supabase.from('user_notifications').insert(fila) }
+ export default {}
+diff --git a/js/doble-factor.js b/js/doble-factor.js
+index 0e7ac5be..1ea349d4 100644
+--- a/js/doble-factor.js
++++ b/js/doble-factor.js
+@@ -44,7 +44,7 @@ export async function empezarAlta(supabase) {
+   }
+   const { data, error } = await supabase.auth.mfa.enroll({ factorType: 'totp', friendlyName: `PokeDoc ${new Date().toISOString().slice(0, 10)}` })
+   if (error) return { error }
+-  return { factorId: data.id, qr: data.totp?.qr_code || '', secreto: data.totp?.secret || '' }
++  return { factorId: data.id, qr: data.totp?.qr_code || '', secreto: data.totp?.secret || '', enlace: data.totp?.uri || '' }
+ }
+ 
+ export async function quitar(supabase, factorId) {
+@@ -136,6 +136,9 @@ export async function asegurarCodigo(supabase, opciones = {}) {
+ export function nombreDeNavegador(ua) {
+   const t = String(ua || '')
+   if (!t) return 'Un navegador'
++  // La app (1684) no es un navegador: se presenta con el nombre de lo que usa cada sistema para salir a la red.
++  if (/okhttp/i.test(t)) return 'App de Android'
++  if (/CFNetwork|Darwin/.test(t)) return 'App de iPhone'
+   const sistema = /iPhone/.test(t) ? 'iPhone' : /iPad/.test(t) ? 'iPad' : /Android/.test(t) ? 'Android' : /Windows/.test(t) ? 'Windows' : /Mac OS X|Macintosh/.test(t) ? 'Mac' : /Linux/.test(t) ? 'Linux' : ''
+   const nav = /Edg\//.test(t) ? 'Edge' : /OPR\/|Opera/.test(t) ? 'Opera' : /Firefox\//.test(t) ? 'Firefox' : /CriOS|Chrome\//.test(t) ? 'Chrome' : /Safari\//.test(t) ? 'Safari' : ''
+   return [sistema, nav].filter(Boolean).join(' · ') || 'Un navegador'
+diff --git a/js/mi-coleccion/frente-a-frente.js b/js/mi-coleccion/frente-a-frente.js
+new file mode 100644
+index 00000000..ce86971b
+--- /dev/null
++++ b/js/mi-coleccion/frente-a-frente.js
+@@ -0,0 +1,14 @@
++// TU COLECCIÓN Y LA DE OTRA PERSONA (tanda 1684): lo que tiene y te falta, lo que tenéis los dos y lo que solo tienes tú. Se
++// compara la carta, no la versión ni el idioma: «la tengo, pero en inglés» sigue siendo tenerla.
++import { claveDeLineaEnMercado } from './datos.js'
++
++// { faltan, dos, solo }: listas de líneas, una por carta; en `faltan` y `dos`, las suyas.
++export function frenteAFrente(suyas, mias) {
++  const unaPorCarta = (L) => { const m = new Map(); for (const l of L || []) { const k = claveDeLineaEnMercado(l); if (!m.has(k)) m.set(k, l) } return m }
++  const S = unaPorCarta(suyas), M = unaPorCarta(mias)
++  return {
++    faltan: [...S].filter(([k]) => !M.has(k)).map(([, l]) => l),
++    dos: [...S].filter(([k]) => M.has(k)).map(([, l]) => l),
++    solo: [...M].filter(([k]) => !S.has(k)).map(([, l]) => l),
++  }
++}
 -- 
 2.43.0
 
