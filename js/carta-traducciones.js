@@ -29,7 +29,9 @@ const traducir = (tabla, valor) => {
   return tabla[valor] || String(valor)
 }
 
-export const tipoEs = (v) => traducir(TIPOS_ES, v)
+// Hay cartas con el tipo ya en español y en otro género: salían «Metal» y «Metálica» como dos filtros (1688).
+const TIPO_IGUAL = { Metálica: 'Metal', Metálico: 'Metal', Acero: 'Metal', Oscura: 'Oscuro', Oscuridad: 'Oscuro', Incoloro: 'Incolora', Psíquica: 'Psíquico', Eléctrico: 'Rayo' }
+export const tipoEs = (v) => traducir(TIPOS_ES, TIPO_IGUAL[v] || v)
 export const faseEs = (v) => traducir(FASES_ES, v)
 export const categoriaEs = (v) => traducir(CATEGORIAS_ES, v)
 export const entrenadorEs = (v) => traducir(ENTRENADORES_ES, v)

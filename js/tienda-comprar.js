@@ -47,7 +47,7 @@ import { escapeHtml } from './html.js'
 import { showToast } from './toast.js'
 import { hojaInyectada } from './hoja.js'
 import { IDIOMAS, ESTADOS, euros, valorDe, valorGradeado, precioDeFila, idiomasParaAnadirEn, versionesDelIdioma } from './cardmarket.js'
-import { banderaHtml } from './precio-vista.js'
+import { banderaHtml, lengua } from './precio-vista.js'
 import { CASAS_A_ELEGIR, chapaDeGradeoHtml } from './gradeo-elegir.js'
 import { chapaDeEstadoHtml } from './estado-chapa.js'
 import { notasDeCasa } from './mi-coleccion/gradeo.js'
@@ -679,8 +679,8 @@ function meterActual() {
 
 // ── 3. Terminar ──
 function chapasHtml(l) {
-  if (l.producto) return `${chapaDe('sellado')}<span class="tdm-idi">${escapeHtml(String(l.idioma || '').toUpperCase())}</span>`
-  return `${chapaDe(l.que)}<span class="tdm-idi">${banderaHtml(l.idioma)}${escapeHtml(l.idioma.toUpperCase())}</span>${l.gradeo ? chapaDeGradeoHtml(l.gradeo) : chapaDeEstadoHtml(l.estado)}${l.variante && l.variante !== 'normal' ? `<span>${escapeHtml(nombreDeVariante(l.variante))}</span>` : ''}`
+  if (l.producto) return `${chapaDe('sellado')}${lengua(l.idioma)}`
+  return `${chapaDe(l.que)}${lengua(l.idioma)}${l.gradeo ? chapaDeGradeoHtml(l.gradeo) : chapaDeEstadoHtml(l.estado)}${l.variante && l.variante !== 'normal' ? `<span>${escapeHtml(nombreDeVariante(l.variante))}</span>` : ''}`
 }
 
 // La línea de un lote en una compra o un cambio (1277): lo que vale en total,

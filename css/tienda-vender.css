@@ -101,6 +101,8 @@ html:has(.tdv[open]) { overflow: hidden; }
 .tdv-resultado:hover,
 .tdv-resultado:focus-visible { background: var(--ice); }
 .tdv-resultado span { display: grid; min-width: 0; }
+.tdv-resultado :is(.chapa-gradeo, .tdm-idi) { display: inline-flex; }
+.tdv-resultado .sr-only { display: block; }
 .tdv-resultado small,
 .tdv-linea small { color: var(--text-mid); font-size: var(--t-xs); }
 .tdv-res-der { text-align: right; flex: none; }

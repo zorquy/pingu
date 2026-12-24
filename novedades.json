@@ -35,6 +35,13 @@
   "entradas": [
     {
       "fecha": "2026-12-24",
+      "tipo": "arreglo",
+      "titulo": "Metal y Oscuro, sin repetir en los filtros",
+      "texto": "En Mi colección, «Metal» y «Metálica» salían como dos tipos distintos. Ahora son uno, y lo mismo «Oscuro» y «Oscura».",
+      "enlace": "/mi-coleccion?ver=cartas"
+    },
+    {
+      "fecha": "2026-12-24",
       "tipo": "nuevo",
       "titulo": "La carta se abre al lado, en el ordenador",
       "texto": "En una pantalla grande, tocas una carta y su ficha sale a la derecha sin tapar las demás. Con las flechas pasas a la siguiente.",

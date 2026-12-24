@@ -4,6 +4,16 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-24 (926) — PINGU-Claude (1689 — Banderas en el mostrador y tipos de energía sin repetir)
+
+**En la web**: el mostrador de las tiendas (ordenador y móvil) y los filtros de la colección (ordenador, móvil y, con el próximo APK, las apps).
+
+- **La bandera en vez de «ES» o «EN»** en Vender, Comprar, Cambio y Por poner a la venta. En las apps ya era así.
+- **La chapa de PSA** se partía en dos líneas en Vender.
+- **«Metal» y «Metálica», «Oscuro» y «Oscura»** salían como filtros distintos en Mi colección: hay cartas guardadas con el tipo en español. Ahora son uno.
+
+**Ficheros**: `js/precio-vista.js` (`lengua`), `js/tienda-{vender,comprar,por-poner}.js`, `js/carta-traducciones.js`, `css/tienda-vender.css`. En `pruebas`: `test-tanda-1689.mjs`.
+
 ## 2026-12-24 (925) — PINGU-Claude (1688 — La app vuelve a arrancar)
 
 **Solo en las apps.** La 1.3 (PAQUETE 11), que no llegó a salir, no arrancaba ni en Android ni en iPhone: `notifications.js`, que la app usa desde la 1684, leía la dirección de la página nada más cargarse, y en un móvil no hay dirección. En la web no se notaba.

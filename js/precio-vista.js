@@ -73,6 +73,9 @@ export function banderaHtml(idioma) {
   return `<i class="pv-bandera" data-idioma="${escapeHtml(idioma)}" aria-hidden="true"></i>`
 }
 
+// El idioma, con su bandera; las letras se quedan para quien no la ve.
+export const lengua = (id) => (id ? `<span class="tdm-idi" title="${escapeHtml(idiomaDe(id)?.nombre || id)}">${banderaHtml(id)}<span class="sr-only">${escapeHtml(String(id).toUpperCase())}</span></span>` : '')
+
 export function chipDeIdiomaHtml(i, activo = false, { noSalio = '' } = {}) {
   const texto = i.id ? i.id.toUpperCase() : i.nombre
   const titulo = noSalio ? `${i.nombre}: no salió en ${noSalio}` : i.nombre

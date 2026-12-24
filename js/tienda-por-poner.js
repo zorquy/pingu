@@ -13,7 +13,7 @@ import { escapeHtml, esqueletoFilas } from './html.js'
 import { showToast } from './toast.js'
 import { hojaInyectada } from './hoja.js'
 import { euros } from './cardmarket.js'
-import { banderaHtml } from './precio-vista.js'
+import { lengua } from './precio-vista.js'
 import { chapaDeEstadoHtml } from './estado-chapa.js'
 import { chapaDeGradeoHtml } from './gradeo-elegir.js'
 import { nombreDeVariante } from './mi-coleccion/variantes.js'
@@ -57,7 +57,7 @@ function filaHtml(f) {
   const sitio = f.carta ? [nombreDeSet(f.carta.tcg_sets) || f.carta.set_id, f.carta.local_id].filter(Boolean).join(' · ') : 'Sellado'
   const partida = f.precio ?? f.valorado
   return `<li class="tdv-linea tdm-linea tdpp-linea" data-linea="${escapeHtml(f.id)}">
-    <div class="tdm-linea-cab">${fotoHtml(f)}<div class="tdv-linea-que"><strong>${escapeHtml(nombre)}</strong><small class="tdm-chapas"><span class="tdm-idi">${f.product_id ? '' : banderaHtml(f.idioma)}${escapeHtml(String(f.idioma || '').toUpperCase())}</span>${f.product_id ? '' : f.gradeo ? chapaDeGradeoHtml(f.gradeo) : chapaDeEstadoHtml(f.estado)}<span>${escapeHtml(sitio)}${f.variante && f.variante !== 'normal' ? ` · ${escapeHtml(nombreDeVariante(f.variante))}` : ''} · ${f.unidades} ${f.unidades === 1 ? 'ud.' : 'uds.'}</span></small></div></div>
+    <div class="tdm-linea-cab">${fotoHtml(f)}<div class="tdv-linea-que"><strong>${escapeHtml(nombre)}</strong><small class="tdm-chapas">${lengua(f.idioma)}${f.product_id ? '' : f.gradeo ? chapaDeGradeoHtml(f.gradeo) : chapaDeEstadoHtml(f.estado)}<span>${escapeHtml(sitio)}${f.variante && f.variante !== 'normal' ? ` · ${escapeHtml(nombreDeVariante(f.variante))}` : ''} · ${f.unidades} ${f.unidades === 1 ? 'ud.' : 'uds.'}</span></small></div></div>
     <div class="tdm-dos-campos">
       <span class="tdm-campo tdm-campo-fijo"><span>Pagaste · vale</span><b>${f.coste != null ? euros(f.coste) : '—'} · ${f.valorado != null ? euros(f.valorado) : '—'}</b></span>
       <label class="tdm-campo"><span>A la venta por</span><span class="tdm-input"><input type="number" inputmode="decimal" min="0" step="0.01" data-precio placeholder="${partida != null ? String(Number(partida).toFixed(2)).replace('.', ',') : 'Precio'}" /> €</span></label>

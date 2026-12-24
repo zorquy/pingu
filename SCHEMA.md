@@ -55247,6 +55247,11 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1689 — Banderas en el mostrador y tipos de energía sin repetir
+
+- `lengua(id)` en `precio-vista.js`: la bandera con su nombre en `title` y las letras en `sr-only`. Necesita `css/cardmarket.css`, que el mostrador pide al abrirse.
+- `tipoEs` pasa antes por `TIPO_IGUAL`, los nombres en español que vienen en `tcg_cards.types`. No se toca la base.
+
 ## Tanda 1688 — La app vuelve a arrancar
 
 - `notifications.js` guarda `llegada` solo si hay `window.location`. React Native define `window` sin `location`.

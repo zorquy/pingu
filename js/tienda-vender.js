@@ -23,6 +23,7 @@ import { euros } from './cardmarket.js'
 import { nombreDeVariante } from './mi-coleccion/variantes.js'
 import { nombreDeSet } from './catalogo-series.js'
 import { chapaDeEstadoHtml } from './estado-chapa.js'
+import { lengua } from './precio-vista.js'
 import { chapaDeGradeoHtml } from './gradeo-elegir.js'
 import { cadenaDeEscaneo, atributosDeEscaneo } from './escaneo-carta.js'
 import { COLUMNAS_CARTA_DE_SET } from './mi-coleccion/columnas-set.js'
@@ -56,8 +57,8 @@ export function detalleDeLinea(f, nombreSet = (id) => id || '') {
 // Lo mismo, con las chapas de la web (idioma, estado o casa y nota) delante.
 // La usa también «Le das» del Cambio (1266, js/tienda-cambio.js).
 export function chapasHtml(f) {
-  if (f.product_id) return `<span class="tdm-idi">${escapeHtml(String(f.idioma || '').toUpperCase())}</span><span>Sellado</span>`
-  return `<span class="tdm-idi">${escapeHtml(String(f.idioma || '').toUpperCase())}</span>${f.gradeo ? chapaDeGradeoHtml(f.gradeo) : chapaDeEstadoHtml(f.estado)}<span>${escapeHtml([f.set_id ? nombreSet(f.set_id) : '', f.numero, f.variante && f.variante !== 'normal' ? nombreDeVariante(f.variante) : ''].filter(Boolean).join(' · '))}</span>`
+  if (f.product_id) return `${lengua(f.idioma)}<span>Sellado</span>`
+  return `${lengua(f.idioma)}${f.gradeo ? chapaDeGradeoHtml(f.gradeo) : chapaDeEstadoHtml(f.estado)}<span>${escapeHtml([f.set_id ? nombreSet(f.set_id) : '', f.numero, f.variante && f.variante !== 'normal' ? nombreDeVariante(f.variante) : ''].filter(Boolean).join(' · '))}</span>`
 }
 
 // Los nombres de los sets y, a la vez, lo que hace falta para la FOTO de cada
@@ -148,6 +149,7 @@ function montar() {
   if (dialogo) return dialogo
   hojaInyectada('css/tienda-vender.css')
   hojaInyectada('css/tienda-mostrador.css')
+  hojaInyectada('css/cardmarket.css') // las banderas
   dialogo = document.createElement('dialog')
   dialogo.className = 'tdv tdm-hoja tdm-hoja-vender'
   dialogo.setAttribute('aria-labelledby', 'tdvTitulo')
