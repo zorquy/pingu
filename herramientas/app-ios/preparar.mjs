@@ -5,7 +5,7 @@ const A = process.argv[2]
 const ed = (f, L) => { let s = fs.readFileSync(`${A}/${f}`, 'utf8'); for (const [a, b] of L) { if (!s.includes(a)) throw new Error(`${f}: no está ${a}`); s = s.replace(a, () => b) } fs.writeFileSync(`${A}/${f}`, s) }
 const ses = JSON.stringify(JSON.stringify(SESION))
 ed('src/base/supabase.js', [
-  ["createClient('https://zqamujmfavwrsqlgbead.supabase.co'", "createClient('http://127.0.0.1:8899'"],
+  ["BASE = 'https://zqamujmfavwrsqlgbead.supabase.co', CLAVE = 'sb_publishable_ohfCPNNVCoqcVBainTbDlg_04mJliQZ'\n", "BASE = 'http://127.0.0.1:8899', CLAVE = 'x'\n"],
   ['export const supabase =', `// El almacén de verdad se prueba aparte. En una app de verdad los console.log no llegan al registro del iPhone: se le
 // cuentan a la falsa base, y los fallos de JavaScript también.
 const anota = (t) => fetch('http://127.0.0.1:8899/anota?t=' + encodeURIComponent(String(t).slice(0, 600))).catch(() => {})
@@ -23,10 +23,12 @@ ed('src/App.js', [['{!tienda && <HolaBeta />}', '{null}'], ["import { HolaBeta }
 import { cartaDeUri } from './piezas/Camara'
 import { versionDeHuellas } from '../modules/lector'
 import { File as Fichero, Paths as Sitios } from 'expo-file-system'
+// Una pantalla que recibe una foto: la baja y la abre con ella.
+async function conFoto(pantalla, n) { const d = new Fichero(Sitios.cache, 'p-' + n); if (d.exists) d.delete(); const f = await Fichero.downloadFileAsync('http://127.0.0.1:8899/cartas/' + n, d); nav.navigate(pantalla, { foto: f.uri }) }
 // El escáner con una foto (el simulador no tiene cámara): baja la foto y cuenta qué carta dice, y en cuánto.
 async function pruebaDeEscaner(n) {
   const cuenta = (t) => fetch('http://127.0.0.1:8899/anota?t=' + encodeURIComponent('ESCANER ' + n + ' ' + t))
   try { const d = new Fichero(Sitios.cache, 'p-' + n); if (d.exists) d.delete(); const f = await Fichero.downloadFileAsync('http://127.0.0.1:8899/cartas/' + n, d); const a = Date.now(); const x = await cartaDeUri(f.uri, {}); cuenta(JSON.stringify([x.carta?.id, x.segura, x.idioma, Math.round((x.fuerza || 0) * 100), (x.otras || []).map((y) => y.id), Date.now() - a + ' ms', versionDeHuellas()])) } catch (e) { cuenta('MAL ' + e?.message) }
 }
 `], ["const s = Linking.addEventListener('url', (e) => ir(e.url))", `const s = Linking.addEventListener('url', (e) => ir(e.url))
-    setInterval(() => fetch('http://127.0.0.1:8899/ruta').then((x) => x.text()).then((u) => u && (u.startsWith('escaner:') ? pruebaDeEscaner(u.slice(8)) : u.startsWith('nav:') ? nav.navigate(u.slice(4).split('|')[0], u.includes('|') ? JSON.parse(u.slice(u.indexOf('|') + 1)) : undefined) : ir('es.pokedoc.app://' + u))).catch(() => {}), 700)`]])
+    setInterval(() => fetch('http://127.0.0.1:8899/ruta').then((x) => x.text()).then((u) => u && (u.startsWith('escaner:') ? pruebaDeEscaner(u.slice(8)) : u.startsWith('foto:') ? conFoto(...u.slice(5).split('|')) : u.startsWith('nav:') ? nav.navigate(u.slice(4).split('|')[0], u.includes('|') ? JSON.parse(u.slice(u.indexOf('|') + 1)) : undefined) : ir('es.pokedoc.app://' + u))).catch(() => {}), 700)`]])

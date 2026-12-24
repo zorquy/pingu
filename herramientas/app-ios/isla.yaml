@@ -1,0 +1,19 @@
+appId: es.pokedoc.app
+---
+- pressKey: Home
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: i01-isla-en-inicio
+- longPressOn: { point: "50%,3%" }
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: i02-isla-abierta
+- pressKey: Lock
+- pressKey: Lock
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: i03-bloqueo
+- swipe: { start: "50%,95%", end: "50%,20%" }
+- waitForAnimationToEnd: { timeout: 3000 }
+- swipe: { start: "50%,40%", end: "50%,75%" }
+- waitForAnimationToEnd: { timeout: 3000 }
+- inputText: "umbreon"
+- waitForAnimationToEnd: { timeout: 6000 }
+- takeScreenshot: i04-buscador

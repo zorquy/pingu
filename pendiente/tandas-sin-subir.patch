@@ -1,7 +1,7 @@
 From 759aca220a528a20931517a3a3980ec0d73120eb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 09:29:38 +0000
-Subject: [PATCH 1/4] =?UTF-8?q?1682:=20en=20la=20app:=20los=20avisos=20del?=
+Subject: [PATCH 1/5] =?UTF-8?q?1682:=20en=20la=20app:=20los=20avisos=20del?=
  =?UTF-8?q?=20m=C3=B3vil=20y=20tu=20ronda=20en=20la=20pantalla=20de=20bloq?=
  =?UTF-8?q?ueo?=
 MIME-Version: 1.0
@@ -851,7 +851,7 @@ index d7fac2bf..7e066cd3 100644
 From 8abfed2f88cc69c016c543504fcf0cb31c8719bb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 09:39:48 +0000
-Subject: [PATCH 2/4] =?UTF-8?q?1683:=20en=20la=20app:=20una=20hoja=20de=20?=
+Subject: [PATCH 2/5] =?UTF-8?q?1683:=20en=20la=20app:=20una=20hoja=20de=20?=
  =?UTF-8?q?=C3=A1lbum=20entera=20de=20una=20foto?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -1432,7 +1432,7 @@ index a6e6c4ab..cb466b84 100644
 From 571dbb7ef53ab59b7973ebe90e8fbe4a6039e782 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 09:43:18 +0000
-Subject: [PATCH 3/4] =?UTF-8?q?1684:=20en=20la=20app:=20de=20qu=C3=A9=20te?=
+Subject: [PATCH 3/5] =?UTF-8?q?1684:=20en=20la=20app:=20de=20qu=C3=A9=20te?=
  =?UTF-8?q?=20avisa,=20dos=20pasos=20y=20comparar=20colecciones?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -1794,7 +1794,7 @@ index 00000000..ce86971b
 From b13ea7ada3c3b17d4d98af9448b15015b06ce987 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 09:46:16 +0000
-Subject: [PATCH 4/4] =?UTF-8?q?1685:=20en=20la=20app:=20compartir=20una=20?=
+Subject: [PATCH 4/5] =?UTF-8?q?1685:=20en=20la=20app:=20compartir=20una=20?=
  =?UTF-8?q?foto=20con=20PokeDoc=20y=20escanear=20desde=20los=20ajustes=20r?=
  =?UTF-8?q?=C3=A1pidos?=
 MIME-Version: 1.0
@@ -2176,6 +2176,1596 @@ index 00000000..fbc8be32
 +  }, [nav, ir])
 +  return null
 +}
+-- 
+2.43.0
+
+
+From 697d549d049c8e2ac0854bf7d65c33c6ea7d4d99 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 09:51:39 +0000
+Subject: [PATCH 5/5] 1686: en el iPhone: la ronda en la isla, widgets, Siri y
+ el buscador
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                                   |  22 +-
+ SCHEMA.md                                     |   8 +
+ app-movil/app.json                            |   4 +-
+ .../modules/casa/expo-module.config.json      |   5 +-
+ app-movil/modules/casa/index.js               |  10 +-
+ app-movil/modules/casa/ios/Casa.podspec       |  14 +
+ app-movil/modules/casa/ios/CasaModule.swift   |  55 ++
+ app-movil/package-lock.json                   | 747 ++++++++++++++++++
+ app-movil/package.json                        |   3 +
+ app-movil/src/App.js                          |   2 +
+ app-movil/src/datos/avisos-reglas.js          |  12 +
+ app-movil/src/datos/buscador-iphone.js        |  27 +
+ app-movil/src/datos/ronda-viva.js             |  20 +-
+ app-movil/src/pantallas/Cuenta.js             |   4 +-
+ app-movil/src/pantallas/Historia.js           |   4 +-
+ app-movil/src/pantallas/TuAnio.js             |   4 +-
+ app-movil/src/piezas/LoCompartido.js          |   5 +-
+ app-movil/src/piezas/OfrecerAvisos.js         |   3 +-
+ app-movil/targets/widgets/Info.plist          |  11 +
+ app-movil/targets/widgets/Ronda.swift         |  53 ++
+ app-movil/targets/widgets/Widgets.swift       | 100 +++
+ app-movil/targets/widgets/_shared/Siri.swift  |  37 +
+ .../targets/widgets/expo-target.config.js     |   7 +
+ normas/interfaz.md                            |   4 +
+ 24 files changed, 1139 insertions(+), 22 deletions(-)
+ create mode 100644 app-movil/modules/casa/ios/Casa.podspec
+ create mode 100644 app-movil/modules/casa/ios/CasaModule.swift
+ create mode 100644 app-movil/src/datos/buscador-iphone.js
+ create mode 100644 app-movil/targets/widgets/Info.plist
+ create mode 100644 app-movil/targets/widgets/Ronda.swift
+ create mode 100644 app-movil/targets/widgets/Widgets.swift
+ create mode 100644 app-movil/targets/widgets/_shared/Siri.swift
+ create mode 100644 app-movil/targets/widgets/expo-target.config.js
+
+diff --git a/BITACORA.md b/BITACORA.md
+index ffd0833b..5e291f79 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,10 +4,28 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-24 (923) — PINGU-Claude (1686 — En el iPhone: la ronda en la isla, widgets, Siri y el buscador)
++
++**Solo en la app del iPhone.** Lo mismo en Android: el aviso de la ronda (1682), los widgets que ya tenía y «Escanear» en los ajustes
++rápidos (1685).
++
++- **Tu ronda en la pantalla de bloqueo y en la isla**: mesa, rival, el tiempo corriendo y «Juez». La cuenta atrás sigue con la app
++  cerrada; la ronda siguiente sale al abrirla.
++- **Widgets**: tu colección, el próximo set y los retos, en la pantalla de inicio y en la de bloqueo.
++- **«Escanear» en el centro de control**, desde iOS 18.
++- **Siri**: «Cuánto vale mi colección en PokeDoc» y «Escanea una carta con PokeDoc».
++- **El buscador del iPhone** encuentra tus cartas y las abre. Con la colección cerrada con la cara no sale ninguna, ni Siri dice lo que vale.
++
++**El envío en la pantalla de bloqueo, no**: Apple apaga estas tarjetas a las ocho horas y un envío tarda días. Te avisa como los demás.
++
++**Ficheros**: app-movil: `targets/widgets`, `modules/casa/ios`, `datos/buscador-iphone.js`, `datos/ronda-viva.js`, `datos/avisos-reglas.js`, `piezas/LoCompartido.js`, app.json. En `pruebas`: `test-tanda-1686.mjs`, `herramientas/app-ios` (isla.yaml).
++
++**Pendiente**: que la ronda cambie sola con la app cerrada pide la cuenta de Apple.
++
+ ## 2026-12-24 (922) — PINGU-Claude (1685 — En la app: compartir una foto con PokeDoc y escanear desde los ajustes rápidos)
+ 
+-**Solo en la app.** Compartir una foto con PokeDoc va en Android y en iPhone; el botón de los ajustes rápidos es solo de Android, porque
+-en el iPhone no existe.
++**Solo en la app.** Compartir una foto con PokeDoc va en Android y en iPhone; el botón de los ajustes rápidos es de Android; en
++el iPhone, su igual es el del centro de control (1686).
+ 
+ - **Compartir → PokeDoc**: la foto de una carta que te mandan. Dice cuál es, lo que vale en cada idioma y, si pones lo que te piden, si es
+   buen precio, está en su precio, algo caro o muy caro. Desde ahí, «La quiero» o «La tengo». También abre los enlaces de pokedoc.es.
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 4404a393..d0f5f633 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55247,6 +55247,14 @@ jugadores con la migración 1438 en el PostgreSQL local.
+ - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
+   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
+ 
++## Tanda 1686 — En el iPhone: la ronda en la isla, widgets, Siri y el buscador
++
++- `targets/widgets` es una extensión con los widgets, la `ActivityConfiguration` de la ronda y un `ControlWidget` (iOS 18). `_shared/Siri.swift`
++  va también en la app: los atajos de Siri tienen que estar en ella.
++- `modules/casa/ios`: `dejarWidgets`, `pintarRonda`/`quitarRonda` (ActivityKit), `indexar` (CoreSpotlight) y `loQueAbre`. Tocar una carta en
++  el buscador, y el atajo de escanear, dejan su ruta en `abrir`, dentro del grupo.
++- `buscador-iphone.js` reindexa al cambiar la colección (firma guardada en `buscador`), hasta 1.500 cartas.
++
+ ## Tanda 1685 — En la app: compartir una foto con PokeDoc y escanear desde los ajustes rápidos
+ 
+ - «Compartir» es el plugin de `expo-sharing` (`app.json`): un filtro `SEND` en Android y una extensión en el iPhone. `clearSharedPayloads`
+diff --git a/app-movil/app.json b/app-movil/app.json
+index 64372cc9..050a375e 100644
+--- a/app-movil/app.json
++++ b/app-movil/app.json
+@@ -8,7 +8,8 @@
+     "userInterfaceStyle": "automatic",
+     "icon": "./recursos/icono.png",
+     "backgroundColor": "#0b1219",
+-    "ios": { "bundleIdentifier": "es.pokedoc.app", "supportsTablet": false, "usesAppleSignIn": true, "infoPlist": {
++    "ios": { "bundleIdentifier": "es.pokedoc.app", "supportsTablet": false, "usesAppleSignIn": true, "entitlements": { "com.apple.security.application-groups": ["group.es.pokedoc.app"] }, "infoPlist": {
++      "NSSupportsLiveActivities": true,
+       "CFBundleDevelopmentRegion": "es",
+       "CFBundleLocalizations": ["es"],
+       "ITSAppUsesNonExemptEncryption": false,
+@@ -23,6 +24,7 @@
+       ["expo-splash-screen", { "backgroundColor": "#0b1219", "image": "./recursos/arranque.png", "imageWidth": 118 }],
+       ["expo-camera", { "cameraPermission": "Para escanear tus cartas y añadirlas a tu colección.", "microphonePermission": false, "recordAudioAndroid": false }],
+       ["expo-sharing", { "ios": { "enabled": true, "activationRule": { "supportsImageWithMaxCount": 1, "supportsWebUrlWithMaxCount": 1 } }, "android": { "enabled": true, "singleShareMimeTypes": ["image/*", "text/plain"] } }],
++      "@bacons/apple-targets",
+       ["expo-build-properties", { "android": { "buildArchs": ["arm64-v8a", "armeabi-v7a", "x86_64"] } }]
+     ]
+   }
+diff --git a/app-movil/modules/casa/expo-module.config.json b/app-movil/modules/casa/expo-module.config.json
+index 9bc86039..5eb5186b 100644
+--- a/app-movil/modules/casa/expo-module.config.json
++++ b/app-movil/modules/casa/expo-module.config.json
+@@ -1,4 +1,5 @@
+ {
+-  "platforms": ["android"],
+-  "android": { "modules": ["es.pokedoc.casa.CasaModule"] }
++  "platforms": ["android", "apple"],
++  "android": { "modules": ["es.pokedoc.casa.CasaModule"] },
++  "apple": { "modules": ["CasaModule"], "appDelegateSubscribers": ["CasaDelegado"] }
+ }
+diff --git a/app-movil/modules/casa/index.js b/app-movil/modules/casa/index.js
+index 14097be1..c290a68d 100644
+--- a/app-movil/modules/casa/index.js
++++ b/app-movil/modules/casa/index.js
+@@ -1,9 +1,17 @@
+ // Lo que la app deja fuera de ella: los widgets de la pantalla de inicio y mandar una foto a una
+-// historia de Instagram. De momento solo Android (en el iPhone, los widgets son otra app aparte).
++// historia de Instagram. En el iPhone (1686), los widgets y la isla están en targets/widgets.
+ import { requireOptionalNativeModule } from 'expo'
+ 
+ const nativo = requireOptionalNativeModule('PokeDocCasa')
+ export const HAY_CASA = Boolean(nativo)
++// Lo de cada sistema: el servicio de la ronda, el azulejo y la historia de Instagram son de Android; la isla y el buscador, del iPhone.
++export const HAY_SERVICIO = Boolean(nativo?.empezarRonda), HAY_AZULEJO = Boolean(nativo?.ponerAzulejo), HAY_HISTORIAS = Boolean(nativo?.aInstagram)
++export const HAY_ISLA = Boolean(nativo?.pintarRonda), HAY_BUSCADOR = Boolean(nativo?.indexar)
++export const pintarRonda = async (d) => { try { return Boolean(await nativo?.pintarRonda(JSON.stringify(d))) } catch { return false } }
++export const quitarRonda = () => { nativo?.quitarRonda?.().catch(() => {}) }
++export const indexar = (L) => nativo?.indexar(JSON.stringify(L))
++// Lo que han pedido Siri, el centro de control o el buscador del iPhone: una ruta, una vez.
++export const loQueAbre = () => { try { return nativo?.loQueAbre?.() || '' } catch { return '' } }
+ // Los widgets no piden nada por su cuenta: enseñan lo último que les deja la app.
+ export const dejarWidgets = (datos) => { try { nativo?.dejarWidgets(JSON.stringify(datos)) } catch {} }
+ export const pegarWidget = (cual) => { try { return Boolean(nativo?.pegarWidget(cual)) } catch { return false } }
+diff --git a/app-movil/modules/casa/ios/Casa.podspec b/app-movil/modules/casa/ios/Casa.podspec
+new file mode 100644
+index 00000000..10c3762d
+--- /dev/null
++++ b/app-movil/modules/casa/ios/Casa.podspec
+@@ -0,0 +1,14 @@
++Pod::Spec.new do |s|
++  s.name = 'Casa'
++  s.version = '1.0.0'
++  s.summary = 'Lo que PokeDoc deja fuera de la app: widgets, la ronda en la isla y el buscador'
++  s.author = 'PokeDoc'
++  s.homepage = 'https://pokedoc.es'
++  s.license = 'UNLICENSED'
++  s.platforms = { :ios => '16.4' }
++  s.swift_version = '5.9'
++  s.source = { :git => '' }
++  s.static_framework = true
++  s.dependency 'ExpoModulesCore'
++  s.source_files = '**/*.swift'
++end
+diff --git a/app-movil/modules/casa/ios/CasaModule.swift b/app-movil/modules/casa/ios/CasaModule.swift
+new file mode 100644
+index 00000000..4fbb96cb
+--- /dev/null
++++ b/app-movil/modules/casa/ios/CasaModule.swift
+@@ -0,0 +1,55 @@
++import ActivityKit
++import CoreSpotlight
++import ExpoModulesCore
++import WidgetKit
++
++// La misma que en targets/widgets/Ronda.swift: el sistema las empareja por el nombre.
++struct RondaAttributes: ActivityAttributes {
++  struct ContentState: Codable, Hashable { var titulo: String; var mesa: Int; var rival: String; var ronda: String; var hasta: Date? }
++  var torneo: String
++  var slug: String
++}
++enum Grupo { static let sitio = UserDefaults(suiteName: "group.es.pokedoc.app") ?? .standard }
++
++// Lo que la app deja fuera de ella en el iPhone (tanda 1686). En Android, CasaModule.kt.
++public class CasaModule: Module {
++  public func definition() -> ModuleDefinition {
++    Name("PokeDocCasa")
++
++    Function("dejarWidgets") { (datos: String) -> Void in Grupo.sitio.set(datos, forKey: "datos"); WidgetCenter.shared.reloadAllTimelines() }
++    // Lo que ha pedido Siri, el centro de control o el buscador del iPhone, una vez.
++    Function("loQueAbre") { () -> String in let r = Grupo.sitio.string(forKey: "abrir") ?? ""; if !r.isEmpty { Grupo.sitio.removeObject(forKey: "abrir") }; return r }
++
++    // La ronda: se crea la primera vez y luego se cambia. Falso si las tiene apagadas en los ajustes.
++    AsyncFunction("pintarRonda") { (j: String) async -> Bool in
++      guard #available(iOS 16.2, *), ActivityAuthorizationInfo().areActivitiesEnabled, let d = (j.data(using: .utf8)).flatMap({ try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }) else { return false }
++      let slug = d["slug"] as? String ?? "", hasta = (d["hasta"] as? Double).map { Date(timeIntervalSince1970: $0 / 1000) }
++      let e = RondaAttributes.ContentState(titulo: d["titulo"] as? String ?? "", mesa: d["mesa"] as? Int ?? 0, rival: d["rival"] as? String ?? "", ronda: d["ronda"] as? String ?? "", hasta: hasta)
++      // Pasada media hora del final sin saber nada, el sistema la enseña apagada.
++      let c = ActivityContent(state: e, staleDate: hasta?.addingTimeInterval(1800))
++      for a in Activity<RondaAttributes>.activities where a.attributes.slug != slug { await a.end(nil, dismissalPolicy: .immediate) }
++      if let a = Activity<RondaAttributes>.activities.first { if a.content.state != e { await a.update(c) }; return true }
++      return (try? Activity.request(attributes: RondaAttributes(torneo: d["torneo"] as? String ?? "", slug: slug), content: c)) != nil
++    }
++    AsyncFunction("quitarRonda") { () async -> Void in if #available(iOS 16.2, *) { for a in Activity<RondaAttributes>.activities { await a.end(nil, dismissalPolicy: .immediate) } } }
++
++    // Tus cartas, en el buscador del iPhone: [{ ruta, nombre, debajo }]. Sin fotos, que son de internet.
++    AsyncFunction("indexar") { (j: String) async -> Void in
++      let i = CSSearchableIndex.default(), L = (j.data(using: .utf8)).flatMap { try? JSONSerialization.jsonObject(with: $0) as? [[String: String]] } ?? []
++      try? await i.deleteSearchableItems(withDomainIdentifiers: ["cartas"])
++      if L.isEmpty { return }
++      try? await i.indexSearchableItems(L.map { x in
++        let a = CSSearchableItemAttributeSet(contentType: .content); a.title = x["nombre"]; a.contentDescription = x["debajo"]; a.keywords = ["pokémon", "carta"]
++        return CSSearchableItem(uniqueIdentifier: x["ruta"] ?? "", domainIdentifier: "cartas", attributeSet: a)
++      })
++    }
++  }
++}
++
++// Tocar una carta en el buscador del iPhone.
++public class CasaDelegado: ExpoAppDelegateSubscriber {
++  public func application(_ application: UIApplication, continue a: NSUserActivity, restorationHandler: @escaping ([UIUserActivityRestoring]?) -> Void) -> Bool {
++    guard a.activityType == CSSearchableItemActionType, let r = a.userInfo?[CSSearchableItemActivityIdentifier] as? String else { return false }
++    Grupo.sitio.set(r, forKey: "abrir"); return true
++  }
++}
+diff --git a/app-movil/package-lock.json b/app-movil/package-lock.json
+index c3105e7e..4a56e52d 100644
+--- a/app-movil/package-lock.json
++++ b/app-movil/package-lock.json
+@@ -64,6 +64,9 @@
+         "react-native-view-shot": "^6.1.1",
+         "react-native-web": "^0.21.4",
+         "react-native-worklets": "^0.13.3"
++      },
++      "devDependencies": {
++        "@bacons/apple-targets": "^5.0.0"
+       }
+     },
+     "node_modules/@babel/code-frame": {
+@@ -428,6 +431,90 @@
+         "node": ">=6.9.0"
+       }
+     },
++    "node_modules/@babel/highlight": {
++      "version": "7.25.9",
++      "resolved": "https://registry.npmjs.org/@babel/highlight/-/highlight-7.25.9.tgz",
++      "integrity": "sha512-llL88JShoCsth8fF8R4SJnIn+WLvR6ccFxu1H3FlMhDontdcmZWf2HgIZ7AIqV3Xcck1idlohrN4EUBQz6klbw==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "@babel/helper-validator-identifier": "^7.25.9",
++        "chalk": "^2.4.2",
++        "js-tokens": "^4.0.0",
++        "picocolors": "^1.0.0"
++      },
++      "engines": {
++        "node": ">=6.9.0"
++      }
++    },
++    "node_modules/@babel/highlight/node_modules/ansi-styles": {
++      "version": "3.2.1",
++      "resolved": "https://registry.npmjs.org/ansi-styles/-/ansi-styles-3.2.1.tgz",
++      "integrity": "sha512-VT0ZI6kZRdTh8YyJw3SMbYm/u+NqfsAxEpWO0Pf9sq8/e94WxxOpPKx9FR1FlyCtOVDNOQ+8ntlqFxiRc+r5qA==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "color-convert": "^1.9.0"
++      },
++      "engines": {
++        "node": ">=4"
++      }
++    },
++    "node_modules/@babel/highlight/node_modules/chalk": {
++      "version": "2.4.2",
++      "resolved": "https://registry.npmjs.org/chalk/-/chalk-2.4.2.tgz",
++      "integrity": "sha512-Mti+f9lpJNcwF4tWV8/OrTTtF1gZi+f8FqlyAdouralcFWFQWF2+NgCHShjkCb+IFBLq9buZwE1xckQU4peSuQ==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "ansi-styles": "^3.2.1",
++        "escape-string-regexp": "^1.0.5",
++        "supports-color": "^5.3.0"
++      },
++      "engines": {
++        "node": ">=4"
++      }
++    },
++    "node_modules/@babel/highlight/node_modules/color-convert": {
++      "version": "1.9.3",
++      "resolved": "https://registry.npmjs.org/color-convert/-/color-convert-1.9.3.tgz",
++      "integrity": "sha512-QfAUtd+vFdAtFQcC8CCyYt1fYWxSqAiK2cSD6zDB8N3cpsEBAvRxp9zOGg6G/SHHJYAT88/az/IuDGALsNVbGg==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "color-name": "1.1.3"
++      }
++    },
++    "node_modules/@babel/highlight/node_modules/color-name": {
++      "version": "1.1.3",
++      "resolved": "https://registry.npmjs.org/color-name/-/color-name-1.1.3.tgz",
++      "integrity": "sha512-72fSenhMw2HZMTVHeCA9KCmpEIbzWiQsjN+BHcBbS9vr1mtt+vJjPdksIBNUmKAW8TFUDPJK5SUU3QhE9NEXDw==",
++      "dev": true,
++      "license": "MIT"
++    },
++    "node_modules/@babel/highlight/node_modules/has-flag": {
++      "version": "3.0.0",
++      "resolved": "https://registry.npmjs.org/has-flag/-/has-flag-3.0.0.tgz",
++      "integrity": "sha512-sKJf1+ceQBr4SMkvQnBDNDtf4TXpVhVGateu0t918bl30FnbE2m4vNLX+VWe/dpjlb+HugGYzW7uQXH98HPEYw==",
++      "dev": true,
++      "license": "MIT",
++      "engines": {
++        "node": ">=4"
++      }
++    },
++    "node_modules/@babel/highlight/node_modules/supports-color": {
++      "version": "5.5.0",
++      "resolved": "https://registry.npmjs.org/supports-color/-/supports-color-5.5.0.tgz",
++      "integrity": "sha512-QjVjwdXIt408MIiAqCX4oUKsgU2EqAGzs2Ppkm4aQYbjm+ZEWEcW4SfFNTr4uMNZma0ey4f5lgLrkB0aX0QMow==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "has-flag": "^3.0.0"
++      },
++      "engines": {
++        "node": ">=4"
++      }
++    },
+     "node_modules/@babel/parser": {
+       "version": "7.29.21",
+       "resolved": "https://registry.npmjs.org/@babel/parser/-/parser-7.29.21.tgz",
+@@ -1206,6 +1293,297 @@
+         "node": ">=6.9.0"
+       }
+     },
++    "node_modules/@bacons/apple-targets": {
++      "version": "5.0.0",
++      "resolved": "https://registry.npmjs.org/@bacons/apple-targets/-/apple-targets-5.0.0.tgz",
++      "integrity": "sha512-03LEidnuAAccH5ueL03sOaauQMnpJ7ZGwrVUlzNc5K3BrlfGE9SDUJs1ITkXC7YLKfFPJyiB7VzoZYiRxJmUdA==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "@bacons/xcode": "1.0.0-alpha.32",
++        "@expo/prebuild-config": "~55.0.6",
++        "@react-native/normalize-colors": "^0.79.2",
++        "debug": "^4.3.4",
++        "glob": "^10.4.2"
++      },
++      "peerDependencies": {
++        "expo": ">=52"
++      }
++    },
++    "node_modules/@bacons/apple-targets/node_modules/@expo/config": {
++      "version": "55.0.21",
++      "resolved": "https://registry.npmjs.org/@expo/config/-/config-55.0.21.tgz",
++      "integrity": "sha512-yHmSSnBrm2ecB1DNsCrZZrScVnvXrtg3+PAMwI3ocxEtD9YK8yX5xV2xi2pmor9TYitAO+udFWxo+XDEGibznw==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "@expo/config-plugins": "~55.0.11",
++        "@expo/config-types": "^55.0.6",
++        "@expo/json-file": "^10.0.15",
++        "@expo/require-utils": "^55.0.8",
++        "deepmerge": "^4.3.1",
++        "getenv": "^2.0.0",
++        "glob": "^13.0.0",
++        "resolve-workspace-root": "^2.0.0",
++        "semver": "^7.6.0",
++        "slugify": "^1.3.4"
++      }
++    },
++    "node_modules/@bacons/apple-targets/node_modules/@expo/config-plugins": {
++      "version": "55.0.12",
++      "resolved": "https://registry.npmjs.org/@expo/config-plugins/-/config-plugins-55.0.12.tgz",
++      "integrity": "sha512-Z6KlUKqQDZaGU7jag1AaX2wCyFLvGwH/FTEjjIvLV0wTbrj1I91LhlVKYsI6BhUuzan0DOxvYBs9p88jGY5Lrw==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "@expo/config-types": "^55.0.6",
++        "@expo/json-file": "~10.0.15",
++        "@expo/plist": "^0.5.4",
++        "@expo/sdk-runtime-versions": "^1.0.0",
++        "chalk": "^4.1.2",
++        "debug": "^4.3.5",
++        "getenv": "^2.0.0",
++        "glob": "^13.0.0",
++        "resolve-from": "^5.0.0",
++        "semver": "^7.5.4",
++        "slugify": "^1.6.6",
++        "xcode": "^4.0.0",
++        "xml2js": "0.6.0"
++      }
++    },
++    "node_modules/@bacons/apple-targets/node_modules/@expo/config-plugins/node_modules/@babel/code-frame": {
++      "version": "7.10.4",
++      "resolved": "https://registry.npmjs.org/@babel/code-frame/-/code-frame-7.10.4.tgz",
++      "integrity": "sha512-vG6SvB6oYEhvgisZNFRmRCUkLz11c7rp+tbNTynGqc6mS1d5ATd/sGyV6W0KZZnXRKMTzZDRgQT3Ou9jhpAfUg==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "@babel/highlight": "^7.10.4"
++      }
++    },
++    "node_modules/@bacons/apple-targets/node_modules/@expo/config-plugins/node_modules/@expo/json-file": {
++      "version": "10.0.16",
++      "resolved": "https://registry.npmjs.org/@expo/json-file/-/json-file-10.0.16.tgz",
++      "integrity": "sha512-fcVkWEj+hLuP2yt5W0aw6LmDRqSPWDLUSxOMcmFeV+algmIF59sQVKCwB9btjQLd4V6x9N0pISkQEkBubUHrCw==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "@babel/code-frame": "~7.10.4",
++        "json5": "^2.2.3"
++      }
++    },
++    "node_modules/@bacons/apple-targets/node_modules/@expo/config-plugins/node_modules/glob": {
++      "version": "13.0.7",
++      "resolved": "https://registry.npmjs.org/glob/-/glob-13.0.7.tgz",
++      "integrity": "sha512-wfsFgXQ8A3SEI9XGf7Nl3Y9l7ffSrGh7SUCT7vU/2CzYPep9kjxAn1S40F9OPKxAMGCVl7HtNlJhrCJUeUq83g==",
++      "deprecated": "Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me",
++      "dev": true,
++      "license": "BlueOak-1.0.0",
++      "dependencies": {
++        "minimatch": "^10.2.2",
++        "minipass": "^7.1.3",
++        "path-scurry": "^2.0.2"
++      },
++      "engines": {
++        "node": "18 || 20 || >=22"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/isaacs"
++      }
++    },
++    "node_modules/@bacons/apple-targets/node_modules/@expo/config-types": {
++      "version": "55.0.6",
++      "resolved": "https://registry.npmjs.org/@expo/config-types/-/config-types-55.0.6.tgz",
++      "integrity": "sha512-S+GJKYoIjnWlert/9vXuTohaTsMbyOLSVxdIgPgoq3P4N1p4CWrfyZLnz6qRug8wYSO5fcYcS9mFleyEP8wRLg==",
++      "dev": true,
++      "license": "MIT"
++    },
++    "node_modules/@bacons/apple-targets/node_modules/@expo/config/node_modules/glob": {
++      "version": "13.0.7",
++      "resolved": "https://registry.npmjs.org/glob/-/glob-13.0.7.tgz",
++      "integrity": "sha512-wfsFgXQ8A3SEI9XGf7Nl3Y9l7ffSrGh7SUCT7vU/2CzYPep9kjxAn1S40F9OPKxAMGCVl7HtNlJhrCJUeUq83g==",
++      "deprecated": "Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me",
++      "dev": true,
++      "license": "BlueOak-1.0.0",
++      "dependencies": {
++        "minimatch": "^10.2.2",
++        "minipass": "^7.1.3",
++        "path-scurry": "^2.0.2"
++      },
++      "engines": {
++        "node": "18 || 20 || >=22"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/isaacs"
++      }
++    },
++    "node_modules/@bacons/apple-targets/node_modules/@expo/image-utils": {
++      "version": "0.8.17",
++      "resolved": "https://registry.npmjs.org/@expo/image-utils/-/image-utils-0.8.17.tgz",
++      "integrity": "sha512-1eVrX6FFkPNl9DJNiw3Gjsf6PtG7HttbapEVvcROVrA9PCMikujOJWWHDYKGptmKoVIIVajFZE8UHGHUb3mPug==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "@expo/require-utils": "^55.0.8",
++        "@expo/spawn-async": "^1.7.2",
++        "chalk": "^4.0.0",
++        "getenv": "^2.0.0",
++        "jimp-compact": "0.16.1",
++        "parse-png": "^2.1.0",
++        "semver": "^7.6.0"
++      }
++    },
++    "node_modules/@bacons/apple-targets/node_modules/@expo/json-file": {
++      "version": "10.2.0",
++      "resolved": "https://registry.npmjs.org/@expo/json-file/-/json-file-10.2.0.tgz",
++      "integrity": "sha512-S6XzKe3R9GQeHiUPXc3xJjOv2VJhOEwFYf7xdC2z2cUqt3kZJ9mSO877sNQloVdnW/SUCtPY3bexlM7nwq+CAQ==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "@babel/code-frame": "^7.20.0",
++        "json5": "^2.2.3"
++      }
++    },
++    "node_modules/@bacons/apple-targets/node_modules/@expo/plist": {
++      "version": "0.5.4",
++      "resolved": "https://registry.npmjs.org/@expo/plist/-/plist-0.5.4.tgz",
++      "integrity": "sha512-Jqppj0FULNq6Zp5JtQrFICl8TtpMjwwUbxEcEC2T3z7m+TOrTQEHZXz3D3Ay7vhbmvD+VMgfWJ4ARclJXeN8Eg==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "@xmldom/xmldom": "^0.8.8",
++        "base64-js": "^1.5.1",
++        "xmlbuilder": "^15.1.1"
++      }
++    },
++    "node_modules/@bacons/apple-targets/node_modules/@expo/prebuild-config": {
++      "version": "55.0.22",
++      "resolved": "https://registry.npmjs.org/@expo/prebuild-config/-/prebuild-config-55.0.22.tgz",
++      "integrity": "sha512-2p1lE2hOCy9HUV9qxbEqmetxUgcBnVY8jR+j/SYRXgaBeHalyQ5d09Ol5XL36/HO2fViK8VmSnTbS7C3t8eFGg==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "@expo/config": "~55.0.21",
++        "@expo/config-plugins": "~55.0.11",
++        "@expo/config-types": "^55.0.6",
++        "@expo/image-utils": "^0.8.17",
++        "@expo/json-file": "^10.0.15",
++        "@react-native/normalize-colors": "0.83.10",
++        "debug": "^4.3.1",
++        "resolve-from": "^5.0.0",
++        "semver": "^7.6.0",
++        "xml2js": "0.6.0"
++      },
++      "peerDependencies": {
++        "expo": "*"
++      }
++    },
++    "node_modules/@bacons/apple-targets/node_modules/@expo/prebuild-config/node_modules/@react-native/normalize-colors": {
++      "version": "0.83.10",
++      "resolved": "https://registry.npmjs.org/@react-native/normalize-colors/-/normalize-colors-0.83.10.tgz",
++      "integrity": "sha512-dWgqcxaBy27oLx9tndcTF0917vbLOOstyNjYD58J6Z7YxkEZSaKG6+A+3I1KV6O1Xg2D69QThp4t6ezoC3NiGA==",
++      "dev": true,
++      "license": "MIT"
++    },
++    "node_modules/@bacons/apple-targets/node_modules/@expo/require-utils": {
++      "version": "55.0.8",
++      "resolved": "https://registry.npmjs.org/@expo/require-utils/-/require-utils-55.0.8.tgz",
++      "integrity": "sha512-DDS5R67iz2SJwncbpcUMHtnsq31dSfllhaEncKxGlK0/ewgc2CaXUCkDA2AumfT7ubnSXiPkU9Gn8v2xCrvj+A==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "@babel/code-frame": "^7.20.0",
++        "@babel/core": "^7.25.2",
++        "@babel/plugin-transform-modules-commonjs": "^7.24.8"
++      },
++      "peerDependencies": {
++        "typescript": "^5.0.0 || ^5.0.0-0"
++      },
++      "peerDependenciesMeta": {
++        "typescript": {
++          "optional": true
++        }
++      }
++    },
++    "node_modules/@bacons/apple-targets/node_modules/@react-native/normalize-colors": {
++      "version": "0.79.7",
++      "resolved": "https://registry.npmjs.org/@react-native/normalize-colors/-/normalize-colors-0.79.7.tgz",
++      "integrity": "sha512-RrvewhdanEWhlyrHNWGXGZCc6MY0JGpNgRzA8y6OomDz0JmlnlIsbBHbNpPnIrt9Jh2KaV10KTscD1Ry8xU9gQ==",
++      "dev": true,
++      "license": "MIT"
++    },
++    "node_modules/@bacons/apple-targets/node_modules/lru-cache": {
++      "version": "11.6.6",
++      "resolved": "https://registry.npmjs.org/lru-cache/-/lru-cache-11.6.6.tgz",
++      "integrity": "sha512-Heyr7jU6mBSH7OHibrSrq9YqnGbWmIoYpJgGwhht+5bKBRHK1yPNf/OFk+1MnWTewID1IoALBqctcte5zvu/Kw==",
++      "dev": true,
++      "license": "BlueOak-1.0.0",
++      "engines": {
++        "node": "20 || >=22"
++      }
++    },
++    "node_modules/@bacons/apple-targets/node_modules/path-scurry": {
++      "version": "2.0.2",
++      "resolved": "https://registry.npmjs.org/path-scurry/-/path-scurry-2.0.2.tgz",
++      "integrity": "sha512-3O/iVVsJAPsOnpwWIeD+d6z/7PmqApyQePUtCndjatj/9I5LylHvt5qluFaBT3I5h3r1ejfR056c+FCv+NnNXg==",
++      "dev": true,
++      "license": "BlueOak-1.0.0",
++      "dependencies": {
++        "lru-cache": "^11.0.0",
++        "minipass": "^7.1.2"
++      },
++      "engines": {
++        "node": "18 || 20 || >=22"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/isaacs"
++      }
++    },
++    "node_modules/@bacons/xcode": {
++      "version": "1.0.0-alpha.32",
++      "resolved": "https://registry.npmjs.org/@bacons/xcode/-/xcode-1.0.0-alpha.32.tgz",
++      "integrity": "sha512-OGpH7+yMbWC2cgYZon5B+VVadH9HsB2V/abtEiplA65XnSuV4GAYAVixOCDc5k182WkfoakfdM0zW6U9cbcsbw==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "@expo/plist": "^0.0.18",
++        "debug": "^4.3.4",
++        "uuid": "^8.3.2"
++      }
++    },
++    "node_modules/@bacons/xcode/node_modules/@expo/plist": {
++      "version": "0.0.18",
++      "resolved": "https://registry.npmjs.org/@expo/plist/-/plist-0.0.18.tgz",
++      "integrity": "sha512-+48gRqUiz65R21CZ/IXa7RNBXgAI/uPSdvJqoN9x1hfL44DNbUoWHgHiEXTx7XelcATpDwNTz6sHLfy0iNqf+w==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "@xmldom/xmldom": "~0.7.0",
++        "base64-js": "^1.2.3",
++        "xmlbuilder": "^14.0.0"
++      }
++    },
++    "node_modules/@bacons/xcode/node_modules/@xmldom/xmldom": {
++      "version": "0.7.13",
++      "resolved": "https://registry.npmjs.org/@xmldom/xmldom/-/xmldom-0.7.13.tgz",
++      "integrity": "sha512-lm2GW5PkosIzccsaZIz7tp8cPADSIlIHWDFTR1N0SzfinhhYgeIQjFMz4rYzanCScr3DqQLeomUDArp6MWKm+g==",
++      "deprecated": "this version has critical issues, please update to the latest version",
++      "dev": true,
++      "license": "MIT",
++      "engines": {
++        "node": ">=10.0.0"
++      }
++    },
++    "node_modules/@bacons/xcode/node_modules/xmlbuilder": {
++      "version": "14.0.0",
++      "resolved": "https://registry.npmjs.org/xmlbuilder/-/xmlbuilder-14.0.0.tgz",
++      "integrity": "sha512-ts+B2rSe4fIckR6iquDjsKbQFK2NlUk6iG5nf14mDEyldgoc2nEKZ3jZWMPTxGQwVgToSjt6VGIho1H8/fNFTg==",
++      "dev": true,
++      "license": "MIT",
++      "engines": {
++        "node": ">=8.0"
++      }
++    },
+     "node_modules/@expo-google-fonts/inter": {
+       "version": "0.4.3",
+       "resolved": "https://registry.npmjs.org/@expo-google-fonts/inter/-/inter-0.4.3.tgz",
+@@ -1820,6 +2198,109 @@
+         "excpretty": "build/cli.js"
+       }
+     },
++    "node_modules/@isaacs/cliui": {
++      "version": "8.0.2",
++      "resolved": "https://registry.npmjs.org/@isaacs/cliui/-/cliui-8.0.2.tgz",
++      "integrity": "sha512-O8jcjabXaleOG9DQ0+ARXWZBTfnP4WNAqzuiJK7ll44AmxGKv/J2M4TPjxjY3znBCfvBXFzucm1twdyFybFqEA==",
++      "dev": true,
++      "license": "ISC",
++      "dependencies": {
++        "string-width": "^5.1.2",
++        "string-width-cjs": "npm:string-width@^4.2.0",
++        "strip-ansi": "^7.0.1",
++        "strip-ansi-cjs": "npm:strip-ansi@^6.0.1",
++        "wrap-ansi": "^8.1.0",
++        "wrap-ansi-cjs": "npm:wrap-ansi@^7.0.0"
++      },
++      "engines": {
++        "node": ">=12"
++      }
++    },
++    "node_modules/@isaacs/cliui/node_modules/ansi-regex": {
++      "version": "6.6.0",
++      "resolved": "https://registry.npmjs.org/ansi-regex/-/ansi-regex-6.6.0.tgz",
++      "integrity": "sha512-XZ5apbzreCbXSKwPjJstu8R0zOi247w3XYwWxtwBXgpZrCyc1Ka7p9/xY0A9/diMewmHbEKz+FIraWaEWjlN5g==",
++      "dev": true,
++      "license": "MIT",
++      "engines": {
++        "node": ">=12"
++      },
++      "funding": {
++        "url": "https://github.com/chalk/ansi-regex?sponsor=1"
++      }
++    },
++    "node_modules/@isaacs/cliui/node_modules/ansi-styles": {
++      "version": "6.2.3",
++      "resolved": "https://registry.npmjs.org/ansi-styles/-/ansi-styles-6.2.3.tgz",
++      "integrity": "sha512-4Dj6M28JB+oAH8kFkTLUo+a2jwOFkuqb3yucU0CANcRRUbxS0cP0nZYCGjcc3BNXwRIsUVmDGgzawme7zvJHvg==",
++      "dev": true,
++      "license": "MIT",
++      "engines": {
++        "node": ">=12"
++      },
++      "funding": {
++        "url": "https://github.com/chalk/ansi-styles?sponsor=1"
++      }
++    },
++    "node_modules/@isaacs/cliui/node_modules/emoji-regex": {
++      "version": "9.2.2",
++      "resolved": "https://registry.npmjs.org/emoji-regex/-/emoji-regex-9.2.2.tgz",
++      "integrity": "sha512-L18DaJsXSUk2+42pv8mLs5jJT2hqFkFE4j21wOmgbUqsZ2hL72NsUU785g9RXgo3s0ZNgVl42TiHp3ZtOv/Vyg==",
++      "dev": true,
++      "license": "MIT"
++    },
++    "node_modules/@isaacs/cliui/node_modules/string-width": {
++      "version": "5.1.2",
++      "resolved": "https://registry.npmjs.org/string-width/-/string-width-5.1.2.tgz",
++      "integrity": "sha512-HnLOCR3vjcY8beoNLtcjZ5/nxn2afmME6lhrDrebokqMap+XbeW8n9TXpPDOqdGK5qcI3oT0GKTW6wC7EMiVqA==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "eastasianwidth": "^0.2.0",
++        "emoji-regex": "^9.2.2",
++        "strip-ansi": "^7.0.1"
++      },
++      "engines": {
++        "node": ">=12"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/sindresorhus"
++      }
++    },
++    "node_modules/@isaacs/cliui/node_modules/strip-ansi": {
++      "version": "7.2.0",
++      "resolved": "https://registry.npmjs.org/strip-ansi/-/strip-ansi-7.2.0.tgz",
++      "integrity": "sha512-yDPMNjp4WyfYBkHnjIRLfca1i6KMyGCtsVgoKe/z1+6vukgaENdgGBZt+ZmKPc4gavvEZ5OgHfHdrazhgNyG7w==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "ansi-regex": "^6.2.2"
++      },
++      "engines": {
++        "node": ">=12"
++      },
++      "funding": {
++        "url": "https://github.com/chalk/strip-ansi?sponsor=1"
++      }
++    },
++    "node_modules/@isaacs/cliui/node_modules/wrap-ansi": {
++      "version": "8.1.0",
++      "resolved": "https://registry.npmjs.org/wrap-ansi/-/wrap-ansi-8.1.0.tgz",
++      "integrity": "sha512-si7QWI6zUMq56bESFvagtmzMdGOtoxfR+Sez11Mobfc7tm+VkUckk9bW2UeffTGVUbOksxmSw0AA2gs8g71NCQ==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "ansi-styles": "^6.1.0",
++        "string-width": "^5.0.1",
++        "strip-ansi": "^7.0.1"
++      },
++      "engines": {
++        "node": ">=12"
++      },
++      "funding": {
++        "url": "https://github.com/chalk/wrap-ansi?sponsor=1"
++      }
++    },
+     "node_modules/@isaacs/ttlcache": {
+       "version": "1.4.1",
+       "resolved": "https://registry.npmjs.org/@isaacs/ttlcache/-/ttlcache-1.4.1.tgz",
+@@ -2050,6 +2531,17 @@
+         "url": "https://github.com/sponsors/oxc-project"
+       }
+     },
++    "node_modules/@pkgjs/parseargs": {
++      "version": "0.11.0",
++      "resolved": "https://registry.npmjs.org/@pkgjs/parseargs/-/parseargs-0.11.0.tgz",
++      "integrity": "sha512-+1VkjdD0QBLPodGrJUeqarH8VAIvQODIbwh9XpP5Syisf7YoQgsJKPNFoqqLQlu+VQ/tVSshMR6loPMn8U+dPg==",
++      "dev": true,
++      "license": "MIT",
++      "optional": true,
++      "engines": {
++        "node": ">=14"
++      }
++    },
+     "node_modules/@react-native/asset-utils": {
+       "version": "0.88.2",
+       "resolved": "https://registry.npmjs.org/@react-native/asset-utils/-/asset-utils-0.88.2.tgz",
+@@ -4459,6 +4951,16 @@
+         }
+       }
+     },
++    "node_modules/deepmerge": {
++      "version": "4.3.1",
++      "resolved": "https://registry.npmjs.org/deepmerge/-/deepmerge-4.3.1.tgz",
++      "integrity": "sha512-3sUqbMEc77XqpdNO7FRyRog+eW3ph+GYCbj+rK+uYyRMuwsVy0rMiVtPn+QJlKFvWP/1PYpapqYn0Me2knFn+A==",
++      "dev": true,
++      "license": "MIT",
++      "engines": {
++        "node": ">=0.10.0"
++      }
++    },
+     "node_modules/defaults": {
+       "version": "1.0.4",
+       "resolved": "https://registry.npmjs.org/defaults/-/defaults-1.0.4.tgz",
+@@ -4569,6 +5071,13 @@
+         "url": "https://github.com/fb55/domutils?sponsor=1"
+       }
+     },
++    "node_modules/eastasianwidth": {
++      "version": "0.2.0",
++      "resolved": "https://registry.npmjs.org/eastasianwidth/-/eastasianwidth-0.2.0.tgz",
++      "integrity": "sha512-I88TYZWc9XiYHRQ4/3c5rjjfgkjhLyW2luGIheGERbNQ6OY7yTybanSpDXZa8y7VUP9YmDcYa+eyq4ca7iLqWA==",
++      "dev": true,
++      "license": "MIT"
++    },
+     "node_modules/ee-first": {
+       "version": "1.1.1",
+       "resolved": "https://registry.npmjs.org/ee-first/-/ee-first-1.1.1.tgz",
+@@ -5386,6 +5895,36 @@
+         "node": ">=0.4.0"
+       }
+     },
++    "node_modules/foreground-child": {
++      "version": "3.3.1",
++      "resolved": "https://registry.npmjs.org/foreground-child/-/foreground-child-3.3.1.tgz",
++      "integrity": "sha512-gIXjKqtFuWEgzFRJA9WCQeSJLZDjgJUOMCMzxtvFq/37KojM1BFGufqsCy0r4qSQmYLsZYMeyRqzIWOMup03sw==",
++      "dev": true,
++      "license": "ISC",
++      "dependencies": {
++        "cross-spawn": "^7.0.6",
++        "signal-exit": "^4.0.1"
++      },
++      "engines": {
++        "node": ">=14"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/isaacs"
++      }
++    },
++    "node_modules/foreground-child/node_modules/signal-exit": {
++      "version": "4.1.0",
++      "resolved": "https://registry.npmjs.org/signal-exit/-/signal-exit-4.1.0.tgz",
++      "integrity": "sha512-bzyZ1e88w9O1iNJbKnOlvYTrWPDl46O1bG0D3XInv+9tkPrxrN8jUUTiFlDkkmKWgn1M6CfIA13SuGqOa9Korw==",
++      "dev": true,
++      "license": "ISC",
++      "engines": {
++        "node": ">=14"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/isaacs"
++      }
++    },
+     "node_modules/fresh": {
+       "version": "0.5.2",
+       "resolved": "https://registry.npmjs.org/fresh/-/fresh-0.5.2.tgz",
+@@ -5422,6 +5961,71 @@
+         "node": "6.* || 8.* || >= 10.*"
+       }
+     },
++    "node_modules/getenv": {
++      "version": "2.0.0",
++      "resolved": "https://registry.npmjs.org/getenv/-/getenv-2.0.0.tgz",
++      "integrity": "sha512-VilgtJj/ALgGY77fiLam5iD336eSWi96Q15JSAG1zi8NRBysm3LXKdGnHb4m5cuyxvOLQQKWpBZAT6ni4FI2iQ==",
++      "dev": true,
++      "license": "MIT",
++      "engines": {
++        "node": ">=6"
++      }
++    },
++    "node_modules/glob": {
++      "version": "10.5.0",
++      "resolved": "https://registry.npmjs.org/glob/-/glob-10.5.0.tgz",
++      "integrity": "sha512-DfXN8DfhJ7NH3Oe7cFmu3NCu1wKbkReJ8TorzSAFbSKrlNaQSKfIzqYqVY8zlbs2NLBbWpRiU52GX2PbaBVNkg==",
++      "deprecated": "Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me",
++      "dev": true,
++      "license": "ISC",
++      "dependencies": {
++        "foreground-child": "^3.1.0",
++        "jackspeak": "^3.1.2",
++        "minimatch": "^9.0.4",
++        "minipass": "^7.1.2",
++        "package-json-from-dist": "^1.0.0",
++        "path-scurry": "^1.11.1"
++      },
++      "bin": {
++        "glob": "dist/esm/bin.mjs"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/isaacs"
++      }
++    },
++    "node_modules/glob/node_modules/balanced-match": {
++      "version": "1.0.2",
++      "resolved": "https://registry.npmjs.org/balanced-match/-/balanced-match-1.0.2.tgz",
++      "integrity": "sha512-3oSeUO0TMV67hN1AmbXsK4yaqU7tjiHlbxRDZOpH0KW9+CeX4bRAaX0Anxt0tx2MrpRpWwQaPwIlISEJhYU5Pw==",
++      "dev": true,
++      "license": "MIT"
++    },
++    "node_modules/glob/node_modules/brace-expansion": {
++      "version": "2.1.8",
++      "resolved": "https://registry.npmjs.org/brace-expansion/-/brace-expansion-2.1.8.tgz",
++      "integrity": "sha512-BnlDzDYQoplTsZSvPi86CNzmbcb07X8ufR8fk1zivaiEJlXJkiq1MQyDCVmlWcsWbj6aWXqHnrwwevbrm/Saig==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "balanced-match": "^1.0.0"
++      }
++    },
++    "node_modules/glob/node_modules/minimatch": {
++      "version": "9.0.9",
++      "resolved": "https://registry.npmjs.org/minimatch/-/minimatch-9.0.9.tgz",
++      "integrity": "sha512-OBwBN9AL4dqmETlpS2zasx+vTeWclWzkblfZk7KTA5j3jeOONz/tRCnZomUyvNg83wL5Zv9Ss6HMJXAgL8R2Yg==",
++      "dev": true,
++      "license": "ISC",
++      "dependencies": {
++        "brace-expansion": "^2.0.2"
++      },
++      "engines": {
++        "node": ">=16 || 14 >=14.17"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/isaacs"
++      }
++    },
+     "node_modules/graceful-fs": {
+       "version": "4.2.12",
+       "resolved": "https://registry.npmjs.org/graceful-fs/-/graceful-fs-4.2.12.tgz",
+@@ -5626,6 +6230,22 @@
+       "integrity": "sha512-RHxMLp9lnKHGHRng9QFhRCMbYAcVpn69smSGcq3f36xjgVVWThj4qqLbTLlq7Ssj8B+fIQ1EuCEGI2lKsyQeIw==",
+       "license": "ISC"
+     },
++    "node_modules/jackspeak": {
++      "version": "3.4.3",
++      "resolved": "https://registry.npmjs.org/jackspeak/-/jackspeak-3.4.3.tgz",
++      "integrity": "sha512-OGlZQpz2yfahA/Rd1Y8Cd9SIEsqvXkLVoSw/cgwhnhFMDbsQFeZYoJJ7bIZBS9BcamUW96asq/npPWugM+RQBw==",
++      "dev": true,
++      "license": "BlueOak-1.0.0",
++      "dependencies": {
++        "@isaacs/cliui": "^8.0.2"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/isaacs"
++      },
++      "optionalDependencies": {
++        "@pkgjs/parseargs": "^0.11.0"
++      }
++    },
+     "node_modules/jest-get-type": {
+       "version": "29.6.3",
+       "resolved": "https://registry.npmjs.org/jest-get-type/-/jest-get-type-29.6.3.tgz",
+@@ -6580,6 +7200,16 @@
+         "url": "https://github.com/sponsors/isaacs"
+       }
+     },
++    "node_modules/minipass": {
++      "version": "7.1.3",
++      "resolved": "https://registry.npmjs.org/minipass/-/minipass-7.1.3.tgz",
++      "integrity": "sha512-tEBHqDnIoM/1rXME1zgka9g6Q2lcoCkxHLuc7ODJ5BxbP5d4c2Z5cGgtXAku59200Cx7diuHTOYfSBD8n6mm8A==",
++      "dev": true,
++      "license": "BlueOak-1.0.0",
++      "engines": {
++        "node": ">=16 || 14 >=14.17"
++      }
++    },
+     "node_modules/ms": {
+       "version": "2.1.3",
+       "resolved": "https://registry.npmjs.org/ms/-/ms-2.1.3.tgz",
+@@ -6869,6 +7499,13 @@
+         "node": ">=4"
+       }
+     },
++    "node_modules/package-json-from-dist": {
++      "version": "1.0.1",
++      "resolved": "https://registry.npmjs.org/package-json-from-dist/-/package-json-from-dist-1.0.1.tgz",
++      "integrity": "sha512-UEZIS3/by4OC8vL3P2dTXRETpebLI2NiI5vIrjaD/5UtrkFX/tNbwjTSRAGC/+7CAo2pIcBaRgWmcBBHcsaCIw==",
++      "dev": true,
++      "license": "BlueOak-1.0.0"
++    },
+     "node_modules/parse-png": {
+       "version": "2.1.0",
+       "resolved": "https://registry.npmjs.org/parse-png/-/parse-png-2.1.0.tgz",
+@@ -6905,6 +7542,30 @@
+       "integrity": "sha512-LDJzPVEEEPR+y48z93A0Ed0yXb8pAByGWo/k5YYdYgpY2/2EsOsksJrq7lOHxryrVOn1ejG6oAp8ahvOIQD8sw==",
+       "license": "MIT"
+     },
++    "node_modules/path-scurry": {
++      "version": "1.11.1",
++      "resolved": "https://registry.npmjs.org/path-scurry/-/path-scurry-1.11.1.tgz",
++      "integrity": "sha512-Xa4Nw17FS9ApQFJ9umLiJS4orGjm7ZzwUrwamcGQuHSzDyth9boKDaycYdDcZDuqYATXw4HFXgaqWTctW/v1HA==",
++      "dev": true,
++      "license": "BlueOak-1.0.0",
++      "dependencies": {
++        "lru-cache": "^10.2.0",
++        "minipass": "^5.0.0 || ^6.0.2 || ^7.0.0"
++      },
++      "engines": {
++        "node": ">=16 || 14 >=14.18"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/isaacs"
++      }
++    },
++    "node_modules/path-scurry/node_modules/lru-cache": {
++      "version": "10.4.3",
++      "resolved": "https://registry.npmjs.org/lru-cache/-/lru-cache-10.4.3.tgz",
++      "integrity": "sha512-JNAzZcXrCt42VGLuYz0zfAzDfAvJWW6AfYlDBQyDV5DClI2m5sAmK+OIO7s59XfsRsWHp02jAJrRadPRGTt6SQ==",
++      "dev": true,
++      "license": "ISC"
++    },
+     "node_modules/picocolors": {
+       "version": "1.1.1",
+       "resolved": "https://registry.npmjs.org/picocolors/-/picocolors-1.1.1.tgz",
+@@ -7990,6 +8651,35 @@
+         "node": ">=8"
+       }
+     },
++    "node_modules/string-width-cjs": {
++      "name": "string-width",
++      "version": "4.2.3",
++      "resolved": "https://registry.npmjs.org/string-width/-/string-width-4.2.3.tgz",
++      "integrity": "sha512-wKyQRQpjJ0sIp62ErSZdGsjMJWsap5oRNihHhu6G7JVO/9jIB6UyevL+tXuOqrng8j/cxKTWyWUwvSTriiZz/g==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "emoji-regex": "^8.0.0",
++        "is-fullwidth-code-point": "^3.0.0",
++        "strip-ansi": "^6.0.1"
++      },
++      "engines": {
++        "node": ">=8"
++      }
++    },
++    "node_modules/string-width-cjs/node_modules/strip-ansi": {
++      "version": "6.0.1",
++      "resolved": "https://registry.npmjs.org/strip-ansi/-/strip-ansi-6.0.1.tgz",
++      "integrity": "sha512-Y38VPSHcqkFrCpFnQ9vuSXmquuv5oXOKpGeT6aGrr3o3Gc9AlVa6JBfUSOCnbxGGZF+/0ooI7KrPuUSztUdU5A==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "ansi-regex": "^5.0.1"
++      },
++      "engines": {
++        "node": ">=8"
++      }
++    },
+     "node_modules/string-width/node_modules/strip-ansi": {
+       "version": "6.0.1",
+       "resolved": "https://registry.npmjs.org/strip-ansi/-/strip-ansi-6.0.1.tgz",
+@@ -8014,6 +8704,20 @@
+         "node": ">=6"
+       }
+     },
++    "node_modules/strip-ansi-cjs": {
++      "name": "strip-ansi",
++      "version": "6.0.1",
++      "resolved": "https://registry.npmjs.org/strip-ansi/-/strip-ansi-6.0.1.tgz",
++      "integrity": "sha512-Y38VPSHcqkFrCpFnQ9vuSXmquuv5oXOKpGeT6aGrr3o3Gc9AlVa6JBfUSOCnbxGGZF+/0ooI7KrPuUSztUdU5A==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "ansi-regex": "^5.0.1"
++      },
++      "engines": {
++        "node": ">=8"
++      }
++    },
+     "node_modules/strip-ansi/node_modules/ansi-regex": {
+       "version": "4.1.1",
+       "resolved": "https://registry.npmjs.org/ansi-regex/-/ansi-regex-4.1.1.tgz",
+@@ -8305,6 +9009,17 @@
+         "node": ">= 0.4.0"
+       }
+     },
++    "node_modules/uuid": {
++      "version": "8.3.2",
++      "resolved": "https://registry.npmjs.org/uuid/-/uuid-8.3.2.tgz",
++      "integrity": "sha512-+NYs2QeMWy+GWFOEm9xnn6HCDp0l7QBD7ml8zLUmJ+93Q5NF0NocErnwkTkXVFNiX3/fpC6afS8Dhb/gz7R7eg==",
++      "deprecated": "uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).",
++      "dev": true,
++      "license": "MIT",
++      "bin": {
++        "uuid": "dist/bin/uuid"
++      }
++    },
+     "node_modules/validate-npm-package-name": {
+       "version": "5.0.1",
+       "resolved": "https://registry.npmjs.org/validate-npm-package-name/-/validate-npm-package-name-5.0.1.tgz",
+@@ -8404,6 +9119,38 @@
+         "url": "https://github.com/chalk/wrap-ansi?sponsor=1"
+       }
+     },
++    "node_modules/wrap-ansi-cjs": {
++      "name": "wrap-ansi",
++      "version": "7.0.0",
++      "resolved": "https://registry.npmjs.org/wrap-ansi/-/wrap-ansi-7.0.0.tgz",
++      "integrity": "sha512-YVGIj2kamLSTxw6NsZjoBxfSwsn0ycdesmc4p+Q21c5zPuZ1pl+NfxVdxPtdHvmNVOQ6XSYG4AUtyt/Fi7D16Q==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "ansi-styles": "^4.0.0",
++        "string-width": "^4.1.0",
++        "strip-ansi": "^6.0.0"
++      },
++      "engines": {
++        "node": ">=10"
++      },
++      "funding": {
++        "url": "https://github.com/chalk/wrap-ansi?sponsor=1"
++      }
++    },
++    "node_modules/wrap-ansi-cjs/node_modules/strip-ansi": {
++      "version": "6.0.1",
++      "resolved": "https://registry.npmjs.org/strip-ansi/-/strip-ansi-6.0.1.tgz",
++      "integrity": "sha512-Y38VPSHcqkFrCpFnQ9vuSXmquuv5oXOKpGeT6aGrr3o3Gc9AlVa6JBfUSOCnbxGGZF+/0ooI7KrPuUSztUdU5A==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "ansi-regex": "^5.0.1"
++      },
++      "engines": {
++        "node": ">=8"
++      }
++    },
+     "node_modules/wrap-ansi/node_modules/strip-ansi": {
+       "version": "6.0.1",
+       "resolved": "https://registry.npmjs.org/strip-ansi/-/strip-ansi-6.0.1.tgz",
+diff --git a/app-movil/package.json b/app-movil/package.json
+index b50a444e..ffd77ba4 100644
+--- a/app-movil/package.json
++++ b/app-movil/package.json
+@@ -71,5 +71,8 @@
+       "ANDROID_SYNCHRONOUSLY_UPDATE_UI_PROPS": true,
+       "IOS_SYNCHRONOUSLY_UPDATE_UI_PROPS": true
+     }
++  },
++  "devDependencies": {
++    "@bacons/apple-targets": "^5.0.0"
+   }
+ }
+diff --git a/app-movil/src/App.js b/app-movil/src/App.js
+index 6f853dad..92b70e3e 100644
+--- a/app-movil/src/App.js
++++ b/app-movil/src/App.js
+@@ -61,6 +61,7 @@ import Album from './pantallas/Album'
+ import Escaner from './pantallas/Escaner'
+ import HojaDeAlbum from './pantallas/HojaDeAlbum'
+ import FotoCompartida from './pantallas/FotoCompartida'
++import { BuscadorDelIphone } from './datos/buscador-iphone'
+ import { LoCompartido } from './piezas/LoCompartido'
+ import { PideCodigo, QueAvisos, Seguridad } from './pantallas/Seguridad'
+ import Tablero from './pantallas/Tablero'
+@@ -209,6 +210,7 @@ function Todo() {
+       <MenuDeCarta nav={nav} />
+       <SinCobertura />
+       {!tienda && <DejarWidgets />}
++      {!tienda && <BuscadorDelIphone />}
+       <AlEntrar />
+       <AvisosDelMovil ir={irAvisado} />
+       <OfrecerAvisos />
+diff --git a/app-movil/src/datos/avisos-reglas.js b/app-movil/src/datos/avisos-reglas.js
+index b8f9f76d..0ef59485 100644
+--- a/app-movil/src/datos/avisos-reglas.js
++++ b/app-movil/src/datos/avisos-reglas.js
+@@ -20,3 +20,15 @@ export function paraSonar({ avisos, mensajes, vistos }) {
+ const H = 3600e3
+ // Desde dos horas antes: así te llega la primera ronda sin tener la app abierta.
+ export const tocaRonda = (T, mia, ahora = Date.now()) => Boolean(T && mia && mia.status === 'active' && T.format !== 'league' && (T.status === 'in_progress' || (['registration_open', 'registration_closed'].includes(T.status) && Date.parse(T.start_at) - ahora < 2 * H && ahora - Date.parse(T.start_at) < 6 * H)))
++
++// Lo que enseña la isla del iPhone. Los mismos casos que `Ronda.kt`.
++const VIVAS = new Set(['pending', 'active', 'awaiting_confirmation', 'disputed'])
++export function laRonda({ d, ronda, mesa, de }, yo) {
++  const T = d.T, base = { torneo: quitar(T.name), slug: T.slug, mesa: 0, rival: '', ronda: ronda ? (ronda.phase === 'top_cut' ? 'La final' : `Ronda ${ronda.round_number}`) : 'Entre rondas', hasta: null }
++  if (!ronda) return { ...base, titulo: d.R.length ? 'Esperando la siguiente' : 'Aún no ha empezado' }
++  if (!mesa) return { ...base, titulo: 'Esta no la juegas' }
++  if (mesa.status === 'bye') return { ...base, titulo: 'Descansas' }
++  if (!VIVAS.has(mesa.status)) return { ...base, titulo: 'Mesa terminada' }
++  const p = de.get(mesa.player_a_id === yo ? mesa.player_b_id : mesa.player_a_id), rival = quitar(p?.display_name || p?.username)
++  return { ...base, titulo: `Mesa ${mesa.table_number}`, mesa: mesa.table_number, rival, hasta: ronda.status === 'active' && ronda.ends_at ? Date.parse(ronda.ends_at) : null }
++}
+diff --git a/app-movil/src/datos/buscador-iphone.js b/app-movil/src/datos/buscador-iphone.js
+new file mode 100644
+index 00000000..83734463
+--- /dev/null
++++ b/app-movil/src/datos/buscador-iphone.js
+@@ -0,0 +1,27 @@
++// Tus cartas en el buscador del iPhone (tanda 1686): deslizas hacia abajo, escribes «umbreon» y salen. Se vuelven a dejar
++// cuando cambian, y si la colección está cerrada con la cara no se deja ninguna.
++import { useEffect } from 'react'
++import { HAY_BUSCADOR, indexar } from '../../modules/casa'
++import { usarYo } from '../base/sesion'
++import { usarCerrojo } from '../base/cerrojo'
++import { guardarPreferencia, leerPreferencia } from '../base/preferencias'
++import { usarLineas } from './coleccion'
++import { cartasPorClaves, claveDeLineaEnMercado } from '../../../js/mi-coleccion/datos.js'
++import { nombreDeCarta, nombreDeSet } from '../../../js/catalogo-series.js'
++
++const TOPE = 1500
++export function paraElBuscador(lineas, cartas) {
++  const m = new Map()
++  for (const l of lineas) { const k = claveDeLineaEnMercado(l); const x = m.get(k); if (x) x.n += Number(l.cantidad) || 1; else m.set(k, { c: cartas.get(k), n: Number(l.cantidad) || 1 }) }
++  return [...m.values()].filter((x) => x.c).slice(0, TOPE).map(({ c, n }) => ({ ruta: `/carta/${encodeURIComponent(c.id)}`, nombre: nombreDeCarta(c), debajo: `${nombreDeSet(c.tcg_sets || {})} · ${c.local_id}${n > 1 ? ` · tienes ${n}` : ' · la tienes'}` }))
++}
++export function BuscadorDelIphone() {
++  const yo = usarYo(), { data: L } = usarLineas(), cerrada = usarCerrojo().puesto
++  const firma = !yo || cerrada ? 'nada' : L ? `${yo}|${L.length}|${L.reduce((n, l) => n + (Number(l.cantidad) || 1), 0)}|${L[0]?.id || ''}` : null
++  useEffect(() => {
++    if (!HAY_BUSCADOR || !firma || leerPreferencia('buscador') === firma) return
++    const k = setTimeout(async () => { try { await indexar(firma === 'nada' ? [] : paraElBuscador(L, await cartasPorClaves(L))); guardarPreferencia('buscador', firma) } catch {} }, 6000)
++    return () => clearTimeout(k)
++  }, [firma])
++  return null
++}
+diff --git a/app-movil/src/datos/ronda-viva.js b/app-movil/src/datos/ronda-viva.js
+index 0bc71b37..a4c9da3b 100644
+--- a/app-movil/src/datos/ronda-viva.js
++++ b/app-movil/src/datos/ronda-viva.js
+@@ -1,19 +1,23 @@
+ // Tu ronda, en la pantalla de bloqueo (tanda 1682): mientras juegas, un aviso fijo con tu mesa, tu rival y lo que queda, que
+ // suena al empezar cada ronda. En Android lo lleva un servicio propio (`modules/casa`, Ronda.kt), que sigue con la app
+-// cerrada. En el iPhone, una app cerrada no puede mirar sola: necesita avisos enviados desde el servidor.
++// cerrada. En el iPhone sale también en la isla (targets/widgets), pero una app cerrada no puede mirar sola: la cuenta atrás sigue,
++// y la ronda siguiente se ve al abrirla. Para que cambie sola hacen falta avisos desde el servidor, y para eso, la cuenta de Apple.
+ import { useEffect, useState } from 'react'
+ import { AppState } from 'react-native'
+-import { HAY_CASA, empezarRonda, pararRonda } from '../../modules/casa'
++import { HAY_ISLA, HAY_SERVICIO, empezarRonda, pararRonda, pintarRonda, quitarRonda } from '../../modules/casa'
+ import { BASE, CLAVE } from '../base/supabase'
+ import { comoEstanLosAvisos, pedirAvisos } from './avisos-movil'
+-import { quitar, tocaRonda } from './avisos-reglas'
++import { laRonda, quitar, tocaRonda } from './avisos-reglas'
+ import { guardarPreferencia, leerPreferencia } from '../base/preferencias'
+ 
+ export function usarRondaViva(x, yo) {
+-  const T = x.d?.T, toca = HAY_CASA && tocaRonda(T, x.mia), [puede, setPuede] = useState(null), [quiere, setQuiere] = useState(leerPreferencia('ronda-viva') !== 'no')
+-  useEffect(() => { if (!toca) return; const m = () => comoEstanLosAvisos().then(setPuede, () => {}); m(); const s = AppState.addEventListener('change', (e) => e === 'active' && m()); return () => s.remove() }, [toca])
++  const T = x.d?.T, toca = (HAY_SERVICIO || (HAY_ISLA && T?.status === 'in_progress')) && tocaRonda(T, x.mia), [puede, setPuede] = useState(null), [quiere, setQuiere] = useState(leerPreferencia('ronda-viva') !== 'no')
++  useEffect(() => { if (!toca) return; if (HAY_ISLA) return setPuede('si'); const m = () => comoEstanLosAvisos().then(setPuede, () => {}); m(); const s = AppState.addEventListener('change', (e) => e === 'active' && m()); return () => s.remove() }, [toca])
+   const va = toca && quiere && puede === 'si'
+-  useEffect(() => { if (va) empezarRonda({ torneo: T.id, slug: T.slug, nombre: quitar(T.name), yo, base: BASE, clave: CLAVE }) }, [va, T?.id, yo])
+-  useEffect(() => { if (HAY_CASA && T && x.mia === null && T.status === 'in_progress') pararRonda() }, [T?.status, x.mia === null])
+-  return { toca, va, puede, poner: async (si) => { guardarPreferencia('ronda-viva', si ? 'si' : 'no'); setQuiere(si); if (!si) { pararRonda(); return true } const p = puede === 'si' || await pedirAvisos(); setPuede(p ? 'si' : 'no'); return p } }
++  const isla = va && HAY_ISLA ? JSON.stringify(laRonda(x, yo)) : null
++  useEffect(() => { if (isla) pintarRonda(JSON.parse(isla)) }, [isla])
++  useEffect(() => { if (HAY_ISLA && T && (['finished', 'cancelled'].includes(T.status) || (va && !x.mia))) quitarRonda() }, [T?.status, va, Boolean(x.mia)])
++  useEffect(() => { if (va && HAY_SERVICIO) empezarRonda({ torneo: T.id, slug: T.slug, nombre: quitar(T.name), yo, base: BASE, clave: CLAVE }) }, [va, T?.id, yo])
++  useEffect(() => { if (HAY_SERVICIO && T && x.mia === null && T.status === 'in_progress') pararRonda() }, [T?.status, x.mia === null])
++  return { toca, va, puede, poner: async (si) => { guardarPreferencia('ronda-viva', si ? 'si' : 'no'); setQuiere(si); if (!si) { pararRonda(); if (HAY_ISLA) quitarRonda(); return true } const p = puede === 'si' || await pedirAvisos(); setPuede(p ? 'si' : 'no'); return p } }
+ }
+diff --git a/app-movil/src/pantallas/Cuenta.js b/app-movil/src/pantallas/Cuenta.js
+index ea000826..dbbf01c4 100644
+--- a/app-movil/src/pantallas/Cuenta.js
++++ b/app-movil/src/pantallas/Cuenta.js
+@@ -33,7 +33,7 @@ import { usarNoLeidos } from '../datos/avisos'
+ import { AvisosApagados, usarAvisosDelMovil } from '../piezas/OfrecerAvisos'
+ import { cambiarCerrojo, usarCerrojo } from '../base/cerrojo'
+ import { Hoja } from '../piezas/Hoja'
+-import { HAY_CASA, pegarWidget, ponerAzulejo } from '../../modules/casa'
++import { HAY_AZULEJO, HAY_CASA, pegarWidget, ponerAzulejo } from '../../modules/casa'
+ import { usarLineas, valorDeCopia } from '../datos/coleccion'
+ import { cartasPorClaves, claveDeLineaEnMercado, preciosGuardados } from '../../../js/mi-coleccion/datos.js'
+ import { NIVELES, milesXp, nivelDeXp } from '../../../js/niveles.js'
+@@ -90,7 +90,7 @@ export function Ajustes({ navigation }) {
+     <Tramo titulo="PokeDoc" estilo={{ marginBottom: 0 }} />
+     {sesion && tipo !== 'tienda' && <Fila titulo="Cerrar mi colección" debajo="Con tu huella, tu cara o tu código" izquierda={<Icono nombre="lock" color="medio" />} derecha={<Switch accessibilityLabel="Cerrar mi colección" value={cerrojo.puesto} onValueChange={async (v) => { const x = await cambiarCerrojo(v); if (x) avisar(x, 'error') }} trackColor={{ true: '#0b8a60', false: t.cajaAlta }} thumbColor="#fff" />} />}
+     {HAY_CASA && tipo !== 'tienda' && <Fila titulo="Widgets" debajo="En la pantalla de inicio del móvil" onPress={() => setWidgets(true)} izquierda={<Icono nombre="layoutGrid" color="medio" />} derecha={<Icono nombre="chevronRight" tamano={18} color="tenue" />} />}
+-    {HAY_CASA && tipo !== 'tienda' && <Fila titulo="Botón de escanear" debajo="En los ajustes rápidos del móvil" onPress={() => { if (!ponerAzulejo()) avisar('Baja la barra de arriba, toca el lápiz y arrastra «Escanear»') }} izquierda={<Icono nombre="scan" color="medio" />} derecha={<Icono nombre="plus" tamano={18} color="tenue" />} />}
++    {HAY_AZULEJO && tipo !== 'tienda' && <Fila titulo="Botón de escanear" debajo="En los ajustes rápidos del móvil" onPress={() => { if (!ponerAzulejo()) avisar('Baja la barra de arriba, toca el lápiz y arrastra «Escanear»') }} izquierda={<Icono nombre="scan" color="medio" />} derecha={<Icono nombre="plus" tamano={18} color="tenue" />} />}
+     <Fila titulo="¿Algo falla? Cuéntanoslo" onPress={() => setContar(true)} izquierda={<Icono nombre="messageSquare" color="medio" />} derecha={<Icono nombre="chevronRight" tamano={18} color="tenue" />} />
+     <Fila titulo="Avisos del móvil" debajo={avisa === 'si' ? 'Encendidos' : 'Apagados'} onPress={() => (avisa === 'si' ? Linking.openSettings() : encender())} derecha={<Icono nombre="externalLink" tamano={18} color="tenue" />} izquierda={<Icono nombre="bell" color="medio" />} />
+     {sesion && <Fila titulo="De qué te avisamos" debajo="En la app y por correo" onPress={() => navigation.navigate('QueAvisos')} derecha={<Icono nombre="chevronRight" tamano={18} color="tenue" />} izquierda={<Icono nombre="sliders" color="medio" />} />}
+diff --git a/app-movil/src/pantallas/Historia.js b/app-movil/src/pantallas/Historia.js
+index 9a256aea..602b3964 100644
+--- a/app-movil/src/pantallas/Historia.js
++++ b/app-movil/src/pantallas/Historia.js
+@@ -16,7 +16,7 @@ import { Icono } from '../piezas/Icono'
+ import { Carta } from '../piezas/Carta'
+ import { Pokemon } from '../piezas/Pokemon'
+ import { Boton } from '../piezas/base'
+-import { HAY_CASA, aInstagram } from '../../modules/casa'
++import { HAY_HISTORIAS, aInstagram } from '../../modules/casa'
+ import { nombreDeCarta } from '../../../js/catalogo-series.js'
+ import { colorDeCarta } from './Carta'
+ import { Medalla } from './Tuyo'
+@@ -55,7 +55,7 @@ export default function Historia({ route, navigation }) {
+     <View style={{ gap: 14, paddingTop: 14 }}>
+       {titulos.length > 1 && <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 8 }}>{titulos.map((x, i) => <Toque key={x} vibra="toque" accessibilityState={{ selected: k === i }} onPress={() => setK(i)} estilo={{ height: 40, paddingHorizontal: 15, borderRadius: 20, justifyContent: 'center', backgroundColor: k === i ? '#fff' : 'rgba(255,255,255,.14)' }}><Texto tipo="chico" color={k === i ? '#0b1219' : '#fff'} estilo={{ fontFamily: 'Inter_600SemiBold' }}>{x}</Texto></Toque>)}</View>}
+       <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 8 }}>{fondos.map((c, i) => <Toque key={i} vibra="toque" accessibilityLabel={`Fondo ${i + 1}`} accessibilityState={{ selected: f === i }} onPress={() => setF(i)} estilo={{ width: 44, height: 44, padding: 3, borderRadius: 22, borderWidth: 3, borderColor: f === i ? '#fff' : 'transparent' }}><View style={{ flex: 1, borderRadius: 18, backgroundColor: c[0], borderWidth: 1, borderColor: 'rgba(255,255,255,.3)' }} /></Toque>)}</View>
+-      <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: M }}>{HAY_CASA && <Boton texto={va ? 'Preparándola…' : 'A Instagram'} icono="instagram" color="#d9488b" tinta="#fff" desactivado={va} onPress={() => mandar(true)} estilo={{ flex: 1 }} />}<Boton texto={HAY_CASA ? '' : 'Compartir'} icono="share" color="rgba(255,255,255,.16)" tinta="#fff" desactivado={va} onPress={() => mandar(false)} estilo={HAY_CASA ? { width: 64 } : { flex: 1 }} /></View>
++      <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: M }}>{HAY_HISTORIAS && <Boton texto={va ? 'Preparándola…' : 'A Instagram'} icono="instagram" color="#d9488b" tinta="#fff" desactivado={va} onPress={() => mandar(true)} estilo={{ flex: 1 }} />}<Boton texto={HAY_HISTORIAS ? '' : 'Compartir'} icono="share" color="rgba(255,255,255,.16)" tinta="#fff" desactivado={va} onPress={() => mandar(false)} estilo={HAY_HISTORIAS ? { width: 64 } : { flex: 1 }} /></View>
+     </View>
+   </View>
+ }
+diff --git a/app-movil/src/pantallas/TuAnio.js b/app-movil/src/pantallas/TuAnio.js
+index c0fe2ea5..92bb12c7 100644
+--- a/app-movil/src/pantallas/TuAnio.js
++++ b/app-movil/src/pantallas/TuAnio.js
+@@ -13,7 +13,7 @@ import { useQuery } from '@tanstack/react-query'
+ import { M } from '../base/tema'
+ import { usarYo } from '../base/sesion'
+ import { avisar } from '../base/avisar'
+-import { HAY_CASA, aInstagram } from '../../modules/casa'
++import { HAY_HISTORIAS, aInstagram } from '../../modules/casa'
+ import { Boton, Fallo, Vacio } from '../piezas/base'
+ import { num } from '../piezas/bloques'
+ import { Carta } from '../piezas/Carta'
+@@ -59,7 +59,7 @@ export default function TuAnio({ navigation }) {
+     <View style={{ paddingTop: s.top + 8, paddingHorizontal: 10, zIndex: 3 }}><View style={{ flexDirection: 'row', gap: 4 }}>{L.map((_, k) => <View key={k} style={{ flex: 1, height: 4, borderRadius: 2, overflow: 'hidden', backgroundColor: 'rgba(255,255,255,.3)' }}>{k < i ? <View style={{ flex: 1, backgroundColor: '#fff' }} /> : k === i ? <Animated.View style={[{ height: 4, backgroundColor: '#fff' }, barra]} /> : null}</View>)}</View>
+       <View style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: 8 }}><Texto tipo="fuerte" color="#fff" estilo={{ flex: 1 }}>Tu {r.anio} en PokeDoc</Texto>{cerrar}</View></View>
+     <View style={{ flex: 1, justifyContent: 'center', paddingHorizontal: 26, paddingBottom: ultima ? 0 : s.bottom + 30 }}>{ultima ? <Poster r={r} ancho={width} lienzo={ref} /> : <View key={i} style={{ alignItems: 'center', gap: 16 }}><Historia h={h} r={r} ancho={width} /></View>}</View>
+-    {ultima && <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: M, paddingBottom: s.bottom + 14, zIndex: 4 }}><Toque accessibilityLabel="Verlo otra vez" onPress={() => setI(0)} estilo={{ width: 54, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,.18)' }}><Icono nombre="refreshCw" tamano={23} color="#fff" /></Toque>{HAY_CASA && <Boton texto="A Instagram" icono="instagram" color="#d9488b" tinta="#fff" desactivado={va} onPress={() => compartir(true)} estilo={{ flex: 1, minHeight: 54 }} />}<Boton texto={HAY_CASA ? '' : 'Compartir'} icono="share" color="#fff" tinta="#10202c" desactivado={va} onPress={() => compartir(false)} estilo={{ flex: HAY_CASA ? 0 : 1, minHeight: 54 }} /></View>}
++    {ultima && <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: M, paddingBottom: s.bottom + 14, zIndex: 4 }}><Toque accessibilityLabel="Verlo otra vez" onPress={() => setI(0)} estilo={{ width: 54, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,.18)' }}><Icono nombre="refreshCw" tamano={23} color="#fff" /></Toque>{HAY_HISTORIAS && <Boton texto="A Instagram" icono="instagram" color="#d9488b" tinta="#fff" desactivado={va} onPress={() => compartir(true)} estilo={{ flex: 1, minHeight: 54 }} />}<Boton texto={HAY_HISTORIAS ? '' : 'Compartir'} icono="share" color="#fff" tinta="#10202c" desactivado={va} onPress={() => compartir(false)} estilo={{ flex: HAY_HISTORIAS ? 0 : 1, minHeight: 54 }} /></View>}
+     <View pointerEvents="box-none" style={{ position: 'absolute', inset: 0, top: s.top + 70, bottom: ultima ? s.bottom + 84 : 0, flexDirection: 'row' }}><Pressable accessibilityLabel="Anterior" style={{ flex: 1 }} {...zona(-1)} />{!ultima && <Pressable accessibilityLabel="Siguiente" style={{ flex: 2 }} {...zona(1)} />}</View>
+   </View>
+ }
+diff --git a/app-movil/src/piezas/LoCompartido.js b/app-movil/src/piezas/LoCompartido.js
+index fbc8be32..bc9bd670 100644
+--- a/app-movil/src/piezas/LoCompartido.js
++++ b/app-movil/src/piezas/LoCompartido.js
+@@ -3,6 +3,7 @@ import { useEffect } from 'react'
+ import { AppState } from 'react-native'
+ import * as Compartir from 'expo-sharing'
+ import { File, Paths } from 'expo-file-system'
++import { loQueAbre } from '../../modules/casa'
+ 
+ // `clearSharedPayloads` borra también la foto: antes se copia a lo que el móvil puede tirar cuando quiera.
+ const guardar = (u) => { const f = new File(Paths.cache, 'compartida.jpg'); if (f.exists) f.delete(); new File(u).copy(f); return `${f.uri}?${Date.now()}` }
+@@ -20,7 +21,9 @@ export function LoCompartido({ nav, ir }) {
+         if (copia) nav.navigate('FotoCompartida', { foto: copia }); else if (enlace) ir(enlace)
+       } catch { olvidar() } finally { va = false }
+     }
+-    const k = setTimeout(mirar, 250), s = AppState.addEventListener('change', (e) => e === 'active' && setTimeout(mirar, 120))
++    // Siri y el buscador dejan su ruta un momento después de poner la app delante.
++    const siri = () => { const r = nav.isReady() && loQueAbre(); if (r) ir(r) }
++    const k = setTimeout(mirar, 250), s = AppState.addEventListener('change', (e) => { if (e !== 'active') return; setTimeout(mirar, 120); for (const t of [100, 700, 1800]) setTimeout(siri, t) }); for (const t of [300, 1200, 2500]) setTimeout(siri, t)
+     return () => { clearTimeout(k); s.remove() }
+   }, [nav, ir])
+   return null
+diff --git a/app-movil/src/piezas/OfrecerAvisos.js b/app-movil/src/piezas/OfrecerAvisos.js
+index f93eeb7c..3d643375 100644
+--- a/app-movil/src/piezas/OfrecerAvisos.js
++++ b/app-movil/src/piezas/OfrecerAvisos.js
+@@ -6,6 +6,7 @@ import { M, usarTema } from '../base/tema'
+ import { usarYo } from '../base/sesion'
+ import { guardarPreferencia, leerPreferencia } from '../base/preferencias'
+ import { usarNoLeidos } from '../datos/avisos'
++import { HAY_SERVICIO } from '../../modules/casa'
+ import { comoEstanLosAvisos, HAY_AVISOS, pedirAvisos } from '../datos/avisos-movil'
+ import { Boton } from './base'
+ import { Hoja } from './Hoja'
+@@ -36,5 +37,5 @@ export function AvisosApagados() {
+ // En tu torneo: la ronda en la pantalla de bloqueo (solo Android; `v` es `usarRondaViva`).
+ export function AvisarRonda({ v }) {
+   const t = usarTema(); if (!v.toca || v.puede == null) return null
+-  return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginHorizontal: M, padding: 16, borderRadius: 24, backgroundColor: t.caja }}><Icono nombre="bell" tamano={26} color={v.va ? '#9d7bf5' : 'medio'} /><View style={{ flex: 1, gap: 2 }}><Texto tipo="fuerte">Tu ronda, con el móvil bloqueado</Texto><Texto tipo="chico" color="medio">Mesa, rival y tiempo. Suena al empezar</Texto></View><Switch accessibilityLabel="Tu ronda en la pantalla de bloqueo" value={v.va} onValueChange={async (si) => { if (!(await v.poner(si)) && si) Linking.openSettings() }} trackColor={{ true: '#7d5bd0', false: t.cajaAlta }} thumbColor="#fff" /></View>
++  return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginHorizontal: M, padding: 16, borderRadius: 24, backgroundColor: t.caja }}><Icono nombre="bell" tamano={26} color={v.va ? '#9d7bf5' : 'medio'} /><View style={{ flex: 1, gap: 2 }}><Texto tipo="fuerte">Tu ronda, con el móvil bloqueado</Texto><Texto tipo="chico" color="medio">{HAY_SERVICIO ? "Mesa, rival y tiempo. Suena al empezar" : "Mesa, rival y tiempo, también en la isla"}</Texto></View><Switch accessibilityLabel="Tu ronda en la pantalla de bloqueo" value={v.va} onValueChange={async (si) => { if (!(await v.poner(si)) && si) Linking.openSettings() }} trackColor={{ true: '#7d5bd0', false: t.cajaAlta }} thumbColor="#fff" /></View>
+ }
+diff --git a/app-movil/targets/widgets/Info.plist b/app-movil/targets/widgets/Info.plist
+new file mode 100644
+index 00000000..5510804d
+--- /dev/null
++++ b/app-movil/targets/widgets/Info.plist
+@@ -0,0 +1,11 @@
++<?xml version="1.0" encoding="UTF-8"?>
++<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
++<plist version="1.0">
++  <dict>
++    <key>NSExtension</key>
++    <dict>
++      <key>NSExtensionPointIdentifier</key>
++      <string>com.apple.widgetkit-extension</string>
++    </dict>
++  </dict>
++</plist>
+\ No newline at end of file
+diff --git a/app-movil/targets/widgets/Ronda.swift b/app-movil/targets/widgets/Ronda.swift
+new file mode 100644
+index 00000000..20ec2767
+--- /dev/null
++++ b/app-movil/targets/widgets/Ronda.swift
+@@ -0,0 +1,53 @@
++import ActivityKit
++import SwiftUI
++import WidgetKit
++
++// TU RONDA, en la pantalla de bloqueo y en la isla. La misma forma está en modules/casa/ios/CasaModule.swift: el sistema las
++// empareja por el nombre, y si una cambia tiene que cambiar la otra.
++struct RondaAttributes: ActivityAttributes {
++  struct ContentState: Codable, Hashable { var titulo: String; var mesa: Int; var rival: String; var ronda: String; var hasta: Date? }
++  var torneo: String
++  var slug: String
++}
++
++let morado = Color(red: 0.49, green: 0.36, blue: 0.82), noche = Color(red: 0.043, green: 0.07, blue: 0.1), ambar = Color(red: 0.89, green: 0.71, blue: 0.29)
++func enlace(_ ruta: String) -> URL { URL(string: "es.pokedoc.app://\(ruta)")! }
++
++// La cuenta atrás la lleva el sistema: sigue aunque la app esté cerrada.
++struct Queda: View {
++  let hasta: Date?
++  var body: some View { if let h = hasta, h > .now { Text(timerInterval: Date.now...h, countsDown: true).monospacedDigit().multilineTextAlignment(.trailing) } else if hasta != nil { Text("Tiempo") } }
++}
++
++struct RondaViva: Widget {
++  var body: some WidgetConfiguration {
++    ActivityConfiguration(for: RondaAttributes.self) { c in
++      VStack(alignment: .leading, spacing: 12) {
++        HStack(alignment: .center) {
++          VStack(alignment: .leading, spacing: 2) {
++            Text("\(c.state.ronda) · \(c.attributes.torneo)").font(.caption).foregroundStyle(.white.opacity(0.7)).lineLimit(1)
++            Text(c.state.titulo).font(.title2.bold()).lineLimit(1).minimumScaleFactor(0.7)
++            if !c.state.rival.isEmpty { Text("contra \(c.state.rival)").font(.subheadline).foregroundStyle(.white.opacity(0.85)).lineLimit(1) }
++          }
++          Spacer(minLength: 8)
++          Queda(hasta: c.state.hasta).font(.system(size: 34, weight: .bold, design: .rounded)).frame(maxWidth: 110, alignment: .trailing)
++        }
++        HStack(spacing: 10) {
++          Link(destination: enlace("torneo/\(c.attributes.slug)/mesa")) { Text("Mi mesa").font(.subheadline.bold()).frame(maxWidth: .infinity).padding(.vertical, 9).background(.white, in: Capsule()).foregroundStyle(noche) }
++          Link(destination: enlace("torneo/\(c.attributes.slug)/mesa?ver=juez")) { Label("Juez", systemImage: "flag.fill").font(.subheadline.bold()).frame(maxWidth: .infinity).padding(.vertical, 9).background(.white.opacity(0.18), in: Capsule()) }
++        }
++      }
++      .padding(16).foregroundStyle(.white).activityBackgroundTint(Color(red: 0.2, green: 0.13, blue: 0.42)).activitySystemActionForegroundColor(.white)
++      .widgetURL(enlace("torneo/\(c.attributes.slug)/mesa"))
++    } dynamicIsland: { c in
++      DynamicIsland {
++        DynamicIslandExpandedRegion(.leading) { VStack(alignment: .leading) { Text(c.state.ronda).font(.caption).foregroundStyle(.secondary); Text(c.state.titulo).font(.title3.bold()).lineLimit(1) }.padding(.leading, 6) }
++        DynamicIslandExpandedRegion(.trailing) { Queda(hasta: c.state.hasta).font(.system(size: 28, weight: .bold, design: .rounded)).foregroundStyle(ambar).padding(.trailing, 6) }
++        DynamicIslandExpandedRegion(.bottom) { HStack { Text(c.state.rival.isEmpty ? c.attributes.torneo : "contra \(c.state.rival)").font(.subheadline).lineLimit(1); Spacer(); Link(destination: enlace("torneo/\(c.attributes.slug)/mesa?ver=juez")) { Label("Juez", systemImage: "flag.fill").font(.caption.bold()).padding(.horizontal, 12).padding(.vertical, 7).background(morado, in: Capsule()) } }.padding(.horizontal, 6) }
++      } compactLeading: { HStack(spacing: 3) { Image(systemName: "trophy.fill"); Text("\(c.state.mesa)").bold() }.foregroundStyle(ambar) }
++        compactTrailing: { Queda(hasta: c.state.hasta).frame(maxWidth: 48).foregroundStyle(ambar) }
++        minimal: { Image(systemName: "trophy.fill").foregroundStyle(ambar) }
++        .widgetURL(enlace("torneo/\(c.attributes.slug)/mesa")).keylineTint(morado)
++    }
++  }
++}
+diff --git a/app-movil/targets/widgets/Widgets.swift b/app-movil/targets/widgets/Widgets.swift
+new file mode 100644
+index 00000000..922b1de8
+--- /dev/null
++++ b/app-movil/targets/widgets/Widgets.swift
+@@ -0,0 +1,100 @@
++import AppIntents
++import SwiftUI
++import WidgetKit
++
++// LOS WIDGETS: tu colección, el próximo set y los retos, en la pantalla de inicio y en la de bloqueo. No piden nada a
++// internet: enseñan lo último que les ha dejado la app, como los de Android (Widgets.kt).
++struct Momento: TimelineEntry { let date: Date; let d: [String: Any] }
++struct Fuente: TimelineProvider {
++  func placeholder(in: Context) -> Momento { Momento(date: .now, d: ["valor": "1.250 €", "cambio": "▲ 3 %", "sube": true]) }
++  func getSnapshot(in c: Context, completion: @escaping (Momento) -> Void) { completion(c.isPreview && Caja.datos.isEmpty ? placeholder(in: c) : Momento(date: .now, d: Caja.datos)) }
++  // A medianoche cambian los días que faltan y los retos.
++  func getTimeline(in: Context, completion: @escaping (Timeline<Momento>) -> Void) {
++    let hoy = Calendar.current.startOfDay(for: .now)
++    completion(Timeline(entries: [Momento(date: .now, d: Caja.datos)] + (1...3).compactMap { Calendar.current.date(byAdding: .day, value: $0, to: hoy) }.map { Momento(date: $0, d: Caja.datos) }, policy: .atEnd))
++  }
++}
++let verde = Color(red: 0.2, green: 0.83, blue: 0.6), rojo = Color(red: 0.95, green: 0.42, blue: 0.45)
++
++struct Linea: Shape {
++  let puntos: [Double]
++  func path(in r: CGRect) -> Path {
++    var p = Path(); guard puntos.count > 1, let a = puntos.min(), let b = puntos.max() else { return p }
++    for (i, v) in puntos.enumerated() { let q = CGPoint(x: r.width * CGFloat(i) / CGFloat(puntos.count - 1), y: b == a ? r.midY : r.height * (1 - CGFloat((v - a) / (b - a)))); if i == 0 { p.move(to: q) } else { p.addLine(to: q) } }
++    return p
++  }
++}
++struct ColeccionVista: View {
++  @Environment(\.widgetFamily) var forma
++  let e: Momento
++  var body: some View {
++    let v = e.d["valor"] as? String ?? "PokeDoc", c = e.d["cambio"] as? String ?? "", sube = e.d["sube"] as? Bool ?? true
++    switch forma {
++    case .accessoryInline: Text("\(v) \(c)")
++    case .accessoryRectangular: VStack(alignment: .leading) { Text("Tu colección").font(.caption2); Text(v).font(.title3.bold()).minimumScaleFactor(0.6).lineLimit(1); Text(c).font(.caption2).lineLimit(1) }.frame(maxWidth: .infinity, alignment: .leading)
++    default:
++      VStack(alignment: .leading, spacing: 3) {
++        HStack { Image(systemName: "rectangle.portrait.on.rectangle.portrait.fill").foregroundStyle(ambar); Text("Tu colección").font(.caption.bold()).foregroundStyle(.white.opacity(0.7)) }
++        Spacer(minLength: 2)
++        if let p = e.d["puntos"] as? [Double], p.count > 1 { Linea(puntos: p).stroke(sube ? verde : rojo, style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round)).frame(maxHeight: forma == .systemMedium ? 54 : 34) }
++        Text(v).font(.system(size: forma == .systemMedium ? 34 : 26, weight: .bold, design: .rounded)).minimumScaleFactor(0.5).lineLimit(1)
++        Text(c).font(.caption.bold()).foregroundStyle(sube ? verde : rojo).lineLimit(1).minimumScaleFactor(0.7)
++      }.foregroundStyle(.white).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
++    }
++  }
++}
++struct Coleccion: Widget {
++  var body: some WidgetConfiguration {
++    StaticConfiguration(kind: "coleccion", provider: Fuente()) { e in ColeccionVista(e: e).containerBackground(LinearGradient(colors: [Color(red: 0.13, green: 0.23, blue: 0.31), noche], startPoint: .top, endPoint: .bottom), for: .widget).widgetURL(enlace("mi-coleccion")) }
++      .configurationDisplayName("Tu colección").description("Lo que vale y cómo va el mes.").supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryInline])
++  }
++}
++struct ProximoVista: View {
++  @Environment(\.widgetFamily) var forma
++  let e: Momento
++  var body: some View {
++    let s = e.d["set"] as? [String: Any], nombre = s?["nombre"] as? String ?? "", f = DateFormatter(); let _ = { f.dateFormat = "yyyy-MM-dd" }()
++    let dias = (s?["dia"] as? String).flatMap { f.date(from: $0) }.map { max(0, Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: e.date), to: $0).day ?? 0) }
++    switch forma {
++    case .accessoryCircular: ZStack { AccessoryWidgetBackground(); VStack(spacing: -2) { Text(dias.map(String.init) ?? "—").font(.title2.bold()); Text("días").font(.system(size: 10)) } }
++    case .accessoryInline: Text(dias.map { "\(nombre): \($0) días" } ?? "Sin fecha")
++    default:
++      VStack(alignment: .leading, spacing: 2) { HStack { Image(systemName: "calendar").foregroundStyle(ambar); Text("Próximo set").font(.caption.bold()).foregroundStyle(.white.opacity(0.7)) }; Spacer(); Text(dias.map(String.init) ?? "—").font(.system(size: 54, weight: .bold, design: .rounded)); Text(dias == 0 ? "¡Es hoy!" : dias == 1 ? "día" : "días").font(.caption.bold()).foregroundStyle(.white.opacity(0.7)); Text(nombre).font(.subheadline.bold()).lineLimit(2).minimumScaleFactor(0.7) }.foregroundStyle(.white).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
++    }
++  }
++}
++struct Proximo: Widget {
++  var body: some WidgetConfiguration {
++    StaticConfiguration(kind: "proximo", provider: Fuente()) { e in ProximoVista(e: e).containerBackground(LinearGradient(colors: [morado, Color(red: 0.2, green: 0.13, blue: 0.42)], startPoint: .top, endPoint: .bottom), for: .widget).widgetURL(enlace("lanzamientos")) }
++      .configurationDisplayName("El próximo set").description("Los días que faltan.").supportedFamilies([.systemSmall, .accessoryCircular, .accessoryInline])
++  }
++}
++struct RetosVista: View {
++  @Environment(\.widgetFamily) var forma
++  let e: Momento
++  var body: some View {
++    let f = DateFormatter(); let _ = { f.dateFormat = "yyyy-MM-dd" }()
++    let mismo = f.string(from: e.date) == e.d["retosDia"] as? String, de = max(1, e.d["retosDe"] as? Int ?? 8), n = mismo ? e.d["retos"] as? Int ?? 0 : 0, racha = e.d["racha"] as? Int ?? 0
++    if forma == .accessoryCircular { Gauge(value: Double(n), in: 0...Double(de)) { Image(systemName: "target") } currentValueLabel: { Text("\(n)") }.gaugeStyle(.accessoryCircularCapacity) }
++    else { VStack(spacing: 8) { ZStack { Circle().stroke(.white.opacity(0.2), lineWidth: 10); Circle().trim(from: 0, to: CGFloat(n) / CGFloat(de)).stroke(.white, style: StrokeStyle(lineWidth: 10, lineCap: .round)).rotationEffect(.degrees(-90)); VStack(spacing: -2) { Text("\(n)").font(.system(size: 32, weight: .bold, design: .rounded)); Text("de \(de)").font(.caption2) } }.padding(4); HStack(spacing: 4) { Image(systemName: "flame.fill").foregroundStyle(ambar); Text("\(racha) \(racha == 1 ? "día" : "días")").font(.caption.bold()) } }.foregroundStyle(.white) }
++  }
++}
++struct Retos: Widget {
++  var body: some WidgetConfiguration {
++    StaticConfiguration(kind: "retos", provider: Fuente()) { e in RetosVista(e: e).containerBackground(LinearGradient(colors: [Color(red: 0.12, green: 0.56, blue: 0.38), Color(red: 0.06, green: 0.29, blue: 0.21)], startPoint: .top, endPoint: .bottom), for: .widget).widgetURL(enlace("retos")) }
++      .configurationDisplayName("Los retos de hoy").description("Los que llevas y tu racha.").supportedFamilies([.systemSmall, .accessoryCircular])
++  }
++}
++// «Escanear» en el centro de control y en la pantalla de bloqueo: el botón de los ajustes rápidos de Android. Desde iOS 18.
++@available(iOS 18.0, *)
++struct BotonDeEscanear: ControlWidget {
++  var body: some ControlWidgetConfiguration { StaticControlConfiguration(kind: "es.pokedoc.app.escanear") { ControlWidgetButton(action: Escanear()) { Label("Escanear", systemImage: "camera.viewfinder") } }.displayName("Escanear una carta") }
++}
++
++@main
++struct PokeDocWidgets: WidgetBundle {
++  var body: some Widget {
++    Coleccion(); Proximo(); Retos(); RondaViva()
++    if #available(iOS 18.0, *) { BotonDeEscanear() }
++  }
++}
+diff --git a/app-movil/targets/widgets/_shared/Siri.swift b/app-movil/targets/widgets/_shared/Siri.swift
+new file mode 100644
+index 00000000..bdc11c79
+--- /dev/null
++++ b/app-movil/targets/widgets/_shared/Siri.swift
+@@ -0,0 +1,37 @@
++import AppIntents
++import Foundation
++
++// Lo que comparten la app y sus widgets, y lo que se le puede pedir a Siri (tanda 1686). La app deja los datos con
++// `dejarWidgets` (modules/casa); si la colección está cerrada con la cara, llega ya tapada.
++enum Caja {
++  static let grupo = "group.es.pokedoc.app"
++  static var sitio: UserDefaults { UserDefaults(suiteName: grupo) ?? .standard }
++  static var datos: [String: Any] { (sitio.string(forKey: "datos")?.data(using: .utf8)).flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] } ?? [:] }
++}
++
++struct ValorDeLaColeccion: AppIntent {
++  static var title: LocalizedStringResource = "Cuánto vale mi colección"
++  static var description = IntentDescription("Lo que valen hoy tus cartas de Pokémon.")
++  func perform() async throws -> some IntentResult & ProvidesDialog {
++    let v = Caja.datos["valor"] as? String ?? ""
++    if v.isEmpty || v == "—" || v.hasPrefix("Entra") { return .result(dialog: "Abre PokeDoc una vez y ya podré decírtelo.") }
++    if v.contains("•") { return .result(dialog: "La tienes cerrada. Ábrela en PokeDoc para verla.") }
++    let c = Caja.datos["cambio"] as? String ?? ""
++    return .result(dialog: "Tu colección vale \(v). \(c.isEmpty ? "" : (Caja.datos["sube"] as? Bool ?? true) ? "Este mes va subiendo." : "Este mes ha bajado.")")
++  }
++}
++
++struct Escanear: AppIntent {
++  static var title: LocalizedStringResource = "Escanear una carta"
++  static var description = IntentDescription("Abre la cámara de PokeDoc.")
++  static var openAppWhenRun = true
++  // La app lo recoge al ponerse delante (`loQueAbre`).
++  func perform() async throws -> some IntentResult { Caja.sitio.set("/escaner", forKey: "abrir"); return .result() }
++}
++
++struct Atajos: AppShortcutsProvider {
++  static var appShortcuts: [AppShortcut] {
++    AppShortcut(intent: ValorDeLaColeccion(), phrases: ["Cuánto vale mi colección en \(.applicationName)", "Mi colección de \(.applicationName)"], shortTitle: "Mi colección", systemImageName: "chart.line.uptrend.xyaxis")
++    AppShortcut(intent: Escanear(), phrases: ["Escanea una carta con \(.applicationName)", "Escanear con \(.applicationName)"], shortTitle: "Escanear", systemImageName: "camera.viewfinder")
++  }
++}
+diff --git a/app-movil/targets/widgets/expo-target.config.js b/app-movil/targets/widgets/expo-target.config.js
+new file mode 100644
+index 00000000..bb556a2d
+--- /dev/null
++++ b/app-movil/targets/widgets/expo-target.config.js
+@@ -0,0 +1,7 @@
++// Los widgets del iPhone, la ronda en la pantalla de bloqueo y la isla, y el botón «Escanear» del centro de control
++// (tanda 1686). Son otra app dentro de la app: reciben lo que la nuestra deja en el grupo compartido.
++module.exports = (config) => ({
++  type: 'widget', name: 'PokeDocWidgets', displayName: 'PokeDoc', deploymentTarget: '17.0',
++  frameworks: ['SwiftUI', 'WidgetKit', 'ActivityKit', 'AppIntents'],
++  entitlements: { 'com.apple.security.application-groups': config.ios.entitlements['com.apple.security.application-groups'] },
++})
+diff --git a/normas/interfaz.md b/normas/interfaz.md
+index 7e066cd3..708c1405 100644
+--- a/normas/interfaz.md
++++ b/normas/interfaz.md
+@@ -926,3 +926,7 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
+ - **Un aviso del móvil sale de `datos/avisos-movil.js`** (1682): trae lo que hay en `user_notifications`, así que un tipo nuevo de la web
+   suena solo en la app. Si su enlace no lo conoce `enlaces.js`, se abre la web: añádelo ahí. Una app cerrada no puede mirar más a menudo
+   que cada cuarto de hora; lo que no puede esperar (una ronda) va en un servicio con aviso fijo (`Ronda.kt`), y solo en Android.
++- **Los widgets y la isla del iPhone son otra app** (1686, `app-movil/targets/widgets`, con `@bacons/apple-targets`): no ven nada de la
++  nuestra. Reciben lo que deja `dejarWidgets` en el grupo `group.es.pokedoc.app`, y piden cosas dejando una ruta que recoge
++  `loQueAbre`. `RondaAttributes` está escrita dos veces (ahí y en `modules/casa/ios`): si cambia una, cambia la otra. `HAY_CASA` ya no
++  quiere decir «Android»: lo de cada sistema se pregunta con `HAY_SERVICIO`, `HAY_AZULEJO`, `HAY_ISLA`…
 -- 
 2.43.0
 

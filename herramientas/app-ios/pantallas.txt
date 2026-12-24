@@ -28,3 +28,6 @@ ajustes nav:Ajustes 5
 conversacion nav:Conversacion|{"id":"c1"} 7
 sellado cartas?producto=20071 7
 tema-tuyo nav:Tema|{"id":"mio-tema"} 6
+que-avisos nav:QueAvisos 5
+seguridad nav:Seguridad 5
+hoja-de-album nav:HojaDeAlbum 5
