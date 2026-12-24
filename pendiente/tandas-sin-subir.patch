@@ -1,7 +1,7 @@
 From 759aca220a528a20931517a3a3980ec0d73120eb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 09:29:38 +0000
-Subject: [PATCH 1/7] =?UTF-8?q?1682:=20en=20la=20app:=20los=20avisos=20del?=
+Subject: [PATCH 1/8] =?UTF-8?q?1682:=20en=20la=20app:=20los=20avisos=20del?=
  =?UTF-8?q?=20m=C3=B3vil=20y=20tu=20ronda=20en=20la=20pantalla=20de=20bloq?=
  =?UTF-8?q?ueo?=
 MIME-Version: 1.0
@@ -851,7 +851,7 @@ index d7fac2bf..7e066cd3 100644
 From 8abfed2f88cc69c016c543504fcf0cb31c8719bb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 09:39:48 +0000
-Subject: [PATCH 2/7] =?UTF-8?q?1683:=20en=20la=20app:=20una=20hoja=20de=20?=
+Subject: [PATCH 2/8] =?UTF-8?q?1683:=20en=20la=20app:=20una=20hoja=20de=20?=
  =?UTF-8?q?=C3=A1lbum=20entera=20de=20una=20foto?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -1432,7 +1432,7 @@ index a6e6c4ab..cb466b84 100644
 From 571dbb7ef53ab59b7973ebe90e8fbe4a6039e782 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 09:43:18 +0000
-Subject: [PATCH 3/7] =?UTF-8?q?1684:=20en=20la=20app:=20de=20qu=C3=A9=20te?=
+Subject: [PATCH 3/8] =?UTF-8?q?1684:=20en=20la=20app:=20de=20qu=C3=A9=20te?=
  =?UTF-8?q?=20avisa,=20dos=20pasos=20y=20comparar=20colecciones?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -1794,7 +1794,7 @@ index 00000000..ce86971b
 From b13ea7ada3c3b17d4d98af9448b15015b06ce987 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 09:46:16 +0000
-Subject: [PATCH 4/7] =?UTF-8?q?1685:=20en=20la=20app:=20compartir=20una=20?=
+Subject: [PATCH 4/8] =?UTF-8?q?1685:=20en=20la=20app:=20compartir=20una=20?=
  =?UTF-8?q?foto=20con=20PokeDoc=20y=20escanear=20desde=20los=20ajustes=20r?=
  =?UTF-8?q?=C3=A1pidos?=
 MIME-Version: 1.0
@@ -2183,7 +2183,7 @@ index 00000000..fbc8be32
 From 697d549d049c8e2ac0854bf7d65c33c6ea7d4d99 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 09:51:39 +0000
-Subject: [PATCH 5/7] 1686: en el iPhone: la ronda en la isla, widgets, Siri y
+Subject: [PATCH 5/8] 1686: en el iPhone: la ronda en la isla, widgets, Siri y
  el buscador
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
@@ -3773,7 +3773,7 @@ index 7e066cd3..708c1405 100644
 From f160f52ea13317fc41349061a7e998e44eab087a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 10:23:06 +0000
-Subject: [PATCH 6/7] =?UTF-8?q?1687:=20la=20carta=20al=20lado,=20comparar?=
+Subject: [PATCH 6/8] =?UTF-8?q?1687:=20la=20carta=20al=20lado,=20comparar?=
  =?UTF-8?q?=20colecciones,=20vender=20a=20dos=20lados=20y=20el=20m=C3=B3vi?=
  =?UTF-8?q?l=20como=20esc=C3=A1ner=20del=20ordenador?=
 MIME-Version: 1.0
@@ -5056,7 +5056,7 @@ index d107861c..211f304b 100644
 From f2dd9708efa4c9f32a72c802be8f2aa3a92a1c87 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 10:35:14 +0000
-Subject: [PATCH 7/7] 1688: la app vuelve a arrancar
+Subject: [PATCH 7/8] 1688: la app vuelve a arrancar
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -5254,6 +5254,207 @@ index 708c1405..ebec2674 100644
 +- **Lo que la app comparte con la web no toca la página al cargarse** (1688): en un móvil hay `window` pero no `location` ni `document`, y un
 +  `window.location.pathname` suelto en `notifications.js` dejó la app sin arrancar. En el navegador (`mira.sh`) no se ve. Lo caza
 +  `test-app-arranque.mjs`: se pasa siempre que la app importe algo nuevo de `js/`, y la app se ABRE en el emulador antes de dar un APK.
+-- 
+2.43.0
+
+
+From a9e9ef91ba2019aa4e151d60324b142b6126d027 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 11:05:33 +0000
+Subject: [PATCH 8/8] =?UTF-8?q?1689:=20banderas=20en=20el=20mostrador=20y?=
+ =?UTF-8?q?=20tipos=20de=20energ=C3=ADa=20sin=20repetir?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md              | 10 ++++++++++
+ SCHEMA.md                |  5 +++++
+ css/tienda-vender.css    |  2 ++
+ js/carta-traducciones.js |  4 +++-
+ js/precio-vista.js       |  3 +++
+ js/tienda-comprar.js     |  6 +++---
+ js/tienda-por-poner.js   |  4 ++--
+ js/tienda-vender.js      |  6 ++++--
+ novedades.json           |  7 +++++++
+ 9 files changed, 39 insertions(+), 8 deletions(-)
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 7d99fdb4..bd34906c 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,16 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-24 (926) — PINGU-Claude (1689 — Banderas en el mostrador y tipos de energía sin repetir)
++
++**En la web**: el mostrador de las tiendas (ordenador y móvil) y los filtros de la colección (ordenador, móvil y, con el próximo APK, las apps).
++
++- **La bandera en vez de «ES» o «EN»** en Vender, Comprar, Cambio y Por poner a la venta. En las apps ya era así.
++- **La chapa de PSA** se partía en dos líneas en Vender.
++- **«Metal» y «Metálica», «Oscuro» y «Oscura»** salían como filtros distintos en Mi colección: hay cartas guardadas con el tipo en español. Ahora son uno.
++
++**Ficheros**: `js/precio-vista.js` (`lengua`), `js/tienda-{vender,comprar,por-poner}.js`, `js/carta-traducciones.js`, `css/tienda-vender.css`. En `pruebas`: `test-tanda-1689.mjs`.
++
+ ## 2026-12-24 (925) — PINGU-Claude (1688 — La app vuelve a arrancar)
+ 
+ **Solo en las apps.** La 1.3 (PAQUETE 11), que no llegó a salir, no arrancaba ni en Android ni en iPhone: `notifications.js`, que la app usa desde la 1684, leía la dirección de la página nada más cargarse, y en un móvil no hay dirección. En la web no se notaba.
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 08ff510d..6896b702 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55247,6 +55247,11 @@ jugadores con la migración 1438 en el PostgreSQL local.
+ - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
+   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
+ 
++## Tanda 1689 — Banderas en el mostrador y tipos de energía sin repetir
++
++- `lengua(id)` en `precio-vista.js`: la bandera con su nombre en `title` y las letras en `sr-only`. Necesita `css/cardmarket.css`, que el mostrador pide al abrirse.
++- `tipoEs` pasa antes por `TIPO_IGUAL`, los nombres en español que vienen en `tcg_cards.types`. No se toca la base.
++
+ ## Tanda 1688 — La app vuelve a arrancar
+ 
+ - `notifications.js` guarda `llegada` solo si hay `window.location`. React Native define `window` sin `location`.
+diff --git a/css/tienda-vender.css b/css/tienda-vender.css
+index 9b969ab2..14892f21 100644
+--- a/css/tienda-vender.css
++++ b/css/tienda-vender.css
+@@ -101,6 +101,8 @@ html:has(.tdv[open]) { overflow: hidden; }
+ .tdv-resultado:hover,
+ .tdv-resultado:focus-visible { background: var(--ice); }
+ .tdv-resultado span { display: grid; min-width: 0; }
++.tdv-resultado :is(.chapa-gradeo, .tdm-idi) { display: inline-flex; }
++.tdv-resultado .sr-only { display: block; }
+ .tdv-resultado small,
+ .tdv-linea small { color: var(--text-mid); font-size: var(--t-xs); }
+ .tdv-res-der { text-align: right; flex: none; }
+diff --git a/js/carta-traducciones.js b/js/carta-traducciones.js
+index a3ad188a..4ab73d77 100644
+--- a/js/carta-traducciones.js
++++ b/js/carta-traducciones.js
+@@ -29,7 +29,9 @@ const traducir = (tabla, valor) => {
+   return tabla[valor] || String(valor)
+ }
+ 
+-export const tipoEs = (v) => traducir(TIPOS_ES, v)
++// Hay cartas con el tipo ya en español y en otro género: salían «Metal» y «Metálica» como dos filtros (1688).
++const TIPO_IGUAL = { Metálica: 'Metal', Metálico: 'Metal', Acero: 'Metal', Oscura: 'Oscuro', Oscuridad: 'Oscuro', Incoloro: 'Incolora', Psíquica: 'Psíquico', Eléctrico: 'Rayo' }
++export const tipoEs = (v) => traducir(TIPOS_ES, TIPO_IGUAL[v] || v)
+ export const faseEs = (v) => traducir(FASES_ES, v)
+ export const categoriaEs = (v) => traducir(CATEGORIAS_ES, v)
+ export const entrenadorEs = (v) => traducir(ENTRENADORES_ES, v)
+diff --git a/js/precio-vista.js b/js/precio-vista.js
+index 98c2bf49..ee52adf4 100644
+--- a/js/precio-vista.js
++++ b/js/precio-vista.js
+@@ -73,6 +73,9 @@ export function banderaHtml(idioma) {
+   return `<i class="pv-bandera" data-idioma="${escapeHtml(idioma)}" aria-hidden="true"></i>`
+ }
+ 
++// El idioma, con su bandera; las letras se quedan para quien no la ve.
++export const lengua = (id) => (id ? `<span class="tdm-idi" title="${escapeHtml(idiomaDe(id)?.nombre || id)}">${banderaHtml(id)}<span class="sr-only">${escapeHtml(String(id).toUpperCase())}</span></span>` : '')
++
+ export function chipDeIdiomaHtml(i, activo = false, { noSalio = '' } = {}) {
+   const texto = i.id ? i.id.toUpperCase() : i.nombre
+   const titulo = noSalio ? `${i.nombre}: no salió en ${noSalio}` : i.nombre
+diff --git a/js/tienda-comprar.js b/js/tienda-comprar.js
+index c92d12e4..17e55f23 100644
+--- a/js/tienda-comprar.js
++++ b/js/tienda-comprar.js
+@@ -47,7 +47,7 @@ import { escapeHtml } from './html.js'
+ import { showToast } from './toast.js'
+ import { hojaInyectada } from './hoja.js'
+ import { IDIOMAS, ESTADOS, euros, valorDe, valorGradeado, precioDeFila, idiomasParaAnadirEn, versionesDelIdioma } from './cardmarket.js'
+-import { banderaHtml } from './precio-vista.js'
++import { banderaHtml, lengua } from './precio-vista.js'
+ import { CASAS_A_ELEGIR, chapaDeGradeoHtml } from './gradeo-elegir.js'
+ import { chapaDeEstadoHtml } from './estado-chapa.js'
+ import { notasDeCasa } from './mi-coleccion/gradeo.js'
+@@ -679,8 +679,8 @@ function meterActual() {
+ 
+ // ── 3. Terminar ──
+ function chapasHtml(l) {
+-  if (l.producto) return `${chapaDe('sellado')}<span class="tdm-idi">${escapeHtml(String(l.idioma || '').toUpperCase())}</span>`
+-  return `${chapaDe(l.que)}<span class="tdm-idi">${banderaHtml(l.idioma)}${escapeHtml(l.idioma.toUpperCase())}</span>${l.gradeo ? chapaDeGradeoHtml(l.gradeo) : chapaDeEstadoHtml(l.estado)}${l.variante && l.variante !== 'normal' ? `<span>${escapeHtml(nombreDeVariante(l.variante))}</span>` : ''}`
++  if (l.producto) return `${chapaDe('sellado')}${lengua(l.idioma)}`
++  return `${chapaDe(l.que)}${lengua(l.idioma)}${l.gradeo ? chapaDeGradeoHtml(l.gradeo) : chapaDeEstadoHtml(l.estado)}${l.variante && l.variante !== 'normal' ? `<span>${escapeHtml(nombreDeVariante(l.variante))}</span>` : ''}`
+ }
+ 
+ // La línea de un lote en una compra o un cambio (1277): lo que vale en total,
+diff --git a/js/tienda-por-poner.js b/js/tienda-por-poner.js
+index b6d25185..d1cdaac8 100644
+--- a/js/tienda-por-poner.js
++++ b/js/tienda-por-poner.js
+@@ -13,7 +13,7 @@ import { escapeHtml, esqueletoFilas } from './html.js'
+ import { showToast } from './toast.js'
+ import { hojaInyectada } from './hoja.js'
+ import { euros } from './cardmarket.js'
+-import { banderaHtml } from './precio-vista.js'
++import { lengua } from './precio-vista.js'
+ import { chapaDeEstadoHtml } from './estado-chapa.js'
+ import { chapaDeGradeoHtml } from './gradeo-elegir.js'
+ import { nombreDeVariante } from './mi-coleccion/variantes.js'
+@@ -57,7 +57,7 @@ function filaHtml(f) {
+   const sitio = f.carta ? [nombreDeSet(f.carta.tcg_sets) || f.carta.set_id, f.carta.local_id].filter(Boolean).join(' · ') : 'Sellado'
+   const partida = f.precio ?? f.valorado
+   return `<li class="tdv-linea tdm-linea tdpp-linea" data-linea="${escapeHtml(f.id)}">
+-    <div class="tdm-linea-cab">${fotoHtml(f)}<div class="tdv-linea-que"><strong>${escapeHtml(nombre)}</strong><small class="tdm-chapas"><span class="tdm-idi">${f.product_id ? '' : banderaHtml(f.idioma)}${escapeHtml(String(f.idioma || '').toUpperCase())}</span>${f.product_id ? '' : f.gradeo ? chapaDeGradeoHtml(f.gradeo) : chapaDeEstadoHtml(f.estado)}<span>${escapeHtml(sitio)}${f.variante && f.variante !== 'normal' ? ` · ${escapeHtml(nombreDeVariante(f.variante))}` : ''} · ${f.unidades} ${f.unidades === 1 ? 'ud.' : 'uds.'}</span></small></div></div>
++    <div class="tdm-linea-cab">${fotoHtml(f)}<div class="tdv-linea-que"><strong>${escapeHtml(nombre)}</strong><small class="tdm-chapas">${lengua(f.idioma)}${f.product_id ? '' : f.gradeo ? chapaDeGradeoHtml(f.gradeo) : chapaDeEstadoHtml(f.estado)}<span>${escapeHtml(sitio)}${f.variante && f.variante !== 'normal' ? ` · ${escapeHtml(nombreDeVariante(f.variante))}` : ''} · ${f.unidades} ${f.unidades === 1 ? 'ud.' : 'uds.'}</span></small></div></div>
+     <div class="tdm-dos-campos">
+       <span class="tdm-campo tdm-campo-fijo"><span>Pagaste · vale</span><b>${f.coste != null ? euros(f.coste) : '—'} · ${f.valorado != null ? euros(f.valorado) : '—'}</b></span>
+       <label class="tdm-campo"><span>A la venta por</span><span class="tdm-input"><input type="number" inputmode="decimal" min="0" step="0.01" data-precio placeholder="${partida != null ? String(Number(partida).toFixed(2)).replace('.', ',') : 'Precio'}" /> €</span></label>
+diff --git a/js/tienda-vender.js b/js/tienda-vender.js
+index a59f1e36..410f01af 100644
+--- a/js/tienda-vender.js
++++ b/js/tienda-vender.js
+@@ -23,6 +23,7 @@ import { euros } from './cardmarket.js'
+ import { nombreDeVariante } from './mi-coleccion/variantes.js'
+ import { nombreDeSet } from './catalogo-series.js'
+ import { chapaDeEstadoHtml } from './estado-chapa.js'
++import { lengua } from './precio-vista.js'
+ import { chapaDeGradeoHtml } from './gradeo-elegir.js'
+ import { cadenaDeEscaneo, atributosDeEscaneo } from './escaneo-carta.js'
+ import { COLUMNAS_CARTA_DE_SET } from './mi-coleccion/columnas-set.js'
+@@ -56,8 +57,8 @@ export function detalleDeLinea(f, nombreSet = (id) => id || '') {
+ // Lo mismo, con las chapas de la web (idioma, estado o casa y nota) delante.
+ // La usa también «Le das» del Cambio (1266, js/tienda-cambio.js).
+ export function chapasHtml(f) {
+-  if (f.product_id) return `<span class="tdm-idi">${escapeHtml(String(f.idioma || '').toUpperCase())}</span><span>Sellado</span>`
+-  return `<span class="tdm-idi">${escapeHtml(String(f.idioma || '').toUpperCase())}</span>${f.gradeo ? chapaDeGradeoHtml(f.gradeo) : chapaDeEstadoHtml(f.estado)}<span>${escapeHtml([f.set_id ? nombreSet(f.set_id) : '', f.numero, f.variante && f.variante !== 'normal' ? nombreDeVariante(f.variante) : ''].filter(Boolean).join(' · '))}</span>`
++  if (f.product_id) return `${lengua(f.idioma)}<span>Sellado</span>`
++  return `${lengua(f.idioma)}${f.gradeo ? chapaDeGradeoHtml(f.gradeo) : chapaDeEstadoHtml(f.estado)}<span>${escapeHtml([f.set_id ? nombreSet(f.set_id) : '', f.numero, f.variante && f.variante !== 'normal' ? nombreDeVariante(f.variante) : ''].filter(Boolean).join(' · '))}</span>`
+ }
+ 
+ // Los nombres de los sets y, a la vez, lo que hace falta para la FOTO de cada
+@@ -148,6 +149,7 @@ function montar() {
+   if (dialogo) return dialogo
+   hojaInyectada('css/tienda-vender.css')
+   hojaInyectada('css/tienda-mostrador.css')
++  hojaInyectada('css/cardmarket.css') // las banderas
+   dialogo = document.createElement('dialog')
+   dialogo.className = 'tdv tdm-hoja tdm-hoja-vender'
+   dialogo.setAttribute('aria-labelledby', 'tdvTitulo')
+diff --git a/novedades.json b/novedades.json
+index 0a80dfa6..133b8984 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,13 @@
+     }
+   ],
+   "entradas": [
++    {
++      "fecha": "2026-12-24",
++      "tipo": "arreglo",
++      "titulo": "Metal y Oscuro, sin repetir en los filtros",
++      "texto": "En Mi colección, «Metal» y «Metálica» salían como dos tipos distintos. Ahora son uno, y lo mismo «Oscuro» y «Oscura».",
++      "enlace": "/mi-coleccion?ver=cartas"
++    },
+     {
+       "fecha": "2026-12-24",
+       "tipo": "nuevo",
 -- 
 2.43.0
 
