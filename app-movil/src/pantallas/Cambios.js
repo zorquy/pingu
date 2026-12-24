@@ -30,6 +30,7 @@ import { usarTratos } from '../datos/tratos'
 import { Vecinas, usarAbrir } from '../piezas/abrir'
 import { CampoDeBuscar } from '../piezas/CampoDeBuscar'
 import { SinCuenta } from './Coleccion'
+import { usarListas } from '../piezas/ComoLaQuiero'
 
 const VISTAS = [{ id: 'mercado', texto: 'Mercado', icono: 'store' }, { id: 'quiero', texto: 'Quiero', icono: 'heart' }, { id: 'doy', texto: 'Doy', icono: 'gift' }, { id: 'cruces', texto: 'Cruces', icono: 'arrowLeftRight' }]
 const IDIOMAS = [{ id: '', texto: 'Cualquier idioma', corto: 'Idioma', icono: 'globe' }, ...['es', 'en', 'fr', 'de', 'it', 'pt', 'ja'].map((i) => ({ id: i, texto: idiomaDe(i).nombre, bandera: i }))]
@@ -86,7 +87,8 @@ function Quiero({ deseos }) {
   const yo = usarYo(); const q = useQuery({ queryKey: ['quien-tiene', yo], enabled: Boolean(yo), queryFn: () => quienTiene() })
   const da = useMemo(() => { const m = new Map(); for (const f of q.data || []) { if (!m.has(f.card_id)) m.set(f.card_id, []); m.get(f.card_id).push(f) } return m }, [q.data])
   if (!yo) return <SinCuenta icono="heart" titulo="Lo que buscas" texto="Entra y apunta las cartas que quieres: te diremos quién las da." />
-  return <Mias L={deseos || []} extra={(l) => { const g = da.get(l.card_id); return g ? { gente: g, personas: g.length } : null }} filtro={{ titulo: 'Cuáles', opciones: [{ id: '', texto: 'Todas', icono: 'layoutGrid' }, { id: 'da', texto: 'Alguien la da', icono: 'users' }], vale: (x) => Boolean(x.gente) }} vacio={<Vacio icono="heart" titulo="Aún no buscas ninguna" texto="En una carta, toca «Quiero» y saldrá aquí." />} />
+  const listas = usarListas().data || []
+  return <Mias L={deseos || []} extra={(l) => { const g = da.get(l.card_id); return g ? { gente: g, personas: g.length } : null }} filtro={{ titulo: 'Cuáles', opciones: [{ id: '', texto: 'Todas', icono: 'layoutGrid' }, { id: 'da', texto: 'Alguien la da', icono: 'users' }, ...listas.map((l) => ({ id: l.id, texto: l.nombre, icono: 'folder' }))], vale: (x, cual) => (cual === 'da' ? Boolean(x.gente) : listas.find((l) => l.id === cual)?.dentro.includes(`${x.carta.id}|${x.carta.market || 'WEST'}`)) }} vacio={<Vacio icono="heart" titulo="Aún no buscas ninguna" texto="En una carta, toca «Quiero» y saldrá aquí." />} />
 }
 function Doy({ doy }) {
   const yo = usarYo(); const q = useQuery({ queryKey: ['quien-busca', yo], enabled: Boolean(yo), queryFn: () => quienBusca() })

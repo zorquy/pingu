@@ -19,6 +19,7 @@ import { Toque, vibrar } from '../piezas/Toque'
 import { Icono } from '../piezas/Icono'
 import { Html } from '../piezas/Html'
 import { Hoja } from '../piezas/Hoja'
+import { FinalDeGuia } from '../piezas/FinalDeGuia'
 import { Pokemon } from '../piezas/Pokemon'
 import { Avatar, Boton, Fallo, Fila, Siluetas, nombreDe } from '../piezas/base'
 import { useNavigation } from '@react-navigation/native'
@@ -73,6 +74,7 @@ export default function Guia({ route, navigation }) {
         {cuerpo && <View style={{ padding: M, paddingTop: 34, gap: 12 }}>
           {esCurso(cuerpo) && <Toque onPress={() => navigation.navigate('Curso', { slug })} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 18, borderRadius: 24, backgroundColor: COLOR_TEMA[tema?.slug] || '#0f9488' }}><Icono nombre="graduationCap" tamano={34} color="#fff" /><View style={{ flex: 1 }}><Texto tipo="titulo" color="#fff">¿Te lo sabes?</Texto><Texto tipo="chico" color="#ffffffd9">Juega su curso y gana la medalla</Texto></View><Icono nombre="play" tamano={26} color="#fff" /></Toque>}
           {seccion === 'Aprender' && yo && <Boton suave={Boolean(leida)} desactivado={Boolean(leida)} icono="check" texto={leida ? 'Ya la has leído' : 'La he leído'} onPress={marcar} />}
+          <FinalDeGuia g={cuerpo} noticia={seccion === 'Inicio'} />
         </View>}
       </Animated.ScrollView>
       <View style={{ position: 'absolute', top: 0, left: 0, right: 0 }}><Animated.View style={[{ position: 'absolute', inset: 0, backgroundColor: t.fondo, borderBottomWidth: 1, borderColor: t.raya }, fondo]} /><View style={{ flexDirection: 'row', paddingTop: s.top + 6, paddingBottom: 6, paddingHorizontal: 10, gap: 8 }}><Redondo icono="arrowLeft" nombre="Volver" onPress={navigation.goBack} /><View style={{ flex: 1 }} />{indice.length > 1 && <Redondo icono="listOrdered" nombre="Índice" onPress={() => setHoja(true)} />}{g && <><Guardar id={g.id} /><Redondo icono="share" nombre="Compartir" onPress={() => Share.share({ message: `${g.title}\n${WEB}/${seccion === 'Inicio' ? 'noticias' : 'guia'}/${slug}` })} /></>}</View><Barrita estilo={barra} /></View>

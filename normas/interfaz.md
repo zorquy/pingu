@@ -848,6 +848,22 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
   mismas propiedades y las mismas franjas que `escaner-vivo.js`. En un paquete sin el módulo, `HAY_LECTOR` es falso y la
   pantalla ofrece otra cosa: un módulo que falta no puede tumbar la app. El Swift compila (1675),
   pero la cámara solo se prueba en un iPhone de verdad: el simulador no tiene.
+- **El escáner reconoce el DIBUJO, y el texto solo desempata** (1676). Dentro del móvil hay dos modelos pequeños (dónde están las
+  cuatro esquinas, y la huella de 128 números de la carta) y la huella de cada carta del catálogo. Todo está en
+  `modules/lector/ios/recursos/huellas/`, que usan los DOS sistemas: no se duplica. Se generan con `herramientas/escaner` (rama
+  `pruebas`), y el índice y su ficha (`cartas.tsv`) van fila a fila: si se toca uno, los dos.
+- **Quién decide es `base/escaner-decidir.js`, que es puro** (1676): Kotlin y Swift solo miran y leen. Un cambio en cómo se decide se
+  mide antes con `decide.mjs` (fotos simuladas y de verdad): lo que NO puede subir es «la da por segura y no era». Si duda, enseña tres.
+- **La cámara es un atajo, nunca el único camino** (1676, PINGU: «la cámara no es obligatoria»): al lado de cada cámara hay un
+  buscador, y se queda puesto lo último que se usó.
+- **La foto de una carta solo sale del móvil si se pulsa el botón** (1676, «No era esta»), con un nombre al azar. Está dicho en
+  /privacidad: si algún día se manda algo más, se cambia allí también.
+- **Un buscador no va dentro de una lista que cambia al escribir** (1677): en el mostrador, la rejilla pasaba a filas con la primera
+  letra, el campo se volvía a crear y se cerraba el teclado. Va fuera, encima.
+- **La app es UNA, con dos modos** (1677): la cuenta de tienda abre `src/tienda/` y la de persona, lo de siempre (`tipo` en
+  `base/sesion.js`). Una tienda no ve lo de las personas. Cambiar de cuenta (`base/cuentas.js`) no cierra la otra ni la web.
+- **Del plan de una tienda, en la app solo se dice hasta cuándo** (1677): ni precios, ni botón de pagar, ni enlace a pagar. Apple y
+  Google lo rechazan si no se cobra por su sitio.
 - **Un hilo que recibe respuestas de una librería no se apaga al cerrar la pantalla** (1666): el lector avisaba a uno ya
   apagado y la app se caía al cerrar el escáner a media lectura. Se comparte (`Lectores.kt`) y se mira si sigue abierta.
 - **Todo cambio en la colección pasa por `HACER`** (1666, `datos/coleccion.js`): la función no puede usar nada de la pantalla,
@@ -900,3 +916,10 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
   suyos, en inglés. Al añadir una, `npx expo prebuild --no-install` en una copia y mirar `Info.plist` y `AndroidManifest.xml`.
 - **Lo que va por encima de toda la pantalla es `<Capa>`** (1675, `piezas/Capa.js`), nunca `<Modal>` suelto: en el iPhone solo
   cabe una ventana a la vez, y la segunda no sale.
+- **Lo que la web hace, la app también** (1679-1680; Denis, un tendero, no pudo añadir sellado ni poner lo que pagó): simplificar
+  una pantalla es plegar, no quitar. Antes de darla por hecha se abre la de la web al lado y se mira qué escribe cada una en la
+  base (`rpc(` y `from(`). Lo que se deje fuera se DICE, en la bitácora y a PINGU.
+- **Cardmarket se abre por la bandera** (PINGU, 2026-12-24): cada bandera con su precio lleva a Cardmarket en ese idioma, como en la
+  web. No hay botón de Cardmarket; TCGplayer sí, más abajo.
+- **Un nombre sin importar solo falla al abrir esa pantalla** (1680): `herramientas/app-movil/sin-definir.mjs`, en la rama `pruebas`,
+  los busca en toda la app en un segundo. Se pasa siempre antes de compilar.

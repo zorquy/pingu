@@ -55247,6 +55247,16 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1680 — En la app: lo que la web hacía y ella no
+
+- Fotos de mensajes: cubo privado `mensajes-adjuntos`, ruta `<conversación>/…`, y `createSignedUrls` de una hora; en la app se guardan 50 min
+  y nunca en disco (`meta.guardar: false`).
+- Corregir en el foro es texto plano. Un mensaje con algo más que `p` y `br` se corrige en la web: aquí perdería fotos y enlaces.
+- La compra a una tienda va por `tienda_oferta_enviar`; en el hilo, solo la última línea de cada oferta lleva botones (`ultimosDeOfertas`).
+- Los posts de creador suben la portada a `creadores`; sin foto, la trae `portada-post`.
+- `sin-definir.mjs` analiza cada fichero de `app-movil/src` y lista lo que se usa sin importar ni declarar. Cazó `tacharCumplidos`, que
+  hacía fallar «añadir con precio» después de guardar.
+
 ## Tanda 1679 — En la app: editar tus copias, el sellado y Cardmarket desde las banderas
 
 - `piezas/Copia.js` es el formulario de una copia y lo usan todos: Carta, Escáner, Producto y el mostrador de tienda. `deCopia(v)` da la

@@ -4,6 +4,29 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-24 (917) — PINGU-Claude (1680 — En la app: lo que la web hacía y ella no)
+
+**Solo en la app (Android y iPhone)**; la web ya lo tenía. He comparado lo que hace la web con lo que hace la app, pantalla a pantalla, y
+he recuperado lo que se había quedado fuera:
+
+- **Foro**: corregir y borrar tus mensajes, cambiar el título de tu tema. El equipo, además, fijar, cerrar y borrar.
+- **Mensajes**: las fotos no se veían; ahora sí, y se mandan fotos y cartas. Reacciones, borrar, fijar y archivar.
+- **Guías y noticias**: «Me sirve», comentarios y avisar de un fallo.
+- **Tiendas**: comprar u ofrecer otro precio, en mano o por correo, pedir fotos y seguir a la tienda. La oferta se contesta en Mensajes.
+- **Quiero**: en qué idioma, con una nota y en listas.
+- **Expansiones**: favorita, compartir, poner en Quiero lo que te falta o copiar la lista.
+- **Mazos**: lo que te falta y cuánto cuesta, portada y hacer una copia. **Partidas**: torneos con su puesto y al mejor de tres.
+- **Creadores**: colgar un post desde la app.
+
+**Queda solo en la web**, a propósito o para la siguiente: escribir guías, temas con fotos o formato, comparar colecciones, carpetas,
+avisos por tipo, verificación en dos pasos y el panel de administrar.
+
+**Ficheros**: app-movil/src/piezas/ (MandarAlgo, FinalDeGuia, ComprarEnTienda, ComoLaQuiero, ColgarPost), datos/ (adjuntos, seguir), y
+Tema, Mensajes, Guia, Tienda, Carta, Cambios, Expansion, Mazo, Jugar y Persona. normas/interfaz.md. En `pruebas`: `test-tanda-1680.mjs` y
+herramientas/app-movil/sin-definir.mjs (nombres sin importar en toda la app, en un segundo).
+
+**Pendiente**: el APK 10 lleva de la 1676 a la 1680.
+
 ## 2026-12-24 (916) — PINGU-Claude (1679 — En la app: editar tus copias, el sellado y Cardmarket desde las banderas)
 
 **Solo en la app (Android y iPhone)**; la web, en móvil y en PC, ya lo tenía. Denis avisó de que en la app no se podía añadir sellado, ni
