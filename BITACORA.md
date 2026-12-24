@@ -4,10 +4,28 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-24 (923) — PINGU-Claude (1686 — En el iPhone: la ronda en la isla, widgets, Siri y el buscador)
+
+**Solo en la app del iPhone.** Lo mismo en Android: el aviso de la ronda (1682), los widgets que ya tenía y «Escanear» en los ajustes
+rápidos (1685).
+
+- **Tu ronda en la pantalla de bloqueo y en la isla**: mesa, rival, el tiempo corriendo y «Juez». La cuenta atrás sigue con la app
+  cerrada; la ronda siguiente sale al abrirla.
+- **Widgets**: tu colección, el próximo set y los retos, en la pantalla de inicio y en la de bloqueo.
+- **«Escanear» en el centro de control**, desde iOS 18.
+- **Siri**: «Cuánto vale mi colección en PokeDoc» y «Escanea una carta con PokeDoc».
+- **El buscador del iPhone** encuentra tus cartas y las abre. Con la colección cerrada con la cara no sale ninguna, ni Siri dice lo que vale.
+
+**El envío en la pantalla de bloqueo, no**: Apple apaga estas tarjetas a las ocho horas y un envío tarda días. Te avisa como los demás.
+
+**Ficheros**: app-movil: `targets/widgets`, `modules/casa/ios`, `datos/buscador-iphone.js`, `datos/ronda-viva.js`, `datos/avisos-reglas.js`, `piezas/LoCompartido.js`, app.json. En `pruebas`: `test-tanda-1686.mjs`, `herramientas/app-ios` (isla.yaml).
+
+**Pendiente**: que la ronda cambie sola con la app cerrada pide la cuenta de Apple.
+
 ## 2026-12-24 (922) — PINGU-Claude (1685 — En la app: compartir una foto con PokeDoc y escanear desde los ajustes rápidos)
 
-**Solo en la app.** Compartir una foto con PokeDoc va en Android y en iPhone; el botón de los ajustes rápidos es solo de Android, porque
-en el iPhone no existe.
+**Solo en la app.** Compartir una foto con PokeDoc va en Android y en iPhone; el botón de los ajustes rápidos es de Android; en
+el iPhone, su igual es el del centro de control (1686).
 
 - **Compartir → PokeDoc**: la foto de una carta que te mandan. Dice cuál es, lo que vale en cada idioma y, si pones lo que te piden, si es
   buen precio, está en su precio, algo caro o muy caro. Desde ahí, «La quiero» o «La tengo». También abre los enlaces de pokedoc.es.

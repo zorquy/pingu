@@ -1,4 +1,5 @@
 {
-  "platforms": ["android"],
-  "android": { "modules": ["es.pokedoc.casa.CasaModule"] }
+  "platforms": ["android", "apple"],
+  "android": { "modules": ["es.pokedoc.casa.CasaModule"] },
+  "apple": { "modules": ["CasaModule"], "appDelegateSubscribers": ["CasaDelegado"] }
 }

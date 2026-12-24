@@ -13,7 +13,7 @@ import { useQuery } from '@tanstack/react-query'
 import { M } from '../base/tema'
 import { usarYo } from '../base/sesion'
 import { avisar } from '../base/avisar'
-import { HAY_CASA, aInstagram } from '../../modules/casa'
+import { HAY_HISTORIAS, aInstagram } from '../../modules/casa'
 import { Boton, Fallo, Vacio } from '../piezas/base'
 import { num } from '../piezas/bloques'
 import { Carta } from '../piezas/Carta'
@@ -59,7 +59,7 @@ export default function TuAnio({ navigation }) {
     <View style={{ paddingTop: s.top + 8, paddingHorizontal: 10, zIndex: 3 }}><View style={{ flexDirection: 'row', gap: 4 }}>{L.map((_, k) => <View key={k} style={{ flex: 1, height: 4, borderRadius: 2, overflow: 'hidden', backgroundColor: 'rgba(255,255,255,.3)' }}>{k < i ? <View style={{ flex: 1, backgroundColor: '#fff' }} /> : k === i ? <Animated.View style={[{ height: 4, backgroundColor: '#fff' }, barra]} /> : null}</View>)}</View>
       <View style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: 8 }}><Texto tipo="fuerte" color="#fff" estilo={{ flex: 1 }}>Tu {r.anio} en PokeDoc</Texto>{cerrar}</View></View>
     <View style={{ flex: 1, justifyContent: 'center', paddingHorizontal: 26, paddingBottom: ultima ? 0 : s.bottom + 30 }}>{ultima ? <Poster r={r} ancho={width} lienzo={ref} /> : <View key={i} style={{ alignItems: 'center', gap: 16 }}><Historia h={h} r={r} ancho={width} /></View>}</View>
-    {ultima && <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: M, paddingBottom: s.bottom + 14, zIndex: 4 }}><Toque accessibilityLabel="Verlo otra vez" onPress={() => setI(0)} estilo={{ width: 54, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,.18)' }}><Icono nombre="refreshCw" tamano={23} color="#fff" /></Toque>{HAY_CASA && <Boton texto="A Instagram" icono="instagram" color="#d9488b" tinta="#fff" desactivado={va} onPress={() => compartir(true)} estilo={{ flex: 1, minHeight: 54 }} />}<Boton texto={HAY_CASA ? '' : 'Compartir'} icono="share" color="#fff" tinta="#10202c" desactivado={va} onPress={() => compartir(false)} estilo={{ flex: HAY_CASA ? 0 : 1, minHeight: 54 }} /></View>}
+    {ultima && <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: M, paddingBottom: s.bottom + 14, zIndex: 4 }}><Toque accessibilityLabel="Verlo otra vez" onPress={() => setI(0)} estilo={{ width: 54, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,.18)' }}><Icono nombre="refreshCw" tamano={23} color="#fff" /></Toque>{HAY_HISTORIAS && <Boton texto="A Instagram" icono="instagram" color="#d9488b" tinta="#fff" desactivado={va} onPress={() => compartir(true)} estilo={{ flex: 1, minHeight: 54 }} />}<Boton texto={HAY_HISTORIAS ? '' : 'Compartir'} icono="share" color="#fff" tinta="#10202c" desactivado={va} onPress={() => compartir(false)} estilo={{ flex: HAY_HISTORIAS ? 0 : 1, minHeight: 54 }} /></View>}
     <View pointerEvents="box-none" style={{ position: 'absolute', inset: 0, top: s.top + 70, bottom: ultima ? s.bottom + 84 : 0, flexDirection: 'row' }}><Pressable accessibilityLabel="Anterior" style={{ flex: 1 }} {...zona(-1)} />{!ultima && <Pressable accessibilityLabel="Siguiente" style={{ flex: 2 }} {...zona(1)} />}</View>
   </View>
 }

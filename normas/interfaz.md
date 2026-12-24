@@ -926,3 +926,7 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
 - **Un aviso del móvil sale de `datos/avisos-movil.js`** (1682): trae lo que hay en `user_notifications`, así que un tipo nuevo de la web
   suena solo en la app. Si su enlace no lo conoce `enlaces.js`, se abre la web: añádelo ahí. Una app cerrada no puede mirar más a menudo
   que cada cuarto de hora; lo que no puede esperar (una ronda) va en un servicio con aviso fijo (`Ronda.kt`), y solo en Android.
+- **Los widgets y la isla del iPhone son otra app** (1686, `app-movil/targets/widgets`, con `@bacons/apple-targets`): no ven nada de la
+  nuestra. Reciben lo que deja `dejarWidgets` en el grupo `group.es.pokedoc.app`, y piden cosas dejando una ruta que recoge
+  `loQueAbre`. `RondaAttributes` está escrita dos veces (ahí y en `modules/casa/ios`): si cambia una, cambia la otra. `HAY_CASA` ya no
+  quiere decir «Android»: lo de cada sistema se pregunta con `HAY_SERVICIO`, `HAY_AZULEJO`, `HAY_ISLA`…

@@ -71,5 +71,8 @@
       "ANDROID_SYNCHRONOUSLY_UPDATE_UI_PROPS": true,
       "IOS_SYNCHRONOUSLY_UPDATE_UI_PROPS": true
     }
+  },
+  "devDependencies": {
+    "@bacons/apple-targets": "^5.0.0"
   }
 }

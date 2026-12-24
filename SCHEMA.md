@@ -55247,6 +55247,14 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1686 — En el iPhone: la ronda en la isla, widgets, Siri y el buscador
+
+- `targets/widgets` es una extensión con los widgets, la `ActivityConfiguration` de la ronda y un `ControlWidget` (iOS 18). `_shared/Siri.swift`
+  va también en la app: los atajos de Siri tienen que estar en ella.
+- `modules/casa/ios`: `dejarWidgets`, `pintarRonda`/`quitarRonda` (ActivityKit), `indexar` (CoreSpotlight) y `loQueAbre`. Tocar una carta en
+  el buscador, y el atajo de escanear, dejan su ruta en `abrir`, dentro del grupo.
+- `buscador-iphone.js` reindexa al cambiar la colección (firma guardada en `buscador`), hasta 1.500 cartas.
+
 ## Tanda 1685 — En la app: compartir una foto con PokeDoc y escanear desde los ajustes rápidos
 
 - «Compartir» es el plugin de `expo-sharing` (`app.json`): un filtro `SEND` en Android y una extensión en el iPhone. `clearSharedPayloads`

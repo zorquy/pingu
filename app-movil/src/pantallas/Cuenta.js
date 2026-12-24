@@ -33,7 +33,7 @@ import { usarNoLeidos } from '../datos/avisos'
 import { AvisosApagados, usarAvisosDelMovil } from '../piezas/OfrecerAvisos'
 import { cambiarCerrojo, usarCerrojo } from '../base/cerrojo'
 import { Hoja } from '../piezas/Hoja'
-import { HAY_CASA, pegarWidget, ponerAzulejo } from '../../modules/casa'
+import { HAY_AZULEJO, HAY_CASA, pegarWidget, ponerAzulejo } from '../../modules/casa'
 import { usarLineas, valorDeCopia } from '../datos/coleccion'
 import { cartasPorClaves, claveDeLineaEnMercado, preciosGuardados } from '../../../js/mi-coleccion/datos.js'
 import { NIVELES, milesXp, nivelDeXp } from '../../../js/niveles.js'
@@ -90,7 +90,7 @@ export function Ajustes({ navigation }) {
     <Tramo titulo="PokeDoc" estilo={{ marginBottom: 0 }} />
     {sesion && tipo !== 'tienda' && <Fila titulo="Cerrar mi colección" debajo="Con tu huella, tu cara o tu código" izquierda={<Icono nombre="lock" color="medio" />} derecha={<Switch accessibilityLabel="Cerrar mi colección" value={cerrojo.puesto} onValueChange={async (v) => { const x = await cambiarCerrojo(v); if (x) avisar(x, 'error') }} trackColor={{ true: '#0b8a60', false: t.cajaAlta }} thumbColor="#fff" />} />}
     {HAY_CASA && tipo !== 'tienda' && <Fila titulo="Widgets" debajo="En la pantalla de inicio del móvil" onPress={() => setWidgets(true)} izquierda={<Icono nombre="layoutGrid" color="medio" />} derecha={<Icono nombre="chevronRight" tamano={18} color="tenue" />} />}
-    {HAY_CASA && tipo !== 'tienda' && <Fila titulo="Botón de escanear" debajo="En los ajustes rápidos del móvil" onPress={() => { if (!ponerAzulejo()) avisar('Baja la barra de arriba, toca el lápiz y arrastra «Escanear»') }} izquierda={<Icono nombre="scan" color="medio" />} derecha={<Icono nombre="plus" tamano={18} color="tenue" />} />}
+    {HAY_AZULEJO && tipo !== 'tienda' && <Fila titulo="Botón de escanear" debajo="En los ajustes rápidos del móvil" onPress={() => { if (!ponerAzulejo()) avisar('Baja la barra de arriba, toca el lápiz y arrastra «Escanear»') }} izquierda={<Icono nombre="scan" color="medio" />} derecha={<Icono nombre="plus" tamano={18} color="tenue" />} />}
     <Fila titulo="¿Algo falla? Cuéntanoslo" onPress={() => setContar(true)} izquierda={<Icono nombre="messageSquare" color="medio" />} derecha={<Icono nombre="chevronRight" tamano={18} color="tenue" />} />
     <Fila titulo="Avisos del móvil" debajo={avisa === 'si' ? 'Encendidos' : 'Apagados'} onPress={() => (avisa === 'si' ? Linking.openSettings() : encender())} derecha={<Icono nombre="externalLink" tamano={18} color="tenue" />} izquierda={<Icono nombre="bell" color="medio" />} />
     {sesion && <Fila titulo="De qué te avisamos" debajo="En la app y por correo" onPress={() => navigation.navigate('QueAvisos')} derecha={<Icono nombre="chevronRight" tamano={18} color="tenue" />} izquierda={<Icono nombre="sliders" color="medio" />} />}

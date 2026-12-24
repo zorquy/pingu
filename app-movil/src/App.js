@@ -61,6 +61,7 @@ import Album from './pantallas/Album'
 import Escaner from './pantallas/Escaner'
 import HojaDeAlbum from './pantallas/HojaDeAlbum'
 import FotoCompartida from './pantallas/FotoCompartida'
+import { BuscadorDelIphone } from './datos/buscador-iphone'
 import { LoCompartido } from './piezas/LoCompartido'
 import { PideCodigo, QueAvisos, Seguridad } from './pantallas/Seguridad'
 import Tablero from './pantallas/Tablero'
@@ -209,6 +210,7 @@ function Todo() {
       <MenuDeCarta nav={nav} />
       <SinCobertura />
       {!tienda && <DejarWidgets />}
+      {!tienda && <BuscadorDelIphone />}
       <AlEntrar />
       <AvisosDelMovil ir={irAvisado} />
       <OfrecerAvisos />

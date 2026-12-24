@@ -16,7 +16,7 @@ import { Icono } from '../piezas/Icono'
 import { Carta } from '../piezas/Carta'
 import { Pokemon } from '../piezas/Pokemon'
 import { Boton } from '../piezas/base'
-import { HAY_CASA, aInstagram } from '../../modules/casa'
+import { HAY_HISTORIAS, aInstagram } from '../../modules/casa'
 import { nombreDeCarta } from '../../../js/catalogo-series.js'
 import { colorDeCarta } from './Carta'
 import { Medalla } from './Tuyo'
@@ -55,7 +55,7 @@ export default function Historia({ route, navigation }) {
     <View style={{ gap: 14, paddingTop: 14 }}>
       {titulos.length > 1 && <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 8 }}>{titulos.map((x, i) => <Toque key={x} vibra="toque" accessibilityState={{ selected: k === i }} onPress={() => setK(i)} estilo={{ height: 40, paddingHorizontal: 15, borderRadius: 20, justifyContent: 'center', backgroundColor: k === i ? '#fff' : 'rgba(255,255,255,.14)' }}><Texto tipo="chico" color={k === i ? '#0b1219' : '#fff'} estilo={{ fontFamily: 'Inter_600SemiBold' }}>{x}</Texto></Toque>)}</View>}
       <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 8 }}>{fondos.map((c, i) => <Toque key={i} vibra="toque" accessibilityLabel={`Fondo ${i + 1}`} accessibilityState={{ selected: f === i }} onPress={() => setF(i)} estilo={{ width: 44, height: 44, padding: 3, borderRadius: 22, borderWidth: 3, borderColor: f === i ? '#fff' : 'transparent' }}><View style={{ flex: 1, borderRadius: 18, backgroundColor: c[0], borderWidth: 1, borderColor: 'rgba(255,255,255,.3)' }} /></Toque>)}</View>
-      <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: M }}>{HAY_CASA && <Boton texto={va ? 'Preparándola…' : 'A Instagram'} icono="instagram" color="#d9488b" tinta="#fff" desactivado={va} onPress={() => mandar(true)} estilo={{ flex: 1 }} />}<Boton texto={HAY_CASA ? '' : 'Compartir'} icono="share" color="rgba(255,255,255,.16)" tinta="#fff" desactivado={va} onPress={() => mandar(false)} estilo={HAY_CASA ? { width: 64 } : { flex: 1 }} /></View>
+      <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: M }}>{HAY_HISTORIAS && <Boton texto={va ? 'Preparándola…' : 'A Instagram'} icono="instagram" color="#d9488b" tinta="#fff" desactivado={va} onPress={() => mandar(true)} estilo={{ flex: 1 }} />}<Boton texto={HAY_HISTORIAS ? '' : 'Compartir'} icono="share" color="rgba(255,255,255,.16)" tinta="#fff" desactivado={va} onPress={() => mandar(false)} estilo={HAY_HISTORIAS ? { width: 64 } : { flex: 1 }} /></View>
     </View>
   </View>
 }

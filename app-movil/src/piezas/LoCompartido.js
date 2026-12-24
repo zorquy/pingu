@@ -3,6 +3,7 @@ import { useEffect } from 'react'
 import { AppState } from 'react-native'
 import * as Compartir from 'expo-sharing'
 import { File, Paths } from 'expo-file-system'
+import { loQueAbre } from '../../modules/casa'
 
 // `clearSharedPayloads` borra también la foto: antes se copia a lo que el móvil puede tirar cuando quiera.
 const guardar = (u) => { const f = new File(Paths.cache, 'compartida.jpg'); if (f.exists) f.delete(); new File(u).copy(f); return `${f.uri}?${Date.now()}` }
@@ -20,7 +21,9 @@ export function LoCompartido({ nav, ir }) {
         if (copia) nav.navigate('FotoCompartida', { foto: copia }); else if (enlace) ir(enlace)
       } catch { olvidar() } finally { va = false }
     }
-    const k = setTimeout(mirar, 250), s = AppState.addEventListener('change', (e) => e === 'active' && setTimeout(mirar, 120))
+    // Siri y el buscador dejan su ruta un momento después de poner la app delante.
+    const siri = () => { const r = nav.isReady() && loQueAbre(); if (r) ir(r) }
+    const k = setTimeout(mirar, 250), s = AppState.addEventListener('change', (e) => { if (e !== 'active') return; setTimeout(mirar, 120); for (const t of [100, 700, 1800]) setTimeout(siri, t) }); for (const t of [300, 1200, 2500]) setTimeout(siri, t)
     return () => { clearTimeout(k); s.remove() }
   }, [nav, ir])
   return null

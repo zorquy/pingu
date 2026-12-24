@@ -20,3 +20,15 @@ export function paraSonar({ avisos, mensajes, vistos }) {
 const H = 3600e3
 // Desde dos horas antes: así te llega la primera ronda sin tener la app abierta.
 export const tocaRonda = (T, mia, ahora = Date.now()) => Boolean(T && mia && mia.status === 'active' && T.format !== 'league' && (T.status === 'in_progress' || (['registration_open', 'registration_closed'].includes(T.status) && Date.parse(T.start_at) - ahora < 2 * H && ahora - Date.parse(T.start_at) < 6 * H)))
+
+// Lo que enseña la isla del iPhone. Los mismos casos que `Ronda.kt`.
+const VIVAS = new Set(['pending', 'active', 'awaiting_confirmation', 'disputed'])
+export function laRonda({ d, ronda, mesa, de }, yo) {
+  const T = d.T, base = { torneo: quitar(T.name), slug: T.slug, mesa: 0, rival: '', ronda: ronda ? (ronda.phase === 'top_cut' ? 'La final' : `Ronda ${ronda.round_number}`) : 'Entre rondas', hasta: null }
+  if (!ronda) return { ...base, titulo: d.R.length ? 'Esperando la siguiente' : 'Aún no ha empezado' }
+  if (!mesa) return { ...base, titulo: 'Esta no la juegas' }
+  if (mesa.status === 'bye') return { ...base, titulo: 'Descansas' }
+  if (!VIVAS.has(mesa.status)) return { ...base, titulo: 'Mesa terminada' }
+  const p = de.get(mesa.player_a_id === yo ? mesa.player_b_id : mesa.player_a_id), rival = quitar(p?.display_name || p?.username)
+  return { ...base, titulo: `Mesa ${mesa.table_number}`, mesa: mesa.table_number, rival, hasta: ronda.status === 'active' && ronda.ends_at ? Date.parse(ronda.ends_at) : null }
+}

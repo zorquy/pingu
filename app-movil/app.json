@@ -8,7 +8,8 @@
     "userInterfaceStyle": "automatic",
     "icon": "./recursos/icono.png",
     "backgroundColor": "#0b1219",
-    "ios": { "bundleIdentifier": "es.pokedoc.app", "supportsTablet": false, "usesAppleSignIn": true, "infoPlist": {
+    "ios": { "bundleIdentifier": "es.pokedoc.app", "supportsTablet": false, "usesAppleSignIn": true, "entitlements": { "com.apple.security.application-groups": ["group.es.pokedoc.app"] }, "infoPlist": {
+      "NSSupportsLiveActivities": true,
       "CFBundleDevelopmentRegion": "es",
       "CFBundleLocalizations": ["es"],
       "ITSAppUsesNonExemptEncryption": false,
@@ -23,6 +24,7 @@
       ["expo-splash-screen", { "backgroundColor": "#0b1219", "image": "./recursos/arranque.png", "imageWidth": 118 }],
       ["expo-camera", { "cameraPermission": "Para escanear tus cartas y añadirlas a tu colección.", "microphonePermission": false, "recordAudioAndroid": false }],
       ["expo-sharing", { "ios": { "enabled": true, "activationRule": { "supportsImageWithMaxCount": 1, "supportsWebUrlWithMaxCount": 1 } }, "android": { "enabled": true, "singleShareMimeTypes": ["image/*", "text/plain"] } }],
+      "@bacons/apple-targets",
       ["expo-build-properties", { "android": { "buildArchs": ["arm64-v8a", "armeabi-v7a", "x86_64"] } }]
     ]
   }
