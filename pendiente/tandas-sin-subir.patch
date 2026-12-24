@@ -5053,7 +5053,7 @@ index d107861c..211f304b 100644
 2.43.0
 
 
-From 0acfca3c18db536d928a712e9bdec4c080318a95 Mon Sep 17 00:00:00 2001
+From f2dd9708efa4c9f32a72c802be8f2aa3a92a1c87 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 10:35:14 +0000
 Subject: [PATCH 7/7] 1688: la app vuelve a arrancar
@@ -5061,21 +5061,22 @@ Subject: [PATCH 7/7] 1688: la app vuelve a arrancar
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
 ---
- BITACORA.md                         | 13 +++++++++++++
- SCHEMA.md                           |  5 +++++
- app-movil/LEEME.md                  |  1 +
- app-movil/src/datos/al-ordenador.js | 11 ++++++-----
- app-movil/src/pantallas/Escaner.js  |  3 ++-
- app-movil/src/piezas/Bandera.js     |  5 ++++-
- js/notifications.js                 |  2 +-
- normas/interfaz.md                  |  3 +++
- 8 files changed, 35 insertions(+), 8 deletions(-)
+ BITACORA.md                               | 14 ++++++++++++++
+ SCHEMA.md                                 |  5 +++++
+ app-movil/LEEME.md                        |  1 +
+ app-movil/src/datos/al-ordenador.js       | 11 ++++++-----
+ app-movil/src/pantallas/Escaner.js        |  3 ++-
+ app-movil/src/pantallas/FotoCompartida.js |  9 +++++++--
+ app-movil/src/piezas/Bandera.js           |  5 ++++-
+ js/notifications.js                       |  2 +-
+ normas/interfaz.md                        |  3 +++
+ 9 files changed, 43 insertions(+), 10 deletions(-)
 
 diff --git a/BITACORA.md b/BITACORA.md
-index 1f4b477f..e1ab7439 100644
+index 1f4b477f..7d99fdb4 100644
 --- a/BITACORA.md
 +++ b/BITACORA.md
-@@ -4,6 +4,19 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+@@ -4,6 +4,20 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
  antes de cada push (ver CLAUDE.md). Formato:
  
  ```
@@ -5088,9 +5089,10 @@ index 1f4b477f..e1ab7439 100644
 +
 +- **El móvil como escáner del ordenador**: la pantalla dice si está conectado, y no manda nada hasta tener el canal abierto. Probado por el canal de verdad: conecta, llegan las cartas, la corrección de idioma y el cierre.
 +- **Las banderas, en su orden**: el inglés salía el último en la fila del escáner, fuera de la vista. Ahora va detrás del español.
++- **Compartir una foto recién instalada y sin internet** se quedaba en «Mirando la foto…» para siempre. Ahora dice «Sin conexión», deja probar otra vez y sigue sola cuando vuelve.
 +- **Compilar el APK**: Gradle no mira `../js`, y un cambio solo allí dejaba el código de antes. El script borra lo compilado primero (LEEME).
 +
-+**Ficheros**: `js/notifications.js`, app-movil: `datos/al-ordenador.js`, `pantallas/Escaner.js`, `piezas/Bandera.js`, LEEME; `normas/interfaz.md`. En `pruebas`: `test-app-arranque.mjs`.
++**Ficheros**: `js/notifications.js`, app-movil: `datos/al-ordenador.js`, `pantallas/Escaner.js`, `pantallas/FotoCompartida.js`, `piezas/Bandera.js`, LEEME; `normas/interfaz.md`. En `pruebas`: `test-app-arranque.mjs`.
 +
  ## 2026-12-24 (924) — PINGU-Claude (1687 — La carta al lado, comparar colecciones, vender a dos lados y el móvil como escáner del ordenador)
  
@@ -5171,6 +5173,47 @@ index b7ef6924..6a11a7d8 100644
  const DICE_PC = { espera: 'Buscándolo…', va: 'En el ordenador', fin: 'Se ha cerrado' }
  // El idioma, a la vista siempre. Si no se ha podido leer, se pregunta.
  function Lenguas({ f, poner, fijo }) {
+diff --git a/app-movil/src/pantallas/FotoCompartida.js b/app-movil/src/pantallas/FotoCompartida.js
+index 25aad97d..2a1629d8 100644
+--- a/app-movil/src/pantallas/FotoCompartida.js
++++ b/app-movil/src/pantallas/FotoCompartida.js
+@@ -6,7 +6,7 @@ import { Image } from 'expo-image'
+ import { KeyboardAvoidingView } from 'react-native-keyboard-controller'
+ import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated'
+ import { useSafeAreaInsets } from 'react-native-safe-area-context'
+-import { useQuery } from '@tanstack/react-query'
++import { useQuery, useQueryClient } from '@tanstack/react-query'
+ import { HAY_HOJAS, HAY_LECTOR } from '../../modules/lector'
+ import { LETRA, M, Seccion, usarTema } from '../base/tema'
+ import { juicioDe, leerPrecio } from '../base/juicio'
+@@ -20,6 +20,7 @@ import { Toque, vibrar } from '../piezas/Toque'
+ import { Boton, Vacio } from '../piezas/base'
+ import { usarAnadirVolando, usarDeseos, usarQuiero, valorDeCopia } from '../datos/coleccion'
+ import { usarYo } from '../base/sesion'
++import { usarHayRed } from '../base/conexion'
+ import { idiomaGuardado } from './Carta'
+ import { versionDe } from './Escaner'
+ import { ESTADO_POR_DEFECTO, euros, idiomaDe } from '../../../js/cardmarket.js'
+@@ -30,14 +31,18 @@ export default function FotoCompartida({ route, navigation }) {
+   const { foto } = route.params, t = usarTema(), s = useSafeAreaInsets(), yo = usarYo(), pistas = usarPistas(), { width } = useWindowDimensions()
+   const [x, setX] = useState(null), [cual, setCual] = useState(null), [idioma, setIdioma] = useState(null), [pide, setPide] = useState('')
+   const anadir = usarAnadirVolando(), quiero = usarQuiero(), { data: deseos } = usarDeseos()
+-  useLayoutEffect(() => navigation.setOptions({ title: x ? '' : 'Mirando la foto…' }), [x])
+   const listo = pistas.codigos.length > 0
++  // Recién instalada y sin red no hay con qué comparar: se quedaba en «Mirando la foto…» para siempre (1688).
++  const hayRed = usarHayRed(), [tarda, setTarda] = useState(false), sinRed = !listo && (!hayRed || tarda), qc = useQueryClient()
++  useEffect(() => { if (listo) return; const k = setTimeout(() => setTarda(true), 9000); return () => clearTimeout(k) }, [listo])
++  useLayoutEffect(() => navigation.setOptions({ title: x || sinRed ? '' : 'Mirando la foto…' }), [x, sinRed])
+   useEffect(() => { if (!listo || !HAY_LECTOR) return; let v = true; setX(null); cartaDeUri(foto, pistas, '').then((j) => { if (!v) return; vibrar(j.carta ? 'bien' : 'mal'); setX(j); setCual(j.segura ? j.carta : null); if (j.idiomaSeguro) setIdioma(j.idioma) }, () => v && setX({ carta: null })); return () => { v = false } }, [foto, listo])
+   const c = cual, mercado = c?.market || 'WEST', L = c ? idiomasDe(mercado) : [], i = L.includes(idioma) ? idioma : c ? idiomaGuardado(mercado) : 'es'
+   const p = useQuery({ queryKey: ['precio-de-foto', c?.id], enabled: Boolean(c), queryFn: () => preciosGuardados([c.id]) })
+   const vale = (id) => (p.data && c ? valorDeCopia({ card_id: c.id, market: c.market, idioma: id, variante: versionDe(c), cantidad: 1 }, p.data) : null)
+   const j = juicioDe(leerPrecio(pide), vale(i)), deseo = (deseos || []).find((d) => d.card_id === c?.id)
+   if (!HAY_LECTOR) return <Vacio icono="camera" titulo="Aquí no hay escáner" boton="Buscar la carta" onPress={() => navigation.replace('Buscar')} />
++  if (!x && sinRed) return <Vacio icono="sinRed" titulo="Sin conexión" texto="En cuanto vuelva, miro la foto." boton="Probar otra vez" onPress={() => { setTarda(false); void qc.refetchQueries({ predicate: (q) => q.state.status !== 'success' }); setTimeout(() => setTarda(true), 9000) }} />
+   if (!x) return <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Animated.View entering={FadeIn} style={{ width: width * 0.66, height: (width * 0.66) / PROPORCION, borderRadius: 18, overflow: 'hidden' }}><Image source={foto} style={{ flex: 1 }} contentFit="cover" /></Animated.View></View>
+   if (!x.carta) return <View style={{ flex: 1, justifyContent: 'center', gap: 14, padding: M }}><Vacio icono="search" titulo="No reconozco una carta" texto="Prueba con una foto más de cerca y sin reflejos." boton="Buscarla" onPress={() => navigation.replace('Buscar')} />{HAY_HOJAS && <Boton suave icono="layoutGrid" texto="Es una hoja de álbum" onPress={() => navigation.replace('HojaDeAlbum', { foto })} />}</View>
+   if (!c) return <ScrollView contentContainerStyle={{ padding: M, paddingBottom: 40, gap: 18 }}><Texto tipo="grande">¿Cuál de estas es?</Texto><Image source={x.foto || foto} style={{ width: 130, height: 130 / PROPORCION, borderRadius: 9, alignSelf: 'center' }} contentFit="cover" />
 diff --git a/app-movil/src/piezas/Bandera.js b/app-movil/src/piezas/Bandera.js
 index 587ea12e..61686b9a 100644
 --- a/app-movil/src/piezas/Bandera.js
