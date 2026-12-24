@@ -2182,6 +2182,8 @@ img.icono-bola.icono-version {
    flotar. */
 .mc-chapa-variante.en-linea {
   position: static;
+  /* Dentro de una fila flexible el z-index cuenta aunque no flote: se pintaba encima del pie de la hoja (1691). */
+  z-index: auto;
   max-width: none;
   padding: 0;
   transform: none;

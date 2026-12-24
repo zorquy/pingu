@@ -55247,6 +55247,12 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1691 — El estado de cada carta, en los cambios
+
+Una copia de alguien nunca se enseña solo con su foto: dos copias de la misma carta son iguales en ella. En la web, `senasHtml` (1599) debajo de la miniatura; donde van varias muy juntas, `conSenas` (la miniatura y sus señas sin bandera). En la app, `<Senas x={copia} />` (`piezas/Senas.js`), y sobre una carta muy pequeña, solo `<Chapa>`. Una carta que se PIDE (`pedida` sin `linea`) no tiene copia todavía: va sin estado.
+
+`.mc-chapa-variante.en-linea` llevaba el `z-index: 2` de cuando flota sobre la foto; dentro de una fila flexible cuenta aunque sea `static`, y se pintaba encima del pie fijo de la hoja.
+
 ## Tanda 1690 — Tocar un aviso en la app lleva a lo que dice
 
 `pantallaDe(url)` (`app-movil/src/enlaces.js`) traduce una dirección de la web a una pantalla de la app; `pantallaDeAviso(aviso)` la usa y añade lo que solo se sabe por el aviso. `null` quiere decir «no hay pantalla»: con enlace se abre la web (el panel del equipo, el alta de una tienda, las correcciones de una guía); sin enlace, `AvisoEntero`.

@@ -105,6 +105,10 @@ function miniHtml(carta, f, titulo = '') {
   return `<span class="cp-mini" title="${escapeHtml(titulo || nombre)}">${escaneo ? `<img ${escaneo} alt="" width="245" height="342" loading="lazy" />` : `<span>${escapeHtml(nombre)}</span>`}</span>`
 }
 
+// La carta con sus señas debajo (1691, Denis: «esos dos Charmander son uno Good y el otro Excellent. No dice cuál es
+// cuál»): dos copias de la misma carta se ven iguales en la foto. Una que se pide no tiene copia aún: sin señas.
+const conSenas = (carta, it) => `<span class="cp-con-senas">${miniHtml(carta, it)}${it.pedida && !it.linea ? '' : senasHtml(it, { idioma: false })}</span>`
+
 const setDe = (carta) => (carta ? [nombreDeSet(carta.tcg_sets) || carta.set_id, carta.local_id].filter(Boolean).join(' · ') : '')
 
 // El nombre de la otra persona lleva SIEMPRE a su perfil (1559, PINGU: «cuando
@@ -331,7 +335,7 @@ function cartaEnTiraHtml(it) {
   const c = ed.cartaDe?.(it)
   const nombre = c ? nombreDeCarta(c) : it.card_id
   const precio = it.precio == null ? 'sin precio' : euros(it.precio)
-  return `<li><button type="button" class="cp-tira-carta${it.pedida ? ' pedida' : ''}" data-cp-carta="${it.key}" aria-label="${escapeHtml(`${nombre}${it.cantidad > 1 ? ` (${it.cantidad})` : ''} · ${precio}${it.pedida ? ' · se la pides' : ''}. Tócala para cambiarla`)}">${miniHtml(c, it)}${it.cantidad > 1 ? `<em class="cp-tira-n">×${it.cantidad}</em>` : ''}<small>${escapeHtml(it.precio == null ? 'Sin precio' : euros(it.precio))}</small></button></li>`
+  return `<li><button type="button" class="cp-tira-carta${it.pedida ? ' pedida' : ''}" data-cp-carta="${it.key}" aria-label="${escapeHtml(`${nombre}${it.cantidad > 1 ? ` (${it.cantidad})` : ''}${it.pedida ? '' : ` · ${senasDe(it)}`} · ${precio}${it.pedida ? ' · se la pides' : ''}. Tócala para cambiarla`)}">${miniHtml(c, it)}${it.cantidad > 1 ? `<em class="cp-tira-n">×${it.cantidad}</em>` : ''}${it.pedida ? '' : `<span class="cp-tira-senas" aria-hidden="true">${senasHtml(it)}</span>`}<small>${escapeHtml(it.precio == null ? 'Sin precio' : euros(it.precio))}</small></button></li>`
 }
 
 function bandejaHtml(mia) {
@@ -372,7 +376,7 @@ function pasoPrecio() {
       <p class="cp-ref"><span>${cm ? `Cardmarket: ${escapeHtml(euros(cm))}` : 'Sin precio en Cardmarket'}</span><span>Escribe el que quieras</span></p>
       ${cm ? `<div class="cp-atajos" role="group" aria-label="Sobre Cardmarket">${[100, 90, 80].map((p) => `<button type="button" data-cp-pct="${p}" aria-pressed="${ed.pct === p}"><b>${escapeHtml(euros(Math.round(cm * p) / 100))}</b><small>${p} %</small></button>`).join('')}</div>` : ''}
       ${lado.length && Math.abs(redondo - ed.dinero.cantidad) >= 0.005 ? `<button type="button" class="cp-chip cp-redondear" data-cp-redondear>Redondear a ${escapeHtml(euros(redondo))}</button>` : ''}
-      ${lado.length > 1 ? `<ul class="cp-porcarta">${lado.map((it) => { const c = ed.cartaDe?.(it); return `<li><button type="button" data-cp-carta="${it.key}">${miniHtml(c, it)}<span>${escapeHtml(c ? nombreDeCarta(c) : it.card_id)}${it.cantidad > 1 ? ` ×${it.cantidad}` : ''}</span><em>${escapeHtml(it.precio == null ? 'sin precio' : euros(it.precio))}</em>${icons.edit(15)}</button></li>` }).join('')}</ul>` : ''}
+      ${lado.length > 1 ? `<ul class="cp-porcarta">${lado.map((it) => { const c = ed.cartaDe?.(it); return `<li><button type="button" data-cp-carta="${it.key}">${miniHtml(c, it)}<span>${escapeHtml(c ? nombreDeCarta(c) : it.card_id)}${it.cantidad > 1 ? ` ×${it.cantidad}` : ''}</span>${it.pedida ? '' : senasHtml(it)}<em>${escapeHtml(it.precio == null ? 'sin precio' : euros(it.precio))}</em>${icons.edit(15)}</button></li>` }).join('')}</ul>` : ''}
       ${sinPrecio ? notaHtml(`${sinPrecio === 1 ? 'Una carta no tiene precio' : `${sinPrecio} cartas no tienen precio`}: escribe el tuyo.`) : ''}
       ${!ed.items.some((it) => it.mia !== vendo) && vendo && !ed.anterior ? notaHtml(`${nombre} no da nada de tu lista: le ofreces las cartas a cambio de dinero.`) : ''}`
   }
@@ -384,7 +388,7 @@ function pasoPrecio() {
   const paga = ed.dinero.cantidad > 0 ? (ed.dinero.pagaYo ? 'yo' : 'otro') : (ed.pagaElegido || 'nadie')
   const plato = (mia) => {
     const items = ed.items.filter((it) => it.mia === mia)
-    return `<div class="cp-plato${(mia ? dif > 0.5 : dif < -0.5) ? ' pesa' : ''}"><small>${mia ? 'Le das' : 'Te da'}</small><span class="cp-plato-cartas">${items.slice(0, 3).map((it) => miniHtml(ed.cartaDe?.(it), it)).join('')}${items.length > 3 ? `<em>+${items.length - 3}</em>` : ''}</span><b>${escapeHtml(euros(sumaDePrecios(items)))}</b></div>`
+    return `<div class="cp-plato${(mia ? dif > 0.5 : dif < -0.5) ? ' pesa' : ''}"><small>${mia ? 'Le das' : 'Te da'}</small><span class="cp-plato-cartas">${items.slice(0, 3).map((it) => conSenas(ed.cartaDe?.(it), it)).join('')}${items.length > 3 ? `<em>+${items.length - 3}</em>` : ''}</span><b>${escapeHtml(euros(sumaDePrecios(items)))}</b></div>`
   }
   const opc = (id, ico, titulo, lema) => `<div class="cp-opc${paga === id ? ' on' : ''}"><button type="button" data-cp-paga="${id}" aria-pressed="${paga === id}"><span class="cp-opc-ico">${icons[ico](20)}</span><span class="cp-opc-txt"><b>${escapeHtml(titulo)}</b>${lema ? `<small>${escapeHtml(lema)}</small>` : ''}</span></button>${paga === id && id !== 'nadie' ? `<label class="cp-opc-hueco"><span class="sr-only">Cuánto</span><input type="number" id="cpDinero" min="0" max="100000" step="0.01" inputmode="decimal" value="${ed.dinero.cantidad ? (Number.isInteger(ed.dinero.cantidad) ? ed.dinero.cantidad : ed.dinero.cantidad.toFixed(2)) : ''}" placeholder="0" /> €</label>` : ''}</div>`
   const otro = opc('otro', 'coins', `Que ${nombre} te pague`, sugerido.cantidad > 0 && !sugerido.pagaYo ? `La diferencia: ${euros(sugerido.cantidad)}` : '')
@@ -428,7 +432,7 @@ function pasoEnvio() {
 function ladoDelRecibo(mia) {
   const items = ed.items.filter((it) => it.mia === mia)
   const dinero = ed.dinero.cantidad > 0 && ed.dinero.pagaYo === mia ? euros(ed.dinero.cantidad) : ''
-  return `<div class="cp-recibo-lado"><small>${mia ? 'Le das' : 'Te da'}</small>${items.length ? `<span class="cp-plato-cartas">${items.slice(0, 3).map((it) => miniHtml(ed.cartaDe?.(it), it)).join('')}${items.length > 3 ? `<em>+${items.length - 3}</em>` : ''}</span>` : ''}${dinero ? `<b>${items.length ? '+ ' : ''}${escapeHtml(dinero)}</b>` : ''}${!items.length && !dinero ? '<span class="subtext">Nada</span>' : ''}</div>`
+  return `<div class="cp-recibo-lado"><small>${mia ? 'Le das' : 'Te da'}</small>${items.length ? `<span class="cp-plato-cartas">${items.slice(0, 3).map((it) => conSenas(ed.cartaDe?.(it), it)).join('')}${items.length > 3 ? `<em>+${items.length - 3}</em>` : ''}</span>` : ''}${dinero ? `<b>${items.length ? '+ ' : ''}${escapeHtml(dinero)}</b>` : ''}${!items.length && !dinero ? '<span class="subtext">Nada</span>' : ''}</div>`
 }
 
 function pasoRepaso() {
@@ -854,7 +858,7 @@ function ladoHtml(titulo, items, cartaDe, vacio, dinero = null, cmDe = null) {
       ? `<ul class="cp-minis cp-t-cartas">${items.map((it) => {
           const c = cartaDe(it)
           const nombre = c ? nombreDeCarta(c) : it.card_id
-          return `<li>${miniHtml(c, it, `${nombre} · ${senasDe(it)}${it.cantidad > 1 ? ` · ×${it.cantidad}` : ''}${it.pedida && !it.linea ? ' · se la pides' : ''}`)}<span class="cp-t-carta"><b>${escapeHtml(nombre)}${it.cantidad > 1 ? ` ×${it.cantidad}` : ''}</b><small>${escapeHtml(senasDe(it))}${it.pedida && !it.linea ? ' · se la pides' : ''}${cmDe && cmDe(it) != null ? ` · Cardmarket hoy ${escapeHtml(euros(cmDe(it)))}` : ''}</small></span>${it.precio != null ? `<span class="cp-t-precio">${escapeHtml(euros(Number(it.precio) * (it.cantidad || 1)))}</span>` : ''}</li>`
+          return `<li>${miniHtml(c, it, `${nombre} · ${senasDe(it)}${it.cantidad > 1 ? ` · ×${it.cantidad}` : ''}${it.pedida && !it.linea ? ' · se la pides' : ''}`)}<span class="cp-t-carta"><b>${escapeHtml(nombre)}${it.cantidad > 1 ? ` ×${it.cantidad}` : ''}</b><small>${senasHtml(it)}${it.pedida && !it.linea ? ' · se la pides' : ''}${cmDe && cmDe(it) != null ? ` · Cardmarket hoy ${escapeHtml(euros(cmDe(it)))}` : ''}</small></span>${it.precio != null ? `<span class="cp-t-precio">${escapeHtml(euros(Number(it.precio) * (it.cantidad || 1)))}</span>` : ''}</li>`
         }).join('')}</ul>`
       : `<p class="subtext">${vacio}</p>`}
     ${dinero ? dineroEnLado(dinero) : ''}
@@ -1202,7 +1206,7 @@ function recibidaHtml(o, { yo, nombre, das, recibes, dinero, cartaDe, eligeEnvio
   const lado = (mia) => {
     const items = mia ? das : recibes
     const pone = dinero.cantidad > 0 && dinero.pagaYo === mia ? euros(dinero.cantidad) : ''
-    return `<div class="cp-recibo-lado"><small>${mia ? 'Le das' : 'Te da'}</small>${items.length ? `<span class="cp-plato-cartas">${items.slice(0, 3).map((it) => miniHtml(cartaDe(it), it)).join('')}${items.length > 3 ? `<em>+${items.length - 3}</em>` : ''}</span>` : ''}${pone ? `<b>${items.length ? '+ ' : ''}${escapeHtml(pone)}</b>` : ''}${!items.length && !pone ? '<span class="subtext">Nada</span>' : ''}</div>`
+    return `<div class="cp-recibo-lado"><small>${mia ? 'Le das' : 'Te da'}</small>${items.length ? `<span class="cp-plato-cartas">${items.slice(0, 3).map((it) => conSenas(cartaDe(it), it)).join('')}${items.length > 3 ? `<em>+${items.length - 3}</em>` : ''}</span>` : ''}${pone ? `<b>${items.length ? '+ ' : ''}${escapeHtml(pone)}</b>` : ''}${!items.length && !pone ? '<span class="subtext">Nada</span>' : ''}</div>`
   }
   const linea = (ico, titulo, valor, clase = '') => `<li class="cp-recibo-linea${clase}">${icons[ico](17)}<span>${titulo}</span>${valor ? `<b>${valor}</b>` : ''}</li>`
   const lineas = []

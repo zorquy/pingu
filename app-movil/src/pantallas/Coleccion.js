@@ -125,7 +125,7 @@ export const CartaConPrecio = memo(function CartaConPrecio({ carta, precio, anch
       <Carta carta={carta} ancho={ancho} apagada={apagada} />
       {n > 0 && <View style={{ position: 'absolute', top: 6, right: 6, minWidth: 26, height: 26, paddingHorizontal: 7, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: '#0b8a60' }}>{n > 1 ? <Texto tipo="nota" color="#fff" estilo={{ fontFamily: 'Inter_700Bold' }}>{n}</Texto> : <Icono nombre="check" tamano={15} color="#fff" />}</View>}
       {precio > 0 && <Texto tipo="fuerte">{euros(precio)}</Texto>}
-      {debajo && <Texto tipo="nota" color="medio" numberOfLines={1}>{debajo}</Texto>}
+      {typeof debajo === 'string' ? <Texto tipo="nota" color="medio" numberOfLines={1}>{debajo}</Texto> : debajo}
     </Toque>
   )
 })

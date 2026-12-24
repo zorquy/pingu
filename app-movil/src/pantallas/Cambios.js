@@ -15,6 +15,7 @@ import { Toque } from '../piezas/Toque'
 import { Icono } from '../piezas/Icono'
 import { Carta } from '../piezas/Carta'
 import { Bandera } from '../piezas/Bandera'
+import { Chapa } from '../piezas/dinero'
 import { PestanasArriba } from '../piezas/PestanasArriba'
 import { Desplegable, FilaDeFiltros } from '../piezas/Desplegable'
 import { Avatar, Boton, Fallo, Siluetas, Vacio, nombreDe } from '../piezas/base'
@@ -103,7 +104,7 @@ function Doy({ doy }) {
 const DE_TIPO = { cambio: ['Cambio', '#9d7bf5', 'arrowLeftRight'], compra: ['Te vende', '#34b67f', 'arrowDown'], venta: ['Te compra', '#e4b44a', 'coins'] }
 function Bandeja({ titulo, L, color, ancho }) {
   const t = usarTema(); const c = Math.floor((ancho - 24) / 2.5)
-  return <View style={{ width: ancho, padding: 10, borderRadius: 18, gap: 8, backgroundColor: t.cajaAlta }}><Texto tipo="nota" color={color} estilo={{ fontFamily: 'Inter_700Bold' }}>{titulo}</Texto><View style={{ height: c / 0.716, flexDirection: 'row' }}>{L.length ? L.slice(0, 3).map((x, i) => <Carta key={i} carta={x.carta} ancho={c} estilo={{ position: 'absolute', left: i * ((ancho - 20 - c) / Math.max(1, Math.min(3, L.length) - 1 || 1)), boxShadow: '0 4px 10px rgba(0,0,0,.35)' }} />) : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icono nombre="banknote" tamano={34} color="tenue" /></View>}</View><Texto tipo="chico" color="medio">{L.length ? `${L.length} ${L.length === 1 ? 'carta' : 'cartas'} · ${euros(L.reduce((a, x) => a + x.precio, 0))}` : 'Dinero'}</Texto></View>
+  return <View style={{ width: ancho, padding: 10, borderRadius: 18, gap: 8, backgroundColor: t.cajaAlta }}><Texto tipo="nota" color={color} estilo={{ fontFamily: 'Inter_700Bold' }}>{titulo}</Texto><View style={{ height: c / 0.716, flexDirection: 'row' }}>{L.length ? L.slice(0, 3).map((x, i) => <View key={i} style={{ position: 'absolute', left: i * ((ancho - 20 - c) / Math.max(1, Math.min(3, L.length) - 1 || 1)) }}><Carta carta={x.carta} ancho={c} estilo={{ boxShadow: '0 4px 10px rgba(0,0,0,.35)' }} />{!(x.pedida && !x.linea) && <View style={{ position: 'absolute', left: 3, bottom: 3 }}><Chapa estado={x.estado} gradeo={x.gradeo} /></View>}</View>) : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icono nombre="banknote" tamano={34} color="tenue" /></View>}</View><Texto tipo="chico" color="medio">{L.length ? `${L.length} ${L.length === 1 ? 'carta' : 'cartas'} · ${euros(L.reduce((a, x) => a + x.precio, 0))}` : 'Dinero'}</Texto></View>
 }
 function Cruces({ vivos, pide }) {
   const de = pide?.de

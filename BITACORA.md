@@ -4,6 +4,20 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-24 (928) — PINGU-Claude (1691 — El estado de cada carta, en los cambios)
+
+**En la web** (ordenador y móvil) **y en las apps** (con el próximo APK). Lo avisó un tendero: dos copias de la misma carta, una Good y otra Excellent, se veían iguales en un cambio.
+
+- **Cada copia lleva sus señas**: bandera, estado (o PSA…) y versión.
+- **En la web**: ya puestas en la mesa, en el precio, en el repaso, en la propuesta que te llega y en Detalles. Antes solo salían al elegir la carta.
+- **En la app** no salía el estado en ningún sitio del cambio: ahora en la mesa, en la tira de abajo, al elegir, al tocar una, en el trato, en Cruces, en «Cambiar aquí mismo» y en lo que da cada persona. Dos copias distintas de alguien ya no se juntan en una.
+- La versión, en la app, con su icono y no con letras (tiendas también).
+- El icono de la versión se pintaba encima del botón de abajo de la hoja.
+
+El precio que sale es el de Cardmarket, el mismo para todos los estados; se cambia tocando la carta.
+
+**Ficheros**: `js/cambio-propuesta.js`, `css/cambio-propuesta.css`, `css/cardmarket.css`, app-movil: `piezas/Senas.js` (nuevo), `pantallas/{Trato,Cambios,EnPersona,Persona,Carta,Coleccion}.js`, `tienda/piezas.js`; `normas/interfaz.md`. En `pruebas`: `test-tanda-1691-pantalla.mjs`.
+
 ## 2026-12-24 (927) — PINGU-Claude (1690 — Tocar un aviso en la app lleva a lo que dice)
 
 **Solo en las apps** (Android e iPhone, con el próximo APK). En la web los avisos ya abrían su sitio.

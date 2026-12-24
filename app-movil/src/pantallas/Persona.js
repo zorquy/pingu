@@ -18,6 +18,7 @@ import { Texto } from '../piezas/Texto'
 import { Toque, vibrar } from '../piezas/Toque'
 import { Icono } from '../piezas/Icono'
 import { Bandera } from '../piezas/Bandera'
+import { Senas } from '../piezas/Senas'
 import { Hoja } from '../piezas/Hoja'
 import { ColgarPost } from '../piezas/ColgarPost'
 import { AvisoDeBloqueo, MasDePersona } from '../piezas/MasDePersona'
@@ -129,11 +130,11 @@ function DeJugar({ id, p }) {
 function DeCambios({ id, todo, abrir }) {
   const { width } = useWindowDimensions(); const w = anchoDe(width, 3)
   const [que, setQue] = useState('da')
-  const q = useQuery({ queryKey: ['cambios-de', id], queryFn: async () => { const [d, b] = await Promise.all([supabase.rpc('intercambios_de_persona', { p_user: id, p_limite: 500 }), supabase.from('user_wants').select('card_id, idioma').eq('user_id', id).order('created_at', { ascending: false }).limit(300)]); const da = [...new Map((d.data || []).map((x) => [`${x.card_id}|${x.market || 'WEST'}|${x.idioma}`, { ...x, market: x.market || 'WEST' }])).values()], busca = (b.data || []).map((x) => ({ ...x, market: 'WEST' })); const F = [...da, ...busca]; const [C, P] = await Promise.all([F.length ? cartasPorClaves(F) : new Map(), F.length ? preciosGuardados(F.map((x) => x.card_id)) : new Map()]); return { da, busca, C, P } } })
+  const q = useQuery({ queryKey: ['cambios-de', id], queryFn: async () => { const [d, b] = await Promise.all([supabase.rpc('intercambios_de_persona', { p_user: id, p_limite: 500 }), supabase.from('user_wants').select('card_id, idioma').eq('user_id', id).order('created_at', { ascending: false }).limit(300)]); const da = [...new Map((d.data || []).map((x) => [`${x.card_id}|${x.market || 'WEST'}|${x.idioma}|${x.estado}|${x.gradeo}|${x.variante}`, { ...x, market: x.market || 'WEST' }])).values()], busca = (b.data || []).map((x) => ({ ...x, market: 'WEST' })); const F = [...da, ...busca]; const [C, P] = await Promise.all([F.length ? cartasPorClaves(F) : new Map(), F.length ? preciosGuardados(F.map((x) => x.card_id)) : new Map()]); return { da, busca, C, P } } })
   const L = q.data?.[que] || []
   const de = (x) => q.data.C.get(claveDeCarta(x.card_id, x.market)) || q.data.C.get(claveDeCarta(x.card_id, 'JP'))
   return <View style={{ gap: 12 }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: M }}><Texto tipo="titulo" estilo={{ flex: 1 }}>Cambia</Texto><Ficha texto="Da" icono="gift" n={q.data?.da.length} puesta={que === 'da'} onPress={() => setQue('da')} /><Ficha texto="Busca" icono="heart" n={q.data?.busca.length} puesta={que === 'busca'} onPress={() => setQue('busca')} /></View>
-    {q.isPending ? <Siluetas n={2} alto={140} /> : !L.length ? <Vacio icono="cards" titulo={que === 'da' ? 'No da ninguna ahora' : 'No busca ninguna ahora'} /> : <Vecinas L={L.map(de).filter(Boolean)}><View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 10, rowGap: 14, paddingHorizontal: M }}>{L.slice(0, todo ? 90 : 6).map((x, i) => { const c = de(x); return c && <View key={i}><CartaConPrecio carta={c} ancho={w} precio={precioRealDe(q.data.P, c, x.idioma)} />{x.idioma && <View style={{ position: 'absolute', left: 6, top: 6 }}><Bandera idioma={x.idioma} ancho={24} /></View>}</View> })}</View></Vecinas>}
+    {q.isPending ? <Siluetas n={2} alto={140} /> : !L.length ? <Vacio icono="cards" titulo={que === 'da' ? 'No da ninguna ahora' : 'No busca ninguna ahora'} /> : <Vecinas L={L.map(de).filter(Boolean)}><View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 10, rowGap: 14, paddingHorizontal: M }}>{L.slice(0, todo ? 90 : 6).map((x, i) => { const c = de(x); return c && <View key={i}><CartaConPrecio carta={c} ancho={w} precio={precioRealDe(q.data.P, c, x.idioma)} debajo={que === 'da' ? <Senas x={x} /> : null} />{que !== 'da' && x.idioma && <View style={{ position: 'absolute', left: 6, top: 6 }}><Bandera idioma={x.idioma} ancho={24} /></View>}</View> })}</View></Vecinas>}
     {!todo && L.length > 6 && <Boton suave texto={`Ver las ${L.length}`} onPress={abrir} estilo={{ marginHorizontal: M }} />}</View>
 }
 function Escribe({ id, que, p }) {

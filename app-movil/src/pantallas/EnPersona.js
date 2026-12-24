@@ -12,6 +12,7 @@ import { supabase } from '../base/supabase'
 import { lanzar } from '../base/datos'
 import { avisar } from '../base/avisar'
 import { Texto } from '../piezas/Texto'
+import { Senas } from '../piezas/Senas'
 import { vibrar } from '../piezas/Toque'
 import { Icono } from '../piezas/Icono'
 import { PestanasArriba } from '../piezas/PestanasArriba'
@@ -56,7 +57,7 @@ function Cruce({ username, navigation, otraVez }) {
   const P = q.data.P, da = q.data.suyas.filter((x) => x.pega), doy = q.data.mias.filter((x) => x.pega)
   const suma = (L) => L.reduce((s, x) => s + (precioRealDe(P, x.carta, x.idioma) || 0), 0)
   const n = da.length + doy.length
-  const bandeja = (titulo, L, color) => L.length > 0 && <Animated.View entering={FadeInDown.springify().damping(18)} style={{ marginHorizontal: M, padding: 14, gap: 12, borderRadius: 26, backgroundColor: t.caja }}><View style={{ flexDirection: 'row' }}><Texto tipo="titulo" color={color} estilo={{ flex: 1 }}>{titulo}</Texto><Texto tipo="titulo">{euros(suma(L))}</Texto></View><Vecinas L={L.map((x) => x.carta)}><View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 10, rowGap: 12 }}>{L.slice(0, 12).map((x) => <CartaConPrecio key={x.id} carta={x.carta} ancho={w} precio={precioRealDe(P, x.carta, x.idioma)} />)}</View></Vecinas></Animated.View>
+  const bandeja = (titulo, L, color) => L.length > 0 && <Animated.View entering={FadeInDown.springify().damping(18)} style={{ marginHorizontal: M, padding: 14, gap: 12, borderRadius: 26, backgroundColor: t.caja }}><View style={{ flexDirection: 'row' }}><Texto tipo="titulo" color={color} estilo={{ flex: 1 }}>{titulo}</Texto><Texto tipo="titulo">{euros(suma(L))}</Texto></View><Vecinas L={L.map((x) => x.carta)}><View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 10, rowGap: 12 }}>{L.slice(0, 12).map((x) => <CartaConPrecio key={x.id} carta={x.carta} ancho={w} precio={precioRealDe(P, x.carta, x.idioma)} debajo={<Senas x={x} />} />)}</View></Vecinas></Animated.View>
   return <Seccion value="Colección"><View style={{ flex: 1 }}><ScrollView contentContainerStyle={{ gap: 14, paddingBottom: 120 }}>
     <View style={{ alignItems: 'center', gap: 12, paddingVertical: 8 }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}><Avatar perfil={perfil} tamano={66} /><Icono nombre="arrowLeftRight" tamano={28} color="#e4b44a" /><Avatar perfil={o} tamano={66} /></View><Texto tipo="grande" centro estilo={{ paddingHorizontal: M }}>{n ? `${nombreDe(o)} y tú os cruzáis en ${n}` : `Con ${nombreDe(o)}, ningún cruce`}</Texto></View>
     {bandeja('Te da', da, t.oscuro ? '#34d399' : '#0b8a60')}{bandeja('Le das', doy, t.oscuro ? '#f0a940' : '#9a6206')}

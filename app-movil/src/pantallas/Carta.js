@@ -20,6 +20,7 @@ import { DeLaCarta, EnTiendas, LoQueHace, PreciosPorIdioma, enCardmarket } from 
 import { Chapa, E } from '../piezas/dinero'
 import { Image } from 'expo-image'
 import { Texto } from '../piezas/Texto'
+import { Senas } from '../piezas/Senas'
 import { Toque, vibrar } from '../piezas/Toque'
 import { Icono } from '../piezas/Icono'
 import { Carta as Foto, PROPORCION } from '../piezas/Carta'
@@ -205,7 +206,7 @@ function Contenido({ carta, market }) {
 }
 function QuienDa({ f }) {
   const nav = useNavegar()
-  return <Fila izquierda={<Avatar perfil={{ ...f, id: f.user_id }} tamano={44} />} titulo={nombreDe(f)} debajo={<View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}><Bandera idioma={f.idioma} ancho={20} /><Chapa estado={f.estado} gradeo={f.gradeo} />{!!f.variante && f.variante !== 'normal' && <Texto tipo="nota" color="medio">{nombreDeVariante(f.variante)}</Texto>}</View>} onPress={() => nav.navigate('Persona', { username: f.username, id: f.user_id })} />
+  return <Fila izquierda={<Avatar perfil={{ ...f, id: f.user_id }} tamano={44} />} titulo={nombreDe(f)} debajo={<Senas x={f} />} onPress={() => nav.navigate('Persona', { username: f.username, id: f.user_id })} />
 }
 import { useNavigation as useNavegar } from '@react-navigation/native'
 function SiLaQuiero({ carta }) { const { data } = usarDeseos(); const deseo = (data || []).find((d) => d.card_id === carta.id); return deseo ? <ComoLaQuiero carta={carta} deseo={deseo} /> : null }

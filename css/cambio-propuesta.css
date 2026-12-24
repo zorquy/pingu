@@ -934,7 +934,7 @@ html:has(.cp-trato-dialogo[open]) { overflow: hidden; }
 .cp-porcarta { display: grid; gap: var(--e-xs); margin: 0; padding: 0; list-style: none; }
 .cp-porcarta button { display: flex; align-items: center; gap: var(--e-sm); width: 100%; min-height: 48px; padding: var(--e-xs) var(--e-sm); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--white); color: var(--text); font: inherit; font-size: var(--t-sm); text-align: left; cursor: pointer; }
 .cp-porcarta .cp-mini { width: 30px; height: 42px; flex: none; }
-.cp-porcarta span { flex: 1; min-width: 0; overflow: hidden; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.cp-porcarta button > span:not(.cp-mini, .senas) { flex: 1; min-width: 0; overflow: hidden; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
 .cp-porcarta em { color: var(--text-mid); font-style: normal; font-variant-numeric: tabular-nums; }
 .cp-porcarta svg { flex: none; color: var(--text-mid); }
 
@@ -1027,3 +1027,15 @@ html:has(.cp-trato-dialogo[open]) { overflow: hidden; }
 .cp-recibo-linea .cp-chip span { flex: none; color: inherit; }
 .cp-recibo-linea .cp-chip svg { color: inherit; }
 .cp-recibida .cp-recibo-cartas { align-items: start; }
+
+/* Las señas de cada copia, debajo de su foto (1691): en la foto, una Good y una Excellent son iguales. */
+.cp-con-senas { display: grid; justify-items: center; align-content: start; gap: 4px; }
+.cp-con-senas .senas-iconos, .cp-tira-senas .senas-iconos { justify-content: center; gap: 3px; }
+.cp-con-senas :is(.chapa-estado, .chapa-gradeo), .cp-tira-senas :is(.chapa-estado, .chapa-gradeo) { padding: 1px 5px; }
+.cp-plato-cartas .cp-con-senas { width: 44px; }
+.cp-plato-cartas .cp-con-senas .cp-mini { width: 40px; height: 56px; }
+.cp-plato-cartas:has(.cp-con-senas) { align-items: start; gap: var(--e-xs); }
+.cp-porcarta button > .senas { flex: none; }
+.cp-con-senas .chapa-gradeo b, .cp-tira-senas .chapa-gradeo b { font-size: inherit; }
+.cp-tira { align-items: start; }
+.cp-tira-carta .cp-tira-senas { min-height: 20px; }

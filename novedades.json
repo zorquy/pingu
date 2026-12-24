@@ -36,6 +36,13 @@
     {
       "fecha": "2026-12-24",
       "tipo": "arreglo",
+      "titulo": "El estado de cada carta, en los cambios",
+      "texto": "Al proponer o mirar un cambio, cada carta dice su idioma, su estado y su versión. Así no confundes dos copias iguales.",
+      "enlace": "/mi-coleccion?ver=cambios"
+    },
+    {
+      "fecha": "2026-12-24",
+      "tipo": "arreglo",
       "titulo": "Metal y Oscuro, sin repetir en los filtros",
       "texto": "En Mi colección, «Metal» y «Metálica» salían como dos tipos distintos. Ahora son uno, y lo mismo «Oscuro» y «Oscura».",
       "enlace": "/mi-coleccion?ver=cartas"

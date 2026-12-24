@@ -10,7 +10,7 @@ import { Texto } from '../piezas/Texto'
 import { Toque } from '../piezas/Toque'
 import { nombreDeCarta, nombreDeSet } from '../../../js/catalogo-series.js'
 import { euros } from '../../../js/cardmarket.js'
-import { nombreDeVariante } from '../../../js/mi-coleccion/variantes.js'
+import { Version } from '../piezas/Senas'
 import { CampoDePrecio, Chapa, E, Segmento, num } from '../piezas/dinero'
 export { CampoDePrecio, Chapa, E, Segmento, num }
 
@@ -18,7 +18,7 @@ export const VERDE = '#34d399', ORO = '#e4b44a', AZUL = '#7cbae4', ROSA = '#f16d
 export const nombreDeLinea = (x) => x.nombre || (x.carta ? nombreDeCarta(x.carta) : x.producto?.name) || 'Producto'
 export const setDeLinea = (x) => (x.product_id ? 'Sellado' : [nombreDeSet(x.carta?.tcg_sets || {}), x.numero || x.carta?.local_id].filter(Boolean).join(' · '))
 
-export const Marcas = ({ x, sinVersion }) => <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, flexShrink: 1 }}><Bandera idioma={x.idioma} ancho={22} />{x.product_id ? <Texto tipo="nota" color="medio">Sellado</Texto> : <Chapa estado={x.estado} gradeo={x.gradeo} />}{!sinVersion && x.variante && x.variante !== 'normal' && !x.product_id && <Texto tipo="nota" color="medio" numberOfLines={1} estilo={{ flexShrink: 1 }}>{nombreDeVariante(x.variante)}</Texto>}</View>
+export const Marcas = ({ x, sinVersion }) => <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, flexShrink: 1 }}><Bandera idioma={x.idioma} ancho={22} />{x.product_id ? <Texto tipo="nota" color="medio">Sellado</Texto> : <Chapa estado={x.estado} gradeo={x.gradeo} />}{!sinVersion && x.variante && x.variante !== 'normal' && !x.product_id && <Version id={x.variante} />}</View>
 export function Dibujo({ x, ancho, calidad }) {
   return x.carta ? <Carta carta={x.carta} ancho={ancho} calidad={calidad} /> : <View style={{ width: ancho, height: ancho / 0.716, borderRadius: Math.max(5, ancho * 0.06), padding: ancho * 0.05, backgroundColor: '#fff' }}><Image source={x.producto?.image} style={{ flex: 1 }} contentFit="contain" cachePolicy="memory-disk" /></View>
 }
