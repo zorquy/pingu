@@ -4,6 +4,17 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-24 (918) — PINGU-Claude (1681 — En la app: el enlace a un producto sellado)
+
+**Solo en la app (Android y iPhone)**; la web no cambia. Abrir en la app el enlace de una caja o una lata (`/cartas?producto=…`) llevaba a
+Cartas en vez de al producto, salvo con una cuenta de tienda. Se vio al mirar la app en el iPhone.
+
+La compilación del iPhone con todo hasta la 1680 está mirada en un iPhone simulado: 58 pantallas sin cierres y el escáner, 5 de 5.
+
+**Ficheros**: app-movil/src/enlaces.js. En `pruebas`: `test-tanda-1680.mjs`.
+
+**Pendiente**: va en el siguiente APK, el 11.
+
 ## 2026-12-24 (917) — PINGU-Claude (1680 — En la app: lo que la web hacía y ella no)
 
 **Solo en la app (Android y iPhone)**; la web ya lo tenía. He comparado lo que hace la web con lo que hace la app, pantalla a pantalla, y

@@ -55247,6 +55247,10 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1681 — En la app: el enlace a un producto sellado
+
+- `pantallaDe()` mira `?producto=` antes de separar tienda y persona: vale para las dos.
+
 ## Tanda 1680 — En la app: lo que la web hacía y ella no
 
 - Fotos de mensajes: cubo privado `mensajes-adjuntos`, ruta `<conversación>/…`, y `createSignedUrls` de una hora; en la app se guardan 50 min

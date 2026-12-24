@@ -17,12 +17,12 @@ export function pantallaDe(url, tienda = esTienda) {
   if (!/(^|\.)pokedoc\.es$/.test(u.hostname)) return null
   const p = decodeURIComponent(u.pathname).replace(/\.html$/, '').split('/').filter(Boolean)
   const q = u.searchParams
+  if (p[0] === 'cartas' && q.get('producto')) return ['Producto', { id: q.get('producto') }]
   if (tienda) {
     if (!p.length || p[0] === 'tienda' || p[0] === 'index') { const x = q.get('porponer') ? ['Stock', 'porponer'] : DE_TIENDA[q.get('ver')] || ['Panel', 'hoy']; return [x[0], { parte: { id: x[1], en: Date.now() } }] }
     if (p[0] === 'mensajes') return ['Pedidos', { parte: { id: 'mensajes', en: Date.now() } }]
     if (p[0] === 'torneo' && p[1]) return ['Torneo', { slug: p[1] }]
     if (p[0] === 'avisos') return ['Avisos']
-  if (p[0] === 'cartas' && q.get('producto')) return ['Producto', { id: q.get('producto') }]
     return null
   }
   if (!p.length || p[0] === 'index') return ['Inicio']
