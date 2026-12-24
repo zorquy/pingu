@@ -36,7 +36,7 @@ ok('las guías se parten en bloques', B[0].t === 'h2' && B[1].t === 'p' && B[2].
 ok('un <script> no llega a la pantalla', !JSON.stringify(B).includes('alert(1)') , JSON.stringify(B).slice(0, 400))
 ok('textoPlano quita etiquetas y entidades', H.textoPlano('<p>a &amp; <b>b</b></p>') === 'a & b', H.textoPlano('<p>a &amp; <b>b</b></p>'))
 // Lo que los módulos de la web piden a lo que aquí es un puente, el puente lo da.
-const P = { 'supabase.js': 'base/supabase.js', 'app.js': 'puentes/app.js', ...Object.fromEntries(['toast.js', 'hoja.js', 'error-log.js', 'notifications.js'].map((x) => [x, 'puentes/nada.js'])) }
+const P = { 'supabase.js': 'base/supabase.js', 'app.js': 'puentes/app.js', ...Object.fromEntries(['toast.js', 'hoja.js', 'error-log.js'].map((x) => [x, 'puentes/nada.js'])) }
 const da = (f) => new Set([...T[f].matchAll(/export (?:async )?(?:const|function) (\w+)/g)].map((m) => m[1]).concat([...T[f].matchAll(/export \{([^}]*)\}/g)].flatMap((m) => m[1].split(',').map((x) => x.trim().split(' as ').pop()))))
 const vistos = new Set(), faltan = new Set()
 const RE = /(?:import|export)\s*(?:\w+\s*,?\s*)?(?:\{([^}]*)\})?\s*from\s*['"](\.[^'"]+)['"]/g
