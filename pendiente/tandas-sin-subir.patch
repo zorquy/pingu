@@ -1,7 +1,7 @@
 From 759aca220a528a20931517a3a3980ec0d73120eb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 09:29:38 +0000
-Subject: [PATCH 1/3] =?UTF-8?q?1682:=20en=20la=20app:=20los=20avisos=20del?=
+Subject: [PATCH 1/4] =?UTF-8?q?1682:=20en=20la=20app:=20los=20avisos=20del?=
  =?UTF-8?q?=20m=C3=B3vil=20y=20tu=20ronda=20en=20la=20pantalla=20de=20bloq?=
  =?UTF-8?q?ueo?=
 MIME-Version: 1.0
@@ -851,7 +851,7 @@ index d7fac2bf..7e066cd3 100644
 From 8abfed2f88cc69c016c543504fcf0cb31c8719bb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 09:39:48 +0000
-Subject: [PATCH 2/3] =?UTF-8?q?1683:=20en=20la=20app:=20una=20hoja=20de=20?=
+Subject: [PATCH 2/4] =?UTF-8?q?1683:=20en=20la=20app:=20una=20hoja=20de=20?=
  =?UTF-8?q?=C3=A1lbum=20entera=20de=20una=20foto?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -1432,7 +1432,7 @@ index a6e6c4ab..cb466b84 100644
 From 571dbb7ef53ab59b7973ebe90e8fbe4a6039e782 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 09:43:18 +0000
-Subject: [PATCH 3/3] =?UTF-8?q?1684:=20en=20la=20app:=20de=20qu=C3=A9=20te?=
+Subject: [PATCH 3/4] =?UTF-8?q?1684:=20en=20la=20app:=20de=20qu=C3=A9=20te?=
  =?UTF-8?q?=20avisa,=20dos=20pasos=20y=20comparar=20colecciones?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -1786,6 +1786,395 @@ index 00000000..ce86971b
 +    dos: [...S].filter(([k]) => M.has(k)).map(([, l]) => l),
 +    solo: [...M].filter(([k]) => !S.has(k)).map(([, l]) => l),
 +  }
++}
+-- 
+2.43.0
+
+
+From b13ea7ada3c3b17d4d98af9448b15015b06ce987 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 09:46:16 +0000
+Subject: [PATCH 4/4] =?UTF-8?q?1685:=20en=20la=20app:=20compartir=20una=20?=
+ =?UTF-8?q?foto=20con=20PokeDoc=20y=20escanear=20desde=20los=20ajustes=20r?=
+ =?UTF-8?q?=C3=A1pidos?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                                   | 13 ++++
+ SCHEMA.md                                     |  8 +++
+ app-movil/app.json                            |  5 +-
+ .../casa/android/src/main/AndroidManifest.xml |  4 ++
+ .../src/main/java/es/pokedoc/casa/Azulejo.kt  | 25 ++++++++
+ .../main/java/es/pokedoc/casa/CasaModule.kt   |  9 +++
+ .../src/main/res/drawable/casa_azulejo.xml    |  4 ++
+ app-movil/modules/casa/index.js               |  2 +
+ app-movil/modules/lector/index.web.js         |  2 +-
+ app-movil/src/App.js                          |  4 ++
+ app-movil/src/base/juicio.js                  | 10 ++++
+ app-movil/src/base/version.js                 |  4 +-
+ app-movil/src/pantallas/Cuenta.js             |  3 +-
+ app-movil/src/pantallas/FotoCompartida.js     | 60 +++++++++++++++++++
+ app-movil/src/piezas/LoCompartido.js          | 27 +++++++++
+ 15 files changed, 174 insertions(+), 6 deletions(-)
+ create mode 100644 app-movil/modules/casa/android/src/main/java/es/pokedoc/casa/Azulejo.kt
+ create mode 100644 app-movil/modules/casa/android/src/main/res/drawable/casa_azulejo.xml
+ create mode 100644 app-movil/src/base/juicio.js
+ create mode 100644 app-movil/src/pantallas/FotoCompartida.js
+ create mode 100644 app-movil/src/piezas/LoCompartido.js
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 000a89a4..ffd0833b 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,19 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-24 (922) — PINGU-Claude (1685 — En la app: compartir una foto con PokeDoc y escanear desde los ajustes rápidos)
++
++**Solo en la app.** Compartir una foto con PokeDoc va en Android y en iPhone; el botón de los ajustes rápidos es solo de Android, porque
++en el iPhone no existe.
++
++- **Compartir → PokeDoc**: la foto de una carta que te mandan. Dice cuál es, lo que vale en cada idioma y, si pones lo que te piden, si es
++  buen precio, está en su precio, algo caro o muy caro. Desde ahí, «La quiero» o «La tengo». También abre los enlaces de pokedoc.es.
++- **«Escanear» en los ajustes rápidos** de Android, los de bajar la barra de arriba. Se añade desde Ajustes de la app.
++
++**Ficheros**: app-movil: `pantallas/FotoCompartida.js`, `piezas/LoCompartido.js`, `base/juicio.js`, `modules/casa` (Azulejo.kt), Cuenta, App, app.json. En `pruebas`: `test-tanda-1685.mjs`.
++
++**Pendiente**: en el iPhone, «Compartir» lleva una pieza aparte que hay que ver compilada (1686).
++
+ ## 2026-12-24 (921) — PINGU-Claude (1684 — En la app: de qué te avisa, dos pasos y comparar colecciones)
+ 
+ **En la app (Android y iPhone)**; la web ya lo tenía, salvo comparar colecciones, que le llega en la 1687.
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 7eda79fb..4404a393 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55247,6 +55247,14 @@ jugadores con la migración 1438 en el PostgreSQL local.
+ - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
+   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
+ 
++## Tanda 1685 — En la app: compartir una foto con PokeDoc y escanear desde los ajustes rápidos
++
++- «Compartir» es el plugin de `expo-sharing` (`app.json`): un filtro `SEND` en Android y una extensión en el iPhone. `clearSharedPayloads`
++  borra la foto, así que se copia antes a la caché.
++- `juicioDe(pide, vale)`: −10 % o menos, buen precio; hasta +8 %, en su precio; hasta +25 %, algo caro. `vale` es el de esa versión en ese
++  idioma, en NM.
++- `Azulejo.kt`: `TileService`. Desde Android 13, `requestAddTileService` pregunta si se añade; antes hay que arrastrarlo a mano.
++
+ ## Tanda 1684 — En la app: de qué te avisa, dos pasos y comparar colecciones
+ 
+ - `PideCodigo` (App.js) mira `estadoMfa` al cambiar de cuenta. Si falta el código y no se escribe, `salir()`, como hace `/auth`.
+diff --git a/app-movil/app.json b/app-movil/app.json
+index ad31d50b..64372cc9 100644
+--- a/app-movil/app.json
++++ b/app-movil/app.json
+@@ -3,7 +3,7 @@
+     "name": "PokeDoc",
+     "slug": "pokedoc",
+     "scheme": "es.pokedoc.app",
+-    "version": "1.2.0",
++    "version": "1.3.0",
+     "orientation": "portrait",
+     "userInterfaceStyle": "automatic",
+     "icon": "./recursos/icono.png",
+@@ -16,12 +16,13 @@
+       "NSPhotoLibraryUsageDescription": "Para poner tu foto o tu cartel, o leer una carta de una foto que ya tengas.",
+       "NSMotionUsageDescription": "Para que las cartas brillen al mover el móvil.",
+       "NSFaceIDUsageDescription": "Para que solo tú veas lo que vale tu colección." } },
+-    "android": { "package": "es.pokedoc.app", "versionCode": 112, "adaptiveIcon": { "foregroundImage": "./recursos/icono-frente.png", "backgroundColor": "#0b1219" }, "predictiveBackGestureEnabled": true,
++    "android": { "package": "es.pokedoc.app", "versionCode": 113, "adaptiveIcon": { "foregroundImage": "./recursos/icono-frente.png", "backgroundColor": "#0b1219" }, "predictiveBackGestureEnabled": true,
+       "blockedPermissions": ["android.permission.RECORD_AUDIO", "android.permission.SYSTEM_ALERT_WINDOW", "android.permission.WRITE_SETTINGS", "android.permission.ACTIVITY_RECOGNITION"] },
+     "plugins": [
+       "expo-font", "expo-apple-authentication", "expo-secure-store", "expo-web-browser", "expo-local-authentication", "expo-image", "expo-notifications", "expo-background-task",
+       ["expo-splash-screen", { "backgroundColor": "#0b1219", "image": "./recursos/arranque.png", "imageWidth": 118 }],
+       ["expo-camera", { "cameraPermission": "Para escanear tus cartas y añadirlas a tu colección.", "microphonePermission": false, "recordAudioAndroid": false }],
++      ["expo-sharing", { "ios": { "enabled": true, "activationRule": { "supportsImageWithMaxCount": 1, "supportsWebUrlWithMaxCount": 1 } }, "android": { "enabled": true, "singleShareMimeTypes": ["image/*", "text/plain"] } }],
+       ["expo-build-properties", { "android": { "buildArchs": ["arm64-v8a", "armeabi-v7a", "x86_64"] } }]
+     ]
+   }
+diff --git a/app-movil/modules/casa/android/src/main/AndroidManifest.xml b/app-movil/modules/casa/android/src/main/AndroidManifest.xml
+index f902152e..4607fdfb 100644
+--- a/app-movil/modules/casa/android/src/main/AndroidManifest.xml
++++ b/app-movil/modules/casa/android/src/main/AndroidManifest.xml
+@@ -10,6 +10,10 @@
+   <application>
+     <!-- El icono de los avisos, para los que manda la app (`avisos-movil.js`). -->
+     <meta-data android:name="expo.modules.notifications.default_notification_icon" android:resource="@drawable/casa_aviso" />
++    <!-- «Escanear» en los ajustes rápidos, los que salen al bajar la barra de arriba. -->
++    <service android:name=".Azulejo" android:exported="true" android:label="@string/casa_escaner" android:icon="@drawable/casa_azulejo" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
++      <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE" /></intent-filter>
++    </service>
+     <service android:name=".Ronda" android:exported="false" android:foregroundServiceType="dataSync" />
+     <receiver android:name=".Coleccion" android:exported="false" android:label="@string/casa_coleccion">
+       <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+diff --git a/app-movil/modules/casa/android/src/main/java/es/pokedoc/casa/Azulejo.kt b/app-movil/modules/casa/android/src/main/java/es/pokedoc/casa/Azulejo.kt
+new file mode 100644
+index 00000000..ce702bfc
+--- /dev/null
++++ b/app-movil/modules/casa/android/src/main/java/es/pokedoc/casa/Azulejo.kt
+@@ -0,0 +1,25 @@
++package es.pokedoc.casa
++
++import android.annotation.SuppressLint
++import android.app.PendingIntent
++import android.content.Intent
++import android.net.Uri
++import android.os.Build
++import android.service.quicksettings.Tile
++import android.service.quicksettings.TileService
++
++// El botón «Escanear» de los ajustes rápidos (tanda 1685): abre la cámara de PokeDoc desde cualquier sitio.
++class Azulejo : TileService() {
++  // Apagado se ve gris, como si no funcionara: no tiene encendido ni apagado, siempre está listo.
++  override fun onStartListening() { super.onStartListening(); qsTile?.apply { state = Tile.STATE_ACTIVE; updateTile() } }
++
++  @SuppressLint("StartActivityAndCollapseDeprecated")
++  override fun onClick() {
++    super.onClick()
++    val i = Intent(Intent.ACTION_VIEW, Uri.parse("es.pokedoc.app://escaner")).setPackage(packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
++    val abrir = {
++      if (Build.VERSION.SDK_INT >= 34) startActivityAndCollapse(PendingIntent.getActivity(this, 5, i, PendingIntent.FLAG_IMMUTABLE)) else @Suppress("DEPRECATION") startActivityAndCollapse(i)
++    }
++    if (isLocked) unlockAndRun(abrir) else abrir()
++  }
++}
+diff --git a/app-movil/modules/casa/android/src/main/java/es/pokedoc/casa/CasaModule.kt b/app-movil/modules/casa/android/src/main/java/es/pokedoc/casa/CasaModule.kt
+index 85f2ad9a..4d7a03fc 100644
+--- a/app-movil/modules/casa/android/src/main/java/es/pokedoc/casa/CasaModule.kt
++++ b/app-movil/modules/casa/android/src/main/java/es/pokedoc/casa/CasaModule.kt
+@@ -26,6 +26,15 @@ class CasaModule : Module() {
+       else m.requestPinAppWidget(ComponentName(ctx, k), null, null)
+     }
+ 
++    // «Escanear» en los ajustes rápidos: Android 13 pregunta si lo añade; antes, a mano (da falso).
++    Function("ponerAzulejo") {
++      if (Build.VERSION.SDK_INT < 33) false
++      else {
++        ctx.getSystemService(android.app.StatusBarManager::class.java).requestAddTileService(ComponentName(ctx, Azulejo::class.java), ctx.getString(R.string.casa_escaner), android.graphics.drawable.Icon.createWithResource(ctx, R.drawable.casa_azulejo), ctx.mainExecutor) {}
++        true
++      }
++    }
++
+     // Tu ronda en la pantalla de bloqueo (Ronda.kt). Falso si no puede (sin permiso de avisos).
+     Function("empezarRonda") { datos: String -> Ronda.empezar(ctx.applicationContext, datos) }
+     Function("pararRonda") { Ronda.parar(ctx.applicationContext) }
+diff --git a/app-movil/modules/casa/android/src/main/res/drawable/casa_azulejo.xml b/app-movil/modules/casa/android/src/main/res/drawable/casa_azulejo.xml
+new file mode 100644
+index 00000000..d5d8b523
+--- /dev/null
++++ b/app-movil/modules/casa/android/src/main/res/drawable/casa_azulejo.xml
+@@ -0,0 +1,4 @@
++<?xml version="1.0" encoding="utf-8"?>
++<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
++  <path android:strokeColor="#FFFFFFFF" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M8 7h8v10H8z" />
++</vector>
+diff --git a/app-movil/modules/casa/index.js b/app-movil/modules/casa/index.js
+index e4c42bae..14097be1 100644
+--- a/app-movil/modules/casa/index.js
++++ b/app-movil/modules/casa/index.js
+@@ -7,6 +7,8 @@ export const HAY_CASA = Boolean(nativo)
+ // Los widgets no piden nada por su cuenta: enseñan lo último que les deja la app.
+ export const dejarWidgets = (datos) => { try { nativo?.dejarWidgets(JSON.stringify(datos)) } catch {} }
+ export const pegarWidget = (cual) => { try { return Boolean(nativo?.pegarWidget(cual)) } catch { return false } }
++// «Escanear» en los ajustes rápidos de Android. Falso si hay que ponerlo a mano.
++export const ponerAzulejo = () => { try { return Boolean(nativo?.ponerAzulejo()) } catch { return false } }
+ // Tu ronda, fija en la pantalla de bloqueo mientras dura el torneo (Ronda.kt).
+ export const empezarRonda = (datos) => { try { return Boolean(nativo?.empezarRonda(JSON.stringify(datos))) } catch { return false } }
+ export const pararRonda = () => { try { nativo?.pararRonda() } catch {} }
+diff --git a/app-movil/modules/lector/index.web.js b/app-movil/modules/lector/index.web.js
+index 650ade42..10006c7c 100644
+--- a/app-movil/modules/lector/index.web.js
++++ b/app-movil/modules/lector/index.web.js
+@@ -10,7 +10,7 @@ export const Lector = finge ? function Finge({ onVisto, onLeido, onEstado, style
+   useEffect(() => { globalThis.__ve = (x) => r.current.onVisto({ nativeEvent: x }); globalThis.__lee = (x) => r.current.onLeido({ nativeEvent: x }); onEstado({ nativeEvent: { lista: true, luz: true } }) }, [])
+   return <View style={[style, { backgroundColor: '#4a5a52' }]} />
+ } : null
+-export const leerFoto = () => Promise.resolve({ lineas: [], parecidas: [] })
++export const leerFoto = () => Promise.resolve(globalThis.__FOTO?.() || { lineas: [], parecidas: [] })
+ export const versionDeHuellas = () => ''
+ export const ponerHuellas = () => Promise.resolve('')
+ export const conNumero = async () => []
+diff --git a/app-movil/src/App.js b/app-movil/src/App.js
+index 351b0e24..6f853dad 100644
+--- a/app-movil/src/App.js
++++ b/app-movil/src/App.js
+@@ -60,6 +60,8 @@ import Trato, { Proponer } from './pantallas/Trato'
+ import Album from './pantallas/Album'
+ import Escaner from './pantallas/Escaner'
+ import HojaDeAlbum from './pantallas/HojaDeAlbum'
++import FotoCompartida from './pantallas/FotoCompartida'
++import { LoCompartido } from './piezas/LoCompartido'
+ import { PideCodigo, QueAvisos, Seguridad } from './pantallas/Seguridad'
+ import Tablero from './pantallas/Tablero'
+ import EnPersona from './pantallas/EnPersona'
+@@ -141,6 +143,7 @@ const lasPantallas = (
+     <Pila.Screen name="Proponer" component={Proponer} options={{ animation: 'slide_from_bottom' }} />
+     <Pila.Screen name="Album" component={Album} />
+     <Pila.Screen name="Escaner" component={Escaner} options={{ headerShown: false, animation: 'slide_from_bottom' }} />
++    <Pila.Screen name="FotoCompartida" component={FotoCompartida} getId={({ params }) => params?.foto} />
+     <Pila.Screen name="HojaDeAlbum" component={HojaDeAlbum} options={{ headerShown: false, animation: 'slide_from_bottom' }} />
+     <Pila.Screen name="Tablero" component={Tablero} options={{ headerShown: false, animation: 'fade', gestureEnabled: false }} />
+     <Pila.Screen name="EnPersona" component={EnPersona} />
+@@ -209,6 +212,7 @@ function Todo() {
+       <AlEntrar />
+       <AvisosDelMovil ir={irAvisado} />
+       <OfrecerAvisos />
++      <LoCompartido nav={nav} ir={irAvisado} />
+       <PideCodigo />
+       {!tienda && <HolaBeta />}
+       <Escena />
+diff --git a/app-movil/src/base/juicio.js b/app-movil/src/base/juicio.js
+new file mode 100644
+index 00000000..d96323a2
+--- /dev/null
++++ b/app-movil/src/base/juicio.js
+@@ -0,0 +1,10 @@
++// ¿Está bien de precio? (tanda 1685). `pide` es lo que te piden y `vale`, el mercado para esa versión e idioma.
++export function juicioDe(pide, vale) {
++  if (!(pide > 0) || !(vale > 0)) return null
++  const pct = Math.round((pide / vale - 1) * 100)
++  if (pct <= -10) return { id: 'bueno', texto: 'Buen precio', pct, color: '#0b8a60', icono: 'thumbsUp' }
++  if (pct <= 8) return { id: 'justo', texto: 'Está en su precio', pct, color: '#2f7fb5', icono: 'check' }
++  if (pct <= 25) return { id: 'algo', texto: 'Algo caro', pct, color: '#c0780c', icono: 'alertTriangle' }
++  return { id: 'caro', texto: 'Muy caro', pct, color: '#d64550', icono: 'x' }
++}
++export const leerPrecio = (x) => { const n = Number(String(x || '').replace(/[^\d.,]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')); return Number.isFinite(n) && n > 0 ? n : null }
+diff --git a/app-movil/src/base/version.js b/app-movil/src/base/version.js
+index 4926b3a9..3b205de1 100644
+--- a/app-movil/src/base/version.js
++++ b/app-movil/src/base/version.js
+@@ -1,5 +1,5 @@
+ // El número de esta app de prueba. Sube con CADA APK: además de salir en Ajustes, es lo que tira
+ // lo guardado en el móvil por la anterior. Sin eso, una pantalla nueva lee datos con la forma
+ // vieja y se cae (la 1667: Creadores se cerraba siempre a quien venía del APK 1).
+-export const PAQUETE = 10
+-export const VERSION = 'Beta 1.2'
++export const PAQUETE = 11
++export const VERSION = 'Beta 1.3'
+diff --git a/app-movil/src/pantallas/Cuenta.js b/app-movil/src/pantallas/Cuenta.js
+index abca1511..ea000826 100644
+--- a/app-movil/src/pantallas/Cuenta.js
++++ b/app-movil/src/pantallas/Cuenta.js
+@@ -33,7 +33,7 @@ import { usarNoLeidos } from '../datos/avisos'
+ import { AvisosApagados, usarAvisosDelMovil } from '../piezas/OfrecerAvisos'
+ import { cambiarCerrojo, usarCerrojo } from '../base/cerrojo'
+ import { Hoja } from '../piezas/Hoja'
+-import { HAY_CASA, pegarWidget } from '../../modules/casa'
++import { HAY_CASA, pegarWidget, ponerAzulejo } from '../../modules/casa'
+ import { usarLineas, valorDeCopia } from '../datos/coleccion'
+ import { cartasPorClaves, claveDeLineaEnMercado, preciosGuardados } from '../../../js/mi-coleccion/datos.js'
+ import { NIVELES, milesXp, nivelDeXp } from '../../../js/niveles.js'
+@@ -90,6 +90,7 @@ export function Ajustes({ navigation }) {
+     <Tramo titulo="PokeDoc" estilo={{ marginBottom: 0 }} />
+     {sesion && tipo !== 'tienda' && <Fila titulo="Cerrar mi colección" debajo="Con tu huella, tu cara o tu código" izquierda={<Icono nombre="lock" color="medio" />} derecha={<Switch accessibilityLabel="Cerrar mi colección" value={cerrojo.puesto} onValueChange={async (v) => { const x = await cambiarCerrojo(v); if (x) avisar(x, 'error') }} trackColor={{ true: '#0b8a60', false: t.cajaAlta }} thumbColor="#fff" />} />}
+     {HAY_CASA && tipo !== 'tienda' && <Fila titulo="Widgets" debajo="En la pantalla de inicio del móvil" onPress={() => setWidgets(true)} izquierda={<Icono nombre="layoutGrid" color="medio" />} derecha={<Icono nombre="chevronRight" tamano={18} color="tenue" />} />}
++    {HAY_CASA && tipo !== 'tienda' && <Fila titulo="Botón de escanear" debajo="En los ajustes rápidos del móvil" onPress={() => { if (!ponerAzulejo()) avisar('Baja la barra de arriba, toca el lápiz y arrastra «Escanear»') }} izquierda={<Icono nombre="scan" color="medio" />} derecha={<Icono nombre="plus" tamano={18} color="tenue" />} />}
+     <Fila titulo="¿Algo falla? Cuéntanoslo" onPress={() => setContar(true)} izquierda={<Icono nombre="messageSquare" color="medio" />} derecha={<Icono nombre="chevronRight" tamano={18} color="tenue" />} />
+     <Fila titulo="Avisos del móvil" debajo={avisa === 'si' ? 'Encendidos' : 'Apagados'} onPress={() => (avisa === 'si' ? Linking.openSettings() : encender())} derecha={<Icono nombre="externalLink" tamano={18} color="tenue" />} izquierda={<Icono nombre="bell" color="medio" />} />
+     {sesion && <Fila titulo="De qué te avisamos" debajo="En la app y por correo" onPress={() => navigation.navigate('QueAvisos')} derecha={<Icono nombre="chevronRight" tamano={18} color="tenue" />} izquierda={<Icono nombre="sliders" color="medio" />} />}
+diff --git a/app-movil/src/pantallas/FotoCompartida.js b/app-movil/src/pantallas/FotoCompartida.js
+new file mode 100644
+index 00000000..25aad97d
+--- /dev/null
++++ b/app-movil/src/pantallas/FotoCompartida.js
+@@ -0,0 +1,60 @@
++// TE MANDAN UNA CARTA (tanda 1685): la foto que compartes con PokeDoc desde WhatsApp, Wallapop o la galería. Dice cuál es, lo
++// que vale en cada idioma y, si pones lo que te piden, si está bien de precio.
++import { useEffect, useLayoutEffect, useState } from 'react'
++import { ScrollView, TextInput, View, useWindowDimensions } from 'react-native'
++import { Image } from 'expo-image'
++import { KeyboardAvoidingView } from 'react-native-keyboard-controller'
++import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated'
++import { useSafeAreaInsets } from 'react-native-safe-area-context'
++import { useQuery } from '@tanstack/react-query'
++import { HAY_HOJAS, HAY_LECTOR } from '../../modules/lector'
++import { LETRA, M, Seccion, usarTema } from '../base/tema'
++import { juicioDe, leerPrecio } from '../base/juicio'
++import { Bandera, idiomasDe } from '../piezas/Bandera'
++import { Carta, PROPORCION } from '../piezas/Carta'
++import { cartaDeUri, usarPistas } from '../piezas/Camara'
++import { PreciosPorIdioma, enCardmarket } from '../piezas/DeLaCarta'
++import { Icono } from '../piezas/Icono'
++import { Texto } from '../piezas/Texto'
++import { Toque, vibrar } from '../piezas/Toque'
++import { Boton, Vacio } from '../piezas/base'
++import { usarAnadirVolando, usarDeseos, usarQuiero, valorDeCopia } from '../datos/coleccion'
++import { usarYo } from '../base/sesion'
++import { idiomaGuardado } from './Carta'
++import { versionDe } from './Escaner'
++import { ESTADO_POR_DEFECTO, euros, idiomaDe } from '../../../js/cardmarket.js'
++import { nombreDeCarta, nombreDeSet } from '../../../js/catalogo-series.js'
++import { preciosGuardados } from '../../../js/mi-coleccion/datos.js'
++
++export default function FotoCompartida({ route, navigation }) {
++  const { foto } = route.params, t = usarTema(), s = useSafeAreaInsets(), yo = usarYo(), pistas = usarPistas(), { width } = useWindowDimensions()
++  const [x, setX] = useState(null), [cual, setCual] = useState(null), [idioma, setIdioma] = useState(null), [pide, setPide] = useState('')
++  const anadir = usarAnadirVolando(), quiero = usarQuiero(), { data: deseos } = usarDeseos()
++  useLayoutEffect(() => navigation.setOptions({ title: x ? '' : 'Mirando la foto…' }), [x])
++  const listo = pistas.codigos.length > 0
++  useEffect(() => { if (!listo || !HAY_LECTOR) return; let v = true; setX(null); cartaDeUri(foto, pistas, '').then((j) => { if (!v) return; vibrar(j.carta ? 'bien' : 'mal'); setX(j); setCual(j.segura ? j.carta : null); if (j.idiomaSeguro) setIdioma(j.idioma) }, () => v && setX({ carta: null })); return () => { v = false } }, [foto, listo])
++  const c = cual, mercado = c?.market || 'WEST', L = c ? idiomasDe(mercado) : [], i = L.includes(idioma) ? idioma : c ? idiomaGuardado(mercado) : 'es'
++  const p = useQuery({ queryKey: ['precio-de-foto', c?.id], enabled: Boolean(c), queryFn: () => preciosGuardados([c.id]) })
++  const vale = (id) => (p.data && c ? valorDeCopia({ card_id: c.id, market: c.market, idioma: id, variante: versionDe(c), cantidad: 1 }, p.data) : null)
++  const j = juicioDe(leerPrecio(pide), vale(i)), deseo = (deseos || []).find((d) => d.card_id === c?.id)
++  if (!HAY_LECTOR) return <Vacio icono="camera" titulo="Aquí no hay escáner" boton="Buscar la carta" onPress={() => navigation.replace('Buscar')} />
++  if (!x) return <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Animated.View entering={FadeIn} style={{ width: width * 0.66, height: (width * 0.66) / PROPORCION, borderRadius: 18, overflow: 'hidden' }}><Image source={foto} style={{ flex: 1 }} contentFit="cover" /></Animated.View></View>
++  if (!x.carta) return <View style={{ flex: 1, justifyContent: 'center', gap: 14, padding: M }}><Vacio icono="search" titulo="No reconozco una carta" texto="Prueba con una foto más de cerca y sin reflejos." boton="Buscarla" onPress={() => navigation.replace('Buscar')} />{HAY_HOJAS && <Boton suave icono="layoutGrid" texto="Es una hoja de álbum" onPress={() => navigation.replace('HojaDeAlbum', { foto })} />}</View>
++  if (!c) return <ScrollView contentContainerStyle={{ padding: M, paddingBottom: 40, gap: 18 }}><Texto tipo="grande">¿Cuál de estas es?</Texto><Image source={x.foto || foto} style={{ width: 130, height: 130 / PROPORCION, borderRadius: 9, alignSelf: 'center' }} contentFit="cover" />
++    <View style={{ flexDirection: 'row', gap: 10 }}>{[x.carta, ...x.otras].slice(0, 3).map((y) => <Toque key={`${y.market}${y.id}`} vibra="bien" onPress={() => setCual(y)} accessibilityLabel={`${nombreDeCarta(y)}, ${nombreDeSet(y.tcg_sets || {})}`} estilo={{ flex: 1, alignItems: 'center', gap: 5, padding: 9, borderRadius: 18, backgroundColor: t.caja }}><Carta carta={y} ancho={(width - 2 * M - 20) / 3 - 18} /><Texto tipo="nota" numberOfLines={1}>{nombreDeSet(y.tcg_sets || {})}</Texto><Texto tipo="nota" color="medio">{y.local_id}</Texto></Toque>)}</View>
++    <Boton suave icono="search" texto="Ninguna: buscarla" onPress={() => navigation.replace('Buscar')} /></ScrollView>
++  const a = Math.min(width * 0.36, 160)
++  return <Seccion value="Colección"><KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}><ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 20, gap: 16 }}>
++    <Toque hunde={0.98} onPress={() => navigation.navigate('Carta', { id: c.id, market: mercado, carta: c })} accessibilityLabel={`Ver ${nombreDeCarta(c)}`} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 18, paddingHorizontal: M, paddingTop: 4 }}><Animated.View entering={ZoomIn.springify().damping(15)} style={{ borderRadius: a * 0.045, boxShadow: '0 14px 30px rgba(0,0,0,.45)' }}><Carta carta={c} ancho={a} calidad="high" /></Animated.View>
++      <View style={{ flex: 1, gap: 4 }}><Texto tipo="grande" numberOfLines={2}>{nombreDeCarta(c)}</Texto><Texto color="medio" numberOfLines={2}>{nombreDeSet(c.tcg_sets || {})} · {c.local_id}</Texto><View style={{ flexDirection: 'row', alignItems: 'center', gap: 9, marginTop: 10 }}><Bandera idioma={i} ancho={26} /><Texto tipo="grande" numberOfLines={1} estilo={{ flexShrink: 1 }}>{vale(i) ? euros(vale(i)) : p.isPending ? ' ' : 'Sin precio'}</Texto></View></View></Toque>
++    <View style={{ marginHorizontal: M, padding: 16, borderRadius: 26, gap: 14, backgroundColor: j ? `${j.color}2e` : t.caja }}>
++      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><Texto tipo="fuerte" estilo={{ flex: 1 }}>¿Cuánto te piden?</Texto><TextInput value={pide} onChangeText={setPide} keyboardType="decimal-pad" placeholder="0" placeholderTextColor={t.tenue} accessibilityLabel="Lo que te piden, en euros" style={{ width: 110, height: 52, borderRadius: 16, paddingHorizontal: 14, textAlign: 'right', fontSize: 22, fontFamily: LETRA.titulo, color: t.texto, backgroundColor: t.cajaAlta }} /><Texto tipo="titulo">€</Texto></View>
++      {L.length > 1 && <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 4 }}><Texto tipo="chico" color="medio" estilo={{ marginRight: 2 }}>En</Texto>{L.map((id) => <Toque key={id} vibra="toque" accessibilityLabel={idiomaDe(id)?.nombre} accessibilityState={{ selected: id === i }} onPress={() => setIdioma(id)} estilo={{ width: 38, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: id === i ? t.cajaAlta : 'transparent', borderWidth: 2, borderColor: id === i ? t.texto : 'transparent' }}><Bandera idioma={id} ancho={22} /></Toque>)}</View>}
++      {j && <Animated.View key={j.id} entering={ZoomIn.springify().damping(15)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><View style={{ width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: j.color }}><Icono nombre={j.icono} tamano={24} color="#fff" /></View><View style={{ flex: 1 }}><Texto tipo="titulo">{j.texto}</Texto><Texto tipo="chico" color="medio">{j.pct ? `Un ${Math.abs(j.pct)} % ${j.pct < 0 ? 'menos' : 'más'} de lo que vale` : 'Justo lo que vale'}</Texto></View></Animated.View>}
++    </View>
++    <PreciosPorIdioma L={L.map((id) => [id, vale(id), enCardmarket(c, p.data, id)])} puesta={i} />
++  </ScrollView>
++    <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: M, paddingTop: 10, paddingBottom: s.bottom + 12 }}><Boton suave icono={deseo ? 'heartLleno' : 'heart'} texto={deseo ? 'La quieres' : 'La quiero'} estilo={{ flex: 1 }} onPress={() => (yo ? quiero.mutate({ carta: c, deseo }) : navigation.navigate('Entrar'))} />
++      <Boton icono="plus" texto="La tengo" estilo={{ flex: 1 }} onPress={() => { if (!yo) return navigation.navigate('Entrar'); anadir({ carta: c, card_id: c.id, idioma: i, estado: ESTADO_POR_DEFECTO, variante: versionDe(c), cantidad: 1, precio_compra: leerPrecio(pide) || undefined }); navigation.goBack() }} /></View>
++  </KeyboardAvoidingView></Seccion>
++}
+diff --git a/app-movil/src/piezas/LoCompartido.js b/app-movil/src/piezas/LoCompartido.js
+new file mode 100644
+index 00000000..fbc8be32
+--- /dev/null
++++ b/app-movil/src/piezas/LoCompartido.js
+@@ -0,0 +1,27 @@
++// Lo que llega de «Compartir» desde otra app (tanda 1685): una foto se mira y un enlace de PokeDoc se abre. Va en App.js.
++import { useEffect } from 'react'
++import { AppState } from 'react-native'
++import * as Compartir from 'expo-sharing'
++import { File, Paths } from 'expo-file-system'
++
++// `clearSharedPayloads` borra también la foto: antes se copia a lo que el móvil puede tirar cuando quiera.
++const guardar = (u) => { const f = new File(Paths.cache, 'compartida.jpg'); if (f.exists) f.delete(); new File(u).copy(f); return `${f.uri}?${Date.now()}` }
++
++export function LoCompartido({ nav, ir }) {
++  useEffect(() => {
++    if (!Compartir.getSharedPayloads) return
++    let va = false; const olvidar = () => { try { Compartir.clearSharedPayloads() } catch {} }
++    const mirar = async () => {
++      if (va || !nav.isReady()) return; va = true
++      try {
++        if (!Compartir.getSharedPayloads().length) return
++        const L = await Compartir.getResolvedSharedPayloadsAsync(), foto = L.find((x) => /^image\//.test(x.contentMimeType || x.mimeType || '') && x.contentUri), enlace = L.map((x) => String(x.value || '').match(/https:\/\/(?:www\.)?pokedoc\.es\/\S*/)?.[0]).find(Boolean)
++        const copia = foto && guardar(foto.contentUri); olvidar()
++        if (copia) nav.navigate('FotoCompartida', { foto: copia }); else if (enlace) ir(enlace)
++      } catch { olvidar() } finally { va = false }
++    }
++    const k = setTimeout(mirar, 250), s = AppState.addEventListener('change', (e) => e === 'active' && setTimeout(mirar, 120))
++    return () => { clearTimeout(k); s.remove() }
++  }, [nav, ir])
++  return null
 +}
 -- 
 2.43.0
