@@ -45,7 +45,7 @@ const PRECIOS = [{ card_id: 'sv8-238', cm_id_product: 777, cm_low: 20, cm_low_es
 const COLECCION = [{ id: 'l1', user_id: 'admin-1', card_id: 'sv8-238', market: 'WEST', idioma: 'es', estado: 'NM', variante: 'normal', cantidad: 2, created_at: '2026-10-01T10:00:00Z' }]
 const browser = await chromium.launch()
 async function abrir({ movil = true } = {}) {
-  const ctx = await browser.newContext({ ...(movil ? devices['iPhone 13'] : { viewport: { width: 1366, height: 900 } }), locale: 'es-ES', serviceWorkers: 'block' })
+  const ctx = await browser.newContext({ ...(movil ? devices['iPhone 13'] : { viewport: { width: 1340, height: 900 } }), locale: 'es-ES', serviceWorkers: 'block' })
   await ctx.addInitScript((d) => {
     window.__FAKE_SESSION__ = 'admin-1'
     try { localStorage.setItem('pokedoc-instalar-no', String(Date.now())) } catch {}

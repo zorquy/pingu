@@ -2,7 +2,7 @@
 // de Dex (PINGU: «antes se abría en un pop-up central, que es bastante
 // mejor… te da un espacio horizontal para mostrarte todo»), y en el móvil
 // la versión y tus copias en su propia hoja. Lo que se mira:
-//   1. Ya no hay ficha «al lado»: siempre modal y centrada, y la rejilla no
+//   1. Hasta 1.360 de ancho, modal y centrada (desde ahí va al lado, 1687), y la rejilla no
 //      se mueve (ni a 1.440 en una expansión, ni a 1.680 en Cartas).
 //   2. Dos columnas: la carta a la izquierda sobre su foto difuminada, los
 //      datos a la derecha (que se desplazan solos, la carta no).
@@ -30,7 +30,7 @@ console.log('── 0. Lo estático ──')
 {
   check('el módulo de la ficha a la derecha se fue', !existsSync(join(RAIZ, 'js/mi-coleccion/ficha-al-lado.js')))
   const js = readFileSync(join(RAIZ, 'js/mi-coleccion.js'), 'utf8')
-  check('  …y la ficha se abre siempre modal', !/vaAlLado|abrirFichaDonde|mc-ficha-al-lado/.test(js) && /if \(!yaAbierta\) \{?\s*d\.showModal\(\)/.test(js))
+  check('  …y sin sitio al lado, la ficha se abre modal', /alLado\?\.cabeAlLado\(\)\) alLado\.abrirAlLado\([\s\S]{0,120}\}\)\s*else \{\s*d\.showModal\(\)/.test(js))
   check('cartas.html sale del generador con el fondo y el velo', /id="mcEdFondo"/.test(readFileSync(join(RAIZ, 'cartas.html'), 'utf8')) && /id="mcEdSubvelo"/.test(readFileSync(join(RAIZ, 'cartas.html'), 'utf8')))
 }
 
@@ -46,7 +46,7 @@ const COLECCION = [
   { id: 'o2', user_id: 'u-beto', card_id: 'sv8-238', market: 'WEST', idioma: 'en', estado: 'NM', variante: 'normal', cantidad: 4, cambio: 1 },
 ]
 const browser = await chromium.launch()
-async function abrir({ movil = false, ancho = 1366, ruta = '/mi-coleccion.html?ver=album&set=sv8' } = {}) {
+async function abrir({ movil = false, ancho = 1340, ruta = '/mi-coleccion.html?ver=album&set=sv8' } = {}) {
   const ctx = await browser.newContext({ ...(movil ? devices['iPhone 13'] : { viewport: { width: ancho, height: 900 } }), locale: 'es-ES', serviceWorkers: 'block' })
   await ctx.addInitScript((d) => {
     window.__FAKE_SESSION__ = 'admin-1'
@@ -74,7 +74,7 @@ const caja = (page, sel) => page.$eval(sel, (e) => { const r = e.getBoundingClie
 const columnas = (page) => page.$$eval('#mcAlbum [data-carta]', (as) => as.slice(0, 8).map((a) => { const r = a.getBoundingClientRect(); return `${Math.round(r.left)},${Math.round(r.top)}` }).join(' '))
 
 console.log('── 1–5. En el ordenador ──')
-for (const ancho of [1366, 1440]) {
+for (const ancho of [1340, 1280]) {
   const { ctx, page, errores } = await abrir({ ancho })
   const antes = await columnas(page)
   const hermanos = await page.evaluate(() => document.getElementById('mcAlbumHermanos')?.offsetHeight || 0)
@@ -85,7 +85,7 @@ for (const ancho of [1366, 1440]) {
   const modal = await page.evaluate(() => document.getElementById('mcEditor').matches(':modal'))
   check(`[${ancho}] modal, centrado y ancho`, modal && Math.abs(d.x - (ancho - d.der)) <= 20 && d.w >= 1000 && d.abajo <= 900, JSON.stringify(d))
   check(`[${ancho}]   …y la expansión de detrás no se mueve`, (await columnas(page)) === antes && (await page.evaluate(() => document.getElementById('mcAlbumHermanos')?.offsetHeight || 0)) === hermanos, `${antes} → ${await columnas(page)}`)
-  if (ancho === 1440) { await ctx.close(); continue }
+  if (ancho === 1280) { await ctx.close(); continue }
 
   const foto = await caja(page, '#mcEdFoto')
   const datos = await caja(page, '.mc-ficha-datos')
@@ -132,11 +132,11 @@ for (const ancho of [1366, 1440]) {
   await ctx.close()
 }
 {
-  const { ctx, page } = await abrir({ ancho: 1680, ruta: '/mi-coleccion.html?ver=cartas' })
+  const { ctx, page } = await abrir({ ancho: 1350, ruta: '/mi-coleccion.html?ver=cartas' })
   await page.locator('#mcCartas .mc-carta').first().click()
   await page.waitForTimeout(1200)
   const d = await caja(page, '#mcEditor')
-  check('[1680, Cartas] también modal y centrada, no a la derecha', (await page.evaluate(() => document.getElementById('mcEditor').matches(':modal'))) && Math.abs(d.x - (1680 - d.der)) <= 20, JSON.stringify(d))
+  check('[1350, Cartas] también modal y centrada, no a la derecha', (await page.evaluate(() => document.getElementById('mcEditor').matches(':modal'))) && Math.abs(d.x - (1350 - d.der)) <= 20, JSON.stringify(d))
   await ctx.close()
 }
 

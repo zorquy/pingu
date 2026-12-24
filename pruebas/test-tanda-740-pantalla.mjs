@@ -76,7 +76,7 @@ console.log('── 2. Tus expansiones, a la izquierda ──')
   await page.click('#mcCartas .mc-carta >> nth=2')
   await page.waitForTimeout(800)
   const f = await ficha(page)
-  check('se abre modal y centrada, y la rejilla no se mueve', f.open && f.modal && Math.abs(f.izq - (f.ventana - f.der)) <= 20 && f.columnas === columnasAntes && f.ancho <= f.ventana, JSON.stringify({ f, columnasAntes }))
+  check('se abre al lado (1687), y la rejilla le deja sitio sin salirse', f.open && !f.modal && f.der === f.ventana && f.rejillaDer <= f.izq && f.ancho <= f.ventana, JSON.stringify({ f, columnasAntes }))
   const antes = f.nombre
   await page.keyboard.press('ArrowRight')
   await page.waitForTimeout(700)
@@ -112,7 +112,7 @@ console.log('── 5. Donde la ficha es la de siempre ──')
   await b.page.click('#mcCartas .mc-carta >> nth=2')
   await b.page.waitForTimeout(800)
   const g = await ficha(b.page)
-  check('a 1.440, modal: con la lateral y los filtros no caben tres', g.open && g.modal, JSON.stringify(g))
+  check('a 1.440, al lado también: los filtros se recogen mientras (1687)', g.open && !g.modal && g.rejillaDer <= g.izq && g.columnas >= 4, JSON.stringify(g))
   await b.ctx.close()
 }
 

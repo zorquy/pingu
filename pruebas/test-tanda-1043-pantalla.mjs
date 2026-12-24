@@ -111,7 +111,8 @@ console.log('── 4. La lupa de arriba (paleta) ──')
     // siempre»), lo buscado con la lupa va a Cartas › Buscar y abre allí el
     // pop-up de Mi colección (#mcEditor), como dice la 998.
     const r = await page.evaluate(() => ({ editor: document.getElementById('mcEditor')?.open, rapida: !!document.getElementById('fichaRapida')?.open }))
-    check('una carta de la paleta abre el pop-up de siempre en Cartas › Buscar (1388)', /\/cartas\?ver=buscar/.test(page.url()) && r.editor && !r.rapida, JSON.stringify({ r, url: page.url() }))
+    // Y desde la 1613, sin salir de donde estabas.
+    check('una carta de la paleta abre su pop-up sin cambiar de página (1613)', page.url() === antes && r.rapida && !r.editor, JSON.stringify({ r, url: page.url() }))
   } else {
     check('la paleta encuentra la carta (para poder probarlo)', false, 'sin resultados de cartas')
   }
