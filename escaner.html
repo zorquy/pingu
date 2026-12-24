@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <script>(function(){var t=localStorage.getItem('pokedoc-theme');var d=t?t==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.theme=d?'dark':'light';})();</script><script>try{var pe=document.documentElement,pl=localStorage.getItem('pd-letra');if(pl==='grande'||pl==='muy-grande')pe.dataset.letra=pl;if(localStorage.getItem('pd-contraste')==='1')pe.dataset.contraste='1'}catch(x){}</script>
+  <script>/* Temporada (1134, 1285-1289, 1517, generar-temporada.mjs): la fiesta de hoy antes del primer pintado; las pruebas automáticas no la ven salvo con ?temporada=… */(function(){try{var n=new Date(),k=(n.getMonth()+1)*100+n.getDate(),q=/[?&]temporada=([a-z-]+)/.exec(location.search),a=navigator.webdriver,r=document.documentElement,t=q?q[1]:a?'':k==1031||k==1101?'halloween':k>=1222||k<=106?'navidad':'',f=q?q[1]:a?'':{1228:'inocentes',1231:'nochevieja',101:'nochevieja',105:'reyes',106:'reyes'}[k]||'',l=localStorage;if(/^(inocentes|nochevieja|reyes)$/.test(f)){t='navidad';if(l.getItem('pd-sin-'+f)!=='1'&&!(f=='inocentes'&&l.getItem('pd-tienda')))r.dataset.fiesta=f}var s=q||l.getItem('pd-sin-'+t)!=='1';if(k>=1201&&k<=1231&&!a||t=='adviento')r.setAttribute('data-adviento','');var y=n.getFullYear();if((y==2026&&k>=1215||y==2027&&k<=115)&&!a||t=='tu-anio')r.setAttribute('data-tu-anio','');if(t=='halloween'&&s){r.dataset.temporada=t;r.dataset.theme='dark';document.write('<link rel="stylesheet" href="/css/temporada.css">')}if(t=='navidad'&&s){r.dataset.temporada=t;document.write('<link rel="stylesheet" href="/css/navidad.css">')}if(r.dataset.fiesta=='inocentes')document.write('<link rel="stylesheet" href="/css/inocentes.css">');if(r.dataset.fiesta=='reyes')document.write('<link rel="stylesheet" href="/css/reyes.css">');}catch(e){}})();</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <script>(function(){var u=navigator.userAgent,c=window.Capacitor,h=document.documentElement;if(/PokeDocApp\//.test(u)||(c&&c.isNativePlatform&&c.isNativePlatform())){h.classList.add('en-app');h.dataset.app=(c&&c.getPlatform?c.getPlatform()==='ios':/iPhone|iPad|iPod/.test(u))?'ios':'android';document.write('\x3clink rel="stylesheet" href="/css/app-nativa.css">\x3cscript src="/js/app-temprano.js">\x3c/script>')}else if(/Android/.test(u)){var m=document.querySelector('meta[name=viewport]');if(m)m.content='width=device-width, initial-scale=1.0'}})();</script>
+  <title>Escáner — PokeDoc</title>
+  <meta name="robots" content="noindex,nofollow" />
+  <link rel="canonical" href="https://pokedoc.es/escaner" />
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" /><meta name="theme-color" content="#0b1219" media="(prefers-color-scheme: dark)" />
+  <!-- precargas: las escribe generar-precargas.mjs (1315) -->
+  <link rel="modulepreload" href="/js/escaner.js" />
+  <link rel="modulepreload" href="/js/icons.js" />
+  <link rel="modulepreload" href="/js/mi-coleccion/escaner-puente.js" />
+  <!-- /precargas -->
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="stylesheet" href="/css/components.css" />
+  <link rel="stylesheet" href="/css/escaner.css" />
+</head>
+<body>
+  <!-- La dirección del QR con el que el ordenador le pide al móvil que escanee (1687). -->
+  <main id="contenido" class="es">
+    <div class="es-caja" id="esCaja" aria-busy="true"></div>
+    <a class="es-marca" href="/">PokeDoc</a>
+  </main>
+  <script type="module" src="/js/escaner.js"></script>
+</body>
+</html>

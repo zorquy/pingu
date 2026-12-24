@@ -1045,6 +1045,9 @@ async function pintarRepartoProductos() {
 
 let historico = null
 const ctxPanel = {
+  get escanerDelMovil() {
+    return escanerDelMovil
+  },
   get panelFiable() {
     return panelFiable
   },
@@ -1471,6 +1474,17 @@ function pintarCuentaDeFiltros() {
   filaDeCartas?.actualizar({ conPreparar: true })
 }
 
+// La colección de otra persona frente a la tuya (1687).
+let frente = null
+async function montarFrenteDeOtro() {
+  if (frente) return frente.pintar()
+  if (!coleccionAjena() || !sesion || sesion.local || modoTienda) return
+  try {
+    const [m, mias] = await Promise.all([import('./mi-coleccion/frente-ui.js'), datos.lineasDeTodo(sesion.user.id)])
+    if (mias.length) frente = m.montarFrente({ antesDe: $('mcCartas'), suyas: () => lineas, mias, alCambiar: pintarCartas })
+  } catch { /* sin comparar, la lista de siempre */ }
+}
+
 function lineasFiltradas() {
   const texto = normalizeSearch($('mcBuscar').value)
   const set = $('mcFiltroSet').value
@@ -1482,6 +1496,7 @@ function lineasFiltradas() {
     if (idioma && l.idioma !== idioma) return false
     if (!pasaElPrecio(l, rango)) return false
     if (texto && !normalizeSearch(`${nombresDeCartaParaBuscar(c)} ${nombreDeSet(c?.tcg_sets)}`).includes(texto)) return false
+    if (frente && !frente.deja(l)) return false
     return pasaLosFiltros(l, c, filtros, AYUDAS)
   })
   return ordenarLineas(filtradas, ordenElegido, sentidoElegido, AYUDAS)
@@ -1683,6 +1698,9 @@ function escaneoDeVersion(c, variante, calidad = 'low') {
   return propia ? [propia, ...cadena.filter((u) => u !== propia)] : cadena
 }
 
+let alLado = null
+if (window.matchMedia?.('(min-width: 1360px) and (pointer: fine)').matches) import('./mi-coleccion/carta-al-lado.js').then((m) => m.preparar().then(() => { alLado = m })).catch(() => {})
+
 function abrirEditor(l) {
   const c = cartas.get(l.card_id) || cartaDeLineaTodo(l)
   const d = $('mcEditor')
@@ -1778,7 +1796,10 @@ function abrirEditor(l) {
   if (masTexto) masTexto.textContent = versionDeLaFicha && tieneVarias(c) ? `Añadir ${nombreDeVariante(versionDeLaFicha)}` : A_MI_COLECCION()
   pintarPasosDeLaFicha()
   const yaAbierta = d.open
-  if (!yaAbierta) {
+  // En una pantalla grande, al lado de la lista (1687); si no, el pop-up.
+  if (yaAbierta) alLado?.alPasar(l.card_id)
+  else if (alLado?.cabeAlLado()) alLado.abrirAlLado(d, { pasar: (p) => void abrirVecino(p), cual: () => cartaAbierta })
+  else {
     d.showModal()
     d.tabIndex = -1
     d.focus({ preventScroll: true })
@@ -3530,6 +3551,21 @@ function abrirEscaner() {
   }
   return escanerModulo().then((m) => m.abrirEscaner()).catch(() => showToast('No se ha podido cargar el escáner.', 'error'))
 }
+
+// EL MÓVIL COMO ESCÁNER (1687): en el ordenador, y de momento solo para el equipo, que es quien
+// tiene la app. Al publicarla se quita la pregunta y sale a todos.
+let escanerDelMovil = false
+async function mirarEscanerDelMovil() {
+  if (!esMia || modoTienda || sesion?.local || !sesion?.user?.id || !matchMedia('(min-width: 1024px) and (pointer: fine)').matches) return
+  const { data } = await supabase.from('user_profiles').select('is_admin').eq('id', sesion.user.id).maybeSingle()
+  if (!data?.is_admin) return
+  escanerDelMovil = true
+  if (pestania === 'resumen') pintarResumenPanel()
+}
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('#mcEscanerMovil')) return
+  void import('./mi-coleccion/escaner-del-movil.js').then((m) => m.abrir(ctxEscaner)).catch(() => showToast('No se ha podido abrir el escáner.', 'error'))
+})
 
 // ── Pestaña «Añadir» ──
 let seleccion = null
@@ -5497,7 +5533,9 @@ async function cargarColeccion(duenoId, { primeraVez = false } = {}) {
   if (primeraVez && pestania === 'album' && params.get('set')) void abrirAlbum(params.get('set'), { push: false })
   if (primeraVez && pestania === 'carpetas' && params.get('album')) albumes.abrir(params.get('album'))
   if (primeraVez && esMia && pestania === 'buscar' && params.get('compartida')) void escanerModulo().then((m) => m.leerCompartida()).catch(() => showToast('No se ha podido cargar el escáner.', 'error'))
+  void montarFrenteDeOtro()
   if (primeraVez) ponerPuertaDelEscaner()
+  if (primeraVez) void mirarEscanerDelMovil().catch(() => {})
   if (primeraVez) void abrirCartaDeDireccion()
   if (primeraVez) void montarAlbumesLaterales()
   // Lo que se añadió sin red (745): ahora que hay sesión y colección, va.

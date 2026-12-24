@@ -1,0 +1,35 @@
+/* Su colección y la tuya (1687). La inyecta js/mi-coleccion/frente-ui.js. */
+.frente {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--e-sm);
+  max-width: 560px;
+  margin: 0 0 var(--e-lg);
+}
+
+.frente[hidden] { display: none; }
+
+.frente-una {
+  --c: var(--pink);
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-height: 92px;
+  padding: var(--e-md) var(--e-sm);
+  border: 2px solid transparent;
+  border-radius: var(--radius-lg);
+  background: var(--white);
+  color: var(--text-mid);
+  font: inherit;
+  font-size: var(--t-sm);
+}
+
+.frente-dos { --c: var(--success); }
+.frente-solo { --c: var(--gold, #e4b44a); }
+.frente-una svg { color: var(--c); }
+.frente-una b { color: var(--text); font-family: var(--font-display); font-size: var(--t-2xl); line-height: 1.1; }
+button.frente-una { cursor: pointer; }
+button.frente-una:hover:not(:disabled) { background: var(--ice); }
+button.frente-una:disabled { cursor: default; }
+button.frente-una[aria-pressed='true'] { border-color: var(--c); background: color-mix(in srgb, var(--c) 16%, var(--white)); }
+button.frente-una:focus-visible { outline: none; box-shadow: var(--shadow-ring); }

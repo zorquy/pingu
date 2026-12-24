@@ -44,8 +44,11 @@
   En el móvil no lleva mando arriba (920): se cierra arrastrando y se pasa
   de carta de lado; lo que se desliza DENTRO de la ficha se desliza
   (`seDesplazaDeLado`), y las tarjetas de precio son los enlaces (sin botón).
-  En el ordenador es un pop-up ANCHO y modal (921): no hay ficha «al lado»;
-  la carta a la izquierda, los datos en dos columnas a la derecha. Una hoja
+  En el ordenador, con ratón y 1360 px o más, la ficha va AL LADO de la rejilla
+  (1687, PINGU la pidió; `carta-al-lado.js` lleva el mismo `#mcEditor` a un panel
+  sin modal: flechas para la siguiente, Escape para cerrar). Más estrecho, el
+  pop-up ANCHO y modal de siempre (921): la carta a la izquierda, los datos en
+  dos columnas a la derecha. Un mando nuevo de la ficha se mira en los DOS. Una hoja
   que se abra DENTRO de la ficha en el móvil (versión, tus copias) lleva
   `data-sin-arrastre`, o el arrastre de hojas (804) cierra la ficha entera.
   Desde la 1237 (PINGU: «más estilizado todo», con la carta, ♡ y compartir
@@ -832,3 +835,8 @@
   Mi colección (`mc-vista`, `mercado`) decide qué se BUSCA, no dónde se buscan las cartas que ya
   tienes guardadas (álbumes, carpetas, mazos). Esas se piden en su propio catálogo (`m`, el del
   set) y, sin él, en el occidental.
+- **Comparar dos colecciones es `frente-a-frente.js`** (1684 en la app, 1687 en la web con `frente-ui.js`): «Te faltan», «Las dos» y
+  «Solo tú». Cuenta cartas, no copias, y solo con la colección del otro abierta.
+- **El móvil como escáner del ordenador** (1687): `escaner-puente.js` es lo que se dicen la web y la app, por un canal de difusión con un
+  código de 128 bits que solo está en el QR. De lo que llega solo se cree la forma, y la carta se busca en el catálogo; nada se guarda hasta
+  «Añadir». El botón del Panel sale al equipo (`escanerDelMovil`): al publicar la app, se quita la pregunta.

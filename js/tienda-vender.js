@@ -116,9 +116,9 @@ export function cargarPorPoner() {
 
 // Buscar en el stock lo que se puede vender: con unidades y no por poner a la
 // venta, con sus sets y sus fotos ya pedidos. `null` si no se ha podido.
-export async function buscarEnStock(q) {
+export async function buscarEnStock(q, { orden = 'nombre', cuantas = 30 } = {}) {
   await (porPonerCargado || cargarPorPoner())
-  const { data, error } = await supabase.rpc('tienda_stock_lista', { p_filtros: { q, unidades: ['una', 'varias'] }, p_orden: 'nombre', p_desde: 0, p_cuantas: 30 })
+  const { data, error } = await supabase.rpc('tienda_stock_lista', { p_filtros: { q, unidades: ['una', 'varias'] }, p_orden: orden, p_desde: 0, p_cuantas: cuantas })
   if (error || !data) return null
   const filas = (data.filas || []).filter((f) => !porPoner.has(f.id))
   await completarSets(filas)
@@ -157,11 +157,11 @@ function montar() {
       <div class="tdv-cuerpo">
         <div class="tdm-busca-caja"><input type="search" class="tdv-busca tdm-busca" id="tdvBusca" placeholder="Busca en tu stock o escanea la etiqueta" aria-label="Busca en tu stock o escanea la etiqueta" autocomplete="off" /></div>
         <ul class="tdv-resultados" id="tdvResultados" hidden></ul>
-        <ul class="tdv-lineas" id="tdvLineas"></ul>
+        <div class="tdv-ticket"><ul class="tdv-lineas" id="tdvLineas"></ul>
         <label class="tdm-total" id="tdvTotalCaja" hidden>Todo junto por<span><input type="number" inputmode="decimal" min="0" step="0.01" data-total placeholder="—" /> €</span></label>
         <div id="tdvPago"></div>
         <div class="tdv-cuenta tdm-suma" id="tdvCuenta"></div>
-        <label class="tdm-donde">Vendido en <select data-donde aria-label="Dónde se vende">${DONDE_VENTA.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label>
+        <label class="tdm-donde">Vendido en <select data-donde aria-label="Dónde se vende">${DONDE_VENTA.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label></div>
       </div>
       <footer class="tdv-pie"><p class="tdv-error" id="tdvError" role="alert"></p><button type="button" class="btn-primary tdv-vendida tdm-boton-vender" id="tdvVendida" disabled>Vendida</button></footer>
     </div>`
@@ -172,10 +172,7 @@ function montar() {
   $('#tdvBusca').addEventListener('input', (e) => {
     clearTimeout(espera)
     const q = e.target.value.trim()
-    if (!q) {
-      $('#tdvResultados').hidden = true
-      return
-    }
+    if (!q) return void estante()
     espera = setTimeout(async () => {
       const yo = ++pedido
       const filas = await buscarEnStock(q)
@@ -201,7 +198,7 @@ function montar() {
     pedido++
     const sku = e.target.value.trim().toUpperCase()
     e.target.value = ''
-    $('#tdvResultados').hidden = true
+    void estante()
     anadirPorSku(sku)
   })
 
@@ -216,6 +213,8 @@ function montar() {
     const res = e.target.closest('.tdv-resultado')
     if (res) {
       anadir(JSON.parse(res.dataset.fila))
+      // En el PC las cartas se quedan a la vista: se suele vender más de una de lo mismo que has buscado.
+      if (enGrande()) return $('#tdvBusca').select()
       $('#tdvBusca').value = ''
       $('#tdvResultados').hidden = true
       $('#tdvBusca').focus()
@@ -261,6 +260,20 @@ function montar() {
     recordar(CLAVE_DONDE, donde)
   })
   return dialogo
+}
+
+// EN EL ORDENADOR (1687), el mostrador a dos lados: a la izquierda tu stock, para buscar o tocar, y a la derecha lo que se lleva y
+// cómo te paga. Sin escribir nada sale lo último que has metido, que es lo que más se vende. En el móvil, como siempre.
+const enGrande = () => Boolean(window.matchMedia?.('(min-width: 1100px)').matches)
+let turnoEstante = 0
+async function estante() {
+  const caja = $('#tdvResultados')
+  if (!enGrande()) { caja.hidden = true; return }
+  const yo = ++turnoEstante
+  const filas = await buscarEnStock('', { orden: 'recientes', cuantas: 48 })
+  if (yo !== turnoEstante || $('#tdvBusca').value.trim()) return
+  caja.hidden = false
+  caja.innerHTML = filas?.length ? filas.map(resultadoHtml).join('') : `<li class="tdv-nada">${filas ? 'Aún no tienes nada en tu stock.' : 'No se ha podido cargar tu stock.'}</li>`
 }
 
 const lineaDe = (el) => lineas.find((x) => x.id === el.closest('[data-linea]').dataset.linea)
@@ -399,6 +412,7 @@ export function abrirVender({ filas = [], alTerminar = null, escanear = false } 
   busca.value = ''
   busca.placeholder = escanear ? 'Escanea la etiqueta…' : 'Busca en tu stock o escanea la etiqueta'
   $('#tdvResultados').hidden = true
+  void estante()
   if (!dialogo.open) dialogo.showModal()
   if (!lineas.length) busca.focus()
 }

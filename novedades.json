@@ -35,6 +35,27 @@
   "entradas": [
     {
       "fecha": "2026-12-24",
+      "tipo": "nuevo",
+      "titulo": "La carta se abre al lado, en el ordenador",
+      "texto": "En una pantalla grande, tocas una carta y su ficha sale a la derecha sin tapar las demás. Con las flechas pasas a la siguiente.",
+      "enlace": "/mi-coleccion"
+    },
+    {
+      "fecha": "2026-12-24",
+      "tipo": "nuevo",
+      "titulo": "Compara tu colección con la de otra persona",
+      "texto": "Al entrar en la colección de alguien ves qué cartas suyas te faltan, cuáles tenéis los dos y cuáles solo tú.",
+      "enlace": "/usuarios"
+    },
+    {
+      "fecha": "2026-12-24",
+      "tipo": "mejora",
+      "titulo": "Vender en el ordenador, de un vistazo",
+      "texto": "Para tiendas: tu stock a un lado y el tique con el cobro al otro.",
+      "enlace": "/tienda"
+    },
+    {
+      "fecha": "2026-12-24",
       "tipo": "arreglo",
       "titulo": "Delta Reign vuelve a tener sus fotos",
       "texto": "Las cartas de Delta Reign se habían quedado sin imagen. Ya se ven todas, en la expansión, en tu colección y en los álbumes.",

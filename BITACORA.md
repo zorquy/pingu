@@ -4,6 +4,20 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-24 (924) — PINGU-Claude (1687 — La carta al lado, comparar colecciones, vender a dos lados y el móvil como escáner del ordenador)
+
+**En la web**, casi todo en el ordenador. En el móvil cambia comparar colecciones; lo demás se queda como estaba.
+
+- **La carta, al lado** (ordenador con ratón, 1360 px o más): la ficha se abre a la derecha y sigues viendo las demás. Tocas otra y cambia, las flechas pasan de una a otra, Escape cierra. Más estrecho y en el móvil, el pop-up de siempre. La 921 la quitó en su día; PINGU la aprobó ahora en la propuesta.
+- **Vender a dos lados** (tiendas, ordenador): tu stock a la izquierda, el tique y el cobro a la derecha. En el móvil, igual que antes.
+- **Comparar colecciones** (ordenador y móvil): en la colección de otra persona, «Te faltan», «Las dos» y «Solo tú». En la app ya estaba (1684).
+- **El móvil como escáner del ordenador** (ordenador y las dos apps): Panel → «Escanear con el móvil», lees el QR y las cartas van saliendo en el ordenador con su precio. Se guardan al pulsar «Añadir». De momento solo lo ve el equipo, porque la app no es pública.
+- **Arreglado**: los datos de una expansión salían letra a letra entre 1400 y 1600 px de ancho.
+
+**Ficheros**: `js/mi-coleccion.js`, `js/mi-coleccion/{carta-al-lado,frente-ui,escaner-del-movil,escaner-puente,panel}.js`, `js/tienda-vender.js`, `escaner.html`, `js/escaner.js`, sus hojas en `css/`; app-movil: `datos/al-ordenador.js`, `pantallas/Escaner.js`, `enlaces.js`. En `pruebas`: `test-tanda-1687.mjs` y `-pantalla.mjs`; la 920 y la 921 miran ahora el pop-up a 1340 px, y la 1043, la carta de la paleta (1613).
+
+**Pendiente**: al publicar la app, quitar la pregunta de `mirarEscanerDelMovil` para que el botón salga a todos.
+
 ## 2026-12-24 (923) — PINGU-Claude (1686 — En el iPhone: la ronda en la isla, widgets, Siri y el buscador)
 
 **Solo en la app del iPhone.** Lo mismo en Android: el aviso de la ronda (1682), los widgets que ya tenía y «Escanear» en los ajustes

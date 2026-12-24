@@ -21,6 +21,7 @@ import { Copia } from '../piezas/Copia'
 import { Redondo } from './Carta'
 import { NoEraEsta } from './NoEraEsta'
 import { usarAnadir, valorDeCopia } from '../datos/coleccion'
+import { usarElOrdenador } from '../datos/al-ordenador'
 import { IDIOMAS, ESTADO_POR_DEFECTO, euros, idiomaDe } from '../../../js/cardmarket.js'
 import { nombreDeCarta, nombreDeSet } from '../../../js/catalogo-series.js'
 import { preciosGuardados } from '../../../js/mi-coleccion/datos.js'
@@ -33,7 +34,7 @@ const guardar = (k, v) => globalThis.localStorage?.setItem(k, v)
 export const versionDe = (c) => { const a = variantesDeCarta(c)[0]; return (typeof a === 'string' ? a : a?.id || a?.nuestro) || 'normal' }
 const numeroDe = (c) => `${c.local_id}${c.tcg_sets?.card_count_official ? `/${c.tcg_sets.card_count_official}` : ''}`
 
-export default function Escaner({ navigation }) {
+export default function Escaner({ navigation, route }) {
   const s = useSafeAreaInsets(); const { width, height } = useWindowDimensions(); const yo = usarYo(); const pistas = usarPistas()
   const [idioma, setIdioma] = useState(() => guardado(CLAVE_IDIOMA)); const [solas, setSolas] = useState(() => guardado(CLAVE_SOLAS) === '1')
   const [L, setL] = useState([]); const [dice, setDice] = useState({ t: 'Pon la carta delante' }); const [luz, setLuz] = useState(null); const [toca, setToca] = useState(null)
@@ -53,8 +54,10 @@ export default function Escaner({ navigation }) {
     setL((l) => [f, ...l]); pedirPrecio(f.id, x.carta)
   }
   const alIdioma = (id, i) => { ultimo.current = i; setL((x) => x.map((y) => (y.id === id && !y.hecha && !y.tocado ? { ...y, idioma: i, idiomaSeguro: true } : y))) }
+  // Si viene del QR del ordenador, no se guarda nada aquí: las cartas salen allí y se añaden allí.
+  const pc = usarElOrdenador(route?.params?.para, L, { quitar: (id) => setL((x) => x.filter((y) => String(y.id) !== id)), hecha: (id) => setL((x) => x.map((y) => (String(y.id) === id ? { ...y, hecha: true } : y))) })
   // «Añadir solas»: con un momento para que se lea el idioma, que a veces llega después.
-  const solasRef = useRef(false); solasRef.current = solas && Boolean(yo)
+  const solasRef = useRef(false); solasRef.current = solas && Boolean(yo) && !pc
   const primera = L[0]
   useEffect(() => { if (!primera || primera.hecha || !solasRef.current) return; const r = setTimeout(() => solasRef.current && meter(primera), primera.idiomaSeguro ? 350 : 1800); return () => clearTimeout(r) }, [primera?.id, primera?.idiomaSeguro, primera?.idioma])
 
@@ -70,7 +73,7 @@ export default function Escaner({ navigation }) {
   }
   const valor = (f) => (f.P ? valorDeCopia({ card_id: f.carta.id, market: f.carta.market, idioma: f.idioma, variante: f.variante, cantidad: 1 }, f.P) : null)
   const n = L.reduce((x, f) => x + f.cantidad, 0), total = L.reduce((x, f) => x + (valor(f) || 0) * f.cantidad, 0), quedan = L.filter((f) => !f.hecha)
-  const todas = () => { if (!yo) return navigation.navigate('Entrar'); vibrar('bien'); quedan.forEach(meter); setTodasAbierta(false); avisar(quedan.length === 1 ? 'Añadida' : `${quedan.length} añadidas`) }
+  const todas = () => { if (pc) return; if (!yo) return navigation.navigate('Entrar'); vibrar('bien'); quedan.forEach(meter); setTodasAbierta(false); avisar(quedan.length === 1 ? 'Añadida' : `${quedan.length} añadidas`) }
   const buscar = () => navigation.navigate('Buscar')
   const volando = useAnimatedStyle(() => { const v = vuelo.value, e = 1 - v * (1 - 66 / mw); return { opacity: v > 0.96 ? 0 : 1, transform: [{ translateX: mx + (M + 33 - (mx + mw / 2)) * v }, { translateY: my + (height - s.bottom - PANEL + 62 - (my + mh / 2)) * v - Math.sin(v * Math.PI) * 50 }, { scale: e }] } })
   const tocada = L.find((f) => f.id === toca)
@@ -86,14 +89,14 @@ export default function Escaner({ navigation }) {
       {luz && <Redondo icono="zap" nombre={luz.puesta ? 'Apagar la luz' : 'Encender la luz'} onPress={() => setLuz({ puesta: !luz.puesta })} />}
       {HAY_HOJAS && <Redondo icono="layoutGrid" nombre="Una hoja de álbum entera" onPress={() => navigation.replace('HojaDeAlbum')} />}<Redondo icono="image" nombre="Leer una foto" onPress={deFoto} /><Redondo icono="sliders" nombre="Ajustes del escáner" onPress={() => setAjustes(true)} />
     </View>
-    <Panel {...{ s, L, n, total, valor, quedan, todas, duda, buscar, idiomaFijo: idioma, yo }} poner={(id, c) => { if (c.idioma) { ultimo.current = c.idioma; c.tocado = true; c.idiomaSeguro = true } cambiar(id, c) }} alTocar={setToca} abrirTodas={() => setTodasAbierta(true)} elegir={(c) => { const d = duda; setDuda(null); d.elegir(c) }} />
+    <Panel {...{ s, L, n, total, valor, quedan, todas, duda, buscar, idiomaFijo: idioma, yo, pc }} poner={(id, c) => { if (c.idioma) { ultimo.current = c.idioma; c.tocado = true; c.idiomaSeguro = true } cambiar(id, c) }} alTocar={setToca} abrirTodas={() => setTodasAbierta(true)} elegir={(c) => { const d = duda; setDuda(null); d.elegir(c) }} />
     {vuela && <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, top: 0, width: mw, height: mh }, volando]}><Carta carta={vuela} ancho={mw} calidad="low" /></Animated.View>}
     <Hoja abierta={ajustes} alCerrar={() => setAjustes(false)} titulo="Escáner"><View>
       <Fila titulo="Añadir solas" debajo="Cada carta entra en tu colección al reconocerla" izquierda={<Icono nombre="zap" tamano={26} color="medio" />} derecha={<Switch accessibilityLabel="Añadir solas" value={solas} onValueChange={(v) => { setSolas(v); guardar(CLAVE_SOLAS, v ? '1' : '0') }} trackColor={{ true: '#0b8a60', false: '#33424f' }} thumbColor="#fff" />} />
       <Texto tipo="chico" color="medio" estilo={{ paddingHorizontal: M, marginTop: 16, marginBottom: 4 }}>Todas en este idioma</Texto>
       {[{ id: '', nombre: 'El que ponga la carta' }, ...IDIOMAS.filter((i) => ['es', 'en', 'ja', 'fr', 'de', 'it', 'pt'].includes(i.id))].map((i) => <Fila key={i.id} titulo={i.nombre} izquierda={i.id ? <Bandera idioma={i.id} ancho={34} /> : <Icono nombre="sparkles" tamano={26} color="medio" />} derecha={i.id === idioma && <Icono nombre="check" color="bien" />} onPress={() => { setIdioma(i.id); guardar(CLAVE_IDIOMA, i.id); setAjustes(false); vibrar() }} />)}
     </View></Hoja>
-    <Hoja abierta={todasAbierta && !toca} alCerrar={() => setTodasAbierta(false)} titulo={`${n} ${n === 1 ? 'carta' : 'cartas'}${total > 0 ? ` · ${euros(total)}` : ''}`} pie={quedan.length > 0 && <Boton ancho icono="plus" vibra={null} texto={quedan.length === 1 ? 'Añadirla' : `Añadir las ${quedan.length}`} onPress={todas} />}>
+    <Hoja abierta={todasAbierta && !toca} alCerrar={() => setTodasAbierta(false)} titulo={`${n} ${n === 1 ? 'carta' : 'cartas'}${total > 0 ? ` · ${euros(total)}` : ''}`} pie={!pc && quedan.length > 0 && <Boton ancho icono="plus" vibra={null} texto={quedan.length === 1 ? 'Añadirla' : `Añadir las ${quedan.length}`} onPress={todas} />}>
       <View>{L.map((f) => <Fila key={f.id} izquierda={<Carta carta={f.carta} ancho={44} />} titulo={nombreDeCarta(f.carta)} debajo={`${nombreDeSet(f.carta.tcg_sets || {})} · ${numeroDe(f.carta)}`} derecha={<View style={{ flexDirection: 'row', alignItems: 'center', gap: 9 }}><Bandera idioma={f.idioma} ancho={24} /><Texto tipo="fuerte">{valor(f) ? euros(valor(f)) : ''}</Texto>{f.hecha && <Icono nombre="check" color="bien" />}</View>} onPress={() => setToca(f.id)} />)}</View>
     </Hoja>
     <Ajustar f={tocada} cerrar={() => setToca(null)} cambiar={(c) => cambiar(toca, c)} pedirPrecio={(c) => pedirPrecio(toca, c)} noEra={() => { setMal(tocada); setToca(null) }} quitar={() => { setL((x) => x.filter((y) => y.id !== toca)); setToca(null) }} ver={(c) => { setToca(null); navigation.navigate('Carta', { id: c.id, market: c.market, carta: c }) }} />
@@ -102,7 +105,7 @@ export default function Escaner({ navigation }) {
 }
 
 // Lo de abajo, siempre del mismo alto: vacío, la que acaba de salir, o las que hay que elegir.
-function Panel({ s, L, n, total, valor, quedan, todas, duda, elegir, buscar, poner, alTocar, abrirTodas, yo, idiomaFijo }) {
+function Panel({ s, L, n, total, valor, quedan, todas, duda, elegir, buscar, poner, alTocar, abrirTodas, yo, idiomaFijo, pc }) {
   const t = usarTema(); const f = L[0]
   return <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: PANEL + s.bottom, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingTop: 14, paddingBottom: s.bottom + 12, backgroundColor: t.fondo }}>
     {duda ? <Animated.View key="duda" entering={FadeIn.duration(140)} style={{ flex: 1, gap: 10 }}>
@@ -114,11 +117,13 @@ function Panel({ s, L, n, total, valor, quedan, todas, duda, elegir, buscar, pon
         <Lenguas f={f} poner={poner} fijo={Boolean(idiomaFijo)} /></Animated.View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: M }}>
         <Toque vibra="toque" onPress={abrirTodas} accessibilityLabel={`Ver las ${n} cartas`} estilo={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 50 }}><View style={{ flexDirection: 'row' }}>{L.slice(0, 3).reverse().map((x, i) => <Animated.View key={x.id} layout={LinearTransition.duration(180)} exiting={FadeOut} style={{ marginLeft: i ? -16 : 0 }}><Carta carta={x.carta} ancho={30} /></Animated.View>)}</View><View><Texto tipo="fuerte">{n} {n === 1 ? 'carta' : 'cartas'}</Texto>{total > 0 && <Texto tipo="nota" color="medio">{euros(total)}</Texto>}</View></Toque>
-        {quedan.length > 0 ? <Boton icono="plus" texto={!yo ? 'Entrar y añadir' : quedan.length === 1 ? 'La tengo' : `Añadir las ${quedan.length}`} vibra={null} onPress={todas} /> : <Texto tipo="fuerte" color="bien">En tu colección</Texto>}
+        {pc ? <ConElOrdenador pc={pc} /> : quedan.length > 0 ? <Boton icono="plus" texto={!yo ? 'Entrar y añadir' : quedan.length === 1 ? 'La tengo' : `Añadir las ${quedan.length}`} vibra={null} onPress={todas} /> : <Texto tipo="fuerte" color="bien">En tu colección</Texto>}
       </View></View>
     : <View style={{ flex: 1, marginHorizontal: M, marginBottom: 6, borderRadius: 22, borderWidth: 2, borderStyle: 'dashed', borderColor: t.tenue, alignItems: 'center', justifyContent: 'center', gap: 6 }}><Icono nombre="cards" tamano={34} color="medio" /><Texto tipo="titulo">Tus cartas caen aquí</Texto><Texto color="medio">Pasa una y luego otra</Texto></View>}
   </View>
 }
+const ConElOrdenador = ({ pc }) => <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Icono nombre="monitor" tamano={20} color={pc === 'va' ? 'bien' : 'medio'} /><Texto tipo="fuerte" color={pc === 'va' ? 'bien' : 'medio'}>{DICE_PC[pc]}</Texto></View>
+const DICE_PC = { espera: 'Buscándolo…', va: 'En el ordenador', fin: 'Se ha cerrado' }
 // El idioma, a la vista siempre. Si no se ha podido leer, se pregunta.
 function Lenguas({ f, poner, fijo }) {
   const t = usarTema(); const O = idiomasDe(f.carta.market || 'WEST'); const duda = !f.idiomaSeguro && !fijo && !f.hecha && O.length > 1

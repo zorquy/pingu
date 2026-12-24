@@ -1,0 +1,8 @@
+/* /escaner (1687): pasar del QR del ordenador a la app. */
+.es { min-height: 100dvh; box-sizing: border-box; padding: calc(24px + env(safe-area-inset-top, 0px)) 24px calc(28px + var(--seguro-abajo)); display: flex; flex-direction: column; align-items: center; }
+.es-caja { flex: 1; width: 100%; max-width: 380px; display: grid; align-content: center; justify-items: center; gap: 16px; text-align: center; }
+.es-dibujo { width: 124px; height: 124px; border-radius: 36px; display: grid; place-items: center; background: var(--white); color: var(--acento); }
+.es-caja h1 { margin: 8px 0 0; font-size: 1.7rem; text-wrap: balance; }
+.es-caja p, .es-caja small { margin: 0; color: var(--text-mid); }
+.es-caja .btn { width: 100%; min-height: 54px; justify-content: center; }
+.es-marca { font-weight: 800; font-size: 1.2rem; color: var(--text); text-decoration: none; }

@@ -1,0 +1,190 @@
+/* La carta, al lado de la lista (1687; SCHEMA 1687). Solo en pantallas anchas: la pone js/mi-coleccion/carta-al-lado.js. */
+.con-carta-al-lado {
+  --al-lado: clamp(400px, 29vw, 480px);
+}
+
+.con-carta-al-lado body {
+  padding-right: var(--al-lado);
+}
+
+.mc-editor.mc-al-lado {
+  position: fixed;
+  inset: 0 0 0 auto;
+  z-index: 102;
+  width: var(--al-lado);
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  border-left: 1px solid var(--border);
+  border-radius: 0;
+  box-shadow: var(--shadow-lg);
+  animation: mc-al-lado 0.22s ease-out;
+}
+
+@keyframes mc-al-lado {
+  from {
+    transform: translateX(40px);
+    opacity: 0;
+  }
+}
+
+/* Una sola columna: la carta arriba y los datos debajo, y se desliza todo junto. */
+.mc-editor.mc-al-lado #mcEditorForm {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.mc-editor.mc-al-lado .mc-ficha {
+  grid-template-columns: minmax(0, 1fr);
+  height: auto;
+}
+
+.mc-editor.mc-al-lado .mc-ficha-carta {
+  padding: 60px var(--e-lg) 52px;
+}
+
+.mc-editor.mc-al-lado .mc-ficha-carta .mc-editor-foto {
+  max-width: min(236px, 34vh);
+}
+
+.mc-editor.mc-al-lado .mc-ficha-datos {
+  overflow: visible;
+  padding: var(--e-lg) var(--e-lg) var(--e-2xl);
+}
+
+.mc-editor.mc-al-lado .mc-ficha-datos > * ,
+.mc-editor.mc-al-lado .mc-ficha-datos > #mcEdVersiones,
+.mc-editor.mc-al-lado .mc-ficha-datos > #mcEdAcciones,
+.mc-editor.mc-al-lado .mc-ficha-datos > #mcEdAlbumes,
+.mc-editor.mc-al-lado .mc-ficha-datos > #mcEdQuienBloque {
+  grid-column: 1 / -1;
+}
+
+.mc-editor.mc-al-lado .mc-ficha-datos > #mcEdAcciones {
+  justify-self: stretch;
+  grid-template-columns: 48px minmax(0, 1fr) 48px;
+}
+
+.mc-editor.mc-al-lado .mc-ficha-datos > #mcEdAcciones.mc-sin-copias {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.mc-editor.mc-al-lado .mc-ficha-cabecera {
+  padding-right: 0;
+}
+
+/* Los mandos, encima de la foto: cerrar, compartir y ♡ arriba; las flechas, a los lados de la carta. */
+.mc-editor.mc-al-lado #mcEdCerrar {
+  right: auto;
+  left: var(--e-md);
+}
+
+.mc-editor.mc-al-lado .mc-ficha-flotan {
+  right: var(--e-md);
+}
+
+.mc-editor.mc-al-lado .mc-ficha-flecha {
+  position: absolute;
+  top: calc(60px + min(236px, 34vh) * 0.7);
+  width: 44px;
+  height: 44px;
+}
+
+.mc-editor.mc-al-lado #mcEdAnterior {
+  left: var(--e-md);
+}
+
+.mc-editor.mc-al-lado #mcEdSiguiente {
+  right: var(--e-md);
+}
+
+.mc-editor.mc-al-lado .mc-ficha-sitio {
+  top: 18px;
+  bottom: auto;
+  left: 50%;
+}
+
+.mc-editor.mc-al-lado .pv-tarjetas {
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+}
+
+/* Cuál es la que estás viendo, en la lista. */
+.mc-elegida {
+  border-radius: var(--radius-md);
+  outline: 3px solid var(--acento);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mc-editor.mc-al-lado {
+    animation: none;
+  }
+}
+
+/* Con la carta puesta, las columnas de expansiones dejan su sitio a las cartas: vuelven al cerrarla. */
+.con-carta-al-lado #mcPanelCartas.mc-con-columna:not(.hidden),
+.con-carta-al-lado #mcArchivadorZona:not(.hidden) {
+  display: block;
+}
+
+.con-carta-al-lado #mcArchivadorZona > .mc-hermanos,
+.con-carta-al-lado #mcPanelCartas.mc-con-columna > .mc-panel-filtros[open] {
+  display: none;
+}
+
+/* «Añadir» y «Ficha completa» van debajo de la carta en el pop-up; aquí, cada uno en su fila. */
+.mc-editor.mc-al-lado .mc-ficha:has(#mcEdAcciones:not(.hidden)) .mc-ficha-carta {
+  padding-bottom: 28px;
+}
+
+.mc-editor.mc-al-lado .mc-ficha-datos > #mcEdAcciones,
+.mc-editor.mc-al-lado .mc-ficha-datos:has(> #mcEdVersiones.hidden) > #mcEdAcciones {
+  position: static;
+  width: auto;
+  justify-self: stretch;
+}
+
+.mc-editor.mc-al-lado #mcEdAcciones.mc-sin-copias .mc-ficha-mas {
+  min-height: 56px;
+}
+
+.mc-editor.mc-al-lado .mc-ficha-datos > #mcEdFicha {
+  position: static;
+  justify-self: center;
+  max-width: none;
+  transform: none;
+}
+
+.mc-editor.mc-al-lado.mc-bajada .mc-ficha-flecha,
+.mc-editor.mc-al-lado.mc-bajada .mc-ficha-sitio {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Los botones de arriba se quedan; lo que pasa por debajo, detrás de una banda. */
+.mc-editor.mc-al-lado.mc-bajada::before {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  height: 64px;
+  border-bottom: 1px solid var(--border);
+  background: var(--white);
+  content: '';
+}
+
+.mc-editor.mc-al-lado .carta-historial {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-xs);
+}
+
+/* La cabecera de la expansión tiene menos sitio: el buscador baja a su fila, que el logo se le subía encima. */
+.con-carta-al-lado #mcArchivadorZona .mc-album-barra {
+  flex-wrap: wrap;
+}
+
+.con-carta-al-lado #mcArchivadorZona .mc-album-barra > .mc-buscador {
+  order: 9;
+  flex: 1 1 100%;
+  max-width: none;
+}

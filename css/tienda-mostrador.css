@@ -192,7 +192,7 @@ html.tdm-abierto .bm { z-index: 97; }
 .tdm-suma b.tdv-rojo { color: var(--danger); }
 
 .tdm-donde { display: flex; align-items: center; gap: var(--e-sm); color: var(--text-mid); font-size: var(--t-sm); }
-.tdm-donde select { min-height: 36px; padding: 0 var(--e-sm); border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--white); color: var(--text); font: inherit; font-size: var(--t-sm); font-weight: 600; }
+.tdm-donde select { min-height: 36px; padding: 0 30px 0 var(--e-sm); border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--white); color: var(--text); font: inherit; font-size: var(--t-sm); font-weight: 600; }
 .tdm-donde select:focus-visible { outline: none; box-shadow: var(--shadow-ring); }
 
 .tdm-boton-vender { background: var(--tdm-venta); color: var(--acento-texto); }

@@ -307,3 +307,56 @@ html:has(.tdr[open]) { overflow: hidden; }
 .tda-botones { grid-column: 1 / -1; display: flex; gap: var(--e-sm); }
 .tda-btn { min-height: 36px; padding: 0 var(--e-md); font-size: var(--t-sm); }
 @media (pointer: coarse) { .tda-btn { min-height: 44px; } }
+
+/* El mostrador del ordenador, a dos lados (1687): el stock a la izquierda y la venta a la derecha. */
+.tdv-ticket { display: contents; }
+
+@media (min-width: 1100px) {
+  .tdv.tdm-hoja-vender { width: min(1280px, calc(100vw - 96px)); height: min(820px, calc(100dvh - 64px)); }
+  .tdm-hoja-vender .tdv-caja {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 400px;
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    height: 100%;
+  }
+  .tdm-hoja-vender .tdv-cab { grid-column: 1 / -1; }
+  .tdm-hoja-vender .tdv-cuerpo { display: contents; }
+  .tdm-hoja-vender .tdm-busca-caja { grid-area: 2 / 1; padding: var(--e-lg) var(--e-lg) var(--e-md); }
+  .tdm-hoja-vender .tdv-resultados {
+    grid-area: 3 / 1 / 5 / 2;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    align-content: start;
+    gap: var(--e-md);
+    max-height: none;
+    padding: 2px var(--e-lg) var(--e-lg);
+    border: 0;
+    overflow-y: auto;
+  }
+  .tdm-hoja-vender .tdv-nada { grid-column: 1 / -1; }
+  .tdm-hoja-vender .tdv-ticket {
+    display: grid;
+    grid-area: 2 / 2 / 4 / 3;
+    align-content: start;
+    gap: var(--e-md);
+    padding: var(--e-lg);
+    border-left: 1px solid var(--border);
+    overflow-y: auto;
+  }
+  .tdm-hoja-vender .tdv-pie { grid-area: 4 / 2; border-left: 1px solid var(--border); }
+  .tdm-hoja-vender .tdv-vendida { min-height: 60px; font-size: var(--t-lg); }
+
+  /* Cada carta, en grande: se reconoce antes por el dibujo que por el nombre. */
+  .tdv.tdm-hoja-vender .tdv-resultado.tdm-res-foto {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: var(--e-xs);
+    height: 100%;
+    padding: var(--e-sm);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    text-align: left;
+  }
+  .tdm-hoja-vender .tdv-resultado .tdc-foto { width: 100%; height: auto; aspect-ratio: 245 / 342; }
+  .tdm-hoja-vender .tdv-resultado .tdc-foto img { width: 100%; height: 100%; object-fit: contain; }
+  .tdm-hoja-vender .tdv-resultado .tdv-res-der { display: flex; align-items: baseline; gap: var(--e-xs); text-align: left; }
+}

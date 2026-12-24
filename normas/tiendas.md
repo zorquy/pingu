@@ -217,3 +217,5 @@
 - **El recibo (`/recibo?t=…`, 1677) lo ve quien tenga el enlace**: tienda, cartas, precio y cómo se pagó. Nunca el coste, ni lo que
   se gana, ni nada de quien compra. No es una factura, y lo dice.
 - **La caja que se cierra (`tienda_cajas`, 1677) es una por día y solo de su tienda**: volver a contarla la corrige.
+- **Vender en el ordenador va a dos lados** (1687): tu stock a la izquierda (`estante`), el tique y el cobro a la derecha (`.tdv-ticket`), desde
+  1100 px. En el móvil es una columna, como siempre: lo que se añada se mira en los dos.

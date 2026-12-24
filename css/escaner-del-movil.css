@@ -1,0 +1,29 @@
+/* El móvil como escáner del ordenador (1687). */
+.em-caja { width: min(920px, calc(100vw - 48px)); max-width: none; margin: auto; height: min(640px, calc(100vh - 48px)); padding: 0; border: 0; border-radius: 28px; background: var(--white); color: var(--text); box-shadow: var(--shadow-lg); overflow: hidden; }
+.em-caja[open] { display: flex; flex-direction: column; }
+.em-caja::backdrop { background: rgba(5, 9, 13, .62); }
+.em-cab { display: flex; align-items: center; justify-content: space-between; padding: 20px 20px 12px 28px; }
+.em-cab h2 { margin: 0; font-size: 1.35rem; }
+.em-cuerpo { flex: 1; min-height: 0; display: grid; grid-template-columns: 288px minmax(0, 1fr); gap: 24px; padding: 8px 28px 24px; }
+.em-qr { display: grid; justify-items: center; align-content: center; gap: 16px; }
+.em-qr-papel { padding: 18px; border-radius: 24px; background: #fff; border: 1px solid var(--border); line-height: 0; }
+.em-estado { margin: 0; font-weight: 600; color: var(--text-mid); text-align: center; }
+.em-estado.es-bien { color: var(--success-solid); }
+.em-lado { min-height: 0; overflow-y: auto; border-radius: 20px; background: var(--bg); }
+.em-lista { list-style: none; margin: 0; padding: 8px; min-height: 100%; display: flex; flex-direction: column; gap: 6px; }
+.em-vacio { flex: 1; display: grid; place-content: center; justify-items: center; gap: 12px; color: var(--text-mid); }
+.em-fila { display: flex; align-items: center; gap: 14px; padding: 8px 12px 8px 8px; border-radius: 14px; background: var(--white); }
+.em-fila:first-child .em-foto { width: 84px; }
+.em-foto { flex: none; width: 48px; aspect-ratio: 63 / 88; border-radius: 5px; overflow: hidden; background: var(--bg); transition: width .2s; }
+.em-foto img { width: 100%; height: 100%; object-fit: cover; }
+.em-que { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.em-que small { color: var(--text-mid); }
+.em-marcas { display: flex; align-items: center; gap: 7px; }
+.em-precio { font-variant-numeric: tabular-nums; }
+.em-quitar { width: 36px; height: 36px; border: 0; border-radius: 50%; background: none; color: var(--text-mid); cursor: pointer; }
+.em-quitar:hover { background: var(--bg); color: var(--text); }
+.em-ok { width: 36px; display: grid; place-items: center; color: var(--success-solid); }
+.em-fila.es-hecha .em-que, .em-fila.es-hecha .em-foto { opacity: .6; }
+.em-pie { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 28px 20px; border-top: 1px solid var(--border); font-weight: 700; }
+.em-pie[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .em-foto { transition: none; } }

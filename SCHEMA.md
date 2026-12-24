@@ -55247,6 +55247,17 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1687 — La carta al lado, comparar colecciones, vender a dos lados y el móvil como escáner del ordenador
+
+- `carta-al-lado.js` abre el mismo `#mcEditor` con `show()` en vez de `showModal()`: un solo marcado para los dos. Se baja solo si la pantalla
+  da (1360 px, ratón), y si al tocar la carta no ha llegado, sale el pop-up. El teclado se escucha en captura: el Escape de la página saca de la
+  expansión.
+- `escaner-puente.js` es el protocolo del móvil como escáner, sin DOM: `hola`/`ok` para conectar, `carta` y `quitar` del móvil, `fuera`, `hecha`
+  y `fin` del ordenador. Va por un canal de difusión de Realtime que no guarda nada; no hay tabla ni migración. Al reconectar, el móvil cuenta
+  otra vez toda su lista y el ordenador reconoce las repetidas por su `id`.
+- La seguridad es el nombre del canal: 128 bits de `crypto` que solo salen en el QR y valen mientras la ventana está abierta. Lo que llega pasa
+  por `cartaQueLlega` y la carta se lee del catálogo, nunca del mensaje.
+
 ## Tanda 1686 — En el iPhone: la ronda en la isla, widgets, Siri y el buscador
 
 - `targets/widgets` es una extensión con los widgets, la `ActivityConfiguration` de la ronda y un `ControlWidget` (iOS 18). `_shared/Siri.swift`

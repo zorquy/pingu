@@ -368,6 +368,7 @@ function vistazoDeAcciones() {
         ${hay ? loseta('mcVerColores', icons.palette(18), 'Tus colores', ' data-ir-a="colores"') : ''}
         ${hay ? loseta('mcVerIlustradores', icons.edit(18), 'Tus ilustradores', ' data-ir-a="ilustradores"') : ''}
         ${hay ? loseta('mcImagenCrear', icons.image(18), 'Imagen') : ''}
+        ${ctx.esMia && ctx.escanerDelMovil ? loseta('mcEscanerMovil', icons.scan(18), 'Escanear con el móvil') : ''}
         ${loseta('mcImportarAbrir', icons.upload(18), 'Importar CSV')}
         ${loseta('mcExportar', ICONO_DESCARGAR(18), 'Exportar CSV', hay ? '' : ' disabled')}
         ${hay ? loseta('mcInforme', ICONO_DESCARGAR(18), 'Informe PDF') : ''}

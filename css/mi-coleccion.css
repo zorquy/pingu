@@ -6511,6 +6511,12 @@ button.mc-cifra-ficha:hover { background: var(--ice-dark); }
   min-width: 0;
 }
 
+/* Entre 1.400 y 1.600 px la línea de la expansión no cabía al lado del logo y salía de letra en letra (1687). */
+@media (min-width: 1100px) {
+  .mc-album-nombre { flex-wrap: wrap; }
+  .mc-album-nombre-texto .mc-album-meta { white-space: nowrap; }
+}
+
 .mc-gemela-sitio {
   position: relative;
   flex-shrink: 0;
