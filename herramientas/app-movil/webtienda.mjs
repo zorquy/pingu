@@ -30,6 +30,8 @@ const una = async (arg) => {
     else if (r.request().method() !== 'GET' && r.request().method() !== 'HEAD') return r.fulfill({ status: 201, json: [], headers: cab })
     // Nada que escriba sale de aquí: ni aunque la base lo fuera a rechazar.
     if (!tabla?.startsWith('rpc/') && !/^(GET|HEAD)$/.test(r.request().method())) return r.fulfill({ status: 201, json: [], headers: cab })
+    // Las funciones que apuntan algo (una lectura, un latido, una vista) tampoco salen: la base cuenta visitas de verdad.
+    if (tabla?.startsWith('rpc/') && /^(sumar|forum_ver|latido|contar|xp_|torneos_(?!lista)|tienda_(apartar|apuntar|avisar|borrar|cambio|cobros|comprar|deshacer|lote|oferta_|pedir|poner|publicar|reserva)|cambio_(envio_poner|proponer|valorar)|cuenta_|evento_voy|retos_jugar)/.test(tabla.slice(4))) return r.fulfill({ status: 200, json: null, headers: cab })
     const h = { ...r.request().headers() }; delete h.authorization; h.authorization = `Bearer ${h.apikey}`
     try { const x = await r.fetch({ headers: h }); await r.fulfill({ response: x, headers: { ...x.headers(), ...cab } }) } catch { await r.abort().catch(() => {}) }
   })

@@ -27,3 +27,19 @@ export const PRIVADO = {
   user_notifications: () => [['forum_reply', `${G[1].display_name || G[1].username} ha contestado a tu tema`, '«Yo las guardo en fundas dobles y nunca he tenido problemas»', 0.4, null], ['price_alert', 'Tu Umbreon ex ha subido', 'Vale 34 € más que la semana pasada', 6, null], ['trade_offer', 'Tienes una propuesta de cambio', `${G[0].display_name || G[0].username} te da 2 cartas por 1`, 20, hace(19)], ['achievement', 'Logro nuevo: 100 cartas', 'Tu colección ya tiene 100 cartas', 46, hace(40)], ['evento', 'Mañana es el card show', 'Castellón Card Show, a las 10:00', 70, hace(60)]].map(([type, title, body, h, read_at], i) => ({ id: `n${i}`, type, title, body, link: '/foro', created_at: hace(h), read_at })),
 }
 export const RPC = { retos_mis_numeros: () => ({ racha: 12, hoy: {} }) }
+// 1680: lo que faltaba de la web.
+{ const c = L[40], antes = PRIVADO.private_messages
+  const extra = [{ id: 'x1', conversation_id: 'c1', sender_id: G[0].id, body: 'Es esta', adjuntos: [{ tipo: 'carta', de: 'coleccion', card_id: c.card_id, market: 'WEST', nombre: 'La que te decía', idioma: 'es', estado: 'NM', variante: 'normal', precio: 64 }], created_at: hace(0.15), deleted_at: null, edited_at: null }, { id: 'x2', conversation_id: 'c1', sender_id: yo, body: 'Te la compro', adjuntos: [{ tipo: 'oferta_tienda', oferta: 'of1', evento: 'oferta_contraoferta' }], created_at: hace(0.1), deleted_at: null, edited_at: null }]
+  PRIVADO.private_messages = (u) => { const M = antes(u); return /eq\.c1/.test(u.searchParams.get('conversation_id') || '') ? [...M, ...extra] : M }
+  RPC.tienda_oferta_ver = () => ({ id: 'of1', soy: 'comprador', estado: 'abierta', turno: 'comprador', precio: 58, precio_tienda: 64, unidades: 1, envio: 'correo', envio_precio: 5.4, pago: 'bizum', card_id: c.card_id, market: 'WEST', idioma: 'es', estado_carta: 'NM', variante: 'normal', gradeo: null, tienda: { id: G[0].id, nombre: 'Ruta 1' }, comprador: { id: yo, nombre: 'Tú' }, pasos: [{ quien: 'comprador', que: 'ofrece', precio: 50, at: hace(1) }, { quien: 'tienda', que: 'contraoferta', precio: 58, at: hace(0.2) }] })
+  PRIVADO.private_message_reactions = () => [{ message_id: 'x1', user_id: yo, kind: 'love' }, { message_id: 'm1', user_id: G[0].id, kind: 'like' }]
+  PRIVADO.match_log_torneos = () => [{ id: 'tt1', user_id: yo, nombre: 'Copa de la tienda', jugado_el: '2026-12-19', puesto: 3, jugadores: 24, mi_mazo: 'charizard-ex', mi_mazo_nombre: 'Charizard ex' }]
+  { const a2 = PRIVADO.match_log; PRIVADO.match_log = (...x) => a2(...x).map((y, i) => (i < 5 ? { ...y, torneo_id: 'tt1' } : y)) }
+  PRIVADO.user_want_lists = () => [{ id: 'wl1', nombre: 'Para el máster set', color: '#e0a526', created_at: hace(3) }, { id: 'wl2', nombre: 'Regalos', color: '#6d4aa8', created_at: hace(2) }]
+  PRIVADO.user_want_list_items = () => L.filter((_, i) => i % 21 === 2).slice(0, 5).map((x) => ({ list_id: 'wl1', card_id: x.card_id, market: 'WEST' }))
+  PRIVADO.guide_comments = () => [{ id: 'gc1', guide_id: 'g', author_id: G[1].id, body: 'Muy clara, por fin entiendo lo de las rarezas.', created_at: hace(20), reply_to_id: null }, { id: 'gc2', guide_id: 'g', author_id: yo, body: '¡Me alegro!', created_at: hace(10), reply_to_id: 'gc1' }]
+}
+// Un tema con un mensaje tuyo y otro ajeno, y un post de creador colgado.
+PRIVADO.forum_threads = (u) => (/eq\.mio-tema/.test(u.search) ? [{ id: 'mio-tema', title: '¿Fundas dobles o simples?', author_id: yo, board_id: 'b', is_pinned: false, is_locked: false, post_count: 2 }] : null)
+PRIVADO.forum_posts = (u) => (/eq\.mio-tema/.test(u.search) ? [{ id: 'fp1', author_id: yo, body_html: '<p>Yo uso dobles &amp; no fallan.<br>¿Y tú?</p>', created_at: hace(5) }, { id: 'fp2', author_id: G[1].id, body_html: '<p>Simples, y al álbum.</p>', created_at: hace(3) }] : null)
+if (process.env.CREADOR) Object.assign(perfil, { is_creator: true, is_admin: true })
