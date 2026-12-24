@@ -4,6 +4,19 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-24 (914) — PINGU-Claude (1677 — El recibo de una tienda, en la web, y el cierre de caja)
+
+**En la web, móvil y PC**: página nueva `/recibo`, lo que se lleva en su móvil quien compra en una tienda al escanear el QR del
+mostrador de la app. Solo enseña la tienda, las cartas, el precio y cómo se pagó; nunca lo que le costó a la tienda. En el móvil va a
+lo ancho; en el PC, más grande y centrado. **En la app** es la hoja con el QR (tanda 1678).
+
+La base guarda también el cierre de caja de cada día, que solo ve su tienda.
+
+**Ficheros**: recibo.html, js/recibo.js, css/recibo.css, `supabase-migration-1677-tiendas-app.sql`, normas/tiendas.md. En `pruebas`:
+`test-tanda-1677.mjs` (la base y la página).
+
+**Pendiente**: ejecutar la SQL 1677. Sin ella, la app manda el recibo escrito y no deja cerrar la caja.
+
 ## 2026-12-24 (913) — PINGU-Claude (1676 — El escáner reconoce la carta por su dibujo, y las fotos de Delta Reign)
 
 **El escáner, solo en la app (Android y iPhone)**; la web no cambia. Antes leía el texto de la carta; ahora la reconoce por el DIBUJO,

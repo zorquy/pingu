@@ -55247,6 +55247,14 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1677 — El recibo de una tienda, en la web, y el cierre de caja
+
+- **`tienda_cajas`**: el cierre de caja, una fila por tienda y día (`esperado`, `contado`). RLS: solo la suya, y solo una cuenta `tienda`.
+- **`recibo_publico(p_ticket)`** (`security definer`, para `anon`): tienda (sin su `username` si es de pruebas o está baneada), fecha,
+  pago, total y líneas. Ni `coste`, ni `precio_lista`, ni ids de nadie.
+- **`/recibo?t=…`** (`recibo.html`, `js/recibo.js`, `css/recibo.css`): sin barra ni menús, como un papel; `noindex`. Un código que no
+  tiene forma de uuid ni se pide. Si la venta se deshace, la función no devuelve nada y lo dice.
+
 ## Tanda 1676 — El escáner reconoce la carta por su dibujo, y las fotos de Delta Reign
 
 - **Cómo reconoce**: `Huellas.kt` / `Huellas.swift` corren dos modelos (LiteRT en Android, TensorFlowLiteSwift en iOS): `esquinas`

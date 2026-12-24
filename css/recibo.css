@@ -1,0 +1,40 @@
+/* El recibo de una tienda (1677): un papel en medio, y nada más. */
+.rc { max-width: 520px; margin: 0 auto; padding: calc(24px + env(safe-area-inset-top, 0px)) 16px calc(32px + var(--seguro-abajo)); display: grid; gap: 20px; }
+.rc-papel { background: var(--white); border: 1px solid var(--border); border-radius: 28px; padding: 28px 20px 22px; box-shadow: var(--shadow-sm); min-height: 320px; }
+.rc-hueco { height: 64px; border-radius: 16px; background: var(--bg); margin-bottom: 14px; }
+.rc-tienda { display: grid; justify-items: center; gap: 4px; text-align: center; }
+.rc-avatar { width: 68px; height: 68px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 1.6rem; color: var(--blanco-fijo); background-size: cover; background-position: center; margin-bottom: 6px; }
+.rc-tienda b { font-size: 1.15rem; }
+.rc-tienda small, .rc-total span, .rc-que small, .rc-precio small, .rc-nota { color: var(--text-mid); font-size: .86rem; }
+.rc-total { text-align: center; margin: 18px 0 14px; display: grid; gap: 2px; }
+.rc-total strong { font-family: var(--font-display); font-size: 2.6rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.rc-lineas { list-style: none; margin: 0; padding: 0; border-top: 1px dashed var(--border); border-bottom: 1px dashed var(--border); }
+.rc-lineas li + li { border-top: 1px solid var(--border); }
+.rc-lineas li > * { display: flex; align-items: center; gap: 14px; padding: 12px 0; color: inherit; text-decoration: none; }
+.rc-foto { flex: none; width: 52px; aspect-ratio: 63 / 88; border-radius: 5px; overflow: hidden; background: var(--bg); display: grid; place-items: center; color: var(--text-mid); }
+.rc-foto img { width: 100%; height: 100%; object-fit: cover; }
+.rc-foto.es-producto img { object-fit: contain; }
+.rc-que { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.rc-que b { overflow-wrap: anywhere; }
+.rc-marcas { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; font-size: .82rem; color: var(--text-mid); }
+.rc-precio { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; display: grid; }
+.rc-precio small { font-weight: 400; }
+.rc-pago { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 16px 0 0; font-weight: 600; }
+.rc-pago svg { color: var(--success-solid); }
+.rc-nota { text-align: center; margin: 12px 0 0; }
+.rc-vacio { display: grid; justify-items: center; gap: 8px; text-align: center; padding: 48px 12px; color: var(--text-mid); }
+.rc-vacio b { color: var(--text); font-size: 1.15rem; }
+.rc-vacio p { margin: 0; }
+.rc-pie { display: grid; justify-items: center; gap: 18px; }
+.rc-pie .btn { width: 100%; justify-content: center; }
+.rc-marca { font-weight: 800; font-size: 1.2rem; color: var(--text); text-decoration: none; }
+.rc-marca span { color: var(--acento-texto); }
+/* En el PC el papel va más ancho y con las fotos más grandes: hay sitio. */
+@media (min-width: 900px) {
+  .rc { max-width: 680px; padding-top: 56px; }
+  .rc-papel { padding: 40px 44px 30px; }
+  .rc-foto { width: 72px; }
+  .rc-lineas li > * { padding: 16px 0; }
+  .rc-pie .btn { width: auto; min-width: 260px; }
+}
+@media print { .rc-pie .btn { display: none; } .rc-papel { border: 0; box-shadow: none; } }
