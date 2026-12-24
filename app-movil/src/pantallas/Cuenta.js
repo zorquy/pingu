@@ -9,6 +9,7 @@ import { KeyboardAvoidingView } from 'react-native-keyboard-controller'
 import * as WebBrowser from 'expo-web-browser'
 import { BotonDeCabecera } from '../navegacion'
 import { LETRA, M, Seccion, usarAcento, usarTema } from '../base/tema'
+import { CambiarDeCuenta } from '../tienda/Cuentas'
 import { APPLE, entrarConApple, entrarConCorreo, entrarConGoogle, salir, usarSesion, usarYo } from '../base/sesion'
 import { supabase } from '../base/supabase'
 import { lanzar } from '../base/datos'
@@ -69,7 +70,7 @@ export function Entrar({ navigation }) {
   const t = usarTema(); const s = useSafeAreaInsets()
   const [conCorreo, setConCorreo] = useState(false); const [email, setEmail] = useState(''); const [clave, setClave] = useState(''); const [va, setVa] = useState(null)
   const campo = { height: 56, borderRadius: 18, paddingHorizontal: 18, fontSize: 17, fontFamily: LETRA.media, color: t.texto, backgroundColor: t.caja }
-  const hacer = async (que, f) => { setVa(que); try { if (await f() !== false) { vibrar('bien'); navigation.goBack() } } catch (e) { vibrar('mal'); avisar(/Invalid login/i.test(e.message) ? 'El correo o la contraseña no son esos' : /network|fetch/i.test(e.message) ? 'No hay conexión' : e.message, 'error') } setVa(null) }
+  const hacer = async (que, f) => { setVa(que); try { if (await f() !== false) { vibrar('bien'); if (navigation.canGoBack()) navigation.goBack() } } catch (e) { vibrar('mal'); avisar(/Invalid login/i.test(e.message) ? 'El correo o la contraseña no son esos' : /network|fetch/i.test(e.message) ? 'No hay conexión' : e.message, 'error') } setVa(null) }
   useLayoutEffect(() => navigation.setOptions({ title: '', headerRight: () => <BotonDeCabecera icono="settings" nombre="Ajustes" onPress={() => navigation.navigate('Ajustes')} /> }), [])
   return <KeyboardAvoidingView behavior="padding" style={{ flex: 1, padding: 24, paddingBottom: s.bottom + 20, justifyContent: 'flex-end', gap: 12 }}>
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10 }}>{!conCorreo && <Image source={require('../../recursos/mascota-saluda.webp')} style={{ width: 130, height: 206 }} contentFit="contain" />}<Texto tipo="grande" centro>Entra en PokeDoc</Texto><Texto color="medio" centro>La misma cuenta que en la web.</Texto></View>
@@ -79,23 +80,24 @@ export function Entrar({ navigation }) {
 const WIDGETS = [['coleccion', 'Tu colección', 'barChart', '#203444', '#fff'], ['retos', 'Los retos de hoy', 'target', '#1f8f60', '#fff'], ['proximo', 'El próximo set', 'calendar', '#7d5bd0', '#fff'], ['escaner', 'Escanear', 'scan', '#e4b44a', '#1a1204']]
 export function Ajustes({ navigation }) {
   const { width } = useWindowDimensions()
-  const t = usarTema(); const { sesion } = usarSesion(); const { modo, ponerModo } = usarPreferencias()
+  const t = usarTema(); const { sesion, tipo } = usarSesion(); const { modo, ponerModo } = usarPreferencias()
   useLayoutEffect(() => navigation.setOptions({ title: 'Ajustes' }), [])
-  const cerrojo = usarCerrojo(); const [widgets, setWidgets] = useState(false); const [contar, setContar] = useState(false); const [borrar, setBorrar] = useState(false); const [gente, setGente] = useState(false); const bloqueados = usarBloqueados()
+  const cerrojo = usarCerrojo(); const [widgets, setWidgets] = useState(false); const [contar, setContar] = useState(false); const [borrar, setBorrar] = useState(false); const [gente, setGente] = useState(false); const [cual, setCual] = useState(false); const bloqueados = usarBloqueados()
   const web = (r) => WebBrowser.openBrowserAsync(`${WEB}${r}`)
   return <ScrollView contentContainerStyle={{ paddingBottom: 60 }}>
     <Tramo titulo="Aspecto" estilo={{ marginTop: 10 }} /><View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: M }}>{[['sistema', 'Como el móvil', 'smartphone'], ['claro', 'Claro', 'sun'], ['oscuro', 'Oscuro', 'moon']].map(([k, x, i]) => <Toque key={k} vibra="toque" accessibilityState={{ selected: modo === k }} onPress={() => ponerModo(k)} estilo={{ flex: 1, height: 96, borderRadius: 22, alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: t.caja, borderWidth: 2.5, borderColor: modo === k ? t.texto : 'transparent' }}><Icono nombre={i} tamano={26} /><Texto tipo="nota">{x}</Texto></Toque>)}</View>
     <Tramo titulo="PokeDoc" estilo={{ marginBottom: 0 }} />
-    {sesion && <Fila titulo="Cerrar mi colección" debajo="Con tu huella, tu cara o tu código" izquierda={<Icono nombre="lock" color="medio" />} derecha={<Switch accessibilityLabel="Cerrar mi colección" value={cerrojo.puesto} onValueChange={async (v) => { const x = await cambiarCerrojo(v); if (x) avisar(x, 'error') }} trackColor={{ true: '#0b8a60', false: t.cajaAlta }} thumbColor="#fff" />} />}
-    {HAY_CASA && <Fila titulo="Widgets" debajo="En la pantalla de inicio del móvil" onPress={() => setWidgets(true)} izquierda={<Icono nombre="layoutGrid" color="medio" />} derecha={<Icono nombre="chevronRight" tamano={18} color="tenue" />} />}
+    {sesion && tipo !== 'tienda' && <Fila titulo="Cerrar mi colección" debajo="Con tu huella, tu cara o tu código" izquierda={<Icono nombre="lock" color="medio" />} derecha={<Switch accessibilityLabel="Cerrar mi colección" value={cerrojo.puesto} onValueChange={async (v) => { const x = await cambiarCerrojo(v); if (x) avisar(x, 'error') }} trackColor={{ true: '#0b8a60', false: t.cajaAlta }} thumbColor="#fff" />} />}
+    {HAY_CASA && tipo !== 'tienda' && <Fila titulo="Widgets" debajo="En la pantalla de inicio del móvil" onPress={() => setWidgets(true)} izquierda={<Icono nombre="layoutGrid" color="medio" />} derecha={<Icono nombre="chevronRight" tamano={18} color="tenue" />} />}
     <Fila titulo="¿Algo falla? Cuéntanoslo" onPress={() => setContar(true)} izquierda={<Icono nombre="messageSquare" color="medio" />} derecha={<Icono nombre="chevronRight" tamano={18} color="tenue" />} />
     <Fila titulo="Avisos del móvil" onPress={() => Linking.openSettings()} derecha={<Icono nombre="externalLink" tamano={18} color="tenue" />} izquierda={<Icono nombre="bell" color="medio" />} />
+    {sesion && <Fila titulo="Cambiar de cuenta" debajo="La tuya, la de tu tienda…" onPress={() => setCual(true)} derecha={<Icono nombre="chevronRight" tamano={18} color="tenue" />} izquierda={<Icono nombre="users" color="medio" />} />}
     {sesion && <Fila titulo="Tu cuenta" debajo={sesion.user.email} onPress={() => web('/ajustes?ver=cuenta')} derecha={<Icono nombre="externalLink" tamano={18} color="tenue" />} izquierda={<Icono nombre="user" color="medio" />} />}
     {sesion && <Fila titulo="Borrar mi cuenta" onPress={() => setBorrar(true)} derecha={<Icono nombre="chevronRight" tamano={18} color="tenue" />} izquierda={<Icono nombre="trash" color="medio" />} />}
     {bloqueados?.length > 0 && <Fila titulo="Gente bloqueada" debajo={bloqueados.length === 1 ? '1 persona' : `${bloqueados.length} personas`} onPress={() => setGente(true)} derecha={<Icono nombre="chevronRight" tamano={18} color="tenue" />} izquierda={<Icono nombre="ban" color="medio" />} />}
     <Fila titulo="Privacidad" onPress={() => web('/privacidad')} derecha={<Icono nombre="externalLink" tamano={18} color="tenue" />} izquierda={<Icono nombre="shield" color="medio" />} />
     {sesion && <Boton suave icono="logOut" texto="Cerrar sesión" onPress={async () => { await salir(); navigation.navigate('Secciones', undefined, { pop: true }) }} estilo={{ margin: M, marginTop: 28 }} />}
-    <Texto tipo="nota" color="tenue" centro estilo={{ marginTop: 14 }}>PokeDoc {VERSION} · {PAQUETE}</Texto><ContarFallo abierta={contar} cerrar={() => setContar(false)} /><BorrarCuenta abierta={borrar} cerrar={() => setBorrar(false)} alBorrar={() => navigation.popToTop()} /><GenteBloqueada abierta={gente} cerrar={() => setGente(false)} />
+    <Texto tipo="nota" color="tenue" centro estilo={{ marginTop: 14 }}>PokeDoc {VERSION} · {PAQUETE}</Texto><CambiarDeCuenta abierta={cual} cerrar={() => setCual(false)} /><ContarFallo abierta={contar} cerrar={() => setContar(false)} /><BorrarCuenta abierta={borrar} cerrar={() => setBorrar(false)} alBorrar={() => navigation.popToTop()} /><GenteBloqueada abierta={gente} cerrar={() => setGente(false)} />
     <Hoja abierta={widgets} alCerrar={() => setWidgets(false)} titulo="Elige uno y ponlo"><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, paddingHorizontal: M }}>{WIDGETS.map(([k, x, i, c, tinta]) => <Toque key={k} vibra="golpe" onPress={() => { setWidgets(false); if (!pegarWidget(k)) avisar('Mantén pulsada la pantalla de inicio del móvil y busca PokeDoc') }} estilo={{ width: anchoDe(width, 2, 12), height: 112, borderRadius: 24, padding: 16, justifyContent: 'space-between', backgroundColor: c }}><Icono nombre={i} tamano={32} color={tinta} /><Texto tipo="fuerte" color={tinta}>{x}</Texto></Toque>)}</View></Hoja>
   </ScrollView>
 }

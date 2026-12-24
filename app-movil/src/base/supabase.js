@@ -6,7 +6,7 @@ import * as SecureStore from 'expo-secure-store'
 
 // SecureStore guarda hasta 2 KB por clave y una sesión pasa de ahí: a trozos.
 const TROZO = 1800
-const seguro = {
+export const seguro = {
   async getItem(k) {
     const n = Number(await SecureStore.getItemAsync(`${k}.n`)) || 0
     if (!n) return null

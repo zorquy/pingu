@@ -11,6 +11,8 @@ const SECCION = {
   Colección: [['#9a6206', '#fff'], ['#e4b44a', '#1a1204']],
   Comunidad: [['#be185d', '#fff'], ['#f16da4', '#24060f']],
   Jugar: [['#6d3fe0', '#fff'], ['#9d7bf5', '#120a26']],
+  // Una tienda, entera en su verde azulado (el de su nombre en la web).
+  Tienda: [['#0b7a70', '#fff'], ['#3cc8c0', '#04201e']],
 }
 export const LETRA = { normal: 'Inter_400Regular', media: 'Inter_500Medium', fuerte: 'Inter_600SemiBold', negrita: 'Inter_700Bold', titulo: 'Outfit_700Bold', tituloMedio: 'Outfit_600SemiBold' }
 export const M = 16 // el margen de toda la app

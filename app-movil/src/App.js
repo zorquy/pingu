@@ -21,7 +21,7 @@ import { estoyEn, vigilarFallos } from './base/fallos'
 import { LETRA, Tema, usarTema } from './base/tema'
 import { Preferencias } from './base/preferencias'
 import { Sesion, usarSesion } from './base/sesion'
-import { destino, pantallaDe } from './enlaces'
+import { destino, pantallaDe, modoTienda } from './enlaces'
 import { Barra } from './navegacion'
 import { Avisador } from './piezas/Avisador'
 import { Escena } from './piezas/Escena'
@@ -68,7 +68,14 @@ import Repeticion, { Repeticiones } from './pantallas/Repeticion'
 import CrearTorneo from './pantallas/CrearTorneo'
 import EditarPerfil from './pantallas/EditarPerfil'
 import * as Vistas from './pantallas/Vistas'
+import Producto from './pantallas/Producto'
 import * as Tuyo from './pantallas/Tuyo'
+import { SeccionesDeTienda } from './tienda/Secciones'
+import Mostrador from './tienda/Mostrador'
+import EntrarStock from './tienda/EntrarStock'
+import { ExpansionDeTienda } from './tienda/Stock'
+import { Reservar } from './tienda/Pedidos'
+import { QRGrande } from './tienda/TuTienda'
 
 vigilarFallos()
 Inicial.preventAutoHideAsync().catch(() => {})
@@ -134,12 +141,19 @@ const lasPantallas = (
     <Pila.Screen name="Mazo" component={Mazo} />
     <Pila.Screen name="MazoMeta" component={MazoMeta} />
     <Pila.Screen name="CrearTorneo" component={CrearTorneo} options={{ animation: 'slide_from_bottom' }} />
+    <Pila.Screen name="Producto" component={Producto} getId={({ params }) => String(params?.id || params?.producto?.id)} />
     <Pila.Screen name="SuColeccion" component={Vistas.SuColeccion} />
-    {['Movimientos', 'Estadisticas', 'Colores', 'Ilustradores', 'Ilustrador', 'Especie', 'ModoEvento', 'Importar', 'ImagenDeColeccion', 'AjustesColeccion', 'Producto'].map((n) => <Pila.Screen key={n} name={n} component={CON_CERROJO[n] || Vistas[n]} />)}
+    {['Movimientos', 'Estadisticas', 'Colores', 'Ilustradores', 'Ilustrador', 'Especie', 'ModoEvento', 'Importar', 'ImagenDeColeccion', 'AjustesColeccion'].map((n) => <Pila.Screen key={n} name={n} component={CON_CERROJO[n] || Vistas[n]} />)}
     {['Logros', 'Guardados', 'MiQR', 'Invitar'].map((n) => <Pila.Screen key={n} name={n} component={Tuyo[n]} />)}
     <Pila.Screen name="TuAnio" component={TuAnio} options={{ headerShown: false, animation: 'slide_from_bottom' }} />
     <Pila.Screen name="Repeticiones" component={Repeticiones} />
     <Pila.Screen name="Repeticion" component={Repeticion} />
+    {/* Las del modo tienda, encima de sus secciones. */}
+    <Pila.Screen name="Mostrador" component={Mostrador} options={{ headerShown: false, animation: 'slide_from_bottom' }} />
+    <Pila.Screen name="EntrarStock" component={EntrarStock} options={{ headerShown: false, animation: 'slide_from_bottom' }} />
+    <Pila.Screen name="ExpansionDeTienda" component={ExpansionDeTienda} />
+    <Pila.Screen name="Reservar" component={Reservar} options={{ animation: 'slide_from_bottom' }} />
+    <Pila.Screen name="QRGrande" component={QRGrande} options={{ headerShown: false, animation: 'fade' }} />
     <Pila.Screen name="Entrar" component={Entrar} options={{ animation: 'slide_from_bottom' }} />
     <Pila.Screen name="Carta" component={Platform.OS === 'ios' ? CartaEnSuPila : Carta} options={{ headerShown: false, presentation: 'transparentModal', animation: 'none', contentStyle: { backgroundColor: 'transparent' } }} />
     <Pila.Screen name="Foto" component={Foto} options={{ headerShown: false, presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }} />
@@ -158,31 +172,33 @@ function CartaEnSuPila({ route }) {
 }
 function Todo() {
   const t = usarTema()
-  const { lista } = usarSesion()
+  const { lista, sesion, tipo } = usarSesion(); const tienda = Boolean(sesion) && tipo === 'tienda'
+  modoTienda(tienda)
   const [letras, fallo] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Outfit_600SemiBold, Outfit_700Bold })
   const listo = (letras || fallo) && lista
   const tema = useMemo(() => { const b = t.oscuro ? DarkTheme : DefaultTheme; return { ...b, colors: { ...b.colors, background: t.fondo, card: t.fondo, text: t.texto, border: t.raya, primary: t.texto } } }, [t])
   // Un enlace de pokedoc.es abre su pantalla, esté la app abierta o cerrada.
   useEffect(() => {
     if (!listo) return
-    const ir = (u) => { const p = u && !/:\/\/auth/.test(u) && pantallaDe(u.replace(/^es\.pokedoc\.app:\/\//, '/')); if (p && nav.isReady()) nav.navigate(...destino(p)) }
+    const ir = (u) => { const p = u && !/:\/\/auth/.test(u) && pantallaDe(u.replace(/^es\.pokedoc\.app:\/\//, '/'), tienda); if (p && nav.isReady()) nav.navigate(...destino(p)) }
     const r = setTimeout(() => Linking.getInitialURL().then(ir, () => {}), 60)
     const s = Linking.addEventListener('url', (e) => ir(e.url))
     return () => { clearTimeout(r); s.remove() }
-  }, [listo])
+  }, [listo, tienda])
   if (!listo) return null
   return (
     <NavigationContainer ref={nav} theme={tema} onStateChange={() => estoyEn(nombreReal(nav.getCurrentRoute()?.name))}>
       <StatusBar style={t.oscuro ? 'light' : 'dark'} />
-      <Pila.Navigator screenLayout={conGuarda} screenOptions={opcionesDePila(t)}>
-        <Pila.Screen name="Secciones" component={Secciones} options={{ headerShown: false }} />
+      {/* Una app, dos menús: el de una persona o el de una tienda. Al cambiar de cuenta se empieza de cero. */}
+      <Pila.Navigator key={tienda ? 'tienda' : 'persona'} screenLayout={conGuarda} screenOptions={opcionesDePila(t)}>
+        <Pila.Screen name="Secciones" component={tienda ? SeccionesDeTienda : Secciones} options={{ headerShown: false }} />
         {lasPantallas}
       </Pila.Navigator>
       <MenuDeCarta nav={nav} />
       <SinCobertura />
-      <DejarWidgets />
+      {!tienda && <DejarWidgets />}
       <AlEntrar />
-      <HolaBeta />
+      {!tienda && <HolaBeta />}
       <Escena />
       <Avisador />
       <Arranque />

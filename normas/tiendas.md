@@ -209,3 +209,11 @@
   correo (el correo es para lo personal y urgente, js/notifications.js). Un tipo
   de aviso nuevo de tienda entra en `notifications.js` Y en `avisos-prefs.js`
   (campanita y tabla de Ajustes), o no se puede apagar.
+
+- **La app de las tiendas usa las MISMAS funciones de la base que la web** (1677): `tienda_vender`, `tienda_comprar`,
+  `tienda_cambio`… Si cambia lo que piden o devuelven, se miran los dos: `js/tienda*.js` y `app-movil/src/tienda/`.
+- **Una venta sin red se guarda en el móvil y se manda al volver** (1677, `usarVender`), y la carta sale del stock que se ve al
+  momento. Las compras y los cambios esperan a tener red: crean líneas nuevas.
+- **El recibo (`/recibo?t=…`, 1677) lo ve quien tenga el enlace**: tienda, cartas, precio y cómo se pagó. Nunca el coste, ni lo que
+  se gana, ni nada de quien compra. No es una factura, y lo dice.
+- **La caja que se cierra (`tienda_cajas`, 1677) es una por día y solo de su tienda**: volver a contarla la corrige.

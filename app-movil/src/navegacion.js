@@ -60,7 +60,7 @@ export function usarParte(id) {
 }
 
 const ANCHO_PARTE = 76
-export function SeccionDePartes({ nombre, partes, inicial = 0, irA }) {
+export function SeccionDePartes({ nombre, partes, inicial = 0, irA, Arriba = Cabecera, sube = 12 }) {
   const t = usarTema()
   const s = useSafeAreaInsets()
   const a = usarAcento(nombre)
@@ -84,16 +84,17 @@ export function SeccionDePartes({ nombre, partes, inicial = 0, irA }) {
     <Seccion value={nombre}>
       <ContextoParte.Provider value={contexto}>
         <View style={{ flex: 1, backgroundColor: t.fondo, paddingTop: s.top }}>
-          <Cabecera titulo={partes[i].titulo || partes[i].texto} botones={partes[i].botones} />
+          <Arriba titulo={partes[i].titulo || partes[i].texto} botones={partes[i].botones} />
           <PagerView ref={pager} style={{ flex: 1 }} initialPage={inicial} offscreenPageLimit={1}
             onPageScroll={(e) => { pos.value = e.nativeEvent.position + e.nativeEvent.offset; const n = e.nativeEvent.position + (e.nativeEvent.offset > 0.02 ? 1 : 0); if (!vistas.has(n) && partes[n]) setVistas((v) => new Set([...v, n])) }}
             onPageSelected={(e) => { const n = e.nativeEvent.position; pos.value = Platform.OS === 'web' ? withSpring(n, { damping: 22, stiffness: 280 }) : pos.value; if (n !== i) { setI(n); vibrar(); fuera.value = withTiming(0) } setVistas((v) => (v.has(n) ? v : new Set([...v, n]))) }}>
             {partes.map((p, n) => <View key={p.id} style={{ flex: 1 }} collapsable={false}>{vistas.has(n) && <Guarda nombre={p.id}><p.Pantalla /></Guarda>}</View>)}
           </PagerView>
-          {partes.length > 1 && <Animated.View style={[{ position: 'absolute', bottom: 12, alignSelf: 'center', padding: 6, borderRadius: 32, flexDirection: 'row', backgroundColor: t.oscuro ? '#1c2a37' : '#ffffff', borderWidth: 1, borderColor: t.raya, boxShadow: '0 8px 24px rgba(0,0,0,.28)' }, burbuja]}>
+          {partes.length > 1 && <Animated.View style={[{ position: 'absolute', bottom: sube, alignSelf: 'center', padding: 6, borderRadius: 32, flexDirection: 'row', backgroundColor: t.oscuro ? '#1c2a37' : '#ffffff', borderWidth: 1, borderColor: t.raya, boxShadow: '0 8px 24px rgba(0,0,0,.28)' }, burbuja]}>
             <Animated.View style={[{ position: 'absolute', top: 6, left: 6, bottom: 6, width: cada, borderRadius: 26, backgroundColor: a.color }, pildora]} />
             {partes.map((p, n) => <Toque key={p.id} accessibilityRole="tab" accessibilityLabel={p.texto} accessibilityState={{ selected: i === n }} hunde={0.93} onPress={() => poner(n, true)} estilo={{ width: cada, height: 52, alignItems: 'center', justifyContent: 'center', gap: 3 }}>
               <Icono nombre={p.icono} tamano={21} color={i === n ? a.tinta : 'medio'} />
+              {p.usarN && <Punto usarN={p.usarN} />}
               <Texto tipo="nota" color={i === n ? a.tinta : 'medio'} maxFontSizeMultiplier={1.1} numberOfLines={1} estilo={{ fontFamily: 'Inter_600SemiBold' }}>{p.texto}</Texto>
             </Toque>)}
           </Animated.View>}
@@ -102,6 +103,8 @@ export function SeccionDePartes({ nombre, partes, inicial = 0, irA }) {
     </Seccion>
   )
 }
+// Cuántas cosas esperan en esa parte, encima de su icono.
+function Punto({ usarN }) { const n = usarN(); return n > 0 ? <View style={{ position: 'absolute', top: 2, right: 12, minWidth: 17, height: 17, paddingHorizontal: 4, borderRadius: 9, backgroundColor: '#e5484d', alignItems: 'center', justifyContent: 'center' }}><Texto tipo="nota" color="#fff" estilo={{ fontSize: 11, lineHeight: 14 }}>{n > 9 ? '9+' : n}</Texto></View> : null }
 export const BotonDeCabecera = ({ icono, nombre, onPress, punto, n }) => (
   <Toque accessibilityLabel={nombre} onPress={onPress} hunde={0.88} estilo={{ width: 42, height: 48, alignItems: 'center', justifyContent: 'center' }}>
     <Icono nombre={icono} tamano={23} />

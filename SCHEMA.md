@@ -55247,6 +55247,20 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1678 — La app de las tiendas
+
+- **Un modo por tipo de cuenta**: `App.js` monta `tienda/Secciones.js` o las secciones de siempre según `tipo` (`base/sesion.js`), con
+  `key` en el navegador para que al cambiar no quede nada de la otra. `enlaces.js` lleva `/tienda?ver=…` a su sitio (`modoTienda`).
+- **`base/cuentas.js`**: guarda la sesión de cada cuenta en el llavero y cambia con `setSession`. `salir` va con `scope: 'local'`: no
+  cierra las demás ni la web.
+- **`tienda/datos.js`**: las consultas, con las funciones de la base que ya usa la web. `usarVender` es una mutación con clave
+  (`['tienda', 'vender']`), así que react-query la guarda en disco: sin red queda en cola y se manda al volver, una vez.
+- **Mostrador**: Vender (del stock), Comprar (del catálogo, con el tanto por ciento que se paga) y Cambio (las dos cosas y la
+  diferencia). `medias` guarda lo que hay a medias en cada uno. El buscador va fuera de la lista: dentro perdía el foco con la primera
+  letra, al pasar de rejilla a filas.
+- **La burbuja de partes sube 34** en modo tienda (`navegacion.js`, `Arriba`): debajo está el botón redondo del mostrador.
+- **Fotos** de las cartas y el logo con `expo-image-manipulator` (dependencia nueva, solo de la app).
+
 ## Tanda 1677 — El recibo de una tienda, en la web, y el cierre de caja
 
 - **`tienda_cajas`**: el cierre de caja, una fila por tienda y día (`esperado`, `contado`). RLS: solo la suya, y solo una cuenta `tienda`.

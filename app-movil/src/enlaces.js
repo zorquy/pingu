@@ -4,12 +4,27 @@ import { WEB } from './base/arranque'
 import { RETOS } from '../../js/retos-xp.js'
 import { retaDeLaDireccion } from '../../js/reta-puro.js'
 
-export function pantallaDe(url) {
+// Lo dice la sesión: así no hay que llevarlo a cada enlace.
+let esTienda = false
+export const modoTienda = (v) => { esTienda = v }
+
+// `tienda`: con una cuenta de tienda, su panel de la web lleva a su sitio de la app, y lo que no es
+// suyo (el foro, las guías) se abre en el navegador, como en la web.
+const DE_TIENDA = { ofertas: ['Pedidos', 'ofertas'], stock: ['Stock', 'stock'], ventas: ['Panel', 'ventas'], datos: ['Tienda', 'datos'], escaparate: ['Tienda', 'escaparate'], torneos: ['Tienda', 'torneos'] }
+export function pantallaDe(url, tienda = esTienda) {
   let u
   try { u = new URL(url, WEB) } catch { return null }
   if (!/(^|\.)pokedoc\.es$/.test(u.hostname)) return null
   const p = decodeURIComponent(u.pathname).replace(/\.html$/, '').split('/').filter(Boolean)
   const q = u.searchParams
+  if (tienda) {
+    if (!p.length || p[0] === 'tienda' || p[0] === 'index') { const x = q.get('porponer') ? ['Stock', 'porponer'] : DE_TIENDA[q.get('ver')] || ['Panel', 'hoy']; return [x[0], { parte: { id: x[1], en: Date.now() } }] }
+    if (p[0] === 'mensajes') return ['Pedidos', { parte: { id: 'mensajes', en: Date.now() } }]
+    if (p[0] === 'torneo' && p[1]) return ['Torneo', { slug: p[1] }]
+    if (p[0] === 'avisos') return ['Avisos']
+  if (p[0] === 'cartas' && q.get('producto')) return ['Producto', { id: q.get('producto') }]
+    return null
+  }
   if (!p.length || p[0] === 'index') return ['Inicio']
   if ((p[0] === 'guia' || p[0] === 'noticias') && p[1]) return ['Guia', { slug: p[1] }]
   if (p[0] === 'tema' && (p[1] || q.get('id'))) return ['Tema', { id: p[1] || q.get('id') }]
@@ -33,7 +48,7 @@ export function pantallaDe(url) {
 }
 // Las cinco secciones viven dentro de la primera pantalla: se llega a ellas a través de esa. `pop` vuelve a la que ya hay en
 // vez de abrir otra encima (1675): encima de una carta, en el iPhone salía dentro de una hoja.
-export const destino = ([n, d]) => (['Inicio', 'Aprender', 'Colección', 'Comunidad', 'Jugar'].includes(n) ? ['Secciones', { screen: n, params: d }, { pop: true }] : [n, d])
+export const destino = ([n, d]) => (['Inicio', 'Aprender', 'Colección', 'Comunidad', 'Jugar', 'Panel', 'Stock', 'Pedidos', 'Tienda'].includes(n) && !(n === 'Tienda' && !d?.parte) ? ['Secciones', { screen: n, params: d }, { pop: true }] : [n, d])
 export function abrirEnlace(nav, url) {
   const p = pantallaDe(url)
   if (p) return nav.navigate(...destino(p))

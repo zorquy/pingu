@@ -1,4 +1,5 @@
 // Sacar cosas de la app: una foto de una pieza de la pantalla o un fichero, por la hoja del móvil.
+import { Share } from 'react-native'
 import * as Compartir from 'expo-sharing'
 import { File, Paths } from 'expo-file-system'
 import { captureRef } from 'react-native-view-shot'
@@ -21,3 +22,4 @@ export async function elegirFichero(tipos) {
   if (!f || r?.canceled) return null
   return { nombre: f.name, texto: await f.text() }
 }
+export const compartirTexto = (message) => Share.share({ message }).catch(() => {})

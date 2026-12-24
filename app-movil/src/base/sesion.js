@@ -6,6 +6,7 @@ import * as Crypto from 'expo-crypto'
 import * as WebBrowser from 'expo-web-browser'
 import { supabase } from './supabase'
 import { cliente } from './datos'
+import { olvidarCuenta, recordarCuenta, tipoDe } from './cuentas'
 import { celebrarNivel } from '../puentes/celebrar'
 import { nivelDeXp } from '../../../js/niveles.js'
 
@@ -14,15 +15,21 @@ export const usarSesion = () => useContext(Contexto)
 export const usarYo = () => useContext(Contexto).sesion?.user?.id || null
 
 export function Sesion({ children }) {
-  const [e, setE] = useState({ lista: false, sesion: null, perfil: null })
+  const [e, setE] = useState({ lista: false, sesion: null, perfil: null, tipo: null })
+  const de = useRef(null)
   useEffect(() => {
     let vive = true
     const poner = async (sesion) => {
       if (!vive) return
-      setE((a) => ({ lista: true, sesion, perfil: a.sesion?.user?.id === sesion?.user?.id ? a.perfil : null }))
+      // Otra cuenta: lo guardado de la anterior no es de esta.
+      if (sesion && de.current && de.current !== sesion.user.id) cliente.clear()
+      if (sesion) de.current = sesion.user.id
+      // Si es una tienda se sabe del disco: sin eso, al abrir salía un momento la app de una persona.
+      setE((a) => ({ lista: true, sesion, perfil: a.sesion?.user?.id === sesion?.user?.id ? a.perfil : null, tipo: sesion ? tipoDe(sesion.user.id) : null }))
       if (!sesion) return
+      recordarCuenta(sesion)
       const { data } = await supabase.from('user_profiles').select('*').eq('id', sesion.user.id).maybeSingle()
-      if (vive && data) setE((a) => ({ ...a, perfil: data }))
+      if (vive && data) { setE((a) => ({ ...a, perfil: data, tipo: data.tipo || 'persona' })); recordarCuenta(sesion, data) }
     }
     supabase.auth.getSession().then(({ data }) => poner(data.session)).catch(() => poner(null))
     const { data } = supabase.auth.onAuthStateChange((que, sesion) => { if (que === 'SIGNED_OUT') cliente.clear(); if (que !== 'INITIAL_SESSION') setTimeout(() => poner(sesion), 0) })
@@ -63,4 +70,5 @@ export async function entrarConApple() {
   return true
 }
 export const entrarConCorreo = async (email, password) => { const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password }); if (error) throw error }
-export const salir = () => supabase.auth.signOut()
+// Solo de este móvil: en los demás sigue abierta.
+export const salir = async () => { const { data } = await supabase.auth.getSession(); await olvidarCuenta(data.session?.user?.id); return supabase.auth.signOut({ scope: 'local' }) }

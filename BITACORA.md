@@ -4,6 +4,24 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-24 (915) — PINGU-Claude (1678 — La app de las tiendas)
+
+**Solo en la app (Android y iPhone)**; la web de las tiendas no cambia, ni en móvil ni en PC. Al entrar con una cuenta de tienda, la app es
+otra: Panel, Stock, Mostrador, Pedidos y Tienda. Con una cuenta normal no cambia nada.
+
+- **Mostrador**: vender, comprar o cambiar. Se busca escribiendo, o con la cámara, que es un botón al lado. Cobrar con rebaja, forma de
+  pago y recibo por QR. Sin cobertura, la venta se guarda y se manda al volver.
+- **Panel**: lo vendido hoy, lo que toca hacer, la caja (contar y cerrar) y las cifras.
+- **Stock**: con filtros, precio con la barra de Cardmarket, fotos, oferta, reservar, lotes y el catálogo por expansiones.
+- **Pedidos**: ofertas, quien pide fotos, reservas y mensajes. **Tienda**: escaparate, QR a pantalla completa, novedades, torneos y datos.
+- **Cambiar de cuenta** sin salir, también para quien no tiene tienda.
+- Del plan solo se dice hasta cuándo: ni precio ni botón de pagar.
+
+**Ficheros**: app-movil/src/tienda/ (nuevo), base/cuentas.js, base/sesion.js, App.js, enlaces.js, navegacion.js, Cuenta, Mensajes, compartir,
+normas/interfaz.md. En `pruebas`: herramientas/app-movil/webtienda.mjs y `test-tanda-1678.mjs`.
+
+**Pendiente**: que PINGU la pruebe con la tienda de pruebas antes de dársela a ninguna.
+
 ## 2026-12-24 (914) — PINGU-Claude (1677 — El recibo de una tienda, en la web, y el cierre de caja)
 
 **En la web, móvil y PC**: página nueva `/recibo`, lo que se lleva en su móvil quien compra en una tienda al escanear el QR del
