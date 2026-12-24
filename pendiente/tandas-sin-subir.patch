@@ -1,9 +1,9 @@
 From 759aca220a528a20931517a3a3980ec0d73120eb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 09:29:38 +0000
-Subject: [PATCH 1/9] =?UTF-8?q?1682:=20en=20la=20app:=20los=20avisos=20del?=
- =?UTF-8?q?=20m=C3=B3vil=20y=20tu=20ronda=20en=20la=20pantalla=20de=20bloq?=
- =?UTF-8?q?ueo?=
+Subject: [PATCH 01/10] =?UTF-8?q?1682:=20en=20la=20app:=20los=20avisos=20d?=
+ =?UTF-8?q?el=20m=C3=B3vil=20y=20tu=20ronda=20en=20la=20pantalla=20de=20bl?=
+ =?UTF-8?q?oqueo?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -851,8 +851,8 @@ index d7fac2bf..7e066cd3 100644
 From 8abfed2f88cc69c016c543504fcf0cb31c8719bb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 09:39:48 +0000
-Subject: [PATCH 2/9] =?UTF-8?q?1683:=20en=20la=20app:=20una=20hoja=20de=20?=
- =?UTF-8?q?=C3=A1lbum=20entera=20de=20una=20foto?=
+Subject: [PATCH 02/10] =?UTF-8?q?1683:=20en=20la=20app:=20una=20hoja=20de?=
+ =?UTF-8?q?=20=C3=A1lbum=20entera=20de=20una=20foto?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -1432,8 +1432,8 @@ index a6e6c4ab..cb466b84 100644
 From 571dbb7ef53ab59b7973ebe90e8fbe4a6039e782 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 09:43:18 +0000
-Subject: [PATCH 3/9] =?UTF-8?q?1684:=20en=20la=20app:=20de=20qu=C3=A9=20te?=
- =?UTF-8?q?=20avisa,=20dos=20pasos=20y=20comparar=20colecciones?=
+Subject: [PATCH 03/10] =?UTF-8?q?1684:=20en=20la=20app:=20de=20qu=C3=A9=20?=
+ =?UTF-8?q?te=20avisa,=20dos=20pasos=20y=20comparar=20colecciones?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -1794,9 +1794,9 @@ index 00000000..ce86971b
 From b13ea7ada3c3b17d4d98af9448b15015b06ce987 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 09:46:16 +0000
-Subject: [PATCH 4/9] =?UTF-8?q?1685:=20en=20la=20app:=20compartir=20una=20?=
- =?UTF-8?q?foto=20con=20PokeDoc=20y=20escanear=20desde=20los=20ajustes=20r?=
- =?UTF-8?q?=C3=A1pidos?=
+Subject: [PATCH 04/10] =?UTF-8?q?1685:=20en=20la=20app:=20compartir=20una?=
+ =?UTF-8?q?=20foto=20con=20PokeDoc=20y=20escanear=20desde=20los=20ajustes?=
+ =?UTF-8?q?=20r=C3=A1pidos?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -2183,8 +2183,8 @@ index 00000000..fbc8be32
 From 697d549d049c8e2ac0854bf7d65c33c6ea7d4d99 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 09:51:39 +0000
-Subject: [PATCH 5/9] 1686: en el iPhone: la ronda en la isla, widgets, Siri y
- el buscador
+Subject: [PATCH 05/10] 1686: en el iPhone: la ronda en la isla, widgets, Siri
+ y el buscador
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -3773,9 +3773,9 @@ index 7e066cd3..708c1405 100644
 From f160f52ea13317fc41349061a7e998e44eab087a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 10:23:06 +0000
-Subject: [PATCH 6/9] =?UTF-8?q?1687:=20la=20carta=20al=20lado,=20comparar?=
- =?UTF-8?q?=20colecciones,=20vender=20a=20dos=20lados=20y=20el=20m=C3=B3vi?=
- =?UTF-8?q?l=20como=20esc=C3=A1ner=20del=20ordenador?=
+Subject: [PATCH 06/10] =?UTF-8?q?1687:=20la=20carta=20al=20lado,=20compara?=
+ =?UTF-8?q?r=20colecciones,=20vender=20a=20dos=20lados=20y=20el=20m=C3=B3v?=
+ =?UTF-8?q?il=20como=20esc=C3=A1ner=20del=20ordenador?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -5056,7 +5056,7 @@ index d107861c..211f304b 100644
 From f2dd9708efa4c9f32a72c802be8f2aa3a92a1c87 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 10:35:14 +0000
-Subject: [PATCH 7/9] 1688: la app vuelve a arrancar
+Subject: [PATCH 07/10] 1688: la app vuelve a arrancar
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -5261,8 +5261,8 @@ index 708c1405..ebec2674 100644
 From a9e9ef91ba2019aa4e151d60324b142b6126d027 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 11:05:33 +0000
-Subject: [PATCH 8/9] =?UTF-8?q?1689:=20banderas=20en=20el=20mostrador=20y?=
- =?UTF-8?q?=20tipos=20de=20energ=C3=ADa=20sin=20repetir?=
+Subject: [PATCH 08/10] =?UTF-8?q?1689:=20banderas=20en=20el=20mostrador=20?=
+ =?UTF-8?q?y=20tipos=20de=20energ=C3=ADa=20sin=20repetir?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -5462,7 +5462,7 @@ index 0a80dfa6..133b8984 100644
 From 265b8066350ee1a7a67bf3d698cdeafba9f8fdf6 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 15:58:58 +0000
-Subject: [PATCH 9/9] 1690: tocar un aviso en la app lleva a lo que dice
+Subject: [PATCH 09/10] 1690: tocar un aviso en la app lleva a lo que dice
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
@@ -6037,6 +6037,412 @@ index ebec2674..098a8a6a 100644
 +- **Un aviso se abre siempre con `abrirAviso`** (1690, `datos/abrir-aviso.js`), y lleva a LO QUE DICE, no a su sección: el trato, el cruce con
 +  esa persona, el mensaje del foro. Al crear un tipo de aviso con un enlace nuevo, se añade a `pantallaDe` y se pasa `test-tanda-1690.mjs`,
 +  que compara con los enlaces que escribe la base.
+-- 
+2.43.0
+
+
+From 61a1e5174007ae32ff4a26b8bed7764d84013ace Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 20:20:54 +0000
+Subject: [PATCH 10/10] 1691: el estado de cada carta, en los cambios
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                          | 14 ++++++++++++++
+ SCHEMA.md                            |  6 ++++++
+ app-movil/src/pantallas/Cambios.js   |  3 ++-
+ app-movil/src/pantallas/Carta.js     |  3 ++-
+ app-movil/src/pantallas/Coleccion.js |  2 +-
+ app-movil/src/pantallas/EnPersona.js |  3 ++-
+ app-movil/src/pantallas/Persona.js   |  5 +++--
+ app-movil/src/pantallas/Trato.js     | 10 ++++++----
+ app-movil/src/piezas/Senas.js        | 19 +++++++++++++++++++
+ app-movil/src/tienda/piezas.js       |  4 ++--
+ css/cambio-propuesta.css             | 14 +++++++++++++-
+ css/cardmarket.css                   |  2 ++
+ js/cambio-propuesta.js               | 16 ++++++++++------
+ normas/interfaz.md                   |  2 ++
+ novedades.json                       |  7 +++++++
+ 15 files changed, 91 insertions(+), 19 deletions(-)
+ create mode 100644 app-movil/src/piezas/Senas.js
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 1d012423..c5349405 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,20 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-24 (928) — PINGU-Claude (1691 — El estado de cada carta, en los cambios)
++
++**En la web** (ordenador y móvil) **y en las apps** (con el próximo APK). Lo avisó un tendero: dos copias de la misma carta, una Good y otra Excellent, se veían iguales en un cambio.
++
++- **Cada copia lleva sus señas**: bandera, estado (o PSA…) y versión.
++- **En la web**: ya puestas en la mesa, en el precio, en el repaso, en la propuesta que te llega y en Detalles. Antes solo salían al elegir la carta.
++- **En la app** no salía el estado en ningún sitio del cambio: ahora en la mesa, en la tira de abajo, al elegir, al tocar una, en el trato, en Cruces, en «Cambiar aquí mismo» y en lo que da cada persona. Dos copias distintas de alguien ya no se juntan en una.
++- La versión, en la app, con su icono y no con letras (tiendas también).
++- El icono de la versión se pintaba encima del botón de abajo de la hoja.
++
++El precio que sale es el de Cardmarket, el mismo para todos los estados; se cambia tocando la carta.
++
++**Ficheros**: `js/cambio-propuesta.js`, `css/cambio-propuesta.css`, `css/cardmarket.css`, app-movil: `piezas/Senas.js` (nuevo), `pantallas/{Trato,Cambios,EnPersona,Persona,Carta,Coleccion}.js`, `tienda/piezas.js`; `normas/interfaz.md`. En `pruebas`: `test-tanda-1691-pantalla.mjs`.
++
+ ## 2026-12-24 (927) — PINGU-Claude (1690 — Tocar un aviso en la app lleva a lo que dice)
+ 
+ **Solo en las apps** (Android e iPhone, con el próximo APK). En la web los avisos ya abrían su sitio.
+diff --git a/SCHEMA.md b/SCHEMA.md
+index c5be3ef5..2840a064 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55247,6 +55247,12 @@ jugadores con la migración 1438 en el PostgreSQL local.
+ - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
+   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
+ 
++## Tanda 1691 — El estado de cada carta, en los cambios
++
++Una copia de alguien nunca se enseña solo con su foto: dos copias de la misma carta son iguales en ella. En la web, `senasHtml` (1599) debajo de la miniatura; donde van varias muy juntas, `conSenas` (la miniatura y sus señas sin bandera). En la app, `<Senas x={copia} />` (`piezas/Senas.js`), y sobre una carta muy pequeña, solo `<Chapa>`. Una carta que se PIDE (`pedida` sin `linea`) no tiene copia todavía: va sin estado.
++
++`.mc-chapa-variante.en-linea` llevaba el `z-index: 2` de cuando flota sobre la foto; dentro de una fila flexible cuenta aunque sea `static`, y se pintaba encima del pie fijo de la hoja.
++
+ ## Tanda 1690 — Tocar un aviso en la app lleva a lo que dice
+ 
+ `pantallaDe(url)` (`app-movil/src/enlaces.js`) traduce una dirección de la web a una pantalla de la app; `pantallaDeAviso(aviso)` la usa y añade lo que solo se sabe por el aviso. `null` quiere decir «no hay pantalla»: con enlace se abre la web (el panel del equipo, el alta de una tienda, las correcciones de una guía); sin enlace, `AvisoEntero`.
+diff --git a/app-movil/src/pantallas/Cambios.js b/app-movil/src/pantallas/Cambios.js
+index 63de287b..e8d9a6a2 100644
+--- a/app-movil/src/pantallas/Cambios.js
++++ b/app-movil/src/pantallas/Cambios.js
+@@ -15,6 +15,7 @@ import { Toque } from '../piezas/Toque'
+ import { Icono } from '../piezas/Icono'
+ import { Carta } from '../piezas/Carta'
+ import { Bandera } from '../piezas/Bandera'
++import { Chapa } from '../piezas/dinero'
+ import { PestanasArriba } from '../piezas/PestanasArriba'
+ import { Desplegable, FilaDeFiltros } from '../piezas/Desplegable'
+ import { Avatar, Boton, Fallo, Siluetas, Vacio, nombreDe } from '../piezas/base'
+@@ -103,7 +104,7 @@ function Doy({ doy }) {
+ const DE_TIPO = { cambio: ['Cambio', '#9d7bf5', 'arrowLeftRight'], compra: ['Te vende', '#34b67f', 'arrowDown'], venta: ['Te compra', '#e4b44a', 'coins'] }
+ function Bandeja({ titulo, L, color, ancho }) {
+   const t = usarTema(); const c = Math.floor((ancho - 24) / 2.5)
+-  return <View style={{ width: ancho, padding: 10, borderRadius: 18, gap: 8, backgroundColor: t.cajaAlta }}><Texto tipo="nota" color={color} estilo={{ fontFamily: 'Inter_700Bold' }}>{titulo}</Texto><View style={{ height: c / 0.716, flexDirection: 'row' }}>{L.length ? L.slice(0, 3).map((x, i) => <Carta key={i} carta={x.carta} ancho={c} estilo={{ position: 'absolute', left: i * ((ancho - 20 - c) / Math.max(1, Math.min(3, L.length) - 1 || 1)), boxShadow: '0 4px 10px rgba(0,0,0,.35)' }} />) : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icono nombre="banknote" tamano={34} color="tenue" /></View>}</View><Texto tipo="chico" color="medio">{L.length ? `${L.length} ${L.length === 1 ? 'carta' : 'cartas'} · ${euros(L.reduce((a, x) => a + x.precio, 0))}` : 'Dinero'}</Texto></View>
++  return <View style={{ width: ancho, padding: 10, borderRadius: 18, gap: 8, backgroundColor: t.cajaAlta }}><Texto tipo="nota" color={color} estilo={{ fontFamily: 'Inter_700Bold' }}>{titulo}</Texto><View style={{ height: c / 0.716, flexDirection: 'row' }}>{L.length ? L.slice(0, 3).map((x, i) => <View key={i} style={{ position: 'absolute', left: i * ((ancho - 20 - c) / Math.max(1, Math.min(3, L.length) - 1 || 1)) }}><Carta carta={x.carta} ancho={c} estilo={{ boxShadow: '0 4px 10px rgba(0,0,0,.35)' }} />{!(x.pedida && !x.linea) && <View style={{ position: 'absolute', left: 3, bottom: 3 }}><Chapa estado={x.estado} gradeo={x.gradeo} /></View>}</View>) : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Icono nombre="banknote" tamano={34} color="tenue" /></View>}</View><Texto tipo="chico" color="medio">{L.length ? `${L.length} ${L.length === 1 ? 'carta' : 'cartas'} · ${euros(L.reduce((a, x) => a + x.precio, 0))}` : 'Dinero'}</Texto></View>
+ }
+ function Cruces({ vivos, pide }) {
+   const de = pide?.de
+diff --git a/app-movil/src/pantallas/Carta.js b/app-movil/src/pantallas/Carta.js
+index ccd94f7d..3a90e034 100644
+--- a/app-movil/src/pantallas/Carta.js
++++ b/app-movil/src/pantallas/Carta.js
+@@ -20,6 +20,7 @@ import { DeLaCarta, EnTiendas, LoQueHace, PreciosPorIdioma, enCardmarket } from
+ import { Chapa, E } from '../piezas/dinero'
+ import { Image } from 'expo-image'
+ import { Texto } from '../piezas/Texto'
++import { Senas } from '../piezas/Senas'
+ import { Toque, vibrar } from '../piezas/Toque'
+ import { Icono } from '../piezas/Icono'
+ import { Carta as Foto, PROPORCION } from '../piezas/Carta'
+@@ -205,7 +206,7 @@ function Contenido({ carta, market }) {
+ }
+ function QuienDa({ f }) {
+   const nav = useNavegar()
+-  return <Fila izquierda={<Avatar perfil={{ ...f, id: f.user_id }} tamano={44} />} titulo={nombreDe(f)} debajo={<View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}><Bandera idioma={f.idioma} ancho={20} /><Chapa estado={f.estado} gradeo={f.gradeo} />{!!f.variante && f.variante !== 'normal' && <Texto tipo="nota" color="medio">{nombreDeVariante(f.variante)}</Texto>}</View>} onPress={() => nav.navigate('Persona', { username: f.username, id: f.user_id })} />
++  return <Fila izquierda={<Avatar perfil={{ ...f, id: f.user_id }} tamano={44} />} titulo={nombreDe(f)} debajo={<Senas x={f} />} onPress={() => nav.navigate('Persona', { username: f.username, id: f.user_id })} />
+ }
+ import { useNavigation as useNavegar } from '@react-navigation/native'
+ function SiLaQuiero({ carta }) { const { data } = usarDeseos(); const deseo = (data || []).find((d) => d.card_id === carta.id); return deseo ? <ComoLaQuiero carta={carta} deseo={deseo} /> : null }
+diff --git a/app-movil/src/pantallas/Coleccion.js b/app-movil/src/pantallas/Coleccion.js
+index c748a71d..5ae4124f 100644
+--- a/app-movil/src/pantallas/Coleccion.js
++++ b/app-movil/src/pantallas/Coleccion.js
+@@ -125,7 +125,7 @@ export const CartaConPrecio = memo(function CartaConPrecio({ carta, precio, anch
+       <Carta carta={carta} ancho={ancho} apagada={apagada} />
+       {n > 0 && <View style={{ position: 'absolute', top: 6, right: 6, minWidth: 26, height: 26, paddingHorizontal: 7, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: '#0b8a60' }}>{n > 1 ? <Texto tipo="nota" color="#fff" estilo={{ fontFamily: 'Inter_700Bold' }}>{n}</Texto> : <Icono nombre="check" tamano={15} color="#fff" />}</View>}
+       {precio > 0 && <Texto tipo="fuerte">{euros(precio)}</Texto>}
+-      {debajo && <Texto tipo="nota" color="medio" numberOfLines={1}>{debajo}</Texto>}
++      {typeof debajo === 'string' ? <Texto tipo="nota" color="medio" numberOfLines={1}>{debajo}</Texto> : debajo}
+     </Toque>
+   )
+ })
+diff --git a/app-movil/src/pantallas/EnPersona.js b/app-movil/src/pantallas/EnPersona.js
+index 86636541..c149dcb2 100644
+--- a/app-movil/src/pantallas/EnPersona.js
++++ b/app-movil/src/pantallas/EnPersona.js
+@@ -12,6 +12,7 @@ import { supabase } from '../base/supabase'
+ import { lanzar } from '../base/datos'
+ import { avisar } from '../base/avisar'
+ import { Texto } from '../piezas/Texto'
++import { Senas } from '../piezas/Senas'
+ import { vibrar } from '../piezas/Toque'
+ import { Icono } from '../piezas/Icono'
+ import { PestanasArriba } from '../piezas/PestanasArriba'
+@@ -56,7 +57,7 @@ function Cruce({ username, navigation, otraVez }) {
+   const P = q.data.P, da = q.data.suyas.filter((x) => x.pega), doy = q.data.mias.filter((x) => x.pega)
+   const suma = (L) => L.reduce((s, x) => s + (precioRealDe(P, x.carta, x.idioma) || 0), 0)
+   const n = da.length + doy.length
+-  const bandeja = (titulo, L, color) => L.length > 0 && <Animated.View entering={FadeInDown.springify().damping(18)} style={{ marginHorizontal: M, padding: 14, gap: 12, borderRadius: 26, backgroundColor: t.caja }}><View style={{ flexDirection: 'row' }}><Texto tipo="titulo" color={color} estilo={{ flex: 1 }}>{titulo}</Texto><Texto tipo="titulo">{euros(suma(L))}</Texto></View><Vecinas L={L.map((x) => x.carta)}><View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 10, rowGap: 12 }}>{L.slice(0, 12).map((x) => <CartaConPrecio key={x.id} carta={x.carta} ancho={w} precio={precioRealDe(P, x.carta, x.idioma)} />)}</View></Vecinas></Animated.View>
++  const bandeja = (titulo, L, color) => L.length > 0 && <Animated.View entering={FadeInDown.springify().damping(18)} style={{ marginHorizontal: M, padding: 14, gap: 12, borderRadius: 26, backgroundColor: t.caja }}><View style={{ flexDirection: 'row' }}><Texto tipo="titulo" color={color} estilo={{ flex: 1 }}>{titulo}</Texto><Texto tipo="titulo">{euros(suma(L))}</Texto></View><Vecinas L={L.map((x) => x.carta)}><View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 10, rowGap: 12 }}>{L.slice(0, 12).map((x) => <CartaConPrecio key={x.id} carta={x.carta} ancho={w} precio={precioRealDe(P, x.carta, x.idioma)} debajo={<Senas x={x} />} />)}</View></Vecinas></Animated.View>
+   return <Seccion value="Colección"><View style={{ flex: 1 }}><ScrollView contentContainerStyle={{ gap: 14, paddingBottom: 120 }}>
+     <View style={{ alignItems: 'center', gap: 12, paddingVertical: 8 }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}><Avatar perfil={perfil} tamano={66} /><Icono nombre="arrowLeftRight" tamano={28} color="#e4b44a" /><Avatar perfil={o} tamano={66} /></View><Texto tipo="grande" centro estilo={{ paddingHorizontal: M }}>{n ? `${nombreDe(o)} y tú os cruzáis en ${n}` : `Con ${nombreDe(o)}, ningún cruce`}</Texto></View>
+     {bandeja('Te da', da, t.oscuro ? '#34d399' : '#0b8a60')}{bandeja('Le das', doy, t.oscuro ? '#f0a940' : '#9a6206')}
+diff --git a/app-movil/src/pantallas/Persona.js b/app-movil/src/pantallas/Persona.js
+index 734ed5a3..d85582d7 100644
+--- a/app-movil/src/pantallas/Persona.js
++++ b/app-movil/src/pantallas/Persona.js
+@@ -18,6 +18,7 @@ import { Texto } from '../piezas/Texto'
+ import { Toque, vibrar } from '../piezas/Toque'
+ import { Icono } from '../piezas/Icono'
+ import { Bandera } from '../piezas/Bandera'
++import { Senas } from '../piezas/Senas'
+ import { Hoja } from '../piezas/Hoja'
+ import { ColgarPost } from '../piezas/ColgarPost'
+ import { AvisoDeBloqueo, MasDePersona } from '../piezas/MasDePersona'
+@@ -129,11 +130,11 @@ function DeJugar({ id, p }) {
+ function DeCambios({ id, todo, abrir }) {
+   const { width } = useWindowDimensions(); const w = anchoDe(width, 3)
+   const [que, setQue] = useState('da')
+-  const q = useQuery({ queryKey: ['cambios-de', id], queryFn: async () => { const [d, b] = await Promise.all([supabase.rpc('intercambios_de_persona', { p_user: id, p_limite: 500 }), supabase.from('user_wants').select('card_id, idioma').eq('user_id', id).order('created_at', { ascending: false }).limit(300)]); const da = [...new Map((d.data || []).map((x) => [`${x.card_id}|${x.market || 'WEST'}|${x.idioma}`, { ...x, market: x.market || 'WEST' }])).values()], busca = (b.data || []).map((x) => ({ ...x, market: 'WEST' })); const F = [...da, ...busca]; const [C, P] = await Promise.all([F.length ? cartasPorClaves(F) : new Map(), F.length ? preciosGuardados(F.map((x) => x.card_id)) : new Map()]); return { da, busca, C, P } } })
++  const q = useQuery({ queryKey: ['cambios-de', id], queryFn: async () => { const [d, b] = await Promise.all([supabase.rpc('intercambios_de_persona', { p_user: id, p_limite: 500 }), supabase.from('user_wants').select('card_id, idioma').eq('user_id', id).order('created_at', { ascending: false }).limit(300)]); const da = [...new Map((d.data || []).map((x) => [`${x.card_id}|${x.market || 'WEST'}|${x.idioma}|${x.estado}|${x.gradeo}|${x.variante}`, { ...x, market: x.market || 'WEST' }])).values()], busca = (b.data || []).map((x) => ({ ...x, market: 'WEST' })); const F = [...da, ...busca]; const [C, P] = await Promise.all([F.length ? cartasPorClaves(F) : new Map(), F.length ? preciosGuardados(F.map((x) => x.card_id)) : new Map()]); return { da, busca, C, P } } })
+   const L = q.data?.[que] || []
+   const de = (x) => q.data.C.get(claveDeCarta(x.card_id, x.market)) || q.data.C.get(claveDeCarta(x.card_id, 'JP'))
+   return <View style={{ gap: 12 }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: M }}><Texto tipo="titulo" estilo={{ flex: 1 }}>Cambia</Texto><Ficha texto="Da" icono="gift" n={q.data?.da.length} puesta={que === 'da'} onPress={() => setQue('da')} /><Ficha texto="Busca" icono="heart" n={q.data?.busca.length} puesta={que === 'busca'} onPress={() => setQue('busca')} /></View>
+-    {q.isPending ? <Siluetas n={2} alto={140} /> : !L.length ? <Vacio icono="cards" titulo={que === 'da' ? 'No da ninguna ahora' : 'No busca ninguna ahora'} /> : <Vecinas L={L.map(de).filter(Boolean)}><View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 10, rowGap: 14, paddingHorizontal: M }}>{L.slice(0, todo ? 90 : 6).map((x, i) => { const c = de(x); return c && <View key={i}><CartaConPrecio carta={c} ancho={w} precio={precioRealDe(q.data.P, c, x.idioma)} />{x.idioma && <View style={{ position: 'absolute', left: 6, top: 6 }}><Bandera idioma={x.idioma} ancho={24} /></View>}</View> })}</View></Vecinas>}
++    {q.isPending ? <Siluetas n={2} alto={140} /> : !L.length ? <Vacio icono="cards" titulo={que === 'da' ? 'No da ninguna ahora' : 'No busca ninguna ahora'} /> : <Vecinas L={L.map(de).filter(Boolean)}><View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 10, rowGap: 14, paddingHorizontal: M }}>{L.slice(0, todo ? 90 : 6).map((x, i) => { const c = de(x); return c && <View key={i}><CartaConPrecio carta={c} ancho={w} precio={precioRealDe(q.data.P, c, x.idioma)} debajo={que === 'da' ? <Senas x={x} /> : null} />{que !== 'da' && x.idioma && <View style={{ position: 'absolute', left: 6, top: 6 }}><Bandera idioma={x.idioma} ancho={24} /></View>}</View> })}</View></Vecinas>}
+     {!todo && L.length > 6 && <Boton suave texto={`Ver las ${L.length}`} onPress={abrir} estilo={{ marginHorizontal: M }} />}</View>
+ }
+ function Escribe({ id, que, p }) {
+diff --git a/app-movil/src/pantallas/Trato.js b/app-movil/src/pantallas/Trato.js
+index 6b5f6ba7..cfd6462b 100644
+--- a/app-movil/src/pantallas/Trato.js
++++ b/app-movil/src/pantallas/Trato.js
+@@ -21,6 +21,8 @@ import { Toque, vibrar } from '../piezas/Toque'
+ import { Icono } from '../piezas/Icono'
+ import { Carta } from '../piezas/Carta'
+ import { Bandera } from '../piezas/Bandera'
++import { Chapa } from '../piezas/dinero'
++import { Senas } from '../piezas/Senas'
+ import { Hoja } from '../piezas/Hoja'
+ import { Avatar, Boton, Fallo, Ficha, Siluetas, Vacio, nombreDe } from '../piezas/base'
+ import { anchoDe, num } from '../piezas/bloques'
+@@ -106,12 +108,12 @@ export function Bandeja({ titulo, L, suma, color, alPoner, alTocar, quien, zona,
+     <View ref={zona} collapsable={false} style={{ borderRadius: 24, paddingTop: 14, paddingBottom: mano?.length ? 10 : 0, gap: 12, borderWidth: 2, borderColor: aqui && dentro ? color : 'transparent', backgroundColor: aqui && dentro ? `${color}1f` : 'transparent' }}>
+       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9, paddingHorizontal: 14 }}>{quien && <Avatar perfil={quien} tamano={26} />}<Texto tipo="titulo" color={t.oscuro ? color : 'texto'} estilo={{ flex: 1 }}>{titulo}</Texto><Texto tipo="titulo">{L.length || (aqui && dentro) ? euros(suma) : ''}</Texto></View>
+       <Deslizable contentContainerStyle={{ gap: 10, paddingHorizontal: 14, minHeight: 146 }}>
+-        {L.map((x) => <Animated.View key={x.key || x.id} entering={FadeIn.springify()} exiting={FadeOut} layout={LinearTransition.springify().damping(18)} style={{ opacity: lleva?.key === x.key && x.key ? 0.25 : 1 }}><Arrastrable x={x} arrastre={arrastre}><Toque disabled={!alTocar} onPress={() => alTocar(x.key)} accessibilityLabel={nombreDeCarta(x.carta || {})} estilo={{ gap: 6 }}><Carta carta={x.carta} ancho={86} />{x.cantidad > 1 && <Cuantas n={x.cantidad} />}<View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><Bandera idioma={x.idioma} ancho={18} /><Texto tipo="nota" color="medio">{x.precio != null ? euros(x.precio) : 'Sin precio'}</Texto></View></Toque></Arrastrable></Animated.View>)}
++        {L.map((x) => <Animated.View key={x.key || x.id} entering={FadeIn.springify()} exiting={FadeOut} layout={LinearTransition.springify().damping(18)} style={{ opacity: lleva?.key === x.key && x.key ? 0.25 : 1 }}><Arrastrable x={x} arrastre={arrastre}><Toque disabled={!alTocar} onPress={() => alTocar(x.key)} accessibilityLabel={nombreDeCarta(x.carta || {})} estilo={{ gap: 6 }}><Carta carta={x.carta} ancho={86} />{x.cantidad > 1 && <Cuantas n={x.cantidad} />}{x.pedida && !x.linea ? <Bandera idioma={x.idioma} ancho={18} /> : <Senas x={x} estilo={{ width: 86 }} />}<Texto tipo="nota" color="medio">{x.precio != null ? euros(x.precio) : 'Sin precio'}</Texto></Toque></Arrastrable></Animated.View>)}
+         {alPoner && <Toque vibra="toque" onPress={alPoner} accessibilityLabel={`Poner en ${titulo}`} estilo={{ width: 86, height: 120, borderRadius: 10, borderWidth: 2, borderStyle: 'dashed', borderColor: aqui ? color : t.tenue, alignItems: 'center', justifyContent: 'center' }}><Icono nombre={aqui && !dentro ? 'abrir' : 'plus'} tamano={30} color={aqui ? color : 'medio'} /></Toque>}
+       </Deslizable>
+     </View>
+     {mano?.length > 0 && <Deslizable contentContainerStyle={{ gap: 8, paddingHorizontal: 14 }}>
+-      {mano.map((x) => <Animated.View key={x.key} entering={FadeIn.duration(180)} exiting={FadeOut.duration(120)} layout={LinearTransition.springify().damping(20)} style={{ opacity: lleva?.key === x.key ? 0.25 : 1 }}><Arrastrable x={x} arrastre={arrastre}><Toque hunde={0.92} onPress={() => poner(x)} accessibilityLabel={`Poner ${nombreDeCarta(x.carta)}`} accessibilityHint="Mantén para arrastrarla"><Carta carta={x.carta} ancho={54} /></Toque></Arrastrable></Animated.View>)}
++      {mano.map((x) => <Animated.View key={x.key} entering={FadeIn.duration(180)} exiting={FadeOut.duration(120)} layout={LinearTransition.springify().damping(20)} style={{ opacity: lleva?.key === x.key ? 0.25 : 1 }}><Arrastrable x={x} arrastre={arrastre}><Toque hunde={0.92} onPress={() => poner(x)} accessibilityLabel={`Poner ${nombreDeCarta(x.carta)}`} accessibilityHint="Mantén para arrastrarla"><Carta carta={x.carta} ancho={54} />{(x.estado || x.gradeo) && <View style={{ position: 'absolute', left: 3, bottom: 3 }}><Chapa estado={x.estado} gradeo={x.gradeo} /></View>}</Toque></Arrastrable></Animated.View>)}
+     </Deslizable>}
+   </View>
+ }
+@@ -140,7 +142,7 @@ function Elegir({ abierta, cerrar, datos, otro, ya, precio, P, poner, pedir, qui
+   return <Hoja abierta={Boolean(abierta)} alCerrar={cerrar} titulo={mia ? 'Qué das' : `Qué te da ${nombreDe(otro)}`} pie={<Boton texto="Listo" onPress={cerrar} />}>
+     <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: M, paddingBottom: 12 }}><Ficha texto={mia ? 'Lo que das' : 'Lo que da'} n={(mia ? datos.mias : datos.suyas).length} puesta={!mas} onPress={() => { setMas(false); setB('') }} /><Ficha texto={mia ? 'Toda tu colección' : 'Pedirle otra'} puesta={mas} onPress={() => { setMas(true); setB('') }} /></View>
+     <CampoDeBuscar valor={b} alCambiar={setB} pista={!mia && mas ? 'Busca la carta que quieres' : 'Busca por su nombre'} />
+-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 10, rowGap: 14, padding: M, minHeight: 260 }}>{L.slice(0, 90).map((l) => { const si = puestas.has(l.id); const p = l.pedida || mas ? l.v : precio(l); return <Toque key={l.id} vibra="toque" accessibilityLabel={nombreDeCarta(l.carta)} accessibilityState={{ selected: si }} onPress={() => (si ? quitar(l.id) : l.pedida ? pedir({ carta: l.carta, precio: p ? Math.round(p * 100) / 100 : null }) : poner(l, mia))} estilo={{ gap: 5 }}><View style={{ borderRadius: 9, borderWidth: 3, borderColor: si ? t.bien : 'transparent', margin: -3 }}><Carta carta={l.carta} ancho={w} /></View>{si && <View style={{ position: 'absolute', right: 6, top: 6, width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: '#0b8a60' }}><Icono nombre="check" tamano={18} color="#fff" /></View>}{l.pega && !si && <View style={{ position: 'absolute', left: 6, top: 6, width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: '#e5484d' }}><Icono nombre="heart" tamano={15} color="#fff" /></View>}<View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>{!l.pedida && <Bandera idioma={l.idioma} ancho={18} />}<Texto tipo="nota" color="medio">{p ? euros(p) : ''}</Texto></View></Toque> })}
++    <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 10, rowGap: 14, padding: M, minHeight: 260 }}>{L.slice(0, 90).map((l) => { const si = puestas.has(l.id); const p = l.pedida || mas ? l.v : precio(l); return <Toque key={l.id} vibra="toque" accessibilityLabel={nombreDeCarta(l.carta)} accessibilityState={{ selected: si }} onPress={() => (si ? quitar(l.id) : l.pedida ? pedir({ carta: l.carta, precio: p ? Math.round(p * 100) / 100 : null }) : poner(l, mia))} estilo={{ gap: 5 }}><View style={{ borderRadius: 9, borderWidth: 3, borderColor: si ? t.bien : 'transparent', margin: -3 }}><Carta carta={l.carta} ancho={w} /></View>{si && <View style={{ position: 'absolute', right: 6, top: 6, width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: '#0b8a60' }}><Icono nombre="check" tamano={18} color="#fff" /></View>}{l.pega && !si && <View style={{ position: 'absolute', left: 6, top: 6, width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: '#e5484d' }}><Icono nombre="heart" tamano={15} color="#fff" /></View>}{!l.pedida && <Senas x={l} estilo={{ width: w }} />}<View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><Texto tipo="nota" color="medio">{p ? euros(p) : ''}</Texto></View></Toque> })}
+       {!L.length && <View style={{ flex: 1 }}>{(todas.isFetching && mia) || (busca.isFetching && b.trim().length > 1) ? <Siluetas n={2} alto={120} /> : <Vacio icono={mia ? 'gift' : 'search'} titulo={!mia && mas ? (b.trim().length > 1 ? 'Ninguna así' : '¿Cuál le pides?') : mia ? 'No has marcado ninguna para dar' : 'Ahora no da ninguna'} texto={mia && !mas ? 'Elige de toda tu colección.' : !mia && !mas ? 'Pídele la que quieras.' : ''} />}</View>}</View>
+   </Hoja>
+ }
+@@ -148,7 +150,7 @@ function Tocada({ x, cerrar, cambiar, quitar }) {
+   const [u, setU] = useState(x); const campo = usarCampo(); const t = usarTema(); const [p, setP] = useState('')
+   useEffect(() => { if (x) { setU(x); setP(x.precio == null ? '' : String(x.precio).replace('.', ',')) } }, [x?.key])
+   const v = x || u
+-  return <Hoja abierta={Boolean(x)} alCerrar={cerrar} titulo={v ? nombreDeCarta(v.carta || {}) : ' '} pie={<View style={{ flexDirection: 'row', gap: 10 }}><Boton suave texto="Quitar" icono="trash" onPress={quitar} estilo={{ flex: 1 }} /><Boton texto="Listo" onPress={cerrar} estilo={{ flex: 1 }} /></View>}>{v && <View style={{ flexDirection: 'row', gap: 16, paddingHorizontal: M }}><Carta carta={v.carta} ancho={126} /><View style={{ flex: 1, gap: 12 }}><View style={{ gap: 6 }}><Texto tipo="chico" color="medio">Vale</Texto><TextInput value={p} onChangeText={(z) => { setP(z); cambiar({ precio: z.trim() ? eur(z) : null }) }} keyboardType="decimal-pad" placeholder="Sin precio" placeholderTextColor={t.tenue} accessibilityLabel="Lo que vale" style={[campo, { fontFamily: LETRA.titulo, fontSize: 20 }]} /></View>{v.max > 1 && <View style={{ gap: 6 }}><Texto tipo="chico" color="medio">Cuántas</Texto><View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Redondito icono="minus" onPress={() => cambiar({ cantidad: Math.max(1, v.cantidad - 1) })} /><Texto tipo="grande" estilo={{ minWidth: 40, textAlign: 'center' }}>{x?.cantidad || 1}</Texto><Redondito icono="plus" onPress={() => cambiar({ cantidad: Math.min(v.max, v.cantidad + 1) })} /></View></View>}</View></View>}</Hoja>
++  return <Hoja abierta={Boolean(x)} alCerrar={cerrar} titulo={v ? nombreDeCarta(v.carta || {}) : ' '} pie={<View style={{ flexDirection: 'row', gap: 10 }}><Boton suave texto="Quitar" icono="trash" onPress={quitar} estilo={{ flex: 1 }} /><Boton texto="Listo" onPress={cerrar} estilo={{ flex: 1 }} /></View>}>{v && <View style={{ flexDirection: 'row', gap: 16, paddingHorizontal: M }}><Carta carta={v.carta} ancho={126} /><View style={{ flex: 1, gap: 12 }}>{!v.pedida && <Senas x={v} />}<View style={{ gap: 6 }}><Texto tipo="chico" color="medio">Vale</Texto><TextInput value={p} onChangeText={(z) => { setP(z); cambiar({ precio: z.trim() ? eur(z) : null }) }} keyboardType="decimal-pad" placeholder="Sin precio" placeholderTextColor={t.tenue} accessibilityLabel="Lo que vale" style={[campo, { fontFamily: LETRA.titulo, fontSize: 20 }]} /></View>{v.max > 1 && <View style={{ gap: 6 }}><Texto tipo="chico" color="medio">Cuántas</Texto><View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Redondito icono="minus" onPress={() => cambiar({ cantidad: Math.max(1, v.cantidad - 1) })} /><Texto tipo="grande" estilo={{ minWidth: 40, textAlign: 'center' }}>{x?.cantidad || 1}</Texto><Redondito icono="plus" onPress={() => cambiar({ cantidad: Math.min(v.max, v.cantidad + 1) })} /></View></View>}</View></View>}</Hoja>
+ }
+ const Redondito = ({ icono, onPress }) => { const t = usarTema(); return <Toque vibra="toque" accessibilityLabel={icono === 'plus' ? 'Una más' : 'Una menos'} onPress={onPress} estilo={{ width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: t.caja }}><Icono nombre={icono} tamano={20} /></Toque> }
+ const Opcion = ({ icono, titulo, debajo, puesta, onPress, ancho }) => { const t = usarTema(); const a = usarAcento('Colección'); return <Toque vibra="toque" onPress={onPress} accessibilityState={{ selected: puesta }} estilo={{ width: ancho, minHeight: 96, borderRadius: 22, padding: 14, justifyContent: 'space-between', gap: 10, borderWidth: 2, borderColor: puesta ? a.color : 'transparent', backgroundColor: puesta ? `${a.color}26` : t.caja }}><Icono nombre={icono} tamano={27} color={puesta ? a.color : 'medio'} /><View><Texto tipo="fuerte">{titulo}</Texto>{!!debajo && <Texto tipo="nota" color="medio">{debajo}</Texto>}</View></Toque> }
+diff --git a/app-movil/src/piezas/Senas.js b/app-movil/src/piezas/Senas.js
+new file mode 100644
+index 00000000..562f0c41
+--- /dev/null
++++ b/app-movil/src/piezas/Senas.js
+@@ -0,0 +1,19 @@
++// Las señas de una copia con iconos, como `senasHtml` en la web: bandera, estado (o su gradeo) y versión. En la foto,
++// una Good y una Excellent son iguales: van siempre que se enseñe una copia de alguien (1691).
++import { Image } from 'expo-image'
++import { View } from 'react-native'
++import { SvgXml } from 'react-native-svg'
++import { usarTema } from '../base/tema'
++import { deLaWeb } from './base'
++import { Bandera } from './Bandera'
++import { Chapa } from './dinero'
++import { dibujoDeVersion, iconoDeVersion } from '../../../js/mi-coleccion/iconos-version.js'
++import { nombreDeVariante } from '../../../js/mi-coleccion/variantes.js'
++import { senasDe } from '../../../js/mi-coleccion/borrador-cruce.js'
++
++export function Version({ id, tamano = 17 }) {
++  const t = usarTema(); if (!id || id === 'normal') return null
++  const d = dibujoDeVersion(id)
++  return <View accessible accessibilityLabel={nombreDeVariante(id)}>{d.tipo === 'bola' ? <Image source={deLaWeb(`/assets/versiones/${d.clave}.png`)} style={{ width: tamano, height: tamano }} contentFit="contain" cachePolicy="memory-disk" /> : <SvgXml xml={iconoDeVersion(id, tamano)} width={tamano} height={tamano} color={t.medio} />}</View>
++}
++export const Senas = ({ x, estilo }) => <View accessible accessibilityLabel={senasDe(x)} style={[{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 4 }, estilo]}><Bandera idioma={x.idioma} ancho={18} /><Chapa estado={x.estado || 'NM'} gradeo={x.gradeo} /><Version id={x.variante} tamano={16} /></View>
+diff --git a/app-movil/src/tienda/piezas.js b/app-movil/src/tienda/piezas.js
+index 04d6e1d7..54ef0ef0 100644
+--- a/app-movil/src/tienda/piezas.js
++++ b/app-movil/src/tienda/piezas.js
+@@ -10,7 +10,7 @@ import { Texto } from '../piezas/Texto'
+ import { Toque } from '../piezas/Toque'
+ import { nombreDeCarta, nombreDeSet } from '../../../js/catalogo-series.js'
+ import { euros } from '../../../js/cardmarket.js'
+-import { nombreDeVariante } from '../../../js/mi-coleccion/variantes.js'
++import { Version } from '../piezas/Senas'
+ import { CampoDePrecio, Chapa, E, Segmento, num } from '../piezas/dinero'
+ export { CampoDePrecio, Chapa, E, Segmento, num }
+ 
+@@ -18,7 +18,7 @@ export const VERDE = '#34d399', ORO = '#e4b44a', AZUL = '#7cbae4', ROSA = '#f16d
+ export const nombreDeLinea = (x) => x.nombre || (x.carta ? nombreDeCarta(x.carta) : x.producto?.name) || 'Producto'
+ export const setDeLinea = (x) => (x.product_id ? 'Sellado' : [nombreDeSet(x.carta?.tcg_sets || {}), x.numero || x.carta?.local_id].filter(Boolean).join(' · '))
+ 
+-export const Marcas = ({ x, sinVersion }) => <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, flexShrink: 1 }}><Bandera idioma={x.idioma} ancho={22} />{x.product_id ? <Texto tipo="nota" color="medio">Sellado</Texto> : <Chapa estado={x.estado} gradeo={x.gradeo} />}{!sinVersion && x.variante && x.variante !== 'normal' && !x.product_id && <Texto tipo="nota" color="medio" numberOfLines={1} estilo={{ flexShrink: 1 }}>{nombreDeVariante(x.variante)}</Texto>}</View>
++export const Marcas = ({ x, sinVersion }) => <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, flexShrink: 1 }}><Bandera idioma={x.idioma} ancho={22} />{x.product_id ? <Texto tipo="nota" color="medio">Sellado</Texto> : <Chapa estado={x.estado} gradeo={x.gradeo} />}{!sinVersion && x.variante && x.variante !== 'normal' && !x.product_id && <Version id={x.variante} />}</View>
+ export function Dibujo({ x, ancho, calidad }) {
+   return x.carta ? <Carta carta={x.carta} ancho={ancho} calidad={calidad} /> : <View style={{ width: ancho, height: ancho / 0.716, borderRadius: Math.max(5, ancho * 0.06), padding: ancho * 0.05, backgroundColor: '#fff' }}><Image source={x.producto?.image} style={{ flex: 1 }} contentFit="contain" cachePolicy="memory-disk" /></View>
+ }
+diff --git a/css/cambio-propuesta.css b/css/cambio-propuesta.css
+index 89d9e801..58e65d1e 100644
+--- a/css/cambio-propuesta.css
++++ b/css/cambio-propuesta.css
+@@ -934,7 +934,7 @@ html:has(.cp-trato-dialogo[open]) { overflow: hidden; }
+ .cp-porcarta { display: grid; gap: var(--e-xs); margin: 0; padding: 0; list-style: none; }
+ .cp-porcarta button { display: flex; align-items: center; gap: var(--e-sm); width: 100%; min-height: 48px; padding: var(--e-xs) var(--e-sm); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--white); color: var(--text); font: inherit; font-size: var(--t-sm); text-align: left; cursor: pointer; }
+ .cp-porcarta .cp-mini { width: 30px; height: 42px; flex: none; }
+-.cp-porcarta span { flex: 1; min-width: 0; overflow: hidden; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
++.cp-porcarta button > span:not(.cp-mini, .senas) { flex: 1; min-width: 0; overflow: hidden; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+ .cp-porcarta em { color: var(--text-mid); font-style: normal; font-variant-numeric: tabular-nums; }
+ .cp-porcarta svg { flex: none; color: var(--text-mid); }
+ 
+@@ -1027,3 +1027,15 @@ html:has(.cp-trato-dialogo[open]) { overflow: hidden; }
+ .cp-recibo-linea .cp-chip span { flex: none; color: inherit; }
+ .cp-recibo-linea .cp-chip svg { color: inherit; }
+ .cp-recibida .cp-recibo-cartas { align-items: start; }
++
++/* Las señas de cada copia, debajo de su foto (1691): en la foto, una Good y una Excellent son iguales. */
++.cp-con-senas { display: grid; justify-items: center; align-content: start; gap: 4px; }
++.cp-con-senas .senas-iconos, .cp-tira-senas .senas-iconos { justify-content: center; gap: 3px; }
++.cp-con-senas :is(.chapa-estado, .chapa-gradeo), .cp-tira-senas :is(.chapa-estado, .chapa-gradeo) { padding: 1px 5px; }
++.cp-plato-cartas .cp-con-senas { width: 44px; }
++.cp-plato-cartas .cp-con-senas .cp-mini { width: 40px; height: 56px; }
++.cp-plato-cartas:has(.cp-con-senas) { align-items: start; gap: var(--e-xs); }
++.cp-porcarta button > .senas { flex: none; }
++.cp-con-senas .chapa-gradeo b, .cp-tira-senas .chapa-gradeo b { font-size: inherit; }
++.cp-tira { align-items: start; }
++.cp-tira-carta .cp-tira-senas { min-height: 20px; }
+diff --git a/css/cardmarket.css b/css/cardmarket.css
+index f8fef36a..fc11f593 100644
+--- a/css/cardmarket.css
++++ b/css/cardmarket.css
+@@ -2182,6 +2182,8 @@ img.icono-bola.icono-version {
+    flotar. */
+ .mc-chapa-variante.en-linea {
+   position: static;
++  /* Dentro de una fila flexible el z-index cuenta aunque no flote: se pintaba encima del pie de la hoja (1691). */
++  z-index: auto;
+   max-width: none;
+   padding: 0;
+   transform: none;
+diff --git a/js/cambio-propuesta.js b/js/cambio-propuesta.js
+index 314bea51..934045c4 100644
+--- a/js/cambio-propuesta.js
++++ b/js/cambio-propuesta.js
+@@ -105,6 +105,10 @@ function miniHtml(carta, f, titulo = '') {
+   return `<span class="cp-mini" title="${escapeHtml(titulo || nombre)}">${escaneo ? `<img ${escaneo} alt="" width="245" height="342" loading="lazy" />` : `<span>${escapeHtml(nombre)}</span>`}</span>`
+ }
+ 
++// La carta con sus señas debajo (1691, Denis: «esos dos Charmander son uno Good y el otro Excellent. No dice cuál es
++// cuál»): dos copias de la misma carta se ven iguales en la foto. Una que se pide no tiene copia aún: sin señas.
++const conSenas = (carta, it) => `<span class="cp-con-senas">${miniHtml(carta, it)}${it.pedida && !it.linea ? '' : senasHtml(it, { idioma: false })}</span>`
++
+ const setDe = (carta) => (carta ? [nombreDeSet(carta.tcg_sets) || carta.set_id, carta.local_id].filter(Boolean).join(' · ') : '')
+ 
+ // El nombre de la otra persona lleva SIEMPRE a su perfil (1559, PINGU: «cuando
+@@ -331,7 +335,7 @@ function cartaEnTiraHtml(it) {
+   const c = ed.cartaDe?.(it)
+   const nombre = c ? nombreDeCarta(c) : it.card_id
+   const precio = it.precio == null ? 'sin precio' : euros(it.precio)
+-  return `<li><button type="button" class="cp-tira-carta${it.pedida ? ' pedida' : ''}" data-cp-carta="${it.key}" aria-label="${escapeHtml(`${nombre}${it.cantidad > 1 ? ` (${it.cantidad})` : ''} · ${precio}${it.pedida ? ' · se la pides' : ''}. Tócala para cambiarla`)}">${miniHtml(c, it)}${it.cantidad > 1 ? `<em class="cp-tira-n">×${it.cantidad}</em>` : ''}<small>${escapeHtml(it.precio == null ? 'Sin precio' : euros(it.precio))}</small></button></li>`
++  return `<li><button type="button" class="cp-tira-carta${it.pedida ? ' pedida' : ''}" data-cp-carta="${it.key}" aria-label="${escapeHtml(`${nombre}${it.cantidad > 1 ? ` (${it.cantidad})` : ''}${it.pedida ? '' : ` · ${senasDe(it)}`} · ${precio}${it.pedida ? ' · se la pides' : ''}. Tócala para cambiarla`)}">${miniHtml(c, it)}${it.cantidad > 1 ? `<em class="cp-tira-n">×${it.cantidad}</em>` : ''}${it.pedida ? '' : `<span class="cp-tira-senas" aria-hidden="true">${senasHtml(it)}</span>`}<small>${escapeHtml(it.precio == null ? 'Sin precio' : euros(it.precio))}</small></button></li>`
+ }
+ 
+ function bandejaHtml(mia) {
+@@ -372,7 +376,7 @@ function pasoPrecio() {
+       <p class="cp-ref"><span>${cm ? `Cardmarket: ${escapeHtml(euros(cm))}` : 'Sin precio en Cardmarket'}</span><span>Escribe el que quieras</span></p>
+       ${cm ? `<div class="cp-atajos" role="group" aria-label="Sobre Cardmarket">${[100, 90, 80].map((p) => `<button type="button" data-cp-pct="${p}" aria-pressed="${ed.pct === p}"><b>${escapeHtml(euros(Math.round(cm * p) / 100))}</b><small>${p} %</small></button>`).join('')}</div>` : ''}
+       ${lado.length && Math.abs(redondo - ed.dinero.cantidad) >= 0.005 ? `<button type="button" class="cp-chip cp-redondear" data-cp-redondear>Redondear a ${escapeHtml(euros(redondo))}</button>` : ''}
+-      ${lado.length > 1 ? `<ul class="cp-porcarta">${lado.map((it) => { const c = ed.cartaDe?.(it); return `<li><button type="button" data-cp-carta="${it.key}">${miniHtml(c, it)}<span>${escapeHtml(c ? nombreDeCarta(c) : it.card_id)}${it.cantidad > 1 ? ` ×${it.cantidad}` : ''}</span><em>${escapeHtml(it.precio == null ? 'sin precio' : euros(it.precio))}</em>${icons.edit(15)}</button></li>` }).join('')}</ul>` : ''}
++      ${lado.length > 1 ? `<ul class="cp-porcarta">${lado.map((it) => { const c = ed.cartaDe?.(it); return `<li><button type="button" data-cp-carta="${it.key}">${miniHtml(c, it)}<span>${escapeHtml(c ? nombreDeCarta(c) : it.card_id)}${it.cantidad > 1 ? ` ×${it.cantidad}` : ''}</span>${it.pedida ? '' : senasHtml(it)}<em>${escapeHtml(it.precio == null ? 'sin precio' : euros(it.precio))}</em>${icons.edit(15)}</button></li>` }).join('')}</ul>` : ''}
+       ${sinPrecio ? notaHtml(`${sinPrecio === 1 ? 'Una carta no tiene precio' : `${sinPrecio} cartas no tienen precio`}: escribe el tuyo.`) : ''}
+       ${!ed.items.some((it) => it.mia !== vendo) && vendo && !ed.anterior ? notaHtml(`${nombre} no da nada de tu lista: le ofreces las cartas a cambio de dinero.`) : ''}`
+   }
+@@ -384,7 +388,7 @@ function pasoPrecio() {
+   const paga = ed.dinero.cantidad > 0 ? (ed.dinero.pagaYo ? 'yo' : 'otro') : (ed.pagaElegido || 'nadie')
+   const plato = (mia) => {
+     const items = ed.items.filter((it) => it.mia === mia)
+-    return `<div class="cp-plato${(mia ? dif > 0.5 : dif < -0.5) ? ' pesa' : ''}"><small>${mia ? 'Le das' : 'Te da'}</small><span class="cp-plato-cartas">${items.slice(0, 3).map((it) => miniHtml(ed.cartaDe?.(it), it)).join('')}${items.length > 3 ? `<em>+${items.length - 3}</em>` : ''}</span><b>${escapeHtml(euros(sumaDePrecios(items)))}</b></div>`
++    return `<div class="cp-plato${(mia ? dif > 0.5 : dif < -0.5) ? ' pesa' : ''}"><small>${mia ? 'Le das' : 'Te da'}</small><span class="cp-plato-cartas">${items.slice(0, 3).map((it) => conSenas(ed.cartaDe?.(it), it)).join('')}${items.length > 3 ? `<em>+${items.length - 3}</em>` : ''}</span><b>${escapeHtml(euros(sumaDePrecios(items)))}</b></div>`
+   }
+   const opc = (id, ico, titulo, lema) => `<div class="cp-opc${paga === id ? ' on' : ''}"><button type="button" data-cp-paga="${id}" aria-pressed="${paga === id}"><span class="cp-opc-ico">${icons[ico](20)}</span><span class="cp-opc-txt"><b>${escapeHtml(titulo)}</b>${lema ? `<small>${escapeHtml(lema)}</small>` : ''}</span></button>${paga === id && id !== 'nadie' ? `<label class="cp-opc-hueco"><span class="sr-only">Cuánto</span><input type="number" id="cpDinero" min="0" max="100000" step="0.01" inputmode="decimal" value="${ed.dinero.cantidad ? (Number.isInteger(ed.dinero.cantidad) ? ed.dinero.cantidad : ed.dinero.cantidad.toFixed(2)) : ''}" placeholder="0" /> €</label>` : ''}</div>`
+   const otro = opc('otro', 'coins', `Que ${nombre} te pague`, sugerido.cantidad > 0 && !sugerido.pagaYo ? `La diferencia: ${euros(sugerido.cantidad)}` : '')
+@@ -428,7 +432,7 @@ function pasoEnvio() {
+ function ladoDelRecibo(mia) {
+   const items = ed.items.filter((it) => it.mia === mia)
+   const dinero = ed.dinero.cantidad > 0 && ed.dinero.pagaYo === mia ? euros(ed.dinero.cantidad) : ''
+-  return `<div class="cp-recibo-lado"><small>${mia ? 'Le das' : 'Te da'}</small>${items.length ? `<span class="cp-plato-cartas">${items.slice(0, 3).map((it) => miniHtml(ed.cartaDe?.(it), it)).join('')}${items.length > 3 ? `<em>+${items.length - 3}</em>` : ''}</span>` : ''}${dinero ? `<b>${items.length ? '+ ' : ''}${escapeHtml(dinero)}</b>` : ''}${!items.length && !dinero ? '<span class="subtext">Nada</span>' : ''}</div>`
++  return `<div class="cp-recibo-lado"><small>${mia ? 'Le das' : 'Te da'}</small>${items.length ? `<span class="cp-plato-cartas">${items.slice(0, 3).map((it) => conSenas(ed.cartaDe?.(it), it)).join('')}${items.length > 3 ? `<em>+${items.length - 3}</em>` : ''}</span>` : ''}${dinero ? `<b>${items.length ? '+ ' : ''}${escapeHtml(dinero)}</b>` : ''}${!items.length && !dinero ? '<span class="subtext">Nada</span>' : ''}</div>`
+ }
+ 
+ function pasoRepaso() {
+@@ -854,7 +858,7 @@ function ladoHtml(titulo, items, cartaDe, vacio, dinero = null, cmDe = null) {
+       ? `<ul class="cp-minis cp-t-cartas">${items.map((it) => {
+           const c = cartaDe(it)
+           const nombre = c ? nombreDeCarta(c) : it.card_id
+-          return `<li>${miniHtml(c, it, `${nombre} · ${senasDe(it)}${it.cantidad > 1 ? ` · ×${it.cantidad}` : ''}${it.pedida && !it.linea ? ' · se la pides' : ''}`)}<span class="cp-t-carta"><b>${escapeHtml(nombre)}${it.cantidad > 1 ? ` ×${it.cantidad}` : ''}</b><small>${escapeHtml(senasDe(it))}${it.pedida && !it.linea ? ' · se la pides' : ''}${cmDe && cmDe(it) != null ? ` · Cardmarket hoy ${escapeHtml(euros(cmDe(it)))}` : ''}</small></span>${it.precio != null ? `<span class="cp-t-precio">${escapeHtml(euros(Number(it.precio) * (it.cantidad || 1)))}</span>` : ''}</li>`
++          return `<li>${miniHtml(c, it, `${nombre} · ${senasDe(it)}${it.cantidad > 1 ? ` · ×${it.cantidad}` : ''}${it.pedida && !it.linea ? ' · se la pides' : ''}`)}<span class="cp-t-carta"><b>${escapeHtml(nombre)}${it.cantidad > 1 ? ` ×${it.cantidad}` : ''}</b><small>${senasHtml(it)}${it.pedida && !it.linea ? ' · se la pides' : ''}${cmDe && cmDe(it) != null ? ` · Cardmarket hoy ${escapeHtml(euros(cmDe(it)))}` : ''}</small></span>${it.precio != null ? `<span class="cp-t-precio">${escapeHtml(euros(Number(it.precio) * (it.cantidad || 1)))}</span>` : ''}</li>`
+         }).join('')}</ul>`
+       : `<p class="subtext">${vacio}</p>`}
+     ${dinero ? dineroEnLado(dinero) : ''}
+@@ -1202,7 +1206,7 @@ function recibidaHtml(o, { yo, nombre, das, recibes, dinero, cartaDe, eligeEnvio
+   const lado = (mia) => {
+     const items = mia ? das : recibes
+     const pone = dinero.cantidad > 0 && dinero.pagaYo === mia ? euros(dinero.cantidad) : ''
+-    return `<div class="cp-recibo-lado"><small>${mia ? 'Le das' : 'Te da'}</small>${items.length ? `<span class="cp-plato-cartas">${items.slice(0, 3).map((it) => miniHtml(cartaDe(it), it)).join('')}${items.length > 3 ? `<em>+${items.length - 3}</em>` : ''}</span>` : ''}${pone ? `<b>${items.length ? '+ ' : ''}${escapeHtml(pone)}</b>` : ''}${!items.length && !pone ? '<span class="subtext">Nada</span>' : ''}</div>`
++    return `<div class="cp-recibo-lado"><small>${mia ? 'Le das' : 'Te da'}</small>${items.length ? `<span class="cp-plato-cartas">${items.slice(0, 3).map((it) => conSenas(cartaDe(it), it)).join('')}${items.length > 3 ? `<em>+${items.length - 3}</em>` : ''}</span>` : ''}${pone ? `<b>${items.length ? '+ ' : ''}${escapeHtml(pone)}</b>` : ''}${!items.length && !pone ? '<span class="subtext">Nada</span>' : ''}</div>`
+   }
+   const linea = (ico, titulo, valor, clase = '') => `<li class="cp-recibo-linea${clase}">${icons[ico](17)}<span>${titulo}</span>${valor ? `<b>${valor}</b>` : ''}</li>`
+   const lineas = []
+diff --git a/normas/interfaz.md b/normas/interfaz.md
+index 098a8a6a..43c710bd 100644
+--- a/normas/interfaz.md
++++ b/normas/interfaz.md
+@@ -936,3 +936,5 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
+ - **Un aviso se abre siempre con `abrirAviso`** (1690, `datos/abrir-aviso.js`), y lleva a LO QUE DICE, no a su sección: el trato, el cruce con
+   esa persona, el mensaje del foro. Al crear un tipo de aviso con un enlace nuevo, se añade a `pantallaDe` y se pasa `test-tanda-1690.mjs`,
+   que compara con los enlaces que escribe la base.
++- **Una copia de alguien lleva siempre sus señas** (1691; en la foto, una Good y una Excellent son iguales): `senasHtml` en la web y
++  `<Senas x={copia} />` en la app. No juntes las copias de una persona solo por carta e idioma: cuentan el estado, el gradeo y la versión.
+diff --git a/novedades.json b/novedades.json
+index 133b8984..fe30c95e 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,13 @@
+     }
+   ],
+   "entradas": [
++    {
++      "fecha": "2026-12-24",
++      "tipo": "arreglo",
++      "titulo": "El estado de cada carta, en los cambios",
++      "texto": "Al proponer o mirar un cambio, cada carta dice su idioma, su estado y su versión. Así no confundes dos copias iguales.",
++      "enlace": "/mi-coleccion?ver=cambios"
++    },
+     {
+       "fecha": "2026-12-24",
+       "tipo": "arreglo",
 -- 
 2.43.0
 
