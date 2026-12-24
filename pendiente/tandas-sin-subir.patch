@@ -1,8 +1,9 @@
 From 759aca220a528a20931517a3a3980ec0d73120eb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 09:29:38 +0000
-Subject: [PATCH] =?UTF-8?q?1682:=20en=20la=20app:=20los=20avisos=20del=20m?=
- =?UTF-8?q?=C3=B3vil=20y=20tu=20ronda=20en=20la=20pantalla=20de=20bloqueo?=
+Subject: [PATCH 1/2] =?UTF-8?q?1682:=20en=20la=20app:=20los=20avisos=20del?=
+ =?UTF-8?q?=20m=C3=B3vil=20y=20tu=20ronda=20en=20la=20pantalla=20de=20bloq?=
+ =?UTF-8?q?ueo?=
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
 Content-Transfer-Encoding: 8bit
@@ -843,6 +844,587 @@ index d7fac2bf..7e066cd3 100644
 +- **Un aviso del móvil sale de `datos/avisos-movil.js`** (1682): trae lo que hay en `user_notifications`, así que un tipo nuevo de la web
 +  suena solo en la app. Si su enlace no lo conoce `enlaces.js`, se abre la web: añádelo ahí. Una app cerrada no puede mirar más a menudo
 +  que cada cuarto de hora; lo que no puede esperar (una ronda) va en un servicio con aviso fijo (`Ronda.kt`), y solo en Android.
+-- 
+2.43.0
+
+
+From 8abfed2f88cc69c016c543504fcf0cb31c8719bb Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 09:39:48 +0000
+Subject: [PATCH 2/2] =?UTF-8?q?1683:=20en=20la=20app:=20una=20hoja=20de=20?=
+ =?UTF-8?q?=C3=A1lbum=20entera=20de=20una=20foto?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                                   |  16 ++
+ SCHEMA.md                                     |   9 ++
+ .../java/es/pokedoc/lector/LectorModule.kt    |  61 ++++++--
+ app-movil/modules/lector/index.js             |   4 +
+ app-movil/modules/lector/index.web.js         |   4 +
+ app-movil/modules/lector/ios/Huellas.swift    |   9 ++
+ .../modules/lector/ios/LectorModule.swift     |  32 +++-
+ app-movil/src/App.js                          |   2 +
+ app-movil/src/base/hoja-de-album.js           |  37 +++++
+ app-movil/src/pantallas/Album.js              |   7 +-
+ app-movil/src/pantallas/Escaner.js            |   6 +-
+ app-movil/src/pantallas/HojaDeAlbum.js        | 148 ++++++++++++++++++
+ app-movil/src/piezas/Camara.js                |  10 +-
+ 13 files changed, 319 insertions(+), 26 deletions(-)
+ create mode 100644 app-movil/src/base/hoja-de-album.js
+ create mode 100644 app-movil/src/pantallas/HojaDeAlbum.js
+
+diff --git a/BITACORA.md b/BITACORA.md
+index e3f9be5e..c604135f 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,22 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-24 (920) — PINGU-Claude (1683 — En la app: una hoja de álbum entera de una foto)
++
++**Solo en la app (Android y iPhone)**; en la web no hay escáner de hojas. Una foto a una hoja del álbum y salen todas sus cartas:
++
++- De 9, 4, 12 o 16 bolsillos. Cada carta aparece en su sitio con su precio; los vacíos se quedan vacíos.
++- Las que no están claras llevan una «?» y se eligen entre tres. Hasta aclararlas no entra ninguna.
++- «Tengo las 8» y todas a tu colección. Después, si quieres, a un álbum: cada una en su bolsillo, en una página nueva.
++- Se abre desde el escáner, y desde un álbum tuyo con el botón de la cámara, que llena la página que estás mirando.
++
++**Medido** con 80 hojas inventadas (reflejos, plástico, torcidas): 93 % a la primera solo por el dibujo, 100 % entre las tres primeras y
++ninguna mal dada por segura. No lo he podido probar con una hoja de verdad.
++
++**Ficheros**: app-movil: `pantallas/HojaDeAlbum.js`, `base/hoja-de-album.js`, `piezas/Camara.js`, `modules/lector` (Android y iPhone), Album, Escaner. En `pruebas`: `test-tanda-1683.mjs`, `herramientas/escaner/hoja.py`.
++
++**Pendiente**: probarla con álbumes de verdad.
++
+ ## 2026-12-24 (919) — PINGU-Claude (1682 — En la app: los avisos del móvil y tu ronda en la pantalla de bloqueo)
+ 
+ **Solo en la app (Android y iPhone)**; la web ya tenía los suyos y no cambia. La app nativa no mandaba **ningún** aviso al móvil: solo
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 201c0b88..ad94b894 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55247,6 +55247,15 @@ jugadores con la migración 1438 en el PostgreSQL local.
+ - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
+   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
+ 
++## Tanda 1683 — En la app: una hoja de álbum entera de una foto
++
++- `leerHueco(uri, [x,y,w,h], idioma)` en los dos móviles: busca las esquinas en ese hueco × 1,3, descarta lo que quede centrado a más de
++  0,45 huecos (es la vecina), y da huella, texto y retrato como `leerFoto`. La foto se queda abierta entre huecos; `soltarFoto` la suelta.
++- Bolsillo vacío (`huecoVacio`): menos de 0,56 de parecido; entre 0,56 y 0,68, solo si tampoco se lee nada. En las hojas inventadas, una
++  carta no baja de 0,75 y un vacío no pasa de 0,65.
++- La cámara va a 4:3 y la vista también: el hueco de la pantalla es el de la foto.
++- `ponerHoja`: con la misma rejilla, cada carta en su bolsillo; con otra, seguidas. Nunca pisa una que ya esté.
++
+ ## Tanda 1682 — En la app: los avisos del móvil y tu ronda en la pantalla de bloqueo
+ 
+ - **Avisos** (`datos/avisos-movil.js`): `expo-background-task` cada 15 min (WorkManager / BGTaskScheduler). Lee `user_notifications` sin
+diff --git a/app-movil/modules/lector/android/src/main/java/es/pokedoc/lector/LectorModule.kt b/app-movil/modules/lector/android/src/main/java/es/pokedoc/lector/LectorModule.kt
+index e1effc7d..ba28203f 100644
+--- a/app-movil/modules/lector/android/src/main/java/es/pokedoc/lector/LectorModule.kt
++++ b/app-movil/modules/lector/android/src/main/java/es/pokedoc/lector/LectorModule.kt
+@@ -29,22 +29,27 @@ class LectorModule : Module() {
+         try {
+           val foto = abrir(ctx, uri) ?: return@execute promesa.reject(CodedException("No se ha podido abrir la foto"))
+           Huellas.abrir(ctx)
+-          val m = Fotos.mirar(foto)
+-          val lengua = if (idioma.isNotEmpty()) idioma else if (m.parecidas.firstOrNull()?.fila?.split('\t')?.getOrNull(1) == "JP") "ja" else ""
+-          val lector = Lectores.para(lengua); val L = mutableListOf<Map<String, Any>>(); var retrato = ""
+-          for (toda in listOf(true, false)) {
+-            val h = Lectores.hoja(foto, m.esquinas, toda, m.girada)
+-            if (toda) retrato = Lectores.guardar(ctx, h, "foto-${System.currentTimeMillis()}")
+-            val t = Tasks.await(lector.process(InputImage.fromBitmap(h, 0)))
+-            L += Lectores.lineas(t, h.width, h.height) { if (toda) it else Lectores.alturaEnLaCarta(it) }; h.recycle()
+-          }
+-          promesa.resolve(mapOf("lineas" to L, "parecidas" to m.parecidas.map { mapOf("fila" to it.fila, "parecido" to it.parecido.toDouble()) }, "hay" to m.hay, "foto" to retrato,
+-            "esquinas" to m.esquinas.mapIndexed { i, x -> (x / if (i % 2 == 0) foto.width else foto.height).toDouble() }))
+-          foto.recycle()
++          promesa.resolve(leer(ctx, foto, Fotos.mirar(foto), idioma)); foto.recycle()
+         } catch (e: Throwable) { promesa.reject(CodedException("No se ha podido leer: ${e.message}", e)) }
+       }
+     }
+ 
++    // UNA HOJA DE ÁLBUM (tanda 1683), hueco a hueco: `caja` es [x, y, ancho, alto] de ese hueco, de 0 a 1. La foto se
++    // queda abierta entre uno y otro; la suelta `soltarFoto`.
++    AsyncFunction("leerHueco") { uri: String, caja: List<Double>, idioma: String, promesa: Promise ->
++      val ctx = appContext.reactContext ?: throw Exceptions.ReactContextLost()
++      Lectores.camara.execute {
++        try {
++          if (Fotos.uri != uri) { Fotos.soltar(); Fotos.abierta = abrir(ctx, uri); Fotos.uri = uri }
++          val foto = Fotos.abierta ?: return@execute promesa.reject(CodedException("No se ha podido abrir la foto"))
++          Huellas.abrir(ctx)
++          val m = Fotos.hueco(foto, caja.map { it.toFloat() })
++          promesa.resolve(if (m == null) mapOf("hay" to false, "parecidas" to emptyList<Any>(), "lineas" to emptyList<Any>()) else leer(ctx, foto, m, idioma))
++        } catch (e: Throwable) { promesa.reject(CodedException("No se ha podido leer: ${e.message}", e)) }
++      }
++    }
++    Function("soltarFoto") { Lectores.camara.execute { Fotos.soltar() } }
++
+     // Las huellas de cartas nuevas, sin otro APK: la app las baja y aquí se ponen en su sitio.
+     AsyncFunction("conNumero") { numeros: List<String>, total: Int -> Huellas.conNumero(numeros, total).map { mapOf("fila" to it.fila, "parecido" to it.parecido) } }
+     Function("versionDeHuellas") { appContext.reactContext?.let { Huellas.abrir(it) }; Huellas.version }
+@@ -67,6 +72,20 @@ class LectorModule : Module() {
+     }
+   }
+ 
++  // Qué pone la carta, y lo que ya se sabe de su dibujo.
++  private fun leer(ctx: Context, foto: Bitmap, m: Fotos.Vista, idioma: String): Map<String, Any> {
++    val lengua = if (idioma.isNotEmpty()) idioma else if (m.parecidas.firstOrNull()?.fila?.split('\t')?.getOrNull(1) == "JP") "ja" else ""
++    val lector = Lectores.para(lengua); val L = mutableListOf<Map<String, Any>>(); var retrato = ""
++    for (toda in listOf(true, false)) {
++      val h = Lectores.hoja(foto, m.esquinas, toda, m.girada)
++      if (toda) retrato = Lectores.guardar(ctx, h, "foto-${System.currentTimeMillis()}")
++      val t = Tasks.await(lector.process(InputImage.fromBitmap(h, 0)))
++      L += Lectores.lineas(t, h.width, h.height) { if (toda) it else Lectores.alturaEnLaCarta(it) }; h.recycle()
++    }
++    return mapOf("lineas" to L, "parecidas" to m.parecidas.map { mapOf("fila" to it.fila, "parecido" to it.parecido.toDouble()) }, "hay" to m.hay, "foto" to retrato,
++      "esquinas" to m.esquinas.mapIndexed { i, x -> (x / if (i % 2 == 0) foto.width else foto.height).toDouble() })
++  }
++
+   private fun abrir(ctx: Context, uri: String): Bitmap? = try {
+     val u = Uri.parse(uri)
+     val medida = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+@@ -84,6 +103,24 @@ class LectorModule : Module() {
+ object Fotos {
+   class Vista(val esquinas: FloatArray, val girada: Boolean, val parecidas: List<Huellas.Parecida>, val hay: Boolean)
+ 
++  // La de la hoja de álbum: la misma para sus nueve huecos.
++  var abierta: Bitmap? = null
++  var uri = ""
++  fun soltar() { abierta?.recycle(); abierta = null; uri = "" }
++
++  // La carta de un hueco de la hoja, o nada. Si lo que encuentra está centrado en otro sitio, es la vecina.
++  fun hueco(foto: Bitmap, c: List<Float>): Vista? {
++    val gw = c[2] * foto.width; val gh = c[3] * foto.height; val cx = (c[0] + c[2] / 2) * foto.width; val cy = (c[1] + c[3] / 2) * foto.height
++    val w = gw * Huellas.ALREDEDOR; val m = Huellas.buscarCarta(foto, RectF(cx - w / 2, cy - w * 2 / 3, cx + w / 2, cy + w * 2 / 3)); val q = m.esquinas
++    if (m.hay < 0) return null
++    if (kotlin.math.abs((q[0] + q[2] + q[4] + q[6]) / 4 - cx) > gw * 0.45f || kotlin.math.abs((q[1] + q[3] + q[5] + q[7]) / 4 - cy) > gh * 0.45f) return null
++    return listOf(false, true).map { g -> Vista(q, g, Huellas.parecidas(Huellas.huellaDe(foto, q, g)), true) }.let { (a, b) ->
++      val pa = a.parecidas.firstOrNull()?.parecido ?: 0f; val pb = b.parecidas.firstOrNull()?.parecido ?: 0f
++      // La que se queda tiene que ser la última que se ha mirado: con ella puntúa «conNumero».
++      if (pb > pa) b else { Huellas.parecidas(Huellas.huellaDe(foto, q, false), 1); a }
++    }
++  }
++
+   fun mirar(foto: Bitmap): Vista {
+     val iw = foto.width.toFloat(); val ih = foto.height.toFloat()
+     var mejor: Vista? = null
+diff --git a/app-movil/modules/lector/index.js b/app-movil/modules/lector/index.js
+index 1fe8a6c3..a23db192 100644
+--- a/app-movil/modules/lector/index.js
++++ b/app-movil/modules/lector/index.js
+@@ -7,6 +7,10 @@ export const HAY_LECTOR = Boolean(nativo)
+ export const Lector = nativo ? requireNativeView('PokeDocLector') : null
+ // Qué carta hay en una foto: { parecidas, lineas, hay, esquinas }.
+ export const leerFoto = (uri, idioma = '') => (nativo ? nativo.leerFoto(uri, idioma) : Promise.resolve({ lineas: [], parecidas: [] }))
++// Una hoja de álbum, hueco a hueco: `caja` = [x, y, ancho, alto] de 0 a 1. Al acabar, `soltarFoto`.
++export const HAY_HOJAS = Boolean(nativo?.leerHueco)
++export const leerHueco = (uri, caja, idioma = '') => nativo.leerHueco(uri, caja, idioma)
++export const soltarFoto = () => { try { nativo?.soltarFoto() } catch {} }
+ // Las que llevan ese número y ese total, con lo que se parecen a la última que se ha mirado.
+ export const conNumero = (numeros, total) => (nativo?.conNumero && total ? nativo.conNumero(numeros, total).catch(() => []) : Promise.resolve([]))
+ // Las huellas de las cartas: cuáles lleva puestas, y poner otras bajadas (dos ficheros).
+diff --git a/app-movil/modules/lector/index.web.js b/app-movil/modules/lector/index.web.js
+index 778570a7..650ade42 100644
+--- a/app-movil/modules/lector/index.web.js
++++ b/app-movil/modules/lector/index.web.js
+@@ -14,3 +14,7 @@ export const leerFoto = () => Promise.resolve({ lineas: [], parecidas: [] })
+ export const versionDeHuellas = () => ''
+ export const ponerHuellas = () => Promise.resolve('')
+ export const conNumero = async () => []
++// `__HUECO(caja)` hace de hoja de álbum, y `__HOJA` es la foto.
++export const HAY_HOJAS = finge
++export const leerHueco = async (uri, caja) => { await new Promise((r) => setTimeout(r, 90)); return globalThis.__HUECO(caja) }
++export const soltarFoto = () => {}
+diff --git a/app-movil/modules/lector/ios/Huellas.swift b/app-movil/modules/lector/ios/Huellas.swift
+index 79108185..8fe4c1d1 100644
+--- a/app-movil/modules/lector/ios/Huellas.swift
++++ b/app-movil/modules/lector/ios/Huellas.swift
+@@ -168,6 +168,15 @@ final class Huellas {
+ 
+   // Una foto suelta: la carta puede estar en cualquier sitio y de cualquier tamaño.
+   struct Vista { let esquinas: [CGPoint]; let girada: Bool; let parecidas: [Parecida]; let hay: Bool }
++  // La carta de un hueco [x, y, ancho, alto] de 0 a 1. Si lo que encuentra está centrado en otro sitio, es la vecina.
++  func mirarHueco(_ foto: CIImage, _ c: [Double]) -> Vista? {
++    let iw = foto.extent.width, ih = foto.extent.height, gw = c[2] * iw, gh = c[3] * ih, cx = (c[0] + c[2] / 2) * iw, cy = (c[1] + c[3] / 2) * ih
++    let w = gw * Self.alrededor, m = buscarCarta(foto, CGRect(x: cx - w / 2, y: cy - w * 2 / 3, width: w, height: w * 4 / 3)), q = m.esquinas
++    guard m.hay > 0, q.count == 4, abs(q.reduce(0) { $0 + $1.x } / 4 - cx) < gw * 0.45, abs(q.reduce(0) { $0 + $1.y } / 4 - cy) < gh * 0.45 else { return nil }
++    let r = huellaDe(foto, q), g = huellaDe(foto, q, giro: true), pg = parecidas(g), pr = parecidas(r)
++    if (pg.first?.parecido ?? 0) > (pr.first?.parecido ?? 0) { _ = parecidas(g, 1); return Vista(esquinas: q, girada: true, parecidas: pg, hay: true) }
++    return Vista(esquinas: q, girada: false, parecidas: pr, hay: true)
++  }
+   func mirarFoto(_ foto: CIImage) -> Vista {
+     let iw = foto.extent.width, ih = foto.extent.height
+     var mejor: Vista?
+diff --git a/app-movil/modules/lector/ios/LectorModule.swift b/app-movil/modules/lector/ios/LectorModule.swift
+index 559cac56..34c1c17e 100644
+--- a/app-movil/modules/lector/ios/LectorModule.swift
++++ b/app-movil/modules/lector/ios/LectorModule.swift
+@@ -19,14 +19,27 @@ public class LectorModule: Module {
+         }
+         do { try Huellas.una.abrir() } catch { promesa.reject("ERR_HUELLAS", "No se han podido abrir las huellas"); return }
+         let f = foto.transformed(by: CGAffineTransform(translationX: -foto.extent.minX, y: -foto.extent.minY))
+-        let v = Huellas.una.mirarFoto(f)
+-        let lengua = !idioma.isEmpty ? idioma : Lector.lenguaDe(v.parecidas)
+-        var lineas: [[String: Any]] = [], retrato = ""
+-        for toda in [true, false] { if let h = Lector.hoja(f, v.esquinas, toda: toda, girada: v.girada) { if toda { retrato = Lector.guardar(h, "foto-\(Int(Date().timeIntervalSince1970 * 1000))") }; lineas += Lector.leer(h, idioma: lengua) { toda ? $0 : Lector.alturaEnLaCarta($0) } } }
+-        promesa.resolve(["lineas": lineas, "parecidas": Lector.lista(v.parecidas), "hay": v.hay, "foto": retrato, "esquinas": v.esquinas.flatMap { [Double($0.x / f.extent.width), Double($0.y / f.extent.height)] }])
++        promesa.resolve(Lector.contar(f, Huellas.una.mirarFoto(f), idioma: idioma))
+       }
+     }
+ 
++    // Una hoja de álbum, hueco a hueco, como en Android.
++    AsyncFunction("leerHueco") { (uri: String, caja: [Double], idioma: String, promesa: Promise) in
++      Hoja.hilo.async {
++        if Hoja.uri != uri {
++          Hoja.foto = nil; Hoja.uri = uri
++          if let u = URL(string: uri), let f = CIImage(contentsOf: u, options: [.applyOrientationProperty: true]), !f.extent.isEmpty,
++             // Ya abierta en memoria: si no, se descomprimiría entera en cada hueco.
++             let g = Huellas.una.dibujo.createCGImage(f, from: f.extent, format: .RGBA8, colorSpace: f.colorSpace ?? CGColorSpaceCreateDeviceRGB()) { Hoja.foto = CIImage(cgImage: g) }
++        }
++        guard let f = Hoja.foto else { promesa.reject("ERR_FOTO", "No se ha podido abrir la foto"); return }
++        do { try Huellas.una.abrir() } catch { promesa.reject("ERR_HUELLAS", "No se han podido abrir las huellas"); return }
++        guard let v = Huellas.una.mirarHueco(f, caja) else { promesa.resolve(["hay": false, "parecidas": [[String: Any]](), "lineas": [[String: Any]]()]); return }
++        promesa.resolve(Lector.contar(f, v, idioma: idioma))
++      }
++    }
++    Function("soltarFoto") { () -> Void in Hoja.hilo.async { Hoja.foto = nil; Hoja.uri = "" } }
++
+     AsyncFunction("conNumero") { (numeros: [String], total: Int) -> [[String: Any]] in Huellas.una.conNumero(numeros, total).map { ["fila": $0.fila, "parecido": $0.parecido] } }
+     Function("versionDeHuellas") { () -> String in try? Huellas.una.abrir(); return Huellas.una.version }
+     AsyncFunction("ponerHuellas") { (indice: String, cartas: String) -> String in
+@@ -49,7 +62,16 @@ public class LectorModule: Module {
+   }
+ }
+ 
++// La foto de la hoja de álbum que se está leyendo.
++enum Hoja { static let hilo = DispatchQueue(label: "es.pokedoc.lector.hoja"); static var foto: CIImage?; static var uri = "" }
++
+ enum Lector {
++  static func contar(_ f: CIImage, _ v: Huellas.Vista, idioma: String) -> [String: Any] {
++    let lengua = !idioma.isEmpty ? idioma : lenguaDe(v.parecidas)
++    var lineas: [[String: Any]] = [], retrato = ""
++    for toda in [true, false] { if let h = hoja(f, v.esquinas, toda: toda, girada: v.girada) { if toda { retrato = guardar(h, "foto-\(Int(Date().timeIntervalSince1970 * 1000))") }; lineas += leer(h, idioma: lengua) { toda ? $0 : alturaEnLaCarta($0) } } }
++    return ["lineas": lineas, "parecidas": lista(v.parecidas), "hay": v.hay, "foto": retrato, "esquinas": v.esquinas.flatMap { [Double($0.x / f.extent.width), Double($0.y / f.extent.height)] }]
++  }
+   static let idiomas: [String: [String]] = [
+     "es": ["es-ES", "en-US"], "en": ["en-US"], "fr": ["fr-FR", "en-US"], "de": ["de-DE", "en-US"],
+     "it": ["it-IT", "en-US"], "pt": ["pt-BR", "en-US"], "ja": ["ja-JP", "en-US"],
+diff --git a/app-movil/src/App.js b/app-movil/src/App.js
+index 4c434ccf..65db1d87 100644
+--- a/app-movil/src/App.js
++++ b/app-movil/src/App.js
+@@ -59,6 +59,7 @@ import Foto from './pantallas/Foto'
+ import Trato, { Proponer } from './pantallas/Trato'
+ import Album from './pantallas/Album'
+ import Escaner from './pantallas/Escaner'
++import HojaDeAlbum from './pantallas/HojaDeAlbum'
+ import Tablero from './pantallas/Tablero'
+ import EnPersona from './pantallas/EnPersona'
+ import Historia from './pantallas/Historia'
+@@ -137,6 +138,7 @@ const lasPantallas = (
+     <Pila.Screen name="Proponer" component={Proponer} options={{ animation: 'slide_from_bottom' }} />
+     <Pila.Screen name="Album" component={Album} />
+     <Pila.Screen name="Escaner" component={Escaner} options={{ headerShown: false, animation: 'slide_from_bottom' }} />
++    <Pila.Screen name="HojaDeAlbum" component={HojaDeAlbum} options={{ headerShown: false, animation: 'slide_from_bottom' }} />
+     <Pila.Screen name="Tablero" component={Tablero} options={{ headerShown: false, animation: 'fade', gestureEnabled: false }} />
+     <Pila.Screen name="EnPersona" component={EnPersona} />
+     <Pila.Screen name="Historia" component={Historia} options={{ headerShown: false, animation: 'slide_from_bottom' }} />
+diff --git a/app-movil/src/base/hoja-de-album.js b/app-movil/src/base/hoja-de-album.js
+new file mode 100644
+index 00000000..5adccd7c
+--- /dev/null
++++ b/app-movil/src/base/hoja-de-album.js
+@@ -0,0 +1,37 @@
++// UNA HOJA DE ÁLBUM ENTERA (tanda 1683): dónde está cada bolsillo en la foto, cuál está vacío y en qué página del álbum
++// caen. Puro: se prueba sin cámara. Los números salen de medir hojas inventadas (`herramientas/escaner/hoja.py`).
++const PROPORCION = 0.716
++export const FORMAS = [{ id: '3x3', columnas: 3, filas: 3 }, { id: '2x2', columnas: 2, filas: 2 }, { id: '3x4', columnas: 4, filas: 3 }, { id: '4x4', columnas: 4, filas: 4 }]
++
++// La rejilla que se dibuja sobre la cámara, en puntos de una vista de `ancho` × `alto`. La foto lleva la misma
++// proporción que la vista, así que en partes de uno vale para las dos.
++export function rejilla({ columnas, filas }, ancho, alto) {
++  let w = (ancho * 0.94) / columnas, h = (w / PROPORCION) * 1.02
++  if (h * filas > alto * 0.97) { const k = (alto * 0.95) / (h * filas); w *= k; h *= k }
++  const x = (ancho - w * columnas) / 2, y = (alto - h * filas) / 2
++  return Array.from({ length: filas * columnas }, (_, i) => ({ x: x + (i % columnas) * w, y: y + Math.floor(i / columnas) * h, w, h }))
++}
++export const enPartes = (c, ancho, alto) => [c.x / ancho, c.y / alto, c.w / ancho, c.h / alto]
++
++// Una carta se parece a la suya un 0,75 o más; un bolsillo vacío, como mucho un 0,65 a la que sea. En medio, si no se
++// lee nada, vacío: preguntar por un hueco cansa más que tocarlo si faltaba una.
++export const huecoVacio = (x) => { const p = x.parecidas?.[0]?.parecido || 0; return !x.hay || p < 0.56 || (p < 0.68 && !(x.lineas || []).some((l) => /\d{1,3}\s*\/\s*\d{2,3}/.test(l.texto) || /[A-Za-zÀ-ÿ]{5,}|[ぁ-んァ-ヶー一-龯]{3,}/.test(l.texto))) }
++
++// El idioma de las que no se han leído: el de la mayoría de su misma hoja (y las japonesas, japonés).
++export function idiomaDeLaHoja(L, si = 'es') {
++  const n = {}; for (const f of L) if (f?.carta && f.idiomaSeguro && f.idioma !== 'ja') n[f.idioma] = (n[f.idioma] || 0) + 1
++  return Object.entries(n).sort((a, b) => b[1] - a[1])[0]?.[0] || si
++}
++
++// Dónde caen en un álbum. `H`: un bolsillo o null por hueco. Con la misma rejilla, cada una en su sitio de una página
++// nueva (o de la que se diga); con otra, seguidas. Nunca pisa una carta que ya esté.
++export function ponerHoja(cartas, H, { misma, porPagina, pagina = null, tope = 1080 }) {
++  const C = [...(cartas || [])]; let fuera = 0
++  let ultima = -1; C.forEach((b, i) => { if (b?.id) ultima = i })
++  const nueva = Math.floor(ultima / porPagina) + 1, p = pagina ?? (nueva * porPagina < tope ? nueva : 0), desde = p * porPagina, libre = (i) => !C[i]?.id
++  const meter = (i, b) => { if (i >= tope) { fuera++; return } while (C.length < i) C.push({}); C[i] = b }
++  const sueltas = []
++  H.forEach((b, i) => { if (!b) return; if (misma && libre(desde + i)) meter(desde + i, b); else sueltas.push(b) })
++  let i = desde; for (const b of sueltas) { while (!libre(i)) i++; meter(i, b) }
++  return { cartas: C, pagina: p, fuera }
++}
+diff --git a/app-movil/src/pantallas/Album.js b/app-movil/src/pantallas/Album.js
+index 82a21bd9..0459e481 100644
+--- a/app-movil/src/pantallas/Album.js
++++ b/app-movil/src/pantallas/Album.js
+@@ -40,6 +40,7 @@ import { nombreDeCarta } from '../../../js/catalogo-series.js'
+ import { CartaConPrecio } from './Coleccion'
+ import { CampoDeBuscar } from '../piezas/CampoDeBuscar'
+ import { Sugerir } from '../piezas/Sugerir'
++import { HAY_HOJAS } from '../../modules/lector'
+ 
+ export const TAPA = { azul: ['#2f6fa3', '#173c5c'], rojo: ['#c5434d', '#6d1d26'], verde: ['#2f9468', '#12482f'], amarillo: ['#dba636', '#7c5510'], morado: ['#7d5bd0', '#3b2574'], rosa: ['#d95c97', '#7a2450'], negro: ['#3b4753', '#151c23'], crema: ['#e6d9bd', '#a8946a'] }
+ const llave = (b) => claveDeCarta(b.id, b.m)
+@@ -93,7 +94,7 @@ export default function Album({ route, navigation }) {
+       {lleva != null && <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, top: 0, width: w, zIndex: 9999, boxShadow: '0 16px 30px rgba(0,0,0,.5)', borderRadius: 7 }, llevada]}><Carta carta={cartas.data?.get(llave(B[lleva] || {})) || { name: '' }} ancho={w} /></Animated.View>}
+     </View></Vecinas></View>}
+     {cogida != null ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: M, paddingBottom: s.bottom + 14, paddingTop: 10 }}><Texto tipo="fuerte" estilo={{ flex: 1 }}>Toca dónde va</Texto><Boton suave texto="Quitarla" icono="trash" onPress={() => { quitar(cogida); setCogida(null) }} /><Boton texto="Listo" onPress={() => setCogida(null)} /></View>
+-      : <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: M, paddingBottom: s.bottom + 14, paddingTop: 10 }}><View style={{ flex: 1 }}><Texto tipo="fuerte">Página {i + 1} de {paginas}</Texto><Texto tipo="chico" color="medio">Tienes {tuyas} de {llenos.length}</Texto></View><Toque accessibilityLabel={todas ? 'Volver al libro' : 'Ver todas las cartas'} vibra="toque" onPress={() => setTodas(!todas)} estilo={{ width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: t.caja }}><Icono nombre={todas ? 'book' : 'layoutGrid'} tamano={22} /></Toque>{mio && <Boton texto="Añadir" icono="plus" onPress={() => { const de = i * porPagina; let n = -1; for (let k = de; k < de + porPagina; k++) if (!B[k]?.id) { n = k; break } setHueco(n >= 0 ? n : B.length) }} />}</View>}
++      : <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: M, paddingBottom: s.bottom + 14, paddingTop: 10 }}><View style={{ flex: 1 }}><Texto tipo="fuerte">Página {i + 1} de {paginas}</Texto><Texto tipo="chico" color="medio">Tienes {tuyas} de {llenos.length}</Texto></View><Toque accessibilityLabel={todas ? 'Volver al libro' : 'Ver todas las cartas'} vibra="toque" onPress={() => setTodas(!todas)} estilo={{ width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: t.caja }}><Icono nombre={todas ? 'book' : 'layoutGrid'} tamano={22} /></Toque>{mio && HAY_HOJAS && !esDeSet(x) && <Toque accessibilityLabel="Llenar esta página con una foto" vibra="toque" onPress={() => navigation.navigate('HojaDeAlbum', { album: { id: x.id, nombre: x.nombre, rejilla: x.rejilla || '3x3' }, pagina: i })} estilo={{ width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: t.caja }}><Icono nombre="camera" tamano={22} /></Toque>}{mio && <Boton texto="Añadir" icono="plus" onPress={() => { const de = i * porPagina; let n = -1; for (let k = de; k < de + porPagina; k++) if (!B[k]?.id) { n = k; break } setHueco(n >= 0 ? n : B.length) }} />}</View>}
+     <ElegirCarta abierta={hueco != null} cerrar={() => setHueco(null)} sugerir={mio && hueco != null && !esDeSet(x) ? { pagina: Array.from({ length: porPagina }, (_, k) => deB(B[Math.floor(hueco / porPagina) * porPagina + k] || {}) || null), hueco: hueco % porPagina, columnas, dentro: new Set(llenos.map((b) => b.id)) } : null} elegir={(c) => { poner(hueco, c); let n = hueco + 1; while (B[n]?.id) n++; setHueco(n) }} />
+     <Ajustes abierta={ajustes} cerrar={() => setAjustes(false)} x={x} guardar={guardar} cartaDe={(b) => cartas.data?.get(llave(b)) || [...(cartas.data?.values() || [])].find((c) => c.id === b.id)} borrar={() => Alert.alert('¿Borrar el álbum?', 'Tus cartas se quedan en tu colección.', [{ text: 'No', style: 'cancel' }, { text: 'Borrar', style: 'destructive', onPress: async () => { setAjustes(false); const { error } = await supabase.from('user_albums').delete().eq('id', id); if (error) return avisar('No se ha podido borrar', 'error'); qc.invalidateQueries({ queryKey: ['albumes'] }); navigation.goBack() } }])} />
+   </View></Seccion>
+@@ -146,8 +147,8 @@ function Cuadricula({ B, de, tengo, porPagina, abrirPagina }) {
+     renderItem={({ item: x }) => <View style={{ paddingRight: 8, paddingBottom: 10 }}><CartaConPrecio carta={x.c} ancho={w} apagada={!tengo.has(llave(x.b))} n={0} /><Toque accessibilityLabel={`Ir a la página ${Math.floor(x.k / porPagina) + 1}`} onPress={() => abrirPagina(Math.floor(x.k / porPagina))} estilo={{ alignSelf: 'center', paddingTop: 4 }}><Texto tipo="nota" color="medio">Pág. {Math.floor(x.k / porPagina) + 1}</Texto></Toque></View>} /></Vecinas>
+ }
+ // Buscar la carta de un bolsillo: entre las tuyas o en todo el catálogo.
+-export function ElegirCarta({ abierta, cerrar, elegir, titulo = '¿Qué carta va aquí?', sugerir }) {
+-  const { width } = useWindowDimensions(); const w = anchoDe(width, 3); const [b, setB] = useState(''); const [de, setDe] = useState('mias')
++export function ElegirCarta({ abierta, cerrar, elegir, titulo = '¿Qué carta va aquí?', sugerir, desde = 'mias' }) {
++  const { width } = useWindowDimensions(); const w = anchoDe(width, 3); const [b, setB] = useState(''); const [de, setDe] = useState(desde)
+   const { data: lineas } = usarLineas()
+   const mias = useQuery({ queryKey: ['mias-elegir', lineas?.length], enabled: Boolean(abierta && lineas?.length), queryFn: async () => { const C = await cartasPorClaves(lineas); return [...new Map(lineas.map((l) => [claveDeLineaEnMercado(l), C.get(claveDeLineaEnMercado(l))])).values()].filter(Boolean) } })
+   const q = usarBusqueda(de === 'mias' ? '' : b, de === 'jp' ? 'JP' : 'WEST', 45)
+diff --git a/app-movil/src/pantallas/Escaner.js b/app-movil/src/pantallas/Escaner.js
+index 4722ba62..58519961 100644
+--- a/app-movil/src/pantallas/Escaner.js
++++ b/app-movil/src/pantallas/Escaner.js
+@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
+ import { Switch, View, useWindowDimensions } from 'react-native'
+ import Animated, { FadeIn, FadeInDown, FadeOut, LinearTransition, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
+ import { useSafeAreaInsets } from 'react-native-safe-area-context'
+-import { HAY_LECTOR } from '../../modules/lector'
++import { HAY_HOJAS, HAY_LECTOR } from '../../modules/lector'
+ import { M, Seccion, usarTema } from '../base/tema'
+ import { usarYo } from '../base/sesion'
+ import { avisar } from '../base/avisar'
+@@ -84,7 +84,7 @@ export default function Escaner({ navigation }) {
+     </View>
+     <View style={{ position: 'absolute', right: 8, bottom: s.bottom + PANEL + 16, gap: 10 }}>
+       {luz && <Redondo icono="zap" nombre={luz.puesta ? 'Apagar la luz' : 'Encender la luz'} onPress={() => setLuz({ puesta: !luz.puesta })} />}
+-      <Redondo icono="image" nombre="Leer una foto" onPress={deFoto} /><Redondo icono="sliders" nombre="Ajustes del escáner" onPress={() => setAjustes(true)} />
++      {HAY_HOJAS && <Redondo icono="layoutGrid" nombre="Una hoja de álbum entera" onPress={() => navigation.replace('HojaDeAlbum')} />}<Redondo icono="image" nombre="Leer una foto" onPress={deFoto} /><Redondo icono="sliders" nombre="Ajustes del escáner" onPress={() => setAjustes(true)} />
+     </View>
+     <Panel {...{ s, L, n, total, valor, quedan, todas, duda, buscar, idiomaFijo: idioma, yo }} poner={(id, c) => { if (c.idioma) { ultimo.current = c.idioma; c.tocado = true; c.idiomaSeguro = true } cambiar(id, c) }} alTocar={setToca} abrirTodas={() => setTodasAbierta(true)} elegir={(c) => { const d = duda; setDuda(null); d.elegir(c) }} />
+     {vuela && <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, top: 0, width: mw, height: mh }, volando]}><Carta carta={vuela} ancho={mw} calidad="low" /></Animated.View>}
+@@ -129,7 +129,7 @@ function Lenguas({ f, poner, fijo }) {
+   </View>
+ }
+ // Tocar una: si no era esa, las parecidas; y su idioma, estado y cuántas.
+-function Ajustar({ f, cerrar, cambiar, quitar, ver, pedirPrecio, noEra }) {
++export function Ajustar({ f, cerrar, cambiar, quitar, ver, pedirPrecio, noEra }) {
+   const [u, setU] = useState(f); useEffect(() => { if (f) setU(f) }, [f]); const v = f || u
+   return <Hoja abierta={Boolean(f)} alCerrar={cerrar} titulo={v ? nombreDeCarta(v.carta) : ' '} pie={<View style={{ flexDirection: 'row', gap: 10 }}><Boton suave texto="Quitar" icono="trash" onPress={quitar} estilo={{ flex: 1 }} /><Boton texto="Listo" onPress={cerrar} estilo={{ flex: 1 }} /></View>}>{v && <View style={{ gap: 16 }}>
+     {v.hecha ? <View style={{ paddingHorizontal: M, gap: 12, alignItems: 'center' }}><Carta carta={v.carta} ancho={150} /><Texto color="medio">Ya está en tu colección</Texto><Boton suave texto="Ver la carta" onPress={() => ver(v.carta)} /></View> : <>
+diff --git a/app-movil/src/pantallas/HojaDeAlbum.js b/app-movil/src/pantallas/HojaDeAlbum.js
+new file mode 100644
+index 00000000..7970d665
+--- /dev/null
++++ b/app-movil/src/pantallas/HojaDeAlbum.js
+@@ -0,0 +1,148 @@
++// UNA HOJA DE ÁLBUM ENTERA (tanda 1683). Una foto, y salen las nueve. Las que no están claras preguntan; las demás entran
++// de una vez en tu colección y, si quieres, en una página de un álbum, cada una en su bolsillo.
++import { useEffect, useRef, useState } from 'react'
++import { ScrollView, View, useWindowDimensions } from 'react-native'
++import { CameraView, useCameraPermissions } from 'expo-camera'
++import { launchImageLibraryAsync } from 'expo-image-picker'
++import { Image } from 'expo-image'
++import { useIsFocused } from '@react-navigation/native'
++import { useQueryClient } from '@tanstack/react-query'
++import { useSafeAreaInsets } from 'react-native-safe-area-context'
++import Animated, { FadeIn, FadeInDown, FlipInYLeft, ZoomIn, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated'
++import { HAY_HOJAS, soltarFoto } from '../../modules/lector'
++import { FORMAS, enPartes, idiomaDeLaHoja, ponerHoja, rejilla } from '../base/hoja-de-album'
++import { M, Seccion, usarTema } from '../base/tema'
++import { usarYo } from '../base/sesion'
++import { avisar } from '../base/avisar'
++import { guardarPreferencia, leerPreferencia } from '../base/preferencias'
++import { supabase } from '../base/supabase'
++import { Bandera } from '../piezas/Bandera'
++import { Carta, PROPORCION } from '../piezas/Carta'
++import { cartaDeHueco, usarPistas } from '../piezas/Camara'
++import { Hoja } from '../piezas/Hoja'
++import { Icono } from '../piezas/Icono'
++import { Texto } from '../piezas/Texto'
++import { Toque, vibrar } from '../piezas/Toque'
++import { Boton, Siluetas, Vacio } from '../piezas/base'
++import { usarAnadir, valorDeCopia } from '../datos/coleccion'
++import { AlbumNuevo, ElegirCarta, Tapa, usarAlbumes } from './Album'
++import { Redondo } from './Carta'
++import { Ajustar, versionDe } from './Escaner'
++import { NoEraEsta } from './NoEraEsta'
++import { ESTADO_POR_DEFECTO, euros } from '../../../js/cardmarket.js'
++import { nombreDeCarta, nombreDeSet } from '../../../js/catalogo-series.js'
++import { preciosGuardados } from '../../../js/mi-coleccion/datos.js'
++import { MAX_CARTAS, bolsilloDe, esDeSet } from '../../../js/mi-coleccion/album-sitio.js'
++import { rejillaDe } from '../../../js/mi-coleccion/album-forma.js'
++
++const AMBAR = '#f0a940', VERDE = '#0b8a60'
++export default function HojaDeAlbum({ route, navigation }) {
++  const { album = null, pagina = null, foto: deFuera = null } = route.params || {}
++  const s = useSafeAreaInsets(), { width, height } = useWindowDimensions(), t = usarTema(), yo = usarYo(), pistas = usarPistas(), enfocada = useIsFocused(), qc = useQueryClient()
++  const [permiso, pedir] = useCameraPermissions(), cam = useRef(null)
++  const [forma, setForma] = useState(() => FORMAS.find((f) => f.id === (album?.rejilla || leerPreferencia('hoja-forma'))) || FORMAS[0])
++  const [foto, setFoto] = useState(null), [H, setH] = useState([]), [va, setVa] = useState(false), [luz, setLuz] = useState(false)
++  const [duda, setDuda] = useState(null), [toca, setToca] = useState(null), [mal, setMal] = useState(null), [busca, setBusca] = useState(null), [hecha, setHecha] = useState(false), [aAlbum, setAAlbum] = useState(false)
++  const anadir = usarAnadir(), vuelta = useRef(0)
++  // La cámara y la foto son de 3 a 4: lo que cae en un hueco de la pantalla cae en el mismo de la foto.
++  const w = Math.floor(Math.min(width, (height - s.top - s.bottom - 66 - 190) * 0.75)), h = Math.round(w / 0.75), R = rejilla(forma, w, h), lado = (width - w) / 2
++  useEffect(() => () => { vuelta.current = -1; soltarFoto() }, [])
++  const cambiar = (i, c) => setH((x) => x.map((y, k) => (k === i ? { ...y, ...c } : y)))
++  const precio = (i, id) => preciosGuardados([id]).then((P) => cambiar(i, { P }), () => {})
++  const ficha = (x, i) => ({ ...x, id: `h${i}`, mercado: x.carta.market || 'WEST', estado: ESTADO_POR_DEFECTO, variante: versionDe(x.carta), cantidad: 1 })
++
++  const leer = async (uri) => {
++    const v = ++vuelta.current; setFoto(uri); setHecha(false); setH(R.map(() => ({ espera: true })))
++    let vistas = 0
++    for (let i = 0; i < R.length; i++) {
++      let x; try { x = await cartaDeHueco(uri, enPartes(R[i], w, h), pistas, '') } catch { x = { carta: null } }
++      if (vuelta.current !== v) return
++      if (x.carta) { vistas++; vibrar('toque'); cambiar(i, { ...ficha(x, i), espera: false }); precio(i, x.carta.id) } else cambiar(i, x.vacio ? { espera: false, vacio: true } : { espera: false, nada: true })
++    }
++    soltarFoto(); vibrar(vistas ? 'bien' : 'mal')
++    // Las que no traen idioma, el de las demás de la hoja.
++    setH((L) => { const id = idiomaDeLaHoja(L); return L.map((f) => (f.carta && !f.idiomaSeguro ? { ...f, idioma: f.mercado === 'JP' ? 'ja' : id } : f)) })
++  }
++  const disparar = async () => { if (va) return; setVa(true); vibrar('golpe'); try { const f = await cam.current.takePictureAsync({ quality: 0.92, shutterSound: false }); await leer(f.uri) } catch { avisar('No ha salido la foto. Prueba otra vez', 'error') } setVa(false) }
++  const deFotos = async () => { const r = await launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1, allowsEditing: true, aspect: [3, 4] }); const u = r.assets?.[0]?.uri; if (u) leer(u) }
++  // Una foto que llega ya hecha: compartida con PokeDoc desde otra app.
++  useEffect(() => { if (deFuera && pistas.codigos.length) leer(deFuera) }, [deFuera, pistas.codigos.length > 0])
++  const otra = () => { vuelta.current++; setFoto(null); setH([]); setHecha(false) }
++
++  const leyendo = H.some((f) => f.espera), C = H.filter((f) => f.carta), dudas = H.filter((f) => f.carta && !f.segura && !f.dicha).length
++  const valor = (f) => (f.P ? valorDeCopia({ card_id: f.carta.id, market: f.carta.market, idioma: f.idioma, variante: f.variante, cantidad: 1 }, f.P) : null)
++  const total = C.reduce((n, f) => n + (valor(f) || 0) * f.cantidad, 0)
++  const anadirTodas = () => {
++    if (!yo) return navigation.navigate('Entrar')
++    if (dudas) return setDuda(H.findIndex((f) => f.carta && !f.segura && !f.dicha))
++    vibrar('bien'); for (const f of C) anadir.mutate({ carta: f.carta, card_id: f.carta.id, idioma: f.idioma, estado: f.estado, variante: f.variante, gradeo: f.gradeo, precio_compra: f.precio_compra, cantidad: f.cantidad }); setHecha(true)
++    if (album) meter(album); else avisar(C.length === 1 ? 'Añadida a tu colección' : `${C.length} añadidas a tu colección`)
++  }
++  const meter = async (x) => {
++    setAAlbum(false)
++    const { data: f, error } = await supabase.from('user_albums').select('cartas, rejilla, paginas').eq('id', x.id).maybeSingle(); if (error || !f) return avisar('No se ha podido guardar', 'error')
++    const { porPagina } = rejillaDe(f.rejilla), r = ponerHoja(f.cartas, H.map((y) => (y.carta ? bolsilloDe(y.carta) : null)), { misma: (f.rejilla || '3x3') === forma.id, porPagina, pagina: x.id === album?.id ? pagina : null, tope: MAX_CARTAS })
++    const paginas = f.paginas ? Math.max(f.paginas, Math.ceil(r.cartas.length / porPagina)) : f.paginas
++    const g = await supabase.from('user_albums').update({ cartas: r.cartas, paginas, updated_at: new Date().toISOString() }).eq('id', x.id); if (g.error) return avisar('No se ha podido guardar', 'error')
++    qc.setQueryData(['album', x.id], (z) => z && { ...z, cartas: r.cartas, paginas }); qc.invalidateQueries({ queryKey: ['albumes'] }); vibrar('bien'); avisar(r.fuera ? `En ${x.nombre}, menos ${r.fuera}: está lleno` : `En ${x.nombre}, página ${r.pagina + 1}`)
++    if (album) navigation.goBack()
++  }
++  const elegir = (i, c) => { cambiar(i, { carta: c, otras: [H[i].carta, ...(H[i].otras || [])].filter((o) => o && o !== c), variante: versionDe(c), dicha: true, P: null, vacio: false, nada: false }); precio(i, c.id); const n = H.findIndex((f, k) => k !== i && f.carta && !f.segura && !f.dicha); setDuda(n < 0 ? null : n); vibrar('bien') }
++  const poner = (i, c) => { cambiar(i, { ...ficha({ carta: c, otras: [], idioma: (c.market || 'WEST') === 'JP' ? 'ja' : idiomaDeLaHoja(H) }, i), dicha: true, vacio: false, nada: false }); precio(i, c.id); setBusca(null) }
++
++  if (!HAY_HOJAS) return <Vacio icono="camera" titulo="Aquí no hay escáner" texto="Funciona en la app del móvil." boton="Volver" onPress={navigation.goBack} />
++  const f0 = duda != null ? H[duda] : null
++  return <Seccion value="Colección"><View style={{ flex: 1, backgroundColor: '#05090d' }}>
++    <View style={{ height: 58, marginTop: s.top + 4, marginBottom: 4, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 8 }}>
++      <Redondo icono={foto ? 'arrowLeft' : 'x'} nombre={foto ? 'Otra foto' : 'Cerrar'} onPress={foto ? otra : navigation.goBack} />
++      <Texto tipo="titulo" color="#fff" centro numberOfLines={1} estilo={{ flex: 1 }}>{!foto ? 'La hoja, dentro de la rejilla' : leyendo ? 'Mirando…' : dudas ? `${dudas === 1 ? 'Una sin aclarar' : `${dudas} sin aclarar`}` : `${C.length} ${C.length === 1 ? 'carta' : 'cartas'}`}</Texto>
++      {!foto && permiso?.granted ? <Redondo icono="zap" nombre={luz ? 'Apagar la luz' : 'Encender la luz'} onPress={() => setLuz(!luz)} /> : <View style={{ width: 46 }} />}
++    </View>
++    <View style={{ width: w, height: h, marginLeft: lado, overflow: 'hidden', borderRadius: 22, backgroundColor: '#0d1822' }}>
++      {foto ? <Image source={foto} style={{ position: 'absolute', inset: 0, opacity: leyendo ? 0.75 : 0.28 }} contentFit="cover" />
++        : permiso?.granted ? enfocada && <CameraView ref={cam} style={{ position: 'absolute', inset: 0 }} facing="back" ratio="4:3" enableTorch={luz} animateShutter={false} />
++        : <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16, padding: 30 }}><Icono nombre="camera" tamano={46} color="#fff" /><Texto color="#fff" centro>Hace falta la cámara. La foto no sale de tu móvil.</Texto><Boton texto="Dejar usar la cámara" onPress={pedir} /></View>}
++      {(foto || permiso?.granted) && R.map((c, i) => <Hueco key={`${forma.id}${i}`} c={c} f={H[i]} i={i} foto={Boolean(foto)} valor={H[i]?.carta ? valor(H[i]) : null} hecha={hecha} onPress={() => { const f = H[i]; if (!f || f.espera || hecha) return; if (!f.carta) return setBusca(i); if (!f.segura && !f.dicha) return setDuda(i); setToca(i) }} />)}
++    </View>
++    <View style={{ flex: 1, justifyContent: 'center', paddingHorizontal: M, paddingBottom: s.bottom + 8, gap: 14 }}>
++      {!foto ? <>
++        {!album && <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 8 }}>{FORMAS.map((x) => <Toque key={x.id} vibra="toque" accessibilityLabel={`${x.columnas * x.filas} bolsillos`} accessibilityState={{ selected: x.id === forma.id }} onPress={() => { setForma(x); guardarPreferencia('hoja-forma', x.id) }} estilo={{ width: 62, height: 58, borderRadius: 18, alignItems: 'center', justifyContent: 'center', gap: 5, backgroundColor: x.id === forma.id ? '#fff' : 'rgba(255,255,255,.12)' }}><Dibujo {...x} color={x.id === forma.id ? '#0d1b2a' : '#fff'} /><Texto tipo="nota" color={x.id === forma.id ? '#0d1b2a' : '#fff'}>{x.columnas * x.filas}</Texto></Toque>)}</View>}
++        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 34 }}><Redondo icono="image" nombre="Elegir una foto" onPress={deFotos} />
++          <Toque accessibilityLabel="Hacer la foto" disabled={va || !permiso?.granted} hunde={0.9} onPress={disparar} estilo={{ width: 82, height: 82, borderRadius: 41, borderWidth: 5, borderColor: '#fff', alignItems: 'center', justifyContent: 'center', opacity: permiso?.granted ? 1 : 0.4 }}><View style={{ width: 62, height: 62, borderRadius: 31, backgroundColor: '#e4b44a' }} /></Toque><View style={{ width: 46 }} /></View>
++      </> : hecha ? <Animated.View entering={FadeInDown} style={{ gap: 10 }}>{!album && <Boton icono="book" texto="Ponerlas en un álbum" onPress={() => setAAlbum(true)} />}<Boton suave icono="camera" texto="Otra hoja" onPress={otra} /></Animated.View>
++        : <Animated.View entering={FadeIn} style={{ gap: 12 }}><View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}><View style={{ flexDirection: 'row', gap: 6 }}>{[...new Set(C.map((f) => f.idioma).filter(Boolean))].map((x) => <Bandera key={x} idioma={x} ancho={28} />)}</View><Texto tipo="cifra" color="#fff">{total > 0 ? euros(total) : ' '}</Texto></View>
++          <Boton icono={dudas ? 'eye' : 'plus'} vibra={null} desactivado={leyendo || !C.length} texto={leyendo ? `${H.filter((f) => !f.espera).length} de ${H.length}` : !C.length ? 'No veo ninguna' : dudas ? 'Aclarar las que faltan' : !yo ? 'Entrar y añadir' : C.length === 1 ? 'La tengo' : `Tengo las ${C.length}`} onPress={anadirTodas} /></Animated.View>}
++    </View>
++    <Hoja abierta={duda != null} alCerrar={() => setDuda(null)} titulo="¿Cuál es?">{f0?.carta && <View style={{ paddingHorizontal: M, gap: 16 }}>
++      {f0.foto && <Image source={f0.foto} style={{ width: 118, height: 118 / PROPORCION, borderRadius: 9, alignSelf: 'center' }} contentFit="cover" />}
++      <View style={{ flexDirection: 'row', gap: 10 }}>{[f0.carta, ...(f0.otras || [])].slice(0, 3).map((c) => <Toque key={`${c.market}${c.id}`} onPress={() => elegir(duda, c)} accessibilityLabel={`${nombreDeCarta(c)}, ${nombreDeSet(c.tcg_sets || {})}`} estilo={{ flex: 1, alignItems: 'center', gap: 5, padding: 9, borderRadius: 18, backgroundColor: t.caja }}><Carta carta={c} ancho={(width - 2 * M - 20) / 3 - 18} /><Texto tipo="nota" numberOfLines={1}>{nombreDeSet(c.tcg_sets || {})}</Texto><Texto tipo="nota" color="medio">{c.local_id}</Texto></Toque>)}</View>
++      <View style={{ flexDirection: 'row', gap: 10 }}><Boton suave icono="search" texto="Buscarla" onPress={() => { setBusca(duda); setDuda(null) }} estilo={{ flex: 1 }} /><Boton suave texto="No la metas" onPress={() => { const i = duda; cambiar(i, { carta: null, vacio: true }); const n = H.findIndex((f, k) => k !== i && f.carta && !f.segura && !f.dicha); setDuda(n < 0 ? null : n) }} estilo={{ flex: 1 }} /></View>
++    </View>}</Hoja>
++    <Ajustar f={toca != null ? H[toca] : null} cerrar={() => setToca(null)} cambiar={(c) => cambiar(toca, c)} pedirPrecio={(c) => precio(toca, c.id)} noEra={() => { setMal(H[toca]); setToca(null) }} quitar={() => { cambiar(toca, { carta: null, vacio: true }); setToca(null) }} ver={() => {}} />
++    <NoEraEsta f={mal} alCerrar={() => setMal(null)} buscar={() => { const i = H.findIndex((f) => f.id === mal?.id); setMal(null); if (i >= 0) setBusca(i) }} />
++    <ElegirCarta abierta={busca != null} cerrar={() => setBusca(null)} titulo="¿Qué carta es?" desde="todas" elegir={(c) => poner(busca, c)} />
++    <EnQueAlbum abierta={aAlbum} cerrar={() => setAAlbum(false)} elegir={meter} />
++  </View></Seccion>
++}
++const Dibujo = ({ columnas, filas, color }) => <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 2, width: columnas * 7 + (columnas - 1) * 2 }}>{Array.from({ length: columnas * filas }, (_, i) => <View key={i} style={{ width: 7, height: filas > 3 ? 5 : 7, borderRadius: 1.5, backgroundColor: color }} />)}</View>
++
++function Hueco({ c, f, i, foto, valor, hecha, onPress }) {
++  const late = useSharedValue(0.35); const espera = Boolean(f?.espera)
++  useEffect(() => { late.value = espera ? withRepeat(withSequence(withTiming(1, { duration: 520 }), withTiming(0.35, { duration: 520 })), -1) : 1 }, [espera])
++  const st = useAnimatedStyle(() => ({ opacity: late.value })), m = Math.max(4, c.w * 0.045), an = Math.min(c.w - 2 * m, (c.h - 2 * m) * PROPORCION), duda = f?.carta && !f.segura && !f.dicha
++  const caja = { position: 'absolute', left: c.x, top: c.y, width: c.w, height: c.h, alignItems: 'center', justifyContent: 'center' }
++  if (!foto || espera) return <Animated.View pointerEvents="none" style={[caja, espera && st]}><View style={{ width: an + 4, height: an / PROPORCION + 4, borderRadius: 9, borderWidth: 2.5, borderColor: espera ? '#e4b44a' : 'rgba(255,255,255,.85)' }} /></Animated.View>
++  if (!f) return null
++  if (!f.carta) return <Toque onPress={onPress} disabled={hecha} accessibilityLabel={`Bolsillo ${i + 1}, vacío. Poner una carta`} estilo={caja}><View style={{ width: an, height: an / PROPORCION, borderRadius: 9, borderWidth: 2, borderStyle: 'dashed', borderColor: f.nada ? AMBAR : 'rgba(255,255,255,.35)', alignItems: 'center', justifyContent: 'center' }}>{!hecha && <Icono nombre={f.nada ? 'search' : 'plus'} tamano={22} color={f.nada ? AMBAR : 'rgba(255,255,255,.5)'} />}</View></Toque>
++  return <Animated.View entering={FlipInYLeft.duration(300)} style={caja}><Toque hunde={0.95} onPress={onPress} accessibilityLabel={`${nombreDeCarta(f.carta)}${duda ? '. Sin aclarar' : ''}`} estilo={{ alignItems: 'center' }}><View style={{ borderRadius: 8, borderWidth: 3, borderColor: duda ? AMBAR : 'transparent' }}><Carta carta={f.carta} ancho={an - 6} /></View>
++    {duda && <Animated.View entering={ZoomIn} style={{ position: 'absolute', top: -7, right: -7, width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: AMBAR }}><Texto tipo="fuerte" color="#2a1a04">?</Texto></Animated.View>}
++    {hecha && <Animated.View entering={ZoomIn.delay(i * 40)} style={{ position: 'absolute', top: -7, right: -7, width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: VERDE }}><Icono nombre="check" tamano={17} color="#fff" /></Animated.View>}
++    {!duda && valor > 0 && <View style={{ position: 'absolute', bottom: 5, height: 24, paddingHorizontal: 9, borderRadius: 12, justifyContent: 'center', backgroundColor: 'rgba(5,9,13,.86)' }}><Texto tipo="nota" color="#fff" estilo={{ fontFamily: 'Inter_700Bold' }}>{euros(valor)}</Texto></View>}
++  </Toque></Animated.View>
++}
++function EnQueAlbum({ abierta, cerrar, elegir }) {
++  const q = usarAlbumes(), { width } = useWindowDimensions(), w = (width - 2 * M - 14) / 2, [nuevo, setNuevo] = useState(false)
++  const L = (q.data || []).filter((x) => !esDeSet(x))
++  return <><Hoja abierta={abierta && !nuevo} alCerrar={cerrar} titulo="¿En cuál?" pie={<Boton icono="plus" texto="Un álbum nuevo" onPress={() => setNuevo(true)} />}><ScrollView style={{ maxHeight: 420 }} contentContainerStyle={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14, paddingHorizontal: M }}>{q.isPending && abierta ? <Siluetas n={2} alto={120} /> : L.map((x) => <Toque key={x.id} onPress={() => elegir(x)} accessibilityLabel={x.nombre}><Tapa x={x} ancho={w} /><Texto tipo="fuerte" numberOfLines={1} estilo={{ width: w, marginTop: 8 }}>{x.nombre}</Texto></Toque>)}</ScrollView></Hoja>
++    <AlbumNuevo abierta={nuevo} cerrar={() => setNuevo(false)} abrir={(x) => { setNuevo(false); elegir(x) }} /></>
++}
+diff --git a/app-movil/src/piezas/Camara.js b/app-movil/src/piezas/Camara.js
+index a6e6c4ab..cb466b84 100644
+--- a/app-movil/src/piezas/Camara.js
++++ b/app-movil/src/piezas/Camara.js
+@@ -10,9 +10,10 @@ import { launchImageLibraryAsync } from 'expo-image-picker'
+ import { Image } from 'expo-image'
+ import { useIsFocused } from '@react-navigation/native'
+ import Animated, { useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated'
+-import { Lector, conNumero, leerFoto } from '../../modules/lector'
++import { Lector, conNumero, leerFoto, leerHueco } from '../../modules/lector'
+ import { avisar } from '../base/avisar'
+ import { mirador } from '../base/escaner-decidir'
++import { huecoVacio } from '../base/hoja-de-album'
+ import { usarSets } from '../datos/coleccion'
+ import { Boton } from './base'
+ import { Icono } from './Icono'
+@@ -129,8 +130,11 @@ export async function cartaDeFoto(pistas, idioma) {
+   const r = await launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 }); const u = r.assets?.[0]?.uri; if (!u) return null
+   return cartaDeUri(u, pistas, idioma)
+ }
+-export async function cartaDeUri(u, pistas, idioma) {
+-  const x = await leerFoto(u, idioma || ''); const m = mirador({ ...pistas, idioma })
++export const cartaDeUri = async (u, pistas, idioma) => deLoVisto(await leerFoto(u, idioma || ''), u, pistas, idioma)
++// La de un hueco de una hoja de álbum. `vacio`: ahí no hay carta.
++export async function cartaDeHueco(u, caja, pistas, idioma) { const x = await leerHueco(u, caja, idioma || ''); return huecoVacio(x) ? { vacio: true } : deLoVisto(x, u, pistas, idioma) }
++async function deLoVisto(x, u, pistas, idioma) {
++  const m = mirador({ ...pistas, idioma })
+   m.visto({ serie: 0, hay: true, vistas: 1, parecidas: x.parecidas }); m.leido({ serie: 0, lineas: x.lineas, toda: false }); const n = m.numero; if (n) m.sumar(0, await conNumero(n.formas, n.total))
+   const j = m.juzgar(); if (!j.carta || j.fuerza < 0.42) return { carta: null, foto: x.foto || u }
+   const [carta, ...otras] = await traer([j.carta, ...j.otras]).catch(() => [j.carta, ...j.otras])
 -- 
 2.43.0
 
