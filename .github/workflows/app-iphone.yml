@@ -24,6 +24,8 @@ jobs:
         run: |
           git config user.name x; git config user.email x@x
           [ -s ../pruebas/pendiente/tandas-sin-subir.patch ] && git am -q ../pruebas/pendiente/tandas-sin-subir.patch
+          # El modelo del escáner no va en el parche (14 MB): está suelto al lado.
+          mkdir -p app-movil/modules/lector/ios/recursos/huellas && cp ../pruebas/pendiente/huellas/* app-movil/modules/lector/ios/recursos/huellas/
           git log --oneline -1
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm, cache-dependency-path: web/app-movil/package-lock.json }

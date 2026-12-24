@@ -25,3 +25,6 @@ expansion-otra cartas?set=sv08 10
 carta-otra carta/charizard-ex-sv03-223 9
 entrar nav:Entrar 5
 ajustes nav:Ajustes 5
+conversacion nav:Conversacion|{"id":"c1"} 7
+sellado cartas?producto=20071 7
+tema-tuyo nav:Tema|{"id":"mio-tema"} 6

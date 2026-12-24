@@ -175064,7 +175064,7 @@ index 8fe9afc1..98bcf78b 100644
 2.43.0
 
 
-From eea7fd75e7141bfdf7a07b24c6be4adf3fadadca Mon Sep 17 00:00:00 2001
+From edc8b1782dd4e0da633f9358b5c5e409c25a384f Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 00:50:29 +0000
 Subject: [PATCH 70/74] =?UTF-8?q?1676:=20el=20esc=C3=A1ner=20reconoce=20la?=
@@ -175098,10 +175098,11 @@ Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
  app-movil/src/pantallas/Escaner.js            | 196 +++++++++---------
  app-movil/src/pantallas/NoEraEsta.js          |  43 ++++
  app-movil/src/piezas/Camara.js                | 138 ++++++++++++
+ novedades.json                                |   7 +
  privacidad.html                               |   3 +-
  supabase-migration-1676-escaner-fallos.sql    |  36 ++++
  supabase-migration-1676-fotos-delta-reign.sql |  14 ++
- 24 files changed, 1235 insertions(+), 219 deletions(-)
+ 25 files changed, 1242 insertions(+), 219 deletions(-)
  create mode 100644 app-movil/modules/lector/android/src/main/java/es/pokedoc/lector/Huellas.kt
  create mode 100644 app-movil/modules/lector/ios/Huellas.swift
  create mode 100644 app-movil/src/base/escaner-decidir.js
@@ -175112,7 +175113,7 @@ Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
  create mode 100644 supabase-migration-1676-fotos-delta-reign.sql
 
 diff --git a/BITACORA.md b/BITACORA.md
-index 277098f6..54d5af7a 100644
+index 277098f6..5cb225f4 100644
 --- a/BITACORA.md
 +++ b/BITACORA.md
 @@ -4,6 +4,27 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
@@ -175125,7 +175126,7 @@ index 277098f6..54d5af7a 100644
 +sin internet y gratis, y el texto solo desempata (qué expansión, qué idioma).
 +
 +- 47.279 cartas dentro de la app, occidentales y japonesas, de todas las eras.
-+- Medido con 300 fotos difíciles, inventadas, de todas las eras e idiomas: acierta 99 de cada 100 y nunca da por segura una que no es. Con 30 fotos de verdad, del foro, 29.
++- Medido con 300 fotos difíciles, inventadas, de todas las eras e idiomas: acierta 98 de cada 100 y nunca da por segura una que no es; en las otras dos enseña la buena entre tres. Con 30 fotos de verdad, del foro, 29.
 +- Las banderas del idioma, siempre a la vista: se corrige con un toque. Si duda, enseña tres cartas para elegir.
 +- Al lado de la cámara hay un buscador: no es obligatorio usarla. Se puede leer también una foto que ya tengas.
 +- «No era esta»: manda la foto (solo si pulsas) para enseñarle. Contado en /privacidad.
@@ -175144,7 +175145,7 @@ index 277098f6..54d5af7a 100644
  
  **Solo en la app** (la web no cambia, ni en móvil ni en PC). La app de iPhone ya compila y corre en un iPhone simulado, en un
 diff --git a/SCHEMA.md b/SCHEMA.md
-index e5771d1f..e782343e 100644
+index e5771d1f..258b3da4 100644
 --- a/SCHEMA.md
 +++ b/SCHEMA.md
 @@ -55247,6 +55247,25 @@ jugadores con la migración 1438 en el PostgreSQL local.
@@ -175164,7 +175165,7 @@ index e5771d1f..e782343e 100644
 +- **`base/escaner-decidir.js`**: suma al parecido lo leído (número y total .25, número .1, total .05, código .08, nombre .1, si el
 +  idioma es japonés o no .12). Segura si le saca .06 a la segunda. Si no, tres para elegir.
 +- **`base/idioma-de-texto.js`**: puntos por idioma con palabras que solo existen en uno («Debilidad», «faiblesse»…).
-+- **Medido** (`herramientas/escaner`, rama `pruebas`): 300 cartas en fotos simuladas (100 japonesas): 93 % por el dibujo solo, 99 % con el texto, 100 % entre las tres primeras; la da por segura en el 96 % y ninguna de esas falla. El idioma se lee en el 85 %, y nunca mal y seguro. 30 fotos reales del foro: 29.
++- **Medido** (`herramientas/escaner`, rama `pruebas`): 300 cartas en fotos simuladas (100 japonesas): 94 % por el dibujo solo, 98 % con el texto, 100 % entre las tres primeras; la da por segura en el 96 % y ninguna de esas falla. Lo que duda es el mismo dibujo en dos expansiones. El idioma se lee en el 85 %. 30 fotos reales del foro: 29. Se entrenó aparte con brillos de carta holo (`brillo.py`): en las fotos reales, solo por el dibujo, pasó de 12 a 18.
 +- **«No era esta»** (migración 1676): la foto va al cajón privado `escaner`, solo se puede subir, y la fila a `escaner_fallos`.
 +- **`ponerHuellas(indice, cartas)`** deja cambiar el índice sin otro APK. Falta quien lo genere cada noche y de dónde bajarlo.
 +- **Delta Reign sin foto** (migración 1676-fotos): `image_tcggo` da 404 en sus 141 cartas porque TCGGO movió los ficheros. TCGdex las
@@ -176894,6 +176895,24 @@ index 00000000..a6e6c4ab
 +  const [carta, ...otras] = await traer([j.carta, ...j.otras]).catch(() => [j.carta, ...j.otras])
 +  return { ...j, foto: x.foto || u, id: `e${Date.now()}`, carta, otras, idioma: idioma || j.idioma, idiomaSeguro: Boolean(idioma || j.idiomaSeguro) }
 +}
+diff --git a/novedades.json b/novedades.json
+index a56f235a..6030fa7a 100644
+--- a/novedades.json
++++ b/novedades.json
+@@ -33,6 +33,13 @@
+     }
+   ],
+   "entradas": [
++    {
++      "fecha": "2026-12-24",
++      "tipo": "arreglo",
++      "titulo": "Delta Reign vuelve a tener sus fotos",
++      "texto": "Las cartas de Delta Reign se habían quedado sin imagen. Ya se ven todas, en la expansión, en tu colección y en los álbumes.",
++      "enlace": "/cartas"
++    },
+     {
+       "fecha": "2026-12-23",
+       "tipo": "nuevo",
 diff --git a/privacidad.html b/privacidad.html
 index f70bc341..ccfc982f 100644
 --- a/privacidad.html
@@ -176981,7 +177000,7 @@ index 00000000..2977236e
 2.43.0
 
 
-From 0ee81f16813dec165787c45615f75bf0cd06cee2 Mon Sep 17 00:00:00 2001
+From 574de38bcc45434ccad278048c7de9ea2a91dbd4 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 00:50:30 +0000
 Subject: [PATCH 71/74] 1677: el recibo de una tienda, en la web, y el cierre
@@ -177003,7 +177022,7 @@ Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
  create mode 100644 supabase-migration-1677-tiendas-app.sql
 
 diff --git a/BITACORA.md b/BITACORA.md
-index 54d5af7a..3e8ad800 100644
+index 5cb225f4..14b2dc7a 100644
 --- a/BITACORA.md
 +++ b/BITACORA.md
 @@ -4,6 +4,19 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
@@ -177027,7 +177046,7 @@ index 54d5af7a..3e8ad800 100644
  
  **El escáner, solo en la app (Android y iPhone)**; la web no cambia. Antes leía el texto de la carta; ahora la reconoce por el DIBUJO,
 diff --git a/SCHEMA.md b/SCHEMA.md
-index e782343e..b7c999c4 100644
+index 258b3da4..151d1a4e 100644
 --- a/SCHEMA.md
 +++ b/SCHEMA.md
 @@ -55247,6 +55247,14 @@ jugadores con la migración 1438 en el PostgreSQL local.
@@ -177276,7 +177295,7 @@ index 00000000..bbc76093
 2.43.0
 
 
-From 2a8cad683b243cc525998fdd179bdc34697ebbc4 Mon Sep 17 00:00:00 2001
+From 6c39e80bd2319c75a90a58e81ab2db88e9479d7c Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 00:50:31 +0000
 Subject: [PATCH 72/74] 1678: la app de las tiendas
@@ -177327,7 +177346,7 @@ Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
  create mode 100644 app-movil/src/tienda/piezas.js
 
 diff --git a/BITACORA.md b/BITACORA.md
-index 3e8ad800..44ef8757 100644
+index 14b2dc7a..455a1982 100644
 --- a/BITACORA.md
 +++ b/BITACORA.md
 @@ -4,6 +4,24 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
@@ -177356,7 +177375,7 @@ index 3e8ad800..44ef8757 100644
  
  **En la web, móvil y PC**: página nueva `/recibo`, lo que se lleva en su móvil quien compra en una tienda al escanear el QR del
 diff --git a/SCHEMA.md b/SCHEMA.md
-index b7c999c4..7a72eb0e 100644
+index 151d1a4e..18d1addb 100644
 --- a/SCHEMA.md
 +++ b/SCHEMA.md
 @@ -55247,6 +55247,20 @@ jugadores con la migración 1438 en el PostgreSQL local.
@@ -178983,7 +179002,7 @@ index 87761851..5cc05eef 100644
 2.43.0
 
 
-From e9470518ca5aead92d134985c1bfa5ad9f91544a Mon Sep 17 00:00:00 2001
+From 558f2e970c15a2870dce185860403818da0d5985 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 00:50:32 +0000
 Subject: [PATCH 73/74] 1679: en la app: editar tus copias, el sellado y
@@ -179015,7 +179034,7 @@ Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
  create mode 100644 app-movil/src/piezas/dinero.js
 
 diff --git a/BITACORA.md b/BITACORA.md
-index 44ef8757..66420e90 100644
+index 455a1982..5515a419 100644
 --- a/BITACORA.md
 +++ b/BITACORA.md
 @@ -4,6 +4,21 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
@@ -179041,7 +179060,7 @@ index 44ef8757..66420e90 100644
  
  **Solo en la app (Android y iPhone)**; la web de las tiendas no cambia, ni en móvil ni en PC. Al entrar con una cuenta de tienda, la app es
 diff --git a/SCHEMA.md b/SCHEMA.md
-index 7a72eb0e..d21801c3 100644
+index 18d1addb..34553ea8 100644
 --- a/SCHEMA.md
 +++ b/SCHEMA.md
 @@ -55247,6 +55247,15 @@ jugadores con la migración 1438 en el PostgreSQL local.
@@ -179720,7 +179739,7 @@ index 00000000..ae3dfdb5
 2.43.0
 
 
-From ff6828eb28cd7c9a6f5103acd4d6ea10ca9e54eb Mon Sep 17 00:00:00 2001
+From 1fc73e5a3417325d3c695fc6e46c66fff27301af Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 24 Dec 2026 00:50:33 +0000
 Subject: [PATCH 74/74] =?UTF-8?q?1680:=20en=20la=20app:=20lo=20que=20la=20?=
@@ -179762,7 +179781,7 @@ Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
  create mode 100644 app-movil/src/piezas/MandarAlgo.js
 
 diff --git a/BITACORA.md b/BITACORA.md
-index 66420e90..74782078 100644
+index 5515a419..502b46c4 100644
 --- a/BITACORA.md
 +++ b/BITACORA.md
 @@ -4,6 +4,29 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
@@ -179796,7 +179815,7 @@ index 66420e90..74782078 100644
  
  **Solo en la app (Android y iPhone)**; la web, en móvil y en PC, ya lo tenía. Denis avisó de que en la app no se podía añadir sellado, ni
 diff --git a/SCHEMA.md b/SCHEMA.md
-index d21801c3..8ba4390f 100644
+index 34553ea8..01c8d76a 100644
 --- a/SCHEMA.md
 +++ b/SCHEMA.md
 @@ -55247,6 +55247,16 @@ jugadores con la migración 1438 en el PostgreSQL local.
