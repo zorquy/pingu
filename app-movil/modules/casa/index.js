@@ -7,5 +7,8 @@ export const HAY_CASA = Boolean(nativo)
 // Los widgets no piden nada por su cuenta: enseñan lo último que les deja la app.
 export const dejarWidgets = (datos) => { try { nativo?.dejarWidgets(JSON.stringify(datos)) } catch {} }
 export const pegarWidget = (cual) => { try { return Boolean(nativo?.pegarWidget(cual)) } catch { return false } }
+// Tu ronda, fija en la pantalla de bloqueo mientras dura el torneo (Ronda.kt).
+export const empezarRonda = (datos) => { try { return Boolean(nativo?.empezarRonda(JSON.stringify(datos))) } catch { return false } }
+export const pararRonda = () => { try { nativo?.pararRonda() } catch {} }
 // Falso si no hay Instagram: entonces se usa la hoja de compartir de siempre.
 export const aInstagram = async (uri) => { try { return Boolean(await nativo?.aInstagram(uri)) } catch { return false } }

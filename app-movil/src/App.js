@@ -1,7 +1,7 @@
 // PokeDoc, la app: cinco secciones y todo lo que se abre desde ellas. Aquí no hay ninguna página
 // web: cada pantalla está hecha con piezas del móvil.
 import './base/arranque'
-import { useEffect, useMemo } from 'react'
+import { useCallback, useEffect, useMemo } from 'react'
 import { AppState, Linking, Platform } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
@@ -21,7 +21,7 @@ import { estoyEn, vigilarFallos } from './base/fallos'
 import { LETRA, Tema, usarTema } from './base/tema'
 import { Preferencias } from './base/preferencias'
 import { Sesion, usarSesion } from './base/sesion'
-import { destino, pantallaDe, modoTienda } from './enlaces'
+import { abrirEnlace, destino, pantallaDe, modoTienda } from './enlaces'
 import { Barra } from './navegacion'
 import { Avisador } from './piezas/Avisador'
 import { Escena } from './piezas/Escena'
@@ -33,6 +33,8 @@ import { conCerrojo } from './piezas/Cerrojo'
 import { DejarWidgets } from './datos/widgets'
 import { AlEntrar } from './datos/alEntrar'
 import { usarNoLeidos } from './datos/avisos'
+import { AvisosDelMovil } from './datos/avisos-movil'
+import { OfrecerAvisos } from './piezas/OfrecerAvisos'
 import Inicio from './pantallas/Inicio'
 import Aprender, { TemaDeGuias } from './pantallas/Aprender'
 import Coleccion from './pantallas/Coleccion'
@@ -185,6 +187,8 @@ function Todo() {
     const s = Linking.addEventListener('url', (e) => ir(e.url))
     return () => { clearTimeout(r); s.remove() }
   }, [listo, tienda])
+  // Lo que se abre al tocar un aviso: si la app no tiene esa pantalla, la web.
+  const irAvisado = useCallback((u) => { if (nav.isReady()) abrirEnlace(nav, u) }, [])
   if (!listo) return null
   return (
     <NavigationContainer ref={nav} theme={tema} onStateChange={() => estoyEn(nombreReal(nav.getCurrentRoute()?.name))}>
@@ -198,6 +202,8 @@ function Todo() {
       <SinCobertura />
       {!tienda && <DejarWidgets />}
       <AlEntrar />
+      <AvisosDelMovil ir={irAvisado} />
+      <OfrecerAvisos />
       {!tienda && <HolaBeta />}
       <Escena />
       <Avisador />

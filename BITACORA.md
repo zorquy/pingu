@@ -4,6 +4,22 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-24 (919) — PINGU-Claude (1682 — En la app: los avisos del móvil y tu ronda en la pantalla de bloqueo)
+
+**Solo en la app (Android y iPhone)**; la web ya tenía los suyos y no cambia. La app nativa no mandaba **ningún** aviso al móvil: solo
+pintaba el punto rojo al abrirla.
+
+- **Mensajes, foro, cambios, guías…**: cada cuarto de hora, más o menos, el móvil despierta la app y ella mira si hay algo nuevo. Tocar el
+  aviso abre su sitio. Más de tres a la vez se juntan en uno. Lo que ya has visto con la app abierta no suena.
+- **Se pide una vez**, cuando hay algo sin leer. Luego está en Avisos y en Ajustes, que dice si están encendidos.
+- **Android: tu ronda con el móvil bloqueado.** Un aviso fijo con la mesa, el rival y lo que queda; suena al salir la mesa, al empezar y a
+  falta de cinco minutos. Botones «Mi mesa» y «Llamar al juez». Se apaga solo al acabar el torneo.
+- **iPhone**: los avisos normales, sí; el de la ronda en directo necesita la cuenta de Apple (va en la 1686).
+
+**Ficheros**: app-movil: `datos/avisos-movil.js`, `datos/avisos-reglas.js`, `datos/ronda-viva.js`, `piezas/OfrecerAvisos.js`, `modules/casa` (Ronda.kt), Cuenta, Torneo, TorneoJugar, enlaces, App. En `pruebas`: `test-tanda-1682.mjs`.
+
+**Pendiente**: que lleguen al segundo pide un proyecto de Firebase (Android) y la cuenta de Apple (iPhone), que son de PINGU.
+
 ## 2026-12-24 (918) — PINGU-Claude (1681 — En la app: el enlace a un producto sellado)
 
 **Solo en la app (Android y iPhone)**; la web no cambia. Abrir en la app el enlace de una caja o una lata (`/cartas?producto=…`) llevaba a

@@ -25,6 +25,8 @@ import { anchoDe } from '../piezas/bloques'
 import { AMBAR, Anillo, Caja, Chapa, ORO, RelojGrande, VERDE, mmss, usarReloj } from '../piezas/torneo'
 import { Camino, TuLista } from './Torneo'
 import { QR } from './Tuyo'
+import { AvisarRonda } from '../piezas/OfrecerAvisos'
+import { usarRondaViva } from '../datos/ronda-viva'
 import { estoy, llamarJuez, quitarReporte, reportar, usarTorneo } from '../datos/torneo'
 import { estadoDeMesa, nombreDeRonda, recordDe, tuMesa } from '../datos/torneo-reglas'
 
@@ -32,8 +34,9 @@ const MORADO = ['#4c2a9e', '#2a1a5e', '#7c2338']
 export function TuMesa({ route, navigation }) {
   useKeepAwake()
   const { slug } = route.params; const x = usarTorneo(slug); const { d, ronda, ultima, mesa, de, puesto } = x; const yo = usarYo(); const t = usarTema(); const s = useSafeAreaInsets(); const { width } = useWindowDimensions(); const w = anchoDe(width, 3)
-  const [hoja, setHoja] = useState(null); const [va, setVa] = useState(false); const [intro, setIntro] = useState(false); const antes = useRef(null)
+  const enVivo = usarRondaViva(x, yo); const [hoja, setHoja] = useState(null); const [va, setVa] = useState(false); const [intro, setIntro] = useState(false); const antes = useRef(null)
   useLayoutEffect(() => navigation.setOptions({ headerShown: false }), [])
+  useEffect(() => { if (route.params.ver === 'juez') { setHoja('juez'); navigation.setParams({ ver: null }) } }, [route.params.ver])
   const r = ronda || ultima, m = d && tuMesa(d, r, mesa, yo), rival = m && de.get(m.rival), viva = m && !['fin', 'libre'].includes(m.fase) && r.status === 'active'
   // «Mesa 7, contra Misty»: una vez por ronda, al empezar.
   useEffect(() => { if (viva && m.rival && leerPreferencia('ronda-vista') !== r.id) { guardarPreferencia('ronda-vista', r.id); setIntro(true); vibrar('golpe'); const k = setTimeout(() => setIntro(false), 4200); return () => clearTimeout(k) } }, [r?.id, r?.status, Boolean(viva)])
@@ -46,7 +49,7 @@ export function TuMesa({ route, navigation }) {
   const digo = async (k) => { vibrar('golpe'); const que = await hacer(() => reportar(d.T, mesa, k, m.juego)); if (que === 'conciliado') avisar('Los dos decís lo mismo', 'bien'); if (que === 'disputa') avisar('No coincidís: va un juez', 'error'); if (que === 'sin_checkin') avisar('Se decidió por no presentarse', 'error') }
   const rec = (u) => recordDe(puesto.get(u))
   const barra = (titulo, derecha) => <View style={{ height: 54, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 8, marginTop: s.top }}><Toque accessibilityLabel="Volver" hunde={0.88} onPress={navigation.goBack} estilo={{ width: 46, height: 46, alignItems: 'center', justifyContent: 'center' }}><Icono nombre="arrowLeft" tamano={25} color="#fff" /></Toque><Texto tipo="titulo" color="#fff" numberOfLines={1} estilo={{ flex: 1 }}>{titulo}</Texto><View style={{ paddingRight: 8 }}>{derecha}</View></View>
-  if (!viva) return <Entre x={x} m={m} r={r} yo={yo} barra={barra} s={s} navigation={navigation} slug={slug} />
+  if (!viva) return <Entre enVivo={enVivo} x={x} m={m} r={r} yo={yo} barra={barra} s={s} navigation={navigation} slug={slug} />
   const jug = (p, u, mio) => <Toque disabled={mio} onPress={() => navigation.navigate('Persona', { username: p.username, id: u, perfil: p })} estilo={{ flex: 1, alignItems: 'center', gap: 6 }}><Avatar perfil={p} tamano={78} aro="#fff" /><Texto tipo="titulo" color="#fff" numberOfLines={1}>{mio ? 'Tú' : nombreDe(p)}</Texto><Texto tipo="chico" color="rgba(255,255,255,.75)">{rec(u)}</Texto></Toque>
   const tcg = d.I.find((i) => i.user_id === m.rival)?.tcg_live_username, rivalHaDicho = m.rivalDice && !m.dicho
   return <Seccion value="Jugar"><View style={{ flex: 1, backgroundColor: t.fondo }}><ScrollView contentContainerStyle={{ paddingBottom: s.bottom + 24 }}>
@@ -82,7 +85,7 @@ function Empieza({ x, m, r, yo, rec, cerrar }) {
     <View style={{ position: 'absolute', top: s.top + 14, alignSelf: 'center', height: 38, paddingHorizontal: 16, borderRadius: 19, justifyContent: 'center', backgroundColor: 'rgba(8,8,24,.55)' }}><Texto tipo="fuerte" color="#fff">{nombreDeRonda(x.d, r)}</Texto></View></Toque></Animated.View>
 }
 // Entre rondas: cómo te ha ido, cuánto falta para la siguiente y tu camino.
-function Entre({ x, m, r, yo, barra, s, navigation, slug }) {
+function Entre({ enVivo, x, m, r, yo, barra, s, navigation, slug }) {
   const { d, ronda, puesto, mov, de } = x; const t = usarTema(); const e = puesto.get(yo), como = m?.fase === 'fin' ? m.como : m?.fase === 'libre' ? 'gana' : null, n = mov.get(yo) || 0
   const M0 = ronda ? d.P.filter((p) => p.round_id === ronda.id && p.player_b_id) : [], fin = M0.filter((p) => estadoDeMesa(d, ronda, p) === 'fin').length, faltan = M0.length - fin, pronto = ronda?.status === 'pending', acabado = d.T.status === 'finished'
   const [c1, c2] = { gana: ['#1f8f60', '#0f4a35'], pierde: ['#8f3a45', '#3a161c'], empate: ['#4b6272', '#22303c'] }[como] || ['#4c2a9e', '#1d1140']
@@ -92,6 +95,7 @@ function Entre({ x, m, r, yo, barra, s, navigation, slug }) {
         {e && !pronto && <View style={{ flexDirection: 'row', gap: 30, marginTop: 8 }}>{[[como === 'gana' ? '+3' : como === 'empate' ? '+1' : '0', 'esta ronda'], [e.matchPoints, 'puntos'], [`${e.i + 1}.º`, n > 0 ? `subes ${n}` : n < 0 ? `bajas ${-n}` : 'tu puesto']].map(([v, k]) => <View key={k} style={{ alignItems: 'center' }}><Texto tipo="grande" color="#fff">{v}</Texto><Texto tipo="nota" color="#ffffffb0">{k}</Texto></View>)}</View>}</Animated.View></View>
     <Caja estilo={{ gap: 16 }}><Texto tipo="fuerte">Tu camino</Texto><Camino d={d} yo={yo} /></Caja>
     {ronda?.status === 'active' && M0.length > 0 && <Caja estilo={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}><Anillo tam={78} pct={fin / M0.length} color="#9d7bf5" fondo={t.cajaAlta} grueso={9}><Texto tipo="titulo">{fin}/{M0.length}</Texto></Anillo><View style={{ flex: 1 }}><Texto tipo="titulo">{faltan ? `Faltan ${faltan} ${faltan === 1 ? 'mesa' : 'mesas'}` : 'Han acabado todas'}</Texto><Texto tipo="chico" color="medio">{faltan ? 'Te avisamos cuando salga la siguiente' : 'La siguiente está al salir'}</Texto></View></Caja>}
+    <AvisarRonda v={enVivo} />
     <Boton suave texto={acabado ? 'Ver cómo ha quedado' : 'Ver las mesas y la tabla'} icono="layoutGrid" onPress={() => navigation.navigate('Torneo', { slug })} estilo={{ marginHorizontal: M }} />
   </ScrollView></View></Seccion>
 }

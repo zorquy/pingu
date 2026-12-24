@@ -55247,6 +55247,17 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1682 — En la app: los avisos del móvil y tu ronda en la pantalla de bloqueo
+
+- **Avisos** (`datos/avisos-movil.js`): `expo-background-task` cada 15 min (WorkManager / BGTaskScheduler). Lee `user_notifications` sin
+  leer y `private_messages` posteriores a `last_read_at`, de los últimos 3 días. Lo ya sonado o visto se guarda por id en `avisos-vistos`
+  (200), no por hora: así da igual que el reloj del móvil vaya mal. Con la app abierta la misma pasada va «callada» y solo apunta.
+- Android: tres canales (`mensajes`, `torneos`, `general`), que se apagan sueltos en los ajustes del móvil.
+- **Ronda** (`modules/casa`, `Ronda.kt`): servicio en primer plano `dataSync`, máximo seis horas seguidas en Android 15 (abrir la app
+  vuelve a contar). Cada 20 s lee con la clave pública `tournaments`, `rounds`, `tournament_matches` y `user_profiles`. No lleva la sesión.
+  Arranca al abrir un torneo tuyo en juego o al que le faltan menos de dos horas, si lo has encendido y hay permiso.
+- Enlaces nuevos en la app: `/torneo/<slug>/mesa` (`?ver=juez`) y `/mensajes?c=<id>`.
+
 ## Tanda 1681 — En la app: el enlace a un producto sellado
 
 - `pantallaDe()` mira `?producto=` antes de separar tienda y persona: vale para las dos.

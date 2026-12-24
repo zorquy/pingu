@@ -20,6 +20,7 @@ export function pantallaDe(url, tienda = esTienda) {
   if (p[0] === 'cartas' && q.get('producto')) return ['Producto', { id: q.get('producto') }]
   if (tienda) {
     if (!p.length || p[0] === 'tienda' || p[0] === 'index') { const x = q.get('porponer') ? ['Stock', 'porponer'] : DE_TIENDA[q.get('ver')] || ['Panel', 'hoy']; return [x[0], { parte: { id: x[1], en: Date.now() } }] }
+    if (p[0] === 'mensajes' && q.get('c')) return ['Conversacion', { id: q.get('c') }]
     if (p[0] === 'mensajes') return ['Pedidos', { parte: { id: 'mensajes', en: Date.now() } }]
     if (p[0] === 'torneo' && p[1]) return ['Torneo', { slug: p[1] }]
     if (p[0] === 'avisos') return ['Avisos']
@@ -35,6 +36,7 @@ export function pantallaDe(url, tienda = esTienda) {
   if (p[0] === 'carta' && p[1]) return ['Carta', { ruta: p[1] }]
   if (p[0] === 'cartas' && q.get('set')) return ['Expansion', { id: q.get('set') }]
   if (p[0] === 'eventos' && p[1]) return ['Evento', { slug: p[1] }]
+  if (p[0] === 'torneo' && p[2] === 'mesa') return ['TuMesa', { slug: p[1], ver: q.get('ver') }]
   if (p[0] === 'torneo' && p[1]) return ['Torneo', { slug: p[1] }]
   if (p[0] === 'avisos') return ['Avisos']
   const reto = RETOS.find((r) => r.ruta === `/${p[0]}`)
@@ -42,7 +44,7 @@ export function pantallaDe(url, tienda = esTienda) {
   if (p[0] === 'tu-2026') return p[1] ? null : ['TuAnio']
   if (p[0] === 'rep' && p[1]) return ['Repeticion', { id: p[1] }]
   if (p[0] === 'repeticiones') return ['Repeticiones']
-  if (p[0] === 'mensajes') return ['Mensajes']
+  if (p[0] === 'mensajes') return q.get('c') ? ['Conversacion', { id: q.get('c') }] : ['Mensajes']
   const PARTE = { aprender: ['Aprender', 'guias'], cursos: ['Aprender', 'cursos'], retos: ['Aprender', 'retos'], glosario: ['Aprender', 'glosario'], noticias: ['Inicio', 'noticias'], lanzamientos: ['Inicio', 'proximos'], novedades: ['Inicio', 'novedades'], foro: ['Comunidad', 'foro'], eventos: ['Comunidad', 'eventos'], usuarios: ['Comunidad', 'gente'], creadores: ['Comunidad', 'creadores'], 'mi-coleccion': ['Colección', 'panel'], cartas: ['Colección', 'cartas'], tiendas: ['Colección', 'tiendas'], torneos: ['Jugar', 'torneos'], meta: ['Jugar', 'meta'], mazos: ['Jugar', 'mazos'], 'mis-partidas': ['Jugar', 'partidas'] }[p[0]]
   return PARTE ? [PARTE[0], { parte: { id: PARTE[1], en: Date.now() } }] : null
 }

@@ -27,6 +27,8 @@ import { ListaVisual } from '../piezas/ListaVisual'
 import { arquetipoDeMazo, dexesDeNombre } from '../../../js/torneos/arquetipos.js'
 import { conPuerta, confirmarPlaza, darmeDeBaja, entregarLista, inscribirse, usarTorneo } from '../datos/torneo'
 import { caminoDe, estadoDeMesa, ganaDe, nombreDeRonda, recordDe, tuMesa } from '../datos/torneo-reglas'
+import { AvisarRonda } from '../piezas/OfrecerAvisos'
+import { usarRondaViva } from '../datos/ronda-viva'
 import { cargarSets, cartasPorIds, misMazos } from '../../../js/constructor/datos.js'
 import { textoTcgLive } from '../../../js/constructor/nucleo.js'
 import { parseDecklist, validateDecklist } from '../../../js/torneos/motor.js'
@@ -36,14 +38,14 @@ export default function Torneo({ route, navigation }) {
   const { slug, previa } = route.params
   const yo = usarYo(); const t = usarTema(); const { width } = useWindowDimensions(); const x = usarTorneo(slug); const { d } = x
   const T = d?.T || previa; const nombre = (T?.name || '').replace(/\p{Extended_Pictographic}|️/gu, '').trim()
-  const [ver, setVer] = useState(null); const [mas, setMas] = useState(false); const [jugador, setJugador] = useState(null)
+  const enVivo = usarRondaViva(x, yo); const [ver, setVer] = useState(null); const [mas, setMas] = useState(false); const [jugador, setJugador] = useState(null)
   useLayoutEffect(() => navigation.setOptions({ title: '', headerRight: () => <View style={{ flexDirection: 'row' }}><BotonDeCabecera icono="share" nombre="Compartir" onPress={() => Share.share({ message: `${nombre || 'Torneo'}\n${WEB}/torneo/${slug}` })} />{x.mia && !['finished', 'cancelled'].includes(T?.status) && <BotonDeCabecera icono="moreHorizontal" nombre="Más" onPress={() => setMas(true)} />}</View> }), [nombre, x.mia, T?.status])
   if (x.isError && !d) return <Fallo reintentar={x.refetch} />
   if (x.nohay) return <Vacio icono="trophy" titulo="Este torneo ya no está" />
   const antes = ANTES.includes(T?.status), juega = T?.status === 'in_progress', fin = T?.status === 'finished', cuadro = d?.R.some((r) => r.phase === 'top_cut')
   const P = d ? [['info', 'Info', 'info'], juega && x.mia && ['mia', 'Tu torneo', 'cruce'], d.R.length > 0 && ['mesas', 'Mesas', 'layoutGrid'], d.P.length > 0 && ['tabla', 'Tabla', 'medal'], cuadro && ['cuadro', 'Cuadro', 'trophy'], (antes || !d.P.length) && x.activos.length > 0 && ['gente', 'Quién juega', 'users']].filter(Boolean) : []
   const puesta = P.some((p) => p[0] === ver) ? ver : juega ? (x.mia ? 'mia' : 'mesas') : 'info'
-  const aqui = { ...x, navigation, yo, slug, width, abrirJugador: setJugador }
+  const aqui = { ...x, enVivo, navigation, yo, slug, width, abrirJugador: setJugador }
   return <Seccion value="Jugar"><ScrollView contentContainerStyle={{ paddingBottom: 60 }} stickyHeaderIndices={d ? [1] : undefined} refreshControl={<Tirar onRefresh={x.refetch} />}>
     <View style={{ gap: 14, paddingBottom: 14 }}>
       {antes || fin || !d ? <Cartel T={T} nombre={nombre} /> : <Texto tipo="grande" estilo={{ paddingHorizontal: M }}>{nombre}</Texto>}
@@ -71,6 +73,7 @@ function Antes({ x }) {
   const hacer = async (f, bien) => { setVa(true); try { await f(); vibrar('bien'); if (bien) avisar(bien, 'bien') } catch (e) { vibrar('mal'); avisar(e.message, 'error') } setVa(false) }
   const paso = (icono, titulo, debajo, si, onPress) => <Toque key={titulo} disabled={!onPress} hunde={0.985} onPress={onPress} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 13, height: 56 }}><View style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: si ? VERDE : t.cajaAlta }}><Icono nombre={si ? 'check' : icono} tamano={20} color={si ? '#fff' : 'medio'} /></View><View style={{ flex: 1 }}><Texto tipo="fuerte">{titulo}</Texto><Texto tipo="nota" color="medio">{debajo}</Texto></View>{onPress && <Icono nombre="chevronRight" tamano={18} color="medio" />}</Toque>
   return <>
+    <AvisarRonda v={x.enVivo} />
     {q > 0 && q < 2 * 864e5 && <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 8 }}>{[[Math.floor(q / 36e5), 'horas'], [Math.floor((q % 36e5) / 6e4), 'min'], [Math.floor((q % 6e4) / 1000), 's']].map(([n, k]) => <View key={k} style={{ width: 84, height: 80, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: '#4c2a9e' }}><Texto tipo="cifra" color="#fff" estilo={{ fontSize: 36, lineHeight: 40, fontVariant: ['tabular-nums'] }}>{n}</Texto><Texto tipo="nota" color="#cfc3f3">{k}</Texto></View>)}</View>}
     {!mia && T.status === 'registration_open' && (T.format === 'league' || T.inscripcion !== 'organizador' || online ? <Boton texto={llena ? 'Ponerme en la cola' : 'Apuntarme'} icono="plus" onPress={() => (!yo ? navigation.navigate('Entrar') : online ? setApuntar(true) : hacer(() => inscribirse(T, '', Boolean(llena)), 'Estás dentro'))} estilo={{ marginHorizontal: M }} /> : <Texto color="medio" centro>Te apuntan allí, en la mesa de inscripción.</Texto>)}
     {mia && <Caja estilo={{ gap: 4 }}>{paso('user', espera ? 'En la cola' : 'Apuntado', espera ? 'Entras si alguien se baja' : mia.tcg_live_username ? `Como ${mia.tcg_live_username} en TCG Live` : 'Tienes tu plaza', !espera)}
@@ -96,6 +99,7 @@ function TuTorneo({ x }) {
   const { d, ronda, mesa, de, yo, navigation, slug, puesto } = x; const m = tuMesa(d, ronda || d.R.at(-1), mesa, yo), rival = m && de.get(m.rival), viva = ronda?.status === 'active' && m && !['fin', 'libre'].includes(m.fase), e = puesto.get(yo)
   const M0 = ronda ? d.P.filter((p) => p.round_id === ronda.id && p.player_b_id) : [], hechas = M0.filter((p) => estadoDeMesa(d, ronda, p) === 'fin').length
   return <View style={{ gap: 14, paddingTop: 14 }}>
+    <AvisarRonda v={x.enVivo} />
     <Toque hunde={0.985} onPress={() => navigation.navigate('TuMesa', { slug })} estilo={{ marginHorizontal: M, borderRadius: 28, overflow: 'hidden', padding: 20, gap: 14 }}><LinearGradient colors={viva ? ['#4c2a9e', '#7c2338'] : ['#24506b', '#17324a']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: 'absolute', inset: 0 }} />
       <View style={{ flexDirection: 'row', alignItems: 'center' }}><Texto tipo="titulo" color="#fff" estilo={{ flex: 1 }}>{viva ? `Mesa ${mesa.table_number}` : ronda ? nombreDeRonda(d, ronda) : 'Entre rondas'}</Texto>{viva && <RelojTexto ronda={ronda} tipo="titulo" color="#fff" />}</View>
       {viva ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 13 }}><Avatar perfil={rival} tamano={62} aro="#fff" /><View style={{ flex: 1 }}><Texto tipo="grande" color="#fff" numberOfLines={1}>{nombreDe(rival)}</Texto><Texto color="#ffffffb0">{{ estoy: 'Di que estás', juega: 'Se juega ahora', espera: 'Falta que lo diga tu rival', disputa: 'Va un juez', pronto: 'Está a punto de empezar' }[m.fase]}</Texto></View></View> : <Texto color="#ffffffc0">{m?.fase === 'fin' ? { gana: 'Has ganado tu mesa', pierde: 'Esta no ha podido ser', empate: 'Has empatado' }[m.como] : m?.fase === 'libre' ? 'Esta ronda la tienes libre: suma como ganada' : 'Te avisamos cuando salga la siguiente'}</Texto>}

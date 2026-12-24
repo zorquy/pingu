@@ -923,3 +923,6 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
   web. No hay botón de Cardmarket; TCGplayer sí, más abajo.
 - **Un nombre sin importar solo falla al abrir esa pantalla** (1680): `herramientas/app-movil/sin-definir.mjs`, en la rama `pruebas`,
   los busca en toda la app en un segundo. Se pasa siempre antes de compilar.
+- **Un aviso del móvil sale de `datos/avisos-movil.js`** (1682): trae lo que hay en `user_notifications`, así que un tipo nuevo de la web
+  suena solo en la app. Si su enlace no lo conoce `enlaces.js`, se abre la web: añádelo ahí. Una app cerrada no puede mirar más a menudo
+  que cada cuarto de hora; lo que no puede esperar (una ronda) va en un servicio con aviso fijo (`Ronda.kt`), y solo en Android.

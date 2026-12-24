@@ -20,7 +20,8 @@ export const seguro = {
   },
   async removeItem(k) { await SecureStore.deleteItemAsync(`${k}.n`) },
 }
-export const supabase = createClient('https://zqamujmfavwrsqlgbead.supabase.co', 'sb_publishable_ohfCPNNVCoqcVBainTbDlg_04mJliQZ', {
+export const BASE = 'https://zqamujmfavwrsqlgbead.supabase.co', CLAVE = 'sb_publishable_ohfCPNNVCoqcVBainTbDlg_04mJliQZ'
+export const supabase = createClient(BASE, CLAVE, {
   auth: { storage: Platform.OS === 'web' ? globalThis.localStorage : seguro, persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, flowType: 'pkce' },
 })
 AppState.addEventListener('change', (e) => { if (e === 'active') supabase.auth.startAutoRefresh(); else supabase.auth.stopAutoRefresh() })
