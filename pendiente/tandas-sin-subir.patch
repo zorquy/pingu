@@ -1,0 +1,848 @@
+From 759aca220a528a20931517a3a3980ec0d73120eb Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 24 Dec 2026 09:29:38 +0000
+Subject: [PATCH] =?UTF-8?q?1682:=20en=20la=20app:=20los=20avisos=20del=20m?=
+ =?UTF-8?q?=C3=B3vil=20y=20tu=20ronda=20en=20la=20pantalla=20de=20bloqueo?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
+---
+ BITACORA.md                                   |  16 ++
+ SCHEMA.md                                     |  11 ++
+ app-movil/app.json                            |   2 +-
+ .../casa/android/src/main/AndroidManifest.xml |   9 ++
+ .../main/java/es/pokedoc/casa/CasaModule.kt   |   4 +
+ .../src/main/java/es/pokedoc/casa/Ronda.kt    | 149 ++++++++++++++++++
+ .../src/main/res/drawable/casa_aviso.xml      |   7 +
+ app-movil/modules/casa/index.js               |   3 +
+ app-movil/package-lock.json                   |  33 ++++
+ app-movil/package.json                        |   2 +
+ app-movil/src/App.js                          |  10 +-
+ app-movil/src/base/supabase.js                |   3 +-
+ app-movil/src/datos/avisos-movil.js           |  90 +++++++++++
+ app-movil/src/datos/avisos-reglas.js          |  22 +++
+ app-movil/src/datos/ronda-viva.js             |  19 +++
+ app-movil/src/enlaces.js                      |   4 +-
+ app-movil/src/pantallas/Cuenta.js             |   7 +-
+ app-movil/src/pantallas/Torneo.js             |   8 +-
+ app-movil/src/pantallas/TorneoJugar.js        |  10 +-
+ app-movil/src/piezas/OfrecerAvisos.js         |  40 +++++
+ normas/interfaz.md                            |   3 +
+ 21 files changed, 439 insertions(+), 13 deletions(-)
+ create mode 100644 app-movil/modules/casa/android/src/main/java/es/pokedoc/casa/Ronda.kt
+ create mode 100644 app-movil/modules/casa/android/src/main/res/drawable/casa_aviso.xml
+ create mode 100644 app-movil/src/datos/avisos-movil.js
+ create mode 100644 app-movil/src/datos/avisos-reglas.js
+ create mode 100644 app-movil/src/datos/ronda-viva.js
+ create mode 100644 app-movil/src/piezas/OfrecerAvisos.js
+
+diff --git a/BITACORA.md b/BITACORA.md
+index 9487cec6..e3f9be5e 100644
+--- a/BITACORA.md
++++ b/BITACORA.md
+@@ -4,6 +4,22 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+ antes de cada push (ver CLAUDE.md). Formato:
+ 
+ ```
++## 2026-12-24 (919) — PINGU-Claude (1682 — En la app: los avisos del móvil y tu ronda en la pantalla de bloqueo)
++
++**Solo en la app (Android y iPhone)**; la web ya tenía los suyos y no cambia. La app nativa no mandaba **ningún** aviso al móvil: solo
++pintaba el punto rojo al abrirla.
++
++- **Mensajes, foro, cambios, guías…**: cada cuarto de hora, más o menos, el móvil despierta la app y ella mira si hay algo nuevo. Tocar el
++  aviso abre su sitio. Más de tres a la vez se juntan en uno. Lo que ya has visto con la app abierta no suena.
++- **Se pide una vez**, cuando hay algo sin leer. Luego está en Avisos y en Ajustes, que dice si están encendidos.
++- **Android: tu ronda con el móvil bloqueado.** Un aviso fijo con la mesa, el rival y lo que queda; suena al salir la mesa, al empezar y a
++  falta de cinco minutos. Botones «Mi mesa» y «Llamar al juez». Se apaga solo al acabar el torneo.
++- **iPhone**: los avisos normales, sí; el de la ronda en directo necesita la cuenta de Apple (va en la 1686).
++
++**Ficheros**: app-movil: `datos/avisos-movil.js`, `datos/avisos-reglas.js`, `datos/ronda-viva.js`, `piezas/OfrecerAvisos.js`, `modules/casa` (Ronda.kt), Cuenta, Torneo, TorneoJugar, enlaces, App. En `pruebas`: `test-tanda-1682.mjs`.
++
++**Pendiente**: que lleguen al segundo pide un proyecto de Firebase (Android) y la cuenta de Apple (iPhone), que son de PINGU.
++
+ ## 2026-12-24 (918) — PINGU-Claude (1681 — En la app: el enlace a un producto sellado)
+ 
+ **Solo en la app (Android y iPhone)**; la web no cambia. Abrir en la app el enlace de una caja o una lata (`/cartas?producto=…`) llevaba a
+diff --git a/SCHEMA.md b/SCHEMA.md
+index 272363ec..201c0b88 100644
+--- a/SCHEMA.md
++++ b/SCHEMA.md
+@@ -55247,6 +55247,17 @@ jugadores con la migración 1438 en el PostgreSQL local.
+ - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
+   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
+ 
++## Tanda 1682 — En la app: los avisos del móvil y tu ronda en la pantalla de bloqueo
++
++- **Avisos** (`datos/avisos-movil.js`): `expo-background-task` cada 15 min (WorkManager / BGTaskScheduler). Lee `user_notifications` sin
++  leer y `private_messages` posteriores a `last_read_at`, de los últimos 3 días. Lo ya sonado o visto se guarda por id en `avisos-vistos`
++  (200), no por hora: así da igual que el reloj del móvil vaya mal. Con la app abierta la misma pasada va «callada» y solo apunta.
++- Android: tres canales (`mensajes`, `torneos`, `general`), que se apagan sueltos en los ajustes del móvil.
++- **Ronda** (`modules/casa`, `Ronda.kt`): servicio en primer plano `dataSync`, máximo seis horas seguidas en Android 15 (abrir la app
++  vuelve a contar). Cada 20 s lee con la clave pública `tournaments`, `rounds`, `tournament_matches` y `user_profiles`. No lleva la sesión.
++  Arranca al abrir un torneo tuyo en juego o al que le faltan menos de dos horas, si lo has encendido y hay permiso.
++- Enlaces nuevos en la app: `/torneo/<slug>/mesa` (`?ver=juez`) y `/mensajes?c=<id>`.
++
+ ## Tanda 1681 — En la app: el enlace a un producto sellado
+ 
+ - `pantallaDe()` mira `?producto=` antes de separar tienda y persona: vale para las dos.
+diff --git a/app-movil/app.json b/app-movil/app.json
+index e2ceebf4..ad31d50b 100644
+--- a/app-movil/app.json
++++ b/app-movil/app.json
+@@ -19,7 +19,7 @@
+     "android": { "package": "es.pokedoc.app", "versionCode": 112, "adaptiveIcon": { "foregroundImage": "./recursos/icono-frente.png", "backgroundColor": "#0b1219" }, "predictiveBackGestureEnabled": true,
+       "blockedPermissions": ["android.permission.RECORD_AUDIO", "android.permission.SYSTEM_ALERT_WINDOW", "android.permission.WRITE_SETTINGS", "android.permission.ACTIVITY_RECOGNITION"] },
+     "plugins": [
+-      "expo-font", "expo-apple-authentication", "expo-secure-store", "expo-web-browser", "expo-local-authentication", "expo-image", "expo-notifications",
++      "expo-font", "expo-apple-authentication", "expo-secure-store", "expo-web-browser", "expo-local-authentication", "expo-image", "expo-notifications", "expo-background-task",
+       ["expo-splash-screen", { "backgroundColor": "#0b1219", "image": "./recursos/arranque.png", "imageWidth": 118 }],
+       ["expo-camera", { "cameraPermission": "Para escanear tus cartas y añadirlas a tu colección.", "microphonePermission": false, "recordAudioAndroid": false }],
+       ["expo-build-properties", { "android": { "buildArchs": ["arm64-v8a", "armeabi-v7a", "x86_64"] } }]
+diff --git a/app-movil/modules/casa/android/src/main/AndroidManifest.xml b/app-movil/modules/casa/android/src/main/AndroidManifest.xml
+index f7c0b45e..f902152e 100644
+--- a/app-movil/modules/casa/android/src/main/AndroidManifest.xml
++++ b/app-movil/modules/casa/android/src/main/AndroidManifest.xml
+@@ -1,7 +1,16 @@
+ <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+   <!-- Para saber si está Instagram y mandarle la historia. -->
+   <queries><package android:name="com.instagram.android" /></queries>
++  <!-- El aviso fijo de tu ronda (Ronda.kt): sigue mirando con la app cerrada y la pantalla apagada. -->
++  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
++  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
++  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
++  <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
++  <uses-permission android:name="android.permission.WAKE_LOCK" />
+   <application>
++    <!-- El icono de los avisos, para los que manda la app (`avisos-movil.js`). -->
++    <meta-data android:name="expo.modules.notifications.default_notification_icon" android:resource="@drawable/casa_aviso" />
++    <service android:name=".Ronda" android:exported="false" android:foregroundServiceType="dataSync" />
+     <receiver android:name=".Coleccion" android:exported="false" android:label="@string/casa_coleccion">
+       <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+       <meta-data android:name="android.appwidget.provider" android:resource="@xml/casa_coleccion" />
+diff --git a/app-movil/modules/casa/android/src/main/java/es/pokedoc/casa/CasaModule.kt b/app-movil/modules/casa/android/src/main/java/es/pokedoc/casa/CasaModule.kt
+index ad201d95..85f2ad9a 100644
+--- a/app-movil/modules/casa/android/src/main/java/es/pokedoc/casa/CasaModule.kt
++++ b/app-movil/modules/casa/android/src/main/java/es/pokedoc/casa/CasaModule.kt
+@@ -26,6 +26,10 @@ class CasaModule : Module() {
+       else m.requestPinAppWidget(ComponentName(ctx, k), null, null)
+     }
+ 
++    // Tu ronda en la pantalla de bloqueo (Ronda.kt). Falso si no puede (sin permiso de avisos).
++    Function("empezarRonda") { datos: String -> Ronda.empezar(ctx.applicationContext, datos) }
++    Function("pararRonda") { Ronda.parar(ctx.applicationContext) }
++
+     // Instagram tiene una puerta para las historias dentro de «compartir». Si un día cambia de
+     // nombre, se le manda igual y pregunta dónde ponerla.
+     AsyncFunction("aInstagram") { uri: String ->
+diff --git a/app-movil/modules/casa/android/src/main/java/es/pokedoc/casa/Ronda.kt b/app-movil/modules/casa/android/src/main/java/es/pokedoc/casa/Ronda.kt
+new file mode 100644
+index 00000000..ff3f33cb
+--- /dev/null
++++ b/app-movil/modules/casa/android/src/main/java/es/pokedoc/casa/Ronda.kt
+@@ -0,0 +1,149 @@
++package es.pokedoc.casa
++
++import android.Manifest
++import android.app.Notification
++import android.app.NotificationChannel
++import android.app.NotificationManager
++import android.app.PendingIntent
++import android.app.Service
++import android.content.Context
++import android.content.Intent
++import android.content.pm.PackageManager
++import android.content.pm.ServiceInfo
++import android.net.Uri
++import android.os.Build
++import android.os.Handler
++import android.os.HandlerThread
++import android.os.IBinder
++import android.os.PowerManager
++import java.net.HttpURLConnection
++import java.net.URL
++import java.time.OffsetDateTime
++import org.json.JSONArray
++import org.json.JSONObject
++
++// TU RONDA, EN LA PANTALLA DE BLOQUEO (tanda 1682). Mientras juegas un torneo, un aviso fijo dice tu mesa, tu rival
++// y lo que queda; y suena al salir la mesa, al empezar y a falta de cinco minutos, con la app cerrada. Mira cada
++// 20 segundos lo que cualquiera puede ver del torneo (rondas y mesas), así que no necesita tu sesión.
++class Ronda : Service() {
++  private var hilo: HandlerThread? = null
++  private var mano: Handler? = null
++  private var despierto: PowerManager.WakeLock? = null
++  private var datos = JSONObject()
++  private val nombres = HashMap<String, String>()
++
++  override fun onBind(i: Intent?): IBinder? = null
++
++  override fun onStartCommand(i: Intent?, f: Int, id: Int): Int {
++    if (i?.action == PARAR) { fin(); return START_NOT_STICKY }
++    datos = try { JSONObject(i?.getStringExtra("datos") ?: "{}") } catch (_: Exception) { JSONObject() }
++    canales(this)
++    // Android exige enseñar el aviso a los pocos segundos de arrancar, antes de saber nada.
++    val n = aviso("Tu torneo", datos.optString("nombre"), null)
++    try { if (Build.VERSION.SDK_INT >= 29) startForeground(FIJO, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC) else startForeground(FIJO, n) } catch (_: Exception) { stopSelf(); return START_NOT_STICKY }
++    if (datos.optString("torneo").isEmpty()) { fin(); return START_NOT_STICKY }
++    if (hilo == null) {
++      hilo = HandlerThread("ronda").also { it.start(); mano = Handler(it.looper) }
++      despierto = (getSystemService(Context.POWER_SERVICE) as PowerManager).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "pokedoc:ronda").also { it.acquire(6 * 3600_000L) }
++    }
++    mano?.removeCallbacksAndMessages(null); mano?.post(::mirar)
++    return START_REDELIVER_INTENT
++  }
++
++  // Desde Android 15 un aviso así dura seis horas seguidas; abrir la app vuelve a contarlas de cero.
++  override fun onTimeout(id: Int, tipo: Int) { suena("cansado", "Seguimos cuando abras PokeDoc", "Tu móvil solo nos deja mirar seis horas seguidas"); fin() }
++  override fun onDestroy() { hilo?.quitSafely(); hilo = null; mano = null; despierto?.let { if (it.isHeld) it.release() }; despierto = null; super.onDestroy() }
++  private fun fin() { if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_REMOVE); stopSelf() }
++
++  private fun mirar() {
++    val sigue = try { paso() } catch (_: Exception) { true } // sin cobertura se deja lo último y se vuelve a probar
++    if (sigue) mano?.postDelayed(::mirar, 20_000) else fin()
++  }
++
++  // Devuelve falso cuando ya no hay nada que mirar.
++  private fun paso(): Boolean {
++    val t = datos.getString("torneo"); val yo = datos.getString("yo"); val nombre = datos.optString("nombre")
++    val T = pide("tournaments?id=eq.$t&select=status").optJSONObject(0) ?: return false
++    val estado = T.optString("status")
++    if (estado == "finished" || estado == "cancelled") { suena("fin", if (estado == "finished") "Ha terminado: mira cómo has quedado" else "Se ha cancelado", nombre); return false }
++    val r = pide("rounds?tournament_id=eq.$t&select=id,round_number,phase,status,ends_at&order=round_number.desc&limit=1").optJSONObject(0)
++    val n = r?.optInt("round_number") ?: 0; val ronda = if (r?.optString("phase") == "top_cut") "La final" else "Ronda $n"
++    if (r == null || r.optString("status") == "finished") { fijo(if (n == 0) "Aún no ha empezado" else "Esperando la siguiente ronda", nombre, null); return true }
++    val id = r.getString("id")
++    val m = pide("tournament_matches?round_id=eq.$id&or=(player_a_id.eq.$yo,player_b_id.eq.$yo)&select=table_number,status,player_a_id,player_b_id").optJSONObject(0)
++    if (m == null) { fijo("$ronda: esta no la juegas", nombre, null); return true }
++    val otro = if (m.optString("player_a_id") == yo) m.optString("player_b_id") else m.optString("player_a_id")
++    val quien = if (otro.isEmpty() || otro == "null") "" else de(otro)
++    val mesa = "Mesa ${m.optInt("table_number")}" + if (quien.isEmpty()) "" else " contra $quien"
++    val como = m.optString("status")
++    if (como == "bye") { suena("$id-libre", "$ronda: descansas", "Tienes la ronda ganada"); fijo("$ronda: descansas", nombre, null); return true }
++    if (como !in VIVAS) { fijo("Tu mesa ha terminado", "Te avisamos al salir la siguiente", null); return true }
++    if (r.optString("status") == "pending") { suena("$id-mesa", mesa, "$ronda · aún no ha empezado, ve yendo"); fijo(mesa, "$ronda · aún no ha empezado", null); return true }
++    val hasta = if (r.isNull("ends_at")) null else try { OffsetDateTime.parse(r.getString("ends_at")).toInstant().toEpochMilli() } catch (_: Exception) { null }
++    suena("$id-empieza", "Empieza: $mesa", ronda)
++    val quedan = (hasta ?: 0) - System.currentTimeMillis()
++    if (hasta != null && quedan in 1..300_000) suena("$id-cinco", if (quedan > 240_000) "Quedan 5 minutos" else "Queda poco", mesa)
++    fijo(mesa, if (hasta != null && quedan <= 0) "$ronda · se ha acabado el tiempo" else ronda, hasta?.takeIf { quedan > 0 })
++    return true
++  }
++
++  private fun de(id: String) = nombres.getOrPut(id) { pide("user_profiles?id=eq.$id&select=display_name,username").optJSONObject(0)?.let { p -> p.optString("display_name").takeIf { it.isNotBlank() && it != "null" } ?: p.optString("username") } ?: "" }
++  private fun pide(ruta: String): JSONArray {
++    val h = URL("${datos.getString("base")}/rest/v1/$ruta").openConnection() as HttpURLConnection
++    h.connectTimeout = 8000; h.readTimeout = 8000; h.setRequestProperty("apikey", datos.getString("clave"))
++    try { return JSONArray(h.inputStream.use { it.bufferedReader().readText() }) } finally { h.disconnect() }
++  }
++
++  private var ultimo = ""
++  private fun fijo(titulo: String, debajo: String, hasta: Long?) {
++    val k = "$titulo|$debajo|$hasta"; if (k == ultimo) return; ultimo = k
++    avisos(this).notify(FIJO, aviso(titulo, debajo, hasta))
++  }
++
++  private fun abrir(ruta: String, n: Int) = PendingIntent.getActivity(this, n, Intent(Intent.ACTION_VIEW, Uri.parse("es.pokedoc.app://torneo/${datos.optString("slug")}/$ruta")).setPackage(packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
++
++  private fun aviso(titulo: String, debajo: String, hasta: Long?): Notification {
++    val b = (if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, VIVA) else @Suppress("DEPRECATION") Notification.Builder(this))
++      .setSmallIcon(R.drawable.casa_aviso).setColor(MORADO).setContentTitle(titulo).setContentText(debajo).setOngoing(true).setOnlyAlertOnce(true)
++      .setVisibility(Notification.VISIBILITY_PUBLIC).setCategory(Notification.CATEGORY_PROGRESS).setContentIntent(abrir("mesa", 1))
++    if (hasta != null) {
++      b.setWhen(hasta).setShowWhen(true).setUsesChronometer(true); if (Build.VERSION.SDK_INT >= 24) b.setChronometerCountDown(true)
++      b.addAction(accion("Mi mesa", "mesa", 1)).addAction(accion("Llamar al juez", "mesa?ver=juez", 2))
++    } else b.setShowWhen(false)
++    if (Build.VERSION.SDK_INT >= 31) b.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
++    // En Android 16, además, sale arriba junto a la hora con el tiempo que queda.
++    b.extras.putBoolean("android.requestPromotedOngoing", true)
++    return b.build()
++  }
++  private fun accion(texto: String, ruta: String, n: Int) = Notification.Action.Builder(null as android.graphics.drawable.Icon?, texto, abrir(ruta, n)).build()
++
++  // Lo que suena, una vez por cosa: si el móvil reinicia el servicio no se repite.
++  private fun suena(que: String, titulo: String, debajo: String) {
++    val p = getSharedPreferences("casa", Context.MODE_PRIVATE); val dichos = p.getStringSet("rondaDicho", emptySet())!!
++    val k = "${datos.optString("torneo")}-$que"; if (k in dichos) return
++    p.edit().putStringSet("rondaDicho", (dichos.filter { it.startsWith(datos.optString("torneo")) } + k).toSet()).apply()
++    val b = (if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, SUENA) else @Suppress("DEPRECATION") Notification.Builder(this).setPriority(Notification.PRIORITY_HIGH).setDefaults(Notification.DEFAULT_ALL))
++      .setSmallIcon(R.drawable.casa_aviso).setColor(MORADO).setContentTitle(titulo).setContentText(debajo).setAutoCancel(true).setVisibility(Notification.VISIBILITY_PUBLIC).setContentIntent(abrir("mesa", 1))
++    avisos(this).notify(SONORO, b.build())
++  }
++
++  companion object {
++    const val PARAR = "parar"; const val VIVA = "ronda"; const val SUENA = "torneos"; const val FIJO = 1682; const val SONORO = 1683
++    private const val MORADO = 0xFF7D5BD0.toInt()
++    private val VIVAS = setOf("pending", "active", "awaiting_confirmation", "disputed")
++    fun avisos(c: Context) = c.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
++    fun canales(c: Context) {
++      if (Build.VERSION.SDK_INT < 26) return
++      avisos(c).createNotificationChannels(listOf(
++        NotificationChannel(VIVA, "Tu ronda, en directo", NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false); lockscreenVisibility = Notification.VISIBILITY_PUBLIC },
++        NotificationChannel(SUENA, "Torneos", NotificationManager.IMPORTANCE_HIGH).apply { enableVibration(true); lockscreenVisibility = Notification.VISIBILITY_PUBLIC },
++      ))
++    }
++    fun empezar(c: Context, datos: String): Boolean {
++      if (Build.VERSION.SDK_INT >= 33 && c.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return false
++      val i = Intent(c, Ronda::class.java).putExtra("datos", datos)
++      return try { if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i) else c.startService(i); true } catch (_: Exception) { false }
++    }
++    fun parar(c: Context) { try { c.stopService(Intent(c, Ronda::class.java)) } catch (_: Exception) {} }
++  }
++}
+diff --git a/app-movil/modules/casa/android/src/main/res/drawable/casa_aviso.xml b/app-movil/modules/casa/android/src/main/res/drawable/casa_aviso.xml
+new file mode 100644
+index 00000000..2f29ccfd
+--- /dev/null
++++ b/app-movil/modules/casa/android/src/main/res/drawable/casa_aviso.xml
+@@ -0,0 +1,7 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- El logo en silueta: Android pinta los iconos de los avisos de un solo color. -->
++<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
++  <group android:rotation="-6" android:pivotX="12" android:pivotY="12">
++    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="M8 2h8a6 6 0 0 1 6 6v8a6 6 0 0 1 -6 6h-8a6 6 0 0 1 -6 -6v-8a6 6 0 0 1 6 -6zM8.6 6.4v11.2h2.7v-3.5h1.9a3.85 3.85 0 0 0 0 -7.7zM11.3 8.8h1.7a1.45 1.45 0 0 1 0 2.9h-1.7z" />
++  </group>
++</vector>
+diff --git a/app-movil/modules/casa/index.js b/app-movil/modules/casa/index.js
+index f5cf80fd..e4c42bae 100644
+--- a/app-movil/modules/casa/index.js
++++ b/app-movil/modules/casa/index.js
+@@ -7,5 +7,8 @@ export const HAY_CASA = Boolean(nativo)
+ // Los widgets no piden nada por su cuenta: enseñan lo último que les deja la app.
+ export const dejarWidgets = (datos) => { try { nativo?.dejarWidgets(JSON.stringify(datos)) } catch {} }
+ export const pegarWidget = (cual) => { try { return Boolean(nativo?.pegarWidget(cual)) } catch { return false } }
++// Tu ronda, fija en la pantalla de bloqueo mientras dura el torneo (Ronda.kt).
++export const empezarRonda = (datos) => { try { return Boolean(nativo?.empezarRonda(JSON.stringify(datos))) } catch { return false } }
++export const pararRonda = () => { try { nativo?.pararRonda() } catch {} }
+ // Falso si no hay Instagram: entonces se usa la hoja de compartir de siempre.
+ export const aInstagram = async (uri) => { try { return Boolean(await nativo?.aInstagram(uri)) } catch { return false } }
+diff --git a/app-movil/package-lock.json b/app-movil/package-lock.json
+index fbb18348..c3105e7e 100644
+--- a/app-movil/package-lock.json
++++ b/app-movil/package-lock.json
+@@ -21,6 +21,7 @@
+         "expo": "^58.1.5",
+         "expo-apple-authentication": "~58.0.3",
+         "expo-asset": "~58.0.21",
++        "expo-background-task": "~58.0.16",
+         "expo-brightness": "~58.0.3",
+         "expo-build-properties": "~58.0.12",
+         "expo-camera": "~58.0.15",
+@@ -47,6 +48,7 @@
+         "expo-sqlite": "~58.0.20",
+         "expo-status-bar": "~58.0.6",
+         "expo-system-ui": "~58.0.7",
++        "expo-task-manager": "~58.0.17",
+         "expo-web-browser": "~58.1.0",
+         "react": "^19.3.0",
+         "react-dom": "^19.3.0",
+@@ -4769,6 +4771,18 @@
+         "react-native": "*"
+       }
+     },
++    "node_modules/expo-background-task": {
++      "version": "58.0.16",
++      "resolved": "https://registry.npmjs.org/expo-background-task/-/expo-background-task-58.0.16.tgz",
++      "integrity": "sha512-ZXKQR1JO97EP8ZFqpFVQEIgUOPHxPa80vwOP0JmXQI3yKE1KokQKTftT/wgL+A6Ujk4ofLxBUe3+yfUk1YbHMg==",
++      "license": "MIT",
++      "dependencies": {
++        "expo-task-manager": "~58.0.17"
++      },
++      "peerDependencies": {
++        "expo": "*"
++      }
++    },
+     "node_modules/expo-brightness": {
+       "version": "58.0.3",
+       "resolved": "https://registry.npmjs.org/expo-brightness/-/expo-brightness-58.0.3.tgz",
+@@ -5203,6 +5217,19 @@
+       "integrity": "sha512-2SAKiLyZRf+peBLkhhJWGY5vC26w1Uj9QBgUZvjAnOxjgeEKUGBE5riPS0R7+YoqSrRL0w8ucwZB4M+vvy9HMg==",
+       "license": "MIT"
+     },
++    "node_modules/expo-task-manager": {
++      "version": "58.0.17",
++      "resolved": "https://registry.npmjs.org/expo-task-manager/-/expo-task-manager-58.0.17.tgz",
++      "integrity": "sha512-Zd9PbXNA27a/RmVPV4h0TFfQYNnEXtXL8ZVOn4XEBrSCMtdjG67mR+AK6hVZ6kS7DnZRA0BNw4rYPrLBztvHhA==",
++      "license": "MIT",
++      "dependencies": {
++        "unimodules-app-loader": "~58.0.2"
++      },
++      "peerDependencies": {
++        "expo": "*",
++        "react-native": "*"
++      }
++    },
+     "node_modules/expo-web-browser": {
+       "version": "58.1.0",
+       "resolved": "https://registry.npmjs.org/expo-web-browser/-/expo-web-browser-58.1.0.tgz",
+@@ -8215,6 +8242,12 @@
+         "node": ">=4"
+       }
+     },
++    "node_modules/unimodules-app-loader": {
++      "version": "58.0.2",
++      "resolved": "https://registry.npmjs.org/unimodules-app-loader/-/unimodules-app-loader-58.0.2.tgz",
++      "integrity": "sha512-d7vZN9/awIwPCqzfw1qR/geJEzv3ElW0VdwXFnPw29QZYoAZI0jqXGKPZVG1vQCfhEiWJtBX/nVm1XI8wshrDg==",
++      "license": "MIT"
++    },
+     "node_modules/unpipe": {
+       "version": "1.0.0",
+       "resolved": "https://registry.npmjs.org/unpipe/-/unpipe-1.0.0.tgz",
+diff --git a/app-movil/package.json b/app-movil/package.json
+index dc4d2e9f..b50a444e 100644
+--- a/app-movil/package.json
++++ b/app-movil/package.json
+@@ -22,6 +22,7 @@
+     "expo": "^58.1.5",
+     "expo-apple-authentication": "~58.0.3",
+     "expo-asset": "~58.0.21",
++    "expo-background-task": "~58.0.16",
+     "expo-brightness": "~58.0.3",
+     "expo-build-properties": "~58.0.12",
+     "expo-camera": "~58.0.15",
+@@ -48,6 +49,7 @@
+     "expo-sqlite": "~58.0.20",
+     "expo-status-bar": "~58.0.6",
+     "expo-system-ui": "~58.0.7",
++    "expo-task-manager": "~58.0.17",
+     "expo-web-browser": "~58.1.0",
+     "react": "^19.3.0",
+     "react-dom": "^19.3.0",
+diff --git a/app-movil/src/App.js b/app-movil/src/App.js
+index 7fa781f6..4c434ccf 100644
+--- a/app-movil/src/App.js
++++ b/app-movil/src/App.js
+@@ -1,7 +1,7 @@
+ // PokeDoc, la app: cinco secciones y todo lo que se abre desde ellas. Aquí no hay ninguna página
+ // web: cada pantalla está hecha con piezas del móvil.
+ import './base/arranque'
+-import { useEffect, useMemo } from 'react'
++import { useCallback, useEffect, useMemo } from 'react'
+ import { AppState, Linking, Platform } from 'react-native'
+ import { GestureHandlerRootView } from 'react-native-gesture-handler'
+ import { SafeAreaProvider } from 'react-native-safe-area-context'
+@@ -21,7 +21,7 @@ import { estoyEn, vigilarFallos } from './base/fallos'
+ import { LETRA, Tema, usarTema } from './base/tema'
+ import { Preferencias } from './base/preferencias'
+ import { Sesion, usarSesion } from './base/sesion'
+-import { destino, pantallaDe, modoTienda } from './enlaces'
++import { abrirEnlace, destino, pantallaDe, modoTienda } from './enlaces'
+ import { Barra } from './navegacion'
+ import { Avisador } from './piezas/Avisador'
+ import { Escena } from './piezas/Escena'
+@@ -33,6 +33,8 @@ import { conCerrojo } from './piezas/Cerrojo'
+ import { DejarWidgets } from './datos/widgets'
+ import { AlEntrar } from './datos/alEntrar'
+ import { usarNoLeidos } from './datos/avisos'
++import { AvisosDelMovil } from './datos/avisos-movil'
++import { OfrecerAvisos } from './piezas/OfrecerAvisos'
+ import Inicio from './pantallas/Inicio'
+ import Aprender, { TemaDeGuias } from './pantallas/Aprender'
+ import Coleccion from './pantallas/Coleccion'
+@@ -185,6 +187,8 @@ function Todo() {
+     const s = Linking.addEventListener('url', (e) => ir(e.url))
+     return () => { clearTimeout(r); s.remove() }
+   }, [listo, tienda])
++  // Lo que se abre al tocar un aviso: si la app no tiene esa pantalla, la web.
++  const irAvisado = useCallback((u) => { if (nav.isReady()) abrirEnlace(nav, u) }, [])
+   if (!listo) return null
+   return (
+     <NavigationContainer ref={nav} theme={tema} onStateChange={() => estoyEn(nombreReal(nav.getCurrentRoute()?.name))}>
+@@ -198,6 +202,8 @@ function Todo() {
+       <SinCobertura />
+       {!tienda && <DejarWidgets />}
+       <AlEntrar />
++      <AvisosDelMovil ir={irAvisado} />
++      <OfrecerAvisos />
+       {!tienda && <HolaBeta />}
+       <Escena />
+       <Avisador />
+diff --git a/app-movil/src/base/supabase.js b/app-movil/src/base/supabase.js
+index da367829..3c9a074f 100644
+--- a/app-movil/src/base/supabase.js
++++ b/app-movil/src/base/supabase.js
+@@ -20,7 +20,8 @@ export const seguro = {
+   },
+   async removeItem(k) { await SecureStore.deleteItemAsync(`${k}.n`) },
+ }
+-export const supabase = createClient('https://zqamujmfavwrsqlgbead.supabase.co', 'sb_publishable_ohfCPNNVCoqcVBainTbDlg_04mJliQZ', {
++export const BASE = 'https://zqamujmfavwrsqlgbead.supabase.co', CLAVE = 'sb_publishable_ohfCPNNVCoqcVBainTbDlg_04mJliQZ'
++export const supabase = createClient(BASE, CLAVE, {
+   auth: { storage: Platform.OS === 'web' ? globalThis.localStorage : seguro, persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, flowType: 'pkce' },
+ })
+ AppState.addEventListener('change', (e) => { if (e === 'active') supabase.auth.startAutoRefresh(); else supabase.auth.stopAutoRefresh() })
+diff --git a/app-movil/src/datos/avisos-movil.js b/app-movil/src/datos/avisos-movil.js
+new file mode 100644
+index 00000000..3af15e08
+--- /dev/null
++++ b/app-movil/src/datos/avisos-movil.js
+@@ -0,0 +1,90 @@
++// LOS AVISOS DEL MÓVIL (tanda 1682). La web los manda por el navegador; aquí los trae la app: cada cuarto de hora, más o
++// menos, el móvil la despierta un momento y ella mira si hay algo nuevo tuyo. No hace falta la cuenta de nadie, pero
++// quien manda es el móvil: con la batería baja espera, y si cierras la app a la fuerza en el iPhone no la despierta. El
++// torneo no puede esperar, y en Android tiene lo suyo (`ronda-viva.js`).
++import { useEffect } from 'react'
++import { AppState, Platform } from 'react-native'
++import * as N from 'expo-notifications'
++import * as Tareas from 'expo-task-manager'
++import * as Fondo from 'expo-background-task'
++import { supabase } from '../base/supabase'
++import { usarYo } from '../base/sesion'
++import { usarNoLeidos } from './avisos'
++import { canalDe, paraSonar, quitar } from './avisos-reglas'
++import { guardarPreferencia, leerPreferencia } from '../base/preferencias'
++
++export const HAY_AVISOS = Platform.OS !== 'web'
++const TAREA = 'pokedoc-avisos', AZUL = '#1e5175', CADA = 15
++
++// Uno por línea en los ajustes de Android: se apagan sueltos desde allí.
++const CANALES = [['mensajes', 'Mensajes'], ['torneos', 'Torneos'], ['general', 'Comunidad, cambios y precios']]
++const leerVistos = () => { try { return JSON.parse(leerPreferencia('avisos-vistos') || '[]') } catch { return [] } }
++async function traer(yo) {
++  const desde = new Date(Date.now() - 3 * 864e5).toISOString()
++  const [a, c, m] = await Promise.all([
++    supabase.from('user_notifications').select('id, type, title, body, link').eq('recipient_id', yo).is('read_at', null).gt('created_at', desde).order('created_at', { ascending: false }).limit(20),
++    supabase.from('conversation_participants').select('conversation_id, last_read_at').eq('user_id', yo),
++    supabase.from('private_messages').select('id, conversation_id, sender_id, body, created_at').neq('sender_id', yo).gt('created_at', desde).order('created_at', { ascending: false }).limit(30),
++  ])
++  if (a.error || c.error || m.error) throw a.error || c.error || m.error
++  const leido = new Map(c.data.map((x) => [x.conversation_id, x.last_read_at || '']))
++  return { avisos: a.data, mensajes: m.data.filter((x) => leido.has(x.conversation_id) && Date.parse(x.created_at) > (Date.parse(leido.get(x.conversation_id)) || 0)) }
++}
++// `callado`: con la app abierta ya lo estás viendo; se apunta para que no suene al cerrarla.
++export async function mirarAvisos({ callado = false } = {}) {
++  if (!HAY_AVISOS) return 0
++  const { data } = await supabase.auth.getSession(); const yo = data.session?.user?.id; if (!yo) return 0
++  const d = await traer(yo), vistos = leerVistos()
++  const { L, ids } = paraSonar({ ...d, vistos })
++  if (!ids.length) return 0
++  // Se apunta antes de sonar: si el móvil corta la tarea a medias, mejor uno de menos que el mismo cada cuarto de hora.
++  guardarPreferencia('avisos-vistos', JSON.stringify([...ids, ...vistos].slice(0, 200)))
++  if (callado) return 0
++  const quien = [...new Set(d.mensajes.map((x) => x.sender_id))]
++  const P = quien.length ? (await supabase.from('user_profiles').select('id, username, display_name').in('id', quien)).data || [] : []
++  const de = new Map(d.mensajes.map((m) => { const p = P.find((y) => y.id === m.sender_id); return [m.conversation_id, p?.display_name || p?.username] }))
++  for (const x of L) await N.scheduleNotificationAsync({ identifier: x.sala || x.id, content: { title: quitar(de.get(x.sala)) || x.titulo, body: x.texto, data: { link: x.link }, color: AZUL }, trigger: Platform.OS === 'android' ? { channelId: canalDe(x.tipo) } : null })
++  return L.length
++}
++
++// La tarea se declara al cargar el fichero: el móvil puede despertar la app solo para ella, sin pantalla.
++if (HAY_AVISOS) {
++  Tareas.defineTask(TAREA, async () => {
++    try { if (AppState.currentState !== 'active') await mirarAvisos(); return Fondo.BackgroundTaskResult.Success } catch { return Fondo.BackgroundTaskResult.Failed }
++  })
++  N.setNotificationHandler({ handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }) })
++}
++const preparar = async () => {
++  if (Platform.OS === 'android') for (const [id, name] of CANALES) await N.setNotificationChannelAsync(id, { name, importance: id === 'general' ? N.AndroidImportance.DEFAULT : N.AndroidImportance.HIGH, lightColor: AZUL })
++  if (!(await Tareas.isTaskRegisteredAsync(TAREA))) await Fondo.registerTaskAsync(TAREA, { minimumInterval: CADA })
++}
++// 'si', 'no' (dicho que no: solo se cambia en los ajustes del móvil) o 'nada' (aún no se ha preguntado).
++export async function comoEstanLosAvisos() { if (!HAY_AVISOS) return 'no'; const p = await N.getPermissionsAsync(); return p.granted ? 'si' : p.canAskAgain ? 'nada' : 'no' }
++export async function pedirAvisos() {
++  if (!HAY_AVISOS) return false
++  if (Platform.OS === 'android') await preparar() // sin un canal, Android 13 ni pregunta
++  const p = await N.requestPermissionsAsync(); if (p.granted) { await preparar(); await mirarAvisos({ callado: true }).catch(() => {}) }
++  return p.granted
++}
++export const apagarAvisos = async () => { if (await Tareas.isTaskRegisteredAsync(TAREA)) await Fondo.unregisterTaskAsync(TAREA) }
++
++// Va una vez, en App.js. `ir` abre un enlace de PokeDoc.
++export function AvisosDelMovil({ ir }) {
++  const yo = usarYo(), { avisos, mensajes } = usarNoLeidos()
++  useEffect(() => {
++    if (!HAY_AVISOS) return
++    const abre = (r) => { const u = r?.notification?.request?.content?.data?.link; if (u) { N.clearLastNotificationResponse(); ir(u) } }
++    const k = setTimeout(() => abre(N.getLastNotificationResponse()), 80), s = N.addNotificationResponseReceivedListener(abre)
++    return () => { clearTimeout(k); s.remove() }
++  }, [ir])
++  useEffect(() => {
++    if (!HAY_AVISOS) return
++    if (!yo) { apagarAvisos().catch(() => {}); N.setBadgeCountAsync(0).catch(() => {}); return }
++    comoEstanLosAvisos().then((x) => x === 'si' && preparar()).catch(() => {})
++    const mirar = () => mirarAvisos({ callado: true }).catch(() => {}), k = setTimeout(mirar, 4000)
++    const s = AppState.addEventListener('change', (e) => { if (e === 'background' || e === 'active') mirar() })
++    return () => { clearTimeout(k); s.remove() }
++  }, [yo])
++  useEffect(() => { if (HAY_AVISOS && yo) N.setBadgeCountAsync(avisos + mensajes).catch(() => {}) }, [yo, avisos, mensajes])
++  return null
++}
+diff --git a/app-movil/src/datos/avisos-reglas.js b/app-movil/src/datos/avisos-reglas.js
+new file mode 100644
+index 00000000..b8f9f76d
+--- /dev/null
++++ b/app-movil/src/datos/avisos-reglas.js
+@@ -0,0 +1,22 @@
++// Qué suena de lo que hay sin leer, y cuándo toca seguir tu ronda. Sin pantalla ni red, para probarlo.
++export const quitar = (s) => String(s || '').replace(/\p{Extended_Pictographic}|\uFE0F/gu, '').replace(/\s+/g, ' ').trim()
++export const canalDe = (tipo) => (tipo === 'mensaje' ? 'mensajes' : /^torneo/.test(tipo) ? 'torneos' : 'general')
++
++// De lo que hay sin leer a lo que suena. `vistos`: lo que ya sonó o ya viste con la app abierta. Más de tres, uno que
++// los cuenta: diez avisos seguidos se apagan y no se vuelven a encender.
++export function paraSonar({ avisos, mensajes, vistos }) {
++  const ya = new Set(vistos), porSala = new Map()
++  for (const m of mensajes) { const x = porSala.get(m.conversation_id); if (!x || x.created_at < m.created_at) porSala.set(m.conversation_id, { ...m, n: (x?.n || 0) + 1 }); else x.n++ }
++  const L = [
++    ...[...porSala.values()].map((m) => ({ id: `m-${m.id}`, tipo: 'mensaje', titulo: quitar(m.de) || 'Mensaje nuevo', texto: m.n > 1 ? `${m.n} mensajes nuevos` : quitar(m.body).slice(0, 140) || 'Te ha mandado una foto', link: `/mensajes?c=${m.conversation_id}`, sala: m.conversation_id })),
++    ...avisos.map((a) => ({ id: `a-${a.id}`, tipo: a.type, titulo: quitar(a.title) || 'PokeDoc', texto: quitar(a.body).slice(0, 140), link: a.link || '/avisos' })),
++  ].filter((x) => !ya.has(x.id))
++  const ids = L.map((x) => x.id)
++  if (L.length <= 3) return { L, ids }
++  const m = L.filter((x) => x.tipo === 'mensaje').length
++  return { L: [{ id: 'junto', tipo: m === L.length ? 'mensaje' : 'junto', titulo: `${L.length} cosas nuevas en PokeDoc`, texto: L.slice(0, 3).map((x) => x.titulo).join(' · '), link: m === L.length ? '/mensajes' : '/avisos' }], ids }
++}
++
++const H = 3600e3
++// Desde dos horas antes: así te llega la primera ronda sin tener la app abierta.
++export const tocaRonda = (T, mia, ahora = Date.now()) => Boolean(T && mia && mia.status === 'active' && T.format !== 'league' && (T.status === 'in_progress' || (['registration_open', 'registration_closed'].includes(T.status) && Date.parse(T.start_at) - ahora < 2 * H && ahora - Date.parse(T.start_at) < 6 * H)))
+diff --git a/app-movil/src/datos/ronda-viva.js b/app-movil/src/datos/ronda-viva.js
+new file mode 100644
+index 00000000..0bc71b37
+--- /dev/null
++++ b/app-movil/src/datos/ronda-viva.js
+@@ -0,0 +1,19 @@
++// Tu ronda, en la pantalla de bloqueo (tanda 1682): mientras juegas, un aviso fijo con tu mesa, tu rival y lo que queda, que
++// suena al empezar cada ronda. En Android lo lleva un servicio propio (`modules/casa`, Ronda.kt), que sigue con la app
++// cerrada. En el iPhone, una app cerrada no puede mirar sola: necesita avisos enviados desde el servidor.
++import { useEffect, useState } from 'react'
++import { AppState } from 'react-native'
++import { HAY_CASA, empezarRonda, pararRonda } from '../../modules/casa'
++import { BASE, CLAVE } from '../base/supabase'
++import { comoEstanLosAvisos, pedirAvisos } from './avisos-movil'
++import { quitar, tocaRonda } from './avisos-reglas'
++import { guardarPreferencia, leerPreferencia } from '../base/preferencias'
++
++export function usarRondaViva(x, yo) {
++  const T = x.d?.T, toca = HAY_CASA && tocaRonda(T, x.mia), [puede, setPuede] = useState(null), [quiere, setQuiere] = useState(leerPreferencia('ronda-viva') !== 'no')
++  useEffect(() => { if (!toca) return; const m = () => comoEstanLosAvisos().then(setPuede, () => {}); m(); const s = AppState.addEventListener('change', (e) => e === 'active' && m()); return () => s.remove() }, [toca])
++  const va = toca && quiere && puede === 'si'
++  useEffect(() => { if (va) empezarRonda({ torneo: T.id, slug: T.slug, nombre: quitar(T.name), yo, base: BASE, clave: CLAVE }) }, [va, T?.id, yo])
++  useEffect(() => { if (HAY_CASA && T && x.mia === null && T.status === 'in_progress') pararRonda() }, [T?.status, x.mia === null])
++  return { toca, va, puede, poner: async (si) => { guardarPreferencia('ronda-viva', si ? 'si' : 'no'); setQuiere(si); if (!si) { pararRonda(); return true } const p = puede === 'si' || await pedirAvisos(); setPuede(p ? 'si' : 'no'); return p } }
++}
+diff --git a/app-movil/src/enlaces.js b/app-movil/src/enlaces.js
+index 9e87a7e5..fa2c211a 100644
+--- a/app-movil/src/enlaces.js
++++ b/app-movil/src/enlaces.js
+@@ -20,6 +20,7 @@ export function pantallaDe(url, tienda = esTienda) {
+   if (p[0] === 'cartas' && q.get('producto')) return ['Producto', { id: q.get('producto') }]
+   if (tienda) {
+     if (!p.length || p[0] === 'tienda' || p[0] === 'index') { const x = q.get('porponer') ? ['Stock', 'porponer'] : DE_TIENDA[q.get('ver')] || ['Panel', 'hoy']; return [x[0], { parte: { id: x[1], en: Date.now() } }] }
++    if (p[0] === 'mensajes' && q.get('c')) return ['Conversacion', { id: q.get('c') }]
+     if (p[0] === 'mensajes') return ['Pedidos', { parte: { id: 'mensajes', en: Date.now() } }]
+     if (p[0] === 'torneo' && p[1]) return ['Torneo', { slug: p[1] }]
+     if (p[0] === 'avisos') return ['Avisos']
+@@ -35,6 +36,7 @@ export function pantallaDe(url, tienda = esTienda) {
+   if (p[0] === 'carta' && p[1]) return ['Carta', { ruta: p[1] }]
+   if (p[0] === 'cartas' && q.get('set')) return ['Expansion', { id: q.get('set') }]
+   if (p[0] === 'eventos' && p[1]) return ['Evento', { slug: p[1] }]
++  if (p[0] === 'torneo' && p[2] === 'mesa') return ['TuMesa', { slug: p[1], ver: q.get('ver') }]
+   if (p[0] === 'torneo' && p[1]) return ['Torneo', { slug: p[1] }]
+   if (p[0] === 'avisos') return ['Avisos']
+   const reto = RETOS.find((r) => r.ruta === `/${p[0]}`)
+@@ -42,7 +44,7 @@ export function pantallaDe(url, tienda = esTienda) {
+   if (p[0] === 'tu-2026') return p[1] ? null : ['TuAnio']
+   if (p[0] === 'rep' && p[1]) return ['Repeticion', { id: p[1] }]
+   if (p[0] === 'repeticiones') return ['Repeticiones']
+-  if (p[0] === 'mensajes') return ['Mensajes']
++  if (p[0] === 'mensajes') return q.get('c') ? ['Conversacion', { id: q.get('c') }] : ['Mensajes']
+   const PARTE = { aprender: ['Aprender', 'guias'], cursos: ['Aprender', 'cursos'], retos: ['Aprender', 'retos'], glosario: ['Aprender', 'glosario'], noticias: ['Inicio', 'noticias'], lanzamientos: ['Inicio', 'proximos'], novedades: ['Inicio', 'novedades'], foro: ['Comunidad', 'foro'], eventos: ['Comunidad', 'eventos'], usuarios: ['Comunidad', 'gente'], creadores: ['Comunidad', 'creadores'], 'mi-coleccion': ['Colección', 'panel'], cartas: ['Colección', 'cartas'], tiendas: ['Colección', 'tiendas'], torneos: ['Jugar', 'torneos'], meta: ['Jugar', 'meta'], mazos: ['Jugar', 'mazos'], 'mis-partidas': ['Jugar', 'partidas'] }[p[0]]
+   return PARTE ? [PARTE[0], { parte: { id: PARTE[1], en: Date.now() } }] : null
+ }
+diff --git a/app-movil/src/pantallas/Cuenta.js b/app-movil/src/pantallas/Cuenta.js
+index f814cf1c..c244ce3e 100644
+--- a/app-movil/src/pantallas/Cuenta.js
++++ b/app-movil/src/pantallas/Cuenta.js
+@@ -30,6 +30,7 @@ import { CartaConPrecio, SinCuenta } from './Coleccion'
+ import { Vecinas } from '../piezas/abrir'
+ import { CampoDeBuscar } from '../piezas/CampoDeBuscar'
+ import { usarNoLeidos } from '../datos/avisos'
++import { AvisosApagados, usarAvisosDelMovil } from '../piezas/OfrecerAvisos'
+ import { cambiarCerrojo, usarCerrojo } from '../base/cerrojo'
+ import { Hoja } from '../piezas/Hoja'
+ import { HAY_CASA, pegarWidget } from '../../modules/casa'
+@@ -64,7 +65,7 @@ export function Avisos({ navigation }) {
+   useLayoutEffect(() => navigation.setOptions({ title: 'Avisos', headerRight: () => hay ? <BotonDeCabecera icono="checkSquare" nombre="Marcar todos como leídos" onPress={todos} /> : null }), [hay])
+   if (!yo) return <SinCuenta icono="bell" titulo="Tus avisos" texto="Entra y te diremos cuándo te contestan o sube una carta tuya." />
+   const abrir = (x) => { if (!x.read_at) { qc.setQueryData(k, (L) => L.map((y) => y.id === x.id ? { ...y, read_at: new Date().toISOString() } : y)); supabase.from('user_notifications').update({ read_at: new Date().toISOString() }).eq('id', x.id).then(() => qc.invalidateQueries({ queryKey: ['no-leidos'] }), () => {}) } if (x.link) abrirEnlace(navigation, x.link) }
+-  return <Seccion value="Comunidad"><FlashList data={q.data || []} keyExtractor={(x) => x.id} contentContainerStyle={{ paddingBottom: 60 }} refreshControl={<Tirar onRefresh={q.refetch} />} ListEmptyComponent={q.isPending ? <Siluetas n={8} /> : q.isError ? <Fallo reintentar={q.refetch} /> : <Vacio icono="bell" titulo="Todo visto" />} renderItem={({ item: x }) => <Toque hunde={0.985} onPress={() => abrir(x)} estilo={{ flexDirection: 'row', gap: 14, paddingHorizontal: M, paddingVertical: 14, backgroundColor: x.read_at ? 'transparent' : `${a.color}1c` }}><Icono nombre={iconoDe(x)} tamano={24} color={x.read_at ? 'medio' : a.color} /><View style={{ flex: 1, gap: 2 }}><Texto tipo="fuerte" numberOfLines={2}>{x.title}</Texto>{!!x.body && <Texto tipo="chico" color="medio" numberOfLines={2}>{x.body}</Texto>}</View><Texto tipo="nota" color="medio">{haceCuanto(x.created_at).replace(/^hace /, '')}</Texto></Toque>} /></Seccion>
++  return <Seccion value="Comunidad"><FlashList data={q.data || []} keyExtractor={(x) => x.id} contentContainerStyle={{ paddingBottom: 60 }} refreshControl={<Tirar onRefresh={q.refetch} />} ListHeaderComponent={AvisosApagados} ListEmptyComponent={q.isPending ? <Siluetas n={8} /> : q.isError ? <Fallo reintentar={q.refetch} /> : <Vacio icono="bell" titulo="Todo visto" />} renderItem={({ item: x }) => <Toque hunde={0.985} onPress={() => abrir(x)} estilo={{ flexDirection: 'row', gap: 14, paddingHorizontal: M, paddingVertical: 14, backgroundColor: x.read_at ? 'transparent' : `${a.color}1c` }}><Icono nombre={iconoDe(x)} tamano={24} color={x.read_at ? 'medio' : a.color} /><View style={{ flex: 1, gap: 2 }}><Texto tipo="fuerte" numberOfLines={2}>{x.title}</Texto>{!!x.body && <Texto tipo="chico" color="medio" numberOfLines={2}>{x.body}</Texto>}</View><Texto tipo="nota" color="medio">{haceCuanto(x.created_at).replace(/^hace /, '')}</Texto></Toque>} /></Seccion>
+ }
+ export function Entrar({ navigation }) {
+   const t = usarTema(); const s = useSafeAreaInsets()
+@@ -82,7 +83,7 @@ export function Ajustes({ navigation }) {
+   const { width } = useWindowDimensions()
+   const t = usarTema(); const { sesion, tipo } = usarSesion(); const { modo, ponerModo } = usarPreferencias()
+   useLayoutEffect(() => navigation.setOptions({ title: 'Ajustes' }), [])
+-  const cerrojo = usarCerrojo(); const [widgets, setWidgets] = useState(false); const [contar, setContar] = useState(false); const [borrar, setBorrar] = useState(false); const [gente, setGente] = useState(false); const [cual, setCual] = useState(false); const bloqueados = usarBloqueados()
++  const [avisa, encender] = usarAvisosDelMovil(); const cerrojo = usarCerrojo(); const [widgets, setWidgets] = useState(false); const [contar, setContar] = useState(false); const [borrar, setBorrar] = useState(false); const [gente, setGente] = useState(false); const [cual, setCual] = useState(false); const bloqueados = usarBloqueados()
+   const web = (r) => WebBrowser.openBrowserAsync(`${WEB}${r}`)
+   return <ScrollView contentContainerStyle={{ paddingBottom: 60 }}>
+     <Tramo titulo="Aspecto" estilo={{ marginTop: 10 }} /><View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: M }}>{[['sistema', 'Como el móvil', 'smartphone'], ['claro', 'Claro', 'sun'], ['oscuro', 'Oscuro', 'moon']].map(([k, x, i]) => <Toque key={k} vibra="toque" accessibilityState={{ selected: modo === k }} onPress={() => ponerModo(k)} estilo={{ flex: 1, height: 96, borderRadius: 22, alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: t.caja, borderWidth: 2.5, borderColor: modo === k ? t.texto : 'transparent' }}><Icono nombre={i} tamano={26} /><Texto tipo="nota">{x}</Texto></Toque>)}</View>
+@@ -90,7 +91,7 @@ export function Ajustes({ navigation }) {
+     {sesion && tipo !== 'tienda' && <Fila titulo="Cerrar mi colección" debajo="Con tu huella, tu cara o tu código" izquierda={<Icono nombre="lock" color="medio" />} derecha={<Switch accessibilityLabel="Cerrar mi colección" value={cerrojo.puesto} onValueChange={async (v) => { const x = await cambiarCerrojo(v); if (x) avisar(x, 'error') }} trackColor={{ true: '#0b8a60', false: t.cajaAlta }} thumbColor="#fff" />} />}
+     {HAY_CASA && tipo !== 'tienda' && <Fila titulo="Widgets" debajo="En la pantalla de inicio del móvil" onPress={() => setWidgets(true)} izquierda={<Icono nombre="layoutGrid" color="medio" />} derecha={<Icono nombre="chevronRight" tamano={18} color="tenue" />} />}
+     <Fila titulo="¿Algo falla? Cuéntanoslo" onPress={() => setContar(true)} izquierda={<Icono nombre="messageSquare" color="medio" />} derecha={<Icono nombre="chevronRight" tamano={18} color="tenue" />} />
+-    <Fila titulo="Avisos del móvil" onPress={() => Linking.openSettings()} derecha={<Icono nombre="externalLink" tamano={18} color="tenue" />} izquierda={<Icono nombre="bell" color="medio" />} />
++    <Fila titulo="Avisos del móvil" debajo={avisa === 'si' ? 'Encendidos' : 'Apagados'} onPress={() => (avisa === 'si' ? Linking.openSettings() : encender())} derecha={<Icono nombre="externalLink" tamano={18} color="tenue" />} izquierda={<Icono nombre="bell" color="medio" />} />
+     {sesion && <Fila titulo="Cambiar de cuenta" debajo="La tuya, la de tu tienda…" onPress={() => setCual(true)} derecha={<Icono nombre="chevronRight" tamano={18} color="tenue" />} izquierda={<Icono nombre="users" color="medio" />} />}
+     {sesion && <Fila titulo="Tu cuenta" debajo={sesion.user.email} onPress={() => web('/ajustes?ver=cuenta')} derecha={<Icono nombre="externalLink" tamano={18} color="tenue" />} izquierda={<Icono nombre="user" color="medio" />} />}
+     {sesion && <Fila titulo="Borrar mi cuenta" onPress={() => setBorrar(true)} derecha={<Icono nombre="chevronRight" tamano={18} color="tenue" />} izquierda={<Icono nombre="trash" color="medio" />} />}
+diff --git a/app-movil/src/pantallas/Torneo.js b/app-movil/src/pantallas/Torneo.js
+index 0a53fa47..54e23a0a 100644
+--- a/app-movil/src/pantallas/Torneo.js
++++ b/app-movil/src/pantallas/Torneo.js
+@@ -27,6 +27,8 @@ import { ListaVisual } from '../piezas/ListaVisual'
+ import { arquetipoDeMazo, dexesDeNombre } from '../../../js/torneos/arquetipos.js'
+ import { conPuerta, confirmarPlaza, darmeDeBaja, entregarLista, inscribirse, usarTorneo } from '../datos/torneo'
+ import { caminoDe, estadoDeMesa, ganaDe, nombreDeRonda, recordDe, tuMesa } from '../datos/torneo-reglas'
++import { AvisarRonda } from '../piezas/OfrecerAvisos'
++import { usarRondaViva } from '../datos/ronda-viva'
+ import { cargarSets, cartasPorIds, misMazos } from '../../../js/constructor/datos.js'
+ import { textoTcgLive } from '../../../js/constructor/nucleo.js'
+ import { parseDecklist, validateDecklist } from '../../../js/torneos/motor.js'
+@@ -36,14 +38,14 @@ export default function Torneo({ route, navigation }) {
+   const { slug, previa } = route.params
+   const yo = usarYo(); const t = usarTema(); const { width } = useWindowDimensions(); const x = usarTorneo(slug); const { d } = x
+   const T = d?.T || previa; const nombre = (T?.name || '').replace(/\p{Extended_Pictographic}|️/gu, '').trim()
+-  const [ver, setVer] = useState(null); const [mas, setMas] = useState(false); const [jugador, setJugador] = useState(null)
++  const enVivo = usarRondaViva(x, yo); const [ver, setVer] = useState(null); const [mas, setMas] = useState(false); const [jugador, setJugador] = useState(null)
+   useLayoutEffect(() => navigation.setOptions({ title: '', headerRight: () => <View style={{ flexDirection: 'row' }}><BotonDeCabecera icono="share" nombre="Compartir" onPress={() => Share.share({ message: `${nombre || 'Torneo'}\n${WEB}/torneo/${slug}` })} />{x.mia && !['finished', 'cancelled'].includes(T?.status) && <BotonDeCabecera icono="moreHorizontal" nombre="Más" onPress={() => setMas(true)} />}</View> }), [nombre, x.mia, T?.status])
+   if (x.isError && !d) return <Fallo reintentar={x.refetch} />
+   if (x.nohay) return <Vacio icono="trophy" titulo="Este torneo ya no está" />
+   const antes = ANTES.includes(T?.status), juega = T?.status === 'in_progress', fin = T?.status === 'finished', cuadro = d?.R.some((r) => r.phase === 'top_cut')
+   const P = d ? [['info', 'Info', 'info'], juega && x.mia && ['mia', 'Tu torneo', 'cruce'], d.R.length > 0 && ['mesas', 'Mesas', 'layoutGrid'], d.P.length > 0 && ['tabla', 'Tabla', 'medal'], cuadro && ['cuadro', 'Cuadro', 'trophy'], (antes || !d.P.length) && x.activos.length > 0 && ['gente', 'Quién juega', 'users']].filter(Boolean) : []
+   const puesta = P.some((p) => p[0] === ver) ? ver : juega ? (x.mia ? 'mia' : 'mesas') : 'info'
+-  const aqui = { ...x, navigation, yo, slug, width, abrirJugador: setJugador }
++  const aqui = { ...x, enVivo, navigation, yo, slug, width, abrirJugador: setJugador }
+   return <Seccion value="Jugar"><ScrollView contentContainerStyle={{ paddingBottom: 60 }} stickyHeaderIndices={d ? [1] : undefined} refreshControl={<Tirar onRefresh={x.refetch} />}>
+     <View style={{ gap: 14, paddingBottom: 14 }}>
+       {antes || fin || !d ? <Cartel T={T} nombre={nombre} /> : <Texto tipo="grande" estilo={{ paddingHorizontal: M }}>{nombre}</Texto>}
+@@ -71,6 +73,7 @@ function Antes({ x }) {
+   const hacer = async (f, bien) => { setVa(true); try { await f(); vibrar('bien'); if (bien) avisar(bien, 'bien') } catch (e) { vibrar('mal'); avisar(e.message, 'error') } setVa(false) }
+   const paso = (icono, titulo, debajo, si, onPress) => <Toque key={titulo} disabled={!onPress} hunde={0.985} onPress={onPress} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 13, height: 56 }}><View style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: si ? VERDE : t.cajaAlta }}><Icono nombre={si ? 'check' : icono} tamano={20} color={si ? '#fff' : 'medio'} /></View><View style={{ flex: 1 }}><Texto tipo="fuerte">{titulo}</Texto><Texto tipo="nota" color="medio">{debajo}</Texto></View>{onPress && <Icono nombre="chevronRight" tamano={18} color="medio" />}</Toque>
+   return <>
++    <AvisarRonda v={x.enVivo} />
+     {q > 0 && q < 2 * 864e5 && <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 8 }}>{[[Math.floor(q / 36e5), 'horas'], [Math.floor((q % 36e5) / 6e4), 'min'], [Math.floor((q % 6e4) / 1000), 's']].map(([n, k]) => <View key={k} style={{ width: 84, height: 80, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: '#4c2a9e' }}><Texto tipo="cifra" color="#fff" estilo={{ fontSize: 36, lineHeight: 40, fontVariant: ['tabular-nums'] }}>{n}</Texto><Texto tipo="nota" color="#cfc3f3">{k}</Texto></View>)}</View>}
+     {!mia && T.status === 'registration_open' && (T.format === 'league' || T.inscripcion !== 'organizador' || online ? <Boton texto={llena ? 'Ponerme en la cola' : 'Apuntarme'} icono="plus" onPress={() => (!yo ? navigation.navigate('Entrar') : online ? setApuntar(true) : hacer(() => inscribirse(T, '', Boolean(llena)), 'Estás dentro'))} estilo={{ marginHorizontal: M }} /> : <Texto color="medio" centro>Te apuntan allí, en la mesa de inscripción.</Texto>)}
+     {mia && <Caja estilo={{ gap: 4 }}>{paso('user', espera ? 'En la cola' : 'Apuntado', espera ? 'Entras si alguien se baja' : mia.tcg_live_username ? `Como ${mia.tcg_live_username} en TCG Live` : 'Tienes tu plaza', !espera)}
+@@ -96,6 +99,7 @@ function TuTorneo({ x }) {
+   const { d, ronda, mesa, de, yo, navigation, slug, puesto } = x; const m = tuMesa(d, ronda || d.R.at(-1), mesa, yo), rival = m && de.get(m.rival), viva = ronda?.status === 'active' && m && !['fin', 'libre'].includes(m.fase), e = puesto.get(yo)
+   const M0 = ronda ? d.P.filter((p) => p.round_id === ronda.id && p.player_b_id) : [], hechas = M0.filter((p) => estadoDeMesa(d, ronda, p) === 'fin').length
+   return <View style={{ gap: 14, paddingTop: 14 }}>
++    <AvisarRonda v={x.enVivo} />
+     <Toque hunde={0.985} onPress={() => navigation.navigate('TuMesa', { slug })} estilo={{ marginHorizontal: M, borderRadius: 28, overflow: 'hidden', padding: 20, gap: 14 }}><LinearGradient colors={viva ? ['#4c2a9e', '#7c2338'] : ['#24506b', '#17324a']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: 'absolute', inset: 0 }} />
+       <View style={{ flexDirection: 'row', alignItems: 'center' }}><Texto tipo="titulo" color="#fff" estilo={{ flex: 1 }}>{viva ? `Mesa ${mesa.table_number}` : ronda ? nombreDeRonda(d, ronda) : 'Entre rondas'}</Texto>{viva && <RelojTexto ronda={ronda} tipo="titulo" color="#fff" />}</View>
+       {viva ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 13 }}><Avatar perfil={rival} tamano={62} aro="#fff" /><View style={{ flex: 1 }}><Texto tipo="grande" color="#fff" numberOfLines={1}>{nombreDe(rival)}</Texto><Texto color="#ffffffb0">{{ estoy: 'Di que estás', juega: 'Se juega ahora', espera: 'Falta que lo diga tu rival', disputa: 'Va un juez', pronto: 'Está a punto de empezar' }[m.fase]}</Texto></View></View> : <Texto color="#ffffffc0">{m?.fase === 'fin' ? { gana: 'Has ganado tu mesa', pierde: 'Esta no ha podido ser', empate: 'Has empatado' }[m.como] : m?.fase === 'libre' ? 'Esta ronda la tienes libre: suma como ganada' : 'Te avisamos cuando salga la siguiente'}</Texto>}
+diff --git a/app-movil/src/pantallas/TorneoJugar.js b/app-movil/src/pantallas/TorneoJugar.js
+index c55daea4..eec0f055 100644
+--- a/app-movil/src/pantallas/TorneoJugar.js
++++ b/app-movil/src/pantallas/TorneoJugar.js
+@@ -25,6 +25,8 @@ import { anchoDe } from '../piezas/bloques'
+ import { AMBAR, Anillo, Caja, Chapa, ORO, RelojGrande, VERDE, mmss, usarReloj } from '../piezas/torneo'
+ import { Camino, TuLista } from './Torneo'
+ import { QR } from './Tuyo'
++import { AvisarRonda } from '../piezas/OfrecerAvisos'
++import { usarRondaViva } from '../datos/ronda-viva'
+ import { estoy, llamarJuez, quitarReporte, reportar, usarTorneo } from '../datos/torneo'
+ import { estadoDeMesa, nombreDeRonda, recordDe, tuMesa } from '../datos/torneo-reglas'
+ 
+@@ -32,8 +34,9 @@ const MORADO = ['#4c2a9e', '#2a1a5e', '#7c2338']
+ export function TuMesa({ route, navigation }) {
+   useKeepAwake()
+   const { slug } = route.params; const x = usarTorneo(slug); const { d, ronda, ultima, mesa, de, puesto } = x; const yo = usarYo(); const t = usarTema(); const s = useSafeAreaInsets(); const { width } = useWindowDimensions(); const w = anchoDe(width, 3)
+-  const [hoja, setHoja] = useState(null); const [va, setVa] = useState(false); const [intro, setIntro] = useState(false); const antes = useRef(null)
++  const enVivo = usarRondaViva(x, yo); const [hoja, setHoja] = useState(null); const [va, setVa] = useState(false); const [intro, setIntro] = useState(false); const antes = useRef(null)
+   useLayoutEffect(() => navigation.setOptions({ headerShown: false }), [])
++  useEffect(() => { if (route.params.ver === 'juez') { setHoja('juez'); navigation.setParams({ ver: null }) } }, [route.params.ver])
+   const r = ronda || ultima, m = d && tuMesa(d, r, mesa, yo), rival = m && de.get(m.rival), viva = m && !['fin', 'libre'].includes(m.fase) && r.status === 'active'
+   // «Mesa 7, contra Misty»: una vez por ronda, al empezar.
+   useEffect(() => { if (viva && m.rival && leerPreferencia('ronda-vista') !== r.id) { guardarPreferencia('ronda-vista', r.id); setIntro(true); vibrar('golpe'); const k = setTimeout(() => setIntro(false), 4200); return () => clearTimeout(k) } }, [r?.id, r?.status, Boolean(viva)])
+@@ -46,7 +49,7 @@ export function TuMesa({ route, navigation }) {
+   const digo = async (k) => { vibrar('golpe'); const que = await hacer(() => reportar(d.T, mesa, k, m.juego)); if (que === 'conciliado') avisar('Los dos decís lo mismo', 'bien'); if (que === 'disputa') avisar('No coincidís: va un juez', 'error'); if (que === 'sin_checkin') avisar('Se decidió por no presentarse', 'error') }
+   const rec = (u) => recordDe(puesto.get(u))
+   const barra = (titulo, derecha) => <View style={{ height: 54, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 8, marginTop: s.top }}><Toque accessibilityLabel="Volver" hunde={0.88} onPress={navigation.goBack} estilo={{ width: 46, height: 46, alignItems: 'center', justifyContent: 'center' }}><Icono nombre="arrowLeft" tamano={25} color="#fff" /></Toque><Texto tipo="titulo" color="#fff" numberOfLines={1} estilo={{ flex: 1 }}>{titulo}</Texto><View style={{ paddingRight: 8 }}>{derecha}</View></View>
+-  if (!viva) return <Entre x={x} m={m} r={r} yo={yo} barra={barra} s={s} navigation={navigation} slug={slug} />
++  if (!viva) return <Entre enVivo={enVivo} x={x} m={m} r={r} yo={yo} barra={barra} s={s} navigation={navigation} slug={slug} />
+   const jug = (p, u, mio) => <Toque disabled={mio} onPress={() => navigation.navigate('Persona', { username: p.username, id: u, perfil: p })} estilo={{ flex: 1, alignItems: 'center', gap: 6 }}><Avatar perfil={p} tamano={78} aro="#fff" /><Texto tipo="titulo" color="#fff" numberOfLines={1}>{mio ? 'Tú' : nombreDe(p)}</Texto><Texto tipo="chico" color="rgba(255,255,255,.75)">{rec(u)}</Texto></Toque>
+   const tcg = d.I.find((i) => i.user_id === m.rival)?.tcg_live_username, rivalHaDicho = m.rivalDice && !m.dicho
+   return <Seccion value="Jugar"><View style={{ flex: 1, backgroundColor: t.fondo }}><ScrollView contentContainerStyle={{ paddingBottom: s.bottom + 24 }}>
+@@ -82,7 +85,7 @@ function Empieza({ x, m, r, yo, rec, cerrar }) {
+     <View style={{ position: 'absolute', top: s.top + 14, alignSelf: 'center', height: 38, paddingHorizontal: 16, borderRadius: 19, justifyContent: 'center', backgroundColor: 'rgba(8,8,24,.55)' }}><Texto tipo="fuerte" color="#fff">{nombreDeRonda(x.d, r)}</Texto></View></Toque></Animated.View>
+ }
+ // Entre rondas: cómo te ha ido, cuánto falta para la siguiente y tu camino.
+-function Entre({ x, m, r, yo, barra, s, navigation, slug }) {
++function Entre({ enVivo, x, m, r, yo, barra, s, navigation, slug }) {
+   const { d, ronda, puesto, mov, de } = x; const t = usarTema(); const e = puesto.get(yo), como = m?.fase === 'fin' ? m.como : m?.fase === 'libre' ? 'gana' : null, n = mov.get(yo) || 0
+   const M0 = ronda ? d.P.filter((p) => p.round_id === ronda.id && p.player_b_id) : [], fin = M0.filter((p) => estadoDeMesa(d, ronda, p) === 'fin').length, faltan = M0.length - fin, pronto = ronda?.status === 'pending', acabado = d.T.status === 'finished'
+   const [c1, c2] = { gana: ['#1f8f60', '#0f4a35'], pierde: ['#8f3a45', '#3a161c'], empate: ['#4b6272', '#22303c'] }[como] || ['#4c2a9e', '#1d1140']
+@@ -92,6 +95,7 @@ function Entre({ x, m, r, yo, barra, s, navigation, slug }) {
+         {e && !pronto && <View style={{ flexDirection: 'row', gap: 30, marginTop: 8 }}>{[[como === 'gana' ? '+3' : como === 'empate' ? '+1' : '0', 'esta ronda'], [e.matchPoints, 'puntos'], [`${e.i + 1}.º`, n > 0 ? `subes ${n}` : n < 0 ? `bajas ${-n}` : 'tu puesto']].map(([v, k]) => <View key={k} style={{ alignItems: 'center' }}><Texto tipo="grande" color="#fff">{v}</Texto><Texto tipo="nota" color="#ffffffb0">{k}</Texto></View>)}</View>}</Animated.View></View>
+     <Caja estilo={{ gap: 16 }}><Texto tipo="fuerte">Tu camino</Texto><Camino d={d} yo={yo} /></Caja>
+     {ronda?.status === 'active' && M0.length > 0 && <Caja estilo={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}><Anillo tam={78} pct={fin / M0.length} color="#9d7bf5" fondo={t.cajaAlta} grueso={9}><Texto tipo="titulo">{fin}/{M0.length}</Texto></Anillo><View style={{ flex: 1 }}><Texto tipo="titulo">{faltan ? `Faltan ${faltan} ${faltan === 1 ? 'mesa' : 'mesas'}` : 'Han acabado todas'}</Texto><Texto tipo="chico" color="medio">{faltan ? 'Te avisamos cuando salga la siguiente' : 'La siguiente está al salir'}</Texto></View></Caja>}
++    <AvisarRonda v={enVivo} />
+     <Boton suave texto={acabado ? 'Ver cómo ha quedado' : 'Ver las mesas y la tabla'} icono="layoutGrid" onPress={() => navigation.navigate('Torneo', { slug })} estilo={{ marginHorizontal: M }} />
+   </ScrollView></View></Seccion>
+ }
+diff --git a/app-movil/src/piezas/OfrecerAvisos.js b/app-movil/src/piezas/OfrecerAvisos.js
+new file mode 100644
+index 00000000..f93eeb7c
+--- /dev/null
++++ b/app-movil/src/piezas/OfrecerAvisos.js
+@@ -0,0 +1,40 @@
++// Pedir los avisos (tanda 1682). La primera vez que hay algo sin leer: justo entonces se entiende para qué sirven. Una
++// vez; luego queda en Avisos y en Ajustes. El móvil solo deja preguntar una o dos veces en la vida: antes va esto.
++import { useEffect, useState } from 'react'
++import { AppState, Linking, Switch, View } from 'react-native'
++import { M, usarTema } from '../base/tema'
++import { usarYo } from '../base/sesion'
++import { guardarPreferencia, leerPreferencia } from '../base/preferencias'
++import { usarNoLeidos } from '../datos/avisos'
++import { comoEstanLosAvisos, HAY_AVISOS, pedirAvisos } from '../datos/avisos-movil'
++import { Boton } from './base'
++import { Hoja } from './Hoja'
++import { Icono } from './Icono'
++import { Texto } from './Texto'
++import { Toque } from './Toque'
++
++export function usarAvisosDelMovil() {
++  const [como, setComo] = useState(null)
++  useEffect(() => { const m = () => comoEstanLosAvisos().then(setComo, () => {}); m(); const s = AppState.addEventListener('change', (e) => e === 'active' && m()); return () => s.remove() }, [])
++  return [como, async () => { if (como === 'no') { Linking.openSettings(); return false } const si = await pedirAvisos(); setComo(await comoEstanLosAvisos()); return si }]
++}
++const DE = [['mail', 'Te escriben', '#f16da4'], ['trophy', 'Tu ronda', '#9d7bf5'], ['arrowLeftRight', 'Un cambio', '#34b67f']]
++export function OfrecerAvisos() {
++  const yo = usarYo(), { avisos, mensajes } = usarNoLeidos(), t = usarTema(), [abierta, setAbierta] = useState(false)
++  const hay = Boolean(yo) && avisos + mensajes > 0
++  useEffect(() => { if (!HAY_AVISOS || !hay || leerPreferencia('avisos-ofrecidos')) return; const k = setTimeout(() => comoEstanLosAvisos().then((x) => { if (x === 'nada') { guardarPreferencia('avisos-ofrecidos', 'si'); setAbierta(true) } }, () => {}), 6000); return () => clearTimeout(k) }, [hay])
++  return <Hoja abierta={abierta} alCerrar={() => setAbierta(false)} titulo="¿Te avisamos?"><View style={{ paddingHorizontal: M, gap: 18, paddingBottom: 8 }}>
++    <View style={{ flexDirection: 'row', gap: 10 }}>{DE.map(([i, x, c]) => <View key={i} style={{ flex: 1, height: 108, borderRadius: 24, alignItems: 'center', justifyContent: 'center', gap: 10, backgroundColor: t.caja }}><Icono nombre={i} tamano={34} color={c} /><Texto tipo="nota">{x}</Texto></View>)}</View>
++    <Boton texto="Sí, avísame" icono="bell" onPress={async () => { setAbierta(false); await pedirAvisos().catch(() => {}) }} /><Boton suave texto="Ahora no" onPress={() => setAbierta(false)} />
++  </View></Hoja>
++}
++// En la pantalla de Avisos, mientras el móvil no los deje pasar.
++export function AvisosApagados() {
++  const t = usarTema(), [como, pedir] = usarAvisosDelMovil(); if (!HAY_AVISOS || !como || como === 'si') return null
++  return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, margin: M, padding: 16, borderRadius: 24, backgroundColor: t.caja }}><Icono nombre="bell" tamano={26} color="#f0a940" /><Texto tipo="fuerte" estilo={{ flex: 1 }}>Tu móvil no te avisa</Texto><Toque vibra="toque" onPress={pedir} estilo={{ height: 44, paddingHorizontal: 18, borderRadius: 22, justifyContent: 'center', backgroundColor: t.texto }}><Texto tipo="chico" color={t.fondo} estilo={{ fontFamily: 'Inter_600SemiBold' }}>Activar</Texto></Toque></View>
++}
++// En tu torneo: la ronda en la pantalla de bloqueo (solo Android; `v` es `usarRondaViva`).
++export function AvisarRonda({ v }) {
++  const t = usarTema(); if (!v.toca || v.puede == null) return null
++  return <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginHorizontal: M, padding: 16, borderRadius: 24, backgroundColor: t.caja }}><Icono nombre="bell" tamano={26} color={v.va ? '#9d7bf5' : 'medio'} /><View style={{ flex: 1, gap: 2 }}><Texto tipo="fuerte">Tu ronda, con el móvil bloqueado</Texto><Texto tipo="chico" color="medio">Mesa, rival y tiempo. Suena al empezar</Texto></View><Switch accessibilityLabel="Tu ronda en la pantalla de bloqueo" value={v.va} onValueChange={async (si) => { if (!(await v.poner(si)) && si) Linking.openSettings() }} trackColor={{ true: '#7d5bd0', false: t.cajaAlta }} thumbColor="#fff" /></View>
++}
+diff --git a/normas/interfaz.md b/normas/interfaz.md
+index d7fac2bf..7e066cd3 100644
+--- a/normas/interfaz.md
++++ b/normas/interfaz.md
+@@ -923,3 +923,6 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
+   web. No hay botón de Cardmarket; TCGplayer sí, más abajo.
+ - **Un nombre sin importar solo falla al abrir esa pantalla** (1680): `herramientas/app-movil/sin-definir.mjs`, en la rama `pruebas`,
+   los busca en toda la app en un segundo. Se pasa siempre antes de compilar.
++- **Un aviso del móvil sale de `datos/avisos-movil.js`** (1682): trae lo que hay en `user_notifications`, así que un tipo nuevo de la web
++  suena solo en la app. Si su enlace no lo conoce `enlaces.js`, se abre la web: añádelo ahí. Una app cerrada no puede mirar más a menudo
++  que cada cuarto de hora; lo que no puede esperar (una ronda) va en un servicio con aviso fijo (`Ronda.kt`), y solo en Android.
+-- 
+2.43.0
+
