@@ -34,6 +34,13 @@
   ],
   "entradas": [
     {
+      "fecha": "2026-12-24",
+      "tipo": "arreglo",
+      "titulo": "Delta Reign vuelve a tener sus fotos",
+      "texto": "Las cartas de Delta Reign se habían quedado sin imagen. Ya se ven todas, en la expansión, en tu colección y en los álbumes.",
+      "enlace": "/cartas"
+    },
+    {
       "fecha": "2026-12-23",
       "tipo": "nuevo",
       "titulo": "Reporta o bloquea a quien te moleste",

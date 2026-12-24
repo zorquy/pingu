@@ -9,6 +9,8 @@ version = '1.0.0'
 android {
   namespace "es.pokedoc.lector"
   defaultConfig { versionCode 1; versionName "1.0.0" }
+  // Los modelos y las huellas, los mismos ficheros que en el iPhone.
+  sourceSets { main { assets.srcDirs += ["../ios/recursos"] } }
 }
 
 // CameraX pide listenablefuture 1.0 y React Native trae la vacía (lo mismo que expo-camera).
@@ -20,6 +22,9 @@ dependencies {
   implementation "androidx.camera:camera-camera2:${camerax}"
   implementation "androidx.camera:camera-lifecycle:${camerax}"
   implementation "androidx.camera:camera-view:${camerax}"
+  // Los dos modelos de la huella (Huellas.kt). Páginas de 16 KB, que Google Play las pide.
+  implementation "com.google.ai.edge.litert:litert:1.4.0"
   implementation "com.google.mlkit:text-recognition:16.0.1"
   implementation "com.google.mlkit:text-recognition-japanese:16.0.1"
+  implementation "androidx.exifinterface:exifinterface:1.4.1"
 }

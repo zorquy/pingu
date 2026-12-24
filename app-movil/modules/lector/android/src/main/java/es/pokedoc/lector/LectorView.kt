@@ -3,9 +3,6 @@ package es.pokedoc.lector
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.Paint
-import android.graphics.Rect
 import android.graphics.RectF
 import android.util.Size
 import android.view.ViewGroup
@@ -31,12 +28,14 @@ import kotlin.math.max
 
 @SuppressLint("ViewConstructor")
 class LectorView(context: Context, appContext: AppContext) : ExpoView(context, appContext) {
+  val onVisto by EventDispatcher()
   val onLeido by EventDispatcher()
   val onEstado by EventDispatcher()
 
   // Los usa el hilo que lee, no el de la pantalla.
   @Volatile var marco: List<Double> = listOf(0.12, 0.15, 0.76, 0.6)
-  @Volatile var idioma: String = "es"
+  // Vacío: el que diga la propia carta.
+  @Volatile var idioma: String = ""
   @Volatile var leyendo: Boolean = true
   @Volatile private var cerrada = false
 
@@ -101,49 +100,86 @@ class LectorView(context: Context, appContext: AppContext) : ExpoView(context, a
 
   fun ponerLuz(s: Boolean) { luz = s; camara?.cameraControl?.enableTorch(s) }
 
+  // CADA FOTOGRAMA: dónde está la carta, cómo es su dibujo y, si el lector de texto está libre, qué
+  // pone. El dibujo va sumándose mientras la carta sea la misma: una foto suelta puede tener un
+  // brillo encima, diez no. `serie` cambia con cada carta que entra en el marco.
+  private var media: FloatArray? = null
+  private var cuantas = 0
+  private var sinCarta = 0
+  private var distintas = 0
+  private var serie = 0
+  private var turno = 0
+  private var retrato: Pair<Int, String>? = null
+  private val sesion = System.currentTimeMillis()
+
   private fun mirar(img: ImageProxy) {
     val ahora = System.currentTimeMillis()
-    if (cerrada || !leyendo || width == 0 || ocupado.get() || ahora - ultima < ENTRE_LECTURAS) { img.close(); return }
+    if (cerrada || !leyendo || width == 0 || ahora - ultima < ENTRE_LECTURAS) { img.close(); return }
     ultima = ahora
-    val tira = try { tiraDeLaCarta(img) } catch (e: Exception) { null } finally { img.close() }
-    if (tira == null) return
-    ocupado.set(true)
     try {
-      Lectores.para(idioma).process(InputImage.fromBitmap(tira, 0))
-        .addOnSuccessListener(Lectores.resultados) { t ->
-          if (!cerrada) onLeido(mapOf("lineas" to Lectores.lineas(t, tira.width, tira.height, ::alturaEnLaCarta), "ms" to (System.currentTimeMillis() - ahora).toInt()))
-        }
-        .addOnCompleteListener(Lectores.resultados) { tira.recycle(); ocupado.set(false) }
-    } catch (e: Exception) { ocupado.set(false) }
+      val foto = img.toBitmap()
+      try { mirarFoto(foto, ahora) } finally { foto.recycle() }
+    } catch (e: Throwable) {
+      onEstado(mapOf("lista" to true, "fallo" to (e.message ?: e.javaClass.simpleName)))
+    } finally { img.close() }
   }
 
-  // LO QUE SE LEE (como en la web, escaner-vivo.js): solo la franja del nombre y la del número,
-  // una sobre otra y ampliadas. Con la carta entera, el «199/165» eran ocho píxeles sobre un
-  // dibujo y no salía; y leer el dibujo, además, tarda.
-  private fun tiraDeLaCarta(img: ImageProxy): Bitmap? {
-    val foto = img.toBitmap()
+  private fun mirarFoto(foto: Bitmap, ahora: Long) {
+    Huellas.abrir(context)
     val iw = foto.width.toFloat(); val ih = foto.height.toFloat()
     // La ventana recorta la imagen por el centro hasta llenarse.
     val e = max(width / iw, height / ih)
     val dx = (iw * e - width) / 2; val dy = (ih * e - height) / 2
     val (mx, my, mw, mh) = marco.map { it.toFloat() }
-    val x = (mx * width + dx) / e; val y = (my * height + dy) / e
-    val w = mw * width / e; val h = mh * height / e
-    if (w < 40 || h < 40) { foto.recycle(); return null }
-    val ancho = w * (1 + 2 * AIRE); val k = ANCHO / ancho
-    val alto = FRANJAS.sumOf { (a, b) -> (b - a) } * h * k
-    val tira = Bitmap.createBitmap(ANCHO.toInt(), alto.toInt(), Bitmap.Config.ARGB_8888)
-    val g = Canvas(tira); val pincel = Paint(Paint.FILTER_BITMAP_FLAG)
-    var ty = 0f
-    for ((a, b) in FRANJAS) {
-      val fh = ((b - a) * h).toFloat()
-      val y0 = (y + a * h).toFloat()
-      g.drawBitmap(foto, Rect((x - w * AIRE).toInt(), y0.toInt(), (x - w * AIRE + ancho).toInt(), (y0 + fh).toInt()), RectF(0f, ty, ANCHO, ty + fh * k), pincel)
-      ty += fh * k
+    val cx = ((mx + mw / 2) * width + dx) / e; val cy = ((my + mh / 2) * height + dy) / e
+    val w = mw * width / e * Huellas.ALREDEDOR
+    val m = Huellas.buscarCarta(foto, RectF(cx - w / 2, cy - w * 2 / 3, cx + w / 2, cy + w * 2 / 3))
+    if (m.hay < 0) {
+      if (++sinCarta == SIN_CARTA) { media = null; cuantas = 0; serie++ }
+      onVisto(mapOf("hay" to false, "serie" to serie, "ms" to (System.currentTimeMillis() - ahora).toInt()))
+      return
     }
-    // Son 14 MB por fotograma: se sueltan ya, sin esperar a la limpieza.
-    foto.recycle()
-    return tira
+    sinCarta = 0
+    var h = Huellas.huellaDe(foto, m.esquinas)
+    // Del revés también vale: si derecha no se parece a ninguna, se prueba girada.
+    var girada = false
+    if (media == null && (Huellas.parecidas(h, 1).firstOrNull()?.parecido ?: 0f) < FLOJA) {
+      val g = Huellas.huellaDe(foto, m.esquinas, true)
+      if ((Huellas.parecidas(g, 1).firstOrNull()?.parecido ?: 0f) > FLOJA) { h = g; girada = true }
+    }
+    val a = media
+    if (a != null) {
+      var s = 0f; for (i in a.indices) s += a[i] * h[i]
+      if (s < OTRA_CARTA) {
+        // Un fotograma movido tampoco se parece: hacen falta dos seguidos para que sea otra.
+        if (++distintas < 2) return
+        media = null; cuantas = 0; serie++
+      }
+    }
+    distintas = 0
+    val b = media
+    media = if (b == null) h else Huellas.normal(FloatArray(h.size) { b[it] * minOf(cuantas, 6) + h[it] })
+    cuantas++
+    val v = Huellas.parecidas(media!!)
+    val esq = m.esquinas.mapIndexed { i, x -> if (i % 2 == 0) (x * e - dx) / width else (x * e - dy) / height }.map { it.toDouble() }
+    onVisto(mapOf("hay" to true, "serie" to serie, "vistas" to cuantas, "esquinas" to esq, "parecidas" to v.map { mapOf("fila" to it.fila, "parecido" to it.parecido.toDouble()) }, "ms" to (System.currentTimeMillis() - ahora).toInt()))
+    if (!ocupado.compareAndSet(false, true)) return
+    // Un turno, la carta entera (el idioma y el nombre); al otro, el número y el nombre ampliados.
+    val toda = turno++ % 2 == 0; val s = serie
+    val lengua = if (idioma.isNotEmpty()) idioma else if (v.firstOrNull()?.fila?.split('\t')?.getOrNull(1) == "JP") "ja" else ""
+    var tira: Bitmap? = null
+    try {
+      tira = Lectores.hoja(foto, m.esquinas, toda, girada)
+      // Una foto de cada carta, solo en el móvil: por si quien escanea dice que no era esa.
+      if (toda && retrato?.first != s) retrato = s to Lectores.guardar(context, tira, "$sesion-$s")
+      val suya = if (toda) retrato?.second ?: "" else ""
+      val t0 = System.currentTimeMillis(); val hoja = tira
+      Lectores.para(lengua).process(InputImage.fromBitmap(hoja, 0))
+        .addOnSuccessListener(Lectores.resultados) { t ->
+          if (!cerrada) onLeido(mapOf("serie" to s, "toda" to toda, "foto" to suya, "lineas" to Lectores.lineas(t, hoja.width, hoja.height) { if (toda) it else Lectores.alturaEnLaCarta(it) }, "ms" to (System.currentTimeMillis() - t0).toInt()))
+        }
+        .addOnCompleteListener(Lectores.resultados) { hoja.recycle(); ocupado.set(false) }
+    } catch (e: Exception) { tira?.recycle(); ocupado.set(false) }
   }
 
   fun cerrar() {
@@ -154,16 +190,10 @@ class LectorView(context: Context, appContext: AppContext) : ExpoView(context, a
   }
 
   companion object {
-    private const val ENTRE_LECTURAS = 160L
-    private const val ANCHO = 1600f
-    private const val AIRE = 0.05f
-    private val FRANJAS = listOf(-0.04 to 0.15, 0.83 to 1.03)
-
-    // De la altura en la tira a la altura en la carta, de 0 a 1.
-    fun alturaEnLaCarta(y: Double): Double {
-      var queda = y * FRANJAS.sumOf { (a, b) -> b - a }
-      for ((a, b) in FRANJAS) { if (queda <= b - a) return a + queda; queda -= b - a }
-      return FRANJAS.last().second
-    }
+    private const val ENTRE_LECTURAS = 110L
+    private const val SIN_CARTA = 3
+    // Medidos con las fotos de prueba: la misma carta entre dos fotogramas no baja de 0,6.
+    private const val OTRA_CARTA = 0.55f
+    private const val FLOJA = 0.5f
   }
 }

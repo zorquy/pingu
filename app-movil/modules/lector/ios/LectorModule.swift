@@ -3,24 +3,44 @@ import ExpoModulesCore
 import UIKit
 import Vision
 
-// EL LECTOR DE CARTAS en el iPhone: lo mismo que LectorView.kt, con la cámara y el lector de
-// texto de Apple. SIN COMPILAR TODAVÍA (hace falta un Mac): mirarlo entero la primera vez.
+// EL LECTOR DE CARTAS en el iPhone: lo mismo que LectorView.kt, con la cámara y el lector de texto
+// de Apple. Qué carta es lo dice Huellas.swift.
 public class LectorModule: Module {
   public func definition() -> ModuleDefinition {
     Name("PokeDocLector")
 
+    // Una foto ya hecha: qué carta parece y lo que pone.
     AsyncFunction("leerFoto") { (uri: String, idioma: String, promesa: Promise) in
       DispatchQueue.global(qos: .userInitiated).async {
-        guard let u = URL(string: uri), let d = try? Data(contentsOf: u), let foto = UIImage(data: d)?.cgImage else {
+        // Con su orientación puesta: las del móvil van tumbadas.
+        guard let u = URL(string: uri), let foto = CIImage(contentsOf: u, options: [.applyOrientationProperty: true]), !foto.extent.isEmpty else {
           promesa.reject("ERR_FOTO", "No se ha podido abrir la foto")
           return
         }
-        promesa.resolve(Lector.leer(foto, idioma: idioma) { $0 })
+        do { try Huellas.una.abrir() } catch { promesa.reject("ERR_HUELLAS", "No se han podido abrir las huellas"); return }
+        let f = foto.transformed(by: CGAffineTransform(translationX: -foto.extent.minX, y: -foto.extent.minY))
+        let v = Huellas.una.mirarFoto(f)
+        let lengua = !idioma.isEmpty ? idioma : Lector.lenguaDe(v.parecidas)
+        var lineas: [[String: Any]] = [], retrato = ""
+        for toda in [true, false] { if let h = Lector.hoja(f, v.esquinas, toda: toda, girada: v.girada) { if toda { retrato = Lector.guardar(h, "foto-\(Int(Date().timeIntervalSince1970 * 1000))") }; lineas += Lector.leer(h, idioma: lengua) { toda ? $0 : Lector.alturaEnLaCarta($0) } } }
+        promesa.resolve(["lineas": lineas, "parecidas": Lector.lista(v.parecidas), "hay": v.hay, "foto": retrato, "esquinas": v.esquinas.flatMap { [Double($0.x / f.extent.width), Double($0.y / f.extent.height)] }])
       }
     }
 
+    AsyncFunction("conNumero") { (numeros: [String], total: Int) -> [[String: Any]] in Huellas.una.conNumero(numeros, total).map { ["fila": $0.fila, "parecido": $0.parecido] } }
+    Function("versionDeHuellas") { () -> String in try? Huellas.una.abrir(); return Huellas.una.version }
+    AsyncFunction("ponerHuellas") { (indice: String, cartas: String) -> String in
+      let m = FileManager.default, c = Huellas.carpeta
+      try m.createDirectory(at: c, withIntermediateDirectories: true)
+      for (de, a) in [(cartas, "cartas.tsv"), (indice, "indice.bin")] {
+        guard let u = URL(string: de) else { continue }
+        let d = c.appendingPathComponent(a); try? m.removeItem(at: d); try m.copyItem(at: u, to: d)
+      }
+      Huellas.una.olvidar(); try Huellas.una.abrir(); return Huellas.una.version
+    }
+
     View(LectorView.self) {
-      Events("onLeido", "onEstado")
+      Events("onVisto", "onLeido", "onEstado")
       Prop("marco") { (v: LectorView, m: [Double]) in v.marco = m }
       Prop("idioma") { (v: LectorView, i: String) in v.idioma = i }
       Prop("leyendo") { (v: LectorView, s: Bool) in v.leyendo = s }
@@ -32,8 +52,51 @@ public class LectorModule: Module {
 enum Lector {
   static let idiomas: [String: [String]] = [
     "es": ["es-ES", "en-US"], "en": ["en-US"], "fr": ["fr-FR", "en-US"], "de": ["de-DE", "en-US"],
-    "it": ["it-IT", "en-US"], "pt": ["pt-BR", "en-US"], "ja": ["ja-JP", "en-US"]
+    "it": ["it-IT", "en-US"], "pt": ["pt-BR", "en-US"], "ja": ["ja-JP", "en-US"],
+    "": ["en-US", "es-ES", "fr-FR", "de-DE", "it-IT", "pt-BR"]
   ]
+  static func lenguaDe(_ p: [Huellas.Parecida]) -> String { (p.first?.fila.split(separator: "\t", omittingEmptySubsequences: false).dropFirst().first).map { $0 == "JP" ? "ja" : "" } ?? "" }
+  static func lista(_ p: [Huellas.Parecida]) -> [[String: Any]] { p.map { ["fila": $0.fila, "parecido": Double($0.parecido)] } }
+
+  // Lo que se lee, ya enderezado: entera, o la franja del nombre y la del número ampliadas (Lectores.kt).
+  static let franjas: [(Double, Double)] = [(0, 0.15), (0.84, 1)]
+  static func hoja(_ foto: CIImage, _ q: [CGPoint], toda: Bool, girada: Bool) -> CGImage? {
+    let c = Huellas.una.enderezar(foto, q, giro: girada)
+    guard !c.extent.isInfinite, c.extent.width > 40, c.extent.height > 40 else { return nil }
+    let w = toda ? 1080.0 : 1500.0, h = w / Double(Huellas.proporcion)
+    let e = c.applyingFilter("CILanczosScaleTransform", parameters: ["inputScale": h / Double(c.extent.height), "inputAspectRatio": (w / Double(c.extent.width)) / (h / Double(c.extent.height))])
+    let d = Huellas.una.dibujo
+    if toda { return d.createCGImage(e, from: CGRect(x: 0, y: 0, width: w, height: h)) }
+    let formato = UIGraphicsImageRendererFormat(); formato.scale = 1
+    let alto = franjas.reduce(0) { $0 + $1.1 - $1.0 } * h
+    return UIGraphicsImageRenderer(size: CGSize(width: w, height: alto), format: formato).image { _ in
+      var y = 0.0
+      for (a, b) in franjas {
+        let fh = (b - a) * h
+        if let t = d.createCGImage(e, from: CGRect(x: 0, y: h - b * h, width: w, height: fh)) { UIImage(cgImage: t).draw(in: CGRect(x: 0, y: y, width: w, height: fh)) }
+        y += fh
+      }
+    }.cgImage
+  }
+  // La carta enderezada, pequeña, en lo que el móvil puede tirar cuando quiera. Quedan las últimas.
+  static func guardar(_ h: CGImage, _ nombre: String) -> String {
+    let m = FileManager.default, c = m.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("escaner")
+    try? m.createDirectory(at: c, withIntermediateDirectories: true)
+    let L = ((try? m.contentsOfDirectory(at: c, includingPropertiesForKeys: nil)) ?? []).sorted { $0.lastPathComponent > $1.lastPathComponent }
+    for v in L.dropFirst(30) { try? m.removeItem(at: v) }
+    let f = UIGraphicsImageRendererFormat(); f.scale = 1
+    let b = UIGraphicsImageRenderer(size: CGSize(width: 600, height: 600 * h.height / h.width), format: f).jpegData(withCompressionQuality: 0.82) { x in UIImage(cgImage: h).draw(in: x.format.bounds) }
+    let u = c.appendingPathComponent(nombre + ".jpg")
+    return (try? b.write(to: u)) == nil ? "" : u.absoluteString
+  }
+  static func alturaEnLaCarta(_ y: Double) -> Double {
+    var queda = y * franjas.reduce(0) { $0 + $1.1 - $1.0 }
+    for (a, b) in franjas {
+      if queda <= b - a { return a + queda }
+      queda -= b - a
+    }
+    return franjas.last!.1
+  }
   static func leer(_ imagen: CGImage, idioma: String, altura: (Double) -> Double) -> [[String: Any]] {
     let p = VNRecognizeTextRequest()
     p.recognitionLevel = .accurate
@@ -52,24 +115,29 @@ enum Lector {
 }
 
 class LectorView: ExpoView, AVCaptureVideoDataOutputSampleBufferDelegate {
+  let onVisto = EventDispatcher()
   let onLeido = EventDispatcher()
   let onEstado = EventDispatcher()
   var marco: [Double] = [0.12, 0.15, 0.76, 0.6]
-  var idioma = "es"
+  var idioma = ""
   var leyendo = true
 
   private let sesion = AVCaptureSession()
   private let ventana = AVCaptureVideoPreviewLayer()
   private let hilo = DispatchQueue(label: "es.pokedoc.lector")
-  private let dibujo = CIContext()
   private var camara: AVCaptureDevice?
   private var medida = CGSize.zero
   private var luz = false
   private var montada = false
 
-  private static let franjas: [(Double, Double)] = [(-0.04, 0.15), (0.83, 1.03)]
-  private static let aire = 0.05
-  private static let ancho = 1600.0
+  // La carta que está en el marco: su dibujo, sumado de varios fotogramas (LectorView.kt).
+  private let letras = DispatchQueue(label: "es.pokedoc.lector.letras")
+  private var leyendoLetras = false
+  private var media: [Float]?
+  private var cuantas = 0, sinCarta = 0, distintas = 0, serie = 0, turno = 0
+  private var ultima = Date.distantPast
+  private var retratada = -1, retrato = ""
+  private let sesionId = Int(Date().timeIntervalSince1970)
 
   required init(appContext: AppContext? = nil) {
     super.init(appContext: appContext)
@@ -127,44 +195,58 @@ class LectorView: ExpoView, AVCaptureVideoDataOutputSampleBufferDelegate {
   }
 
   func captureOutput(_ output: AVCaptureOutput, didOutput buffer: CMSampleBuffer, from connection: AVCaptureConnection) {
-    guard leyendo, medida.width > 0, let px = CMSampleBufferGetImageBuffer(buffer), let tira = tiraDeLaCarta(CIImage(cvPixelBuffer: px)) else { return }
-    let desde = Date()
-    let lineas = Lector.leer(tira, idioma: idioma, altura: Self.alturaEnLaCarta)
-    onLeido(["lineas": lineas, "ms": Int(Date().timeIntervalSince(desde) * 1000)])
+    guard leyendo, medida.width > 0, Date().timeIntervalSince(ultima) > 0.09, let px = CMSampleBufferGetImageBuffer(buffer) else { return }
+    ultima = Date()
+    do { try Huellas.una.abrir() } catch { onEstado(["lista": true, "fallo": error.localizedDescription]); return }
+    mirar(CIImage(cvPixelBuffer: px))
   }
 
-  // Solo la franja del nombre y la del número, una sobre otra y ampliadas (ver LectorView.kt).
-  private func tiraDeLaCarta(_ foto: CIImage) -> CGImage? {
+  private func mirar(_ foto: CIImage) {
+    let H = Huellas.una, desde = Date(), ms = { Int(Date().timeIntervalSince(desde) * 1000) }
     let iw = foto.extent.width, ih = foto.extent.height
     let e = max(medida.width / iw, medida.height / ih)
     let dx = (iw * e - medida.width) / 2, dy = (ih * e - medida.height) / 2
-    let x = (marco[0] * medida.width + dx) / e, y = (marco[1] * medida.height + dy) / e
-    let w = marco[2] * medida.width / e, h = marco[3] * medida.height / e
-    guard w > 40, h > 40 else { return nil }
-    let ancho = w * (1 + 2 * Self.aire), k = Self.ancho / ancho
-    let alto = Self.franjas.reduce(0) { $0 + $1.1 - $1.0 } * h * k
-    let formato = UIGraphicsImageRendererFormat()
-    formato.scale = 1
-    var trozos: [(CGImage, CGRect)] = []
-    var ty = 0.0
-    for (a, b) in Self.franjas {
-      let fh = (b - a) * h
-      // En CIImage la altura va de abajo arriba.
-      let caja = CGRect(x: x - w * Self.aire, y: ih - (y + a * h) - fh, width: ancho, height: fh)
-      if let t = dibujo.createCGImage(foto, from: caja) { trozos.append((t, CGRect(x: 0, y: ty, width: Self.ancho, height: fh * k))) }
-      ty += fh * k
+    let cx = ((marco[0] + marco[2] / 2) * medida.width + dx) / e, cy = ((marco[1] + marco[3] / 2) * medida.height + dy) / e
+    let w = marco[2] * medida.width / e * Huellas.alrededor
+    let m = H.buscarCarta(foto, CGRect(x: cx - w / 2, y: cy - w * 2 / 3, width: w, height: w * 4 / 3))
+    if m.hay < 0 {
+      sinCarta += 1
+      if sinCarta == 3 { media = nil; cuantas = 0; serie += 1 }
+      onVisto(["hay": false, "serie": serie, "ms": ms()])
+      return
     }
-    return UIGraphicsImageRenderer(size: CGSize(width: Self.ancho, height: alto), format: formato).image { _ in
-      for (t, r) in trozos { UIImage(cgImage: t).draw(in: r) }
-    }.cgImage
-  }
-
-  static func alturaEnLaCarta(_ y: Double) -> Double {
-    var queda = y * franjas.reduce(0) { $0 + $1.1 - $1.0 }
-    for (a, b) in franjas {
-      if queda <= b - a { return a + queda }
-      queda -= b - a
+    sinCarta = 0
+    var h = H.huellaDe(foto, m.esquinas); if h.isEmpty { return }
+    var girada = false
+    if media == nil, (H.parecidas(h, 1).first?.parecido ?? 0) < 0.5 {
+      let g = H.huellaDe(foto, m.esquinas, giro: true)
+      if (H.parecidas(g, 1).first?.parecido ?? 0) > 0.5 { h = g; girada = true }
     }
-    return franjas.last!.1
+    if let a = media, zip(a, h).reduce(0, { $0 + $1.0 * $1.1 }) < 0.55 {
+      distintas += 1
+      if distintas < 2 { return }
+      media = nil; cuantas = 0; serie += 1
+    }
+    distintas = 0
+    let k = Float(min(cuantas, 6))
+    media = media.map { a in Huellas.normal(zip(a, h).map { $0 * k + $1 }) } ?? h
+    cuantas += 1
+    let v = H.parecidas(media!)
+    let esq = m.esquinas.flatMap { [Double(($0.x * e - dx) / medida.width), Double(($0.y * e - dy) / medida.height)] }
+    onVisto(["hay": true, "serie": serie, "vistas": cuantas, "esquinas": esq, "parecidas": Lector.lista(v), "ms": ms()])
+    if leyendoLetras { return }
+    leyendoLetras = true
+    let toda = turno % 2 == 0, s = serie, lengua = idioma.isEmpty ? Lector.lenguaDe(v) : idioma; turno += 1
+    // La hoja se saca aquí, con la foto aún viva; leerla va aparte y no para la cámara.
+    let hoja = Lector.hoja(foto, m.esquinas, toda: toda, girada: girada)
+    letras.async {
+      if let hoja {
+        // Una foto de cada carta, solo en el móvil: por si quien escanea dice que no era esa.
+        if toda, self.retratada != s { self.retratada = s; self.retrato = Lector.guardar(hoja, "\(self.sesionId)-\(s)") }
+        let t = Date(), lineas = Lector.leer(hoja, idioma: lengua) { toda ? $0 : Lector.alturaEnLaCarta($0) }
+        self.onLeido(["serie": s, "toda": toda, "foto": toda ? self.retrato : "", "lineas": lineas, "ms": Int(Date().timeIntervalSince(t) * 1000)])
+      }
+      self.hilo.async { self.leyendoLetras = false }
+    }
   }
 }

@@ -55247,6 +55247,25 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1676 — El escáner reconoce la carta por su dibujo, y las fotos de Delta Reign
+
+- **Cómo reconoce**: `Huellas.kt` / `Huellas.swift` corren dos modelos (LiteRT en Android, TensorFlowLiteSwift en iOS): `esquinas`
+  (144×192 → 4 esquinas y si hay carta; dos miradas, la segunda ya centrada) y `huella` (la carta enderezada a 128×176 → 128
+  números). El parecido es el producto con `indice.bin` (int8, ×300), sumando fotogramas mientras no cambie la carta (`serie`).
+- **`indice.bin`**: «PDH1», cuántas, de cuántos números, versión en 20 letras, y las huellas. **`cartas.tsv`**, en la misma fila: id,
+  mercado, set, número, nombre, nombre es, nombre en, total impreso, código y nombre del set. 47.279 cartas (occidentales y
+  japonesas; sin las 11.000 que no tienen foto, que se buscan solo por el texto).
+- **El texto va aparte y más despacio**: la carta entera a 1080 de ancho y, en el turno siguiente, las tiras del nombre y del número a
+  1500. Llega con su `serie`: si ya hay otra carta en el marco, no cuenta.
+- **`base/escaner-decidir.js`**: suma al parecido lo leído (número y total .25, número .1, total .05, código .08, nombre .1, si el
+  idioma es japonés o no .12). Segura si le saca .06 a la segunda. Si no, tres para elegir.
+- **`base/idioma-de-texto.js`**: puntos por idioma con palabras que solo existen en uno («Debilidad», «faiblesse»…).
+- **Medido** (`herramientas/escaner`, rama `pruebas`): 300 cartas en fotos simuladas (100 japonesas): 94 % por el dibujo solo, 98 % con el texto, 100 % entre las tres primeras; la da por segura en el 96 % y ninguna de esas falla. Lo que duda es el mismo dibujo en dos expansiones. El idioma se lee en el 85 %. 30 fotos reales del foro: 29. Se entrenó aparte con brillos de carta holo (`brillo.py`): en las fotos reales, solo por el dibujo, pasó de 12 a 18.
+- **«No era esta»** (migración 1676): la foto va al cajón privado `escaner`, solo se puede subir, y la fila a `escaner_fallos`.
+- **`ponerHuellas(indice, cartas)`** deja cambiar el índice sin otro APK. Falta quien lo genere cada noche y de dónde bajarlo.
+- **Delta Reign sin foto** (migración 1676-fotos): `image_tcggo` da 404 en sus 141 cartas porque TCGGO movió los ficheros. TCGdex las
+  tiene en `me06` con el mismo número. `card_count_official` pasa de 141 a 103, que es lo que llevan impreso.
+
 ## Tanda 1675 — La app, en el iPhone: compilada, mirada y pulida
 
 - **Banco del iPhone** (rama `pruebas`, `herramientas/app-ios/` y dos trabajos de GitHub Actions en `macos-26`): uno compila la

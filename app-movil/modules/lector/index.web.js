@@ -1,13 +1,16 @@
 // En el ordenador no hay lector. En desarrollo se finge para las capturas: con `__LECTOR` puesto
-// antes de cargar, `__lee(lineas)` hace de cámara.
+// antes de cargar, `__ve(x)` hace de dibujo y `__lee(x)`, de texto.
 import { useEffect, useRef } from 'react'
 import { View } from 'react-native'
 
 const finge = __DEV__ && Boolean(globalThis.__LECTOR)
 export const HAY_LECTOR = finge
-export const Lector = finge ? function Finge({ onLeido, onEstado, style }) {
-  const r = useRef(onLeido); r.current = onLeido
-  useEffect(() => { globalThis.__lee = (lineas) => r.current({ nativeEvent: { lineas } }); onEstado({ nativeEvent: { lista: true, luz: true } }) }, [])
+export const Lector = finge ? function Finge({ onVisto, onLeido, onEstado, style }) {
+  const r = useRef({}); r.current = { onVisto, onLeido }
+  useEffect(() => { globalThis.__ve = (x) => r.current.onVisto({ nativeEvent: x }); globalThis.__lee = (x) => r.current.onLeido({ nativeEvent: x }); onEstado({ nativeEvent: { lista: true, luz: true } }) }, [])
   return <View style={[style, { backgroundColor: '#4a5a52' }]} />
 } : null
-export const leerFoto = () => Promise.resolve([])
+export const leerFoto = () => Promise.resolve({ lineas: [], parecidas: [] })
+export const versionDeHuellas = () => ''
+export const ponerHuellas = () => Promise.resolve('')
+export const conNumero = async () => []

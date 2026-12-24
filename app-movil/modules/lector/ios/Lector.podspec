@@ -10,5 +10,8 @@ Pod::Spec.new do |s|
   s.source = { :git => '' }
   s.static_framework = true
   s.dependency 'ExpoModulesCore'
+  # Los dos modelos de la huella (Huellas.swift) y las de cada carta: los mismos que en Android.
+  s.dependency 'TensorFlowLiteSwift', '~> 2.17.0'
+  s.resource_bundles = { 'Huellas' => ['recursos/huellas/*'] }
   s.source_files = '**/*.swift'
 end

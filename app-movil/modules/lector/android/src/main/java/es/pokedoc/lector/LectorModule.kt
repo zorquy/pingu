@@ -1,13 +1,20 @@
 package es.pokedoc.lector
 
+import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Matrix
+import android.graphics.RectF
 import android.net.Uri
+import androidx.exifinterface.media.ExifInterface
+import com.google.android.gms.tasks.Tasks
 import com.google.mlkit.vision.common.InputImage
 import expo.modules.kotlin.Promise
 import expo.modules.kotlin.exception.CodedException
 import expo.modules.kotlin.exception.Exceptions
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
+import java.io.File
 
 // EL LECTOR DE CARTAS: la cámara y el texto que ve, sin que la imagen salga del móvil. Aquí
 // solo se leen líneas; qué carta es lo decide js/mi-coleccion/escaner-leer.js, el de la web.
@@ -15,28 +22,42 @@ class LectorModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("PokeDocLector")
 
-    // Una foto ya hecha. Las líneas, con su sitio de 0 a 1 en la foto entera.
+    // Una foto ya hecha: qué carta parece y lo que pone.
     AsyncFunction("leerFoto") { uri: String, idioma: String, promesa: Promise ->
       val ctx = appContext.reactContext ?: throw Exceptions.ReactContextLost()
-      val foto = try {
-        val u = Uri.parse(uri)
-        val medida = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        ctx.contentResolver.openInputStream(u)?.use { BitmapFactory.decodeStream(it, null, medida) }
-        val o = BitmapFactory.Options().apply { inSampleSize = maxOf(1, maxOf(medida.outWidth, medida.outHeight) / 2400) }
-        ctx.contentResolver.openInputStream(u)?.use { BitmapFactory.decodeStream(it, null, o) }
-      } catch (e: Exception) { null }
-      if (foto == null) {
-        promesa.reject(CodedException("No se ha podido abrir la foto"))
-        return@AsyncFunction
+      Lectores.camara.execute {
+        try {
+          val foto = abrir(ctx, uri) ?: return@execute promesa.reject(CodedException("No se ha podido abrir la foto"))
+          Huellas.abrir(ctx)
+          val m = Fotos.mirar(foto)
+          val lengua = if (idioma.isNotEmpty()) idioma else if (m.parecidas.firstOrNull()?.fila?.split('\t')?.getOrNull(1) == "JP") "ja" else ""
+          val lector = Lectores.para(lengua); val L = mutableListOf<Map<String, Any>>(); var retrato = ""
+          for (toda in listOf(true, false)) {
+            val h = Lectores.hoja(foto, m.esquinas, toda, m.girada)
+            if (toda) retrato = Lectores.guardar(ctx, h, "foto-${System.currentTimeMillis()}")
+            val t = Tasks.await(lector.process(InputImage.fromBitmap(h, 0)))
+            L += Lectores.lineas(t, h.width, h.height) { if (toda) it else Lectores.alturaEnLaCarta(it) }; h.recycle()
+          }
+          promesa.resolve(mapOf("lineas" to L, "parecidas" to m.parecidas.map { mapOf("fila" to it.fila, "parecido" to it.parecido.toDouble()) }, "hay" to m.hay, "foto" to retrato,
+            "esquinas" to m.esquinas.mapIndexed { i, x -> (x / if (i % 2 == 0) foto.width else foto.height).toDouble() }))
+          foto.recycle()
+        } catch (e: Throwable) { promesa.reject(CodedException("No se ha podido leer: ${e.message}", e)) }
       }
-      val lector = Lectores.para(idioma)
-      lector.process(InputImage.fromBitmap(foto, 0))
-        .addOnSuccessListener { t -> promesa.resolve(Lectores.lineas(t, foto.width, foto.height) { it }) }
-        .addOnFailureListener { e -> promesa.reject(CodedException("No se ha podido leer", e)) }
+    }
+
+    // Las huellas de cartas nuevas, sin otro APK: la app las baja y aquí se ponen en su sitio.
+    AsyncFunction("conNumero") { numeros: List<String>, total: Int -> Huellas.conNumero(numeros, total).map { mapOf("fila" to it.fila, "parecido" to it.parecido) } }
+    Function("versionDeHuellas") { appContext.reactContext?.let { Huellas.abrir(it) }; Huellas.version }
+    AsyncFunction("ponerHuellas") { indice: String, cartas: String ->
+      val ctx = appContext.reactContext ?: throw Exceptions.ReactContextLost()
+      val c = Huellas.carpeta(ctx).apply { mkdirs() }
+      File(Uri.parse(cartas).path!!).copyTo(File(c, "cartas.tsv"), true)
+      File(Uri.parse(indice).path!!).copyTo(File(c, "indice.bin"), true)
+      Huellas.olvidar(); Huellas.abrir(ctx); Huellas.version
     }
 
     View(LectorView::class) {
-      Events("onLeido", "onEstado")
+      Events("onVisto", "onLeido", "onEstado")
       // El marco donde va la carta, en partes de la vista: [x, y, ancho, alto].
       Prop("marco") { v: LectorView, m: List<Double> -> v.marco = m }
       Prop("idioma") { v: LectorView, i: String -> v.idioma = i }
@@ -45,4 +66,45 @@ class LectorModule : Module() {
       OnViewDestroys { v: LectorView -> v.cerrar() }
     }
   }
+
+  private fun abrir(ctx: Context, uri: String): Bitmap? = try {
+    val u = Uri.parse(uri)
+    val medida = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    ctx.contentResolver.openInputStream(u)?.use { BitmapFactory.decodeStream(it, null, medida) }
+    val o = BitmapFactory.Options().apply { inSampleSize = maxOf(1, maxOf(medida.outWidth, medida.outHeight) / 2400) }
+    val b = ctx.contentResolver.openInputStream(u)?.use { BitmapFactory.decodeStream(it, null, o) }
+    // Las fotos del móvil van tumbadas y dicen aparte cuánto girarlas.
+    val giro = ctx.contentResolver.openInputStream(u)?.use { ExifInterface(it).rotationDegrees } ?: 0
+    if (b == null || giro == 0) b else Bitmap.createBitmap(b, 0, 0, b.width, b.height, Matrix().apply { postRotate(giro.toFloat()) }, true)
+  } catch (e: Exception) { null }
 }
+
+// En una foto suelta la carta puede estar en cualquier sitio y de cualquier tamaño: se mira la foto
+// entera y varios trozos, y manda el que más se parezca a una carta del catálogo.
+object Fotos {
+  class Vista(val esquinas: FloatArray, val girada: Boolean, val parecidas: List<Huellas.Parecida>, val hay: Boolean)
+
+  fun mirar(foto: Bitmap): Vista {
+    val iw = foto.width.toFloat(); val ih = foto.height.toFloat()
+    var mejor: Vista? = null
+    val probar = { q: FloatArray, hay: Boolean ->
+      for (g in listOf(false, true)) {
+        val p = Huellas.parecidas(Huellas.huellaDe(foto, q, g))
+        if ((mejor?.parecidas?.firstOrNull()?.parecido ?: -1f) < (p.firstOrNull()?.parecido ?: 0f)) mejor = Vista(q, g, p, hay)
+      }
+    }
+    // La foto ya recortada a la carta.
+    if (kotlin.math.abs(iw / ih - Huellas.PROPORCION) < 0.06f) probar(floatArrayOf(0f, 0f, iw, 0f, iw, ih, 0f, ih), true)
+    val llena = maxOf(iw, ih * 3 / 4)
+    for (k in listOf(1.12f, 0.85f, 0.6f)) {
+      if ((mejor?.parecidas?.firstOrNull()?.parecido ?: 0f) > 0.8f) break
+      val w = llena * k; val m = Huellas.buscarCarta(foto, RectF(iw / 2 - w / 2, ih / 2 - w * 2 / 3, iw / 2 + w / 2, ih / 2 + w * 2 / 3))
+      if (m.hay > 0) probar(m.esquinas, true)
+    }
+    return mejor ?: run {
+      val w = minOf(iw, ih * Huellas.PROPORCION) * 0.9f; val h = w / Huellas.PROPORCION; val x = (iw - w) / 2; val y = (ih - h) / 2
+      val q = floatArrayOf(x, y, x + w, y, x + w, y + h, x, y + h); Vista(q, false, Huellas.parecidas(Huellas.huellaDe(foto, q)), false)
+    }
+  }
+}
+

@@ -4,6 +4,27 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-24 (913) — PINGU-Claude (1676 — El escáner reconoce la carta por su dibujo, y las fotos de Delta Reign)
+
+**El escáner, solo en la app (Android y iPhone)**; la web no cambia. Antes leía el texto de la carta; ahora la reconoce por el DIBUJO,
+sin internet y gratis, y el texto solo desempata (qué expansión, qué idioma).
+
+- 47.279 cartas dentro de la app, occidentales y japonesas, de todas las eras.
+- Medido con 300 fotos difíciles, inventadas, de todas las eras e idiomas: acierta 98 de cada 100 y nunca da por segura una que no es; en las otras dos enseña la buena entre tres. Con 30 fotos de verdad, del foro, 29.
+- Las banderas del idioma, siempre a la vista: se corrige con un toque. Si duda, enseña tres cartas para elegir.
+- Al lado de la cámara hay un buscador: no es obligatorio usarla. Se puede leer también una foto que ya tengas.
+- «No era esta»: manda la foto (solo si pulsas) para enseñarle. Contado en /privacidad.
+- «Tema nuevo» en el iPhone: el teclado tapaba «Añadir una encuesta».
+
+**En los tres sitios (móvil, PC y app)**: las 141 cartas de Delta Reign se habían quedado sin foto (TCGGO movió las suyas). La migración
+las coge de TCGdex.
+
+**Ficheros**: app-movil/modules/lector/ (Huellas nuevo, recursos/huellas), Camara, Escaner, NoEraEsta, base/escaner-decidir.js,
+base/idioma-de-texto.js, Tema.js, privacidad.html, `supabase-migration-1676-escaner-fallos.sql`,
+`supabase-migration-1676-fotos-delta-reign.sql`, normas/interfaz.md. En `pruebas`: herramientas/escaner/ y `test-tanda-1676.mjs`.
+
+**Pendiente**: ejecutar las dos SQL 1676. Que las cartas nuevas entren solas cada noche (hoy, con cada APK).
+
 ## 2026-12-23 (912) — PINGU-Claude (1675 — La app, en el iPhone: compilada, mirada y pulida)
 
 **Solo en la app** (la web no cambia, ni en móvil ni en PC). La app de iPhone ya compila y corre en un iPhone simulado, en un
