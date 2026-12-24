@@ -4,6 +4,22 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-24 (927) — PINGU-Claude (1690 — Tocar un aviso en la app lleva a lo que dice)
+
+**Solo en las apps** (Android e iPhone, con el próximo APK). En la web los avisos ya abrían su sitio.
+
+Lo avisó gente que prueba la app: tocar un aviso no llevaba a lo que decía. La app conocía pocos enlaces de los que escribe la base: los de cambios y cruces dejaban en el Panel de Colección, los de torneos, logros y tiendas abrían el navegador, y los que no llevan enlace no hacían nada.
+
+- **Un cambio** abre ese trato. **Un cruce** abre Cruces con esa persona la primera y con borde; si ya no se cruza contigo, lo dice.
+- **El foro** va al mensaje del aviso, marcado. Si el enlace no lo dice, al último que había cuando llegó.
+- **Una tienda que tiene tu carta** abre la tienda con esa carta. **Un torneo, un logro, un curso, tu perfil o tu álbum**, su pantalla.
+- **Los del equipo** se leen enteros en una hoja, con su foto, su botón y «Me apunto». Los que no tienen enlace, igual.
+- **Los avisos del móvil** abren por el mismo sitio, y ya no se pierde el toque si la app estaba cerrada.
+- Al abrir desde un aviso se vuelve a pedir lo que se abre: lo guardado era de antes.
+- Los de cambios llevan ya su icono de flechas, no la campana.
+
+**Ficheros**: app-movil: `enlaces.js`, `datos/abrir-aviso.js` (nuevo), `piezas/AvisoEntero.js` (nuevo), `navegacion.js`, `App.js`, `datos/avisos-{movil,reglas}.js`, `pantallas/{Cuenta,Cambios,Tema,Tienda}.js`, versión 1.3.1 (PAQUETE 12); `normas/interfaz.md`. En `pruebas`: `test-tanda-1690.mjs`; `test-tanda-1661.mjs` ya no da `notifications.js` por puente (dejó de serlo en la 1684).
+
 ## 2026-12-24 (926) — PINGU-Claude (1689 — Banderas en el mostrador y tipos de energía sin repetir)
 
 **En la web**: el mostrador de las tiendas (ordenador y móvil) y los filtros de la colección (ordenador, móvil y, con el próximo APK, las apps).

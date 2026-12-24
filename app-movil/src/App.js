@@ -34,6 +34,7 @@ import { DejarWidgets } from './datos/widgets'
 import { AlEntrar } from './datos/alEntrar'
 import { usarNoLeidos } from './datos/avisos'
 import { AvisosDelMovil } from './datos/avisos-movil'
+import { abrirAviso } from './datos/abrir-aviso'
 import { OfrecerAvisos } from './piezas/OfrecerAvisos'
 import Inicio from './pantallas/Inicio'
 import Aprender, { TemaDeGuias } from './pantallas/Aprender'
@@ -183,8 +184,8 @@ function CartaEnSuPila({ route }) {
 }
 function Todo() {
   const t = usarTema()
-  const { lista, sesion, tipo } = usarSesion(); const tienda = Boolean(sesion) && tipo === 'tienda'
-  modoTienda(tienda)
+  const { lista, sesion, tipo, perfil } = usarSesion(); const tienda = Boolean(sesion) && tipo === 'tienda'
+  modoTienda(tienda, perfil?.username)
   const [letras, fallo] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Outfit_600SemiBold, Outfit_700Bold })
   const listo = (letras || fallo) && lista
   const tema = useMemo(() => { const b = t.oscuro ? DarkTheme : DefaultTheme; return { ...b, colors: { ...b.colors, background: t.fondo, card: t.fondo, text: t.texto, border: t.raya, primary: t.texto } } }, [t])
@@ -198,6 +199,8 @@ function Todo() {
   }, [listo, tienda])
   // Lo que se abre al tocar un aviso: si la app no tiene esa pantalla, la web.
   const irAvisado = useCallback((u) => { if (nav.isReady()) abrirEnlace(nav, u) }, [])
+  // Con la app cerrada, el toque llega antes que las pantallas: se espera a que estén, que si no se perdía (1690).
+  const irAlAviso = useCallback((x, veces = 0) => { if (nav.isReady()) abrirAviso(nav, x); else if (veces < 40) setTimeout(() => irAlAviso(x, veces + 1), 100) }, [])
   if (!listo) return null
   return (
     <NavigationContainer ref={nav} theme={tema} onStateChange={() => estoyEn(nombreReal(nav.getCurrentRoute()?.name))}>
@@ -212,7 +215,7 @@ function Todo() {
       {!tienda && <DejarWidgets />}
       {!tienda && <BuscadorDelIphone />}
       <AlEntrar />
-      <AvisosDelMovil ir={irAvisado} />
+      <AvisosDelMovil ir={irAlAviso} />
       <OfrecerAvisos />
       <LoCompartido nav={nav} ir={irAvisado} />
       <PideCodigo />

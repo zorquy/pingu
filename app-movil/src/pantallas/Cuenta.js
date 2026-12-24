@@ -1,5 +1,5 @@
 // Tú: tu menú, tus cartas, los avisos, entrar y los ajustes.
-import { useLayoutEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { ActivityIndicator, Linking, ScrollView, Switch, TextInput, View, useWindowDimensions } from 'react-native'
 import { Image } from 'expo-image'
 import { FlashList } from '@shopify/flash-list'
@@ -20,7 +20,9 @@ import { PAQUETE, VERSION } from '../base/version'
 import { ContarFallo } from '../piezas/Beta'
 import { BorrarCuenta, BotonApple, GenteBloqueada } from '../piezas/TuCuenta'
 import { usarBloqueados } from '../datos/bloqueos'
-import { abrirEnlace } from '../enlaces'
+import { abrirAviso } from '../datos/abrir-aviso'
+import { AvisoEntero } from '../piezas/AvisoEntero'
+import { seccionDeAviso } from '../../../js/numeros-seccion.js'
 import { Tirar } from '../piezas/Tirar'
 import { Texto } from '../piezas/Texto'
 import { Toque, vibrar } from '../piezas/Toque'
@@ -55,17 +57,20 @@ export function MisCartas({ navigation }) {
   const filas = useMemo(() => { if (!c.data) return []; const n = b.trim().toLowerCase(); return L.map((l) => ({ l, carta: c.data.C.get(claveDeLineaEnMercado(l)), v: valorDeCopia({ ...l, cantidad: 1 }, c.data.P) || 0 })).filter((x) => x.carta && (!n || `${x.carta.name_es || ''} ${x.carta.name}`.toLowerCase().includes(n))).sort((x, y) => orden === 'valor' ? y.v - x.v : orden === 'nombre' ? (x.carta.name_es || x.carta.name).localeCompare(y.carta.name_es || y.carta.name, 'es') : String(y.l.created_at || '').localeCompare(String(x.l.created_at || ''))) }, [c.data, L, orden, b])
   return <Seccion value="Colección"><Vecinas L={filas.map((x) => x.carta)}><FlashList data={filas} numColumns={3} keyExtractor={(x) => String(x.l.id)} contentContainerStyle={{ paddingBottom: 60 }} refreshControl={<Tirar onRefresh={q.refetch} />} ListHeaderComponent={<View style={{ gap: 12, paddingBottom: 16 }}><CampoDeBuscar valor={b} alCambiar={setB} pista="Busca en tus cartas" /><View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: M }}>{[['valor', 'Más caras'], ['nuevo', 'Últimas'], ['nombre', 'A-Z']].map(([k, x]) => <Ficha key={k} texto={x} puesta={orden === k} onPress={() => setOrden(k)} />)}</View></View>} ListEmptyComponent={q.isPending || (L.length && c.isPending) ? <Siluetas n={3} alto={170} /> : <Vacio icono="cards" titulo={b ? 'Ninguna se llama así' : 'Aún no tienes cartas'} />} renderItem={({ item: x, index: i }) => <View style={{ paddingLeft: M - ((i % 3) * (2 * M - 10)) / 3, paddingBottom: 16 }}><CartaConPrecio carta={x.carta} ancho={w} precio={x.v} n={x.l.cantidad} /></View>} /></Vecinas></Seccion>
 }
-const ICONO_AVISO = [[/mensaje|message/, 'mail'], [/foro|forum|thread|post|reply/, 'messageSquare'], [/trato|trade|offer|cruce/, 'arrowLeftRight'], [/torneo|tournament|round|match/, 'trophy'], [/guide|guia/, 'bookOpen'], [/follow|seguid/, 'user'], [/price|precio/, 'trendingUp'], [/achiev|logro/, 'medal'], [/evento/, 'calendar']]
-const iconoDe = (x) => ICONO_AVISO.find(([r]) => r.test(x.type))?.[1] || 'bell'
-export function Avisos({ navigation }) {
+const ICONO_AVISO = [[/mensaje|message/, 'mail'], [/foro|forum|thread|post|reply/, 'messageSquare'], [/trato|trade|offer|cruce|cambio/, 'arrowLeftRight'], [/torneo|tournament|round|match/, 'trophy'], [/guide|guia/, 'bookOpen'], [/follow|seguid/, 'user'], [/price|precio/, 'trendingUp'], [/achiev|logro/, 'medal'], [/evento/, 'calendar'], [/tienda/, 'store'], [/comment/, 'messageSquare'], [/invitado/, 'gift']]
+const DE_SECCION = { Comunidad: 'messageSquare', Jugar: 'trophy', 'Colección': 'arrowLeftRight', Mensajes: 'mail' }
+const iconoDe = (x) => ICONO_AVISO.find(([r]) => r.test(x.type))?.[1] || DE_SECCION[seccionDeAviso(x.type)] || 'bell'
+export function Avisos({ navigation, route }) {
+  const pide = route.params?.aviso || route.params?.titulo ? route.params : null; const [leo, setLeo] = useState(null)
+  useEffect(() => { if (pide) { setLeo(pide); navigation.setParams({ aviso: undefined, titulo: undefined, texto: undefined }) } }, [pide])
   const yo = usarYo(); const t = usarTema(); const qc = useQueryClient(); const a = usarAcento('Comunidad'); const k = ['avisos', yo]
   const q = useQuery({ queryKey: k, enabled: Boolean(yo), queryFn: async () => lanzar(await supabase.from('user_notifications').select('id, type, title, body, link, read_at, created_at').eq('recipient_id', yo).order('created_at', { ascending: false }).limit(80)) })
   const hay = (q.data || []).some((x) => !x.read_at)
   const todos = async () => { vibrar('bien'); const ahora = new Date().toISOString(); qc.setQueryData(k, (L) => L.map((x) => ({ ...x, read_at: x.read_at || ahora }))); await supabase.from('user_notifications').update({ read_at: ahora }).eq('recipient_id', yo).is('read_at', null); qc.invalidateQueries({ queryKey: ['no-leidos'] }) }
   useLayoutEffect(() => navigation.setOptions({ title: 'Avisos', headerRight: () => hay ? <BotonDeCabecera icono="checkSquare" nombre="Marcar todos como leídos" onPress={todos} /> : null }), [hay])
   if (!yo) return <SinCuenta icono="bell" titulo="Tus avisos" texto="Entra y te diremos cuándo te contestan o sube una carta tuya." />
-  const abrir = (x) => { if (!x.read_at) { qc.setQueryData(k, (L) => L.map((y) => y.id === x.id ? { ...y, read_at: new Date().toISOString() } : y)); supabase.from('user_notifications').update({ read_at: new Date().toISOString() }).eq('id', x.id).then(() => qc.invalidateQueries({ queryKey: ['no-leidos'] }), () => {}) } if (x.link) abrirEnlace(navigation, x.link) }
-  return <Seccion value="Comunidad"><FlashList data={q.data || []} keyExtractor={(x) => x.id} contentContainerStyle={{ paddingBottom: 60 }} refreshControl={<Tirar onRefresh={q.refetch} />} ListHeaderComponent={AvisosApagados} ListEmptyComponent={q.isPending ? <Siluetas n={8} /> : q.isError ? <Fallo reintentar={q.refetch} /> : <Vacio icono="bell" titulo="Todo visto" />} renderItem={({ item: x }) => <Toque hunde={0.985} onPress={() => abrir(x)} estilo={{ flexDirection: 'row', gap: 14, paddingHorizontal: M, paddingVertical: 14, backgroundColor: x.read_at ? 'transparent' : `${a.color}1c` }}><Icono nombre={iconoDe(x)} tamano={24} color={x.read_at ? 'medio' : a.color} /><View style={{ flex: 1, gap: 2 }}><Texto tipo="fuerte" numberOfLines={2}>{x.title}</Texto>{!!x.body && <Texto tipo="chico" color="medio" numberOfLines={2}>{x.body}</Texto>}</View><Texto tipo="nota" color="medio">{haceCuanto(x.created_at).replace(/^hace /, '')}</Texto></Toque>} /></Seccion>
+  const abrir = (x) => { if (!x.read_at) { qc.setQueryData(k, (L) => L.map((y) => y.id === x.id ? { ...y, read_at: new Date().toISOString() } : y)); supabase.from('user_notifications').update({ read_at: new Date().toISOString() }).eq('id', x.id).then(() => qc.invalidateQueries({ queryKey: ['no-leidos'] }), () => {}) } abrirAviso(navigation, x) }
+  return <Seccion value="Comunidad"><AvisoEntero x={leo} cerrar={() => setLeo(null)} /><FlashList data={q.data || []} keyExtractor={(x) => x.id} contentContainerStyle={{ paddingBottom: 60 }} refreshControl={<Tirar onRefresh={q.refetch} />} ListHeaderComponent={AvisosApagados} ListEmptyComponent={q.isPending ? <Siluetas n={8} /> : q.isError ? <Fallo reintentar={q.refetch} /> : <Vacio icono="bell" titulo="Todo visto" />} renderItem={({ item: x }) => <Toque hunde={0.985} onPress={() => abrir(x)} estilo={{ flexDirection: 'row', gap: 14, paddingHorizontal: M, paddingVertical: 14, backgroundColor: x.read_at ? 'transparent' : `${a.color}1c` }}><Icono nombre={iconoDe(x)} tamano={24} color={x.read_at ? 'medio' : a.color} /><View style={{ flex: 1, gap: 2 }}><Texto tipo="fuerte" numberOfLines={2}>{x.title}</Texto>{!!x.body && <Texto tipo="chico" color="medio" numberOfLines={2}>{x.body}</Texto>}</View><Texto tipo="nota" color="medio">{haceCuanto(x.created_at).replace(/^hace /, '')}</Texto></Toque>} /></Seccion>
 }
 export function Entrar({ navigation }) {
   const t = usarTema(); const s = useSafeAreaInsets()

@@ -55247,6 +55247,16 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1690 — Tocar un aviso en la app lleva a lo que dice
+
+`pantallaDe(url)` (`app-movil/src/enlaces.js`) traduce una dirección de la web a una pantalla de la app; `pantallaDeAviso(aviso)` la usa y añade lo que solo se sabe por el aviso. `null` quiere decir «no hay pantalla»: con enlace se abre la web (el panel del equipo, el alta de una tienda, las correcciones de una guía); sin enlace, `AvisoEntero`.
+
+- `abrirAviso(nav, aviso)` es la única puerta, desde la campana y desde el aviso del móvil. Antes de ir invalida la consulta de destino (`DE_PANTALLA`): sin eso, «Cambio hecho» abría el trato como estaba guardado.
+- El destino dentro de una sección viaja en `parte`: `{ id: 'cambios', dentro: 'cruces', de: <usuario> }`. `Cambios` lo lee con `useRoute`. `SeccionDePartes` nace ya en la parte pedida: si la sección no se había abierto nunca, el pasador aún no está para moverlo.
+- `Tema` recibe `mensaje` (el ancla) o `'ultimo'` con `cuando`: los avisos `forum_reply` no dicen qué mensaje es, así que se busca el último anterior a la hora del aviso.
+- `Tienda` acepta `username` (de un enlace) además de `id`, y `carta` para abrirla con el filtro `carta` de `tienda_escaparate`.
+- `test-tanda-1690.mjs` saca del esquema cada enlace que la base escribe en `user_notifications` y comprueba que tiene pantalla: un aviso nuevo sin destino hace fallar la prueba.
+
 ## Tanda 1689 — Banderas en el mostrador y tipos de energía sin repetir
 
 - `lengua(id)` en `precio-vista.js`: la bandera con su nombre en `title` y las letras en `sr-only`. Necesita `css/cardmarket.css`, que el mostrador pide al abrirse.

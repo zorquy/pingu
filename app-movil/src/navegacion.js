@@ -60,7 +60,9 @@ export function usarParte(id) {
 }
 
 const ANCHO_PARTE = 76
-export function SeccionDePartes({ nombre, partes, inicial = 0, irA, Arriba = Cabecera, sube = 12 }) {
+export function SeccionDePartes({ nombre, partes, inicial: primera = 0, irA, Arriba = Cabecera, sube = 12 }) {
+  // Si llega con destino la primera vez que se abre, nace ya en esa parte: el pasador aún no está para moverlo (1690).
+  const [inicial] = useState(() => { const n = partes.findIndex((p) => p.id === irA?.id); return n < 0 ? primera : n })
   const t = usarTema()
   const s = useSafeAreaInsets()
   const a = usarAcento(nombre)

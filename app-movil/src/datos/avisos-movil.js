@@ -22,7 +22,7 @@ const leerVistos = () => { try { return JSON.parse(leerPreferencia('avisos-visto
 async function traer(yo) {
   const desde = new Date(Date.now() - 3 * 864e5).toISOString()
   const [a, c, m] = await Promise.all([
-    supabase.from('user_notifications').select('id, type, title, body, link').eq('recipient_id', yo).is('read_at', null).gt('created_at', desde).order('created_at', { ascending: false }).limit(20),
+    supabase.from('user_notifications').select('id, type, title, body, link, created_at').eq('recipient_id', yo).is('read_at', null).gt('created_at', desde).order('created_at', { ascending: false }).limit(20),
     supabase.from('conversation_participants').select('conversation_id, last_read_at').eq('user_id', yo),
     supabase.from('private_messages').select('id, conversation_id, sender_id, body, created_at').neq('sender_id', yo).gt('created_at', desde).order('created_at', { ascending: false }).limit(30),
   ])
@@ -43,7 +43,7 @@ export async function mirarAvisos({ callado = false } = {}) {
   const quien = [...new Set(d.mensajes.map((x) => x.sender_id))]
   const P = quien.length ? (await supabase.from('user_profiles').select('id, username, display_name').in('id', quien)).data || [] : []
   const de = new Map(d.mensajes.map((m) => { const p = P.find((y) => y.id === m.sender_id); return [m.conversation_id, p?.display_name || p?.username] }))
-  for (const x of L) await N.scheduleNotificationAsync({ identifier: x.sala || x.id, content: { title: quitar(de.get(x.sala)) || x.titulo, body: x.texto, data: { link: x.link }, color: AZUL }, trigger: Platform.OS === 'android' ? { channelId: canalDe(x.tipo) } : null })
+  for (const x of L) await N.scheduleNotificationAsync({ identifier: x.sala || x.id, content: { title: quitar(de.get(x.sala)) || x.titulo, body: x.texto, data: { link: x.link, type: x.tipo, title: x.titulo, body: x.texto, created_at: x.fecha || null }, color: AZUL }, trigger: Platform.OS === 'android' ? { channelId: canalDe(x.tipo) } : null })
   return L.length
 }
 
@@ -68,12 +68,12 @@ export async function pedirAvisos() {
 }
 export const apagarAvisos = async () => { if (await Tareas.isTaskRegisteredAsync(TAREA)) await Fondo.unregisterTaskAsync(TAREA) }
 
-// Va una vez, en App.js. `ir` abre un enlace de PokeDoc.
+// Va una vez, en App.js. `ir` abre el aviso que se ha tocado.
 export function AvisosDelMovil({ ir }) {
   const yo = usarYo(), { avisos, mensajes } = usarNoLeidos()
   useEffect(() => {
     if (!HAY_AVISOS) return
-    const abre = (r) => { const u = r?.notification?.request?.content?.data?.link; if (u) { N.clearLastNotificationResponse(); ir(u) } }
+    const abre = (r) => { const x = r?.notification?.request?.content?.data; if (x?.link || x?.title) { N.clearLastNotificationResponse(); ir(x) } }
     const k = setTimeout(() => abre(N.getLastNotificationResponse()), 80), s = N.addNotificationResponseReceivedListener(abre)
     return () => { clearTimeout(k); s.remove() }
   }, [ir])

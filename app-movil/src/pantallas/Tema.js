@@ -55,6 +55,19 @@ export default function Tema({ route, navigation }) {
     return { tema, mensajes: M, gente: P.data || [], gracias: R.data || [] }
   } })
   const d = q.data
+  // Desde un aviso se llega a SU mensaje, marcado: por el ancla del enlace o, si no lleva, el último que había entonces.
+  const voy = useRef(route.params.mensaje); const [marcado, setMarcado] = useState(null)
+  useEffect(() => {
+    if (!voy.current || !d?.mensajes || q.isFetching) return
+    const L = d.mensajes, hasta = Date.parse(route.params.cuando) + 5000 || Infinity
+    const n = voy.current === 'ultimo' ? L.findLastIndex((m) => Date.parse(m.created_at) <= hasta) : L.findIndex((m) => String(m.id) === voy.current)
+    if (n < 0 && voy.current !== 'ultimo') avisar('Ese mensaje ya no está')
+    voy.current = null
+    if (n < 0) return
+    setMarcado(L[n].id)
+    const T = n ? [150, 500].map((ms) => setTimeout(() => lista.current?.scrollToIndex({ index: n, animated: false }), ms)) : []
+    return () => T.forEach(clearTimeout)
+  }, [d, q.isFetching])
   useEffect(() => { if (d?.tema) supabase.rpc('forum_ver_tema', { p_thread: id }).then(() => {}, () => {}); if (yo && d?.tema) supabase.from('forum_thread_reads').upsert({ user_id: yo, thread_id: id, last_read_at: new Date().toISOString() }).then(() => {}, () => {}) }, [Boolean(d), yo])
   const sigo = useQuery({ queryKey: ['sigo', id, yo], enabled: Boolean(yo), queryFn: async () => Boolean(lanzar(await supabase.from('forum_subscriptions').select('thread_id').eq('user_id', yo).eq('thread_id', id).maybeSingle())) })
   // Lo mismo que deja la base: lo tuyo lo cambias tú; el equipo, lo de todos.
@@ -86,7 +99,7 @@ export default function Tema({ route, navigation }) {
           ListHeaderComponent={<View style={{ paddingHorizontal: M, paddingBottom: 6 }}><Texto tipo="grande" estilo={{ fontSize: 24, lineHeight: 29 }}>{d?.tema?.title || route.params.titulo || ''}</Texto><Encuesta tema={id} /></View>}
           ListEmptyComponent={q.isPending ? <Siluetas n={4} alto={110} /> : null}
           renderItem={({ item: m, index }) => { const p = de(m.author_id), citado = m.reply_to_id && d.mensajes.find((x) => x.id === m.reply_to_id), G = d.gracias.filter((r) => r.post_id === m.id), mia = G.some((r) => r.user_id === yo); if (bloqueados?.includes(m.author_id) && !vistos.includes(m.id)) return <Toque hunde={0.985} onPress={() => setVistos((L) => [...L, m.id])} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: M, minHeight: 54, borderTopWidth: 1, borderColor: t.raya }}><Icono nombre="ban" tamano={18} color="medio" /><Texto tipo="chico" color="medio" estilo={{ flex: 1 }}>Mensaje de alguien que has bloqueado</Texto><Texto tipo="chico">Ver</Texto></Toque>; return (
-            <View style={{ paddingHorizontal: M, paddingVertical: 16, gap: 12, borderTopWidth: index ? 1 : 0, borderColor: t.raya, opacity: m.enviando ? 0.6 : 1 }}>
+            <View style={{ paddingHorizontal: M, paddingVertical: 16, gap: 12, borderTopWidth: index ? 1 : 0, borderColor: t.raya, opacity: m.enviando ? 0.6 : 1, backgroundColor: m.id === marcado ? `${a.color}1c` : 'transparent' }}>
               <Toque hunde={0.985} disabled={!p?.username} onPress={() => navigation.navigate('Persona', { username: p.username, id: p.id, perfil: p })} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 11 }}><Avatar perfil={p || { display_name: 'PokeDoc' }} tamano={40} /><View style={{ flex: 1 }}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><Texto tipo="fuerte" color={p?.is_admin ? 'ambar' : 'texto'}>{p ? nombreDe(p) : 'PokeDoc'}</Texto>{p?.is_creator && <Icono nombre="checkCircle" tamano={15} color="#3b9fe0" />}</View><Texto tipo="nota" color="medio">{m.enviando ? 'Enviando…' : haceCuanto(m.created_at)}{m.edited_at ? ' · editado' : ''}</Texto></View></Toque>
               {citado && <View style={{ paddingLeft: 12, borderLeftWidth: 3, borderColor: a.color }}><Texto tipo="nota" color={a.color}>{nombreDe(de(citado.author_id))}</Texto><Texto tipo="chico" color="medio" numberOfLines={2}>{textoPlano(citado.body_html)}</Texto></View>}
               <Html html={m.body_html} chico />

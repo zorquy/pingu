@@ -9,7 +9,7 @@ export function paraSonar({ avisos, mensajes, vistos }) {
   for (const m of mensajes) { const x = porSala.get(m.conversation_id); if (!x || x.created_at < m.created_at) porSala.set(m.conversation_id, { ...m, n: (x?.n || 0) + 1 }); else x.n++ }
   const L = [
     ...[...porSala.values()].map((m) => ({ id: `m-${m.id}`, tipo: 'mensaje', titulo: quitar(m.de) || 'Mensaje nuevo', texto: m.n > 1 ? `${m.n} mensajes nuevos` : quitar(m.body).slice(0, 140) || 'Te ha mandado una foto', link: `/mensajes?c=${m.conversation_id}`, sala: m.conversation_id })),
-    ...avisos.map((a) => ({ id: `a-${a.id}`, tipo: a.type, titulo: quitar(a.title) || 'PokeDoc', texto: quitar(a.body).slice(0, 140), link: a.link || '/avisos' })),
+    ...avisos.map((a) => ({ id: `a-${a.id}`, tipo: a.type, titulo: quitar(a.title) || 'PokeDoc', texto: quitar(a.body).slice(0, 140), link: a.link || null, fecha: a.created_at })),
   ].filter((x) => !ya.has(x.id))
   const ids = L.map((x) => x.id)
   if (L.length <= 3) return { L, ids }

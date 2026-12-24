@@ -1,5 +1,5 @@
 // Una tienda: su escaparate, con el precio a la vista y «Escribir» siempre a mano.
-import { useLayoutEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { Linking, View, useWindowDimensions } from 'react-native'
 import { FlashList } from '@shopify/flash-list'
 import { Image } from 'expo-image'
@@ -17,7 +17,7 @@ import { Toque } from '../piezas/Toque'
 import { Carta } from '../piezas/Carta'
 import { Bandera } from '../piezas/Bandera'
 import { Icono } from '../piezas/Icono'
-import { Avatar, Boton, Ficha, Siluetas, Vacio, nombreDe } from '../piezas/base'
+import { Avatar, Boton, Fallo, Ficha, Siluetas, Vacio, nombreDe } from '../piezas/base'
 import { ComprarEnTienda } from '../piezas/ComprarEnTienda'
 import { Chapa } from '../piezas/dinero'
 import { usarSigo } from '../datos/seguir'
@@ -27,14 +27,27 @@ import { cartasPorClaves, claveDeCarta } from '../../../js/mi-coleccion/datos.js
 import { findOrCreateConversation } from '../../../js/messages.js'
 import { euros } from '../../../js/cardmarket.js'
 
-export default function Tienda({ route, navigation }) {
-  const { id, perfil, tienda } = route.params
+// Desde un enlace solo se sabe su nombre de usuario.
+export default function Tienda(props) {
+  const { id, username } = props.route.params
+  const q = useQuery({ queryKey: ['tienda-de', username], enabled: !id, queryFn: async () => lanzar(await supabase.from('user_profiles').select('id, username, display_name, avatar_url').eq('username', username).maybeSingle()) })
+  if (id) return <LaTienda {...props} />
+  if (q.isError) return <Fallo reintentar={q.refetch} />
+  if (!q.data) return q.isPending ? <Siluetas n={4} alto={150} /> : <Vacio icono="store" titulo="Esta tienda ya no está" />
+  return <LaTienda {...props} route={{ ...props.route, params: { ...props.route.params, id: q.data.id, perfil: q.data } }} />
+}
+const conSuCarta = async (d) => { const F = d.filas.filter((x) => x.card_id); const C = F.length ? await cartasPorClaves(F) : new Map(); return { ...d, filas: d.filas.map((x) => ({ ...x, carta: x.card_id ? C.get(claveDeCarta(x.card_id, x.market)) : null })) } }
+function LaTienda({ route, navigation }) {
+  const { id, perfil, tienda, carta } = route.params
   const t = usarTema(); const s = useSafeAreaInsets(); const yo = usarYo(); const { width } = useWindowDimensions(); const w = (width - 2 * M - 12) / 2
   const [sec, setSec] = useState(''); const [b, setB] = useState(''); const tb = usarRetardo(b, 300)
   useLayoutEffect(() => navigation.setOptions({ title: '' }), [])
-  const q = useInfiniteQuery({ queryKey: ['tienda', id, sec, tb], placeholderData: keepPreviousData, initialPageParam: 0, getNextPageParam: (u, P) => { const n = P.reduce((a, x) => a + (x?.filas.length || 0), 0); return u && n < u.total ? n : undefined }, queryFn: async ({ pageParam }) => { const d = lanzar(await supabase.rpc('tienda_escaparate', { p_tienda: id, p_filtros: { ...(sec ? { seccion: sec } : {}), ...(tb ? { q: tb } : {}) }, p_orden: 'recientes', p_desde: pageParam, p_cuantas: 40 })); if (!d) return null; const F = d.filas.filter((x) => x.card_id); const C = F.length ? await cartasPorClaves(F) : new Map(); return { ...d, filas: d.filas.map((x) => ({ ...x, carta: x.card_id ? C.get(claveDeCarta(x.card_id, x.market)) : null })) } } })
+  const q = useInfiniteQuery({ queryKey: ['tienda', id, sec, tb], placeholderData: keepPreviousData, initialPageParam: 0, getNextPageParam: (u, P) => { const n = P.reduce((a, x) => a + (x?.filas.length || 0), 0); return u && n < u.total ? n : undefined }, queryFn: async ({ pageParam }) => { const d = lanzar(await supabase.rpc('tienda_escaparate', { p_tienda: id, p_filtros: { ...(sec ? { seccion: sec } : {}), ...(tb ? { q: tb } : {}) }, p_orden: 'recientes', p_desde: pageParam, p_cuantas: 40 })); return d ? conSuCarta(d) : null } })
   const d = q.data?.pages[0]; const L = useMemo(() => (q.data?.pages || []).flatMap((x) => x?.filas || []), [q.data])
   const pr = useQuery({ queryKey: ['tienda-productos', L.filter((x) => x.product_id).map((x) => x.product_id).join()], enabled: L.some((x) => x.product_id), queryFn: async () => new Map(lanzar(await supabase.from('tcg_products').select('*').in('id', L.filter((x) => x.product_id).map((x) => x.product_id))).map((x) => [x.id, x])) })
+  // El aviso habla de una carta: se abre esa.
+  const suya = useQuery({ queryKey: ['tienda-carta', id, carta], enabled: Boolean(carta), queryFn: async () => { const x = lanzar(await supabase.rpc('tienda_escaparate', { p_tienda: id, p_filtros: { carta }, p_orden: 'precio_asc', p_desde: 0, p_cuantas: 1 })); return x ? (await conSuCarta(x)).filas[0] || null : null } })
+  useEffect(() => { if (suya.data) setToca(suya.data); else if (suya.data === null) avisar('Esa carta ya no la tiene') }, [suya.data])
   const [toca, setToca] = useState(null); const [sigo, seguir] = usarSigo(id)
   const escribir = async (x) => { if (!yo) return navigation.navigate('Entrar'); try { navigation.navigate('Conversacion', { id: await findOrCreateConversation(yo, id), persona: { ...perfil, id }, texto: x ? `Hola, me interesa ${x.nombre} (${euros(x.precio)}). ` : '' }) } catch { avisar('No se ha podido abrir', 'error') } }
   const cab = <View style={{ gap: 14, paddingBottom: 14 }}><View style={{ flexDirection: 'row', gap: 14, alignItems: 'center', paddingHorizontal: M }}><Avatar perfil={perfil} tamano={72} /><View style={{ flex: 1, gap: 3 }}><Texto tipo="grande" estilo={{ fontSize: 24 }}>{nombreDe(perfil)}</Texto>{!!(tienda?.ciudad || tienda?.direccion) && <Toque onPress={() => Linking.openURL(`https://maps.google.com/?q=${encodeURIComponent([tienda.direccion, tienda.ciudad].filter(Boolean).join(', '))}`)} estilo={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><Icono nombre="mapPin" tamano={16} color="medio" /><Texto tipo="chico" color="medio" numberOfLines={1}>{tienda.ciudad || tienda.direccion}</Texto></Toque>}</View></View><CampoDeBuscar valor={b} alCambiar={setB} pista="Busca en la tienda" />{d && <Deslizable contentContainerStyle={{ gap: 8, paddingHorizontal: M }}>{[['', 'Todo', d.en_escaparate], ['ofertas', 'Ofertas', d.ofertas], ['nuevas', 'Nuevo', d.nuevas], ['destacadas', 'Destacado', d.destacadas]].filter(([, , n], i) => !i || n).map(([k, x, n]) => <Ficha key={k} texto={x} n={n} puesta={sec === k} onPress={() => setSec(k)} />)}</Deslizable>}</View>
