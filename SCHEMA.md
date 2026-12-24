@@ -55247,6 +55247,13 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1684 — En la app: de qué te avisa, dos pasos y comparar colecciones
+
+- `PideCodigo` (App.js) mira `estadoMfa` al cambiar de cuenta. Si falta el código y no se escribe, `salir()`, como hace `/auth`.
+- `frenteAFrente(suyas, mias)` compara por carta y catálogo, no por versión ni idioma.
+- `notifications.js` deja de estar entre los puentes de metro: la app usa el de la web entero, con sus preferencias de quien recibe.
+- `nombreDeNavegador`: `okhttp` es «App de Android» y `CFNetwork`/`Darwin`, «App de iPhone».
+
 ## Tanda 1683 — En la app: una hoja de álbum entera de una foto
 
 - `leerHueco(uri, [x,y,w,h], idioma)` en los dos móviles: busca las esquinas en ese hueco × 1,3, descarta lo que quede centrado a más de

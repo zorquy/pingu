@@ -33,6 +33,7 @@ import { Vecinas } from '../piezas/abrir'
 import { nombreSet, usarAnadir, usarCuantas, usarDeseos, usarLineas, usarMejores, usarSets, usarValor, valorDeCopia } from '../datos/coleccion'
 import { precioRealDe } from '../datos/precio'
 import * as D from '../../../js/mi-coleccion/datos.js'
+import { frenteAFrente } from '../../../js/mi-coleccion/frente-a-frente.js'
 import { movidasDe } from '../../../js/mi-coleccion/movidas.js'
 import { balanceDeCompra } from '../../../js/mi-coleccion/balance.js'
 import { entraEnColores } from '../../../js/mi-coleccion/color-de-carta.js'
@@ -220,9 +221,19 @@ export function AjustesColeccion({ navigation }) {
 // ── Un producto sellado ──
 
 // ── La colección de otra persona, si la deja ver ──
+// La colección de otra persona, y frente a la tuya (1684): lo que tiene y te falta, lo que tenéis los dos y lo que solo tú.
 export function SuColeccion({ route, navigation }) {
-  const { id, nombre } = route.params; const { width } = useWindowDimensions(); const w = anchoDe(width, 3); titulo(navigation, nombre); const [orden, setOrden] = useState('nuevas')
-  const q = useQuery({ queryKey: ['su-coleccion', id], queryFn: async () => { const F = lanzar(await supabase.from('user_collection').select('card_id, market, idioma, variante, gradeo, cantidad, created_at').eq('user_id', id).order('created_at', { ascending: false }).limit(1000)); const [C, P] = await Promise.all([F.length ? D.cartasPorClaves(F) : new Map(), F.length ? D.preciosGuardados([...new Set(F.map((l) => l.card_id))]) : new Map()]); return F.map((l) => ({ l, carta: C.get(D.claveDeLineaEnMercado(l)), v: valorDeCopia({ ...l, cantidad: 1 }, P) || 0 })).filter((x) => x.carta) } })
-  const L = useMemo(() => (orden === 'caras' ? [...(q.data || [])].sort((a, b) => b.v - a.v) : q.data || []), [q.data, orden])
-  return <Seccion value="Colección"><Vecinas L={L.map((x) => x.carta)}><FlashList data={L} numColumns={3} keyExtractor={(x, i) => String(i)} contentContainerStyle={{ paddingLeft: M, paddingRight: M - 10, paddingBottom: 50 }} ListHeaderComponent={L.length ? <View style={{ flexDirection: 'row', gap: 8, paddingBottom: 14 }}><Ficha texto="Lo último" icono="clock" puesta={orden === 'nuevas'} onPress={() => setOrden('nuevas')} /><Ficha texto="Lo que más vale" icono="trendingUp" puesta={orden === 'caras'} onPress={() => setOrden('caras')} /></View> : null} ListEmptyComponent={q.isError ? <Fallo reintentar={q.refetch} /> : q.isPending ? <Siluetas n={5} alto={140} /> : <Vacio icono="lock" titulo="No la enseña" texto="Su colección es privada o está vacía." />} renderItem={({ item: x }) => <View style={{ paddingRight: 10, paddingBottom: 14 }}><CartaConPrecio carta={x.carta} ancho={w} precio={x.v} n={x.l.cantidad > 1 ? x.l.cantidad : 0} /></View>} /></Vecinas></Seccion>
+  const { id, nombre } = route.params; const { width } = useWindowDimensions(); const w = anchoDe(width, 3); titulo(navigation, nombre); const [orden, setOrden] = useState('nuevas'); const [ver, setVer] = useState(route.params.ver || 'todas')
+  const yo = usarYo(); const mias = usarLineas(), comparo = Boolean(yo && yo !== id && mias.data?.length)
+  const s = useQuery({ queryKey: ['su-coleccion', id], queryFn: () => D.lineasDeTodo(id) })
+  const F = useMemo(() => (comparo && s.data ? frenteAFrente(s.data, mias.data) : null), [comparo, s.data, mias.data])
+  const lineas = !F || ver === 'todas' ? s.data : F[ver]
+  const q = useQuery({ queryKey: ['su-coleccion-cartas', id, ver, lineas?.length], enabled: Boolean(lineas?.length), placeholderData: (z) => z, queryFn: async () => { const [C, P] = await Promise.all([D.cartasPorClaves(lineas), D.preciosGuardados([...new Set(lineas.map((l) => l.card_id))])]); return lineas.map((l) => ({ l, carta: C.get(D.claveDeLineaEnMercado(l)), v: valorDeCopia({ ...l, cantidad: 1 }, P) || 0 })).filter((x) => x.carta) } })
+  const L = useMemo(() => (!lineas?.length ? [] : orden === 'caras' ? [...(q.data || [])].sort((a, b) => b.v - a.v) : q.data || []), [q.data, orden, lineas?.length])
+  const Q = [['todas', 'Todas', s.data?.length], ['faltan', 'Te faltan', F?.faltan.length, 'heart', '#f16da4'], ['dos', 'Las dos', F?.dos.length, 'checkCircle', '#34b67f'], ['solo', 'Solo tú', F?.solo.length, 'star', '#e4b44a']]
+  const t = usarTema()
+  return <Seccion value="Colección"><Vecinas L={L.map((x) => x.carta)}><FlashList data={L} numColumns={3} keyExtractor={(x, i) => String(x.l.id || i)} contentContainerStyle={{ paddingLeft: M, paddingRight: M - 10, paddingBottom: 50 }} ListHeaderComponent={s.data?.length ? <View style={{ gap: 12, paddingBottom: 14 }}>
+    {F && <View style={{ flexDirection: 'row', gap: 8, paddingRight: 10 }}>{Q.slice(1).map(([k, x, n, i, c]) => <Toque key={k} vibra="toque" accessibilityState={{ selected: ver === k }} accessibilityLabel={`${x}: ${n}`} onPress={() => setVer(ver === k ? 'todas' : k)} estilo={{ flex: 1, height: 104, borderRadius: 22, alignItems: 'center', justifyContent: 'center', gap: 5, backgroundColor: ver === k ? `${c}38` : t.caja, borderWidth: 2, borderColor: ver === k ? c : 'transparent' }}><Icono nombre={i} tamano={22} color={c} /><Texto tipo="grande">{num(n)}</Texto><Texto tipo="nota" color="medio">{x}</Texto></Toque>)}</View>}
+    <View style={{ flexDirection: 'row', gap: 8 }}><Ficha texto="Lo último" icono="clock" puesta={orden === 'nuevas'} onPress={() => setOrden('nuevas')} /><Ficha texto="Lo que más vale" icono="trendingUp" puesta={orden === 'caras'} onPress={() => setOrden('caras')} /></View></View> : null}
+    ListEmptyComponent={s.isError || q.isError ? <Fallo reintentar={() => { s.refetch(); q.refetch() }} /> : s.isPending || (lineas?.length && q.isPending) ? <Siluetas n={5} alto={140} /> : ver === 'todas' ? <Vacio icono="lock" titulo="No la enseña" texto="Su colección es privada o está vacía." /> : <Vacio icono="cards" titulo={{ faltan: 'No te falta ninguna de las suyas', dos: 'Aún no coincidís en ninguna', solo: 'Tiene todas las tuyas' }[ver]} />} renderItem={({ item: x }) => <View style={{ paddingRight: 10, paddingBottom: 14 }}><CartaConPrecio carta={x.carta} ancho={w} precio={x.v} n={x.l.cantidad > 1 ? x.l.cantidad : 0} /></View>} /></Vecinas></Seccion>
 }

@@ -89,7 +89,7 @@ export const Carita = ({ clave, tamano = 48 }) => <Svg width={tamano} height={ta
 // ── Colección: si es de fiar, qué da y qué busca, su vitrina y lo último que ha metido ──
 function DeColeccion({ id, d, nombre }) {
   const { width } = useWindowDimensions(); const t = usarTema(); const nav = useNavigation()
-  const [todo, setTodo] = useState(false); const [tratos, setTratos] = useState(false)
+  const yo = usarYo(); const [todo, setTodo] = useState(false); const [tratos, setTratos] = useState(false)
   const v = useQuery({ queryKey: ['de-coleccion', id], queryFn: async () => { const [s, c, n] = await Promise.all([supabase.from('user_showcase').select('*').eq('user_id', id).order('posicion'), supabase.from('user_collection').select('card_id, market, idioma, created_at').eq('user_id', id).order('created_at', { ascending: false }).limit(18), supabase.from('user_collection').select('card_id', { count: 'exact', head: true }).eq('user_id', id)]); const F = [...(s.data || []), ...(c.data || [])]; const C = F.length ? await cartasPorClaves(F) : new Map(); const de = (L) => L.map((x) => C.get(claveDeCarta(x.card_id, x.market || 'WEST'))).filter(Boolean); return { vitrina: de(s.data || []), ultimas: de(c.data || []), n: n.count || 0 } } })
   const c = caritaDe(d.rep), color = CARA[c.clave][0], h = Number(d.rep?.hechos) || 0
   const wv = Math.floor((width - 2 * M - 28 - 20) / 3)
@@ -98,6 +98,7 @@ function DeColeccion({ id, d, nombre }) {
     <Tratos abierta={tratos} cerrar={() => setTratos(false)} r={d.rep} id={id} nombre={nombre} />
     <Cifras datos={[[v.data?.n ?? 0, 'cartas', 'cards'], [d.da || 0, 'da', 'gift', '#34b67f'], [d.busca || 0, 'busca', 'heart', '#f16da4']]} />
     {v.data?.vitrina.length > 0 && <View style={{ marginHorizontal: M, borderRadius: 24, padding: 14, gap: 12, overflow: 'hidden' }}><LinearGradient colors={['#2a3f52', '#14202c']} style={{ position: 'absolute', inset: 0 }} /><View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Icono nombre="sparkles" tamano={18} color="#e4b44a" /><Texto tipo="fuerte" color="#fff">La vitrina</Texto></View><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}><Vecinas L={v.data.vitrina}>{v.data.vitrina.slice(0, 6).map((x, i) => <View key={i} style={{ borderRadius: 10, boxShadow: '0 8px 16px rgba(0,0,0,.45)' }}><CartaConPrecio carta={x} ancho={wv} /></View>)}</Vecinas></View></View>}
+    {yo && yo !== id && v.data?.n > 0 && <Boton suave icono="layers" texto="Su colección y la tuya" onPress={() => nav.navigate('SuColeccion', { id, nombre })} estilo={{ marginHorizontal: M }} />}
     <DeCambios id={id} todo={todo} abrir={() => setTodo(true)} />
     {v.data?.ultimas.length > 0 && <View><Tramo titulo="Lo último que ha metido" onPress={() => nav.navigate('SuColeccion', { id, nombre })} estilo={{ marginTop: 4 }} /><Vecinas L={v.data.ultimas}><Deslizable contentContainerStyle={{ gap: 10, paddingHorizontal: M }}>{v.data.ultimas.map((x, i) => <CartaConPrecio key={i} carta={x} ancho={92} />)}</Deslizable></Vecinas></View>}
   </View>

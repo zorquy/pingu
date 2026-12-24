@@ -60,6 +60,7 @@ import Trato, { Proponer } from './pantallas/Trato'
 import Album from './pantallas/Album'
 import Escaner from './pantallas/Escaner'
 import HojaDeAlbum from './pantallas/HojaDeAlbum'
+import { PideCodigo, QueAvisos, Seguridad } from './pantallas/Seguridad'
 import Tablero from './pantallas/Tablero'
 import EnPersona from './pantallas/EnPersona'
 import Historia from './pantallas/Historia'
@@ -134,6 +135,8 @@ const lasPantallas = (
     <Pila.Screen name="MisCartas" component={MisCartasCerrada} />
     <Pila.Screen name="EditarPerfil" component={EditarPerfil} />
     <Pila.Screen name="Ajustes" component={Ajustes} />
+    <Pila.Screen name="QueAvisos" component={QueAvisos} />
+    <Pila.Screen name="Seguridad" component={Seguridad} />
     <Pila.Screen name="Trato" component={Trato} />
     <Pila.Screen name="Proponer" component={Proponer} options={{ animation: 'slide_from_bottom' }} />
     <Pila.Screen name="Album" component={Album} />
@@ -206,6 +209,7 @@ function Todo() {
       <AlEntrar />
       <AvisosDelMovil ir={irAvisado} />
       <OfrecerAvisos />
+      <PideCodigo />
       {!tienda && <HolaBeta />}
       <Escena />
       <Avisador />

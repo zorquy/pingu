@@ -44,7 +44,7 @@ export async function empezarAlta(supabase) {
   }
   const { data, error } = await supabase.auth.mfa.enroll({ factorType: 'totp', friendlyName: `PokeDoc ${new Date().toISOString().slice(0, 10)}` })
   if (error) return { error }
-  return { factorId: data.id, qr: data.totp?.qr_code || '', secreto: data.totp?.secret || '' }
+  return { factorId: data.id, qr: data.totp?.qr_code || '', secreto: data.totp?.secret || '', enlace: data.totp?.uri || '' }
 }
 
 export async function quitar(supabase, factorId) {
@@ -136,6 +136,9 @@ export async function asegurarCodigo(supabase, opciones = {}) {
 export function nombreDeNavegador(ua) {
   const t = String(ua || '')
   if (!t) return 'Un navegador'
+  // La app (1684) no es un navegador: se presenta con el nombre de lo que usa cada sistema para salir a la red.
+  if (/okhttp/i.test(t)) return 'App de Android'
+  if (/CFNetwork|Darwin/.test(t)) return 'App de iPhone'
   const sistema = /iPhone/.test(t) ? 'iPhone' : /iPad/.test(t) ? 'iPad' : /Android/.test(t) ? 'Android' : /Windows/.test(t) ? 'Windows' : /Mac OS X|Macintosh/.test(t) ? 'Mac' : /Linux/.test(t) ? 'Linux' : ''
   const nav = /Edg\//.test(t) ? 'Edge' : /OPR\/|Opera/.test(t) ? 'Opera' : /Firefox\//.test(t) ? 'Firefox' : /CriOS|Chrome\//.test(t) ? 'Chrome' : /Safari\//.test(t) ? 'Safari' : ''
   return [sistema, nav].filter(Boolean).join(' · ') || 'Un navegador'

@@ -45,6 +45,7 @@ export function pantallaDe(url, tienda = esTienda) {
   if (p[0] === 'rep' && p[1]) return ['Repeticion', { id: p[1] }]
   if (p[0] === 'repeticiones') return ['Repeticiones']
   if (p[0] === 'mensajes') return q.get('c') ? ['Conversacion', { id: q.get('c') }] : ['Mensajes']
+  if (p[0] === 'ajustes') return { avisos: ['QueAvisos'], seguridad: ['Seguridad'] }[q.get('ver')] || ['Ajustes']
   const PARTE = { aprender: ['Aprender', 'guias'], cursos: ['Aprender', 'cursos'], retos: ['Aprender', 'retos'], glosario: ['Aprender', 'glosario'], noticias: ['Inicio', 'noticias'], lanzamientos: ['Inicio', 'proximos'], novedades: ['Inicio', 'novedades'], foro: ['Comunidad', 'foro'], eventos: ['Comunidad', 'eventos'], usuarios: ['Comunidad', 'gente'], creadores: ['Comunidad', 'creadores'], 'mi-coleccion': ['Colección', 'panel'], cartas: ['Colección', 'cartas'], tiendas: ['Colección', 'tiendas'], torneos: ['Jugar', 'torneos'], meta: ['Jugar', 'meta'], mazos: ['Jugar', 'mazos'], 'mis-partidas': ['Jugar', 'partidas'] }[p[0]]
   return PARTE ? [PARTE[0], { parte: { id: PARTE[1], en: Date.now() } }] : null
 }

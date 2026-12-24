@@ -4,6 +4,24 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-24 (921) — PINGU-Claude (1684 — En la app: de qué te avisa, dos pasos y comparar colecciones)
+
+**En la app (Android y iPhone)**; la web ya lo tenía, salvo comparar colecciones, que le llega en la 1687.
+
+- **De qué te avisamos**: por apartados, en la app y por correo. Son las mismas preferencias que en la web.
+- **Seguridad**: entrar en dos pasos (abre tu app de códigos o copia la clave) y dónde tienes la cuenta abierta, con un botón para cerrarla.
+  Si tienes los dos pasos puestos, la app te pide ahora el código al entrar: hasta hoy no lo pedía.
+- **Su colección y la tuya**: en el perfil de alguien, lo que tiene y te falta, lo que tenéis los dos y lo que solo tienes tú.
+
+**Arreglado**: comentar en una guía desde la app guardaba el comentario pero decía que no se había podido, y a quien escribió la guía no le
+llegaba ningún aviso. Tampoco llegaban los de «Me sirve».
+
+**Carpetas, no**: en la propuesta puse que faltaban, pero la web las pasó a álbumes en la 759. En la app ya están los álbumes.
+
+**Ficheros**: app-movil: `pantallas/Seguridad.js`, Vistas, Persona, Cuenta, enlaces, App, metro.config, puentes/nada; js: `mi-coleccion/frente-a-frente.js`, `doble-factor.js`. En `pruebas`: `test-tanda-1684.mjs`.
+
+**Pendiente**: nada.
+
 ## 2026-12-24 (920) — PINGU-Claude (1683 — En la app: una hoja de álbum entera de una foto)
 
 **Solo en la app (Android y iPhone)**; en la web no hay escáner de hojas. Una foto a una hoja del álbum y salen todas sus cartas:

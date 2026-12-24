@@ -5,5 +5,4 @@ export const showToast = (texto, tipo) => avisar(texto, tipo)
 export const hojaInyectada = async () => {}
 export const logError = () => {}
 export const logClientError = () => {}
-export const createNotification = async (fila) => { const { supabase } = await import('../base/supabase'); await supabase.from('user_notifications').insert(fila) }
 export default {}
