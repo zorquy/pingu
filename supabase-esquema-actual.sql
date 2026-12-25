@@ -3,7 +3,7 @@
 -- Solo para LEER cómo es hoy una tabla o una función sin recorrer las
 -- migraciones. Lo que manda siguen siendo las supabase-migration-*.sql, que
 -- es lo que un humano ejecuta. Se rehace con  node herramientas/esquema-actual.mjs
--- (rama pruebas), aplicando las 355 migraciones en el orden en que
+-- (rama pruebas), aplicando las 356 migraciones en el orden en que
 -- entraron sobre un PostgreSQL vacío con lo justo de Supabase delante y la base
 -- de partida del primer SCHEMA.md (las tablas de antes de la primera migración:
 -- sus TIPOS son aproximados).
@@ -14222,6 +14222,32 @@ end;
 $$;
 
 --
+-- Name: user_collection_guardar_privado(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.user_collection_guardar_privado() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public'
+    AS $$
+begin
+  -- Una inserción con el id de una línea que ya existe no llega a entrar (o acaba en un update, que pasa por
+  -- aquí otra vez): sin esto dejaría su dato puesto en la línea de otra persona.
+  if tg_op = 'INSERT' and exists (select 1 from user_collection where id = new.id) then return new; end if;
+  if new.precio_compra is not null or new.notas is not null then
+    insert into user_collection_privado as p (linea_id, user_id, precio_compra, notas)
+    values (new.id, new.user_id, new.precio_compra, new.notas)
+    on conflict (linea_id) do update
+      set precio_compra = coalesce(excluded.precio_compra, p.precio_compra),
+          notas = coalesce(excluded.notas, p.notas)
+      where p.user_id = excluded.user_id;
+    new.precio_compra := null;
+    new.notas := null;
+  end if;
+  return new;
+end;
+$$;
+
+--
 -- Name: user_collection_tocar(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -17424,6 +17450,19 @@ CREATE TABLE public.user_cobros (
 );
 
 --
+-- Name: user_collection_privado; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.user_collection_privado (
+    linea_id uuid NOT NULL,
+    user_id uuid NOT NULL,
+    precio_compra numeric(10,2),
+    notas text,
+    CONSTRAINT user_collection_privado_notas_check CHECK (((notas IS NULL) OR (char_length(notas) <= 280))),
+    CONSTRAINT user_collection_privado_precio_compra_check CHECK (((precio_compra IS NULL) OR (precio_compra >= (0)::numeric)))
+);
+
+--
 -- Name: user_collection_value; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -19030,6 +19069,13 @@ ALTER TABLE ONLY public.user_collection
     ADD CONSTRAINT user_collection_pkey PRIMARY KEY (id);
 
 --
+-- Name: user_collection_privado user_collection_privado_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.user_collection_privado
+    ADD CONSTRAINT user_collection_privado_pkey PRIMARY KEY (linea_id);
+
+--
 -- Name: user_collection_value user_collection_value_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -20186,6 +20232,12 @@ CREATE INDEX user_collection_dueno_idx ON public.user_collection USING btree (us
 CREATE INDEX user_collection_mercado_idx ON public.user_collection USING btree (market, updated_at DESC) WHERE (cambio > 0);
 
 --
+-- Name: user_collection_privado_dueno_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX user_collection_privado_dueno_idx ON public.user_collection_privado USING btree (user_id);
+
+--
 -- Name: user_collection_value_dia_idx; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -20832,6 +20884,12 @@ CREATE TRIGGER user_collection_tocar BEFORE UPDATE ON public.user_collection FOR
 --
 
 CREATE TRIGGER user_collection_tope BEFORE INSERT ON public.user_collection FOR EACH ROW EXECUTE FUNCTION public.user_collection_tope();
+
+--
+-- Name: user_collection user_collection_z_privado; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER user_collection_z_privado BEFORE INSERT OR UPDATE ON public.user_collection FOR EACH ROW EXECUTE FUNCTION public.user_collection_guardar_privado();
 
 --
 -- Name: user_decks user_decks_tocar; Type: TRIGGER; Schema: public; Owner: -
@@ -22362,6 +22420,13 @@ ALTER TABLE ONLY public.user_blocks
 
 ALTER TABLE ONLY public.user_cobros
     ADD CONSTRAINT user_cobros_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+
+--
+-- Name: user_collection_privado user_collection_privado_linea_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.user_collection_privado
+    ADD CONSTRAINT user_collection_privado_linea_id_fkey FOREIGN KEY (linea_id) REFERENCES public.user_collection(id) ON DELETE CASCADE DEFERRABLE INITIALLY DEFERRED;
 
 --
 -- Name: user_collection user_collection_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
@@ -25187,6 +25252,24 @@ CREATE POLICY user_collection_crear ON public.user_collection FOR INSERT WITH CH
 CREATE POLICY user_collection_editar ON public.user_collection FOR UPDATE USING ((auth.uid() = user_id)) WITH CHECK ((auth.uid() = user_id));
 
 --
+-- Name: user_collection_privado; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.user_collection_privado ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: user_collection_privado user_collection_privado_editar; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY user_collection_privado_editar ON public.user_collection_privado FOR UPDATE USING ((( SELECT auth.uid() AS uid) = user_id)) WITH CHECK ((( SELECT auth.uid() AS uid) = user_id));
+
+--
+-- Name: user_collection_privado user_collection_privado_ver; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY user_collection_privado_ver ON public.user_collection_privado FOR SELECT USING ((( SELECT auth.uid() AS uid) = user_id));
+
+--
 -- Name: user_collection_value; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -27689,6 +27772,12 @@ REVOKE ALL ON FUNCTION public.tu_anio_avisar(p_anio integer, p_siempre boolean) 
 REVOKE ALL ON FUNCTION public.tu_anio_comunidad_calcular(p_anio integer, p_siempre boolean) FROM PUBLIC;
 
 --
+-- Name: FUNCTION user_collection_guardar_privado(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.user_collection_guardar_privado() FROM PUBLIC;
+
+--
 -- Name: FUNCTION vitales_comparar(p_dias integer, p_movil boolean); Type: ACL; Schema: public; Owner: -
 --
 
@@ -28283,6 +28372,25 @@ GRANT SELECT,INSERT,DELETE ON TABLE public.user_blocks TO authenticated;
 --
 
 GRANT SELECT,INSERT,DELETE,UPDATE ON TABLE public.user_cobros TO authenticated;
+
+--
+-- Name: TABLE user_collection_privado; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT SELECT ON TABLE public.user_collection_privado TO anon;
+GRANT SELECT ON TABLE public.user_collection_privado TO authenticated;
+
+--
+-- Name: COLUMN user_collection_privado.precio_compra; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT UPDATE(precio_compra) ON TABLE public.user_collection_privado TO authenticated;
+
+--
+-- Name: COLUMN user_collection_privado.notas; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT UPDATE(notas) ON TABLE public.user_collection_privado TO authenticated;
 
 --
 -- Name: TABLE user_collection_value; Type: ACL; Schema: public; Owner: -

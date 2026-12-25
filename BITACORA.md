@@ -4,6 +4,27 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-25 (935) — PINGU-Claude (1698 — Lo que pagaste, solo para ti, y lo que piden las tiendas de apps)
+
+Repaso antes de las tiendas de apps (PINGU: «¿has mirado errores, seguridad, optimización…?»). En los tres sitios.
+
+- **Fuga cerrada**: en una colección pública, lo que pagaste por cada carta (226) y tus notas (75) se podían leer por la
+  API sin cuenta. Se mudan a `user_collection_privado`, que solo lee su dueño. Las colecciones privadas ya estaban bien.
+  Una app o pestaña de antes sigue guardando (lo muda un disparador) y no borra nada, pero ve esos dos datos vacíos.
+- App (Android y iPhone): al entrar se aceptan las normas; en Ajustes, las normas y que no es una app oficial.
+- Android: la copia de seguridad del móvil ya no se lleva lo guardado por la app, y se puede instalar sin cámara.
+- Web: los Términos ya no dicen que es una «beta cerrada», y la Privacidad dice quién ve lo que pagaste.
+- APK 15 (versión 1.0, 117) y su AAB para Google. Mirado: 36 bibliotecas de 16 KB bien, API 36, 44 MB de descarga.
+
+Ficheros: `supabase-migration-1698-lo-que-pagaste.sql`, `supabase-esquema-actual.sql`, `js/mi-coleccion/datos.js`,
+`terminos.html`, `privacidad.html`, `novedades.json`, `app-version.json`, `app-movil/{app.json,src/datos/coleccion.js,
+src/pantallas/Cuenta.js,src/base/version.js,modules/casa}`, `normas/servidor.md`. Prueba: `test-tanda-1698.mjs`.
+
+**Pendiente**: ejecutar las SQL 1693 y 1698. La web va subida y vale con y sin ellas (`conLineas` repite la consulta como
+antes si falta la tabla); el APK 15 necesita la 1698. La firma: los APK llevan la
+clave de pruebas, que Google no acepta; hace falta la de verdad, de PINGU. Google pide explicar (con un vídeo) el aviso
+fijo de la ronda.
+
 ## 2026-12-25 (934) — PINGU-Claude (1697 — La primera vez sin red, y lo que ya no está, se dicen)
 
 Repaso del APK 1.0 antes de darlo, en el emulador (que no tiene red). Solo app (Android y iPhone); en la web, nada

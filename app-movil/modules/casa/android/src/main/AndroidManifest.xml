@@ -1,4 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- La cámara ayuda, pero no hace falta: sin decirlo, Google Play no ofrece la app a un móvil o tableta sin ella. -->
+  <uses-feature android:name="android.hardware.camera" android:required="false" />
+  <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
   <!-- Para saber si está Instagram y mandarle la historia. -->
   <queries><package android:name="com.instagram.android" /></queries>
   <!-- El aviso fijo de tu ronda (Ronda.kt): sigue mirando con la app cerrada y la pantalla apagada. -->

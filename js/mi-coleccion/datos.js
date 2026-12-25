@@ -24,7 +24,7 @@ export function traducir(error) {
   return e
 }
 
-const COLUMNAS_BASE = 'id,user_id,card_id,market,idioma,estado,variante,cantidad,gradeo,valor_manual,precio_compra,notas,created_at,updated_at'
+const COLUMNAS_BASE = 'id,user_id,card_id,market,idioma,estado,variante,cantidad,gradeo,valor_manual,created_at,updated_at,privado:user_collection_privado(precio_compra,notas)'
 
 let hayCambio = true
 export let COLUMNAS_LINEA = `${COLUMNAS_BASE},cambio`
@@ -36,6 +36,30 @@ function faltaLaColumnaCambio(error) {
   hayCambio = false
   COLUMNAS_LINEA = COLUMNAS_BASE
   return true
+}
+
+// Lo que pagaste y tus notas viven en su tabla, que solo lee su dueño (1698): en `user_collection` salían a cualquiera
+// con la colección pública. Se piden junto a la línea y aquí se le devuelven a su sitio; de otra persona, vacías.
+const PRIVADAS = ['precio_compra', 'notas']
+// Sin la 1698 ejecutada, la consulta entera se rechaza (también un guardado, antes de guardar nada): se repite como antes.
+async function conLineas(pedir) {
+  const con = COLUMNAS_LINEA
+  const r = await pedir(con)
+  if (!con.includes('user_collection_privado') || !['PGRST200', 'PGRST205'].includes(r.error?.code) || !/user_collection_privado/.test(r.error.message || '')) return r
+  COLUMNAS_LINEA = COLUMNAS_LINEA.replace('privado:user_collection_privado(precio_compra,notas)', PRIVADAS.join(','))
+  return pedir(COLUMNAS_LINEA)
+}
+function conLoPrivado(l) {
+  if (!l || !('privado' in l)) return l
+  const { privado: p, ...linea } = l, privado = Array.isArray(p) ? p[0] : p
+  return { ...linea, precio_compra: privado?.precio_compra ?? null, notas: privado?.notas ?? null }
+}
+// Lo que devuelve un guardado es de antes de que la base lo mudara: manda lo que se ha enviado.
+const reciente = (fila, enviado) => ({ ...conLoPrivado(fila), ...Object.fromEntries(PRIVADAS.filter((k) => k in enviado).map((k) => [k, enviado[k] ?? null])) })
+export async function crearLinea(linea) {
+  const { data, error } = await conLineas((columnas) => supabase.from('user_collection').insert(linea).select(columnas).single())
+  if (error) throw traducir(error)
+  return reciente(data, linea)
 }
 
 let deTienda = false
@@ -132,13 +156,13 @@ export async function lineasDe(userId, mercado = 'WEST') {
   if (deTienda) return (await stockDe(userId, { mercado })).map(lineaDeStock)
   const filas = []
   for (let desde = 0; ; desde += 1000) {
-    const { data, error } = await supabase
+    const { data, error } = await conLineas((columnas) => supabase
       .from('user_collection')
-      .select(COLUMNAS_LINEA)
+      .select(columnas)
       .eq('user_id', userId)
       .eq('market', mercado)
       .order('created_at', { ascending: false })
-      .range(desde, desde + 999)
+      .range(desde, desde + 999))
     if (error) {
       if (faltaLaColumnaCambio(error)) {
         desde -= 1000
@@ -146,7 +170,7 @@ export async function lineasDe(userId, mercado = 'WEST') {
       }
       throw traducir(error)
     }
-    filas.push(...(data || []))
+    filas.push(...(data || []).map(conLoPrivado))
     if (!data || data.length < 1000) break
   }
   return filas
@@ -160,12 +184,12 @@ export async function lineasDeTodo(userId) {
   if (deTienda) return (await stockDe(userId)).map(lineaDeStock)
   const filas = []
   for (let desde = 0; ; desde += 1000) {
-    const { data, error } = await supabase
+    const { data, error } = await conLineas((columnas) => supabase
       .from("user_collection")
-      .select(COLUMNAS_LINEA)
+      .select(columnas)
       .eq("user_id", userId)
       .order("created_at", { ascending: false })
-      .range(desde, desde + 999)
+      .range(desde, desde + 999))
     if (error) {
       if (faltaLaColumnaCambio(error)) {
         desde -= 1000
@@ -173,7 +197,7 @@ export async function lineasDeTodo(userId) {
       }
       throw traducir(error)
     }
-    filas.push(...(data || []))
+    filas.push(...(data || []).map(conLoPrivado))
     if (!data || data.length < 1000) break
   }
   return filas
@@ -206,9 +230,9 @@ export async function cartasPorClaves(lineas) {
 export async function lineasDeCarta(userId, cardId) {
   if (deNavegador) return enNavegador.lineasDeCarta(cardId)
   if (deTienda) return (await stockDe(userId, { cardId })).map(lineaDeStock)
-  const { data, error } = await supabase.from('user_collection').select(COLUMNAS_LINEA).eq('user_id', userId).eq('card_id', cardId)
+  const { data, error } = await conLineas((columnas) => supabase.from('user_collection').select(columnas).eq('user_id', userId).eq('card_id', cardId))
   if (error) throw traducir(error)
-  return data || []
+  return (data || []).map(conLoPrivado)
 }
 
 export async function anadir(userId, linea, mercado = 'WEST') {
@@ -221,9 +245,7 @@ export async function anadir(userId, linea, mercado = 'WEST') {
   if (igual) {
     puesta = await actualizar(igual.id, { cantidad: Math.min(999, igual.cantidad + (linea.cantidad || 1)) })
   } else {
-    const { data, error } = await supabase.from('user_collection').insert({ market: mercado, ...linea }).select(COLUMNAS_LINEA).single()
-    if (error) throw traducir(error)
-    puesta = data
+    puesta = await crearLinea({ market: mercado, ...linea })
   }
   await tacharDeseos(userId, [puesta], puesta)
   void exitoDeColeccion(supabase, userId)
@@ -260,13 +282,13 @@ export async function anadirVarias(userId, nuevasLineas, mercado = 'WEST') {
     return puestas
   }
   if (deNavegador) return porMeter.map((l) => enNavegador.anadir(l, mercado))
-  const { data, error } = await supabase
+  const { data, error } = await conLineas((columnas) => supabase
     .from('user_collection')
-    .select(COLUMNAS_LINEA)
+    .select(columnas)
     .eq('user_id', userId)
-    .in('card_id', ids)
+    .in('card_id', ids))
   if (error) throw traducir(error)
-  const porClave = new Map((data || []).map((l) => [claveDeLinea(l), l]))
+  const porClave = new Map((data || []).map((l) => [claveDeLinea(l), conLoPrivado(l)]))
   const nuevas = []
   const suben = []
   for (const linea of porMeter) {
@@ -276,13 +298,17 @@ export async function anadirVarias(userId, nuevasLineas, mercado = 'WEST') {
   }
   const puestas = []
   if (nuevas.length) {
-    const { data: creadas, error: fallo } = await supabase
+    const { data: creadas, error: fallo } = await conLineas((columnas) => supabase
       .from('user_collection')
       .insert(nuevas)
-      .select(COLUMNAS_LINEA)
+      .select(columnas))
     if (fallo) throw traducir(fallo)
     if (!creadas?.length) throw new Error('No se ha podido guardar: revisa que has iniciado sesión.')
-    puestas.push(...creadas)
+    const quedan = [...nuevas]
+    for (const f of creadas) {
+      const i = quedan.findIndex((n) => claveDeLinea(n) === claveDeLinea(f))
+      puestas.push(reciente(f, i < 0 ? {} : quedan.splice(i, 1)[0]))
+    }
   }
   for (const { ya: l, linea } of suben) {
     const cantidad = Math.min(999, (Number(l.cantidad) || 0) + Math.max(1, Number(linea.cantidad) || 1))
@@ -298,10 +324,16 @@ export async function actualizar(id, cambios) {
   if (deNavegador) return enNavegador.actualizar(id, cambios)
   if (deTienda) return escribirStock(id, cambiosDeStock(cambios))
   const cuerpo = hayCambio ? cambios : { ...cambios, cambio: undefined }
-  const { data, error } = await supabase.from('user_collection').update(cuerpo).eq('id', id).select(COLUMNAS_LINEA)
+  // Vaciarlo se dice en su tabla: por la línea, un vacío no borra (quien aún no lo ve lo manda vacío sin querer).
+  const vacias = PRIVADAS.filter((k) => k in cambios && cambios[k] == null)
+  if (vacias.length) {
+    const { error } = await supabase.from('user_collection_privado').update(Object.fromEntries(vacias.map((k) => [k, null]))).eq('linea_id', id)
+    if (error?.code !== 'PGRST205' && error) throw traducir(error)
+  }
+  const { data, error } = await conLineas((columnas) => supabase.from('user_collection').update(cuerpo).eq('id', id).select(columnas))
   if (error) throw traducir(error)
   if (!data?.length) throw new Error('No se ha podido guardar: esa línea no es tuya o ya no existe.')
-  return data[0]
+  return reciente(data[0], cambios)
 }
 
 // «Separar una copia» (1599): de una línea con 2 o más, una pasa a su propia línea
@@ -311,15 +343,14 @@ export async function separarUna(userId, linea) {
   if (deTienda || !linea?.id || (Number(linea.cantidad) || 0) < 2) return null
   if (deNavegador) return enNavegador.separar(linea.id)
   const copia = { user_id: userId, card_id: linea.card_id, market: linea.market || 'WEST', idioma: linea.idioma, estado: linea.estado, variante: linea.variante || 'normal', gradeo: linea.gradeo || null, valor_manual: linea.valor_manual ?? null, precio_compra: linea.precio_compra ?? null, cantidad: 1 }
-  const { data, error } = await supabase.from('user_collection').insert(copia).select(COLUMNAS_LINEA).single()
-  if (error) throw traducir(error)
+  const nueva = await crearLinea(copia)
   const quedan = Number(linea.cantidad) - 1
   try {
     const queda = await actualizar(linea.id, { cantidad: quedan, cambio: Math.min(Number(linea.cambio) || 0, quedan) })
-    return { queda, nueva: data }
+    return { queda, nueva }
   } catch (err) {
     // Si no se ha podido bajar la otra, se deshace: mejor nada que una copia de más.
-    await supabase.from('user_collection').delete().eq('id', data.id)
+    await supabase.from('user_collection').delete().eq('id', nueva.id)
     throw err
   }
 }

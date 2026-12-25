@@ -55247,6 +55247,21 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1698 — Lo que pagaste, solo para ti, y lo que piden las tiendas de apps
+
+`user_collection_privado (linea_id pk → user_collection, user_id, precio_compra, notas)`, con RLS del dueño para leer y
+cambiar y sin insertar a mano. `user_collection_z_privado` (BEFORE INSERT OR UPDATE) muda lo que llegue por las columnas
+viejas y las deja a null; un null por ahí no borra. La FK es `deferrable initially deferred` porque el disparador escribe
+antes de que exista la línea. Una inserción con un id que ya existe se ignora ahí: con `on conflict do nothing` el
+disparador ya habría corrido y dejaría el dato en la línea de otra persona.
+
+El cliente la pide junto a la línea (`privado:user_collection_privado(precio_compra,notas)`) y `conLoPrivado` la devuelve
+a su sitio, así que nadie más cambia. `reciente` pone lo enviado tras guardar: lo que devuelve la consulta es de antes de
+la mudanza. `anon` tiene SELECT (sin ver filas) para que la consulta de una colección ajena no falle entera.
+
+Lo que mira Google y Apple, a 2026-12-25: API 36, 16 KB, cuenta personal nueva = 12 probadores 14 días seguidos, cada
+`foregroundServiceType` explicado con vídeo (el de `Ronda.kt`), Xcode 26 y decir si eres comerciante en la UE.
+
 ## Tanda 1697 — La primera vez sin red, y lo que ya no está, se dicen
 
 Las consultas van en `offlineFirst`: el primer intento sale y, si falla sin red, se PARAN (`isPending` con `fetchStatus:

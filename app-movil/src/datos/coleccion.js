@@ -98,7 +98,7 @@ const HACER = {
   anadir: ['lineas', async ({ carta, _yo, _id, _vuela, ...l }) => {
     // Con lo que pagaste, tu valor o una nota no se junta con otra igual: se perdería al sumarla.
     let r
-    if (l.notas || l.valor_manual || l.precio_compra != null) { const x = await supabase.from('user_collection').insert({ user_id: _yo, market: carta.market || 'WEST', ...l }).select(D.COLUMNAS_LINEA).single(); if (x.error) throw x.error; r = x.data; tacharCumplidos(_yo, [r]).catch(() => {}) } else r = await D.anadir(_yo, l, carta.market || 'WEST')
+    if (l.notas || l.valor_manual || l.precio_compra != null) { r = await D.crearLinea({ user_id: _yo, market: carta.market || 'WEST', ...l }); tacharCumplidos(_yo, [r]).catch(() => {}) } else r = await D.anadir(_yo, l, carta.market || 'WEST')
     if (r?.id) reales.set(_id, r.id); return r }],
   cambiar: ['lineas', ({ id, _yo, _id, ...c }) => (c.cantidad === 0 ? D.borrar(real(id)) : D.actualizar(real(id), c))],
   separar: ['lineas', async ({ linea, _yo, _id }) => { const r = await D.separarUna(_yo, { ...linea, id: real(linea.id) }); if (r?.nueva) reales.set(_id, r.nueva.id); return r }],

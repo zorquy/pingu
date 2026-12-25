@@ -19,6 +19,11 @@
   La norma de la casa dice «mira el remoto justo antes del push» y yo lo
   miraba: lo que faltaba era **salirse** si hay algo. Si una comprobación no
   puede impedir lo que comprueba, es decoración.
+- **La RLS tapa FILAS, no columnas** (tanda 1698). `user_collection` se lee entera si la colección es pública, y con ella
+  salían lo que pagaste y tus notas: la web no los pintaba, pero la API sí los daba. Un dato que solo es del dueño va en
+  su tabla (`user_collection_privado`, `user_cumple`), no en una columna de una tabla que leen los demás. En las líneas de
+  la colección se escribe por `crearLinea` y `actualizar` (`mi-coleccion/datos.js`), que lo juntan. Al añadir una columna
+  a una tabla pública: ¿se la enseñarías a cualquiera?
 - **La RLS no da error: devuelve una lista VACÍA** (tanda 510). La tabla de
   estado del relleno nació con RLS y sin políticas, que para escribir está
   bien —la escribe una función con la clave de servicio, que se la salta—

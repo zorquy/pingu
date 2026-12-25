@@ -36,6 +36,12 @@
     {
       "fecha": "2026-12-25",
       "tipo": "arreglo",
+      "titulo": "Lo que pagaste, solo para ti",
+      "texto": "Lo que pagaste por cada carta y tus notas ya solo se pueden leer con tu cuenta, aunque tengas la colección pública."
+    },
+    {
+      "fecha": "2026-12-25",
+      "tipo": "arreglo",
       "titulo": "El menú de arriba, entero en portátiles",
       "texto": "En algunos portátiles el menú no cabía y tu foto quedaba cortada. Ya se ve entero."
     },
