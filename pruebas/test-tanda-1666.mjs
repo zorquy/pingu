@@ -19,7 +19,7 @@ ok('lo que tocan los widgets abre su pantalla', ['/mi-coleccion', '/retos', '/la
 const w = lee(A + 'datos/widgets.js'), kt = fs.readdirSync(N + 'android/src/main/java/es/pokedoc/casa').map((f) => lee(N + 'android/src/main/java/es/pokedoc/casa/' + f)).join('\n')
 const cd = lee(A + 'datos/coleccion.js'), i = cd.indexOf('export const cambioDesde')
 const W = await saca(`import { euros } from '${R}/js/cardmarket.js'\nconst RETOS = [1,2,3,4,5,6], nombreSet = (s) => s.name\n${cd.slice(i, cd.indexOf('\n}\n', i) + 3)}\n${w.slice(w.indexOf('export function paraWidgets'), w.indexOf('export function DejarWidgets'))}`)
-const dia = (n) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10), base = { yo: 'a', total: 1200.5, puntos: [{ dia: dia(20), valor: 1000 }, { dia: dia(0), valor: 1200.5 }], hechos: { a: 1, b: 1 }, racha: 3, sets: [{ name: 'Viejo', release_date: '2020-01-01' }, { name: 'Nuevo', release_date: '2099-01-01' }], hoy: dia(0) }
+const dia = (n) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10), base = { yo: 'a', total: 1200.5, puntos: [{ dia: dia(31), valor: 1000 }, { dia: dia(0), valor: 1200.5 }], hechos: { a: 1, b: 1 }, racha: 3, sets: [{ name: 'Viejo', release_date: '2020-01-01' }, { name: 'Nuevo', release_date: '2099-01-01' }], hoy: dia(0) }
 const v = W.paraWidgets(base), tapado = W.paraWidgets({ ...base, tapado: true })
 ok('el widget lleva lo que vale, cuánto ha subido, los retos y el próximo set', /1\.?200/.test(v.valor) && v.sube && v.cambio.includes('20') && v.retos === 2 && v.retosDe === 6 && v.set.nombre === 'Nuevo', JSON.stringify(v))
 ok('con la colección cerrada o tapada, ni un euro sale fuera', !/\d/.test(tapado.valor) && !/€/.test(tapado.cambio), JSON.stringify(tapado))
