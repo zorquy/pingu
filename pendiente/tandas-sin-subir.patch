@@ -12472,7 +12472,7 @@ index cac5ccbf..30da30ad 100644
 2.43.0
 
 
-From c35897abc3470e85f75735f09524c6dac42dc9ea Mon Sep 17 00:00:00 2001
+From f5293d6e382818b4d911a5588a6be2d1eb8026aa Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 25 Dec 2026 15:59:50 +0000
 Subject: [PATCH 16/16] =?UTF-8?q?1697:=20la=20primera=20vez=20sin=20red,?=
@@ -12484,22 +12484,23 @@ Content-Transfer-Encoding: 8bit
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SJQkm3gTKwBC1nx4r9bYD9
 ---
- BITACORA.md                          | 16 ++++++++++++++++
- SCHEMA.md                            | 11 +++++++++++
- app-movil/src/pantallas/Curso.js     |  3 ++-
- app-movil/src/pantallas/Foro.js      |  2 +-
- app-movil/src/pantallas/Inicio.js    |  2 +-
- app-movil/src/pantallas/Tema.js      |  3 ++-
- app-movil/src/piezas/SinCobertura.js |  2 +-
- app-movil/src/piezas/base.js         | 10 +++++++++-
- normas/interfaz.md                   |  2 ++
- 9 files changed, 45 insertions(+), 6 deletions(-)
+ BITACORA.md                           | 17 +++++++++++++++++
+ SCHEMA.md                             | 11 +++++++++++
+ app-movil/src/pantallas/Curso.js      |  3 ++-
+ app-movil/src/pantallas/Foro.js       |  2 +-
+ app-movil/src/pantallas/Inicio.js     |  2 +-
+ app-movil/src/pantallas/Tema.js       |  3 ++-
+ app-movil/src/piezas/SinCobertura.js  |  2 +-
+ app-movil/src/piezas/base.js          | 10 +++++++++-
+ app-movil/targets/widgets/Ronda.swift |  2 +-
+ normas/interfaz.md                    |  2 ++
+ 10 files changed, 47 insertions(+), 7 deletions(-)
 
 diff --git a/BITACORA.md b/BITACORA.md
-index 6c48af5f..5d72c54c 100644
+index 6c48af5f..402b2035 100644
 --- a/BITACORA.md
 +++ b/BITACORA.md
-@@ -4,6 +4,22 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
+@@ -4,6 +4,23 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
  antes de cada push (ver CLAUDE.md). Formato:
  
  ```
@@ -12512,9 +12513,10 @@ index 6c48af5f..5d72c54c 100644
 +  que se carga solo al volver la señal.
 +- Un tema, un curso o una sala que ya no existen salían en blanco: lo dicen, con su salida.
 +- Sin tu perfil todavía, «Hola» sin la coma colgando.
++- iPhone: al acabar la ronda, la isla y la pantalla de bloqueo cortaban «Tiem…»: ahora la letra se ajusta.
 +
 +Ficheros: `app-movil/src/piezas/{base,SinCobertura}.js`, `app-movil/src/pantallas/{Tema,Curso,Foro,Inicio}.js`,
-+`normas/interfaz.md`. Prueba: `test-tanda-1697.mjs`.
++`app-movil/targets/widgets/Ronda.swift`, `normas/interfaz.md`. Prueba: `test-tanda-1697.mjs`.
 +
 +**Pendiente**: ejecutar la SQL 1693; el «sube» de las 1682 a 1697. Los enlaces de pokedoc.es solo se abren en la app
 +cuando `.well-known/assetlinks.json` esté en producción, y Android lo mira AL INSTALAR: primero subir, luego instalar.
@@ -12653,6 +12655,19 @@ index c390f5dc..fb167883 100644
  export function Vacio({ icono, titulo, texto, boton, onPress }) {
    return (
      <View style={{ alignItems: 'center', gap: 8, paddingHorizontal: 34, paddingVertical: 56 }}>
+diff --git a/app-movil/targets/widgets/Ronda.swift b/app-movil/targets/widgets/Ronda.swift
+index 20ec2767..a9ae6c12 100644
+--- a/app-movil/targets/widgets/Ronda.swift
++++ b/app-movil/targets/widgets/Ronda.swift
+@@ -16,7 +16,7 @@ func enlace(_ ruta: String) -> URL { URL(string: "es.pokedoc.app://\(ruta)")! }
+ // La cuenta atrás la lleva el sistema: sigue aunque la app esté cerrada.
+ struct Queda: View {
+   let hasta: Date?
+-  var body: some View { if let h = hasta, h > .now { Text(timerInterval: Date.now...h, countsDown: true).monospacedDigit().multilineTextAlignment(.trailing) } else if hasta != nil { Text("Tiempo") } }
++  var body: some View { if let h = hasta, h > .now { Text(timerInterval: Date.now...h, countsDown: true).monospacedDigit().multilineTextAlignment(.trailing) } else if hasta != nil { Text("Tiempo").lineLimit(1).minimumScaleFactor(0.6) } }
+ }
+ 
+ struct RondaViva: Widget {
 diff --git a/normas/interfaz.md b/normas/interfaz.md
 index 30da30ad..5931cea7 100644
 --- a/normas/interfaz.md
