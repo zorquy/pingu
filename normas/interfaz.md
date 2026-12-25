@@ -947,6 +947,8 @@ Desde la 1661 hay DOS cosas distintas: `app-nativa/` (Capacitor: la web metida e
 - **Un vacío no es una respuesta si algo no llegó** (1695): lo mira `deVerdad` en cada consulta. En la pantalla,
   `if (q.isError && !q.data) return <Fallo …>`: con datos, se enseñan. Y todo aviso de fallo pasa por `avisar(…, 'error')`,
   que lo dice en español (`base/red.js`). El botón de un aviso es `{ texto, hacer }`.
+- **`null` es «ya no está», y se dice** (1697): si la consulta de UNA cosa (un tema, un curso, una sala) vuelve vacía, la
+  pantalla lleva su `Vacio` con salida; y sin red ni nada guardado lo dice `Siluetas` (con tres huecos o más), no la píldora sola.
 - **Antes de dar un APK, el barrido con el servidor caído** (`CAIDO=1`): ninguna pantalla en silueta ni diciendo cero.
 - **Al dar una versión de la app** (1696): `PAQUETE` y `VERSION` (base/version.js), `version` y `versionCode` (app.json y
   build.gradle), y al publicarla, `ultima`, `novedades` y los enlaces en `app-version.json` de la web. `minima` se sube solo

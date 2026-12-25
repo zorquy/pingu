@@ -6,6 +6,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withRepeat, withTiming } fr
 import { avatarColorForKey, getInitial } from '../../../js/avatar.js'
 import { M, usarAcento, usarTema } from '../base/tema'
 import { WEB } from '../base/arranque'
+import { usarHayRed } from '../base/conexion'
 import { Icono } from './Icono'
 import { Texto } from './Texto'
 import { Toque } from './Toque'
@@ -74,7 +75,14 @@ export function Silueta({ alto = 68, ancho = '100%', radio = 14, estilo }) {
   const s = useAnimatedStyle(() => ({ opacity: o.value }))
   return <Animated.View style={[{ height: alto, width: ancho, borderRadius: radio, backgroundColor: t.caja }, s, estilo]} />
 }
-export const Siluetas = ({ n = 6, alto = 56 }) => <View style={{ gap: 14, padding: M }}>{Array.from({ length: n }, (_, i) => <Silueta key={i} alto={alto} />)}</View>
+// Sin red y sin nada guardado (la primera vez que se abre), los huecos grises se quedaban para siempre sin decir por qué:
+// la píldora se encoge a los cinco segundos. La consulta espera sola a que vuelva la señal, así que no hay botón.
+export function Siluetas({ n = 6, alto = 56 }) {
+  const red = usarHayRed(); const [tarda, setTarda] = useState(false)
+  useEffect(() => { if (red) return setTarda(false); const r = setTimeout(() => setTarda(true), 1500); return () => clearTimeout(r) }, [red])
+  if (tarda && n >= 3) return <Vacio icono="sinRed" titulo="Sin cobertura" texto="Esto aún no lo tienes guardado en el móvil. En cuanto vuelva la señal, se carga solo." />
+  return <View style={{ gap: 14, padding: M }}>{Array.from({ length: n }, (_, i) => <Silueta key={i} alto={alto} />)}</View>
+}
 export function Vacio({ icono, titulo, texto, boton, onPress }) {
   return (
     <View style={{ alignItems: 'center', gap: 8, paddingHorizontal: 34, paddingVertical: 56 }}>

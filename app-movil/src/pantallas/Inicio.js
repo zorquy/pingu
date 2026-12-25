@@ -36,7 +36,7 @@ import { ANIO, fase, seVe } from '../../../js/tu-anio-fecha.js'
 import Svg, { Circle } from 'react-native-svg'
 
 export const PARTES = [
-  { id: 'inicio', texto: 'Inicio', icono: 'home', titulo: ({ perfil, sesion }) => (sesion ? `Hola, ${nombreDe(perfil) === 'Alguien' ? '' : nombreDe(perfil)}` : 'PokeDoc'), Pantalla: Hoy },
+  { id: 'inicio', texto: 'Inicio', icono: 'home', titulo: ({ perfil, sesion }) => (!sesion ? 'PokeDoc' : nombreDe(perfil) === 'Alguien' ? 'Hola' : `Hola, ${nombreDe(perfil)}`), Pantalla: Hoy },
   { id: 'noticias', texto: 'Noticias', icono: 'newspaper', Pantalla: Noticias },
   { id: 'proximos', texto: 'Próximos', icono: 'calendar', Pantalla: Proximos },
   { id: 'novedades', texto: 'Novedades', icono: 'sparkles', Pantalla: Novedades },

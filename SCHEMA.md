@@ -55247,6 +55247,17 @@ jugadores con la migración 1438 en el PostgreSQL local.
 - **El aro**: `js/perfil-aro.js` (`aroDeLogro`, `ponerAroDeTema`) en `#heroAvatarWrap` si
   `showcase_achievement` es de `cursos_tema`: `--aro-tema` y `outline` en la foto.
 
+## Tanda 1697 — La primera vez sin red, y lo que ya no está, se dicen
+
+Las consultas van en `offlineFirst`: el primer intento sale y, si falla sin red, se PARAN (`isPending` con `fetchStatus:
+'paused'`), no dan error; por eso `Fallo` no salía nunca y las siluetas se quedaban. `Siluetas` mira `usarHayRed()` y, al
+segundo y medio y con tres huecos o más (los de una pantalla, no los de un trozo), pinta el `Vacio` de «Sin cobertura»;
+sin botón, porque la consulta sigue sola al volver la señal. `maybeSingle()` da `null` cuando no hay fila: Tema, Curso y
+Sala lo tratan ya como los demás.
+
+El emulador de aquí no puede salir a internet (el proxy pide un certificado que Android no acepta) y sus capturas salen
+negras: sirve para ver que arranca, que se navega (`/tmp/ui.sh` lee el árbol) y justo para el caso sin red.
+
 ## Tanda 1696 — La app 1.0: versión nueva, enlaces y remates
 
 **Avisar de una versión.** `app-version.json`: `ultima` y `minima` son números de `PAQUETE` (base/version.js); `android` e

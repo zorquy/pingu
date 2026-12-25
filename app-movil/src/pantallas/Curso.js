@@ -21,7 +21,7 @@ import { Toque, vibrar } from '../piezas/Toque'
 import { Icono } from '../piezas/Icono'
 import { Pokemon } from '../piezas/Pokemon'
 import { Carta } from '../piezas/Carta'
-import { Boton, Fallo, Siluetas } from '../piezas/base'
+import { Boton, Fallo, Siluetas, Vacio } from '../piezas/base'
 import { MEDALLA, usarGuias, COLOR_TEMA } from './Aprender'
 import { anotarRespuesta, cerrarPartida, claveDePregunta, esPractica, multiplicadorDe, normaliza, nuevaPartida, xpPorMejoraDeMedalla } from '../../../js/curso-juego.js'
 import { guardarPartida, mejorPartida } from '../../../js/curso-datos.js'
@@ -71,6 +71,7 @@ export default function Curso({ route, navigation }) {
     } catch { avisar('No se ha podido guardar', 'error') }
   }
   if (q.isError && !q.data) return <View style={{ flex: 1, paddingTop: s.top }}><Fallo reintentar={q.refetch} /></View>
+  if (g === null) return <View style={{ flex: 1, paddingTop: s.top + 40 }}><Vacio icono="graduationCap" titulo="Este curso ya no está" boton="Volver" onPress={navigation.goBack} /></View>
   if (!pasos || !b) return <View style={{ flex: 1, paddingTop: s.top + 70 }}><Siluetas n={5} alto={74} /></View>
   const color = COLOR_TEMA[temas.find((c) => c.id === g.category_id)?.slug] || '#0f9488'
   const juego = JUGABLES.has(b.type)

@@ -4,6 +4,27 @@ La entrada MÁS RECIENTE va ARRIBA. Cada sesión de Claude añade la suya
 antes de cada push (ver CLAUDE.md). Formato:
 
 ```
+## 2026-12-25 (934) — PINGU-Claude (1697 — La primera vez sin red, y lo que ya no está, se dicen)
+
+Repaso del APK 1.0 antes de darlo, en el emulador (que no tiene red). Solo app (Android y iPhone); en la web, nada
+salvo lo de Admin, que va en la 1696 (la pestaña elegida de Errores no se leía).
+
+- La primera vez que se abre sin cobertura, los huecos grises se quedaban para siempre: ahora dice «Sin cobertura» y
+  que se carga solo al volver la señal.
+- Un tema, un curso o una sala que ya no existen salían en blanco: lo dicen, con su salida.
+- Sin tu perfil todavía, «Hola» sin la coma colgando.
+- iPhone: al acabar la ronda, la isla y la pantalla de bloqueo cortaban «Tiem…»: ahora la letra se ajusta.
+
+De la suite web (172 pruebas de tiendas, menú y mensajes): 33 rojos que ya lo son en producción (pruebas viejas) y dos
+nuestros, solo de la app antigua (`app-nativa.css`, por el marco de la foto de la 1693, y los márgenes de `escaner.css` y
+`recibo.css`), arreglados.
+
+Ficheros: `css/{app-nativa,escaner,recibo}.css`, `app-movil/src/piezas/{base,SinCobertura}.js`, `app-movil/src/pantallas/{Tema,Curso,Foro,Inicio}.js`,
+`app-movil/targets/widgets/Ronda.swift`, `normas/interfaz.md`. Prueba: `test-tanda-1697.mjs`.
+
+**Pendiente**: ejecutar la SQL 1693; el «sube» de las 1682 a 1697. Los enlaces de pokedoc.es solo se abren en la app
+cuando `.well-known/assetlinks.json` esté en producción, y Android lo mira AL INSTALAR: primero subir, luego instalar.
+
 ## 2026-12-25 (933) — PINGU-Claude (1696 — La app 1.0: versión nueva, enlaces y remates)
 
 **La app pasa a 1.0** (Android e iPhone, con el próximo APK); en la web, solo Admin y dos ficheros que lee la app.

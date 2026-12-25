@@ -22,7 +22,7 @@ import { Html } from '../piezas/Html'
 import { Hoja } from '../piezas/Hoja'
 import { MasDePersona } from '../piezas/MasDePersona'
 import { usarBloqueados } from '../datos/bloqueos'
-import { Avatar, Boton, Fallo, Ficha, Fila, Siluetas, nombreDe } from '../piezas/base'
+import { Avatar, Boton, Fallo, Ficha, Fila, Siluetas, Vacio, nombreDe } from '../piezas/base'
 import { haceCuanto } from '../../../js/foro-comun.js'
 import { usarSalas } from './Foro'
 import { CrearEncuesta, Encuesta, encuestaVacia, falloDeEncuesta } from '../piezas/Encuesta'
@@ -91,6 +91,7 @@ export default function Tema({ route, navigation }) {
   const mandar = () => { if (!escrito.trim()) return; if (edita) return guardarEdicion(); enviar.mutate({ html: aHtml(escrito), texto: escrito, cita }); setEscrito(''); setCita(null) }
   const gracias = async (m) => { if (!yo) return navigation.navigate('Entrar'); const mia = d.gracias.some((r) => r.post_id === m.id && r.user_id === yo); vibrar('golpe'); qc.setQueryData(k, (x) => ({ ...x, gracias: mia ? x.gracias.filter((r) => !(r.post_id === m.id && r.user_id === yo)) : [...x.gracias, { post_id: m.id, user_id: yo, kind: 'like' }] })); const { error } = mia ? await supabase.from('forum_post_reactions').delete().eq('post_id', m.id).eq('user_id', yo) : await supabase.from('forum_post_reactions').insert({ post_id: m.id, user_id: yo, kind: 'like' }); if (error) q.refetch() }
   if (q.isError && !d) return <Fallo reintentar={q.refetch} />
+  if (d === null) return <Vacio icono="messageSquare" titulo="Este tema ya no está" texto="Lo han borrado o cambiado de sitio." boton="Ir al foro" onPress={() => navigation.navigate('Comunidad', { parte: { id: 'foro', en: Date.now() } })} />
   const de = (x) => d.gente.find((p) => p.id === x)
   return (
     <Seccion value="Comunidad">

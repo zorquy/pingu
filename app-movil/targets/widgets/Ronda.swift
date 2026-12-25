@@ -16,7 +16,7 @@ func enlace(_ ruta: String) -> URL { URL(string: "es.pokedoc.app://\(ruta)")! }
 // La cuenta atrás la lleva el sistema: sigue aunque la app esté cerrada.
 struct Queda: View {
   let hasta: Date?
-  var body: some View { if let h = hasta, h > .now { Text(timerInterval: Date.now...h, countsDown: true).monospacedDigit().multilineTextAlignment(.trailing) } else if hasta != nil { Text("Tiempo") } }
+  var body: some View { if let h = hasta, h > .now { Text(timerInterval: Date.now...h, countsDown: true).monospacedDigit().multilineTextAlignment(.trailing) } else if hasta != nil { Text("Tiempo").lineLimit(1).minimumScaleFactor(0.6) } }
 }
 
 struct RondaViva: Widget {

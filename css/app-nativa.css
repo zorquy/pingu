@@ -2719,7 +2719,7 @@ html.app-tienda .pt-barra :is(.pt-busca, .pt-select) { width: 100%; min-width: 0
 html.app-tienda .pt-barra .pt-select { padding-right: 30px; font-size: 14px; }
 html.app-tienda .pt-rejilla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 14px; }
 html.app-tienda .pt-carta { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 8px; padding: 0; border: 0; background: none; box-shadow: none; }
-html.app-tienda .pt-carta .pt-foto { grid-column: 1 / -1; margin-bottom: 8px; }
+html.app-tienda .pt-carta .pt-foto-marco { grid-column: 1 / -1; margin-bottom: 8px; }
 html.app-tienda .pt-carta .pt-precio { grid-column: 1; font: 700 20px/1.2 var(--font-display, inherit); }
 html.app-tienda .pt-carta .pt-detalle { grid-row: 2; grid-column: 2; margin: 0; font-size: 0; }
 html.app-tienda .pt-carta .pt-detalle .chapa-estado { font-size: 12px; }

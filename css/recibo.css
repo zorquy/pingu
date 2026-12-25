@@ -1,5 +1,5 @@
 /* El recibo de una tienda (1677): un papel en medio, y nada más. */
-.rc { max-width: 520px; margin: 0 auto; padding: calc(24px + env(safe-area-inset-top, 0px)) 16px calc(32px + var(--seguro-abajo)); display: grid; gap: 20px; }
+.rc { max-width: 520px; margin: 0 auto; padding: calc(24px + var(--sa-top, env(safe-area-inset-top, 0px))) 16px calc(32px + var(--seguro-abajo)); display: grid; gap: 20px; }
 .rc-papel { background: var(--white); border: 1px solid var(--border); border-radius: 28px; padding: 28px 20px 22px; box-shadow: var(--shadow-sm); min-height: 320px; }
 .rc-hueco { height: 64px; border-radius: 16px; background: var(--bg); margin-bottom: 14px; }
 .rc-tienda { display: grid; justify-items: center; gap: 4px; text-align: center; }
